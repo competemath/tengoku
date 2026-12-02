@@ -771,12 +771,14 @@ fn receipt(chunk_path: &str, out_prefix: &str, nanoda: Option<String>, threads: 
     };
 
     let mut counts = [0u64; 9];
+    let mut entries_hasher = blake3::Hasher::new();
     let mut w = BufWriter::new(File::create(format!("{}.bin", out_prefix))?);
     for (nh, class, fp) in &c.entries {
         counts[*class as usize] += 1;
-        w.write_all(nh)?;
-        w.write_all(&[*class])?;
-        w.write_all(fp)?;
+        for part in [&nh[..], &[*class][..], &fp[..]] {
+            w.write_all(part)?;
+            entries_hasher.update(part);
+        }
     }
     w.flush()?;
     let classes: serde_json::Map<String, Value> = (1..9).map(|i| (CLASS_NAMES[i].to_string(), json!(counts[i]))).collect();
@@ -784,7 +786,8 @@ fn receipt(chunk_path: &str, out_prefix: &str, nanoda: Option<String>, threads: 
         "format": "splitcheck-receipt/1",
         "chunk": {"file": Path::new(chunk_path).file_name().map(|s| s.to_string_lossy().to_string()), "bytes": bytes, "lines": c.line_no, "blake3": hex(hasher.finalize().as_bytes())},
         "export_meta": c.meta,
-        "entries": c.entries.len(), "classes": classes,
+        // ties the header to its entries file, so the two cannot be mixed up with another attempt's
+        "entries": c.entries.len(), "entries_blake3": hex(entries_hasher.finalize().as_bytes()), "classes": classes,
         "primitives": {"names": c.names.len() - 1, "levels": c.levels.len() - 1, "exprs": c.exprs.len()},
         "kernel": kernel_json,
         "bookkeeper": {"hash_seconds": hash_secs, "peak_rss_bytes": max_rss(libc::RUSAGE_SELF)},
@@ -814,6 +817,7 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
     let (mut stubs, mut repeats, mut kernel_secs, mut kernel_rss, mut checked_total, mut bytes_total) = (0u64, 0u64, 0f64, 0u64, 0u64, 0u64);
     let mut axioms_used: Vec<String> = Vec::new();
     let mut chunk_hashes: Vec<String> = Vec::new();
+    let mut unbound = 0u64;
 
     'chunks: for (ci, prefix) in prefixes.iter().enumerate() {
         let ci = ci as u32;
@@ -826,6 +830,14 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
         if header["entries"].as_u64() != Some((rows.len() / ENTRY) as u64) {
             reason = Some(format!("chunk {}: receipt header and entries disagree", ci));
             break;
+        }
+        match header["entries_blake3"].as_str() {
+            Some(want) if want != hex(blake3::hash(&rows).as_bytes()) => {
+                reason = Some(format!("chunk {}: the entries file is not the one this receipt was written with", ci));
+                break;
+            }
+            Some(_) => {}
+            None => unbound += 1, // a receipt from before headers carried the digest
         }
         if need_kernel && (header["kernel"]["ok"] != json!(true) || header["kernel"]["declarations_checked"] != header["entries"]) {
             reason = Some(format!("chunk {}: no kernel acceptance on record", ci));
@@ -939,7 +951,7 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
         "axioms": axioms_used, "permitted_axioms": permitted,
         "assumed_statements_matched": stubs, "repeated_definitions_matched": repeats,
         "kernel": {"required": need_kernel, "declarations_checked_in_all_chunks": checked_total, "seconds_summed": kernel_secs, "peak_rss_bytes_max": kernel_rss},
-        "chunk_bytes_total": bytes_total,
+        "chunk_bytes_total": bytes_total, "receipts_without_entries_digest": unbound,
         "targets": target_rows,
     });
     std::fs::write(report_path, serde_json::to_string_pretty(&report)?)?;

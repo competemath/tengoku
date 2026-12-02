@@ -76,6 +76,32 @@ def pieces(rdir, name):
     return parts if parts and all(accepted(os.path.join(rdir, x)) for x in parts) else None
 
 
+def gather(sources, dest):
+    """Copy accepted receipts from earlier runs into dest/receipts. A chunk that was tried several times has
+    several receipts under one name; only an accepted one is taken, header and entries from the same attempt."""
+    import glob
+    import shutil
+
+    rdir = os.path.join(dest, "receipts")
+    os.makedirs(rdir, exist_ok=True)
+    parts_files = []
+    for src in sources:
+        for extra in glob.glob(os.path.join(src, "plan.json")) + glob.glob(os.path.join(src, "chunks-*.jsonl")):
+            if not os.path.exists(os.path.join(dest, os.path.basename(extra))):
+                shutil.copy(extra, dest)
+        for header in sorted(glob.glob(os.path.join(src, "receipts", "*.json"))):
+            name = os.path.basename(header)[: -len(".json")]
+            if name.endswith(".kernel") or accepted(os.path.join(rdir, name)) or not accepted(header[: -len(".json")]):
+                continue
+            for ext in (".json", ".bin"):
+                shutil.copy(header[: -len(".json")] + ext, os.path.join(rdir, name + ext))
+        parts_files += glob.glob(os.path.join(src, "receipts", "*.parts"))
+    for pf in parts_files:  # a chunk cut into pieces counts only if every piece made it
+        name = os.path.basename(pf)[: -len(".parts")]
+        if not accepted(os.path.join(rdir, name)) and all(accepted(os.path.join(rdir, x)) for x in json.load(open(pf))):
+            shutil.copy(pf, rdir)
+
+
 def tool(args, name):
     path = getattr(args, name) or os.environ.get(name.upper())
     if not path:

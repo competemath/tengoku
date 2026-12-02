@@ -61,11 +61,6 @@ jobs:
           if [ "$(jq -r .rh poc/splitcheck/run.json)" = full ]; then
             for resume in $(jq -r .resume_run_id poc/splitcheck/run.json); do
               gh run download "$resume" --repo "$GITHUB_REPOSITORY" --pattern 'receipts-*' --dir "$RUNNER_TEMP/dl-$resume" || true
-              for d in "$RUNNER_TEMP/dl-$resume"/*/w; do
-                [ -d "$d" ] || continue
-                cp -n "$d"/receipts/* "$RUNNER_TEMP/prior/w/receipts/" 2>/dev/null || true
-                cp -n "$d"/plan.json "$d"/chunks-*.jsonl "$RUNNER_TEMP/prior/w/" 2>/dev/null || true
-              done
             done
           fi
           # the tree: with tree_tables_run_id set, that run's tables are reused and only the chunks without an
@@ -73,18 +68,17 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tprior/w/receipts"; echo "receipts carried over from earlier runs" > "$RUNNER_TEMP/tprior/marker.txt"
           for resume in $(jq -r '.tree_resume_run_id // ""' poc/splitcheck/run.json); do
             gh run download "$resume" --repo "$GITHUB_REPOSITORY" --pattern 'tree-receipts-*' --dir "$RUNNER_TEMP/tdl-$resume" || true
-            for d in "$RUNNER_TEMP/tdl-$resume"/*/w; do
-              [ -d "$d" ] || continue
-              cp -n "$d"/receipts/* "$RUNNER_TEMP/tprior/w/receipts/" 2>/dev/null || true
-              cp -n "$d"/plan.json "$d"/chunks-*.jsonl "$RUNNER_TEMP/tprior/w/" 2>/dev/null || true
-            done
           done
           python3 - <<'PY'
           import json, os, sys
           sys.path.insert(0, "poc/splitcheck")
           import pipeline
+          import glob
           cfg = json.load(open("poc/splitcheck/run.json"))
           temp = os.environ["RUNNER_TEMP"]
+          # only accepted receipts are carried over; a chunk's failed attempts are left behind
+          pipeline.gather(sorted(glob.glob(os.path.join(temp, "dl-*", "*", "w")), reverse=True), os.path.join(temp, "prior/w"))
+          pipeline.gather(sorted(glob.glob(os.path.join(temp, "tdl-*", "*", "w")), reverse=True), os.path.join(temp, "tprior/w"))
           rdir = os.path.join(temp, "prior/w/receipts")
           if cfg["rh"] == "full":
               done = [i for i in range(cfg["chunks"]) if pipeline.pieces(rdir, f"c{i:05d}")]
@@ -391,12 +385,13 @@ jobs:
           run-id: ${{ fromJSON(needs.config.outputs.cfg).tree_tables_run_id || github.run_id }}
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { pattern: "tree-receipts-*", path: "${{ runner.temp }}", merge-multiple: true }
+        with: { pattern: "tree-receipts-*", path: "${{ runner.temp }}/got" }
       - name: Join, and the report in the shape independent-check.yml writes
         run: |
           set -uo pipefail
           root="$PWD"; cd "$RUNNER_TEMP"; chmod +x tools/*
           export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin"
+          python3 -c "import sys, glob; sys.path.insert(0, '$P'); import pipeline; pipeline.gather(sorted(glob.glob('got/tree-receipts-c*/w')) + glob.glob('got/tree-receipts-prior/w'), 'w')"
           python3 "$P/pipeline.py" join --work w --permitted "$AX"; joined=$?
           {
             echo "#### The Tengoku tree through the split route"
@@ -618,7 +613,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: tools, path: "${{ runner.temp }}/tools" }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { pattern: "receipts-*", path: "${{ runner.temp }}", merge-multiple: true }
+        with: { pattern: "receipts-*", path: "${{ runner.temp }}/got" }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: rh-export
@@ -630,6 +625,8 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP"; chmod +x tools/*; rm -f rh/solution.ndjson.zst
           export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin"
+          # each artifact in its own folder; only accepted receipts are taken, this run's first
+          python3 -c "import sys, glob; sys.path.insert(0, '$P'); import pipeline; pipeline.gather(sorted(glob.glob('got/receipts-c*/w')) + glob.glob('got/receipts-prior/w') + sorted(glob.glob('got/receipts-[0-9]*/w')), 'w')"
           TARGETS=$(jq -r '.source.theorems | keys | join(",")' "$P/run.json")
           # the challenge: the five statements, stated against Mathlib alone and left unproved
           zstd -dc --long=27 rh/challenge.ndjson.zst > challenge.ndjson
