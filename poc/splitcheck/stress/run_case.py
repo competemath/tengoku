@@ -128,7 +128,8 @@ def main():
             swap = add_swap(work)
             result["swap_gb"] = swap
             if swap:
-                ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left())
+                # still under a limit (memory plus the disk just added): past it the compile fails; it must never take the runner down
+                ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left(), mem_gb=args.mem_cap_gb + swap)
     result["stages"]["compile"] = rec
     if not ok:
         finish("compile")

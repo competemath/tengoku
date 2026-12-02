@@ -3,7 +3,9 @@
   "stress": {
     "shapes": [],
     "levels": [],
-    "cases": []
+    "cases": [
+      "haves:100000"
+    ]
   },
   "relay": {
     "cross": "try",

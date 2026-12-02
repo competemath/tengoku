@@ -605,15 +605,17 @@ jobs:
           (cd "$P/frugal" && lake build 2>&1 | tail -2)
       - name: Stock lean under a limit, then the frugal front end
         run: |
-          set -uo pipefail
+          set +e; set -uo pipefail
           sudo swapoff -a >/dev/null 2>&1 || true
           cd "$RUNNER_TEMP" && python3 "$P/stress/gen.py" "${CASE%%:*}" "${CASE##*:}" lib > gen.json && cat gen.json
           MOD=$(ls lib/Stress/*.lean | head -1); NAME="Stress.$(basename "$MOD" .lean)"; ls -la "$MOD"
           mkdir -p out
           cd lib
-          # stock: one process for the whole file, kernel on, at most 14 GB of address space and 60 minutes
-          ( ulimit -v 14000000; timeout 3600 /usr/bin/time -v lean "${MOD#lib/}" -o "$RUNNER_TEMP/out/stock.olean" > "$RUNNER_TEMP/out/stock.log" 2>&1; echo "exit $?" >> "$RUNNER_TEMP/out/stock.log" )
-          grep -E "Maximum resident|Elapsed|^exit|out of memory|error" "$RUNNER_TEMP/out/stock.log" | cut -c1-200 | tail -6
+          # stock: one process for the whole file, at most 14 GB of memory (its own cgroup, no swap) and 60 minutes
+          sudo systemd-run --quiet --scope -p MemoryMax=14G -p MemorySwapMax=0 --uid="$(id -u)" --gid="$(id -g)" --setenv=PATH="$PATH" --setenv=HOME="$HOME" \
+            timeout 3600 /usr/bin/time -v lean "${MOD#lib/}" -o "$RUNNER_TEMP/out/stock.olean" > "$RUNNER_TEMP/out/stock.log" 2>&1
+          echo "exit $?" >> "$RUNNER_TEMP/out/stock.log"
+          grep -E "Maximum resident|Elapsed|^exit|out of memory|error" "$RUNNER_TEMP/out/stock.log" | cut -c1-200 | tail -6 || true
           python3 "$P/frugal/run_frugal.py" --exe "$P/frugal/.lake/build/bin/frugal" --file "${MOD#lib/}" --module "$NAME" --out "$RUNNER_TEMP/out" --max-mb "$MAXMB" --minutes 270 | tail -40
           cd "$RUNNER_TEMP"
           rm -f out/state.[0-9]*   # the links are large; their sizes are in frugal.json
