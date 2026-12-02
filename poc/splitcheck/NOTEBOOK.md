@@ -320,6 +320,32 @@ process, with output byte-identical to stock Lean** (`frugal/Frugal.lean`, `frug
 - *What it does not do:* cut inside one declaration. That is the other half (prototype with the helper), still
   needed past about 1e6 steps (27 GB) and for huge terms (38 KB a leaf).
 
+**DESIGN (12-02 22:45, being built): a tactic script cut into segments inside the frugal front end.**
+Why: with the plain loop a flat script's memory is linear but its time is still quadratic (a global name is looked
+up by scanning the whole local context) and memory is ~27 KB a step: 1e6 steps = ~57 h and ~27 GB. Segments with
+a small context make both linear, and each segment can run in a fresh process.
+- *Where:* in `seqLoop`, for the top-level tactic block of a declaration, after a budget of steps (or of memory).
+- *The cut:* only if exactly one goal is open and neither it nor the hypotheses kept have unknowns (term or
+  universe). Let R be the remaining steps. **Prune:** keep the hypotheses whose names occur as identifiers in R,
+  plus everything those and the goal depend on, plus instance-implicit ones. Build `stmt := ∀ kept, goal`. Add
+  `axiom <decl>._cut_k : stmt` to the working environment, close the goal with it applied to the kept hypotheses,
+  and queue the piece `(axiom name, stmt, R, the elaboration context at this point: options, namespace, open
+  declarations, level names, declaration name)`. The declaration then finishes normally, resting on that axiom.
+- *The pieces:* after the command, the driver elaborates each queued piece itself: a goal of type `stmt`,
+  hypotheses introduced under their original names, R run through the same `seqLoop` (which may cut again and
+  queue the next piece), giving a value `v_k`. The values are kept in the driver's state (and travel in the
+  frugal state chain, so **a fresh process may be started between pieces**). No continuation has to be saved:
+  a piece starts from a statement, not from the middle of a computation.
+- *No axiom in what is written:* when the module is written, each `._cut_k` axiom is replaced by a theorem with
+  the same name and statement and the value `v_k` (the module's list of constants is edited before it is saved).
+  The working environment is untrusted; the kernels check the written module, where every piece is a theorem.
+- *Safety:* a pruned hypothesis that a later step needed without naming it (`assumption`, `simp [*]`, `omega`)
+  makes a piece **fail with an error**; it cannot make it prove something else, because the piece's statement is
+  fixed. First fallback: compile that declaration without cuts (as today). Better fallbacks later (re-cut without
+  pruning; cut elsewhere).
+- *Not covered by this design:* a huge *term* (needs the term cut and the statement cut of the prototype below),
+  several goals open at the boundary, `<;>`/`first` across a boundary, a script inside a recursive definition.
+
 **CUTTING INSIDE ONE DECLARATION: prototype by a research helper (12-02, `cut-prototype/`, Lean 4.34.0-rc2, core
 only, measured up to 1e4 on a Mac; its README and 28 test cases are there). Not re-run by me except where said.**
 - *Where the cost really is.* Term trees: elaboration near linear (38 KB per leaf). **Flat `have` chains are truly
