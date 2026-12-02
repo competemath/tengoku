@@ -8,6 +8,7 @@
 //! a kernel or the bookkeeper say no.
 //!
 //!   splitter ingest <export.ndjson | -> <workdir>      one streaming pass, writes fixed-width tables
+//!   splitter ingest-modules <list> <workdir>            the same from one export per module (olean-export)
 //!   splitter plan   <workdir> --target-nodes N          cut points, as JSON on stdout
 //!   splitter emit   <workdir> --lo A --hi B --out F     write the chunk for declarations [A, B)
 //!
@@ -448,6 +449,326 @@ fn ingest(input: &str, work: &Path) -> io::Result<()> {
     o.w.flush()?;
     let stats = json!({
         "meta": meta.unwrap_or_else(|| die("no meta line".into())),
+        "lines": lines, "bytes": bytes_in,
+        "names": n_names, "levels": n_levels, "exprs": n_exprs, "decl_lines": n_decls,
+        "declared_names": declnames.len(),
+        "kinds": {"axiom": kind_counts[1], "def": kind_counts[2], "thm": kind_counts[3], "opaque": kind_counts[4], "quot": kind_counts[5], "inductive_blocks": kind_counts[6]},
+        "quot_decls": quot_decls, "special": special,
+        "distinct_level_lists": us_map.len(),
+    });
+    std::fs::write(work.join("stats.json"), serde_json::to_string_pretty(&stats)?)?;
+    println!("{}", stats);
+    Ok(())
+}
+
+// ---------------------------------------------------------------- ingest, from one export per module
+
+/// Ingest a list of per-module exports (made by olean-export, one module at a time, in import order).
+/// Each file numbers its own names, levels and expressions from scratch and leaves the constants of other
+/// modules as bare names. Names and levels are interned across files, so a name means the same everywhere;
+/// expressions just get an offset per file (the same expression may then exist once per module, and `emit`
+/// merges those inside each chunk). Memory: the name table, nothing that grows with the proofs.
+fn ingest_modules(list: &str, work: &Path) -> io::Result<()> {
+    std::fs::create_dir_all(work)?;
+    let files: Vec<String> = std::fs::read_to_string(list)?.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
+    let mut exprs = Out::new(&work.join("exprs.bin"))?;
+    let mut names = Out::new(&work.join("names.bin"))?;
+    let mut levels = Out::new(&work.join("levels.bin"))?;
+    let mut blob = Out::new(&work.join("blob.bin"))?;
+    let mut uslists = Out::new(&work.join("uslists.bin"))?;
+    let mut decls = Out::new(&work.join("decls.bin"))?;
+    names.u32s(&[0, 0, 0, 0])?;
+    levels.u32s(&[0, 0, 0])?;
+
+    let mut blob_off: u64 = 0;
+    let mut us_off: u32 = 0;
+    let mut us_map: HashMap<Vec<u32>, u32> = HashMap::new();
+    let mut name_ix: HashMap<(u32, Vec<u8>), u32> = HashMap::new();
+    let mut level_ix: HashMap<[u32; 3], u32> = HashMap::new();
+    let mut lit_ix: HashMap<Vec<u8>, u64> = HashMap::new();
+    let mut declared: HashSet<u32> = HashSet::new();
+    let mut declnames: Vec<(u32, u32, u32)> = Vec::new();
+    let mut paramlevels: Vec<(u32, u32)> = Vec::new();
+    let mut quot_decls: Vec<u32> = Vec::new();
+    let mut kind_counts = [0u64; 7];
+    let (mut n_names, mut n_levels, mut n_exprs, mut n_decls) = (1u32, 1u32, 0u32, 0u32);
+    let (mut lines, mut bytes_in, mut dup_decls) = (0u64, 0u64, 0u64);
+    let mut meta: Option<String> = None;
+    let mut buf: Vec<u8> = Vec::with_capacity(1 << 16);
+
+    macro_rules! put_blob {
+        ($bytes:expr) => {{
+            let b: &[u8] = $bytes;
+            let off = blob_off;
+            blob.w.write_all(&(u32::try_from(b.len()).expect("blob item over 4 GB")).to_le_bytes())?;
+            blob.w.write_all(b)?;
+            blob_off += 4 + b.len() as u64;
+            off
+        }};
+    }
+
+    for file in &files {
+        let mut reader = BufReader::with_capacity(1 << 22, File::open(file)?);
+        let mut nmap: Vec<u32> = vec![0];
+        let mut lmap: Vec<u32> = vec![0];
+        let ebase = n_exprs;
+        let mut local_exprs = 0u32;
+        let mut fline = 0u64;
+        macro_rules! bad {
+            ($($a:tt)*) => { die(format!("{} line {}: {}", file, fline, format!($($a)*))) };
+        }
+        macro_rules! gn {
+            ($i:expr) => { *nmap.get($i as usize).unwrap_or_else(|| bad!("name index {} not defined", $i)) };
+        }
+        macro_rules! gl {
+            ($i:expr) => { *lmap.get($i as usize).unwrap_or_else(|| bad!("level index {} not defined", $i)) };
+        }
+        macro_rules! ge {
+            ($i:expr) => {{
+                if $i >= local_exprs { bad!("expr index {} not defined", $i) }
+                ebase + $i
+            }};
+        }
+        macro_rules! lit {
+            ($tag:expr, $raw:expr) => {{
+                let mut key: Vec<u8> = vec![$tag];
+                key.extend_from_slice($raw);
+                match lit_ix.get(&key) {
+                    Some(o) => *o,
+                    None => {
+                        let o = put_blob!($raw);
+                        lit_ix.insert(key, o);
+                        o
+                    }
+                }
+            }};
+        }
+        loop {
+            buf.clear();
+            let n = reader.read_until(b'\n', &mut buf)?;
+            if n == 0 {
+                break;
+            }
+            bytes_in += n as u64;
+            while buf.last() == Some(&b'\n') || buf.last() == Some(&b'\r') {
+                buf.pop();
+            }
+            if buf.is_empty() {
+                continue;
+            }
+            lines += 1;
+            fline += 1;
+            if let Some((f, arg, ie)) = fast_app(&buf) {
+                if ie != local_exprs {
+                    bad!("expr index {}, expected {}", ie, local_exprs);
+                }
+                exprs.u32s(&[T_APP, ge!(f), ge!(arg), 0])?;
+                local_exprs += 1;
+                n_exprs += 1;
+                continue;
+            }
+            let l: Line = match serde_json::from_slice(&buf) {
+                Ok(l) => l,
+                Err(e) => bad!("{}", e),
+            };
+            if l.name_str.is_some() || l.num.is_some() {
+                if l.i_n != Some(nmap.len() as u32) {
+                    bad!("name index out of sequence");
+                }
+                let (pre, key, rec): (u32, Vec<u8>, Option<u64>) = match (&l.name_str, &l.num) {
+                    (Some(s), _) => (gn!(s.pre), s.str.get().as_bytes().to_vec(), None),
+                    (_, Some(x)) => (gn!(x.pre), x.i.to_string().into_bytes(), Some(x.i)),
+                    _ => unreachable!(),
+                };
+                let g = match name_ix.get(&(pre, key.clone())) {
+                    Some(g) => *g,
+                    None => {
+                        match rec {
+                            None => {
+                                let off = put_blob!(&key);
+                                names.u32s(&[1, pre, off as u32, (off >> 32) as u32])?;
+                            }
+                            Some(i) => names.u32s(&[2, pre, i as u32, (i >> 32) as u32])?,
+                        }
+                        name_ix.insert((pre, key), n_names);
+                        n_names += 1;
+                        n_names - 1
+                    }
+                };
+                nmap.push(g);
+            } else if l.succ.is_some() || l.max.is_some() || l.imax.is_some() || l.param.is_some() {
+                if l.il != Some(lmap.len() as u32) {
+                    bad!("level index out of sequence");
+                }
+                let key: [u32; 3] = if let Some(a) = l.succ {
+                    [1, gl!(a), 0]
+                } else if let Some([a, b]) = l.max {
+                    [2, gl!(a), gl!(b)]
+                } else if let Some([a, b]) = l.imax {
+                    [3, gl!(a), gl!(b)]
+                } else {
+                    [4, gn!(l.param.unwrap()), 0]
+                };
+                let g = match level_ix.get(&key) {
+                    Some(g) => *g,
+                    None => {
+                        levels.u32s(&key)?;
+                        if key[0] == 4 {
+                            paramlevels.push((key[1], n_levels));
+                        }
+                        level_ix.insert(key, n_levels);
+                        n_levels += 1;
+                        n_levels - 1
+                    }
+                };
+                lmap.push(g);
+            } else if l.ie.is_some() {
+                if l.ie != Some(local_exprs) {
+                    bad!("expr index out of sequence");
+                }
+                let rec: [u32; 4] = if let Some(i) = l.bvar {
+                    [T_BVAR, u32::try_from(i).expect("bvar index over u32"), 0, 0]
+                } else if let Some(lv) = l.sort {
+                    [T_SORT, gl!(lv), 0, 0]
+                } else if let Some(c) = l.cnst {
+                    let us: Vec<u32> = c.us.iter().map(|x| gl!(*x)).collect();
+                    let off = match us_map.get(&us) {
+                        Some(o) => *o,
+                        None => {
+                            let o = us_off;
+                            uslists.u32s(&[us.len() as u32])?;
+                            uslists.u32s(&us)?;
+                            us_off += 1 + us.len() as u32;
+                            us_map.insert(us, o);
+                            o
+                        }
+                    };
+                    [T_CONST, gn!(c.name), off, 0]
+                } else if let Some(a) = l.app {
+                    [T_APP, ge!(a.f), ge!(a.arg), 0]
+                } else if let Some(b) = l.lam.as_ref().or(l.forall_e.as_ref()) {
+                    let bi = BINDER_INFO.iter().position(|x| *x == b.bi).unwrap_or_else(|| bad!("binderInfo {:?}", b.bi)) as u32;
+                    let tag = if l.lam.is_some() { T_LAM } else { T_FORALL };
+                    [tag | (bi << 4), gn!(b.name), ge!(b.ty), ge!(b.body)]
+                } else if let Some(x) = l.let_e {
+                    let name = gn!(x.name);
+                    if name >= (1 << 27) {
+                        bad!("more than 2^27 names");
+                    }
+                    [T_LET | ((x.nondep as u32) << 4) | (name << 5), ge!(x.ty), ge!(x.value), ge!(x.body)]
+                } else if let Some(p) = l.proj {
+                    [T_PROJ, gn!(p.type_name), p.idx, ge!(p.st)]
+                } else if let Some(v) = l.nat_val {
+                    let off = lit!(b'n', v.get().as_bytes());
+                    [T_NAT, off as u32, (off >> 32) as u32, 0]
+                } else if let Some(v) = l.str_val {
+                    let off = lit!(b's', v.get().as_bytes());
+                    [T_STR, off as u32, (off >> 32) as u32, 0]
+                } else if let Some(m) = l.mdata {
+                    let off = lit!(b'm', m.data.get().as_bytes());
+                    [T_MDATA, ge!(m.expr), off as u32, (off >> 32) as u32]
+                } else {
+                    bad!("unknown expression shape");
+                };
+                exprs.u32s(&rec)?;
+                local_exprs += 1;
+                n_exprs += 1;
+            } else if let Some((kind, key, body)) = [
+                (K_AXIOM, "axiom", l.axiom),
+                (K_DEF, "def", l.def),
+                (K_THM, "thm", l.thm),
+                (K_OPAQUE, "opaque", l.opaque),
+                (K_QUOT, "quot", l.quot),
+                (K_IND, "inductive", l.inductive),
+            ]
+            .into_iter()
+            .find_map(|(k, key, b)| b.map(|b| (k, key, b)))
+            {
+                let mut v: Value = serde_json::from_str(body.get()).unwrap_or_else(|e| bad!("{}", e));
+                // rewrite the line's indices from this file's numbering to the shared one
+                let mut oops: Option<u32> = None;
+                walk_decl(key, &mut v, false, &mut |x, k| {
+                    let i = x.as_u64().unwrap_or(u64::MAX) as u32;
+                    let g = match k {
+                        Field::Name | Field::LevelParam => nmap.get(i as usize).copied(),
+                        Field::Expr => if i < local_exprs { Some(ebase + i) } else { None },
+                    };
+                    match g {
+                        Some(g) => *x = json!(g),
+                        None => oops = Some(i),
+                    }
+                });
+                if let Some(i) = oops {
+                    bad!("declaration uses undefined index {}", i);
+                }
+                let mut mine: Vec<(u32, u32)> = Vec::new();
+                if kind == K_IND {
+                    for (role, k) in [(1u32, "types"), (2, "ctors"), (3, "recs")] {
+                        for x in v[k].as_array().map(|a| a.as_slice()).unwrap_or(&[]) {
+                            mine.push((x["name"].as_u64().unwrap() as u32, role));
+                        }
+                    }
+                } else {
+                    mine.push((v["name"].as_u64().unwrap() as u32, 0));
+                }
+                if mine.iter().any(|(n, _)| declared.contains(n)) {
+                    dup_decls += 1; // Lean lets two modules prove the same generated theorem; the first one stands
+                    continue;
+                }
+                for (n, role) in &mine {
+                    declared.insert(*n);
+                    declnames.push((*n, n_decls, *role));
+                }
+                if kind == K_QUOT {
+                    quot_decls.push(n_decls);
+                }
+                kind_counts[kind as usize] += 1;
+                let mut o = serde_json::Map::new();
+                o.insert(key.to_string(), v);
+                let off = put_blob!(&serde_json::to_vec(&Value::Object(o))?);
+                decls.u32s(&[off as u32, (off >> 32) as u32, n_exprs, kind])?;
+                n_decls += 1;
+            } else if let Some(m) = l.meta {
+                let this = format!("{{\"meta\":{}}}", m.get());
+                match &meta {
+                    None => meta = Some(this),
+                    Some(first) if *first != this => bad!("this file's meta line differs from the first file's"),
+                    _ => {}
+                }
+            } else {
+                bad!("unrecognised line");
+            }
+        }
+    }
+    for o in [&mut exprs, &mut names, &mut levels, &mut blob, &mut uslists, &mut decls] {
+        o.w.flush()?;
+    }
+    let mut special: HashMap<String, u32> = HashMap::new();
+    for t in SPECIAL_TOP {
+        if let Some(g) = name_ix.get(&(0, format!("\"{}\"", t).into_bytes())) {
+            special.insert(t.to_string(), *g);
+        }
+    }
+    for (a, b) in SPECIAL_SUB {
+        if let Some(g) = special.get(a).and_then(|pre| name_ix.get(&(*pre, format!("\"{}\"", b).into_bytes()))) {
+            special.insert(format!("{}.{}", a, b), *g);
+        }
+    }
+    declnames.sort();
+    let mut o = Out::new(&work.join("declnames.bin"))?;
+    for (a, b, c) in &declnames {
+        o.u32s(&[*a, *b, *c])?;
+    }
+    o.w.flush()?;
+    paramlevels.sort();
+    let mut o = Out::new(&work.join("paramlevels.bin"))?;
+    for (a, b) in &paramlevels {
+        o.u32s(&[*a, *b])?;
+    }
+    o.w.flush()?;
+    let stats = json!({
+        "meta": meta.unwrap_or_else(|| die("no meta line".into())),
+        "modular": true, "modules": files.len(), "duplicate_declarations_dropped": dup_decls,
         "lines": lines, "bytes": bytes_in,
         "names": n_names, "levels": n_levels, "exprs": n_exprs, "decl_lines": n_decls,
         "declared_names": declnames.len(),
@@ -941,7 +1262,13 @@ fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32) -> io::Res
     let (er, nr, lr) = (Rank::new(em), Rank::new(nm), Rank::new(lm));
     let rn = |i: u32| if i == 0 { 0 } else { nr.rank(i) as u64 + 1 };
     let rl = |i: u32| if i == 0 { 0 } else { lr.rank(i) as u64 + 1 };
-    let re = |i: u32| er.rank(i) as u64;
+    // Tables built from per-module exports may hold the same expression once per module. A kernel refuses a
+    // file that defines an expression twice, so those are merged here: `canon` maps a marked node (by rank)
+    // to its line number in this chunk.
+    let modular = t.stats["modular"].as_bool().unwrap_or(false);
+    let canon: std::cell::RefCell<Vec<u32>> = std::cell::RefCell::new(Vec::new());
+    let mut seen: HashMap<[u32; 4], u32> = HashMap::new();
+    let re = |i: u32| if modular { canon.borrow()[er.rank(i) as usize] as u64 } else { er.rank(i) as u64 };
 
     let mut w = W { w: BufWriter::with_capacity(1 << 24, File::create(out)?), ib: itoa::Buffer::new(), bytes: 0, lines: 0 };
     w.s(t.stats["meta"].as_str().unwrap().as_bytes())?;
@@ -990,6 +1317,23 @@ fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32) -> io::Res
     })?;
     er.for_each(|i| {
         let [w0, w1, w2, w3] = t.expr(i);
+        if modular {
+            let c = |x: u32| re(x) as u32;
+            let key = match w0 & 15 {
+                T_APP => [w0, c(w1), c(w2), 0],
+                T_LAM | T_FORALL => [w0, w1, c(w2), c(w3)],
+                T_LET => [w0, c(w1), c(w2), c(w3)],
+                T_PROJ => [w0, w1, w2, c(w3)],
+                T_MDATA => [w0, c(w1), w2, w3],
+                _ => [w0, w1, w2, w3],
+            };
+            let next = seen.len() as u32;
+            let at = *seen.entry(key).or_insert(next);
+            canon.borrow_mut().push(at);
+            if at != next {
+                return Ok(()); // already written under an earlier line
+            }
+        }
         let ie = re(i);
         match w0 & 15 {
             T_BVAR => {
@@ -1138,7 +1482,8 @@ fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32) -> io::Res
         json!({
             "decl_lo": lo, "decl_hi": hi, "own_decl_lines": hi - lo, "own_nodes": node_hi - node_lo,
             "copied_decl_lines": n_copy, "stub_decl_lines": n_stub, "inlined_proofs": n_inlined,
-            "exprs": er.total, "names": nr.total, "levels": lr.total,
+            "exprs": if modular { seen.len() as u32 } else { er.total }, "merged_exprs": if modular { er.total - seen.len() as u32 } else { 0 },
+            "names": nr.total, "levels": lr.total,
             "lines": w.lines, "bytes": w.bytes,
             "has_nat_lit": has_nat, "has_str_lit": has_str, "missing_constants": missing.len(), "forward_constants": forward.len(),
             "inline_depth": inline_depth,
@@ -1175,9 +1520,10 @@ fn flag(args: &[String], name: &str) -> Option<String> {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let usage = "usage: splitter ingest <export|-> <workdir> | plan <workdir> --target-nodes N | emit <workdir> --lo A --hi B --out FILE [--inline-depth D]";
+    let usage = "usage: splitter ingest <export|-> <workdir> | ingest-modules <list of per-module exports> <workdir> | plan <workdir> --target-nodes N | emit <workdir> --lo A --hi B --out FILE [--inline-depth D]";
     let r = match args.first().map(|s| s.as_str()) {
         Some("ingest") if args.len() >= 3 => ingest(&args[1], Path::new(&args[2])),
+        Some("ingest-modules") if args.len() >= 3 => ingest_modules(&args[1], Path::new(&args[2])),
         Some("plan") if args.len() >= 2 => {
             let n = flag(&args, "--target-nodes").and_then(|s| s.parse().ok()).unwrap_or(20_000_000u64);
             plan(Path::new(&args[1]), n)

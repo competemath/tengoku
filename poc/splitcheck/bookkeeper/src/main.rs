@@ -7,7 +7,7 @@
 //!   receipt  Streams one chunk to a kernel and, from the very same bytes, computes a fingerprint of
 //!            every declaration in it. The fingerprint is a hash of the declaration's content
 //!            (names, universe levels and expression trees), so it does not depend on how a chunk
-//!            happens to number things.
+//!            happens to number things, nor on the names of bound variables (no kernel reads those).
 //!   join     Reads the receipts in order and keeps one table: name -> (kind, fingerprint).
 //!            A chunk is admitted only if its kernel accepted it and
 //!              * every axiom in it is either a permitted axiom, or the statement of a theorem that an
@@ -370,6 +370,8 @@ struct Chunk {
     seen: HashSet<Fp>,
     line_no: u64,
     meta: Option<Value>,
+    /// `inspect` only: names whose parts are printed as they go by.
+    watch: HashSet<Fp>,
 }
 
 fn parse_uint(b: &[u8], pos: &mut usize) -> Option<u64> {
@@ -425,6 +427,16 @@ impl Chunk {
             seen: HashSet::new(),
             line_no: 0,
             meta: None,
+            watch: HashSet::new(),
+        }
+    }
+    fn note(&self, name: u32, kind: &str, lps: &[u32], ty: u32, value: Option<u32>, extra: String) {
+        if self.watch.contains(self.n(name)) {
+            println!(
+                "{}",
+                json!({"name_hash": hex(self.n(name)), "kind": kind, "level_params": self.ns(lps).iter().map(|f| hex(&f[..6])).collect::<Vec<_>>(),
+                       "type": hex(&self.e(ty)[..12]), "value": value.map(|v| hex(&self.e(v)[..12])), "extra": extra})
+            );
         }
     }
     fn bad(&self, why: &str) -> ! {
@@ -528,14 +540,21 @@ impl Chunk {
         } else if let Some(a) = l.app {
             let h = Hs::new(0x23).fp(self.e(a.f)).fp(self.e(a.arg)).fin();
             self.exprs.push(h);
+        // Bound-variable names, binder kinds and the `nondep` hint are NOT part of a fingerprint. No kernel
+        // looks at them, and lean4export itself does not fix them: it prints one expression for all that
+        // differ only in these (Lean's `==` on expressions ignores them), so which names a file shows depends
+        // on the order things were exported in. The fields are still parsed and must be well formed.
         } else if let Some(x) = l.lam {
-            let h = Hs::new(0x24).fp(self.n(x.name)).fp(self.e(x.ty)).fp(self.e(x.body)).u(x.bi as u64).fin();
+            let _ = (self.n(x.name), x.bi);
+            let h = Hs::new(0x24).fp(self.e(x.ty)).fp(self.e(x.body)).fin();
             self.exprs.push(h);
         } else if let Some(x) = l.forall_e {
-            let h = Hs::new(0x25).fp(self.n(x.name)).fp(self.e(x.ty)).fp(self.e(x.body)).u(x.bi as u64).fin();
+            let _ = (self.n(x.name), x.bi);
+            let h = Hs::new(0x25).fp(self.e(x.ty)).fp(self.e(x.body)).fin();
             self.exprs.push(h);
         } else if let Some(x) = l.let_e {
-            let h = Hs::new(0x26).fp(self.n(x.name)).fp(self.e(x.ty)).fp(self.e(x.value)).fp(self.e(x.body)).u(x.nondep as u64).fin();
+            let _ = (self.n(x.name), x.nondep);
+            let h = Hs::new(0x26).fp(self.e(x.ty)).fp(self.e(x.value)).fp(self.e(x.body)).fin();
             self.exprs.push(h);
         } else if let Some(x) = l.proj {
             let h = Hs::new(0x27).fp(self.n(x.type_name)).u(x.idx).fp(self.e(x.st)).fin();
@@ -561,9 +580,11 @@ impl Chunk {
         } else if let Some(d) = l.thm {
             // A theorem's identity is its statement: the kernel has checked the proof, and any proof will do.
             let _ = (self.e(d.value), self.ns(&d.all));
+            self.note(d.name, "thm", &d.lps, d.ty, Some(d.value), String::new());
             let fp = self.stmt(d.name, &d.lps, d.ty);
             self.entry(d.name, C_THM, fp);
         } else if let Some(d) = l.def {
+            self.note(d.name, "def", &d.lps, d.ty, Some(d.value), format!("hints {} safety {} all {:?}", d.hints, d.safety, self.ns(&d.all).iter().map(|f| hex(&f[..6])).collect::<Vec<_>>()));
             let fp = Hs::new(0x41)
                 .fp(&self.stmt(d.name, &d.lps, d.ty))
                 .fp(self.e(d.value))
@@ -1016,6 +1037,25 @@ fn main() {
         Some("compare") => {
             let g = |n: &str| flag(rest, n).unwrap_or_else(|| die(usage.into()));
             compare(&g("--challenge"), &g("--solution"), &list(rest, "--targets"), &list(rest, "--permitted"), &list(rest, "--challenge-only"))
+        }
+        Some("inspect") => {
+            // bookkeeper inspect <file.ndjson> --names A.b,C.d : the parts of those declarations' fingerprints
+            let pos = positional(rest, &["--names"], &[]);
+            let mut c = Chunk::new();
+            c.watch = list(rest, "--names").iter().map(|n| name_hash_of(n)).collect();
+            let mut reader = BufReader::with_capacity(1 << 24, File::open(&pos[0]).unwrap_or_else(|e| die(format!("{}", e))));
+            let mut buf: Vec<u8> = Vec::new();
+            loop {
+                buf.clear();
+                if reader.read_until(b'\n', &mut buf).unwrap_or(0) == 0 {
+                    break;
+                }
+                while buf.last() == Some(&b'\n') || buf.last() == Some(&b'\r') {
+                    buf.pop();
+                }
+                c.line(&buf);
+            }
+            Ok(())
         }
         Some("name-hash") if rest.len() == 1 => {
             println!("{}", hex(&name_hash_of(&rest[0])));

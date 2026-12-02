@@ -1,6 +1,8 @@
 {
   "core": true,
-  "rh": "probe",
+  "tree": true,
+  "tree_target_nodes": 20000000,
+  "rh": "off",
   "probe_chunks": "first,q1,mid,q3,last",
   "target_nodes": 20000000,
   "shards": 8,
