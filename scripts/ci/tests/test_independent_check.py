@@ -453,6 +453,8 @@ class CommandLine(unittest.TestCase):
                 (cfg["num_threads"], cfg["nat_extension"], cfg["string_extension"], cfg["unpermitted_axiom_hard_error"]),
                 (4, True, True, True),
             )
+            # 1 GiB for each checking thread, under the key nanoda reads (it ignores a key it does not know, and its own default is 32 MiB)
+            self.assertEqual(cfg["stack_size_bytes"], 1073741824)
             (Path(d) / "exempt-applied.json").write_text(json.dumps({"file_sha256": EXEMPT_SHA, "applied": ["Z.thm", "A.thm"]}))
             cfg = json.loads(cli(d, "nanoda-config", "--export", "/tmp/shard.ndjson").stdout)
             self.assertEqual(cfg["permitted_axioms"], I.NANODA_AXIOMS + ["A.thm", "Z.thm"])
