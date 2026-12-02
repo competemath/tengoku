@@ -4,23 +4,14 @@
     "shapes": "all",
     "levels": [
       0,
-      1,
-      2
+      1
     ],
     "cases": [
-      "bigfile:1000000",
-      "bigfile:10000000",
-      "width:1000000",
-      "width:10000000",
-      "modules:10000",
-      "compute:20",
-      "spin:1000000",
-      "natlit:1000000",
-      "wfcompute:10000",
-      "bigproof:1000000",
-      "unfold:64",
-      "unfold:256",
-      "haves:100000"
+      "haves:100000",
+      "haves:1000000",
+      "inductives:10000",
+      "bigproof:100000",
+      "fanin:100000"
     ]
   },
   "relay": {

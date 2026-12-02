@@ -112,6 +112,34 @@ partial def loop (budget maxMB n : Nat) (errors : Bool) : Frontend.FrontendM (Na
     commandState := { s.commandState with messages := {}, infoState := { enabled := false } } }
   if finished then return (n + 1, true, errors) else loop (budget - 1) maxMB (n + 1) errors
 
+/- A tactic script, run as a plain loop.
+
+   Lean's own runner of a sequence of tactics (`evalSepTactics`) recurses once per step, and each level keeps its
+   own copy of "the rest of the script" (for the editor's incremental reuse) until the whole script has ended:
+   memory grows with the square of the script's length (2 GB at 8,000 one-line steps; a 100,000-step script does
+   not fit in a runner). Here there is no editor and no reuse, so the same steps are run one after another with
+   nothing kept. Registered in front of Lean's own elaborators for the three kinds of tactic sequence. -/
+open Lean.Elab.Tactic in
+def seqLoop (stx : Syntax) : TacticM Unit := do
+  let steps := stx.getArgs   -- tactics at even positions, separators at odd ones
+  let mut i := 0
+  while i < steps.size do
+    evalTactic steps[i]!
+    i := i + 2
+
+open Lean.Elab.Tactic in
+unsafe def installPlainSequences : IO Unit := do
+  KeyedDeclsAttribute.addBuiltin tacticElabAttribute ``Lean.Parser.Tactic.tacticSeq1Indented `Frugal.seq1Indented
+    (fun stx => seqLoop stx[0])
+  KeyedDeclsAttribute.addBuiltin tacticElabAttribute ``Lean.Parser.Tactic.seq1 `Frugal.seq1
+    (fun stx => seqLoop stx[0])
+  KeyedDeclsAttribute.addBuiltin tacticElabAttribute ``Lean.Parser.Tactic.tacticSeqBracketed `Frugal.seqBracketed
+    (fun stx => do
+      let initInfo ← mkInitialTacticInfo stx[0]
+      withRef stx[2] <| closeUsingOrAdmit do
+        withInfoContext (pure ()) initInfo
+        seqLoop stx[1])
+
 structure Args where
   file    : Option String := none
   olean   : Option System.FilePath := none
@@ -172,6 +200,8 @@ unsafe def main (argv : List String) : IO UInt32 := do
   let budget ← envNat "FRUGAL_MAX_COMMANDS" (10 ^ 15)
   let input ← IO.FS.readFile file
   enableInitializersExecution
+  if (← IO.getEnv "FRUGAL_PLAIN_SEQ") != some "0" then
+    installPlainSequences
   initSearchPath (← findSysroot)
   let inputCtx := Parser.mkInputContext input file
   let countFile := stateFile.addExtension "n"

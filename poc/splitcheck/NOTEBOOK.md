@@ -293,7 +293,17 @@ process, with output byte-identical to stock Lean** (`frugal/Frugal.lean`, `frug
   compile survives the six-hour limit without CRIU and on any processor); smaller links; a mutable cell inside an
   earlier link is re-read fresh by the next process (equal results so far; to watch); the Lean internals used are
   version-specific (Fermat is on v4.33.1: check the flags exist there).
-- *What it does not do:* cut inside one declaration. That is the other half (prototype with the helper).
+- *A long tactic script, fixed without cutting (21:55):* the quadratic memory of a flat script is not inherent.
+  `evalSepTactics` (`goEven`/`goOdd`) recurses per step and each level holds a copy of the remaining script
+  (`mkNullNode stx.getArgs[1...*]`, for incremental reuse in the editor). Frugal registers a plain loop for
+  `tacticSeq1Indented`, `seq1` and `tacticSeqBracketed` **in front of the built-in elaborators** with
+  `KeyedDeclsAttribute.addBuiltin tacticElabAttribute key name fn` called before the header is processed (the
+  built-in table is a global ref that the environment's table is made from; later entries are tried first).
+  This is the general recipe for replacing any elaborator from the driver, with no change to the source and no
+  extra import. Result: 0.86 GB at 16,000 steps (linear, about 27 KB a step) and byte-identical modules. Time is
+  still superlinear (`resolveLocalName` scans the whole context per identifier: core code, not a table entry).
+- *What it does not do:* cut inside one declaration. That is the other half (prototype with the helper), still
+  needed past about 1e6 steps (27 GB) and for huge terms (38 KB a leaf).
 
 **CUTTING INSIDE ONE DECLARATION: prototype by a research helper (12-02, `cut-prototype/`, Lean 4.34.0-rc2, core
 only, measured up to 1e4 on a Mac; its README and 28 test cases are there). Not re-run by me except where said.**
