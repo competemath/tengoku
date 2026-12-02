@@ -316,7 +316,7 @@ jobs:
       SHARDS: ${{ fromJSON(needs.config.outputs.cfg).shards }}
       TARGET: ${{ fromJSON(needs.config.outputs.cfg).target_nodes }}
       THREADS: ${{ fromJSON(needs.config.outputs.cfg).threads }}
-      MAX_INLINE: ${{ fromJSON(needs.config.outputs.cfg).max_inline }}
+      LADDER: ${{ fromJSON(needs.config.outputs.cfg).inline_ladder }}
       PROBE: ${{ fromJSON(needs.config.outputs.cfg).probe_chunks }}
       WANT_SHA: ${{ fromJSON(needs.config.outputs.cfg).export.unpacked_sha256 }}
     steps:
@@ -368,7 +368,7 @@ jobs:
           export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin"
           python3 "$P/pipeline.py" plan --tables tables --work w --target-nodes "$TARGET" || exit 1
           if [ "$MODE" = probe ]; then sel=(--only "$PROBE"); else sel=(--shard "$SHARD/$SHARDS"); fi
-          python3 "$P/pipeline.py" chunks --tables tables --work w --threads "$THREADS" --max-inline "$MAX_INLINE" --budget-minutes 270 "${sel[@]}"
+          python3 "$P/pipeline.py" chunks --tables tables --work w --threads "$THREADS" --inline-ladder "$LADDER" --budget-minutes 270 "${sel[@]}"
           echo "exit=$?" >> "$GITHUB_OUTPUT"
       - name: Summary
         if: always()

@@ -2,7 +2,7 @@
 """Drive a split check: plan the chunks, then for each one emit it, have a kernel check it and take a receipt.
 
     pipeline.py plan   --tables T --work W --target-nodes N
-    pipeline.py chunks --tables T --work W --nanoda BIN [--shard i/n] [--threads 4] [--max-inline 2]
+    pipeline.py chunks --tables T --work W --nanoda BIN [--shard i/n] [--threads 4] [--inline-ladder 0,2,4]
     pipeline.py join   --work W --permitted propext,Classical.choice,Quot.sound [--targets a,b]
 
 `chunks` can run on several machines at once (--shard), in any order; `join` needs all the receipts.
@@ -78,8 +78,8 @@ def chunks(args):
         row = {"chunk": c["chunk"], "lo": c["lo"], "hi": c["hi"], "tries": []}
         ok = False
         # A kernel now and then needs a theorem's proof, not just its statement. Then: same chunk again,
-        # with the proofs of the theorems it uses directly carried along, then one level further.
-        for depth in range(args.max_inline + 1):
+        # with the proofs of the theorems it uses carried along, two levels deep, then four.
+        for depth in [int(x) for x in args.inline_ladder.split(",")]:
             code, out, secs, rss = run([splitter, "emit", args.tables, "--lo", str(c["lo"]), "--hi", str(c["hi"]), "--out", path, "--inline-depth", str(depth)])
             if code:
                 row["tries"].append({"inline_depth": depth, "emit_failed": True})
@@ -147,7 +147,7 @@ def main():
     c.add_argument("--only", help="comma-separated chunk numbers, or first, q1, mid, q3, last")
     c.add_argument("--threads", type=int, default=4)
     c.add_argument("--stack-mb", type=int)
-    c.add_argument("--max-inline", type=int, default=2)
+    c.add_argument("--inline-ladder", default="0,2,4", help="how many levels of used theorems travel with their proofs: first try, then each retry")
     c.add_argument("--budget-minutes", type=float, help="stop starting new chunks after this long")
     c.add_argument("--keep-chunks", action="store_true")
     j = sub.choices["join"]

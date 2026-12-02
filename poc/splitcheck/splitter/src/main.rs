@@ -45,7 +45,7 @@ const K_IND: u32 = 6;
 const BINDER_INFO: [&str; 4] = ["default", "implicit", "strictImplicit", "instImplicit"];
 
 /// Constants a kernel may need for literals even when no expression names them.
-const SPECIAL_TOP: [&str; 4] = ["Nat", "String", "Char", "List"];
+const SPECIAL_TOP: [&str; 6] = ["Nat", "String", "Char", "List", "Acc", "WellFounded"];
 const SPECIAL_SUB: [(&str, &str); 7] = [
     ("String", "ofList"),
     ("String", "mk"),
@@ -1035,6 +1035,7 @@ struct Marker<'t> {
     has_str: bool,
     missing: HashSet<u32>,
     forward: HashSet<u32>,
+    wf_proofs: u64,
     stack: Vec<u32>,
     lstack: Vec<u32>,
 }
@@ -1090,11 +1091,37 @@ impl<'t> Marker<'t> {
             }
             return;
         }
-        // Only theorems travel as bare statements. A kernel never needs a theorem's proof to use it
-        // (bar the rare case handled by --inline-depth); definitions, opaques and types go whole.
-        let mode = if kind == K_THM && self.depth + 1 > self.inline_depth { Mode::Stub } else { Mode::Copy };
+        // Only theorems travel as bare statements. A kernel never needs a theorem's proof to use it, with one
+        // exception: to compute with a function defined by well-founded recursion it unfolds the proofs
+        // that the recursion terminates. So a theorem stating `Acc ..` or `WellFounded ..` goes whole, and
+        // --inline-depth remains as the fallback for anything else. Definitions, opaques and types go whole.
+        let mode = if kind == K_THM && self.depth + 1 > self.inline_depth && !self.states_termination(id) { Mode::Stub } else { Mode::Copy };
+        if kind == K_THM && mode == Mode::Copy && self.depth + 1 > self.inline_depth {
+            self.wf_proofs += 1;
+        }
         self.ext.insert(id, (mode, self.depth + 1));
         self.queue.push_back(id);
+    }
+    /// Does this theorem's statement end in `Acc ..` or `WellFounded ..` (after its quantifiers)?
+    fn states_termination(&self, id: u32) -> bool {
+        let wanted: Vec<u32> = ["Acc", "WellFounded"].iter().filter_map(|k| self.t.stats["special"][*k].as_u64().map(|x| x as u32)).collect();
+        if wanted.is_empty() {
+            return false;
+        }
+        let (_, body) = decl_value(self.t, id);
+        let mut i = match body["type"].as_u64() {
+            Some(i) => i as u32,
+            None => return false,
+        };
+        loop {
+            let [w0, w1, _, w3] = self.t.expr(i);
+            match w0 & 15 {
+                T_FORALL | T_LET => i = w3,
+                T_APP | T_MDATA => i = w1,
+                T_CONST => return wanted.contains(&w1),
+                _ => return false,
+            }
+        }
     }
     fn mark_expr(&mut self, root: u32) {
         if self.em.get(root) {
@@ -1231,6 +1258,7 @@ fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32) -> io::Res
         has_str: false,
         missing: HashSet::new(),
         forward: HashSet::new(),
+        wf_proofs: 0,
         stack: Vec::new(),
         lstack: Vec::new(),
     };
@@ -1258,7 +1286,7 @@ fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32) -> io::Res
         }
         m.drain();
     }
-    let Marker { em, nm, lm, ext, missing, forward, has_nat, has_str, .. } = m;
+    let Marker { em, nm, lm, ext, missing, forward, has_nat, has_str, wf_proofs, .. } = m;
     let (er, nr, lr) = (Rank::new(em), Rank::new(nm), Rank::new(lm));
     let rn = |i: u32| if i == 0 { 0 } else { nr.rank(i) as u64 + 1 };
     let rl = |i: u32| if i == 0 { 0 } else { lr.rank(i) as u64 + 1 };
@@ -1486,7 +1514,7 @@ fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32) -> io::Res
             "names": nr.total, "levels": lr.total,
             "lines": w.lines, "bytes": w.bytes,
             "has_nat_lit": has_nat, "has_str_lit": has_str, "missing_constants": missing.len(), "forward_constants": forward.len(),
-            "inline_depth": inline_depth,
+            "inline_depth": inline_depth, "termination_proofs_carried": wf_proofs,
         })
     );
     Ok(())
