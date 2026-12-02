@@ -52,13 +52,15 @@ jobs:
           echo "cfg=$(jq -c . poc/splitcheck/run.json)" >> "$GITHUB_OUTPUT"
           jq 'del(.source)' poc/splitcheck/run.json
           mkdir -p "$RUNNER_TEMP/prior/w/receipts"; echo "receipts carried over from earlier runs" > "$RUNNER_TEMP/prior/marker.txt"
-          resume="$(jq -r .resume_run_id poc/splitcheck/run.json)"
-          if [ -n "$resume" ] && [ "$(jq -r .rh poc/splitcheck/run.json)" = full ]; then
-            gh run download "$resume" --repo "$GITHUB_REPOSITORY" --pattern 'receipts-*' --dir "$RUNNER_TEMP/dl" || true
-            for d in "$RUNNER_TEMP"/dl/*/w; do
-              [ -d "$d" ] || continue
-              cp -n "$d"/receipts/* "$RUNNER_TEMP/prior/w/receipts/" 2>/dev/null || true
-              cp -n "$d"/plan.json "$d"/chunks-*.jsonl "$RUNNER_TEMP/prior/w/" 2>/dev/null || true
+          # resume_run_id may name several earlier runs, separated by spaces
+          if [ "$(jq -r .rh poc/splitcheck/run.json)" = full ]; then
+            for resume in $(jq -r .resume_run_id poc/splitcheck/run.json); do
+              gh run download "$resume" --repo "$GITHUB_REPOSITORY" --pattern 'receipts-*' --dir "$RUNNER_TEMP/dl-$resume" || true
+              for d in "$RUNNER_TEMP/dl-$resume"/*/w; do
+                [ -d "$d" ] || continue
+                cp -n "$d"/receipts/* "$RUNNER_TEMP/prior/w/receipts/" 2>/dev/null || true
+                cp -n "$d"/plan.json "$d"/chunks-*.jsonl "$RUNNER_TEMP/prior/w/" 2>/dev/null || true
+              done
             done
           fi
           python3 - <<'PY'

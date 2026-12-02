@@ -100,6 +100,7 @@ def chunks(args):
         prefix, path = os.path.join(rdir, name), os.path.join(cdir, name + ".ndjson")
         # A kernel now and then needs a theorem's proof, not just its statement. Then: the same chunk again,
         # with the proofs of the theorems it uses carried along, two levels deep, then four.
+        out_of_memory = False
         for depth in ladder if not (args.max_decls and hi - lo > args.max_decls) else []:
             code, out, secs, rss = run([splitter, "emit", args.tables, "--lo", str(lo), "--hi", str(hi), "--out", path, "--inline-depth", str(depth)])
             if code:
@@ -107,24 +108,30 @@ def chunks(args):
                 break
             emit = json.loads(out)
             emit.update({"seconds": round(secs, 2), "peak_rss_bytes": rss})
-            cmd = [bookkeeper, "receipt", path, "--out", prefix, "--nanoda", nanoda, "--threads", str(args.threads)]
-            if args.stack_mb:
-                cmd += ["--stack-mb", str(args.stack_mb)]
-            code, out, secs, rss = run(cmd, mem_cap_gb=args.mem_cap_gb)
-            try:
-                receipt = json.loads(out)
-            except ValueError:
-                receipt = {"error": out[-300:]}
-            tries.append({"piece": name, "inline_depth": depth, "emit": emit, "receipt": receipt, "receipt_exit": code, "seconds": round(secs, 2)})
+            # The kernel checks several declarations side by side, and its memory is the sum of what they need at
+            # the same moment. If that does not fit, the same chunk again with one declaration at a time.
+            for threads in dict.fromkeys([args.threads, 1]):
+                cmd = [bookkeeper, "receipt", path, "--out", prefix, "--nanoda", nanoda, "--threads", str(threads)]
+                if args.stack_mb:
+                    cmd += ["--stack-mb", str(args.stack_mb)]
+                code, out, secs, rss = run(cmd, mem_cap_gb=args.mem_cap_gb)
+                try:
+                    receipt = json.loads(out)
+                except ValueError:
+                    receipt = {"error": out[-300:]}
+                tries.append({"piece": name, "inline_depth": depth, "threads": threads, "emit": emit, "receipt": receipt, "receipt_exit": code, "seconds": round(secs, 2)})
+                k = receipt.get("kernel") or {}
+                # nanoda leaves with 101 when it rejects something; anything else means it was stopped (memory)
+                out_of_memory = code != 0 and k.get("exit") != 101
+                if not out_of_memory:
+                    break
+                print(f"  {name}: the check did not finish at depth {depth} with {threads} thread(s): peak {k.get('peak_rss_bytes', 0) / 1e9:.2f} GB", flush=True)
             if os.path.exists(path):
                 os.remove(path)
             if code == 0:
                 return [name]
-            # nanoda leaves with 101 when it rejects something; anything else (killed, out of memory) will not get
-            # better by carrying more proofs along
-            if (receipt.get("kernel") or {}).get("exit") != 101:
-                print(f"  {name}: the check did not finish at depth {depth} (out of memory?)", flush=True)
-                break
+            if out_of_memory:
+                break  # carrying more proofs along would only make it bigger
         if hi - lo < 2 or level >= args.max_splits:
             return None
         mid = (lo + hi) // 2
