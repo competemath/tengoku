@@ -250,6 +250,44 @@ giant proof: the machine already cuts its proofs into lemmas, and the file is wh
 `abstract` tactic and asynchronous proofs, Isabelle's forked proofs, Lean's own asynchronous theorem bodies and
 tactic-level incremental snapshots, Mathlib's `extract_goal`, CRIU lazy pages / remote memory systems.
 
+**Prior art, read by a research helper on 12-02 (P = it read the primary page; S = second-hand; not re-verified by me):**
+- *Others hit the same wall.* Anthropic cut Fermat's compile cost by "separating theorem statements and proofs into
+  different files" (P, anthropic.com/research/formalizing-fermats-last-theorem): the `Theorems/` vs `P2M/Sol/` layout.
+  Buzzard ran out of memory compiling its 13M lines (S). Riemann: 17.4M lines, 175,187 modules, kernels peak at
+  82.6-98.8 GiB whole, the export step 163 GB (P, math.mit.edu/~drew/grh; lean4 issue 16705). Finite simple groups
+  (Axiom): 43.1M lines in 24 days (S). Runner memory doubled once in six years (7 -> 16 GB, Jan 2024): plan for flat.
+- *Statements first, proofs later* exists everywhere but only down to one whole proof: Rocq `.vos/.vok` and async
+  proofs (opaque proofs only; universe constraints collected late), Isabelle forks proofs as futures, Lean elaborates
+  theorem bodies in parallel since v4.19 (`Elab.async`, threads in one process). **Nothing splits below a declaration
+  out of process.**
+- *Inside one proof, in process:* Rocq `abstract` ("can significantly reduce peak memory use") and `par:` (refuses
+  goals with unknowns); Lean core `as_aux_lemma`; the Borel determinacy project's own `abstract` tactic (fresh goal,
+  run tactics, `mkAuxTheorem`, assign) "resolved the performance issues" (P, arxiv 2502.03432). Trap: `mkAuxTheorem`
+  with metavariables plus let-bindings -> kernel error "declaration has free variables" (lean4 #10705).
+  `extract_goal` goes through pretty-printing and may not round-trip: **pass goals as terms, never as text.**
+- *The closest working design at scale:* lrat-catcher (P, arxiv 2607.00815): a SAT certificate cut into chunks, each
+  chunk its own Lean module that imports only the formula and two serialized **boundary snapshot** modules, not the
+  chunk before it. 491 GB of certificate checked in 3.67 GB; 174 TB streamed over 4,882 jobs. Cost: one
+  native-evaluation axiom per chunk. Schur-5 (2 PB) and Pythagorean triples (200 TB) were certified the same way,
+  piecewise by a verified checker. Lean Four Colour proof: "each check is its own declaration" because "the kernel
+  retains every term a computation allocates until the declaration ends" (P, github.com/corun1024/4ct): the same law
+  as section 5, found independently.
+- *Lean elaborator facts:* `instantiateMVars` was non-linear on chains of delayed-assigned metavariables (lean4
+  #5610), fixed in PR #12233 (release unclear): a candidate cause of `bigproof`'s curve. `-DElab.async=false` on a
+  proof-heavy file: 10.3 GB/79 s -> 5.6 GB/160 s (P, one report). A Mathlib-importing file peaks at 4.0 GB as a
+  `module` vs 7.1 GB otherwise (same report). No switch found to drop info trees in batch mode.
+- *Memory elsewhere:* zram about 2:1 by the kernel docs, zswap about 3.6; remote memory needs fast networks; CRIU
+  lazy pages defer loading rather than shrink it. Verdict: compression and local disk are a 2-3x safety net, not a plan.
+- *The helper's warnings about cutting:* cut only where the goal is closed; the skeleton is sequential (placeholder
+  k's goal exists only after steps 1..k-1 ran), so cutting leaves does nothing for a costly spine (long `have`
+  chains, growing contexts): the spine must itself be cut into **segments with a boundary state** (the lrat-catcher
+  pattern: goals after step k, unused hypotheses cleared, saved as a small compiled file the next segment imports);
+  a 1e6-part statement must be cut too, not only its proof; coupled goals (`<;>`, `all_goals`), let-bound
+  hypotheses and fresh-name differences are hazards.
+
+**Cheap things this suggests right now:** `-DElab.async=false` as a compile rung (halves memory); one declaration
+per process; treat machine-shaped input (certificates) as data for a chunked checker.
+
 **What would count as an answer:** a scoreboard scenario in which `bigproof` passes at 1e6 and 1e7 with time
 roughly linear in size and bounded memory per job; the same tool run unmodified on a real "toobig" module; and a
 written account of what it cannot cut and why.
