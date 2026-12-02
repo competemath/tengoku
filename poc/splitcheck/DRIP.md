@@ -38,7 +38,12 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 - Run 46927630783: `compute 22`, `compute 24`, `spin 10000000` with a memory cap and disk as memory (running since 16:41).
 - Run 46938783106 (bc638b6): relay on `bigproof 1000000` in 4.5-hour legs (up to 40). Its `compute 20` half has passed.
 - Next run: relay on `compute 22` and `spin 10000000`, 2-hour legs.
-- Background agent: PR 1030 ported to nanoda 7aa17cf as local commits only (nothing pushed); I review, then trial on runners.
+- PR 1030 on nanoda 7aa17cf: two local commits on top of 1030's head (86d31b6), reviewed by me. A = pin + stack as a config
+  line (1 GiB) + the progress-thread patch re-made for 7aa17cf (sha256 84c6f2a4…); B = exempt list emptied. Pushed as
+  branch `trial/nanoda-7aa17cf-b` of competemath/tengoku (B on top of A) and dispatched on main's head 4278ae6 for the
+  four shards that hold the five theorems: runs 46943908072 (shard 4), 46943914189 (8), 46943919307 (22), 46943924097 (23).
+  If they pass: the full 25-shard run of B. If one fails: full run of A, and B is dropped. Then one PR into 1030's
+  branch (never merged by me). Needs approval from the second code-owner account (`.github/` and `scripts/ci/` paths).
 
 ## Experiment log
 
