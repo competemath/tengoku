@@ -79,8 +79,8 @@ jobs:
           cfg = json.load(open("poc/splitcheck/run.json"))
           temp = os.environ["RUNNER_TEMP"]
           # only accepted receipts are carried over; a chunk's failed attempts are left behind
-          pipeline.gather(sorted(glob.glob(os.path.join(temp, "dl-*", "*", "w")), reverse=True), os.path.join(temp, "prior/w"))
-          pipeline.gather(sorted(glob.glob(os.path.join(temp, "tdl-*", "*", "w")), reverse=True), os.path.join(temp, "tprior/w"))
+          pipeline.gather(sorted(glob.glob(os.path.join(temp, "dl-*")), reverse=True), os.path.join(temp, "prior/w"))
+          pipeline.gather(sorted(glob.glob(os.path.join(temp, "tdl-*")), reverse=True), os.path.join(temp, "tprior/w"))
           rdir = os.path.join(temp, "prior/w/receipts")
           if cfg["rh"] == "full":
               done = [i for i in range(cfg["chunks"]) if pipeline.pieces(rdir, f"c{i:05d}")]
@@ -405,7 +405,8 @@ jobs:
           set -uo pipefail
           root="$PWD"; cd "$RUNNER_TEMP"; chmod +x tools/*
           export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin" NANODA_HINTS_BIN="$PWD/tools/nanoda_hints"
-          python3 -c "import sys, glob; sys.path.insert(0, '$P'); import pipeline; pipeline.gather(sorted(glob.glob('got/tree-receipts-c*/w')) + glob.glob('got/tree-receipts-prior/w'), 'w')"
+          python3 -c "import sys; sys.path.insert(0, '$P'); import pipeline; pipeline.gather(['got'], 'w')"
+          [ -f w/plan.json ] || { echo "::error::no receipts were gathered"; find got -maxdepth 3 | head -20; exit 1; }
           python3 "$P/pipeline.py" join --work w --permitted "$AX"; joined=$?
           {
             echo "#### The Tengoku tree through the split route"
@@ -700,7 +701,8 @@ jobs:
           cd "$RUNNER_TEMP"; chmod +x tools/*; rm -f rh/solution.ndjson.zst
           export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin" NANODA_HINTS_BIN="$PWD/tools/nanoda_hints"
           # each artifact in its own folder; only accepted receipts are taken, this run's first
-          python3 -c "import sys, glob; sys.path.insert(0, '$P'); import pipeline; pipeline.gather(sorted(glob.glob('got/receipts-c*/w')) + glob.glob('got/receipts-prior/w') + sorted(glob.glob('got/receipts-[0-9]*/w')), 'w')"
+          python3 -c "import sys; sys.path.insert(0, '$P'); import pipeline; pipeline.gather(['got'], 'w')"
+          [ -f w/plan.json ] || { echo "::error::no receipts were gathered"; find got -maxdepth 3 | head -20; exit 1; }
           TARGETS=$(jq -r '.source.theorems | keys | join(",")' "$P/run.json")
           # the challenge: the five statements, stated against Mathlib alone and left unproved
           zstd -dc --long=27 rh/challenge.ndjson.zst > challenge.ndjson

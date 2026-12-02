@@ -1,18 +1,15 @@
 {
   "core": false,
   "stress": {
-    "shapes": "all",
-    "levels": [
-      0,
-      1
-    ]
+    "shapes": [],
+    "levels": []
   },
-  "tree": true,
+  "tree": false,
   "tree_target_nodes": 20000000,
   "tree_tables_run_id": "46900973949",
   "tree_resume_run_id": "46900973949 46912210082 46913220703",
   "tree_only": "",
-  "rh": "off",
+  "rh": "full",
   "rh_only": "",
   "diagnose_chunk": "",
   "probe_chunks": "first,q1,mid,q3,last",

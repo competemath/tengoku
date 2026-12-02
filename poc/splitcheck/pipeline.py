@@ -78,10 +78,19 @@ def pieces(rdir, name):
 
 def gather(sources, dest):
     """Copy accepted receipts from earlier runs into dest/receipts. A chunk that was tried several times has
-    several receipts under one name; only an accepted one is taken, header and entries from the same attempt."""
+    several receipts under one name; only an accepted one is taken, header and entries from the same attempt.
+
+    Each source is a folder to search: every `w` folder with a `receipts` folder in it, however deep (artifact
+    tools unpack one artifact sometimes into its own folder and sometimes not). This run's own receipts come
+    before those carried over from earlier runs."""
     import glob
     import shutil
 
+    found = []
+    for root in sources:
+        found += [os.path.dirname(p) for p in glob.glob(os.path.join(root, "**", "receipts"), recursive=True) if os.path.basename(os.path.dirname(p)) == "w"]
+    sources = sorted(set(found), key=lambda p: ("prior" in p, p))
+    print(f"gathering receipts from {len(sources)} folder(s)", file=sys.stderr)
     rdir = os.path.join(dest, "receipts")
     os.makedirs(rdir, exist_ok=True)
     parts_files = []
