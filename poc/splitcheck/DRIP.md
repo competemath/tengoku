@@ -37,6 +37,9 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 (as of 12-02 17:25)
 - Run 46927630783: `compute 22`, `compute 24`, `spin 10000000` with a memory cap and disk as memory (running since 16:41).
 - Run 46923984135: `fanin 100000` rerun, still compiling (since 16:18).
+- Run for bc638b6 (pushed 18:17): relay on real cases, side by side (`poc-relay-case.yml`): `compute 20` in 45-second
+  legs (a job frozen while it uses disk as memory) and `bigproof 1000000` in 4.5-hour legs (up to 40).
+- Background agent: PR 1030 ported to nanoda 7aa17cf as local commits only (nothing pushed); I review, then trial on runners.
 
 ## Experiment log
 
@@ -177,7 +180,7 @@ Change: `NANODA_COMMIT` 3a24072 -> 7aa17cf in `independent-check.yml` (the only 
 | 2. Damaged-proof tests with the new version | pass, 7 of 7 refused (12-02, on Init) |
 | 3. The nightly's exact config plus the stack line, on the empty export and on Init | pass: exit 0, and the report step's pattern `Checked N declarations with no errors` still matches |
 | 4. The two-line change in `competemath/tengoku-sandbox`, one run there | **pass** (run 46928914638): 794,212 declarations checked with no errors in 11 min 52 s, 8.9 GB peak; the report step and the axiom scan passed |
-| 5. One tooling pull request to `main` (never merged by me) | **held for the owner**: the owner's open PR 1030 (`feat/independent-check-shards`, 21 Nov) rewrites the same workflow and carries `scripts/ci/nanoda.patch` (1 GiB stack + a progress thread) written against the old pin. That patch does not apply to 7aa17cf, where the stack is a config line and the five exempt theorems check without help. Bumping `main` alone would conflict with 1030; the bump may belong inside 1030 |
+| 5. One tooling pull request to `main` (never merged by me) | **owner's answer (12-02 18:15): "do what you think is best, ensuring the change is guaranteed to be seamless ... lmk if anything needs approving by the second code owner account"**. Plan: a branch on top of PR 1030 (pin, stack as a config line, the progress thread re-made for 7aa17cf; a second commit that empties the exempt list, kept only if a runner trial passes without it), trialled before it is proposed. Earlier note: the owner's open PR 1030 (`feat/independent-check-shards`, 21 Nov) rewrites the same workflow and carries `scripts/ci/nanoda.patch` (1 GiB stack + a progress thread) written against the old pin. That patch does not apply to 7aa17cf, where the stack is a config line and the five exempt theorems check without help. Bumping `main` alone would conflict with 1030; the bump may belong inside 1030 |
 | 6. Watch the next nightly | after step 5. Note: the nightly stalls in its export step before nanoda runs, so the bump shows no benefit until that step is replaced |
 
 Not in scope unless asked: the pins in `tmp-kernel-panel`, `warrant`'s differential test and `tmp-sentinel`.
