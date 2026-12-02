@@ -34,9 +34,11 @@ def limit_memory(gb):
 
 
 def add_swap(work, want_gb=64):
-    """Disk as extra memory, for the one thing that does not fit in the runner's RAM. Returns the GB added (0 if none)."""
+    """Disk as extra memory, for the one thing that does not fit in the runner's RAM. Returns the GB added (0 if none).
+    Under relay.py the same disk must also hold the frozen job, so less of it is made into memory ($RELAY_SWAP_GB)."""
     if not sys.platform.startswith("linux"):
         return 0
+    want_gb = int(os.environ.get("RELAY_SWAP_GB") or want_gb)
     free_gb = os.statvfs(work).f_bavail * os.statvfs(work).f_frsize / (1 << 30)
     gb = int(min(want_gb, free_gb - 12))
     path = os.path.join(work, "swapfile")

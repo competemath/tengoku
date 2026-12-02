@@ -56,7 +56,8 @@ def machine():
     mem = {line.split(":")[0]: int(line.split()[1]) * 1024 for line in open("/proc/meminfo") if line.split(":")[0] in ("MemTotal", "SwapTotal")}
     flags = next((line.split(":", 1)[1].split() for line in open("/proc/cpuinfo") if line.startswith("flags")), [])
     return {"cpu": cpu, "flags": sorted(flags), "kernel": os.uname().release, "image": os.environ.get("ImageVersion"), "ram_bytes": mem["MemTotal"], "swap_bytes": mem["SwapTotal"],
-            "disk_free_bytes": os.statvfs(os.path.expanduser("~")).f_bavail * os.statvfs(os.path.expanduser("~")).f_frsize}
+            "disk_free_bytes": os.statvfs(os.path.expanduser("~")).f_bavail * os.statvfs(os.path.expanduser("~")).f_frsize,
+            "mnt_free_bytes": os.statvfs("/mnt").f_bavail * os.statvfs("/mnt").f_frsize if os.path.isdir("/mnt") else 0}
 
 
 def tree(root):

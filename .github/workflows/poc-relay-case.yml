@@ -121,6 +121,9 @@ jobs:
         run: |
           set -uo pipefail
           sudo swapoff -a >/dev/null 2>&1 || true
+          # disk: about 89 GB free. Memory on disk (S) and the frozen job (up to 16 + S GB) must fit together
+          export RELAY_SWAP_GB=36
+          df -h / /mnt 2>/dev/null | cat
           export SPLITTER="$R/tools/splitter" BOOKKEEPER="$R/tools/bookkeeper" NANODA="$R/tools/nanoda_bin" NANODA_HINTS_BIN="$R/tools/nanoda_hints"
           if [ "$STATUS" = new ]; then
             python3 "$R/poc/relay.py" start --state "$R" --criu "$R/criu-bin/criu" --leg-seconds "$LEG_SECONDS" --cwd "$R" -- \
