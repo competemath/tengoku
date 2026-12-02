@@ -586,7 +586,8 @@ jobs:
             # the same toolchains at the same paths: a thawed process finds the files it had open
             elan toolchain install "$(cat "$R/olean-export/lean-toolchain")" >/dev/null 2>&1 || true
             sudo apt-get update -qq
-            sudo apt-get install -y -qq --no-install-recommends libprotobuf-c1 libnl-3-200 libnet1 libbsd0 libcap2 >/dev/null
+            # the libraries the checkpoint tool was linked against, by the names leg 1 installed them under
+            sudo apt-get install -y -qq --no-install-recommends libprotobuf-c-dev libnl-3-dev libcap-dev libnet1-dev libbsd-dev >/dev/null
           fi
           elan toolchain install "$CASE_TOOLCHAIN" >/dev/null 2>&1 || true
           elan toolchain list
