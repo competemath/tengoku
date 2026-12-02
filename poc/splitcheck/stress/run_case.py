@@ -59,12 +59,24 @@ def crossable(yes):
 
 
 SHIM = """#!/usr/bin/env python3
-# UNTRUSTED. Stands where Lake expects `lean`. Lake asks every compile for an editor index (`-i file.ilean`);
-# writing it rescans a line once per reference, so one long line costs quadratic time (32 of 39 s on a
-# 10,000-part proof). The pipeline has no use for the index: compile without it and leave an empty one.
-import subprocess, sys
+# UNTRUSTED. Stands where Lake expects `lean`.
+#  * With $FRUGAL_BIN set, a compile goes to the frugal front end (frugal/Frugal.lean): one command at a time,
+#    and when it holds too much it saves its state and exits with 75 to be started again in a fresh process.
+#  * Otherwise the real lean compiles, without the editor index Lake asks for (`-i file.ilean`): writing it
+#    rescans a line once per reference, so one long line costs quadratic time (32 of 39 s on a 10,000-part proof),
+#    and nothing in the pipeline reads it. An empty one is left in its place.
+import os, subprocess, sys
 REAL = %r
-args, out, ilean, i = sys.argv[1:], [], None, 0
+args = sys.argv[1:]
+if "-o" not in args or not any(a.endswith(".lean") for a in args):
+    os.execv(REAL, [REAL] + args)
+frugal = os.environ.get("FRUGAL_BIN")
+if frugal:
+    rc = 75
+    while rc == 75:
+        rc = subprocess.call([frugal] + args)
+    sys.exit(rc)
+out, ilean, i = [], None, 0
 while i < len(args):
     if args[i] == "-i" and i + 1 < len(args):
         ilean, i = args[i + 1], i + 2
@@ -97,9 +109,22 @@ def lean_shim(work, proj):
     return os.path.join(real, "bin", "lake"), dict(os.environ, LAKE_OVERRIDE_LEAN="true", LEAN_SYSROOT=shim)
 
 
-def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None):
-    """Run one stage; returns (ok, record) where record has seconds, peak memory and the end of the output."""
+def in_cgroup(cmd, env, mem_gb, swap_gb):
+    """The command inside its own memory group: at most mem_gb of RAM and swap_gb of disk-as-memory, counted as
+    memory really used. (An address-space limit is the wrong measure for a compiler: stock lean failed under
+    14 GB of address space while using 7.7 GB, and the frugal front end maps its state files.)"""
+    keep = ("PATH", "HOME", "LAKE_OVERRIDE_LEAN", "LEAN_SYSROOT", "FRUGAL_BIN", "FRUGAL_MAX_MB", "FRUGAL_MAX_COMMANDS", "ELAN_HOME", "LANG")
+    passed = [f"{k}={v}" for k, v in (env or os.environ).items() if k in keep]
+    return ["sudo", "systemd-run", "--quiet", "--scope", "-p", f"MemoryMax={int(mem_gb)}G", "-p", f"MemorySwapMax={int(swap_gb)}G",
+            f"--uid={os.getuid()}", f"--gid={os.getgid()}", "env"] + passed + cmd
+
+
+def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None, cgroup=None):
+    """Run one stage; returns (ok, record) where record has seconds, peak memory and the end of the output.
+    `mem_gb` limits address space; `cgroup=(ram_gb, swap_gb)` limits memory really used (Linux with systemd)."""
     start = time.time()
+    if cgroup and sys.platform.startswith("linux"):
+        cmd, mem_gb = in_cgroup(cmd, env, *cgroup), None
     p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env, start_new_session=True,
                          preexec_fn=limit_memory(mem_gb) if mem_gb else None)
     try:
@@ -150,27 +175,47 @@ def main():
     result["source"] = json.loads(out)
     result["stages"]["generate"] = {"seconds": rec["seconds"]}
 
-    # Compile under a memory limit first. If that fails for want of memory or time, compile again with Lean's own
-    # kernel switched off (debug.skipKernelTC): the compiler then only elaborates, and a computation that Lean's
-    # kernel would have run inside the compiler is left to the independent checker, which checks every declaration
-    # anyway. The result says so (lean_kernel_skipped): for those declarations there is one kernel's word, not two.
-    # If it still does not fit (a declaration that is enormous to elaborate), once more with disk as extra memory.
-    lake, lake_env = lean_shim(work, proj)   # compile through the wrapper: no editor index
+    # The compile ladder. Everything here is untrusted (the kernels check what comes out), so the cheapest
+    # arrangement that produces the compiled files wins:
+    #   1. the frugal front end (a long file is compiled in several fresh processes), under a memory limit;
+    #   2. the same with Lean's own kernel off (debug.skipKernelTC): the compiler then only elaborates, and a
+    #      computation Lean's kernel would have run inside the compiler is left to the checker. The result says so
+    #      (lean_kernel_skipped): for that library there is one kernel's word, not two, until Lean's kernel is run
+    #      as a pass of its own;
+    #   3. stock lean (kernel off, no editor index), in case the frugal front end itself is at fault;
+    #   4. the frugal front end with disk as extra memory, still under a limit (memory + disk added): past it the
+    #      compile fails; it never takes the runner down.
+    lake, lake_env = lean_shim(work, proj)
+    frugal = os.environ.get("FRUGAL_BIN")
+    with_frugal = dict(lake_env, FRUGAL_BIN=frugal, FRUGAL_MAX_MB=os.environ.get("FRUGAL_MAX_MB", "2500")) if frugal else lake_env
+    without = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}
     result["editor_index_skipped"] = True
-    ok, rec, _ = stage([lake, "build"], cwd=proj, env=lake_env, timeout=left(), mem_gb=args.mem_cap_gb)
-    if not ok and not rec["timed_out"] and not any("Unknown" in e for e in rec["first_errors"]):
-        result["stages"]["compile_first_try"] = rec
-        with open(os.path.join(proj, "lakefile.toml"), "a") as f:
-            f.write('weakLeanArgs = ["-Ddebug.skipKernelTC=true"]\n')
-        result["lean_kernel_skipped"] = True
-        ok, rec, _ = stage([lake, "build"], cwd=proj, env=lake_env, timeout=left(), mem_gb=args.mem_cap_gb)
-        if not ok and not rec["timed_out"]:
-            result["stages"]["compile_kernel_off"] = rec
+
+    def kernel_off():
+        if not result.get("lean_kernel_skipped"):
+            with open(os.path.join(proj, "lakefile.toml"), "a") as f:
+                f.write('weakLeanArgs = ["-Ddebug.skipKernelTC=true"]\n')
+            result["lean_kernel_skipped"] = True
+
+    rungs = [("frugal" if frugal else "stock", with_frugal, False, 0), ("kernel_off", with_frugal, True, 0)]
+    if frugal:
+        rungs.append(("stock_lean", without, True, 0))
+    rungs.append(("disk_as_memory", with_frugal, True, 1))
+    ok, rec = False, {}
+    for name, env_, koff, want_swap in rungs:
+        if koff:
+            kernel_off()
+        swap = 0
+        if want_swap:
             swap = add_swap(work)
             result["swap_gb"] = swap
-            if swap:
-                # still under a limit (memory plus the disk just added): past it the compile fails; it must never take the runner down
-                ok, rec, _ = stage([lake, "build"], cwd=proj, env=lake_env, timeout=left(), mem_gb=args.mem_cap_gb + swap)
+            if not swap:
+                break
+        ok, rec, _ = stage([lake, "build"], cwd=proj, timeout=left(), env=env_, cgroup=(args.mem_cap_gb, swap))
+        if ok or rec["timed_out"] or any("Unknown" in e for e in rec["first_errors"]):
+            result["compiled_by"] = name if ok else None
+            break
+        result["stages"]["compile_" + name] = rec
     result["stages"]["compile"] = rec
     if not ok:
         finish("compile")

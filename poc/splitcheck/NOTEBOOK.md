@@ -283,8 +283,13 @@ process, with output byte-identical to stock Lean** (`frugal/Frugal.lean`, `frug
   a segment: five processes of 0.52-0.90 GB, 28 s in all; links 50 MB each (10 KB per declaration: fat next to the
   0.9 KB per declaration of the compiled module; to shrink). **The compiled module is byte-identical to stock
   `lean -o`'s.**
-- *Still to do:* accept `lean`'s own command line (`-o -i -c --setup -D`) so Lake can call it in place of `lean`;
-  write the `.ilean`; kernel off and no `Elab.async` by default; links carried between runner jobs (then a file's
+- *Done 21:40:* it takes `lean`'s own command line (`-o -i -c --setup -D`, Lake's setup file through
+  `Elab.processHeaderCore`), writes an empty `.ilean` and the `.c`; under Lake via `LAKE_OVERRIDE_LEAN=true
+  LEAN_SYSROOT=<shim>` and a wrapper that restarts it while it exits 75 (`stress/run_case.py`: `SHIM`, `lean_shim`).
+  A four-module project through Lake: all compiled modules byte-identical to stock. Budget: `FRUGAL_MAX_MB` (pause
+  threshold; saving can double the memory, so keep it under half the limit), `FRUGAL_MAX_COMMANDS`, `FRUGAL_STATE`.
+  Limit compiles by memory really used (cgroup: `systemd-run --scope -p MemoryMax`), never by address space.
+- *Still to do:* kernel off by default; links carried between runner jobs (then a file's
   compile survives the six-hour limit without CRIU and on any processor); smaller links; a mutable cell inside an
   earlier link is re-read fresh by the next process (equal results so far; to watch); the Lean internals used are
   version-specific (Fermat is on v4.33.1: check the flags exist there).

@@ -32,7 +32,8 @@ def main():
     segs, start, rc = [], time.time(), 75
     while rc == 75 and time.time() - start < args.minutes * 60:
         t = time.time()
-        p = subprocess.run(["/usr/bin/time", "-v", args.exe, args.file, args.module, olean, state, str(args.max_commands), str(args.max_mb)], cwd=args.cwd, capture_output=True, text=True, errors="replace")
+        env = dict(os.environ, FRUGAL_STATE=state, FRUGAL_MAX_MB=str(args.max_mb), FRUGAL_MAX_COMMANDS=str(args.max_commands))
+        p = subprocess.run(["/usr/bin/time", "-v", args.exe, args.file, "-o", olean, "--module", args.module], cwd=args.cwd, env=env, capture_output=True, text=True, errors="replace")
         rc = p.returncode
         rss = re.search(r"Maximum resident set size \(kbytes\): (\d+)", p.stderr)
         said = [line for line in p.stderr.splitlines() if line.startswith("frugal:")]
