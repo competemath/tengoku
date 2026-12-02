@@ -3,7 +3,8 @@
 
     gen.py <shape> <size> <outdir>       writes a Lake project (core Lean only) and prints what it made
 
-Every library here is correct, uses plain Lean source (no metaprogramming, no `sorry`, no extra axioms) and
+Declarations that are large on purpose lift Lean's per-declaration elaboration limit (`maxHeartbeats`), as real
+libraries with large declarations do. Every library here is correct, uses plain Lean source (no metaprogramming, no `sorry`, no extra axioms) and
 imports only `Init`. The point is the shape: each generator grows along one axis, so a pipeline that claims to
 take "any good library of any size" can be tried on each axis separately and at growing sizes. The output is
 a function of (shape, size) alone: same arguments, same bytes.
@@ -66,13 +67,13 @@ def files_chain(n):
 def files_bigproof(n):
     stmt = balanced(lambda i: f"({i} : Nat) = {i}", 0, n, lambda a, b: f"({a} ∧ {b})")
     proof = balanced(lambda i: "rfl", 0, n, lambda a, b: f"⟨{a}, {b}⟩")
-    src = f"namespace Stress\nset_option maxRecDepth 100000 in\ntheorem bigproof : {stmt} :=\n  {proof}\nend Stress\n"
+    src = f"namespace Stress\nset_option maxHeartbeats 0 in\nset_option maxRecDepth 100000 in\ntheorem bigproof : {stmt} :=\n  {proof}\nend Stress\n"
     return {"Big": src}, ["Big"], ["Stress.bigproof"]
 
 
 def files_deep(n):
     xs = ", ".join(str(i % 7) for i in range(n))
-    src = f"namespace Stress\nset_option maxRecDepth 1000000 in\ndef xs : List Nat := [{xs}]\nset_option maxRecDepth 1000000 in\ntheorem deep : xs.length = {n} := by decide +kernel\nend Stress\n"
+    src = f"namespace Stress\nset_option maxHeartbeats 0 in\nset_option maxRecDepth 1000000 in\ndef xs : List Nat := [{xs}]\nset_option maxHeartbeats 0 in\nset_option maxRecDepth 1000000 in\ntheorem deep : xs.length = {n} := by decide +kernel\nend Stress\n"
     return {"Deep": src}, ["Deep"], ["Stress.deep"]
 
 
@@ -109,7 +110,7 @@ def files_fanin(n):
     stmt = balanced(lambda i: f"(({i} : Nat) + {i + 1} = {2 * i + 1})", 0, n, lambda a, b: f"({a} ∧ {b})")
     proof = balanced(lambda i: f"w{i}", 0, n, lambda a, b: f"⟨{a}, {b}⟩")
     head = "".join(f"import Stress.{m}\n" for m in imports)
-    out["Fanin"] = head + f"namespace Stress\nset_option maxRecDepth 100000 in\ntheorem fanin : {stmt} :=\n  {proof}\nend Stress\n"
+    out["Fanin"] = head + f"namespace Stress\nset_option maxHeartbeats 0 in\nset_option maxRecDepth 100000 in\ntheorem fanin : {stmt} :=\n  {proof}\nend Stress\n"
     return out, ["Fanin"], ["Stress.fanin"]
 
 
@@ -122,7 +123,7 @@ def files_defcone(n):
         body += "".join(f"def d{i} : Nat := d{i - 1} + 1\n" for i in range(max(1, f), min(n + 1, f + PER_FILE)))
         out[f"D{k}"] = head + "namespace Stress\n" + body + "end Stress\n"
     last = f"D{n // PER_FILE}"
-    out["DefCone"] = f"import Stress.{last}\nnamespace Stress\nset_option maxRecDepth 1000000 in\ntheorem defcone : d{n} = {n} := by decide +kernel\nend Stress\n"
+    out["DefCone"] = f"import Stress.{last}\nnamespace Stress\nset_option maxHeartbeats 0 in\nset_option maxRecDepth 1000000 in\ntheorem defcone : d{n} = {n} := by decide +kernel\nend Stress\n"
     return out, ["DefCone"], ["Stress.defcone"]
 
 

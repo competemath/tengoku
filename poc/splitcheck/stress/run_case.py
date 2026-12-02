@@ -35,7 +35,8 @@ def stage(cmd, cwd=None, timeout=None, env=None):
     import resource
 
     rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * (1 if sys.platform == "darwin" else 1024)
-    rec = {"seconds": round(time.time() - start, 1), "exit": p.returncode, "timed_out": timed_out, "peak_rss_bytes_so_far": rss, "tail": out[-600:]}
+    rec = {"seconds": round(time.time() - start, 1), "exit": p.returncode, "timed_out": timed_out, "peak_rss_bytes_so_far": rss, "tail": out[-600:],
+           "first_errors": [line.strip()[:300] for line in out.splitlines() if "error" in line][:4]}
     return (p.returncode == 0 and not timed_out), rec, out
 
 

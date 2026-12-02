@@ -1,14 +1,25 @@
 {
   "core": false,
   "stress": {
-    "shapes": [],
-    "levels": []
+    "shapes": [
+      "bigproof",
+      "fanin",
+      "deep",
+      "defcone"
+    ],
+    "levels": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
   },
-  "tree": true,
+  "tree": false,
   "tree_target_nodes": 20000000,
   "tree_tables_run_id": "46900973949",
   "tree_resume_run_id": "46900973949",
-  "tree_fresh": true,
+  "tree_fresh": false,
   "tree_only": "",
   "rh": "off",
   "rh_only": "",
@@ -50,5 +61,5 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2"
     }
   },
-  "note": "tree side-by-side on upstream nanoda (second push: the first started no run)"
+  "note": "four shapes again after the generator lifted Lean's elaboration limit in large declarations"
 }
