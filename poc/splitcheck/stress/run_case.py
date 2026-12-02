@@ -21,10 +21,36 @@ import pipeline  # noqa: E402
 AXIOMS = "propext,Classical.choice,Quot.sound,sorryAx,Lean.ofReduceBool,Lean.ofReduceNat,Lean.trustCompiler"
 
 
-def stage(cmd, cwd=None, timeout=None, env=None):
+def limit_memory(gb):
+    """For Popen's preexec_fn: this process and what it starts may use at most `gb` of address space, so one that
+    needs more fails on its own instead of taking the runner down."""
+    def set_limit():
+        import resource
+
+        cap = int(gb * (1 << 30))
+        resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
+
+    return set_limit if sys.platform.startswith("linux") else None
+
+
+def add_swap(work, want_gb=64):
+    """Disk as extra memory, for the one thing that does not fit in the runner's RAM. Returns the GB added (0 if none)."""
+    if not sys.platform.startswith("linux"):
+        return 0
+    free_gb = os.statvfs(work).f_bavail * os.statvfs(work).f_frsize / (1 << 30)
+    gb = int(min(want_gb, free_gb - 12))
+    path = os.path.join(work, "swapfile")
+    if gb < 4 or os.path.exists(path):
+        return 0
+    cmds = [["sudo", "fallocate", "-l", f"{gb}G", path], ["sudo", "chmod", "600", path], ["sudo", "mkswap", path], ["sudo", "swapon", path]]
+    return gb if all(subprocess.run(c, capture_output=True).returncode == 0 for c in cmds) else 0
+
+
+def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None):
     """Run one stage; returns (ok, record) where record has seconds, peak memory and the end of the output."""
     start = time.time()
-    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env, start_new_session=True)
+    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env, start_new_session=True,
+                         preexec_fn=limit_memory(mem_gb) if mem_gb else None)
     try:
         out, _ = p.communicate(timeout=timeout)
         timed_out = False
@@ -72,7 +98,15 @@ def main():
     result["source"] = json.loads(out)
     result["stages"]["generate"] = {"seconds": rec["seconds"]}
 
-    ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left())
+    # Compile under a memory limit first. A library whose compilation needs more than the runner has is then
+    # compiled again with disk as extra memory: slow, but it is the same computation.
+    ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left(), mem_gb=args.mem_cap_gb)
+    if not ok and not rec["timed_out"] and not any("timeout" in e or "Unknown" in e for e in rec["first_errors"]):
+        result["stages"]["compile_first_try"] = rec
+        swap = add_swap(work)
+        result["swap_gb"] = swap
+        if swap:
+            ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left())
     result["stages"]["compile"] = rec
     if not ok:
         finish("compile")
@@ -106,6 +140,14 @@ def main():
         plan_cmd += ["--one-per-module-from", str(first_stress)]
     ok, rec, _ = stage(plan_cmd)
     ok, rec, _ = stage(py + ["chunks", "--tables", tables, "--work", w, "--threads", "4", "--mem-cap-gb", str(args.mem_cap_gb), "--budget-minutes", str(left() / 60), "--tag", "all"], timeout=left() + 600)
+    if not ok:
+        # Chunks that could not be checked within the runner's memory: once more with disk as extra memory.
+        # Accepted chunks keep their receipts; only the others are tried again.
+        swap = result.get("swap_gb") or add_swap(work)
+        result["swap_gb"] = swap
+        if swap:
+            result["stages"]["check_first_try"] = {k: rec[k] for k in ("seconds", "exit", "timed_out")}
+            ok, rec, _ = stage(py + ["chunks", "--tables", tables, "--work", w, "--threads", "1", "--mem-cap-gb", str(args.mem_cap_gb + swap), "--budget-minutes", str(left() / 60), "--tag", "all"], timeout=left() + 600)
     rows = [json.loads(line) for line in open(os.path.join(w, "chunks-all.jsonl"))] if os.path.exists(os.path.join(w, "chunks-all.jsonl")) else []
     plan = json.load(open(os.path.join(w, "plan.json")))["chunks"]
     kernel = [(t.get("receipt") or {}).get("kernel") or {} for r in rows for t in r["tries"]]
