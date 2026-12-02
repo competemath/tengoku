@@ -313,6 +313,56 @@ jobs:
             ${{ runner.temp }}/memavail.log
           retention-days: 30
 
+  diagnose:
+    # Most chunks of the Riemann export pass only with some proofs carried along. Which declaration asks for one,
+    # and what does it use? Cuts one such chunk in two again and again until one declaration is left.
+    needs: [config, tools]
+    if: fromJSON(needs.config.outputs.cfg).diagnose_chunk != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions: { contents: read, actions: read }
+    env:
+      CHUNK: ${{ fromJSON(needs.config.outputs.cfg).diagnose_chunk }}
+      TARGET: ${{ fromJSON(needs.config.outputs.cfg).target_nodes }}
+      MEMCAP: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
+      WANT_SHA: ${{ fromJSON(needs.config.outputs.cfg).export.unpacked_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: tools, path: "${{ runner.temp }}/tools" }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rh-export
+          path: ${{ runner.temp }}/rh
+          run-id: ${{ fromJSON(needs.config.outputs.cfg).export_run_id }}
+          github-token: ${{ github.token }}
+      - name: "Ingest: one streaming pass over the export (never unpacked to disk)"
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"; chmod +x tools/*
+          ( while sleep 5; do awk '/MemAvailable/{print $2}' /proc/meminfo; done > memavail.log ) &
+          mkfifo sha.fifo
+          sha256sum < sha.fifo | cut -d' ' -f1 > unpacked.sha256 &
+          sha_pid=$!
+          /usr/bin/time -v -o ingest.time bash -c 'set -o pipefail; zstd -dc --long=31 rh/solution.ndjson.zst | tee sha.fifo | tools/splitter ingest - tables > ingest.json'
+          wait "$sha_pid"
+          jq -c 'del(.quot_decls, .meta, .special)' ingest.json
+          echo "unpacked sha256: $(cat unpacked.sha256)"
+          [ "$(cat unpacked.sha256)" = "$WANT_SHA" ] || { echo "::error::the export is not the published one"; exit 1; }
+          rm -f rh/solution.ndjson.zst sha.fifo
+          du -sh tables; df -h . | tail -1
+      - name: Which declaration does the kernel refuse when it is given statements only?
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP"
+          export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin"
+          python3 "$P/pipeline.py" plan --tables tables --work w --target-nodes "$TARGET" | head -1
+          { echo "#### Riemann export, chunk $CHUNK: what the kernel refuses with statements only"; echo '```'; python3 "$P/pipeline.py" bisect --tables tables --work w --chunk "$CHUNK" --threads 4 --mem-cap-gb "$MEMCAP" 2>&1 | grep -v -E "panicked|assertion failed|RUST_BACKTRACE|^$"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "diagnose-c${{ fromJSON(needs.config.outputs.cfg).diagnose_chunk }}", path: "${{ runner.temp }}/w/bisect-*.json", retention-days: 30 }
+
   rh-fetch:
     needs: config
     if: fromJSON(needs.config.outputs.cfg).rh != 'off' && fromJSON(needs.config.outputs.cfg).export_run_id == ''

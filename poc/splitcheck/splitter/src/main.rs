@@ -1524,6 +1524,64 @@ fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32) -> io::Res
     Ok(())
 }
 
+// ---------------------------------------------------------------- show
+
+fn name_string(t: &Tables, mut i: u32) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    while i != 0 {
+        let [tag, pre, a, b] = t.name(i);
+        let off = a as u64 | ((b as u64) << 32);
+        parts.push(if tag == 1 { serde_json::from_slice::<String>(t.blob_at(off)).unwrap_or_default() } else { off.to_string() });
+        i = pre;
+    }
+    parts.reverse();
+    parts.join(".")
+}
+
+/// What one declaration line is, by name, and which theorems and definitions it mentions directly.
+/// A diagnostic: the checks never use it.
+fn show(work: &Path, id: u32) -> io::Result<()> {
+    let t = Tables::open(work)?;
+    let (key, body) = decl_value(&t, id);
+    let names: Vec<String> = if key == "inductive" {
+        body["types"].as_array().unwrap().iter().map(|x| name_string(&t, x["name"].as_u64().unwrap() as u32)).collect()
+    } else {
+        vec![name_string(&t, body["name"].as_u64().unwrap() as u32)]
+    };
+    let mut m = Marker {
+        t: &t,
+        em: Bits::new(t.n_exprs()),
+        nm: Bits::new(t.n_names()),
+        lm: Bits::new(t.n_levels()),
+        lo: id,
+        hi: id + 1,
+        ext: HashMap::new(),
+        queue: VecDeque::new(),
+        quot_decls: Vec::new(),
+        inline_depth: 0,
+        depth: 0,
+        has_nat: false,
+        has_str: false,
+        missing: HashSet::new(),
+        forward: HashSet::new(),
+        wf_proofs: 0,
+        stack: Vec::new(),
+        lstack: Vec::new(),
+    };
+    m.process_decl(id, Mode::Copy);
+    let mut direct: Vec<(u32, Mode)> = m.ext.iter().map(|(i, (md, _))| (*i, *md)).collect();
+    direct.sort_by_key(|x| x.0);
+    let label = |i: u32| {
+        let (k, b) = decl_value(&t, i);
+        if k == "inductive" { name_string(&t, b["types"][0]["name"].as_u64().unwrap() as u32) } else { name_string(&t, b["name"].as_u64().unwrap() as u32) }
+    };
+    let thms: Vec<String> = direct.iter().filter(|x| t.decl(x.0).2 == K_THM).map(|x| label(x.0)).collect();
+    let others: Vec<String> = direct.iter().filter(|x| t.decl(x.0).2 != K_THM).map(|x| label(x.0)).collect();
+    println!("{}", json!({"decl": id, "kind": key, "names": names, "own_exprs": m.em.0.iter().map(|w| w.count_ones() as u64).sum::<u64>(),
+                           "theorems_used_directly": thms, "other_constants_used_directly": others}));
+    Ok(())
+}
+
 // ---------------------------------------------------------------- plan
 
 fn plan(work: &Path, target_nodes: u64) -> io::Result<()> {
@@ -1559,6 +1617,10 @@ fn main() {
         Some("plan") if args.len() >= 2 => {
             let n = flag(&args, "--target-nodes").and_then(|s| s.parse().ok()).unwrap_or(20_000_000u64);
             plan(Path::new(&args[1]), n)
+        }
+        Some("show") if args.len() >= 2 => {
+            let id: u32 = flag(&args, "--decl").and_then(|s| s.parse().ok()).unwrap_or_else(|| die("missing --decl".into()));
+            show(Path::new(&args[1]), id)
         }
         Some("emit") if args.len() >= 2 => {
             let g = |n: &str| flag(&args, n).unwrap_or_else(|| die(format!("missing {}\n{}", n, usage)));

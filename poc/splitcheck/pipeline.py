@@ -162,6 +162,61 @@ def chunks(args):
     sys.exit(1 if failed else 0)
 
 
+def bisect(args):
+    """Find one declaration in a chunk that the kernel refuses when it is given statements only, and say what it uses.
+
+    A diagnostic for chunks that pass only with proofs carried along: which declaration needs a proof, and of what?
+    """
+    splitter, bookkeeper, nanoda = tool(args, "splitter"), tool(args, "bookkeeper"), tool(args, "nanoda")
+    p = json.load(open(os.path.join(args.work, "plan.json")))
+    c = p["chunks"][args.chunk]
+    ddir = os.path.join(args.work, "bisect")
+    os.makedirs(ddir, exist_ok=True)
+    path, prefix = os.path.join(ddir, "x.ndjson"), os.path.join(ddir, "x")
+
+    def refused(lo, hi, depth=0):
+        """True if the kernel says no (exit 101), False if it accepts, None if the check could not finish."""
+        code, out, secs, _ = run([splitter, "emit", args.tables, "--lo", str(lo), "--hi", str(hi), "--out", path, "--inline-depth", str(depth)])
+        if code:
+            return None
+        code, out, secs2, _ = run([bookkeeper, "receipt", path, "--out", prefix, "--nanoda", nanoda, "--threads", str(args.threads)], mem_cap_gb=args.mem_cap_gb)
+        os.remove(path)
+        try:
+            k = json.loads(out).get("kernel") or {}
+        except ValueError:
+            k = {}
+        verdict = False if code == 0 else (True if k.get("exit") == 101 else None)
+        print(f"  [{lo}, {hi}) depth {depth}: {'refused' if verdict else 'accepted' if verdict is False else 'did not finish'}  ({secs + secs2:.0f} s)", flush=True)
+        return verdict
+
+    lo, hi = c["lo"], c["hi"]
+    if not refused(lo, hi):
+        print("the chunk is not refused with statements only: nothing to look for")
+        return
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if refused(lo, mid):
+            hi = mid
+        elif refused(mid, hi):
+            lo = mid
+        else:
+            print("each half passes on its own, the whole does not: stopping at this range")
+            break
+    found = []
+    for d in range(lo, min(hi, lo + 4)):
+        _, out, _, _ = run([splitter, "show", args.tables, "--decl", str(d)])
+        found.append(json.loads(out))
+    result = {"chunk": args.chunk, "range": [lo, hi], "declarations": found, "passes_with_proofs_carried": {}}
+    for depth in (1, 2):
+        result["passes_with_proofs_carried"][str(depth)] = refused(lo, hi, depth) is False
+    json.dump(result, open(os.path.join(args.work, f"bisect-{args.chunk}.json"), "w"), indent=1)
+    for d in found:
+        print(f"refused with statements only: {d['kind']} {', '.join(d['names'])}")
+        print(f"  theorems it uses directly ({len(d['theorems_used_directly'])}): {', '.join(d['theorems_used_directly'][:60])}")
+        print(f"  other constants it uses directly ({len(d['other_constants_used_directly'])}): {', '.join(d['other_constants_used_directly'][:60])}")
+    print(f"passes with proofs carried one level deep: {result['passes_with_proofs_carried']['1']}; two levels: {result['passes_with_proofs_carried']['2']}")
+
+
 def join(args):
     p = json.load(open(os.path.join(args.work, "plan.json")))
     rdir = os.path.join(args.work, "receipts")
@@ -183,7 +238,7 @@ def join(args):
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("plan", "chunks", "join"):
+    for name in ("plan", "chunks", "join", "bisect"):
         s = sub.add_parser(name)
         s.add_argument("--work", required=True)
         s.add_argument("--tables")
@@ -203,11 +258,15 @@ def main():
     c.add_argument("--max-decls", type=int, help="cut any chunk with more declaration lines than this without trying it whole")
     c.add_argument("--tag", help="names this run's log file")
     c.add_argument("--keep-chunks", action="store_true")
+    bs = sub.choices["bisect"]
+    bs.add_argument("--chunk", type=int, required=True)
+    bs.add_argument("--threads", type=int, default=4)
+    bs.add_argument("--mem-cap-gb", type=float)
     j = sub.choices["join"]
     j.add_argument("--permitted", default="propext,Classical.choice,Quot.sound")
     j.add_argument("--targets")
     args = ap.parse_args()
-    {"plan": plan, "chunks": chunks, "join": join}[args.cmd](args)
+    {"plan": plan, "chunks": chunks, "join": join, "bisect": bisect}[args.cmd](args)
 
 
 if __name__ == "__main__":
