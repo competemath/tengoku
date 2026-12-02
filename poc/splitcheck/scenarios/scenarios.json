@@ -1,0 +1,86 @@
+{
+ "version": 1,
+ "note": "Fixed success scenarios. An entry never changes once it has a result: a changed definition gets a new id. The sha256 of this file is recorded with every result.",
+ "pins": {
+  "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "lean4export_commit": "483e011449cce37c3f8ad5e2aae434cbb1d2e53c",
+  "nanoda_commit": "3a2407216ee84a75f9e1aead6803d0578be06ae7",
+  "riemann_export_sha256": "5ea74b912147c5c93cc2b6d70cc727cf908df2f62ac6a20480a3fa02f6be244e",
+  "riemann_challenge_sha256": "bd484ac9886a96f26b1d9a7a59ebd45b7a70d102c015d4f31f9302bbdd6ab2b9",
+  "runner": "ubuntu-latest (4 vCPU, 16 GB, no swap during the measured steps)"
+ },
+ "scenarios": [
+  {
+   "id": "S1",
+   "name": "Forged proofs are refused",
+   "input": "Lean core: `lean4export Lean` at the pins, split at 1,500,000 nodes",
+   "procedure": "tests/tamper.py: seven ways of damaging one chunk, plus an untouched control",
+   "pass": "control accepted and 7 of 7 damaged variants rejected for the expected reason",
+   "closeness": "variants rejected / 7"
+  },
+  {
+   "id": "S2",
+   "name": "Same answer as the normal check",
+   "input": "Lean core: `lean4export Lean` at the pins",
+   "procedure": "nanoda on the whole file; then splitter + nanoda per chunk + bookkeeper join",
+   "pass": "join accepted and its name count equals the whole-file count (172,274)",
+   "closeness": "chunks accepted / chunks"
+  },
+  {
+   "id": "S3",
+   "name": "Same export by another route",
+   "input": "the compiled core library of the pinned toolchain",
+   "procedure": "olean-export every module on its own; ingest-modules; chunks; join; bookkeeper compare against S2's table",
+   "pass": "compare accepted with 0 differences over all 172,274 names of the stock export",
+   "closeness": "names identical / 172,274"
+  },
+  {
+   "id": "S4",
+   "name": "Riemann",
+   "input": "the published export of the Lean proof of the Riemann Hypothesis (pin riemann_export_sha256), 20,000,000 nodes per chunk (54 chunks)",
+   "procedure": "ingest; one runner per chunk; join with permitted axioms propext, Quot.sound, Classical.choice; compare against the challenge export (pin riemann_challenge_sha256)",
+   "pass": "54 of 54 chunks accepted, join accepted, the five theorems of comparator.json proved with the challenge's statements, and no runner shut down",
+   "closeness": "chunks accepted / 54"
+  },
+  {
+   "id": "S5",
+   "name": "The Tengoku tree",
+   "input": "the compiled tree of a commit of main, from the published cache",
+   "procedure": "olean-export every module in the closure of Tengoku.All; ingest-modules; one runner per chunk at 20,000,000 nodes; join with the seven prelude axioms independent-check.yml permits",
+   "pass": "every chunk accepted and join accepted",
+   "closeness": "chunks accepted / chunks"
+  },
+  {
+   "id": "S6",
+   "name": "The dense spot",
+   "input": "declaration lines [1023524, 1025602) of the S4 ingest (the piece chunk 34 was halved down to)",
+   "procedure": "one runner, no swap, unmodified nanoda at the pin, through the pipeline's own ladder",
+   "pass": "every declaration of the range is in an accepted receipt and the runner survives",
+   "closeness": "declarations in accepted receipts / 2,078"
+  },
+  {
+   "id": "S7",
+   "name": "Never stuck",
+   "input": "S2's input",
+   "procedure": "the chunk stage run with a time budget so small that it must stop and resume at least three times",
+   "pass": "it finishes, and the joined table's digest equals S2's",
+   "closeness": "chunks accepted / chunks after each resume"
+  },
+  {
+   "id": "S8",
+   "name": "From source to trusted",
+   "input": "to be pinned from the stall map: a named theorem of an outside library, at a commit",
+   "procedure": "the real stages of emissary-archangel and Tengoku, on free runners",
+   "pass": "the theorem's record reaches the status the pipeline calls trusted",
+   "closeness": "stages passed / stages"
+  },
+  {
+   "id": "S9",
+   "name": "Growth",
+   "input": "the measurements of S2, S4 and S5",
+   "procedure": "runner-minutes of checking per GB of export, for each",
+   "pass": "the largest is within a factor of 3 of the smallest",
+   "closeness": "smallest / largest"
+  }
+ ]
+}

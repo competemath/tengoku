@@ -237,7 +237,7 @@ def join(args):
         cmd += ["--targets", args.targets]
     code, out, secs, rss = run(cmd + prefixes)
     r = json.loads(out)
-    print(json.dumps({k: r[k] for k in ("verdict", "reason", "chunks", "names", "classes", "axioms", "assumed_statements_matched", "targets")}, indent=1))
+    print(json.dumps({k: r[k] for k in ("verdict", "reason", "chunks", "names", "table_digest", "classes", "axioms", "assumed_statements_matched", "targets")}, indent=1))
     print(f"join: {secs:.1f}s, {rss / 1e6:.0f} MB")
     sys.exit(code)
 

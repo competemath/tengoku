@@ -17,6 +17,8 @@ run-name: "poc-splitcheck: ${{ github.event.head_commit.message }}"
 on:
   push:
     branches: [poc/splitcheck]
+    # notes and results alone start nothing
+    paths-ignore: ["poc/splitcheck/DRIP.md", "poc/splitcheck/scoreboard/**"]
 
 permissions: { contents: read }
 
@@ -51,6 +53,7 @@ jobs:
           set -euo pipefail
           echo "cfg=$(jq -c . poc/splitcheck/run.json)" >> "$GITHUB_OUTPUT"
           jq 'del(.source)' poc/splitcheck/run.json
+          (cd poc/splitcheck/scenarios && sha256sum -c scenarios.sha256)   # the success scenarios are locked
           mkdir -p "$RUNNER_TEMP/prior/w/receipts"; echo "receipts carried over from earlier runs" > "$RUNNER_TEMP/prior/marker.txt"
           # resume_run_id may name several earlier runs, separated by spaces
           if [ "$(jq -r .rh poc/splitcheck/run.json)" = full ]; then

@@ -900,6 +900,15 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
         w.write_all(&home.to_le_bytes())?;
     }
     w.flush()?;
+    // One fingerprint for the whole accepted library: every name with its kind and fingerprint, in name order.
+    // It does not depend on how the library was cut into chunks, so two runs can be compared at a glance.
+    let mut rows: Vec<(&Fp, u8, &Fp)> = table.iter().map(|(n, (c, f, _))| (n, *c, f)).collect();
+    rows.sort();
+    let mut digest = Hs::new(0x60).u(rows.len() as u64);
+    for (n, c, f) in rows {
+        digest = digest.fp(n).u(c as u64).fp(f);
+    }
+    let table_digest = hex(&digest.fin());
     let mut target_rows = Vec::new();
     let mut targets_ok = true;
     for t in targets {
@@ -926,7 +935,7 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
         "verdict": if accepted { "accepted" } else { "rejected" },
         "reason": reason.or(if targets_ok { None } else { Some("a target is missing or is not a proven theorem".to_string()) }),
         "chunks": prefixes.len(), "chunks_digest": hex(all.finalize().as_bytes()),
-        "names": table.len(), "classes": classes,
+        "names": table.len(), "table_digest": table_digest, "classes": classes,
         "axioms": axioms_used, "permitted_axioms": permitted,
         "assumed_statements_matched": stubs, "repeated_definitions_matched": repeats,
         "kernel": {"required": need_kernel, "declarations_checked_in_all_chunks": checked_total, "seconds_summed": kernel_secs, "peak_rss_bytes_max": kernel_rss},
