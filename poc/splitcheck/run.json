@@ -1,19 +1,14 @@
 {
   "core": false,
   "stress": {
-    "shapes": "all",
-    "levels": [
-      0,
-      1,
-      2,
-      3,
-      4
-    ]
+    "shapes": [],
+    "levels": []
   },
-  "tree": false,
+  "tree": true,
   "tree_target_nodes": 20000000,
   "tree_tables_run_id": "46900973949",
-  "tree_resume_run_id": "46900973949 46912210082 46913220703",
+  "tree_resume_run_id": "46900973949",
+  "tree_fresh": true,
   "tree_only": "",
   "rh": "off",
   "rh_only": "",

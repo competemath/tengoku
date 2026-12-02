@@ -92,6 +92,10 @@ jobs:
           if cfg.get("tree") and cfg.get("tree_tables_run_id"):
               plan = json.load(open(os.path.join(temp, "tprior/w/plan.json")))["chunks"]
               tdir = os.path.join(temp, "tprior/w/receipts")
+              if cfg.get("tree_fresh"):
+                  # every chunk again, and no earlier receipt may stand in for one that fails this time
+                  for f in os.listdir(tdir):
+                      os.remove(os.path.join(tdir, f))
               tree_todo = [c["chunk"] for c in plan if not pipeline.pieces(tdir, f"c{c['chunk']:05d}")]
               print(f"tree: {len(plan) - len(tree_todo)} of {len(plan)} chunks already accepted; to do: {tree_todo}")
           # rh_only / tree_only: an experiment on named chunks only (the join will then report the others missing)
