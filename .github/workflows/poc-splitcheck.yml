@@ -98,6 +98,14 @@ jobs:
               tdir = os.path.join(temp, "tprior/w/receipts")
               tree_todo = [c["chunk"] for c in plan if not pipeline.pieces(tdir, f"c{c['chunk']:05d}")]
               print(f"tree: {len(plan) - len(tree_todo)} of {len(plan)} chunks already accepted; to do: {tree_todo}")
+          # rh_only / tree_only: an experiment on named chunks only (the join will then report the others missing)
+          def only(ids, key):
+              want = {int(x) for x in str(cfg.get(key) or "").replace(",", " ").split()}
+              return [i for i in ids if i in want] if want else ids
+          if cfg["rh"] == "full":
+              todo = only(todo, "rh_only")
+          tree_todo = only(tree_todo, "tree_only")
+          print(f"this run: Riemann {todo}, tree {tree_todo}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"chunks={json.dumps(todo)}\ntodo={len(todo)}\ntree_chunks={json.dumps(tree_todo)}\ntree_todo={len(tree_todo)}\n")
           PY

@@ -1,10 +1,13 @@
 {
- "version": 1,
+ "version": 2,
  "note": "Fixed success scenarios. An entry never changes once it has a result: a changed definition gets a new id. The sha256 of this file is recorded with every result.",
+ "changes": [
+  "v2 (2026-12-02): nanoda pin moved from 3a2407216ee8 (22 Sep 2026, the commit Tengoku's independent-check.yml pins) to 7aa17cf6d5ac (30 Nov 2026, upstream). The older commit has a fixed 16 MB stack per checking thread, and one piece of the Tengoku tree overflows it; upstream made the stack configurable on 29 Oct 2026 (79c9abe). Still unmodified upstream nanoda. Results recorded before this change were made with the older commit."
+ ],
  "pins": {
   "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
   "lean4export_commit": "483e011449cce37c3f8ad5e2aae434cbb1d2e53c",
-  "nanoda_commit": "3a2407216ee84a75f9e1aead6803d0578be06ae7",
+  "nanoda_commit": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
   "riemann_export_sha256": "5ea74b912147c5c93cc2b6d70cc727cf908df2f62ac6a20480a3fa02f6be244e",
   "riemann_challenge_sha256": "bd484ac9886a96f26b1d9a7a59ebd45b7a70d102c015d4f31f9302bbdd6ab2b9",
   "runner": "ubuntu-latest (4 vCPU, 16 GB, no swap during the measured steps)"

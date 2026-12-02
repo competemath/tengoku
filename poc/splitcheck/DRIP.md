@@ -57,6 +57,8 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | 12-02 14:55 | Riemann chunk 28 with halving and the 10 GB cap | accepted, 2,250 s; so 53/54 |
 | 12-02 15:10 | Tree as prepare / one runner per chunk (36 chunks of 20M nodes) / join | export 25 min, tables packed and shared as an artifact; 30 chunks accepted in 3-9 min each, kernel peak up to 8.0 GB |
 | 12-02 15:08 | Tree chunk 20 | failed, and not for memory: nanoda's stack overflowed ("fatal runtime error: stack overflow") after 24 s at 1.3 GB. My ladder called it "out of memory" and halved for nothing. Ladder now tells three endings apart: refused, stack, memory |
+| 12-02 15:20 | Larger stack for nanoda at Tengoku's pin (3a24072, 22 Sep) | not possible: that commit hard-codes a 16 MB stack per checking thread. Upstream made it configurable on 29 Oct (79c9abe). Experiments move to upstream 7aa17cf (30 Nov), unmodified; scenarios file is now v2 and says so |
+| 12-02 15:25 | flt-anthropic's last bump run (emissary 43828461425, 16 Nov), from its ledger | 48,460 theorems harvested; 25,267 passed Gate 2; 8,022 shipped. Held back at the root: 4,164 modules (16,391 theorems) "did not build in the tree" before the part was cut; 5,544 more modules cut only because they import one of those. `fermat_last_theorem` is not in the ledger at all: it never reached a Gate 2 verdict |
 
 ## What is understood
 

@@ -17,7 +17,7 @@ import sys
 import time
 
 
-def run(cmd, mem_cap_gb=None, **kw):
+def run(cmd, mem_cap_gb=None, stack_gb=None, **kw):
     """Run a command; return (exit code, stdout, seconds, peak RSS in bytes).
 
     mem_cap_gb limits the address space of the command and of what it starts (Linux), so a run that needs more
@@ -28,7 +28,15 @@ def run(cmd, mem_cap_gb=None, **kw):
         import resource
 
         cap = int(mem_cap_gb * (1 << 30))
-        kw["preexec_fn"] = lambda: resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
+        stack = int(stack_gb * (1 << 30)) if stack_gb else None
+
+        def limits():
+            resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
+            if stack:  # a kernel that checks on its main thread takes its stack from here
+                hard = resource.getrlimit(resource.RLIMIT_STACK)[1]
+                resource.setrlimit(resource.RLIMIT_STACK, (stack if hard == resource.RLIM_INFINITY else min(stack, hard), hard))
+
+        kw["preexec_fn"] = limits
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, **kw)
     out = p.stdout.read()
     _, status, ru = os.wait4(p.pid, 0)
@@ -37,12 +45,12 @@ def run(cmd, mem_cap_gb=None, **kw):
     return p.returncode, out, time.time() - start, rss
 
 
-def run_logged(cmd, mem_cap_gb=None):
+def run_logged(cmd, mem_cap_gb=None, stack_gb=None):
     """As run(), with the command's stderr kept: returns (exit code, stdout, seconds, peak RSS, last of stderr)."""
     import tempfile
 
     with tempfile.TemporaryFile(mode="w+", errors="replace") as err:
-        code, out, secs, rss = run(cmd, mem_cap_gb=mem_cap_gb, stderr=err)
+        code, out, secs, rss = run(cmd, mem_cap_gb=mem_cap_gb, stack_gb=stack_gb, stderr=err)
         err.seek(0, os.SEEK_END)
         err.seek(max(0, err.tell() - 4000))
         tail = err.read()
@@ -130,7 +138,7 @@ def chunks(args):
                 cmd = [bookkeeper, "receipt", path, "--out", prefix, "--nanoda", nanoda, "--threads", str(threads), "--stack-mb", str(stack_mb)]
                 # the cap is on memory in use; stacks are address space that is mostly never touched
                 cap = args.mem_cap_gb + threads * stack_mb / 1024 if args.mem_cap_gb else None
-                code, out, secs, rss, err = run_logged(cmd, mem_cap_gb=cap)
+                code, out, secs, rss, err = run_logged(cmd, mem_cap_gb=cap, stack_gb=stack_mb / 1024 if threads == 1 else None)
                 try:
                     receipt = json.loads(out)
                 except ValueError:
