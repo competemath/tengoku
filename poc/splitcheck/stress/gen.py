@@ -92,7 +92,7 @@ def U.even : U → Bool
 
 
 def files_compute(k):
-    src = "namespace Stress\n" + UNARY + f"theorem compute : U.even (U.pow2 {k}) = true := by decide +kernel\nend Stress\n"
+    src = "namespace Stress\n" + UNARY + f"set_option maxHeartbeats 0 in\ntheorem compute : U.even (U.pow2 {k}) = true := by decide +kernel\nend Stress\n"
     return {"Compute": src}, ["Compute"], ["Stress.compute"]
 
 
@@ -100,7 +100,7 @@ def files_spin(n):
     src = (
         # matching on the flag forces it at every step, so the term stays small while the step count grows
         "namespace Stress\ndef spin : Nat → Bool → Bool\n  | 0, b => b\n  | n+1, true => spin n false\n  | n+1, false => spin n true\n"
-        f"theorem spun : spin {n} true = {'true' if n % 2 == 0 else 'false'} := by decide +kernel\nend Stress\n"
+        f"set_option maxHeartbeats 0 in\ntheorem spun : spin {n} true = {'true' if n % 2 == 0 else 'false'} := by decide +kernel\nend Stress\n"
     )
     return {"Spin": src}, ["Spin"], ["Stress.spun"]
 
