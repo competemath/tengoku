@@ -25,7 +25,7 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | S2 | Same answer as the normal check | split check of Lean core accepts exactly the 172,274 names the whole check accepts | **pass** | run 46866330243 |
 | S3 | Same export by another route | per-module export agrees with stock lean4export on all 172,274 names | **pass** 0 differences | run 46866330243 |
 | S4 | Riemann | all 54 chunks + join + the five statements match the challenge; no runner dies | 53/54 | runs 46873815377, 46892589960 |
-| S5 | The Tengoku tree | every chunk of the tree + join accepted (what independent-check.yml is for) | running; 5/18 in the earlier attempt | run 46900973949 |
+| S5 | The Tengoku tree | every chunk of the tree + join accepted (what independent-check.yml is for) | 30/36 accepted, 1 failed (kernel stack overflow), 5 running | run 46900973949 |
 | S6 | The dense spot | Riemann declarations [1023524, 1025602) accepted on one runner, no swap | **fail** (>10 GB at 4 threads) | run 46892589960, chunk 34 |
 | S7 | Never stuck | a run forced to stop every few minutes still finishes with the same table digest | not built | |
 | S8 | From source to trusted | a named outside theorem goes tentative -> staging -> trusted through the real stages | not built; candidates `fermat_last_theorem`, `riemannHypothesis` | |
@@ -54,15 +54,44 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | 12-02 14:18 | Bisect chunk 4 down to one declaration | `GlobalTheory.Mem.VolFin.finVol`: refused with statements only and with proofs one level deep, accepted at two levels. Uses 117 theorems directly. Which of them it needs is not known |
 | 12-02 14:34 | One runner per chunk, 10 GB cap, halving (Riemann) | 20 of 21 remaining chunks accepted. Chunk 34 failed cleanly: halving reached 2,078 declarations in a 143 MB piece and the kernel still passed 10 GB (7.87 GB resident when stopped) |
 
+| 12-02 14:55 | Riemann chunk 28 with halving and the 10 GB cap | accepted, 2,250 s; so 53/54 |
+| 12-02 15:10 | Tree as prepare / one runner per chunk (36 chunks of 20M nodes) / join | export 25 min, tables packed and shared as an artifact; 30 chunks accepted in 3-9 min each, kernel peak up to 8.0 GB |
+| 12-02 15:08 | Tree chunk 20 | failed, and not for memory: nanoda's stack overflowed ("fatal runtime error: stack overflow") after 24 s at 1.3 GB. My ladder called it "out of memory" and halved for nothing. Ladder now tells three endings apart: refused, stack, memory |
+
 ## What is understood
 
 - Size is not the enemy. Slicing handles "too long". It does nothing for a small piece that is very hard to check.
 - A kernel sometimes opens another theorem's proof. Rare per theorem, common per chunk.
 - Kernel memory does not track chunk size (same-size chunks: 1.4 to 7 GB).
 - A job whose `if` says `always()` cannot be cancelled. Results saved only at the end of a long job get lost.
+- A kernel run can end without a verdict in three different ways (it says no; its stack overflows on deep terms; it
+  is stopped for memory). Each needs its own remedy, and mistaking one for another wastes hours.
+
+## Where the real pipeline loses good content (from reading both repos, 12-02)
+
+Ranked, most severe first. Full notes are in the session that produced this; the short form:
+
+1. **Emissary setup, closure and export per module**: each process imports the union of its batch, so a module near
+   the top imports the whole library plus Mathlib. flt-anthropic: 62 of 64 shards exported nothing; 63 of 86 top
+   modules ended "no closure". A failed module is final and the library still counts as set up.
+2. **One memory-killed module takes every importer with it**, at three places: the source build ("toobig", 14 GB;
+   4 flt modules became 86, the final theorem among them), Gate 2's killed list, and the tree build (PrimeGaps186).
+3. **Gate 2's time budget**: no verdict means the module and its importers are cut (navier-stokes-euler: 1,223
+   modules, 12.7k theorems). Deferred targets have no scheduled follow-up.
+4. **Whole-tree single-process steps with fixed caps**: the independent-check export (the nightly cancellations),
+   the union import and axiom scans in verify and in the merge queue, `lake build Tengoku.All` in 35 minutes.
+5. **Libraries of individually heavy modules never finish their build rounds** (finite-simple-groups-lean: 10-12 GB
+   and ~110 s a module; 95 built per 5-hour round; ~41 more rounds needed against a ceiling of 18).
+6. Serial parts against a 72-hour window; one-shot pickups that never retry; artifacts that expire in 3 days in the
+   middle of a chain; drops that leave no reason behind.
+
+What this means for the design: (a) no step may load a whole library or the whole tree in one process;
+(b) a unit that cannot be done now must never take its importers with it or be dropped for good: it stays pending
+with a next step; (c) progress has to outlive any one job and any artifact's lifetime.
 
 ## Next, in order
 
+0. Tree chunk 20 and the five stragglers: resumed with the larger-stack rung (reads the tables of run 46900973949).
 1. Chunk 34: read the one-thread result. If it passes, S4 can close. If not, find the declaration(s): memory per
    declaration inside [1023524, 1025602).
 2. A "which proofs did you want" pass: a patched, untrusted copy of nanoda reports the theorems it tried to open;
@@ -72,11 +101,15 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 5. If a single declaration still does not fit: write down the kernel's steps and replay them (the owner's
    `warrant` kernel is the place to build that; the owner has said to build it if it solves the problem).
 6. S7 (never stuck) and a deterministic table digest in `join`.
-7. S8 from the stall map: where emissary's setup lost the 86 modules that lead to `fermat_last_theorem`.
+7. S8: find exactly where `fermat_last_theorem` (upstream module `Theorems.Thm_fermat_last_theorem`) stopped: the
+   source build, the export, Gate 2, the bundle or the tree. Then replace emissary's import-everything closure and
+   export with per-module reading (stall point 1).
 
 ## How to run things
 
 - `poc/splitcheck/run.json` chooses what a push runs: `core`, `tree`, `rh` (`off`/`probe`/`full`), `diagnose_chunk`.
+- `tree_tables_run_id`: reuse that run's packed tables instead of fetching and exporting the tree again (kept 2
+  days); `tree_resume_run_id`: space-separated runs whose accepted tree receipts are reused.
 - `resume_run_id`: space-separated earlier runs whose accepted receipts are reused. `export_run_id`: the run
   holding the Riemann export artifact (46863276177, kept 7 days from 12-02).
 - Each push starts its own run; runs do not cancel each other. A push that should run nothing sets all four off.

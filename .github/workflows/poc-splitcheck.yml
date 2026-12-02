@@ -43,6 +43,8 @@ jobs:
       cfg: ${{ steps.c.outputs.cfg }}
       chunks: ${{ steps.c.outputs.chunks }}
       todo: ${{ steps.c.outputs.todo }}
+      tree_chunks: ${{ steps.c.outputs.tree_chunks }}
+      tree_todo: ${{ steps.c.outputs.tree_todo }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
@@ -66,20 +68,38 @@ jobs:
               done
             done
           fi
+          # the tree: with tree_tables_run_id set, that run's tables are reused and only the chunks without an
+          # accepted receipt in the tree_resume_run_id runs are done
+          mkdir -p "$RUNNER_TEMP/tprior/w/receipts"; echo "receipts carried over from earlier runs" > "$RUNNER_TEMP/tprior/marker.txt"
+          for resume in $(jq -r '.tree_resume_run_id // ""' poc/splitcheck/run.json); do
+            gh run download "$resume" --repo "$GITHUB_REPOSITORY" --pattern 'tree-receipts-*' --dir "$RUNNER_TEMP/tdl-$resume" || true
+            for d in "$RUNNER_TEMP/tdl-$resume"/*/w; do
+              [ -d "$d" ] || continue
+              cp -n "$d"/receipts/* "$RUNNER_TEMP/tprior/w/receipts/" 2>/dev/null || true
+              cp -n "$d"/plan.json "$d"/chunks-*.jsonl "$RUNNER_TEMP/tprior/w/" 2>/dev/null || true
+            done
+          done
           python3 - <<'PY'
           import json, os, sys
           sys.path.insert(0, "poc/splitcheck")
           import pipeline
           cfg = json.load(open("poc/splitcheck/run.json"))
-          rdir = os.path.join(os.environ["RUNNER_TEMP"], "prior/w/receipts")
+          temp = os.environ["RUNNER_TEMP"]
+          rdir = os.path.join(temp, "prior/w/receipts")
           if cfg["rh"] == "full":
               done = [i for i in range(cfg["chunks"]) if pipeline.pieces(rdir, f"c{i:05d}")]
               todo = [i for i in range(cfg["chunks"]) if i not in done]
-              print(f"{len(done)} of {cfg['chunks']} chunks already accepted; to do: {todo}")
+              print(f"Riemann: {len(done)} of {cfg['chunks']} chunks already accepted; to do: {todo}")
           else:
               todo = ["probe"] if cfg["rh"] == "probe" else []
+          tree_todo = []
+          if cfg.get("tree") and cfg.get("tree_tables_run_id"):
+              plan = json.load(open(os.path.join(temp, "tprior/w/plan.json")))["chunks"]
+              tdir = os.path.join(temp, "tprior/w/receipts")
+              tree_todo = [c["chunk"] for c in plan if not pipeline.pieces(tdir, f"c{c['chunk']:05d}")]
+              print(f"tree: {len(plan) - len(tree_todo)} of {len(plan)} chunks already accepted; to do: {tree_todo}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"chunks={json.dumps(todo)}\ntodo={len(todo)}\n")
+              f.write(f"chunks={json.dumps(todo)}\ntodo={len(todo)}\ntree_chunks={json.dumps(tree_todo)}\ntree_todo={len(tree_todo)}\n")
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -87,6 +107,13 @@ jobs:
           path: |
             ${{ runner.temp }}/prior/w
             ${{ runner.temp }}/prior/marker.txt
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tree-receipts-prior
+          path: |
+            ${{ runner.temp }}/tprior/w
+            ${{ runner.temp }}/tprior/marker.txt
           retention-days: 7
 
   tools:
@@ -199,7 +226,7 @@ jobs:
     # 350-minute limit every night since 21 November 2026) replaced by one export per module, and its
     # whole-file nanoda run replaced by chunks (one runner each) and a join.
     needs: [config, tools]
-    if: fromJSON(needs.config.outputs.cfg).tree
+    if: fromJSON(needs.config.outputs.cfg).tree && fromJSON(needs.config.outputs.cfg).tree_tables_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 180
     permissions: { contents: read }
@@ -282,13 +309,15 @@ jobs:
 
   tree-chunks:
     needs: [config, tools, tree-prepare]
+    if: ${{ !cancelled() && needs.tools.result == 'success' && fromJSON(needs.config.outputs.cfg).tree && (needs.tree-prepare.result == 'success' || (needs.tree-prepare.result == 'skipped' && needs.config.outputs.tree_todo != '0')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    permissions: { contents: read, actions: read }
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(needs.config.outputs.cfg).max_parallel }}
       matrix:
-        chunk: ${{ fromJSON(needs.tree-prepare.outputs.chunks) }}
+        chunk: ${{ fromJSON(needs.tree-prepare.outputs.chunks || needs.config.outputs.tree_chunks) }}
     env:
       CHUNK: ${{ matrix.chunk }}
       MEMCAP: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
@@ -299,7 +328,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: tools, path: "${{ runner.temp }}/tools" }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { name: tree-tables, path: "${{ runner.temp }}" }
+        with:
+          name: tree-tables
+          path: ${{ runner.temp }}
+          run-id: ${{ fromJSON(needs.config.outputs.cfg).tree_tables_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Split this chunk off, check it and take its receipt
         id: chunks
         run: |
@@ -331,9 +364,10 @@ jobs:
 
   tree-join:
     needs: [config, tools, tree-prepare, tree-chunks]
-    if: ${{ !cancelled() && needs.tree-prepare.result == 'success' }}
+    if: ${{ !cancelled() && fromJSON(needs.config.outputs.cfg).tree && (needs.tree-prepare.result == 'success' || needs.tree-prepare.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions: { contents: read, actions: read }
     env:
       NANODA_COMMIT: ${{ fromJSON(needs.config.outputs.cfg).nanoda_commit }}
       AX: "propext,Classical.choice,Quot.sound,sorryAx,Lean.ofReduceBool,Lean.ofReduceNat,Lean.trustCompiler"
@@ -343,7 +377,11 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: tools, path: "${{ runner.temp }}/tools" }
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { name: tree-prepare, path: "${{ runner.temp }}" }
+        with:
+          name: tree-prepare
+          path: ${{ runner.temp }}
+          run-id: ${{ fromJSON(needs.config.outputs.cfg).tree_tables_run_id || github.run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { pattern: "tree-receipts-*", path: "${{ runner.temp }}", merge-multiple: true }
       - name: Join, and the report in the shape independent-check.yml writes

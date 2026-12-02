@@ -37,6 +37,19 @@ def run(cmd, mem_cap_gb=None, **kw):
     return p.returncode, out, time.time() - start, rss
 
 
+def run_logged(cmd, mem_cap_gb=None):
+    """As run(), with the command's stderr kept: returns (exit code, stdout, seconds, peak RSS, last of stderr)."""
+    import tempfile
+
+    with tempfile.TemporaryFile(mode="w+", errors="replace") as err:
+        code, out, secs, rss = run(cmd, mem_cap_gb=mem_cap_gb, stderr=err)
+        err.seek(0, os.SEEK_END)
+        err.seek(max(0, err.tell() - 4000))
+        tail = err.read()
+    sys.stderr.write(tail[-1500:])
+    return code, out, secs, rss, tail
+
+
 def accepted(prefix):
     try:
         return bool(json.load(open(prefix + ".json")).get("kernel", {}).get("ok"))
@@ -108,24 +121,35 @@ def chunks(args):
                 break
             emit = json.loads(out)
             emit.update({"seconds": round(secs, 2), "peak_rss_bytes": rss})
-            # The kernel checks several declarations side by side, and its memory is the sum of what they need at
-            # the same moment. If that does not fit, the same chunk again with one declaration at a time.
-            for threads in dict.fromkeys([args.threads, 1]):
-                cmd = [bookkeeper, "receipt", path, "--out", prefix, "--nanoda", nanoda, "--threads", str(threads)]
-                if args.stack_mb:
-                    cmd += ["--stack-mb", str(args.stack_mb)]
-                code, out, secs, rss = run(cmd, mem_cap_gb=args.mem_cap_gb)
+            # Three ways a kernel run ends without a verdict, each with its own remedy:
+            #   it says no (exit 101)            -> the next rung of the ladder (more proofs carried along)
+            #   its stack overflows (deep terms) -> the same run with a larger stack
+            #   it is stopped for memory         -> one declaration at a time; after that the chunk is cut in two
+            threads, stack_mb = args.threads, args.stack_mb
+            while True:
+                cmd = [bookkeeper, "receipt", path, "--out", prefix, "--nanoda", nanoda, "--threads", str(threads), "--stack-mb", str(stack_mb)]
+                # the cap is on memory in use; stacks are address space that is mostly never touched
+                cap = args.mem_cap_gb + threads * stack_mb / 1024 if args.mem_cap_gb else None
+                code, out, secs, rss, err = run_logged(cmd, mem_cap_gb=cap)
                 try:
                     receipt = json.loads(out)
                 except ValueError:
                     receipt = {"error": out[-300:]}
-                tries.append({"piece": name, "inline_depth": depth, "threads": threads, "emit": emit, "receipt": receipt, "receipt_exit": code, "seconds": round(secs, 2)})
                 k = receipt.get("kernel") or {}
-                # nanoda leaves with 101 when it rejects something; anything else means it was stopped (memory)
-                out_of_memory = code != 0 and k.get("exit") != 101
-                if not out_of_memory:
+                how = "accepted" if code == 0 else "refused" if k.get("exit") == 101 else "stack" if "stack overflow" in err or "overflowed its stack" in err else "memory"
+                tries.append({"piece": name, "inline_depth": depth, "threads": threads, "stack_mb": stack_mb, "ended": how, "emit": emit, "receipt": receipt, "receipt_exit": code, "seconds": round(secs, 2)})
+                if how in ("accepted", "refused"):
                     break
-                print(f"  {name}: the check did not finish at depth {depth} with {threads} thread(s): peak {k.get('peak_rss_bytes', 0) / 1e9:.2f} GB", flush=True)
+                print(f"  {name}: no verdict at depth {depth} ({how}; {threads} thread(s), {stack_mb} MB stack, peak {k.get('peak_rss_bytes', 0) / 1e9:.2f} GB)", flush=True)
+                if how == "stack" and stack_mb < 1024:
+                    stack_mb = 1024
+                elif how == "stack" and stack_mb < 8192:
+                    threads, stack_mb = 1, 8192
+                elif how == "memory" and threads > 1:
+                    threads = 1
+                else:
+                    out_of_memory = True
+                    break
             if os.path.exists(path):
                 os.remove(path)
             if code == 0:
@@ -257,7 +281,7 @@ def main():
     c.add_argument("--shard", help="i/n: only the chunks whose number is i modulo n")
     c.add_argument("--only", help="comma-separated chunk numbers, or first, q1, mid, q3, last")
     c.add_argument("--threads", type=int, default=4)
-    c.add_argument("--stack-mb", type=int)
+    c.add_argument("--stack-mb", type=int, default=256, help="kernel stack per thread to start with (raised by itself on overflow)")
     c.add_argument("--inline-ladder", default="0,2,4", help="how many levels of used theorems travel with their proofs: first try, then each retry")
     c.add_argument("--budget-minutes", type=float, help="stop starting new chunks after this long")
     c.add_argument("--mem-cap-gb", type=float, help="memory limit for one kernel run; over it, the chunk is cut in two")
