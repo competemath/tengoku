@@ -111,15 +111,24 @@ def main():
     result["source"] = json.loads(out)
     result["stages"]["generate"] = {"seconds": rec["seconds"]}
 
-    # Compile under a memory limit first. A library whose compilation needs more than the runner has is then
-    # compiled again with disk as extra memory: slow, but it is the same computation.
+    # Compile under a memory limit first. If that fails for want of memory or time, compile again with Lean's own
+    # kernel switched off (debug.skipKernelTC): the compiler then only elaborates, and a computation that Lean's
+    # kernel would have run inside the compiler is left to the independent checker, which checks every declaration
+    # anyway. The result says so (lean_kernel_skipped): for those declarations there is one kernel's word, not two.
+    # If it still does not fit (a declaration that is enormous to elaborate), once more with disk as extra memory.
     ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left(), mem_gb=args.mem_cap_gb)
-    if not ok and not rec["timed_out"] and not any("timeout" in e or "Unknown" in e for e in rec["first_errors"]):
+    if not ok and not rec["timed_out"] and not any("Unknown" in e for e in rec["first_errors"]):
         result["stages"]["compile_first_try"] = rec
-        swap = add_swap(work)
-        result["swap_gb"] = swap
-        if swap:
-            ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left())
+        with open(os.path.join(proj, "lakefile.toml"), "a") as f:
+            f.write('weakLeanArgs = ["-Ddebug.skipKernelTC=true"]\n')
+        result["lean_kernel_skipped"] = True
+        ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left(), mem_gb=args.mem_cap_gb)
+        if not ok and not rec["timed_out"]:
+            result["stages"]["compile_kernel_off"] = rec
+            swap = add_swap(work)
+            result["swap_gb"] = swap
+            if swap:
+                ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left())
     result["stages"]["compile"] = rec
     if not ok:
         finish("compile")

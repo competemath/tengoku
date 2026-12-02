@@ -16,6 +16,11 @@
         "case": "spin:10000000",
         "leg_seconds": 7200,
         "legs": 40
+      },
+      {
+        "case": "compute:24",
+        "leg_seconds": 7200,
+        "legs": 40
       }
     ]
   },
