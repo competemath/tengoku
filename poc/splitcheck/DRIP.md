@@ -27,17 +27,18 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | S4 | Riemann | all 54 chunks + join + the five statements match the challenge; no runner dies | **pass, with caveats** (`scoreboard/riemann/NOTES.md`): join accepted, 1,484,733 names, three standard axioms only, five statements match. A clean single run with the final tooling is still owed | run 46919160130 |
 | S5 | The Tengoku tree | every chunk of the tree + join accepted (what independent-check.yml is for) | **pass**, now also as one clean run on one kernel version with the hints pass (36/36, same digest 0958fec6…). Still not a stand-in for the nightly check: it does not say which axioms each theorem uses | runs 46918645839, 46923436466 |
 | S6 | The dense spot | Riemann declarations [1023524, 1025602) accepted on one runner, no swap | **pass**, retired into S10 (old kernel: one thread, 11.3 GB, 18 min; upstream kernel: 3.1 GB, 4 min) | runs 46905064741, 46913220703 |
-| S10 | **Any shape, any size (the main measure)** | every case of the stress grid passes: 14 shapes of generated good libraries, 3-5 sizes each, source to verdict | two smallest sizes of every shape: 27 of 28 pass (the 28th was a bug in the generator). Larger sizes running | run 46918645839; `scoreboard/stress/` |
+| S10 | **Any shape, any size (the main measure)** | every case of the stress grid passes: 14 shapes of generated good libraries, 3-5 sizes each, source to verdict | **46 of 51 cases pass** (12-02 17:25; an earlier note here said 55 cases, a miscount). 10 of 14 shapes pass at every size. Open: `compute 22`, `compute 24`, `spin 10000000` (running, with disk as memory); `bigproof 1000000` (the compiler ran the runner out of memory; `bigproof 100000` passes but compiles for 61 min); `fanin 100000` (rerun still compiling) | runs 46918645839, 46921214883, 46923984135, 46927630783; `scoreboard/stress/` |
 | S7 | Never stuck | a run forced to stop every few minutes still finishes with the same table digest | not built | |
 | S8 | From source to trusted | a named outside theorem goes tentative -> staging -> trusted through the real stages | not built; candidates `fermat_last_theorem`, `riemannHypothesis` | |
 | S9 | Growth | runner-minutes per GB of export stay flat from core to Riemann to the tree | not measured | |
 
 ## In flight
 
-- Run 46905064741: Riemann, chunk 34 only, with the one-thread retry and a 12 GB cap. Then join + compare.
-- Run 46900973949: the tree as prepare / one runner per chunk / join.
-- Background: a map of every place emissary and Tengoku drop, kill or leave out content (to define S8 and to
-  aim the work at real stall points).
+(as of 12-02 17:25)
+- Run 46927630783: `compute 22`, `compute 24`, `spin 10000000` with a memory cap and disk as memory (running since 16:41).
+- Run 46923984135: `fanin 100000` rerun, still compiling (since 16:18).
+- Run 46932848956 (c879b23): **relay trial**. `spin 1000000` taken from source to verdict in 30-second legs, each on its
+  own runner: frozen with CRIU at the end of a leg, uploaded, thawed on the next machine.
 
 ## Experiment log
 
@@ -70,8 +71,14 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | 12-02 15:55 | Riemann join and statement match (after two failures of my own plumbing) | **accepted**: 54 chunks, 1,484,733 names, table digest 622756aa…, axioms propext / Quot.sound / Classical.choice only; the five theorems match the challenge (0 differences). Summed kernel time 6.4 h; chunks total 111 GB for a 61.5 GB export. The record wrongly names the newer nanoda commit: these receipts were made with 3a24072. Noted in scoreboard/riemann/NOTES.md |
 | 12-02 15:52 | Tree: last chunk (10) on upstream nanoda, then the join | chunk 10 accepted first try (79 s, 1.4 GB; it overflowed the old kernel's stack). **Join accepted**: 36 chunks, 1,903,201 names, digest 0958fec6…. The first complete independent check of the tree since 21 November |
 | 12-02 15:56 | Stress grid, two smallest sizes of all 14 shapes (28 cases), source to verdict | 27 pass in 0.5-4.6 min each; `natlit 10000` did not start (my generator used a number conversion Python caps at 4,300 digits). All 28 jobs were marked failed by an artifact-name bug (a colon in a path); results recovered from the logs. Both fixed |
-| 12-02 16:35 | Whole grid, 55 cases | 44 of the 47 with a result pass, up to a million one-line theorems (14 min, nearly all of it compiling) and a million-digit number. Three stopped at compile for a generator fault (large declarations did not lift Lean's 200,000-heartbeat limit; fixed, rerun). **Three killed their runner within two minutes: `compute 22`, `compute 24`, `spin 10000000`, at the compile stage**: Lean's own kernel, running the computation inside `lake build`, used up the runner's memory. This is the dense spot, and it bites before my check stage is even reached |
+| 12-02 16:35 | Whole grid, 51 cases (written here as 55 at first: a miscount) | 44 of the 47 with a result pass, up to a million one-line theorems (14 min, nearly all of it compiling) and a million-digit number. Three stopped at compile for a generator fault (large declarations did not lift Lean's 200,000-heartbeat limit; fixed, rerun). **Three killed their runner within two minutes: `compute 22`, `compute 24`, `spin 10000000`, at the compile stage**: Lean's own kernel, running the computation inside `lake build`, used up the runner's memory. This is the dense spot, and it bites before my check stage is even reached |
 | 12-02 16:45 | Compile under a memory limit, then again with disk as extra memory (swap) if that fails; the same for the check stage | built in the stress harness; running on the two computation shapes |
+| 12-02 17:10 | `compute 20` with the cap and swap | **passes**: the first compile stopped at the 12 GB cap after 101 s; with 64 GB of disk as memory it compiled in 43 s, and the check ran at 5.1 GB. Total 4 min. Disk as memory turns a dead runner into a pass |
+| 12-02 17:10 | `spin` up to 1,000,000 steps | passes, but it is not "little memory": the checker's memory grows with the steps (0.19, 0.7, 4.9 GB for 1e4, 1e5, 1e6). At 1e7 it will want about 50 GB |
+| 12-02 17:20 | `deep 100000`, `modules 10000`, `bigproof 100000` | all pass. But the time is all in the compiler: `modules 10000` compiles for 72 min and checks in 19 s; `bigproof 100000` compiles for **61 min** and checks in 19 s (3,000 times less) |
+| 12-02 17:20 | `bigproof 1000000` rerun | failed: the compiler took all the runner's memory after 11 min and the runner was shut down (that commit had no memory cap on the compile stage). At the rate seen at 100,000 it would also need days of compiling. So for one enormous proof the wall is Lean's compiler, in memory and in time, not the checker |
+| 12-02 17:20 | Relay built (`relay.py`, job `relay`): any command and everything it started is frozen with CRIU (pinned v4.3.1, built from source), carried as an artifact with its working files, and thawed on the next runner; process numbers are kept high so the next machine has them free | first trial pushed (run 46932848956). Nothing known yet. Open risks: runners with different CPUs (a thaw is refused; the leg leaves the frozen job for another machine), runner image changes mid-run |
+| 12-02 17:20 | The five theorems that tengoku PR 1030 exempts because the old nanoda never finishes them | in the clean tree run (46923436466) upstream nanoda 7aa17cf **checked all five as theorems**, in accepted chunks: chunk 10 (two of them; 80 s, 1.4 GB), chunk 24 (77 s, 2.4 GB), chunk 29 (Navier-Stokes; 191 s, 2.8 GB), chunk 32 (`PDT.Mahler.boxD4_all`; 122 s, 6.4 GB). Seen in the split route only; not yet on a whole export |
 
 ## What is understood
 
@@ -117,10 +124,16 @@ Every way of being big needs its own answer, and the last one must work for anyt
 | memory of several heavy checks at once | one declaration at a time | built |
 | a chunk that still does not fit | cut it in two, down to one declaration | built |
 | **one proof too large for a runner** | cut the proof itself into lemmas (any proof of the same statement will do) | not built |
-| **one computation too long or too big for one job** | pause and resume across jobs; disk as memory | not built |
-| the same two at compile time | checkpoint between commands; split a file | not built |
+| **one computation too long or too big for one job** | disk as memory (built in the stress harness; `compute 20` passes with it); freeze the running job and thaw it on the next runner (`relay.py`, built, first trial running) | partly built |
+| the same two at compile time | the same relay: it freezes whatever is running, compiler included. Compile time is now the measured wall for one enormous proof (61 min at 100,000 leaves) | first trial running |
 
 ## Next, in order
+
+(as of 12-02 17:25)
+1. Relay: make the trial pass at every stage (compile, export, check), then give it real legs (5 h) and put it under
+   `compute 24`, `spin 10000000` and `bigproof 1000000`. Then S7 is the relay trial itself with a digest comparison.
+2. Disk as memory as a rung of `pipeline.py`'s own ladder (today it lives in the stress harness only).
+3. Per-theorem axioms in the join; one clean Riemann run; the compile stage of real libraries (S8).
 
 (as of 12-02 16:00)
 1. Read the larger grid sizes. Each shape's first failing size says which unbuilt answer is needed first.
@@ -160,8 +173,8 @@ Change: `NANODA_COMMIT` 3a24072 -> 7aa17cf in `independent-check.yml` (the only 
 | 1. Whole tree on the new version alone; digest must equal 0958fec6…7c55 | **pass** (run 46923436466): 36/36 chunks, 1,903,201 names, digest identical |
 | 2. Damaged-proof tests with the new version | pass, 7 of 7 refused (12-02, on Init) |
 | 3. The nightly's exact config plus the stack line, on the empty export and on Init | pass: exit 0, and the report step's pattern `Checked N declarations with no errors` still matches |
-| 4. The two-line change in `competemath/tengoku-sandbox`, one run there | branch `tooling/nanoda-upstream` pushed; its independent-check dispatched against sandbox main (run 46928914638) |
-| 5. One tooling pull request to `main` (never merged by me) | after step 4 |
+| 4. The two-line change in `competemath/tengoku-sandbox`, one run there | **pass** (run 46928914638): 794,212 declarations checked with no errors in 11 min 52 s, 8.9 GB peak; the report step and the axiom scan passed |
+| 5. One tooling pull request to `main` (never merged by me) | **held for the owner**: the owner's open PR 1030 (`feat/independent-check-shards`, 21 Nov) rewrites the same workflow and carries `scripts/ci/nanoda.patch` (1 GiB stack + a progress thread) written against the old pin. That patch does not apply to 7aa17cf, where the stack is a config line and the five exempt theorems check without help. Bumping `main` alone would conflict with 1030; the bump may belong inside 1030 |
 | 6. Watch the next nightly | after step 5. Note: the nightly stalls in its export step before nanoda runs, so the bump shows no benefit until that step is replaced |
 
 Not in scope unless asked: the pins in `tmp-kernel-panel`, `warrant`'s differential test and `tmp-sentinel`.
