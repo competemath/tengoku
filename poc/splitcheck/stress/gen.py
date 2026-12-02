@@ -23,6 +23,7 @@ a function of (shape, size) alone: same arguments, same bytes.
     modules    `size` one-theorem modules in an import chain
     bigfile    `size` small theorems in one file
     inductives `size` small inductive types, each with a theorem by cases
+    haves      one theorem proved by a flat tactic script of `size` steps, each using the one before
 """
 import hashlib
 import json
@@ -163,6 +164,12 @@ def files_modules(n):
 def files_bigfile(n):
     body = "".join(f"theorem b{i} : ({i} : Nat) + {i + 1} = {2 * i + 1} := rfl\n" for i in range(n))
     return {"BigFile": "namespace Stress\n" + body + "end Stress\n"}, ["BigFile"], [f"Stress.b{n - 1}"]
+
+
+def files_haves(n):
+    steps = "".join(f"  have h{i} : (0 : Nat) ≤ {i} := Nat.le_succ_of_le h{i - 1}\n" for i in range(1, n + 1))
+    src = f"namespace Stress\nset_option maxHeartbeats 0 in\nset_option maxRecDepth 1000000 in\ntheorem haves : (0 : Nat) ≤ {n} := by\n  have h0 : (0 : Nat) ≤ 0 := Nat.le_refl 0\n{steps}  exact h{n}\nend Stress\n"
+    return {"Haves": src}, ["Haves"], ["Stress.haves"]
 
 
 def files_inductives(n):

@@ -48,6 +48,7 @@ jobs:
       stress_cases: ${{ steps.c.outputs.stress_cases }}
       stress_todo: ${{ steps.c.outputs.stress_todo }}
       relay_cases: ${{ steps.c.outputs.relay_cases }}
+      probe_on: ${{ steps.c.outputs.probe_on }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
@@ -111,6 +112,8 @@ jobs:
           grid = json.load(open("poc/splitcheck/scenarios/scenarios.json"))["stress"]["grid"]
           shapes = list(grid) if st.get("shapes") == "all" else list(st.get("shapes") or [])
           stress = [f"{sh}:{grid[sh][lv]}" for sh in shapes for lv in st.get("levels", []) if lv < len(grid[sh])]
+          # named cases besides (shape:size, each of which must be in the locked grid)
+          stress += [c for c in st.get("cases", []) if c.split(":")[0] in grid and int(c.split(":")[1]) in grid[c.split(":")[0]] and c not in stress]
           print(f"this run: Riemann {todo}, tree {tree_todo}, stress {stress}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"chunks={json.dumps(todo)}\ntodo={len(todo)}\ntree_chunks={json.dumps(tree_todo)}\ntree_todo={len(tree_todo)}\n")
@@ -119,6 +122,7 @@ jobs:
               rl = cfg.get("relay") or {}
               rc = [{"case": c["case"], "slug": c["case"].replace(":", "-"), "leg_seconds": str(c["leg_seconds"]), "legs": json.dumps(list(range(1, int(c["legs"]) + 1)))} for c in rl.get("cases", [])]
               f.write(f"relay_cases={json.dumps(rc)}\n")
+              f.write(f"probe_on={'1' if (cfg.get('probe') or {}).get('repo') else '0'}\n")
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -534,6 +538,44 @@ jobs:
       legs: ${{ matrix.r.legs }}
       cross: ${{ fromJSON(needs.config.outputs.cfg).relay.cross }}
       mem_cap_gb: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
+
+  probe:
+    # Measurement on real outside source: named modules of any Lake project are built and every compiler process
+    # is watched (probe_build.py): which module needs how much, and whether a module's memory climbs steadily as
+    # its declarations go by or jumps on one of them. Nothing is trusted or kept from it but the numbers.
+    needs: config
+    if: ${{ needs.config.outputs.probe_on == '1' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      REPO: ${{ fromJSON(needs.config.outputs.cfg).probe.repo }}
+      COMMIT: ${{ fromJSON(needs.config.outputs.cfg).probe.commit }}
+      TARGETS: ${{ fromJSON(needs.config.outputs.cfg).probe.targets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
+      - name: The project, and its dependencies' published builds
+        run: |
+          set -euo pipefail
+          curl -sSfL "$ELAN_INIT" | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.elan/bin:$PATH"
+          git clone -q --filter=blob:none "$REPO" "$RUNNER_TEMP/proj"
+          git -C "$RUNNER_TEMP/proj" checkout -q "$COMMIT"
+          cd "$RUNNER_TEMP/proj" && cat lean-toolchain
+          lake exe cache get 2>&1 | tail -3 || true   # Mathlib's published build, when the project depends on it
+          df -h / | tail -1
+      - name: Build the named modules, watching every compiler process
+        timeout-minutes: 320
+        run: |
+          set -uo pipefail
+          # disk as extra memory, so that a module that outgrows the runner is measured instead of killing it
+          sudo swapoff -a >/dev/null 2>&1 || true
+          sudo fallocate -l 40G /home/runner/probe-swap && sudo chmod 600 /home/runner/probe-swap && sudo mkswap /home/runner/probe-swap >/dev/null && sudo swapon /home/runner/probe-swap
+          { echo "#### Probe: $TARGETS"; python3 "$P/probe_build.py" --dir "$RUNNER_TEMP/proj" --targets "$TARGETS" --out "$RUNNER_TEMP/probe" --minutes 300; } | tee -a "$GITHUB_STEP_SUMMARY"
+          tail -8 "$RUNNER_TEMP/probe/build.log" | cut -c1-300
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: probe, path: "${{ runner.temp }}/probe", retention-days: 30 }
 
   diagnose:
     # Most chunks of the Riemann export pass only with some proofs carried along. Which declaration asks for one,

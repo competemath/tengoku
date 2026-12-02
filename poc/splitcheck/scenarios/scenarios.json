@@ -1,9 +1,10 @@
 {
- "version": 3,
+ "version": 4,
  "note": "Fixed success scenarios. An entry never changes once it has a result: a changed definition gets a new id. The sha256 of this file is recorded with every result.",
  "changes": [
   "v2 (2026-12-02): nanoda pin moved from 3a2407216ee8 (22 Sep 2026, the commit Tengoku's independent-check.yml pins) to 7aa17cf6d5ac (30 Nov 2026, upstream). The older commit has a fixed 16 MB stack per checking thread, and one piece of the Tengoku tree overflows it; upstream made the stack configurable on 29 Oct 2026 (79c9abe). Still unmodified upstream nanoda. Results recorded before this change were made with the older commit.",
-  "v3 (2026-12-02): the stress grid added as S10. Success is no longer measured mainly on particular real proofs (S4, S5 stay as spot checks) but on generated good libraries that are big in one way each, at growing sizes. S6 is retired as a separate goal: its piece passed inside S4 on the one-thread rung, and the dense spot is now the `compute`, `spin` and `deep` rows of the grid."
+  "v3 (2026-12-02): the stress grid added as S10. Success is no longer measured mainly on particular real proofs (S4, S5 stay as spot checks) but on generated good libraries that are big in one way each, at growing sizes. S6 is retired as a separate goal: its piece passed inside S4 on the one-thread rung, and the dense spot is now the `compute`, `spin` and `deep` rows of the grid.",
+  "v4 (2026-12-02): compile-side extremes added at the end of each list (bigfile 1e6, 1e7; width 1e7; modules 1e5; bigproof 1e7) and a new shape `haves` (one flat tactic script of N steps). Earlier levels are unchanged. Cases: 60"
  ],
  "pins": {
   "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
@@ -105,7 +106,8 @@
     1000,
     10000,
     100000,
-    1000000
+    1000000,
+    10000000
    ],
    "chain": [
     1000,
@@ -116,7 +118,8 @@
     1000,
     10000,
     100000,
-    1000000
+    1000000,
+    10000000
    ],
    "deep": [
     1000,
@@ -168,17 +171,26 @@
    "modules": [
     100,
     1000,
-    10000
+    10000,
+    100000
    ],
    "bigfile": [
     1000,
     10000,
-    100000
+    100000,
+    1000000,
+    10000000
    ],
    "inductives": [
     100,
     1000,
     10000
+   ],
+   "haves": [
+    1000,
+    10000,
+    100000,
+    1000000
    ]
   }
  }

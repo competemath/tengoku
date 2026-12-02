@@ -2,11 +2,25 @@
   "core": false,
   "stress": {
     "shapes": [],
-    "levels": []
+    "levels": [],
+    "cases": [
+      "haves:1000",
+      "haves:10000",
+      "haves:100000",
+      "haves:1000000",
+      "bigfile:1000000",
+      "bigfile:10000000",
+      "width:10000000"
+    ]
   },
   "relay": {
     "cross": "try",
     "cases": []
+  },
+  "probe": {
+    "repo": "https://github.com/anthropics/fermats-last-theorem",
+    "commit": "aa2d8b34692b16c70f699536de0d8e75b9a3e9ef",
+    "targets": "P2M.Sol.S_WeierstrassCurve_velu_map_equation_of_oddOrderSummingSet_of_isAlgClosed P2M.Sol.S_AlgebraicCurve_RationalFunctionField_trace_localResidue_placeInfty_X_pow_eq_zero"
   },
   "tree": false,
   "tree_target_nodes": 20000000,
