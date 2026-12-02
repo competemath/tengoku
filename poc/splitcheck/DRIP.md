@@ -37,7 +37,7 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 (as of 12-02 17:25)
 - Run 46927630783: `compute 22`, `compute 24`, `spin 10000000` with a memory cap and disk as memory (running since 16:41).
 - Run 46923984135: `fanin 100000` rerun, still compiling (since 16:18).
-- Run 46932848956 (c879b23): **relay trial**. `spin 1000000` taken from source to verdict in 30-second legs, each on its
+- Run for e00c918: **relay trial 3** (trials 1 and 2 are in the log). `spin 1000000` taken from source to verdict in 30-second legs, each on its
   own runner: frozen with CRIU at the end of a leg, uploaded, thawed on the next machine.
 
 ## Experiment log
@@ -78,6 +78,9 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | 12-02 17:20 | `deep 100000`, `modules 10000`, `bigproof 100000` | all pass. But the time is all in the compiler: `modules 10000` compiles for 72 min and checks in 19 s; `bigproof 100000` compiles for **61 min** and checks in 19 s (3,000 times less) |
 | 12-02 17:20 | `bigproof 1000000` rerun | failed: the compiler took all the runner's memory after 11 min and the runner was shut down (that commit had no memory cap on the compile stage). At the rate seen at 100,000 it would also need days of compiling. So for one enormous proof the wall is Lean's compiler, in memory and in time, not the checker |
 | 12-02 17:20 | Relay built (`relay.py`, job `relay`): any command and everything it started is frozen with CRIU (pinned v4.3.1, built from source), carried as an artifact with its working files, and thawed on the next runner; process numbers are kept high so the next machine has them free | first trial pushed (run 46932848956). Nothing known yet. Open risks: runners with different CPUs (a thaw is refused; the leg leaves the frozen job for another machine), runner image changes mid-run |
+| 12-02 17:22 | Relay trial 1 (run 46932848956) | **freeze works**: a compile in progress (7 processes, 1.7 GB) frozen in 0.4 s; the whole state travels as a 99 MB artifact. The thaw legs never got that far: my setup asked for a package name Ubuntu 26.04 does not have. Fixed |
+| 12-02 17:40 | Relay trial 2 (run 46933255755) | freeze again fine (4 processes, 6.0 GB, 20 s). **Every thaw refused, because runners have different processors**: frozen on an Intel Xeon 8573C; an AMD EPYC 9V74 refused it ("xsave size mismatch": the saved processor state is laid out differently) and an AMD EPYC 7763 refused it (no AVX-512 at all). Four processor kinds seen in two trials (also EPYC 9V45). My rule "three refusals = lost" then gave the job up, wrongly: a refusal by another kind of machine says nothing about the job |
+| 12-02 17:45 | Relay trial 3 (run for e00c918) | the job is started processor-neutral (C library and bookkeeper told not to use AVX-512), a leg on another processor tries the thaw without CRIU's processor check, and only refusals on the same kind of machine count. Running |
 | 12-02 17:20 | The five theorems that tengoku PR 1030 exempts because the old nanoda never finishes them | in the clean tree run (46923436466) upstream nanoda 7aa17cf **checked all five as theorems**, in accepted chunks: chunk 10 (two of them; 80 s, 1.4 GB), chunk 24 (77 s, 2.4 GB), chunk 29 (Navier-Stokes; 191 s, 2.8 GB), chunk 32 (`PDT.Mahler.boxD4_all`; 122 s, 6.4 GB). Seen in the split route only; not yet on a whole export |
 
 ## What is understood
