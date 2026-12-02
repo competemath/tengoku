@@ -191,8 +191,12 @@ jobs:
           scripts/ci/add_swap.sh 48 40
           lake build Tengoku.All 2>&1 | tail -3
           # the build may lean on swap, as it does nightly; nothing after this line does
-          sudo swapoff -a; free -g | head -3
-          du -sh .lake/build/lib 2>/dev/null || true; df -h / | tail -1
+          sudo swapoff -a; sudo rm -f /mnt/swapfile /swapfile || true; free -g | head -3
+          # only the compiled .olean files are read from here on; build/ir (one setup.json per module, most of the
+          # tree's size on disk: docs/cache-size.md) is not, and the exports need the room
+          du -sh .lake/build/ir .lake/build/lib 2>/dev/null || true
+          rm -rf .lake/build/ir
+          df -h / | tail -1
       - name: The single-module exporter (lean4export at its pinned commit, patched)
         run: |
           set -euo pipefail
@@ -213,7 +217,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP"
-          /usr/bin/time -v -o ingest.time tools/splitter ingest-modules exports/modules.list tables > ingest.json
+          /usr/bin/time -v -o ingest.time tools/splitter ingest-modules exports/modules.list tables --delete-inputs > ingest.json
           jq -c 'del(.quot_decls, .meta, .special)' ingest.json
           rm -rf exports; du -sh tables; df -h / | tail -1
       - name: Plan, then split, check and take a receipt for every chunk

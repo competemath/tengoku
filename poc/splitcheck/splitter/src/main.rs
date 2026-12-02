@@ -468,7 +468,7 @@ fn ingest(input: &str, work: &Path) -> io::Result<()> {
 /// modules as bare names. Names and levels are interned across files, so a name means the same everywhere;
 /// expressions just get an offset per file (the same expression may then exist once per module, and `emit`
 /// merges those inside each chunk). Memory: the name table, nothing that grows with the proofs.
-fn ingest_modules(list: &str, work: &Path) -> io::Result<()> {
+fn ingest_modules(list: &str, work: &Path, delete_inputs: bool) -> io::Result<()> {
     std::fs::create_dir_all(work)?;
     let files: Vec<String> = std::fs::read_to_string(list)?.lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
     let mut exprs = Out::new(&work.join("exprs.bin"))?;
@@ -738,6 +738,10 @@ fn ingest_modules(list: &str, work: &Path) -> io::Result<()> {
             } else {
                 bad!("unrecognised line");
             }
+        }
+        drop(reader);
+        if delete_inputs {
+            std::fs::remove_file(file)?; // the tables now hold it; a big library's exports and tables need not both fit on disk
         }
     }
     for o in [&mut exprs, &mut names, &mut levels, &mut blob, &mut uslists, &mut decls] {
@@ -1548,10 +1552,10 @@ fn flag(args: &[String], name: &str) -> Option<String> {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let usage = "usage: splitter ingest <export|-> <workdir> | ingest-modules <list of per-module exports> <workdir> | plan <workdir> --target-nodes N | emit <workdir> --lo A --hi B --out FILE [--inline-depth D]";
+    let usage = "usage: splitter ingest <export|-> <workdir> | ingest-modules <list of per-module exports> <workdir> [--delete-inputs] | plan <workdir> --target-nodes N | emit <workdir> --lo A --hi B --out FILE [--inline-depth D]";
     let r = match args.first().map(|s| s.as_str()) {
         Some("ingest") if args.len() >= 3 => ingest(&args[1], Path::new(&args[2])),
-        Some("ingest-modules") if args.len() >= 3 => ingest_modules(&args[1], Path::new(&args[2])),
+        Some("ingest-modules") if args.len() >= 3 => ingest_modules(&args[1], Path::new(&args[2]), args.iter().any(|a| a == "--delete-inputs")),
         Some("plan") if args.len() >= 2 => {
             let n = flag(&args, "--target-nodes").and_then(|s| s.parse().ok()).unwrap_or(20_000_000u64);
             plan(Path::new(&args[1]), n)
