@@ -5,10 +5,19 @@
     "levels": []
   },
   "relay": {
-    "case": "spin:1000000",
-    "leg_seconds": 30,
-    "legs": 30,
-    "cross": "try"
+    "cross": "try",
+    "cases": [
+      {
+        "case": "compute:20",
+        "leg_seconds": 45,
+        "legs": 30
+      },
+      {
+        "case": "bigproof:1000000",
+        "leg_seconds": 16200,
+        "legs": 40
+      }
+    ]
   },
   "tree": false,
   "tree_target_nodes": 20000000,

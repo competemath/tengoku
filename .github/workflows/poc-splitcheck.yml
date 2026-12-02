@@ -47,7 +47,7 @@ jobs:
       tree_todo: ${{ steps.c.outputs.tree_todo }}
       stress_cases: ${{ steps.c.outputs.stress_cases }}
       stress_todo: ${{ steps.c.outputs.stress_todo }}
-      relay_legs: ${{ steps.c.outputs.relay_legs }}
+      relay_cases: ${{ steps.c.outputs.relay_cases }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
@@ -115,9 +115,10 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"chunks={json.dumps(todo)}\ntodo={len(todo)}\ntree_chunks={json.dumps(tree_todo)}\ntree_todo={len(tree_todo)}\n")
               f.write(f"stress_cases={json.dumps(stress)}\nstress_todo={len(stress)}\n")
-              # relay: one case taken through several runner lives (frozen at the end of each, thawed in the next)
+              # relay: stress cases taken through several runner lives each (frozen at the end of a leg, thawed in the next)
               rl = cfg.get("relay") or {}
-              f.write(f"relay_legs={json.dumps(list(range(1, int(rl.get('legs', 0)) + 1)) if rl.get('case') else [])}\n")
+              rc = [{"case": c["case"], "slug": c["case"].replace(":", "-"), "leg_seconds": str(c["leg_seconds"]), "legs": json.dumps(list(range(1, int(c["legs"]) + 1)))} for c in rl.get("cases", [])]
+              f.write(f"relay_cases={json.dumps(rc)}\n")
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -516,139 +517,23 @@ jobs:
         with: { name: stress-board, path: "${{ runner.temp }}/board.json", retention-days: 90 }
 
   relay:
-    # One case taken through several runner lives. Each leg lets it run for a set time, then freezes the whole
-    # job (compiler, exporter, checker, whatever is running) with the operating system's checkpoint tool and
-    # uploads it; the next leg, on another machine, thaws it and carries on. Legs run one after another. A leg
-    # that finds the job finished does nothing. With real work a leg would be five hours; here it is seconds,
-    # to see whether freezing and thawing work at every stage.
+    # Stress cases taken through several runner lives each (poc-relay-case.yml): frozen at the end of a leg,
+    # thawed on the next runner. The cases run side by side; the legs of one case run one after another.
     needs: [config, tools]
-    if: ${{ needs.config.outputs.relay_legs != '[]' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    permissions: { contents: read, actions: read }
+    if: ${{ needs.config.outputs.relay_cases != '[]' }}
+    permissions: { contents: read, actions: write }
     strategy:
       fail-fast: false
-      max-parallel: 1
       matrix:
-        leg: ${{ fromJSON(needs.config.outputs.relay_legs) }}
-    env:
-      GH_TOKEN: ${{ github.token }}
-      R: /home/runner/relay
-      CASE: ${{ fromJSON(needs.config.outputs.cfg).relay.case }}
-      LEG_SECONDS: ${{ fromJSON(needs.config.outputs.cfg).relay.leg_seconds }}
-      MEMCAP: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
-      CROSS: ${{ fromJSON(needs.config.outputs.cfg).relay.cross }}
-      CRIU_COMMIT: 3ce556b7e8291c1bfdca974962f6282d7802b69f  # pragma: allowlist secret (v4.3.1; a commit, not a secret)
-      CASE_TOOLCHAIN: leanprover/lean4:v4.34.0-rc2
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
-      - id: where
-        name: Where the job stands (the newest state any leg of this run has uploaded)
-        run: |
-          set -euo pipefail
-          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate --jq '.artifacts[].name' | sed -n 's/^relay-state-//p' | sort -n | tail -1)
-          echo "next=$(( ${last:-0} + 1 ))" >> "$GITHUB_OUTPUT"
-          if [ -n "$last" ]; then
-            # the small note first: a frozen job is fetched only by a machine that may thaw it
-            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "relay-leg-$last" -D "$RUNNER_TEMP/note"
-            st=$(jq -r .status "$RUNNER_TEMP/note/state.json")
-            # the kinds of processor that already failed to carry this frozen job on
-            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'relay-avoid-*' -D "$RUNNER_TEMP/avoid-seen" >/dev/null 2>&1 || true
-            mkdir -p "$RUNNER_TEMP/avoid-seen"
-            if [ "$st" = paused ] && ! python3 "$P/relay.py" fits --state-file "$RUNNER_TEMP/note/state.json" --cross "$CROSS" --avoid-dir "$RUNNER_TEMP/avoid-seen" | tee -a "$GITHUB_STEP_SUMMARY"; then st=elsewhere; fi
-            if [ "$st" = paused ]; then
-              gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "relay-state-$last" -D "$RUNNER_TEMP/got"
-              sudo tar -C /home/runner -I zstd -xpf "$RUNNER_TEMP/got/relay.tar.zst"
-              rm -rf "$RUNNER_TEMP/got"
-            fi
-            echo "status=$st" >> "$GITHUB_OUTPUT"
-          else
-            mkdir -p "$R"
-            echo "status=new" >> "$GITHUB_OUTPUT"
-          fi
-          tail -2 "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: steps.where.outputs.status == 'new'
-        with: { name: tools, path: /home/runner/relay/tools }
-      - name: What every leg needs on its machine (Lean, the checkpoint tool)
-        if: steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused'
-        env: { STATUS: "${{ steps.where.outputs.status }}" }
-        run: |
-          set -euo pipefail
-          curl -sSfL "$ELAN_INIT" | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.elan/bin:$PATH"
-          if [ "$STATUS" = new ]; then
-            chmod +x "$R"/tools/*
-            cp -r "$P" "$R/poc"
-            git clone -q https://github.com/leanprover/lean4export "$R/olean-export"
-            git -C "$R/olean-export" checkout -q "$LEAN4EXPORT_COMMIT"
-            python3 "$R/poc/olean-export/patch_lean4export.py" "$R/olean-export"
-            (cd "$R/olean-export" && lake build 2>&1 | tail -1)
-            # the checkpoint tool, built once from its pinned source and carried with the job
-            sudo apt-get update -qq
-            sudo apt-get install -y -qq --no-install-recommends build-essential pkg-config libprotobuf-dev libprotobuf-c-dev protobuf-c-compiler protobuf-compiler python3-protobuf libnl-3-dev libcap-dev libnet1-dev libbsd-dev uuid-dev libaio-dev >/dev/null
-            git clone -q https://github.com/checkpoint-restore/criu "$RUNNER_TEMP/criu"
-            git -C "$RUNNER_TEMP/criu" checkout -q "$CRIU_COMMIT"
-            (cd "$RUNNER_TEMP/criu" && make -j"$(nproc)" criu > "$RUNNER_TEMP/criu-build.log" 2>&1 || { tail -30 "$RUNNER_TEMP/criu-build.log"; exit 1; })
-            mkdir -p "$R/criu-bin" && cp "$RUNNER_TEMP/criu/criu/criu" "$R/criu-bin/criu"
-          else
-            # the same toolchains at the same paths: a thawed process finds the files it had open
-            elan toolchain install "$(cat "$R/olean-export/lean-toolchain")" >/dev/null 2>&1 || true
-            sudo apt-get update -qq
-            # the libraries the checkpoint tool was linked against, by the names leg 1 installed them under
-            sudo apt-get install -y -qq --no-install-recommends libprotobuf-c-dev libnl-3-dev libcap-dev libnet1-dev libbsd-dev >/dev/null
-          fi
-          elan toolchain install "$CASE_TOOLCHAIN" >/dev/null 2>&1 || true
-          elan toolchain list
-          "$R/criu-bin/criu" --version
-          sudo "$R/criu-bin/criu" check 2>&1 | tail -3 || true
-      - name: Run for one leg, then freeze
-        id: leg
-        if: steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused'
-        env: { STATUS: "${{ steps.where.outputs.status }}" }
-        run: |
-          set -uo pipefail
-          sudo swapoff -a >/dev/null 2>&1 || true
-          export SPLITTER="$R/tools/splitter" BOOKKEEPER="$R/tools/bookkeeper" NANODA="$R/tools/nanoda_bin" NANODA_HINTS_BIN="$R/tools/nanoda_hints"
-          if [ "$STATUS" = new ]; then
-            python3 "$R/poc/relay.py" start --state "$R" --criu "$R/criu-bin/criu" --leg-seconds "$LEG_SECONDS" --cwd "$R" -- \
-              python3 "$R/poc/stress/run_case.py" --shape "${CASE%%:*}" --size "${CASE##*:}" --work "$R/case" --exporter "$R/olean-export/.lake/build/bin/lean4export" --mem-cap-gb "$MEMCAP" --budget-minutes 30000
-          else
-            python3 "$R/poc/relay.py" resume --state "$R" --criu "$R/criu-bin/criu" --leg-seconds "$LEG_SECONDS" --cross "$CROSS" --avoid-dir "$RUNNER_TEMP/avoid-seen"
-          fi
-          if [ -f "$R/crossing_failed.json" ]; then
-            # carried on by another kind of processor, and it did not work: this leg's state is thrown away,
-            # the frozen job from before still stands, and that kind of processor is noted
-            mkdir -p "$RUNNER_TEMP/avoid" && cp "$R/crossing_failed.json" "$RUNNER_TEMP/avoid/avoid.json"
-            { echo "#### Relay: crossing to another processor failed, rolled back"; jq -c . "$R/crossing_failed.json"; } | tee -a "$GITHUB_STEP_SUMMARY"
-            echo "crossfail=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          {
-            echo "#### Relay leg ${{ steps.where.outputs.next }}: $CASE, ${LEG_SECONDS}s per leg"
-            jq -c '{status, exit, ran_seconds}' "$R/state.json"
-            jq -c '.legs[] | {action, outcome, same_processor, crossable, why, ran_seconds, processes, ram_bytes, swap_bytes, image_bytes, freeze_seconds, thaw_seconds, cpu: .machine.cpu, kernel: .machine.kernel, image: .machine.image}' "$R/state.json"
-            jq -r '.legs[-1] | (.freeze_error // .thaw_error // empty)' "$R/state.json" | tail -25
-            if [ "$(jq -r .status "$R/state.json")" = done ]; then
-              jq -c '{shape, size, pass, stopped_at, total_seconds, swap_gb, stages: (.stages | map_values({seconds, exit, timed_out, detail}))}' "$R/case/result.json" || tail -20 "$R/out.log"
-            fi
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-          tail -3 "$R/out.log" || true
-          # the state travels without the disk-as-memory files (they are made again where needed)
-          sudo swapoff -a >/dev/null 2>&1 || true
-          sudo tar -C /home/runner -I 'zstd -T0 -3' --exclude relay/case/swapfile --exclude relay/relay-swapfile -cpf "$RUNNER_TEMP/relay.tar.zst" relay
-          ls -l "$RUNNER_TEMP/relay.tar.zst"
-          mkdir -p "$RUNNER_TEMP/leg" && cp "$R/state.json" "$RUNNER_TEMP/leg/" && cp "$R/case/result.json" "$RUNNER_TEMP/leg/" 2>/dev/null || true
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.leg.outputs.crossfail == 'true'
-        with: { name: "relay-avoid-${{ steps.where.outputs.next }}-${{ strategy.job-index }}", path: "${{ runner.temp }}/avoid", retention-days: 30 }
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: (steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused') && steps.leg.outputs.crossfail != 'true'
-        with: { name: "relay-state-${{ steps.where.outputs.next }}", path: "${{ runner.temp }}/relay.tar.zst", retention-days: 2, compression-level: 0 }
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: (steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused') && steps.leg.outputs.crossfail != 'true'
-        with: { name: "relay-leg-${{ steps.where.outputs.next }}", path: "${{ runner.temp }}/leg", retention-days: 30 }
+        r: ${{ fromJSON(needs.config.outputs.relay_cases) }}
+    uses: ./.github/workflows/poc-relay-case.yml
+    with:
+      case: ${{ matrix.r.case }}
+      slug: ${{ matrix.r.slug }}
+      leg_seconds: ${{ matrix.r.leg_seconds }}
+      legs: ${{ matrix.r.legs }}
+      cross: ${{ fromJSON(needs.config.outputs.cfg).relay.cross }}
+      mem_cap_gb: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
 
   diagnose:
     # Most chunks of the Riemann export pass only with some proofs carried along. Which declaration asks for one,

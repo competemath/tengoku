@@ -55,7 +55,8 @@ def machine():
     cpu = next((line.split(":", 1)[1].strip() for line in open("/proc/cpuinfo") if line.startswith("model name")), "?")
     mem = {line.split(":")[0]: int(line.split()[1]) * 1024 for line in open("/proc/meminfo") if line.split(":")[0] in ("MemTotal", "SwapTotal")}
     flags = next((line.split(":", 1)[1].split() for line in open("/proc/cpuinfo") if line.startswith("flags")), [])
-    return {"cpu": cpu, "flags": sorted(flags), "kernel": os.uname().release, "image": os.environ.get("ImageVersion"), "ram_bytes": mem["MemTotal"], "swap_bytes": mem["SwapTotal"]}
+    return {"cpu": cpu, "flags": sorted(flags), "kernel": os.uname().release, "image": os.environ.get("ImageVersion"), "ram_bytes": mem["MemTotal"], "swap_bytes": mem["SwapTotal"],
+            "disk_free_bytes": os.statvfs(os.path.expanduser("~")).f_bavail * os.statvfs(os.path.expanduser("~")).f_frsize}
 
 
 def tree(root):
@@ -236,8 +237,9 @@ class Job:
         if not ok:
             leg["outcome"] = "left for another machine"
             return self.finish_leg(leg, "paused")
-        if last.get("swap_bytes") or last.get("ram_bytes", 0) > 0.8 * leg["machine"]["ram_bytes"]:
-            leg["swap_gb_added"] = add_swap(self.dir, last.get("machine_swap_bytes", 0))
+        # the machine it was frozen on had this much disk-as-memory; the job may count on it again
+        if last.get("machine_swap_bytes", 0) > leg["machine"]["swap_bytes"]:
+            leg["swap_gb_added"] = add_swap(self.dir, last["machine_swap_bytes"])
         # processes the thawed job starts from now on get numbers above every number it already holds
         sh(["sudo", "sh", "-c", f"echo {HIGH_PID + 20000 * (1 + legs_before)} > /proc/sys/kernel/ns_last_pid"])
         t = time.time()
