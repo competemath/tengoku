@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """exempt_export.py EXPORT OUT - nanoda's copy of a lean4export file, with the exempt theorems turned into axioms.
 
-The independent check (docs/testing.md, "The independent check") has nanoda, a second kernel, re-check every declaration of a shard's export. A few declarations are beyond nanoda: it does not
-finish them within any bound (its definitional-equality check unfolds without end and its memory grows until the runner is out of it), where the Lean kernel accepts them. Those are listed in
+The independent check (docs/testing.md, "The independent check") has nanoda, a second kernel, re-check every declaration of a shard's export. A declaration can be beyond nanoda: it does not
+finish it within any bound (its definitional-equality check unfolds without end and its memory grows until the runner is out of it), where the Lean kernel accepts it. Such declarations are listed in
 `scripts/ci/independent_check_exempt.json` (the workflow copies its own commit's list to `exempt-list.json`, where this reads it), by name, each with the library, the reason and where it was found. A change to that file is a change to what the check guarantees: it lies under scripts/ci/, so
-it needs the approver's review like every other change to the check.
+it needs the approver's review like every other change to the check. The list is empty with nanoda at 7aa17cf (it held five theorems that nanoda at 3a24072 did not finish): nothing is exempt, and this
+then writes no copy and says so.
 
 For the names in the list this writes OUT: the export with each such theorem's line replaced by an axiom of the same name, level parameters and type (nanoda then takes its statement for granted and checks
 everything else against it). The axiom scan reads the original export, so the exempt theorem's own axioms are still audited; the Lean kernel has accepted it at build time. Only theorems can be exempt: a

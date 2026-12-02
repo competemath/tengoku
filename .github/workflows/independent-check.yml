@@ -196,7 +196,7 @@ jobs:
         run: |
           start=$(date +%s)
           nanoda="$RUNNER_TEMP/nanoda/target/release/nanoda_bin"
-          # the theorems nanoda cannot check (scripts/ci/independent_check_exempt.json, by name, each with its reason) are axioms in nanoda's copy of the export, when this shard's export holds one: the axiom scan below
+          # the theorems nanoda cannot check (scripts/ci/independent_check_exempt.json, by name, each with its reason; none with nanoda at 7aa17cf) are axioms in nanoda's copy of the export, when this shard's export holds one: the axiom scan below
           # reads the original export, so they are still audited, and the Lean kernel accepted them at build time. exempt-applied.json says which were applied; the report job refuses a list that was not applied exactly
           python3 "$RUNNER_TEMP/exempt_export.py" "$RUNNER_TEMP/tengoku.ndjson" "$RUNNER_TEMP/nanoda-input.ndjson"
           nanoda_input="$RUNNER_TEMP/tengoku.ndjson"; [ ! -s "$RUNNER_TEMP/nanoda-input.ndjson" ] || nanoda_input="$RUNNER_TEMP/nanoda-input.ndjson"
