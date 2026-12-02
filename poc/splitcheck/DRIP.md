@@ -24,7 +24,7 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | S1 | Forged proofs are refused | every damaged or dishonest split is rejected, with a reason | **pass** 7/7 | run 46866330243 (core) |
 | S2 | Same answer as the normal check | split check of Lean core accepts exactly the 172,274 names the whole check accepts | **pass** | run 46866330243 |
 | S3 | Same export by another route | per-module export agrees with stock lean4export on all 172,274 names | **pass** 0 differences | run 46866330243 |
-| S4 | Riemann | all 54 chunks + join + the five statements match the challenge; no runner dies | 54/54 chunks accepted; join and statement match running | runs 46873815377, 46892589960, 46905064741, 46916394823 |
+| S4 | Riemann | all 54 chunks + join + the five statements match the challenge; no runner dies | **pass, with caveats** (`scoreboard/riemann/NOTES.md`): join accepted, 1,484,733 names, three standard axioms only, five statements match. A clean single run with the final tooling is still owed | run 46919160130 |
 | S5 | The Tengoku tree | every chunk of the tree + join accepted (what independent-check.yml is for) | 35/36 accepted; chunk 10 left (stack overflow on the old kernel), re-running on the new one | runs 46900973949, 46912210082, 46913220703 |
 | S6 | The dense spot | Riemann declarations [1023524, 1025602) accepted on one runner, no swap | **pass**, retired into S10 (old kernel: one thread, 11.3 GB, 18 min; upstream kernel: 3.1 GB, 4 min) | runs 46905064741, 46913220703 |
 | S10 | **Any shape, any size (the main measure)** | every case of the stress grid passes: 14 shapes of generated good libraries, 3-5 sizes each, source to verdict | first run starting | |
@@ -67,6 +67,7 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | 12-02 15:40 | **Owner's correction**: success is not Riemann or Fermat passing; it is being robust to any good library of any shape or size | scoreboard re-centred on a stress grid (S10): `stress/gen.py` generates good libraries, big in one way each, from plain Lean source |
 | 12-02 15:50 | First grid case tried with files cut into separate chunks: `unfold 4` (a check that makes the kernel open a chain of four other theorems' proofs) | **failed**. The retry carried proofs 2, then 4 levels deep; this needed 5, and the depth needed has no bound. A real hole, found in minutes by a generated case |
 | 12-02 16:05 | The fix: a patched, untrusted copy of nanoda (`hints/patch_nanoda.py`) names every axiom whose value the kernel reached for and does not stop at the first refusal; the splitter carries exactly those theorems whole, and follows a hinted proof's head to the next theorem | `unfold 4` and `unfold 64` pass locally: one question, one name, one re-cut, and the unmodified kernel accepts |
+| 12-02 15:55 | Riemann join and statement match (after two failures of my own plumbing) | **accepted**: 54 chunks, 1,484,733 names, table digest 622756aa…, axioms propext / Quot.sound / Classical.choice only; the five theorems match the challenge (0 differences). Summed kernel time 6.4 h; chunks total 111 GB for a 61.5 GB export. The record wrongly names the newer nanoda commit: these receipts were made with 3a24072. Noted in scoreboard/riemann/NOTES.md |
 
 ## What is understood
 
