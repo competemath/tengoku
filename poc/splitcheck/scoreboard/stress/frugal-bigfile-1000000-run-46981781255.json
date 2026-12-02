@@ -1,0 +1,16 @@
+{
+ "run": 46981781255,
+ "case": "bigfile:1000000",
+ "stock_lean": "did not finish in 60 min under a 14 GB memory group (exit 143)",
+ "frugal": {
+  "segments": 9,
+  "seconds": 2153.9,
+  "peak_rss_bytes_max": 14885838848,
+  "peak_own_bytes_max": 7221669888,
+  "link_bytes_total": 10855706220,
+  "max_mb": 2500
+ },
+ "olean_bytes": 924004736,
+ "olean_sha256": "731af2099b2968fd853af0a78209c59b0781b00c2f714d96f43452d64848c8fb",
+ "same_sha256_as_run": 46962827575
+}

@@ -211,7 +211,11 @@ def main():
             result["swap_gb"] = swap
             if not swap:
                 break
-        ok, rec, _ = stage([lake, "build"], cwd=proj, timeout=left(), env=env_, cgroup=(args.mem_cap_gb, swap))
+        # Under relay.py the job may be frozen at any moment, and a `sudo systemd-run` in the middle of the process
+        # tree is one more thing that could refuse to be frozen: there, no memory group (the relay cases so far
+        # are long, not large, at the compile stage).
+        group = None if os.environ.get("RELAY_CROSSABLE") else (args.mem_cap_gb, swap)
+        ok, rec, _ = stage([lake, "build"], cwd=proj, timeout=left(), env=env_, cgroup=group)
         if ok or rec["timed_out"] or any("Unknown" in e for e in rec["first_errors"]):
             result["compiled_by"] = name if ok else None
             break
