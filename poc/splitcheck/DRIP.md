@@ -144,6 +144,26 @@ Older list, kept for the record:
    source build, the export, Gate 2, the bundle or the tree. Then replace emissary's import-everything closure and
    export with per-module reading (stall point 1).
 
+## Side track: moving the tree's second checker to upstream nanoda
+
+Owner's instruction (12-02): go ahead, in parallel, **only when it does not hinder the main objective**. It touches
+nanoda only (the independent second checker of `independent-check.yml`, read at release time); Lean's own kernel and
+what is already trusted are not affected.
+
+Change: `NANODA_COMMIT` 3a24072 -> 7aa17cf in `independent-check.yml` (the only pin in the tree), plus
+`"stack_size_bytes": 268435456` in that workflow's nanoda config, plus a line in `docs/testing.md`.
+
+| step | state |
+|---|---|
+| 1. Whole tree on the new version alone; digest must equal 0958fec6…7c55 | running (push b952e48) |
+| 2. Damaged-proof tests with the new version | pass, 7 of 7 refused (12-02, on Init) |
+| 3. The nightly's exact config plus the stack line, on the empty export and on Init | pass: exit 0, and the report step's pattern `Checked N declarations with no errors` still matches |
+| 4. The two-line change in `competemath/tengoku-sandbox`, one run there | after step 1 |
+| 5. One tooling pull request to `main` (never merged by me) | after step 4 |
+| 6. Watch the next nightly | after step 5. Note: the nightly stalls in its export step before nanoda runs, so the bump shows no benefit until that step is replaced |
+
+Not in scope unless asked: the pins in `tmp-kernel-panel`, `warrant`'s differential test and `tmp-sentinel`.
+
 ## How to run things
 
 - `poc/splitcheck/run.json` chooses what a push runs: `core`, `tree`, `rh` (`off`/`probe`/`full`), `diagnose_chunk`.
