@@ -46,6 +46,16 @@ def add_swap(work, want_gb=64):
     return gb if all(subprocess.run(c, capture_output=True).returncode == 0 for c in cmds) else 0
 
 
+def crossable(yes):
+    """Under relay.py: say whether the job may be carried on by another kind of processor right now. Yes while
+    compiling and exporting (what they produce is checked afterwards anyway); no once the kernel check starts."""
+    path = os.environ.get("RELAY_CROSSABLE")
+    if path and yes:
+        open(path, "w").close()
+    elif path and os.path.exists(path):
+        os.remove(path)
+
+
 def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None):
     """Run one stage; returns (ok, record) where record has seconds, peak memory and the end of the output."""
     start = time.time()
@@ -88,8 +98,9 @@ def main():
         result["total_seconds"] = round(sum(s.get("seconds", 0) for s in result["stages"].values()), 1)
         json.dump(result, open(os.path.join(work, "result.json"), "w"), indent=1)
         print(json.dumps({k: result[k] for k in ("shape", "size", "pass", "stopped_at", "total_seconds")}))
-        sys.exit(0)
+        sys.exit(0 if result["pass"] else 1)
 
+    crossable(True)
     proj = os.path.join(work, "lib")
     ok, rec, out = stage([sys.executable, os.path.join(HERE, "gen.py"), args.shape, str(args.size), proj])
     if not ok:
@@ -133,6 +144,7 @@ def main():
     ing = json.loads(out.strip().splitlines()[-1])
     result["stages"]["ingest"]["detail"] = {k: ing[k] for k in ("decl_lines", "exprs", "bytes", "modules")}
 
+    crossable(False)  # from here on the trusted programs run: checker, bookkeeper, join
     py = [sys.executable, os.path.join(os.path.dirname(HERE), "pipeline.py")]
     plan_cmd = py + ["plan", "--tables", tables, "--work", w, "--target-nodes", str(args.target_nodes)]
     # Shapes that are about one file using another are cut at file boundaries, so the use always crosses chunks.

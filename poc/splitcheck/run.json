@@ -7,7 +7,7 @@
   "relay": {
     "case": "spin:1000000",
     "leg_seconds": 30,
-    "legs": 14,
+    "legs": 30,
     "cross": "try"
   },
   "tree": false,

@@ -553,7 +553,10 @@ jobs:
             # the small note first: a frozen job is fetched only by a machine that may thaw it
             gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "relay-leg-$last" -D "$RUNNER_TEMP/note"
             st=$(jq -r .status "$RUNNER_TEMP/note/state.json")
-            if [ "$st" = paused ] && ! python3 "$P/relay.py" fits --state-file "$RUNNER_TEMP/note/state.json" --cross "$CROSS" | tee -a "$GITHUB_STEP_SUMMARY"; then st=elsewhere; fi
+            # the kinds of processor that already failed to carry this frozen job on
+            gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'relay-avoid-*' -D "$RUNNER_TEMP/avoid-seen" >/dev/null 2>&1 || true
+            mkdir -p "$RUNNER_TEMP/avoid-seen"
+            if [ "$st" = paused ] && ! python3 "$P/relay.py" fits --state-file "$RUNNER_TEMP/note/state.json" --cross "$CROSS" --avoid-dir "$RUNNER_TEMP/avoid-seen" | tee -a "$GITHUB_STEP_SUMMARY"; then st=elsewhere; fi
             if [ "$st" = paused ]; then
               gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "relay-state-$last" -D "$RUNNER_TEMP/got"
               sudo tar -C /home/runner -I zstd -xpf "$RUNNER_TEMP/got/relay.tar.zst"
@@ -601,6 +604,7 @@ jobs:
           "$R/criu-bin/criu" --version
           sudo "$R/criu-bin/criu" check 2>&1 | tail -3 || true
       - name: Run for one leg, then freeze
+        id: leg
         if: steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused'
         env: { STATUS: "${{ steps.where.outputs.status }}" }
         run: |
@@ -611,12 +615,20 @@ jobs:
             python3 "$R/poc/relay.py" start --state "$R" --criu "$R/criu-bin/criu" --leg-seconds "$LEG_SECONDS" --cwd "$R" -- \
               python3 "$R/poc/stress/run_case.py" --shape "${CASE%%:*}" --size "${CASE##*:}" --work "$R/case" --exporter "$R/olean-export/.lake/build/bin/lean4export" --mem-cap-gb "$MEMCAP" --budget-minutes 30000
           else
-            python3 "$R/poc/relay.py" resume --state "$R" --criu "$R/criu-bin/criu" --leg-seconds "$LEG_SECONDS" --cross "$CROSS"
+            python3 "$R/poc/relay.py" resume --state "$R" --criu "$R/criu-bin/criu" --leg-seconds "$LEG_SECONDS" --cross "$CROSS" --avoid-dir "$RUNNER_TEMP/avoid-seen"
+          fi
+          if [ -f "$R/crossing_failed.json" ]; then
+            # carried on by another kind of processor, and it did not work: this leg's state is thrown away,
+            # the frozen job from before still stands, and that kind of processor is noted
+            mkdir -p "$RUNNER_TEMP/avoid" && cp "$R/crossing_failed.json" "$RUNNER_TEMP/avoid/avoid.json"
+            { echo "#### Relay: crossing to another processor failed, rolled back"; jq -c . "$R/crossing_failed.json"; } | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "crossfail=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           {
             echo "#### Relay leg ${{ steps.where.outputs.next }}: $CASE, ${LEG_SECONDS}s per leg"
             jq -c '{status, exit, ran_seconds}' "$R/state.json"
-            jq -c '.legs[] | {action, outcome, same_processor, ran_seconds, processes, ram_bytes, swap_bytes, image_bytes, freeze_seconds, thaw_seconds, cpu: .machine.cpu, kernel: .machine.kernel, image: .machine.image}' "$R/state.json"
+            jq -c '.legs[] | {action, outcome, same_processor, crossable, why, ran_seconds, processes, ram_bytes, swap_bytes, image_bytes, freeze_seconds, thaw_seconds, cpu: .machine.cpu, kernel: .machine.kernel, image: .machine.image}' "$R/state.json"
             jq -r '.legs[-1] | (.freeze_error // .thaw_error // empty)' "$R/state.json" | tail -25
             if [ "$(jq -r .status "$R/state.json")" = done ]; then
               jq -c '{shape, size, pass, stopped_at, total_seconds, swap_gb, stages: (.stages | map_values({seconds, exit, timed_out, detail}))}' "$R/case/result.json" || tail -20 "$R/out.log"
@@ -629,10 +641,13 @@ jobs:
           ls -l "$RUNNER_TEMP/relay.tar.zst"
           mkdir -p "$RUNNER_TEMP/leg" && cp "$R/state.json" "$RUNNER_TEMP/leg/" && cp "$R/case/result.json" "$RUNNER_TEMP/leg/" 2>/dev/null || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused'
+        if: steps.leg.outputs.crossfail == 'true'
+        with: { name: "relay-avoid-${{ steps.where.outputs.next }}-${{ strategy.job-index }}", path: "${{ runner.temp }}/avoid", retention-days: 30 }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: (steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused') && steps.leg.outputs.crossfail != 'true'
         with: { name: "relay-state-${{ steps.where.outputs.next }}", path: "${{ runner.temp }}/relay.tar.zst", retention-days: 2, compression-level: 0 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused'
+        if: (steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused') && steps.leg.outputs.crossfail != 'true'
         with: { name: "relay-leg-${{ steps.where.outputs.next }}", path: "${{ runner.temp }}/leg", retention-days: 30 }
 
   diagnose:

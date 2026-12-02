@@ -14,11 +14,15 @@ Runners do not all have the same processor, and a job frozen on one kind cannot 
 the saved processor state has another layout, and code that chose its fast paths for the first processor may
 use instructions the second does not have. Two answers, used together:
 
-  * the job is started "processor-neutral": the C library is told not to use AVX-512 (GLIBC_TUNABLES), so what
-    is frozen holds only state every runner has;
+  * the job is started "processor-neutral": the C library is told not to pick code that only some processors
+    can run (GLIBC_TUNABLES: no AVX-512, no RTM, ...), so what is frozen fits more machines;
   * a leg on another kind of processor either leaves the frozen job for a later leg (--cross never, the default)
-    or tries the thaw anyway without CRIU's processor check (--cross try). A thaw that is refused changes
-    nothing: the frozen job stays as it is.
+    or tries to carry on anyway, without CRIU's processor check (--cross try). That is a gamble, so it is fenced:
+      - only while the job says it may: the file $RELAY_CROSSABLE exists (the job makes and removes it). A stage
+        whose answer is trusted, such as the kernel check, never changes processor kind in the middle;
+      - if the job is refused, dies or ends in failure in the leg that crossed, the leg writes
+        DIR/crossing_failed.json and its state must be thrown away: the frozen job from before still stands,
+        and that kind of processor is not tried again for it.
 
 Everything the command reads or writes must live under DIR (or be the same bytes at the same path on every
 runner, as the system and an installed Lean toolchain are): DIR is what travels between runners.
@@ -40,7 +44,7 @@ import sys
 import time
 
 HIGH_PID = 400000  # the job's processes get numbers no fresh machine is using, so they can have them back
-NEUTRAL = "glibc.cpu.hwcaps=-AVX512F,-AVX512VL,-AVX512BW,-AVX512DQ,-AVX512CD,-AVX512_VBMI,-AVX512_VBMI2"
+NEUTRAL = "glibc.cpu.hwcaps=-AVX512F,-AVX512VL,-AVX512BW,-AVX512DQ,-AVX512CD,-AVX512_VBMI,-AVX512_VBMI2,-RTM,-HLE,-AMX_TILE,-AMX_INT8,-AMX_BF16,-APX_F,-GFNI,-VAES,-VPCLMULQDQ,-SHA:glibc.cpu.x86_shstk=off"
 
 
 def sh(cmd):
@@ -50,7 +54,8 @@ def sh(cmd):
 def machine():
     cpu = next((line.split(":", 1)[1].strip() for line in open("/proc/cpuinfo") if line.startswith("model name")), "?")
     mem = {line.split(":")[0]: int(line.split()[1]) * 1024 for line in open("/proc/meminfo") if line.split(":")[0] in ("MemTotal", "SwapTotal")}
-    return {"cpu": cpu, "kernel": os.uname().release, "image": os.environ.get("ImageVersion"), "ram_bytes": mem["MemTotal"], "swap_bytes": mem["SwapTotal"]}
+    flags = next((line.split(":", 1)[1].split() for line in open("/proc/cpuinfo") if line.startswith("flags")), [])
+    return {"cpu": cpu, "flags": sorted(flags), "kernel": os.uname().release, "image": os.environ.get("ImageVersion"), "ram_bytes": mem["MemTotal"], "swap_bytes": mem["SwapTotal"]}
 
 
 def tree(root):
@@ -114,6 +119,27 @@ def frozen_on(st):
     return next((x for x in reversed(st["legs"]) if x.get("outcome") == "paused"), {})
 
 
+def may_thaw(st, cpu, cross, avoid=()):
+    """May a machine with this processor try to carry the frozen job on? Returns (yes or no, why, same kind)."""
+    last = frozen_on(st)
+    if last.get("machine", {}).get("cpu") == cpu:
+        return True, "same kind of processor", True
+    if cross != "try":
+        return False, "another kind of processor", False
+    if not last.get("crossable"):
+        return False, "frozen in a stage that stays on one kind of processor", False
+    if any(a.get("cpu") == cpu and a.get("state_legs") == len(st["legs"]) for a in avoid):
+        return False, "this kind of processor already failed to carry this frozen job on", False
+    return True, "another kind of processor: trying", False
+
+
+def read_avoid(path):
+    out = []
+    for root, _, files in os.walk(path or ""):
+        out += [json.load(open(os.path.join(root, f))) for f in files if f.endswith(".json")]
+    return out
+
+
 class Job:
     def __init__(self, args):
         self.dir = os.path.abspath(args.state)
@@ -121,6 +147,8 @@ class Job:
         self.leg_seconds = args.leg_seconds
         self.grace = args.grace_seconds
         self.cross = args.cross
+        self.avoid = read_avoid(args.avoid_dir)
+        self.crossable_file = os.path.join(self.dir, "crossable")
         self.path = os.path.join(self.dir, "state.json")
         self.exit_file = os.path.join(self.dir, "exit")
         self.img = os.path.join(self.dir, "img")
@@ -135,7 +163,7 @@ class Job:
         self.st["legs"].append(leg)
         self.st["ran_seconds"] = round(sum(x.get("ran_seconds", 0) for x in self.st["legs"]), 1)
         self.save()
-        print(json.dumps({"status": status, "leg": len(self.st["legs"]), **{k: leg.get(k) for k in ("action", "outcome", "same_processor", "ran_seconds", "image_bytes", "freeze_seconds", "thaw_seconds")}}))
+        print(json.dumps({"status": status, "leg": len(self.st["legs"]), **{k: leg.get(k) for k in ("action", "outcome", "same_processor", "crossable", "ran_seconds", "image_bytes", "freeze_seconds", "thaw_seconds")}}))
 
     def watch(self, pid, alive, leg):
         """Let the job run for this leg's time. Then freeze it, unless it has ended."""
@@ -151,10 +179,11 @@ class Job:
             leg["processes"] = len(pids)
             leg["ram_bytes"], leg["swap_bytes"] = memory_of(pids)
             leg["machine_swap_bytes"] = machine()["swap_bytes"]
+            leg["crossable"] = os.path.exists(self.crossable_file)
             sh(["sudo", "rm", "-rf", self.img])
             os.makedirs(self.img)
             t = time.time()
-            r = sh(["sudo", self.criu, "dump", "-t", str(pid), "-D", self.img, "-o", "dump.log", "-v2", "--manage-cgroups=ignore", "--cpu-cap=cpu", "--ghost-limit", str(1 << 30), "--file-locks"])
+            r = sh(["sudo", self.criu, "dump", "-t", str(pid), "-D", self.img, "-o", "dump.log", "-v2", "--manage-cgroups=ignore", "--cpu-cap=cpu", "--ghost-limit", str(1 << 30), "--file-locks", "--timeout", "3600"])
             leg["freeze_seconds"] = round(time.time() - t, 1)
             if r.returncode == 0:
                 leg["ran_seconds"] = round(t - start, 1)
@@ -187,7 +216,7 @@ class Job:
         sh(["sudo", "sh", "-c", f"echo {HIGH_PID} > /proc/sys/kernel/ns_last_pid"])
         # A small shell runs the command and writes down how it ended; the shell is frozen and thawed with it.
         wrapper = '"$@"; echo $? > "$RELAY_EXIT.tmp"; mv "$RELAY_EXIT.tmp" "$RELAY_EXIT"'
-        env = dict(os.environ, RELAY_EXIT=self.exit_file, UV_USE_IO_URING="0", GLIBC_TUNABLES=NEUTRAL)
+        env = dict(os.environ, RELAY_EXIT=self.exit_file, RELAY_CROSSABLE=self.crossable_file, UV_USE_IO_URING="0", GLIBC_TUNABLES=NEUTRAL)
         out = open(os.path.join(self.dir, "out.log"), "ab")
         p = subprocess.Popen(["sh", "-c", wrapper, "relay"] + cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
         self.st["pid"] = p.pid
@@ -198,28 +227,38 @@ class Job:
         if self.st["status"] != "paused":
             sys.exit(f"relay: nothing to continue in {self.dir} ({self.st['status']})")
         pid = self.st["pid"]
+        legs_before = len(self.st["legs"])
         leg = {"action": "resume", "machine": machine()}
         last = frozen_on(self.st)
-        same = last.get("machine", {}).get("cpu") == leg["machine"]["cpu"]
-        leg["frozen_on"], leg["same_processor"] = last.get("machine", {}).get("cpu"), same
-        if not same and self.cross != "try":
+        ok, why, same = may_thaw(self.st, leg["machine"]["cpu"], self.cross, self.avoid)
+        leg["frozen_on"], leg["same_processor"], leg["why"] = last.get("machine", {}).get("cpu"), same, why
+        leg["flags_missing_here"] = sorted(set(last.get("machine", {}).get("flags", [])) - set(leg["machine"]["flags"]))
+        if not ok:
             leg["outcome"] = "left for another machine"
             return self.finish_leg(leg, "paused")
         if last.get("swap_bytes") or last.get("ram_bytes", 0) > 0.8 * leg["machine"]["ram_bytes"]:
             leg["swap_gb_added"] = add_swap(self.dir, last.get("machine_swap_bytes", 0))
         # processes the thawed job starts from now on get numbers above every number it already holds
-        sh(["sudo", "sh", "-c", f"echo {HIGH_PID + 20000 * (1 + len(self.st['legs']))} > /proc/sys/kernel/ns_last_pid"])
+        sh(["sudo", "sh", "-c", f"echo {HIGH_PID + 20000 * (1 + legs_before)} > /proc/sys/kernel/ns_last_pid"])
         t = time.time()
         r = sh(["sudo", self.criu, "restore", "-D", self.img, "-o", "restore.log", "-v2", "--manage-cgroups=ignore", "--cpu-cap=cpu" if same else "--cpu-cap=none", "--restore-detached", "--file-locks"])
         leg["thaw_seconds"] = round(time.time() - t, 1)
         if r.returncode != 0:
-            # The frozen job is untouched; another machine may be able to thaw it. After three refusals it is lost.
+            # The frozen job is untouched; another machine may be able to thaw it. Only refusals on the kind of
+            # machine it was frozen on count against it: after three of those it is lost.
             leg["thaw_error"] = (r.stderr[-300:] + "\n" + tail(os.path.join(self.img, "restore.log"))).strip()
             leg["outcome"] = "not thawed"
-            # only refusals on the kind of machine it was frozen on count against it
             refusals = (1 if same else 0) + sum(1 for x in self.st["legs"] if x.get("outcome") == "not thawed" and x.get("same_processor"))
-            return self.finish_leg(leg, "paused" if refusals < 3 else "lost")
-        self.watch(pid, lambda: os.path.exists(f"/proc/{pid}"), leg)
+            self.finish_leg(leg, "paused" if refusals < 3 else "lost")
+        else:
+            self.watch(pid, lambda: os.path.exists(f"/proc/{pid}"), leg)
+        failed = leg["outcome"] in ("not thawed", "lost") or (leg["outcome"] == "done" and self.st.get("exit") != 0)
+        if not same and failed:
+            # The gamble did not pay. Whoever runs the legs must throw this leg's state away.
+            note = {"cpu": leg["machine"]["cpu"], "state_legs": legs_before, "frozen_on": leg["frozen_on"], "outcome": leg["outcome"], "exit": self.st.get("exit"),
+                    "ran_seconds": leg.get("ran_seconds"), "flags_missing_here": leg["flags_missing_here"], "error": leg.get("thaw_error") or leg.get("freeze_error")}
+            json.dump(note, open(os.path.join(self.dir, "crossing_failed.json"), "w"), indent=1)
+            print(json.dumps({"crossing_failed": {k: note[k] for k in ("cpu", "frozen_on", "outcome", "exit", "ran_seconds")}}))
 
 
 def main():
@@ -228,6 +267,7 @@ def main():
     ap.add_argument("--state")
     ap.add_argument("--state-file")
     ap.add_argument("--cross", choices=["never", "try"], default="never")
+    ap.add_argument("--avoid-dir")
     ap.add_argument("--leg-seconds", type=float, default=0)
     ap.add_argument("--grace-seconds", type=float, default=600)
     ap.add_argument("--criu", default="criu")
@@ -235,9 +275,10 @@ def main():
     ap.add_argument("command", nargs="*")
     args = ap.parse_args()
     if args.action == "fits":
-        was, now = frozen_on(json.load(open(args.state_file))).get("machine", {}).get("cpu"), machine()["cpu"]
-        print(json.dumps({"frozen_on": was, "this_machine": now, "cross": args.cross}))
-        sys.exit(0 if was == now or args.cross == "try" else 1)
+        st, now = json.load(open(args.state_file)), machine()["cpu"]
+        ok, why, _ = may_thaw(st, now, args.cross, read_avoid(args.avoid_dir))
+        print(json.dumps({"frozen_on": frozen_on(st).get("machine", {}).get("cpu"), "crossable": frozen_on(st).get("crossable"), "this_machine": now, "may_try": ok, "why": why}))
+        sys.exit(0 if ok else 1)
     job = Job(args)
     if args.action == "start":
         if not args.command:
