@@ -172,8 +172,9 @@ of its batch) replaced by per-module reading.
 Two commits on top of 1030's head 86d31b6, local in the session scratchpad (`pr1030/tengoku`, branch
 `feat/independent-check-shards-nanoda-upstream`): A = pin 7aa17cf + `stack_size_bytes` 1 GiB in `nanoda_config` +
 `nanoda.patch` re-made (watcher thread only, sha256 84c6f2a4…); B = exempt list emptied (mechanism kept).
-Trial branch `trial/nanoda-7aa17cf-b` on competemath/tengoku. Four shards holding the five theorems pass; full run
-46947854762. Then: one PR into 1030's branch, never merged by me; needs the second code owner
+Four shards holding the five theorems pass; the full run 46947854762 passes (25 shards, 4,829,584 declarations,
+no exemptions). **Opened as competemath/tengoku#1049** into 1030's branch (branch
+`feat/independent-check-shards-nanoda-upstream`, head a53637b2), never merged by me; trial branch deleted; needs the second code owner
 (`mikaelbashir14096545` owns `.github/` and `scripts/ci/`); delete the trial branch; 1030's description becomes
 stale (old stack patch, five exemptions) and needs new wording.
 
