@@ -25,7 +25,7 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | S2 | Same answer as the normal check | split check of Lean core accepts exactly the 172,274 names the whole check accepts | **pass** | run 46866330243 |
 | S3 | Same export by another route | per-module export agrees with stock lean4export on all 172,274 names | **pass** 0 differences | run 46866330243 |
 | S4 | Riemann | all 54 chunks + join + the five statements match the challenge; no runner dies | **pass, with caveats** (`scoreboard/riemann/NOTES.md`): join accepted, 1,484,733 names, three standard axioms only, five statements match. A clean single run with the final tooling is still owed | run 46919160130 |
-| S5 | The Tengoku tree | every chunk of the tree + join accepted (what independent-check.yml is for) | **pass, with caveats** (`scoreboard/tree/NOTES.md`): 36/36 chunks, join accepted, 1,903,201 names. Not yet a stand-in for the nightly check: it does not say which axioms each theorem uses | run 46918645839 |
+| S5 | The Tengoku tree | every chunk of the tree + join accepted (what independent-check.yml is for) | **pass**, now also as one clean run on one kernel version with the hints pass (36/36, same digest 0958fec6…). Still not a stand-in for the nightly check: it does not say which axioms each theorem uses | runs 46918645839, 46923436466 |
 | S6 | The dense spot | Riemann declarations [1023524, 1025602) accepted on one runner, no swap | **pass**, retired into S10 (old kernel: one thread, 11.3 GB, 18 min; upstream kernel: 3.1 GB, 4 min) | runs 46905064741, 46913220703 |
 | S10 | **Any shape, any size (the main measure)** | every case of the stress grid passes: 14 shapes of generated good libraries, 3-5 sizes each, source to verdict | two smallest sizes of every shape: 27 of 28 pass (the 28th was a bug in the generator). Larger sizes running | run 46918645839; `scoreboard/stress/` |
 | S7 | Never stuck | a run forced to stop every few minutes still finishes with the same table digest | not built | |
@@ -157,10 +157,10 @@ Change: `NANODA_COMMIT` 3a24072 -> 7aa17cf in `independent-check.yml` (the only 
 
 | step | state |
 |---|---|
-| 1. Whole tree on the new version alone; digest must equal 0958fec6…7c55 | running (push b952e48) |
+| 1. Whole tree on the new version alone; digest must equal 0958fec6…7c55 | **pass** (run 46923436466): 36/36 chunks, 1,903,201 names, digest identical |
 | 2. Damaged-proof tests with the new version | pass, 7 of 7 refused (12-02, on Init) |
 | 3. The nightly's exact config plus the stack line, on the empty export and on Init | pass: exit 0, and the report step's pattern `Checked N declarations with no errors` still matches |
-| 4. The two-line change in `competemath/tengoku-sandbox`, one run there | after step 1 |
+| 4. The two-line change in `competemath/tengoku-sandbox`, one run there | branch `tooling/nanoda-upstream` pushed; its independent-check dispatched against sandbox main (run 46928914638) |
 | 5. One tooling pull request to `main` (never merged by me) | after step 4 |
 | 6. Watch the next nightly | after step 5. Note: the nightly stalls in its export step before nanoda runs, so the bump shows no benefit until that step is replaced |
 
