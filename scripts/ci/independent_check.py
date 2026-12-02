@@ -7,7 +7,7 @@
 
 The files it reads and writes are at fixed places under the directory it runs in (the workflow's workspace), not on the command line: plan reads Tengoku/All.lean, tengoku-tree.json (the GitHub API's listing of the
 Tengoku tree) and data-paths.txt (the files of data/trusted and data/intake) and writes plan.json and matrix.json; merge reads plan/plan.json, every shard-N.json under shards/ and exempt-list.json (the list of theorems nanoda cannot check, exempt_export.py) and writes independent-check.json; nanoda-config prints the
-configuration of nanoda for an export (the axioms it admits: Lean's prelude, and the exempt theorems that shard turned into axioms, from exempt-applied.json).
+configuration of nanoda for an export (the axioms it admits: Lean's prelude, and the exempt theorems that shard turned into axioms, from exempt-applied.json; and the stack of its checking threads).
 
 One `lean4export Tengoku.All` of the whole tree is one process that writes about 13,000 lines a second: 4 h 04 min for 196.6 million lines on 2026-10-12, the last time the check passed. The tree has grown
 since, and the job's 350 minutes ran out in the export on every night from 16 November. The tree is cut into SHARDS, each a job of its own:
@@ -38,6 +38,9 @@ from exempt_export import APPLIED_JSON, EXEMPT_FILE, load_exempt
 
 # the axioms of Lean's prelude: the export of Lean core declares them (sorryAx, the compiler axioms), nanoda admits them; what the records rest on is audited separately (axiom_scan.py)
 NANODA_AXIOMS = ["propext", "Classical.choice", "Quot.sound", "sorryAx", "Lean.ofReduceBool", "Lean.ofReduceNat", "Lean.trustCompiler"]
+# the stack of each of nanoda's checking threads, `stack_size_bytes` of its configuration (32 MiB when unset): 1 GiB, address space until it is used. Libraries with deep terms overflowed the
+# 16 MiB an earlier nanoda had compiled in ("thread_2 has overflowed its stack", two shards of the first trial), and that nanoda was patched to this same 1 GiB
+NANODA_STACK_BYTES = 1 << 30
 
 IMPORT = re.compile(r"^import (Tengoku(?:\.[A-Za-z0-9_]+)?)\s*$")
 ROOT = re.compile(r"^Tengoku(?:\.[A-Za-z0-9_]+)?$")
@@ -289,13 +292,14 @@ def merge(
 
 
 def nanoda_config(export: str, exempt_applied: list[str]) -> dict:
-    """the configuration of nanoda for `export`: four checking threads, the Nat and String extensions, and as admitted axioms Lean's prelude and the exempt theorems this export holds as axioms"""
+    """the configuration of nanoda for `export`: four checking threads, each with a stack of 1 GiB, the Nat and String extensions, and as admitted axioms Lean's prelude and the exempt theorems this export holds as axioms"""
     return {
         "export_file_path": export,
         "use_stdin": False,
         "permitted_axioms": NANODA_AXIOMS + sorted(exempt_applied),
         "unpermitted_axiom_hard_error": True,
         "num_threads": 4,
+        "stack_size_bytes": NANODA_STACK_BYTES,
         "nat_extension": True,
         "string_extension": True,
         "print_success_message": True,
@@ -337,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
     mg.add_argument("--run", required=True)
     mg.add_argument(
         "--nanoda-patch-sha256",
-        help="the sha256 of scripts/ci/nanoda.patch at the workflow's commit (the stack size of nanoda's checking threads, and a log of what each one is on): every shard must say it built nanoda with it",
+        help="the sha256 of scripts/ci/nanoda.patch at the workflow's commit (a log of which declaration each of nanoda's checking threads is on): every shard must say it built nanoda with it",
     )
     mg.add_argument(
         "--patch-sha256",
