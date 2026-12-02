@@ -88,13 +88,18 @@ unsafe def load (file : System.FilePath) (n : Nat) : IO (Saved × Array Compacte
   IO.eprintln s!"frugal: carried on from link {n}, {s.done} commands done before"
   return (s, links)
 
-/-- Resident memory of this process in MB (Linux; 0 where /proc is not there). -/
+/-- Memory this process really holds, in MB: its own (anonymous) pages, not the files it has mapped. The state
+links and the imported modules are mapped files; the system can drop and re-read their pages at will, and
+counting them made a million-declaration file restart after every few hundred commands. Linux; 0 elsewhere. -/
 def residentMB : IO Nat := do
   try
-    let s ← IO.FS.readFile "/proc/self/statm"
-    match (s.splitOn " ")[1]? with
-    | some pages => return pages.toNat! * 4096 / 1000000
-    | none => return 0
+    let s ← IO.FS.readFile "/proc/self/status"
+    for line in s.splitOn "\n" do
+      if line.startsWith "RssAnon:" then
+        match (line.splitOn " ").filter (· != "") with
+        | _ :: kb :: _ => return kb.toNat! / 1000
+        | _ => return 0
+    return 0
   catch _ => return 0
 
 /-- Runs commands until the file ends (true) or the budget is passed (false). Also says whether any reported an error. -/

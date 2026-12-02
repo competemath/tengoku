@@ -1,27 +1,18 @@
 {
   "core": false,
   "stress": {
-    "shapes": "all",
-    "levels": [
-      0,
-      1
-    ],
-    "cases": [
-      "haves:100000",
-      "haves:1000000",
-      "inductives:10000",
-      "bigproof:100000",
-      "fanin:100000"
-    ]
+    "shapes": [],
+    "levels": [],
+    "cases": []
   },
   "relay": {
     "cross": "try",
     "cases": []
   },
   "probe": {
-    "repo": "",
-    "commit": "",
-    "targets": ""
+    "repo": "https://github.com/anthropics/fermats-last-theorem",
+    "commit": "aa2d8b34692b16c70f699536de0d8e75b9a3e9ef",
+    "targets": "P2M.Sol.S_WeierstrassCurve_velu_map_equation_of_oddOrderSummingSet_of_isAlgClosed P2M.Sol.S_AlgebraicCurve_RationalFunctionField_trace_localResidue_placeInfty_X_pow_eq_zero"
   },
   "tree": false,
   "tree_target_nodes": 20000000,
@@ -71,7 +62,9 @@
   },
   "note": "the two heavy-computation shapes with a memory limit at compile and disk as extra memory when that is not enough",
   "frugal": {
-    "cases": [],
-    "max_mb": 3000
+    "cases": [
+      "bigfile:1000000"
+    ],
+    "max_mb": 2500
   }
 }

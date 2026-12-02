@@ -302,6 +302,21 @@ process, with output byte-identical to stock Lean** (`frugal/Frugal.lean`, `frug
   This is the general recipe for replacing any elaborator from the driver, with no change to the source and no
   extra import. Result: 0.86 GB at 16,000 steps (linear, about 27 KB a step) and byte-identical modules. Time is
   still superlinear (`resolveLocalName` scans the whole context per identifier: core code, not a table entry).
+- *At 1e6 declarations (runner, 22:05):* it finishes (82 min) where stock lean does not, but three limits show.
+  (1) The budget must count the process's own memory (`RssAnon`), not mapped files: fixed. (2) **The links are
+  about 11-13 KB per declaration, twelve times the compiled module**: each insertion into Lean's persistent maps
+  copies a root-to-leaf path, and a link holds those copies; so 1e7 declarations would be over 100 GB of links,
+  more than a runner's disk. (3) The last process reads everything to write the module (9.9 GB peak, mostly
+  mapped pages). *Idea not yet tried, with its risk:* at a pause, write the declarations so far as a real compiled
+  part and let the next process import it (compact, 0.9 KB a declaration). Exact for constants and exported
+  extension entries, and private names still resolve if the main module name is kept; **not exact for state that
+  is local to an open section or activated by `open`** (local notation, local instances, scoped attributes), and a
+  missing local instance could change a later *statement* without any error. Only safe at points where the true
+  state and the re-imported state can be shown equal; no way to show that yet. Until then the chain of links is
+  the exact route and its ceiling is disk.
+- *Fermat's real files (probe, 22:05):* `import Mathlib` alone shows 7.1-7.6 GB per compiler process before the
+  first declaration; the largest files add 1-2.5 GB climbing steadily. Unknown yet: how much is mapped file.
+  Reported elsewhere: a Mathlib-importing file peaks at 4.0 GB as a `module` against 7.1 GB otherwise.
 - *What it does not do:* cut inside one declaration. That is the other half (prototype with the helper), still
   needed past about 1e6 steps (27 GB) and for huge terms (38 KB a leaf).
 

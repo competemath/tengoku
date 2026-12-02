@@ -567,7 +567,7 @@ jobs:
           git clone -q --filter=blob:none "$REPO" "$RUNNER_TEMP/proj"
           git -C "$RUNNER_TEMP/proj" checkout -q "$COMMIT"
           cd "$RUNNER_TEMP/proj" && cat lean-toolchain
-          lake exe cache get 2>&1 | tail -3 || true   # Mathlib's published build, when the project depends on it
+          lake exe cache get 2>&1 | tail -12 || true   # Mathlib's published build, when the project depends on it
           df -h / | tail -1
       - name: Build the named modules, watching every compiler process
         timeout-minutes: 320
@@ -578,6 +578,22 @@ jobs:
           sudo fallocate -l 40G /home/runner/probe-swap && sudo chmod 600 /home/runner/probe-swap && sudo mkswap /home/runner/probe-swap >/dev/null && sudo swapon /home/runner/probe-swap
           { echo "#### Probe: $TARGETS"; python3 "$P/probe_build.py" --dir "$RUNNER_TEMP/proj" --targets "$TARGETS" --out "$RUNNER_TEMP/probe" --minutes 300; } | tee -a "$GITHUB_STEP_SUMMARY"
           tail -8 "$RUNNER_TEMP/probe/build.log" | cut -c1-300
+          # The same modules once more through the frugal front end, built with this project's own Lean, each from
+          # the setup file Lake wrote for it; then: is the compiled module the same bytes as stock lean's?
+          cp -r "$P/frugal" "$RUNNER_TEMP/frugal-here" && cp "$RUNNER_TEMP/proj/lean-toolchain" "$RUNNER_TEMP/frugal-here/" && rm -f "$RUNNER_TEMP/frugal-here/lake-manifest.json"
+          if (cd "$RUNNER_TEMP/frugal-here" && lake build > "$RUNNER_TEMP/probe/frugal-build.log" 2>&1); then
+            cd "$RUNNER_TEMP/proj"
+            i=0
+            for T in $TARGETS; do
+              i=$((i+1)); rel="${T//.//}"
+              python3 "$P/frugal/run_frugal.py" --exe "$RUNNER_TEMP/frugal-here/.lake/build/bin/frugal" --file "$rel.lean" --module "$T" --setup ".lake/build/ir/$rel.setup.json" --out "$RUNNER_TEMP/probe/frugal-$i" --max-mb 1500 --minutes 60 | tail -4 | cut -c1-600
+              { echo "frugal on $(basename "$rel" | cut -c1-60): $(jq -c 'del(.per_segment)' "$RUNNER_TEMP/probe/frugal-$i/frugal.json" | cut -c1-500)"
+                if cmp -s ".lake/build/lib/lean/$rel.olean" "$RUNNER_TEMP/probe/frugal-$i/module.olean"; then echo "  compiled module: IDENTICAL bytes to stock lean's"; else echo "  compiled module: differs from stock lean's or is missing ($(stat -c %s ".lake/build/lib/lean/$rel.olean" 2>/dev/null) vs $(stat -c %s "$RUNNER_TEMP/probe/frugal-$i/module.olean" 2>/dev/null) bytes)"; fi; } | tee -a "$GITHUB_STEP_SUMMARY"
+              rm -f "$RUNNER_TEMP/probe/frugal-$i/module.olean" "$RUNNER_TEMP/probe/frugal-$i"/state.*
+            done
+          else
+            { echo "the frugal front end does not build with $(cat "$RUNNER_TEMP/proj/lean-toolchain"):"; grep -m 8 error "$RUNNER_TEMP/probe/frugal-build.log" | cut -c1-300; } | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: probe, path: "${{ runner.temp }}/probe", retention-days: 30 }

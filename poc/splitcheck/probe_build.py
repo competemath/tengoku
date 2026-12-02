@@ -23,10 +23,10 @@ def lean_processes():
         if not name.isdigit():
             continue
         try:
-            if open(f"/proc/{name}/comm").read().strip() != "lean":
+            if open(f"/proc/{name}/comm").read().strip() not in ("lean", "frugal"):
                 continue
             args = open(f"/proc/{name}/cmdline", "rb").read().decode(errors="replace").split("\0")
-            rss = hwm = swap = 0
+            rss = hwm = swap = anon = 0
             for line in open(f"/proc/{name}/status"):
                 if line.startswith("VmRSS:"):
                     rss = int(line.split()[1]) * 1024
@@ -34,8 +34,10 @@ def lean_processes():
                     hwm = int(line.split()[1]) * 1024
                 elif line.startswith("VmSwap:"):
                     swap = int(line.split()[1]) * 1024
+                elif line.startswith("RssAnon:"):
+                    anon = int(line.split()[1]) * 1024
             src = next((a for a in args if a.endswith(".lean")), "?")
-            out[int(name)] = (src, rss, hwm, swap)
+            out[int(name)] = (src, rss, hwm, swap, anon)
         except OSError:
             pass
     return out
@@ -76,11 +78,11 @@ def main():
             os.killpg(p.pid, 9)
             break
         seen = lean_processes()
-        for pid, (src, rss, hwm, swap) in seen.items():
-            r = live.setdefault(pid, {"module": os.path.relpath(src, args.dir) if src.startswith("/") else src, "t0": now, "started_at": round(now - start, 1), "peak_rss": 0, "peak_swap": 0, "series": []})
-            r["peak_rss"], r["peak_swap"] = max(r["peak_rss"], hwm, rss), max(r["peak_swap"], swap)
+        for pid, (src, rss, hwm, swap, anon) in seen.items():
+            r = live.setdefault(pid, {"module": os.path.relpath(src, args.dir) if src.startswith("/") else src, "t0": now, "started_at": round(now - start, 1), "peak_rss": 0, "peak_own": 0, "peak_swap": 0, "series": []})
+            r["peak_rss"], r["peak_swap"], r["peak_own"] = max(r["peak_rss"], hwm, rss), max(r["peak_swap"], swap), max(r["peak_own"], anon)
             if tick % 5 == 0:
-                r["series"].append([round(now - r["t0"]), round(rss / 1e6)])  # seconds since its start, MB
+                r["series"].append([round(now - r["t0"]), round(rss / 1e6), round(anon / 1e6)])  # seconds since its start; MB in all; MB of its own (not mapped files)
         for pid in [x for x in live if x not in seen]:
             close(pid, now)
         tick += 1
@@ -93,18 +95,18 @@ def main():
     all_rows.sort(key=lambda r: -r["peak_rss"])
     summary = {
         "targets": targets, "exit": p.returncode, "timed_out": timed_out, "seconds": round(time.time() - start, 1), "compiler_processes": len(all_rows),
-        "heaviest": [{"module": r["module"][-110:], "peak_rss_gb": round(r["peak_rss"] / 1e9, 2), "seconds": r["seconds"], "cut_off": r.get("cut_off", False)} for r in all_rows[:25]],
+        "heaviest": [{"module": r["module"][-110:], "peak_rss_gb": round(r["peak_rss"] / 1e9, 2), "peak_own_gb": round(r.get("peak_own", 0) / 1e9, 2), "seconds": r["seconds"], "cut_off": r.get("cut_off", False)} for r in all_rows[:25]],
     }
     json.dump(summary, open(os.path.join(args.out, "summary.json"), "w"), indent=1)
     print(json.dumps({k: summary[k] for k in ("exit", "timed_out", "seconds", "compiler_processes")}))
     for r in summary["heaviest"][:12]:
-        print(f"  {r['peak_rss_gb']:6.2f} GB  {r['seconds']:8.1f} s  {r['module']}")
+        print(f"  {r['peak_rss_gb']:6.2f} GB in all, {r['peak_own_gb']:5.2f} GB its own  {r['seconds']:8.1f} s  {r['module']}")
     # the memory curve of the targets themselves: steady climb or one jump?
     for r in all_rows:
         if any(t.lstrip("+").replace(".", "/") in r["module"] for t in targets):
             s = r["series"]
             step = max(1, len(s) // 24)
-            print("  curve", r["module"][-60:], [x[1] for x in s[::step]], "MB")
+            print("  curve", r["module"][-60:], "all:", [x[1] for x in s[::step]], "own:", [x[2] for x in s[::step] if len(x) > 2], "MB")
 
 
 if __name__ == "__main__":
