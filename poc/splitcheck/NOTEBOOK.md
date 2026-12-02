@@ -218,6 +218,34 @@ tenfold, ten times bigger means a year. So only **cutting** answers it for the l
    path only; never a requirement on authors.
 7. Escape hatch outside the free-runner rule: a paid large runner for the rare residue. Owner's call, not a design.
 
+**Owner, 20:40: "keep it general remember! after studying fermat, go further and more extreme!"** The answer
+must not be shaped around one library. So the hunt is organised by *every way the compile side can be too big*, each
+with a generated shape pushed far past what exists today:
+
+| what is too big at compile | exists today? | generated shape | answer (state) |
+|---|---|---|---|
+| the number of modules (1e6-1e8) | not yet | `modules`, `width` | own scheduler instead of one `lake build`; compile against statement-only files; discard proofs once checked (idea) |
+| one module of very many declarations | **yes: Fermat** (below) | `bigfile` 1e6, 1e7 | cut between commands: split the file, or a driver that elaborates command by command and saves the environment (idea); relay for time (built) |
+| one declaration: a huge term | not yet | `bigproof` | divide-and-conquer elaboration (prototype in progress) |
+| one declaration: a huge tactic script | not yet | `haves` | the same, cut after a prefix of the script (prototype in progress) |
+| one tactic call (a `decide`, a `simp`, an imported SAT certificate) | partly (`decide` tables in pdt-lean) | `compute`, `spin` | compile with the kernel off (built); layer 3; a certificate checked in streaming fashion (idea) |
+| the statement itself (a theorem whose *statement* is enormous) | not yet | none yet | name sub-statements by definitions; compare fingerprints of the unfolded statement in a streaming way (idea) |
+| what a module imports (loading everything it depends on) | approaching: every Fermat file imports all of Mathlib | none yet | import only what is used, found by an untrusted trial pass (idea) |
+| a declaration too big even to read into memory | not yet | `bigproof` 1e7+ | find cut regions at text level, keep the cuts Lean accepts (idea) |
+
+One principle under all rows: **at every level (library, module, declaration, proof step, computation) a unit must
+be cuttable into pieces that depend on each other only through statements; a piece too big is cut again; where a
+unit cannot be cut as written, the untrusted side transforms it until it can.**
+
+**Fermat, measured from its public source (anthropics/fermats-last-theorem at aa2d8b3; 12-02 20:30).** 45,938+ Lean
+files, about 1 GB of source; median file 8.6 KB; 12 files over 1 MB (largest 1.65 MB), 327 over 200 KB. The three
+largest files I read are **not** one enormous declaration: 572 / 1,237 / 662 top-level declarations each, median
+9-14 lines, the largest 140-255 lines, with machine-made names (`t0477`, `d020`). Every file does `import Mathlib`;
+the project sets `maxHeartbeats 4000000` (20 times Lean's default) and single lemmas raise it to 12,800,000. So the
+real "too big to build in 14 GB" of today is a **module of many small lemmas on top of all of Mathlib**, not one
+giant proof: the machine already cuts its proofs into lemmas, and the file is what grew. `probe_build.py` (run for
+208b037) measures two of those files on a runner: peak memory per module and the memory curve inside the module.
+
 **Prior art to read:** Coq's `.vos/.vok` (statements compiled first, proofs checked later, in parallel), Coq's
 `abstract` tactic and asynchronous proofs, Isabelle's forked proofs, Lean's own asynchronous theorem bodies and
 tactic-level incremental snapshots, Mathlib's `extract_goal`, CRIU lazy pages / remote memory systems.

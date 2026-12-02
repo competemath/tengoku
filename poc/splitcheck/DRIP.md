@@ -40,6 +40,8 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 - Run 46927630783: `compute 22`, `compute 24`, `spin 10000000` with a memory cap and disk as memory (running since 16:41).
 - Run 46938783106 (bc638b6): relay on `bigproof 1000000` in 4.5-hour legs (up to 40). Its `compute 20` half has passed.
 - **The hunt (owner, 12-02 20:00): all effort on the last gap, one declaration too big for Lean's elaborator; plan in NOTEBOOK.md section 9.**
+- Run for 208b037: extremes of the compile side (`haves` 1e3-1e6, `bigfile` 1e6 and 1e7, `width` 1e7; grid is now 60 cases, scenarios v4) and the probe of two of Fermat's largest files.
+- Two background agents: prior art (web), and Lean internals with a prototype of cutting one declaration.
 - Run for b413624: relay on `compute 22`, `spin 10000000`, `compute 24` with the kernel-off compile rung, 2-hour legs.
 - Full trial of the checker change for PR 1030: run 46947854762.
 - PR 1030 on nanoda 7aa17cf: two local commits on top of 1030's head (86d31b6), reviewed by me. A = pin + stack as a config
