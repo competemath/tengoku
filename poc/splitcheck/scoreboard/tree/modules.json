@@ -1,0 +1,1 @@
+{"compiled_modules_on_disk": 60311, "modules": 50839, "export_bytes": 33947884242, "compiled_bytes": 30512144488, "largest_export": {"module": "Tengoku.PrimeGaps186.PrimeGaps186", "bytes": 366705032}, "peak_rss_bytes_of_any_exporter": 1047482368, "seconds": {"reading_imports": 22.4, "exporting": 1219.5}, "jobs": 4}

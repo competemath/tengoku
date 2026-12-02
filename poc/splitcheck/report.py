@@ -102,7 +102,11 @@ def record(args):
         "library": src["library"],
         "export": {"url": cfg["export"]["url"], "sha256": cfg["export"]["unpacked_sha256"], "bytes": cfg["export"].get("unpacked_bytes")},
         "challenge": {"url": cfg["challenge"]["url"], "sha256": cfg["challenge"]["unpacked_sha256"]},
-        "nanoda": {"repo": "https://github.com/ammkrn/nanoda_lib", "commit": cfg["nanoda_commit"], "declarations_checked": rep["kernel"]["declarations_checked_in_all_chunks"], "axioms_admitted": rep["permitted_axioms"]},
+        # which kernel checked: the digests of the binaries the receipts name. The commit below is only what was
+        # configured when this record was written; receipts gathered from earlier runs may come from another commit.
+        "nanoda": {"repo": "https://github.com/ammkrn/nanoda_lib", "commit_configured_at_join": cfg["nanoda_commit"],
+                   "kernel_binaries_in_receipts": sorted({(t.get("receipt", {}).get("kernel") or {}).get("binary_blake3", "?") for t in tries}),
+                   "declarations_checked": rep["kernel"]["declarations_checked_in_all_chunks"], "axioms_admitted": rep["permitted_axioms"]},
         "split": {
             "chunks": rep["chunks"],
             "chunks_digest": rep["chunks_digest"],

@@ -25,9 +25,9 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | S2 | Same answer as the normal check | split check of Lean core accepts exactly the 172,274 names the whole check accepts | **pass** | run 46866330243 |
 | S3 | Same export by another route | per-module export agrees with stock lean4export on all 172,274 names | **pass** 0 differences | run 46866330243 |
 | S4 | Riemann | all 54 chunks + join + the five statements match the challenge; no runner dies | **pass, with caveats** (`scoreboard/riemann/NOTES.md`): join accepted, 1,484,733 names, three standard axioms only, five statements match. A clean single run with the final tooling is still owed | run 46919160130 |
-| S5 | The Tengoku tree | every chunk of the tree + join accepted (what independent-check.yml is for) | 35/36 accepted; chunk 10 left (stack overflow on the old kernel), re-running on the new one | runs 46900973949, 46912210082, 46913220703 |
+| S5 | The Tengoku tree | every chunk of the tree + join accepted (what independent-check.yml is for) | **pass, with caveats** (`scoreboard/tree/NOTES.md`): 36/36 chunks, join accepted, 1,903,201 names. Not yet a stand-in for the nightly check: it does not say which axioms each theorem uses | run 46918645839 |
 | S6 | The dense spot | Riemann declarations [1023524, 1025602) accepted on one runner, no swap | **pass**, retired into S10 (old kernel: one thread, 11.3 GB, 18 min; upstream kernel: 3.1 GB, 4 min) | runs 46905064741, 46913220703 |
-| S10 | **Any shape, any size (the main measure)** | every case of the stress grid passes: 14 shapes of generated good libraries, 3-5 sizes each, source to verdict | first run starting | |
+| S10 | **Any shape, any size (the main measure)** | every case of the stress grid passes: 14 shapes of generated good libraries, 3-5 sizes each, source to verdict | two smallest sizes of every shape: 27 of 28 pass (the 28th was a bug in the generator). Larger sizes running | run 46918645839; `scoreboard/stress/` |
 | S7 | Never stuck | a run forced to stop every few minutes still finishes with the same table digest | not built | |
 | S8 | From source to trusted | a named outside theorem goes tentative -> staging -> trusted through the real stages | not built; candidates `fermat_last_theorem`, `riemannHypothesis` | |
 | S9 | Growth | runner-minutes per GB of export stay flat from core to Riemann to the tree | not measured | |
@@ -68,6 +68,8 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | 12-02 15:50 | First grid case tried with files cut into separate chunks: `unfold 4` (a check that makes the kernel open a chain of four other theorems' proofs) | **failed**. The retry carried proofs 2, then 4 levels deep; this needed 5, and the depth needed has no bound. A real hole, found in minutes by a generated case |
 | 12-02 16:05 | The fix: a patched, untrusted copy of nanoda (`hints/patch_nanoda.py`) names every axiom whose value the kernel reached for and does not stop at the first refusal; the splitter carries exactly those theorems whole, and follows a hinted proof's head to the next theorem | `unfold 4` and `unfold 64` pass locally: one question, one name, one re-cut, and the unmodified kernel accepts |
 | 12-02 15:55 | Riemann join and statement match (after two failures of my own plumbing) | **accepted**: 54 chunks, 1,484,733 names, table digest 622756aa…, axioms propext / Quot.sound / Classical.choice only; the five theorems match the challenge (0 differences). Summed kernel time 6.4 h; chunks total 111 GB for a 61.5 GB export. The record wrongly names the newer nanoda commit: these receipts were made with 3a24072. Noted in scoreboard/riemann/NOTES.md |
+| 12-02 15:52 | Tree: last chunk (10) on upstream nanoda, then the join | chunk 10 accepted first try (79 s, 1.4 GB; it overflowed the old kernel's stack). **Join accepted**: 36 chunks, 1,903,201 names, digest 0958fec6…. The first complete independent check of the tree since 21 November |
+| 12-02 15:56 | Stress grid, two smallest sizes of all 14 shapes (28 cases), source to verdict | 27 pass in 0.5-4.6 min each; `natlit 10000` did not start (my generator used a number conversion Python caps at 4,300 digits). All 28 jobs were marked failed by an artifact-name bug (a colon in a path); results recovered from the logs. Both fixed |
 
 ## What is understood
 
@@ -117,6 +119,16 @@ Every way of being big needs its own answer, and the last one must work for anyt
 | the same two at compile time | checkpoint between commands; split a file | not built |
 
 ## Next, in order
+
+(as of 12-02 16:00)
+1. Read the larger grid sizes. Each shape's first failing size says which unbuilt answer is needed first.
+2. Per-theorem axioms in the join (what `axiom_scan.py` gives), so the split route can stand in for the nightly check.
+3. One clean Riemann run with the final tooling, for a record without caveats.
+4. The two unbuilt answers: cutting one proof into lemmas; pausing and resuming one computation across jobs.
+5. The compile stage (from source), where flt-anthropic actually loses most of its theorems.
+
+Older list, kept for the record:
+
 
 0. Tree chunk 20 and the five stragglers: resumed with the larger-stack rung (reads the tables of run 46900973949).
 1. Chunk 34: read the one-thread result. If it passes, S4 can close. If not, find the declaration(s): memory per

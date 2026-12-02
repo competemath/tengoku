@@ -1,0 +1,57 @@
+{
+  "commit": "87d312d65cc79e4bbd018e90dded6f604e998aa1",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "checked_at": "2026-12-02T15:52:06Z",
+  "run": "https://github.com/competemath/tengoku/actions/runs/46918645839",
+  "lean4export": {
+    "repo": "https://github.com/leanprover/lean4export",
+    "commit": "483e011449cce37c3f8ad5e2aae434cbb1d2e53c",
+    "patched": "poc/splitcheck/olean-export/patch_lean4export.py",
+    "modules": 50839
+  },
+  "nanoda": {
+    "repo": "https://github.com/ammkrn/nanoda_lib",
+    "commit": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
+    "declarations_checked": 1903201,
+    "errors": 0,
+    "axioms_admitted": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound",
+      "sorryAx",
+      "Lean.ofReduceBool",
+      "Lean.ofReduceNat",
+      "Lean.trustCompiler"
+    ]
+  },
+  "split": {
+    "chunks": 36,
+    "chunks_digest": "0b31a8a9ca5b639fd3f9fad8a4ed430daf1d886f1dcf5af3b8f10a10fffcd76c",
+    "kernel_peak_rss_bytes": 8021979136,
+    "declarations_checked_counting_repeats": 4129676,
+    "assumed_statements_matched": 814005,
+    "duplicate_declarations_dropped": 4074
+  },
+  "kinds": {
+    "axiom": 7,
+    "ctor": 19913,
+    "def": 453535,
+    "inductive": 14141,
+    "opaque": 3926,
+    "quot": 4,
+    "rec": 14285,
+    "thm": 1397390
+  },
+  "axioms_present": [
+    "Classical.choice",
+    "Lean.ofReduceBool",
+    "Lean.ofReduceNat",
+    "Lean.trustCompiler",
+    "Quot.sound",
+    "propext",
+    "sorryAx"
+  ],
+  "verdict": "accepted",
+  "reason": null,
+  "axiom_scan": null
+}

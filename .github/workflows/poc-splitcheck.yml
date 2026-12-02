@@ -483,8 +483,9 @@ jobs:
           export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin" NANODA_HINTS_BIN="$PWD/tools/nanoda_hints"
           python3 "$P/stress/run_case.py" --shape "${CASE%%:*}" --size "${CASE##*:}" --work case --exporter "$RUNNER_TEMP/olean-export/.lake/build/bin/lean4export" --mem-cap-gb "$MEMCAP" --budget-minutes 300 2> case.err || true
           tail -5 case.err || true
-          mkdir -p "out/$CASE" && cp case/result.json "out/$CASE/" 2>/dev/null || echo '{"shape":"'"${CASE%%:*}"'","size":'"${CASE##*:}"',"pass":false,"stopped_at":"harness","stages":{}}' > "out/$CASE/result.json"
-          jq -c '{shape, size, pass, stopped_at, total_seconds, stages: (.stages | map_values({seconds, exit, timed_out, detail}))}' "out/$CASE/result.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          d="out/${CASE/:/-}"   # no colon in a file path: artifacts refuse it
+          mkdir -p "$d" && cp case/result.json "$d/" 2>/dev/null || echo '{"shape":"'"${CASE%%:*}"'","size":'"${CASE##*:}"',"pass":false,"stopped_at":"harness","stages":{}}' > "$d/result.json"
+          jq -c '{shape, size, pass, stopped_at, total_seconds, stages: (.stages | map_values({seconds, exit, timed_out, detail}))}' "$d/result.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "stress-${{ strategy.job-index }}", path: "${{ runner.temp }}/out", retention-days: 30 }

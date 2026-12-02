@@ -146,7 +146,7 @@ def files_wfcompute(k):
 
 def files_natlit(n):
     digits = "".join(str(1 + (i * 7) % 9) for i in range(n))
-    src = f"namespace Stress\ndef lit : Nat := {digits}\ntheorem natlit : lit % 9 = {int(digits) % 9} := by decide +kernel\nend Stress\n"
+    src = f"namespace Stress\ndef lit : Nat := {digits}\ntheorem natlit : lit % 9 = {sum(int(c) for c in digits) % 9} := by decide +kernel\nend Stress\n"
     return {"Lit": src}, ["Lit"], ["Stress.natlit"]
 
 

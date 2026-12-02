@@ -1,0 +1,48 @@
+{
+  "assumed_statements_matched": 814005,
+  "axioms": [
+    "Classical.choice",
+    "Lean.ofReduceBool",
+    "Lean.ofReduceNat",
+    "Lean.trustCompiler",
+    "Quot.sound",
+    "propext",
+    "sorryAx"
+  ],
+  "chunk_bytes_total": 42442682315,
+  "chunks": 36,
+  "chunks_digest": "0b31a8a9ca5b639fd3f9fad8a4ed430daf1d886f1dcf5af3b8f10a10fffcd76c",
+  "classes": {
+    "axiom": 7,
+    "ctor": 19913,
+    "def": 453535,
+    "inductive": 14141,
+    "opaque": 3926,
+    "quot": 4,
+    "rec": 14285,
+    "thm": 1397390
+  },
+  "format": "splitcheck-table/1",
+  "kernel": {
+    "declarations_checked_in_all_chunks": 4129676,
+    "peak_rss_bytes_max": 8021979136,
+    "required": true,
+    "seconds_summed": 6061.194884531
+  },
+  "names": 1903201,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound",
+    "sorryAx",
+    "Lean.ofReduceBool",
+    "Lean.ofReduceNat",
+    "Lean.trustCompiler"
+  ],
+  "reason": null,
+  "receipts_without_entries_digest": 35,
+  "repeated_definitions_matched": 775806,
+  "table_digest": "0958fec684649921f73ef23760064e22038ac7ae358e0fb5fc590a8ec8557c55",
+  "targets": [],
+  "verdict": "accepted"
+}
