@@ -1,0 +1,135 @@
+{
+ "run": 46935165424,
+ "case": "spin:1000000",
+ "leg_seconds": 30,
+ "state": {
+  "status": "done",
+  "legs": [
+   {
+    "action": "start",
+    "machine": {
+     "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+     "kernel": "7.0.0-1020-azure",
+     "image": "20261122.9.1",
+     "ram_bytes": 16758394880,
+     "swap_bytes": 0
+    },
+    "processes": 4,
+    "ram_bytes": 5969338368,
+    "swap_bytes": 0,
+    "machine_swap_bytes": 0,
+    "crossable": true,
+    "freeze_seconds": 21.4,
+    "ran_seconds": 30.0,
+    "image_bytes": 5409603614,
+    "outcome": "paused"
+   },
+   {
+    "action": "resume",
+    "machine": {
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "kernel": "7.0.0-1020-azure",
+     "image": "20261122.9.1",
+     "ram_bytes": 16759431168,
+     "swap_bytes": 0
+    },
+    "frozen_on": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "same_processor": false,
+    "why": "another kind of processor: trying",
+    "flags_missing_here": [
+     "arch_capabilities",
+     "ept",
+     "hle",
+     "la57",
+     "rtm",
+     "ss",
+     "tpr_shadow",
+     "tsc_adjust",
+     "tsc_deadline_timer",
+     "vmx",
+     "vnmi",
+     "vpid",
+     "x2apic"
+    ],
+    "thaw_seconds": 2.2,
+    "processes": 5,
+    "ram_bytes": 99835904,
+    "swap_bytes": 0,
+    "machine_swap_bytes": 0,
+    "crossable": false,
+    "freeze_seconds": 0.1,
+    "ran_seconds": 30.7,
+    "image_bytes": 146081443,
+    "outcome": "paused"
+   },
+   {
+    "action": "resume",
+    "machine": {
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "kernel": "7.0.0-1020-azure",
+     "image": "20261122.9.1",
+     "ram_bytes": 16759435264,
+     "swap_bytes": 0
+    },
+    "frozen_on": "AMD EPYC 9V74 80-Core Processor",
+    "same_processor": true,
+    "why": "same kind of processor",
+    "flags_missing_here": [],
+    "thaw_seconds": 0.0,
+    "processes": 5,
+    "ram_bytes": 4093235200,
+    "swap_bytes": 0,
+    "machine_swap_bytes": 0,
+    "crossable": false,
+    "freeze_seconds": 12.5,
+    "ran_seconds": 30.0,
+    "image_bytes": 4095837557,
+    "outcome": "paused"
+   },
+   {
+    "action": "resume",
+    "machine": {
+     "cpu": "AMD EPYC 9V74 80-Core Processor",
+     "kernel": "7.0.0-1020-azure",
+     "image": "20261122.9.1",
+     "ram_bytes": 16759435264,
+     "swap_bytes": 0
+    },
+    "frozen_on": "AMD EPYC 9V74 80-Core Processor",
+    "same_processor": true,
+    "why": "same kind of processor",
+    "flags_missing_here": [],
+    "thaw_seconds": 1.6,
+    "ran_seconds": 10.0,
+    "outcome": "done"
+   }
+  ],
+  "ran_seconds": 100.7,
+  "command": [
+   "python3",
+   "/home/runner/relay/poc/stress/run_case.py",
+   "--shape",
+   "spin",
+   "--size",
+   "1000000",
+   "--work",
+   "/home/runner/relay/case",
+   "--exporter",
+   "/home/runner/relay/olean-export/.lake/build/bin/lean4export",
+   "--mem-cap-gb",
+   "12",
+   "--budget-minutes",
+   "30000"
+  ],
+  "pid": 400001,
+  "exit": 0
+ },
+ "result": {
+  "shape": "spin",
+  "size": 1000000,
+  "pass": true,
+  "stopped_at": null
+ },
+ "table_digest": "425bd44e84d6c5135898099de37cb734d63473b8c24912c6e6aed82868a72822",
+ "table_digest_without_relay": "425bd44e84d6c5135898099de37cb734d63473b8c24912c6e6aed82868a72822"
+}
