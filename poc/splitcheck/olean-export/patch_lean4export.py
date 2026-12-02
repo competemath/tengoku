@@ -55,7 +55,8 @@ unsafe def importsBatch (list : System.FilePath) : IO Unit := do
   for file in (← IO.FS.lines list) do
     if file.isEmpty then continue
     let (mod, region) ← readModuleData file
-    IO.println (Json.arr (mod.imports.map fun i => Json.str i.module.toString)).compress
+    -- unescaped: a module called `Geometry.«2d»` lives in the file Geometry/2d.olean
+    IO.println (Json.arr (mod.imports.map fun i => Json.str (i.module.toString (escape := false)))).compress
     region.free
 
 unsafe def main (args : List String) : IO Unit := do
