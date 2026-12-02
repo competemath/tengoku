@@ -34,18 +34,54 @@ env:
 jobs:
   config:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
+    permissions: { contents: read, actions: read }
     outputs:
       cfg: ${{ steps.c.outputs.cfg }}
-      shards: ${{ steps.c.outputs.shards }}
+      chunks: ${{ steps.c.outputs.chunks }}
+      todo: ${{ steps.c.outputs.todo }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
       - id: c
+        name: What to run, and which chunks an earlier run has already had accepted (resume)
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          set -euo pipefail
           echo "cfg=$(jq -c . poc/splitcheck/run.json)" >> "$GITHUB_OUTPUT"
-          echo "shards=$(jq -c 'if .rh == "full" then [range(0; .shards)] else [0] end' poc/splitcheck/run.json)" >> "$GITHUB_OUTPUT"
           jq 'del(.source)' poc/splitcheck/run.json
+          mkdir -p "$RUNNER_TEMP/prior/w/receipts"; echo "receipts carried over from earlier runs" > "$RUNNER_TEMP/prior/marker.txt"
+          resume="$(jq -r .resume_run_id poc/splitcheck/run.json)"
+          if [ -n "$resume" ] && [ "$(jq -r .rh poc/splitcheck/run.json)" = full ]; then
+            gh run download "$resume" --repo "$GITHUB_REPOSITORY" --pattern 'receipts-*' --dir "$RUNNER_TEMP/dl" || true
+            for d in "$RUNNER_TEMP"/dl/*/w; do
+              [ -d "$d" ] || continue
+              cp -n "$d"/receipts/* "$RUNNER_TEMP/prior/w/receipts/" 2>/dev/null || true
+              cp -n "$d"/plan.json "$d"/chunks-*.jsonl "$RUNNER_TEMP/prior/w/" 2>/dev/null || true
+            done
+          fi
+          python3 - <<'PY'
+          import json, os, sys
+          sys.path.insert(0, "poc/splitcheck")
+          import pipeline
+          cfg = json.load(open("poc/splitcheck/run.json"))
+          rdir = os.path.join(os.environ["RUNNER_TEMP"], "prior/w/receipts")
+          if cfg["rh"] == "full":
+              done = [i for i in range(cfg["chunks"]) if pipeline.pieces(rdir, f"c{i:05d}")]
+              todo = [i for i in range(cfg["chunks"]) if i not in done]
+              print(f"{len(done)} of {cfg['chunks']} chunks already accepted; to do: {todo}")
+          else:
+              todo = ["probe"] if cfg["rh"] == "probe" else []
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"chunks={json.dumps(todo)}\ntodo={len(todo)}\n")
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: receipts-prior
+          path: |
+            ${{ runner.temp }}/prior/w
+            ${{ runner.temp }}/prior/marker.txt
+          retention-days: 7
 
   tools:
     needs: config
@@ -227,7 +263,7 @@ jobs:
           cd "$RUNNER_TEMP"
           export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin"
           python3 "$P/pipeline.py" plan --tables tables --work w --target-nodes "$TARGET" || exit 1
-          python3 "$P/pipeline.py" chunks --tables tables --work w --threads 4 --budget-minutes 240
+          python3 "$P/pipeline.py" chunks --tables tables --work w --threads 4 --mem-cap-gb 10 --budget-minutes 240
           echo "exit=$?" >> "$GITHUB_OUTPUT"
       - name: Join, and the report in the shape independent-check.yml writes
         if: always()
@@ -305,19 +341,21 @@ jobs:
 
   rh-chunks:
     needs: [config, tools, rh-fetch]
-    if: always() && needs.tools.result == 'success' && (needs.rh-fetch.result == 'success' || needs.rh-fetch.result == 'skipped') && fromJSON(needs.config.outputs.cfg).rh != 'off'
+    # One runner per chunk: a runner that dies takes one chunk with it, and a chunk once accepted is never redone.
+    if: ${{ !cancelled() && needs.tools.result == 'success' && (needs.rh-fetch.result == 'success' || needs.rh-fetch.result == 'skipped') && fromJSON(needs.config.outputs.cfg).rh != 'off' && needs.config.outputs.todo != '0' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 180
     permissions: { contents: read, actions: read }
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: ${{ fromJSON(needs.config.outputs.cfg).max_parallel }}
       matrix:
-        shard: ${{ fromJSON(needs.config.outputs.shards) }}
+        chunk: ${{ fromJSON(needs.config.outputs.chunks) }}
     env:
       MODE: ${{ fromJSON(needs.config.outputs.cfg).rh }}
-      SHARD: ${{ matrix.shard }}
-      SHARDS: ${{ fromJSON(needs.config.outputs.cfg).shards }}
+      CHUNK: ${{ matrix.chunk }}
+      CHUNKS: ${{ fromJSON(needs.config.outputs.cfg).chunks }}
+      MEMCAP: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
       TARGET: ${{ fromJSON(needs.config.outputs.cfg).target_nodes }}
       THREADS: ${{ fromJSON(needs.config.outputs.cfg).threads }}
       LADDER: ${{ fromJSON(needs.config.outputs.cfg).inline_ladder }}
@@ -340,15 +378,6 @@ jobs:
           path: ${{ runner.temp }}/rh
           run-id: ${{ fromJSON(needs.config.outputs.cfg).export_run_id || github.run_id }}
           github-token: ${{ github.token }}
-      - name: Receipts of an earlier, unfinished run (resume)
-        if: fromJSON(needs.config.outputs.cfg).resume_run_id != ''
-        continue-on-error: true
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: receipts-${{ matrix.shard }}
-          path: ${{ runner.temp }}
-          run-id: ${{ fromJSON(needs.config.outputs.cfg).resume_run_id }}
-          github-token: ${{ github.token }}
       - name: "Ingest: one streaming pass over the export (never unpacked to disk)"
         run: |
           set -euo pipefail
@@ -364,29 +393,32 @@ jobs:
           [ "$(cat unpacked.sha256)" = "$WANT_SHA" ] || { echo "::error::the export is not the published one"; exit 1; }
           rm -f rh/solution.ndjson.zst sha.fifo
           du -sh tables; df -h . | tail -1
-      - name: Plan, then split, check and take a receipt for each of this shard's chunks
+      - name: Plan, then split this chunk off, check it and take its receipt
         id: chunks
         run: |
           set -uo pipefail
           cd "$RUNNER_TEMP"
           export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin"
           python3 "$P/pipeline.py" plan --tables tables --work w --target-nodes "$TARGET" || exit 1
-          if [ "$MODE" = probe ]; then sel=(--only "$PROBE"); else sel=(--shard "$SHARD/$SHARDS"); fi
-          python3 "$P/pipeline.py" chunks --tables tables --work w --threads "$THREADS" --inline-ladder "$LADDER" --budget-minutes 270 "${sel[@]}"
+          if [ "$MODE" = probe ]; then sel=(--only "$PROBE" --tag probe); else
+            [ "$(jq '.chunks | length' w/plan.json)" = "$CHUNKS" ] || { echo "::error::the plan has $(jq '.chunks | length' w/plan.json) chunks, run.json says $CHUNKS"; exit 1; }
+            sel=(--only "$CHUNK" --tag "c$CHUNK")
+          fi
+          python3 "$P/pipeline.py" chunks --tables tables --work w --threads "$THREADS" --inline-ladder "$LADDER" --mem-cap-gb "$MEMCAP" --budget-minutes 150 "${sel[@]}"
           echo "exit=$?" >> "$GITHUB_OUTPUT"
       - name: Summary
         if: always()
         run: |
           cd "$RUNNER_TEMP"
           {
-            echo "#### Riemann Hypothesis export, $MODE, shard $SHARD"
+            echo "#### Riemann Hypothesis export, $MODE, chunk $CHUNK"
             python3 "$P/report.py" shard --work w --time ingest.time --label "ingest of the 61.5 GB export" || true
             echo; echo "lowest free memory on the runner while this ran: $(sort -n memavail.log | head -1 | awk '{printf "%.2f GB", $1/1e6}') of $(awk '/MemTotal/{printf "%.2f GB", $2/1e6}' /proc/meminfo)"
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: receipts-${{ matrix.shard }}
+          name: receipts-c${{ matrix.chunk }}
           path: |
             ${{ runner.temp }}/w/receipts
             ${{ runner.temp }}/w/plan.json
@@ -395,12 +427,12 @@ jobs:
             ${{ runner.temp }}/ingest.time
             ${{ runner.temp }}/memavail.log
           retention-days: 7
-      - name: Every chunk of this shard accepted
+      - name: This chunk accepted
         run: '[ "${{ steps.chunks.outputs.exit }}" = 0 ]'
 
   rh-join:
     needs: [config, tools, rh-chunks]
-    if: always() && needs.rh-chunks.result == 'success' && fromJSON(needs.config.outputs.cfg).rh == 'full'
+    if: ${{ !cancelled() && (needs.rh-chunks.result == 'success' || needs.rh-chunks.result == 'skipped') && fromJSON(needs.config.outputs.cfg).rh == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions: { contents: read, actions: read }

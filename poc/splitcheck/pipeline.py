@@ -5,7 +5,8 @@
     pipeline.py chunks --tables T --work W --nanoda BIN [--shard i/n] [--threads 4] [--inline-ladder 0,2,4]
     pipeline.py join   --work W --permitted propext,Classical.choice,Quot.sound [--targets a,b]
 
-`chunks` can run on several machines at once (--shard), in any order; `join` needs all the receipts.
+`chunks` can run on several machines at once (--shard or --only), in any order; `join` needs all the receipts.
+A chunk the kernel cannot finish within --mem-cap-gb is cut in two and each half checked on its own.
 Nothing in this file is trusted: the verdict is the bookkeeper's.
 """
 import argparse
@@ -16,15 +17,42 @@ import sys
 import time
 
 
-def run(cmd, **kw):
-    """Run a command; return (exit code, stdout, seconds, peak RSS in bytes)."""
+def run(cmd, mem_cap_gb=None, **kw):
+    """Run a command; return (exit code, stdout, seconds, peak RSS in bytes).
+
+    mem_cap_gb limits the address space of the command and of what it starts (Linux), so a run that needs more
+    memory than the machine has fails on its own instead of taking the machine down with it.
+    """
     start = time.time()
+    if mem_cap_gb and sys.platform.startswith("linux"):
+        import resource
+
+        cap = int(mem_cap_gb * (1 << 30))
+        kw["preexec_fn"] = lambda: resource.setrlimit(resource.RLIMIT_AS, (cap, cap))
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, **kw)
     out = p.stdout.read()
     _, status, ru = os.wait4(p.pid, 0)
     p.returncode = os.waitstatus_to_exitcode(status)
     rss = ru.ru_maxrss if sys.platform == "darwin" else ru.ru_maxrss * 1024
     return p.returncode, out, time.time() - start, rss
+
+
+def accepted(prefix):
+    try:
+        return bool(json.load(open(prefix + ".json")).get("kernel", {}).get("ok"))
+    except (OSError, ValueError):
+        return False
+
+
+def pieces(rdir, name):
+    """The receipts that stand for one planned chunk, in order: the chunk's own, or those of the pieces it was cut into."""
+    if accepted(os.path.join(rdir, name)):
+        return [name]
+    try:
+        parts = json.load(open(os.path.join(rdir, name + ".parts")))
+    except (OSError, ValueError):
+        return None
+    return parts if parts and all(accepted(os.path.join(rdir, x)) for x in parts) else None
 
 
 def tool(args, name):
@@ -63,64 +91,85 @@ def chunks(args):
     rdir, cdir = os.path.join(args.work, "receipts"), os.path.join(args.work, "chunks")
     os.makedirs(rdir, exist_ok=True)
     os.makedirs(cdir, exist_ok=True)
-    log = open(os.path.join(args.work, f"chunks-{(args.shard or 'all').replace('/', '-of-')}.jsonl"), "a")
-    failed = 0
-    deadline = time.time() + args.budget_minutes * 60 if args.budget_minutes else None
-    for c in todo:
-        prefix = os.path.join(rdir, f"c{c['chunk']:05d}")
-        if os.path.exists(prefix + ".json") and json.load(open(prefix + ".json")).get("kernel", {}).get("ok"):
-            continue  # already has an accepted receipt: resumable
-        if deadline and time.time() > deadline:
-            print(f"chunk {c['chunk']}: left for the next run (time budget)", flush=True)
-            failed += 1
-            continue
-        path = os.path.join(cdir, f"c{c['chunk']:05d}.ndjson")
-        row = {"chunk": c["chunk"], "lo": c["lo"], "hi": c["hi"], "tries": []}
-        ok = False
-        # A kernel now and then needs a theorem's proof, not just its statement. Then: same chunk again,
+    tag = args.tag or (args.shard or "all").replace("/", "-of-")
+    log = open(os.path.join(args.work, f"chunks-{tag}.jsonl"), "a")
+    ladder = [int(x) for x in args.inline_ladder.split(",")]
+
+    def check(lo, hi, name, tries, level):
+        """Check declarations [lo, hi) as one chunk; if that cannot be done, as two halves. Returns receipt names."""
+        prefix, path = os.path.join(rdir, name), os.path.join(cdir, name + ".ndjson")
+        # A kernel now and then needs a theorem's proof, not just its statement. Then: the same chunk again,
         # with the proofs of the theorems it uses carried along, two levels deep, then four.
-        for depth in [int(x) for x in args.inline_ladder.split(",")]:
-            code, out, secs, rss = run([splitter, "emit", args.tables, "--lo", str(c["lo"]), "--hi", str(c["hi"]), "--out", path, "--inline-depth", str(depth)])
+        for depth in ladder if not (args.max_decls and hi - lo > args.max_decls) else []:
+            code, out, secs, rss = run([splitter, "emit", args.tables, "--lo", str(lo), "--hi", str(hi), "--out", path, "--inline-depth", str(depth)])
             if code:
-                row["tries"].append({"inline_depth": depth, "emit_failed": True})
+                tries.append({"piece": name, "inline_depth": depth, "emit_failed": True})
                 break
             emit = json.loads(out)
             emit.update({"seconds": round(secs, 2), "peak_rss_bytes": rss})
             cmd = [bookkeeper, "receipt", path, "--out", prefix, "--nanoda", nanoda, "--threads", str(args.threads)]
             if args.stack_mb:
                 cmd += ["--stack-mb", str(args.stack_mb)]
-            code, out, secs, rss = run(cmd)
+            code, out, secs, rss = run(cmd, mem_cap_gb=args.mem_cap_gb)
             try:
                 receipt = json.loads(out)
             except ValueError:
                 receipt = {"error": out[-300:]}
-            row["tries"].append({"inline_depth": depth, "emit": emit, "receipt": receipt, "receipt_exit": code, "seconds": round(secs, 2)})
+            tries.append({"piece": name, "inline_depth": depth, "emit": emit, "receipt": receipt, "receipt_exit": code, "seconds": round(secs, 2)})
+            if os.path.exists(path):
+                os.remove(path)
             if code == 0:
-                ok = True
+                return [name]
+            # nanoda leaves with 101 when it rejects something; anything else (killed, out of memory) will not get
+            # better by carrying more proofs along
+            if (receipt.get("kernel") or {}).get("exit") != 101:
+                print(f"  {name}: the check did not finish at depth {depth} (out of memory?)", flush=True)
                 break
-        if not args.keep_chunks and os.path.exists(path):
-            os.remove(path)
-        row["ok"] = ok
+        if hi - lo < 2 or level >= args.max_splits:
+            return None
+        mid = (lo + hi) // 2
+        print(f"  {name}: cutting declarations [{lo}, {hi}) in two", flush=True)
+        left = check(lo, mid, name + "a", tries, level + 1)
+        right = check(mid, hi, name + "b", tries, level + 1) if left else None
+        return left + right if left and right else None
+
+    failed = 0
+    deadline = time.time() + args.budget_minutes * 60 if args.budget_minutes else None
+    for c in todo:
+        name = f"c{c['chunk']:05d}"
+        if pieces(rdir, name):
+            continue  # already has accepted receipts: resumable
+        if deadline and time.time() > deadline:
+            print(f"chunk {c['chunk']}: left for the next run (time budget)", flush=True)
+            failed += 1
+            continue
+        row = {"chunk": c["chunk"], "lo": c["lo"], "hi": c["hi"], "tries": []}
+        parts = check(c["lo"], c["hi"], name, row["tries"], 0)
+        if parts and parts != [name]:
+            json.dump(parts, open(os.path.join(rdir, name + ".parts"), "w"))
+        row["ok"], row["pieces"] = bool(parts), parts
         log.write(json.dumps(row) + "\n")
         log.flush()
         t = row["tries"][-1]
         e, k = t.get("emit", {}), t.get("receipt", {}).get("kernel") or {}
         print(
-            f"chunk {c['chunk']}: {'ok' if ok else 'FAILED'}  own {e.get('own_decl_lines')} copied {e.get('copied_decl_lines')} assumed {e.get('stub_decl_lines')}"
+            f"chunk {c['chunk']}: {'ok' if parts else 'FAILED'}  own {e.get('own_decl_lines')} copied {e.get('copied_decl_lines')} assumed {e.get('stub_decl_lines')}"
             f"  {e.get('bytes', 0) / 1e6:.0f} MB  split {e.get('seconds')}s  kernel {k.get('seconds', 0):.1f}s {k.get('peak_rss_bytes', 0) / 1e9:.2f} GB"
-            f"  tries {len(row['tries'])}",
+            f"  tries {len(row['tries'])}  pieces {len(parts or [])}",
             flush=True,
         )
-        failed += 0 if ok else 1
+        failed += 0 if parts else 1
     sys.exit(1 if failed else 0)
 
 
 def join(args):
     p = json.load(open(os.path.join(args.work, "plan.json")))
-    prefixes = [os.path.join(args.work, "receipts", f"c{c['chunk']:05d}") for c in p["chunks"]]
-    missing = [x for x in prefixes if not os.path.exists(x + ".json")]
+    rdir = os.path.join(args.work, "receipts")
+    found = [(c["chunk"], pieces(rdir, f"c{c['chunk']:05d}")) for c in p["chunks"]]
+    missing = [n for n, parts in found if not parts]
     if missing:
-        sys.exit(f"pipeline: {len(missing)} of {len(prefixes)} chunks have no receipt, e.g. {os.path.basename(missing[0])}")
+        sys.exit(f"pipeline: {len(missing)} of {len(found)} chunks have no accepted receipt: {missing[:20]}")
+    prefixes = [os.path.join(rdir, x) for _, parts in found for x in parts]
     cmd = [tool(args, "bookkeeper"), "join", "--permitted", args.permitted, "--out", os.path.join(args.work, "table.bin"), "--report", os.path.join(args.work, "report.json")]
     if args.targets:
         cmd += ["--targets", args.targets]
@@ -149,6 +198,10 @@ def main():
     c.add_argument("--stack-mb", type=int)
     c.add_argument("--inline-ladder", default="0,2,4", help="how many levels of used theorems travel with their proofs: first try, then each retry")
     c.add_argument("--budget-minutes", type=float, help="stop starting new chunks after this long")
+    c.add_argument("--mem-cap-gb", type=float, help="memory limit for one kernel run; over it, the chunk is cut in two")
+    c.add_argument("--max-splits", type=int, default=4, help="how many times a chunk may be cut in two")
+    c.add_argument("--max-decls", type=int, help="cut any chunk with more declaration lines than this without trying it whole")
+    c.add_argument("--tag", help="names this run's log file")
     c.add_argument("--keep-chunks", action="store_true")
     j = sub.choices["join"]
     j.add_argument("--permitted", default="propext,Classical.choice,Quot.sound")
