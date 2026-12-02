@@ -1,17 +1,13 @@
 {
   "core": false,
   "stress": {
-    "shapes": [
-      "compute",
-      "spin"
-    ],
-    "levels": [
-      0,
-      1,
-      2,
-      3,
-      4
-    ]
+    "shapes": [],
+    "levels": []
+  },
+  "relay": {
+    "case": "spin:1000000",
+    "leg_seconds": 30,
+    "legs": 8
   },
   "tree": false,
   "tree_target_nodes": 20000000,
@@ -53,10 +49,10 @@
     "source_path": "Main.lean",
     "theorems": {
       "riemannHypothesis": "theorem riemannHypothesis : RiemannHypothesis",
-      "riemannZeta_eq_zero_re": "theorem riemannZeta_eq_zero_re : ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * ((n : ℂ) + 1)) → s ≠ 1 → s.re = 1 / 2",
-      "LFunction_ne_zero_of_half_lt_re": "theorem LFunction_ne_zero_of_half_lt_re : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0",
-      "LFunction_eq_zero_re": "theorem LFunction_eq_zero_re : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2",
-      "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2"
+      "riemannZeta_eq_zero_re": "theorem riemannZeta_eq_zero_re : \u2200 s : \u2102, riemannZeta s = 0 \u2192 (\u00ac\u2203 n : \u2115, s = -2 * ((n : \u2102) + 1)) \u2192 s \u2260 1 \u2192 s.re = 1 / 2",
+      "LFunction_ne_zero_of_half_lt_re": "theorem LFunction_ne_zero_of_half_lt_re : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N) (s : \u2102), 1 / 2 < s.re \u2192 (\u03c7 \u2260 1 \u2228 s \u2260 1) \u2192 DirichletCharacter.LFunction \u03c7 s \u2260 0",
+      "LFunction_eq_zero_re": "theorem LFunction_eq_zero_re : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N) (s : \u2102), 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2",
+      "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
     }
   },
   "note": "the two heavy-computation shapes with a memory limit at compile and disk as extra memory when that is not enough"
