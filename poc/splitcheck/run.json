@@ -4,7 +4,12 @@
     "shapes": [],
     "levels": [],
     "cases": [
-      "haves:100000"
+      "bigproof:10000",
+      "bigproof:100000",
+      "bigproof:1000000",
+      "fanin:100000",
+      "haves:100000",
+      "deep:100000"
     ]
   },
   "relay": {
@@ -64,11 +69,7 @@
   },
   "note": "the two heavy-computation shapes with a memory limit at compile and disk as extra memory when that is not enough",
   "frugal": {
-    "cases": [
-      "bigfile:100000",
-      "bigfile:1000000",
-      "bigfile:10000000"
-    ],
+    "cases": [],
     "max_mb": 3000
   }
 }

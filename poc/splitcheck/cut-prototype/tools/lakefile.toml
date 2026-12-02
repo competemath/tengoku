@@ -1,0 +1,7 @@
+name = "tools"
+defaultTargets = ["drive"]
+
+[[lean_exe]]
+name = "drive"
+root = "Drive"
+supportInterpreter = true

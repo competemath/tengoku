@@ -118,8 +118,13 @@ Everything that had to be right:
   stays under in 43 s). Consistent with ~6,400 random reads/s on the runner's disk.
 - For anything that is not one hard declaration, **the compiler is the wall, not the checker**: `bigproof 100000`
   compiles 61 min, checks 19 s; `fanin 100000` 121 min vs 33 s; `modules 10000` 72 min vs 19 s; `width 1000000`
-  12 min vs 43 s. Elaboration of one big term is superlinear: 2 s, 60 s, 3,672 s for 1e3, 1e4, 1e5 parts (x29, x61
-  per tenfold), so 1e6 is 60-130 h if memory allows; at 16 GB it died after 11 min.
+  12 min vs 43 s. **CORRECTION (12-02 21:50): the "superlinear compile" of one big term (2 s, 60 s, 3,672 s for
+  1e3, 1e4, 1e5 parts) was mostly not compiling.** Lake always asks `lean` for an editor index (`-i file.ilean`),
+  and writing it rescans a line once per reference; my generator put the whole theorem on one line. Checked by me
+  on 1e4 parts: `lean -o` 7.4 s, `lean -o -i` 38.9 s, same compiled module. Elaboration of the term itself is close
+  to linear, about 38 KB of memory per part, so 1e6 parts still needs about 40 GB but minutes, not days. The same
+  correction applies to `fanin 100000` (121 min). `stress/run_case.py` now compiles through a wrapper that skips the
+  index (`lean_shim`: `LAKE_OVERRIDE_LEAN=true LEAN_SYSROOT=<shim>`; 1e4 parts through Lake: 8.2 s).
 - Frozen states compress 3-13 times with zstd.
 - Real records: Riemann 54 chunks, 1,484,733 names, 6.4 kernel-hours, digest 622756aa… (old kernel; clean rerun
   owed). Tengoku tree 36 chunks, 1,903,201 names, digest 0958fec6…7c55 on one kernel version. Stress grid 47 of 51.
@@ -284,6 +289,42 @@ process, with output byte-identical to stock Lean** (`frugal/Frugal.lean`, `frug
   earlier link is re-read fresh by the next process (equal results so far; to watch); the Lean internals used are
   version-specific (Fermat is on v4.33.1: check the flags exist there).
 - *What it does not do:* cut inside one declaration. That is the other half (prototype with the helper).
+
+**CUTTING INSIDE ONE DECLARATION: prototype by a research helper (12-02, `cut-prototype/`, Lean 4.34.0-rc2, core
+only, measured up to 1e4 on a Mac; its README and 28 test cases are there). Not re-run by me except where said.**
+- *Where the cost really is.* Term trees: elaboration near linear (38 KB per leaf). **Flat `have` chains are truly
+  quadratic in the elaborator, in time and memory**: 0.9 s/0.49 GB, 1.9 s/0.62 GB, 4.6 s/1.0 GB, 13.3 s/2.1 GB at
+  1,000 / 2,000 / 4,000 / 8,000 steps (`resolveLocalName` scans the whole local context per identifier;
+  `evalSepTactics.goOdd` copies the rest of the script at every step). My runner run agrees: 1e4 steps 30 s, 1e5
+  kills a 16 GB runner. No stock option helps by more than 10%.
+- *Term cut works.* A placeholder `cut% k` records the goal there (local context + expected type) as an axiom
+  `Cut.goal_k : ∀ ctx, T` saved in the compiled file (never as text); `cut_piece k := <original text>` elaborates in
+  another process; in the final pass a proof becomes `Cut.aux_k ctx` and a non-proof piece is spliced in as the
+  elaborated term. **Cutting only the proof gains nothing when the statement is as big as the proof: the statement
+  must be cut too** (then the 1e4 tree runs in processes of at most 0.32 GB against 0.78 GB). Statement checked
+  identical (`Expr ==`), no axioms left, `leanchecker` accepts.
+- *Tactic cut works.* `cut_rest k` records every open goal after a prefix of the script; the remaining script runs
+  on them in another process; pieces chain. 8,000 `have`s: 2.07 GB uncut, 0.35 GB per piece (17 pieces), but total
+  CPU rises (0.3 s to start each process) and **each recorded goal carries its whole context as binders, so the
+  total is still quadratic: hypotheses must be pruned at each boundary** (not built).
+- *What breaks, always as an error and never as a wrong theorem:* a cut whose expected type still has unknowns
+  (`⟨_, cut⟩`, `have := cut`): cut the parent; universe unknowns; a piece that uses the recursion handle or a
+  `where`/`let rec` function (no way around found); a cut duplicated by a macro or under `<;>`; a cut inside
+  `first | …` (the skeleton commits to the first branch). Private names, `open … in` and local notation break a
+  piece in *another module* but not in the **one-module layout**: a snapshot (`--incr-save`) taken just before
+  the declaration, every piece started from it (`--incr-load`).
+- *Driving it on source nobody edits:* `lean --setup file.json` can replace a module's import list, so a tool
+  module is added without touching the source; that module registers elaborators for existing syntax kinds
+  (`Term.anonymousCtor`, `Command.declaration`) that run first and fall through; the cut id is the byte offset.
+  `LAKE_OVERRIDE_LEAN=true LEAN_SYSROOT=<dir with a wrapper as bin/lean>` makes Lake call a wrapper per module
+  (verified by me too). `--incr-save/--incr-load` do not exist in 4.29.1.
+- *Too big to parse:* Lean's syntax tree is 52-82 times the source bytes and parsing peaks near 300 times, so 16 GB
+  parses about 40-50 MB of one declaration and elaborates about 10 MB. A streaming scanner (comments, strings,
+  brackets, `by` blocks by indentation) found the same command boundaries and cut regions as Lean's parser in
+  0.4 s and 22 MB; a wrong guess fails in pass 1.
+- *Its recommendation:* skip the editor index; run plainly under a memory cap and cut only what fails; one-module
+  layout; splice statements and data, reference proofs. Hardest left: context growth in tactic chains, giant
+  statements when driven from outside, recursion handles, the snapshot feature being new.
 
 **Prior art, read by a research helper on 12-02 (P = it read the primary page; S = second-hand; not re-verified by me):**
 - *Others hit the same wall.* Anthropic cut Fermat's compile cost by "separating theorem statements and proofs into

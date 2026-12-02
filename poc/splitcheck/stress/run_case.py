@@ -58,6 +58,45 @@ def crossable(yes):
         os.remove(path)
 
 
+SHIM = """#!/usr/bin/env python3
+# UNTRUSTED. Stands where Lake expects `lean`. Lake asks every compile for an editor index (`-i file.ilean`);
+# writing it rescans a line once per reference, so one long line costs quadratic time (32 of 39 s on a
+# 10,000-part proof). The pipeline has no use for the index: compile without it and leave an empty one.
+import subprocess, sys
+REAL = %r
+args, out, ilean, i = sys.argv[1:], [], None, 0
+while i < len(args):
+    if args[i] == "-i" and i + 1 < len(args):
+        ilean, i = args[i + 1], i + 2
+        continue
+    out.append(args[i])
+    i += 1
+rc = subprocess.call([REAL] + out)
+if ilean and rc == 0:
+    open(ilean, "w").write('{"version":4,"module":"","directImports":[],"references":{},"decls":{}}')
+sys.exit(rc)
+"""
+
+
+def lean_shim(work, proj):
+    """A directory that looks like the Lean toolchain, with our wrapper where `lean` is. Returns (lake, env) to
+    build with it: Lake then calls the wrapper once per module (LAKE_OVERRIDE_LEAN, LEAN_SYSROOT)."""
+    real = subprocess.run(["lean", "--print-prefix"], cwd=proj, capture_output=True, text=True).stdout.strip()
+    shim = os.path.join(work, "toolchain-shim")
+    if not os.path.isdir(shim):
+        os.makedirs(os.path.join(shim, "bin"))
+        for d in os.listdir(real):
+            if d != "bin":
+                os.symlink(os.path.join(real, d), os.path.join(shim, d))
+        for b in os.listdir(os.path.join(real, "bin")):
+            if b != "lean":
+                os.symlink(os.path.join(real, "bin", b), os.path.join(shim, "bin", b))
+        with open(os.path.join(shim, "bin", "lean"), "w") as f:
+            f.write(SHIM % os.path.join(real, "bin", "lean"))
+        os.chmod(os.path.join(shim, "bin", "lean"), 0o755)
+    return os.path.join(real, "bin", "lake"), dict(os.environ, LAKE_OVERRIDE_LEAN="true", LEAN_SYSROOT=shim)
+
+
 def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None):
     """Run one stage; returns (ok, record) where record has seconds, peak memory and the end of the output."""
     start = time.time()
@@ -116,20 +155,22 @@ def main():
     # kernel would have run inside the compiler is left to the independent checker, which checks every declaration
     # anyway. The result says so (lean_kernel_skipped): for those declarations there is one kernel's word, not two.
     # If it still does not fit (a declaration that is enormous to elaborate), once more with disk as extra memory.
-    ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left(), mem_gb=args.mem_cap_gb)
+    lake, lake_env = lean_shim(work, proj)   # compile through the wrapper: no editor index
+    result["editor_index_skipped"] = True
+    ok, rec, _ = stage([lake, "build"], cwd=proj, env=lake_env, timeout=left(), mem_gb=args.mem_cap_gb)
     if not ok and not rec["timed_out"] and not any("Unknown" in e for e in rec["first_errors"]):
         result["stages"]["compile_first_try"] = rec
         with open(os.path.join(proj, "lakefile.toml"), "a") as f:
             f.write('weakLeanArgs = ["-Ddebug.skipKernelTC=true"]\n')
         result["lean_kernel_skipped"] = True
-        ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left(), mem_gb=args.mem_cap_gb)
+        ok, rec, _ = stage([lake, "build"], cwd=proj, env=lake_env, timeout=left(), mem_gb=args.mem_cap_gb)
         if not ok and not rec["timed_out"]:
             result["stages"]["compile_kernel_off"] = rec
             swap = add_swap(work)
             result["swap_gb"] = swap
             if swap:
                 # still under a limit (memory plus the disk just added): past it the compile fails; it must never take the runner down
-                ok, rec, _ = stage(["lake", "build"], cwd=proj, timeout=left(), mem_gb=args.mem_cap_gb + swap)
+                ok, rec, _ = stage([lake, "build"], cwd=proj, env=lake_env, timeout=left(), mem_gb=args.mem_cap_gb + swap)
     result["stages"]["compile"] = rec
     if not ok:
         finish("compile")

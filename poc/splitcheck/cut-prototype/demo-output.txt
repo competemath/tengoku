@@ -1,0 +1,96 @@
+Build completed successfully (4 jobs).
+##### baselines (uncut)
+== bigproof 1e4, lean only wall=6.85s rss=775MB
+== bigproof 1e4, lean -o -i (as lake) wall=42.27s rss=786MB
+== have chain 2000 wall=2.14s rss=623MB
+== have chain 8000 wall=16.60s rss=2068MB
+== branching script wall=1.22s rss=485MB
+##### term cut, proof only, separate modules
+B10k: 8 pieces, piece bytes min/median/max = 8861/8861/8861, skeleton 238002 bytes (original 367882)
+Skel      6.37 s     897 MB
+Final     5.54 s     905 MB
+Check     0.47 s     613 MB
+pieces 8: wall sum 5.59 s, max 0.71 s, peak RSS max 639 MB
+TOTAL (sequential) 17.49 s, largest peak RSS 905 MB, ok=True
+##### term cut, statement + proof, one module (snapshot)
+SB10kT: 24 pieces, piece bytes min/median/max = 9153/15401/15403, skeleton 5058 bytes (original 367882)
+Prefix    1.26 s     810 MB
+SkelA     0.26 s     233 MB
+Skel      0.53 s     268 MB
+Final     1.08 s     318 MB
+Check     1.10 s     314 MB
+pieces 24: wall sum 11.34 s, max 0.51 s, peak RSS max 280 MB
+TOTAL (sequential) 14.48 s, largest peak RSS 810 MB, ok=True
+Stress.bigproof: types identical (Expr ==): true; level params equal: true
+##### tactic cut: have chains
+SH2k: 11 pieces, piece bytes min/median/max = 456/11608/12209, skeleton 142 bytes (original 118837)
+Prefix    1.34 s     807 MB
+Skel      0.26 s     233 MB
+Final     0.88 s     558 MB
+Check     0.89 s     550 MB
+pieces 11: wall sum 5.40 s, max 0.66 s, peak RSS max 293 MB
+TOTAL (sequential) 7.87 s, largest peak RSS 807 MB, ok=True
+SH8k: 17 pieces, piece bytes min/median/max = 457/29908/29912, skeleton 142 bytes (original 484837)
+Prefix    1.25 s     801 MB
+Skel      0.25 s     233 MB
+Final     4.44 s     707 MB
+Check     4.68 s     708 MB
+pieces 17: wall sum 19.19 s, max 1.74 s, peak RSS max 352 MB
+TOTAL (sequential) 25.14 s, largest peak RSS 801 MB, ok=True
+##### tactic cut: branching script with bullets
+SBr: 24 pieces, piece bytes min/median/max = 402/3001/3804, skeleton 210 bytes (original 44401)
+Prefix    1.32 s     816 MB
+Skel      0.25 s     234 MB
+Final     0.42 s     528 MB
+Check     0.43 s     528 MB
+pieces 24: wall sum 7.53 s, max 0.48 s, peak RSS max 275 MB
+TOTAL (sequential) 9.52 s, largest peak RSS 816 MB, ok=True
+##### independent replay of the final modules through the kernel (leanchecker <module>; never run it without a module)
+== leanchecker SB10kT.Final wall=0.99s rss=551MB
+== leanchecker SH8k.Final wall=2.26s rss=577MB
+== leanchecker SBr.Final wall=0.71s rss=535MB
+##### cut driven from outside, source unmodified
+[check] exit 0: 'Stress.bigproof' does not depend on any axioms
+record    5.66 s    900 MB  exit 0
+prefix    1.26 s    798 MB  exit 0
+final    42.18 s    810 MB  exit 0
+check     6.54 s    756 MB  exit 0
+pieces 8: wall sum 4.03 s, max 0.52 s, peak RSS max 283 MB, failed 0
+##### text-level candidates, no parsing
+{"commands": [[0, 17], [17, 367871], [367871, 367882]], "largest": [17, 367871], "candidates": 24, "candidate_bytes": 367604, "kinds": ["bracket"], "first": [[103, 14876, "bracket"], [14881, 30374, "bracket"], [30381, 46624, "bracket"]]}
+##### what breaks (one file per case; errors are the expected outcome for some)
+--- a1_mvar_anon: a1_mvar_anon.lean:4:36: error: cut% 0: the expected type contains metavariables|
+--- a2_mvar_resolved_by_expected: 't' does not depend on any axioms|
+--- a3_exact_mvar: 
+--- a4_tactic_shared_mvar: 
+--- b1_univ_header: 't' does not depend on any axioms|
+--- b2_univ_mvar_inside: b2_univ_mvar_inside.lean:4:44: error: cut 0: the goal or its context contains universe metavariables|
+--- c1_variables_autobound: 'v1' depends on axioms: [propext]|'ab' does not depend on any axioms|
+--- d1_where_inside: 'w1' does not depend on any axioms|
+--- d2_where_used_by_piece: d2_where_used_by_piece.lean:6:15: error(lean.unknownIdentifier): Unknown identifier `helper`|d2_where_used_by_piece.lean:6:0: error: cut_piece 0: the proof of goal 0 contains sorry|
+--- d3_letrec: d3_letrec.lean:9:34: error(lean.unknownIdentifier): Unknown identifier `go`|d3_letrec.lean:9:0: error: cut_piece 0: the proof of goal 0 contains sorry|
+--- d4_where_used_by_piece_aux: d4_where_used_by_piece_aux.lean:4:8: error: fail to show termination for|with errors|d4_where_used_by_piece_aux.lean:6:7: error(lean.unknownIdentifier): Unknown constant `Cut.goal_0_0`|
+--- e1_structural_rec: 'r1' does not depend on any axioms|
+--- e2_rec_call_in_piece: e2_rec_call_in_piece.lean:7:34: error(lean.unknownIdentifier): Unknown identifier `r2`|e2_rec_call_in_piece.lean:7:0: error: cut_piece 0: the proof of goal 0 contains sorry|
+--- e3_wf_rec: 'r3' depends on axioms: [propext, Quot.sound]|
+--- e4_rec_call_in_piece_aux: e4_rec_call_in_piece_aux.lean:5:8: error: fail to show termination for|with errors|e4_rec_call_in_piece_aux.lean:8:7: error(lean.unknownIdentifier): Unknown constant `Cut.goal_0_0`|
+--- f1_match_alts: 'm1' does not depend on any axioms|
+--- f2_match_dependent: 'm2' does not depend on any axioms|
+--- g1_coercion: 'g1' does not depend on any axioms|
+--- g2_no_expected_type: g2_no_expected_type.lean:5:10: error: cut% 0: the expected type contains metavariables|g2_no_expected_type.lean:4:32: error: unsolved goals|
+--- g3_data_not_proof: 
+--- h1_macro_dup: h1_macro_dup.lean:4:42: error: cut 0: recorded twice with different goals|
+--- h2_macro_dup_same: 'h2' does not depend on any axioms|
+--- h3_combinator_each_goal: h3_combinator_each_goal.lean:4:18: error: cut 0: piece Cut.aux_0_0 is missing|
+--- h4_backtracking: 
+--- j1_let_value: 'j1' depends on axioms: [propext, Quot.sound]|
+--- j2_inaccessible: 'j2' does not depend on any axioms|
+--- j3_shadowed: 'j3' does not depend on any axioms|
+--- k1_statement_cut: 'k1' does not depend on any axioms|statement identical to the uncut one (Expr ==): true|
+--- k2_def_body_cut: definition body identical to the uncut one (Expr ==): true|
+--- private names / open / local notation in ANOTHER module:
+    Skel: 
+    P0: P0.lean:3:15: error(lean.unknownIdentifier): Unknown identifier `secret`
+    P1: P1.lean:3:22: error(lean.unknownIdentifier): Unknown identifier `succ`
+    P1b: 
+    P2: P2.lean:3:26: error(lean.unknownIdentifier): Unknown identifier `ZZ`
