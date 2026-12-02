@@ -1,19 +1,23 @@
 {
   "core": false,
   "stress": {
-    "shapes": [],
-    "levels": [],
-    "cases": []
+    "shapes": "all",
+    "levels": [
+      0,
+      1
+    ],
+    "cases": [
+      "haves:100000",
+      "haves:1000000",
+      "inductives:10000",
+      "bigfile:100000",
+      "deep:100000",
+      "defcone:10000"
+    ]
   },
   "relay": {
     "cross": "try",
-    "cases": [
-      {
-        "case": "modules:100000",
-        "leg_seconds": 16200,
-        "legs": 40
-      }
-    ]
+    "cases": []
   },
   "probe": {
     "repo": "",

@@ -346,6 +346,48 @@ a small context make both linear, and each segment can run in a fresh process.
 - *Not covered by this design:* a huge *term* (needs the term cut and the statement cut of the prototype below),
   several goals open at the boundary, `<;>`/`first` across a boundary, a script inside a recursive definition.
 
+**BUILT (12-02 23:55): the script cut, inside the frugal front end** (`frugal/Frugal.lean`; the version before it
+is kept as `Frugal.before-cut.lean`; the helper's tests are in `frugal/tests/`, its notes in `README-cut.md`).
+- *What it does:* `runScript`/`tryCut` cut the outermost tactic sequence of a **theorem** after `FRUGAL_CUT_STEPS`
+  steps (default 2000; 0 = never) when exactly one goal is open, it is a proposition, and nothing kept has
+  unknowns; otherwise it tries again a tenth of the budget later. `indexIdents` records once per script the last
+  step that mentions each identifier, so pruning is cheap. A `Piece` is the whole script (shared) plus a start
+  index and the context (options, namespace, opens, universe names). `drive`/`drain`/`runPiece` run the pieces
+  after the command; a piece that errs, contains `sorry`, has unknowns, would rest on its own declaration, or is
+  refused by Lean's kernel makes the **whole command run again without cuts** (a line on stderr says so).
+  `FRUGAL_MAX_PIECES` and the memory budget allow a fresh process between pieces; the queue and the proofs so far
+  are in `Saved`.
+- *Two departures from the design:* (1) the `_cut_k` axioms are not replaced by editing the module's constant
+  list, because Lean 4.34 also writes a table of "axioms used by each declaration" that `#print axioms` reads in
+  importing files; instead `writeModuleWith` replaces the constants in a copy of the kernel environment through two
+  functions Lean exports for its kernel bridge (`lean_environment_add`,
+  `lean_elab_environment_update_base_after_kernel_add`: **internal symbol names, version-specific**) and then
+  Lean's own `writeModule` runs. (2) Only theorems are cut by default: a cut proof inside a `def` changes the
+  `_proof_n` constants Lean abstracts, so the definition's value would differ from stock (`FRUGAL_CUT_DEFS=1`
+  allows it).
+- *Measured by the helper (Mac, flat chain), one process:* 8,000 / 16,000 / 32,000 steps cut every 1,000: 4.8 s,
+  9.6 s, 20.1 s (uncut: 8.6 s, 29 s, over 3 min) and 215 / 317 / 550 MB of own memory. **Time is linear, about
+  0.6 ms a step.** Checked by me at 16,000 steps: 11.7 s, and `#print axioms` reports none; and after my
+  hardening edits: 8,000 steps in three processes, no axioms; a plain 12,000-theorem file in three processes,
+  identical bytes to stock lean.
+- *What is left is the parser:* memory is still ~14 KB a step and it is **parsing the whole declaration at once**
+  (528 MB at 32,000 steps; the process is flat while pieces run). 1e6 steps = ~10 min of CPU but ~14 GB to parse
+  and a first state link of ~4 GB (the script is saved once, in the first link). The text-level scan of the
+  prototype (`cut-prototype/cut/textscan.py`) is the idea for that; not connected.
+- *17 robustness cases* (cut every 3 steps, also with a fresh process after every command and piece): context-
+  hungry steps (`assumption`, `simp [*]`, `omega`) -> piece fails -> declaration redone whole -> same theorem;
+  several goals at the boundary -> no cut there; `obtain`/`let`/`rename_i`/shadowed names, section variables,
+  universes, `namespace`/`open … in`/`set_option … in`, private theorems, two cut declarations: fine;
+  `attribute [local simp] … in`, a `where` helper in the rest, a theorem calling itself: fallback; a wrong script
+  fails as stock does. Never cut: `mutual` blocks, `module` files, `Elab.async=true`. Not handled: a script long
+  only *inside* one step; a later declaration that must unfold a cut proof; each piece gets its own heartbeat
+  budget (a script that would time out whole may pass cut).
+- *Hardening I added on merging:* the state knows a hash of its source and is dropped if the text changed; the
+  links are removed on failure as well as on success; memory is checked every 8 commands, not 64; `lean` options
+  that take a value are skipped properly.
+- *A trap:* running bare `lean` in a directory without a `lean-toolchain` makes elan install its default
+  toolchain (3 GB). Call the pinned binary by path.
+
 **CUTTING INSIDE ONE DECLARATION: prototype by a research helper (12-02, `cut-prototype/`, Lean 4.34.0-rc2, core
 only, measured up to 1e4 on a Mac; its README and 28 test cases are there). Not re-run by me except where said.**
 - *Where the cost really is.* Term trees: elaboration near linear (38 KB per leaf). **Flat `have` chains are truly

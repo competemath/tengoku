@@ -1,0 +1,121 @@
+## time and memory (one line per build; 'own' = peak memory footprint, 'rss' includes mapped files)
+2000 steps, no cut           exit 0 procs   1      1.4 s  rss    450 MB  own    141 MB  olean   0.72 MB  | frugal: finished, 4 commands, 1 process(es)
+2000 steps, cut every 1000   exit 0 procs   1      1.4 s  rss    435 MB  own    126 MB  olean   0.73 MB  | frugal: finished, 4 commands, 1 process(es), 1 pieces done
+2000 steps, cut every 2000   exit 0 procs   1      1.4 s  rss    450 MB  own    141 MB  olean   0.72 MB  | frugal: finished, 4 commands, 1 process(es)
+8000 steps, no cut           exit 0 procs   1      8.6 s  rss    606 MB  own    290 MB  olean   2.88 MB  | frugal: finished, 4 commands, 1 process(es)
+8000 steps, cut every 1000   exit 0 procs   1      4.8 s  rss    525 MB  own    215 MB  olean   2.89 MB  | frugal: finished, 4 commands, 1 process(es), 7 pieces done
+8000 steps, cut every 2000   exit 0 procs   1      5.4 s  rss    527 MB  own    216 MB  olean   2.89 MB  | frugal: finished, 4 commands, 1 process(es), 3 pieces done
+16000 steps, no cut          exit 0 procs   1     29.0 s  rss    820 MB  own    511 MB  olean   5.76 MB  | frugal: finished, 4 commands, 1 process(es)
+16000 steps, cut every 1000  exit 0 procs   1      9.6 s  rss    637 MB  own    317 MB  olean   5.77 MB  | frugal: finished, 4 commands, 1 process(es), 15 pieces done
+16000 steps, cut every 2000  exit 0 procs   1     10.8 s  rss    644 MB  own    332 MB  olean   5.77 MB  | frugal: finished, 4 commands, 1 process(es), 7 pieces done
+32000 steps, cut every 1000  exit 0 procs   1     20.1 s  rss    875 MB  own    550 MB  olean  11.54 MB  | frugal: finished, 4 commands, 1 process(es), 31 pieces done
+32000 steps, cut every 2000  exit 0 procs   1     22.7 s  rss    875 MB  own    541 MB  olean  11.53 MB  | frugal: finished, 4 commands, 1 process(es), 15 pieces done
+## fresh process between pieces
+32000, 1000, 8 pieces/process exit 0 procs   4     23.9 s  rss   1352 MB  own   1045 MB  olean  11.54 MB  | frugal: finished, 4 commands, 4 process(es), 31 pieces done
+16000, 1000, 1 piece/process exit 0 procs  15     14.3 s  rss    911 MB  own    596 MB  olean   5.77 MB  | frugal: finished, 4 commands, 15 process(es), 15 pieces done
+paused builds byte-identical to the unpaused cut builds: 32000: yes   16000: yes
+## the written modules, loaded again
+### 2000 steps, cut1000 (reference: nocut.olean)
+--- #print axioms, in a fresh lean importing the written module
+'Stress.haves' does not depend on any axioms
+--- contents against the reference module
+constants: 2 (reference 1); pieces: 1, of which theorems 1, axioms 0
+reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+theorems with another proof: [Stress.haves]
+new constants that are not pieces: 0 []
+imports equal: true; extension tables: 8 (reference 8); tables with another number of entries: [exportedAxiomsExt: 2 entries (reference 1)]
+Stress.haves: theorem; type identical: true; value identical: false
+--- kernel replay of the whole module (leanchecker Stress.Haves)
+leanchecker: accepted
+### 2000 steps, cut2000 (reference: nocut.olean)
+--- #print axioms, in a fresh lean importing the written module
+'Stress.haves' does not depend on any axioms
+--- contents against the reference module
+constants: 1 (reference 1); pieces: 0, of which theorems 0, axioms 0
+reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 1
+theorems with another proof: []
+new constants that are not pieces: 0 []
+imports equal: true; extension tables: 8 (reference 8); tables with another number of entries: []
+Stress.haves: theorem; type identical: true; value identical: true
+--- kernel replay of the whole module (leanchecker Stress.Haves)
+leanchecker: accepted
+### 2000 steps: statement against the stock-compiled one-line-proof module
+Stress.haves: theorem; type identical: true; value identical: false
+### 8000 steps, cut1000 (reference: nocut.olean)
+--- #print axioms, in a fresh lean importing the written module
+'Stress.haves' does not depend on any axioms
+--- contents against the reference module
+constants: 8 (reference 1); pieces: 7, of which theorems 7, axioms 0
+reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+theorems with another proof: [Stress.haves]
+new constants that are not pieces: 0 []
+imports equal: true; extension tables: 8 (reference 8); tables with another number of entries: [exportedAxiomsExt: 8 entries (reference 1)]
+Stress.haves: theorem; type identical: true; value identical: false
+--- kernel replay of the whole module (leanchecker Stress.Haves)
+leanchecker: accepted
+### 8000 steps, cut2000 (reference: nocut.olean)
+--- #print axioms, in a fresh lean importing the written module
+'Stress.haves' does not depend on any axioms
+--- contents against the reference module
+constants: 4 (reference 1); pieces: 3, of which theorems 3, axioms 0
+reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+theorems with another proof: [Stress.haves]
+new constants that are not pieces: 0 []
+imports equal: true; extension tables: 8 (reference 8); tables with another number of entries: [exportedAxiomsExt: 4 entries (reference 1)]
+Stress.haves: theorem; type identical: true; value identical: false
+--- kernel replay of the whole module (leanchecker Stress.Haves)
+leanchecker: accepted
+### 8000 steps: statement against the stock-compiled one-line-proof module
+Stress.haves: theorem; type identical: true; value identical: false
+### 16000 steps, cut1000 (reference: nocut.olean)
+--- #print axioms, in a fresh lean importing the written module
+'Stress.haves' does not depend on any axioms
+--- contents against the reference module
+constants: 16 (reference 1); pieces: 15, of which theorems 15, axioms 0
+reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+theorems with another proof: [Stress.haves]
+new constants that are not pieces: 0 []
+imports equal: true; extension tables: 8 (reference 8); tables with another number of entries: [exportedAxiomsExt: 16 entries (reference 1)]
+Stress.haves: theorem; type identical: true; value identical: false
+--- kernel replay of the whole module (leanchecker Stress.Haves)
+leanchecker: accepted
+### 16000 steps, cut2000 (reference: nocut.olean)
+--- #print axioms, in a fresh lean importing the written module
+'Stress.haves' does not depend on any axioms
+--- contents against the reference module
+constants: 8 (reference 1); pieces: 7, of which theorems 7, axioms 0
+reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+theorems with another proof: [Stress.haves]
+new constants that are not pieces: 0 []
+imports equal: true; extension tables: 8 (reference 8); tables with another number of entries: [exportedAxiomsExt: 8 entries (reference 1)]
+Stress.haves: theorem; type identical: true; value identical: false
+--- kernel replay of the whole module (leanchecker Stress.Haves)
+leanchecker: accepted
+### 16000 steps: statement against the stock-compiled one-line-proof module
+Stress.haves: theorem; type identical: true; value identical: false
+### 32000 steps, cut1000 (reference: stmt.olean)
+--- #print axioms, in a fresh lean importing the written module
+'Stress.haves' does not depend on any axioms
+--- contents against the reference module
+constants: 32 (reference 1); pieces: 31, of which theorems 31, axioms 0
+reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+theorems with another proof: [Stress.haves]
+new constants that are not pieces: 0 []
+imports equal: true; extension tables: 8 (reference 8); tables with another number of entries: [exportedAxiomsExt: 32 entries (reference 1), extraModUses: 2 entries (reference 1)]
+Stress.haves: theorem; type identical: true; value identical: false
+--- kernel replay of the whole module (leanchecker Stress.Haves)
+leanchecker: accepted
+### 32000 steps, cut2000 (reference: stmt.olean)
+--- #print axioms, in a fresh lean importing the written module
+'Stress.haves' does not depend on any axioms
+--- contents against the reference module
+constants: 16 (reference 1); pieces: 15, of which theorems 15, axioms 0
+reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+theorems with another proof: [Stress.haves]
+new constants that are not pieces: 0 []
+imports equal: true; extension tables: 8 (reference 8); tables with another number of entries: [exportedAxiomsExt: 16 entries (reference 1), extraModUses: 2 entries (reference 1)]
+Stress.haves: theorem; type identical: true; value identical: false
+--- kernel replay of the whole module (leanchecker Stress.Haves)
+leanchecker: accepted
+### 32000 steps: statement against the stock-compiled one-line-proof module
+Stress.haves: theorem; type identical: true; value identical: false
