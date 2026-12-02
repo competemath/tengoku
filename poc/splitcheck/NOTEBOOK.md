@@ -250,6 +250,40 @@ giant proof: the machine already cuts its proofs into lemmas, and the file is wh
 `abstract` tactic and asynchronous proofs, Isabelle's forked proofs, Lean's own asynchronous theorem bodies and
 tactic-level incremental snapshots, Mathlib's `extract_goal`, CRIU lazy pages / remote memory systems.
 
+**FOUND AND BUILT (12-02 21:30): a file of very many declarations can be compiled in segments, each in a fresh
+process, with output byte-identical to stock Lean** (`frugal/Frugal.lean`, `frugal/run_frugal.py`).
+- *The law:* stock `lean` holds about 71 KB per declaration even for one-line theorems (0.77 GB at 5,000, 1.84 GB
+  at 20,000; `Elab.async`, the kernel and the linters make no difference). A plain loop over `Frontend.processCommand`
+  that drops messages, command syntax and editor information still grows ~22 KB per declaration. So only a **fresh
+  process** bounds it.
+- *The mechanism Lean already has:* v4.34 has experimental `--incr-save=FILE` / `--incr-load=FILE` /
+  `--incr-header-save` (Elab/Frontend.lean: `runFrontend`, `loadIncrSnapshot`, `saveSnap`). Stock `lean` on growing
+  prefixes of a file with these flags does continue in fresh processes, but it saves the whole history (50 KB per
+  declaration, 752 MB at 15,000) so memory is not reduced. Underneath is `CompactedRegion.save data depRegions
+  (allowClosures := true)` / `CompactedRegion.read`, a general saver of any Lean object relative to mapped files,
+  plus "the central incr hack": after loading, run the initializers again (`runInitAttrsForModules`).
+- *Frugal:* parse header and import as usual; run commands one at a time; when a budget is passed (command count or
+  resident MB) save `{cmdState, parserState, count, initModIdxs}` and exit 75; started again, map the imports' files
+  (grouped per module: .olean, .server, .private; .ir.sig, .ir), map the saved state, run the initializers, carry on
+  from the saved parser position in the same source file; at the end `writeModule`. It is the same module name
+  throughout, so private names, scopes, open namespaces and local notations are simply *the state* and need no care.
+- *Traps (each cost a crash):* (1) never write a state over the file the process has mapped; (2) **Lean's saver
+  cannot write out again an object that itself came from a mapped file** (third generation crashed in
+  `object_compactor::to_offset`): so the state is a **chain of links**, each saved with the imports *and all earlier
+  links* as `depRegions`, each with its own `key` (the key fixes the mapping address); (3) the count of links is
+  kept in `<state>.n`; (4) the saver and the loader must be the identical executable (same toolchain), which also
+  means the state is processor-independent, unlike a CRIU image.
+- *Measured (Mac, 20,000 one-line theorems):* stock 32 s at 1.84 GB in one process; frugal native, 5,000 commands
+  a segment: five processes of 0.52-0.90 GB, 28 s in all; links 50 MB each (10 KB per declaration: fat next to the
+  0.9 KB per declaration of the compiled module; to shrink). **The compiled module is byte-identical to stock
+  `lean -o`'s.**
+- *Still to do:* accept `lean`'s own command line (`-o -i -c --setup -D`) so Lake can call it in place of `lean`;
+  write the `.ilean`; kernel off and no `Elab.async` by default; links carried between runner jobs (then a file's
+  compile survives the six-hour limit without CRIU and on any processor); smaller links; a mutable cell inside an
+  earlier link is re-read fresh by the next process (equal results so far; to watch); the Lean internals used are
+  version-specific (Fermat is on v4.33.1: check the flags exist there).
+- *What it does not do:* cut inside one declaration. That is the other half (prototype with the helper).
+
 **Prior art, read by a research helper on 12-02 (P = it read the primary page; S = second-hand; not re-verified by me):**
 - *Others hit the same wall.* Anthropic cut Fermat's compile cost by "separating theorem statements and proofs into
   different files" (P, anthropic.com/research/formalizing-fermats-last-theorem): the `Theorems/` vs `P2M/Sol/` layout.

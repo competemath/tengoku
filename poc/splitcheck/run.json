@@ -3,24 +3,16 @@
   "stress": {
     "shapes": [],
     "levels": [],
-    "cases": [
-      "haves:1000",
-      "haves:10000",
-      "haves:100000",
-      "haves:1000000",
-      "bigfile:1000000",
-      "bigfile:10000000",
-      "width:10000000"
-    ]
+    "cases": []
   },
   "relay": {
     "cross": "try",
     "cases": []
   },
   "probe": {
-    "repo": "https://github.com/anthropics/fermats-last-theorem",
-    "commit": "aa2d8b34692b16c70f699536de0d8e75b9a3e9ef",
-    "targets": "P2M.Sol.S_WeierstrassCurve_velu_map_equation_of_oddOrderSummingSet_of_isAlgClosed P2M.Sol.S_AlgebraicCurve_RationalFunctionField_trace_localResidue_placeInfty_X_pow_eq_zero"
+    "repo": "",
+    "commit": "",
+    "targets": ""
   },
   "tree": false,
   "tree_target_nodes": 20000000,
@@ -68,5 +60,13 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
     }
   },
-  "note": "the two heavy-computation shapes with a memory limit at compile and disk as extra memory when that is not enough"
+  "note": "the two heavy-computation shapes with a memory limit at compile and disk as extra memory when that is not enough",
+  "frugal": {
+    "cases": [
+      "bigfile:100000",
+      "bigfile:1000000",
+      "bigfile:10000000"
+    ],
+    "max_mb": 3000
+  }
 }

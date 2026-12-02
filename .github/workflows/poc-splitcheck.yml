@@ -49,6 +49,7 @@ jobs:
       stress_todo: ${{ steps.c.outputs.stress_todo }}
       relay_cases: ${{ steps.c.outputs.relay_cases }}
       probe_on: ${{ steps.c.outputs.probe_on }}
+      frugal_cases: ${{ steps.c.outputs.frugal_cases }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
@@ -123,6 +124,7 @@ jobs:
               rc = [{"case": c["case"], "slug": c["case"].replace(":", "-"), "leg_seconds": str(c["leg_seconds"]), "legs": json.dumps(list(range(1, int(c["legs"]) + 1)))} for c in rl.get("cases", [])]
               f.write(f"relay_cases={json.dumps(rc)}\n")
               f.write(f"probe_on={'1' if (cfg.get('probe') or {}).get('repo') else '0'}\n")
+              f.write(f"frugal_cases={json.dumps((cfg.get('frugal') or {}).get('cases', []))}\n")
           PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -576,6 +578,55 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: probe, path: "${{ runner.temp }}/probe", retention-days: 30 }
+
+  frugal:
+    # One file of very many declarations, compiled in segments by the frugal front end (frugal/Frugal.lean): one
+    # command at a time, and when it holds too much it saves what the next command needs and starts again in a
+    # fresh process. Against it: stock `lean` on the same file under a 14 GB limit. Same bytes out, or not?
+    needs: config
+    if: ${{ needs.config.outputs.frugal_cases != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(needs.config.outputs.frugal_cases) }}
+    env:
+      CASE: ${{ matrix.case }}
+      MAXMB: ${{ fromJSON(needs.config.outputs.cfg).frugal.max_mb }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
+      - name: elan and the frugal front end
+        run: |
+          set -euo pipefail
+          curl -sSfL "$ELAN_INIT" | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.elan/bin:$PATH"
+          (cd "$P/frugal" && lake build 2>&1 | tail -2)
+      - name: Stock lean under a limit, then the frugal front end
+        run: |
+          set -uo pipefail
+          sudo swapoff -a >/dev/null 2>&1 || true
+          cd "$RUNNER_TEMP" && python3 "$P/stress/gen.py" "${CASE%%:*}" "${CASE##*:}" lib > gen.json && cat gen.json
+          MOD=$(ls lib/Stress/*.lean | head -1); NAME="Stress.$(basename "$MOD" .lean)"; ls -la "$MOD"
+          mkdir -p out
+          cd lib
+          # stock: one process for the whole file, kernel on, at most 14 GB of address space and 60 minutes
+          ( ulimit -v 14000000; timeout 3600 /usr/bin/time -v lean "${MOD#lib/}" -o "$RUNNER_TEMP/out/stock.olean" > "$RUNNER_TEMP/out/stock.log" 2>&1; echo "exit $?" >> "$RUNNER_TEMP/out/stock.log" )
+          grep -E "Maximum resident|Elapsed|^exit|out of memory|error" "$RUNNER_TEMP/out/stock.log" | cut -c1-200 | tail -6
+          python3 "$P/frugal/run_frugal.py" --exe "$P/frugal/.lake/build/bin/frugal" --file "${MOD#lib/}" --module "$NAME" --out "$RUNNER_TEMP/out" --max-mb "$MAXMB" --minutes 270 | tail -40
+          cd "$RUNNER_TEMP"
+          rm -f out/state.[0-9]*   # the links are large; their sizes are in frugal.json
+          {
+            echo "#### Frugal front end: $CASE"
+            echo "stock lean: $(grep -E 'Maximum resident|Elapsed|^exit' out/stock.log | tr '\n' ' ' | cut -c1-240)"
+            jq -c 'del(.per_segment)' out/frugal.json
+            if [ -f out/stock.olean ] && [ -f out/module.olean ]; then cmp out/stock.olean out/module.olean && echo "compiled module: IDENTICAL bytes to stock lean's" || echo "compiled module: DIFFERS from stock lean's ($(stat -c %s out/stock.olean) vs $(stat -c %s out/module.olean) bytes)"; fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f out/stock.olean out/module.olean
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "frugal-${{ strategy.job-index }}", path: "${{ runner.temp }}/out", retention-days: 30 }
 
   diagnose:
     # Most chunks of the Riemann export pass only with some proofs carried along. Which declaration asks for one,
