@@ -507,7 +507,9 @@ fn ingest_modules(list: &str, work: &Path, delete_inputs: bool) -> io::Result<()
         }};
     }
 
+    let mut module_decls: Vec<[u32; 2]> = Vec::with_capacity(files.len());
     for file in &files {
+        let decl_lo = n_decls;
         let mut reader = BufReader::with_capacity(1 << 22, File::open(file)?);
         let mut nmap: Vec<u32> = vec![0];
         let mut lmap: Vec<u32> = vec![0];
@@ -740,6 +742,7 @@ fn ingest_modules(list: &str, work: &Path, delete_inputs: bool) -> io::Result<()
             }
         }
         drop(reader);
+        module_decls.push([decl_lo, n_decls]);
         if delete_inputs {
             std::fs::remove_file(file)?; // the tables now hold it; a big library's exports and tables need not both fit on disk
         }
@@ -772,7 +775,7 @@ fn ingest_modules(list: &str, work: &Path, delete_inputs: bool) -> io::Result<()
     o.w.flush()?;
     let stats = json!({
         "meta": meta.unwrap_or_else(|| die("no meta line".into())),
-        "modular": true, "modules": files.len(), "duplicate_declarations_dropped": dup_decls,
+        "modular": true, "modules": files.len(), "duplicate_declarations_dropped": dup_decls, "module_decls": module_decls,
         "lines": lines, "bytes": bytes_in,
         "names": n_names, "levels": n_levels, "exprs": n_exprs, "decl_lines": n_decls,
         "declared_names": declnames.len(),
@@ -1040,6 +1043,9 @@ struct Marker<'t> {
     missing: HashSet<u32>,
     forward: HashSet<u32>,
     wf_proofs: u64,
+    /// Theorems a hints pass said the kernel reached into (by name), and the ones found so far (by declaration).
+    whole_names: HashSet<String>,
+    whole_ids: HashSet<u32>,
     stack: Vec<u32>,
     lstack: Vec<u32>,
 }
@@ -1099,8 +1105,13 @@ impl<'t> Marker<'t> {
         // exception: to compute with a function defined by well-founded recursion it unfolds the proofs
         // that the recursion terminates. So a theorem stating `Acc ..` or `WellFounded ..` goes whole, and
         // --inline-depth remains as the fallback for anything else. Definitions, opaques and types go whole.
-        let mode = if kind == K_THM && self.depth + 1 > self.inline_depth && !self.states_termination(id) { Mode::Stub } else { Mode::Copy };
-        if kind == K_THM && mode == Mode::Copy && self.depth + 1 > self.inline_depth {
+        // A theorem named by a hints pass (or standing at the head of such a theorem's proof) also goes whole.
+        let hinted = kind == K_THM && (self.whole_ids.contains(&id) || (!self.whole_names.is_empty() && self.whole_names.contains(&name_string(self.t, name))));
+        if hinted {
+            self.whole_ids.insert(id);
+        }
+        let mode = if kind == K_THM && self.depth + 1 > self.inline_depth && !hinted && !self.states_termination(id) { Mode::Stub } else { Mode::Copy };
+        if kind == K_THM && mode == Mode::Copy && !hinted && self.depth + 1 > self.inline_depth {
             self.wf_proofs += 1;
         }
         self.ext.insert(id, (mode, self.depth + 1));
@@ -1179,8 +1190,35 @@ impl<'t> Marker<'t> {
             }
         }
     }
+    /// When the kernel opens a hinted theorem's proof and that proof is, at its head, another theorem, it will
+    /// open that one next. Follow the head now, so a chain of such theorems costs one round, not one each.
+    fn follow_head(&mut self, value: u32) {
+        let mut i = value;
+        loop {
+            let [w0, w1, _, w3] = self.t.expr(i);
+            match w0 & 15 {
+                T_LAM | T_LET => i = w3,
+                T_APP | T_MDATA => i = w1,
+                T_CONST => {
+                    if let Some(d) = self.t.decl_of_name(w1) {
+                        if self.t.decl(d).2 == K_THM {
+                            self.whole_ids.insert(d);
+                        }
+                    }
+                    return;
+                }
+                _ => return,
+            }
+        }
+    }
+
     fn process_decl(&mut self, id: u32, mode: Mode) {
         let (key, mut body) = decl_value(self.t, id);
+        if key == "thm" && mode == Mode::Copy && self.whole_ids.contains(&id) {
+            if let Some(v) = body["value"].as_u64() {
+                self.follow_head(v as u32);
+            }
+        }
         let mut fields: Vec<(u32, Field)> = Vec::new();
         walk_decl(&key, &mut body, mode == Mode::Stub, &mut |v, k| {
             fields.push((v.as_u64().unwrap_or_else(|| die(format!("declaration {}: non-integer index", id))) as u32, k));
@@ -1240,7 +1278,7 @@ impl W {
     }
 }
 
-fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32) -> io::Result<()> {
+fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32, whole: HashSet<String>) -> io::Result<()> {
     let t = Tables::open(work)?;
     if lo >= hi || hi > t.n_decls() {
         die(format!("bad range [{}, {}) of {} declarations", lo, hi, t.n_decls()));
@@ -1263,9 +1301,12 @@ fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32) -> io::Res
         missing: HashSet::new(),
         forward: HashSet::new(),
         wf_proofs: 0,
+        whole_names: HashSet::new(),
+        whole_ids: HashSet::new(),
         stack: Vec::new(),
         lstack: Vec::new(),
     };
+    m.whole_names = whole;
     for id in lo..hi {
         m.depth = 0;
         m.process_decl(id, Mode::Copy);
@@ -1290,7 +1331,8 @@ fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32) -> io::Res
         }
         m.drain();
     }
-    let Marker { em, nm, lm, ext, missing, forward, has_nat, has_str, wf_proofs, .. } = m;
+    let Marker { em, nm, lm, ext, missing, forward, has_nat, has_str, wf_proofs, whole_ids, .. } = m;
+    let hinted_carried = ext.iter().filter(|(i, (md, _))| *md == Mode::Copy && whole_ids.contains(*i)).count();
     let (er, nr, lr) = (Rank::new(em), Rank::new(nm), Rank::new(lm));
     let rn = |i: u32| if i == 0 { 0 } else { nr.rank(i) as u64 + 1 };
     let rl = |i: u32| if i == 0 { 0 } else { lr.rank(i) as u64 + 1 };
@@ -1518,7 +1560,7 @@ fn emit(work: &Path, lo: u32, hi: u32, out: &Path, inline_depth: u32) -> io::Res
             "names": nr.total, "levels": lr.total,
             "lines": w.lines, "bytes": w.bytes,
             "has_nat_lit": has_nat, "has_str_lit": has_str, "missing_constants": missing.len(), "forward_constants": forward.len(),
-            "inline_depth": inline_depth, "termination_proofs_carried": wf_proofs,
+            "inline_depth": inline_depth, "termination_proofs_carried": wf_proofs, "hinted_proofs_carried": hinted_carried,
         })
     );
     Ok(())
@@ -1565,6 +1607,8 @@ fn show(work: &Path, id: u32) -> io::Result<()> {
         missing: HashSet::new(),
         forward: HashSet::new(),
         wf_proofs: 0,
+        whole_names: HashSet::new(),
+        whole_ids: HashSet::new(),
         stack: Vec::new(),
         lstack: Vec::new(),
     };
@@ -1584,15 +1628,21 @@ fn show(work: &Path, id: u32) -> io::Result<()> {
 
 // ---------------------------------------------------------------- plan
 
-fn plan(work: &Path, target_nodes: u64) -> io::Result<()> {
+fn plan(work: &Path, target_nodes: u64, one_per_module_from: Option<usize>) -> io::Result<()> {
     let t = Tables::open(work)?;
     let n = t.n_decls();
+    // Cut points that must be honoured: from the named module on, every module is a chunk of its own
+    // (so what one file uses from another always crosses a chunk boundary).
+    let forced: HashSet<u32> = match one_per_module_from {
+        Some(k) => t.stats["module_decls"].as_array().map(|a| a.iter().skip(k).map(|x| x[0].as_u64().unwrap() as u32).collect()).unwrap_or_default(),
+        None => HashSet::new(),
+    };
     let mut chunks = Vec::new();
     let (mut start, mut start_nodes) = (0u32, 0u64);
     for id in 0..n {
         let end = t.decl(id).1 as u64;
         let next_end = if id + 1 < n { t.decl(id + 1).1 as u64 } else { u64::MAX };
-        if id + 1 == n || next_end - start_nodes > target_nodes {
+        if id + 1 == n || next_end - start_nodes > target_nodes || forced.contains(&(id + 1)) {
             chunks.push(json!({"chunk": chunks.len(), "lo": start, "hi": id + 1, "own_nodes": end - start_nodes}));
             start = id + 1;
             start_nodes = end;
@@ -1610,13 +1660,13 @@ fn flag(args: &[String], name: &str) -> Option<String> {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let usage = "usage: splitter ingest <export|-> <workdir> | ingest-modules <list of per-module exports> <workdir> [--delete-inputs] | plan <workdir> --target-nodes N | emit <workdir> --lo A --hi B --out FILE [--inline-depth D]";
+    let usage = "usage: splitter ingest <export|-> <workdir> | ingest-modules <list of per-module exports> <workdir> [--delete-inputs] | plan <workdir> --target-nodes N | emit <workdir> --lo A --hi B --out FILE [--inline-depth D] [--whole NAMES_FILE]";
     let r = match args.first().map(|s| s.as_str()) {
         Some("ingest") if args.len() >= 3 => ingest(&args[1], Path::new(&args[2])),
         Some("ingest-modules") if args.len() >= 3 => ingest_modules(&args[1], Path::new(&args[2]), args.iter().any(|a| a == "--delete-inputs")),
         Some("plan") if args.len() >= 2 => {
             let n = flag(&args, "--target-nodes").and_then(|s| s.parse().ok()).unwrap_or(20_000_000u64);
-            plan(Path::new(&args[1]), n)
+            plan(Path::new(&args[1]), n, flag(&args, "--one-per-module-from").and_then(|s| s.parse().ok()))
         }
         Some("show") if args.len() >= 2 => {
             let id: u32 = flag(&args, "--decl").and_then(|s| s.parse().ok()).unwrap_or_else(|| die("missing --decl".into()));
@@ -1627,7 +1677,11 @@ fn main() {
             let lo: u32 = g("--lo").parse().unwrap_or_else(|_| die("bad --lo".into()));
             let hi: u32 = g("--hi").parse().unwrap_or_else(|_| die("bad --hi".into()));
             let depth: u32 = flag(&args, "--inline-depth").and_then(|s| s.parse().ok()).unwrap_or(0);
-            emit(Path::new(&args[1]), lo, hi, Path::new(&g("--out")), depth)
+            let whole: HashSet<String> = match flag(&args, "--whole") {
+                Some(f) => std::fs::read_to_string(&f).unwrap_or_else(|e| die(format!("{}: {}", f, e))).lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect(),
+                None => HashSet::new(),
+            };
+            emit(Path::new(&args[1]), lo, hi, Path::new(&g("--out")), depth, whole)
         }
         _ => die(usage.into()),
     };

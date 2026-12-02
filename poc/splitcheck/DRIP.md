@@ -24,9 +24,10 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | S1 | Forged proofs are refused | every damaged or dishonest split is rejected, with a reason | **pass** 7/7 | run 46866330243 (core) |
 | S2 | Same answer as the normal check | split check of Lean core accepts exactly the 172,274 names the whole check accepts | **pass** | run 46866330243 |
 | S3 | Same export by another route | per-module export agrees with stock lean4export on all 172,274 names | **pass** 0 differences | run 46866330243 |
-| S4 | Riemann | all 54 chunks + join + the five statements match the challenge; no runner dies | 53/54 | runs 46873815377, 46892589960 |
-| S5 | The Tengoku tree | every chunk of the tree + join accepted (what independent-check.yml is for) | 30/36 accepted, 1 failed (kernel stack overflow), 5 running | run 46900973949 |
-| S6 | The dense spot | Riemann declarations [1023524, 1025602) accepted on one runner, no swap | **fail** (>10 GB at 4 threads) | run 46892589960, chunk 34 |
+| S4 | Riemann | all 54 chunks + join + the five statements match the challenge; no runner dies | 54/54 chunks accepted; join and statement match running | runs 46873815377, 46892589960, 46905064741, 46916394823 |
+| S5 | The Tengoku tree | every chunk of the tree + join accepted (what independent-check.yml is for) | 35/36 accepted; chunk 10 left (stack overflow on the old kernel), re-running on the new one | runs 46900973949, 46912210082, 46913220703 |
+| S6 | The dense spot | Riemann declarations [1023524, 1025602) accepted on one runner, no swap | **pass**, retired into S10 (old kernel: one thread, 11.3 GB, 18 min; upstream kernel: 3.1 GB, 4 min) | runs 46905064741, 46913220703 |
+| S10 | **Any shape, any size (the main measure)** | every case of the stress grid passes: 14 shapes of generated good libraries, 3-5 sizes each, source to verdict | first run starting | |
 | S7 | Never stuck | a run forced to stop every few minutes still finishes with the same table digest | not built | |
 | S8 | From source to trusted | a named outside theorem goes tentative -> staging -> trusted through the real stages | not built; candidates `fermat_last_theorem`, `riemannHypothesis` | |
 | S9 | Growth | runner-minutes per GB of export stay flat from core to Riemann to the tree | not measured | |
@@ -59,6 +60,13 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | 12-02 15:08 | Tree chunk 20 | failed, and not for memory: nanoda's stack overflowed ("fatal runtime error: stack overflow") after 24 s at 1.3 GB. My ladder called it "out of memory" and halved for nothing. Ladder now tells three endings apart: refused, stack, memory |
 | 12-02 15:20 | Larger stack for nanoda at Tengoku's pin (3a24072, 22 Sep) | not possible: that commit hard-codes a 16 MB stack per checking thread. Upstream made it configurable on 29 Oct (79c9abe). Experiments move to upstream 7aa17cf (30 Nov), unmodified; scenarios file is now v2 and says so |
 | 12-02 15:25 | flt-anthropic's last bump run (emissary 43828461425, 16 Nov), from its ledger | 48,460 theorems harvested; 25,267 passed Gate 2; 8,022 shipped. Held back at the root: 4,164 modules (16,391 theorems) "did not build in the tree" before the part was cut; 5,544 more modules cut only because they import one of those. `fermat_last_theorem` is not in the ledger at all: it never reached a Gate 2 verdict |
+| 12-02 15:25 | Riemann chunk 34, old kernel, one declaration at a time | **accepted**: 18 min, 11.25 GB peak, 3.3 GB of the runner left. With four at a time it had passed the cap twice |
+| 12-02 15:37 | The same chunk on upstream nanoda 7aa17cf | accepted in under 4 min at 3.06 GB. The newer kernel is far lighter here |
+| 12-02 15:42 | Tree chunk 20 on upstream nanoda with a 256 MB stack | accepted (10 min, 4.3 GB): the stack overflow is gone |
+| 12-02 15:29 | Riemann join with all 54 receipts | failed for a bookkeeping reason of mine: a chunk's failed attempts and its accepted one share file names across artifacts and one overwrote the other. Fixed: one gathering step takes accepted receipts only, and each receipt's header now carries a digest of its entries, which join checks |
+| 12-02 15:40 | **Owner's correction**: success is not Riemann or Fermat passing; it is being robust to any good library of any shape or size | scoreboard re-centred on a stress grid (S10): `stress/gen.py` generates good libraries, big in one way each, from plain Lean source |
+| 12-02 15:50 | First grid case tried with files cut into separate chunks: `unfold 4` (a check that makes the kernel open a chain of four other theorems' proofs) | **failed**. The retry carried proofs 2, then 4 levels deep; this needed 5, and the depth needed has no bound. A real hole, found in minutes by a generated case |
+| 12-02 16:05 | The fix: a patched, untrusted copy of nanoda (`hints/patch_nanoda.py`) names every axiom whose value the kernel reached for and does not stop at the first refusal; the splitter carries exactly those theorems whole, and follows a hinted proof's head to the next theorem | `unfold 4` and `unfold 64` pass locally: one question, one name, one re-cut, and the unmodified kernel accepts |
 
 ## What is understood
 
@@ -90,6 +98,22 @@ Ranked, most severe first. Full notes are in the session that produced this; the
 What this means for the design: (a) no step may load a whole library or the whole tree in one process;
 (b) a unit that cannot be done now must never take its importers with it or be dropped for good: it stays pending
 with a next step; (c) progress has to outlive any one job and any artifact's lifetime.
+
+## Design, as it now stands
+
+Every way of being big needs its own answer, and the last one must work for anything:
+
+| what is big | answer | state |
+|---|---|---|
+| the number of declarations | chunks with statements-only interfaces | built |
+| the number of files, the import fan-in | one export per module, nothing imported | built |
+| a check that opens other theorems' proofs | ask an untrusted copy of the kernel what it reached for; carry exactly that; repeat until it stops asking | built, first grid cases pass |
+| nesting depth of one term | larger kernel stack (256 MB, 1 GB, 8 GB on one thread) | built |
+| memory of several heavy checks at once | one declaration at a time | built |
+| a chunk that still does not fit | cut it in two, down to one declaration | built |
+| **one proof too large for a runner** | cut the proof itself into lemmas (any proof of the same statement will do) | not built |
+| **one computation too long or too big for one job** | pause and resume across jobs; disk as memory | not built |
+| the same two at compile time | checkpoint between commands; split a file | not built |
 
 ## Next, in order
 

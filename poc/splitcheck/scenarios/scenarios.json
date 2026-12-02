@@ -1,8 +1,9 @@
 {
- "version": 2,
+ "version": 3,
  "note": "Fixed success scenarios. An entry never changes once it has a result: a changed definition gets a new id. The sha256 of this file is recorded with every result.",
  "changes": [
-  "v2 (2026-12-02): nanoda pin moved from 3a2407216ee8 (22 Sep 2026, the commit Tengoku's independent-check.yml pins) to 7aa17cf6d5ac (30 Nov 2026, upstream). The older commit has a fixed 16 MB stack per checking thread, and one piece of the Tengoku tree overflows it; upstream made the stack configurable on 29 Oct 2026 (79c9abe). Still unmodified upstream nanoda. Results recorded before this change were made with the older commit."
+  "v2 (2026-12-02): nanoda pin moved from 3a2407216ee8 (22 Sep 2026, the commit Tengoku's independent-check.yml pins) to 7aa17cf6d5ac (30 Nov 2026, upstream). The older commit has a fixed 16 MB stack per checking thread, and one piece of the Tengoku tree overflows it; upstream made the stack configurable on 29 Oct 2026 (79c9abe). Still unmodified upstream nanoda. Results recorded before this change were made with the older commit.",
+  "v3 (2026-12-02): the stress grid added as S10. Success is no longer measured mainly on particular real proofs (S4, S5 stay as spot checks) but on generated good libraries that are big in one way each, at growing sizes. S6 is retired as a separate goal: its piece passed inside S4 on the one-thread rung, and the dense spot is now the `compute`, `spin` and `deep` rows of the grid."
  ],
  "pins": {
   "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
@@ -84,6 +85,101 @@
    "procedure": "runner-minutes of checking per GB of export, for each",
    "pass": "the largest is within a factor of 3 of the smallest",
    "closeness": "smallest / largest"
+  },
+  {
+   "id": "S10",
+   "name": "Any shape, any size",
+   "input": "the stress grid: fourteen shapes, three to five sizes each",
+   "procedure": "see `stress`",
+   "pass": "every case of the grid passes; then the grid grows",
+   "closeness": "cases passed / cases, and each shape's reach"
   }
- ]
+ ],
+ "stress": {
+  "generator": "stress/gen.py <shape> <size> (plain Lean source, core only; same bytes for the same arguments)",
+  "procedure": "stress/run_case.py: lake build, olean-export per module, ingest-modules, chunks of 1,500,000 nodes with the ladder, join with the target theorem",
+  "pass_for_a_case": "every stage finishes on one free runner within its job and the join accepts the library with the target proved",
+  "reach": "per shape: the largest size that passed with every smaller size of the grid passing too",
+  "grid": {
+   "width": [
+    1000,
+    10000,
+    100000,
+    1000000
+   ],
+   "chain": [
+    1000,
+    10000,
+    100000
+   ],
+   "bigproof": [
+    1000,
+    10000,
+    100000,
+    1000000
+   ],
+   "deep": [
+    1000,
+    10000,
+    100000
+   ],
+   "compute": [
+    12,
+    16,
+    20,
+    22,
+    24
+   ],
+   "spin": [
+    10000,
+    100000,
+    1000000,
+    10000000
+   ],
+   "fanin": [
+    1000,
+    10000,
+    100000
+   ],
+   "defcone": [
+    1000,
+    10000,
+    100000
+   ],
+   "unfold": [
+    1,
+    4,
+    16,
+    64,
+    256
+   ],
+   "wfcompute": [
+    10,
+    100,
+    1000,
+    10000
+   ],
+   "natlit": [
+    1000,
+    10000,
+    100000,
+    1000000
+   ],
+   "modules": [
+    100,
+    1000,
+    10000
+   ],
+   "bigfile": [
+    1000,
+    10000,
+    100000
+   ],
+   "inductives": [
+    100,
+    1000,
+    10000
+   ]
+  }
+ }
 }
