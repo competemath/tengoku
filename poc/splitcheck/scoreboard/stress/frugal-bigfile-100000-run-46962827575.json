@@ -1,0 +1,19 @@
+{
+ "run": 46962827575,
+ "case": "bigfile:100000",
+ "stock_lean": {
+  "seconds": 202.9,
+  "peak_rss_bytes": 7846268928,
+  "exit": 0
+ },
+ "frugal": {
+  "segments": 2,
+  "seconds": 199.3,
+  "peak_rss_bytes_max": 6300340224,
+  "link_bytes_total": 1059357748,
+  "paused_after_commands": 97407,
+  "max_mb": 3000
+ },
+ "compiled_module": "identical bytes to stock lean's",
+ "olean_sha256": "693cc446ccbdefb90fcf61deff669fef82e4477e5edd370d067c5fd7846fd946"
+}

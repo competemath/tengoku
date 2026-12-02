@@ -1,0 +1,9 @@
+{"shape": "compute", "size": 22, "pass": true, "from": "run 46952714955 (relay harness, one leg, never frozen)", "lean_kernel_skipped": true, "swap_gb": 36, "seconds": {"compile_first_try": 24.1, "compile": 0.4, "export": 9.9, "ingest": 0.9, "check_first_try": 2238.5, "check": 544.8, "join": 0.1}}
+{"shape": "bigproof", "size": 10000, "pass": true, "from": "run 46965585231 (compiled without the editor index)", "seconds": {"compile": 6.1, "export": 9.0, "check": 15.3}}
+{"shape": "bigproof", "size": 100000, "pass": true, "from": "run 46965585231 (compiled without the editor index)", "seconds": {"compile": 133.2, "export": 19.8, "check": 26.8}}
+{"shape": "fanin", "size": 100000, "pass": true, "from": "run 46965585231 (compiled without the editor index)", "seconds": {"compile_first_try": 68.4, "compile_kernel_off": 50.7, "compile": 225.8, "export": 17.5, "check": 24.7}}
+{"shape": "deep", "size": 100000, "pass": true, "from": "run 46965585231", "seconds": {"compile": 80.8, "check": 18.4}}
+{"shape": "haves", "size": 1000, "pass": true, "from": "run 46954700941", "seconds": {"compile": 2.2, "check": 25.6}}
+{"shape": "haves", "size": 10000, "pass": true, "from": "run 46954700941", "seconds": {"compile": 29.9, "check": 24.4}}
+{"shape": "haves", "size": 100000, "pass": false, "stopped_at": "compile", "from": "runs 46962827575 and 46965585231 (limited at every rung; the runner survives)", "seconds": {"compile_first_try": 14.1, "compile_kernel_off": 14.2, "compile": 369.2}}
+{"shape": "haves", "size": 1000000, "pass": false, "stopped_at": "compile (the runner died; the last rung had no limit on that commit)", "from": "run 46954700941"}
