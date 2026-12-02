@@ -1,0 +1,39 @@
+{
+  "core": true,
+  "rh": "probe",
+  "probe_chunks": "first,q1,mid,q3,last",
+  "target_nodes": 20000000,
+  "shards": 8,
+  "threads": 4,
+  "max_inline": 2,
+  "nanoda_commit": "3a2407216ee84a75f9e1aead6803d0578be06ae7",
+  "export_run_id": "",
+  "resume_run_id": "",
+  "export": {
+    "url": "https://math.mit.edu/~drew/grh/solution.ndjson.zst",
+    "packed_sha256": "61a8938ad5f5e57397c1c0e3b954916af546d9004ade01c3555744a681b05381",
+    "unpacked_sha256": "5ea74b912147c5c93cc2b6d70cc727cf908df2f62ac6a20480a3fa02f6be244e",
+    "unpacked_bytes": 61570595788
+  },
+  "challenge": {
+    "url": "https://math.mit.edu/~drew/grh/challenge.ndjson.zst",
+    "packed_sha256": "c24ef99dab3556a52c7fb886e03cf22a242f3b96f82ae4cc40539e5d2f678ac6",
+    "unpacked_sha256": "bd484ac9886a96f26b1d9a7a59ebd45b7a70d102c015d4f31f9302bbdd6ab2b9"
+  },
+  "permitted_axioms": "propext,Quot.sound,Classical.choice",
+  "source": {
+    "library": "riemann-hypothesis",
+    "source_url": "https://github.com/Deicyde/riemann-hypothesis",
+    "source_archive_sha256": "9631b4f020199e580ba86178cb56c6e9b09f690c2369a80dc4334aa93f49c7fc",
+    "toolchain": "leanprover/lean4:v4.33.1",
+    "module": "Main",
+    "source_path": "Main.lean",
+    "theorems": {
+      "riemannHypothesis": "theorem riemannHypothesis : RiemannHypothesis",
+      "riemannZeta_eq_zero_re": "theorem riemannZeta_eq_zero_re : ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * ((n : ℂ) + 1)) → s ≠ 1 → s.re = 1 / 2",
+      "LFunction_ne_zero_of_half_lt_re": "theorem LFunction_ne_zero_of_half_lt_re : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0",
+      "LFunction_eq_zero_re": "theorem LFunction_eq_zero_re : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2",
+      "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2"
+    }
+  }
+}

@@ -1,0 +1,1029 @@
+//! bookkeeper — TRUSTED. Small on purpose: read it before trusting a result.
+//!
+//! A big proof export is checked in pieces ("chunks"), each by a stock kernel. A chunk holds some
+//! declarations in full and *assumes* the statements of theorems proved in other chunks (written as
+//! axioms). The kernel vouches for one chunk at a time. This program vouches for the sum:
+//!
+//!   receipt  Streams one chunk to a kernel and, from the very same bytes, computes a fingerprint of
+//!            every declaration in it. The fingerprint is a hash of the declaration's content
+//!            (names, universe levels and expression trees), so it does not depend on how a chunk
+//!            happens to number things.
+//!   join     Reads the receipts in order and keeps one table: name -> (kind, fingerprint).
+//!            A chunk is admitted only if its kernel accepted it and
+//!              * every axiom in it is either a permitted axiom, or the statement of a theorem that an
+//!                EARLIER chunk proved, fingerprint for fingerprint;
+//!              * every other declaration either is new or is identical to what the table already
+//!                has under that name.
+//!            Nothing is ever taken on the splitter's word: a wrong split can only be refused.
+//!   compare  Checks that a "solution" table proves the statements of a "challenge" table: every
+//!            definition the challenge's statements rest on is identical in both, and each target is
+//!            a proven theorem with the same statement.
+//!
+//! Why this is enough: in each chunk the kernel saw definitions and types in full, and theorems
+//! either in full or as axioms. Replacing an axiom by a theorem with the same statement, proved
+//! earlier from the same definitions, keeps everything the kernel accepted well typed. "Earlier"
+//! rules out circular reasoning between chunks.
+
+use serde::Deserialize;
+use serde_json::{json, Value};
+use std::collections::{HashMap, HashSet};
+use std::fs::File;
+use std::io::{self, BufRead, BufReader, BufWriter, Read, Write};
+use std::path::Path;
+use std::process::{Command, Stdio};
+use std::time::Instant;
+
+type Fp = [u8; 32];
+
+const C_AXIOM: u8 = 1;
+const C_DEF: u8 = 2;
+const C_THM: u8 = 3;
+const C_OPAQUE: u8 = 4;
+const C_QUOT: u8 = 5;
+const C_IND: u8 = 6;
+const C_CTOR: u8 = 7;
+const C_REC: u8 = 8;
+const CLASS_NAMES: [&str; 9] = ["", "axiom", "def", "thm", "opaque", "quot", "inductive", "ctor", "rec"];
+const ENTRY: usize = 65; // name hash, class, fingerprint
+const ROW: usize = 69; // entry + home chunk
+
+fn die(msg: String) -> ! {
+    eprintln!("bookkeeper: {}", msg);
+    std::process::exit(2);
+}
+
+// ---------------------------------------------------------------- hashing
+// Every hash input is a tag byte followed by fixed-size fields; anything of variable length carries
+// its length first. So two different contents never produce the same input.
+
+struct Hs(blake3::Hasher);
+impl Hs {
+    fn new(tag: u8) -> Hs {
+        let mut h = blake3::Hasher::new();
+        h.update(&[tag]);
+        Hs(h)
+    }
+    fn fp(mut self, f: &Fp) -> Hs {
+        self.0.update(f);
+        self
+    }
+    fn u(mut self, v: u64) -> Hs {
+        self.0.update(&v.to_le_bytes());
+        self
+    }
+    fn s(mut self, s: &str) -> Hs {
+        self.0.update(&(s.len() as u64).to_le_bytes());
+        self.0.update(s.as_bytes());
+        self
+    }
+    fn fps(mut self, fs: &[Fp]) -> Hs {
+        self.0.update(&(fs.len() as u64).to_le_bytes());
+        for f in fs {
+            self.0.update(f);
+        }
+        self
+    }
+    fn fin(self) -> Fp {
+        *self.0.finalize().as_bytes()
+    }
+}
+
+fn hex(f: &[u8]) -> String {
+    f.iter().map(|b| format!("{:02x}", b)).collect()
+}
+
+fn name_step_str(pre: &Fp, s: &str) -> Fp {
+    Hs::new(0x02).fp(pre).s(s).fin()
+}
+fn name_step_num(pre: &Fp, i: u64) -> Fp {
+    Hs::new(0x03).fp(pre).u(i).fin()
+}
+fn anon() -> Fp {
+    Hs::new(0x01).fin()
+}
+/// The hash of a dotted name as a person would write it (`Nat.add_comm`).
+fn name_hash_of(dotted: &str) -> Fp {
+    let mut h = anon();
+    for c in dotted.split('.') {
+        h = match c.parse::<u64>() {
+            Ok(i) if !c.is_empty() && c.bytes().all(|b| b.is_ascii_digit()) => name_step_num(&h, i),
+            _ => name_step_str(&h, c),
+        };
+    }
+    h
+}
+
+// ---------------------------------------------------------------- line shapes (strict)
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NameStr {
+    pre: u32,
+    str: String,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NameNum {
+    pre: u32,
+    i: u64,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ConstE {
+    name: u32,
+    us: Vec<u32>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AppE {
+    #[serde(rename = "fn")]
+    f: u32,
+    arg: u32,
+}
+#[derive(Deserialize, Clone, Copy)]
+enum Bi {
+    #[serde(rename = "default")]
+    Default,
+    #[serde(rename = "implicit")]
+    Implicit,
+    #[serde(rename = "strictImplicit")]
+    StrictImplicit,
+    #[serde(rename = "instImplicit")]
+    InstImplicit,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct BinderE {
+    name: u32,
+    #[serde(rename = "type")]
+    ty: u32,
+    body: u32,
+    #[serde(rename = "binderInfo")]
+    bi: Bi,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LetE {
+    name: u32,
+    #[serde(rename = "type")]
+    ty: u32,
+    value: u32,
+    body: u32,
+    nondep: bool,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ProjE {
+    #[serde(rename = "typeName")]
+    type_name: u32,
+    idx: u64,
+    #[serde(rename = "struct")]
+    st: u32,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MDataE {
+    expr: u32,
+    data: Value,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct AxiomD {
+    name: u32,
+    #[serde(rename = "levelParams")]
+    lps: Vec<u32>,
+    #[serde(rename = "type")]
+    ty: u32,
+    #[serde(rename = "isUnsafe")]
+    is_unsafe: bool,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DefD {
+    name: u32,
+    #[serde(rename = "levelParams")]
+    lps: Vec<u32>,
+    #[serde(rename = "type")]
+    ty: u32,
+    value: u32,
+    hints: Value,
+    safety: String,
+    all: Vec<u32>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ThmD {
+    name: u32,
+    #[serde(rename = "levelParams")]
+    lps: Vec<u32>,
+    #[serde(rename = "type")]
+    ty: u32,
+    value: u32,
+    all: Vec<u32>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct OpaqueD {
+    name: u32,
+    #[serde(rename = "levelParams")]
+    lps: Vec<u32>,
+    #[serde(rename = "type")]
+    ty: u32,
+    value: u32,
+    #[serde(rename = "isUnsafe")]
+    is_unsafe: bool,
+    all: Vec<u32>,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct QuotD {
+    name: u32,
+    #[serde(rename = "levelParams")]
+    lps: Vec<u32>,
+    #[serde(rename = "type")]
+    ty: u32,
+    kind: String,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct IndType {
+    name: u32,
+    #[serde(rename = "levelParams")]
+    lps: Vec<u32>,
+    #[serde(rename = "type")]
+    ty: u32,
+    #[serde(rename = "numParams")]
+    num_params: u64,
+    #[serde(rename = "numIndices")]
+    num_indices: u64,
+    all: Vec<u32>,
+    ctors: Vec<u32>,
+    #[serde(rename = "numNested")]
+    num_nested: u64,
+    #[serde(rename = "isRec")]
+    is_rec: bool,
+    #[serde(rename = "isUnsafe")]
+    is_unsafe: bool,
+    #[serde(rename = "isReflexive")]
+    is_reflexive: bool,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Ctor {
+    name: u32,
+    #[serde(rename = "levelParams")]
+    lps: Vec<u32>,
+    #[serde(rename = "type")]
+    ty: u32,
+    induct: u32,
+    cidx: u64,
+    #[serde(rename = "numParams")]
+    num_params: u64,
+    #[serde(rename = "numFields")]
+    num_fields: u64,
+    #[serde(rename = "isUnsafe")]
+    is_unsafe: bool,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Rule {
+    ctor: u32,
+    nfields: u64,
+    rhs: u32,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Rec {
+    name: u32,
+    #[serde(rename = "levelParams")]
+    lps: Vec<u32>,
+    #[serde(rename = "type")]
+    ty: u32,
+    all: Vec<u32>,
+    #[serde(rename = "numParams")]
+    num_params: u64,
+    #[serde(rename = "numIndices")]
+    num_indices: u64,
+    #[serde(rename = "numMotives")]
+    num_motives: u64,
+    #[serde(rename = "numMinors")]
+    num_minors: u64,
+    rules: Vec<Rule>,
+    k: bool,
+    #[serde(rename = "isUnsafe")]
+    is_unsafe: bool,
+}
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct IndD {
+    types: Vec<IndType>,
+    ctors: Vec<Ctor>,
+    recs: Vec<Rec>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Line {
+    #[serde(rename = "in")]
+    i_n: Option<u32>,
+    il: Option<u32>,
+    ie: Option<u32>,
+    #[serde(rename = "str")]
+    name_str: Option<NameStr>,
+    num: Option<NameNum>,
+    succ: Option<u32>,
+    max: Option<[u32; 2]>,
+    imax: Option<[u32; 2]>,
+    param: Option<u32>,
+    bvar: Option<u64>,
+    sort: Option<u32>,
+    #[serde(rename = "const")]
+    cnst: Option<ConstE>,
+    app: Option<AppE>,
+    lam: Option<BinderE>,
+    #[serde(rename = "forallE")]
+    forall_e: Option<BinderE>,
+    #[serde(rename = "letE")]
+    let_e: Option<LetE>,
+    proj: Option<ProjE>,
+    #[serde(rename = "natVal")]
+    nat_val: Option<String>,
+    #[serde(rename = "strVal")]
+    str_val: Option<String>,
+    mdata: Option<MDataE>,
+    meta: Option<Value>,
+    axiom: Option<AxiomD>,
+    def: Option<DefD>,
+    thm: Option<ThmD>,
+    opaque: Option<OpaqueD>,
+    quot: Option<QuotD>,
+    inductive: Option<IndD>,
+}
+
+// ---------------------------------------------------------------- fingerprinting one chunk
+
+struct Chunk {
+    names: Vec<Fp>,
+    levels: Vec<Fp>,
+    exprs: Vec<Fp>,
+    entries: Vec<(Fp, u8, Fp)>,
+    seen: HashSet<Fp>,
+    line_no: u64,
+    meta: Option<Value>,
+}
+
+fn parse_uint(b: &[u8], pos: &mut usize) -> Option<u64> {
+    let start = *pos;
+    let mut v: u64 = 0;
+    while *pos < b.len() && b[*pos].is_ascii_digit() {
+        v = v.checked_mul(10)?.checked_add((b[*pos] - b'0') as u64)?;
+        *pos += 1;
+    }
+    // no leading zeros, so the fast path accepts exactly what a JSON parser would
+    if *pos == start || (b[start] == b'0' && *pos - start > 1) {
+        None
+    } else {
+        Some(v)
+    }
+}
+fn eat(b: &[u8], pos: &mut usize, lit: &[u8]) -> bool {
+    if b[*pos..].starts_with(lit) {
+        *pos += lit.len();
+        true
+    } else {
+        false
+    }
+}
+/// The whole line is exactly `{"app":{"arg":A,"fn":F},"ie":I}`. Returns (fn, arg, ie).
+fn fast_app(b: &[u8]) -> Option<(u32, u32, u32)> {
+    let mut p = 0;
+    if !eat(b, &mut p, b"{\"app\":{\"arg\":") {
+        return None;
+    }
+    let arg = parse_uint(b, &mut p)?;
+    if !eat(b, &mut p, b",\"fn\":") {
+        return None;
+    }
+    let f = parse_uint(b, &mut p)?;
+    if !eat(b, &mut p, b"},\"ie\":") {
+        return None;
+    }
+    let ie = parse_uint(b, &mut p)?;
+    if !eat(b, &mut p, b"}") || p != b.len() {
+        return None;
+    }
+    Some((u32::try_from(f).ok()?, u32::try_from(arg).ok()?, u32::try_from(ie).ok()?))
+}
+
+impl Chunk {
+    fn new() -> Chunk {
+        Chunk {
+            names: vec![anon()],
+            levels: vec![Hs::new(0x10).fin()],
+            exprs: Vec::new(),
+            entries: Vec::new(),
+            seen: HashSet::new(),
+            line_no: 0,
+            meta: None,
+        }
+    }
+    fn bad(&self, why: &str) -> ! {
+        die(format!("line {}: {}", self.line_no, why))
+    }
+    fn n(&self, i: u32) -> &Fp {
+        self.names.get(i as usize).unwrap_or_else(|| self.bad("name index not yet defined"))
+    }
+    fn l(&self, i: u32) -> &Fp {
+        self.levels.get(i as usize).unwrap_or_else(|| self.bad("level index not yet defined"))
+    }
+    fn e(&self, i: u32) -> &Fp {
+        self.exprs.get(i as usize).unwrap_or_else(|| self.bad("expr index not yet defined"))
+    }
+    fn ns(&self, v: &[u32]) -> Vec<Fp> {
+        v.iter().map(|i| *self.n(*i)).collect()
+    }
+    /// What a declaration states: its name, universe parameters and type.
+    fn stmt(&self, name: u32, lps: &[u32], ty: u32) -> Fp {
+        Hs::new(0x40).fp(self.n(name)).fps(&self.ns(lps)).fp(self.e(ty)).fin()
+    }
+    fn entry(&mut self, name: u32, class: u8, fp: Fp) {
+        let nh = *self.n(name);
+        if !self.seen.insert(nh) {
+            self.bad("a name is declared twice in this chunk");
+        }
+        self.entries.push((nh, class, fp));
+    }
+
+    fn line(&mut self, b: &[u8]) {
+        self.line_no += 1;
+        if let Some((f, arg, ie)) = fast_app(b) {
+            if ie as usize != self.exprs.len() {
+                self.bad("expr index out of sequence");
+            }
+            let h = Hs::new(0x23).fp(self.e(f)).fp(self.e(arg)).fin();
+            self.exprs.push(h);
+            return;
+        }
+        let l: Line = match serde_json::from_slice(b) {
+            Ok(l) => l,
+            Err(e) => self.bad(&format!("not a well-formed export line: {}", e)),
+        };
+        let payloads = [
+            l.name_str.is_some(), l.num.is_some(),
+            l.succ.is_some(), l.max.is_some(), l.imax.is_some(), l.param.is_some(),
+            l.bvar.is_some(), l.sort.is_some(), l.cnst.is_some(), l.app.is_some(), l.lam.is_some(), l.forall_e.is_some(),
+            l.let_e.is_some(), l.proj.is_some(), l.nat_val.is_some(), l.str_val.is_some(), l.mdata.is_some(),
+            l.meta.is_some(), l.axiom.is_some(), l.def.is_some(), l.thm.is_some(), l.opaque.is_some(), l.quot.is_some(), l.inductive.is_some(),
+        ];
+        if payloads.iter().filter(|x| **x).count() != 1 {
+            self.bad("a line must carry exactly one item");
+        }
+        let which = payloads.iter().position(|x| *x).unwrap();
+        let want = match which {
+            0..=1 => (true, false, false),
+            2..=5 => (false, true, false),
+            6..=16 => (false, false, true),
+            _ => (false, false, false),
+        };
+        if (l.i_n.is_some(), l.il.is_some(), l.ie.is_some()) != want {
+            self.bad("index key does not match the item");
+        }
+        if want.0 && l.i_n != Some(self.names.len() as u32) {
+            self.bad("name index out of sequence");
+        }
+        if want.1 && l.il != Some(self.levels.len() as u32) {
+            self.bad("level index out of sequence");
+        }
+        if want.2 && l.ie != Some(self.exprs.len() as u32) {
+            self.bad("expr index out of sequence");
+        }
+
+        if let Some(x) = l.name_str {
+            let h = name_step_str(self.n(x.pre), &x.str);
+            self.names.push(h);
+        } else if let Some(x) = l.num {
+            let h = name_step_num(self.n(x.pre), x.i);
+            self.names.push(h);
+        } else if let Some(a) = l.succ {
+            let h = Hs::new(0x11).fp(self.l(a)).fin();
+            self.levels.push(h);
+        } else if let Some([a, b]) = l.max {
+            let h = Hs::new(0x12).fp(self.l(a)).fp(self.l(b)).fin();
+            self.levels.push(h);
+        } else if let Some([a, b]) = l.imax {
+            let h = Hs::new(0x13).fp(self.l(a)).fp(self.l(b)).fin();
+            self.levels.push(h);
+        } else if let Some(a) = l.param {
+            let h = Hs::new(0x14).fp(self.n(a)).fin();
+            self.levels.push(h);
+        } else if let Some(i) = l.bvar {
+            self.exprs.push(Hs::new(0x20).u(i).fin());
+        } else if let Some(a) = l.sort {
+            let h = Hs::new(0x21).fp(self.l(a)).fin();
+            self.exprs.push(h);
+        } else if let Some(c) = l.cnst {
+            let us: Vec<Fp> = c.us.iter().map(|i| *self.l(*i)).collect();
+            let h = Hs::new(0x22).fp(self.n(c.name)).fps(&us).fin();
+            self.exprs.push(h);
+        } else if let Some(a) = l.app {
+            let h = Hs::new(0x23).fp(self.e(a.f)).fp(self.e(a.arg)).fin();
+            self.exprs.push(h);
+        } else if let Some(x) = l.lam {
+            let h = Hs::new(0x24).fp(self.n(x.name)).fp(self.e(x.ty)).fp(self.e(x.body)).u(x.bi as u64).fin();
+            self.exprs.push(h);
+        } else if let Some(x) = l.forall_e {
+            let h = Hs::new(0x25).fp(self.n(x.name)).fp(self.e(x.ty)).fp(self.e(x.body)).u(x.bi as u64).fin();
+            self.exprs.push(h);
+        } else if let Some(x) = l.let_e {
+            let h = Hs::new(0x26).fp(self.n(x.name)).fp(self.e(x.ty)).fp(self.e(x.value)).fp(self.e(x.body)).u(x.nondep as u64).fin();
+            self.exprs.push(h);
+        } else if let Some(x) = l.proj {
+            let h = Hs::new(0x27).fp(self.n(x.type_name)).u(x.idx).fp(self.e(x.st)).fin();
+            self.exprs.push(h);
+        } else if let Some(s) = l.nat_val {
+            self.exprs.push(Hs::new(0x28).s(&s).fin());
+        } else if let Some(s) = l.str_val {
+            self.exprs.push(Hs::new(0x29).s(&s).fin());
+        } else if let Some(m) = l.mdata {
+            let h = Hs::new(0x2a).fp(self.e(m.expr)).s(&m.data.to_string()).fin();
+            self.exprs.push(h);
+        } else if let Some(m) = l.meta {
+            if self.meta.is_some() || self.line_no != 1 {
+                self.bad("the meta line must come first, once");
+            }
+            self.meta = Some(m);
+        } else if let Some(d) = l.axiom {
+            if d.is_unsafe {
+                self.bad("unsafe axiom");
+            }
+            let fp = self.stmt(d.name, &d.lps, d.ty);
+            self.entry(d.name, C_AXIOM, fp);
+        } else if let Some(d) = l.thm {
+            // A theorem's identity is its statement: the kernel has checked the proof, and any proof will do.
+            let _ = (self.e(d.value), self.ns(&d.all));
+            let fp = self.stmt(d.name, &d.lps, d.ty);
+            self.entry(d.name, C_THM, fp);
+        } else if let Some(d) = l.def {
+            let fp = Hs::new(0x41)
+                .fp(&self.stmt(d.name, &d.lps, d.ty))
+                .fp(self.e(d.value))
+                .s(&d.hints.to_string())
+                .s(&d.safety)
+                .fps(&self.ns(&d.all))
+                .fin();
+            self.entry(d.name, C_DEF, fp);
+        } else if let Some(d) = l.opaque {
+            let fp = Hs::new(0x42).fp(&self.stmt(d.name, &d.lps, d.ty)).fp(self.e(d.value)).u(d.is_unsafe as u64).fps(&self.ns(&d.all)).fin();
+            self.entry(d.name, C_OPAQUE, fp);
+        } else if let Some(d) = l.quot {
+            let fp = Hs::new(0x43).fp(&self.stmt(d.name, &d.lps, d.ty)).s(&d.kind).fin();
+            self.entry(d.name, C_QUOT, fp);
+        } else if let Some(d) = l.inductive {
+            // One fingerprint for the whole block; each member is that fingerprint plus its position.
+            let mut parts: Vec<Fp> = Vec::new();
+            for t in &d.types {
+                parts.push(
+                    Hs::new(0x45)
+                        .fp(&self.stmt(t.name, &t.lps, t.ty))
+                        .u(t.num_params)
+                        .u(t.num_indices)
+                        .fps(&self.ns(&t.all))
+                        .fps(&self.ns(&t.ctors))
+                        .u(t.num_nested)
+                        .u(t.is_rec as u64)
+                        .u(t.is_unsafe as u64)
+                        .u(t.is_reflexive as u64)
+                        .fin(),
+                );
+            }
+            for c in &d.ctors {
+                parts.push(
+                    Hs::new(0x46)
+                        .fp(&self.stmt(c.name, &c.lps, c.ty))
+                        .fp(self.n(c.induct))
+                        .u(c.cidx)
+                        .u(c.num_params)
+                        .u(c.num_fields)
+                        .u(c.is_unsafe as u64)
+                        .fin(),
+                );
+            }
+            for r in &d.recs {
+                let mut h = Hs::new(0x47)
+                    .fp(&self.stmt(r.name, &r.lps, r.ty))
+                    .fps(&self.ns(&r.all))
+                    .u(r.num_params)
+                    .u(r.num_indices)
+                    .u(r.num_motives)
+                    .u(r.num_minors)
+                    .u(r.k as u64)
+                    .u(r.is_unsafe as u64)
+                    .u(r.rules.len() as u64);
+                for rule in &r.rules {
+                    h = h.fp(self.n(rule.ctor)).u(rule.nfields).fp(self.e(rule.rhs));
+                }
+                parts.push(h.fin());
+            }
+            let block = Hs::new(0x44).u(d.types.len() as u64).u(d.ctors.len() as u64).u(d.recs.len() as u64).fps(&parts).fin();
+            let member = |class: u8, i: usize| Hs::new(0x48).fp(&block).u(class as u64).u(i as u64).fin();
+            for (i, t) in d.types.iter().enumerate() {
+                self.entry(t.name, C_IND, member(C_IND, i));
+            }
+            for (i, c) in d.ctors.iter().enumerate() {
+                self.entry(c.name, C_CTOR, member(C_CTOR, i));
+            }
+            for (i, r) in d.recs.iter().enumerate() {
+                self.entry(r.name, C_REC, member(C_REC, i));
+            }
+        }
+    }
+}
+
+fn max_rss(who: libc::c_int) -> u64 {
+    let mut ru: libc::rusage = unsafe { std::mem::zeroed() };
+    unsafe { libc::getrusage(who, &mut ru) };
+    let v = ru.ru_maxrss as u64;
+    if cfg!(target_os = "macos") {
+        v
+    } else {
+        v * 1024
+    }
+}
+
+fn file_blake3(p: &str) -> String {
+    let mut h = blake3::Hasher::new();
+    let mut f = File::open(p).unwrap_or_else(|e| die(format!("{}: {}", p, e)));
+    let mut buf = vec![0u8; 1 << 20];
+    loop {
+        let n = f.read(&mut buf).unwrap_or_else(|e| die(format!("{}: {}", p, e)));
+        if n == 0 {
+            break;
+        }
+        h.update(&buf[..n]);
+    }
+    hex(h.finalize().as_bytes())
+}
+
+/// Parse nanoda's verdict. Only "Checked N declarations with no [typechecker] errors" counts.
+fn nanoda_checked(stdout: &str) -> Option<u64> {
+    if stdout.contains("kipp") {
+        return None; // "skipping ..." / "Skipped ...": the kernel left an axiom out
+    }
+    let rest = stdout.split("Checked ").nth(1)?;
+    let (num, tail) = rest.split_once(' ')?;
+    if tail.starts_with("declarations with no errors") || tail.starts_with("declarations with no typechecker errors") {
+        num.parse().ok()
+    } else {
+        None
+    }
+}
+
+fn receipt(chunk_path: &str, out_prefix: &str, nanoda: Option<String>, threads: u32, stack_mb: Option<u64>) -> io::Result<()> {
+    let t0 = Instant::now();
+    let mut kernel = None;
+    if let Some(bin) = &nanoda {
+        // The kernel reads the chunk from a pipe fed by this process, so it sees exactly the bytes
+        // that are fingerprinted here. All axioms are let in: deciding which are legitimate is join's job.
+        let mut cfg = json!({
+            "use_stdin": true, "num_threads": threads,
+            "unsafe_permit_all_axioms": true, "unpermitted_axiom_hard_error": false,
+            "nat_extension": true, "string_extension": true, "print_success_message": true
+        });
+        if let Some(mb) = stack_mb {
+            cfg["stack_size_bytes"] = json!(mb * 1024 * 1024);
+        }
+        let cfg_path = format!("{}.kernel.json", out_prefix);
+        std::fs::write(&cfg_path, cfg.to_string())?;
+        let child = Command::new(bin).arg(&cfg_path).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit()).spawn()?;
+        kernel = Some((child, cfg));
+    }
+    let mut to_kernel = kernel.as_mut().map(|(c, _)| BufWriter::with_capacity(1 << 20, c.stdin.take().unwrap()));
+    let mut kernel_pipe_broken = false;
+
+    let mut c = Chunk::new();
+    let mut hasher = blake3::Hasher::new();
+    let mut reader = BufReader::with_capacity(1 << 24, File::open(chunk_path)?);
+    let mut buf: Vec<u8> = Vec::with_capacity(1 << 16);
+    let mut bytes = 0u64;
+    loop {
+        buf.clear();
+        let n = reader.read_until(b'\n', &mut buf)?;
+        if n == 0 {
+            break;
+        }
+        bytes += n as u64;
+        hasher.update(&buf);
+        if let Some(w) = to_kernel.as_mut() {
+            if !kernel_pipe_broken && w.write_all(&buf).is_err() {
+                kernel_pipe_broken = true; // the kernel quit early; its exit status will say why
+            }
+        }
+        let mut line = &buf[..];
+        while line.last() == Some(&b'\n') || line.last() == Some(&b'\r') {
+            line = &line[..line.len() - 1];
+        }
+        if line.is_empty() {
+            die(format!("line {}: empty line", c.line_no + 1));
+        }
+        c.line(line);
+    }
+    if let Some(mut w) = to_kernel.take() {
+        let _ = w.flush();
+        drop(w); // end of input for the kernel
+    }
+    let hash_secs = t0.elapsed().as_secs_f64();
+
+    let kernel_json = match kernel {
+        None => Value::Null,
+        Some((child, cfg)) => {
+            let out = child.wait_with_output()?;
+            let stdout = String::from_utf8_lossy(&out.stdout).to_string();
+            let checked = nanoda_checked(&stdout);
+            let ok = out.status.success() && !kernel_pipe_broken && checked == Some(c.entries.len() as u64);
+            json!({
+                "name": "nanoda", "binary_blake3": file_blake3(nanoda.as_ref().unwrap()), "config": cfg,
+                "exit": out.status.code(), "declarations_checked": checked, "ok": ok,
+                "seconds": t0.elapsed().as_secs_f64(), "peak_rss_bytes": max_rss(libc::RUSAGE_CHILDREN),
+                "message": stdout.chars().take(300).collect::<String>(),
+            })
+        }
+    };
+
+    let mut counts = [0u64; 9];
+    let mut w = BufWriter::new(File::create(format!("{}.bin", out_prefix))?);
+    for (nh, class, fp) in &c.entries {
+        counts[*class as usize] += 1;
+        w.write_all(nh)?;
+        w.write_all(&[*class])?;
+        w.write_all(fp)?;
+    }
+    w.flush()?;
+    let classes: serde_json::Map<String, Value> = (1..9).map(|i| (CLASS_NAMES[i].to_string(), json!(counts[i]))).collect();
+    let header = json!({
+        "format": "splitcheck-receipt/1",
+        "chunk": {"file": Path::new(chunk_path).file_name().map(|s| s.to_string_lossy().to_string()), "bytes": bytes, "lines": c.line_no, "blake3": hex(hasher.finalize().as_bytes())},
+        "export_meta": c.meta,
+        "entries": c.entries.len(), "classes": classes,
+        "primitives": {"names": c.names.len() - 1, "levels": c.levels.len() - 1, "exprs": c.exprs.len()},
+        "kernel": kernel_json,
+        "bookkeeper": {"hash_seconds": hash_secs, "peak_rss_bytes": max_rss(libc::RUSAGE_SELF)},
+    });
+    std::fs::write(format!("{}.json", out_prefix), serde_json::to_string_pretty(&header)?)?;
+    println!("{}", header);
+    if header["kernel"].is_object() && header["kernel"]["ok"] != json!(true) {
+        std::process::exit(1);
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------- join
+
+fn read_entries(path: &str, row: usize) -> Vec<u8> {
+    let b = std::fs::read(path).unwrap_or_else(|e| die(format!("{}: {}", path, e)));
+    if b.len() % row != 0 {
+        die(format!("{}: truncated", path));
+    }
+    b
+}
+
+fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str, targets: &[String], need_kernel: bool) -> io::Result<()> {
+    let permitted_h: HashMap<Fp, String> = permitted.iter().map(|n| (name_hash_of(n), n.clone())).collect();
+    let mut table: HashMap<Fp, (u8, Fp, u32)> = HashMap::new();
+    let mut reason: Option<String> = None;
+    let (mut stubs, mut repeats, mut kernel_secs, mut kernel_rss, mut checked_total, mut bytes_total) = (0u64, 0u64, 0f64, 0u64, 0u64, 0u64);
+    let mut axioms_used: Vec<String> = Vec::new();
+    let mut chunk_hashes: Vec<String> = Vec::new();
+
+    'chunks: for (ci, prefix) in prefixes.iter().enumerate() {
+        let ci = ci as u32;
+        let header: Value = serde_json::from_str(&std::fs::read_to_string(format!("{}.json", prefix))?)?;
+        if header["format"] != json!("splitcheck-receipt/1") {
+            reason = Some(format!("chunk {}: not a receipt", ci));
+            break;
+        }
+        let rows = read_entries(&format!("{}.bin", prefix), ENTRY);
+        if header["entries"].as_u64() != Some((rows.len() / ENTRY) as u64) {
+            reason = Some(format!("chunk {}: receipt header and entries disagree", ci));
+            break;
+        }
+        if need_kernel && (header["kernel"]["ok"] != json!(true) || header["kernel"]["declarations_checked"] != header["entries"]) {
+            reason = Some(format!("chunk {}: no kernel acceptance on record", ci));
+            break;
+        }
+        kernel_secs += header["kernel"]["seconds"].as_f64().unwrap_or(0.0);
+        kernel_rss = kernel_rss.max(header["kernel"]["peak_rss_bytes"].as_u64().unwrap_or(0));
+        checked_total += header["entries"].as_u64().unwrap_or(0);
+        bytes_total += header["chunk"]["bytes"].as_u64().unwrap_or(0);
+        chunk_hashes.push(header["chunk"]["blake3"].as_str().unwrap_or("").to_string());
+
+        // Decide on the whole chunk before letting any of it into the table.
+        let mut fresh: Vec<(Fp, u8, Fp)> = Vec::new();
+        let mut in_chunk: HashSet<Fp> = HashSet::new();
+        for r in rows.chunks(ENTRY) {
+            let name: Fp = r[0..32].try_into().unwrap();
+            let class = r[32];
+            let fp: Fp = r[33..65].try_into().unwrap();
+            if !in_chunk.insert(name) {
+                reason = Some(format!("chunk {}: name {} declared twice", ci, hex(&name[..8])));
+                break 'chunks;
+            }
+            let known = table.get(&name);
+            let verdict: Result<bool, String> = match (class, known) {
+                (C_AXIOM, _) if permitted_h.contains_key(&name) => match known {
+                    None => Ok(true),
+                    Some((C_AXIOM, f, _)) if *f == fp => Ok(false),
+                    Some(_) => Err("permitted axiom clashes with an earlier declaration of that name".into()),
+                },
+                // An axiom that is not on the permitted list must be the statement of an already proven theorem.
+                (C_AXIOM, Some((C_THM, f, home))) if *f == fp && *home < ci => {
+                    stubs += 1;
+                    Ok(false)
+                }
+                (C_AXIOM, Some((C_THM, _, _))) => Err("assumed statement differs from the theorem proved earlier".into()),
+                (C_AXIOM, _) => Err("axiom that is neither permitted nor the statement of an earlier proven theorem".into()),
+                (C_THM, None) => Ok(true),
+                (C_THM, Some((C_THM, f, _))) if *f == fp => Ok(false), // proved again: harmless
+                (C_THM, Some(_)) => Err("theorem clashes with an earlier declaration of that name".into()),
+                (C_DEF | C_OPAQUE | C_QUOT | C_IND | C_CTOR | C_REC, None) => Ok(true),
+                (C_DEF | C_OPAQUE | C_QUOT | C_IND | C_CTOR | C_REC, Some((c0, f, _))) if *c0 == class && *f == fp => {
+                    repeats += 1;
+                    Ok(false)
+                }
+                (C_DEF | C_OPAQUE | C_QUOT | C_IND | C_CTOR | C_REC, Some(_)) => Err("declaration differs from the earlier one of that name".into()),
+                _ => Err(format!("unknown class {}", class)),
+            };
+            match verdict {
+                Ok(true) => fresh.push((name, class, fp)),
+                Ok(false) => {}
+                Err(why) => {
+                    reason = Some(format!("chunk {}: {} (name hash {})", ci, why, hex(&name[..8])));
+                    break 'chunks;
+                }
+            }
+        }
+        for (name, class, fp) in fresh {
+            if class == C_AXIOM {
+                axioms_used.push(permitted_h[&name].clone());
+            }
+            table.insert(name, (class, fp, ci));
+        }
+    }
+
+    let mut counts = [0u64; 9];
+    let mut w = BufWriter::new(File::create(out)?);
+    for (name, (class, fp, home)) in &table {
+        counts[*class as usize] += 1;
+        w.write_all(name)?;
+        w.write_all(&[*class])?;
+        w.write_all(fp)?;
+        w.write_all(&home.to_le_bytes())?;
+    }
+    w.flush()?;
+    let mut target_rows = Vec::new();
+    let mut targets_ok = true;
+    for t in targets {
+        match table.get(&name_hash_of(t)) {
+            Some((class, fp, home)) => {
+                targets_ok &= *class == C_THM;
+                target_rows.push(json!({"name": t, "kind": CLASS_NAMES[*class as usize], "statement_fingerprint": hex(fp), "proved_in_chunk": home}));
+            }
+            None => {
+                targets_ok = false;
+                target_rows.push(json!({"name": t, "kind": null}));
+            }
+        }
+    }
+    axioms_used.sort();
+    let accepted = reason.is_none() && targets_ok;
+    let mut all = blake3::Hasher::new();
+    for h in &chunk_hashes {
+        all.update(h.as_bytes());
+    }
+    let classes: serde_json::Map<String, Value> = (1..9).map(|i| (CLASS_NAMES[i].to_string(), json!(counts[i]))).collect();
+    let report = json!({
+        "format": "splitcheck-table/1",
+        "verdict": if accepted { "accepted" } else { "rejected" },
+        "reason": reason.or(if targets_ok { None } else { Some("a target is missing or is not a proven theorem".to_string()) }),
+        "chunks": prefixes.len(), "chunks_digest": hex(all.finalize().as_bytes()),
+        "names": table.len(), "classes": classes,
+        "axioms": axioms_used, "permitted_axioms": permitted,
+        "assumed_statements_matched": stubs, "repeated_definitions_matched": repeats,
+        "kernel": {"required": need_kernel, "declarations_checked_in_all_chunks": checked_total, "seconds_summed": kernel_secs, "peak_rss_bytes_max": kernel_rss},
+        "chunk_bytes_total": bytes_total,
+        "targets": target_rows,
+    });
+    std::fs::write(report_path, serde_json::to_string_pretty(&report)?)?;
+    println!("{}", report);
+    if !accepted {
+        std::process::exit(1);
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------- compare
+
+fn load_table(path: &str) -> HashMap<Fp, (u8, Fp)> {
+    read_entries(path, ROW).chunks(ROW).map(|r| (r[0..32].try_into().unwrap(), (r[32], r[33..65].try_into().unwrap()))).collect()
+}
+
+fn compare(challenge: &str, solution: &str, targets: &[String], permitted: &[String], challenge_only: &[String]) -> io::Result<()> {
+    let (c, s) = (load_table(challenge), load_table(solution));
+    let permitted_h: HashSet<Fp> = permitted.iter().map(|n| name_hash_of(n)).collect();
+    let skip: HashSet<Fp> = challenge_only.iter().map(|n| name_hash_of(n)).collect();
+    let target_h: HashSet<Fp> = targets.iter().map(|n| name_hash_of(n)).collect();
+    let mut problems: Vec<String> = Vec::new();
+    let (mut same_defs, mut same_stmts) = (0u64, 0u64);
+    for (name, (class, fp)) in &c {
+        if skip.contains(name) {
+            continue; // e.g. sorryAx: the challenge states its theorems without proving them
+        }
+        match (*class, s.get(name)) {
+            (C_AXIOM, Some((C_AXIOM, f))) if f == fp && permitted_h.contains(name) => same_defs += 1,
+            (C_THM, Some((C_THM, f))) if f == fp => same_stmts += 1,
+            (C_DEF | C_OPAQUE | C_QUOT | C_IND | C_CTOR | C_REC, Some((c2, f))) if *c2 == *class && f == fp => same_defs += 1,
+            (_, None) if !target_h.contains(name) => {} // not used by the solution at all: nothing to disagree about
+            (_, other) => problems.push(format!("{} {}: solution has {}", CLASS_NAMES[*class as usize], hex(&name[..8]), other.map(|x| CLASS_NAMES[x.0 as usize]).unwrap_or("nothing"))),
+        }
+    }
+    let mut rows = Vec::new();
+    for t in targets {
+        let h = name_hash_of(t);
+        let ok = matches!((c.get(&h), s.get(&h)), (Some((C_THM, a)), Some((C_THM, b))) if a == b);
+        if !ok {
+            problems.push(format!("target {} is not a theorem with the same statement on both sides", t));
+        }
+        rows.push(json!({"name": t, "proved_with_challenge_statement": ok, "statement_fingerprint": s.get(&h).map(|x| hex(&x.1))}));
+    }
+    let ok = problems.is_empty();
+    let report = json!({
+        "format": "splitcheck-compare/1", "verdict": if ok { "accepted" } else { "rejected" },
+        "challenge_names": c.len(), "solution_names": s.len(),
+        "identical_definitions": same_defs, "identical_statements": same_stmts,
+        "targets": rows, "problems": problems.iter().take(50).collect::<Vec<_>>(), "problem_count": problems.len(),
+    });
+    println!("{}", serde_json::to_string_pretty(&report)?);
+    if !ok {
+        std::process::exit(1);
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------- main
+
+fn flag(args: &[String], name: &str) -> Option<String> {
+    args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
+}
+fn list(args: &[String], name: &str) -> Vec<String> {
+    flag(args, name).map(|s| s.split(',').filter(|x| !x.is_empty()).map(|x| x.to_string()).collect()).unwrap_or_default()
+}
+/// Arguments that are neither a flag nor a flag's value.
+fn positional(args: &[String], flags_with_value: &[&str], bare_flags: &[&str]) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        if flags_with_value.contains(&args[i].as_str()) {
+            i += 2;
+        } else if bare_flags.contains(&args[i].as_str()) {
+            i += 1;
+        } else {
+            out.push(args[i].clone());
+            i += 1;
+        }
+    }
+    out
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let usage = "usage:\n  bookkeeper receipt <chunk.ndjson> --out <prefix> [--nanoda <bin> --threads N --stack-mb M]\n  bookkeeper join --permitted a,b,c --out table.bin --report report.json [--targets x,y] [--no-kernel] <prefix>...\n  bookkeeper compare --challenge c.bin --solution s.bin --targets x,y --permitted a,b,c [--challenge-only sorryAx]\n  bookkeeper name-hash <Dotted.Name>";
+    let rest = if args.is_empty() { &args[..] } else { &args[1..] };
+    let r = match args.first().map(|s| s.as_str()) {
+        Some("receipt") => {
+            let pos = positional(rest, &["--out", "--nanoda", "--threads", "--stack-mb"], &[]);
+            if pos.len() != 1 {
+                die(usage.into());
+            }
+            let out = flag(rest, "--out").unwrap_or_else(|| die(usage.into()));
+            let threads = flag(rest, "--threads").and_then(|s| s.parse().ok()).unwrap_or(4);
+            receipt(&pos[0], &out, flag(rest, "--nanoda"), threads, flag(rest, "--stack-mb").and_then(|s| s.parse().ok()))
+        }
+        Some("join") => {
+            let pos = positional(rest, &["--permitted", "--out", "--report", "--targets"], &["--no-kernel"]);
+            let out = flag(rest, "--out").unwrap_or_else(|| die(usage.into()));
+            let report = flag(rest, "--report").unwrap_or_else(|| die(usage.into()));
+            join(&pos, &list(rest, "--permitted"), &out, &report, &list(rest, "--targets"), !rest.iter().any(|a| a == "--no-kernel"))
+        }
+        Some("compare") => {
+            let g = |n: &str| flag(rest, n).unwrap_or_else(|| die(usage.into()));
+            compare(&g("--challenge"), &g("--solution"), &list(rest, "--targets"), &list(rest, "--permitted"), &list(rest, "--challenge-only"))
+        }
+        Some("name-hash") if rest.len() == 1 => {
+            println!("{}", hex(&name_hash_of(&rest[0])));
+            Ok(())
+        }
+        _ => die(usage.into()),
+    };
+    if let Err(e) = r {
+        die(format!("{}", e));
+    }
+}
