@@ -18,7 +18,7 @@ on:
   push:
     branches: [poc/splitcheck]
     # notes and results alone start nothing
-    paths-ignore: ["poc/splitcheck/DRIP.md", "poc/splitcheck/scoreboard/**"]
+    paths-ignore: ["poc/splitcheck/DRIP.md", "poc/splitcheck/NOTEBOOK.md", "poc/splitcheck/notes/**", "poc/splitcheck/scoreboard/**"]
 
 permissions: { contents: read }
 

@@ -1,0 +1,227 @@
+# Notebook: what has been learned and designed, so it is not lost
+
+Written 2026-12-02, 20:00 UTC, at the owner's request, before the investigation of the last gap (section 9).
+`DRIP.md` is the running log (scoreboard, what ran when). This file is the memory of *ideas*: why each mechanism
+exists, the traps already stepped in, the measured laws, and the designs that are decided but not built, in enough
+detail to build them later without rediscovering anything. Keep it current when an idea changes.
+
+## 1. The goal, in one paragraph
+
+An intake pipeline for competemath/tengoku + emissary-archangel (theorems going tentative -> staging -> trusted)
+that **always eventually** processes and trusts outside Lean content that is safe and good, **whatever its shape or
+size**, on free GitHub runners (4 CPUs, 16 GB RAM, about 89 GB free disk in practice though only 14 GB is promised,
+6 hours a job, at least five different processor kinds). Passing Riemann or Fermat is not the goal; surviving any
+good library is. Nothing may depend on the authors' cooperation. Honest results only.
+
+## 2. Who is trusted
+
+| part | trusted? | why |
+|---|---|---|
+| the checker (nanoda, unmodified, pinned 7aa17cf) | yes | its "accepted" is the verdict |
+| Lean's own kernel | yes, as a second opinion | to run as its own pass (section 6, layer 1b) |
+| `bookkeeper` (receipts, join, compare) | yes | small Rust program; adds the chunks up |
+| artifact storage between jobs | yes, already | receipts sit there; so may frozen jobs |
+| splitter, exporter, hints pass, relay, compiler/elaborator, any proof-cutting tool | **no** | whatever they produce is checked afterwards; a mistake can only cause a refusal |
+
+Consequence used everywhere: **anything untrusted may be replaced, patched, parallelised or approximated freely.**
+The elaborator (the part of Lean that turns source text into terms) is untrusted. This is the key to section 9.
+
+## 3. The pipeline as built, stage by stage, with the traps
+
+**Source -> compiled files** (`lake build`). Compile ladder in `stress/run_case.py`: (1) under an address-space
+cap (`RLIMIT_AS`, 12 GB) so a hungry compile fails by itself instead of killing the runner; (2) again with Lean's
+kernel off (`weakLeanArgs = ["-Ddebug.skipKernelTC=true"]` appended to the lakefile; `compute 16`: 4.3 s/0.88 GB ->
+0.25 s/0.43 GB); (3) again with disk as memory (swap file). Large declarations need `set_option maxHeartbeats 0 in`
+(Lean's default work limit, 200,000 heartbeats = 2e8 small allocations, applies to its kernel too and is the same on
+every machine: "(kernel) deterministic timeout").
+
+**Compiled files -> exports** (`olean-export/`: lean4export at 483e011, patched). One process per module reads that
+module's own `.olean` (+ `.olean.server`, `.olean.private`) with `readModuleDataParts` and imports nothing: 50,839
+modules in 18-26 min at 1.04 GB. Traps: skip `partial` definitions (nanoda refuses them); print imports unescaped
+(a module named `«2d»`); the module system's public `.olean` already stores many theorems as axioms.
+
+**Exports -> tables** (`splitter ingest-modules`): names and levels interned globally, expressions offset per file;
+61.5 GB of Riemann export ingested in under 3 min.
+
+**Tables -> chunks** (`splitter plan/emit`). A chunk owns a range of declarations whole. Outside definitions,
+opaques, inductives, quot and permitted axioms are copied whole; outside **theorems travel as statements only**
+(axiom "stubs"). Duplicate expressions inside a chunk must be merged (nanoda refuses duplicates). Forward references
+are skipped. `--whole NAMES` carries named theorems with their proofs; `follow_head` follows a carried proof's head.
+
+**Chunk -> receipt** (`bookkeeper receipt`): feeds the chunk to nanoda on stdin and fingerprints the same bytes
+(BLAKE3 Merkle hash per declaration). **Fingerprints must ignore bound-variable names, binder info and `letE`'s
+`nondep` flag**: lean4export merges expressions that differ only in those, so they depend on export order (17% of
+names differed between two export routes before this was fixed). Receipt = header (`entries_blake3`, kernel verdict,
+`binary_blake3`) + 65-byte entries (name hash, class, fingerprint).
+
+**The ladder for one chunk** (`pipeline.py chunks`), and the three ways a kernel run ends without a verdict:
+- *refused* (exit 101): the kernel wanted another theorem's proof. Fix: the **hints pass** (`hints/patch_nanoda.py`,
+  an untrusted patched nanoda, `NANODA_HINTS=1`) prints `HINT name` for every axiom the kernel tried to unfold and
+  does not stop at the first refusal; re-cut with `--whole`; repeat (up to 12 rounds); then depth ladder 0,2,4.
+  "Carry proofs N levels deep" alone is wrong: the depth needed has no bound (`unfold 4` needed 5).
+- *stack overflow* on deep terms: stack 256 MB -> 1 GB -> 8 GB on one thread. (The old nanoda pin 3a24072 had 16 MB
+  compiled in; upstream since 79c9abe takes `stack_size_bytes`.)
+- *memory*: one thread (four heavy declarations at once was the real cause on Riemann chunk 34: 11.25 GB with one
+  thread on the old kernel, 3.06 GB on the new) -> halve the range -> disk as memory.
+Mistaking one ending for another wastes hours (I halved for a stack overflow once).
+
+**Receipts -> table** (`bookkeeper join`): an axiom must be on the permitted list, or be the statement of a theorem
+proved in an **earlier** chunk with the same fingerprint; repeated definitions must be identical; a name may be
+declared once per chunk. Output: `table_digest` (one digest of the whole accepted library). `compare` matches a
+solution against a challenge (statements identical). `gather` takes **accepted receipts only** and searches
+artifact folders recursively (a failed attempt once overwrote an accepted receipt of the same name; a single
+artifact unpacks without its subfolder).
+
+**Not yet in the join**: which axioms each theorem rests on (what `axiom_scan.py` gives the nightly check). Needed
+before the split route can replace `independent-check`.
+
+## 4. Relay: freezing a running job and thawing it on the next runner (`relay.py`, `poc-relay-case.yml`)
+
+What it is: CRIU (v4.3.1, built from source at 3ce556b) dumps the whole process tree of any command; the state
+directory travels as a zstd tar artifact; the next leg restores it. Passed: `spin 1000000` (30 s legs) and
+`compute 20` (45 s legs), both with the **same table digest** as the uninterrupted run, across Intel and AMD.
+
+Everything that had to be right:
+- The job's processes get **high process numbers** (`/proc/sys/kernel/ns_last_pid` set to 400000 before start, and
+  to 400000 + 20000 x (legs + 1) before each thaw) so a fresh machine has them free and later children do not collide.
+- A tiny shell wrapper is frozen with the job and writes its exit code to a file; the watcher cannot `wait` on a
+  thawed process (`--restore-detached`).
+- stdin from /dev/null, stdout to a file inside the state directory; **everything the job touches lives under the
+  state directory** or is identical on every runner (the system image, an installed Lean toolchain). The exporter
+  build and the tools are carried; elan toolchains are reinstalled each leg (same bytes, same paths) **before** the
+  thaw, because a download inside the frozen tree would hold a network socket.
+- `UV_USE_IO_URING=0` (CRIU cannot dump io_uring), `--manage-cgroups=ignore`, `--timeout 3600`, `--file-locks`,
+  `--ghost-limit 1G`. Ubuntu 26.04 has no `libnet1` package: install the same `-dev` packages in every leg.
+- **Runners have different processors** (seen: Xeon 8573C, Xeon 6973P-C, EPYC 7763, EPYC 9V74, EPYC 9V45). CRIU
+  refuses another kind by default (saved processor state has another layout; "xsave size mismatch"). Answer:
+  (a) start the job processor-neutral: `GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX512F,...,-RTM,-HLE,...` (without `-RTM`
+  a job frozen on Intel died on AMD: the C library had picked RTM string routines; a process seen in state "I" is
+  one writing a core dump), and blake3 built with `no_avx512` in the bookkeeper; (b) cross with `--cpu-cap=none`
+  **only while the job says it may** (file `$RELAY_CROSSABLE`: yes during compile/export, **never during the
+  kernel check**, so the trusted stage stays on one processor kind); (c) a crossing that is refused, dies or ends in
+  failure is **rolled back** (its state is not uploaded; `relay-<case>-avoid-*` records that processor kind);
+  (d) only refusals on the same kind count toward "lost". Waiting for a same-kind machine costs a short leg each.
+- Swap is machine state, not process state: the thawing machine re-creates as much as the freezing one had.
+- A leg killed by the 6-hour limit uploads nothing; the next leg starts from the previous frozen state.
+- Not yet tried: 5-hour legs end to end, a freeze while pages are actually on disk, continuing past the end of one
+  workflow run (re-dispatch), frozen states of tens of GB.
+- **Disk arithmetic**: swap S and the frozen copy (up to 16 + S GB) share ~89 GB, on both machines => ceiling of
+  roughly 45-50 GB of live memory for one indivisible job (S ~ 36 GB; `RELAY_SWAP_GB`).
+
+## 5. Measured laws (the numbers to reason with)
+
+- Checker memory does not track chunk size (same-size chunks: 1.4 to 7 GB). It tracks the hardest declaration.
+- For a kernel computation, memory grows **linearly with the number of steps** in both Lean's kernel and nanoda
+  (`spin`: 0.19 / 0.7 / 4.9 GB at 1e4 / 1e5 / 1e6 steps; `compute`: 0.45 / 5.1 GB at 2^16 / 2^20). Neither kernel
+  gives memory back during one declaration.
+- Running from swap is **50-200 times slower** (compute 22: 2.4 h to burn the 2e8-allocation limit that compute 20
+  stays under in 43 s). Consistent with ~6,400 random reads/s on the runner's disk.
+- For anything that is not one hard declaration, **the compiler is the wall, not the checker**: `bigproof 100000`
+  compiles 61 min, checks 19 s; `fanin 100000` 121 min vs 33 s; `modules 10000` 72 min vs 19 s; `width 1000000`
+  12 min vs 43 s. Elaboration of one big term is superlinear: 2 s, 60 s, 3,672 s for 1e3, 1e4, 1e5 parts (x29, x61
+  per tenfold), so 1e6 is 60-130 h if memory allows; at 16 GB it died after 11 min.
+- Frozen states compress 3-13 times with zstd.
+- Real records: Riemann 54 chunks, 1,484,733 names, 6.4 kernel-hours, digest 622756aa… (old kernel; clean rerun
+  owed). Tengoku tree 36 chunks, 1,903,201 names, digest 0958fec6…7c55 on one kernel version. Stress grid 47 of 51.
+- nanoda 7aa17cf vs 3a24072: far lighter (3.06 vs 11.25 GB on the dense Riemann spot), configurable stack, and it
+  finishes the five theorems PR 1030 exempts (confirmed in PR 1030's own shard setup: 190-279 s, <= 6.9 GB).
+
+## 6. Decided designs not yet built (enough detail to build them)
+
+**Layer 1b: Lean's own kernel as a separate pass.** Compile with the kernel off as the normal route, then run
+both kernels over the compiled result as separate, resumable jobs; nothing trusted until both accept; bind each pass
+to the compiled files by digest. Candidate tool: lean4checker (replays a module's declarations through Lean's
+kernel), one module per job or per chunk; same relay/cut machinery for a hard declaration. Open: its memory when a
+module imports a huge closure.
+
+**Layer 2: compressed memory, compressed frozen state.** (a) zram swap (compressed, in RAM) in front of the disk
+swap: at 3-4x, 12 GB of RAM holds 36-48 GB and avoids the disk's read limit; (b) never write the frozen job
+uncompressed: CRIU `--stream` with criu-image-streamer piped into zstd, or dump onto a compressed filesystem;
+(c) then S ~ 60 GB of disk swap + ~40 GB in zram + compressed image (~M/4) fits: ceiling ~100 GB. (d) CRIU
+`--lazy-pages` (pages fetched on demand from a page server) is a possible route to memory that lives elsewhere.
+
+**Layer 3: cut one long kernel computation into lemmas** (the check stage's real fix). Goal: replace one theorem
+whose check is one huge evaluation by many lemmas, each cheap, plus a short proof of the same statement that chains
+them; an untrusted tool makes the lemmas, the unmodified checker checks each in its own chunk.
+- Trap: a lemma `t_i = t_j` between two *closed* intermediate terms proved by `rfl` does NOT bound the work: the
+  kernel reduces both sides to the end.
+- What works: lemmas with a **free variable**, e.g. `∀ m b, spin (m + 100000) b = spin m (flip b)`: the kernel
+  runs 100,000 steps and stops at the stuck `spin m …`. The main proof is `Eq.trans` over 100 instances; matching
+  `9800000 + 100000` with `9900000` is literal arithmetic, and the kernel compares arguments before unfolding when
+  both sides have the same head. This needs the loop's shape, so it is not generic.
+- Generic route: a **proof-producing evaluator**: instead of asking the kernel to evaluate, emit the evaluation as
+  explicit rewrite steps (equation lemmas + congruence + `Eq.trans`), grouped N steps to a lemma. Proof size is
+  linear in steps and cuttable anywhere. Cost: it is the "weeks" program; subcomputations with normal-form results
+  (`g x = v`, then `f v = w`) are the natural cut points.
+- Entry point in the pipeline: the hints pass already names declarations that are heavy; with the kernel off at
+  compile the environment exists, so the tool can run as a Lean metaprogram over it and emit replacement proofs
+  (same statement, so join and compare are unaffected).
+
+**Layer 4: cut one enormous proof term into lemmas** (mechanical). Pick closed subterms of the proof of about N
+nodes, make each an auxiliary theorem (`aux_k : P_k := subterm`), replace it by the constant. The statements `P_k`
+come from an untrusted type inferencer (a patched nanoda can print them); a wrong one is refused. Subterms with
+loose bound variables are closed by abstracting over them. Lean does the same thing itself (`_proof_1` lemmas).
+
+**S8 (the real pipeline).** Stall map is in DRIP.md. Design rules: no step loads a whole library or tree in one
+process; a unit that cannot be done now stays pending with a next step and never takes its importers with it;
+progress outlives any job and any artifact's lifetime. First target: emissary's closure/export (imports the union
+of its batch) replaced by per-module reading.
+
+## 7. Side track: PR 1030 on the newer checker
+
+Two commits on top of 1030's head 86d31b6, local in the session scratchpad (`pr1030/tengoku`, branch
+`feat/independent-check-shards-nanoda-upstream`): A = pin 7aa17cf + `stack_size_bytes` 1 GiB in `nanoda_config` +
+`nanoda.patch` re-made (watcher thread only, sha256 84c6f2a4…); B = exempt list emptied (mechanism kept).
+Trial branch `trial/nanoda-7aa17cf-b` on competemath/tengoku. Four shards holding the five theorems pass; full run
+46947854762. Then: one PR into 1030's branch, never merged by me; needs the second code owner
+(`mikaelbashir14096545` owns `.github/` and `scripts/ci/`); delete the trial branch; 1030's description becomes
+stale (old stack patch, five exemptions) and needs new wording.
+
+## 8. GitHub Actions traps
+
+Job-level `always()` makes a job uncancellable (use `!cancelled()`). Artifact names and paths cannot contain `:`.
+A single artifact matched by pattern unpacks without a subfolder. Runs can take minutes to appear in listings
+(`--workflow` listing is more reliable than `--branch`). Results saved only at the end of a long job get lost: one
+job per chunk. `paths-ignore` keeps notes from starting runs. Matrix with `max-parallel: 1` gives sequential legs;
+a reusable workflow per case gives parallel cases with sequential legs. Organisation limit: 20 runners, shared with
+the merge queue. On the Mac: never run sized cases locally, never `pkill` watchers, no foreground sleeps.
+
+## 9. The last gap, and the hunt
+
+**The gap.** One declaration that is enormous for Lean's *elaborator* (the step from source text to terms). The
+checker side is covered by layers 2-4; the compile side is not: elaboration of one declaration is one indivisible
+process whose memory and (superlinear) time have no bound. `bigproof 1000000` is the generated instance. The real
+instance already exists: flt-anthropic's four "toobig" modules (over 14 GB at the source build), which took 86
+modules and the final theorem with them. Relay removes the time wall only if time is linear; at x60-x130 per
+tenfold, ten times bigger means a year. So only **cutting** answers it for the long run.
+
+**Ideas to test, in the order I believe in them (written before any of it is verified):**
+1. *The elaborator is untrusted, so the source may be transformed.* Divide-and-conquer elaboration: replace a
+   large syntactic sub-part of the declaration by a placeholder that elaborates instantly and **records what was
+   expected there** (local context + expected type); elaborate each recorded sub-part as its own auxiliary lemma in
+   its own process (recursively, in parallel on several runners); the final declaration is the skeleton with the
+   lemmas plugged in. Same statement, different proof; every cut is validated by the elaborator and then by the
+   kernels, so a bad cut can only fail. Natural cut points: tactic-sequence boundaries (the goal state after a
+   prefix is a complete description: all earlier `have`s become hypotheses, statements only), bullets/cases
+   (independent goals), and term sub-parts with a closed expected type (`⟨a, b⟩`, arguments). Where the expected
+   type still has unknowns (elaboration-order dependencies), do not cut there; cut coarser.
+2. *If even reading the declaration does not fit*: find candidate cut regions at the text level (balanced
+   brackets, `by` blocks, indentation) with a streaming scan, try them, keep the cuts Lean accepts.
+3. *A module that is too big as a whole* (many declarations) is cuttable at command boundaries, or simply frozen
+   between commands by the relay. First find out which of the two the flt modules are.
+4. *Indivisible steps inside elaboration* (one `decide`, one `simp` call): replace the tactic's implementation by a
+   cheap one that defers to the kernel (as `decide +kernel` does) and let layer 3 handle it; otherwise layer 2.
+5. *Memory that lives elsewhere*: tiered memory (RAM, compressed RAM, disk, remote), e.g. CRIU lazy pages or
+   userfaultfd, for the residue that cannot be cut. Cold pages must stay cold for this to be usable.
+6. *Proof terms from anywhere*: the pipeline only needs the **statement** from the source (cheap to elaborate);
+   the proof may come from the source's own elaboration, a published export, or any other producer. Optional fast
+   path only; never a requirement on authors.
+7. Escape hatch outside the free-runner rule: a paid large runner for the rare residue. Owner's call, not a design.
+
+**Prior art to read:** Coq's `.vos/.vok` (statements compiled first, proofs checked later, in parallel), Coq's
+`abstract` tactic and asynchronous proofs, Isabelle's forked proofs, Lean's own asynchronous theorem bodies and
+tactic-level incremental snapshots, Mathlib's `extract_goal`, CRIU lazy pages / remote memory systems.
+
+**What would count as an answer:** a scoreboard scenario in which `bigproof` passes at 1e6 and 1e7 with time
+roughly linear in size and bounded memory per job; the same tool run unmodified on a real "toobig" module; and a
+written account of what it cannot cut and why.

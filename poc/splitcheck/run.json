@@ -6,23 +6,7 @@
   },
   "relay": {
     "cross": "try",
-    "cases": [
-      {
-        "case": "compute:22",
-        "leg_seconds": 7200,
-        "legs": 40
-      },
-      {
-        "case": "spin:10000000",
-        "leg_seconds": 7200,
-        "legs": 40
-      },
-      {
-        "case": "compute:24",
-        "leg_seconds": 7200,
-        "legs": 40
-      }
-    ]
+    "cases": []
   },
   "tree": false,
   "tree_target_nodes": 20000000,
