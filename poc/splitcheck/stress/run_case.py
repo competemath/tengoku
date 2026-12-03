@@ -253,7 +253,7 @@ def second_kernel(result, proj, lake, lake_env, args, left):
 #      is declared in it (the bookkeeper's reference check). With both tables closed, everything a target's
 #      statement reaches is the original's own constant, unchanged; whatever else the copy declares (stepper
 #      pieces, equation lemmas and helpers Lean makes on demand) cannot change what the statement means.
-#      (Until 12-03 14:45 the rung used `--solution-closed-over-challenge` instead; it refused Lean's on-demand
+#      (Until 12-03 14:37 the rung used `--solution-closed-over-challenge` instead; it refused Lean's on-demand
 #      helper `spin.match_1.splitter`, a definition. Table 3 is still built and checked, but no longer used.)
 # The case passes only if the solution's and the stepper library's joins accepted (unmodified checker), the
 # challenge's join accepted with its reference check, and the compare accepted. The challenge side alone never

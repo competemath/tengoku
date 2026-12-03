@@ -373,10 +373,12 @@ struct Chunk {
     meta: Option<Value>,
     /// `inspect` only: names whose parts are printed as they go by.
     watch: HashSet<Fp>,
-    /// Every constant name the chunk refers to: in expressions (`const`, a projection's structure) and in
-    /// declarations (`all` of a block, an inductive's constructors, a constructor's inductive, a recursor rule's
-    /// constructor). A chunk is closed when each of them is also declared in it (`seen`).
-    refs: HashSet<Fp>,
+    /// Every constant name the chunk refers to, by role: [0] in expressions (`const`, a projection's structure);
+    /// [1] in inductive blocks (a type's `all` and constructors, a constructor's inductive, a recursor's `all` and
+    /// rule constructors); [2] in the `all` list of a definition, theorem or opaque (the other members of a
+    /// mutual block: names only, which the kernel does not use to check or reduce anything). A chunk is closed
+    /// when each name of roles 0 and 1 is also declared in it (`seen`); role 2 is reported, not required.
+    refs: [HashSet<Fp>; 3],
 }
 
 fn parse_uint(b: &[u8], pos: &mut usize) -> Option<u64> {
@@ -433,18 +435,18 @@ impl Chunk {
             line_no: 0,
             meta: None,
             watch: HashSet::new(),
-            refs: HashSet::new(),
+            refs: [HashSet::new(), HashSet::new(), HashSet::new()],
         }
     }
-    fn refer(&mut self, names: &[u32]) {
+    fn refer(&mut self, role: usize, names: &[u32]) {
         for i in names {
             let h = *self.n(*i);
-            self.refs.insert(h);
+            self.refs[role].insert(h);
         }
     }
-    /// Names the chunk refers to but does not declare, in hash order.
-    fn unresolved(&self) -> Vec<Fp> {
-        let mut v: Vec<Fp> = self.refs.iter().filter(|h| !self.seen.contains(*h)).copied().collect();
+    /// Names of one role the chunk refers to but does not declare, in hash order.
+    fn unresolved(&self, role: usize) -> Vec<Fp> {
+        let mut v: Vec<Fp> = self.refs[role].iter().filter(|h| !self.seen.contains(*h)).copied().collect();
         v.sort();
         v
     }
@@ -555,7 +557,7 @@ impl Chunk {
             let us: Vec<Fp> = c.us.iter().map(|i| *self.l(*i)).collect();
             let h = Hs::new(0x22).fp(self.n(c.name)).fps(&us).fin();
             self.exprs.push(h);
-            self.refer(&[c.name]);
+            self.refer(0, &[c.name]);
         } else if let Some(a) = l.app {
             let h = Hs::new(0x23).fp(self.e(a.f)).fp(self.e(a.arg)).fin();
             self.exprs.push(h);
@@ -578,7 +580,7 @@ impl Chunk {
         } else if let Some(x) = l.proj {
             let h = Hs::new(0x27).fp(self.n(x.type_name)).u(x.idx).fp(self.e(x.st)).fin();
             self.exprs.push(h);
-            self.refer(&[x.type_name]);
+            self.refer(0, &[x.type_name]);
         } else if let Some(s) = l.nat_val {
             self.exprs.push(Hs::new(0x28).s(&s).fin());
         } else if let Some(s) = l.str_val {
@@ -600,7 +602,7 @@ impl Chunk {
         } else if let Some(d) = l.thm {
             // A theorem's identity is its statement: the kernel has checked the proof, and any proof will do.
             let _ = (self.e(d.value), self.ns(&d.all));
-            self.refer(&d.all);
+            self.refer(2, &d.all);
             self.note(d.name, "thm", &d.lps, d.ty, Some(d.value), String::new());
             let fp = self.stmt(d.name, &d.lps, d.ty);
             self.entry(d.name, C_THM, fp);
@@ -614,11 +616,11 @@ impl Chunk {
                 .fps(&self.ns(&d.all))
                 .fin();
             self.entry(d.name, C_DEF, fp);
-            self.refer(&d.all);
+            self.refer(2, &d.all);
         } else if let Some(d) = l.opaque {
             let fp = Hs::new(0x42).fp(&self.stmt(d.name, &d.lps, d.ty)).fp(self.e(d.value)).u(d.is_unsafe as u64).fps(&self.ns(&d.all)).fin();
             self.entry(d.name, C_OPAQUE, fp);
-            self.refer(&d.all);
+            self.refer(2, &d.all);
         } else if let Some(d) = l.quot {
             let fp = Hs::new(0x43).fp(&self.stmt(d.name, &d.lps, d.ty)).s(&d.kind).fin();
             self.entry(d.name, C_QUOT, fp);
@@ -669,16 +671,16 @@ impl Chunk {
                 parts.push(h.fin());
             }
             for t in &d.types {
-                self.refer(&t.all);
-                self.refer(&t.ctors);
+                self.refer(1, &t.all);
+                self.refer(1, &t.ctors);
             }
             for c in &d.ctors {
-                self.refer(&[c.induct]);
+                self.refer(1, &[c.induct]);
             }
             for r in &d.recs {
-                self.refer(&r.all);
+                self.refer(1, &r.all);
                 for rule in &r.rules {
-                    self.refer(&[rule.ctor]);
+                    self.refer(1, &[rule.ctor]);
                 }
             }
             let block = Hs::new(0x44).u(d.types.len() as u64).u(d.ctors.len() as u64).u(d.recs.len() as u64).fps(&parts).fin();
@@ -818,7 +820,9 @@ fn receipt(chunk_path: &str, out_prefix: &str, nanoda: Option<String>, threads: 
     }
     w.flush()?;
     let classes: serde_json::Map<String, Value> = (1..9).map(|i| (CLASS_NAMES[i].to_string(), json!(counts[i]))).collect();
-    let unresolved = c.unresolved();
+    let un: Vec<Vec<Fp>> = (0..3).map(|r| c.unresolved(r)).collect();
+    let required: Vec<&Fp> = un[0].iter().chain(un[1].iter()).collect();
+    let first = |v: &[Fp]| v.iter().take(10).map(|h| hex(h)).collect::<Vec<_>>();
     let header = json!({
         "format": "splitcheck-receipt/1",
         "chunk": {"file": Path::new(chunk_path).file_name().map(|s| s.to_string_lossy().to_string()), "bytes": bytes, "lines": c.line_no, "blake3": hex(hasher.finalize().as_bytes())},
@@ -828,7 +832,12 @@ fn receipt(chunk_path: &str, out_prefix: &str, nanoda: Option<String>, threads: 
         "primitives": {"names": c.names.len() - 1, "levels": c.levels.len() - 1, "exprs": c.exprs.len()},
         "kernel": kernel_json,
         // closedness, for joins without a kernel (`join --no-kernel` refuses a chunk with any unresolved name)
-        "references": {"names": c.refs.len(), "unresolved": unresolved.len(), "unresolved_first": unresolved.iter().take(10).map(|h| hex(&h[..8])).collect::<Vec<_>>()},
+        "references": {
+            "names": c.refs.iter().map(|r| r.len()).sum::<usize>(),
+            "unresolved": required.len(), "unresolved_first": required.iter().take(10).map(|h| hex(&h[..8])).collect::<Vec<_>>(),
+            "unresolved_by_role": {"expressions": first(&un[0]), "inductive_blocks": first(&un[1]), "mutual_lists": first(&un[2])},
+            "unresolved_counts": [un[0].len(), un[1].len(), un[2].len()],
+        },
         "bookkeeper": {"hash_seconds": hash_secs, "peak_rss_bytes": max_rss(libc::RUSAGE_SELF)},
     });
     std::fs::write(format!("{}.json", out_prefix), serde_json::to_string_pretty(&header)?)?;
@@ -882,8 +891,10 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
             reason = Some(format!("chunk {}: no kernel acceptance on record", ci));
             break;
         }
-        // Without a kernel nothing else makes the table closed (every name a declaration refers to is in it), and
-        // `compare` relies on closed tables. A kernel that accepted the chunk has resolved every reference itself.
+        // Without a kernel nothing else makes the table closed (every name an expression or an inductive block refers
+        // to is in it), and `compare` relies on closed tables. A kernel that accepted the chunk has resolved every
+        // reference it uses itself. Mutual-block lists of definitions and theorems are reported, not required (see
+        // `Chunk::refs`): they name partners, not meaning, and lean4export leaves out partners nothing uses.
         if !need_kernel && header["references"]["unresolved"] != json!(0) {
             reason = Some(match header["references"]["unresolved"].as_u64() {
                 Some(n) => format!("chunk {}: refers to {} name(s) it does not declare (first: {})", ci, n, header["references"]["unresolved_first"]),
