@@ -66,11 +66,35 @@ def add_zram(work, size_gb=96):
     if not dev or run(["sudo", "mkswap", dev]).returncode != 0 or run(["sudo", "swapon", "-p", "100", dev]).returncode != 0:
         return 0
     open(os.path.join(work, "zram"), "w").write(dev)
+    _zram_sampler(work)
     return size_gb
 
 
+_zram_peak = {}
+
+
+def _zram_sampler(work, every=10):
+    """Keep the largest reading of the compressed memory while the job runs (read only at the end, it shows what
+    is left after the checker has exited, not what it needed)."""
+    import threading
+
+    def loop():
+        while True:
+            now = zram_now(work)
+            if now and now["stored_bytes"] > _zram_peak.get("stored_bytes", -1):
+                _zram_peak.clear()
+                _zram_peak.update(now)
+            time.sleep(every)
+    threading.Thread(target=loop, daemon=True).start()
+
+
 def zram_stats(work):
-    """How much went into the compressed memory and what it took: bytes of pages stored, bytes they occupy."""
+    """The peak while the job ran (stored, compressed, held, ratio at that moment) and the reading now."""
+    return {"peak": dict(_zram_peak) or None, "at_end": zram_now(work)}
+
+
+def zram_now(work):
+    """How much is in the compressed memory now: bytes of pages stored, bytes they occupy."""
     try:
         dev = open(os.path.join(work, "zram")).read().strip()
         out = subprocess.run(["zramctl", "--bytes", "--noheadings", "--output", "DATA,COMPR,TOTAL", dev], capture_output=True, text=True).stdout.split()

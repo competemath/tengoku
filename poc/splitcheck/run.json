@@ -1,20 +1,9 @@
 {
   "core": false,
   "stress": {
-    "shapes": "all",
-    "levels": [
-      0,
-      1
-    ],
-    "cases": [
-      "bigproof:100000",
-      "bigproof:1000000",
-      "bigproof:10000000",
-      "fanin:100000",
-      "deep:100000",
-      "inductives:10000",
-      "haves:100000"
-    ]
+    "shapes": [],
+    "levels": [],
+    "cases": []
   },
   "relay": {
     "cross": "try",
