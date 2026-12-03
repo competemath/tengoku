@@ -420,6 +420,10 @@ def check_detail(w):
         "endings": {e: sum(1 for r in rows for t in r["tries"] if t.get("ended") == e) for e in ("accepted", "refused", "stack", "memory")},
         "kernel_peak_rss_bytes": max([k.get("peak_rss_bytes", 0) for k in kernel] or [0]),
         "chunk_bytes": sum((r["tries"][-1].get("emit") or {}).get("bytes", 0) for r in rows if r["tries"]),
+        # the bookkeeper's reference check, summed over the last try of each chunk: [expressions, inductive blocks,
+        # mutual-block lists] (only the first two must be 0 for a join without a checker)
+        "unresolved_references": [sum(((r["tries"][-1].get("receipt") or {}).get("references") or {}).get("unresolved_counts", [0, 0, 0])[i] for r in rows if r["tries"]) for i in range(3)],
+        "unresolved_in_mutual_lists": sorted({h for r in rows if r["tries"] for h in ((((r["tries"][-1].get("receipt") or {}).get("references") or {}).get("unresolved_by_role") or {}).get("mutual_lists") or [])})[:10],
     }
 
 
