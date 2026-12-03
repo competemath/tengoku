@@ -261,6 +261,13 @@ one go**, on one commit, to show nothing rotted on the way. Tell the owner the m
    frozen and carried on by the relay. Then the final rerun is just "every grid case", with no per-case settings.
 3. Relay: freeze on a timer too (say every 60-90 min), keeping the last good frozen state, so a leg that dies loses
    at most that much instead of everything. Same class as the memory guard: no single failure may cost the job.
+   Lower now that the memory guard removed the one cause of dead legs seen so far; do it if another leg dies.
+   Design (12-03 18:55): split the leg into timed steps (a job's processes outlive a step); at each, stop the job
+   (`criu dump --leave-stopped`), pack its files *while it is stopped* (a job left running while its files are
+   packed gives a frozen image and files from two moments: a thaw would refuse the changed file sizes, or worse,
+   repeat work), upload with `overwrite: true` under the same leg number, then let it go on. Skip a checkpoint when
+   the disk cannot hold image + pack (big `bigfile` states), and say so in the note. Freezes measured today: 0.1-1 s
+   for 1-2.4 GB.
 4. Emissary PR (own-memory watchdog + frugal fallback); `memguard.py` is the same idea and may replace its watchdog.
 
 (as of 12-03 15:36)
