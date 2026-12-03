@@ -10,9 +10,9 @@
     "cases": []
   },
   "probe": {
-    "repo": "https://github.com/anthropics/fermats-last-theorem",
-    "commit": "aa2d8b34692b16c70f699536de0d8e75b9a3e9ef",
-    "targets": "Definitions.Def_WeierstrassCurve_DivPolyMulFormula"
+    "repo": "",
+    "commit": "",
+    "targets": ""
   },
   "tree": false,
   "tree_target_nodes": 20000000,

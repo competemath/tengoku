@@ -36,15 +36,15 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 
 ## In flight
 
-(as of 12-02 17:25)
-- Run 46927630783: `compute 22`, `compute 24`, `spin 10000000` with a memory cap and disk as memory (running since 16:41).
-- Run 46938783106 (bc638b6): relay on `bigproof 1000000` in 4.5-hour legs (up to 40). Its `compute 20` half has passed.
-- **The hunt (owner, 12-02 20:00): all effort on the last gap, one declaration too big for Lean's elaborator; plan in NOTEBOOK.md section 9.**
-- Next run: `frugal` job, one file of 1e5 / 1e6 / 1e7 theorems, stock lean under 14 GB against the frugal front end.
-- Run for 208b037: extremes of the compile side (`haves` 1e3-1e6, `bigfile` 1e6 and 1e7, `width` 1e7; grid is now 60 cases, scenarios v4) and the probe of two of Fermat's largest files.
-- Two background agents: prior art (web), and Lean internals with a prototype of cutting one declaration.
-- Run for b413624: relay on `compute 22`, `spin 10000000`, `compute 24` with the kernel-off compile rung, 2-hour legs.
-- competemath/tengoku#1049 (the checker change, stacked on PR 1030) is open and waits for the second code owner's review.
+(as of 12-03 08:25)
+- Probe (run for f4cdd9b6): `Definitions.Def_WeierstrassCurve_DivPolyMulFormula` of Fermat, the module emissary's watchdog
+  kept killing: total against own memory. About 4 h. If own memory is small, open the emissary pull request with the patch
+  in `emissary-fix/` (both memory guards count own memory).
+- Relay (run 46952714955): `compute 24`, `spin 10000000`; (run 46992826611): `modules 100000`, second 4.5-hour leg.
+- To restart: the helper's work on one enormous term in bounded memory (lost in the session restart), and the cause of
+  the 47-59 KB difference between the frugal front end's output and stock lean's on Fermat's files.
+- Waiting on the owner: PR 1030 (review with a waiver line on head d8875ed0, then merge; branch is behind `main`).
+- The drip: session cron `7,27,47 * * * *` + a background watcher on the relay runs + keep-awake.
 
 ## Experiment log
 
@@ -135,6 +135,7 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 | 12-03 07:50 | The drip, after the owner found nothing running | the self-rescheduled wake-up died with the session restart. Now: a fixed schedule (session cron `7,27,47 * * * *`), a keep-awake request, and a background watcher on the relay runs so the hold stays active. Still session-bound: quitting the app ends it; only a cloud schedule would survive that |
 | 12-03 07:50 | Emissary's watchdog, read in full (`scripts/setup-source.mjs`, `footprintsMB`) | Linux: `VmRSS + VmSwap` per process against 10,240 MB (14 GB alone). Its own history fits the miscount: "every closure process ... was killed at 10.3-11.8 GB under the 10 GB limit, 62 of 64 shards ... exported nothing" (flt-anthropic, 3-4 Nov), and such a process maps most of the library's compiled files. The machine-wide guard already uses MemAvailable, which does not count mapped files twice. Fix being prepared: per-process measure = own memory (`RssAnon + VmSwap`) |
 | 12-03 08:15 | Fix for both of emissary's memory guards, written and tested locally (`emissary-fix/0001-memory-guards-count-own-memory.patch`; branch `fix/memory-guards-count-own-memory`, not pushed) | `setup-source.mjs` (`footprintsMB`) and `scripts/bump/gate2_guard.py` (`footprint_from_status`, `rss_kb`) now count `RssAnon + VmSwap` (VmRSS only where RssAnon is not reported). Gate 2's guard had the same miscount: it summed resident memory of the Lean process group against 80% of the machine. Tests: `test_big_memory_bump.py` 34 run (the 2 errors are a missing `yaml` module on my Mac, the same before the change), `test-setup-memory.mjs` 48 ok. Held back until a runner measurement of a module the watchdog really killed: `Definitions.Def_WeierstrassCurve_DivPolyMulFormula` ("killed at 11 GB in 5 of the first 17 chunks of every round", 2,896 modules behind it); probe started (run for the next commit, about 4 h because Mathlib is compiled from source) |
+| 12-03 08:25 | Relay tool fixed for the next runs (`same_kind` in `relay.py`) | a machine is the same kind only if the processor name matches AND it has every feature the freezing machine had; six refusals on such a machine before a job is called lost (was three). The two relay cases in flight still run the old code: `compute 24` has had three thaws refused (8 h run), `spin 10000000` two (10 h run); either may be called lost wrongly |
 | 12-02 17:22 | Relay trial 1 (run 46932848956) | **freeze works**: a compile in progress (7 processes, 1.7 GB) frozen in 0.4 s; the whole state travels as a 99 MB artifact. The thaw legs never got that far: my setup asked for a package name Ubuntu 26.04 does not have. Fixed |
 | 12-02 17:40 | Relay trial 2 (run 46933255755) | freeze again fine (4 processes, 6.0 GB, 20 s). **Every thaw refused, because runners have different processors**: frozen on an Intel Xeon 8573C; an AMD EPYC 9V74 refused it ("xsave size mismatch": the saved processor state is laid out differently) and an AMD EPYC 7763 refused it (no AVX-512 at all). Four processor kinds seen in two trials (also EPYC 9V45). My rule "three refusals = lost" then gave the job up, wrongly: a refusal by another kind of machine says nothing about the job |
 | 12-02 17:45 | Relay trial 3 (run 46934384019): job started processor-neutral (C library and bookkeeper told not to use AVX-512); a leg on another processor tries the thaw without CRIU's processor check | **a job frozen on one processor was carried on by another**: frozen on an Intel Xeon 6973P-C (a fifth kind), thawed on an AMD EPYC 7763 in 2.9 s. **Then it died there**: 30 s later the next freeze found one process writing a core dump (state "I", CRIU gave up after 10 s), and soon after every process of the job was gone without a result. My reading, not proven: the C library had picked, on the Intel machine, routines the AMD one cannot run (the RTM variants; only AVX-512 was masked). My tool then called the job lost although the frozen state from before was still good |
