@@ -4,24 +4,17 @@
     "shapes": [],
     "levels": [],
     "cases": [],
-    "experiments": [],
+    "experiments": [
+      "axiomdep:3",
+      "sorrydep:3",
+      "chain:1000"
+    ],
     "stepper_rung": false,
     "stepper_mode": "emit"
   },
   "relay": {
     "cross": "try",
-    "cases": [
-      {
-        "case": "bigproof:10000000",
-        "leg_seconds": 16200,
-        "legs": 6
-      },
-      {
-        "case": "bigfile:10000000",
-        "leg_seconds": 16200,
-        "legs": 6
-      }
-    ]
+    "cases": []
   },
   "probe": {
     "repo": "",
@@ -74,7 +67,7 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2"
     }
   },
-  "note": "memory guard on every stage (self-tested first); bigproof 1e7 and bigfile 1e7 again on the relay",
+  "note": "cases now say which verdict they expect (gen.py EXPECT): positive axiom test axiomdep, negative sorrydep, control chain",
   "frugal": {
     "cases": [],
     "max_mb": 2500

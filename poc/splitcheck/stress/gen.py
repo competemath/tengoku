@@ -115,6 +115,17 @@ def files_sorrydep(n):
          + "theorem target : 4 = 2 + 2 := helper.symm\nend Stress\n")
     return {"A": a, "B": b}, ["B"], ["Stress.target"]
 
+def files_axiomdep(n):
+    """A good library, the positive twin of `sorrydep`: `helper` is proved with `propext` (a permitted axiom) in
+    module A; module B proves `n` theorems and the target `Stress.target` from it, so the target reaches
+    `propext` only through another chunk. The join must accept the target and list `propext` among its axioms."""
+    a = ("namespace Stress\ntheorem helper (p q : Prop) (h : p ↔ q) : p = q := propext h\n"
+         "theorem helper2 : (True ∧ True) = True := helper _ _ ⟨fun h => h.1, fun h => ⟨h, h⟩⟩\nend Stress\n")
+    b = ("import Stress.A\nnamespace Stress\n" + "".join(f"theorem t{i} : (True ∧ True) = True := helper2\n" for i in range(n))
+         + "theorem target : True = (True ∧ True) := helper2.symm\nend Stress\n")
+    return {"A": a, "B": b}, ["B"], ["Stress.target"]
+
+
 STEPPED = "import Stepper\nset_option stepper.enable true\n"
 
 
@@ -211,6 +222,17 @@ def files_inductives(n):
 
 SHAPES = {k[len("files_") :]: v for k, v in dict(globals()).items() if k.startswith("files_")}
 
+# What each shape is for, said once here so the harness and the board read it instead of keeping lists of their
+# own (a whole-grid rerun must judge every case by the same rule, with nothing decided by hand):
+#   cut_at_files: shapes about one file using another; chunks are cut at file boundaries so uses cross chunks.
+#   expect: the verdict the join must give. Most shapes are good libraries ("accepted"); a negative test names
+#     the verdict "rejected" and text its reason must contain; a positive axiom test names the target's axioms.
+CUT_AT_FILES = {"unfold", "chain", "defcone", "fanin", "modules", "sorrydep", "axiomdep"}
+EXPECT = {
+    "sorrydep": {"verdict": "rejected", "reason_has": "sorryAx"},
+    "axiomdep": {"verdict": "accepted", "target_axioms": ["propext"]},
+}
+
 
 def main():
     if len(sys.argv) != 4 or sys.argv[1] not in SHAPES:
@@ -233,7 +255,8 @@ def main():
         with open(os.path.join(out, path), "w") as f:
             f.write(written[path])
         tree.update(path.encode() + b"\0" + written[path].encode() + b"\0")
-    print(json.dumps({"shape": shape, "size": size, "modules": len(files), "source_bytes": sum(len(s) for s in written.values()), "targets": targets, "source_sha256": tree.hexdigest(), "toolchain": TOOLCHAIN}))
+    print(json.dumps({"shape": shape, "size": size, "modules": len(files), "source_bytes": sum(len(s) for s in written.values()), "targets": targets, "source_sha256": tree.hexdigest(), "toolchain": TOOLCHAIN,
+                      "cut_at_files": shape in CUT_AT_FILES, "expect": EXPECT.get(shape, {"verdict": "accepted"})}))
 
 
 if __name__ == "__main__":

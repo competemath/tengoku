@@ -845,7 +845,7 @@ def check_side(result, side, proj, base, args, left, targets, need_kernel):
     crossable(False)  # from here on the trusted programs run
     py = [sys.executable, os.path.join(os.path.dirname(HERE), "pipeline.py")]
     plan_cmd = py + ["plan", "--tables", tables, "--work", w, "--target-nodes", str(args.target_nodes)]
-    if args.shape in ("unfold", "chain", "defcone", "fanin", "modules", "sorrydep") and len(modules) - first_stress <= 400:
+    if cut_at_files(result, args) and len(modules) - first_stress <= 400:
         plan_cmd += ["--one-per-module-from", str(first_stress)]
     ok, rec, _ = stage(plan_cmd)
     st[side + "_plan"] = rec
@@ -1055,6 +1055,39 @@ def stepper_rung(args):
     finish(None)
 
 
+def cut_at_files(result, args):
+    """Whether this case's chunks are cut at file boundaries: the generator says so (gen.py CUT_AT_FILES); results
+    from an older generator that does not say fall back to its list."""
+    src = result.get("source") or {}
+    if "cut_at_files" in src:
+        return bool(src["cut_at_files"])
+    return args.shape in ("unfold", "chain", "defcone", "fanin", "modules", "sorrydep")
+
+
+def judge(expect, join_ok, detail):
+    """Did the join give the verdict this case expects (gen.py EXPECT)? Returns (met, why). A good library must be
+    accepted with each target proved; a negative test must be rejected for the named reason; a positive axiom test
+    must be accepted with exactly the named axioms under its targets. The verdict itself is always the trusted
+    join's: this only compares it with what the case was built to show."""
+    detail = detail or {}
+    verdict, reason = detail.get("verdict"), detail.get("reason") or ""
+    want = expect.get("verdict", "accepted")
+    if want == "rejected":
+        if join_ok or verdict != "rejected":
+            return False, f"expected rejected, got {verdict}"
+        if expect.get("reason_has") and expect["reason_has"] not in reason:
+            return False, f"rejected, but not for {expect['reason_has']!r}: {reason[:200]}"
+        return True, "rejected as expected"
+    if not join_ok or verdict != "accepted":
+        return False, f"expected accepted, got {verdict}: {reason[:200]}"
+    if "target_axioms" in expect:
+        for t in detail.get("targets") or []:
+            got = t.get("axioms")
+            if got is None or sorted(got) != sorted(expect["target_axioms"]):
+                return False, f"target {t.get('name')} axioms {got}, expected {expect['target_axioms']}"
+    return True, "accepted as expected"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shape", required=True)
@@ -1172,7 +1205,7 @@ def main():
     py = [sys.executable, os.path.join(os.path.dirname(HERE), "pipeline.py")]
     plan_cmd = py + ["plan", "--tables", tables, "--work", w, "--target-nodes", str(args.target_nodes)]
     # Shapes that are about one file using another are cut at file boundaries, so the use always crosses chunks.
-    if args.shape in ("unfold", "chain", "defcone", "fanin", "modules", "sorrydep") and len(modules) - first_stress <= 400:
+    if cut_at_files(result, args) and len(modules) - first_stress <= 400:
         plan_cmd += ["--one-per-module-from", str(first_stress)]
     ok, rec, _ = stage(plan_cmd)
     ok, rec, _ = stage(py + ["chunks", "--tables", tables, "--work", w, "--threads", "4", "--mem-cap-gb", str(args.mem_cap_gb), "--budget-minutes", str(left() / 60), "--tag", "all"], timeout=left() + 600)
@@ -1209,9 +1242,12 @@ def main():
     if os.path.exists(os.path.join(w, "report.json")):
         rep = json.load(open(os.path.join(w, "report.json")))
         result["stages"]["join"]["detail"] = {k: rep[k] for k in ("verdict", "reason", "names", "table_digest", "targets")}
+    expect = result["source"].get("expect") or {"verdict": "accepted"}
+    met, why = judge(expect, ok, result["stages"]["join"].get("detail"))
+    result["expectation"] = {"expect": expect, "met": met, "why": why}
     if ok and result.get("lean_kernel_skipped"):
         second_kernel(result, proj, lake, lake_env, args, left)
-    finish(None if ok else "join")
+    finish(None if met else "join")
 
 
 if __name__ == "__main__":
