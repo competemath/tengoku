@@ -115,6 +115,9 @@ jobs:
           stress = [f"{sh}:{grid[sh][lv]}" for sh in shapes for lv in st.get("levels", []) if lv < len(grid[sh])]
           # named cases besides (shape:size, each of which must be in the locked grid)
           stress += [c for c in st.get("cases", []) if c.split(":")[0] in grid and int(c.split(":")[1]) in grid[c.split(":")[0]] and c not in stress]
+          # experiments: cases outside the locked grid (new shapes, other sizes); they run like any case but the
+          # board counts only grid cases, so they can never move the scoreboard
+          stress += [c for c in st.get("experiments", []) if c not in stress]
           print(f"this run: Riemann {todo}, tree {tree_todo}, stress {stress}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"chunks={json.dumps(todo)}\ntodo={len(todo)}\ntree_chunks={json.dumps(tree_todo)}\ntree_todo={len(tree_todo)}\n")
