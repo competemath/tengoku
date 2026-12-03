@@ -312,8 +312,11 @@ def main():
     ok, rec, out = stage(["lean", "--print-libdir"], cwd=proj)
     libdir = out.strip().splitlines()[-1]
     exports = os.path.join(work, "exports")
+    # the compiled modules of every Lake dependency too (a `path` dependency builds inside its own folder)
+    deps = [os.path.join(d, ".lake/build/lib/lean") for d in [os.environ.get("STRESS_STEPPER", "")] + [os.path.join(proj, ".lake/packages", p) for p in (os.listdir(os.path.join(proj, ".lake/packages")) if os.path.isdir(os.path.join(proj, ".lake/packages")) else [])] if d]
+    deps = [d for d in deps if os.path.isdir(d)]
     ok, rec, out = stage(
-        [sys.executable, os.path.join(os.path.dirname(HERE), "olean-export", "export_modules.py"), "--lib", os.path.join(proj, ".lake/build/lib/lean"), "--lib", libdir, "--root", "Stress", "--exporter", args.exporter, "--out", exports, "--jobs", "4"],
+        [sys.executable, os.path.join(os.path.dirname(HERE), "olean-export", "export_modules.py"), "--lib", os.path.join(proj, ".lake/build/lib/lean")] + [x for d in deps for x in ("--lib", d)] + ["--lib", libdir, "--root", "Stress", "--exporter", args.exporter, "--out", exports, "--jobs", "4"],
         timeout=left(),
     )
     result["stages"]["export"] = rec
