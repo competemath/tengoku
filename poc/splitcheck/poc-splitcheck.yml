@@ -499,6 +499,8 @@ jobs:
           cd "$RUNNER_TEMP"
           export FRUGAL_BIN="$P/frugal/.lake/build/bin/frugal" FRUGAL_MAX_MB=2500
           export SWAP_KIND="${{ fromJSON(needs.config.outputs.cfg).swap_kind }}"
+          # switches of the frugal front end for this run (run.json: frugal_env), e.g. FRUGAL_TERM_BYTES=2000
+          for kv in ${{ fromJSON(needs.config.outputs.cfg).frugal_env }}; do export "$kv"; done
           export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin" NANODA_HINTS_BIN="$PWD/tools/nanoda_hints"
           python3 "$P/stress/run_case.py" --shape "${CASE%%:*}" --size "${CASE##*:}" --work case --exporter "$RUNNER_TEMP/olean-export/.lake/build/bin/lean4export" --mem-cap-gb "$MEMCAP" --budget-minutes 300 2> case.err || true
           tail -5 case.err || true

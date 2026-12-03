@@ -1,0 +1,172 @@
+=== 01_assumption   [fallback (the hypothesis `hp` is never named after the cut; `assumption` needs it)]
+    exit: cut 0, without cuts 0; cuts made 1; 1 piece(s) failed
+    frugal: piece imp1._cut_0 failed (Tactic `assumption` failed); compiling imp1 again without cuts
+    frugal: finished, 2 commands, 1 process(es), 0 pieces done, 1 declaration(s) compiled again without cuts, 2 term scopes (2 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'imp1' does not depend on any axioms
+    constants: 2 (reference 1); pieces: 1, of which theorems 1, axioms 0
+    reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+    theorems with another proof: [imp1]
+    imp1: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 02_simp_star   [fallback (`simp [*]` uses `h` without naming it)]
+    exit: cut 0, without cuts 0; cuts made 1; 1 piece(s) failed
+    frugal: piece imp2._cut_0 failed (unsolved goals); compiling imp2 again without cuts
+    frugal: finished, 2 commands, 1 process(es), 0 pieces done, 1 declaration(s) compiled again without cuts, 2 term scopes (2 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'imp2' depends on axioms: [propext]
+    constants: 2 (reference 1); pieces: 1, of which theorems 1, axioms 0
+    reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+    theorems with another proof: [imp2]
+    imp2: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 03_omega_context   [fallback (`omega` reads `h1`, `h2` from the context)]
+    exit: cut 0, without cuts 0; cuts made 1; 1 piece(s) failed
+    frugal: piece imp3._cut_0 failed (omega could not prove the goal:); compiling imp3 again without cuts
+    frugal: finished, 2 commands, 1 process(es), 0 pieces done, 1 declaration(s) compiled again without cuts, 2 term scopes (2 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'imp3' depends on axioms: [propext, Quot.sound]
+    constants: 3 (reference 2); pieces: 1, of which theorems 1, axioms 0
+    reference constants with identical kind, type and universe parameters: 2 of 2; identical value too: 1
+    theorems with another proof: [imp3]
+    imp3: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 04_bullets_cases_seq   [cut, but not while two goals are open: the cut moves to the first step where one goal is left]
+    exit: cut 0, without cuts 0; cuts made 3; 0 piece(s) failed
+    frugal: finished, 3 commands, 1 process(es), 3 pieces done, 2 term scopes (2 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'br' does not depend on any axioms
+    'cs' does not depend on any axioms
+    constants: 7 (reference 2); pieces: 5, of which theorems 5, axioms 0
+    reference constants with identical kind, type and universe parameters: 2 of 2; identical value too: 0
+    theorems with another proof: [br, cs]
+    br: theorem; type identical: true; value identical: false
+    cs: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 05_obtain_let   [cut; the `let` keeps its value in the piece's statement (the piece needs `y = x + 1` by `rfl`)]
+    exit: cut 0, without cuts 0; cuts made 3; 0 piece(s) failed
+    frugal: finished, 2 commands, 1 process(es), 3 pieces done, 1 term scopes (1 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'ctx' does not depend on any axioms
+    constants: 5 (reference 1); pieces: 4, of which theorems 4, axioms 0
+    reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+    theorems with another proof: [ctx]
+    ctx: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 06_inaccessible   [cut; unnameable hypotheses are kept, `rename_i` finds them; of two hypotheses named `h` the newer is kept]
+    exit: cut 0, without cuts 0; cuts made 3; 0 piece(s) failed
+    frugal: finished, 3 commands, 1 process(es), 3 pieces done, 2 term scopes (2 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'inacc' does not depend on any axioms
+    'shadow' does not depend on any axioms
+    constants: 7 (reference 2); pieces: 5, of which theorems 5, axioms 0
+    reference constants with identical kind, type and universe parameters: 2 of 2; identical value too: 0
+    theorems with another proof: [inacc, shadow]
+    inacc: theorem; type identical: true; value identical: false
+    shadow: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 07_variables_universes   [cut; the placeholder takes the universe parameters and the instance]
+    exit: cut 0, without cuts 0; cuts made 2; 0 piece(s) failed
+    frugal: finished, 7 commands, 1 process(es), 2 pieces done, 2 term scopes (2 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'vars' does not depend on any axioms
+    'univ' does not depend on any axioms
+    constants: 6 (reference 2); pieces: 4, of which theorems 4, axioms 0
+    reference constants with identical kind, type and universe parameters: 2 of 2; identical value too: 0
+    theorems with another proof: [vars, univ]
+    vars: theorem; type identical: true; value identical: false
+    univ: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 08_namespace_open_options   [cut; the piece sees `open Foo in`, the namespace, the option, and the scoped instance of `open Sc in`]
+    exit: cut 0, without cuts 0; cuts made 3; 0 piece(s) failed
+    frugal: finished, 16 commands, 1 process(es), 3 pieces done, 3 term scopes (3 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'Bar.usesOpen' does not depend on any axioms
+    'Bar.inNs' does not depend on any axioms
+    'usesScoped' does not depend on any axioms
+    constants: 21 (reference 15); pieces: 6, of which theorems 6, axioms 0
+    reference constants with identical kind, type and universe parameters: 15 of 15; identical value too: 12
+    theorems with another proof: [Bar.usesOpen, usesScoped, Bar.inNs]
+    Bar.usesOpen: theorem; type identical: true; value identical: false
+    Bar.inNs: theorem; type identical: true; value identical: false
+    usesScoped: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 09_local_attribute   [fallback (`attribute [local simp] ... in` is gone when the piece runs)]
+    exit: cut 0, without cuts 0; cuts made 1; 1 piece(s) failed
+    frugal: piece usesLocalSimp._cut_0 failed (`simp` made no progress); compiling usesLocalSimp again without cuts
+    frugal: finished, 4 commands, 1 process(es), 0 pieces done, 1 declaration(s) compiled again without cuts, 2 term scopes (2 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'usesLocalSimp' depends on axioms: [propext, Quot.sound]
+    constants: 5 (reference 4); pieces: 1, of which theorems 1, axioms 0
+    reference constants with identical kind, type and universe parameters: 4 of 4; identical value too: 3
+    theorems with another proof: [usesLocalSimp]
+    usesLocalSimp: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 10_private   [cut, in a private theorem and in the public one that uses it]
+    exit: cut 0, without cuts 0; cuts made 2; 0 piece(s) failed
+    frugal: finished, 3 commands, 1 process(es), 2 pieces done, 2 term scopes (2 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'usesPriv' does not depend on any axioms
+    constants: 6 (reference 2); pieces: 4, of which theorems 4, axioms 0
+    reference constants with identical kind, type and universe parameters: 2 of 2; identical value too: 0
+    theorems with another proof: [usesPriv, _private.Case.0.priv]
+    usesPriv: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 11_def_tactic_body   [no cut at all: `dataDef`'s goal is data, and by default proofs inside definitions are left alone]
+    exit: cut 0, without cuts 0; cuts made 0; 0 piece(s) failed
+    frugal: finished, 5 commands, 1 process(es), 3 term scopes (0 auxiliary theorems, 0 abandoned), 1 brackets parsed lazily
+    'dataDef' does not depend on any axioms
+    'withProof' depends on axioms: [propext, Quot.sound]
+    reference constants with identical kind, type and universe parameters: 4 of 4; identical value too: 4
+    theorems with another proof: []
+    dataDef: def; type identical: true; value identical: true
+    withProof: def; type identical: true; value identical: true
+    leanchecker: accepted
+=== 12_two_cut_decls   [cut in both; the second uses the first]
+    exit: cut 0, without cuts 0; cuts made 2; 0 piece(s) failed
+    frugal: finished, 3 commands, 1 process(es), 2 pieces done, 2 term scopes (2 auxiliary theorems, 3 abandoned), 0 brackets parsed lazily
+    'first' does not depend on any axioms
+    'second' does not depend on any axioms
+    constants: 6 (reference 2); pieces: 4, of which theorems 4, axioms 0
+    reference constants with identical kind, type and universe parameters: 2 of 2; identical value too: 0
+    theorems with another proof: [first, second]
+    first: theorem; type identical: true; value identical: false
+    second: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 13_recursive   [fallback (the rest of the script calls the theorem itself: its proof would rest on itself)]
+    exit: cut 0, without cuts 0; cuts made 1; 1 piece(s) failed
+    frugal: piece recur._cut_0 failed (its proof would rest on the declaration it belongs to); compiling recur again without cuts
+    frugal: finished, 2 commands, 1 process(es), 0 pieces done, 1 declaration(s) compiled again without cuts, 8 term scopes (4 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'recur' does not depend on any axioms
+    reference constants with identical kind, type and universe parameters: 3 of 3; identical value too: 3
+    theorems with another proof: []
+    recur: theorem; type identical: true; value identical: true
+    leanchecker: accepted
+=== 14_example_and_goals_with_unknowns   [the `example` is not a theorem: not cut; in `ex` no cut while the witness is unknown (steps 4-8), one after it is known]
+    exit: cut 0, without cuts 0; cuts made 1; 0 piece(s) failed
+    frugal: finished, 3 commands, 1 process(es), 1 pieces done, 2 term scopes (1 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily
+    'ex' does not depend on any axioms
+    constants: 3 (reference 1); pieces: 2, of which theorems 2, axioms 0
+    reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+    theorems with another proof: [ex]
+    ex: theorem; type identical: true; value identical: false
+    leanchecker: accepted
+=== 15_real_error   [exit 1 (the script is wrong; the piece fails, the declaration is compiled again without cuts, and fails as stock does)]
+    exit: cut 1, without cuts 1; cuts made 1; 1 piece(s) failed
+    frugal: piece wrong._cut_0 failed (Tactic `rfl` failed: The left-hand side); compiling wrong again without cuts
+    frugal: finished, 2 commands, 1 process(es), 0 pieces done, 1 declaration(s) compiled again without cuts, 2 term scopes (1 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily, 1 command(s) with errors run again without 
+    stderr: Case.lean:9:2: error: Tactic `rfl` failed: The left-hand side
+=== 16_def_proof_field_cut   [with FRUGAL_CUT_DEFS=1 the proof field of `withProof` is cut; the definition still computes, but its value (the proof part) is no longer what stock makes]
+    exit: cut 0, without cuts 0; cuts made 1; 0 piece(s) failed
+    frugal: finished, 5 commands, 1 process(es), 1 pieces done, 3 term scopes (0 auxiliary theorems, 0 abandoned), 1 brackets parsed lazily
+    'dataDef' does not depend on any axioms
+    'withProof' depends on axioms: [propext, Quot.sound]
+    MISSING in cut module: withProof._proof_2
+    DIFFERENT statement/kind: withProof._proof_1
+    DIFFERENT value of a non-theorem: withProof
+    constants: 5 (reference 4); pieces: 1, of which theorems 1, axioms 0
+    reference constants with identical kind, type and universe parameters: 1 of 4; identical value too: 1
+    theorems with another proof: [withProof._proof_1]
+    dataDef: def; type identical: true; value identical: true
+    withProof: def; type identical: true; value identical: false
+    INSPECT: PROBLEM
+    leanchecker: accepted
+=== 17_where_helper   [fallback (the helper's own script is cut, but the theorem's piece names the `where` helper, which is not a hypothesis)]
+    exit: cut 0, without cuts 0; cuts made 4; 1 piece(s) failed
+    frugal: piece outer._cut_3 failed (Case.lean:8:9: error(lean.unknownIdentifier): Unknown identifier `helper`); compiling outer again without cuts
+    frugal: finished, 2 commands, 1 process(es), 0 pieces done, 1 declaration(s) compiled again without cuts, 8 term scopes (2 auxiliary theorems, 2 abandoned), 0 brackets parsed lazily
+    'outer' does not depend on any axioms
+    reference constants with identical kind, type and universe parameters: 2 of 2; identical value too: 2
+    theorems with another proof: []
+    outer: theorem; type identical: true; value identical: true
+    leanchecker: accepted

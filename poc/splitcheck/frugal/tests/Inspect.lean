@@ -9,7 +9,7 @@ import Lean
 open Lean
 
 def isCut : Name → Bool
-  | .str _ s => s.startsWith "_cut_"
+  | .str _ s => s.startsWith "_cut_" || s.startsWith "_term_"
   | _ => false
 
 def kind : ConstantInfo → String
@@ -18,6 +18,12 @@ def kind : ConstantInfo → String
 
 def valueOf : ConstantInfo → Option Expr
   | .defnInfo v => some v.value | .thmInfo v => some v.value | .opaqueInfo v => some v.value | _ => none
+
+def bodyOfTheorem (m : Std.HashMap Name ConstantInfo) : Name → Bool
+  | .str p "_f" => match m[p]? with
+    | some (.thmInfo _) => true
+    | _ => false
+  | _ => false
 
 def main (args : List String) : IO UInt32 := do
   let (a, _) ← readModuleData args[0]!
@@ -38,6 +44,8 @@ def main (args : List String) : IO UInt32 := do
         IO.println s!"DIFFERENT statement/kind: {c.name}"; bad := bad + 1
       if valueOf c == valueOf c' then sameValue := sameValue + 1
       else if c matches .thmInfo _ then otherProof := otherProof.push c.name
+      -- `<theorem>._f`: the body of a theorem by structural recursion; Lean declares it as a definition, it is a proof
+      else if bodyOfTheorem bmap c.name then otherProof := otherProof.push c.name
       else IO.println s!"DIFFERENT value of a non-theorem: {c.name}"; bad := bad + 1
   let extra := a.constants.filter fun c => !bmap.contains c.name
   let extraNotCut := extra.filter (!isCut ·.name)

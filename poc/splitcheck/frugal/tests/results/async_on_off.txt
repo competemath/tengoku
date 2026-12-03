@@ -1,0 +1,43 @@
+# Item G: the same source compiled by stock lean with Elab.async on (the command-line default) and off
+# (lean -o on.olean F.lean ; lean -DElab.async=false -o offs.olean F.lean ; the frugal front end's module is byte-identical to the second)
+#### haves (first = async on, second = async off)
+bytes: 364872 vs 364864 (difference 8)
+constants: 1 vs 1; same names in the same order: true
+extra constant names: 0 vs 0; equal: true
+imports equal: true; isModule: false vs false
+extension tables: 8 vs 8; same tables in the same order: true
+  ≠ _private.Lean.ExtraModUses.0.Lean.extraModUses: 3 vs (some 2)
+#### natlit (first = async on, second = async off)
+bytes: 10152 vs 10120 (difference 32)
+constants: 3 vs 3; same names in the same order: false
+  value differs:  theorem Stress.natlit
+  only in first:  theorem Stress.natlit._proof_1_1
+  only in second: theorem Stress.natlit._proof_1
+extra constant names: 1 vs 1; equal: true
+imports equal: true; isModule: false vs false
+extension tables: 13 vs 13; same tables in the same order: true
+#### spin (first = async on, second = async off)
+bytes: 24384 vs 24384 (difference 0)
+constants: 7 vs 7; same names in the same order: false
+  value differs:  theorem Stress.spun
+  only in first:  theorem Stress.spun._proof_1_1
+  only in second: theorem Stress.spun._proof_1
+extra constant names: 1 vs 1; equal: true
+imports equal: true; isModule: false vs false
+extension tables: 18 vs 18; same tables in the same order: true
+#### inductives (first = async on, second = async off)
+bytes: 8204936 vs 8201744 (difference 3192)
+constants: 4800 vs 4800; same names in the same order: true
+extra constant names: 1200 vs 1200; equal: true
+imports equal: true; isModule: false vs false
+extension tables: 28 vs 28; same tables in the same order: true
+  ≠ _private.Lean.ExtraModUses.0.Lean.extraModUses: 404 vs (some 5)
+#### wfcompute (first = async on, second = async off)
+bytes: 53288 vs 53240 (difference 48)
+constants: 6 vs 6; same names in the same order: false
+  value differs:  theorem Stress.wfcompute
+  only in first:  theorem Stress.wfcompute._proof_1_1
+  only in second: theorem Stress.wfcompute._proof_1
+extra constant names: 1 vs 1; equal: true
+imports equal: true; isModule: false vs false
+extension tables: 16 vs 16; same tables in the same order: true

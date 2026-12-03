@@ -1,11 +1,19 @@
 {
   "core": false,
   "stress": {
-    "shapes": [],
-    "levels": [],
+    "shapes": "all",
+    "levels": [
+      0,
+      1
+    ],
     "cases": [
-      "haves:1000000",
-      "bigproof:1000000"
+      "bigproof:100000",
+      "bigproof:1000000",
+      "bigproof:10000000",
+      "fanin:100000",
+      "deep:100000",
+      "inductives:10000",
+      "haves:100000"
     ]
   },
   "relay": {
@@ -68,5 +76,6 @@
     "cases": [],
     "max_mb": 2500
   },
-  "swap_kind": "zram"
+  "swap_kind": "zram",
+  "frugal_env": "FRUGAL_TERM_BYTES=2000 FRUGAL_LAZY_BYTES=2000"
 }

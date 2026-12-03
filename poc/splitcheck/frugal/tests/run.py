@@ -8,7 +8,7 @@ process (macOS `/usr/bin/time -l`: RSS counts mapped files such as the imported 
 process's own memory), the last `frugal:` line, and error lines if any."""
 import os, re, subprocess, sys, time
 label, cwd, src, out, mod = sys.argv[1:6]
-here = os.path.dirname(os.path.abspath(__file__))
+here = os.path.dirname(os.path.abspath(__file__))  # run after `. tests/env.sh` (pinned toolchain)
 exe = os.path.join(here, "..", ".lake", "build", "bin", "frugal")
 env = dict(os.environ)
 env.update(dict(a.split("=", 1) for a in sys.argv[6:]))

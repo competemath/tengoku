@@ -1,0 +1,53 @@
+=== 01_unknown_expected_type   [no scope where the expected type has unknowns (`⟨_, proof⟩`, an implicit argument fixed later); scopes elsewhere]
+    scopes: exit 0 (reference 0); messages identical; nothing done
+        statements identical 4 of 4, values identical 1; axioms unchanged; leanchecker accepts; 14 constants (reference 4)
+    lazy: exit 0 (reference 0); messages identical; nothing done
+        statements identical 4 of 4, values identical 1; axioms unchanged; leanchecker accepts; 14 constants (reference 4)
+=== 02_coercions_defaults_show   [statements identical to stock where coercions and default numeral types cross a bracket]
+    scopes: exit 0 (reference 0); messages identical; nothing done
+        statements identical 6 of 6, values identical 5; axioms unchanged; leanchecker accepts; 17 constants (reference 6)
+    lazy: exit 0 (reference 0); messages identical; nothing done
+        statements identical 6 of 6, values identical 5; axioms unchanged; leanchecker accepts; 17 constants (reference 6)
+=== 03_universes_variables_autobound   [scopes with universe parameters, section variables, instances, auto-bound implicits]
+    scopes: exit 0 (reference 0); messages identical; nothing done
+        statements identical 4 of 4, values identical 0; axioms unchanged; leanchecker accepts; 17 constants (reference 4)
+    lazy: exit 0 (reference 0); messages identical; nothing done
+        statements identical 4 of 4, values identical 0; axioms unchanged; leanchecker accepts; 17 constants (reference 4)
+=== 04_large_term_in_def   [definitions identical to stock (value and all), still computable; proofs inside them not made theorems]
+    scopes: exit 0 (reference 0); messages identical; nothing done
+        statements identical 26 of 26, values identical 26; axioms unchanged; leanchecker accepts; 26 constants (reference 26)
+    lazy: exit 0 (reference 0); messages identical; nothing done
+        statements identical 26 of 26, values identical 26; axioms unchanged; leanchecker accepts; 26 constants (reference 26)
+=== 05_recursion_where_letrec   [recursive definitions and theorems as stock (the recursion handle is never passed to an auxiliary theorem)]
+    scopes: exit 0 (reference 0); messages identical; nothing done
+        statements identical 39 of 39, values identical 36; axioms unchanged; leanchecker accepts; 49 constants (reference 39)
+    lazy: exit 0 (reference 0); messages identical; nothing done
+        statements identical 39 of 39, values identical 35; axioms unchanged; leanchecker accepts; 49 constants (reference 39)
+=== 06_macros_notation   [notation and macros that expand to brackets and constructors behave as stock (quotations are never lazy)]
+    scopes: exit 0 (reference 0); messages identical; nothing done
+        statements identical 14 of 14, values identical 12; axioms unchanged; leanchecker accepts; 21 constants (reference 14)
+    lazy: exit 0 (reference 0); messages identical; nothing done
+        statements identical 14 of 14, values identical 12; axioms unchanged; leanchecker accepts; 21 constants (reference 14)
+=== 07_match_fun_binders   [bodies under binders keep their local variables; patterns and binders in brackets as stock]
+    scopes: exit 0 (reference 0); messages identical; nothing done
+        statements identical 9 of 9, values identical 6; axioms unchanged; leanchecker accepts; 26 constants (reference 9)
+    lazy: exit 0 (reference 0); messages identical; nothing done
+        statements identical 9 of 9, values identical 6; axioms unchanged; leanchecker accepts; 26 constants (reference 9)
+=== 08_by_blocks_and_script_cut   [tactic blocks inside a large term run inside its scope; the script cut inside them still works]
+    scopes: exit 0 (reference 0); messages identical; 2 pieces done
+        statements identical 6 of 6, values identical 3; axioms unchanged; leanchecker accepts; 21 constants (reference 6)
+    lazy: exit 0 (reference 0); messages identical; 2 pieces done
+        statements identical 6 of 6, values identical 3; axioms unchanged; leanchecker accepts; 21 constants (reference 6)
+=== 09_big_statement_small_proof_and_reverse   [scopes in the statement (spliced, statement identical) and in the proof (auxiliary theorems), each alone too]
+    scopes: exit 0 (reference 0); messages identical; nothing done
+        statements identical 3 of 3, values identical 2; axioms unchanged; leanchecker accepts; 6 constants (reference 3)
+    lazy: exit 0 (reference 0); messages identical; nothing done
+        statements identical 3 of 3, values identical 3; axioms unchanged; leanchecker accepts; 3 constants (reference 3)
+=== 10_errors   [exit 1 with the messages stock gives (each failing command is run again without term scopes or lazy parsing)]
+    scopes: exit 1 (reference 1); messages identical; nothing done
+    lazy: exit 1 (reference 1); messages identical; nothing done
+=== 11_text_level_traps   [brackets inside strings, characters, comments and «names» do not confuse the bracket scan]
+    scopes: exit 0 (reference 0); messages identical; nothing done
+        statements identical 7 of 7, values identical 6; axioms unchanged; leanchecker accepts; 11 constants (reference 7)
+    lazy: exit 0 (reference 0); messages identical; nothing done
+        statements identical 7 of 7, values identical 6; axioms unchanged; leanchecker accepts; 11 constants (reference 7)

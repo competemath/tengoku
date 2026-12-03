@@ -16,6 +16,15 @@ FRUGAL_CUT_DEFS=1 (also cut proofs that sit inside definitions and instances; by
 cut, so that every definition is exactly what stock Lean makes), FRUGAL_CUT_LOG=1 (say on stderr where each cut
 was made and what each segment cost).
 
+One enormous term (see "A large term, elaborated in a scope of its own" and "A large bracketed term, parsed only
+when the elaborator reaches it"); both off by default, and then nothing of it is installed:
+FRUGAL_TERM_BYTES=n (a term whose source text is at least n bytes and whose expected type is known and closed is
+elaborated in a nested scope; inside the body of a theorem a proof becomes an auxiliary theorem
+`<decl>._term_<k>`), FRUGAL_LAZY_BYTES=n (the parser skips every `( … )` and `⟨ … ⟩` of at least n bytes; it is
+parsed when the elaborator reaches it; use it together with FRUGAL_TERM_BYTES, at the same value or larger),
+FRUGAL_TERM_LOG=1 (say where each scope was made or abandoned). A command that reports an error while either is
+on is run again without them, so messages are the ones stock gives.
+
 Lean's own front end keeps something for every command it has seen, so a file's memory grows with its length,
 and a file is compiled by one process from start to end. This front end:
   * runs one command at a time and keeps only the environment and the scopes;
@@ -197,9 +206,28 @@ initialize cutDefs   : IO.Ref Bool ← IO.mkRef false
 partial def noteIdents (j : Nat) (stx : Syntax) (m : Std.HashMap Name Nat) : Std.HashMap Name Nat :=
   match stx with
   | .ident _ _ val _ => prefixes val.eraseMacroScopes m
-  | .node _ _ args => args.foldl (fun m a => noteIdents j a m) m
+  | .node _ k args =>
+    if k == `Frugal.lazy then
+      -- a bracket the parser skipped (see "parsed only when the elaborator reaches it"): its identifiers are
+      -- read off the text, generously (every word, every dotted prefix)
+      match args.getD 0 Syntax.missing with
+      | Syntax.atom (SourceInfo.original lead p _ q) _ => words lead.str p.byteIdx q.byteIdx m
+      | _ => m
+    else args.foldl (fun m a => noteIdents j a m) m
   | _ => m
 where
+  words (src : String) (p q : Nat) (m : Std.HashMap Name Nat) : Std.HashMap Name Nat := Id.run do
+    let mut m := m
+    let mut n := Name.anonymous      -- the dotted name read so far
+    let mut w := ""                  -- its current component
+    for c in (Substring.Raw.mk src ⟨p⟩ ⟨q⟩).toString.toList ++ [' '] do
+      if isIdRest c then
+        w := w.push c
+      else
+        if w != "" then
+          n := .str n w; m := m.insert n j; w := ""
+        unless c == '.' do n := Name.anonymous
+    return m
   prefixes (n : Name) (m : Std.HashMap Name Nat) : Std.HashMap Name Nat :=
     match n with
     | .str p _ => prefixes p (m.insert n j)
@@ -335,11 +363,372 @@ unsafe def installPlainSequences : IO Unit := do
         withInfoContext (pure ()) initInfo
         seqLoop stx[1])
 
+/- ## A large bracketed term, parsed only when the elaborator reaches it
+
+   Lean parses a whole command before it elaborates any of it, and the parser needs about 13 KB of memory per
+   leaf of a large term (360 times the source text): for the conjunct tree that is more than the elaborator
+   needs. So with FRUGAL_LAZY_BYTES=n the text of every `( … )` and `⟨ … ⟩` of at least n bytes is skipped by
+   the parser: the syntax tree gets a small placeholder that only knows where the text is. When the elaborator
+   reaches the placeholder, that text is parsed (its own large brackets are placeholders again) and elaborated,
+   normally in a scope of its own (above), and its syntax is dropped. So neither the syntax tree nor the
+   elaboration state of the whole term ever exists.
+
+   How: `scanBrackets` matches the brackets of the file once, at text level (comments, strings, characters
+   skipped). `lazyCategoryParserFn` is put where Lean keeps "the parser of a syntax category" (a global the
+   environment reads when it is made): for the category `term`, at the start of such a bracket, outside
+   quotations, it pushes the placeholder, jumps to the closing bracket, and lets the trailing parsers
+   (application, projection, infix operators) go on. `elabLazy` parses the text with Lean's own parser, limited
+   to that stretch of the input, and elaborates the result with the expected type it was given.
+
+   What sees syntax before it is elaborated sees a placeholder instead of the bracket. Known places and what is
+   done: implicit lambdas (the placeholder is a `no_implicit_lambda%` node, so the decision is taken on the
+   real syntax); the analysis of operator trees (`binop%` and relatives look through parentheses: `openOps`
+   parses the placeholders in exactly the positions that analysis visits, before it runs); quotations (never
+   lazy). Anything else that needs the real syntax (a pattern, a binder, a nested `(← …)`) fails, and a
+   command that reports any error is run again with all of this off (`stepCommand`), so errors are stock's. -/
+
+/-- smallest bracket (bytes) that is parsed lazily; 0 = never -/
+initialize lazyBytes   : IO.Ref Nat ← IO.mkRef 0
+/-- start of a large bracket ↦ the position after its closing bracket (byte offsets in the file) -/
+initialize lazyRegions : IO.Ref (Std.HashMap Nat Nat) ← IO.mkRef {}
+/-- off while a command is run again after an error -/
+initialize lazyOn      : IO.Ref Bool ← IO.mkRef false
+/-- placeholders parsed so far -/
+initialize lazyCount   : IO.Ref Nat ← IO.mkRef 0
+
+/-- Matches `( )` and `⟨ ⟩` over the whole text; returns the pairs of at least `min` bytes. Comments, string and
+character literals and `«…»` names are skipped. A closing bracket of the wrong kind empties the stack: nothing
+around it becomes a region. -/
+def scanBrackets (input : String) (min : Nat) : Std.HashMap Nat Nat := Id.run do
+  let b := input.toUTF8
+  let n := b.size
+  let mut regions : Std.HashMap Nat Nat := {}
+  let mut stack : Array (Nat × Bool) := #[]   -- (start, is ⟨)
+  let mut i := 0
+  let mut prevIdent := false                  -- the previous byte could end an identifier (then `'` is a prime)
+  while i < n do
+    let c := b[i]!
+    let mut wasIdent := false
+    if c == 45 && i + 1 < n && b[i+1]! == 45 then               -- "--": to the end of the line
+      while i < n && b[i]! != 10 do i := i + 1
+    else if c == 47 && i + 1 < n && b[i+1]! == 45 then          -- "/-" … "-/", nested
+      let mut depth := 1
+      i := i + 2
+      while i < n && depth > 0 do
+        if b[i]! == 47 && i + 1 < n && b[i+1]! == 45 then depth := depth + 1; i := i + 2
+        else if b[i]! == 45 && i + 1 < n && b[i+1]! == 47 then depth := depth - 1; i := i + 2
+        else i := i + 1
+    else if c == 34 then                                         -- a string: to the closing quote
+      i := i + 1
+      while i < n && b[i]! != 34 do
+        i := if b[i]! == 92 then i + 2 else i + 1
+      i := i + 1
+    else if c == 39 && !prevIdent then                           -- a character literal: 'x', '\n', '\'' …
+      if i + 2 < n && b[i+1]! == 92 then
+        i := i + 3
+        while i < n && b[i]! != 39 && b[i]! != 10 do i := i + 1
+        i := i + 1
+      else
+        -- one character (1 to 4 bytes), then the closing quote; anything else: not a literal, go on
+        let len := if i + 1 < n then (if b[i+1]! < 128 then 1 else if b[i+1]! < 224 then 2 else if b[i+1]! < 240 then 3 else 4) else 1
+        if i + 1 + len < n && b[i+1+len]! == 39 then i := i + len + 2 else i := i + 1
+    else if c == 194 && i + 1 < n && b[i+1]! == 171 then         -- «name»
+      i := i + 2
+      while i + 1 < n && !(b[i]! == 194 && b[i+1]! == 187) do i := i + 1
+      i := i + 2
+    else if c == 40 then
+      stack := stack.push (i, false); i := i + 1
+    else if c == 226 && i + 2 < n && b[i+1]! == 159 && b[i+2]! == 168 then    -- ⟨
+      stack := stack.push (i, true); i := i + 3
+    else if c == 41 || (c == 226 && i + 2 < n && b[i+1]! == 159 && b[i+2]! == 169) then  -- ) or ⟩
+      let angle := c != 41
+      let stop := if angle then i + 3 else i + 1
+      match stack.back? with
+      | some (start, a) =>
+        if a == angle then
+          stack := stack.pop
+          if stop - start ≥ min then regions := regions.insert start stop
+        else
+          stack := #[]
+      | none => pure ()
+      i := stop
+    else
+      wasIdent := (c ≥ 48 && c ≤ 57) || (c ≥ 65 && c ≤ 90) || (c ≥ 97 && c ≤ 122) || c == 95 || c == 39 || c ≥ 128
+      i := i + 1
+    prevIdent := wasIdent
+  return regions
+
+@[noinline] unsafe def lazyStopAt (pos : Nat) : Option Nat := unsafeBaseIO do
+  if !(← lazyOn.get) then return none
+  return (← lazyRegions.get)[pos]?
+
+def isLazyNode (stx : Syntax) : Bool :=
+  stx.isOfKind ``Lean.Parser.Term.noImplicitLambda && stx[1].isOfKind `Frugal.lazy
+
+open Lean.Parser in
+unsafe def lazyCategoryParserFn (orig : CategoryParserFn) : CategoryParserFn := fun catName ctx s =>
+  if catName != `term || ctx.quotDepth != 0 then orig catName ctx s else
+  match lazyStopAt s.pos.byteIdx with
+  | none => orig catName ctx s
+  | some stop =>
+    if stop > ctx.endPos.byteIdx then orig catName ctx s else
+    let p := s.pos
+    let q : String.Pos.Raw := ⟨stop⟩
+    let s1 := whitespace ctx (s.setPos q)
+    if s1.hasError then orig catName ctx s else
+    let input := ctx.inputString
+    let info := SourceInfo.original ⟨input, p, p⟩ p ⟨input, q, s1.pos⟩ q
+    let node := Syntax.node .none ``Lean.Parser.Term.noImplicitLambda
+      #[Syntax.atom (.synthetic p p) "no_implicit_lambda%", Syntax.node .none `Frugal.lazy #[Syntax.atom info "frugal_lazy%"]]
+    let s2 := { s1 with stxStack := s1.stxStack.push node, lhsPrec := maxPrec }
+    -- the trailing parsers go on from here, as after any leading term
+    match getCategory (parserExtension.getState ctx.env).categories `term with
+    | some cat => trailingLoop cat.tables ctx s2
+    | none => s2
+
+/-- The real syntax of a placeholder: Lean's term parser on that stretch of the file and nothing after it. -/
+def parseLazy (stx : Syntax) : CoreM Syntax := do
+  let .atom (.original _ p _ q) _ := stx[1][0] | throwError "frugal: not a lazy term"
+  let fm ← getFileMap
+  let input := fm.source
+  if h : q ≤ input.rawEndPos then
+    let ictx := Parser.InputContext.mk input (← getFileName) q h fm
+    let env ← getEnv
+    let pmctx : Parser.ParserModuleContext :=
+      { env, options := ← getOptions, currNamespace := ← getCurrNamespace, openDecls := ← getOpenDecls }
+    let s := (Parser.categoryParserFnImpl `term).run ictx pmctx (Parser.getTokenTable env)
+      { Parser.mkParserState input with pos := p }
+    if s.hasError || !s.allErrors.isEmpty then
+      throwError "frugal: the text of a lazy term does not parse: {s.toErrorMsg ictx}"
+    unless s.pos == q && s.stxStack.size == 1 do
+      throwError "frugal: the text of a lazy term is not one term"
+    lazyCount.modify (· + 1)
+    return s.stxStack.back
+  else
+    throwError "frugal: a lazy term outside the file"
+
+open Lean.Elab.Term in
+def elabLazy : TermElab := fun stx expectedType? => do
+  -- reached through `no_implicit_lambda%`: the decision about implicit lambdas is taken now, on the real syntax
+  let stx' ← parseLazy (mkNullNode #[mkNullNode, stx])
+  let T? := expectedType?.map fun t => if hasNoImplicitLambdaAnnotation t then t.mdataExpr! else t
+  withRef stx' <| elabTerm stx' T?
+
+open Lean.Elab.Term in
+/-- The analysis of an operator tree (`binop%`, `unop%`, `leftact%`, `rightact%`; `binrel%` runs it on both
+sides) looks through parentheses and macros. This walks the same positions and parses the placeholders it
+meets, so that the analysis sees what it would have seen. Returns the same object if nothing changed. -/
+partial def openOps (s : Syntax) : TermElabM Syntax := do
+  if isLazyNode s then
+    return ← openOps (← parseLazy s)
+  let k := s.getKind
+  let inArg (s : Syntax) (i : Nat) : TermElabM Syntax := do
+    let a ← openOps s[i]
+    return if ptrEq a s[i] then s else s.setArg i a
+  if k == ``Lean.Parser.Term.binop || k == ``Lean.Parser.Term.binop_lazy then
+    inArg (← inArg s 2) 3
+  else if k == ``Lean.Parser.Term.leftact then inArg s 3
+  else if k == ``Lean.Parser.Term.rightact then inArg s 2
+  else if k == ``Lean.Parser.Term.unop then inArg s 2
+  else if k == ``Lean.Parser.Term.paren then
+    if hasCDot s[1] (TSyntax.mk s[0][1] : HygieneInfo).getHygieneInfo then return s else inArg s 1
+  else
+    match (← liftMacroM <| expandMacroImpl? (← getEnv) s) with
+    | some (_, s?) =>
+      let s' ← liftMacroM <| liftExcept s?
+      let s'' ← openOps s'
+      return if ptrEq s' s'' then s else s''
+    | none => return s
+where
+  ptrEq (a b : Syntax) : Bool := unsafe ptrAddrUnsafe a == ptrAddrUnsafe b
+
+/- ## A large term, elaborated in a scope of its own
+
+   While one declaration is elaborated Lean keeps, until the declaration ends, everything every sub-term needed:
+   the unknowns it created, their assignments, the caches. For a term with a million leaves that is tens of
+   gigabytes although the finished term is small. Here a large sub-term whose expected type is known and has no
+   unknowns (and whose local context has none) is elaborated in a nested scope: its own level of the
+   metavariable context (outer unknowns cannot be assigned from inside), finished completely there (pending
+   problems solved, default instances applied, tactic blocks run), and only the closed result leaves the scope;
+   the metavariable context and the caches are put back to what they were. Recursion gives the tree.
+
+   The result: a proof inside the body of a theorem becomes an auxiliary theorem `<decl>._term_<n>` over the
+   local variables it uses, and the constant applied to them is returned; anything else (a piece of a
+   statement, data, a proof inside a definition) is returned as it is, so statements and definitions are the
+   terms stock Lean builds. If the scope cannot finish (an error, unknowns left, a `let rec`), everything it did
+   is undone and Lean's own elaborator runs on the same syntax as if this code were not there.
+
+   Registered in front of every built-in term elaborator; it looks at the size of the term's source text
+   (FRUGAL_TERM_BYTES; 0 = never, the default) and at nothing else of the syntax. -/
+
+/-- smallest source text (bytes) of a term that gets a scope of its own; 0 = never -/
+initialize termBytes  : IO.Ref Nat ← IO.mkRef 0
+/-- the syntax nodes (addresses) being elaborated in a scope right now: Lean's own elaborator is running on them -/
+initialize termActive : IO.Ref (Array USize) ← IO.mkRef #[]
+/-- where the body of the theorem being elaborated is in the source (set by `noteDeclaration`) -/
+initialize termBody   : IO.Ref (Option (Nat × Nat)) ← IO.mkRef none
+/-- scopes finished, of which auxiliary theorems, scopes abandoned -/
+initialize termStats  : IO.Ref (Nat × Nat × Nat) ← IO.mkRef (0, 0, 0)
+initialize termLog    : IO.Ref Bool ← IO.mkRef false
+/-- number of the next auxiliary theorem of this process (a paused run continues from the saved cut counter) -/
+initialize termNext   : IO.Ref Nat ← IO.mkRef 0
+/-- on while a command that reported an error is run again as stock would run it -/
+initialize termOff    : IO.Ref Bool ← IO.mkRef false
+/-- commands run again that way -/
+initialize termRedone : IO.Ref Nat ← IO.mkRef 0
+
+open Lean.Elab.Term Lean.Meta in
+/-- `theorem <decl>._term_<n> : ∀ (the local variables `e` and `T` use), T := fun … => e`, applied to those
+variables. None if `e` mentions something that cannot be passed as an argument (the recursion handle). -/
+def mkTermTheorem (T e : Expr) : TermElabM (Option Expr) := do
+  let lctx ← getLCtx
+  let mut used := collectFVars (collectFVars {} T) e
+  let mut kept : Array Expr := #[]
+  for d in (lctx.foldl (init := #[]) fun acc d => acc.push d).reverse do
+    if used.fvarSet.contains d.fvarId then
+      if d.isImplementationDetail then return none
+      used := collectFVars used (← instantiateMVars d.type)
+      if let some v := d.value? then used := collectFVars used (← instantiateMVars v)
+      kept := kept.push d.toExpr
+  let fvars := kept.reverse
+  let type ← instantiateMVars (← mkForallFVars fvars T (usedLetOnly := false))
+  let value ← instantiateMVars (← mkLambdaFVars fvars e (usedLetOnly := false))
+  if type.hasMVar || type.hasFVar || value.hasMVar || value.hasFVar then return none
+  let us := (collectLevelParams (collectLevelParams {} type) value).params.toList
+  -- named with a counter of our own: Lean's generator of auxiliary names is shared with `match_<n>` and
+  -- `_proof_<n>`, whose numbers must stay what stock gives them
+  let some declName ← getDeclName? | return none
+  let env ← getEnv
+  let mut k ← termNext.get
+  while env.contains (Name.str declName s!"_term_{k}") do k := k + 1   -- e.g. after a restart of the process
+  termNext.set (k + 1)
+  let name := Name.str declName s!"_term_{k}"
+  addDecl <| .thmDecl { name, levelParams := us, type, value }
+  let mut t := type
+  let mut args := #[]
+  for x in fvars do
+    match t with
+    | .forallE _ _ b _ => args := args.push x; t := b
+    | .letE _ _ _ b _ => t := b
+    | _ => return none
+  return some (mkAppN (mkConst name (us.map mkLevelParam)) args)
+
+open Lean.Elab.Term Lean.Meta in
+unsafe def termScope : TermElab := fun stx expectedType? => do
+  if (← termOff.get) then throwUnsupportedSyntax
+  -- our own calls of `elabTerm` on the same term must not count as nesting: Lean's limit stays where it is
+  let sameDepth (x : TermElabM Expr) : TermElabM Expr :=
+    withTheReader Core.Context (fun c => { c with currRecDepth := c.currRecDepth - 1 }) x
+  if isLazyNode stx then
+    -- a bracket that was skipped by the parser: parse it now, elaborate the real syntax in its place
+    let stx' ← parseLazy stx
+    return ← withRef stx' <| sameDepth <| elabTerm stx' expectedType?
+  let some p := stx.getPos? | throwUnsupportedSyntax
+  let some q := stx.getTailPos? | throwUnsupportedSyntax
+  let addr := ptrAddrUnsafe stx
+  if (← termActive.get).contains addr then throwUnsupportedSyntax   -- we are inside: now Lean's own elaborator
+  if stx.isOfKind ``Lean.Parser.Term.hole || stx.isOfKind ``Lean.Parser.Term.syntheticHole then throwUnsupportedSyntax
+  -- an operator tree with lazily parsed brackets in it: parse those its analysis would look into, start again
+  let lazyMin ← lazyBytes.get
+  if lazyMin > 0 && q.byteIdx - p.byteIdx ≥ lazyMin then
+    let k := stx.getKind
+    if k == ``Lean.Parser.Term.binop || k == ``Lean.Parser.Term.binop_lazy || k == ``Lean.Parser.Term.unop
+        || k == ``Lean.Parser.Term.leftact || k == ``Lean.Parser.Term.rightact then
+      let stx' ← openOps stx
+      if ptrAddrUnsafe stx' != addr then
+        return ← sameDepth <| elabTerm stx' expectedType?
+    else if k == ``Lean.Parser.Term.binrel || k == ``Lean.Parser.Term.binrel_no_prop then
+      let l ← openOps stx[2]
+      let r ← openOps stx[3]
+      if ptrAddrUnsafe l != ptrAddrUnsafe stx[2] || ptrAddrUnsafe r != ptrAddrUnsafe stx[3] then
+        return ← sameDepth <| elabTerm ((stx.setArg 2 l).setArg 3 r) expectedType?
+  let min ← termBytes.get
+  if min == 0 then throwUnsupportedSyntax
+  let some T := expectedType? | throwUnsupportedSyntax
+  if q.byteIdx - p.byteIdx < min then throwUnsupportedSyntax
+  if (← read).inPattern then throwUnsupportedSyntax
+  let T ← instantiateMVars T
+  if T.hasMVar then throwUnsupportedSyntax
+  for d in (← getLCtx) do
+    if d.type.hasMVar then
+      if (← instantiateMVars d.type).hasMVar then throwUnsupportedSyntax
+    if let some v := d.value? (allowNondep := true) then
+      if v.hasMVar then
+        if (← instantiateMVars v).hasMVar then throwUnsupportedSyntax
+  let savedCache := (← getThe Meta.State).cache
+  let savedTerm ← getThe Term.State
+  let pieces := (← cutQueue.get).size
+  termActive.modify (·.push addr)
+  let r ← try
+      let r ← withNewMCtxDepth do
+        let e ← Term.withSynthesize (postpone := .no) <| sameDepth <| Term.elabTerm stx (some T)
+        let e ← instantiateMVars e
+        if e.hasMVar then throwError "frugal: unknowns left in the scope"
+        if (← getThe Term.State).letRecsToLift.length != savedTerm.letRecsToLift.length then
+          throwError "frugal: a `let rec` in the scope"
+        -- a proof in the body of a theorem: its own theorem
+        let inBody := match (← termBody.get) with
+          | some (a, b) => a ≤ p.byteIdx && q.byteIdx ≤ b
+          | none => false
+        if inBody && !e.hasSorry then
+          if (← isProp T) then
+            if (← isDefEq (← inferType e) T) then
+              if let some app ← mkTermTheorem T e then
+                return (app, true)
+        return (e, false)
+      pure (some r)
+    catch ex =>
+      if (← termLog.get) then
+        IO.eprintln s!"frugal: scope at {p.byteIdx}..{q.byteIdx} ({stx.getKind}) abandoned: {(← ex.toMessageData.toString).take 120}"
+      pure none
+    finally termActive.modify (·.pop)
+  match r with
+  | none =>
+    -- undone by the caller (`elabUsingElabFnsAux` restores the state it saved), then Lean's own elaborator runs
+    termStats.modify fun (a, b, c) => (a, b, c + 1)
+    cutQueue.modify (·.extract 0 pieces)
+    throwUnsupportedSyntax
+  | some (e, thm) =>
+    -- the scope is over: drop what it piled up (the metavariable context was put back by `withNewMCtxDepth`)
+    modifyThe Meta.State fun s => { s with cache := savedCache }
+    modifyThe Term.State fun s => { s with
+      mvarErrorInfos := savedTerm.mvarErrorInfos, mvarArgNames := savedTerm.mvarArgNames,
+      syntheticMVars := savedTerm.syntheticMVars }
+    termStats.modify fun (a, b, c) => (a + 1, if thm then b + 1 else b, c)
+    if (← termLog.get) then
+      IO.eprintln s!"frugal: scope at {p.byteIdx}..{q.byteIdx} ({stx.getKind}){if thm then ", auxiliary theorem" else ""}"
+    return e
+
+open Lean.Elab.Term in
+/-- Puts `termScope` in front of every built-in term elaborator. -/
+unsafe def installTermScope : IO Unit := do
+  let table ← termElabAttribute.tableRef.get
+  let kinds := table.fold (init := #[]) fun acc k _ => acc.push k
+  for k in kinds do
+    KeyedDeclsAttribute.addBuiltin termElabAttribute k `Frugal.termScope termScope
+
+open Lean.Elab.Term in
+/-- Before the header is processed: the parser of categories is ours, the placeholder has an elaborator, and the
+brackets of this file are known. -/
+unsafe def installLazy (input : String) (min : Nat) : IO Unit := do
+  lazyRegions.set (scanBrackets input min)
+  let orig ← Parser.categoryParserFnRef.get
+  Parser.categoryParserFnRef.set (lazyCategoryParserFn orig)
+  KeyedDeclsAttribute.addBuiltin termElabAttribute `Frugal.lazy `Frugal.elabLazy elabLazy
+  lazyOn.set true
+
 /-- Runs in front of Lean's elaborator of declarations, only to note whether this one is a `theorem`. -/
 unsafe def installDeclarationNote : IO Unit :=
   KeyedDeclsAttribute.addBuiltin Command.commandElabAttribute ``Lean.Parser.Command.declaration `Frugal.noteDeclaration
     (fun stx => do
-      cutInTheorem.set (stx[1].getKind == ``Lean.Parser.Command.theorem)
+      let isThm := stx[1].getKind == ``Lean.Parser.Command.theorem
+      cutInTheorem.set isThm
+      -- where the theorem's body is: `theorem` declId declSig declVal; for `:= term` the term alone
+      let val := stx[1][3]
+      let body := if val.getKind == ``Lean.Parser.Command.declValSimple then val[1] else val
+      termBody.set <| match isThm, body.getPos?, body.getTailPos? with
+        | true, some a, some b => some (a.byteIdx, b.byteIdx)
+        | _, _, _ => none
       throwUnsupportedSyntax)
 
 /- ## The pieces -/
@@ -437,6 +826,7 @@ def runPiece (cfg : Cfg) (p : Piece) (pre : Environment) (bad : NameSet) : Front
   cutQueue.set #[]
   cutDepth.set 1    -- the piece's script is the outermost sequence; sequences inside its steps are not cut
   cutInTheorem.set true
+  termBody.set (some (0, 10 ^ 18))   -- a piece is the body of a theorem, all of it
   let r ← tryFinally (Frontend.runCommandElabM (pieceCmd p)) (cutDepth.set 0)
   let st ← fget
   let msgs := st.commandState.messages
@@ -517,8 +907,23 @@ def stepCommand (cut : Bool) : DriveM Unit := do
   cutDepth.set 0
   cutOn.set cut
   cutInTheorem.set false
-  let finished ← Frontend.processCommand
-  let st ← fget
+  termBody.set none
+  termActive.set #[]
+  let mut finished ← Frontend.processCommand
+  let mut st ← fget
+  if ((← termBytes.get) > 0 || (← lazyBytes.get) > 0) && st.commandState.messages.hasErrors then
+    -- An error with term scopes or lazy parsing on: the command is run again without them, from the state
+    -- before it, so that what is reported (and what is kept of a declaration with errors) is stock's.
+    fmodify fun s => { s with
+      commandState := pre.commandState, parserState := pre.parserState, cmdPos := pre.parserState.pos, commands := #[] }
+    cutQueue.set #[]
+    termOff.set true
+    lazyOn.set false
+    finished ← Frontend.processCommand
+    st ← fget
+    termOff.set false
+    lazyOn.set ((← lazyBytes.get) > 0)
+    termRedone.modify (· + 1)
   let msgs := st.commandState.messages
   let texts ← msgs.toList.mapM (·.toString)
   fmodify fun s => { s with
@@ -704,9 +1109,18 @@ unsafe def main (argv : List String) : IO UInt32 := do
   enableInitializersExecution
   cutDefs.set ((← IO.getEnv "FRUGAL_CUT_DEFS") == some "1")
   dropSnapshots.set ((← IO.getEnv "FRUGAL_KEEP_SNAPSHOTS") != some "1")
+  let termMin ← envNat "FRUGAL_TERM_BYTES" 0
+  termBytes.set termMin
+  termLog.set ((← IO.getEnv "FRUGAL_TERM_LOG") == some "1")
   if (← IO.getEnv "FRUGAL_PLAIN_SEQ") != some "0" then
     installPlainSequences
-    if steps > 0 then installDeclarationNote
+    if steps > 0 && termMin == 0 then installDeclarationNote
+  let lazyMin ← envNat "FRUGAL_LAZY_BYTES" 0
+  lazyBytes.set lazyMin
+  if termMin > 0 || lazyMin > 0 then
+    installDeclarationNote
+    installTermScope
+  if lazyMin > 0 then installLazy input lazyMin
   initSearchPath (← findSysroot)
   let inputCtx := Parser.mkInputContext input file
   let countFile := stateFile.addExtension "n"
@@ -761,6 +1175,13 @@ unsafe def main (argv : List String) : IO UInt32 := do
       values := d.values, pending := d.pending, nextCut := (← cutNext.get), finished := d.finished, redone := d.redone }
     IO.eprintln s!"frugal: paused after {n} commands{cutNote}"
     return 75
+  let (scopes, thms, undone) ← termStats.get
+  let lazies ← lazyCount.get
+  let again ← termRedone.get
+  let cutNote := if scopes + undone + lazies + again == 0 then cutNote else
+    cutNote ++ s!", {scopes} term scopes ({thms} auxiliary theorems, {undone} abandoned)" ++
+      (if lazyMin > 0 then s!", {lazies} brackets parsed lazily" else "") ++
+      (if again > 0 then s!", {again} command(s) with errors run again without them" else "")
   IO.eprintln s!"frugal: finished, {n} commands, {links + 1} process(es){cutNote}"
   if errors then
     dropState

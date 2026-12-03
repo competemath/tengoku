@@ -3,9 +3,9 @@
 # what the front end said, then the same checks as check.sh against a build of the same file without cuts.
 # MORE_ENV="FRUGAL_MAX_PIECES=1 FRUGAL_MAX_COMMANDS=1" run_cases.sh   the same with a fresh process after every
 # command and every piece.
-here=${0:a:h}; FR=$here/../.lake/build/bin/frugal
-BIN=${LEAN_BIN:-$HOME/.elan/toolchains/leanprover--lean4---v4.34.0-rc2/bin}
-W=$here/../work/cases; mkdir -p $W
+here=${0:a:h}; . $here/env.sh
+BIN=$LEAN_BIN
+W=$W/cases; mkdir -p $W
 steps=${CUT_STEPS:-3}
 for f in ${@:-$here/cases/*.lean}; do
   c=${f:t:r}; d=$W/$c; mkdir -p $d; cp $f $d/Case.lean

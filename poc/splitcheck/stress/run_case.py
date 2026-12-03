@@ -146,7 +146,7 @@ def in_cgroup(cmd, env, mem_gb, swap_gb):
     memory really used. (An address-space limit is the wrong measure for a compiler: stock lean failed under
     14 GB of address space while using 7.7 GB, and the frugal front end maps its state files.)"""
     keep = ("PATH", "HOME", "LAKE_OVERRIDE_LEAN", "LEAN_SYSROOT", "FRUGAL_BIN", "FRUGAL_MAX_MB", "FRUGAL_MAX_COMMANDS", "ELAN_HOME", "LANG")
-    passed = [f"{k}={v}" for k, v in (env or os.environ).items() if k in keep]
+    passed = [f"{k}={v}" for k, v in (env or os.environ).items() if k in keep or k.startswith("FRUGAL_")]
     return ["sudo", "systemd-run", "--quiet", "--scope", "-p", f"MemoryMax={int(mem_gb)}G", "-p", f"MemorySwapMax={int(swap_gb)}G",
             f"--uid={os.getuid()}", f"--gid={os.getgid()}", "env"] + passed + cmd
 

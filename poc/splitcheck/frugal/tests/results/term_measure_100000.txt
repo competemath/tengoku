@@ -1,0 +1,30 @@
+## bigproof: one theorem, statement and proof a balanced tree of N leaves (thresholds: scopes 2000 bytes, lazy 2000 bytes)
+bigproof 100000 off          exit 0 procs   1     62.3 s  rss   2498 MB  own   2160 MB  olean  42.40 MB  | frugal: finished, 4 commands, 1 process(es)
+bigproof 100000 scopes       exit 0 procs   1     89.7 s  rss   1844 MB  own   1479 MB  olean  42.94 MB  | frugal: finished, 4 commands, 1 process(es), 4092 term scopes (2046 auxiliary theorems, 0 abandoned)
+bigproof 100000 scopes+lazy  exit 0 procs   1     80.4 s  rss    911 MB  own    602 MB  olean  42.94 MB  | frugal: finished, 4 commands, 1 process(es), 4092 term scopes (2046 auxiliary theorems, 0 abandoned), 3070 brackets parsed lazily
+## fanin: one theorem that uses N earlier theorems as leaves
+## the written modules, loaded again (reference: the module written with the features off)
+### bigproof 100000, scopes
+--- #print axioms, in a fresh lean importing the written module
+'Stress.bigproof' does not depend on any axioms
+--- contents against the reference module
+constants: 2047 (reference 1); pieces: 2046, of which theorems 2046, axioms 0
+reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+theorems with another proof: [Stress.bigproof]
+new constants that are not pieces: 0 []
+imports equal: true; extension tables: 8 (reference 8); tables with another number of entries: [exportedAxiomsExt: 2047 entries (reference 1)]
+Stress.bigproof: theorem; type identical: true; value identical: false
+--- kernel replay of the whole module (leanchecker Stress.Big)
+leanchecker: accepted
+### bigproof 100000, lazy
+--- #print axioms, in a fresh lean importing the written module
+'Stress.bigproof' does not depend on any axioms
+--- contents against the reference module
+constants: 2047 (reference 1); pieces: 2046, of which theorems 2046, axioms 0
+reference constants with identical kind, type and universe parameters: 1 of 1; identical value too: 0
+theorems with another proof: [Stress.bigproof]
+new constants that are not pieces: 0 []
+imports equal: true; extension tables: 8 (reference 8); tables with another number of entries: [exportedAxiomsExt: 2047 entries (reference 1)]
+Stress.bigproof: theorem; type identical: true; value identical: false
+--- kernel replay of the whole module (leanchecker Stress.Big)
+leanchecker: accepted

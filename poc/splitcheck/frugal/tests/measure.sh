@@ -1,7 +1,7 @@
 #!/bin/zsh
 # measure.sh   the flat `have` chain at 2,000 / 8,000 / 16,000 / 32,000 steps: without cuts, with cuts, with pauses;
 # then every written module is loaded again and checked. Output: tests/results/measure.txt
-here=${0:a:h}; cd $here/..
+here=${0:a:h}; . $here/env.sh; cd $here/..
 GEN=${GEN:-"$HOME/Library/Application Support/Claude/scratch-workspaces/89a9be20-b4b8-42c2-8a40-7d758da2e110/6a5c024b-bce8-444d-901a-045dff1a675d/scratch-2026-12-02-f87db4/splitcheck/stress/gen.py"}
 BIN=${LEAN_BIN:-$HOME/.elan/toolchains/leanprover--lean4---v4.34.0-rc2/bin}
 mkdir -p work tests/results

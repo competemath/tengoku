@@ -400,6 +400,25 @@ is kept as `Frugal.before-cut.lean`; the helper's tests are in `frugal/tests/`, 
 - *A trap:* running bare `lean` in a directory without a `lean-toolchain` makes elan install its default
   toolchain (3 GB). Call the pinned binary by path.
 
+**BUILT (12-03 09:25): one enormous term, in the frugal front end** (details in `frugal/README-term.md`, `NOTES.md`).
+- `termScope` is registered in front of every built-in term elaborator. For a term of at least `FRUGAL_TERM_BYTES`
+  source bytes whose expected type and local context have no unknowns it runs Lean's own elaborator inside
+  `Meta.withNewMCtxDepth` + `Term.withSynthesize (postpone := .no)`, then restores the metavariable context, caches
+  and pending lists: the sub-term's scratch memory is released. A proof in a theorem body becomes
+  `<decl>._term_<k>` (`mkTermTheorem`); statement pieces, data and proofs inside definitions are spliced.
+- **More than half of the memory was the parser** (13.3 of 20.6 KB a leaf): `FRUGAL_LAZY_BYTES` makes large
+  `( )`/`⟨ ⟩` stretches lazy: `scanBrackets` matches brackets at text level, `lazyCategoryParserFn` wraps
+  `Parser.categoryParserFnRef` and pushes a placeholder (a `no_implicit_lambda%` node), `parseLazy` parses the
+  stretch with Lean's own parser when the elaborator reaches it. Lazy parsing alone does not help; both: 5.1 KB.
+- Safety net: a command that reports any error with either switch on is run again with both off.
+- `DESIGN-streaming.md`: the same two entry points give a tactic block that is parsed and run one step at a time
+  from the text (pieces as text offsets; empties the first state link). Risk: the text rule for where the block
+  ends; a wrong guess is an error and a stock rerun. Not built.
+- Async vs sync Lean: `extraModUses` duplicates and `_proof_1_1` vs `_proof_1` names. Nothing else.
+- Trap, twice now: anything that runs `lean --print-prefix` (frugal's `findSysroot` too) in a directory without a
+  `lean-toolchain` makes elan install its default toolchain. Set `LEAN_SYSROOT` and put the pinned `bin` first.
+- Trap: never run a bare `env`/`printenv`/`set` in a shell; the environment holds secrets.
+
 **CUTTING INSIDE ONE DECLARATION: prototype by a research helper (12-02, `cut-prototype/`, Lean 4.34.0-rc2, core
 only, measured up to 1e4 on a Mac; its README and 28 test cases are there). Not re-run by me except where said.**
 - *Where the cost really is.* Term trees: elaboration near linear (38 KB per leaf). **Flat `have` chains are truly
