@@ -419,6 +419,43 @@ def check_detail(w):
     }
 
 
+def export_decl_names(files):
+    """Declaration names in lean4export files (untrusted; a diagnostic only, never part of a verdict)."""
+    out = set()
+    for f in files:
+        names = {0: ""}
+        try:
+            for line in open(f, encoding="utf-8", errors="replace"):
+                try:
+                    o = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(o, dict):
+                    continue
+                if "in" in o and isinstance(o.get("str"), dict):
+                    pre = names.get(o["str"].get("pre"), "?")
+                    names[o["in"]] = (pre + "." if pre else "") + str(o["str"].get("str"))
+                elif "in" in o and isinstance(o.get("num"), dict):
+                    pre = names.get(o["num"].get("pre"), "?")
+                    names[o["in"]] = (pre + "." if pre else "") + str(o["num"].get("i"))
+                else:
+                    for k in ("def", "thm", "opaque", "axiom", "quot", "inductive"):
+                        v = o.get(k)
+                        if isinstance(v, dict):
+                            todo = [v]
+                            while todo:
+                                x = todo.pop()
+                                if isinstance(x, dict):
+                                    if isinstance(x.get("name"), int) and x["name"] in names:
+                                        out.add((k, names[x["name"]]))
+                                    todo.extend(y for y in x.values() if isinstance(y, (dict, list)))
+                                elif isinstance(x, list):
+                                    todo.extend(x)
+        except OSError:
+            pass
+    return out
+
+
 def check_side(result, side, proj, base, args, left, targets, need_kernel):
     """main()'s second half for one project of the rung: export, ingest, plan, receipts, join (stages `<side>_*`).
     need_kernel=False: receipts are fingerprints only and the join is `--no-kernel` (the challenge).
@@ -439,6 +476,9 @@ def check_side(result, side, proj, base, args, left, targets, need_kernel):
         return side + "_export", None, None
     rec["detail"] = json.loads(out.strip().splitlines()[-1])
 
+    if rung_wanted(args):  # diagnostic: which declarations of the generated modules each side has (before ingest deletes them)
+        listed = open(os.path.join(exports, "modules.list")).read().split()
+        result.setdefault("_decls", {})[side] = export_decl_names([x for x in listed if os.path.basename(x).startswith("Stress")])
     modules = [os.path.basename(x) for x in open(os.path.join(exports, "modules.list")).read().split()]
     first_stress = next((i for i, m in enumerate(modules) if m.startswith("Stress")), len(modules))
     tables, w = os.path.join(base, "tables"), os.path.join(base, "w")
@@ -564,6 +604,10 @@ def stepper_rung(args):
         lib = dict(sides["stepperlib"], **side_summary(*reports["stepperlib"]))
         block = assemble_rung(ch, so, lib, cmp_out or None, (result.get("source") or {}).get("targets") or [], secs)
         result["stepper_rung"] = block
+        dn = result.pop("_decls", {})
+        if "challenge" in dn and "solution" in dn:  # untrusted diagnostic: what the stepped copy declares that the original does not
+            extra = sorted(x for x in dn["solution"] - dn["challenge"] if "._step_" not in x[1] and "._val_" not in x[1])
+            result["solution_only_declarations"] = {"count": len(extra), "first": [f"{k} {n}" for k, n in extra[:60]]}
         result["stopped_at"] = stopped_at if stopped_at or block["pass"] else "stepper_rung"
         result["pass"] = result["stopped_at"] is None and block["pass"]
         result["total_seconds"] = round(sum(s.get("seconds", 0) for s in result["stages"].values()), 1)
