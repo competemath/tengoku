@@ -4,17 +4,15 @@
     "shapes": [],
     "levels": [],
     "cases": [],
-    "experiments": []
+    "experiments": [
+      "computestep:22",
+      "computestep:24",
+      "spinstep:10000000"
+    ]
   },
   "relay": {
     "cross": "try",
-    "cases": [
-      {
-        "case": "bigfile:10000000",
-        "leg_seconds": 16200,
-        "legs": 40
-      }
-    ]
+    "cases": []
   },
   "probe": {
     "repo": "",
