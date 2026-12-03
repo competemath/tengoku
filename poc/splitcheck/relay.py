@@ -92,6 +92,50 @@ def memory_of(pids):
     return ram, swap
 
 
+def host_files(pids, own):
+    """Files outside the relay folder that the job has mapped into memory (shared libraries, the interpreter, the
+    toolchain). The thaw refuses if any of them changed size, which happens when the runner image is updated
+    between legs (seen: libexpat 186,704 -> 190,808 bytes, 14 hours of work lost). So they travel with the state."""
+    found = set()
+    for p in pids:
+        try:
+            for line in open(f"/proc/{p}/maps"):
+                parts = line.split(None, 5)
+                if len(parts) == 6:
+                    path = parts[5].strip()
+                    if path.startswith("/") and not path.endswith("(deleted)") and not path.startswith(("/dev/", "/proc/", "/sys/", "/memfd:", own)):
+                        found.add(path)
+        except OSError:
+            pass
+    return sorted(f for f in found if os.path.isfile(f))
+
+
+def carry_host_files(pids, own, dest):
+    """Copy the job's mapped host files into the state (contents, mode and times kept)."""
+    files = host_files(pids, own)
+    for f in files:
+        sh(["sudo", "cp", "--parents", "-p", f, dest])
+    return {"files": len(files), "bytes": sum(os.path.getsize(f) for f in files)}
+
+
+def put_back_host_files(src):
+    """Before a thaw: wherever this machine's copy of a carried file differs, mount the carried copy over it (this
+    runner is a throwaway machine; programs already running keep the file they opened). Returns what was replaced."""
+    replaced = []
+    for d, _, fs in os.walk(src):
+        for name in fs:
+            saved = os.path.join(d, name)
+            host = "/" + os.path.relpath(saved, src)
+            same = os.path.isfile(host) and os.path.getsize(host) == os.path.getsize(saved) and sh(["cmp", "-s", saved, host]).returncode == 0
+            if not same:
+                if not os.path.exists(host):
+                    sh(["sudo", "mkdir", "-p", os.path.dirname(host)])
+                    sh(["sudo", "touch", host])
+                if sh(["sudo", "mount", "--bind", saved, host]).returncode == 0:
+                    replaced.append(host)
+    return replaced
+
+
 def dir_bytes(path):
     r = sh(["sudo", "du", "-sb", path])
     return int(r.stdout.split()[0]) if r.returncode == 0 else None
@@ -196,6 +240,7 @@ class Job:
             leg["crossable"] = os.path.exists(self.crossable_file)
             sh(["sudo", "rm", "-rf", self.img])
             os.makedirs(self.img)
+            leg["host_files"] = carry_host_files(pids, self.dir, os.path.join(self.img, "hostfiles"))
             t = time.time()
             r = sh(["sudo", self.criu, "dump", "-t", str(pid), "-D", self.img, "-o", "dump.log", "-v2", "--manage-cgroups=ignore", "--cpu-cap=cpu", "--ghost-limit", str(1 << 30), "--file-locks", "--timeout", "3600"])
             leg["freeze_seconds"] = round(time.time() - t, 1)
@@ -255,6 +300,18 @@ class Job:
             leg["swap_gb_added"] = add_swap(self.dir, last["machine_swap_bytes"])
         # processes the thawed job starts from now on get numbers above every number it already holds
         sh(["sudo", "sh", "-c", f"echo {HIGH_PID + 20000 * (1 + legs_before)} > /proc/sys/kernel/ns_last_pid"])
+        tamper = os.environ.get("RELAY_TEST_TAMPER")
+        if tamper and os.path.isdir(os.path.join(self.img, "hostfiles")):
+            # test only: imitate a runner image update by giving one carried file a new size on this machine
+            # (a new file renamed into place, so programs already running keep theirs)
+            for d, _, fs in os.walk(os.path.join(self.img, "hostfiles")):
+                for name in fs:
+                    if name.startswith(tamper):
+                        host = "/" + os.path.relpath(os.path.join(d, name), os.path.join(self.img, "hostfiles"))
+                        sh(["sudo", "sh", "-c", f'cp -p "{host}" "{host}.new" && printf x >> "{host}.new" && mv "{host}.new" "{host}"'])
+                        leg.setdefault("tampered", []).append(host)
+        if os.path.isdir(os.path.join(self.img, "hostfiles")):
+            leg["host_files_replaced"] = put_back_host_files(os.path.join(self.img, "hostfiles"))
         t = time.time()
         r = sh(["sudo", self.criu, "restore", "-D", self.img, "-o", "restore.log", "-v2", "--manage-cgroups=ignore", "--cpu-cap=cpu" if same else "--cpu-cap=none", "--restore-detached", "--file-locks"])
         leg["thaw_seconds"] = round(time.time() - t, 1)

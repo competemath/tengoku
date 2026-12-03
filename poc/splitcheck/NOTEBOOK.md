@@ -400,6 +400,11 @@ is kept as `Frugal.before-cut.lean`; the helper's tests are in `frugal/tests/`, 
 - *A trap:* running bare `lean` in a directory without a `lean-toolchain` makes elan install its default
   toolchain (3 GB). Call the pinned binary by path.
 
+**Relay trap: runner image updates.** A frozen process keeps host files mapped (libexpat, libc, python); CRIU
+checks their size at thaw and refuses a changed one (`has bad size`). Images change about weekly, so any job frozen
+for days meets this. Fix built (12-03): carry the mapped host files in the state, bind-mount the carried copy over a
+differing host file before restore. Test switch `RELAY_TEST_TAMPER=<file name prefix>` imitates an update.
+
 **BUILT (12-03 09:00): one enormous term, in the frugal front end** (details in `frugal/README-term.md`, `NOTES.md`).
 - `termScope` is registered in front of every built-in term elaborator. For a term of at least `FRUGAL_TERM_BYTES`
   source bytes whose expected type and local context have no unknowns it runs Lean's own elaborator inside

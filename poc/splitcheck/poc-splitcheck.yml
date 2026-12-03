@@ -124,7 +124,7 @@ jobs:
               f.write(f"stress_cases={json.dumps(stress)}\nstress_todo={len(stress)}\n")
               # relay: stress cases taken through several runner lives each (frozen at the end of a leg, thawed in the next)
               rl = cfg.get("relay") or {}
-              rc = [{"case": c["case"], "slug": c["case"].replace(":", "-"), "leg_seconds": str(c["leg_seconds"]), "legs": json.dumps(list(range(1, int(c["legs"]) + 1)))} for c in rl.get("cases", [])]
+              rc = [{"case": c["case"], "slug": c["case"].replace(":", "-"), "leg_seconds": str(c["leg_seconds"]), "legs": json.dumps(list(range(1, int(c["legs"]) + 1))), "tamper": c.get("tamper", "")} for c in rl.get("cases", [])]
               f.write(f"relay_cases={json.dumps(rc)}\n")
               f.write(f"probe_on={'1' if (cfg.get('probe') or {}).get('repo') else '0'}\n")
               f.write(f"frugal_cases={json.dumps((cfg.get('frugal') or {}).get('cases', []))}\n")
@@ -550,6 +550,7 @@ jobs:
       legs: ${{ matrix.r.legs }}
       cross: ${{ fromJSON(needs.config.outputs.cfg).relay.cross }}
       mem_cap_gb: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
+      tamper: ${{ matrix.r.tamper }}
 
   probe:
     # Measurement on real outside source: named modules of any Lake project are built and every compiler process

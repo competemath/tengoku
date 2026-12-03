@@ -4,16 +4,18 @@
     "shapes": [],
     "levels": [],
     "cases": [],
-    "experiments": [
-      "spinstep:1000000",
-      "spinstep:3000000",
-      "computestep:20",
-      "computestep:21"
-    ]
+    "experiments": []
   },
   "relay": {
     "cross": "try",
-    "cases": []
+    "cases": [
+      {
+        "case": "spin:1000000",
+        "leg_seconds": 45,
+        "legs": 8,
+        "tamper": "libexpat"
+      }
+    ]
   },
   "probe": {
     "repo": "",

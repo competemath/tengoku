@@ -17,6 +17,7 @@ on:
       legs: { type: string, required: true }         # a JSON list, one entry per leg
       cross: { type: string, required: true }        # never | try (see relay.py)
       mem_cap_gb: { type: string, required: true }
+      tamper: { type: string, required: false, default: "" }   # test only: see RELAY_TEST_TAMPER in relay.py
 
 permissions: { contents: read }
 
@@ -49,6 +50,7 @@ jobs:
       LEG_SECONDS: ${{ inputs.leg_seconds }}
       MEMCAP: ${{ inputs.mem_cap_gb }}
       CROSS: ${{ inputs.cross }}
+      RELAY_TEST_TAMPER: ${{ inputs.tamper }}
       CRIU_COMMIT: 3ce556b7e8291c1bfdca974962f6282d7802b69f  # pragma: allowlist secret (v4.3.1; a commit, not a secret)
       CASE_TOOLCHAIN: leanprover/lean4:v4.34.0-rc2
     steps:
