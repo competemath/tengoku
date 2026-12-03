@@ -1,28 +1,18 @@
 {
   "core": false,
   "stress": {
-    "shapes": "all",
-    "levels": [
-      0,
-      1
-    ],
-    "cases": [
-      "haves:100000",
-      "haves:1000000",
-      "inductives:10000",
-      "bigfile:100000",
-      "deep:100000",
-      "defcone:10000"
-    ]
+    "shapes": [],
+    "levels": [],
+    "cases": []
   },
   "relay": {
     "cross": "try",
     "cases": []
   },
   "probe": {
-    "repo": "",
-    "commit": "",
-    "targets": ""
+    "repo": "https://github.com/anthropics/fermats-last-theorem",
+    "commit": "aa2d8b34692b16c70f699536de0d8e75b9a3e9ef",
+    "targets": "Definitions.Def_WeierstrassCurve_DivPolyMulFormula"
   },
   "tree": false,
   "tree_target_nodes": 20000000,

@@ -1,0 +1,164 @@
+From da0138b292fdae044717062d55368e685f6bb3ba Mon Sep 17 00:00:00 2001
+From: mikaelbashir <138998999+mikael-bashir@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 08:01:35 +0000
+Subject: [PATCH] memory guards: count a process's own memory, not the compiled
+ files it maps
+
+Both guards (the setup watchdog in setup-source.mjs and gate2_guard.py) judged a Linux process by VmRSS
+(+ VmSwap). VmRSS includes RssFile: the .olean files the process has mapped. A Lean process that imports
+Mathlib maps about 7 GB of them before its first declaration; the kernel keeps one copy for every process
+and drops the pages when memory is short. Measured on a 16 GB runner on two of flt-anthropic's largest
+files: VmRSS 7.1-9.8 GB, of which the process's own 0.5-2.75 GB. Now: RssAnon + VmSwap (VmRSS only on a
+kernel that does not report RssAnon).
+
+Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>
+Signed-off-by: mikaelbashir <138998999+mikael-bashir@users.noreply.github.com>
+---
+ scripts/bump/gate2_guard.py                | 33 +++++++++++++---------
+ scripts/bump/tests/test_big_memory_bump.py | 20 +++++++++++--
+ scripts/setup-source.mjs                   | 17 +++++++++--
+ 3 files changed, 51 insertions(+), 19 deletions(-)
+
+diff --git a/scripts/bump/gate2_guard.py b/scripts/bump/gate2_guard.py
+index bf30a10..ea44dfe 100644
+--- a/scripts/bump/gate2_guard.py
++++ b/scripts/bump/gate2_guard.py
+@@ -57,30 +57,37 @@ def mem_limit_kb(share: float = RUNNER_SHARE, count_swap: bool = False) -> int:
+     return DEFAULT_LIMIT_KB
+ 
+ 
+-def footprint_from_status(status: str) -> int:
+-    """VmRSS + VmSwap, in KB, from the text of /proc/<pid>/status: what the process holds in RAM and what it has pushed out to swap."""
+-    kb = 0
++def footprint_from_status(status: str, count_swap: bool = True) -> int:
++    """What the process holds that nothing else can give back, in KB, from the text of /proc/<pid>/status: its own pages in RAM (RssAnon) and, with
++    `count_swap`, those it has pushed out to swap (VmSwap).
++
++    Not VmRSS: that also counts RssFile, the compiled files the process has mapped. A Lean process that imports Mathlib maps about 7 GB of .olean files before
++    its first declaration; the kernel keeps one copy of those pages for every process on the machine and drops them whenever memory is short, so they are
++    neither this process's nor a danger to the runner. Measured on a 16 GB runner, 2026-12-03, on two of flt-anthropic's largest files: VmRSS 7.1-9.8 GB, of
++    which the process's own 0.5-2.75 GB. A limit on VmRSS kills such a process for the library it imports. A kernel too old to report RssAnon (before 4.5)
++    falls back to VmRSS."""
++    fields = {}
+     for ln in status.splitlines():
+         name, _, rest = ln.partition(":")
+-        if name in ("VmRSS", "VmSwap") and rest.split():
+-            kb += int(rest.split()[0])
+-    return kb
++        if name in ("VmRSS", "RssAnon", "VmSwap") and rest.split():
++            fields[name] = int(rest.split()[0])
++    return fields.get("RssAnon", fields.get("VmRSS", 0)) + (fields.get("VmSwap", 0) if count_swap else 0)
+ 
+ 
+ def rss_kb(group_leader: int, count_swap: bool = False) -> int:
+-    """Resident memory of the process group the command leads (the command and what it started), in KB; with `count_swap` what it has in swap too."""
++    """Memory of the process group the command leads (the command and what it started), in KB: each process's own memory (footprint_from_status: mapped files
++    are not counted); with `count_swap` what it has in swap too. Where /proc cannot be read (not Linux) the resident size `ps` gives is what there is."""
+     out = subprocess.run(["ps", "-o", "pid=,rss=", "-g", str(group_leader)], capture_output=True, text=True).stdout
+     total = 0
+     for ln in out.splitlines():
+         parts = ln.split()
+         if len(parts) != 2 or not all(x.isdigit() for x in parts):
+             continue
+-        if count_swap:
+-            try:
+-                total += footprint_from_status(Path(f"/proc/{parts[0]}/status").read_text())
+-                continue
+-            except OSError:
+-                pass  # it ended between the two reads, or this is not Linux: the resident size ps gave is what there is
++        try:
++            total += footprint_from_status(Path(f"/proc/{parts[0]}/status").read_text(), count_swap)
++            continue
++        except OSError:
++            pass  # it ended between the two reads, or this is not Linux: the resident size ps gave is what there is
+         total += int(parts[1])
+     return total
+ 
+diff --git a/scripts/bump/tests/test_big_memory_bump.py b/scripts/bump/tests/test_big_memory_bump.py
+index 919bcd5..8423baf 100644
+--- a/scripts/bump/tests/test_big_memory_bump.py
++++ b/scripts/bump/tests/test_big_memory_bump.py
+@@ -63,14 +63,25 @@ class GuardCountsSwap(unittest.TestCase):
+     def test_footprint_from_status(self):
+         for rss in (0, 1, 123456, 15 * self.GB):
+             for swap in (0, 1, 98765, 40 * self.GB):
+-                text = f"Name:\tlean\nVmPeak:\t{rss + swap + 5} kB\nVmRSS:\t{rss} kB\nRssAnon:\t{rss // 2} kB\nVmSwap:\t{swap} kB\nThreads:\t4\n"
+-                self.assertEqual(gg.footprint_from_status(text), rss + swap)
++                # RssFile (the compiled files the process has mapped: the other half of VmRSS here) is never counted
++                text = f"Name:\tlean\nVmPeak:\t{rss + swap + 5} kB\nVmRSS:\t{rss} kB\nRssAnon:\t{rss // 2} kB\nRssFile:\t{rss - rss // 2} kB\nVmSwap:\t{swap} kB\nThreads:\t4\n"
++                self.assertEqual(gg.footprint_from_status(text), rss // 2 + swap)
++                self.assertEqual(gg.footprint_from_status(text, count_swap=False), rss // 2)
++                # a kernel that does not report RssAnon: the resident size is what there is
++                old = f"Name:\tlean\nVmRSS:\t{rss} kB\nVmSwap:\t{swap} kB\n"
++                self.assertEqual(gg.footprint_from_status(old), rss + swap)
+         self.assertEqual(gg.footprint_from_status("Name:\tx\nThreads:\t1\n"), 0)
+ 
++    def test_a_process_that_maps_the_library_is_not_charged_for_it(self):
++        # flt-anthropic, measured 2026-12-03: after `import Mathlib` a compiler shows VmRSS 7.4 GB of which 0.5 GB is its own; one of the largest files peaks
++        # at VmRSS 9.8 GB with 2.75 GB of its own. Under a 10 GB limit on VmRSS the second is one step from a kill; on its own memory it is far from one.
++        status = f"Name:\tlean\nVmRSS:\t{int(9.8 * self.GB)} kB\nRssAnon:\t{int(2.75 * self.GB)} kB\nRssFile:\t{int(7.05 * self.GB)} kB\nVmSwap:\t0 kB\n"
++        self.assertLess(gg.footprint_from_status(status), 3 * self.GB)
++
+     @unittest.skipUnless(Path("/proc/self/status").exists() and Path("/proc/meminfo").exists(), "needs a Linux /proc")
+     def test_real_proc(self):
+         real = Path("/proc/self/status").read_text()
+-        want = sum(int(m.group(1)) for m in re.finditer(r"^(?:VmRSS|VmSwap):\s+(\d+) kB", real, re.M))
++        want = sum(int(m.group(1)) for m in re.finditer(r"^(?:RssAnon|VmSwap):\s+(\d+) kB", real, re.M))
+         self.assertEqual(gg.footprint_from_status(real), want)
+         self.assertGreater(want, 0)
+         info = Path("/proc/meminfo").read_text()
+@@ -112,6 +123,9 @@ class GuardCountsSwap(unittest.TestCase):
+         self.assertNotEqual(broken_never(text, 0.8, True), gg.limit_from_meminfo(text, 0.8, True))
+         status = "VmRSS:\t100 kB\nVmSwap:\t900 kB\n"
+         self.assertNotEqual(broken_status(status), gg.footprint_from_status(status))
++        # and the version this replaced, which charged a process for the files it maps
++        mapped = "VmRSS:\t1000 kB\nRssAnon:\t100 kB\nRssFile:\t900 kB\nVmSwap:\t0 kB\n"
++        self.assertNotEqual(broken_status(mapped), gg.footprint_from_status(mapped))
+ 
+     def test_the_driver_and_the_shard_pass_it_on(self):
+         drv = (HERE / "gate2_driver.py").read_text()
+diff --git a/scripts/setup-source.mjs b/scripts/setup-source.mjs
+index 4c3a0f0..3b3122a 100644
+--- a/scripts/setup-source.mjs
++++ b/scripts/setup-source.mjs
+@@ -1548,8 +1548,8 @@ function finish(entries, modules, stats, t0) {
+ // `lean -M` counts resident memory, and macOS compresses a runaway's pages instead of keeping them
+ // resident: a notation expansion reached 33 GB (30 GB compressed, 3 GB resident) far past an 11 GB cap.
+ // Every 10 s this reads the real footprint of every process under this one (macOS: top's MEM, which
+-// counts compressed pages; Linux: VmRSS + VmSwap) and kills any process over EMISSARY_FOOTPRINT_MB
+-// (default 10240). The killed command fails like any other and its module is recorded as failed.
++// counts compressed pages; Linux: RssAnon + VmSwap, see footprintsMB) and kills any process over
++// EMISSARY_FOOTPRINT_MB (default 10240). The killed command fails like any other and its module is recorded as failed.
+ const FOOTPRINT_MB = Number(process.env.EMISSARY_FOOTPRINT_MB || 10240)
+ let footprintLimit = FOOTPRINT_MB // raised while a module killed for its memory is built alone (buildAlone)
+ let baseFootprint = FOOTPRINT_MB // what footprintLimit goes back to after a module built alone: raised for the rest of a build that runs one job at a time (the kill storm)
+@@ -1594,6 +1594,17 @@ function descendants(root) {
+   for (const stack = [root]; stack.length; ) for (const c of kids.get(stack.pop()) || []) out.push(c), stack.push(c)
+   return out
+ }
++// What a Linux process holds that nothing else can give back: its own pages in RAM (RssAnon) and those pushed out to swap (VmSwap).
++// Not VmRSS: that also counts RssFile, the compiled files the process has mapped. A Lean process that imports Mathlib maps about 7 GB of
++// .olean files before its first declaration; the kernel keeps ONE copy of those pages for every process on the machine and drops them
++// whenever memory is short, so they are neither this process's nor a danger to the runner (the available-memory guard below, which
++// reads MemAvailable, already leaves them out for the same reason). Measured on a 16 GB runner, 2026-12-03, two of flt-anthropic's
++// largest P2M/Sol files and their definitions: VmRSS 7.1-9.8 GB, of which the process's own 0.5-2.75 GB. With VmRSS a module that
++// needs 3 GB of its own stood at 10 GB and was killed at the 10,240 MB limit, and every module importing it was left out.
++// A kernel too old to report RssAnon (before 4.5) falls back to VmRSS.
++function ownKB(status, kb) {
++  return (/^RssAnon:/m.test(status) ? kb("RssAnon") : kb("VmRSS")) + kb("VmSwap")
++}
+ function footprintsMB(pids) {
+   const want = new Set(pids)
+   const out = new Map()
+@@ -1608,7 +1619,7 @@ function footprintsMB(pids) {
+       try {
+         const st = readFileSync(`/proc/${pid}/status`, "utf8")
+         const kb = (k) => Number((st.match(new RegExp(`^${k}:\\s+(\\d+)`, "m")) || [0, 0])[1])
+-        out.set(pid, (kb("VmRSS") + kb("VmSwap")) / 1024)
++        out.set(pid, ownKB(st, kb) / 1024)
+       } catch {
+         /* exited */
+       }
+-- 
+2.54.0
+
