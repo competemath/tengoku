@@ -400,7 +400,7 @@ is kept as `Frugal.before-cut.lean`; the helper's tests are in `frugal/tests/`, 
 - *A trap:* running bare `lean` in a directory without a `lean-toolchain` makes elan install its default
   toolchain (3 GB). Call the pinned binary by path.
 
-**BUILT (12-03 09:25): one enormous term, in the frugal front end** (details in `frugal/README-term.md`, `NOTES.md`).
+**BUILT (12-03 09:00): one enormous term, in the frugal front end** (details in `frugal/README-term.md`, `NOTES.md`).
 - `termScope` is registered in front of every built-in term elaborator. For a term of at least `FRUGAL_TERM_BYTES`
   source bytes whose expected type and local context have no unknowns it runs Lean's own elaborator inside
   `Meta.withNewMCtxDepth` + `Term.withSynthesize (postpone := .no)`, then restores the metavariable context, caches
