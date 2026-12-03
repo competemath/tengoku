@@ -140,6 +140,7 @@ jobs:
               ps -eo rss=,comm=,etimes= --sort=-rss | head -3 | awk '{printf "##   %s %d MB, %d s\n", $2, $1/1024, $3}'
               tail -c 400 "$R/out.log" 2>/dev/null | tail -2 | sed 's/^/##   log: /'
               find "$R/case" -maxdepth 8 -name '*.state*' -printf '%s\n' 2>/dev/null | awk '{n++; b+=$1} END {printf "##   frugal state links: %d, %.1f GB\n", n, b/1e9}'
+              ls "$R"/case/swapfile-g* >/dev/null 2>&1 && echo "##   memory guard added disk as memory: $(ls "$R"/case/swapfile-g* | wc -l) chunk(s)"
             done
           ) &
           if [ "$STATUS" = new ]; then
@@ -166,11 +167,12 @@ jobs:
             fi
           } | tee -a "$GITHUB_STEP_SUMMARY"
           tail -3 "$R/out.log" || true
-          # the state travels without the disk-as-memory files (they are made again where needed)
+          # the state travels without the disk-as-memory files (they are made again where needed), including the
+          # chunks the memory guard (memguard.py) added on the way: swapfile-g<N>
           sudo swapoff -a >/dev/null 2>&1 || true
-          sudo rm -f "$R/case/swapfile" "$R/relay-swapfile"
+          sudo rm -f "$R"/case/swapfile "$R"/case/swapfile-g* "$R/relay-swapfile"
           df -h /home/runner | tail -1
-          sudo tar -C /home/runner -I 'zstd -T0 -3' --exclude relay/case/swapfile --exclude relay/relay-swapfile -cpf "$RUNNER_TEMP/relay.tar.zst" relay
+          sudo tar -C /home/runner -I 'zstd -T0 -3' --exclude 'relay/case/swapfile*' --exclude relay/relay-swapfile -cpf "$RUNNER_TEMP/relay.tar.zst" relay
           ls -l "$RUNNER_TEMP/relay.tar.zst"
           mkdir -p "$RUNNER_TEMP/leg" && cp "$R/state.json" "$RUNNER_TEMP/leg/" && cp "$R/case/result.json" "$RUNNER_TEMP/leg/" 2>/dev/null || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

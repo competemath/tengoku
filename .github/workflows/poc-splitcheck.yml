@@ -464,9 +464,32 @@ jobs:
             ${{ runner.temp }}/ingest.json
           retention-days: 30
 
+  guard-selftest:
+    # Every stage of every case runs beside the memory guard (memguard.py), which must keep a runner alive
+    # whatever a stage asks for. It is proven here first, on a runner of the same kind, before any case starts:
+    # a job needing RAM + 6 GB must finish with disk added as memory, and a job that never stops asking must be
+    # stopped with the floor still left. If either fails, no case runs.
+    needs: config
+    if: ${{ needs.config.outputs.stress_todo != '0' || needs.config.outputs.relay_cases != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
+      - name: Grow, then stop
+        run: |
+          set -euo pipefail
+          sudo swapoff -a >/dev/null 2>&1 || true; sudo rm -f /mnt/swapfile /swapfile || true
+          free -m | head -2; df -h / | tail -1
+          mkdir -p "$RUNNER_TEMP/g"
+          python3 "$P/memguard.py" selftest grow "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo swapoff -a; sudo rm -f "$RUNNER_TEMP"/g/swapfile-g*
+          python3 "$P/memguard.py" selftest kill "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
+          free -m | head -2
+
   stress:
     # The main measure: generated good libraries, each big in one way, taken from source to a joined verdict.
-    needs: [config, tools]
+    needs: [config, tools, guard-selftest]
     if: ${{ needs.config.outputs.stress_todo != '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
@@ -542,7 +565,7 @@ jobs:
   relay:
     # Stress cases taken through several runner lives each (poc-relay-case.yml): frozen at the end of a leg,
     # thawed on the next runner. The cases run side by side; the legs of one case run one after another.
-    needs: [config, tools]
+    needs: [config, tools, guard-selftest]
     if: ${{ needs.config.outputs.relay_cases != '[]' }}
     permissions: { contents: read, actions: write }
     strategy:

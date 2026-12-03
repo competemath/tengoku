@@ -21,6 +21,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+import memguard  # noqa: E402
 import pipeline  # noqa: E402
 
 AXIOMS = "propext,Classical.choice,Quot.sound,sorryAx,Lean.ofReduceBool,Lean.ofReduceNat,Lean.trustCompiler"
@@ -48,13 +49,17 @@ def add_swap(work, want_gb=64):
         if got:
             return got
     want_gb = int(os.environ.get("RELAY_SWAP_GB") or want_gb)
+    have = memguard.meminfo()
+    if have:  # what the memory guard already added counts towards the same limit
+        want_gb -= have[2] // 1024
     free_gb = os.statvfs(work).f_bavail * os.statvfs(work).f_frsize / (1 << 30)
     gb = int(min(want_gb, free_gb - 12))
     path = os.path.join(work, "swapfile")
+    already = (have[2] // 1024) if have else 0
     if gb < 4 or os.path.exists(path):
-        return 0
+        return already if already >= 4 else 0  # the disk as memory there is already counts
     cmds = [["sudo", "fallocate", "-l", f"{gb}G", path], ["sudo", "chmod", "600", path], ["sudo", "mkswap", path], ["sudo", "swapon", path]]
-    return gb if all(subprocess.run(c, capture_output=True).returncode == 0 for c in cmds) else 0
+    return gb + already if all(subprocess.run(c, capture_output=True).returncode == 0 for c in cmds) else 0
 
 
 def add_zram(work, size_gb=96):
@@ -184,10 +189,15 @@ def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None, cgroup=None):
     """Run one stage; returns (ok, record) where record has seconds, peak memory and the end of the output.
     `mem_gb` limits address space; `cgroup=(ram_gb, swap_gb)` limits memory really used (Linux with systemd)."""
     start = time.time()
-    if cgroup and sys.platform.startswith("linux"):
+    grouped = bool(cgroup and sys.platform.startswith("linux"))
+    if grouped:
         cmd, mem_gb = in_cgroup(cmd, env, *cgroup), None
     p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env, start_new_session=True,
                          preexec_fn=limit_memory(mem_gb) if mem_gb else None)
+    # Every stage, grouped or not, runs beside a memory guard (memguard.py): it adds disk as memory while the disk
+    # can spare it (only for a stage outside a memory group: a group's own limit would ignore it) and kills the
+    # stage before the machine runs out, so a stage can fail but never take the runner down.
+    guard = memguard.Guard(p.pid, os.environ.get("MEMGUARD_DIR") or cwd or os.getcwd(), grow=not grouped).start()
     try:
         out, _ = p.communicate(timeout=timeout)
         timed_out = False
@@ -195,12 +205,17 @@ def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None, cgroup=None):
         os.killpg(p.pid, 9)
         out, _ = p.communicate()
         timed_out = True
+    guarded = guard.stop()
     import resource
 
     rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * (1 if sys.platform == "darwin" else 1024)
     rec = {"seconds": round(time.time() - start, 1), "exit": p.returncode, "timed_out": timed_out, "peak_rss_bytes_so_far": rss, "tail": out[-600:],
            "first_errors": [line.strip()[:300] for line in out.splitlines() if "error" in line][:4]}
-    return (p.returncode == 0 and not timed_out), rec, out
+    if guarded["min_headroom_mb"] is not None:
+        rec["memguard"] = guarded
+    if guarded["killed"]:
+        rec["first_errors"] = ["memguard: stopped before the machine ran out of memory"] + rec["first_errors"][:3]
+    return (p.returncode == 0 and not timed_out and not guarded["killed"]), rec, out
 
 
 def second_kernel(result, proj, lake, lake_env, args, left):
@@ -1051,6 +1066,8 @@ def main():
     ap.add_argument("--mem-cap-gb", type=float, default=12)
     ap.add_argument("--stepper-rung", action="store_true", help="the stepper rung instead of the normal path (also $STRESS_STEPPER_RUNG=1); see stepper_rung()")
     args = ap.parse_args()
+    os.makedirs(args.work, exist_ok=True)
+    os.environ.setdefault("MEMGUARD_DIR", os.path.abspath(args.work))  # memory guard's disk-as-memory chunks go here
     if rung_wanted(args):
         return stepper_rung(args)
     work = os.path.abspath(args.work)
@@ -1085,7 +1102,8 @@ def main():
     #      as a pass of its own;
     #   3. stock lean (kernel off, no editor index), in case the frugal front end itself is at fault;
     #   4. the frugal front end with disk as extra memory, still under a limit (memory + disk added): past it the
-    #      compile fails; it never takes the runner down.
+    #      compile fails. Under the relay there is no memory group; there the memory guard (memguard.py, in
+    #      stage()) is what keeps the runner alive: it adds disk as memory while it can, then stops the rung.
     lake, lake_env = lean_shim(work, proj)
     frugal = os.environ.get("FRUGAL_BIN")
     with_frugal = dict(lake_env, FRUGAL_BIN=frugal, FRUGAL_MAX_MB=os.environ.get("FRUGAL_MAX_MB", "2500")) if frugal else lake_env
