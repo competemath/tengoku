@@ -400,6 +400,17 @@ is kept as `Frugal.before-cut.lean`; the helper's tests are in `frugal/tests/`, 
 - *A trap:* running bare `lean` in a directory without a `lean-toolchain` makes elan install its default
   toolchain (3 GB). Call the pinned binary by path.
 
+**Stepper rung (design, 12-03): how a stepped proof can count for the source as given.** The stepper only
+changes proofs, but it needs `import Stepper` + `set_option stepper.enable true` in the file, so the checked module
+is not the one the author wrote. Rung: (1) compile the original with `-Ddebug.skipKernelTC=true` (cheap; nothing is
+trusted from it) and export it; (2) compile a copy with the two lines added; (3) the unmodified checker checks the
+copy, imports included; (4) a trusted comparison (bookkeeper): every constant of the original exists in the copy
+with the same type; every non-theorem constant with the same value; the copy's only extra constants are
+`<decl>._step_k`/`._val_k` and the stepper's own module. Then the original's statements are proved by checked
+proofs. Weak spots: the stepper's `Stepper` module itself enters the checked environment (harmless: it only adds
+definitions, checked too); a theorem used later by VALUE (rare, e.g. `decide` on a Prop that unfolds a theorem) is
+fine since only proofs of theorems change.
+
 **Relay trap: runner image updates.** A frozen process keeps host files mapped (libexpat, libc, python); CRIU
 checks their size at thaw and refuses a changed one (`has bad size`). Images change about weekly, so any job frozen
 for days meets this. Fix built (12-03): carry the mapped host files in the state, bind-mount the carried copy over a
