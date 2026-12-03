@@ -1,0 +1,10 @@
+name = "stepper"
+defaultTargets = ["Stepper", "checkone"]
+
+[[lean_lib]]
+name = "Stepper"
+precompileModules = true
+
+[[lean_exe]]
+name = "checkone"
+root = "CheckOne"

@@ -1,0 +1,98 @@
+{
+ "case": "spin",
+ "size": 10000,
+ "chunk": 1000,
+ "val_chunk": 256,
+ "orig_compile_kernel_off": {
+  "exit": 0,
+  "s": 0.28,
+  "rss_mb": 428.3,
+  "out": "'Stress.spun' does not depend on any axioms"
+ },
+ "orig_check_baseline": {
+  "exit": 0,
+  "s": 0.2,
+  "rss_mb": 351.4,
+  "out": "{\"module\": \"Orig\", \"checked\": 0, \"total_ms\": 0.000000, \"max_ms\": 0.000000, \"max_decl\": \"[anonymous]\"}"
+ },
+ "orig_check": {
+  "exit": 0,
+  "s": 0.38,
+  "rss_mb": 405.9,
+  "out": "Stress.spin._f: 0.135875 ms\nStress.spun: 0.001000 ms\nStress.spin._sunfold: 0.019125 ms\nStress.spin: 0.010208 ms\nStress.spin.match_1: 0.107709 ms\nStress.spun._proof_1_1: 187.010250 ms\n{\"module\": \"Orig\", \"checked\": 6, \"total_ms\": 187.284167, \"max_ms\": 187.010250, \"max_decl\": \"Stress.spun._proof_1_1\"}"
+ },
+ "orig_type": {
+  "exit": 0,
+  "s": 0.2,
+  "rss_mb": 351.4,
+  "out": "1670688551 Eq.{1} Bool (Stress.spin (OfNat.ofNat.{0} Nat 10000 (instOfNatNat 10000)) Bool.true) Bool.true"
+ },
+ "step_compile_baseline": {
+  "exit": 0,
+  "s": 1.27,
+  "rss_mb": 1328.4,
+  "out": ""
+ },
+ "step_compile_kernel_on": {
+  "exit": 0,
+  "s": 1.4,
+  "rss_mb": 1382.1,
+  "out": "'Stress.spun' does not depend on any axioms"
+ },
+ "stepper": {
+  "decl": "Stress.spun",
+  "steps": 10001,
+  "steps_saved_by_memo": 0,
+  "theorems": 20,
+  "values": 0,
+  "max_piece_nodes": 1001,
+  "stepper_ms": 112.212292,
+  "kernel_ms_in_stepper": 80.870002,
+  "max_piece_kernel_ms": 4.46,
+  "max_stack": 2,
+  "memo_hits": 0,
+  "chunk": 1000,
+  "val_chunk": 256
+ },
+ "pieces": {
+  "count": 20,
+  "theorems": 20,
+  "values": 0,
+  "max_nodes": 1001,
+  "total_nodes": 20020
+ },
+ "step_olean_bytes": 2698320,
+ "orig_olean_bytes": 24256,
+ "step_compile_kernel_off": {
+  "exit": 0,
+  "s": 1.31,
+  "rss_mb": 1350.5,
+  "out": ""
+ },
+ "step_check_baseline": {
+  "exit": 0,
+  "s": 1.06,
+  "rss_mb": 1088.2,
+  "out": "{\"module\": \"Step\", \"checked\": 0, \"total_ms\": 0.000000, \"max_ms\": 0.000000, \"max_decl\": \"[anonymous]\"}"
+ },
+ "step_check_all": {
+  "exit": 0,
+  "s": 1.11,
+  "rss_mb": 1091.3,
+  "out": "{\"module\": \"Step\", \"checked\": 33, \"total_ms\": 52.641747, \"max_ms\": 3.434833, \"max_decl\": \"Stress.spun._step_0\"}"
+ },
+ "max_decl": "Stress.spun._step_0",
+ "step_check_largest": {
+  "exit": 0,
+  "s": 1.06,
+  "rss_mb": 1088.9,
+  "out": "Stress.spun._step_0: 2.564125 ms\n{\"module\": \"Step\", \"checked\": 1, \"total_ms\": 2.564125, \"max_ms\": 2.564125, \"max_decl\": \"Stress.spun._step_0\"}"
+ },
+ "step_type": {
+  "exit": 0,
+  "s": 1.08,
+  "rss_mb": 1088.2,
+  "out": "1670688551 Eq.{1} Bool (Stress.spin (OfNat.ofNat.{0} Nat 10000 (instOfNatNat 10000)) Bool.true) Bool.true"
+ },
+ "same_statement": true
+}

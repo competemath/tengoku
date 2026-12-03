@@ -106,6 +106,22 @@ def files_spin(n):
     return {"Spin": src}, ["Spin"], ["Stress.spun"]
 
 
+STEPPED = "import Stepper\nset_option stepper.enable true\n"
+
+
+def files_computestep(k):
+    """`compute`, with its one long kernel computation cut into many small theorems by the untrusted stepper
+    (`stepper/`, routed through `decide +kernel`); the statement is unchanged and every piece is checked."""
+    files, roots, targets = files_compute(k)
+    return {m: STEPPED + src for m, src in files.items()}, roots, targets
+
+
+def files_spinstep(n):
+    """`spin`, cut into many small theorems by the stepper (see `files_computestep`)."""
+    files, roots, targets = files_spin(n)
+    return {m: STEPPED + src for m, src in files.items()}, roots, targets
+
+
 def files_fanin(n):
     out, imports, _ = files_width(n)
     stmt = balanced(lambda i: f"(({i} : Nat) + {i + 1} = {2 * i + 1})", 0, n, lambda a, b: f"({a} ∧ {b})")
@@ -196,7 +212,8 @@ def main():
     tree = hashlib.sha256()
     written = {
         "lean-toolchain": TOOLCHAIN + "\n",
-        "lakefile.toml": 'name = "stress"\ndefaultTargets = ["Stress"]\n\n[[lean_lib]]\nname = "Stress"\n',
+        "lakefile.toml": 'name = "stress"\ndefaultTargets = ["Stress"]\n\n[[lean_lib]]\nname = "Stress"\n'
+        + (f'\n[[require]]\nname = "stepper"\npath = "{os.environ["STRESS_STEPPER"]}"\n' if shape.endswith("step") else ""),
         "Stress.lean": "".join(f"import Stress.{m}\n" for m in roots),
     }
     written.update({f"Stress/{name}.lean": src for name, src in files.items()})

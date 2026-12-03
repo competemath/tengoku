@@ -1,0 +1,98 @@
+{
+ "case": "compute",
+ "size": 12,
+ "chunk": 1000,
+ "val_chunk": 256,
+ "orig_compile_kernel_off": {
+  "exit": 0,
+  "s": 0.29,
+  "rss_mb": 434.0,
+  "out": "'Stress.compute' does not depend on any axioms"
+ },
+ "orig_check_baseline": {
+  "exit": 0,
+  "s": 0.19,
+  "rss_mb": 351.4,
+  "out": "{\"module\": \"Orig\", \"checked\": 0, \"total_ms\": 0.000000, \"max_ms\": 0.000000, \"max_decl\": \"[anonymous]\"}"
+ },
+ "orig_check": {
+  "exit": 0,
+  "s": 0.29,
+  "rss_mb": 381.0,
+  "out": "{\"module\": \"Orig\", \"checked\": 34, \"total_ms\": 94.691623, \"max_ms\": 93.665875, \"max_decl\": \"Stress.compute._proof_1_1\"}"
+ },
+ "orig_type": {
+  "exit": 0,
+  "s": 0.2,
+  "rss_mb": 351.6,
+  "out": "3297888738 Eq.{1} Bool (Stress.U.even (Stress.U.pow2 (OfNat.ofNat.{0} Nat 12 (instOfNatNat 12)))) Bool.true"
+ },
+ "step_compile_baseline": {
+  "exit": 0,
+  "s": 1.21,
+  "rss_mb": 1327.3,
+  "out": ""
+ },
+ "step_compile_kernel_on": {
+  "exit": 0,
+  "s": 1.48,
+  "rss_mb": 1383.4,
+  "out": "'Stress.compute' does not depend on any axioms"
+ },
+ "stepper": {
+  "decl": "Stress.compute",
+  "steps": 6175,
+  "steps_saved_by_memo": 32736,
+  "theorems": 26,
+  "values": 23,
+  "max_piece_nodes": 1002,
+  "stepper_ms": 170.950833,
+  "kernel_ms_in_stepper": 130.738793,
+  "max_piece_kernel_ms": 11.184916,
+  "max_stack": 2051,
+  "memo_hits": 10,
+  "chunk": 1000,
+  "val_chunk": 256
+ },
+ "pieces": {
+  "count": 49,
+  "theorems": 26,
+  "values": 23,
+  "max_nodes": 1002,
+  "total_nodes": 25381
+ },
+ "step_olean_bytes": 2283624,
+ "orig_olean_bytes": 85392,
+ "step_compile_kernel_off": {
+  "exit": 0,
+  "s": 1.29,
+  "rss_mb": 1355.8,
+  "out": ""
+ },
+ "step_check_baseline": {
+  "exit": 0,
+  "s": 1.07,
+  "rss_mb": 1088.2,
+  "out": "{\"module\": \"Step\", \"checked\": 0, \"total_ms\": 0.000000, \"max_ms\": 0.000000, \"max_decl\": \"[anonymous]\"}"
+ },
+ "step_check_all": {
+  "exit": 0,
+  "s": 1.11,
+  "rss_mb": 1091.0,
+  "out": "{\"module\": \"Step\", \"checked\": 102, \"total_ms\": 42.151457, \"max_ms\": 2.338125, \"max_decl\": \"Stress.compute._step_21\"}"
+ },
+ "max_decl": "Stress.compute._step_21",
+ "step_check_largest": {
+  "exit": 0,
+  "s": 1.07,
+  "rss_mb": 1088.9,
+  "out": "Stress.compute._step_21: 2.109583 ms\n{\"module\": \"Step\", \"checked\": 1, \"total_ms\": 2.109583, \"max_ms\": 2.109583, \"max_decl\": \"Stress.compute._step_21\"}"
+ },
+ "step_type": {
+  "exit": 0,
+  "s": 1.07,
+  "rss_mb": 1088.4,
+  "out": "3297888738 Eq.{1} Bool (Stress.U.even (Stress.U.pow2 (OfNat.ofNat.{0} Nat 12 (instOfNatNat 12)))) Bool.true"
+ },
+ "same_statement": true
+}

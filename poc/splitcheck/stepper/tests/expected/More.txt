@@ -1,0 +1,18 @@
+stepper: {"decl": "More.t_list", "steps": 8003, "steps_saved_by_memo": 0, "theorems": 67, "values": 60, "max_piece_nodes": 303, "max_stack": 2003, "memo_hits": 0, "chunk": 300, "val_chunk": 64}
+'More.t_list' does not depend on any axioms
+stepper: {"decl": "More.t_binom", "steps": 578, "steps_saved_by_memo": 156231, "theorems": 126, "values": 0, "max_piece_nodes": 294, "max_stack": 18, "memo_hits": 120, "chunk": 300, "val_chunk": 64}
+'More.t_binom' does not depend on any axioms
+stepper: {"decl": "More.t_col", "steps": 709, "steps_saved_by_memo": 0, "theorems": 6, "values": 0, "max_piece_nodes": 301, "max_stack": 113, "memo_hits": 0, "chunk": 300, "val_chunk": 64}
+'More.t_col' does not depend on any axioms
+stepper: {"decl": "More.t_walk", "steps": 4197, "steps_saved_by_memo": 0, "theorems": 36, "values": 0, "max_piece_nodes": 302, "max_stack": 3, "memo_hits": 0, "chunk": 300, "val_chunk": 64}
+'More.t_walk' does not depend on any axioms
+stepper: {"decl": "More.t_bool", "steps": 4003, "steps_saved_by_memo": 0, "theorems": 36, "values": 14, "max_piece_nodes": 302, "max_stack": 503, "memo_hits": 0, "chunk": 300, "val_chunk": 64}
+'More.t_bool' does not depend on any axioms
+stepper: {"decl": "More.t_wf", "steps": 78, "steps_saved_by_memo": 0, "theorems": 0, "values": 0, "max_piece_nodes": 1, "max_stack": 21, "memo_hits": 0, "chunk": 300, "val_chunk": 64}
+'More.t_wf' depends on axioms: [propext, Quot.sound]
+stepper: {"decl": "More.t_prop", "steps": 449, "steps_saved_by_memo": 131, "theorems": 9, "values": 1, "max_piece_nodes": 301, "max_stack": 103, "memo_hits": 7, "chunk": 300, "val_chunk": 64}
+'More.t_prop' does not depend on any axioms
+stepper: {"decl": "More.t_poly", "steps": 1203, "steps_saved_by_memo": 0, "theorems": 11, "values": 21, "max_piece_nodes": 302, "max_stack": 303, "memo_hits": 0, "chunk": 300, "val_chunk": 64}
+'More.t_poly' does not depend on any axioms
+stepper: {"decl": "More.t_class", "steps": 4404, "steps_saved_by_memo": 3201, "theorems": 44, "values": 12, "max_piece_nodes": 301, "max_stack": 603, "memo_hits": 1, "chunk": 300, "val_chunk": 64}
+'More.t_class' does not depend on any axioms

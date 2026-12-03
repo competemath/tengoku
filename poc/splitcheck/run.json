@@ -3,13 +3,16 @@
   "stress": {
     "shapes": [],
     "levels": [],
-    "cases": []
+    "cases": [
+      "spinstep:1000000",
+      "spinstep:3000000",
+      "computestep:20",
+      "computestep:21"
+    ]
   },
   "relay": {
     "cross": "try",
-    "cases": [
-      "bigfile:10000000"
-    ]
+    "cases": []
   },
   "probe": {
     "repo": "",

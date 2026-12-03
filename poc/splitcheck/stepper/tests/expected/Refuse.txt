@@ -1,0 +1,15 @@
+stepper: a recursor is applied directly (not supported): Nat.rec 0 (fun x ih => ih + 2) 3000
+stepper: the original proof is kept
+'R.r1' does not depend on any axioms
+stepper: a recursor is applied directly (not supported): Nat.rec 0 (fun x ih => ih + 2) 5
+stepper: the original proof is kept
+stepper: only 2 steps; the kernel can do this in one piece
+stepper: the original proof is kept
+stepper: {"decl": "R.r4", "steps": 4, "steps_saved_by_memo": 0, "theorems": 0, "values": 0, "max_piece_nodes": 0, "max_stack": 4, "memo_hits": 0, "chunk": 1000, "val_chunk": 256}
+'R.r4' does not depend on any axioms
+stepper: two large values under different names would have to be compared
+stepper: the original proof is kept
+'R.r6' does not depend on any axioms
+Refuse.lean:38:49: error: Tactic `decide` proved that the proposition
+  U.z.s.add U.z.s = U.z.s
+is false

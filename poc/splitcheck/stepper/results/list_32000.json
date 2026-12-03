@@ -1,0 +1,98 @@
+{
+ "case": "list",
+ "size": 32000,
+ "chunk": 1000,
+ "val_chunk": 256,
+ "orig_compile_kernel_off": {
+  "exit": 0,
+  "s": 0.27,
+  "rss_mb": 429.0,
+  "out": "'Stress.listed' does not depend on any axioms"
+ },
+ "orig_check_baseline": {
+  "exit": 0,
+  "s": 0.2,
+  "rss_mb": 351.5,
+  "out": "{\"module\": \"Orig\", \"checked\": 0, \"total_ms\": 0.000000, \"max_ms\": 0.000000, \"max_decl\": \"[anonymous]\"}"
+ },
+ "orig_check": {
+  "exit": 0,
+  "s": 2.65,
+  "rss_mb": 950.9,
+  "out": "{\"module\": \"Orig\", \"checked\": 14, \"total_ms\": 2438.553501, \"max_ms\": 2438.095750, \"max_decl\": \"Stress.listed._proof_1_1\"}"
+ },
+ "orig_type": {
+  "exit": 0,
+  "s": 0.2,
+  "rss_mb": 351.5,
+  "out": "2375864426 Eq.{1} Nat (Stress.sum (Stress.rev (Stress.upto (OfNat.ofNat.{0} Nat 32000 (instOfNatNat 32000))) (List.nil.{0} Nat))) (OfNat.ofNat.{0} Nat 511984000 (instOfNatNat 511984000))"
+ },
+ "step_compile_baseline": {
+  "exit": 0,
+  "s": 1.22,
+  "rss_mb": 1328.5,
+  "out": ""
+ },
+ "step_compile_kernel_on": {
+  "exit": 0,
+  "s": 6.59,
+  "rss_mb": 1759.9,
+  "out": "'Stress.listed' does not depend on any axioms"
+ },
+ "stepper": {
+  "decl": "Stress.listed",
+  "steps": 128003,
+  "steps_saved_by_memo": 0,
+  "theorems": 321,
+  "values": 248,
+  "max_piece_nodes": 1002,
+  "stepper_ms": 2834.742,
+  "kernel_ms_in_stepper": 2353.186256,
+  "max_piece_kernel_ms": 12.368958,
+  "max_stack": 32003,
+  "memo_hits": 0,
+  "chunk": 1000,
+  "val_chunk": 256
+ },
+ "pieces": {
+  "count": 571,
+  "theorems": 321,
+  "values": 248,
+  "max_nodes": 1002,
+  "total_nodes": 384871
+ },
+ "step_olean_bytes": 52203896,
+ "orig_olean_bytes": 42040,
+ "step_compile_kernel_off": {
+  "exit": 0,
+  "s": 1.85,
+  "rss_mb": 1458.7,
+  "out": ""
+ },
+ "step_check_baseline": {
+  "exit": 0,
+  "s": 1.07,
+  "rss_mb": 1094.1,
+  "out": "{\"module\": \"Step\", \"checked\": 0, \"total_ms\": 0.000000, \"max_ms\": 0.000000, \"max_decl\": \"[anonymous]\"}"
+ },
+ "step_check_all": {
+  "exit": 0,
+  "s": 2.08,
+  "rss_mb": 1141.4,
+  "out": "{\"module\": \"Step\", \"checked\": 602, \"total_ms\": 1013.085836, \"max_ms\": 7.476084, \"max_decl\": \"Stress.listed._step_100\"}"
+ },
+ "max_decl": "Stress.listed._step_100",
+ "step_check_largest": {
+  "exit": 0,
+  "s": 1.12,
+  "rss_mb": 1095.2,
+  "out": "Stress.listed._step_100: 3.143292 ms\n{\"module\": \"Step\", \"checked\": 1, \"total_ms\": 3.143292, \"max_ms\": 3.143292, \"max_decl\": \"Stress.listed._step_100\"}"
+ },
+ "step_type": {
+  "exit": 0,
+  "s": 1.07,
+  "rss_mb": 1094.1,
+  "out": "2375864426 Eq.{1} Nat (Stress.sum (Stress.rev (Stress.upto (OfNat.ofNat.{0} Nat 32000 (instOfNatNat 32000))) (List.nil.{0} Nat))) (OfNat.ofNat.{0} Nat 511984000 (instOfNatNat 511984000))"
+ },
+ "same_statement": true
+}
