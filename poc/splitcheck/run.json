@@ -4,8 +4,12 @@
     "shapes": [],
     "levels": [],
     "cases": [],
-    "experiments": [],
-    "stepper_rung": false
+    "experiments": [
+      "compute:16",
+      "compute:24"
+    ],
+    "stepper_rung": true,
+    "stepper_mode": "emit"
   },
   "relay": {
     "cross": "try",

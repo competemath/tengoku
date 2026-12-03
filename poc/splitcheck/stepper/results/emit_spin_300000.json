@@ -1,0 +1,238 @@
+{
+ "case": "spin",
+ "size": 300000,
+ "chunk": 1000,
+ "val_chunk": 256,
+ "part_bytes": 3000000,
+ "defs_compile": {
+  "exit": 0,
+  "s": 0.38,
+  "rss_mb": 433.9,
+  "foot_mb": 96.4,
+  "out": ""
+ },
+ "gen_baseline": {
+  "exit": 0,
+  "s": 1.52,
+  "rss_mb": 1331.1,
+  "foot_mb": 229.8,
+  "out": ""
+ },
+ "gen": {
+  "exit": 0,
+  "s": 5.08,
+  "rss_mb": 1343.9,
+  "foot_mb": 232.2,
+  "out": ""
+ },
+ "stepper": {
+  "decl": "Stress.spun",
+  "steps": 300001,
+  "steps_saved_by_memo": 0,
+  "theorems": 600,
+  "values": 0,
+  "max_piece_nodes": 1001,
+  "stepper_ms": 3603.223375,
+  "kernel_ms_in_stepper": 1983.603613,
+  "max_piece_kernel_ms": 5.252875,
+  "max_stack": 2,
+  "memo_hits": 0,
+  "chunk": 1000,
+  "val_chunk": 256,
+  "parts": 9,
+  "encoded_bytes": 24670656,
+  "write_ms": 887.862968,
+  "stack_blocks_written": 0,
+  "value_reads": 0,
+  "statement_reads": 0,
+  "check_retries": 0
+ },
+ "n_parts": 9,
+ "parts_source_bytes": 24681423,
+ "parts": {
+  "0": {
+   "s": 1.2,
+   "rss_mb": 713.9,
+   "foot_mb": 186.6,
+   "olean_bytes": 9664232,
+   "source_bytes": 3016942
+  },
+  "1": {
+   "s": 1.15,
+   "rss_mb": 705.9,
+   "foot_mb": 181.8,
+   "olean_bytes": 9661992,
+   "source_bytes": 3016144
+  },
+  "2": {
+   "s": 1.16,
+   "rss_mb": 715.3,
+   "foot_mb": 185.7,
+   "olean_bytes": 9661992,
+   "source_bytes": 3016199
+  },
+  "3": {
+   "s": 1.15,
+   "rss_mb": 717.4,
+   "foot_mb": 187.2,
+   "olean_bytes": 9661992,
+   "source_bytes": 3016199
+  },
+  "4": {
+   "s": 1.16,
+   "rss_mb": 719.0,
+   "foot_mb": 187.0,
+   "olean_bytes": 9661992,
+   "source_bytes": 3016199
+  },
+  "5": {
+   "s": 1.23,
+   "rss_mb": 715.3,
+   "foot_mb": 188.2,
+   "olean_bytes": 9794288,
+   "source_bytes": 3037976
+  },
+  "6": {
+   "s": 1.2,
+   "rss_mb": 717.9,
+   "foot_mb": 187.1,
+   "olean_bytes": 9794288,
+   "source_bytes": 3020442
+  },
+  "7": {
+   "s": 1.17,
+   "rss_mb": 718.8,
+   "foot_mb": 183.2,
+   "olean_bytes": 9794288,
+   "source_bytes": 3016934
+  },
+  "8": {
+   "s": 0.59,
+   "rss_mb": 665.3,
+   "foot_mb": 139.0,
+   "olean_bytes": 1726112,
+   "source_bytes": 524388
+  }
+ },
+ "part_baseline": {
+  "exit": 0,
+  "s": 0.54,
+  "rss_mb": 633.2,
+  "foot_mb": 116.9,
+  "out": ""
+ },
+ "umbrella_compile": {
+  "exit": 0,
+  "s": 0.5,
+  "rss_mb": 649.9,
+  "foot_mb": 125.6,
+  "out": ""
+ },
+ "main_compile": {
+  "exit": 0,
+  "s": 0.49,
+  "rss_mb": 656.1,
+  "foot_mb": 125.8,
+  "out": "'Stress.spun' does not depend on any axioms"
+ },
+ "main_type": {
+  "exit": 0,
+  "s": 0.42,
+  "rss_mb": 548.2,
+  "foot_mb": 87.3,
+  "out": "1608075405 Eq.{1} Bool (Stress.spin (OfNat.ofNat.{0} Nat 300000 (instOfNatNat 300000)) Bool.true) Bool.true"
+ },
+ "orig_compile_kernel_off": {
+  "exit": 0,
+  "s": 0.31,
+  "rss_mb": 420.9,
+  "foot_mb": 93.4,
+  "out": ""
+ },
+ "orig_type": {
+  "exit": 0,
+  "s": 0.23,
+  "rss_mb": 351.4,
+  "foot_mb": 59.0,
+  "out": "1608075405 Eq.{1} Bool (Stress.spin (OfNat.ofNat.{0} Nat 300000 (instOfNatNat 300000)) Bool.true) Bool.true"
+ },
+ "same_statement": true,
+ "replay": {
+  "0": {
+   "baseline_rss_mb": 539.4,
+   "all_rss_mb": 548.9,
+   "baseline_foot_mb": 87.1,
+   "all_foot_mb": 88.0,
+   "all": {
+    "module": "Stress.Parts.P0",
+    "checked": 76,
+    "total_ms": 233.834166,
+    "max_ms": 5.54575,
+    "max_decl": "Stress.spun._step_33"
+   },
+   "largest_alone_ms": 3.121875,
+   "largest_alone_rss_mb": 540.4,
+   "largest_alone_foot_mb": 87.9,
+   "leanchecker": {
+    "exit": 0,
+    "s": 1.05,
+    "rss_mb": 568.9,
+    "foot_mb": 95.4,
+    "out": ""
+   }
+  },
+  "4": {
+   "baseline_rss_mb": 545.2,
+   "all_rss_mb": 553.7,
+   "baseline_foot_mb": 88.8,
+   "all_foot_mb": 88.2,
+   "all": {
+    "module": "Stress.Parts.P4",
+    "checked": 73,
+    "total_ms": 205.822168,
+    "max_ms": 3.710875,
+    "max_decl": "Stress.spun._step_320"
+   },
+   "largest_alone_ms": 3.569375,
+   "largest_alone_rss_mb": 545.2,
+   "largest_alone_foot_mb": 88.0,
+   "leanchecker": {
+    "exit": 0,
+    "s": 1.08,
+    "rss_mb": 573.2,
+    "foot_mb": 95.0,
+    "out": ""
+   }
+  },
+  "8": {
+   "baseline_rss_mb": 548.2,
+   "all_rss_mb": 550.8,
+   "baseline_foot_mb": 87.3,
+   "all_foot_mb": 88.3,
+   "all": {
+    "module": "Stress.Parts.P8",
+    "checked": 14,
+    "total_ms": 38.677458,
+    "max_ms": 3.621375,
+    "max_decl": "Stress.spun._step_591"
+   },
+   "largest_alone_ms": 2.894125,
+   "largest_alone_rss_mb": 549.2,
+   "largest_alone_foot_mb": 88.2,
+   "leanchecker": {
+    "exit": 0,
+    "s": 0.82,
+    "rss_mb": 570.2,
+    "foot_mb": 95.1,
+    "out": ""
+   }
+  }
+ },
+ "leanchecker_main": {
+  "exit": 0,
+  "s": 0.75,
+  "rss_mb": 566.8,
+  "foot_mb": 93.2,
+  "out": ""
+ }
+}

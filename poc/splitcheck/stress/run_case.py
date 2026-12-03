@@ -244,6 +244,9 @@ def second_kernel(result, proj, lake, lake_env, args, left):
 #   2. solution: a copy with the two lines added to every module containing `decide +kernel` and the stepper as a
 #      Lake dependency, taken through the normal path (compile ladder, export, the unmodified checker on every
 #      chunk, join with kernel acceptance required);
+#      with STRESS_STEPPER_MODE=emit the copy is made for the streaming stepper instead (the theorem's module cut
+#      in two, the parts written by a generator run before the compile ladder): see the block above
+#      STEP_SUFFIX_TAIL. Everything else of the rung is the same;
 #   3. stepper library: a tiny project whose one module is `import Stepper`, through the same normal path (the
 #      unmodified checker on every chunk, join with kernel acceptance required): a kernel-checked table of the
 #      stepper and everything it imports;
@@ -333,9 +336,12 @@ def tree_sha256(proj):
     return tree.hexdigest()
 
 
-def make_stepped_copy(src, dst, stepper_path):
+def make_stepped_copy(src, dst, stepper_path, mode="v1"):
     """Copy the project's source (no build folder) and switch the stepper on in it: the two lines in every module
-    that contains `decide +kernel`, the stepper as a Lake dependency. A plain text edit, whatever the shape."""
+    that contains `decide +kernel`, the stepper as a Lake dependency. A plain text edit, whatever the shape.
+    mode "emit" (STRESS_STEPPER_MODE=emit): the streaming stepper instead, see make_emit_copy()."""
+    if mode == "emit":
+        return make_emit_copy(src, dst, stepper_path)
     shutil.copytree(src, dst, ignore=shutil.ignore_patterns(".lake"))
     edited = []
     for d, dirs, fs in os.walk(dst):
@@ -355,6 +361,330 @@ def make_stepped_copy(src, dst, stepper_path):
     with open(lf, "w", encoding="utf-8", newline="") as h:
         h.write(text)
     return {"modules_edited": sorted(edited), "source_sha256": tree_sha256(dst)}
+
+
+# ------------------------------------------------------------------ the stepper rung, streaming mode (v2, `step_emit`)
+#
+# Selected by STRESS_STEPPER_MODE=emit; without it the rung is exactly as above (v1: the stepper runs inside the
+# compile of the theorem's module and holds every piece, about 2.5 KB per step).
+#
+# v2 writes the pieces to part files while it evaluates (stepper/README.md, section 9). For each theorem
+# `T : stmt := by decide +kernel` in module M of the copy:
+#   M                 keeps everything before T (its prefix), with the scopes still open at that point closed;
+#   M_StepParts/P<k>  the parts, written by the generator (each imports StepLoad, M and the part before);
+#   M_StepParts       imports the last part, which declares `T._stepped : stmt`;
+#   M_StepTail        imports M and M_StepParts, reopens the namespaces/sections/`open`s in force at T, and holds
+#                     `theorem T : stmt := _root_.T._stepped` (same modifiers and `set_option ... in` lines) and
+#                     everything that came after T in M;
+#   every module that imported M also imports M_StepTail, so whatever used T still finds it.
+# Build order on the solution side: `lake build +M` (and the stepper's dynlibs), then the generator
+# (`lake env lean Gen.lean`, Gen = `import Stepper` + `import M` + `step_emit T "<copy>" M_StepParts : stmt` in the
+# same scopes), then the normal compile ladder builds parts, tail and the rest. T keeps its name and statement, so
+# the challenge, the joins and the compare are unchanged. The generator is untrusted: what counts is the kernel's
+# check of the parts when they are compiled and, after that, the unmodified checker.
+
+STEP_SUFFIX_TAIL, STEP_SUFFIX_PARTS = "_StepTail", "_StepParts"
+_SCOPE_OPEN = re.compile(r"^(?:(?:noncomputable|public|private)\s+)*(namespace|section)\b\s*(\S*)\s*$")
+_SCOPE_END = re.compile(r"^end\b\s*(\S*)\s*$")
+_SCOPED_LINE = re.compile(r"^(open\s.*|set_option\s+\S+\s+\S+|variable\b.*|universe\b.*)$")  # in force until `end`
+_ATTACHED = re.compile(r"^(set_option\s+\S+\s+\S+\s+in|@\[.*\])$")  # lines that belong to the command below them
+_THEOREM = re.compile(r"^((?:(?:protected|nonrec)\s+)*theorem\s+)([^\s:({\[⦃]+)")
+_LOCAL_SYNTAX = re.compile(r"^(?:@\[[^\]]*\]\s*)?(local|scoped)\s|^attribute\s+\[\s*(local|scoped)\b", re.M)
+
+
+def stepper_mode():
+    return "emit" if os.environ.get("STRESS_STEPPER_MODE", "").strip().lower() == "emit" else "v1"
+
+
+def _code_lines(text):
+    """The lines of a Lean file with a flag: False for a line inside (or opening) a block comment."""
+    depth, out = 0, []
+    for line in text.splitlines(keepends=True):
+        s = line.strip()
+        if depth or (s.startswith("/-")):
+            depth = max(0, depth + s.count("/-") - s.count("-/"))
+            out.append((line, False))
+        else:
+            out.append((line, True))
+    return out
+
+
+def _depth0_find(s, token, start=0):
+    """Index of `token` in s at bracket depth 0 (outside strings and line comments), or -1."""
+    depth, i, n = 0, start, len(s)
+    while i < n:
+        c = s[i]
+        if c == '"':
+            i += 1
+            while i < n and s[i] != '"':
+                i += 2 if s[i] == "\\" else 1
+        elif s.startswith("--", i):
+            while i < n and s[i] != "\n":
+                i += 1
+            continue
+        elif c in "([{⟨⦃":
+            depth += 1
+        elif c in ")]}⟩⦄":
+            depth -= 1
+        elif depth == 0 and s.startswith(token, i):
+            return i
+        i += 1
+    return -1
+
+
+def lean_str(s):
+    """A Lean string literal for s."""
+    if any(ord(c) < 32 for c in s):
+        raise ValueError(f"a path with a control character: {s!r}")
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def split_for_emit(text, module):
+    """Find the theorem proved by `decide +kernel` in a module's text and cut the module there.
+    Returns None if the module has no `decide +kernel`; raises ValueError for anything this cannot do safely.
+    Otherwise a dict: prefix_text (M), tail_body (M_StepTail after its imports), context (the lines to reopen the
+    scopes at the theorem), attached (the `set_option ... in` lines on the theorem), theorem (full name),
+    statement (its text)."""
+    if STEP_MARK not in text:
+        return None
+    if re.search(r"^\s*(module|prelude)\b", text[: header_end(text)], re.M):
+        raise ValueError(f"{module}: a `module`/`prelude` header is not supported")
+    lines = _code_lines(text)
+    starts = [i for i, (line, code) in enumerate(lines) if code and _THEOREM.match(line) and not line[0].isspace()]
+    found = []
+    for i in starts:
+        j = i + 1  # the command goes on while lines are blank or indented
+        while j < len(lines) and (not lines[j][0].strip() or lines[j][0][0].isspace()):
+            j += 1
+        while j > i + 1 and not lines[j - 1][0].strip():
+            j -= 1
+        cmd = "".join(line for line, _ in lines[i:j])
+        if STEP_MARK in cmd:
+            found.append((i, j, cmd))
+    if len(found) != 1:
+        raise ValueError(f"{module}: {len(found)} theorems proved by `{STEP_MARK}` found; exactly one per module is supported")
+    i, j, cmd = found[0]
+    if text.count(STEP_MARK) != cmd.count(STEP_MARK):
+        raise ValueError(f"{module}: `{STEP_MARK}` also appears outside the theorem")
+    m = _THEOREM.match(cmd)
+    name, after = m.group(2), cmd[m.end():]
+    if not after.lstrip().startswith(":"):
+        raise ValueError(f"{module}: theorem {name} has binders or an unusual form; only `theorem T : stmt := by {STEP_MARK}`")
+    colon = m.end() + after.index(":")
+    assign = _depth0_find(cmd, ":=", colon + 1)
+    if assign < 0 or not re.fullmatch(r"by\s+decide\s+\+kernel\s*", cmd[assign + 2:].strip() + " "):
+        raise ValueError(f"{module}: theorem {name}: the proof is not exactly `by {STEP_MARK}`")
+    statement = cmd[colon + 1: assign].strip()
+    if not statement:
+        raise ValueError(f"{module}: theorem {name}: empty statement")
+    # the lines that belong to the theorem from above: `set_option ... in`, attributes, a doc comment
+    a = i
+    while a > 0:
+        prev = lines[a - 1][0].strip()
+        if lines[a - 1][1] and _ATTACHED.match(prev):
+            a -= 1
+        elif not lines[a - 1][1] and prev.endswith("-/"):  # the end of a block comment: a doc comment is kept with T
+            k = a - 1
+            while k > 0 and not lines[k][0].lstrip().startswith("/-"):
+                k -= 1
+            if not lines[k][0].lstrip().startswith("/--"):
+                break
+            a = k
+        else:
+            break
+    # the scopes in force at line a: namespace/section stack, and the lines that hold until their `end`
+    before = "".join(line for line, _ in lines[:a])
+    if _LOCAL_SYNTAX.search(before):
+        raise ValueError(f"{module}: local or scoped notation/attributes before the theorem cannot be carried to the tail")
+    ctx, ns = [], []  # ctx: (kind, line); ns: namespace components of each open scope
+    for line, code in lines[header_end_lines(lines, text):a]:
+        s = line.split("--")[0].strip() if code else ""
+        if not s:
+            continue
+        mo, me = _SCOPE_OPEN.match(s), _SCOPE_END.match(s)
+        if mo:
+            ctx.append(("scope", s))
+            ns.append(mo.group(2).split(".") if mo.group(1) == "namespace" and mo.group(2) else [])
+        elif me:
+            while ctx and ctx[-1][0] != "scope":
+                ctx.pop()
+            if not ctx:
+                raise ValueError(f"{module}: an `end` without an open scope")
+            ctx.pop()
+            ns.pop()
+        elif _SCOPED_LINE.match(s) and not s.endswith(" in"):
+            ctx.append(("line", s))
+    full = name[len("_root_."):] if name.startswith("_root_.") else ".".join([c for comp in ns for c in comp] + [name])
+    if any(c in full for c in "«»"):
+        raise ValueError(f"{module}: a theorem name with «» is not supported")
+    context = [s for _, s in ctx]
+    attached = [lines[k][0].strip() for k in range(a, i) if lines[k][1] and lines[k][0].strip().startswith("set_option")]
+    closing = [("end " + _SCOPE_OPEN.match(s).group(2)).rstrip() for kind, s in reversed(ctx) if kind == "scope"]
+    prefix = before.rstrip("\n") + "\n" + "".join(c + "\n" for c in closing)
+    attached_text = "".join(line for line, _ in lines[a:i])
+    new_cmd = cmd[:assign].rstrip() + " :=\n  _root_." + full + "._stepped\n"
+    rest = "".join(line for line, _ in lines[j:])
+    tail_body = "".join(c + "\n" for c in context) + attached_text + new_cmd + rest
+    return {"prefix_text": prefix, "tail_body": tail_body, "context": context, "attached": attached, "theorem": full, "statement": statement}
+
+
+def header_end_lines(lines, text):
+    """header_end() as a line count."""
+    end, pos = header_end(text), 0
+    for k, (line, _) in enumerate(lines):
+        if pos >= end:
+            return k
+        pos += len(line)
+    return len(lines)
+
+
+def make_emit_copy(src, dst, stepper_path):
+    """The copy for the streaming stepper: each module with a theorem proved by `decide +kernel` cut in two (see the
+    comment above STEP_SUFFIX_TAIL), its importers also importing the tail, the stepper as a Lake dependency. The
+    parts themselves are written later, by emit_parts(), once the prefix module is compiled."""
+    if re.search(r"^\s*srcDir\s*=", open(os.path.join(src, "lakefile.toml"), encoding="utf-8").read(), re.M):
+        raise ValueError("a lakefile with srcDir is not supported by the emit mode")
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns(".lake"))
+    files = {}
+    for d, dirs, fs in os.walk(dst):
+        for f in fs:
+            if f.endswith(".lean"):
+                rel = os.path.relpath(os.path.join(d, f), dst)
+                files[rel[: -len(".lean")].replace(os.sep, ".")] = os.path.join(d, f)
+    plan = []
+    for mod in sorted(files):
+        with open(files[mod], encoding="utf-8", newline="") as h:
+            text = h.read()
+        cut = split_for_emit(text, mod)
+        if cut is None:
+            continue
+        tail, parts = mod + STEP_SUFFIX_TAIL, mod + STEP_SUFFIX_PARTS
+        tail_path = os.path.join(dst, *tail.split(".")) + ".lean"
+        parts_path = os.path.join(dst, *parts.split("."))
+        if tail in files or parts in files or os.path.exists(tail_path) or os.path.exists(parts_path) or os.path.exists(parts_path + ".lean"):
+            raise ValueError(f"{mod}: the names {tail} / {parts} are taken")
+        with open(files[mod], "w", encoding="utf-8", newline="") as h:
+            h.write(cut["prefix_text"])
+        with open(tail_path, "w", encoding="utf-8", newline="") as h:
+            h.write(f"import {mod}\nimport {parts}\n" + cut["tail_body"])
+        plan.append(dict(module=mod, tail_module=tail, parts_module=parts, theorem=cut["theorem"], statement=cut["statement"],
+                         context=cut["context"], attached=cut["attached"], importers=[]))
+    if not plan:
+        raise ValueError(f"no theorem proved by `{STEP_MARK}` found")
+    for p in plan:  # whatever imported M also imports the tail
+        imp = re.compile(r"^([ \t]*(?:(?:public|private)\s+)?(?:meta\s+)?import\s+" + re.escape(p["module"]) + r"[ \t]*)$", re.M)
+        for mod, path in files.items():
+            if mod == p["module"]:
+                continue
+            with open(path, encoding="utf-8", newline="") as h:
+                text = h.read()
+            at = header_end(text)
+            new_head, n = imp.subn(lambda mo: mo.group(1) + "\nimport " + p["tail_module"], text[:at])
+            if n:
+                with open(path, "w", encoding="utf-8", newline="") as h:
+                    h.write(new_head + text[at:])
+                p["importers"].append(mod)
+        if not p["importers"]:
+            raise ValueError(f"no module imports {p['module']}, so its tail would not be built")
+    lf = os.path.join(dst, "lakefile.toml")
+    with open(lf, encoding="utf-8", newline="") as h:
+        text = add_stepper_require(h.read(), stepper_path)
+    with open(lf, "w", encoding="utf-8", newline="") as h:
+        h.write(text)
+    edited = sorted({p["module"] for p in plan} | {m for p in plan for m in p["importers"]})
+    return {"mode": "emit", "modules_edited": edited, "modules_added": sorted(p["tail_module"] for p in plan),
+            "emit": plan, "source_sha256": tree_sha256(dst)}
+
+
+def gen_options():
+    """Extra stepper options for the generator from $STRESS_STEPPER_EMIT_OPTIONS, e.g. "stepper.partBytes=20000"
+    (space-separated name=value; a name stepper.<word>, a value a number or true/false)."""
+    out = []
+    for kv in os.environ.get("STRESS_STEPPER_EMIT_OPTIONS", "").split():
+        m = re.fullmatch(r"(stepper\.[A-Za-z]+)=(\d+|true|false)", kv)
+        if not m:
+            raise ValueError(f"STRESS_STEPPER_EMIT_OPTIONS: cannot use {kv!r}")
+        out.append(f"set_option {m.group(1)} {m.group(2)}\n")
+    return "".join(out)
+
+
+def gen_text(p, copy_dir, stats):
+    """The generator file for one theorem: the prefix module, the same scopes, `step_emit`."""
+    return ("import Stepper\nimport " + p["module"] + "\n" + f"set_option stepper.stats {lean_str(stats)}\n" + gen_options()
+            + "".join(c + "\n" for c in p["context"]) + "".join(s + "\n" for s in p["attached"])
+            + f"step_emit {p['theorem']} {lean_str(copy_dir)} {p['parts_module']} :\n    " + p["statement"].replace("\n", "\n    ") + "\n")
+
+
+PEAK_WRAPPER = """import resource, subprocess, sys
+rc = subprocess.call(sys.argv[1:])
+r = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+print("STEPGEN_PEAK_RSS_BYTES=%d" % (r if sys.platform == "darwin" else r * 1024))
+sys.exit(rc if rc >= 0 else 128 - rc)
+"""
+
+
+def emit_parts(result, proj, work, args, left, plan, stepper):
+    """Solution side, streaming mode, before the compile ladder: compile the prefix modules (and the stepper's
+    dynlibs), then run the generator once per theorem; it writes the parts into the copy's source tree. Stages
+    `solution_prefix_build` and `solution_generate` (seconds, the generator's own peak memory, parts and their
+    bytes). Returns the stage it stopped at, or None."""
+    st = result["stages"]
+    lake, lake_env = lean_shim(work, proj)
+    env_ = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}  # small modules: stock lean, kernel on
+    group = None if os.environ.get("RELAY_CROSSABLE") else (args.mem_cap_gb, 0)
+    ok, rec, _ = stage([lake, "build", "+StepLoad:dynlib", "+Stepper:dynlib"] + ["+" + p["module"] for p in plan], cwd=proj, timeout=left(), env=env_, cgroup=group)
+    st["solution_prefix_build"] = rec
+    if not ok:
+        return "solution_prefix_build"
+    gen = {"seconds": 0.0, "exit": 0, "timed_out": False, "peak_rss_bytes": 0, "parts": 0, "part_bytes": 0, "per_theorem": []}
+    st["solution_generate"] = gen
+    libdir = os.path.join(stepper, ".lake", "build", "lib", "lean")
+    dyn = []
+    for m in ("StepLoad", "Stepper"):
+        hits = sorted(f for f in (os.listdir(libdir) if os.path.isdir(libdir) else []) if re.fullmatch(rf"(lib)?stepper_{m}\.(so|dylib|dll)", f))
+        if not hits:
+            gen["error"] = f"no compiled dynlib of {m} in {libdir}"
+            return "solution_generate"
+        dyn.append("--load-dynlib=" + os.path.join(libdir, hits[0]))
+    lean = os.path.join(os.path.dirname(lake), "lean")
+    gdir = os.path.join(work, "stepgen")
+    os.makedirs(gdir, exist_ok=True)
+    for i, p in enumerate(plan):
+        gfile, stats = os.path.join(gdir, f"Gen{i}.lean"), os.path.join(gdir, f"stats{i}.jsonl")
+        if os.path.exists(stats):
+            os.remove(stats)
+        try:
+            text = gen_text(p, os.path.abspath(proj), stats)
+        except ValueError as e:
+            gen["error"] = str(e)
+            return "solution_generate"
+        with open(gfile, "w", encoding="utf-8") as h:
+            h.write(text)
+        ok, rec, out = stage([sys.executable, "-c", PEAK_WRAPPER, lake, "env", lean] + dyn + [gfile], cwd=proj, timeout=left(), env=env_, cgroup=group)
+        peak = [int(x) for x in re.findall(r"^STEPGEN_PEAK_RSS_BYTES=(\d+)$", out, re.M)]
+        line = None
+        try:
+            rows = [json.loads(x) for x in open(stats) if x.startswith('{"decl"')]
+            line = rows[-1] if rows else None
+        except (OSError, ValueError):
+            pass
+        pdir = os.path.join(proj, *p["parts_module"].split("."))
+        files = [f for f in (os.listdir(pdir) if os.path.isdir(pdir) else []) if re.fullmatch(r"P\d+\.lean", f)]
+        nbytes = sum(os.path.getsize(os.path.join(pdir, f)) for f in files)
+        refused = "no pieces were written" in out
+        row = {"theorem": p["theorem"], "seconds": rec["seconds"], "exit": rec["exit"], "timed_out": rec["timed_out"], "peak_rss_bytes": peak[-1] if peak else None,
+               "parts": len(files), "part_bytes": nbytes, "refused": refused, "stats": line}
+        gen["per_theorem"].append(row)
+        gen["seconds"] = round(gen["seconds"] + rec["seconds"], 1)
+        gen["peak_rss_bytes"] = max(gen["peak_rss_bytes"], row["peak_rss_bytes"] or 0)
+        gen["parts"] += len(files)
+        gen["part_bytes"] += nbytes
+        gen["exit"], gen["timed_out"] = rec["exit"], rec["timed_out"]
+        if not ok or refused or not files or not line:
+            gen.update(tail=rec["tail"], first_errors=rec["first_errors"],
+                       error=f"{p['theorem']}: " + ("the stepper refused" if refused else "the generator failed" if not ok else "no parts were written"))
+            return "solution_generate"
+    return None
 
 
 STEPPER_LIB_LAKEFILE = 'name = "stepperlib"\ndefaultTargets = ["Stress"]\n\n[[lean_lib]]\nname = "Stress"\n'
@@ -638,8 +968,11 @@ def stepper_rung(args):
     targets = result["source"]["targets"]
     sides["challenge"]["source_sha256"] = tree_sha256(proj)
     sides["challenge"]["source_is_generated"] = sides["challenge"]["source_sha256"] == result["source"].get("source_sha256")
+    mode = stepper_mode()
+    if mode == "emit":
+        result["stepper_mode"] = "emit"
     try:
-        sides["solution"].update(make_stepped_copy(proj, stepped, stepper))  # before any build: source files only
+        sides["solution"].update(make_stepped_copy(proj, stepped, stepper, mode))  # before any build: source files only
     except (OSError, ValueError) as e:
         result["stepper_rung_error"] = f"making the stepped copy: {e}"
         finish("solution_prepare")
@@ -656,6 +989,10 @@ def stepper_rung(args):
 
     # 2. solution: the stepped copy through the normal path, every chunk checked by the unmodified checker
     crossable(True)
+    if mode == "emit":  # streaming stepper: prefix modules, then the generator writes the parts (see emit_parts)
+        stopped = emit_parts(result, stepped, work, args, left, sides["solution"]["emit"], stepper)
+        if stopped:
+            finish(stopped)
     ok, by, skipped, lake, lake_env = compile_ladder(result, "solution", stepped, work, args, left)
     sides["solution"].update(compiled_by=by, lean_kernel_skipped=skipped)
     result["lean_kernel_skipped"] = skipped  # of the library that is checked, as in main()

@@ -18,6 +18,7 @@ what, the pieces made so far are dropped, and the caller keeps the original proo
 
 See README.md for the design, the measurements and the limits. -/
 import Lean
+import StepLoad
 open Lean Meta Elab
 
 namespace Stepper
@@ -34,8 +35,152 @@ register_option stepper.minSteps : Nat := {
   defValue := 0, descr := "refuse (keep the original proof) when the whole evaluation takes fewer steps than this" }
 register_option stepper.stats : String := {
   defValue := "", descr := "append one JSON line per stepped theorem (and one per piece) to this file" }
+register_option stepper.partBytes : Nat := {
+  defValue := 3000000, descr := "`step_emit`: start a new part file after this many bytes of encoded pieces" }
+register_option stepper.stackBlock : Nat := {
+  defValue := 20000, descr := "`step_emit`: pending frames kept in memory, in blocks of this size (older ones go to disk)" }
+register_option stepper.valCache : Nat := {
+  defValue := 256, descr := "`step_emit`: value definitions (and as many piece statements) kept in memory (the others are read back from disk when needed)" }
+register_option stepper.emitCheck : Bool := {
+  defValue := true, descr := "`step_emit`: type-check every piece with Lean's kernel before it is written" }
 register_option stepper.verbose : Bool := {
   defValue := false, descr := "say what was done, or why a theorem was left untouched" }
+
+/-! ## Writing a declaration as text (read back by `StepLoad.decode`; the format is described there) -/
+
+namespace Codec
+
+structure Enc where
+  names  : Std.HashMap Name Nat := {}
+  levels : Std.HashMap Level Nat := {}
+  exprs  : Std.HashMap Expr Nat := {}
+  nN     : Nat := 1
+  nL     : Nat := 0
+  nE     : Nat := 0
+  out    : String := ""
+  err    : Option String := none
+  /-- the constants met (the caller checks that each one exists where the text will be read) -/
+  consts : Array Name := #[]
+
+abbrev EncM := StateM Enc
+
+def put (t : String) : EncM Unit :=
+  modify fun s =>
+    let out := s.out
+    let s := { s with out := "" }     -- keep the buffer unshared, so that `++` appends in place
+    { s with out := out ++ t }
+
+def hex (str : String) : String := Id.run do
+  let mut r := "h"
+  for b in str.toUTF8.toList do
+    r := (r.push (Nat.digitChar (b.toNat / 16))).push (Nat.digitChar (b.toNat % 16))
+  return r
+
+def biCode : BinderInfo → Nat
+  | .default => 0 | .implicit => 1 | .strictImplicit => 2 | .instImplicit => 3
+
+partial def encName (n : Name) : EncM Nat := do
+  if n.isAnonymous then return 0
+  if let some i := (← get).names[n]? then return i
+  let t ← match n with
+    | .str p str => do
+      let pi ← encName p
+      pure (if !str.isEmpty && str.all (fun c => c.isAlphanum || c == '_') then s!"S {pi} {str} " else s!"X {pi} {hex str} ")
+    | .num p k => do pure s!"I {← encName p} {k} "
+    | .anonymous => pure ""
+  let i := (← get).nN
+  modify fun s => { s with names := s.names.insert n i, nN := i + 1 }
+  put t
+  return i
+
+partial def encLevel (l : Level) : EncM Nat := do
+  if let some i := (← get).levels[l]? then return i
+  let t ← match l with
+    | .zero => pure "Lz "
+    | .succ a => do pure s!"Ls {← encLevel a} "
+    | .max a b => do pure s!"Lm {← encLevel a} {← encLevel b} "
+    | .imax a b => do pure s!"Li {← encLevel a} {← encLevel b} "
+    | .param n => do pure s!"Lp {← encName n} "
+    | .mvar _ => do modify (fun s => { s with err := some "a universe metavariable" }); pure "Lz "
+  let i := (← get).nL
+  modify fun s => { s with levels := s.levels.insert l i, nL := i + 1 }
+  put t
+  return i
+
+/-- Every distinct sub-term is written once (a DAG, as in memory). No recursion on the term. -/
+def encExpr (root : Expr) : EncM Nat := do
+  let mut stack : Array Expr := #[root]
+  while !stack.isEmpty do
+    let e := stack.back!
+    if (← get).exprs.contains e then
+      stack := stack.pop
+      continue
+    let kids : Array Expr := match e with
+      | .app f a => #[f, a]
+      | .lam _ t b _ => #[t, b]
+      | .forallE _ t b _ => #[t, b]
+      | .letE _ t v b _ => #[t, v, b]
+      | .mdata _ b => #[b]
+      | .proj _ _ b => #[b]
+      | _ => #[]
+    let known := (← get).exprs
+    let missing := kids.filter (!known.contains ·)
+    if !missing.isEmpty then
+      stack := stack ++ missing
+      continue
+    stack := stack.pop
+    let ix (k : Expr) : Nat := known.getD k 0
+    if let .mdata _ b := e then
+      modify fun s => { s with exprs := s.exprs.insert e (ix b) }
+      continue
+    let t ← match e with
+      | .bvar i => pure s!"b {i} "
+      | .sort l => do pure s!"o {← encLevel l} "
+      | .const n ls => do
+        let ni ← encName n
+        modify fun s => { s with consts := s.consts.push n }
+        let mut t := s!"c {ni} {ls.length} "
+        for l in ls do t := t ++ s!"{← encLevel l} "
+        pure t
+      | .app f a => pure s!"a {ix f} {ix a} "
+      | .lam n t b bi => do pure s!"l {← encName n} {ix t} {ix b} {biCode bi} "
+      | .forallE n t b bi => do pure s!"p {← encName n} {ix t} {ix b} {biCode bi} "
+      | .letE n t v b _ => do pure s!"z {← encName n} {ix t} {ix v} {ix b} "
+      | .lit (.natVal n) => pure s!"n {n} "
+      | .lit (.strVal str) => pure s!"s {hex str} "
+      | .proj n i b => do pure s!"j {← encName n} {i} {ix b} "
+      | _ => do modify (fun s => { s with err := some "a free variable or a metavariable" }); pure "n 0 "
+    let i := (← get).nE
+    modify fun s => { s with exprs := s.exprs.insert e i, nE := i + 1 }
+    put t
+  return (← get).exprs.getD root 0
+
+/-- The text of a theorem or a safe definition, and the constants it mentions. -/
+def encodeDecl (d : Declaration) : Except String (String × Array Name) :=
+  let go (op : String) (name : Name) (ps : List Name) (type value : Expr) (tail : String) : EncM Unit := do
+    let n ← encName name
+    let pis ← ps.mapM encName
+    let t ← encExpr type
+    let v ← encExpr value
+    put s!"{op} {n} {pis.length} "
+    for p in pis do put s!"{p} "
+    put s!"{t} {v}{tail}"
+  let run (m : EncM Unit) : Except String (String × Array Name) :=
+    let (_, s) := m.run {}
+    match s.err with
+    | some e => .error e
+    | none => .ok (s.out, s.consts)
+  match d with
+  | .thmDecl v => run (go "T" v.name v.levelParams v.type v.value "")
+  | .defnDecl v =>
+    if v.safety != .safe then .error "an unsafe or partial definition" else
+    match v.hints with
+    | .abbrev => run (go "D" v.name v.levelParams v.type v.value "")
+    | .regular h => run (go "G" v.name v.levelParams v.type v.value s!" {h}")
+    | .opaque => run (go "Q" v.name v.levelParams v.type v.value "")
+  | _ => .error "something that is not a theorem or a definition"
+
+end Codec
 
 /-! ## Rules: equation lemmas read as rewrite rules -/
 
@@ -119,10 +264,12 @@ structure PrefixInfo where
   data   : Array Bool
 
 structure ValDef where
-  body : Expr
-  ty   : Expr
-  lvl  : Level
-  size : Nat
+  /-- the definition, in memory (in-process mode); `none` under `step_emit`: then it is on disk and in
+  a bounded cache (`valBody`) -/
+  body? : Option Expr
+  ty    : Expr
+  lvl   : Level
+  size  : Nat
 
 structure MemoEntry where
   v    : Expr
@@ -174,10 +321,25 @@ structure Piece where
   size : Nat
   ms   : Float
 
+/-- Where `step_emit` writes: part `k` is the module `modPrefix.P<k>` under `dir`. -/
+structure EmitCfg where
+  dir       : System.FilePath
+  modPrefix : Name
+  /-- what every part imports (the modules that define the functions of the statement) -/
+  imports   : Array Name
+  partBytes : Nat
+  check     : Bool
+  /-- value definitions kept in memory -/
+  valCache  : Nat := 256
+
 structure Cfg where
   declName : Name
   chunk    : Nat
   valChunk : Nat
+  emit     : Option EmitCfg := none
+  stackBlock : Nat := 20000
+  /-- keep one record per piece (for the statistics file; in-process mode only) -/
+  keepPieces : Bool := false
 
 structure St where
   infos    : Std.HashMap Name CInfo := {}
@@ -189,6 +351,9 @@ structure St where
   memoMin  : Nat := 8
   stack    : Array Frame := #[]
   maxStack : Nat := 0
+  /-- `step_emit` only: blocks of `stackBlock` frames, the oldest part of the stack, kept on disk -/
+  spilled  : Nat := 0
+  spills   : Nat := 0
   /-- rule applications actually made -/
   steps    : Nat := 0
   /-- steps saved by reusing a remembered result (counted so that a frame's cost includes them) -/
@@ -198,6 +363,29 @@ structure St where
   nextRule : Nat := 0
   pieces   : Array Piece := #[]
   memoHits : Nat := 0
+  /-- proof nodes held by the memo table (an upper bound: shared nodes are counted more than once) -/
+  memoNodes : Nat := 0
+  -- totals over the pieces
+  maxSize  : Nat := 0
+  kernelMs : Float := 0
+  maxMs    : Float := 0
+  -- `step_emit` only: the part file being written
+  partH    : Option IO.FS.Handle := none
+  nParts   : Nat := 0
+  partFill : Nat := 0
+  bytes    : Nat := 0
+  /-- constants known to exist where the parts are compiled: imported ones, and what was written -/
+  okConsts : Std.HashSet Name := {}
+  /-- time spent turning pieces into text and writing them -/
+  writeMs  : Float := 0
+  /-- `step_emit` only: value definitions read recently (the others are on disk) -/
+  valCache : Std.HashMap Name Expr := {}
+  valReads : Nat := 0
+  /-- `step_emit` only: statements of recent pieces (the others are read back from disk when needed) -/
+  stmtCache : Std.HashMap Name Expr := {}
+  stmtReads : Nat := 0
+  /-- pieces whose in-process check needed more value definitions than the first guess -/
+  checkRetries : Nat := 0
 
 abbrev M := ReaderT Cfg (StateRefT St MetaM)
 
@@ -207,12 +395,226 @@ def short (e : Expr) : M String := do
   let s := toString (← ppExpr e)
   return if s.length > 240 then String.ofList (s.toList.take 240) ++ " …" else s
 
-def push (fr : Frame) : M Unit :=
+/-! ### Value definitions on disk (`step_emit` only)
+
+A named value is needed again only when a pattern looks inside it, or when a piece that opens it is
+checked here. So its definition is written to a file of its own (the same text as in the part file)
+and only a bounded number of definitions stay in memory. The working environment knows a value only
+by its type (an axiom stand-in); see `checkEnvFor`. -/
+
+def valFile (em : EmitCfg) (n : Name) : System.FilePath :=
+  modToFilePath em.dir em.modPrefix "" / "vals" / s!"{n.getString!}.txt"
+
+/-- The definition of the named value `n`. -/
+def valBody (n : Name) (vd : ValDef) : M Expr := do
+  if let some b := vd.body? then return b
+  if let some b := (← get).valCache[n]? then return b
+  let some em := (← read).emit | refuse m!"internal error: the definition of {n} is missing"
+  let txt ← IO.FS.readFile (valFile em n)
+  match StepLoad.decode txt with
+  | .ok (.defnDecl v) =>
+    modify fun s =>
+      let c := if s.valCache.size ≥ em.valCache then {} else s.valCache
+      { s with valCache := c.insert n v.value, valReads := s.valReads + 1 }
+    return v.value
+  | _ => refuse m!"internal error: the definition of {n} cannot be read back"
+
+def stmtFile (em : EmitCfg) (n : Name) : System.FilePath :=
+  modToFilePath em.dir em.modPrefix "" / "stmts" / s!"{n.getString!}.txt"
+
+/-- Remember the statement of a piece that was written out (`step_emit`): in a bounded cache, and on
+disk. Only the in-process check of a later piece that cites it needs it. -/
+def keepStmt (em : EmitCfg) (n : Name) (type : Expr) : M Unit := do
+  let (root, enc) := (Codec.encExpr type).run {}
+  if let some e := enc.err then refuse m!"a statement cannot be written: it contains {e}"
+  let path := stmtFile em n
+  if let some d := path.parent then IO.FS.createDirAll d
+  IO.FS.writeFile path s!"{enc.out}Y {root}"
+  modify fun s =>
+    let c := if s.stmtCache.size ≥ em.valCache then {} else s.stmtCache
+    { s with stmtCache := c.insert n type }
+
+/-- The statement of an earlier piece, if it is one. -/
+def stmtOf? (n : Name) : M (Option Expr) := do
+  if let some t := (← get).stmtCache[n]? then return some t
+  let some em := (← read).emit | return none
+  let path := stmtFile em n
+  unless ← path.pathExists do return none
+  let txt ← IO.FS.readFile path
+  let r := StepLoad.read ({} : StepLoad.Tables Expr) txt fun _ _ exprs toks i => do
+    unless toks[i]! == "Y" do throw s!"unknown instruction '{toks[i]!}'"
+    return (← StepLoad.entry exprs toks (i + 1), 2)
+  match r with
+  | .ok { made := #[t], .. } =>
+    modify fun s => { s with stmtReads := s.stmtReads + 1 }
+    return some t
+  | _ => refuse m!"internal error: the statement of {n} cannot be read back"
+
+/-- Add a definition to a kernel environment, replacing the stand-in of the same name. Only for the
+temporary environments of `checkEnvFor`, which are thrown away after one check. -/
+@[extern "lean_environment_add"]
+opaque kernelEnvAdd (env : Kernel.Environment) (c : ConstantInfo) : Kernel.Environment
+
+/-- The environment in which a piece mentioning `consts` is checked here: the working environment
+with the definitions of the named values the piece mentions, and of the values those mention
+(`deep`: all values reachable from there, up to 100,000 constructors). A piece is first checked in
+the small one, and in the deep one only if that fails. -/
+def checkEnvFor (consts : Array Name) (deep : Bool) : M Environment := do
+  let env ← getEnv
+  let vals := (← get).vals
+  let mut kenv := env.toKernelEnv
+  -- earlier pieces: known here by their statements only
+  for c in consts do
+    unless env.contains c do
+      if let some t ← stmtOf? c then
+        kenv := kernelEnvAdd kenv (.axiomInfo { name := c, levelParams := [], type := t, isUnsafe := false })
+  let mut seen : Std.HashSet Name := {}
+  let mut frontier := consts.filter vals.contains
+  let mut depth := 0
+  let mut nodes := 0
+  while !frontier.isEmpty do
+    let mut next := #[]
+    for n in frontier do
+      if seen.contains n then continue
+      seen := seen.insert n
+      let some vd := vals[n]? | continue
+      let body ← valBody n vd
+      kenv := kernelEnvAdd kenv (.defnInfo { name := n, levelParams := [], type := vd.ty, value := body,
+                                             hints := .abbrev, safety := .safe })
+      nodes := nodes + vd.size
+      for c in body.getUsedConstants do
+        if vals.contains c && !seen.contains c then next := next.push c
+    depth := depth + 1
+    if (!deep && depth ≥ 2) || nodes > 100000 then break
+    frontier := next
+  return Environment.ofKernelEnv kenv
+
+/-! ### The deep part of the stack lives on disk (`step_emit` only)
+
+A function that is not tail recursive leaves one pending frame per call; a unary addition of 8 million
+leaves 8 million. Frames far down are not touched for a long time, so the oldest block is written to
+a file (same text format as the pieces, one table of sub-terms per file) and read back when the stack
+runs empty. -/
+
+def encAFrame (tag : String) (f : AFrame) : Codec.EncM Unit := do
+  let e0 ← Codec.encExpr f.e0
+  let cur ← Codec.encExpr f.cur
+  let acc ← match f.acc with
+    | some p => do pure (toString (← Codec.encExpr p))
+    | none => pure "-"
+  let ty ← Codec.encExpr f.ty
+  let lvl ← Codec.encLevel f.lvl
+  let cty ← Codec.encExpr f.childTy
+  let clvl ← Codec.encLevel f.childLvl
+  Codec.put s!"{tag} {e0} {cur} {acc} {f.size} {ty} {lvl} {f.argIdx} {f.start} {if f.isProp then 1 else 0} {cty} {clvl} "
+
+def encFrame : Frame → Codec.EncM Unit
+  | .app f => encAFrame "FA" f
+  | .ite f => encAFrame "FI" f
+  | .dite f => encAFrame "FD" f
+  | .decide f => encAFrame "FC" f
+  | .not a => do
+    let x ← Codec.encExpr a
+    Codec.put s!"FN {x} "
+  | .andL a b => do
+    let x ← Codec.encExpr a
+    let y ← Codec.encExpr b
+    Codec.put s!"FK {x} {y} "
+  | .andR a b h => do
+    let x ← Codec.encExpr a
+    let y ← Codec.encExpr b
+    let z ← Codec.encExpr h
+    Codec.put s!"FL {x} {y} {z} "
+  | .orL a b => do
+    let x ← Codec.encExpr a
+    let y ← Codec.encExpr b
+    Codec.put s!"FO {x} {y} "
+  | .orR a b h => do
+    let x ← Codec.encExpr a
+    let y ← Codec.encExpr b
+    let z ← Codec.encExpr h
+    Codec.put s!"FP {x} {y} {z} "
+
+def decFrame (_ : Array Name) (levels : Array Level) (exprs : Array Expr) (toks : Array String) (i : Nat) :
+    Except String (Frame × Nat) := do
+  let e (j : Nat) := StepLoad.entry exprs toks (i + j)
+  let l (j : Nat) := StepLoad.entry levels toks (i + j)
+  let n (j : Nat) := StepLoad.num toks (i + j)
+  let af : Except String AFrame := do
+    let acc ← if (← StepLoad.tok toks (i + 3)) == "-" then pure none else pure (some (← e 3))
+    let e0 ← e 1
+    let cur ← e 2
+    let size ← n 4
+    let ty ← e 5
+    let lvl ← l 6
+    let argIdx ← n 7
+    let start ← n 8
+    let isProp := (← n 9) == 1
+    let childTy ← e 10
+    let childLvl ← l 11
+    pure { e0, cur, acc, size, ty, lvl, argIdx, start, isProp, childTy, childLvl }
+  match toks[i]! with
+  | "FA" => return (.app (← af), 12)
+  | "FI" => return (.ite (← af), 12)
+  | "FD" => return (.dite (← af), 12)
+  | "FC" => return (.decide (← af), 12)
+  | "FN" => return (.not (← e 1), 2)
+  | "FK" => return (.andL (← e 1) (← e 2), 3)
+  | "FL" => return (.andR (← e 1) (← e 2) (← e 3), 4)
+  | "FO" => return (.orL (← e 1) (← e 2), 3)
+  | "FP" => return (.orR (← e 1) (← e 2) (← e 3), 4)
+  | op => throw s!"unknown instruction '{op}'"
+
+def spillPath (em : EmitCfg) (j : Nat) : System.FilePath :=
+  modToFilePath em.dir em.modPrefix "" / s!"stack_{j}.tmp"
+
+/-- Write the oldest `stackBlock` frames to disk and drop them from memory. -/
+def spill (em : EmitCfg) : M Unit := do
+  let blk := (← read).stackBlock
+  let j := (← get).spilled
+  let old := (← get).stack.extract 0 blk
+  modify fun s => { s with stack := s.stack.extract blk s.stack.size, spilled := j + 1, spills := s.spills + 1 }
+  let path := spillPath em j
+  if let some d := path.parent then IO.FS.createDirAll d
+  let h ← IO.FS.Handle.mk path .write
+  let mut enc : Codec.Enc := {}
+  let mut k := 0
+  for fr in old do
+    let (_, enc') := (encFrame fr).run enc
+    enc := enc'
+    k := k + 1
+    if k % 500 == 0 then
+      h.putStrLn enc.out
+      enc := { enc with out := "" }
+  h.putStrLn enc.out
+  h.flush
+  if let some e := enc.err then refuse m!"the stack cannot be written to disk: it contains {e}"
+
+/-- Read the newest block on disk back (the stack in memory is empty). -/
+def unspill (em : EmitCfg) : M Unit := do
+  let j := (← get).spilled - 1
+  let path := spillPath em j
+  let lines ← IO.FS.lines path
+  let mut tb : StepLoad.Tables Frame := {}
+  for line in lines do
+    match StepLoad.read tb line decFrame with
+    | .ok t => tb := t
+    | .error e => refuse m!"internal error: the stack on disk cannot be read back: {e}"
+  IO.FS.removeFile path
+  let frames := tb.made
+  modify fun s => { s with stack := frames ++ s.stack, spilled := j }
+
+def push (fr : Frame) : M Unit := do
+  let blk := (← read).stackBlock
   modify fun s =>
     let stack := s.stack.push fr
-    { s with maxStack := max s.maxStack stack.size, stack }
+    { s with maxStack := max s.maxStack (s.spilled * blk + stack.size), stack }
+  if (← get).stack.size > 2 * blk then
+    if let some em := (← read).emit then spill em
 
-def pop : M (Option Frame) :=
+def pop : M (Option Frame) := do
+  if (← get).stack.isEmpty && (← get).spilled > 0 then
+    if let some em := (← read).emit then unspill em
   modifyGet fun s => (s.stack.back?, { s with stack := s.stack.pop })
 
 /-! ## Small term builders -/
@@ -274,11 +676,135 @@ def natOp? (c : Name) : Option NatOp :=
 def nextName (pfx : String) (k : Nat) : M Name := do
   return Name.str (← read).declName s!"{pfx}{k}"
 
-def addPiece (decl : Declaration) (name : Name) (kind : String) (size : Nat) : M Unit := do
+def partModule (em : EmitCfg) (k : Nat) : Name := Name.str em.modPrefix s!"P{k}"
+
+/-- Start part `nParts`: an ordinary module that imports the loader, the definitions and the part before. -/
+def openPart (em : EmitCfg) : M Unit := do
+  if let some h := (← get).partH then h.flush
+  let k := (← get).nParts
+  let path := modToFilePath em.dir (partModule em k) "lean"
+  if let some dir := path.parent then IO.FS.createDirAll dir
+  let h ← IO.FS.Handle.mk path .write
+  h.putStrLn "import StepLoad"
+  for m in em.imports do h.putStrLn s!"import {m}"
+  if k > 0 then h.putStrLn s!"import {partModule em (k - 1)}"
+  modify fun s => { s with partH := some h, nParts := k + 1, partFill := 0 }
+
+/-- Write one declaration to the current part file. Constants it mentions that exist only in this
+process are written first: these are the equation lemmas, which Lean makes on demand in the file that
+asks for them (Lean accepts the same lemma coming from several modules). -/
+partial def writeDecl (em : EmitCfg) (decl : Declaration) (enc? : Option (String × Array Name) := none) : M Unit := do
+  let (txt, consts) ← match enc? with
+    | some r => pure r
+    | none =>
+      match Codec.encodeDecl decl with
+      | .ok r => pure r
+      | .error e => refuse m!"a piece cannot be written: it contains {e}"
+  for c in consts do
+    unless (← get).okConsts.contains c do
+      modify fun s => { s with okConsts := s.okConsts.insert c }
+      let env ← getEnv
+      if (env.getModuleIdxFor? c).isNone then
+        match env.find? c with
+        | some (.thmInfo v) =>
+          -- An equation lemma never travels alone: where `f.eq_1` exists, Lean takes `f.eq_1`, `f.eq_2`, …
+          -- up to the first missing name to be all the equations of `f`. So the whole family is written.
+          let family ← match ← isEqnThm? c with
+            | some f => do pure ((← getEqnsFor? f).getD #[c])
+            | none => pure #[c]
+          for n in family do
+            modify fun s => { s with okConsts := s.okConsts.insert n }
+          for n in family do
+            let v ← if n == c then pure v else
+              match env.find? n with
+              | some (.thmInfo w) => pure w
+              | _ => refuse m!"internal error: the equation lemma {n} is not a theorem"
+            writeDecl em (.thmDecl { name := v.name, levelParams := v.levelParams, type := v.type, value := v.value })
+        | some (.defnInfo v) =>
+          writeDecl em (.defnDecl { name := v.name, levelParams := v.levelParams, type := v.type, value := v.value,
+                                    hints := v.hints, safety := v.safety })
+        | _ => refuse m!"the proof needs {c}, which exists only in the file that runs `step_emit`"
+  for n in decl.getNames do
+    modify fun s => { s with okConsts := s.okConsts.insert n }
+  if (← get).partH.isNone || (← get).partFill ≥ em.partBytes then openPart em
+  let some h := (← get).partH | refuse "internal error: no part file"
+  h.putStr "stepper_piece \""
+  h.putStr txt
+  h.putStrLn "\""
+  let n := txt.utf8ByteSize
+  modify fun s => { s with partFill := s.partFill + n, bytes := s.bytes + n }
+
+/-- Lean's kernel on one piece, in the environment `env`: does the proof (or value) have the stated type? -/
+def kernelAccepts (env : Environment) (type value : Expr) : Except Kernel.Exception Bool := do
+  let ty ← Kernel.check env {} value
+  Kernel.isDefEq env {} ty type
+
+/-- `step_emit`: the piece is checked here by Lean's kernel (`stepper.emitCheck`), goes to the current
+part file, and is then forgotten. What stays in this process is bounded: a theorem's statement goes to
+a small cache and to disk (`keepStmt`), a value's definition likewise (`valBody`); the working
+environment (thrown away at the end) gets only an axiom with the type of each value, which the
+elaborator may ask for. The kernel check happens in a temporary environment that has the statements
+and definitions the piece cites (`checkEnvFor`). Projection rules are few and small and are added whole. -/
+def emitPiece (em : EmitCfg) (decl : Declaration) (kind : String) : M Unit := do
+  let env ← getEnv
+  let opts ← getOptions
+  -- no heartbeat limit: the counter runs over the whole command, and each piece is small anyway
+  let hb : USize := 0
+  let rd := (maxRecDepth.get opts).toUSize
+  let add (d : Declaration) (doCheck : Bool) : M Unit := do
+    match env.addDeclCore hb rd d none (doCheck := doCheck) with
+    | .ok env => setEnv env
+    | .error ex => throwKernelException ex
   let t0 ← IO.monoNanosNow
-  withOptions (Elab.async.set · false) <| addDecl decl
+  let enc ← match Codec.encodeDecl decl with
+    | .ok r => pure r
+    | .error e => refuse m!"a piece cannot be written: it contains {e}"
   let t1 ← IO.monoNanosNow
-  modify fun s => { s with pieces := s.pieces.push { name, kind, size, ms := (t1 - t0).toFloat / 1e6 } }
+  let standIn (name : Name) (type value : Expr) : M Unit := do
+    if em.check then
+      let r ← match kernelAccepts (← checkEnvFor enc.2 false) type value with
+        | .ok true => pure (.ok true)
+        | _ =>
+          modify fun s => { s with checkRetries := s.checkRetries + 1 }
+          pure (kernelAccepts (← checkEnvFor enc.2 true) type value)
+      match r with
+      | .ok true => pure ()
+      | .ok false => refuse m!"internal error: the proof of {name} does not prove its statement"
+      | .error ex => throwKernelException ex
+  match decl with
+  | .thmDecl v =>
+    if kind == "rule" || !v.levelParams.isEmpty then
+      add decl true         -- the projection rules: few and small; the stepper reads them back, so kept whole
+    else
+      standIn v.name v.type v.value
+      -- not even a stand-in in the working environment: statements can hold large values
+      keepStmt em v.name v.type
+  | .defnDecl v =>
+    standIn v.name v.type v.value
+    -- the elaborator may need the type of a value (it is small); its definition goes to disk
+    add (.axiomDecl { name := v.name, levelParams := [], type := v.type, isUnsafe := false }) false
+    let path := valFile em v.name
+    if let some d := path.parent then IO.FS.createDirAll d
+    IO.FS.writeFile path enc.1
+  | _ => refuse "internal error: an unexpected kind of piece"
+  let t2 ← IO.monoNanosNow
+  writeDecl em decl enc
+  let t3 ← IO.monoNanosNow
+  modify fun s => { s with writeMs := s.writeMs + ((t1 - t0) + (t3 - t2)).toFloat / 1e6 }
+
+def addPiece (decl : Declaration) (name : Name) (kind : String) (size : Nat) : M Unit := do
+  let w0 := (← get).writeMs
+  let t0 ← IO.monoNanosNow
+  match (← read).emit with
+  | some em => emitPiece em decl kind
+  | none => withOptions (Elab.async.set · false) <| addDecl decl
+  let t1 ← IO.monoNanosNow
+  -- the kernel's share (and, under `step_emit`, making the check environment and the stand-in)
+  let ms := (t1 - t0).toFloat / 1e6 - ((← get).writeMs - w0)
+  let keep := (← read).keepPieces
+  modify fun s =>
+    { s with pieces := if keep then s.pieces.push { name, kind, size, ms } else s.pieces
+             maxSize := max s.maxSize size, kernelMs := s.kernelMs + ms, maxMs := max s.maxMs ms }
 
 /-- `∀ params fields, proj (mk fields) = fieldᵢ`, by `rfl` (cheap: the kernel stops at the free
 variables). Projections have no equation lemmas of their own, so one is made here. -/
@@ -447,7 +973,12 @@ def nameValue (v ty : Expr) (lvl : Level) (size : Nat) : M Expr := do
   let name ← nextName "_val_" k
   addPiece (.defnDecl { name, levelParams := [], type := ty, value := v, hints := .abbrev, safety := .safe })
     name "val" size
-  modify fun s => { s with vals := s.vals.insert name { body := v, ty, lvl, size } }
+  match (← read).emit with
+  | none => modify fun s => { s with vals := s.vals.insert name { body? := some v, ty, lvl, size } }
+  | some em =>
+    modify fun s =>
+      let c := if s.valCache.size ≥ em.valCache then {} else s.valCache
+      { s with vals := s.vals.insert name { body? := none, ty, lvl, size }, valCache := c.insert name v }
   return mkConst name
 
 /-! ## Congruence -/
@@ -490,8 +1021,9 @@ partial def exposeAt (e : Expr) (path : List Nat) (resTy? : Option (Expr × Leve
   | [] =>
     let .const n _ := e | refuse "internal error: nothing to unfold"
     let some vd := (← get).vals[n]? | refuse "internal error: nothing to unfold"
-    markValue vd.body vd.size
-    return (vd.body, mkLeaf vd.lvl vd.ty e vd.body)
+    let body ← valBody n vd
+    markValue body vd.size
+    return (body, mkLeaf vd.lvl vd.ty e body)
   | i :: rest =>
     let (sub, h) ← exposeAt e.getAppArgs[i]! rest none
     congrArgAt e i sub h resTy?
@@ -574,7 +1106,7 @@ partial def expandVal (e : Expr) : StateT Nat (OptionT M) Expr := do
   match e with
   | .const n _ =>
     match (← getThe St).vals[n]? with
-    | some vd => expandVal vd.body
+    | some vd => expandVal (← valBody n vd)
     | none => return e
   | .app .. =>
     if (natLit? e).isSome then return e
@@ -585,6 +1117,14 @@ partial def expandVal (e : Expr) : StateT Nat (OptionT M) Expr := do
 /-- A cheap sub-computation left to the kernel: the instance is found by the elaborator, Lean's own
 evaluator (untrusted, under a heartbeat budget) says which way it goes, and the kernel redoes it. -/
 def genericDecide (c : Expr) : M (Bool × Expr) := do
+  -- under `step_emit` the working environment knows named values by their type only, so they are
+  -- spelled out first (a small budget, as for `=` below); the kernel then unfolds the names itself
+  let vals := (← get).vals
+  let c ← if (← read).emit.isSome && (c.find? fun x => x.isConst && vals.contains x.constName!).isSome then
+      match ← (expandVal c |>.run' 4000).run with
+      | some c => pure c
+      | none => refuse m!"a leaf proposition mentions large named values: {← short c}"
+    else pure c
   let inst ← try synthInstance (mkApp (mkConst ``Decidable) c)
     catch _ => refuse m!"no `Decidable` instance for {← short c}"
   let d := mkApp2 (mkConst ``Decidable.decide) c inst
@@ -701,7 +1241,10 @@ def returnFrame (fr : AFrame) : M Ctrl := do
   if cost ≥ (← get).memoMin then
     let entry : MemoEntry := { v := fr.cur, prf := fr.acc, size := fr.size, cost }
     let e0 := fr.e0
-    modify fun s => { s with memo := s.memo.insert e0 entry }
+    -- the table may not hold more than a fixed amount of proof: when it does, it is emptied
+    modify fun s =>
+      if s.memoNodes > 2000000 then { s with memo := ({} : Std.HashMap Expr MemoEntry).insert e0 entry, memoNodes := entry.size }
+      else { s with memo := s.memo.insert e0 entry, memoNodes := s.memoNodes + entry.size }
     if (← get).memo.size > 100000 then
       -- keep the expensive half
       modify fun s =>
@@ -955,29 +1498,41 @@ def run (goal : Expr) : M Expr := do
   return h
 
 /-- A proof of the closed proposition `goal` made of small pieces named after `declName`.
-Throws (and adds nothing) when it cannot. -/
-def prove (declName : Name) (goal : Expr) : MetaM Expr := do
+Throws (and adds nothing) when it cannot. With `emit`, the pieces go to part files instead of the
+environment, the final proof becomes the last piece `<declName>._stepped`, and the constant is returned. -/
+def prove (declName : Name) (goal : Expr) (emit : Option EmitCfg := none) : MetaM Expr := do
   let goal ← instantiateMVars goal
   if goal.hasFVar || goal.hasMVar || goal.hasLevelParam then
     throwError "stepper: the statement is not closed"
   let opts ← getOptions
-  let cfg : Cfg := { declName, chunk := max 4 (stepper.chunk.get opts), valChunk := min 4096 (max 2 (stepper.valChunk.get opts)) }
+  let path := stepper.stats.get opts
+  let cfg : Cfg := { declName, chunk := max 4 (stepper.chunk.get opts), valChunk := min 4096 (max 2 (stepper.valChunk.get opts)),
+                     emit, keepPieces := emit.isNone && path != "", stackBlock := max 2 (stepper.stackBlock.get opts) }
   let env0 ← getEnv
   let t0 ← IO.monoNanosNow
   tryCatchRuntimeEx (do
     let (h, s) ← withTheReader Core.Context (fun ctx => { ctx with maxHeartbeats := 0 }) <|
-      ((run goal).run cfg).run ({ memoMin := max 1 (stepper.memoMin.get opts) } : St)
+      ((do let h ← run goal
+           match emit with
+           | none => pure h
+           | some em =>
+             let name := Name.str declName "_stepped"
+             addPiece (.thmDecl { name, levelParams := [], type := goal, value := h }) name "final" 1
+             if let some hd := (← get).partH then hd.flush
+             -- the module the user imports: `import <modPrefix>`
+             let last := (← get).nParts - 1
+             IO.FS.writeFile (modToFilePath em.dir em.modPrefix "lean") s!"import {partModule em last}\n"
+             for sub in ["vals", "stmts"] do
+               let dir := modToFilePath em.dir em.modPrefix "" / sub
+               if ← dir.pathExists then IO.FS.removeDirAll dir
+             modify fun s => { s with partH := none }
+             pure (mkConst name) : M Expr).run cfg).run ({ memoMin := max 1 (stepper.memoMin.get opts) } : St)
     if s.steps < stepper.minSteps.get opts then
       throwError "stepper: only {s.steps} steps; the kernel can do this in one piece"
     let t1 ← IO.monoNanosNow
     let ms := (t1 - t0).toFloat / 1e6
-    let kms := s.pieces.foldl (fun a p => a + p.ms) 0
-    let maxMs := s.pieces.foldl (fun a p => max a p.ms) 0
-    let maxSize := s.pieces.foldl (fun a p => max a p.size) 0
-    let nThm := (s.pieces.filter (·.kind == "step")).size
-    let nVal := (s.pieces.filter (·.kind == "val")).size
-    let line := s!"\{\"decl\": \"{declName}\", \"steps\": {s.steps}, \"steps_saved_by_memo\": {s.credit}, \"theorems\": {nThm}, \"values\": {nVal}, \"max_piece_nodes\": {maxSize}, \"stepper_ms\": {ms}, \"kernel_ms_in_stepper\": {kms}, \"max_piece_kernel_ms\": {maxMs}, \"max_stack\": {s.maxStack}, \"memo_hits\": {s.memoHits}, \"chunk\": {cfg.chunk}, \"val_chunk\": {cfg.valChunk}}"
-    let path := stepper.stats.get opts
+    let emitted := if emit.isSome then s!", \"parts\": {s.nParts}, \"encoded_bytes\": {s.bytes}, \"write_ms\": {s.writeMs}, \"stack_blocks_written\": {s.spills}, \"value_reads\": {s.valReads}, \"statement_reads\": {s.stmtReads}, \"check_retries\": {s.checkRetries}" else ""
+    let line := s!"\{\"decl\": \"{declName}\", \"steps\": {s.steps}, \"steps_saved_by_memo\": {s.credit}, \"theorems\": {s.nextThm}, \"values\": {s.nextVal}, \"max_piece_nodes\": {s.maxSize}, \"stepper_ms\": {ms}, \"kernel_ms_in_stepper\": {s.kernelMs}, \"max_piece_kernel_ms\": {s.maxMs}, \"max_stack\": {s.maxStack}, \"memo_hits\": {s.memoHits}, \"chunk\": {cfg.chunk}, \"val_chunk\": {cfg.valChunk}{emitted}}"
     if path != "" then
       let hnd ← IO.FS.Handle.mk path .append
       hnd.putStrLn line
@@ -985,6 +1540,7 @@ def prove (declName : Name) (goal : Expr) : MetaM Expr := do
         hnd.putStrLn s!"\{\"piece\": \"{p.name}\", \"kind\": \"{p.kind}\", \"nodes\": {p.size}, \"kernel_ms\": {p.ms}}"
     if stepper.verbose.get opts then
       logInfo m!"stepper: {line}"
+    if emit.isSome then setEnv env0     -- the working environment (stand-ins for the pieces) is dropped
     return h) fun ex => do
     setEnv env0
     throw ex
@@ -1011,6 +1567,12 @@ proof; on refusal the stock tactic runs and the reason is reported. -/
   tryCatchRuntimeEx (do
     closeMainGoalUsing `decide fun goal _ => do
       let declName := (← Term.getDeclName?).getD `_stepper
+      -- pieces made beforehand by `step_emit` and imported: use them if the statement is the same term
+      let pre := Name.str declName "_stepped"
+      if let some (.thmInfo tv) := (← getEnv).find? pre then
+        if tv.levelParams.isEmpty && tv.type == (← instantiateMVars goal) then
+          if Stepper.stepper.verbose.get (← getOptions) then logInfo m!"stepper: using the imported pieces ({pre})"
+          return mkConst pre
       Stepper.prove declName goal) fun ex => do
     if ex.isInterrupt then throw ex
     s.restore
@@ -1053,3 +1615,41 @@ elab "step_theorem " id:ident : command => liftTermElabM do
   let name := Name.str n "_stepped"
   withOptions (Elab.async.set · false) <|
     addDecl (.thmDecl { name, levelParams := [], type := tv.type, value := h })
+
+open Lean Elab Command Term in
+/-- `step_emit D "dir" Mod.Prefix : statement`
+
+The streaming route, for computations too long to keep in one process. Run it in a file that imports
+`Stepper` and the modules that define the functions of the statement (nothing is written for that
+file itself). It evaluates the statement like `step_decide`, but every piece is written at once to a
+part file `dir/Mod/Prefix/P<k>.lean` and then dropped. The last piece is
+`D._stepped : statement`, and `dir/Mod/Prefix.lean` imports the last part, so that the module with the
+real theorem says `import Mod.Prefix` and `theorem D : statement := D._stepped` (or keeps
+`by decide +kernel` under `stepper.enable`). On refusal the part files are removed, `Mod/Prefix.lean`
+is written empty, and the reason is reported. -/
+elab "step_emit " id:ident dir:str pfx:ident " : " stmt:term : command => do
+  let declName := id.getId
+  let em : Stepper.EmitCfg := {
+    dir := dir.getString, modPrefix := pfx.getId,
+    imports := (← getEnv).header.imports.filterMap fun i =>
+      if i.module == `Stepper || i.module == `Init then none else some i.module
+    partBytes := max 1000 (Stepper.stepper.partBytes.get (← getOptions))
+    check := Stepper.stepper.emitCheck.get (← getOptions)
+    valCache := max 1 (Stepper.stepper.valCache.get (← getOptions)) }
+  let partsDir := Lean.modToFilePath em.dir em.modPrefix ""
+  let top := Lean.modToFilePath em.dir em.modPrefix "lean"
+  let clean : IO Unit := do
+    if ← partsDir.pathExists then IO.FS.removeDirAll partsDir
+  clean
+  try
+    liftTermElabM do
+      let goal ← elabType stmt
+      synthesizeSyntheticMVarsNoPostponing
+      let goal ← instantiateMVars goal
+      discard <| Stepper.prove declName goal (emit := some em)
+  catch ex =>
+    if ex.isInterrupt then throw ex
+    clean
+    if let some parent := top.parent then IO.FS.createDirAll parent
+    IO.FS.writeFile top (String.join (em.imports.toList.map fun m => s!"import {m}\n"))
+    logWarning m!"{ex.toMessageData}\nstepper: no pieces were written; the original proof must be kept"

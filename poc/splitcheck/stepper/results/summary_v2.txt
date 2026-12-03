@@ -1,0 +1,74 @@
+summary_v2: producer memory, v1 (everything in one process, one module) against v2 (step_emit: pieces streamed to part files)
+Machine: the owner's Mac, Apple silicon, other work running (load average about 4.5), one Lean process at a time; every number is ONE run.
+Memory = 'peak memory footprint' of /usr/bin/time -l (the process's own memory), MB. Every lean process that imports Stepper has a
+baseline of about 228 MB footprint / 1330 MB resident (mapped Lean library files). 'Above base' = footprint - baseline.
+
+1. v1 (Stepper.v1.lean): the compile that does both the stepping and the writing of the one module, kernel on
+   case, size        | steps     | footprint MB | above base | KB above base per step | seconds | module MB
+   spin 100000       | 100001    | 421.2        | 192.7      | 1.93                   | 2.98    | 26.5
+   spin 300000       | 300001    | 832.6        | 604.1      | 2.01                   | 7.58    | 79.4
+   pow2 16           | 98343     | 513.8        | 285.3      | 2.90                   | 4.51    | 34.3
+   pow2 18           | 393259    | 1309.8       | 1081.3     | 2.75                   | 15.37   | 136.6
+
+2. v2 (Stepper.lean, step_emit): the generator process (the producer), then the part compiles that write the .olean files
+   case, size        | steps      | gen foot MB | above base | B/step | gen s  | parts | part compile max foot | part compile max RSS | oleans MB | main foot | statement same | axioms
+   spin 100000       | 100001     | 234.7       | 6.2        | 62     | 2.7    | 3     | 188                   | 715                  | 26        | 126       | True           | none
+   spin 300000       | 300001     | 232.2       | 3.7        | 12     | 5.1    | 9     | 188                   | 719                  | 79        | 126       | True           | none
+   spin 1000000      | 1000001    | 232.2       | 3.7        | 4      | 12.7   | 28    | 190                   | 745                  | 265       | 128       | True           | none
+   spin 10000000     | 10000001   | 235.4       | 6.9        | 1      | 109.1  | 278   | 207                   | 1053                 | 2647      | 146       | True           | none
+   pow2 16           | 98343      | 250.1       | 21.6       | 220    | 3.4    | 5     | 177                   | 704                  | 38        | 126       | True           | none
+   pow2 18           | 393259     | 274.3       | 45.8       | 116    | 12.0   | 19    | 187                   | 723                  | 154       | 127       | True           | none
+   pow2 20           | 1572911    | 295.2       | 66.7       | 42     | 37.7   | 74    | 189                   | 797                  | 615       | 130       | True           | none
+   pow2 22           | 6291507    | 312.8       | 84.3       | 13     | 159.2  | 295   | 200                   | 1088                 | 2463      | 148       | True           | none
+   list 32000        | 128003     | 260.3       | 31.8       | 248    | 3.8    | 8     | 179                   | 706                  | 59        | 126       | True           | none
+   list 128000       | 512003     | 315.9       | 87.4       | 171    | 17.8   | 31    | 180                   | 729                  | 235       | 128       | True           | none
+   list 512000       | 2048003    | 400.7       | 172.2      | 84     | 59.4   | 124   | 185                   | 819                  | 943       | 131       | True           | none
+   list 1024000      | 4096003    | 538.7       | 310.2      | 76     | 143.2  | 248   | (not run)             | (not run)            | (not run) | (not run) | (not run)      | (not run)
+
+"B/step" above is footprint above baseline divided by all steps (an average). The growth law is better read from the
+marginal slope between two sizes of the same shape (MB gained / steps gained):
+
+   v1  spin   (1e5 -> 3e5)                  2,057 B per step   (KB-scale, linear)
+   v1  pow2   (16 -> 18)                     2,699 B per step
+   v2  spin   (1e6 -> 1e7, measured)         0.36 B per step    FLAT: 232 MB at 1e6, 235 MB at 1e7 (baseline 229)
+   v2  pow2   (18 -> 20)                    17.7 B per step
+   v2  pow2   (20 -> 22)                     3.7 B per step     (decelerating: caches fill, then it is metadata only)
+   v2  list   (128000 -> 512000)            55 B per step
+   v2  list   (512000 -> 1024000)           67 B per step      NOT flat. Cause not found (see README 9.6).
+
+3. What the part compiles (the processes that write the .olean files) cost
+   Footprint of every part compile: 177 MB (first sizes) to 207 MB (spin 1e7, 278 parts): flat within 30 MB.
+   Resident size grows with the total size of the imported parts (each part imports the one before, so the last part maps all
+   earlier .olean files, which are memory-mapped and clean): 0.16 MB per MB of imported .olean (pow2 20 -> 22).
+   spin 1e7: 2,647 MB of .olean in 278 parts, largest part compile 1,053 MB resident / 207 MB footprint.
+   pow2 22: 2,463 MB of .olean in 295 parts, 1,088 MB resident / 200 MB footprint.
+   Time per part about 1.0 to 1.3 s on this loaded machine (about 0.4 s of it is starting Lean and loading the imports).
+
+4. EXTRAPOLATIONS (not measured; straight-line continuation of the last two sizes, so they can be wrong)
+   v1, spin 1e7:  about 20.8 GB of producer memory (2,057 B/step).   Measured only at 1e5 and 3e5.
+   v1, pow2 24:   about 68 GB (2,699 B/step; about 25.2 million steps). README 4.4 said about 19 GB; this fit says more.
+   v2, spin 1e7:  MEASURED, not extrapolated: producer 235 MB footprint (1,347 MB resident) in 109 s; 278 parts, 835 MB of
+                  source, 2.6 GB of .olean; parts compile in 294 s in total (sequential), largest 1.05 GB resident.
+   v2, pow2 24:   producer about 0.38 GB (slope of 20 -> 22) up to about 0.65 GB (slope of 18 -> 20); about 11 minutes;
+                  about 1,180 parts, about 3.6 GB of source, about 9.9 GB of .olean; part compiles about 22 minutes in total,
+                  largest about 2.2 GB resident (mapped files) and about 0.25 GB footprint.
+   v2, list shape at 1e7 steps (2.5 million list elements): producer about 0.94 GB (slope 67 B/step).
+   All of these are below the 2 GB target, but only spin is flat; pow2 and list still grow slowly with the number of steps.
+
+5. Checks done on the v2 output
+   Same statement: for every case in the table above (not run for list 1024000, producer only), the statement of the real
+   theorem in a module importing the parts (`theorem D : stmt := D._stepped`) has the same hash and text as the original source
+   `by decide +kernel` compiled with the kernel off (tests/measure_emit.py, checkone --type).
+   Axioms: `#print axioms` says "does not depend on any axioms" for every case above and for every theorem in tests/EmitMain.lean.
+   Kernel accepts every piece: every part was compiled by `lean` with the kernel ON (every piece goes through addDecl in
+   `stepper_piece`); in addition, per case the first, middle and last part were replayed with `checkone --all` (Kernel.check of every
+   declaration) and with the toolchain's `leanchecker`: all exit 0. Largest piece alone (checkone): 2.3 to 4.5 ms across the cases, at most 1,003 proof nodes.
+   A damaged part is rejected: a final piece with `true` changed to `false` gives "(kernel) application type mismatch".
+   In-process pre-check (stepper.emitCheck, default on): 0 pieces needed the deep check environment in all measured runs.
+   tests/run_tests.sh: More, Refuse, Env (v1 tests, outputs unchanged) and Emit (new) all as expected.
+
+6. Not tested
+   nanoda or any kernel other than Lean's; the GitHub runners; lake-driven builds of the parts (parts were compiled with `lean -o`
+   one by one by the measuring script, in order); real library theorems; shapes other than spin, pow2 (unary numbers), list;
+   pow2 24 itself; sizes above spin 1e7 or list 1,024,000 (list 1,024,000 was measured for the producer only); more than one
+   run of anything. The machine was not idle (load average about 4.5), so times are rough; memory numbers are less affected.

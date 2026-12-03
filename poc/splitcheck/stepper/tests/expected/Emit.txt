@@ -1,0 +1,23 @@
+stepper: {"decl": "ED.a", "steps": 793, "steps_saved_by_memo": 3302, "theorems": 57, "values": 84, "max_piece_nodes": 54, "max_stack": 259, "memo_hits": 7, "chunk": 50, "val_chunk": 8, "parts": 8, "encoded_bytes": 156944, "stack_blocks_written": 18, "value_reads": 617, "statement_reads": 16, "check_retries": 0}
+stepper: {"decl": "ED.b", "steps": 2554, "steps_saved_by_memo": 2552, "theorems": 170, "values": 33, "max_piece_nodes": 51, "max_stack": 304, "memo_hits": 1, "chunk": 50, "val_chunk": 8, "parts": 34, "encoded_bytes": 697056, "stack_blocks_written": 14, "value_reads": 163, "statement_reads": 0, "check_retries": 0}
+stepper: {"decl": "ED.c", "steps": 381, "steps_saved_by_memo": 14, "theorems": 26, "values": 4, "max_piece_nodes": 51, "max_stack": 44, "memo_hits": 1, "chunk": 50, "val_chunk": 8, "parts": 5, "encoded_bytes": 105063, "stack_blocks_written": 1, "value_reads": 12, "statement_reads": 2, "check_retries": 0}
+stepper: {"decl": "ED.d", "steps": 39, "steps_saved_by_memo": 48, "theorems": 4, "values": 2, "max_piece_nodes": 52, "max_stack": 11, "memo_hits": 2, "chunk": 50, "val_chunk": 8, "parts": 1, "encoded_bytes": 9718, "stack_blocks_written": 0, "value_reads": 0, "statement_reads": 1, "check_retries": 0}
+stepper: {"decl": "ED.e", "steps": 55, "steps_saved_by_memo": 76, "theorems": 5, "values": 2, "max_piece_nodes": 48, "max_stack": 11, "memo_hits": 4, "chunk": 50, "val_chunk": 8, "parts": 1, "encoded_bytes": 11851, "stack_blocks_written": 0, "value_reads": 0, "statement_reads": 3, "check_retries": 0}
+EmitGen.lean:27:0: warning: stepper: a recursor is applied directly (not supported): Nat.rec 0 (fun x ih => ih + 2) 3000
+stepper: no pieces were written; the original proof must be kept
+PartsA: 8 parts compiled
+PartsB: 34 parts compiled
+PartsC: 5 parts compiled
+PartsD: 1 parts compiled
+PartsE: 1 parts compiled
+stack files left: 0
+'ED.a' does not depend on any axioms
+stepper: using the imported pieces (ED.b._stepped)
+'ED.b' does not depend on any axioms
+stepper: using the imported pieces (ED.c._stepped)
+'ED.c' does not depend on any axioms
+'ED.e' does not depend on any axioms
+'ED.r' does not depend on any axioms
+(kernel) constant has already been declared 'ED.d._step_0'
+stepper: the original proof is kept
+'ED.d' does not depend on any axioms

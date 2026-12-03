@@ -1,0 +1,53 @@
+{
+ "case": "list",
+ "size": 1024000,
+ "chunk": 1000,
+ "val_chunk": 256,
+ "part_bytes": 3000000,
+ "defs_compile": {
+  "exit": 0,
+  "s": 0.4,
+  "rss_mb": 433.4,
+  "foot_mb": 95.8,
+  "out": ""
+ },
+ "gen_baseline": {
+  "exit": 0,
+  "s": 1.56,
+  "rss_mb": 1330.3,
+  "foot_mb": 229.0,
+  "out": ""
+ },
+ "gen": {
+  "exit": 0,
+  "s": 143.25,
+  "rss_mb": 1593.2,
+  "foot_mb": 538.7,
+  "out": ""
+ },
+ "stepper": {
+  "decl": "Stress.listed",
+  "steps": 4096003,
+  "steps_saved_by_memo": 0,
+  "theorems": 10275,
+  "values": 7968,
+  "max_piece_nodes": 1003,
+  "stepper_ms": 141892.5275,
+  "kernel_ms_in_stepper": 64442.710189,
+  "max_piece_kernel_ms": 488.995083,
+  "max_stack": 1024003,
+  "memo_hits": 0,
+  "chunk": 1000,
+  "val_chunk": 256,
+  "parts": 248,
+  "encoded_bytes": 751564600,
+  "write_ms": 26200.078696,
+  "stack_blocks_written": 100,
+  "value_reads": 11919,
+  "statement_reads": 1,
+  "check_retries": 0
+ },
+ "n_parts": 248,
+ "parts_source_bytes": 751889629,
+ "parts": {}
+}

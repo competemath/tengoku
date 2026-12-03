@@ -505,6 +505,8 @@ jobs:
           export STRESS_STEPPER="$P/stepper"   # the untrusted stepper, for the *step shapes
           # run.json stress.stepper_rung (default off): every case of this run through the stepper rung (run_case.py)
           export STRESS_STEPPER_RUNG="${{ fromJSON(needs.config.outputs.cfg).stress.stepper_rung && '1' || '0' }}"
+          # run.json stress.stepper_mode (default v1): "emit" = stepper v2, pieces streamed to part files (run_case.py)
+          export STRESS_STEPPER_MODE="${{ fromJSON(needs.config.outputs.cfg).stress.stepper_mode || 'v1' }}"
           # switches of the frugal front end for this run (run.json: frugal_env), e.g. FRUGAL_TERM_BYTES=2000
           for kv in ${{ fromJSON(needs.config.outputs.cfg).frugal_env }}; do export "$kv"; done
           export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin" NANODA_HINTS_BIN="$PWD/tools/nanoda_hints"

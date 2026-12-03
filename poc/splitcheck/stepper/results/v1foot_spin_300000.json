@@ -1,0 +1,79 @@
+{
+ "case": "spin",
+ "size": 300000,
+ "chunk": 1000,
+ "val_chunk": 256,
+ "step_compile_baseline": {
+  "exit": 0,
+  "s": 1.21,
+  "rss_mb": 1328.1,
+  "foot_mb": 227.9,
+  "out": ""
+ },
+ "step_compile_kernel_on": {
+  "exit": 0,
+  "s": 7.58,
+  "rss_mb": 2054.4,
+  "foot_mb": 832.6,
+  "out": "'Stress.spun' does not depend on any axioms"
+ },
+ "stepper": {
+  "decl": "Stress.spun",
+  "steps": 300001,
+  "steps_saved_by_memo": 0,
+  "theorems": 600,
+  "values": 0,
+  "max_piece_nodes": 1001,
+  "stepper_ms": 2837.921791,
+  "kernel_ms_in_stepper": 2252.342338,
+  "max_piece_kernel_ms": 6.227458,
+  "max_stack": 2,
+  "memo_hits": 0,
+  "chunk": 1000,
+  "val_chunk": 256
+ },
+ "pieces": {
+  "count": 600,
+  "theorems": 600,
+  "values": 0,
+  "max_nodes": 1001,
+  "total_nodes": 600600
+ },
+ "step_olean_bytes": 79430000,
+ "step_compile_kernel_off": {
+  "exit": 0,
+  "s": 1.87,
+  "rss_mb": 1494.6,
+  "foot_mb": 380.1,
+  "out": ""
+ },
+ "step_check_baseline": {
+  "exit": 0,
+  "s": 1.01,
+  "rss_mb": 1097.7,
+  "foot_mb": 176.6,
+  "out": "{\"module\": \"Step\", \"checked\": 0, \"total_ms\": 0.000000, \"max_ms\": 0.000000, \"max_decl\": \"[anonymous]\"}"
+ },
+ "step_check_all": {
+  "exit": 0,
+  "s": 2.39,
+  "rss_mb": 1168.1,
+  "foot_mb": 177.3,
+  "out": "{\"module\": \"Step\", \"checked\": 613, \"total_ms\": 1390.791166, \"max_ms\": 2.827375, \"max_decl\": \"Stress.spun._step_235\"}"
+ },
+ "max_decl": "Stress.spun._step_235",
+ "step_check_largest": {
+  "exit": 0,
+  "s": 1.01,
+  "rss_mb": 1098.6,
+  "foot_mb": 177.3,
+  "out": "Stress.spun._step_235: 2.965250 ms\n{\"module\": \"Step\", \"checked\": 1, \"total_ms\": 2.965250, \"max_ms\": 2.965250, \"max_decl\": \"Stress.spun._step_235\"}"
+ },
+ "step_type": {
+  "exit": 0,
+  "s": 1.0,
+  "rss_mb": 1097.6,
+  "foot_mb": 175.7,
+  "out": "1608075405 Eq.{1} Bool (Stress.spin (OfNat.ofNat.{0} Nat 300000 (instOfNatNat 300000)) Bool.true) Bool.true"
+ }
+}

@@ -1,0 +1,256 @@
+{
+ "case": "compute",
+ "size": 16,
+ "chunk": 1000,
+ "val_chunk": 256,
+ "part_bytes": 3000000,
+ "defs_compile": {
+  "exit": 0,
+  "s": 0.35,
+  "rss_mb": 433.7,
+  "foot_mb": 96.2,
+  "out": ""
+ },
+ "gen_baseline": {
+  "exit": 0,
+  "s": 2.17,
+  "rss_mb": 1330.6,
+  "foot_mb": 229.1,
+  "out": ""
+ },
+ "gen": {
+  "exit": 0,
+  "s": 3.38,
+  "rss_mb": 1362.0,
+  "foot_mb": 250.1,
+  "out": ""
+ },
+ "stepper": {
+  "decl": "Stress.compute",
+  "steps": 98343,
+  "steps_saved_by_memo": 655320,
+  "theorems": 279,
+  "values": 382,
+  "max_piece_nodes": 1003,
+  "stepper_ms": 1969.649458,
+  "kernel_ms_in_stepper": 895.842473,
+  "max_piece_kernel_ms": 4.533,
+  "max_stack": 32771,
+  "memo_hits": 14,
+  "chunk": 1000,
+  "val_chunk": 256,
+  "parts": 5,
+  "encoded_bytes": 14483219,
+  "write_ms": 497.572452,
+  "stack_blocks_written": 0,
+  "value_reads": 259,
+  "statement_reads": 0,
+  "check_retries": 0
+ },
+ "n_parts": 5,
+ "parts_source_bytes": 14494859,
+ "parts": {
+  "0": {
+   "s": 1.29,
+   "rss_mb": 690.5,
+   "foot_mb": 172.6,
+   "olean_bytes": 6916408,
+   "source_bytes": 3002511
+  },
+  "1": {
+   "s": 1.24,
+   "rss_mb": 699.5,
+   "foot_mb": 176.7,
+   "olean_bytes": 8176240,
+   "source_bytes": 3048936
+  },
+  "2": {
+   "s": 1.25,
+   "rss_mb": 702.4,
+   "foot_mb": 176.3,
+   "olean_bytes": 8283632,
+   "source_bytes": 3030677
+  },
+  "3": {
+   "s": 1.18,
+   "rss_mb": 704.5,
+   "foot_mb": 175.9,
+   "olean_bytes": 7808056,
+   "source_bytes": 3019976
+  },
+  "4": {
+   "s": 0.93,
+   "rss_mb": 691.9,
+   "foot_mb": 168.5,
+   "olean_bytes": 6472976,
+   "source_bytes": 2392759
+  }
+ },
+ "part_baseline": {
+  "exit": 0,
+  "s": 0.53,
+  "rss_mb": 632.4,
+  "foot_mb": 116.0,
+  "out": ""
+ },
+ "umbrella_compile": {
+  "exit": 0,
+  "s": 0.5,
+  "rss_mb": 645.6,
+  "foot_mb": 124.8,
+  "out": ""
+ },
+ "main_compile": {
+  "exit": 0,
+  "s": 0.49,
+  "rss_mb": 652.1,
+  "foot_mb": 125.8,
+  "out": "'Stress.compute' does not depend on any axioms"
+ },
+ "main_type": {
+  "exit": 0,
+  "s": 0.42,
+  "rss_mb": 544.2,
+  "foot_mb": 87.3,
+  "out": "3715687428 Eq.{1} Bool (Stress.U.even (Stress.U.pow2 (OfNat.ofNat.{0} Nat 16 (instOfNatNat 16)))) Bool.true"
+ },
+ "orig_compile_kernel_off": {
+  "exit": 0,
+  "s": 0.29,
+  "rss_mb": 421.3,
+  "foot_mb": 93.6,
+  "out": ""
+ },
+ "orig_type": {
+  "exit": 0,
+  "s": 0.23,
+  "rss_mb": 351.5,
+  "foot_mb": 59.0,
+  "out": "3715687428 Eq.{1} Bool (Stress.U.even (Stress.U.pow2 (OfNat.ofNat.{0} Nat 16 (instOfNatNat 16)))) Bool.true"
+ },
+ "same_statement": true,
+ "replay": {
+  "0": {
+   "baseline_rss_mb": 539.3,
+   "all_rss_mb": 546.4,
+   "baseline_foot_mb": 87.1,
+   "all_foot_mb": 88.3,
+   "all": {
+    "module": "Stress.Parts.P0",
+    "checked": 131,
+    "total_ms": 137.907582,
+    "max_ms": 3.271875,
+    "max_decl": "Stress.compute._step_13"
+   },
+   "largest_alone_ms": 2.246542,
+   "largest_alone_rss_mb": 540.3,
+   "largest_alone_foot_mb": 87.9,
+   "leanchecker": {
+    "exit": 0,
+    "s": 1.15,
+    "rss_mb": 566.8,
+    "foot_mb": 96.0,
+    "out": ""
+   }
+  },
+  "1": {
+   "baseline_rss_mb": 540.5,
+   "all_rss_mb": 549.6,
+   "baseline_foot_mb": 87.1,
+   "all_foot_mb": 88.3,
+   "all": {
+    "module": "Stress.Parts.P1",
+    "checked": 124,
+    "total_ms": 142.183583,
+    "max_ms": 3.720958,
+    "max_decl": "Stress.compute._step_74"
+   },
+   "largest_alone_ms": 2.344084,
+   "largest_alone_rss_mb": 541.7,
+   "largest_alone_foot_mb": 88.0,
+   "leanchecker": {
+    "exit": 0,
+    "s": 1.15,
+    "rss_mb": 569.8,
+    "foot_mb": 95.8,
+    "out": ""
+   }
+  },
+  "2": {
+   "baseline_rss_mb": 541.8,
+   "all_rss_mb": 550.9,
+   "baseline_foot_mb": 87.1,
+   "all_foot_mb": 88.3,
+   "all": {
+    "module": "Stress.Parts.P2",
+    "checked": 126,
+    "total_ms": 137.455875,
+    "max_ms": 3.395917,
+    "max_decl": "Stress.compute._step_165"
+   },
+   "largest_alone_ms": 2.425084,
+   "largest_alone_rss_mb": 542.8,
+   "largest_alone_foot_mb": 88.0,
+   "leanchecker": {
+    "exit": 0,
+    "s": 1.12,
+    "rss_mb": 570.7,
+    "foot_mb": 95.5,
+    "out": ""
+   }
+  },
+  "3": {
+   "baseline_rss_mb": 542.9,
+   "all_rss_mb": 551.8,
+   "baseline_foot_mb": 87.2,
+   "all_foot_mb": 88.4,
+   "all": {
+    "module": "Stress.Parts.P3",
+    "checked": 143,
+    "total_ms": 131.488956,
+    "max_ms": 3.432125,
+    "max_decl": "Stress.compute._step_213"
+   },
+   "largest_alone_ms": 1.560375,
+   "largest_alone_rss_mb": 543.9,
+   "largest_alone_foot_mb": 88.0,
+   "leanchecker": {
+    "exit": 0,
+    "s": 1.06,
+    "rss_mb": 572.0,
+    "foot_mb": 95.9,
+    "out": ""
+   }
+  },
+  "4": {
+   "baseline_rss_mb": 544.2,
+   "all_rss_mb": 552.8,
+   "baseline_foot_mb": 87.2,
+   "all_foot_mb": 88.1,
+   "all": {
+    "module": "Stress.Parts.P4",
+    "checked": 145,
+    "total_ms": 88.024127,
+    "max_ms": 2.703833,
+    "max_decl": "Stress.compute._step_272"
+   },
+   "largest_alone_ms": 1.713291,
+   "largest_alone_rss_mb": 545.1,
+   "largest_alone_foot_mb": 87.9,
+   "leanchecker": {
+    "exit": 0,
+    "s": 0.92,
+    "rss_mb": 572.6,
+    "foot_mb": 95.3,
+    "out": ""
+   }
+  }
+ },
+ "leanchecker_main": {
+  "exit": 0,
+  "s": 0.76,
+  "rss_mb": 563.0,
+  "foot_mb": 93.4,
+  "out": ""
+ }
+}

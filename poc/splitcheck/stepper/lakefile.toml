@@ -1,8 +1,12 @@
 name = "stepper"
-defaultTargets = ["Stepper", "checkone"]
+defaultTargets = ["Stepper", "StepLoad", "checkone"]
 
 [[lean_lib]]
 name = "Stepper"
+precompileModules = true
+
+[[lean_lib]]
+name = "StepLoad"
 precompileModules = true
 
 [[lean_exe]]

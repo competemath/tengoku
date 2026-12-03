@@ -1,0 +1,308 @@
+{
+ "case": "compute",
+ "size": 18,
+ "chunk": 1000,
+ "val_chunk": 256,
+ "part_bytes": 3000000,
+ "defs_compile": {
+  "exit": 0,
+  "s": 0.37,
+  "rss_mb": 433.9,
+  "foot_mb": 96.3,
+  "out": ""
+ },
+ "gen_baseline": {
+  "exit": 0,
+  "s": 1.52,
+  "rss_mb": 1331.1,
+  "foot_mb": 229.9,
+  "out": ""
+ },
+ "gen": {
+  "exit": 0,
+  "s": 11.99,
+  "rss_mb": 1392.0,
+  "foot_mb": 274.3,
+  "out": ""
+ },
+ "stepper": {
+  "decl": "Stress.compute",
+  "steps": 393259,
+  "steps_saved_by_memo": 2883540,
+  "theorems": 1074,
+  "values": 1530,
+  "max_piece_nodes": 1003,
+  "stepper_ms": 10496.590625,
+  "kernel_ms_in_stepper": 4047.551013,
+  "max_piece_kernel_ms": 10.974291,
+  "max_stack": 131075,
+  "memo_hits": 16,
+  "chunk": 1000,
+  "val_chunk": 256,
+  "parts": 19,
+  "encoded_bytes": 56079643,
+  "write_ms": 2039.539467,
+  "stack_blocks_written": 7,
+  "value_reads": 2340,
+  "statement_reads": 12,
+  "check_retries": 0
+ },
+ "n_parts": 19,
+ "parts_source_bytes": 56125134,
+ "parts": {
+  "0": {
+   "s": 1.19,
+   "rss_mb": 698.9,
+   "foot_mb": 176.7,
+   "olean_bytes": 6916408,
+   "source_bytes": 3002511
+  },
+  "1": {
+   "s": 1.2,
+   "rss_mb": 700.7,
+   "foot_mb": 177.8,
+   "olean_bytes": 8176240,
+   "source_bytes": 3048936
+  },
+  "2": {
+   "s": 1.18,
+   "rss_mb": 703.6,
+   "foot_mb": 177.4,
+   "olean_bytes": 8283632,
+   "source_bytes": 3030677
+  },
+  "3": {
+   "s": 1.16,
+   "rss_mb": 705.2,
+   "foot_mb": 177.4,
+   "olean_bytes": 8380400,
+   "source_bytes": 3043403
+  },
+  "4": {
+   "s": 1.16,
+   "rss_mb": 714.9,
+   "foot_mb": 184.8,
+   "olean_bytes": 8436120,
+   "source_bytes": 3014941
+  },
+  "5": {
+   "s": 1.15,
+   "rss_mb": 710.9,
+   "foot_mb": 186.8,
+   "olean_bytes": 8441920,
+   "source_bytes": 3015426
+  },
+  "6": {
+   "s": 1.14,
+   "rss_mb": 717.0,
+   "foot_mb": 185.8,
+   "olean_bytes": 8429408,
+   "source_bytes": 3011496
+  },
+  "7": {
+   "s": 1.14,
+   "rss_mb": 713.3,
+   "foot_mb": 186.9,
+   "olean_bytes": 8495872,
+   "source_bytes": 3037156
+  },
+  "8": {
+   "s": 1.14,
+   "rss_mb": 715.9,
+   "foot_mb": 182.1,
+   "olean_bytes": 8429096,
+   "source_bytes": 3012494
+  },
+  "9": {
+   "s": 1.15,
+   "rss_mb": 714.9,
+   "foot_mb": 186.3,
+   "olean_bytes": 8434080,
+   "source_bytes": 3015633
+  },
+  "10": {
+   "s": 1.13,
+   "rss_mb": 720.9,
+   "foot_mb": 184.8,
+   "olean_bytes": 8439368,
+   "source_bytes": 3015680
+  },
+  "11": {
+   "s": 1.16,
+   "rss_mb": 723.2,
+   "foot_mb": 186.1,
+   "olean_bytes": 8426784,
+   "source_bytes": 3012065
+  },
+  "12": {
+   "s": 1.15,
+   "rss_mb": 716.5,
+   "foot_mb": 178.4,
+   "olean_bytes": 8431392,
+   "source_bytes": 3015130
+  },
+  "13": {
+   "s": 1.16,
+   "rss_mb": 722.8,
+   "foot_mb": 185.4,
+   "olean_bytes": 8436000,
+   "source_bytes": 3013168
+  },
+  "14": {
+   "s": 1.08,
+   "rss_mb": 707.4,
+   "foot_mb": 170.8,
+   "olean_bytes": 8038016,
+   "source_bytes": 3002952
+  },
+  "15": {
+   "s": 1.1,
+   "rss_mb": 720.7,
+   "foot_mb": 175.4,
+   "olean_bytes": 8240344,
+   "source_bytes": 3035779
+  },
+  "16": {
+   "s": 1.59,
+   "rss_mb": 718.8,
+   "foot_mb": 178.3,
+   "olean_bytes": 8241728,
+   "source_bytes": 3043944
+  },
+  "17": {
+   "s": 1.73,
+   "rss_mb": 713.2,
+   "foot_mb": 173.8,
+   "olean_bytes": 8241576,
+   "source_bytes": 3042669
+  },
+  "18": {
+   "s": 1.38,
+   "rss_mb": 700.9,
+   "foot_mb": 158.3,
+   "olean_bytes": 4635032,
+   "source_bytes": 1711074
+  }
+ },
+ "part_baseline": {
+  "exit": 0,
+  "s": 0.5,
+  "rss_mb": 632.6,
+  "foot_mb": 116.3,
+  "out": ""
+ },
+ "umbrella_compile": {
+  "exit": 0,
+  "s": 0.55,
+  "rss_mb": 663.4,
+  "foot_mb": 125.6,
+  "out": ""
+ },
+ "main_compile": {
+  "exit": 0,
+  "s": 0.76,
+  "rss_mb": 670.2,
+  "foot_mb": 126.7,
+  "out": "'Stress.compute' does not depend on any axioms"
+ },
+ "main_type": {
+  "exit": 0,
+  "s": 0.63,
+  "rss_mb": 561.9,
+  "foot_mb": 87.8,
+  "out": "2639839954 Eq.{1} Bool (Stress.U.even (Stress.U.pow2 (OfNat.ofNat.{0} Nat 18 (instOfNatNat 18)))) Bool.true"
+ },
+ "orig_compile_kernel_off": {
+  "exit": 0,
+  "s": 0.32,
+  "rss_mb": 421.2,
+  "foot_mb": 93.6,
+  "out": ""
+ },
+ "orig_type": {
+  "exit": 0,
+  "s": 0.26,
+  "rss_mb": 351.5,
+  "foot_mb": 59.0,
+  "out": "2639839954 Eq.{1} Bool (Stress.U.even (Stress.U.pow2 (OfNat.ofNat.{0} Nat 18 (instOfNatNat 18)))) Bool.true"
+ },
+ "same_statement": true,
+ "replay": {
+  "0": {
+   "baseline_rss_mb": 539.3,
+   "all_rss_mb": 546.4,
+   "baseline_foot_mb": 87.1,
+   "all_foot_mb": 88.3,
+   "all": {
+    "module": "Stress.Parts.P0",
+    "checked": 131,
+    "total_ms": 150.676293,
+    "max_ms": 3.849875,
+    "max_decl": "Stress.compute._step_39"
+   },
+   "largest_alone_ms": 2.276042,
+   "largest_alone_rss_mb": 540.3,
+   "largest_alone_foot_mb": 87.9,
+   "leanchecker": {
+    "exit": 0,
+    "s": 1.18,
+    "rss_mb": 566.8,
+    "foot_mb": 96.0,
+    "out": ""
+   }
+  },
+  "9": {
+   "baseline_rss_mb": 550.1,
+   "all_rss_mb": 559.7,
+   "baseline_foot_mb": 87.4,
+   "all_foot_mb": 88.7,
+   "all": {
+    "module": "Stress.Parts.P9",
+    "checked": 128,
+    "total_ms": 159.013926,
+    "max_ms": 3.588708,
+    "max_decl": "Stress.compute._step_545"
+   },
+   "largest_alone_ms": 2.269708,
+   "largest_alone_rss_mb": 551.3,
+   "largest_alone_foot_mb": 88.3,
+   "leanchecker": {
+    "exit": 0,
+    "s": 0.96,
+    "rss_mb": 579.3,
+    "foot_mb": 95.7,
+    "out": ""
+   }
+  },
+  "18": {
+   "baseline_rss_mb": 561.8,
+   "all_rss_mb": 568.4,
+   "baseline_foot_mb": 87.7,
+   "all_foot_mb": 88.6,
+   "all": {
+    "module": "Stress.Parts.P18",
+    "checked": 104,
+    "total_ms": 58.114461,
+    "max_ms": 1.812458,
+    "max_decl": "Stress.compute._step_1045"
+   },
+   "largest_alone_ms": 1.829167,
+   "largest_alone_rss_mb": 562.9,
+   "largest_alone_foot_mb": 88.6,
+   "leanchecker": {
+    "exit": 0,
+    "s": 0.84,
+    "rss_mb": 588.4,
+    "foot_mb": 95.9,
+    "out": ""
+   }
+  }
+ },
+ "leanchecker_main": {
+  "exit": 0,
+  "s": 0.7,
+  "rss_mb": 580.5,
+  "foot_mb": 93.8,
+  "out": ""
+ }
+}

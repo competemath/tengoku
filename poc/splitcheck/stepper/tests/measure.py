@@ -3,7 +3,7 @@
 
     measure.py <build-dir> <work-dir> <case> <size> [--no-orig] [--chunk N] [--val-chunk K]
 
-<build-dir> holds the built stepper (`lake build Stepper +Stepper:dynlib checkone` was run there);
+<build-dir> holds the built stepper (`lake build Stepper +Stepper:dynlib StepLoad +StepLoad:dynlib checkone` was run there);
 <work-dir> receives the generated sources, the compiled modules and `result.json`.
 Cases: spin, compute (the two shapes of the stress generator), list (my own third shape).
 
@@ -67,17 +67,21 @@ THM = {"spin": "Stress.spun", "compute": "Stress.compute", "list": "Stress.liste
 
 
 def run(cmd, env, cwd, timeout=170):
-    """Run under /usr/bin/time -l; return (exit code, seconds, peak RSS in MB, output)."""
+    """Run under /usr/bin/time -l; return (exit code, seconds, peak RSS in MB, output, peak footprint in MB).
+    RSS includes resident pages of mapped files (.olean, shared libraries); "peak memory footprint" is
+    the process's own memory."""
     t0 = time.time()
     try:
         p = subprocess.run(["/usr/bin/time", "-l"] + cmd, env=env, cwd=cwd, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        return (-1, timeout, None, "TIMEOUT")
+        return (-1, timeout, None, "TIMEOUT", None)
     dt = time.time() - t0
     m = re.search(r"(\d+)\s+maximum resident set size", p.stderr)
     rss = int(m.group(1)) / 1e6 if m else None
+    m = re.search(r"(\d+)\s+peak memory footprint", p.stderr)
+    foot = int(m.group(1)) / 1e6 if m else None
     err = "\n".join(l for l in p.stderr.splitlines() if not re.match(r"^\s+\d", l) and "real" not in l)
-    return (p.returncode, round(dt, 2), round(rss, 1) if rss else None, (p.stdout + err).strip())
+    return (p.returncode, round(dt, 2), round(rss, 1) if rss else None, (p.stdout + err).strip(), round(foot, 1) if foot else None)
 
 
 def main():
@@ -111,11 +115,11 @@ def main():
     R = {"case": case, "size": size, "chunk": chunk, "val_chunk": vchunk}
 
     def rec(key, r):
-        R[key] = {"exit": r[0], "s": r[1], "rss_mb": r[2], "out": r[3][-600:]}
+        R[key] = {"exit": r[0], "s": r[1], "rss_mb": r[2], "foot_mb": r[4], "out": r[3][-600:]}
         print(key, R[key], flush=True)
         return r
 
-    lean = ["lean", "--load-dynlib=" + dylib]
+    lean = ["lean", "--load-dynlib=" + os.path.join(build, ".lake/build/lib/lean/stepper_StepLoad.dylib"), "--load-dynlib=" + dylib]
     if "--no-orig" not in opts:
         rec("orig_compile_kernel_off", run(["lean", "-o", "Orig.olean", "Orig.lean"], env, work))
         rec("orig_check_baseline", run([checkone, "Orig", "--none"], env, work))

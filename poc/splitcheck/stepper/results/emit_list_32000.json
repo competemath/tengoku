@@ -1,0 +1,231 @@
+{
+ "case": "list",
+ "size": 32000,
+ "chunk": 1000,
+ "val_chunk": 256,
+ "part_bytes": 3000000,
+ "defs_compile": {
+  "exit": 0,
+  "s": 0.31,
+  "rss_mb": 433.5,
+  "foot_mb": 95.9,
+  "out": ""
+ },
+ "gen_baseline": {
+  "exit": 0,
+  "s": 1.25,
+  "rss_mb": 1330.2,
+  "foot_mb": 228.7,
+  "out": ""
+ },
+ "gen": {
+  "exit": 0,
+  "s": 3.78,
+  "rss_mb": 1372.5,
+  "foot_mb": 260.3,
+  "out": ""
+ },
+ "stepper": {
+  "decl": "Stress.listed",
+  "steps": 128003,
+  "steps_saved_by_memo": 0,
+  "theorems": 321,
+  "values": 248,
+  "max_piece_nodes": 1002,
+  "stepper_ms": 2571.088209,
+  "kernel_ms_in_stepper": 1373.30734,
+  "max_piece_kernel_ms": 6.296541,
+  "max_stack": 32003,
+  "memo_hits": 0,
+  "chunk": 1000,
+  "val_chunk": 256,
+  "parts": 8,
+  "encoded_bytes": 23100843,
+  "write_ms": 691.908712,
+  "stack_blocks_written": 0,
+  "value_reads": 0,
+  "statement_reads": 1,
+  "check_retries": 0
+ },
+ "n_parts": 8,
+ "parts_source_bytes": 23111110,
+ "parts": {
+  "0": {
+   "s": 1.01,
+   "rss_mb": 697.0,
+   "foot_mb": 176.2,
+   "olean_bytes": 7522600,
+   "source_bytes": 3058017
+  },
+  "1": {
+   "s": 1.0,
+   "rss_mb": 699.9,
+   "foot_mb": 175.7,
+   "olean_bytes": 7372752,
+   "source_bytes": 3027012
+  },
+  "2": {
+   "s": 0.96,
+   "rss_mb": 705.5,
+   "foot_mb": 178.8,
+   "olean_bytes": 6840528,
+   "source_bytes": 3043008
+  },
+  "3": {
+   "s": 0.96,
+   "rss_mb": 700.3,
+   "foot_mb": 176.3,
+   "olean_bytes": 7060696,
+   "source_bytes": 3037612
+  },
+  "4": {
+   "s": 0.98,
+   "rss_mb": 698.8,
+   "foot_mb": 176.8,
+   "olean_bytes": 8334976,
+   "source_bytes": 3062885
+  },
+  "5": {
+   "s": 0.95,
+   "rss_mb": 702.6,
+   "foot_mb": 175.8,
+   "olean_bytes": 8242128,
+   "source_bytes": 3001441
+  },
+  "6": {
+   "s": 0.96,
+   "rss_mb": 693.7,
+   "foot_mb": 167.8,
+   "olean_bytes": 8240936,
+   "source_bytes": 3001384
+  },
+  "7": {
+   "s": 0.74,
+   "rss_mb": 688.2,
+   "foot_mb": 159.1,
+   "olean_bytes": 5137744,
+   "source_bytes": 1879751
+  }
+ },
+ "part_baseline": {
+  "exit": 0,
+  "s": 0.44,
+  "rss_mb": 632.5,
+  "foot_mb": 116.1,
+  "out": ""
+ },
+ "umbrella_compile": {
+  "exit": 0,
+  "s": 0.41,
+  "rss_mb": 646.6,
+  "foot_mb": 124.6,
+  "out": ""
+ },
+ "main_compile": {
+  "exit": 0,
+  "s": 0.42,
+  "rss_mb": 653.2,
+  "foot_mb": 125.7,
+  "out": "'Stress.listed' does not depend on any axioms"
+ },
+ "main_type": {
+  "exit": 0,
+  "s": 0.34,
+  "rss_mb": 545.5,
+  "foot_mb": 87.4,
+  "out": "2375864426 Eq.{1} Nat (Stress.sum (Stress.rev (Stress.upto (OfNat.ofNat.{0} Nat 32000 (instOfNatNat 32000))) (List.nil.{0} Nat))) (OfNat.ofNat.{0} Nat 511984000 (instOfNatNat 511984000))"
+ },
+ "orig_compile_kernel_off": {
+  "exit": 0,
+  "s": 0.25,
+  "rss_mb": 421.1,
+  "foot_mb": 93.6,
+  "out": ""
+ },
+ "orig_type": {
+  "exit": 0,
+  "s": 0.2,
+  "rss_mb": 351.5,
+  "foot_mb": 59.1,
+  "out": "2375864426 Eq.{1} Nat (Stress.sum (Stress.rev (Stress.upto (OfNat.ofNat.{0} Nat 32000 (instOfNatNat 32000))) (List.nil.{0} Nat))) (OfNat.ofNat.{0} Nat 511984000 (instOfNatNat 511984000))"
+ },
+ "same_statement": true,
+ "replay": {
+  "0": {
+   "baseline_rss_mb": 539.4,
+   "all_rss_mb": 547.3,
+   "baseline_foot_mb": 87.1,
+   "all_foot_mb": 88.6,
+   "all": {
+    "module": "Stress.Parts.P0",
+    "checked": 107,
+    "total_ms": 153.952546,
+    "max_ms": 3.581125,
+    "max_decl": "Stress.listed._step_32"
+   },
+   "largest_alone_ms": 3.396791,
+   "largest_alone_rss_mb": 540.7,
+   "largest_alone_foot_mb": 88.1,
+   "leanchecker": {
+    "exit": 0,
+    "s": 0.95,
+    "rss_mb": 566.7,
+    "foot_mb": 95.3,
+    "out": ""
+   }
+  },
+  "4": {
+   "baseline_rss_mb": 543.3,
+   "all_rss_mb": 553.6,
+   "baseline_foot_mb": 87.2,
+   "all_foot_mb": 88.9,
+   "all": {
+    "module": "Stress.Parts.P4",
+    "checked": 54,
+    "total_ms": 134.134582,
+    "max_ms": 3.833875,
+    "max_decl": "Stress.listed._step_158"
+   },
+   "largest_alone_ms": 3.808541,
+   "largest_alone_rss_mb": 545.1,
+   "largest_alone_foot_mb": 88.5,
+   "leanchecker": {
+    "exit": 0,
+    "s": 0.93,
+    "rss_mb": 575.4,
+    "foot_mb": 98.0,
+    "out": ""
+   }
+  },
+  "7": {
+   "baseline_rss_mb": 545.4,
+   "all_rss_mb": 552.1,
+   "baseline_foot_mb": 87.3,
+   "all_foot_mb": 88.6,
+   "all": {
+    "module": "Stress.Parts.P7",
+    "checked": 29,
+    "total_ms": 87.247875,
+    "max_ms": 3.6355,
+    "max_decl": "Stress.listed._step_317"
+   },
+   "largest_alone_ms": 3.181375,
+   "largest_alone_rss_mb": 546.9,
+   "largest_alone_foot_mb": 88.5,
+   "leanchecker": {
+    "exit": 0,
+    "s": 0.82,
+    "rss_mb": 573.4,
+    "foot_mb": 97.3,
+    "out": ""
+   }
+  }
+ },
+ "leanchecker_main": {
+  "exit": 0,
+  "s": 0.65,
+  "rss_mb": 563.9,
+  "foot_mb": 93.1,
+  "out": ""
+ }
+}

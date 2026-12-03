@@ -13,6 +13,10 @@ constant in size, time and memory; the total is linear. It was measured with Lea
 nanoda), at small sizes only, and the pieces still all live in one module, which is the next obstacle
 (see "Limits").
 
+**Version 2 (section 9, `step_emit`)** removes that obstacle: the pieces are written to part files as they are
+made, and the producer's memory no longer grows with the output. Sections 1 to 8 describe version 1 and are
+still correct for the in-process mode (`Stepper.v1.lean` is the frozen copy of it).
+
 ---------------------------------------------------------------------------------------------------
 
 ## 1. Design
@@ -356,6 +360,7 @@ Both need the pieces to leave the producing process as they are made (see Limits
    and writes one module: about 2.5 KB per step. At 1e7 steps that is beyond a 16 GB runner. Needed:
    write pieces out in batches (several modules, or a stream a checker consumes), and keep only names.
    This is the main open problem and it is engineering, not a proof problem.
+   **Done in version 2 (section 9)**, for the shapes measured there; list-shaped computations still grow slowly.
 2. **Another kernel.** Verify 1.7 with nanoda; if it does not open `_val_k` names or do literal
    arithmetic cheaply, the leaves need another form.
 3. **Coverage.** Supported: functions with equation lemmas (structural and well-founded), matchers
@@ -435,3 +440,176 @@ before this work.
 | `tests/run_tests.sh` | build in a scratch directory and compare |
 | `tests/measure.py`, `tests/summary.py` | one measurement; the table |
 | `results/*.json`, `results/summary.txt` | raw data for section 4 |
+| `StepLoad.lean`, `tests/Emit*.lean`, `tests/measure_emit.py`, `tests/summary_emit.py`, `results/emit_*.json`, `results/v1foot_*.json`, `results/summary_v2.txt` | version 2, see 9.10 |
+
+
+---------------------------------------------------------------------------------------------------
+
+## 9. Version 2: the pieces are streamed to part files (`step_emit`)
+
+Status: works, and the producer's memory is flat for the "flip a Bool n times" shape (235 MB at 1e7 steps,
+measured) and nearly flat for unary numbers (313 MB at 6.3 million steps), but still grows about 60 B per step for
+the list shape (539 MB at 4.1 million steps). Every part was checked by Lean's kernel. Details and every number:
+`results/summary_v2.txt`.
+
+### 9.1 The design in brief
+
+This is option (c) of the brief (the stepper's own evaluator writes the pieces to disk as they are made) with the
+output cut into several modules as in option (b).
+
+1. A separate generator run (a `.lean` file that imports `Stepper` and the modules that define the functions) says
+   `step_emit D "dir" Mod.Prefix : statement`. The stepper evaluates the statement as before.
+2. Every piece (`D._step_k`, `D._val_k`, `D._rule_k`, and at the end `D._stepped : statement`) is checked once by
+   Lean's kernel inside the generator, written as one line of text to the current part file
+   `dir/Mod/Prefix/P<k>.lean`, and then dropped from memory. A part is an ordinary module. It imports `StepLoad`
+   (the loader), the modules of the functions, and the previous part. When it reaches about 3 MB (`stepper.partBytes`) the
+   next part is started. Each line is `stepper_piece "<text>"`; the loader (`StepLoad.lean`) decodes the text into a
+   declaration and gives it to `addDecl`, so the kernel checks it again, for real, when the part is compiled.
+3. `dir/Mod/Prefix.lean` imports the last part. The module with the real theorem says `import Mod.Prefix` and either
+   `theorem D : statement := D._stepped`, or keeps `by decide +kernel` with `stepper.enable true`: the tactic then finds
+   `D._stepped` and uses it **only if its statement is the same term** as the goal; otherwise it works as before (steps in
+   process, or the stock proof).
+4. The generator is untrusted. A wrong or damaged part gives a declaration the kernel refuses. Nothing is added to the
+   environment of the theorem's module except what the parts declare, and `#print axioms` shows none.
+5. If the generator refuses (anything v1 refuses, plus anything it cannot write), no part is left, `Mod/Prefix.lean` is
+   an empty module, and a warning is printed. The theorem's source (`by decide +kernel`) then gets its stock proof.
+   Caution: with `stepper.enable true` that source is tried in process first, with v1's memory. For a computation that is
+   too big for that, do not enable the option in that file.
+
+### 9.2 Why the pieces are encoded (not written as Lean source)
+
+Printing a proof term and elaborating it again is not guaranteed to give the same term (hygienic names, implicit
+arguments, universe levels, coercions), and it would cost time and memory per piece in the compile of every part. The
+text format is an exact copy of the term: three numbered tables (names, universe levels, sub-terms; each sub-term is
+written once, so shared structure stays shared) and a closing instruction (`T` theorem, `D` definition unfolded
+eagerly, `G` with height, `Q` opaque-hinted). The loader knows only these instructions; it can declare a theorem or a
+definition and nothing else (no axioms, no `opaque` constants, no `unsafe`).
+
+### 9.3 How to run
+
+`sh tests/run_tests.sh <scratch-dir>` now also does the streaming test (`tests/EmitDefs.lean`, `EmitGen.lean`, `EmitMain.lean`;
+expected output `tests/expected/Emit.txt`): five statements (and one that is refused) through the generator with tiny blocks (parts of 20 KB, stack
+blocks of 20 frames, value cache of 2), the parts compiled one by one with the kernel on, then a module that uses them by
+name (`:= D._stepped`), through the tactic (`by decide +kernel`), a refused one (`Nat.rec`, falls back to the stock
+proof), and a mismatched statement under the same name (the imported pieces are not used). `python3 tests/measure_emit.py
+<build> <work> <spin|compute|list> <size> <gen|parts|final>` measures one case; `tests/summary_emit.py results/emit_*.json`
+prints the table. The parts are compiled in order by whoever drives the build; the measuring script does it with
+`lean -o`. **No lake or CI integration for the parts was written.** `StepLoad` must be loadable when a part is compiled (it
+is a precompiled module in `lakefile.toml`; without that Lean interprets it, which was not measured).
+
+Options (all `set_option`): `stepper.partBytes` (3,000,000), `stepper.stackBlock` (20,000), `stepper.valCache` (256),
+`stepper.emitCheck` (true), plus the v1 ones (`chunk`, `valChunk`, `memoMin`, `stats`, `verbose`).
+
+### 9.4 What the generator keeps in memory, and why that is bounded
+
+| what | where it goes | bound |
+|---|---|---|
+| the pending frames of the evaluator (a non-tail recursion leaves one per call, 8 million for pow2 24) | the oldest `stackBlock` frames are written to `stack_<j>.tmp` and read back when the stack runs empty | between 20,000 and 40,000 frames in memory (about 330 B each for pow2, more for list); on disk roughly 100 B per frame (one rough sample), removed when read |
+| the definition of every named value `D._val_k` | a file `vals/_val_k.txt` (the same text as in the part) and a cache | `stepper.valCache` (256) definitions in memory; the working environment knows a value by its type only (an axiom); about 2 KB per value on disk |
+| the statement of every theorem piece | a file `stmts/_step_k.txt` and a cache | 256 statements in memory; none in the working environment |
+| the memo table | as in v1, now also capped by 2,000,000 proof nodes | fixed |
+| the value-size table and the prefix table | emptied when they pass 400,000 / 20,000 entries | fixed |
+| the projection rules `D._rule_k` | kept whole in the working environment (the stepper reads them back) | one per structure projection |
+| names of pieces, one small entry per named value | `St` (hash maps) | about 1 KB per value or theorem: the remaining slow growth |
+
+The in-process check of a piece (Lean's kernel, option `emitCheck`) needs the statements and definitions the piece
+cites. They are put into a temporary kernel environment for that one check: the statements of the earlier pieces it cites as
+axioms, the definitions of the values it cites and of the values those cite; if the check fails, once more with all reachable
+values (up to 100,000 constructors). This uses `lean_environment_add`, an internal function of Lean's own library
+(`kernelEnvAdd` in `Stepper.lean`, declared with `@[extern]`). It exists in `v4.34.0-rc2` and may be renamed in another
+toolchain; it is used only for this untrusted pre-check, not for what the parts say. In all measured runs the first
+guess sufficed (`check_retries` = 0).
+
+### 9.5 Measurements (one run each; the machine was busy, load about 4.5)
+
+Producer = the process that evaluates and writes (v2: the generator; v1: the compile that also writes the module).
+Footprint = the process's own peak memory; every Lean process that imports the stepper starts at about 228 MB footprint /
+1,330 MB resident (mapped library files).
+
+| case | steps | v1 producer MB | v2 generator MB | v2 largest part compile MB (footprint / resident) |
+|---|---|---|---|---|
+| spin 1e5 | 100,001 | 421 | 235 | 188 / 715 |
+| spin 3e5 | 300,001 | 833 | 232 | 188 / 719 |
+| spin 1e6 | 1,000,001 | (not run; over the 3 GB limit) | 232 | 190 / 745 |
+| spin 1e7 | 10,000,001 | extrapolated 20,800 | **235 (measured)** | 207 / 1,053 |
+| pow2 16 | 98,343 | 514 | 250 | 177 / 704 |
+| pow2 18 | 393,259 | 1,310 | 274 | 187 / 723 |
+| pow2 20 | 1,572,911 | (not run) | 295 | 189 / 797 |
+| pow2 22 | 6,291,507 | (not run) | 313 | 200 / 1,088 |
+| pow2 24 | about 25.2 million | extrapolated 68,000 | extrapolated 380 to 650 | extrapolated about 245 / 2,250 |
+| list 128000 | 512,003 | (not run) | 316 | 180 / 729 |
+| list 512000 | 2,048,003 | (not run) | 401 | 185 / 819 |
+| list 1024000 | 4,096,003 | (not run) | 539 | (parts not compiled) |
+
+"Extrapolated" = straight line through the last two measured sizes. spin 1e7 was measured, not extrapolated (generator 109 s,
+278 parts, 835 MB of source text, 2.6 GB of `.olean`, parts compiled in 294 s in total). The resident size of a part compile grows with the
+total size of the parts it imports (0.16 MB per MB of `.olean`, mapped clean pages), because each part imports the one before.
+The footprint of a part compile is flat (177 to 207 MB).
+
+Growth laws, marginal slope between the two largest sizes of a shape: v1 about 2,000 to 2,700 B per step; v2 spin 0.36 B per
+step; v2 pow2 3.7 B per step (17.7 between 18 and 20); v2 list 55 to 67 B per step.
+
+Same statement as the original (hash and text, from the compiled modules) and `#print axioms` empty in every case; every
+part compiled with the kernel on; first, middle and last part of each case also through `checkone --all` and `leanchecker`
+(all fine); largest piece alone 2.3 to 4.5 ms and at most 1,003 nodes.
+
+Time: the whole pipeline is slower than v1 where v1 fits (pow2 18: v1 15 s for everything; v2 12 s generator plus 23 s
+for 19 part compiles), because every part is a separate Lean process (about 1 s each) and the parts import each other, so they
+cannot run in parallel as they are.
+
+### 9.6 What is still not flat, and what was tried
+
+* **List shape.** The generator grows about 60 B per step (260 B per list element). Not found. Ruled out by experiment on
+  list 512000: turning off the in-process check (no change), emptying the Meta caches after every piece (-15 MB), a 20,000
+  instead of 400,000 entry value-size table (-10 to -17 MB), a 5,000 instead of 100,000 entry memo (-17 MB). The stack, the
+  value definitions and the statements are off the heap now. Extrapolated to 1e7 steps this shape needs about 0.9 GB, so it
+  is under the 2 GB target there, but it would pass it at about 2e7 steps.
+* **Unary numbers.** Between pow2 18 and 20 the generator grew 17.7 B per step, between 20 and 22 only 3.7 B per step. This looks
+  like caches filling up (two of them were large in the first version: 100,000 frames in memory, 1,024 value definitions,
+  4,096 statements; lowering them is what brought pow2 22 from 400 MB to 313 MB).
+* **Linear import chain.** Part k imports part k-1, so the last part maps all earlier parts and nothing can be compiled
+  in parallel. A part usually cites only recent pieces; a shallower import graph (each part imports only the parts it cites)
+  would fix both. Not done.
+* **Cost.** Generator time is about 1.5 times v1's stepper time at the two sizes that can be compared (spin 1e5, pow2 18);
+  writing the text is 18 to 25 % of it (`write_ms` in the stats line): 109 s for spin 1e7, 159 s for pow2 22.
+
+### 9.7 Soundness notes
+
+* The generator is untrusted. What counts is the compile of the parts and of the theorem's module, by Lean's kernel. A part
+  whose last piece had `true` changed to `false` was rejected ("application type mismatch"). (A first tampering test, changing
+  a literal of the statement, was accepted. That was correct: the changed statement was still a true statement that the same
+  proof proves by computation. It shows that tampering tests must use a false statement.)
+* Equation lemmas (`f.eq_1` ...) that exist only in the generator's process are written into the first part that
+  cites them, as complete families (Lean takes `f.eq_1`, `f.eq_2`, ... to be all the equations of `f`). Several parts, and
+  several theorems' part chains, then declare the same lemma; Lean accepts the same lemma coming from several imported modules
+  (tested: `tests/Emit*.lean` shares functions between three statements). Matcher equations were exercised by the tests; no
+  other kind of auxiliary constant is written.
+* The loader cannot declare axioms. The stepper's own state files (`stack_*.tmp`, `vals/`, `stmts/`) are in the part folder
+  and are removed when the run ends; a refused run removes the whole folder.
+
+### 9.8 What was not tested
+
+nanoda or any other kernel; the GitHub runners; compiling the parts under lake (they were compiled with `lean -o` one after
+the other by the measuring script); real theorems from the library; shapes other than spin, unary pow2 and lists; pow2 24 itself;
+list or spin sizes beyond those in 9.5; parts compiled in parallel; `valChunk`/`chunk` other than the defaults in the measured
+runs (the small test uses 8 and 50); running the generator and the part compiles inside a sandbox with a 16 GB limit; every
+number is one run on a loaded machine.
+
+### 9.9 History of this work (what was inherited, what was changed)
+
+The first helper had written `StepLoad.lean`, the encoder, the part writer, the disk stack and the measuring scripts, and was
+cut off in the middle of the loader. On pick-up `Stepper.lean` did not compile (one error, `getConstInfoThm`, in the
+writing of equation-lemma families); that was fixed and the streaming test passed. The measurements then showed that value
+definitions, and with them the producer's memory, still grew with the number of steps (pow2 22: 511 MB, list 512000: 547 MB). This
+version therefore added the disk store for value definitions and for piece statements, the temporary check environment, the
+smaller default caches, and the statement test with `ED.d`/`ED.e` in `tests/Emit*.lean`. Results of the earlier build are
+not kept (`results/emit_*.json` are all from the final build, except that the producer-only runs for
+list 1024000 have no part data).
+
+### 9.10 Files added by version 2
+
+`StepLoad.lean` (the loader), `Stepper.lean` (now with `step_emit`, the encoder, the disk stack, the value and statement stores),
+`Stepper.v1.lean` (unchanged v1), `lakefile.toml` (also builds `StepLoad`), `tests/EmitDefs.lean`, `tests/EmitGen.lean`,
+`tests/EmitMain.lean`, `tests/expected/Emit.txt`, `tests/measure_emit.py`, `tests/summary_emit.py`, `tests/run_tests.sh`
+(runs the streaming test too), `tests/measure.py` (now also records the footprint), `results/emit_*.json`, `results/v1foot_*.json`
+(v1 re-measured with the footprint), `results/summary_v2.txt`.
