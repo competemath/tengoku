@@ -962,6 +962,16 @@ def stepper_rung(args, prior=None, result_path=None):
             result["solution_only_declarations"] = {"count": len(extra), "first": [f"{k} {n}" for k, n in extra[:60]]}
         result["stopped_at"] = stopped_at if stopped_at or block["pass"] else "stepper_rung"
         result["pass"] = result["stopped_at"] is None and block["pass"]
+        # judged by the same rule as the normal route (judge(), gen.py EXPECT), so every grid case carries one
+        # verdict-against-expectation whichever route it took. The rung only proves acceptance: a case built to be
+        # rejected, or to name its axioms, is not judged here and does not pass here.
+        expect = (result.get("source") or {}).get("expect") or {"verdict": "accepted"}
+        if expect.get("verdict", "accepted") == "accepted" and "target_axioms" not in expect:
+            met, why = result["pass"], ("accepted as expected" if result["pass"] else f"expected accepted, stopped at {result['stopped_at']}")
+        else:
+            met, why = False, f"expects {expect}: not judged by the stepper rung"
+        result["expectation"] = {"expect": expect, "met": met, "why": why}
+        result["pass"] = result["pass"] and met
         result["total_seconds"] = round(sum(s.get("seconds", 0) for s in result["stages"].values()) + ((prior or {}).get("total_seconds") or 0), 1)
         json.dump(result, open(result_path or os.path.join(work, "result.json"), "w"), indent=1)
         print(json.dumps({k: result.get(k) for k in ("shape", "size", "pass", "stopped_at", "compiled_by", "total_seconds")}))
