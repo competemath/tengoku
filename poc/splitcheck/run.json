@@ -12,7 +12,13 @@
   },
   "relay": {
     "cross": "try",
-    "cases": []
+    "cases": [
+      {
+        "case": "bigproof:10000000",
+        "leg_seconds": 16200,
+        "legs": 6
+      }
+    ]
   },
   "probe": {
     "repo": "",

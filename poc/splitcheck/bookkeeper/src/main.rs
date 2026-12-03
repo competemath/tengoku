@@ -987,13 +987,20 @@ struct Closed {
 ///       challenge has no constant of that name hash at all,
 ///   (b) a stepper extra: `<t>._step_<k>` or `<t>._val_<k>` (Lean's `Name.str t s!"_step_{k}"`) for a `t` in
 ///       `extras_of` and 0 <= k <= the number of solution constants; or
-///   (c) identical (class and fingerprint) to the constant of that name in one of the `allow_tables`.
+///   (c) identical (class and fingerprint) to the constant of that name in one of the `allow_tables`; or
+///   (d) a theorem that is not a target (e.g. the equation lemmas `f.eq_1`, `f.eq_def` Lean makes on demand when
+///       the stepper unfolds `f`; the challenge never asked for them).
+/// (d) is sound because a theorem adds no definitional content: its type is a proposition (the checker refuses
+/// a theorem whose type is not `Prop`; nanoda 7aa17cf, src/tc.rs, "Theorem type ... must be `Prop`"), so it cannot stand
+/// where data or a `Prop`-valued definition stands (`Prop` itself is not a proposition), and wherever a theorem
+/// constant appears inside a definition or a statement it is a proof, which the kernel treats as irrelevant
+/// (kernel terms carry every type argument explicitly, so nothing is inferred from a proof's statement).
 /// Why that is enough. The solution table must be the table of a join that required the kernel and accepted
 /// (the caller's duty, as for any solution; the same for each allow table), so it is closed: everything a
 /// target's statement mentions, directly or through the types and values of what it mentions, is in it.
 /// Fingerprints refer to other constants by name only, so the statement's meaning is fixed by those reachable
 /// constants, and by (a)-(c) each of them is the challenge's own constant unchanged, or a stepper extra, or a
-/// kernel-checked library constant unchanged. A name the challenge's exporter dropped can therefore not be
+/// kernel-checked library constant unchanged, or, by (d), a proof. A name the challenge's exporter dropped can therefore not be
 /// filled in by the solution with a meaning of its choosing, and the targets' statements mean in the solution
 /// exactly what they mean in the challenge.
 /// Residual risk. (b): an author who names a constant of their own `<t>._step_<k>` or `<t>._val_<k>` and uses
@@ -1042,6 +1049,8 @@ fn compare(challenge: &str, solution: &str, targets: &[String], permitted: &[Str
             }
         }
         let (mut same, mut differs, mut stepper_extras, mut library, mut unexplained) = (0u64, 0u64, 0u64, 0u64, 0u64);
+        let mut extra_theorems = 0u64;
+        let mut extra_theorem_hashes: Vec<String> = Vec::new();
         for (name, entry) in &s {
             let kind = CLASS_NAMES.get(entry.0 as usize).copied().unwrap_or("unknown");
             match c.get(name) {
@@ -1052,6 +1061,12 @@ fn compare(challenge: &str, solution: &str, targets: &[String], permitted: &[Str
                 }
                 None if extras.contains(name) => stepper_extras += 1, // (b)
                 None if allow.iter().any(|t| t.get(name) == Some(entry)) => library += 1, // (c)
+                None if entry.0 == C_THM && !target_h.contains(name) => {
+                    extra_theorems += 1; // (d)
+                    if extra_theorem_hashes.len() < 50 {
+                        extra_theorem_hashes.push(hex(name));
+                    }
+                }
                 None => {
                     unexplained += 1;
                     problems.push(format!("solution constant {} {} not in challenge, not a stepper extra, not in an allowed library", kind, hex(&name[..8])));
@@ -1060,7 +1075,7 @@ fn compare(challenge: &str, solution: &str, targets: &[String], permitted: &[Str
         }
         closed_report = Some(json!({
             "solution_constants": s.len(), "same_as_challenge": same, "differs_from_challenge": differs,
-            "stepper_extras": stepper_extras, "allowed_library": library, "unexplained": unexplained,
+            "stepper_extras": stepper_extras, "allowed_library": library, "extra_theorems": extra_theorems, "extra_theorem_name_hashes": extra_theorem_hashes, "unexplained": unexplained,
             "extras_of": cl.extras_of, "extra_index_max": k_max,
             "allow_tables": cl.allow_tables, "allow_table_names": allow.iter().map(|t| t.len()).collect::<Vec<_>>(),
         }));

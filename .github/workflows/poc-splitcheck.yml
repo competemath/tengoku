@@ -556,6 +556,7 @@ jobs:
       cross: ${{ fromJSON(needs.config.outputs.cfg).relay.cross }}
       mem_cap_gb: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
       tamper: ${{ matrix.r.tamper }}
+      frugal_env: ${{ fromJSON(needs.config.outputs.cfg).frugal_env }}
 
   probe:
     # Measurement on real outside source: named modules of any Lake project are built and every compiler process
