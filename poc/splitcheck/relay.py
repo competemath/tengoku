@@ -121,10 +121,22 @@ def frozen_on(st):
     return next((x for x in reversed(st["legs"]) if x.get("outcome") == "paused"), {})
 
 
-def may_thaw(st, cpu, cross, avoid=()):
-    """May a machine with this processor try to carry the frozen job on? Returns (yes or no, why, same kind)."""
+def same_kind(frozen, here):
+    """Is `here` the kind of machine the job was frozen on? The same processor name is not enough: two runners
+    named "AMD EPYC 9V74" differed in what the hypervisor lets through (one had the AVX-512 state, one did not;
+    CRIU: "CPU xfeatures has unsupported bits (0xe0)"). So the name must match AND this machine must have every
+    processor feature the freezing machine had (when both lists are known)."""
+    if frozen.get("cpu") != here.get("cpu"):
+        return False
+    had, has = set(frozen.get("flags") or []), set(here.get("flags") or [])
+    return not had or not has or had <= has
+
+
+def may_thaw(st, here, cross, avoid=()):
+    """May this machine (machine()) try to carry the frozen job on? Returns (yes or no, why, same kind)."""
     last = frozen_on(st)
-    if last.get("machine", {}).get("cpu") == cpu:
+    cpu = here["cpu"]
+    if same_kind(last.get("machine", {}), here):
         return True, "same kind of processor", True
     if cross != "try":
         return False, "another kind of processor", False
@@ -232,7 +244,7 @@ class Job:
         legs_before = len(self.st["legs"])
         leg = {"action": "resume", "machine": machine()}
         last = frozen_on(self.st)
-        ok, why, same = may_thaw(self.st, leg["machine"]["cpu"], self.cross, self.avoid)
+        ok, why, same = may_thaw(self.st, leg["machine"], self.cross, self.avoid)
         leg["frozen_on"], leg["same_processor"], leg["why"] = last.get("machine", {}).get("cpu"), same, why
         leg["flags_missing_here"] = sorted(set(last.get("machine", {}).get("flags", [])) - set(leg["machine"]["flags"]))
         if not ok:
@@ -252,7 +264,7 @@ class Job:
             leg["thaw_error"] = (r.stderr[-300:] + "\n" + tail(os.path.join(self.img, "restore.log"))).strip()
             leg["outcome"] = "not thawed"
             refusals = (1 if same else 0) + sum(1 for x in self.st["legs"] if x.get("outcome") == "not thawed" and x.get("same_processor"))
-            self.finish_leg(leg, "paused" if refusals < 3 else "lost")
+            self.finish_leg(leg, "paused" if refusals < 6 else "lost")
         else:
             self.watch(pid, lambda: os.path.exists(f"/proc/{pid}"), leg)
         failed = leg["outcome"] in ("not thawed", "lost") or (leg["outcome"] == "done" and self.st.get("exit") != 0)
@@ -278,8 +290,9 @@ def main():
     ap.add_argument("command", nargs="*")
     args = ap.parse_args()
     if args.action == "fits":
-        st, now = json.load(open(args.state_file)), machine()["cpu"]
-        ok, why, _ = may_thaw(st, now, args.cross, read_avoid(args.avoid_dir))
+        st, here = json.load(open(args.state_file)), machine()
+        now = here["cpu"]
+        ok, why, _ = may_thaw(st, here, args.cross, read_avoid(args.avoid_dir))
         print(json.dumps({"frozen_on": frozen_on(st).get("machine", {}).get("cpu"), "crossable": frozen_on(st).get("crossable"), "this_machine": now, "may_try": ok, "why": why}))
         sys.exit(0 if ok else 1)
     job = Job(args)
