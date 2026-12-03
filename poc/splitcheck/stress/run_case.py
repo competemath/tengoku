@@ -408,7 +408,9 @@ _LOCAL_SYNTAX = re.compile(r"^(?:@\[[^\]]*\]\s*)?(local|scoped)\s|^attribute\s+\
 
 
 def stepper_mode():
-    return "emit" if os.environ.get("STRESS_STEPPER_MODE", "").strip().lower() == "emit" else "v1"
+    # v2 ("emit", streaming, flat memory) is the default since it passed compute 24 (12-03 17:05), where v1 ran its
+    # runner out of memory; v1 only when asked for by name
+    return "v1" if os.environ.get("STRESS_STEPPER_MODE", "").strip().lower() == "v1" else "emit"
 
 
 def _code_lines(text):
@@ -935,13 +937,18 @@ def assemble_rung(challenge, solution, library, compare, targets, seconds):
     return {"challenge": challenge, "solution": solution, "library": library, "compare": compare, "seconds": seconds, "pass": not why, "why_not": why}
 
 
-def stepper_rung(args):
-    """The case through the stepper rung (see the comment above STEPPER_LINES). Writes result.json and exits."""
+def stepper_rung(args, prior=None, result_path=None):
+    """The case through the stepper rung (see the comment above STEPPER_LINES). Writes result.json and exits.
+    Reached by hand (--stepper-rung) or by automatic routing from main() (to_stepper_route): then `prior` says how
+    the normal route ended and `result_path` is where the case's one result file goes."""
     work = os.path.abspath(args.work)
     os.makedirs(work, exist_ok=True)
     deadline = time.time() + args.budget_minutes * 60
     left = lambda: max(60, deadline - time.time())  # noqa: E731
     result = {"shape": args.shape, "size": args.size, "pass": False, "stopped_at": None, "stages": {}, "compiled_by": "stepper_rung", "editor_index_skipped": True}
+    if prior is not None:
+        result["routed"] = "automatic"
+        result["first_route"] = prior
     sides = {"challenge": {"kernel_checked": False}, "solution": {"kernel_checked": True}, "stepperlib": {"kernel_checked": True}}
     reports = {"challenge": (None, False), "solution": (None, False), "stepperlib": (None, False)}
     cmp_out = {}
@@ -962,8 +969,8 @@ def stepper_rung(args):
             result["solution_only_declarations"] = {"count": len(extra), "first": [f"{k} {n}" for k, n in extra[:60]]}
         result["stopped_at"] = stopped_at if stopped_at or block["pass"] else "stepper_rung"
         result["pass"] = result["stopped_at"] is None and block["pass"]
-        result["total_seconds"] = round(sum(s.get("seconds", 0) for s in result["stages"].values()), 1)
-        json.dump(result, open(os.path.join(work, "result.json"), "w"), indent=1)
+        result["total_seconds"] = round(sum(s.get("seconds", 0) for s in result["stages"].values()) + ((prior or {}).get("total_seconds") or 0), 1)
+        json.dump(result, open(result_path or os.path.join(work, "result.json"), "w"), indent=1)
         print(json.dumps({k: result.get(k) for k in ("shape", "size", "pass", "stopped_at", "compiled_by", "total_seconds")}))
         sys.exit(0 if result["pass"] else 1)
 
@@ -1053,6 +1060,65 @@ def stepper_rung(args):
     if skipped:
         second_kernel(result, stepped, lake, lake_env, args, left)  # as main(): informative only, never a reason to fail
     finish(None)
+
+
+KERNEL_DECISION = re.compile(r"decide\s*\+kernel|decide\s*\(\s*config\s*:=\s*\{[^}]*kernel\s*:=\s*true")
+
+
+def kernel_decision_sites(proj):
+    """How many proofs in the library's own source (not its dependencies) are kernel computations the stepper can
+    take over (`decide +kernel`, also in its older spelling). Read from the source text: untrusted, used only to
+    choose a route."""
+    n = 0
+    for root, dirs, files in os.walk(proj):
+        dirs[:] = [d for d in dirs if d != ".lake" and not d.startswith(".")]
+        for f in files:
+            if f.endswith(".lean"):
+                try:
+                    n += len(KERNEL_DECISION.findall(open(os.path.join(root, f), encoding="utf-8", errors="replace").read()))
+                except OSError:
+                    pass
+    return n
+
+
+def stepper_route_wanted(args, proj, w, rec):
+    """The rule for sending a case to the stepper rung by itself (no hand setting): the check's first try ended
+    for want of room (memory, stack or time) and the checker refused nothing, and the library has proofs by kernel
+    computation. A refusal is never routed around. Off with $STRESS_AUTO_STEPPER=0."""
+    if os.environ.get("STRESS_AUTO_STEPPER", "1") == "0":
+        return False, "automatic stepper routing is off"
+    if args.shape.endswith("step") or not os.path.isdir(os.environ.get("STRESS_STEPPER", "")):
+        return False, "no stepper here (or the stepper is already on)"
+    path = os.path.join(w, "chunks-all.jsonl")
+    rows = [json.loads(line) for line in open(path)] if os.path.exists(path) else []
+    endings = {}
+    for r in rows:
+        for t in r.get("tries", []):
+            endings[t.get("ended")] = endings.get(t.get("ended"), 0) + 1
+    if endings.get("refused"):
+        return False, f"the checker refused {endings['refused']} tries: a refusal is not routed around"
+    if not (endings.get("memory") or endings.get("stack") or rec.get("timed_out")):
+        return False, f"not a shortage of room: endings {endings}"
+    sites = kernel_decision_sites(proj)
+    if not sites:
+        return False, "no proof by kernel computation in the source"
+    return True, f"out of room (endings {endings}, timed out {rec.get('timed_out')}) with {sites} proof(s) by kernel computation"
+
+
+def to_stepper_route(args, work, result, rec, left):
+    """Leave the normal route for the stepper rung, keeping how the normal route ended. Frees the normal route's
+    tables and chunks first (the stepper rung makes its own), so the disk is there for it."""
+    prior = {k: result.get(k) for k in ("compiled_by", "lean_kernel_skipped", "swap_gb", "route")}
+    prior["stopped_at"] = "check"
+    prior["check_first_try"] = {k: rec.get(k) for k in ("seconds", "exit", "timed_out")}
+    prior["stages"] = {k: {x: v.get(x) for x in ("seconds", "exit", "timed_out")} for k, v in result["stages"].items()}
+    prior["total_seconds"] = round(sum(v.get("seconds", 0) for v in result["stages"].values()) + (rec.get("seconds") or 0), 1)
+    for d in ("tables", "w", "exports", "lib"):
+        shutil.rmtree(os.path.join(work, d), ignore_errors=True)
+    sub = argparse.Namespace(**vars(args))
+    sub.work = os.path.join(work, "stepper-route")
+    sub.budget_minutes = left() / 60
+    return stepper_rung(sub, prior=prior, result_path=os.path.join(work, "result.json"))
 
 
 def cut_at_files(result, args):
@@ -1210,6 +1276,13 @@ def main():
     ok, rec, _ = stage(plan_cmd)
     ok, rec, _ = stage(py + ["chunks", "--tables", tables, "--work", w, "--threads", "4", "--mem-cap-gb", str(args.mem_cap_gb), "--budget-minutes", str(left() / 60), "--tag", "all"], timeout=left() + 600)
     if not ok:
+        # Automatic routing: a check that ran out of room (nothing refused) on a library with proofs by kernel
+        # computation goes to the stepper rung, which cuts such a computation into small checked theorems;
+        # disk as memory only postpones it (see stepper_route_wanted). Without that, as before:
+        go, why = stepper_route_wanted(args, proj, w, rec)
+        result["route"] = {"stepper_wanted": go, "why": why}
+        if go:
+            return to_stepper_route(args, work, result, rec, left)
         # Chunks that could not be checked within the runner's memory: once more with disk as extra memory.
         # Accepted chunks keep their receipts; only the others are tried again.
         swap = result.get("swap_gb") or add_swap(work)

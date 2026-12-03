@@ -131,6 +131,9 @@ jobs:
           export FRUGAL_BIN="$R/poc/frugal/.lake/build/bin/frugal" FRUGAL_MAX_MB=2500
           for kv in $FRUGAL_ENV_IN; do case "$kv" in FRUGAL_[A-Z_]*=*) export "$kv" ;; esac; done   # as the stress jobs
           df -h / /mnt 2>/dev/null | cat
+          # the same routes as an ordinary stress job: the stepper for automatic routing (run_case.py
+          # stepper_route_wanted), v2 of it by default
+          export STRESS_STEPPER="$R/poc/stepper"
           export SPLITTER="$R/tools/splitter" BOOKKEEPER="$R/tools/bookkeeper" NANODA="$R/tools/nanoda_bin" NANODA_HINTS_BIN="$R/tools/nanoda_hints"
           # heartbeat into the job log every 5 minutes: when the machine itself dies, everything else of this leg is
           # lost, but the log up to that moment is kept, so the trail says what was running and how full it was
