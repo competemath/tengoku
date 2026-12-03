@@ -113,9 +113,11 @@ def host_files(pids, own):
 def carry_host_files(pids, own, dest):
     """Copy the job's mapped host files into the state (contents, mode and times kept)."""
     files = host_files(pids, own)
-    for f in files:
-        sh(["sudo", "cp", "--parents", "-p", f, dest])
-    return {"files": len(files), "bytes": sum(os.path.getsize(f) for f in files)}
+    sh(["sudo", "mkdir", "-p", dest])
+    copied = [f for f in files if sh(["sudo", "cp", "--parents", "-p", f, dest]).returncode == 0]
+    # count what actually landed, not what was meant to
+    landed = [f for f in copied if os.path.isfile(os.path.join(dest, f.lstrip("/")))]
+    return {"files": len(landed), "bytes": sum(os.path.getsize(f) for f in landed), "missed": sorted(set(files) - set(landed))[:20]}
 
 
 def put_back_host_files(src):
