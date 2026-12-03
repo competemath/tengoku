@@ -10,10 +10,9 @@
     "cross": "try",
     "cases": [
       {
-        "case": "spin:1000000",
-        "leg_seconds": 45,
-        "legs": 8,
-        "tamper": "libexpat"
+        "case": "bigfile:10000000",
+        "leg_seconds": 16200,
+        "legs": 40
       }
     ]
   },
