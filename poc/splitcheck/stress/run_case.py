@@ -244,10 +244,16 @@ def second_kernel(result, proj, lake, lake_env, args, left):
 #   2. solution: a copy with the two lines added to every module containing `decide +kernel` and the stepper as a
 #      Lake dependency, taken through the normal path (compile ladder, export, the unmodified checker on every
 #      chunk, join with kernel acceptance required);
-#   3. `bookkeeper compare --challenge <1> --solution <2>`: every definition of the original that the copy has is
-#      identical, and each target is a proven theorem with the original's statement.
-# The case passes only if the solution's join accepted (unmodified checker) and the compare accepted (and the
-# challenge's join accepted, so its table is whole). The challenge side alone never passes anything.
+#   3. stepper library: a tiny project whose one module is `import Stepper`, through the same normal path (the
+#      unmodified checker on every chunk, join with kernel acceptance required): a kernel-checked table of the
+#      stepper and everything it imports;
+#   4. `bookkeeper compare --challenge <1> --solution <2> --solution-closed-over-challenge --allow-table <3>`:
+#      every definition of the original that the copy has is identical, each target is a proven theorem with the
+#      original's statement, and (because table 1 was made without a checker and may be incomplete) EVERY
+#      constant of the copy is identical to the original's, or a stepper extra `<target>._step_k`/`._val_k` the
+#      original does not have, or identical to the stepper library's.
+# The case passes only if the solution's and the stepper library's joins accepted (unmodified checker), the
+# challenge's join accepted, and the strict compare accepted. The challenge side alone never passes anything.
 #
 # WHEN it runs: only when asked (--stepper-rung, or $STRESS_STEPPER_RUNG=1 from run.json `stress.stepper_rung`),
 # and then INSTEAD of the normal path, not as a fallback after it: the cases it is for (spin 10000000, compute 24)
@@ -345,6 +351,20 @@ def make_stepped_copy(src, dst, stepper_path):
     with open(lf, "w", encoding="utf-8", newline="") as h:
         h.write(text)
     return {"modules_edited": sorted(edited), "source_sha256": tree_sha256(dst)}
+
+
+STEPPER_LIB_LAKEFILE = 'name = "stepperlib"\ndefaultTargets = ["Stress"]\n\n[[lean_lib]]\nname = "Stress"\n'
+
+
+def make_stepper_lib_project(dst, toolchain, stepper_path):
+    """A project with one module, `Stress` = `import Stepper`, and the stepper as a Lake dependency: checked
+    like the solution, it gives the kernel-checked table of the stepper library and all it imports (the
+    allow table of the strict compare). Named `Stress` because check_side exports the root `Stress`."""
+    os.makedirs(dst)
+    files = {"lean-toolchain": toolchain, "lakefile.toml": add_stepper_require(STEPPER_LIB_LAKEFILE, stepper_path), "Stress.lean": "import Stepper\n"}
+    for name, text in files.items():
+        with open(os.path.join(dst, name), "w", encoding="utf-8", newline="") as h:
+            h.write(text)
 
 
 def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False):
@@ -481,7 +501,7 @@ def read_compare(exit_code, stdout, stderr):
     rep = rep if isinstance(rep, dict) and rep.get("format") == "splitcheck-compare/1" else None
     out = {"exit": exit_code}
     if rep:
-        out.update({k: rep.get(k) for k in ("challenge_names", "solution_names", "identical_definitions", "identical_statements", "targets", "problem_count")})
+        out.update({k: rep.get(k) for k in ("challenge_names", "solution_names", "identical_definitions", "identical_statements", "targets", "problem_count", "solution_closed_over_challenge")})
         out["problems"] = (rep.get("problems") or [])[:10]
     if exit_code == 0 and rep and rep.get("verdict") == "accepted" and rep.get("problem_count") == 0:
         out.update(verdict="accepted", reason=None)
@@ -499,23 +519,28 @@ def side_summary(rep, join_ok):
             "names": rep.get("names"), "axioms": rep.get("axioms"), "kernel_required": (rep.get("kernel") or {}).get("required"), "targets": rep.get("targets")}
 
 
-def assemble_rung(challenge, solution, compare, targets, seconds):
-    """The rung's block in result.json and its verdict. It passes only if the solution's join accepted with
-    kernel acceptance required (the unmodified checker on every chunk), the challenge's join accepted (its table
-    is whole), and the compare accepted every target with the challenge's statement. The challenge's own
-    acceptance is never a pass: nothing on that side is checked."""
+def assemble_rung(challenge, solution, library, compare, targets, seconds):
+    """The rung's block in result.json and its verdict. It passes only if the solution's and the stepper
+    library's joins accepted with kernel acceptance required (the unmodified checker on every chunk), the
+    challenge's join accepted, and the compare, in its strict mode (every solution constant accounted for:
+    the challenge table was made without a checker and may be incomplete), accepted every target with the
+    challenge's statement. The challenge's own acceptance is never a pass: nothing on that side is checked."""
     why = []
     if not (challenge.get("join_ok") and challenge.get("verdict") == "accepted"):
         why.append("challenge: its table was not joined whole")
-    if not (solution.get("join_ok") and solution.get("verdict") == "accepted" and solution.get("kernel_required") is True):
-        why.append("solution: not accepted by a join that requires the checker's acceptance of every chunk")
+    for side, rep in (("solution", solution), ("stepper library", library)):
+        if not (rep.get("join_ok") and rep.get("verdict") == "accepted" and rep.get("kernel_required") is True):
+            why.append(f"{side}: not accepted by a join that requires the checker's acceptance of every chunk")
     if (compare or {}).get("verdict") != "accepted":
         why.append("compare: " + str((compare or {}).get("verdict") or "not run"))
     else:
         proved = {t.get("name") for t in compare.get("targets") or [] if t.get("proved_with_challenge_statement") is True}
         if not targets or proved != set(targets):
             why.append("compare: not every target is proved with the challenge's statement")
-    return {"challenge": challenge, "solution": solution, "compare": compare, "seconds": seconds, "pass": not why, "why_not": why}
+        closed = compare.get("solution_closed_over_challenge")
+        if not isinstance(closed, dict) or closed.get("unexplained") != 0 or closed.get("differs_from_challenge") != 0:
+            why.append("compare: not run in strict mode, or a solution constant is not accounted for")
+    return {"challenge": challenge, "solution": solution, "library": library, "compare": compare, "seconds": seconds, "pass": not why, "why_not": why}
 
 
 def stepper_rung(args):
@@ -525,18 +550,19 @@ def stepper_rung(args):
     deadline = time.time() + args.budget_minutes * 60
     left = lambda: max(60, deadline - time.time())  # noqa: E731
     result = {"shape": args.shape, "size": args.size, "pass": False, "stopped_at": None, "stages": {}, "compiled_by": "stepper_rung", "editor_index_skipped": True}
-    sides = {"challenge": {"kernel_checked": False}, "solution": {"kernel_checked": True}}
-    reports = {"challenge": (None, False), "solution": (None, False)}
+    sides = {"challenge": {"kernel_checked": False}, "solution": {"kernel_checked": True}, "stepperlib": {"kernel_checked": True}}
+    reports = {"challenge": (None, False), "solution": (None, False), "stepperlib": (None, False)}
     cmp_out = {}
 
     def finish(stopped_at=None):
-        secs = {s: round(sum(v.get("seconds", 0) for k, v in result["stages"].items() if k.startswith(s + "_")), 1) for s in ("challenge", "solution")}
+        secs = {s: round(sum(v.get("seconds", 0) for k, v in result["stages"].items() if k.startswith(s + "_")), 1) for s in ("challenge", "solution", "stepperlib")}
         secs["compare"] = result["stages"].get("compare", {}).get("seconds", 0)
         secs["generate"] = result["stages"].get("generate", {}).get("seconds", 0)
         ch = dict(sides["challenge"], **side_summary(*reports["challenge"]))
         so = dict(sides["solution"], **side_summary(*reports["solution"]))
         so["check"] = (result["stages"].get("solution_check") or {}).get("detail")
-        block = assemble_rung(ch, so, cmp_out or None, (result.get("source") or {}).get("targets") or [], secs)
+        lib = dict(sides["stepperlib"], **side_summary(*reports["stepperlib"]))
+        block = assemble_rung(ch, so, lib, cmp_out or None, (result.get("source") or {}).get("targets") or [], secs)
         result["stepper_rung"] = block
         result["stopped_at"] = stopped_at if stopped_at or block["pass"] else "stepper_rung"
         result["pass"] = result["stopped_at"] is None and block["pass"]
@@ -589,8 +615,28 @@ def stepper_rung(args):
     if stopped:
         finish(stopped)
 
-    # 3. compare (trusted): the solution proves the challenge's statements from the same definitions
-    cmd = [os.environ["BOOKKEEPER"], "compare", "--challenge", ch_table, "--solution", so_table, "--targets", ",".join(targets), "--permitted", AXIOMS]
+    # 3. stepper library: `import Stepper` alone through the normal path, for the allow table of the compare
+    libproj = os.path.join(work, "stepperlib-src")
+    try:
+        with open(os.path.join(proj, "lean-toolchain"), encoding="utf-8") as h:
+            make_stepper_lib_project(libproj, h.read(), stepper)
+    except (OSError, ValueError) as e:
+        result["stepper_rung_error"] = f"making the stepper library project: {e}"
+        finish("stepperlib_prepare")
+    crossable(True)
+    ok, by, _, _, _ = compile_ladder(result, "stepperlib", libproj, work, args, left)
+    sides["stepperlib"].update(compiled_by=by)
+    if not ok:
+        finish("stepperlib_compile")
+    stopped, rep, lib_table = check_side(result, "stepperlib", libproj, os.path.join(work, "stepperlib"), args, left, [], need_kernel=True)
+    reports["stepperlib"] = (rep, stopped is None)
+    if stopped:
+        finish(stopped)
+
+    # 4. compare (trusted, strict): the solution proves the challenge's statements from the same definitions, and
+    #    every solution constant is the challenge's, a stepper extra of a target, or the stepper library's
+    cmd = [os.environ["BOOKKEEPER"], "compare", "--challenge", ch_table, "--solution", so_table, "--targets", ",".join(targets), "--permitted", AXIOMS,
+           "--solution-closed-over-challenge", "--allow-table", lib_table]
     start = time.time()
     try:
         p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=left())

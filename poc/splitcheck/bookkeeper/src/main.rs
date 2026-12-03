@@ -17,7 +17,8 @@
 //!            Nothing is ever taken on the splitter's word: a wrong split can only be refused.
 //!   compare  Checks that a "solution" table proves the statements of a "challenge" table: every
 //!            definition the challenge's statements rest on is identical in both, and each target is
-//!            a proven theorem with the same statement.
+//!            a proven theorem with the same statement. With --solution-closed-over-challenge it also
+//!            accounts for every solution constant, so the challenge table need not be complete.
 //!
 //! Why this is enough: in each chunk the kernel saw definitions and types in full, and theorems
 //! either in full or as axioms. Replacing an axiom by a theorem with the same statement, proved
@@ -968,7 +969,39 @@ fn load_table(path: &str) -> HashMap<Fp, (u8, Fp)> {
     read_entries(path, ROW).chunks(ROW).map(|r| (r[0..32].try_into().unwrap(), (r[32], r[33..65].try_into().unwrap()))).collect()
 }
 
-fn compare(challenge: &str, solution: &str, targets: &[String], permitted: &[String], challenge_only: &[String]) -> io::Result<()> {
+/// What `--solution-closed-over-challenge` adds to `compare` (see there).
+struct Closed {
+    allow_tables: Vec<String>,
+    extras_of: Vec<String>,
+}
+
+/// Does the solution table prove the targets with the meaning the challenge table gives them?
+///
+/// Always: every challenge constant the solution also has is identical (class and fingerprint), and each target
+/// is a theorem with the same statement fingerprint on both sides. That is enough when the challenge table is
+/// closed, i.e. joined with a kernel: then every constant a challenge declaration mentions is in it.
+///
+/// `closed` (`--solution-closed-over-challenge`) makes it enough for a challenge table that may be incomplete
+/// (`join --no-kernel`: nothing forced its exporter to list every constant). Then EVERY solution constant must be
+///   (a) in the challenge under the same name hash, with identical class and fingerprint; or, only if the
+///       challenge has no constant of that name hash at all,
+///   (b) a stepper extra: `<t>._step_<k>` or `<t>._val_<k>` (Lean's `Name.str t s!"_step_{k}"`) for a `t` in
+///       `extras_of` and 0 <= k <= the number of solution constants; or
+///   (c) identical (class and fingerprint) to the constant of that name in one of the `allow_tables`.
+/// Why that is enough. The solution table must be the table of a join that required the kernel and accepted
+/// (the caller's duty, as for any solution; the same for each allow table), so it is closed: everything a
+/// target's statement mentions, directly or through the types and values of what it mentions, is in it.
+/// Fingerprints refer to other constants by name only, so the statement's meaning is fixed by those reachable
+/// constants, and by (a)-(c) each of them is the challenge's own constant unchanged, or a stepper extra, or a
+/// kernel-checked library constant unchanged. A name the challenge's exporter dropped can therefore not be
+/// filled in by the solution with a meaning of its choosing, and the targets' statements mean in the solution
+/// exactly what they mean in the challenge.
+/// Residual risk. (b): an author who names a constant of their own `<t>._step_<k>` or `<t>._val_<k>` and uses
+/// it in a target's statement, while the challenge's exporter also drops it; the solution could then supply a
+/// different one. (c): a name of the allowed library is read with the library's meaning; an original
+/// declaration of the same name that the exporter dropped would be read that way too (Lean refuses two
+/// declarations of one name in one environment, and the solution's join refuses two different ones).
+fn compare(challenge: &str, solution: &str, targets: &[String], permitted: &[String], challenge_only: &[String], closed: Option<&Closed>) -> io::Result<()> {
     let (c, s) = (load_table(challenge), load_table(solution));
     let permitted_h: HashSet<Fp> = permitted.iter().map(|n| name_hash_of(n)).collect();
     let skip: HashSet<Fp> = challenge_only.iter().map(|n| name_hash_of(n)).collect();
@@ -996,13 +1029,52 @@ fn compare(challenge: &str, solution: &str, targets: &[String], permitted: &[Str
         }
         rows.push(json!({"name": t, "proved_with_challenge_statement": ok, "statement_fingerprint": s.get(&h).map(|x| hex(&x.1))}));
     }
+    let mut closed_report: Option<Value> = None;
+    if let Some(cl) = closed {
+        let allow: Vec<HashMap<Fp, (u8, Fp)>> = cl.allow_tables.iter().map(|p| load_table(p)).collect();
+        let k_max = s.len() as u64;
+        let mut extras: HashSet<Fp> = HashSet::with_capacity(cl.extras_of.len() * 2 * (s.len() + 1));
+        for t in &cl.extras_of {
+            let th = name_hash_of(t);
+            for k in 0..=k_max {
+                extras.insert(name_step_str(&th, &format!("_step_{}", k)));
+                extras.insert(name_step_str(&th, &format!("_val_{}", k)));
+            }
+        }
+        let (mut same, mut differs, mut stepper_extras, mut library, mut unexplained) = (0u64, 0u64, 0u64, 0u64, 0u64);
+        for (name, entry) in &s {
+            let kind = CLASS_NAMES.get(entry.0 as usize).copied().unwrap_or("unknown");
+            match c.get(name) {
+                Some(e) if e == entry => same += 1, // (a)
+                Some(_) => {
+                    differs += 1;
+                    problems.push(format!("solution {} {}: differs from the challenge's constant of that name", kind, hex(&name[..8])));
+                }
+                None if extras.contains(name) => stepper_extras += 1, // (b)
+                None if allow.iter().any(|t| t.get(name) == Some(entry)) => library += 1, // (c)
+                None => {
+                    unexplained += 1;
+                    problems.push(format!("solution constant {} {} not in challenge, not a stepper extra, not in an allowed library", kind, hex(&name[..8])));
+                }
+            }
+        }
+        closed_report = Some(json!({
+            "solution_constants": s.len(), "same_as_challenge": same, "differs_from_challenge": differs,
+            "stepper_extras": stepper_extras, "allowed_library": library, "unexplained": unexplained,
+            "extras_of": cl.extras_of, "extra_index_max": k_max,
+            "allow_tables": cl.allow_tables, "allow_table_names": allow.iter().map(|t| t.len()).collect::<Vec<_>>(),
+        }));
+    }
     let ok = problems.is_empty();
-    let report = json!({
+    let mut report = json!({
         "format": "splitcheck-compare/1", "verdict": if ok { "accepted" } else { "rejected" },
         "challenge_names": c.len(), "solution_names": s.len(),
         "identical_definitions": same_defs, "identical_statements": same_stmts,
         "targets": rows, "problems": problems.iter().take(50).collect::<Vec<_>>(), "problem_count": problems.len(),
     });
+    if let Some(x) = closed_report {
+        report["solution_closed_over_challenge"] = x;
+    }
     println!("{}", serde_json::to_string_pretty(&report)?);
     if !ok {
         std::process::exit(1);
@@ -1037,7 +1109,7 @@ fn positional(args: &[String], flags_with_value: &[&str], bare_flags: &[&str]) -
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let usage = "usage:\n  bookkeeper receipt <chunk.ndjson> --out <prefix> [--nanoda <bin> --threads N --stack-mb M]\n  bookkeeper join --permitted a,b,c --out table.bin --report report.json [--targets x,y] [--no-kernel] <prefix>...\n  bookkeeper compare --challenge c.bin --solution s.bin --targets x,y --permitted a,b,c [--challenge-only sorryAx]\n  bookkeeper name-hash <Dotted.Name>";
+    let usage = "usage:\n  bookkeeper receipt <chunk.ndjson> --out <prefix> [--nanoda <bin> --threads N --stack-mb M]\n  bookkeeper join --permitted a,b,c --out table.bin --report report.json [--targets x,y] [--no-kernel] <prefix>...\n  bookkeeper compare --challenge c.bin --solution s.bin --targets x,y --permitted a,b,c [--challenge-only sorryAx]\n                     [--solution-closed-over-challenge [--allow-table lib.bin]... [--extras-of x,y]]\n  bookkeeper name-hash <Dotted.Name>";
     let rest = if args.is_empty() { &args[..] } else { &args[1..] };
     let r = match args.first().map(|s| s.as_str()) {
         Some("receipt") => {
@@ -1057,7 +1129,21 @@ fn main() {
         }
         Some("compare") => {
             let g = |n: &str| flag(rest, n).unwrap_or_else(|| die(usage.into()));
-            compare(&g("--challenge"), &g("--solution"), &list(rest, "--targets"), &list(rest, "--permitted"), &list(rest, "--challenge-only"))
+            let has = |n: &str| rest.iter().any(|a| a == n);
+            let targets = list(rest, "--targets");
+            // --allow-table may be given several times; each is followed by one path
+            let allow_tables: Vec<String> = rest.windows(2).filter(|w| w[0] == "--allow-table").map(|w| w[1].clone()).collect();
+            if rest.iter().filter(|a| *a == "--allow-table").count() != allow_tables.len() {
+                die(usage.into());
+            }
+            let closed = if has("--solution-closed-over-challenge") {
+                Some(Closed { allow_tables, extras_of: if has("--extras-of") { list(rest, "--extras-of") } else { targets.clone() } })
+            } else if has("--allow-table") || has("--extras-of") {
+                die("--allow-table and --extras-of only mean something with --solution-closed-over-challenge".into())
+            } else {
+                None
+            };
+            compare(&g("--challenge"), &g("--solution"), &targets, &list(rest, "--permitted"), &list(rest, "--challenge-only"), closed.as_ref())
         }
         Some("inspect") => {
             // bookkeeper inspect <file.ndjson> --names A.b,C.d : the parts of those declarations' fingerprints
