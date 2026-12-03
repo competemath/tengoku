@@ -5,7 +5,8 @@
     "levels": [],
     "cases": [],
     "experiments": [
-      "spin:100000"
+      "spin:100000",
+      "spin:10000000"
     ],
     "stepper_rung": true
   },

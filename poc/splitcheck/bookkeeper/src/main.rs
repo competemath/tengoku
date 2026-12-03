@@ -373,6 +373,10 @@ struct Chunk {
     meta: Option<Value>,
     /// `inspect` only: names whose parts are printed as they go by.
     watch: HashSet<Fp>,
+    /// Every constant name the chunk refers to: in expressions (`const`, a projection's structure) and in
+    /// declarations (`all` of a block, an inductive's constructors, a constructor's inductive, a recursor rule's
+    /// constructor). A chunk is closed when each of them is also declared in it (`seen`).
+    refs: HashSet<Fp>,
 }
 
 fn parse_uint(b: &[u8], pos: &mut usize) -> Option<u64> {
@@ -429,7 +433,20 @@ impl Chunk {
             line_no: 0,
             meta: None,
             watch: HashSet::new(),
+            refs: HashSet::new(),
         }
+    }
+    fn refer(&mut self, names: &[u32]) {
+        for i in names {
+            let h = *self.n(*i);
+            self.refs.insert(h);
+        }
+    }
+    /// Names the chunk refers to but does not declare, in hash order.
+    fn unresolved(&self) -> Vec<Fp> {
+        let mut v: Vec<Fp> = self.refs.iter().filter(|h| !self.seen.contains(*h)).copied().collect();
+        v.sort();
+        v
     }
     fn note(&self, name: u32, kind: &str, lps: &[u32], ty: u32, value: Option<u32>, extra: String) {
         if self.watch.contains(self.n(name)) {
@@ -538,6 +555,7 @@ impl Chunk {
             let us: Vec<Fp> = c.us.iter().map(|i| *self.l(*i)).collect();
             let h = Hs::new(0x22).fp(self.n(c.name)).fps(&us).fin();
             self.exprs.push(h);
+            self.refer(&[c.name]);
         } else if let Some(a) = l.app {
             let h = Hs::new(0x23).fp(self.e(a.f)).fp(self.e(a.arg)).fin();
             self.exprs.push(h);
@@ -560,6 +578,7 @@ impl Chunk {
         } else if let Some(x) = l.proj {
             let h = Hs::new(0x27).fp(self.n(x.type_name)).u(x.idx).fp(self.e(x.st)).fin();
             self.exprs.push(h);
+            self.refer(&[x.type_name]);
         } else if let Some(s) = l.nat_val {
             self.exprs.push(Hs::new(0x28).s(&s).fin());
         } else if let Some(s) = l.str_val {
@@ -581,6 +600,7 @@ impl Chunk {
         } else if let Some(d) = l.thm {
             // A theorem's identity is its statement: the kernel has checked the proof, and any proof will do.
             let _ = (self.e(d.value), self.ns(&d.all));
+            self.refer(&d.all);
             self.note(d.name, "thm", &d.lps, d.ty, Some(d.value), String::new());
             let fp = self.stmt(d.name, &d.lps, d.ty);
             self.entry(d.name, C_THM, fp);
@@ -594,9 +614,11 @@ impl Chunk {
                 .fps(&self.ns(&d.all))
                 .fin();
             self.entry(d.name, C_DEF, fp);
+            self.refer(&d.all);
         } else if let Some(d) = l.opaque {
             let fp = Hs::new(0x42).fp(&self.stmt(d.name, &d.lps, d.ty)).fp(self.e(d.value)).u(d.is_unsafe as u64).fps(&self.ns(&d.all)).fin();
             self.entry(d.name, C_OPAQUE, fp);
+            self.refer(&d.all);
         } else if let Some(d) = l.quot {
             let fp = Hs::new(0x43).fp(&self.stmt(d.name, &d.lps, d.ty)).s(&d.kind).fin();
             self.entry(d.name, C_QUOT, fp);
@@ -645,6 +667,19 @@ impl Chunk {
                     h = h.fp(self.n(rule.ctor)).u(rule.nfields).fp(self.e(rule.rhs));
                 }
                 parts.push(h.fin());
+            }
+            for t in &d.types {
+                self.refer(&t.all);
+                self.refer(&t.ctors);
+            }
+            for c in &d.ctors {
+                self.refer(&[c.induct]);
+            }
+            for r in &d.recs {
+                self.refer(&r.all);
+                for rule in &r.rules {
+                    self.refer(&[rule.ctor]);
+                }
             }
             let block = Hs::new(0x44).u(d.types.len() as u64).u(d.ctors.len() as u64).u(d.recs.len() as u64).fps(&parts).fin();
             let member = |class: u8, i: usize| Hs::new(0x48).fp(&block).u(class as u64).u(i as u64).fin();
@@ -783,6 +818,7 @@ fn receipt(chunk_path: &str, out_prefix: &str, nanoda: Option<String>, threads: 
     }
     w.flush()?;
     let classes: serde_json::Map<String, Value> = (1..9).map(|i| (CLASS_NAMES[i].to_string(), json!(counts[i]))).collect();
+    let unresolved = c.unresolved();
     let header = json!({
         "format": "splitcheck-receipt/1",
         "chunk": {"file": Path::new(chunk_path).file_name().map(|s| s.to_string_lossy().to_string()), "bytes": bytes, "lines": c.line_no, "blake3": hex(hasher.finalize().as_bytes())},
@@ -791,6 +827,8 @@ fn receipt(chunk_path: &str, out_prefix: &str, nanoda: Option<String>, threads: 
         "entries": c.entries.len(), "entries_blake3": hex(entries_hasher.finalize().as_bytes()), "classes": classes,
         "primitives": {"names": c.names.len() - 1, "levels": c.levels.len() - 1, "exprs": c.exprs.len()},
         "kernel": kernel_json,
+        // closedness, for joins without a kernel (`join --no-kernel` refuses a chunk with any unresolved name)
+        "references": {"names": c.refs.len(), "unresolved": unresolved.len(), "unresolved_first": unresolved.iter().take(10).map(|h| hex(&h[..8])).collect::<Vec<_>>()},
         "bookkeeper": {"hash_seconds": hash_secs, "peak_rss_bytes": max_rss(libc::RUSAGE_SELF)},
     });
     std::fs::write(format!("{}.json", out_prefix), serde_json::to_string_pretty(&header)?)?;
@@ -842,6 +880,15 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
         }
         if need_kernel && (header["kernel"]["ok"] != json!(true) || header["kernel"]["declarations_checked"] != header["entries"]) {
             reason = Some(format!("chunk {}: no kernel acceptance on record", ci));
+            break;
+        }
+        // Without a kernel nothing else makes the table closed (every name a declaration refers to is in it), and
+        // `compare` relies on closed tables. A kernel that accepted the chunk has resolved every reference itself.
+        if !need_kernel && header["references"]["unresolved"] != json!(0) {
+            reason = Some(match header["references"]["unresolved"].as_u64() {
+                Some(n) => format!("chunk {}: refers to {} name(s) it does not declare (first: {})", ci, n, header["references"]["unresolved_first"]),
+                None => format!("chunk {}: receipt does not record its references", ci),
+            });
             break;
         }
         kernel_secs += header["kernel"]["seconds"].as_f64().unwrap_or(0.0);
@@ -951,6 +998,7 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
         "names": table.len(), "table_digest": table_digest, "classes": classes,
         "axioms": axioms_used, "permitted_axioms": permitted,
         "assumed_statements_matched": stubs, "repeated_definitions_matched": repeats,
+        "closed_by": if need_kernel { "kernel" } else { "reference check" },
         "kernel": {"required": need_kernel, "declarations_checked_in_all_chunks": checked_total, "seconds_summed": kernel_secs, "peak_rss_bytes_max": kernel_rss},
         "chunk_bytes_total": bytes_total, "receipts_without_entries_digest": unbound,
         "targets": target_rows,
@@ -979,10 +1027,15 @@ struct Closed {
 ///
 /// Always: every challenge constant the solution also has is identical (class and fingerprint), and each target
 /// is a theorem with the same statement fingerprint on both sides. That is enough when the challenge table is
-/// closed, i.e. joined with a kernel: then every constant a challenge declaration mentions is in it.
+/// closed: every constant a challenge declaration mentions is in it. Every table `join` accepts is closed: with a
+/// kernel because the kernel resolved every reference, without one (`--no-kernel`) because join refuses a chunk
+/// whose receipt records a name it refers to but does not declare (each chunk carries what it depends on).
+/// Why that is enough: a target's statement mentions names only; each is in the closed challenge table, hence
+/// (the solution's table being closed too) in both tables and identical; their own types and values mention
+/// names only, and so on. Everything the statement reaches is the challenge's own constant, unchanged.
 ///
-/// `closed` (`--solution-closed-over-challenge`) makes it enough for a challenge table that may be incomplete
-/// (`join --no-kernel`: nothing forced its exporter to list every constant). Then EVERY solution constant must be
+/// `closed` (`--solution-closed-over-challenge`) was written for no-kernel challenge tables before join checked
+/// their references; it is stricter than needed and refuses helpers Lean makes on demand. Then EVERY solution constant must be
 ///   (a) in the challenge under the same name hash, with identical class and fingerprint; or, only if the
 ///       challenge has no constant of that name hash at all,
 ///   (b) a stepper extra: `<t>._step_<k>` or `<t>._val_<k>` (Lean's `Name.str t s!"_step_{k}"`) for a `t` in
