@@ -38,6 +38,10 @@ def add_swap(work, want_gb=64):
     Under relay.py the same disk must also hold the frozen job, so less of it is made into memory ($RELAY_SWAP_GB)."""
     if not sys.platform.startswith("linux"):
         return 0
+    if os.environ.get("SWAP_KIND") == "zram" and not os.path.exists(os.path.join(work, "zram")):
+        got = add_zram(work)
+        if got:
+            return got
     want_gb = int(os.environ.get("RELAY_SWAP_GB") or want_gb)
     free_gb = os.statvfs(work).f_bavail * os.statvfs(work).f_frsize / (1 << 30)
     gb = int(min(want_gb, free_gb - 12))
@@ -46,6 +50,34 @@ def add_swap(work, want_gb=64):
         return 0
     cmds = [["sudo", "fallocate", "-l", f"{gb}G", path], ["sudo", "chmod", "600", path], ["sudo", "mkswap", path], ["sudo", "swapon", path]]
     return gb if all(subprocess.run(c, capture_output=True).returncode == 0 for c in cmds) else 0
+
+
+def add_zram(work, size_gb=96):
+    """Compressed memory instead of disk: pages the job is not using are kept compressed in RAM (zram), which is
+    far faster than reading them back from disk and holds as many times RAM as the pages compress (a checker's
+    heap of terms: several times, to be measured). `size_gb` is how much uncompressed memory it may take in; what
+    it really holds must still fit in RAM. Returns size_gb, or 0 if the kernel module is not there."""
+    run = lambda c: subprocess.run(c, capture_output=True, text=True)
+    if run(["sudo", "modprobe", "zram"]).returncode != 0:
+        run(["sudo", "apt-get", "install", "-y", "-qq", "linux-modules-extra-" + os.uname().release])
+        if run(["sudo", "modprobe", "zram"]).returncode != 0:
+            return 0
+    dev = run(["sudo", "zramctl", "--find", "--size", f"{size_gb}G", "--algorithm", "zstd"]).stdout.strip()
+    if not dev or run(["sudo", "mkswap", dev]).returncode != 0 or run(["sudo", "swapon", "-p", "100", dev]).returncode != 0:
+        return 0
+    open(os.path.join(work, "zram"), "w").write(dev)
+    return size_gb
+
+
+def zram_stats(work):
+    """How much went into the compressed memory and what it took: bytes of pages stored, bytes they occupy."""
+    try:
+        dev = open(os.path.join(work, "zram")).read().strip()
+        out = subprocess.run(["zramctl", "--bytes", "--noheadings", "--output", "DATA,COMPR,TOTAL", dev], capture_output=True, text=True).stdout.split()
+        data, compr, total = (int(x) for x in out[:3])
+        return {"stored_bytes": data, "compressed_bytes": compr, "held_bytes": total, "ratio": round(data / compr, 2) if compr else None}
+    except (OSError, ValueError):
+        return None
 
 
 def crossable(yes):
@@ -276,6 +308,8 @@ def main():
     }
     rec["tail"] = rec["tail"][-300:]
     result["stages"]["check"] = rec
+    if os.path.exists(os.path.join(work, "zram")):
+        result["compressed_memory"] = zram_stats(work)
     if not ok:
         finish("check")
 
