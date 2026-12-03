@@ -133,7 +133,7 @@ Everything that had to be right:
 
 ## 6. Decided designs not yet built (enough detail to build them)
 
-**Layer 1b: Lean's own kernel as a separate pass.** Compile with the kernel off as the normal route, then run
+**Layer 1b: Lean's own kernel as a separate pass. BUILT 12-03 for the stress harness** (`second_kernel`: the toolchain's own `leanchecker`, run as `lake env leanchecker Mod1 Mod2 …`, replays each module's declarations through Lean's kernel, taking the imports as given; a wrong theorem that compiles with the kernel off is refused there). Still to do: make kernel-off the normal route, cut a hard declaration for this pass as for the other checker, bind the pass to the compiled files by digest. Original note: Compile with the kernel off as the normal route, then run
 both kernels over the compiled result as separate, resumable jobs; nothing trusted until both accept; bind each pass
 to the compiled files by digest. Candidate tool: lean4checker (replays a module's declarations through Lean's
 kernel), one module per job or per chunk; same relay/cut machinery for a hard declaration. Open: its memory when a

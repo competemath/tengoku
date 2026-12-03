@@ -504,7 +504,7 @@ jobs:
           tail -5 case.err || true
           d="out/${CASE/:/-}"   # no colon in a file path: artifacts refuse it
           mkdir -p "$d" && cp case/result.json "$d/" 2>/dev/null || echo '{"shape":"'"${CASE%%:*}"'","size":'"${CASE##*:}"',"pass":false,"stopped_at":"harness","stages":{}}' > "$d/result.json"
-          jq -c '{shape, size, pass, stopped_at, compiled_by, lean_kernel_skipped, swap_gb, compressed_memory, total_seconds, stages: (.stages | map_values({seconds, exit, timed_out, detail}))}' "$d/result.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -c '{shape, size, pass, stopped_at, compiled_by, lean_kernel_skipped, lean_kernel, swap_gb, compressed_memory, total_seconds, stages: (.stages | map_values({seconds, exit, timed_out, detail}))}' "$d/result.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: "stress-${{ strategy.job-index }}", path: "${{ runner.temp }}/out", retention-days: 30 }

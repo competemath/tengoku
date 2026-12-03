@@ -174,6 +174,35 @@ def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None, cgroup=None):
     return (p.returncode == 0 and not timed_out), rec, out
 
 
+def second_kernel(result, proj, lake, lake_env, args, left):
+    """Lean's own kernel as a pass of its own, for a library that was compiled with that kernel off.
+
+    The verdict that counts has been given (the independent checker accepted every chunk). This gives the library
+    its second kernel back: `leanchecker` replays each compiled module's declarations through Lean's kernel. It is
+    a separate job over files that are already written, so it can be limited, repeated and, later, cut up like
+    the check stage. Recorded as result["lean_kernel"], never as a reason for the case to fail: "accepted",
+    "refused" (Lean's kernel says a declaration is wrong: that would be news), or "no verdict" (it ran out of
+    memory or time, which says nothing about the library)."""
+    lib = os.path.join(proj, ".lake", "build", "lib", "lean")
+    mods = sorted(os.path.relpath(os.path.join(d, f), lib)[: -len(".olean")].replace(os.sep, ".")
+                  for d, _, fs in os.walk(lib) for f in fs if f.endswith(".olean"))
+    checker = os.path.join(os.path.dirname(lake), "leanchecker")
+    if not mods or not os.path.exists(checker):
+        result["lean_kernel"] = {"verdict": "not run", "why": "no leanchecker in this toolchain" if mods else "no modules"}
+        return
+    swap = result.get("swap_gb") or 0
+    group = None if os.environ.get("RELAY_CROSSABLE") else (args.mem_cap_gb, swap)
+    start, seen, verdict, why = time.time(), 0, "accepted", None
+    for i in range(0, len(mods), 200):   # a few hundred module names to a command line
+        ok, rec, out = stage([lake, "env", checker] + mods[i:i + 200], cwd=proj, timeout=left(), env=lake_env, cgroup=group)
+        seen += len(mods[i:i + 200])
+        if not ok:
+            killed = rec["timed_out"] or rec["exit"] in (137, -9, 143, -15)
+            verdict, why = ("no verdict" if killed else "refused"), rec["tail"][-400:]
+            break
+    result["lean_kernel"] = {"verdict": verdict, "modules": len(mods), "modules_seen": seen, "seconds": round(time.time() - start, 1), "why": why}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shape", required=True)
@@ -319,6 +348,8 @@ def main():
     if os.path.exists(os.path.join(w, "report.json")):
         rep = json.load(open(os.path.join(w, "report.json")))
         result["stages"]["join"]["detail"] = {k: rep[k] for k in ("verdict", "reason", "names", "table_digest", "targets")}
+    if ok and result.get("lean_kernel_skipped"):
+        second_kernel(result, proj, lake, lake_env, args, left)
     finish(None if ok else "join")
 
 

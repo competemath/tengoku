@@ -4,10 +4,8 @@
     "shapes": [],
     "levels": [],
     "cases": [
-      "compute:20",
-      "compute:22",
-      "compute:24",
-      "spin:10000000"
+      "haves:1000000",
+      "bigproof:1000000"
     ]
   },
   "relay": {
