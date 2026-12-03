@@ -1,0 +1,755 @@
+{
+ "shape": "compute",
+ "size": 24,
+ "pass": true,
+ "stopped_at": null,
+ "stages": {
+  "generate": {
+   "seconds": 0.0
+  },
+  "challenge_compile": {
+   "seconds": 0.7,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "info: stress: no previous manifest, creating one from scratch\ninfo: toolchain not updated; already up-to-date\n\u2139 [2/4] Built Stress.Compute (299ms)\ninfo: stderr:\nfrugal: finished, 8 commands, 1 process(es)\n\u2139 [3/4] Built Stress (252ms)\ninfo: stderr:\nfrugal: finished, 1 commands, 1 process(es)\nBuild completed successfully (4 jobs).\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 14943,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   }
+  },
+  "challenge_export": {
+   "seconds": 14.4,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "{\"compiled_modules_on_disk\": 2522, \"modules\": 651, \"export_bytes\": 372775360, \"compiled_bytes\": 371132688, \"largest_export\": {\"module\": \"Init.Data.BitVec.Lemmas\", \"bytes\": 18817665}, \"peak_rss_bytes_of_any_exporter\": 433168384, \"seconds\": {\"reading_imports\": 0.2, \"exporting\": 14.1}, \"jobs\": 4}\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 13400,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   },
+   "detail": {
+    "compiled_modules_on_disk": 2522,
+    "modules": 651,
+    "export_bytes": 372775360,
+    "compiled_bytes": 371132688,
+    "largest_export": {
+     "module": "Init.Data.BitVec.Lemmas",
+     "bytes": 18817665
+    },
+    "peak_rss_bytes_of_any_exporter": 433168384,
+    "seconds": {
+     "reading_imports": 0.2,
+     "exporting": 14.1
+    },
+    "jobs": 4
+   }
+  },
+  "challenge_ingest": {
+   "seconds": 1.5,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": ",63372],[63372,63419],[63419,63429],[63429,63429],[63429,63432],[63432,63432],[63432,63554],[63554,63580],[63580,63598],[63598,63598],[63598,63877],[63877,63948],[63948,64015],[64015,64029],[64029,64030],[64030,64030],[64030,64030],[64030,64071],[64071,64077],[64077,64093],[64093,64094],[64094,64094],[64094,64129],[64129,64129]],\"modules\":651,\"names\":327533,\"quot_decls\":[793,794,795,796],\"special\":{\"Acc\":32339,\"Char\":399,\"Char.ofNat\":2670,\"List\":293,\"List.cons\":295,\"List.nil\":294,\"Nat\":102,\"Nat.succ\":104,\"Nat.zero\":103,\"String\":1716,\"String.mk\":36820,\"String.ofList\":2677,\"WellFounded\":32451}}\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 14895,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   },
+   "detail": {
+    "decl_lines": 64129,
+    "exprs": 7313481,
+    "bytes": 372775360,
+    "modules": 651
+   }
+  },
+  "challenge_plan": {
+   "seconds": 0.1,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "5 chunks for 64129 declaration lines, 7313481 expression nodes\n  largest: chunk 1: 1499996 nodes in 10607 declaration lines\n  largest: chunk 3: 1499925 nodes in 8796 declaration lines\n  largest: chunk 0: 1499909 nodes in 19821 declaration lines\n  largest: chunk 2: 1499766 nodes in 15554 declaration lines\n  largest: chunk 4: 1313885 nodes in 9351 declaration lines\n",
+   "first_errors": []
+  },
+  "challenge_receipts": {
+   "seconds": 7.1,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": " copied 2233 assumed 2988  84 MB  split 0.52s  kernel 0.0s 0.00 GB  tries 1  pieces 1\nchunk 3: ok  own 8796 copied 2294 assumed 2610  81 MB  split 0.53s  kernel 0.0s 0.00 GB  tries 1  pieces 1\nchunk 4: ok  own 9351 copied 3580 assumed 3326  75 MB  split 0.51s  kernel 0.0s 0.00 GB  tries 1  pieces 1\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 14858,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   },
+   "detail": {
+    "chunks": 5,
+    "chunks_accepted": 5,
+    "tries": 5,
+    "pieces": 5,
+    "endings": {
+     "accepted": 5,
+     "refused": 0,
+     "stack": 0,
+     "memory": 0
+    },
+    "kernel_peak_rss_bytes": 0,
+    "chunk_bytes": 398453111,
+    "unresolved_references": [
+     0,
+     0,
+     8
+    ],
+    "unresolved_in_mutual_lists": [
+     "44d8bbc20fa2b4f59129ac143ba594675abf491f12c830fc41e35eed4be80b86",
+     "9b522b16c28bad94b210ae52f53f4f810b57eddd246cead80dc1a1656b34f290"
+    ]
+   }
+  },
+  "challenge_join": {
+   "seconds": 0.2,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "  \"axiom\": 7,\n  \"ctor\": 844,\n  \"def\": 17683,\n  \"inductive\": 617,\n  \"opaque\": 256,\n  \"quot\": 4,\n  \"rec\": 619,\n  \"thm\": 45562\n },\n \"axioms\": [\n  \"Classical.choice\",\n  \"Lean.ofReduceBool\",\n  \"Lean.ofReduceNat\",\n  \"Lean.trustCompiler\",\n  \"Quot.sound\",\n  \"propext\",\n  \"sorryAx\"\n ],\n \"assumed_statements_matched\": 11197,\n \"targets\": [\n  {\n   \"axioms\": [],\n   \"axioms_known\": true,\n   \"declarations_reached\": 70,\n   \"kind\": \"thm\",\n   \"name\": \"Stress.compute\",\n   \"proved_in_chunk\": 4,\n   \"statement_fingerprint\": \"df76fde2dd19596d7671a276319239d655d29018a39bad57c42ea83e5f938783\"\n  }\n ]\n}\njoin: 0.1s, 39 MB\n",
+   "first_errors": [],
+   "detail": {
+    "verdict": "accepted",
+    "reason": null,
+    "names": 65592,
+    "table_digest": "ed630200c32064abd7144d2c4d3680011dc2ce09de8aea564b26f79e45a336c7",
+    "targets": [
+     {
+      "axioms": [],
+      "axioms_known": true,
+      "declarations_reached": 70,
+      "kind": "thm",
+      "name": "Stress.compute",
+      "proved_in_chunk": 4,
+      "statement_fingerprint": "df76fde2dd19596d7671a276319239d655d29018a39bad57c42ea83e5f938783"
+     }
+    ],
+    "kernel": {
+     "declarations_checked_in_all_chunks": 89179,
+     "peak_rss_bytes_max": 0,
+     "required": false,
+     "seconds_summed": 0.0
+    }
+   }
+  },
+  "solution_prefix_build": {
+   "seconds": 18.9,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "info: stress: no previous manifest, creating one from scratch\ninfo: toolchain not updated; already up-to-date\nwarning: stepper: ignoring missing manifest:\n  /home/runner/work/tengoku/tengoku/poc/splitcheck/stepper/lake-manifest.json\n\u2714 [3/10] Built Stress.Compute (409ms)\n\u2714 [4/10] Built StepLoad (1.6s)\n\u2714 [5/10] Built StepLoad:c.o (1.3s)\n\u2714 [6/10] Built StepLoad:dynlib (110ms)\n\u2714 [7/10] Built StepLoad:shared (108ms)\n\u2714 [8/10] Built Stepper (7.6s)\n\u2714 [9/10] Built Stepper:c.o (8.1s)\n\u2714 [10/10] Built Stepper:dynlib (44ms)\nBuild completed successfully (10 jobs).\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 14713,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   }
+  },
+  "solution_generate": {
+   "seconds": 874.4,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes": 1796751360,
+   "parts": 1187,
+   "part_bytes": 3597370876,
+   "per_theorem": [
+    {
+     "theorem": "Stress.compute",
+     "seconds": 874.4,
+     "exit": 0,
+     "timed_out": false,
+     "peak_rss_bytes": 1796751360,
+     "parts": 1187,
+     "part_bytes": 3597370876,
+     "refused": false,
+     "stats": {
+      "decl": "Stress.compute",
+      "steps": 25165879,
+      "steps_saved_by_memo": 234880968,
+      "theorems": 67707,
+      "values": 97920,
+      "max_piece_nodes": 1003,
+      "stepper_ms": 873163.74271,
+      "kernel_ms_in_stepper": 322739.048983,
+      "max_piece_kernel_ms": 12.951127,
+      "max_stack": 8388611,
+      "memo_hits": 22,
+      "chunk": 1000,
+      "val_chunk": 256,
+      "parts": 1187,
+      "encoded_bytes": 3594466017,
+      "write_ms": 167562.06952,
+      "stack_blocks_written": 824,
+      "value_reads": 199379,
+      "statement_reads": 52,
+      "check_retries": 0
+     }
+    }
+   ]
+  },
+  "solution_compile": {
+   "seconds": 1593.7,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "ess(es)\n\u2139 [1192/1197] Built Stress.Compute_StepParts.P1185 (1.3s)\ninfo: stderr:\nfrugal: finished, 184 commands, 1 process(es)\n\u2139 [1193/1197] Built Stress.Compute_StepParts.P1186 (921ms)\ninfo: stderr:\nfrugal: finished, 70 commands, 1 process(es)\n\u2139 [1194/1197] Built Stress.Compute_StepParts (686ms)\ninfo: stderr:\nfrugal: finished, 1 commands, 1 process(es)\n\u2139 [1195/1197] Built Stress.Compute_StepTail (696ms)\ninfo: stderr:\nfrugal: finished, 4 commands, 1 process(es)\n\u2139 [1196/1197] Built Stress (683ms)\ninfo: stderr:\nfrugal: finished, 1 commands, 1 process(es)\nBuild completed successfully (1197 jobs).\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 14502,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   }
+  },
+  "solution_export": {
+   "seconds": 278.2,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "{\"compiled_modules_on_disk\": 3713, \"modules\": 2188, \"export_bytes\": 14038411579, \"compiled_bytes\": 10541833536, \"largest_export\": {\"module\": \"Init.Data.BitVec.Lemmas\", \"bytes\": 18817665}, \"peak_rss_bytes_of_any_exporter\": 456519680, \"seconds\": {\"reading_imports\": 0.2, \"exporting\": 277.8}, \"jobs\": 4}\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 13620,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   },
+   "detail": {
+    "compiled_modules_on_disk": 3713,
+    "modules": 2188,
+    "export_bytes": 14038411579,
+    "compiled_bytes": 10541833536,
+    "largest_export": {
+     "module": "Init.Data.BitVec.Lemmas",
+     "bytes": 18817665
+    },
+    "peak_rss_bytes_of_any_exporter": 456519680,
+    "seconds": {
+     "reading_imports": 0.2,
+     "exporting": 277.8
+    },
+    "jobs": 4
+   }
+  },
+  "solution_ingest": {
+   "seconds": 46.7,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": ",264869],[264869,265052],[265052,265235],[265235,265419],[265419,265602],[265602,265786],[265786,265969],[265969,266153],[266153,266336],[266336,266520],[266520,266703],[266703,266887],[266887,267070],[267070,267254],[267254,267437],[267437,267621],[267621,267804],[267804,267873],[267873,267873],[267873,267874],[267874,267874]],\"modules\":2188,\"names\":735575,\"quot_decls\":[793,794,795,796],\"special\":{\"Acc\":32339,\"Char\":399,\"Char.ofNat\":2670,\"List\":293,\"List.cons\":295,\"List.nil\":294,\"Nat\":102,\"Nat.succ\":104,\"Nat.zero\":103,\"String\":1716,\"String.mk\":36820,\"String.ofList\":2677,\"WellFounded\":32451}}\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 14844,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   },
+   "detail": {
+    "decl_lines": 267874,
+    "exprs": 315916497,
+    "bytes": 14038411579,
+    "modules": 2188
+   }
+  },
+  "solution_plan": {
+   "seconds": 0.1,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "211 chunks for 267874 declaration lines, 315916497 expression nodes\n  largest: chunk 46: 1499998 nodes in 744 declaration lines\n  largest: chunk 81: 1499997 nodes in 755 declaration lines\n  largest: chunk 1: 1499996 nodes in 10607 declaration lines\n  largest: chunk 59: 1499996 nodes in 755 declaration lines\n  largest: chunk 94: 1499990 nodes in 755 declaration lines\n",
+   "first_errors": []
+  },
+  "solution_check": {
+   "seconds": 3178.0,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": " 1064 copied 4138 assumed 4  103 MB  split 0.82s  kernel 2.6s 0.13 GB  tries 1  pieces 1\nchunk 209: ok  own 1064 copied 2702 assumed 4  85 MB  split 0.62s  kernel 2.1s 0.10 GB  tries 1  pieces 1\nchunk 210: ok  own 915 copied 1275 assumed 7  61 MB  split 0.45s  kernel 1.5s 0.08 GB  tries 1  pieces 1\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 12981,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   },
+   "detail": {
+    "chunks": 211,
+    "chunks_accepted": 211,
+    "tries": 211,
+    "pieces": 211,
+    "endings": {
+     "accepted": 211,
+     "refused": 0,
+     "stack": 0,
+     "memory": 0
+    },
+    "kernel_peak_rss_bytes": 1051832320,
+    "chunk_bytes": 94725037693,
+    "unresolved_references": [
+     0,
+     0,
+     58
+    ],
+    "unresolved_in_mutual_lists": [
+     "0621e2f4ca7c607556f6523867a6280bdf8e9805f141e432b0af1a8a872ce323",
+     "1608096a980555068465ceecceba3b50f74f8f4a996d10dddf8fe780834259fc",
+     "1cf7992d2724789d12cb9483af0f94185fde43dd2c76b9b4301937681e4ea738",
+     "1e0252602e68e5e07eb20ee1e7c7e8fc616e4069d5a59b9c19dc983a9bfb245e",
+     "2276ed8fb8632a3fc5c93147911313bdbe4fe2a155233cfcd67fb6726e3a7bad",
+     "2e6df210ceeffcffa1c6472918fd059c9d15a763ec7b07a330d3c65eb7ee0a47",
+     "3065e86b1b8a1b8195441768dc771b85e75a6281fe0e7de3dd4fcb9537282337",
+     "308e3b90020ab8251c05bec01950f4784f6be60b62eeda871a10adeb3aa334e4",
+     "30c6780bde02de5a09feb8c4807a952fa431bad41a5d666fac5cb6e4f60e52c2",
+     "39218a7723126b1846c83340909a83fa4593a7f21ec15e67320821d74e7b9719"
+    ]
+   }
+  },
+  "solution_join": {
+   "seconds": 2.5,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "\n  \"ctor\": 2090,\n  \"def\": 144042,\n  \"inductive\": 1345,\n  \"opaque\": 1330,\n  \"quot\": 4,\n  \"rec\": 1405,\n  \"thm\": 121150\n },\n \"axioms\": [\n  \"Classical.choice\",\n  \"Lean.ofReduceBool\",\n  \"Lean.ofReduceNat\",\n  \"Lean.trustCompiler\",\n  \"Quot.sound\",\n  \"propext\",\n  \"sorryAx\"\n ],\n \"assumed_statements_matched\": 15054,\n \"targets\": [\n  {\n   \"axioms\": [],\n   \"axioms_known\": true,\n   \"declarations_reached\": 165683,\n   \"kind\": \"thm\",\n   \"name\": \"Stress.compute\",\n   \"proved_in_chunk\": 210,\n   \"statement_fingerprint\": \"df76fde2dd19596d7671a276319239d655d29018a39bad57c42ea83e5f938783\"\n  }\n ]\n}\njoin: 2.5s, 117 MB\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 14565,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   },
+   "detail": {
+    "verdict": "accepted",
+    "reason": null,
+    "names": 271373,
+    "table_digest": "688dff4f19de9894731e6d3a0786bc968c035626cd06d5162a7bd96e0f60b5dc",
+    "targets": [
+     {
+      "axioms": [],
+      "axioms_known": true,
+      "declarations_reached": 165683,
+      "kind": "thm",
+      "name": "Stress.compute",
+      "proved_in_chunk": 210,
+      "statement_fingerprint": "df76fde2dd19596d7671a276319239d655d29018a39bad57c42ea83e5f938783"
+     }
+    ],
+    "kernel": {
+     "declarations_checked_in_all_chunks": 6996979,
+     "peak_rss_bytes_max": 1051832320,
+     "required": true,
+     "seconds_summed": 2366.080662663
+    }
+   }
+  },
+  "stepperlib_compile": {
+   "seconds": 5.2,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "info: stepperlib: no previous manifest, creating one from scratch\ninfo: toolchain not updated; already up-to-date\nwarning: stepper: ignoring missing manifest:\n  /home/runner/work/tengoku/tengoku/poc/splitcheck/stepper/lake-manifest.json\n\u2714 [8/10] Built Stepper:shared (197ms)\n\u2139 [9/10] Built Stress (4.8s)\ninfo: stderr:\nfrugal: finished, 1 commands, 1 process(es)\nBuild completed successfully (10 jobs).\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 14636,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   }
+  },
+  "stepperlib_export": {
+   "seconds": 42.7,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "{\"compiled_modules_on_disk\": 2523, \"modules\": 2359, \"export_bytes\": 903454008, \"compiled_bytes\": 1671641472, \"largest_export\": {\"module\": \"Init.Data.BitVec.Lemmas\", \"bytes\": 18817665}, \"peak_rss_bytes_of_any_exporter\": 456343552, \"seconds\": {\"reading_imports\": 0.2, \"exporting\": 42.4}, \"jobs\": 4}\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 13713,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   },
+   "detail": {
+    "compiled_modules_on_disk": 2523,
+    "modules": 2359,
+    "export_bytes": 903454008,
+    "compiled_bytes": 1671641472,
+    "largest_export": {
+     "module": "Init.Data.BitVec.Lemmas",
+     "bytes": 18817665
+    },
+    "peak_rss_bytes_of_any_exporter": 456343552,
+    "seconds": {
+     "reading_imports": 0.2,
+     "exporting": 42.4
+    },
+    "jobs": 4
+   }
+  },
+  "stepperlib_ingest": {
+   "seconds": 4.8,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "195898],[195898,195899],[195899,195899],[195899,195958],[195958,195977],[195977,195988],[195988,196024],[196024,196025],[196025,196025],[196025,196057],[196057,196320],[196320,196457],[196457,196528],[196528,196532],[196532,196564],[196564,196585],[196585,196585],[196585,196585],[196585,196627],[196627,197337],[197337,197337]],\"modules\":2359,\"names\":1231311,\"quot_decls\":[793,794,795,796],\"special\":{\"Acc\":32339,\"Char\":399,\"Char.ofNat\":2670,\"List\":293,\"List.cons\":295,\"List.nil\":294,\"Nat\":102,\"Nat.succ\":104,\"Nat.zero\":103,\"String\":1716,\"String.mk\":36820,\"String.ofList\":2677,\"WellFounded\":32451}}\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 14704,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   },
+   "detail": {
+    "decl_lines": 197337,
+    "exprs": 16318115,
+    "bytes": 903454008,
+    "modules": 2359
+   }
+  },
+  "stepperlib_plan": {
+   "seconds": 0.1,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "11 chunks for 197337 declaration lines, 16318115 expression nodes\n  largest: chunk 8: 1499999 nodes in 26549 declaration lines\n  largest: chunk 1: 1499996 nodes in 10607 declaration lines\n  largest: chunk 9: 1499979 nodes in 9295 declaration lines\n  largest: chunk 5: 1499967 nodes in 21574 declaration lines\n  largest: chunk 6: 1499966 nodes in 30844 declaration lines\n",
+   "first_errors": []
+  },
+  "stepperlib_check": {
+   "seconds": 59.1,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": " 17539 assumed 5725  138 MB  split 0.95s  kernel 6.2s 0.22 GB  tries 1  pieces 1\nchunk 9: ok  own 9295 copied 12917 assumed 1703  103 MB  split 0.66s  kernel 5.0s 0.17 GB  tries 1  pieces 1\nchunk 10: ok  own 17646 copied 27416 assumed 2710  140 MB  split 1.0s  kernel 5.1s 0.20 GB  tries 1  pieces 1\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 14505,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   },
+   "detail": {
+    "chunks": 11,
+    "chunks_accepted": 11,
+    "tries": 11,
+    "pieces": 11,
+    "endings": {
+     "accepted": 11,
+     "refused": 0,
+     "stack": 0,
+     "memory": 0
+    },
+    "kernel_peak_rss_bytes": 215822336,
+    "chunk_bytes": 1112238392,
+    "unresolved_references": [
+     0,
+     0,
+     475
+    ],
+    "unresolved_in_mutual_lists": [
+     "007fae10e41e9422e431d621ff566274ee8823a6ae8ae27278f8c711a9c98140",
+     "035baac606a60663b132b298f6cd36a93cb9a4117aded4d35ac71de18bfa9a69",
+     "06068e12065290cbb01c60463fa34553e46a3ec37a0ba9273438924a79ce7fe1",
+     "0621e2f4ca7c607556f6523867a6280bdf8e9805f141e432b0af1a8a872ce323",
+     "09b9654358c6d3a085e5ff638bed65c65a240b297b7a042e40ad5b377aa97281",
+     "0ca5a0cd9a6f1b829984c8f6bdcd9fabf3d71e3b1d820c41f049d0d998bbb45a",
+     "0d3dd1eff71f64571d6efa6d4936fbd9acbaff8837abc04a2b226c1357ca83db",
+     "0ecf1bb1b02de95e1bb1c3d43794401bf5907925cb0ec04d4f39a05248be1b8b",
+     "1579122c1c9a7adaefc10510bb0ae9934147127a28bb6dc9cdc7cf3351fc7111",
+     "1608096a980555068465ceecceba3b50f74f8f4a996d10dddf8fe780834259fc"
+    ]
+   }
+  },
+  "stepperlib_join": {
+   "seconds": 0.5,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 12649160704,
+   "tail": "{\n \"verdict\": \"accepted\",\n \"reason\": null,\n \"chunks\": 11,\n \"names\": 205232,\n \"table_digest\": \"83a4393316688cca390609de1125f62b541d0f4e09f830cef6b2bbd7f2383877\",\n \"classes\": {\n  \"axiom\": 7,\n  \"ctor\": 4806,\n  \"def\": 101498,\n  \"inductive\": 2945,\n  \"opaque\": 3026,\n  \"quot\": 4,\n  \"rec\": 3062,\n  \"thm\": 89884\n },\n \"axioms\": [\n  \"Classical.choice\",\n  \"Lean.ofReduceBool\",\n  \"Lean.ofReduceNat\",\n  \"Lean.trustCompiler\",\n  \"Quot.sound\",\n  \"propext\",\n  \"sorryAx\"\n ],\n \"assumed_statements_matched\": 26825,\n \"targets\": []\n}\njoin: 0.5s, 86 MB\n",
+   "first_errors": [],
+   "memguard": {
+    "min_headroom_mb": 14701,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   },
+   "detail": {
+    "verdict": "accepted",
+    "reason": null,
+    "names": 205232,
+    "table_digest": "83a4393316688cca390609de1125f62b541d0f4e09f830cef6b2bbd7f2383877",
+    "targets": [],
+    "kernel": {
+     "declarations_checked_in_all_chunks": 344704,
+     "peak_rss_bytes_max": 215822336,
+     "required": true,
+     "seconds_summed": 50.53122155100001
+    }
+   }
+  },
+  "compare": {
+   "seconds": 0.1,
+   "exit": 0,
+   "timed_out": false,
+   "tail": "{\n  \"challenge_names\": 65592,\n  \"format\": \"splitcheck-compare/1\",\n  \"identical_definitions\": 20030,\n  \"identical_statements\": 45561,\n  \"problem_count\": 0,\n  \"problems\": [],\n  \"solution_names\": 271373,\n  \"targets\": [\n    {\n      \"name\": \"Stress.compute\",\n      \"proved_with_challenge_statement\": true,\n      \"statement_fingerprint\": \"df76fde2dd19596d7671a276319239d655d29018a39bad57c42ea83e5f938783\"\n    }\n  ],\n  \"verdict\": \"accepted\"\n}\n",
+   "detail": {
+    "verdict": "accepted",
+    "reason": null,
+    "problem_count": 0
+   }
+  }
+ },
+ "compiled_by": "stepper_rung",
+ "editor_index_skipped": true,
+ "routed": "automatic",
+ "first_route": {
+  "compiled_by": "kernel_off",
+  "lean_kernel_skipped": true,
+  "swap_gb": null,
+  "route": {
+   "stepper_wanted": true,
+   "why": "out of room (endings {'accepted': 8, 'memory': 10}, timed out False) with 1 proof(s) by kernel computation"
+  },
+  "stopped_at": "check",
+  "check_first_try": {
+   "seconds": 2053.3,
+   "exit": 1,
+   "timed_out": false
+  },
+  "stages": {
+   "generate": {
+    "seconds": 0.0,
+    "exit": null,
+    "timed_out": null
+   },
+   "compile_frugal": {
+    "seconds": 62.9,
+    "exit": -15,
+    "timed_out": false
+   },
+   "compile": {
+    "seconds": 0.8,
+    "exit": 0,
+    "timed_out": false
+   },
+   "export": {
+    "seconds": 16.0,
+    "exit": 0,
+    "timed_out": false
+   },
+   "ingest": {
+    "seconds": 1.4,
+    "exit": 0,
+    "timed_out": false
+   }
+  },
+  "total_seconds": 2134.4
+ },
+ "source": {
+  "shape": "compute",
+  "size": 24,
+  "modules": 1,
+  "source_bytes": 506,
+  "targets": [
+   "Stress.compute"
+  ],
+  "source_sha256": "2f7d911d8ba04abd0f62efaacf3fda7896b0737f0a445355f4e50ee962b078f4",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "cut_at_files": false,
+  "expect": {
+   "verdict": "accepted"
+  }
+ },
+ "stepper_mode": "emit",
+ "lean_kernel_skipped": false,
+ "stepper_rung": {
+  "challenge": {
+   "kernel_checked": false,
+   "source_sha256": "2f7d911d8ba04abd0f62efaacf3fda7896b0737f0a445355f4e50ee962b078f4",
+   "source_is_generated": true,
+   "compiled_by": "kernel_off",
+   "lean_kernel_skipped": true,
+   "join_ok": true,
+   "verdict": "accepted",
+   "reason": null,
+   "table_digest": "ed630200c32064abd7144d2c4d3680011dc2ce09de8aea564b26f79e45a336c7",
+   "names": 65592,
+   "axioms": [
+    "Classical.choice",
+    "Lean.ofReduceBool",
+    "Lean.ofReduceNat",
+    "Lean.trustCompiler",
+    "Quot.sound",
+    "propext",
+    "sorryAx"
+   ],
+   "closed_by": "reference check",
+   "kernel_required": false,
+   "targets": [
+    {
+     "axioms": [],
+     "axioms_known": true,
+     "declarations_reached": 70,
+     "kind": "thm",
+     "name": "Stress.compute",
+     "proved_in_chunk": 4,
+     "statement_fingerprint": "df76fde2dd19596d7671a276319239d655d29018a39bad57c42ea83e5f938783"
+    }
+   ]
+  },
+  "solution": {
+   "kernel_checked": true,
+   "mode": "emit",
+   "modules_edited": [
+    "Stress",
+    "Stress.Compute"
+   ],
+   "modules_added": [
+    "Stress.Compute_StepTail"
+   ],
+   "emit": [
+    {
+     "module": "Stress.Compute",
+     "tail_module": "Stress.Compute_StepTail",
+     "parts_module": "Stress.Compute_StepParts",
+     "theorem": "Stress.compute",
+     "statement": "U.even (U.pow2 24) = true",
+     "context": [
+      "namespace Stress"
+     ],
+     "attached": [
+      "set_option maxHeartbeats 0 in"
+     ],
+     "importers": [
+      "Stress"
+     ]
+    }
+   ],
+   "source_sha256": "f5cf578844b787d44b6c3ba665a6cbf8bcd915353bc82c33ddccf5f1aa3c7146",
+   "compiled_by": "frugal",
+   "lean_kernel_skipped": false,
+   "join_ok": true,
+   "verdict": "accepted",
+   "reason": null,
+   "table_digest": "688dff4f19de9894731e6d3a0786bc968c035626cd06d5162a7bd96e0f60b5dc",
+   "names": 271373,
+   "axioms": [
+    "Classical.choice",
+    "Lean.ofReduceBool",
+    "Lean.ofReduceNat",
+    "Lean.trustCompiler",
+    "Quot.sound",
+    "propext",
+    "sorryAx"
+   ],
+   "closed_by": "kernel",
+   "kernel_required": true,
+   "targets": [
+    {
+     "axioms": [],
+     "axioms_known": true,
+     "declarations_reached": 165683,
+     "kind": "thm",
+     "name": "Stress.compute",
+     "proved_in_chunk": 210,
+     "statement_fingerprint": "df76fde2dd19596d7671a276319239d655d29018a39bad57c42ea83e5f938783"
+    }
+   ],
+   "check": {
+    "chunks": 211,
+    "chunks_accepted": 211,
+    "tries": 211,
+    "pieces": 211,
+    "endings": {
+     "accepted": 211,
+     "refused": 0,
+     "stack": 0,
+     "memory": 0
+    },
+    "kernel_peak_rss_bytes": 1051832320,
+    "chunk_bytes": 94725037693,
+    "unresolved_references": [
+     0,
+     0,
+     58
+    ],
+    "unresolved_in_mutual_lists": [
+     "0621e2f4ca7c607556f6523867a6280bdf8e9805f141e432b0af1a8a872ce323",
+     "1608096a980555068465ceecceba3b50f74f8f4a996d10dddf8fe780834259fc",
+     "1cf7992d2724789d12cb9483af0f94185fde43dd2c76b9b4301937681e4ea738",
+     "1e0252602e68e5e07eb20ee1e7c7e8fc616e4069d5a59b9c19dc983a9bfb245e",
+     "2276ed8fb8632a3fc5c93147911313bdbe4fe2a155233cfcd67fb6726e3a7bad",
+     "2e6df210ceeffcffa1c6472918fd059c9d15a763ec7b07a330d3c65eb7ee0a47",
+     "3065e86b1b8a1b8195441768dc771b85e75a6281fe0e7de3dd4fcb9537282337",
+     "308e3b90020ab8251c05bec01950f4784f6be60b62eeda871a10adeb3aa334e4",
+     "30c6780bde02de5a09feb8c4807a952fa431bad41a5d666fac5cb6e4f60e52c2",
+     "39218a7723126b1846c83340909a83fa4593a7f21ec15e67320821d74e7b9719"
+    ]
+   }
+  },
+  "library": {
+   "kernel_checked": true,
+   "compiled_by": "frugal",
+   "join_ok": true,
+   "verdict": "accepted",
+   "reason": null,
+   "table_digest": "83a4393316688cca390609de1125f62b541d0f4e09f830cef6b2bbd7f2383877",
+   "names": 205232,
+   "axioms": [
+    "Classical.choice",
+    "Lean.ofReduceBool",
+    "Lean.ofReduceNat",
+    "Lean.trustCompiler",
+    "Quot.sound",
+    "propext",
+    "sorryAx"
+   ],
+   "closed_by": "kernel",
+   "kernel_required": true,
+   "targets": []
+  },
+  "compare": {
+   "exit": 0,
+   "challenge_names": 65592,
+   "solution_names": 271373,
+   "identical_definitions": 20030,
+   "identical_statements": 45561,
+   "targets": [
+    {
+     "name": "Stress.compute",
+     "proved_with_challenge_statement": true,
+     "statement_fingerprint": "df76fde2dd19596d7671a276319239d655d29018a39bad57c42ea83e5f938783"
+    }
+   ],
+   "problem_count": 0,
+   "solution_closed_over_challenge": null,
+   "problems": [],
+   "verdict": "accepted",
+   "reason": null
+  },
+  "seconds": {
+   "challenge": 24.0,
+   "solution": 5992.5,
+   "stepperlib": 112.4,
+   "compare": 0.1,
+   "generate": 0.0
+  },
+  "pass": true,
+  "why_not": []
+ },
+ "total_seconds": 8263.4
+}
