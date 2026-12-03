@@ -111,7 +111,9 @@ def gather(sources, dest):
             name = os.path.basename(header)[: -len(".json")]
             if name.endswith(".kernel") or accepted(os.path.join(rdir, name)) or not accepted(header[: -len(".json")]):
                 continue
-            for ext in (".json", ".bin"):
+            for ext in (".json", ".bin", ".uses.bin"):
+                if ext == ".uses.bin" and not os.path.exists(header[: -len(".json")] + ext):
+                    continue  # a receipt from before uses lists: its targets' axioms are reported unknown
                 shutil.copy(header[: -len(".json")] + ext, os.path.join(rdir, name + ext))
         parts_files += glob.glob(os.path.join(src, "receipts", "*.parts"))
     for pf in parts_files:  # a chunk cut into pieces counts only if every piece made it
@@ -357,6 +359,8 @@ def join(args):
         cmd += ["--targets", args.targets]
     if not need_kernel:
         cmd += ["--no-kernel"]  # a challenge table: its report says "kernel": {"required": false}
+    if args.require_target_axioms:
+        cmd += ["--require-target-axioms"]  # refuse a target whose axioms cannot be traced (sorryAx is refused anyway)
     code, out, secs, rss = run(cmd + prefixes)
     r = json.loads(out)
     print(json.dumps({k: r[k] for k in ("verdict", "reason", "chunks", "names", "table_digest", "classes", "axioms", "assumed_statements_matched", "targets")}, indent=1))
@@ -398,6 +402,7 @@ def main():
     j = sub.choices["join"]
     j.add_argument("--permitted", default="propext,Classical.choice,Quot.sound")
     j.add_argument("--targets")
+    j.add_argument("--require-target-axioms", action="store_true", help="refuse a target whose axioms cannot be traced (a receipt without a uses list)")
     j.add_argument("--no-kernel", action="store_true", help="join receipts that carry no kernel verdict (`bookkeeper join --no-kernel`): a challenge table, never a verdict")
     args = ap.parse_args()
     {"plan": plan, "chunks": chunks, "join": join, "bisect": bisect}[args.cmd](args)

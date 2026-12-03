@@ -106,6 +106,15 @@ def files_spin(n):
     return {"Spin": src}, ["Spin"], ["Stress.spun"]
 
 
+def files_sorrydep(n):
+    """NOT a good library: a negative test of per-target axioms. `helper` is `sorry` in module A; module B proves
+    `n` theorems from it and the target `Stress.target`, so the target reaches `sorryAx` only through another
+    chunk (with one chunk per module). The join must refuse the target."""
+    a = "namespace Stress\ntheorem helper : 2 + 2 = 4 := sorry\nend Stress\n"
+    b = ("import Stress.A\nnamespace Stress\n" + "".join(f"theorem t{i} : 2 + 2 = 4 := helper\n" for i in range(n))
+         + "theorem target : 4 = 2 + 2 := helper.symm\nend Stress\n")
+    return {"A": a, "B": b}, ["B"], ["Stress.target"]
+
 STEPPED = "import Stepper\nset_option stepper.enable true\n"
 
 

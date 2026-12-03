@@ -5,10 +5,11 @@
     "levels": [],
     "cases": [],
     "experiments": [
-      "compute:16",
-      "compute:24"
+      "sorrydep:3",
+      "chain:1000",
+      "compute:16"
     ],
-    "stepper_rung": true,
+    "stepper_rung": false,
     "stepper_mode": "emit"
   },
   "relay": {

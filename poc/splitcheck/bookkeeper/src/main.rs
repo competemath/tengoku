@@ -15,6 +15,8 @@
 //!              * every other declaration either is new or is identical to what the table already
 //!                has under that name.
 //!            Nothing is ever taken on the splitter's word: a wrong split can only be refused.
+//!            It also follows, from each target, what each declaration uses (receipts list it per chunk)
+//!            down to the permitted axioms the target rests on, and refuses a target resting on `sorryAx`.
 //!   compare  Checks that a "solution" table proves the statements of a "challenge" table: every
 //!            definition the challenge's statements rest on is identical in both, and each target is
 //!            a proven theorem with the same statement. With --solution-closed-over-challenge it also
@@ -379,7 +381,14 @@ struct Chunk {
     /// mutual block: names only, which the kernel does not use to check or reduce anything). A chunk is closed
     /// when each name of roles 0 and 1 is also declared in it (`seen`); role 2 is reported, not required.
     refs: [HashSet<Fp>; 3],
+    /// Per expression: the constant it names (`const`, or a projection's structure), or NONE; and its children.
+    /// Used only to list, per declaration, the declarations of this chunk it uses (`uses`, for axiom tracking).
+    ex: Vec<(u32, [u32; 3])>,
+    /// Per entry (same order as `entries`): the expressions it consists of (type, value, recursor rules).
+    roots: Vec<Vec<u32>>,
 }
+
+const NONE: u32 = u32::MAX;
 
 fn parse_uint(b: &[u8], pos: &mut usize) -> Option<u64> {
     let start = *pos;
@@ -436,7 +445,54 @@ impl Chunk {
             meta: None,
             watch: HashSet::new(),
             refs: [HashSet::new(), HashSet::new(), HashSet::new()],
+            ex: Vec::new(),
+            roots: Vec::new(),
         }
+    }
+    fn push_e(&mut self, h: Fp, c: u32, kids: [u32; 3]) {
+        self.exprs.push(h);
+        self.ex.push((c, kids));
+    }
+    /// For every entry, the entries of this chunk whose names its expressions mention (sorted, without repeats).
+    /// One depth-first walk per entry over the shared expression graph, with stamps instead of fresh sets.
+    fn uses(&self) -> Vec<Vec<u32>> {
+        let mut at: HashMap<Fp, u32> = HashMap::with_capacity(self.entries.len());
+        for (i, (nh, _, _)) in self.entries.iter().enumerate() {
+            at.insert(*nh, i as u32);
+        }
+        let name_entry: Vec<u32> = self.names.iter().map(|h| at.get(h).copied().unwrap_or(NONE)).collect();
+        let mut mark = vec![0u32; self.ex.len()];
+        let mut emark = vec![0u32; self.entries.len()];
+        let mut out = Vec::with_capacity(self.entries.len());
+        let mut stack: Vec<u32> = Vec::new();
+        for (i, roots) in self.roots.iter().enumerate() {
+            let stamp = i as u32 + 1;
+            let mut mine: Vec<u32> = Vec::new();
+            stack.extend(roots.iter().copied());
+            while let Some(e) = stack.pop() {
+                let e = e as usize;
+                if mark[e] == stamp {
+                    continue;
+                }
+                mark[e] = stamp;
+                let (c, kids) = self.ex[e];
+                if c != NONE {
+                    let j = name_entry[c as usize];
+                    if j != NONE && emark[j as usize] != stamp {
+                        emark[j as usize] = stamp;
+                        mine.push(j);
+                    }
+                }
+                for k in kids {
+                    if k != NONE {
+                        stack.push(k);
+                    }
+                }
+            }
+            mine.sort_unstable();
+            out.push(mine);
+        }
+        out
     }
     fn refer(&mut self, role: usize, names: &[u32]) {
         for i in names {
@@ -478,12 +534,13 @@ impl Chunk {
     fn stmt(&self, name: u32, lps: &[u32], ty: u32) -> Fp {
         Hs::new(0x40).fp(self.n(name)).fps(&self.ns(lps)).fp(self.e(ty)).fin()
     }
-    fn entry(&mut self, name: u32, class: u8, fp: Fp) {
+    fn entry(&mut self, name: u32, class: u8, fp: Fp, roots: Vec<u32>) {
         let nh = *self.n(name);
         if !self.seen.insert(nh) {
             self.bad("a name is declared twice in this chunk");
         }
         self.entries.push((nh, class, fp));
+        self.roots.push(roots);
     }
 
     fn line(&mut self, b: &[u8]) {
@@ -493,7 +550,7 @@ impl Chunk {
                 self.bad("expr index out of sequence");
             }
             let h = Hs::new(0x23).fp(self.e(f)).fp(self.e(arg)).fin();
-            self.exprs.push(h);
+            self.push_e(h, NONE, [f, arg, NONE]);
             return;
         }
         let l: Line = match serde_json::from_slice(b) {
@@ -549,18 +606,18 @@ impl Chunk {
             let h = Hs::new(0x14).fp(self.n(a)).fin();
             self.levels.push(h);
         } else if let Some(i) = l.bvar {
-            self.exprs.push(Hs::new(0x20).u(i).fin());
+            self.push_e(Hs::new(0x20).u(i).fin(), NONE, [NONE; 3]);
         } else if let Some(a) = l.sort {
             let h = Hs::new(0x21).fp(self.l(a)).fin();
-            self.exprs.push(h);
+            self.push_e(h, NONE, [NONE; 3]);
         } else if let Some(c) = l.cnst {
             let us: Vec<Fp> = c.us.iter().map(|i| *self.l(*i)).collect();
             let h = Hs::new(0x22).fp(self.n(c.name)).fps(&us).fin();
-            self.exprs.push(h);
+            self.push_e(h, c.name, [NONE; 3]);
             self.refer(0, &[c.name]);
         } else if let Some(a) = l.app {
             let h = Hs::new(0x23).fp(self.e(a.f)).fp(self.e(a.arg)).fin();
-            self.exprs.push(h);
+            self.push_e(h, NONE, [a.f, a.arg, NONE]);
         // Bound-variable names, binder kinds and the `nondep` hint are NOT part of a fingerprint. No kernel
         // looks at them, and lean4export itself does not fix them: it prints one expression for all that
         // differ only in these (Lean's `==` on expressions ignores them), so which names a file shows depends
@@ -568,26 +625,26 @@ impl Chunk {
         } else if let Some(x) = l.lam {
             let _ = (self.n(x.name), x.bi);
             let h = Hs::new(0x24).fp(self.e(x.ty)).fp(self.e(x.body)).fin();
-            self.exprs.push(h);
+            self.push_e(h, NONE, [x.ty, x.body, NONE]);
         } else if let Some(x) = l.forall_e {
             let _ = (self.n(x.name), x.bi);
             let h = Hs::new(0x25).fp(self.e(x.ty)).fp(self.e(x.body)).fin();
-            self.exprs.push(h);
+            self.push_e(h, NONE, [x.ty, x.body, NONE]);
         } else if let Some(x) = l.let_e {
             let _ = (self.n(x.name), x.nondep);
             let h = Hs::new(0x26).fp(self.e(x.ty)).fp(self.e(x.value)).fp(self.e(x.body)).fin();
-            self.exprs.push(h);
+            self.push_e(h, NONE, [x.ty, x.value, x.body]);
         } else if let Some(x) = l.proj {
             let h = Hs::new(0x27).fp(self.n(x.type_name)).u(x.idx).fp(self.e(x.st)).fin();
-            self.exprs.push(h);
+            self.push_e(h, x.type_name, [x.st, NONE, NONE]);
             self.refer(0, &[x.type_name]);
         } else if let Some(s) = l.nat_val {
-            self.exprs.push(Hs::new(0x28).s(&s).fin());
+            self.push_e(Hs::new(0x28).s(&s).fin(), NONE, [NONE; 3]);
         } else if let Some(s) = l.str_val {
-            self.exprs.push(Hs::new(0x29).s(&s).fin());
+            self.push_e(Hs::new(0x29).s(&s).fin(), NONE, [NONE; 3]);
         } else if let Some(m) = l.mdata {
             let h = Hs::new(0x2a).fp(self.e(m.expr)).s(&m.data.to_string()).fin();
-            self.exprs.push(h);
+            self.push_e(h, NONE, [m.expr, NONE, NONE]);
         } else if let Some(m) = l.meta {
             if self.meta.is_some() || self.line_no != 1 {
                 self.bad("the meta line must come first, once");
@@ -598,14 +655,14 @@ impl Chunk {
                 self.bad("unsafe axiom");
             }
             let fp = self.stmt(d.name, &d.lps, d.ty);
-            self.entry(d.name, C_AXIOM, fp);
+            self.entry(d.name, C_AXIOM, fp, vec![d.ty]);
         } else if let Some(d) = l.thm {
             // A theorem's identity is its statement: the kernel has checked the proof, and any proof will do.
             let _ = (self.e(d.value), self.ns(&d.all));
             self.refer(2, &d.all);
             self.note(d.name, "thm", &d.lps, d.ty, Some(d.value), String::new());
             let fp = self.stmt(d.name, &d.lps, d.ty);
-            self.entry(d.name, C_THM, fp);
+            self.entry(d.name, C_THM, fp, vec![d.ty, d.value]);
         } else if let Some(d) = l.def {
             self.note(d.name, "def", &d.lps, d.ty, Some(d.value), format!("hints {} safety {} all {:?}", d.hints, d.safety, self.ns(&d.all).iter().map(|f| hex(&f[..6])).collect::<Vec<_>>()));
             let fp = Hs::new(0x41)
@@ -615,15 +672,15 @@ impl Chunk {
                 .s(&d.safety)
                 .fps(&self.ns(&d.all))
                 .fin();
-            self.entry(d.name, C_DEF, fp);
+            self.entry(d.name, C_DEF, fp, vec![d.ty, d.value]);
             self.refer(2, &d.all);
         } else if let Some(d) = l.opaque {
             let fp = Hs::new(0x42).fp(&self.stmt(d.name, &d.lps, d.ty)).fp(self.e(d.value)).u(d.is_unsafe as u64).fps(&self.ns(&d.all)).fin();
-            self.entry(d.name, C_OPAQUE, fp);
+            self.entry(d.name, C_OPAQUE, fp, vec![d.ty, d.value]);
             self.refer(2, &d.all);
         } else if let Some(d) = l.quot {
             let fp = Hs::new(0x43).fp(&self.stmt(d.name, &d.lps, d.ty)).s(&d.kind).fin();
-            self.entry(d.name, C_QUOT, fp);
+            self.entry(d.name, C_QUOT, fp, vec![d.ty]);
         } else if let Some(d) = l.inductive {
             // One fingerprint for the whole block; each member is that fingerprint plus its position.
             let mut parts: Vec<Fp> = Vec::new();
@@ -686,13 +743,14 @@ impl Chunk {
             let block = Hs::new(0x44).u(d.types.len() as u64).u(d.ctors.len() as u64).u(d.recs.len() as u64).fps(&parts).fin();
             let member = |class: u8, i: usize| Hs::new(0x48).fp(&block).u(class as u64).u(i as u64).fin();
             for (i, t) in d.types.iter().enumerate() {
-                self.entry(t.name, C_IND, member(C_IND, i));
+                self.entry(t.name, C_IND, member(C_IND, i), vec![t.ty]);
             }
             for (i, c) in d.ctors.iter().enumerate() {
-                self.entry(c.name, C_CTOR, member(C_CTOR, i));
+                self.entry(c.name, C_CTOR, member(C_CTOR, i), vec![c.ty]);
             }
             for (i, r) in d.recs.iter().enumerate() {
-                self.entry(r.name, C_REC, member(C_REC, i));
+                let roots: Vec<u32> = std::iter::once(r.ty).chain(r.rules.iter().map(|x| x.rhs)).collect();
+                self.entry(r.name, C_REC, member(C_REC, i), roots);
             }
         }
     }
@@ -820,6 +878,25 @@ fn receipt(chunk_path: &str, out_prefix: &str, nanoda: Option<String>, threads: 
     }
     w.flush()?;
     let classes: serde_json::Map<String, Value> = (1..9).map(|i| (CLASS_NAMES[i].to_string(), json!(counts[i]))).collect();
+    // What each declaration uses, for `join`'s per-target axioms: entry i -> entries of this chunk (u32 count, then
+    // u32 indices into this chunk's entries, little-endian), in a file bound to this receipt by its digest.
+    let t_uses = Instant::now();
+    let uses = c.uses();
+    let mut uses_hasher = blake3::Hasher::new();
+    let mut uw = BufWriter::new(File::create(format!("{}.uses.bin", out_prefix))?);
+    let mut uses_total = 0u64;
+    for u in &uses {
+        let n = (u.len() as u32).to_le_bytes();
+        uw.write_all(&n)?;
+        uses_hasher.update(&n);
+        for j in u {
+            let b = j.to_le_bytes();
+            uw.write_all(&b)?;
+            uses_hasher.update(&b);
+        }
+        uses_total += u.len() as u64;
+    }
+    uw.flush()?;
     let un: Vec<Vec<Fp>> = (0..3).map(|r| c.unresolved(r)).collect();
     let required: Vec<&Fp> = un[0].iter().chain(un[1].iter()).collect();
     let first = |v: &[Fp]| v.iter().take(10).map(|h| hex(h)).collect::<Vec<_>>();
@@ -838,6 +915,7 @@ fn receipt(chunk_path: &str, out_prefix: &str, nanoda: Option<String>, threads: 
             "unresolved_by_role": {"expressions": first(&un[0]), "inductive_blocks": first(&un[1]), "mutual_lists": first(&un[2])},
             "unresolved_counts": [un[0].len(), un[1].len(), un[2].len()],
         },
+        "uses": {"entries": uses.len(), "links": uses_total, "blake3": hex(uses_hasher.finalize().as_bytes()), "seconds": t_uses.elapsed().as_secs_f64()},
         "bookkeeper": {"hash_seconds": hash_secs, "peak_rss_bytes": max_rss(libc::RUSAGE_SELF)},
     });
     std::fs::write(format!("{}.json", out_prefix), serde_json::to_string_pretty(&header)?)?;
@@ -858,7 +936,15 @@ fn read_entries(path: &str, row: usize) -> Vec<u8> {
     b
 }
 
-fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str, targets: &[String], need_kernel: bool) -> io::Result<()> {
+/// Per-target axioms (`refuse_for_targets`, `require_target_axioms`): every receipt also lists, per entry, the
+/// entries of its chunk that the entry's expressions mention (`<prefix>.uses.bin`, bound by digest). join keeps,
+/// for each name, the list of its HOME entry (the chunk where it entered the table), translated to names. From a
+/// target it walks these lists; a stub (an axiom standing for a theorem proved earlier) is followed into the
+/// theorem's own home, and a repeated definition into its first, identical copy. The permitted axioms reached
+/// are the target's axioms; a target that reaches one of `refuse_for_targets` (default `sorryAx`) is refused.
+/// If some entry on the way has no list (a receipt from before this existed), the target's axioms are unknown:
+/// reported as such, and refused only with `require_target_axioms`.
+fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str, targets: &[String], need_kernel: bool, refuse_for_targets: &[String], require_target_axioms: bool) -> io::Result<()> {
     let permitted_h: HashMap<Fp, String> = permitted.iter().map(|n| (name_hash_of(n), n.clone())).collect();
     let mut table: HashMap<Fp, (u8, Fp, u32)> = HashMap::new();
     let mut reason: Option<String> = None;
@@ -866,6 +952,11 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
     let mut axioms_used: Vec<String> = Vec::new();
     let mut chunk_hashes: Vec<String> = Vec::new();
     let mut unbound = 0u64;
+    // per-target axioms: global ids of names, and the uses list of each name's home entry (by global id)
+    let mut gid: HashMap<Fp, u32> = HashMap::new();
+    let mut gname: Vec<Fp> = Vec::new();
+    let mut adj: Vec<Option<Vec<u32>>> = Vec::new();
+    let mut chunks_without_uses = 0u64;
 
     'chunks: for (ci, prefix) in prefixes.iter().enumerate() {
         let ci = ci as u32;
@@ -908,10 +999,65 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
         bytes_total += header["chunk"]["bytes"].as_u64().unwrap_or(0);
         chunk_hashes.push(header["chunk"]["blake3"].as_str().unwrap_or("").to_string());
 
+        // What each entry of this chunk uses (entries of this chunk), if the receipt recorded it.
+        let n_entries = rows.len() / ENTRY;
+        let uses: Option<Vec<Vec<u32>>> = match header["uses"]["blake3"].as_str() {
+            None => {
+                chunks_without_uses += 1;
+                None
+            }
+            Some(want) => {
+                // a missing file only makes the targets' axioms unknown; a different one is refused
+                let b = match std::fs::read(format!("{}.uses.bin", prefix)) {
+                    Ok(b) => b,
+                    Err(_) => Vec::new(),
+                };
+                if b.is_empty() && n_entries > 0 {
+                    chunks_without_uses += 1;
+                    None
+                } else {
+                if hex(blake3::hash(&b).as_bytes()) != want {
+                    reason = Some(format!("chunk {}: the uses file is not the one this receipt was written with", ci));
+                    break;
+                }
+                let mut v: Vec<Vec<u32>> = Vec::with_capacity(n_entries);
+                let mut p = 0usize;
+                let rd = |p: &mut usize| -> Option<u32> {
+                    let x = b.get(*p..*p + 4)?;
+                    *p += 4;
+                    Some(u32::from_le_bytes(x.try_into().unwrap()))
+                };
+                let mut bad = false;
+                for _ in 0..n_entries {
+                    let Some(n) = rd(&mut p) else { bad = true; break };
+                    let mut u = Vec::with_capacity(n.min(1 << 20) as usize);
+                    for _ in 0..n {
+                        match rd(&mut p) {
+                            Some(j) if (j as usize) < n_entries => u.push(j),
+                            _ => {
+                                bad = true;
+                                break;
+                            }
+                        }
+                    }
+                    if bad {
+                        break;
+                    }
+                    v.push(u);
+                }
+                if bad || p != b.len() {
+                    reason = Some(format!("chunk {}: malformed uses file", ci));
+                    break;
+                }
+                Some(v)
+                }
+            }
+        };
+
         // Decide on the whole chunk before letting any of it into the table.
-        let mut fresh: Vec<(Fp, u8, Fp)> = Vec::new();
+        let mut fresh: Vec<(Fp, u8, Fp, usize)> = Vec::new();
         let mut in_chunk: HashSet<Fp> = HashSet::new();
-        for r in rows.chunks(ENTRY) {
+        for (li, r) in rows.chunks(ENTRY).enumerate() {
             let name: Fp = r[0..32].try_into().unwrap();
             let class = r[32];
             let fp: Fp = r[33..65].try_into().unwrap();
@@ -945,7 +1091,7 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
                 _ => Err(format!("unknown class {}", class)),
             };
             match verdict {
-                Ok(true) => fresh.push((name, class, fp)),
+                Ok(true) => fresh.push((name, class, fp, li)),
                 Ok(false) => {}
                 Err(why) => {
                     reason = Some(format!("chunk {}: {} (name hash {})", ci, why, hex(&name[..8])));
@@ -953,11 +1099,26 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
                 }
             }
         }
-        for (name, class, fp) in fresh {
+        let mut id_of = |h: &Fp, gid: &mut HashMap<Fp, u32>, gname: &mut Vec<Fp>, adj: &mut Vec<Option<Vec<u32>>>| -> u32 {
+            *gid.entry(*h).or_insert_with(|| {
+                gname.push(*h);
+                adj.push(None);
+                (gname.len() - 1) as u32
+            })
+        };
+        for (name, class, fp, li) in fresh {
             if class == C_AXIOM {
                 axioms_used.push(permitted_h[&name].clone());
             }
             table.insert(name, (class, fp, ci));
+            if let Some(u) = &uses {
+                let g = id_of(&name, &mut gid, &mut gname, &mut adj);
+                let list: Vec<u32> = u[li].iter().map(|j| {
+                    let h: Fp = rows[*j as usize * ENTRY..*j as usize * ENTRY + 32].try_into().unwrap();
+                    id_of(&h, &mut gid, &mut gname, &mut adj)
+                }).collect();
+                adj[g as usize] = Some(list);
+            }
         }
     }
 
@@ -982,11 +1143,46 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
     let table_digest = hex(&digest.fin());
     let mut target_rows = Vec::new();
     let mut targets_ok = true;
+    let mut target_problems: Vec<String> = Vec::new();
     for t in targets {
         match table.get(&name_hash_of(t)) {
             Some((class, fp, home)) => {
                 targets_ok &= *class == C_THM;
-                target_rows.push(json!({"name": t, "kind": CLASS_NAMES[*class as usize], "statement_fingerprint": hex(fp), "proved_in_chunk": home}));
+                // the axioms this target rests on, through everything it uses (see above)
+                let (mut axs, mut known, mut seen_n) = (std::collections::BTreeSet::<String>::new(), true, 0u64);
+                let mut visited: HashSet<u32> = HashSet::new();
+                let mut stack: Vec<u32> = gid.get(&name_hash_of(t)).copied().into_iter().collect();
+                if stack.is_empty() {
+                    known = false;
+                }
+                while let Some(g) = stack.pop() {
+                    if !visited.insert(g) {
+                        continue;
+                    }
+                    seen_n += 1;
+                    let h = gname[g as usize];
+                    match table.get(&h) {
+                        Some((C_AXIOM, _, _)) => {
+                            axs.insert(permitted_h.get(&h).cloned().unwrap_or_else(|| hex(&h[..8])));
+                        }
+                        Some(_) => match &adj[g as usize] {
+                            Some(v) => stack.extend(v.iter().copied()),
+                            None => known = false,
+                        },
+                        None => known = false,
+                    }
+                }
+                let refused: Vec<&String> = refuse_for_targets.iter().filter(|a| axs.contains(*a)).collect();
+                if !refused.is_empty() {
+                    targets_ok = false;
+                    target_problems.push(format!("target {} depends on {:?}", t, refused));
+                }
+                if !known && require_target_axioms {
+                    targets_ok = false;
+                    target_problems.push(format!("target {}: its axioms are unknown (a receipt without a uses list)", t));
+                }
+                target_rows.push(json!({"name": t, "kind": CLASS_NAMES[*class as usize], "statement_fingerprint": hex(fp), "proved_in_chunk": home,
+                                        "axioms": if known { json!(axs) } else { Value::Null }, "axioms_known": known, "declarations_reached": seen_n}));
             }
             None => {
                 targets_ok = false;
@@ -1004,7 +1200,8 @@ fn join(prefixes: &[String], permitted: &[String], out: &str, report_path: &str,
     let report = json!({
         "format": "splitcheck-table/1",
         "verdict": if accepted { "accepted" } else { "rejected" },
-        "reason": reason.or(if targets_ok { None } else { Some("a target is missing or is not a proven theorem".to_string()) }),
+        "reason": reason.or(if targets_ok { None } else if !target_problems.is_empty() { Some(target_problems.join("; ")) } else { Some("a target is missing or is not a proven theorem".to_string()) }),
+        "target_axioms": {"refused_for_targets": refuse_for_targets, "required": require_target_axioms, "chunks_without_uses": chunks_without_uses},
         "chunks": prefixes.len(), "chunks_digest": hex(all.finalize().as_bytes()),
         "names": table.len(), "table_digest": table_digest, "classes": classes,
         "axioms": axioms_used, "permitted_axioms": permitted,
@@ -1188,7 +1385,7 @@ fn positional(args: &[String], flags_with_value: &[&str], bare_flags: &[&str]) -
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let usage = "usage:\n  bookkeeper receipt <chunk.ndjson> --out <prefix> [--nanoda <bin> --threads N --stack-mb M]\n  bookkeeper join --permitted a,b,c --out table.bin --report report.json [--targets x,y] [--no-kernel] <prefix>...\n  bookkeeper compare --challenge c.bin --solution s.bin --targets x,y --permitted a,b,c [--challenge-only sorryAx]\n                     [--solution-closed-over-challenge [--allow-table lib.bin]... [--extras-of x,y]]\n  bookkeeper name-hash <Dotted.Name>";
+    let usage = "usage:\n  bookkeeper receipt <chunk.ndjson> --out <prefix> [--nanoda <bin> --threads N --stack-mb M]\n  bookkeeper join --permitted a,b,c --out table.bin --report report.json [--targets x,y] [--no-kernel]\n                [--refuse-for-targets sorryAx] [--require-target-axioms] <prefix>...\n  bookkeeper compare --challenge c.bin --solution s.bin --targets x,y --permitted a,b,c [--challenge-only sorryAx]\n                     [--solution-closed-over-challenge [--allow-table lib.bin]... [--extras-of x,y]]\n  bookkeeper name-hash <Dotted.Name>";
     let rest = if args.is_empty() { &args[..] } else { &args[1..] };
     let r = match args.first().map(|s| s.as_str()) {
         Some("receipt") => {
@@ -1201,10 +1398,11 @@ fn main() {
             receipt(&pos[0], &out, flag(rest, "--nanoda"), threads, flag(rest, "--stack-mb").and_then(|s| s.parse().ok()))
         }
         Some("join") => {
-            let pos = positional(rest, &["--permitted", "--out", "--report", "--targets"], &["--no-kernel"]);
+            let pos = positional(rest, &["--permitted", "--out", "--report", "--targets", "--refuse-for-targets"], &["--no-kernel", "--require-target-axioms"]);
             let out = flag(rest, "--out").unwrap_or_else(|| die(usage.into()));
             let report = flag(rest, "--report").unwrap_or_else(|| die(usage.into()));
-            join(&pos, &list(rest, "--permitted"), &out, &report, &list(rest, "--targets"), !rest.iter().any(|a| a == "--no-kernel"))
+            let refuse = if rest.iter().any(|a| a == "--refuse-for-targets") { list(rest, "--refuse-for-targets") } else { vec!["sorryAx".to_string()] };
+            join(&pos, &list(rest, "--permitted"), &out, &report, &list(rest, "--targets"), !rest.iter().any(|a| a == "--no-kernel"), &refuse, rest.iter().any(|a| a == "--require-target-axioms"))
         }
         Some("compare") => {
             let g = |n: &str| flag(rest, n).unwrap_or_else(|| die(usage.into()));

@@ -830,7 +830,7 @@ def check_side(result, side, proj, base, args, left, targets, need_kernel):
     crossable(False)  # from here on the trusted programs run
     py = [sys.executable, os.path.join(os.path.dirname(HERE), "pipeline.py")]
     plan_cmd = py + ["plan", "--tables", tables, "--work", w, "--target-nodes", str(args.target_nodes)]
-    if args.shape in ("unfold", "chain", "defcone", "fanin", "modules") and len(modules) - first_stress <= 400:
+    if args.shape in ("unfold", "chain", "defcone", "fanin", "modules", "sorrydep") and len(modules) - first_stress <= 400:
         plan_cmd += ["--one-per-module-from", str(first_stress)]
     ok, rec, _ = stage(plan_cmd)
     st[side + "_plan"] = rec
@@ -860,7 +860,7 @@ def check_side(result, side, proj, base, args, left, targets, need_kernel):
     for stale in (table, report):
         if os.path.exists(stale):
             os.remove(stale)
-    ok, rec, out = stage(py + ["join", "--work", w, "--permitted", AXIOMS, "--targets", ",".join(targets)] + ([] if need_kernel else ["--no-kernel"]))
+    ok, rec, out = stage(py + ["join", "--work", w, "--permitted", AXIOMS, "--targets", ",".join(targets), "--require-target-axioms"] + ([] if need_kernel else ["--no-kernel"]))
     st[side + "_join"] = rec
     rep = json.load(open(report)) if os.path.exists(report) else None
     if rep:
@@ -1154,7 +1154,7 @@ def main():
     py = [sys.executable, os.path.join(os.path.dirname(HERE), "pipeline.py")]
     plan_cmd = py + ["plan", "--tables", tables, "--work", w, "--target-nodes", str(args.target_nodes)]
     # Shapes that are about one file using another are cut at file boundaries, so the use always crosses chunks.
-    if args.shape in ("unfold", "chain", "defcone", "fanin", "modules") and len(modules) - first_stress <= 400:
+    if args.shape in ("unfold", "chain", "defcone", "fanin", "modules", "sorrydep") and len(modules) - first_stress <= 400:
         plan_cmd += ["--one-per-module-from", str(first_stress)]
     ok, rec, _ = stage(plan_cmd)
     ok, rec, _ = stage(py + ["chunks", "--tables", tables, "--work", w, "--threads", "4", "--mem-cap-gb", str(args.mem_cap_gb), "--budget-minutes", str(left() / 60), "--tag", "all"], timeout=left() + 600)
@@ -1186,7 +1186,7 @@ def main():
         finish("check")
 
     target = ",".join(result["source"]["targets"])
-    ok, rec, out = stage(py + ["join", "--work", w, "--permitted", AXIOMS, "--targets", target])
+    ok, rec, out = stage(py + ["join", "--work", w, "--permitted", AXIOMS, "--targets", target, "--require-target-axioms"])
     result["stages"]["join"] = rec
     if os.path.exists(os.path.join(w, "report.json")):
         rep = json.load(open(os.path.join(w, "report.json")))
