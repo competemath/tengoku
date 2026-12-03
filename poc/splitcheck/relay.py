@@ -297,9 +297,14 @@ class Job:
         if not ok:
             leg["outcome"] = "left for another machine"
             return self.finish_leg(leg, "paused")
-        # the machine it was frozen on had this much disk-as-memory; the job may count on it again
-        if last.get("machine_swap_bytes", 0) > leg["machine"]["swap_bytes"]:
-            leg["swap_gb_added"] = add_swap(self.dir, last["machine_swap_bytes"])
+        # what the job itself held (in RAM and on disk-as-memory) must fit here before it can be thawed: this
+        # machine's RAM, plus disk-as-memory for the rest and 4 GB to spare. Only that much: the memory guard
+        # inside the job (memguard.py) adds more later if the job needs it, while the disk can spare it. (Until
+        # 12-03 the frozen machine's whole disk-as-memory was made again, which could take the disk the guard
+        # needs, and a 96 GB compressed-memory device turned into 96 GB of disk.)
+        need = last.get("ram_bytes", 0) + last.get("swap_bytes", 0) + (4 << 30) - leg["machine"]["ram_bytes"]
+        if need > leg["machine"]["swap_bytes"]:
+            leg["swap_gb_added"] = add_swap(self.dir, need)
         # processes the thawed job starts from now on get numbers above every number it already holds
         sh(["sudo", "sh", "-c", f"echo {HIGH_PID + 20000 * (1 + legs_before)} > /proc/sys/kernel/ns_last_pid"])
         tamper = os.environ.get("RELAY_TEST_TAMPER")

@@ -14,6 +14,13 @@ free disk-as-memory, from /proc/meminfo) twice a second:
   * when it can grow no more, it kills the stage's process group: the stage fails, the caller's next rung or
     retry takes over, and the machine and its agent live on.
 
+It also holds a stage to its own memory limit, if given one (`cap_mb`): the memory the stage's processes really
+hold (their private RAM plus what of it is on disk-as-memory; not the files they merely map, which the machine can
+drop and read again) is summed over the stage's process group, and over the limit the group is killed. This is
+what a memory group (cgroup) did before, done instead by a thread inside the job itself, so it holds the same on
+an ordinary runner, under the relay, and after a frozen job is thawed on another machine (a memory group would
+have to be in the process tree, and a thawed job comes back outside it).
+
 Anything can use it: `Guard(pgid, work).start()` ... `.stop()` returns what happened. Linux only (no-op
 elsewhere). Settings from the environment, each optional:
   MEMGUARD_FLOOR_MB      headroom kept for the machine itself (default 2048)
@@ -53,14 +60,16 @@ def _env_num(name, default):
 
 
 class Guard:
-    def __init__(self, pgid, work, grow=True, every=0.5):
-        self.pgid, self.work, self.every = pgid, work, every
+    def __init__(self, pgid, work, grow=True, every=0.5, cap_mb=None):
+        self.pgid, self.work, self.every, self.cap = pgid, work, every, cap_mb
         self.floor = _env_num("MEMGUARD_FLOOR_MB", 2048)
         self.grow = grow and os.environ.get("MEMGUARD_GROW", "1") != "0"
         self.step = _env_num("MEMGUARD_STEP_GB", 8)
         self.max_swap = _env_num("MEMGUARD_MAX_SWAP_GB", os.environ.get("RELAY_SWAP_GB") or 64)
         self.keep_disk = _env_num("MEMGUARD_KEEP_DISK_GB", 12)
         self.rec = {"min_headroom_mb": None, "grown_gb": 0, "grow_failed": None, "killed": False}
+        if cap_mb:
+            self.rec.update(cap_mb=int(cap_mb), peak_held_mb=0)
         self._halt = threading.Event()
         self._thread = None
 
@@ -100,11 +109,41 @@ class Guard:
                 return 0
         return gb
 
+    def held_mb(self):
+        """Memory really held by the stage's process group, in MB: private RAM (anonymous and shared-anonymous)
+        plus what of it was put on disk-as-memory. Processes that end or are unreadable count as nothing."""
+        total = 0
+        for pid in os.listdir("/proc"):
+            if not pid.isdigit():
+                continue
+            try:
+                if os.getpgid(int(pid)) != self.pgid:
+                    continue
+                with open(f"/proc/{pid}/status") as f:
+                    for line in f:
+                        if line.startswith(("RssAnon:", "RssShmem:", "VmSwap:")):
+                            total += int(line.split()[1])
+            except (OSError, ValueError):
+                continue
+        return total // 1024
+
+    def _kill(self, why, **seen):
+        try:
+            os.killpg(self.pgid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+        self.rec.update(killed=True, killed_why=why, **seen)
+
     def _loop(self):
         while not self._halt.wait(self.every):
             m = meminfo()
             if m is None:
                 return
+            if self.cap:
+                held = self.held_mb()
+                self.rec["peak_held_mb"] = max(self.rec["peak_held_mb"], held)
+                if held > self.cap:
+                    return self._kill("over the stage's own memory limit", killed_at_held_mb=held)
             avail, swap_free, swap_total = m
             head = avail + swap_free
             if self.rec["min_headroom_mb"] is None or head < self.rec["min_headroom_mb"]:
@@ -117,13 +156,7 @@ class Guard:
                     self.rec["grown_gb"] += got
                     continue
                 self.rec["grow_failed"] = self.rec["grow_failed"] or "no disk or limit left to grow into"
-            try:
-                os.killpg(self.pgid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                pass
-            self.rec["killed"] = True
-            self.rec["killed_at_headroom_mb"] = head
-            return
+            return self._kill("the machine was about to run out of memory", killed_at_headroom_mb=head)
 
 
 HOG = """import sys, time
@@ -138,6 +171,8 @@ print("hog done", len(x) * 50, "MB", flush=True)
 def selftest(mode, work):
     """Linux, with sudo. `grow`: a job needing RAM + 6 GB must finish, the guard adding disk as memory.
     `kill`: a job that never stops asking must be stopped while the machine still has the floor left.
+    `cap`: a job that asks for more than its own limit (1 GB here) must be stopped near that limit, long before the
+    machine runs short.
     Prints one JSON line and exits non-zero on failure."""
     import json
 
@@ -149,6 +184,13 @@ def selftest(mode, work):
         p.wait()
         r = g.stop()
         ok = p.returncode == 0 and r["grown_gb"] >= 4 and not r["killed"]
+    elif mode == "cap":
+        p = subprocess.Popen([sys.executable, "-c", HOG], start_new_session=True)
+        g = Guard(p.pid, work, grow=False, cap_mb=1024).start()
+        p.wait()
+        r = g.stop()
+        # stopped for its own limit, near it (the hog grows ~250 MB between two looks), with the machine far from short
+        ok = r["killed"] and p.returncode == -9 and "limit" in r.get("killed_why", "") and 1024 < r["killed_at_held_mb"] < 2048 and r["min_headroom_mb"] > 4 * g.floor
     else:
         p = subprocess.Popen([sys.executable, "-c", HOG], start_new_session=True)
         g = Guard(p.pid, work, grow=False).start()
@@ -160,6 +202,6 @@ def selftest(mode, work):
 
 
 if __name__ == "__main__":
-    #   python3 memguard.py selftest grow|kill [WORKDIR]
+    #   python3 memguard.py selftest grow|kill|cap [WORKDIR]
     if len(sys.argv) >= 3 and sys.argv[1] == "selftest":
         sys.exit(0 if selftest(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else os.getcwd()) else 1)

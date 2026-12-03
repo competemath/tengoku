@@ -175,29 +175,22 @@ def lean_shim(work, proj):
     return os.path.join(real, "bin", "lake"), dict(os.environ, LAKE_OVERRIDE_LEAN="true", LEAN_SYSROOT=shim)
 
 
-def in_cgroup(cmd, env, mem_gb, swap_gb):
-    """The command inside its own memory group: at most mem_gb of RAM and swap_gb of disk-as-memory, counted as
-    memory really used. (An address-space limit is the wrong measure for a compiler: stock lean failed under
-    14 GB of address space while using 7.7 GB, and the frugal front end maps its state files.)"""
-    keep = ("PATH", "HOME", "LAKE_OVERRIDE_LEAN", "LEAN_SYSROOT", "FRUGAL_BIN", "FRUGAL_MAX_MB", "FRUGAL_MAX_COMMANDS", "ELAN_HOME", "LANG")
-    passed = [f"{k}={v}" for k, v in (env or os.environ).items() if k in keep or k.startswith("FRUGAL_")]
-    return ["sudo", "systemd-run", "--quiet", "--scope", "-p", f"MemoryMax={int(mem_gb)}G", "-p", f"MemorySwapMax={int(swap_gb)}G",
-            f"--uid={os.getuid()}", f"--gid={os.getgid()}", "env"] + passed + cmd
-
-
 def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None, cgroup=None):
     """Run one stage; returns (ok, record) where record has seconds, peak memory and the end of the output.
-    `mem_gb` limits address space; `cgroup=(ram_gb, swap_gb)` limits memory really used (Linux with systemd)."""
+    `mem_gb` limits address space; `cgroup=(ram_gb, swap_gb)` limits memory really used to ram_gb + swap_gb, held
+    by the memory guard (memguard.py `cap_mb`). Until 12-03 that was a memory group made with `systemd-run`; the
+    guard does the same from inside the job, so the limit now holds under the relay and after a thaw too, and
+    every case runs the same way wherever it runs. (An address-space limit is the wrong measure for a compiler:
+    stock lean failed under 14 GB of address space while using 7.7 GB, and the frugal front end maps its state
+    files; the guard counts private memory only, not mapped files.)"""
     start = time.time()
-    grouped = bool(cgroup and sys.platform.startswith("linux"))
-    if grouped:
-        cmd, mem_gb = in_cgroup(cmd, env, *cgroup), None
+    cap_mb = int((cgroup[0] + cgroup[1]) * 1024) if cgroup else None
     p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env, start_new_session=True,
                          preexec_fn=limit_memory(mem_gb) if mem_gb else None)
-    # Every stage, grouped or not, runs beside a memory guard (memguard.py): it adds disk as memory while the disk
-    # can spare it (only for a stage outside a memory group: a group's own limit would ignore it) and kills the
-    # stage before the machine runs out, so a stage can fail but never take the runner down.
-    guard = memguard.Guard(p.pid, os.environ.get("MEMGUARD_DIR") or cwd or os.getcwd(), grow=not grouped).start()
+    # Every stage runs beside a memory guard (memguard.py): it holds the stage to its own limit, adds disk as memory
+    # while the disk can spare it, and kills the stage before the machine runs out, so a stage can fail but never
+    # take the runner down.
+    guard = memguard.Guard(p.pid, os.environ.get("MEMGUARD_DIR") or cwd or os.getcwd(), cap_mb=cap_mb).start()
     try:
         out, _ = p.communicate(timeout=timeout)
         timed_out = False
@@ -214,7 +207,7 @@ def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None, cgroup=None):
     if guarded["min_headroom_mb"] is not None:
         rec["memguard"] = guarded
     if guarded["killed"]:
-        rec["first_errors"] = ["memguard: stopped before the machine ran out of memory"] + rec["first_errors"][:3]
+        rec["first_errors"] = [f"memguard: stopped, {guarded.get('killed_why')}"] + rec["first_errors"][:3]
     return (p.returncode == 0 and not timed_out and not guarded["killed"]), rec, out
 
 
@@ -235,7 +228,7 @@ def second_kernel(result, proj, lake, lake_env, args, left):
         result["lean_kernel"] = {"verdict": "not run", "why": "no leanchecker in this toolchain" if mods else "no modules"}
         return
     swap = result.get("swap_gb") or 0
-    group = None if os.environ.get("RELAY_CROSSABLE") else (args.mem_cap_gb, swap)
+    group = (args.mem_cap_gb, swap)
     start, seen, verdict, why = time.time(), 0, "accepted", None
     for i in range(0, len(mods), 200):   # a few hundred module names to a command line
         ok, rec, out = stage([lake, "env", checker] + mods[i:i + 200], cwd=proj, timeout=left(), env=lake_env, cgroup=group)
@@ -648,7 +641,7 @@ def emit_parts(result, proj, work, args, left, plan, stepper):
     st = result["stages"]
     lake, lake_env = lean_shim(work, proj)
     env_ = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}  # small modules: stock lean, kernel on
-    group = None if os.environ.get("RELAY_CROSSABLE") else (args.mem_cap_gb, 0)
+    group = (args.mem_cap_gb, 0)
     ok, rec, _ = stage([lake, "build", "+StepLoad:dynlib", "+Stepper:dynlib"] + ["+" + p["module"] for p in plan], cwd=proj, timeout=left(), env=env_, cgroup=group)
     st["solution_prefix_build"] = rec
     if not ok:
@@ -744,7 +737,7 @@ def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False
             result["swap_gb"] = swap
             if not swap:
                 break
-        group = None if os.environ.get("RELAY_CROSSABLE") else (args.mem_cap_gb, swap)
+        group = (args.mem_cap_gb, swap)
         ok, rec, _ = stage([lake, "build"], cwd=proj, timeout=left(), env=env_, cgroup=group)
         if ok or rec["timed_out"] or any("Unknown" in e for e in rec["first_errors"]):
             compiled_by = name if ok else None
@@ -1229,10 +1222,8 @@ def main():
             result["swap_gb"] = swap
             if not swap:
                 break
-        # Under relay.py the job may be frozen at any moment, and a `sudo systemd-run` in the middle of the process
-        # tree is one more thing that could refuse to be frozen: there, no memory group (the relay cases so far
-        # are long, not large, at the compile stage).
-        group = None if os.environ.get("RELAY_CROSSABLE") else (args.mem_cap_gb, swap)
+        # the stage's memory limit is held by the memory guard, so it is the same under the relay
+        group = (args.mem_cap_gb, swap)
         ok, rec, _ = stage([lake, "build"], cwd=proj, timeout=left(), env=env_, cgroup=group)
         if ok or rec["timed_out"] or any("Unknown" in e for e in rec["first_errors"]):
             result["compiled_by"] = name if ok else None
