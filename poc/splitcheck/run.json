@@ -7,7 +7,9 @@
   },
   "relay": {
     "cross": "try",
-    "cases": []
+    "cases": [
+      "bigfile:10000000"
+    ]
   },
   "probe": {
     "repo": "",

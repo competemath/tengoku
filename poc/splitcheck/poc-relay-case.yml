@@ -128,6 +128,16 @@ jobs:
           export FRUGAL_BIN="$R/poc/frugal/.lake/build/bin/frugal" FRUGAL_MAX_MB=2500
           df -h / /mnt 2>/dev/null | cat
           export SPLITTER="$R/tools/splitter" BOOKKEEPER="$R/tools/bookkeeper" NANODA="$R/tools/nanoda_bin" NANODA_HINTS_BIN="$R/tools/nanoda_hints"
+          # heartbeat into the job log every 5 minutes: when the machine itself dies, everything else of this leg is
+          # lost, but the log up to that moment is kept, so the trail says what was running and how full it was
+          (
+            while sleep 300; do
+              echo "## heartbeat $(date -u +%H:%M:%S) $(free -m | awk '/Mem:/{printf "ram used %d/%d MB avail %d", $3, $2, $7} /Swap:/{printf " | swap %d/%d MB", $3, $2}') | disk avail $(df -BG --output=avail / | tail -1 | tr -d ' ')"
+              ps -eo rss=,comm=,etimes= --sort=-rss | head -3 | awk '{printf "##   %s %d MB, %d s\n", $2, $1/1024, $3}'
+              tail -c 400 "$R/out.log" 2>/dev/null | tail -2 | sed 's/^/##   log: /'
+              find "$R/case" -maxdepth 8 -name '*.state*' -printf '%s\n' 2>/dev/null | awk '{n++; b+=$1} END {printf "##   frugal state links: %d, %.1f GB\n", n, b/1e9}'
+            done
+          ) &
           if [ "$STATUS" = new ]; then
             python3 "$R/poc/relay.py" start --state "$R" --criu "$R/criu-bin/criu" --leg-seconds "$LEG_SECONDS" --cwd "$R" -- \
               python3 "$R/poc/stress/run_case.py" --shape "${CASE%%:*}" --size "${CASE##*:}" --work "$R/case" --exporter "$R/olean-export/.lake/build/bin/lean4export" --mem-cap-gb "$MEMCAP" --budget-minutes 30000
