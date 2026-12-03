@@ -36,10 +36,12 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 
 ## In flight
 
-(as of 12-03 17:00)
-- New run: memory-guard self-test, then `bigproof 10000000` and `bigfile 10000000` on the relay again, now with the
-  guard on every stage (6 legs of 4.5 h each). Predicted weak spot for `bigfile`: the final write (~46 GB) against
-  16 GB RAM + 36 GB disk-as-memory; if short, the guard now stops it cleanly instead of losing the runner.
+(as of 12-03 18:05)
+- Run 47169366900: **automatic routing, part 2** test (every case as relay leg 1, 40-minute legs, overflow by itself;
+  the memory limit now held by the guard). Six cases: `compute 24`, `spin 1e7`, `compute 20`, `haves 1e6`,
+  `bigproof 1e6`, `width 1e7`.
+- Run 47164490240: part 1 (stepper by itself), `compute 24` and `spin 1e7` still running; `compute 20` passed.
+- Run 47157404111: `bigproof 10000000` and `bigfile 10000000` on the relay with the memory guard, leg 1 since 17:03.
 - Relay 46992826611: `modules 100000` (old relay code: exposed to image updates), leg 17+.
 - Waiting on the owner: PR 1030. Emissary PR (own-memory watchdog with frugal fallback) not opened yet.
 - The drip: session cron + a background watcher on the runs above.
