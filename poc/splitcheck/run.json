@@ -1,13 +1,29 @@
 {
   "core": false,
   "stress": {
-    "shapes": [],
-    "levels": [],
-    "cases": []
+    "shapes": "all",
+    "levels": [
+      0,
+      1
+    ],
+    "cases": [
+      "inductives:10000",
+      "defcone:10000",
+      "wfcompute:10000",
+      "unfold:256",
+      "bigfile:100000",
+      "haves:100000"
+    ]
   },
   "relay": {
     "cross": "try",
-    "cases": []
+    "cases": [
+      {
+        "case": "bigfile:10000000",
+        "leg_seconds": 16200,
+        "legs": 40
+      }
+    ]
   },
   "probe": {
     "repo": "",
@@ -62,7 +78,9 @@
   },
   "note": "the two heavy-computation shapes with a memory limit at compile and disk as extra memory when that is not enough",
   "frugal": {
-    "cases": [],
+    "cases": [
+      "bigfile:1000000"
+    ],
     "max_mb": 2500
   }
 }

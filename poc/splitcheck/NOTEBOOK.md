@@ -317,6 +317,18 @@ process, with output byte-identical to stock Lean** (`frugal/Frugal.lean`, `frug
 - *Fermat's real files (probe, 22:05):* `import Mathlib` alone shows 7.1-7.6 GB per compiler process before the
   first declaration; the largest files add 1-2.5 GB climbing steadily. Unknown yet: how much is mapped file.
   Reported elsewhere: a Mathlib-importing file peaks at 4.0 GB as a `module` against 7.1 GB otherwise.
+- *The 12x bloat explained and cut to 3x (12-03 08:22):* `Environment.localRealizationCtxMap` (private) maps every
+  local declaration to a `RealizationContext` holding **the whole environment as it stood after that declaration**
+  (`enableRealizationsForConst`, called for every pre-definition, theorems included). Each snapshot keeps its own
+  array of all extension states alive (~8 KB). `Meta.realizeValue` has a built-in fallback when no snapshot exists
+  (`if !env.areRealizationsEnabledForConst forConst then return (← realize)`); `Meta.realizeConst` does not (it
+  throws "enableRealizationsForConst must be called ... first"). Frugal erases the entries of theorems after
+  commands (amortised: the next sweep comes after a quarter as many commands as snapshots were kept). The private
+  field is reached by `unsafeCast` to `EnvFields`, a structure with the same nine fields in the same order: check
+  the order against `Lean/Environment.lean` on every toolchain. How to measure such things: save a sub-object with
+  `CompactedRegion.save` relative to the import regions and look at the file's size.
+- *Frugal is byte-identical to stock `lean -DElab.async=false`, not to stock `lean`.* Lean's parallel elaboration
+  (`Elab.async`, on by default on the command line) writes slightly different modules than its sequential mode.
 - *What it does not do:* cut inside one declaration. That is the other half (prototype with the helper), still
   needed past about 1e6 steps (27 GB) and for huge terms (38 KB a leaf).
 

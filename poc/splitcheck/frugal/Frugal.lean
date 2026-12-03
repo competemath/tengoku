@@ -461,6 +461,55 @@ def runPiece (cfg : Cfg) (p : Piece) (pre : Environment) (bad : NameSet) : Front
     for t in texts do IO.eprint t
     return .ok v
 
+/- Lean's per-declaration snapshots.
+
+   For every declaration Lean keeps a private copy of the whole environment as it stood just after it
+   (`Environment.localRealizationCtxMap`, filled by `enableRealizationsForConst`), so that helper constants derived
+   from the declaration later ("realizations": equation lemmas, splitters, induction principles) come out the same
+   whichever thread asks first. Each snapshot holds its own array of every extension's state: about 8 KB per
+   declaration, which is where a file's memory and the size of the saved state go (measured: of 9.2 KB of state per
+   one-line theorem, the kernel's part is 0.9 KB and the extensions' 0.6 KB; this map reaches the rest).
+
+   Here commands run one after another in one thread, so the snapshots of THEOREMS are dropped: nothing is derived
+   from a theorem the way equation lemmas are derived from a definition, and for the cached values that are
+   (`Meta.realizeValue`) Lean's own documented fallback applies: without a snapshot the value is computed in the
+   current environment. Should something ask to realize a *constant* for a theorem whose snapshot is gone, Lean
+   reports an error ("enableRealizationsForConst must be called ... first") and the file fails here; it does not
+   silently do something else. Definitions, inductive types, structures, instances keep their snapshots.
+   FRUGAL_KEEP_SNAPSHOTS=1 turns this off.
+
+   The fields are private, so the environment is looked at through a structure of the same shape; this depends
+   on the order of `Lean.Environment`'s fields in this version of Lean (4.33-4.34). -/
+structure EnvFields where
+  base : NonScalar
+  serverBaseExts : NonScalar
+  checked : NonScalar
+  asyncConstsMap : NonScalar
+  asyncCtx : NonScalar
+  importRealizationCtx : NonScalar
+  localRealizationCtxMap : NonScalar
+  allRealizations : NonScalar
+  isExporting : Bool
+
+unsafe def dropTheoremSnapshotsImpl (env : Environment) : Environment × Nat :=
+  let f : EnvFields := unsafeCast env
+  let m : NameMap NonScalar := unsafeCast f.localRealizationCtxMap
+  let m' := m.foldl (init := m) fun acc n _ =>
+    match env.find? n with
+    | some (.thmInfo _) => acc.erase n
+    | _ => acc
+  if m'.size == m.size then (env, m.size)
+  else (unsafeCast { f with localRealizationCtxMap := unsafeCast m' }, m'.size)
+
+/-- The environment without the snapshots of its theorems, and how many snapshots are left. -/
+@[implemented_by dropTheoremSnapshotsImpl]
+opaque dropTheoremSnapshots (env : Environment) : Environment × Nat
+
+initialize dropSnapshots : IO.Ref Bool ← IO.mkRef true
+/-- the command count at which the snapshots are looked through again: each look costs time in proportion to
+the snapshots kept, so the next one comes after a quarter as many commands as were kept (at least 32) -/
+initialize nextDrop : IO.Ref Nat ← IO.mkRef 0
+
 /-- Runs the next command of the file. If its declaration was cut, its pieces become `pending`. -/
 def stepCommand (cut : Bool) : DriveM Unit := do
   let pre ← fget
@@ -480,6 +529,10 @@ def stepCommand (cut : Bool) : DriveM Unit := do
   cutQueue.set #[]
   cutOn.set true
   modify fun d => { d with n := d.n + 1, finished, cmdsHere := d.cmdsHere + 1 }
+  if (← dropSnapshots.get) && (← get).n ≥ (← nextDrop.get) then
+    let (env, kept) := dropTheoremSnapshots (← fget).commandState.env
+    fmodify fun s => { s with commandState := { s.commandState with env } }
+    nextDrop.set ((← get).n + max 32 (kept / 4))
   if queue.isEmpty || msgs.hasErrors then
     for t in texts do IO.eprint t
     if msgs.hasErrors then modify fun d => { d with errors := true }
@@ -650,6 +703,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
   let input ← IO.FS.readFile file
   enableInitializersExecution
   cutDefs.set ((← IO.getEnv "FRUGAL_CUT_DEFS") == some "1")
+  dropSnapshots.set ((← IO.getEnv "FRUGAL_KEEP_SNAPSHOTS") != some "1")
   if (← IO.getEnv "FRUGAL_PLAIN_SEQ") != some "0" then
     installPlainSequences
     if steps > 0 then installDeclarationNote

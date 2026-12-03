@@ -96,6 +96,8 @@ jobs:
             git -C "$R/olean-export" checkout -q "$LEAN4EXPORT_COMMIT"
             python3 "$R/poc/olean-export/patch_lean4export.py" "$R/olean-export"
             (cd "$R/olean-export" && lake build 2>&1 | tail -1)
+            # the frugal front end, carried with the job like the exporter
+            (cd "$R/poc/frugal" && lake build 2>&1 | tail -1)
             # the checkpoint tool, built once from its pinned source and carried with the job
             sudo apt-get update -qq
             sudo apt-get install -y -qq --no-install-recommends build-essential pkg-config libprotobuf-dev libprotobuf-c-dev protobuf-c-compiler protobuf-compiler python3-protobuf libnl-3-dev libcap-dev libnet1-dev libbsd-dev uuid-dev libaio-dev >/dev/null
@@ -123,6 +125,7 @@ jobs:
           sudo swapoff -a >/dev/null 2>&1 || true
           # disk: about 89 GB free. Memory on disk (S) and the frozen job (up to 16 + S GB) must fit together
           export RELAY_SWAP_GB=36
+          export FRUGAL_BIN="$R/poc/frugal/.lake/build/bin/frugal" FRUGAL_MAX_MB=2500
           df -h / /mnt 2>/dev/null | cat
           export SPLITTER="$R/tools/splitter" BOOKKEEPER="$R/tools/bookkeeper" NANODA="$R/tools/nanoda_bin" NANODA_HINTS_BIN="$R/tools/nanoda_hints"
           if [ "$STATUS" = new ]; then
