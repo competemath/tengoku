@@ -4,10 +4,8 @@
     "shapes": [],
     "levels": [],
     "cases": [],
-    "experiments": [
-      "spin:100000"
-    ],
-    "stepper_rung": true
+    "experiments": [],
+    "stepper_rung": false
   },
   "relay": {
     "cross": "try",

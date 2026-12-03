@@ -1,0 +1,518 @@
+{
+ "shape": "spin",
+ "size": 10000000,
+ "pass": true,
+ "stopped_at": null,
+ "stages": {
+  "generate": {
+   "seconds": 0.0
+  },
+  "challenge_compile": {
+   "seconds": 0.7,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 517419008,
+   "tail": "info: stress: no previous manifest, creating one from scratch\ninfo: toolchain not updated; already up-to-date\n\u2139 [2/4] Built Stress.Spin (259ms)\ninfo: stderr:\nfrugal: finished, 5 commands, 1 process(es)\n\u2139 [3/4] Built Stress (257ms)\ninfo: stderr:\nfrugal: finished, 1 commands, 1 process(es)\nBuild completed successfully (4 jobs).\n",
+   "first_errors": []
+  },
+  "challenge_export": {
+   "seconds": 16.5,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 517419008,
+   "tail": "{\"compiled_modules_on_disk\": 2522, \"modules\": 651, \"export_bytes\": 372735751, \"compiled_bytes\": 371071456, \"largest_export\": {\"module\": \"Init.Data.BitVec.Lemmas\", \"bytes\": 18817665}, \"peak_rss_bytes_of_any_exporter\": 432828416, \"seconds\": {\"reading_imports\": 0.1, \"exporting\": 16.2}, \"jobs\": 4}\n",
+   "first_errors": [],
+   "detail": {
+    "compiled_modules_on_disk": 2522,
+    "modules": 651,
+    "export_bytes": 372735751,
+    "compiled_bytes": 371071456,
+    "largest_export": {
+     "module": "Init.Data.BitVec.Lemmas",
+     "bytes": 18817665
+    },
+    "peak_rss_bytes_of_any_exporter": 432828416,
+    "seconds": {
+     "reading_imports": 0.1,
+     "exporting": 16.2
+    },
+    "jobs": 4
+   }
+  },
+  "challenge_ingest": {
+   "seconds": 1.5,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 517419008,
+   "tail": ",63372],[63372,63419],[63419,63429],[63429,63429],[63429,63432],[63432,63432],[63432,63554],[63554,63580],[63580,63598],[63598,63598],[63598,63877],[63877,63948],[63948,64015],[64015,64029],[64029,64030],[64030,64030],[64030,64030],[64030,64071],[64071,64077],[64077,64093],[64093,64094],[64094,64094],[64094,64100],[64100,64100]],\"modules\":651,\"names\":327445,\"quot_decls\":[793,794,795,796],\"special\":{\"Acc\":32339,\"Char\":399,\"Char.ofNat\":2670,\"List\":293,\"List.cons\":295,\"List.nil\":294,\"Nat\":102,\"Nat.succ\":104,\"Nat.zero\":103,\"String\":1716,\"String.mk\":36820,\"String.ofList\":2677,\"WellFounded\":32451}}\n",
+   "first_errors": [],
+   "detail": {
+    "decl_lines": 64100,
+    "exprs": 7312872,
+    "bytes": 372735751,
+    "modules": 651
+   }
+  },
+  "challenge_plan": {
+   "seconds": 0.1,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 517419008,
+   "tail": "5 chunks for 64100 declaration lines, 7312872 expression nodes\n  largest: chunk 1: 1499996 nodes in 10607 declaration lines\n  largest: chunk 3: 1499925 nodes in 8796 declaration lines\n  largest: chunk 0: 1499909 nodes in 19821 declaration lines\n  largest: chunk 2: 1499766 nodes in 15554 declaration lines\n  largest: chunk 4: 1313276 nodes in 9322 declaration lines\n",
+   "first_errors": []
+  },
+  "challenge_receipts": {
+   "seconds": 6.7,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 517419008,
+   "tail": " copied 2233 assumed 2988  84 MB  split 0.54s  kernel 0.0s 0.00 GB  tries 1  pieces 1\nchunk 3: ok  own 8796 copied 2294 assumed 2610  81 MB  split 0.53s  kernel 0.0s 0.00 GB  tries 1  pieces 1\nchunk 4: ok  own 9322 copied 3580 assumed 3326  75 MB  split 0.49s  kernel 0.0s 0.00 GB  tries 1  pieces 1\n",
+   "first_errors": [],
+   "detail": {
+    "chunks": 5,
+    "chunks_accepted": 5,
+    "tries": 5,
+    "pieces": 5,
+    "endings": {
+     "accepted": 5,
+     "refused": 0,
+     "stack": 0,
+     "memory": 0
+    },
+    "kernel_peak_rss_bytes": 0,
+    "chunk_bytes": 398411846
+   }
+  },
+  "challenge_join": {
+   "seconds": 0.1,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 517419008,
+   "tail": "eb836bff8e5acb7f022ba9a970be9f02c62cbe30a37a31f4ca390d70b5a\",\n \"classes\": {\n  \"axiom\": 7,\n  \"ctor\": 842,\n  \"def\": 17660,\n  \"inductive\": 616,\n  \"opaque\": 256,\n  \"quot\": 4,\n  \"rec\": 618,\n  \"thm\": 45557\n },\n \"axioms\": [\n  \"Classical.choice\",\n  \"Lean.ofReduceBool\",\n  \"Lean.ofReduceNat\",\n  \"Lean.trustCompiler\",\n  \"Quot.sound\",\n  \"propext\",\n  \"sorryAx\"\n ],\n \"assumed_statements_matched\": 11197,\n \"targets\": [\n  {\n   \"kind\": \"thm\",\n   \"name\": \"Stress.spun\",\n   \"proved_in_chunk\": 4,\n   \"statement_fingerprint\": \"6658017a9876a80b6b628bbae625ea2bb92fff4a9adcce312fa4b38eaa45cb3b\"\n  }\n ]\n}\njoin: 0.1s, 22 MB\n",
+   "first_errors": [],
+   "detail": {
+    "verdict": "accepted",
+    "reason": null,
+    "names": 65560,
+    "table_digest": "a218eeb836bff8e5acb7f022ba9a970be9f02c62cbe30a37a31f4ca390d70b5a",
+    "targets": [
+     {
+      "kind": "thm",
+      "name": "Stress.spun",
+      "proved_in_chunk": 4,
+      "statement_fingerprint": "6658017a9876a80b6b628bbae625ea2bb92fff4a9adcce312fa4b38eaa45cb3b"
+     }
+    ],
+    "kernel": {
+     "declarations_checked_in_all_chunks": 89147,
+     "peak_rss_bytes_max": 0,
+     "required": false,
+     "seconds_summed": 0.0
+    }
+   }
+  },
+  "solution_compile_frugal": {
+   "seconds": 244.1,
+   "exit": -15,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 1755860992,
+   "tail": "info: stress: no previous manifest, creating one from scratch\ninfo: toolchain not updated; already up-to-date\nwarning: stepper: ignoring missing manifest:\n  /home/runner/work/tengoku/tengoku/poc/splitcheck/stepper/lake-manifest.json\n\u2139 [3/8] Built Stepper (4.4s)\ninfo: stderr:\nfrugal: finished, 95 commands, 1 process(es), 3 term scopes (0 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily\n\u2714 [4/8] Built Stepper:c.o (4.0s)\n\u2714 [5/8] Built Stepper:shared (42ms)\n",
+   "first_errors": []
+  },
+  "solution_compile_kernel_off": {
+   "seconds": 139.2,
+   "exit": -15,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 1755860992,
+   "tail": "\u2139 [3/8] Replayed Stepper\ninfo: stderr:\nfrugal: finished, 95 commands, 1 process(es), 3 term scopes (0 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily\n",
+   "first_errors": []
+  },
+  "solution_compile_stock_lean": {
+   "seconds": 138.2,
+   "exit": -15,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 1755860992,
+   "tail": "\u2139 [3/8] Replayed Stepper\ninfo: stderr:\nfrugal: finished, 95 commands, 1 process(es), 3 term scopes (0 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily\n",
+   "first_errors": []
+  },
+  "solution_compile": {
+   "seconds": 421.4,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "\u2139 [3/8] Replayed Stepper\ninfo: stderr:\nfrugal: finished, 95 commands, 1 process(es), 3 term scopes (0 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily\n\u2139 [6/8] Built Stress.Spin (414s)\ninfo: stderr:\nfrugal: finished, 6 commands, 1 process(es)\n\u2139 [7/8] Built Stress (6.7s)\ninfo: stderr:\nfrugal: finished, 1 commands, 1 process(es)\nBuild completed successfully (8 jobs).\n",
+   "first_errors": []
+  },
+  "solution_export": {
+   "seconds": 204.1,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "{\"compiled_modules_on_disk\": 2523, \"modules\": 2359, \"export_bytes\": 4741130113, \"compiled_bytes\": 4314316336, \"largest_export\": {\"module\": \"Stress.Spin\", \"bytes\": 3838510551}, \"peak_rss_bytes_of_any_exporter\": 6553899008, \"seconds\": {\"reading_imports\": 0.3, \"exporting\": 203.5}, \"jobs\": 4}\n",
+   "first_errors": [],
+   "detail": {
+    "compiled_modules_on_disk": 2523,
+    "modules": 2359,
+    "export_bytes": 4741130113,
+    "compiled_bytes": 4314316336,
+    "largest_export": {
+     "module": "Stress.Spin",
+     "bytes": 3838510551
+    },
+    "peak_rss_bytes_of_any_exporter": 6553899008,
+    "seconds": {
+     "reading_imports": 0.3,
+     "exporting": 203.5
+    },
+    "jobs": 4
+   }
+  },
+  "solution_ingest": {
+   "seconds": 20.4,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "195898],[195898,195899],[195899,195899],[195899,195958],[195958,195977],[195977,195988],[195988,196024],[196024,196025],[196025,196025],[196025,196057],[196057,196320],[196320,196457],[196457,196528],[196528,196532],[196532,196564],[196564,196585],[196585,196585],[196585,196585],[196585,197131],[197131,217144],[217144,217144]],\"modules\":2359,\"names\":1249763,\"quot_decls\":[793,794,795,796],\"special\":{\"Acc\":32339,\"Char\":399,\"Char.ofNat\":2670,\"List\":293,\"List.cons\":295,\"List.nil\":294,\"Nat\":102,\"Nat.succ\":104,\"Nat.zero\":103,\"String\":1716,\"String.mk\":36820,\"String.ofList\":2677,\"WellFounded\":32451}}\n",
+   "first_errors": [],
+   "detail": {
+    "decl_lines": 217144,
+    "exprs": 96344873,
+    "bytes": 4741130113,
+    "modules": 2359
+   }
+  },
+  "solution_plan": {
+   "seconds": 0.1,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "65 chunks for 217144 declaration lines, 96344873 expression nodes\n  largest: chunk 8: 1499999 nodes in 26549 declaration lines\n  largest: chunk 1: 1499996 nodes in 10607 declaration lines\n  largest: chunk 9: 1499979 nodes in 9295 declaration lines\n  largest: chunk 5: 1499967 nodes in 21574 declaration lines\n  largest: chunk 6: 1499966 nodes in 30844 declaration lines\n",
+   "first_errors": []
+  },
+  "solution_check": {
+   "seconds": 182.9,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "62: ok  own 374 copied 16 assumed 4  66 MB  split 0.41s  kernel 1.8s 0.10 GB  tries 1  pieces 1\nchunk 63: ok  own 374 copied 16 assumed 4  66 MB  split 0.42s  kernel 1.9s 0.10 GB  tries 1  pieces 1\nchunk 64: ok  own 138 copied 19 assumed 8  22 MB  split 0.15s  kernel 0.6s 0.04 GB  tries 1  pieces 1\n",
+   "first_errors": [],
+   "detail": {
+    "chunks": 65,
+    "chunks_accepted": 65,
+    "tries": 65,
+    "pieces": 65,
+    "endings": {
+     "accepted": 65,
+     "refused": 0,
+     "stack": 0,
+     "memory": 0
+    },
+    "kernel_peak_rss_bytes": 209629184,
+    "chunk_bytes": 4663000630
+   }
+  },
+  "solution_join": {
+   "seconds": 0.3,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "82cdd555f3d7be43e8ec933ab9df707eb065c097f7c60017b87f\",\n \"classes\": {\n  \"axiom\": 7,\n  \"ctor\": 4803,\n  \"def\": 101317,\n  \"inductive\": 2942,\n  \"opaque\": 3018,\n  \"quot\": 4,\n  \"rec\": 3059,\n  \"thm\": 109883\n },\n \"axioms\": [\n  \"Classical.choice\",\n  \"Lean.ofReduceBool\",\n  \"Lean.ofReduceNat\",\n  \"Lean.trustCompiler\",\n  \"Quot.sound\",\n  \"propext\",\n  \"sorryAx\"\n ],\n \"assumed_statements_matched\": 27041,\n \"targets\": [\n  {\n   \"kind\": \"thm\",\n   \"name\": \"Stress.spun\",\n   \"proved_in_chunk\": 64,\n   \"statement_fingerprint\": \"6658017a9876a80b6b628bbae625ea2bb92fff4a9adcce312fa4b38eaa45cb3b\"\n  }\n ]\n}\njoin: 0.2s, 41 MB\n",
+   "first_errors": [],
+   "detail": {
+    "verdict": "accepted",
+    "reason": null,
+    "names": 225033,
+    "table_digest": "80d37943948582cdd555f3d7be43e8ec933ab9df707eb065c097f7c60017b87f",
+    "targets": [
+     {
+      "kind": "thm",
+      "name": "Stress.spun",
+      "proved_in_chunk": 64,
+      "statement_fingerprint": "6658017a9876a80b6b628bbae625ea2bb92fff4a9adcce312fa4b38eaa45cb3b"
+     }
+    ],
+    "kernel": {
+     "declarations_checked_in_all_chunks": 366329,
+     "peak_rss_bytes_max": 209629184,
+     "required": true,
+     "seconds_summed": 151.96466458700002
+    }
+   }
+  },
+  "stepperlib_compile": {
+   "seconds": 1.2,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "info: stepperlib: no previous manifest, creating one from scratch\ninfo: toolchain not updated; already up-to-date\nwarning: stepper: ignoring missing manifest:\n  /home/runner/work/tengoku/tengoku/poc/splitcheck/stepper/lake-manifest.json\n\u2139 [3/7] Replayed Stepper\ninfo: stderr:\nfrugal: finished, 95 commands, 1 process(es), 3 term scopes (0 auxiliary theorems, 0 abandoned), 0 brackets parsed lazily\n\u2139 [6/7] Built Stress (918ms)\ninfo: stderr:\nfrugal: finished, 1 commands, 1 process(es)\nBuild completed successfully (7 jobs).\n",
+   "first_errors": []
+  },
+  "stepperlib_export": {
+   "seconds": 41.8,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "{\"compiled_modules_on_disk\": 2522, \"modules\": 2358, \"export_bytes\": 902619562, \"compiled_bytes\": 1668343632, \"largest_export\": {\"module\": \"Init.Data.BitVec.Lemmas\", \"bytes\": 18817665}, \"peak_rss_bytes_of_any_exporter\": 445980672, \"seconds\": {\"reading_imports\": 0.1, \"exporting\": 41.6}, \"jobs\": 4}\n",
+   "first_errors": [],
+   "detail": {
+    "compiled_modules_on_disk": 2522,
+    "modules": 2358,
+    "export_bytes": 902619562,
+    "compiled_bytes": 1668343632,
+    "largest_export": {
+     "module": "Init.Data.BitVec.Lemmas",
+     "bytes": 18817665
+    },
+    "peak_rss_bytes_of_any_exporter": 445980672,
+    "seconds": {
+     "reading_imports": 0.1,
+     "exporting": 41.6
+    },
+    "jobs": 4
+   }
+  },
+  "stepperlib_ingest": {
+   "seconds": 4.7,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "195885],[195885,195898],[195898,195899],[195899,195899],[195899,195958],[195958,195977],[195977,195988],[195988,196024],[196024,196025],[196025,196025],[196025,196057],[196057,196320],[196320,196457],[196457,196528],[196528,196532],[196532,196564],[196564,196585],[196585,196585],[196585,196585],[196585,197131],[197131,197131]],\"modules\":2358,\"names\":1229715,\"quot_decls\":[793,794,795,796],\"special\":{\"Acc\":32339,\"Char\":399,\"Char.ofNat\":2670,\"List\":293,\"List.cons\":295,\"List.nil\":294,\"Nat\":102,\"Nat.succ\":104,\"Nat.zero\":103,\"String\":1716,\"String.mk\":36820,\"String.ofList\":2677,\"WellFounded\":32451}}\n",
+   "first_errors": [],
+   "detail": {
+    "decl_lines": 197131,
+    "exprs": 16304315,
+    "bytes": 902619562,
+    "modules": 2358
+   }
+  },
+  "stepperlib_plan": {
+   "seconds": 0.1,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "11 chunks for 197131 declaration lines, 16304315 expression nodes\n  largest: chunk 8: 1499999 nodes in 26549 declaration lines\n  largest: chunk 1: 1499996 nodes in 10607 declaration lines\n  largest: chunk 9: 1499979 nodes in 9295 declaration lines\n  largest: chunk 5: 1499967 nodes in 21574 declaration lines\n  largest: chunk 6: 1499966 nodes in 30844 declaration lines\n",
+   "first_errors": []
+  },
+  "stepperlib_check": {
+   "seconds": 58.3,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "17539 assumed 5725  138 MB  split 0.97s  kernel 6.2s 0.21 GB  tries 1  pieces 1\nchunk 9: ok  own 9295 copied 12917 assumed 1703  103 MB  split 0.68s  kernel 4.8s 0.16 GB  tries 1  pieces 1\nchunk 10: ok  own 17440 copied 27401 assumed 2706  139 MB  split 1.02s  kernel 5.2s 0.20 GB  tries 1  pieces 1\n",
+   "first_errors": [],
+   "detail": {
+    "chunks": 11,
+    "chunks_accepted": 11,
+    "tries": 11,
+    "pieces": 11,
+    "endings": {
+     "accepted": 11,
+     "refused": 0,
+     "stack": 0,
+     "memory": 0
+    },
+    "kernel_peak_rss_bytes": 213729280,
+    "chunk_bytes": 1111404796
+   }
+  },
+  "stepperlib_join": {
+   "seconds": 0.3,
+   "exit": 0,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14347579392,
+   "tail": "{\n \"verdict\": \"accepted\",\n \"reason\": null,\n \"chunks\": 11,\n \"names\": 205020,\n \"table_digest\": \"a7d9fb15be64b78c0890a0d98b08909e648a834cbd3b8818a6d79c925b68d885\",\n \"classes\": {\n  \"axiom\": 7,\n  \"ctor\": 4803,\n  \"def\": 101312,\n  \"inductive\": 2942,\n  \"opaque\": 3018,\n  \"quot\": 4,\n  \"rec\": 3059,\n  \"thm\": 89875\n },\n \"axioms\": [\n  \"Classical.choice\",\n  \"Lean.ofReduceBool\",\n  \"Lean.ofReduceNat\",\n  \"Lean.trustCompiler\",\n  \"Quot.sound\",\n  \"propext\",\n  \"sorryAx\"\n ],\n \"assumed_statements_matched\": 26821,\n \"targets\": []\n}\njoin: 0.2s, 42 MB\n",
+   "first_errors": [],
+   "detail": {
+    "verdict": "accepted",
+    "reason": null,
+    "names": 205020,
+    "table_digest": "a7d9fb15be64b78c0890a0d98b08909e648a834cbd3b8818a6d79c925b68d885",
+    "targets": [],
+    "kernel": {
+     "declarations_checked_in_all_chunks": 344473,
+     "peak_rss_bytes_max": 213729280,
+     "required": true,
+     "seconds_summed": 50.628441738
+    }
+   }
+  },
+  "compare": {
+   "seconds": 0.1,
+   "exit": 0,
+   "timed_out": false,
+   "tail": "{\n  \"challenge_names\": 65560,\n  \"format\": \"splitcheck-compare/1\",\n  \"identical_definitions\": 20003,\n  \"identical_statements\": 45556,\n  \"problem_count\": 0,\n  \"problems\": [],\n  \"solution_names\": 225033,\n  \"targets\": [\n    {\n      \"name\": \"Stress.spun\",\n      \"proved_with_challenge_statement\": true,\n      \"statement_fingerprint\": \"6658017a9876a80b6b628bbae625ea2bb92fff4a9adcce312fa4b38eaa45cb3b\"\n    }\n  ],\n  \"verdict\": \"accepted\"\n}\n",
+   "detail": {
+    "verdict": "accepted",
+    "reason": null,
+    "problem_count": 0
+   }
+  }
+ },
+ "compiled_by": "stepper_rung",
+ "editor_index_skipped": true,
+ "source": {
+  "shape": "spin",
+  "size": 10000000,
+  "modules": 1,
+  "source_bytes": 345,
+  "targets": [
+   "Stress.spun"
+  ],
+  "source_sha256": "6da62f22c2921b3e53d4e596bdf92a63ce288645fda00716a76dbfa169b8c495",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2"
+ },
+ "swap_gb": 96,
+ "lean_kernel_skipped": true,
+ "lean_kernel": {
+  "verdict": "accepted",
+  "modules": 2,
+  "modules_seen": 2,
+  "seconds": 96.4,
+  "why": null
+ },
+ "stepper_rung": {
+  "challenge": {
+   "kernel_checked": false,
+   "source_sha256": "6da62f22c2921b3e53d4e596bdf92a63ce288645fda00716a76dbfa169b8c495",
+   "source_is_generated": true,
+   "compiled_by": "kernel_off",
+   "lean_kernel_skipped": true,
+   "join_ok": true,
+   "verdict": "accepted",
+   "reason": null,
+   "table_digest": "a218eeb836bff8e5acb7f022ba9a970be9f02c62cbe30a37a31f4ca390d70b5a",
+   "names": 65560,
+   "axioms": [
+    "Classical.choice",
+    "Lean.ofReduceBool",
+    "Lean.ofReduceNat",
+    "Lean.trustCompiler",
+    "Quot.sound",
+    "propext",
+    "sorryAx"
+   ],
+   "closed_by": "reference check",
+   "kernel_required": false,
+   "targets": [
+    {
+     "kind": "thm",
+     "name": "Stress.spun",
+     "proved_in_chunk": 4,
+     "statement_fingerprint": "6658017a9876a80b6b628bbae625ea2bb92fff4a9adcce312fa4b38eaa45cb3b"
+    }
+   ]
+  },
+  "solution": {
+   "kernel_checked": true,
+   "modules_edited": [
+    "Stress/Spin.lean"
+   ],
+   "source_sha256": "81e9bbb76aab0de01228fcfbba8288d49bb9496d891c7ead6d9ada6d5f6e61d3",
+   "compiled_by": "disk_as_memory",
+   "lean_kernel_skipped": true,
+   "join_ok": true,
+   "verdict": "accepted",
+   "reason": null,
+   "table_digest": "80d37943948582cdd555f3d7be43e8ec933ab9df707eb065c097f7c60017b87f",
+   "names": 225033,
+   "axioms": [
+    "Classical.choice",
+    "Lean.ofReduceBool",
+    "Lean.ofReduceNat",
+    "Lean.trustCompiler",
+    "Quot.sound",
+    "propext",
+    "sorryAx"
+   ],
+   "closed_by": "kernel",
+   "kernel_required": true,
+   "targets": [
+    {
+     "kind": "thm",
+     "name": "Stress.spun",
+     "proved_in_chunk": 64,
+     "statement_fingerprint": "6658017a9876a80b6b628bbae625ea2bb92fff4a9adcce312fa4b38eaa45cb3b"
+    }
+   ],
+   "check": {
+    "chunks": 65,
+    "chunks_accepted": 65,
+    "tries": 65,
+    "pieces": 65,
+    "endings": {
+     "accepted": 65,
+     "refused": 0,
+     "stack": 0,
+     "memory": 0
+    },
+    "kernel_peak_rss_bytes": 209629184,
+    "chunk_bytes": 4663000630
+   }
+  },
+  "library": {
+   "kernel_checked": true,
+   "compiled_by": "frugal",
+   "join_ok": true,
+   "verdict": "accepted",
+   "reason": null,
+   "table_digest": "a7d9fb15be64b78c0890a0d98b08909e648a834cbd3b8818a6d79c925b68d885",
+   "names": 205020,
+   "axioms": [
+    "Classical.choice",
+    "Lean.ofReduceBool",
+    "Lean.ofReduceNat",
+    "Lean.trustCompiler",
+    "Quot.sound",
+    "propext",
+    "sorryAx"
+   ],
+   "closed_by": "kernel",
+   "kernel_required": true,
+   "targets": []
+  },
+  "compare": {
+   "exit": 0,
+   "challenge_names": 65560,
+   "solution_names": 225033,
+   "identical_definitions": 20003,
+   "identical_statements": 45556,
+   "targets": [
+    {
+     "name": "Stress.spun",
+     "proved_with_challenge_statement": true,
+     "statement_fingerprint": "6658017a9876a80b6b628bbae625ea2bb92fff4a9adcce312fa4b38eaa45cb3b"
+    }
+   ],
+   "problem_count": 0,
+   "solution_closed_over_challenge": null,
+   "problems": [],
+   "verdict": "accepted",
+   "reason": null
+  },
+  "seconds": {
+   "challenge": 25.6,
+   "solution": 1350.7,
+   "stepperlib": 106.4,
+   "compare": 0.1,
+   "generate": 0.0
+  },
+  "pass": true,
+  "why_not": []
+ },
+ "solution_only_declarations": {
+  "count": 8,
+  "first": [
+   "def _private.Stress.Spin.0.Stress.spin.match_1.splitter",
+   "thm Stress.spin.eq_1",
+   "thm Stress.spin.eq_2",
+   "thm Stress.spin.eq_3",
+   "thm Stress.spin.eq_def",
+   "thm _private.Stress.Spin.0.Stress.spin.match_1.eq_1",
+   "thm _private.Stress.Spin.0.Stress.spin.match_1.eq_2",
+   "thm _private.Stress.Spin.0.Stress.spin.match_1.eq_3"
+  ]
+ },
+ "total_seconds": 1482.8,
+ "run_id": 47130167049,
+ "route": "stepper rung: original (challenge) fingerprinted, its table reference-checked complete; stepped copy checked by the unmodified nanoda on every chunk; plain compare"
+}
