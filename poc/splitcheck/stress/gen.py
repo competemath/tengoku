@@ -212,8 +212,11 @@ def main():
     tree = hashlib.sha256()
     written = {
         "lean-toolchain": TOOLCHAIN + "\n",
-        "lakefile.toml": 'name = "stress"\ndefaultTargets = ["Stress"]\n\n[[lean_lib]]\nname = "Stress"\n'
-        + (f'\n[[require]]\nname = "stepper"\npath = "{os.environ["STRESS_STEPPER"]}"\n' if shape.endswith("step") else ""),
+        # a [[require]] goes before [[lean_lib]]: the harness appends options (e.g. Lean's kernel off) to the end
+        # of the file, and they must land in [[lean_lib]]
+        "lakefile.toml": 'name = "stress"\ndefaultTargets = ["Stress"]\n'
+        + (f'\n[[require]]\nname = "stepper"\npath = "{os.environ["STRESS_STEPPER"]}"\n' if shape.endswith("step") else "")
+        + '\n[[lean_lib]]\nname = "Stress"\n',
         "Stress.lean": "".join(f"import Stress.{m}\n" for m in roots),
     }
     written.update({f"Stress/{name}.lean": src for name, src in files.items()})

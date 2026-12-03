@@ -5,6 +5,8 @@
     pipeline.py chunks --tables T --work W --nanoda BIN [--shard i/n] [--threads 4] [--inline-ladder 0,2,4]
     pipeline.py join   --work W --permitted propext,Classical.choice,Quot.sound [--targets a,b]
 
+`chunks --no-kernel` / `join --no-kernel` make a challenge table (fingerprints only, nothing checked): used by the
+stepper rung (stress/run_case.py) to record what the original source states; it is never a verdict.
 `chunks` can run on several machines at once (--shard or --only), in any order; `join` needs all the receipts.
 A chunk the kernel cannot finish within --mem-cap-gb is cut in two and each half checked on its own.
 Nothing in this file is trusted: the verdict is the bookkeeper's.
@@ -58,22 +60,29 @@ def run_logged(cmd, mem_cap_gb=None, stack_gb=None, env=None):
     return code, out, secs, rss, tail
 
 
-def accepted(prefix):
+def accepted(prefix, need_kernel=True):
+    """A receipt a kernel accepted. With need_kernel=False (the --no-kernel mode: fingerprints only, for a
+    challenge table that is never checked) any well-formed receipt counts, with its entries file next to it."""
+    if not need_kernel:
+        try:
+            return json.load(open(prefix + ".json")).get("format") == "splitcheck-receipt/1" and os.path.exists(prefix + ".bin")
+        except (OSError, ValueError, AttributeError):
+            return False
     try:
         return bool(json.load(open(prefix + ".json")).get("kernel", {}).get("ok"))
     except (OSError, ValueError):
         return False
 
 
-def pieces(rdir, name):
+def pieces(rdir, name, need_kernel=True):
     """The receipts that stand for one planned chunk, in order: the chunk's own, or those of the pieces it was cut into."""
-    if accepted(os.path.join(rdir, name)):
+    if accepted(os.path.join(rdir, name), need_kernel):
         return [name]
     try:
         parts = json.load(open(os.path.join(rdir, name + ".parts")))
     except (OSError, ValueError):
         return None
-    return parts if parts and all(accepted(os.path.join(rdir, x)) for x in parts) else None
+    return parts if parts and all(accepted(os.path.join(rdir, x), need_kernel) for x in parts) else None
 
 
 def gather(sources, dest):
@@ -136,7 +145,11 @@ def plan(args):
 
 
 def chunks(args):
-    splitter, bookkeeper, nanoda = tool(args, "splitter"), tool(args, "bookkeeper"), tool(args, "nanoda")
+    # --no-kernel: receipts with fingerprints only (`bookkeeper receipt` without --nanoda), for a challenge table
+    # whose declarations are never checked; no checker is needed or run, so nothing is ever refused.
+    need_kernel = not args.no_kernel
+    splitter, bookkeeper = tool(args, "splitter"), tool(args, "bookkeeper")
+    nanoda = tool(args, "nanoda") if need_kernel else None
     p = json.load(open(os.path.join(args.work, "plan.json")))
     todo = p["chunks"]
     if args.shard:
@@ -179,7 +192,10 @@ def chunks(args):
             #   it is stopped for memory         -> one declaration at a time; after that the chunk is cut in two
             threads, stack_mb = args.threads, args.stack_mb
             while True:
-                cmd = [bookkeeper, "receipt", path, "--out", prefix, "--nanoda", nanoda, "--threads", str(threads), "--stack-mb", str(stack_mb)]
+                if need_kernel:
+                    cmd = [bookkeeper, "receipt", path, "--out", prefix, "--nanoda", nanoda, "--threads", str(threads), "--stack-mb", str(stack_mb)]
+                else:
+                    cmd = [bookkeeper, "receipt", path, "--out", prefix]
                 # the cap is on memory in use; stacks are address space that is mostly never touched
                 cap = args.mem_cap_gb + threads * stack_mb / 1024 if args.mem_cap_gb else None
                 code, out, secs, rss, err = run_logged(cmd, mem_cap_gb=cap, stack_gb=stack_mb / 1024 if threads == 1 else None)
@@ -247,7 +263,7 @@ def chunks(args):
     deadline = time.time() + args.budget_minutes * 60 if args.budget_minutes else None
     for c in todo:
         name = f"c{c['chunk']:05d}"
-        if pieces(rdir, name):
+        if pieces(rdir, name, need_kernel):
             continue  # already has accepted receipts: resumable
         if deadline and time.time() > deadline:
             print(f"chunk {c['chunk']}: left for the next run (time budget)", flush=True)
@@ -330,7 +346,8 @@ def bisect(args):
 def join(args):
     p = json.load(open(os.path.join(args.work, "plan.json")))
     rdir = os.path.join(args.work, "receipts")
-    found = [(c["chunk"], pieces(rdir, f"c{c['chunk']:05d}")) for c in p["chunks"]]
+    need_kernel = not args.no_kernel
+    found = [(c["chunk"], pieces(rdir, f"c{c['chunk']:05d}", need_kernel)) for c in p["chunks"]]
     missing = [n for n, parts in found if not parts]
     if missing:
         sys.exit(f"pipeline: {len(missing)} of {len(found)} chunks have no accepted receipt: {missing[:20]}")
@@ -338,6 +355,8 @@ def join(args):
     cmd = [tool(args, "bookkeeper"), "join", "--permitted", args.permitted, "--out", os.path.join(args.work, "table.bin"), "--report", os.path.join(args.work, "report.json")]
     if args.targets:
         cmd += ["--targets", args.targets]
+    if not need_kernel:
+        cmd += ["--no-kernel"]  # a challenge table: its report says "kernel": {"required": false}
     code, out, secs, rss = run(cmd + prefixes)
     r = json.loads(out)
     print(json.dumps({k: r[k] for k in ("verdict", "reason", "chunks", "names", "table_digest", "classes", "axioms", "assumed_statements_matched", "targets")}, indent=1))
@@ -371,6 +390,7 @@ def main():
     c.add_argument("--max-decls", type=int, help="cut any chunk with more declaration lines than this without trying it whole")
     c.add_argument("--tag", help="names this run's log file")
     c.add_argument("--keep-chunks", action="store_true")
+    c.add_argument("--no-kernel", action="store_true", help="fingerprints only, no checker: receipts for a challenge table that is never checked")
     bs = sub.choices["bisect"]
     bs.add_argument("--chunk", type=int, required=True)
     bs.add_argument("--threads", type=int, default=4)
@@ -378,6 +398,7 @@ def main():
     j = sub.choices["join"]
     j.add_argument("--permitted", default="propext,Classical.choice,Quot.sound")
     j.add_argument("--targets")
+    j.add_argument("--no-kernel", action="store_true", help="join receipts that carry no kernel verdict (`bookkeeper join --no-kernel`): a challenge table, never a verdict")
     args = ap.parse_args()
     {"plan": plan, "chunks": chunks, "join": join, "bisect": bisect}[args.cmd](args)
 

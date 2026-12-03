@@ -411,6 +411,12 @@ proofs. Weak spots: the stepper's `Stepper` module itself enters the checked env
 definitions, checked too); a theorem used later by VALUE (rare, e.g. `decide` on a Prop that unfolds a theorem) is
 fine since only proofs of theorems change.
 
+**Trust gap in challenge/solution compare (12-03):** `compare` assumes the challenge table is complete. It is when
+the challenge was checked by a kernel (closedness is enforced), not when it is a `--no-kernel` table. Fix: a
+closedness check in the trusted bookkeeper for no-kernel joins (every referenced constant present), or require the
+challenge to be kernel-checked except for named heavy theorems (their statements only). Until then stepper-rung
+passes are not counted.
+
 **Relay trap: runner image updates.** A frozen process keeps host files mapped (libexpat, libc, python); CRIU
 checks their size at thaw and refuses a changed one (`has bad size`). Images change about weekly, so any job frozen
 for days meets this. Fix built (12-03): carry the mapped host files in the state, bind-mount the carried copy over a

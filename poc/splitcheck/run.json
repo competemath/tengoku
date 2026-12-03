@@ -4,17 +4,16 @@
     "shapes": [],
     "levels": [],
     "cases": [],
-    "experiments": []
+    "experiments": [
+      "spin:10000000",
+      "compute:24",
+      "spin:100000"
+    ],
+    "stepper_rung": true
   },
   "relay": {
     "cross": "try",
-    "cases": [
-      {
-        "case": "bigfile:10000000",
-        "leg_seconds": 16200,
-        "legs": 40
-      }
-    ]
+    "cases": []
   },
   "probe": {
     "repo": "",

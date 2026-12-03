@@ -6,10 +6,15 @@
 Writes DIR/result.json. A case passes only if every stage finished and the join accepted the library with its
 target theorem proved. Whatever happens, the result says which stage it stopped at and what each stage cost,
 so a failure is as informative as a pass. Tools come from $SPLITTER, $BOOKKEEPER, $NANODA.
+
+With --stepper-rung (or $STRESS_STEPPER_RUNG=1) the case goes through the stepper rung instead: see stepper_rung().
 """
 import argparse
+import hashlib
 import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 import time
@@ -227,6 +232,381 @@ def second_kernel(result, proj, lake, lake_env, args, left):
     result["lean_kernel"] = {"verdict": verdict, "modules": len(mods), "modules_seen": seen, "seconds": round(time.time() - start, 1), "why": why}
 
 
+# ---------------------------------------------------------------------------------------------- the stepper rung
+#
+# The stepper (stepper/, untrusted) cuts a proof by one long kernel computation (`decide +kernel`) into many small
+# theorems with the same statement, but only in a module that says `import Stepper` + `set_option stepper.enable
+# true`. A stepped copy is not the source as given, so it counts for the case only if the trusted bookkeeper shows
+# that the copy proves the original's statements:
+#   1. challenge: the ORIGINAL source, compiled with Lean's kernel off (nothing from it is trusted), exported,
+#      fingerprinted chunk by chunk WITHOUT any checker (`bookkeeper receipt` with no --nanoda) and joined with
+#      `bookkeeper join --no-kernel`: a table of what the original declares and states;
+#   2. solution: a copy with the two lines added to every module containing `decide +kernel` and the stepper as a
+#      Lake dependency, taken through the normal path (compile ladder, export, the unmodified checker on every
+#      chunk, join with kernel acceptance required);
+#   3. `bookkeeper compare --challenge <1> --solution <2>`: every definition of the original that the copy has is
+#      identical, and each target is a proven theorem with the original's statement.
+# The case passes only if the solution's join accepted (unmodified checker) and the compare accepted (and the
+# challenge's join accepted, so its table is whole). The challenge side alone never passes anything.
+#
+# WHEN it runs: only when asked (--stepper-rung, or $STRESS_STEPPER_RUNG=1 from run.json `stress.stepper_rung`),
+# and then INSTEAD of the normal path, not as a fallback after it: the cases it is for (spin 10000000, compute 24)
+# are those whose plain check runs for many hours, so letting the normal path fail first would spend the budget.
+# Without the option nothing below runs and the normal path is exactly as it was.
+
+STEPPER_LINES = ("import Stepper", "set_option stepper.enable true")  # the two lines gen.py's *step shapes add
+STEP_MARK = "decide +kernel"
+_HEADER_LINE = re.compile(r"^(prelude|module|((public|private)\s+)?(meta\s+)?import\s.*)$")
+
+
+def rung_wanted(args):
+    return bool(args.stepper_rung) or os.environ.get("STRESS_STEPPER_RUNG", "").strip().lower() in ("1", "true", "yes")
+
+
+def header_end(text):
+    """Offset just past the last line of a Lean file's header (`module`, `prelude`, `import ...`), skipping blank
+    lines and comments before it; 0 if there is none. An option may only be set after the last import."""
+    end = pos = depth = 0
+    for line in text.splitlines(keepends=True):
+        s = line.strip()
+        if depth or (s.startswith("/-") and not s.startswith(("/-!", "/--"))):
+            depth = max(0, depth + s.count("/-") - s.count("-/"))  # a block comment, possibly nested
+        elif not s or s.startswith("--"):
+            pass
+        elif _HEADER_LINE.match(s):
+            end = pos + len(line)
+        else:
+            break  # the first command: the header is over
+        pos += len(line)
+    return end
+
+
+def step_module_text(text):
+    """The module with the stepper switched on (the two lines right after its header), or None if it has nothing
+    to step (no `decide +kernel`) or already imports the stepper."""
+    if STEP_MARK not in text or re.search(r"^\s*import\s+Stepper\s*$", text, re.M):
+        return None
+    at = header_end(text)
+    sep = "\n" if at and not text[:at].endswith("\n") else ""
+    return text[:at] + sep + "".join(line + "\n" for line in STEPPER_LINES) + text[at:]
+
+
+def stepper_require(stepper_path):
+    """The Lake dependency block gen.py writes for the *step shapes (json.dumps gives the same quoted path for any
+    ordinary path, and a valid TOML string for an unusual one)."""
+    return f"\n[[require]]\nname = \"stepper\"\npath = {json.dumps(stepper_path)}\n"
+
+
+def add_stepper_require(lakefile, stepper_path):
+    """lakefile.toml text with the stepper required. The block goes before the first table, not at the end: the
+    compile ladder's kernel_off rung appends `weakLeanArgs = [...]` to the end of the file, which must land in
+    `[[lean_lib]]`, not in `[[require]]`."""
+    if re.search(r'^\s*name\s*=\s*"stepper"\s*$', lakefile, re.M):
+        raise ValueError("the lakefile already requires the stepper")
+    block = stepper_require(stepper_path)
+    m = re.search(r"^\s*\[", lakefile, re.M)
+    if not m:
+        return lakefile + ("" if lakefile.endswith("\n") else "\n") + block
+    return lakefile[: m.start()].rstrip("\n") + "\n" + block + "\n" + lakefile[m.start():].lstrip("\n")
+
+
+def tree_sha256(proj):
+    """sha256 of a project's files as gen.py computes source_sha256 (path, NUL, text, NUL, in path order),
+    build folders left out."""
+    files = []
+    for d, dirs, fs in os.walk(proj):
+        dirs[:] = [x for x in dirs if x != ".lake"]
+        files += [os.path.relpath(os.path.join(d, f), proj).replace(os.sep, "/") for f in fs]
+    tree = hashlib.sha256()
+    for rel in sorted(files):
+        tree.update(rel.encode() + b"\0" + open(os.path.join(proj, rel), "rb").read() + b"\0")
+    return tree.hexdigest()
+
+
+def make_stepped_copy(src, dst, stepper_path):
+    """Copy the project's source (no build folder) and switch the stepper on in it: the two lines in every module
+    that contains `decide +kernel`, the stepper as a Lake dependency. A plain text edit, whatever the shape."""
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns(".lake"))
+    edited = []
+    for d, dirs, fs in os.walk(dst):
+        for f in sorted(fs):
+            if not f.endswith(".lean"):
+                continue
+            p = os.path.join(d, f)
+            with open(p, encoding="utf-8", newline="") as h:
+                new = step_module_text(h.read())
+            if new is not None:
+                with open(p, "w", encoding="utf-8", newline="") as h:
+                    h.write(new)
+                edited.append(os.path.relpath(p, dst).replace(os.sep, "/"))
+    lf = os.path.join(dst, "lakefile.toml")
+    with open(lf, encoding="utf-8", newline="") as h:
+        text = add_stepper_require(h.read(), stepper_path)
+    with open(lf, "w", encoding="utf-8", newline="") as h:
+        h.write(text)
+    return {"modules_edited": sorted(edited), "source_sha256": tree_sha256(dst)}
+
+
+def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False):
+    """main()'s compile ladder for one project of the rung (stages `<side>_compile[_<rung>]`). With
+    kernel_always_off only the rungs with Lean's kernel off are tried (the challenge: its compile is never
+    trusted, only its statements are compared). Returns (ok, compiled_by, lean_kernel_skipped, lake, lake_env)."""
+    lake, lake_env = lean_shim(work, proj)
+    frugal = os.environ.get("FRUGAL_BIN")
+    with_frugal = dict(lake_env, FRUGAL_BIN=frugal, FRUGAL_MAX_MB=os.environ.get("FRUGAL_MAX_MB", "2500")) if frugal else lake_env
+    without = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}
+    rungs = [("frugal" if frugal else "stock", with_frugal, False, 0), ("kernel_off", with_frugal, True, 0)]
+    if frugal:
+        rungs.append(("stock_lean", without, True, 0))
+    rungs.append(("disk_as_memory", with_frugal, True, 1))
+    if kernel_always_off:
+        rungs = [r for r in rungs if r[2]]
+    skipped, ok, rec, compiled_by = False, False, {}, None
+    for name, env_, koff, want_swap in rungs:
+        if koff and not skipped:
+            with open(os.path.join(proj, "lakefile.toml"), "a") as f:
+                f.write('weakLeanArgs = ["-Ddebug.skipKernelTC=true"]\n')
+            skipped = True
+        swap = 0
+        if want_swap:
+            swap = result.get("swap_gb") or add_swap(work)  # a second add_swap would find the swap file and add nothing
+            result["swap_gb"] = swap
+            if not swap:
+                break
+        group = None if os.environ.get("RELAY_CROSSABLE") else (args.mem_cap_gb, swap)
+        ok, rec, _ = stage([lake, "build"], cwd=proj, timeout=left(), env=env_, cgroup=group)
+        if ok or rec["timed_out"] or any("Unknown" in e for e in rec["first_errors"]):
+            compiled_by = name if ok else None
+            break
+        result["stages"][f"{side}_compile_{name}"] = rec
+    result["stages"][f"{side}_compile"] = rec
+    return ok, compiled_by, skipped, lake, lake_env
+
+
+def check_detail(w):
+    """What the chunks stage did, as main() records it."""
+    rows = [json.loads(line) for line in open(os.path.join(w, "chunks-all.jsonl"))] if os.path.exists(os.path.join(w, "chunks-all.jsonl")) else []
+    plan = json.load(open(os.path.join(w, "plan.json")))["chunks"] if os.path.exists(os.path.join(w, "plan.json")) else []
+    kernel = [(t.get("receipt") or {}).get("kernel") or {} for r in rows for t in r["tries"]]
+    return {
+        "chunks": len(plan),
+        "chunks_accepted": sum(1 for r in rows if r["ok"]),
+        "tries": sum(len(r["tries"]) for r in rows),
+        "pieces": sum(len(r.get("pieces") or []) for r in rows),
+        "endings": {e: sum(1 for r in rows for t in r["tries"] if t.get("ended") == e) for e in ("accepted", "refused", "stack", "memory")},
+        "kernel_peak_rss_bytes": max([k.get("peak_rss_bytes", 0) for k in kernel] or [0]),
+        "chunk_bytes": sum((r["tries"][-1].get("emit") or {}).get("bytes", 0) for r in rows if r["tries"]),
+    }
+
+
+def check_side(result, side, proj, base, args, left, targets, need_kernel):
+    """main()'s second half for one project of the rung: export, ingest, plan, receipts, join (stages `<side>_*`).
+    need_kernel=False: receipts are fingerprints only and the join is `--no-kernel` (the challenge).
+    Returns (stopped_at or None, the join's report or None, path of its table.bin)."""
+    st = result["stages"]
+    ok, rec, out = stage(["lean", "--print-libdir"], cwd=proj)
+    libdir = out.strip().splitlines()[-1]
+    exports = os.path.join(base, "exports")
+    pk = os.path.join(proj, ".lake/packages")
+    deps = [os.path.join(d, ".lake/build/lib/lean") for d in [os.environ.get("STRESS_STEPPER", "")] + [os.path.join(pk, p) for p in (os.listdir(pk) if os.path.isdir(pk) else [])] if d]
+    deps = [d for d in deps if os.path.isdir(d)]
+    ok, rec, out = stage(
+        [sys.executable, os.path.join(os.path.dirname(HERE), "olean-export", "export_modules.py"), "--lib", os.path.join(proj, ".lake/build/lib/lean")] + [x for d in deps for x in ("--lib", d)] + ["--lib", libdir, "--root", "Stress", "--exporter", args.exporter, "--out", exports, "--jobs", "4"],
+        timeout=left(),
+    )
+    st[side + "_export"] = rec
+    if not ok:
+        return side + "_export", None, None
+    rec["detail"] = json.loads(out.strip().splitlines()[-1])
+
+    modules = [os.path.basename(x) for x in open(os.path.join(exports, "modules.list")).read().split()]
+    first_stress = next((i for i, m in enumerate(modules) if m.startswith("Stress")), len(modules))
+    tables, w = os.path.join(base, "tables"), os.path.join(base, "w")
+    ok, rec, out = stage([os.environ["SPLITTER"], "ingest-modules", os.path.join(exports, "modules.list"), tables, "--delete-inputs"], timeout=left())
+    st[side + "_ingest"] = rec
+    if not ok:
+        return side + "_ingest", None, None
+    ing = json.loads(out.strip().splitlines()[-1])
+    rec["detail"] = {k: ing.get(k) for k in ("decl_lines", "exprs", "bytes", "modules")}
+
+    crossable(False)  # from here on the trusted programs run
+    py = [sys.executable, os.path.join(os.path.dirname(HERE), "pipeline.py")]
+    plan_cmd = py + ["plan", "--tables", tables, "--work", w, "--target-nodes", str(args.target_nodes)]
+    if args.shape in ("unfold", "chain", "defcone", "fanin", "modules") and len(modules) - first_stress <= 400:
+        plan_cmd += ["--one-per-module-from", str(first_stress)]
+    ok, rec, _ = stage(plan_cmd)
+    st[side + "_plan"] = rec
+    if not ok:
+        return side + "_plan", None, None
+
+    def chunks_cmd(threads, cap):
+        return py + ["chunks", "--tables", tables, "--work", w] + ([] if need_kernel else ["--no-kernel"]) + [
+            "--threads", str(threads), "--mem-cap-gb", str(cap), "--budget-minutes", str(left() / 60), "--tag", "all"]
+
+    name = side + ("_check" if need_kernel else "_receipts")
+    ok, rec, _ = stage(chunks_cmd(4 if need_kernel else 1, args.mem_cap_gb), timeout=left() + 600)
+    if not ok and need_kernel:
+        # as main(): chunks the runner's memory could not hold, once more with disk as extra memory
+        swap = result.get("swap_gb") or add_swap(os.path.dirname(base))  # base is <work>/<side>
+        result["swap_gb"] = swap
+        if swap:
+            st[side + "_check_first_try"] = {k: rec[k] for k in ("seconds", "exit", "timed_out")}
+            ok, rec, _ = stage(chunks_cmd(1, args.mem_cap_gb + swap), timeout=left() + 600)
+    rec["detail"] = check_detail(w)
+    rec["tail"] = rec["tail"][-300:]
+    st[name] = rec
+    if not ok:
+        return name, None, None
+
+    table, report = os.path.join(w, "table.bin"), os.path.join(w, "report.json")
+    for stale in (table, report):
+        if os.path.exists(stale):
+            os.remove(stale)
+    ok, rec, out = stage(py + ["join", "--work", w, "--permitted", AXIOMS, "--targets", ",".join(targets)] + ([] if need_kernel else ["--no-kernel"]))
+    st[side + "_join"] = rec
+    rep = json.load(open(report)) if os.path.exists(report) else None
+    if rep:
+        rec["detail"] = {k: rep.get(k) for k in ("verdict", "reason", "names", "table_digest", "targets", "kernel")}
+    return (None if ok else side + "_join"), rep, table
+
+
+def read_compare(exit_code, stdout, stderr):
+    """`bookkeeper compare` as main.rs defines it: a JSON report on stdout ("format": "splitcheck-compare/1",
+    "verdict": "accepted"/"rejected", "problems", "problem_count", ...) and exit 0 if accepted, 1 if rejected;
+    on bad input it dies with exit 2 and a message on stderr. Accepted only if exit code and report agree."""
+    try:
+        rep = json.loads(stdout)
+    except ValueError:
+        rep = None
+    rep = rep if isinstance(rep, dict) and rep.get("format") == "splitcheck-compare/1" else None
+    out = {"exit": exit_code}
+    if rep:
+        out.update({k: rep.get(k) for k in ("challenge_names", "solution_names", "identical_definitions", "identical_statements", "targets", "problem_count")})
+        out["problems"] = (rep.get("problems") or [])[:10]
+    if exit_code == 0 and rep and rep.get("verdict") == "accepted" and rep.get("problem_count") == 0:
+        out.update(verdict="accepted", reason=None)
+    elif exit_code == 1 and rep and rep.get("verdict") == "rejected":
+        out.update(verdict="rejected", reason=f"{rep.get('problem_count')} problem(s): " + "; ".join((rep.get("problems") or [])[:3]))
+    else:
+        out.update(verdict="error", reason=f"exit {exit_code}, report {'unreadable' if not rep else rep.get('verdict')}: " + ((stderr or "") + (stdout or ""))[-400:])
+    return out
+
+
+def side_summary(rep, join_ok):
+    """The part of a join report the rung records for one side."""
+    rep = rep or {}
+    return {"join_ok": bool(join_ok), "verdict": rep.get("verdict"), "reason": rep.get("reason"), "table_digest": rep.get("table_digest"),
+            "names": rep.get("names"), "axioms": rep.get("axioms"), "kernel_required": (rep.get("kernel") or {}).get("required"), "targets": rep.get("targets")}
+
+
+def assemble_rung(challenge, solution, compare, targets, seconds):
+    """The rung's block in result.json and its verdict. It passes only if the solution's join accepted with
+    kernel acceptance required (the unmodified checker on every chunk), the challenge's join accepted (its table
+    is whole), and the compare accepted every target with the challenge's statement. The challenge's own
+    acceptance is never a pass: nothing on that side is checked."""
+    why = []
+    if not (challenge.get("join_ok") and challenge.get("verdict") == "accepted"):
+        why.append("challenge: its table was not joined whole")
+    if not (solution.get("join_ok") and solution.get("verdict") == "accepted" and solution.get("kernel_required") is True):
+        why.append("solution: not accepted by a join that requires the checker's acceptance of every chunk")
+    if (compare or {}).get("verdict") != "accepted":
+        why.append("compare: " + str((compare or {}).get("verdict") or "not run"))
+    else:
+        proved = {t.get("name") for t in compare.get("targets") or [] if t.get("proved_with_challenge_statement") is True}
+        if not targets or proved != set(targets):
+            why.append("compare: not every target is proved with the challenge's statement")
+    return {"challenge": challenge, "solution": solution, "compare": compare, "seconds": seconds, "pass": not why, "why_not": why}
+
+
+def stepper_rung(args):
+    """The case through the stepper rung (see the comment above STEPPER_LINES). Writes result.json and exits."""
+    work = os.path.abspath(args.work)
+    os.makedirs(work, exist_ok=True)
+    deadline = time.time() + args.budget_minutes * 60
+    left = lambda: max(60, deadline - time.time())  # noqa: E731
+    result = {"shape": args.shape, "size": args.size, "pass": False, "stopped_at": None, "stages": {}, "compiled_by": "stepper_rung", "editor_index_skipped": True}
+    sides = {"challenge": {"kernel_checked": False}, "solution": {"kernel_checked": True}}
+    reports = {"challenge": (None, False), "solution": (None, False)}
+    cmp_out = {}
+
+    def finish(stopped_at=None):
+        secs = {s: round(sum(v.get("seconds", 0) for k, v in result["stages"].items() if k.startswith(s + "_")), 1) for s in ("challenge", "solution")}
+        secs["compare"] = result["stages"].get("compare", {}).get("seconds", 0)
+        secs["generate"] = result["stages"].get("generate", {}).get("seconds", 0)
+        ch = dict(sides["challenge"], **side_summary(*reports["challenge"]))
+        so = dict(sides["solution"], **side_summary(*reports["solution"]))
+        so["check"] = (result["stages"].get("solution_check") or {}).get("detail")
+        block = assemble_rung(ch, so, cmp_out or None, (result.get("source") or {}).get("targets") or [], secs)
+        result["stepper_rung"] = block
+        result["stopped_at"] = stopped_at if stopped_at or block["pass"] else "stepper_rung"
+        result["pass"] = result["stopped_at"] is None and block["pass"]
+        result["total_seconds"] = round(sum(s.get("seconds", 0) for s in result["stages"].values()), 1)
+        json.dump(result, open(os.path.join(work, "result.json"), "w"), indent=1)
+        print(json.dumps({k: result.get(k) for k in ("shape", "size", "pass", "stopped_at", "compiled_by", "total_seconds")}))
+        sys.exit(0 if result["pass"] else 1)
+
+    stepper = os.environ.get("STRESS_STEPPER", "")
+    if args.shape.endswith("step") or not os.path.isdir(stepper):
+        result["stepper_rung_error"] = "a *step shape already has the stepper on" if args.shape.endswith("step") else "$STRESS_STEPPER is not a folder"
+        finish("stepper_rung_setup")
+
+    crossable(True)
+    proj, stepped = os.path.join(work, "lib"), os.path.join(work, "lib-stepped")
+    ok, rec, out = stage([sys.executable, os.path.join(HERE, "gen.py"), args.shape, str(args.size), proj])
+    if not ok:
+        result["stages"]["generate"] = rec
+        finish("generate")
+    result["source"] = json.loads(out)
+    result["stages"]["generate"] = {"seconds": rec["seconds"]}
+    targets = result["source"]["targets"]
+    sides["challenge"]["source_sha256"] = tree_sha256(proj)
+    sides["challenge"]["source_is_generated"] = sides["challenge"]["source_sha256"] == result["source"].get("source_sha256")
+    try:
+        sides["solution"].update(make_stepped_copy(proj, stepped, stepper))  # before any build: source files only
+    except (OSError, ValueError) as e:
+        result["stepper_rung_error"] = f"making the stepped copy: {e}"
+        finish("solution_prepare")
+
+    # 1. challenge: the original, kernel off, fingerprints only (nothing on this side is ever trusted)
+    ok, by, skipped, _, _ = compile_ladder(result, "challenge", proj, work, args, left, kernel_always_off=True)
+    sides["challenge"].update(compiled_by=by, lean_kernel_skipped=skipped)
+    if not ok:
+        finish("challenge_compile")
+    stopped, rep, ch_table = check_side(result, "challenge", proj, os.path.join(work, "challenge"), args, left, targets, need_kernel=False)
+    reports["challenge"] = (rep, stopped is None)
+    if stopped:
+        finish(stopped)
+
+    # 2. solution: the stepped copy through the normal path, every chunk checked by the unmodified checker
+    crossable(True)
+    ok, by, skipped, lake, lake_env = compile_ladder(result, "solution", stepped, work, args, left)
+    sides["solution"].update(compiled_by=by, lean_kernel_skipped=skipped)
+    result["lean_kernel_skipped"] = skipped  # of the library that is checked, as in main()
+    if not ok:
+        finish("solution_compile")
+    stopped, rep, so_table = check_side(result, "solution", stepped, os.path.join(work, "solution"), args, left, targets, need_kernel=True)
+    reports["solution"] = (rep, stopped is None)
+    if stopped:
+        finish(stopped)
+
+    # 3. compare (trusted): the solution proves the challenge's statements from the same definitions
+    cmd = [os.environ["BOOKKEEPER"], "compare", "--challenge", ch_table, "--solution", so_table, "--targets", ",".join(targets), "--permitted", AXIOMS]
+    start = time.time()
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=left())
+        code, sout, serr = p.returncode, p.stdout, p.stderr
+    except subprocess.TimeoutExpired:
+        code, sout, serr = None, "", "timed out"
+    cmp_out.update(read_compare(code, sout, serr))
+    result["stages"]["compare"] = {"seconds": round(time.time() - start, 1), "exit": code, "timed_out": code is None, "tail": (serr + sout)[-600:],
+                                   "detail": {k: cmp_out.get(k) for k in ("verdict", "reason", "problem_count")}}
+    if cmp_out["verdict"] != "accepted":
+        finish("compare")
+    if skipped:
+        second_kernel(result, stepped, lake, lake_env, args, left)  # as main(): informative only, never a reason to fail
+    finish(None)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--shape", required=True)
@@ -236,7 +616,10 @@ def main():
     ap.add_argument("--target-nodes", type=int, default=1_500_000)
     ap.add_argument("--budget-minutes", type=float, default=300)
     ap.add_argument("--mem-cap-gb", type=float, default=12)
+    ap.add_argument("--stepper-rung", action="store_true", help="the stepper rung instead of the normal path (also $STRESS_STEPPER_RUNG=1); see stepper_rung()")
     args = ap.parse_args()
+    if rung_wanted(args):
+        return stepper_rung(args)
     work = os.path.abspath(args.work)
     os.makedirs(work, exist_ok=True)
     deadline = time.time() + args.budget_minutes * 60
