@@ -165,7 +165,7 @@ def settle(db, state, rc, out, project=None):
     if clash:
         for f in (glob.glob(glob.escape(state) + ".next.*") + glob.glob(glob.escape(state) + ".keys.*") +
                   glob.glob(glob.escape(state) + ".consts.*") + glob.glob(glob.escape(state) + ".final.*") +
-                  glob.glob(glob.escape(state) + ".pimports.*") + [new_f]):
+                  glob.glob(glob.escape(state) + ".pimports.*") + glob.glob(glob.escape(state) + ".shared.*") + [new_f]):
             os.remove(f)
         if final and out and os.path.exists(out):
             os.remove(out)
@@ -266,6 +266,11 @@ def _project_tables(pdb):
     # shared state, and which parts of the same file it imports
     pdb.execute("create table if not exists mparts (module text not null, part integer not null, global integer, imps text)")
     pdb.execute("create index if not exists mparts_module on mparts (module)")
+    # the namespaces registered below each compiled file: name -> one part that registers it (JSON); merged from
+    # the file's imports, so its size follows the number of namespaces, not of files
+    pdb.execute("create table if not exists mnsb (module text primary key, nsb text)")
+    pdb.execute("create table if not exists pns (module text not null, name text not null, src text not null)")
+    pdb.execute("create index if not exists pns_module on pns (module)")
     pdb.commit()
     return pdb
 
@@ -290,6 +295,7 @@ class Project:
         self.base_mods = {l.split("\t")[0] for l in self.base}
         self._closure = False
         self._needs = None
+        self._nsb = None
 
     def base_closure(self):
         """What the slice base loads of the project: (whole modules, parts as (module, part)): the project modules
@@ -336,12 +342,34 @@ class Project:
             self._needs = out
         return self._needs
 
+    def nsb_below(self):
+        """The namespaces the files below register: name -> a part that registers it (encoded)."""
+        if self._nsb is None:
+            out = {}
+            for m in self.proj_imports:
+                r = self.pdb.execute("select nsb from mnsb where module = ?", (m,)).fetchone()
+                if r:
+                    for name, src in json.loads(r[0]).items():
+                        out.setdefault(name, src)
+            self._nsb = out
+        return self._nsb
+
     def note_part(self, k, is_global):
-        """A part of this file is committed: into the index, with the parts of this file it imports."""
+        """A part of this file is committed: into the index, with the parts of this file it imports. For the files
+        after this one, a part is shared only for shared state other than namespaces (`<state>.shared.<k>`, written
+        by the front end): its namespaces reach them through their slices."""
         f = self.state + f".pimports.{k}"
         imps = " ".join(open(f).read().split()) if os.path.exists(f) else ""
         if os.path.exists(f):
             os.remove(f)
+        sf = self.state + f".shared.{k}"
+        if os.path.exists(sf):
+            lines = open(sf, encoding="utf-8").read().split("\n")
+            os.remove(sf)
+            is_global = lines[0].strip() == "1"
+            with self.pdb:
+                self.pdb.executemany("insert into pns values (?, ?, ?)",
+                                     ((self.self_mod, n, part_mod(self.self_mod, k)) for n in lines[1:] if n))
         with self.pdb:
             self.pdb.execute("delete from mparts where module = ? and part = ?", (self.self_mod, k))
             self.pdb.execute("insert into mparts values (?, ?, ?, ?)", (self.self_mod, k, 1 if is_global else 0, imps))
@@ -409,6 +437,8 @@ class Project:
             self.pdb.execute("delete from modules where name = ?", (self.self_mod,))
             self.pdb.execute("delete from mimports where mod = ?", (self.self_mod,))
             self.pdb.execute("delete from mparts where module = ?", (self.self_mod,))
+            self.pdb.execute("delete from mnsb where module = ?", (self.self_mod,))
+            self.pdb.execute("delete from pns where module = ?", (self.self_mod,))
         with open(self.state + ".slicebase", "w", encoding="utf-8") as h:
             h.write(NO_SLICE + "\n" if self.module_system else "".join(l + "\n" for l in self.base))
 
@@ -444,10 +474,14 @@ class Project:
             glob_ = glob_ or last_global
         if last:
             self.note_part(last, last_global)
+        nsb = dict(self.nsb_below())
+        for name, src in self.pdb.execute("select name, src from pns where module = ? order by rowid", (self.self_mod,)):
+            nsb.setdefault(name, src)
         lv = 1 + max((self.level(m) for m in self.proj_imports), default=-1)
         with self.pdb:
             self.pdb.execute("insert or replace into modules values (?, ?, ?, ?)", (self.self_mod, lv, 1 if glob_ else 0, json.dumps(self.base)))
             self.pdb.executemany("insert into mimports values (?, ?)", ((self.self_mod, m) for m in self.proj_imports))
+            self.pdb.execute("insert or replace into mnsb values (?, ?)", (self.self_mod, json.dumps(nsb)))
         return {"module_level": lv, "global": glob_, "base": len(self.base), "consts_last": n}
 
     def slice_for(self, words):
@@ -512,7 +546,20 @@ class Project:
                 r = q.execute("select name, module, part from consts where name = ?", (ref,)).fetchone()
                 if r is not None and not take(*r):
                     return {"too_big": True}
-        return {"spec": spec, "parts": parts, "exact": self._closure is not None}
+        return {"spec": spec, "parts": parts, "exact": self._closure is not None, "ns": self.ns_sources()}
+
+    def ns_sources(self):
+        """The parts to take namespaces from: one for each namespace the files below register, unless the base
+        loads it already."""
+        closure = self.base_closure()
+        loaded_mods, loaded_parts = closure if closure else (self.base_mods, set())
+        out = set()
+        for src in self.nsb_below().values():
+            sp = split_part(src)
+            if sp and (sp[0] in loaded_mods or sp in loaded_parts):
+                continue
+            out.add(src)
+        return sorted(out)
 
 
 def quot_given(db, state):
@@ -577,7 +624,8 @@ def answer(db, state, load_mb, project=None):
             return {"load": "all", "why": "the slice of one command is too big"}
         parts |= sl["parts"]
         with open(state + ".slice", "w", encoding="utf-8") as h:
-            h.write(("#exact\n" if sl.get("exact") else "") + "".join(f"{m}\t{n}\n" for n, m in sl["spec"].items()))
+            h.write(("#exact\n" if sl.get("exact") else "") + "".join(f"{m}\t{n}\n" for n, m in sl["spec"].items()) +
+                    "".join(f"#ns\t{m}\n" for m in sl.get("ns", [])))
     mb = 0.0
     for i in range(0, len(parts), 500):
         chunk = sorted(parts)[i : i + 500]
@@ -636,6 +684,12 @@ def main(argv):
             if not os.path.exists(state + ".slicebase"):
                 project.start()
         cut = cut_window(state, plan_bytes * grow) if windows else None
+        if project is not None and not project.module_system and not os.path.exists(state + ".load"):
+            # a plan runs the file's `open`s and `namespace`s too: it gets the namespaces of the files below
+            ns = project.ns_sources()
+            if ns:
+                with open(state + ".slice", "w", encoding="utf-8") as h:
+                    h.write("".join(f"#ns\t{m}\n" for m in ns))
         given = open(state + ".load").read().strip() if db is not None and os.path.exists(state + ".load") else None
         if given == "whole":
             # plain rolling (the fallback): the process must know every quotation context taken so far

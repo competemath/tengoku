@@ -194,7 +194,10 @@ theorem loads with no axioms.
 and the module itself only imports them. A later file's slice base holds only the parts that carry shared state
 (each with the same-file parts it imports), never a project file whole; everything else comes as copies when
 named, and what a loaded part mentions but is not loaded comes along in every slice. A one-line file importing a
-file of ten million theorems loads one part of it, not five hundred.
+file of ten million theorems loads one part of it, not five hundred. Namespaces are not shared state for later files (12-04 20:48):
+each file's registered namespaces go into the index (one registering part per name, merged up the imports) and
+every slice and plan carries those of the files below, so a file that only opens `namespace X` is not loaded
+whole by everything after it.
 
 **Open:** the shared-state parts themselves are loaded whole (in a real library most files have some: the next
 piece is to load such a part's *entries* by key, as constants are now; the hard part is that a missing entry may

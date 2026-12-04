@@ -1535,6 +1535,27 @@ def decName (t : String) : Name :=
     if c.startsWith "n" then .num n ((c.drop 1).toString.toNat?.getD 0)
     else if c.startsWith "s" then .str n (c.drop 1).toString else n) .anonymous
 
+/-- For files after this one (sliced imports): whether the part carries shared state other than namespaces, and
+the namespaces it registers. A later file gets the namespaces of every part below it through its slice (see
+`writeSlice`), so a part that only opens namespaces need not be loaded whole by every later file. -/
+unsafe def partShared (entries : Array (Name × Array EnvExtensionEntry)) : IO (Bool × Array Name) := do
+  let mut ns : Array Name := #[]
+  let mut other := (← nonNeutral.get)
+  for (ext, es) in entries do
+    let e := toString ext
+    if es.isEmpty then continue
+    if e == namespacesExtName then ns := ns ++ es.map fun x => (unsafeCast x : Name)
+    else if !(plainExts.contains e || "Lean.Compiler.LCNF.".isPrefixOf e || "_private.Lean.Compiler.LCNF.".isPrefixOf e) then
+      other := true
+  return (other, ns)
+
+/-- Writes `<state>.shared.<k>` for the index: "1" or "0" (shared state besides namespaces), then one encoded
+namespace a line. -/
+unsafe def writeShared (stateFile : System.FilePath) (k : Nat) (entries : Array (Name × Array EnvExtensionEntry)) : IO Unit := do
+  let (other, ns) ← partShared entries
+  IO.FS.writeFile (stateFile.addExtension s!"shared.{k}")
+    ((if other then "1" else "0") ++ "\n" ++ "".intercalate (ns.toList.map fun n => encName n ++ "\n"))
+
 /-- The parts of the same file that a part imports, one number a line (for the project index). -/
 def samePartLines (main : Name) (is : Array Import) : String :=
   "".intercalate (is.toList.filterMap fun i => match i.module with
@@ -1557,11 +1578,11 @@ def sliceName (main : Name) : Name := .str (.str main "_frugal") "slice"
 /-- Writes the slice module: copies of the constants `spec` names (module, constant), less those `base` already
 loads. Returns how many it holds. -/
 unsafe def writeSlice (base : Array Import) (opts : Options) (spec : Array (Name × Name)) (fname : System.FilePath)
-    (mod : Name) (exact : Bool := false) : IO Nat := do
+    (mod : Name) (exact : Bool := false) (nsFrom : Array Name := #[]) : IO Nat := do
   -- `exact`: the driver left out everything the base loads (it walked the base's imports in the index), so no
   -- import is needed to find out; if it was wrong, the real import refuses the duplicate and the window runs
   -- again with the real imports
-  let present ← if exact then pure (spec.map fun _ => false) else do
+  let present ← if exact || spec.isEmpty then pure (spec.map fun _ => false) else do
     let p ← withImportModules base opts fun env0 => pure (spec.map fun (_, c) => env0.contains c)
     -- importing without extensions turns the initializers off again; the real import needs them
     enableInitializersExecution
@@ -1581,13 +1602,25 @@ unsafe def writeSlice (base : Array Import) (opts : Options) (spec : Array (Name
       if want.contains n then
         names := names.push n
         consts := consts.push ci
+  -- the namespaces registered by the files below that are not loaded (one part each that registers them), as a
+  -- full import would know them: a part that only opens namespaces is not loaded whole by later files
+  let mut nsExt : Option Name := none
+  let mut nsEntries : Array EnvExtensionEntry := #[]
+  for m in nsFrom do
+    let (d, r) ← readModuleData (← findOLean m)
+    regions := regions.push r
+    for (ext, es) in d.entries do
+      if toString ext == namespacesExtName then
+        nsExt := some ext
+        nsEntries := nsEntries ++ es
   if let some dir := fname.parent then IO.FS.createDirAll dir
-  IO.eprintln s!"frugal: slice: {spec.size} asked, {present.toList.filter id |>.length} loaded already, {names.size} copied"
-  let data : ModuleData := { isModule := false, imports := #[], constNames := names, constants := consts, extraConstNames := #[], entries := #[] }
+  IO.eprintln s!"frugal: slice: {spec.size} asked, {present.toList.filter id |>.length} loaded already, {names.size} copied, {nsEntries.size} namespaces"
+  let entries := match nsExt with | some e => #[(e, nsEntries)] | none => #[]
+  let data : ModuleData := { isModule := false, imports := #[], constNames := names, constants := consts, extraConstNames := #[], entries }
   saveModuleData fname mod data
   -- (the source modules stay mapped: freeing them crashed)
   let _ := regions
-  return names.size
+  return names.size + nsEntries.size
 
 def toolchainRoots : List String := ["Init", "Std", "Lean", "Lake"]
 
@@ -1779,14 +1812,18 @@ unsafe def main (argv : List String) : IO UInt32 := do
     let mut nSlice := 0
     let base ← match sliceBase? with
       | some b => do
-        if load?.isSome && (← sliceFile.pathExists) then
+        -- a run gets its slice; a plan (no `load`) gets one that carries only the namespaces of the files below
+        if (← sliceFile.pathExists) then
           let lines ← readLines sliceFile
           let spec := lines.filterMap fun l => match l.splitOn "\t" with
-            | [m, c] => some (decName m, decName c)
+            | [m, c] => if m == "#ns" then none else some (decName m, decName c)
             | _ => none
-          if !spec.isEmpty then
+          let nsFrom := lines.filterMap fun l => match l.splitOn "\t" with
+            | ["#ns", m] => some (decName m)
+            | _ => none
+          if !spec.isEmpty || !nsFrom.isEmpty then
             nSlice ← writeSlice (b ++ extra) opts spec (modToFilePath root sliceMod "olean") sliceMod
-              (exact := lines.contains "#exact")
+              (exact := lines.contains "#exact") (nsFrom := nsFrom)
         pure (if nSlice > 0 then b.push { module := sliceMod } else b)
       | none => pure real
     let (env, messages) ← match setup? with
@@ -1984,6 +2021,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
       if partBase?.isSome then
         IO.FS.writeFile (stateFile.addExtension s!"consts.{k}") ("\n".intercalate (constLines penv).toList ++ "\n")
         IO.FS.writeFile (stateFile.addExtension s!"pimports.{k}") (samePartLines mainModule (pimports.getD #[]))
+        writeShared stateFile k entries
     let cs := st.commandState
     let rel := st.parserState.pos
     let here := fixPos (← posBase.get) (inputCtx.fileMap.toPosition rel)
@@ -2046,6 +2084,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
       IO.FS.writeFile (stateFile.addExtension "final.global") (if (← partIsGlobal entries startEnv) then "1" else "0")
       IO.FS.writeFile (stateFile.addExtension "consts.final") ("\n".intercalate (constLines penv).toList ++ "\n")
       IO.FS.writeFile (stateFile.addExtension s!"pimports.{k}") (samePartLines mainModule pimp)
+      writeShared stateFile k entries
     else
       discard <| writeModuleWith env olean d.values is?
   if let some ilean := args.ilean then

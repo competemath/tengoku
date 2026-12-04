@@ -8,7 +8,7 @@
 # safety net: the real import refuses the duplicates and the window runs again with the real imports).
 . ${0:A:h}/env.sh
 here=${0:A:h}; FRB="$SC/frugal/.lake/build/bin/frugal"; T=$P/slicecases; rm -rf ${T:?}; mkdir -p $T/ref/P $T/sl/P
-mods=(A B C D E F G H I); bad=0
+mods=(A B C D E F G H I J K); bad=0
 for m in $mods; do
   cp $here/slice_project/P/$m.lean $T/ref/P/; cp $here/slice_project/P/$m.lean $T/sl/P/
   (cd $T/ref && LEAN_PATH=$T/ref:$LEAN_SYSROOT/lib/lean $FRB P/$m.lean -o P/$m.olean --module P.$m > $m.log 2>&1; echo $? > $m.rc)
