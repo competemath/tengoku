@@ -4,7 +4,7 @@
     "shapes": [],
     "levels": [],
     "cases": [
-      "bigfile:10000000"
+      "modules:100000"
     ],
     "experiments": [],
     "stepper_rung": false,
