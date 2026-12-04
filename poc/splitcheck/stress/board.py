@@ -33,7 +33,8 @@ def main():
             check = r["stages"].get("check", {}).get("detail", {})
             cost = f"{r.get('total_seconds', 0) / 60:.1f} min, {check.get('kernel_peak_rss_bytes', 0) / 1e9:.1f} GB"
             if r["pass"]:
-                cells.append(f"{size}: **pass** ({cost})")
+                fb = r.get("fell_back")
+                cells.append(f"{size}: **pass** ({cost})" + (f" on fallback {fb['by']}" if fb else ""))
                 if not broken:
                     reach = size
             else:
@@ -45,7 +46,7 @@ def main():
     tried = [r for r in results.values()]
     print(f"\n{sum(1 for r in tried if r['pass'])} of {len(tried)} cases passed; {sum(1 for b in board.values() if b['reach'] is not None)} of {len(board)} shapes have a passing size")
     if out_path:
-        json.dump({"board": board, "cases": {f"{k[0]}:{k[1]}": {"pass": v["pass"], "stopped_at": v["stopped_at"], "total_seconds": v.get("total_seconds"), "stages": {s: {x: y for x, y in d.items() if x != "tail"} for s, d in v["stages"].items()}} for k, v in sorted(results.items())}}, open(out_path, "w"), indent=1)
+        json.dump({"board": board, "cases": {f"{k[0]}:{k[1]}": {"pass": v["pass"], "stopped_at": v["stopped_at"], "total_seconds": v.get("total_seconds"), "fell_back": (v.get("fell_back") or {}).get("by"), "stages": {s: {x: y for x, y in d.items() if x != "tail"} for s, d in v["stages"].items()}} for k, v in sorted(results.items())}}, open(out_path, "w"), indent=1)
 
 
 if __name__ == "__main__":

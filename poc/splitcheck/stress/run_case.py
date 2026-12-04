@@ -288,7 +288,7 @@ def build_command(proj, work, lake, env_, result):
     for r in roots:
         cmd += ["--root", r]
     if result.get("lean_kernel_skipped"):
-        cmd += ["--lean-arg", "-Ddebug.skipKernelTC=true"]
+        cmd += ["--lean-arg=-Ddebug.skipKernelTC=true"]  # (`=`: a value that starts with "-" is not an option)
     return cmd + ["--", sys.executable, os.path.join(here, "driver.py"), frugal]
 
 
@@ -1338,6 +1338,13 @@ def main():
         result["stages"]["compile_" + name] = rec
     result["stages"]["compile"] = rec
     frugal_summary(result, work, proj)
+    if ok and result.get("compiled_by") != rungs[0][0]:
+        # passed, but not on the route meant for it: a fault of that route that the fallback hid (12-04: `width`
+        # passed on stock Lean for a lock in the project index and a bad argument in the kernel-off rung). Said
+        # loudly and kept in the result, so the board can show it.
+        first = result["stages"].get("compile_" + rungs[0][0], {})
+        result["fell_back"] = {"meant": rungs[0][0], "by": result.get("compiled_by"), "first_tail": (first.get("tail") or "")[-600:]}
+        print(f"::warning::{args.shape} {args.size}: compiled by the fallback {result.get('compiled_by')}, not {rungs[0][0]}")
     if not ok:
         finish("compile")
 

@@ -129,6 +129,13 @@ def main(argv):
     total = db.execute("select count(*) from modules").fetchone()[0]
     print(f"schedule: {total} modules, graph read in {time.time() - t0:.1f} s", flush=True)
 
+    pdb_path = os.environ.get("FRUGAL_PROJECT_DB")
+    if pdb_path:
+        # the project index every driver shares: made (and switched to WAL) once here, before N drivers race for it
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import driver
+        driver.open_project(pdb_path).close()
+
     running = {}  # Popen -> (name, log file)
     done = failed = 0
     last_note = time.time()

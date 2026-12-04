@@ -41,6 +41,7 @@ turns into a full load (an error under a pruned load is never reported, the wind
 import glob
 import json
 import os
+import random
 import sqlite3
 import subprocess
 import sys
@@ -235,8 +236,24 @@ def split_part(enc):
 
 
 def open_project(path):
-    pdb = sqlite3.connect(path, timeout=3600)
-    pdb.execute("pragma journal_mode=wal")
+    """The project index, shared by every file's driver at once (the scheduler runs N). Switching the file to WAL
+    mode needs it to itself and SQLite does not wait for that (12-04: "database is locked" when ten drivers started
+    together), so the switch is made only if needed and tried again until it goes; the scheduler also opens the
+    index once before any job starts."""
+    for attempt in range(600):
+        try:
+            pdb = sqlite3.connect(path, timeout=3600)
+            if pdb.execute("pragma journal_mode").fetchone()[0].lower() != "wal":
+                pdb.execute("pragma journal_mode=wal")
+            return _project_tables(pdb)
+        except sqlite3.OperationalError as e:
+            if "locked" not in str(e) and "busy" not in str(e):
+                raise
+            time.sleep(0.2 + random.random())
+    raise SystemExit(f"frugal driver: the project index {path} stayed locked")
+
+
+def _project_tables(pdb):
     pdb.execute("create table if not exists modules (name text primary key, level integer, global integer, bases text)")
     pdb.execute("create table if not exists mimports (mod text not null, imp text not null)")
     pdb.execute("create index if not exists mimports_mod on mimports (mod)")
