@@ -198,7 +198,24 @@ file of ten million theorems loads one part of it, not five hundred.
 
 **Open:** the shared-state parts themselves are loaded whole (in a real library most files have some: the next
 piece is to load such a part's *entries* by key, as constants are now; the hard part is that a missing entry may
-change a result without an error). Three processes
+change a result without an error).
+
+**Design for keyed entries (not built).** Most shared state that grows with a library is *keyed*: instances, simp
+lemmas, extensionality lemmas, unification hints and the like live in discrimination trees, looked up by the shape
+of a term. Syntax (notations, macros, parsers, options) is not keyed and stays loaded whole; it grows with the
+syntax a library defines, not with its theorems. For keyed entries, exactness without a full load:
+1. The index stores every keyed entry of every shared-state part under its tree key (the key path, `*` for
+   wildcards), beside the constants.
+2. The front end is untrusted, so it may carry a small patch: every lookup into a keyed table logs the key path of
+   the query.
+3. A window first runs with the keyed entries a first guess picks (those whose keys use only constants the window
+   names or loads). Afterwards the driver asks the index, for each logged query, whether any entry *not* loaded
+   could match it (key matching is decidable on the key paths alone). If none could, the window's result is
+   exactly that of a full load; if some could, they are added and the window runs again.
+So a missing entry can cost a re-run but can never change a result. The per-window load is the syntax of the
+library plus the entries its lookups can reach. Open question before building: how step 2 logs every lookup. Lean's
+own traces show instance problems but not simp lookups that found nothing, so it is likely a patched build of the
+front end (Lean built from source once, cached; the checker stays unmodified). Three processes
 per small file (ask, plan, run) where one would do (~0.62 s a file on a runner; the run step no longer imports
 its base a second time to see what the slice may leave out: the driver works that out from the index, 12-04 19:10). Projects that require packages still go
 through Lake.

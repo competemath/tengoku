@@ -118,6 +118,10 @@ jobs:
           stress = [f"{sh}:{grid[sh][lv]}" for sh in shapes for lv in st.get("levels", []) if lv < len(grid[sh])]
           # named cases besides (shape:size, each of which must be in the locked grid)
           stress += [c for c in st.get("cases", []) if c.split(":")[0] in grid and int(c.split(":")[1]) in grid[c.split(":")[0]] and c not in stress]
+          # a named case outside the locked grid is not run: say so loudly (12-04 a case dropped without a word)
+          for c in st.get("cases", []):
+              if not (c.split(":")[0] in grid and int(c.split(":")[1]) in grid[c.split(":")[0]]):
+                  print(f"::warning::stress case {c} is not in the locked grid and does not run (put it under stress.experiments to run it)")
           # experiments: cases outside the locked grid (new shapes, other sizes); they run like any case but the
           # board counts only grid cases, so they can never move the scoreboard
           stress += [c for c in st.get("experiments", []) if c not in stress]
