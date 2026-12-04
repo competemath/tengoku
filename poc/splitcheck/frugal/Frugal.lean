@@ -126,29 +126,74 @@ unsafe def mapRegions (arts : Array ModuleArtifacts) : IO (Array CompactedRegion
    the number of links. -/
 def link (file : System.FilePath) (g : Nat) : System.FilePath := file.addExtension (toString g)
 
+/-- The base address a compacted file (`.olean`, a state link) is laid out for: the little-endian word at byte 0x50
+of its header, after "olean", the format version and flags, the Lean version (33 bytes) and the build hash
+(40 bytes). Every pointer inside the file is relative to it, and a file loaded beside others must not claim an
+address range any of them claims. -/
+def headerBase (p : System.FilePath) : IO UInt64 := do
+  let h ← IO.FS.Handle.mk p .read
+  let b ← h.read 0x58
+  unless b.size == 0x58 && b.extract 0 5 == "olean".toUTF8 do
+    throw <| IO.userError s!"frugal: {p} does not start like a compacted file"
+  let mut v : UInt64 := 0
+  for i in [0:8] do
+    v := v ||| ((b.get! (0x50 + i)).toUInt64 <<< (8 * i).toUInt64)
+  return v
+
+/- The address a link is laid out for comes from a hash of the key it is saved under. On 12-03 the 20th link of a
+   ten-million-theorem file drew a range that overlapped one of the imported modules', so it could never be read
+   back, and the compile was lost after 3.7 hours. So each link is checked against every file it will be loaded
+   beside, and saved again under another key while it overlaps one. (FRUGAL_TEST_ADDR_CLASH=g: test only, treat
+   the first key of link g as overlapping.) -/
 unsafe def save (file : System.FilePath) (g : Nat) (earlier : Array CompactedRegion) (s : Saved) : IO Unit := do
   let regions := s.cmdState.env.header.regions
   IO.FS.writeFile (file.addExtension "deps") (toJson (groupRegions (regions.map (·.filePath)))).compress
-  -- the key fixes the address a link is mapped at, so every link gets its own
-  let compactor ← CompactedRegion.save (link file g) (Name.mkNum `_frugal g) s (regions ++ earlier) none (allowClosures := true)
-  Runtime.forget compactor
-  IO.FS.writeFile (file.addExtension "n") (toString g)
+  let others ← (regions ++ earlier).mapM fun r => do
+    let b ← headerBase r.filePath
+    pure (b, b + r.size.toUInt64, r.filePath)
+  let clash := (← IO.getEnv "FRUGAL_TEST_ADDR_CLASH").bind (·.toNat?) == some g
+  for k in [0:64] do
+    -- the key fixes the address a link is mapped at, so every link gets its own
+    let key := if k == 0 then Name.mkNum `_frugal g else Name.mkNum (Name.mkNum `_frugal g) k
+    let compactor ← CompactedRegion.save (link file g) key s (regions ++ earlier) none (allowClosures := true)
+    Runtime.forget compactor
+    let a ← headerBase (link file g)
+    let e := a + (← (link file g).metadata).byteSize
+    let hit := if clash && k == 0 then some (a, e, link file g) else others.find? fun (b, f, _) => a < f && b < e
+    match hit with
+    | none =>
+      if k > 0 then IO.eprintln s!"frugal: link {g} saved under key {k}, clear of every file it is loaded beside"
+      IO.FS.writeFile (file.addExtension "n") (toString g)
+      return
+    | some (b, f, p) =>
+      IO.eprintln s!"frugal: link {g} under key {k} would claim {a}..{e}, overlapping {p} at {b}..{f}; saving it again under another key"
+  throw <| IO.userError s!"frugal: no key in 64 gives link {g} an address range clear of the files it is loaded beside"
 
-unsafe def load (file : System.FilePath) (n : Nat) : IO (Saved × Array CompactedRegion) := do
+/- Reading the links back: a link that cannot be read (an overlap left by an older version of this program, a
+   damaged file) costs that link and the ones after it, not the compile. The state goes back to the last link that
+   reads, the rest are removed, and the work since is done again. Returns the state, the links read, and how many. -/
+unsafe def load (file : System.FilePath) (n : Nat) : IO (Saved × Array CompactedRegion × Nat) := do
   let arts : Array ModuleArtifacts ← IO.ofExcept (Json.parse (← IO.FS.readFile (file.addExtension "deps")) >>= fromJson?)
   let deps ← mapRegions arts
   let mut links : Array CompactedRegion := #[]
   let mut last : Option Saved := none
   for g in [1:n+1] do
-    let (s, region) ← CompactedRegion.read (α := Saved) (link file g) (deps ++ links)
-    links := links.push region
-    last := some s
-  let some s := last | throw <| IO.userError "frugal: no saved state"
+    match ← (CompactedRegion.read (α := Saved) (link file g) (deps ++ links)).toBaseIO with
+    | .ok (s, region) =>
+      links := links.push region
+      last := some s
+    | .error ex =>
+      IO.eprintln s!"frugal: link {g} of {n} cannot be read ({ex}); going back to link {g - 1}"
+      for h in [g:n+1] do
+        try IO.FS.removeFile (link file h) catch _ => pure ()
+      IO.FS.writeFile (file.addExtension "n") (toString (g - 1))
+      break
+  let some s := last | throw <| IO.userError "frugal: no saved state that can be read"
   withImporting do
     Lean.runInitAttrsForModules s.cmdState.env s.initModIdxs {}
   enableInitializersExecution
-  IO.eprintln s!"frugal: carried on from link {n}, {s.done} commands done before"
-  return (s, links)
+  IO.eprintln s!"frugal: carried on from link {links.size}, {s.done} commands done before"
+  return (s, links, links.size)
 
 /-- Memory this process really holds, in MB: its own (anonymous) pages, not the files it has mapped. The state
 links and the imported modules are mapped files; the system can drop and re-read their pages at will, and
@@ -1133,9 +1178,14 @@ unsafe def main (argv : List String) : IO UInt32 := do
       try IO.FS.removeFile (link stateFile g) catch _ => pure ()
     for ext in ["n", "deps"] do
       try IO.FS.removeFile (stateFile.addExtension ext) catch _ => pure ()
-  let (start, earlier) : Saved × Array CompactedRegion ←
+  let (start, earlier, readBack) : Saved × Array CompactedRegion × Nat ←
     if links > 0 then
-      load stateFile links
+      try load stateFile links
+      catch ex => do
+        -- not even the first link reads: start again from nothing rather than fail
+        IO.eprintln s!"frugal: {ex}; the saved state is dropped, starting again"
+        dropState
+        return 75
     else do
       let mut opts : Options := {}
       for d in args.defs do
@@ -1155,7 +1205,8 @@ unsafe def main (argv : List String) : IO UInt32 := do
         IO.eprint (← msg.toString)
       if messages.hasErrors then return 1
       let cmdState := { Command.mkState env {} opts with infoState := { enabled := false } }
-      pure ({ cmdState, parserState, done := 0, initModIdxs := getRegularInitAttrModIdxs env, source := hash input }, #[])
+      pure ({ cmdState, parserState, done := 0, initModIdxs := getRegularInitAttrModIdxs env, source := hash input }, #[], 0)
+  links := readBack
   if links > 0 && start.source != hash input then
     -- left behind by a run on another version of this file: start again from nothing
     IO.eprintln "frugal: the saved state belongs to another text of this file; dropped, starting again"

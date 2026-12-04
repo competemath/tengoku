@@ -1,0 +1,111 @@
+{
+ "shape": "bigfile",
+ "size": 10000000,
+ "pass": false,
+ "stopped_at": "compile",
+ "stages": {
+  "generate": {
+   "seconds": 6.1
+  },
+  "compile_frugal": {
+   "seconds": 13409.8,
+   "exit": 1,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14353920000,
+   "tail": "ommands\nfrugal: carried on from link 17, 3154479 commands done before\nfrugal: paused after 3320487 commands\nfrugal: carried on from link 18, 3320487 commands done before\nfrugal: paused after 3488967 commands\nfrugal: carried on from link 19, 3488967 commands done before\nfrugal: paused after 3656543 commands\nuncaught exception: failed to read '/home/runner/relay/case/lib/.lake/build/lib/lean/Stress/BigFile.olean.state.20': region_reader: own region overlaps a dep region's `base_addr` range\nerror: Lean exited with code 1\nSome required targets logged failures:\n- Stress.BigFile\nerror: build failed\n",
+   "first_errors": [
+    "error: Lean exited with code 1",
+    "error: build failed"
+   ],
+   "memguard": {
+    "min_headroom_mb": 7961,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   }
+  },
+  "compile_kernel_off": {
+   "seconds": 27.7,
+   "exit": 1,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 14353920000,
+   "tail": " -o /home/runner/relay/case/lib/.lake/build/lib/lean/Stress/BigFile.olean -i /home/runner/relay/case/lib/.lake/build/lib/lean/Stress/BigFile.ilean -c /home/runner/relay/case/lib/.lake/build/ir/Stress/BigFile.c --setup /home/runner/relay/case/lib/.lake/build/ir/Stress/BigFile.setup.json --json\ninfo: stderr:\nuncaught exception: failed to read '/home/runner/relay/case/lib/.lake/build/lib/lean/Stress/BigFile.olean.state.20': region_reader: own region overlaps a dep region's `base_addr` range\nerror: Lean exited with code 1\nSome required targets logged failures:\n- Stress.BigFile\nerror: build failed\n",
+   "first_errors": [
+    "error: Lean exited with code 1",
+    "error: build failed"
+   ],
+   "memguard": {
+    "min_headroom_mb": 12240,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   }
+  },
+  "compile_stock_lean": {
+   "seconds": 14425.5,
+   "exit": -9,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 1256849408,
+   "tail": "",
+   "first_errors": [
+    "memguard: stopped before the machine ran out of memory"
+   ],
+   "memguard": {
+    "min_headroom_mb": 2030,
+    "grown_gb": 32,
+    "grow_failed": "no disk or limit left to grow into",
+    "killed": true,
+    "killed_at_headroom_mb": 2047
+   }
+  },
+  "compile_disk_as_memory": {
+   "seconds": 32.3,
+   "exit": 1,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 1761628160,
+   "tail": " -o /home/runner/relay/case/lib/.lake/build/lib/lean/Stress/BigFile.olean -i /home/runner/relay/case/lib/.lake/build/lib/lean/Stress/BigFile.ilean -c /home/runner/relay/case/lib/.lake/build/ir/Stress/BigFile.c --setup /home/runner/relay/case/lib/.lake/build/ir/Stress/BigFile.setup.json --json\ninfo: stderr:\nuncaught exception: failed to read '/home/runner/relay/case/lib/.lake/build/lib/lean/Stress/BigFile.olean.state.20': region_reader: own region overlaps a dep region's `base_addr` range\nerror: Lean exited with code 1\nSome required targets logged failures:\n- Stress.BigFile\nerror: build failed\n",
+   "first_errors": [
+    "error: Lean exited with code 1",
+    "error: build failed"
+   ],
+   "memguard": {
+    "min_headroom_mb": 3214,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   }
+  },
+  "compile": {
+   "seconds": 32.3,
+   "exit": 1,
+   "timed_out": false,
+   "peak_rss_bytes_so_far": 1761628160,
+   "tail": " -o /home/runner/relay/case/lib/.lake/build/lib/lean/Stress/BigFile.olean -i /home/runner/relay/case/lib/.lake/build/lib/lean/Stress/BigFile.ilean -c /home/runner/relay/case/lib/.lake/build/ir/Stress/BigFile.c --setup /home/runner/relay/case/lib/.lake/build/ir/Stress/BigFile.setup.json --json\ninfo: stderr:\nuncaught exception: failed to read '/home/runner/relay/case/lib/.lake/build/lib/lean/Stress/BigFile.olean.state.20': region_reader: own region overlaps a dep region's `base_addr` range\nerror: Lean exited with code 1\nSome required targets logged failures:\n- Stress.BigFile\nerror: build failed\n",
+   "first_errors": [
+    "error: Lean exited with code 1",
+    "error: build failed"
+   ],
+   "memguard": {
+    "min_headroom_mb": 3214,
+    "grown_gb": 0,
+    "grow_failed": null,
+    "killed": false
+   }
+  }
+ },
+ "source": {
+  "shape": "bigfile",
+  "size": 10000000,
+  "modules": 1,
+  "source_bytes": 621111275,
+  "targets": [
+   "Stress.b9999999"
+  ],
+  "source_sha256": "0dbc6a6378346a2101ae1143cf44ae53b3e4494e96f8314956b7d8fe8adfffcb",
+  "toolchain": "leanprover/lean4:v4.34.0-rc2"
+ },
+ "editor_index_skipped": true,
+ "lean_kernel_skipped": true,
+ "swap_gb": 30,
+ "total_seconds": 27933.7
+}
