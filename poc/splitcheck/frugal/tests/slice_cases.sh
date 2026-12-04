@@ -4,6 +4,8 @@
 # auxiliary proofs differently, see NOTEBOOK.md), and by the frugal front end through driver.py with sliced imports (FRUGAL_PROJECT_DB; see "Sliced imports"
 # in Frugal.lean), a new process every command and windows of 2 commands. Every module's constants (name, kind,
 # universe parameters, type, value, printed forms, declaration ranges) must be the same, or both compiles fail alike.
+# WRONG=1: the driver copies into each slice what the base loads already and still marks it exact (a test of the
+# safety net: the real import refuses the duplicates and the window runs again with the real imports).
 . ${0:A:h}/env.sh
 here=${0:A:h}; FRB="$SC/frugal/.lake/build/bin/frugal"; T=$P/slicecases; rm -rf ${T:?}; mkdir -p $T/ref/P $T/sl/P
 mods=(A B C D E F G H I); bad=0
@@ -12,7 +14,7 @@ for m in $mods; do
   (cd $T/ref && LEAN_PATH=$T/ref:$LEAN_SYSROOT/lib/lean $FRB P/$m.lean -o P/$m.olean --module P.$m > $m.log 2>&1; echo $? > $m.rc)
   (cd $T/sl && LEAN_PATH=$T/sl:$LEAN_SYSROOT/lib/lean FRUGAL_ROLL=1 FRUGAL_PRUNE=1 FRUGAL_WINDOW=${FRUGAL_WINDOW:-2} FRUGAL_MAX_COMMANDS=1 \
      FRUGAL_PROJECT_DB=$T/sl/project.sqlite FRUGAL_PROCS_LOG=$T/sl/procs.jsonl FRUGAL_MAX_PROCS=500 \
-     python3 $SC/frugal/driver.py $FRB P/$m.lean -o P/$m.olean --module P.$m > $m.log 2>&1; echo $? > $m.rc)
+     FRUGAL_TEST_WRONG_SLICE=${WRONG:-0} python3 $SC/frugal/driver.py $FRB P/$m.lean -o P/$m.olean --module P.$m > $m.log 2>&1; echo $? > $m.rc)
   if [ -f $T/ref/P/$m.olean ] && [ -f $T/sl/P/$m.olean ]; then
     lean --run $here/RollDump.lean $T/ref P.$m 2>&1 | grep -v '^entries' > $T/$m.ref.dump
     lean --run $here/RollDump.lean $T/sl P.$m 2>&1 | grep -v '^entries' > $T/$m.sl.dump

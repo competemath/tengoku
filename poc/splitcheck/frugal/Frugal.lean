@@ -1551,10 +1551,15 @@ def sliceName (main : Name) : Name := .str (.str main "_frugal") "slice"
 /-- Writes the slice module: copies of the constants `spec` names (module, constant), less those `base` already
 loads. Returns how many it holds. -/
 unsafe def writeSlice (base : Array Import) (opts : Options) (spec : Array (Name × Name)) (fname : System.FilePath)
-    (mod : Name) : IO Nat := do
-  let present ← withImportModules base opts fun env0 => pure (spec.map fun (_, c) => env0.contains c)
-  -- importing without extensions turns the initializers off again; the real import needs them
-  enableInitializersExecution
+    (mod : Name) (exact : Bool := false) : IO Nat := do
+  -- `exact`: the driver left out everything the base loads (it walked the base's imports in the index), so no
+  -- import is needed to find out; if it was wrong, the real import refuses the duplicate and the window runs
+  -- again with the real imports
+  let present ← if exact then pure (spec.map fun _ => false) else do
+    let p ← withImportModules base opts fun env0 => pure (spec.map fun (_, c) => env0.contains c)
+    -- importing without extensions turns the initializers off again; the real import needs them
+    enableInitializersExecution
+    pure p
   let mut byMod : Std.HashMap Name NameSet := {}
   for h : i in [0:spec.size] do
     unless present[i]! do
@@ -1769,11 +1774,13 @@ unsafe def main (argv : List String) : IO UInt32 := do
     let base ← match sliceBase? with
       | some b => do
         if load?.isSome && (← sliceFile.pathExists) then
-          let spec := (← readLines sliceFile).filterMap fun l => match l.splitOn "\t" with
+          let lines ← readLines sliceFile
+          let spec := lines.filterMap fun l => match l.splitOn "\t" with
             | [m, c] => some (decName m, decName c)
             | _ => none
           if !spec.isEmpty then
             nSlice ← writeSlice (b ++ extra) opts spec (modToFilePath root sliceMod "olean") sliceMod
+              (exact := lines.contains "#exact")
         pure (if nSlice > 0 then b.push { module := sliceMod } else b)
       | none => pure real
     let (env, messages) ← match setup? with
@@ -1791,6 +1798,15 @@ unsafe def main (argv : List String) : IO UInt32 := do
       IO.eprint (← msg.toString)
     if messages.hasErrors then return none
     return some (env, opts, parserState, nSlice)
+  -- the imports could not be loaded. Under anything narrower than the real imports and every part (a slice, its
+  -- base, some parts) that is never the file's fault: the window runs again with the real imports and every part
+  -- (or, with no plan yet, the file goes on as plain rolling). Only a failure with everything loaded is reported.
+  let importFailed : IO UInt32 := do
+    if prune && loadText != "all" && loadText != "whole" then
+      IO.FS.writeFile loadFile (if load?.isSome then "all" else "whole")
+      IO.eprintln "frugal: the imports of a narrowed load did not load; running again with the real imports"
+      return 75
+    return 1
   let mut parts : Nat := 0
   let (start, earlier, readBack) : Saved × Array CompactedRegion × Nat ←
     if links > 0 then
@@ -1809,7 +1825,8 @@ unsafe def main (argv : List String) : IO UInt32 := do
         | some none => everyPart
         | none => sortDedup globals
       let extra := chosen.map fun i => ({ module := partName mainModule i } : Import)
-      let some (env, opts, _, ns) ← headerEnv extra | return 1
+      let some (env, opts, _, ns) ← (try headerEnv extra catch ex => do IO.eprintln s!"frugal: {ex}"; pure none)
+        | return (← importFailed)
       sliced := ns
       let c ← try loadCursor stateFile
         catch ex => do
@@ -1856,7 +1873,8 @@ unsafe def main (argv : List String) : IO UInt32 := do
           let hp := hdrCtx.fileMap.toPosition ps0.pos
           IO.FS.writeFile (stateFile.addExtension "pos") s!"{e} {hp.line} {hp.column}"
           return 75
-      let some (env, opts, parserState, ns) ← headerEnv #[] | return 1
+      let some (env, opts, parserState, ns) ← (try headerEnv #[] catch ex => do IO.eprintln s!"frugal: {ex}"; pure none)
+        | return (← importFailed)
       sliced := ns
       let mut parserState := parserState
       if windowed then

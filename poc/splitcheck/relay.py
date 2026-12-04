@@ -367,6 +367,20 @@ class Job:
         need = last.get("ram_bytes", 0) + last.get("swap_bytes", 0) + (4 << 30) - leg["machine"]["ram_bytes"]
         if need > leg["machine"]["swap_bytes"]:
             leg["swap_gb_added"] = add_swap(self.dir, need)
+        # Never thaw into less than the job held: the restore would take the machine down with it (12-04 19:11,
+        # a 35.6 GB job thawed into 16 GB of RAM and 18 GB of disk-as-memory: the runner was lost, not the job's
+        # state). Refused instead, with the numbers; a job too big for two machines in a row is lost for good,
+        # with that reason, rather than taking runners down one after another.
+        here_now = machine()
+        held = last.get("ram_bytes", 0) + last.get("swap_bytes", 0)
+        room = here_now["ram_bytes"] + here_now["swap_bytes"]
+        if held + (1 << 30) > room:
+            leg["thaw_error"] = (f"does not fit: the frozen job held {held / 2**30:.1f} GB, this machine can hold "
+                                 f"{room / 2**30:.1f} GB (RAM and disk-as-memory, with {here_now['disk_free_bytes'] / 2**30:.1f} GB of disk left)")
+            leg["outcome"] = "not thawed"
+            leg["too_big"] = True
+            too_big = 1 + sum(1 for x in self.st["legs"] if x.get("too_big"))
+            return self.finish_leg(leg, "paused" if too_big < 2 else "lost")
         # processes the thawed job starts from now on get numbers above every number it already holds
         sh(["sudo", "sh", "-c", f"echo {HIGH_PID + 20000 * (1 + legs_before)} > /proc/sys/kernel/ns_last_pid"])
         tamper = os.environ.get("RELAY_TEST_TAMPER")

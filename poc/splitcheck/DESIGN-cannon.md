@@ -192,7 +192,8 @@ theorem loads with no axioms.
 
 **Open:** a project file with shared state is loaded whole, with everything below it (in a real library most
 files have some: the next piece is to load such a file's *entries* by key, as constants are now). Three processes
-per small file (ask, plan, run) where one would do (~0.77 s a file). Projects that require packages still go
+per small file (ask, plan, run) where one would do (~0.62 s a file on a runner; the run step no longer imports
+its base a second time to see what the slice may leave out: the driver works that out from the index, 12-04 19:10). Projects that require packages still go
 through Lake.
 
 ### 2.4 Sharded index

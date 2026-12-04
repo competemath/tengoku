@@ -254,6 +254,26 @@ class Project:
         self.proj_imports = [m for m in dict.fromkeys(l.split("\t")[0] for l in self.imports) if self.level(m) is not None]
         self.base = self.compute_base()
         self.base_mods = {l.split("\t")[0] for l in self.base}
+        self._closure = False
+
+    def base_closure(self):
+        """Every project module the slice base loads (its project modules and all they import), or None if that
+        takes more than FRUGAL_REACH_MAX steps to find out. With it, a slice can leave out what is loaded already
+        without the front end importing the base once more just to ask (the slice is then marked exact)."""
+        if self._closure is not False:
+            return self._closure
+        seen, stack = set(), [m for m in self.base_mods if self.level(m) is not None]
+        while stack:
+            m = stack.pop()
+            if m in seen:
+                continue
+            seen.add(m)
+            if len(seen) > REACH_MAX:
+                self._closure = None
+                return None
+            stack.extend(r[0] for r in self.pdb.execute("select imp from mimports where mod = ?", (m,)))
+        self._closure = seen
+        return seen
 
     def level(self, m):
         if m not in self.levels:
@@ -352,6 +372,11 @@ class Project:
             chunk = words[i : i + 500]
             found.extend(q.execute("select name, module, part from consts where word in (%s)" % ",".join("?" * len(chunk)), chunk))
         spec, parts, todo, seen = {}, set(), [], set()
+        loaded = self.base_closure() or self.base_mods
+        if os.environ.get("FRUGAL_TEST_WRONG_SLICE") == "1":
+            # test of the safety net only (slice_cases.sh): copy what the base loads already and still say exact,
+            # so the real import refuses the duplicates; every file must still come out identical
+            loaded = set()
 
         def take(name, mod, part):
             if name in seen:
@@ -362,7 +387,7 @@ class Project:
                     parts.add(part)
                 todo.append(name)
                 return True
-            if mod in self.base_mods:
+            if mod in loaded:
                 return True  # loaded already, with all it mentions
             # the compiled file that holds it: the module itself, or one of its parts (`M._frugal.p<k>`)
             spec[name] = mod if not part else f"{mod}\x1fs_frugal\x1fsp{part:06d}"
@@ -370,8 +395,8 @@ class Project:
             return len(spec) <= SLICE_MAX
 
         for name, mod, part in found:
-            if mod != self.self_mod and mod not in self.base_mods:
-                b = self.below(mod)
+            if mod != self.self_mod and mod not in loaded:
+                b = True if mod in self.base_mods else self.below(mod)
                 if b is None:
                     return None
                 if not b:
@@ -389,7 +414,7 @@ class Project:
                 r = q.execute("select name, module, part from consts where name = ?", (ref,)).fetchone()
                 if r is not None and not take(*r):
                     return {"too_big": True}
-        return {"spec": spec, "parts": parts}
+        return {"spec": spec, "parts": parts, "exact": self._closure is not None}
 
 
 def quot_given(db, state):
@@ -454,7 +479,7 @@ def answer(db, state, load_mb, project=None):
             return {"load": "all", "why": "the slice of one command is too big"}
         parts |= sl["parts"]
         with open(state + ".slice", "w", encoding="utf-8") as h:
-            h.write("".join(f"{m}\t{n}\n" for n, m in sl["spec"].items()))
+            h.write(("#exact\n" if sl.get("exact") else "") + "".join(f"{m}\t{n}\n" for n, m in sl["spec"].items()))
     mb = 0.0
     for i in range(0, len(parts), 500):
         chunk = sorted(parts)[i : i + 500]
