@@ -35,7 +35,7 @@ unsafe def main (args : List String) : IO Unit := do
         | some r => s!" @{r.range.pos.line}:{r.range.pos.column}-{r.range.endPos.line}:{r.range.endPos.column}/{r.selectionRange.pos.line}:{r.selectionRange.pos.column}"
         | none => ""
       -- the printed type and value too: binder names, which carry hygiene contexts, are not in `Expr.hash`
-      let printed := hash (toString c.type) |>.mixHash (hash ((valueOf c).map toString))
+      let printed := mixHash (hash (toString c.type)) (hash ((valueOf c).map toString))
       lines := lines.push s!"{c.name} {kind c} {c.levelParams} {c.type.hash} {v} {printed}{r}"
     for (ext, es) in md.entries do
       entries := entries.insert ext.toString (entries.getD ext.toString 0 + es.size)

@@ -1260,39 +1260,33 @@ structure Cursor where
 
 def cursorFile (state : System.FilePath) : System.FilePath := state.addExtension "cursor"
 
-/-- the regions a cursor is saved against: the file's imports only, never a part (which parts a process loads
-differs from one process to the next under pruning) -/
-def keepBase (regions : Array CompactedRegion) : Array CompactedRegion :=
-  regions.filter fun r => (r.filePath.toString.splitOn "/_frugal/").length == 1
-
-/-- Saves the cursor relative to the regions of the file's imports (`keepBase`; how many is written to
-`<cursor>.base`): the cursor may point into them, and every later process maps the same files at the same
-addresses. Whatever it holds from a part is copied into it. -/
+/-- Saves the cursor on its own, pointing into no other file: whatever it holds of the loaded modules is copied
+into it (scopes, names, options: small). So a cursor reads back whatever a later process has loaded, which differs
+from one process to the next under pruned and sliced imports (a fallback loads everything, the next process only a
+slice). `<cursor>.base` says 0: the number of files it was saved against. -/
 unsafe def saveCursor (state : System.FilePath) (k : Nat) (mapped : Array CompactedRegion) (c : Cursor) : IO Unit := do
   let f := cursorFile state
-  -- saved against the file's imports only (`keepBase`); kept clear of everything this process has mapped
-  let base := keepBase mapped
+  -- kept clear of everything this process has mapped, so it maps at its own address beside them
   let others ← mapped.mapM fun r => do
     let b ← headerBase r.filePath
     pure (b, b + r.size.toUInt64)
   for j in [0:64] do
     let key := Name.mkNum (Name.mkNum `_frugal.cursor k) j
-    let compactor ← CompactedRegion.save f key c base none (allowClosures := true)
+    let compactor ← CompactedRegion.save f key c #[] none (allowClosures := true)
     Runtime.forget compactor
     let a ← headerBase f
     let e := a + (← f.metadata).byteSize
     unless others.any fun (b, g) => a < g && b < e do
-      IO.FS.writeFile (f.addExtension "base") (toString base.size)
+      IO.FS.writeFile (f.addExtension "base") "0"
       return
   throw <| IO.userError "frugal: no key in 64 gives the cursor an address range clear of the files it is loaded beside"
 
-unsafe def loadCursor (state : System.FilePath) (regions : Array CompactedRegion) : IO Cursor := do
+unsafe def loadCursor (state : System.FilePath) : IO Cursor := do
   let f := cursorFile state
   let n := (← IO.FS.readFile (f.addExtension "base")).trimAscii.toString.toNat!
-  let base := keepBase regions
-  unless n == base.size do
-    throw <| IO.userError s!"frugal: the cursor was saved against {n} files of the file's imports, {base.size} are loaded"
-  let (c, _) ← CompactedRegion.read (α := Cursor) f base
+  unless n == 0 do
+    throw <| IO.userError s!"frugal: the cursor was saved against {n} other files (an older front end)"
+  let (c, _) ← CompactedRegion.read (α := Cursor) f #[]
   return c
 
 /-- Enters the scopes again in the scoped extensions, as `namespace`, `section` and `open` did: one level per
@@ -1433,7 +1427,7 @@ def isPartOf (main m : Name) : Bool := (Name.str main "_frugal").isPrefixOf m
 
 /-- The import list a part is written with under pruning: the file's own imports, and the parts that define a
 constant mentioned in the type of any constant of this part or in the value of any definition of it. -/
-def partImports (env : Environment) (main : Name) : Array Import := Id.run do
+def partImports (env : Environment) (main : Name) (base? : Option (Array Import) := none) : Array Import := Id.run do
   let kenv := env.toKernelEnv
   let used : NameSet := kenv.constants.foldStage2 (fun (s : NameSet) _ (c : ConstantInfo) =>
     let s := c.type.getUsedConstants.foldl (fun s n => s.insert n) s
@@ -1444,8 +1438,11 @@ def partImports (env : Environment) (main : Name) : Array Import := Id.run do
   for n in used do
     if let some i := env.getModuleIdxFor? n then
       if let some m := env.header.moduleNames[i.toNat]? then
-        if isPartOf main m then mods := mods.insert m
-  let orig := env.header.imports.filter fun i => !isPartOf main i.module
+        -- (the slice is not a part: what it copies is in the file's real imports, never in its own files)
+        if isPartOf main m && m != .str (.str main "_frugal") "slice" then mods := mods.insert m
+  -- under slicing a part is written against the file's slice base, whatever this process loaded (a full load
+  -- after an error must not make the part pull every earlier module of the project into later processes)
+  let orig := base?.getD (env.header.imports.filter fun i => !isPartOf main i.module)
   return orig ++ (mods.toList.toArray.qsort (·.toString < ·.toString)).map fun m => ({ module := m } : Import)
 
 /-- the last string component of a name without macro scopes: what an identifier ending in it is looked up by -/
@@ -1475,6 +1472,100 @@ def readNums (f : System.FilePath) : IO (Array Nat) := do
 
 def sortDedup (a : Array Nat) : Array Nat :=
   (a.qsort (· < ·)).foldl (fun acc x => if acc.back? == some x then acc else acc.push x) #[]
+
+
+/- ## Sliced imports
+
+FRUGAL_PRUNE=1 with a project index (the driver's FRUGAL_PROJECT_DB). Importing a module loads every module below
+it, so in a project where each file imports the one before, file `n` loads `n` files: time and memory per file grow
+with the project (measured 12-04: +0.07 ms per earlier file; a chain of 100,000 files needs ~110 h). So a file is not
+compiled against its imports but against:
+
+1. its **slice base** (`<state>.slicebase`, from the driver): every module outside the project, and every project
+   module below it that carries shared state (instances, attributes, notations, new namespaces, any command other
+   than a declaration: the same rule as for parts, `partIsGlobal`), in the order a full import would load them.
+   A module's base is its imports' bases, plus those imports that are global themselves;
+2. a **slice** (`M._frugal.slice`, written by this process from `<state>.slice`): copies of exactly the project
+   constants its window names (every constant whose last name component is a word of the window, below it in the
+   project; with each one the constants named `<it>.*` of its module, and every project constant its type, or its
+   value if it is a definition, mentions, transitively). Copied as they are in their own compiled modules; those
+   the base already loads are left out (Lean refuses a definition imported twice).
+
+As with pruned parts, an error under a slice is never reported: the window is compiled again with the real imports
+(`.load` = `all`), and so is a window that uses a tactic which searches the whole environment. The compiled module
+is written with its real imports, so whoever imports it gets everything as usual; parts are written against the
+slice base. Names in the files exchanged with the driver are written component by component (`encName`). -/
+
+def encName (n : Name) : String :=
+  "\x1f".intercalate (n.components.map fun c => match c with
+    | .str _ s => "s" ++ s
+    | .num _ k => "n" ++ toString k
+    | .anonymous => "")
+
+def decName (t : String) : Name :=
+  (t.splitOn "\x1f").foldl (fun n c =>
+    if c.startsWith "n" then .num n ((c.drop 1).toString.toNat?.getD 0)
+    else if c.startsWith "s" then .str n (c.drop 1).toString else n) .anonymous
+
+def encImport (i : Import) : String :=
+  encName i.module ++ "\t" ++ (if i.importAll then "a" else "") ++ (if i.isExported then "e" else "") ++ (if i.isMeta then "m" else "")
+
+def decImport (l : String) : Import :=
+  match l.splitOn "\t" with
+  | [m, f] => { module := decName m, importAll := f.contains 'a', isExported := f.contains 'e', isMeta := f.contains 'm' }
+  | _ => { module := decName l }
+
+def readLines (f : System.FilePath) : IO (Array String) := do
+  return ((← IO.FS.readFile f).splitOn "\n").toArray.filter (!·.isEmpty)
+
+def sliceName (main : Name) : Name := .str (.str main "_frugal") "slice"
+
+/-- Writes the slice module: copies of the constants `spec` names (module, constant), less those `base` already
+loads. Returns how many it holds. -/
+unsafe def writeSlice (base : Array Import) (opts : Options) (spec : Array (Name × Name)) (fname : System.FilePath)
+    (mod : Name) : IO Nat := do
+  let present ← withImportModules base opts fun env0 => pure (spec.map fun (_, c) => env0.contains c)
+  -- importing without extensions turns the initializers off again; the real import needs them
+  enableInitializersExecution
+  let mut byMod : Std.HashMap Name NameSet := {}
+  for h : i in [0:spec.size] do
+    unless present[i]! do
+      let (m, c) := spec[i]
+      byMod := byMod.insert m ((byMod.getD m {}).insert c)
+  let mut names : Array Name := #[]
+  let mut consts : Array ConstantInfo := #[]
+  let mut regions : Array CompactedRegion := #[]
+  for (m, want) in byMod.toList do
+    let (d, r) ← readModuleData (← findOLean m)
+    regions := regions.push r
+    for n in d.constNames, ci in d.constants do
+      if want.contains n then
+        names := names.push n
+        consts := consts.push ci
+  if let some dir := fname.parent then IO.FS.createDirAll dir
+  IO.eprintln s!"frugal: slice: {spec.size} asked, {present.toList.filter id |>.length} loaded already, {names.size} copied"
+  let data : ModuleData := { isModule := false, imports := #[], constNames := names, constants := consts, extraConstNames := #[], entries := #[] }
+  saveModuleData fname mod data
+  -- (the source modules stay mapped: freeing them crashed)
+  let _ := regions
+  return names.size
+
+def toolchainRoots : List String := ["Init", "Std", "Lean", "Lake"]
+
+/-- One line per constant this module (or part) adds: its name, the word it is found by, and the constants outside
+the toolchain that its type (and its value, if it is a definition) mention. -/
+def constLines (env : Environment) : Array String :=
+  let kenv := env.toKernelEnv
+  kenv.constants.foldStage2 (fun (acc : Array String) (name : Name) (c : ConstantInfo) =>
+    let used := c.type.getUsedConstants ++ (match c with | .defnInfo v => v.value.getUsedConstants | _ => #[])
+    let refs := used.foldl (fun (s : NameSet) n =>
+      if n == name then s else match env.getModuleIdxFor? n with
+        | some i => match env.header.moduleNames[i.toNat]? with
+          | some m => if toolchainRoots.contains (m.getRoot.toString) then s else s.insert n
+          | none => s
+        | none => s.insert n) {}
+    let word := (lastKey name.eraseMacroScopes).getD ""
+    acc.push ("\t".intercalate ([encName name, word] ++ refs.toList.map encName))) #[]
 
 
 structure Args where
@@ -1621,30 +1712,57 @@ unsafe def main (argv : List String) : IO UInt32 := do
       else pure (some (some ((t.splitOn " ").toArray.filterMap (·.trimAscii.toString.toNat?))))
     else pure none
   let planning := prune && load?.isNone
+  -- sliced imports (see "Sliced imports"): the driver's slice base, unless this window runs with everything loaded
+  let sliceBaseFile := stateFile.addExtension "slicebase"
+  let sliceFile := stateFile.addExtension "slice"
+  let partBase? : Option (Array Import) ← if prune && (← sliceBaseFile.pathExists) then do
+      let ls ← readLines sliceBaseFile
+      pure (if ls == #["-"] then none else some (ls.map decImport))
+    else pure none
+  let sliceBase? := if loadText == "all" || loadText == "whole" then none else partBase?
+  let sliceMod := sliceName mainModule
+  let mut sliced : Nat := 0
+  -- the imports this file really has: what its compiled module is written with
+  let realImports ← IO.mkRef (#[] : Array Import)
   -- the header's imports and the options from the command line and the setup, as a fresh start makes them
-  let headerEnv (extra : Array Import) : IO (Option (Environment × Options × Parser.ModuleParserState)) := do
+  let headerEnv (extra : Array Import) : IO (Option (Environment × Options × Parser.ModuleParserState × Nat)) := do
     let mut opts : Options := {}
     for d in args.defs do
       opts ← setOpt opts d
     let (header, parserState, messages) ← Parser.parseHeader hdrCtx
     let hdr : HeaderSyntax := header
+    let real := (setup?.bind (·.imports?)).getD (HeaderSyntax.imports hdr)
+    realImports.set real
+    if let some setup := setup? then
+      setup.dynlibs.forM Lean.loadDynlib
+      opts := opts.mergeBy (fun _ _ hOpt => hOpt) setup.options.toOptions
+    -- under a slice: the slice base, then the slice of this window (a run only: `load?` given), then the parts
+    let mut nSlice := 0
+    let base ← match sliceBase? with
+      | some b => do
+        if load?.isSome && (← sliceFile.pathExists) then
+          let spec := (← readLines sliceFile).filterMap fun l => match l.splitOn "\t" with
+            | [m, c] => some (decName m, decName c)
+            | _ => none
+          if !spec.isEmpty then
+            nSlice ← writeSlice (b ++ extra) opts spec (modToFilePath root sliceMod "olean") sliceMod
+        pure (if nSlice > 0 then b.push { module := sliceMod } else b)
+      | none => pure real
     let (env, messages) ← match setup? with
       | some setup => do
-        setup.dynlibs.forM Lean.loadDynlib
-        opts := opts.mergeBy (fun _ _ hOpt => hOpt) setup.options.toOptions
-        Elab.processHeaderCore (leakEnv := true) (HeaderSyntax.startPos hdr) (setup.imports?.getD (HeaderSyntax.imports hdr) ++ extra)
+        Elab.processHeaderCore (leakEnv := true) (HeaderSyntax.startPos hdr) (base ++ extra)
           (strictOr setup.isModule (HeaderSyntax.isModule hdr)) opts messages hdrCtx 0 setup.plugins setup.name setup.package? setup.importArts
       | none =>
-        if extra.isEmpty then do
+        if extra.isEmpty && sliceBase?.isNone then do
           let (env, messages) ← processHeader header opts messages hdrCtx
           pure (env.setMainModule mainModule, messages)
         else
-          Elab.processHeaderCore (leakEnv := true) (HeaderSyntax.startPos hdr) (HeaderSyntax.imports hdr ++ extra)
+          Elab.processHeaderCore (leakEnv := true) (HeaderSyntax.startPos hdr) (base ++ extra)
             (HeaderSyntax.isModule hdr) opts messages hdrCtx (mainModule := mainModule)
     for msg in messages.toList do
       IO.eprint (← msg.toString)
     if messages.hasErrors then return none
-    return some (env, opts, parserState)
+    return some (env, opts, parserState, nSlice)
   let mut parts : Nat := 0
   let (start, earlier, readBack) : Saved × Array CompactedRegion × Nat ←
     if links > 0 then
@@ -1663,8 +1781,9 @@ unsafe def main (argv : List String) : IO UInt32 := do
         | some none => everyPart
         | none => sortDedup globals
       let extra := chosen.map fun i => ({ module := partName mainModule i } : Import)
-      let some (env, opts, _) ← headerEnv extra | return 1
-      let c ← try loadCursor stateFile env.header.regions
+      let some (env, opts, _, ns) ← headerEnv extra | return 1
+      sliced := ns
+      let c ← try loadCursor stateFile
         catch ex => do
           -- a cursor that cannot be read costs the parts too: start again from nothing rather than fail
           IO.eprintln s!"frugal: {ex}; the cursor and parts are dropped, starting again"
@@ -1695,15 +1814,26 @@ unsafe def main (argv : List String) : IO UInt32 := do
       pure ({ cmdState, parserState, done := c.done, errors := c.errors, initModIdxs := getRegularInitAttrModIdxs env,
               source := c.source, nextCut := c.nextCut, redone := c.redone, finished := c.finished, localDepth := c.localDepth }, #[], 0)
     else do
-      let some (env, opts, parserState) ← headerEnv #[] | return 1
-      let mut parserState := parserState
       if windowed then
-        -- the first window starts where the header ends
-        let e := parserState.pos.byteIdx
-        let hp := hdrCtx.fileMap.toPosition parserState.pos
+        -- the first window starts where the header ends; the driver is told that and the file's imports (for its
+        -- slice base) before anything is imported
+        let (header, ps0, _) ← Parser.parseHeader hdrCtx
+        let hdr : HeaderSyntax := header
+        let e := ps0.pos.byteIdx
         unless hasWin && winStart == e do
+          let real := (setup?.bind (·.imports?)).getD (HeaderSyntax.imports hdr)
+          IO.FS.writeFile (stateFile.addExtension "imports")
+            ("\n".intercalate (#["#self\t" ++ encName mainModule] ++ (if HeaderSyntax.isModule hdr then #["#module"] else #[]) ++
+              real.map encImport).toList ++ "\n")
+          let hp := hdrCtx.fileMap.toPosition ps0.pos
           IO.FS.writeFile (stateFile.addExtension "pos") s!"{e} {hp.line} {hp.column}"
           return 75
+      let some (env, opts, parserState, ns) ← headerEnv #[] | return 1
+      sliced := ns
+      let mut parserState := parserState
+      if windowed then
+        let e := parserState.pos.byteIdx
+        let hp := hdrCtx.fileMap.toPosition parserState.pos
         posBase.set (hp.line, hp.column)
         parserState := { parserState with pos := ⟨0⟩ }
       let given ← readNums (stateFile.addExtension "quot")
@@ -1712,6 +1842,9 @@ unsafe def main (argv : List String) : IO UInt32 := do
       let cmdState := { Command.mkState env {} opts with infoState := { enabled := false }, usedQuotCtxts := quot }
       pure ({ cmdState, parserState, done := 0, initModIdxs := getRegularInitAttrModIdxs env, source := sourceId }, #[], 0)
   links := readBack
+  if prune then
+    -- for the driver's log: how many modules this process loaded, and how many constants came in a slice
+    IO.FS.writeFile (stateFile.addExtension "loaded") s!"{start.cmdState.env.header.moduleNames.size} {sliced}"
   if links > 0 && start.source != sourceId then
     -- left behind by a run on another version of this file: start again from nothing
     IO.eprintln "frugal: the saved state belongs to another text of this file; dropped, starting again"
@@ -1779,7 +1912,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
     let ppath := modToFilePath root pname "olean"
     if let some dir := ppath.parent then IO.FS.createDirAll dir
     let penv := env.setMainModule pname
-    let pimports := if prune then some (partImports penv mainModule) else none
+    let pimports := if prune then some (partImports penv mainModule partBase?) else none
     let entries ← writeModuleWith penv ppath d.values pimports
     let mut kind := ""
     if prune then
@@ -1795,6 +1928,8 @@ unsafe def main (argv : List String) : IO UInt32 := do
       kind := if global then s!", loaded by every later process ({why})" else
         s!", loaded where named; imports {(pimports.getD #[]).size} module(s)"
       IO.FS.writeFile (stateFile.addExtension "next.global") (if global then "1" else "0")
+      if partBase?.isSome then
+        IO.FS.writeFile (stateFile.addExtension s!"consts.{k}") ("\n".intercalate (constLines penv).toList ++ "\n")
     let cs := st.commandState
     let rel := st.parserState.pos
     let here := fixPos (← posBase.get) (inputCtx.fileMap.toPosition rel)
@@ -1834,11 +1969,15 @@ unsafe def main (argv : List String) : IO UInt32 := do
   if let some olean := args.olean then
     -- under pruning this process loaded only some parts: the module still imports every one of them
     -- (and, read in windows, its declaration ranges are moved to the file's lines: the same path writes both)
+    let real ← realImports.get
     let is? := if prune then
-        some ((env.header.imports.filter fun i => !isPartOf mainModule i.module) ++
-          (Array.range parts).map fun i => ({ module := partName mainModule (i + 1) } : Import))
+        some (real ++ (Array.range parts).map fun i => ({ module := partName mainModule (i + 1) } : Import))
       else none
-    discard <| writeModuleWith env olean d.values is?
+    let entries ← writeModuleWith env olean d.values is?
+    if prune && partBase?.isSome then
+      -- for the project index: whether this last stretch carries shared state, and its constants
+      IO.FS.writeFile (stateFile.addExtension "final.global") (if (← partIsGlobal entries startEnv) then "1" else "0")
+      IO.FS.writeFile (stateFile.addExtension "consts.final") ("\n".intercalate (constLines env).toList ++ "\n")
   if let some ilean := args.ilean then
     -- the editor index: not made (nothing in the pipeline reads it), but Lake expects the file
     IO.FS.writeFile ilean "{\"version\":4,\"module\":\"\",\"directImports\":[],\"references\":{},\"decls\":{}}"
@@ -1852,4 +1991,5 @@ unsafe def main (argv : List String) : IO UInt32 := do
     dropState
     try IO.FS.removeFile (stateFile.addExtension "parts") catch _ => pure ()
   if parts > 0 then IO.eprintln s!"frugal: the module imports its {parts} part(s), M._frugal.p000001 .. p{parts}"
+  try IO.FS.removeFile (modToFilePath root sliceMod "olean") catch _ => pure ()
   return 0

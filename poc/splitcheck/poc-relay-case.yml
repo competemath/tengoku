@@ -187,8 +187,18 @@ jobs:
           if [ "$final" != paused ]; then exit 0; fi   # ended (or lost): nothing to carry on, so no frozen state to pack
           # the state travels without the disk-as-memory files (they are made again where needed), including the
           # chunks the memory guard (memguard.py) added on the way: swapfile-g<N>
-          sudo swapoff -a >/dev/null 2>&1 || true
-          sudo rm -f "$R"/case/swapfile "$R"/case/swapfile-g* "$R/relay-swapfile"
+          python3 "$R/poc/relay.py" clear --state "$R" || true
+          # disk-as-memory is turned off (and its files removed) only when what it holds fits back in memory with
+          # 1 GB to spare: 12-04 (run 47302744120) swapoff with 18 GB on disk and 2.6 GB free took the machine
+          # down. Left on, its files are simply left out of the archive
+          used_kb=$(awk '/^SwapTotal:/{t=$2} /^SwapFree:/{f=$2} END{print t-f}' /proc/meminfo)
+          avail_kb=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)
+          if [ "$used_kb" -lt $((avail_kb - 1048576)) ]; then
+            sudo swapoff -a >/dev/null 2>&1 || true
+            sudo rm -f "$R"/case/swapfile "$R"/case/swapfile-g* "$R/relay-swapfile"
+          else
+            echo "## disk-as-memory left on for packing: $((used_kb / 1024)) MB on it, $((avail_kb / 1024)) MB free"
+          fi
           df -h /home/runner | tail -1
           sudo tar -C /home/runner -I 'zstd -T0 -3' --exclude 'relay/case/swapfile*' --exclude relay/relay-swapfile -cpf "$RUNNER_TEMP/relay.tar.zst" relay
           ls -l "$RUNNER_TEMP/relay.tar.zst"

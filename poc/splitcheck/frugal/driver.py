@@ -25,7 +25,15 @@ needs (FRUGAL_PRUNE=1; see "Pruned imports" in Frugal.lean), anything else to en
   with the clashing ones given (`<state>.quot`), exactly as one long run would have kept them apart. So no process
   holds the whole file's list of them either;
 * writes one JSON line per process to $FRUGAL_PROCS_LOG (what it did, how long, its peak memory);
-* removes the index when the file is done.
+* removes the index when the file is done;
+* with FRUGAL_PROJECT_DB (one SQLite file for the whole project, shared by every file's driver): slices imports
+  (see "Sliced imports" in Frugal.lean). The front end first names the file's imports (`<state>.imports`); the
+  driver answers with its slice base (`<state>.slicebase`: modules outside the project, and project modules below
+  it that carry shared state, in import order) and, with each window's plan, the project constants to copy into a
+  slice (`<state>.slice`): those named by a word of the window and below the file, the `<name>.*` constants of their
+  modules, and what their types (and definitions' values) mention, transitively; the earlier parts those mention
+  are loaded too. When the file is done its constants (with what they mention), whether it carries shared state,
+  its base and its imports go into the project index for the files above it.
 
 Nothing here decides what is accepted: a wrong answer only makes a process load too little, which the front end
 turns into a full load (an error under a pruned load is never reported, the window is run again with every part).
@@ -141,7 +149,7 @@ def write_nums(path, nums):
         h.write("\n".join(str(n) for n in nums))
 
 
-def settle(db, state, rc, out):
+def settle(db, state, rc, out, project=None):
     """After a process under pruning: commit what it staged, or have its window run again. Returns (rc, note)."""
     new_f = state + ".quot.new"
     staged = os.path.exists(state + ".next.cursor")
@@ -154,7 +162,8 @@ def settle(db, state, rc, out):
         chunk = taken[i : i + 500]
         clash.update(r[0] for r in db.execute("select n from quot where n in (%s)" % ",".join("?" * len(chunk)), chunk))
     if clash:
-        for f in glob.glob(glob.escape(state) + ".next.*") + glob.glob(glob.escape(state) + ".keys.*") + [new_f]:
+        for f in (glob.glob(glob.escape(state) + ".next.*") + glob.glob(glob.escape(state) + ".keys.*") +
+                  glob.glob(glob.escape(state) + ".consts.*") + glob.glob(glob.escape(state) + ".final.*") + [new_f]):
             os.remove(f)
         if final and out and os.path.exists(out):
             os.remove(out)
@@ -176,7 +185,9 @@ def settle(db, state, rc, out):
         with open(state + ".globals", "a") as h:
             h.write(f"{k}\n")
     ingest(db, state)
-    for ext in ("load", "want", "window", "wsize", "quot"):
+    if project is not None and os.path.exists(state + f".consts.{k}"):
+        project.ingest_consts(state + f".consts.{k}", k)
+    for ext in ("load", "want", "window", "wsize", "quot", "slice"):
         if os.path.exists(state + "." + ext):
             os.remove(state + "." + ext)
     return 75, {"part": k, "quot": len(taken), "global": is_global}
@@ -205,7 +216,183 @@ def ingest(db, state):
     return added
 
 
-def answer(db, state, load_mb):
+REACH_MAX = int(os.environ.get("FRUGAL_REACH_MAX", "200000"))
+SLICE_MAX = int(os.environ.get("FRUGAL_SLICE_MAX", "200000"))
+NO_SLICE = "-"
+
+
+def open_project(path):
+    pdb = sqlite3.connect(path, timeout=3600)
+    pdb.execute("pragma journal_mode=wal")
+    pdb.execute("create table if not exists modules (name text primary key, level integer, global integer, bases text)")
+    pdb.execute("create table if not exists mimports (mod text not null, imp text not null)")
+    pdb.execute("create index if not exists mimports_mod on mimports (mod)")
+    pdb.execute("create table if not exists consts (name text primary key, word text, module text, part integer)")
+    pdb.execute("create index if not exists consts_word on consts (word)")
+    pdb.execute("create index if not exists consts_module on consts (module)")
+    pdb.execute("create table if not exists crefs (name text not null, ref text not null)")
+    pdb.execute("create index if not exists crefs_name on crefs (name)")
+    pdb.commit()
+    return pdb
+
+
+class Project:
+    """The project index as one file's driver sees it: its module, its imports, its base, and which modules are below it."""
+
+    def __init__(self, pdb, state):
+        self.pdb, self.state = pdb, state
+        self.self_mod, self.module_system, self.imports = None, False, []
+        with open(state + ".imports", encoding="utf-8") as h:
+            for line in h.read().split("\n"):
+                if line.startswith("#self\t"):
+                    self.self_mod = line[len("#self\t"):]
+                elif line == "#module":
+                    self.module_system = True
+                elif line:
+                    self.imports.append(line)
+        self.levels, self.memo = {}, {}
+        self.proj_imports = [m for m in dict.fromkeys(l.split("\t")[0] for l in self.imports) if self.level(m) is not None]
+        self.base = self.compute_base()
+        self.base_mods = {l.split("\t")[0] for l in self.base}
+
+    def level(self, m):
+        if m not in self.levels:
+            r = self.pdb.execute("select level from modules where name = ?", (m,)).fetchone()
+            self.levels[m] = r[0] if r else None
+        return self.levels[m]
+
+    def compute_base(self):
+        base = []
+        for line in self.imports:
+            m = line.split("\t")[0]
+            r = self.pdb.execute("select global, bases from modules where name = ?", (m,)).fetchone()
+            if r is None:
+                base.append(line)  # outside the project (or not indexed): loaded as it is
+            else:
+                base.extend(json.loads(r[1]))
+                if r[0]:
+                    base.append(line)
+        return list(dict.fromkeys(base))
+
+    def below(self, target):
+        """Whether module `target` is below this file (imported by it, directly or not); None if not found out
+        within FRUGAL_REACH_MAX steps."""
+        if target in self.memo:
+            return self.memo[target]
+        lt = self.level(target)
+        if lt is None:
+            return False
+        seen, stack, steps = set(), list(self.proj_imports), 0
+        while stack:
+            m = stack.pop()
+            if m == target:
+                self.memo[target] = True
+                return True
+            if m in seen:
+                continue
+            seen.add(m)
+            steps += 1
+            if steps > REACH_MAX:
+                return None
+            lm = self.level(m)
+            if lm is None or lm <= lt:
+                continue
+            stack.extend(r[0] for r in self.pdb.execute("select imp from mimports where mod = ?", (m,)))
+        self.memo[target] = False
+        return False
+
+    def start(self):
+        """A fresh compile of this file: whatever the index held of it goes."""
+        with self.pdb:
+            names = [r[0] for r in self.pdb.execute("select name from consts where module = ?", (self.self_mod,))]
+            for i in range(0, len(names), 500):
+                chunk = names[i : i + 500]
+                self.pdb.execute("delete from crefs where name in (%s)" % ",".join("?" * len(chunk)), chunk)
+            self.pdb.execute("delete from consts where module = ?", (self.self_mod,))
+            self.pdb.execute("delete from modules where name = ?", (self.self_mod,))
+            self.pdb.execute("delete from mimports where mod = ?", (self.self_mod,))
+        with open(self.state + ".slicebase", "w", encoding="utf-8") as h:
+            h.write(NO_SLICE + "\n" if self.module_system else "".join(l + "\n" for l in self.base))
+
+    def ingest_consts(self, path, part):
+        rows, refs = [], []
+        with open(path, encoding="utf-8") as h:
+            for line in h:
+                f = line.rstrip("\n").split("\t")
+                if len(f) < 2:
+                    continue
+                rows.append((f[0], f[1], self.self_mod, part))
+                refs.extend((f[0], r) for r in f[2:])
+        with self.pdb:
+            self.pdb.executemany("insert or replace into consts values (?, ?, ?, ?)", rows)
+            self.pdb.executemany("insert into crefs values (?, ?)", refs)
+        os.remove(path)
+        return len(rows)
+
+    def finish(self, any_part_global):
+        """The file compiled: it goes into the index for the files above it."""
+        n = 0
+        if os.path.exists(self.state + ".consts.final"):
+            n = self.ingest_consts(self.state + ".consts.final", 0)
+        glob_ = any_part_global
+        if os.path.exists(self.state + ".final.global"):
+            glob_ = glob_ or open(self.state + ".final.global").read().strip() == "1"
+        lv = 1 + max((self.level(m) for m in self.proj_imports), default=-1)
+        with self.pdb:
+            self.pdb.execute("insert or replace into modules values (?, ?, ?, ?)", (self.self_mod, lv, 1 if glob_ else 0, json.dumps(self.base)))
+            self.pdb.executemany("insert into mimports values (?, ?)", ((self.self_mod, m) for m in self.proj_imports))
+        return {"module_level": lv, "global": glob_, "base": len(self.base), "consts_last": n}
+
+    def slice_for(self, words):
+        """The project constants a window naming `words` needs copied, and the earlier parts of this file their
+        statements mention. None: could not be decided (have everything loaded)."""
+        q = self.pdb
+        found = []
+        for i in range(0, len(words), 500):
+            chunk = words[i : i + 500]
+            found.extend(q.execute("select name, module, part from consts where word in (%s)" % ",".join("?" * len(chunk)), chunk))
+        spec, parts, todo, seen = {}, set(), [], set()
+
+        def take(name, mod, part):
+            if name in seen:
+                return True
+            seen.add(name)
+            if mod == self.self_mod:
+                if part:
+                    parts.add(part)
+                todo.append(name)
+                return True
+            if mod in self.base_mods:
+                return True  # loaded already, with all it mentions
+            # the compiled file that holds it: the module itself, or one of its parts (`M._frugal.p<k>`)
+            spec[name] = mod if not part else f"{mod}\x1fs_frugal\x1fsp{part:06d}"
+            todo.append(name)
+            return len(spec) <= SLICE_MAX
+
+        for name, mod, part in found:
+            if mod != self.self_mod and mod not in self.base_mods:
+                b = self.below(mod)
+                if b is None:
+                    return None
+                if not b:
+                    continue  # not below this file: a full compile could not see it either
+                # with it, the constants named `<it>.*` of its module (constructors, equations, auxiliary proofs)
+                for r in q.execute("select name, module, part from consts where module = ? and name > ? and name < ?",
+                                   (mod, name + "\x1f", name + "\x20")):
+                    if not take(*r):
+                        return {"too_big": True}
+            if not take(name, mod, part):
+                return {"too_big": True}
+        while todo:
+            name = todo.pop()
+            for (ref,) in q.execute("select ref from crefs where name = ?", (name,)).fetchall():
+                r = q.execute("select name, module, part from consts where name = ?", (ref,)).fetchone()
+                if r is not None and not take(*r):
+                    return {"too_big": True}
+        return {"spec": spec, "parts": parts}
+
+
+def answer(db, state, load_mb, project=None):
     """Turns a plan into the list of parts to load (or a shorter window, or more text). Returns a note for the log."""
     with open(state + ".want", encoding="utf-8") as h:
         words = [w for w in h.read().split("\n") if w]
@@ -221,6 +408,27 @@ def answer(db, state, load_mb):
         chunk = words[i : i + 500]
         q = "select distinct part from names where word in (%s)" % ",".join("?" * len(chunk))
         parts.update(r[0] for r in db.execute(q, chunk))
+    sl = None
+    if project is not None and not project.module_system:
+        sl = project.slice_for(words)
+        if sl is None:
+            with open(state + ".load", "w") as h:
+                h.write("all")
+            return {"load": "all", "why": "could not tell which modules are below this file"}
+        if sl.get("too_big"):
+            with open(state + ".window") as h:
+                window = int(h.read().split()[1])
+            if window > 1:
+                with open(state + ".wsize", "w") as h:
+                    h.write(str(window // 2))
+                os.remove(state + ".window")
+                return {"words": len(words), "slice": "too big", "window": window, "halved": True}
+            with open(state + ".load", "w") as h:
+                h.write("all")
+            return {"load": "all", "why": "the slice of one command is too big"}
+        parts |= sl["parts"]
+        with open(state + ".slice", "w", encoding="utf-8") as h:
+            h.write("".join(f"{m}\t{n}\n" for n, m in sl["spec"].items()))
     mb = 0.0
     for i in range(0, len(parts), 500):
         chunk = sorted(parts)[i : i + 500]
@@ -235,7 +443,10 @@ def answer(db, state, load_mb):
         return {"words": len(words), "parts": len(parts), "parts_mb": round(mb, 1), "window": window, "halved": True}
     with open(state + ".load", "w") as h:
         h.write(" ".join(str(p) for p in sorted(parts)))
-    return {"words": len(words), "parts": len(parts), "parts_mb": round(mb, 1), "window": window}
+    note = {"words": len(words), "parts": len(parts), "parts_mb": round(mb, 1), "window": window}
+    if sl is not None:
+        note["slice"] = len(sl["spec"])
+    return note
 
 
 def main(argv):
@@ -248,6 +459,9 @@ def main(argv):
     log = os.environ.get("FRUGAL_PROCS_LOG")
     out = args[args.index("-o") + 1] if "-o" in args else None
     db = open_index(state) if prune else None
+    pdb_path = os.environ.get("FRUGAL_PROJECT_DB")
+    pdb = open_project(pdb_path) if prune and pdb_path else None
+    project = None
     src_file = next((a for a in args if a.endswith(".lean")), None)
     env = dict(os.environ)
     plan_bytes = int(os.environ.get("FRUGAL_PLAN_BYTES", str(8 << 20)))
@@ -267,6 +481,11 @@ def main(argv):
             print(f"frugal driver: stopped after {procs} processes", file=sys.stderr)
             rc = 3
             break
+        if pdb is not None and project is None and os.path.exists(state + ".imports"):
+            # the front end has named the file's imports: its slice base (once per compile of the file)
+            project = Project(pdb, state)
+            if not os.path.exists(state + ".slicebase"):
+                project.start()
         cut = cut_window(state, plan_bytes * grow) if windows else None
         given = open(state + ".load").read().strip() if db is not None and os.path.exists(state + ".load") else None
         if given == "whole":
@@ -285,19 +504,30 @@ def main(argv):
             rec["text"] = cut
         if os.path.exists(state + ".cursor"):
             rec["cursor_kb"] = os.path.getsize(state + ".cursor") // 1024
+        if os.path.exists(state + ".loaded"):
+            with open(state + ".loaded") as h:
+                f = h.read().split()
+            os.remove(state + ".loaded")
+            rec["modules_loaded"], rec["sliced"] = int(f[0]), int(f[1])
         if db is not None:
-            rc, note = settle(db, state, rc, out)
+            rc, note = settle(db, state, rc, out, project)
+            if rc == 0 and project is not None:
+                globals_f = state + ".globals"
+                anyg = os.path.exists(globals_f) and open(globals_f).read().strip() != ""
+                rec["module"] = project.finish(anyg)
             if note:
                 rec["commit"] = note
                 if "part" in note:
                     grow = 1
             if rc == 76:
-                rec["plan"] = answer(db, state, load_mb)
+                rec["plan"] = answer(db, state, load_mb, project)
                 if rec["plan"].get("more_text"):
                     grow *= 2
         if log:
             with open(log, "a") as h:
                 h.write(json.dumps(rec) + "\n")
+    if pdb is not None:
+        pdb.close()
     if db is not None:
         db.close()
         if rc not in (75, 76):

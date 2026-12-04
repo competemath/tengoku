@@ -240,7 +240,35 @@ def frugal_summary(result, work, proj):
                             "fallback_whole": sum(1 for p in procs if p.get("fallback") == "whole"),
                             "clashes": sum(p.get("commit", {}).get("clashes", 0) for p in procs),
                             "cursor_kb_max": max((p.get("cursor_kb", 0) for p in procs), default=None),
+                            "modules_loaded_max": max((p.get("modules_loaded", 0) for p in procs), default=None),
+                            "modules_loaded_by_tenth": [p["modules_loaded"] for p in [q for q in runs if "modules_loaded" in q][:: max(1, len([q for q in runs if "modules_loaded" in q]) // 10)]],
+                            "scheduler": result.get("scheduler"),
+                            "sliced_max": max((p.get("sliced", 0) for p in procs), default=None),
+                            "files": sum(1 for p in procs if "module" in p),
                             "parts": len(parts), "parts_mb": round(sum(parts) / 2**20, 1), "largest_part_mb": round(max(parts) / 2**20, 1) if parts else 0}
+
+
+def build_command(proj, work, lake, env_, result):
+    """How the project is compiled: with the frugal front end and no package required, by the cannon's own scheduler
+    (frugal/schedule.py: each module given only its own file, so a long chain of files costs its length, not its
+    square as under Lake, which hands every module the list of all modules below it); otherwise `lake build`.
+    STRESS_SCHEDULER=lake forces Lake."""
+    frugal = env_.get("FRUGAL_BIN")
+    lakefile = open(os.path.join(proj, "lakefile.toml"), encoding="utf-8").read()
+    if not frugal or os.environ.get("STRESS_SCHEDULER") == "lake" or re.search(r"^\s*\[\[require\]\]", lakefile, re.M):
+        result["scheduler"] = "lake"
+        return [lake, "build"]
+    result["scheduler"] = "own"
+    here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(frugal))))
+    roots = re.findall(r'^\s*defaultTargets\s*=\s*\[([^\]]*)\]', lakefile, re.M)
+    roots = [r.strip().strip('"') for r in roots[0].split(",") if r.strip()] if roots else ["Stress"]
+    cmd = [sys.executable, os.path.join(here, "schedule.py"), "--src", proj, "--lib", os.path.join(proj, ".lake", "build", "lib", "lean"),
+           "--jobs", str(os.cpu_count() or 4), "--work", work]
+    for r in roots:
+        cmd += ["--root", r]
+    if result.get("lean_kernel_skipped"):
+        cmd += ["--lean-arg", "-Ddebug.skipKernelTC=true"]
+    return cmd + ["--", sys.executable, os.path.join(here, "driver.py"), frugal]
 
 
 def second_kernel(result, proj, lake, lake_env, args, left):
@@ -754,6 +782,9 @@ def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False
     with_frugal = dict(lake_env, FRUGAL_BIN=frugal, FRUGAL_MAX_MB=os.environ.get("FRUGAL_MAX_MB", "2500"),
                        FRUGAL_ROLL=os.environ.get("FRUGAL_ROLL", "1"), FRUGAL_PRUNE=os.environ.get("FRUGAL_PRUNE", "1"),
                        FRUGAL_WINDOW=os.environ.get("FRUGAL_WINDOW", "20000"),
+                       # one index for the whole project: a file loads copies of the earlier files' constants it names,
+                       # not everything below it (sliced imports, DESIGN-cannon.md 2.3)
+                       FRUGAL_PROJECT_DB=os.path.join(work, "frugal-project.sqlite"),
                        FRUGAL_PROCS_LOG=os.path.join(work, "frugal-procs.jsonl")) if frugal else lake_env
     without = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}
     rungs = [("frugal" if frugal else "stock", with_frugal, False, 0), ("kernel_off", with_frugal, True, 0)]
@@ -1250,6 +1281,9 @@ def main():
     with_frugal = dict(lake_env, FRUGAL_BIN=frugal, FRUGAL_MAX_MB=os.environ.get("FRUGAL_MAX_MB", "2500"),
                        FRUGAL_ROLL=os.environ.get("FRUGAL_ROLL", "1"), FRUGAL_PRUNE=os.environ.get("FRUGAL_PRUNE", "1"),
                        FRUGAL_WINDOW=os.environ.get("FRUGAL_WINDOW", "20000"),
+                       # one index for the whole project: a file loads copies of the earlier files' constants it names,
+                       # not everything below it (sliced imports, DESIGN-cannon.md 2.3)
+                       FRUGAL_PROJECT_DB=os.path.join(work, "frugal-project.sqlite"),
                        FRUGAL_PROCS_LOG=os.path.join(work, "frugal-procs.jsonl")) if frugal else lake_env
     without = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}
     result["editor_index_skipped"] = True
@@ -1276,7 +1310,7 @@ def main():
                 break
         # the stage's memory limit is held by the memory guard, so it is the same under the relay
         group = (args.mem_cap_gb, swap)
-        ok, rec, _ = stage([lake, "build"], cwd=proj, timeout=left(), env=env_, cgroup=group)
+        ok, rec, _ = stage(build_command(proj, work, lake, env_, result), cwd=proj, timeout=left(), env=dict(env_, LEAN_PATH=os.path.join(proj, ".lake", "build", "lib", "lean")) if "FRUGAL_BIN" in env_ else env_, cgroup=group)
         if ok or rec["timed_out"] or any("Unknown" in e for e in rec["first_errors"]):
             result["compiled_by"] = name if ok else None
             break

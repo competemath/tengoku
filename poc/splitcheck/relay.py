@@ -152,6 +152,31 @@ def tail(path, n=1500):
     return r.stdout
 
 
+def clear_leftovers(pid):
+    """After a thaw that failed, or before the frozen job is packed: no process of the job and no checkpoint tool may
+    be left running. 12-04 (run 47302744120): a refused thaw left a `criu restore` holding 12.5 GB; the pack step
+    then turned disk-as-memory off with 18 GB on it and 2.6 GB free, and the machine went down. The frozen image
+    on disk is what carries the job; anything still running of it is a leftover. Returns what was stopped."""
+    stopped = []
+    for name in os.listdir("/proc"):
+        if not name.isdigit():
+            continue
+        try:
+            comm = open(f"/proc/{name}/comm").read().strip()
+        except OSError:
+            continue
+        if comm == "criu":
+            stopped.append(int(name))
+    if pid and os.path.exists(f"/proc/{pid}"):
+        stopped.extend(tree(pid))
+    for p in sorted(set(stopped)):
+        sh(["sudo", "kill", "-9", str(p)])
+    deadline = time.time() + 60
+    while time.time() < deadline and any(os.path.exists(f"/proc/{p}") for p in stopped):
+        time.sleep(1)
+    return sorted(set(stopped))
+
+
 def add_swap(state, want_bytes):
     """A frozen job that was using disk as memory needs that much again before it can be thawed."""
     have = machine()["swap_bytes"]
@@ -364,6 +389,7 @@ class Job:
             # machine it was frozen on count against it: after three of those it is lost.
             leg["thaw_error"] = (r.stderr[-300:] + "\n" + tail(os.path.join(self.img, "restore.log"))).strip()
             leg["outcome"] = "not thawed"
+            leg["leftovers_stopped"] = len(clear_leftovers(pid))
             refusals = (1 if same else 0) + sum(1 for x in self.st["legs"] if x.get("outcome") == "not thawed" and x.get("same_processor"))
             self.finish_leg(leg, "paused" if refusals < 6 else "lost")
         else:
@@ -382,7 +408,7 @@ class Job:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["start", "resume", "fits"])
+    ap.add_argument("action", choices=["start", "resume", "fits", "clear"])
     ap.add_argument("--state")
     ap.add_argument("--state-file")
     ap.add_argument("--cross", choices=["never", "try"], default="never")
@@ -399,6 +425,12 @@ def main():
         ok, why, _ = may_thaw(st, here, args.cross, read_avoid(args.avoid_dir))
         print(json.dumps({"frozen_on": frozen_on(st).get("machine", {}).get("cpu"), "crossable": frozen_on(st).get("crossable"), "this_machine": now, "may_try": ok, "why": why}))
         sys.exit(0 if ok else 1)
+    if args.action == "clear":
+        # before packing a frozen job: nothing of it may still run (see clear_leftovers)
+        st = json.load(open(os.path.join(args.state, "state.json")))
+        if st.get("status") == "paused":
+            print(json.dumps({"leftovers_stopped": clear_leftovers(st.get("pid"))}))
+        sys.exit(0)
     job = Job(args)
     if args.action == "start":
         if not args.command:

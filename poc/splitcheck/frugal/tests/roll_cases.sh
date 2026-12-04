@@ -23,7 +23,9 @@ for f in ${@:-$here/cases/*.lean}; do
   parts=$(ls $d/roll/Case/_frugal 2>/dev/null | wc -l | tr -d ' '); snaps=$(grep -E "^frugal: paused after [0-9]+ commands" $d/roll/log | grep -vc ", part ")
   if [ -f $d/ref/Case.olean ] && [ -f $d/roll/Case.olean ]; then
     lean --run $here/RollDump.lean $d/ref Case 2>&1 | grep -v '^entries' > $d/ref.dump; lean --run $here/RollDump.lean $d/roll Case 2>&1 | grep -v '^entries' > $d/roll.dump
-    if diff -q $d/ref.dump $d/roll.dump >/dev/null; then same="SAME ($(wc -l < $d/ref.dump | tr -d ' ') constants)"; else same="DIFFERENT"; bad=1; fi
+    # a dump that is not a list of constants (the dump tool itself failed) compares nothing: never SAME
+    if [ ! -s $d/ref.dump ] || grep -q 'error' $d/ref.dump $d/roll.dump; then same="DUMP FAILED"; bad=1
+    elif diff -q $d/ref.dump $d/roll.dump >/dev/null; then same="SAME ($(wc -l < $d/ref.dump | tr -d ' ') constants)"; else same="DIFFERENT"; bad=1; fi
   elif [ "$(cat $d/ref/rc)" = "$(cat $d/roll/rc)" ]; then same="both fail alike (rc $(cat $d/ref/rc))"
   else same="EXIT DIFFERS"; bad=1; fi
   pruned=""; [ "$mode" = prune ] && pruned=" pruned $(grep -c 'pruned load' $d/roll/log) fallbacks, $(grep -c '"load": "all"' $d/roll/procs.jsonl 2>/dev/null) planned full"

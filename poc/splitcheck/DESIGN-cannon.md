@@ -154,13 +154,41 @@ cursor 0 KB, 4 clashes handled.
 - The index is one SQLite file per compile (sharding: 2.4). The spot audit (a random sample of parts compiled
   again with a full load) is not built.
 
-### 2.3 Many files
+### 2.3 Many files: sliced imports (built 12-04), then the own scheduler
 
-Lake runs each module as a fresh process with about half a second of overhead, and holds the whole graph.
-Replace it, for intake, with the cannon's own scheduler: the graph is read once into sorted files. Modules
-are batched per runner by graph level, run in a long-lived driver (no per-module process start), and each
-runner downloads only the compiled modules its batch imports. A long chain with no parallel width is
-sequential by nature: it costs time, not memory, and checkpoints at module boundaries.
+Importing a module loads every module below it. In a project where each file imports the one before, file `n`
+loads `n` files: measured 12-04 on a 1,500-file chain, +0.07 ms per earlier file, so a chain of 100,000 files
+costs ~110 h and a million ~10,000 h. Lake's half second per file is the smaller problem.
+
+Built (`FRUGAL_PROJECT_DB`, "Sliced imports" in `Frugal.lean`): one index for the whole project (SQLite, beside
+the build) holds every compiled file's constants (with the word each is found by and the project constants its
+type, or its value if a definition, mentions), whether the file carries shared state (the same rule as parts:
+anything but declarations and scope commands, or a new namespace), its imports and its depth. A file is compiled
+against its **slice base** (modules outside the project, and the project files below it that carry shared state,
+in the order a full import loads them) plus a **slice**: one generated module holding copies of exactly the
+project constants its window names, those of the same name family (`c.*`: constructors, equations, auxiliary
+proofs) and what their statements mention. A name counts only if its file is really below this one (a bounded
+walk down the import graph, by depth; too long a walk: everything is loaded). Any error under a slice: the window
+is compiled again with the real imports. The compiled module is written with its real imports.
+
+Measured locally: a 300-file chain loads 651 modules per file at every depth (the toolchain, the first file, the
+slice of one constant), 0.74 s per file, flat; every module identical to a plain compile. A 9-file test project
+(shared notation, simp attributes, a structure, unfolding through a copied definition, a diamond, a name that must
+stay invisible): all 9 identical.
+
+**Own scheduler (built 12-04, `frugal/schedule.py`).** Lake is quadratic too: it hands each module a setup file
+listing every module below it (its import artifacts, transitively), which the compiler reads whole. The scheduler
+reads each reachable file's header once into a graph on disk (SQLite), and compiles each module through the driver
+as soon as its project imports are compiled, N at a time, giving it nothing but its own file. A missed import only
+makes a module wait and run again. The harness uses it whenever the frugal front end runs and the project requires
+no package (`build_command`). Measured locally: a generated 500-file chain through the harness path, 386 s, 78
+files a minute from the first minute to the last, at most 651 modules loaded and 399 MB per process; the last
+theorem loads with no axioms.
+
+**Open:** a project file with shared state is loaded whole, with everything below it (in a real library most
+files have some: the next piece is to load such a file's *entries* by key, as constants are now). Three processes
+per small file (ask, plan, run) where one would do (~0.77 s a file). Projects that require packages still go
+through Lake.
 
 ### 2.4 Sharded index
 
@@ -234,7 +262,7 @@ Several submissions share the runners fairly: each scheduling round caps how man
 | axis (what grows) | where it bites | what bounds it |
 |---|---|---|
 | number of theorems | index, join, axioms | sharding (2.4), join tree (2.8) |
-| number of files | Lake overhead, one graph process | own scheduler, graph on disk (2.3) |
+| number of files | each file loads everything below it; Lake overhead, one graph process | sliced imports (2.3, built); own scheduler, graph on disk (2.3) |
 | size of one file | compile state, final write, the text itself | rolling parts (2.1), windowed text and committed windows (2.2) |
 | everything before a point (imports) | memory of each later part | pruned imports (2.2) |
 | size of one proof (elaboration) | tactic script, one term | script cuts and term scopes (exist), every declaration kind |
