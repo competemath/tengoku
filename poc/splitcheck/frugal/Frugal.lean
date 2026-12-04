@@ -1535,6 +1535,12 @@ def decName (t : String) : Name :=
     if c.startsWith "n" then .num n ((c.drop 1).toString.toNat?.getD 0)
     else if c.startsWith "s" then .str n (c.drop 1).toString else n) .anonymous
 
+/-- The parts of the same file that a part imports, one number a line (for the project index). -/
+def samePartLines (main : Name) (is : Array Import) : String :=
+  "".intercalate (is.toList.filterMap fun i => match i.module with
+    | .str p s => if p == .str main "_frugal" && s.startsWith "p" then some ((s.drop 1).toString ++ "\n") else none
+    | _ => none)
+
 def encImport (i : Import) : String :=
   encName i.module ++ "\t" ++ (if i.importAll then "a" else "") ++ (if i.isExported then "e" else "") ++ (if i.isMeta then "m" else "")
 
@@ -1977,6 +1983,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
       IO.FS.writeFile (stateFile.addExtension "next.global") (if global then "1" else "0")
       if partBase?.isSome then
         IO.FS.writeFile (stateFile.addExtension s!"consts.{k}") ("\n".intercalate (constLines penv).toList ++ "\n")
+        IO.FS.writeFile (stateFile.addExtension s!"pimports.{k}") (samePartLines mainModule (pimports.getD #[]))
     let cs := st.commandState
     let rel := st.parserState.pos
     let here := fixPos (← posBase.get) (inputCtx.fileMap.toPosition rel)
@@ -2020,11 +2027,27 @@ unsafe def main (argv : List String) : IO UInt32 := do
     let is? := if prune then
         some (real ++ (Array.range parts).map fun i => ({ module := partName mainModule (i + 1) } : Import))
       else none
-    let entries ← writeModuleWith env olean d.values is?
     if prune && partBase?.isSome then
-      -- for the project index: whether this last stretch carries shared state, and its constants
+      -- under sliced imports the last stretch is a part like the others, and the module itself only imports its
+      -- parts: so a later file can load just the parts that carry shared state (and copies of what it names),
+      -- never the whole file (a file importing one of ten million theorems would otherwise load all of them)
+      let k := parts + 1
+      let pname := partName mainModule k
+      let ppath := modToFilePath root pname "olean"
+      if let some dir := ppath.parent then IO.FS.createDirAll dir
+      let penv := env.setMainModule pname
+      let pimp := partImports penv mainModule partBase?
+      let entries ← writeModuleWith penv ppath d.values (some pimp)
+      let every := (Array.range k).map fun i => ({ module := partName mainModule (i + 1) } : Import)
+      saveModuleData olean mainModule
+        { isModule := false, imports := real ++ every, constNames := #[], constants := #[], extraConstNames := #[], entries := #[] }
+      -- for the project index: which part it is, whether it carries shared state, its constants and part imports
+      IO.FS.writeFile (stateFile.addExtension "final.part") (toString k)
       IO.FS.writeFile (stateFile.addExtension "final.global") (if (← partIsGlobal entries startEnv) then "1" else "0")
-      IO.FS.writeFile (stateFile.addExtension "consts.final") ("\n".intercalate (constLines env).toList ++ "\n")
+      IO.FS.writeFile (stateFile.addExtension "consts.final") ("\n".intercalate (constLines penv).toList ++ "\n")
+      IO.FS.writeFile (stateFile.addExtension s!"pimports.{k}") (samePartLines mainModule pimp)
+    else
+      discard <| writeModuleWith env olean d.values is?
   if let some ilean := args.ilean then
     -- the editor index: not made (nothing in the pipeline reads it), but Lake expects the file
     IO.FS.writeFile ilean "{\"version\":4,\"module\":\"\",\"directImports\":[],\"references\":{},\"decls\":{}}"

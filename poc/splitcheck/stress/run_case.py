@@ -28,16 +28,18 @@ AXIOMS = "propext,Classical.choice,Quot.sound,sorryAx,Lean.ofReduceBool,Lean.ofR
 
 
 def peak_steps(procs, step=100, keep=40):
-    """[index, text offset, peak MB] at each process whose peak differs from the last kept one by `step` MB or more
+    """[index, kind, text offset, peak MB, modules loaded] at each process whose peak differs from the last kept one of its kind by `step` MB or more
     (the first `keep` such steps); bounded however many processes ran."""
-    out, last = [], None
+    # kept per kind of process (plan, run, other): plans and runs alternate and differ by ~200 MB by design
+    out, last = [], {}
     for i, p in enumerate(procs):
         mb = p.get("peak_mb")
         if mb is None:
             continue
-        if last is None or abs(mb - last) >= step:
-            out.append([i, p.get("text", {}).get("from"), mb])
-            last = mb
+        kind = "plan" if "plan" in p else ("run" if "text" in p else "other")
+        if kind not in last or abs(mb - last[kind]) >= step:
+            out.append([i, kind, p.get("text", {}).get("from"), mb, p.get("modules_loaded")])
+            last[kind] = mb
             if len(out) >= keep:
                 break
     return out

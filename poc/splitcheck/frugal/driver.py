@@ -163,7 +163,8 @@ def settle(db, state, rc, out, project=None):
         clash.update(r[0] for r in db.execute("select n from quot where n in (%s)" % ",".join("?" * len(chunk)), chunk))
     if clash:
         for f in (glob.glob(glob.escape(state) + ".next.*") + glob.glob(glob.escape(state) + ".keys.*") +
-                  glob.glob(glob.escape(state) + ".consts.*") + glob.glob(glob.escape(state) + ".final.*") + [new_f]):
+                  glob.glob(glob.escape(state) + ".consts.*") + glob.glob(glob.escape(state) + ".final.*") +
+                  glob.glob(glob.escape(state) + ".pimports.*") + [new_f]):
             os.remove(f)
         if final and out and os.path.exists(out):
             os.remove(out)
@@ -187,6 +188,7 @@ def settle(db, state, rc, out, project=None):
     ingest(db, state)
     if project is not None and os.path.exists(state + f".consts.{k}"):
         project.ingest_consts(state + f".consts.{k}", k)
+        project.note_part(k, is_global)
     for ext in ("load", "want", "window", "wsize", "quot", "slice"):
         if os.path.exists(state + "." + ext):
             os.remove(state + "." + ext)
@@ -221,6 +223,17 @@ SLICE_MAX = int(os.environ.get("FRUGAL_SLICE_MAX", "200000"))
 NO_SLICE = "-"
 
 
+def part_mod(m, k):
+    """The encoded name of part `k` of module `m` (`M._frugal.p<k>`, as `partName` in Frugal.lean)."""
+    return f"{m}\x1fs_frugal\x1fsp{k:06d}"
+
+
+def split_part(enc):
+    """(module, part) for an encoded part name, else None."""
+    head, sep, tail = enc.rpartition("\x1fs_frugal\x1fsp")
+    return (head, int(tail)) if sep and tail.isdigit() else None
+
+
 def open_project(path):
     pdb = sqlite3.connect(path, timeout=3600)
     pdb.execute("pragma journal_mode=wal")
@@ -232,6 +245,10 @@ def open_project(path):
     pdb.execute("create index if not exists consts_module on consts (module)")
     pdb.execute("create table if not exists crefs (name text not null, ref text not null)")
     pdb.execute("create index if not exists crefs_name on crefs (name)")
+    # a compiled file's parts (under sliced imports the module itself only imports them): whether each carries
+    # shared state, and which parts of the same file it imports
+    pdb.execute("create table if not exists mparts (module text not null, part integer not null, global integer, imps text)")
+    pdb.execute("create index if not exists mparts_module on mparts (module)")
     pdb.commit()
     return pdb
 
@@ -255,11 +272,13 @@ class Project:
         self.base = self.compute_base()
         self.base_mods = {l.split("\t")[0] for l in self.base}
         self._closure = False
+        self._needs = None
 
     def base_closure(self):
-        """Every project module the slice base loads (its project modules and all they import), or None if that
-        takes more than FRUGAL_REACH_MAX steps to find out. With it, a slice can leave out what is loaded already
-        without the front end importing the base once more just to ask (the slice is then marked exact)."""
+        """What the slice base loads of the project: (whole modules, parts as (module, part)): the project modules
+        in it and all they import, its parts and the parts of the same file they import. None if that takes more
+        than FRUGAL_REACH_MAX steps to find out. With it, a slice can leave out what is loaded already without the
+        front end importing the base once more just to ask (the slice is then marked exact)."""
         if self._closure is not False:
             return self._closure
         seen, stack = set(), [m for m in self.base_mods if self.level(m) is not None]
@@ -272,8 +291,43 @@ class Project:
                 self._closure = None
                 return None
             stack.extend(r[0] for r in self.pdb.execute("select imp from mimports where mod = ?", (m,)))
-        self._closure = seen
-        return seen
+        parts, todo = set(), [split_part(m) for m in self.base_mods]
+        todo = [p for p in todo if p is not None]
+        while todo:
+            m, k = todo.pop()
+            if (m, k) in parts:
+                continue
+            parts.add((m, k))
+            if len(parts) > REACH_MAX:
+                self._closure = None
+                return None
+            r = self.pdb.execute("select imps from mparts where module = ? and part = ?", (m, k)).fetchone()
+            todo.extend((m, int(x)) for x in (r[0].split() if r and r[0] else []))
+        self._closure = (seen, parts)
+        return self._closure
+
+    def needs(self, loaded_mods, loaded_parts):
+        """What the loaded parts' constants mention that is not loaded (a constant of the file they come from that
+        sits in a part not loaded, or one that was copied into that file's slice): it is copied into every slice of
+        this file, so nothing loaded points at nothing."""
+        if self._needs is None:
+            out = set()
+            for m, k in loaded_parts:
+                for (ref,) in self.pdb.execute("select distinct r.ref from consts c join crefs r on r.name = c.name "
+                                               "where c.module = ? and c.part = ?", (m, k)):
+                    out.add(ref)
+            self._needs = out
+        return self._needs
+
+    def note_part(self, k, is_global):
+        """A part of this file is committed: into the index, with the parts of this file it imports."""
+        f = self.state + f".pimports.{k}"
+        imps = " ".join(open(f).read().split()) if os.path.exists(f) else ""
+        if os.path.exists(f):
+            os.remove(f)
+        with self.pdb:
+            self.pdb.execute("delete from mparts where module = ? and part = ?", (self.self_mod, k))
+            self.pdb.execute("insert into mparts values (?, ?, ?, ?)", (self.self_mod, k, 1 if is_global else 0, imps))
 
     def level(self, m):
         if m not in self.levels:
@@ -290,7 +344,13 @@ class Project:
                 base.append(line)  # outside the project (or not indexed): loaded as it is
             else:
                 base.extend(json.loads(r[1]))
-                if r[0]:
+                parts = self.pdb.execute("select part from mparts where module = ? and global = 1 order by part", (m,)).fetchall()
+                if self.pdb.execute("select 1 from mparts where module = ? limit 1", (m,)).fetchone():
+                    # written as parts: only those that carry shared state, never the file whole (with the
+                    # import's own flags)
+                    flags = line.split("\t", 1)[1] if "\t" in line else ""
+                    base.extend(f"{part_mod(m, k)}\t{flags}" for (k,) in parts)
+                elif r[0]:
                     base.append(line)
         return list(dict.fromkeys(base))
 
@@ -331,6 +391,7 @@ class Project:
             self.pdb.execute("delete from consts where module = ?", (self.self_mod,))
             self.pdb.execute("delete from modules where name = ?", (self.self_mod,))
             self.pdb.execute("delete from mimports where mod = ?", (self.self_mod,))
+            self.pdb.execute("delete from mparts where module = ?", (self.self_mod,))
         with open(self.state + ".slicebase", "w", encoding="utf-8") as h:
             h.write(NO_SLICE + "\n" if self.module_system else "".join(l + "\n" for l in self.base))
 
@@ -352,11 +413,20 @@ class Project:
     def finish(self, any_part_global):
         """The file compiled: it goes into the index for the files above it."""
         n = 0
+        # under sliced imports the last stretch is a part too (`<state>.final.part`); else it is in the module
+        fp = self.state + ".final.part"
+        last = int(open(fp).read().strip()) if os.path.exists(fp) else 0
+        if os.path.exists(fp):
+            os.remove(fp)
         if os.path.exists(self.state + ".consts.final"):
-            n = self.ingest_consts(self.state + ".consts.final", 0)
+            n = self.ingest_consts(self.state + ".consts.final", last)
         glob_ = any_part_global
+        last_global = False
         if os.path.exists(self.state + ".final.global"):
-            glob_ = glob_ or open(self.state + ".final.global").read().strip() == "1"
+            last_global = open(self.state + ".final.global").read().strip() == "1"
+            glob_ = glob_ or last_global
+        if last:
+            self.note_part(last, last_global)
         lv = 1 + max((self.level(m) for m in self.proj_imports), default=-1)
         with self.pdb:
             self.pdb.execute("insert or replace into modules values (?, ?, ?, ?)", (self.self_mod, lv, 1 if glob_ else 0, json.dumps(self.base)))
@@ -372,11 +442,17 @@ class Project:
             chunk = words[i : i + 500]
             found.extend(q.execute("select name, module, part from consts where word in (%s)" % ",".join("?" * len(chunk)), chunk))
         spec, parts, todo, seen = {}, set(), [], set()
-        loaded = self.base_closure() or self.base_mods
+        closure = self.base_closure()
+        loaded_mods, loaded_parts = closure if closure else (self.base_mods, set())
         if os.environ.get("FRUGAL_TEST_WRONG_SLICE") == "1":
             # test of the safety net only (slice_cases.sh): copy what the base loads already and still say exact,
             # so the real import refuses the duplicates; every file must still come out identical
-            loaded = set()
+            loaded_mods, loaded_parts = set(), set()
+
+        part_mods = {m for m, _ in loaded_parts}
+
+        def is_loaded(mod, part):
+            return mod in loaded_mods or (mod, part) in loaded_parts
 
         def take(name, mod, part):
             if name in seen:
@@ -387,16 +463,16 @@ class Project:
                     parts.add(part)
                 todo.append(name)
                 return True
-            if mod in loaded:
+            if is_loaded(mod, part):
                 return True  # loaded already, with all it mentions
             # the compiled file that holds it: the module itself, or one of its parts (`M._frugal.p<k>`)
-            spec[name] = mod if not part else f"{mod}\x1fs_frugal\x1fsp{part:06d}"
+            spec[name] = mod if not part else part_mod(mod, part)
             todo.append(name)
             return len(spec) <= SLICE_MAX
 
         for name, mod, part in found:
-            if mod != self.self_mod and mod not in loaded:
-                b = True if mod in self.base_mods else self.below(mod)
+            if mod != self.self_mod and not is_loaded(mod, part):
+                b = True if mod in self.base_mods or mod in part_mods else self.below(mod)
                 if b is None:
                     return None
                 if not b:
@@ -407,6 +483,11 @@ class Project:
                     if not take(*r):
                         return {"too_big": True}
             if not take(name, mod, part):
+                return {"too_big": True}
+        # what the loaded parts mention and is not loaded comes along in every slice
+        for ref in sorted(self.needs(loaded_mods, loaded_parts)):
+            r = q.execute("select name, module, part from consts where name = ?", (ref,)).fetchone()
+            if r is not None and r[1] != self.self_mod and not take(*r):
                 return {"too_big": True}
         while todo:
             name = todo.pop()

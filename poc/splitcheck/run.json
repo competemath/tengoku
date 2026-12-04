@@ -4,7 +4,14 @@
     "shapes": [],
     "levels": [],
     "cases": [
-      "modules:10000"
+      "bigfile:100000",
+      "modules:1000",
+      "width:10000",
+      "chain:1000",
+      "inductives:1000",
+      "fanin:1000",
+      "defcone:1000",
+      "unfold:1000"
     ],
     "experiments": [],
     "stepper_rung": false,

@@ -190,8 +190,15 @@ no package (`build_command`). Measured locally: a generated 500-file chain throu
 files a minute from the first minute to the last, at most 651 modules loaded and 399 MB per process; the last
 theorem loads with no axioms.
 
-**Open:** a project file with shared state is loaded whole, with everything below it (in a real library most
-files have some: the next piece is to load such a file's *entries* by key, as constants are now). Three processes
+**Files as pieces (12-04 19:43).** Under sliced imports every file is written as parts, its last stretch included,
+and the module itself only imports them. A later file's slice base holds only the parts that carry shared state
+(each with the same-file parts it imports), never a project file whole; everything else comes as copies when
+named, and what a loaded part mentions but is not loaded comes along in every slice. A one-line file importing a
+file of ten million theorems loads one part of it, not five hundred.
+
+**Open:** the shared-state parts themselves are loaded whole (in a real library most files have some: the next
+piece is to load such a part's *entries* by key, as constants are now; the hard part is that a missing entry may
+change a result without an error). Three processes
 per small file (ask, plan, run) where one would do (~0.62 s a file on a runner; the run step no longer imports
 its base a second time to see what the slice may leave out: the driver works that out from the index, 12-04 19:10). Projects that require packages still go
 through Lake.
