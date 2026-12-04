@@ -132,8 +132,10 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"chunks={json.dumps(todo)}\ntodo={len(todo)}\ntree_chunks={json.dumps(tree_todo)}\ntree_todo={len(tree_todo)}\n")
               f.write(f"stress_cases={json.dumps([{'case': c, 'slug': c.replace(':', '-')} for c in stress])}\nstress_todo={len(stress)}\n")
-              # a leg: 4.5 hours of work, then freeze and hand over (the job limit is 6 h); at most this many more legs
-              f.write(f"leg_seconds={int(rl.get('leg_seconds') or 16200)}\noverflow_legs={int(rl.get('overflow_legs') or 24)}\ncase_env={case_env}\n")
+              # a leg: about 4 hours of work, then freeze and hand over. The job limit is 6 h (350 min here), and a
+              # leg also has to thaw (up to ~15 min), freeze, pack and upload (~45 min seen for 27-32 GB frozen,
+              # more for larger): 250 min of work leaves ~100. At most overflow_legs more legs
+              f.write(f"leg_seconds={int(rl.get('leg_seconds') or 15000)}\noverflow_legs={int(rl.get('overflow_legs') or 24)}\ncase_env={case_env}\n")
               # relay: stress cases taken through several runner lives each (frozen at the end of a leg, thawed in the next)
               rc = [{"case": c["case"], "slug": c["case"].replace(":", "-"), "leg_seconds": str(c["leg_seconds"]), "legs": json.dumps(list(range(1, int(c["legs"]) + 1))), "tamper": c.get("tamper", "")} for c in rl.get("cases", [])]
               f.write(f"relay_cases={json.dumps(rc)}\n")
@@ -498,6 +500,8 @@ jobs:
           sudo swapoff -a; sudo rm -f "$RUNNER_TEMP"/g/swapfile-g*
           python3 "$P/memguard.py" selftest kill "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
           python3 "$P/memguard.py" selftest cap "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 "$P/memguard.py" selftest fence "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo swapoff -a; sudo rm -f "$RUNNER_TEMP"/g/swapfile-g*
           # the most disk a relay job may make into memory here and still be freezable (memguard.swap_room_gb)
           (cd "$P" && RELAY_EXIT=x python3 -c 'import memguard; print({"relay_swap_room_gb": memguard.swap_room_gb("/home/runner")})') | tee -a "$GITHUB_STEP_SUMMARY"
           free -m | head -2

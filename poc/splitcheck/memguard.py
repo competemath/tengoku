@@ -87,6 +87,61 @@ def swap_room_gb(path, keep_disk_gb=None):
     return max(0, int(room))
 
 
+CGROOT = "/sys/fs/cgroup"
+
+
+def fence(pids, name="relayjob", reserve_mb=None):
+    """Hold a job to all of RAM but a reserve, in a memory group made for it: past that line the kernel puts the
+    job's own pages on disk-as-memory instead of squeezing everything else on the machine, the runner's agent
+    above all. (12-04: a relay leg of `bigproof 1e7` left the machine 100-300 MB of RAM for four hours, and a
+    later leg was lost with its runner.) The line is `memory.high`, which slows and swaps the job but never
+    kills it; stopping a job that cannot be served is left to the Guard, which reads the same line (fenced()).
+    Made with plain writes to the cgroup files, no process of its own in the job's tree, so the job can still
+    be frozen; after a thaw the caller fences the thawed processes again. Processes the job starts later are
+    inside it by inheritance. Returns the group's path, or None where it cannot be made (not Linux, no sudo)."""
+    if meminfo() is None:
+        return None
+    reserve = reserve_mb or _env_num("MEMGUARD_RESERVE_MB", 1536)
+    path = f"{CGROOT}/{name}"
+    high = max(1024, mem_total_mb() - int(reserve))
+    script = (f"grep -qw memory {CGROOT}/cgroup.subtree_control || echo +memory > {CGROOT}/cgroup.subtree_control; "
+              f"mkdir -p {path} && echo {high}M > {path}/memory.high && "
+              + " ".join(f"(echo {int(p)} > {path}/cgroup.procs 2>/dev/null || true);" for p in pids))
+    r = subprocess.run(["sudo", "sh", "-c", script], capture_output=True, text=True)
+    return path if r.returncode == 0 else None
+
+
+def unfence(name="relayjob"):
+    """Lift the line (memory.high = max) and keep the group. Before a freeze: the checkpoint tool reads every page
+    of the job, pages on disk-as-memory included, and under the line each page read back would push another
+    out, slowing the freeze to a crawl. True if lifted."""
+    if meminfo() is None:
+        return False
+    r = subprocess.run(["sudo", "sh", "-c", f"[ -d {CGROOT}/{name} ] && echo max > {CGROOT}/{name}/memory.high"],
+                       capture_output=True, text=True)
+    return r.returncode == 0
+
+
+def fenced(pid):
+    """(high, held) in MB for the memory group `pid` is in, if that group has a `memory.high` line; else None.
+    `held` is what the group cannot give back without disk-as-memory: its anonymous and shared memory, not the
+    files it has mapped or read (those the kernel drops and reads again)."""
+    try:
+        rel = open(f"/proc/{pid}/cgroup").read().strip().split("::", 1)[1]
+        d = CGROOT + rel
+        high = open(d + "/memory.high").read().strip()
+        if high == "max":
+            return None
+        held = 0
+        for line in open(d + "/memory.stat"):
+            k, v = line.split()
+            if k in ("anon", "shmem"):
+                held += int(v)
+        return int(high) // (1 << 20), held // (1 << 20)
+    except (OSError, IndexError, ValueError):
+        return None
+
+
 def _env_num(name, default):
     try:
         return float(os.environ.get(name) or default)
@@ -175,6 +230,9 @@ class Guard:
                 if held > self.cap:
                     return self._kill("over the stage's own memory limit", killed_at_held_mb=held)
             avail, swap_free, swap_total = m
+            f = fenced(self.pgid)
+            if f:  # a fenced job can only use what is left under its line, whatever the machine has free
+                avail = min(avail, max(0, f[0] - f[1]))
             head = avail + swap_free
             if self.rec["min_headroom_mb"] is None or head < self.rec["min_headroom_mb"]:
                 self.rec["min_headroom_mb"] = head
@@ -201,6 +259,8 @@ print("hog done", len(x) * 50, "MB", flush=True)
 def selftest(mode, work):
     """Linux, with sudo. `grow`: a job needing RAM + 6 GB must finish, the guard adding disk as memory.
     `kill`: a job that never stops asking must be stopped while the machine still has the floor left.
+    `fence`: a job needing RAM + 4 GB, held under a line 1.5 GB below RAM, must finish on disk-as-memory while the
+    machine keeps at least ~0.75 GB of RAM free throughout.
     `cap`: a job that asks for more than its own limit (1 GB here) must be stopped near that limit, long before the
     machine runs short.
     Prints one JSON line and exits non-zero on failure."""
@@ -214,6 +274,18 @@ def selftest(mode, work):
         p.wait()
         r = g.stop()
         ok = p.returncode == 0 and r["grown_gb"] >= 4 and not r["killed"]
+    elif mode == "fence":
+        os.environ.update(MEMGUARD_STEP_GB="4", MEMGUARD_MAX_SWAP_GB="16")
+        p = subprocess.Popen([sys.executable, "-c", HOG, str(avail + 4 * 1024)], start_new_session=True)
+        where = fence([p.pid], name="memguard-selftest", reserve_mb=1536)
+        g = Guard(p.pid, work, grow=True).start()
+        low = [10 ** 9]
+        while p.poll() is None:
+            low[0] = min(low[0], meminfo()[0])
+            time.sleep(0.2)
+        r = g.stop()
+        r.update(fence=where, min_machine_available_mb=low[0])
+        ok = where is not None and p.returncode == 0 and not r["killed"] and r["grown_gb"] >= 4 and low[0] >= 750
     elif mode == "cap":
         p = subprocess.Popen([sys.executable, "-c", HOG], start_new_session=True)
         g = Guard(p.pid, work, grow=False, cap_mb=1024).start()
@@ -232,6 +304,6 @@ def selftest(mode, work):
 
 
 if __name__ == "__main__":
-    #   python3 memguard.py selftest grow|kill|cap [WORKDIR]
+    #   python3 memguard.py selftest grow|kill|cap|fence [WORKDIR]
     if len(sys.argv) >= 3 and sys.argv[1] == "selftest":
         sys.exit(0 if selftest(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else os.getcwd()) else 1)

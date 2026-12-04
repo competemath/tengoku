@@ -257,6 +257,7 @@ class Job:
                 return self.finish_leg(leg, "lost")
             os.makedirs(self.img)
             leg["host_files"] = carry_host_files(pids, self.dir, os.path.join(self.img, "hostfiles"))
+            leg["unfenced"] = self.unfence()
             t = time.time()
             r = sh(["sudo", self.criu, "dump", "-t", str(pid), "-D", self.img, "-o", "dump.log", "-v2", "--manage-cgroups=ignore", "--cpu-cap=cpu", "--ghost-limit", str(1 << 30), "--file-locks", "--timeout", "3600"])
             leg["freeze_seconds"] = round(time.time() - t, 1)
@@ -267,6 +268,8 @@ class Job:
                 return self.finish_leg(leg, "paused")
             # It could not be frozen. It is still running: say why, and give it a last stretch to end by itself.
             leg["freeze_error"] = (r.stderr[-300:] + "\n" + tail(os.path.join(self.img, "dump.log"))).strip()
+            if alive():
+                self.fence(pid)
             grace_start = time.time()
             while time.time() - grace_start < self.grace and not ended():
                 time.sleep(0.5)
@@ -280,6 +283,21 @@ class Job:
                 sh(["sudo", "kill", "-9", str(p)])
         leg["outcome"] = "lost"
         return self.finish_leg(leg, "lost")
+
+    def unfence(self):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import memguard
+        return memguard.unfence()
+
+    def fence(self, pid):
+        """Hold the job under a line below RAM (memguard.fence), so the machine and its agent keep a reserve; done
+        again after every thaw, which brings the job back outside any group. Twice, a moment apart, to catch
+        processes started while the first was being moved."""
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import memguard
+        where = memguard.fence(tree(pid))
+        time.sleep(1)
+        return memguard.fence(tree(pid)) or where
 
     def start(self, cmd, cwd):
         if self.st["status"] != "new":
@@ -296,6 +314,7 @@ class Job:
         p = subprocess.Popen(["sh", "-c", wrapper, "relay"] + cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
         self.st["pid"] = p.pid
         self.save()
+        leg["fence"] = self.fence(p.pid)
         self.watch(p.pid, lambda: p.poll() is None, leg)
 
     def resume(self):
@@ -346,6 +365,7 @@ class Job:
         else:
             # thawed: the image has done its work, and its disk is wanted for disk-as-memory and the next freeze
             sh(["sudo", "rm", "-rf", self.img])
+            leg["fence"] = self.fence(pid)
             self.watch(pid, lambda: os.path.exists(f"/proc/{pid}"), leg)
         failed = leg["outcome"] in ("not thawed", "lost") or (leg["outcome"] == "done" and self.st.get("exit") != 0)
         if not same and failed:

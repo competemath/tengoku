@@ -92,6 +92,13 @@ jobs:
         env: { STATUS: "${{ steps.where.outputs.status }}" }
         run: |
           set -euo pipefail
+          # disk: the image comes with ~30 GB of software no case uses (Android, .NET, Haskell, CodeQL, Swift,
+          # browsers). Removed in the background on every leg, while the rest is set up; the memory guard reads
+          # the free space as it grows (memguard.swap_room_gb). 12-04: `bigfile 1e7`'s compile state alone
+          # reaches ~48 GB of the ~84 GB free
+          (sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift \
+             /usr/local/share/boost /usr/local/share/powershell /usr/local/share/chromium /opt/microsoft /opt/google /opt/az /usr/lib/jvm \
+             >/dev/null 2>&1; df -h / | tail -1 | sed 's/^/## disk after removing unused software: /') &
           curl -sSfL "$ELAN_INIT" | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.elan/bin:$PATH"
           if [ "$STATUS" = new ]; then
