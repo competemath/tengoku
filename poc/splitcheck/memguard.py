@@ -40,36 +40,43 @@ import threading
 import time
 
 
-def ram_swap_mb():
-    """(size, used) in MB of the swap that lives in RAM itself (compressed memory, /dev/zram*). It is no room
+def ram_swap_kb():
+    """(size, used) in kB of the swap that lives in RAM itself (compressed memory, /dev/zram*). It is no room
     beyond RAM: what it holds is taken from RAM, and MemAvailable already shows that. 12-04: a 96 GB compressed
     device made a 16 GB runner look as if it had 104 GB of swap, so the guard would never have added disk or
-    stopped a job in time."""
+    stopped a job in time. Kept in kB, the unit the kernel reports, so sums and differences are exact (rounding
+    each figure to MB first made the totals drift by 1 MB, which the selftest caught on 12-04)."""
     size = used = 0
     try:
         with open("/proc/swaps") as f:
             for line in f.readlines()[1:]:
                 parts = line.split()
                 if parts and parts[0].startswith("/dev/zram"):
-                    size += int(parts[2]) // 1024
-                    used += int(parts[3]) // 1024
+                    size += int(parts[2])
+                    used += int(parts[3])
     except (OSError, ValueError, IndexError):
         pass
     return size, used
 
 
+def ram_swap_mb():
+    size, used = ram_swap_kb()
+    return size // 1024, used // 1024
+
+
 def meminfo():
     """(available RAM, free swap, total swap) in MB, or None where there is no /proc/meminfo. Swap here is only
-    swap beyond RAM (on disk): compressed memory in RAM is left out (ram_swap_mb)."""
+    swap beyond RAM (on disk): compressed memory in RAM is left out (ram_swap_kb). All arithmetic in kB; one
+    rounding to MB at the end."""
     try:
         vals = {}
         with open("/proc/meminfo") as f:
             for line in f:
                 k, v = line.split(":", 1)
-                vals[k] = int(v.split()[0]) // 1024
-        size, used = ram_swap_mb()
-        return (vals["MemAvailable"], max(0, vals.get("SwapFree", 0) - (size - used)),
-                max(0, vals.get("SwapTotal", 0) - size))
+                vals[k] = int(v.split()[0])
+        size, used = ram_swap_kb()
+        return (vals["MemAvailable"] // 1024, max(0, vals.get("SwapFree", 0) - (size - used)) // 1024,
+                max(0, vals.get("SwapTotal", 0) - size) // 1024)
     except (OSError, KeyError, ValueError):
         return None
 

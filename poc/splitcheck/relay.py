@@ -57,7 +57,7 @@ def machine():
     flags = next((line.split(":", 1)[1].split() for line in open("/proc/cpuinfo") if line.startswith("flags")), [])
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import memguard
-    ram_swap = memguard.ram_swap_mb()[0] << 20  # compressed memory lives in RAM: no room beyond it
+    ram_swap = memguard.ram_swap_kb()[0] * 1024  # compressed memory lives in RAM: no room beyond it
     return {"cpu": cpu, "flags": sorted(flags), "kernel": os.uname().release, "image": os.environ.get("ImageVersion"), "ram_bytes": mem["MemTotal"],
             "swap_bytes": max(0, mem["SwapTotal"] - ram_swap), "ram_swap_bytes": ram_swap,
             "disk_free_bytes": os.statvfs(os.path.expanduser("~")).f_bavail * os.statvfs(os.path.expanduser("~")).f_frsize,
