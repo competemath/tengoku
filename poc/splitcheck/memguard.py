@@ -91,7 +91,7 @@ CGROOT = "/sys/fs/cgroup"
 
 
 def fence(pids, name="relayjob", reserve_mb=None):
-    """Hold a job to all of RAM but a reserve, in a memory group made for it: past that line the kernel puts the
+    """Hold a job to what the machine can spare less a reserve (line_mb), in a memory group made for it: past that line the kernel puts the
     job's own pages on disk-as-memory instead of squeezing everything else on the machine, the runner's agent
     above all. (12-04: a relay leg of `bigproof 1e7` left the machine 100-300 MB of RAM for four hours, and a
     later leg was lost with its runner.) The line is `memory.high`, which slows and swaps the job but never
@@ -101,14 +101,41 @@ def fence(pids, name="relayjob", reserve_mb=None):
     inside it by inheritance. Returns the group's path, or None where it cannot be made (not Linux, no sudo)."""
     if meminfo() is None:
         return None
-    reserve = reserve_mb or _env_num("MEMGUARD_RESERVE_MB", 1536)
     path = f"{CGROOT}/{name}"
-    high = max(1024, mem_total_mb() - int(reserve))
     script = (f"grep -qw memory {CGROOT}/cgroup.subtree_control || echo +memory > {CGROOT}/cgroup.subtree_control; "
-              f"mkdir -p {path} && echo {high}M > {path}/memory.high && "
+              f"mkdir -p {path} && "
               + " ".join(f"(echo {int(p)} > {path}/cgroup.procs 2>/dev/null || true);" for p in pids))
     r = subprocess.run(["sudo", "sh", "-c", script], capture_output=True, text=True)
-    return path if r.returncode == 0 else None
+    if r.returncode != 0:
+        return None
+    return path if set_line(path, reserve_mb) else None
+
+
+def line_mb(held_mb, reserve_mb=None):
+    """Where the line goes: what the job holds now plus what the machine still has free, less a reserve. Not
+    total RAM less a reserve: that ignores what everything else on the machine already uses (12-04 self-test on
+    a runner: a line at RAM - 1.5 GB left the machine 666 MB). The sum is steady as the job grows (what it takes
+    is what the machine loses) and falls when anything else grows, so set again now and then it follows."""
+    reserve = reserve_mb or _env_num("MEMGUARD_RESERVE_MB", 2048)
+    return max(1024, int(held_mb + meminfo()[0] - reserve))
+
+
+def _group_held_mb(path):
+    held = 0
+    for line in open(path + "/memory.stat"):
+        k, v = line.split()
+        if k in ("anon", "shmem"):
+            held += int(v)
+    return held // (1 << 20)
+
+
+def set_line(path, reserve_mb=None):
+    """Set (or set again) a fenced group's line from what it and the machine hold now. True if written."""
+    try:
+        high = line_mb(_group_held_mb(path), reserve_mb)
+    except (OSError, ValueError, TypeError):
+        return False
+    return subprocess.run(["sudo", "sh", "-c", f"echo {high}M > {path}/memory.high"], capture_output=True).returncode == 0
 
 
 def unfence(name="relayjob"):
@@ -123,7 +150,7 @@ def unfence(name="relayjob"):
 
 
 def fenced(pid):
-    """(high, held) in MB for the memory group `pid` is in, if that group has a `memory.high` line; else None.
+    """(high, held, group path) in MB for the memory group `pid` is in, if that group has a `memory.high` line; else None.
     `held` is what the group cannot give back without disk-as-memory: its anonymous and shared memory, not the
     files it has mapped or read (those the kernel drops and reads again)."""
     try:
@@ -132,12 +159,7 @@ def fenced(pid):
         high = open(d + "/memory.high").read().strip()
         if high == "max":
             return None
-        held = 0
-        for line in open(d + "/memory.stat"):
-            k, v = line.split()
-            if k in ("anon", "shmem"):
-                held += int(v)
-        return int(high) // (1 << 20), held // (1 << 20)
+        return int(high) // (1 << 20), _group_held_mb(d), d
     except (OSError, IndexError, ValueError):
         return None
 
@@ -158,6 +180,7 @@ class Guard:
         self.max_swap = _env_num("MEMGUARD_MAX_SWAP_GB", os.environ.get("RELAY_SWAP_GB") or 64)
         self.keep_disk = _env_num("MEMGUARD_KEEP_DISK_GB", 12)
         self.rec = {"min_headroom_mb": None, "grown_gb": 0, "grow_failed": None, "killed": False}
+        self._lined = 0
         if cap_mb:
             self.rec.update(cap_mb=int(cap_mb), peak_held_mb=0)
         self._halt = threading.Event()
@@ -232,6 +255,9 @@ class Guard:
             avail, swap_free, swap_total = m
             f = fenced(self.pgid)
             if f:  # a fenced job can only use what is left under its line, whatever the machine has free
+                if time.time() - self._lined > 5 and abs(line_mb(f[1]) - f[0]) > 256:
+                    set_line(f[2])  # the rest of the machine grew or shrank: move the line with it
+                    self._lined = time.time()
                 avail = min(avail, max(0, f[0] - f[1]))
             head = avail + swap_free
             if self.rec["min_headroom_mb"] is None or head < self.rec["min_headroom_mb"]:
@@ -277,7 +303,7 @@ def selftest(mode, work):
     elif mode == "fence":
         os.environ.update(MEMGUARD_STEP_GB="4", MEMGUARD_MAX_SWAP_GB="16")
         p = subprocess.Popen([sys.executable, "-c", HOG, str(avail + 4 * 1024)], start_new_session=True)
-        where = fence([p.pid], name="memguard-selftest", reserve_mb=1536)
+        where = fence([p.pid], name="memguard-selftest")
         g = Guard(p.pid, work, grow=True).start()
         low = [10 ** 9]
         while p.poll() is None:
@@ -285,7 +311,7 @@ def selftest(mode, work):
             time.sleep(0.2)
         r = g.stop()
         r.update(fence=where, min_machine_available_mb=low[0])
-        ok = where is not None and p.returncode == 0 and not r["killed"] and r["grown_gb"] >= 4 and low[0] >= 750
+        ok = where is not None and p.returncode == 0 and not r["killed"] and r["grown_gb"] >= 4 and low[0] >= 1024
     elif mode == "cap":
         p = subprocess.Popen([sys.executable, "-c", HOG], start_new_session=True)
         g = Guard(p.pid, work, grow=False, cap_mb=1024).start()
