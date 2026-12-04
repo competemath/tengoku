@@ -40,15 +40,36 @@ import threading
 import time
 
 
+def ram_swap_mb():
+    """(size, used) in MB of the swap that lives in RAM itself (compressed memory, /dev/zram*). It is no room
+    beyond RAM: what it holds is taken from RAM, and MemAvailable already shows that. 12-04: a 96 GB compressed
+    device made a 16 GB runner look as if it had 104 GB of swap, so the guard would never have added disk or
+    stopped a job in time."""
+    size = used = 0
+    try:
+        with open("/proc/swaps") as f:
+            for line in f.readlines()[1:]:
+                parts = line.split()
+                if parts and parts[0].startswith("/dev/zram"):
+                    size += int(parts[2]) // 1024
+                    used += int(parts[3]) // 1024
+    except (OSError, ValueError, IndexError):
+        pass
+    return size, used
+
+
 def meminfo():
-    """(available RAM, free swap, total swap) in MB, or None where there is no /proc/meminfo."""
+    """(available RAM, free swap, total swap) in MB, or None where there is no /proc/meminfo. Swap here is only
+    swap beyond RAM (on disk): compressed memory in RAM is left out (ram_swap_mb)."""
     try:
         vals = {}
         with open("/proc/meminfo") as f:
             for line in f:
                 k, v = line.split(":", 1)
                 vals[k] = int(v.split()[0]) // 1024
-        return vals["MemAvailable"], vals.get("SwapFree", 0), vals.get("SwapTotal", 0)
+        size, used = ram_swap_mb()
+        return (vals["MemAvailable"], max(0, vals.get("SwapFree", 0) - (size - used)),
+                max(0, vals.get("SwapTotal", 0) - size))
     except (OSError, KeyError, ValueError):
         return None
 
@@ -285,8 +306,9 @@ print("hog done", len(x) * 50, "MB", flush=True)
 def selftest(mode, work):
     """Linux, with sudo. `grow`: a job needing RAM + 6 GB must finish, the guard adding disk as memory.
     `kill`: a job that never stops asking must be stopped while the machine still has the floor left.
-    `fence`: a job needing RAM + 4 GB, held under a line 1.5 GB below RAM, must finish on disk-as-memory while the
-    machine keeps at least ~0.75 GB of RAM free throughout.
+    `fence`: a job needing RAM + 4 GB, held under a line set from what the machine can spare less 2 GB, must
+    finish on disk-as-memory while the machine keeps at least 1 GB of RAM free throughout.
+    `zram`: a compressed-memory device in RAM must not add to the swap the guard counts as room.
     `cap`: a job that asks for more than its own limit (1 GB here) must be stopped near that limit, long before the
     machine runs short.
     Prints one JSON line and exits non-zero on failure."""
@@ -312,6 +334,20 @@ def selftest(mode, work):
         r = g.stop()
         r.update(fence=where, min_machine_available_mb=low[0])
         ok = where is not None and p.returncode == 0 and not r["killed"] and r["grown_gb"] >= 4 and low[0] >= 1024
+    elif mode == "zram":
+        # compressed memory in RAM must not count as room: the guard's swap total stays the same with it on
+        before = meminfo()
+        run = lambda c: subprocess.run(c, capture_output=True, text=True)
+        run(["sudo", "modprobe", "zram"])
+        dev = run(["sudo", "zramctl", "--find", "--size", "2G"]).stdout.strip()
+        on = bool(dev) and run(["sudo", "mkswap", dev]).returncode == 0 and run(["sudo", "swapon", "-p", "100", dev]).returncode == 0
+        during, seen = meminfo(), ram_swap_mb()
+        if on:
+            run(["sudo", "swapoff", dev]); run(["sudo", "zramctl", "--reset", dev])
+        r = {"zram": dev, "on": on, "ram_swap_mb": seen[0], "swap_total_before": before[2], "swap_total_during": during[2]}
+        ok = on and seen[0] >= 2000 and during[2] == before[2]
+        print(json.dumps({"selftest": mode, "ok": ok, **r}), flush=True)
+        return ok
     elif mode == "cap":
         p = subprocess.Popen([sys.executable, "-c", HOG], start_new_session=True)
         g = Guard(p.pid, work, grow=False, cap_mb=1024).start()
@@ -330,6 +366,6 @@ def selftest(mode, work):
 
 
 if __name__ == "__main__":
-    #   python3 memguard.py selftest grow|kill|cap|fence [WORKDIR]
+    #   python3 memguard.py selftest grow|kill|cap|fence|zram [WORKDIR]
     if len(sys.argv) >= 3 and sys.argv[1] == "selftest":
         sys.exit(0 if selftest(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else os.getcwd()) else 1)

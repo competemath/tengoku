@@ -501,6 +501,7 @@ jobs:
           python3 "$P/memguard.py" selftest kill "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
           python3 "$P/memguard.py" selftest cap "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
           python3 "$P/memguard.py" selftest fence "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 "$P/memguard.py" selftest zram "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
           sudo swapoff -a; sudo rm -f "$RUNNER_TEMP"/g/swapfile-g*
           # the most disk a relay job may make into memory here and still be freezable (memguard.swap_room_gb)
           (cd "$P" && RELAY_EXIT=x python3 -c 'import memguard; print({"relay_swap_room_gb": memguard.swap_room_gb("/home/runner")})') | tee -a "$GITHUB_STEP_SUMMARY"

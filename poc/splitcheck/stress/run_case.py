@@ -62,11 +62,17 @@ def add_swap(work, want_gb=64):
     return gb + already if all(subprocess.run(c, capture_output=True).returncode == 0 for c in cmds) else 0
 
 
-def add_zram(work, size_gb=96):
+def add_zram(work, size_gb=None):
     """Compressed memory instead of disk: pages the job is not using are kept compressed in RAM (zram), which is
     far faster than reading them back from disk and holds as many times RAM as the pages compress (a checker's
     heap of terms: several times, to be measured). `size_gb` is how much uncompressed memory it may take in; what
-    it really holds must still fit in RAM. Returns size_gb, or 0 if the kernel module is not there."""
+    it really holds must still fit in RAM. Returns size_gb, or 0 if the kernel module is not there.
+    Default room: half of RAM (MEMGUARD_ZRAM_GB to change). It is tried before disk, so it must fill up while RAM
+    is still left: 12-04, a 96 GB device on a 16 GB runner would never have filled, and pages would have kept
+    going into it, out of RAM, instead of onto the disk added behind it. The memory guard counts none of it as
+    room (memguard.ram_swap_mb)."""
+    if size_gb is None:
+        size_gb = int(os.environ.get("MEMGUARD_ZRAM_GB") or max(1, memguard.mem_total_mb() // 2048))
     run = lambda c: subprocess.run(c, capture_output=True, text=True)
     if run(["sudo", "modprobe", "zram"]).returncode != 0:
         run(["sudo", "apt-get", "install", "-y", "-qq", "linux-modules-extra-" + os.uname().release])
