@@ -48,6 +48,9 @@ jobs:
       stress_cases: ${{ steps.c.outputs.stress_cases }}
       stress_todo: ${{ steps.c.outputs.stress_todo }}
       relay_cases: ${{ steps.c.outputs.relay_cases }}
+      leg_seconds: ${{ steps.c.outputs.leg_seconds }}
+      overflow_legs: ${{ steps.c.outputs.overflow_legs }}
+      case_env: ${{ steps.c.outputs.case_env }}
       probe_on: ${{ steps.c.outputs.probe_on }}
       frugal_cases: ${{ steps.c.outputs.frugal_cases }}
     steps:
@@ -118,12 +121,22 @@ jobs:
           # experiments: cases outside the locked grid (new shapes, other sizes); they run like any case but the
           # board counts only grid cases, so they can never move the scoreboard
           stress += [c for c in st.get("experiments", []) if c not in stress]
+          # every stress case runs as the first leg of a relay and goes on to more legs only if it needs them; a
+          # case also named in relay.cases (by hand, for a relay experiment) runs there only
+          rl = cfg.get("relay") or {}
+          stress = [c for c in stress if c not in {r["case"] for r in rl.get("cases", [])}]
           print(f"this run: Riemann {todo}, tree {tree_todo}, stress {stress}")
+          # what each case's run is told, the same in every leg: run.json swap_kind, stress.stepper_rung, stress.stepper_mode
+          case_env = " ".join(f"{k}={v}" for k, v in [("SWAP_KIND", cfg.get("swap_kind") or ""), ("STRESS_STEPPER_RUNG", "1" if st.get("stepper_rung") else "0"),
+                                                       ("STRESS_STEPPER_MODE", st.get("stepper_mode") or "emit")] if v)
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write(f"chunks={json.dumps(todo)}\ntodo={len(todo)}\ntree_chunks={json.dumps(tree_todo)}\ntree_todo={len(tree_todo)}\n")
-              f.write(f"stress_cases={json.dumps(stress)}\nstress_todo={len(stress)}\n")
+              f.write(f"stress_cases={json.dumps([{'case': c, 'slug': c.replace(':', '-')} for c in stress])}\nstress_todo={len(stress)}\n")
+              # a leg: about 4 hours of work, then freeze and hand over. The job limit is 6 h (350 min here), and a
+              # leg also has to thaw (up to ~15 min), freeze, pack and upload (~45 min seen for 27-32 GB frozen,
+              # more for larger): 250 min of work leaves ~100. At most overflow_legs more legs
+              f.write(f"leg_seconds={int(rl.get('leg_seconds') or 15000)}\noverflow_legs={int(rl.get('overflow_legs') or 24)}\ncase_env={case_env}\n")
               # relay: stress cases taken through several runner lives each (frozen at the end of a leg, thawed in the next)
-              rl = cfg.get("relay") or {}
               rc = [{"case": c["case"], "slug": c["case"].replace(":", "-"), "leg_seconds": str(c["leg_seconds"]), "legs": json.dumps(list(range(1, int(c["legs"]) + 1))), "tamper": c.get("tamper", "")} for c in rl.get("cases", [])]
               f.write(f"relay_cases={json.dumps(rc)}\n")
               f.write(f"probe_on={'1' if (cfg.get('probe') or {}).get('repo') else '0'}\n")
@@ -464,83 +477,132 @@ jobs:
             ${{ runner.temp }}/ingest.json
           retention-days: 30
 
+  guard-selftest:
+    # Every stage of every case runs beside the memory guard (memguard.py), which must keep a runner alive
+    # whatever a stage asks for. It is proven here first, on a runner of the same kind, before any case starts:
+    # a job needing RAM + 6 GB must finish with disk added as memory, a job that never stops asking must be
+    # stopped with the floor still left, and a job over its own limit must be stopped near that limit (the limit
+    # every stage's memory is held to). If any fails, no case runs.
+    needs: config
+    if: ${{ needs.config.outputs.stress_todo != '0' || needs.config.outputs.relay_cases != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
+      - name: Grow, then stop
+        run: |
+          set -euo pipefail
+          sudo swapoff -a >/dev/null 2>&1 || true; sudo rm -f /mnt/swapfile /swapfile || true
+          free -m | head -2; df -h / | tail -1
+          mkdir -p "$RUNNER_TEMP/g"
+          python3 "$P/memguard.py" selftest grow "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo swapoff -a; sudo rm -f "$RUNNER_TEMP"/g/swapfile-g*
+          python3 "$P/memguard.py" selftest kill "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 "$P/memguard.py" selftest cap "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 "$P/memguard.py" selftest fence "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 "$P/memguard.py" selftest zram "$RUNNER_TEMP/g" | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo swapoff -a; sudo rm -f "$RUNNER_TEMP"/g/swapfile-g*
+          # the most disk a relay job may make into memory here and still be freezable (memguard.swap_room_gb)
+          (cd "$P" && RELAY_EXIT=x python3 -c 'import memguard; print({"relay_swap_room_gb": memguard.swap_room_gb("/home/runner")})') | tee -a "$GITHUB_STEP_SUMMARY"
+          free -m | head -2
+
   stress:
     # The main measure: generated good libraries, each big in one way, taken from source to a joined verdict.
-    needs: [config, tools]
+    # Every case runs the same way, whatever its size: as the first leg of a relay (poc-relay-case.yml). A case
+    # that ends within the leg is done. One that does not is frozen when the leg's time is up and `overflow` hands
+    # it to more legs, on fresh runners. Nothing is named for the relay by hand, so a run of the whole grid needs
+    # no per-case settings.
+    needs: [config, tools, guard-selftest]
     if: ${{ needs.config.outputs.stress_todo != '0' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
+    permissions: { contents: read, actions: write }
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(needs.config.outputs.cfg).max_parallel }}
       matrix:
-        case: ${{ fromJSON(needs.config.outputs.stress_cases) }}
-    env:
-      CASE: ${{ matrix.case }}
-      MEMCAP: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { name: tools, path: "${{ runner.temp }}/tools" }
-      - name: elan and the single-module exporter
-        run: |
-          set -euo pipefail
-          chmod +x "$RUNNER_TEMP"/tools/*
-          curl -sSfL "$ELAN_INIT" | sh -s -- -y --default-toolchain none
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.elan/bin:$PATH"
-          git clone -q https://github.com/leanprover/lean4export "$RUNNER_TEMP/olean-export"
-          git -C "$RUNNER_TEMP/olean-export" checkout -q "$LEAN4EXPORT_COMMIT"
-          python3 "$P/olean-export/patch_lean4export.py" "$RUNNER_TEMP/olean-export"
-          (cd "$RUNNER_TEMP/olean-export" && lake build 2>&1 | tail -1)
-          # the frugal front end, which stands in for `lean` at the compile stage
-          (cd "$P/frugal" && lake build 2>&1 | tail -1)
-      - name: Source to verdict
-        run: |
-          set -uo pipefail
-          sudo swapoff -a >/dev/null 2>&1 || true
-          cd "$RUNNER_TEMP"
-          export FRUGAL_BIN="$P/frugal/.lake/build/bin/frugal" FRUGAL_MAX_MB=2500
-          export SWAP_KIND="${{ fromJSON(needs.config.outputs.cfg).swap_kind }}"
-          export STRESS_STEPPER="$P/stepper"   # the untrusted stepper, for the *step shapes
-          # run.json stress.stepper_rung (default off): every case of this run through the stepper rung (run_case.py)
-          export STRESS_STEPPER_RUNG="${{ fromJSON(needs.config.outputs.cfg).stress.stepper_rung && '1' || '0' }}"
-          # switches of the frugal front end for this run (run.json: frugal_env), e.g. FRUGAL_TERM_BYTES=2000
-          for kv in ${{ fromJSON(needs.config.outputs.cfg).frugal_env }}; do export "$kv"; done
-          export SPLITTER="$PWD/tools/splitter" BOOKKEEPER="$PWD/tools/bookkeeper" NANODA="$PWD/tools/nanoda_bin" NANODA_HINTS_BIN="$PWD/tools/nanoda_hints"
-          python3 "$P/stress/run_case.py" --shape "${CASE%%:*}" --size "${CASE##*:}" --work case --exporter "$RUNNER_TEMP/olean-export/.lake/build/bin/lean4export" --mem-cap-gb "$MEMCAP" --budget-minutes 300 2> case.err || true
-          tail -5 case.err || true
-          d="out/${CASE/:/-}"   # no colon in a file path: artifacts refuse it
-          mkdir -p "$d" && cp case/result.json "$d/" 2>/dev/null || echo '{"shape":"'"${CASE%%:*}"'","size":'"${CASE##*:}"',"pass":false,"stopped_at":"harness","stages":{}}' > "$d/result.json"
-          jq -c '{shape, size, pass, stopped_at, compiled_by, lean_kernel_skipped, lean_kernel, swap_gb, compressed_memory, total_seconds, stages: (.stages | map_values({seconds, exit, timed_out, detail}))}' "$d/result.json" | tee -a "$GITHUB_STEP_SUMMARY"
-          if [ "$STRESS_STEPPER_RUNG" = 1 ]; then
-            jq -c '.stepper_rung // {} | {pass, why_not, compare: (.compare // {} | {verdict, reason}), challenge_digest: .challenge.table_digest, solution_digest: .solution.table_digest, seconds}' "$d/result.json" | tee -a "$GITHUB_STEP_SUMMARY" || true
-          fi
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with: { name: "stress-${{ strategy.job-index }}", path: "${{ runner.temp }}/out", retention-days: 30 }
+        c: ${{ fromJSON(needs.config.outputs.stress_cases) }}
+    uses: ./.github/workflows/poc-relay-case.yml
+    with:
+      case: ${{ matrix.c.case }}
+      slug: ${{ matrix.c.slug }}
+      leg_seconds: ${{ needs.config.outputs.leg_seconds }}
+      legs: "[1]"
+      cross: ${{ fromJSON(needs.config.outputs.cfg).relay.cross }}
+      mem_cap_gb: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
+      frugal_env: ${{ fromJSON(needs.config.outputs.cfg).frugal_env }}
+      case_env: ${{ needs.config.outputs.case_env }}
 
-  stress-board:
+  overflow:
+    # The stress cases still frozen after their first leg: they go on, each in legs of its own.
     needs: [config, stress]
     if: ${{ !cancelled() && needs.config.outputs.stress_todo != '0' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions: { contents: read, actions: read }
+    outputs:
+      cases: ${{ steps.o.outputs.cases }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with: { pattern: "stress-*", path: "${{ runner.temp }}/got", merge-multiple: true }
-      - name: The board
+      - id: o
+        env: { GH_TOKEN: "${{ github.token }}", CASES: "${{ needs.config.outputs.stress_cases }}", LEGS: "${{ needs.config.outputs.overflow_legs }}" }
         run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'relay-*-leg-*' -D "$RUNNER_TEMP/notes" >/dev/null 2>&1 || mkdir -p "$RUNNER_TEMP/notes"
+          cases=$(python3 -I "$P/stress/relayed.py" overflow "$RUNNER_TEMP/notes" "$CASES" "$LEGS")
+          echo "cases=$cases" >> "$GITHUB_OUTPUT"
+          echo "#### Carried on by the relay: $(echo "$cases" | jq -r 'map(.case) | join(", ") | if . == "" then "none" else . end')" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  relay-overflow:
+    needs: [config, tools, overflow]
+    if: ${{ !cancelled() && needs.overflow.result == 'success' && needs.overflow.outputs.cases != '[]' }}
+    permissions: { contents: read, actions: write }
+    strategy:
+      fail-fast: false
+      matrix:
+        r: ${{ fromJSON(needs.overflow.outputs.cases) }}
+    uses: ./.github/workflows/poc-relay-case.yml
+    with:
+      case: ${{ matrix.r.case }}
+      slug: ${{ matrix.r.slug }}
+      leg_seconds: ${{ needs.config.outputs.leg_seconds }}
+      legs: ${{ matrix.r.legs }}
+      cross: ${{ fromJSON(needs.config.outputs.cfg).relay.cross }}
+      mem_cap_gb: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
+      frugal_env: ${{ fromJSON(needs.config.outputs.cfg).frugal_env }}
+      case_env: ${{ needs.config.outputs.case_env }}
+
+  stress-board:
+    # Each case's verdict is its newest leg's result.json; a case lost, or still frozen after its last leg, fails.
+    needs: [config, stress, overflow, relay-overflow]
+    if: ${{ !cancelled() && needs.config.outputs.stress_todo != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read, actions: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
+      - name: The board
+        env: { GH_TOKEN: "${{ github.token }}", CASES: "${{ needs.config.outputs.stress_cases }}" }
+        run: |
+          set -euo pipefail
           cd "$RUNNER_TEMP"
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'relay-*-leg-*' -D notes >/dev/null 2>&1 || mkdir -p notes
+          python3 -I "$P/stress/relayed.py" collect notes "$CASES" got
+          for f in got/*/result.json; do jq -c '{shape, size, pass, stopped_at, why, relay, routed, expectation: (.expectation.why // null), compiled_by, total_seconds}' "$f"; done | tee -a "$GITHUB_STEP_SUMMARY"
           { echo "#### Stress grid: any shape, any size"; python3 "$P/stress/board.py" got "$P/scenarios/scenarios.json" --out board.json; } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: stress-board, path: "${{ runner.temp }}/board.json", retention-days: 90 }
+        with:
+          name: stress-board
+          path: |
+            ${{ runner.temp }}/got
+            ${{ runner.temp }}/board.json
+          retention-days: 90
 
   relay:
     # Stress cases taken through several runner lives each (poc-relay-case.yml): frozen at the end of a leg,
     # thawed on the next runner. The cases run side by side; the legs of one case run one after another.
-    needs: [config, tools]
+    needs: [config, tools, guard-selftest]
     if: ${{ needs.config.outputs.relay_cases != '[]' }}
     permissions: { contents: read, actions: write }
     strategy:
@@ -556,6 +618,7 @@ jobs:
       cross: ${{ fromJSON(needs.config.outputs.cfg).relay.cross }}
       mem_cap_gb: ${{ fromJSON(needs.config.outputs.cfg).mem_cap_gb }}
       tamper: ${{ matrix.r.tamper }}
+      frugal_env: ${{ fromJSON(needs.config.outputs.cfg).frugal_env }}
 
   probe:
     # Measurement on real outside source: named modules of any Lake project are built and every compiler process

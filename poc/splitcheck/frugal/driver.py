@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""UNTRUSTED. Runs the frugal front end on one file, one fresh process after another.
+
+    driver.py <frugal binary> <frugal's own arguments...>
+
+The front end exits 75 to be started again (a pause), 76 to ask which earlier parts its next stretch of the file
+needs (FRUGAL_PRUNE=1; see "Pruned imports" in Frugal.lean), anything else to end. This program:
+
+* starts it again while it exits 75 or 76;
+* keeps the index of the names the parts define, on disk (SQLite, `<state>.index.sqlite`): word -> part, from the
+  `<state>.keys.<k>` file each part leaves; so a lookup costs a few disk reads whatever the file's size;
+* answers a plan (`<state>.want`, one word a line, or `*` for everything) by writing `<state>.load`: every part that
+  defines a constant whose last name component is one of the words. If those parts are more than a process may
+  load (FRUGAL_LOAD_MB, default half of FRUGAL_MAX_MB), it has the window planned again at half the length,
+  down to one command;
+* gives each process only its stretch of the text: once, a copy of the file with line endings made `\n` (what Lean
+  reads) is written beside the state (`<state>.src`, with the file's first bytes for the header in `<state>.head`
+  and a digest of the file in FRUGAL_SOURCE_ID); before each process it cuts that process's window out of the
+  copy into `<state>.win` (a plan gets FRUGAL_PLAN_BYTES from where the front end stands, default 8 MB, twice as
+  much each time not one whole command fits; a run gets exactly its planned window). So no process holds the
+  file, however long it is. The front end says where it stands in `<state>.pos`;
+* commits each window (see "Commit" in Frugal.lean): a process leaves its cursor, part count and position as
+  `<state>.next.*` and lists the quotation contexts it took (`<state>.quot.new`); if none was taken by an earlier
+  window (table `quot` of the index), they become the state; else nothing of it is kept and the window runs again
+  with the clashing ones given (`<state>.quot`), exactly as one long run would have kept them apart. So no process
+  holds the whole file's list of them either;
+* writes one JSON line per process to $FRUGAL_PROCS_LOG (what it did, how long, its peak memory);
+* removes the index when the file is done.
+
+Nothing here decides what is accepted: a wrong answer only makes a process load too little, which the front end
+turns into a full load (an error under a pruned load is never reported, the window is run again with every part).
+"""
+import glob
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+import time
+
+
+def state_of(args):
+    s = os.environ.get("FRUGAL_STATE")
+    if s:
+        return s
+    return args[args.index("-o") + 1] + ".state"
+
+
+HEAD_BYTES = 1 << 20
+
+
+def utf8_cut(data, eof):
+    """`data` without a last character that was cut in two (unless it ends the file)."""
+    if eof:
+        return data
+    i = len(data)
+    while i > 0 and len(data) - i < 4 and (data[i - 1] & 0xC0) == 0x80:
+        i -= 1
+    if i > 0 and data[i - 1] >= 0xC0:
+        need = 2 if data[i - 1] < 0xE0 else 3 if data[i - 1] < 0xF0 else 4
+        if len(data) - (i - 1) < need:
+            return data[: i - 1]
+    return data
+
+
+def prepare_source(src_file, state):
+    """The text the front end reads, line endings as Lean makes them, written once; and the file's digest."""
+    import hashlib
+    h = hashlib.sha256()
+    tmp = state + ".src.tmp"
+    with open(src_file, "rb") as f, open(tmp, "wb") as out:
+        carry = b""
+        while True:
+            block = f.read(1 << 22)
+            h.update(block)
+            if not block:
+                out.write(carry)
+                break
+            block = carry + block
+            carry = b"\r" if block.endswith(b"\r") else b""
+            if carry:
+                block = block[:-1]
+            out.write(block.replace(b"\r\n", b"\n"))
+    os.replace(tmp, state + ".src")
+    with open(state + ".src", "rb") as f:
+        head = f.read(HEAD_BYTES)
+    with open(state + ".head", "wb") as out:
+        out.write(utf8_cut(head, os.path.getsize(state + ".src") <= HEAD_BYTES))
+    with open(state + ".srcid", "w") as out:
+        out.write(h.hexdigest())
+
+
+def cut_window(state, plan_bytes):
+    """Writes `<state>.win` for the next process from where the front end stands, or nothing yet."""
+    for f in (state + ".win", state + ".winstart"):
+        if os.path.exists(f):
+            os.remove(f)
+    if not os.path.exists(state + ".pos"):
+        return None
+    with open(state + ".pos") as h:
+        start = int(h.read().split()[0])
+    size = os.path.getsize(state + ".src")
+    load = open(state + ".load").read().strip() if os.path.exists(state + ".load") else None
+    if load == "whole":
+        return None
+    if load is None:
+        end = min(size, start + plan_bytes)
+    else:
+        with open(state + ".window") as h:
+            e = int(h.read().split()[0])
+        end = size if e == 0 else e
+    with open(state + ".src", "rb") as f:
+        f.seek(start)
+        data = utf8_cut(f.read(end - start), end >= size)
+    with open(state + ".win", "wb") as out:
+        out.write(data)
+    eof = start + len(data) >= size
+    with open(state + ".winstart", "w") as out:
+        out.write(f"{start} {start + len(data)} {1 if eof else 0}")
+    return {"from": start, "bytes": len(data), "eof": eof}
+
+
+def open_index(state):
+    db = sqlite3.connect(state + ".index.sqlite")
+    db.execute("create table if not exists names (word text not null, part integer not null)")
+    db.execute("create index if not exists names_word on names (word)")
+    db.execute("create table if not exists parts (part integer primary key, consts integer, mb real, global integer)")
+    db.execute("create table if not exists quot (n integer primary key)")
+    return db
+
+
+def read_nums(path):
+    if not os.path.exists(path):
+        return []
+    with open(path) as h:
+        return [int(x) for x in h.read().split()]
+
+
+def write_nums(path, nums):
+    with open(path, "w") as h:
+        h.write("\n".join(str(n) for n in nums))
+
+
+def settle(db, state, rc, out):
+    """After a process under pruning: commit what it staged, or have its window run again. Returns (rc, note)."""
+    new_f = state + ".quot.new"
+    staged = os.path.exists(state + ".next.cursor")
+    final = rc == 0 and os.path.exists(new_f)
+    if not (staged or final):
+        return rc, None
+    taken = read_nums(new_f)
+    clash = set()
+    for i in range(0, len(taken), 500):
+        chunk = taken[i : i + 500]
+        clash.update(r[0] for r in db.execute("select n from quot where n in (%s)" % ",".join("?" * len(chunk)), chunk))
+    if clash:
+        for f in glob.glob(glob.escape(state) + ".next.*") + glob.glob(glob.escape(state) + ".keys.*") + [new_f]:
+            os.remove(f)
+        if final and out and os.path.exists(out):
+            os.remove(out)
+        write_nums(state + ".quot", sorted(set(read_nums(state + ".quot")) | clash))
+        return 75, {"clash": sorted(clash)[:10], "clashes": len(clash)}
+    with db:
+        db.executemany("insert or ignore into quot values (?)", ((n,) for n in taken))
+    os.remove(new_f)
+    if final:
+        return 0, {"quot": len(taken)}
+    for ext in ("cursor", "cursor.base", "parts", "pos"):
+        os.replace(state + ".next." + ext, state + "." + ext)
+    with open(state + ".next.global") as h:
+        is_global = h.read().strip() == "1"
+    os.remove(state + ".next.global")
+    with open(state + ".parts") as h:
+        k = int(h.read().strip())
+    if is_global:
+        with open(state + ".globals", "a") as h:
+            h.write(f"{k}\n")
+    ingest(db, state)
+    for ext in ("load", "want", "window", "wsize", "quot"):
+        if os.path.exists(state + "." + ext):
+            os.remove(state + "." + ext)
+    return 75, {"part": k, "quot": len(taken), "global": is_global}
+
+
+def ingest(db, state):
+    """Adds every part's words left since the last look; returns how many parts were added."""
+    added = 0
+    for f in sorted(glob.glob(glob.escape(state) + ".keys.*")):
+        head, words = {}, []
+        with open(f, encoding="utf-8") as h:
+            for line in h:
+                line = line.rstrip("\n")
+                if line.startswith("#"):
+                    k, _, v = line[1:].partition(" ")
+                    head[k] = v
+                elif line:
+                    words.append(line)
+        k = int(head["part"])
+        with db:
+            db.execute("delete from names where part = ?", (k,))
+            db.executemany("insert into names values (?, ?)", ((w, k) for w in words))
+            db.execute("insert or replace into parts values (?, ?, ?, ?)", (k, int(head["consts"]), float(head["mb"]), int(head["global"])))
+        os.remove(f)
+        added += 1
+    return added
+
+
+def answer(db, state, load_mb):
+    """Turns a plan into the list of parts to load (or a shorter window, or more text). Returns a note for the log."""
+    with open(state + ".want", encoding="utf-8") as h:
+        words = [w for w in h.read().split("\n") if w]
+    os.remove(state + ".want")
+    if words == ["+"]:
+        return {"more_text": True}
+    if "*" in words:
+        with open(state + ".load", "w") as h:
+            h.write("all")
+        return {"load": "all"}
+    parts = set()
+    for i in range(0, len(words), 500):
+        chunk = words[i : i + 500]
+        q = "select distinct part from names where word in (%s)" % ",".join("?" * len(chunk))
+        parts.update(r[0] for r in db.execute(q, chunk))
+    mb = 0.0
+    for i in range(0, len(parts), 500):
+        chunk = sorted(parts)[i : i + 500]
+        q = "select coalesce(sum(mb), 0) from parts where part in (%s) and global = 0" % ",".join("?" * len(chunk))
+        mb += db.execute(q, chunk).fetchone()[0]
+    with open(state + ".window") as h:
+        window = int(h.read().split()[1])
+    if mb > load_mb and window > 1:
+        with open(state + ".wsize", "w") as h:
+            h.write(str(window // 2))
+        os.remove(state + ".window")
+        return {"words": len(words), "parts": len(parts), "parts_mb": round(mb, 1), "window": window, "halved": True}
+    with open(state + ".load", "w") as h:
+        h.write(" ".join(str(p) for p in sorted(parts)))
+    return {"words": len(words), "parts": len(parts), "parts_mb": round(mb, 1), "window": window}
+
+
+def main(argv):
+    frugal, args = argv[0], argv[1:]
+    state = state_of(args)
+    prune = os.environ.get("FRUGAL_PRUNE") == "1" and os.environ.get("FRUGAL_ROLL") == "1"
+    max_mb = int(os.environ.get("FRUGAL_MAX_MB", "3000"))
+    load_mb = float(os.environ.get("FRUGAL_LOAD_MB", str(max_mb / 2)))
+    max_procs = int(os.environ.get("FRUGAL_MAX_PROCS", "0"))
+    log = os.environ.get("FRUGAL_PROCS_LOG")
+    out = args[args.index("-o") + 1] if "-o" in args else None
+    db = open_index(state) if prune else None
+    src_file = next((a for a in args if a.endswith(".lean")), None)
+    env = dict(os.environ)
+    plan_bytes = int(os.environ.get("FRUGAL_PLAN_BYTES", str(8 << 20)))
+    windows = prune and src_file is not None and os.environ.get("FRUGAL_WINDOWED", "1") == "1"
+    if windows:
+        if not (os.path.exists(state + ".src") and os.path.exists(state + ".srcid")):
+            prepare_source(src_file, state)
+        env["FRUGAL_SOURCE_ID"] = open(state + ".srcid").read().strip()
+    if prune:
+        # a commit that never happened (the driver stopped between a process and its check): run that window again
+        for f in glob.glob(glob.escape(state) + ".next.*") + glob.glob(glob.escape(state) + ".quot.new"):
+            os.remove(f)
+    grow = 1
+    rc, procs = 75, 0
+    while rc in (75, 76):
+        if max_procs and procs >= max_procs:
+            print(f"frugal driver: stopped after {procs} processes", file=sys.stderr)
+            rc = 3
+            break
+        cut = cut_window(state, plan_bytes * grow) if windows else None
+        given = open(state + ".load").read().strip() if db is not None and os.path.exists(state + ".load") else None
+        if given == "whole":
+            # plain rolling (the fallback): the process must know every quotation context taken so far
+            write_nums(state + ".quot", [r[0] for r in db.execute("select n from quot order by n")])
+        t = time.time()
+        p = subprocess.Popen([frugal] + args, env=env)
+        _, status, ru = os.wait4(p.pid, 0)
+        rc = os.waitstatus_to_exitcode(status)
+        procs += 1
+        rec = {"out": out, "rc": rc, "seconds": round(time.time() - t, 1),
+               "peak_mb": ru.ru_maxrss // (1 << 20 if sys.platform == "darwin" else 1 << 10)}
+        if given in ("all", "whole"):
+            rec["fallback"] = given  # every part loaded (an error under a pruned load), or plain rolling
+        if cut:
+            rec["text"] = cut
+        if os.path.exists(state + ".cursor"):
+            rec["cursor_kb"] = os.path.getsize(state + ".cursor") // 1024
+        if db is not None:
+            rc, note = settle(db, state, rc, out)
+            if note:
+                rec["commit"] = note
+                if "part" in note:
+                    grow = 1
+            if rc == 76:
+                rec["plan"] = answer(db, state, load_mb)
+                if rec["plan"].get("more_text"):
+                    grow *= 2
+        if log:
+            with open(log, "a") as h:
+                h.write(json.dumps(rec) + "\n")
+    if db is not None:
+        db.close()
+        if rc not in (75, 76):
+            # done, well or badly: the state goes (the parts stay: they are the output)
+            for f in glob.glob(glob.escape(state) + ".*"):
+                os.remove(f)
+    return rc
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

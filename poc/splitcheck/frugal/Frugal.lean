@@ -846,6 +846,41 @@ where
         | (true, seen) => (true, seen)
         | (false, seen) => go cs seen
 
+/-- Where this process's text begins in the file, as Lean counts lines and columns (line 1, column 0 when it
+read the whole file). Under pruning a process reads only its window (see "Pruned imports"), so the positions Lean
+computes are within the window; `fixPos` turns them into positions in the file, for messages and for the
+declaration ranges written into parts. -/
+initialize posBase : IO.Ref (Nat × Nat) ← IO.mkRef (1, 0)
+
+def fixPos (base : Nat × Nat) (p : Position) : Position :=
+  if p.line ≤ 1 then { line := base.1, column := p.column + base.2 } else { line := p.line + base.1 - 1, column := p.column }
+
+def msgText (m : Message) : IO String := do
+  let b ← posBase.get
+  if b == (1, 0) then m.toString else
+  Message.toString { m with pos := fixPos b m.pos, endPos := m.endPos.map (fixPos b) }
+
+/-- Positions in syntax carried from one process to the next (the `variable` binders and section attributes in
+the scopes): moved by `f`, or dropped where `f` has none; the text they pointed into is not carried (before 12-04
+it was: a cursor with a `variable` in force held a copy of the whole file). -/
+partial def shiftInfo (f : Nat → Option Nat) : Syntax → Syntax
+  | .node info k args => .node (g info) k (args.map (shiftInfo f))
+  | .atom info v => .atom (g info) v
+  | .ident info _ v pre => let t := toString v; .ident (g info) (Substring.Raw.mk t 0 t.rawEndPos) v pre
+  | stx => stx
+where
+  g : SourceInfo → SourceInfo
+    | .original _ p _ q | .synthetic p q _ =>
+      match f p.byteIdx, f q.byteIdx with
+      | some a, some b => .synthetic ⟨a⟩ ⟨b⟩
+      | _, _ => .none
+    | .none => .none
+
+def shiftScopes (f : Nat → Option Nat) (scopes : List Command.Scope) : List Command.Scope :=
+  scopes.map fun sc => { sc with
+    varDecls := sc.varDecls.map fun b => ⟨shiftInfo f b.raw⟩
+    attrs := sc.attrs.map fun a => ⟨shiftInfo f a.raw⟩ }
+
 structure Cfg where
   budget    : Nat
   maxMB     : Nat
@@ -880,7 +915,7 @@ def runPiece (cfg : Cfg) (p : Piece) (pre : Environment) (bad : NameSet) : Front
   let r ← tryFinally (Frontend.runCommandElabM (pieceCmd p)) (cutDepth.set 0)
   let st ← fget
   let msgs := st.commandState.messages
-  let texts ← msgs.toList.mapM (·.toString)
+  let texts ← msgs.toList.mapM fun m => (msgText m : IO String)
   fmodify fun s => { s with commandState := { s.commandState with messages := {}, infoState := { enabled := false } } }
   let firstError := (msgs.toList.zip texts).find? (·.1.severity matches .error) |>.map (·.2)
   match r with
@@ -958,6 +993,32 @@ partial def anyAtom (p : String → Bool) : Syntax → Bool
 /-- whether this file is written as a chain of parts (FRUGAL_ROLL=1) -/
 initialize rollOn : IO.Ref Bool ← IO.mkRef false
 
+/-- this process loaded only the earlier parts its window names (FRUGAL_PRUNE=1, see "Pruned imports"); any error,
+or a window end where no part may end, sends the window to a full load instead -/
+initialize pruneOn : IO.Ref Bool ← IO.mkRef false
+/-- the byte where this process's window ends (0: no window) -/
+initialize windowEnd : IO.Ref Nat ← IO.mkRef 0
+/-- set at the first error under a pruned load: the process stops and keeps nothing -/
+initialize pruneAbort : IO.Ref Bool ← IO.mkRef false
+/-- whether this process ran a command other than a declaration or a scope command (see `isNeutral`) -/
+initialize nonNeutral : IO.Ref Bool ← IO.mkRef false
+
+/-- A command that changes no parser and no state shared by later declarations except through the declarations it
+adds: a declaration (its own attributes go with it), a `mutual` block, and the scope commands. Everything else
+(`attribute`, `notation`, `syntax`, `macro`, `export`, `instance` priorities set from outside, `#eval`, any command a
+library adds) ends a planned window and marks its part as one that every later process loads. -/
+partial def isNeutral (stx : Syntax) : Bool :=
+  let k := stx.getKind
+  if k == ``Lean.Parser.Command.in then isNeutral stx[0] && isNeutral stx[2]
+  else k == ``Lean.Parser.Command.declaration || k == ``Lean.Parser.Command.mutual ||
+    k == ``Lean.Parser.Command.variable || k == ``Lean.Parser.Command.universe || isScopeCmd stx ||
+    k == ``Lean.Parser.Command.eoi
+where
+  isScopeCmd (stx : Syntax) : Bool :=
+    let k := stx.getKind
+    k == ``Lean.Parser.Command.namespace || k == ``Lean.Parser.Command.section || k == ``Lean.Parser.Command.end ||
+    k == ``Lean.Parser.Command.open || k == ``Lean.Parser.Command.set_option
+
 /-- Runs the next command of the file. If its declaration was cut, its pieces become `pending`. -/
 def stepCommand (cut : Bool) : DriveM Unit := do
   let pre ← fget
@@ -983,7 +1044,7 @@ def stepCommand (cut : Bool) : DriveM Unit := do
     lazyOn.set ((← lazyBytes.get) > 0)
     termRedone.modify (· + 1)
   let msgs := st.commandState.messages
-  let texts ← msgs.toList.mapM (·.toString)
+  let texts ← msgs.toList.mapM fun m => (msgText m : IO String)
   let depth := st.commandState.scopes.length
   -- `… in <command>` opens a section for that one command only: a `local` inside it ends with the command
   let hasLocal := st.commands.any fun c => !c.isOfKind ``Lean.Parser.Command.in && anyAtom (· == "local") c
@@ -1004,6 +1065,11 @@ def stepCommand (cut : Bool) : DriveM Unit := do
     let (env, kept) := dropTheoremSnapshots (← fget).commandState.env
     fmodify fun s => { s with commandState := { s.commandState with env } }
     nextDrop.set ((← get).n + max 32 (kept / 4))
+  unless st.commands.all isNeutral do nonNeutral.set true
+  if msgs.hasErrors && (← pruneOn.get) then
+    -- under a pruned load an error may only mean a part that was not loaded: say nothing, keep nothing
+    pruneAbort.set true
+    return
   if queue.isEmpty || msgs.hasErrors then
     for t in texts do IO.eprint t
     if msgs.hasErrors then modify fun d => { d with errors := true }
@@ -1060,8 +1126,12 @@ partial def drain (cfg : Cfg) : DriveM Bool := do
 /-- Runs commands (and their pieces) until the file ends (true) or the budget is passed (false). -/
 partial def drive (cfg : Cfg) : DriveM Bool := do
   unless (← drain cfg) do return false
+  if (← pruneAbort.get) then return false
   let d ← get
   if d.finished then return true
+  let we ← windowEnd.get
+  -- a window end is honoured once this process has run a command (no process ever stops having done nothing)
+  if we > 0 && d.cmdsHere > 0 && (← fget).parserState.pos.byteIdx ≥ we then return false
   let safe := !(← rollOn.get) || (d.pending.isNone && d.localDepth.isNone)
   if d.cmdsHere ≥ cfg.budget && (safe || d.cmdsHere ≥ 2 * cfg.budget) then return false
   if cfg.maxMB > 0 && d.n % 8 == 7 then
@@ -1078,6 +1148,18 @@ opaque kernelEnvAdd (env : Kernel.Environment) (cinfo : ConstantInfo) : Kernel.E
 @[extern "lean_elab_environment_update_base_after_kernel_add"]
 opaque envWithKernelEnv (env : Environment) (kenv : Kernel.Environment) (decl : Declaration) : Environment
 
+/-- a declaration-range entry, with its lines and columns moved from the window to the file -/
+unsafe def moveRangesImpl (b : Nat × Nat) (e : EnvExtensionEntry) : EnvExtensionEntry :=
+  let (n, r) : Name × DeclarationRanges := unsafeCast e
+  let mv (d : DeclarationRange) : DeclarationRange :=
+    { d with pos := fixPos b d.pos, endPos := fixPos b d.endPos,
+             charUtf16 := if d.pos.line ≤ 1 then d.charUtf16 + b.2 else d.charUtf16,
+             endCharUtf16 := if d.endPos.line ≤ 1 then d.endCharUtf16 + b.2 else d.endCharUtf16 }
+  unsafeCast (n, ({ range := mv r.range, selectionRange := mv r.selectionRange } : DeclarationRanges))
+
+@[implemented_by moveRangesImpl]
+opaque moveRanges (b : Nat × Nat) (e : EnvExtensionEntry) : EnvExtensionEntry
+
 /-- Writes the compiled module with every `._cut_<k>` placeholder turned into a theorem with the same name,
 universe parameters and statement, and the piece's proof as its value. No such axiom is written.
 
@@ -1087,10 +1169,27 @@ declaration", which `#print axioms` in an importing file reads instead of walkin
 are the functions Lean's own kernel bridge calls: `Kernel.Environment.add` (insert a constant, here over the
 axiom of the same name) and `Environment.updateBaseAfterKernelAdd` (make that kernel environment the checked
 one). The working environment is not changed. -/
-def writeModuleWith (env : Environment) (fname : System.FilePath) (values : Array (Name × Expr)) : IO Unit := do
+def writeModuleWith (env : Environment) (fname : System.FilePath) (values : Array (Name × Expr))
+    (imports? : Option (Array Import) := none) : IO (Array (Name × Array EnvExtensionEntry)) := do
+  -- with `imports?`: the module is written with that import list instead of what this process loaded (only for
+  -- files outside Lean's module system; see "Pruned imports"), and its extension entries are returned
+  let write (env : Environment) : IO (Array (Name × Array EnvExtensionEntry)) := do
+    match imports? with
+    | some is =>
+      if env.header.isModule then
+        writeModule env fname
+        return #[]
+      let data ← mkModuleData env
+      let b ← posBase.get
+      let entries := if b == (1, 0) then data.entries else data.entries.map fun (ext, es) =>
+        if toString ext == "Lean.declRangeExt" then (ext, es.map (moveRanges b)) else (ext, es)
+      saveModuleData fname env.mainModule { data with imports := is, entries }
+      return entries
+    | none =>
+      writeModule env fname
+      return #[]
   if values.isEmpty then
-    writeModule env fname
-    return
+    return (← write env)
   let kenv := env.toKernelEnv
   let mut kenv' := kenv
   for (name, value) in values do
@@ -1104,7 +1203,7 @@ def writeModuleWith (env : Environment) (fname : System.FilePath) (values : Arra
   unless left.isEmpty do
     throw <| IO.userError s!"frugal: placeholders without a proof: {left}"
   let dummy : Declaration := .axiomDecl { name := `_frugal.none, levelParams := [], type := mkSort Level.zero, isUnsafe := false }
-  writeModule (envWithKernelEnv env kenv' dummy) fname
+  write (envWithKernelEnv env kenv' dummy)
 
 
 /- ## Rolling parts
@@ -1155,15 +1254,25 @@ structure Cursor where
   redone         : Nat
   finished       : Bool
   localDepth     : Option Nat
+  /-- line and column (as Lean counts them) of `parserState.pos`, which is a byte of the whole file -/
+  line           : Nat := 1
+  col            : Nat := 0
 
 def cursorFile (state : System.FilePath) : System.FilePath := state.addExtension "cursor"
 
-/-- Saves the cursor relative to the regions of the modules this process loaded (`base`; how many is written to
-`<cursor>.base`): the cursor may point into them, and the next process maps the same files, then the new part
-after them, at the same addresses. -/
-unsafe def saveCursor (state : System.FilePath) (k : Nat) (base : Array CompactedRegion) (c : Cursor) : IO Unit := do
+/-- the regions a cursor is saved against: the file's imports only, never a part (which parts a process loads
+differs from one process to the next under pruning) -/
+def keepBase (regions : Array CompactedRegion) : Array CompactedRegion :=
+  regions.filter fun r => (r.filePath.toString.splitOn "/_frugal/").length == 1
+
+/-- Saves the cursor relative to the regions of the file's imports (`keepBase`; how many is written to
+`<cursor>.base`): the cursor may point into them, and every later process maps the same files at the same
+addresses. Whatever it holds from a part is copied into it. -/
+unsafe def saveCursor (state : System.FilePath) (k : Nat) (mapped : Array CompactedRegion) (c : Cursor) : IO Unit := do
   let f := cursorFile state
-  let others ← base.mapM fun r => do
+  -- saved against the file's imports only (`keepBase`); kept clear of everything this process has mapped
+  let base := keepBase mapped
+  let others ← mapped.mapM fun r => do
     let b ← headerBase r.filePath
     pure (b, b + r.size.toUInt64)
   for j in [0:64] do
@@ -1180,7 +1289,10 @@ unsafe def saveCursor (state : System.FilePath) (k : Nat) (base : Array Compacte
 unsafe def loadCursor (state : System.FilePath) (regions : Array CompactedRegion) : IO Cursor := do
   let f := cursorFile state
   let n := (← IO.FS.readFile (f.addExtension "base")).trimAscii.toString.toNat!
-  let (c, _) ← CompactedRegion.read (α := Cursor) f (regions.extract 0 n)
+  let base := keepBase regions
+  unless n == base.size do
+    throw <| IO.userError s!"frugal: the cursor was saved against {n} files of the file's imports, {base.size} are loaded"
+  let (c, _) ← CompactedRegion.read (α := Cursor) f base
   return c
 
 /-- Enters the scopes again in the scoped extensions, as `namespace`, `section` and `open` did: one level per
@@ -1199,6 +1311,170 @@ def replayScopes (env : Environment) (scopes : List Command.Scope) : IO Environm
         for ext in exts do env := ext.activateScoped env ns
     prev := some sc
   return env
+
+
+/- ## Pruned imports
+
+FRUGAL_PRUNE=1, with FRUGAL_ROLL=1 and the driver (driver.py) starting the processes. Loading every earlier part
+costs memory in proportion to everything before; here a process loads only what its stretch of the file can use.
+
+* Each part is marked **global** or **plain** when written. Plain: every command in it was a declaration or a scope
+  command (`isNeutral`), every extension entry it carries is one Lean keeps per declaration of that same part
+  (`plainExts`), and it registers no namespace that was new. Everything else is global: instances, simp sets,
+  notations, macros, attributes set from outside, anything a library adds. Global parts are always loaded, so the
+  parser and every shared table are exactly as in one long run.
+* A plain part is written importing only the file's imports and the parts that define a constant its own
+  statements and definitions mention (`partImports`), not the parts its proofs used: loading it loads its meaning,
+  not its history.
+* **Plan** (no `.load` file): the process loads the file's imports and the global parts, reads ahead from the
+  cursor without elaborating declarations (scope commands are run, so the parser sees what it will see), up to
+  FRUGAL_WINDOW commands (default 20000), or through the first command that is not neutral. It writes every word of
+  that stretch that could be a name component (`textKeys`, by Lean's own identifier characters) to `.want`, and
+  exits 76. The driver looks every word up in an index of the names the parts define (by last component, so every
+  candidate in every namespace is found: what is ambiguous stays ambiguous) and writes the part numbers to `.load`.
+* **Run** (`.load` lists parts): the process loads the file's imports, the global parts and the listed parts (and
+  so their statement imports), and elaborates exactly the window. The first error, or a window end where no part
+  may end, stops it with nothing kept and `.load` set to `all`: the window then runs with every part loaded, which
+  is the plain rolling of "Rolling parts". So a pruned load can only ever be slower, never give another answer.
+  A tactic that searches the whole environment (`exact?` and the like) sends its window to a full load at once.
+* The file's own module imports every part, as before.
+* Commit. A process under pruning writes its part, but its cursor, part count and position only as `<state>.next.*`;
+  the driver checks the quotation contexts the window took (`quotName`) against all earlier ones, and only then
+  makes them the state (or has the window run again, with the clashing ones given). The last process writes the
+  module and leaves the state for the driver to check and remove. -/
+
+/-- Tactics that look through every constant in the environment: a window that mentions one is run with every
+part loaded. -/
+def fullLoadWords : Array String :=
+  #["exact?", "apply?", "rw?", "rw_search", "hint", "library_search", "suggest", "observe", "observe?"]
+
+/-- Every word from byte `p` to byte `q` of `src` that could be a component of an identifier there: maximal runs of
+Lean's identifier characters that start where an identifier may start, `«…»` whole, and each run also without a
+trailing `!` or `?`. A superset of what any identifier in that text can refer to, so a pruned load misses no name
+(text in comments and strings only adds words). -/
+def textKeys (src : String) (p q : Nat) : Std.HashSet String := Id.run do
+  let cs := (Substring.Raw.mk src ⟨p⟩ ⟨q⟩).toString.toList.toArray
+  let mut keys : Std.HashSet String := {}
+  let mut i := 0
+  while i < cs.size do
+    let c := cs[i]!
+    if c == '«' then
+      let mut w := ""
+      i := i + 1
+      while i < cs.size && cs[i]! != '»' do
+        w := w.push cs[i]!
+        i := i + 1
+      keys := keys.insert w
+      i := i + 1
+    else if isIdFirst c then
+      let mut w : Array Char := #[]
+      while i < cs.size && isIdRest cs[i]! do
+        w := w.push cs[i]!
+        i := i + 1
+      keys := keys.insert (String.ofList w.toList)
+      let mut t := w
+      while t.back? == some '!' || t.back? == some '?' do t := t.pop
+      if t.size < w.size && t.size > 0 then keys := keys.insert (String.ofList t.toList)
+    else
+      i := i + 1
+  return keys
+
+/-- Reads the commands ahead without elaborating them, except the scope commands: up to `maxCmds`, or through the
+first command that is not neutral, or to the end. With `limit` (the text is a cut of the file that stops at that
+byte): a command that reaches the cut, or does not parse, may be incomplete, so the window ends before it.
+(commands read, whether a pruned load may run them) -/
+partial def planLoop (maxCmds count : Nat) (limit : Option Nat) : Frontend.FrontendM (Nat × Bool) := do
+  Frontend.updateCmdPos
+  let cmdState ← Frontend.getCommandState
+  let ictx ← Frontend.getInputContext
+  let ps ← Frontend.getParserState
+  let scope := cmdState.scopes.head!
+  let pmctx : Parser.ParserModuleContext :=
+    { env := cmdState.env, options := scope.opts, currNamespace := scope.currNamespace, openDecls := scope.openDecls }
+  let (cmd, ps', msgs) := Parser.parseCommand ictx pmctx ps cmdState.messages
+  if let some l := limit then
+    if ps'.pos.byteIdx ≥ l || msgs.hasErrors || Parser.isTerminalCommand cmd then
+      return (count, true)
+  Frontend.setParserState ps'
+  Frontend.setMessages msgs
+  if msgs.hasErrors then return (count + 1, false)
+  if Parser.isTerminalCommand cmd then return (count + 1, true)
+  if isNeutral.isScopeCmd cmd then
+    Frontend.elabCommandAtFrontend cmd
+    if (← Frontend.getCommandState).messages.hasErrors then return (count + 1, false)
+  if !isNeutral cmd || count + 1 ≥ maxCmds then return (count + 1, true)
+  planLoop maxCmds (count + 1) limit
+
+/-- Extensions whose entries in a part are about that part's own declarations only, and matter only where those
+declarations are loaded (ranges, docs, compiled code, equation and matcher data, reducibility and `protected` set on
+the declaration itself, per-file bookkeeping). Anything else makes the part global. -/
+def plainExts : Std.HashSet String := Std.HashSet.ofList [
+  "symbolFrequency", "sineQueNon", "_private.Lean.Compiler.ModPkgExt.0.Lean.modPkgExt", "Lean.deprecatedModuleExt",
+  "_private.Lean.Util.CollectAxioms.0.Lean.exportedAxiomsExt", "Lean.declRangeExt",
+  "_private.Lean.ExtraModUses.0.Lean.extraModUses", "Lean.backwardDefeqAttr", "Lean.defeqAttr", "reducibilityCore",
+  "Lean.IR.declMapExt", "Lean.Compiler.inlineAttrs", "recExt", "Lean.noncomputableExt", "Lean.docStringExt",
+  "Lean.Meta.Match.Extension.extension", "Lean.Elab.Structural.eqnInfoExt", "Lean.Elab.WF.eqnInfoExt",
+  "Lean.Meta.completionBlackListExt", "Lean.protectedExt"]
+
+def namespacesExtName : String := "_private.Lean.Namespace.0.Lean.namespacesExt"
+
+/-- Whether a part must be loaded by every later process (see "Pruned imports"). `start` is the environment the
+process began with: a namespace it already knew was registered by an earlier part, and the first part to register
+any namespace is global, so every process knows every namespace. -/
+unsafe def partIsGlobal (entries : Array (Name × Array EnvExtensionEntry)) (start : Environment) : IO Bool := do
+  if (← nonNeutral.get) then return true
+  return entries.any fun (ext, es) =>
+    let e := toString ext
+    if es.isEmpty then false
+    else if e == namespacesExtName then es.any fun x => !start.isNamespace (unsafeCast x : Name)
+    else !(plainExts.contains e || "Lean.Compiler.LCNF.".isPrefixOf e || "_private.Lean.Compiler.LCNF.".isPrefixOf e)
+
+def isPartOf (main m : Name) : Bool := (Name.str main "_frugal").isPrefixOf m
+
+/-- The import list a part is written with under pruning: the file's own imports, and the parts that define a
+constant mentioned in the type of any constant of this part or in the value of any definition of it. -/
+def partImports (env : Environment) (main : Name) : Array Import := Id.run do
+  let kenv := env.toKernelEnv
+  let used : NameSet := kenv.constants.foldStage2 (fun (s : NameSet) _ (c : ConstantInfo) =>
+    let s := c.type.getUsedConstants.foldl (fun s n => s.insert n) s
+    match c with
+    | .defnInfo v => v.value.getUsedConstants.foldl (fun s n => s.insert n) s
+    | _ => s) {}
+  let mut mods : NameSet := {}
+  for n in used do
+    if let some i := env.getModuleIdxFor? n then
+      if let some m := env.header.moduleNames[i.toNat]? then
+        if isPartOf main m then mods := mods.insert m
+  let orig := env.header.imports.filter fun i => !isPartOf main i.module
+  return orig ++ (mods.toList.toArray.qsort (·.toString < ·.toString)).map fun m => ({ module := m } : Import)
+
+/-- the last string component of a name without macro scopes: what an identifier ending in it is looked up by -/
+def lastKey : Name → Option String
+  | .str _ s => some s
+  | .num p _ => lastKey p
+  | .anonymous => none
+
+/-- the words this part's constants are found by, and how many constants it has -/
+def partKeys (env : Environment) : Std.HashSet String × Nat :=
+  env.toKernelEnv.constants.foldStage2 (fun (acc : Std.HashSet String × Nat) (name : Name) _ =>
+    ((match lastKey name.eraseMacroScopes with | some k => acc.1.insert k | none => acc.1), acc.2 + 1)) ({}, 0)
+
+/-- Lean's quotation contexts for a file `M` are `M.<n>._hygCtx`, one or two per command, each `n` picked from a
+hash and kept apart from every earlier one by `Command.State.usedQuotCtxts`. Under pruning a process starts with
+none of the earlier ones but those the driver says (`.quot`), lists the ones it took (`.quot.new`), and the driver
+has the window run again if one of them was taken before (see "Pruned imports"). -/
+def quotName (main : Name) (n : Nat) : Name := .str (.num main n) "_hygCtx"
+
+def quotNum (main : Name) : Name → Option Nat
+  | .str (.num m n) "_hygCtx" => if m == main then some n else none
+  | _ => none
+
+def readNums (f : System.FilePath) : IO (Array Nat) := do
+  if !(← f.pathExists) then return #[]
+  return ((← IO.FS.readFile f).splitOn "\n").toArray.filterMap (·.trimAscii.toString.toNat?)
+
+def sortDedup (a : Array Nat) : Array Nat :=
+  (a.qsort (· < ·)).foldl (fun acc x => if acc.back? == some x then acc else acc.push x) #[]
 
 
 structure Args where
@@ -1267,7 +1543,29 @@ unsafe def main (argv : List String) : IO UInt32 := do
   cutMinRest.set (← envNat "FRUGAL_CUT_MIN_REST" (max 1 (steps / 4)))
   cutLog.set ((← IO.getEnv "FRUGAL_CUT_LOG") == some "1")
   let cfg : Cfg := { budget, maxMB, maxPieces, kernel := (← IO.getEnv "FRUGAL_CUT_KERNEL") != some "0" }
-  let input ← IO.FS.readFile file
+  -- What this process reads of the source. Under pruning with the driver: only its window, which the driver cuts
+  -- out of a copy of the file with line endings made `\n` (`.win`, starting at byte `winStart` of that copy;
+  -- `.winstart` says where, and whether the window runs to the end of the file), and the file's first bytes for
+  -- its header (`.head`). Otherwise the whole file. The driver names the text by FRUGAL_SOURCE_ID.
+  let sourceIdEnv ← IO.getEnv "FRUGAL_SOURCE_ID"
+  let pruneAsked := (← IO.getEnv "FRUGAL_ROLL") == some "1" && args.olean.isSome &&
+    (← IO.getEnv "FRUGAL_PRUNE") == some "1" && !(← (stateFile.addExtension "n").pathExists)
+  let loadText ← if pruneAsked && (← (stateFile.addExtension "load").pathExists) then
+      pure (← IO.FS.readFile (stateFile.addExtension "load")).trimAscii.toString
+    else pure ""
+  let windowed := pruneAsked && sourceIdEnv.isSome && loadText != "whole" && (← (stateFile.addExtension "head").pathExists)
+  let winStartFile := stateFile.addExtension "winstart"
+  let (hasWin, winStart, winEof) ← if windowed && (← winStartFile.pathExists) then do
+      let ws := ((← IO.FS.readFile winStartFile).trimAscii.toString.splitOn " ").toArray
+      pure (true, (ws[0]?.bind (·.toNat?)).getD 0, ws[2]? == some "1")
+    else pure (false, 0, true)
+  let input ← if windowed then
+      (if hasWin then IO.FS.readFile (stateFile.addExtension "win") else pure "")
+    else IO.FS.readFile file
+  let headText ← if windowed then IO.FS.readFile (stateFile.addExtension "head") else pure ""
+  let sourceId : UInt64 := match sourceIdEnv with
+    | some t => hash t
+    | none => hash input
   enableInitializersExecution
   cutDefs.set ((← IO.getEnv "FRUGAL_CUT_DEFS") == some "1")
   dropSnapshots.set ((← IO.getEnv "FRUGAL_KEEP_SNAPSHOTS") != some "1")
@@ -1290,6 +1588,9 @@ unsafe def main (argv : List String) : IO UInt32 := do
   let root := moduleRoot (args.olean.getD ".") mainModule
   if rolling then searchPathRef.modify (root :: ·)
   let inputCtx := Parser.mkInputContext input file
+  let hdrCtx := if windowed then Parser.mkInputContext headText file else inputCtx
+  -- a byte of this process's text, as a byte of the file
+  let absOf (rel : Nat) : Nat := if windowed then rel + winStart else rel
   let countFile := stateFile.addExtension "n"
   let mut links : Nat := 0
   if (← countFile.pathExists) then
@@ -1298,29 +1599,48 @@ unsafe def main (argv : List String) : IO UInt32 := do
   let dropState : IO Unit := do
     for g in [1:links+2] do
       try IO.FS.removeFile (link stateFile g) catch _ => pure ()
-    for ext in ["n", "deps", "cursor", "cursor.base"] do
+    for ext in ["n", "deps", "cursor", "cursor.base", "load", "want", "window", "wsize", "globals", "pos"] do
       try IO.FS.removeFile (stateFile.addExtension ext) catch _ => pure ()
   let cursorThere ← (cursorFile stateFile).pathExists
+  -- pruned imports (see "Pruned imports"): not while a snapshot is being carried
+  let prune := pruneAsked && rolling && links == 0
+  let loadFile := stateFile.addExtension "load"
+  let wantFile := stateFile.addExtension "want"
+  let windowFile := stateFile.addExtension "window"
+  let globalsFile := stateFile.addExtension "globals"
+  let clearPlan : IO Unit := do
+    for f in [loadFile, wantFile, windowFile, stateFile.addExtension "wsize"] do
+      try IO.FS.removeFile f catch _ => pure ()
+  let globals : Array Nat ← if prune && (← globalsFile.pathExists) then
+      pure <| ((← IO.FS.readFile globalsFile).splitOn "\n").toArray.filterMap (·.trimAscii.toString.toNat?)
+    else pure #[]
+  -- what this process loads of the earlier parts: no `.load` = plan the next window; `all`; or a list
+  let load? : Option (Option (Array Nat)) ← if prune && (← loadFile.pathExists) then do
+      let t := (← IO.FS.readFile loadFile).trimAscii.toString
+      if t == "all" || t == "whole" then pure (some none)
+      else pure (some (some ((t.splitOn " ").toArray.filterMap (·.trimAscii.toString.toNat?))))
+    else pure none
+  let planning := prune && load?.isNone
   -- the header's imports and the options from the command line and the setup, as a fresh start makes them
   let headerEnv (extra : Array Import) : IO (Option (Environment × Options × Parser.ModuleParserState)) := do
     let mut opts : Options := {}
     for d in args.defs do
       opts ← setOpt opts d
-    let (header, parserState, messages) ← Parser.parseHeader inputCtx
+    let (header, parserState, messages) ← Parser.parseHeader hdrCtx
     let hdr : HeaderSyntax := header
     let (env, messages) ← match setup? with
       | some setup => do
         setup.dynlibs.forM Lean.loadDynlib
         opts := opts.mergeBy (fun _ _ hOpt => hOpt) setup.options.toOptions
         Elab.processHeaderCore (leakEnv := true) (HeaderSyntax.startPos hdr) (setup.imports?.getD (HeaderSyntax.imports hdr) ++ extra)
-          (strictOr setup.isModule (HeaderSyntax.isModule hdr)) opts messages inputCtx 0 setup.plugins setup.name setup.package? setup.importArts
+          (strictOr setup.isModule (HeaderSyntax.isModule hdr)) opts messages hdrCtx 0 setup.plugins setup.name setup.package? setup.importArts
       | none =>
         if extra.isEmpty then do
-          let (env, messages) ← processHeader header opts messages inputCtx
+          let (env, messages) ← processHeader header opts messages hdrCtx
           pure (env.setMainModule mainModule, messages)
         else
           Elab.processHeaderCore (leakEnv := true) (HeaderSyntax.startPos hdr) (HeaderSyntax.imports hdr ++ extra)
-            (HeaderSyntax.isModule hdr) opts messages inputCtx (mainModule := mainModule)
+            (HeaderSyntax.isModule hdr) opts messages hdrCtx (mainModule := mainModule)
     for msg in messages.toList do
       IO.eprint (← msg.toString)
     if messages.hasErrors then return none
@@ -1337,7 +1657,12 @@ unsafe def main (argv : List String) : IO UInt32 := do
     else if rolling && cursorThere then do
       -- carry on a file written as parts: load the file's imports and every part so far, then the cursor
       let n := (← IO.FS.readFile (stateFile.addExtension "parts")).trimAscii.toString.toNat!
-      let extra := (Array.range n).map fun i => ({ module := partName mainModule (i + 1) } : Import)
+      let everyPart := (Array.range n).map (· + 1)
+      let chosen := if !prune then everyPart else match load? with
+        | some (some l) => sortDedup (globals ++ l.filter (· ≤ n))
+        | some none => everyPart
+        | none => sortDedup globals
+      let extra := chosen.map fun i => ({ module := partName mainModule i } : Import)
       let some (env, opts, _) ← headerEnv extra | return 1
       let c ← try loadCursor stateFile env.header.regions
         catch ex => do
@@ -1346,29 +1671,88 @@ unsafe def main (argv : List String) : IO UInt32 := do
           dropState
           try IO.FS.removeFile (stateFile.addExtension "parts") catch _ => pure ()
           return 75
-      if c.source != hash input then
+      if c.source != sourceId then
         IO.eprintln "frugal: the parts belong to another text of this file; dropped, starting again"
         dropState
         try IO.FS.removeFile (stateFile.addExtension "parts") catch _ => pure ()
         return 75
+      if windowed && !(hasWin && c.parserState.pos.byteIdx == winStart) then
+        -- the driver has not cut this process's window yet (or cut it elsewhere): say where it starts
+        IO.FS.writeFile (stateFile.addExtension "pos") s!"{c.parserState.pos.byteIdx} {c.line} {c.col}"
+        return 75
+      if windowed then posBase.set (c.line, c.col)
       parts := c.parts
-      let env ← replayScopes env c.scopes
+      let scopes := shiftScopes (fun a => if a ≥ winStart || !windowed then some (if windowed then a - winStart else a) else none) c.scopes
+      let env ← replayScopes env scopes
+      let given ← readNums (stateFile.addExtension "quot")
+      let quot := if prune then given.foldl (fun s n => s.insert (quotName mainModule n)) {}
+        else c.usedQuotCtxts
       let cmdState := { Command.mkState env {} opts with
-        scopes := c.scopes, usedQuotCtxts := c.usedQuotCtxts, nextMacroScope := c.nextMacroScope,
+        scopes, usedQuotCtxts := quot, nextMacroScope := c.nextMacroScope,
         maxRecDepth := c.maxRecDepth, ngen := c.ngen, auxDeclNGen := c.auxDeclNGen, infoState := { enabled := false } }
       IO.eprintln s!"frugal: carried on from part {c.parts}, {c.done} commands done before"
-      pure ({ cmdState, parserState := c.parserState, done := c.done, errors := c.errors, initModIdxs := getRegularInitAttrModIdxs env,
+      let parserState := if windowed then { c.parserState with pos := ⟨0⟩ } else c.parserState
+      pure ({ cmdState, parserState, done := c.done, errors := c.errors, initModIdxs := getRegularInitAttrModIdxs env,
               source := c.source, nextCut := c.nextCut, redone := c.redone, finished := c.finished, localDepth := c.localDepth }, #[], 0)
     else do
       let some (env, opts, parserState) ← headerEnv #[] | return 1
-      let cmdState := { Command.mkState env {} opts with infoState := { enabled := false } }
-      pure ({ cmdState, parserState, done := 0, initModIdxs := getRegularInitAttrModIdxs env, source := hash input }, #[], 0)
+      let mut parserState := parserState
+      if windowed then
+        -- the first window starts where the header ends
+        let e := parserState.pos.byteIdx
+        let hp := hdrCtx.fileMap.toPosition parserState.pos
+        unless hasWin && winStart == e do
+          IO.FS.writeFile (stateFile.addExtension "pos") s!"{e} {hp.line} {hp.column}"
+          return 75
+        posBase.set (hp.line, hp.column)
+        parserState := { parserState with pos := ⟨0⟩ }
+      let given ← readNums (stateFile.addExtension "quot")
+      let quot := if prune then given.foldl (fun s n => s.insert (quotName mainModule n)) {}
+        else {}
+      let cmdState := { Command.mkState env {} opts with infoState := { enabled := false }, usedQuotCtxts := quot }
+      pure ({ cmdState, parserState, done := 0, initModIdxs := getRegularInitAttrModIdxs env, source := sourceId }, #[], 0)
   links := readBack
-  if links > 0 && start.source != hash input then
+  if links > 0 && start.source != sourceId then
     -- left behind by a run on another version of this file: start again from nothing
     IO.eprintln "frugal: the saved state belongs to another text of this file; dropped, starting again"
     dropState
     return 75
+  if planning then
+    let maxCmds ← do
+      let wf := stateFile.addExtension "wsize"
+      if (← wf.pathExists) then pure ((← IO.FS.readFile wf).trimAscii.toString.toNat?.getD 1)
+      else envNat "FRUGAL_WINDOW" 20000
+    let a := start.parserState.pos.byteIdx
+    let limit := if windowed && !winEof then some input.utf8ByteSize else none
+    let ((cnt, ok), st) ← (planLoop (max 1 maxCmds) 0 limit).run { inputCtx }
+      |>.run { commandState := start.cmdState, parserState := start.parserState, cmdPos := start.parserState.pos }
+    if cnt == 0 then
+      -- not one whole command in the text the driver cut: it cuts twice as much next time
+      IO.FS.writeFile wantFile "+\n"
+      IO.eprintln s!"frugal: no whole command in {input.utf8ByteSize} bytes of text; asking for more"
+      return 76
+    let b := st.parserState.pos.byteIdx
+    let keys := textKeys input a b
+    let full := !ok || keys.toList.any fun k => fullLoadWords.contains k || k.contains '\n'
+    -- a window that reaches the end of the file has no end mark: its process runs to the end
+    IO.FS.writeFile windowFile s!"{if b ≥ input.utf8ByteSize && (!windowed || winEof) then 0 else absOf b} {cnt}"
+    IO.FS.writeFile wantFile (if full then "*\n" else String.intercalate "\n" keys.toList ++ "\n")
+    IO.eprintln s!"frugal: planned {cnt} command(s), {b - a} bytes: {if full then "every part to be loaded" else s!"{keys.size} words to look up"}"
+    return 76
+  let startEnv := start.cmdState.env
+  let quotTaken (cs : Command.State) : Array Nat :=
+    cs.usedQuotCtxts.foldl (init := #[]) fun acc n =>
+      if start.cmdState.usedQuotCtxts.contains n then acc else match quotNum mainModule n with
+        | some i => acc.push i
+        | none => acc
+  if prune then
+    if let some (some _) := load? then
+      pruneOn.set true
+      pure ()
+    if (windowed || load?.isSome && loadText != "whole") && (← windowFile.pathExists) then
+      -- the window's end, in this process's text (0: none)
+      let e := (((← IO.FS.readFile windowFile).splitOn " ").headD "0").trimAscii.toString.toNat?.getD 0
+      windowEnd.set (if e == 0 then 0 else if windowed then e - winStart else e)
   cutNext.set start.nextCut
   let d0 : Drive := { n := start.done, errors := start.errors, finished := start.finished, values := start.values, pending := start.pending, redone := start.redone, localDepth := start.localDepth }
   let ((finished, d), st) ← ((drive cfg).run d0).run { inputCtx }
@@ -1377,6 +1761,16 @@ unsafe def main (argv : List String) : IO UInt32 := do
   let cutNote := if d.values.isEmpty && d.pending.isNone && d.redone == 0 then "" else
     s!", {d.values.size} pieces done" ++ (match d.pending with | some pd => s!", {pd.queue.size} waiting" | none => "") ++
     (if d.redone > 0 then s!", {d.redone} declaration(s) compiled again without cuts" else "")
+  if ((← pruneOn.get) || windowed) && ((← pruneAbort.get) || (!finished && !(d.pending.isNone && d.localDepth.isNone))) then
+    -- An error under a pruned load: the window runs again with every part loaded. No place to end a part at the
+    -- window's end (a `local` in force, pieces waiting): the file goes on as plain rolling, every part loaded and
+    -- the whole text read, until a part is written. Nothing of this process is kept.
+    let abort ← pruneAbort.get
+    -- the same window again (its end stays) with every part; or no window at all
+    unless abort do clearPlan
+    IO.FS.writeFile loadFile (if abort then "all" else "whole")
+    IO.eprintln s!"frugal: {if abort then "an error under a pruned load; the window runs again with every part loaded" else "no place to end a part at the window's end; going on with every part loaded and the whole text"}"
+    return 75
   if !finished && rolling && links == 0 && d.pending.isNone && d.localDepth.isNone then
     -- write what this process made as the next part, then a cursor to carry on from
     let k := parts + 1
@@ -1384,15 +1778,39 @@ unsafe def main (argv : List String) : IO UInt32 := do
     let pname := partName mainModule k
     let ppath := modToFilePath root pname "olean"
     if let some dir := ppath.parent then IO.FS.createDirAll dir
-    writeModuleWith (env.setMainModule pname) ppath d.values
+    let penv := env.setMainModule pname
+    let pimports := if prune then some (partImports penv mainModule) else none
+    let entries ← writeModuleWith penv ppath d.values pimports
+    let mut kind := ""
+    if prune then
+      let global ← partIsGlobal entries startEnv
+      let (keys, consts) := partKeys penv
+      let mb := (← ppath.metadata).byteSize.toFloat / 1048576.0
+      IO.FS.writeFile (stateFile.addExtension s!"keys.{k}")
+        (s!"#part {k}\n#consts {consts}\n#mb {mb}\n#global {if global then 1 else 0}\n" ++ String.intercalate "\n" keys.toList ++ "\n")
+      let why := if (← nonNeutral.get) then "a command other than a declaration" else
+        ", ".intercalate ((entries.filter fun (ext, es) => !es.isEmpty && !(plainExts.contains (toString ext) ||
+          "Lean.Compiler.LCNF.".isPrefixOf (toString ext) || "_private.Lean.Compiler.LCNF.".isPrefixOf (toString ext))).map
+          (toString ·.1)).toList
+      kind := if global then s!", loaded by every later process ({why})" else
+        s!", loaded where named; imports {(pimports.getD #[]).size} module(s)"
+      IO.FS.writeFile (stateFile.addExtension "next.global") (if global then "1" else "0")
     let cs := st.commandState
-    saveCursor stateFile k env.header.regions {
-      scopes := cs.scopes, usedQuotCtxts := cs.usedQuotCtxts, nextMacroScope := cs.nextMacroScope,
+    let rel := st.parserState.pos
+    let here := fixPos (← posBase.get) (inputCtx.fileMap.toPosition rel)
+    -- under pruning: staged for the driver to commit (see "Commit"); the quotation contexts go to the driver
+    let target := if prune then stateFile.addExtension "next" else stateFile
+    if prune then IO.FS.writeFile (stateFile.addExtension "quot.new") ("\n".intercalate ((quotTaken cs).map toString).toList)
+    saveCursor target k env.header.regions {
+      scopes := shiftScopes (fun a => some (absOf a)) cs.scopes,
+      usedQuotCtxts := if prune then {} else cs.usedQuotCtxts, nextMacroScope := cs.nextMacroScope,
       maxRecDepth := cs.maxRecDepth, ngen := cs.ngen, auxDeclNGen := cs.auxDeclNGen,
-      parserState := st.parserState, done := n, errors, parts := k, source := hash input,
+      parserState := { st.parserState with pos := ⟨absOf rel.byteIdx⟩ }, line := here.line, col := here.column,
+      done := n, errors, parts := k, source := sourceId,
       nextCut := (← cutNext.get), redone := d.redone, finished := d.finished, localDepth := d.localDepth }
-    IO.FS.writeFile (stateFile.addExtension "parts") (toString k)
-    IO.eprintln s!"frugal: paused after {n} commands, part {k} written ({(← ppath.metadata).byteSize / 1048576} MB){cutNote}"
+    IO.FS.writeFile (target.addExtension "parts") (toString k)
+    if prune then IO.FS.writeFile (target.addExtension "pos") s!"{absOf rel.byteIdx} {here.line} {here.column}"
+    IO.eprintln s!"frugal: paused after {n} commands, part {k} written ({(← ppath.metadata).byteSize / 1048576} MB){kind}{cutNote}"
     return 75
   if !finished then
     save stateFile (links + 1) earlier { start with
@@ -1414,14 +1832,24 @@ unsafe def main (argv : List String) : IO UInt32 := do
     return 1
   let env := st.commandState.env
   if let some olean := args.olean then
-    writeModuleWith env olean d.values
+    -- under pruning this process loaded only some parts: the module still imports every one of them
+    -- (and, read in windows, its declaration ranges are moved to the file's lines: the same path writes both)
+    let is? := if prune then
+        some ((env.header.imports.filter fun i => !isPartOf mainModule i.module) ++
+          (Array.range parts).map fun i => ({ module := partName mainModule (i + 1) } : Import))
+      else none
+    discard <| writeModuleWith env olean d.values is?
   if let some ilean := args.ilean then
     -- the editor index: not made (nothing in the pipeline reads it), but Lake expects the file
     IO.FS.writeFile ilean "{\"version\":4,\"module\":\"\",\"directImports\":[],\"references\":{},\"decls\":{}}"
   if let some c := args.cFile then
     let data ← Compiler.LCNF.emitC mainModule |>.toIO' { fileName := file, fileMap := default } { env }
     IO.FS.writeFile c data
-  dropState
-  try IO.FS.removeFile (stateFile.addExtension "parts") catch _ => pure ()
+  if prune then
+    -- the driver checks the quotation contexts of this last stretch, then removes the state (see "Commit")
+    IO.FS.writeFile (stateFile.addExtension "quot.new") ("\n".intercalate ((quotTaken st.commandState).map toString).toList)
+  else
+    dropState
+    try IO.FS.removeFile (stateFile.addExtension "parts") catch _ => pure ()
   if parts > 0 then IO.eprintln s!"frugal: the module imports its {parts} part(s), M._frugal.p000001 .. p{parts}"
   return 0

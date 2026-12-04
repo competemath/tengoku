@@ -107,23 +107,52 @@ universe names. The file's own result `M` is a module importing all parts with t
 Bounded: per process, the working memory is the budget; the disk is the parts themselves, which are the
 output and no larger than it. There is no snapshot, and no final giant write.
 
-### 2.2 Pruned imports (a part loads only what it needs)
+### 2.2 Pruned imports, windowed text, committed windows (a process holds only its stretch)
 
 Loading all earlier parts costs memory in proportion to everything before (the name table alone is about 100
-bytes per declaration). At a billion declarations that breaks. So a part loads:
+bytes per declaration). At a billion declarations that breaks. Built 12-04 (`FRUGAL_PRUNE=1`, `frugal/driver.py`
+runs the processes; "Pruned imports" in `Frugal.lean` is the exact rule):
 
-1. every earlier part that carries **global state**: instances, simp sets, notations, macros, attributes,
-   extensions. Such parts are marked when written, and their number grows with the amount of state, not with
-   the number of proofs;
-2. for every identifier in the commands to be compiled, **every** earlier part that defines a name that
-   identifier could resolve to (all namespaces). Loading all candidates keeps "ambiguous" errors and overload
-   resolution exactly as in a full load, so a name never silently resolves to something else;
-3. everything, for a command that uses a tactic which searches the whole environment (`exact?`, `apply?`,
-   `rw?`, `aesop`, `hint`, library search of any kind), or when anything goes wrong. Missing a needed name gives
-   an error, never a different meaning; then the command is retried with a full load.
+1. **Global and plain parts.** When a part is written it is marked *global* if it holds anything a later
+   command could pick up without naming it: any command other than declarations, `mutual`, `variable`,
+   `universe` and scope commands; any extension entry outside a short allowlist (declaration ranges, docs,
+   compiler data, ...); or a new namespace. Global parts are always loaded. Their number grows with the amount
+   of state a file sets up, not with the number of proofs.
+2. **Plan, then run.** A process first reads ahead without compiling (a *window*, up to `FRUGAL_WINDOW`
+   commands, default 20,000) and lists every identifier-like word in it. The driver looks each word up in an
+   index on disk (word = last name component → parts that define such a name; so every namespace a word could
+   resolve to is loaded, and "ambiguous" and overload resolution stay exactly as in a full load). A second
+   process loads the file's imports, the global parts and those parts only, and compiles exactly that window.
+   If the named parts are more than a process may load (`FRUGAL_LOAD_MB`), the window is halved and planned
+   again, down to one command.
+3. **Full load when unsure.** A tactic that searches the whole environment (`exact?`, `apply?`, `rw?`,
+   `rw_search`, `hint`, library search, ...) makes the plan "everything". **Any error under a pruned load is
+   never reported**: the same window is compiled again with every part loaded. So missing a name can cost time,
+   never a different meaning.
+4. **Windowed text.** The driver keeps a copy of the file on disk and gives each process only its stretch
+   (a plan: 8 MB ahead, doubled while not one whole command fits; a run: exactly its window). Positions in
+   messages and in declaration ranges are shifted back to the whole file's lines and columns. No process holds
+   the file.
+5. **Committed windows.** Lean names each quotation context (`M.<n>._hygCtx`) and must never hand out one
+   number twice in a module; the list of numbers taken grows with the file (~220 bytes a command). Each process
+   now starts with none, lists those it took; the driver checks them against the index: a clash discards the
+   window and runs it again with the clashing numbers given. So nothing a process carries grows with the file.
+6. The file's own module imports all parts (that is its output: the export and checker read it as before).
 
-A name index (name → part) lives on disk, sharded, and is looked up per command. Spot audit: a random sample of
-parts is compiled again with a full load and must give identical statements.
+Measured locally (Mac): 48 of 48 test compiles (24 files: namespaces, `open`, options, sections, `private`,
+`local` attributes, auto-bound names, ambiguous names, unfolding, global state, quotation clashes; a new process
+every 2 commands) give exactly the constants, types, values and declaration ranges of a plain compile, or fail
+alike. `bigfile` at 20,000 and 80,000 theorems: compile processes 528-540 MB at both sizes, plans ~415 MB,
+cursor 0 KB, 4 clashes handled.
+
+**Still open, named honestly:**
+- A `local` attribute, notation or instance in force across a window end cannot be written into a part; the file
+  then runs in the old way (*whole* mode: every part loaded, whole text) from that point. Bounded by its own
+  budget only until the next point with no `local` in force. To close: cut windows only where no `local` is in
+  force (the planner can see that), so whole mode is never needed.
+- A real parse error makes the plan grow its text chunk before the error is reported.
+- The index is one SQLite file per compile (sharding: 2.4). The spot audit (a random sample of parts compiled
+  again with a full load) is not built.
 
 ### 2.3 Many files
 
@@ -206,7 +235,7 @@ Several submissions share the runners fairly: each scheduling round caps how man
 |---|---|---|
 | number of theorems | index, join, axioms | sharding (2.4), join tree (2.8) |
 | number of files | Lake overhead, one graph process | own scheduler, graph on disk (2.3) |
-| size of one file | compile state, final write | rolling parts (2.1) |
+| size of one file | compile state, final write, the text itself | rolling parts (2.1), windowed text and committed windows (2.2) |
 | everything before a point (imports) | memory of each later part | pruned imports (2.2) |
 | size of one proof (elaboration) | tactic script, one term | script cuts and term scopes (exist), every declaration kind |
 | size of one proof (checking) | one chunk | term cutter (2.6) |

@@ -139,7 +139,7 @@ jobs:
           # memory guard only ever makes as much disk into memory as leaves room to freeze (memguard.swap_room_gb;
           # about 33 GB on a fresh runner); this is only an upper bound
           export RELAY_SWAP_GB=36
-          export FRUGAL_BIN="$R/poc/frugal/.lake/build/bin/frugal" FRUGAL_MAX_MB=2500 FRUGAL_ROLL=1
+          export FRUGAL_BIN="$R/poc/frugal/.lake/build/bin/frugal" FRUGAL_MAX_MB=2500 FRUGAL_ROLL=1 FRUGAL_PRUNE=1
           for kv in $FRUGAL_ENV_IN; do case "$kv" in FRUGAL_[A-Z_]*=*) export "$kv" ;; esac; done
           for kv in $CASE_ENV_IN; do case "$kv" in STRESS_[A-Z_]*=*|SWAP_KIND=*|MEMGUARD_[A-Z_]*=*) export "$kv" ;; esac; done
           df -h / /mnt 2>/dev/null | cat

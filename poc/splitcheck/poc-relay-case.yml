@@ -18,6 +18,8 @@ on:
       cross: { type: string, required: true }        # never | try (see relay.py)
       mem_cap_gb: { type: string, required: true }
       tamper: { type: string, required: false, default: "" }   # test only: see RELAY_TEST_TAMPER in relay.py
+      frugal_env: { type: string, required: false, default: "" }   # switches of the frugal front end (run.json: frugal_env)
+      case_env: { type: string, required: false, default: "" }     # what every stress case is told (poc-splitcheck.yml config: case_env)
 
 permissions: { contents: read }
 
@@ -60,7 +62,8 @@ jobs:
         name: Where the job stands (the newest state any leg of this run has uploaded)
         run: |
           set -euo pipefail
-          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate --jq '.artifacts[].name' | sed -n "s/^relay-$SLUG-state-//p" | sort -n | tail -1)
+          # from the small notes every leg leaves (a frozen state is uploaded only by a leg that froze the job)
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate --jq '.artifacts[].name' | sed -n "s/^relay-$SLUG-leg-//p" | sort -n | tail -1)
           echo "next=$(( ${last:-0} + 1 ))" >> "$GITHUB_OUTPUT"
           if [ -n "$last" ]; then
             # the small note first: a frozen job is fetched only by a machine that may thaw it
@@ -89,6 +92,13 @@ jobs:
         env: { STATUS: "${{ steps.where.outputs.status }}" }
         run: |
           set -euo pipefail
+          # disk: the image comes with ~30 GB of software no case uses (Android, .NET, Haskell, CodeQL, Swift,
+          # browsers). Removed in the background on every leg, while the rest is set up; the memory guard reads
+          # the free space as it grows (memguard.swap_room_gb). 12-04: `bigfile 1e7`'s compile state alone
+          # reaches ~48 GB of the ~84 GB free
+          (sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift \
+             /usr/local/share/boost /usr/local/share/powershell /usr/local/share/chromium /opt/microsoft /opt/google /opt/az /usr/lib/jvm \
+             >/dev/null 2>&1; df -h / | tail -1 | sed 's/^/## disk after removing unused software: /') &
           curl -sSfL "$ELAN_INIT" | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.elan/bin:$PATH"
           if [ "$STATUS" = new ]; then
@@ -121,14 +131,21 @@ jobs:
       - name: Run for one leg, then freeze
         id: leg
         if: steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused'
-        env: { STATUS: "${{ steps.where.outputs.status }}" }
+        env: { STATUS: "${{ steps.where.outputs.status }}", FRUGAL_ENV_IN: "${{ inputs.frugal_env }}", CASE_ENV_IN: "${{ inputs.case_env }}" }
         run: |
           set -uo pipefail
           sudo swapoff -a >/dev/null 2>&1 || true
-          # disk: about 89 GB free. Memory on disk (S) and the frozen job (up to 16 + S GB) must fit together
+          # disk: about 89 GB free. Memory on disk (S) and the frozen job (up to 16 + S GB) must fit together: the
+          # memory guard only ever makes as much disk into memory as leaves room to freeze (memguard.swap_room_gb;
+          # about 33 GB on a fresh runner); this is only an upper bound
           export RELAY_SWAP_GB=36
-          export FRUGAL_BIN="$R/poc/frugal/.lake/build/bin/frugal" FRUGAL_MAX_MB=2500
+          export FRUGAL_BIN="$R/poc/frugal/.lake/build/bin/frugal" FRUGAL_MAX_MB=2500 FRUGAL_ROLL=1 FRUGAL_PRUNE=1
+          for kv in $FRUGAL_ENV_IN; do case "$kv" in FRUGAL_[A-Z_]*=*) export "$kv" ;; esac; done
+          for kv in $CASE_ENV_IN; do case "$kv" in STRESS_[A-Z_]*=*|SWAP_KIND=*|MEMGUARD_[A-Z_]*=*) export "$kv" ;; esac; done
           df -h / /mnt 2>/dev/null | cat
+          # the same routes as an ordinary stress job: the stepper for automatic routing (run_case.py
+          # stepper_route_wanted), v2 of it by default
+          export STRESS_STEPPER="$R/poc/stepper"
           export SPLITTER="$R/tools/splitter" BOOKKEEPER="$R/tools/bookkeeper" NANODA="$R/tools/nanoda_bin" NANODA_HINTS_BIN="$R/tools/nanoda_hints"
           # heartbeat into the job log every 5 minutes: when the machine itself dies, everything else of this leg is
           # lost, but the log up to that moment is kept, so the trail says what was running and how full it was
@@ -138,6 +155,7 @@ jobs:
               ps -eo rss=,comm=,etimes= --sort=-rss | head -3 | awk '{printf "##   %s %d MB, %d s\n", $2, $1/1024, $3}'
               tail -c 400 "$R/out.log" 2>/dev/null | tail -2 | sed 's/^/##   log: /'
               find "$R/case" -maxdepth 8 -name '*.state*' -printf '%s\n' 2>/dev/null | awk '{n++; b+=$1} END {printf "##   frugal state links: %d, %.1f GB\n", n, b/1e9}'
+              ls "$R"/case/swapfile-g* >/dev/null 2>&1 && echo "##   memory guard added disk as memory: $(ls "$R"/case/swapfile-g* | wc -l) chunk(s)"
             done
           ) &
           if [ "$STATUS" = new ]; then
@@ -160,28 +178,31 @@ jobs:
             jq -c '.legs[] | {action, outcome, same_processor, crossable, why, ran_seconds, processes, ram_bytes, swap_bytes, image_bytes, freeze_seconds, thaw_seconds, cpu: .machine.cpu, kernel: .machine.kernel, image: .machine.image}' "$R/state.json"
             jq -r '.legs[-1] | (.freeze_error // .thaw_error // empty)' "$R/state.json" | tail -25
             if [ "$(jq -r .status "$R/state.json")" = done ]; then
-              jq -c '{shape, size, pass, stopped_at, total_seconds, swap_gb, stages: (.stages | map_values({seconds, exit, timed_out, detail}))}' "$R/case/result.json" || tail -20 "$R/out.log"
+              jq -c '{shape, size, pass, stopped_at, routed, expectation: (.expectation.why // null), compiled_by, total_seconds, swap_gb, frugal, stages: (.stages | map_values({seconds, exit, timed_out, detail}))}' "$R/case/result.json" || tail -20 "$R/out.log"
             fi
           } | tee -a "$GITHUB_STEP_SUMMARY"
           tail -3 "$R/out.log" || true
-          # the state travels without the disk-as-memory files (they are made again where needed)
-          sudo swapoff -a >/dev/null 2>&1 || true
-          sudo rm -f "$R/case/swapfile" "$R/relay-swapfile"
-          df -h /home/runner | tail -1
-          sudo tar -C /home/runner -I 'zstd -T0 -3' --exclude relay/case/swapfile --exclude relay/relay-swapfile -cpf "$RUNNER_TEMP/relay.tar.zst" relay
-          ls -l "$RUNNER_TEMP/relay.tar.zst"
+          final=$(jq -r .status "$R/state.json"); echo "final=$final" >> "$GITHUB_OUTPUT"
           mkdir -p "$RUNNER_TEMP/leg" && cp "$R/state.json" "$RUNNER_TEMP/leg/" && cp "$R/case/result.json" "$RUNNER_TEMP/leg/" 2>/dev/null || true
+          if [ "$final" != paused ]; then exit 0; fi   # ended (or lost): nothing to carry on, so no frozen state to pack
+          # the state travels without the disk-as-memory files (they are made again where needed), including the
+          # chunks the memory guard (memguard.py) added on the way: swapfile-g<N>
+          sudo swapoff -a >/dev/null 2>&1 || true
+          sudo rm -f "$R"/case/swapfile "$R"/case/swapfile-g* "$R/relay-swapfile"
+          df -h /home/runner | tail -1
+          sudo tar -C /home/runner -I 'zstd -T0 -3' --exclude 'relay/case/swapfile*' --exclude relay/relay-swapfile -cpf "$RUNNER_TEMP/relay.tar.zst" relay
+          ls -l "$RUNNER_TEMP/relay.tar.zst"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.leg.outputs.crossfail == 'true'
         with: { name: "relay-${{ inputs.slug }}-avoid-${{ steps.where.outputs.next }}-${{ strategy.job-index }}", path: "${{ runner.temp }}/avoid", retention-days: 30 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: (steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused') && steps.leg.outputs.crossfail != 'true'
+        if: (steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused') && steps.leg.outputs.crossfail != 'true' && steps.leg.outputs.final == 'paused'
         with: { name: "relay-${{ inputs.slug }}-state-${{ steps.where.outputs.next }}", path: "${{ runner.temp }}/relay.tar.zst", retention-days: 7, compression-level: 0 }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: (steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused') && steps.leg.outputs.crossfail != 'true'
         with: { name: "relay-${{ inputs.slug }}-leg-${{ steps.where.outputs.next }}", path: "${{ runner.temp }}/leg", retention-days: 30 }
       - name: Keep the two newest frozen states only
-        if: (steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused') && steps.leg.outputs.crossfail != 'true'
+        if: (steps.where.outputs.status == 'new' || steps.where.outputs.status == 'paused') && steps.leg.outputs.crossfail != 'true' && steps.leg.outputs.final == 'paused'
         env: { NEXT: "${{ steps.where.outputs.next }}" }
         run: |
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate --jq '.artifacts[] | "\(.id) \(.name)"' | while read -r id name; do
