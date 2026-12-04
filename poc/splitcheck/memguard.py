@@ -29,6 +29,7 @@ elsewhere). Settings from the environment, each optional:
   MEMGUARD_MAX_SWAP_GB   most disk-as-memory in all, counting what is already there
                          (default $RELAY_SWAP_GB, else 64; under the relay the disk must also hold the frozen job)
   MEMGUARD_KEEP_DISK_GB  disk always left free (default 12)
+  MEMGUARD_FREEZE_MARGIN_GB  under the relay, room kept beyond what a freeze needs (default 6); see swap_room_gb
 Chunks are files named swapfile-g<N> in `work`; whoever moves `work` elsewhere must leave them out.
 """
 import os
@@ -50,6 +51,40 @@ def meminfo():
         return vals["MemAvailable"], vals.get("SwapFree", 0), vals.get("SwapTotal", 0)
     except (OSError, KeyError, ValueError):
         return None
+
+
+def mem_total_mb():
+    try:
+        with open("/proc/meminfo") as f:
+            for line in f:
+                if line.startswith("MemTotal:"):
+                    return int(line.split()[1]) // 1024
+    except OSError:
+        pass
+    return 0
+
+
+def swap_room_gb(path, keep_disk_gb=None):
+    """How many more GB of disk may be made into memory now, on the disk that holds `path`.
+
+    Always: leave MEMGUARD_KEEP_DISK_GB free. Under the relay ($RELAY_EXIT set) also: the job must stay freezable
+    at any moment. A frozen job is written out while its disk-as-memory still exists, and it is at most all of
+    RAM (R) plus all of the disk-as-memory (S); so with F free now and g more made into memory,
+    F - g >= R + S + g + margin, that is g <= (F - R - S - margin) / 2. (On 12-04 a relay leg of `bigproof 1e7`
+    was lost with its runner at freeze time: 36 GB of disk had been made into memory up front, and that plus a
+    frozen image of RAM and swap did not fit on the ~89 GB disk.)"""
+    try:
+        st = os.statvfs(path)
+    except OSError:
+        return 0
+    free = st.f_bavail * st.f_frsize / (1 << 30)
+    keep = _env_num("MEMGUARD_KEEP_DISK_GB", 12) if keep_disk_gb is None else keep_disk_gb
+    room = free - keep
+    if os.environ.get("RELAY_EXIT"):
+        m = meminfo()
+        swap_total = (m[2] if m else 0) / 1024
+        room = min(room, (free - mem_total_mb() / 1024 - swap_total - _env_num("MEMGUARD_FREEZE_MARGIN_GB", 6)) / 2)
+    return max(0, int(room))
 
 
 def _env_num(name, default):
@@ -88,12 +123,7 @@ class Guard:
 
     def _add_chunk(self, swap_total_mb):
         """Add one chunk of disk as memory; returns GB added (0 if the disk or the limit says no)."""
-        try:
-            st = os.statvfs(self.work)
-        except OSError:
-            return 0
-        free_gb = st.f_bavail * st.f_frsize / (1 << 30)
-        gb = int(min(self.step, free_gb - self.keep_disk, self.max_swap - swap_total_mb / 1024))
+        gb = int(min(self.step, swap_room_gb(self.work, self.keep_disk), self.max_swap - swap_total_mb / 1024))
         if gb < 2:
             return 0
         n = 0

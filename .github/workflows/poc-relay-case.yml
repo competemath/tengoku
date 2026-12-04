@@ -128,7 +128,9 @@ jobs:
         run: |
           set -uo pipefail
           sudo swapoff -a >/dev/null 2>&1 || true
-          # disk: about 89 GB free. Memory on disk (S) and the frozen job (up to 16 + S GB) must fit together
+          # disk: about 89 GB free. Memory on disk (S) and the frozen job (up to 16 + S GB) must fit together: the
+          # memory guard only ever makes as much disk into memory as leaves room to freeze (memguard.swap_room_gb;
+          # about 33 GB on a fresh runner); this is only an upper bound
           export RELAY_SWAP_GB=36
           export FRUGAL_BIN="$R/poc/frugal/.lake/build/bin/frugal" FRUGAL_MAX_MB=2500
           for kv in $FRUGAL_ENV_IN; do case "$kv" in FRUGAL_[A-Z_]*=*) export "$kv" ;; esac; done

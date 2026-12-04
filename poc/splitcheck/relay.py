@@ -241,6 +241,20 @@ class Job:
             leg["machine_swap_bytes"] = machine()["swap_bytes"]
             leg["crossable"] = os.path.exists(self.crossable_file)
             sh(["sudo", "rm", "-rf", self.img])
+            # a frozen image is at most what the job holds in RAM and on disk-as-memory; it is written while the
+            # disk-as-memory still exists. The memory guard keeps room for it (memguard.swap_room_gb); if there is
+            # none all the same, do not try: a full disk can take the runner down with it. The job is then given
+            # up here, said so, and not packed.
+            st = os.statvfs(self.dir)
+            leg["disk_free_bytes"] = st.f_bavail * st.f_frsize
+            need = leg["ram_bytes"] + leg["swap_bytes"] + (2 << 30)
+            if leg["disk_free_bytes"] < need:
+                leg["freeze_error"] = f"no room on disk to freeze: needs about {need >> 30} GB, {leg['disk_free_bytes'] >> 30} GB free"
+                for p in reversed(pids):
+                    sh(["sudo", "kill", "-9", str(p)])
+                leg["ran_seconds"] = round(time.time() - start, 1)
+                leg["outcome"] = "lost"
+                return self.finish_leg(leg, "lost")
             os.makedirs(self.img)
             leg["host_files"] = carry_host_files(pids, self.dir, os.path.join(self.img, "hostfiles"))
             t = time.time()
@@ -330,6 +344,8 @@ class Job:
             refusals = (1 if same else 0) + sum(1 for x in self.st["legs"] if x.get("outcome") == "not thawed" and x.get("same_processor"))
             self.finish_leg(leg, "paused" if refusals < 6 else "lost")
         else:
+            # thawed: the image has done its work, and its disk is wanted for disk-as-memory and the next freeze
+            sh(["sudo", "rm", "-rf", self.img])
             self.watch(pid, lambda: os.path.exists(f"/proc/{pid}"), leg)
         failed = leg["outcome"] in ("not thawed", "lost") or (leg["outcome"] == "done" and self.st.get("exit") != 0)
         if not same and failed:

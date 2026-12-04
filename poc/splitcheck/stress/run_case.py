@@ -41,7 +41,7 @@ def limit_memory(gb):
 
 def add_swap(work, want_gb=64):
     """Disk as extra memory, for the one thing that does not fit in the runner's RAM. Returns the GB added (0 if none).
-    Under relay.py the same disk must also hold the frozen job, so less of it is made into memory ($RELAY_SWAP_GB)."""
+    Under relay.py the same disk must also be able to hold the frozen job at any moment (memguard.swap_room_gb)."""
     if not sys.platform.startswith("linux"):
         return 0
     if os.environ.get("SWAP_KIND") == "zram" and not os.path.exists(os.path.join(work, "zram")):
@@ -52,8 +52,8 @@ def add_swap(work, want_gb=64):
     have = memguard.meminfo()
     if have:  # what the memory guard already added counts towards the same limit
         want_gb -= have[2] // 1024
-    free_gb = os.statvfs(work).f_bavail * os.statvfs(work).f_frsize / (1 << 30)
-    gb = int(min(want_gb, free_gb - 12))
+    # the disk this may take, keeping 12 GB free and, under the relay, room to freeze the job (memguard.swap_room_gb)
+    gb = int(min(want_gb, memguard.swap_room_gb(work)))
     path = os.path.join(work, "swapfile")
     already = (have[2] // 1024) if have else 0
     if gb < 4 or os.path.exists(path):
