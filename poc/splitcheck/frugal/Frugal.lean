@@ -1373,6 +1373,33 @@ def textKeys (src : String) (p q : Nat) : Std.HashSet String := Id.run do
       i := i + 1
   return keys
 
+/-- the starting numbers Lean will pick quotation contexts from in the planned window, in order (see `quotHints`) -/
+initialize planHints : IO.Ref (Array Nat) ← IO.mkRef #[]
+
+/-- Where Lean starts looking for a free quotation-context number for this command (`withInitQuotContext`): a hash
+of the command's text (`elabCommandTopLevel`), then for a declaration a hash of its name (`elabMutualDef`,
+`elabDeclaration`). Lean takes the first number from there that the module has not used yet. A declaration whose
+name is only made while it is elaborated (`instance` without a name) gives no second hint: the driver
+then may miss a clash, which the commit check still catches (the window runs again). -/
+def quotHints (cmd : Syntax) : Array Nat := Id.run do
+  let mut out := #[]
+  if let some ss := cmd.getSubstring? (withLeading := false) (withTrailing := false) then
+    out := out.push (hash ss.toString.trimAscii.copy).toUInt32.toNat
+  if cmd.isOfKind ``Lean.Parser.Command.declaration then
+    let decl := cmd[1]
+    let k := decl.getKind
+    if k == ``Lean.Parser.Command.abbrev || k == ``Lean.Parser.Command.definition ||
+        k == ``Lean.Parser.Command.theorem || k == ``Lean.Parser.Command.opaque then
+      out := out.push (hash #[decl[1][0].getId]).toUInt32.toNat
+    else if k == ``Lean.Parser.Command.example then
+      out := out.push (hash #[`_example]).toUInt32.toNat
+    else if k == ``Lean.Parser.Command.instance && !decl[3].isNone then
+      out := out.push (hash #[decl[3][0][0].getId]).toUInt32.toNat
+    else if k == ``Lean.Parser.Command.axiom || k == ``Lean.Parser.Command.inductive ||
+        k == ``Lean.Parser.Command.classInductive || k == ``Lean.Parser.Command.structure then
+      out := out.push (hash (Lean.Elab.expandDeclIdCore decl[1]).1).toUInt32.toNat
+  return out
+
 /-- Reads the commands ahead without elaborating them, except the scope commands: up to `maxCmds`, or through the
 first command that is not neutral, or to the end. With `limit` (the text is a cut of the file that stops at that
 byte): a command that reaches the cut, or does not parse, may be incomplete, so the window ends before it.
@@ -1393,6 +1420,7 @@ partial def planLoop (maxCmds count : Nat) (limit : Option Nat) : Frontend.Front
   Frontend.setMessages msgs
   if msgs.hasErrors then return (count + 1, false)
   if Parser.isTerminalCommand cmd then return (count + 1, true)
+  planHints.modify (· ++ quotHints cmd)
   if isNeutral.isScopeCmd cmd then
     Frontend.elabCommandAtFrontend cmd
     if (← Frontend.getCommandState).messages.hasErrors then return (count + 1, false)
@@ -1870,6 +1898,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
     -- a window that reaches the end of the file has no end mark: its process runs to the end
     IO.FS.writeFile windowFile s!"{if b ≥ input.utf8ByteSize && (!windowed || winEof) then 0 else absOf b} {cnt}"
     IO.FS.writeFile wantFile (if full then "*\n" else String.intercalate "\n" keys.toList ++ "\n")
+    IO.FS.writeFile (stateFile.addExtension "hints") ("\n".intercalate ((← planHints.get).map toString).toList ++ "\n")
     IO.eprintln s!"frugal: planned {cnt} command(s), {b - a} bytes: {if full then "every part to be loaded" else s!"{keys.size} words to look up"}"
     return 76
   let startEnv := start.cmdState.env

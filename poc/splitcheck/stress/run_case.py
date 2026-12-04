@@ -27,6 +27,22 @@ import pipeline  # noqa: E402
 AXIOMS = "propext,Classical.choice,Quot.sound,sorryAx,Lean.ofReduceBool,Lean.ofReduceNat,Lean.trustCompiler"
 
 
+def peak_steps(procs, step=100, keep=40):
+    """[index, text offset, peak MB] at each process whose peak differs from the last kept one by `step` MB or more
+    (the first `keep` such steps); bounded however many processes ran."""
+    out, last = [], None
+    for i, p in enumerate(procs):
+        mb = p.get("peak_mb")
+        if mb is None:
+            continue
+        if last is None or abs(mb - last) >= step:
+            out.append([i, p.get("text", {}).get("from"), mb])
+            last = mb
+            if len(out) >= keep:
+                break
+    return out
+
+
 def limit_memory(gb):
     """For Popen's preexec_fn: this process and what it starts may use at most `gb` of address space, so one that
     needs more fails on its own instead of taking the runner down."""
@@ -233,6 +249,9 @@ def frugal_summary(result, work, proj):
         result["frugal"] = {"processes": len(procs), "peak_mb_first": peaks[0] if peaks else None,
                             "peak_mb_max": max(peaks) if peaks else None, "peak_mb_last": peaks[-1] if peaks else None,
                             "peak_mb_by_tenth": peaks[:: max(1, len(peaks) // 10)],
+                            # where the peak steps (by 100 MB or more): [process index, text offset, peak MB],
+                            # so a rise can be placed in the file without keeping every process's line
+                            "peak_steps": peak_steps(procs),
                             "plans": len(plans), "plan_peak_mb_max": max((p["peak_mb"] for p in plans), default=None),
                             "parts_loaded_max": max(loaded, default=None),
                             "full_loads": sum(1 for p in plans if p.get("plan", {}).get("load") == "all"),

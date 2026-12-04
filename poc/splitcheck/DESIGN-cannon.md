@@ -137,6 +137,11 @@ runs the processes; "Pruned imports" in `Frugal.lean` is the exact rule):
    number twice in a module; the list of numbers taken grows with the file (~220 bytes a command). Each process
    now starts with none, lists those it took; the driver checks them against the index: a clash discards the
    window and runs it again with the clashing numbers given. So nothing a process carries grows with the file.
+   Clashes themselves grow with the file (two picks per theorem in a 32-bit space: ~440 re-run windows at a
+   million theorems), so the plan also writes where each pick will start (a hash of the command text, then of
+   the declaration name) and the driver replays Lean's step-to-the-next-free-number against the index, giving
+   the process exactly the taken numbers it will meet: a window then runs once. A pick the plan cannot foresee
+   only costs a re-run, as before (12-04 18:45).
 6. The file's own module imports all parts (that is its output: the export and checker read it as before).
 
 Measured locally (Mac): 48 of 48 test compiles (24 files: namespaces, `open`, options, sections, `private`,

@@ -392,6 +392,32 @@ class Project:
         return {"spec": spec, "parts": parts}
 
 
+def quot_given(db, state):
+    """Plays through Lean's choice of quotation-context numbers for the planned window (`<state>.hints`: where each
+    one starts looking, in order; see `quotHints` in Frugal.lean): from each start, the first number neither used by
+    an earlier window (table `quot`) nor taken earlier in this window. The earlier ones met on the way are given to
+    the process (`<state>.quot`), so it steps past them exactly as one long run would, and the window does not have
+    to run again. A start the planner could not see only risks a clash, which the commit check still catches."""
+    hf = state + ".hints"
+    if not os.path.exists(hf):
+        return 0
+    starts = read_nums(hf)
+    os.remove(hf)
+    mine, given = set(), set()
+    for n in starts:
+        while True:
+            if n in mine:
+                n += 1
+            elif db.execute("select 1 from quot where n = ?", (n,)).fetchone():
+                given.add(n)
+                n += 1
+            else:
+                break
+        mine.add(n)
+    write_nums(state + ".quot", sorted(given | set(read_nums(state + ".quot"))))
+    return len(given)
+
+
 def answer(db, state, load_mb, project=None):
     """Turns a plan into the list of parts to load (or a shorter window, or more text). Returns a note for the log."""
     with open(state + ".want", encoding="utf-8") as h:
@@ -521,6 +547,8 @@ def main(argv):
                     grow = 1
             if rc == 76:
                 rec["plan"] = answer(db, state, load_mb, project)
+                if os.path.exists(state + ".load"):
+                    rec["plan"]["quot_given"] = quot_given(db, state)
                 if rec["plan"].get("more_text"):
                     grow *= 2
         if log:
