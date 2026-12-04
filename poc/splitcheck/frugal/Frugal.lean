@@ -87,6 +87,8 @@ structure Saved where
   redone      : Nat := 0
   /-- a hash of the source text this state was made from: a state is never carried on with another text -/
   source      : UInt64 := 0
+  /-- see `Drive.localDepth` -/
+  localDepth  : Option Nat := none
 
 /-- The imported modules' files, grouped per module in the order their parts must be mapped (as Lean does it). -/
 def groupRegions (paths : Array System.FilePath) : Array ModuleArtifacts := Id.run do
@@ -860,6 +862,9 @@ structure Drive where
   cmdsHere   : Nat := 0
   piecesHere : Nat := 0
   redone     : Nat := 0
+  /-- the scope depth at which a `local` attribute, notation or instance was declared and is still in force:
+  such entries are not written into compiled files, so no part may end while one is (see "Rolling parts") -/
+  localDepth : Option Nat := none
 
 abbrev DriveM := StateT Drive Frontend.FrontendM
 
@@ -945,6 +950,14 @@ initialize dropSnapshots : IO.Ref Bool ← IO.mkRef true
 the snapshots kept, so the next one comes after a quarter as many commands as were kept (at least 32) -/
 initialize nextDrop : IO.Ref Nat ← IO.mkRef 0
 
+partial def anyAtom (p : String → Bool) : Syntax → Bool
+  | .atom _ v => p v
+  | .node _ _ args => args.any (anyAtom p)
+  | _ => false
+
+/-- whether this file is written as a chain of parts (FRUGAL_ROLL=1) -/
+initialize rollOn : IO.Ref Bool ← IO.mkRef false
+
 /-- Runs the next command of the file. If its declaration was cut, its pieces become `pending`. -/
 def stepCommand (cut : Bool) : DriveM Unit := do
   let pre ← fget
@@ -971,6 +984,14 @@ def stepCommand (cut : Bool) : DriveM Unit := do
     termRedone.modify (· + 1)
   let msgs := st.commandState.messages
   let texts ← msgs.toList.mapM (·.toString)
+  let depth := st.commandState.scopes.length
+  -- `… in <command>` opens a section for that one command only: a `local` inside it ends with the command
+  let hasLocal := st.commands.any fun c => !c.isOfKind ``Lean.Parser.Command.in && anyAtom (· == "local") c
+  let ld := (← get).localDepth
+  let ld' : Option Nat :=
+    if hasLocal then some (min depth (ld.getD depth))
+    else ld.bind fun l => if depth < l then none else some l
+  modify fun d => { d with localDepth := ld' }
   fmodify fun s => { s with
     commands := #[],
     commandState := { s.commandState with messages := {}, infoState := { enabled := false } } }
@@ -1041,9 +1062,11 @@ partial def drive (cfg : Cfg) : DriveM Bool := do
   unless (← drain cfg) do return false
   let d ← get
   if d.finished then return true
-  if d.cmdsHere ≥ cfg.budget then return false
+  let safe := !(← rollOn.get) || (d.pending.isNone && d.localDepth.isNone)
+  if d.cmdsHere ≥ cfg.budget && (safe || d.cmdsHere ≥ 2 * cfg.budget) then return false
   if cfg.maxMB > 0 && d.n % 8 == 7 then
-    if (← residentMB) > cfg.maxMB then return false
+    let mb ← residentMB
+    if mb > cfg.maxMB && (safe || mb > 2 * cfg.maxMB) then return false
   stepCommand (cut := true)
   drive cfg
 
@@ -1082,6 +1105,100 @@ def writeModuleWith (env : Environment) (fname : System.FilePath) (values : Arra
     throw <| IO.userError s!"frugal: placeholders without a proof: {left}"
   let dummy : Declaration := .axiomDecl { name := `_frugal.none, levelParams := [], type := mkSort Level.zero, isUnsafe := false }
   writeModule (envWithKernelEnv env kenv' dummy) fname
+
+
+/- ## Rolling parts
+
+FRUGAL_ROLL=1. A long file is not kept whole until its end, and no snapshot of everything so far is saved. At each
+pause, what was made since the last pause is written as an ordinary compiled module of its own, `M._frugal.p<k>`
+(M the file's module), whose imports are the file's imports and the earlier parts. The next process loads the
+parts the way Lean loads any library (mapped from disk, not held), and carries on from a small *cursor*: where
+in the file, the scopes (namespaces, sections, options, variables, universe names, opened namespaces) and the
+name generators. At the end the file's own module M imports every part and holds the last stretch.
+
+Why the parts are exact: Lean writes a module from what was added after its imports (constants and attribute
+entries alike), so a part holds what its stretch of the file added, no more and no less. Every process runs with
+M as its main module, so `private` names and generated names are the ones one long run gives; a part is saved
+under its own name only for its file's address range. Scopes are entered again on resume the way the `namespace`
+and `open` commands enter them. `local` entries are never written to compiled files, so a part never ends while
+one is in force (`Drive.localDepth`), nor while a cut declaration still has pieces waiting; at the budget the
+file goes on to the next point where a part may end, up to twice the budget, and past that saves a snapshot as
+before (and stops rolling for the rest of the file).
+
+Memory per process: the budget plus what the loaded parts' pages cost the system (mapped, droppable). Disk: the
+parts, which are the compiled output itself. There is no snapshot and no final write of the whole file. -/
+
+def partName (main : Name) (k : Nat) : Name :=
+  let s := toString k
+  .str (.str main "_frugal") ("p" ++ "".pushn '0' (6 - s.length) ++ s)
+
+/-- the directory a module's compiled file hangs from: `<root>/A/B.olean` for `A.B` -/
+def moduleRoot (olean : System.FilePath) (main : Name) : System.FilePath := Id.run do
+  let mut r := olean
+  for _ in [0:main.components.length] do
+    r := r.parent.getD "."
+  return r
+
+structure Cursor where
+  scopes         : List Command.Scope
+  usedQuotCtxts  : NameSet
+  nextMacroScope : Nat
+  maxRecDepth    : Nat
+  ngen           : NameGenerator
+  auxDeclNGen    : DeclNameGenerator
+  parserState    : Parser.ModuleParserState
+  done           : Nat
+  errors         : Bool
+  parts          : Nat
+  source         : UInt64
+  nextCut        : Nat
+  redone         : Nat
+  finished       : Bool
+  localDepth     : Option Nat
+
+def cursorFile (state : System.FilePath) : System.FilePath := state.addExtension "cursor"
+
+/-- Saves the cursor relative to the regions of the modules this process loaded (`base`; how many is written to
+`<cursor>.base`): the cursor may point into them, and the next process maps the same files, then the new part
+after them, at the same addresses. -/
+unsafe def saveCursor (state : System.FilePath) (k : Nat) (base : Array CompactedRegion) (c : Cursor) : IO Unit := do
+  let f := cursorFile state
+  let others ← base.mapM fun r => do
+    let b ← headerBase r.filePath
+    pure (b, b + r.size.toUInt64)
+  for j in [0:64] do
+    let key := Name.mkNum (Name.mkNum `_frugal.cursor k) j
+    let compactor ← CompactedRegion.save f key c base none (allowClosures := true)
+    Runtime.forget compactor
+    let a ← headerBase f
+    let e := a + (← f.metadata).byteSize
+    unless others.any fun (b, g) => a < g && b < e do
+      IO.FS.writeFile (f.addExtension "base") (toString base.size)
+      return
+  throw <| IO.userError "frugal: no key in 64 gives the cursor an address range clear of the files it is loaded beside"
+
+unsafe def loadCursor (state : System.FilePath) (regions : Array CompactedRegion) : IO Cursor := do
+  let f := cursorFile state
+  let n := (← IO.FS.readFile (f.addExtension "base")).trimAscii.toString.toNat!
+  let (c, _) ← CompactedRegion.read (α := Cursor) f (regions.extract 0 n)
+  return c
+
+/-- Enters the scopes again in the scoped extensions, as `namespace`, `section` and `open` did: one level per
+scope below the outermost, the namespace of each scope that changed it, and every opened namespace. -/
+def replayScopes (env : Environment) (scopes : List Command.Scope) : IO Environment := do
+  let exts ← scopedEnvExtensionsRef.get
+  let mut env := env
+  let mut prev : Option Command.Scope := none
+  for sc in scopes.reverse do
+    if let some p := prev then
+      for ext in exts do env := ext.pushScope env
+      if sc.currNamespace != p.currNamespace then
+        for ext in exts do env := ext.activateScoped env sc.currNamespace
+    for od in sc.openDecls do
+      if let .simple ns _ := od then
+        for ext in exts do env := ext.activateScoped env ns
+    prev := some sc
+  return env
 
 
 structure Args where
@@ -1167,6 +1284,11 @@ unsafe def main (argv : List String) : IO UInt32 := do
     installTermScope
   if lazyMin > 0 then installLazy input lazyMin
   initSearchPath (← findSysroot)
+  -- rolling parts: the parts are written beside the file's own compiled module and found from there
+  let rolling := (← IO.getEnv "FRUGAL_ROLL") == some "1" && args.olean.isSome
+  rollOn.set rolling
+  let root := moduleRoot (args.olean.getD ".") mainModule
+  if rolling then searchPathRef.modify (root :: ·)
   let inputCtx := Parser.mkInputContext input file
   let countFile := stateFile.addExtension "n"
   let mut links : Nat := 0
@@ -1176,8 +1298,34 @@ unsafe def main (argv : List String) : IO UInt32 := do
   let dropState : IO Unit := do
     for g in [1:links+2] do
       try IO.FS.removeFile (link stateFile g) catch _ => pure ()
-    for ext in ["n", "deps"] do
+    for ext in ["n", "deps", "cursor", "cursor.base"] do
       try IO.FS.removeFile (stateFile.addExtension ext) catch _ => pure ()
+  let cursorThere ← (cursorFile stateFile).pathExists
+  -- the header's imports and the options from the command line and the setup, as a fresh start makes them
+  let headerEnv (extra : Array Import) : IO (Option (Environment × Options × Parser.ModuleParserState)) := do
+    let mut opts : Options := {}
+    for d in args.defs do
+      opts ← setOpt opts d
+    let (header, parserState, messages) ← Parser.parseHeader inputCtx
+    let hdr : HeaderSyntax := header
+    let (env, messages) ← match setup? with
+      | some setup => do
+        setup.dynlibs.forM Lean.loadDynlib
+        opts := opts.mergeBy (fun _ _ hOpt => hOpt) setup.options.toOptions
+        Elab.processHeaderCore (leakEnv := true) (HeaderSyntax.startPos hdr) (setup.imports?.getD (HeaderSyntax.imports hdr) ++ extra)
+          (strictOr setup.isModule (HeaderSyntax.isModule hdr)) opts messages inputCtx 0 setup.plugins setup.name setup.package? setup.importArts
+      | none =>
+        if extra.isEmpty then do
+          let (env, messages) ← processHeader header opts messages inputCtx
+          pure (env.setMainModule mainModule, messages)
+        else
+          Elab.processHeaderCore (leakEnv := true) (HeaderSyntax.startPos hdr) (HeaderSyntax.imports hdr ++ extra)
+            (HeaderSyntax.isModule hdr) opts messages inputCtx (mainModule := mainModule)
+    for msg in messages.toList do
+      IO.eprint (← msg.toString)
+    if messages.hasErrors then return none
+    return some (env, opts, parserState)
+  let mut parts : Nat := 0
   let (start, earlier, readBack) : Saved × Array CompactedRegion × Nat ←
     if links > 0 then
       try load stateFile links
@@ -1186,24 +1334,33 @@ unsafe def main (argv : List String) : IO UInt32 := do
         IO.eprintln s!"frugal: {ex}; the saved state is dropped, starting again"
         dropState
         return 75
+    else if rolling && cursorThere then do
+      -- carry on a file written as parts: load the file's imports and every part so far, then the cursor
+      let n := (← IO.FS.readFile (stateFile.addExtension "parts")).trimAscii.toString.toNat!
+      let extra := (Array.range n).map fun i => ({ module := partName mainModule (i + 1) } : Import)
+      let some (env, opts, _) ← headerEnv extra | return 1
+      let c ← try loadCursor stateFile env.header.regions
+        catch ex => do
+          -- a cursor that cannot be read costs the parts too: start again from nothing rather than fail
+          IO.eprintln s!"frugal: {ex}; the cursor and parts are dropped, starting again"
+          dropState
+          try IO.FS.removeFile (stateFile.addExtension "parts") catch _ => pure ()
+          return 75
+      if c.source != hash input then
+        IO.eprintln "frugal: the parts belong to another text of this file; dropped, starting again"
+        dropState
+        try IO.FS.removeFile (stateFile.addExtension "parts") catch _ => pure ()
+        return 75
+      parts := c.parts
+      let env ← replayScopes env c.scopes
+      let cmdState := { Command.mkState env {} opts with
+        scopes := c.scopes, usedQuotCtxts := c.usedQuotCtxts, nextMacroScope := c.nextMacroScope,
+        maxRecDepth := c.maxRecDepth, ngen := c.ngen, auxDeclNGen := c.auxDeclNGen, infoState := { enabled := false } }
+      IO.eprintln s!"frugal: carried on from part {c.parts}, {c.done} commands done before"
+      pure ({ cmdState, parserState := c.parserState, done := c.done, errors := c.errors, initModIdxs := getRegularInitAttrModIdxs env,
+              source := c.source, nextCut := c.nextCut, redone := c.redone, finished := c.finished, localDepth := c.localDepth }, #[], 0)
     else do
-      let mut opts : Options := {}
-      for d in args.defs do
-        opts ← setOpt opts d
-      let (header, parserState, messages) ← Parser.parseHeader inputCtx
-      let hdr : HeaderSyntax := header
-      let (env, messages) ← match setup? with
-        | some setup => do
-          setup.dynlibs.forM Lean.loadDynlib
-          opts := opts.mergeBy (fun _ _ hOpt => hOpt) setup.options.toOptions
-          Elab.processHeaderCore (leakEnv := true) (HeaderSyntax.startPos hdr) (setup.imports?.getD (HeaderSyntax.imports hdr))
-            (strictOr setup.isModule (HeaderSyntax.isModule hdr)) opts messages inputCtx 0 setup.plugins setup.name setup.package? setup.importArts
-        | none => do
-          let (env, messages) ← processHeader header opts messages inputCtx
-          pure (env.setMainModule mainModule, messages)
-      for msg in messages.toList do
-        IO.eprint (← msg.toString)
-      if messages.hasErrors then return 1
+      let some (env, opts, parserState) ← headerEnv #[] | return 1
       let cmdState := { Command.mkState env {} opts with infoState := { enabled := false } }
       pure ({ cmdState, parserState, done := 0, initModIdxs := getRegularInitAttrModIdxs env, source := hash input }, #[], 0)
   links := readBack
@@ -1213,17 +1370,34 @@ unsafe def main (argv : List String) : IO UInt32 := do
     dropState
     return 75
   cutNext.set start.nextCut
-  let d0 : Drive := { n := start.done, errors := start.errors, finished := start.finished, values := start.values, pending := start.pending, redone := start.redone }
+  let d0 : Drive := { n := start.done, errors := start.errors, finished := start.finished, values := start.values, pending := start.pending, redone := start.redone, localDepth := start.localDepth }
   let ((finished, d), st) ← ((drive cfg).run d0).run { inputCtx }
     |>.run { commandState := start.cmdState, parserState := start.parserState, cmdPos := start.parserState.pos }
   let (n, errors) := (d.n, d.errors)
   let cutNote := if d.values.isEmpty && d.pending.isNone && d.redone == 0 then "" else
     s!", {d.values.size} pieces done" ++ (match d.pending with | some pd => s!", {pd.queue.size} waiting" | none => "") ++
     (if d.redone > 0 then s!", {d.redone} declaration(s) compiled again without cuts" else "")
+  if !finished && rolling && links == 0 && d.pending.isNone && d.localDepth.isNone then
+    -- write what this process made as the next part, then a cursor to carry on from
+    let k := parts + 1
+    let env := st.commandState.env
+    let pname := partName mainModule k
+    let ppath := modToFilePath root pname "olean"
+    if let some dir := ppath.parent then IO.FS.createDirAll dir
+    writeModuleWith (env.setMainModule pname) ppath d.values
+    let cs := st.commandState
+    saveCursor stateFile k env.header.regions {
+      scopes := cs.scopes, usedQuotCtxts := cs.usedQuotCtxts, nextMacroScope := cs.nextMacroScope,
+      maxRecDepth := cs.maxRecDepth, ngen := cs.ngen, auxDeclNGen := cs.auxDeclNGen,
+      parserState := st.parserState, done := n, errors, parts := k, source := hash input,
+      nextCut := (← cutNext.get), redone := d.redone, finished := d.finished, localDepth := d.localDepth }
+    IO.FS.writeFile (stateFile.addExtension "parts") (toString k)
+    IO.eprintln s!"frugal: paused after {n} commands, part {k} written ({(← ppath.metadata).byteSize / 1048576} MB){cutNote}"
+    return 75
   if !finished then
     save stateFile (links + 1) earlier { start with
       cmdState := st.commandState, parserState := st.parserState, done := n, errors,
-      values := d.values, pending := d.pending, nextCut := (← cutNext.get), finished := d.finished, redone := d.redone }
+      values := d.values, pending := d.pending, nextCut := (← cutNext.get), finished := d.finished, redone := d.redone, localDepth := d.localDepth }
     IO.eprintln s!"frugal: paused after {n} commands{cutNote}"
     return 75
   let (scopes, thms, undone) ← termStats.get
@@ -1236,6 +1410,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
   IO.eprintln s!"frugal: finished, {n} commands, {links + 1} process(es){cutNote}"
   if errors then
     dropState
+    try IO.FS.removeFile (stateFile.addExtension "parts") catch _ => pure ()
     return 1
   let env := st.commandState.env
   if let some olean := args.olean then
@@ -1247,4 +1422,6 @@ unsafe def main (argv : List String) : IO UInt32 := do
     let data ← Compiler.LCNF.emitC mainModule |>.toIO' { fileName := file, fileMap := default } { env }
     IO.FS.writeFile c data
   dropState
+  try IO.FS.removeFile (stateFile.addExtension "parts") catch _ => pure ()
+  if parts > 0 then IO.eprintln s!"frugal: the module imports its {parts} part(s), M._frugal.p000001 .. p{parts}"
   return 0

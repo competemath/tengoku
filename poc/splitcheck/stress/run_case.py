@@ -144,9 +144,19 @@ if "-o" not in args or not any(a.endswith(".lean") for a in args):
     os.execv(REAL, [REAL] + args)
 frugal = os.environ.get("FRUGAL_BIN")
 if frugal:
-    rc = 75
+    # one fresh process after another while it asks to be started again (75); each one's peak memory and how it
+    # ended go to $FRUGAL_PROCS_LOG, one JSON line per process (the scaling ladder reads them: flat or not)
+    import json, time
+    rc, log = 75, os.environ.get("FRUGAL_PROCS_LOG")
     while rc == 75:
-        rc = subprocess.call([frugal] + args)
+        t = time.time()
+        p = subprocess.Popen([frugal] + args)
+        _, status, ru = os.wait4(p.pid, 0)
+        rc = os.waitstatus_to_exitcode(status)
+        if log:
+            with open(log, "a") as f:
+                f.write(json.dumps({"out": args[args.index("-o") + 1], "rc": rc, "seconds": round(time.time() - t, 1),
+                                    "peak_mb": ru.ru_maxrss // (1 << 20 if sys.platform == "darwin" else 1 << 10)}) + "\\n")
     sys.exit(rc)
 out, ilean, i = [], None, 0
 while i < len(args):
@@ -215,6 +225,21 @@ def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None, cgroup=None):
     if guarded["killed"]:
         rec["first_errors"] = [f"memguard: stopped, {guarded.get('killed_why')}"] + rec["first_errors"][:3]
     return (p.returncode == 0 and not timed_out and not guarded["killed"]), rec, out
+
+
+def frugal_summary(result, work, proj):
+    """What the frugal front end's processes cost, for the scaling ladder: how many, the peak memory of the first,
+    the largest and the last, and the parts a long file was written as (number, total size, largest)."""
+    log = os.path.join(work, "frugal-procs.jsonl")
+    procs = [json.loads(line) for line in open(log)] if os.path.exists(log) else []
+    lib = os.path.join(proj, ".lake", "build", "lib", "lean")
+    parts = [os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(lib) if os.sep + "_frugal" in d for f in fs if f.endswith(".olean")]
+    if procs or parts:
+        peaks = [p["peak_mb"] for p in procs]
+        result["frugal"] = {"processes": len(procs), "peak_mb_first": peaks[0] if peaks else None,
+                            "peak_mb_max": max(peaks) if peaks else None, "peak_mb_last": peaks[-1] if peaks else None,
+                            "peak_mb_by_tenth": peaks[:: max(1, len(peaks) // 10)],
+                            "parts": len(parts), "parts_mb": round(sum(parts) / 2**20, 1), "largest_part_mb": round(max(parts) / 2**20, 1) if parts else 0}
 
 
 def second_kernel(result, proj, lake, lake_env, args, left):
@@ -723,7 +748,9 @@ def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False
     trusted, only its statements are compared). Returns (ok, compiled_by, lean_kernel_skipped, lake, lake_env)."""
     lake, lake_env = lean_shim(work, proj)
     frugal = os.environ.get("FRUGAL_BIN")
-    with_frugal = dict(lake_env, FRUGAL_BIN=frugal, FRUGAL_MAX_MB=os.environ.get("FRUGAL_MAX_MB", "2500")) if frugal else lake_env
+    # FRUGAL_ROLL: a long file is written as a chain of small compiled modules as it goes (DESIGN-cannon.md 2.1)
+    with_frugal = dict(lake_env, FRUGAL_BIN=frugal, FRUGAL_MAX_MB=os.environ.get("FRUGAL_MAX_MB", "2500"),
+                       FRUGAL_ROLL=os.environ.get("FRUGAL_ROLL", "1"), FRUGAL_PROCS_LOG=os.path.join(work, "frugal-procs.jsonl")) if frugal else lake_env
     without = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}
     rungs = [("frugal" if frugal else "stock", with_frugal, False, 0), ("kernel_off", with_frugal, True, 0)]
     if frugal:
@@ -1214,7 +1241,9 @@ def main():
     #      stage()) is what keeps the runner alive: it adds disk as memory while it can, then stops the rung.
     lake, lake_env = lean_shim(work, proj)
     frugal = os.environ.get("FRUGAL_BIN")
-    with_frugal = dict(lake_env, FRUGAL_BIN=frugal, FRUGAL_MAX_MB=os.environ.get("FRUGAL_MAX_MB", "2500")) if frugal else lake_env
+    # FRUGAL_ROLL: a long file is written as a chain of small compiled modules as it goes (DESIGN-cannon.md 2.1)
+    with_frugal = dict(lake_env, FRUGAL_BIN=frugal, FRUGAL_MAX_MB=os.environ.get("FRUGAL_MAX_MB", "2500"),
+                       FRUGAL_ROLL=os.environ.get("FRUGAL_ROLL", "1"), FRUGAL_PROCS_LOG=os.path.join(work, "frugal-procs.jsonl")) if frugal else lake_env
     without = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}
     result["editor_index_skipped"] = True
 
@@ -1246,6 +1275,7 @@ def main():
             break
         result["stages"]["compile_" + name] = rec
     result["stages"]["compile"] = rec
+    frugal_summary(result, work, proj)
     if not ok:
         finish("compile")
 

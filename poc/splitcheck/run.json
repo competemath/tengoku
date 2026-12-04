@@ -4,7 +4,9 @@
     "shapes": [],
     "levels": [],
     "cases": [
-      "bigproof:10000000",
+      "bigfile:10000",
+      "bigfile:100000",
+      "bigfile:1000000",
       "bigfile:10000000"
     ],
     "experiments": [],
