@@ -151,7 +151,7 @@ jobs:
           # a case is `shape:size`, or `shape:size:FRUGAL_X=v,FRUGAL_Y=w` for a variant of the same case side by side
           # with the plain one in one run (an A/B comparison on the same commit); only FRUGAL_ switches are taken
           IFS=: read -r SHAPE SIZE VARIANT <<< "$CASE"
-          for kv in ${VARIANT//,/ }; do case "$kv" in FRUGAL_[A-Z_]*=*) export "$kv"; echo "variant: $kv" ;; esac; done
+          for kv in ${VARIANT//,/ }; do case "$kv" in FRUGAL_[A-Z_]*=*|SAMPLE_STACKS=*) export "$kv"; echo "variant: $kv" ;; esac; done
           df -h / /mnt 2>/dev/null | cat
           # the same routes as an ordinary stress job: the stepper for automatic routing (run_case.py
           # stepper_route_wanted), v2 of it by default
@@ -169,11 +169,23 @@ jobs:
             done
           ) &
           heartbeat=$!
+          # SAMPLE_STACKS=1 (a case variant): where the time goes, one call stack a minute of the busiest compiler or
+          # checker process (stacks.py); stops 15 min before the freeze, because CRIU attaches to the same processes
+          sampler=
+          if [ "${SAMPLE_STACKS:-0}" = 1 ]; then
+            sudo apt-get install -y -qq --no-install-recommends gdb >/dev/null 2>&1 || true
+            python3 "$R/poc/stacks.py" sample --out "$RUNNER_TEMP/stacks.txt" --every 60 --stop-at "$(( $(date +%s) + LEG_SECONDS - 900 ))" &
+            sampler=$!
+          fi
           if [ "$STATUS" = new ]; then
             python3 "$R/poc/relay.py" start --state "$R" --criu "$R/criu-bin/criu" --leg-seconds "$LEG_SECONDS" --cwd "$R" -- \
               python3 "$R/poc/stress/run_case.py" --shape "$SHAPE" --size "$SIZE" --work "$R/case" --exporter "$R/olean-export/.lake/build/bin/lean4export" --mem-cap-gb "$MEMCAP" --budget-minutes 30000
           else
             python3 "$R/poc/relay.py" resume --state "$R" --criu "$R/criu-bin/criu" --leg-seconds "$LEG_SECONDS" --cross "$CROSS" --avoid-dir "$RUNNER_TEMP/avoid-seen"
+          fi
+          if [ -n "$sampler" ]; then
+            kill "$sampler" 2>/dev/null || true
+            { echo "#### Where the time went (call stacks, one a minute)"; echo '```'; python3 "$R/poc/stacks.py" report "$RUNNER_TEMP/stacks.txt"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           if [ -f "$R/crossing_failed.json" ]; then
             # carried on by another kind of processor, and it did not work: this leg's state is thrown away,

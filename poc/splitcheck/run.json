@@ -3,12 +3,10 @@
   "stress": {
     "shapes": [],
     "levels": [],
-    "cases": [
-      "bigproof:1000000"
-    ],
+    "cases": [],
     "experiments": [
-      "bigproof:1000000:FRUGAL_PRUNE=0",
-      "bigproof:1000000:FRUGAL_ROLL=0,FRUGAL_PRUNE=0"
+      "bigproof:1000000:SAMPLE_STACKS=1",
+      "bigproof:1000000:FRUGAL_PRUNE=0,SAMPLE_STACKS=1"
     ],
     "stepper_rung": false,
     "stepper_mode": "emit"
@@ -68,7 +66,7 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
     }
   },
-  "note": "where bigproof 1e6's compile doubled since 12-03 (about 1,500 s to 2,600-3,040 s): plain, without pruning, without rolling and pruning (both arrived 12-04)",
+  "note": "where pruned windows lose a third of bigproof 1e6's compile time: call stacks sampled once a minute, pruned and not",
   "frugal": {
     "cases": [],
     "max_mb": 2500
