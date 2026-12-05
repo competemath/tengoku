@@ -14,10 +14,12 @@ record's `source_url` and credit are required; the gate refuses a record whose s
   libraries alike. A source is added, with its licence, in the same tooling pull request as the first record from it,
   and before an intake library ships. A copyleft licence is not accepted.
 - **Per registration:** in that same pull request, a source under a licence other than Apache-2.0 gets a row with its
-  copyright line in `LICENSE-THIRD-PARTY.md` section 2, and a source whose repository has a NOTICE file at the registered
-  commit has it reproduced in `NOTICE`. `python3 scripts/check_notices.py` checks all three (`--upstream` reads the
-  NOTICE files on GitHub). It is not yet a gate step: the 2026-12-05 review found 46 copyright lines, 19 NOTICE files and
-  3 intake libraries' licences missing, all added then.
+  copyright line in `LICENSE-THIRD-PARTY.md` section 2, and a source whose repository has a NOTICE file at the
+  registered commit has it reproduced in `NOTICE`. The `notices` job of the PR gate (`scripts/ci/notices_check.py`)
+  checks all three for what each pull request adds, and refuses a pull request that takes a reproduction out while its
+  source is still registered; `python3 scripts/check_notices.py` checks the whole tree (`--upstream` reads the NOTICE
+  files on GitHub). The 2026-12-05 review found 46 copyright lines, 19 NOTICE files and 3 intake libraries' licences
+  missing, all added then.
 - **Per record:** each record names its origin in `source_url` and its credit; a record and the module generated from it
   stay under that licence (`LICENSE-THIRD-PARTY.md` sections 1-3).
 - **Gate checks:** the credit check and the secrets scans run on every pull request. The allow-list of sources and the

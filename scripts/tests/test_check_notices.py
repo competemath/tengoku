@@ -82,12 +82,13 @@ class Licences(unittest.TestCase):
     def test_a_shipped_library_with_no_licence_is_reported(self):
         self.ship("new", "Owner/New")
         self.assertEqual(
-            cn.unlicensed(REGISTRY, self.intake), ["owner/new is shipped but has no licence in schemas/sources.json `licences`"]
+            cn.unlicensed(REGISTRY, cn.first_lines(self.intake)),
+            ["owner/new is shipped but has no licence in schemas/sources.json `licences`"],
         )
 
     def test_shipped_libraries_with_a_licence_are_not(self):
         self.ship("listed", "Owner/Listed")  # an intake library, case aside the same repository
-        self.assertEqual(cn.unlicensed(REGISTRY, self.intake), [])  # owner/apache, a corpus, has one too
+        self.assertEqual(cn.unlicensed(REGISTRY, cn.first_lines(self.intake)), [])  # owner/apache, a corpus, has one too
 
     def test_the_repository_itself_is_in_step(self):
         registry = json.loads((ROOT / "schemas/sources.json").read_text(encoding="utf-8"))
@@ -106,7 +107,7 @@ class Notices(unittest.TestCase):
         (self.intake / "lib").mkdir()
         record = {"source_url": "https://github.com/Owner/Unlisted/blob/" + "d" * 40 + "/A/B.lean#L3"}
         (self.intake / "lib" / "manifest.jsonl").write_text(json.dumps(record) + "\n", encoding="utf-8")
-        got = dict(cn.targets(REGISTRY, self.intake))
+        got = dict(cn.targets(REGISTRY, cn.first_lines(self.intake)))
         self.assertEqual(got["owner/unlisted"], "d" * 40)
         self.assertEqual(got["owner/apache"], "c" * 40)
         self.assertIsNone(got["owner/listed"])
@@ -118,7 +119,7 @@ class Notices(unittest.TestCase):
             asked[s] = commit
             return None if s == "owner/bsd" else (["NOTICE", "LICENSE"] if s == "owner/apache" else ["LICENSE"])
 
-        found, unreadable = cn.upstream(REGISTRY, list_root, self.intake)
+        found, unreadable = cn.upstream(REGISTRY, list_root, cn.first_lines(self.intake))
         self.assertEqual(asked["owner/apache"], "c" * 40)
         self.assertIsNone(asked["owner/listed"])
         self.assertEqual(found, {"owner/apache": ["NOTICE"]})
@@ -133,9 +134,21 @@ class Notices(unittest.TestCase):
         found, _ = cn.upstream(
             {"licences": {"https://github.com/o/r": "MIT"}, "corpora": {}},
             lambda s, c: ["NOTICE.md", "NOTICES", "notice", "NOTICEBOARD.lean", "NOTICE.extra.yml", "LICENSE"],
-            self.intake,
+            [],
         )
         self.assertEqual(found, {"o/r": ["NOTICE.md", "notice"]})
+
+    def test_a_manifest_that_is_not_a_pin_is_ignored(self):
+        good = json.dumps({"source_url": "https://github.com/O/R/blob/" + "a" * 40 + "/X.lean"})
+        self.assertEqual(cn.pin(good), ("o/r", "a" * 40))
+        for bad in (
+            "",
+            "[1]",
+            "{",
+            json.dumps({"source_url": 5}),
+            json.dumps({"source_url": "https://github.com/o/r?x/blob/" + "a" * 40 + "/X"}),
+        ):
+            self.assertIsNone(cn.pin(bad), bad)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,6 @@ Last reviewed 2026-12-05 against the texts of both specifications. 5230 = ISO/IE
 | Competence | 5230 3.1.2, 18974 4.1.2 | the competence each role needs is not written down; only security competence is self-assessed, licence competence is not |
 | Funding and staffing | 5230 3.2.2, 18974 4.2.2 | none: one volunteer maintainer; see [program.md](program.md#staffing-and-funding) |
 | Independent legal or security adviser | 5230 3.2.2.3, 18974 4.2.2 | none identified |
-| Notices kept in step with the registry | 5230 3.4.1 | `scripts/check_notices.py` finds a missing licence, copyright line or NOTICE file, but runs only by hand, not in the PR gate. The 2026-12-05 review found 46 MIT copyright lines, 19 upstream NOTICE files and 3 intake libraries' licences missing; all were added then |
 | Notices in every release | 5230 3.4.1 | the dataset release `v1.0.0` carries no licence files, and the source archive `release.yml` would build leaves out `NOTICE` |
 | Archive of what was shipped | 5230 3.4.1.2 | no retention period: only the newest five nightly caches are kept |
 | Contributions to other projects | 5230 3.5.1 | no policy |

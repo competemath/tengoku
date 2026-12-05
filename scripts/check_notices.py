@@ -28,7 +28,7 @@ from typing import Callable
 ROOT = Path(__file__).resolve().parent.parent
 # The heading in LICENSE-THIRD-PARTY.md section 5 that holds each licence's text.
 TEXTS = {"MIT": "### MIT", "BSD-3-Clause": "### BSD 3-Clause"}
-GITHUB = re.compile(r"^https://github\.com/([^/]+/[^/]+?)(?:\.git)?/?$", re.I)
+GITHUB = re.compile(r"^https://github\.com/([\w.-]+/[\w.-]+?)(?:\.git)?/?$", re.I)
 
 
 def slug(url: str) -> str | None:
@@ -58,32 +58,54 @@ def missing_rows(registry: dict, third_party: str) -> list[str]:
     return out
 
 
-BLOB = re.compile(r"^https://github\.com/([^/]+/[^/]+)/blob/([0-9a-f]{40})/", re.I)
+BLOB = re.compile(r"^https://github\.com/([\w.-]+/[\w.-]+)/blob/([0-9a-f]{40})/", re.I)
+INTAKE = ROOT / "data/intake"
 
 
-def targets(registry: dict, intake: Path = ROOT / "data/intake") -> list[tuple[str, str | None]]:
-    """Every (repository, commit) Tengoku takes from: each corpus at its pinned commit, each intake library at the commit
-    its manifest's first record names, and any other registered repository at its default branch (commit None)."""
-    pinned: set[tuple[str, str]] = set()
-    for corpus in registry["corpora"].values():
-        s = slug(corpus["repo"])
-        if s and corpus.get("commit"):
-            pinned.add((s, corpus["commit"]))
+def pin(first_line: str) -> tuple[str, str] | None:
+    """The (repository, commit) an intake manifest pins: its first record's `source_url`. None for anything else."""
+    try:
+        url = json.loads(first_line).get("source_url") if first_line.strip() else None
+    except (ValueError, AttributeError):
+        return None
+    m = BLOB.match(url) if isinstance(url, str) else None
+    return (m.group(1).lower(), m.group(2).lower()) if m else None
+
+
+def first_lines(intake: Path = INTAKE) -> list[str]:
+    """The first line of every intake manifest under `intake` (data/intake/<library>/manifest.jsonl)."""
+    out = []
     for manifest in sorted(intake.glob("*/manifest.jsonl")):
         with manifest.open(encoding="utf-8") as f:
-            first = f.readline()
-        m = BLOB.match(json.loads(first).get("source_url", "")) if first.strip() else None
-        if m:
-            pinned.add((m.group(1).lower(), m.group(2)))
-    seen = {s for s, _ in pinned}
+            out.append(f.readline())
+    return out
+
+
+def pinned(registry: dict, firsts: list[str] | None = None) -> set[tuple[str, str]]:
+    """Every (repository, commit) Tengoku ships from: each corpus at its pinned commit, and each intake library at the
+    commit its manifest pins (`firsts`: the manifests' first lines; every manifest under data/intake by default)."""
+    out: set[tuple[str, str]] = set()
+    for corpus in registry["corpora"].values():
+        s = slug(str(corpus.get("repo", "")))
+        if s and re.fullmatch(r"[0-9a-f]{40}", str(corpus.get("commit", ""))):
+            out.add((s, corpus["commit"]))
+    out |= {p for p in map(pin, first_lines() if firsts is None else firsts) if p}
+    return out
+
+
+def targets(registry: dict, firsts: list[str] | None = None) -> list[tuple[str, str | None]]:
+    """What to read upstream: every pinned (repository, commit), and any other registered repository at its default
+    branch (commit None)."""
+    pins = pinned(registry, firsts)
+    seen = {s for s, _ in pins}
     rest = {s for s in map(slug, registry["licences"]) if s and s not in seen}
-    return sorted(pinned) + [(s, None) for s in sorted(rest)]
+    return sorted(pins) + [(s, None) for s in sorted(rest)]
 
 
-def unlicensed(registry: dict, intake: Path = ROOT / "data/intake") -> list[str]:
+def unlicensed(registry: dict, firsts: list[str] | None = None) -> list[str]:
     """Repositories Tengoku ships from, at a pinned commit, that have no licence in schemas/sources.json."""
     known = {slug(url) for url in registry["licences"]}
-    shipped = sorted({s for s, commit in targets(registry, intake) if commit and s not in known})
+    shipped = sorted({s for s, _ in pinned(registry, firsts) if s not in known})
     return [f"{s} is shipped but has no licence in schemas/sources.json `licences`" for s in shipped]
 
 
@@ -105,19 +127,24 @@ def gh_root(s: str, commit: str | None) -> list[str] | None:
     return r.stdout.split() if r.returncode == 0 else None
 
 
+def is_notice(name: str) -> bool:
+    """A NOTICE file, as Apache-2.0 section 4(d) means it: NOTICE, or NOTICE.md/.txt/.rst (NOTICES or NOTICE.extra.yml are not)."""
+    return re.fullmatch(r"(?i)notice(\.(md|txt|rst))?", name) is not None
+
+
 def upstream(
-    registry: dict, list_root: Callable[[str, str | None], list[str] | None] = gh_root, intake: Path = ROOT / "data/intake"
+    registry: dict, list_root: Callable[[str, str | None], list[str] | None] = gh_root, firsts: list[str] | None = None
 ) -> tuple[dict[str, list[str]], list[str]]:
     """The NOTICE files of every version Tengoku takes from, by repository, and the versions that could not be read."""
     found: dict[str, list[str]] = {}
     unreadable = []
-    for s, commit in targets(registry, intake):
+    for s, commit in targets(registry, firsts):
         names = list_root(s, commit)
         if names is None:
             unreadable.append(f"{s}: not readable on GitHub{' at ' + commit if commit else ''}; its notices cannot be checked")
             continue
         for n in names:
-            if re.fullmatch(r"(?i)notice(\.(md|txt|rst))?", n) and n not in found.setdefault(s, []):
+            if is_notice(n) and n not in found.setdefault(s, []):
                 found[s].append(n)
     return {s: names for s, names in found.items() if names}, unreadable
 
