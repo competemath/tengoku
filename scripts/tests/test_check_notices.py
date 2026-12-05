@@ -5,11 +5,16 @@ registered repositories' NOTICE files were not reproduced in NOTICE, and 3 intak
 schemas/sources.json, because nothing compared the three with what Tengoku ships.
 """
 
+import contextlib
 import importlib.util
+import io
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location("check_notices", Path(__file__).resolve().parents[1] / "check_notices.py")
 cn = importlib.util.module_from_spec(SPEC)
@@ -149,6 +154,53 @@ class Notices(unittest.TestCase):
             json.dumps({"source_url": "https://github.com/o/r?x/blob/" + "a" * 40 + "/X"}),
         ):
             self.assertIsNone(cn.pin(bad), bad)
+
+    def test_a_corpus_without_a_full_commit_is_not_a_pin(self):
+        registry = {"licences": {}, "corpora": {"x": {"repo": "https://github.com/o/r", "commit": "main", "roots": ["X"]}}}
+        self.assertEqual(cn.pinned(registry, []), set())
+
+
+class Command(unittest.TestCase):
+    """main(): what `python3 scripts/check_notices.py [--upstream]` prints and returns."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "schemas").mkdir()
+        (self.root / "LICENSE-THIRD-PARTY.md").write_text(THIRD_PARTY, encoding="utf-8")
+        (self.root / "NOTICE").write_text("Tengoku\n", encoding="utf-8")
+        self.addCleanup(self.tmp.cleanup)
+
+    def run_main(self, registry, argv, upstream=None):
+        (self.root / "schemas/sources.json").write_text(json.dumps(registry), encoding="utf-8")
+        with mock.patch.object(cn, "ROOT", self.root), mock.patch.object(cn, "first_lines", lambda *a, **k: []):
+            with mock.patch.object(cn, "upstream", upstream or (lambda registry: ({}, []))):
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    rc = cn.main(argv)
+        return rc, out.getvalue()
+
+    def test_a_tree_in_step_passes(self):
+        listed = {"licences": {"https://github.com/owner/listed": "MIT"}, "corpora": {}}
+        rc, out = self.run_main(listed, [])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("in step with the registry", out)
+
+    def test_what_is_missing_is_listed_and_fails(self):
+        rc, out = self.run_main(REGISTRY, [])
+        self.assertEqual(rc, 1, out)
+        self.assertIn("owner/unlisted", out)
+        self.assertIn("missing", out)
+
+    def test_upstream_adds_the_notice_files_and_the_unreadable_repositories(self):
+        listed = {"licences": {"https://github.com/owner/listed": "MIT"}, "corpora": {}}
+        rc, out = self.run_main(listed, ["--upstream"], lambda registry: ({"owner/listed": ["NOTICE"]}, ["owner/gone: not readable"]))
+        self.assertEqual(rc, 1, out)
+        self.assertIn("warning: owner/gone: not readable", out)
+        self.assertIn("owner/listed: NOTICE is not reproduced in NOTICE", out)
+
+    def test_the_command_passes_on_the_repository(self):
+        done = subprocess.run([sys.executable, str(ROOT / "scripts/check_notices.py")], capture_output=True, text=True, check=False)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
 
 if __name__ == "__main__":
