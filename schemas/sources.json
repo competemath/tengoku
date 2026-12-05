@@ -671,7 +671,10 @@
     "https://github.com/qkkqk1234/jsp-000907-lean": "Apache-2.0",
     "https://github.com/Riflonnade/RandomSetTheory": "Apache-2.0",
     "https://github.com/urdvr/superpermutations-hunter": "Apache-2.0",
-    "https://github.com/jimpeebles/rainich-kaluza-reconstruction": "MIT"
+    "https://github.com/jimpeebles/rainich-kaluza-reconstruction": "MIT",
+    "https://github.com/innerlightr-wq/eoc-lean-verification": "Apache-2.0",
+    "https://github.com/savarin/lean-spectral-theory": "Apache-2.0",
+    "https://github.com/TJC-LP/goemans": "MIT"
   },
   "corpora": {
     "equational-theories": {
