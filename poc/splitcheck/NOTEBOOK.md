@@ -231,12 +231,28 @@ of elaborating a term. So memory must not grow with the command.
 - Elaborating a piece on its own can differ from elaborating it in place (expected type, coercions, numerals). Then
   the piece fails or its statement does not match: rejected, never accepted wrongly.
 
+**Two tiers of statement, only the second needs the trust change (12-05 evening).**
+- What costs memory and time is elaborating the statement (pending holes, instance searches, info), not the finished
+  statement: about 2.5 KB a leaf while elaborating against a few hundred bytes a leaf once finished and shared.
+- Tier 1, the finished statement fits one machine: elaborate it in pieces (`_stmt_k`), then declare the theorem with
+  the pieces put back (each `_stmt_k` replaced by its value, sharing kept, linear). The statement is then exactly
+  the original: the join compares it as today, no bookkeeper change. The proof was elaborated against the pieces; the
+  checker unfolds them where needed (they are ordinary definitions it has checked). Extra names `_stmt_k` are
+  auxiliary, like `_term_k`.
+- Tier 2, the finished statement itself exceeds one machine (the 5 GB theorem): no single process can even hold
+  what the checker would receive, so "definitions as pointers" is the only way, and it is the trust change above.
+- Bare numbers are a time trap that pieces also cure. `i = i` with no type: Lean picks the default type (Nat) one
+  hole at a time and re-tries every other pending instance after each, so time grows with the square of the count
+  (stock Lean, Mac: 300 leaves 7 s, 600 28 s, 1,000 84 s; 100,000 would be about 10 days). Elaborated in pieces of
+  k leaves, each piece costs k², the whole n·k: linear. Annotated numbers `(i : Nat)` do not have it.
+
 **Order of work.**
 1. Find why a leaf of statement costs 2.5 KB (several times its terms). This is a constant factor, but it decides
    whether bigproof 1e7 needs statement pieces at all.
 2. Proof pieces written out, with the abandon-and-rewrite loop (no trust change).
 3. Statement pieces, plus the comparison with definitions expanded (trust change, fully ready before asking).
 4. Grid shapes beyond today's: a statement of 1e8 parts, a flat literal of 1e8 elements.
+5. A grid shape of untyped numbers (`i = i`, 1e5 leaves): the time trap, a 10-day command in stock Lean.
 
 ## 7. Side track: PR 1030 on the newer checker
 
