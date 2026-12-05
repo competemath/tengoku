@@ -12,7 +12,8 @@ machine, exactly where they stopped. The programs are not changed and do not kno
     relay.py disk-make   --state DIR --image FILE                    a new disk for the job, mounted at DIR
     relay.py disk-pack   --state DIR --image FILE --archive OUT     unmount it and pack it to travel
     relay.py disk-unpack --state DIR --image FILE --archive IN      unpack it and mount it at DIR again
-    relay.py selftest-move --criu BIN --work SCRATCH                 a frozen SQLite writer survives the move
+    relay.py selftest-move --criu BIN --work SCRATCH                 a frozen SQLite writer survives the move, and
+                                                                     a job busy starting processes can be frozen
 
 Runners do not all have the same processor, and a job frozen on one kind cannot simply be thawed on another:
 the saved processor state has another layout, and code that chose its fast paths for the first processor may
@@ -57,6 +58,7 @@ import subprocess
 import sys
 import time
 
+FREEZE_TRIES = 10  # a refused freeze is tried again this many times in all, 3 s apart (see Job.watch)
 HIGH_PID = 400000  # the job's processes get numbers no fresh machine is using, so they can have them back
 NEUTRAL = "glibc.cpu.hwcaps=-AVX512F,-AVX512VL,-AVX512BW,-AVX512DQ,-AVX512CD,-AVX512_VBMI,-AVX512_VBMI2,-RTM,-HLE,-AMX_TILE,-AMX_INT8,-AMX_BF16,-APX_F,-GFNI,-VAES,-VPCLMULQDQ,-SHA:glibc.cpu.x86_shstk=off"
 
@@ -449,18 +451,37 @@ class Job:
                 leg["outcome"] = "lost"
                 return self.finish_leg(leg, "lost")
             os.makedirs(self.img)
-            leg["host_files"] = carry_host_files(pids, self.dir, os.path.join(self.img, "hostfiles"))
             leg["unfenced"] = self.unfence()
-            t = time.time()
-            r = sh(["sudo", self.criu, "dump", "-t", str(pid), "-D", self.img, "-o", "dump.log", "-v2", "--manage-cgroups=ignore", "--cpu-cap=cpu", "--ghost-limit", str(1 << 30), "--file-locks", "--timeout", "3600"])
-            leg["freeze_seconds"] = round(time.time() - t, 1)
-            if r.returncode == 0:
-                leg["ran_seconds"] = round(t - start, 1)
-                leg["image_bytes"] = dir_bytes(self.img)
-                leg["outcome"] = "paused"
-                return self.finish_leg(leg, "paused")
+            # A refusal is often a passing state of a busy job, not of the job as such: 12-05 (run 47499831428) a
+            # freeze was refused because one of the job's processes had just ended and was not yet collected
+            # ("Zombies with threads are not supported"), a moment of milliseconds in a job that starts thousands
+            # of short processes. A failed dump leaves the job running as it was, so it is simply tried again, a
+            # few seconds apart, before the job is given its last stretch (and, at worst, lost with hours of work).
+            leg["freeze_attempts"] = []
+            for attempt in range(FREEZE_TRIES):
+                if attempt:
+                    time.sleep(3)
+                    if ended():
+                        break
+                    for x in os.listdir(self.img):  # what the failed try wrote; the carried host files stay
+                        if x != "hostfiles":
+                            sh(["sudo", "rm", "-rf", os.path.join(self.img, x)])
+                # the job's mapped host files, taken again on every try: processes come and go
+                leg["host_files"] = carry_host_files(tree(pid), self.dir, os.path.join(self.img, "hostfiles"))
+                t = time.time()
+                r = sh(["sudo", self.criu, "dump", "-t", str(pid), "-D", self.img, "-o", "dump.log", "-v2", "--manage-cgroups=ignore", "--cpu-cap=cpu", "--ghost-limit", str(1 << 30), "--file-locks", "--timeout", "3600"])
+                leg["freeze_seconds"] = round(time.time() - t, 1)
+                if r.returncode == 0:
+                    leg["ran_seconds"] = round(t - start, 1)
+                    leg["image_bytes"] = dir_bytes(self.img)
+                    leg["outcome"] = "paused"
+                    return self.finish_leg(leg, "paused")
+                err = (r.stderr[-300:] + "\n" + tail(os.path.join(self.img, "dump.log"))).strip()
+                leg["freeze_attempts"].append(err.splitlines()[-2][:200] if len(err.splitlines()) > 1 else err[:200])
+                if not alive():
+                    break
             # It could not be frozen. It is still running: say why, and give it a last stretch to end by itself.
-            leg["freeze_error"] = (r.stderr[-300:] + "\n" + tail(os.path.join(self.img, "dump.log"))).strip()
+            leg["freeze_error"] = err
             if alive():
                 self.fence(pid)
             grace_start = time.time()
@@ -602,6 +623,26 @@ sys.exit(0 if got == [n + 1, n] else 3)
 """
 
 
+CHURN = r"""
+import os, subprocess, sys, time
+# keeps starting short processes that each run a second thread and end at once, and collects them only now and
+# then, so at any moment some have ended and are not yet collected (the state a freeze was refused in, 12-05)
+d, n = sys.argv[1], int(sys.argv[2])
+kid = "import threading, time, os; threading.Thread(target=time.sleep, args=(5,), daemon=True).start(); time.sleep(0.01); os._exit(0)"
+done, live = 0, []
+while done < n:
+    live.append(subprocess.Popen([sys.executable, "-c", kid]))
+    time.sleep(0.02)
+    if len(live) >= 20:
+        time.sleep(0.3)
+        for p in live:
+            p.wait()
+        done += len(live)
+        live = []
+print("churn:", done)
+"""
+
+
 def selftest_move(criu, work, n=150, freeze_after=6):
     """A process writing to SQLite databases is frozen, its folder is moved off and back the way the legs move it,
     and it is thawed. Two ways of moving: file by file (the old way: expected to be refused, which shows the test
@@ -609,20 +650,21 @@ def selftest_move(criu, work, n=150, freeze_after=6):
     only the move differs. Exit 0 if the disk way works."""
     me, py = os.path.abspath(__file__), sys.executable
     out = {}
-    for route in ("files", "disk"):
+    for route in ("files", "disk", "churn"):
         base = os.path.join(os.path.abspath(work), route)
         job, image, arch = os.path.join(base, "job"), os.path.join(base, "job.img"), os.path.join(base, "moved.tar.zst")
         if os.path.ismount(job):
             disk_detach(job)
         sh(["sudo", "rm", "-rf", base])
         os.makedirs(base)
-        if route == "disk":
+        if route in ("disk", "churn"):
             disk_make(job, image, 2 << 30)
         else:
             os.makedirs(job)
-        open(os.path.join(job, "writer.py"), "w").write(WRITER)
+        script, count = (CHURN, "800") if route == "churn" else (WRITER, str(n))
+        open(os.path.join(job, "writer.py"), "w").write(script)
         start = sh([py, me, "start", "--state", job, "--criu", criu, "--leg-seconds", str(freeze_after), "--cwd", job, "--",
-                    py, os.path.join(job, "writer.py"), job, str(n)])
+                    py, os.path.join(job, "writer.py"), job, count])
         st = json.load(open(os.path.join(job, "state.json")))
         rec = {"frozen": st["status"] == "paused"}
         if st["status"] != "paused":
@@ -633,7 +675,8 @@ def selftest_move(criu, work, n=150, freeze_after=6):
             out[route] = rec
             continue
         sh([py, me, "clear", "--state", job])
-        if route == "disk":
+        rec["freeze_attempts"] = st["legs"][-1].get("freeze_attempts")
+        if route in ("disk", "churn"):
             rec["pack"] = disk_pack(job, image, arch)
             sh(["sudo", "rm", "-f", image])
             disk_unpack(arch, job, image)
@@ -649,14 +692,15 @@ def selftest_move(criu, work, n=150, freeze_after=6):
             rec["why"] = {"outcome": last.get("outcome"), "thaw_error": (last.get("thaw_error") or "")[-1500:],
                           "freeze_error": (last.get("freeze_error") or "")[-800:], "relay": (resume.stdout + resume.stderr)[-400:]}
         out[route] = rec
-        if route == "disk":
+        if route in ("disk", "churn"):
             disk_detach(job)
     out["moved_as_one_disk_works"] = out["disk"].get("status") == "done" and out["disk"].get("exit") == 0
+    out["busy_job_freezes"] = out["churn"].get("status") == "done" and out["churn"].get("exit") == 0
     out["moved_file_by_file_refused"] = not (out["files"].get("status") == "done" and out["files"].get("exit") == 0)
     print(json.dumps(out, indent=1))
     if not out["moved_file_by_file_refused"]:
         print("::warning::relay selftest-move: the file-by-file move did not break the writer here, so this machine does not show what the disk move guards against")
-    return 0 if out["moved_as_one_disk_works"] else 1
+    return 0 if out["moved_as_one_disk_works"] and out["busy_job_freezes"] else 1
 
 
 def main():
