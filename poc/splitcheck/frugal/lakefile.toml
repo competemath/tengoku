@@ -1,7 +1,0 @@
-name = "frugal"
-defaultTargets = ["frugal"]
-
-[[lean_exe]]
-name = "frugal"
-root = "Frugal"
-supportInterpreter = true

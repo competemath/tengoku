@@ -451,51 +451,82 @@ initialize lazyOn      : IO.Ref Bool ← IO.mkRef false
 /-- placeholders parsed so far -/
 initialize lazyCount   : IO.Ref Nat ← IO.mkRef 0
 
+/- ## The text is mapped, never copied (frugal_text.cpp)
+
+A file's text is a `String` whose bytes are the file's own pages, read in by the system as they are touched: one
+command of any length costs memory only for the stretch being worked on. Nothing below copies the whole text: scans
+read it in place, and the hash Lean takes of a command's text is taken in place too. -/
+
+@[extern "frugal_map_text"] opaque mapTextC (path : @& String) : IO String
+@[extern "frugal_range_hash"] opaque rangeHashC (s : @& String) (b e : USize) : UInt64
+
+/-- whether `rangeHashC` agrees with Lean's own hash here (checked at start; if not, the text is copied to hash it) -/
+initialize rangeHashOk : IO.Ref Bool ← IO.mkRef false
+
+def checkRangeHash : IO Unit := do
+  let samples := #["", "a", "theorem t : 1 = 1 := rfl", "⟨a, b⟩ ∧ «x y» -- ∃", String.ofList (List.replicate 1000 'z')]
+  let ok := samples.all fun s => rangeHashC ("  " ++ s ++ "\n") 2 (2 + s.utf8ByteSize).toUSize == hash s
+  rangeHashOk.set ok
+  unless ok do IO.eprintln "frugal: the in-place hash differs from Lean's here; command texts are copied to hash them"
+
+/-- Lean's hash of the text from byte `b` to byte `e` of `s` -/
+def rangeHash (s : String) (b e : Nat) : UInt64 :=
+  if unsafe (unsafeBaseIO rangeHashOk.get) then rangeHashC s b.toUSize e.toUSize
+  else hash (Substring.Raw.mk s ⟨b⟩ ⟨e⟩).toString
+
+/-- a file's text: mapped (FRUGAL_MAP_TEXT=0: read into memory, as before) -/
+def readText (f : System.FilePath) : IO String := do
+  if (← IO.getEnv "FRUGAL_MAP_TEXT") == some "0" then return ← IO.FS.readFile f
+  try mapTextC f.toString catch e =>
+    IO.eprintln s!"frugal: {f} not mapped ({e}); read instead"
+    IO.FS.readFile f
+
+@[inline] def byteAt (s : String) (i : Nat) : UInt8 := if h : (⟨i⟩ : String.Pos.Raw) < s.rawEndPos then s.getUTF8Byte ⟨i⟩ h else 0
+
 /-- Matches `( )` and `⟨ ⟩` over the whole text; returns the pairs of at least `min` bytes. Comments, string and
 character literals and `«…»` names are skipped. A closing bracket of the wrong kind empties the stack: nothing
 around it becomes a region. -/
 def scanBrackets (input : String) (min : Nat) : Std.HashMap Nat Nat := Id.run do
-  let b := input.toUTF8
-  let n := b.size
+  let n := input.utf8ByteSize
   let mut regions : Std.HashMap Nat Nat := {}
   let mut stack : Array (Nat × Bool) := #[]   -- (start, is ⟨)
   let mut i := 0
   let mut prevIdent := false                  -- the previous byte could end an identifier (then `'` is a prime)
   while i < n do
-    let c := b[i]!
+    let c := byteAt input (i)
     let mut wasIdent := false
-    if c == 45 && i + 1 < n && b[i+1]! == 45 then               -- "--": to the end of the line
-      while i < n && b[i]! != 10 do i := i + 1
-    else if c == 47 && i + 1 < n && b[i+1]! == 45 then          -- "/-" … "-/", nested
+    if c == 45 && i + 1 < n && byteAt input (i+1) == 45 then               -- "--": to the end of the line
+      while i < n && byteAt input (i) != 10 do i := i + 1
+    else if c == 47 && i + 1 < n && byteAt input (i+1) == 45 then          -- "/-" … "-/", nested
       let mut depth := 1
       i := i + 2
       while i < n && depth > 0 do
-        if b[i]! == 47 && i + 1 < n && b[i+1]! == 45 then depth := depth + 1; i := i + 2
-        else if b[i]! == 45 && i + 1 < n && b[i+1]! == 47 then depth := depth - 1; i := i + 2
+        if byteAt input (i) == 47 && i + 1 < n && byteAt input (i+1) == 45 then depth := depth + 1; i := i + 2
+        else if byteAt input (i) == 45 && i + 1 < n && byteAt input (i+1) == 47 then depth := depth - 1; i := i + 2
         else i := i + 1
     else if c == 34 then                                         -- a string: to the closing quote
       i := i + 1
-      while i < n && b[i]! != 34 do
-        i := if b[i]! == 92 then i + 2 else i + 1
+      while i < n && byteAt input (i) != 34 do
+        i := if byteAt input (i) == 92 then i + 2 else i + 1
       i := i + 1
     else if c == 39 && !prevIdent then                           -- a character literal: 'x', '\n', '\'' …
-      if i + 2 < n && b[i+1]! == 92 then
+      if i + 2 < n && byteAt input (i+1) == 92 then
         i := i + 3
-        while i < n && b[i]! != 39 && b[i]! != 10 do i := i + 1
+        while i < n && byteAt input (i) != 39 && byteAt input (i) != 10 do i := i + 1
         i := i + 1
       else
         -- one character (1 to 4 bytes), then the closing quote; anything else: not a literal, go on
-        let len := if i + 1 < n then (if b[i+1]! < 128 then 1 else if b[i+1]! < 224 then 2 else if b[i+1]! < 240 then 3 else 4) else 1
-        if i + 1 + len < n && b[i+1+len]! == 39 then i := i + len + 2 else i := i + 1
-    else if c == 194 && i + 1 < n && b[i+1]! == 171 then         -- «name»
+        let len := if i + 1 < n then (if byteAt input (i+1) < 128 then 1 else if byteAt input (i+1) < 224 then 2 else if byteAt input (i+1) < 240 then 3 else 4) else 1
+        if i + 1 + len < n && byteAt input (i+1+len) == 39 then i := i + len + 2 else i := i + 1
+    else if c == 194 && i + 1 < n && byteAt input (i+1) == 171 then         -- «name»
       i := i + 2
-      while i + 1 < n && !(b[i]! == 194 && b[i+1]! == 187) do i := i + 1
+      while i + 1 < n && !(byteAt input (i) == 194 && byteAt input (i+1) == 187) do i := i + 1
       i := i + 2
     else if c == 40 then
       stack := stack.push (i, false); i := i + 1
-    else if c == 226 && i + 2 < n && b[i+1]! == 159 && b[i+2]! == 168 then    -- ⟨
+    else if c == 226 && i + 2 < n && byteAt input (i+1) == 159 && byteAt input (i+2) == 168 then    -- ⟨
       stack := stack.push (i, true); i := i + 3
-    else if c == 41 || (c == 226 && i + 2 < n && b[i+1]! == 159 && b[i+2]! == 169) then  -- ) or ⟩
+    else if c == 41 || (c == 226 && i + 2 < n && byteAt input (i+1) == 159 && byteAt input (i+2) == 169) then  -- ) or ⟩
       let angle := c != 41
       let stop := if angle then i + 3 else i + 1
       match stack.back? with
@@ -1392,7 +1423,13 @@ then may miss a clash, which the commit check still catches (the window runs aga
 def quotHints (cmd : Syntax) : Array Nat := Id.run do
   let mut out := #[]
   if let some ss := cmd.getSubstring? (withLeading := false) (withTrailing := false) then
-    out := out.push (hash ss.toString.trimAscii.copy).toUInt32.toNat
+    -- `hash ss.toString.trimAscii.copy`, taken in place (a command can be hundreds of megabytes)
+    let src := ss.str
+    let mut b := ss.startPos
+    let mut e := ss.stopPos
+    while b < e && (String.Pos.Raw.get src b).isWhitespace do b := String.Pos.Raw.next src b
+    while b < e && (String.Pos.Raw.get src (String.Pos.Raw.prev src e)).isWhitespace do e := String.Pos.Raw.prev src e
+    out := out.push (rangeHash src b.byteIdx e.byteIdx).toUInt32.toNat
   if cmd.isOfKind ``Lean.Parser.Command.declaration then
     let decl := cmd[1]
     let k := decl.getKind
@@ -1730,9 +1767,10 @@ unsafe def main (argv : List String) : IO UInt32 := do
       let ws := ((← IO.FS.readFile winStartFile).trimAscii.toString.splitOn " ").toArray
       pure (true, (ws[0]?.bind (·.toNat?)).getD 0, ws[2]? == some "1")
     else pure (false, 0, true)
+  checkRangeHash
   let input ← if windowed then
-      (if hasWin then IO.FS.readFile (stateFile.addExtension "win") else pure "")
-    else IO.FS.readFile file
+      (if hasWin then readText (stateFile.addExtension "win") else pure "")
+    else readText file
   let headText ← if windowed then IO.FS.readFile (stateFile.addExtension "head") else pure ""
   let sourceId : UInt64 := match sourceIdEnv with
     | some t => hash t

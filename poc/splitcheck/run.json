@@ -4,7 +4,7 @@
     "shapes": [],
     "levels": [],
     "cases": [
-      "bigproof:10000000"
+      "bigproof:1000000"
     ],
     "experiments": [],
     "stepper_rung": false,
@@ -65,7 +65,7 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
     }
   },
-  "note": "automatic routing: compute 24 and spin 1e7 with no hand setting (must reach the stepper rung by themselves); compute 20 must stay on the normal route",
+  "note": "the text mapped, never copied: bigproof 1e6 against its 12-03 09:45 numbers (compile 25 min on the first rung)",
   "frugal": {
     "cases": [],
     "max_mb": 2500
