@@ -255,6 +255,19 @@ def tree(root):
     return sorted(p for p in out if p in parent)
 
 
+def cpu_of(pids):
+    """CPU seconds used by these processes and the children they have collected. A thawed process starts again
+    from zero, so the difference between the start and the end of one leg is the work the job did in that leg."""
+    hz, total = os.sysconf("SC_CLK_TCK") if hasattr(os, "sysconf") else 100, 0
+    for pid in pids:
+        try:
+            f = open(f"/proc/{pid}/stat").read().rsplit(")", 1)[1].split()
+            total += sum(int(x) for x in f[11:15])  # utime, stime, cutime, cstime
+        except (OSError, ValueError, IndexError):
+            pass
+    return total / hz
+
+
 def memory_of(pids):
     """Bytes in RAM and bytes in swap held by these processes."""
     ram = swap = 0
@@ -427,11 +440,12 @@ class Job:
         self.st["legs"].append(leg)
         self.st["ran_seconds"] = round(sum(x.get("ran_seconds", 0) for x in self.st["legs"]), 1)
         self.save()
-        print(json.dumps({"status": status, "leg": len(self.st["legs"]), **{k: leg.get(k) for k in ("action", "outcome", "same_processor", "crossable", "ran_seconds", "image_bytes", "freeze_seconds", "thaw_seconds")}}))
+        print(json.dumps({"status": status, "leg": len(self.st["legs"]), **{k: leg.get(k) for k in ("action", "outcome", "same_processor", "crossable", "ran_seconds", "busy_cores", "image_bytes", "freeze_seconds", "thaw_seconds")}}))
 
     def watch(self, pid, alive, leg):
         """Let the job run for this leg's time. Then freeze it, unless it has ended."""
         start = time.time()
+        cpu0 = cpu_of(tree(pid))
 
         def ended():
             return os.path.exists(self.exit_file) or not alive()
@@ -441,6 +455,11 @@ class Job:
         if not ended():
             pids = tree(pid)
             leg["processes"] = len(pids)
+            # how busy the job was this leg, in processor cores on average: a job that waits on a stuck disk or
+            # lock for a whole leg shows as about 0 (12-05: `modules 1e5` made no progress for 8 hours and every
+            # leg still counted as a normal pause). The workflow stops a job whose legs show no work (STALL_BUSY).
+            leg["cpu_seconds"] = round(max(0.0, cpu_of(pids) - cpu0), 1)
+            leg["busy_cores"] = round(leg["cpu_seconds"] / max(1.0, time.time() - start), 3)
             leg["ram_bytes"], leg["swap_bytes"] = memory_of(pids)
             leg["machine_swap_bytes"] = machine()["swap_bytes"]
             leg["crossable"] = os.path.exists(self.crossable_file)

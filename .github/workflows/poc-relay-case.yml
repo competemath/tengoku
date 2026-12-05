@@ -71,6 +71,17 @@ jobs:
           IFS=: read -r _ _ VARIANT <<< "$CASE"
           for kv in ${VARIANT//,/ }; do case "$kv" in RELAY_[A-Z_]*=*) export "$kv"; echo "variant: $kv" ;; esac; done
           # from the small notes every leg leaves (a frozen state is uploaded only by a leg that froze the job)
+          # a leg that fails before any of its own steps can run (12-05, run 47399670073: 20 legs in a row, each "No
+          # space left on device" while the runner set itself up) leaves no note, so the next leg would simply try
+          # again, for as many legs as the run has. After RELAY_MAX_FAILED_LEGS (3) failed legs in a row of this
+          # case, the relay stops and says so; the newest frozen state is kept
+          fails=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs" --paginate --jq '.jobs[]' | jq -s --arg c "$CASE, $SLUG," \
+            '[.[] | select(.name | contains($c)) | select(.status == "completed")] | sort_by(.started_at) | reverse | (map(.conclusion == "failure") | index(false)) // length') || fails=0
+          if [ "${fails:-0}" -ge "${RELAY_MAX_FAILED_LEGS:-3}" ]; then
+            echo "#### Relay: $fails legs of $CASE failed in a row; stopped (the newest frozen state is kept)" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::error::relay: $CASE stopped after $fails failed legs in a row"
+            echo "next=0" >> "$GITHUB_OUTPUT"; echo "status=stopped" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           last=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate --jq '.artifacts[].name' | sed -n "s/^relay-$SLUG-leg-//p" | sort -n | tail -1)
           echo "next=$(( ${last:-0} + 1 ))" >> "$GITHUB_OUTPUT"
           if [ -n "$last" ]; then
@@ -214,7 +225,7 @@ jobs:
           {
             echo "#### Relay leg ${{ steps.where.outputs.next }}: $CASE, ${LEG_SECONDS}s per leg"
             jq -c '{status, exit, ran_seconds}' "$R/state.json"
-            jq -c '.legs[] | {action, outcome, same_processor, crossable, why, ran_seconds, processes, ram_bytes, swap_bytes, image_bytes, freeze_seconds, thaw_seconds, cpu: .machine.cpu, kernel: .machine.kernel, image: .machine.image}' "$R/state.json"
+            jq -c '.legs[] | {action, outcome, same_processor, crossable, why, ran_seconds, busy_cores, processes, ram_bytes, swap_bytes, image_bytes, freeze_seconds, thaw_seconds, cpu: .machine.cpu, kernel: .machine.kernel, image: .machine.image}' "$R/state.json"
             jq -r '.legs[-1] | (.freeze_error // .thaw_error // empty)' "$R/state.json" | tail -25
             if [ "$(jq -r .status "$R/state.json")" = done ]; then
               jq -c '{shape, size, pass, stopped_at, routed, expectation: (.expectation.why // null), compiled_by, total_seconds, swap_gb, frugal, stages: (.stages | map_values({seconds, exit, timed_out, detail}))}' "$R/case/result.json" || tail -20 "$R/out.log"
@@ -223,6 +234,16 @@ jobs:
           tail -3 "$R/out.log" || true
           final=$(jq -r .status "$R/state.json"); echo "final=$final" >> "$GITHUB_OUTPUT"
           mkdir -p "$RUNNER_TEMP/leg" && cp "$R/state.json" "$RUNNER_TEMP/leg/" && cp "$R/case/result.json" "$RUNNER_TEMP/leg/" 2>/dev/null || true
+          # a job that did no work for STALL_LEGS legs in a row (under STALL_BUSY processor cores on average, relay.py
+          # busy_cores) is stuck, not slow: its frozen state is still packed and kept below, but the note the next
+          # leg reads says `stalled`, so no further legs are spent on it and the run shows it (12-05: `modules 1e5`
+          # sat for 8 hours, two whole legs, at about 0 cores while every leg counted as a normal pause)
+          if [ "$final" = paused ] && jq -e --argjson n "${STALL_LEGS:-2}" --argjson b "${STALL_BUSY:-0.05}" \
+              '[.legs[-$n:][] | .busy_cores] | length == $n and all(. != null and . < $b)' "$R/state.json" >/dev/null; then
+            jq '.status = "stalled"' "$R/state.json" > "$RUNNER_TEMP/leg/state.json"
+            echo "#### Relay: the job did no work for ${STALL_LEGS:-2} legs in a row (stalled); its state is kept, no more legs" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "::error::relay: $CASE stalled (no work for ${STALL_LEGS:-2} legs)"
+          fi
           # the stages ended so far (run_case.Stages): a case still running shows whether it is on a fallback
           cp "$R/case/progress.json" "$RUNNER_TEMP/leg/" 2>/dev/null && jq -c '.stages | map_values(.exit)' "$R/case/progress.json" | sed 's/^/stages ended so far: /' | tee -a "$GITHUB_STEP_SUMMARY" || true
           if [ "$final" != paused ]; then exit 0; fi   # ended (or lost): nothing to carry on, so no frozen state to pack
