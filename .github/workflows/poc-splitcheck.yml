@@ -532,6 +532,7 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends build-essential pkg-config libprotobuf-dev libprotobuf-c-dev protobuf-c-compiler protobuf-compiler python3-protobuf libnl-3-dev libcap-dev libnet1-dev libbsd-dev uuid-dev libaio-dev >/dev/null
           git clone -q https://github.com/checkpoint-restore/criu "$RUNNER_TEMP/criu"
           git -C "$RUNNER_TEMP/criu" checkout -q "$CRIU_COMMIT"
+          python3 "$P/criu_patch.py" "$RUNNER_TEMP/criu"   # thaws of busy jobs (criu_patch.py)
           (cd "$RUNNER_TEMP/criu" && make -j"$(nproc)" criu > "$RUNNER_TEMP/criu-build.log" 2>&1 || { tail -30 "$RUNNER_TEMP/criu-build.log"; exit 1; })
           python3 "$P/relay.py" selftest-move --criu "$RUNNER_TEMP/criu/criu/criu" --work /home/runner/relay-selftest | tee -a "$GITHUB_STEP_SUMMARY"
 
