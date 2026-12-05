@@ -236,9 +236,13 @@ of elaborating a term. So memory must not grow with the command.
   its own size, not the subtree's.
 - The join's closure rule (compare, `--solution-closed-over-challenge`) allows extra theorems (proofs) and stepper
   extras, not extra definitions: a `_stmt_k` would be "unexplained" even where no target's statement mentions it.
-  So statement pieces need a bookkeeper rule either way ("a definition that no target's statement reaches cannot
-  change a target's meaning", tier 1; or definitions as pointers, tier 2). One change, ready in full before it is
-  put to the second code owner.
+  **Corrected 17:10:** that closure rule is not what the main path uses (it was dropped from the stepper rung on
+  12-03). The main path's join already requires every name a statement mentions to be a checked declaration of
+  its table, and DESIGN F3 already says a statement too big for one term is a graph of definitions whose meaning
+  is its root. So statement pieces (tier 2, "definitions as pointers") need no bookkeeper change; built as
+  FRUGAL_STMT_BYTES (17:11 entry). What a graph statement costs is fidelity, not trust: the theorem's type names
+  `_stmt_k` where stock Lean would have the whole term, so it is only for statements too big for one process.
+  Tier 1 (put the pieces back) stays open as a fidelity option.
 
 **Trust, unchanged for proofs.**
 - Every piece is an ordinary declaration checked by the unmodified checker.
