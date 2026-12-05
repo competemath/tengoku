@@ -172,6 +172,34 @@ process; a unit that cannot be done now stays pending with a next step and never
 progress outlives any job and any artifact's lifetime. First target: emissary's closure/export (imports the union
 of its batch) replaced by per-module reading.
 
+### 6.x The splitter: no single theorem is ever whole (owner's direction, 12-05)
+
+Nothing forces a theorem to be in memory whole. Stock Lean reads, elaborates and checks one declaration at a time,
+so one declaration bounds the memory, but that is how the tool is built, not a law. The only bound that stays:
+**the largest single declaration the unmodified checker receives must fit** (RAM plus disk-as-memory). Everything
+before it can be streamed.
+- Trust comes for free. The splitter is untrusted. Its output is a set of small lemmas plus the original theorem,
+  whose proof cites them. The unmodified checker checks every piece, and the final statement is compared with the
+  original as now. A wrong split is rejected, never wrongly accepted. Only "it always manages to split" needs
+  engineering.
+- Already partly built inside the front end. Large brackets are parsed only when reached. Large sub-proofs become
+  auxiliary theorems with their own statements (term scopes): bigproof 1e6 gave 65,555 to 81,937 names.
+- Still whole today:
+  - the command's text (read into memory: next, map the file so the text is paged by the OS);
+  - the spine of the term being built (one placeholder per pending sibling);
+  - the statement itself.
+- A statement too big for one piece becomes a tree of definitions. The match with the challenge statement is then
+  checked piece by piece (hash per subtree), never whole.
+- Inherent cases, where no split exists:
+  - one kernel computation whose working set is huge (`compute`, `deep` by `decide`). Bounded by disk-as-memory,
+    and in time by freeze-and-pass.
+  - a split there changes the proof, so it is the author's job.
+- To build:
+  1. Map the text instead of reading it.
+  2. A standalone splitter pass: source in, project of small declarations out, run before compiling and checked
+     only by the checker.
+  3. A grid shape with a statement of 1e8 parts, and one with a flat 1e8-element literal.
+
 ## 7. Side track: PR 1030 on the newer checker
 
 Two commits on top of 1030's head 86d31b6, local in the session scratchpad (`pr1030/tengoku`, branch
