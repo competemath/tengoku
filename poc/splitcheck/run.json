@@ -5,8 +5,9 @@
     "levels": [],
     "cases": [],
     "experiments": [
-      "bigproof:1000000:FRUGAL_PRUNE=0,FRUGAL_SPLIT=1,FRUGAL_STMT_BYTES=2000",
-      "bigproof:10000000:FRUGAL_PRUNE=0,FRUGAL_SPLIT=1,FRUGAL_STMT_BYTES=2000"
+      "modules:100000",
+      "modules:100000:RELAY_LOOP_DIO=1",
+      "modules:100000:RELAY_FENCE=0"
     ],
     "stepper_rung": false,
     "stepper_mode": "emit"
@@ -66,7 +67,7 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
     }
   },
-  "note": "where pruned windows lose a third of bigproof 1e6's compile time: call stacks sampled once a minute, pruned and not",
+  "note": "why modules 1e5 stalls on the job disk: as is, with the loop device past the file cache (RELAY_LOOP_DIO=1), and without the memory group line (RELAY_FENCE=0); the heartbeat now cannot hang and names what is stuck",
   "frugal": {
     "cases": [],
     "max_mb": 2500

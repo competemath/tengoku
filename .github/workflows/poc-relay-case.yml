@@ -67,6 +67,9 @@ jobs:
         name: Where the job stands (the newest state any leg of this run has uploaded)
         run: |
           set -euo pipefail
+          # RELAY_ switches of a case variant (`shape:size:RELAY_LOOP_DIO=1`) hold from the moment the disk is made
+          IFS=: read -r _ _ VARIANT <<< "$CASE"
+          for kv in ${VARIANT//,/ }; do case "$kv" in RELAY_[A-Z_]*=*) export "$kv"; echo "variant: $kv" ;; esac; done
           # from the small notes every leg leaves (a frozen state is uploaded only by a leg that froze the job)
           last=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate --jq '.artifacts[].name' | sed -n "s/^relay-$SLUG-leg-//p" | sort -n | tail -1)
           echo "next=$(( ${last:-0} + 1 ))" >> "$GITHUB_OUTPUT"
@@ -151,20 +154,30 @@ jobs:
           # a case is `shape:size`, or `shape:size:FRUGAL_X=v,FRUGAL_Y=w` for a variant of the same case side by side
           # with the plain one in one run (an A/B comparison on the same commit); only FRUGAL_ switches are taken
           IFS=: read -r SHAPE SIZE VARIANT <<< "$CASE"
-          for kv in ${VARIANT//,/ }; do case "$kv" in FRUGAL_[A-Z_]*=*|SAMPLE_STACKS=*) export "$kv"; echo "variant: $kv" ;; esac; done
+          for kv in ${VARIANT//,/ }; do case "$kv" in FRUGAL_[A-Z_]*=*|RELAY_[A-Z_]*=*|SAMPLE_STACKS=*) export "$kv"; echo "variant: $kv" ;; esac; done
           df -h / /mnt 2>/dev/null | cat
           # the same routes as an ordinary stress job: the stepper for automatic routing (run_case.py
           # stepper_route_wanted), v2 of it by default
           export STRESS_STEPPER="$R/poc/stepper"
           export SPLITTER="$R/tools/splitter" BOOKKEEPER="$R/tools/bookkeeper" NANODA="$R/tools/nanoda_bin" NANODA_HINTS_BIN="$R/tools/nanoda_hints"
           # heartbeat into the job log every 5 minutes: when the machine itself dies, everything else of this leg is
-          # lost, but the log up to that moment is kept, so the trail says what was running and how full it was
+          # lost, but the log up to that moment is kept, so the trail says what was running and how full it was.
+          # Every look is bounded in time (`timeout`): a look that touches a stuck disk or process would otherwise
+          # hang the heartbeat with it, and the log would go quiet exactly when it matters (12-05: `modules 1e5`
+          # went quiet 15 min into every leg). A look that times out says so, and the heartbeat then names what is
+          # stuck: processes waiting on the kernel (state D) and what they wait in, the job's memory group (its
+          # line, file cache, dirty pages, how often the line was hit) and the machine's memory and disk pressure.
           (
+            hb() { timeout -k 5 "$1" "${@:2}" || echo "##   (look timed out or failed: $(printf '%s' "${*:2}" | cut -c1-70))"; }
             while sleep 300; do
-              echo "## heartbeat $(date -u +%H:%M:%S) $(free -m | awk '/Mem:/{printf "ram used %d/%d MB avail %d", $3, $2, $7} /Swap:/{printf " | swap %d/%d MB", $3, $2}') | disk avail $(df -BG --output=avail / | tail -1 | tr -d ' ')"
-              ps -eo rss=,comm=,etimes= --sort=-rss | head -3 | awk '{printf "##   %s %d MB, %d s\n", $2, $1/1024, $3}'
-              tail -c 400 "$R/out.log" 2>/dev/null | tail -2 | sed 's/^/##   log: /'
-              find "$R/case" -maxdepth 8 -name '*.state*' -printf '%s\n' 2>/dev/null | awk '{n++; b+=$1} END {printf "##   frugal state links: %d, %.1f GB\n", n, b/1e9}'
+              echo "## heartbeat $(date -u +%H:%M:%S) $(free -m | awk '/Mem:/{printf "ram used %d/%d MB avail %d", $3, $2, $7} /Swap:/{printf " | swap %d/%d MB", $3, $2}') | disk avail $(timeout 10 df -BG --output=avail / | tail -1 | tr -d ' ')"
+              hb 20 sh -c 'ps -eo rss=,comm=,etimes= --sort=-rss | head -3' | awk '/^##/{print; next} {printf "##   %s %d MB, %d s\n", $2, $1/1024, $3}'
+              hb 10 sh -c "tail -c 400 '$R/out.log' 2>/dev/null | tail -2 | sed 's/^/##   log: /'"
+              hb 30 sh -c "find '$R/case' -maxdepth 8 -name '*.state*' -printf '%s\n' 2>/dev/null" | awk '/^##/{print; next} {n++; b+=$1} END {printf "##   frugal state links: %d, %.1f GB\n", n, b/1e9}'
+              hb 30 sh -c "find '$R/case' -name '*.olean' 2>/dev/null | wc -l | sed 's/^/##   compiled modules on the job disk: /'; df -BM --output=used '$R' | tail -1 | sed 's/^/##   job disk used: /'"
+              hb 10 sh -c 'g=/sys/fs/cgroup/relayjob; [ -d $g ] || exit 0; echo "##   memory group: line $(cat $g/memory.high) now $(( $(cat $g/memory.current) >> 20 )) MB; $(awk '"'"'$1~/^(anon|file|file_dirty|file_writeback)$/{printf "%s %d MB ", $1, $2/1048576}'"'"' $g/memory.stat); line hit $(awk '"'"'$1=="high"{print $2}'"'"' $g/memory.events) times"'
+              hb 5 sh -c 'echo "##   pressure: memory $(head -1 /proc/pressure/memory | cut -d" " -f2-3), disk $(head -1 /proc/pressure/io | cut -d" " -f2-3)"'
+              hb 20 sh -c 'ps -eo stat=,pid=,wchan:28=,comm= | awk '"'"'$1 ~ /^D/'"'"' | head -6 | sed "s/^/##   waiting on the kernel: /"'
               ls "$MEMGUARD_SWAP_DIR"/swapfile-g* >/dev/null 2>&1 && echo "##   memory guard added disk as memory: $(ls "$MEMGUARD_SWAP_DIR"/swapfile-g* | wc -l) chunk(s)"
             done
           ) &
@@ -187,6 +200,9 @@ jobs:
             kill "$sampler" 2>/dev/null || true
             { echo "#### Where the time went (call stacks, one a minute)"; echo '```'; python3 "$R/poc/stacks.py" report "$RUNNER_TEMP/stacks.txt"; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+          # did the heartbeat last the leg? If it is alive, a look that never returns shows as its child
+          if kill -0 "$heartbeat" 2>/dev/null; then echo "## heartbeat alive at the end of the leg"; else echo "## heartbeat had ended before the leg did"; fi
+          ps -o pid=,stat=,wchan:28=,etimes=,args= --ppid "$heartbeat" 2>/dev/null | cut -c1-200 | sed 's/^/##   heartbeat child: /' || true
           if [ -f "$R/crossing_failed.json" ]; then
             # carried on by another kind of processor, and it did not work: this leg's state is thrown away,
             # the frozen job from before still stands, and that kind of processor is noted

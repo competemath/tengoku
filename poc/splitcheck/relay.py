@@ -85,10 +85,16 @@ def disk_attach(state, image):
     node = f"/dev/loop{DISK_LOOP}"
     if not os.path.exists(node):
         sh(["sudo", "mknod", "-m", "660", node, "b", "7", str(DISK_LOOP)])
-    r = sh(["sudo", "losetup", node, image])
+    # RELAY_LOOP_DIO=1: the loop device reads and writes the image file directly, past the machine's file cache.
+    # Without it every block the job writes is cached twice (in the job's disk and again in the image file under
+    # it), both copies count against the job's memory group (fence), and the cache of the lower one is written
+    # back by the loop device on the job's behalf: a job writing many small files (`modules 1e5`, 12-05) stalled
+    # 15 min into every leg there and made almost no progress for 8 hours (DRIP 12-05 18:4x)
+    dio = ["--direct-io=on", "--sector-size", "4096"] if os.environ.get("RELAY_LOOP_DIO") == "1" else []
+    r = sh(["sudo", "losetup"] + dio + [node, image])
     dev, fixed = node, r.returncode == 0
     if not fixed:
-        r2 = sh(["sudo", "losetup", "--find", "--show", image])
+        r2 = sh(["sudo", "losetup", "--find", "--show"] + dio + [image])
         if r2.returncode != 0:
             raise SystemExit(f"relay: no loop device for {image}: {r.stderr.strip()} / {r2.stderr.strip()}")
         dev = r2.stdout.strip()
@@ -97,7 +103,10 @@ def disk_attach(state, image):
     if r.returncode != 0:
         sh(["sudo", "losetup", "-d", dev])
         raise SystemExit(f"relay: cannot mount {image} at {state}: {r.stderr.strip()}")
-    return {"device": dev, "fixed_device": fixed}
+    got = {"device": dev, "fixed_device": fixed}
+    if dio:  # say whether the kernel really took direct I/O (it refuses it quietly on some file systems)
+        got["direct_io"] = sh(["cat", f"/sys/block/{os.path.basename(dev)}/loop/dio"]).stdout.strip() == "1"
+    return got
 
 
 def disk_make(state, image, size_bytes=None):
@@ -507,6 +516,8 @@ class Job:
         """Hold the job under a line below RAM (memguard.fence), so the machine and its agent keep a reserve; done
         again after every thaw, which brings the job back outside any group. Twice, a moment apart, to catch
         processes started while the first was being moved."""
+        if os.environ.get("RELAY_FENCE") == "0":  # A/B switch (12-05): the job without a memory group line
+            return None
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import memguard
         where = memguard.fence(tree(pid))
