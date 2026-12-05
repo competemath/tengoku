@@ -200,6 +200,13 @@ def lean_shim(work, proj):
     return os.path.join(real, "bin", "lake"), dict(os.environ, LAKE_OVERRIDE_LEAN="true", LEAN_SYSROOT=shim)
 
 
+
+def stages_seconds(stages):
+    """Seconds of all stages. `compile` repeats the rung that ended the compile ladder (`compile_<rung>`), so it
+    counts only when no rung is listed (12-05: bigproof 1e7 reported 20,448 s for 14,330 s of work)."""
+    rungs = any(k.startswith("compile_") for k in stages)
+    return sum((v.get("seconds") or 0) for k, v in stages.items() if not (rungs and k == "compile"))
+
 class Stages(dict):
     """A case's stage records, also written to <work>/progress.json each time one ends, so a case still running
     (under the relay: between legs) shows which stages have ended and how. 12-05: two relayed cases had lost their
@@ -1082,7 +1089,7 @@ def stepper_rung(args, prior=None, result_path=None):
             met, why = False, f"expects {expect}: not judged by the stepper rung"
         result["expectation"] = {"expect": expect, "met": met, "why": why}
         result["pass"] = result["pass"] and met
-        result["total_seconds"] = round(sum(s.get("seconds", 0) for s in result["stages"].values()) + ((prior or {}).get("total_seconds") or 0), 1)
+        result["total_seconds"] = round(stages_seconds(result["stages"]) + ((prior or {}).get("total_seconds") or 0), 1)
         json.dump(result, open(result_path or os.path.join(work, "result.json"), "w"), indent=1)
         print(json.dumps({k: result.get(k) for k in ("shape", "size", "pass", "stopped_at", "compiled_by", "total_seconds")}))
         sys.exit(0 if result["pass"] else 1)
@@ -1225,7 +1232,7 @@ def to_stepper_route(args, work, result, rec, left):
     prior["stopped_at"] = "check"
     prior["check_first_try"] = {k: rec.get(k) for k in ("seconds", "exit", "timed_out")}
     prior["stages"] = {k: {x: v.get(x) for x in ("seconds", "exit", "timed_out")} for k, v in result["stages"].items()}
-    prior["total_seconds"] = round(sum(v.get("seconds", 0) for v in result["stages"].values()) + (rec.get("seconds") or 0), 1)
+    prior["total_seconds"] = round(stages_seconds(result["stages"]) + (rec.get("seconds") or 0), 1)
     for d in ("tables", "w", "exports", "lib"):
         shutil.rmtree(os.path.join(work, d), ignore_errors=True)
     sub = argparse.Namespace(**vars(args))
@@ -1291,7 +1298,7 @@ def main():
     def finish(stopped_at=None):
         result["stopped_at"] = stopped_at
         result["pass"] = stopped_at is None
-        result["total_seconds"] = round(sum(s.get("seconds", 0) for s in result["stages"].values()), 1)
+        result["total_seconds"] = round(stages_seconds(result["stages"]), 1)
         json.dump(result, open(os.path.join(work, "result.json"), "w"), indent=1)
         print(json.dumps({k: result[k] for k in ("shape", "size", "pass", "stopped_at", "total_seconds")}))
         sys.exit(0 if result["pass"] else 1)
