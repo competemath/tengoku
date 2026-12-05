@@ -30,7 +30,11 @@ elsewhere). Settings from the environment, each optional:
                          (default $RELAY_SWAP_GB, else 64; under the relay the disk must also hold the frozen job)
   MEMGUARD_KEEP_DISK_GB  disk always left free (default 12)
   MEMGUARD_FREEZE_MARGIN_GB  under the relay, room kept beyond what a freeze needs (default 6); see swap_room_gb
-Chunks are files named swapfile-g<N> in `work`; whoever moves `work` elsewhere must leave them out.
+  MEMGUARD_SWAP_DIR      where disk-as-memory files go and whose free disk counts (default: `work`). Under the
+                         relay the job's folder is a disk image that travels (relay.py disk_make), and disk-as-memory
+                         must not be on it: it does not travel, and memory paged out through an image can lock up
+                         the machine. So the relay legs point this at a folder on the machine's own disk.
+Chunks are files named swapfile-g<N> there; whoever moves that folder elsewhere must leave them out.
 """
 import os
 import signal
@@ -90,6 +94,15 @@ def mem_total_mb():
     except OSError:
         pass
     return 0
+
+
+def swap_dir(work):
+    """Where disk-as-memory files go: $MEMGUARD_SWAP_DIR (made if missing) or else `work`."""
+    d = os.environ.get("MEMGUARD_SWAP_DIR")
+    if d:
+        os.makedirs(d, exist_ok=True)
+        return d
+    return work
 
 
 def swap_room_gb(path, keep_disk_gb=None):
@@ -229,13 +242,14 @@ class Guard:
 
     def _add_chunk(self, swap_total_mb):
         """Add one chunk of disk as memory; returns GB added (0 if the disk or the limit says no)."""
-        gb = int(min(self.step, swap_room_gb(self.work, self.keep_disk), self.max_swap - swap_total_mb / 1024))
+        where = swap_dir(self.work)
+        gb = int(min(self.step, swap_room_gb(where, self.keep_disk), self.max_swap - swap_total_mb / 1024))
         if gb < 2:
             return 0
         n = 0
-        while os.path.exists(os.path.join(self.work, f"swapfile-g{n}")):
+        while os.path.exists(os.path.join(where, f"swapfile-g{n}")):
             n += 1
-        path = os.path.join(self.work, f"swapfile-g{n}")
+        path = os.path.join(where, f"swapfile-g{n}")
         cmds = [["sudo", "fallocate", "-l", f"{gb}G", path], ["sudo", "chmod", "600", path], ["sudo", "mkswap", path], ["sudo", "swapon", path]]
         for c in cmds:
             r = subprocess.run(c, capture_output=True, text=True)

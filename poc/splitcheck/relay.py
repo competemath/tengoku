@@ -9,6 +9,10 @@ machine, exactly where they stopped. The programs are not changed and do not kno
     relay.py start  --state DIR --leg-seconds S [--criu BIN] [--cwd D] -- command ...
     relay.py resume --state DIR --leg-seconds S [--criu BIN] [--cross try]
     relay.py fits   --state-file state.json [--cross try]      exit 0 if this machine may try to thaw the job
+    relay.py disk-make   --state DIR --image FILE                    a new disk for the job, mounted at DIR
+    relay.py disk-pack   --state DIR --image FILE --archive OUT     unmount it and pack it to travel
+    relay.py disk-unpack --state DIR --image FILE --archive IN      unpack it and mount it at DIR again
+    relay.py selftest-move --criu BIN --work SCRATCH                 a frozen SQLite writer survives the move
 
 Runners do not all have the same processor, and a job frozen on one kind cannot simply be thawed on another:
 the saved processor state has another layout, and code that chose its fast paths for the first processor may
@@ -26,6 +30,16 @@ use instructions the second does not have. Two answers, used together:
 
 Everything the command reads or writes must live under DIR (or be the same bytes at the same path on every
 runner, as the system and an installed Lean toolchain are): DIR is what travels between runners.
+
+DIR travels as one disk, not as a pile of files (disk_make / disk_pack / disk_unpack, and `relay.py disk-...`):
+an ext4 image, mounted at DIR through the same device (/dev/loop99) on every machine. Copied file by file, every
+file came back as a new file with a new identity (inode number), and programs that remember which file they
+opened noticed: SQLite refuses to write to a database "moved since it was opened" (12-05, runs 47415030461 and
+47388596968: every frugal compile that crossed a leg died at the first write after the thaw, and the cases passed
+only on the slowest fallback). On its own disk each file keeps its identity, device and inode, so a thawed program
+finds exactly the files it had. Disk-as-memory never goes on that disk ($MEMGUARD_SWAP_DIR, on the machine's own
+disk), and free space is always read on the machine's own disk (host_dir). `relay.py selftest-move` proves it:
+a process writing to two SQLite databases is frozen, moved both ways, thawed, and must finish its writes.
 
 DIR/state.json says where the job stands:
     paused   frozen in DIR/img; `resume` continues it
@@ -49,6 +63,101 @@ NEUTRAL = "glibc.cpu.hwcaps=-AVX512F,-AVX512VL,-AVX512BW,-AVX512DQ,-AVX512CD,-AV
 
 def sh(cmd):
     return subprocess.run(cmd, capture_output=True, text=True, errors="replace")
+
+
+DISK_LOOP = 99  # the job's disk is always /dev/loop99, so its files have the same device number on every machine
+
+
+def host_dir(state):
+    """The machine's own disk under the job: where disk-as-memory goes and whose free space counts. With DIR on a disk
+    image of its own (disk_make) its free space says nothing about the machine; $MEMGUARD_SWAP_DIR names a folder
+    on the real disk (the relay legs set it)."""
+    d = os.environ.get("MEMGUARD_SWAP_DIR")
+    if d:
+        os.makedirs(d, exist_ok=True)
+        return d
+    return state
+
+
+def disk_attach(state, image):
+    """Mount the disk image at `state` through /dev/loop99 (another free loop device if that one cannot be had,
+    said so: file identities then keep their inode but not their device number)."""
+    node = f"/dev/loop{DISK_LOOP}"
+    if not os.path.exists(node):
+        sh(["sudo", "mknod", "-m", "660", node, "b", "7", str(DISK_LOOP)])
+    r = sh(["sudo", "losetup", node, image])
+    dev, fixed = node, r.returncode == 0
+    if not fixed:
+        r2 = sh(["sudo", "losetup", "--find", "--show", image])
+        if r2.returncode != 0:
+            raise SystemExit(f"relay: no loop device for {image}: {r.stderr.strip()} / {r2.stderr.strip()}")
+        dev = r2.stdout.strip()
+    sh(["sudo", "mkdir", "-p", state])
+    r = sh(["sudo", "mount", "-o", "discard,noinit_itable", dev, state])
+    if r.returncode != 0:
+        sh(["sudo", "losetup", "-d", dev])
+        raise SystemExit(f"relay: cannot mount {image} at {state}: {r.stderr.strip()}")
+    return {"device": dev, "fixed_device": fixed}
+
+
+def disk_make(state, image, size_bytes=None):
+    """A new, empty disk for the job, mounted at `state` and owned by the caller. Its size is the whole disk it sits
+    on (the image is sparse: only what is written takes room, and `discard` hands deleted space straight back), so
+    the real limit is the machine's free disk, which the memory guard and the freeze check watch (host_dir)."""
+    os.makedirs(os.path.dirname(os.path.abspath(image)), exist_ok=True)
+    if size_bytes is None:
+        st = os.statvfs(os.path.dirname(os.path.abspath(image)))
+        size_bytes = st.f_blocks * st.f_frsize
+    sh(["sudo", "rm", "-f", image])
+    for c in (["truncate", "-s", str(size_bytes), image],
+              # no journal: a disk that is always unmounted cleanly before it travels needs none, and a journal
+              # would add its size to every frozen state
+              ["mkfs.ext4", "-q", "-F", "-m", "0", "-O", "^has_journal", "-E", "lazy_itable_init=1,lazy_journal_init=1", image]):
+        r = sh(c)
+        if r.returncode != 0:
+            raise SystemExit(f"relay: {' '.join(c[:2])}: {(r.stderr or r.stdout).strip()}")
+    got = disk_attach(state, image)
+    sh(["sudo", "chown", f"{os.getuid()}:{os.getgid()}", state])
+    return {**got, "size_bytes": size_bytes}
+
+
+def disk_detach(state):
+    """Unmount the job's disk and free its loop device. Whatever still uses the folder is stopped first: after a
+    freeze nothing of the job may run, and a folder in use cannot be unmounted."""
+    dev = sh(["findmnt", "-n", "-o", "SOURCE", "--target", state]).stdout.strip()
+    sh(["sync"])
+    sh(["sudo", "fstrim", state])  # deleted space goes back to the machine (discard does it too, as files go)
+    for _ in range(10):
+        if sh(["sudo", "umount", state]).returncode == 0:
+            break
+        sh(["sudo", "fuser", "-km", state])
+        time.sleep(2)
+    else:
+        raise SystemExit(f"relay: {state} is still in use and cannot be unmounted")
+    if dev.startswith("/dev/loop"):
+        sh(["sudo", "losetup", "-d", dev])
+
+
+def disk_pack(state, image, out):
+    """Unmount the job's disk and write it to `out` (zstd tar; holes stay holes, so only what is written is read)."""
+    disk_detach(state)
+    d, name = os.path.split(os.path.abspath(image))
+    r = sh(["sudo", "tar", "-C", d, "--sparse", "-I", "zstd -T0 -3", "-cpf", out, name])
+    if r.returncode != 0:
+        raise SystemExit(f"relay: packing {image}: {r.stderr.strip()}")
+    used = sh(["du", "-B1", image]).stdout.split()
+    return {"disk_bytes_used": int(used[0]) if used else None, "packed_bytes": os.path.getsize(out)}
+
+
+def disk_unpack(archive, state, image):
+    """The job's disk back from `archive`, mounted at `state` as it was."""
+    d = os.path.dirname(os.path.abspath(image))
+    os.makedirs(d, exist_ok=True)
+    sh(["sudo", "rm", "-f", image])
+    r = sh(["sudo", "tar", "-C", d, "-I", "zstd", "-xpf", archive])
+    if r.returncode != 0 or not os.path.exists(image):
+        raise SystemExit(f"relay: unpacking {archive}: {r.stderr.strip()}")
+    return disk_attach(state, image)
 
 
 def machine():
@@ -182,9 +291,10 @@ def add_swap(state, want_bytes):
     have = machine()["swap_bytes"]
     if want_bytes <= have:
         return 0
-    free = os.statvfs(state).f_bavail * os.statvfs(state).f_frsize
+    where = host_dir(state)
+    free = os.statvfs(where).f_bavail * os.statvfs(where).f_frsize
     gb = int(min(want_bytes - have, free - (12 << 30)) / (1 << 30))
-    path = os.path.join(state, "relay-swapfile")
+    path = os.path.join(where, "relay-swapfile")
     if gb < 1:
         return 0
     cmds = [["sudo", "fallocate", "-l", f"{gb}G", path], ["sudo", "chmod", "600", path], ["sudo", "mkswap", path], ["sudo", "swapon", path]]
@@ -274,7 +384,7 @@ class Job:
             # disk-as-memory still exists. The memory guard keeps room for it (memguard.swap_room_gb); if there is
             # none all the same, do not try: a full disk can take the runner down with it. The job is then given
             # up here, said so, and not packed.
-            st = os.statvfs(self.dir)
+            st = os.statvfs(host_dir(self.dir))
             leg["disk_free_bytes"] = st.f_bavail * st.f_frsize
             need = leg["ram_bytes"] + leg["swap_bytes"] + (2 << 30)
             if leg["disk_free_bytes"] < need:
@@ -420,9 +530,82 @@ class Job:
             print(json.dumps({"crossing_failed": {k: note[k] for k in ("cpu", "frozen_on", "outcome", "exit", "ran_seconds")}}))
 
 
+WRITER = r"""
+import os, sqlite3, sys, time
+d, n = sys.argv[1], int(sys.argv[2])
+# one database in each of SQLite's two ways of writing (rollback journal, write-ahead log), open from start to end
+a = sqlite3.connect(os.path.join(d, "journal.db")); a.execute("create table if not exists t (i)")
+b = sqlite3.connect(os.path.join(d, "wal.db")); b.execute("pragma journal_mode=wal"); b.execute("create table if not exists t (i)")
+for i in range(n):
+    for c in (a, b):
+        c.execute("insert into t values (?)", (i,)); c.commit()
+    time.sleep(0.1)
+# and a new connection to the same file after the move, beside the old one
+c = sqlite3.connect(os.path.join(d, "journal.db")); c.execute("insert into t values (-1)"); c.commit()
+got = [x.execute("select count(*) from t").fetchone()[0] for x in (a, b)]
+print("writer:", got)
+sys.exit(0 if got == [n + 1, n] else 3)
+"""
+
+
+def selftest_move(criu, work, n=150, freeze_after=6):
+    """A process writing to SQLite databases is frozen, its folder is moved off and back the way the legs move it,
+    and it is thawed. Two ways of moving: file by file (the old way: expected to be refused, which shows the test
+    sees the problem) and as one disk (the way the legs move it now: must finish every write). Same machine, so
+    only the move differs. Exit 0 if the disk way works."""
+    me, py = os.path.abspath(__file__), sys.executable
+    out = {}
+    for route in ("files", "disk"):
+        base = os.path.join(os.path.abspath(work), route)
+        job, image, arch = os.path.join(base, "job"), os.path.join(base, "job.img"), os.path.join(base, "moved.tar.zst")
+        if os.path.ismount(job):
+            disk_detach(job)
+        sh(["sudo", "rm", "-rf", base])
+        os.makedirs(base)
+        if route == "disk":
+            disk_make(job, image, 2 << 30)
+        else:
+            os.makedirs(job)
+        open(os.path.join(job, "writer.py"), "w").write(WRITER)
+        start = sh([py, me, "start", "--state", job, "--criu", criu, "--leg-seconds", str(freeze_after), "--cwd", job, "--",
+                    py, os.path.join(job, "writer.py"), job, str(n)])
+        st = json.load(open(os.path.join(job, "state.json")))
+        rec = {"frozen": st["status"] == "paused"}
+        if st["status"] != "paused":
+            rec["why"] = (start.stdout + start.stderr)[-400:] + tail(os.path.join(job, "out.log"), 400)
+            out[route] = rec
+            continue
+        sh([py, me, "clear", "--state", job])
+        if route == "disk":
+            rec["pack"] = disk_pack(job, image, arch)
+            sh(["sudo", "rm", "-f", image])
+            disk_unpack(arch, job, image)
+        else:
+            sh(["sudo", "tar", "-C", base, "-I", "zstd", "-cpf", arch, "job"])
+            sh(["sudo", "rm", "-rf", job])
+            sh(["sudo", "tar", "-C", base, "-I", "zstd", "-xpf", arch])
+        resume = sh([py, me, "resume", "--state", job, "--criu", criu, "--leg-seconds", "120", "--grace-seconds", "5"])
+        st = json.load(open(os.path.join(job, "state.json")))
+        rec.update({"status": st["status"], "exit": st.get("exit"), "log": tail(os.path.join(job, "out.log"), 300).strip()[-300:]})
+        if st["status"] != "done":
+            rec["why"] = (resume.stdout + resume.stderr)[-400:] + (st["legs"][-1].get("thaw_error") or "")[-400:]
+        out[route] = rec
+        if route == "disk":
+            disk_detach(job)
+    out["moved_as_one_disk_works"] = out["disk"].get("status") == "done" and out["disk"].get("exit") == 0
+    out["moved_file_by_file_refused"] = not (out["files"].get("status") == "done" and out["files"].get("exit") == 0)
+    print(json.dumps(out, indent=1))
+    if not out["moved_file_by_file_refused"]:
+        print("::warning::relay selftest-move: the file-by-file move did not break the writer here, so this machine does not show what the disk move guards against")
+    return 0 if out["moved_as_one_disk_works"] else 1
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["start", "resume", "fits", "clear"])
+    ap.add_argument("action", choices=["start", "resume", "fits", "clear", "disk-make", "disk-pack", "disk-unpack", "selftest-move"])
+    ap.add_argument("--image", help="disk-*: the job's disk image file")
+    ap.add_argument("--archive", help="disk-pack / disk-unpack: the packed disk")
+    ap.add_argument("--work", help="selftest-move: a scratch folder")
     ap.add_argument("--state")
     ap.add_argument("--state-file")
     ap.add_argument("--cross", choices=["never", "try"], default="never")
@@ -439,6 +622,17 @@ def main():
         ok, why, _ = may_thaw(st, here, args.cross, read_avoid(args.avoid_dir))
         print(json.dumps({"frozen_on": frozen_on(st).get("machine", {}).get("cpu"), "crossable": frozen_on(st).get("crossable"), "this_machine": now, "may_try": ok, "why": why}))
         sys.exit(0 if ok else 1)
+    if args.action == "disk-make":
+        print(json.dumps(disk_make(args.state, args.image)))
+        sys.exit(0)
+    if args.action == "disk-pack":
+        print(json.dumps(disk_pack(args.state, args.image, args.archive)))
+        sys.exit(0)
+    if args.action == "disk-unpack":
+        print(json.dumps(disk_unpack(args.archive, args.state, args.image)))
+        sys.exit(0)
+    if args.action == "selftest-move":
+        sys.exit(selftest_move(args.criu, args.work))
     if args.action == "clear":
         # before packing a frozen job: nothing of it may still run (see clear_leftovers)
         st = json.load(open(os.path.join(args.state, "state.json")))

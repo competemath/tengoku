@@ -4,13 +4,8 @@
     "shapes": [],
     "levels": [],
     "cases": [
-      "width:100000",
-      "width:1000000",
-      "inductives:10000",
-      "defcone:10000",
-      "fanin:10000",
-      "modules:1000",
-      "bigfile:100000"
+      "bigfile:10000000",
+      "modules:100000"
     ],
     "experiments": [],
     "stepper_rung": false,
@@ -18,7 +13,18 @@
   },
   "relay": {
     "cross": "try",
-    "cases": []
+    "cases": [
+      {
+        "case": "bigfile:100000",
+        "leg_seconds": 120,
+        "legs": 4
+      },
+      {
+        "case": "modules:1000",
+        "leg_seconds": 180,
+        "legs": 7
+      }
+    ]
   },
   "probe": {
     "repo": "",

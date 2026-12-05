@@ -71,8 +71,9 @@ def add_swap(work, want_gb=64):
     if have:  # what the memory guard already added counts towards the same limit
         want_gb -= have[2] // 1024
     # the disk this may take, keeping 12 GB free and, under the relay, room to freeze the job (memguard.swap_room_gb)
-    gb = int(min(want_gb, memguard.swap_room_gb(work)))
-    path = os.path.join(work, "swapfile")
+    where = memguard.swap_dir(work)  # under the relay: on the machine's own disk, not on the job's disk image
+    gb = int(min(want_gb, memguard.swap_room_gb(where)))
+    path = os.path.join(where, "swapfile")
     already = (have[2] // 1024) if have else 0
     if gb < 4 or os.path.exists(path):
         return already if already >= 4 else 0  # the disk as memory there is already counts
@@ -197,6 +198,26 @@ def lean_shim(work, proj):
             f.write(SHIM % os.path.join(real, "bin", "lean"))
         os.chmod(os.path.join(shim, "bin", "lean"), 0o755)
     return os.path.join(real, "bin", "lake"), dict(os.environ, LAKE_OVERRIDE_LEAN="true", LEAN_SYSROOT=shim)
+
+
+class Stages(dict):
+    """A case's stage records, also written to <work>/progress.json each time one ends, so a case still running
+    (under the relay: between legs) shows which stages have ended and how. 12-05: two relayed cases had lost their
+    fast compile route at a thaw and went on, for legs, on the slowest fallback, and nothing outside showed it."""
+
+    def __init__(self, work):
+        super().__init__()
+        self.path = os.path.join(work, "progress.json")
+
+    def __setitem__(self, k, v):
+        super().__setitem__(k, v)
+        try:
+            brief = {n: {x: r.get(x) for x in ("seconds", "exit", "timed_out") if isinstance(r, dict)} for n, r in self.items()}
+            with open(self.path + ".tmp", "w") as f:
+                json.dump({"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "stages": brief}, f)
+            os.replace(self.path + ".tmp", self.path)
+        except OSError:
+            pass
 
 
 def stage(cmd, cwd=None, timeout=None, env=None, mem_gb=None, cgroup=None):
@@ -1027,7 +1048,7 @@ def stepper_rung(args, prior=None, result_path=None):
     os.makedirs(work, exist_ok=True)
     deadline = time.time() + args.budget_minutes * 60
     left = lambda: max(60, deadline - time.time())  # noqa: E731
-    result = {"shape": args.shape, "size": args.size, "pass": False, "stopped_at": None, "stages": {}, "compiled_by": "stepper_rung", "editor_index_skipped": True}
+    result = {"shape": args.shape, "size": args.size, "pass": False, "stopped_at": None, "stages": Stages(work), "compiled_by": "stepper_rung", "editor_index_skipped": True}
     if prior is not None:
         result["routed"] = "automatic"
         result["first_route"] = prior
@@ -1265,7 +1286,7 @@ def main():
     os.makedirs(work, exist_ok=True)
     deadline = time.time() + args.budget_minutes * 60
     left = lambda: max(60, deadline - time.time())  # noqa: E731
-    result = {"shape": args.shape, "size": args.size, "pass": False, "stopped_at": None, "stages": {}}
+    result = {"shape": args.shape, "size": args.size, "pass": False, "stopped_at": None, "stages": Stages(work)}
 
     def finish(stopped_at=None):
         result["stopped_at"] = stopped_at

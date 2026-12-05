@@ -511,13 +511,37 @@ jobs:
           (cd "$P" && RELAY_EXIT=x python3 -c 'import memguard; print({"relay_swap_room_gb": memguard.swap_room_gb("/home/runner")})') | tee -a "$GITHUB_STEP_SUMMARY"
           free -m | head -2
 
+  relay-selftest:
+    # Every case runs under the relay, which moves a frozen job to another machine. Proven here first, on a runner
+    # of the same kind: a process writing to SQLite databases is frozen, its folder moved off and back as one disk
+    # (the way the legs move it), and thawed; it must finish every write. The old file-by-file move is tried
+    # beside it and should be refused (12-05: it broke every frugal compile that crossed a leg). If the disk way
+    # fails, no case runs.
+    needs: config
+    if: ${{ needs.config.outputs.stress_todo != '0' || needs.config.outputs.relay_cases != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: { CRIU_COMMIT: 3ce556b7e8291c1bfdca974962f6282d7802b69f }  # pragma: allowlist secret (as poc-relay-case.yml; a commit, not a secret)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
+      - name: Freeze, move, thaw
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends build-essential pkg-config libprotobuf-dev libprotobuf-c-dev protobuf-c-compiler protobuf-compiler python3-protobuf libnl-3-dev libcap-dev libnet1-dev libbsd-dev uuid-dev libaio-dev >/dev/null
+          git clone -q https://github.com/checkpoint-restore/criu "$RUNNER_TEMP/criu"
+          git -C "$RUNNER_TEMP/criu" checkout -q "$CRIU_COMMIT"
+          (cd "$RUNNER_TEMP/criu" && make -j"$(nproc)" criu > "$RUNNER_TEMP/criu-build.log" 2>&1 || { tail -30 "$RUNNER_TEMP/criu-build.log"; exit 1; })
+          python3 "$P/relay.py" selftest-move --criu "$RUNNER_TEMP/criu/criu/criu" --work /home/runner/relay-selftest | tee -a "$GITHUB_STEP_SUMMARY"
+
   stress:
     # The main measure: generated good libraries, each big in one way, taken from source to a joined verdict.
     # Every case runs the same way, whatever its size: as the first leg of a relay (poc-relay-case.yml). A case
     # that ends within the leg is done. One that does not is frozen when the leg's time is up and `overflow` hands
     # it to more legs, on fresh runners. Nothing is named for the relay by hand, so a run of the whole grid needs
     # no per-case settings.
-    needs: [config, tools, guard-selftest]
+    needs: [config, tools, guard-selftest, relay-selftest]
     if: ${{ needs.config.outputs.stress_todo != '0' }}
     permissions: { contents: read, actions: write }
     strategy:
@@ -606,7 +630,7 @@ jobs:
   relay:
     # Stress cases taken through several runner lives each (poc-relay-case.yml): frozen at the end of a leg,
     # thawed on the next runner. The cases run side by side; the legs of one case run one after another.
-    needs: [config, tools, guard-selftest]
+    needs: [config, tools, guard-selftest, relay-selftest]
     if: ${{ needs.config.outputs.relay_cases != '[]' }}
     permissions: { contents: read, actions: write }
     strategy:

@@ -47,6 +47,11 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       R: /home/runner/relay
+      # the job's folder is a disk of its own, mounted at $R on every leg, so each file keeps its identity across
+      # machines (relay.py disk_make; 12-05 SQLite refused writes after a thaw when files were copied one by one)
+      IMG: /home/runner/relay.img
+      # disk-as-memory on the machine's own disk, never on the job's disk (memguard.swap_dir, relay.host_dir)
+      MEMGUARD_SWAP_DIR: /home/runner/relay-swap
       CASE: ${{ inputs.case }}
       SLUG: ${{ inputs.slug }}
       LEG_SECONDS: ${{ inputs.leg_seconds }}
@@ -75,12 +80,12 @@ jobs:
             if [ "$st" = paused ] && ! python3 "$P/relay.py" fits --state-file "$RUNNER_TEMP/note/state.json" --cross "$CROSS" --avoid-dir "$RUNNER_TEMP/avoid-seen" | tee -a "$GITHUB_STEP_SUMMARY"; then st=elsewhere; fi
             if [ "$st" = paused ]; then
               gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n "relay-$SLUG-state-$last" -D "$RUNNER_TEMP/got"
-              sudo tar -C /home/runner -I zstd -xpf "$RUNNER_TEMP/got/relay.tar.zst"
+              python3 "$P/relay.py" disk-unpack --state "$R" --image "$IMG" --archive "$RUNNER_TEMP/got/relay.tar.zst"
               rm -rf "$RUNNER_TEMP/got"
             fi
             echo "status=$st" >> "$GITHUB_OUTPUT"
           else
-            mkdir -p "$R"
+            python3 "$P/relay.py" disk-make --state "$R" --image "$IMG"
             echo "status=new" >> "$GITHUB_OUTPUT"
           fi
           tail -2 "$GITHUB_OUTPUT"
@@ -155,9 +160,10 @@ jobs:
               ps -eo rss=,comm=,etimes= --sort=-rss | head -3 | awk '{printf "##   %s %d MB, %d s\n", $2, $1/1024, $3}'
               tail -c 400 "$R/out.log" 2>/dev/null | tail -2 | sed 's/^/##   log: /'
               find "$R/case" -maxdepth 8 -name '*.state*' -printf '%s\n' 2>/dev/null | awk '{n++; b+=$1} END {printf "##   frugal state links: %d, %.1f GB\n", n, b/1e9}'
-              ls "$R"/case/swapfile-g* >/dev/null 2>&1 && echo "##   memory guard added disk as memory: $(ls "$R"/case/swapfile-g* | wc -l) chunk(s)"
+              ls "$MEMGUARD_SWAP_DIR"/swapfile-g* >/dev/null 2>&1 && echo "##   memory guard added disk as memory: $(ls "$MEMGUARD_SWAP_DIR"/swapfile-g* | wc -l) chunk(s)"
             done
           ) &
+          heartbeat=$!
           if [ "$STATUS" = new ]; then
             python3 "$R/poc/relay.py" start --state "$R" --criu "$R/criu-bin/criu" --leg-seconds "$LEG_SECONDS" --cwd "$R" -- \
               python3 "$R/poc/stress/run_case.py" --shape "${CASE%%:*}" --size "${CASE##*:}" --work "$R/case" --exporter "$R/olean-export/.lake/build/bin/lean4export" --mem-cap-gb "$MEMCAP" --budget-minutes 30000
@@ -184,10 +190,14 @@ jobs:
           tail -3 "$R/out.log" || true
           final=$(jq -r .status "$R/state.json"); echo "final=$final" >> "$GITHUB_OUTPUT"
           mkdir -p "$RUNNER_TEMP/leg" && cp "$R/state.json" "$RUNNER_TEMP/leg/" && cp "$R/case/result.json" "$RUNNER_TEMP/leg/" 2>/dev/null || true
+          # the stages ended so far (run_case.Stages): a case still running shows whether it is on a fallback
+          cp "$R/case/progress.json" "$RUNNER_TEMP/leg/" 2>/dev/null && jq -c '.stages | map_values(.exit)' "$R/case/progress.json" | sed 's/^/stages ended so far: /' | tee -a "$GITHUB_STEP_SUMMARY" || true
           if [ "$final" != paused ]; then exit 0; fi   # ended (or lost): nothing to carry on, so no frozen state to pack
           # the state travels without the disk-as-memory files (they are made again where needed), including the
-          # chunks the memory guard (memguard.py) added on the way: swapfile-g<N>
+          # chunks the memory guard (memguard.py) added on the way: swapfile-g<N>. They are on the machine's own
+          # disk ($MEMGUARD_SWAP_DIR), not on the job's
           python3 "$R/poc/relay.py" clear --state "$R" || true
+          kill "$heartbeat" 2>/dev/null || true
           # disk-as-memory is turned off (and its files removed) only when what it holds fits back in memory with
           # 1 GB to spare: 12-04 (run 47302744120) swapoff with 18 GB on disk and 2.6 GB free took the machine
           # down. Left on, its files are simply left out of the archive
@@ -195,12 +205,13 @@ jobs:
           avail_kb=$(awk '/^MemAvailable:/{print $2}' /proc/meminfo)
           if [ "$used_kb" -lt $((avail_kb - 1048576)) ]; then
             sudo swapoff -a >/dev/null 2>&1 || true
-            sudo rm -f "$R"/case/swapfile "$R"/case/swapfile-g* "$R/relay-swapfile"
+            sudo rm -f "$MEMGUARD_SWAP_DIR"/swapfile "$MEMGUARD_SWAP_DIR"/swapfile-g* "$MEMGUARD_SWAP_DIR"/relay-swapfile
           else
             echo "## disk-as-memory left on for packing: $((used_kb / 1024)) MB on it, $((avail_kb / 1024)) MB free"
           fi
           df -h /home/runner | tail -1
-          sudo tar -C /home/runner -I 'zstd -T0 -3' --exclude 'relay/case/swapfile*' --exclude relay/relay-swapfile -cpf "$RUNNER_TEMP/relay.tar.zst" relay
+          # the job's disk, unmounted and packed whole (only what is written on it is read)
+          python3 "$P/relay.py" disk-pack --state "$R" --image "$IMG" --archive "$RUNNER_TEMP/relay.tar.zst" | tee -a "$GITHUB_STEP_SUMMARY"
           ls -l "$RUNNER_TEMP/relay.tar.zst"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.leg.outputs.crossfail == 'true'
