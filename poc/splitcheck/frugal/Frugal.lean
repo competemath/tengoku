@@ -22,7 +22,9 @@ FRUGAL_TERM_BYTES=n (a term whose source text is at least n bytes and whose expe
 elaborated in a nested scope; inside the body of a theorem a proof becomes an auxiliary theorem
 `<decl>._term_<k>`), FRUGAL_LAZY_BYTES=n (the parser skips every `( … )` and `⟨ … ⟩` of at least n bytes; it is
 parsed when the elaborator reaches it; use it together with FRUGAL_TERM_BYTES, at the same value or larger),
-FRUGAL_TERM_LOG=1 (say where each scope was made or abandoned). A command that reports an error while either is
+FRUGAL_TERM_LOG=1 (say where each scope was made or abandoned), FRUGAL_STMT_BYTES=n (a proposition of at least n
+bytes of source inside a theorem's statement, finished in a scope, becomes a reducible definition
+`<decl>._stmt_<k> : Prop` and the statement names it: see "A statement in pieces"; 0 = never, the default). A command that reports an error while either is
 on is run again without them, so messages are the ones stock gives.
 
 Lean's own front end keeps something for every command it has seen, so a file's memory grows with its length,
@@ -656,6 +658,14 @@ initialize termBody   : IO.Ref (Option (Nat × Nat)) ← IO.mkRef none
 /-- scopes finished, of which auxiliary theorems, scopes abandoned -/
 initialize termStats  : IO.Ref (Nat × Nat × Nat) ← IO.mkRef (0, 0, 0)
 initialize termLog    : IO.Ref Bool ← IO.mkRef false
+/-- smallest source text (bytes) of a proposition in a theorem's statement that becomes a definition; 0 = never -/
+initialize stmtBytes  : IO.Ref Nat ← IO.mkRef 0
+/-- where the statement (signature) of the theorem being elaborated is in the source (set by `noteDeclaration`) -/
+initialize termSig    : IO.Ref (Option (Nat × Nat)) ← IO.mkRef none
+/-- store each statement piece with equal sub-terms once (FRUGAL_STMT_SHARE=0: as elaborated) -/
+initialize stmtShare  : IO.Ref Bool ← IO.mkRef true
+/-- statement pieces made -/
+initialize stmtMade   : IO.Ref Nat ← IO.mkRef 0
 /-- number of the next auxiliary theorem of this process (a paused run continues from the saved cut counter) -/
 initialize termNext   : IO.Ref Nat ← IO.mkRef 0
 /-- on while a command that reported an error is run again as stock would run it -/
@@ -690,6 +700,58 @@ def mkTermTheorem (T e : Expr) : TermElabM (Option Expr) := do
   termNext.set (k + 1)
   let name := Name.str declName s!"_term_{k}"
   addDecl <| .thmDecl { name, levelParams := us, type, value }
+  let mut t := type
+  let mut args := #[]
+  for x in fvars do
+    match t with
+    | .forallE _ _ b _ => args := args.push x; t := b
+    | .letE _ _ _ b _ => t := b
+    | _ => return none
+  return some (mkAppN (mkConst name (us.map mkLevelParam)) args)
+
+/- ## A statement in pieces
+
+   A theorem's statement is elaborated whole in one command, and Lean's passes after it (the kernel, the axiom
+   bookkeeping when the file is written) walk it again under every auxiliary theorem whose statement is a part of
+   it. With FRUGAL_STMT_BYTES a large proposition inside the statement, once its scope has finished it, becomes
+
+       @[reducible] def <decl>._stmt_<k> : ∀ (the local variables it uses), Prop := fun … => p
+
+   and the statement names it. The theorem's statement is then a graph of definitions whose root it is (DESIGN
+   section 4, F3: "a statement too big to write as one term becomes a graph of definitions, and its meaning is
+   the graph's root"). Each definition is an ordinary declaration the unmodified checker checks, and the join
+   requires every name a statement mentions to be in its table, checked, so the meaning is fixed and visible.
+   This is not stock Lean's term for the statement: it is only for statements too big for one process, and it is
+   off by default. A proof elaborated against a piece unfolds it where it must (it is reducible). -/
+
+open Lean.Elab.Term Lean.Meta in
+/-- `def <decl>._stmt_<n> : ∀ (locals p uses), Prop := fun … => p`, reducible, applied to those locals. -/
+def mkStmtDef (p : Expr) : TermElabM (Option Expr) := do
+  let lctx ← getLCtx
+  let mut used := collectFVars {} p
+  let mut kept : Array Expr := #[]
+  for d in (lctx.foldl (init := #[]) fun acc d => acc.push d).reverse do
+    if used.fvarSet.contains d.fvarId then
+      if d.isImplementationDetail then return none
+      used := collectFVars used (← instantiateMVars d.type)
+      if let some v := d.value? then used := collectFVars used (← instantiateMVars v)
+      kept := kept.push d.toExpr
+  let fvars := kept.reverse
+  let type ← instantiateMVars (← mkForallFVars fvars (mkSort levelZero) (usedLetOnly := false))
+  let value ← instantiateMVars (← mkLambdaFVars fvars p (usedLetOnly := false))
+  if type.hasMVar || type.hasFVar || value.hasMVar || value.hasFVar then return none
+  -- the piece is kept only here (the statement holds its name), so store it with equal sub-terms once
+  let value := if (← stmtShare.get) then ShareCommon.shareCommon' value else value
+  let us := (collectLevelParams (collectLevelParams {} type) value).params.toList
+  let some declName ← getDeclName? | return none
+  let env ← getEnv
+  let mut k ← termNext.get
+  while env.contains (Name.str declName s!"_stmt_{k}") do k := k + 1
+  termNext.set (k + 1)
+  let name := Name.str declName s!"_stmt_{k}"
+  addDecl <| .defnDecl { name, levelParams := us, type, value, hints := .abbrev, safety := .safe }
+  setReducibilityStatus name .reducible
+  stmtMade.modify (· + 1)
   let mut t := type
   let mut args := #[]
   for x in fvars do
@@ -761,6 +823,14 @@ unsafe def termScope : TermElab := fun stx expectedType? => do
             if (← isDefEq (← inferType e) T) then
               if let some app ← mkTermTheorem T e then
                 return (app, true)
+        -- a proposition in a theorem's statement: a definition of its own (FRUGAL_STMT_BYTES)
+        let sMin ← stmtBytes.get
+        let inSig := match (← termSig.get) with
+          | some (a, b) => a ≤ p.byteIdx && q.byteIdx ≤ b
+          | none => false
+        if inSig && sMin > 0 && q.byteIdx - p.byteIdx ≥ sMin && T.isProp && !e.hasSorry then
+          if let some app ← mkStmtDef e then
+            return (app, false)
         return (e, false)
       pure (some r)
     catch ex =>
@@ -813,6 +883,10 @@ unsafe def installDeclarationNote : IO Unit :=
       let val := stx[1][3]
       let body := if val.getKind == ``Lean.Parser.Command.declValSimple then val[1] else val
       termBody.set <| match isThm, body.getPos?, body.getTailPos? with
+        | true, some a, some b => some (a.byteIdx, b.byteIdx)
+        | _, _, _ => none
+      let sig := stx[1][2]
+      termSig.set <| match isThm, sig.getPos?, sig.getTailPos? with
         | true, some a, some b => some (a.byteIdx, b.byteIdx)
         | _, _, _ => none
       throwUnsupportedSyntax)
@@ -1781,6 +1855,8 @@ unsafe def main (argv : List String) : IO UInt32 := do
   let termMin ← envNat "FRUGAL_TERM_BYTES" 0
   termBytes.set termMin
   termLog.set ((← IO.getEnv "FRUGAL_TERM_LOG") == some "1")
+  stmtBytes.set (← envNat "FRUGAL_STMT_BYTES" 0)
+  stmtShare.set ((← IO.getEnv "FRUGAL_STMT_SHARE") != some "0")
   if (← IO.getEnv "FRUGAL_PLAIN_SEQ") != some "0" then
     installPlainSequences
     if steps > 0 && termMin == 0 then installDeclarationNote
@@ -2094,9 +2170,11 @@ unsafe def main (argv : List String) : IO UInt32 := do
   let (scopes, thms, undone) ← termStats.get
   let lazies ← lazyCount.get
   let again ← termRedone.get
+  let stmts ← stmtMade.get
   let cutNote := if scopes + undone + lazies + again == 0 then cutNote else
     cutNote ++ s!", {scopes} term scopes ({thms} auxiliary theorems, {undone} abandoned)" ++
       (if lazyMin > 0 then s!", {lazies} brackets parsed lazily" else "") ++
+      (if stmts > 0 then s!", {stmts} statement pieces" else "") ++
       (if again > 0 then s!", {again} command(s) with errors run again without them" else "")
   IO.eprintln s!"frugal: finished, {n} commands, {links + 1} process(es){cutNote}"
   if errors then
