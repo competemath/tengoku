@@ -37,8 +37,8 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 ## In flight
 
 (as of 12-05 07:58)
-- Run (12-05 09:36): `bigproof 10000000` alone on the full relay fix set (it last failed on time on one machine; now its
-  fast route can cross legs).
+- Run (12-05 11:25): `bigproof 10000000` again, its planning step no longer copying the text per character
+  (the 09:36 run failed on that, 11:14 entry).
 - Run 47502620070: `bigfile 1e7` and `modules 1e5` on the full relay fix set (short-leg cases passed).
 - Earlier note: the folder moved as one disk (`relay-selftest` gate), with `bigfile` 1e5 frozen every 2 min and
   `modules` 1000 every 3 min (each crosses several legs), and `bigfile 1e7`, `modules 1e5` on the fast route.
@@ -52,6 +52,8 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 
 | when (UTC) | what was tried | result |
 |---|---|---|
+| 12-05 11:14 | **`bigproof 10000000` failed again, on memory this time** (run 47505018099, 10,596 s) | Every compile rung was stopped by its 12 GB limit: frugal after 44 s, kernel-off after 48 s, stock Lean after 41 s, disk-as-memory after 5,228 s. The frugal run processes stayed small (peak 487 MB); the **planning** process reached 13.2 GB. Full scan: the one theorem is one command of about 430 MB of text. Planning reads ahead to find where the command ends and which names it mentions; the name scan (`textKeys`) first copied the text into a list of single characters and then an array, about 37 bytes of memory per byte of text (measured: 1.53 GB for a 40 MB slice), so 13-16 GB at 430 MB. The same copy sat in the run process's word reader for skipped brackets (`noteIdents.words`), which also recorded every number as if it were a name (1e7 of them here). The bracket skipping itself worked (planning parsed little). Every rung reused the same front end or stock Lean, so none could pass. Other places that copy the whole text: the bracket scan (one byte copy, freed at once), the command hash (two copies, freed at once), and the driver's window cut (whole window in Python memory) |
+| 12-05 11:22 | Fix for the class "a step copies a huge text into per-character objects" | `textKeys` and `words` now read the text in place, one character at a time, keeping only the words; `words` skips digit-led runs (numbers are never names). The driver copies a window 8 MB at a time. Measured on the 40 MB slice: **85 MB instead of 1.53 GB**, the same 22 words; a 20,000-leaf `bigproof` compiles end to end on the Mac through 5 planning windows (625 brackets parsed lazily). What stays proportional to the text: holding the window itself (about 3 times it at the worst moment, from the short-lived copies above), so a single command larger than about a third of memory is still a limit (written down, not yet fixed). `bigproof 10000000` relaunched |
 | 12-02 10:45 | Split check on Lean core, 9 chunks | accepted, same 172,274 names; peak 0.48 GB against 0.99 GB whole |
 | 12-02 11:05 | Per-module export of Lean core (2,356 modules) | 44 s, 0.45 GB peak; zero differences from stock |
 | 12-02 11:05 | Fingerprints including bound-variable names | wrong: 17% of names differed between routes. Stock lean4export prints one expression for all that differ only in those names. Fingerprints now ignore them |

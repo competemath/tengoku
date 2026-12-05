@@ -265,15 +265,23 @@ partial def noteIdents (j : Nat) (stx : Syntax) (m : Std.HashMap Name Nat) : Std
 where
   words (src : String) (p q : Nat) (m : Std.HashMap Name Nat) : Std.HashMap Name Nat := Id.run do
     let mut m := m
+    -- read in place (a lazy bracket can be hundreds of megabytes; see `textKeys`). A run that starts with a
+    -- digit is a number or a numeric projection, never a name component: skipped (bigproof: 1e7 numbers)
+    let q := min q src.utf8ByteSize
     let mut n := Name.anonymous      -- the dotted name read so far
-    let mut w := ""                  -- its current component
-    for c in (Substring.Raw.mk src ⟨p⟩ ⟨q⟩).toString.toList ++ [' '] do
+    let mut i : String.Pos.Raw := ⟨p⟩
+    while i.byteIdx < q do
+      let c := String.Pos.Raw.get src i
       if isIdRest c then
-        w := w.push c
+        let s := i
+        while i.byteIdx < q && isIdRest (String.Pos.Raw.get src i) do i := String.Pos.Raw.next src i
+        if c.isDigit then
+          n := Name.anonymous
+        else
+          n := .str n (Substring.Raw.mk src s i).toString; m := m.insert n j
       else
-        if w != "" then
-          n := .str n w; m := m.insert n j; w := ""
         unless c == '.' do n := Name.anonymous
+        i := String.Pos.Raw.next src i
     return m
   prefixes (n : Name) (m : Std.HashMap Name Nat) : Std.HashMap Name Nat :=
     match n with
@@ -1347,30 +1355,30 @@ Lean's identifier characters that start where an identifier may start, `«…»`
 trailing `!` or `?`. A superset of what any identifier in that text can refer to, so a pruned load misses no name
 (text in comments and strings only adds words). -/
 def textKeys (src : String) (p q : Nat) : Std.HashSet String := Id.run do
-  let cs := (Substring.Raw.mk src ⟨p⟩ ⟨q⟩).toString.toList.toArray
+  -- read in place, one character at a time: the stretch can be one command of hundreds of megabytes, and a copy
+  -- as a list of characters takes about 30 bytes a byte (bigproof 1e7, 12-05: 13 GB in the plan process)
+  let q := min q src.utf8ByteSize
   let mut keys : Std.HashSet String := {}
-  let mut i := 0
-  while i < cs.size do
-    let c := cs[i]!
+  let mut i : String.Pos.Raw := ⟨p⟩
+  while i.byteIdx < q do
+    let c := String.Pos.Raw.get src i
     if c == '«' then
-      let mut w := ""
-      i := i + 1
-      while i < cs.size && cs[i]! != '»' do
-        w := w.push cs[i]!
-        i := i + 1
-      keys := keys.insert w
-      i := i + 1
+      i := String.Pos.Raw.next src i
+      let s := i
+      while i.byteIdx < q && String.Pos.Raw.get src i != '»' do i := String.Pos.Raw.next src i
+      keys := keys.insert (Substring.Raw.mk src s i).toString
+      if i.byteIdx < q then i := String.Pos.Raw.next src i
     else if isIdFirst c then
-      let mut w : Array Char := #[]
-      while i < cs.size && isIdRest cs[i]! do
-        w := w.push cs[i]!
-        i := i + 1
-      keys := keys.insert (String.ofList w.toList)
-      let mut t := w
-      while t.back? == some '!' || t.back? == some '?' do t := t.pop
-      if t.size < w.size && t.size > 0 then keys := keys.insert (String.ofList t.toList)
+      let s := i
+      while i.byteIdx < q && isIdRest (String.Pos.Raw.get src i) do i := String.Pos.Raw.next src i
+      let w := (Substring.Raw.mk src s i).toString
+      keys := keys.insert w
+      -- without trailing `!` / `?` (one byte each)
+      let mut e := i.byteIdx
+      while e > s.byteIdx && (String.Pos.Raw.get src ⟨e - 1⟩ == '!' || String.Pos.Raw.get src ⟨e - 1⟩ == '?') do e := e - 1
+      if e < i.byteIdx && e > s.byteIdx then keys := keys.insert (Substring.Raw.mk src s ⟨e⟩).toString
     else
-      i := i + 1
+      i := String.Pos.Raw.next src i
   return keys
 
 /-- the starting numbers Lean will pick quotation contexts from in the planned window, in order (see `quotHints`) -/

@@ -118,15 +118,25 @@ def cut_window(state, plan_bytes):
         with open(state + ".window") as h:
             e = int(h.read().split()[0])
         end = size if e == 0 else e
+    # copied a block at a time (a window can be one command of hundreds of megabytes); where it ends is found
+    # first, from its last 4 bytes alone (`utf8_cut` looks no further back than that)
     with open(state + ".src", "rb") as f:
+        tail_at = max(start, end - 4)
+        f.seek(tail_at)
+        end = tail_at + len(utf8_cut(f.read(end - tail_at), end >= size))
         f.seek(start)
-        data = utf8_cut(f.read(end - start), end >= size)
-    with open(state + ".win", "wb") as out:
-        out.write(data)
-    eof = start + len(data) >= size
+        n = 0
+        with open(state + ".win", "wb") as out:
+            while n < end - start:
+                data = f.read(min(8 << 20, end - start - n))
+                if not data:
+                    break
+                out.write(data)
+                n += len(data)
+    eof = start + n >= size
     with open(state + ".winstart", "w") as out:
-        out.write(f"{start} {start + len(data)} {1 if eof else 0}")
-    return {"from": start, "bytes": len(data), "eof": eof}
+        out.write(f"{start} {start + n} {1 if eof else 0}")
+    return {"from": start, "bytes": n, "eof": eof}
 
 
 def open_index(state):
