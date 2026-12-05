@@ -244,6 +244,32 @@ of elaborating a term. So memory must not grow with the command.
   `_stmt_k` where stock Lean would have the whole term, so it is only for statements too big for one process.
   Tier 1 (put the pieces back) stays open as a fidelity option.
 
+**Build spec for the chain (12-05 17:20; FRUGAL_SPLIT=1, rolling only).** Written before the code so it survives.
+1. Record, per command, every piece made (`_stmt_k` def or `_term_k` theorem): its `Declaration`, whether it is a
+   statement piece, and the byte range of its syntax *only if* that syntax is the parser's own (canonical source
+   info) and the piece took no local variables (applied to nothing).
+2. After a scope finishes: if FRUGAL_SPLIT and the process is over FRUGAL_MAX_MB, flag the split and throw an
+   interrupt (elaborators do not catch interrupts), so the command stops at once.
+3. In `stepCommand`, a flagged command: the part is written from the environment *before the command* plus the
+   recorded pieces, added in the order made (addDecl again; a piece that needs anything else the abandoned
+   command made, such as a `match_1`, fails to add and is left out, and so is every piece that needs it), with
+   the reducibility of statement pieces. Nothing else of the abandoned command is kept, so names Lean generates
+   come out the same when the command runs again.
+4. The text: each maximal recorded range whose piece was added is overwritten, *same length*, by
+   `_root_.<full name>` and spaces (a piece is at least FRUGAL_TERM_BYTES bytes, far longer than its name), in an
+   overlay copy of the text the process reads instead of the file, and in the driver's window copy if there is
+   one. Same length: every byte offset (windows, cursors, plans, line/column) stays valid. The source id stays
+   the original's.
+5. The cursor is saved at the start of the command (parser position, scopes, name generators as before it), with
+   the piece counter carried on, and the process exits 75. The next process loads the part, reads the shorter
+   command and goes on; it may split again.
+6. Progress: each split replaces at least one range, or the split is refused (the command goes on in one process
+   as today, and fails on memory as today). Bounded: a process holds the budget plus one piece.
+7. Fidelity: an identifier where a canonical term was parses to the same position in the tree, and elaborates to
+   the piece's constant, which is what the scope returned in place anyway. The checker and the join verify
+   everything as always; a wrong rewrite can only fail, never be accepted with a different statement, because a
+   statement piece's value is what the original text elaborated to.
+
 **Trust, unchanged for proofs.**
 - Every piece is an ordinary declaration checked by the unmodified checker.
 - If only proof pieces are lifted, the theorem's statement is exactly the original. Nothing new is trusted.
