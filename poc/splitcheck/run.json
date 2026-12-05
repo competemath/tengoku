@@ -4,8 +4,7 @@
     "shapes": [],
     "levels": [],
     "cases": [
-      "bigfile:10000000",
-      "modules:100000"
+      "bigproof:10000000"
     ],
     "experiments": [],
     "stepper_rung": false,
@@ -13,18 +12,7 @@
   },
   "relay": {
     "cross": "try",
-    "cases": [
-      {
-        "case": "bigfile:100000",
-        "leg_seconds": 120,
-        "legs": 4
-      },
-      {
-        "case": "modules:1000",
-        "leg_seconds": 180,
-        "legs": 7
-      }
-    ]
+    "cases": []
   },
   "probe": {
     "repo": "",

@@ -37,7 +37,10 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 ## In flight
 
 (as of 12-05 07:58)
-- Next push: the folder moved as one disk (`relay-selftest` gate), with `bigfile` 1e5 frozen every 2 min and
+- Run (12-05 09:36): `bigproof 10000000` alone on the full relay fix set (it last failed on time on one machine; now its
+  fast route can cross legs).
+- Run 47502620070: `bigfile 1e7` and `modules 1e5` on the full relay fix set (short-leg cases passed).
+- Earlier note: the folder moved as one disk (`relay-selftest` gate), with `bigfile` 1e5 frozen every 2 min and
   `modules` 1000 every 3 min (each crosses several legs), and `bigfile 1e7`, `modules 1e5` on the fast route.
 - Runs 47371522778 (rolling `bigfile 1e7`) and 47399670073 (sliced `modules 1e5`): on the slow fallback since their
   first thaw (old file-by-file move); data points only.
