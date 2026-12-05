@@ -200,6 +200,44 @@ before it can be streamed.
      only by the checker.
   3. A grid shape with a statement of 1e8 parts, and one with a flat 1e8-element literal.
 
+### 6.y One giant command, compiled by a chain of processes (design, 12-05; from bigproof 1e7's failure)
+
+**Measured.** Inside one command, Lean keeps everything elaborated so far until the command ends: at 100,000
+leaves about 2.5 KB a leaf for the statement and as much again for the proof. So bigproof 1e7 needs about 50 GB in
+one process. Rolling parts and pausing only happen between commands, and Lean cannot save a process in the middle
+of elaborating a term. So memory must not grow with the command.
+
+**The step.**
+- Term scopes already finish big sub-terms bottom-up: a proof piece becomes `<decl>._term_k : T := e`.
+- Make them also write the piece out and stop the process. When the process passes its memory budget, the command
+  is abandoned. Every piece finished so far is written into a part (an ordinary compiled module).
+- A replacement list (byte range -> constant name) goes to the driver. The driver rewrites the text so each finished
+  piece is just its name, and starts the next process.
+- The next process imports the part (mapped from disk, nearly free) and re-reads the shorter command. It goes on
+  with the next pieces.
+- Each process holds at most its budget plus one piece (a piece is at most FRUGAL_TERM_BYTES of text). The command
+  shrinks every round, and the last process elaborates a small command.
+
+**Statement pieces.** A statement too big to hold whole gets the same treatment:
+- Each piece becomes `@[reducible] def <decl>._stmt_k := <text>`.
+- `⟨a, b⟩` against `_stmt_k` still elaborates, because the expected type is unfolded at reducible transparency.
+
+**Trust, unchanged for proofs.**
+- Every piece is an ordinary declaration checked by the unmodified checker.
+- If only proof pieces are lifted, the theorem's statement is exactly the original. Nothing new is trusted.
+- If statement pieces are lifted, the theorem's statement is a tree of definition names. The join must then compare
+  it with the expected statement with definitions expanded, hash by subtree, never whole ("definitions as pointers",
+  a bookkeeper change for the second code owner). Without that change, a giant statement stays a known limit.
+- Elaborating a piece on its own can differ from elaborating it in place (expected type, coercions, numerals). Then
+  the piece fails or its statement does not match: rejected, never accepted wrongly.
+
+**Order of work.**
+1. Find why a leaf of statement costs 2.5 KB (several times its terms). This is a constant factor, but it decides
+   whether bigproof 1e7 needs statement pieces at all.
+2. Proof pieces written out, with the abandon-and-rewrite loop (no trust change).
+3. Statement pieces, plus the comparison with definitions expanded (trust change, fully ready before asking).
+4. Grid shapes beyond today's: a statement of 1e8 parts, a flat literal of 1e8 elements.
+
 ## 7. Side track: PR 1030 on the newer checker
 
 Two commits on top of 1030's head 86d31b6, local in the session scratchpad (`pr1030/tengoku`, branch
