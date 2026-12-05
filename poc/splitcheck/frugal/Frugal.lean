@@ -22,7 +22,10 @@ FRUGAL_TERM_BYTES=n (a term whose source text is at least n bytes and whose expe
 elaborated in a nested scope; inside the body of a theorem a proof becomes an auxiliary theorem
 `<decl>._term_<k>`), FRUGAL_LAZY_BYTES=n (the parser skips every `( … )` and `⟨ … ⟩` of at least n bytes; it is
 parsed when the elaborator reaches it; use it together with FRUGAL_TERM_BYTES, at the same value or larger),
-FRUGAL_TERM_LOG=1 (say where each scope was made or abandoned), FRUGAL_STMT_BYTES=n (a proposition of at least n
+FRUGAL_TERM_LOG=1 (say where each scope was made or abandoned), FRUGAL_SPLIT=1 (with FRUGAL_ROLL=1 and no window:
+a command still running when the process passes FRUGAL_MAX_MB is stopped after a finished piece, its pieces are
+written as a part, and the next process reads the command with those pieces replaced by their names: see "A
+command split across processes"; FRUGAL_SPLIT_PIECES=n stops after n pieces instead, for tests), FRUGAL_STMT_BYTES=n (a proposition of at least n
 bytes of source inside a theorem's statement, finished in a scope, becomes a reducible definition
 `<decl>._stmt_<k> : Prop` and the statement names it: see "A statement in pieces"; 0 = never, the default). A command that reports an error while either is
 on is run again without them, so messages are the ones stock gives.
@@ -485,6 +488,22 @@ def readText (f : System.FilePath) : IO String := do
 
 @[inline] def byteAt (s : String) (i : Nat) : UInt8 := if h : (⟨i⟩ : String.Pos.Raw) < s.rawEndPos then s.getUTF8Byte ⟨i⟩ h else 0
 
+@[extern "frugal_patch_file"] opaque patchFileC (path : @& String) (off : USize) (s : @& String) : IO Unit
+
+/-- Overwrites bytes [a, b) of `file` (whose text is `src`) with `name` then spaces, keeping every line break, a
+megabyte at a time (a piece may be most of a giant command). -/
+def overwriteRange (file : System.FilePath) (src : String) (a b : Nat) (name : String) : IO Unit := do
+  patchFileC file.toString a.toUSize name
+  let mut i := a + name.utf8ByteSize
+  while i < b do
+    let e := min b (i + 1048576)
+    let mut chunk := ""
+    for j in [i:e] do
+      let c := byteAt src j
+      chunk := chunk.push (if c == 10 then '\n' else if c == 13 then '\r' else ' ')
+    patchFileC file.toString i.toUSize chunk
+    i := e
+
 /-- Matches `( )` and `⟨ ⟩` over the whole text; returns the pairs of at least `min` bytes. Comments, string and
 character literals and `«…»` names are skipped. A closing bracket of the wrong kind empties the stack: nothing
 around it becomes a region. -/
@@ -666,6 +685,23 @@ initialize termSig    : IO.Ref (Option (Nat × Nat)) ← IO.mkRef none
 initialize stmtShare  : IO.Ref Bool ← IO.mkRef true
 /-- statement pieces made -/
 initialize stmtMade   : IO.Ref Nat ← IO.mkRef 0
+/-- FRUGAL_SPLIT=1 under rolling parts and no window -/
+initialize splitOn    : IO.Ref Bool ← IO.mkRef false
+/-- the command being run may be split (rolling may end a part here, and it was not refused a split) -/
+initialize splitArmed : IO.Ref Bool ← IO.mkRef false
+/-- FRUGAL_SPLIT_PIECES: split after this many pieces of this process (tests); 0 = by memory -/
+initialize splitEvery : IO.Ref Nat ← IO.mkRef 0
+/-- FRUGAL_MAX_MB, for the split -/
+initialize splitMB    : IO.Ref Nat ← IO.mkRef 0
+/-- pieces this process has made -/
+initialize splitSeen  : IO.Ref Nat ← IO.mkRef 0
+/-- the pieces of the command being run, in the order made: name, statement piece or not, and the byte range of
+its syntax if the piece took no local variables and the syntax is the parser's own -/
+initialize splitMade  : IO.Ref (Array (Name × Bool × Option (Nat × Nat))) ← IO.mkRef #[]
+/-- the environment at the moment the command was stopped (the pieces' declarations are read from it) -/
+initialize splitEnv   : IO.Ref (Option Environment) ← IO.mkRef none
+/-- set by a split: the ranges of this process's text to overwrite, and the name each becomes -/
+initialize splitRanges : IO.Ref (Array (Nat × Nat × Name)) ← IO.mkRef #[]
 /-- number of the next auxiliary theorem of this process (a paused run continues from the saved cut counter) -/
 initialize termNext   : IO.Ref Nat ← IO.mkRef 0
 /-- on while a command that reported an error is run again as stock would run it -/
@@ -761,6 +797,21 @@ def mkStmtDef (p : Expr) : TermElabM (Option Expr) := do
     | _ => return none
   return some (mkAppN (mkConst name (us.map mkLevelParam)) args)
 
+/-- Whether bytes [a, b) of `src` are a whole term by the text alone, for a split to overwrite: a large bracket
+(`( … )` or `⟨ … ⟩`, from the lazy brackets' map), or everything inside a large `( … )` but its blanks. -/
+def bracketed (src : String) (a b : Nat) : IO Bool := do
+  let rs ← lazyRegions.get
+  if rs.get? a == some b then return true
+  let blank (c : UInt8) : Bool := c == 32 || c == 10 || c == 13 || c == 9
+  let mut o := a
+  while o > 0 && blank (byteAt src (o - 1)) do o := o - 1
+  if o == 0 || byteAt src (o - 1) != 40 then return false   -- '('
+  let some c := rs.get? (o - 1) | return false
+  if c == 0 || byteAt src (c - 1) != 41 then return false   -- ')'
+  let mut e := b
+  while e < c - 1 && blank (byteAt src e) do e := e + 1
+  return e == c - 1
+
 open Lean.Elab.Term Lean.Meta in
 unsafe def termScope : TermElab := fun stx expectedType? => do
   if (← termOff.get) then throwUnsupportedSyntax
@@ -853,6 +904,27 @@ unsafe def termScope : TermElab := fun stx expectedType? => do
     termStats.modify fun (a, b, c) => (a + 1, if thm then b + 1 else b, c)
     if (← termLog.get) then
       IO.eprintln s!"frugal: scope at {p.byteIdx}..{q.byteIdx} ({stx.getKind}){if thm then ", auxiliary theorem" else ""}"
+    if (← splitArmed.get) then
+      if let .const n _ := e.getAppFn then
+        if let .str _ s := n then
+          if s.startsWith "_term_" || s.startsWith "_stmt_" then
+            -- replaceable: no local variables, and the range is a whole term of the text (the parser's own syntax,
+            -- or exactly a large bracket or the inside of one; a macro's output carries its input's range)
+            let canon := (stx.getPos? (canonicalOnly := true)).isSome && (stx.getTailPos? (canonicalOnly := true)).isSome
+            let range ← if !e.isConst then pure none
+              else if canon || (← bracketed (← getFileMap).source p.byteIdx q.byteIdx) then pure (some (p.byteIdx, q.byteIdx))
+              else pure none
+            splitMade.modify (·.push (n, s.startsWith "_stmt_", range))
+            if (← termLog.get) then
+              IO.eprintln s!"frugal: piece {n} at {p.byteIdx}..{q.byteIdx}: {if range.isSome then "replaceable" else if e.isConst then "not a whole term of the text" else "takes local variables"} ({stx.getKind}, head {repr (stx.getHeadInfo.getPos?.map (·.byteIdx))})"
+            splitSeen.modify (· + 1)
+            let every ← splitEvery.get
+            let over : Bool ← if every > 0 then pure (decide ((← splitSeen.get) ≥ every))
+              else pure (decide ((← residentMB) > (← splitMB.get)))
+            if over && (← splitMade.get).any (·.2.2.isSome) then
+              -- stop the command here: an interrupt, which no elaborator catches (`Core.tryCatch`)
+              splitEnv.set (some (← getEnv))
+              throwInterruptException
     return e
 
 open Lean.Elab.Term in
@@ -1132,16 +1204,90 @@ where
     k == ``Lean.Parser.Command.namespace || k == ``Lean.Parser.Command.section || k == ``Lean.Parser.Command.end ||
     k == ``Lean.Parser.Command.open || k == ``Lean.Parser.Command.set_option
 
+/- ## A command split across processes
+
+   FRUGAL_SPLIT=1 (NOTEBOOK 6.y). One command keeps everything it elaborates until it ends, so a command bigger
+   than a machine cannot finish in one process, and Lean cannot save a process in the middle of a term. Term scopes
+   finish big sub-terms bottom-up as declarations of their own (`_term_k`, `_stmt_k`). When the process passes its
+   budget right after such a piece, the command is stopped (an interrupt), and:
+   * a part is written: the environment from before the command, plus the pieces it finished, added again in the
+     order made (a piece needing anything else the stopped command made fails to add and is left out, with
+     whatever needs it), statement pieces reducible again. Nothing else of the stopped command is kept, so the
+     names Lean generates come out the same when it runs again;
+   * each largest finished piece that took no local variables and whose syntax is the parser's own is overwritten in
+     the text, byte for byte, by `_root_.<its name>` then spaces (line breaks kept): the same length, so every
+     offset, cursor and line number stays valid. The text read from then on is that overlay (`<state>.text`); the
+     source id stays the original's;
+   * the cursor is saved at the start of the command and the process ends (75). The next process loads the part
+     and runs the command again: the pieces are names now, and the command is smaller. It may split again.
+   A split that would replace nothing is refused and the command runs on in one process, as before. A wrong
+   replacement can only make the command fail (then it runs again without scopes, as any failing command does): a
+   statement piece is what the original text elaborated to, a proof piece any proof of the same statement, and the
+   unmodified checker and the join check everything as always. Only with no window (FRUGAL_PRUNE off). -/
+
+open Lean.Elab.Command in
+/-- The part's environment after a split: `pre` plus the pieces made, in order; the names that were added. -/
+def addPieces (made : Array (Name × Bool × Option (Nat × Nat))) (src : Environment) : CommandElabM NameSet := do
+  let mut ok : NameSet := {}
+  for (n, isStmt, _) in made do
+    let some ci := src.find? n | continue
+    let decl : Option Declaration := match ci with
+      | .thmInfo v => some (.thmDecl v)
+      | .defnInfo v => some (.defnDecl v)
+      | _ => none
+    let some decl := decl | continue
+    let r ← liftCoreM <| observing do
+      addDecl decl
+      if isStmt then setReducibilityStatus n .reducible
+    if r matches .ok _ then ok := ok.insert n
+  return ok
+
+/-- the largest of the ranges (those inside no other), in text order -/
+def outermost (rs : Array (Nat × Nat × Name)) : Array (Nat × Nat × Name) := Id.run do
+  let sorted := rs.qsort fun (a, b, _) (c, d, _) => a < c || (a == c && b > d)
+  let mut out : Array (Nat × Nat × Name) := #[]
+  for r in sorted do
+    match out.back? with
+    | some (_, e, _) => if r.1 ≥ e then out := out.push r
+    | none => out := out.push r
+  return out
+
 /-- Runs the next command of the file. If its declaration was cut, its pieces become `pending`. -/
 def stepCommand (cut : Bool) : DriveM Unit := do
   let pre ← fget
+  splitMade.set #[]
+  splitEnv.set none
+  splitArmed.set ((← splitOn.get) && (← get).pending.isNone && (← get).localDepth.isNone)
   cutQueue.set #[]
   cutDepth.set 0
   cutOn.set cut
   cutInTheorem.set false
   termBody.set none
   termActive.set #[]
-  let mut finished ← Frontend.processCommand
+  -- a split stops the command with an interrupt, which Lean's command loop passes on as an IO error
+  let mut finished ← try Frontend.processCommand catch ex => do
+    if (← splitEnv.get).isSome then pure false else throw ex
+  splitArmed.set false
+  if let some stopped ← splitEnv.get then
+    splitEnv.set none
+    let made ← splitMade.get
+    fmodify fun s => { s with
+      commandState := pre.commandState, parserState := pre.parserState, cmdPos := pre.parserState.pos, commands := #[] }
+    let ok ← Frontend.runCommandElabM (addPieces made stopped)
+    let ranges := outermost <| made.filterMap fun (n, _, r) => match r with
+      | some (a, b) => if ok.contains n && (toString n).length + 7 ≤ b - a then some (a, b, n) else none
+      | none => none
+    if ranges.isEmpty then
+      -- nothing to replace: no progress, so no split; the command runs on in one process, as before
+      fmodify fun s => { s with
+        commandState := pre.commandState, parserState := pre.parserState, cmdPos := pre.parserState.pos, commands := #[] }
+      IO.eprintln "frugal: a split would replace nothing; the command runs on in one process"
+      finished ← Frontend.processCommand
+    else
+      fmodify fun s => { s with commandState := { s.commandState with messages := {}, infoState := { enabled := false } } }
+      splitRanges.set ranges
+      IO.eprintln s!"frugal: command split after {made.size} pieces ({ok.size} kept, {ranges.size} replaced in the text)"
+      return
   let mut st ← fget
   if ((← termBytes.get) > 0 || (← lazyBytes.get) > 0) && st.commandState.messages.hasErrors then
     -- An error with term scopes or lazy parsing on: the command is run again without them, from the state
@@ -1251,6 +1397,7 @@ partial def drive (cfg : Cfg) : DriveM Bool := do
     let mb ← residentMB
     if mb > cfg.maxMB && (safe || mb > 2 * cfg.maxMB) then return false
   stepCommand (cut := true)
+  unless (← splitRanges.get).isEmpty do return false
   drive cfg
 
 /- ## Writing the module -/
@@ -1842,13 +1989,20 @@ unsafe def main (argv : List String) : IO UInt32 := do
       pure (true, (ws[0]?.bind (·.toNat?)).getD 0, ws[2]? == some "1")
     else pure (false, 0, true)
   checkRangeHash
+  -- after a split (see "A command split across processes") the text is the overlay, with its original's id
+  let overlay := stateFile.addExtension "text"
+  let overlayId := stateFile.addExtension "textid"
+  let useOverlay := !windowed && (← overlay.pathExists) && (← overlayId.pathExists)
   let input ← if windowed then
       (if hasWin then readText (stateFile.addExtension "win") else pure "")
+    else if useOverlay then readText overlay
     else readText file
   let headText ← if windowed then IO.FS.readFile (stateFile.addExtension "head") else pure ""
-  let sourceId : UInt64 := match sourceIdEnv with
-    | some t => hash t
-    | none => hash input
+  let sourceId : UInt64 ← if useOverlay then
+      pure ((← IO.FS.readFile overlayId).trimAscii.toString.toNat!.toUInt64)
+    else pure <| match sourceIdEnv with
+      | some t => hash t
+      | none => hash input
   enableInitializersExecution
   cutDefs.set ((← IO.getEnv "FRUGAL_CUT_DEFS") == some "1")
   dropSnapshots.set ((← IO.getEnv "FRUGAL_KEEP_SNAPSHOTS") != some "1")
@@ -1884,11 +2038,15 @@ unsafe def main (argv : List String) : IO UInt32 := do
   let dropState : IO Unit := do
     for g in [1:links+2] do
       try IO.FS.removeFile (link stateFile g) catch _ => pure ()
-    for ext in ["n", "deps", "cursor", "cursor.base", "load", "want", "window", "wsize", "globals", "pos"] do
+    for ext in ["n", "deps", "cursor", "cursor.base", "load", "want", "window", "wsize", "globals", "pos", "text", "textid"] do
       try IO.FS.removeFile (stateFile.addExtension ext) catch _ => pure ()
   let cursorThere ← (cursorFile stateFile).pathExists
   -- pruned imports (see "Pruned imports"): not while a snapshot is being carried
   let prune := pruneAsked && rolling && links == 0
+  -- splitting a command: rolling parts, the whole text in this process (no window, no pruning), no snapshot
+  splitOn.set ((← IO.getEnv "FRUGAL_SPLIT") == some "1" && rolling && !pruneAsked && !windowed && links == 0)
+  splitEvery.set (← envNat "FRUGAL_SPLIT_PIECES" 0)
+  splitMB.set maxMB
   let loadFile := stateFile.addExtension "load"
   let wantFile := stateFile.addExtension "want"
   let windowFile := stateFile.addExtension "window"
@@ -2159,6 +2317,18 @@ unsafe def main (argv : List String) : IO UInt32 := do
       nextCut := (← cutNext.get), redone := d.redone, finished := d.finished, localDepth := d.localDepth }
     IO.FS.writeFile (target.addExtension "parts") (toString k)
     if prune then IO.FS.writeFile (target.addExtension "pos") s!"{absOf rel.byteIdx} {here.line} {here.column}"
+    let ranges ← splitRanges.get
+    unless ranges.isEmpty do
+      -- after the part and the cursor (a stop in between leaves the old text, which only costs the progress)
+      unless useOverlay do
+        IO.FS.writeFile overlayId (toString sourceId)
+        IO.FS.withFile file .read fun h => IO.FS.withFile overlay .write fun o => do
+          repeat
+            let b ← h.read 8388608
+            if b.isEmpty then break
+            o.write b
+      for (a, b, n) in ranges do
+        overwriteRange overlay input a b ("_root_." ++ toString n)
     IO.eprintln s!"frugal: paused after {n} commands, part {k} written ({(← ppath.metadata).byteSize / 1048576} MB){kind}{cutNote}"
     return 75
   if !finished then

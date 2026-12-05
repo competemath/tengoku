@@ -86,3 +86,29 @@ extern "C" LEAN_EXPORT uint64_t frugal_range_hash(b_lean_obj_arg s, size_t b, si
     if (b > e) b = e;
     return lean::hash_str(e - b, (const unsigned char *)lean_string_cstr(s) + b, 11);
 }
+
+static lean_obj_res patch_fail(const char * what, int err) {
+    char msg[256];
+    snprintf(msg, sizeof msg, "frugal_patch_file: %s%s%s", what, err ? ": " : "", err ? strerror(err) : "");
+    return lean_io_result_mk_error(lean_mk_io_user_error(lean_mk_string(msg)));
+}
+
+// frugal_patch_file: writes the bytes of `s` into the file at byte `off`, in place (pwrite); the file keeps its length.
+// Used to overwrite a finished piece of a giant command with its name and spaces ("A command split across
+// processes" in Frugal.lean): same length, so every byte offset into the file stays valid.
+extern "C" LEAN_EXPORT lean_obj_res frugal_patch_file(b_lean_obj_arg path, size_t off, b_lean_obj_arg s, lean_obj_arg /* world */) {
+    int fd = open(lean_string_cstr(path), O_WRONLY);
+    if (fd < 0) return patch_fail("open", errno);
+    struct stat st;
+    size_t n = lean_string_size(s) - 1;
+    if (fstat(fd, &st) != 0 || off + n > (size_t)st.st_size) { close(fd); return patch_fail("the bytes would pass the end of the file", 0); }
+    const char * p = lean_string_cstr(s);
+    size_t done = 0;
+    while (done < n) {
+        ssize_t w = pwrite(fd, p + done, n - done, (off_t)(off + done));
+        if (w <= 0) { int e = errno; close(fd); return patch_fail("write", e); }
+        done += (size_t)w;
+    }
+    if (close(fd) != 0) return patch_fail("close", errno);
+    return lean_io_result_mk_ok(lean_box(0));
+}
