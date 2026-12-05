@@ -97,12 +97,23 @@ def mem_total_mb():
 
 
 def swap_dir(work):
-    """Where disk-as-memory files go: $MEMGUARD_SWAP_DIR (made if missing) or else `work`."""
+    """Where disk-as-memory files go, and whose free space counts: $MEMGUARD_SWAP_DIR if set; else, when `work` is on
+    a disk image (a loop device, as a relay job's folder is), a folder beside the image file on the machine's own
+    disk; else `work`. Found from the mount itself, so nothing depends on a setting being passed along (12-05: the
+    relay self-test did not set it, read the free space of its 2 GB image, and refused to freeze)."""
     d = os.environ.get("MEMGUARD_SWAP_DIR")
-    if d:
-        os.makedirs(d, exist_ok=True)
-        return d
-    return work
+    if not d:
+        d = work
+        try:
+            src = subprocess.run(["findmnt", "-n", "-o", "SOURCE", "--target", work], capture_output=True, text=True).stdout.strip()
+            if src.startswith("/dev/loop"):
+                back = subprocess.run(["losetup", "-n", "-O", "BACK-FILE", src], capture_output=True, text=True).stdout.strip()
+                if back.startswith("/"):
+                    d = os.path.join(os.path.dirname(back), "relay-swap")
+        except OSError:
+            pass
+    os.makedirs(d, exist_ok=True)
+    return d
 
 
 def swap_room_gb(path, keep_disk_gb=None):

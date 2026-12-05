@@ -70,13 +70,11 @@ DISK_LOOP = 99  # the job's disk is always /dev/loop99, so its files have the sa
 
 def host_dir(state):
     """The machine's own disk under the job: where disk-as-memory goes and whose free space counts. With DIR on a disk
-    image of its own (disk_make) its free space says nothing about the machine; $MEMGUARD_SWAP_DIR names a folder
-    on the real disk (the relay legs set it)."""
-    d = os.environ.get("MEMGUARD_SWAP_DIR")
-    if d:
-        os.makedirs(d, exist_ok=True)
-        return d
-    return state
+    image of its own (disk_make) its free space says nothing about the machine: memguard.swap_dir finds the real
+    disk from the mount ($MEMGUARD_SWAP_DIR if set)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import memguard
+    return memguard.swap_dir(state)
 
 
 def disk_attach(state, image):
@@ -572,7 +570,10 @@ def selftest_move(criu, work, n=150, freeze_after=6):
         st = json.load(open(os.path.join(job, "state.json")))
         rec = {"frozen": st["status"] == "paused"}
         if st["status"] != "paused":
-            rec["why"] = (start.stdout + start.stderr)[-400:] + tail(os.path.join(job, "out.log"), 400)
+            last = st["legs"][-1] if st.get("legs") else {}
+            rec["why"] = {"outcome": last.get("outcome"), "freeze_error": (last.get("freeze_error") or "")[-1500:],
+                          "disk_free_bytes": last.get("disk_free_bytes"), "relay": (start.stdout + start.stderr)[-400:],
+                          "log": tail(os.path.join(job, "out.log"), 400)}
             out[route] = rec
             continue
         sh([py, me, "clear", "--state", job])
@@ -588,7 +589,9 @@ def selftest_move(criu, work, n=150, freeze_after=6):
         st = json.load(open(os.path.join(job, "state.json")))
         rec.update({"status": st["status"], "exit": st.get("exit"), "log": tail(os.path.join(job, "out.log"), 300).strip()[-300:]})
         if st["status"] != "done":
-            rec["why"] = (resume.stdout + resume.stderr)[-400:] + (st["legs"][-1].get("thaw_error") or "")[-400:]
+            last = st["legs"][-1]
+            rec["why"] = {"outcome": last.get("outcome"), "thaw_error": (last.get("thaw_error") or "")[-1500:],
+                          "freeze_error": (last.get("freeze_error") or "")[-800:], "relay": (resume.stdout + resume.stderr)[-400:]}
         out[route] = rec
         if route == "disk":
             disk_detach(job)
