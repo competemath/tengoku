@@ -119,32 +119,88 @@ def disk_make(state, image, size_bytes=None):
     return {**got, "size_bytes": size_bytes}
 
 
+def holders(state):
+    """Processes with anything (working folder, root, open file, mapped file) on the disk mounted at `state`: found by
+    that disk's device number, so nothing on any other disk can match. Never this process or the ones above it."""
+    dev = os.stat(state).st_dev
+    mine, p = set(), os.getpid()
+    while p > 1:  # this process and its parents
+        mine.add(p)
+        try:
+            p = int(open(f"/proc/{p}/stat").read().rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+    found = {}
+    for name in os.listdir("/proc"):
+        if not name.isdigit() or int(name) in mine or name == "1":
+            continue
+        paths = []
+        for link in ("cwd", "root"):
+            try:
+                paths.append(os.readlink(f"/proc/{name}/{link}"))
+            except OSError:
+                pass
+        try:
+            paths += [os.readlink(f"/proc/{name}/fd/{fd}") for fd in os.listdir(f"/proc/{name}/fd")]
+        except OSError:
+            pass
+        try:
+            paths += [line.split(None, 5)[5].strip() for line in open(f"/proc/{name}/maps") if len(line.split(None, 5)) == 6]
+        except OSError:
+            pass
+        for path in paths:
+            try:
+                if path.startswith("/") and os.stat(path).st_dev == dev:
+                    found[int(name)] = (open(f"/proc/{name}/comm").read().strip(), path)
+                    break
+            except OSError:
+                continue
+    return found
+
+
 def disk_detach(state):
-    """Unmount the job's disk and free its loop device. Whatever still uses the folder is stopped first: after a
-    freeze nothing of the job may run, and a folder in use cannot be unmounted."""
+    """Unmount the job's disk and free its loop device. After a freeze nothing of the job may run; a process still
+    holding a file on that disk (and only on that disk) is stopped first, and named. Never anything wider: 12-05 (run
+    47497772745) a leg's runner was shut down while its disk was being unmounted; the fallback then was
+    `fuser -km <folder>`, which, if the folder is not (or no longer) a mount, means every process on the machine's
+    own disk. If the disk cannot be unmounted it is not packed: the leg fails and the frozen state before it stands."""
+    if not os.path.ismount(state):
+        raise SystemExit(f"relay: {state} is not a mounted disk; nothing is unmounted or stopped")
     dev = sh(["findmnt", "-n", "-o", "SOURCE", "--target", state]).stdout.strip()
     sh(["sync"])
     sh(["sudo", "fstrim", state])  # deleted space goes back to the machine (discard does it too, as files go)
+    tried = []
     for _ in range(10):
-        if sh(["sudo", "umount", state]).returncode == 0:
-            break
-        sh(["sudo", "fuser", "-km", state])
+        r = sh(["sudo", "umount", state])
+        if not os.path.ismount(state):
+            break  # unmounted (whatever umount said)
+        # read with root's rights: processes run as root (sudo ...) are not visible to this user otherwise
+        q = sh(["sudo", sys.executable, os.path.abspath(__file__), "holders", "--state", state])
+        try:
+            held = {int(k): v for k, v in json.loads(q.stdout or "{}").items()}
+        except ValueError:
+            held = {}
+        tried.append({"umount": (r.stderr or r.stdout).strip()[:200], "held_by": {str(k): v for k, v in held.items()}})
+        print(f"relay: {state} busy: {tried[-1]}", file=sys.stderr, flush=True)
+        for pid in held:
+            sh(["sudo", "kill", "-9", str(pid)])
         time.sleep(2)
     else:
-        raise SystemExit(f"relay: {state} is still in use and cannot be unmounted")
+        raise SystemExit(f"relay: {state} could not be unmounted: {json.dumps(tried)[:1500]}")
     if dev.startswith("/dev/loop"):
         sh(["sudo", "losetup", "-d", dev])
+    return tried
 
 
 def disk_pack(state, image, out):
     """Unmount the job's disk and write it to `out` (zstd tar; holes stay holes, so only what is written is read)."""
-    disk_detach(state)
+    busy = disk_detach(state)
     d, name = os.path.split(os.path.abspath(image))
     r = sh(["sudo", "tar", "-C", d, "--sparse", "-I", "zstd -T0 -3", "-cpf", out, name])
     if r.returncode != 0:
         raise SystemExit(f"relay: packing {image}: {r.stderr.strip()}")
     used = sh(["du", "-B1", image]).stdout.split()
-    return {"disk_bytes_used": int(used[0]) if used else None, "packed_bytes": os.path.getsize(out)}
+    return {"disk_bytes_used": int(used[0]) if used else None, "packed_bytes": os.path.getsize(out), "busy_before_unmount": busy}
 
 
 def disk_unpack(archive, state, image):
@@ -605,7 +661,7 @@ def selftest_move(criu, work, n=150, freeze_after=6):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["start", "resume", "fits", "clear", "disk-make", "disk-pack", "disk-unpack", "selftest-move"])
+    ap.add_argument("action", choices=["start", "resume", "fits", "clear", "disk-make", "disk-pack", "disk-unpack", "selftest-move", "holders"])
     ap.add_argument("--image", help="disk-*: the job's disk image file")
     ap.add_argument("--archive", help="disk-pack / disk-unpack: the packed disk")
     ap.add_argument("--work", help="selftest-move: a scratch folder")
@@ -633,6 +689,9 @@ def main():
         sys.exit(0)
     if args.action == "disk-unpack":
         print(json.dumps(disk_unpack(args.archive, args.state, args.image)))
+        sys.exit(0)
+    if args.action == "holders":
+        print(json.dumps({str(k): v for k, v in holders(args.state).items()}) if os.path.ismount(args.state) else "{}")
         sys.exit(0)
     if args.action == "selftest-move":
         sys.exit(selftest_move(args.criu, args.work))
