@@ -34,9 +34,10 @@ The records in `data/trusted/mathlib-*.jsonl` describe the seeded Mathlib and ar
 The records from [competemath.com](https://competemath.com/practice/problems) are Apache-2.0: their author
 released them under it, and the site's terms release problems and proofs under it when posted.
 
-Every other registered library is Apache-2.0, the same licence as this repository; their copyright
-notices are those of the upstream repositories linked in `schemas/sources.json`, and the NOTICE file of
-each one that ships one is reproduced in [NOTICE](NOTICE).
+94 registered libraries are Apache-2.0, the same licence as this repository; their copyright
+notices are those of the upstream repositories linked in `schemas/sources.json`. That count is from 2026-09-25;
+every registered library not in the table below is Apache-2.0, and the NOTICE file of each one that ships one is
+reproduced in [NOTICE](NOTICE).
 
 The libraries under other licences:
 
