@@ -222,6 +222,24 @@ of elaborating a term. So memory must not grow with the command.
 - Each piece becomes `@[reducible] def <decl>._stmt_k := <text>`.
 - `⟨a, b⟩` against `_stmt_k` still elaborates, because the expected type is unfolded at reducible transparency.
 
+**Where a 100,000-leaf `bigproof` spends itself (Mac, front end, 12-05 evening).** 88 s, peak 920 MB:
+- Memory grows in three phases: about 1.5 KB a leaf while the statement is elaborated, 0.7 KB a leaf for the proof,
+  then 270 MB more after the last scope (writing the compiled file). Two guesses were tried and **changed nothing**
+  (same output, same peak): storing each scope's result with equal sub-terms shared (alone it doubled the peak,
+  the unshared originals stay referenced), and dropping the unknowns of finished scopes (`withNewMCtxDepth`
+  keeps them; dropping them saved nothing measurable). Both reverted. What holds the 1.5 KB is still open.
+- Time: elaboration 26 s, the kernel 25 s over 2,047 declarations, and **about 30 s writing the compiled file**,
+  88% of it in Lean's axiom bookkeeping (`CollectAxioms`, run when the module is written): it walks the statement
+  of every auxiliary theorem, and each level of the tree repeats the whole statement below it, so it and the kernel
+  grow as n·log n. At 1e7 that is roughly an hour each, inside the last process.
+- Statement pieces cure both: an auxiliary theorem's statement becomes one name (`_stmt_k`), so each level costs
+  its own size, not the subtree's.
+- The join's closure rule (compare, `--solution-closed-over-challenge`) allows extra theorems (proofs) and stepper
+  extras, not extra definitions: a `_stmt_k` would be "unexplained" even where no target's statement mentions it.
+  So statement pieces need a bookkeeper rule either way ("a definition that no target's statement reaches cannot
+  change a target's meaning", tier 1; or definitions as pointers, tier 2). One change, ready in full before it is
+  put to the second code owner.
+
 **Trust, unchanged for proofs.**
 - Every piece is an ordinary declaration checked by the unmodified checker.
 - If only proof pieces are lifted, the theorem's statement is exactly the original. Nothing new is trusted.
