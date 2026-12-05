@@ -10,16 +10,25 @@ record's `source_url` and credit are required; the gate refuses a record whose s
 
 ## How licences are recorded and enforced
 
-- **Per source:** `schemas/sources.json` lists every accepted source with its licence. A source is added, with its licence,
-  in the same tooling pull request as the first record from it. A copyleft licence is not accepted.
+- **Per source:** `schemas/sources.json` lists every source Tengoku takes from with its licence, corpora and intake
+  libraries alike. A source is added, with its licence, in the same tooling pull request as the first record from it,
+  and before an intake library ships. A copyleft licence is not accepted.
+- **Per registration:** in that same pull request, a source under a licence other than Apache-2.0 gets a row with its
+  copyright line in `LICENSE-THIRD-PARTY.md` section 2, and a source whose repository has a NOTICE file at the
+  registered commit has it reproduced in `NOTICE`. The `notices` job of the PR gate (`scripts/ci/notices_check.py`)
+  checks all three for what each pull request adds, and refuses a pull request that takes a reproduction out while its
+  source is still registered; `python3 scripts/check_notices.py` checks the whole tree (`--upstream` reads the NOTICE
+  files on GitHub). The 2026-12-05 review found 46 copyright lines, 19 NOTICE files and 3 intake libraries' licences
+  missing, all added then.
 - **Per record:** each record names its origin in `source_url` and its credit; a record and the module generated from it
   stay under that licence (`LICENSE-THIRD-PARTY.md` sections 1-3).
 - **Gate checks:** the credit check and the secrets scans run on every pull request. The allow-list of sources and the
   content lint run on `content`, `tombstone` and `promotion` pull requests ([How Tengoku is tested](../testing.md)).
-- **Notices:** `LICENSE-THIRD-PARTY.md` and `NOTICE` reproduce what the upstream licences require. They are attached to every dataset release (the
-  snapshots), to each nightly cache release and to the standing `cache-topups` release, which the nightly build adds
-  them to: a `cache-topups` release created between nightlies can lack them until the next one, and releases published
-  before 2026-10-02 do not carry them.
+- **Notices:** `LICENSE-THIRD-PARTY.md` and `NOTICE` reproduce what the upstream licences require. They are attached to
+  each nightly cache release and to the standing `cache-topups` release, which the nightly build adds them to: a
+  `cache-topups` release created between nightlies can lack them until the next one, and releases published before
+  2026-10-02 do not carry them. The dataset release `v1.0.0` does not carry them
+  ([known gaps](README.md#known-gaps)).
 
 ## Inquiries
 

@@ -28,8 +28,9 @@ release files, and the Zenodo deposit of each release.
 | Secret scanning in the PR gate | every pull request | TruffleHog and detect-secrets over the change |
 | Fuzzing | Tuesdays, and on a PR that changes a gate script | the gate scripts' parsers |
 
-Newly published vulnerabilities after a release are found by the same services running on `main`; the independent check
-also re-checks the newest commit of `main` nightly.
+Newly published vulnerabilities after a release are found by the same services running on `main`. The independent check
+is meant to re-check the newest commit of `main` nightly, but no nightly run has completed since 2026-10-12
+([known gaps](README.md#known-gaps)).
 
 ## 3. Following up
 
@@ -48,8 +49,8 @@ also re-checks the newest commit of `main` nightly.
 A vulnerability in Tengoku's own releases is published as a GitHub security advisory on `competemath/tengoku`, naming the
 affected versions and the fix, crediting the reporter unless they ask otherwise. A release fixing it says so in its notes.
 Risk information that travels with a release: the manifest (toolchain, counts, the dataset's sha256) and the
-Sigstore build-provenance files, which anyone can verify; a release also carries its bill of materials and the independent
-check's axiom report (section 6).
+Sigstore build-provenance files, which anyone can verify. A source release is built to carry its bill of materials and the
+independent check's axiom report too (section 6), but none has been cut yet.
 
 ## 5. Inquiries from third parties
 
@@ -63,7 +64,9 @@ Security tab); `SECURITY.md` says what is in scope. The maintainer:
 
 ## 6. The bill of materials
 
-Each release (`vMAJOR.MINOR.PATCH`, cut by `.github/workflows/release.yml`) carries a CycloneDX 1.5 bill of materials
+No source release has been cut yet, so no bill of materials has been published: `v1.0.0` is a dataset snapshot and
+carries none. When one is, each source release (`vMAJOR.MINOR.PATCH`, cut by `.github/workflows/release.yml`) carries a
+CycloneDX 1.5 bill of materials
 (`scripts/sbom.py`): the Lean toolchain, every package the tree was seeded from and every library whose records the tree
 holds (a package and a compiled library with its exact commit). The release, the bill and the axiom report of the independent check are attested, and
 the bill is bound to the source archive ([docs/releases.md](../releases.md)). This is the archived record of what a

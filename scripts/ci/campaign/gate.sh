@@ -130,6 +130,42 @@ sc type-mismatch pass - yes queue "Proof of the wrong proposition." "mkdir -p $D
 sc unsolved-goals pass - yes queue "Tactic block that proves nothing." "mkdir -p $D; rec ug 'proof=:= by\n  skip' > $D/ug.jsonl"
 sc heartbeat-timeout pass - yes queue "maxHeartbeats too small for the proof." "mkdir -p $D; rec hb 'context=set_option maxHeartbeats 1 in' 'statement=theorem Selftest.hb : (2 ^ 64 : Nat) % 7 = 2' 'proof=:= by decide' > $D/hb.jsonl"
 sc decide-native pass - yes queue "decide +native passes the lint but uses Lean.ofReduceBool: the axiom scan must eject it." "mkdir -p $D; rec dn 'proof=:= by decide +native' > $D/dn.jsonl"
+# --- licence notices (scripts/ci/notices_check.py): what a PR newly ships brings its licence, copyright row and upstream NOTICE file
+# reg licence:<url>=<SPDX> | corpus:<key>=<json> ...  -> edits schemas/sources.json;  row '<markdown row>' -> a row at the top of section 2
+reg() {
+  python3 - "$@" <<'PY'
+import json, sys
+p = "schemas/sources.json"
+r = json.load(open(p))
+for kv in sys.argv[1:]:
+    k, v = kv.split("=", 1)
+    if k.startswith("licence:"):
+        r["licences"][k[len("licence:"):]] = v
+    elif k.startswith("corpus:"):
+        r["corpora"][k[len("corpus:"):]] = json.loads(v)
+open(p, "w").write(json.dumps(r, indent=2, ensure_ascii=False) + "\n")
+PY
+}
+row() {
+  python3 - "$1" <<'PY'
+import sys
+p = "LICENSE-THIRD-PARTY.md"
+lines = open(p).read().split("\n")
+i = next(i for i, l in enumerate(lines) if l.startswith("| Licence | Library |"))
+lines.insert(i + 2, sys.argv[1])
+open(p, "w").write("\n".join(lines))
+PY
+}
+NEW_MIT=https://github.com/selftest-owner/selftest-mit
+NEW_ROW="| MIT | [selftest-owner/selftest-mit]($NEW_MIT) | \`selftest-mit\` | Copyright (c) 2026 Selftest | none yet |"
+# a real public repository with a NOTICE file at this commit, registered as a new corpus
+NOTICED='{"repo": "https://github.com/jayyswan/hasse-minkowski", "commit": "47f0e9b5cba6e6354b882bc5856a11962ba61f4a", "roots": ["HasseMinkowski"]}'
+NOTICED_HEAD="https://github.com/jayyswan/hasse-minkowski, file NOTICE at commit 47f0e9b5cba6e6354b882bc5856a11962ba61f4a"
+sc notices-mit-without-row fail notices yes gate "An MIT library registered with no copyright row in LICENSE-THIRD-PARTY.md section 2." "reg 'licence:$NEW_MIT=MIT'" 'selftest-mit'
+sc notices-mit-with-row pass - yes gate "The same registration with its copyright row." "reg 'licence:$NEW_MIT=MIT'; row '$NEW_ROW'" 'selftest-mit'
+sc notices-notice-missing fail notices yes gate "A new corpus whose repository has a NOTICE file at the pinned commit, not reproduced in NOTICE." "reg 'licence:https://github.com/jayyswan/hasse-minkowski=Apache-2.0' 'corpus:selftest-noticed=$NOTICED'" 'hasse-minkowski'
+sc notices-notice-reproduced pass - yes gate "The same corpus with its NOTICE file reproduced." "reg 'licence:https://github.com/jayyswan/hasse-minkowski=Apache-2.0' 'corpus:selftest-noticed=$NOTICED'; printf '\nNOTICE of hasse-minkowski (registry key selftest-noticed)\n%s\nReproduced unchanged.\n' '$NOTICED_HEAD' >> NOTICE" 'hasse-minkowski'
+sc notices-reproduction-removed fail notices yes gate "Takes lean-pool's NOTICE reproduction out while lean-pool is still registered." "sed -i '' -e '/^https:\/\/github.com\/Vilin97\/lean-pool, file NOTICE at commit/d' NOTICE" '^-https://github.com/Vilin97/lean-pool'
 sc clean-b pass - yes queue "Second clean record, different file." "mkdir -p $D; rec cleanB > $D/cleanB.jsonl"
 sc clean-c pass - yes queue "Third clean record." "mkdir -p $D; rec cleanC > $D/cleanC.jsonl"
 sc clean-d pass - yes queue "Fourth clean record." "mkdir -p $D; rec cleanD > $D/cleanD.jsonl"

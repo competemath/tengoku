@@ -13,8 +13,9 @@ under its own licence, with the copyright notices, licence texts and attribution
     the source's credit; each library stays under its upstream licence, and the ones that are not Apache-2.0 are
     listed in LICENSE-THIRD-PARTY.md section 2, with the MIT and BSD 3-Clause notices in section 5.
 
-  * Two of those libraries ship a NOTICE file of their own. Apache-2.0 section 4(d) asks that the attribution notices
-    in it travel with the work, so they are reproduced below, unchanged, each with where it comes from. Add any
+  * Some of those libraries ship a NOTICE file of their own. Apache-2.0 section 4(d) asks that the attribution notices
+    in it travel with the work, so each is reproduced below, unchanged, as it was at the commit Tengoku took, with
+    where it comes from. Add any
     other upstream NOTICE here in the same pull request that registers the library.
 
 ================================================================================
@@ -523,3 +524,683 @@ per-file notices are reproduced. The notices below cover the works as a whole.
 
 The Lean 4 toolchain (https://github.com/leanprover/lean4) and the other Lake packages listed in lake-manifest.json
 are dependencies fetched at build time and are not distributed in this repository.
+
+================================================================================
+NOTICE of AbsorptionCutoff (registry key absorptioncutoff)
+https://github.com/BennyAvelin/AbsorptionCutoff, file NOTICE at commit 41c45c6d72e979419e46224bb7b4be5cee31f2b5
+Reproduced unchanged.
+================================================================================
+
+AbsorptionCutoff
+Copyright 2026 Benny Avelin
+
+Portions of blueprint/src/ are derived from the leanblueprint project templates
+and were modified for AbsorptionCutoff.
+
+Copyright 2020-2024, Patrick Massot
+https://github.com/PatrickMassot/leanblueprint
+Licensed under the Apache License, Version 2.0.
+
+The files under manuscript/ are Copyright 2026 Benny Avelin, all rights
+reserved. They are distributed as the source snapshot for this formalization
+and are not licensed under the Apache License, Version 2.0.
+
+================================================================================
+NOTICE of CausalSmith (registry key causalean)
+https://github.com/Jiyuan-Tan/CausalSmith, file NOTICE at commit e298f64908520f29348e3f480b72db63d37dd574
+Reproduced unchanged.
+================================================================================
+
+Causalean
+Copyright 2026 Jiyuan Tan
+
+This product includes software developed as part of the Causalean project
+(https://github.com/Jiyuan-Tan/CausalSmith), a Lean 4 library laying foundations
+for the formalization of causal inference, together with the CausalSmith
+theorem-generation pipeline.
+
+This software is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party dependencies retain their own licenses, including:
+  - Mathlib (Apache-2.0), leanprover-community
+  - CLT (RemyDegenne/CLT)
+
+This product vendors an adapted copy of lean-rademacher (FoML) under
+third_party/lean-rademacher/, used under the MIT License
+(Copyright (c) 2025 AutoRes; https://github.com/auto-res/lean-rademacher,
+arXiv:2503.19605). See third_party/lean-rademacher/LICENSE and UPSTREAM.md.
+
+This product vendors an adapted copy of optlib under third_party/optlib/, used
+under the Apache License, Version 2.0. See third_party/optlib/LICENSE and
+UPSTREAM.md.
+
+The agent skill under .claude/skills/lean4-theorem-proving/ is the Lean 4
+Theorem Proving skill (https://github.com/cameronfreer/lean4-skills), used
+under the MIT License. See .claude/skills/lean4-theorem-proving/LICENSE.
+
+================================================================================
+NOTICE of collatz-generalized-natural-density (registry key collatz-generalized-natural-density)
+https://github.com/harappa/collatz-generalized-natural-density, file NOTICE at commit a390df858b5433039c7fbaeb6e8713d6ac247d8d
+Reproduced unchanged.
+================================================================================
+
+collatz-generalized-natural-density (Lean 4 project GGMCollatz)
+Copyright 2026 Hiroyuki Nashida
+
+This project is licensed under the Apache License, Version 2.0; a copy of the license is in LICENSE.
+
+This project contains files derived from two works licensed under the Apache License, Version 2.0.
+The derived files name their source in their headers; they are listed below, and all of them were modified.
+
+1. tao-collatz, https://github.com/gotrevor/tao-collatz, commit 15efca2 (Apache License 2.0).
+   Copyright 2026 Trevor Morris (as stated in the README of tao-collatz at that commit).
+   A Lean 4 formalization of T. Tao, "Almost all orbits of the Collatz map attain almost bounded values".
+   The following 89 files are derived from it and were modified (generalized from the Collatz map to the
+   maps of Goncalves, Greenfeld and Madrid, and in some cases adapted to other estimates):
+     GGMCollatz/Assembly.lean
+     GGMCollatz/Assembly/Prob.lean
+     GGMCollatz/NatDen/SumCF/Decay.lean
+     GGMCollatz/NatDen/SumCF/Pairing.lean
+     GGMCollatz/NatDen/SumMixA/Basic.lean
+     GGMCollatz/NatDen/SumMixA/Events.lean
+     GGMCollatz/NatDen/SumMixA/Head.lean
+     GGMCollatz/NatDen/SumMixA/Main.lean
+     GGMCollatz/NatDen/SumMixA/Step.lean
+     GGMCollatz/NatDen/SumMixA/Tele.lean
+     GGMCollatz/NatDen/TV/LogProf.lean
+     GGMCollatz/NatDen/UProf/Conc/Event.lean
+     GGMCollatz/NatDen/UProf/Conc/Good.lean
+     GGMCollatz/NatDen/UProf/Conc/Window.lean
+     GGMCollatz/NatDen/UProf/Master/Prob.lean
+     GGMCollatz/Tao/Basic/Collatz.lean
+     GGMCollatz/Tao/Basic/Valuation.lean
+     GGMCollatz/Tao/Fourier/Char.lean
+     GGMCollatz/Tao/Fourier/Parseval.lean
+     GGMCollatz/Tao/Prob/Basic.lean
+     GGMCollatz/Tao/Prob/CharFn.lean
+     GGMCollatz/Tao/Prob/CharFn1.lean
+     GGMCollatz/Tao/Prob/Geometric.lean
+     GGMCollatz/Tao/Prob/LocalBound.lean
+     GGMCollatz/Tao/Prob/LocalInstances.lean
+     GGMCollatz/Tao/Prob/Mgf.lean
+     GGMCollatz/Tao/Prob/Tilt.lean
+     GGMCollatz/Tao/Sec5/ApproxFormula.lean
+     GGMCollatz/Tao/Sec5/Defs.lean
+     GGMCollatz/Tao/Sec5/Drift.lean
+     GGMCollatz/Tao/Sec5/FirstPassage.lean
+     GGMCollatz/Tao/Sec5/Generic.lean
+     GGMCollatz/Tao/Sec5/Reindex.lean
+     GGMCollatz/Tao/Sec5/Stabilization.lean
+     GGMCollatz/Tao/Sec6/Assemble.lean
+     GGMCollatz/Tao/Sec6/Core.lean
+     GGMCollatz/Tao/Sec6/Events.lean
+     GGMCollatz/Tao/Sec6/Factor.lean
+     GGMCollatz/Tao/Sec6/FromDecay.lean
+     GGMCollatz/Tao/Sec6/Sep.lean
+     GGMCollatz/Tao/Sec6/Step.lean
+     GGMCollatz/Tao/Sec7/BlackEdge.lean
+     GGMCollatz/Tao/Sec7/Bridge.lean
+     GGMCollatz/Tao/Sec7/Case2.lean
+     GGMCollatz/Tao/Sec7/Case3.lean
+     GGMCollatz/Tao/Sec7/ColTail.lean
+     GGMCollatz/Tao/Sec7/Decay.lean
+     GGMCollatz/Tao/Sec7/EWWeight.lean
+     GGMCollatz/Tao/Sec7/Expect.lean
+     GGMCollatz/Tao/Sec7/FPTail.lean
+     GGMCollatz/Tao/Sec7/FW710.lean
+     GGMCollatz/Tao/Sec7/FW710Aux.lean
+     GGMCollatz/Tao/Sec7/FW710Geo.lean
+     GGMCollatz/Tao/Sec7/FW710Sum.lean
+     GGMCollatz/Tao/Sec7/FW79.lean
+     GGMCollatz/Tao/Sec7/FW79Block.lean
+     GGMCollatz/Tao/Sec7/FW79Chain.lean
+     GGMCollatz/Tao/Sec7/FW79Enc.lean
+     GGMCollatz/Tao/Sec7/FWDet.lean
+     GGMCollatz/Tao/Sec7/FWEnc.lean
+     GGMCollatz/Tao/Sec7/FWMass.lean
+     GGMCollatz/Tao/Sec7/FewWhite.lean
+     GGMCollatz/Tao/Sec7/FpPlus.lean
+     GGMCollatz/Tao/Sec7/HLAnal.lean
+     GGMCollatz/Tao/Sec7/HLBase.lean
+     GGMCollatz/Tao/Sec7/HLCircle.lean
+     GGMCollatz/Tao/Sec7/HLDefs.lean
+     GGMCollatz/Tao/Sec7/HLFpConv.lean
+     GGMCollatz/Tao/Sec7/HLFpLoc.lean
+     GGMCollatz/Tao/Sec7/HLLocal.lean
+     GGMCollatz/Tao/Sec7/HLRenew.lean
+     GGMCollatz/Tao/Sec7/HLRenewF.lean
+     GGMCollatz/Tao/Sec7/HoldLocal.lean
+     GGMCollatz/Tao/Sec7/Holding.lean
+     GGMCollatz/Tao/Sec7/Monotone.lean
+     GGMCollatz/Tao/Sec7/Pair.lean
+     GGMCollatz/Tao/Sec7/Reduction.lean
+     GGMCollatz/Tao/Sec7/Setup.lean
+     GGMCollatz/Tao/Sec7/TriBasic.lean
+     GGMCollatz/Tao/Sec7/TriCorner.lean
+     GGMCollatz/Tao/Sec7/TriSep.lean
+     GGMCollatz/Tao/Sec7/Triangles.lean
+     GGMCollatz/Tao/Sec7/Unroll.lean
+     GGMCollatz/Tao/Sec7/WETail.lean
+     GGMCollatz/Tao/Sec7/Walk.lean
+     GGMCollatz/Tao/Sec7/White.lean
+     GGMCollatz/Tao/Sec7/WhiteExit.lean
+     GGMCollatz/Tao/Syracuse/SyracRV.lean
+     GGMCollatz/Tao/Syracuse/ValuationDist.lean
+
+2. FirstPassageLinearTransport, https://github.com/shaikidris/FirstPassageLinearTransport,
+   commit 7239f88d05d8262d4778f3c46f4560905052872f (Apache License 2.0).
+   Copyright (c) 2026 Idris Ali Shaik.
+   The following 5 files are derived from it and were modified (generalized from the Collatz map to the
+   maps of Goncalves, Greenfeld and Madrid):
+     GGMCollatz/Seed.lean
+     GGMCollatz/Seed/Chain.lean
+     GGMCollatz/Seed/Fiber.lean
+     GGMCollatz/Seed/Potential.lean
+     GGMCollatz/Seed/Step.lean
+
+The remaining files are original to this project.
+
+Mathlib (https://github.com/leanprover-community/mathlib4, commit 0df444a360eaa60ab8c11dca51a86af692955474,
+Apache License 2.0) and the packages it requires (pinned in lake-manifest.json) are dependencies that Lake fetches
+at build time; they are not included in this repository. Their license and notice files are in their own
+repositories.
+
+================================================================================
+NOTICE of EGZ-formal-proof (registry key egz-formal-proof)
+https://github.com/zakharov2k/EGZ-formal-proof, file NOTICE.md at commit 7c82267c43a51dd5cb3e440412780ff82aff7500
+Reproduced unchanged.
+================================================================================
+
+# Attribution and reference material
+
+The original formalization code and documentation are distributed under the
+MIT license in `LICENSE`, copyright 2026 Dmitrii Zakharov.
+
+The reference paper is Dmitrii Zakharov, *Convex geometry and the
+Erdős–Ginzburg–Ziv problem*, Discrete Analysis (2026),
+[DOI: 10.19086/da.165216](https://doi.org/10.19086/da.165216),
+[arXiv:2002.09892v6](https://arxiv.org/abs/2002.09892v6).
+The published source is distributed under
+[Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+The reference files `zakharov_2026-3.pdf` and `zakharov_2026.tex` are attributed
+to that work and retain the source license; the repository's MIT license does
+not relicense them. The supplied TeX includes corrections used during
+formalization and is not asserted to be identical to the published source.
+The corrections and formal interpretation are documented in
+[`docs/convex-flag-interface-audit.md`](docs/convex-flag-interface-audit.md) and
+[`docs/analytic-lemmas-proof.md`](docs/analytic-lemmas-proof.md).
+
+Lean, Mathlib, and other fetched dependencies retain their respective licenses.
+Their source and build caches are not part of this repository's submitted
+source snapshot.
+
+================================================================================
+NOTICE of erdos-64 (registry key erdos-64)
+https://github.com/derekszen/erdos-64, file NOTICE at commit cec563dd81a1c72563b47f01e3b460fa3d07da43
+Reproduced unchanged.
+================================================================================
+
+erdos-64 — Lean-checked partial results toward Erdős–Gyárfás
+Copyright 2026 Derek Zeng and project contributors.
+
+Original material in this release is licensed under Apache-2.0.
+Lean and mathlib are separate dependencies distributed under their respective
+licenses. Existing copyright and attribution notices must be preserved.
+
+The target and dependency baseline were informed by Google DeepMind's
+Formal Conjectures project. Its admitted theorem is not imported as a proof.
+Parts of the mathematical development formalize results of Guillaume Ducoffe
+and Bogdan Dumitru; this release does not claim those results as new.
+See docs/SOURCES.md for versioned references and scope.
+
+The release does not distribute downloaded third-party paper or code archives.
+Substantial code and notes were developed with OpenAI Codex assistance.
+
+================================================================================
+NOTICE of erdos-lean (registry key erdos-lean)
+https://github.com/hongjin-he/erdos-lean, file NOTICE at commit efede9693a3192e324bc092e5510f16a2aff1804
+Reproduced unchanged.
+================================================================================
+
+erdos-lean
+Copyright 2026 HongJin HE
+
+This project includes material derived from Formal Conjectures
+(https://github.com/google-deepmind/formal-conjectures), namely the definitions
+`IsLacunary`, `fourierPartial` and the shape of the statement of Erdős Problem 996
+(FormalConjectures/ErdosProblems/996.lean and
+FormalConjecturesForMathlib/NumberTheory/Lacunary.lean, commit a9fb8e86c0):
+
+  Copyright 2025 The Formal Conjectures Authors.
+  Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+These definitions appear, with minor adaptations, in ErdosLean/Erdos996/Statement.lean.
+
+This project also includes material derived from Formal Conjectures, namely the shape of the
+statement of Erdős Problem 1199 (FormalConjectures/ErdosProblems/1199.lean, commit a14a7a739a):
+
+  Copyright 2026 The Formal Conjectures Authors.
+  Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This statement appears, with minor adaptations, in ErdosLean/Erdos1199/Statement.lean.
+
+The statement of Erdős Problem 612 in ErdosLean/Erdos612/Statement.lean was written
+independently for this project. It follows the graphs-on-Fin-n convention of Formal Conjectures
+(https://github.com/google-deepmind/formal-conjectures) and is similar in shape to the draft by
+Kenta Kitamura in formal-conjectures issue #828; no code or data from either source, or from
+KitaKen1/erdos-612-lean, is included.
+
+ErdosLean/Erdos514/* contains no third-party material: the statement was written from the problem
+text on erdosproblems.com (google-deepmind/formal-conjectures has no file for Problem 514), and the
+proof uses only Mathlib. ErdosLean/Erdos514/Statement.lean is original to this project and is not
+derived from Formal Conjectures.
+
+The Erdős Problem 956 files (ErdosLean/Erdos956/) do not include material from third-party code.
+The statement was written from scratch from the problem text on erdosproblems.com. The
+construction follows the mathematical note "Unit distances between disjoint convex translates"
+(https://www.ulam.ai/research/erdos956.pdf, 27 April 2026). The note's mathematics is based on
+the work of P. Valtr (Oberwolfach Reports 2 (2005), Report 17/2005;
+https://kam.mff.cuni.cz/~valtr/n.pdf). No code from the note's accompanying Lean file was used.
+
+This project also includes material derived from erdos-265-lean by Kenta Kitamura
+(https://github.com/KitaKen1/erdos-265-lean, commit 16db9f29ad), namely the shape of the
+predicate `IsRationalPairSequence` and of the statement `erdos265_negative_answer`
+(lean/Erdos265/Statement.lean and README.md):
+
+  Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+These appear, with minor adaptations (renamed `IsRationalPair` and `Erdos265LimsupNegative`),
+in ErdosLean/Erdos265/Statement.lean. The proofs in ErdosLean/Erdos265 are an independent
+formalization and do not copy code from that repository. The mathematics of the barrier half
+(aₙ^{1/2ⁿ} → 1) is due to K. Kitamura.
+
+This project also includes material derived from Formal Conjectures, namely the definition
+`IsLacunary` and the conventions for the statement of Erdős Problem 996
+(FormalConjectures/ErdosProblems/996.lean, commit a9fb8e86c0), reused for Erdős Problem 995:
+
+  Copyright 2025 The Formal Conjectures Authors.
+  Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This definition appears, with minor adaptations, in ErdosLean/Erdos995/Statement.lean.
+
+This project also includes material derived from plby/lean-proofs
+(https://github.com/plby/lean-proofs, commit 8822f7ddef30fadbd92e1c6ab4ed897af356af5e), namely
+second-moment (Paley–Zygmund type) lemmas from
+src/latest/ErdosProblems/Erdos1165/SecondMoment.lean:
+
+  Copyright 2026 The Formal Conjectures Authors.
+  Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+These lemmas appear, with modifications (renamed with the prefix `alt_ml_`, moved into the
+namespace `DuffinSchaeffer`, adapted to the pinned Lean/Mathlib version), in
+ErdosLean/DuffinSchaeffer/Parts/MeasureLower.lean, which retains the original notice. The other
+files in ErdosLean/DuffinSchaeffer/ do not include code from plby/lean-proofs. In particular, they
+do not include code from its Erdős Problem 999 development. The statement
+(ErdosLean/DuffinSchaeffer/Statement.lean) was written from scratch. The mathematics is due to
+D. Koukoulopoulos and J. Maynard (Ann. of Math. 192 (2020), 251–307).
+
+This project also includes material derived from Formal Conjectures, namely the definitions
+`sumMultiset` and `Erdos494Unique` and the statements of `erdos_494.variants.gordon_fraenkel_straus`,
+`erdos_494.variants.k_eq_card` and `erdos_494.variants.card_eq_2k`
+(FormalConjectures/ErdosProblems/494.lean, commit 1e668fa332):
+
+  Copyright 2025 The Formal Conjectures Authors.
+  Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+These appear verbatim in ErdosLean/Erdos494/Statement.lean (the three statements as the bodies of
+`GFSStatement` and `Erdos494Full`). The proofs in ErdosLean/Erdos494 are an independent
+formalization; no code from Formal Conjectures, from forks of it, or from other Lean developments
+of Erdős Problem #494 is included.
+
+The Erdős Problem 956 upper-bound files (ErdosLean/Erdos956Upper/) do not include material from
+third-party code. They reuse the statement file ErdosLean/Erdos956/Statement.lean of this
+repository. The proof follows the published argument of P. Erdős and J. Pach (Combinatorica 10
+(1990), 261-269) via the crossing lemma.
+
+================================================================================
+NOTICE of erdos647 (registry key erdos647)
+https://github.com/JustinWick/erdos647, file NOTICE at commit 3df8fb47a0072817c704fc96d93e308c7c34a95e
+Reproduced unchanged.
+================================================================================
+
+Erdos647Sieve — repository packaging, 2026-09-08
+
+This distribution retains the project Lean source from the Erdős #647 research
+workflow and the v31 attached-sum repair. Mathematical proof files are reproduced
+without additional proof-body edits. Source provenance, historical axiom reports,
+and supplied handoffs are retained under provenance/.
+
+The Apache-2.0 license text is retained from the v31 package scaffold. Project
+attribution and release ownership belong to the repository owner; this package
+does not invent an author name or claim third-party authorship of project proofs.
+Mathlib and PrimeNumberTheoremAnd are external Git dependencies with their own
+licenses and notices. No third-party compiler binaries or complete library source
+copies are bundled in this distribution.
+
+PNT+ analytic compatibility extraction (v35)
+-------------------------------------------
+research/Erdos647Research/Compat/PNTPlus.lean extracts seven proved routines from
+PrimeNumberTheoremAnd by its contributors, under Apache-2.0:
+https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/blob/a5154676af9aa3095150ee410cdda80555aa0642/PrimeNumberTheoremAnd/IEANTN/RosserSchoenfeld/RosserSchoenfeldPrime.lean
+The broad catalogue imports and unrelated declarations/blueprint annotations are
+omitted; the mathematical PNT/integrability interfaces are retained. No claim is
+made that the complete upstream research catalogue is free of unfinished proofs.
+The source-map and license are included with this repository.
+
+================================================================================
+NOTICE of EtingofRepresentationTheory (registry key etingofrepresentationtheory)
+https://github.com/mathlib-initiative/EtingofRepresentationTheory, file NOTICE at commit 752fe269b3233f08f0795aa4bcdc5b4c84be7a50
+Reproduced unchanged.
+================================================================================
+
+EtingofRepresentationTheory
+Copyright 2026 mathlib-initiative
+
+Licensed under the Apache License, Version 2.0.
+
+================================================================================
+NOTICE of general_stoch_to_det (registry key general-stoch-to-det)
+https://github.com/satchlj/general_stoch_to_det, file NOTICE.md at commit a82d50c1554e6ed8681fbdf8ec2563ff7d6dee4c
+Reproduced unchanged.
+================================================================================
+
+# Provenance
+
+This repository contains a standalone Lean formalization assembled from two
+layers:
+
+1. The finite-information and two-variable stochastic-to-deterministic
+   development from [DLorell/stoch_to_det](https://github.com/DLorell/stoch_to_det),
+   including the `T_le_96` endpoint from
+   [pull request #5](https://github.com/DLorell/stoch_to_det/pull/5), head commit
+   `36d6cd22cb70c36fce6b864a4be78b3d876cfce5`.
+2. The multivariate posterior-replica, hardening, posterior-compression, and
+   alphabet-independent assembly modules. Their max-redundancy natural-latent
+   endpoint for every deletion budget is
+   `stoch_to_det.general_stoch_to_det_all_deletions`; the earlier
+   coordinate-sum endpoint remains available as
+   `stoch_to_det.general_stoch_to_det`.
+
+For auditability, the imported `stoch_to_det/SharedRace.lean` has SHA-256 digest
+
+```text
+6d8e9000eb51b67245f645a1386ad6a9b983b05a3590f49dff7e41d5368435eb
+```
+
+which matches that file at the head of pull request #5. The pull request's
+standalone Lean dependency closure is copied from that commit. The sole
+build-only adjustment retains the equivalent precise imports in
+`stoch_to_det/PhiBounds.lean` instead of its umbrella `import Mathlib`; the
+multivariate modules form the separate second layer described above.
+
+The Lean namespace and inherited module names remain `stoch_to_det` so that
+the formal definitions can be compared directly with upstream. The repository
+and Lake package are named `general_stoch_to_det` to identify the multivariate
+extension.
+
+The source is distributed under the Apache License 2.0 in [`LICENSE`](LICENSE).
+
+================================================================================
+NOTICE of goemans (registry key goemans)
+https://github.com/TJC-LP/goemans, file NOTICE at commit 45d8ef778c8c68a3f0bf54f2382c295bef407444
+Reproduced unchanged.
+================================================================================
+
+Goemans Gap
+Copyright (c) 2026 TJC L.P.
+
+The repository-authored paper, Lean formalization, Python reproducibility
+suite, tests, documentation, and release tooling are licensed under the MIT
+License in LICENSE.
+
+The TJC name, word mark, and logo are trademarks of TJC L.P. The logo asset at
+paper/tjc-logo-blue.svg is included solely to identify the research sponsor
+and is not licensed under the MIT License. No trademark rights are granted.
+
+The project depends on third-party software distributed under its own terms.
+Those dependencies are not relicensed by this repository.
+
+================================================================================
+NOTICE of hasse-minkowski (registry key hasse-minkowski)
+https://github.com/jayyswan/hasse-minkowski, file NOTICE at commit 47f0e9b5cba6e6354b882bc5856a11962ba61f4a
+Reproduced unchanged.
+================================================================================
+
+The Hasse–Minkowski theorem, formalized in Lean 4
+Copyright (c) 2026 jayyswan
+
+This product includes software developed as part of this project.
+Licensed under the Apache License, Version 2.0 (see the file LICENSE).
+
+================================================================================
+Third-party material
+================================================================================
+
+Portions of `HasseMinkowski/` are derived from the "HassePrinciple" project:
+
+    https://github.com/mariainesdff/HassePrinciple
+    Copyright (c) 2026 Nirvana Coppola, Maria Ines de Frutos-Fernandez.
+    All rights reserved.
+    Licensed under the Apache License, Version 2.0.
+
+HassePrinciple is a collaborative formalization from the Women in Numbers 7
+workshop, led by Nirvana Coppola and Maria Ines de Frutos-Fernandez, with
+project members Mallory Dolorfino, Kate Finnerty, Cathy Hsu and Chi-Yun Hsu.
+
+The following files of this project are derived works.  Each one carries the
+upstream authors in its own file header, and each has been modified: the
+statements and proofs were rewritten against Lean 4.33 / Mathlib without the
+upstream module system, and the material was extended beyond what upstream
+proves.
+
+    HasseMinkowski/HilbertSymbol/Existence.lean
+        derived from HassePrinciple/HilbertSymbol/ExistenceTheorem.lean
+        (the S / T / A / M construction and the lemmas named after it)
+
+    HasseMinkowski/Padics/Squares.lean
+        derived from HassePrinciple/Padics/Squares.lean and
+        HassePrinciple/Padics/Lemmas.lean
+        (PadicInt.isSquare_of_zmod, PadicInt.isSquare_of_zmodPow, and the
+        open-subgroup argument for p-adic unit squares)
+
+    HasseMinkowski/RankCriteria.lean
+        derived from HassePrinciple/QuadraticForm/HasseMinkowskiInvariant.lean
+        (the rank-two and rank-three local representability criteria)
+
+The remaining files of `HasseMinkowski/` are original to this project.  In
+particular, the results that upstream leaves as `sorry` -- the rank-three
+local-global step, the rank-four case, the rank >= 5 induction (Meyer), the
+2-adic Hilbert symbol formula, Hilbert reciprocity, and the assembled
+`hasseMinkowski` and `meyer` theorems -- are proved here independently.
+
+Upstream naming conventions are followed throughout so that the two
+developments can be compared declaration by declaration.
+
+================================================================================
+NOTICE of jacobian-two (registry key jacobian-two)
+https://github.com/alok/jacobian-two, file NOTICE at commit ded8e67fb47c155f83ec9bd68af6014499fc2d61
+Reproduced unchanged.
+================================================================================
+
+Jacobian Two
+Copyright 2026 Alok Singh
+
+================================================================================
+NOTICE of lean-eval-pi-succ-sphere-n-mulequiv-zmod-two (registry key lean-eval-pi-succ-sphere-n-mulequiv-zmod-two)
+https://github.com/KitaKen1/lean-eval-pi-succ-sphere-n-mulequiv-zmod-two, file NOTICE at commit de4d09ac3e86a17d4544c1c86839336ec03a4734
+Reproduced unchanged.
+================================================================================
+
+pi_succ_sphere_n_mulEquiv_zmod_two - lean-eval submission
+Copyright 2026 Kenta Kitamura
+
+This product includes software developed for the lean-eval benchmark
+(https://github.com/leanprover/lean-eval), Copyright 2026 Lean FRO, LLC,
+licensed under the Apache License, Version 2.0.
+
+Attribution of the files in this repository:
+
+  Submission.lean, Submission/            Copyright 2026 Kenta Kitamura
+  *_PROGRESS.md, README.md
+      The proof and its development notes. This is the original work
+      licensed under the LICENSE file in this repository.
+
+  Challenge.lean, Solution.lean,          Copyright 2026 Lean FRO, LLC
+  WorkspaceTest.lean, config.json,
+  holes.json, lakefile.toml,
+  lean-toolchain
+      Benchmark scaffolding, reproduced unmodified from the lean-eval
+      problem workspace for `pi_succ_sphere_n_mulEquiv_zmod_two`. These
+      files define the problem statement and the harness; they are not
+      part of the submitted proof.
+
+  lake-manifest.json
+      Generated by Lake from lakefile.toml.
+
+================================================================================
+NOTICE of q1-lean-verification (registry key q1-lean-verification)
+https://github.com/barnettcaleb1/q1-lean-verification, file NOTICE at commit 0cdf41e1569d2839957158dfd73195a241fd8719
+Reproduced unchanged.
+================================================================================
+
+Q1 Lean verification
+Copyright 2026 Caleb Barnett
+
+The project verification files are licensed under the Apache License,
+Version 2.0. See LICENSE.
+
+The motivating Question 1 is due to Nazmul Alam, Joseph Gondek, Mehrdad
+Kalantar and Randy Pham, Growth conditions for topological freeness,
+arXiv:2602.15009v2 (19 June 2026), Section 3.
+
+This verification uses Lean 4 and the Lean Mathematical Library (mathlib),
+with credit to their respective authors and communities. Selected
+substantive formalization credits and all pinned dependency licenses are
+listed in THIRD_PARTY.md. Mathematical references appear in REFERENCES.md.
+
+Dependencies are fetched separately and retain their upstream copyrights
+and licenses. Attribution does not imply endorsement of this artifact.
+
+================================================================================
+NOTICE of quotient-submodule-equidistribution (registry key quotient-submodule-equidistribution)
+https://github.com/haruhisa-enomoto/quotient-submodule-equidistribution, file NOTICE at commit 20ee4b964a9174b15304ac96485beeb73be113d8
+Reproduced unchanged.
+================================================================================
+
+Quotient-submodule equidistribution Lean formalization
+Copyright 2026 Haruhisa Enomoto
+
+This product includes portions adapted from the TauCeti project at commit
+eeb5b4e20c16d302fab0930c4b589c1e0bdd7241.
+Copyright 2026 Tau Ceti contributors.
+Licensed under the Apache License, Version 2.0.  Attribution headers are
+retained in the adapted source files.
+
+Mathlib is an external build dependency and is not redistributed in this
+repository.  Its source and license are available from
+https://github.com/leanprover-community/mathlib4.
+
+
+================================================================================
+NOTICE of rank-two-poisson-counterexample (registry key rank-two-poisson-counterexample)
+https://github.com/long-mathematics/rank-two-poisson-counterexample, file NOTICE at commit 6ef94a5c64e0a74b6698eefeea7e8938cdc783fd
+Reproduced unchanged.
+================================================================================
+
+Source material migrated from octonion/mathematics/poisson retains the following license notice:
+
+MIT License
+
+Copyright (c) 2025 Christopher D. Long
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+NOTICE of stafford38-formal (registry key stafford38-formal)
+https://github.com/itpplasma/stafford38-formal, file NOTICE at commit 5a5b0edcbb02a57d5a53fe8929ccde88cb3b6af1
+Reproduced unchanged.
+================================================================================
+
+Copyright 2026 Christopher Albert
+
+This project is distributed under the Apache License, Version 2.0. The full
+license text is provided in LICENSE.
+
+The project depends on Lean, Mathlib, and the separately distributed
+AlgebraicAnalysis library. Those projects retain their own copyright notices
+and licenses.
+
+scripts/landrun-wrapper.sh is adapted from PalomarRegistry/PalomarTemplate
+at commit 128a6c5ce5f48622e69927ccd639cbff401022e8, under Apache-2.0:
+https://github.com/PalomarRegistry/PalomarTemplate/blob/128a6c5ce5f48622e69927ccd639cbff401022e8/scripts/landrun-wrapper.sh
+The adaptation accepts an outer command delimiter already supplied by
+Comparator while preserving the rejection of unrestricted sandbox flags.
+
+The Stafford 3.8 manuscript, bibliography, figures, and supplements are
+separate works maintained under the private Overleaf authority and licensed
+CC BY 4.0. They are not included in this repository.
+
+================================================================================
+NOTICE of svw-half-density (registry key svw-half-density)
+https://github.com/Yunlei-Wang/svw-half-density, file NOTICE at commit 44cbe11f95704667a60a037c046781b2ec82e013
+Reproduced unchanged.
+================================================================================
+
+The half-density uncertainty principle in Lean
+Copyright 2026 Yunlei Wang
+
+The Lean formalization, formalization blueprint (including its LaTeX sources
+and compiled PDF), and accompanying project documentation and tooling are
+licensed under the Apache License, Version 2.0. See LICENSE.
+
+The original manuscript source.tex and its compiled version source.pdf are
+by Ming Wang and Yunlei Wang. Both are excluded from the Apache-2.0 license
+grant for this project. Rights in that manuscript remain with its authors;
+its inclusion here does not relicense it.
+
+Lean, Mathlib, and other dependencies retain their respective licenses and
+attribution notices.
+
+================================================================================
+NOTICE of twinprime (registry key twinprime)
+https://github.com/andrew-tawfeek/twinprime, file NOTICE at commit 9932182b26b61e4a87c89fdb31e533f1a4b8dc7a
+Reproduced unchanged.
+================================================================================
+
+twinprime
+Copyright 2026 Andrew Tawfeek and contributors.
+
+This repository includes a modified port of work from selberg-sieve4:
+  Copyright (c) 2023 Arend Mellendijk. All rights reserved.
+  Released under the Apache License, Version 2.0.
+  Upstream: https://github.com/amellendijk/selberg-sieve4
+
+TwinPrime/Sieve/Fundamental.lean and TwinPrime/Sieve/ErrorSum.lean identify
+the port and its modifications to work with Lean / Mathlib v4.32.0. The
+upstream license and notices were checked at revision
+64530a38a1e7e32357e1be8462dbfce5e445919a; this is an attribution reference,
+not a claim that the original port was made from that exact revision.
+
+Mathlib is a separate dependency under the Apache License, Version 2.0.
+It is not vendored in this repository. Its contributors and source notices
+remain credited in Mathlib; dependency revisions are in lake-manifest.json.
+Lean and optional computational dependencies retain their own licenses.
+
+Research papers cited in the documentation remain the work of their
+respective authors. Their citation does not imply endorsement of this project.
