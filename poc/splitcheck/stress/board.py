@@ -19,6 +19,10 @@ def main():
     results = {}
     for path in glob.glob(os.path.join(src, "**", "result.json"), recursive=True):
         r = json.load(open(path))
+        if r.get("variant"):
+            # a case run with its own switches (`shape:size:FRUGAL_X=v`), for comparison: listed, never counted
+            print(f"variant, not counted: {r['shape']} {r['size']} {r['variant']}: {'pass' if r.get('pass') else 'stopped at ' + str(r.get('stopped_at'))}")
+            continue
         results[(r["shape"], r["size"])] = r
     board = {}
     print("| shape | " + " | ".join(f"level {i}" for i in range(max(len(v) for v in grid.values()))) + " | reach |")

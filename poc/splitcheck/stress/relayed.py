@@ -54,7 +54,8 @@ def overflow(notes, cases, legs):
 
 def collect(notes, cases, out):
     for c in cases:
-        shape, size = c["case"].split(":")
+        # `shape:size` or `shape:size:FRUGAL_X=v,...` (a variant run beside the plain case; never on the board)
+        shape, size, *variant = c["case"].split(":", 2)
         got = newest(notes, c["slug"])
         if got and got[1].get("status") == "done" and got[2] is not None:
             res = got[2]
@@ -62,6 +63,8 @@ def collect(notes, cases, out):
             why = ("no leg of this case left a note" if not got else
                    f"relay: {got[1].get('status')} after leg {got[0]}" + (" (finished but wrote no result)" if got[1].get("status") == "done" else ""))
             res = {"shape": shape, "size": int(size), "pass": False, "stopped_at": "harness", "why": why, "stages": {}}
+        if variant:
+            res["variant"] = variant[0]
         if got:
             res["relay"] = {"legs": got[0], "status": got[1].get("status"), "ran_seconds": got[1].get("ran_seconds")}
         d = os.path.join(out, c["slug"])
