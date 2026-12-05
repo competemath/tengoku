@@ -37,7 +37,6 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 ## In flight
 
 (as of 12-05 07:58)
-- Run (12-05 16:31): `bigproof 1000000` pruned and unpruned, sampled again with the fixed profiler (busiest thread, unnamed frames named afterwards).
 - Run 47502620070: `modules 1e5` leg 2 (its `bigfile 1e7` finished in leg 2 across processor kinds, 12-05 16:26 entry).
 - Earlier note: the folder moved as one disk (`relay-selftest` gate), with `bigfile` 1e5 frozen every 2 min and
   `modules` 1000 every 3 min (each crosses several legs), and `bigfile 1e7`, `modules 1e5` on the fast route.
@@ -45,14 +44,16 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
   first thaw (old file-by-file move); data points only.
 - Runs 47302744120 (`bigproof 1e7`, old route; its `bigfile 1e7` legs failed five times): data points only.
 - Waiting on the owner: PR 1030.
-- Run 47546415326: `bigproof` 3e6 with statement pieces (its 1e6 passed, 12-05 17:35 entry).
-- Run (12-05 17:25): `bigproof` 1e6 and 1e7 with the chain of processes (variants).
+- Run 47547806978: `bigproof` 1e7 with statement pieces and the chain of processes (variant; its 1e6 passed, 12-05 12-05 17:56 entry).
 - The drip: session cron + a background watcher on the runs above (now also alarms on hidden fallbacks).
 
 ## Experiment log
 
 | when (UTC) | what was tried | result |
 |---|---|---|
+| 12-05 17:56 | **`bigproof 1000000` with statement pieces and the chain of processes** (run 47547806978, `FRUGAL_PRUNE=0,FRUGAL_SPLIT=1,FRUGAL_STMT_BYTES=2000`, AMD EPYC 7763) | **Passed on a runner**: unmodified checker 14 of 14 chunks, join accepted (98,319 names, the same count as statement pieces alone). The theorem was split once across 2 processes; peak 3,116 MB, compile 838 s, total 955 s (slower processor than the 347 s run). The 1e7 twin is still running: the real attempt on the failing case. |
+| 12-05 17:56 | **`bigproof 3000000` with statement pieces** (run 47546415326, `FRUGAL_STMT_BYTES=2000`, Intel Xeon 6975P-C) | **Passed**: unmodified checker 31 of 31 chunks, join accepted (196,622 names). Compile 1,352 s, total 1,582 s, 12 processes, **peak 8,956 MB**. Fast, but the peak grows with size (3.1 GB at 1e6, 9.0 GB at 3e6): at 1e7 one process would not fit a 16 GB runner. That growth is what the chain of processes is for. |
+| 12-05 17:56 | The pruned twin of the profiled run (run 47542533777, `bigproof 1000000` pruned, AMD EPYC 7763) | Passed (14 of 14 chunks), compile 3,020 s, peak 4,777 MB, 11 processes. Profile (55 samples): 47% under `Expr.getUsedConstants`, 40% in `FoldConsts` visiting terms, 24% copying a whole constant table for Lean's library-suggestion index (`SineQuaNon`), 20% in `CollectAxioms`. Same story as the unpruned twin: the statement is re-walked; pruning adds the table copies. Superseded by statement pieces (below), kept as the baseline. |
 | 12-05 17:35 | The fixed profiler on a runner (run 47542533777, `bigproof 1000000` unpruned, AMD EPYC 7763) | Passed (14 of 14 chunks, digest 3534bb33…), compile 2,066 s, peak 4,782 MB. **The profiler now names its samples** (busiest thread, addresses named afterwards): 29% of samples under `Expr.getUsedConstants`, 24% in Lean's axiom bookkeeping (`CollectAxioms`, 20% of it while writing the compiled file), 22% on top in `FoldConsts` visiting terms: the re-walking that statement pieces remove (entry above). The pruned twin of this run is still running. |
 | 12-05 17:35 | **`bigproof 1000000` with statement pieces** (run 47546415326, variant `FRUGAL_STMT_BYTES=2000`) | **Passed**: unmodified checker 14 of 14 chunks (49.5 s, kernel peak 0.60 GB, was 1.46 GB), join accepted (98,319 names: the statement pieces are extra declarations; digest 6ab89aa5…, a different table from the 3534bb33… of the plain statement, as expected). **Compile 346.8 s against 1,851-3,043 s** before on the same case (AMD EPYC 9V45), **peak 3,114 MB against 4,779 MB**, total 425 s. The kernel and Lean's axiom bookkeeping no longer re-walk the statement under every level. 3e6 still running. |
 | 12-05 17:25 | **One command split across a chain of processes** (`FRUGAL_SPLIT=1`, rolling parts, no window; off by default); Mac, `bigproof 10000` | Built to the 17:20 spec (NOTEBOOK 6.y). At the budget, right after a finished piece, the command is stopped; its pieces are written as a part (on top of the environment from before the command); each largest finished piece is overwritten in the text, same length, by its name (line breaks kept); the next process loads the part and runs the command again, smaller. A piece counts as replaceable only if its range is a whole term of the text: the parser's own syntax, or exactly a large bracket or the inside of a large `( … )` (a macro's output, such as `a ∧ b` → `And a b`, carries its input's range; first try accepted only the parser's own and made almost no progress: 63 of 367 pieces). Mac, 10,000 leaves, a split forced every 100 pieces: **4 processes** (5, 5, 3 ranges replaced, then finished); **stock Lean, kernel on, accepts `theorem check_same : <the original statement> := Stress.bigproof`** importing the result, no axioms. On the runners now (variants, not counted): `bigproof` 1e6 and **1e7** with the chain, splitting at the memory budget, unmodified checker. |
