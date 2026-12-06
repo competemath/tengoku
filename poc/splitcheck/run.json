@@ -8,9 +8,8 @@
       "bigproof:10000000",
       "haves:1000000",
       "bigproof:1000000",
-      "compute:20",
       "modules:1000",
-      "bigfile:100000"
+      "compute:22"
     ],
     "stepper_rung": false,
     "stepper_mode": "emit"
@@ -70,7 +69,7 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
     }
   },
-  "note": "board form, no switches: the chain step is now a step of its own (after the normal step fails, only for a command of 1 MB or more). bigproof 1e7 should pass on it; haves 1e6 is the one passing case that now also tries it; the rest check nothing else moved",
+  "note": "board form, no switches, second try: the chain step now in the ladder ordinary cases use (12-06 13:27 run had it only in the stepper ladder). bigproof 1e7 should pass on it; haves 1e6 now really tries it before disk-as-memory; compute 22 checks the stepper ladder, now built from the same shared list",
   "frugal": {
     "cases": [],
     "max_mb": 2500

@@ -853,6 +853,42 @@ def largest_command_bytes(proj):
     return best
 
 
+def ladder_rungs(result, key, proj, with_frugal, without, frugal):
+    """The compile ladder's rungs, (name, env, kernel_off, want_swap), for both ladders: main()'s and the stepper
+    rung's compile_ladder(). One list, so the two cannot drift apart (12-06: the chain rung was added to the stepper
+    rung's ladder only, and a board-form `bigproof 1e7` never reached it).
+
+    The chain rung (12-06): a single command too large for one process (`bigproof 1e7`: the frugal rung was stopped
+    at its 12 GB cap after 2 h). The theorem is compiled by a chain of processes, each stopping after a finished
+    piece while it and the write of what it made fit under FRUGAL_MAX_MB (Frugal.lean "A command split across
+    processes", FRUGAL_WRITE_FACTOR), with a large proposition in its statement kept as named pieces
+    (FRUGAL_STMT_BYTES). Measured as a case variant on bigproof 1e6, 3e6 and 1e7 before it became a rung. Only after
+    the frugal rung failed, and only for a project with a command of FRUGAL_CHAIN_MIN_BYTES (1 MB) or more, so a case
+    that passes on the frugal rung never sees it, and a project of many small commands never waits for it."""
+    rungs = [("frugal" if frugal else "stock", with_frugal, False, 0)]
+    big = largest_command_bytes(proj) if frugal else 0
+    result.setdefault("largest_command_bytes", {})[key] = big
+    if frugal and big >= int(os.environ.get("FRUGAL_CHAIN_MIN_BYTES", str(1 << 20))):
+        chain = dict(with_frugal, FRUGAL_PRUNE="0", FRUGAL_SPLIT="1", FRUGAL_STMT_BYTES=os.environ.get("FRUGAL_STMT_BYTES") or "2000")
+        rungs.append(("frugal_chain", chain, False, 0))
+    rungs.append(("kernel_off", with_frugal, True, 0))
+    if frugal:
+        rungs.append(("stock_lean", without, True, 0))
+    rungs.append(("disk_as_memory", with_frugal, True, 1))
+    return rungs
+
+
+def fresh_start_for(name, proj, work):
+    """Before the chain rung: the failed rung's compiled files and state links are another mode's (pruned windows),
+    so they are removed, with its process log and project index kept under another name."""
+    if name != "frugal_chain":
+        return
+    shutil.rmtree(os.path.join(proj, ".lake", "build"), ignore_errors=True)
+    for x in ("frugal-project.sqlite", "frugal-procs.jsonl"):
+        if os.path.exists(os.path.join(work, x)):
+            os.replace(os.path.join(work, x), os.path.join(work, x + ".before-chain"))
+
+
 def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False):
     """main()'s compile ladder for one project of the rung (stages `<side>_compile[_<rung>]`). With
     kernel_always_off only the rungs with Lean's kernel off are tried (the challenge: its compile is never
@@ -869,23 +905,7 @@ def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False
                        FRUGAL_PROJECT_DB=os.path.join(work, "frugal-project.sqlite"),
                        FRUGAL_PROCS_LOG=os.path.join(work, "frugal-procs.jsonl")) if frugal else lake_env
     without = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}
-    rungs = [("frugal" if frugal else "stock", with_frugal, False, 0)]
-    # The chain rung (12-06): a single command too large for one process (`bigproof 1e7`: the frugal rung was
-    # stopped at its 12 GB cap after 2 h). The theorem is compiled by a chain of processes, each stopping after a
-    # finished piece while it and the write of what it made fit under FRUGAL_MAX_MB (Frugal.lean "A command split
-    # across processes", FRUGAL_WRITE_FACTOR), with a large proposition in its statement kept as named pieces
-    # (FRUGAL_STMT_BYTES). Measured as a case variant on bigproof 1e6, 3e6 and 1e7 before it became a rung. Only
-    # after the frugal rung failed, and only for a project with a command of FRUGAL_CHAIN_MIN_BYTES (1 MB) or more,
-    # so no case that passes today goes another way, and a project of many small commands never waits for it.
-    big = largest_command_bytes(proj) if frugal else 0
-    result.setdefault("largest_command_bytes", {})[side] = big
-    if frugal and big >= int(os.environ.get("FRUGAL_CHAIN_MIN_BYTES", str(1 << 20))):
-        chain = dict(with_frugal, FRUGAL_PRUNE="0", FRUGAL_SPLIT="1", FRUGAL_STMT_BYTES=os.environ.get("FRUGAL_STMT_BYTES") or "2000")
-        rungs.append(("frugal_chain", chain, False, 0))
-    rungs.append(("kernel_off", with_frugal, True, 0))
-    if frugal:
-        rungs.append(("stock_lean", without, True, 0))
-    rungs.append(("disk_as_memory", with_frugal, True, 1))
+    rungs = ladder_rungs(result, side, proj, with_frugal, without, frugal)
     if kernel_always_off:
         rungs = [r for r in rungs if r[2]]
     skipped, ok, rec, compiled_by = False, False, {}, None
@@ -900,13 +920,7 @@ def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False
             result["swap_gb"] = swap
             if not swap:
                 break
-        if name == "frugal_chain":
-            # a fresh start in the new mode: the failed rung's compiled files and state links are another mode's
-            # (pruned windows), so they are removed, with its process log kept under another name
-            shutil.rmtree(os.path.join(proj, ".lake", "build"), ignore_errors=True)
-            for x in ("frugal-project.sqlite", "frugal-procs.jsonl"):
-                if os.path.exists(os.path.join(work, x)):
-                    os.replace(os.path.join(work, x), os.path.join(work, x + ".before-chain"))
+        fresh_start_for(name, proj, work)
         group = (args.mem_cap_gb, swap)
         ok, rec, _ = stage([lake, "build"], cwd=proj, timeout=left(), env=env_, cgroup=group)
         if ok or rec["timed_out"] or any("Unknown" in e for e in rec["first_errors"]):
@@ -1396,10 +1410,7 @@ def main():
                 f.write('weakLeanArgs = ["-Ddebug.skipKernelTC=true"]\n')
             result["lean_kernel_skipped"] = True
 
-    rungs = [("frugal" if frugal else "stock", with_frugal, False, 0), ("kernel_off", with_frugal, True, 0)]
-    if frugal:
-        rungs.append(("stock_lean", without, True, 0))
-    rungs.append(("disk_as_memory", with_frugal, True, 1))
+    rungs = ladder_rungs(result, "main", proj, with_frugal, without, frugal)
     ok, rec = False, {}
     for name, env_, koff, want_swap in rungs:
         if koff:
@@ -1410,6 +1421,7 @@ def main():
             result["swap_gb"] = swap
             if not swap:
                 break
+        fresh_start_for(name, proj, work)
         # the stage's memory limit is held by the memory guard, so it is the same under the relay
         group = (args.mem_cap_gb, swap)
         ok, rec, _ = stage(build_command(proj, work, lake, env_, result), cwd=proj, timeout=left(), env=dict(env_, LEAN_PATH=os.path.join(proj, ".lake", "build", "lib", "lean")) if "FRUGAL_BIN" in env_ else env_, cgroup=group)
@@ -1419,7 +1431,8 @@ def main():
         result["stages"]["compile_" + name] = rec
     result["stages"]["compile"] = rec
     frugal_summary(result, work, proj)
-    if ok and result.get("compiled_by") != rungs[0][0]:
+    # the chain rung is the route meant for one command too large for a process, not a fallback hiding a fault
+    if ok and result.get("compiled_by") not in (rungs[0][0], "frugal_chain"):
         # passed, but not on the route meant for it: a fault of that route that the fallback hid (12-04: `width`
         # passed on stock Lean for a lock in the project index and a bad argument in the kernel-off rung). Said
         # loudly and kept in the result, so the board can show it.
