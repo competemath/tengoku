@@ -5,7 +5,7 @@
     "levels": [],
     "cases": [],
     "experiments": [
-      "bigproof:3000000:FRUGAL_PRUNE=0,FRUGAL_SPLIT=1,FRUGAL_STMT_BYTES=2000"
+      "bigproof:10000000:FRUGAL_PRUNE=0,FRUGAL_SPLIT=1,FRUGAL_STMT_BYTES=2000"
     ],
     "stepper_rung": false,
     "stepper_mode": "emit"
@@ -65,7 +65,7 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
     }
   },
-  "note": "before 1e7: the write-aware split at the real line (2,500 MB) on bigproof 3e6; does each process's start memory grow with size, and how many pieces does each process make (a rule that splits after every piece would crawl)",
+  "note": "bigproof 1e7 with the write-aware split, after 1e6 and 3e6 measured it. Prediction written before the run: about 20 parts of about 300 MB, held memory flat near 0.6 GB, peaks near 8-9 GB (mostly earlier parts mapped back), compiled on the frugal rung",
   "frugal": {
     "cases": [],
     "max_mb": 2500
