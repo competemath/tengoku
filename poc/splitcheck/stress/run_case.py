@@ -823,6 +823,36 @@ def make_stepper_lib_project(dst, toolchain, stepper_path):
             h.write(text)
 
 
+DECL_START = re.compile(rb"^(?:@\[|private |protected |noncomputable |theorem |lemma |def |abbrev |example |instance |structure |class |inductive |opaque |axiom |namespace |section |end |open |variable |set_option |#)")
+
+
+def largest_command_bytes(proj):
+    """About the size of the largest single command of the project's own Lean files: the longest stretch between two
+    lines that start a top-level command. Read in 8 MB blocks, so a file of any size costs no more memory."""
+    best = 0
+    for d, dirs, fs in os.walk(proj):
+        dirs[:] = [x for x in dirs if x != ".lake"]
+        for f in fs:
+            if not f.endswith(".lean"):
+                continue
+            last, pos, tail = 0, 0, b""
+            with open(os.path.join(d, f), "rb") as h:
+                while True:
+                    block = h.read(8 << 20)
+                    if not block:
+                        break
+                    text = tail + block
+                    lines = text.split(b"\n")
+                    tail = lines.pop()
+                    for line in lines:
+                        if DECL_START.match(line):
+                            best = max(best, pos - last)
+                            last = pos
+                        pos += len(line) + 1
+            best = max(best, pos + len(tail) - last)
+    return best
+
+
 def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False):
     """main()'s compile ladder for one project of the rung (stages `<side>_compile[_<rung>]`). With
     kernel_always_off only the rungs with Lean's kernel off are tried (the challenge: its compile is never
@@ -839,7 +869,20 @@ def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False
                        FRUGAL_PROJECT_DB=os.path.join(work, "frugal-project.sqlite"),
                        FRUGAL_PROCS_LOG=os.path.join(work, "frugal-procs.jsonl")) if frugal else lake_env
     without = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}
-    rungs = [("frugal" if frugal else "stock", with_frugal, False, 0), ("kernel_off", with_frugal, True, 0)]
+    rungs = [("frugal" if frugal else "stock", with_frugal, False, 0)]
+    # The chain rung (12-06): a single command too large for one process (`bigproof 1e7`: the frugal rung was
+    # stopped at its 12 GB cap after 2 h). The theorem is compiled by a chain of processes, each stopping after a
+    # finished piece while it and the write of what it made fit under FRUGAL_MAX_MB (Frugal.lean "A command split
+    # across processes", FRUGAL_WRITE_FACTOR), with a large proposition in its statement kept as named pieces
+    # (FRUGAL_STMT_BYTES). Measured as a case variant on bigproof 1e6, 3e6 and 1e7 before it became a rung. Only
+    # after the frugal rung failed, and only for a project with a command of FRUGAL_CHAIN_MIN_BYTES (1 MB) or more,
+    # so no case that passes today goes another way, and a project of many small commands never waits for it.
+    big = largest_command_bytes(proj) if frugal else 0
+    result.setdefault("largest_command_bytes", {})[side] = big
+    if frugal and big >= int(os.environ.get("FRUGAL_CHAIN_MIN_BYTES", str(1 << 20))):
+        chain = dict(with_frugal, FRUGAL_PRUNE="0", FRUGAL_SPLIT="1", FRUGAL_STMT_BYTES=os.environ.get("FRUGAL_STMT_BYTES") or "2000")
+        rungs.append(("frugal_chain", chain, False, 0))
+    rungs.append(("kernel_off", with_frugal, True, 0))
     if frugal:
         rungs.append(("stock_lean", without, True, 0))
     rungs.append(("disk_as_memory", with_frugal, True, 1))
@@ -857,6 +900,13 @@ def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False
             result["swap_gb"] = swap
             if not swap:
                 break
+        if name == "frugal_chain":
+            # a fresh start in the new mode: the failed rung's compiled files and state links are another mode's
+            # (pruned windows), so they are removed, with its process log kept under another name
+            shutil.rmtree(os.path.join(proj, ".lake", "build"), ignore_errors=True)
+            for x in ("frugal-project.sqlite", "frugal-procs.jsonl"):
+                if os.path.exists(os.path.join(work, x)):
+                    os.replace(os.path.join(work, x), os.path.join(work, x + ".before-chain"))
         group = (args.mem_cap_gb, swap)
         ok, rec, _ = stage([lake, "build"], cwd=proj, timeout=left(), env=env_, cgroup=group)
         if ok or rec["timed_out"] or any("Unknown" in e for e in rec["first_errors"]):
