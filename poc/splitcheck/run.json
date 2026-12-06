@@ -5,7 +5,12 @@
     "levels": [],
     "cases": [],
     "experiments": [
-      "compute:22"
+      "compute:22",
+      "modules:1000",
+      "chain:10000",
+      "width:10000",
+      "fanin:100000",
+      "inductives:10000"
     ],
     "stepper_rung": false,
     "stepper_mode": "emit"
@@ -65,7 +70,7 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
     }
   },
-  "note": "compute 22 again: the stepped copy's frugal step, now rolled plainly once its parts are nearly all global (12-06: every line is a command that ended a window, ~1,700 processes in 3 h); expected minutes, as before windows (349 s on 12-03)",
+  "note": "compute 22 with small files compiled in one go (driver.py plain_start); guards for the multi-file cases the rule also touches",
   "frugal": {
     "cases": [],
     "max_mb": 2500

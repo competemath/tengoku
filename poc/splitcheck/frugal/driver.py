@@ -16,6 +16,9 @@ needs (FRUGAL_PRUNE=1; see "Pruned imports" in Frugal.lean), anything else to en
 * rolls a file plainly (`<state>.load` = `whole`) once it has FRUGAL_WHOLE_MIN_PARTS parts (default 16) and
   FRUGAL_WHOLE_SHARE of their size (default 0.8) is in global parts, which every process loads anyway: there a
   window that ends at every command that is not neutral is pure cost (`whole_instead`);
+* compiles a small file in one go (`.load` = `whole` from the start; `plain_start`) when its text is at most
+  FRUGAL_PLAIN_BYTES (default 4 MB) and slicing would leave out at most FRUGAL_PLAIN_BELOW (default 16) project
+  modules: then windows, slices and parts have nothing to skip;
 * gives each process only its stretch of the text: once, a copy of the file with line endings made `\n` (what Lean
   reads) is written beside the state (`<state>.src`, with the file's first bytes for the header in `<state>.head`
   and a digest of the file in FRUGAL_SOURCE_ID); before each process it cuts that process's window out of the
@@ -230,6 +233,30 @@ def whole_instead(db, state):
     return f"{g} of {n} parts are global ({share:.0%} of their size): pruning skips nothing" if share >= WHOLE_SHARE else None
 
 
+# Pruning and slicing exist to leave things out of a process: earlier parts of a long file, modules below it. A short
+# file in a project whose files nearly all carry shared state has neither, and pays for windows twice: a process per
+# command that is not neutral, and a part per window, each of which every file above then loads. 12-06, `compute 22`:
+# 295 files of 3 MB, each importing the one before; even with `whole_instead` every file made 16 parts first, so the
+# step was at 1,043 of ~5,000 modules after 28 min and slowing (65 a minute, then 19). In one go: 295 processes, 4 min.
+# Real libraries look like this too (small files, `notation`, `attribute`, `instance` everywhere). If memory fills,
+# the process still writes a part and goes on as any file does, so nothing here is unbounded.
+PLAIN_BYTES = int(os.environ.get("FRUGAL_PLAIN_BYTES", str(4 << 20)))  # 0: never
+PLAIN_BELOW = int(os.environ.get("FRUGAL_PLAIN_BELOW", "16"))
+PLAIN_REACH = int(os.environ.get("FRUGAL_PLAIN_REACH", "20000"))
+
+
+def plain_start(db, state, project):
+    """Why this file, not begun yet, should be compiled in one go; None if it should be windowed."""
+    if project is None or os.path.exists(state + ".load") or os.path.exists(state + ".cursor"):
+        return None
+    if not os.path.exists(state + ".src") or os.path.getsize(state + ".src") > PLAIN_BYTES:
+        return None
+    if db.execute("select 1 from parts limit 1").fetchone():
+        return None
+    n = project.left_out(PLAIN_BELOW)
+    return None if n is None or n > PLAIN_BELOW else f"a short file, and slicing would leave out {n} modules"
+
+
 def ingest(db, state):
     """Adds every part's words left since the last look; returns how many parts were added."""
     added = 0
@@ -362,6 +389,28 @@ class Project:
             todo.extend((m, int(x)) for x in (r[0].split() if r and r[0] else []))
         self._closure = (seen, parts)
         return self._closure
+
+    def left_out(self, limit):
+        """How many project modules below this file its slice base does not load in full (a file written as parts is
+        loaded in full when every part of it is), counted no further than limit + 1; None if that takes more than
+        FRUGAL_PLAIN_REACH steps to find out."""
+        closure = self.base_closure()
+        if closure is None:
+            return None
+        whole, parts = closure
+        n, seen, stack = 0, set(), list(self.proj_imports)
+        while stack and n <= limit:
+            m = stack.pop()
+            if m in seen or m in whole:
+                continue
+            seen.add(m)
+            if len(seen) > PLAIN_REACH:
+                return None
+            own = [r[0] for r in self.pdb.execute("select part from mparts where module = ?", (m,))]
+            if not own or any((m, k) not in parts for k in own):
+                n += 1
+            stack.extend(r[0] for r in self.pdb.execute("select imp from mimports where mod = ?", (m,)))
+        return n
 
     def needs(self, loaded_mods, loaded_parts):
         """What the loaded parts' constants mention that is not loaded (a constant of the file they come from that
@@ -717,7 +766,7 @@ def main(argv):
             project = Project(pdb, state)
             if not os.path.exists(state + ".slicebase"):
                 project.start()
-        chosen = whole_instead(db, state) if db is not None else None
+        chosen = (plain_start(db, state, project) or whole_instead(db, state)) if db is not None else None
         if chosen:
             with open(state + ".load", "w") as h:
                 h.write("whole")
