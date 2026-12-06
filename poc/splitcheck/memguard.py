@@ -335,6 +335,38 @@ print("hog done", len(x) * 50, "MB", flush=True)
 """
 
 
+SELFTEST_SECONDS = 240  # each self-test, well under the job's 20 minutes (a passing one takes at most ~2 minutes)
+
+
+def bounded_wait(p, mode, poll=None):
+    """Wait for a self-test's hog with a time limit. Every 30 s print where the machine is (stderr, so the JSON line
+    on stdout stays one line); past SELFTEST_SECONDS kill the hog's group and say so. 12-06: a self-test hung until
+    the job's own 20-minute limit, and GitHub keeps no log of a job stopped that way, so which test and why was
+    lost. Returns True if the hog ended by itself."""
+    t0 = last = time.time()
+    while p.poll() is None:
+        if poll:
+            poll()
+        now = time.time()
+        if now - last >= 30:
+            last = now
+            avail, swap_free, swap_total = meminfo()
+            try:
+                psi = open("/proc/pressure/memory").read().split("\n")[1]
+            except OSError:
+                psi = "?"
+            print(f"[{mode} {now - t0:.0f}s] available {avail} MB, swap {swap_total - swap_free}/{swap_total} MB used, pressure {psi}", file=sys.stderr, flush=True)
+        if now - t0 > SELFTEST_SECONDS:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except OSError:
+                pass
+            p.wait()
+            return False
+        time.sleep(0.2)
+    return True
+
+
 def selftest(mode, work):
     """Linux, with sudo. `grow`: a job needing RAM + 6 GB must finish, the guard adding disk as memory.
     `kill`: a job that never stops asking must be stopped while the machine still has the floor left.
@@ -351,25 +383,28 @@ def selftest(mode, work):
         os.environ.update(MEMGUARD_STEP_GB="4", MEMGUARD_MAX_SWAP_GB="16")
         p = subprocess.Popen([sys.executable, "-c", HOG, str(avail + 6 * 1024)], start_new_session=True)
         g = Guard(p.pid, work, grow=True).start()
-        p.wait()
+        done = bounded_wait(p, mode)
         r = g.stop()
-        ok = p.returncode == 0 and r["grown_gb"] >= 4 and not r["killed"]
+        r["timed_out"] = not done
+        ok = done and p.returncode == 0 and r["grown_gb"] >= 4 and not r["killed"]
     elif mode == "fence":
         os.environ.update(MEMGUARD_STEP_GB="4", MEMGUARD_MAX_SWAP_GB="16")
         p = subprocess.Popen([sys.executable, "-c", HOG, str(avail + 4 * 1024)], start_new_session=True)
         where = fence([p.pid], name="memguard-selftest")
         g = Guard(p.pid, work, grow=True).start()
         low = [10 ** 9]
-        while p.poll() is None:
-            low[0] = min(low[0], meminfo()[0])
-            time.sleep(0.2)
+        done = bounded_wait(p, mode, poll=lambda: low.__setitem__(0, min(low[0], meminfo()[0])))
         r = g.stop()
-        r.update(fence=where, min_machine_available_mb=low[0])
-        ok = where is not None and p.returncode == 0 and not r["killed"] and r["grown_gb"] >= 4 and low[0] >= 1024
+        r.update(fence=where, min_machine_available_mb=low[0], timed_out=not done)
+        ok = done and where is not None and p.returncode == 0 and not r["killed"] and r["grown_gb"] >= 4 and low[0] >= 1024
     elif mode == "zram":
         # compressed memory in RAM must not count as room: the guard's swap total stays the same with it on
         before = meminfo()
-        run = lambda c: subprocess.run(c, capture_output=True, text=True)
+        def run(c):
+            try:
+                return subprocess.run(c, capture_output=True, text=True, timeout=60)
+            except subprocess.TimeoutExpired:
+                return subprocess.CompletedProcess(c, 124, "", "timed out after 60 s")
         run(["sudo", "modprobe", "zram"])
         dev = run(["sudo", "zramctl", "--find", "--size", "2G"]).stdout.strip()
         on = bool(dev) and run(["sudo", "mkswap", dev]).returncode == 0 and run(["sudo", "swapon", "-p", "100", dev]).returncode == 0
@@ -383,16 +418,18 @@ def selftest(mode, work):
     elif mode == "cap":
         p = subprocess.Popen([sys.executable, "-c", HOG], start_new_session=True)
         g = Guard(p.pid, work, grow=False, cap_mb=1024).start()
-        p.wait()
+        done = bounded_wait(p, mode)
         r = g.stop()
+        r["timed_out"] = not done
         # stopped for its own limit, near it (the hog grows ~250 MB between two looks), with the machine far from short
-        ok = r["killed"] and p.returncode == -9 and "limit" in r.get("killed_why", "") and 1024 < r["killed_at_held_mb"] < 2048 and r["min_headroom_mb"] > 4 * g.floor
+        ok = done and r["killed"] and p.returncode == -9 and "limit" in r.get("killed_why", "") and 1024 < r["killed_at_held_mb"] < 2048 and r["min_headroom_mb"] > 4 * g.floor
     else:
         p = subprocess.Popen([sys.executable, "-c", HOG], start_new_session=True)
         g = Guard(p.pid, work, grow=False).start()
-        p.wait()
+        done = bounded_wait(p, mode)
         r = g.stop()
-        ok = r["killed"] and p.returncode == -9 and r["min_headroom_mb"] > g.floor / 4
+        r["timed_out"] = not done
+        ok = done and r["killed"] and p.returncode == -9 and r["min_headroom_mb"] > g.floor / 4
     print(json.dumps({"selftest": mode, "ok": ok, "exit": p.returncode, "start_available_mb": avail, **r}), flush=True)
     return ok
 
