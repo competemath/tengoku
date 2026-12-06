@@ -37,6 +37,12 @@ marking it _trusted_.
 _Trusted_ means every automated check passed, not that a mathematician has read the statement. Make sure a theorem
 says what you need before you use it.
 
+**Answers now arrive before understanding does.** Tengoku also aims to help understanding catch up: every theorem is
+open Lean you can read, search in plain English, step through one move at a time with
+[Leak](https://competemath.com/about/leak), and trace back to the people who wrote it. As
+[Terence Tao put it](https://www.sciencefriday.com/segments/terence-tao-ai-math-solutions/), mathematics
+"fundamentally is about understanding."
+
 ## Quick start
 
 ### Search
