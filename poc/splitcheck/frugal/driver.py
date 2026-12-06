@@ -13,6 +13,9 @@ needs (FRUGAL_PRUNE=1; see "Pruned imports" in Frugal.lean), anything else to en
   defines a constant whose last name component is one of the words. If those parts are more than a process may
   load (FRUGAL_LOAD_MB, default half of FRUGAL_MAX_MB), it has the window planned again at half the length,
   down to one command;
+* rolls a file plainly (`<state>.load` = `whole`) once it has FRUGAL_WHOLE_MIN_PARTS parts (default 16) and
+  FRUGAL_WHOLE_SHARE of their size (default 0.8) is in global parts, which every process loads anyway: there a
+  window that ends at every command that is not neutral is pure cost (`whole_instead`);
 * gives each process only its stretch of the text: once, a copy of the file with line endings made `\n` (what Lean
   reads) is written beside the state (`<state>.src`, with the file's first bytes for the header in `<state>.head`
   and a digest of the file in FRUGAL_SOURCE_ID); before each process it cuts that process's window out of the
@@ -204,6 +207,27 @@ def settle(db, state, rc, out, project=None):
         if os.path.exists(state + "." + ext):
             os.remove(state + "." + ext)
     return 75, {"part": k, "quot": len(taken), "global": is_global}
+
+
+# A file whose parts are nearly all global gains nothing from pruning (global parts are always loaded) and pays for
+# it at every command that is not neutral, which ends a window: one process, one plan and one part per such command,
+# each loading every part before. 12-06: the stepped copy of `compute 22`, whose every line is a command of its own
+# (`stepper_piece`), made ~1,700 processes of 0-7 s in 3 h (6 min before windows). Such a file is rolled plainly from
+# then on (`.load` = `whole`: every part loaded, cut only when memory fills), which loads no more than pruning would.
+WHOLE_MIN_PARTS = int(os.environ.get("FRUGAL_WHOLE_MIN_PARTS", "16"))
+WHOLE_SHARE = float(os.environ.get("FRUGAL_WHOLE_SHARE", "0.8"))  # above 1: never
+
+
+def whole_instead(db, state):
+    """Why the next process should load every part and run on, instead of planning a window; None if it should plan."""
+    if os.path.exists(state + ".load"):
+        return None
+    n, g, mb, gmb = db.execute("select count(*), coalesce(sum(global), 0), coalesce(sum(mb), 0), "
+                               "coalesce(sum(case when global = 1 then mb else 0 end), 0) from parts").fetchone()
+    if n < WHOLE_MIN_PARTS:
+        return None
+    share = gmb / mb if mb > 0 else g / n
+    return f"{g} of {n} parts are global ({share:.0%} of their size): pruning skips nothing" if share >= WHOLE_SHARE else None
 
 
 def ingest(db, state):
@@ -693,6 +717,10 @@ def main(argv):
             project = Project(pdb, state)
             if not os.path.exists(state + ".slicebase"):
                 project.start()
+        chosen = whole_instead(db, state) if db is not None else None
+        if chosen:
+            with open(state + ".load", "w") as h:
+                h.write("whole")
         cut = cut_window(state, plan_bytes * grow) if windows else None
         if project is not None and not project.module_system and not os.path.exists(state + ".load"):
             # a plan runs the file's `open`s and `namespace`s too: it gets the namespaces of the files below
@@ -711,7 +739,9 @@ def main(argv):
         procs += 1
         rec = {"out": out, "rc": rc, "seconds": round(time.time() - t, 1),
                "peak_mb": ru.ru_maxrss // (1 << 20 if sys.platform == "darwin" else 1 << 10)}
-        if given in ("all", "whole"):
+        if chosen:
+            rec["whole"] = chosen  # plain rolling, chosen: not a fallback
+        elif given in ("all", "whole"):
             rec["fallback"] = given  # every part loaded (an error under a pruned load), or plain rolling
         if cut:
             rec["text"] = cut

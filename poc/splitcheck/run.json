@@ -65,7 +65,7 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
     }
   },
-  "note": "compute 22 alone: the stepped copy's frugal step should pass again now that each project has its own frugal index (12-06 15:04 it failed in 4 s on the original's parts and passed only on the chain step)",
+  "note": "compute 22 again: the stepped copy's frugal step, now rolled plainly once its parts are nearly all global (12-06: every line is a command that ended a window, ~1,700 processes in 3 h); expected minutes, as before windows (349 s on 12-03)",
   "frugal": {
     "cases": [],
     "max_mb": 2500
