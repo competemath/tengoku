@@ -728,8 +728,8 @@ def main(argv):
             with open(state + ".memory") as h:
                 f = h.read().split()
             os.remove(state + ".memory")
-            if len(f) == 5:
-                rec["write"] = dict(zip(("base_mb", "held_mb", "peak_before_mb", "peak_after_mb", "file_mb"), map(int, f)))
+            if len(f) >= 5:
+                rec["write"] = dict(zip(("base_mb", "held_mb", "peak_before_mb", "peak_after_mb", "file_mb", "pieces"), map(int, f)))
         if db is not None:
             rc, note = settle(db, state, rc, out, project)
             if rc == 0 and project is not None:
