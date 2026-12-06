@@ -5,10 +5,6 @@
     "levels": [],
     "cases": [],
     "experiments": [
-      "bigproof:10000000",
-      "haves:1000000",
-      "bigproof:1000000",
-      "modules:1000",
       "compute:22"
     ],
     "stepper_rung": false,
@@ -69,7 +65,7 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
     }
   },
-  "note": "board form, no switches, second try: the chain step now in the ladder ordinary cases use (12-06 13:27 run had it only in the stepper ladder). bigproof 1e7 should pass on it; haves 1e6 now really tries it before disk-as-memory; compute 22 checks the stepper ladder, now built from the same shared list",
+  "note": "compute 22 alone: the stepped copy's frugal step should pass again now that each project has its own frugal index (12-06 15:04 it failed in 4 s on the original's parts and passed only on the chain step)",
   "frugal": {
     "cases": [],
     "max_mb": 2500

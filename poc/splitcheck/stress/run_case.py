@@ -853,6 +853,14 @@ def largest_command_bytes(proj):
     return best
 
 
+def project_db(work, proj):
+    """The frugal project index of one project: one per project folder, never shared between projects. 12-06: the
+    stepper rung compiles the original (lib) and the stepped copy (lib-stepped) in the same work folder, both with a
+    module `Stress.Compute`; with one shared index the copy's build looked up the original's parts and stopped at
+    `p000001.olean ... does not exist` (compute 22), and it could as well have loaded another project's constants."""
+    return os.path.join(work, "frugal-project-" + os.path.basename(os.path.normpath(proj)) + ".sqlite")
+
+
 def ladder_rungs(result, key, proj, with_frugal, without, frugal):
     """The compile ladder's rungs, (name, env, kernel_off, want_swap), for both ladders: main()'s and the stepper
     rung's compile_ladder(). One list, so the two cannot drift apart (12-06: the chain rung was added to the stepper
@@ -884,9 +892,9 @@ def fresh_start_for(name, proj, work):
     if name != "frugal_chain":
         return
     shutil.rmtree(os.path.join(proj, ".lake", "build"), ignore_errors=True)
-    for x in ("frugal-project.sqlite", "frugal-procs.jsonl"):
-        if os.path.exists(os.path.join(work, x)):
-            os.replace(os.path.join(work, x), os.path.join(work, x + ".before-chain"))
+    for x in (project_db(work, proj), os.path.join(work, "frugal-procs.jsonl")):
+        if os.path.exists(x):
+            os.replace(x, x + ".before-chain")
 
 
 def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False):
@@ -902,7 +910,7 @@ def compile_ladder(result, side, proj, work, args, left, kernel_always_off=False
                        FRUGAL_WINDOW=os.environ.get("FRUGAL_WINDOW", "20000"),
                        # one index for the whole project: a file loads copies of the earlier files' constants it names,
                        # not everything below it (sliced imports, DESIGN-cannon.md 2.3)
-                       FRUGAL_PROJECT_DB=os.path.join(work, "frugal-project.sqlite"),
+                       FRUGAL_PROJECT_DB=project_db(work, proj),
                        FRUGAL_PROCS_LOG=os.path.join(work, "frugal-procs.jsonl")) if frugal else lake_env
     without = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}
     rungs = ladder_rungs(result, side, proj, with_frugal, without, frugal)
@@ -1399,7 +1407,7 @@ def main():
                        FRUGAL_WINDOW=os.environ.get("FRUGAL_WINDOW", "20000"),
                        # one index for the whole project: a file loads copies of the earlier files' constants it names,
                        # not everything below it (sliced imports, DESIGN-cannon.md 2.3)
-                       FRUGAL_PROJECT_DB=os.path.join(work, "frugal-project.sqlite"),
+                       FRUGAL_PROJECT_DB=project_db(work, proj),
                        FRUGAL_PROCS_LOG=os.path.join(work, "frugal-procs.jsonl")) if frugal else lake_env
     without = {k: v for k, v in lake_env.items() if k != "FRUGAL_BIN"}
     result["editor_index_skipped"] = True
