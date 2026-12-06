@@ -38,7 +38,7 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 
 (as of 12-06 08:50)
 - Run: `bigproof 1e7`, write-aware split, against the prediction in the 12-06 10:35 entry.
-- Run 47652092462 (12-06 12:57): board form with the new `frugal_chain` step: `bigproof 1e7` plus five guard cases.
+- Run 47652092462 (12-06 12:57): board form with the new `frugal_chain` step: `bigproof 1e7` plus five guard cases. Its memory self-test hung once (13:22, cause unknown, see the 13:25 entry); the rerun on a fresh runner passed in 4 min and all six cases started at 13:27.
 - Run 47554107725: `modules 1e5` passed with no switches (12-06 12:35); the no-memory-line copy finishes its 5th leg (comparison only).
 - Earlier note: the folder moved as one disk (`relay-selftest` gate), with `bigfile` 1e5 frozen every 2 min and
   `modules` 1000 every 3 min (each crosses several legs), and `bigfile 1e7`, `modules 1e5` on the fast route.
