@@ -23,7 +23,8 @@ elaborated in a nested scope; inside the body of a theorem a proof becomes an au
 `<decl>._term_<k>`), FRUGAL_LAZY_BYTES=n (the parser skips every `( … )` and `⟨ … ⟩` of at least n bytes; it is
 parsed when the elaborator reaches it; use it together with FRUGAL_TERM_BYTES, at the same value or larger),
 FRUGAL_TERM_LOG=1 (say where each scope was made or abandoned), FRUGAL_SPLIT=1 (with FRUGAL_ROLL=1 and no window:
-a command still running when the process passes FRUGAL_MAX_MB is stopped after a finished piece, its pieces are
+a command still running when the process, with the write of what it made (FRUGAL_WRITE_FACTOR, 5, times what it
+made), would pass FRUGAL_MAX_MB is stopped after a finished piece, its pieces are
 written as a part, and the next process reads the command with those pieces replaced by their names: see "A
 command split across processes"; FRUGAL_SPLIT_PIECES=n stops after n pieces instead, for tests), FRUGAL_STMT_BYTES=n (a proposition of at least n
 bytes of source inside a theorem's statement, finished in a scope, becomes a reducible definition
@@ -695,6 +696,20 @@ initialize splitEvery : IO.Ref Nat ← IO.mkRef 0
 initialize splitMB    : IO.Ref Nat ← IO.mkRef 0
 /-- pieces this process has made -/
 initialize splitSeen  : IO.Ref Nat ← IO.mkRef 0
+/-- FRUGAL_WRITE_FACTOR (5): writing a part out (Lean's compacted-file writer) holds, on top of what the process
+already holds, about this many times the memory the part's new declarations take (12-05, `bigproof 1e7`: parts of
+2.3 GB, cut when the process held 2.5 GB, then peaks of 10.3-12.5 GB while each was written) -/
+initialize writeFactor : IO.Ref Nat ← IO.mkRef 5
+/-- what this process held before it made anything (its imports are mapped files, not counted) -/
+initialize baseMB     : IO.Ref Nat ← IO.mkRef 0
+
+/-- Whether a command split now keeps this process inside `maxMB` to the end: what it holds, plus what writing out
+the part it made will take (`writeFactor` times what it made). Cutting only when the line itself is passed lets
+the write that follows go far past it; this keeps the whole process, write included, under the line, whatever the
+size of the theorem. -/
+def splitNowMB (maxMB : Nat) : IO Bool := do
+  let r ← residentMB
+  return r + (← writeFactor.get) * (r - (← baseMB.get)) > maxMB
 /-- the pieces of the command being run, in the order made: name, statement piece or not, and the byte range of
 its syntax if the piece took no local variables and the syntax is the parser's own -/
 initialize splitMade  : IO.Ref (Array (Name × Bool × Option (Nat × Nat))) ← IO.mkRef #[]
@@ -920,7 +935,7 @@ unsafe def termScope : TermElab := fun stx expectedType? => do
             splitSeen.modify (· + 1)
             let every ← splitEvery.get
             let over : Bool ← if every > 0 then pure (decide ((← splitSeen.get) ≥ every))
-              else pure (decide ((← residentMB) > (← splitMB.get)))
+              else splitNowMB (← splitMB.get)
             if over && (← splitMade.get).any (·.2.2.isSome) then
               -- stop the command here: an interrupt, which no elaborator catches (`Core.tryCatch`)
               splitEnv.set (some (← getEnv))
@@ -2047,6 +2062,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
   splitOn.set ((← IO.getEnv "FRUGAL_SPLIT") == some "1" && rolling && !pruneAsked && !windowed && links == 0)
   splitEvery.set (← envNat "FRUGAL_SPLIT_PIECES" 0)
   splitMB.set maxMB
+  writeFactor.set (← envNat "FRUGAL_WRITE_FACTOR" 5)
   let loadFile := stateFile.addExtension "load"
   let wantFile := stateFile.addExtension "want"
   let windowFile := stateFile.addExtension "window"
@@ -2258,6 +2274,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
       windowEnd.set (if e == 0 then 0 else if windowed then e - winStart else e)
   cutNext.set start.nextCut
   let d0 : Drive := { n := start.done, errors := start.errors, finished := start.finished, values := start.values, pending := start.pending, redone := start.redone, localDepth := start.localDepth }
+  baseMB.set (← residentMB)
   let ((finished, d), st) ← ((drive cfg).run d0).run { inputCtx }
     |>.run { commandState := start.cmdState, parserState := start.parserState, cmdPos := start.parserState.pos }
   let (n, errors) := (d.n, d.errors)
