@@ -202,10 +202,13 @@ def lean_shim(work, proj):
 
 
 def stages_seconds(stages):
-    """Seconds of all stages. `compile` repeats the rung that ended the compile ladder (`compile_<rung>`), so it
-    counts only when no rung is listed (12-05: bigproof 1e7 reported 20,448 s for 14,330 s of work)."""
-    rungs = any(k.startswith("compile_") for k in stages)
-    return sum((v.get("seconds") or 0) for k, v in stages.items() if not (rungs and k == "compile"))
+    """Seconds of all stages. A ladder lists each failed rung as `<x>compile_<rung>` and its last one as `<x>compile`:
+    the rung that passed, or, when every rung failed, the last failed one over again. Only that repeat is left out
+    (12-05: bigproof 1e7 reported 20,448 s for 14,330 s of work; 12-06: with every `compile` left out it reported
+    5,547 s, without the 15,047 s of the rung that passed)."""
+    def repeat(k, v):
+        return k.endswith("compile") and any(n.startswith(k + "_") and r == v for n, r in stages.items())
+    return sum((v.get("seconds") or 0) for k, v in stages.items() if not repeat(k, v))
 
 class Stages(dict):
     """A case's stage records, also written to <work>/progress.json each time one ends, so a case still running
