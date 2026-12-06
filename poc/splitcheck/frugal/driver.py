@@ -722,6 +722,14 @@ def main(argv):
                 f = h.read().split()
             os.remove(state + ".loaded")
             rec["modules_loaded"], rec["sliced"] = int(f[0]), int(f[1])
+        if os.path.exists(state + ".memory"):
+            # what writing this process's part cost (Frugal.lean measuredWrite), in MB: held at its start, held
+            # before the write, peak before and after the write, and the file's size
+            with open(state + ".memory") as h:
+                f = h.read().split()
+            os.remove(state + ".memory")
+            if len(f) == 5:
+                rec["write"] = dict(zip(("base_mb", "held_mb", "peak_before_mb", "peak_after_mb", "file_mb"), map(int, f)))
         if db is not None:
             rc, note = settle(db, state, rc, out, project)
             if rc == 0 and project is not None:

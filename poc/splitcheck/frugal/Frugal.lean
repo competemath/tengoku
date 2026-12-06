@@ -217,6 +217,30 @@ def residentMB : IO Nat := do
     return 0
   catch _ => return 0
 
+/-- The most memory this process has held so far (VmHWM: resident, mapped files included), in MB. Linux; 0 elsewhere. -/
+def peakMB : IO Nat := do
+  try
+    let s ← IO.FS.readFile "/proc/self/status"
+    for line in s.splitOn "\n" do
+      if line.startsWith "VmHWM:" then
+        match (line.splitOn " ").filter (· != "") with
+        | _ :: kb :: _ => return kb.toNat! / 1000
+        | _ => return 0
+    return 0
+  catch _ => return 0
+
+/-- Writes a part (or the module) and notes in `<state>.memory` what that cost: what the process held before
+(`RssAnon`), its peak before and after the write, and the file's size, all in MB, after the process's own start
+(`base`). The driver adds the line to the process's record, so where a process peaks is measured, not guessed. -/
+def measuredWrite (stateFile : System.FilePath) (base : Nat) (path : System.FilePath) (write : IO α) : IO α := do
+  let held ← residentMB
+  let before ← peakMB
+  let r ← write
+  let after ← peakMB
+  let mb := (← path.metadata).byteSize / 1048576
+  IO.FS.writeFile (stateFile.addExtension "memory") s!"{base} {held} {before} {after} {mb}"
+  return r
+
 /- ## A tactic script, run as a plain loop and cut into segments
 
    Lean's own runner of a sequence of tactics (`evalSepTactics`) recurses once per step, and each level keeps its
@@ -2300,7 +2324,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
     if let some dir := ppath.parent then IO.FS.createDirAll dir
     let penv := env.setMainModule pname
     let pimports := if prune then some (partImports penv mainModule partBase?) else none
-    let entries ← writeModuleWith penv ppath d.values pimports
+    let entries ← measuredWrite stateFile (← baseMB.get) ppath (writeModuleWith penv ppath d.values pimports)
     let mut kind := ""
     if prune then
       let global ← partIsGlobal entries startEnv
@@ -2386,7 +2410,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
       if let some dir := ppath.parent then IO.FS.createDirAll dir
       let penv := env.setMainModule pname
       let pimp := partImports penv mainModule partBase?
-      let entries ← writeModuleWith penv ppath d.values (some pimp)
+      let entries ← measuredWrite stateFile (← baseMB.get) ppath (writeModuleWith penv ppath d.values (some pimp))
       let every := (Array.range k).map fun i => ({ module := partName mainModule (i + 1) } : Import)
       saveModuleData olean mainModule
         { isModule := false, imports := real ++ every, constNames := #[], constants := #[], extraConstNames := #[], entries := #[] }
@@ -2397,7 +2421,7 @@ unsafe def main (argv : List String) : IO UInt32 := do
       IO.FS.writeFile (stateFile.addExtension s!"pimports.{k}") (samePartLines mainModule pimp)
       writeShared stateFile k entries
     else
-      discard <| writeModuleWith env olean d.values is?
+      discard <| measuredWrite stateFile (← baseMB.get) olean (writeModuleWith env olean d.values is?)
   if let some ilean := args.ilean then
     -- the editor index: not made (nothing in the pipeline reads it), but Lake expects the file
     IO.FS.writeFile ilean "{\"version\":4,\"module\":\"\",\"directImports\":[],\"references\":{},\"decls\":{}}"

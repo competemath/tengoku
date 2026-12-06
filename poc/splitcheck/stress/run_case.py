@@ -294,7 +294,10 @@ def frugal_summary(result, work, proj):
                             "scheduler": result.get("scheduler"),
                             "sliced_max": max((p.get("sliced", 0) for p in procs), default=None),
                             "files": sum(1 for p in procs if "module" in p),
-                            "parts": len(parts), "parts_mb": round(sum(parts) / 2**20, 1), "largest_part_mb": round(max(parts) / 2**20, 1) if parts else 0}
+                            "parts": len(parts), "parts_mb": round(sum(parts) / 2**20, 1), "largest_part_mb": round(max(parts) / 2**20, 1) if parts else 0,
+                            # what writing each part cost (driver.py `write`): [process, its peak, held at start, held
+                            # before the write, peak before and after the write, file], MB; the first 40
+                            "writes": [[i, p["peak_mb"]] + list(p["write"].values()) for i, p in enumerate(procs) if "write" in p][:40]}
 
 
 def build_command(proj, work, lake, env_, result):

@@ -5,8 +5,8 @@
     "levels": [],
     "cases": [],
     "experiments": [
-      "bigproof:3000000:FRUGAL_PRUNE=0,FRUGAL_SPLIT=1,FRUGAL_STMT_BYTES=2000",
-      "bigproof:10000000:FRUGAL_PRUNE=0,FRUGAL_SPLIT=1,FRUGAL_STMT_BYTES=2000"
+      "bigproof:1000000:FRUGAL_PRUNE=0,FRUGAL_SPLIT=1,FRUGAL_STMT_BYTES=2000,FRUGAL_MAX_MB=1500,FRUGAL_WRITE_FACTOR=0",
+      "bigproof:1000000:FRUGAL_PRUNE=0,FRUGAL_SPLIT=1,FRUGAL_STMT_BYTES=2000,FRUGAL_MAX_MB=1500"
     ],
     "stepper_rung": false,
     "stepper_mode": "emit"
@@ -66,7 +66,7 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
     }
   },
-  "note": "the chain of processes with room for writing each part out (FRUGAL_WRITE_FACTOR): every process should stay near FRUGAL_MAX_MB, write included (12-05 peaks were 10-12 GB)",
+  "note": "measure, before any long run: what writing a part out really costs (each process records held/peak before and after its write and the file size); old split rule (write factor 0) against the write-aware one, both at a low line so they split several times",
   "frugal": {
     "cases": [],
     "max_mb": 2500
