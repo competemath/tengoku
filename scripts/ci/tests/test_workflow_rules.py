@@ -408,6 +408,70 @@ class Online(unittest.TestCase):
             self.assertEqual([(f[1], f[2]) for f in found], [(2, "pinned")])
             self.assertIn("impostor", found[0][3])
 
+    def test_a_docker_action_whose_image_can_change_under_its_pin(self):
+        """2026-12-07: rhysd/actionlint, pinned by commit, has only a Dockerfile; GitHub built it when the job ran, from a floating ShellCheck image"""
+        import base64
+
+        def meta(using: str, image: str = "") -> str:
+            return base64.b64encode(f"name: x\nruns:\n  using: {using}\n  image: '{image}'\n".encode()).decode()
+
+        digest = "docker://ghcr.io/o/img@sha256:" + "a" * 64
+        with tempfile.TemporaryDirectory() as d:
+            gh = Path(d) / "gh"
+            # fake gh (`gh api repos/<repo>/contents/<path>?ref=<sha> --jq .content`): base64 of the file, or a 404
+            gh.write_text(
+                '#!/bin/sh\ncase "$2" in\n'
+                "  repos/o/built/contents/Dockerfile*) echo RlJPTSBhbHBpbmUK ;;\n"
+                f"  repos/o/tagged/contents/action.yml*) echo {meta('docker', 'docker://ghcr.io/o/img:v1')} ;;\n"
+                f"  repos/o/digest/contents/action.yml*) echo {meta('docker', digest)} ;;\n"
+                f"  repos/o/node/contents/action.yml*) echo {meta('node24')} ;;\n"
+                f"  repos/o/mono/contents/sub/action.yaml*) echo {meta('docker', 'Dockerfile')} ;;\n"
+                "  repos/o/down/*) echo 'HTTP 502: Bad Gateway' >&2; exit 1 ;;\n"
+                "  *) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;\nesac\n"
+            )
+            gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
+            sha = "b" * 40
+            actions = [
+                ("f", i + 1, a, sha) for i, a in enumerate(["o/built", "o/tagged", "o/digest", "o/node", "o/mono/sub", "o/none", "o/down"])
+            ]
+            with mock.patch.dict(os.environ, {"PATH": f"{d}:{os.environ['PATH']}"}):
+                found = {f[1]: f[3] for f in wr.verify_images(actions)}
+        self.assertEqual(sorted(found), [1, 2, 5, 7])  # not the image by digest, a node action, or one with nothing to build
+        self.assertIn("only a Dockerfile", found[1])
+        self.assertIn("named by tag", found[2])
+        self.assertIn("built from `Dockerfile`", found[5])  # an action in a subdirectory, its metadata in action.yaml
+        self.assertIn("could not be read", found[7])  # an error is a finding, never a pass
+        self.assertTrue(all("pinned_tool.sh" in m for m in found.values()))
+
+    def test_the_command_checks_the_image_of_each_action_a_workflow_uses(self):
+        """End to end, as the PR gate's `workflows` job runs it: `workflow_rules.py --online FILE` collects each pinned action and
+        checks its image as well as its pin"""
+        import base64
+        import contextlib
+        import io
+
+        sha = "d" * 40
+        meta = base64.b64encode(b"runs:\n  using: docker\n  image: 'docker://ghcr.io/o/img:v1'\n").decode()
+        with tempfile.TemporaryDirectory() as d:
+            gh = Path(d) / "gh"
+            # fake gh: every pin is genuine; o/tagged's action.yml names its image by tag; nothing else exists (actions/checkout: no finding)
+            gh.write_text(
+                '#!/bin/sh\ncase "$2" in\n'
+                "  repos/*/compare/*) echo identical ;;\n"
+                f"  repos/o/tagged/contents/action.yml*) echo {meta} ;;\n"
+                "  *) echo 'gh: Not Found (HTTP 404)' >&2; exit 1 ;;\nesac\n"
+            )
+            gh.chmod(gh.stat().st_mode | stat.S_IEXEC)
+            wf = Path(d) / "t.yml"
+            wf.write_text(CLEAN + f"      - uses: o/tagged@{sha} # v1\n")
+            out = io.StringIO()
+            with mock.patch.dict(os.environ, {"PATH": f"{d}:{os.environ['PATH']}"}), contextlib.redirect_stdout(out):
+                rc = wr.main(["--online", str(wf)])
+        printed = out.getvalue()
+        self.assertEqual(rc, 1, printed)
+        self.assertIn(f"o/tagged@{sha[:12]}: its image `docker://ghcr.io/o/img:v1` is named by tag", printed)
+        self.assertIn("1 findings", printed)  # the checkout action, pinned and with no image, passes
+
 
 class Changed(unittest.TestCase):
     def test_reads_the_changed_files_from_head(self):

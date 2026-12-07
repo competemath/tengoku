@@ -31,6 +31,9 @@ read from the PR's commit as data. The rules:
 
   --online     genuine pins: the tag named in the comment contains the commit. A repository shares commits with
                all its forks, so a pin can name a commit that exists only in an attacker's fork (an impostor commit).
+               And fixed images: a pinned Docker action whose image is built from a Dockerfile when the job runs, or named by
+               tag, can change under the pin. 2026-12-07: rhysd/actionlint, pinned by commit, built its image from
+               `koalaman/shellcheck-alpine:stable`; a new ShellCheck reached it and failed pr-tests on every tooling PR at once.
 
 Usage:
   workflow_rules.py [--online] PATH...                files, or directories searched for *.yml and *.yaml
@@ -39,6 +42,7 @@ Usage:
 
 from __future__ import annotations
 
+import base64
 import os
 import re
 import shlex
@@ -322,6 +326,7 @@ class Checker:
         self.path, self.text, self.lines = path, text, text.splitlines()
         self.findings: list[tuple[str, int, str, str]] = []
         self.pins: list[tuple[str, int, str, str, str]] = []  # path, line, repo, sha, tag
+        self.actions: list[tuple[str, int, str, str]] = []  # path, line, action (owner/repo[/path]), sha
 
     def add(self, line: int, rule: str, msg: str) -> None:
         self.findings.append((self.path, line, rule, msg))
@@ -477,6 +482,7 @@ class Checker:
             self.add(line, "pinned", f"`{uses}` has no `# <tag>` comment: name the tag the commit was taken from")
             return
         self.pins.append((self.path, line, "/".join(target.split("/")[:2]), ref, comment))
+        self.actions.append((self.path, line, target, ref))
 
     def expressions(self, script: str, line: int) -> None:
         for m in EXPR.finditer(script):
@@ -568,6 +574,64 @@ def verify_pins(pins: list[tuple[str, int, str, str, str]]) -> list[tuple[str, i
     return findings
 
 
+def _gh_file(repo: str, path: str, sha: str) -> tuple[str | None, str]:
+    """(the file's text, '') or (None, '') where it does not exist, or (None, why) where it cannot be read"""
+    r = subprocess.run(["gh", "api", f"repos/{repo}/contents/{path}?ref={sha}", "--jq", ".content"], capture_output=True, text=True)
+    if r.returncode == 0:
+        return base64.b64decode(r.stdout).decode("utf-8", "replace"), ""
+    why = (r.stderr or r.stdout).strip()
+    return None, "" if "404" in why else why[:200]
+
+
+def image_reason(action: str, sha: str) -> str:
+    """Why the image a pinned Docker action runs can change under its pin ('' when it cannot, or the action is not a Docker one)."""
+    repo, sub = "/".join(action.split("/")[:2]), "/".join(action.split("/")[2:])
+    where = f"{sub}/" if sub else ""
+    meta = ""
+    for name in ("action.yml", "action.yaml"):
+        text, why = _gh_file(repo, where + name, sha)
+        if why:
+            return f"its metadata could not be read ({why})"
+        if text is not None:
+            meta = text
+            break
+    if not meta:
+        text, why = _gh_file(repo, where + "Dockerfile", sha)
+        if why:
+            return f"its Dockerfile could not be read ({why})"
+        return "it has no action.yml, only a Dockerfile: GitHub builds its image when the job runs" if text is not None else ""
+    try:
+        runs = (yaml.safe_load(meta) or {}).get("runs") or {}
+    except yaml.YAMLError:
+        return "its action.yml is not YAML"
+    if str(runs.get("using", "")).lower() != "docker":
+        return ""
+    image = str(runs.get("image", ""))
+    if not image.startswith("docker://"):
+        return f"its image is built from `{image}` when the job runs"
+    if not re.search(r"@sha256:[0-9a-f]{64}$", image):
+        return f"its image `{image}` is named by tag, which can be moved"
+    return ""
+
+
+def verify_images(actions: list[tuple[str, int, str, str]]) -> list[tuple[str, int, str, str]]:
+    findings, seen = [], {}
+    for path, line, action, sha in actions:
+        if (action, sha) not in seen:
+            seen[(action, sha)] = image_reason(action, sha)
+        if seen[(action, sha)]:
+            findings.append(
+                (
+                    path,
+                    line,
+                    "pinned",
+                    f"{action}@{sha[:12]}: {seen[(action, sha)]}. The commit pin fixes the action, not what that image pulls in (a base image, a tool at "
+                    "its latest release). Run a pinned binary checked against its digest (scripts/ci/pinned_tool.sh) or an image by digest",
+                )
+            )
+    return findings
+
+
 def report(path: str, line: int, rule: str, msg: str) -> tuple[str, str]:
     """A finding as the log prints it, and as a check-run annotation. The path and the message come from the PR (a
     YAML error quotes the file, lines and all): neither may start a workflow command of its own (scripts/ci/fuzz)."""
@@ -607,13 +671,14 @@ def main(argv: list[str]) -> int:
     else:
         print(__doc__)
         return 2
-    findings, pins = [], []
+    findings, pins, actions = [], [], []
     for path, text in docs:
         c = Checker(path, text).run()
         findings += c.findings
         pins += c.pins
+        actions += c.actions
     if online:
-        findings += verify_pins(pins)
+        findings += verify_pins(pins) + verify_images(actions)
     for finding in findings:
         readable, annotation = report(*finding)
         print(readable)
