@@ -24,9 +24,14 @@ BAD = "❌ Compilation Failed:\nLine 3 (Error): Ambiguous term -(3 * x) Possible
 
 def fake_space(reply, drop_stream=False, endpoint=None, pinned="abc", published="abc"):
     """a Leak space that answers verify_full_script with `reply(script)`, idle and pinned to `pinned`, next to the published cache pointer, which names `published`
-    (None: it cannot be read); returns (server, base url, a function that ends the open streams)"""
+    (None: it cannot be read); a list for either is its answers in turn, the last one for ever. Returns (server, base url, a function that ends the open streams)"""
     sessions: dict[str, queue.Queue] = {}
     counter = [0]
+    pins = list(pinned) if isinstance(pinned, list) else [pinned]
+    pubs = list(published) if isinstance(published, list) else [published]
+
+    def next_of(answers: list):
+        return answers.pop(0) if len(answers) > 1 else answers[0]
 
     class H(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -34,11 +39,12 @@ def fake_space(reply, drop_stream=False, endpoint=None, pinned="abc", published=
 
         def do_GET(self):
             if self.path in ("/refresh", "/pointer"):
-                if self.path == "/pointer" and published is None:
+                answer = next_of(pins if self.path == "/refresh" else pubs)
+                if self.path == "/pointer" and answer is None:
                     self.send_response(404)
                     self.end_headers()
                     return
-                state = {"refreshing": False, "status": "current", "pinned": pinned} if self.path == "/refresh" else {"commit": published}
+                state = {"refreshing": False, "status": "current", "pinned": answer} if self.path == "/refresh" else {"commit": answer}
                 body = json.dumps(state).encode()
                 self.send_response(200)
                 self.send_header("content-length", str(len(body)))
@@ -193,6 +199,20 @@ class Client(unittest.TestCase):
         self.assertIn("could not be read", out)
         self.assertEqual(self.run_on(lambda s: OK)[0], 0)  # on the published tree it is a pass
 
+    def test_a_pass_counts_only_when_the_space_was_on_the_published_tree_before_the_calls_too(self):
+        """Gitar on #1052: read only after the calls, a space that answered from an old tree and finished its refresh to the published
+        one during them would count that old tree's pass for the published tree"""
+        rc, out = self.run_on(lambda s: OK, pinned=["old", "abc"], published="abc")  # before the calls: old; after: the published tree
+        self.assertEqual(rc, 2, out)
+        self.assertIn("before the calls: it has pinned old", out)
+        self.assertIn('"pinned": "old"', out)  # the log line is the read that decided
+
+    def test_a_pass_on_a_space_that_moved_between_two_published_trees_is_no_verdict(self):
+        # a promotion during the calls: the space was on the published tree before and after, but not the same one; which one answered?
+        rc, out = self.run_on(lambda s: OK, pinned=["abc", "def"], published=["abc", "def"])
+        self.assertEqual(rc, 2, out)
+        self.assertIn("it moved from abc to def during the calls", out)
+
     def test_a_failure_stands_on_whatever_tree_the_space_has(self):
         """that is the tree the provers are given"""
         rc, out = self.run_on(lambda s: BAD, pinned="old", published="abc")
@@ -204,7 +224,7 @@ class Client(unittest.TestCase):
 
         def status(base, timeout=30.0):
             calls.append(base)
-            if len(calls) > 1:  # the first read is the log line before the canary; the one after the pass fails
+            if len(calls) > 1:  # the first read is the one before the calls (and the log line); the one after the pass fails
                 raise OSError("gone")
             return real(base, timeout)
 

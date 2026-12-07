@@ -302,10 +302,9 @@ def main(argv: list[str]) -> int:
 def run(base: str, a: argparse.Namespace) -> int:
     if a.wait_refresh > 0 and not wait_ready(base, a.settle, a.wait_refresh):
         return 2
-    try:  # which tree the space has pinned, for the log
-        print("space:", json.dumps(read_status(base))[:400])
-    except Exception as e:
-        print(f"space: /refresh not readable ({e!r})")
+    # A pass is about one tree: the published one before the calls, and the same one after. Read only after (Gitar on #1052), a space
+    # that answered from an old tree and finished a refresh to the published one during the calls would count that pass for it.
+    before = on_published_tree(base, log=True)
     results = {}
     start = time.monotonic()
 
@@ -339,24 +338,38 @@ def run(base: str, a: argparse.Namespace) -> int:
             print(f"  could not ask the space: {text[:300]}")
     kind = results.get("canary", ("infra",))[0]
     if kind == "ok":
-        published, why = on_published_tree(base)
-        if not published:
+        after = on_published_tree(base)
+        if before[0] is None:
+            why = f"before the calls: {before[1]}"
+        elif after[0] is None:
+            why = f"after the calls: {after[1]}"
+        elif after[0] != before[0]:
+            why = f"it moved from {before[0][:12]} to {after[0][:12]} during the calls"
+        else:
+            why = ""
+        if why:
             print(f"canary: it compiled, but not on the published tree ({why}): no verdict on that tree")
             return 2
     return {"ok": 0, "failed": 1}.get(kind, 2)
 
 
-def on_published_tree(base: str) -> tuple[bool, str]:
-    """after a pass: is the space idle and pinned to the base of the published cache pointer, so that the pass is about that tree (ready, read once)"""
+def on_published_tree(base: str, log: bool = False) -> tuple[str | None, str]:
+    """is the space idle and pinned to the base of the published cache pointer (ready, read once): (the commit it has pinned, "") when it is,
+    (None, why not) when it is not. With `log`, the space's status is printed, so the log says which tree it had."""
     try:
         status = read_status(base)
     except Exception as e:
-        return False, f"/refresh not readable ({e!r})"
+        if log:
+            print(f"space: /refresh not readable ({e!r})")
+        return None, f"/refresh not readable ({e!r})"
+    if log:
+        print("space:", json.dumps(status)[:400])
     try:
         pointer = read_pointer()
     except Exception:
         pointer = None
-    return ready(status, pointer)
+    ok, why = ready(status, pointer)
+    return (status["pinned"], "") if ok else (None, why)
 
 
 if __name__ == "__main__":
