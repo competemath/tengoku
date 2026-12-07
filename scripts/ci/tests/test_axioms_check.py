@@ -64,8 +64,8 @@ class AxiomsCheck(unittest.TestCase):
     def check(self, mods: list[str], jobs: int = 3, **rules: str) -> tuple[int, str, list[str]]:
         env = {**os.environ, "AXIOMS_TOOL": f"{sys.executable} {self.fake}", "AXIOMS_JOBS": str(jobs), "FAKE_LOG": str(self.log)}
         env.update(
-            TENGOKU_MEM_STAGGER="0", TENGOKU_MEM_FLOOR_MB="0"
-        )  # the memory gate (scripts/ci/_memgate.py) never holds a fake run back
+            TENGOKU_MEM_STAGGER="0", TENGOKU_MEM_FLOOR_MB="0", TENGOKU_MEM_PRESSURE_MAX="101", TENGOKU_MEM_SWAP_MAX_MB=str(2**40)
+        )  # the memory gate (scripts/ci/_memgate.py) never holds a fake run back, whatever the machine running the tests is doing
         env["TENGOKU_CI_ROOT"] = self.dir.name  # module files, when a test writes them
         if "run_timeout" in rules:
             env["AXIOMS_RUN_TIMEOUT"] = rules.pop("run_timeout")
@@ -88,7 +88,8 @@ class AxiomsCheck(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         starts = [ln for ln in out.splitlines() if ln.startswith("axioms: a run of ")]
         self.assertEqual(len(starts), len(runs), out)  # one start line, with the memory it saw, per run
-        self.assertTrue(all("MB available" in ln for ln in starts), starts)
+        for ln in starts:  # `?` where the machine running the tests has no /proc
+            self.assertRegex(ln, r"starts \(\d running, (\d+ MB|\?) available, (\d+ MB|\?) of swap in use, memory pressure ([\d.]+%|\?)\)$")
 
     def test_one_clash_splits_far_fewer_runs_than_modules(self) -> None:
         mods = [f"M{i}" for i in range(40)]
