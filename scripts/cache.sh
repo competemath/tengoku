@@ -10,6 +10,7 @@
 #                                     # no token (the build job, which compiles, stops here)
 #   scripts/cache.sh publish <dir>    # publish packed parts for the commit named in <dir>/commit (the publish job)
 #   scripts/cache.sh prune            # delete all but the newest 5 caches (publish does it); a cache a source release names stays
+#   scripts/cache.sh unkeep [<tag>]   # take back the kept-for marks of source releases that were not published (release.yml)
 #
 # A cache is a release tagged `cache-<UTC stamp>` (cache-20260915T0300Z); the
 # commit it was built from is the first line of its notes (`commit=<sha>`).
@@ -149,6 +150,48 @@ prune_caches() {
     | while read -r old; do [[ -n "$old" ]] && gh release delete "$old" -R "$REPO" --yes --cleanup-tag && echo "pruned $old" && { gh release delete "lake-deltas-$old" -R "$REPO" --yes --cleanup-tag 2>/dev/null && echo "pruned lake-deltas-$old" || true; }; done || true
 }
 
+# The kept-for marks on $REPO's caches, one "<cache> <tag>" per mark (notes edited on the web end their lines with \r\n).
+kept_marks() {
+  local page=1 out
+  while :; do
+    out="$(api "repos/$REPO/releases?per_page=100&page=$page")"
+    printf '%s' "$out" | python3 -c '
+import json, re, sys
+for r in json.load(sys.stdin):
+    if r.get("tag_name", "").startswith("cache-"):
+        for tag in re.findall(r"^kept-for=(\S+)[ \t\r]*$", r.get("body") or "", re.M): print(r["tag_name"], tag)'
+    grep -q '"tag_name"' <<< "$out" || break
+    page=$((page + 1))
+    [ "$page" -le 10 ] || break
+  done
+}
+
+# 0 when release $1 of $REPO is published, 1 when it is not (no such release, or only a draft: the API names a draft by no tag).
+# Any other answer stops the script: a mark is taken back only on a clear "not published".
+published() {
+  local out
+  if out="$(gh api "repos/$REPO/releases/tags/$1" --jq .draft 2>&1)"; then [ "$out" = false ]; return; fi
+  if grep -q "HTTP 404" <<< "$out"; then return 1; fi
+  echo "cache.sh: cannot tell whether $1 is published: $out" >&2
+  exit 1
+}
+
+# Take back the kept-for=<tag> marks of releases that were not published (every such mark, or only <tag>'s), so pruning may delete
+# those caches again. release.yml marks its cache before it builds anything, so pruning cannot delete the cache under a running
+# release; a run that then fails or is cancelled calls `unkeep <tag>`, and every run calls `unkeep` first, for a run that could not
+# (a lost runner). One release runs at a time (its concurrency group), so at a run's start no mark belongs to a run in progress.
+unkeep_caches() {
+  local only="${1:-}" cache tag notes
+  kept_marks | while read -r cache tag; do
+    if [ -n "$only" ] && [ "$tag" != "$only" ]; then continue; fi
+    if published "$tag"; then continue; fi
+    notes="$(gh release view "$cache" -R "$REPO" --json body --jq .body)"
+    notes="$(python3 -c 'import sys; print("\n".join(ln for ln in sys.argv[1].split("\n") if ln.strip() != "kept-for=" + sys.argv[2]))' "$notes" "$tag")"
+    gh release edit "$cache" -R "$REPO" --notes "$notes" > /dev/null
+    echo "unkept $cache: $tag was not published"
+  done
+}
+
 # Download every part of one cache release into $2.
 download_cache() {
   local tag="$1" dir="$2"
@@ -240,6 +283,10 @@ PY
   prune)
     need gh
     prune_caches
+    ;;
+  unkeep)
+    need gh
+    unkeep_caches "${2:-}"
     ;;
   latest)
     if [ "$TOPUPS" = 1 ]; then
@@ -369,5 +416,5 @@ PY
     for f in .lake/.topup-store/topup-*; do [ -e "$f" ] || continue; case "$f" in *"topup-${2:-none}."*) ;; *) rm -f "$f" ;; esac; done
     ;;
   *)
-    echo "usage: $0 get [<commit>] | unpack <dir> | latest | latest-tag | put | prune | topup-make <tip> <dir> | topup-put <dir> | topup-promote <commit> | topup-gc | topup-rollback | topup-reapply <commit> | topup-prune <commit>" >&2; exit 2 ;;
+    echo "usage: $0 get [<commit>] | unpack <dir> | latest | latest-tag | put | prune | unkeep [<tag>] | topup-make <tip> <dir> | topup-put <dir> | topup-promote <commit> | topup-gc | topup-rollback | topup-reapply <commit> | topup-prune <commit>" >&2; exit 2 ;;
 esac

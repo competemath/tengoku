@@ -7,7 +7,8 @@ name: release
 # to verify them. Nothing here compiles Lean, and nothing comes from a PR: it runs on a commit already on main.
 # The release is tagged source-vX.Y.Z: the dataset snapshot (snapshot.yml) owns vX.Y.Z, and the two kinds must never take each
 # other's tag. A version is one commit: when the dataset release of the same version exists, this one is cut from its commit. The
-# nightly cache the release names is marked kept-for=<tag> in its notes, so scripts/cache.sh never prunes it.
+# nightly cache the release names is marked kept-for=<tag> in its notes, so scripts/cache.sh never prunes it. It is marked first,
+# so pruning cannot delete it under the run, and a run that stops before publishing takes the mark back (scripts/cache.sh unkeep).
 on:
   workflow_dispatch:
     inputs:
@@ -69,6 +70,9 @@ jobs:
           git merge-base --is-ancestor "$commit" origin/main || { echo "::error::$commit is not on main"; exit 1; }
           cache=$(gh api "repos/$TENGOKU_REPO/releases" --paginate --jq ".[] | select(.draft == false) | select(.tag_name | startswith(\"cache-\")) | select(.body | startswith(\"commit=$commit\")) | .tag_name" | sed -n 1p)
           [ -n "$cache" ] || { echo "::error::no published cache was built from $commit: release a commit the nightly build published"; exit 1; }
+          # a mark that a run which stopped before publishing could not take back (a lost runner) is taken back here: one release
+          # runs at a time (the concurrency group), so no mark of an unpublished release belongs to a run in progress
+          scripts/cache.sh unkeep
           # the release's cache manifest points at this cache: from now on the nightly pruning leaves it (scripts/cache.sh prune_caches)
           notes=$(gh release view "$cache" -R "$TENGOKU_REPO" --json body --jq .body)
           if ! grep -qxF "kept-for=$TAG" <<< "$notes"; then
@@ -151,3 +155,8 @@ jobs:
           sbom-path: tengoku-${{ inputs.version }}.cdx.json
       - name: Publish the release (both attestations exist)
         run: gh release edit "$TAG" -R "$TENGOKU_REPO" --draft=false
+      # a run that stops before publishing (a check that fails, a cancel) takes its cache's mark back, so a failed attempt keeps
+      # nothing for ever; a run that cannot (a lost runner) leaves it to the next run's start
+      - name: Unmark the cache (the release was not published)
+        if: failure() || cancelled()
+        run: scripts/cache.sh unkeep "$TAG"
