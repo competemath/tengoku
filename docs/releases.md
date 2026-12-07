@@ -1,17 +1,24 @@
 # Releases
 
-There are three kinds of release on the repository's Releases page. Know which one you are looking at:
+There are four kinds of release on the repository's Releases page. Know which one you are looking at:
 
 | Kind | Tag | Made by | What it holds |
 | --- | --- | --- | --- |
 | **Dataset snapshot** | `vX.Y.Z` (today: `v1.0.0`; [schema 2](v2.md) is ready and is cut by a maintainer as `2.0.0`) | `.github/workflows/snapshot.yml`, on demand. No cadence is promised: a scheduled check runs on the 1st of each month, and `v1.0.0` is still the only snapshot published | `tengoku-dataset.jsonl.gz` (every trusted record), `snapshot.json` (commit, toolchain, counts, the dataset's sha256) and `CITATION.cff`. Cited by DOI. |
-| **Nightly cache** | `cache-<timestamp>`, `cache-latest` (pointer) | `.github/workflows/build.yml` | The compiled tree in parts, for `scripts/cache.sh get`. Not a version of the library: it is `main` on a given night. |
+| **Source release** | `source-vX.Y.Z` (none yet) | `.github/workflows/release.yml`, on demand | The buildable tree, its bill of materials, the manifest of its compiled cache, the independent check's report and the changelog (below). |
+| **Nightly cache** | `cache-<timestamp>`, `cache-latest` (pointer) | `.github/workflows/build.yml` | The compiled tree in parts, for `scripts/cache.sh get`. Not a version of the library: it is `main` on a given night. The newest five are kept, and any cache a source release names, for good (its notes say `kept-for=source-vX.Y.Z`). |
 | **Cache deltas** | `lake-deltas-cache-<timestamp>` (pre-release, one per nightly cache) | the merge queue ([the delta store](testing.md#the-delta-store)) | One small attested file per merge, `d-<commit>.tar.zst`: what changed since that nightly cache. (`cache-topups` is the retired [top-up](topups.md) design.) |
 
 The rest of this page describes the **source release** that `.github/workflows/release.yml` cuts (source archive, bill of
-materials, cache manifest, axiom report, changelog). As of 2026-11-13 that workflow has not been run, so no published release
-carries those assets and the commands below have not been tried against a real one. Until one exists, pin a commit
-(the `commit` in `snapshot.json` or in `cache-latest.json`), not a version.
+materials, cache manifest, axiom report, changelog). As of 2026-12-07 that workflow has not been run on this repository, so no
+published release carries those assets. Until one exists, pin a commit (the `commit` in `snapshot.json` or in
+`cache-latest.json`), not a version.
+
+A version is one commit. The dataset release `vX.Y.Z` and the source release `source-vX.Y.Z` of the same version are cut from
+the same commit: `release.yml` takes the commit from the dataset release's `snapshot.json` when that release exists, and refuses
+another. The two kinds have different tags, so neither can take the other's (`snapshot.yml` cuts `vX.Y.Z` from the head of `main`;
+cut the dataset release first, when the newest nightly cache and the independent check are of that same commit, then the source
+release with the commit left empty).
 
 A source release is a version of the library you can pin, verify and build on. It is cut by
 `.github/workflows/release.yml` from a commit of `main` that the nightly build has already compiled and
@@ -37,8 +44,8 @@ workflow on this repository. The bill of materials also carries an SBOM attestat
 With the [GitHub CLI](https://cli.github.com/):
 
 ```bash
-v=v0.1.0
-gh release download "$v" -R competemath/tengoku
+v=v2.0.0
+gh release download "source-$v" -R competemath/tengoku
 for f in tengoku-$v-source.tar.gz tengoku-$v.cdx.json tengoku-$v-cache.json tengoku-$v-independent-check.json CHANGELOG-$v.md; do
   gh attestation verify "$f" -R competemath/tengoku --signer-workflow competemath/tengoku/.github/workflows/release.yml
 done
@@ -49,8 +56,8 @@ A file that was changed after the release, or published by anything other than t
 
 ## Using the compiled cache
 
-The cache parts are assets of the release named in `tengoku-<v>-cache.json`. Each part has its own build-provenance
-attestation from the nightly build (`.github/workflows/build.yml`), and its digest must match the manifest:
+The cache parts are assets of the release named in `tengoku-<v>-cache.json`, a nightly cache that the nightly pruning
+never deletes once a source release names it. Each part has its own build-provenance attestation from the nightly build (`.github/workflows/build.yml`), and its digest must match the manifest:
 
 ```bash
 tag=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["cache"])' "tengoku-$v-cache.json")
