@@ -41,11 +41,13 @@ class Gate(unittest.TestCase):
             mock.patch.object(_memgate, "pressure", reading(psi)),
             contextlib.redirect_stderr(err),
         ):
-            threads = [threading.Thread(target=work, args=(k,)) for k in range(n)]
+            # daemons and one deadline for all of them: a gate that never opens fails the test, it does not hang the suite
+            threads = [threading.Thread(target=work, args=(k,), daemon=True) for k in range(n)]
             for t in threads:
                 t.start()
+            deadline = time.monotonic() + 10
             for t in threads:
-                t.join(timeout=10)
+                t.join(timeout=max(0.0, deadline - time.monotonic()))
         self.assertFalse(any(t.is_alive() for t in threads), "a slot was never given")
         return state["most"], sorted(starts), err.getvalue()
 
