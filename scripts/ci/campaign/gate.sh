@@ -185,7 +185,15 @@ open("NOTICE", "w").write("\n".join(lines).rstrip("\n") + "\n\n" + "\n".join(cop
 PY
 }
 # key_twice: names lean-pool's licence twice in schemas/sources.json (a JSON reader keeps the last and drops the first unseen)
-key_twice() { sed -i '' -e 's|^  "licences": {$|  "licences": {\n    "https://github.com/Vilin97/lean-pool": "MIT",|' schemas/sources.json; }
+key_twice() {
+  python3 - <<'PY'
+p = "schemas/sources.json"
+t = open(p).read()
+at = '  "licences": {\n'
+assert t.count(at) == 1, "the licences object is not where key_twice expects it"
+open(p, "w").write(t.replace(at, at + '    "https://github.com/Vilin97/lean-pool": "MIT",\n', 1))
+PY
+}
 sc notices-mit-without-row fail notices yes gate "An MIT library registered with no copyright row in LICENSE-THIRD-PARTY.md section 2." "reg 'licence:$NEW_MIT=MIT'" 'selftest-mit'
 sc notices-mit-with-row pass - yes gate "The same registration with its copyright row." "reg 'licence:$NEW_MIT=MIT'; row '$NEW_ROW'" 'selftest-mit'
 sc notices-notice-missing fail notices yes gate "A new corpus whose repository has a NOTICE file at the pinned commit, not reproduced in NOTICE." "$REG_NOTICED" 'hasse-minkowski'
