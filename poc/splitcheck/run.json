@@ -35,7 +35,7 @@
   "inline_ladder": "0,2,4",
   "nanoda_commit": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
   "export_run_id": "46863276177",
-  "resume_run_id": "46919160130",
+  "resume_run_id": "",
   "export": {
     "url": "https://math.mit.edu/~drew/grh/solution.ndjson.zst",
     "packed_sha256": "61a8938ad5f5e57397c1c0e3b954916af546d9004ade01c3555744a681b05381",
@@ -63,7 +63,7 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2"
     }
   },
-  "note": "Riemann: the join alone, on the receipts of 12-02, to test the repaired challenge step in minutes before the clean run of all 54 chunks",
+  "note": "Riemann: the one clean run S4 still owes: all 54 chunks, one run, one commit, no earlier receipts, and the axioms of all five theorems traced",
   "frugal": {
     "cases": [],
     "max_mb": 2500
