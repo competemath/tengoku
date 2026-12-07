@@ -9,9 +9,10 @@ A Gate runs up to `jobs` at a time. One process starts whenever none is running,
 seconds after the last start (a process loads its imports first), and only while the runner is not short of memory:
   - MemAvailable is at least `floor_mb`;
   - memory pressure (/proc/pressure/memory, the share of the last 10 s and 60 s in which some task waited for memory) is below `pressure_max` %;
-  - less than `swap_max_mb` of swap is in use. Swap stays in use after the pressure passes, so once a run has pushed that much out, the rest of it goes one process
-    at a time: slower, not lost. 2026-12-07: MemAvailable alone let three more tagger batches start beside running ones with 30-39 GB of the 40 GB swap in use,
-    and the runner was shut down (exit 143) when it filled.
+  - less than `swap_max_mb` of swap is in use. Swap stays in use while the processes pushed out to it run, even after the pressure passes, and is given back
+    when they end: until then nothing starts beside them. 2026-12-07: MemAvailable alone let three more tagger batches start beside running ones with 30-39 GB
+    of the 40 GB swap in use, and the runner was shut down (exit 143) when it filled. With this rule (run 47841708765, the same part) swap peaked at 14 GB, new
+    starts waited 9 minutes, and swap fell to 0.4 GB as the heavy batches ended.
 Each start is printed to stderr with what it saw, so a runner that is lost leaves that much in the live log. Where /proc does not say (not Linux), only `jobs`
 counts.
 

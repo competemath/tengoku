@@ -198,8 +198,9 @@ OUTPUT = threading.local()  # what the calls of this thread read from `tengoku-i
 
 def stream_exe_lines(args: list[str], exe: str | None = None, cwd: Path = ROOT, extra_path: Path | None = None) -> Iterator[str]:
     """The non-empty output lines of `tengoku-isnad`, one at a time as it writes them; `extra_path` is a directory of compiled modules that its imports may name
-    (added to the tree's LEAN_PATH). The output is never held whole: a batch of large statements writes gigabytes, and holding it (then its text, then its lines)
-    is what filled the runner on 2026-12-07 (see Record). A line ends at a newline only."""
+    (added to the tree's LEAN_PATH). The output is never held whole: a batch of large statements writes gigabytes (12.3 GB from one batch of 25 NavierStokesEuler
+    modules on 2026-12-07, its longest line 611 MB), and holding it (then its text, then its lines) is what filled the runner (see Record). One line is held at a
+    time, so the longest line bounds what this process needs (2.7 GB at most on that run). A line ends at a newline only."""
     cmd = ["lake", "env", exe or EXE, *args]
     if extra_path is not None:
         cmd = [
