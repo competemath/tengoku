@@ -19,7 +19,8 @@ record's `source_url` and credit are required; the gate refuses a record whose s
   moves, it is taken again at the new commit). The `notices` check of the PR gate (`scripts/ci/notices_check.py`)
   checks all three for what each pull request adds, compares each reproduction a pull request adds or changes with the
   file at the commit its heading names, refuses a pull request that takes a reproduction out while its source is still
-  registered, and fails on a source it cannot check (a corpus that is not on GitHub or not pinned to a full commit id,
+  registered or reproduces one file twice, refuses a `schemas/sources.json` that names a key twice (a JSON reader keeps
+  the last and drops the first unseen), and fails on a source it cannot check (a corpus that is not on GitHub or not pinned to a full commit id,
   an intake manifest that pins no commit) instead of passing it unread; `python3 scripts/check_notices.py` checks the
   whole tree (`--upstream` reads the NOTICE
   files on GitHub). The 2026-12-05 review found 46 copyright lines, 19 NOTICE files and 3 intake libraries' licences
