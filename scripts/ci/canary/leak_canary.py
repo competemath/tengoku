@@ -11,6 +11,11 @@ the tests call `run()` with a fake space on this machine. `--wait-refresh S` (af
 seconds until it reports `refreshing: false`, `status: current`, and a pinned tree that is the base of the published cache pointer; exit 2 when it never does.
 The space reports the base commit it has pinned, not the top-up commit it loaded on top: a promotion that only changes the top-up cannot be told apart (the scheduled run
 catches it within six hours, and the merge queue's own canary judges every group before it merges).
+
+A pass counts only on the published tree: after the canary compiles, the space must still report that it is idle and pinned to the base of the published cache pointer, or
+the run exits 2. On 2 and 3 December 2026 the scheduled runs passed on the tree of 8 November, which the space had fallen back to when it could not fetch the new cache; the
+published tree had not compiled on the space since 19 November. A failure stands on whatever tree the space has: that is the tree the provers are given.
+Each call waits longer than the space's stated limits (SPACE_LIMITS); a space that runs past them still sends nothing back (see CALL_TIMEOUT).
 """
 
 from __future__ import annotations
@@ -34,6 +39,14 @@ ERROR = re.compile(r"^Line (\d+) \((Error|Warning)\): (.*)$", re.M)
 RETRY_PAUSE = 30  # seconds, times the number of the attempt that failed
 MAX_JSON = 1_000_000  # bytes read of a /refresh status or the cache pointer
 MIN_CALL = 60  # an attempt that would get less than this is not started
+# Leak IV's own limits (its server.py as deployed, 2026-12-07: LEAK_WARMUP_TIMEOUT 1200, LEAK_VERIFY_TIMEOUT 180, the latter also in its /health): up to 1200 s to load
+# the tree into a fresh Lean worker, then 180 s for the script. A call must outlast both.
+SPACE_LIMITS = 1200 + 180
+CALL_TIMEOUT = (
+    1500  # seconds a call waits for its answer: SPACE_LIMITS and two minutes for the network and the queue in front of the worker
+)
+# Not a promise of an answer: the deployed server checks its warm-up limit only when a message arrives from Lean, so a slow load runs past 1200 s (2026-12-07: a call
+# waited its 1500 s, and the space counted one more verify timeout and worker restart, but sent nothing back).
 
 
 class Unreachable(Exception):
@@ -264,7 +277,7 @@ def parse(argv: list[str]) -> argparse.Namespace:
     )
     # the two files are this directory's, not a path from the command line (Snyk: path traversal); the tests set `file` and `known` on the parsed arguments
     ap.set_defaults(file=str(HERE / "Canary.lean"), known=str(HERE / "CanaryKnown.lean"))
-    ap.add_argument("--timeout", type=float, default=900.0)
+    ap.add_argument("--timeout", type=float, default=float(CALL_TIMEOUT), help="seconds one call waits (more than the space's own limits)")
     ap.add_argument(
         "--retries",
         type=int,
@@ -325,7 +338,25 @@ def run(base: str, a: argparse.Namespace) -> int:
         if kind == "infra":
             print(f"  could not ask the space: {text[:300]}")
     kind = results.get("canary", ("infra",))[0]
+    if kind == "ok":
+        published, why = on_published_tree(base)
+        if not published:
+            print(f"canary: it compiled, but not on the published tree ({why}): no verdict on that tree")
+            return 2
     return {"ok": 0, "failed": 1}.get(kind, 2)
+
+
+def on_published_tree(base: str) -> tuple[bool, str]:
+    """after a pass: is the space idle and pinned to the base of the published cache pointer, so that the pass is about that tree (ready, read once)"""
+    try:
+        status = read_status(base)
+    except Exception as e:
+        return False, f"/refresh not readable ({e!r})"
+    try:
+        pointer = read_pointer()
+    except Exception:
+        pointer = None
+    return ready(status, pointer)
 
 
 if __name__ == "__main__":

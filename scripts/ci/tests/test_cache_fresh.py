@@ -25,7 +25,7 @@ class TimeBudget(unittest.TestCase):
     LIBRARY = 150  # minutes: the candidates of a roots PR over a whole big library (LeanPool, 12,378 modules: 101 min measured on 2026-11-13 and the run was still going at 115)
     LIBRARY_AFTER = 60  # minutes: axioms, tags and the leak report over every module of it (16.6 + 4.1 + 6.1 min measured on groups of ~350 modules; not yet measured on a whole library)
     VERDICT_WAIT = 24  # minutes: the verdict job once waited this long for a runner (queue-gate.yml)
-    CANARY = 3  # the canary (scripts/ci/canary/Canary.lean) after the library build: its own `timeout 3m`
+    CANARY = 20  # the canary (scripts/ci/canary/Canary.lean) after the library build: its own cap, `cap_min` in its step
     WORKFLOW = HERE.parent.parent.parent / ".github" / "workflows" / "queue-gate.yml"
 
     def test_the_restore_and_what_follows_fit_the_queue_limit(self):
@@ -37,7 +37,7 @@ class TimeBudget(unittest.TestCase):
         caps = re.findall(r"timeout -k \d+ (\d+)m lake build Tengoku\.All", text)
         self.assertEqual((len(restores), len(caps)), (1, 1), "the restore step or the build's own cap was not found")
         restore, cap = int(restores[0]), int(caps[0])
-        canary = re.findall(r"timeout -k \d+ (\d+)m lake env lean \"\$canary_src\"", text)
+        canary = re.findall(r"\n +cap_min=(\d+)\n(?:.*\n){0,3}? +timeout -k \d+ \"\$\{cap_min\}m\" lake env lean \"\$canary_src\"", text)
         self.assertEqual(len(canary), 1, "the canary step or its own cap was not found")
         self.assertLessEqual(int(canary[0]), self.CANARY, "the canary's cap is what the budget below allows for it")
         worst = self.BEFORE + restore + self.SEED + self.MIDDLE + cap + int(canary[0]) + self.PACK

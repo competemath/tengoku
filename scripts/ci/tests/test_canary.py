@@ -3,6 +3,7 @@
 
 import contextlib
 import http.server
+import io
 import json
 import queue
 import re
@@ -21,8 +22,9 @@ OK = "✅ Compilation Successful! The proof is 100% verified.\n[[LEAK_NORMALIZED
 BAD = "❌ Compilation Failed:\nLine 3 (Error): Ambiguous term -(3 * x) Possible interpretations: a b\nLine 5 (Warning): unused\nLine 5 (Error): unexpected token 'v'; expected ')'\n"
 
 
-def fake_space(reply, drop_stream=False, endpoint=None):
-    """a Leak space that answers verify_full_script with `reply(script)`; returns (server, base url, a function that ends the open streams)"""
+def fake_space(reply, drop_stream=False, endpoint=None, pinned="abc", published="abc"):
+    """a Leak space that answers verify_full_script with `reply(script)`, idle and pinned to `pinned`, next to the published cache pointer, which names `published`
+    (None: it cannot be read); returns (server, base url, a function that ends the open streams)"""
     sessions: dict[str, queue.Queue] = {}
     counter = [0]
 
@@ -31,8 +33,13 @@ def fake_space(reply, drop_stream=False, endpoint=None):
             pass
 
         def do_GET(self):
-            if self.path == "/refresh":
-                body = b'{"status":"current","pinned":"abc"}'
+            if self.path in ("/refresh", "/pointer"):
+                if self.path == "/pointer" and published is None:
+                    self.send_response(404)
+                    self.end_headers()
+                    return
+                state = {"refreshing": False, "status": "current", "pinned": pinned} if self.path == "/refresh" else {"commit": published}
+                body = json.dumps(state).encode()
                 self.send_response(200)
                 self.send_header("content-length", str(len(body)))
                 self.end_headers()
@@ -101,7 +108,11 @@ class Client(unittest.TestCase):
             ]
         )
         args.file, args.known = str(c), str(k)
-        return lc.run(space, args)
+        saved, lc.POINTER = lc.POINTER, f"{space}/pointer"  # the published pointer is the module's constant URL: here the fake space's
+        try:
+            return lc.run(space, args)
+        finally:
+            lc.POINTER = saved
 
     def test_a_script_that_compiles_exits_zero_and_one_that_does_not_exits_one(self):
         import tempfile
@@ -157,6 +168,65 @@ class Client(unittest.TestCase):
         finally:
             close()
             srv.shutdown()
+
+    def run_on(self, reply, **space):
+        import tempfile
+
+        out = io.StringIO()
+        srv, base, close = fake_space(reply, **space)
+        try:
+            with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(out):
+                rc = self.run_main(base, d)
+        finally:
+            close()
+            srv.shutdown()
+        return rc, out.getvalue()
+
+    def test_a_pass_counts_only_on_the_published_tree(self):
+        """2026-12-02 and 03: two scheduled passes on the tree of 8 November, which Leak IV had fallen back to; the published tree had not compiled on it since 19 November"""
+        rc, out = self.run_on(lambda s: OK, pinned="old", published="abc")
+        self.assertEqual(rc, 2, out)
+        self.assertIn("not on the published tree", out)
+        self.assertIn("pinned old", out)
+        rc, out = self.run_on(lambda s: OK, published=None)  # the pointer cannot be read: the pass cannot be shown to be about it
+        self.assertEqual(rc, 2, out)
+        self.assertIn("could not be read", out)
+        self.assertEqual(self.run_on(lambda s: OK)[0], 0)  # on the published tree it is a pass
+
+    def test_a_failure_stands_on_whatever_tree_the_space_has(self):
+        """that is the tree the provers are given"""
+        rc, out = self.run_on(lambda s: BAD, pinned="old", published="abc")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("line 3:", out)
+
+    def test_a_space_that_cannot_be_read_after_the_pass_is_no_verdict(self):
+        real, calls = lc.read_status, []
+
+        def status(base, timeout=30.0):
+            calls.append(base)
+            if len(calls) > 1:  # the first read is the log line before the canary; the one after the pass fails
+                raise OSError("gone")
+            return real(base, timeout)
+
+        lc.read_status = status
+        try:
+            rc, out = self.run_on(lambda s: OK)
+        finally:
+            lc.read_status = real
+        self.assertEqual(rc, 2, out)
+        self.assertIn("/refresh not readable", out)
+
+    def test_each_call_outlasts_the_spaces_own_limits_and_fits_the_run(self):
+        """2026-12-04 on: every call gave up at 900 s, before Leak IV's own 1200 s warm-up and 180 s verify were over, so the runs said "no answer" and not the space's error"""
+        a = lc.parse([])
+        self.assertGreater(a.timeout, lc.SPACE_LIMITS)
+        self.assertGreaterEqual(
+            a.budget, a.timeout + lc.RETRY_PAUSE + lc.MIN_CALL
+        )  # one retry still fits the run after a call that used all its time
+        wf = (ROOT / ".github" / "workflows" / "leak-canary.yml").read_text(encoding="utf-8")
+        self.assertNotIn("--timeout", wf)  # the workflow takes the program's own default
+        budget = int(re.search(r"--budget (\d+)", wf).group(1))
+        self.assertGreaterEqual(budget, a.timeout + lc.RETRY_PAUSE + lc.MIN_CALL)
 
     def test_the_space_is_a_name_and_its_address_is_the_programs_constant(self):
         """Sonar S8703 / Snyk on tengoku#599: a command-line string must not become the address the client sends a script to"""
@@ -346,7 +416,7 @@ class QueueStep(unittest.TestCase):
         wf = yaml.safe_load((ROOT / ".github" / "workflows" / "queue-gate.yml").read_text(encoding="utf-8"))
         return next(s for s in wf["jobs"]["queue-build"]["steps"] if str(s.get("name", "")).startswith("Canary"))
 
-    def run_step(self, lake_rc, var="", base_mode="report\n", base_has_file=True, probes="base"):
+    def run_step(self, lake_rc, var="", base_mode="report\n", base_has_file=True, probes="base", took=5):
         import os
         import subprocess
         import tempfile
@@ -372,7 +442,11 @@ class QueueStep(unittest.TestCase):
                 + ("  *Canary.lean*) exit 128 ;;\n" if probes == "unreadable" else "  *Canary.lean*) printf '%s' 'BASE PROBES' ;;\n")
                 + "esac\n"
             )
-            (bin_ / "timeout").write_text('#!/bin/bash\nshift 2; shift; "$@"\n')  # timeout -k 30 3m CMD...
+            (bin_ / "timeout").write_text('#!/bin/bash\nshift 2; shift; "$@"\n')  # timeout -k 30 Nm CMD...
+            # the step times the canary with two `date +%s`: the fake one says `took` seconds passed between them
+            (bin_ / "date").write_text(
+                '#!/bin/bash\nn=$(cat date_n 2>/dev/null || echo 0); echo $((n + 1)) > date_n\nif [ "$n" = 0 ]; then echo 1000; else echo $((1000 + TOOK)); fi\n'
+            )
             for f in bin_.iterdir():
                 f.chmod(0o755)
             env = {
@@ -382,6 +456,7 @@ class QueueStep(unittest.TestCase):
                 "BASE_SHA": "a" * 40,
                 "RUNNER_TEMP": d,
                 "GITHUB_STEP_SUMMARY": str(Path(d) / "summary.md"),
+                "TOOK": str(took),
             }
             (Path(d) / "step.sh").write_text(self.step()["run"])  # the step as the workflow has it, run as a script file
             r = subprocess.run(["bash", "-e", "-o", "pipefail", "step.sh"], cwd=d, env=env, capture_output=True, text=True)
@@ -436,11 +511,39 @@ class QueueStep(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("unknown canary mode", out)
 
-    def test_no_verdict_in_time_is_a_warning_even_when_enforcing(self):
+    def cap(self):
+        return int(re.search(r"\bcap_min=(\d+)\n", self.step()["run"]).group(1))
+
+    def test_a_canary_that_hits_its_cap_holds_the_group_back_when_enforcing(self):
+        """2026-11-19 to December: the canary stopped at its 3-minute cap on every group, and every one of those runs passed as "no verdict" (tengoku#1028 era)"""
         for rc_lake in (124, 137):
-            rc, out = self.run_step(rc_lake, var="enforce")
+            rc, out = self.run_step(rc_lake, var="enforce", took=self.cap() * 60 + 30)
+            self.assertEqual(rc, 1, out)
+            self.assertIn(f"did not finish in {self.cap()} minutes", out)
+            self.assertIn("not shown usable", out)
+            self.assertIn("TENGOKU_CANARY=report", out)  # the way to let groups through while the cap is raised
+
+    def test_in_report_mode_a_canary_that_hits_its_cap_is_a_warning(self):
+        for rc_lake in (124, 137):
+            rc, out = self.run_step(rc_lake, took=self.cap() * 60 + 30)
             self.assertEqual(rc, 0, out)
-            self.assertIn("did not finish in 3 minutes", out)
+            self.assertIn("::warning::the canary did not finish", out)
+            self.assertIn("no verdict on this group (mode: report)", out)
+
+    def test_past_half_its_cap_the_canary_warns_while_it_still_has_a_verdict(self):
+        half = self.cap() * 30
+        for took, warned in ((half - 1, False), (half, False), (half + 1, True)):
+            for var in ("", "enforce"):
+                rc, out = self.run_step(0, var=var, took=took)
+                self.assertEqual(rc, 0, out)  # a pass is a pass, however slow
+                self.assertEqual("over half of its" in out, warned, (took, var, out))
+                self.assertIn(f"it took {took} s of its {self.cap()} minutes", out)
+
+    def test_the_cap_is_the_one_number_the_timeout_uses(self):
+        run = self.step()["run"]
+        self.assertEqual(run.count("cap_min="), 1)
+        self.assertIn('timeout -k 30 "${cap_min}m" lake env lean "$canary_src"', run)
+        self.assertNotRegex(run, r"\b\d+ minutes")  # every message says the cap from the variable
 
     def test_it_runs_whenever_the_library_built_and_not_when_it_did_not(self):
         s = self.step()
