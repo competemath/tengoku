@@ -82,6 +82,14 @@ class AxiomsCheck(unittest.TestCase):
         self.assertEqual((rc, len(runs)), (0, 1), out)
         self.assertIn("40 modules in 1 group(s), 1 run(s)", out)
 
+    def test_every_run_goes_through_the_memory_gate(self) -> None:
+        """each run imports the whole tree (11 GB on 2026-12-07): it starts beside another only when the runner has memory for it (scripts/ci/_memgate.py)"""
+        rc, out, runs = self.check(["A", "B", "C", "D"], clash="A:B,C:D")
+        self.assertEqual(rc, 0, out)
+        starts = [ln for ln in out.splitlines() if ln.startswith("axioms: a run of ")]
+        self.assertEqual(len(starts), len(runs), out)  # one start line, with the memory it saw, per run
+        self.assertTrue(all("MB available" in ln for ln in starts), starts)
+
     def test_one_clash_splits_far_fewer_runs_than_modules(self) -> None:
         mods = [f"M{i}" for i in range(40)]
         rc, out, runs = self.check(mods, clash="M3:M30")
