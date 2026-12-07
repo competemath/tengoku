@@ -64,7 +64,11 @@ class AxiomsCheck(unittest.TestCase):
     def check(self, mods: list[str], jobs: int = 3, **rules: str) -> tuple[int, str, list[str]]:
         env = {**os.environ, "AXIOMS_TOOL": f"{sys.executable} {self.fake}", "AXIOMS_JOBS": str(jobs), "FAKE_LOG": str(self.log)}
         env.update(
-            TENGOKU_MEM_STAGGER="0", TENGOKU_MEM_FLOOR_MB="0", TENGOKU_MEM_PRESSURE_MAX="101", TENGOKU_MEM_SWAP_MAX_MB=str(2**40)
+            TENGOKU_MEM_STAGGER="0",
+            AXIOMS_LOAD_SECONDS="0",
+            TENGOKU_MEM_FLOOR_MB="0",
+            TENGOKU_MEM_PRESSURE_MAX="101",
+            TENGOKU_MEM_SWAP_MAX_MB=str(2**40),
         )  # the memory gate (scripts/ci/_memgate.py) never holds a fake run back, whatever the machine running the tests is doing
         env["TENGOKU_CI_ROOT"] = self.dir.name  # module files, when a test writes them
         if "run_timeout" in rules:
@@ -90,6 +94,15 @@ class AxiomsCheck(unittest.TestCase):
         self.assertEqual(len(starts), len(runs), out)  # one start line, with the memory it saw, per run
         for ln in starts:  # `?` where the machine running the tests has no /proc
             self.assertRegex(ln, r"starts \(\d running, (\d+ MB|\?) available, (\d+ MB|\?) of swap in use, memory pressure ([\d.]+%|\?)\)$")
+
+    def test_a_second_run_is_decided_only_once_the_first_has_loaded_the_tree(self) -> None:
+        """a whole-tree import took 387 s on 2026-12-07: read 45 s after a run starts, the memory looks free that the run is about to take (review of #1053)"""
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("AXIOMS_", "TENGOKU_MEM_"))}
+        code = "import axioms_check as a; print(a.LOAD, a.slots.stagger)"
+        r = subprocess.run([sys.executable, "-c", code], cwd=CI, env=env, capture_output=True, text=True, check=True)
+        load, stagger = map(float, r.stdout.split())
+        self.assertEqual(load, stagger)
+        self.assertGreaterEqual(load, 387)
 
     def test_one_clash_splits_far_fewer_runs_than_modules(self) -> None:
         mods = [f"M{i}" for i in range(40)]

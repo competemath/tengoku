@@ -43,8 +43,11 @@ RUN_TIMEOUT = int(
 IMPORT_RE = re.compile(r"^\s*(?:(?:public|private|meta)\s+)*import\s+(\S+)", re.M)
 ROOT = Path(os.environ.get("TENGOKU_CI_ROOT", "."))
 
+# A whole-tree import took 387 s on 2026-12-07. A second run's start is decided only after the first has had that long to load, so the memory the
+# gate reads is the first run's whole size, not its first minute. The gate's own 45 s suits a tagger batch, which imports only its own modules.
+LOAD = float(os.environ.get("AXIOMS_LOAD_SECONDS", "420"))
 slots = _memgate.Gate(
-    JOBS
+    JOBS, stagger=LOAD
 )  # each run imports the whole tree: a second one starts only when the runner has memory for it (scripts/ci/_memgate.py)
 lock = threading.Lock()
 runs = 0
