@@ -1062,6 +1062,44 @@ class DeclarationTag(unittest.TestCase):
         self.assertIsNone(self.tag(text))
 
 
+class HeaderInModule(unittest.TestCase):
+    """snapshot.header_in_module: a root declaration the tree gave its library's namespace is written `_root_.<name>` in its module, not as the manifest's header says"""
+
+    def find(self, text, statement, name):
+        return snapshot.header_in_module(text, statement, name)
+
+    def test_a_header_the_module_has_as_written_is_itself(self):
+        self.assertEqual(self.find("theorem foo : True := trivial\n", "theorem foo : True", "A.foo"), "theorem foo : True")
+
+    def test_the_full_name_written_under_root_is_found(self):
+        text = f"/-- doc\n{TAG} -/\ntheorem _root_.Tengoku.Lib.x (n : Nat) : n = n := rfl\n"
+        header = self.find(text, "theorem Tengoku.Lib.x (n : Nat) : n = n", "Tengoku.Lib.x")
+        self.assertEqual(header, "theorem _root_.Tengoku.Lib.x (n : Nat) : n = n")
+        self.assertEqual(snapshot.declaration_tag(text, header), "eq.1h3v.s4.01215b3d171d")
+        self.assertEqual(snapshot.declaration_proof(text, header, WORDS), ":= rfl")
+
+    def test_a_header_still_written_under_root_with_its_short_name_is_found(self):
+        text = "@[simp]\nprotected theorem _root_.Tengoku.Lib.x : True := trivial\n"
+        self.assertEqual(
+            self.find(text, "@[simp]\nprotected theorem _root_.x : True", "Tengoku.Lib.x"),
+            "@[simp]\nprotected theorem _root_.Tengoku.Lib.x : True",
+        )
+
+    def test_nothing_is_guessed(self):
+        text = "theorem _root_.Tengoku.Lib.x : True := trivial\n"
+        self.assertIsNone(self.find(text, "theorem Tengoku.Lib.x : True", "Tengoku.Lib.y"))  # the name is not the one the header declares
+        self.assertIsNone(
+            self.find("theorem _root_.Tengoku.Lib.y : True := trivial\n", "theorem x : True", "Tengoku.Lib.y")
+        )  # even when the module has it
+        self.assertIsNone(self.find(text, "theorem x : False", "Tengoku.Lib.x"))  # rewritten, the header is still not the module's
+        self.assertIsNone(self.find(text + text, "theorem Tengoku.Lib.x : True", "Tengoku.Lib.x"))  # twice
+        self.assertIsNone(
+            self.find("-- theorem _root_.Tengoku.Lib.x : True\n", "theorem Tengoku.Lib.x : True", "Tengoku.Lib.x")
+        )  # not at a line start
+        self.assertIsNone(self.find(text, "theorem Tengoku.Lib.x : True", ""))
+        self.assertIsNone(self.find(text, "-- no declaration", "Tengoku.Lib.x"))
+
+
 def manifest_line(name="TauCeti.A.foo", library="tauceti", path="TauCeti/A.lean", via="equal", **kw):
     """one line of data/intake/<library>/manifest.jsonl as the tree has them (name = the full Lean name, statement = the header, module = the TREE's module)"""
     m = {
@@ -1324,6 +1362,22 @@ class SnapshotWithTheTree(unittest.TestCase):
         self.assertIn("3 of those rows have a `proof` read from their module", text)
         self.assertIn("1 have an `id`, the statement id of the isnad tag", text)
         self.assertTrue(notes.exists())
+
+    def test_a_root_declaration_given_its_librarys_namespace_has_its_proof_and_id(self):
+        self.lines.append(manifest_line(name="TauCeti.C.r0", path="TauCeti/C.lean", statement="theorem TauCeti.C.r0 : True"))
+        self.lines.append(manifest_line(name="TauCeti.C.r1", path="TauCeti/C.lean"))  # the header still says `theorem r1`
+        self.write_manifest(self.lines)
+        self.write_modules()
+        (self.root / "Tengoku" / "Tauceti" / "TauCeti" / "C.lean").write_text(
+            f"/-- doc\n{TAG} -/\ntheorem _root_.TauCeti.C.r0 : True := trivial\n\ntheorem _root_.TauCeti.C.r1 : True := by\n  trivial\n"
+        )
+        out = self.root / "out2"
+        self.snap(out, "--schema", "2")
+        by = {r["name"]: r for r in v2.read_jsonl(out / "tengoku-dataset.jsonl.gz")}
+        self.assertEqual((by["TauCeti.C.r0"]["proof"], by["TauCeti.C.r0"]["id"]), (":= trivial", "eq.1h3v.s4.01215b3d171d"))
+        self.assertEqual(by["TauCeti.C.r1"]["proof"], ":= by\n  trivial")
+        self.assertNotIn("proof", by["TauCeti.A.t3"])  # found twice as written, and not at all under `_root_.`
+        self.assertEqual(json.loads((out / "snapshot.json").read_text())["tree"], {"theorems": 6, "with_proof": 5, "with_id": 2})
 
     def test_a_module_that_is_not_there_gives_a_row_with_no_proof(self):
         out = self.root / "out2"

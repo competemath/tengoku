@@ -129,6 +129,30 @@ def locate_header(text: str, statement: str) -> int | None:
     return start
 
 
+DECL_KEYWORD = re.compile(r"\b(?:" + "|".join(v2.DECL_KEYWORDS) + r")\s+")  # a declaration keyword and the space after it
+
+
+def header_in_module(text: str, statement: str, name: str) -> str | None:
+    """the header of the theorem `name` as its module writes it: the manifest's header `statement`, or that header with the name it declares written `_root_.<name>`. None when neither
+    is found as `locate_header` finds a header.
+
+    The root declarations of a library get its namespace in the tree (scripts/roots_tree.py): the module declares `theorem _root_.Tengoku.Lib.x` where the manifest's header says
+    `theorem Tengoku.Lib.x`, or still `theorem _root_.x` with the full name only in `name`. About 4,500 rows of the tree (1.4% of the intake rows) had neither a proof nor an id
+    for it. Only that one rewrite is tried, only when `name` is or ends with the name the header declares (without `_root_.`), and a rewritten header must be in the module once,
+    at the start of a line: nothing is guessed."""
+    if locate_header(text, statement) is not None:
+        return statement
+    written = v2.declared_name(statement) or ""
+    bare = written.removeprefix("_root_.")
+    if not bare or not name or not (name == bare or name.endswith("." + bare)):
+        return None
+    for m in DECL_KEYWORD.finditer(statement):
+        if statement.startswith(written, m.end()):
+            alt = f"{statement[: m.end()]}_root_.{name}{statement[m.end() + len(written) :]}"
+            return alt if locate_header(text, alt) is not None else None
+    return None
+
+
 def declaration_tag(text: str, statement: str) -> str | None:
     """the statement id in the isnad tag of the docstring that ends right above the header (docs/isnad.md: the tag, `@isnad1 id=... from=... src=... shape=... vocab=...`, is the last line of a theorem's
     docstring). None when the header is not found as `locate_header` finds it, when nothing but white space does not separate the docstring from it (another declaration's docstring is not this one's), when
@@ -221,8 +245,9 @@ def intake_rows(root: Path, licences: dict[str, str], ids: dict | None = None, p
         for k in order if proofs else []:
             m = entries[k]
             text = module_text(root, str(m.get("module")), cache)
-            proof_of[k] = declaration_proof(text, str(m.get("statement")), words) if text is not None else None
-            tag_of[k] = declaration_tag(text, str(m.get("statement"))) if text is not None else None
+            header = header_in_module(text, str(m.get("statement")), str(m.get("name") or "")) if text is not None else None
+            proof_of[k] = declaration_proof(text, header, words) if header is not None else None
+            tag_of[k] = declaration_tag(text, header) if header is not None else None
         for k, m in enumerate(entries):
             library = m.get("library") or d.name
             keys = (
