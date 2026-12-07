@@ -364,15 +364,29 @@ jobs:
             git show "$BASE_SHA:scripts/ci/canary/Canary.lean" > "$probes" 2>/dev/null || { echo "::warning::could not read the base's canary probes: no verdict on this group (mode: $mode)"; exit 0; }
             canary_src="$probes"
           fi
+          # The cap grows with the tree, and half of it is the alarm. The canary took 76 s on 6 Nov, 133 s on 11 Nov and 179 s on 19 Nov 2026, then stopped at the old 3-minute cap
+          # on every group after that, and each of those runs passed as "no verdict": the check was off for weeks and only a warning said so. Measured on main 4278ae62
+          # (2026-12-07, a runner seeded and swapped as here): 371 s and 369 s, 12 GB at most, 9 s of it CPU; the rest is reading the tree's 36 GB of .olean files on a 16 GB
+          # runner, so the time grows with the tree. A canary past half its cap warns while it still has a verdict; one that hits the cap holds the group back when
+          # enforcing, because a tree that cannot be shown usable in time is not shown usable (TENGOKU_CANARY=report lets groups through meanwhile).
+          cap_min=20
+          start=$(date +%s)
           set +e
-          timeout -k 30 3m lake env lean "$canary_src" > canary.txt 2>&1
+          timeout -k 30 "${cap_min}m" lake env lean "$canary_src" > canary.txt 2>&1
           rc=$?
           set -e
-          { echo '### Canary'; echo "mode: $mode; probes: $canary_src; exit status of the canary: $rc"; echo '```'; head -40 canary.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
+          took=$(( $(date +%s) - start ))
+          { echo '### Canary'; echo "mode: $mode; probes: $canary_src; exit status of the canary: $rc; it took $took s of its $cap_min minutes"; echo '```'; head -40 canary.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
           cat canary.txt >> build.log
+          if [ $(( took * 2 )) -gt $(( cap_min * 60 )) ]; then
+            echo "::warning::the canary took $took s, over half of its $cap_min-minute cap: raise cap_min here (and CANARY of the queue's TimeBudget test) before the tree outgrows it"
+          fi
           if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then
-            # no verdict is not a failure of the group: the runner was slow, not the tree wrong
-            echo "::warning::the canary did not finish in 3 minutes: no verdict on this group (mode: $mode)"
+            why="did not finish in $cap_min minutes (exit $rc: the cap, or the runner's memory)"
+            if [ "$mode" = enforce ]; then
+              echo "error: the canary $why, so the tree is not shown usable with this group merged. If the tree has only grown, raise cap_min in this step; TENGOKU_CANARY=report lets groups through meanwhile" | tee -a build.log; exit 1
+            fi
+            echo "::warning::the canary $why: no verdict on this group (mode: $mode)"
           elif [ "$rc" != 0 ]; then
             if [ "$mode" = enforce ]; then echo "error: the tree is no longer usable: the canary does not compile with this group merged (scripts/ci/canary/Canary.lean)" | tee -a build.log; exit 1; fi
             echo "::warning::the canary does not compile on this tree (mode: $mode, so the group is not held back): $(grep -m1 -E 'error' canary.txt || echo 'see the summary')"
