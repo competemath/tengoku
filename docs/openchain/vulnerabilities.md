@@ -65,7 +65,7 @@ Security tab); `SECURITY.md` says what is in scope. The maintainer:
 ## 6. The bill of materials
 
 No source release has been cut yet, so no bill of materials has been published: `v1.0.0` is a dataset snapshot and
-carries none. When one is, each source release (`vMAJOR.MINOR.PATCH`, cut by `.github/workflows/release.yml`) carries a
+carries none. When one is, each source release (`source-vMAJOR.MINOR.PATCH`, cut by `.github/workflows/release.yml`) carries a
 CycloneDX 1.5 bill of materials
 (`scripts/sbom.py`): the Lean toolchain, every package the tree was seeded from and every library whose records the tree
 holds (a package and a compiled library with its exact commit). The release, the bill and the axiom report of the independent check are attested, and
