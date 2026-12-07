@@ -936,6 +936,7 @@ jobs:
     env:
       PERMITTED: ${{ fromJSON(needs.config.outputs.cfg).permitted_axioms }}
       CH_SHA: ${{ fromJSON(needs.config.outputs.cfg).challenge.unpacked_sha256 }}
+      RESUMED: ${{ fromJSON(needs.config.outputs.cfg).resume_run_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { sparse-checkout: poc/splitcheck, persist-credentials: false }
@@ -963,9 +964,12 @@ jobs:
           echo "$CH_SHA  challenge.ndjson" | sha256sum -c -
           mkdir -p ch
           "$BOOKKEEPER" receipt challenge.ndjson --out ch/challenge --nanoda "$NANODA" --threads 4 | jq -c '{entries, classes, kernel: (.kernel | {ok, declarations_checked, seconds, peak_rss_bytes})}'
-          "$BOOKKEEPER" join --permitted "$PERMITTED,sorryAx" --out ch/table.bin --report ch/report.json --targets "$TARGETS" ch/challenge | jq -c '{verdict, reason, names, axioms}'
-          # the solution: every chunk's receipt, in order
-          python3 "$P/pipeline.py" join --work w --permitted "$PERMITTED" --targets "$TARGETS"
+          # unproved on purpose, so here alone a target may rest on sorryAx (the solution's join below refuses it)
+          "$BOOKKEEPER" join --permitted "$PERMITTED,sorryAx" --refuse-for-targets "" --out ch/table.bin --report ch/report.json --targets "$TARGETS" ch/challenge | jq -c '{verdict, reason, names, axioms}'
+          # the solution: every chunk's receipt, in order. Each target's axioms must be traced through all of them,
+          # unless receipts come from earlier runs (those of 12-02 have no uses lists)
+          trace=(); [ -n "$RESUMED" ] || trace=(--require-target-axioms)
+          python3 "$P/pipeline.py" join --work w --permitted "$PERMITTED" --targets "$TARGETS" "${trace[@]}"
           "$BOOKKEEPER" compare --challenge ch/table.bin --solution w/table.bin --targets "$TARGETS" --permitted "$PERMITTED" --challenge-only sorryAx > compare.json || { cat compare.json; exit 1; }
           python3 "$P/report.py" record --work w --cfg "$P/run.json" --compare compare.json --out record | tee -a "$GITHUB_STEP_SUMMARY"
           cp w/report.json record/join-report.json; cp compare.json record/; cp ch/report.json record/challenge-report.json

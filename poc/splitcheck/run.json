@@ -24,7 +24,7 @@
   "tree_fresh": false,
   "tree_only": "",
   "rh": "full",
-  "rh_only": "34",
+  "rh_only": "",
   "diagnose_chunk": "",
   "probe_chunks": "first,q1,mid,q3,last",
   "target_nodes": 20000000,
@@ -35,7 +35,7 @@
   "inline_ladder": "0,2,4",
   "nanoda_commit": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
   "export_run_id": "46863276177",
-  "resume_run_id": "",
+  "resume_run_id": "46919160130",
   "export": {
     "url": "https://math.mit.edu/~drew/grh/solution.ndjson.zst",
     "packed_sha256": "61a8938ad5f5e57397c1c0e3b954916af546d9004ade01c3555744a681b05381",
@@ -57,13 +57,13 @@
     "source_path": "Main.lean",
     "theorems": {
       "riemannHypothesis": "theorem riemannHypothesis : RiemannHypothesis",
-      "riemannZeta_eq_zero_re": "theorem riemannZeta_eq_zero_re : \u2200 s : \u2102, riemannZeta s = 0 \u2192 (\u00ac\u2203 n : \u2115, s = -2 * ((n : \u2102) + 1)) \u2192 s \u2260 1 \u2192 s.re = 1 / 2",
-      "LFunction_ne_zero_of_half_lt_re": "theorem LFunction_ne_zero_of_half_lt_re : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N) (s : \u2102), 1 / 2 < s.re \u2192 (\u03c7 \u2260 1 \u2228 s \u2260 1) \u2192 DirichletCharacter.LFunction \u03c7 s \u2260 0",
-      "LFunction_eq_zero_re": "theorem LFunction_eq_zero_re : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N) (s : \u2102), 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2",
-      "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : \u2200 (N : \u2115) [NeZero N] (\u03c7 : DirichletCharacter \u2102 N), \u03c7.IsPrimitive \u2192 \u2200 s : \u2102, 0 < s.re \u2192 s.re < 1 \u2192 DirichletCharacter.LFunction \u03c7 s = 0 \u2192 s.re = 1 / 2"
+      "riemannZeta_eq_zero_re": "theorem riemannZeta_eq_zero_re : ∀ s : ℂ, riemannZeta s = 0 → (¬∃ n : ℕ, s = -2 * ((n : ℂ) + 1)) → s ≠ 1 → s.re = 1 / 2",
+      "LFunction_ne_zero_of_half_lt_re": "theorem LFunction_ne_zero_of_half_lt_re : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 1 / 2 < s.re → (χ ≠ 1 ∨ s ≠ 1) → DirichletCharacter.LFunction χ s ≠ 0",
+      "LFunction_eq_zero_re": "theorem LFunction_eq_zero_re : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ), 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2",
+      "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2"
     }
   },
-  "note": "Riemann, before the one clean run S4 still owes: chunk 34 alone (the heaviest on 12-02, 11.25 GB) with the final tools and no earlier receipts; the join is expected to fail, the other 53 are missing",
+  "note": "Riemann: the join alone, on the receipts of 12-02, to test the repaired challenge step in minutes before the clean run of all 54 chunks",
   "frugal": {
     "cases": [],
     "max_mb": 2500
