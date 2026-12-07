@@ -7,7 +7,6 @@ import importlib.util
 import io
 import os
 import re
-import shutil
 import stat
 import subprocess
 import sys
@@ -694,16 +693,21 @@ class BatchesInParallel(unittest.TestCase):
         self.assertTrue(all("9000 MB available" in ln for ln in lines), lines)
         self.assertIn("isnad: batch 1/5 (2 modules) starts (1 running", err.getvalue())
 
-    def test_the_sweep_shows_each_batch_start_as_it_happens(self):
-        wf = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "isnad-tag.yml").read_text(encoding="utf-8")
-        line = next(ln for ln in wf.splitlines() if "isnad.py tag " in ln and "--write" in ln)
-        self.assertIn("/^isnad: batch / { print; fflush(); next }", line)
-        self.assertNotIn("| tail", line)  # tail prints only at the end: a lost runner leaves nothing
-        if shutil.which("awk"):
-            prog = line.split("awk '", 1)[1].rsplit("'", 1)[0]
-            text = "a\nisnad: batch 1/2 starts\nb\nc\nd\ne\nf\ng\n"
-            out = subprocess.run(["awk", prog], input=text, capture_output=True, text=True, check=True).stdout
-            self.assertEqual(out, "isnad: batch 1/2 starts\nc\nd\ne\nf\ng\n")  # the batch line live, then the last five
+    def test_the_sweep_leaves_evidence_in_the_live_log_while_it_runs(self):
+        """a lost runner leaves only the live log: `tail -5` and Ubuntu's awk (mawk buffers its input) both held the lines back (2026-12-07, run 47811448722)"""
+        import yaml
+
+        wf = yaml.safe_load((Path(__file__).resolve().parents[2] / ".github" / "workflows" / "isnad-tag.yml").read_text(encoding="utf-8"))
+        steps = {st.get("name"): st.get("run", "") for job in wf["jobs"].values() for st in job.get("steps", [])}
+        for name, cmd, log in (
+            ("Tag the part", "isnad.py tag ", "tag.log"),
+            ("Build the tagged modules and recompute every tag from the build", "isnad.py check-tags ", "check.log"),
+        ):
+            run = steps[name]
+            line = next(ln for ln in run.splitlines() if cmd in ln)
+            self.assertTrue(line.rstrip().endswith(f"| tee {log}"), line)  # every line as it comes: nothing after tee holds it back
+            self.assertLess(run.index("runner_telemetry.py beat &"), run.index(cmd), name)  # the heartbeat starts before the work
+            self.assertIn('trap \'kill "$beat"', run)
 
 
 class Waypoints(unittest.TestCase):
