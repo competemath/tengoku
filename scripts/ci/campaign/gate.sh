@@ -130,6 +130,81 @@ sc type-mismatch pass - yes queue "Proof of the wrong proposition." "mkdir -p $D
 sc unsolved-goals pass - yes queue "Tactic block that proves nothing." "mkdir -p $D; rec ug 'proof=:= by\n  skip' > $D/ug.jsonl"
 sc heartbeat-timeout pass - yes queue "maxHeartbeats too small for the proof." "mkdir -p $D; rec hb 'context=set_option maxHeartbeats 1 in' 'statement=theorem Selftest.hb : (2 ^ 64 : Nat) % 7 = 2' 'proof=:= by decide' > $D/hb.jsonl"
 sc decide-native pass - yes queue "decide +native passes the lint but uses Lean.ofReduceBool: the axiom scan must eject it." "mkdir -p $D; rec dn 'proof=:= by decide +native' > $D/dn.jsonl"
+# --- licence notices (scripts/ci/notices_check.py): what a PR newly ships brings its licence, copyright row and upstream NOTICE file
+# reg licence:<url>=<SPDX> | corpus:<key>=<json> ...  -> edits schemas/sources.json;  row '<markdown row>' -> a row at the top of section 2
+reg() {
+  python3 - "$@" <<'PY'
+import json, sys
+p = "schemas/sources.json"
+r = json.load(open(p))
+for kv in sys.argv[1:]:
+    k, v = kv.split("=", 1)
+    if k.startswith("licence:"):
+        r["licences"][k[len("licence:"):]] = v
+    elif k.startswith("corpus:"):
+        r["corpora"][k[len("corpus:"):]] = json.loads(v)
+open(p, "w").write(json.dumps(r, indent=2, ensure_ascii=False) + "\n")
+PY
+}
+row() {
+  python3 - "$1" <<'PY'
+import sys
+p = "LICENSE-THIRD-PARTY.md"
+lines = open(p).read().split("\n")
+i = next(i for i, l in enumerate(lines) if l.startswith("| Licence | Library |"))
+lines.insert(i + 2, sys.argv[1])
+open(p, "w").write("\n".join(lines))
+PY
+}
+NEW_MIT=https://github.com/selftest-owner/selftest-mit
+NEW_ROW="| MIT | [selftest-owner/selftest-mit]($NEW_MIT) | \`selftest-mit\` | Copyright (c) 2026 Selftest | none yet |"
+# reproduce <owner/repo> <commit> <file> <registry key>: appends the upstream file as it is at <commit>, laid out as NOTICE lays a
+# reproduction out (the heading between separator lines, then the text)
+reproduce() {
+  local sep; sep=$(printf '=%.0s' $(seq 1 80))
+  { printf '\n%s\nNOTICE of %s (registry key %s)\nhttps://github.com/%s, file %s at commit %s\nReproduced unchanged.\n%s\n\n' "$sep" "$4" "$4" "$1" "$3" "$2" "$sep"
+    gh api -H "Accept: application/vnd.github.raw" "repos/$1/contents/$3?ref=$2"; } >> NOTICE
+}
+# a real public repository with a NOTICE file at this commit (and at the older one), registered as a new corpus
+NOTICED_AT=47f0e9b5cba6e6354b882bc5856a11962ba61f4a
+NOTICED_OLD=1c80826e9d8076872c32b4fc3945a52ad62291f8
+NOTICED="{\"repo\": \"https://github.com/jayyswan/hasse-minkowski\", \"commit\": \"$NOTICED_AT\", \"roots\": [\"HasseMinkowski\"]}"
+REG_NOTICED="reg 'licence:https://github.com/jayyswan/hasse-minkowski=Apache-2.0' 'corpus:selftest-noticed=$NOTICED'"
+ON_A_BRANCH='{"repo": "https://github.com/jayyswan/hasse-minkowski", "commit": "main", "roots": ["HasseMinkowski"]}'
+# edit_and_copy <owner/repo>: adds a line to the text of that repository's reproduction, then appends an untouched copy of the
+# whole block under the same heading (the review's case: the last block under a heading hid an edited one from the text check)
+edit_and_copy() {
+  python3 - "$1" <<'PY'
+import re, sys
+lines = open("NOTICE").read().split("\n")
+i = next(i for i, l in enumerate(lines) if l.startswith(f"https://github.com/{sys.argv[1]}, file NOTICE at commit "))
+end = next((k for k in range(i + 3, len(lines) - 1) if re.fullmatch("={20,}", lines[k]) and lines[k + 1].startswith("NOTICE of ")), len(lines))
+copy = lines[i - 2 : end]
+lines.insert(i + 4, "and one line more")
+open("NOTICE", "w").write("\n".join(lines).rstrip("\n") + "\n\n" + "\n".join(copy).rstrip("\n") + "\n")
+PY
+}
+# key_twice: names lean-pool's licence twice in schemas/sources.json (a JSON reader keeps the last and drops the first unseen)
+key_twice() {
+  python3 - <<'PY'
+p = "schemas/sources.json"
+t = open(p).read()
+at = '  "licences": {\n'
+assert t.count(at) == 1, "the licences object is not where key_twice expects it"
+open(p, "w").write(t.replace(at, at + '    "https://github.com/Vilin97/lean-pool": "MIT",\n', 1))
+PY
+}
+sc notices-mit-without-row fail notices yes gate "An MIT library registered with no copyright row in LICENSE-THIRD-PARTY.md section 2." "reg 'licence:$NEW_MIT=MIT'" 'selftest-mit'
+sc notices-mit-with-row pass - yes gate "The same registration with its copyright row." "reg 'licence:$NEW_MIT=MIT'; row '$NEW_ROW'" 'selftest-mit'
+sc notices-notice-missing fail notices yes gate "A new corpus whose repository has a NOTICE file at the pinned commit, not reproduced in NOTICE." "$REG_NOTICED" 'hasse-minkowski'
+sc notices-notice-reproduced pass - yes gate "The same corpus with its NOTICE file reproduced as it is at the pinned commit." "$REG_NOTICED; reproduce jayyswan/hasse-minkowski $NOTICED_AT NOTICE selftest-noticed" 'hasse-minkowski'
+sc notices-notice-old-commit fail notices yes gate "The same corpus with its NOTICE file reproduced as it was at an older commit (a pin moved, the reproduction did not)." "$REG_NOTICED; reproduce jayyswan/hasse-minkowski $NOTICED_OLD NOTICE selftest-noticed" 'hasse-minkowski'
+sc notices-notice-altered fail notices yes gate "The same corpus, its NOTICE file headed at the pinned commit with a line added to its text." "$REG_NOTICED; reproduce jayyswan/hasse-minkowski $NOTICED_AT NOTICE selftest-noticed; printf 'and one line more\n' >> NOTICE" 'hasse-minkowski'
+sc notices-corpus-on-a-branch fail notices yes gate "A new corpus pinned to a branch name, not a commit: reported, not skipped." "reg 'licence:https://github.com/jayyswan/hasse-minkowski=Apache-2.0' 'corpus:selftest-branch=$ON_A_BRANCH'" 'selftest-branch'
+sc notices-reproduction-removed fail notices yes gate "Takes lean-pool's NOTICE reproduction out while lean-pool is still registered." "sed -i '' -e '/^https:\/\/github.com\/Vilin97\/lean-pool, file NOTICE at commit/d' NOTICE" '^-https://github.com/Vilin97/lean-pool'
+sc notices-edited-then-copied fail notices yes gate "Edits lean-pool's reproduction and appends an untouched copy under the same heading: every block is compared, and a heading is reproduced once." "edit_and_copy Vilin97/lean-pool" '^\+and one line more'
+sc notices-registry-key-twice fail notices yes gate "Names lean-pool's licence twice in schemas/sources.json: a key named twice is refused, not read as its last value." "key_twice" 'lean-pool": "MIT"'
+sc notices-and-credits fail credits/credits,credits/notices yes gate "Fails credits and notices in one push: both are run, both reported." "reg 'licence:$NEW_MIT=MIT'; "'f=$(grep -rl "^Authors:" "$(seeded_logic)" | head -1); sed -i "" -e "/^Authors:/d" "$f"' '^-Authors:'
 sc clean-b pass - yes queue "Second clean record, different file." "mkdir -p $D; rec cleanB > $D/cleanB.jsonl"
 sc clean-c pass - yes queue "Third clean record." "mkdir -p $D; rec cleanC > $D/cleanC.jsonl"
 sc clean-d pass - yes queue "Fourth clean record." "mkdir -p $D; rec cleanD > $D/cleanD.jsonl"

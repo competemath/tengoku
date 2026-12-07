@@ -49,6 +49,6 @@ jobs:
           cat "$RUNNER_TEMP/verdict.txt"
           grep -q '^roots: 11 declaration(s) of the group are in the root namespace: ' "$RUNNER_TEMP/verdict.txt" || { echo "::error::the guard did not refuse the eleven written names"; exit 1; }
           for n in instTaggedNat '«termFixture∂»'; do
-            head -1 "$RUNNER_TEMP/verdict.txt" | sed 's/ (.*//' | grep -q -F -- "$n" && { echo "::error::the guard lists the generated name $n as a root"; exit 1; }
+            grep -q -F -- "$n" <<< "$(head -1 "$RUNNER_TEMP/verdict.txt" | sed 's/ (.*//')" && { echo "::error::the guard lists the generated name $n as a root"; exit 1; }
           done
           echo "the guard refuses the eleven written names and exempts the two generated ones"
