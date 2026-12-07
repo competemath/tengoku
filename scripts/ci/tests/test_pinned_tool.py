@@ -28,16 +28,8 @@ class Fetch(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.d = Path(self.tmp.name)
-        # the archive: tool-1.0/tool, a program that says its version
-        prog = b"#!/bin/sh\necho 'tool version 1.0'\n"
-        buf = io.BytesIO()
-        with tarfile.open(fileobj=buf, mode="w:gz") as tar:
-            info = tarfile.TarInfo("tool-1.0/tool")
-            info.size, info.mode = len(prog), 0o644
-            tar.addfile(info, io.BytesIO(prog))
         self.archive = self.d / "served.tar.gz"
-        self.archive.write_bytes(buf.getvalue())
-        self.sum = hashlib.sha256(buf.getvalue()).hexdigest()
+        self.serve("tool version 1.0")
         # a fake curl: writes the served archive to the path after -o, and records the address it was asked for
         bin_ = self.d / "bin"
         bin_.mkdir()
@@ -52,6 +44,17 @@ class Fetch(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def serve(self, says: str) -> None:
+        """The archive served: tool-1.0/tool, a program whose `--version` prints `says`; self.sum is its digest."""
+        prog = f"#!/bin/sh\ncat <<'EOF'\n{says}\nEOF\n".encode()
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+            info = tarfile.TarInfo("tool-1.0/tool")
+            info.size, info.mode = len(prog), 0o644
+            tar.addfile(info, io.BytesIO(prog))
+        self.archive.write_bytes(buf.getvalue())
+        self.sum = hashlib.sha256(buf.getvalue()).hexdigest()
 
     def run_with(self, table: str, *tools: str) -> subprocess.CompletedProcess:
         t = self.d / "table.txt"
@@ -86,6 +89,27 @@ class Fetch(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("the pin says 2.0, the binary says: tool version 1.0", r.stderr)
         self.assertFalse((self.out / "tool").exists())
+
+    def test_the_version_is_a_whole_word_of_what_the_binary_says(self):
+        # a version column that is only part of the binary's version is not its version (actionlint 1.7.12, ShellCheck 0.12.0)
+        for says, column in (
+            ("1.7.12", "1.7.1"),
+            ("version: 0.12.0", "0.12"),
+            ("tool version 1.0", "1"),
+            ("tool 1.0-rc1", "1.0"),
+            ("go1.0", "1.0"),
+        ):
+            self.serve(says)
+            r = self.run_with(self.line().replace("tool  1.0", f"tool  {column}"), "tool")
+            self.assertEqual(r.returncode, 1, (says, column, r.stdout))
+            self.assertIn(f"the pin says {column}, the binary says: {says}", r.stderr)
+            self.assertFalse((self.out / "tool").exists())
+        # the ways the pinned tools say it: alone on a line, after `version:`, with a `v`, before a comma, on a later line
+        for says in ("1.0", "version: 1.0", "tool v1.0", "tool 1.0, built today", "ShellCheck - a tool\nversion: 1.0"):
+            self.serve(says)
+            r = self.run_with(self.line(), "tool")
+            self.assertEqual(r.returncode, 0, (says, r.stderr))
+            self.assertIn("1.0", r.stdout.split(": ", 1)[1])
 
     def test_a_tool_without_a_single_pin_is_refused(self):
         self.assertEqual(self.run_with(self.line(), "other").returncode, 2)

@@ -34,9 +34,12 @@ for want in "$@"; do
   tar -xzf "$tmp/archive" -C "$tmp" "$member"
   install -m 0755 "$tmp/$member" "$dir/$name"
   rm -rf "$tmp"
-  # the binary's own word for its version, so the log shows what ran and a line whose version column is wrong fails here
+  # the binary's own word for its version, so the log shows what ran and a line whose version column is wrong fails here.
+  # The version is a whole word of that output (`1.7.12` or `v1.7.12`), compared as text, not found inside one: a column of
+  # `1.7.1`, `0.12` or `1` is not the version of a 1.7.12 or 0.12.0 binary (`""` makes awk compare text: as numbers, 1.0 is 1).
   said="$("$dir/$name" --version 2>&1 || true)"
-  if ! line="$(grep -F -m1 -- "$version" <<< "$said")"; then
+  line="$(awk -v v="$version" '{ n = split($0, w, /[^A-Za-z0-9._+-]+/); for (i = 1; i <= n; i++) if (w[i] "" == v "" || w[i] "" == "v" v) { print; exit } }' <<< "$said")"
+  if [ -z "$line" ]; then
     echo "pinned_tool.sh: $name: the pin says $version, the binary says: $said" >&2
     rm -f "$dir/$name"; exit 1
   fi
