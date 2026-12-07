@@ -887,7 +887,9 @@ class Waypoints(unittest.TestCase):
         out = io.StringIO()
         args = mock.Mock(module=["M"], exe=None)
         with (
-            mock.patch.object(isnad, "run_exe_lines", lambda a, exe=None: [self.have_line("A.t")]),
+            mock.patch.object(
+                isnad, "stream_exe_lines", lambda a, exe=None: iter([self.have_line("A.t")])
+            ),  # taken as they come, never as a list
             contextlib.redirect_stdout(out),
         ):
             self.assertEqual(isnad.cmd_waypoints(args), 0)

@@ -34,7 +34,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -825,8 +825,9 @@ def parse_have_line(line: str) -> tuple[str, Record]:
     return rec.name, rec
 
 
-def waypoint_sets(lines: list[str]) -> dict[str, list[str]]:
-    """theorem -> sorted distinct ids of the statements of its `have`s (a theorem without `have`s is not listed by the Lean side; callers treat it as empty)"""
+def waypoint_sets(lines: Iterable[str]) -> dict[str, list[str]]:
+    """theorem -> sorted distinct ids of the statements of its `have`s (a theorem without `have`s is not listed by the Lean side; callers treat it as empty). A
+    `have` line carries canonical strings as a record does, so the lines are taken as they come and only the ids kept (see Record)."""
     out: dict[str, set[str]] = {}
     for ln in lines:
         name, rec = parse_have_line(ln)
@@ -836,7 +837,7 @@ def waypoint_sets(lines: list[str]) -> dict[str, list[str]]:
 
 def cmd_waypoints(a: argparse.Namespace) -> int:
     args = [x for m in a.module for x in ("--module", lean_name(m))]
-    for name, ids in sorted(waypoint_sets(run_exe_lines(["--haves", *args], a.exe)).items()):
+    for name, ids in sorted(waypoint_sets(stream_exe_lines(["--haves", *args], a.exe)).items()):
         print(f"{name}\t{len(ids)}\t{','.join(ids)}")
     return 0
 
