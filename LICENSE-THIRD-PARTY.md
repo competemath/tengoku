@@ -202,6 +202,8 @@ and the standing top-up release has them next to the compiled parts. Releases pu
 
 When a library is registered, do all of this in the same pull request: if its licence is not Apache-2.0, add a row to
 section 2 with its copyright line (and its licence text to section 5 if it is not there yet); if its repository has a
-NOTICE file at the registered commit, reproduce it in [NOTICE](NOTICE). The `notices` check of the PR gate checks what
-each pull request adds; `python3 scripts/check_notices.py` checks the whole tree (add `--upstream` to read the NOTICE
-files on GitHub).
+NOTICE file at the registered commit, reproduce it in [NOTICE](NOTICE), unchanged, under a heading that names that
+commit; when the commit moves, take it again at the new one. The `notices` check of the PR gate checks what each pull
+request adds, including that every reproduction it adds or changes is the file's text at the commit it names;
+`python3 scripts/check_notices.py` checks the whole tree (add `--upstream` to read the NOTICE files on GitHub and
+compare every reproduction with them).

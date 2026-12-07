@@ -158,14 +158,28 @@ PY
 }
 NEW_MIT=https://github.com/selftest-owner/selftest-mit
 NEW_ROW="| MIT | [selftest-owner/selftest-mit]($NEW_MIT) | \`selftest-mit\` | Copyright (c) 2026 Selftest | none yet |"
-# a real public repository with a NOTICE file at this commit, registered as a new corpus
-NOTICED='{"repo": "https://github.com/jayyswan/hasse-minkowski", "commit": "47f0e9b5cba6e6354b882bc5856a11962ba61f4a", "roots": ["HasseMinkowski"]}'
-NOTICED_HEAD="https://github.com/jayyswan/hasse-minkowski, file NOTICE at commit 47f0e9b5cba6e6354b882bc5856a11962ba61f4a"
+# reproduce <owner/repo> <commit> <file> <registry key>: appends the upstream file as it is at <commit>, laid out as NOTICE lays a
+# reproduction out (the heading between separator lines, then the text)
+reproduce() {
+  local sep; sep=$(printf '=%.0s' $(seq 1 80))
+  { printf '\n%s\nNOTICE of %s (registry key %s)\nhttps://github.com/%s, file %s at commit %s\nReproduced unchanged.\n%s\n\n' "$sep" "$4" "$4" "$1" "$3" "$2" "$sep"
+    gh api -H "Accept: application/vnd.github.raw" "repos/$1/contents/$3?ref=$2"; } >> NOTICE
+}
+# a real public repository with a NOTICE file at this commit (and at the older one), registered as a new corpus
+NOTICED_AT=47f0e9b5cba6e6354b882bc5856a11962ba61f4a
+NOTICED_OLD=1c80826e9d8076872c32b4fc3945a52ad62291f8
+NOTICED="{\"repo\": \"https://github.com/jayyswan/hasse-minkowski\", \"commit\": \"$NOTICED_AT\", \"roots\": [\"HasseMinkowski\"]}"
+REG_NOTICED="reg 'licence:https://github.com/jayyswan/hasse-minkowski=Apache-2.0' 'corpus:selftest-noticed=$NOTICED'"
+ON_A_BRANCH='{"repo": "https://github.com/jayyswan/hasse-minkowski", "commit": "main", "roots": ["HasseMinkowski"]}'
 sc notices-mit-without-row fail notices yes gate "An MIT library registered with no copyright row in LICENSE-THIRD-PARTY.md section 2." "reg 'licence:$NEW_MIT=MIT'" 'selftest-mit'
 sc notices-mit-with-row pass - yes gate "The same registration with its copyright row." "reg 'licence:$NEW_MIT=MIT'; row '$NEW_ROW'" 'selftest-mit'
-sc notices-notice-missing fail notices yes gate "A new corpus whose repository has a NOTICE file at the pinned commit, not reproduced in NOTICE." "reg 'licence:https://github.com/jayyswan/hasse-minkowski=Apache-2.0' 'corpus:selftest-noticed=$NOTICED'" 'hasse-minkowski'
-sc notices-notice-reproduced pass - yes gate "The same corpus with its NOTICE file reproduced." "reg 'licence:https://github.com/jayyswan/hasse-minkowski=Apache-2.0' 'corpus:selftest-noticed=$NOTICED'; printf '\nNOTICE of hasse-minkowski (registry key selftest-noticed)\n%s\nReproduced unchanged.\n' '$NOTICED_HEAD' >> NOTICE" 'hasse-minkowski'
+sc notices-notice-missing fail notices yes gate "A new corpus whose repository has a NOTICE file at the pinned commit, not reproduced in NOTICE." "$REG_NOTICED" 'hasse-minkowski'
+sc notices-notice-reproduced pass - yes gate "The same corpus with its NOTICE file reproduced as it is at the pinned commit." "$REG_NOTICED; reproduce jayyswan/hasse-minkowski $NOTICED_AT NOTICE selftest-noticed" 'hasse-minkowski'
+sc notices-notice-old-commit fail notices yes gate "The same corpus with its NOTICE file reproduced as it was at an older commit (a pin moved, the reproduction did not)." "$REG_NOTICED; reproduce jayyswan/hasse-minkowski $NOTICED_OLD NOTICE selftest-noticed" 'hasse-minkowski'
+sc notices-notice-altered fail notices yes gate "The same corpus, its NOTICE file headed at the pinned commit with a line added to its text." "$REG_NOTICED; reproduce jayyswan/hasse-minkowski $NOTICED_AT NOTICE selftest-noticed; printf 'and one line more\n' >> NOTICE" 'hasse-minkowski'
+sc notices-corpus-on-a-branch fail notices yes gate "A new corpus pinned to a branch name, not a commit: reported, not skipped." "reg 'licence:https://github.com/jayyswan/hasse-minkowski=Apache-2.0' 'corpus:selftest-branch=$ON_A_BRANCH'" 'selftest-branch'
 sc notices-reproduction-removed fail notices yes gate "Takes lean-pool's NOTICE reproduction out while lean-pool is still registered." "sed -i '' -e '/^https:\/\/github.com\/Vilin97\/lean-pool, file NOTICE at commit/d' NOTICE" '^-https://github.com/Vilin97/lean-pool'
+sc notices-and-credits fail credits/credits,credits/notices yes gate "Fails credits and notices in one push: both are run, both reported." "reg 'licence:$NEW_MIT=MIT'; "'f=$(grep -rl "^Authors:" "$(seeded_logic)" | head -1); sed -i "" -e "/^Authors:/d" "$f"' '^-Authors:'
 sc clean-b pass - yes queue "Second clean record, different file." "mkdir -p $D; rec cleanB > $D/cleanB.jsonl"
 sc clean-c pass - yes queue "Third clean record." "mkdir -p $D; rec cleanC > $D/cleanC.jsonl"
 sc clean-d pass - yes queue "Fourth clean record." "mkdir -p $D; rec cleanD > $D/cleanD.jsonl"

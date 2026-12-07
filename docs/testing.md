@@ -323,7 +323,7 @@ lake build tengoku-axioms && lake env .lake/build/bin/tengoku-axioms --module Te
 ## 6. The scenario campaign (the tests of the tests)
 
 `scripts/ci/campaign/` opens real PRs against a sandbox copy of the repo and
-checks that every check decides what it should. `gate.sh` holds 78
+checks that every check decides what it should. `gate.sh` holds 82
 scenarios, each a one-line fixture with a precondition check (a fixture that
 produced no change, or whose diff lacks the expected text, is refused) and
 an expected failing job. `queue.sh` runs the merge-queue scenarios: every
