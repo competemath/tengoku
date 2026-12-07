@@ -102,7 +102,12 @@ jobs:
         run: |
           lake build tengoku-isnad 2>&1 | tail -1
           args=(); while read -r m; do args+=(--module "$m"); done < modules.txt
-          python3 scripts/isnad.py tag "${args[@]}" --write 2>&1 | tee tag.log | tail -5
+          # A runner lost mid-part leaves only this step's live log (2026-11-23/24 and 2026-12-07: three lost runners, no line of evidence; the log had only
+          # `tail -5`, which prints at the end, and a filter through Ubuntu's awk holds its input back too). So the tagger's own lines (each batch's start, with
+          # the memory it saw) go to the log as they come, and once a minute the runner's memory, swap, memory pressure and biggest processes go there directly.
+          python3 scripts/ci/runner_telemetry.py beat & beat=$!
+          trap 'kill "$beat" 2>/dev/null || true' EXIT
+          python3 scripts/isnad.py tag "${args[@]}" --write 2>&1 | tee tag.log
           if git diff --quiet -- Tengoku; then echo "nothing was tagged"; echo "branch=" >> "$GITHUB_OUTPUT"; exit 0; fi
           first=$(head -1 modules.txt)
           branch="isnad/tags-$(echo "$first" | sed -E 's/^Tengoku\.//; s/[^A-Za-z0-9]+/-/g' | cut -c1-60)"
@@ -120,6 +125,8 @@ jobs:
         run: |
           # the part's own modules, as the merge queue builds them; check-tags must find every tag right (no tag missing, stale or without a theorem)
           mods=(); while read -r m; do mods+=("$m"); done < modules.txt
+          python3 scripts/ci/runner_telemetry.py beat & beat=$!   # the runner, once a minute, in the live log (see "Tag the part")
+          trap 'kill "$beat" 2>/dev/null || true' EXIT
           lake build "${mods[@]}" 2>&1 | tail -3
           args=(); for m in "${mods[@]}"; do args+=(--module "$m"); done
           python3 scripts/isnad.py check-tags "${args[@]}" 2>&1 | tee check.log

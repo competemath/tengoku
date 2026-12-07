@@ -32,10 +32,14 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
+from collections.abc import Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "ci"))
+import _memgate  # noqa: E402  (memory-heavy processes start only when the runner has memory for them, scripts/ci/_memgate.py)
 from _git import module_stem  # noqa: E402  (the one rule for module names and files, scripts/ci/_git.py)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -76,9 +80,11 @@ def size_class(nodes: int) -> int:
 
 
 class Record:
-    """One line of `tengoku-isnad`: a theorem with its canonical strings."""
+    """One line of `tengoku-isnad`: a theorem, with the hashes of its canonical strings. The strings are hashed as the line is read and not kept: the canonical
+    form of a large elaborated statement runs to megabytes, and a sweep part that kept every one of them held them all in this process (2026-12-07, the 400-module
+    NavierStokesEuler part: this process grew to 14 GB, the runner filled its 40 GB of swap and was shut down)."""
 
-    FIELDS = ("name", "module", "kind", "hyps", "vars", "nodes", "canonical", "shape", "vocab")
+    __slots__ = ("name", "module", "kind", "hyps", "vars", "nodes", "id", "shape", "vocab")
 
     def __init__(self, line: str):
         parts = line.rstrip("\n").split("\t")
@@ -86,19 +92,9 @@ class Record:
             raise ValueError(f"not an isnad{VERSION} record: {line[:80]!r}")
         self.name, self.module, self.kind = parts[1], parts[2], parts[3]
         self.hyps, self.vars, self.nodes = int(parts[4]), int(parts[5]), int(parts[6])
-        self.canonical, self.shape_canonical, self.vocabulary = parts[7], parts[8], parts[9]
-
-    @property
-    def id(self) -> str:
-        return f"{self.kind}.{self.hyps}h{self.vars}v.s{size_class(self.nodes)}.{sha(self.canonical, 12)}"
-
-    @property
-    def shape(self) -> str:
-        return sha(self.shape_canonical, 8)
-
-    @property
-    def vocab(self) -> str:
-        return sha(self.vocabulary, 8)
+        self.id = f"{self.kind}.{self.hyps}h{self.vars}v.s{size_class(self.nodes)}.{sha(parts[7], 12)}"
+        self.shape = sha(parts[8], 8)
+        self.vocab = sha(parts[9], 8)
 
 
 def split_tag(line: str) -> dict[str, str]:
@@ -197,8 +193,14 @@ def explain_tag(line: str) -> str:
     )
 
 
-def run_exe_lines(args: list[str], exe: str | None = None, cwd: Path = ROOT, extra_path: Path | None = None) -> list[str]:
-    """The output lines of `tengoku-isnad`; `extra_path` is a directory of compiled modules that its imports may name (added to the tree's LEAN_PATH)."""
+OUTPUT = threading.local()  # what the calls of this thread read from `tengoku-isnad`: `bytes`, and `longest` (one line); a batch prints them when it ends (see facts)
+
+
+def stream_exe_lines(args: list[str], exe: str | None = None, cwd: Path = ROOT, extra_path: Path | None = None) -> Iterator[str]:
+    """The non-empty output lines of `tengoku-isnad`, one at a time as it writes them; `extra_path` is a directory of compiled modules that its imports may name
+    (added to the tree's LEAN_PATH). The output is never held whole: a batch of large statements writes gigabytes (12.3 GB from one batch of 25 NavierStokesEuler
+    modules on 2026-12-07, its longest line 611 MB), and holding it (then its text, then its lines) is what filled the runner (see Record). One line is held at a
+    time, so the longest line bounds what this process needs (2.7 GB at most on that run). A line ends at a newline only."""
     cmd = ["lake", "env", exe or EXE, *args]
     if extra_path is not None:
         cmd = [
@@ -212,18 +214,36 @@ def run_exe_lines(args: list[str], exe: str | None = None, cwd: Path = ROOT, ext
             exe or EXE,
             *args,
         ]
-    r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
-    if r.returncode not in (0, 1) or (r.returncode == 1 and not r.stdout):
-        sys.exit(f"{' '.join(cmd)}: {r.stderr.strip()[-400:] or r.stdout.strip()[-400:]}\n(build it first: lake build tengoku-isnad)")
-    return [ln for ln in r.stdout.splitlines() if ln.strip()]
+    wrote, last = False, ""
+    with tempfile.TemporaryFile() as err:  # a file, not a pipe: a full stderr pipe would stop the program while this reads its stdout
+        with subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=err) as p:
+            assert p.stdout is not None
+            for raw in p.stdout:  # bytes, split at b"\n" only
+                OUTPUT.bytes = getattr(OUTPUT, "bytes", 0) + len(raw)
+                OUTPUT.longest = max(getattr(OUTPUT, "longest", 0), len(raw))
+                ln = raw.decode("utf-8").rstrip("\r\n")
+                if ln.strip():
+                    wrote, last = True, ln[-400:]
+                    yield ln
+            rc = p.wait()
+        if rc not in (0, 1) or (rc == 1 and not wrote):
+            err.seek(0)
+            said = err.read().decode("utf-8", "replace").strip()[-400:]
+            sys.exit(f"{' '.join(cmd)}: {said or last.strip()}\n(build it first: lake build tengoku-isnad)")
+
+
+def run_exe_lines(args: list[str], exe: str | None = None, cwd: Path = ROOT, extra_path: Path | None = None) -> list[str]:
+    """The non-empty output lines of `tengoku-isnad` (see stream_exe_lines)."""
+    return list(stream_exe_lines(args, exe, cwd, extra_path))
 
 
 def run_exe(args: list[str], exe: str | None = None, cwd: Path = ROOT, extra_path: Path | None = None) -> list[Record]:
-    return [Record(ln) for ln in run_exe_lines(args, exe, cwd, extra_path)]
+    """The records `tengoku-isnad` writes, each made as its line arrives: only the hashes stay (see Record)."""
+    return [Record(ln) for ln in stream_exe_lines(args, exe, cwd, extra_path)]
 
 
 BATCH = 25  # modules per `tengoku-isnad` process (see facts)
-JOBS = 3  # batches of one part run at a time (see facts)
+JOBS = 3  # batches of one part run at a time at most, while the runner has memory for them (see facts)
 
 
 ARGUMENT = re.compile(
@@ -250,8 +270,10 @@ def facts(
     directory `A/B/` (derived-alg-geo-lean part 2, 3 Nov 2026: `CentralCharge/Exponential.lean` beside four modules in `Exponential/`) makes the batch that lists `A.B`
     report the theorems of `A.B.C` as well as the batch that lists `A.B.C`: each of them came twice, was skipped as "the same name for two theorems of the module", and the
     module came out untagged and refused. With `exact`, a batch keeps only the theorems of the modules it lists: every theorem comes from one batch, the one that lists its module.
-    The batches are independent processes (each imports only its own modules' environment), so `jobs` of them run at a time: on a 4-core hosted runner the 214 modules of a part
-    took 18 minutes one batch after the other. What comes back is in the order of the batches whatever the order they finish in, so a run with `jobs` is the run without it."""
+    The batches are independent processes (each imports only its own modules' environment), so up to `jobs` of them run at a time: on a 4-core hosted runner the 214 modules of a
+    part took 18 minutes one batch after the other. A batch starts beside others only when the runner has memory for it (scripts/ci/_memgate.py), and each start is
+    printed to stderr with the memory it saw, and each end with its time and the size of its output: a runner that is lost leaves that much in the live log. What comes
+    back is in the order of the batches whatever the order they finish in, so a run with `jobs` is the run without it."""
     modules = [lean_name(m) for m in modules]
     names = [lean_name(n) for n in names]
     size = batch if batch > 0 else max(len(modules), 1)
@@ -269,8 +291,24 @@ def facts(
 
     parts = [modules[i : i + size] for i in range(0, len(modules), size)]
     if jobs > 1 and len(parts) > 1:
+        gate = _memgate.Gate(jobs)
+
+        def gated(item: tuple[int, list[str]]) -> tuple[list[Record], list[str]]:
+            i, part = item
+            label = f"isnad: batch {i + 1}/{len(parts)} ({len(part)} modules)"
+            with gate.slot(label):
+                OUTPUT.bytes = OUTPUT.longest = 0
+                start = time.monotonic()
+                got = one(part)
+                print(
+                    f"{label} ends after {time.monotonic() - start:.0f} s: {len(got[0])} records, {OUTPUT.bytes / 2**20:.1f} MB of output, the longest line {OUTPUT.longest / 2**20:.1f} MB",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                return got
+
         with ThreadPoolExecutor(max_workers=min(jobs, len(parts))) as pool:
-            done = list(pool.map(one, parts))  # in the order of `parts`; a batch that stops the run raises here
+            done = list(pool.map(gated, enumerate(parts)))  # in the order of `parts`; a batch that stops the run raises here
     else:
         done = [one(part) for part in parts]
     for got, lines in done:
@@ -788,8 +826,9 @@ def parse_have_line(line: str) -> tuple[str, Record]:
     return rec.name, rec
 
 
-def waypoint_sets(lines: list[str]) -> dict[str, list[str]]:
-    """theorem -> sorted distinct ids of the statements of its `have`s (a theorem without `have`s is not listed by the Lean side; callers treat it as empty)"""
+def waypoint_sets(lines: Iterable[str]) -> dict[str, list[str]]:
+    """theorem -> sorted distinct ids of the statements of its `have`s (a theorem without `have`s is not listed by the Lean side; callers treat it as empty). A
+    `have` line carries canonical strings as a record does, so the lines are taken as they come and only the ids kept (see Record)."""
     out: dict[str, set[str]] = {}
     for ln in lines:
         name, rec = parse_have_line(ln)
@@ -799,7 +838,7 @@ def waypoint_sets(lines: list[str]) -> dict[str, list[str]]:
 
 def cmd_waypoints(a: argparse.Namespace) -> int:
     args = [x for m in a.module for x in ("--module", lean_name(m))]
-    for name, ids in sorted(waypoint_sets(run_exe_lines(["--haves", *args], a.exe)).items()):
+    for name, ids in sorted(waypoint_sets(stream_exe_lines(["--haves", *args], a.exe)).items()):
         print(f"{name}\t{len(ids)}\t{','.join(ids)}")
     return 0
 

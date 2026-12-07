@@ -79,6 +79,46 @@ class Command(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("2 samples over", r.stdout)
 
+    def test_beat_prints_one_line_per_sample_to_the_steps_log(self):
+        """started in the background inside a long step: its lines go straight to the live log, all that is left of a lost runner (isnad sweep, 2026-12-07)"""
+        with tempfile.TemporaryDirectory() as d:
+            r = run("beat", "--max", "2", cwd=d, env={"BEAT_INTERVAL": "0.05"})
+            self.assertEqual(r.returncode, 0, r.stderr)
+            lines = r.stdout.splitlines()
+            self.assertEqual(len(lines), 2, r.stdout)
+            self.assertTrue(all(ln.startswith("runner ") and "GB of disk free" in ln for ln in lines), lines)
+            self.assertFalse((Path(d) / "telemetry.jsonl").exists())  # it writes no file
+
+    def test_a_beat_line_has_memory_swap_pressure_disk_and_the_biggest(self):
+        s = {
+            "t": 0,
+            "disk_free_gb": 40.5,
+            "mem_avail_mb": 812,
+            "swap_used_mb": 9000,
+            "mem_some_avg10": 63.2,
+            "mem_full_avg10": 41.0,
+            "top": ["lean=7000", "lean=4000"],
+        }
+        self.assertEqual(
+            rt.beat_line(s),
+            "runner 00:00:00: 812 MB available, 9000 MB of swap in use, memory pressure 63.2% some / 41.0% full (10 s), 40.5 GB of disk free; biggest: lean=7000, lean=4000",
+        )
+        self.assertIn("? MB available", rt.beat_line({"t": 0, "disk_free_gb": 1.0, "top": []}))
+
+    def test_memory_pressure_is_read_from_the_kernel(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d, "memory")
+            f.write_text("some avg10=12.50 avg60=3.00 avg300=1.00 total=123\nfull avg10=4.25 avg60=1.00 avg300=0.50 total=45\n")
+            saved, rt.PSI = rt.PSI, f
+            try:
+                self.assertEqual(rt.pressure(), {"mem_some_avg10": 12.5, "mem_full_avg10": 4.25})
+                rt.PSI = Path(d, "none")
+                self.assertEqual(rt.pressure(), {})
+            finally:
+                rt.PSI = saved
+        r = rt.summarize([{**row(0, 10, 50, mem=(1, 2, 3)), "mem_some_avg10": 30.0, "mem_full_avg10": 9.5}], [])
+        self.assertIn("memory pressure: at most 30.0% some, 9.5% full", r)
+
     def test_summary_without_a_log_succeeds(self):
         with tempfile.TemporaryDirectory() as d:
             r = run("summary", cwd=d)
@@ -86,7 +126,7 @@ class Command(unittest.TestCase):
 
     def test_no_command_takes_a_path(self):
         with tempfile.TemporaryDirectory() as d:
-            for args in (["summary", "x.jsonl"], ["watch", "--out", "x"], ["watch", "x"]):
+            for args in (["summary", "x.jsonl"], ["watch", "--out", "x"], ["watch", "x"], ["beat", "x"]):
                 r = run(*args, cwd=d)
                 self.assertEqual(r.returncode, 2, (args, r.stderr))
                 self.assertIn("usage:", r.stderr)

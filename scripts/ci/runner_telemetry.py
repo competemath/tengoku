@@ -6,7 +6,12 @@ cause had to be found by running probe jobs. This leaves the evidence behind in 
 telemetry.jsonl in the working directory, and a short summary for the job's page.
 
   runner_telemetry.py watch [--max N]   append a sample per interval until killed (or N samples)
+  runner_telemetry.py beat [--max N]    print one line per minute (BEAT_INTERVAL) to stdout: started in the background INSIDE a long step, its lines go
+                                        straight to that step's live log, which is all that is left when the runner itself is lost (the steps after it never run)
   runner_telemetry.py summary           print the summary of telemetry.jsonl as markdown; never fails (no samples: says so)
+
+Memory pressure (/proc/pressure/memory, the share of the last 10 s in which some or all tasks waited for memory) tells a runner that is thrashing from one that
+is only full: Lean maps .olean files, so a busy runner can show memory "available" in the page cache while every task waits to read it back.
 
 No command takes a path: the file is the working directory's telemetry.jsonl.
 """
@@ -43,6 +48,23 @@ def meminfo() -> dict[str, int]:
     }
 
 
+PSI = Path("/proc/pressure/memory")
+
+
+def pressure() -> dict[str, float]:
+    """memory pressure over the last 10 s in %, `some` and `full` (empty where the kernel does not say)"""
+    try:
+        text = PSI.read_text(encoding="utf-8")
+    except OSError:
+        return {}
+    out = {}
+    for kind in ("some", "full"):
+        m = re.search(rf"^{kind} avg10=([\d.]+)", text, re.M)
+        if m:
+            out[f"mem_{kind}_avg10"] = float(m.group(1))
+    return out
+
+
 def top_processes(n: int = 3) -> list[str]:
     """The n biggest processes by resident memory, as 'name=MB'."""
     r = subprocess.run(["ps", "-eo", "rss,comm"], capture_output=True, text=True, check=False)
@@ -61,8 +83,28 @@ def sample() -> dict:
         "disk_used_gb": round((d.total - d.free) / GB, 1),
         "disk_free_gb": round(d.free / GB, 1),
         **meminfo(),
+        **pressure(),
         "top": top_processes(),
     }
+
+
+def beat_line(s: dict) -> str:
+    """one sample as one line of a step's log"""
+    when = time.strftime("%H:%M:%S", time.gmtime(s["t"]))
+    some, full = s.get("mem_some_avg10", "?"), s.get("mem_full_avg10", "?")
+    return (
+        f"runner {when}: {s.get('mem_avail_mb', '?')} MB available, {s.get('swap_used_mb', '?')} MB of swap in use, "
+        f"memory pressure {some}% some / {full}% full (10 s), {s['disk_free_gb']} GB of disk free; biggest: {', '.join(s['top']) or '?'}"
+    )
+
+
+def beat(interval: float, limit: int | None) -> None:
+    n = 0
+    while limit is None or n < limit:
+        print(beat_line(sample()), flush=True)
+        n += 1
+        if limit is None or n < limit:
+            time.sleep(interval)
 
 
 def oom_lines() -> list[str]:
@@ -105,6 +147,10 @@ def summarize(rows: list[dict], oom: list[str]) -> str:
         out.append(
             f"- memory: the most used was {max(r['mem_used_mb'] for r in have)} MB, the least available {min(r['mem_avail_mb'] for r in have)} MB, swap at most {max(r['swap_used_mb'] for r in have)} MB"
         )
+    if any("mem_some_avg10" in r for r in rows):
+        out.append(
+            f"- memory pressure: at most {max(r.get('mem_some_avg10', 0.0) for r in rows)}% some, {max(r.get('mem_full_avg10', 0.0) for r in rows)}% full (10 s)"
+        )
     out.append(f"- out-of-memory kills in the kernel log: {len(oom)}")
     out.extend(f"  - `{ln[:200]}`" for ln in oom[:3])
     return "\n".join(out) + "\n"
@@ -128,10 +174,14 @@ def main(argv: list[str] | None = None) -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     w = sub.add_parser("watch")
     w.add_argument("--max", type=int, default=None, help="stop after this many samples")
+    b = sub.add_parser("beat")
+    b.add_argument("--max", type=int, default=None, help="stop after this many lines")
     sub.add_parser("summary")
     a = ap.parse_args(argv)
     if a.cmd == "watch":
         watch(float(os.environ.get("TELEMETRY_INTERVAL") or 20), a.max)
+    elif a.cmd == "beat":
+        beat(float(os.environ.get("BEAT_INTERVAL") or 60), a.max)
     else:
         sys.stdout.write(summarize(read_rows(), oom_lines()))
 

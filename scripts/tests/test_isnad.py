@@ -264,6 +264,105 @@ class Commands(unittest.TestCase):
         self.assertIn("the recipe or the toolchain changed", r.stdout)
 
 
+class ReadingTheProgram(unittest.TestCase):
+    """How the output of `tengoku-isnad` is read, against a stand-in program behind a fake `lake`. 2026-12-07 (run 47828349201, the 400-module NavierStokesEuler
+    part): this process held each batch's whole output, then its text, then its lines, and every record kept its canonical strings; it grew to 14 GB and the runner
+    filled its 40 GB of swap and was shut down."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        lake = self.dir / "lake"
+        lake.write_text('#!/bin/sh\nshift\nexec "$@"\n')  # `lake env <exe> args`
+        lake.chmod(lake.stat().st_mode | stat.S_IEXEC)
+        self.path = mock.patch.dict(os.environ, {"PATH": f"{self.dir}:{os.environ['PATH']}"})
+        self.path.start()
+
+    def tearDown(self):
+        self.path.stop()
+        self.tmp.cleanup()
+
+    def program(self, body: str) -> str:
+        """a stand-in for tengoku-isnad: Python, with `out` its binary stdout"""
+        exe = self.dir / "fake-isnad"
+        exe.write_text(f"#!{sys.executable}\nimport sys\nout = sys.stdout.buffer\n{body}\n")
+        exe.chmod(exe.stat().st_mode | stat.S_IEXEC)
+        return str(exe)
+
+    def call(self, fn, *args, **kw):
+        """fn(*args, **kw) in a thread of its own, failing rather than hanging if reading the program blocks (a daemon: a stuck one does not hold the tests open)"""
+        got: dict = {}
+
+        def run():
+            try:
+                got["value"] = fn(*args, **kw)
+            except BaseException as e:  # noqa: BLE001  (SystemExit too: re-raised below, in the test's thread)
+                got["error"] = e
+
+        t = threading.Thread(target=run, daemon=True)
+        t.start()
+        t.join(timeout=60)
+        self.assertFalse(t.is_alive(), "reading the program blocked")
+        if "error" in got:
+            raise got["error"]
+        return got["value"]
+
+    def test_a_record_keeps_only_the_hashes_of_its_strings(self):
+        r = isnad.Record(ADD_COMM_LINE)
+        self.assertFalse(hasattr(r, "__dict__"))  # __slots__: nothing else can be kept on it
+        self.assertEqual(set(r.__slots__), {"name", "module", "kind", "hyps", "vars", "nodes", "id", "shape", "vocab"})
+        self.assertEqual((r.id, r.shape, r.vocab), ("eq.0h2v.s4.05598c1b76c4", "900bc7c0", "fc0e7020"))
+
+    def test_a_large_output_is_never_held_whole(self):
+        n, canon = 80, "ℝ" * 500_000  # 1.5 MB a line in UTF-8; 120 MB in all
+        exe = self.program(
+            f"line = '\\t'.join(['isnad1', 'T.t', 'M', 'thm', '0', '0', '1000000', {canon!r}, 's', 'v']) + '\\n'\n"
+            f"for i in range({n}):\n    out.write(line.replace('T.t', f'T.t{{i}}', 1).encode())"
+        )
+        import tracemalloc
+
+        tracemalloc.start()
+        try:
+            recs = self.call(isnad.run_exe, ["--module", "M"], exe)
+            _, peak = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
+        self.assertEqual([r.name for r in recs], [f"T.t{i}" for i in range(n)])
+        self.assertEqual(recs[0].id, f"thm.0h0v.s19.{isnad.sha(canon, 12)}")
+        # holding the output whole needs over 280 MB here (the bytes, their text, its lines); reading it a line at a time, a few lines' worth
+        self.assertLess(peak, 32 * 2**20, f"{peak / 2**20:.0f} MB at the peak")
+
+    def test_what_was_read_is_counted_for_the_batch_line(self):
+        exe = self.program("out.write(b'a\\n' + b'b' * 999 + b'\\n')")
+
+        def counted():
+            isnad.OUTPUT.bytes = isnad.OUTPUT.longest = 0  # per thread: each batch runs in its own
+            return isnad.run_exe_lines(["--ranges"], exe), isnad.OUTPUT.bytes, isnad.OUTPUT.longest
+
+        self.assertEqual(self.call(counted), (["a", "b" * 999], 1002, 1000))
+
+    def test_a_line_ends_at_a_newline_only(self):
+        # a form feed or a line separator inside a statement's string is part of its record (splitlines() would have cut the record in two and refused it)
+        canon = 'x\x0c"\u2028"y'
+        exe = self.program(
+            f"out.write(('\\t'.join(['isnad1', 'A.t', 'M', 'thm', '0', '0', '3', {canon!r}, 's', 'v']) + '\\r\\n\\n').encode())"
+        )
+        recs = self.call(isnad.run_exe, ["--module", "M"], exe)
+        self.assertEqual([(r.name, r.id) for r in recs], [("A.t", f"thm.0h0v.s1.{isnad.sha(canon, 12)}")])
+
+    def test_a_failing_program_stops_the_run_with_its_own_words(self):
+        exe = self.program("sys.stderr.write('x' * 2_000_000 + 'error: unknown module M\\n'); sys.exit(2)")  # more than a pipe holds
+        with self.assertRaises(SystemExit) as c:
+            self.call(isnad.run_exe_lines, ["--module", "M"], exe)
+        self.assertIn("error: unknown module M", str(c.exception))
+        self.assertIn("build it first", str(c.exception))
+        exe = self.program("sys.exit(1)")  # 1 with nothing written is a failure too
+        with self.assertRaises(SystemExit):
+            self.call(isnad.run_exe_lines, ["--module", "M"], exe)
+        exe = self.program(f"out.write({ADD_COMM_LINE!r}.encode() + b'\\n'); sys.stderr.write('a module had errors'); sys.exit(1)")
+        self.assertEqual([r.id for r in self.call(isnad.run_exe, ["--module", "M"], exe)], ["eq.0h2v.s4.05598c1b76c4"])
+
+
 class CiJob(unittest.TestCase):
     """The pr-tests job `isnad` runs only when a file of the recipe changes: the list must cover every file the job depends on, the workflow file included
     (CodeRabbit, 2026-10-05: a later PR that changed only the job's steps would have set run=no and never run them)."""
@@ -601,10 +700,12 @@ class BatchesInParallel(unittest.TestCase):
 
     MODULES = [f"Tengoku.Lib.M{i}" for i in range(10)]
 
-    def facts_with(self, jobs, batch=2, delays=None, boom=None, exact=False):
-        """`facts` over ten modules in batches of `batch`, through stand-ins for the two `tengoku-isnad` calls; returns (records, ranges, most processes at once, calls)."""
+    def facts_with(self, jobs, batch=2, delays=None, boom=None, exact=False, avail=None, stagger=0.0, err=None):
+        """`facts` over ten modules in batches of `batch`, through stand-ins for the two `tengoku-isnad` calls and for the runner's memory (`avail` MB available,
+        None: unknown); returns (records, ranges, most processes at once, calls). The start times of the calls are in self.starts."""
         lock = threading.Lock()
         state = {"now": 0, "most": 0, "calls": 0}
+        self.starts = []
         delays = delays or {}
 
         def call(args):
@@ -613,6 +714,7 @@ class BatchesInParallel(unittest.TestCase):
                 state["now"] += 1
                 state["calls"] += 1
                 state["most"] = max(state["most"], state["now"])
+                self.starts.append(time.monotonic())
             try:
                 time.sleep(delays.get(mods[0], 0))
                 if boom == mods[0]:
@@ -628,7 +730,16 @@ class BatchesInParallel(unittest.TestCase):
         def fake_lines(args, exe=None, **_):
             return ["\t".join(["isnad1-range", "t", m, "1:0", "2:0", "1:8", "1:10"]) for m in call(args[1:])]
 
-        with mock.patch.object(isnad, "run_exe", fake_exe), mock.patch.object(isnad, "run_exe_lines", fake_lines):
+        with (
+            mock.patch.object(isnad, "run_exe", fake_exe),
+            mock.patch.object(isnad, "run_exe_lines", fake_lines),
+            mock.patch.object(isnad._memgate, "mem_available_mb", lambda: avail),
+            mock.patch.object(isnad._memgate, "swap_used_mb", lambda: None),
+            mock.patch.object(isnad._memgate, "pressure", lambda: None),
+            mock.patch.object(isnad._memgate, "STAGGER", stagger),
+            mock.patch.object(isnad._memgate, "POLL", 0.01),
+            contextlib.redirect_stderr(err or io.StringIO()),
+        ):
             recs, ranges = isnad.facts(self.MODULES, [], None, batch, exact=exact, jobs=jobs)
         return [(r.module, r.name) for r in recs], ranges, state["most"], state["calls"]
 
@@ -657,6 +768,52 @@ class BatchesInParallel(unittest.TestCase):
 
     def test_one_batch_is_one_process_pair_whatever_jobs_says(self):
         self.assertEqual(self.facts_with(8, batch=100)[2:], (1, 2))
+
+    def test_a_batch_starts_beside_others_only_while_the_runner_has_memory_for_it(self):
+        """2026-11-23/24: two sweep runs lost the runner with three batches of NavierStokesEuler at once"""
+        delays = {m: 0.05 for m in self.MODULES}
+        serial = self.facts_with(1)
+        for avail, most in ((isnad._memgate.FLOOR_MB - 1, 1), (isnad._memgate.FLOOR_MB, 3), (None, 3)):
+            got = self.facts_with(3, delays=delays, avail=avail)
+            self.assertEqual(got[2], most, avail)  # short of memory: one at a time, and never none at all
+            self.assertEqual(got[:2], serial[:2], avail)  # the same result whatever ran together
+
+    def test_the_memory_is_read_only_after_the_last_batch_had_time_to_load(self):
+        delays = {m: 0.3 for m in self.MODULES}
+        self.facts_with(3, delays=delays, stagger=0.1)
+        firsts = self.starts[::2][:3]  # each batch makes two calls one after the other; the first call of the first three batches
+        gaps = [b - a for a, b in zip(firsts, firsts[1:])]
+        self.assertTrue(all(g >= 0.09 for g in gaps), gaps)
+
+    def test_each_start_is_printed_with_the_memory_it_saw(self):
+        err = io.StringIO()
+        self.facts_with(3, avail=9000, err=err)
+        lines = [ln for ln in err.getvalue().splitlines() if ln.startswith("isnad: batch ")]
+        starts = [ln for ln in lines if " starts " in ln]
+        self.assertEqual(len(starts), 5, err.getvalue())
+        self.assertTrue(all("9000 MB available" in ln for ln in starts), starts)
+        self.assertIn("isnad: batch 1/5 (2 modules) starts (1 running", err.getvalue())
+        ends = [ln for ln in lines if " ends after " in ln]
+        self.assertEqual(len(ends), 5, err.getvalue())  # and each end, with how much the program wrote (stand-ins here, so nothing)
+        self.assertRegex(
+            ends[0], r"^isnad: batch \d/5 \(\d modules\) ends after \d+ s: \d records, 0\.0 MB of output, the longest line 0\.0 MB$"
+        )
+
+    def test_the_sweep_leaves_evidence_in_the_live_log_while_it_runs(self):
+        """a lost runner leaves only the live log: `tail -5` and Ubuntu's awk (mawk buffers its input) both held the lines back (2026-12-07, run 47811448722)"""
+        import yaml
+
+        wf = yaml.safe_load((Path(__file__).resolve().parents[2] / ".github" / "workflows" / "isnad-tag.yml").read_text(encoding="utf-8"))
+        steps = {st.get("name"): st.get("run", "") for job in wf["jobs"].values() for st in job.get("steps", [])}
+        for name, cmd, log in (
+            ("Tag the part", "isnad.py tag ", "tag.log"),
+            ("Build the tagged modules and recompute every tag from the build", "isnad.py check-tags ", "check.log"),
+        ):
+            run = steps[name]
+            line = next(ln for ln in run.splitlines() if cmd in ln)
+            self.assertTrue(line.rstrip().endswith(f"| tee {log}"), line)  # every line as it comes: nothing after tee holds it back
+            self.assertLess(run.index("runner_telemetry.py beat &"), run.index(cmd), name)  # the heartbeat starts before the work
+            self.assertIn('trap \'kill "$beat"', run)
 
 
 class Waypoints(unittest.TestCase):
@@ -730,7 +887,9 @@ class Waypoints(unittest.TestCase):
         out = io.StringIO()
         args = mock.Mock(module=["M"], exe=None)
         with (
-            mock.patch.object(isnad, "run_exe_lines", lambda a, exe=None: [self.have_line("A.t")]),
+            mock.patch.object(
+                isnad, "stream_exe_lines", lambda a, exe=None: iter([self.have_line("A.t")])
+            ),  # taken as they come, never as a list
             contextlib.redirect_stdout(out),
         ):
             self.assertEqual(isnad.cmd_waypoints(args), 0)
