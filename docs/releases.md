@@ -87,3 +87,5 @@ It promises that the files are exactly what the release workflow produced from t
 the cache was compiled from that commit by the nightly build, and that the bill of materials lists what the tree
 was made from. The commit itself passed every gate on its way to `main`. The nightly build and the independent
 check (`.github/workflows/independent-check.yml`) compile and re-check the tree.
+
+What a version promises over time (what stays, what may change, Lean versions) is in [stability](stability.md).
