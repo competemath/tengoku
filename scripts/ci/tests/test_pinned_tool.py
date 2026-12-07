@@ -81,6 +81,12 @@ class Fetch(unittest.TestCase):
         self.assertIn(self.sum, r.stderr)  # what it got, so a deliberate bump can be checked by hand
         self.assertFalse((self.out / "tool").exists())
 
+    def test_a_binary_that_is_not_the_version_its_pin_says_is_refused(self):
+        r = self.run_with(self.line().replace("tool  1.0", "tool  2.0"), "tool")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("the pin says 2.0, the binary says: tool version 1.0", r.stderr)
+        self.assertFalse((self.out / "tool").exists())
+
     def test_a_tool_without_a_single_pin_is_refused(self):
         self.assertEqual(self.run_with(self.line(), "other").returncode, 2)
         self.assertEqual(self.run_with(self.line() + self.line(), "tool").returncode, 2)  # two lines for one tool: which one?
