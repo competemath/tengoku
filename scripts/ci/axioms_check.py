@@ -3,10 +3,11 @@
 
   axioms_check.py MODULE...      from the repository root, after `lake build tengoku-axioms`
 
-Each run of tengoku-axioms imports the whole tree (about a minute), so the modules go in as few runs as possible:
+Each run of tengoku-axioms imports the whole tree (about a minute in October 2026; 6.5 minutes and 11 GB on 2026-12-07, reading 36 GB of .olean
+files on a 16 GB runner), so the modules go in as few runs as possible:
 first all of them in one. Candidates are generated one file at a time, so two can declare the same thing (a file's
 module and the Deps module another file's records carry) and cannot be imported together. A run that fails that
-way is split in half and each half is checked, up to AXIOMS_JOBS runs at a time, until every part imports: a few
+way is split in half and each half is checked, up to AXIOMS_JOBS runs at a time (a second one only while the runner has memory for it), until every part imports: a few
 clashes cost a few extra runs, not one run per module (which took 45 minutes on a staging group and made the queue
 time out). A module that cannot be imported even alone, or a declaration with a non-standard axiom, fails the check.
 Every run's output is printed (the workflow appends it to build.log, which the ejection comment reads).
@@ -29,24 +30,29 @@ import sys
 import threading
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _memgate  # noqa: E402
+
 CLASH = "environment already contains"
 TOOL = shlex.split(os.environ.get("AXIOMS_TOOL", "lake env .lake/build/bin/tengoku-axioms"))
 JOBS = max(1, int(os.environ.get("AXIOMS_JOBS", "3")))
 RUN_TIMEOUT = int(
     os.environ.get("AXIOMS_RUN_TIMEOUT", "1200")
-)  # one run takes about a minute; a stuck one must not hold the queue  # each run holds the tree in memory; the runner has 16 GB
+)  # one run took 6.5 minutes on 2026-12-07 (it grows with the tree); a stuck one must not hold the queue. Each run holds the tree in memory (11 GB); the runner has 16 GB
 
 IMPORT_RE = re.compile(r"^\s*(?:(?:public|private|meta)\s+)*import\s+(\S+)", re.M)
 ROOT = Path(os.environ.get("TENGOKU_CI_ROOT", "."))
 
-slots = threading.Semaphore(JOBS)
+slots = _memgate.Gate(
+    JOBS
+)  # each run imports the whole tree: a second one starts only when the runner has memory for it (scripts/ci/_memgate.py)
 lock = threading.Lock()
 runs = 0
 
 
 def run(mods: list[str]) -> tuple[int, str]:
     global runs
-    with slots:
+    with slots.slot(f"axioms: a run of {len(mods)} module(s)"):
         # its own process group: `lake env` starts the checker as a child, and a timeout must stop both (killing only
         # lake leaves the checker running, holding the pipes and the runner's memory)
         p = subprocess.Popen(

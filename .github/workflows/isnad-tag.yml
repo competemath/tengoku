@@ -102,7 +102,9 @@ jobs:
         run: |
           lake build tengoku-isnad 2>&1 | tail -1
           args=(); while read -r m; do args+=(--module "$m"); done < modules.txt
-          python3 scripts/isnad.py tag "${args[@]}" --write 2>&1 | tee tag.log | tail -5
+          # the live log gets each batch's start (with the runner's memory) as it happens and the last five lines at the end: a runner that is lost mid-part
+          # leaves how far it got and what memory it had (2026-11-23/24: two lost runners and no line of evidence, since `tail` prints only at the end)
+          python3 scripts/isnad.py tag "${args[@]}" --write 2>&1 | tee tag.log | awk '/^isnad: batch / { print; fflush(); next } { last[++n % 5] = $0 } END { for (i = n - 4; i <= n; i++) if (i > 0) print last[i % 5] }'
           if git diff --quiet -- Tengoku; then echo "nothing was tagged"; echo "branch=" >> "$GITHUB_OUTPUT"; exit 0; fi
           first=$(head -1 modules.txt)
           branch="isnad/tags-$(echo "$first" | sed -E 's/^Tengoku\.//; s/[^A-Za-z0-9]+/-/g' | cut -c1-60)"

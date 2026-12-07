@@ -7,6 +7,7 @@ import importlib.util
 import io
 import os
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -601,10 +602,12 @@ class BatchesInParallel(unittest.TestCase):
 
     MODULES = [f"Tengoku.Lib.M{i}" for i in range(10)]
 
-    def facts_with(self, jobs, batch=2, delays=None, boom=None, exact=False):
-        """`facts` over ten modules in batches of `batch`, through stand-ins for the two `tengoku-isnad` calls; returns (records, ranges, most processes at once, calls)."""
+    def facts_with(self, jobs, batch=2, delays=None, boom=None, exact=False, avail=None, stagger=0.0, err=None):
+        """`facts` over ten modules in batches of `batch`, through stand-ins for the two `tengoku-isnad` calls and for the runner's memory (`avail` MB available,
+        None: unknown); returns (records, ranges, most processes at once, calls). The start times of the calls are in self.starts."""
         lock = threading.Lock()
         state = {"now": 0, "most": 0, "calls": 0}
+        self.starts = []
         delays = delays or {}
 
         def call(args):
@@ -613,6 +616,7 @@ class BatchesInParallel(unittest.TestCase):
                 state["now"] += 1
                 state["calls"] += 1
                 state["most"] = max(state["most"], state["now"])
+                self.starts.append(time.monotonic())
             try:
                 time.sleep(delays.get(mods[0], 0))
                 if boom == mods[0]:
@@ -628,7 +632,15 @@ class BatchesInParallel(unittest.TestCase):
         def fake_lines(args, exe=None, **_):
             return ["\t".join(["isnad1-range", "t", m, "1:0", "2:0", "1:8", "1:10"]) for m in call(args[1:])]
 
-        with mock.patch.object(isnad, "run_exe", fake_exe), mock.patch.object(isnad, "run_exe_lines", fake_lines):
+        with (
+            mock.patch.object(isnad, "run_exe", fake_exe),
+            mock.patch.object(isnad, "run_exe_lines", fake_lines),
+            mock.patch.object(isnad._memgate, "mem_available_mb", lambda: avail),
+            mock.patch.object(isnad._memgate, "swap_used_mb", lambda: None),
+            mock.patch.object(isnad._memgate, "STAGGER", stagger),
+            mock.patch.object(isnad._memgate, "POLL", 0.01),
+            contextlib.redirect_stderr(err or io.StringIO()),
+        ):
             recs, ranges = isnad.facts(self.MODULES, [], None, batch, exact=exact, jobs=jobs)
         return [(r.module, r.name) for r in recs], ranges, state["most"], state["calls"]
 
@@ -657,6 +669,41 @@ class BatchesInParallel(unittest.TestCase):
 
     def test_one_batch_is_one_process_pair_whatever_jobs_says(self):
         self.assertEqual(self.facts_with(8, batch=100)[2:], (1, 2))
+
+    def test_a_batch_starts_beside_others_only_while_the_runner_has_memory_for_it(self):
+        """2026-11-23/24: two sweep runs lost the runner with three batches of NavierStokesEuler at once"""
+        delays = {m: 0.05 for m in self.MODULES}
+        serial = self.facts_with(1)
+        for avail, most in ((isnad._memgate.FLOOR_MB - 1, 1), (isnad._memgate.FLOOR_MB, 3), (None, 3)):
+            got = self.facts_with(3, delays=delays, avail=avail)
+            self.assertEqual(got[2], most, avail)  # short of memory: one at a time, and never none at all
+            self.assertEqual(got[:2], serial[:2], avail)  # the same result whatever ran together
+
+    def test_the_memory_is_read_only_after_the_last_batch_had_time_to_load(self):
+        delays = {m: 0.3 for m in self.MODULES}
+        self.facts_with(3, delays=delays, stagger=0.1)
+        firsts = self.starts[::2][:3]  # each batch makes two calls one after the other; the first call of the first three batches
+        gaps = [b - a for a, b in zip(firsts, firsts[1:])]
+        self.assertTrue(all(g >= 0.09 for g in gaps), gaps)
+
+    def test_each_start_is_printed_with_the_memory_it_saw(self):
+        err = io.StringIO()
+        self.facts_with(3, avail=9000, err=err)
+        lines = [ln for ln in err.getvalue().splitlines() if ln.startswith("isnad: batch ")]
+        self.assertEqual(len(lines), 5, err.getvalue())
+        self.assertTrue(all("9000 MB available" in ln for ln in lines), lines)
+        self.assertIn("isnad: batch 1/5 (2 modules) starts (1 running", err.getvalue())
+
+    def test_the_sweep_shows_each_batch_start_as_it_happens(self):
+        wf = (Path(__file__).resolve().parents[2] / ".github" / "workflows" / "isnad-tag.yml").read_text(encoding="utf-8")
+        line = next(ln for ln in wf.splitlines() if "isnad.py tag " in ln and "--write" in ln)
+        self.assertIn("/^isnad: batch / { print; fflush(); next }", line)
+        self.assertNotIn("| tail", line)  # tail prints only at the end: a lost runner leaves nothing
+        if shutil.which("awk"):
+            prog = line.split("awk '", 1)[1].rsplit("'", 1)[0]
+            text = "a\nisnad: batch 1/2 starts\nb\nc\nd\ne\nf\ng\n"
+            out = subprocess.run(["awk", prog], input=text, capture_output=True, text=True, check=True).stdout
+            self.assertEqual(out, "isnad: batch 1/2 starts\nc\nd\ne\nf\ng\n")  # the batch line live, then the last five
 
 
 class Waypoints(unittest.TestCase):

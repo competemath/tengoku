@@ -36,6 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "ci"))
+import _memgate  # noqa: E402  (memory-heavy processes start only when the runner has memory for them, scripts/ci/_memgate.py)
 from _git import module_stem  # noqa: E402  (the one rule for module names and files, scripts/ci/_git.py)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -223,7 +224,7 @@ def run_exe(args: list[str], exe: str | None = None, cwd: Path = ROOT, extra_pat
 
 
 BATCH = 25  # modules per `tengoku-isnad` process (see facts)
-JOBS = 3  # batches of one part run at a time (see facts)
+JOBS = 3  # batches of one part run at a time at most, while the runner has memory for them (see facts)
 
 
 ARGUMENT = re.compile(
@@ -250,8 +251,10 @@ def facts(
     directory `A/B/` (derived-alg-geo-lean part 2, 3 Nov 2026: `CentralCharge/Exponential.lean` beside four modules in `Exponential/`) makes the batch that lists `A.B`
     report the theorems of `A.B.C` as well as the batch that lists `A.B.C`: each of them came twice, was skipped as "the same name for two theorems of the module", and the
     module came out untagged and refused. With `exact`, a batch keeps only the theorems of the modules it lists: every theorem comes from one batch, the one that lists its module.
-    The batches are independent processes (each imports only its own modules' environment), so `jobs` of them run at a time: on a 4-core hosted runner the 214 modules of a part
-    took 18 minutes one batch after the other. What comes back is in the order of the batches whatever the order they finish in, so a run with `jobs` is the run without it."""
+    The batches are independent processes (each imports only its own modules' environment), so up to `jobs` of them run at a time: on a 4-core hosted runner the 214 modules of a
+    part took 18 minutes one batch after the other. A batch starts beside others only when the runner has memory for it (scripts/ci/_memgate.py), and each start is
+    printed to stderr with the memory it saw: a runner that is lost leaves that much in the live log. What comes back is in the order of the batches whatever the order they finish in, so a
+    run with `jobs` is the run without it."""
     modules = [lean_name(m) for m in modules]
     names = [lean_name(n) for n in names]
     size = batch if batch > 0 else max(len(modules), 1)
@@ -269,8 +272,15 @@ def facts(
 
     parts = [modules[i : i + size] for i in range(0, len(modules), size)]
     if jobs > 1 and len(parts) > 1:
+        gate = _memgate.Gate(jobs)
+
+        def gated(item: tuple[int, list[str]]) -> tuple[list[Record], list[str]]:
+            i, part = item
+            with gate.slot(f"isnad: batch {i + 1}/{len(parts)} ({len(part)} modules)"):
+                return one(part)
+
         with ThreadPoolExecutor(max_workers=min(jobs, len(parts))) as pool:
-            done = list(pool.map(one, parts))  # in the order of `parts`; a batch that stops the run raises here
+            done = list(pool.map(gated, enumerate(parts)))  # in the order of `parts`; a batch that stops the run raises here
     else:
         done = [one(part) for part in parts]
     for got, lines in done:

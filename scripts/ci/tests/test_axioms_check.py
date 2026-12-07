@@ -63,6 +63,9 @@ class AxiomsCheck(unittest.TestCase):
 
     def check(self, mods: list[str], jobs: int = 3, **rules: str) -> tuple[int, str, list[str]]:
         env = {**os.environ, "AXIOMS_TOOL": f"{sys.executable} {self.fake}", "AXIOMS_JOBS": str(jobs), "FAKE_LOG": str(self.log)}
+        env.update(
+            TENGOKU_MEM_STAGGER="0", TENGOKU_MEM_FLOOR_MB="0"
+        )  # the memory gate (scripts/ci/_memgate.py) never holds a fake run back
         env["TENGOKU_CI_ROOT"] = self.dir.name  # module files, when a test writes them
         if "run_timeout" in rules:
             env["AXIOMS_RUN_TIMEOUT"] = rules.pop("run_timeout")
