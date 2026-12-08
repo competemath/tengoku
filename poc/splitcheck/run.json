@@ -1,5 +1,5 @@
 {
-  "core": false,
+  "core": true,
   "stress": {
     "shapes": [],
     "levels": [],
@@ -17,14 +17,14 @@
     "commit": "",
     "targets": ""
   },
-  "tree": false,
+  "tree": true,
   "tree_target_nodes": 20000000,
-  "tree_tables_run_id": "46900973949",
-  "tree_resume_run_id": "46900973949",
+  "tree_tables_run_id": "",
+  "tree_resume_run_id": "",
   "tree_fresh": false,
   "tree_only": "",
   "rh": "full",
-  "rh_only": "21,23",
+  "rh_only": "",
   "diagnose_chunk": "",
   "probe_chunks": "first,q1,mid,q3,last",
   "target_nodes": 20000000,
@@ -63,8 +63,8 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2"
     }
   },
-  "note": "S9: the same two Riemann chunks from no known hints, with a hints pass that ends soon after its first refusal; the join is expected to fail (52 chunks missing)",
-  "known_hints": false,
+  "note": "S9 measured again on one commit: Lean core, the Tengoku tree and all of Riemann, with the known hints and the early stop",
+  "known_hints": true,
   "frugal": {
     "cases": [],
     "max_mb": 2500

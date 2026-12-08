@@ -44,13 +44,15 @@ rate, on the free GitHub runners (4 cores, 16 GB, ~145 GB disk, 6 hours a job).
 - Earlier note: the folder moved as one disk (`relay-selftest` gate), with `bigfile` 1e5 frozen every 2 min and
   `modules` 1000 every 3 min (each crosses several legs), and `bigfile 1e7`, `modules 1e5` on the fast route.
 - Run 47371522778 (rolling `bigfile 1e7`): on the slow fallback since its first thaw (old file-by-file move); a data point only.
-- Waiting on the owner: PR 1030.
+- PR 1030 (independent-check in shards) is merged (12-07 22:41).
 - The drip: session cron + a background watcher on the runs above (now also alarms on hidden fallbacks).
 
 ## Experiment log
 
 | when (UTC) | what was tried | result |
 |---|---|---|
+| 12-08 02:20 | S9 measured again: core, the tree and Riemann on one commit | started. With the one known hint carried from the start. The stored tables of the tree have expired, so the tree is exported anew. Pass: 54 of 54 and 36 or so accepted, the same Riemann digest 622756aa, and the dearest of the three within 3 times the cheapest per GB (before: 6.8). |
+| 12-08 02:20 | S9: the hints pass that ends soon (run 47965474184: chunks 21 and 23, no known hints) | **it works.** Both accepted. Chunk 23: 18.6 min of checking (52 in the clean run): refused after 41 s, hints after 35 s, then the one real pass (17.3 min). Chunk 21: 2.4 min (4.5): 25 s, 23 s, 96 s. So a chunk from a library nothing is known about now costs little more than one pass. The join failed as expected (52 missing). |
 | 12-08 01:47 | S9: stop at the first refusal (run 47958088441: chunks 21 and 23, no known hints) | both accepted, less saved than hoped. Chunk 21: 193 s of checking (270 before): refused after 33 s (101), look 36 s (76). **Chunk 23: 41 min (52 before):** refused after 45 s (18 min), but the look at definitions alone took 19 min: in this chunk the definitions are the slow part, so "skip the theorems" is not cheap in general. The refused one was again `Rat.instEncodable`. Changed: the look now takes everything in order and ends soon after its first refusal (at twice that time), which is cheap whatever the chunk holds. Running on the same two chunks. |
 | 12-08 00:55 | S9: stop at the first refusal (chunks 21 and 23, no known hints) | started: what a chunk costs when nothing is known about its library. Before: 21 took 4.5 min, 23 took 52. |
 | 12-08 00:55 | S9: the four cheap chunks (run 47955597134) | **one definition does it.** In all four (1, 21, 39, 45) the one refused declaration is `Rat.instEncodable`, which cannot be checked without the proof of `Rat.instEncodable._proof_1`; it comes from Mathlib and is carried into most chunks. The look at definitions alone took 30 to 71 s; with that one proof carried, all four were accepted at the first real pass (tries 2 in place of 3; chunk 21: 127 s against 270). `fetch_artifact.py` on the 7.7 GB: 33 to 47 s, no breaks, 67 to 72 s with checking and unpacking (the old step took 51 to 1,185 s). Failed as expected: the join (50 missing). **Built from it, for any library:** (1) the kernel is stopped at its first refusal (its other threads used to run on to the end of the chunk); (2) the cheap look comes before the full hints pass; (3) `hints/known.txt` holds proofs learned this way, so that one is carried from the start. |
