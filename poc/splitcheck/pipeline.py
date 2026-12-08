@@ -271,18 +271,18 @@ def chunks(args):
                 else:
                     return "memory"
 
-        def ask(defs=False):
+        def ask(soon=False):
             """The hints pass (untrusted) on the chunk as last emitted: which theorems' proofs did the kernel reach for?
-            With defs, only definitions are looked at: far cheaper, and it misses what a theorem's own check reaches for."""
+            With soon, it ends not long after its first refusal, and may miss later ones."""
             cfg = prefix + ".hints.json"
             json.dump({"export_file_path": path, "use_stdin": False, "num_threads": args.threads, "stack_size_bytes": 1 << 30, "unsafe_permit_all_axioms": True,
                        "unpermitted_axiom_hard_error": False, "nat_extension": True, "string_extension": True, "print_success_message": True}, open(cfg, "w"))
             cap = args.mem_cap_gb + args.threads if args.mem_cap_gb else None
-            code, out, secs, rss, err = run_logged([hints_bin, cfg], mem_cap_gb=cap, env=dict(os.environ, NANODA_HINTS="defs" if defs else "1"))
+            code, out, secs, rss, err = run_logged([hints_bin, cfg], mem_cap_gb=cap, env=dict(os.environ, NANODA_HINTS="soon" if soon else "1"))
             found = {line.split("\t", 1)[1] for line in out.splitlines() if line.startswith("HINT\t")}
             refused = next((int(line.split("\t")[1]) for line in out.splitlines() if line.startswith("REFUSED\t")), None)
             who = [line.split("\t", 1)[1][:2000] for line in out.splitlines() if line.startswith("WHO\t")][:50]
-            tries.append({"piece": name, "hints_pass": True, "defs_only": defs, "named": len(found), "new": len(found - hints), "refused_declarations": refused, "who": who, "exit": code, "seconds": round(secs, 2), "peak_rss_bytes": rss})
+            tries.append({"piece": name, "hints_pass": True, "soon": soon, "named": len(found), "new": len(found - hints), "refused_declarations": refused, "who": who, "exit": code, "seconds": round(secs, 2), "peak_rss_bytes": rss})
             for w in who[:5]:
                 print(f"  {name}: refused: {w[:400]}", flush=True)
             return found
@@ -294,9 +294,7 @@ def chunks(args):
             # A kernel that says no may only be missing a proof it was given as a bare statement. Ask, carry
             # exactly what it reached for, and try again, for as long as it keeps naming something new.
             while how == "refused" and hints_bin and rounds < args.hint_rounds:
-                # first a look at the definitions alone, which is cheap: a definition carried into many chunks
-                # that cannot be checked without a proof gets every one of them refused
-                new = ask(defs=True) - hints or ask() - hints
+                new = ask(soon=True) - hints or ask() - hints
                 if not new:
                     break
                 hints |= new
