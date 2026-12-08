@@ -14,6 +14,9 @@ stops. Many chunks are refused for one early definition that a whole library use
 what else there is to find turns up in the next round, and all the rounds together cost a few times the last refusal's
 second, never many times the whole chunk's.
 
+With NANODA_HINTS=time it also says where the time goes: `TIME<tab>seconds<tab>kind<tab>name` for every declaration
+that takes two seconds or more, and at the end `TOTAL<tab>kind<tab>seconds<tab>count` (summed over all threads).
+
 It prints, as it refuses each declaration, one `HINT<tab>name` line per remembered axiom and one
 `WHO<tab>declaration<tab>names` line; at the end `REFUSED<tab>count`.
 
@@ -29,7 +32,7 @@ import sys
 HINTS_RS = '''//! UNTRUSTED AID (see poc/splitcheck/hints/patch_nanoda.py). Never part of a verdict.
 use std::cell::RefCell;
 use std::collections::HashSet;
-use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
 use std::sync::{Once, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -46,7 +49,20 @@ thread_local! {
 fn mode() -> &'static str { MODE.get_or_init(|| std::env::var("NANODA_HINTS").unwrap_or_default()) }
 
 /// Is this run a hints pass?
-pub fn on() -> bool { matches!(mode(), "1" | "soon") }
+pub fn on() -> bool { matches!(mode(), "1" | "soon" | "time") }
+
+/// Is it one that takes times?
+pub fn timed() -> bool { mode() == "time" }
+
+static TIMES: [(&str, AtomicU64, AtomicUsize); 3] =
+    [("theorem", AtomicU64::new(0), AtomicUsize::new(0)), ("definition", AtomicU64::new(0), AtomicUsize::new(0)), ("other", AtomicU64::new(0), AtomicUsize::new(0))];
+
+/// A declaration of this kind (0 theorem, 1 definition or opaque, 2 anything else) took this long.
+pub fn took(kind: usize, t: Duration) -> &'static str {
+    TIMES[kind].1.fetch_add(t.as_micros() as u64, Relaxed);
+    TIMES[kind].2.fetch_add(1, Relaxed);
+    TIMES[kind].0
+}
 
 /// The run starts.
 pub fn start() { START.get_or_init(Instant::now); }
@@ -80,6 +96,11 @@ pub fn refuse() -> Vec<usize> {
 
 /// The end of a hints pass.
 pub fn finish() {
+    if timed() {
+        for (kind, micros, n) in &TIMES {
+            println!("TOTAL\\t{}\\t{:.1}\\t{}", kind, micros.load(Relaxed) as f64 / 1e6, n.load(Relaxed));
+        }
+    }
     let n = REFUSED.load(Relaxed);
     println!("REFUSED\\t{}", n);
     std::process::exit(if n > 0 { 101 } else { 0 });
@@ -143,11 +164,24 @@ EDITS = {
     fn check_declar_or_note(&self, declar: &Declar<'p>) {
         if crate::hints::on() {
             crate::hints::begin();
+            let from = std::time::Instant::now();
             if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.check_declar(declar))).is_err() {
                 let names: Vec<String> = crate::hints::refuse().iter().map(|i| self.name_string_at(*i)).collect();
                 let mut said: String = names.iter().map(|n| format!("HINT\\t{}\\n", n)).collect();
                 said.push_str(&format!("WHO\\t{}\\t{}", self.name_string_at(declar.info().name.idx()), names.join(" ")));
                 println!("{}", said);
+            }
+            if crate::hints::timed() {
+                let t = from.elapsed();
+                let kind = match declar {
+                    Declar::Theorem { .. } => 0,
+                    Declar::Definition { .. } | Declar::Opaque { .. } => 1,
+                    _ => 2,
+                };
+                let kind = crate::hints::took(kind, t);
+                if t.as_secs() >= 2 {
+                    println!("TIME\\t{:.1}\\t{}\\t{}", t.as_secs_f64(), kind, self.name_string_at(declar.info().name.idx()));
+                }
             }
         } else {
             self.check_declar(declar)

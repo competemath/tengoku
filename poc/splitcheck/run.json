@@ -1,5 +1,5 @@
 {
-  "core": true,
+  "core": false,
   "stress": {
     "shapes": [],
     "levels": [],
@@ -17,14 +17,14 @@
     "commit": "",
     "targets": ""
   },
-  "tree": true,
+  "tree": false,
   "tree_target_nodes": 20000000,
   "tree_tables_run_id": "",
   "tree_resume_run_id": "",
   "tree_fresh": false,
   "tree_only": "",
   "rh": "full",
-  "rh_only": "",
+  "rh_only": "17,23,24,25,26,27,28,32,51",
   "diagnose_chunk": "",
   "probe_chunks": "first,q1,mid,q3,last",
   "target_nodes": 20000000,
@@ -63,8 +63,9 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2"
     }
   },
-  "note": "S9 measured again on one commit: Lean core, the Tengoku tree and all of Riemann, with the known hints and the early stop",
+  "note": "S9: where does the time go in the eight slowest Riemann chunks (and 17, a middling one)? Each declaration timed, after the verdict; the join is expected to fail (45 chunks missing)",
   "known_hints": true,
+  "time_chunks": true,
   "frugal": {
     "cases": [],
     "max_mb": 2500

@@ -271,6 +271,20 @@ def chunks(args):
                 else:
                     return "memory"
 
+        def times():
+            """Where does this chunk's time go? (an experiment's question: SPLITCHECK_TIME=1; the verdict is already in)"""
+            cfg = prefix + ".hints.json"
+            json.dump({"export_file_path": path, "use_stdin": False, "num_threads": args.threads, "stack_size_bytes": 1 << 30, "unsafe_permit_all_axioms": True,
+                       "unpermitted_axiom_hard_error": False, "nat_extension": True, "string_extension": True, "print_success_message": True}, open(cfg, "w"))
+            code, out, secs, rss, err = run_logged([hints_bin, cfg], mem_cap_gb=args.mem_cap_gb + args.threads if args.mem_cap_gb else None, env=dict(os.environ, NANODA_HINTS="time"))
+            lines = [x.split("\t") for x in out.splitlines()]
+            slow = sorted(([float(x[1]), x[2], x[3]] for x in lines if x[0] == "TIME"), reverse=True)
+            total = {x[1]: [float(x[2]), int(x[3])] for x in lines if x[0] == "TOTAL"}
+            json.dump({"lo": lo, "hi": hi, "seconds": secs, "exit": code, "totals": total, "slow": slow}, open(prefix + ".times.json", "w"))
+            print(f"  {name}: times: {secs:.0f} s on the clock; summed over threads {total}; {len(slow)} declarations of 2 s or more, {sum(s[0] for s in slow):.0f} s", flush=True)
+            for s in slow[:25]:
+                print(f"    {s[0]:.1f} s  {s[1]}  {s[2]}", flush=True)
+
         def ask(soon=False):
             """The hints pass (untrusted) on the chunk as last emitted: which theorems' proofs did the kernel reach for?
             With soon, it ends not long after its first refusal, and may miss later ones."""
@@ -304,6 +318,8 @@ def chunks(args):
                 if how != "refused":
                     break
                 how = attempt(depth)
+        if how == "accepted" and hints_bin and os.environ.get("SPLITCHECK_TIME") == "1":
+            times()
         if os.path.exists(path):
             os.remove(path)
         if how == "accepted":

@@ -850,6 +850,7 @@ jobs:
       TARGET: ${{ fromJSON(needs.config.outputs.cfg).target_nodes }}
       THREADS: ${{ fromJSON(needs.config.outputs.cfg).threads }}
       LADDER: ${{ fromJSON(needs.config.outputs.cfg).inline_ladder }}
+      SPLITCHECK_TIME: ${{ fromJSON(needs.config.outputs.cfg).time_chunks && '1' || '0' }}
       SPLITCHECK_KNOWN_HINTS: ${{ fromJSON(needs.config.outputs.cfg).known_hints == false && '0' || '1' }}
       PROBE: ${{ fromJSON(needs.config.outputs.cfg).probe_chunks }}
       WANT_SHA: ${{ fromJSON(needs.config.outputs.cfg).export.unpacked_sha256 }}
