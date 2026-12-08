@@ -175,8 +175,8 @@ def chunks(args):
         prefix, path = os.path.join(rdir, name), os.path.join(cdir, name + ".ndjson")
         hints = set()  # theorems whose proofs travel with this chunk because a kernel reached for them
 
-        def attempt(depth):
-            """Emit the chunk and have the unmodified kernel check it. Returns how that ended."""
+        def emit_chunk(depth):
+            """Emit the chunk. Returns the splitter's account of it, or None."""
             cmd = [splitter, "emit", args.tables, "--lo", str(lo), "--hi", str(hi), "--out", path, "--inline-depth", str(depth)]
             if hints:
                 with open(prefix + ".whole.txt", "w") as f:
@@ -185,9 +185,16 @@ def chunks(args):
             code, out, secs, rss = run(cmd)
             if code:
                 tries.append({"piece": name, "inline_depth": depth, "emit_failed": True})
-                return "emit"
+                return None
             emit = json.loads(out)
             emit.update({"seconds": round(secs, 2), "peak_rss_bytes": rss})
+            return emit
+
+        def attempt(depth, emit=None):
+            """Emit the chunk (unless it just was) and have the unmodified kernel check it. Returns how that ended."""
+            emit = emit or emit_chunk(depth)
+            if emit is None:
+                return "emit"
             # Three ways a kernel run ends without a verdict, each with its own remedy:
             #   it says no (exit 101)            -> ask which proofs it reached for and carry those; then the ladder
             #   its stack overflows (deep terms) -> the same run with a larger stack
@@ -220,21 +227,34 @@ def chunks(args):
                 else:
                     return "memory"
 
-        def ask():
-            """The hints pass (untrusted) on the chunk as last emitted: which theorems' proofs did the kernel reach for?"""
+        def ask(defs=False):
+            """The hints pass (untrusted) on the chunk as last emitted: which theorems' proofs did the kernel reach for?
+            With defs, only definitions are looked at: far cheaper, and it misses what a theorem's own check reaches for."""
             cfg = prefix + ".hints.json"
             json.dump({"export_file_path": path, "use_stdin": False, "num_threads": args.threads, "stack_size_bytes": 1 << 30, "unsafe_permit_all_axioms": True,
                        "unpermitted_axiom_hard_error": False, "nat_extension": True, "string_extension": True, "print_success_message": True}, open(cfg, "w"))
             cap = args.mem_cap_gb + args.threads if args.mem_cap_gb else None
-            code, out, secs, rss, err = run_logged([hints_bin, cfg], mem_cap_gb=cap, env=dict(os.environ, NANODA_HINTS="1"))
+            code, out, secs, rss, err = run_logged([hints_bin, cfg], mem_cap_gb=cap, env=dict(os.environ, NANODA_HINTS="defs" if defs else "1"))
             found = {line.split("\t", 1)[1] for line in out.splitlines() if line.startswith("HINT\t")}
             refused = next((int(line.split("\t")[1]) for line in out.splitlines() if line.startswith("REFUSED\t")), None)
-            tries.append({"piece": name, "hints_pass": True, "named": len(found), "new": len(found - hints), "refused_declarations": refused, "exit": code, "seconds": round(secs, 2), "peak_rss_bytes": rss})
+            who = [line.split("\t", 1)[1][:2000] for line in out.splitlines() if line.startswith("WHO\t")][:50]
+            tries.append({"piece": name, "hints_pass": True, "defs_only": defs, "named": len(found), "new": len(found - hints), "refused_declarations": refused, "who": who, "exit": code, "seconds": round(secs, 2), "peak_rss_bytes": rss})
+            for w in who[:5]:
+                print(f"  {name}: refused: {w[:400]}", flush=True)
             return found
 
         how = "refused"
         if not (args.max_decls and hi - lo > args.max_decls):
-            how = attempt(ladder[0])
+            emitted = None
+            if need_kernel and hints_bin and os.environ.get("SPLITCHECK_DEFS_FIRST") == "1":
+                # one cheap look at the definitions first: a definition carried into many chunks that needs a proof
+                # gets each of them refused, after a whole pass over all its theorems
+                emitted = emit_chunk(ladder[0])
+                found = ask(defs=True) if emitted else set()
+                if found:
+                    hints |= found
+                    emitted = None
+            how = attempt(ladder[0], emitted)
             rounds = 0
             # A kernel that says no may only be missing a proof it was given as a bare statement. Ask, carry
             # exactly what it reached for, and try again, for as long as it keeps naming something new.

@@ -24,7 +24,7 @@
   "tree_fresh": false,
   "tree_only": "",
   "rh": "full",
-  "rh_only": "",
+  "rh_only": "1,21,39,45",
   "diagnose_chunk": "",
   "probe_chunks": "first,q1,mid,q3,last",
   "target_nodes": 20000000,
@@ -63,7 +63,8 @@
       "LFunction_eq_zero_re_of_isPrimitive": "theorem LFunction_eq_zero_re_of_isPrimitive : ∀ (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N), χ.IsPrimitive → ∀ s : ℂ, 0 < s.re → s.re < 1 → DirichletCharacter.LFunction χ s = 0 → s.re = 1 / 2"
     }
   },
-  "note": "Riemann: the one clean run S4 still owes: all 54 chunks, one run, one commit, no earlier receipts, and the axioms of all five theorems traced",
+  "note": "S9: which declaration gets 43 of 54 Riemann chunks refused at first? Four cheap chunks, with the hints pass naming it and a first look at the definitions alone; the join is expected to fail (50 chunks missing)",
+  "defs_first": true,
   "frugal": {
     "cases": [],
     "max_mb": 2500

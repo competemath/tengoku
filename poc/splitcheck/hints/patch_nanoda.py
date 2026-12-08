@@ -5,10 +5,16 @@ A chunk gives the kernel other chunks' theorems as bare statements (axioms). Now
 those theorems' proofs: the kernel wants to unfold it, finds an axiom, and refuses. This build of nanoda, run
 with NANODA_HINTS=1, does two things differently:
 
-  * whenever it would unfold a constant and finds an axiom, it remembers the axiom's name;
+  * whenever it would unfold a constant and finds an axiom, it remembers the axiom's name, and keeps it if the
+    declaration it was checking is then refused;
   * it does not stop at the first declaration it refuses, so one pass finds every such name in the chunk.
 
-At the end it prints one `HINT<tab>name` line per remembered axiom and `REFUSED<tab>count`.
+With NANODA_HINTS=defs it does the same but skips the theorems, which is where a chunk's time goes: 12-08, in all 43
+Riemann chunks that were refused at first, one declaration was refused, with much the same proofs reached for, so
+most likely one definition that many chunks carry.
+
+At the end it prints one `HINT<tab>name` line per kept axiom, one `WHO<tab>declaration<tab>names` line per refused
+declaration, and `REFUSED<tab>count`.
 
 Nothing it says is trusted. The splitter uses the names to carry those proofs along, and the chunk is then
 checked again by the unmodified kernel; a wrong or missing hint can only make that check refuse.
@@ -20,33 +26,45 @@ Each edit must apply exactly once, as in emissary's patch-lean4export.py.
 import sys
 
 HINTS_RS = '''//! UNTRUSTED AID (see poc/splitcheck/hints/patch_nanoda.py). Never part of a verdict.
+use std::cell::RefCell;
 use std::collections::HashSet;
-use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::sync::{Mutex, OnceLock};
 
-static ON: OnceLock<bool> = OnceLock::new();
-static WANTED: Mutex<Option<HashSet<usize>>> = Mutex::new(None);
-static REFUSED: AtomicUsize = AtomicUsize::new(0);
+static MODE: OnceLock<String> = OnceLock::new();
+/// each refused declaration, with the axioms it wanted the value of (indices into the file's name table)
+static REFUSED: Mutex<Vec<(usize, Vec<usize>)>> = Mutex::new(Vec::new());
+
+thread_local! {
+    /// what the declaration this thread is checking has wanted so far
+    static MINE: RefCell<HashSet<usize>> = RefCell::new(HashSet::new());
+}
+
+fn mode() -> &'static str { MODE.get_or_init(|| std::env::var("NANODA_HINTS").unwrap_or_default()) }
 
 /// Is this run a hints pass?
-pub fn on() -> bool { *ON.get_or_init(|| std::env::var("NANODA_HINTS").map(|v| v == "1").unwrap_or(false)) }
+pub fn on() -> bool { matches!(mode(), "1" | "defs") }
+
+/// Does it skip theorems?
+pub fn defs_only() -> bool { mode() == "defs" }
 
 /// The kernel wanted the value of the constant with this name index and found an axiom.
 pub fn want(name_idx: usize) {
     if on() {
-        WANTED.lock().unwrap().get_or_insert_with(HashSet::new).insert(name_idx);
+        MINE.with(|m| m.borrow_mut().insert(name_idx));
     }
 }
 
-pub fn wanted() -> Vec<usize> {
-    let mut v: Vec<usize> = WANTED.lock().unwrap().iter().flatten().copied().collect();
+/// A declaration's check starts.
+pub fn begin() { MINE.with(|m| m.borrow_mut().clear()) }
+
+/// The declaration with this name index was refused.
+pub fn refuse(name_idx: usize) {
+    let mut v: Vec<usize> = MINE.with(|m| m.borrow().iter().copied().collect());
     v.sort();
-    v
+    REFUSED.lock().unwrap().push((name_idx, v));
 }
 
-pub fn refuse() { REFUSED.fetch_add(1, Relaxed); }
-
-pub fn refused() -> usize { REFUSED.load(Relaxed) }
+pub fn refused() -> Vec<(usize, Vec<usize>)> { REFUSED.lock().unwrap().clone() }
 '''
 
 EDITS = {
@@ -105,8 +123,12 @@ EDITS = {
 
     fn check_declar_or_note(&self, declar: &Declar<'p>) {
         if crate::hints::on() {
+            if crate::hints::defs_only() && matches!(declar, Declar::Theorem { .. }) {
+                return;
+            }
+            crate::hints::begin();
             if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.check_declar(declar))).is_err() {
-                crate::hints::refuse();
+                crate::hints::refuse(declar.info().name.idx());
             }
         } else {
             self.check_declar(declar)
@@ -162,11 +184,19 @@ EDITS = {
     }
     export_file.check_all_declars();
     if nanoda_lib::hints::on() {
-        for idx in nanoda_lib::hints::wanted() {
+        let refused = nanoda_lib::hints::refused();
+        let mut all: Vec<usize> = refused.iter().flat_map(|(_, v)| v.iter().copied()).collect();
+        all.sort();
+        all.dedup();
+        for idx in all {
             println!("HINT\\t{}", export_file.name_string_at(idx));
         }
-        println!("REFUSED\\t{}", nanoda_lib::hints::refused());
-        std::process::exit(if nanoda_lib::hints::refused() > 0 { 101 } else { 0 });
+        for (who, v) in &refused {
+            let names: Vec<String> = v.iter().map(|i| export_file.name_string_at(*i)).collect();
+            println!("WHO\\t{}\\t{}", export_file.name_string_at(*who), names.join(" "));
+        }
+        println!("REFUSED\\t{}", refused.len());
+        std::process::exit(if refused.is_empty() { 0 } else { 101 });
     }
 """,
         ),
