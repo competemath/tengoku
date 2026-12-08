@@ -19,7 +19,7 @@ import sys
 import time
 
 
-def run(cmd, mem_cap_gb=None, stack_gb=None, **kw):
+def run(cmd, mem_cap_gb=None, stack_gb=None, watch=None, **kw):
     """Run a command; return (exit code, stdout, seconds, peak RSS in bytes).
 
     mem_cap_gb limits the address space of the command and of what it starts (Linux), so a run that needs more
@@ -40,6 +40,8 @@ def run(cmd, mem_cap_gb=None, stack_gb=None, **kw):
 
         kw["preexec_fn"] = limits
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, **kw)
+    if watch:
+        watch(p)
     out = p.stdout.read()
     _, status, ru = os.wait4(p.pid, 0)
     p.returncode = os.waitstatus_to_exitcode(status)
@@ -47,12 +49,48 @@ def run(cmd, mem_cap_gb=None, stack_gb=None, **kw):
     return p.returncode, out, time.time() - start, rss
 
 
-def run_logged(cmd, mem_cap_gb=None, stack_gb=None, env=None):
-    """As run(), with the command's stderr kept: returns (exit code, stdout, seconds, peak RSS, last of stderr)."""
+def stop_at_refusal(p, err_fd, over, stopped):
+    """Ends a `bookkeeper receipt` (the process p) soon after its kernel has refused a declaration.
+
+    nanoda's other threads go on to the end of the chunk before it exits with 101, though the outcome is settled
+    from the first panic on (Riemann's chunk 28, 12-08: 44 minutes for a refusal of one of the first definitions).
+    Only the kernel is killed. The bookkeeper then writes a receipt that says the check did not succeed, so being
+    wrong here can only cost another try, never pass anything."""
+    at, tail = 0, b""
+    while not over.wait(1):
+        b = os.pread(err_fd, 1 << 16, at)  # pread: the place in the file is shared with the processes writing it
+        at += len(b)
+        tail = tail[-64:] + b
+        if b"panicked at" in tail:
+            for k in subprocess.run(["pgrep", "-P", str(p.pid)], capture_output=True, text=True).stdout.split():
+                if over.is_set():
+                    return
+                try:
+                    os.kill(int(k), 9)
+                    stopped.append(int(k))
+                except OSError:
+                    pass
+            return
+
+
+def run_logged(cmd, mem_cap_gb=None, stack_gb=None, env=None, stopped=None):
+    """As run(), with the command's stderr kept: returns (exit code, stdout, seconds, peak RSS, last of stderr).
+    With a list `stopped`, the command is a `bookkeeper receipt` whose kernel is stopped at its first refusal (the
+    list then holds its process id)."""
     import tempfile
+    import threading
 
     with tempfile.TemporaryFile(mode="w+", errors="replace") as err:
-        code, out, secs, rss = run(cmd, mem_cap_gb=mem_cap_gb, stack_gb=stack_gb, stderr=err, env=env)
+        over, threads = threading.Event(), []
+
+        def watch(p):
+            threads.append(threading.Thread(target=stop_at_refusal, args=(p, err.fileno(), over, stopped), daemon=True))
+            threads[0].start()
+
+        code, out, secs, rss = run(cmd, mem_cap_gb=mem_cap_gb, stack_gb=stack_gb, watch=None if stopped is None else watch, stderr=err, env=env)
+        over.set()
+        for th in threads:
+            th.join()
         err.seek(0, os.SEEK_END)
         err.seek(max(0, err.tell() - 4000))
         tail = err.read()
@@ -169,11 +207,16 @@ def chunks(args):
     log = open(os.path.join(args.work, f"chunks-{tag}.jsonl"), "a")
     ladder = [int(x) for x in args.inline_ladder.split(",")]
     hints_bin = args.hints_bin or os.environ.get("NANODA_HINTS_BIN")
+    # hints learned from earlier runs (SPLITCHECK_KNOWN_HINTS=0: start from nothing)
+    known_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hints", "known.txt")
+    known = set()
+    if need_kernel and os.environ.get("SPLITCHECK_KNOWN_HINTS") != "0" and os.path.exists(known_file):
+        known = {x.strip() for x in open(known_file) if x.strip() and not x.startswith("#")}
 
     def check(lo, hi, name, tries, level):
         """Check declarations [lo, hi) as one chunk; if that cannot be done, as two halves. Returns receipt names."""
         prefix, path = os.path.join(rdir, name), os.path.join(cdir, name + ".ndjson")
-        hints = set()  # theorems whose proofs travel with this chunk because a kernel reached for them
+        hints = set(known)  # theorems whose proofs travel with this chunk because a kernel reached for them
 
         def emit_chunk(depth):
             """Emit the chunk. Returns the splitter's account of it, or None."""
@@ -190,9 +233,9 @@ def chunks(args):
             emit.update({"seconds": round(secs, 2), "peak_rss_bytes": rss})
             return emit
 
-        def attempt(depth, emit=None):
-            """Emit the chunk (unless it just was) and have the unmodified kernel check it. Returns how that ended."""
-            emit = emit or emit_chunk(depth)
+        def attempt(depth):
+            """Emit the chunk and have the unmodified kernel check it. Returns how that ended."""
+            emit = emit_chunk(depth)
             if emit is None:
                 return "emit"
             # Three ways a kernel run ends without a verdict, each with its own remedy:
@@ -207,14 +250,15 @@ def chunks(args):
                     cmd = [bookkeeper, "receipt", path, "--out", prefix]
                 # the cap is on memory in use; stacks are address space that is mostly never touched
                 cap = args.mem_cap_gb + threads * stack_mb / 1024 if args.mem_cap_gb else None
-                code, out, secs, rss, err = run_logged(cmd, mem_cap_gb=cap, stack_gb=stack_mb / 1024 if threads == 1 else None)
+                stopped = []
+                code, out, secs, rss, err = run_logged(cmd, mem_cap_gb=cap, stack_gb=stack_mb / 1024 if threads == 1 else None, stopped=stopped)
                 try:
                     receipt = json.loads(out)
                 except ValueError:
                     receipt = {"error": out[-300:]}
                 k = receipt.get("kernel") or {}
-                how = "accepted" if code == 0 else "refused" if k.get("exit") == 101 else "stack" if "stack overflow" in err or "overflowed its stack" in err else "memory"
-                tries.append({"piece": name, "inline_depth": depth, "hints": len(hints), "threads": threads, "stack_mb": stack_mb, "ended": how, "emit": emit, "receipt": receipt, "receipt_exit": code, "seconds": round(secs, 2)})
+                how = "accepted" if code == 0 else "refused" if k.get("exit") == 101 or stopped else "stack" if "stack overflow" in err or "overflowed its stack" in err else "memory"
+                tries.append({"piece": name, "inline_depth": depth, "hints": len(hints), "threads": threads, "stack_mb": stack_mb, "ended": how, "stopped_early": bool(stopped), "emit": emit, "receipt": receipt, "receipt_exit": code, "seconds": round(secs, 2)})
                 if how in ("accepted", "refused"):
                     return how
                 print(f"  {name}: no verdict at depth {depth} ({how}; {threads} thread(s), {stack_mb} MB stack, peak {k.get('peak_rss_bytes', 0) / 1e9:.2f} GB)", flush=True)
@@ -245,21 +289,14 @@ def chunks(args):
 
         how = "refused"
         if not (args.max_decls and hi - lo > args.max_decls):
-            emitted = None
-            if need_kernel and hints_bin and os.environ.get("SPLITCHECK_DEFS_FIRST") == "1":
-                # one cheap look at the definitions first: a definition carried into many chunks that needs a proof
-                # gets each of them refused, after a whole pass over all its theorems
-                emitted = emit_chunk(ladder[0])
-                found = ask(defs=True) if emitted else set()
-                if found:
-                    hints |= found
-                    emitted = None
-            how = attempt(ladder[0], emitted)
+            how = attempt(ladder[0])
             rounds = 0
             # A kernel that says no may only be missing a proof it was given as a bare statement. Ask, carry
             # exactly what it reached for, and try again, for as long as it keeps naming something new.
             while how == "refused" and hints_bin and rounds < args.hint_rounds:
-                new = ask() - hints
+                # first a look at the definitions alone, which is cheap: a definition carried into many chunks
+                # that cannot be checked without a proof gets every one of them refused
+                new = ask(defs=True) - hints or ask() - hints
                 if not new:
                     break
                 hints |= new

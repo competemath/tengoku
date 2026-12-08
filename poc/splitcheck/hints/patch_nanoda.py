@@ -10,8 +10,8 @@ with NANODA_HINTS=1, does two things differently:
   * it does not stop at the first declaration it refuses, so one pass finds every such name in the chunk.
 
 With NANODA_HINTS=defs it does the same but skips the theorems, which is where a chunk's time goes: 12-08, in all 43
-Riemann chunks that were refused at first, one declaration was refused, with much the same proofs reached for, so
-most likely one definition that many chunks carry.
+Riemann chunks that were refused at first, one declaration was refused; in the four looked at it was one and the same
+definition (`Rat.instEncodable`), carried along without its proofs.
 
 At the end it prints one `HINT<tab>name` line per kept axiom, one `WHO<tab>declaration<tab>names` line per refused
 declaration, and `REFUSED<tab>count`.
