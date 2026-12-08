@@ -1,0 +1,71 @@
+{
+  "assumed_statements_matched": 1709463,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "chunk_bytes_total": 111277813524,
+  "chunks": 54,
+  "chunks_digest": "ae3ca34a3d82123db852aafbf0cf123686da78b32d69d46894d2c6b7da032abd",
+  "classes": {
+    "axiom": 3,
+    "ctor": 8342,
+    "def": 214241,
+    "inductive": 7970,
+    "opaque": 91,
+    "quot": 4,
+    "rec": 7972,
+    "thm": 1246110
+  },
+  "format": "splitcheck-table/1",
+  "kernel": {
+    "declarations_checked_in_all_chunks": 6395552,
+    "peak_rss_bytes_max": 11254116352,
+    "required": true,
+    "seconds_summed": 23036.910800357004
+  },
+  "names": 1484733,
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "reason": null,
+  "receipts_without_entries_digest": 54,
+  "repeated_definitions_matched": 1581022,
+  "table_digest": "622756aa23a63a5fd1a5287f76b5c6ae46ed0a04e01a6b7b927175a507c96429",
+  "targets": [
+    {
+      "kind": "thm",
+      "name": "LFunction_eq_zero_re",
+      "proved_in_chunk": 53,
+      "statement_fingerprint": "03220bec06e438435320c8233747258d70888301061c5ec5446134f55e63a9d4"
+    },
+    {
+      "kind": "thm",
+      "name": "LFunction_eq_zero_re_of_isPrimitive",
+      "proved_in_chunk": 53,
+      "statement_fingerprint": "ee8c764b65ab9b198177b18472ab830cc937c96a89deaf6678ca5d71862c5af8"
+    },
+    {
+      "kind": "thm",
+      "name": "LFunction_ne_zero_of_half_lt_re",
+      "proved_in_chunk": 53,
+      "statement_fingerprint": "05f4316b050a9b67a4f85a99e7186d4fa44fdc24fc374f204e5d1a9e1806ad66"
+    },
+    {
+      "kind": "thm",
+      "name": "riemannHypothesis",
+      "proved_in_chunk": 53,
+      "statement_fingerprint": "8791d166820dda156ea5649e9bffe0c043e334cc528e5b662f1f9988854f85a2"
+    },
+    {
+      "kind": "thm",
+      "name": "riemannZeta_eq_zero_re",
+      "proved_in_chunk": 53,
+      "statement_fingerprint": "8c522a203b33223f264130834d322b01f16bdb22ca032a42aaf8960e3e9114e2"
+    }
+  ],
+  "verdict": "accepted"
+}

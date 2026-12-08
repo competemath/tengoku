@@ -11,8 +11,11 @@
  },
  "nanoda": {
   "repo": "https://github.com/ammkrn/nanoda_lib",
-  "commit": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
-  "declarations_checked": 6395552,
+  "commit_configured_at_join": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
+  "kernel_binaries_in_receipts": [
+   "9d6a5fc7a67266132e00b2465532025e9140815a983c283e39d528f0761b286f"
+  ],
+  "declarations_checked": 4551299,
   "axioms_admitted": [
    "propext",
    "Quot.sound",
@@ -21,15 +24,15 @@
  },
  "split": {
   "chunks": 54,
-  "chunks_digest": "ae3ca34a3d82123db852aafbf0cf123686da78b32d69d46894d2c6b7da032abd",
+  "chunks_digest": "bf80df421a7e24ac644a12772ead986a81ef0ef3fe6eb33393883cd830f88e25",
   "target_nodes": 20000000,
-  "chunk_bytes_total": 111277813524,
-  "largest_chunk_bytes": 2801279019,
+  "chunk_bytes_total": 80070826921,
+  "largest_chunk_bytes": 1783306523,
   "chunks_needing_proofs_carried_along": 43,
-  "kernel_peak_rss_bytes": 11254116352,
-  "bookkeeper_peak_rss_bytes": 1689931776,
-  "splitter_peak_rss_bytes": 13048053760,
-  "check_seconds_summed": 23036.910800357004
+  "kernel_peak_rss_bytes": 6187167744,
+  "bookkeeper_peak_rss_bytes": 1792356352,
+  "splitter_peak_rss_bytes": 12521283584,
+  "check_seconds_summed": 16698.729076544994
  },
  "table": {
   "names": 1484733,
@@ -48,7 +51,7 @@
    "Quot.sound",
    "propext"
   ],
-  "assumed_statements_matched": 1709463
+  "assumed_statements_matched": 1815702
  },
  "statements": {
   "challenge_names": 53722,
@@ -91,7 +94,7 @@
  "passed": true,
  "run": {
   "repository": "competemath/tengoku",
-  "run_id": "46919160130",
-  "commit": "1afb9b9f01bf71d2f2c6b232536c216e5fee607e"
+  "run_id": "47917891590",
+  "commit": "385dcd749a03411069b7efde838f454d49c74eea"
  }
 }

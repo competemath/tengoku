@@ -1,0 +1,73 @@
+{
+  "assumed_statements_matched": 0,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext",
+    "sorryAx"
+  ],
+  "chunk_bytes_total": 350862311,
+  "chunks": 1,
+  "chunks_digest": "1cdbbf4b4f544f18892c519db23503eb38d1f53c5fe27eaf2b7d05669d3141c7",
+  "classes": {
+    "axiom": 4,
+    "ctor": 1059,
+    "def": 10238,
+    "inductive": 969,
+    "opaque": 46,
+    "quot": 4,
+    "rec": 971,
+    "thm": 40431
+  },
+  "format": "splitcheck-table/1",
+  "kernel": {
+    "declarations_checked_in_all_chunks": 53722,
+    "peak_rss_bytes_max": 401633280,
+    "required": true,
+    "seconds_summed": 18.291337296
+  },
+  "names": 53722,
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice",
+    "sorryAx"
+  ],
+  "reason": null,
+  "receipts_without_entries_digest": 0,
+  "repeated_definitions_matched": 0,
+  "table_digest": "a78bde571009d21c58421aa05878fc2cc37fa811344cda721f76d1fc02bf9a59",
+  "targets": [
+    {
+      "kind": "thm",
+      "name": "LFunction_eq_zero_re",
+      "proved_in_chunk": 0,
+      "statement_fingerprint": "03220bec06e438435320c8233747258d70888301061c5ec5446134f55e63a9d4"
+    },
+    {
+      "kind": "thm",
+      "name": "LFunction_eq_zero_re_of_isPrimitive",
+      "proved_in_chunk": 0,
+      "statement_fingerprint": "ee8c764b65ab9b198177b18472ab830cc937c96a89deaf6678ca5d71862c5af8"
+    },
+    {
+      "kind": "thm",
+      "name": "LFunction_ne_zero_of_half_lt_re",
+      "proved_in_chunk": 0,
+      "statement_fingerprint": "05f4316b050a9b67a4f85a99e7186d4fa44fdc24fc374f204e5d1a9e1806ad66"
+    },
+    {
+      "kind": "thm",
+      "name": "riemannHypothesis",
+      "proved_in_chunk": 0,
+      "statement_fingerprint": "8791d166820dda156ea5649e9bffe0c043e334cc528e5b662f1f9988854f85a2"
+    },
+    {
+      "kind": "thm",
+      "name": "riemannZeta_eq_zero_re",
+      "proved_in_chunk": 0,
+      "statement_fingerprint": "8c522a203b33223f264130834d322b01f16bdb22ca032a42aaf8960e3e9114e2"
+    }
+  ],
+  "verdict": "accepted"
+}

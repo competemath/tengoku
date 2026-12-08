@@ -19,12 +19,13 @@
     "rec": 971,
     "thm": 40431
   },
+  "closed_by": "kernel",
   "format": "splitcheck-table/1",
   "kernel": {
     "declarations_checked_in_all_chunks": 53722,
-    "peak_rss_bytes_max": 401633280,
+    "peak_rss_bytes_max": 403103744,
     "required": true,
-    "seconds_summed": 18.291337296
+    "seconds_summed": 19.453102267
   },
   "names": 53722,
   "permitted_axioms": [
@@ -37,32 +38,77 @@
   "receipts_without_entries_digest": 0,
   "repeated_definitions_matched": 0,
   "table_digest": "a78bde571009d21c58421aa05878fc2cc37fa811344cda721f76d1fc02bf9a59",
+  "target_axioms": {
+    "chunks_without_uses": 0,
+    "refused_for_targets": [],
+    "required": false
+  },
   "targets": [
     {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext",
+        "sorryAx"
+      ],
+      "axioms_known": true,
+      "declarations_reached": 52872,
       "kind": "thm",
       "name": "LFunction_eq_zero_re",
       "proved_in_chunk": 0,
       "statement_fingerprint": "03220bec06e438435320c8233747258d70888301061c5ec5446134f55e63a9d4"
     },
     {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext",
+        "sorryAx"
+      ],
+      "axioms_known": true,
+      "declarations_reached": 52995,
       "kind": "thm",
       "name": "LFunction_eq_zero_re_of_isPrimitive",
       "proved_in_chunk": 0,
       "statement_fingerprint": "ee8c764b65ab9b198177b18472ab830cc937c96a89deaf6678ca5d71862c5af8"
     },
     {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext",
+        "sorryAx"
+      ],
+      "axioms_known": true,
+      "declarations_reached": 52892,
       "kind": "thm",
       "name": "LFunction_ne_zero_of_half_lt_re",
       "proved_in_chunk": 0,
       "statement_fingerprint": "05f4316b050a9b67a4f85a99e7186d4fa44fdc24fc374f204e5d1a9e1806ad66"
     },
     {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext",
+        "sorryAx"
+      ],
+      "axioms_known": true,
+      "declarations_reached": 52530,
       "kind": "thm",
       "name": "riemannHypothesis",
       "proved_in_chunk": 0,
       "statement_fingerprint": "8791d166820dda156ea5649e9bffe0c043e334cc528e5b662f1f9988854f85a2"
     },
     {
+      "axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext",
+        "sorryAx"
+      ],
+      "axioms_known": true,
+      "declarations_reached": 52530,
       "kind": "thm",
       "name": "riemannZeta_eq_zero_re",
       "proved_in_chunk": 0,

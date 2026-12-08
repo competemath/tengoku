@@ -1,0 +1,37 @@
+{
+  "challenge_names": 53722,
+  "format": "splitcheck-compare/1",
+  "identical_definitions": 13290,
+  "identical_statements": 40431,
+  "problem_count": 0,
+  "problems": [],
+  "solution_names": 1484733,
+  "targets": [
+    {
+      "name": "LFunction_eq_zero_re",
+      "proved_with_challenge_statement": true,
+      "statement_fingerprint": "03220bec06e438435320c8233747258d70888301061c5ec5446134f55e63a9d4"
+    },
+    {
+      "name": "LFunction_eq_zero_re_of_isPrimitive",
+      "proved_with_challenge_statement": true,
+      "statement_fingerprint": "ee8c764b65ab9b198177b18472ab830cc937c96a89deaf6678ca5d71862c5af8"
+    },
+    {
+      "name": "LFunction_ne_zero_of_half_lt_re",
+      "proved_with_challenge_statement": true,
+      "statement_fingerprint": "05f4316b050a9b67a4f85a99e7186d4fa44fdc24fc374f204e5d1a9e1806ad66"
+    },
+    {
+      "name": "riemannHypothesis",
+      "proved_with_challenge_statement": true,
+      "statement_fingerprint": "8791d166820dda156ea5649e9bffe0c043e334cc528e5b662f1f9988854f85a2"
+    },
+    {
+      "name": "riemannZeta_eq_zero_re",
+      "proved_with_challenge_statement": true,
+      "statement_fingerprint": "8c522a203b33223f264130834d322b01f16bdb22ca032a42aaf8960e3e9114e2"
+    }
+  ],
+  "verdict": "accepted"
+}

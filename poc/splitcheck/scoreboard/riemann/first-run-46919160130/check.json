@@ -1,0 +1,97 @@
+{
+ "library": "riemann-hypothesis",
+ "export": {
+  "url": "https://math.mit.edu/~drew/grh/solution.ndjson.zst",
+  "sha256": "5ea74b912147c5c93cc2b6d70cc727cf908df2f62ac6a20480a3fa02f6be244e",
+  "bytes": 61570595788
+ },
+ "challenge": {
+  "url": "https://math.mit.edu/~drew/grh/challenge.ndjson.zst",
+  "sha256": "bd484ac9886a96f26b1d9a7a59ebd45b7a70d102c015d4f31f9302bbdd6ab2b9"
+ },
+ "nanoda": {
+  "repo": "https://github.com/ammkrn/nanoda_lib",
+  "commit": "7aa17cf6d5aca6a298db935f5a317076db2d1e25",
+  "declarations_checked": 6395552,
+  "axioms_admitted": [
+   "propext",
+   "Quot.sound",
+   "Classical.choice"
+  ]
+ },
+ "split": {
+  "chunks": 54,
+  "chunks_digest": "ae3ca34a3d82123db852aafbf0cf123686da78b32d69d46894d2c6b7da032abd",
+  "target_nodes": 20000000,
+  "chunk_bytes_total": 111277813524,
+  "largest_chunk_bytes": 2801279019,
+  "chunks_needing_proofs_carried_along": 43,
+  "kernel_peak_rss_bytes": 11254116352,
+  "bookkeeper_peak_rss_bytes": 1689931776,
+  "splitter_peak_rss_bytes": 13048053760,
+  "check_seconds_summed": 23036.910800357004
+ },
+ "table": {
+  "names": 1484733,
+  "kinds": {
+   "axiom": 3,
+   "ctor": 8342,
+   "def": 214241,
+   "inductive": 7970,
+   "opaque": 91,
+   "quot": 4,
+   "rec": 7972,
+   "thm": 1246110
+  },
+  "axioms": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "assumed_statements_matched": 1709463
+ },
+ "statements": {
+  "challenge_names": 53722,
+  "format": "splitcheck-compare/1",
+  "identical_definitions": 13290,
+  "identical_statements": 40431,
+  "problem_count": 0,
+  "problems": [],
+  "solution_names": 1484733,
+  "targets": [
+   {
+    "name": "LFunction_eq_zero_re",
+    "proved_with_challenge_statement": true,
+    "statement_fingerprint": "03220bec06e438435320c8233747258d70888301061c5ec5446134f55e63a9d4"
+   },
+   {
+    "name": "LFunction_eq_zero_re_of_isPrimitive",
+    "proved_with_challenge_statement": true,
+    "statement_fingerprint": "ee8c764b65ab9b198177b18472ab830cc937c96a89deaf6678ca5d71862c5af8"
+   },
+   {
+    "name": "LFunction_ne_zero_of_half_lt_re",
+    "proved_with_challenge_statement": true,
+    "statement_fingerprint": "05f4316b050a9b67a4f85a99e7186d4fa44fdc24fc374f204e5d1a9e1806ad66"
+   },
+   {
+    "name": "riemannHypothesis",
+    "proved_with_challenge_statement": true,
+    "statement_fingerprint": "8791d166820dda156ea5649e9bffe0c043e334cc528e5b662f1f9988854f85a2"
+   },
+   {
+    "name": "riemannZeta_eq_zero_re",
+    "proved_with_challenge_statement": true,
+    "statement_fingerprint": "8c522a203b33223f264130834d322b01f16bdb22ca032a42aaf8960e3e9114e2"
+   }
+  ],
+  "verdict": "accepted"
+ },
+ "verdict": "accepted",
+ "passed": true,
+ "run": {
+  "repository": "competemath/tengoku",
+  "run_id": "46919160130",
+  "commit": "1afb9b9f01bf71d2f2c6b232536c216e5fee607e"
+ }
+}
