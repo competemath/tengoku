@@ -1,0 +1,54 @@
+# Build and test the split-checker (bookkeeper, splitter once present, and the full forgery/tamper suite against pinned nanoda).
+name: splitcheck-tests
+on:
+  pull_request:
+    paths: ["tools/splitcheck/**", ".github/workflows/splitcheck-tests.yml"]
+  push:
+    branches: [main]
+    paths: ["tools/splitcheck/**", ".github/workflows/splitcheck-tests.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: splitcheck-tests-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  NANODA_COMMIT: 7aa17cf6d5aca6a298db935f5a317076db2d1e25  # pragma: allowlist secret (pinned nanoda commit, matching independent-check.yml)
+
+jobs:
+  tamper-and-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions: { contents: read }
+    steps:
+      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2
+        with: { egress-policy: audit }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Build and unit-test bookkeeper (trusted auditor)
+        run: |
+          cargo test --locked --manifest-path tools/splitcheck/bookkeeper/Cargo.toml
+          cargo build --release --locked --manifest-path tools/splitcheck/bookkeeper/Cargo.toml
+      - name: Build and unit-test splitter (if present on this branch)
+        run: |
+          if [ -f tools/splitcheck/splitter/Cargo.toml ]; then
+            cargo test --locked --manifest-path tools/splitcheck/splitter/Cargo.toml
+            cargo build --release --locked --manifest-path tools/splitcheck/splitter/Cargo.toml
+          fi
+      - name: Build pinned nanoda kernel
+        run: |
+          git clone -q https://github.com/ammkrn/nanoda_lib "$RUNNER_TEMP/nanoda"
+          git -C "$RUNNER_TEMP/nanoda" checkout -q "$NANODA_COMMIT"
+          (cd "$RUNNER_TEMP/nanoda" && cargo build --release --locked 2>&1 | tail -5)
+          "$RUNNER_TEMP/nanoda/target/release/nanoda_bin" --help >/dev/null 2>&1 || test -x "$RUNNER_TEMP/nanoda/target/release/nanoda_bin"
+      - name: Run full tamper/forgery refusal suite
+        run: |
+          BOOKKEEPER="$PWD/tools/splitcheck/bookkeeper/target/release/bookkeeper" \
+          NANODA="$RUNNER_TEMP/nanoda/target/release/nanoda_bin" \
+          python3 tools/splitcheck/tests/tamper.py --self-test

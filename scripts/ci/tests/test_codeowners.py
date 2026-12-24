@@ -76,6 +76,7 @@ def is_ci_file(path: str) -> bool:
         or path.startswith("scripts/tests/")
         or path.startswith("tools/vacuity/")
         or path.startswith("tools/isnad/")
+        or path.startswith("tools/splitcheck/bookkeeper/")
         or path.startswith(".clusterfuzzlite/")
         or path in CONFIG
         or bool(TEST_DIRS & set(parts[:-1]))
