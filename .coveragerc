@@ -16,6 +16,7 @@ parallel = True
 omit =
     */scripts/tests/*
     */scripts/ci/tests/*
+    */tools/splitcheck/tests/*
     */scripts/ci/fuzz/*
     */scripts/ci/campaign/*
 [xml]
