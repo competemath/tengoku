@@ -18,12 +18,10 @@
 </p>
 <p align="center"><a href="#search">Search</a> · <a href="#connect-an-ai-agent">Connect an AI agent</a> · <a href="#use-it-in-lean">Use it in Lean</a> · <a href="#bulk-data-and-ai-training">Training data</a> · <a href="#contributing">Contributing</a></p>
 
-> [!WARNING]
-> **Tengoku is changing fast.** If you are planning a serious project on it, wait for the v2 release. Releases
-> after v2 will come with migration support and stable environments.
+> [!NOTE]
+> **Pin a numbered release for stable environments.** [`v2.0.0`](https://github.com/competemath/tengoku/releases/tag/v2.0.0) (dataset, [DOI `10.5281/zenodo.25632297`](https://doi.org/10.5281/zenodo.25632297)) and [`source-v2.0.0`](https://github.com/competemath/tengoku/releases/tag/source-v2.0.0) (buildable source + permanently retained cache) are live; see [What a release promises](docs/stability.md) and [Dataset v2 and migration](docs/v2.md). `main` moves continuously between releases.
 >
-> **Translation and intake are paused.** In light of recent AI breakthroughs and the scale they bring, work has
-> temporarily moved to a more efficient, robust and scalable ingestion pipeline.
+> **Heavy intakes are currently paused** while `v2.0.0` settles ahead of the next toolchain wave.
 
 **The problem:** formal mathematics in Lean 4 is spread across hundreds of public projects, each tied to its own
 version of Lean and its libraries. They can't be used together or searched together, and each has to be checked by
@@ -158,7 +156,7 @@ You can still help:
 
 **Using it, releases and compliance**
 
-- [Releases](docs/releases.md), and how to verify a download
+- [Releases](docs/releases.md), [what a release promises](docs/stability.md), and [dataset v2 & migration](docs/v2.md)
 - [Security and licence compliance](docs/openchain/README.md): written against OpenChain ISO/IEC 18974 and 5230,
   not yet conformant
 - [Acknowledgements](docs/acknowledgements.md): the projects and people Tengoku stands on

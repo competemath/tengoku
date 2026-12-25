@@ -1,7 +1,7 @@
 # What a release promises
 
-The README asks anyone planning serious work on Tengoku to wait for version 2. This page is what version 2 and every later
-release promise, and what they do not. **Nothing here applies before `v2.0.0` is published**: until then, pin a commit.
+This page is what version 2 ([`v2.0.0`](https://github.com/competemath/tengoku/releases/tag/v2.0.0) and [`source-v2.0.0`](https://github.com/competemath/tengoku/releases/tag/source-v2.0.0), published 2026-12-25) and every later
+release promise, and what they do not. Pin a numbered release rather than `main` whenever you need a stable dataset or build environment.
 
 ## What a version is
 
@@ -52,7 +52,7 @@ The version number says what kind of change it is (`scripts/snapshot.py` decides
 - **Fixes to an old version.** A published version is not updated; a fix arrives in a later one.
 - **The search service** (Leak) and the [search API](api.md) are services, not releases.
 
-## Lean versions (proposed: the owner decides before `v2.0.0`)
+## Lean versions
 
 Lean ships a new version about every five weeks and Mathlib follows within days. Tengoku does not follow each one: moving the
 whole tree means recompiling it (tens of runner-hours) and porting every library, and theorem names change with Mathlib's.
