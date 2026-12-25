@@ -48,6 +48,7 @@ note on where to look instead, which is updated as the library changes. Credit c
 - **AI-generated proofs** enter through the same gates as any other contribution, with the AI named in the credit.
   The vacuity check guards against a class of theorems automated provers are prone to produce: ones whose
   assumptions contradict each other.
+- **Tengai and Tenro** sit downstream: Tengoku is the complete, append-only verified aggregate, while [Tenro](https://github.com/competemath/tenro) and [Tengai](https://github.com/competemath/tengai) extract small, canonical, fast-loading proving layers and cross-version equivalence lenses from Tengoku exports.
 
 ## How to use it
 
@@ -56,9 +57,8 @@ note on where to look instead, which is updated as the library changes. Credit c
   verification over MCP. Any MCP-capable system can use it; Leak is not the prover.
 - **On the web.** [competemath.com/tengoku](https://competemath.com/tengoku).
 - **Over HTTP.** [docs/api.md](api.md).
-- **Build against it.** `scripts/cache.sh get` downloads the compiled library; `import Tengoku.All` imports
-  everything.
-- **Take the dataset.** Numbered releases `vX.Y.Z`, one for each month with changes, each with a DOI from Zenodo
+- **Build against it.** Pin a numbered `source-vX.Y.Z` release ([releases](releases.md), [stability](stability.md)) for a permanently retained compiled cache, or run `scripts/cache.sh get` on a checkout; `import Tengoku.All` imports everything.
+- **Take the dataset.** Numbered releases `vX.Y.Z` ([schema 2](v2.md) from `v2.0.0`), cut on demand and checked monthly, each with a DOI from Zenodo
   ([all versions](https://doi.org/10.5281/zenodo.23050400)): every trusted theorem with its statement, proof,
   source, licence and credit, and a manifest naming the commit, the toolchain, the counts and the dataset's
   checksum, all with build provenance. A new toolchain is a new major version, added theorems a minor one,

@@ -1,6 +1,8 @@
 # How a theorem gets into Tengoku
 
-From an idea to a trusted theorem, in the order it happens. Each step names the file that does it.
+From a registered upstream repository to a trusted theorem, in the order it happens. Each step names the file that does it.
+
+> **How mathematics enters today:** Direct theorem PRs from external authors are closed. Most libraries arrive as whole-library verified module bundles (`intake` and multi-part `extend` PRs; [PR classes](pr-classes.md), section 6) produced on GitHub runners by [Emissary-Archangel](https://github.com/competemath/emissary-archangel) (scheduled or queued via `competemath/dead-drop`). Steps 2–7 below describe the per-record `staging` → `promotion` path and the gate/queue checks every PR passes through.
 
 ## 1. Pick something worth adding
 
@@ -44,7 +46,7 @@ A failed check re-runs when you push a fix.
 
 ## 5. Review, then the merge queue
 
-- CodeRabbit, an AI reviewer, comments on the PR. Every conversation must be resolved before it merges:
+- AI reviewers (Gitar / CodeRabbit) comment on the PR. Every conversation must be resolved before it merges:
   fix what applies or reply why not, then press **Resolve conversation**.
 - The merge queue ([queue-gate.yml](../.github/workflows/queue-gate.yml)) builds only your theorems, against the
   whole compiled library, and checks that none uses `sorry` or any axiom beyond Lean's standard three.
@@ -70,7 +72,4 @@ in the history, with a note on where to look instead.
 ## 8. Registering a source project
 
 A tooling PR that adds the library to `schemas/sources.json` (its repository, the commit, its Lean roots) and its
-licence. Once merged, Emissary-Archangel, the translation pipeline, picks it up within a quarter of an hour: it
-builds the library on GitHub's runners, makes every file self-contained, translates each theorem into the
-library's toolchain, and opens staging PRs from branches `bank/<library>/…`. It comments on your registration PR
-when it starts. Those PRs go through steps 4–7 like any other.
+licence. Once registered in both `schemas/sources.json` and Emissary-Archangel's `sources.json` (and, for queued heavy intakes, enabled in `competemath/dead-drop`), Emissary-Archangel builds and ports the library on GitHub runners, verifies every theorem and definition in batched Gate 2, qualifies root declarations and leaking global instances (`roots_tree.py`, `TengokuLeak.lean`), and opens attested `intake` / `extend` bundle PRs (or `bank/<library>/…` staging PRs on the per-record lane).

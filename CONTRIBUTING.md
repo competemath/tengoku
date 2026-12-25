@@ -9,6 +9,8 @@ the easiest way to do each thing.
 
 ## Add theorems
 
+> **Current intake policy:** Tengoku no longer accepts direct theorem PRs from authors. New mathematics enters by registering a public upstream project (`schemas/sources.json` + [Emissary-Archangel](https://github.com/competemath/emissary-archangel) / `competemath/dead-drop`) and lands primarily as attested `intake` and `extend` module-bundle PRs. The `staging` → `promotion` steps below document how the record pipeline operates.
+
 1. Write your records, one JSON object per line, into a **new file**
    `data/staging/<library>/<anything>.jsonl` (`schemas/record.schema.json`
    is the shape; a record of a library that has a corpus in
@@ -32,7 +34,7 @@ the easiest way to do each thing.
    the queue builds your candidate module and merges.
    The merge also waits for a maintainer's approval and for every review
    conversation to be resolved,
-   including the AI reviewer's (CodeRabbit): read each comment, fix
+   including the AI reviewers' (Gitar / CodeRabbit): read each comment, fix
    what applies or reply saying why not, and press **Resolve conversation**.
 5. The promote bot later moves your records to `data/trusted/`, regenerates
    the module and deletes your per-PR file in its own PR. Your name, and the
@@ -89,9 +91,7 @@ fails without it, in `scripts/tests/` or `scripts/ci/tests/`; run them with
 need, pinned by hash as CI installs it).
 A change to a gate script that reads what a PR supplies also runs its fuzz targets, in pr-tests and again in the
 merge queue (`python3 scripts/ci/fuzz/run.py --all --replay` runs them locally; [How Tengoku is
-tested](docs/testing.md#fuzzing)). `CODEOWNERS` review applies. Run the scenario
-campaign against the sandbox before touching `scripts/ci/` or the workflows
-(`scripts/ci/campaign/README.md`).
+tested](docs/testing.md#fuzzing)). `CODEOWNERS` review applies. CI-class changes are checked automatically by [`campaign-gate`](docs/campaign-gate.md) against Sigstore-attested per-commit runs in `competemath/tengoku-sandbox` (with full multi-PR merge-queue rehearsals in `scripts/ci/campaign/README.md` available on demand).
 
 ## Other kinds of change
 
@@ -111,7 +111,7 @@ send; each is recognised by the files it touches and judged by its own check ([P
 Two rules apply to any library module you write by hand or generate, and the gate and the merge queue enforce them:
 
 - **No global notation.** A `notation`, `infix`, `prefix` or `postfix` command is accepted only with `scoped` or `local` in front ([bundle lint](docs/bundle-lint.md)).
-- **No declarations in the root namespace.** Put a library's names under `Tengoku.<Library>`. The merge queue reports root names now and refuses them once the repository variable `TENGOKU_ROOTS_REQUIRED` is `1`.
+- **No declarations in the root namespace.** Put a library's names under `Tengoku.<Library>`. The merge queue refuses root-namespace declarations (`TENGOKU_ROOTS_REQUIRED=1`).
 
 Seeded upstream code (Mathlib, Batteries, Aesop, …) lives under `Tengoku/Seed/`; [SEED.md](SEED.md) maps each package to its folder.
 

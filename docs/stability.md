@@ -1,7 +1,7 @@
 # What a release promises
 
-The README asks anyone planning serious work on Tengoku to wait for version 2. This page is what version 2 and every later
-release promise, and what they do not. **Nothing here applies before `v2.0.0` is published**: until then, pin a commit.
+This page is what version 2 ([`v2.0.0`](https://github.com/competemath/tengoku/releases/tag/v2.0.0) and [`source-v2.0.0`](https://github.com/competemath/tengoku/releases/tag/source-v2.0.0), published 2026-12-25) and every later
+release promise, and what they do not. Pin a numbered release rather than `main` whenever you need a stable dataset or build environment.
 
 ## What a version is
 
@@ -37,6 +37,7 @@ The version number says what kind of change it is (`scripts/snapshot.py` decides
   the statement's [isnad](isnad.md) id: it names what the theorem states, not what it is called.
 - **Migration is a tool, not a guess.** `scripts/v2.py migrate` turns a version 1 dataset into version 2, resolves version 1
   names, and rewrites renamed theorems in Lean sources as a patch, reporting what it cannot decide ([migrating](v2.md#migrating)).
+- **Aggregate scope without compatibility bloat.** Tengoku is the complete verified aggregate: intake bundles prune only unreferenced upstream code outside the verified dependency closure, and caches omit `*.setup.json`, keeping one active revision per library with no in-tree compatibility shim modules (which would bloat `.olean` caches and collide under `import Tengoku.All`). Stability on Tengoku comes from immutable numbered releases plus external `scripts/v2.py` migration maps; curated canonical APIs and cross-version equivalence lenses live downstream in [Tengai](https://github.com/competemath/tengai) and [Tenro](https://github.com/competemath/tenro).
 - **What a release says was checked, was.** A source release is cut only from a commit that the nightly build compiled and
   the independent check passed (a second kernel re-checked every declaration; every trusted record rests only on the three
   standard axioms); its report is an asset of the release.
@@ -52,7 +53,7 @@ The version number says what kind of change it is (`scripts/snapshot.py` decides
 - **Fixes to an old version.** A published version is not updated; a fix arrives in a later one.
 - **The search service** (Leak) and the [search API](api.md) are services, not releases.
 
-## Lean versions (proposed: the owner decides before `v2.0.0`)
+## Lean versions
 
 Lean ships a new version about every five weeks and Mathlib follows within days. Tengoku does not follow each one: moving the
 whole tree means recompiling it (tens of runner-hours) and porting every library, and theorem names change with Mathlib's.
