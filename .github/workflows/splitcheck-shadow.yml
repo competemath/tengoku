@@ -1,0 +1,414 @@
+# Shadow split-checking workflow (`workflow_dispatch`-only).
+#
+# Never blocks or replaces `independent-check.yml`:
+#   1. `mode: tengoku-tree` — exports Tengoku's compiled `.olean` tree one module at a time via `olean-export`,
+#      slices into chunks with `splitter`, checks each chunk with pinned `nanoda_bin` (`7aa17cf6...`), joins
+#      receipts with `bookkeeper --all-theorems`, and optionally compares against an `independent-check` artifact.
+#   2. `mode: external-repo` — clones an external Lean repository at a pinned 40-char commit SHA (e.g.
+#      `lsernau/grh-lean`, subdir `grh-compact`), builds it, runs `olean-export` + `splitter` + `nanoda_bin` +
+#      `bookkeeper --all-theorems`, and optionally probes `lake update` / retarget viability on `v4.34.0-rc2`.
+name: splitcheck-shadow
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "tengoku-tree (audit Tengoku root) or external-repo (audit external Lean library)"
+        type: choice
+        options: [tengoku-tree, external-repo]
+        default: tengoku-tree
+      tengoku_root:
+        description: "Tengoku root module to export when mode=tengoku-tree (e.g. Tengoku.Seed or Tengoku.All)"
+        type: string
+        default: Tengoku.All
+      commit:
+        description: "Full 40-char commit of Tengoku for mode=tengoku-tree (blank = HEAD)"
+        type: string
+        default: ""
+      target_nodes:
+        description: "Target expression nodes per chunk (100000..50000000)"
+        type: string
+        default: "20000000"
+      max_parallel:
+        description: "Max parallel chunk runners (1..8)"
+        type: string
+        default: "4"
+      external_repo:
+        description: "owner/repo when mode=external-repo (e.g. lsernau/grh-lean)"
+        type: string
+        default: ""
+      external_commit:
+        description: "Full 40-char commit SHA when mode=external-repo"
+        type: string
+        default: ""
+      external_subdir:
+        description: "Optional subdirectory inside external_repo (e.g. grh-compact)"
+        type: string
+        default: ""
+      external_roots:
+        description: "Comma-separated Lean root modules for mode=external-repo"
+        type: string
+        default: ""
+      targets:
+        description: "Optional comma-separated target theorem names to audit explicitly"
+        type: string
+        default: ""
+      baseline_run_id:
+        description: "Optional independent-check.yml run ID to compare against in mode=tengoku-tree"
+        type: string
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: splitcheck-shadow-${{ github.run_id }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  LEAN4EXPORT_COMMIT: 483e011449cce37c3f8ad5e2aae434cbb1d2e53c  # pragma: allowlist secret (pinned v4.34.0-rc2 lean4export commit)
+  NANODA_COMMIT: 7aa17cf6d5aca6a298db935f5a317076db2d1e25  # pragma: allowlist secret (pinned nanoda commit, matching independent-check.yml)
+  ELAN_INIT_URL: https://raw.githubusercontent.com/leanprover/elan/0e36a07b9bbcc5381fa6250df109f9a4f94d7bac/elan-init.sh
+  ELAN_INIT_SHA256: a620ff1641616222c8d37c54845492004bb84d6877cdbc944dd65c1aa685bf53  # pragma: allowlist secret (elan-init.sh sha256)
+
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions: { contents: read }
+    outputs:
+      max_parallel: ${{ steps.validate.outputs.max_parallel }}
+    steps:
+      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2
+        with: { egress-policy: audit }
+      - id: validate
+        name: Validate dispatch inputs
+        env:
+          IN_MODE: ${{ inputs.mode }}
+          IN_COMMIT: ${{ inputs.commit }}
+          IN_TARGET_NODES: ${{ inputs.target_nodes }}
+          IN_MAX_PARALLEL: ${{ inputs.max_parallel }}
+          IN_TENGOKU_ROOT: ${{ inputs.tengoku_root }}
+          IN_EXT_REPO: ${{ inputs.external_repo }}
+          IN_EXT_COMMIT: ${{ inputs.external_commit }}
+          IN_EXT_SUBDIR: ${{ inputs.external_subdir }}
+          IN_EXT_ROOTS: ${{ inputs.external_roots }}
+          IN_TARGETS: ${{ inputs.targets }}
+          IN_BASELINE: ${{ inputs.baseline_run_id }}
+        run: |
+          [[ "$IN_MODE" == "tengoku-tree" || "$IN_MODE" == "external-repo" ]] || { echo "::error::invalid mode"; exit 1; }
+          [ -z "$IN_COMMIT" ] || [[ "$IN_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit must be 40-char hex SHA"; exit 1; }
+          [[ "$IN_TARGET_NODES" =~ ^[0-9]+$ ]] && [ "$IN_TARGET_NODES" -ge 10000 ] && [ "$IN_TARGET_NODES" -le 50000000 ] || { echo "::error::target_nodes must be 10000..50000000"; exit 1; }
+          [[ "$IN_MAX_PARALLEL" =~ ^[1-8]$ ]] || { echo "::error::max_parallel must be 1..8"; exit 1; }
+          [[ "$IN_TENGOKU_ROOT" =~ ^[A-Za-z0-9_.]+$ ]] || { echo "::error::invalid tengoku_root"; exit 1; }
+          [ -z "$IN_BASELINE" ] || [[ "$IN_BASELINE" =~ ^[0-9]+$ ]] || { echo "::error::baseline_run_id must be numeric"; exit 1; }
+          [ -z "$IN_TARGETS" ] || [[ "$IN_TARGETS" =~ ^[A-Za-z0-9_.,\'\ ]+$ ]] || { echo "::error::invalid targets list"; exit 1; }
+          if [ "$IN_MODE" = "external-repo" ]; then
+            [[ "$IN_EXT_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || { echo "::error::external_repo must be owner/repo"; exit 1; }
+            [[ "$IN_EXT_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::external_commit must be 40-char hex SHA"; exit 1; }
+            [ -z "$IN_EXT_SUBDIR" ] || [[ "$IN_EXT_SUBDIR" =~ ^[A-Za-z0-9_./-]+$ && "$IN_EXT_SUBDIR" != *".."* ]] || { echo "::error::invalid external_subdir"; exit 1; }
+            [[ "$IN_EXT_ROOTS" =~ ^[A-Za-z0-9_.,]+$ ]] || { echo "::error::external_roots must be comma-separated module names"; exit 1; }
+          fi
+          echo "max_parallel=$IN_MAX_PARALLEL" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: tools/splitcheck
+          persist-credentials: false
+      - name: Build splitter, bookkeeper, nanoda, and nanoda_hints
+        run: |
+          cargo build --release --locked --manifest-path tools/splitcheck/splitter/Cargo.toml
+          cargo build --release --locked --manifest-path tools/splitcheck/bookkeeper/Cargo.toml
+          git clone -q https://github.com/ammkrn/nanoda_lib "$RUNNER_TEMP/nanoda"
+          git -C "$RUNNER_TEMP/nanoda" checkout -q "$NANODA_COMMIT"
+          (cd "$RUNNER_TEMP/nanoda" && cargo build --release --locked 2>&1 | tail -3)
+          mkdir -p "$RUNNER_TEMP/tools"
+          cp tools/splitcheck/splitter/target/release/splitter \
+             tools/splitcheck/bookkeeper/target/release/bookkeeper \
+             "$RUNNER_TEMP/nanoda/target/release/nanoda_bin" \
+             "$RUNNER_TEMP/tools/"
+          git clone -q "$RUNNER_TEMP/nanoda" "$RUNNER_TEMP/nanoda_hints"
+          git -C "$RUNNER_TEMP/nanoda_hints" checkout -q "$NANODA_COMMIT"
+          python3 tools/splitcheck/hints/patch_nanoda.py "$RUNNER_TEMP/nanoda_hints"
+          (cd "$RUNNER_TEMP/nanoda_hints" && cargo build --release --locked 2>&1 | tail -3)
+          cp "$RUNNER_TEMP/nanoda_hints/target/release/nanoda_bin" "$RUNNER_TEMP/tools/nanoda_hints"
+          sha256sum "$RUNNER_TEMP/tools"/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: splitcheck-tools
+          path: ${{ runner.temp }}/tools
+          retention-days: 5
+
+  prepare:
+    needs: tools
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions: { contents: read }
+    outputs:
+      chunks: ${{ steps.plan.outputs.chunks }}
+      toolchain: ${{ steps.plan.outputs.toolchain }}
+      checked_commit: ${{ steps.plan.outputs.checked_commit }}
+    steps:
+      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2
+        with: { egress-policy: audit }
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift /usr/lib/jvm /usr/share/miniconda /usr/local/share/powershell
+          df -h / | tail -1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.commit || github.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: splitcheck-tools
+          path: ${{ runner.temp }}/tools
+      - name: Install elan (verified sha256)
+        run: |
+          chmod +x "$RUNNER_TEMP/tools"/*
+          curl --proto '=https' --tlsv1.2 -sSfL -o "$RUNNER_TEMP/elan-init.sh" "$ELAN_INIT_URL"
+          echo "$ELAN_INIT_SHA256  $RUNNER_TEMP/elan-init.sh" | sha256sum -c -
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - id: plan
+        name: Build target modules, run per-module olean-export, and plan chunks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TENGOKU_REPO: competemath/tengoku
+          TENGOKU_VERIFY: require
+          TENGOKU_TOPUPS: "1"
+          IN_MODE: ${{ inputs.mode }}
+          IN_TENGOKU_ROOT: ${{ inputs.tengoku_root }}
+          IN_TARGET_NODES: ${{ inputs.target_nodes }}
+          IN_EXT_REPO: ${{ inputs.external_repo }}
+          IN_EXT_COMMIT: ${{ inputs.external_commit }}
+          IN_EXT_SUBDIR: ${{ inputs.external_subdir }}
+          IN_EXT_ROOTS: ${{ inputs.external_roots }}
+        run: |
+          work_repo="$PWD"
+          roots_args=()
+          if [ "$IN_MODE" = "tengoku-tree" ]; then
+            checked_commit="$(git rev-parse HEAD)"
+            tc="$(tr -d '[:space:]' < lean-toolchain)"
+            scripts/cache.sh get 2>&1 | tail -20
+            scripts/ci/add_swap.sh 48 40
+            lake build "$IN_TENGOKU_ROOT" 2>&1 | tail -5
+            sudo swapoff -a || true
+            sudo rm -f /mnt/swapfile /swapfile || true
+            rm -rf .lake/build/ir
+            roots_args+=(--root "$IN_TENGOKU_ROOT")
+          else
+            git clone -q --filter=blob:none "https://github.com/$IN_EXT_REPO.git" "$RUNNER_TEMP/ext-repo"
+            git -C "$RUNNER_TEMP/ext-repo" checkout -q "$IN_EXT_COMMIT"
+            checked_commit="$IN_EXT_COMMIT"
+            if [ -n "$IN_EXT_SUBDIR" ]; then
+              work_repo="$RUNNER_TEMP/ext-repo/$IN_EXT_SUBDIR"
+            else
+              work_repo="$RUNNER_TEMP/ext-repo"
+            fi
+            tc="$(tr -d '[:space:]' < "$work_repo/lean-toolchain")"
+            scripts/ci/add_swap.sh 32 24
+            (cd "$work_repo" && (lake exe cache get 2>&1 | tail -10 || true) && lake build 2>&1 | tail -10)
+            sudo swapoff -a || true
+            sudo rm -f /mnt/swapfile /swapfile || true
+            rm -rf "$work_repo/.lake/build/ir"
+            IFS=',' read -r -a ext_roots <<< "$IN_EXT_ROOTS"
+            for r in "${ext_roots[@]}"; do
+              [ -n "$r" ] && roots_args+=(--root "$r")
+            done
+          fi
+
+          # Build olean-export matching `tc`
+          git clone -q https://github.com/leanprover/lean4export "$RUNNER_TEMP/olean-export"
+          if [ "$tc" = "leanprover/lean4:v4.34.0-rc2" ]; then
+            git -C "$RUNNER_TEMP/olean-export" checkout -q "$LEAN4EXPORT_COMMIT"
+          else
+            mm="$(echo "$tc" | sed -E 's/.*v([0-9]+\.[0-9]+).*/\1/')"
+            major="${mm%%.*}"
+            minor="${mm##*.}"
+            chosen=""
+            for h in $(git -C "$RUNNER_TEMP/olean-export" log --format=%H --all -- lean-toolchain); do
+              pin="$(git -C "$RUNNER_TEMP/olean-export" show "$h:lean-toolchain" 2>/dev/null | tr -d '[:space:]' || true)"
+              if [ "$pin" = "$tc" ]; then chosen="$h"; break; fi
+            done
+            if [ -z "$chosen" ]; then
+              for m in $(seq "$minor" -1 15); do
+                for h in $(git -C "$RUNNER_TEMP/olean-export" log --format=%H --all -- lean-toolchain); do
+                  pin="$(git -C "$RUNNER_TEMP/olean-export" show "$h:lean-toolchain" 2>/dev/null || true)"
+                  case "$pin" in
+                    *"v$major.$m."*) chosen="$h"; break ;;
+                  esac
+                done
+                [ -n "$chosen" ] && break
+              done
+            fi
+            [ -n "$chosen" ] || chosen="$LEAN4EXPORT_COMMIT"
+            git -C "$RUNNER_TEMP/olean-export" checkout -q "$chosen"
+            printf '%s\n' "$tc" > "$RUNNER_TEMP/olean-export/lean-toolchain"
+          fi
+          python3 "$PWD/tools/splitcheck/olean_export/patch_lean4export.py" "$RUNNER_TEMP/olean-export"
+          (cd "$RUNNER_TEMP/olean-export" && lake build 2>&1 | tail -5)
+
+          libdir="$(cd "$work_repo" && lean --print-libdir)"
+          lib_args=(--lib "$work_repo/.lake/build/lib/lean")
+          for pkg_lib in "$work_repo"/.lake/packages/*/.lake/build/lib/lean; do
+            [ -d "$pkg_lib" ] && lib_args+=(--lib "$pkg_lib")
+          done
+          lib_args+=(--lib "$libdir")
+
+          python3 "$PWD/tools/splitcheck/olean_export/export_modules.py" \
+            "${lib_args[@]}" "${roots_args[@]}" \
+            --exporter "$RUNNER_TEMP/olean-export/.lake/build/bin/lean4export" \
+            --out "$RUNNER_TEMP/exports" --jobs 4 | tee "$RUNNER_TEMP/modules.json"
+
+          "$RUNNER_TEMP/tools/splitter" ingest-modules "$RUNNER_TEMP/exports/modules.list" "$RUNNER_TEMP/tables" --delete-inputs > "$RUNNER_TEMP/ingest.json"
+          rm -rf "$RUNNER_TEMP/exports"
+          python3 "$PWD/tools/splitcheck/pipeline.py" plan \
+            --splitter "$RUNNER_TEMP/tools/splitter" \
+            --tables "$RUNNER_TEMP/tables" --work "$RUNNER_TEMP/w" --target-nodes "$IN_TARGET_NODES"
+          tar -C "$RUNNER_TEMP" -cf - tables w/plan.json | zstd -T0 -3 -q -o "$RUNNER_TEMP/shadow-tables.tar.zst"
+          mkdir -p "$RUNNER_TEMP/prep"
+          cp "$RUNNER_TEMP/modules.json" "$RUNNER_TEMP/ingest.json" "$RUNNER_TEMP/w/plan.json" "$RUNNER_TEMP/prep/"
+          {
+            echo "chunks=$(jq -c '[.chunks[].chunk]' "$RUNNER_TEMP/w/plan.json")"
+            echo "toolchain=$tc"
+            echo "checked_commit=$checked_commit"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shadow-tables
+          path: ${{ runner.temp }}/shadow-tables.tar.zst
+          compression-level: 0
+          retention-days: 2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: shadow-prepare
+          path: ${{ runner.temp }}/prep
+          retention-days: 14
+
+  chunks:
+    needs: [tools, prepare]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions: { contents: read, actions: read }
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJSON(needs.tools.outputs.max_parallel) }}
+      matrix:
+        chunk: ${{ fromJSON(needs.prepare.outputs.chunks) }}
+    steps:
+      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2
+        with: { egress-policy: audit }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: tools/splitcheck
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: splitcheck-tools
+          path: ${{ runner.temp }}/tools
+      - name: Fetch shadow-tables via resumable Range downloader
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+          DEST: ${{ runner.temp }}
+        run: python3 -I tools/splitcheck/fetch_artifact.py --run "$RUN_ID" --name shadow-tables --out "$DEST"
+      - name: Emit chunk, verify with nanoda_bin, and record bookkeeper receipt
+        env:
+          CHUNK: ${{ matrix.chunk }}
+        run: |
+          [[ "$CHUNK" =~ ^[0-9]+$ ]] || { echo "::error::invalid chunk index"; exit 1; }
+          chmod +x "$RUNNER_TEMP/tools"/*
+          zstd -dc "$RUNNER_TEMP/shadow-tables.tar.zst" | tar -C "$RUNNER_TEMP" -xf -
+          rm -f "$RUNNER_TEMP/shadow-tables.tar.zst"
+          python3 tools/splitcheck/pipeline.py chunks \
+            --splitter "$RUNNER_TEMP/tools/splitter" \
+            --bookkeeper "$RUNNER_TEMP/tools/bookkeeper" \
+            --nanoda "$RUNNER_TEMP/tools/nanoda_bin" \
+            --hints-bin "$RUNNER_TEMP/tools/nanoda_hints" \
+            --tables "$RUNNER_TEMP/tables" \
+            --work "$RUNNER_TEMP/w" \
+            --threads 4 \
+            --mem-cap-gb 12 \
+            --only "$CHUNK" \
+            --tag "c$CHUNK"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: shadow-receipts-c${{ matrix.chunk }}
+          path: |
+            ${{ runner.temp }}/w/receipts
+            ${{ runner.temp }}/w/plan.json
+            ${{ runner.temp }}/w/chunks-*.jsonl
+          retention-days: 7
+
+  join:
+    needs: [tools, prepare, chunks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: { contents: read, actions: read }
+    steps:
+      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2
+        with: { egress-policy: audit }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: tools/splitcheck
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: splitcheck-tools
+          path: ${{ runner.temp }}/tools
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: shadow-prepare
+          path: ${{ runner.temp }}/prep
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: shadow-receipts-*
+          path: ${{ runner.temp }}/got
+      - name: Join all chunk receipts with bookkeeper --all-theorems and write shadow report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN_MODE: ${{ inputs.mode }}
+          IN_TARGETS: ${{ inputs.targets }}
+          IN_BASELINE: ${{ inputs.baseline_run_id }}
+          CHECKED_COMMIT: ${{ needs.prepare.outputs.checked_commit }}
+          CHECKED_TC: ${{ needs.prepare.outputs.toolchain }}
+        run: |
+          chmod +x "$RUNNER_TEMP/tools"/*
+          python3 -c "import sys; sys.path.insert(0, 'tools/splitcheck'); import pipeline; pipeline.gather(['$RUNNER_TEMP/got'], '$RUNNER_TEMP/w')"
+          join_args=(
+            --bookkeeper "$RUNNER_TEMP/tools/bookkeeper"
+            --work "$RUNNER_TEMP/w"
+            --permitted "propext,Classical.choice,Quot.sound,sorryAx,Lean.ofReduceBool,Lean.ofReduceNat,Lean.trustCompiler"
+            --all-theorems
+            --require-target-axioms
+          )
+          if [ -n "$IN_TARGETS" ]; then
+            join_args+=(--targets "$IN_TARGETS")
+          fi
+          if [ "$IN_MODE" = "tengoku-tree" ]; then
+            # Tengoku's tree contains Lean core/Mathlib constants carrying compiler/sorry axioms; check all theorems for sorryAx
+            join_args+=(--refuse-for-targets "sorryAx")
+          fi
+          python3 tools/splitcheck/pipeline.py join "${join_args[@]}"
+          if [ -n "$IN_BASELINE" ]; then
+            mkdir -p "$RUNNER_TEMP/baseline"
+            gh run download "$IN_BASELINE" --repo competemath/tengoku --name independent-check --dir "$RUNNER_TEMP/baseline"
+            python3 -c 'import json, sys; s = json.load(open(sys.argv[1], encoding="utf-8")); b = json.load(open(sys.argv[2], encoding="utf-8")); print(json.dumps({"split_verdict": s["verdict"], "baseline_verdict": b.get("verdict"), "split_names": s["names"], "baseline_declarations_checked": b.get("nanoda", {}).get("declarations_checked"), "split_axioms": s["axioms"], "baseline_axioms": b.get("axioms_present"), "table_digest": s["table_digest"], "all_theorems": s.get("all_theorems")}, indent=2))' "$RUNNER_TEMP/w/report.json" "$RUNNER_TEMP/baseline/independent-check.json"
+          fi
+          cp "$RUNNER_TEMP/w/report.json" "$RUNNER_TEMP/prep/splitcheck-shadow-report.json"
+          jq '{verdict, reason, chunks, names, table_digest, axioms, refused_targets, chunks_without_uses, all_theorems}' "$RUNNER_TEMP/w/report.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: splitcheck-shadow-report
+          path: |
+            ${{ runner.temp }}/prep
+            ${{ runner.temp }}/w/report.json
+            ${{ runner.temp }}/w/plan.json
+          retention-days: 30
