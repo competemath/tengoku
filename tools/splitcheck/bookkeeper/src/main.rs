@@ -1272,7 +1272,7 @@ fn join_inner(
                 }
             }
         }
-        let mut id_of = |h: &Fp, gid: &mut HashMap<Fp, u32>, gname: &mut Vec<Fp>, adj: &mut Vec<Option<Vec<u32>>>| -> u32 {
+        let id_of = |h: &Fp, gid: &mut HashMap<Fp, u32>, gname: &mut Vec<Fp>, adj: &mut Vec<Option<Vec<u32>>>| -> u32 {
             *gid.entry(*h).or_insert_with(|| {
                 gname.push(*h);
                 adj.push(None);
@@ -1884,8 +1884,8 @@ mod tests {
         let mini_adj: Vec<Option<Vec<u32>>> = vec![None, Some(vec![0])];
         let permitted_h: HashMap<Fp, String> = HashMap::new();
         let reach = AxiomReach::build(&mini_gname, &mini_adj, &mini_table, &permitted, &permitted_h);
-        let (_, lem_known) = reach.query(0);
-        let (_, thm_known) = reach.query(1);
+        let (_, lem_known) = reach.query(Some(0));
+        let (_, thm_known) = reach.query(Some(1));
         assert!(!lem_known);
         assert!(!thm_known);
 
