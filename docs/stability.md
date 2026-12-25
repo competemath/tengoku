@@ -37,6 +37,7 @@ The version number says what kind of change it is (`scripts/snapshot.py` decides
   the statement's [isnad](isnad.md) id: it names what the theorem states, not what it is called.
 - **Migration is a tool, not a guess.** `scripts/v2.py migrate` turns a version 1 dataset into version 2, resolves version 1
   names, and rewrites renamed theorems in Lean sources as a patch, reporting what it cannot decide ([migrating](v2.md#migrating)).
+- **Aggregate scope without compatibility bloat.** Tengoku is the complete verified aggregate: intake bundles prune only unreferenced upstream code outside the verified dependency closure, and caches omit `*.setup.json`, keeping one active revision per library with no in-tree compatibility shim modules (which would bloat `.olean` caches and collide under `import Tengoku.All`). Stability on Tengoku comes from immutable numbered releases plus external `scripts/v2.py` migration maps; curated canonical APIs and cross-version equivalence lenses live downstream in [Tengai](https://github.com/competemath/tengai) and [Tenro](https://github.com/competemath/tenro).
 - **What a release says was checked, was.** A source release is cut only from a commit that the nightly build compiled and
   the independent check passed (a second kernel re-checked every declaration; every trusted record rests only on the three
   standard axioms); its report is an asset of the release.

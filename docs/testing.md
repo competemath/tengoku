@@ -18,7 +18,8 @@ catches something the others cannot.
 | The PR gate | `.github/workflows/pr-gate.yml` | every pull request | wrong shape of change: two purposes, edits to append-only data, forbidden constructs, missing credits, secrets, missing sign-off, unmet dependencies | 2–3 min |
 | The merge queue | `.github/workflows/queue-gate.yml` | every merge group | wrong mathematics: a proof that does not compile, a `sorry`, a non-standard axiom, a hand-edited generated file | 3–7 min |
 | The independent check | `.github/workflows/independent-check.yml` | nightly, and on demand for any commit of `main` | a bug in Lean's own kernel, or a record that slipped something past both gates: every declaration of the tree type-checked again by nanoda, every constant's axioms recomputed from the export | hours, in shards (below) |
-| The scenario campaign | `scripts/ci/campaign/` | a sandbox copy of the repo, on demand | a check that passes when it should fail — the tests of the tests | ~3 h for everything |
+| The campaign gate | `.github/workflows/campaign-gate.yml`, `competemath/tengoku-sandbox` | every CI-class pull request ([campaign-gate.md](campaign-gate.md)) | a gate, workflow, or schema change without a Sigstore-attested per-commit sandbox campaign (or approver waiver) | ~2 min |
+| The scenario campaign | `scripts/ci/campaign/` | a sandbox copy of the repo, on demand | full multi-PR merge-queue rehearsals — the tests of the tests | ~3 h for everything |
 
 The nightly cache build (`.github/workflows/build.yml`) is not a test but the
 queue depends on it: it compiles the tree once a day, publishes the result as
@@ -220,6 +221,8 @@ The seed part of a shard's export is therefore only what its libraries use; the 
   answer comes from the exported terms alone.
 
 A kernel bug, or a record that fooled the gate and the queue, would have to fool both.
+
+**Split independent checking (`tools/splitcheck/`).** For oversized exports whose whole closure would strain a single 16 GB runner, `.github/workflows/splitcheck-shadow.yml` runs per-module `olean-export`, an untrusted slicer (`tools/splitcheck/splitter/`), unmodified `nanoda`, and the trusted `bookkeeper` auditor (`tools/splitcheck/bookkeeper/`, verified against an adversarial forgery suite in `splitcheck-tests.yml`) to prove statement fidelity and `O(V + E)` transitive axiom cleanliness across bounded-memory chunks.
 
 ### Fuzzing
 

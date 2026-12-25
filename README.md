@@ -126,9 +126,11 @@ import Tengoku.EquationalTheories
 #check EquationalTheories.Equation255_implies_Equation1
 ```
 
-### Bulk data and AI training
+### Bulk data, Lean pins, and proving cores
 
-Use the [releases](docs/releases.md) and read [Training on Tengoku](docs/for-labs.md).
+- **Dataset & papers:** pin a numbered dataset release ([`v2.0.0`](https://github.com/competemath/tengoku/releases/tag/v2.0.0), [DOI `10.5281/zenodo.25632297`](https://doi.org/10.5281/zenodo.25632297)) and read [Training on Tengoku](docs/for-labs.md).
+- **Building Lean code on Tengoku:** pin the matching source release ([`source-v2.0.0`](https://github.com/competemath/tengoku/releases/tag/source-v2.0.0)), whose compiled cache is retained permanently ([releases](docs/releases.md), [what a release promises](docs/stability.md)).
+- **Interactive agents vs curated proving core:** use [Leak](https://competemath.com/about/leak) to search and verify over MCP against the full aggregate; use [Tengai](https://github.com/competemath/tengai) / [Tenro](https://github.com/competemath/tenro) when you want a small, canonical, fast-loading proving core extracted from Tengoku.
 
 ## Contributing
 

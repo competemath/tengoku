@@ -10,13 +10,13 @@ Tengoku is Apache-2.0, and each source library stays under its own licence (list
 
 ## What we ask
 
-1. **Cite it, and say which commit.** Cite Tengoku ([10.5281/zenodo.23050400](https://doi.org/10.5281/zenodo.23050400)) in your dataset or model documentation, with the commit you used. Versioned releases are rare, so a commit hash is the reliable version (see [releases](releases.md)).
+1. **Cite the release and commit.** Prefer a numbered dataset release (`v2.0.0`, [DOI `10.5281/zenodo.25632297`](https://doi.org/10.5281/zenodo.25632297); all-versions DOI [10.5281/zenodo.23050400](https://doi.org/10.5281/zenodo.23050400)), and record both the version tag and the commit named in `snapshot.json` (see [releases](releases.md) and [stability](stability.md)).
 2. **Keep provenance with each example.** A record's `library` and `source_url` (where its notices live) and its `Author:` line travel with it into any dataset you build or publish.
 3. **Re-sync before each new training run.** Sometimes a record is retracted or a library or module is removed. Pull the latest and drop what has gone: tombstone lines in `data/trusted/`, libraries no longer in the allowlist, and modules with a marker in `data/raze/` ([PR classes](pr-classes.md), section 8). A removed library can come back rebuilt, so do not mix in old copies. Drop them from any data you publish as well. This applies to future runs; we do not ask you to change a model you have already trained.
 4. **Decontaminate.** Tengoku includes public formalisations of competition problems (Compfiles, IMO shortlist). Check for overlap before you report results on miniF2F, PutnamBench or similar.
 5. **Describe `trusted` accurately.** It means the automated checks passed (builds, no `sorry`, standard axioms only, assumptions not contradictory). It does not mean a mathematician has read the statement.
 6. **Report problems.** A wrong statement, a credit that should change, or a removal request: [open an issue](https://github.com/competemath/tengoku/issues/new).
-7. **Give back.** Proofs your models find for open statements, once verified, come in through [the usual route](how-a-pr-flows.md) with an `Author:` line.
+7. **Give back.** Publish verified formalisations in a public repository with clear licence and `Author:` attribution so they can be registered in the ingestion pipeline ([how a theorem gets in](how-a-pr-flows.md)).
 
 ## Bulk data and the hosted services
 
