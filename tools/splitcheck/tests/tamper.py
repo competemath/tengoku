@@ -265,25 +265,22 @@ def prepare_chunks(args: argparse.Namespace, bookkeeper: str, nanoda: str) -> tu
     return good, ci, base, first, n_ext, tdir
 
 
-def run_extra_phase4_cases(bookkeeper: str, nanoda: str, tdir: Path, record_fn) -> None:
-    """Run the 3 Phase 4A cases: `.uses.bin` forgery, hidden `sorryAx` stub, and `--targets-file` / `--all-theorems`."""
-    sub = tdir / "phase4a"
-    base_p, _, _ = build_selftest_fixture(sub, bookkeeper, nanoda)
-    _ = base_p
-    prefixes = [str(sub / "receipts" / f"c{i:05d}") for i in range(3)]
-    out_bin = str(sub / "table.bin")
-    rep_json = str(sub / "report.json")
+def run_extra_phase4_cases(bookkeeper: str, nanoda: str, good: list[str], ci: int, tdir: Path, record_fn) -> None:
+    """Run Phase 4A tamper cases: `.uses.bin` forgery & stripped `uses` on `good[ci]`, plus synthetic hidden-axiom checks."""
+    out_bin = str(tdir / "t_p4.bin")
+    rep_json = str(tdir / "r_p4.json")
 
-    # Case 7: forged/corrupted `<prefix>.uses.bin` digest mismatch.
-    forged_prefix = str(sub / "receipts" / "c00002_forged")
+    def with_chunk(prefix: str) -> list[str]:
+        return [*good[:ci], prefix, *good[ci + 1 :]]
+
+    # Case 7a: forged/corrupted `<prefix>.uses.bin` digest mismatch on the active split's chunk `ci`.
+    forged_prefix = str(tdir / "c_forged_uses")
     for ext in (".json", ".bin", ".uses.bin"):
-        shutil.copyfile(prefixes[2] + ext, forged_prefix + ext)
+        shutil.copyfile(good[ci] + ext, forged_prefix + ext)
     uses_bytes = bytearray(Path(forged_prefix + ".uses.bin").read_bytes())
     uses_bytes[0] ^= 0xFF
     Path(forged_prefix + ".uses.bin").write_bytes(bytes(uses_bytes))
-    rc7, out7, _ = sh(
-        [bookkeeper, "join", "--permitted", PERMITTED, "--out", out_bin, "--report", rep_json, prefixes[0], prefixes[1], forged_prefix]
-    )
+    rc7, out7, _ = sh([bookkeeper, "join", "--permitted", PERMITTED, "--out", out_bin, "--report", rep_json, *with_chunk(forged_prefix)])
     reason7 = json.loads(out7).get("reason", "") if out7.strip().startswith("{") else ""
     record_fn(
         "forged .uses.bin digest mismatch",
@@ -291,66 +288,94 @@ def run_extra_phase4_cases(bookkeeper: str, nanoda: str, tdir: Path, record_fn) 
         f"join exit {rc7}: {reason7}",
     )
 
-    # Case 8: hidden `sorryAx` reachable through an assumed theorem stub in chunk 0 (chunk 2 has no `sorryAx`).
-    rc8a, out8a, _ = sh(
-        [
-            bookkeeper,
-            "join",
-            "--permitted",
-            PERMITTED,
-            "--targets",
-            "Lib.goal_hidden_sorry",
-            "--out",
-            out_bin,
-            "--report",
-            rep_json,
-            *prefixes,
-        ]
+    # Case 7b: stripped `uses` object in receipt header (must fail closed even without `--require-target-axioms`).
+    stripped_prefix = str(tdir / "c_stripped_uses")
+    for ext in (".json", ".bin", ".uses.bin"):
+        shutil.copyfile(good[ci] + ext, stripped_prefix + ext)
+    hdr_p = Path(stripped_prefix + ".json")
+    hdr = json.loads(hdr_p.read_text(encoding="utf-8"))
+    hdr.pop("uses", None)
+    hdr_p.write_text(json.dumps(hdr), encoding="utf-8")
+    rc7b, out7b, _ = sh(
+        [bookkeeper, "join", "--permitted", PERMITTED, "--out", out_bin, "--report", rep_json, *with_chunk(stripped_prefix)]
     )
-    rep8a = json.loads(out8a)
-    rc8b, out8b, _ = sh([bookkeeper, "join", "--permitted", PERMITTED, "--all-theorems", "--out", out_bin, "--report", rep_json, *prefixes])
-    rep8b = json.loads(out8b)
-    ok8 = (
-        rc8a != 0
-        and rc8b != 0
-        and rep8a.get("verdict") == "rejected"
-        and len(rep8a.get("refused_targets", [])) >= 1
-        and rep8b.get("all_theorems", {}).get("refused_count", 0) >= 2
-    )
+    reason7b = json.loads(out7b).get("reason", "") if out7b.strip().startswith("{") else ""
     record_fn(
-        "hidden sorryAx reachable via assumed theorem stub",
-        ok8,
-        f"target exit {rc8a} ({rep8a.get('reason')}); --all-theorems exit {rc8b} (refused_count={rep8b.get('all_theorems', {}).get('refused_count')})",
+        "stripped uses metadata in receipt header",
+        rc7b != 0 and "receipt has no uses digest" in reason7b,
+        f"join exit {rc7b}: {reason7b}",
     )
 
-    # Case 9: non-standard axiom (`Lean.trustCompiler`) smuggled and caught via `--targets-file` and `--all-theorems`.
-    tf_path = sub / "targets.txt"
-    tf_path.write_text("# theorem targets\nLib.goal_p1\nLib.goal_compiler\n", encoding="utf-8")
-    strict_refuse = "sorryAx,Lean.trustCompiler,Lean.ofReduceBool,Lean.ofReduceNat"
-    rc9a, out9a, _ = sh(
-        [
-            bookkeeper,
-            "join",
-            "--permitted",
-            PERMITTED,
-            "--targets-file",
-            str(tf_path),
-            "--refuse-for-targets",
-            strict_refuse,
-            "--out",
-            out_bin,
-            "--report",
-            rep_json,
-            *prefixes,
-        ]
-    )
-    rep9a = json.loads(out9a)
-    ok9 = rc9a != 0 and any("Lean.trustCompiler" in (r.get("axioms") or []) for r in rep9a.get("refused_targets", []))
-    record_fn(
-        "non-standard axiom caught via --targets-file",
-        ok9,
-        f"join exit {rc9a}: {rep9a.get('reason')}",
-    )
+    # Synthetic 3-chunk fixture cases (cleaned up automatically so external `--work` is never polluted).
+    with tempfile.TemporaryDirectory(prefix="splitcheck-phase4a-") as tmp_sub:
+        sub = Path(tmp_sub)
+        build_selftest_fixture(sub, bookkeeper, nanoda)
+        prefixes = [str(sub / "receipts" / f"c{i:05d}") for i in range(3)]
+        sub_bin = str(sub / "table.bin")
+        sub_rep = str(sub / "report.json")
+
+        # Case 8 (fixture): hidden `sorryAx` reachable through an assumed theorem stub in chunk 0.
+        rc8a, out8a, _ = sh(
+            [
+                bookkeeper,
+                "join",
+                "--permitted",
+                PERMITTED,
+                "--targets",
+                "Lib.goal_hidden_sorry",
+                "--out",
+                sub_bin,
+                "--report",
+                sub_rep,
+                *prefixes,
+            ]
+        )
+        rep8a = json.loads(out8a)
+        rc8b, out8b, _ = sh(
+            [bookkeeper, "join", "--permitted", PERMITTED, "--all-theorems", "--out", sub_bin, "--report", sub_rep, *prefixes]
+        )
+        rep8b = json.loads(out8b)
+        ok8 = (
+            rc8a != 0
+            and rc8b != 0
+            and rep8a.get("verdict") == "rejected"
+            and len(rep8a.get("refused_targets", [])) >= 1
+            and rep8b.get("all_theorems", {}).get("refused_count", 0) >= 2
+        )
+        record_fn(
+            "hidden sorryAx reachable via assumed theorem stub (fixture)",
+            ok8,
+            f"target exit {rc8a} ({rep8a.get('reason')}); --all-theorems exit {rc8b}",
+        )
+
+        # Case 9 (fixture): non-standard axiom (`Lean.trustCompiler`) caught via `--targets-file`.
+        tf_path = sub / "targets.txt"
+        tf_path.write_text("# theorem targets\nLib.goal_p1\nLib.goal_compiler\n", encoding="utf-8")
+        strict_refuse = "sorryAx,Lean.trustCompiler,Lean.ofReduceBool,Lean.ofReduceNat"
+        rc9a, out9a, _ = sh(
+            [
+                bookkeeper,
+                "join",
+                "--permitted",
+                PERMITTED,
+                "--targets-file",
+                str(tf_path),
+                "--refuse-for-targets",
+                strict_refuse,
+                "--out",
+                sub_bin,
+                "--report",
+                sub_rep,
+                *prefixes,
+            ]
+        )
+        rep9a = json.loads(out9a)
+        ok9 = rc9a != 0 and any("Lean.trustCompiler" in (r.get("axioms") or []) for r in rep9a.get("refused_targets", []))
+        record_fn(
+            "non-standard axiom caught via --targets-file (fixture)",
+            ok9,
+            f"join exit {rc9a}: {rep9a.get('reason')}",
+        )
 
 
 def run_classic_cases(
@@ -523,7 +548,7 @@ def main() -> None:
             print(f"{'pass' if rejected else 'FAIL'}  {name}: {detail}", flush=True)
 
         control_ok = run_classic_cases(bookkeeper, nanoda, good, ci, base, first_p, n_ext, tdir, record)
-        run_extra_phase4_cases(bookkeeper, nanoda, tdir, record)
+        run_extra_phase4_cases(bookkeeper, nanoda, good, ci, tdir, record)
 
         bad = [r for r in results if not r[1]]
         print(f"\n{len(results) - len(bad)} of {len(results)} tampered proofs rejected; control {'accepted' if control_ok else 'FAILED'}")

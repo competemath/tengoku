@@ -1178,60 +1178,53 @@ fn join_inner(
         bytes_total += header["chunk"]["bytes"].as_u64().unwrap_or(0);
         chunk_hashes.push(header["chunk"]["blake3"].as_str().unwrap_or("").to_string());
 
-        // What each entry of this chunk uses (entries of this chunk), if the receipt recorded it.
+        // What each entry of this chunk uses (entries of this chunk): mandatory on every receipt so axiom
+        // reachability is never fail-open when `uses` metadata is stripped or omitted.
         let n_entries = rows.len() / ENTRY;
-        let uses: Option<Vec<Vec<u32>>> = match header["uses"]["blake3"].as_str() {
-            None => {
-                chunks_without_uses += 1;
-                None
-            }
-            Some(want) => {
-                // a missing file only makes the targets' axioms unknown; a different one is refused
-                let b = match std::fs::read(format!("{}.uses.bin", prefix)) {
-                    Ok(b) => b,
-                    Err(_) => Vec::new(),
-                };
-                if b.is_empty() && n_entries > 0 {
-                    chunks_without_uses += 1;
-                    None
-                } else {
-                if hex(blake3::hash(&b).as_bytes()) != want {
-                    reason = Some(format!("chunk {}: the uses file is not the one this receipt was written with", ci));
-                    break;
-                }
-                let mut v: Vec<Vec<u32>> = Vec::with_capacity(n_entries);
-                let mut p = 0usize;
-                let rd = |p: &mut usize| -> Option<u32> {
-                    let x = b.get(*p..*p + 4)?;
-                    *p += 4;
-                    Some(u32::from_le_bytes(x.try_into().unwrap()))
-                };
-                let mut bad = false;
-                for _ in 0..n_entries {
-                    let Some(n) = rd(&mut p) else { bad = true; break };
-                    let mut u = Vec::with_capacity(n.min(1 << 20) as usize);
-                    for _ in 0..n {
-                        match rd(&mut p) {
-                            Some(j) if (j as usize) < n_entries => u.push(j),
-                            _ => {
-                                bad = true;
-                                break;
-                            }
-                        }
-                    }
-                    if bad {
+        let Some(want) = header["uses"]["blake3"].as_str() else {
+            chunks_without_uses += 1;
+            reason = Some(format!("chunk {}: receipt has no uses digest", ci));
+            break;
+        };
+        let Ok(b) = std::fs::read(format!("{}.uses.bin", prefix)) else {
+            chunks_without_uses += 1;
+            reason = Some(format!("chunk {}: missing uses file", ci));
+            break;
+        };
+        if hex(blake3::hash(&b).as_bytes()) != want {
+            reason = Some(format!("chunk {}: the uses file is not the one this receipt was written with", ci));
+            break;
+        }
+        let mut v: Vec<Vec<u32>> = Vec::with_capacity(n_entries);
+        let mut p = 0usize;
+        let rd = |p: &mut usize| -> Option<u32> {
+            let x = b.get(*p..*p + 4)?;
+            *p += 4;
+            Some(u32::from_le_bytes(x.try_into().unwrap()))
+        };
+        let mut bad = false;
+        for _ in 0..n_entries {
+            let Some(n) = rd(&mut p) else { bad = true; break };
+            let mut u = Vec::with_capacity(n.min(1 << 20) as usize);
+            for _ in 0..n {
+                match rd(&mut p) {
+                    Some(j) if (j as usize) < n_entries => u.push(j),
+                    _ => {
+                        bad = true;
                         break;
                     }
-                    v.push(u);
-                }
-                if bad || p != b.len() {
-                    reason = Some(format!("chunk {}: malformed uses file", ci));
-                    break;
-                }
-                Some(v)
                 }
             }
-        };
+            if bad {
+                break;
+            }
+            v.push(u);
+        }
+        if bad || p != b.len() {
+            reason = Some(format!("chunk {}: malformed uses file", ci));
+            break;
+        }
+        let uses: Option<Vec<Vec<u32>>> = Some(v);
 
         // Decide on the whole chunk before letting any of it into the table.
         let mut fresh: Vec<(Fp, u8, Fp, usize)> = Vec::new();
@@ -1365,7 +1358,7 @@ fn join_inner(
                         target_problems.push(format!("target {} depends on {:?}", t, refused));
                     }
                 }
-                if !known && require_target_axioms {
+                if !known && (require_target_axioms || !refuse_for_targets.is_empty()) {
                     targets_ok = false;
                     if refused_targets.len() < 50 {
                         refused_targets.push(json!({"target": t, "proved_in_chunk": home, "reason": "unknown_axioms", "axioms": Value::Null}));
@@ -1849,14 +1842,35 @@ mod tests {
         let (ok4, _) = join_inner(&[p0.clone(), p1.clone()], &permitted, &tbl, &rep, &loaded, false, &[String::from("propext")], true, false).unwrap();
         assert!(!ok4);
 
-        // 5. Forging `<prefix>.uses.bin` fails digest verification!
+        // 5. Stripping `uses` from the receipt header or deleting `.uses.bin` is rejected even without `require_target_axioms`!
+        let p1_no_header = dir.join("r1_no_uses").to_string_lossy().to_string();
+        for ext in [".json", ".bin", ".uses.bin"] {
+            std::fs::copy(format!("{}{}", p1, ext), format!("{}{}", p1_no_header, ext)).unwrap();
+        }
+        let mut hdr_val: Value = serde_json::from_slice(&std::fs::read(format!("{}.json", p1_no_header)).unwrap()).unwrap();
+        hdr_val.as_object_mut().unwrap().remove("uses");
+        std::fs::write(format!("{}.json", p1_no_header), serde_json::to_vec(&hdr_val).unwrap()).unwrap();
+        let (ok5a, r5a) = join_inner(&[p0.clone(), p1_no_header.clone()], &permitted, &tbl, &rep, &[String::from("bad_goal")], false, &refuse, false, false).unwrap();
+        assert!(!ok5a);
+        assert_eq!(r5a["verdict"], json!("rejected"));
+        assert!(r5a["reason"].as_str().unwrap().contains("receipt has no uses digest"));
+
+        let p1_no_file = dir.join("r1_missing_uses_file").to_string_lossy().to_string();
+        for ext in [".json", ".bin"] {
+            std::fs::copy(format!("{}{}", p1, ext), format!("{}{}", p1_no_file, ext)).unwrap();
+        }
+        let (ok5b, r5b) = join_inner(&[p0.clone(), p1_no_file], &permitted, &tbl, &rep, &[String::from("bad_goal")], false, &refuse, false, false).unwrap();
+        assert!(!ok5b);
+        assert!(r5b["reason"].as_str().unwrap().contains("missing uses file"));
+
+        // 6. Forging `<prefix>.uses.bin` fails digest verification!
         let uses_p1 = format!("{}.uses.bin", p1);
         let mut raw_uses = std::fs::read(&uses_p1).unwrap();
         raw_uses[0] ^= 0xff;
         std::fs::write(&uses_p1, &raw_uses).unwrap();
-        let (ok5, r5) = join_inner(&[p0, p1], &permitted, &tbl, &rep, &[String::from("good_goal")], false, &refuse, true, false).unwrap();
-        assert!(!ok5);
-        assert!(r5["reason"].as_str().unwrap().contains("uses file is not the one this receipt was written with"));
+        let (ok6, r6) = join_inner(&[p0, p1], &permitted, &tbl, &rep, &[String::from("good_goal")], false, &refuse, false, false).unwrap();
+        assert!(!ok6);
+        assert!(r6["reason"].as_str().unwrap().contains("uses file is not the one this receipt was written with"));
 
         let _ = std::fs::remove_dir_all(&dir);
     }
