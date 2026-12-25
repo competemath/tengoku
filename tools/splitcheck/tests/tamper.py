@@ -78,7 +78,7 @@ class MiniNdjson:
         }
         self.lines: list[str] = [json.dumps(meta, separators=(",", ":"))]
         self.names: dict[tuple[str, ...], int] = {(): 0}
-        self.exprs = 0
+        self.expr_map: dict[str, int] = {}
 
     def name(self, dotted: str) -> int:
         cur: tuple[str, ...] = ()
@@ -92,11 +92,15 @@ class MiniNdjson:
         return self.names[cur]
 
     def _expr(self, payload: dict) -> int:
-        idx = self.exprs
-        self.exprs += 1
+        key = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        existing = self.expr_map.get(key)
+        if existing is not None:
+            return existing
+        idx = len(self.expr_map)
         row = dict(payload)
         row["ie"] = idx
         self.lines.append(json.dumps(row, separators=(",", ":")))
+        self.expr_map[key] = idx
         return idx
 
     def add_core_terms(self) -> dict[str, int]:
@@ -112,7 +116,7 @@ class MiniNdjson:
         # P2 := forall (A : Prop) (B : Prop), A -> B -> A
         b2 = self._expr({"bvar": 2})
         b3 = self._expr({"bvar": 3})
-        b_to_a = self._expr({"forallE": {"name": nx, "type": b0, "body": b2, "binderInfo": "default"}})
+        b_to_a = self._expr({"forallE": {"name": nx, "type": b1, "body": b3, "binderInfo": "default"}})
         a_to_b_to_a = self._expr({"forallE": {"name": nx, "type": b1, "body": b_to_a, "binderInfo": "default"}})
         for_b = self._expr({"forallE": {"name": nx, "type": prop, "body": a_to_b_to_a, "binderInfo": "default"}})
         p2 = self._expr({"forallE": {"name": nx, "type": prop, "body": for_b, "binderInfo": "default"}})
