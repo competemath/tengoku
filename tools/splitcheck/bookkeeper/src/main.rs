@@ -16,7 +16,8 @@
 //!                has under that name.
 //!            Nothing is ever taken on the splitter's word: a wrong split can only be refused.
 //!            It also follows, from each target, what each declaration uses (receipts list it per chunk)
-//!            down to the permitted axioms the target rests on, and refuses a target resting on `sorryAx`.
+//!            down to the permitted axioms the target rests on, and refuses a target resting on `sorryAx`
+//!            (or whose axiom reachability is unknown when `--refuse-for-targets` or `--require-target-axioms` is active).
 //!   compare  Checks that a "solution" table proves the statements of a "challenge" table: every
 //!            definition the challenge's statements rest on is identical in both, and each target is
 //!            a proven theorem with the same statement. With --solution-closed-over-challenge it also
@@ -1638,7 +1639,7 @@ fn positional(args: &[String], flags_with_value: &[&str], bare_flags: &[&str]) -
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let usage = "usage:\n  bookkeeper receipt <chunk.ndjson> --out <prefix> [--nanoda <bin> --threads N --stack-mb M]\n  bookkeeper join --permitted a,b,c --out table.bin --report report.json [--targets x,y] [--targets-file path]\n                [--all-theorems] [--no-kernel] [--refuse-for-targets sorryAx] [--require-target-axioms] <prefix>...\n  bookkeeper compare --challenge c.bin --solution s.bin --targets x,y --permitted a,b,c [--challenge-only sorryAx]\n                     [--solution-closed-over-challenge [--allow-table lib.bin]... [--extras-of x,y]]\n  bookkeeper name-hash <Dotted.Name>";
+    let usage = "usage:\n  bookkeeper receipt <chunk.ndjson> --out <prefix> [--nanoda <bin> --threads N --stack-mb M]\n  bookkeeper join --permitted a,b,c --out table.bin --report report.json [--targets x,y] [--targets-file path]\n                [--all-theorems] [--no-kernel] [--refuse-for-targets sorryAx (implies target axiom check)] [--require-target-axioms] <prefix>...\n  bookkeeper compare --challenge c.bin --solution s.bin --targets x,y --permitted a,b,c [--challenge-only sorryAx]\n                     [--solution-closed-over-challenge [--allow-table lib.bin]... [--extras-of x,y]]\n  bookkeeper name-hash <Dotted.Name>";
     let rest = if args.is_empty() { &args[..] } else { &args[1..] };
     let r = match args.first().map(|s| s.as_str()) {
         Some("receipt") => {
@@ -1871,6 +1872,22 @@ mod tests {
         let (ok6, r6) = join_inner(&[p0, p1], &permitted, &tbl, &rep, &[String::from("good_goal")], false, &refuse, false, false).unwrap();
         assert!(!ok6);
         assert!(r6["reason"].as_str().unwrap().contains("uses file is not the one this receipt was written with"));
+
+        // 7. `AxiomReach` propagates `known = false` across dependencies when a node lacks an adjacency list,
+        // ensuring the `!known && (require_target_axioms || !refuse_for_targets.is_empty())` guard fails closed.
+        let h_lem = name_hash_of("lem_unknown");
+        let h_thm = name_hash_of("thm_depends_on_unknown");
+        let mut mini_table: HashMap<Fp, (u8, Fp, u32)> = HashMap::new();
+        mini_table.insert(h_lem, (C_THM, [1u8; 32], 0));
+        mini_table.insert(h_thm, (C_THM, [2u8; 32], 1));
+        let mini_gname = vec![h_lem, h_thm];
+        let mini_adj: Vec<Option<Vec<u32>>> = vec![None, Some(vec![0])];
+        let permitted_h: HashMap<Fp, String> = HashMap::new();
+        let reach = AxiomReach::build(&mini_gname, &mini_adj, &mini_table, &permitted, &permitted_h);
+        let (_, lem_known) = reach.query(0);
+        let (_, thm_known) = reach.query(1);
+        assert!(!lem_known);
+        assert!(!thm_known);
 
         let _ = std::fs::remove_dir_all(&dir);
     }
