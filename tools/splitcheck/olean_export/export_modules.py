@@ -7,6 +7,7 @@ export_modules.py --lib DIR [--lib DIR ...] --root Init [--root Std ...] --expor
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import subprocess
@@ -80,20 +81,31 @@ def _run_shards(exe: str, flag: str, list_paths: list[str], out_real: str) -> li
             sys.exit(f"export_modules: shard list outside output directory: {lp_real}")
         safe_lists.append(lp_real)
     start = time.time()
-    procs = [subprocess.Popen([checked_exe, flag, lp_real], stdout=subprocess.PIPE, stderr=subprocess.PIPE) for lp_real in safe_lists]
     outs: list[tuple[bytes, float, int]] = []
-    for p, lp in zip(procs, list_paths, strict=True):
-        assert p.stdout is not None and p.stderr is not None
-        out, err = p.stdout.read(), p.stderr.read()
-        p.stdout.close()
-        p.stderr.close()
-        _, status, ru = os.wait4(p.pid, 0)
-        p.returncode = os.waitstatus_to_exitcode(status)
-        if p.returncode:
-            tail = err.decode(errors="replace").strip()[-400:]
-            sys.exit(f"export_modules: {flag} {lp} failed: {tail}")
-        rss = ru.ru_maxrss if sys.platform == "darwin" else ru.ru_maxrss * 1024
-        outs.append((out, time.time() - start, rss))
+    with contextlib.ExitStack() as stack:
+        running = []
+        try:
+            for lp, lp_real in zip(list_paths, safe_lists):
+                out_f = stack.enter_context(tempfile.TemporaryFile())
+                err_f = stack.enter_context(tempfile.TemporaryFile())
+                proc = subprocess.Popen([checked_exe, flag, lp_real], stdout=out_f, stderr=err_f)
+                running.append((proc, lp, out_f, err_f))
+            for p, lp, out_f, err_f in running:
+                _, status, ru = os.wait4(p.pid, 0)
+                p.returncode = os.waitstatus_to_exitcode(status)
+                out_f.seek(0)
+                out = out_f.read()
+                if p.returncode:
+                    err_f.seek(0)
+                    tail = err_f.read().decode(errors="replace").strip()[-400:]
+                    sys.exit(f"export_modules: {flag} {lp} failed: {tail}")
+                rss = ru.ru_maxrss if sys.platform == "darwin" else ru.ru_maxrss * 1024
+                outs.append((out, time.time() - start, rss))
+        finally:
+            for p, _, _, _ in running:
+                if p.returncode is None:
+                    p.kill()
+                    p.wait()
     return outs
 
 
@@ -171,7 +183,7 @@ def export_library(libs: list[str], roots: list[str], exporter: str, out_dir: st
         lines = out_bytes.decode("utf-8").splitlines()
         if len(lines) != len(shard_mods):
             sys.exit(f"export_modules: expected {len(shard_mods)} import lines on shard {j}, got {len(lines)}")
-        for mod, line in zip(shard_mods, lines, strict=True):
+        for mod, line in zip(shard_mods, lines):
             imports[mod] = json.loads(line)
     t_imports = time.time() - t0
 

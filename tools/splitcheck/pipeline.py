@@ -490,8 +490,8 @@ def chunks(args: argparse.Namespace) -> None:
             row["ok"], row["pieces"] = bool(parts), parts
             log.write(json.dumps(row) + "\n")
             log.flush()
-            t = row["tries"][-1]
-            e, k = t.get("emit", {}), t.get("receipt", {}).get("kernel") or {}
+            t = row["tries"][-1] if row["tries"] else {}
+            e, k = t.get("emit", {}), (t.get("receipt") or {}).get("kernel") or {}
             print(
                 f"chunk {c['chunk']}: {'ok' if parts else 'FAILED'}  own {e.get('own_decl_lines')} "
                 f"copied {e.get('copied_decl_lines')} assumed {e.get('stub_decl_lines')}  "

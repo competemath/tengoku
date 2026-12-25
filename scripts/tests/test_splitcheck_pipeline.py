@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import hashlib
 import http.server
 import io
@@ -166,6 +167,9 @@ class TestSplitcheckPipeline(unittest.TestCase):
 import json, pathlib, sys
 flag, lst = sys.argv[1], sys.argv[2]
 rows = [r for r in pathlib.Path(lst).read_text().splitlines() if r]
+# Emit >256 KB of stderr warnings before writing stdout to prove shards never deadlock on OS pipe buffers.
+sys.stderr.buffer.write(b"W" * (262144) + b"\\n")
+sys.stderr.buffer.flush()
 if flag == "--imports":
     for r in rows:
         print(json.dumps(["Arxiv.«1102.4662».Base"] if r.endswith("Main.olean") else []))
@@ -179,6 +183,24 @@ elif flag == "--batch":
             em.main(["--lib", str(lib), "--root", "Arxiv.«1102.4662».Main", "--exporter", str(fake), "--out", str(out), "--jobs", "2"])
             self.assertTrue((out / "modules.list").is_file())
             self.assertTrue((out / "modules.stats.json").is_file())
+
+            # Failing shard with verbose stderr reports tail and cleans up sibling shards
+            bad_dir = Path(td) / "badbin"
+            bad_dir.mkdir()
+            bad_fake = bad_dir / "fake-exporter"
+            bad_fake.write_text(
+                """#!/usr/bin/env python3
+import sys
+sys.stderr.buffer.write(b"E" * 131072 + b"\\nfatal exporter shard failure\\n")
+sys.stderr.buffer.flush()
+sys.exit(2)
+""",
+                encoding="utf-8",
+            )
+            os.chmod(bad_fake, os.stat(bad_fake).st_mode | stat.S_IXUSR)
+            with self.assertRaises(SystemExit) as cm_bad:
+                em.export_library([str(lib)], ["Arxiv.«1102.4662».Main"], str(bad_fake), str(out), jobs=2)
+            self.assertIn("fatal exporter shard failure", str(cm_bad.exception))
             with self.assertRaises(SystemExit):
                 em.export_library([str(lib)], ["Missing.Root"], str(fake), str(out))
             with self.assertRaises(SystemExit):
@@ -470,6 +492,61 @@ print("REFUSED\\t1")
                     pl._select_chunks([{"chunk": 0}, {"chunk": 1}, {"chunk": 2}, {"chunk": 3}], "1/2", "1,last"),
                     [{"chunk": 1}, {"chunk": 3}],
                 )
+
+                # When --max-decls skips a chunk larger than max_decls and --max-splits=0 prevents splitting,
+                # chunks must record tries=[] and exit 1 cleanly without raising IndexError on row["tries"][-1].
+                work_skip = root / "w_skip"
+                work_skip.mkdir()
+                (work_skip / "plan.json").write_text(
+                    json.dumps(
+                        {
+                            "decl_lines": 4,
+                            "exprs": 40,
+                            "target_nodes": 50,
+                            "chunks": [{"chunk": 0, "lo": 0, "hi": 4, "own_nodes": 40}],
+                        }
+                    ),
+                    encoding="utf-8",
+                )
+                with self.assertRaises(SystemExit) as cm_skip:
+                    pl.main(
+                        [
+                            "chunks",
+                            "--splitter",
+                            str(fake_splitter),
+                            "--bookkeeper",
+                            str(fake_bookkeeper),
+                            "--nanoda",
+                            str(fake_nanoda),
+                            "--tables",
+                            str(tables),
+                            "--work",
+                            str(work_skip),
+                            "--max-decls",
+                            "1",
+                            "--max-splits",
+                            "0",
+                        ]
+                    )
+                self.assertEqual(cm_skip.exception.code, 1)
+                skip_rows = [
+                    json.loads(line) for line in (work_skip / "chunks-all.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()
+                ]
+                self.assertEqual(len(skip_rows), 1)
+                self.assertFalse(skip_rows[0]["ok"])
+                self.assertEqual(skip_rows[0]["tries"], [])
+
+    def test_splitcheck_python39_ast_compatibility(self) -> None:
+        for py_path in sorted(SPLITCHECK_DIR.rglob("*.py")):
+            src = py_path.read_text(encoding="utf-8")
+            tree = ast.parse(src, filename=str(py_path))
+            for node in ast.walk(tree):
+                self.assertNotIsInstance(node, getattr(ast, "Match", ()), f"{py_path} uses Python 3.10+ match statement")
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "zip":
+                    self.assertFalse(
+                        any(kw.arg == "strict" for kw in node.keywords),
+                        f"{py_path}:{node.lineno} uses Python 3.10+ zip(strict=...)",
+                    )
 
 
 if __name__ == "__main__":
