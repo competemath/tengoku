@@ -16,7 +16,7 @@ Tengoku is Apache-2.0, and each source library stays under its own licence (list
 4. **Decontaminate.** Tengoku includes public formalisations of competition problems (Compfiles, IMO shortlist). Check for overlap before you report results on miniF2F, PutnamBench or similar.
 5. **Describe `trusted` accurately.** It means the automated checks passed (builds, no `sorry`, standard axioms only, assumptions not contradictory). It does not mean a mathematician has read the statement.
 6. **Report problems.** A wrong statement, a credit that should change, or a removal request: [open an issue](https://github.com/competemath/tengoku/issues/new).
-7. **Give back.** Publish verified formalisations in a public repository with clear licence and `Author:` attribution so they can be registered in the ingestion pipeline ([how a theorem gets in](how-a-pr-flows.md)).
+7. **Give back.** Proofs your models find for open statements, once verified, come in through [the usual route](how-a-pr-flows.md) with an `Author:` line.
 
 ## Bulk data and the hosted services
 
