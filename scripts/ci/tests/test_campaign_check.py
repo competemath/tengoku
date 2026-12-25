@@ -4,10 +4,16 @@ Real case (tengoku#1025/#1026, 2026-11-21): scripts/roots_tree.py is outside scr
 classify.py imports roots_check: a change to it changes a gate. It went in without a campaign because it was judged "a library module". The fixture reproduces exactly those relations.
 """
 
+import base64
+import hashlib
+import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import campaign_check as cc
@@ -158,9 +164,183 @@ class Waiver(unittest.TestCase):
 
     def test_the_approver_is_a_constant_of_the_script_not_a_repository_variable(self):
         self.assertEqual(cc.APPROVER, "mikaelbashir14096545")
+        self.assertEqual(cc.SANDBOX_REPO, "competemath/tengoku-sandbox")
         workflow = Path(cc.__file__).resolve().parents[2] / ".github" / "workflows" / "campaign-gate.yml"
         if workflow.exists():
             self.assertNotIn("APPROVER", workflow.read_text())
+
+
+class AttestedCampaign(unittest.TestCase):
+    EXPECTED_BYTES = b'{"required_capabilities":["pr_gates"]}\n'
+    EXPECTED_HASH = hashlib.sha256(EXPECTED_BYTES).hexdigest()
+
+    def _good_result(self, **overrides):
+        base = {
+            "schema": 1,
+            "tengoku_repo": "competemath/tengoku",
+            "tengoku_sha": SHA,
+            "sandbox_sha": "c" * 40,
+            "sandbox_run": "998877",
+            "expected_sha256": self.EXPECTED_HASH,
+            "run_job": "success",
+            "ok": True,
+            "verdict": {"ok": True, "enforced": ["pr_gates", "workflow_rules", "axiom_scan"], "skipped": [], "failures": []},
+        }
+        base.update(overrides)
+        return base
+
+    def test_verify_campaign_result_accepts_valid_and_rejects_every_forgery_or_mismatch(self):
+        ok, msg = cc.verify_campaign_result(self._good_result(), "competemath/tengoku", SHA, self.EXPECTED_HASH)
+        self.assertTrue(ok, msg)
+        self.assertIn("998877", msg)
+
+        # Must reject non-dict, wrong schema, wrong repo, wrong sha, stale expected_sha256, non-success run_job, string "true", and failed verdict
+        for bad, needle in (
+            ("not-a-dict", "not a JSON object"),
+            (self._good_result(schema=2), "unsupported campaign result schema"),
+            (self._good_result(tengoku_repo="competemath/other"), "not competemath/tengoku"),
+            (self._good_result(tengoku_sha=OLD), f"not {SHA}"),
+            (self._good_result(expected_sha256="0" * 64), "expectation that has changed"),
+            (self._good_result(run_job="failure"), "sandbox run job ended"),
+            (self._good_result(ok="true"), "campaign failed"),
+            (self._good_result(ok=False, verdict={"ok": False, "failures": ["delete_in_staging passed"]}), "delete_in_staging passed"),
+        ):
+            v_ok, v_msg = cc.verify_campaign_result(bad, "competemath/tengoku", SHA, self.EXPECTED_HASH)
+            self.assertFalse(v_ok, bad)
+            self.assertIn(needle, v_msg)
+
+    def test_verdict_passes_on_attested_campaign_without_waiver_and_reports_campaign_failure(self):
+        ok, msg = cc.verdict(
+            ["scripts/roots_tree.py"],
+            TREE,
+            [],
+            APPROVER,
+            SHA,
+            campaign=(True, "attested sandbox campaign (competemath/tengoku-sandbox run 998877)"),
+        )
+        self.assertTrue(ok)
+        self.assertIn("verified by attested sandbox campaign", msg)
+
+        ok_fail, msg_fail = cc.verdict(
+            ["scripts/roots_tree.py"],
+            TREE,
+            [],
+            APPROVER,
+            SHA,
+            campaign=(False, "Sigstore attestation verification failed on run 998877"),
+        )
+        self.assertFalse(ok_fail)
+        self.assertIn("Sigstore attestation verification failed", msg_fail)
+
+    def test_fetch_and_verify_sandbox_campaign_end_to_end_and_failure_paths(self):
+        # 1. Invalid SHA / repo rejected immediately
+        self.assertFalse(cc.fetch_and_verify_sandbox_campaign("competemath/tengoku", "not-a-sha", max_wait_s=0)[0])
+        self.assertFalse(cc.fetch_and_verify_sandbox_campaign("bad repo!", SHA, max_wait_s=0)[0])
+
+        # 2. Missing expected.json on sandbox main returns fast without hanging
+        with mock.patch("subprocess.run", return_value=subprocess.CompletedProcess(["gh"], 1, stdout="", stderr="404")):
+            ok_no_wf, msg_no_wf = cc.fetch_and_verify_sandbox_campaign("competemath/tengoku", SHA, max_wait_s=60)
+        self.assertFalse(ok_no_wf)
+        self.assertIn("has no scripts/ci/sandbox_campaign/expected.json", msg_no_wf)
+
+        exp_api_stdout = json.dumps({"content": base64.b64encode(self.EXPECTED_BYTES).decode("ascii")})
+        runs_in_prog = json.dumps([{"databaseId": 998877, "displayTitle": f"campaign {SHA}", "status": "in_progress"}])
+        runs_done = json.dumps([{"databaseId": 998877, "displayTitle": f"campaign {SHA}", "status": "completed"}])
+        good_json = json.dumps(self._good_result())
+
+        # 3. Waits one poll tick from in_progress -> completed, downloads result-<SHA>, verifies Sigstore attestation, and passes!
+        poll_count = [0]
+
+        def fake_gh(cmd, **kwargs):
+            if cmd[:2] == ["gh", "api"] and "expected.json" in cmd[2]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=exp_api_stdout, stderr="")
+            if cmd[:3] == ["gh", "run", "list"]:
+                poll_count[0] += 1
+                out = runs_in_prog if poll_count[0] == 1 else runs_done
+                return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+            if cmd[:3] == ["gh", "run", "download"]:
+                dest = Path(cmd[cmd.index("-D") + 1])
+                (dest / "result.json").write_text(good_json, encoding="utf-8")
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+            if cmd[:3] == ["gh", "attestation", "verify"]:
+                self.assertIn("--signer-workflow", cmd)
+                self.assertIn("competemath/tengoku-sandbox/.github/workflows/campaign.yml", cmd)
+                self.assertIn("refs/heads/main", cmd)
+                return subprocess.CompletedProcess(cmd, 0, stdout="Verification succeeded!", stderr="")
+            raise AssertionError(f"unexpected command: {cmd}")
+
+        with mock.patch("subprocess.run", side_effect=fake_gh):
+            ok_pass, msg_pass = cc.fetch_and_verify_sandbox_campaign(
+                "competemath/tengoku",
+                SHA,
+                max_wait_s=60,
+                poll_interval_s=10,
+                sleep_fn=lambda _: None,
+            )
+        self.assertTrue(ok_pass, msg_pass)
+        self.assertIn("998877", msg_pass)
+
+        # 4. Attestation verification failure fails closed even when result.json says ok=True!
+        def fake_gh_bad_att(cmd, **kwargs):
+            if cmd[:3] == ["gh", "attestation", "verify"]:
+                return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="Error: no attestation matched policy")
+            return fake_gh(cmd, **kwargs)
+
+        with mock.patch("subprocess.run", side_effect=fake_gh_bad_att):
+            ok_att, msg_att = cc.fetch_and_verify_sandbox_campaign("competemath/tengoku", SHA, max_wait_s=0)
+        self.assertFalse(ok_att)
+        self.assertIn("Sigstore attestation verification failed", msg_att)
+
+        # 5. Start-timeout when no run exists
+        def fake_gh_empty_runs(cmd, **kwargs):
+            if cmd[:2] == ["gh", "api"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=exp_api_stdout, stderr="")
+            return subprocess.CompletedProcess(cmd, 0, stdout="[]", stderr="")
+
+        with mock.patch("subprocess.run", side_effect=fake_gh_empty_runs):
+            ok_to, msg_to = cc.fetch_and_verify_sandbox_campaign(
+                "competemath/tengoku",
+                SHA,
+                max_wait_s=30,
+                start_limit_s=10,
+                poll_interval_s=10,
+                sleep_fn=lambda _: None,
+            )
+        self.assertFalse(ok_to)
+        self.assertIn("no sandbox campaign started", msg_to)
+
+    def test_main_uses_attested_campaign_for_unwaived_ci_pr_and_skips_sandbox_when_waived(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for rel, content in TREE.items():
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(content, encoding="utf-8")
+
+            env = {
+                "PR": "1055",
+                "REPO": "competemath/tengoku",
+                "SHA": SHA,
+                "TENGOKU_CI_ROOT": str(root),
+                "TENGOKU_CAMPAIGN_WAIT_SECONDS": "0",
+            }
+            # Unwaived CI-class PR -> calls fetch_and_verify_sandbox_campaign and returns 0 when attested campaign passes
+            with (
+                mock.patch.dict(os.environ, env, clear=False),
+                mock.patch.object(cc, "gh_list", side_effect=[[{"filename": "scripts/roots_tree.py"}], []]),
+                mock.patch.object(cc, "fetch_and_verify_sandbox_campaign", return_value=(True, "attested sandbox campaign")) as m_camp,
+            ):
+                self.assertEqual(cc.main(), 0)
+                m_camp.assert_called_once()
+
+            # Waived CI-class PR -> passes immediately without querying sandbox
+            with (
+                mock.patch.dict(os.environ, env, clear=False),
+                mock.patch.object(cc, "gh_list", side_effect=[[{"filename": "scripts/roots_tree.py"}], [review(APPROVER, GOOD)]]),
+                mock.patch.object(cc, "fetch_and_verify_sandbox_campaign") as m_camp_skip,
+            ):
+                self.assertEqual(cc.main(), 0)
+                m_camp_skip.assert_not_called()
 
 
 class GateData(unittest.TestCase):

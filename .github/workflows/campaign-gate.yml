@@ -21,7 +21,7 @@ concurrency:
 jobs:
   campaign-gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     permissions: { contents: read, pull-requests: read }
     steps:
       - name: The merge queue entry was judged as a pull request

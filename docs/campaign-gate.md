@@ -19,7 +19,7 @@ the cost is a waiver for a change that does not touch gate behaviour, the benefi
 
 ## What satisfies the check
 
-1. **A campaign for the head commit.** Not available yet (see "Not built"). `emissary-sandbox` has this (`campaign.yml` plus an attested result); `tengoku-sandbox` does not.
+1. **An attested sandbox campaign for the head commit (`competemath/tengoku-sandbox`).** `campaign.yml` in `competemath/tengoku-sandbox` polls open CI-class PRs every 15 minutes (or can be dispatched via `workflow_dispatch` with `tengoku_sha`), runs the commit's gate scripts in an unprivileged `run` job (`contents: read` only), judges the raw observations in a separate trusted `judge` job against `scripts/ci/sandbox_campaign/expected.json`, and signs `result.json` with Sigstore SLSA v1 build provenance (`actions/attest-build-provenance`). `scripts/ci/campaign_check.py` downloads `result-<SHA>`, verifies the Sigstore attestation against `competemath/tengoku-sandbox/.github/workflows/campaign.yml@refs/heads/main`, checks that `expected_sha256` matches `tengoku-sandbox`'s `main`, and requires `ok: true` (JSON boolean).
 2. **A waiver**: a review of the PR, **on the head commit**, by the approver account (the constant `APPROVER` in `scripts/ci/campaign_check.py`, `mikaelbashir14096545`; a constant on purpose, a repository variable could be changed by an admin with no pull request to see it), in state APPROVED or COMMENTED (a DISMISSED or CHANGES_REQUESTED review does not count), whose body has a line
 
    `campaign-waiver: <reason, at least 20 characters>`
@@ -35,10 +35,9 @@ The check always runs on every PR to `main` (so it can be required) and passes a
 `pull_request_target`: the workflow and the script run as they are on `main`; nothing of the PR is checked out or run; the file list and the reviews come from the API. A change to the gate itself takes
 effect once merged, which is why this very PR is CI-class and needs the same waiver (or a campaign) as any other.
 
-## Not built, and not decided here
+## Remaining policy items
 
-- **The per-commit campaign for tengoku** (a `tengoku-sandbox` workflow that runs the scenarios for a commit and attests the result, verified here as `emissary-archangel`'s `campaign-gate.yml` does). Until it exists
-  the waiver is the only way through, so every CI-class PR needs the approver's explicit review. That is intended: the campaign is run by hand today (`scripts/ci/campaign/README.md`), and the waiver says so on record.
+- **Full multi-PR merge-queue rehearsals** (`scripts/ci/campaign/run-all.sh`) remain on-demand for structural merge-queue changes; per-commit automated campaigns run the gate, workflow-rule, axiom-scan, notices, and optional `splitcheck` scenarios on a single sandbox runner so CI never floods GitHub with dozens of synthetic pull requests.
 - **Making `campaign-gate` a required check** is a ruleset setting of the repository (owner), not a workflow. Until it is required the check reports and blocks nothing.
 - The closure is a static approximation: a script run through a path built at run time, or loaded by a mechanism other than import and the quoted `scripts/...` path, is not seen. A real campaign remains the proof.
 
