@@ -68,7 +68,19 @@ def waiver(reviews: list[dict], approver: str, sha: str) -> tuple[str | None, li
     return None, problems
 
 
-def verify_campaign_result(result_doc: Any, repo: str, sha: str, expected_sha256: str) -> tuple[bool, str]:
+def _first_err_line(stderr: str | None, stdout: str | None, fallback: str, max_len: int = 180) -> str:
+    text = (stderr or "").strip() or (stdout or "").strip()
+    lines = text.splitlines()
+    return (lines[0] if lines else fallback)[:max_len]
+
+
+def verify_campaign_result(
+    result_doc: Any,
+    repo: str,
+    sha: str,
+    expected_sha256: str,
+    run_id: int | None = None,
+) -> tuple[bool, str]:
     """Validate the attested `result.json` payload produced by `competemath/tengoku-sandbox`'s `judge` job."""
     if not isinstance(result_doc, dict):
         return False, "campaign result.json is not a JSON object"
@@ -79,6 +91,8 @@ def verify_campaign_result(result_doc: Any, repo: str, sha: str, expected_sha256
         problems.append(f"result is for {result_doc.get('tengoku_repo')!r}, not {repo}")
     if result_doc.get("tengoku_sha") != sha:
         problems.append(f"result is for {result_doc.get('tengoku_sha')!r}, not {sha}")
+    if run_id is not None and str(result_doc.get("sandbox_run")) != str(run_id):
+        problems.append(f"result sandbox_run {result_doc.get('sandbox_run')!r} does not match downloaded run {run_id}")
     if result_doc.get("expected_sha256") != expected_sha256:
         problems.append("campaign was judged against an expectation that has changed since on sandbox main")
     if result_doc.get("run_job") != "success":
@@ -93,8 +107,8 @@ def verify_campaign_result(result_doc: Any, repo: str, sha: str, expected_sha256
         return False, " | ".join(problems)
     enforced = v.get("enforced") if isinstance(v.get("enforced"), list) else []
     skipped = v.get("skipped") if isinstance(v.get("skipped"), list) else []
-    run_id = result_doc.get("sandbox_run") or "?"
-    return True, f"attested sandbox campaign ({SANDBOX_REPO} run {run_id}: enforced {enforced}, skipped {skipped})"
+    recorded_run = result_doc.get("sandbox_run") or "?"
+    return True, f"attested sandbox campaign ({SANDBOX_REPO} run {recorded_run}: enforced {enforced}, skipped {skipped})"
 
 
 def _load_sandbox_expected_sha256(sandbox: str) -> tuple[str | None, str]:
@@ -117,7 +131,7 @@ def _load_sandbox_expected_sha256(sandbox: str) -> tuple[str | None, str]:
 
 
 def _find_campaign_run(sandbox: str, sha: str) -> tuple[int | None, str | None, str | None]:
-    """Return `(run_id, status, error)` for the newest `campaign <sha>` workflow run in `sandbox`."""
+    """Return `(run_id, status, error)` for the newest `main`-branch `campaign <sha>` workflow run in `sandbox`."""
     proc = subprocess.run(
         [
             "gh",
@@ -127,17 +141,19 @@ def _find_campaign_run(sandbox: str, sha: str) -> tuple[int | None, str | None, 
             sandbox,
             "--workflow",
             SANDBOX_WORKFLOW,
+            "--branch",
+            "main",
             "--limit",
             "250",
             "--json",
-            "databaseId,displayTitle,status",
+            "databaseId,displayTitle,status,headBranch",
         ],
         capture_output=True,
         text=True,
         check=False,
     )
     if proc.returncode != 0:
-        err = (proc.stderr or proc.stdout or "gh run list failed").strip().splitlines()[0][:160]
+        err = _first_err_line(proc.stderr, proc.stdout, "gh run list failed", max_len=160)
         return None, None, f"could not list {SANDBOX_WORKFLOW} runs in {sandbox}: {err}"
     try:
         rows = json.loads(proc.stdout)
@@ -147,11 +163,15 @@ def _find_campaign_run(sandbox: str, sha: str) -> tuple[int | None, str | None, 
         return None, None, f"unexpected run list payload from {sandbox}"
     want_title = f"campaign {sha}"
     for row in rows:
-        if isinstance(row, dict) and row.get("displayTitle") == want_title:
-            rid = row.get("databaseId")
-            st = row.get("status")
-            if isinstance(rid, int) and not isinstance(rid, bool) and isinstance(st, str):
-                return rid, st, None
+        if not isinstance(row, dict) or row.get("displayTitle") != want_title:
+            continue
+        branch = row.get("headBranch")
+        if branch is not None and branch != "main":
+            continue
+        rid = row.get("databaseId")
+        st = row.get("status")
+        if isinstance(rid, int) and not isinstance(rid, bool) and isinstance(st, str):
+            return rid, st, None
     return None, None, None
 
 
@@ -224,7 +244,7 @@ def fetch_and_verify_sandbox_campaign(
             check=False,
         )
         if att.returncode != 0:
-            detail = (att.stderr or att.stdout or "verification failed").strip().splitlines()[0][:180]
+            detail = _first_err_line(att.stderr, att.stdout, "verification failed", max_len=180)
             return False, f"Sigstore attestation verification failed on run {completed_run_id}: {detail}"
 
         try:
@@ -232,7 +252,7 @@ def fetch_and_verify_sandbox_campaign(
         except ValueError:
             return False, f"malformed result.json in run {completed_run_id}"
 
-    return verify_campaign_result(result_doc, repo, sha, expected_sha256)
+    return verify_campaign_result(result_doc, repo, sha, expected_sha256, run_id=completed_run_id)
 
 
 def gh_list(path: str) -> list[dict]:

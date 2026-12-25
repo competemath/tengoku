@@ -190,22 +190,27 @@ class AttestedCampaign(unittest.TestCase):
         return base
 
     def test_verify_campaign_result_accepts_valid_and_rejects_every_forgery_or_mismatch(self):
-        ok, msg = cc.verify_campaign_result(self._good_result(), "competemath/tengoku", SHA, self.EXPECTED_HASH)
+        ok, msg = cc.verify_campaign_result(self._good_result(), "competemath/tengoku", SHA, self.EXPECTED_HASH, run_id=998877)
         self.assertTrue(ok, msg)
         self.assertIn("998877", msg)
 
-        # Must reject non-dict, wrong schema, wrong repo, wrong sha, stale expected_sha256, non-success run_job, string "true", and failed verdict
-        for bad, needle in (
-            ("not-a-dict", "not a JSON object"),
-            (self._good_result(schema=2), "unsupported campaign result schema"),
-            (self._good_result(tengoku_repo="competemath/other"), "not competemath/tengoku"),
-            (self._good_result(tengoku_sha=OLD), f"not {SHA}"),
-            (self._good_result(expected_sha256="0" * 64), "expectation that has changed"),
-            (self._good_result(run_job="failure"), "sandbox run job ended"),
-            (self._good_result(ok="true"), "campaign failed"),
-            (self._good_result(ok=False, verdict={"ok": False, "failures": ["delete_in_staging passed"]}), "delete_in_staging passed"),
+        # Must reject non-dict, wrong schema, wrong repo, wrong sha, mismatched sandbox_run, stale expected_sha256, non-success run_job, string "true", and failed verdict
+        for bad, r_id, needle in (
+            ("not-a-dict", None, "not a JSON object"),
+            (self._good_result(schema=2), None, "unsupported campaign result schema"),
+            (self._good_result(tengoku_repo="competemath/other"), None, "not competemath/tengoku"),
+            (self._good_result(tengoku_sha=OLD), None, f"not {SHA}"),
+            (self._good_result(sandbox_run="111111"), 998877, "does not match downloaded run 998877"),
+            (self._good_result(expected_sha256="0" * 64), None, "expectation that has changed"),
+            (self._good_result(run_job="failure"), None, "sandbox run job ended"),
+            (self._good_result(ok="true"), None, "campaign failed"),
+            (
+                self._good_result(ok=False, verdict={"ok": False, "failures": ["delete_in_staging passed"]}),
+                None,
+                "delete_in_staging passed",
+            ),
         ):
-            v_ok, v_msg = cc.verify_campaign_result(bad, "competemath/tengoku", SHA, self.EXPECTED_HASH)
+            v_ok, v_msg = cc.verify_campaign_result(bad, "competemath/tengoku", SHA, self.EXPECTED_HASH, run_id=r_id)
             self.assertFalse(v_ok, bad)
             self.assertIn(needle, v_msg)
 
@@ -244,21 +249,34 @@ class AttestedCampaign(unittest.TestCase):
         self.assertIn("has no scripts/ci/sandbox_campaign/expected.json", msg_no_wf)
 
         exp_api_stdout = json.dumps({"content": base64.b64encode(self.EXPECTED_BYTES).decode("ascii")})
-        runs_in_prog = json.dumps([{"databaseId": 998877, "displayTitle": f"campaign {SHA}", "status": "in_progress"}])
-        runs_done = json.dumps([{"databaseId": 998877, "displayTitle": f"campaign {SHA}", "status": "completed"}])
+        runs_in_prog = json.dumps(
+            [
+                {"databaseId": 777777, "displayTitle": f"campaign {SHA}", "status": "completed", "headBranch": "fork-branch"},
+                {"databaseId": 998877, "displayTitle": f"campaign {SHA}", "status": "in_progress", "headBranch": "main"},
+            ]
+        )
+        runs_done = json.dumps(
+            [
+                {"databaseId": 777777, "displayTitle": f"campaign {SHA}", "status": "completed", "headBranch": "fork-branch"},
+                {"databaseId": 998877, "displayTitle": f"campaign {SHA}", "status": "completed", "headBranch": "main"},
+            ]
+        )
         good_json = json.dumps(self._good_result())
 
-        # 3. Waits one poll tick from in_progress -> completed, downloads result-<SHA>, verifies Sigstore attestation, and passes!
+        # 3. Filters to `--branch main` (ignoring non-main run 777777), waits one poll tick from in_progress -> completed, verifies Sigstore attestation, and passes!
         poll_count = [0]
 
         def fake_gh(cmd, **kwargs):
             if cmd[:2] == ["gh", "api"] and "expected.json" in cmd[2]:
                 return subprocess.CompletedProcess(cmd, 0, stdout=exp_api_stdout, stderr="")
             if cmd[:3] == ["gh", "run", "list"]:
+                self.assertIn("--branch", cmd)
+                self.assertIn("main", cmd)
                 poll_count[0] += 1
                 out = runs_in_prog if poll_count[0] == 1 else runs_done
                 return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
             if cmd[:3] == ["gh", "run", "download"]:
+                self.assertEqual(cmd[3], "998877")
                 dest = Path(cmd[cmd.index("-D") + 1])
                 (dest / "result.json").write_text(good_json, encoding="utf-8")
                 return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
@@ -280,16 +298,27 @@ class AttestedCampaign(unittest.TestCase):
         self.assertTrue(ok_pass, msg_pass)
         self.assertIn("998877", msg_pass)
 
-        # 4. Attestation verification failure fails closed even when result.json says ok=True!
+        # 4. Attestation verification failure (even with whitespace-only stderr/stdout!) fails closed cleanly without IndexError!
         def fake_gh_bad_att(cmd, **kwargs):
             if cmd[:3] == ["gh", "attestation", "verify"]:
-                return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="Error: no attestation matched policy")
+                return subprocess.CompletedProcess(cmd, 1, stdout="   \n  ", stderr="\n\t\n")
             return fake_gh(cmd, **kwargs)
 
         with mock.patch("subprocess.run", side_effect=fake_gh_bad_att):
             ok_att, msg_att = cc.fetch_and_verify_sandbox_campaign("competemath/tengoku", SHA, max_wait_s=0)
         self.assertFalse(ok_att)
-        self.assertIn("Sigstore attestation verification failed", msg_att)
+        self.assertIn("Sigstore attestation verification failed on run 998877: verification failed", msg_att)
+
+        # 4b. Whitespace-only stderr/stdout on `gh run list` failure also falls back cleanly without IndexError
+        def fake_gh_bad_list(cmd, **kwargs):
+            if cmd[:2] == ["gh", "api"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=exp_api_stdout, stderr="")
+            return subprocess.CompletedProcess(cmd, 1, stdout="\n  \n", stderr="   \n")
+
+        with mock.patch("subprocess.run", side_effect=fake_gh_bad_list):
+            ok_lst, msg_lst = cc.fetch_and_verify_sandbox_campaign("competemath/tengoku", SHA, max_wait_s=0)
+        self.assertFalse(ok_lst)
+        self.assertIn("gh run list failed", msg_lst)
 
         # 5. Start-timeout when no run exists
         def fake_gh_empty_runs(cmd, **kwargs):
