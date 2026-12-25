@@ -1,0 +1,4 @@
+# Theorems whose proofs travel with any chunk that mentions them: a widely used definition cannot be checked without
+# them. Learned from refused chunks (the `refused:` lines of pipeline.py); untrusted, like every hint, and harmless
+# where they are not needed. Riemann, 12-08: the first line alone got 43 of 54 chunks refused.
+Rat.instEncodable._proof_1
