@@ -139,7 +139,7 @@ formally registered in its ingestion pipeline.
 You can still help:
 
 - Found a wrong statement, a credit that should change, or anything else? [Open an issue](https://github.com/competemath/tengoku/issues/new).
-- Use [the site](https://competemath.com) and [Leak](https://github.com/mikael-bashir/leak-services), tell us what
+- Use [the site](https://competemath.com) and [Leak](https://github.com/competemath/leak-services), tell us what
   is wrong with them, or improve them.
 - Some parts of this repository change faster than a person can follow, so working on it realistically needs AI help. If you
   want to help but can't use AI tools, or have an unusual idea, [get in touch](mailto:bashir.mikael@outlook.com?subject=Tengoku).
