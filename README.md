@@ -47,10 +47,9 @@ marking it _trusted_.
 _Trusted_ means every automated check passed, not that a mathematician has read the statement. Make sure a theorem
 says what you need before you use it.
 
-**Answers now arrive before understanding does.** Tengoku also aims to help understanding catch up: every theorem is
-open Lean you can read, search in plain English, follow one move at a time, and trace back to the people who wrote
-it. As [Terence Tao put it](https://www.sciencefriday.com/segments/terence-tao-ai-math-solutions/), mathematics
-"fundamentally is about understanding."
+**Answers are abundant, but understanding is scarce.** Tengoku also aims to help understanding. Every theorem
+can be read, searched in plain English, and traced back to its origin - what good is 
+wonderful mathematics that no one understands or benefits from.
 
 ## Quick start
 
@@ -76,13 +75,13 @@ curl -G https://competemath.com/api/tengoku/search \
 ]}
 ```
 
-You get up to 30 hits, best first. `sourceUrl` points at the exact line, at a fixed version of the file. The
+You get up to 30 results. `sourceUrl` points at the exact line, at a fixed version of the file. The
 [API reference](docs/api.md) lists every field.
 
 ### Connect an AI agent
 
-[Leak](https://competemath.com/about/leak) gives an agent tools for working in Tengoku; it is not a prover itself.
-It is free with no sign-up, and comes with no uptime guarantee. In Claude Code:
+[Leak](https://competemath.com/about/leak) gives an agent tools for working in Tengoku.
+It is free with no auth wall and comes with no uptime guarantee. In Claude Code:
 
 ```bash
 claude mcp add --transport sse tengoku-search https://barkingtree-leak-i.hf.space/sse
@@ -99,17 +98,17 @@ last theorem for n = 3 in Tengoku."_
 | `tengoku-proof` | Steps through a proof one move at a time | [Leak II](https://github.com/mikael-bashir/leak-ii) |
 | `tengoku-verify` | Checks a finished proof with Lean | [Leak IV](https://github.com/mikael-bashir/leak-iv) |
 
-To host your own, see the [service code](https://github.com/mikael-bashir/leak-services).
+To host your own, see the [service code](https://github.com/competemath/leak-services).
 
 ### Use it in Lean
 
-You need `git`, `zstd`, `tar`, `curl`, `python3`, [elan](https://github.com/leanprover/elan) and about 60 GB of
+You need `git`, `zstd`, `tar`, `curl`, `python3`, [elan](https://github.com/leanprover/elan), and about 60 GB of
 free disk.
 
 > [!NOTE]
-> Measured in December 2026 on a 2021 M1 Pro (8 cores, 16 GB). The compiled download is 13.3 GB: about 15 minutes
-> at 120 Mbit/s, then under 3 minutes to unpack to 44 GB. Compiling it yourself takes about 5 days. The library is
-> 48,750 Lean files (548 MB), and the clone is about 6 GB.
+> Measured in early December 2026 on a 2021 Macbook M1 Pro (8 cores, 16 GB). The compiled download was 13.3 GB, about 15 minutes
+> at 120 Mbit/s, then under 3 minutes to unpack to 44 GB. From progress over several hours, compilation from scratch was estimated to take 5 days.
+> The library was 48,750 Lean files (548 MB), and the clone was about 6 GB.
 
 ```bash
 git clone https://github.com/competemath/tengoku.git && cd tengoku
@@ -130,11 +129,11 @@ import Tengoku.EquationalTheories
 
 - **Dataset & papers:** pin a numbered dataset release ([`v2.0.0`](https://github.com/competemath/tengoku/releases/tag/v2.0.0), [DOI `10.5281/zenodo.25632297`](https://doi.org/10.5281/zenodo.25632297)) and read [Training on Tengoku](docs/for-labs.md).
 - **Building Lean code on Tengoku:** pin the matching source release ([`source-v2.0.0`](https://github.com/competemath/tengoku/releases/tag/source-v2.0.0)), whose compiled cache is retained permanently ([releases](docs/releases.md), [what a release promises](docs/stability.md)).
-- **Interactive agents vs curated proving core:** use [Leak](https://competemath.com/about/leak) to search and verify over MCP against the full aggregate; use [Tengai](https://github.com/competemath/tengai) / [Tenro](https://github.com/competemath/tenro) when you want a small, canonical, fast-loading proving core extracted from Tengoku.
+- **Interactive agents vs curated proving core:** use [Leak](https://competemath.com/about/leak) to search and verify over MCP against the full aggregate; use [Tengai](https://github.com/competemath/tengai) when you want a canonical, evolvable, and fast-loading proving core distilled from Tengoku.
 
 ## Contributing
 
-**Tengoku no longer accepts theorems from authors by pull request.** It only harvests theorems from public projects
+**Tengoku no longer accepts theorems from authors by general pull request.** It only harvests theorems from public projects
 formally registered in its ingestion pipeline.
 
 You can still help:
@@ -142,7 +141,7 @@ You can still help:
 - Found a wrong statement, a credit that should change, or anything else? [Open an issue](https://github.com/competemath/tengoku/issues/new).
 - Use [the site](https://competemath.com) and [Leak](https://github.com/mikael-bashir/leak-services), tell us what
   is wrong with them, or improve them.
-- This repository changes faster than a person can follow, so working on it realistically needs AI help. If you
+- Some parts of this repository change faster than a person can follow, so working on it realistically needs AI help. If you
   want to help but can't use AI tools, or have an unusual idea, [get in touch](mailto:bashir.mikael@outlook.com?subject=Tengoku).
 
 [Code of Conduct](https://github.com/competemath/.github/blob/main/CODE_OF_CONDUCT.md) · [Posting guidelines](https://github.com/competemath/.github/blob/main/POSTING.md) · [Report a security problem](SECURITY.md) (unsure? assume it is one)
@@ -156,7 +155,7 @@ You can still help:
 - [Where Tengoku is heading](GOALS.md)
 - [The full manual](https://competemath.com/about/tengoku)
 
-**Using it, releases and compliance**
+**Using it, releases, and compliance**
 
 - [Releases](docs/releases.md), [what a release promises](docs/stability.md), and [dataset v2 & migration](docs/v2.md)
 - [Security and licence compliance](docs/openchain/README.md): written against OpenChain ISO/IEC 18974 and 5230,
