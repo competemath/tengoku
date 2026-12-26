@@ -560,6 +560,13 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         self.assertFalse(ec.is_allowed_promote_path("Tengoku/Studied/Foo.lean", "v4.37.1", {"studied"}, {"Studied"}))
         self.assertFalse(ec.is_allowed_promote_path("data/trusted/forged.jsonl", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
         self.assertFalse(ec.is_allowed_promote_path("schemas/sources.json", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
+        # Dropping stale widget/** files is allowed on both evolution-seed and evolution-promote, but adding/modifying widget/** is forbidden.
+        self.assertEqual(ec.check_allowed_paths("evolution-seed", "v4.38.0-rc2", [("D", "widget/src/penrose/README.md")], base_m), [])
+        self.assertTrue(ec.check_allowed_paths("evolution-seed", "v4.38.0-rc2", [("A", "widget/src/evil.js")], base_m))
+        self.assertEqual(
+            ec.check_allowed_paths("evolution-promote", "v4.38.0-rc2", [("D", "widget/src/penrose/README.md")], base_m, base_m), []
+        )
+        self.assertTrue(ec.check_allowed_paths("evolution-promote", "v4.38.0-rc2", [("M", "widget/src/evil.js")], base_m, base_m))
         seed_errs = ec.check_allowed_paths(
             "evolution-seed",
             "v4.37.1",
@@ -1419,7 +1426,8 @@ class TestEvolutionSeed(unittest.TestCase):
 
         rc_q, out_q = r.gate("queue_targets.py", r.base_sha, head)
         self.assertEqual(rc_q, 0, out_q)
-        self.assertEqual(out_q.strip(), "Tengoku.Seed")
+        self.assertIn("allowlist verified", out_q)
+        self.assertNotIn("Tengoku.", out_q)
         rc_qr, _ = r.gate("queue_targets.py", r.base_sha, head, "--regenerate")
         self.assertEqual(rc_qr, 0)
 

@@ -125,6 +125,20 @@ jobs:
           # downloads in about 5 minutes, so each try gets 12; the worst case is 36 minutes and two short pauses, inside the job's timeout.
           # Each try stages the download in a temp directory of its own (cache.sh puts it under RUNNER_TEMP and deletes it only when the try succeeds), which a failed try's
           # step removes: the partial files of a reset or killed download are several GB and the disk is the tight resource here.
+          # For an evolution-seed merge group targeting evolution/*, this PR introduces a brand-new Lean toolchain
+          # where no cache exists yet on the evolution channel; skip cache fetch so queue-gate marks needs-nightly
+          # and dispatches resumable build.yml on evolution/<id> to compile and publish the first base cache.
+          evo_seed=""
+          if [[ "$TENGOKU_BRANCH_REF" =~ ^refs/heads/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?$ ]]; then
+            evo_seed="$(grep -E '^data/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?/seed\.json$' changed.txt | head -n 1 || true)"
+          fi
+          if [ -n "$evo_seed" ]; then
+            echo "evolution-seed group on $TENGOKU_BRANCH_REF: no cache exists yet on the new toolchain; skipping cache fetch"
+            mkdir -p .lake
+            echo "evolution-seed" > .lake/.base-missing
+            echo "evolution-seed" > base-tag.txt
+            exit 0
+          fi
           # For an evolution-promote merge group targeting main, seed from the SLSA-attested evolution/<bump_id> cache
           # (built on the new toolchain) so the merge queue builds and axiom-checks `Tengoku.All` on the new toolchain.
           evo_grad="$(grep -E '^data/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?/graduation\.json$' changed.txt | head -n 1 || true)"
@@ -307,13 +321,20 @@ jobs:
         # the test knobs are sandbox variables: TOPUP_TEST_BROKEN_MAIN pretends the library does not build, TENGOKU_DELTA_BUDGET_MB=0 makes every delta over budget
         env: { TEST_BROKEN_MAIN: "${{ vars.TOPUP_TEST_BROKEN_MAIN }}", TENGOKU_DELTA_BUDGET_MB: "${{ vars.TENGOKU_DELTA_BUDGET_MB }}", GH_TOKEN: "${{ github.token }}" }
         run: |
+          mkdir -p delta-out && cp base-tag.txt delta-out/base-tag
+          if [ -f .lake/.base-missing ] && [ "$(cat .lake/.base-missing)" = "evolution-seed" ] && [[ "$TENGOKU_BRANCH_REF" =~ ^refs/heads/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?$ ]]; then
+            echo "evolution-seed group on $TENGOKU_BRANCH_REF: marking needs-nightly so build.yml compiles the full new-toolchain tree"
+            echo "needs-nightly:evolution-seed" > delta-out/needs-nightly
+            echo "built=no" >> "$GITHUB_OUTPUT"
+            echo "state=needs-nightly" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git checkout -q -- Tengoku/ data/ && git clean -fdqx Tengoku/
           set +e
           timeout -k 30 35m lake build Tengoku.All -o out-all.jsonl 2>&1 | tee -a build.log | tail -5
           rc=${PIPESTATUS[0]}
           set -e
           echo "built=$([ "$rc" = 0 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"   # the canary imports the built tree, whatever happens to the delta below
-          mkdir -p delta-out && cp base-tag.txt delta-out/base-tag
           if [ "$rc" = 124 ]; then
             echo "::warning::the library build did not finish inside the queue's budget; this merge is marked as needing a nightly, and a cache build is started"
             echo "needs-nightly:over-budget-time" > delta-out/needs-nightly
@@ -456,8 +477,10 @@ jobs:
           case "$STATE" in
             empty) echo "this group changed no build output: nothing to publish"; exit 0 ;;
             needs-nightly) echo "::warning::$(cat delta-out/needs-nightly): this merge publishes no delta; a nightly follows"
-              busy=$(( $(gh run list -R "$GITHUB_REPOSITORY" --workflow build.yml --status in_progress --json databaseId -q 'length' || echo 0) + $(gh run list -R "$GITHUB_REPOSITORY" --workflow build.yml --status queued --json databaseId -q 'length' || echo 0) ))
-              if [ "$busy" = 0 ]; then gh workflow run build.yml -R "$GITHUB_REPOSITORY" --ref main && echo "started a cache build"; else echo "a cache build is already running"; fi
+              build_ref="${TENGOKU_BRANCH_REF#refs/heads/}"
+              if [[ ! "$build_ref" =~ ^(main|evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?)$ ]]; then build_ref="main"; fi
+              busy=$(( $(gh run list -R "$GITHUB_REPOSITORY" --workflow build.yml --branch "$build_ref" --status in_progress --json databaseId -q 'length' || echo 0) + $(gh run list -R "$GITHUB_REPOSITORY" --workflow build.yml --branch "$build_ref" --status queued --json databaseId -q 'length' || echo 0) ))
+              if [ "$busy" = 0 ]; then gh workflow run build.yml -R "$GITHUB_REPOSITORY" --ref "$build_ref" && echo "started a cache build on $build_ref"; else echo "a cache build is already running on $build_ref"; fi
               exit 0 ;;
           esac
           # Normally the nightly opened this release. When it did not: target main (the merge group's commit may never reach main, and the job token cannot
