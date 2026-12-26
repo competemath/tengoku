@@ -1204,3 +1204,183 @@ Lean and optional computational dependencies retain their own licenses.
 
 Research papers cited in the documentation remain the work of their
 respective authors. Their citation does not imply endorsement of this project.
+
+================================================================================
+NOTICE of wy-wo-por (registry key wy-wo-por)
+https://github.com/koteitan/wy-wo-por, file NOTICE at commit a832dfe2e0d81d8bd4c089a6fe8ef24c82642f2f
+Reproduced unchanged.
+================================================================================
+
+wy-wo-por
+
+This repository contains original work and code adapted from the following
+projects, which are licensed under the Apache License, Version 2.0 (see LICENSE):
+
+  Phyrion, omega-Y-Well-Ordering-Lean
+  https://github.com/Phyrion1343/omega-Y-Well-Ordering-Lean
+  revision 33c16a8ce8f7e01bb3794881f3ff9109474beaed
+
+  Phyrion, 1Y-Well-Ordering-Lean
+  https://github.com/Phyrion1343/1Y-Well-Ordering-Lean
+  revision 6533b2975f3cafb3582dc8f8127e9ea7144d7e69
+
+OmegaY/ (except OmegaY/Official/) and OmegaY.lean are adapted from the first
+project.  Each of these files starts with a header naming its original path and
+revision and stating what was changed.  OmegaY/Official/ and OmegaY/Official.lean
+(the official omega-Y expansion and the proof that it is well founded) are
+written for this repository; they use the adapted modules through imports only.  The changes in the code are:
+  * the lemma `YesMetaZFC.BMS.transGen_head` is replaced by
+    `Por.BMS.transGen_head` of this repository (same statement), in three files;
+  * the semantic layer is replaced.  OmegaY/Reflection/Interface.lean keeps the
+    interface definitions of OmegaY/Reflection.lean unchanged.
+    OmegaY/Reflection.lean and OmegaY/Reflection/OrdinalSupply.lean keep the
+    statements the core calls (`R`, `key_weaken`, `finite_reflection`, `Label`,
+    `top`, `initial_finite_graph`) and prove them from the model in Por/;
+    OmegaY/Reflection/Skolem.lean and OmegaY/Reflection/Stability.lean are not
+    included;
+  * OmegaY/KeyReflection.lean imports OmegaY.Reflection instead of
+    OmegaY.Reflection.Stability, and OmegaY/Audit.lean also audits `Por`.
+
+Por/Formula.lean, Por/Relation.lean and Por/Supply.lean (the
+patterns-of-resemblance model) are written for this repository.  Por/Supply.lean
+adapts `Label`, `top`, `countable_iio_ordinal` and `countable_iio` from
+OmegaY/Reflection/OrdinalSupply.lean of the first project, and says so in its
+header.
+
+ZeroY/ (20 modules) is taken from koteitan/1y-wo-por
+(https://github.com/koteitan/1y-wo-por, Apache-2.0), which adapted it from
+`formalization/ZeroY` of the second project; each file keeps its header.  The
+imports and namespaces of the BMS layer are renamed to `Por.BMS`, and
+`ZeroY/BMS/AnyArray.lean` is not included.
+
+Por/BMS/ is taken from koteitan/1y-wo-por, where it was written for that
+repository by the same author.  No code from the snapshot of YesMetaZFC /
+BMS-Well-Ordering-Lean that the first project depends on, which carries no
+license, is copied or adapted here.
+
+================================================================================
+NOTICE of spivak-lean (registry key spivak-lean)
+https://github.com/stormj-UH/spivak-lean, file NOTICE at commit c24e9fcb7e96873ea9d4769c453be1b3ca48d211
+Reproduced unchanged.
+================================================================================
+
+This repository contains a formalization, in Lean 4, of the mathematics of
+
+    Michael Spivak, *Calculus* (Publish or Perish; 3rd edition 1994,
+    4th edition 2008).
+
+The Lean code in this repository is licensed under the Apache License 2.0
+(see LICENSE) and is Copyright 2026 Jon-Erik G. Storm.
+
+The underlying mathematics, the choice and ordering of the results, and the
+problems whose content the theorems formalize are Spivak's, and the book is
+his copyrighted work.  This repository is an independent formalization; it is
+not affiliated with, endorsed by, or published by Michael Spivak or Publish or
+Perish, Inc.  It is not a substitute for the book: it reproduces neither the
+book's exposition nor its text, and the problems are identified by number
+rather than reproduced.  Readers need a copy of the book to follow it.
+
+Where a docstring describes what a theorem formalizes, or records that a
+statement in the book is false as printed, it does so in the brief terms
+needed to make the Lean statement intelligible.
+
+================================================================================
+NOTICE of multiway-mundlak-lean (registry key multiway-mundlak-lean)
+https://github.com/djachoc/multiway-mundlak-lean, file NOTICE at commit 6af277173e8aac15a98a9dfc1863df97f7314fa8
+Reproduced unchanged.
+================================================================================
+
+Lean 4 formalization of the theoretical results of
+
+  Mundlak Regressions in Multiway Panels with Irregular Support:
+  Failure, Repair, and Inference
+
+Copyright 2026 Benjamin O. Harrison, Gustavo Canavire Bacarreza,
+David Jacho-Chavez and Fernando Rios-Avila.
+
+Licensed under the Apache License, Version 2.0. A copy is in LICENSE and at
+http://www.apache.org/licenses/LICENSE-2.0
+
+This development builds on Mathlib, Copyright the Mathlib Community, under the
+same license.
+
+Eight modules are ported from CausalSmith, the Causalean library, Copyright (c)
+2026 Jiyuan Tan, under the Apache License, Version 2.0. They are the seven
+files of Multiway/SteinCLT/, in which the upstream copyright block, author line,
+declaration names, namespaces and docstrings are unaltered, and
+Multiway/Cumulant.lean, which takes the form of one definition from that
+library. Each has at its head the notice that license requires, naming the
+upstream path and the changes made.
+
+Four modules are ported from Stat-Lean, the Lean 4 formalization of statistical
+theory (https://github.com/StatLean/Stat-Lean), Copyright 2024 Junwei Lu, under
+the Apache License, Version 2.0. They are the four files of Multiway/BrownCLT/.
+Each has at its head the notice that license requires, naming the upstream
+path and the changes made.
+
+The Lean wordmark in assets/ is a trademark of the Lean Focused Research
+Organization, used unaltered and with its (TM) intact, as published at
+https://lean-lang.org/logos/ under the policy at
+https://lean-lang.org/trademark-policy/. It indicates that this development is
+written in Lean, and implies no endorsement.
+
+================================================================================
+NOTICE of openai-ym-20261028 (registry key openai-ym-20261028)
+https://github.com/yang-mills-group/OpenAI-YM-20261028, file NOTICE at commit 3456e5e75cf8d4cd558955a5c7638fba2d68f464
+Reproduced unchanged.
+================================================================================
+
+Wilson Yang–Mills source distribution
+Project license: Apache License, Version 2.0 (see LICENSE).
+
+The public gauge, Wightman and OPE interfaces and portions of the proof adapters
+in PublicTheory.lean, ChallengeSpec.lean, PublicView.lean, WilsonBridge.lean and
+HierarchyBridge.lean adapt earlier challenge and solution sources at revision
+eea94292e31734d46498be7836d7e8fa50ca8cd2. Changes include the explicit
+Wilson limit, geometric Poincaré action, shared spectator hierarchy and the
+projection of the detailed construction.
+
+YM/Next/STATIONARY/OneLoop/WilsonVertices.lean, lemma upsurge, uses the
+ordered-partition simplification from iteratedDerivWithin_vcomp_three in
+Mathlib/Analysis/Calculus/IteratedDeriv/FaaDiBruno.lean. The surrounding
+statement and proof apply it to the three-direction Wilson jet.
+Copyright (c) 2025 Yury Kudryashov. All rights reserved.
+Released under Apache License 2.0. The license is included in
+third_party_licenses/Mathlib-LICENSE.txt.
+https://github.com/leanprover-community/mathlib4/blob/81a5d257c8e410db227a6665ed08f64fea08e997/Mathlib/Analysis/Calculus/IteratedDeriv/FaaDiBruno.lean#L99-L105
+
+YM/Laurent/Rune.lean uses the three local normalized Haar measure instances
+for UnitAddCircle from Mathlib/Analysis/Fourier/AddCircleMulti.lean. They are
+used in the Laurent Fourier coefficient calculations, with formatting changes.
+Copyright (c) 2023 David Loeffler. All rights reserved.
+Released under Apache License 2.0. See third_party_licenses/Mathlib-LICENSE.txt.
+https://github.com/leanprover-community/mathlib4/blob/81a5d257c8e410db227a6665ed08f64fea08e997/Mathlib/Analysis/Fourier/AddCircleMulti.lean#L27-L38
+
+YM/Work/F05/PiDensity.lean, private lemma lprodFin, adapts the finite-
+coordinate decomposition of integral_fin_nat_prod_eq_prod from
+Mathlib/MeasureTheory/Integral/Pi.lean to nonnegative extended-real
+lintegrals with explicit measurability hypotheses. The project modification
+also uses that result to prove the finite-index and product-density lemmas
+lprod and piDensity.
+Copyright (c) 2023 Xavier Roblot. All rights reserved.
+Author: Xavier Roblot.
+Released under Apache License 2.0. See third_party_licenses/Mathlib-LICENSE.txt.
+https://github.com/leanprover-community/mathlib4/blob/81a5d257c8e410db227a6665ed08f64fea08e997/Mathlib/MeasureTheory/Integral/Pi.lean#L77-L112
+
+The following modules adapt parts of the coordinate marginal proof in
+Mathlib/Probability/Distributions/Gaussian/Multivariate.lean,
+measurePreserving_restrict₂_multivariateGaussian, to the project’s finite
+coordinate maps. The warp_cloud proof uses the mean calculation.
+  YM/AnalyticBridge/ANNULUS_RATIO_INSERTIONS/Brume.lean (tours)
+  YM/AnalyticBridge/GAUSSIAN_FIELD_ALIGNMENT/Completed.lean (marginal)
+  YM/AnalyticBridge/MARGINAL_MULTIPLIER_3B1D/Marginal.lean (paid_projection)
+  YM/AnalyticBridge/LOCAL_GAUSSIAN_MULTIPLIER/Marginal.lean (look_law)
+  YM/AnalyticBridge/SHARP_NORMALIZED_TAIL/Projection.lean (wide_projection)
+  YM/AnalyticBridge/GAUSSIAN_FIELD_ALIGNMENT/Agreements.lean (warp_cloud)
+Copyright (c) 2026 Rémy Degenne. All rights reserved.
+Authors: Rémy Degenne and Etienne Marion.
+Released under Apache License 2.0. See third_party_licenses/Mathlib-LICENSE.txt.
+https://github.com/leanprover-community/mathlib4/blob/81a5d257c8e410db227a6665ed08f64fea08e997/Mathlib/Probability/Distributions/Gaussian/Multivariate.lean#L247-L274
+
+See THIRD_PARTY.md for the pinned build dependencies and their licenses.
+This notice supplies attribution.
