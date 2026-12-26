@@ -182,12 +182,19 @@ def _make_fake_gh_runner(
                 (out_dir / "independent-check.json").write_bytes(ic_bytes)
                 return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
         if cmd[:3] == ["gh", "attestation", "verify"]:
+            att_file = Path(cmd[3]) if len(cmd) > 3 else None
             if (
                 parity_attested
+                and att_file is not None
+                and att_file.is_file()
+                and parity_bytes is not None
+                and att_file.read_bytes() == parity_bytes
                 and "--repo" in cmd
                 and cmd[cmd.index("--repo") + 1] == PARITY_REPO
                 and "--source-ref" in cmd
                 and cmd[cmd.index("--source-ref") + 1] == "refs/heads/main"
+                and "--source-digest" in cmd
+                and cmd[cmd.index("--source-digest") + 1] == parity_live_sha
                 and "--signer-workflow" in cmd
                 and cmd[cmd.index("--signer-workflow") + 1] == f"{PARITY_REPO}/.github/workflows/evolution-preflight.yml"
             ):
@@ -237,6 +244,11 @@ if args[:2] == ["attestation", "verify"]:
     ):
         sys.stderr.write(f"missing or invalid provenance constraints: {rest}\\n")
         sys.exit(1)
+    if _opt("--signer-workflow") == "competemath/emissary-archangel/.github/workflows/evolution-preflight.yml":
+        want_digest = cfg.get("parity_source_digest")
+        if not want_digest or _opt("--source-digest") != want_digest:
+            sys.stderr.write(f"missing or mismatched --source-digest: {rest}\\n")
+            sys.exit(1)
     digest = hashlib.sha256(tar_path.read_bytes()).hexdigest()
     allowed = set(cfg.get("attested_tars", []))
     if digest in allowed:
@@ -366,7 +378,17 @@ class EvoRepo:
         if reviews is not None:
             api[f"repos/{REPO}/pulls/{pr_number}/reviews"] = "\n".join(json.dumps(r) for r in reviews)
         cfg_path = self.gh_dir / "cfg.json"
-        cfg_path.write_text(json.dumps({"api": api, "artifacts": artifacts, "attested_tars": all_attested}), encoding="utf-8")
+        cfg_path.write_text(
+            json.dumps(
+                {
+                    "api": api,
+                    "artifacts": artifacts,
+                    "attested_tars": all_attested,
+                    "parity_source_digest": PARITY_HEAD_SHA,
+                }
+            ),
+            encoding="utf-8",
+        )
         return {
             "PATH": f"{self.gh_dir}{os.pathsep}{os.environ.get('PATH', '')}",
             "FAKE_GH_CFG": str(cfg_path),
@@ -450,11 +472,16 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         self.assertEqual(len(ec._validate_parity_proof(bad, "leanprover/lean4:v4.37.1", "p")), 5)
 
         base = "0" * 40
+
+        def expect_base_show(*a: str, **_k: object) -> str:
+            self.assertEqual(a, ("show", "-s", "--format=%cI", base))
+            return "2026-12-26T00:00:00+00:00"
+
         # Without GITHUB_REPOSITORY -> fail closed (zero env-var backdoors!)
         with mock.patch.dict(os.environ, {}, clear=True):
             self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
 
-        # Valid live mocked run passes
+        # Valid live mocked run passes (verifies exact git show args AND exact --source-digest & file digest)
         with (
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
             mock.patch.object(
@@ -462,9 +489,32 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 "run",
                 side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES),
             ),
-            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
+            mock.patch.object(ec, "run", side_effect=expect_base_show),
         ):
             self.assertEqual(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"), [])
+
+        # Boundary: created_at == base commit timestamp passes; 1 second earlier fails!
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(
+                    parity_meta={**PARITY_RUN_META, "created_at": "2026-12-26T00:00:00Z"}, parity_bytes=PARITY_REPORT_BYTES
+                ),
+            ),
+            mock.patch.object(ec, "run", side_effect=expect_base_show),
+        ):
+            self.assertEqual(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"), [])
+
+        # Timeout on gh api fails closed cleanly!
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(ec.subprocess, "run", side_effect=subprocess.TimeoutExpired(["gh"], 60)),
+        ):
+            errs_to = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_to), 1)
+            self.assertIn("timed out", errs_to[0])
 
         # Hacktron CMO-FD-14 isolated defenses:
         # 1) Stale head_sha != live emissary-archangel main SHA ONLY -> MUST FAIL!
@@ -475,23 +525,23 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 "run",
                 side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES, parity_live_sha="9" * 40),
             ),
-            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
+            mock.patch.object(ec, "run", side_effect=expect_base_show),
         ):
             errs_sha = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
             self.assertEqual(len(errs_sha), 1)
             self.assertIn("head_sha", errs_sha[0])
 
-        # 2) Run created_at predating base commit timestamp ONLY -> MUST FAIL!
+        # 2) Run created_at 1 second before base commit timestamp ONLY -> MUST FAIL!
         with (
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
             mock.patch.object(
                 ec.subprocess,
                 "run",
                 side_effect=_make_fake_gh_runner(
-                    parity_meta={**PARITY_RUN_META, "created_at": "2026-01-01T00:00:00Z"}, parity_bytes=PARITY_REPORT_BYTES
+                    parity_meta={**PARITY_RUN_META, "created_at": "2026-12-25T23:59:59Z"}, parity_bytes=PARITY_REPORT_BYTES
                 ),
             ),
-            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
+            mock.patch.object(ec, "run", side_effect=expect_base_show),
         ):
             errs_old = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
             self.assertEqual(len(errs_old), 1)
@@ -505,7 +555,7 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 "run",
                 side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES, parity_attested=False),
             ),
-            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
+            mock.patch.object(ec, "run", side_effect=expect_base_show),
         ):
             errs_att = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
             self.assertEqual(len(errs_att), 1)

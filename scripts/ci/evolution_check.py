@@ -621,12 +621,16 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], base: str, bump_id: str,
 
     if not os.environ.get("GITHUB_REPOSITORY", "").strip():
         return [f"{ctx}: cannot verify feature_parity_proof workflow run/artifact without CI context (fail-closed)"]
-    r_run = subprocess.run(
-        ["gh", "api", f"repos/{proof_repo}/actions/runs/{run_id}"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        r_run = subprocess.run(
+            ["gh", "api", f"repos/{proof_repo}/actions/runs/{run_id}"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return [f"{ctx}: timed out fetching run {run_id} from {proof_repo}"]
     if r_run.returncode != 0:
         return [f"{ctx}: could not fetch run {run_id} from {proof_repo}: {r_run.stderr.strip()[:160]}"]
     try:
@@ -636,12 +640,16 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], base: str, bump_id: str,
     if not isinstance(run_meta, dict):
         return [f"{ctx}: run metadata for {run_id} is not a JSON object"]
 
-    r_ref = subprocess.run(
-        ["gh", "api", f"repos/{proof_repo}/git/ref/heads/main"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        r_ref = subprocess.run(
+            ["gh", "api", f"repos/{proof_repo}/git/ref/heads/main"],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return [f"{ctx}: timed out fetching live main ref for {proof_repo}"]
     if r_ref.returncode != 0:
         return [f"{ctx}: could not fetch live main ref for {proof_repo}: {r_ref.stderr.strip()[:160]}"]
     try:
@@ -653,34 +661,48 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], base: str, bump_id: str,
         return [f"{ctx}: live main ref for {proof_repo} has invalid SHA {live_main_sha!r}"]
 
     with tempfile.TemporaryDirectory() as td:
-        dl = subprocess.run(
-            ["gh", "run", "download", str(run_id), "-R", proof_repo, "-n", f"feature-parity-{bump_id}", "-D", td],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
+        try:
+            dl = subprocess.run(
+                ["gh", "run", "download", str(run_id), "-R", proof_repo, "-n", f"feature-parity-{bump_id}", "-D", td],
+                capture_output=True,
+                text=True,
+                timeout=120,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            return [f"{ctx}: timed out downloading feature-parity-{bump_id} artifact on run {run_id}"]
         p_file = Path(td) / f"feature-parity-{bump_id}.json"
         if dl.returncode != 0 or not p_file.is_file():
             return [f"{ctx}: missing feature-parity-{bump_id} artifact on run {run_id}"]
-        att = subprocess.run(
-            [
-                "gh",
-                "attestation",
-                "verify",
-                str(p_file),
-                "--repo",
-                proof_repo,
-                "--signer-workflow",
-                f"{proof_repo}/.github/workflows/evolution-preflight.yml",
-                "--source-ref",
-                "refs/heads/main",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if att.returncode != 0:
-            errs.append(f"{ctx}: feature-parity artifact failed SLSA provenance verification against {proof_repo} (refs/heads/main)")
+        try:
+            att = subprocess.run(
+                [
+                    "gh",
+                    "attestation",
+                    "verify",
+                    str(p_file),
+                    "--repo",
+                    proof_repo,
+                    "--signer-workflow",
+                    f"{proof_repo}/.github/workflows/evolution-preflight.yml",
+                    "--source-ref",
+                    "refs/heads/main",
+                    "--source-digest",
+                    live_main_sha,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            errs.append(f"{ctx}: timed out verifying SLSA provenance for feature-parity artifact")
+        else:
+            if att.returncode != 0:
+                errs.append(
+                    f"{ctx}: feature-parity artifact failed SLSA provenance verification against {proof_repo} "
+                    f"(refs/heads/main @ {live_main_sha[:10]})"
+                )
         raw_bytes = p_file.read_bytes()
 
     if run_meta.get("id") != run_id:
