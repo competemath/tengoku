@@ -329,7 +329,17 @@
     "https://github.com/qkkqk1234/jsp-000907-lean",
     "https://github.com/Riflonnade/RandomSetTheory",
     "https://github.com/urdvr/superpermutations-hunter",
-    "https://github.com/jimpeebles/rainich-kaluza-reconstruction"
+    "https://github.com/jimpeebles/rainich-kaluza-reconstruction",
+    "https://github.com/rndmx/Integ-rare",
+    "https://github.com/koteitan/wy-wo-por",
+    "https://github.com/tilemachosvassias/LeanDring",
+    "https://github.com/Ruicheng-Hu/six-unit-squares-formalization",
+    "https://github.com/FredericaBernkastel1/Stochastic-Process-lean-lib",
+    "https://github.com/stormj-UH/spivak-lean",
+    "https://github.com/QuAIR/Lean-QIT",
+    "https://github.com/DominicWB/sparse-quantum-lean",
+    "https://github.com/djachoc/multiway-mundlak-lean",
+    "https://github.com/yang-mills-group/OpenAI-YM-20261028"
   ],
   "licences": {
     "https://github.com/leanprover-community/mathlib4": "Apache-2.0",
@@ -674,7 +684,17 @@
     "https://github.com/jimpeebles/rainich-kaluza-reconstruction": "MIT",
     "https://github.com/innerlightr-wq/eoc-lean-verification": "Apache-2.0",
     "https://github.com/savarin/lean-spectral-theory": "Apache-2.0",
-    "https://github.com/TJC-LP/goemans": "MIT"
+    "https://github.com/TJC-LP/goemans": "MIT",
+    "https://github.com/rndmx/Integ-rare": "MIT",
+    "https://github.com/koteitan/wy-wo-por": "Apache-2.0",
+    "https://github.com/tilemachosvassias/LeanDring": "Apache-2.0",
+    "https://github.com/Ruicheng-Hu/six-unit-squares-formalization": "Apache-2.0",
+    "https://github.com/FredericaBernkastel1/Stochastic-Process-lean-lib": "Apache-2.0",
+    "https://github.com/stormj-UH/spivak-lean": "Apache-2.0",
+    "https://github.com/QuAIR/Lean-QIT": "Apache-2.0",
+    "https://github.com/DominicWB/sparse-quantum-lean": "Apache-2.0",
+    "https://github.com/djachoc/multiway-mundlak-lean": "Apache-2.0",
+    "https://github.com/yang-mills-group/OpenAI-YM-20261028": "Apache-2.0"
   },
   "corpora": {
     "equational-theories": {
@@ -3282,6 +3302,161 @@
       "commit": "33a5fc9ae279c1cc5b0dad9b6517d2d026c7cc54",
       "roots": [
         "RainichKaluza"
+      ]
+    },
+    "integ-rare": {
+      "repo": "https://github.com/rndmx/Integ-rare",
+      "commit": "2482899b61d26ba1d17df9d081cb06ab95d8f7c9",
+      "roots": [
+        "IIT",
+        "IIT2",
+        "IITCompare"
+      ]
+    },
+    "wy-wo-por": {
+      "repo": "https://github.com/koteitan/wy-wo-por",
+      "commit": "a832dfe2e0d81d8bd4c089a6fe8ef24c82642f2f",
+      "roots": [
+        "OmegaY",
+        "Por",
+        "ZeroY"
+      ]
+    },
+    "leandring": {
+      "repo": "https://github.com/tilemachosvassias/LeanDring",
+      "commit": "55922701a09e8770ad419fee1baf38bdb74d5a6f",
+      "roots": [
+        "LeanDring"
+      ]
+    },
+    "six-unit-squares-formalization": {
+      "repo": "https://github.com/Ruicheng-Hu/six-unit-squares-formalization",
+      "commit": "4302fc3a87944554c29e7657e1cd2ccd211c0cbc",
+      "roots": [
+        "SixUnitSquares"
+      ]
+    },
+    "stochastic-process-lean-lib": {
+      "repo": "https://github.com/FredericaBernkastel1/Stochastic-Process-lean-lib",
+      "commit": "e6741e1836ce4baf40250809611d560f0e62d07e",
+      "roots": [
+        "StochLean"
+      ]
+    },
+    "spivak-lean": {
+      "repo": "https://github.com/stormj-UH/spivak-lean",
+      "commit": "c24e9fcb7e96873ea9d4769c453be1b3ca48d211",
+      "roots": [
+        "SpivakCalculus"
+      ]
+    },
+    "lean-qit": {
+      "repo": "https://github.com/QuAIR/Lean-QIT",
+      "commit": "8a931d4bda61ba503cfc0728704cfef5dedf2cff",
+      "roots": [
+        "QIT"
+      ]
+    },
+    "sparse-quantum-lean": {
+      "repo": "https://github.com/DominicWB/sparse-quantum-lean",
+      "commit": "6156305fd307c0ec2498e8b495e7780170b46631",
+      "roots": [
+        "AdaptiveHamiltonianLowerBound",
+        "AdaptiveODELowerBound",
+        "AdaptiveUnitaryLowerBound",
+        "ChebyshevFilter",
+        "ChebyshevLinearSystem",
+        "ChebyshevLinearSystemFinite",
+        "CleanWorkODE",
+        "ConstantODELowerBound",
+        "DeferredMeasurementLowerBounds",
+        "DysonFullClass",
+        "DysonGeneralAccess",
+        "DysonSingleProgram",
+        "GateEfficientBinary",
+        "GateEfficientBinaryNodes",
+        "GateEfficientBinaryODE",
+        "GateEfficientBinaryODETime",
+        "GateEfficientBinarySelect",
+        "GateEfficientBinaryTime",
+        "GateEfficientBitBudget",
+        "GateEfficientHamiltonian",
+        "GateEfficientMesh",
+        "GateEfficientNative",
+        "GateEfficientODE",
+        "GateEfficientODEBudget",
+        "GateEfficientQuadrature",
+        "GateEfficientRemarks",
+        "GateEfficientSchedule",
+        "GateEfficientSelect",
+        "GateEfficientSelective",
+        "GateEfficientSigned",
+        "GateEfficientSynthesis",
+        "GateEfficientSynthesisTrials",
+        "GateEfficientTimeDependent",
+        "GateOptimalBinary",
+        "GateOptimalPrecision",
+        "GeneralDecoder",
+        "GeneralDecoderODE",
+        "GeneralODE",
+        "GeneralODEZeroTime",
+        "GeneralSourceExtensions",
+        "GeneralSourceODE",
+        "GeneralSparseAccess",
+        "GeneralSparseODE",
+        "IntegrablePathSimulation",
+        "LargeSparsityCore",
+        "LinearSystemLowerBound",
+        "LowerBoundRemarks",
+        "ManuscriptConformance",
+        "MeasuredUnitaryLowerBound",
+        "MeshCertificateODE",
+        "MixedOutputODE",
+        "NativeSignedFactor",
+        "ODELowerBoundExtensions",
+        "ODELowerBounds",
+        "OptimalLowerBounds",
+        "OptimalPrecision",
+        "OptimalSparseSimulation",
+        "PhysicalODELowerBound",
+        "PrivateSpaceAbstract",
+        "QLSHoeffding",
+        "ReleasedODESolverLowerBounds",
+        "RepresentedSampleODE",
+        "SignedFactorSimulation",
+        "SourceAccuracyODE",
+        "SparseGateAccounting",
+        "SparseHamiltonian",
+        "SparseLinearSystems",
+        "SparseLowerBounds",
+        "SparseODE",
+        "TimeDependentExtensions",
+        "TimeDependentHamiltonian",
+        "TimeDependentHamiltonianLowerBound",
+        "TimeDependentLowerBoundExtensions",
+        "TimeDependentODE",
+        "TwoNormSimulation",
+        "UnitaryImplementationExtensions",
+        "UnitaryImplementationPrecision",
+        "ZeroTimeGateODE",
+        "ZeroTimeRemarks"
+      ]
+    },
+    "multiway-mundlak-lean": {
+      "repo": "https://github.com/djachoc/multiway-mundlak-lean",
+      "commit": "6af277173e8aac15a98a9dfc1863df97f7314fa8",
+      "roots": [
+        "Multiway"
+      ]
+    },
+    "openai-ym-20261028": {
+      "repo": "https://github.com/yang-mills-group/OpenAI-YM-20261028",
+      "commit": "3456e5e75cf8d4cd558955a5c7638fba2d68f464",
+      "roots": [
+        "WilsonConstruction",
+        "WilsonPublic",
+        "WilsonReference",
+        "YM"
       ]
     }
   },
