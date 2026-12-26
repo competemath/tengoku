@@ -456,12 +456,13 @@ class EvoRepo:
         ic_bytes: bytes | None = None,
         reviews: list[dict] | None = None,
         attested_tars: list[str] | dict[str, str] | None = None,
-        compare_statuses: dict[str, str] | None = None,
+        compare_statuses: dict[str, str | dict] | None = None,
         pr_number: str = "1059",
     ) -> dict[str, str]:
         api: dict[str, str] = {f"repos/{PARITY_REPO}/git/ref/heads/main": json.dumps({"object": {"sha": parity_live_sha}})}
         for spec, st in (compare_statuses or {}).items():
-            api[f"repos/{PARITY_REPO}/compare/{spec}"] = json.dumps({"status": st})
+            payload = st if isinstance(st, dict) else {"status": st, "files": [{"filename": "README.md"}]}
+            api[f"repos/{PARITY_REPO}/compare/{spec}"] = json.dumps(payload)
         artifacts: dict[str, dict[str, str]] = {}
         if isinstance(attested_tars, dict):
             all_attested: list[str] | dict[str, str] = dict(attested_tars)
@@ -1212,7 +1213,21 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 )
             )
 
-        # Unit coverage for _parse_attestation_certs, _verify_parity_attestation_certs, and _factory_commit_is_ancestor_or_equal
+        # Malformed / untrusted OIDC certs when gh exits 0 MUST be rejected!
+        for bad_cert in (
+            _make_att_json(PARITY_HEAD_SHA, signer_digest="0" * 40),
+            _make_att_json(PARITY_HEAD_SHA, runner="self-hosted"),
+            _make_att_json(PARITY_HEAD_SHA, trigger="pull_request"),
+            _make_att_json(PARITY_HEAD_SHA, repo="evil/fork"),
+        ):
+            with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 0, stdout=bad_cert, stderr="")):
+                self.assertFalse(
+                    ec._verify_tar_attestation(
+                        {"Tengoku/A.lean": b"theorem ok : True := trivial\n"}, canonical=False, parity_factory_sha=PARITY_HEAD_SHA
+                    )
+                )
+
+        # Unit coverage for _parse_attestation_certs, _verify_parity_attestation_certs, and _factory_commit_is_tool_equivalent_ancestor
         self.assertEqual(ec._parse_attestation_certs("{bad"), [])
         self.assertEqual(ec._parse_attestation_certs("{}"), [])
         self.assertEqual(ec._parse_attestation_certs('["not-dict"]'), [])
@@ -1221,24 +1236,41 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 _make_att_json(PARITY_HEAD_SHA, runner="self-hosted"), PARITY_REPO, PARITY_RUN_ID, PARITY_HEAD_SHA
             )
         )
-        self.assertFalse(ec._factory_commit_is_ancestor_or_equal("bad", PARITY_HEAD_SHA, {}))
+        self.assertFalse(ec._factory_commit_is_tool_equivalent_ancestor("bad", PARITY_HEAD_SHA, {}))
         cache: dict[tuple[str, str], bool] = {}
+        # Transient timeout MUST NOT poison cache: subsequent definitive docs-only ahead response succeeds and caches!
         with mock.patch.object(
-            ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 0, stdout='{"status":"ahead"}', stderr="")
+            ec.subprocess,
+            "run",
+            side_effect=[
+                subprocess.TimeoutExpired(["gh"], 30),
+                subprocess.CompletedProcess(["gh"], 0, stdout='{"status":"ahead","files":[{"filename":"README.md"}]}', stderr=""),
+            ],
         ) as m_cmp:
-            self.assertTrue(ec._factory_commit_is_ancestor_or_equal("7" * 40, PARITY_HEAD_SHA, cache))
-            self.assertTrue(ec._factory_commit_is_ancestor_or_equal("7" * 40, PARITY_HEAD_SHA, cache))
-            self.assertEqual(m_cmp.call_count, 1)
-        with mock.patch.object(ec.subprocess, "run", side_effect=subprocess.TimeoutExpired(["gh"], 30)):
-            self.assertFalse(ec._factory_commit_is_ancestor_or_equal("8" * 40, PARITY_HEAD_SHA, {}))
-        with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 1, stdout="", stderr="err")):
-            self.assertFalse(ec._factory_commit_is_ancestor_or_equal("8" * 40, PARITY_HEAD_SHA, {}))
-        with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 0, stdout="{bad", stderr="")):
-            self.assertFalse(ec._factory_commit_is_ancestor_or_equal("8" * 40, PARITY_HEAD_SHA, {}))
-        with mock.patch.object(
-            ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 0, stdout='{"status":"behind"}', stderr="")
+            self.assertFalse(ec._factory_commit_is_tool_equivalent_ancestor("7" * 40, PARITY_HEAD_SHA, cache))
+            self.assertNotIn(("7" * 40, PARITY_HEAD_SHA), cache)
+            self.assertTrue(ec._factory_commit_is_tool_equivalent_ancestor("7" * 40, PARITY_HEAD_SHA, cache))
+            self.assertTrue(ec._factory_commit_is_tool_equivalent_ancestor("7" * 40, PARITY_HEAD_SHA, cache))
+            self.assertEqual(m_cmp.call_count, 2)
+        # Ancestor commit that modified Gate 2 / frugal / workflow MUST be rejected!
+        for bad_cmp in (
+            '{"status":"ahead","files":[{"filename":"gate2/Vendor.lean"}]}',
+            '{"status":"ahead","files":[{"filename":"scripts/frugal/Frugal.lean"}]}',
+            '{"status":"ahead","files":[{"filename":"scripts/build-olean-export.sh"}]}',
+            '{"status":"ahead","files":' + json.dumps([{"filename": f"doc{i}.md"} for i in range(300)]) + "}",
+            '{"status":"ahead","files":["bad-entry"]}',
+            '{"status":"behind","files":[]}',
         ):
-            self.assertFalse(ec._factory_commit_is_ancestor_or_equal("9" * 40, PARITY_HEAD_SHA, {}))
+            with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 0, stdout=bad_cmp, stderr="")):
+                self.assertFalse(ec._factory_commit_is_tool_equivalent_ancestor("8" * 40, PARITY_HEAD_SHA, {}))
+        with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 1, stdout="", stderr="err")):
+            c_err: dict[tuple[str, str], bool] = {}
+            self.assertFalse(ec._factory_commit_is_tool_equivalent_ancestor("8" * 40, PARITY_HEAD_SHA, c_err))
+            self.assertEqual(c_err, {})
+        with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 0, stdout="{bad", stderr="")):
+            c_bad: dict[tuple[str, str], bool] = {}
+            self.assertFalse(ec._factory_commit_is_tool_equivalent_ancestor("8" * 40, PARITY_HEAD_SHA, c_bad))
+            self.assertEqual(c_bad, {})
 
     def test_branch_binding_isolated_defenses(self) -> None:
         tg = "1" * 40
@@ -1569,7 +1601,8 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("99.9900%", out)
 
-        # Gitar regression: intake bundle attested by an ANCESTOR factory commit (factory main advanced after intake) MUST PASS!
+        # Gitar regression: intake bundle attested by a tool-equivalent ANCESTOR factory commit (e.g. docs-only main push) MUST PASS,
+        # while an ancestor commit that modified Gate 2 / frugal / workflow MUST FAIL!
         earlier_factory = "7" * 40
         gh_env_ancestor_factory = r_ok.configure_gh(
             parity_meta=p_meta,
@@ -1577,10 +1610,22 @@ class TestEvolutionPromote(unittest.TestCase):
             ic_meta=ic_meta,
             ic_bytes=ic_bytes,
             attested_tars={t: earlier_factory for t in tars},
-            compare_statuses={f"{earlier_factory}...{PARITY_HEAD_SHA}": "ahead"},
+            compare_statuses={f"{earlier_factory}...{PARITY_HEAD_SHA}": {"status": "ahead", "files": [{"filename": "README.md"}]}},
         )
         rc_anc, out_anc = r_ok.gate("evolution_check.py", r_ok.base_sha, h_ok, env={**gh_env_ancestor_factory, "PR_BASE_REF": "main"})
         self.assertEqual(rc_anc, 0, out_anc)
+
+        gh_env_tool_changed = r_ok.configure_gh(
+            parity_meta=p_meta,
+            parity_bytes=p_bytes,
+            ic_meta=ic_meta,
+            ic_bytes=ic_bytes,
+            attested_tars={t: earlier_factory for t in tars},
+            compare_statuses={f"{earlier_factory}...{PARITY_HEAD_SHA}": {"status": "ahead", "files": [{"filename": "gate2/Vendor.lean"}]}},
+        )
+        rc_tc, out_tc = r_ok.gate("evolution_check.py", r_ok.base_sha, h_ok, env={**gh_env_tool_changed, "PR_BASE_REF": "main"})
+        self.assertEqual(rc_tc, 1)
+        self.assertIn("failed SLSA provenance verification", out_tc)
 
         # Hacktron CMO-FD-14 end-to-end: intake bundle produced by a NEWER/DIVERGED factory commit (stale parity proof) MUST FAIL!
         newer_factory = "9" * 40

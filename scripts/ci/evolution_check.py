@@ -347,8 +347,26 @@ def _parse_attestation_certs(raw_json: str) -> list[dict[str, Any]]:
     return certs
 
 
-def _factory_commit_is_ancestor_or_equal(bundle_sha: str, parity_sha: str, cache: dict[tuple[str, str], bool]) -> bool:
-    """Verify `bundle_sha` equals or precedes `parity_sha` on `FACTORY_REPO` (fail-closed)."""
+FACTORY_CRITICAL_PREFIXES = (
+    "gate2/",
+    "scripts/bump/",
+    "scripts/frugal/",
+    "scripts/evolution/",
+    ".github/workflows/",
+)
+FACTORY_CRITICAL_EXACT = frozenset({"scripts/build-olean-export.sh"})
+
+
+def _is_factory_critical_path(path: str) -> bool:
+    return path in FACTORY_CRITICAL_EXACT or any(path.startswith(pfx) for pfx in FACTORY_CRITICAL_PREFIXES)
+
+
+def _factory_commit_is_tool_equivalent_ancestor(bundle_sha: str, parity_sha: str, cache: dict[tuple[str, str], bool]) -> bool:
+    """Verify `bundle_sha` equals `parity_sha` or is a `FACTORY_REPO` ancestor with zero Gate 2 / tool / workflow changes (fail-closed).
+
+    Transient `gh api` failures (timeouts, non-zero exits, malformed JSON) are NOT cached so a single transient
+    network error cannot poison subsequent bundles in the same run.
+    """
     if not (SHA_RE.fullmatch(bundle_sha) and SHA_RE.fullmatch(parity_sha)):
         return False
     if bundle_sha == parity_sha:
@@ -365,19 +383,29 @@ def _factory_commit_is_ancestor_or_equal(bundle_sha: str, parity_sha: str, cache
             check=False,
         )
     except subprocess.TimeoutExpired:
-        cache[key] = False
         return False
     if cmp_res.returncode != 0:
-        cache[key] = False
         return False
     try:
         cmp_doc = json.loads(cmp_res.stdout or "{}")
     except ValueError:
+        return False
+    if not isinstance(cmp_doc, dict) or cmp_doc.get("status") not in ("identical", "ahead"):
         cache[key] = False
         return False
-    ok = isinstance(cmp_doc, dict) and cmp_doc.get("status") in ("identical", "ahead")
-    cache[key] = ok
-    return ok
+    diff_files = cmp_doc.get("files")
+    if not isinstance(diff_files, list) or len(diff_files) >= 300:
+        cache[key] = False
+        return False
+    for item in diff_files:
+        if not isinstance(item, dict) or not isinstance(item.get("filename"), str):
+            cache[key] = False
+            return False
+        if _is_factory_critical_path(item["filename"]):
+            cache[key] = False
+            return False
+    cache[key] = True
+    return True
 
 
 def _verify_parity_attestation_certs(raw_json: str, proof_repo: str, run_id: int, live_main_sha: str) -> bool:
@@ -443,6 +471,7 @@ def _verify_tar_attestation(
                 continue
             if res.returncode != 0:
                 continue
+            expected_run_prefix = f"https://github.com/{FACTORY_REPO}/actions/runs/"
             for cert in _parse_attestation_certs(res.stdout):
                 bundle_sha = str(cert.get("sourceRepositoryDigest") or "")
                 signer_sha = str(cert.get("buildSignerDigest") or "")
@@ -450,7 +479,9 @@ def _verify_tar_attestation(
                     SHA_RE.fullmatch(bundle_sha)
                     and signer_sha == bundle_sha
                     and cert.get("runnerEnvironment") == "github-hosted"
-                    and _factory_commit_is_ancestor_or_equal(bundle_sha, parity_factory_sha, cache)
+                    and cert.get("githubWorkflowTrigger") == "workflow_dispatch"
+                    and str(cert.get("runInvocationURI") or "").startswith(expected_run_prefix)
+                    and _factory_commit_is_tool_equivalent_ancestor(bundle_sha, parity_factory_sha, cache)
                 ):
                     return True
     return False
