@@ -83,7 +83,7 @@ jobs:
           [[ "${PARALLEL:-8}" =~ ^[0-9]+$ ]] && [ "${PARALLEL:-8}" -ge 1 ] && [ "${PARALLEL:-8}" -le 12 ] || { echo "::error::parallel must be a number from 1 to 12"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: "${{ inputs.commit || inputs.branch || github.sha }}"
+          ref: "${{ inputs.commit || github.sha }}"
           fetch-depth: 0
           filter: "blob:none"
           sparse-checkout: |
@@ -96,6 +96,9 @@ jobs:
         env: { WANT: "${{ inputs.commit }}", BRANCH: "${{ inputs.branch || 'main' }}", SHARDS: "${{ inputs.shards || '24' }}", ONLY: "${{ inputs.only_shard }}", GH_TOKEN: "${{ github.token }}" }
         run: |
           git fetch -q origin "$BRANCH"
+          if [ -z "$WANT" ] && [ "$BRANCH" != "main" ]; then
+            git checkout -q --detach "origin/$BRANCH"
+          fi
           [ -z "$WANT" ] || [ "$(git rev-parse HEAD)" = "$WANT" ] || { echo "::error::checked out $(git rev-parse HEAD), not $WANT"; exit 1; }
           git merge-base --is-ancestor HEAD "origin/$BRANCH" || { echo "::error::$(git rev-parse HEAD) is not on $BRANCH"; exit 1; }
           tc="$(tr -d '[:space:]' < lean-toolchain)"
@@ -140,7 +143,7 @@ jobs:
           sudo swapoff -a >/dev/null 2>&1 || true; sudo rm -f /mnt/swapfile /swapfile || true
           df -h /
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { ref: "${{ inputs.commit || inputs.branch || github.sha }}", fetch-depth: 0, filter: "blob:none", persist-credentials: false }   # as the plan job: checked out by trusted ref, then pinned to validated CHECK_COMMIT below (keeps CodeQL clean and eliminates branch-tip race)
+        with: { ref: "${{ inputs.commit || github.sha }}", fetch-depth: 0, filter: "blob:none", persist-credentials: false }   # immutable SHA checkout (no mutable branch tip race, CodeQL-clean); pinned to validated CHECK_COMMIT below before any code runs
       - name: A commit of the target branch, checked by the newest checker
         run: |
           [[ "$CHECK_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::invalid CHECK_COMMIT: $CHECK_COMMIT"; exit 1; }

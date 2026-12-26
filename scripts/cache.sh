@@ -145,7 +145,8 @@ for r in json.load(sys.stdin):
     tag = r.get("tag_name", "")
     if not tag.startswith(prefix): continue
     if prefix == "cache-" and tag.startswith("cache-evo-"): continue
-    if prefix != "cache-" and not re.fullmatch(re.escape(prefix) + r"[0-9]{8}T[0-9]{4}Z", tag): continue
+    # Evolution cache tags strictly follow `<prefix>YYYYMMDDTHHMMZ` or `<prefix><40-hex-sha>` so e.g. v4.37.1 never matches v4.37.1-rc*
+    if prefix != "cache-" and not re.fullmatch(re.escape(prefix) + r"(?:[0-9]{8}T[0-9]{4}Z|[0-9a-f]{40})", tag): continue
     body = r.get("body") or ""
     m = re.search(r"^commit=([0-9a-f]{40})", body, re.M)
     commit = m.group(1) if m else (tag[6:] if prefix == "cache-" and re.fullmatch(r"cache-[0-9a-f]{40}", tag) else "")

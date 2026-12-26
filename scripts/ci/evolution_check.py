@@ -35,11 +35,15 @@ security and soundness bar as `main`:
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
+from pathlib import Path
 from typing import Any
 
 from _git import blob, changed_files, fail, pascal, run
@@ -51,6 +55,7 @@ SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 LIB_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 BLOB_COMMIT_RE = re.compile(r"/blob/([0-9a-f]{40})/")
+ISO_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
 
 OVERRIDE_APPROVER = "mikaelbashir14096545"
 PRESERVATION_FLOOR_BPS = 9999  # 99.99% exact basis points
@@ -89,11 +94,13 @@ PROMOTE_ALLOWED_EXACT = SEED_ALLOWED_EXACT
 PROMOTE_ALLOWED_EVO_FILES = frozenset({"seed.json", "graduation.json", "upstream-updates.json", "override.json"})
 
 
-def is_allowed_promote_path(p: str, bump_id: str) -> bool:
+def is_allowed_promote_path(p: str, bump_id: str, allowed_intake_ns: set[str]) -> bool:
     """Strict affirmative allowlist for `evolution-promote` PRs targeting `main`.
 
     Prevents smuggling `data/trusted/**`, `schemas/**`, `scripts/**`, `.github/**`, `tools/**`,
-    `Tengoku/Native/**`, `Tengoku/Studied/**`, or any unrelated file through an evolution graduation PR.
+    `Tengoku/Native/**`, `Tengoku/Studied/**`, or any non-intake `Tengoku/<Ns>` namespace through
+    an evolution graduation PR. `Tengoku/<Ns>` is accepted ONLY when `<Ns>` is `Seed`, `All`,
+    or `pascal(lib)` for a real intake library present in `base` or `head` manifests.
     """
     if p in PROMOTE_ALLOWED_EXACT:
         return True
@@ -105,7 +112,7 @@ def is_allowed_promote_path(p: str, bump_id: str) -> bool:
         return bool(LIB_KEY_RE.fullmatch(m.group(1)))
     if m := re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p):
         ns = m.group(1)
-        return ns not in ("Native", "Studied")
+        return ns in allowed_intake_ns and ns not in ("Native", "Studied")
     return False
 
 
@@ -113,18 +120,24 @@ def check_allowed_paths(
     cls: str,
     bump_id: str,
     files: list[tuple[str, str]],
-    base_manifests: dict[str, tuple[set[str], set[str], set[str]]] | None = None,
+    base_manifests: dict[str, tuple[set[str], set[str], set[str]]],
+    head_manifests: dict[str, tuple[set[str], set[str], set[str]]] | None = None,
 ) -> list[str]:
-    """Verify every changed path is inside the strict affirmative allowlist for `cls`."""
+    """Verify every changed path is inside the strict affirmative allowlist for `cls` (fail-closed)."""
+    if not isinstance(base_manifests, dict):
+        return [f"{cls}: base_manifests is required to enforce strict intake-namespace allowlist"]
     errs: list[str] = []
     if cls == "evolution-promote":
+        if not isinstance(head_manifests, dict):
+            return ["evolution-promote: head_manifests is required to enforce strict intake-namespace allowlist"]
+        allowed_intake_ns = {pascal(lib) for lib in (set(base_manifests) | set(head_manifests))}
         for st, p in files:
-            if not is_allowed_promote_path(p, bump_id):
+            if not is_allowed_promote_path(p, bump_id, allowed_intake_ns):
                 errs.append(f"{p} (status {st}): path outside evolution-promote affirmative allowlist")
         return errs
     if cls == "evolution-seed":
         seed_path = f"data/evolution/{bump_id}/seed.json"
-        base_intake_ns = {pascal(lib) for lib in base_manifests} if base_manifests is not None else None
+        base_intake_ns = {pascal(lib) for lib in base_manifests}
         for st, p in files:
             if p == seed_path:
                 if st != "A":
@@ -134,11 +147,11 @@ def check_allowed_paths(
                 continue
             if st == "D":
                 if m := re.fullmatch(r"data/intake/([^/]+)/.+", p):
-                    if base_manifests is None or m.group(1) in base_manifests:
+                    if m.group(1) in base_manifests:
                         continue
                 if m := re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p):
                     ns = m.group(1)
-                    if ns not in ("All", "Native", "Studied") and (base_intake_ns is None or ns in base_intake_ns):
+                    if ns not in ("All", "Native", "Studied") and ns in base_intake_ns:
                         continue
             errs.append(f"{p} (status {st}): not allowed in an evolution-seed PR")
         return errs
@@ -273,30 +286,237 @@ def _validate_parity_proof(proof: Any, target_toolchain: str, ctx: str) -> list[
     return errs
 
 
+def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_toolchain: str, ctx: str) -> list[str]:
+    """Independently verify `feature_parity_proof` against an actual GitHub Actions run/artifact (fail-closed)."""
+    errs: list[str] = []
+    run_id = proof["run_id"]
+    expected_sha = proof["sha256"]
+    proof_repo = proof["repo"]
+
+    if raw_env := os.environ.get("TENGOKU_PARITY_PROOF_JSON"):
+        try:
+            bundle = json.loads(raw_env)
+        except ValueError as exc:
+            return [f"{ctx}: malformed TENGOKU_PARITY_PROOF_JSON ({exc})"]
+        run_meta = bundle.get("run") or {}
+        if "raw_b64" in bundle:
+            raw_bytes = base64.b64decode(bundle["raw_b64"])
+        else:
+            raw_bytes = json.dumps(bundle.get("report") or {}, sort_keys=True).encode("utf-8")
+    else:
+        if not os.environ.get("GITHUB_REPOSITORY", "").strip():
+            return [f"{ctx}: cannot verify feature_parity_proof workflow run/artifact without CI context"]
+        r_run = subprocess.run(
+            ["gh", "api", f"repos/{proof_repo}/actions/runs/{run_id}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if r_run.returncode != 0:
+            return [f"{ctx}: could not fetch run {run_id} from {proof_repo}: {r_run.stderr.strip()[:160]}"]
+        run_meta = json.loads(r_run.stdout or "{}")
+        with tempfile.TemporaryDirectory() as td:
+            dl = subprocess.run(
+                ["gh", "run", "download", str(run_id), "-R", proof_repo, "-n", f"feature-parity-{bump_id}", "-D", td],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            p_file = Path(td) / f"feature-parity-{bump_id}.json"
+            if dl.returncode != 0 or not p_file.is_file():
+                return [f"{ctx}: missing feature-parity-{bump_id} artifact on run {run_id}"]
+            raw_bytes = p_file.read_bytes()
+
+    if run_meta.get("conclusion") != "success":
+        errs.append(f"{ctx}: run {run_id} conclusion is {run_meta.get('conclusion')!r}, not 'success'")
+    if run_meta.get("head_branch") != "main":
+        errs.append(f"{ctx}: run {run_id} head_branch is {run_meta.get('head_branch')!r}, must be 'main'")
+    if run_meta.get("path") != ".github/workflows/evolution-preflight.yml":
+        errs.append(f"{ctx}: run {run_id} workflow path is {run_meta.get('path')!r}, not evolution-preflight.yml")
+    actual_sha = hashlib.sha256(raw_bytes).hexdigest()
+    try:
+        doc = json.loads(raw_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        return errs + [f"{ctx}: artifact JSON unreadable ({exc})"]
+    if not isinstance(doc, dict):
+        return errs + [f"{ctx}: artifact root must be a JSON object"]
+    # Accept either raw-file SHA-256 or canonical digest field embedded inside the attested artifact
+    if actual_sha != expected_sha and doc.get("sha256") != expected_sha:
+        errs.append(f"{ctx}: sha256 mismatch (claimed {expected_sha[:12]}, artifact {actual_sha[:12]})")
+    if doc.get("toolchain") != target_toolchain:
+        errs.append(f"{ctx}: artifact toolchain {doc.get('toolchain')!r} != {target_toolchain!r}")
+    if doc.get("all_passed") is not True:
+        errs.append(f"{ctx}: artifact all_passed is not true")
+    art_tools = doc.get("tools_verified")
+    if not isinstance(art_tools, list) or (REQUIRED_PARITY_TOOLS - set(art_tools)):
+        errs.append(f"{ctx}: artifact missing required tools {sorted(REQUIRED_PARITY_TOOLS - set(art_tools or []))}")
+    return errs
+
+
+def _verify_independent_check(
+    ic: Any,
+    target_toolchain: str,
+    tengoku_tree_sha: str,
+    data_intake_tree_sha: str,
+    ctx: str,
+) -> list[str]:
+    """Independently verify `independent_check` against an actual `main`-workflow run & artifact (fail-closed).
+
+    Closes the metadata-forgery gap (Hacktron CMO-FD-11): `graduation.json` cannot self-attest PASS;
+    the gate fetches the real `independent-check.yml` run from `main`, hashes the downloaded
+    `independent-check.json` artifact against `report_sha256`, verifies zero sorry / non-standard
+    axioms on `target_toolchain`, and verifies that the checked commit's `Tengoku/` and `data/intake/`
+    git trees match the exact trees being graduated.
+    """
+    if not isinstance(ic, dict):
+        return [f"{ctx}: must be a JSON object"]
+    errs: list[str] = []
+    if ic.get("mode") not in ("splitcheck", "independent-check"):
+        errs.append(f"{ctx}.mode: must be 'splitcheck' or 'independent-check'")
+    if ic.get("verdict") != "PASS":
+        errs.append(f"{ctx}.verdict: must be 'PASS'")
+    if ic.get("sorry_axioms") != 0 or isinstance(ic.get("sorry_axioms"), bool):
+        errs.append(f"{ctx}.sorry_axioms: must be 0")
+    if ic.get("non_standard_axioms") != 0 or isinstance(ic.get("non_standard_axioms"), bool):
+        errs.append(f"{ctx}.non_standard_axioms: must be 0")
+    if ic.get("all_theorems") is not True:
+        errs.append(f"{ctx}.all_theorems: must be true")
+    if not isinstance(ic.get("report_sha256"), str) or not SHA256_RE.fullmatch(ic["report_sha256"]):
+        errs.append(f"{ctx}.report_sha256: must be 64-char lowercase hex SHA-256")
+    if not _is_int(ic.get("run_id")) or ic["run_id"] <= 0:
+        errs.append(f"{ctx}.run_id: must be positive integer independent-check workflow run id")
+    ic_commit = ic.get("commit")
+    if not isinstance(ic_commit, str) or not SHA_RE.fullmatch(ic_commit):
+        errs.append(f"{ctx}.commit: must be 40-char lowercase hex commit SHA verified by independent-check")
+    if errs:
+        return errs
+
+    run_id = ic["run_id"]
+    expected_sha = ic["report_sha256"]
+
+    if raw_env := os.environ.get("TENGOKU_INDEPENDENT_CHECK_JSON"):
+        try:
+            bundle = json.loads(raw_env)
+        except ValueError as exc:
+            return [f"{ctx}: malformed TENGOKU_INDEPENDENT_CHECK_JSON ({exc})"]
+        run_meta = bundle.get("run") or {}
+        if "raw_b64" in bundle:
+            raw_bytes = base64.b64decode(bundle["raw_b64"])
+        else:
+            raw_bytes = json.dumps(bundle.get("report") or {}, sort_keys=True).encode("utf-8")
+        checked_tg_tree = str(bundle.get("commit_tengoku_tree_sha") or "")
+        checked_in_tree = str(bundle.get("commit_intake_tree_sha") or "")
+        checked_tc = str(bundle.get("commit_toolchain") or "")
+    else:
+        repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+        if not repo:
+            return [f"{ctx}: cannot verify independent_check workflow run/artifact without CI context (fail-closed)"]
+        r_run = subprocess.run(
+            ["gh", "api", f"repos/{repo}/actions/runs/{run_id}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if r_run.returncode != 0:
+            return [f"{ctx}: could not fetch independent-check run {run_id} from {repo}: {r_run.stderr.strip()[:160]}"]
+        run_meta = json.loads(r_run.stdout or "{}")
+        with tempfile.TemporaryDirectory() as td:
+            dl = subprocess.run(
+                ["gh", "run", "download", str(run_id), "-R", repo, "-n", "independent-check", "-D", td],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            r_file = Path(td) / "independent-check.json"
+            if dl.returncode != 0 or not r_file.is_file():
+                return [f"{ctx}: missing independent-check artifact on run {run_id}"]
+            raw_bytes = r_file.read_bytes()
+        # Verify the checked commit's actual git trees match the trees being promoted
+        if (
+            run("cat-file", "-e", f"{ic_commit}^{{commit}}", check=False) == ""
+            and subprocess.run(["git", "cat-file", "-e", f"{ic_commit}^{{commit}}"], capture_output=True, check=False).returncode != 0
+        ):
+            run("fetch", "-q", "--no-tags", "--filter=blob:none", "origin", ic_commit, check=False)
+        checked_tg_tree = run("rev-parse", f"{ic_commit}:Tengoku", check=False).strip()
+        checked_in_tree = run("rev-parse", f"{ic_commit}:data/intake", check=False).strip()
+        checked_tc = (blob(ic_commit, "lean-toolchain") or b"").decode("utf-8", errors="replace").strip()
+
+    if run_meta.get("conclusion") != "success":
+        errs.append(f"{ctx}: run {run_id} conclusion is {run_meta.get('conclusion')!r}, not 'success'")
+    if run_meta.get("head_branch") != "main":
+        errs.append(f"{ctx}: run {run_id} head_branch is {run_meta.get('head_branch')!r}, must be 'main'")
+    if run_meta.get("path") != ".github/workflows/independent-check.yml":
+        errs.append(f"{ctx}: run {run_id} workflow path is {run_meta.get('path')!r}, not independent-check.yml")
+    if run_meta.get("display_title") != f"independent check of {ic_commit}":
+        errs.append(f"{ctx}: run {run_id} title {run_meta.get('display_title')!r} != 'independent check of {ic_commit}'")
+
+    actual_sha = hashlib.sha256(raw_bytes).hexdigest()
+    if actual_sha != expected_sha:
+        errs.append(f"{ctx}: report_sha256 mismatch (claimed {expected_sha[:12]}, actual artifact {actual_sha[:12]})")
+    try:
+        rep = json.loads(raw_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as exc:
+        return errs + [f"{ctx}: independent-check.json unreadable ({exc})"]
+    if not isinstance(rep, dict):
+        return errs + [f"{ctx}: independent-check.json must be a JSON object"]
+    if rep.get("commit") != ic_commit:
+        errs.append(f"{ctx}: report commit {rep.get('commit')!r} != {ic_commit!r}")
+    if rep.get("toolchain") != target_toolchain:
+        errs.append(f"{ctx}: report toolchain {rep.get('toolchain')!r} != {target_toolchain!r}")
+    ax = rep.get("axiom_scan")
+    if not isinstance(ax, dict) or ax.get("passed") is not True:
+        errs.append(f"{ctx}: report axiom_scan.passed is not true")
+    elif ax.get("sorry", 0) != 0 or ax.get("non_standard", 0) != 0:
+        errs.append(f"{ctx}: report axiom_scan recorded sorry={ax.get('sorry')} non_standard={ax.get('non_standard')}")
+    if checked_tg_tree != tengoku_tree_sha:
+        errs.append(f"{ctx}: checked commit Tengoku tree ({checked_tg_tree[:10]}) != PR Tengoku tree ({tengoku_tree_sha[:10]})")
+    if checked_in_tree != data_intake_tree_sha:
+        errs.append(f"{ctx}: checked commit data/intake tree ({checked_in_tree[:10]}) != PR data/intake tree ({data_intake_tree_sha[:10]})")
+    if checked_tc != target_toolchain:
+        errs.append(f"{ctx}: checked commit lean-toolchain ({checked_tc!r}) != {target_toolchain!r}")
+    return errs
+
+
 def verify_override_review(reviews: list[dict[str, Any]], approver: str, head_sha: str, bump_id: str) -> tuple[bool, str]:
     """Verify an active APPROVED review by `approver` on `head_sha` naming `evolution-override: <bump_id>`.
 
-    Fails closed if `approver`'s latest state-changing review on the PR is not `APPROVED` (for example,
-    if they later submitted `CHANGES_REQUESTED` or `DISMISSED` without repeating the override line).
+    Fails closed on malformed/missing `submitted_at` or `id` metadata for any state-changing review by
+    `approver`, and fails closed if `approver`'s latest state-changing review (globally or on `head_sha`)
+    is not `APPROVED`.
     """
-    ordered = sorted(
-        enumerate(reviews),
-        key=lambda item: (str(item[1].get("submitted_at") or ""), int(item[1].get("id") or 0), item[0]),
-        reverse=True,
-    )
     approver_lower = approver.lower()
-    for _, r in ordered:
+    approver_state_reviews: list[tuple[str, int, int, dict[str, Any]]] = []
+    for idx, r in enumerate(reviews):
+        if not isinstance(r, dict):
+            return False, "malformed review entry (expected object)"
         who = str((r.get("user") or {}).get("login") or "").lower()
-        if who != approver_lower:
-            continue
         state = str(r.get("state") or "")
-        if state in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
-            if state != "APPROVED":
-                return False, f"latest review by {approver} has state {state!r}, not APPROVED (override invalidated)"
-            break
+        if who != approver_lower or state not in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            continue
+        ts = r.get("submitted_at")
+        if not isinstance(ts, str) or not ISO_TS_RE.fullmatch(ts):
+            return False, f"state-changing review by {approver} has missing or invalid submitted_at timestamp ({ts!r})"
+        rid = r.get("id", 0)
+        if rid is None:
+            rid = 0
+        if not _is_int(rid) or rid < 0:
+            return False, f"state-changing review by {approver} has invalid review id ({rid!r})"
+        approver_state_reviews.append((ts, rid, idx, r))
+
+    approver_state_reviews.sort(key=lambda t: (t[0], t[1], t[2]), reverse=True)
+    if approver_state_reviews:
+        latest_state = str(approver_state_reviews[0][3].get("state") or "")
+        if latest_state != "APPROVED":
+            return False, f"latest review by {approver} has state {latest_state!r}, not APPROVED (override invalidated)"
+        head_reviews = [item for item in approver_state_reviews if str(item[3].get("commit_id") or "") == head_sha]
+        if head_reviews and str(head_reviews[0][3].get("state") or "") != "APPROVED":
+            return False, f"latest review on {head_sha[:8]} by {approver} is not APPROVED"
 
     problems: list[str] = []
-    for _, r in ordered:
+    # Scan all reviews newest-first (safe key for non-approver reviews too)
+    for r in reversed(reviews):
+        if not isinstance(r, dict):
+            continue
         body = str(r.get("body") or "")
         m = OVERRIDE_LINE_RE.search(body)
         if not m:
@@ -452,7 +672,12 @@ def check_seed(base: str, head: str, bump_id: str, files: list[tuple[str, str]])
             f"(expected {len(expected_counts)} libs / {sum(expected_counts.values())} theorems)"
         )
 
-    errs.extend(_validate_parity_proof(seed.get("feature_parity_proof"), str(target_tc or ""), f"{seed_path}.feature_parity_proof"))
+    parity_errs = _validate_parity_proof(seed.get("feature_parity_proof"), str(target_tc or ""), f"{seed_path}.feature_parity_proof")
+    errs.extend(parity_errs)
+    if not parity_errs and isinstance(seed.get("feature_parity_proof"), dict):
+        errs.extend(
+            _fetch_verified_parity_proof(seed["feature_parity_proof"], bump_id, str(target_tc or ""), f"{seed_path}.feature_parity_proof")
+        )
 
     # Strict path allowlist: only seed files + removal of base intake libraries + seed.json
     errs.extend(check_allowed_paths("evolution-seed", bump_id, files, base_manifests=base_manifests))
@@ -499,31 +724,29 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
     if not SHA_RE.fullmatch(actual_intake_tree) or grad.get("data_intake_tree_sha") != actual_intake_tree:
         errs.append(f"{grad_path}.data_intake_tree_sha ({grad.get('data_intake_tree_sha')!r}) != actual {actual_intake_tree!r}")
 
-    errs.extend(_validate_parity_proof(grad.get("feature_parity_proof"), str(target_tc or ""), f"{grad_path}.feature_parity_proof"))
+    parity_errs = _validate_parity_proof(grad.get("feature_parity_proof"), str(target_tc or ""), f"{grad_path}.feature_parity_proof")
+    errs.extend(parity_errs)
+    if not parity_errs and isinstance(grad.get("feature_parity_proof"), dict):
+        errs.extend(
+            _fetch_verified_parity_proof(grad["feature_parity_proof"], bump_id, str(target_tc or ""), f"{grad_path}.feature_parity_proof")
+        )
 
-    # Independent check (Rust nanoda + bookkeeper or sharded independent-check) verification
-    ic = grad.get("independent_check")
-    if not isinstance(ic, dict):
-        errs.append(f"{grad_path}.independent_check: must be a JSON object")
-    else:
-        if ic.get("mode") not in ("splitcheck", "independent-check"):
-            errs.append(f"{grad_path}.independent_check.mode: must be 'splitcheck' or 'independent-check'")
-        if ic.get("verdict") != "PASS":
-            errs.append(f"{grad_path}.independent_check.verdict: must be 'PASS'")
-        if ic.get("sorry_axioms") != 0 or isinstance(ic.get("sorry_axioms"), bool):
-            errs.append(f"{grad_path}.independent_check.sorry_axioms: must be 0")
-        if ic.get("non_standard_axioms") != 0 or isinstance(ic.get("non_standard_axioms"), bool):
-            errs.append(f"{grad_path}.independent_check.non_standard_axioms: must be 0")
-        if ic.get("all_theorems") is not True:
-            errs.append(f"{grad_path}.independent_check.all_theorems: must be true")
-        if not isinstance(ic.get("report_sha256"), str) or not SHA256_RE.fullmatch(ic["report_sha256"]):
-            errs.append(f"{grad_path}.independent_check.report_sha256: must be 64-char lowercase hex SHA-256")
-
-    # Strict affirmative path allowlist: evolution-promote may ONLY touch toolchain/seed/intake/evolution files
-    errs.extend(check_allowed_paths("evolution-promote", bump_id, files))
+    # Independent check (Rust nanoda + bookkeeper or sharded independent-check) verified against real CI run & artifact
+    errs.extend(
+        _verify_independent_check(
+            grad.get("independent_check"),
+            str(target_tc or ""),
+            actual_tengoku_tree,
+            actual_intake_tree,
+            f"{grad_path}.independent_check",
+        )
+    )
 
     base_manifests = _read_intake_manifests(base)
     head_manifests = _read_intake_manifests(head)
+
+    # Strict affirmative path allowlist bound to real intake-library namespaces only
+    errs.extend(check_allowed_paths("evolution-promote", bump_id, files, base_manifests=base_manifests, head_manifests=head_manifests))
 
     # Every intake manifest at head must be compiled on target_toolchain
     for lib, (_, tcs, _) in sorted(head_manifests.items()):
