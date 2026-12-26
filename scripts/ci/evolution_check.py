@@ -41,6 +41,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -596,8 +597,23 @@ def _validate_parity_proof(proof: Any, target_toolchain: str, ctx: str) -> list[
     return errs
 
 
-def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_toolchain: str, ctx: str) -> list[str]:
-    """Independently verify `feature_parity_proof` against an actual GitHub Actions run/artifact (fail-closed)."""
+def _parse_iso_dt(raw: Any) -> datetime | None:
+    if not isinstance(raw, str) or not ISO_TS_RE.fullmatch(raw.strip()):
+        return None
+    try:
+        return datetime.fromisoformat(raw.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _fetch_verified_parity_proof(proof: dict[str, Any], base: str, bump_id: str, target_toolchain: str, ctx: str) -> list[str]:
+    """Independently verify `feature_parity_proof` against a live `main` run, head SHA, timestamp, and SLSA attestation (fail-closed).
+
+    Closes Hacktron CMO-FD-14: binds the parity proof run's `head_sha` to the live `main` tip of
+    `competemath/emissary-archangel`, rejects runs created before `base`, verifies the artifact's
+    Sigstore SLSA build-provenance attestation (`evolution-preflight.yml` on `refs/heads/main`), and
+    binds `doc["run_id"]` and raw artifact bytes SHA-256 strictly.
+    """
     errs: list[str] = []
     run_id = proof["run_id"]
     expected_sha = proof["sha256"]
@@ -619,6 +635,23 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_too
         return [f"{ctx}: malformed run metadata for {run_id} ({exc})"]
     if not isinstance(run_meta, dict):
         return [f"{ctx}: run metadata for {run_id} is not a JSON object"]
+
+    r_ref = subprocess.run(
+        ["gh", "api", f"repos/{proof_repo}/git/ref/heads/main"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if r_ref.returncode != 0:
+        return [f"{ctx}: could not fetch live main ref for {proof_repo}: {r_ref.stderr.strip()[:160]}"]
+    try:
+        ref_meta = json.loads(r_ref.stdout or "{}")
+    except ValueError as exc:
+        return [f"{ctx}: malformed live main ref metadata for {proof_repo} ({exc})"]
+    live_main_sha = str((ref_meta.get("object") or {}).get("sha") or "") if isinstance(ref_meta, dict) else ""
+    if not SHA_RE.fullmatch(live_main_sha):
+        return [f"{ctx}: live main ref for {proof_repo} has invalid SHA {live_main_sha!r}"]
+
     with tempfile.TemporaryDirectory() as td:
         dl = subprocess.run(
             ["gh", "run", "download", str(run_id), "-R", proof_repo, "-n", f"feature-parity-{bump_id}", "-D", td],
@@ -629,6 +662,25 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_too
         p_file = Path(td) / f"feature-parity-{bump_id}.json"
         if dl.returncode != 0 or not p_file.is_file():
             return [f"{ctx}: missing feature-parity-{bump_id} artifact on run {run_id}"]
+        att = subprocess.run(
+            [
+                "gh",
+                "attestation",
+                "verify",
+                str(p_file),
+                "--repo",
+                proof_repo,
+                "--signer-workflow",
+                f"{proof_repo}/.github/workflows/evolution-preflight.yml",
+                "--source-ref",
+                "refs/heads/main",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if att.returncode != 0:
+            errs.append(f"{ctx}: feature-parity artifact failed SLSA provenance verification against {proof_repo} (refs/heads/main)")
         raw_bytes = p_file.read_bytes()
 
     if run_meta.get("id") != run_id:
@@ -644,6 +696,20 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_too
     head_repo = str((run_meta.get("head_repository") or {}).get("full_name") or "").lower()
     if head_repo != proof_repo.lower():
         errs.append(f"{ctx}: run {run_id} head_repository is {head_repo!r}, must be {proof_repo.lower()!r}")
+    run_head_sha = str(run_meta.get("head_sha") or "")
+    if not SHA_RE.fullmatch(run_head_sha) or run_head_sha != live_main_sha:
+        errs.append(f"{ctx}: run {run_id} head_sha {run_head_sha[:10]!r} != live {proof_repo} main {live_main_sha[:10]!r}")
+    if "head_sha" in proof and proof.get("head_sha") != run_head_sha:
+        errs.append(f"{ctx}: claimed head_sha {proof.get('head_sha')!r} != run head_sha {run_head_sha!r}")
+    run_created_dt = _parse_iso_dt(run_meta.get("created_at"))
+    base_commit_iso = run("show", "-s", "--format=%cI", base, check=False).strip()
+    base_dt = _parse_iso_dt(base_commit_iso)
+    if run_created_dt is None:
+        errs.append(f"{ctx}: run {run_id} missing or invalid created_at timestamp")
+    elif base_dt is None:
+        errs.append(f"{ctx}: could not resolve commit timestamp for base {base[:10]}")
+    elif run_created_dt < base_dt:
+        errs.append(f"{ctx}: run {run_id} created_at ({run_meta.get('created_at')}) predates base commit ({base_commit_iso})")
     if run_meta.get("path") != ".github/workflows/evolution-preflight.yml":
         errs.append(f"{ctx}: run {run_id} workflow path is {run_meta.get('path')!r}, not evolution-preflight.yml")
     expected_title_tag = f"{bump_id} ({target_toolchain})"
@@ -659,6 +725,8 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_too
     # Strictly verify raw artifact bytes SHA-256 (never trust a self-declared digest field inside the JSON)
     if actual_sha != expected_sha:
         errs.append(f"{ctx}: sha256 mismatch (claimed {expected_sha[:12]}, artifact {actual_sha[:12]})")
+    if doc.get("run_id") != run_id:
+        errs.append(f"{ctx}: artifact run_id {doc.get('run_id')!r} != {run_id}")
     if doc.get("bump_id") != bump_id:
         errs.append(f"{ctx}: artifact bump_id {doc.get('bump_id')!r} != {bump_id!r}")
     if doc.get("toolchain") != target_toolchain:
@@ -1055,7 +1123,9 @@ def check_seed(base: str, head: str, bump_id: str, files: list[tuple[str, str]])
     errs.extend(parity_errs)
     if not parity_errs and isinstance(seed.get("feature_parity_proof"), dict):
         errs.extend(
-            _fetch_verified_parity_proof(seed["feature_parity_proof"], bump_id, str(target_tc or ""), f"{seed_path}.feature_parity_proof")
+            _fetch_verified_parity_proof(
+                seed["feature_parity_proof"], base, bump_id, str(target_tc or ""), f"{seed_path}.feature_parity_proof"
+            )
         )
 
     # Strict path allowlist: only seed files + removal of base intake libraries + seed.json
@@ -1107,7 +1177,9 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
     errs.extend(parity_errs)
     if not parity_errs and isinstance(grad.get("feature_parity_proof"), dict):
         errs.extend(
-            _fetch_verified_parity_proof(grad["feature_parity_proof"], bump_id, str(target_tc or ""), f"{grad_path}.feature_parity_proof")
+            _fetch_verified_parity_proof(
+                grad["feature_parity_proof"], base, bump_id, str(target_tc or ""), f"{grad_path}.feature_parity_proof"
+            )
         )
 
     # Independent check (Rust nanoda + bookkeeper or sharded independent-check) verified against real CI run & artifact

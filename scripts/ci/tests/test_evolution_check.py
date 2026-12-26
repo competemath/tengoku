@@ -23,12 +23,15 @@ import evolution_check as ec  # noqa: E402
 REPO = "competemath/tengoku"
 PARITY_REPO = "competemath/emissary-archangel"
 PARITY_RUN_ID = 123456
+PARITY_HEAD_SHA = "b" * 40
+PARITY_CREATED_AT = "2099-01-01T00:00:00Z"
 IC_RUN_ID = 777888
 
 PARITY_REPORT_BYTES = json.dumps(
     {
         "schema": 1,
         "bump_id": "v4.37.1",
+        "run_id": PARITY_RUN_ID,
         "toolchain": "leanprover/lean4:v4.37.1",
         "all_passed": True,
         "tools_verified": sorted(ec.REQUIRED_PARITY_TOOLS),
@@ -51,6 +54,8 @@ PARITY_RUN_META = {
     "conclusion": "success",
     "event": "workflow_dispatch",
     "head_branch": "main",
+    "head_sha": PARITY_HEAD_SHA,
+    "created_at": PARITY_CREATED_AT,
     "head_repository": {"full_name": PARITY_REPO},
     "path": ".github/workflows/evolution-preflight.yml",
     "display_title": "evolution-preflight v4.37.1 (leanprover/lean4:v4.37.1)",
@@ -135,6 +140,8 @@ def _make_fake_gh_runner(
     *,
     parity_meta: dict | None = None,
     parity_bytes: bytes | None = None,
+    parity_live_sha: str = PARITY_HEAD_SHA,
+    parity_attested: bool = True,
     ic_meta: dict | None = None,
     ic_bytes: bytes | None = None,
     reviews: list[dict] | None = None,
@@ -145,6 +152,8 @@ def _make_fake_gh_runner(
             if fail_runs:
                 return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="HTTP 404")
             ep = cmd[2]
+            if ep == f"repos/{PARITY_REPO}/git/ref/heads/main":
+                return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps({"object": {"sha": parity_live_sha}}), stderr="")
             if f"repos/{PARITY_REPO}/actions/runs/" in ep:
                 if parity_meta is None:
                     return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="missing parity fixture")
@@ -172,6 +181,18 @@ def _make_fake_gh_runner(
                     return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="no ic artifact")
                 (out_dir / "independent-check.json").write_bytes(ic_bytes)
                 return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+        if cmd[:3] == ["gh", "attestation", "verify"]:
+            if (
+                parity_attested
+                and "--repo" in cmd
+                and cmd[cmd.index("--repo") + 1] == PARITY_REPO
+                and "--source-ref" in cmd
+                and cmd[cmd.index("--source-ref") + 1] == "refs/heads/main"
+                and "--signer-workflow" in cmd
+                and cmd[cmd.index("--signer-workflow") + 1] == f"{PARITY_REPO}/.github/workflows/evolution-preflight.yml"
+            ):
+                return subprocess.CompletedProcess(cmd, 0, stdout="verified", stderr="")
+            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="no attestation")
         return subprocess.CompletedProcess(cmd, 1, stdout="", stderr=f"unexpected command: {cmd}")
 
     return fake_run
@@ -207,6 +228,7 @@ if args[:2] == ["attestation", "verify"]:
     valid_wfs = {
         "competemath/emissary-archangel/.github/workflows/bump-library.yml",
         "competemath/emissary-archangel/.github/workflows/bump-sharded.yml",
+        "competemath/emissary-archangel/.github/workflows/evolution-preflight.yml",
     }
     if (
         _opt("--repo") != "competemath/emissary-archangel"
@@ -323,8 +345,9 @@ class EvoRepo:
         attested_tars: list[str] | None = None,
         pr_number: str = "1059",
     ) -> dict[str, str]:
-        api: dict[str, str] = {}
+        api: dict[str, str] = {f"repos/{PARITY_REPO}/git/ref/heads/main": json.dumps({"object": {"sha": PARITY_HEAD_SHA}})}
         artifacts: dict[str, dict[str, str]] = {}
+        all_attested = list(attested_tars or [])
         if parity_meta is not None:
             api[f"repos/{PARITY_REPO}/actions/runs/{PARITY_RUN_ID}"] = json.dumps(parity_meta)
         if parity_bytes is not None:
@@ -332,6 +355,7 @@ class EvoRepo:
                 "filename": "feature-parity-v4.37.1.json",
                 "content": parity_bytes.decode("utf-8"),
             }
+            all_attested.append(hashlib.sha256(parity_bytes).hexdigest())
         if ic_meta is not None:
             api[f"repos/{REPO}/actions/runs/{IC_RUN_ID}"] = json.dumps(ic_meta)
         if ic_bytes is not None:
@@ -342,7 +366,7 @@ class EvoRepo:
         if reviews is not None:
             api[f"repos/{REPO}/pulls/{pr_number}/reviews"] = "\n".join(json.dumps(r) for r in reviews)
         cfg_path = self.gh_dir / "cfg.json"
-        cfg_path.write_text(json.dumps({"api": api, "artifacts": artifacts, "attested_tars": attested_tars or []}), encoding="utf-8")
+        cfg_path.write_text(json.dumps({"api": api, "artifacts": artifacts, "attested_tars": all_attested}), encoding="utf-8")
         return {
             "PATH": f"{self.gh_dir}{os.pathsep}{os.environ.get('PATH', '')}",
             "FAKE_GH_CFG": str(cfg_path),
@@ -425,9 +449,10 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         }
         self.assertEqual(len(ec._validate_parity_proof(bad, "leanprover/lean4:v4.37.1", "p")), 5)
 
+        base = "0" * 40
         # Without GITHUB_REPOSITORY -> fail closed (zero env-var backdoors!)
         with mock.patch.dict(os.environ, {}, clear=True):
-            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
+            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
 
         # Valid live mocked run passes
         with (
@@ -437,8 +462,80 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 "run",
                 side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES),
             ),
+            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
         ):
-            self.assertEqual(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"), [])
+            self.assertEqual(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"), [])
+
+        # Hacktron CMO-FD-14 isolated defenses:
+        # 1) Stale head_sha != live emissary-archangel main SHA ONLY -> MUST FAIL!
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES, parity_live_sha="9" * 40),
+            ),
+            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
+        ):
+            errs_sha = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_sha), 1)
+            self.assertIn("head_sha", errs_sha[0])
+
+        # 2) Run created_at predating base commit timestamp ONLY -> MUST FAIL!
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(
+                    parity_meta={**PARITY_RUN_META, "created_at": "2026-01-01T00:00:00Z"}, parity_bytes=PARITY_REPORT_BYTES
+                ),
+            ),
+            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
+        ):
+            errs_old = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_old), 1)
+            self.assertIn("predates base commit", errs_old[0])
+
+        # 3) Missing SLSA attestation on parity artifact ONLY -> MUST FAIL!
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES, parity_attested=False),
+            ),
+            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
+        ):
+            errs_att = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_att), 1)
+            self.assertIn("SLSA provenance verification", errs_att[0])
+
+        # 4) Artifact run_id mismatch ONLY -> MUST FAIL!
+        wrong_rid_bytes = json.dumps(
+            {
+                "schema": 1,
+                "bump_id": "v4.37.1",
+                "run_id": 999999,
+                "toolchain": "leanprover/lean4:v4.37.1",
+                "all_passed": True,
+                "tools_verified": sorted(ec.REQUIRED_PARITY_TOOLS),
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+        wrong_rid_proof = {**PARITY_PROOF, "sha256": hashlib.sha256(wrong_rid_bytes).hexdigest()}
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=wrong_rid_bytes),
+            ),
+            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
+        ):
+            errs_rid = ec._fetch_verified_parity_proof(wrong_rid_proof, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_rid), 1)
+            self.assertIn("artifact run_id", errs_rid[0])
 
         # Forged self-declared sha256 + wrong bump_id + unhashable tools_verified + wrong run metadata
         forged_rep = json.dumps(
@@ -456,6 +553,8 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
             "conclusion": "failure",
             "event": "pull_request",
             "head_branch": "evil",
+            "head_sha": "deadbeef",
+            "created_at": "bad-ts",
             "head_repository": {"full_name": "evil/fork"},
             "path": ".github/workflows/other.yml",
             "display_title": "wrong",
@@ -467,9 +566,10 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 "run",
                 side_effect=_make_fake_gh_runner(parity_meta=bad_meta, parity_bytes=forged_rep),
             ),
+            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
         ):
-            f_errs = ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
-            self.assertGreaterEqual(len(f_errs), 12)
+            f_errs = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertGreaterEqual(len(f_errs), 15)
             self.assertTrue(any("sha256 mismatch" in e for e in f_errs))
             self.assertTrue(any("malformed tools_verified" in e for e in f_errs))
 
@@ -482,7 +582,7 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 return_value=subprocess.CompletedProcess(["gh"], 0, stdout="{bad", stderr=""),
             ),
         ):
-            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
+            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
 
         with (
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
@@ -491,8 +591,9 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 "run",
                 side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=b"not-json"),
             ),
+            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
         ):
-            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
+            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
 
     def test_verify_independent_check_live_fail_closed_and_tampering(self) -> None:
         tg = "1" * 40
@@ -604,7 +705,7 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
             mock.patch.object(ec.subprocess, "run", side_effect=_make_fake_gh_runner(fail_runs=True)),
         ):
-            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
+            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "0" * 40, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
             self.assertTrue(ec._verify_independent_check(good_ic, head, "leanprover/lean4:v4.37.1", tg, ins, "ic"))
 
         # PR reviews fetch
