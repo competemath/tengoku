@@ -140,10 +140,15 @@ jobs:
           sudo swapoff -a >/dev/null 2>&1 || true; sudo rm -f /mnt/swapfile /swapfile || true
           df -h /
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { ref: "${{ needs.plan.outputs.commit }}", fetch-depth: 0, filter: "blob:none", persist-credentials: false }   # pinned to the plan job's validated commit SHA (no branch tip race)
+        with: { ref: "${{ inputs.commit || inputs.branch || github.sha }}", fetch-depth: 0, filter: "blob:none", persist-credentials: false }   # as the plan job: checked out by trusted ref, then pinned to validated CHECK_COMMIT below (keeps CodeQL clean and eliminates branch-tip race)
       - name: A commit of the target branch, checked by the newest checker
         run: |
+          [[ "$CHECK_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::invalid CHECK_COMMIT: $CHECK_COMMIT"; exit 1; }
           git fetch -q origin "$CHECK_BRANCH"
+          git merge-base --is-ancestor "$CHECK_COMMIT" "origin/$CHECK_BRANCH" || { echo "::error::$CHECK_COMMIT is not on $CHECK_BRANCH"; exit 1; }
+          if [ "$(git rev-parse HEAD)" != "$CHECK_COMMIT" ]; then
+            git checkout -q --detach "$CHECK_COMMIT"
+          fi
           [ "$(git rev-parse HEAD)" = "$CHECK_COMMIT" ] || { echo "::error::checked out $(git rev-parse HEAD), not $CHECK_COMMIT"; exit 1; }
           git merge-base --is-ancestor HEAD "origin/$CHECK_BRANCH" || { echo "::error::$(git rev-parse HEAD) is not on $CHECK_BRANCH"; exit 1; }
           # the axiom scan, the tools of the check and the list of the theorems nanoda cannot check come from this workflow's own commit, not from the (possibly older) commit being checked
