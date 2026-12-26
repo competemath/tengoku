@@ -339,14 +339,18 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         self.assertTrue(ec.check_allowed_paths("bogus", "v4.37.1", [], {}))
 
         base_m = {"alpha-lib": ({"A.t1"}, set(), set())}
-        self.assertTrue(ec.is_allowed_promote_path("Tengoku/AlphaLib/Mod.lean", "v4.37.1", {"AlphaLib"}))
-        self.assertTrue(ec.is_allowed_promote_path("Tengoku/Seed/Basic.lean", "v4.37.1", {"AlphaLib"}))
-        self.assertTrue(ec.is_allowed_promote_path("data/evolution/v4.37.1/graduation.json", "v4.37.1", {"AlphaLib"}))
-        self.assertFalse(ec.is_allowed_promote_path("Tengoku/Core/Helper.lean", "v4.37.1", {"AlphaLib"}))
-        self.assertFalse(ec.is_allowed_promote_path("Tengoku/Native/Foo.lean", "v4.37.1", {"Native"}))
-        self.assertFalse(ec.is_allowed_promote_path("Tengoku/Studied/Foo.lean", "v4.37.1", {"Studied"}))
-        self.assertFalse(ec.is_allowed_promote_path("data/trusted/forged.jsonl", "v4.37.1", {"AlphaLib"}))
-        self.assertFalse(ec.is_allowed_promote_path("schemas/sources.json", "v4.37.1", {"AlphaLib"}))
+        self.assertTrue(ec.is_allowed_promote_path("Tengoku/AlphaLib/Mod.lean", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
+        self.assertTrue(ec.is_allowed_promote_path("Tengoku/Seed/Basic.lean", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
+        self.assertTrue(ec.is_allowed_promote_path("data/evolution/v4.37.1/graduation.json", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
+        self.assertTrue(ec.is_allowed_promote_path("data/intake/alpha-lib/manifest.jsonl", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
+        self.assertTrue(ec.is_allowed_promote_path("data/intake/alpha-lib/parts/002.json", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
+        self.assertFalse(ec.is_allowed_promote_path("data/intake/attacker-lib/manifest.jsonl", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
+        self.assertFalse(ec.is_allowed_promote_path("data/intake/alpha-lib/evil.sh", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
+        self.assertFalse(ec.is_allowed_promote_path("Tengoku/Core/Helper.lean", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
+        self.assertFalse(ec.is_allowed_promote_path("Tengoku/Native/Foo.lean", "v4.37.1", {"native"}, {"Native"}))
+        self.assertFalse(ec.is_allowed_promote_path("Tengoku/Studied/Foo.lean", "v4.37.1", {"studied"}, {"Studied"}))
+        self.assertFalse(ec.is_allowed_promote_path("data/trusted/forged.jsonl", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
+        self.assertFalse(ec.is_allowed_promote_path("schemas/sources.json", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
         seed_errs = ec.check_allowed_paths(
             "evolution-seed",
             "v4.37.1",
@@ -1005,6 +1009,35 @@ class TestEvolutionPromote(unittest.TestCase):
         rc_q, out_q = r.gate("queue_targets.py", r.base_sha, head)
         self.assertEqual(rc_q, 1)
         self.assertIn("disallowed paths", out_q)
+
+    def test_promote_blocks_head_only_intake_library_smuggling_cmo_fd_12(self) -> None:
+        r, _, ic_meta, ic_bytes = self._build_promote_repo(10, drop_count=0)
+        self.addCleanup(r.cleanup)
+        gh_env = r.configure_gh(ic_meta=ic_meta, ic_bytes=ic_bytes)
+        r.write(
+            "data/intake/attacker-lib/manifest.jsonl",
+            json.dumps(
+                {
+                    "name": "AttackerLib.sneaky",
+                    "library": "attacker-lib",
+                    "toolchain": "leanprover/lean4:v4.37.1",
+                    "source_url": f"https://github.com/example/attacker/blob/{'4' * 40}/Mod.lean#L1",
+                }
+            )
+            + "\n",
+        )
+        r.write("Tengoku/AttackerLib.lean", "import Tengoku.AttackerLib.Mod\n")
+        r.write("Tengoku/AttackerLib/Mod.lean", "-- Authors: Evil\ntheorem sneaky : True := trivial\n")
+        head = r.commit("smuggle head-only intake library")
+
+        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main"})
+        self.assertEqual(rc, 1)
+        self.assertIn("head-only intake library 'attacker-lib'", out)
+        self.assertIn("Tengoku/AttackerLib/Mod.lean", out)
+
+        rc_q, out_q = r.gate("queue_targets.py", r.base_sha, head)
+        self.assertEqual(rc_q, 1)
+        self.assertIn("head-only intake library 'attacker-lib'", out_q)
 
     def test_promote_fail_closed_base_ref_tree_binding_parity_and_credits(self) -> None:
         r, head, ic_meta, ic_bytes = self._build_promote_repo(10, drop_count=0)

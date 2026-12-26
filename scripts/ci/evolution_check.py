@@ -92,13 +92,17 @@ PROMOTE_ALLOWED_EXACT = SEED_ALLOWED_EXACT
 PROMOTE_ALLOWED_EVO_FILES = frozenset({"seed.json", "graduation.json", "upstream-updates.json", "override.json"})
 
 
-def is_allowed_promote_path(p: str, bump_id: str, allowed_intake_ns: set[str]) -> bool:
+INTAKE_SUBPATH_RE = re.compile(r"^(?:manifest\.jsonl|report\.json|parts/[0-9]{1,5}\.json)$")
+
+
+def is_allowed_promote_path(p: str, bump_id: str, allowed_intake_libs: set[str], allowed_intake_ns: set[str]) -> bool:
     """Strict affirmative allowlist for `evolution-promote` PRs targeting `main`.
 
     Prevents smuggling `data/trusted/**`, `schemas/**`, `scripts/**`, `.github/**`, `tools/**`,
-    `Tengoku/Native/**`, `Tengoku/Studied/**`, or any non-intake `Tengoku/<Ns>` namespace through
-    an evolution graduation PR. `Tengoku/<Ns>` is accepted ONLY when `<Ns>` is `Seed`, `All`,
-    or `pascal(lib)` for a real intake library present in `base` or `head` manifests.
+    `Tengoku/Native/**`, `Tengoku/Studied/**`, arbitrary non-intake `Tengoku/<Ns>` namespaces, or
+    head-only intake libraries that do not exist in `base` manifests (Hacktron CMO-FD-10 & CMO-FD-12).
+    `data/intake/<lib>/*` and `Tengoku/<Ns>` are accepted ONLY for libraries already present in
+    `base_manifests` (new libraries must enter via normal SLSA-verified `intake` PRs).
     """
     if p in PROMOTE_ALLOWED_EXACT:
         return True
@@ -106,8 +110,8 @@ def is_allowed_promote_path(p: str, bump_id: str, allowed_intake_ns: set[str]) -
         return True
     if m := re.fullmatch(r"data/evolution/([^/]+)/([^/]+)", p):
         return m.group(1) == bump_id and m.group(2) in PROMOTE_ALLOWED_EVO_FILES
-    if m := re.fullmatch(r"data/intake/([^/]+)/.+", p):
-        return bool(LIB_KEY_RE.fullmatch(m.group(1)))
+    if m := re.fullmatch(r"data/intake/([^/]+)/(.+)", p):
+        return m.group(1) in allowed_intake_libs and bool(INTAKE_SUBPATH_RE.fullmatch(m.group(2)))
     if m := re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p):
         ns = m.group(1)
         return ns in allowed_intake_ns and ns not in ("Native", "Studied")
@@ -128,9 +132,16 @@ def check_allowed_paths(
     if cls == "evolution-promote":
         if not isinstance(head_manifests, dict):
             return ["evolution-promote: head_manifests is required to enforce strict intake-namespace allowlist"]
-        allowed_intake_ns = {pascal(lib) for lib in (set(base_manifests) | set(head_manifests))}
+        allowed_intake_libs = set(base_manifests)
+        extra_head_libs = sorted(set(head_manifests) - allowed_intake_libs)
+        for lib in extra_head_libs:
+            errs.append(
+                f"data/intake/{lib}/manifest.jsonl: head-only intake library {lib!r} is not in base manifests "
+                "(evolution-promote upgrades existing libraries only; add new libraries via a normal intake PR)"
+            )
+        allowed_intake_ns = {pascal(lib) for lib in allowed_intake_libs}
         for st, p in files:
-            if not is_allowed_promote_path(p, bump_id, allowed_intake_ns):
+            if not is_allowed_promote_path(p, bump_id, allowed_intake_libs, allowed_intake_ns):
                 errs.append(f"{p} (status {st}): path outside evolution-promote affirmative allowlist")
         return errs
     if cls == "evolution-seed":
