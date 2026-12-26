@@ -327,10 +327,84 @@ def _compute_tengoku_tools_sha256(rev: str) -> str | None:
     return h.hexdigest()
 
 
-def _verify_tar_attestation(members: dict[str, bytes], canonical: bool, expected_source_digest: str) -> bool:
-    """Build canonical factory tar for `members` and verify Sigstore SLSA attestation pinned to `expected_source_digest`."""
-    if not isinstance(expected_source_digest, str) or not SHA_RE.fullmatch(expected_source_digest):
+def _parse_attestation_certs(raw_json: str) -> list[dict[str, Any]]:
+    """Extract Sigstore OIDC certificate dicts from `gh attestation verify --format json` output (fail-closed)."""
+    try:
+        entries = json.loads(raw_json or "[]")
+    except ValueError:
+        return []
+    if not isinstance(entries, list):
+        return []
+    certs: list[dict[str, Any]] = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        vr = entry.get("verificationResult")
+        sig = vr.get("signature") if isinstance(vr, dict) else None
+        cert = sig.get("certificate") if isinstance(sig, dict) else None
+        if isinstance(cert, dict):
+            certs.append(cert)
+    return certs
+
+
+def _factory_commit_is_ancestor_or_equal(bundle_sha: str, parity_sha: str, cache: dict[tuple[str, str], bool]) -> bool:
+    """Verify `bundle_sha` equals or precedes `parity_sha` on `FACTORY_REPO` (fail-closed)."""
+    if not (SHA_RE.fullmatch(bundle_sha) and SHA_RE.fullmatch(parity_sha)):
         return False
+    if bundle_sha == parity_sha:
+        return True
+    key = (bundle_sha, parity_sha)
+    if key in cache:
+        return cache[key]
+    try:
+        cmp_res = subprocess.run(
+            ["gh", "api", f"repos/{FACTORY_REPO}/compare/{bundle_sha}...{parity_sha}"],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        cache[key] = False
+        return False
+    if cmp_res.returncode != 0:
+        cache[key] = False
+        return False
+    try:
+        cmp_doc = json.loads(cmp_res.stdout or "{}")
+    except ValueError:
+        cache[key] = False
+        return False
+    ok = isinstance(cmp_doc, dict) and cmp_doc.get("status") in ("identical", "ahead")
+    cache[key] = ok
+    return ok
+
+
+def _verify_parity_attestation_certs(raw_json: str, proof_repo: str, run_id: int, live_main_sha: str) -> bool:
+    """Verify at least one Sigstore OIDC certificate cryptographically binds run ID, trigger, runner, and commit SHA."""
+    expected_prefix = f"https://github.com/{proof_repo}/actions/runs/{run_id}/"
+    for cert in _parse_attestation_certs(raw_json):
+        if (
+            cert.get("sourceRepositoryDigest") == live_main_sha
+            and cert.get("buildSignerDigest") == live_main_sha
+            and cert.get("runnerEnvironment") == "github-hosted"
+            and cert.get("githubWorkflowTrigger") == "workflow_dispatch"
+            and str(cert.get("runInvocationURI") or "").startswith(expected_prefix)
+        ):
+            return True
+    return False
+
+
+def _verify_tar_attestation(
+    members: dict[str, bytes],
+    canonical: bool,
+    parity_factory_sha: str,
+    ancestor_cache: dict[tuple[str, str], bool] | None = None,
+) -> bool:
+    """Build canonical factory tar for `members`, verify Sigstore SLSA attestation on `main`, and prove producing factory SHA <= `parity_factory_sha`."""
+    if not isinstance(parity_factory_sha, str) or not SHA_RE.fullmatch(parity_factory_sha):
+        return False
+    cache = ancestor_cache if ancestor_cache is not None else {}
     packed: dict[str, bytes] = {}
     for k, raw in members.items():
         if canonical and k.endswith(".lean"):
@@ -356,11 +430,9 @@ def _verify_tar_attestation(members: dict[str, bytes], canonical: bool, expected
                         wf,
                         "--source-ref",
                         "refs/heads/main",
-                        "--source-digest",
-                        expected_source_digest,
-                        "--signer-digest",
-                        expected_source_digest,
                         "--deny-self-hosted-runners",
+                        "--format",
+                        "json",
                     ],
                     capture_output=True,
                     text=True,
@@ -369,8 +441,18 @@ def _verify_tar_attestation(members: dict[str, bytes], canonical: bool, expected
                 )
             except subprocess.TimeoutExpired:
                 continue
-            if res.returncode == 0:
-                return True
+            if res.returncode != 0:
+                continue
+            for cert in _parse_attestation_certs(res.stdout):
+                bundle_sha = str(cert.get("sourceRepositoryDigest") or "")
+                signer_sha = str(cert.get("buildSignerDigest") or "")
+                if (
+                    SHA_RE.fullmatch(bundle_sha)
+                    and signer_sha == bundle_sha
+                    and cert.get("runnerEnvironment") == "github-hosted"
+                    and _factory_commit_is_ancestor_or_equal(bundle_sha, parity_factory_sha, cache)
+                ):
+                    return True
     return False
 
 
@@ -383,11 +465,10 @@ def _verify_intake_slsa_provenance(
 ) -> list[str]:
     """Cryptographically verify EVERY modified intake library against `emissary-archangel` SLSA attestations.
 
-    Closes Hacktron CMO-FD-13 and CMO-FD-14 at the cryptographic root: even if someone retains `name` (or even
-    `statement` text in `manifest.jsonl`), modifying a single byte of any `Tengoku/<Ns>/*.lean` declaration, proof,
-    or `data/intake/<lib>/manifest.jsonl` breaks the deterministic bundle tar SHA-256 and fails Sigstore SLSA
-    verification pinned to `expected_factory_sha` (`--source-digest` + `--signer-digest` on `refs/heads/main`),
-    proving every changed bundle was produced by the exact `emissary-archangel` commit proven by `feature_parity_proof`.
+    Closes Hacktron CMO-FD-13 and CMO-FD-14 without breaking multi-commit intake: every single-part and
+    multi-part bundle tar must pass Sigstore SLSA verification against `competemath/emissary-archangel`
+    `refs/heads/main` (`--deny-self-hosted-runners`), and the OIDC-signed `sourceRepositoryDigest` that
+    produced each bundle must equal or be an ancestor of `expected_factory_sha` (`feature_parity_proof.head_sha`).
     """
     ns_to_lib = {pascal(lib): lib for lib in head_manifests}
     touched_libs: set[str] = set()
@@ -408,6 +489,7 @@ def _verify_intake_slsa_provenance(
         return [f"cannot bind SLSA provenance attestations for {len(touched_libs)} changed intake libraries without valid parity head_sha"]
 
     canonical = os.environ.get("TENGOKU_ISNAD_REQUIRED") == "1"
+    ancestor_cache: dict[tuple[str, str], bool] = {}
     errs: list[str] = []
     for lib in sorted(touched_libs):
         ns = pascal(lib)
@@ -439,10 +521,12 @@ def _verify_intake_slsa_provenance(
                 members[key] = raw
             if missing_blob:
                 continue
-            if not _verify_tar_attestation(members, canonical=canonical, expected_source_digest=expected_factory_sha):
+            if not _verify_tar_attestation(
+                members, canonical=canonical, parity_factory_sha=expected_factory_sha, ancestor_cache=ancestor_cache
+            ):
                 errs.append(
                     f"{lib}: rebuilt intake bundle failed SLSA provenance verification against {FACTORY_REPO} "
-                    f"(refs/heads/main @ {expected_factory_sha[:10]}) — "
+                    f"(refs/heads/main <= {expected_factory_sha[:10]}) — "
                     "Lean modules, manifest, or factory revision differ from the parity-proven Gate 2 bundle"
                 )
         else:
@@ -505,10 +589,12 @@ def _verify_intake_slsa_provenance(
                     else:
                         members[p] = raw
                         assembled[p] = raw
-                if not part_ok or not _verify_tar_attestation(members, canonical=canonical, expected_source_digest=expected_factory_sha):
+                if not part_ok or not _verify_tar_attestation(
+                    members, canonical=canonical, parity_factory_sha=expected_factory_sha, ancestor_cache=ancestor_cache
+                ):
                     errs.append(
                         f"{lib}: part {idx + 1} ({c[:10]}) failed SLSA provenance verification against {FACTORY_REPO} "
-                        f"(refs/heads/main @ {expected_factory_sha[:10]})"
+                        f"(refs/heads/main <= {expected_factory_sha[:10]})"
                     )
                     part_ok = False
                     break
@@ -820,6 +906,8 @@ def _fetch_verified_parity_proof(
                     "--signer-digest",
                     live_main_sha,
                     "--deny-self-hosted-runners",
+                    "--format",
+                    "json",
                 ],
                 capture_output=True,
                 text=True,
@@ -829,10 +917,10 @@ def _fetch_verified_parity_proof(
         except subprocess.TimeoutExpired:
             errs.append(f"{ctx}: timed out verifying SLSA provenance for feature-parity artifact")
         else:
-            if att.returncode != 0:
+            if att.returncode != 0 or not _verify_parity_attestation_certs(att.stdout, proof_repo, run_id, live_main_sha):
                 errs.append(
                     f"{ctx}: feature-parity artifact failed SLSA provenance verification against {proof_repo} "
-                    f"(refs/heads/main @ {live_main_sha[:10]})"
+                    f"(refs/heads/main @ {live_main_sha[:10]}, run {run_id})"
                 )
         raw_bytes = p_file.read_bytes()
 

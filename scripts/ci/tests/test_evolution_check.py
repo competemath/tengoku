@@ -163,12 +163,41 @@ def _make_ic_report_and_meta(
     return ic_obj, run_meta, rep_bytes
 
 
+def _make_att_json(
+    source_digest: str,
+    *,
+    signer_digest: str | None = None,
+    run_id: int = PARITY_RUN_ID,
+    repo: str = PARITY_REPO,
+    trigger: str = "workflow_dispatch",
+    runner: str = "github-hosted",
+) -> str:
+    return json.dumps(
+        [
+            {
+                "verificationResult": {
+                    "signature": {
+                        "certificate": {
+                            "sourceRepositoryDigest": source_digest,
+                            "buildSignerDigest": source_digest if signer_digest is None else signer_digest,
+                            "runnerEnvironment": runner,
+                            "githubWorkflowTrigger": trigger,
+                            "runInvocationURI": f"https://github.com/{repo}/actions/runs/{run_id}/attempts/1",
+                        }
+                    }
+                }
+            }
+        ]
+    )
+
+
 def _make_fake_gh_runner(
     *,
     parity_meta: dict | None = None,
     parity_bytes: bytes | None = None,
     parity_live_sha: str = PARITY_HEAD_SHA,
     parity_attested: bool = True,
+    parity_att_run_id: int = PARITY_RUN_ID,
     ic_meta: dict | None = None,
     ic_bytes: bytes | None = None,
     reviews: list[dict] | None = None,
@@ -225,10 +254,12 @@ def _make_fake_gh_runner(
                 and "--signer-digest" in cmd
                 and cmd[cmd.index("--signer-digest") + 1] == parity_live_sha
                 and "--deny-self-hosted-runners" in cmd
+                and "--format" in cmd
+                and cmd[cmd.index("--format") + 1] == "json"
                 and "--signer-workflow" in cmd
                 and cmd[cmd.index("--signer-workflow") + 1] == f"{PARITY_REPO}/.github/workflows/evolution-preflight.yml"
             ):
-                return subprocess.CompletedProcess(cmd, 0, stdout="verified", stderr="")
+                return subprocess.CompletedProcess(cmd, 0, stdout=_make_att_json(parity_live_sha, run_id=parity_att_run_id), stderr="")
             return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="no attestation")
         return subprocess.CompletedProcess(cmd, 1, stdout="", stderr=f"unexpected command: {cmd}")
 
@@ -268,25 +299,41 @@ if args[:2] == ["attestation", "verify"]:
         "competemath/emissary-archangel/.github/workflows/evolution-preflight.yml",
     }
     want_digest = cfg.get("parity_source_digest")
+    wf = _opt("--signer-workflow")
     if (
         _opt("--repo") != "competemath/emissary-archangel"
         or _opt("--source-ref") != "refs/heads/main"
-        or _opt("--signer-workflow") not in valid_wfs
+        or wf not in valid_wfs
         or "--deny-self-hosted-runners" not in rest
-        or not want_digest
-        or _opt("--source-digest") != want_digest
-        or _opt("--signer-digest") != want_digest
+        or _opt("--format") != "json"
     ):
         sys.stderr.write(f"missing or invalid provenance constraints: {rest}\\n")
         sys.exit(1)
+    if wf == "competemath/emissary-archangel/.github/workflows/evolution-preflight.yml":
+        if not want_digest or _opt("--source-digest") != want_digest or _opt("--signer-digest") != want_digest:
+            sys.stderr.write(f"missing or mismatched --source-digest/--signer-digest: {rest}\\n")
+            sys.exit(1)
     digest = hashlib.sha256(tar_path.read_bytes()).hexdigest()
     allowed = cfg.get("attested_tars", {})
-    if isinstance(allowed, list):
-        ok = digest in set(allowed)
-    else:
-        ok = allowed.get(digest) == _opt("--source-digest")
-    if ok:
-        print(f"verified {digest}")
+    bundle_sha = allowed.get(digest) if isinstance(allowed, dict) else (want_digest if digest in set(allowed) else None)
+    if bundle_sha:
+        run_id = cfg.get("parity_run_id", 123456)
+        payload = [
+            {
+                "verificationResult": {
+                    "signature": {
+                        "certificate": {
+                            "sourceRepositoryDigest": bundle_sha,
+                            "buildSignerDigest": bundle_sha,
+                            "runnerEnvironment": "github-hosted",
+                            "githubWorkflowTrigger": "workflow_dispatch",
+                            "runInvocationURI": f"https://github.com/competemath/emissary-archangel/actions/runs/{run_id}/attempts/1",
+                        }
+                    }
+                }
+            }
+        ]
+        print(json.dumps(payload))
         sys.exit(0)
     sys.stderr.write(f"no matching SLSA attestation for tar sha256 {digest}\\n")
     sys.exit(1)
@@ -409,9 +456,12 @@ class EvoRepo:
         ic_bytes: bytes | None = None,
         reviews: list[dict] | None = None,
         attested_tars: list[str] | dict[str, str] | None = None,
+        compare_statuses: dict[str, str] | None = None,
         pr_number: str = "1059",
     ) -> dict[str, str]:
         api: dict[str, str] = {f"repos/{PARITY_REPO}/git/ref/heads/main": json.dumps({"object": {"sha": parity_live_sha}})}
+        for spec, st in (compare_statuses or {}).items():
+            api[f"repos/{PARITY_REPO}/compare/{spec}"] = json.dumps({"status": st})
         artifacts: dict[str, dict[str, str]] = {}
         if isinstance(attested_tars, dict):
             all_attested: list[str] | dict[str, str] = dict(attested_tars)
@@ -736,6 +786,21 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
             errs_att = ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
             self.assertEqual(len(errs_att), 1)
             self.assertIn("SLSA provenance verification", errs_att[0])
+
+        # 7b) Sigstore OIDC certificate runInvocationURI bound to DIFFERENT run_id -> MUST FAIL!
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES, parity_att_run_id=999999),
+            ),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
+        ):
+            errs_uri = ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_uri), 1)
+            self.assertIn("SLSA provenance verification", errs_uri[0])
 
         # 8) Artifact run_id mismatch ONLY -> MUST FAIL!
         wrong_rid_proof, _, wrong_rid_bytes = _make_parity_fixture(doc_run_id=999999)
@@ -1108,7 +1173,7 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         elig, pres, miss, _ = ec.check_preservation(base_m, bad_via_head, {}, {}, None)
         self.assertEqual((elig, pres, miss), (1, 0, {"alpha-lib": ["A.t1"]}))
 
-        # Verify _verify_tar_attestation enforces exact --repo / --signer-workflow / --source-ref / --source-digest / --signer-digest / --deny-self-hosted-runners AND canonicalizes isnad tags
+        # Verify _verify_tar_attestation enforces exact --repo / --signer-workflow / --source-ref / --deny-self-hosted-runners / --format json, OIDC cert ancestry, AND canonicalizes isnad tags
         seen_cmds: list[list[str]] = []
         seen_tar_lean: list[bytes] = []
 
@@ -1120,35 +1185,60 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 f = tf.extractfile("Tengoku/A.lean")
                 assert f is not None
                 seen_tar_lean.append(f.read())
-            return subprocess.CompletedProcess(cmd, 0, stdout="ok", stderr="")
+            return subprocess.CompletedProcess(cmd, 0, stdout=_make_att_json(PARITY_HEAD_SHA), stderr="")
 
         tagged_lean = b"/--\n@isnad1 id=lt.1h1v.s4.e631271cce5e from=translated src=- shape=35bd48ee vocab=4aa3b9a0\n-/\ntheorem ok : True := trivial\n"
         with mock.patch.object(ec.subprocess, "run", side_effect=inspect_att):
-            self.assertTrue(
-                ec._verify_tar_attestation({"Tengoku/A.lean": tagged_lean}, canonical=True, expected_source_digest=PARITY_HEAD_SHA)
-            )
+            self.assertTrue(ec._verify_tar_attestation({"Tengoku/A.lean": tagged_lean}, canonical=True, parity_factory_sha=PARITY_HEAD_SHA))
         self.assertEqual(seen_cmds[0][:3], ["gh", "attestation", "verify"])
         self.assertIn("--repo", seen_cmds[0])
         self.assertEqual(seen_cmds[0][seen_cmds[0].index("--repo") + 1], ec.FACTORY_REPO)
         self.assertEqual(seen_cmds[0][seen_cmds[0].index("--source-ref") + 1], "refs/heads/main")
-        self.assertEqual(seen_cmds[0][seen_cmds[0].index("--source-digest") + 1], PARITY_HEAD_SHA)
-        self.assertEqual(seen_cmds[0][seen_cmds[0].index("--signer-digest") + 1], PARITY_HEAD_SHA)
+        self.assertEqual(seen_cmds[0][seen_cmds[0].index("--format") + 1], "json")
         self.assertIn("--deny-self-hosted-runners", seen_cmds[0])
         self.assertEqual(seen_cmds[0][seen_cmds[0].index("--signer-workflow") + 1], ec.FACTORY_INTAKE_WORKFLOWS[0])
         self.assertNotIn(b"@isnad1", seen_tar_lean[0])
-        self.assertFalse(ec._verify_tar_attestation({"Tengoku/A.lean": tagged_lean}, canonical=False, expected_source_digest="bad-sha"))
+        self.assertFalse(ec._verify_tar_attestation({"Tengoku/A.lean": tagged_lean}, canonical=False, parity_factory_sha="bad-sha"))
         with mock.patch.object(ec.subprocess, "run", side_effect=subprocess.TimeoutExpired(["gh"], 60)):
             self.assertFalse(
                 ec._verify_tar_attestation(
-                    {"Tengoku/A.lean": b"theorem ok : True := trivial\n"}, canonical=False, expected_source_digest=PARITY_HEAD_SHA
+                    {"Tengoku/A.lean": b"theorem ok : True := trivial\n"}, canonical=False, parity_factory_sha=PARITY_HEAD_SHA
                 )
             )
         with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 1, stdout="", stderr="no att")):
             self.assertFalse(
                 ec._verify_tar_attestation(
-                    {"Tengoku/A.lean": b"theorem ok : True := trivial\n"}, canonical=False, expected_source_digest=PARITY_HEAD_SHA
+                    {"Tengoku/A.lean": b"theorem ok : True := trivial\n"}, canonical=False, parity_factory_sha=PARITY_HEAD_SHA
                 )
             )
+
+        # Unit coverage for _parse_attestation_certs, _verify_parity_attestation_certs, and _factory_commit_is_ancestor_or_equal
+        self.assertEqual(ec._parse_attestation_certs("{bad"), [])
+        self.assertEqual(ec._parse_attestation_certs("{}"), [])
+        self.assertEqual(ec._parse_attestation_certs('["not-dict"]'), [])
+        self.assertFalse(
+            ec._verify_parity_attestation_certs(
+                _make_att_json(PARITY_HEAD_SHA, runner="self-hosted"), PARITY_REPO, PARITY_RUN_ID, PARITY_HEAD_SHA
+            )
+        )
+        self.assertFalse(ec._factory_commit_is_ancestor_or_equal("bad", PARITY_HEAD_SHA, {}))
+        cache: dict[tuple[str, str], bool] = {}
+        with mock.patch.object(
+            ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 0, stdout='{"status":"ahead"}', stderr="")
+        ) as m_cmp:
+            self.assertTrue(ec._factory_commit_is_ancestor_or_equal("7" * 40, PARITY_HEAD_SHA, cache))
+            self.assertTrue(ec._factory_commit_is_ancestor_or_equal("7" * 40, PARITY_HEAD_SHA, cache))
+            self.assertEqual(m_cmp.call_count, 1)
+        with mock.patch.object(ec.subprocess, "run", side_effect=subprocess.TimeoutExpired(["gh"], 30)):
+            self.assertFalse(ec._factory_commit_is_ancestor_or_equal("8" * 40, PARITY_HEAD_SHA, {}))
+        with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 1, stdout="", stderr="err")):
+            self.assertFalse(ec._factory_commit_is_ancestor_or_equal("8" * 40, PARITY_HEAD_SHA, {}))
+        with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 0, stdout="{bad", stderr="")):
+            self.assertFalse(ec._factory_commit_is_ancestor_or_equal("8" * 40, PARITY_HEAD_SHA, {}))
+        with mock.patch.object(
+            ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 0, stdout='{"status":"behind"}', stderr="")
+        ):
+            self.assertFalse(ec._factory_commit_is_ancestor_or_equal("9" * 40, PARITY_HEAD_SHA, {}))
 
     def test_branch_binding_isolated_defenses(self) -> None:
         tg = "1" * 40
@@ -1479,15 +1569,30 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("99.9900%", out)
 
-        # Hacktron CMO-FD-14 end-to-end: intake bundle attested by a DIFFERENT factory revision MUST FAIL!
-        gh_env_old_factory = r_ok.configure_gh(
+        # Gitar regression: intake bundle attested by an ANCESTOR factory commit (factory main advanced after intake) MUST PASS!
+        earlier_factory = "7" * 40
+        gh_env_ancestor_factory = r_ok.configure_gh(
             parity_meta=p_meta,
             parity_bytes=p_bytes,
             ic_meta=ic_meta,
             ic_bytes=ic_bytes,
-            attested_tars={t: "9" * 40 for t in tars},
+            attested_tars={t: earlier_factory for t in tars},
+            compare_statuses={f"{earlier_factory}...{PARITY_HEAD_SHA}": "ahead"},
         )
-        rc_of, out_of = r_ok.gate("evolution_check.py", r_ok.base_sha, h_ok, env={**gh_env_old_factory, "PR_BASE_REF": "main"})
+        rc_anc, out_anc = r_ok.gate("evolution_check.py", r_ok.base_sha, h_ok, env={**gh_env_ancestor_factory, "PR_BASE_REF": "main"})
+        self.assertEqual(rc_anc, 0, out_anc)
+
+        # Hacktron CMO-FD-14 end-to-end: intake bundle produced by a NEWER/DIVERGED factory commit (stale parity proof) MUST FAIL!
+        newer_factory = "9" * 40
+        gh_env_stale_parity = r_ok.configure_gh(
+            parity_meta=p_meta,
+            parity_bytes=p_bytes,
+            ic_meta=ic_meta,
+            ic_bytes=ic_bytes,
+            attested_tars={t: newer_factory for t in tars},
+            compare_statuses={f"{newer_factory}...{PARITY_HEAD_SHA}": "behind"},
+        )
+        rc_of, out_of = r_ok.gate("evolution_check.py", r_ok.base_sha, h_ok, env={**gh_env_stale_parity, "PR_BASE_REF": "main"})
         self.assertEqual(rc_of, 1)
         self.assertIn("failed SLSA provenance verification", out_of)
 
