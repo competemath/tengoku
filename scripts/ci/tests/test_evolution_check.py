@@ -231,6 +231,8 @@ class EvoRepo:
                 json.dumps(
                     {
                         "name": t,
+                        "statement": f"theorem {t} : True",
+                        "via": "equal",
                         "library": lib,
                         "toolchain": "leanprover/lean4:v4.34.0-rc2",
                         "source_url": f"https://github.com/example/{lib}/blob/{commit}/Mod.lean#L1",
@@ -239,6 +241,10 @@ class EvoRepo:
                 for t in thms
             ]
             self.write(f"data/intake/{lib}/manifest.jsonl", "\n".join(lines) + "\n")
+            self.write(
+                f"data/intake/{lib}/report.json",
+                json.dumps({"library": lib, "gate2_unjudged": [], "bundle_sha256": "a" * 64}),
+            )
             corpora[lib] = {"repo": f"https://github.com/example/{lib}", "commit": commit}
         self.write("Tengoku/All.lean", "\n".join(all_lines) + "\n")
         self.write("schemas/sources.json", json.dumps({"allowed": [], "corpora": corpora}))
@@ -338,7 +344,7 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         self.assertTrue(ec.check_allowed_paths("evolution-promote", "v4.37.1", [], {}, None))
         self.assertTrue(ec.check_allowed_paths("bogus", "v4.37.1", [], {}))
 
-        base_m = {"alpha-lib": ({"A.t1"}, set(), set())}
+        base_m = {"alpha-lib": ec.LibraryManifest({"A.t1": "theorem A.t1 : True"}, {"A.t1": "equal"}, set(), set())}
         self.assertTrue(ec.is_allowed_promote_path("Tengoku/AlphaLib/Mod.lean", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
         self.assertTrue(ec.is_allowed_promote_path("Tengoku/Seed/Basic.lean", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
         self.assertTrue(ec.is_allowed_promote_path("data/evolution/v4.37.1/graduation.json", "v4.37.1", {"alpha-lib"}, {"AlphaLib"}))
@@ -633,8 +639,14 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         self.assertFalse(ok)
 
     def test_check_preservation_validation_errors(self) -> None:
-        base_m = {"alpha-lib": ({"A.t1"}, {"leanprover/lean4:v4.34.0-rc2"}, {"1" * 40})}
-        head_m = {"alpha-lib": ({"A.t1"}, {"leanprover/lean4:v4.37.1"}, {"1" * 40})}
+        base_m = {
+            "alpha-lib": ec.LibraryManifest(
+                {"A.t1": "theorem A.t1 : True"}, {"A.t1": "equal"}, {"leanprover/lean4:v4.34.0-rc2"}, {"1" * 40}
+            )
+        }
+        head_m = {
+            "alpha-lib": ec.LibraryManifest({"A.t1": "theorem A.t1 : True"}, {"A.t1": "equal"}, {"leanprover/lean4:v4.37.1"}, {"1" * 40})
+        }
         _, _, _, errs = ec.check_preservation(base_m, head_m, {}, {}, {"schema": 2})
         self.assertTrue(errs)
         _, _, _, errs = ec.check_preservation(base_m, head_m, {}, {}, {"schema": 1, "libraries": []})
@@ -660,7 +672,7 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
 
         _, _, _, errs = ec.check_preservation(
             base_m,
-            {"alpha-lib": (set(), {"leanprover/lean4:v4.37.1"}, {"2" * 40})},
+            {"alpha-lib": ec.LibraryManifest({}, {}, {"leanprover/lean4:v4.37.1"}, {"2" * 40})},
             {},
             {},
             {
@@ -671,6 +683,21 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
             },
         )
         self.assertTrue(any("0 theorems" in e for e in errs))
+
+        # Hacktron CMO-FD-13: altered statement or invalid Gate 2 `via` MUST NOT count as preserved!
+        altered_head = {
+            "alpha-lib": ec.LibraryManifest({"A.t1": "theorem A.t1 : 1 = 1"}, {"A.t1": "equal"}, {"leanprover/lean4:v4.37.1"}, {"1" * 40})
+        }
+        elig, pres, miss, _ = ec.check_preservation(base_m, altered_head, {}, {}, None)
+        self.assertEqual((elig, pres, miss), (1, 0, {"alpha-lib": ["A.t1"]}))
+
+        bad_via_head = {
+            "alpha-lib": ec.LibraryManifest(
+                {"A.t1": "theorem A.t1 : True"}, {"A.t1": "unverified"}, {"leanprover/lean4:v4.37.1"}, {"1" * 40}
+            )
+        }
+        elig, pres, miss, _ = ec.check_preservation(base_m, bad_via_head, {}, {}, None)
+        self.assertEqual((elig, pres, miss), (1, 0, {"alpha-lib": ["A.t1"]}))
 
 
 class TestEvolutionSeed(unittest.TestCase):
@@ -770,6 +797,8 @@ class TestEvolutionPromote(unittest.TestCase):
                 json.dumps(
                     {
                         "name": t,
+                        "statement": f"theorem {t} : True",
+                        "via": "equal",
                         "library": "alpha-lib",
                         "toolchain": "leanprover/lean4:v4.37.1",
                         "source_url": f"https://github.com/example/alpha-lib/blob/{'1' * 40}/Mod.lean#L1",
@@ -779,6 +808,10 @@ class TestEvolutionPromote(unittest.TestCase):
             )
             + "\n",
         )
+        r.write(
+            "data/intake/alpha-lib/report.json",
+            json.dumps({"library": "alpha-lib", "gate2_unjudged": [], "bundle_sha256": "b" * 64}),
+        )
         if extra_lib_updated:
             new_c = "3" * 40
             r.write(
@@ -786,12 +819,18 @@ class TestEvolutionPromote(unittest.TestCase):
                 json.dumps(
                     {
                         "name": "B.brand_new",
+                        "statement": "theorem B.brand_new : True",
+                        "via": "equal",
                         "library": "beta-lib",
                         "toolchain": "leanprover/lean4:v4.37.1",
                         "source_url": f"https://github.com/example/beta-lib/blob/{new_c}/Mod.lean#L1",
                     }
                 )
                 + "\n",
+            )
+            r.write(
+                "data/intake/beta-lib/report.json",
+                json.dumps({"library": "beta-lib", "gate2_unjudged": [], "bundle_sha256": "c" * 64}),
             )
             r.write(
                 "data/evolution/v4.37.1/upstream-updates.json",
@@ -808,8 +847,9 @@ class TestEvolutionPromote(unittest.TestCase):
                     }
                 ),
             )
-        # Real pre-graduation commit verified by independent-check.yml
+        # Real pre-graduation commit on protected evolution/v4.37.1 verified by independent-check.yml
         checked_commit = r.commit("stage evolution trees")
+        r.git("branch", "-f", "evolution/v4.37.1", checked_commit)
         tg_tree = r.git("rev-parse", f"{checked_commit}:Tengoku").strip()
         in_tree = r.git("rev-parse", f"{checked_commit}:data/intake").strip()
         ic_obj, ic_meta, ic_bytes = _make_ic_report_and_meta(checked_commit)
@@ -1019,6 +1059,8 @@ class TestEvolutionPromote(unittest.TestCase):
             json.dumps(
                 {
                     "name": "AttackerLib.sneaky",
+                    "statement": "theorem AttackerLib.sneaky : True",
+                    "via": "equal",
                     "library": "attacker-lib",
                     "toolchain": "leanprover/lean4:v4.37.1",
                     "source_url": f"https://github.com/example/attacker/blob/{'4' * 40}/Mod.lean#L1",
@@ -1038,6 +1080,58 @@ class TestEvolutionPromote(unittest.TestCase):
         rc_q, out_q = r.gate("queue_targets.py", r.base_sha, head)
         self.assertEqual(rc_q, 1)
         self.assertIn("head-only intake library 'attacker-lib'", out_q)
+
+    def test_promote_blocks_altered_statement_and_direct_lean_tampering_cmo_fd_13(self) -> None:
+        r, _, ic_meta, ic_bytes = self._build_promote_repo(10, drop_count=0)
+        self.addCleanup(r.cleanup)
+        # 1. Replace statement text in manifest while retaining exact theorem name AND mutate Tengoku/AlphaLib/Mod.lean
+        lines = (r.dir / "data/intake/alpha-lib/manifest.jsonl").read_text(encoding="utf-8").splitlines()
+        rec0 = json.loads(lines[0])
+        rec0["statement"] = "theorem A.t0 : 2 + 2 = 4"
+        lines[0] = json.dumps(rec0)
+        r.write("data/intake/alpha-lib/manifest.jsonl", "\n".join(lines) + "\n")
+        r.write("Tengoku/AlphaLib/Mod.lean", "-- Authors: Test\ntheorem ok : 2 + 2 = 4 := rfl\n")
+        tampered_commit = r.commit("alter theorem statement and lean proof")
+        # Even if an independent-check ran on tampered_commit (outside protected evolution/v4.37.1), BOTH
+        # statement preservation AND protected evolution branch binding MUST reject it!
+        tg_tree = r.git("rev-parse", f"{tampered_commit}:Tengoku").strip()
+        in_tree = r.git("rev-parse", f"{tampered_commit}:data/intake").strip()
+        ic_obj_t, ic_meta_t, ic_bytes_t = _make_ic_report_and_meta(tampered_commit)
+        grad = json.loads((r.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
+        grad["tengoku_tree_sha"] = tg_tree
+        grad["data_intake_tree_sha"] = in_tree
+        grad["independent_check"] = ic_obj_t
+        r.write("data/evolution/v4.37.1/graduation.json", json.dumps(grad))
+        head = r.commit("graduate tampered statement")
+        gh_env = r.configure_gh(ic_meta=ic_meta_t, ic_bytes=ic_bytes_t)
+
+        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main"})
+        self.assertEqual(rc, 1)
+        self.assertIn("preservation floor failed: 9/10", out)
+        self.assertIn("differs from protected branch 'evolution/v4.37.1'", out)
+        self.assertIn("is not an ancestor of protected branch 'evolution/v4.37.1'", out)
+
+        # 2. Unjudged Gate 2 report MUST also fail
+        r2, _, _, _ = self._build_promote_repo(10, drop_count=0)
+        self.addCleanup(r2.cleanup)
+        r2.write(
+            "data/intake/alpha-lib/report.json",
+            json.dumps({"library": "alpha-lib", "gate2_unjudged": ["AlphaLib.Mod"], "bundle_sha256": "b" * 64}),
+        )
+        c2 = r2.commit("unjudged gate2")
+        r2.git("branch", "-f", "evolution/v4.37.1", c2)
+        ic_obj2, ic_meta2, ic_bytes2 = _make_ic_report_and_meta(c2)
+        grad2 = json.loads((r2.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
+        grad2["tengoku_tree_sha"] = r2.git("rev-parse", f"{c2}:Tengoku").strip()
+        grad2["data_intake_tree_sha"] = r2.git("rev-parse", f"{c2}:data/intake").strip()
+        grad2["independent_check"] = ic_obj2
+        r2.write("data/evolution/v4.37.1/graduation.json", json.dumps(grad2))
+        h2 = r2.commit("graduate unjudged")
+        rc2, out2 = r2.gate(
+            "evolution_check.py", r2.base_sha, h2, env={**r2.configure_gh(ic_meta=ic_meta2, ic_bytes=ic_bytes2), "PR_BASE_REF": "main"}
+        )
+        self.assertEqual(rc2, 1)
+        self.assertIn("gate2_unjudged must be []", out2)
 
     def test_promote_fail_closed_base_ref_tree_binding_parity_and_credits(self) -> None:
         r, head, ic_meta, ic_bytes = self._build_promote_repo(10, drop_count=0)

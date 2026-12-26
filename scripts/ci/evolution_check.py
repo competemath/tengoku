@@ -42,9 +42,21 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
-from _git import blob, changed_files, fail, pascal, run
+from _git import ROOT, blob, changed_files, fail, pascal, run
+
+VALID_GATE2_VIA = frozenset({"equal", "implies"})
+
+
+class LibraryManifest(NamedTuple):
+    statements: dict[str, str]
+    via: dict[str, str]
+    toolchains: set[str]
+    commits: set[str]
+
+
+EMPTY_MANIFEST = LibraryManifest({}, {}, set(), set())
 
 BUMP_ID_RE = re.compile(r"^v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?$")
 TOOLCHAIN_RE = re.compile(r"^leanprover/lean4:v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?$")
@@ -122,8 +134,8 @@ def check_allowed_paths(
     cls: str,
     bump_id: str,
     files: list[tuple[str, str]],
-    base_manifests: dict[str, tuple[set[str], set[str], set[str]]],
-    head_manifests: dict[str, tuple[set[str], set[str], set[str]]] | None = None,
+    base_manifests: dict[str, LibraryManifest],
+    head_manifests: dict[str, LibraryManifest] | None = None,
 ) -> list[str]:
     """Verify every changed path is inside the strict affirmative allowlist for `cls` (fail-closed)."""
     if not isinstance(base_manifests, dict):
@@ -222,17 +234,18 @@ def _read_json_blob(rev: str, path: str) -> Any:
         fail(f"{path}: invalid UTF-8 JSON ({exc})")
 
 
-def _read_intake_manifests(rev: str) -> dict[str, tuple[set[str], set[str], set[str]]]:
-    """Return `{lib: (theorem_names, toolchains, source_commits)}` from every `data/intake/<lib>/manifest.jsonl` at `rev`."""
+def _read_intake_manifests(rev: str) -> dict[str, LibraryManifest]:
+    """Return `{lib: LibraryManifest(statements, via, toolchains, commits)}` from every `data/intake/<lib>/manifest.jsonl` at `rev`."""
     listing = run("ls-tree", "-r", "--name-only", rev, "data/intake", check=False)
-    out: dict[str, tuple[set[str], set[str], set[str]]] = {}
+    out: dict[str, LibraryManifest] = {}
     for p in listing.splitlines():
         m = re.fullmatch(r"data/intake/([^/]+)/manifest\.jsonl", p.strip())
         if not m:
             continue
         lib = m.group(1)
         raw = blob(rev, p) or b""
-        names: set[str] = set()
+        statements: dict[str, str] = {}
+        via_map: dict[str, str] = {}
         toolchains: set[str] = set()
         commits: set[str] = set()
         for lineno, line in enumerate(raw.decode("utf-8", errors="replace").splitlines(), start=1):
@@ -245,7 +258,15 @@ def _read_intake_manifests(rev: str) -> dict[str, tuple[set[str], set[str], set[
                 fail(f"{p}:{lineno} at {rev[:10]}: malformed JSON ({exc})")
             if not isinstance(rec, dict) or not isinstance(rec.get("name"), str) or not rec["name"]:
                 fail(f"{p}:{lineno} at {rev[:10]}: missing valid theorem 'name'")
-            names.add(rec["name"])
+            stmt = rec.get("statement")
+            if not isinstance(stmt, str) or not stmt.strip():
+                fail(f"{p}:{lineno} at {rev[:10]}: missing valid theorem 'statement'")
+            name = rec["name"]
+            if name in statements and statements[name] != stmt:
+                fail(f"{p}:{lineno} at {rev[:10]}: conflicting duplicate statement for {name!r}")
+            statements[name] = stmt
+            if isinstance(rec.get("via"), str):
+                via_map[name] = rec["via"]
             if isinstance(rec.get("toolchain"), str):
                 toolchains.add(rec["toolchain"])
             src_url = rec.get("source_url")
@@ -253,8 +274,88 @@ def _read_intake_manifests(rev: str) -> dict[str, tuple[set[str], set[str], set[
                 cm = BLOB_COMMIT_RE.search(src_url)
                 if cm:
                     commits.add(cm.group(1))
-        out[lib] = (names, toolchains, commits)
+        out[lib] = LibraryManifest(statements, via_map, toolchains, commits)
     return out
+
+
+def _verify_intake_reports(rev: str, head_manifests: dict[str, LibraryManifest]) -> list[str]:
+    """Verify every head intake library report has `gate2_unjudged == []` and a valid `bundle_sha256`."""
+    errs: list[str] = []
+    listing = run("ls-tree", "-r", "--name-only", rev, "data/intake", check=False)
+    report_paths: dict[str, list[str]] = {}
+    for p in listing.splitlines():
+        p = p.strip()
+        if m := re.fullmatch(r"data/intake/([^/]+)/(?:report\.json|parts/[0-9]{1,5}\.json)", p):
+            report_paths.setdefault(m.group(1), []).append(p)
+    for lib in sorted(head_manifests):
+        paths = report_paths.get(lib, [])
+        if f"data/intake/{lib}/report.json" not in paths:
+            errs.append(f"data/intake/{lib}/report.json: missing Gate 2 provenance report")
+            continue
+        for rp in sorted(paths):
+            raw = blob(rev, rp)
+            if raw is None:
+                errs.append(f"{rp}: unreadable report blob")
+                continue
+            try:
+                doc = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, ValueError) as exc:
+                errs.append(f"{rp}: invalid JSON ({exc})")
+                continue
+            if not isinstance(doc, dict):
+                errs.append(f"{rp}: report must be a JSON object")
+                continue
+            if doc.get("gate2_unjudged") != []:
+                errs.append(f"{rp}: gate2_unjudged must be [] (got {doc.get('gate2_unjudged')!r})")
+            bsha = doc.get("bundle_sha256")
+            if not isinstance(bsha, str) or not SHA256_RE.fullmatch(bsha):
+                errs.append(f"{rp}: missing valid 64-char hex bundle_sha256")
+    return errs
+
+
+def _verify_evolution_branch_binding(
+    head: str,
+    bump_id: str,
+    ic_commit: str,
+    tengoku_tree_sha: str,
+    data_intake_tree_sha: str,
+) -> list[str]:
+    """Bind an `evolution-promote` PR strictly to the protected `evolution/<bump_id>` branch tip.
+
+    Closes Hacktron CMO-FD-13: all upgraded `Tengoku/<Lib>` modules and `data/intake/<lib>` files MUST
+    have landed on protected `evolution/<bump_id>` through `intake_check.py` (SLSA-attested factory
+    bundles + Gate 2 kernel statement entailment). The graduation PR targeting `main` may add only
+    `data/evolution/<bump_id>/*` metadata and cannot alter any Lean module or intake manifest bytes.
+    """
+    evo_branch = f"evolution/{bump_id}"
+    has_origin = bool(run("remote", "get-url", "origin", check=False).strip())
+    if has_origin:
+        evo_ref = f"refs/remotes/origin/{evo_branch}"
+        if not run("rev-parse", "--verify", "-q", f"{evo_ref}^{{commit}}", check=False).strip():
+            run("fetch", "-q", "--no-tags", "--filter=blob:none", "origin", f"+refs/heads/{evo_branch}:{evo_ref}", check=False)
+    else:
+        evo_ref = f"refs/heads/{evo_branch}"
+    evo_sha = run("rev-parse", "--verify", "-q", f"{evo_ref}^{{commit}}", check=False).strip()
+    if not SHA_RE.fullmatch(evo_sha):
+        return [f"protected branch {evo_branch!r} is not resolvable (cannot verify graduation provenance)"]
+
+    errs: list[str] = []
+    if run("rev-parse", "--verify", "-q", f"{evo_sha}:Tengoku", check=False).strip() != tengoku_tree_sha:
+        errs.append(f"PR Tengoku tree differs from protected branch {evo_branch!r} (graduate exact branch tree only)")
+    if run("rev-parse", "--verify", "-q", f"{evo_sha}:data/intake", check=False).strip() != data_intake_tree_sha:
+        errs.append(f"PR data/intake tree differs from protected branch {evo_branch!r} (cannot edit intake bundles in promote PR)")
+    head_records_tree = run("rev-parse", "--verify", "-q", f"{head}:data/trusted", check=False).strip()
+    evo_records_tree = run("rev-parse", "--verify", "-q", f"{evo_sha}:data/trusted", check=False).strip()
+    if evo_records_tree != head_records_tree:
+        errs.append(f"PR data/trusted tree differs from protected branch {evo_branch!r}")
+    for rel in INDEPENDENT_CHECK_BOUND_FILES:
+        if blob(evo_sha, rel) != blob(head, rel):
+            errs.append(f"PR {rel} differs from protected branch {evo_branch!r}")
+    if SHA_RE.fullmatch(ic_commit):
+        anc = subprocess.run(["git", "merge-base", "--is-ancestor", ic_commit, evo_sha], cwd=ROOT, capture_output=True, check=False)
+        if anc.returncode != 0:
+            errs.append(f"independent_check commit {ic_commit[:10]} is not an ancestor of protected branch {evo_branch!r}")
+    return errs
 
 
 def _read_sources_commits(rev: str) -> dict[str, str]:
@@ -624,13 +725,17 @@ def _fetch_pr_reviews() -> list[dict[str, Any]] | None:
 
 
 def check_preservation(
-    base_manifests: dict[str, tuple[set[str], set[str], set[str]]],
-    head_manifests: dict[str, tuple[set[str], set[str], set[str]]],
+    base_manifests: dict[str, LibraryManifest],
+    head_manifests: dict[str, LibraryManifest],
     base_sources: dict[str, str],
     head_sources: dict[str, str],
     upstream_updates: dict[str, Any] | None,
 ) -> tuple[int, int, dict[str, list[str]], list[str]]:
-    """Compute exact integer `(eligible, preserved, missing_by_lib, errors)` across all intake libraries."""
+    """Compute exact integer `(eligible, preserved, missing_by_lib, errors)` across all intake libraries.
+
+    A theorem counts as preserved ONLY when its exact `name` AND `statement` match `base` AND `head`
+    carries a valid Gate 2 verdict (`via` in `{'equal', 'implies'}`), closing Hacktron CMO-FD-13.
+    """
     errs: list[str] = []
     excluded: set[str] = set()
 
@@ -662,10 +767,10 @@ def check_preservation(
                         errs.append(f"upstream-updates.json[{lib}]: reason must be 10..300 chars")
                         continue
                     # Verify old_commit matches base and new_commit matches head (prevent fake exclusions)
-                    base_known = set(base_manifests.get(lib, (set(), set(), set()))[2])
+                    base_known = set(base_manifests.get(lib, EMPTY_MANIFEST).commits)
                     if lib in base_sources:
                         base_known.add(base_sources[lib])
-                    head_known = set(head_manifests.get(lib, (set(), set(), set()))[2])
+                    head_known = set(head_manifests.get(lib, EMPTY_MANIFEST).commits)
                     if lib in head_sources:
                         head_known.add(head_sources[lib])
                     if old_c not in base_known:
@@ -674,7 +779,7 @@ def check_preservation(
                     if new_c not in head_known:
                         errs.append(f"upstream-updates.json[{lib}]: new_commit {new_c[:10]} does not match head tree")
                         continue
-                    if not head_manifests.get(lib, (set(), set(), set()))[0]:
+                    if not head_manifests.get(lib, EMPTY_MANIFEST).statements:
                         errs.append(f"upstream-updates.json[{lib}]: library has 0 theorems at head (cannot exclude deleted library)")
                         continue
                     excluded.add(lib)
@@ -685,12 +790,17 @@ def check_preservation(
     for lib in sorted(base_manifests):
         if lib in excluded:
             continue
-        base_names = base_manifests[lib][0]
-        head_names = head_manifests.get(lib, (set(), set(), set()))[0]
-        eligible += len(base_names)
-        kept = base_names & head_names
-        preserved += len(kept)
-        miss = sorted(base_names - head_names)
+        base_m = base_manifests[lib]
+        head_m = head_manifests.get(lib, EMPTY_MANIFEST)
+        eligible += len(base_m.statements)
+        miss: list[str] = []
+        for name, base_stmt in sorted(base_m.statements.items()):
+            head_stmt = head_m.statements.get(name)
+            head_via = head_m.via.get(name, "")
+            if head_stmt is not None and head_stmt == base_stmt and head_via in VALID_GATE2_VIA:
+                preserved += 1
+            else:
+                miss.append(name)
         if miss:
             missing_by_lib[lib] = miss
     return eligible, preserved, missing_by_lib, errs
@@ -728,7 +838,7 @@ def check_seed(base: str, head: str, bump_id: str, files: list[tuple[str, str]])
 
     # Verify baseline_intake_counts matches base's real data/intake/*/manifest.jsonl byte-for-byte in count
     base_manifests = _read_intake_manifests(base)
-    expected_counts = {lib: len(v[0]) for lib, v in base_manifests.items()}
+    expected_counts = {lib: len(v.statements) for lib, v in base_manifests.items()}
     recorded_counts = seed.get("baseline_intake_counts")
     if recorded_counts != expected_counts:
         errs.append(
@@ -806,16 +916,19 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
             f"{grad_path}.independent_check",
         )
     )
+    ic_commit_str = str(grad["independent_check"].get("commit") or "") if isinstance(grad.get("independent_check"), dict) else ""
+    errs.extend(_verify_evolution_branch_binding(head, bump_id, ic_commit_str, actual_tengoku_tree, actual_intake_tree))
 
     base_manifests = _read_intake_manifests(base)
     head_manifests = _read_intake_manifests(head)
 
     # Strict affirmative path allowlist bound to real intake-library namespaces only
     errs.extend(check_allowed_paths("evolution-promote", bump_id, files, base_manifests=base_manifests, head_manifests=head_manifests))
+    errs.extend(_verify_intake_reports(head, head_manifests))
 
     # Every intake manifest at head must be compiled on target_toolchain
-    for lib, (_, tcs, _) in sorted(head_manifests.items()):
-        bad_tcs = sorted(t for t in tcs if t != target_tc)
+    for lib, manifest in sorted(head_manifests.items()):
+        bad_tcs = sorted(t for t in manifest.toolchains if t != target_tc)
         if bad_tcs:
             errs.append(f"data/intake/{lib}/manifest.jsonl: records carry toolchain {bad_tcs}, expected {target_tc}")
 
