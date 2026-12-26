@@ -16,7 +16,7 @@ import re
 import sys
 from collections import Counter
 
-from _git import added_lines, blob, changed_files, deregistered, fail, match, module_stem, removed_lines
+from _git import added_lines, blob, changed_files, deregistered, fail, match, module_stem, pascal, removed_lines
 
 EXEMPT = ["scripts/*", ".github/*", "schemas/*", "*.py", "*.sh", "*.toml", "*.yml", "*.yaml", "*.json", "README.md"]
 # "README.md" is the ROOT file only (the pattern has no wildcard): the project's front page is prose, and a rewrite of the paragraph that explains the
@@ -35,6 +35,17 @@ raze = "--raze" in sys.argv  # a removal of intake modules: the credit lines of 
 roots = (
     "--roots" in sys.argv
 )  # a roots PR renames declarations: a manifest record whose provenance is untouched (everything but name and statement) has lost no credit
+evolution_seed = "--evolution-seed" in sys.argv  # seeds an evolution/* branch: swaps Tengoku/Seed and clears prior-toolchain intake bundles
+evolution_promote = (
+    "--evolution-promote" in sys.argv
+)  # graduates evolution/* -> main: swaps Tengoku/Seed and updates re-bumped intake modules/manifests
+evo_deleted_intake_libs: set[str] = set()
+evo_deleted_intake_ns: set[str] = set()
+if evolution_seed:
+    for st0, p0 in changed_files(base, head):
+        if st0 == "D" and (m0 := re.fullmatch(r"data/intake/([^/]+)/manifest\.jsonl", p0)):
+            evo_deleted_intake_libs.add(m0.group(1))
+    evo_deleted_intake_ns = {pascal(lib) for lib in evo_deleted_intake_libs}
 razed_files: set[str] = set()
 if raze:
     razed_files = {p for st, p in changed_files(base, head) if st == "D" and re.fullmatch(r"Tengoku/.+\.lean", p)}
@@ -132,6 +143,13 @@ for st, p in changed_files(base, head):
         continue
     if raze and st == "D" and (p in razed_files or re.fullmatch(r"data/intake/[^/]+/.+", p)):
         continue  # a deleted module, or the data of a whole library that is razed
+    if (evolution_seed or evolution_promote) and (p.startswith("Tengoku/Seed/") or p == "SEED.md"):
+        continue  # Mathlib upstream seed refresh (Tengoku/Seed and SEED.md)
+    if evolution_seed and st == "D":
+        if (m_in := re.fullmatch(r"data/intake/([^/]+)/.+", p)) and m_in.group(1) in evo_deleted_intake_libs:
+            continue
+        if (m_ns := re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p)) and m_ns.group(1) in evo_deleted_intake_ns:
+            continue  # only intake bundles cleared by evolution-seed (backed by a deleted manifest) are exempt; evolution-promote keeps strict credit checks everywhere else
     rx = CREDIT_MD if p.endswith(".md") else CREDIT
     kept = moved_lines(p) if st == "D" else set()
     # A docstring that gets a line added at its end (the isnad tagger's `@isnad1 ...`) loses its ` -/` on the line that carried it; if that line carries a marker (an ordinary "credit" in

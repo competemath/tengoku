@@ -116,6 +116,11 @@ ADVICE: dict[str, tuple[str, str, str]] = {
         "under a heading that names that commit and with the file's text as it is there; a corpus pinned to anything but a full commit id fails",
         "add what the message names in this PR (docs/openchain/licence-compliance.md); `python3 scripts/check_notices.py --upstream` checks the whole tree",
     ),
+    "evolution": (
+        "low",
+        "protected Evolution Space invariants: `evolution-seed` targets only `evolution/v4.XX.Y` with exact baseline counts and full tool parity proof; `evolution-promote` targets `main` with >= 99.99% intake theorem preservation (excluding verified upstream-updated libraries), zero-sorry independent check, and full tool parity proof unless explicitly overridden by `@mikaelbashir14096545`",
+        "fix the missing theorems, parity proof, or metadata named below, or have `@mikaelbashir14096545` approve `data/evolution/<id>/override.json` with `evolution-override: <id>`",
+    ),
 }
 
 

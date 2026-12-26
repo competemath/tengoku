@@ -11,6 +11,7 @@ import re
 import sys
 
 from _git import changed_files, fail, gh_output, pascal, run, tier_of
+from evolution_check import detect_evolution_class
 from raze_check import is_raze
 from restructure_check import is_restructure
 from roots_check import is_roots
@@ -45,6 +46,16 @@ def tier(p: str) -> str:
     return tier_of(p)
 
 
+# An EVOLUTION PR seeds a protected `evolution/v4.XX.Y` branch (`evolution-seed`, NEVER targeting `main`) or
+# graduates a verified evolution branch onto `main` (`evolution-promote`, enforcing >= 99.99% intake theorem
+# preservation unless explicitly overridden by @mikaelbashir14096545). Checked before raze/restructure because
+# evolution-seed clears prior-toolchain intake bundles on the evolution branch.
+evo_cls, evo_id = detect_evolution_class(files)
+if evo_cls is not None:
+    print(f"class={evo_cls} ({len(files)} files, bump {evo_id})")
+    gh_output("class", evo_cls)
+    gh_output("files", " ".join(p for _, p in files))
+    sys.exit(0)
 # A RAZE PR takes modules of an intake library out of the tree (scripts/ci/raze_check.py judges it: the removal and nothing else, dependencies included). It is the only class
 # that removes content, so it is asked first, and it comes from any author: its marker data/raze/<id>.json is under data/, which no content-lane line of CODEOWNERS covers, so a
 # code owner has to review it.

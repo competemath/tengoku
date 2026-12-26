@@ -29,7 +29,23 @@ export TMPDIR="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
 REPO="${TENGOKU_REPO:-competemath/tengoku}"          # where `put` publishes
 SRC="${TENGOKU_CACHE_SOURCE:-$REPO}"                  # where `get`/`latest` read (a sandbox reads the library's caches)
 TOPUPS="${TENGOKU_TOPUPS:-0}"                         # 1 = follow top-ups (the small per-merge difference from the nightly base); 0 = nightly base only
-TOPUP_RELEASE="cache-topups"                          # one rolling release holding topup-<commit>.tar.zst + .json
+# Branch-isolated cache channel for protected `evolution/*` branches so evolution caches NEVER overwrite or prune `main` caches.
+_evo_ref="${TENGOKU_BRANCH_REF:-}"
+_evo_ref="${_evo_ref#refs/heads/}"
+if [[ "$_evo_ref" =~ ^evolution/(v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?)$ ]]; then
+  CACHE_CHANNEL="evo-${BASH_REMATCH[1]}"
+else
+  CACHE_CHANNEL="${TENGOKU_CACHE_CHANNEL:-}"
+fi
+if [[ -n "$CACHE_CHANNEL" ]]; then
+  CACHE_PREFIX="cache-${CACHE_CHANNEL}-"
+  POINTER_RELEASE="cache-latest-${CACHE_CHANNEL}"
+  TOPUP_RELEASE="cache-topups-${CACHE_CHANNEL}"
+else
+  CACHE_PREFIX="cache-"
+  POINTER_RELEASE="cache-latest"
+  TOPUP_RELEASE="cache-topups"
+fi
 HTTPS_ONLY=(--proto '=https' --tlsv1.2)                 # every download: https only, TLS 1.2 or newer
 cmd="${1:-}"
 
@@ -50,7 +66,7 @@ api() {  # GET a GitHub API path, anonymously or with whatever token exists
 pointer() {
   need curl
   local j  # downloaded as data, then read: nothing downloaded is piped into an interpreter
-  j="$(curl "${HTTPS_ONLY[@]}" -fsSL "https://github.com/$SRC/releases/download/cache-latest/cache-latest.json" 2>/dev/null || true)"
+  j="$(curl "${HTTPS_ONLY[@]}" -fsSL "https://github.com/$SRC/releases/download/$POINTER_RELEASE/cache-latest.json" 2>/dev/null || true)"
   python3 -c '
 import json, sys
 try: d = json.loads(sys.argv[1]); print(d["published_at"], "1", d["tag"], d["commit"])
@@ -60,7 +76,7 @@ except Exception: pass' "$j" 2>/dev/null || true
 # Every asset of a cache release must carry a build-provenance attestation from
 # this repository's build workflow (docs/tengoku-security-plan.md §6). With gh
 # present the check is enforced; without it a warning is printed for now.
-pointer_json_of() { local repo="$1"; need curl; curl "${HTTPS_ONLY[@]}" -fsSL "https://github.com/$repo/releases/download/cache-latest/cache-latest.json?t=$(date +%s)" 2>/dev/null || true; }
+pointer_json_of() { local repo="$1"; need curl; curl "${HTTPS_ONLY[@]}" -fsSL "https://github.com/$repo/releases/download/$POINTER_RELEASE/cache-latest.json?t=$(date +%s)" 2>/dev/null || true; }
 pointer_json() { pointer_json_of "$SRC"; }        # what consumers follow
 # Whatever WRITES the pointer (put, topup-promote, topup-gc) must read the pointer of the repository it
 # writes to. They used to read the consumers' source: in a sandbox that seeds from the library that is
@@ -123,18 +139,24 @@ list_caches() {
     out="$(api "repos/$repo/releases?per_page=100&page=$page")"
     printf '%s' "$out" | python3 -c '
 import json, re, sys
+kept_mode = sys.argv[1]
+prefix = sys.argv[2]
 for r in json.load(sys.stdin):
     tag = r.get("tag_name", "")
-    if not tag.startswith("cache-"): continue
+    if not tag.startswith(prefix): continue
+    if prefix == "cache-" and tag.startswith("cache-evo-"): continue
+    # Evolution cache tags strictly follow `<prefix>YYYYMMDDTHHMMZ` or `<prefix><40-hex-sha>` so e.g. v4.37.1 never matches v4.37.1-rc*
+    if prefix != "cache-" and not re.fullmatch(re.escape(prefix) + r"(?:[0-9]{8}T[0-9]{4}Z|[0-9a-f]{40})", tag): continue
     body = r.get("body") or ""
     m = re.search(r"^commit=([0-9a-f]{40})", body, re.M)
-    commit = m.group(1) if m else (tag[6:] if re.fullmatch(r"cache-[0-9a-f]{40}", tag) else "")
+    commit = m.group(1) if m else (tag[6:] if prefix == "cache-" and re.fullmatch(r"cache-[0-9a-f]{40}", tag) else "")
     # GitHub sets created_at to the COMMIT date, so two caches of one
     # commit tie; order by publish time, and a timestamp tag beats a sha tag.
     when = r.get("published_at") or r.get("created_at")
-    row = [when, "1" if re.fullmatch(r"cache-[0-9]{8}T[0-9]{4}Z", tag) else "0", tag, commit]
-    if sys.argv[1] == "kept": row.append("kept" if re.search(r"^kept-for=\S", body, re.M) else "-")
-    if commit: print(*row)' "$kept"
+    stamped = "1" if re.fullmatch(re.escape(prefix) + r"[0-9]{8}T[0-9]{4}Z", tag) else "0"
+    row = [when, stamped, tag, commit]
+    if kept_mode == "kept": row.append("kept" if re.search(r"^kept-for=\S", body, re.M) else "-")
+    if commit: print(*row)' "$kept" "$CACHE_PREFIX"
     grep -q '"tag_name"' <<< "$out" || break
     page=$((page + 1))
     [ "$page" -le 10 ] || break
@@ -241,7 +263,7 @@ case "$cmd" in
     dir="${2:?usage: cache.sh publish <dir>}"
     sha="$(cat "$dir/commit")"
     stamp="${TENGOKU_CACHE_STAMP:-$(date -u +%Y%m%dT%H%MZ)}"
-    tag="cache-$stamp"
+    tag="${CACHE_PREFIX}${stamp}"
     tmp="$dir"
     if gh release view "$tag" -R "$REPO" >/dev/null 2>&1; then
       gh release delete "$tag" -R "$REPO" --yes --cleanup-tag
@@ -276,8 +298,8 @@ p = sys.argv[1]; d = json.load(open(p)); d["topup"] = json.loads(sys.argv[2]); j
 PY
       echo "kept the promoted top-up for $kc on the new base"
     fi
-    gh release view cache-latest -R "$REPO" >/dev/null 2>&1 || gh release create cache-latest -R "$REPO" --title "newest cache (pointer)" --notes "cache-latest.json names the newest cache release. Updated by every publish." >/dev/null
-    gh release upload cache-latest "$tmp/cache-latest.json" -R "$REPO" --clobber >/dev/null && echo "pointer cache-latest.json → $tag"
+    gh release view "$POINTER_RELEASE" -R "$REPO" >/dev/null 2>&1 || gh release create "$POINTER_RELEASE" -R "$REPO" --title "newest cache (pointer: $POINTER_RELEASE)" --notes "cache-latest.json names the newest cache release. Updated by every publish." >/dev/null
+    gh release upload "$POINTER_RELEASE" "$tmp/cache-latest.json" -R "$REPO" --clobber >/dev/null && echo "pointer $POINTER_RELEASE/cache-latest.json → $tag"
     prune_caches
     ;;
   prune)
@@ -388,7 +410,7 @@ p["topup"] = {"commit": m["tip"], "asset": f"topup-{m['tip']}.tar.zst", "sha256"
 json.dump(p, open(sys.argv[1], "w"))
 PY
     cp "$tmp/pointer.json" "$tmp/cache-latest.json"
-    gh release upload cache-latest "$tmp/cache-latest.json" -R "$REPO" --clobber >/dev/null && echo "pointer → base $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tag"])' "$tmp/pointer.json") + top-up $sha"
+    gh release upload "$POINTER_RELEASE" "$tmp/cache-latest.json" -R "$REPO" --clobber >/dev/null && echo "pointer → base $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tag"])' "$tmp/pointer.json") + top-up $sha"
     rm -rf "$tmp"
     ;;
   topup-gc)        # retract top-ups that never reached main, and ones a newer top-up has replaced (2 h grace)

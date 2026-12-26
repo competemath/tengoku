@@ -32,6 +32,7 @@ from _git import (
     run,
     unplaced,
 )
+from evolution_check import _read_intake_manifests, check_allowed_paths, detect_evolution_class
 from restructure_check import is_restructure
 from roots_check import added_reports
 from studied_check import is_studied
@@ -43,6 +44,23 @@ if is_restructure(
     base, head
 ):  # the move of the seed (scripts/restructure.py): the PR gate recomputed it; the cache build compiles it, not the queue
     print("restructure group: nothing for the queue to build or regenerate", file=sys.stderr)
+    sys.exit(0)
+# Evolution-seed and evolution-promote: enforce the exact same strict intake-namespace affirmative allowlist as
+# `evolution_check.py` (with real base/head manifests so no unrelated namespace or trusted/schema file can enter),
+# and emit the concrete Lean build target so the merge queue ACTUALLY compiles and axiom-checks every evolution PR
+# (`Tengoku.Seed` for seed on `evolution/*`; `Tengoku.All` for promote on `main`, seeded from the SLSA-attested
+# evolution cache by `queue-gate.yml`). Under `--regenerate`, no tier/studied files may be touched so there is nothing
+# for `scripts/generate.py` to regenerate.
+_evo_files = changed_files(base, head)
+_evo_cls, _evo_id = detect_evolution_class(_evo_files)
+if _evo_cls is not None and _evo_id is not None:
+    _base_manifests = _read_intake_manifests(base)
+    _head_manifests = _read_intake_manifests(head) if _evo_cls == "evolution-promote" else None
+    _evo_bad = check_allowed_paths(_evo_cls, _evo_id, _evo_files, base_manifests=_base_manifests, head_manifests=_head_manifests)
+    if _evo_bad:
+        fail(f"{_evo_cls} ({_evo_id}) touches disallowed paths:\n  " + "\n  ".join(_evo_bad[:10]))
+    if not regenerate:
+        print("Tengoku.All" if _evo_cls == "evolution-promote" else "Tengoku.Seed")
     sys.exit(0)
 # tags written into existing modules (scripts/ci/tag_check.py): the queue builds exactly those modules; they are no records and no derived files
 if is_tag(base, head):

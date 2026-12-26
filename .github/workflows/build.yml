@@ -54,6 +54,7 @@ jobs:
     env:
       TENGOKU_REPO: ${{ github.repository }}     # publish here
       TENGOKU_CACHE_SOURCE: competemath/tengoku  # seed from the library (a sandbox has no caches of its own)
+      TENGOKU_BRANCH_REF: ${{ github.ref }}      # isolates evolution/* caches from main's cache-latest
     outputs:
       complete: ${{ steps.build.outputs.complete }}
       stale: ${{ steps.guard.outputs.stale }}
@@ -171,13 +172,14 @@ jobs:
       # from main's tip: GitHub treats it as a workflow change and the job token can never hold
       # `workflows`. A long build during which a workflow PR merged would fail at publish, so
       # the run re-launches itself on the tip instead (the saved build makes that a short run).
-      - name: Did a workflow file land on main during this build?
+      - name: Did a workflow file land on this branch during this build?
         if: steps.build.outputs.complete == 'true'
         id: guard
         run: |
-          git fetch -q origin main
-          if git diff --quiet "$GITHUB_SHA" origin/main -- .github/workflows; then echo "stale=false" >> "$GITHUB_OUTPUT"
-          else echo "stale=true" >> "$GITHUB_OUTPUT"; echo "::warning::.github/workflows changed on main since $GITHUB_SHA; publishing from a run on the tip instead"; fi
+          branch="${GITHUB_REF_NAME:-main}"
+          git fetch -q origin "$branch"
+          if git diff --quiet "$GITHUB_SHA" "origin/$branch" -- .github/workflows; then echo "stale=false" >> "$GITHUB_OUTPUT"
+          else echo "stale=true" >> "$GITHUB_OUTPUT"; echo "::warning::.github/workflows changed on $branch since $GITHUB_SHA; publishing from a run on the tip instead"; fi
 
       - name: Pack the cache (no network needed, no token)
         if: steps.build.outputs.complete == 'true' && steps.guard.outputs.stale != 'true'
@@ -223,6 +225,7 @@ jobs:
       attestations: write
     env:
       TENGOKU_REPO: ${{ github.repository }}
+      TENGOKU_BRANCH_REF: ${{ github.ref }}
     outputs:
       published: ${{ steps.publish.outputs.tag != '' }}
     steps:
@@ -237,7 +240,7 @@ jobs:
         run: |
           test "$(cat cache-out/commit)" = "$GITHUB_SHA"
           scripts/cache.sh publish cache-out | tee put.log
-          tag="$(grep -oE 'published cache-[0-9A-Z]+' put.log | awk '{print $2}')"
+          tag="$(grep -oE 'published cache-[A-Za-z0-9._-]+' put.log | awk '{print $2}')"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       # Every part gets a build-provenance attestation; scripts/cache.sh get refuses parts without one.
       - name: Attest the cache parts
@@ -317,7 +320,7 @@ jobs:
   # refreshes itself the next time it starts. Nightly only, never on push.
   notify:
     needs: publish
-    if: needs.publish.outputs.published == 'true' && github.repository == 'competemath/tengoku'
+    if: needs.publish.outputs.published == 'true' && github.repository == 'competemath/tengoku' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:

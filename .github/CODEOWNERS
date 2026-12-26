@@ -56,6 +56,7 @@
 /tools/isnad/            @mikaelbashir14096545
 /tools/splitcheck/bookkeeper/ @mikaelbashir14096545
 /tools/splitcheck/tests/ @mikaelbashir14096545
+/data/evolution/         @mikaelbashir14096545
 /.clusterfuzzlite/       @mikaelbashir14096545
 /schemas/allowed-options.json @mikaelbashir14096545
 /.pre-commit-config.yaml @mikaelbashir14096545

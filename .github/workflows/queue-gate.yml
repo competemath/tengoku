@@ -22,6 +22,7 @@ env:
   TENGOKU_REPO: ${{ github.repository }}
   TENGOKU_VERIFY: require   # the published caches and deltas carry build attestations; an unattested or tampered one is refused
   TENGOKU_TOPUPS: "0"       # the nightly base only; what merged since comes back as deltas (scripts/lake_cache.py restore)
+  TENGOKU_BRANCH_REF: ${{ github.event.merge_group.base_ref || github.ref }}
   LAKE_ARTIFACT_CACHE: "true"
   LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/cache
 defaults:
@@ -124,6 +125,14 @@ jobs:
           # downloads in about 5 minutes, so each try gets 12; the worst case is 36 minutes and two short pauses, inside the job's timeout.
           # Each try stages the download in a temp directory of its own (cache.sh puts it under RUNNER_TEMP and deletes it only when the try succeeds), which a failed try's
           # step removes: the partial files of a reset or killed download are several GB and the disk is the tight resource here.
+          # For an evolution-promote merge group targeting main, seed from the SLSA-attested evolution/<bump_id> cache
+          # (built on the new toolchain) so the merge queue builds and axiom-checks `Tengoku.All` on the new toolchain.
+          evo_grad="$(grep -E '^data/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?/graduation\.json$' changed.txt | head -n 1 || true)"
+          if [ -n "$evo_grad" ]; then
+            evo_id="$(echo "$evo_grad" | cut -d/ -f3)"
+            export TENGOKU_BRANCH_REF="evolution/$evo_id"
+            echo "evolution-promote group ($evo_id): seeding from SLSA-attested cache channel $TENGOKU_BRANCH_REF"
+          fi
           seeded=0
           for try in 1 2 3; do
             try_tmp="${RUNNER_TEMP:-/tmp}/seed-try-$try"; mkdir -p "$try_tmp"
