@@ -201,6 +201,20 @@ if args[:2] == ["run", "download"]:
     sys.exit(1)
 if args[:2] == ["attestation", "verify"]:
     tar_path = Path(args[2])
+    rest = args[3:]
+    def _opt(flag):
+        return rest[rest.index(flag) + 1] if flag in rest and rest.index(flag) + 1 < len(rest) else None
+    valid_wfs = {
+        "competemath/emissary-archangel/.github/workflows/bump-library.yml",
+        "competemath/emissary-archangel/.github/workflows/bump-sharded.yml",
+    }
+    if (
+        _opt("--repo") != "competemath/emissary-archangel"
+        or _opt("--source-ref") != "refs/heads/main"
+        or _opt("--signer-workflow") not in valid_wfs
+    ):
+        sys.stderr.write(f"missing or invalid provenance constraints: {rest}\\n")
+        sys.exit(1)
     digest = hashlib.sha256(tar_path.read_bytes()).hexdigest()
     allowed = set(cfg.get("attested_tars", []))
     if digest in allowed:
@@ -216,16 +230,21 @@ sys.exit(1)
 class EvoRepo:
     def __init__(self, libs: dict[str, tuple[str, list[str]]]):
         self.dir = Path(tempfile.mkdtemp(prefix="tg-evo-test-"))
+        self.origin_dir = Path(tempfile.mkdtemp(prefix="tg-evo-origin-"))
         self.gh_dir = Path(tempfile.mkdtemp(prefix="tg-fake-gh-"))
         gh_bin = self.gh_dir / "gh"
         gh_bin.write_text(FAKE_GH_SCRIPT, encoding="utf-8")
         gh_bin.chmod(gh_bin.stat().st_mode | stat.S_IXUSR)
+        subprocess.run(["git", "init", "-q", "--bare", str(self.origin_dir)], check=True)
         shutil.copytree(TREE / "schemas", self.dir / "schemas")
         self.git("init", "-q", "-b", "main")
+        self.git("remote", "add", "origin", str(self.origin_dir))
         self.git("config", "user.email", "t@t")
         self.git("config", "user.name", "t")
         self.write("lean-toolchain", "leanprover/lean4:v4.34.0-rc2\n")
         self.write("lakefile.toml", 'name = "tengoku"\n')
+        self.write("lake-manifest.json", '{"version": "1.1.0", "packages": []}\n')
+        self.write("data/trusted/demo.jsonl", '{"name": "Demo.seed", "library": "demo"}\n')
         self.write("Tengoku.lean", "import Tengoku.Seed.Basic\n")
         self.write("Tengoku/Seed/Basic.lean", "theorem seed_ok : True := trivial\n")
         self.write("Tengoku/Core/Helper.lean", "-- Authors: Core Team\ntheorem core_ok : True := trivial\n")
@@ -263,7 +282,11 @@ class EvoRepo:
 
     def cleanup(self) -> None:
         shutil.rmtree(self.dir, ignore_errors=True)
+        shutil.rmtree(self.origin_dir, ignore_errors=True)
         shutil.rmtree(self.gh_dir, ignore_errors=True)
+
+    def push_evolution_branch(self, bump_id: str, commit: str) -> None:
+        self.git("push", "-q", "-f", "origin", f"{commit}:refs/heads/evolution/{bump_id}")
 
     def git(self, *a: str) -> str:
         return subprocess.run(["git", *a], cwd=self.dir, capture_output=True, text=True, check=True).stdout
@@ -745,11 +768,143 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         elig, pres, miss, _ = ec.check_preservation(base_m, bad_via_head, {}, {}, None)
         self.assertEqual((elig, pres, miss), (1, 0, {"alpha-lib": ["A.t1"]}))
 
-        # Verify _verify_tar_attestation canonical mode (isnad-stripped) and fail-closed on non-zero
-        with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 0, stdout="ok", stderr="")):
-            self.assertTrue(ec._verify_tar_attestation({"Tengoku/A.lean": b"theorem ok : True := trivial\n"}, canonical=True))
+        # Verify _verify_tar_attestation enforces exact --repo / --signer-workflow / --source-ref flags AND canonicalizes isnad tags
+        seen_cmds: list[list[str]] = []
+        seen_tar_lean: list[bytes] = []
+
+        def inspect_att(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
+            seen_cmds.append(cmd)
+            import tarfile
+
+            with tarfile.open(cmd[3], "r") as tf:
+                f = tf.extractfile("Tengoku/A.lean")
+                assert f is not None
+                seen_tar_lean.append(f.read())
+            return subprocess.CompletedProcess(cmd, 0, stdout="ok", stderr="")
+
+        tagged_lean = b"/--\n@isnad1 id=lt.1h1v.s4.e631271cce5e from=translated src=- shape=35bd48ee vocab=4aa3b9a0\n-/\ntheorem ok : True := trivial\n"
+        with mock.patch.object(ec.subprocess, "run", side_effect=inspect_att):
+            self.assertTrue(ec._verify_tar_attestation({"Tengoku/A.lean": tagged_lean}, canonical=True))
+        self.assertEqual(seen_cmds[0][:3], ["gh", "attestation", "verify"])
+        self.assertIn("--repo", seen_cmds[0])
+        self.assertEqual(seen_cmds[0][seen_cmds[0].index("--repo") + 1], ec.FACTORY_REPO)
+        self.assertEqual(seen_cmds[0][seen_cmds[0].index("--source-ref") + 1], "refs/heads/main")
+        self.assertEqual(seen_cmds[0][seen_cmds[0].index("--signer-workflow") + 1], ec.FACTORY_INTAKE_WORKFLOWS[0])
+        self.assertNotIn(b"@isnad1", seen_tar_lean[0])
         with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 1, stdout="", stderr="no att")):
             self.assertFalse(ec._verify_tar_attestation({"Tengoku/A.lean": b"theorem ok : True := trivial\n"}, canonical=False))
+
+    def test_branch_binding_isolated_defenses(self) -> None:
+        tg = "1" * 40
+        ins = "2" * 40
+        tr = "3" * 40
+        evo = "a" * 40
+        head = "b" * 40
+        ic = "c" * 40
+
+        # 1. Missing origin remote MUST fail closed (never fall back to local branch)
+        with mock.patch.object(ec, "run", return_value=""):
+            errs = ec._verify_evolution_branch_binding(head, "v4.37.1", ic, tg, ins)
+            self.assertTrue(any("no 'origin' remote" in e for e in errs))
+
+        # 2. Failed live fetch of origin/evolution/<id> MUST fail closed (never use stale cached ref)
+        with (
+            mock.patch.object(ec, "run", side_effect=lambda *a, **_k: "https://example.invalid/repo" if a[0] == "remote" else ""),
+            mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["git"], 1, stdout="", stderr="net err")),
+        ):
+            errs = ec._verify_evolution_branch_binding(head, "v4.37.1", ic, tg, ins)
+            self.assertTrue(any("failed to fetch protected branch" in e for e in errs))
+
+        def mk_git(
+            *,
+            evo_trusted: str = tr,
+            head_trusted: str = tr,
+            evo_tg: str = tg,
+            evo_in: str = ins,
+        ):
+            def _run(*a: str, **_k: object) -> str:
+                if a[0] == "remote":
+                    return "https://example.invalid/repo"
+                arg = a[-1]
+                if arg.endswith("^{commit}"):
+                    return evo
+                if arg == f"{evo}:Tengoku":
+                    return evo_tg
+                if arg == f"{evo}:data/intake":
+                    return evo_in
+                if arg == f"{evo}:data/trusted":
+                    return evo_trusted
+                if arg == f"{head}:data/trusted":
+                    return head_trusted
+                return ""
+
+            return _run
+
+        def mk_sub(*, anc_rc: int = 0):
+            def _sub(cmd: list[str], **_k: object) -> subprocess.CompletedProcess[str]:
+                if cmd[:2] == ["git", "fetch"]:
+                    return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+                if cmd[:2] == ["git", "merge-base"]:
+                    return subprocess.CompletedProcess(cmd, anc_rc, stdout="", stderr="")
+                return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="")
+
+            return _sub
+
+        # 3. Clean matching live origin/evolution/v4.37.1 passes
+        with (
+            mock.patch.object(ec, "run", side_effect=mk_git()),
+            mock.patch.object(ec.subprocess, "run", side_effect=mk_sub(anc_rc=0)),
+            mock.patch.object(ec, "blob", side_effect=lambda ref, rel: b"x" if rel in ec.REQUIRED_BOUND_FILES else None),
+        ):
+            self.assertEqual(ec._verify_evolution_branch_binding(head, "v4.37.1", ic, tg, ins), [])
+
+        # 4. Differing data/trusted tree ONLY fails closed; missing data/trusted on BOTH sides ALSO fails closed!
+        for et, ht in (("9" * 40, tr), ("", "")):
+            with (
+                mock.patch.object(ec, "run", side_effect=mk_git(evo_trusted=et, head_trusted=ht)),
+                mock.patch.object(ec.subprocess, "run", side_effect=mk_sub(anc_rc=0)),
+                mock.patch.object(ec, "blob", side_effect=lambda ref, rel: b"x" if rel in ec.REQUIRED_BOUND_FILES else None),
+            ):
+                errs = ec._verify_evolution_branch_binding(head, "v4.37.1", ic, tg, ins)
+                self.assertEqual(len(errs), 1)
+                self.assertIn("data/trusted tree differs", errs[0])
+
+        # 5. Differing required bound file (lakefile.toml) ONLY fails closed; missing on BOTH sides ALSO fails closed!
+        for evo_lf, head_lf in ((b"old", b"new"), (None, None)):
+            with (
+                mock.patch.object(ec, "run", side_effect=mk_git()),
+                mock.patch.object(ec.subprocess, "run", side_effect=mk_sub(anc_rc=0)),
+                mock.patch.object(
+                    ec,
+                    "blob",
+                    side_effect=lambda ref, rel, e=evo_lf, h=head_lf: (
+                        (e if ref == evo else h) if rel == "lakefile.toml" else (b"x" if rel in ec.REQUIRED_BOUND_FILES else None)
+                    ),
+                ),
+            ):
+                errs = ec._verify_evolution_branch_binding(head, "v4.37.1", ic, tg, ins)
+                self.assertEqual(len(errs), 1)
+                self.assertIn("PR lakefile.toml differs", errs[0])
+
+        # 6. Invalid ic_commit SHA ONLY fails closed (never silently skipped!)
+        with (
+            mock.patch.object(ec, "run", side_effect=mk_git()),
+            mock.patch.object(ec.subprocess, "run", side_effect=mk_sub(anc_rc=0)),
+            mock.patch.object(ec, "blob", side_effect=lambda ref, rel: b"x" if rel in ec.REQUIRED_BOUND_FILES else None),
+        ):
+            errs = ec._verify_evolution_branch_binding(head, "v4.37.1", "not-a-sha", tg, ins)
+            self.assertEqual(len(errs), 1)
+            self.assertIn("not a valid SHA", errs[0])
+
+        # 7. Non-ancestor ic_commit ONLY fails closed
+        with (
+            mock.patch.object(ec, "run", side_effect=mk_git()),
+            mock.patch.object(ec.subprocess, "run", side_effect=mk_sub(anc_rc=1)),
+            mock.patch.object(ec, "blob", side_effect=lambda ref, rel: b"x" if rel in ec.REQUIRED_BOUND_FILES else None),
+        ):
+            errs = ec._verify_evolution_branch_binding(head, "v4.37.1", ic, tg, ins)
+            self.assertEqual(len(errs), 1)
+            self.assertIn("not an ancestor", errs[0])
 
 
 class TestEvolutionSeed(unittest.TestCase):
@@ -903,9 +1058,9 @@ class TestEvolutionPromote(unittest.TestCase):
                     }
                 ),
             )
-        # Real pre-graduation commit on protected evolution/v4.37.1 verified by independent-check.yml
+        # Real pre-graduation commit on protected origin/evolution/v4.37.1 verified by independent-check.yml
         checked_commit = r.commit("stage evolution trees")
-        r.git("branch", "-f", "evolution/v4.37.1", checked_commit)
+        r.push_evolution_branch("v4.37.1", checked_commit)
         attested_tars = [r.bundle_tar_sha256(checked_commit, lib) for lib in sorted(libs)]
         tg_tree = r.git("rev-parse", f"{checked_commit}:Tengoku").strip()
         in_tree = r.git("rev-parse", f"{checked_commit}:data/intake").strip()
@@ -1144,13 +1299,12 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertIn("head-only intake library 'attacker-lib'", out_q)
 
     def test_promote_blocks_altered_statement_and_direct_lean_tampering_cmo_fd_13(self) -> None:
+        # 1. Isolated SLSA provenance defense: Lean-only tamper ON protected origin/evolution/v4.37.1 with identical manifest!
         r, _, _, _, orig_tars = self._build_promote_repo(10, drop_count=0)
         self.addCleanup(r.cleanup)
-        # 1. Even if manifest statement text is UNCHANGED and evolution/v4.37.1 + independent-check point at
-        #    a tampered Lean module, SLSA provenance verification MUST reject the unattested Lean edit!
         r.write("Tengoku/AlphaLib/Mod.lean", "-- Authors: Test\ntheorem ok : 2 + 2 = 4 := rfl\n")
         c_lean = r.commit("tamper lean module keeping manifest identical")
-        r.git("branch", "-f", "evolution/v4.37.1", c_lean)
+        r.push_evolution_branch("v4.37.1", c_lean)
         ic_obj_l, ic_meta_l, ic_bytes_l = _make_ic_report_and_meta(c_lean)
         grad_l = json.loads((r.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
         grad_l["tengoku_tree_sha"] = r.git("rev-parse", f"{c_lean}:Tengoku").strip()
@@ -1166,9 +1320,10 @@ class TestEvolutionPromote(unittest.TestCase):
         )
         self.assertEqual(rc_l, 1)
         self.assertIn("failed SLSA provenance verification", out_l)
+        self.assertNotIn("differs from protected branch", out_l)
 
-        # 2. Replace statement text in manifest while retaining exact theorem name -> preservation drops & SLSA fails!
-        r2, _, _, _, orig_tars2 = self._build_promote_repo(10, drop_count=0)
+        # 2. Isolated statement-preservation defense: statement-only change ON origin/evolution/v4.37.1 with attested tar!
+        r2, _, _, _, _ = self._build_promote_repo(10, drop_count=0)
         self.addCleanup(r2.cleanup)
         lines = (r2.dir / "data/intake/alpha-lib/manifest.jsonl").read_text(encoding="utf-8").splitlines()
         rec0 = json.loads(lines[0])
@@ -1176,6 +1331,8 @@ class TestEvolutionPromote(unittest.TestCase):
         lines[0] = json.dumps(rec0)
         r2.write("data/intake/alpha-lib/manifest.jsonl", "\n".join(lines) + "\n")
         c_stmt = r2.commit("alter theorem statement keeping name")
+        r2.push_evolution_branch("v4.37.1", c_stmt)
+        tars_stmt = [r2.bundle_tar_sha256(c_stmt, "alpha-lib")]
         ic_obj_s, ic_meta_s, ic_bytes_s = _make_ic_report_and_meta(c_stmt)
         grad_s = json.loads((r2.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
         grad_s["tengoku_tree_sha"] = r2.git("rev-parse", f"{c_stmt}:Tengoku").strip()
@@ -1187,14 +1344,14 @@ class TestEvolutionPromote(unittest.TestCase):
             "evolution_check.py",
             r2.base_sha,
             h_stmt,
-            env={**r2.configure_gh(ic_meta=ic_meta_s, ic_bytes=ic_bytes_s, attested_tars=orig_tars2), "PR_BASE_REF": "main"},
+            env={**r2.configure_gh(ic_meta=ic_meta_s, ic_bytes=ic_bytes_s, attested_tars=tars_stmt), "PR_BASE_REF": "main"},
         )
         self.assertEqual(rc_s, 1)
         self.assertIn("preservation floor failed: 9/10", out_s)
-        self.assertIn("failed SLSA provenance verification", out_s)
-        self.assertIn("differs from protected branch 'evolution/v4.37.1'", out_s)
+        self.assertNotIn("failed SLSA provenance", out_s)
+        self.assertNotIn("differs from protected branch", out_s)
 
-        # 3. Unjudged Gate 2 report MUST also fail
+        # 3. Isolated Gate 2 report defense: unjudged report ON origin/evolution/v4.37.1 with attested tar!
         r3, _, _, _, _ = self._build_promote_repo(10, drop_count=0)
         self.addCleanup(r3.cleanup)
         r3.write(
@@ -1202,7 +1359,7 @@ class TestEvolutionPromote(unittest.TestCase):
             json.dumps({"library": "alpha-lib", "gate2_unjudged": ["AlphaLib.Mod"], "bundle_sha256": "b" * 64}),
         )
         c3 = r3.commit("unjudged gate2")
-        r3.git("branch", "-f", "evolution/v4.37.1", c3)
+        r3.push_evolution_branch("v4.37.1", c3)
         tars3 = [r3.bundle_tar_sha256(c3, "alpha-lib")]
         ic_obj3, ic_meta3, ic_bytes3 = _make_ic_report_and_meta(c3)
         grad3 = json.loads((r3.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
@@ -1317,7 +1474,7 @@ class TestEvolutionPromote(unittest.TestCase):
                 },
                 str(Path(td) / "p2.tar"),
             )
-        r.git("branch", "-f", "evolution/v4.37.1", c2)
+        r.push_evolution_branch("v4.37.1", c2)
         ic_obj, ic_meta, ic_bytes = _make_ic_report_and_meta(c2)
         r.write(
             "data/evolution/v4.37.1/graduation.json",
@@ -1343,7 +1500,7 @@ class TestEvolutionPromote(unittest.TestCase):
         # Unattested post-part edit to Mod2.lean MUST be rejected!
         r.write("Tengoku/AlphaLib/Mod2.lean", "-- Authors: Test\ntheorem ok2 : 1 = 1 := rfl\n")
         c3 = r.commit("unattested post-part edit")
-        r.git("branch", "-f", "evolution/v4.37.1", c3)
+        r.push_evolution_branch("v4.37.1", c3)
         ic_obj3, ic_meta3, ic_bytes3 = _make_ic_report_and_meta(c3)
         grad3 = json.loads((r.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
         grad3["tengoku_tree_sha"] = r.git("rev-parse", f"{c3}:Tengoku").strip()

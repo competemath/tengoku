@@ -507,38 +507,51 @@ def _verify_evolution_branch_binding(
     tengoku_tree_sha: str,
     data_intake_tree_sha: str,
 ) -> list[str]:
-    """Bind an `evolution-promote` PR strictly to the protected `evolution/<bump_id>` branch tip.
+    """Bind an `evolution-promote` PR strictly to the live protected `origin/evolution/<bump_id>` branch tip.
 
     Closes Hacktron CMO-FD-13: all upgraded `Tengoku/<Lib>` modules and `data/intake/<lib>` files MUST
     have landed on protected `evolution/<bump_id>` through `intake_check.py` (SLSA-attested factory
-    bundles + Gate 2 kernel statement entailment). The graduation PR targeting `main` may add only
-    `data/evolution/<bump_id>/*` metadata and cannot alter any Lean module or intake manifest bytes.
+    bundles + Gate 2 kernel statement entailment). Always refreshes `origin/evolution/<bump_id>` live
+    and fails closed on missing remote, failed fetch, missing trees/files, or invalid/non-ancestor commit.
     """
     evo_branch = f"evolution/{bump_id}"
     has_origin = bool(run("remote", "get-url", "origin", check=False).strip())
-    if has_origin:
-        evo_ref = f"refs/remotes/origin/{evo_branch}"
-        if not run("rev-parse", "--verify", "-q", f"{evo_ref}^{{commit}}", check=False).strip():
-            run("fetch", "-q", "--no-tags", "--filter=blob:none", "origin", f"+refs/heads/{evo_branch}:{evo_ref}", check=False)
-    else:
-        evo_ref = f"refs/heads/{evo_branch}"
+    if not has_origin:
+        return [f"no 'origin' remote: cannot verify protected branch {evo_branch!r}"]
+    evo_ref = f"refs/remotes/origin/{evo_branch}"
+    fetched = subprocess.run(
+        ["git", "fetch", "-q", "--no-tags", "--filter=blob:none", "origin", f"+refs/heads/{evo_branch}:{evo_ref}"],
+        cwd=ROOT,
+        capture_output=True,
+        check=False,
+    )
+    if fetched.returncode != 0:
+        return [f"failed to fetch protected branch {evo_branch!r} from origin (cannot verify graduation provenance)"]
     evo_sha = run("rev-parse", "--verify", "-q", f"{evo_ref}^{{commit}}", check=False).strip()
     if not SHA_RE.fullmatch(evo_sha):
         return [f"protected branch {evo_branch!r} is not resolvable (cannot verify graduation provenance)"]
 
     errs: list[str] = []
-    if run("rev-parse", "--verify", "-q", f"{evo_sha}:Tengoku", check=False).strip() != tengoku_tree_sha:
+    evo_tg_tree = run("rev-parse", "--verify", "-q", f"{evo_sha}:Tengoku", check=False).strip()
+    if not SHA_RE.fullmatch(evo_tg_tree) or evo_tg_tree != tengoku_tree_sha:
         errs.append(f"PR Tengoku tree differs from protected branch {evo_branch!r} (graduate exact branch tree only)")
-    if run("rev-parse", "--verify", "-q", f"{evo_sha}:data/intake", check=False).strip() != data_intake_tree_sha:
+    evo_in_tree = run("rev-parse", "--verify", "-q", f"{evo_sha}:data/intake", check=False).strip()
+    if not SHA_RE.fullmatch(evo_in_tree) or evo_in_tree != data_intake_tree_sha:
         errs.append(f"PR data/intake tree differs from protected branch {evo_branch!r} (cannot edit intake bundles in promote PR)")
     head_records_tree = run("rev-parse", "--verify", "-q", f"{head}:data/trusted", check=False).strip()
     evo_records_tree = run("rev-parse", "--verify", "-q", f"{evo_sha}:data/trusted", check=False).strip()
-    if evo_records_tree != head_records_tree:
+    if not SHA_RE.fullmatch(evo_records_tree) or evo_records_tree != head_records_tree:
         errs.append(f"PR data/trusted tree differs from protected branch {evo_branch!r}")
-    for rel in INDEPENDENT_CHECK_BOUND_FILES:
+    for rel in REQUIRED_BOUND_FILES:
+        evo_blob = blob(evo_sha, rel)
+        if evo_blob is None or evo_blob != blob(head, rel):
+            errs.append(f"PR {rel} differs from protected branch {evo_branch!r}")
+    for rel in OPTIONAL_BOUND_FILES:
         if blob(evo_sha, rel) != blob(head, rel):
             errs.append(f"PR {rel} differs from protected branch {evo_branch!r}")
-    if SHA_RE.fullmatch(ic_commit):
+    if not SHA_RE.fullmatch(ic_commit):
+        errs.append("independent_check commit is not a valid SHA (cannot bind to protected branch)")
+    else:
         anc = subprocess.run(["git", "merge-base", "--is-ancestor", ic_commit, evo_sha], cwd=ROOT, capture_output=True, check=False)
         if anc.returncode != 0:
             errs.append(f"independent_check commit {ic_commit[:10]} is not an ancestor of protected branch {evo_branch!r}")
@@ -658,13 +671,14 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_too
     return errs
 
 
-INDEPENDENT_CHECK_BOUND_FILES = (
+REQUIRED_BOUND_FILES = (
     "lean-toolchain",
-    "lakefile.lean",
     "lakefile.toml",
     "lake-manifest.json",
     "Tengoku.lean",
 )
+OPTIONAL_BOUND_FILES = ("lakefile.lean",)
+INDEPENDENT_CHECK_BOUND_FILES = REQUIRED_BOUND_FILES + OPTIONAL_BOUND_FILES
 
 
 def _verify_independent_check(
@@ -820,12 +834,16 @@ def _verify_independent_check(
         errs.append(f"{ctx}: checked commit data/intake tree ({checked_in_tree[:10]}) != PR data/intake tree ({data_intake_tree_sha[:10]})")
     head_records_tree = run("rev-parse", "--verify", "-q", f"{head}:data/trusted", check=False).strip()
     checked_records_tree = run("rev-parse", "--verify", "-q", f"{ic_commit}:data/trusted", check=False).strip()
-    if checked_records_tree != head_records_tree:
+    if not SHA_RE.fullmatch(checked_records_tree) or checked_records_tree != head_records_tree:
         errs.append(f"{ctx}: checked commit data/trusted tree differs from PR head")
     checked_tc = (blob(ic_commit, "lean-toolchain") or b"").decode("utf-8", errors="replace").strip()
     if checked_tc != target_toolchain:
         errs.append(f"{ctx}: checked commit lean-toolchain ({checked_tc!r}) != {target_toolchain!r}")
-    for rel in INDEPENDENT_CHECK_BOUND_FILES:
+    for rel in REQUIRED_BOUND_FILES:
+        ic_blob = blob(ic_commit, rel)
+        if ic_blob is None or ic_blob != blob(head, rel):
+            errs.append(f"{ctx}: checked commit {rel} differs from PR head")
+    for rel in OPTIONAL_BOUND_FILES:
         if blob(ic_commit, rel) != blob(head, rel):
             errs.append(f"{ctx}: checked commit {rel} differs from PR head")
     return errs
