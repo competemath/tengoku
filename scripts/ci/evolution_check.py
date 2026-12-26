@@ -40,7 +40,6 @@ import os
 import re
 import subprocess
 import sys
-from pathlib import Path
 from typing import Any
 
 from _git import blob, changed_files, fail, pascal, run
@@ -198,9 +197,7 @@ def _read_sources_commits(rev: str) -> dict[str, str]:
     if not isinstance(corpora, dict):
         return {}
     return {
-        k: str(v["commit"])
-        for k, v in corpora.items()
-        if isinstance(k, str) and isinstance(v, dict) and isinstance(v.get("commit"), str)
+        k: str(v["commit"]) for k, v in corpora.items() if isinstance(k, str) and isinstance(v, dict) and isinstance(v.get("commit"), str)
     }
 
 
@@ -235,7 +232,7 @@ def verify_override_review(reviews: list[dict[str, Any]], approver: str, head_sh
         if not m:
             continue
         state = r.get("state")
-        who = str(((r.get("user") or {}).get("login") or "")).lower()
+        who = str((r.get("user") or {}).get("login") or "").lower()
         cid = str(r.get("commit_id") or "")
         if state != "APPROVED":
             problems.append(f"override review by {who or '?'} has state {state!r}, not APPROVED")
@@ -348,9 +345,7 @@ def check_preservation(
 def check_seed(base: str, head: str, bump_id: str, files: list[tuple[str, str]]) -> None:
     base_ref = os.environ.get("PR_BASE_REF", "").strip()
     if base_ref != f"evolution/{bump_id}":
-        fail(
-            f"evolution-seed for {bump_id} may ONLY target branch 'evolution/{bump_id}' (got base ref {base_ref!r}; NEVER main)"
-        )
+        fail(f"evolution-seed for {bump_id} may ONLY target branch 'evolution/{bump_id}' (got base ref {base_ref!r}; NEVER main)")
 
     seed_path = f"data/evolution/{bump_id}/seed.json"
     seed = _read_json_blob(head, seed_path)
@@ -445,13 +440,9 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
     actual_tengoku_tree = run("rev-parse", f"{head}:Tengoku", check=False).strip()
     actual_intake_tree = run("rev-parse", f"{head}:data/intake", check=False).strip()
     if grad.get("tengoku_tree_sha") != actual_tengoku_tree:
-        errs.append(
-            f"{grad_path}.tengoku_tree_sha ({grad.get('tengoku_tree_sha')!r}) != actual {actual_tengoku_tree!r}"
-        )
+        errs.append(f"{grad_path}.tengoku_tree_sha ({grad.get('tengoku_tree_sha')!r}) != actual {actual_tengoku_tree!r}")
     if actual_intake_tree and grad.get("data_intake_tree_sha") != actual_intake_tree:
-        errs.append(
-            f"{grad_path}.data_intake_tree_sha ({grad.get('data_intake_tree_sha')!r}) != actual {actual_intake_tree!r}"
-        )
+        errs.append(f"{grad_path}.data_intake_tree_sha ({grad.get('data_intake_tree_sha')!r}) != actual {actual_intake_tree!r}")
 
     errs.extend(_validate_parity_proof(grad.get("feature_parity_proof"), str(target_tc or ""), f"{grad_path}.feature_parity_proof"))
 
@@ -527,14 +518,10 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
                 if not _is_int(floor_bps) or not (0 <= floor_bps <= 9998):
                     errs.append(f"{override_path}.approved_floor_bps: must be integer in 0..9998")
                 elif preserved * 10000 < eligible * floor_bps:
-                    errs.append(
-                        f"preservation {preserved}/{eligible} falls below even approved_floor_bps={floor_bps}"
-                    )
+                    errs.append(f"preservation {preserved}/{eligible} falls below even approved_floor_bps={floor_bps}")
                 max_miss = ov.get("max_missing_theorems")
                 if not _is_int(max_miss) or max_miss < missing_total:
-                    errs.append(
-                        f"{override_path}.max_missing_theorems ({max_miss!r}) < actual missing ({missing_total})"
-                    )
+                    errs.append(f"{override_path}.max_missing_theorems ({max_miss!r}) < actual missing ({missing_total})")
                 reason = ov.get("reason")
                 if not isinstance(reason, str) or len(reason.strip()) < MIN_REASON_CHARS or len(reason) > 500:
                     errs.append(f"{override_path}.reason: must be {MIN_REASON_CHARS}..500 chars")

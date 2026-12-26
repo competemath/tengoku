@@ -36,7 +36,9 @@ roots = (
     "--roots" in sys.argv
 )  # a roots PR renames declarations: a manifest record whose provenance is untouched (everything but name and statement) has lost no credit
 evolution_seed = "--evolution-seed" in sys.argv  # seeds an evolution/* branch: swaps Tengoku/Seed and clears prior-toolchain intake bundles
-evolution_promote = "--evolution-promote" in sys.argv  # graduates evolution/* -> main: swaps Tengoku/Seed and updates re-bumped intake modules/manifests
+evolution_promote = (
+    "--evolution-promote" in sys.argv
+)  # graduates evolution/* -> main: swaps Tengoku/Seed and updates re-bumped intake modules/manifests
 razed_files: set[str] = set()
 if raze:
     razed_files = {p for st, p in changed_files(base, head) if st == "D" and re.fullmatch(r"Tengoku/.+\.lean", p)}
@@ -138,11 +140,7 @@ for st, p in changed_files(base, head):
         p.startswith("Tengoku/Seed/")
         or p in ("SEED.md", "LICENSE-THIRD-PARTY.md", "NOTICE")
         or re.fullmatch(r"data/intake/[^/]+/.+", p)
-        or (
-            re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p)
-            and p not in ("Tengoku/All.lean",)
-            and not p.startswith("Tengoku/Native/")
-        )
+        or (re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p) and p not in ("Tengoku/All.lean",) and not p.startswith("Tengoku/Native/"))
     ):
         continue  # evolution-seed clears prior-toolchain intake bundles on evolution/*; evolution-promote replaces them with 99.99%-verified re-bumped modules (data/trusted/ stays strictly protected)
     rx = CREDIT_MD if p.endswith(".md") else CREDIT
