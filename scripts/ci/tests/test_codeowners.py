@@ -77,6 +77,7 @@ def is_ci_file(path: str) -> bool:
         or path.startswith("tools/vacuity/")
         or path.startswith("tools/isnad/")
         or path.startswith("tools/splitcheck/bookkeeper/")
+        or path.startswith("data/evolution/")
         or path.startswith(".clusterfuzzlite/")
         or path in CONFIG
         or bool(TEST_DIRS & set(parts[:-1]))
@@ -144,6 +145,8 @@ class OwnerOnly(unittest.TestCase):
             "x/conftest.py",
             "y/thing_test.py",
             "tools/vacuity/run.py",
+            "data/evolution/v4.37.1/override.json",
+            "data/evolution/v4.37.1/seed.json",
             "scripts/ci/tests/new.py",
             ".github/workflows/new.yml",
         ):

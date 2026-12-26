@@ -22,6 +22,7 @@ env:
   TENGOKU_REPO: ${{ github.repository }}
   TENGOKU_VERIFY: require   # the published caches and deltas carry build attestations; an unattested or tampered one is refused
   TENGOKU_TOPUPS: "0"       # the nightly base only; what merged since comes back as deltas (scripts/lake_cache.py restore)
+  TENGOKU_BRANCH_REF: ${{ github.event.merge_group.base_ref || github.ref }}
   LAKE_ARTIFACT_CACHE: "true"
   LAKE_CACHE_DIR: ${{ github.workspace }}/.lake/cache
 defaults:

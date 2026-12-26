@@ -13,7 +13,7 @@ name: pr-gate
 # Runs on the PR and again on the merge group: a required check must report on both.
 on:
   pull_request_target:
-    branches: [main]   # a PR into any other branch is not judged here and never reaches main
+    branches: [main, "evolution/**"]   # main and protected evolution/* branches run main's exact gates
     types: [opened, synchronize, reopened, edited]
   merge_group:
 permissions: {}
@@ -72,9 +72,9 @@ jobs:
       - name: Label the PR with its class
         env: { GH_TOKEN: "${{ github.token }}", CLASS: "${{ needs.classify.outputs.class }}", PR: "${{ github.event.pull_request.number }}" }
         run: |
-          case "$CLASS" in content|tombstone|tooling|docs|promotion|derived|intake|extend|scope-fix|restructure|tag|raze|roots|studied) ;; *) echo "::error::not a class name"; exit 1 ;; esac
+          case "$CLASS" in content|tombstone|tooling|docs|promotion|derived|intake|extend|scope-fix|restructure|tag|raze|roots|studied|evolution-seed|evolution-promote) ;; *) echo "::error::not a class name"; exit 1 ;; esac
           # one class label at a time: a PR whose class changes (docs, then content) loses the old one
-          old=$(gh pr view "$PR" -R "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name' | grep -xE 'content|tombstone|tooling|docs|promotion|derived|intake|extend|scope-fix|restructure|tag|raze|roots|studied' | grep -vxF "$CLASS" | paste -sd, - || true)
+          old=$(gh pr view "$PR" -R "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name' | grep -xE 'content|tombstone|tooling|docs|promotion|derived|intake|extend|scope-fix|restructure|tag|raze|roots|studied|evolution-seed|evolution-promote' | grep -vxF "$CLASS" | paste -sd, - || true)
           args=(--add-label "$CLASS"); [ -n "$old" ] && args+=(--remove-label "$old")
           gh pr edit "$PR" -R "$GITHUB_REPOSITORY" "${args[@]}" || echo "::warning::could not label the PR '$CLASS' (scripts/ci/labels.sh creates the class labels)"
 
@@ -113,7 +113,7 @@ jobs:
         id: fetch
         run: git fetch -q --no-tags --filter=blob:none origin "+$PR_REF:refs/remotes/origin/pr-head" && git cat-file -e "$HEAD^{commit}"
       - name: credits
-        run: python3 scripts/ci/credits.py "$BASE" "$HEAD" ${{ needs.classify.outputs.class == 'promotion' && '--promotion' || '' }} ${{ needs.classify.outputs.class == 'restructure' && '--restructure' || '' }} ${{ needs.classify.outputs.class == 'raze' && '--raze' || '' }} ${{ needs.classify.outputs.class == 'roots' && '--roots' || '' }}
+        run: python3 scripts/ci/credits.py "$BASE" "$HEAD" ${{ needs.classify.outputs.class == 'promotion' && '--promotion' || '' }} ${{ needs.classify.outputs.class == 'restructure' && '--restructure' || '' }} ${{ needs.classify.outputs.class == 'raze' && '--raze' || '' }} ${{ needs.classify.outputs.class == 'roots' && '--roots' || '' }} ${{ needs.classify.outputs.class == 'evolution-seed' && '--evolution-seed' || '' }} ${{ needs.classify.outputs.class == 'evolution-promote' && '--evolution-promote' || '' }}
       # The upstream authors' licence notices stay in step with what ships (scripts/ci/notices_check.py): a registration or an intake
       # library brings its licence, its copyright row and any upstream NOTICE file in the same PR. It reads nothing unless the PR changes
       # the registry, the notices or an intake manifest, and fails only on a gap the PR introduces. A step of this job rather than a job of
@@ -394,6 +394,35 @@ jobs:
       - name: restructure checks
         run: python3 scripts/ci/restructure_check.py "$BASE" "$HEAD"
 
+  # Evolution Space gate (scripts/ci/evolution_check.py): `evolution-seed` targets only `evolution/v4.XX.Y` with
+  # recomputed baseline theorem counts and full tool parity proof; `evolution-promote` targets `main` with exact
+  # >= 99.99% intake theorem preservation (excluding verified upstream-updated libraries), zero-sorry independent check,
+  # and full tool parity proof unless explicitly overridden by @mikaelbashir14096545. Read-only, base scripts only.
+  evolution:
+    needs: classify
+    if: github.event_name == 'pull_request_target' && (needs.classify.outputs.class == 'evolution-seed' || needs.classify.outputs.class == 'evolution-promote')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: read, pull-requests: read }
+    steps:
+      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2
+        with: { egress-policy: audit }
+      - name: The base commit (the checks are main's)
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY"
+          git fetch -q --no-tags --filter=blob:none origin "+$SCRIPTS:refs/remotes/origin/scripts" "$BASE"
+          git checkout -q --detach origin/scripts
+      - name: The PR's commits, as data (the checks are main's)
+        run: git fetch -q --no-tags --filter=blob:none origin "+$PR_REF:refs/remotes/origin/pr-head" && git cat-file -e "$HEAD^{commit}"
+      - name: evolution checks
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          PR_BASE_REF: "${{ github.event.pull_request.base.ref }}"
+          PR_NUMBER: "${{ github.event.pull_request.number }}"
+          HEAD_SHA: "${{ env.HEAD }}"
+        run: python3 scripts/ci/evolution_check.py "$BASE" "$HEAD"
+
   secrets:
     needs: classify
     runs-on: ubuntu-latest
@@ -598,12 +627,25 @@ jobs:
           [ -n "$pr" ] || { echo "::error::cannot tell which PR this queue entry is: $GROUP"; exit 1; }
           scripts/ci/studied_approval.sh "$pr"
       - name: The records, the move of the seed, or a raze, against everything merged ahead of them
-        if: github.event_name == 'merge_group' && contains(fromJSON('["content","tombstone","promotion","restructure","raze","roots","studied"]'), steps.c.outputs.class)
-        env: { CLASS: "${{ steps.c.outputs.class }}", TENGOKU_INTAKE_LINT: "${{ vars.TENGOKU_INTAKE_LINT || 'strict' }}" }
+        if: github.event_name == 'merge_group' && contains(fromJSON('["content","tombstone","promotion","restructure","raze","roots","studied","evolution-seed","evolution-promote"]'), steps.c.outputs.class)
+        env:
+          CLASS: "${{ steps.c.outputs.class }}"
+          TENGOKU_INTAKE_LINT: "${{ vars.TENGOKU_INTAKE_LINT || 'strict' }}"
+          GH_TOKEN: "${{ github.token }}"
+          GROUP: "${{ github.event.merge_group.head_ref }}"
+          BASE_REF_FULL: "${{ github.event.merge_group.base_ref }}"
+          HEAD_SHA: "${{ env.HEAD }}"
         run: |
           # The move of the seed (docs/pr-classes.md, section 5) depends on everything merged ahead of it: a library that arrived meanwhile has
           # headers the script must rewrite. It is recomputed on the entry's base.
           if [ "$CLASS" = restructure ]; then python3 scripts/ci/restructure_check.py "$BASE" "$HEAD"; exit 0; fi
+          # Evolution Space seed or graduation (scripts/ci/evolution_check.py) re-verified against everything merged ahead of it.
+          if [ "$CLASS" = evolution-seed ] || [ "$CLASS" = evolution-promote ]; then
+            if [ ! -f scripts/ci/evolution_check.py ]; then echo "evolution_check.py is introduced by this group: base has no copy yet"; exit 0; fi
+            pr="$(sed -n 's#^refs/heads/gh-readonly-queue/[^/]*/pr-\([0-9]\{1,\}\)-.*#\1#p' <<<"$GROUP")"
+            PR_BASE_REF="${BASE_REF_FULL#refs/heads/}" PR_NUMBER="$pr" python3 scripts/ci/evolution_check.py "$BASE" "$HEAD"
+            exit 0
+          fi
           # A raze (docs/pr-classes.md, section 8) is checked again on the entry's base: a part of the library that merged meanwhile may import a module it razes.
           if [ "$CLASS" = raze ]; then python3 scripts/ci/raze_check.py "$BASE" "$HEAD"; exit 0; fi
           # A roots PR (section 11) is recomputed on the entry's base: a library part that merged meanwhile has root names the PR's reports do not list.
@@ -616,7 +658,7 @@ jobs:
           python3 scripts/ci/lint_banked.py "$BASE" "$HEAD"
 
   pr-gate:
-    needs: [classify, data-rules, credits, dco, secrets, workflows, depends, vacuity, goals, intake, studied, studied-approval, scope-fix, tag, raze, roots, restructure, imports, sorry-advisory, queue-recheck]
+    needs: [classify, data-rules, credits, dco, secrets, workflows, depends, vacuity, goals, intake, studied, studied-approval, scope-fix, tag, raze, roots, restructure, evolution, imports, sorry-advisory, queue-recheck]
     # `!cancelled()`, not `always()`: a run that a newer run has cancelled (the PR was pushed to or edited again: CodeRabbit rewrites the description after its review, which is an
     # `edited` event) would still run this job, and its failure stays on the commit as the latest `pr-gate` after the newer run has passed: the PR is blocked for nothing
     if: ${{ !cancelled() }}

@@ -32,6 +32,7 @@ from _git import (
     run,
     unplaced,
 )
+from evolution_check import detect_evolution_class
 from restructure_check import is_restructure
 from roots_check import added_reports
 from studied_check import is_studied
@@ -43,6 +44,13 @@ if is_restructure(
     base, head
 ):  # the move of the seed (scripts/restructure.py): the PR gate recomputed it; the cache build compiles it, not the queue
     print("restructure group: nothing for the queue to build or regenerate", file=sys.stderr)
+    sys.exit(0)
+# Evolution-seed and evolution-promote change the toolchain and whole seed/tree: `build.yml` compiles and attests the
+# evolution cache (and `independent-check` / `splitcheck` verifies every declaration before graduation), not a single
+# incremental merge-queue runner.
+_evo_cls, _evo_id = detect_evolution_class(changed_files(base, head))
+if _evo_cls is not None:
+    print(f"{_evo_cls} group ({_evo_id}): full-tree build handled by build.yml and evolution_check.py", file=sys.stderr)
     sys.exit(0)
 # tags written into existing modules (scripts/ci/tag_check.py): the queue builds exactly those modules; they are no records and no derived files
 if is_tag(base, head):

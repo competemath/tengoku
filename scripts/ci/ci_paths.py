@@ -13,7 +13,7 @@ import ast
 import posixpath
 import re
 
-DIRECT_PREFIXES = ("scripts/ci/", ".github/workflows/", "schemas/")
+DIRECT_PREFIXES = ("scripts/ci/", ".github/workflows/", "schemas/", "data/evolution/")
 # data the gates read to decide what they accept (allowed-options.json, command-keywords.json, the toolchain they check a bundle against): editing one changes a gate as surely as editing a script
 DIRECT_FILES = {".github/CODEOWNERS", "lean-toolchain", "lakefile.toml", "lake-manifest.json"}
 DIRECT_PATTERNS = (re.compile(r"^tools/[^/]+\.lean$"),)  # tools/CommandKeywords.lean: what cmdkw_check compares against

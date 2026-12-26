@@ -278,6 +278,10 @@ def rangeLines (mods : List Name) (names : List Name) : CoreM (Array String) := 
 section Waypoints
 open Lean.Meta
 
+/-- Constant name of `letFun`, referenced by name so Lean versions that deprecate or remove `letFun`
+still compile cleanly while recognizing `letFun` applications inside proof terms. -/
+private def letFunName : Name := `letFun
+
 /-- The proof with every binder that nothing uses removed, again and again (a `have` whose variable is never used, then the `have` that only that one used, ...): the same reduction
 as tools/closure/closure.py of Tenro, so padding a proof with lemmas it does not apply changes nothing that is read from it. The three ways Lean writes a `have`: `letE`, a beta
 redex `(fun x => b) a`, and `letFun a (fun x => b)`. -/
@@ -292,7 +296,7 @@ partial def reduceUnused (e : Expr) : Expr :=
       let b' := reduceUnused b
       if b'.hasLooseBVar 0 then .app (.lam n t b' bi) (reduceUnused a) else b'.lowerLooseBVars 1 1
     | _ =>
-      if e.isAppOfArity ``letFun 4 then
+      if e.isAppOfArity letFunName 4 then
         match e.appArg! with
         | .lam n t b bi =>
           let b' := reduceUnused b
@@ -344,7 +348,7 @@ partial def collectHaves (e : Expr) : MetaM (Array Expr) := do
       let bs ← withLocalDecl n bi t fun x => collectHaves (b.instantiate1 x)
       return here ++ vs ++ bs
     | _ =>
-      if e.isAppOfArity ``letFun 4 then
+      if e.isAppOfArity letFunName 4 then
         match e.appArg! with
         | .lam n t b bi =>
           let here ← haveStatement t
