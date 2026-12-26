@@ -37,7 +37,7 @@ if [[ "$_evo_ref" =~ ^evolution/(v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?)$ ]
 else
   CACHE_CHANNEL="${TENGOKU_CACHE_CHANNEL:-}"
 fi
-if [ -n "$CACHE_CHANNEL" ]; then
+if [[ -n "$CACHE_CHANNEL" ]]; then
   CACHE_PREFIX="cache-${CACHE_CHANNEL}-"
   POINTER_RELEASE="cache-latest-${CACHE_CHANNEL}"
   TOPUP_RELEASE="cache-topups-${CACHE_CHANNEL}"

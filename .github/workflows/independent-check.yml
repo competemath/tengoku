@@ -300,11 +300,12 @@ jobs:
     permissions: { contents: read }
     env:
       CHECK_COMMIT: ${{ needs.plan.outputs.commit }}
+      CHECK_BRANCH: ${{ needs.plan.outputs.branch }}
       LEAN4EXPORT_PIN: ${{ needs.plan.outputs.lean4export_commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: "${{ inputs.commit || inputs.branch || github.sha }}"
+          ref: "${{ inputs.commit || github.sha }}"
           fetch-depth: 0
           filter: "blob:none"
           sparse-checkout: lean-toolchain
@@ -316,6 +317,12 @@ jobs:
         with: { pattern: "shard-*", path: shards, merge-multiple: true }
       - name: The report a release reads
         run: |
+          [[ "$CHECK_COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::invalid CHECK_COMMIT: $CHECK_COMMIT"; exit 1; }
+          git fetch -q origin "$CHECK_BRANCH"
+          git merge-base --is-ancestor "$CHECK_COMMIT" "origin/$CHECK_BRANCH" || { echo "::error::$CHECK_COMMIT is not on $CHECK_BRANCH"; exit 1; }
+          if [ "$(git rev-parse HEAD)" != "$CHECK_COMMIT" ]; then
+            git checkout -q --detach "$CHECK_COMMIT"
+          fi
           [ "$(git rev-parse HEAD)" = "$CHECK_COMMIT" ] || { echo "::error::checked out $(git rev-parse HEAD), not $CHECK_COMMIT"; exit 1; }
           # the joiner (with the two modules it imports) and the list of exempt theorems come from this workflow's own commit
           for f in independent_check exempt_export axiom_scan; do git show "$GITHUB_SHA:scripts/ci/$f.py" > "$RUNNER_TEMP/$f.py"; done

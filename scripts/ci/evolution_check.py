@@ -26,16 +26,14 @@ security and soundness bar as `main`:
          and the library still ships non-empty theorems on `head`.
        - Waiver path: ONLY `data/evolution/<id>/override.json` (owned solely by `@mikaelbashir14096545` in
          CODEOWNERS), naming `approved_by == "mikaelbashir14096545"`, exact `approved_floor_bps`,
-         `max_missing_theorems`, and `reason` (>= 20 chars). When `PR_NUMBER` + `HEAD_SHA` + `GH_TOKEN` are
-         present (or `TENGOKU_PR_REVIEWS_JSON`), ALSO verifies an active `APPROVED` review by
-         `mikaelbashir14096545` on THIS exact `HEAD_SHA` containing `evolution-override: <bump_id>`.
+         `max_missing_theorems`, and `reason` (>= 20 chars). Live-verifies an active `APPROVED` review by
+         `mikaelbashir14096545` on THIS exact `HEAD_SHA` containing `evolution-override: <bump_id>` via GitHub API.
        - Verifies `tengoku_tree_sha` + `data_intake_tree_sha` binding, `feature_parity_proof` completeness,
          `independent_check` zero-sorry / zero-non-standard-axiom proof, and forbids touching CI/gate files.
 """
 
 from __future__ import annotations
 
-import base64
 import hashlib
 import json
 import os
@@ -293,46 +291,47 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_too
     expected_sha = proof["sha256"]
     proof_repo = proof["repo"]
 
-    if os.environ.get("GITHUB_ACTIONS") and os.environ.get("TENGOKU_PARITY_PROOF_JSON"):
-        return [f"{ctx}: TENGOKU_PARITY_PROOF_JSON test hook is forbidden in CI"]
-    if raw_env := os.environ.get("TENGOKU_PARITY_PROOF_JSON"):
-        try:
-            bundle = json.loads(raw_env)
-        except ValueError as exc:
-            return [f"{ctx}: malformed TENGOKU_PARITY_PROOF_JSON ({exc})"]
-        run_meta = bundle.get("run") or {}
-        if "raw_b64" in bundle:
-            raw_bytes = base64.b64decode(bundle["raw_b64"])
-        else:
-            raw_bytes = json.dumps(bundle.get("report") or {}, sort_keys=True).encode("utf-8")
-    else:
-        if not os.environ.get("GITHUB_REPOSITORY", "").strip():
-            return [f"{ctx}: cannot verify feature_parity_proof workflow run/artifact without CI context"]
-        r_run = subprocess.run(
-            ["gh", "api", f"repos/{proof_repo}/actions/runs/{run_id}"],
+    if not os.environ.get("GITHUB_REPOSITORY", "").strip():
+        return [f"{ctx}: cannot verify feature_parity_proof workflow run/artifact without CI context (fail-closed)"]
+    r_run = subprocess.run(
+        ["gh", "api", f"repos/{proof_repo}/actions/runs/{run_id}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if r_run.returncode != 0:
+        return [f"{ctx}: could not fetch run {run_id} from {proof_repo}: {r_run.stderr.strip()[:160]}"]
+    try:
+        run_meta = json.loads(r_run.stdout or "{}")
+    except ValueError as exc:
+        return [f"{ctx}: malformed run metadata for {run_id} ({exc})"]
+    if not isinstance(run_meta, dict):
+        return [f"{ctx}: run metadata for {run_id} is not a JSON object"]
+    with tempfile.TemporaryDirectory() as td:
+        dl = subprocess.run(
+            ["gh", "run", "download", str(run_id), "-R", proof_repo, "-n", f"feature-parity-{bump_id}", "-D", td],
             capture_output=True,
             text=True,
             check=False,
         )
-        if r_run.returncode != 0:
-            return [f"{ctx}: could not fetch run {run_id} from {proof_repo}: {r_run.stderr.strip()[:160]}"]
-        run_meta = json.loads(r_run.stdout or "{}")
-        with tempfile.TemporaryDirectory() as td:
-            dl = subprocess.run(
-                ["gh", "run", "download", str(run_id), "-R", proof_repo, "-n", f"feature-parity-{bump_id}", "-D", td],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            p_file = Path(td) / f"feature-parity-{bump_id}.json"
-            if dl.returncode != 0 or not p_file.is_file():
-                return [f"{ctx}: missing feature-parity-{bump_id} artifact on run {run_id}"]
-            raw_bytes = p_file.read_bytes()
+        p_file = Path(td) / f"feature-parity-{bump_id}.json"
+        if dl.returncode != 0 or not p_file.is_file():
+            return [f"{ctx}: missing feature-parity-{bump_id} artifact on run {run_id}"]
+        raw_bytes = p_file.read_bytes()
 
+    if run_meta.get("id") != run_id:
+        errs.append(f"{ctx}: run metadata id {run_meta.get('id')!r} != {run_id}")
+    if run_meta.get("status") != "completed":
+        errs.append(f"{ctx}: run {run_id} status is {run_meta.get('status')!r}, not 'completed'")
     if run_meta.get("conclusion") != "success":
         errs.append(f"{ctx}: run {run_id} conclusion is {run_meta.get('conclusion')!r}, not 'success'")
+    if run_meta.get("event") != "workflow_dispatch":
+        errs.append(f"{ctx}: run {run_id} event is {run_meta.get('event')!r}, not 'workflow_dispatch'")
     if run_meta.get("head_branch") != "main":
         errs.append(f"{ctx}: run {run_id} head_branch is {run_meta.get('head_branch')!r}, must be 'main'")
+    head_repo = str((run_meta.get("head_repository") or {}).get("full_name") or "").lower()
+    if head_repo != proof_repo.lower():
+        errs.append(f"{ctx}: run {run_id} head_repository is {head_repo!r}, must be {proof_repo.lower()!r}")
     if run_meta.get("path") != ".github/workflows/evolution-preflight.yml":
         errs.append(f"{ctx}: run {run_id} workflow path is {run_meta.get('path')!r}, not evolution-preflight.yml")
     expected_title_tag = f"{bump_id} ({target_toolchain})"
@@ -360,8 +359,18 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_too
     return errs
 
 
+INDEPENDENT_CHECK_BOUND_FILES = (
+    "lean-toolchain",
+    "lakefile.lean",
+    "lakefile.toml",
+    "lake-manifest.json",
+    "Tengoku.lean",
+)
+
+
 def _verify_independent_check(
     ic: Any,
+    head: str,
     target_toolchain: str,
     tengoku_tree_sha: str,
     data_intake_tree_sha: str,
@@ -370,10 +379,10 @@ def _verify_independent_check(
     """Independently verify `independent_check` against an actual `main`-workflow run & artifact (fail-closed).
 
     Closes the metadata-forgery gap (Hacktron CMO-FD-11): `graduation.json` cannot self-attest PASS;
-    the gate fetches the real `independent-check.yml` run from `main`, hashes the downloaded
-    `independent-check.json` artifact against `report_sha256`, verifies zero sorry / non-standard
-    axioms on `target_toolchain`, and verifies that the checked commit's `Tengoku/` and `data/intake/`
-    git trees match the exact trees being graduated.
+    there are no env-var bypass hooks. The gate fetches the real `independent-check.yml` run from `main`,
+    hashes the downloaded `independent-check.json` raw artifact bytes against `report_sha256`, verifies
+    nanoda + axiom_scan + trusted_records + shards inside the report, and verifies that the checked commit's
+    `Tengoku/`, `data/intake/`, `data/trusted/`, and build-root files match `head` identically.
     """
     if not isinstance(ic, dict):
         return [f"{ctx}: must be a JSON object"]
@@ -401,59 +410,48 @@ def _verify_independent_check(
     run_id = ic["run_id"]
     expected_sha = ic["report_sha256"]
 
-    if os.environ.get("GITHUB_ACTIONS") and os.environ.get("TENGOKU_INDEPENDENT_CHECK_JSON"):
-        return [f"{ctx}: TENGOKU_INDEPENDENT_CHECK_JSON test hook is forbidden in CI"]
-    if raw_env := os.environ.get("TENGOKU_INDEPENDENT_CHECK_JSON"):
-        try:
-            bundle = json.loads(raw_env)
-        except ValueError as exc:
-            return [f"{ctx}: malformed TENGOKU_INDEPENDENT_CHECK_JSON ({exc})"]
-        run_meta = bundle.get("run") or {}
-        if "raw_b64" in bundle:
-            raw_bytes = base64.b64decode(bundle["raw_b64"])
-        else:
-            raw_bytes = json.dumps(bundle.get("report") or {}, sort_keys=True).encode("utf-8")
-        checked_tg_tree = str(bundle.get("commit_tengoku_tree_sha") or "")
-        checked_in_tree = str(bundle.get("commit_intake_tree_sha") or "")
-        checked_tc = str(bundle.get("commit_toolchain") or "")
-    else:
-        repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
-        if not repo:
-            return [f"{ctx}: cannot verify independent_check workflow run/artifact without CI context (fail-closed)"]
-        r_run = subprocess.run(
-            ["gh", "api", f"repos/{repo}/actions/runs/{run_id}"],
+    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not repo:
+        return [f"{ctx}: cannot verify independent_check workflow run/artifact without CI context (fail-closed)"]
+    r_run = subprocess.run(
+        ["gh", "api", f"repos/{repo}/actions/runs/{run_id}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if r_run.returncode != 0:
+        return [f"{ctx}: could not fetch independent-check run {run_id} from {repo}: {r_run.stderr.strip()[:160]}"]
+    try:
+        run_meta = json.loads(r_run.stdout or "{}")
+    except ValueError as exc:
+        return [f"{ctx}: malformed run metadata for {run_id} ({exc})"]
+    if not isinstance(run_meta, dict):
+        return [f"{ctx}: run metadata for {run_id} is not a JSON object"]
+    with tempfile.TemporaryDirectory() as td:
+        dl = subprocess.run(
+            ["gh", "run", "download", str(run_id), "-R", repo, "-n", "independent-check", "-D", td],
             capture_output=True,
             text=True,
             check=False,
         )
-        if r_run.returncode != 0:
-            return [f"{ctx}: could not fetch independent-check run {run_id} from {repo}: {r_run.stderr.strip()[:160]}"]
-        run_meta = json.loads(r_run.stdout or "{}")
-        with tempfile.TemporaryDirectory() as td:
-            dl = subprocess.run(
-                ["gh", "run", "download", str(run_id), "-R", repo, "-n", "independent-check", "-D", td],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            r_file = Path(td) / "independent-check.json"
-            if dl.returncode != 0 or not r_file.is_file():
-                return [f"{ctx}: missing independent-check artifact on run {run_id}"]
-            raw_bytes = r_file.read_bytes()
-        # Verify the checked commit's actual git trees match the trees being promoted
-        if (
-            run("cat-file", "-e", f"{ic_commit}^{{commit}}", check=False) == ""
-            and subprocess.run(["git", "cat-file", "-e", f"{ic_commit}^{{commit}}"], capture_output=True, check=False).returncode != 0
-        ):
-            run("fetch", "-q", "--no-tags", "--filter=blob:none", "origin", ic_commit, check=False)
-        checked_tg_tree = run("rev-parse", f"{ic_commit}:Tengoku", check=False).strip()
-        checked_in_tree = run("rev-parse", f"{ic_commit}:data/intake", check=False).strip()
-        checked_tc = (blob(ic_commit, "lean-toolchain") or b"").decode("utf-8", errors="replace").strip()
+        r_file = Path(td) / "independent-check.json"
+        if dl.returncode != 0 or not r_file.is_file():
+            return [f"{ctx}: missing independent-check artifact on run {run_id}"]
+        raw_bytes = r_file.read_bytes()
 
+    if run_meta.get("id") != run_id:
+        errs.append(f"{ctx}: run metadata id {run_meta.get('id')!r} != {run_id}")
+    if run_meta.get("status") != "completed":
+        errs.append(f"{ctx}: run {run_id} status is {run_meta.get('status')!r}, not 'completed'")
     if run_meta.get("conclusion") != "success":
         errs.append(f"{ctx}: run {run_id} conclusion is {run_meta.get('conclusion')!r}, not 'success'")
+    if run_meta.get("event") not in ("workflow_dispatch", "schedule"):
+        errs.append(f"{ctx}: run {run_id} event is {run_meta.get('event')!r}, must be workflow_dispatch or schedule")
     if run_meta.get("head_branch") != "main":
         errs.append(f"{ctx}: run {run_id} head_branch is {run_meta.get('head_branch')!r}, must be 'main'")
+    head_repo = str((run_meta.get("head_repository") or {}).get("full_name") or "").lower()
+    if head_repo != repo.lower():
+        errs.append(f"{ctx}: run {run_id} head_repository is {head_repo!r}, must be {repo.lower()!r}")
     if run_meta.get("path") != ".github/workflows/independent-check.yml":
         errs.append(f"{ctx}: run {run_id} workflow path is {run_meta.get('path')!r}, not independent-check.yml")
     if run_meta.get("display_title") != f"independent check of {ic_commit}":
@@ -472,17 +470,67 @@ def _verify_independent_check(
         errs.append(f"{ctx}: report commit {rep.get('commit')!r} != {ic_commit!r}")
     if rep.get("toolchain") != target_toolchain:
         errs.append(f"{ctx}: report toolchain {rep.get('toolchain')!r} != {target_toolchain!r}")
+    expected_run_url = f"https://github.com/{repo}/actions/runs/{run_id}"
+    if rep.get("run") != expected_run_url:
+        errs.append(f"{ctx}: report run URL {rep.get('run')!r} != {expected_run_url!r}")
+
+    nanoda = rep.get("nanoda")
+    if not isinstance(nanoda, dict):
+        errs.append(f"{ctx}: report missing nanoda object")
+    else:
+        if nanoda.get("errors") != 0 or isinstance(nanoda.get("errors"), bool):
+            errs.append(f"{ctx}: report nanoda.errors is {nanoda.get('errors')!r}, must be 0")
+        if not _is_int(nanoda.get("declarations_checked")) or nanoda["declarations_checked"] <= 0:
+            errs.append(f"{ctx}: report nanoda.declarations_checked must be > 0")
+
+    shards = rep.get("shards")
+    if not isinstance(shards, list) or not shards:
+        errs.append(f"{ctx}: report shards must be a non-empty list")
+
     ax = rep.get("axiom_scan")
     if not isinstance(ax, dict) or ax.get("passed") is not True:
         errs.append(f"{ctx}: report axiom_scan.passed is not true")
-    elif ax.get("sorry", 0) != 0 or ax.get("non_standard", 0) != 0:
-        errs.append(f"{ctx}: report axiom_scan recorded sorry={ax.get('sorry')} non_standard={ax.get('non_standard')}")
+    else:
+        if ax.get("failures") != []:
+            errs.append(f"{ctx}: report axiom_scan.failures is non-empty or missing")
+        if ("sorry" in ax and (ax["sorry"] != 0 or isinstance(ax["sorry"], bool))) or (
+            "non_standard" in ax and (ax["non_standard"] != 0 or isinstance(ax["non_standard"], bool))
+        ):
+            errs.append(f"{ctx}: report axiom_scan recorded sorry={ax.get('sorry')} non_standard={ax.get('non_standard')}")
+        resting = ax.get("resting_on_other_axioms")
+        if not isinstance(resting, dict) or resting.get("sorryAx"):
+            errs.append(f"{ctx}: report axiom_scan.resting_on_other_axioms missing or has sorryAx users")
+        tr = ax.get("trusted_records")
+        if not isinstance(tr, dict):
+            errs.append(f"{ctx}: report axiom_scan.trusted_records missing")
+        else:
+            for k in ("resting_on_more", "missing_from_compiled_libraries", "intake_not_under_manifest_name"):
+                if tr.get(k) != []:
+                    errs.append(f"{ctx}: report axiom_scan.trusted_records.{k} must be []")
+
+    # Verify the checked commit exists and matches head identically on all code, intake, trusted, and build-root inputs
+    if not run("rev-parse", "--verify", "-q", f"{ic_commit}^{{commit}}", check=False).strip():
+        run("fetch", "-q", "--no-tags", "--filter=blob:none", "origin", ic_commit, check=False)
+    if not run("rev-parse", "--verify", "-q", f"{ic_commit}^{{commit}}", check=False).strip():
+        return errs + [f"{ctx}: checked commit {ic_commit} is not resolvable in git"]
+    checked_tg_tree = run("rev-parse", "--verify", "-q", f"{ic_commit}:Tengoku", check=False).strip()
+    checked_in_tree = run("rev-parse", "--verify", "-q", f"{ic_commit}:data/intake", check=False).strip()
     if checked_tg_tree != tengoku_tree_sha:
         errs.append(f"{ctx}: checked commit Tengoku tree ({checked_tg_tree[:10]}) != PR Tengoku tree ({tengoku_tree_sha[:10]})")
     if checked_in_tree != data_intake_tree_sha:
         errs.append(f"{ctx}: checked commit data/intake tree ({checked_in_tree[:10]}) != PR data/intake tree ({data_intake_tree_sha[:10]})")
+    head_trusted_tree = run("rev-parse", "--verify", "-q", f"{head}:data/trusted", check=False).strip()
+    checked_trusted_tree = run("rev-parse", "--verify", "-q", f"{ic_commit}:data/trusted", check=False).strip()
+    if checked_trusted_tree != head_trusted_tree:
+        errs.append(
+            f"{ctx}: checked commit data/trusted tree ({checked_trusted_tree[:10]}) != PR data/trusted tree ({head_trusted_tree[:10]})"
+        )
+    checked_tc = (blob(ic_commit, "lean-toolchain") or b"").decode("utf-8", errors="replace").strip()
     if checked_tc != target_toolchain:
         errs.append(f"{ctx}: checked commit lean-toolchain ({checked_tc!r}) != {target_toolchain!r}")
+    for rel in INDEPENDENT_CHECK_BOUND_FILES:
+        if blob(ic_commit, rel) != blob(head, rel):
+            errs.append(f"{ctx}: checked commit {rel} differs from PR head")
     return errs
 
 
@@ -551,10 +599,6 @@ def verify_override_review(reviews: list[dict[str, Any]], approver: str, head_sh
 
 
 def _fetch_pr_reviews() -> list[dict[str, Any]] | None:
-    if os.environ.get("GITHUB_ACTIONS") and os.environ.get("TENGOKU_PR_REVIEWS_JSON"):
-        fail("TENGOKU_PR_REVIEWS_JSON test hook is forbidden in CI")
-    if raw_env := os.environ.get("TENGOKU_PR_REVIEWS_JSON"):
-        return json.loads(raw_env)
     repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
     pr = os.environ.get("PR_NUMBER", "").strip()
     if not repo or not pr:
@@ -728,8 +772,8 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
         errs.append(f"lean-toolchain at head ({head_tc!r}) != {grad_path}.target_toolchain ({target_tc!r})")
 
     # Non-circular cryptographic tree bindings for Tengoku/ and data/intake/ (fail closed if missing)
-    actual_tengoku_tree = run("rev-parse", f"{head}:Tengoku", check=False).strip()
-    actual_intake_tree = run("rev-parse", f"{head}:data/intake", check=False).strip()
+    actual_tengoku_tree = run("rev-parse", "--verify", "-q", f"{head}:Tengoku", check=False).strip()
+    actual_intake_tree = run("rev-parse", "--verify", "-q", f"{head}:data/intake", check=False).strip()
     if not SHA_RE.fullmatch(actual_tengoku_tree) or grad.get("tengoku_tree_sha") != actual_tengoku_tree:
         errs.append(f"{grad_path}.tengoku_tree_sha ({grad.get('tengoku_tree_sha')!r}) != actual {actual_tengoku_tree!r}")
     if not SHA_RE.fullmatch(actual_intake_tree) or grad.get("data_intake_tree_sha") != actual_intake_tree:
@@ -746,6 +790,7 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
     errs.extend(
         _verify_independent_check(
             grad.get("independent_check"),
+            head,
             str(target_tc or ""),
             actual_tengoku_tree,
             actual_intake_tree,
@@ -821,9 +866,7 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
                     else:
                         override_note = f" [WAIVED by {OVERRIDE_APPROVER}: {rev_msg}]"
                 else:
-                    errs.append(
-                        "override review verification failed: PR context (GITHUB_REPOSITORY/PR_NUMBER or TENGOKU_PR_REVIEWS_JSON) unavailable"
-                    )
+                    errs.append("override review verification failed: PR context (GITHUB_REPOSITORY/PR_NUMBER) unavailable")
 
     if errs:
         fail("evolution-promote refused:\n  " + "\n  ".join(errs[:20]))

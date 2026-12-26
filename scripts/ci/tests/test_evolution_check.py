@@ -3,11 +3,11 @@ queue target wiring (`queue_targets.py`), classification (`classify.py`), and cr
 
 from __future__ import annotations
 
-import base64
 import hashlib
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -19,6 +19,11 @@ CI = Path(__file__).resolve().parents[1]
 TREE = CI.parents[1]
 sys.path.insert(0, str(CI))
 import evolution_check as ec  # noqa: E402
+
+REPO = "competemath/tengoku"
+PARITY_REPO = "competemath/emissary-archangel"
+PARITY_RUN_ID = 123456
+IC_RUN_ID = 777888
 
 PARITY_REPORT_BYTES = json.dumps(
     {
@@ -33,51 +38,75 @@ PARITY_REPORT_BYTES = json.dumps(
 PARITY_SHA256 = hashlib.sha256(PARITY_REPORT_BYTES).hexdigest()
 
 PARITY_PROOF = {
-    "repo": "competemath/emissary-archangel",
-    "run_id": 123456,
+    "repo": PARITY_REPO,
+    "run_id": PARITY_RUN_ID,
     "sha256": PARITY_SHA256,
     "toolchain": "leanprover/lean4:v4.37.1",
     "tools_verified": sorted(ec.REQUIRED_PARITY_TOOLS),
 }
 
-PARITY_ENV_JSON = json.dumps(
-    {
-        "run": {
-            "conclusion": "success",
-            "head_branch": "main",
-            "path": ".github/workflows/evolution-preflight.yml",
-            "display_title": "evolution-preflight v4.37.1 (leanprover/lean4:v4.37.1)",
-        },
-        "raw_b64": base64.b64encode(PARITY_REPORT_BYTES).decode("ascii"),
-    }
-)
-
-IC_COMMIT = "e" * 40
-IC_RUN_ID = 777888
+PARITY_RUN_META = {
+    "id": PARITY_RUN_ID,
+    "status": "completed",
+    "conclusion": "success",
+    "event": "workflow_dispatch",
+    "head_branch": "main",
+    "head_repository": {"full_name": PARITY_REPO},
+    "path": ".github/workflows/evolution-preflight.yml",
+    "display_title": "evolution-preflight v4.37.1 (leanprover/lean4:v4.37.1)",
+}
 
 
-def _make_ic_bundle(
-    tg_tree: str,
-    in_tree: str,
+def _make_ic_report_and_meta(
+    commit: str,
     tc: str = "leanprover/lean4:v4.37.1",
     *,
-    commit: str = IC_COMMIT,
+    run_id: int = IC_RUN_ID,
+    repo: str = REPO,
+    status: str = "completed",
     conclusion: str = "success",
+    event: str = "workflow_dispatch",
     head_branch: str = "main",
+    head_repo: str | None = None,
     wf_path: str = ".github/workflows/independent-check.yml",
     title: str | None = None,
+    run_url: str | None = None,
+    nanoda_errors: int = 0,
+    declarations_checked: int = 42000,
+    shards: list[dict] | None = None,
     passed: bool = True,
-    sorry: int = 0,
-    non_standard: int = 0,
-) -> tuple[dict, str]:
-    rep_bytes = json.dumps(
-        {
-            "commit": commit,
-            "toolchain": tc,
-            "axiom_scan": {"passed": passed, "sorry": sorry, "non_standard": non_standard},
-        },
-        sort_keys=True,
-    ).encode("utf-8")
+    failures: list[str] | None = None,
+    resting: dict[str, list[str]] | None = None,
+    trusted_records: dict | None = None,
+    extra_ax: dict | None = None,
+) -> tuple[dict, dict, bytes]:
+    ax: dict = {
+        "passed": passed,
+        "failures": [] if failures is None else failures,
+        "resting_on_other_axioms": {"sorryAx": []} if resting is None else resting,
+        "trusted_records": {
+            "total": 100,
+            "in_export": 100,
+            "resting_only_on_standard_axioms": 100,
+            "intake_theorems": 100,
+            "resting_on_more": [],
+            "missing_from_compiled_libraries": [],
+            "intake_not_under_manifest_name": [],
+        }
+        if trusted_records is None
+        else trusted_records,
+    }
+    if extra_ax:
+        ax.update(extra_ax)
+    rep = {
+        "commit": commit,
+        "toolchain": tc,
+        "run": f"https://github.com/{repo}/actions/runs/{run_id}" if run_url is None else run_url,
+        "nanoda": {"errors": nanoda_errors, "declarations_checked": declarations_checked},
+        "axiom_scan": ax,
+        "shards": [{"shard": 0, "roots": ["Tengoku"]}] if shards is None else shards,
+    }
+    rep_bytes = json.dumps(rep, sort_keys=True).encode("utf-8")
     digest = hashlib.sha256(rep_bytes).hexdigest()
     ic_obj = {
         "mode": "independent-check",
@@ -85,35 +114,109 @@ def _make_ic_bundle(
         "sorry_axioms": 0,
         "non_standard_axioms": 0,
         "all_theorems": True,
-        "run_id": IC_RUN_ID,
+        "run_id": run_id,
         "commit": commit,
         "report_sha256": digest,
     }
-    env_json = json.dumps(
-        {
-            "run": {
-                "conclusion": conclusion,
-                "head_branch": head_branch,
-                "path": wf_path,
-                "display_title": title if title is not None else f"independent check of {commit}",
-            },
-            "raw_b64": base64.b64encode(rep_bytes).decode("ascii"),
-            "commit_tengoku_tree_sha": tg_tree,
-            "commit_intake_tree_sha": in_tree,
-            "commit_toolchain": tc,
-        }
-    )
-    return ic_obj, env_json
+    run_meta = {
+        "id": run_id,
+        "status": status,
+        "conclusion": conclusion,
+        "event": event,
+        "head_branch": head_branch,
+        "head_repository": {"full_name": repo if head_repo is None else head_repo},
+        "path": wf_path,
+        "display_title": f"independent check of {commit}" if title is None else title,
+    }
+    return ic_obj, run_meta, rep_bytes
+
+
+def _make_fake_gh_runner(
+    *,
+    parity_meta: dict | None = None,
+    parity_bytes: bytes | None = None,
+    ic_meta: dict | None = None,
+    ic_bytes: bytes | None = None,
+    reviews: list[dict] | None = None,
+    fail_runs: bool = False,
+):
+    def fake_run(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
+        if cmd[:2] == ["gh", "api"]:
+            if fail_runs:
+                return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="HTTP 404")
+            ep = cmd[2]
+            if f"repos/{PARITY_REPO}/actions/runs/" in ep:
+                if parity_meta is None:
+                    return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="missing parity fixture")
+                return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(parity_meta), stderr="")
+            if "/actions/runs/" in ep:
+                if ic_meta is None:
+                    return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="missing ic fixture")
+                return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(ic_meta), stderr="")
+            if "/reviews" in ep:
+                if reviews is None:
+                    return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="missing reviews fixture")
+                return subprocess.CompletedProcess(cmd, 0, stdout="\n".join(json.dumps(r) for r in reviews) + "\n", stderr="")
+        if cmd[:3] == ["gh", "run", "download"]:
+            if fail_runs:
+                return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="artifact not found")
+            out_dir = Path(cmd[cmd.index("-D") + 1])
+            art = cmd[cmd.index("-n") + 1]
+            if art.startswith("feature-parity-"):
+                if parity_bytes is None:
+                    return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="no parity artifact")
+                (out_dir / f"{art}.json").write_bytes(parity_bytes)
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+            if art == "independent-check":
+                if ic_bytes is None:
+                    return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="no ic artifact")
+                (out_dir / "independent-check.json").write_bytes(ic_bytes)
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+        return subprocess.CompletedProcess(cmd, 1, stdout="", stderr=f"unexpected command: {cmd}")
+
+    return fake_run
+
+
+FAKE_GH_SCRIPT = """#!/usr/bin/env python3
+import json, os, sys
+from pathlib import Path
+
+cfg = json.loads(Path(os.environ["FAKE_GH_CFG"]).read_text(encoding="utf-8"))
+args = sys.argv[1:]
+if args[:1] == ["api"]:
+    ep = args[1]
+    if ep in cfg.get("api", {}):
+        print(cfg["api"][ep])
+        sys.exit(0)
+    sys.stderr.write(f"HTTP 404 for {ep}\\n")
+    sys.exit(1)
+if args[:2] == ["run", "download"]:
+    art = args[args.index("-n") + 1]
+    out_dir = Path(args[args.index("-D") + 1])
+    if art in cfg.get("artifacts", {}):
+        entry = cfg["artifacts"][art]
+        (out_dir / entry["filename"]).write_text(entry["content"], encoding="utf-8")
+        sys.exit(0)
+    sys.stderr.write(f"missing artifact {art}\\n")
+    sys.exit(1)
+sys.stderr.write(f"unsupported gh args: {args}\\n")
+sys.exit(1)
+"""
 
 
 class EvoRepo:
     def __init__(self, libs: dict[str, tuple[str, list[str]]]):
         self.dir = Path(tempfile.mkdtemp(prefix="tg-evo-test-"))
+        self.gh_dir = Path(tempfile.mkdtemp(prefix="tg-fake-gh-"))
+        gh_bin = self.gh_dir / "gh"
+        gh_bin.write_text(FAKE_GH_SCRIPT, encoding="utf-8")
+        gh_bin.chmod(gh_bin.stat().st_mode | stat.S_IXUSR)
         shutil.copytree(TREE / "schemas", self.dir / "schemas")
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.email", "t@t")
         self.git("config", "user.name", "t")
         self.write("lean-toolchain", "leanprover/lean4:v4.34.0-rc2\n")
+        self.write("lakefile.toml", 'name = "tengoku"\n')
         self.write("Tengoku.lean", "import Tengoku.Seed.Basic\n")
         self.write("Tengoku/Seed/Basic.lean", "theorem seed_ok : True := trivial\n")
         self.write("Tengoku/Core/Helper.lean", "-- Authors: Core Team\ntheorem core_ok : True := trivial\n")
@@ -144,6 +247,7 @@ class EvoRepo:
 
     def cleanup(self) -> None:
         shutil.rmtree(self.dir, ignore_errors=True)
+        shutil.rmtree(self.gh_dir, ignore_errors=True)
 
     def git(self, *a: str) -> str:
         return subprocess.run(["git", *a], cwd=self.dir, capture_output=True, text=True, check=True).stdout
@@ -158,6 +262,42 @@ class EvoRepo:
         self.git("commit", "-q", "-m", msg + "\n\nSigned-off-by: t <t@t>")
         return self.git("rev-parse", "HEAD").strip()
 
+    def configure_gh(
+        self,
+        *,
+        parity_meta: dict | None = PARITY_RUN_META,
+        parity_bytes: bytes | None = PARITY_REPORT_BYTES,
+        ic_meta: dict | None = None,
+        ic_bytes: bytes | None = None,
+        reviews: list[dict] | None = None,
+        pr_number: str = "1059",
+    ) -> dict[str, str]:
+        api: dict[str, str] = {}
+        artifacts: dict[str, dict[str, str]] = {}
+        if parity_meta is not None:
+            api[f"repos/{PARITY_REPO}/actions/runs/{PARITY_RUN_ID}"] = json.dumps(parity_meta)
+        if parity_bytes is not None:
+            artifacts["feature-parity-v4.37.1"] = {
+                "filename": "feature-parity-v4.37.1.json",
+                "content": parity_bytes.decode("utf-8"),
+            }
+        if ic_meta is not None:
+            api[f"repos/{REPO}/actions/runs/{IC_RUN_ID}"] = json.dumps(ic_meta)
+        if ic_bytes is not None:
+            artifacts["independent-check"] = {
+                "filename": "independent-check.json",
+                "content": ic_bytes.decode("utf-8"),
+            }
+        if reviews is not None:
+            api[f"repos/{REPO}/pulls/{pr_number}/reviews"] = "\n".join(json.dumps(r) for r in reviews)
+        cfg_path = self.gh_dir / "cfg.json"
+        cfg_path.write_text(json.dumps({"api": api, "artifacts": artifacts}), encoding="utf-8")
+        return {
+            "PATH": f"{self.gh_dir}{os.pathsep}{os.environ.get('PATH', '')}",
+            "FAKE_GH_CFG": str(cfg_path),
+            "GITHUB_REPOSITORY": REPO,
+        }
+
     def gate(
         self,
         script: str,
@@ -167,16 +307,7 @@ class EvoRepo:
         env: dict[str, str] | None = None,
     ) -> tuple[int, str]:
         full_env = {**os.environ, "TENGOKU_CI_ROOT": str(self.dir)}
-        # Strip ambient CI env vars unless caller passes them explicitly
-        for k in (
-            "GITHUB_ACTIONS",
-            "GITHUB_REPOSITORY",
-            "PR_NUMBER",
-            "PR_BASE_REF",
-            "TENGOKU_PR_REVIEWS_JSON",
-            "TENGOKU_PARITY_PROOF_JSON",
-            "TENGOKU_INDEPENDENT_CHECK_JSON",
-        ):
+        for k in ("GITHUB_ACTIONS", "GITHUB_REPOSITORY", "PR_NUMBER", "PR_BASE_REF", "HEAD_SHA"):
             full_env.pop(k, None)
         if env:
             full_env.update(env)
@@ -196,21 +327,17 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
     def test_detect_evolution_class_and_allowed_paths_fail_closed(self) -> None:
         self.assertEqual(ec.detect_evolution_class([("A", "data/evolution/v4.37.1/seed.json")]), ("evolution-seed", "v4.37.1"))
         self.assertEqual(ec.detect_evolution_class([("A", "data/evolution/v4.37.1/graduation.json")]), ("evolution-promote", "v4.37.1"))
-        # Mixed seed + graduation -> None
         self.assertEqual(
             ec.detect_evolution_class([("A", "data/evolution/v4.37.1/seed.json"), ("A", "data/evolution/v4.37.1/graduation.json")]),
             (None, None),
         )
-        # Deleted marker ignored; invalid bump_id rejected
         self.assertEqual(ec.detect_evolution_class([("D", "data/evolution/v4.37.1/seed.json")]), (None, None))
         self.assertEqual(ec.detect_evolution_class([("A", "data/evolution/v4.10.0/seed.json")]), (None, None))
 
-        # check_allowed_paths MUST fail closed when manifests missing or class unknown
         self.assertTrue(ec.check_allowed_paths("evolution-seed", "v4.37.1", [], None))  # type: ignore[arg-type]
         self.assertTrue(ec.check_allowed_paths("evolution-promote", "v4.37.1", [], {}, None))
         self.assertTrue(ec.check_allowed_paths("bogus", "v4.37.1", [], {}))
 
-        # Promote rejects arbitrary Tengoku/<Ns> not backed by base/head intake manifests
         base_m = {"alpha-lib": ({"A.t1"}, set(), set())}
         self.assertTrue(ec.is_allowed_promote_path("Tengoku/AlphaLib/Mod.lean", "v4.37.1", {"AlphaLib"}))
         self.assertTrue(ec.is_allowed_promote_path("Tengoku/Seed/Basic.lean", "v4.37.1", {"AlphaLib"}))
@@ -220,7 +347,6 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         self.assertFalse(ec.is_allowed_promote_path("Tengoku/Studied/Foo.lean", "v4.37.1", {"Studied"}))
         self.assertFalse(ec.is_allowed_promote_path("data/trusted/forged.jsonl", "v4.37.1", {"AlphaLib"}))
         self.assertFalse(ec.is_allowed_promote_path("schemas/sources.json", "v4.37.1", {"AlphaLib"}))
-        # Seed rejects modified seed.json (must be A) and deletion of non-intake Tengoku/Core
         seed_errs = ec.check_allowed_paths(
             "evolution-seed",
             "v4.37.1",
@@ -238,67 +364,84 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
             "toolchain": "leanprover/lean4:v4.34.0-rc2",
             "tools_verified": "nope",
         }
-        errs = ec._validate_parity_proof(bad, "leanprover/lean4:v4.37.1", "p")
-        self.assertEqual(len(errs), 5)
+        self.assertEqual(len(ec._validate_parity_proof(bad, "leanprover/lean4:v4.37.1", "p")), 5)
 
-        # Without CI context or fixture -> fail closed!
+        # Without GITHUB_REPOSITORY -> fail closed (zero env-var backdoors!)
         with mock.patch.dict(os.environ, {}, clear=True):
             self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
 
-        # Malformed fixture JSON
-        with mock.patch.dict(os.environ, {"TENGOKU_PARITY_PROOF_JSON": "{bad"}, clear=True):
-            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
+        # Valid live mocked run passes
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES),
+            ),
+        ):
+            self.assertEqual(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"), [])
 
-        # Test env-var hooks MUST be refused when GITHUB_ACTIONS is set!
-        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON}, clear=True):
-            ci_errs = ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
-            self.assertTrue(ci_errs and "forbidden in CI" in ci_errs[0])
-
-        # Self-declared doc["sha256"] MUST NOT satisfy raw artifact bytes hash check, and unhashable tools_verified must not crash
+        # Forged self-declared sha256 + wrong bump_id + unhashable tools_verified + wrong run metadata
         forged_rep = json.dumps(
             {
                 "bump_id": "v4.36.0",
-                "toolchain": "leanprover/lean4:v4.37.1",
-                "all_passed": True,
+                "toolchain": "leanprover/lean4:v4.34.0-rc2",
+                "all_passed": False,
                 "sha256": PARITY_SHA256,
                 "tools_verified": [{"unhashable": 1}],
             }
         ).encode("utf-8")
-        forged_env = json.dumps(
-            {
-                "run": {
-                    "conclusion": "success",
-                    "head_branch": "main",
-                    "path": ".github/workflows/evolution-preflight.yml",
-                    "display_title": "evolution-preflight v4.36.0 (leanprover/lean4:v4.36.0)",
-                },
-                "raw_b64": base64.b64encode(forged_rep).decode("ascii"),
-            }
-        )
-        with mock.patch.dict(os.environ, {"TENGOKU_PARITY_PROOF_JSON": forged_env}, clear=True):
+        bad_meta = {
+            "id": 999,
+            "status": "in_progress",
+            "conclusion": "failure",
+            "event": "pull_request",
+            "head_branch": "evil",
+            "head_repository": {"full_name": "evil/fork"},
+            "path": ".github/workflows/other.yml",
+            "display_title": "wrong",
+        }
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(parity_meta=bad_meta, parity_bytes=forged_rep),
+            ),
+        ):
             f_errs = ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertGreaterEqual(len(f_errs), 12)
             self.assertTrue(any("sha256 mismatch" in e for e in f_errs))
-            self.assertTrue(any("bump_id" in e for e in f_errs))
             self.assertTrue(any("malformed tools_verified" in e for e in f_errs))
 
-        # Tampered artifact metadata (failed conclusion, wrong branch, wrong workflow, wrong sha, wrong toolchain, all_passed false, missing tool)
-        bad_rep = json.dumps({"toolchain": "leanprover/lean4:v4.34.0-rc2", "all_passed": False, "tools_verified": ["frugal"]}).encode(
-            "utf-8"
-        )
-        bad_env = json.dumps(
-            {
-                "run": {"conclusion": "failure", "head_branch": "evil", "path": ".github/workflows/other.yml"},
-                "raw_b64": base64.b64encode(bad_rep).decode("ascii"),
-            }
-        )
-        with mock.patch.dict(os.environ, {"TENGOKU_PARITY_PROOF_JSON": bad_env}, clear=True):
-            errs = ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
-            self.assertGreaterEqual(len(errs), 6)
+        # Malformed run JSON / missing artifact / unreadable artifact JSON
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess(["gh"], 0, stdout="{bad", stderr=""),
+            ),
+        ):
+            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
+
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=b"not-json"),
+            ),
+        ):
+            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
 
     def test_verify_independent_check_live_fail_closed_and_tampering(self) -> None:
         tg = "1" * 40
         ins = "2" * 40
-        self.assertTrue(ec._verify_independent_check("bad", "leanprover/lean4:v4.37.1", tg, ins, "ic"))
+        tr_tree = "3" * 40
+        commit = "e" * 40
+        head = "f" * 40
+        self.assertTrue(ec._verify_independent_check("bad", head, "leanprover/lean4:v4.37.1", tg, ins, "ic"))
         bad_ic = {
             "mode": "x",
             "verdict": "FAIL",
@@ -309,51 +452,116 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
             "run_id": -1,
             "commit": "bad",
         }
-        self.assertEqual(len(ec._verify_independent_check(bad_ic, "leanprover/lean4:v4.37.1", tg, ins, "ic")), 8)
+        self.assertEqual(len(ec._verify_independent_check(bad_ic, head, "leanprover/lean4:v4.37.1", tg, ins, "ic")), 8)
 
-        good_ic, good_env = _make_ic_bundle(tg, ins)
+        good_ic, good_meta, good_bytes = _make_ic_report_and_meta(commit)
+
         # Hacktron CMO-FD-11: self-attested JSON with NO CI context MUST FAIL CLOSED!
         with mock.patch.dict(os.environ, {}, clear=True):
-            errs = ec._verify_independent_check(good_ic, "leanprover/lean4:v4.37.1", tg, ins, "ic")
+            errs = ec._verify_independent_check(good_ic, head, "leanprover/lean4:v4.37.1", tg, ins, "ic")
             self.assertTrue(errs and "fail-closed" in errs[0])
 
-        # Test hook MUST be forbidden when GITHUB_ACTIONS is set!
-        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "TENGOKU_INDEPENDENT_CHECK_JSON": good_env}, clear=True):
-            ci_errs = ec._verify_independent_check(good_ic, "leanprover/lean4:v4.37.1", tg, ins, "ic")
-            self.assertTrue(ci_errs and "forbidden in CI" in ci_errs[0])
+        def fake_git(*a: str, **_k: object) -> str:
+            arg = a[-1]
+            if arg.endswith("^{commit}"):
+                return commit
+            if arg.endswith(":Tengoku"):
+                return tg
+            if arg.endswith(":data/intake"):
+                return ins
+            if arg.endswith(":data/trusted"):
+                return tr_tree
+            return ""
 
-        # Valid verified bundle passes
-        with mock.patch.dict(os.environ, {"TENGOKU_INDEPENDENT_CHECK_JSON": good_env}, clear=True):
-            self.assertEqual(ec._verify_independent_check(good_ic, "leanprover/lean4:v4.37.1", tg, ins, "ic"), [])
+        # Valid verified report + matching git trees & build files passes
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(ic_meta=good_meta, ic_bytes=good_bytes),
+            ),
+            mock.patch.object(ec, "run", side_effect=fake_git),
+            mock.patch.object(ec, "blob", return_value=b"leanprover/lean4:v4.37.1\n"),
+        ):
+            self.assertEqual(ec._verify_independent_check(good_ic, head, "leanprover/lean4:v4.37.1", tg, ins, "ic"), [])
 
-        # Forged digest / failed run / wrong branch / wrong workflow / wrong title / wrong trees / sorry > 0
-        _, bad_env = _make_ic_bundle(
-            "9" * 40,
-            "8" * 40,
+        # Tampered run metadata, report fields, nanoda errors, empty shards, sorryAx, trusted_records, and mismatched files
+        _, bad_meta, bad_bytes = _make_ic_report_and_meta(
+            "d" * 40,
             tc="leanprover/lean4:v4.34.0-rc2",
+            status="queued",
             conclusion="failure",
+            event="pull_request",
             head_branch="evil",
+            head_repo="evil/fork",
             wf_path=".github/workflows/fake.yml",
             title="wrong title",
-            passed=False,
+            run_url="https://github.com/evil/tengoku/actions/runs/1",
+            nanoda_errors=1,
+            declarations_checked=0,
+            shards=[],
+            passed=True,
+            failures=["bad"],
+            resting={"sorryAx": ["Foo.bar"]},
+            trusted_records={
+                "resting_on_more": ["x"],
+                "missing_from_compiled_libraries": ["y"],
+                "intake_not_under_manifest_name": ["z"],
+            },
+            extra_ax={"sorry": 2},
         )
-        with mock.patch.dict(os.environ, {"TENGOKU_INDEPENDENT_CHECK_JSON": bad_env}, clear=True):
-            errs = ec._verify_independent_check(good_ic, "leanprover/lean4:v4.37.1", tg, ins, "ic")
-            self.assertGreaterEqual(len(errs), 8)
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(ic_meta=bad_meta, ic_bytes=bad_bytes),
+            ),
+            mock.patch.object(ec, "run", side_effect=lambda *a, **_k: commit if "^{commit}" in a[-1] else "9" * 40),
+            mock.patch.object(ec, "blob", side_effect=lambda ref, rel: b"a" if ref == head else b"b"),
+        ):
+            errs = ec._verify_independent_check(good_ic, head, "leanprover/lean4:v4.37.1", tg, ins, "ic")
+            self.assertGreaterEqual(len(errs), 20)
+            self.assertTrue(any("nanoda.errors" in e for e in errs))
+            self.assertTrue(any("sorryAx" in e for e in errs))
+            self.assertTrue(any("lakefile.toml differs" in e for e in errs))
 
-        # Malformed JSON in TENGOKU_INDEPENDENT_CHECK_JSON fails closed
-        with mock.patch.dict(os.environ, {"TENGOKU_INDEPENDENT_CHECK_JSON": "{bad"}, clear=True):
-            self.assertTrue(ec._verify_independent_check(good_ic, "leanprover/lean4:v4.37.1", tg, ins, "ic"))
+        # Unresolvable checked commit fails closed
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(ic_meta=good_meta, ic_bytes=good_bytes),
+            ),
+            mock.patch.object(ec, "run", return_value=""),
+        ):
+            errs = ec._verify_independent_check(good_ic, head, "leanprover/lean4:v4.37.1", tg, ins, "ic")
+            self.assertTrue(any("not resolvable" in e for e in errs))
 
-        # Sorry > 0 inside axiom_scan even when passed=True fails
-        ic_s, env_s = _make_ic_bundle(tg, ins, passed=True, sorry=2)
-        with mock.patch.dict(os.environ, {"TENGOKU_INDEPENDENT_CHECK_JSON": env_s}, clear=True):
-            errs = ec._verify_independent_check(ic_s, "leanprover/lean4:v4.37.1", tg, ins, "ic")
-            self.assertTrue(any("sorry=2" in e for e in errs))
+        # API failures fail closed
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(ec.subprocess, "run", side_effect=_make_fake_gh_runner(fail_runs=True)),
+        ):
+            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
+            self.assertTrue(ec._verify_independent_check(good_ic, head, "leanprover/lean4:v4.37.1", tg, ins, "ic"))
+
+        # PR reviews fetch
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO, "PR_NUMBER": "1059"}, clear=True),
+            mock.patch.object(ec.subprocess, "run", side_effect=_make_fake_gh_runner(reviews=[{"state": "APPROVED"}])),
+        ):
+            self.assertEqual(ec._fetch_pr_reviews(), [{"state": "APPROVED"}])
+
+        self.assertFalse(ec.is_evolution_seed("a", "--staged"))
+        self.assertFalse(ec.is_evolution_promote("a", "--staged"))
+        with self.assertRaises(SystemExit):
+            ec.main([])
 
     def test_verify_override_review_edge_cases_fail_closed(self) -> None:
         head = "a" * 40
-        # Missing submitted_at on state-changing review by approver -> fail closed!
         ok, msg = ec.verify_override_review(
             [{"state": "CHANGES_REQUESTED", "commit_id": head, "user": {"login": ec.OVERRIDE_APPROVER}, "body": "wait"}],
             ec.OVERRIDE_APPROVER,
@@ -363,7 +571,6 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("submitted_at", msg)
 
-        # Invalid review id (string instead of int) -> fail closed (no ValueError crash!)
         ok, msg = ec.verify_override_review(
             [
                 {
@@ -382,7 +589,6 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("invalid review id", msg)
 
-        # Wrong bump_id and non-APPROVED review state
         ok, msg = ec.verify_override_review(
             [
                 {
@@ -419,7 +625,6 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("v4.36.0", msg)
 
-        # Empty reviews list -> fail closed
         ok, _ = ec.verify_override_review([], ec.OVERRIDE_APPROVER, head, "v4.37.1")
         self.assertFalse(ok)
 
@@ -449,7 +654,6 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         )
         self.assertEqual(len(errs), 6)
 
-        # Library with 0 theorems at head cannot be excluded via upstream-updates
         _, _, _, errs = ec.check_preservation(
             base_m,
             {"alpha-lib": (set(), {"leanprover/lean4:v4.37.1"}, {"2" * 40})},
@@ -464,88 +668,12 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         )
         self.assertTrue(any("0 theorems" in e for e in errs))
 
-    def test_mocked_live_gh_api_paths_and_schema_error_branches(self) -> None:
-        tg = "1" * 40
-        ins = "2" * 40
-        ic_obj, _ = _make_ic_bundle(tg, ins)
-        rep_bytes = json.dumps(
-            {"commit": IC_COMMIT, "toolchain": "leanprover/lean4:v4.37.1", "axiom_scan": {"passed": True, "sorry": 0, "non_standard": 0}},
-            sort_keys=True,
-        ).encode("utf-8")
-
-        def fake_gh(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
-            if cmd[:2] == ["gh", "api"] and "emissary-archangel" in cmd[2]:
-                return subprocess.CompletedProcess(
-                    cmd,
-                    0,
-                    stdout=json.dumps(
-                        {
-                            "conclusion": "success",
-                            "head_branch": "main",
-                            "path": ".github/workflows/evolution-preflight.yml",
-                            "display_title": "evolution-preflight v4.37.1 (leanprover/lean4:v4.37.1)",
-                        }
-                    ),
-                    stderr="",
-                )
-            if cmd[:2] == ["gh", "api"] and "/actions/runs/" in cmd[2]:
-                return subprocess.CompletedProcess(
-                    cmd,
-                    0,
-                    stdout=json.dumps(
-                        {
-                            "conclusion": "success",
-                            "head_branch": "main",
-                            "path": ".github/workflows/independent-check.yml",
-                            "display_title": f"independent check of {IC_COMMIT}",
-                        }
-                    ),
-                    stderr="",
-                )
-            if cmd[:2] == ["gh", "api"] and "/reviews" in cmd[2]:
-                return subprocess.CompletedProcess(cmd, 0, stdout='{"state":"APPROVED"}\n', stderr="")
-            if cmd[:3] == ["gh", "run", "download"]:
-                out_dir = Path(cmd[cmd.index("-D") + 1])
-                art = cmd[cmd.index("-n") + 1]
-                if art.startswith("feature-parity-"):
-                    (out_dir / f"{art}.json").write_bytes(PARITY_REPORT_BYTES)
-                else:
-                    (out_dir / "independent-check.json").write_bytes(rep_bytes)
-                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
-            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
-
-        with (
-            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "competemath/tengoku", "PR_NUMBER": "1059"}, clear=True),
-            mock.patch.object(ec.subprocess, "run", side_effect=fake_gh),
-            mock.patch.object(
-                ec, "run", side_effect=lambda *a, **_k: tg if ":Tengoku" in a[-1] else ins if ":data/intake" in a[-1] else ""
-            ),
-            mock.patch.object(ec, "blob", return_value=b"leanprover/lean4:v4.37.1\n"),
-        ):
-            self.assertEqual(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"), [])
-            self.assertEqual(ec._verify_independent_check(ic_obj, "leanprover/lean4:v4.37.1", tg, ins, "ic"), [])
-            self.assertEqual(ec._fetch_pr_reviews(), [{"state": "APPROVED"}])
-
-        def fake_gh_fail(cmd: list[str], **_kw: object) -> subprocess.CompletedProcess[str]:
-            return subprocess.CompletedProcess(cmd, 1, stdout="", stderr="HTTP 404")
-
-        with (
-            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "competemath/tengoku"}, clear=True),
-            mock.patch.object(ec.subprocess, "run", side_effect=fake_gh_fail),
-        ):
-            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
-            self.assertTrue(ec._verify_independent_check(ic_obj, "leanprover/lean4:v4.37.1", tg, ins, "ic"))
-
-        self.assertFalse(ec.is_evolution_seed("a", "--staged"))
-        self.assertFalse(ec.is_evolution_promote("a", "--staged"))
-        with self.assertRaises(SystemExit):
-            ec.main([])
-
 
 class TestEvolutionSeed(unittest.TestCase):
     def test_seed_classify_queue_credits_and_allowlist(self) -> None:
         r = EvoRepo({"alpha-lib": ("1" * 40, ["A.t1", "A.t2"])})
         self.addCleanup(r.cleanup)
+        gh_env = r.configure_gh()
         r.git("checkout", "-q", "-b", "seed-pr")
         r.write("lean-toolchain", "leanprover/lean4:v4.37.1\n")
         r.write("Tengoku/Seed/Basic.lean", "theorem seed_v4371 : True := trivial\n")
@@ -568,38 +696,27 @@ class TestEvolutionSeed(unittest.TestCase):
         )
         head = r.commit("seed v4.37.1")
 
-        # classify.py identifies evolution-seed
         rc_c, out_c = r.gate("classify.py", r.base_sha, head)
         self.assertEqual(rc_c, 0, out_c)
         self.assertIn("class=evolution-seed", out_c)
 
-        # queue_targets.py emits Tengoku.Seed (no skipping!) and succeeds on --regenerate
         rc_q, out_q = r.gate("queue_targets.py", r.base_sha, head)
         self.assertEqual(rc_q, 0, out_q)
         self.assertEqual(out_q.strip(), "Tengoku.Seed")
         rc_qr, _ = r.gate("queue_targets.py", r.base_sha, head, "--regenerate")
         self.assertEqual(rc_qr, 0)
 
-        # credits.py allows clearing the intake bundle backed by deleted manifest
         rc_cr, out_cr = r.gate("credits.py", r.base_sha, head, "--evolution-seed")
         self.assertEqual(rc_cr, 0, out_cr)
 
-        # Blocked on main!
-        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={"PR_BASE_REF": "main", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON})
+        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main"})
         self.assertEqual(rc, 1)
         self.assertIn("NEVER main", out)
 
-        # Allowed on evolution/v4.37.1 with verified parity proof!
-        rc, out = r.gate(
-            "evolution_check.py",
-            r.base_sha,
-            head,
-            env={"PR_BASE_REF": "evolution/v4.37.1", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON},
-        )
+        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "evolution/v4.37.1"})
         self.assertEqual(rc, 0, out)
         self.assertIn("evolution-seed ok", out)
 
-        # Under-reporting baseline_intake_counts is caught immediately
         r.write(
             "data/evolution/v4.37.1/seed.json",
             json.dumps(
@@ -616,25 +733,14 @@ class TestEvolutionSeed(unittest.TestCase):
             ),
         )
         bad_head = r.commit("cheat denominator")
-        rc, out = r.gate(
-            "evolution_check.py",
-            r.base_sha,
-            bad_head,
-            env={"PR_BASE_REF": "evolution/v4.37.1", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON},
-        )
+        rc, out = r.gate("evolution_check.py", r.base_sha, bad_head, env={**gh_env, "PR_BASE_REF": "evolution/v4.37.1"})
         self.assertEqual(rc, 1)
         self.assertIn("baseline_intake_counts", out)
 
-        # Seed deleting non-intake namespace Tengoku/Core/Helper.lean is blocked by evolution_check, queue_targets, AND credits
         r.git("checkout", "-q", head)
         r.git("rm", "-q", "Tengoku/Core/Helper.lean")
         core_del = r.commit("delete non-intake Core")
-        rc, out = r.gate(
-            "evolution_check.py",
-            r.base_sha,
-            core_del,
-            env={"PR_BASE_REF": "evolution/v4.37.1", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON},
-        )
+        rc, out = r.gate("evolution_check.py", r.base_sha, core_del, env={**gh_env, "PR_BASE_REF": "evolution/v4.37.1"})
         self.assertEqual(rc, 1)
         self.assertIn("Tengoku/Core/Helper.lean", out)
         rc_q, out_q = r.gate("queue_targets.py", r.base_sha, core_del)
@@ -646,7 +752,7 @@ class TestEvolutionSeed(unittest.TestCase):
 
 
 class TestEvolutionPromote(unittest.TestCase):
-    def _build_promote_repo(self, n_theorems: int, drop_count: int, extra_lib_updated: bool = False) -> tuple[EvoRepo, str, str]:
+    def _build_promote_repo(self, n_theorems: int, drop_count: int, extra_lib_updated: bool = False) -> tuple[EvoRepo, str, dict, bytes]:
         libs = {"alpha-lib": ("1" * 40, [f"A.t{i}" for i in range(n_theorems)])}
         if extra_lib_updated:
             libs["beta-lib"] = ("2" * 40, ["B.old1", "B.old2", "B.old3"])
@@ -698,10 +804,11 @@ class TestEvolutionPromote(unittest.TestCase):
                     }
                 ),
             )
-        tmp_head = r.commit("stage trees")
-        tg_tree = r.git("rev-parse", f"{tmp_head}:Tengoku").strip()
-        in_tree = r.git("rev-parse", f"{tmp_head}:data/intake").strip()
-        ic_obj, ic_env = _make_ic_bundle(tg_tree, in_tree)
+        # Real pre-graduation commit verified by independent-check.yml
+        checked_commit = r.commit("stage evolution trees")
+        tg_tree = r.git("rev-parse", f"{checked_commit}:Tengoku").strip()
+        in_tree = r.git("rev-parse", f"{checked_commit}:data/intake").strip()
+        ic_obj, ic_meta, ic_bytes = _make_ic_report_and_meta(checked_commit)
         r.write(
             "data/evolution/v4.37.1/graduation.json",
             json.dumps(
@@ -719,12 +826,13 @@ class TestEvolutionPromote(unittest.TestCase):
             ),
         )
         head = r.commit("add graduation")
-        return r, head, ic_env
+        return r, head, ic_meta, ic_bytes
 
     def test_exact_99_99_boundary_classify_and_queue_targets(self) -> None:
-        r_ok, h_ok, ic_env = self._build_promote_repo(10000, drop_count=1)
+        r_ok, h_ok, ic_meta, ic_bytes = self._build_promote_repo(10000, drop_count=1)
         self.addCleanup(r_ok.cleanup)
-        # classify.py -> evolution-promote; queue_targets.py -> Tengoku.All (never skips build!)
+        gh_env = r_ok.configure_gh(ic_meta=ic_meta, ic_bytes=ic_bytes)
+
         rc_c, out_c = r_ok.gate("classify.py", r_ok.base_sha, h_ok)
         self.assertEqual(rc_c, 0, out_c)
         self.assertIn("class=evolution-promote", out_c)
@@ -732,52 +840,40 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertEqual(rc_q, 0, out_q)
         self.assertEqual(out_q.strip(), "Tengoku.All")
 
-        # 9999/10000 = 99.99% exact -> PASS with verified parity + independent check
-        rc, out = r_ok.gate(
-            "evolution_check.py",
-            r_ok.base_sha,
-            h_ok,
-            env={"PR_BASE_REF": "main", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON, "TENGOKU_INDEPENDENT_CHECK_JSON": ic_env},
-        )
+        rc, out = r_ok.gate("evolution_check.py", r_ok.base_sha, h_ok, env={**gh_env, "PR_BASE_REF": "main"})
         self.assertEqual(rc, 0, out)
         self.assertIn("99.9900%", out)
 
-        # Hacktron CMO-FD-11 regression: forged/unverified independent_check without real run/artifact MUST FAIL!
-        rc_forged, out_forged = r_ok.gate(
-            "evolution_check.py",
-            r_ok.base_sha,
-            h_ok,
-            env={"PR_BASE_REF": "main", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON},
-        )
+        # Hacktron CMO-FD-11 regression: self-attested independent_check without real CI run MUST FAIL CLOSED!
+        rc_forged, out_forged = r_ok.gate("evolution_check.py", r_ok.base_sha, h_ok, env={"PR_BASE_REF": "main"})
         self.assertEqual(rc_forged, 1)
         self.assertIn("cannot verify independent_check", out_forged)
 
+        # Tampering lakefile.toml after independent-check commit MUST FAIL!
+        r_ok.write("lakefile.toml", 'name = "tengoku"\n# tampered\n')
+        h_tamper = r_ok.commit("tamper lakefile after independent-check")
+        rc_t, out_t = r_ok.gate("evolution_check.py", r_ok.base_sha, h_tamper, env={**gh_env, "PR_BASE_REF": "main"})
+        self.assertEqual(rc_t, 1)
+        self.assertIn("lakefile.toml differs", out_t)
+
         # 9998/10000 = 99.98% -> FAIL without override
-        r_fail, h_fail, ic_env_f = self._build_promote_repo(10000, drop_count=2)
+        r_fail, h_fail, ic_meta_f, ic_bytes_f = self._build_promote_repo(10000, drop_count=2)
         self.addCleanup(r_fail.cleanup)
-        rc, out = r_fail.gate(
-            "evolution_check.py",
-            r_fail.base_sha,
-            h_fail,
-            env={"PR_BASE_REF": "main", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON, "TENGOKU_INDEPENDENT_CHECK_JSON": ic_env_f},
-        )
+        gh_env_f = r_fail.configure_gh(ic_meta=ic_meta_f, ic_bytes=ic_bytes_f)
+        rc, out = r_fail.gate("evolution_check.py", r_fail.base_sha, h_fail, env={**gh_env_f, "PR_BASE_REF": "main"})
         self.assertEqual(rc, 1)
         self.assertIn("preservation floor failed", out)
 
     def test_upstream_updated_library_excluded_from_denominator(self) -> None:
-        r, head, ic_env = self._build_promote_repo(10000, drop_count=0, extra_lib_updated=True)
+        r, head, ic_meta, ic_bytes = self._build_promote_repo(10000, drop_count=0, extra_lib_updated=True)
         self.addCleanup(r.cleanup)
-        rc, out = r.gate(
-            "evolution_check.py",
-            r.base_sha,
-            head,
-            env={"PR_BASE_REF": "main", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON, "TENGOKU_INDEPENDENT_CHECK_JSON": ic_env},
-        )
+        gh_env = r.configure_gh(ic_meta=ic_meta, ic_bytes=ic_bytes)
+        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main"})
         self.assertEqual(rc, 0, out)
         self.assertIn("10000/10000", out)
 
     def test_override_requires_mikaelbashir14096545_active_head_review(self) -> None:
-        r, _, ic_env = self._build_promote_repo(10000, drop_count=5)
+        r, _, ic_meta, ic_bytes = self._build_promote_repo(10000, drop_count=5)
         self.addCleanup(r.cleanup)
         r.write(
             "data/evolution/v4.37.1/override.json",
@@ -793,16 +889,12 @@ class TestEvolutionPromote(unittest.TestCase):
             ),
         )
         head = r.commit("add override")
-        base_env = {
-            "PR_BASE_REF": "main",
-            "HEAD_SHA": head,
-            "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON,
-            "TENGOKU_INDEPENDENT_CHECK_JSON": ic_env,
-        }
 
         # Main account review CANNOT satisfy override!
-        wrong_reviews = json.dumps(
-            [
+        gh_env = r.configure_gh(
+            ic_meta=ic_meta,
+            ic_bytes=ic_bytes,
+            reviews=[
                 {
                     "id": 1,
                     "submitted_at": "2026-12-26T10:00:00Z",
@@ -811,15 +903,19 @@ class TestEvolutionPromote(unittest.TestCase):
                     "user": {"login": "mikael-bashir"},
                     "body": "evolution-override: v4.37.1",
                 }
-            ]
+            ],
         )
-        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**base_env, "TENGOKU_PR_REVIEWS_JSON": wrong_reviews})
+        rc, out = r.gate(
+            "evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main", "PR_NUMBER": "1059", "HEAD_SHA": head}
+        )
         self.assertEqual(rc, 1)
         self.assertIn("not mikaelbashir14096545", out)
 
         # Stale commit review CANNOT satisfy override!
-        stale_reviews = json.dumps(
-            [
+        gh_env = r.configure_gh(
+            ic_meta=ic_meta,
+            ic_bytes=ic_bytes,
+            reviews=[
                 {
                     "id": 2,
                     "submitted_at": "2026-12-26T10:00:00Z",
@@ -828,20 +924,24 @@ class TestEvolutionPromote(unittest.TestCase):
                     "user": {"login": "mikaelbashir14096545"},
                     "body": "evolution-override: v4.37.1",
                 }
-            ]
+            ],
         )
-        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**base_env, "TENGOKU_PR_REVIEWS_JSON": stale_reviews})
+        rc, out = r.gate(
+            "evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main", "PR_NUMBER": "1059", "HEAD_SHA": head}
+        )
         self.assertEqual(rc, 1)
         self.assertIn("a push voids it", out)
 
-        # Missing PR review context MUST fail closed!
-        rc, out = r.gate("evolution_check.py", r.base_sha, head, env=base_env)
+        # Missing PR_NUMBER MUST fail closed!
+        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main", "HEAD_SHA": head})
         self.assertEqual(rc, 1)
         self.assertIn("PR context", out)
 
         # Later CHANGES_REQUESTED invalidates an earlier APPROVED override!
-        revoked_reviews = json.dumps(
-            [
+        gh_env = r.configure_gh(
+            ic_meta=ic_meta,
+            ic_bytes=ic_bytes,
+            reviews=[
                 {
                     "id": 1,
                     "submitted_at": "2026-12-26T10:00:00Z",
@@ -858,15 +958,19 @@ class TestEvolutionPromote(unittest.TestCase):
                     "user": {"login": "mikaelbashir14096545"},
                     "body": "Hold on.",
                 },
-            ]
+            ],
         )
-        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**base_env, "TENGOKU_PR_REVIEWS_JSON": revoked_reviews})
+        rc, out = r.gate(
+            "evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main", "PR_NUMBER": "1059", "HEAD_SHA": head}
+        )
         self.assertEqual(rc, 1)
         self.assertIn("CHANGES_REQUESTED", out)
 
         # Exact HEAD APPROVED review by mikaelbashir14096545 -> PASS!
-        good_reviews = json.dumps(
-            [
+        gh_env = r.configure_gh(
+            ic_meta=ic_meta,
+            ic_bytes=ic_bytes,
+            reviews=[
                 {
                     "id": 3,
                     "submitted_at": "2026-12-26T12:00:00Z",
@@ -875,26 +979,24 @@ class TestEvolutionPromote(unittest.TestCase):
                     "user": {"login": "mikaelbashir14096545"},
                     "body": "evolution-override: v4.37.1",
                 }
-            ]
+            ],
         )
-        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**base_env, "TENGOKU_PR_REVIEWS_JSON": good_reviews})
+        rc, out = r.gate(
+            "evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main", "PR_NUMBER": "1059", "HEAD_SHA": head}
+        )
         self.assertEqual(rc, 0, out)
         self.assertIn("WAIVED by mikaelbashir14096545", out)
 
     def test_promote_blocks_trusted_schema_and_non_intake_namespace_smuggling(self) -> None:
-        r, _, ic_env = self._build_promote_repo(10, drop_count=0)
+        r, _, ic_meta, ic_bytes = self._build_promote_repo(10, drop_count=0)
         self.addCleanup(r.cleanup)
+        gh_env = r.configure_gh(ic_meta=ic_meta, ic_bytes=ic_bytes)
         r.write("data/trusted/forged.jsonl", '{"not_a_valid_record": true}\n')
         r.write("schemas/unrelated.json", '{"unrelated": true}\n')
         r.write("Tengoku/Backdoor/Evil.lean", "theorem evil : True := trivial\n")
         head = r.commit("smuggle trusted schema and non-intake namespace")
 
-        rc, out = r.gate(
-            "evolution_check.py",
-            r.base_sha,
-            head,
-            env={"PR_BASE_REF": "main", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON, "TENGOKU_INDEPENDENT_CHECK_JSON": ic_env},
-        )
+        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main"})
         self.assertEqual(rc, 1)
         self.assertIn("data/trusted/forged.jsonl", out)
         self.assertIn("schemas/unrelated.json", out)
@@ -905,33 +1007,29 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertIn("disallowed paths", out_q)
 
     def test_promote_fail_closed_base_ref_tree_binding_parity_and_credits(self) -> None:
-        r, head, ic_env = self._build_promote_repo(10, drop_count=0)
+        r, head, ic_meta, ic_bytes = self._build_promote_repo(10, drop_count=0)
         self.addCleanup(r.cleanup)
-        base_env = {"PR_BASE_REF": "main", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON, "TENGOKU_INDEPENDENT_CHECK_JSON": ic_env}
+        gh_env = r.configure_gh(ic_meta=ic_meta, ic_bytes=ic_bytes)
 
-        # Unset PR_BASE_REF MUST fail closed
-        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**base_env, "PR_BASE_REF": ""})
+        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": ""})
         self.assertEqual(rc, 1)
         self.assertIn("must target 'main' exactly", out)
 
-        # Missing frugal in parity proof MUST fail
         grad = json.loads((r.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
         bad_p = json.loads(json.dumps(grad))
         bad_p["feature_parity_proof"]["tools_verified"] = sorted(ec.REQUIRED_PARITY_TOOLS - {"frugal"})
         r.write("data/evolution/v4.37.1/graduation.json", json.dumps(bad_p))
         h_p = r.commit("drop frugal")
-        rc, out = r.gate("evolution_check.py", r.base_sha, h_p, env=base_env)
+        rc, out = r.gate("evolution_check.py", r.base_sha, h_p, env={**gh_env, "PR_BASE_REF": "main"})
         self.assertEqual(rc, 1)
         self.assertIn("frugal", out)
 
-        # Wrong tengoku_tree_sha MUST fail
         r.write("data/evolution/v4.37.1/graduation.json", json.dumps({**grad, "tengoku_tree_sha": "f" * 40}))
         h_t = r.commit("bad tree sha")
-        rc, out = r.gate("evolution_check.py", r.base_sha, h_t, env=base_env)
+        rc, out = r.gate("evolution_check.py", r.base_sha, h_t, env={**gh_env, "PR_BASE_REF": "main"})
         self.assertEqual(rc, 1)
         self.assertIn("tengoku_tree_sha", out)
 
-        # Credits MUST catch stripped Authors: on modified intake file AND deleted non-intake file on promote
         r.write("data/evolution/v4.37.1/graduation.json", json.dumps(grad))
         r.write("Tengoku/AlphaLib/Mod.lean", "theorem ok : True := trivial\n")
         r.git("rm", "-q", "Tengoku/Core/Helper.lean")
