@@ -291,8 +291,46 @@ def _read_intake_manifests(rev: str) -> dict[str, LibraryManifest]:
     return out
 
 
-def _verify_tar_attestation(members: dict[str, bytes], canonical: bool) -> bool:
-    """Build canonical factory tar for `members` and verify Sigstore SLSA attestation from `emissary-archangel` `main`."""
+TENGOKU_PARITY_REQUIRED_FILES = (
+    "TengokuAxioms.lean",
+    "TengokuExtract.lean",
+    "TengokuIsnad.lean",
+    "TengokuLeak.lean",
+    "tools/CommandKeywords.lean",
+)
+TENGOKU_PARITY_SPLITCHECK_PREFIX = "tools/splitcheck/"
+TENGOKU_PARITY_SPLITCHECK_REQUIRED = "tools/splitcheck/olean_export/patch_lean4export.py"
+
+
+def _is_parity_splitcheck_path(rel: str) -> bool:
+    if not rel.startswith(TENGOKU_PARITY_SPLITCHECK_PREFIX) or rel.endswith(".pyc"):
+        return False
+    return not any(part in ("target", ".git", "__pycache__") for part in rel.split("/"))
+
+
+def _compute_tengoku_tools_sha256(rev: str) -> str | None:
+    """Compute deterministic SHA-256 of all 6 Tengoku tool inputs verified by `evolution-preflight.yml` at `rev`."""
+    split_listing = [
+        p.strip()
+        for p in run("ls-tree", "-r", "--name-only", rev, "tools/splitcheck", check=False).splitlines()
+        if _is_parity_splitcheck_path(p.strip())
+    ]
+    if TENGOKU_PARITY_SPLITCHECK_REQUIRED not in split_listing:
+        return None
+    h = hashlib.sha256()
+    for rel in sorted({*TENGOKU_PARITY_REQUIRED_FILES, *split_listing}):
+        raw = blob(rev, rel)
+        if raw is None:
+            return None
+        h.update(f"{rel}\0{len(raw)}\0".encode())
+        h.update(raw)
+    return h.hexdigest()
+
+
+def _verify_tar_attestation(members: dict[str, bytes], canonical: bool, expected_source_digest: str) -> bool:
+    """Build canonical factory tar for `members` and verify Sigstore SLSA attestation pinned to `expected_source_digest`."""
+    if not isinstance(expected_source_digest, str) or not SHA_RE.fullmatch(expected_source_digest):
+        return False
     packed: dict[str, bytes] = {}
     for k, raw in members.items():
         if canonical and k.endswith(".lean"):
@@ -305,23 +343,32 @@ def _verify_tar_attestation(members: dict[str, bytes], canonical: bool) -> bool:
         tar_path = str(Path(td) / "bundle.tar")
         write_tar(packed, tar_path)
         for wf in FACTORY_INTAKE_WORKFLOWS:
-            res = subprocess.run(
-                [
-                    "gh",
-                    "attestation",
-                    "verify",
-                    tar_path,
-                    "--repo",
-                    FACTORY_REPO,
-                    "--signer-workflow",
-                    wf,
-                    "--source-ref",
-                    "refs/heads/main",
-                ],
-                capture_output=True,
-                text=True,
-                check=False,
-            )
+            try:
+                res = subprocess.run(
+                    [
+                        "gh",
+                        "attestation",
+                        "verify",
+                        tar_path,
+                        "--repo",
+                        FACTORY_REPO,
+                        "--signer-workflow",
+                        wf,
+                        "--source-ref",
+                        "refs/heads/main",
+                        "--source-digest",
+                        expected_source_digest,
+                        "--signer-digest",
+                        expected_source_digest,
+                        "--deny-self-hosted-runners",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                    check=False,
+                )
+            except subprocess.TimeoutExpired:
+                continue
             if res.returncode == 0:
                 return True
     return False
@@ -332,14 +379,15 @@ def _verify_intake_slsa_provenance(
     head: str,
     files: list[tuple[str, str]],
     head_manifests: dict[str, LibraryManifest],
+    expected_factory_sha: str,
 ) -> list[str]:
     """Cryptographically verify EVERY modified intake library against `emissary-archangel` SLSA attestations.
 
-    Closes Hacktron CMO-FD-13 at the cryptographic root: even if someone retains `name` (or even `statement`
-    text in `manifest.jsonl`), modifying a single byte of any `Tengoku/<Ns>/*.lean` declaration, proof, or
-    `data/intake/<lib>/manifest.jsonl` breaks the deterministic bundle tar SHA-256 and fails Sigstore SLSA
-    verification against `competemath/emissary-archangel` (`refs/heads/main`), where Gate 2 kernel entailment
-    (`NewType -> OldType` against immutable `main` exports) proved every statement.
+    Closes Hacktron CMO-FD-13 and CMO-FD-14 at the cryptographic root: even if someone retains `name` (or even
+    `statement` text in `manifest.jsonl`), modifying a single byte of any `Tengoku/<Ns>/*.lean` declaration, proof,
+    or `data/intake/<lib>/manifest.jsonl` breaks the deterministic bundle tar SHA-256 and fails Sigstore SLSA
+    verification pinned to `expected_factory_sha` (`--source-digest` + `--signer-digest` on `refs/heads/main`),
+    proving every changed bundle was produced by the exact `emissary-archangel` commit proven by `feature_parity_proof`.
     """
     ns_to_lib = {pascal(lib): lib for lib in head_manifests}
     touched_libs: set[str] = set()
@@ -356,6 +404,8 @@ def _verify_intake_slsa_provenance(
         return [
             f"cannot verify SLSA provenance attestations for {len(touched_libs)} changed intake libraries without CI context (fail-closed)"
         ]
+    if not isinstance(expected_factory_sha, str) or not SHA_RE.fullmatch(expected_factory_sha):
+        return [f"cannot bind SLSA provenance attestations for {len(touched_libs)} changed intake libraries without valid parity head_sha"]
 
     canonical = os.environ.get("TENGOKU_ISNAD_REQUIRED") == "1"
     errs: list[str] = []
@@ -389,10 +439,11 @@ def _verify_intake_slsa_provenance(
                 members[key] = raw
             if missing_blob:
                 continue
-            if not _verify_tar_attestation(members, canonical=canonical):
+            if not _verify_tar_attestation(members, canonical=canonical, expected_source_digest=expected_factory_sha):
                 errs.append(
-                    f"{lib}: rebuilt intake bundle failed SLSA provenance verification against {FACTORY_REPO} (refs/heads/main) — "
-                    "Lean modules or manifest differ from the Gate 2–verified factory bundle"
+                    f"{lib}: rebuilt intake bundle failed SLSA provenance verification against {FACTORY_REPO} "
+                    f"(refs/heads/main @ {expected_factory_sha[:10]}) — "
+                    "Lean modules, manifest, or factory revision differ from the parity-proven Gate 2 bundle"
                 )
         else:
             # Multi-part library: verify each part-adding commit's canonical tar AND that head equals their exact union
@@ -454,8 +505,11 @@ def _verify_intake_slsa_provenance(
                     else:
                         members[p] = raw
                         assembled[p] = raw
-                if not part_ok or not _verify_tar_attestation(members, canonical=canonical):
-                    errs.append(f"{lib}: part {idx + 1} ({c[:10]}) failed SLSA provenance verification against {FACTORY_REPO}")
+                if not part_ok or not _verify_tar_attestation(members, canonical=canonical, expected_source_digest=expected_factory_sha):
+                    errs.append(
+                        f"{lib}: part {idx + 1} ({c[:10]}) failed SLSA provenance verification against {FACTORY_REPO} "
+                        f"(refs/heads/main @ {expected_factory_sha[:10]})"
+                    )
                     part_ok = False
                     break
             if part_ok:
@@ -583,6 +637,12 @@ def _validate_parity_proof(proof: Any, target_toolchain: str, ctx: str) -> list[
         errs.append(f"{ctx}.repo: must be 'competemath/emissary-archangel'")
     if not _is_int(proof.get("run_id")) or proof["run_id"] <= 0:
         errs.append(f"{ctx}.run_id: must be positive integer workflow run id")
+    if not isinstance(proof.get("head_sha"), str) or not SHA_RE.fullmatch(proof["head_sha"]):
+        errs.append(f"{ctx}.head_sha: must be 40-char lowercase hex emissary-archangel commit SHA")
+    if not isinstance(proof.get("tengoku_commit"), str) or not SHA_RE.fullmatch(proof["tengoku_commit"]):
+        errs.append(f"{ctx}.tengoku_commit: must be 40-char lowercase hex tengoku commit SHA")
+    if not isinstance(proof.get("tengoku_tools_sha256"), str) or not SHA256_RE.fullmatch(proof["tengoku_tools_sha256"]):
+        errs.append(f"{ctx}.tengoku_tools_sha256: must be 64-char lowercase hex digest of Tengoku tool sources")
     if not isinstance(proof.get("sha256"), str) or not SHA256_RE.fullmatch(proof["sha256"]):
         errs.append(f"{ctx}.sha256: must be 64-char lowercase hex digest")
     if proof.get("toolchain") != target_toolchain:
@@ -606,13 +666,81 @@ def _parse_iso_dt(raw: Any) -> datetime | None:
         return None
 
 
-def _fetch_verified_parity_proof(proof: dict[str, Any], base: str, bump_id: str, target_toolchain: str, ctx: str) -> list[str]:
-    """Independently verify `feature_parity_proof` against a live `main` run, head SHA, timestamp, and SLSA attestation (fail-closed).
+def _verify_parity_commit_binding(
+    proof: dict[str, Any],
+    doc: dict[str, Any],
+    base: str,
+    head: str,
+    expected_tengoku_commit: str,
+    run_head_sha: str,
+    run_created_dt: datetime | None,
+    run_created_raw: Any,
+    run_id: int,
+    ctx: str,
+) -> list[str]:
+    """Bind parity proof strictly to the exact factory commit, reviewed Tengoku commit, Tengoku tool sources, and commit timestamps."""
+    errs: list[str] = []
+    if proof["head_sha"] != run_head_sha:
+        errs.append(f"{ctx}: claimed head_sha {proof['head_sha'][:10]!r} != run head_sha {run_head_sha[:10]!r}")
+    if doc.get("emissary_commit") != run_head_sha:
+        errs.append(f"{ctx}: artifact emissary_commit {doc.get('emissary_commit')!r} != run head_sha {run_head_sha!r}")
 
-    Closes Hacktron CMO-FD-14: binds the parity proof run's `head_sha` to the live `main` tip of
-    `competemath/emissary-archangel`, rejects runs created before `base`, verifies the artifact's
-    Sigstore SLSA build-provenance attestation (`evolution-preflight.yml` on `refs/heads/main`), and
-    binds `doc["run_id"]` and raw artifact bytes SHA-256 strictly.
+    if not SHA_RE.fullmatch(expected_tengoku_commit):
+        errs.append(f"{ctx}: expected tengoku commit is invalid ({expected_tengoku_commit!r})")
+    else:
+        if proof["tengoku_commit"] != expected_tengoku_commit:
+            errs.append(f"{ctx}: claimed tengoku_commit {proof['tengoku_commit'][:10]!r} != expected {expected_tengoku_commit[:10]!r}")
+        if doc.get("tengoku_commit") != expected_tengoku_commit:
+            errs.append(f"{ctx}: artifact tengoku_commit {doc.get('tengoku_commit')!r} != expected {expected_tengoku_commit!r}")
+
+    head_tools_sha = _compute_tengoku_tools_sha256(head)
+    if head_tools_sha is None:
+        errs.append(f"{ctx}: could not compute Tengoku tool sources digest at head {head[:10]}")
+    else:
+        if proof["tengoku_tools_sha256"] != head_tools_sha:
+            errs.append(f"{ctx}: claimed tengoku_tools_sha256 does not match head Tengoku tool sources")
+        if doc.get("tengoku_tools_sha256") != head_tools_sha:
+            errs.append(f"{ctx}: artifact tengoku_tools_sha256 does not match head Tengoku tool sources")
+        if SHA_RE.fullmatch(expected_tengoku_commit) and expected_tengoku_commit != head:
+            target_tools_sha = _compute_tengoku_tools_sha256(expected_tengoku_commit)
+            if target_tools_sha != head_tools_sha:
+                errs.append(f"{ctx}: Tengoku tool sources at {expected_tengoku_commit[:10]} differ from head {head[:10]}")
+
+    if run_created_dt is None:
+        errs.append(f"{ctx}: run {run_id} missing or invalid created_at timestamp")
+        return errs
+
+    for label, ref in (("base", base), ("reviewed evolution", expected_tengoku_commit)):
+        if not SHA_RE.fullmatch(ref):
+            continue
+        if label == "reviewed evolution" and ref == base:
+            continue
+        commit_iso = run("show", "-s", "--format=%cI", ref, check=False).strip()
+        commit_dt = _parse_iso_dt(commit_iso)
+        if commit_dt is None:
+            errs.append(f"{ctx}: could not resolve commit timestamp for {label} commit {ref[:10]}")
+        elif run_created_dt < commit_dt:
+            errs.append(f"{ctx}: run {run_id} created_at ({run_created_raw}) predates {label} commit ({commit_iso})")
+    return errs
+
+
+def _fetch_verified_parity_proof(
+    proof: dict[str, Any],
+    base: str,
+    head: str,
+    expected_tengoku_commit: str,
+    bump_id: str,
+    target_toolchain: str,
+    ctx: str,
+) -> list[str]:
+    """Independently verify `feature_parity_proof` against a live `main` run, factory & Tengoku commits, tool digest, and SLSA attestation (fail-closed).
+
+    Closes Hacktron CMO-FD-14 at the cryptographic root:
+      1. Binds `run_meta["head_sha"] == proof["head_sha"] == doc["emissary_commit"] == live_main_sha`.
+      2. Verifies Sigstore SLSA build-provenance with `--source-digest`, `--signer-digest`, and `--deny-self-hosted-runners`.
+      3. Binds `proof["tengoku_commit"] == doc["tengoku_commit"] == expected_tengoku_commit` (`base` on seed, `ic_commit` on promote)
+         and `proof["tengoku_tools_sha256"] == doc["tengoku_tools_sha256"] == _compute_tengoku_tools_sha256(head)`.
+      4. Rejects runs created before `base` or `expected_tengoku_commit`, requires exact `display_title`, and hashes raw artifact bytes.
     """
     errs: list[str] = []
     run_id = proof["run_id"]
@@ -689,6 +817,9 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], base: str, bump_id: str,
                     "refs/heads/main",
                     "--source-digest",
                     live_main_sha,
+                    "--signer-digest",
+                    live_main_sha,
+                    "--deny-self-hosted-runners",
                 ],
                 capture_output=True,
                 text=True,
@@ -721,22 +852,11 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], base: str, bump_id: str,
     run_head_sha = str(run_meta.get("head_sha") or "")
     if not SHA_RE.fullmatch(run_head_sha) or run_head_sha != live_main_sha:
         errs.append(f"{ctx}: run {run_id} head_sha {run_head_sha[:10]!r} != live {proof_repo} main {live_main_sha[:10]!r}")
-    if "head_sha" in proof and proof.get("head_sha") != run_head_sha:
-        errs.append(f"{ctx}: claimed head_sha {proof.get('head_sha')!r} != run head_sha {run_head_sha!r}")
-    run_created_dt = _parse_iso_dt(run_meta.get("created_at"))
-    base_commit_iso = run("show", "-s", "--format=%cI", base, check=False).strip()
-    base_dt = _parse_iso_dt(base_commit_iso)
-    if run_created_dt is None:
-        errs.append(f"{ctx}: run {run_id} missing or invalid created_at timestamp")
-    elif base_dt is None:
-        errs.append(f"{ctx}: could not resolve commit timestamp for base {base[:10]}")
-    elif run_created_dt < base_dt:
-        errs.append(f"{ctx}: run {run_id} created_at ({run_meta.get('created_at')}) predates base commit ({base_commit_iso})")
     if run_meta.get("path") != ".github/workflows/evolution-preflight.yml":
         errs.append(f"{ctx}: run {run_id} workflow path is {run_meta.get('path')!r}, not evolution-preflight.yml")
-    expected_title_tag = f"{bump_id} ({target_toolchain})"
-    if expected_title_tag not in str(run_meta.get("display_title") or ""):
-        errs.append(f"{ctx}: run {run_id} title {run_meta.get('display_title')!r} does not bind to {expected_title_tag!r}")
+    expected_title = f"evolution-preflight {bump_id} ({target_toolchain})"
+    if run_meta.get("display_title") != expected_title:
+        errs.append(f"{ctx}: run {run_id} title {run_meta.get('display_title')!r} != {expected_title!r}")
     actual_sha = hashlib.sha256(raw_bytes).hexdigest()
     try:
         doc = json.loads(raw_bytes.decode("utf-8"))
@@ -758,6 +878,20 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], base: str, bump_id: str,
     art_tools = doc.get("tools_verified")
     if not isinstance(art_tools, list) or not all(isinstance(t, str) for t in art_tools) or (REQUIRED_PARITY_TOOLS - set(art_tools)):
         errs.append(f"{ctx}: artifact missing required tools or malformed tools_verified")
+    errs.extend(
+        _verify_parity_commit_binding(
+            proof,
+            doc,
+            base,
+            head,
+            expected_tengoku_commit,
+            run_head_sha,
+            _parse_iso_dt(run_meta.get("created_at")),
+            run_meta.get("created_at"),
+            run_id,
+            ctx,
+        )
+    )
     return errs
 
 
@@ -1128,8 +1262,9 @@ def check_seed(base: str, head: str, bump_id: str, files: list[tuple[str, str]])
     elif head_tc != target_tc:
         errs.append(f"lean-toolchain at head ({head_tc!r}) != {seed_path}.target_toolchain ({target_tc!r})")
     bc = seed.get("base_commit")
-    if not isinstance(bc, str) or not SHA_RE.fullmatch(bc):
-        errs.append(f"{seed_path}.base_commit: must be 40-char hex SHA")
+    base_sha = run("rev-parse", "--verify", "-q", f"{base}^{{commit}}", check=False).strip() or base
+    if not isinstance(bc, str) or not SHA_RE.fullmatch(bc) or bc != base_sha:
+        errs.append(f"{seed_path}.base_commit: {bc!r} must equal exact base commit {base_sha!r}")
 
     # Verify baseline_intake_counts matches base's real data/intake/*/manifest.jsonl byte-for-byte in count
     base_manifests = _read_intake_manifests(base)
@@ -1146,7 +1281,13 @@ def check_seed(base: str, head: str, bump_id: str, files: list[tuple[str, str]])
     if not parity_errs and isinstance(seed.get("feature_parity_proof"), dict):
         errs.extend(
             _fetch_verified_parity_proof(
-                seed["feature_parity_proof"], base, bump_id, str(target_tc or ""), f"{seed_path}.feature_parity_proof"
+                seed["feature_parity_proof"],
+                base_sha,
+                head,
+                base_sha,
+                bump_id,
+                str(target_tc or ""),
+                f"{seed_path}.feature_parity_proof",
             )
         )
 
@@ -1195,15 +1336,6 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
     if not SHA_RE.fullmatch(actual_intake_tree) or grad.get("data_intake_tree_sha") != actual_intake_tree:
         errs.append(f"{grad_path}.data_intake_tree_sha ({grad.get('data_intake_tree_sha')!r}) != actual {actual_intake_tree!r}")
 
-    parity_errs = _validate_parity_proof(grad.get("feature_parity_proof"), str(target_tc or ""), f"{grad_path}.feature_parity_proof")
-    errs.extend(parity_errs)
-    if not parity_errs and isinstance(grad.get("feature_parity_proof"), dict):
-        errs.extend(
-            _fetch_verified_parity_proof(
-                grad["feature_parity_proof"], base, bump_id, str(target_tc or ""), f"{grad_path}.feature_parity_proof"
-            )
-        )
-
     # Independent check (Rust nanoda + bookkeeper or sharded independent-check) verified against real CI run & artifact
     errs.extend(
         _verify_independent_check(
@@ -1218,13 +1350,31 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
     ic_commit_str = str(grad["independent_check"].get("commit") or "") if isinstance(grad.get("independent_check"), dict) else ""
     errs.extend(_verify_evolution_branch_binding(head, bump_id, ic_commit_str, actual_tengoku_tree, actual_intake_tree))
 
+    base_sha = run("rev-parse", "--verify", "-q", f"{base}^{{commit}}", check=False).strip() or base
+    parity_errs = _validate_parity_proof(grad.get("feature_parity_proof"), str(target_tc or ""), f"{grad_path}.feature_parity_proof")
+    errs.extend(parity_errs)
+    parity_head_sha = ""
+    if not parity_errs and isinstance(grad.get("feature_parity_proof"), dict):
+        parity_head_sha = str(grad["feature_parity_proof"]["head_sha"])
+        errs.extend(
+            _fetch_verified_parity_proof(
+                grad["feature_parity_proof"],
+                base_sha,
+                head,
+                ic_commit_str,
+                bump_id,
+                str(target_tc or ""),
+                f"{grad_path}.feature_parity_proof",
+            )
+        )
+
     base_manifests = _read_intake_manifests(base)
     head_manifests = _read_intake_manifests(head)
 
     # Strict affirmative path allowlist bound to real intake-library namespaces only
     errs.extend(check_allowed_paths("evolution-promote", bump_id, files, base_manifests=base_manifests, head_manifests=head_manifests))
     errs.extend(_verify_intake_reports(head, head_manifests))
-    errs.extend(_verify_intake_slsa_provenance(base, head, files, head_manifests))
+    errs.extend(_verify_intake_slsa_provenance(base, head, files, head_manifests, expected_factory_sha=parity_head_sha))
 
     # Every intake manifest at head must be compiled on target_toolchain
     for lib, manifest in sorted(head_manifests.items()):

@@ -26,40 +26,67 @@ PARITY_RUN_ID = 123456
 PARITY_HEAD_SHA = "b" * 40
 PARITY_CREATED_AT = "2099-01-01T00:00:00Z"
 IC_RUN_ID = 777888
+UNIT_BASE_SHA = "0" * 40
+UNIT_HEAD_SHA = "1" * 40
+UNIT_TOOLS_SHA = "c" * 64
 
-PARITY_REPORT_BYTES = json.dumps(
-    {
-        "schema": 1,
-        "bump_id": "v4.37.1",
-        "run_id": PARITY_RUN_ID,
-        "toolchain": "leanprover/lean4:v4.37.1",
-        "all_passed": True,
+
+def _make_parity_fixture(
+    tengoku_commit: str = UNIT_BASE_SHA,
+    tools_sha: str = UNIT_TOOLS_SHA,
+    *,
+    head_sha: str = PARITY_HEAD_SHA,
+    emissary_commit: str | None = None,
+    doc_tengoku_commit: str | None = None,
+    doc_tools_sha: str | None = None,
+    run_id: int = PARITY_RUN_ID,
+    doc_run_id: int | None = None,
+    bump_id: str = "v4.37.1",
+    tc: str = "leanprover/lean4:v4.37.1",
+    created_at: str = PARITY_CREATED_AT,
+    title: str | None = None,
+) -> tuple[dict, dict, bytes]:
+    rep_bytes = json.dumps(
+        {
+            "schema": 1,
+            "bump_id": bump_id,
+            "run_id": run_id if doc_run_id is None else doc_run_id,
+            "emissary_commit": head_sha if emissary_commit is None else emissary_commit,
+            "tengoku_commit": tengoku_commit if doc_tengoku_commit is None else doc_tengoku_commit,
+            "tengoku_tools_sha256": tools_sha if doc_tools_sha is None else doc_tools_sha,
+            "toolchain": tc,
+            "all_passed": True,
+            "tools_verified": sorted(ec.REQUIRED_PARITY_TOOLS),
+        },
+        sort_keys=True,
+    ).encode("utf-8")
+    proof = {
+        "repo": PARITY_REPO,
+        "run_id": run_id,
+        "head_sha": head_sha,
+        "tengoku_commit": tengoku_commit,
+        "tengoku_tools_sha256": tools_sha,
+        "sha256": hashlib.sha256(rep_bytes).hexdigest(),
+        "toolchain": tc,
         "tools_verified": sorted(ec.REQUIRED_PARITY_TOOLS),
-    },
-    sort_keys=True,
-).encode("utf-8")
-PARITY_SHA256 = hashlib.sha256(PARITY_REPORT_BYTES).hexdigest()
+    }
+    run_meta = {
+        "id": run_id,
+        "status": "completed",
+        "conclusion": "success",
+        "event": "workflow_dispatch",
+        "head_branch": "main",
+        "head_sha": head_sha,
+        "created_at": created_at,
+        "head_repository": {"full_name": PARITY_REPO},
+        "path": ".github/workflows/evolution-preflight.yml",
+        "display_title": f"evolution-preflight {bump_id} ({tc})" if title is None else title,
+    }
+    return proof, run_meta, rep_bytes
 
-PARITY_PROOF = {
-    "repo": PARITY_REPO,
-    "run_id": PARITY_RUN_ID,
-    "sha256": PARITY_SHA256,
-    "toolchain": "leanprover/lean4:v4.37.1",
-    "tools_verified": sorted(ec.REQUIRED_PARITY_TOOLS),
-}
 
-PARITY_RUN_META = {
-    "id": PARITY_RUN_ID,
-    "status": "completed",
-    "conclusion": "success",
-    "event": "workflow_dispatch",
-    "head_branch": "main",
-    "head_sha": PARITY_HEAD_SHA,
-    "created_at": PARITY_CREATED_AT,
-    "head_repository": {"full_name": PARITY_REPO},
-    "path": ".github/workflows/evolution-preflight.yml",
-    "display_title": "evolution-preflight v4.37.1 (leanprover/lean4:v4.37.1)",
-}
+PARITY_PROOF, PARITY_RUN_META, PARITY_REPORT_BYTES = _make_parity_fixture()
+PARITY_SHA256 = PARITY_PROOF["sha256"]
 
 
 def _make_ic_report_and_meta(
@@ -195,6 +222,9 @@ def _make_fake_gh_runner(
                 and cmd[cmd.index("--source-ref") + 1] == "refs/heads/main"
                 and "--source-digest" in cmd
                 and cmd[cmd.index("--source-digest") + 1] == parity_live_sha
+                and "--signer-digest" in cmd
+                and cmd[cmd.index("--signer-digest") + 1] == parity_live_sha
+                and "--deny-self-hosted-runners" in cmd
                 and "--signer-workflow" in cmd
                 and cmd[cmd.index("--signer-workflow") + 1] == f"{PARITY_REPO}/.github/workflows/evolution-preflight.yml"
             ):
@@ -237,21 +267,25 @@ if args[:2] == ["attestation", "verify"]:
         "competemath/emissary-archangel/.github/workflows/bump-sharded.yml",
         "competemath/emissary-archangel/.github/workflows/evolution-preflight.yml",
     }
+    want_digest = cfg.get("parity_source_digest")
     if (
         _opt("--repo") != "competemath/emissary-archangel"
         or _opt("--source-ref") != "refs/heads/main"
         or _opt("--signer-workflow") not in valid_wfs
+        or "--deny-self-hosted-runners" not in rest
+        or not want_digest
+        or _opt("--source-digest") != want_digest
+        or _opt("--signer-digest") != want_digest
     ):
         sys.stderr.write(f"missing or invalid provenance constraints: {rest}\\n")
         sys.exit(1)
-    if _opt("--signer-workflow") == "competemath/emissary-archangel/.github/workflows/evolution-preflight.yml":
-        want_digest = cfg.get("parity_source_digest")
-        if not want_digest or _opt("--source-digest") != want_digest:
-            sys.stderr.write(f"missing or mismatched --source-digest: {rest}\\n")
-            sys.exit(1)
     digest = hashlib.sha256(tar_path.read_bytes()).hexdigest()
-    allowed = set(cfg.get("attested_tars", []))
-    if digest in allowed:
+    allowed = cfg.get("attested_tars", {})
+    if isinstance(allowed, list):
+        ok = digest in set(allowed)
+    else:
+        ok = allowed.get(digest) == _opt("--source-digest")
+    if ok:
         print(f"verified {digest}")
         sys.exit(0)
     sys.stderr.write(f"no matching SLSA attestation for tar sha256 {digest}\\n")
@@ -282,6 +316,12 @@ class EvoRepo:
         self.write("Tengoku.lean", "import Tengoku.Seed.Basic\n")
         self.write("Tengoku/Seed/Basic.lean", "theorem seed_ok : True := trivial\n")
         self.write("Tengoku/Core/Helper.lean", "-- Authors: Core Team\ntheorem core_ok : True := trivial\n")
+        self.write("TengokuAxioms.lean", "-- stub axioms tool\n")
+        self.write("TengokuExtract.lean", "-- stub extract tool\n")
+        self.write("TengokuIsnad.lean", "-- stub isnad tool\n")
+        self.write("TengokuLeak.lean", "-- stub leak tool\n")
+        self.write("tools/CommandKeywords.lean", "-- stub command keywords tool\n")
+        self.write("tools/splitcheck/olean_export/patch_lean4export.py", "# stub splitcheck patcher\n")
         all_lines = ["import Tengoku"]
         corpora = {}
         for lib, (commit, thms) in libs.items():
@@ -335,6 +375,19 @@ class EvoRepo:
         self.git("commit", "-q", "-m", msg + "\n\nSigned-off-by: t <t@t>")
         return self.git("rev-parse", "HEAD").strip()
 
+    def tools_sha256(self, rev: str) -> str:
+        split_listing = [
+            p.strip()
+            for p in self.git("ls-tree", "-r", "--name-only", rev, "tools/splitcheck").splitlines()
+            if ec._is_parity_splitcheck_path(p.strip())
+        ]
+        h = hashlib.sha256()
+        for rel in sorted({*ec.TENGOKU_PARITY_REQUIRED_FILES, *split_listing}):
+            raw = subprocess.run(["git", "show", f"{rev}:{rel}"], cwd=self.dir, capture_output=True, check=True).stdout
+            h.update(f"{rel}\0{len(raw)}\0".encode())
+            h.update(raw)
+        return h.hexdigest()
+
     def bundle_tar_sha256(self, rev: str, lib: str) -> str:
         ns = ec.pascal(lib)
         members: dict[str, bytes] = {}
@@ -351,15 +404,19 @@ class EvoRepo:
         *,
         parity_meta: dict | None = PARITY_RUN_META,
         parity_bytes: bytes | None = PARITY_REPORT_BYTES,
+        parity_live_sha: str = PARITY_HEAD_SHA,
         ic_meta: dict | None = None,
         ic_bytes: bytes | None = None,
         reviews: list[dict] | None = None,
-        attested_tars: list[str] | None = None,
+        attested_tars: list[str] | dict[str, str] | None = None,
         pr_number: str = "1059",
     ) -> dict[str, str]:
-        api: dict[str, str] = {f"repos/{PARITY_REPO}/git/ref/heads/main": json.dumps({"object": {"sha": PARITY_HEAD_SHA}})}
+        api: dict[str, str] = {f"repos/{PARITY_REPO}/git/ref/heads/main": json.dumps({"object": {"sha": parity_live_sha}})}
         artifacts: dict[str, dict[str, str]] = {}
-        all_attested = list(attested_tars or [])
+        if isinstance(attested_tars, dict):
+            all_attested: list[str] | dict[str, str] = dict(attested_tars)
+        else:
+            all_attested = {d: parity_live_sha for d in (attested_tars or [])}
         if parity_meta is not None:
             api[f"repos/{PARITY_REPO}/actions/runs/{PARITY_RUN_ID}"] = json.dumps(parity_meta)
         if parity_bytes is not None:
@@ -367,7 +424,7 @@ class EvoRepo:
                 "filename": "feature-parity-v4.37.1.json",
                 "content": parity_bytes.decode("utf-8"),
             }
-            all_attested.append(hashlib.sha256(parity_bytes).hexdigest())
+            all_attested[hashlib.sha256(parity_bytes).hexdigest()] = parity_live_sha
         if ic_meta is not None:
             api[f"repos/{REPO}/actions/runs/{IC_RUN_ID}"] = json.dumps(ic_meta)
         if ic_bytes is not None:
@@ -384,7 +441,7 @@ class EvoRepo:
                     "api": api,
                     "artifacts": artifacts,
                     "attested_tars": all_attested,
-                    "parity_source_digest": PARITY_HEAD_SHA,
+                    "parity_source_digest": parity_live_sha,
                 }
             ),
             encoding="utf-8",
@@ -465,23 +522,31 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         bad = {
             "repo": "evil/repo",
             "run_id": 0,
+            "head_sha": "short",
+            "tengoku_commit": "short",
+            "tengoku_tools_sha256": "short",
             "sha256": "short",
             "toolchain": "leanprover/lean4:v4.34.0-rc2",
             "tools_verified": "nope",
         }
-        self.assertEqual(len(ec._validate_parity_proof(bad, "leanprover/lean4:v4.37.1", "p")), 5)
+        self.assertEqual(len(ec._validate_parity_proof(bad, "leanprover/lean4:v4.37.1", "p")), 8)
 
-        base = "0" * 40
+        base = UNIT_BASE_SHA
+        head = UNIT_HEAD_SHA
+        ic_commit = "2" * 40
 
-        def expect_base_show(*a: str, **_k: object) -> str:
-            self.assertEqual(a, ("show", "-s", "--format=%cI", base))
-            return "2026-12-26T00:00:00+00:00"
+        def expect_git_show(*a: str, **_k: object) -> str:
+            if a == ("show", "-s", "--format=%cI", base):
+                return "2026-12-26T00:00:00+00:00"
+            if a == ("show", "-s", "--format=%cI", ic_commit):
+                return "2026-12-26T01:00:00+00:00"
+            self.fail(f"unexpected git args: {a}")
 
         # Without GITHUB_REPOSITORY -> fail closed (zero env-var backdoors!)
         with mock.patch.dict(os.environ, {}, clear=True):
-            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
+            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
 
-        # Valid live mocked run passes (verifies exact git show args AND exact --source-digest & file digest)
+        # Valid live mocked run passes (verifies exact git show args, tools digest, --source-digest, --signer-digest, --deny-self-hosted-runners)
         with (
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
             mock.patch.object(
@@ -489,9 +554,12 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 "run",
                 side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES),
             ),
-            mock.patch.object(ec, "run", side_effect=expect_base_show),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
         ):
-            self.assertEqual(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"), [])
+            self.assertEqual(
+                ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"), []
+            )
 
         # Boundary: created_at == base commit timestamp passes; 1 second earlier fails!
         with (
@@ -503,21 +571,24 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                     parity_meta={**PARITY_RUN_META, "created_at": "2026-12-26T00:00:00Z"}, parity_bytes=PARITY_REPORT_BYTES
                 ),
             ),
-            mock.patch.object(ec, "run", side_effect=expect_base_show),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
         ):
-            self.assertEqual(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"), [])
+            self.assertEqual(
+                ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"), []
+            )
 
         # Timeout on gh api fails closed cleanly!
         with (
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
             mock.patch.object(ec.subprocess, "run", side_effect=subprocess.TimeoutExpired(["gh"], 60)),
         ):
-            errs_to = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            errs_to = ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
             self.assertEqual(len(errs_to), 1)
             self.assertIn("timed out", errs_to[0])
 
         # Hacktron CMO-FD-14 isolated defenses:
-        # 1) Stale head_sha != live emissary-archangel main SHA ONLY -> MUST FAIL!
+        # 1) Stale head_sha != live emissary-archangel main SHA -> MUST FAIL!
         with (
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
             mock.patch.object(
@@ -525,9 +596,10 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 "run",
                 side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES, parity_live_sha="9" * 40),
             ),
-            mock.patch.object(ec, "run", side_effect=expect_base_show),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
         ):
-            errs_sha = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            errs_sha = ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
             self.assertEqual(len(errs_sha), 1)
             self.assertIn("head_sha", errs_sha[0])
 
@@ -541,13 +613,116 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                     parity_meta={**PARITY_RUN_META, "created_at": "2026-12-25T23:59:59Z"}, parity_bytes=PARITY_REPORT_BYTES
                 ),
             ),
-            mock.patch.object(ec, "run", side_effect=expect_base_show),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
         ):
-            errs_old = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            errs_old = ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
             self.assertEqual(len(errs_old), 1)
             self.assertIn("predates base commit", errs_old[0])
 
-        # 3) Missing SLSA attestation on parity artifact ONLY -> MUST FAIL!
+        # 3) Run created_at after base BUT 1 second before reviewed ic_commit ONLY -> MUST FAIL!
+        p_ic, m_ic, b_ic = _make_parity_fixture(tengoku_commit=ic_commit, created_at="2026-12-26T00:59:59Z")
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(ec.subprocess, "run", side_effect=_make_fake_gh_runner(parity_meta=m_ic, parity_bytes=b_ic)),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
+        ):
+            errs_ic_old = ec._fetch_verified_parity_proof(p_ic, base, head, ic_commit, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_ic_old), 1)
+            self.assertIn("predates reviewed evolution commit", errs_ic_old[0])
+
+        # 4) Artifact tengoku_commit bound to DIFFERENT/older commit ONLY -> MUST FAIL!
+        p_wtg, m_wtg, b_wtg = _make_parity_fixture(tengoku_commit=base)
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(ec.subprocess, "run", side_effect=_make_fake_gh_runner(parity_meta=m_wtg, parity_bytes=b_wtg)),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
+        ):
+            errs_wtg = ec._fetch_verified_parity_proof(p_wtg, base, head, ic_commit, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_wtg), 2)
+            self.assertTrue(all("tengoku_commit" in e for e in errs_wtg))
+
+        # 5) Tengoku tools digest mismatch (tool file edited after parity run) ONLY -> MUST FAIL!
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES),
+            ),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value="d" * 64),
+        ):
+            errs_tools = ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_tools), 2)
+            self.assertTrue(all("tengoku_tools_sha256" in e for e in errs_tools))
+
+        # 5b) Tengoku tool sources differ between expected_tengoku_commit and head -> MUST FAIL!
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES),
+            ),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(
+                ec,
+                "_compute_tengoku_tools_sha256",
+                side_effect=lambda rev: UNIT_TOOLS_SHA if rev == head else "e" * 64,
+            ),
+        ):
+            errs_diff_tools = ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_diff_tools), 1)
+            self.assertIn("differ from head", errs_diff_tools[0])
+
+        # 5c) _compute_tengoku_tools_sha256 edge cases: missing splitcheck or missing blob -> None (fail closed)
+        self.assertFalse(ec._is_parity_splitcheck_path("other/file.py"))
+        self.assertFalse(ec._is_parity_splitcheck_path("tools/splitcheck/__pycache__/x.pyc"))
+        self.assertTrue(ec._is_parity_splitcheck_path("tools/splitcheck/pipeline.py"))
+        with mock.patch.object(ec, "run", return_value="tools/splitcheck/pipeline.py\n"):
+            self.assertIsNone(ec._compute_tengoku_tools_sha256(head))
+        with (
+            mock.patch.object(ec, "run", return_value=f"{ec.TENGOKU_PARITY_SPLITCHECK_REQUIRED}\n"),
+            mock.patch.object(ec, "blob", return_value=None),
+        ):
+            self.assertIsNone(ec._compute_tengoku_tools_sha256(head))
+        with (
+            mock.patch.object(ec, "run", return_value=f"{ec.TENGOKU_PARITY_SPLITCHECK_REQUIRED}\n"),
+            mock.patch.object(ec, "blob", return_value=b"ok"),
+        ):
+            self.assertEqual(len(ec._compute_tengoku_tools_sha256(head) or ""), 64)
+
+        # 5d) Unresolvable base commit timestamp -> fail closed
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES),
+            ),
+            mock.patch.object(ec, "run", return_value=""),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
+        ):
+            errs_ts = ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_ts), 1)
+            self.assertIn("could not resolve commit timestamp", errs_ts[0])
+
+        # 6) Artifact emissary_commit mismatch ONLY -> MUST FAIL!
+        p_em, m_em, b_em = _make_parity_fixture(emissary_commit="8" * 40)
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(ec.subprocess, "run", side_effect=_make_fake_gh_runner(parity_meta=m_em, parity_bytes=b_em)),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
+        ):
+            errs_em = ec._fetch_verified_parity_proof(p_em, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_em), 1)
+            self.assertIn("emissary_commit", errs_em[0])
+
+        # 7) Missing SLSA attestation on parity artifact ONLY -> MUST FAIL!
         with (
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
             mock.patch.object(
@@ -555,25 +730,15 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 "run",
                 side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=PARITY_REPORT_BYTES, parity_attested=False),
             ),
-            mock.patch.object(ec, "run", side_effect=expect_base_show),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
         ):
-            errs_att = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            errs_att = ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
             self.assertEqual(len(errs_att), 1)
             self.assertIn("SLSA provenance verification", errs_att[0])
 
-        # 4) Artifact run_id mismatch ONLY -> MUST FAIL!
-        wrong_rid_bytes = json.dumps(
-            {
-                "schema": 1,
-                "bump_id": "v4.37.1",
-                "run_id": 999999,
-                "toolchain": "leanprover/lean4:v4.37.1",
-                "all_passed": True,
-                "tools_verified": sorted(ec.REQUIRED_PARITY_TOOLS),
-            },
-            sort_keys=True,
-        ).encode("utf-8")
-        wrong_rid_proof = {**PARITY_PROOF, "sha256": hashlib.sha256(wrong_rid_bytes).hexdigest()}
+        # 8) Artifact run_id mismatch ONLY -> MUST FAIL!
+        wrong_rid_proof, _, wrong_rid_bytes = _make_parity_fixture(doc_run_id=999999)
         with (
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
             mock.patch.object(
@@ -581,11 +746,30 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 "run",
                 side_effect=_make_fake_gh_runner(parity_meta=PARITY_RUN_META, parity_bytes=wrong_rid_bytes),
             ),
-            mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
         ):
-            errs_rid = ec._fetch_verified_parity_proof(wrong_rid_proof, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            errs_rid = ec._fetch_verified_parity_proof(wrong_rid_proof, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
             self.assertEqual(len(errs_rid), 1)
             self.assertIn("artifact run_id", errs_rid[0])
+
+        # 9) Substring-only display_title spoof ONLY -> MUST FAIL!
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
+            mock.patch.object(
+                ec.subprocess,
+                "run",
+                side_effect=_make_fake_gh_runner(
+                    parity_meta={**PARITY_RUN_META, "display_title": "fake evolution-preflight v4.37.1 (leanprover/lean4:v4.37.1)"},
+                    parity_bytes=PARITY_REPORT_BYTES,
+                ),
+            ),
+            mock.patch.object(ec, "run", side_effect=expect_git_show),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=UNIT_TOOLS_SHA),
+        ):
+            errs_title = ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertEqual(len(errs_title), 1)
+            self.assertIn("title", errs_title[0])
 
         # Forged self-declared sha256 + wrong bump_id + unhashable tools_verified + wrong run metadata
         forged_rep = json.dumps(
@@ -617,9 +801,10 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 side_effect=_make_fake_gh_runner(parity_meta=bad_meta, parity_bytes=forged_rep),
             ),
             mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
+            mock.patch.object(ec, "_compute_tengoku_tools_sha256", return_value=None),
         ):
-            f_errs = ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
-            self.assertGreaterEqual(len(f_errs), 15)
+            f_errs = ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, "bad-sha", "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertGreaterEqual(len(f_errs), 18)
             self.assertTrue(any("sha256 mismatch" in e for e in f_errs))
             self.assertTrue(any("malformed tools_verified" in e for e in f_errs))
 
@@ -632,7 +817,7 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                 return_value=subprocess.CompletedProcess(["gh"], 0, stdout="{bad", stderr=""),
             ),
         ):
-            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
+            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
 
         with (
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
@@ -643,7 +828,7 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
             ),
             mock.patch.object(ec, "run", return_value="2026-12-26T00:00:00+00:00"),
         ):
-            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
+            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, base, head, base, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
 
     def test_verify_independent_check_live_fail_closed_and_tampering(self) -> None:
         tg = "1" * 40
@@ -755,7 +940,11 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
             mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO}, clear=True),
             mock.patch.object(ec.subprocess, "run", side_effect=_make_fake_gh_runner(fail_runs=True)),
         ):
-            self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "0" * 40, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
+            self.assertTrue(
+                ec._fetch_verified_parity_proof(
+                    PARITY_PROOF, UNIT_BASE_SHA, head, UNIT_BASE_SHA, "v4.37.1", "leanprover/lean4:v4.37.1", "p"
+                )
+            )
             self.assertTrue(ec._verify_independent_check(good_ic, head, "leanprover/lean4:v4.37.1", tg, ins, "ic"))
 
         # PR reviews fetch
@@ -919,7 +1108,7 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         elig, pres, miss, _ = ec.check_preservation(base_m, bad_via_head, {}, {}, None)
         self.assertEqual((elig, pres, miss), (1, 0, {"alpha-lib": ["A.t1"]}))
 
-        # Verify _verify_tar_attestation enforces exact --repo / --signer-workflow / --source-ref flags AND canonicalizes isnad tags
+        # Verify _verify_tar_attestation enforces exact --repo / --signer-workflow / --source-ref / --source-digest / --signer-digest / --deny-self-hosted-runners AND canonicalizes isnad tags
         seen_cmds: list[list[str]] = []
         seen_tar_lean: list[bytes] = []
 
@@ -935,15 +1124,31 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
 
         tagged_lean = b"/--\n@isnad1 id=lt.1h1v.s4.e631271cce5e from=translated src=- shape=35bd48ee vocab=4aa3b9a0\n-/\ntheorem ok : True := trivial\n"
         with mock.patch.object(ec.subprocess, "run", side_effect=inspect_att):
-            self.assertTrue(ec._verify_tar_attestation({"Tengoku/A.lean": tagged_lean}, canonical=True))
+            self.assertTrue(
+                ec._verify_tar_attestation({"Tengoku/A.lean": tagged_lean}, canonical=True, expected_source_digest=PARITY_HEAD_SHA)
+            )
         self.assertEqual(seen_cmds[0][:3], ["gh", "attestation", "verify"])
         self.assertIn("--repo", seen_cmds[0])
         self.assertEqual(seen_cmds[0][seen_cmds[0].index("--repo") + 1], ec.FACTORY_REPO)
         self.assertEqual(seen_cmds[0][seen_cmds[0].index("--source-ref") + 1], "refs/heads/main")
+        self.assertEqual(seen_cmds[0][seen_cmds[0].index("--source-digest") + 1], PARITY_HEAD_SHA)
+        self.assertEqual(seen_cmds[0][seen_cmds[0].index("--signer-digest") + 1], PARITY_HEAD_SHA)
+        self.assertIn("--deny-self-hosted-runners", seen_cmds[0])
         self.assertEqual(seen_cmds[0][seen_cmds[0].index("--signer-workflow") + 1], ec.FACTORY_INTAKE_WORKFLOWS[0])
         self.assertNotIn(b"@isnad1", seen_tar_lean[0])
+        self.assertFalse(ec._verify_tar_attestation({"Tengoku/A.lean": tagged_lean}, canonical=False, expected_source_digest="bad-sha"))
+        with mock.patch.object(ec.subprocess, "run", side_effect=subprocess.TimeoutExpired(["gh"], 60)):
+            self.assertFalse(
+                ec._verify_tar_attestation(
+                    {"Tengoku/A.lean": b"theorem ok : True := trivial\n"}, canonical=False, expected_source_digest=PARITY_HEAD_SHA
+                )
+            )
         with mock.patch.object(ec.subprocess, "run", return_value=subprocess.CompletedProcess(["gh"], 1, stdout="", stderr="no att")):
-            self.assertFalse(ec._verify_tar_attestation({"Tengoku/A.lean": b"theorem ok : True := trivial\n"}, canonical=False))
+            self.assertFalse(
+                ec._verify_tar_attestation(
+                    {"Tengoku/A.lean": b"theorem ok : True := trivial\n"}, canonical=False, expected_source_digest=PARITY_HEAD_SHA
+                )
+            )
 
     def test_branch_binding_isolated_defenses(self) -> None:
         tg = "1" * 40
@@ -1062,7 +1267,8 @@ class TestEvolutionSeed(unittest.TestCase):
     def test_seed_classify_queue_credits_and_allowlist(self) -> None:
         r = EvoRepo({"alpha-lib": ("1" * 40, ["A.t1", "A.t2"])})
         self.addCleanup(r.cleanup)
-        gh_env = r.configure_gh()
+        seed_parity, seed_pmeta, seed_pbytes = _make_parity_fixture(tengoku_commit=r.base_sha, tools_sha=r.tools_sha256(r.base_sha))
+        gh_env = r.configure_gh(parity_meta=seed_pmeta, parity_bytes=seed_pbytes)
         r.git("checkout", "-q", "-b", "seed-pr")
         r.write("lean-toolchain", "leanprover/lean4:v4.37.1\n")
         r.write("Tengoku/Seed/Basic.lean", "theorem seed_v4371 : True := trivial\n")
@@ -1079,7 +1285,7 @@ class TestEvolutionSeed(unittest.TestCase):
                     "target_toolchain": "leanprover/lean4:v4.37.1",
                     "target_mathlib": "v4.37.1",
                     "baseline_intake_counts": {"alpha-lib": 2},
-                    "feature_parity_proof": PARITY_PROOF,
+                    "feature_parity_proof": seed_parity,
                 }
             ),
         )
@@ -1106,6 +1312,27 @@ class TestEvolutionSeed(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("evolution-seed ok", out)
 
+        # Wrong base_commit or stale tengoku_commit in seed.json MUST FAIL!
+        r.write(
+            "data/evolution/v4.37.1/seed.json",
+            json.dumps(
+                {
+                    "schema": 1,
+                    "bump_id": "v4.37.1",
+                    "base_commit": "0" * 40,
+                    "base_toolchain": "leanprover/lean4:v4.34.0-rc2",
+                    "target_toolchain": "leanprover/lean4:v4.37.1",
+                    "target_mathlib": "v4.37.1",
+                    "baseline_intake_counts": {"alpha-lib": 2},
+                    "feature_parity_proof": seed_parity,
+                }
+            ),
+        )
+        bad_bc = r.commit("fake base_commit")
+        rc, out = r.gate("evolution_check.py", r.base_sha, bad_bc, env={**gh_env, "PR_BASE_REF": "evolution/v4.37.1"})
+        self.assertEqual(rc, 1)
+        self.assertIn("base_commit", out)
+
         r.write(
             "data/evolution/v4.37.1/seed.json",
             json.dumps(
@@ -1117,7 +1344,7 @@ class TestEvolutionSeed(unittest.TestCase):
                     "target_toolchain": "leanprover/lean4:v4.37.1",
                     "target_mathlib": "v4.37.1",
                     "baseline_intake_counts": {"alpha-lib": 1},
-                    "feature_parity_proof": PARITY_PROOF,
+                    "feature_parity_proof": seed_parity,
                 }
             ),
         )
@@ -1143,7 +1370,7 @@ class TestEvolutionSeed(unittest.TestCase):
 class TestEvolutionPromote(unittest.TestCase):
     def _build_promote_repo(
         self, n_theorems: int, drop_count: int, extra_lib_updated: bool = False
-    ) -> tuple[EvoRepo, str, dict, bytes, list[str]]:
+    ) -> tuple[EvoRepo, str, dict, bytes, dict, bytes, list[str]]:
         libs = {"alpha-lib": ("1" * 40, [f"A.t{i}" for i in range(n_theorems)])}
         if extra_lib_updated:
             libs["beta-lib"] = ("2" * 40, ["B.old1", "B.old2", "B.old3"])
@@ -1216,6 +1443,7 @@ class TestEvolutionPromote(unittest.TestCase):
         tg_tree = r.git("rev-parse", f"{checked_commit}:Tengoku").strip()
         in_tree = r.git("rev-parse", f"{checked_commit}:data/intake").strip()
         ic_obj, ic_meta, ic_bytes = _make_ic_report_and_meta(checked_commit)
+        p_obj, p_meta, p_bytes = _make_parity_fixture(tengoku_commit=checked_commit, tools_sha=r.tools_sha256(checked_commit))
         r.write(
             "data/evolution/v4.37.1/graduation.json",
             json.dumps(
@@ -1227,18 +1455,18 @@ class TestEvolutionPromote(unittest.TestCase):
                     "target_toolchain": "leanprover/lean4:v4.37.1",
                     "tengoku_tree_sha": tg_tree,
                     "data_intake_tree_sha": in_tree,
-                    "feature_parity_proof": PARITY_PROOF,
+                    "feature_parity_proof": p_obj,
                     "independent_check": ic_obj,
                 }
             ),
         )
         head = r.commit("add graduation")
-        return r, head, ic_meta, ic_bytes, attested_tars
+        return r, head, p_meta, p_bytes, ic_meta, ic_bytes, attested_tars
 
     def test_exact_99_99_boundary_classify_and_queue_targets(self) -> None:
-        r_ok, h_ok, ic_meta, ic_bytes, tars = self._build_promote_repo(10000, drop_count=1)
+        r_ok, h_ok, p_meta, p_bytes, ic_meta, ic_bytes, tars = self._build_promote_repo(10000, drop_count=1)
         self.addCleanup(r_ok.cleanup)
-        gh_env = r_ok.configure_gh(ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=tars)
+        gh_env = r_ok.configure_gh(parity_meta=p_meta, parity_bytes=p_bytes, ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=tars)
 
         rc_c, out_c = r_ok.gate("classify.py", r_ok.base_sha, h_ok)
         self.assertEqual(rc_c, 0, out_c)
@@ -1250,6 +1478,18 @@ class TestEvolutionPromote(unittest.TestCase):
         rc, out = r_ok.gate("evolution_check.py", r_ok.base_sha, h_ok, env={**gh_env, "PR_BASE_REF": "main"})
         self.assertEqual(rc, 0, out)
         self.assertIn("99.9900%", out)
+
+        # Hacktron CMO-FD-14 end-to-end: intake bundle attested by a DIFFERENT factory revision MUST FAIL!
+        gh_env_old_factory = r_ok.configure_gh(
+            parity_meta=p_meta,
+            parity_bytes=p_bytes,
+            ic_meta=ic_meta,
+            ic_bytes=ic_bytes,
+            attested_tars={t: "9" * 40 for t in tars},
+        )
+        rc_of, out_of = r_ok.gate("evolution_check.py", r_ok.base_sha, h_ok, env={**gh_env_old_factory, "PR_BASE_REF": "main"})
+        self.assertEqual(rc_of, 1)
+        self.assertIn("failed SLSA provenance verification", out_of)
 
         # Hacktron CMO-FD-11 regression: self-attested independent_check without real CI run MUST FAIL CLOSED!
         rc_forged, out_forged = r_ok.gate("evolution_check.py", r_ok.base_sha, h_ok, env={"PR_BASE_REF": "main"})
@@ -1264,23 +1504,25 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertIn("lakefile.toml differs", out_t)
 
         # 9998/10000 = 99.98% -> FAIL without override
-        r_fail, h_fail, ic_meta_f, ic_bytes_f, tars_f = self._build_promote_repo(10000, drop_count=2)
+        r_fail, h_fail, p_meta_f, p_bytes_f, ic_meta_f, ic_bytes_f, tars_f = self._build_promote_repo(10000, drop_count=2)
         self.addCleanup(r_fail.cleanup)
-        gh_env_f = r_fail.configure_gh(ic_meta=ic_meta_f, ic_bytes=ic_bytes_f, attested_tars=tars_f)
+        gh_env_f = r_fail.configure_gh(
+            parity_meta=p_meta_f, parity_bytes=p_bytes_f, ic_meta=ic_meta_f, ic_bytes=ic_bytes_f, attested_tars=tars_f
+        )
         rc, out = r_fail.gate("evolution_check.py", r_fail.base_sha, h_fail, env={**gh_env_f, "PR_BASE_REF": "main"})
         self.assertEqual(rc, 1)
         self.assertIn("preservation floor failed", out)
 
     def test_upstream_updated_library_excluded_from_denominator(self) -> None:
-        r, head, ic_meta, ic_bytes, tars = self._build_promote_repo(10000, drop_count=0, extra_lib_updated=True)
+        r, head, p_meta, p_bytes, ic_meta, ic_bytes, tars = self._build_promote_repo(10000, drop_count=0, extra_lib_updated=True)
         self.addCleanup(r.cleanup)
-        gh_env = r.configure_gh(ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=tars)
+        gh_env = r.configure_gh(parity_meta=p_meta, parity_bytes=p_bytes, ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=tars)
         rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main"})
         self.assertEqual(rc, 0, out)
         self.assertIn("10000/10000", out)
 
     def test_override_requires_mikaelbashir14096545_active_head_review(self) -> None:
-        r, _, ic_meta, ic_bytes, tars = self._build_promote_repo(10000, drop_count=5)
+        r, _, p_meta, p_bytes, ic_meta, ic_bytes, tars = self._build_promote_repo(10000, drop_count=5)
         self.addCleanup(r.cleanup)
         r.write(
             "data/evolution/v4.37.1/override.json",
@@ -1299,6 +1541,8 @@ class TestEvolutionPromote(unittest.TestCase):
 
         # Main account review CANNOT satisfy override!
         gh_env = r.configure_gh(
+            parity_meta=p_meta,
+            parity_bytes=p_bytes,
             ic_meta=ic_meta,
             ic_bytes=ic_bytes,
             attested_tars=tars,
@@ -1321,6 +1565,8 @@ class TestEvolutionPromote(unittest.TestCase):
 
         # Stale commit review CANNOT satisfy override!
         gh_env = r.configure_gh(
+            parity_meta=p_meta,
+            parity_bytes=p_bytes,
             ic_meta=ic_meta,
             ic_bytes=ic_bytes,
             attested_tars=tars,
@@ -1348,6 +1594,8 @@ class TestEvolutionPromote(unittest.TestCase):
 
         # Later CHANGES_REQUESTED invalidates an earlier APPROVED override!
         gh_env = r.configure_gh(
+            parity_meta=p_meta,
+            parity_bytes=p_bytes,
             ic_meta=ic_meta,
             ic_bytes=ic_bytes,
             attested_tars=tars,
@@ -1378,6 +1626,8 @@ class TestEvolutionPromote(unittest.TestCase):
 
         # Exact HEAD APPROVED review by mikaelbashir14096545 -> PASS!
         gh_env = r.configure_gh(
+            parity_meta=p_meta,
+            parity_bytes=p_bytes,
             ic_meta=ic_meta,
             ic_bytes=ic_bytes,
             attested_tars=tars,
@@ -1399,9 +1649,9 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertIn("WAIVED by mikaelbashir14096545", out)
 
     def test_promote_blocks_trusted_schema_and_non_intake_namespace_smuggling(self) -> None:
-        r, _, ic_meta, ic_bytes, tars = self._build_promote_repo(10, drop_count=0)
+        r, _, p_meta, p_bytes, ic_meta, ic_bytes, tars = self._build_promote_repo(10, drop_count=0)
         self.addCleanup(r.cleanup)
-        gh_env = r.configure_gh(ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=tars)
+        gh_env = r.configure_gh(parity_meta=p_meta, parity_bytes=p_bytes, ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=tars)
         r.write("data/trusted/forged.jsonl", '{"not_a_valid_record": true}\n')
         r.write("schemas/unrelated.json", '{"unrelated": true}\n')
         r.write("Tengoku/Backdoor/Evil.lean", "theorem evil : True := trivial\n")
@@ -1418,9 +1668,9 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertIn("disallowed paths", out_q)
 
     def test_promote_blocks_head_only_intake_library_smuggling_cmo_fd_12(self) -> None:
-        r, _, ic_meta, ic_bytes, tars = self._build_promote_repo(10, drop_count=0)
+        r, _, p_meta, p_bytes, ic_meta, ic_bytes, tars = self._build_promote_repo(10, drop_count=0)
         self.addCleanup(r.cleanup)
-        gh_env = r.configure_gh(ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=tars)
+        gh_env = r.configure_gh(parity_meta=p_meta, parity_bytes=p_bytes, ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=tars)
         r.write(
             "data/intake/attacker-lib/manifest.jsonl",
             json.dumps(
@@ -1451,15 +1701,17 @@ class TestEvolutionPromote(unittest.TestCase):
 
     def test_promote_blocks_altered_statement_and_direct_lean_tampering_cmo_fd_13(self) -> None:
         # 1. Isolated SLSA provenance defense: Lean-only tamper ON protected origin/evolution/v4.37.1 with identical manifest!
-        r, _, _, _, orig_tars = self._build_promote_repo(10, drop_count=0)
+        r, _, _, _, _, _, orig_tars = self._build_promote_repo(10, drop_count=0)
         self.addCleanup(r.cleanup)
         r.write("Tengoku/AlphaLib/Mod.lean", "-- Authors: Test\ntheorem ok : 2 + 2 = 4 := rfl\n")
         c_lean = r.commit("tamper lean module keeping manifest identical")
         r.push_evolution_branch("v4.37.1", c_lean)
         ic_obj_l, ic_meta_l, ic_bytes_l = _make_ic_report_and_meta(c_lean)
+        p_obj_l, p_meta_l, p_bytes_l = _make_parity_fixture(tengoku_commit=c_lean, tools_sha=r.tools_sha256(c_lean))
         grad_l = json.loads((r.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
         grad_l["tengoku_tree_sha"] = r.git("rev-parse", f"{c_lean}:Tengoku").strip()
         grad_l["data_intake_tree_sha"] = r.git("rev-parse", f"{c_lean}:data/intake").strip()
+        grad_l["feature_parity_proof"] = p_obj_l
         grad_l["independent_check"] = ic_obj_l
         r.write("data/evolution/v4.37.1/graduation.json", json.dumps(grad_l))
         h_lean = r.commit("graduate tampered lean module")
@@ -1467,14 +1719,19 @@ class TestEvolutionPromote(unittest.TestCase):
             "evolution_check.py",
             r.base_sha,
             h_lean,
-            env={**r.configure_gh(ic_meta=ic_meta_l, ic_bytes=ic_bytes_l, attested_tars=orig_tars), "PR_BASE_REF": "main"},
+            env={
+                **r.configure_gh(
+                    parity_meta=p_meta_l, parity_bytes=p_bytes_l, ic_meta=ic_meta_l, ic_bytes=ic_bytes_l, attested_tars=orig_tars
+                ),
+                "PR_BASE_REF": "main",
+            },
         )
         self.assertEqual(rc_l, 1)
         self.assertIn("failed SLSA provenance verification", out_l)
         self.assertNotIn("differs from protected branch", out_l)
 
         # 2. Isolated statement-preservation defense: statement-only change ON origin/evolution/v4.37.1 with attested tar!
-        r2, _, _, _, _ = self._build_promote_repo(10, drop_count=0)
+        r2, _, _, _, _, _, _ = self._build_promote_repo(10, drop_count=0)
         self.addCleanup(r2.cleanup)
         lines = (r2.dir / "data/intake/alpha-lib/manifest.jsonl").read_text(encoding="utf-8").splitlines()
         rec0 = json.loads(lines[0])
@@ -1485,9 +1742,11 @@ class TestEvolutionPromote(unittest.TestCase):
         r2.push_evolution_branch("v4.37.1", c_stmt)
         tars_stmt = [r2.bundle_tar_sha256(c_stmt, "alpha-lib")]
         ic_obj_s, ic_meta_s, ic_bytes_s = _make_ic_report_and_meta(c_stmt)
+        p_obj_s, p_meta_s, p_bytes_s = _make_parity_fixture(tengoku_commit=c_stmt, tools_sha=r2.tools_sha256(c_stmt))
         grad_s = json.loads((r2.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
         grad_s["tengoku_tree_sha"] = r2.git("rev-parse", f"{c_stmt}:Tengoku").strip()
         grad_s["data_intake_tree_sha"] = r2.git("rev-parse", f"{c_stmt}:data/intake").strip()
+        grad_s["feature_parity_proof"] = p_obj_s
         grad_s["independent_check"] = ic_obj_s
         r2.write("data/evolution/v4.37.1/graduation.json", json.dumps(grad_s))
         h_stmt = r2.commit("graduate altered statement")
@@ -1495,7 +1754,12 @@ class TestEvolutionPromote(unittest.TestCase):
             "evolution_check.py",
             r2.base_sha,
             h_stmt,
-            env={**r2.configure_gh(ic_meta=ic_meta_s, ic_bytes=ic_bytes_s, attested_tars=tars_stmt), "PR_BASE_REF": "main"},
+            env={
+                **r2.configure_gh(
+                    parity_meta=p_meta_s, parity_bytes=p_bytes_s, ic_meta=ic_meta_s, ic_bytes=ic_bytes_s, attested_tars=tars_stmt
+                ),
+                "PR_BASE_REF": "main",
+            },
         )
         self.assertEqual(rc_s, 1)
         self.assertIn("preservation floor failed: 9/10", out_s)
@@ -1503,7 +1767,7 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertNotIn("differs from protected branch", out_s)
 
         # 3. Isolated Gate 2 report defense: unjudged report ON origin/evolution/v4.37.1 with attested tar!
-        r3, _, _, _, _ = self._build_promote_repo(10, drop_count=0)
+        r3, _, _, _, _, _, _ = self._build_promote_repo(10, drop_count=0)
         self.addCleanup(r3.cleanup)
         r3.write(
             "data/intake/alpha-lib/report.json",
@@ -1513,9 +1777,11 @@ class TestEvolutionPromote(unittest.TestCase):
         r3.push_evolution_branch("v4.37.1", c3)
         tars3 = [r3.bundle_tar_sha256(c3, "alpha-lib")]
         ic_obj3, ic_meta3, ic_bytes3 = _make_ic_report_and_meta(c3)
+        p_obj3, p_meta3, p_bytes3 = _make_parity_fixture(tengoku_commit=c3, tools_sha=r3.tools_sha256(c3))
         grad3 = json.loads((r3.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
         grad3["tengoku_tree_sha"] = r3.git("rev-parse", f"{c3}:Tengoku").strip()
         grad3["data_intake_tree_sha"] = r3.git("rev-parse", f"{c3}:data/intake").strip()
+        grad3["feature_parity_proof"] = p_obj3
         grad3["independent_check"] = ic_obj3
         r3.write("data/evolution/v4.37.1/graduation.json", json.dumps(grad3))
         h3 = r3.commit("graduate unjudged")
@@ -1523,15 +1789,18 @@ class TestEvolutionPromote(unittest.TestCase):
             "evolution_check.py",
             r3.base_sha,
             h3,
-            env={**r3.configure_gh(ic_meta=ic_meta3, ic_bytes=ic_bytes3, attested_tars=tars3), "PR_BASE_REF": "main"},
+            env={
+                **r3.configure_gh(parity_meta=p_meta3, parity_bytes=p_bytes3, ic_meta=ic_meta3, ic_bytes=ic_bytes3, attested_tars=tars3),
+                "PR_BASE_REF": "main",
+            },
         )
         self.assertEqual(rc3, 1)
         self.assertIn("gate2_unjudged must be []", out3)
 
     def test_promote_fail_closed_base_ref_tree_binding_parity_and_credits(self) -> None:
-        r, head, ic_meta, ic_bytes, tars = self._build_promote_repo(10, drop_count=0)
+        r, head, p_meta, p_bytes, ic_meta, ic_bytes, tars = self._build_promote_repo(10, drop_count=0)
         self.addCleanup(r.cleanup)
-        gh_env = r.configure_gh(ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=tars)
+        gh_env = r.configure_gh(parity_meta=p_meta, parity_bytes=p_bytes, ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=tars)
 
         rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": ""})
         self.assertEqual(rc, 1)
@@ -1627,6 +1896,7 @@ class TestEvolutionPromote(unittest.TestCase):
             )
         r.push_evolution_branch("v4.37.1", c2)
         ic_obj, ic_meta, ic_bytes = _make_ic_report_and_meta(c2)
+        p_obj, p_meta, p_bytes = _make_parity_fixture(tengoku_commit=c2, tools_sha=r.tools_sha256(c2))
         r.write(
             "data/evolution/v4.37.1/graduation.json",
             json.dumps(
@@ -1638,13 +1908,13 @@ class TestEvolutionPromote(unittest.TestCase):
                     "target_toolchain": "leanprover/lean4:v4.37.1",
                     "tengoku_tree_sha": r.git("rev-parse", f"{c2}:Tengoku").strip(),
                     "data_intake_tree_sha": r.git("rev-parse", f"{c2}:data/intake").strip(),
-                    "feature_parity_proof": PARITY_PROOF,
+                    "feature_parity_proof": p_obj,
                     "independent_check": ic_obj,
                 }
             ),
         )
         head = r.commit("graduate multipart")
-        gh_env = r.configure_gh(ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=[tar1, tar2])
+        gh_env = r.configure_gh(parity_meta=p_meta, parity_bytes=p_bytes, ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=[tar1, tar2])
         rc, out = r.gate("evolution_check.py", r.base_sha, head, env={**gh_env, "PR_BASE_REF": "main"})
         self.assertEqual(rc, 0, out)
 
@@ -1653,9 +1923,11 @@ class TestEvolutionPromote(unittest.TestCase):
         c3 = r.commit("unattested post-part edit")
         r.push_evolution_branch("v4.37.1", c3)
         ic_obj3, ic_meta3, ic_bytes3 = _make_ic_report_and_meta(c3)
+        p_obj3, p_meta3, p_bytes3 = _make_parity_fixture(tengoku_commit=c3, tools_sha=r.tools_sha256(c3))
         grad3 = json.loads((r.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
         grad3["tengoku_tree_sha"] = r.git("rev-parse", f"{c3}:Tengoku").strip()
         grad3["data_intake_tree_sha"] = r.git("rev-parse", f"{c3}:data/intake").strip()
+        grad3["feature_parity_proof"] = p_obj3
         grad3["independent_check"] = ic_obj3
         r.write("data/evolution/v4.37.1/graduation.json", json.dumps(grad3))
         h3 = r.commit("graduate post-part tamper")
@@ -1663,7 +1935,12 @@ class TestEvolutionPromote(unittest.TestCase):
             "evolution_check.py",
             r.base_sha,
             h3,
-            env={**r.configure_gh(ic_meta=ic_meta3, ic_bytes=ic_bytes3, attested_tars=[tar1, tar2]), "PR_BASE_REF": "main"},
+            env={
+                **r.configure_gh(
+                    parity_meta=p_meta3, parity_bytes=p_bytes3, ic_meta=ic_meta3, ic_bytes=ic_bytes3, attested_tars=[tar1, tar2]
+                ),
+                "PR_BASE_REF": "main",
+            },
         )
         self.assertEqual(rc3, 1)
         self.assertIn("unattested post-intake modification", out3)
