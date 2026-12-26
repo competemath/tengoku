@@ -214,8 +214,10 @@ def merge(
             problems.append(f"{who}: not made with the patch of this workflow's commit")
         if chk.get("patch_sha256") != nanoda_patch_sha256:  # None for both: an unpatched checker
             problems.append(f"{who}: {checker} was not built with the patch of this workflow's commit")
-        if opam_repo_commit:
-            if chk.get("opam_repo_commit") != opam_repo_commit:
+        if checker == "warrant":
+            if not opam_repo_commit:
+                problems.append(f"{who}: warrant merge requires the pinned opam-repository commit")
+            elif chk.get("opam_repo_commit") != opam_repo_commit:
                 problems.append(f"{who}: {checker} was not built against the pinned opam-repository commit")
             bsha = chk.get("binary_sha256")
             if not isinstance(bsha, str) or not re.fullmatch(r"[0-9a-f]{64}", bsha):

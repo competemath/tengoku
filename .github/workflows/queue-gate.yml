@@ -150,8 +150,8 @@ jobs:
             try_tmp="${RUNNER_TEMP:-/tmp}/seed-try-$try"; mkdir -p "$try_tmp"
             if RUNNER_TEMP="$try_tmp" timeout -k 30 12m scripts/cache.sh get > seed.log 2>&1; then seeded=1; rm -rf "$try_tmp"; tail -3 seed.log; break; fi
             rm -rf "$try_tmp"
-            if [ "$evo_seed" = 1 ]; then
-              echo "evolution-seed group on $TENGOKU_BRANCH_REF: no published cache exists yet on the new toolchain; building from cold .lake"
+            if [ "$evo_seed" = 1 ] && [ "$try" = 3 ]; then
+              echo "evolution-seed group on $TENGOKU_BRANCH_REF: no published cache could be downloaded on the new toolchain after 3 tries; building from cold .lake"
               mkdir -p .lake
               echo "evolution-seed" > .lake/.base-missing
               echo "evolution-seed" > base-tag.txt
