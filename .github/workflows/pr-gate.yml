@@ -402,7 +402,7 @@ jobs:
     needs: classify
     if: github.event_name == 'pull_request_target' && (needs.classify.outputs.class == 'evolution-seed' || needs.classify.outputs.class == 'evolution-promote')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     permissions: { contents: read, pull-requests: read, actions: read }
     steps:
       - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2
@@ -421,6 +421,7 @@ jobs:
           PR_BASE_REF: "${{ github.event.pull_request.base.ref }}"
           PR_NUMBER: "${{ github.event.pull_request.number }}"
           HEAD_SHA: "${{ env.HEAD }}"
+          TENGOKU_ISNAD_REQUIRED: "${{ vars.TENGOKU_ISNAD_REQUIRED }}"
         run: python3 scripts/ci/evolution_check.py "$BASE" "$HEAD"
 
   secrets:

@@ -44,19 +44,28 @@ import tempfile
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from _git import ROOT, blob, changed_files, fail, pascal, run
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import isnad_tag as tg  # noqa: E402
+from _git import ROOT, blob, changed_files, fail, module_stem, pascal, run  # noqa: E402
+from bundle_tar import write_tar  # noqa: E402
 
 VALID_GATE2_VIA = frozenset({"equal", "implies"})
+FACTORY_REPO = "competemath/emissary-archangel"
+FACTORY_INTAKE_WORKFLOWS = (
+    f"{FACTORY_REPO}/.github/workflows/bump-library.yml",
+    f"{FACTORY_REPO}/.github/workflows/bump-sharded.yml",
+)
 
 
 class LibraryManifest(NamedTuple):
     statements: dict[str, str]
     via: dict[str, str]
+    modules: dict[str, str]
     toolchains: set[str]
     commits: set[str]
 
 
-EMPTY_MANIFEST = LibraryManifest({}, {}, set(), set())
+EMPTY_MANIFEST = LibraryManifest({}, {}, {}, set(), set())
 
 BUMP_ID_RE = re.compile(r"^v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?$")
 TOOLCHAIN_RE = re.compile(r"^leanprover/lean4:v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?$")
@@ -235,7 +244,7 @@ def _read_json_blob(rev: str, path: str) -> Any:
 
 
 def _read_intake_manifests(rev: str) -> dict[str, LibraryManifest]:
-    """Return `{lib: LibraryManifest(statements, via, toolchains, commits)}` from every `data/intake/<lib>/manifest.jsonl` at `rev`."""
+    """Return `{lib: LibraryManifest(statements, via, modules, toolchains, commits)}` from every `data/intake/<lib>/manifest.jsonl` at `rev`."""
     listing = run("ls-tree", "-r", "--name-only", rev, "data/intake", check=False)
     out: dict[str, LibraryManifest] = {}
     for p in listing.splitlines():
@@ -246,6 +255,7 @@ def _read_intake_manifests(rev: str) -> dict[str, LibraryManifest]:
         raw = blob(rev, p) or b""
         statements: dict[str, str] = {}
         via_map: dict[str, str] = {}
+        mod_map: dict[str, str] = {}
         toolchains: set[str] = set()
         commits: set[str] = set()
         for lineno, line in enumerate(raw.decode("utf-8", errors="replace").splitlines(), start=1):
@@ -267,6 +277,8 @@ def _read_intake_manifests(rev: str) -> dict[str, LibraryManifest]:
             statements[name] = stmt
             if isinstance(rec.get("via"), str):
                 via_map[name] = rec["via"]
+            if isinstance(rec.get("module"), str):
+                mod_map[name] = rec["module"]
             if isinstance(rec.get("toolchain"), str):
                 toolchains.add(rec["toolchain"])
             src_url = rec.get("source_url")
@@ -274,8 +286,183 @@ def _read_intake_manifests(rev: str) -> dict[str, LibraryManifest]:
                 cm = BLOB_COMMIT_RE.search(src_url)
                 if cm:
                     commits.add(cm.group(1))
-        out[lib] = LibraryManifest(statements, via_map, toolchains, commits)
+        out[lib] = LibraryManifest(statements, via_map, mod_map, toolchains, commits)
     return out
+
+
+def _verify_tar_attestation(members: dict[str, bytes], canonical: bool) -> bool:
+    """Build canonical factory tar for `members` and verify Sigstore SLSA attestation from `emissary-archangel` `main`."""
+    packed: dict[str, bytes] = {}
+    for k, raw in members.items():
+        if canonical and k.endswith(".lean"):
+            try:
+                raw = tg.canonical_text(raw.decode("utf-8")).encode("utf-8")
+            except UnicodeDecodeError:
+                pass
+        packed[k] = raw
+    with tempfile.TemporaryDirectory() as td:
+        tar_path = str(Path(td) / "bundle.tar")
+        write_tar(packed, tar_path)
+        for wf in FACTORY_INTAKE_WORKFLOWS:
+            res = subprocess.run(
+                [
+                    "gh",
+                    "attestation",
+                    "verify",
+                    tar_path,
+                    "--repo",
+                    FACTORY_REPO,
+                    "--signer-workflow",
+                    wf,
+                    "--source-ref",
+                    "refs/heads/main",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if res.returncode == 0:
+                return True
+    return False
+
+
+def _verify_intake_slsa_provenance(
+    base: str,
+    head: str,
+    files: list[tuple[str, str]],
+    head_manifests: dict[str, LibraryManifest],
+) -> list[str]:
+    """Cryptographically verify EVERY modified intake library against `emissary-archangel` SLSA attestations.
+
+    Closes Hacktron CMO-FD-13 at the cryptographic root: even if someone retains `name` (or even `statement`
+    text in `manifest.jsonl`), modifying a single byte of any `Tengoku/<Ns>/*.lean` declaration, proof, or
+    `data/intake/<lib>/manifest.jsonl` breaks the deterministic bundle tar SHA-256 and fails Sigstore SLSA
+    verification against `competemath/emissary-archangel` (`refs/heads/main`), where Gate 2 kernel entailment
+    (`NewType -> OldType` against immutable `main` exports) proved every statement.
+    """
+    ns_to_lib = {pascal(lib): lib for lib in head_manifests}
+    touched_libs: set[str] = set()
+    for _, p in files:
+        if m := re.fullmatch(r"data/intake/([^/]+)/.+", p):
+            if m.group(1) in head_manifests:
+                touched_libs.add(m.group(1))
+        elif m := re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p):
+            if m.group(1) in ns_to_lib:
+                touched_libs.add(ns_to_lib[m.group(1)])
+    if not touched_libs:
+        return []
+    if not os.environ.get("GITHUB_REPOSITORY", "").strip():
+        return [
+            f"cannot verify SLSA provenance attestations for {len(touched_libs)} changed intake libraries without CI context (fail-closed)"
+        ]
+
+    canonical = os.environ.get("TENGOKU_ISNAD_REQUIRED") == "1"
+    errs: list[str] = []
+    for lib in sorted(touched_libs):
+        ns = pascal(lib)
+        umbrella = f"Tengoku/{ns}.lean"
+        manifest_path = f"data/intake/{lib}/manifest.jsonl"
+        report_path = f"data/intake/{lib}/report.json"
+        mod_listing = [p.strip() for p in run("ls-tree", "-r", "--name-only", head, f"Tengoku/{ns}", check=False).splitlines() if p.strip()]
+        mod_set = set(mod_listing)
+        for name, mod in head_manifests[lib].modules.items():
+            if f"{module_stem(mod)}.lean" not in mod_set:
+                errs.append(f"data/intake/{lib}/manifest.jsonl: theorem {name!r} references missing module {mod!r}")
+                break
+        part_files = sorted(
+            p.strip()
+            for p in run("ls-tree", "-r", "--name-only", head, f"data/intake/{lib}/parts", check=False).splitlines()
+            if re.fullmatch(rf"data/intake/{re.escape(lib)}/parts/[0-9]{{1,5}}\.json", p.strip())
+        )
+        if not part_files:
+            # Single-part library: rebuild exact canonical tar from head's git blobs and verify SLSA attestation
+            members: dict[str, bytes] = {}
+            missing_blob = False
+            for p in [umbrella, *mod_listing, manifest_path, report_path]:
+                raw = blob(head, p)
+                if raw is None:
+                    errs.append(f"{lib}: missing required bundle file {p} at head")
+                    missing_blob = True
+                    break
+                key = p.split("/", 3)[3] if p.startswith("data/intake/") else p
+                members[key] = raw
+            if missing_blob:
+                continue
+            if not _verify_tar_attestation(members, canonical=canonical):
+                errs.append(
+                    f"{lib}: rebuilt intake bundle failed SLSA provenance verification against {FACTORY_REPO} (refs/heads/main) — "
+                    "Lean modules or manifest differ from the Gate 2–verified factory bundle"
+                )
+        else:
+            # Multi-part library: verify each part-adding commit's canonical tar AND that head equals their exact union
+            part_commits = [
+                c.strip()
+                for c in run(
+                    "log",
+                    "--format=%H",
+                    "--reverse",
+                    "--diff-filter=A",
+                    f"{base}..{head}",
+                    "--",
+                    report_path,
+                    f"data/intake/{lib}/parts",
+                    check=False,
+                ).splitlines()
+                if c.strip()
+            ]
+            if len(part_commits) != 1 + len(part_files):
+                errs.append(f"{lib}: expected {1 + len(part_files)} attested part commits, found {len(part_commits)}")
+                continue
+            assembled: dict[str, bytes] = {}
+            assembled_manifest = b""
+            part_ok = True
+            for idx, c in enumerate(part_commits):
+                parent = run("rev-parse", "--verify", "-q", f"{c}^", check=False).strip()
+                if not parent:
+                    errs.append(f"{lib}: part commit {c[:10]} has no parent")
+                    part_ok = False
+                    break
+                c_files = [
+                    (st, p)
+                    for st, p in changed_files(parent, c)
+                    if p == umbrella or p.startswith(f"Tengoku/{ns}/") or p.startswith(f"data/intake/{lib}/")
+                ]
+                members = {}
+                for _, p in c_files:
+                    raw = blob(c, p)
+                    if raw is None:
+                        part_ok = False
+                        break
+                    if idx > 0 and p == manifest_path:
+                        prev_m = blob(parent, manifest_path) or b""
+                        if not raw.startswith(prev_m):
+                            errs.append(f"{lib}: part {idx + 1} commit {c[:10]} modified earlier manifest lines")
+                            part_ok = False
+                            break
+                        members["manifest.jsonl"] = raw[len(prev_m) :]
+                        assembled_manifest += raw[len(prev_m) :]
+                    elif p == manifest_path:
+                        members["manifest.jsonl"] = raw
+                        assembled_manifest = raw
+                    elif idx > 0 and p.startswith(f"data/intake/{lib}/parts/"):
+                        members["report.json"] = raw
+                        assembled[p] = raw
+                    elif p == report_path:
+                        members["report.json"] = raw
+                        assembled[p] = raw
+                    else:
+                        members[p] = raw
+                        assembled[p] = raw
+                if not part_ok or not _verify_tar_attestation(members, canonical=canonical):
+                    errs.append(f"{lib}: part {idx + 1} ({c[:10]}) failed SLSA provenance verification against {FACTORY_REPO}")
+                    part_ok = False
+                    break
+            if part_ok:
+                assembled[manifest_path] = assembled_manifest
+                head_paths = {umbrella, *mod_listing, manifest_path, report_path, *part_files}
+                if set(assembled) != head_paths or any(assembled[p] != blob(head, p) for p in head_paths):
+                    errs.append(f"{lib}: head files differ from attested part union (unattested post-intake modification detected)")
+    return errs
 
 
 def _verify_intake_reports(rev: str, head_manifests: dict[str, LibraryManifest]) -> list[str]:
@@ -925,6 +1112,7 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
     # Strict affirmative path allowlist bound to real intake-library namespaces only
     errs.extend(check_allowed_paths("evolution-promote", bump_id, files, base_manifests=base_manifests, head_manifests=head_manifests))
     errs.extend(_verify_intake_reports(head, head_manifests))
+    errs.extend(_verify_intake_slsa_provenance(base, head, files, head_manifests))
 
     # Every intake manifest at head must be compiled on target_toolchain
     for lib, manifest in sorted(head_manifests.items()):
