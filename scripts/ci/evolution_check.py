@@ -519,12 +519,10 @@ def _verify_independent_check(
         errs.append(f"{ctx}: checked commit Tengoku tree ({checked_tg_tree[:10]}) != PR Tengoku tree ({tengoku_tree_sha[:10]})")
     if checked_in_tree != data_intake_tree_sha:
         errs.append(f"{ctx}: checked commit data/intake tree ({checked_in_tree[:10]}) != PR data/intake tree ({data_intake_tree_sha[:10]})")
-    head_trusted_tree = run("rev-parse", "--verify", "-q", f"{head}:data/trusted", check=False).strip()
-    checked_trusted_tree = run("rev-parse", "--verify", "-q", f"{ic_commit}:data/trusted", check=False).strip()
-    if checked_trusted_tree != head_trusted_tree:
-        errs.append(
-            f"{ctx}: checked commit data/trusted tree ({checked_trusted_tree[:10]}) != PR data/trusted tree ({head_trusted_tree[:10]})"
-        )
+    head_records_tree = run("rev-parse", "--verify", "-q", f"{head}:data/trusted", check=False).strip()
+    checked_records_tree = run("rev-parse", "--verify", "-q", f"{ic_commit}:data/trusted", check=False).strip()
+    if checked_records_tree != head_records_tree:
+        errs.append(f"{ctx}: checked commit data/trusted tree differs from PR head")
     checked_tc = (blob(ic_commit, "lean-toolchain") or b"").decode("utf-8", errors="replace").strip()
     if checked_tc != target_toolchain:
         errs.append(f"{ctx}: checked commit lean-toolchain ({checked_tc!r}) != {target_toolchain!r}")
