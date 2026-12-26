@@ -261,11 +261,7 @@ def merge(
     first = rs[0]
     first_chk = first[checker]
     binary_shas = sorted({r[checker]["binary_sha256"] for r in rs if r[checker].get("binary_sha256")})
-    binary_meta = (
-        {"binary_sha256": binary_shas[0]}
-        if len(binary_shas) == 1
-        else ({"binary_sha256s": binary_shas} if binary_shas else {})
-    )
+    binary_meta = {"binary_sha256": binary_shas[0]} if len(binary_shas) == 1 else ({"binary_sha256s": binary_shas} if binary_shas else {})
     checker_summary = {
         "repo": first_chk["repo"],
         "commit": nanoda,
