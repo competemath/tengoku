@@ -138,11 +138,21 @@ for st, p in changed_files(base, head):
         continue  # a deleted module, or the data of a whole library that is razed
     if (evolution_seed or evolution_promote) and (
         p.startswith("Tengoku/Seed/")
-        or p in ("SEED.md", "LICENSE-THIRD-PARTY.md", "NOTICE")
-        or re.fullmatch(r"data/intake/[^/]+/.+", p)
-        or (re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p) and p not in ("Tengoku/All.lean",) and not p.startswith("Tengoku/Native/"))
+        or p == "SEED.md"
+        or (
+            st == "D"
+            and (
+                re.fullmatch(r"data/intake/[^/]+/.+", p)
+                or (
+                    re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p)
+                    and p not in ("Tengoku/All.lean",)
+                    and not p.startswith("Tengoku/Native/")
+                    and not p.startswith("Tengoku/Studied/")
+                )
+            )
+        )
     ):
-        continue  # evolution-seed clears prior-toolchain intake bundles on evolution/*; evolution-promote replaces them with 99.99%-verified re-bumped modules (data/trusted/ stays strictly protected)
+        continue  # only deleted prior-toolchain intake bundles and Mathlib Seed refreshes are exempt; modified intake files, NOTICE, LICENSE-THIRD-PARTY.md, and data/trusted/ keep strict credit checks
     rx = CREDIT_MD if p.endswith(".md") else CREDIT
     kept = moved_lines(p) if st == "D" else set()
     # A docstring that gets a line added at its end (the isnad tagger's `@isnad1 ...`) loses its ` -/` on the line that carried it; if that line carries a marker (an ordinary "credit" in

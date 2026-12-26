@@ -153,6 +153,17 @@ class TestEvolutionSeed(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("baseline_intake_counts", out)
 
+        # Seed touching scripts/ or .github/ is rejected by both evolution_check and queue_targets
+        r.git("checkout", "-q", head)
+        r.write("scripts/ci/evil.py", "print('pwn')\n")
+        evil_head = r.commit("seed touches scripts")
+        rc, out = r.gate("evolution_check.py", r.base_sha, evil_head, env={"PR_BASE_REF": "evolution/v4.37.1"})
+        self.assertEqual(rc, 1)
+        self.assertIn("not allowed in an evolution-seed PR", out)
+        rc_q, out_q = r.gate("queue_targets.py", r.base_sha, evil_head)
+        self.assertEqual(rc_q, 1)
+        self.assertIn("disallowed paths", out_q)
+
 
 class TestEvolutionPromote(unittest.TestCase):
     def _build_promote_repo(self, n_theorems: int, drop_count: int, extra_lib_updated: bool = False) -> tuple[EvoRepo, str]:
@@ -192,9 +203,6 @@ class TestEvolutionPromote(unittest.TestCase):
                 )
                 + "\n",
             )
-            src = json.loads((r.dir / "schemas/sources.json").read_text(encoding="utf-8"))
-            src["corpora"]["beta-lib"]["commit"] = new_c
-            r.write("schemas/sources.json", json.dumps(src))
             r.write(
                 "data/evolution/v4.37.1/upstream-updates.json",
                 json.dumps(
@@ -300,9 +308,54 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("a push voids it", out)
 
+        # Missing PR review context MUST fail closed (never accept override.json without review verification)
+        clean_env = {"PR_BASE_REF": "main", "HEAD_SHA": head, "PR_NUMBER": "", "GITHUB_REPOSITORY": "", "TENGOKU_PR_REVIEWS_JSON": ""}
+        rc, out = r.gate("evolution_check.py", r.base_sha, head, env=clean_env)
+        self.assertEqual(rc, 1)
+        self.assertIn("PR context", out)
+
+        # Later CHANGES_REQUESTED by mikaelbashir14096545 invalidates an earlier APPROVED override!
+        revoked_reviews = json.dumps(
+            [
+                {
+                    "id": 1,
+                    "submitted_at": "2026-12-26T10:00:00Z",
+                    "state": "APPROVED",
+                    "commit_id": head,
+                    "user": {"login": "mikaelbashir14096545"},
+                    "body": "evolution-override: v4.37.1",
+                },
+                {
+                    "id": 2,
+                    "submitted_at": "2026-12-26T11:00:00Z",
+                    "state": "CHANGES_REQUESTED",
+                    "commit_id": head,
+                    "user": {"login": "mikaelbashir14096545"},
+                    "body": "Hold on, wait for fix.",
+                },
+            ]
+        )
+        rc, out = r.gate(
+            "evolution_check.py",
+            r.base_sha,
+            head,
+            env={"PR_BASE_REF": "main", "HEAD_SHA": head, "TENGOKU_PR_REVIEWS_JSON": revoked_reviews},
+        )
+        self.assertEqual(rc, 1)
+        self.assertIn("CHANGES_REQUESTED", out)
+
         # Exact HEAD APPROVED review by mikaelbashir14096545 -> PASS!
         good_reviews = json.dumps(
-            [{"state": "APPROVED", "commit_id": head, "user": {"login": "mikaelbashir14096545"}, "body": "evolution-override: v4.37.1"}]
+            [
+                {
+                    "id": 3,
+                    "submitted_at": "2026-12-26T12:00:00Z",
+                    "state": "APPROVED",
+                    "commit_id": head,
+                    "user": {"login": "mikaelbashir14096545"},
+                    "body": "evolution-override: v4.37.1",
+                }
+            ]
         )
         rc, out = r.gate(
             "evolution_check.py",
@@ -323,6 +376,87 @@ class TestEvolutionPromote(unittest.TestCase):
         rc, out = r.gate("evolution_check.py", r.base_sha, head, env={"PR_BASE_REF": "main"})
         self.assertEqual(rc, 1)
         self.assertIn("frugal", out)
+
+    def test_promote_affirmative_allowlist_blocks_trusted_and_schema_smuggling(self) -> None:
+        # Regression test for Hacktron CMO-FD-10 & Gitar: smuggling data/trusted/* or schemas/* in promote
+        r, _ = self._build_promote_repo(10, drop_count=0)
+        self.addCleanup(r.cleanup)
+        r.write("data/trusted/forged.jsonl", '{"not_a_valid_record": true}\n')
+        r.write("schemas/unrelated.json", '{"unrelated": true}\n')
+        head = r.commit("smuggle trusted and schema")
+
+        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={"PR_BASE_REF": "main"})
+        self.assertEqual(rc, 1)
+        self.assertIn("data/trusted/forged.jsonl", out)
+        self.assertIn("schemas/unrelated.json", out)
+
+        rc_q, out_q = r.gate("queue_targets.py", r.base_sha, head)
+        self.assertEqual(rc_q, 1)
+        self.assertIn("disallowed paths", out_q)
+
+    def test_promote_fail_closed_base_ref_tree_binding_ic_and_fake_upstream(self) -> None:
+        r, head = self._build_promote_repo(10, drop_count=0)
+        self.addCleanup(r.cleanup)
+
+        # Unset PR_BASE_REF MUST fail closed
+        rc, out = r.gate("evolution_check.py", r.base_sha, head, env={"PR_BASE_REF": ""})
+        self.assertEqual(rc, 1)
+        self.assertIn("must target 'main' exactly", out)
+
+        # Wrong tengoku_tree_sha MUST fail
+        grad = json.loads((r.dir / "data/evolution/v4.37.1/graduation.json").read_text(encoding="utf-8"))
+        bad_tree = {**grad, "tengoku_tree_sha": "f" * 40}
+        r.write("data/evolution/v4.37.1/graduation.json", json.dumps(bad_tree))
+        h_tree = r.commit("bad tree sha")
+        rc, out = r.gate("evolution_check.py", r.base_sha, h_tree, env={"PR_BASE_REF": "main"})
+        self.assertEqual(rc, 1)
+        self.assertIn("tengoku_tree_sha", out)
+
+        # Non-zero sorry_axioms in independent_check MUST fail
+        bad_ic = {**grad, "independent_check": {**IND_CHECK, "sorry_axioms": 1}}
+        r.write("data/evolution/v4.37.1/graduation.json", json.dumps(bad_ic))
+        h_ic = r.commit("sorry in independent check")
+        rc, out = r.gate("evolution_check.py", r.base_sha, h_ic, env={"PR_BASE_REF": "main"})
+        self.assertEqual(rc, 1)
+        self.assertIn("sorry_axioms", out)
+
+        # Forged upstream-updates.json with fabricated new_commit not in head manifest MUST fail
+        r.write("data/evolution/v4.37.1/graduation.json", json.dumps(grad))
+        r.write(
+            "data/evolution/v4.37.1/upstream-updates.json",
+            json.dumps(
+                {
+                    "schema": 1,
+                    "libraries": {
+                        "alpha-lib": {
+                            "old_commit": "1" * 40,
+                            "new_commit": "9" * 40,
+                            "reason": "Fabricated upstream update commit not present in head manifest.",
+                        }
+                    },
+                }
+            ),
+        )
+        h_up = r.commit("forged upstream update")
+        rc, out = r.gate("evolution_check.py", r.base_sha, h_up, env={"PR_BASE_REF": "main"})
+        self.assertEqual(rc, 1)
+        self.assertIn("does not match head tree", out)
+
+    def test_credits_still_protects_modified_files_during_evolution_promote(self) -> None:
+        r, _ = self._build_promote_repo(10, drop_count=0)
+        self.addCleanup(r.cleanup)
+        # Stripping Authors: from a modified intake .lean file MUST still be caught by credits.py
+        r.write("Tengoku/AlphaLib/Mod.lean", "theorem ok : True := trivial\n")
+        head = r.commit("strip author credit on promote")
+        proc = subprocess.run(
+            [sys.executable, str(CI / "credits.py"), r.base_sha, head, "--evolution-promote"],
+            cwd=r.dir,
+            capture_output=True,
+            text=True,
+            env={**os.environ, "TENGOKU_CI_ROOT": str(r.dir)},
+        )
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("Tengoku/AlphaLib/Mod.lean", proc.stdout + proc.stderr)
 
 
 if __name__ == "__main__":

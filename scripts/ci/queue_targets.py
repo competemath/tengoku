@@ -32,7 +32,7 @@ from _git import (
     run,
     unplaced,
 )
-from evolution_check import detect_evolution_class
+from evolution_check import check_allowed_paths, detect_evolution_class
 from restructure_check import is_restructure
 from roots_check import added_reports
 from studied_check import is_studied
@@ -47,9 +47,14 @@ if is_restructure(
     sys.exit(0)
 # Evolution-seed and evolution-promote change the toolchain and whole seed/tree: `build.yml` compiles and attests the
 # evolution cache (and `independent-check` / `splitcheck` verifies every declaration before graduation), not a single
-# incremental merge-queue runner.
-_evo_cls, _evo_id = detect_evolution_class(changed_files(base, head))
-if _evo_cls is not None:
+# incremental merge-queue runner. Still enforce the strict affirmative path allowlist here so an evolution marker can
+# NEVER smuggle unrelated trusted data, schemas, or tooling past the queue.
+_evo_files = changed_files(base, head)
+_evo_cls, _evo_id = detect_evolution_class(_evo_files)
+if _evo_cls is not None and _evo_id is not None:
+    _evo_bad = check_allowed_paths(_evo_cls, _evo_id, _evo_files)
+    if _evo_bad:
+        fail(f"{_evo_cls} ({_evo_id}) touches disallowed paths:\n  " + "\n  ".join(_evo_bad[:10]))
     print(f"{_evo_cls} group ({_evo_id}): full-tree build handled by build.yml and evolution_check.py", file=sys.stderr)
     sys.exit(0)
 # tags written into existing modules (scripts/ci/tag_check.py): the queue builds exactly those modules; they are no records and no derived files

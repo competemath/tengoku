@@ -84,16 +84,66 @@ SEED_ALLOWED_EXACT = frozenset(
     }
 )
 
-PROMOTE_FORBIDDEN_PREFIXES = (
-    ".github/",
-    "scripts/ci/",
-    "scripts/tests/",
-    "tools/vacuity/",
-    "tools/isnad/",
-    "tools/splitcheck/bookkeeper/",
-    "tools/splitcheck/tests/",
-    ".clusterfuzzlite/",
-)
+PROMOTE_ALLOWED_EXACT = SEED_ALLOWED_EXACT
+
+PROMOTE_ALLOWED_EVO_FILES = frozenset({"seed.json", "graduation.json", "upstream-updates.json", "override.json"})
+
+
+def is_allowed_promote_path(p: str, bump_id: str) -> bool:
+    """Strict affirmative allowlist for `evolution-promote` PRs targeting `main`.
+
+    Prevents smuggling `data/trusted/**`, `schemas/**`, `scripts/**`, `.github/**`, `tools/**`,
+    `Tengoku/Native/**`, `Tengoku/Studied/**`, or any unrelated file through an evolution graduation PR.
+    """
+    if p in PROMOTE_ALLOWED_EXACT:
+        return True
+    if p == "Tengoku/Seed.lean" or p.startswith("Tengoku/Seed/"):
+        return True
+    if m := re.fullmatch(r"data/evolution/([^/]+)/([^/]+)", p):
+        return m.group(1) == bump_id and m.group(2) in PROMOTE_ALLOWED_EVO_FILES
+    if m := re.fullmatch(r"data/intake/([^/]+)/.+", p):
+        return bool(LIB_KEY_RE.fullmatch(m.group(1)))
+    if m := re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p):
+        ns = m.group(1)
+        return ns not in ("Native", "Studied")
+    return False
+
+
+def check_allowed_paths(
+    cls: str,
+    bump_id: str,
+    files: list[tuple[str, str]],
+    base_manifests: dict[str, tuple[set[str], set[str], set[str]]] | None = None,
+) -> list[str]:
+    """Verify every changed path is inside the strict affirmative allowlist for `cls`."""
+    errs: list[str] = []
+    if cls == "evolution-promote":
+        for st, p in files:
+            if not is_allowed_promote_path(p, bump_id):
+                errs.append(f"{p} (status {st}): path outside evolution-promote affirmative allowlist")
+        return errs
+    if cls == "evolution-seed":
+        seed_path = f"data/evolution/{bump_id}/seed.json"
+        base_intake_ns = {pascal(lib) for lib in base_manifests} if base_manifests is not None else None
+        for st, p in files:
+            if p == seed_path:
+                if st != "A":
+                    errs.append(f"{p}: seed.json must be added (status {st})")
+                continue
+            if p in SEED_ALLOWED_EXACT or p == "Tengoku/Seed.lean" or p.startswith("Tengoku/Seed/"):
+                continue
+            if st == "D":
+                if m := re.fullmatch(r"data/intake/([^/]+)/.+", p):
+                    if base_manifests is None or m.group(1) in base_manifests:
+                        continue
+                if m := re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p):
+                    ns = m.group(1)
+                    if ns not in ("All", "Native", "Studied") and (base_intake_ns is None or ns in base_intake_ns):
+                        continue
+            errs.append(f"{p} (status {st}): not allowed in an evolution-seed PR")
+        return errs
+    return [f"unknown evolution class {cls!r}"]
+
 
 OVERRIDE_LINE_RE = re.compile(r"^[ \t]*evolution-override:[ \t]*(?P<id>\S+)[ \t]*$", re.MULTILINE | re.IGNORECASE)
 
@@ -224,9 +274,29 @@ def _validate_parity_proof(proof: Any, target_toolchain: str, ctx: str) -> list[
 
 
 def verify_override_review(reviews: list[dict[str, Any]], approver: str, head_sha: str, bump_id: str) -> tuple[bool, str]:
-    """Verify an active APPROVED review by `approver` on `head_sha` naming `evolution-override: <bump_id>`."""
+    """Verify an active APPROVED review by `approver` on `head_sha` naming `evolution-override: <bump_id>`.
+
+    Fails closed if `approver`'s latest state-changing review on the PR is not `APPROVED` (for example,
+    if they later submitted `CHANGES_REQUESTED` or `DISMISSED` without repeating the override line).
+    """
+    ordered = sorted(
+        enumerate(reviews),
+        key=lambda item: (str(item[1].get("submitted_at") or ""), int(item[1].get("id") or 0), item[0]),
+        reverse=True,
+    )
+    approver_lower = approver.lower()
+    for _, r in ordered:
+        who = str((r.get("user") or {}).get("login") or "").lower()
+        if who != approver_lower:
+            continue
+        state = str(r.get("state") or "")
+        if state in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            if state != "APPROVED":
+                return False, f"latest review by {approver} has state {state!r}, not APPROVED (override invalidated)"
+            break
+
     problems: list[str] = []
-    for r in sorted(reviews, key=lambda x: x.get("submitted_at") or "", reverse=True):
+    for _, r in ordered:
         body = str(r.get("body") or "")
         m = OVERRIDE_LINE_RE.search(body)
         if not m:
@@ -237,7 +307,7 @@ def verify_override_review(reviews: list[dict[str, Any]], approver: str, head_sh
         if state != "APPROVED":
             problems.append(f"override review by {who or '?'} has state {state!r}, not APPROVED")
             continue
-        if who != approver.lower():
+        if who != approver_lower:
             problems.append(f"override review by {who or 'nobody'}, not {approver}")
             continue
         if cid != head_sha:
@@ -385,22 +455,7 @@ def check_seed(base: str, head: str, bump_id: str, files: list[tuple[str, str]])
     errs.extend(_validate_parity_proof(seed.get("feature_parity_proof"), str(target_tc or ""), f"{seed_path}.feature_parity_proof"))
 
     # Strict path allowlist: only seed files + removal of base intake libraries + seed.json
-    base_intake_ns = {pascal(lib) for lib in base_manifests}
-    for st, p in files:
-        if p == seed_path:
-            if st != "A":
-                errs.append(f"{p}: seed.json must be added (status {st})")
-            continue
-        if p in SEED_ALLOWED_EXACT or p.startswith("Tengoku/Seed/"):
-            continue
-        if st == "D":
-            if m := re.fullmatch(r"data/intake/([^/]+)/.+", p):
-                if m.group(1) in base_manifests:
-                    continue
-            if m := re.fullmatch(r"Tengoku/([^/]+)(?:/.*|\.lean)", p):
-                if m.group(1) in base_intake_ns:
-                    continue
-        errs.append(f"{p} (status {st}): not allowed in an evolution-seed PR")
+    errs.extend(check_allowed_paths("evolution-seed", bump_id, files, base_manifests=base_manifests))
 
     if errs:
         fail("evolution-seed refused:\n  " + "\n  ".join(errs[:20]))
@@ -413,8 +468,8 @@ def check_seed(base: str, head: str, bump_id: str, files: list[tuple[str, str]])
 
 def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str]]) -> None:
     base_ref = os.environ.get("PR_BASE_REF", "").strip()
-    if base_ref and base_ref != "main":
-        fail(f"evolution-promote for {bump_id} must target 'main', not {base_ref!r}")
+    if base_ref != "main":
+        fail(f"evolution-promote for {bump_id} must target 'main' exactly (got PR_BASE_REF={base_ref!r})")
 
     grad_path = f"data/evolution/{bump_id}/graduation.json"
     grad = _read_json_blob(head, grad_path)
@@ -436,12 +491,12 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
     elif head_tc != target_tc:
         errs.append(f"lean-toolchain at head ({head_tc!r}) != {grad_path}.target_toolchain ({target_tc!r})")
 
-    # Non-circular cryptographic tree bindings for Tengoku/ and data/intake/
+    # Non-circular cryptographic tree bindings for Tengoku/ and data/intake/ (fail closed if missing)
     actual_tengoku_tree = run("rev-parse", f"{head}:Tengoku", check=False).strip()
     actual_intake_tree = run("rev-parse", f"{head}:data/intake", check=False).strip()
-    if grad.get("tengoku_tree_sha") != actual_tengoku_tree:
+    if not SHA_RE.fullmatch(actual_tengoku_tree) or grad.get("tengoku_tree_sha") != actual_tengoku_tree:
         errs.append(f"{grad_path}.tengoku_tree_sha ({grad.get('tengoku_tree_sha')!r}) != actual {actual_tengoku_tree!r}")
-    if actual_intake_tree and grad.get("data_intake_tree_sha") != actual_intake_tree:
+    if not SHA_RE.fullmatch(actual_intake_tree) or grad.get("data_intake_tree_sha") != actual_intake_tree:
         errs.append(f"{grad_path}.data_intake_tree_sha ({grad.get('data_intake_tree_sha')!r}) != actual {actual_intake_tree!r}")
 
     errs.extend(_validate_parity_proof(grad.get("feature_parity_proof"), str(target_tc or ""), f"{grad_path}.feature_parity_proof"))
@@ -464,10 +519,8 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
         if not isinstance(ic.get("report_sha256"), str) or not SHA256_RE.fullmatch(ic["report_sha256"]):
             errs.append(f"{grad_path}.independent_check.report_sha256: must be 64-char lowercase hex SHA-256")
 
-    # Never allow evolution-promote to mutate CI/gates/CODEOWNERS
-    for _, p in files:
-        if p.startswith(PROMOTE_FORBIDDEN_PREFIXES):
-            errs.append(f"{p}: evolution-promote may not modify CI, gate scripts, tests, or CODEOWNERS")
+    # Strict affirmative path allowlist: evolution-promote may ONLY touch toolchain/seed/intake/evolution files
+    errs.extend(check_allowed_paths("evolution-promote", bump_id, files))
 
     base_manifests = _read_intake_manifests(base)
     head_manifests = _read_intake_manifests(head)
@@ -534,7 +587,9 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
                     else:
                         override_note = f" [WAIVED by {OVERRIDE_APPROVER}: {rev_msg}]"
                 else:
-                    override_note = f" [override.json present for {OVERRIDE_APPROVER}; PR review binding verified in CI]"
+                    errs.append(
+                        "override review verification failed: PR context (GITHUB_REPOSITORY/PR_NUMBER or TENGOKU_PR_REVIEWS_JSON) unavailable"
+                    )
 
     if errs:
         fail("evolution-promote refused:\n  " + "\n  ".join(errs[:20]))

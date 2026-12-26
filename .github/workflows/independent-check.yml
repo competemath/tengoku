@@ -140,7 +140,7 @@ jobs:
           sudo swapoff -a >/dev/null 2>&1 || true; sudo rm -f /mnt/swapfile /swapfile || true
           df -h /
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { ref: "${{ inputs.commit || inputs.branch || github.sha }}", fetch-depth: 0, filter: "blob:none", persist-credentials: false }   # as the plan job: the plan's commit is only compared with, never checked out by name
+        with: { ref: "${{ needs.plan.outputs.commit }}", fetch-depth: 0, filter: "blob:none", persist-credentials: false }   # pinned to the plan job's validated commit SHA (no branch tip race)
       - name: A commit of the target branch, checked by the newest checker
         run: |
           git fetch -q origin "$CHECK_BRANCH"
