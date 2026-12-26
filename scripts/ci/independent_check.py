@@ -174,9 +174,13 @@ def merge(
     nanoda_patch_sha256: str | None = None,
     exempt: dict[str, dict] | None = None,
     exempt_sha256: str | None = None,
+    checker: str = "nanoda",
 ) -> dict:
     """one report from the shards' reports; SystemExit listing every problem when the shards do not make a complete, passing check of `commit`.
-    `exempt` is the list of theorems nanoda cannot check (name -> entry, exempt_export.py): every shard must have run with that list, and the shards together must have applied exactly its names."""
+    `checker` is `"nanoda"` (Lean <= v4.37, format 3.1.x) or `"warrant"` (Lean >= v4.38, format 3.2.x).
+    `exempt` is the list of theorems the checker cannot check (name -> entry, exempt_export.py): every shard must have run with that list, and the shards together must have applied exactly its names."""
+    if checker not in ("nanoda", "warrant"):
+        raise SystemExit(f"unknown independent checker {checker!r} (expected 'nanoda' or 'warrant')")
     exempt = exempt or {}
     problems: list[str] = []
     applied: set[str] = set()
@@ -184,11 +188,11 @@ def merge(
     if sorted(reports) != sorted(wanted):
         problems.append(f"shards present {sorted(reports)}, expected {sorted(wanted)}")
     toolchains = {r.get("toolchain") for r in reports.values()}
-    admitted = {tuple(r.get("nanoda", {}).get("axioms_admitted", [])) for r in reports.values()}
+    admitted = {tuple(r.get(checker, {}).get("axioms_admitted", [])) for r in reports.values()}
     if len(toolchains) != 1:
         problems.append(f"the shards disagree on the toolchain: {sorted(map(str, toolchains))}")
     if len(admitted) != 1:
-        problems.append("the shards admitted different axioms to nanoda")
+        problems.append(f"the shards admitted different axioms to {checker}")
     for g in p["shards"]:
         r = reports.get(g["shard"])
         if r is None:
@@ -199,17 +203,18 @@ def merge(
                 problems.append(f"{who}: its {key} are not the plan's")
         if r.get("commit") != commit:
             problems.append(f"{who}: checked {r.get('commit')}, not {commit}")
-        if r.get("lean4export", {}).get("commit") != lean4export or r.get("nanoda", {}).get("commit") != nanoda:
-            problems.append(f"{who}: not made by the pinned lean4export and nanoda")
+        chk = r.get(checker, {})
+        if r.get("lean4export", {}).get("commit") != lean4export or chk.get("commit") != nanoda:
+            problems.append(f"{who}: not made by the pinned lean4export and {checker}")
         want_mode = "all" if g["shard"] == 0 else "own"
         if r.get("export_mode") != want_mode:
             problems.append(f"{who}: exported in mode {r.get('export_mode')!r}, the plan says {want_mode!r}")
         if want_mode == "own" and (not patch_sha256 or r.get("lean4export", {}).get("patch_sha256") != patch_sha256):
             problems.append(f"{who}: not made with the patch of this workflow's commit")
-        if r.get("nanoda", {}).get("patch_sha256") != nanoda_patch_sha256:  # None for both: an unpatched checker
-            problems.append(f"{who}: nanoda was not built with the patch of this workflow's commit")
-        if r.get("nanoda", {}).get("errors") != 0 or not r.get("nanoda", {}).get("declarations_checked"):
-            problems.append(f"{who}: nanoda did not check declarations without errors")
+        if chk.get("patch_sha256") != nanoda_patch_sha256:  # None for both: an unpatched checker
+            problems.append(f"{who}: {checker} was not built with the patch of this workflow's commit")
+        if chk.get("errors") != 0 or not chk.get("declarations_checked"):
+            problems.append(f"{who}: {checker} did not check declarations without errors")
         ex = r.get("exempt", {})
         if ex.get("file_sha256") != exempt_sha256:
             problems.append(f"{who}: it ran with another list of exempt theorems than this workflow's commit")
@@ -220,7 +225,7 @@ def merge(
         if scan.get("trusted_records", {}).get("libraries") != g["libraries"]:
             problems.append(f"{who}: the axiom scan audited other libraries than the plan's")
     if sorted(applied - set(exempt)):
-        problems.append(f"theorems made axioms for nanoda that the exempt list does not name: {sorted(applied - set(exempt))}")
+        problems.append(f"theorems made axioms for {checker} that the exempt list does not name: {sorted(applied - set(exempt))}")
     if sorted(set(exempt) - applied):
         problems.append(
             f"exempt theorems that no shard applied (the name is stale, or in a library the plan does not export): {sorted(set(exempt) - applied)}"
@@ -247,23 +252,26 @@ def merge(
             absent[lib] += n
     records["not_in_export_libraries_not_compiled"] = dict(sorted(absent.items()))
     first = rs[0]
+    first_chk = first[checker]
+    checker_summary = {
+        "repo": first_chk["repo"],
+        "commit": nanoda,
+        **({"patch_sha256": nanoda_patch_sha256} if nanoda_patch_sha256 else {}),
+        "declarations_checked": sum(r[checker]["declarations_checked"] for r in rs),
+        "errors": 0,
+        "axioms_admitted": first_chk["axioms_admitted"],
+        # theorems the checker took for granted (axioms in its copy of the export): the Lean kernel accepted them and the axiom scan audited them, a second kernel did not re-check them
+        "exempt": [{"name": n, "library": e["library"], "reason": e["reason"]} for n, e in sorted(exempt.items())],
+        **({"exempt_list_sha256": exempt_sha256} if exempt_sha256 else {}),
+    }
     return {
         "commit": commit,
         "toolchain": first["toolchain"],
         "checked_at": now or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "run": run,
+        **({"checker": checker} if checker != "nanoda" else {}),
         "lean4export": {**first["lean4export"], **({"library_shards_patch_sha256": patch_sha256} if patch_sha256 else {})},
-        "nanoda": {
-            "repo": first["nanoda"]["repo"],
-            "commit": nanoda,
-            **({"patch_sha256": nanoda_patch_sha256} if nanoda_patch_sha256 else {}),
-            "declarations_checked": sum(r["nanoda"]["declarations_checked"] for r in rs),
-            "errors": 0,
-            "axioms_admitted": first["nanoda"]["axioms_admitted"],
-            # theorems nanoda took for granted (axioms in its copy of the export): the Lean kernel accepted them and the axiom scan audited them, a second kernel did not re-check them
-            "exempt": [{"name": n, "library": e["library"], "reason": e["reason"]} for n, e in sorted(exempt.items())],
-            **({"exempt_list_sha256": exempt_sha256} if exempt_sha256 else {}),
-        },
+        checker: checker_summary,
         "axiom_scan": {
             "export": {key: sum(sc["export"][key] for sc in scans) for key in ("lines", "terms", "constants")},
             "axioms_declared": sorted({x for sc in scans for x in sc["axioms_declared"]}),
@@ -279,11 +287,11 @@ def merge(
                 "roots": g["roots"],
                 "libraries": g["libraries"],
                 "bytes": g["bytes"],
-                "declarations_checked": r["nanoda"]["declarations_checked"],
+                "declarations_checked": r[checker]["declarations_checked"],
                 "export_mode": r["export_mode"],
                 "export_lines": r["axiom_scan"]["export"]["lines"],
                 "export_seconds": r.get("seconds", {}).get("export"),
-                "nanoda_seconds": r.get("seconds", {}).get("nanoda"),
+                f"{checker}_seconds": r.get("seconds", {}).get(checker),
             }
             for g, r in zip(p["shards"], rs, strict=True)
         ],
@@ -337,7 +345,9 @@ def main(argv: list[str] | None = None) -> int:
     mg = sub.add_parser("merge")
     mg.add_argument("--commit", required=True)
     mg.add_argument("--lean4export-commit", required=True)
-    mg.add_argument("--nanoda-commit", required=True)
+    mg.add_argument("--checker", choices=("nanoda", "warrant"), default="nanoda")
+    mg.add_argument("--checker-commit", help="the pinned checker commit (defaults to --nanoda-commit)")
+    mg.add_argument("--nanoda-commit")
     mg.add_argument("--run", required=True)
     mg.add_argument(
         "--nanoda-patch-sha256",
@@ -349,10 +359,17 @@ def main(argv: list[str] | None = None) -> int:
     )
     nc = sub.add_parser("nanoda-config")
     nc.add_argument("--export", required=True, help="the export nanoda checks (its path goes into the configuration, it is not read here)")
+    wa = sub.add_parser("warrant-axioms")
+    wa.add_argument("--exempt", help="optional path to exempt-applied.json (defaults to exempt-applied.json in cwd)")
     a = ap.parse_args(argv)
     if a.cmd == "nanoda-config":
         extra = json.loads(APPLIED_JSON.read_text(encoding="utf-8"))["applied"] if APPLIED_JSON.exists() else []
         print(json.dumps(nanoda_config(a.export, extra), indent=2))
+        return 0
+    if a.cmd == "warrant-axioms":
+        ap_path = Path(a.exempt) if a.exempt else APPLIED_JSON
+        extra = json.loads(ap_path.read_text(encoding="utf-8"))["applied"] if ap_path.exists() else []
+        print(json.dumps(NANODA_AXIOMS + sorted(extra), indent=2))
         return 0
     if a.cmd == "plan":
         tier, intake = data_libraries(DATA_PATHS.read_text(encoding="utf-8"))
@@ -375,22 +392,26 @@ def main(argv: list[str] | None = None) -> int:
         if r["shard"] in reports:
             raise SystemExit(f"shard {r['shard']} reported twice")
         reports[r["shard"]] = r
+    checker_commit = a.checker_commit or a.nanoda_commit
+    if not checker_commit:
+        raise SystemExit("merge requires --checker-commit or --nanoda-commit")
     exempt_text = EXEMPT_FILE.read_text(encoding="utf-8")
     merged = merge(
         p,
         reports,
         a.commit,
         a.lean4export_commit,
-        a.nanoda_commit,
+        checker_commit,
         a.run,
         patch_sha256=a.patch_sha256,
         nanoda_patch_sha256=a.nanoda_patch_sha256,
         exempt=load_exempt(exempt_text),
         exempt_sha256=hashlib.sha256(exempt_text.encode("utf-8")).hexdigest(),
+        checker=a.checker,
     )
     write(REPORT_JSON, json.dumps(merged, indent=2) + "\n")
     print(
-        f"independent check of {a.commit}: {len(reports)} shards, {merged['nanoda']['declarations_checked']} declarations checked by nanoda; the counts of records are in {REPORT_JSON.name}"
+        f"independent check of {a.commit}: {len(reports)} shards, {merged[a.checker]['declarations_checked']} declarations checked by {a.checker}; the counts of records are in {REPORT_JSON.name}"
     )
     return 0
 

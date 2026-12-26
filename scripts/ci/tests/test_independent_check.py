@@ -514,6 +514,50 @@ class CommandLine(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("reported twice", r.stdout + r.stderr)
 
+    def test_warrant_axioms_and_warrant_merge(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = Path(d)
+            r = cli(d, "warrant-axioms")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(json.loads(r.stdout), I.NANODA_AXIOMS)
+            (t / "exempt-applied.json").write_text(json.dumps({"file_sha256": EXEMPT_SHA, "applied": ["Z.thm", "A.thm"]}))
+            r = cli(d, "warrant-axioms")
+            self.assertEqual(json.loads(r.stdout), I.NANODA_AXIOMS + ["A.thm", "Z.thm"])
+
+            plan = make_plan(2)
+            warrant_commit = "f" * 40
+            reports = {}
+            for g in plan["shards"]:
+                sr = shard_report(g, toolchain="leanprover/lean4:v4.38.0-rc2")
+                sr["warrant"] = {
+                    "repo": "https://github.com/competemath/warrant",
+                    "commit": warrant_commit,
+                    "declarations_checked": 2000 + g["shard"],
+                    "errors": 0,
+                    "axioms_admitted": ["propext", "sorryAx"],
+                }
+                del sr["nanoda"]
+                sr["seconds"] = {"export": 100, "warrant": 15}
+                reports[g["shard"]] = sr
+            merged = I.merge(
+                plan,
+                reports,
+                COMMIT,
+                L4E,
+                warrant_commit,
+                "https://example/run/2",
+                now="2026-12-26T00:00:00Z",
+                patch_sha256=PATCH,
+                exempt={},
+                exempt_sha256=EXEMPT_SHA,
+                checker="warrant",
+            )
+            self.assertIn("warrant", merged)
+            self.assertNotIn("nanoda", merged)
+            self.assertEqual(merged["warrant"]["commit"], warrant_commit)
+            self.assertEqual(merged["warrant"]["declarations_checked"], 6003)
+            self.assertEqual(merged["warrant"]["errors"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

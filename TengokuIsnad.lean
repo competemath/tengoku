@@ -90,6 +90,29 @@ def constStr (shape : Bool) (n0 : Name) (ls : List Level) (arity : Nat) : M Stri
       out := out ++ "{" ++ " ".intercalate strs ++ "}"
     return out
 
+local syntax (name := isnadIfConst) "isnad_if_const " ident " then " command " else " command : command
+@[command_elab isnadIfConst] private def elabIsnadIfConst : Elab.Command.CommandElab
+  | `(isnad_if_const $c:ident then $t:command else $e:command) => do
+    if (← getEnv).contains c.getId then Elab.Command.elabCommand t else Elab.Command.elabCommand e
+  | _ => Elab.throwUnsupportedSyntax
+
+private def hexOfBytes (b : ByteArray) : String := Id.run do
+  let hex (n : UInt8) : Char := if n < 10 then Char.ofNat (48 + n.toNat) else Char.ofNat (87 + n.toNat)
+  let mut s := ""
+  for x in b.toList do
+    s := (s.push (hex (x / 16))).push (hex (x % 16))
+  return s
+
+isnad_if_const Lean.Literal.byteArrayVal then
+def litStr (shape : Bool) : Literal → String
+  | .natVal n => if shape then "#" else s!"n{n}"
+  | .strVal s => if shape then "s" else s!"s{s.quote}"
+  | .byteArrayVal b => if shape then "b" else s!"b{hexOfBytes b}"
+else
+def litStr (shape : Bool) : Literal → String
+  | .natVal n => if shape then "#" else s!"n{n}"
+  | .strVal s => if shape then "s" else s!"s{s.quote}"
+
 /-- The canonical form: an S-expression, every node `(head child…)` or an atom, children separated by one space. -/
 partial def ser (env : Environment) (shape : Bool) (e : Expr) : M String := do
   modify fun s => { s with nodes := s.nodes + 1 }
@@ -100,8 +123,7 @@ partial def ser (env : Environment) (shape : Bool) (e : Expr) : M String := do
   | .sort l => return s!"(T {← lvl l})"
   | .const n ls => constStr shape n ls 0
   | .mdata _ e' => ser env shape e'
-  | .lit (.natVal n) => return (if shape then "#" else s!"n{n}")
-  | .lit (.strVal s) => return (if shape then "s" else s!"s{s.quote}")
+  | .lit l => return litStr shape l
   | .proj sn i e' => do
       let h ← constStr shape sn [] 1
       return s!"(π{i} {h} {← ser env shape e'})"
