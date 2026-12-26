@@ -526,12 +526,16 @@ class CommandLine(unittest.TestCase):
 
             plan = make_plan(2)
             warrant_commit = "f" * 40
+            opam_commit = "1" * 40
+            bin_sha = "2" * 64
             reports = {}
             for g in plan["shards"]:
                 sr = shard_report(g, toolchain="leanprover/lean4:v4.38.0-rc2")
                 sr["warrant"] = {
                     "repo": "https://github.com/competemath/warrant",
                     "commit": warrant_commit,
+                    "opam_repo_commit": opam_commit,
+                    "binary_sha256": bin_sha,
                     "declarations_checked": 2000 + g["shard"],
                     "errors": 0,
                     "axioms_admitted": ["propext", "sorryAx"],
@@ -551,12 +555,31 @@ class CommandLine(unittest.TestCase):
                 exempt={},
                 exempt_sha256=EXEMPT_SHA,
                 checker="warrant",
+                opam_repo_commit=opam_commit,
             )
             self.assertIn("warrant", merged)
             self.assertNotIn("nanoda", merged)
             self.assertEqual(merged["warrant"]["commit"], warrant_commit)
+            self.assertEqual(merged["warrant"]["opam_repo_commit"], opam_commit)
+            self.assertEqual(merged["warrant"]["binary_sha256"], bin_sha)
             self.assertEqual(merged["warrant"]["declarations_checked"], 6003)
             self.assertEqual(merged["warrant"]["errors"], 0)
+            # Refuses a warrant shard whose opam_repo_commit or binary_sha256 does not match
+            reports[0]["warrant"]["opam_repo_commit"] = "9" * 40
+            with self.assertRaises(SystemExit):
+                I.merge(
+                    plan,
+                    reports,
+                    COMMIT,
+                    L4E,
+                    warrant_commit,
+                    "https://example/run/2",
+                    patch_sha256=PATCH,
+                    exempt={},
+                    exempt_sha256=EXEMPT_SHA,
+                    checker="warrant",
+                    opam_repo_commit=opam_commit,
+                )
 
 
 if __name__ == "__main__":

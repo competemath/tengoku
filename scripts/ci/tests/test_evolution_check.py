@@ -1426,8 +1426,7 @@ class TestEvolutionSeed(unittest.TestCase):
 
         rc_q, out_q = r.gate("queue_targets.py", r.base_sha, head)
         self.assertEqual(rc_q, 0, out_q)
-        self.assertIn("allowlist verified", out_q)
-        self.assertNotIn("Tengoku.", out_q)
+        self.assertEqual(out_q.strip(), "Tengoku.Seed.Init")
         rc_qr, _ = r.gate("queue_targets.py", r.base_sha, head, "--regenerate")
         self.assertEqual(rc_qr, 0)
 

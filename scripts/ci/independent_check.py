@@ -175,6 +175,7 @@ def merge(
     exempt: dict[str, dict] | None = None,
     exempt_sha256: str | None = None,
     checker: str = "nanoda",
+    opam_repo_commit: str | None = None,
 ) -> dict:
     """one report from the shards' reports; SystemExit listing every problem when the shards do not make a complete, passing check of `commit`.
     `checker` is `"nanoda"` (Lean <= v4.37, format 3.1.x) or `"warrant"` (Lean >= v4.38, format 3.2.x).
@@ -213,6 +214,12 @@ def merge(
             problems.append(f"{who}: not made with the patch of this workflow's commit")
         if chk.get("patch_sha256") != nanoda_patch_sha256:  # None for both: an unpatched checker
             problems.append(f"{who}: {checker} was not built with the patch of this workflow's commit")
+        if opam_repo_commit:
+            if chk.get("opam_repo_commit") != opam_repo_commit:
+                problems.append(f"{who}: {checker} was not built against the pinned opam-repository commit")
+            bsha = chk.get("binary_sha256")
+            if not isinstance(bsha, str) or not re.fullmatch(r"[0-9a-f]{64}", bsha):
+                problems.append(f"{who}: {checker} report is missing a valid binary_sha256")
         if chk.get("errors") != 0 or not chk.get("declarations_checked"):
             problems.append(f"{who}: {checker} did not check declarations without errors")
         ex = r.get("exempt", {})
@@ -253,10 +260,18 @@ def merge(
     records["not_in_export_libraries_not_compiled"] = dict(sorted(absent.items()))
     first = rs[0]
     first_chk = first[checker]
+    binary_shas = sorted({r[checker]["binary_sha256"] for r in rs if r[checker].get("binary_sha256")})
+    binary_meta = (
+        {"binary_sha256": binary_shas[0]}
+        if len(binary_shas) == 1
+        else ({"binary_sha256s": binary_shas} if binary_shas else {})
+    )
     checker_summary = {
         "repo": first_chk["repo"],
         "commit": nanoda,
         **({"patch_sha256": nanoda_patch_sha256} if nanoda_patch_sha256 else {}),
+        **({"opam_repo_commit": opam_repo_commit} if opam_repo_commit else {}),
+        **binary_meta,
         "declarations_checked": sum(r[checker]["declarations_checked"] for r in rs),
         "errors": 0,
         "axioms_admitted": first_chk["axioms_admitted"],
@@ -357,18 +372,20 @@ def main(argv: list[str] | None = None) -> int:
         "--patch-sha256",
         help="the sha256 of scripts/ci/lean4export-own.patch at the workflow's commit: the library shards must say they ran with it",
     )
+    mg.add_argument(
+        "--opam-repo-commit",
+        help="the pinned ocaml/opam-repository commit used to build warrant: every warrant shard must match it and report binary_sha256",
+    )
     nc = sub.add_parser("nanoda-config")
     nc.add_argument("--export", required=True, help="the export nanoda checks (its path goes into the configuration, it is not read here)")
-    wa = sub.add_parser("warrant-axioms")
-    wa.add_argument("--exempt", help="optional path to exempt-applied.json (defaults to exempt-applied.json in cwd)")
+    sub.add_parser("warrant-axioms")
     a = ap.parse_args(argv)
     if a.cmd == "nanoda-config":
         extra = json.loads(APPLIED_JSON.read_text(encoding="utf-8"))["applied"] if APPLIED_JSON.exists() else []
         print(json.dumps(nanoda_config(a.export, extra), indent=2))
         return 0
     if a.cmd == "warrant-axioms":
-        ap_path = Path(a.exempt) if a.exempt else APPLIED_JSON
-        extra = json.loads(ap_path.read_text(encoding="utf-8"))["applied"] if ap_path.exists() else []
+        extra = json.loads(APPLIED_JSON.read_text(encoding="utf-8"))["applied"] if APPLIED_JSON.exists() else []
         print(json.dumps(NANODA_AXIOMS + sorted(extra), indent=2))
         return 0
     if a.cmd == "plan":
@@ -408,6 +425,7 @@ def main(argv: list[str] | None = None) -> int:
         exempt=load_exempt(exempt_text),
         exempt_sha256=hashlib.sha256(exempt_text.encode("utf-8")).hexdigest(),
         checker=a.checker,
+        opam_repo_commit=a.opam_repo_commit,
     )
     write(REPORT_JSON, json.dumps(merged, indent=2) + "\n")
     print(

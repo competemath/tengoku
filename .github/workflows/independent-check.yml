@@ -64,6 +64,7 @@ env:
   LEAN4EXPORT_COMMIT_V438: cd26dd8cde59abdaac66874e05bbfd4131d8452b  # pragma: allowlist secret (a commit, not a secret)
   NANODA_COMMIT: 7aa17cf6d5aca6a298db935f5a317076db2d1e25  # pragma: allowlist secret (a commit, not a secret)
   WARRANT_COMMIT: 955e22a57a0e1f0de5a506f899be88204e3b31d5  # pragma: allowlist secret (a commit, not a secret)
+  OPAM_REPO_COMMIT: c3aacf3337902a4739fecb71607e5e7a524aca1d  # pragma: allowlist secret (a commit, not a secret)
 
 jobs:
   plan:
@@ -199,6 +200,8 @@ jobs:
         with:
           ocaml-compiler: "5.3"
           dune-cache: true
+          opam-repositories: |
+            default: https://github.com/ocaml/opam-repository.git#c3aacf3337902a4739fecb71607e5e7a524aca1d
       - name: lean4export and independent checker, at their pinned commits
         run: |
           case "$OWN_PATCH" in
@@ -319,13 +322,17 @@ jobs:
               "seconds": {"export": int(open(os.path.join(tmp, "export-seconds.txt")).read()), checker: int(open(os.path.join(tmp, "checker-seconds.txt")).read())},
           }
           if checker == "warrant":
+              import hashlib
               wr = json.load(open(os.path.join(tmp, "warrant-report.json")))
               if wr.get("verdict") != "accepted":
                   raise SystemExit(f"warrant verdict was {wr.get('verdict')!r}, not 'accepted'")
               allowed = json.load(open(os.path.join(tmp, "warrant-axioms.json")))
+              wbin = os.path.join(tmp, "warrant", "_build", "default", "bin", "main.exe")
               report["warrant"] = {
                   "repo": "https://github.com/competemath/warrant",
                   "commit": os.environ["WARRANT_COMMIT"],
+                  "opam_repo_commit": os.environ["OPAM_REPO_COMMIT"],
+                  "binary_sha256": hashlib.sha256(open(wbin, "rb").read()).hexdigest(),
                   "declarations_checked": int(wr["declarations_checked"]),
                   "errors": 0,
                   "axioms_admitted": [a for a in allowed if a not in exempt["applied"]],
@@ -395,6 +402,7 @@ jobs:
           if [ "$CHECKER" = "warrant" ]; then
             python3 "$RUNNER_TEMP/independent_check.py" merge --commit "$CHECK_COMMIT" \
               --lean4export-commit "$LEAN4EXPORT_PIN" --checker warrant --checker-commit "$WARRANT_COMMIT" \
+              --opam-repo-commit "$OPAM_REPO_COMMIT" \
               --patch-sha256 "$(git show "$GITHUB_SHA:$OWN_PATCH" | sha256sum | cut -d' ' -f1)" \
               --run "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | tee -a "$GITHUB_STEP_SUMMARY"
           else

@@ -60,13 +60,10 @@ if _evo_cls is not None and _evo_id is not None:
     if _evo_bad:
         fail(f"{_evo_cls} ({_evo_id}) touches disallowed paths:\n  " + "\n  ".join(_evo_bad[:10]))
     if not regenerate:
-        if _evo_cls == "evolution-promote":
-            print("Tengoku.All")
-        else:
-            # evolution-seed swaps lean-toolchain and all ~8,000 Mathlib seed modules on evolution/* where no
-            # new-toolchain cache exists yet; just like restructure, the allowlist & SLSA parity gate run here
-            # and build.yml on evolution/<id> compiles and publishes the full new-toolchain base cache.
-            print("evolution-seed group: allowlist verified; cache build compiles new-toolchain seed", file=sys.stderr)
+        # `Tengoku.Seed.Init` is a real module present in every Mathlib seed (unlike non-existent `Tengoku.Seed`):
+        # compiling and axiom-checking it in the merge queue proves the new toolchain, lakefile, and seed layout work
+        # before the resumable cache build compiles all ~8,000 seed modules.
+        print("Tengoku.All" if _evo_cls == "evolution-promote" else "Tengoku.Seed.Init")
     sys.exit(0)
 # tags written into existing modules (scripts/ci/tag_check.py): the queue builds exactly those modules; they are no records and no derived files
 if is_tag(base, head):

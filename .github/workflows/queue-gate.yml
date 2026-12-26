@@ -125,19 +125,17 @@ jobs:
           # downloads in about 5 minutes, so each try gets 12; the worst case is 36 minutes and two short pauses, inside the job's timeout.
           # Each try stages the download in a temp directory of its own (cache.sh puts it under RUNNER_TEMP and deletes it only when the try succeeds), which a failed try's
           # step removes: the partial files of a reset or killed download are several GB and the disk is the tight resource here.
-          # For an evolution-seed merge group targeting evolution/*, this PR introduces a brand-new Lean toolchain
-          # where no cache exists yet on the evolution channel; skip cache fetch so queue-gate marks needs-nightly
-          # and dispatches resumable build.yml on evolution/<id> to compile and publish the first base cache.
-          evo_seed=""
+          # For a pure evolution-seed merge group targeting evolution/*, this PR introduces a brand-new Lean toolchain
+          # where no cache exists yet on the evolution channel; validate that the ENTIRE group is strictly evolution-seed
+          # (via queue_targets.py allowlist check) before tolerating an absent cold cache. The queue still compiles and
+          # axiom-checks `Tengoku.Seed.Init` and attempts `Tengoku.All` from cold `.lake`.
+          evo_seed=0
           if [[ "$TENGOKU_BRANCH_REF" =~ ^refs/heads/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?$ ]]; then
-            evo_seed="$(grep -E '^data/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?/seed\.json$' changed.txt | head -n 1 || true)"
-          fi
-          if [ -n "$evo_seed" ]; then
-            echo "evolution-seed group on $TENGOKU_BRANCH_REF: no cache exists yet on the new toolchain; skipping cache fetch"
-            mkdir -p .lake
-            echo "evolution-seed" > .lake/.base-missing
-            echo "evolution-seed" > base-tag.txt
-            exit 0
+            if grep -qE '^data/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?/seed\.json$' changed.txt; then
+              if [ "$(python3 scripts/ci/queue_targets.py "${{ github.event.merge_group.base_sha }}" HEAD 2>/dev/null || true)" = "Tengoku.Seed.Init" ]; then
+                evo_seed=1
+              fi
+            fi
           fi
           # For an evolution-promote merge group targeting main, seed from the SLSA-attested evolution/<bump_id> cache
           # (built on the new toolchain) so the merge queue builds and axiom-checks `Tengoku.All` on the new toolchain.
@@ -152,6 +150,13 @@ jobs:
             try_tmp="${RUNNER_TEMP:-/tmp}/seed-try-$try"; mkdir -p "$try_tmp"
             if RUNNER_TEMP="$try_tmp" timeout -k 30 12m scripts/cache.sh get > seed.log 2>&1; then seeded=1; rm -rf "$try_tmp"; tail -3 seed.log; break; fi
             rm -rf "$try_tmp"
+            if [ "$evo_seed" = 1 ]; then
+              echo "evolution-seed group on $TENGOKU_BRANCH_REF: no published cache exists yet on the new toolchain; building from cold .lake"
+              mkdir -p .lake
+              echo "evolution-seed" > .lake/.base-missing
+              echo "evolution-seed" > base-tag.txt
+              exit 0
+            fi
             echo "::warning::the cache download failed or hit its 12 minutes (try $try of 3): $(tail -2 seed.log | tr '\n' ' ')"
             [ "$try" = 3 ] || sleep "$(( try * ${SEED_RETRY_PAUSE:-20} ))"
           done
@@ -321,20 +326,13 @@ jobs:
         # the test knobs are sandbox variables: TOPUP_TEST_BROKEN_MAIN pretends the library does not build, TENGOKU_DELTA_BUDGET_MB=0 makes every delta over budget
         env: { TEST_BROKEN_MAIN: "${{ vars.TOPUP_TEST_BROKEN_MAIN }}", TENGOKU_DELTA_BUDGET_MB: "${{ vars.TENGOKU_DELTA_BUDGET_MB }}", GH_TOKEN: "${{ github.token }}" }
         run: |
-          mkdir -p delta-out && cp base-tag.txt delta-out/base-tag
-          if [ -f .lake/.base-missing ] && [ "$(cat .lake/.base-missing)" = "evolution-seed" ] && [[ "$TENGOKU_BRANCH_REF" =~ ^refs/heads/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?$ ]]; then
-            echo "evolution-seed group on $TENGOKU_BRANCH_REF: marking needs-nightly so build.yml compiles the full new-toolchain tree"
-            echo "needs-nightly:evolution-seed" > delta-out/needs-nightly
-            echo "built=no" >> "$GITHUB_OUTPUT"
-            echo "state=needs-nightly" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           git checkout -q -- Tengoku/ data/ && git clean -fdqx Tengoku/
           set +e
           timeout -k 30 35m lake build Tengoku.All -o out-all.jsonl 2>&1 | tee -a build.log | tail -5
           rc=${PIPESTATUS[0]}
           set -e
           echo "built=$([ "$rc" = 0 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"   # the canary imports the built tree, whatever happens to the delta below
+          mkdir -p delta-out && cp base-tag.txt delta-out/base-tag
           if [ "$rc" = 124 ]; then
             echo "::warning::the library build did not finish inside the queue's budget; this merge is marked as needing a nightly, and a cache build is started"
             echo "needs-nightly:over-budget-time" > delta-out/needs-nightly
