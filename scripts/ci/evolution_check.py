@@ -293,6 +293,8 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_too
     expected_sha = proof["sha256"]
     proof_repo = proof["repo"]
 
+    if os.environ.get("GITHUB_ACTIONS") and os.environ.get("TENGOKU_PARITY_PROOF_JSON"):
+        return [f"{ctx}: TENGOKU_PARITY_PROOF_JSON test hook is forbidden in CI"]
     if raw_env := os.environ.get("TENGOKU_PARITY_PROOF_JSON"):
         try:
             bundle = json.loads(raw_env)
@@ -333,6 +335,9 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_too
         errs.append(f"{ctx}: run {run_id} head_branch is {run_meta.get('head_branch')!r}, must be 'main'")
     if run_meta.get("path") != ".github/workflows/evolution-preflight.yml":
         errs.append(f"{ctx}: run {run_id} workflow path is {run_meta.get('path')!r}, not evolution-preflight.yml")
+    expected_title_tag = f"{bump_id} ({target_toolchain})"
+    if expected_title_tag not in str(run_meta.get("display_title") or ""):
+        errs.append(f"{ctx}: run {run_id} title {run_meta.get('display_title')!r} does not bind to {expected_title_tag!r}")
     actual_sha = hashlib.sha256(raw_bytes).hexdigest()
     try:
         doc = json.loads(raw_bytes.decode("utf-8"))
@@ -340,16 +345,18 @@ def _fetch_verified_parity_proof(proof: dict[str, Any], bump_id: str, target_too
         return errs + [f"{ctx}: artifact JSON unreadable ({exc})"]
     if not isinstance(doc, dict):
         return errs + [f"{ctx}: artifact root must be a JSON object"]
-    # Accept either raw-file SHA-256 or canonical digest field embedded inside the attested artifact
-    if actual_sha != expected_sha and doc.get("sha256") != expected_sha:
+    # Strictly verify raw artifact bytes SHA-256 (never trust a self-declared digest field inside the JSON)
+    if actual_sha != expected_sha:
         errs.append(f"{ctx}: sha256 mismatch (claimed {expected_sha[:12]}, artifact {actual_sha[:12]})")
+    if doc.get("bump_id") != bump_id:
+        errs.append(f"{ctx}: artifact bump_id {doc.get('bump_id')!r} != {bump_id!r}")
     if doc.get("toolchain") != target_toolchain:
         errs.append(f"{ctx}: artifact toolchain {doc.get('toolchain')!r} != {target_toolchain!r}")
     if doc.get("all_passed") is not True:
         errs.append(f"{ctx}: artifact all_passed is not true")
     art_tools = doc.get("tools_verified")
-    if not isinstance(art_tools, list) or (REQUIRED_PARITY_TOOLS - set(art_tools)):
-        errs.append(f"{ctx}: artifact missing required tools {sorted(REQUIRED_PARITY_TOOLS - set(art_tools or []))}")
+    if not isinstance(art_tools, list) or not all(isinstance(t, str) for t in art_tools) or (REQUIRED_PARITY_TOOLS - set(art_tools)):
+        errs.append(f"{ctx}: artifact missing required tools or malformed tools_verified")
     return errs
 
 
@@ -394,6 +401,8 @@ def _verify_independent_check(
     run_id = ic["run_id"]
     expected_sha = ic["report_sha256"]
 
+    if os.environ.get("GITHUB_ACTIONS") and os.environ.get("TENGOKU_INDEPENDENT_CHECK_JSON"):
+        return [f"{ctx}: TENGOKU_INDEPENDENT_CHECK_JSON test hook is forbidden in CI"]
     if raw_env := os.environ.get("TENGOKU_INDEPENDENT_CHECK_JSON"):
         try:
             bundle = json.loads(raw_env)
@@ -542,6 +551,8 @@ def verify_override_review(reviews: list[dict[str, Any]], approver: str, head_sh
 
 
 def _fetch_pr_reviews() -> list[dict[str, Any]] | None:
+    if os.environ.get("GITHUB_ACTIONS") and os.environ.get("TENGOKU_PR_REVIEWS_JSON"):
+        fail("TENGOKU_PR_REVIEWS_JSON test hook is forbidden in CI")
     if raw_env := os.environ.get("TENGOKU_PR_REVIEWS_JSON"):
         return json.loads(raw_env)
     repo = os.environ.get("GITHUB_REPOSITORY", "").strip()

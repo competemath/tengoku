@@ -46,6 +46,7 @@ PARITY_ENV_JSON = json.dumps(
             "conclusion": "success",
             "head_branch": "main",
             "path": ".github/workflows/evolution-preflight.yml",
+            "display_title": "evolution-preflight v4.37.1 (leanprover/lean4:v4.37.1)",
         },
         "raw_b64": base64.b64encode(PARITY_REPORT_BYTES).decode("ascii"),
     }
@@ -168,6 +169,7 @@ class EvoRepo:
         full_env = {**os.environ, "TENGOKU_CI_ROOT": str(self.dir)}
         # Strip ambient CI env vars unless caller passes them explicitly
         for k in (
+            "GITHUB_ACTIONS",
             "GITHUB_REPOSITORY",
             "PR_NUMBER",
             "PR_BASE_REF",
@@ -247,6 +249,38 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         with mock.patch.dict(os.environ, {"TENGOKU_PARITY_PROOF_JSON": "{bad"}, clear=True):
             self.assertTrue(ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p"))
 
+        # Test env-var hooks MUST be refused when GITHUB_ACTIONS is set!
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "TENGOKU_PARITY_PROOF_JSON": PARITY_ENV_JSON}, clear=True):
+            ci_errs = ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertTrue(ci_errs and "forbidden in CI" in ci_errs[0])
+
+        # Self-declared doc["sha256"] MUST NOT satisfy raw artifact bytes hash check, and unhashable tools_verified must not crash
+        forged_rep = json.dumps(
+            {
+                "bump_id": "v4.36.0",
+                "toolchain": "leanprover/lean4:v4.37.1",
+                "all_passed": True,
+                "sha256": PARITY_SHA256,
+                "tools_verified": [{"unhashable": 1}],
+            }
+        ).encode("utf-8")
+        forged_env = json.dumps(
+            {
+                "run": {
+                    "conclusion": "success",
+                    "head_branch": "main",
+                    "path": ".github/workflows/evolution-preflight.yml",
+                    "display_title": "evolution-preflight v4.36.0 (leanprover/lean4:v4.36.0)",
+                },
+                "raw_b64": base64.b64encode(forged_rep).decode("ascii"),
+            }
+        )
+        with mock.patch.dict(os.environ, {"TENGOKU_PARITY_PROOF_JSON": forged_env}, clear=True):
+            f_errs = ec._fetch_verified_parity_proof(PARITY_PROOF, "v4.37.1", "leanprover/lean4:v4.37.1", "p")
+            self.assertTrue(any("sha256 mismatch" in e for e in f_errs))
+            self.assertTrue(any("bump_id" in e for e in f_errs))
+            self.assertTrue(any("malformed tools_verified" in e for e in f_errs))
+
         # Tampered artifact metadata (failed conclusion, wrong branch, wrong workflow, wrong sha, wrong toolchain, all_passed false, missing tool)
         bad_rep = json.dumps({"toolchain": "leanprover/lean4:v4.34.0-rc2", "all_passed": False, "tools_verified": ["frugal"]}).encode(
             "utf-8"
@@ -282,6 +316,11 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         with mock.patch.dict(os.environ, {}, clear=True):
             errs = ec._verify_independent_check(good_ic, "leanprover/lean4:v4.37.1", tg, ins, "ic")
             self.assertTrue(errs and "fail-closed" in errs[0])
+
+        # Test hook MUST be forbidden when GITHUB_ACTIONS is set!
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true", "TENGOKU_INDEPENDENT_CHECK_JSON": good_env}, clear=True):
+            ci_errs = ec._verify_independent_check(good_ic, "leanprover/lean4:v4.37.1", tg, ins, "ic")
+            self.assertTrue(ci_errs and "forbidden in CI" in ci_errs[0])
 
         # Valid verified bundle passes
         with mock.patch.dict(os.environ, {"TENGOKU_INDEPENDENT_CHECK_JSON": good_env}, clear=True):
@@ -440,7 +479,12 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
                     cmd,
                     0,
                     stdout=json.dumps(
-                        {"conclusion": "success", "head_branch": "main", "path": ".github/workflows/evolution-preflight.yml"}
+                        {
+                            "conclusion": "success",
+                            "head_branch": "main",
+                            "path": ".github/workflows/evolution-preflight.yml",
+                            "display_title": "evolution-preflight v4.37.1 (leanprover/lean4:v4.37.1)",
+                        }
                     ),
                     stderr="",
                 )
