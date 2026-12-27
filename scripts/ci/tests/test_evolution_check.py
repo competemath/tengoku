@@ -2381,32 +2381,107 @@ class TestEvolutionPromote(unittest.TestCase):
                 f"promote should reject {(bad_st, bad_p)}",
             )
 
-        # Tier-compat diff guard rejects sorry/axiom even after a string containing "--", while allowing safe edits
-        r = EvoRepo({})
+        # Tier-compat diff guard catches newly added AND uncommented forbidden tokens (sorry, sorryAx, debug.skipKernelTC, elab)
+        # both via helper and end-to-end through `evolution_check.py` (check_seed & check_promote wiring).
+        r = EvoRepo({"alpha-lib": ("a" * 40, ["AlphaLib.ok"])})
         self.addCleanup(shutil.rmtree, r.dir, True)
         self.addCleanup(shutil.rmtree, r.origin_dir, True)
         self.addCleanup(shutil.rmtree, r.gh_dir, True)
-        r.write("Tengoku/EquationalTheories/Asterix.lean", "import Tengoku.Seed.Logic.Denumerable\ntheorem t : True := trivial\n")
+        r.write(
+            "Tengoku/EquationalTheories/Asterix.lean",
+            "import Tengoku.Seed.Logic.Denumerable\n/- sorry -/\ntheorem t : True := trivial\n",
+        )
         base_eq = r.commit("base eq")
         r.write(
             "Tengoku/EquationalTheories/Asterix.lean",
-            "import Tengoku.Seed.Basic.Denumerable\n-- recall removed\ntheorem t : True := trivial\n",
+            "import Tengoku.Seed.Basic.Denumerable\n/- sorry -/\n-- recall removed\ntheorem t : True := trivial\n",
         )
         ok_eq = r.commit("safe compat edit")
         r.write(
             "Tengoku/EquationalTheories/Asterix.lean",
-            'import Tengoku.Seed.Basic.Denumerable\ndef s := "--"\ntheorem t : True := sorry\n',
+            "import Tengoku.Seed.Basic.Denumerable\nsorry\ntheorem t : True := trivial\n",
         )
-        bad_eq = r.commit("sorry compat edit")
+        uncomment_eq = r.commit("uncomment sorry compat edit")
+        r.write(
+            "Tengoku/EquationalTheories/Asterix.lean",
+            "import Tengoku.Seed.Basic.Denumerable\nset_option debug.skipKernelTC true\ntheorem t : True := sorryAx _\n",
+        )
+        escape_eq = r.commit("soundness escape compat edit")
         orig_cwd = os.getcwd()
         try:
             os.chdir(r.dir)
             with mock.patch("evolution_check.ROOT", r.dir), mock.patch("_git.ROOT", r.dir):
                 self.assertEqual(ec._check_tier_compat_diffs(base_eq, ok_eq, [("M", "Tengoku/EquationalTheories/Asterix.lean")]), [])
-                bad_errs = ec._check_tier_compat_diffs(base_eq, bad_eq, [("M", "Tengoku/EquationalTheories/Asterix.lean")])
-                self.assertTrue(any("sorry" in e for e in bad_errs), bad_errs)
+                unc_errs = ec._check_tier_compat_diffs(base_eq, uncomment_eq, [("M", "Tengoku/EquationalTheories/Asterix.lean")])
+                self.assertTrue(any("sorry" in e for e in unc_errs), unc_errs)
+                esc_errs = ec._check_tier_compat_diffs(base_eq, escape_eq, [("M", "Tengoku/EquationalTheories/Asterix.lean")])
+                self.assertTrue(any("sorryAx" in e for e in esc_errs), esc_errs)
+                self.assertTrue(any("debug.skipKernelTC" in e for e in esc_errs), esc_errs)
         finally:
             os.chdir(orig_cwd)
+
+        # End-to-end check_seed wiring: uncommented `sorry` in EquationalTheories MUST fail `evolution_check.py`!
+        r.git("checkout", "-q", "-B", "evolution-seed-bad", base_eq)
+        r.write("lean-toolchain", "leanprover/lean4:v4.37.1\n")
+        r.write(
+            "Tengoku/EquationalTheories/Asterix.lean",
+            "import Tengoku.Seed.Basic.Denumerable\nsorry\ntheorem t : True := trivial\n",
+        )
+        p_obj, p_meta, p_bytes = _make_parity_fixture(tengoku_commit=base_eq, tools_sha=r.tools_sha256(base_eq))
+        r.write(
+            "data/evolution/v4.37.1/seed.json",
+            json.dumps(
+                {
+                    "schema": 1,
+                    "bump_id": "v4.37.1",
+                    "base_toolchain": "leanprover/lean4:v4.34.0-rc2",
+                    "target_toolchain": "leanprover/lean4:v4.37.1",
+                    "target_mathlib": "v4.37.1",
+                    "base_commit": base_eq,
+                    "baseline_intake_counts": {"alpha-lib": 1},
+                    "feature_parity_proof": p_obj,
+                }
+            ),
+        )
+        bad_seed_head = r.commit("seed with uncommented sorry in EquationalTheories")
+        gh_seed = r.configure_gh(parity_meta=p_meta, parity_bytes=p_bytes)
+        rc_bs, out_bs = r.gate("evolution_check.py", base_eq, bad_seed_head, env={**gh_seed, "PR_BASE_REF": "evolution"})
+        self.assertEqual(rc_bs, 1)
+        self.assertIn("forbidden token 'sorry'", out_bs)
+
+        # End-to-end check_promote wiring: `sorryAx` in EquationalTheories MUST fail `evolution_check.py`!
+        r.git("push", "-q", "-f", "origin", f"{base_eq}:refs/heads/main")
+        r.git("checkout", "-q", "-B", "evolution-promote-bad", base_eq)
+        r.write("lean-toolchain", "leanprover/lean4:v4.37.1\n")
+        r.write(
+            "Tengoku/EquationalTheories/Asterix.lean",
+            "import Tengoku.Seed.Basic.Denumerable\ntheorem t : True := sorryAx _\n",
+        )
+        evo_bad = r.commit("bad evo commit")
+        r.git("push", "-q", "-f", "origin", f"{evo_bad}:refs/heads/evolution")
+        ic_obj, ic_meta, ic_bytes = _make_ic_report_and_meta(evo_bad)
+        p_obj2, p_meta2, p_bytes2 = _make_parity_fixture(tengoku_commit=evo_bad, tools_sha=r.tools_sha256(evo_bad))
+        r.write(
+            "data/evolution/v4.37.1/graduation.json",
+            json.dumps(
+                {
+                    "schema": 1,
+                    "bump_id": "v4.37.1",
+                    "evolution_branch": "evolution",
+                    "base_commit": base_eq,
+                    "target_toolchain": "leanprover/lean4:v4.37.1",
+                    "tengoku_tree_sha": r.git("rev-parse", f"{evo_bad}:Tengoku").strip(),
+                    "data_intake_tree_sha": r.git("rev-parse", f"{evo_bad}:data/intake").strip(),
+                    "feature_parity_proof": p_obj2,
+                    "independent_check": ic_obj,
+                }
+            ),
+        )
+        bad_prom_head = r.commit("promote with sorryAx in EquationalTheories")
+        gh_prom = r.configure_gh(parity_meta=p_meta2, parity_bytes=p_bytes2, ic_meta=ic_meta, ic_bytes=ic_bytes)
+        rc_bp, out_bp = r.gate("evolution_check.py", base_eq, bad_prom_head, env={**gh_prom, "PR_BASE_REF": "main"})
+        self.assertEqual(rc_bp, 1)
+        self.assertIn("forbidden token 'sorryAx'", out_bp)
 
 
 if __name__ == "__main__":

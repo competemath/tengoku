@@ -47,13 +47,14 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Any, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import isnad_tag as tg  # noqa: E402
-from _git import ROOT, added_lines, blob, changed_files, fail, module_stem, pascal, run  # noqa: E402
+from _git import ROOT, blob, changed_files, fail, module_stem, pascal, run  # noqa: E402
 from bundle_tar import write_tar  # noqa: E402
 from lean_lex import code_only  # noqa: E402
 
@@ -96,7 +97,11 @@ SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 LIB_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,127}$")
 TIER_COMPAT_PATH_RE = re.compile(r"^Tengoku/EquationalTheories/.+\.lean$")
-TIER_COMPAT_FORBIDDEN_RE = re.compile(r"\b(?:sorry|admit|axiom|unsafe|implemented_by|extern|native_decide)\b")
+TIER_COMPAT_FORBIDDEN_RE = re.compile(
+    r"\b(?:sorry|sorryAx|admit|axiom|unsafe|implemented_by|extern|native_decide|"
+    r"ofReduceBool|ofReduceNat|trustCompiler|opaque|macro|macro_rules|elab|elab_rules|"
+    r"initialize|builtin_initialize|IO|System)\b|debug\.skipKernelTC"
+)
 BLOB_COMMIT_RE = re.compile(r"/blob/([0-9a-f]{40})/")
 ISO_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
 
@@ -221,20 +226,25 @@ def check_allowed_paths(
 
 
 def _check_tier_compat_diffs(base: str, head: str, files: list[tuple[str, str]]) -> list[str]:
-    """Ensure toolchain compatibility edits to existing `Tengoku/EquationalTheories/*.lean` never add unsafe/sorry tokens."""
+    """Ensure toolchain compatibility edits to existing `Tengoku/EquationalTheories/*.lean` never expose new unsafe/sorry tokens.
+
+    Compares whole-file token counts on `lean_lex.code_only` between `base` and `head`, catching both newly
+    added lines and tokens exposed by deleting/splitting block-comment delimiters (`/- ... -/`).
+    """
     errs: list[str] = []
     for st, p in files:
         if st != "M" or not TIER_COMPAT_PATH_RE.fullmatch(p):
             continue
-        raw = blob(head, p)
-        if raw is None:
-            errs.append(f"{p}: unreadable at head")
+        base_raw = blob(base, p)
+        head_raw = blob(head, p)
+        if base_raw is None or head_raw is None:
+            errs.append(f"{p}: unreadable at base or head")
             continue
-        code_lines = code_only(raw.decode("utf-8", errors="replace")).split("\n")
-        for no, _ in added_lines(base, head, p):
-            line_code = code_lines[no - 1] if 1 <= no <= len(code_lines) else ""
-            if m := TIER_COMPAT_FORBIDDEN_RE.search(line_code):
-                errs.append(f"{p}:{no}: forbidden token {m.group(0)!r} in tier compatibility edit")
+        base_counts = Counter(TIER_COMPAT_FORBIDDEN_RE.findall(code_only(base_raw.decode("utf-8", errors="replace"))))
+        head_counts = Counter(TIER_COMPAT_FORBIDDEN_RE.findall(code_only(head_raw.decode("utf-8", errors="replace"))))
+        for tok, cnt in sorted(head_counts.items()):
+            if cnt > base_counts.get(tok, 0):
+                errs.append(f"{p}: forbidden token {tok!r} increased in tier compatibility edit ({base_counts.get(tok, 0)} -> {cnt})")
     return errs
 
 
