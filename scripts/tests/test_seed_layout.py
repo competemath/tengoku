@@ -243,6 +243,11 @@ class Seeding(unittest.TestCase):
         run_seed(self.tmp / "proj" / ".lake" / "packages", self.out)
         self.assertEqual({p: p.read_bytes() for p in sorted(self.out.rglob("*")) if p.is_file()}, before)
 
+    def test_kept_subtree_root_aggregator_file_is_preserved(self):
+        write(self.out, "Tengoku/EquationalTheories.lean", "import Tengoku.EquationalTheories.A\n")
+        run_seed(self.tmp / "proj" / ".lake" / "packages", self.out)
+        self.assertEqual(self.lean("Tengoku/EquationalTheories.lean"), "import Tengoku.EquationalTheories.A\n")
+
 
 def write_old_layout(pkgs: Path, out: Path) -> None:
     """What seed.py wrote before the Seed layout (the same steps, the earlier names): topic folders under Tengoku/, ProofWidgets' js at

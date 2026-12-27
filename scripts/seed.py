@@ -64,6 +64,7 @@ ASSETS = {
     "mathlib": [("widget", "widget")],
 }
 KEEP = {"EquationalTheories", "CompeteMath"}  # subtrees that are not seed
+KEEP_FILES = {f"{name}.lean" for name in KEEP}  # root aggregators for kept non-seed subtrees
 
 # Lean's module system: `import X`, `public import X`, `private import X`,
 # `meta import X`, `public meta import X`, `import all X` — the module name
@@ -158,10 +159,10 @@ def main():
                 sys.exit(f"path collision on root aggregator: {target}")
             planned[target] = (pkg, root_file)
 
-    # Wipe the previous seed (everything under Tengoku/ except KEEP), then write.
+    # Wipe the previous seed (everything under Tengoku/ except KEEP and their root aggregators), then write.
     if tree.exists():
         for child in tree.iterdir():
-            if child.name in KEEP:
+            if child.name in KEEP or child.name in KEEP_FILES:
                 continue
             shutil.rmtree(child) if child.is_dir() else child.unlink()
     for name in ("Tengoku.lean",):
