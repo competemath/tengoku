@@ -51,15 +51,15 @@ def tier(p: str) -> str:
 # NEVER targeting `main`), or graduates a verified evolution branch onto `main` (`evolution-promote`, enforcing
 # >= 99.99% intake theorem preservation unless explicitly overridden by @mikaelbashir14096545). Checked before
 # raze/restructure because evolution-seed clears prior-toolchain intake bundles on the evolution branch.
+if is_evolution_sync(base, head):
+    print(f"class=evolution-sync ({len(files)} files)")
+    gh_output("class", "evolution-sync")
+    gh_output("files", " ".join(p for _, p in files))
+    sys.exit(0)
 evo_cls, evo_id = detect_evolution_class(files)
 if evo_cls is not None:
     print(f"class={evo_cls} ({len(files)} files, bump {evo_id})")
     gh_output("class", evo_cls)
-    gh_output("files", " ".join(p for _, p in files))
-    sys.exit(0)
-if is_evolution_sync(base, head):
-    print(f"class=evolution-sync ({len(files)} files)")
-    gh_output("class", "evolution-sync")
     gh_output("files", " ".join(p for _, p in files))
     sys.exit(0)
 # A RAZE PR takes modules of an intake library out of the tree (scripts/ci/raze_check.py judges it: the removal and nothing else, dependencies included). It is the only class

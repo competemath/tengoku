@@ -38,7 +38,8 @@ if [[ "$_evo_ref" == "evolution" ]]; then
   if [[ "$_evo_tc" =~ ^leanprover/lean4:(v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?)$ ]]; then
     CACHE_CHANNEL="evo-${BASH_REMATCH[1]}"
   else
-    CACHE_CHANNEL="${TENGOKU_CACHE_CHANNEL:-}"
+    # Fail closed to an isolated channel so an unreadable/non-matching toolchain on `evolution` can NEVER touch main's caches
+    CACHE_CHANNEL="${TENGOKU_CACHE_CHANNEL:-evo}"
   fi
 elif [[ "$_evo_ref" =~ ^evolution/(v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?)$ ]]; then
   CACHE_CHANNEL="evo-${BASH_REMATCH[1]}"

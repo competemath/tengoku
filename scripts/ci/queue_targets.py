@@ -51,6 +51,12 @@ if is_restructure(
 # (`Tengoku.Seed` for seed on `evolution/*`; `Tengoku.All` for promote on `main`, seeded from the SLSA-attested
 # evolution cache by `queue-gate.yml`). Under `--regenerate`, no tier/studied files may be touched so there is nothing
 # for `scripts/generate.py` to regenerate.
+# Evolution-sync (targeting permanent `evolution` only, tree byte-identical to verified live `origin/main`):
+# checked before `detect_evolution_class` because post-graduation `origin/main` carries Bump N's `graduation.json`.
+# Every file already passed `main`'s merge queue; nothing new to regenerate or compile as a candidate.
+if is_evolution_sync(base, head):
+    print("evolution-sync group: tree matches origin/main; no new Lean targets to build or regenerate", file=sys.stderr)
+    sys.exit(0)
 _evo_files = changed_files(base, head)
 _evo_cls, _evo_id = detect_evolution_class(_evo_files)
 if _evo_cls is not None and _evo_id is not None:
@@ -64,11 +70,6 @@ if _evo_cls is not None and _evo_id is not None:
         # compiling and axiom-checking it in the merge queue proves the new toolchain, lakefile, and seed layout work
         # before the resumable cache build compiles all ~8,000 seed modules.
         print("Tengoku.All" if _evo_cls == "evolution-promote" else "Tengoku.Seed.Init")
-    sys.exit(0)
-# Evolution-sync (targeting permanent `evolution` only, tree byte-identical to verified live `origin/main`):
-# every file already passed `main`'s merge queue; nothing new to regenerate or compile as a candidate.
-if is_evolution_sync(base, head):
-    print("evolution-sync group: tree matches origin/main; no new Lean targets to build or regenerate", file=sys.stderr)
     sys.exit(0)
 # tags written into existing modules (scripts/ci/tag_check.py): the queue builds exactly those modules; they are no records and no derived files
 if is_tag(base, head):

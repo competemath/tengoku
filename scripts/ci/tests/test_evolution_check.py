@@ -2232,10 +2232,13 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertEqual(rc_p, 0, out_p)
         self.assertIn("evolution-promote ok", out_p)
 
-        # 3. `evolution-sync`: brings permanent `evolution` cleanly to `origin/main^{tree}` before Bump N+1
+        # 3. `evolution-sync`: after Bump 1 graduates onto `main` (putting `data/evolution/v4.37.1/graduation.json`
+        # on `origin/main`), syncing permanent `evolution` cleanly to `origin/main^{tree}` before Bump N+1 MUST
+        # classify as `evolution-sync` (NOT `evolution-promote`) and pass classify, evolution_check, and queue_targets!
+        r.git("push", "-q", "-f", "origin", f"{promote_head}:refs/heads/main")
         r.git("checkout", "-q", "-b", "evolution-sync/v4.38.0", evo_tip)
-        r.git("read-tree", "--reset", "-u", main_tip)
-        sync_head = r.commit("evolution-sync: align evolution to main")
+        r.git("read-tree", "--reset", "-u", promote_head)
+        sync_head = r.commit("evolution-sync: align evolution to post-graduation main")
         rc_sc, out_sc = r.gate("classify.py", evo_tip, sync_head, env={"PR_BASE_REF": "evolution"})
         self.assertEqual(rc_sc, 0, out_sc)
         self.assertIn("class=evolution-sync", out_sc)
@@ -2246,12 +2249,15 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertEqual(rc_sq, 0, out_sq)
         self.assertIn("evolution-sync group", out_sq)
 
-        # `evolution-sync` MUST NEVER match when targeting `main`
-        rc_sm, _ = r.gate("classify.py", evo_tip, sync_head, env={"PR_BASE_REF": "main"})
-        self.assertEqual(rc_sm, 1)
+        # `evolution-sync` MUST NEVER match when targeting `main` (neither in classify.py nor evolution_check.py!)
+        rc_sm, out_sm = r.gate("classify.py", evo_tip, sync_head, env={"PR_BASE_REF": "main"})
+        self.assertNotIn("class=evolution-sync", out_sm)
+        rc_sm_evo, out_sm_evo = r.gate("evolution_check.py", evo_tip, main_tip, env={"PR_BASE_REF": "main"})
+        self.assertEqual(rc_sm_evo, 1)
+        self.assertIn("neither a valid evolution-seed", out_sm_evo)
 
         # `evolution-sync` tolerates a subsequent docs/content commit on `origin/main` (no intake race!)
-        r.git("checkout", "-q", "main-live")
+        r.git("checkout", "-q", "-b", "main-post-grad", promote_head)
         r.write("docs/later-content.md", "content landed while sync PR was queued\n")
         main_tip2 = r.commit("docs on main")
         r.git("push", "-q", "-f", "origin", f"{main_tip2}:refs/heads/main")
@@ -2274,6 +2280,16 @@ class TestEvolutionPromote(unittest.TestCase):
         rc_st, out_st = r.gate("evolution_check.py", evo_tip, tampered_sync, env={"PR_BASE_REF": "evolution"})
         self.assertEqual(rc_st, 1)
         self.assertIn("does not match", out_st)
+
+        # Unclassified diff with mixed/invalid evolution markers targeting `evolution` MUST fail closed immediately
+        r.git("checkout", "-q", "evolution-sync/v4.38.0")
+        r.git("read-tree", "--reset", "-u", evo_tip)
+        r.write("data/evolution/v4.37.1/seed.json", '{"mixed": 1}\n')
+        r.write("data/evolution/v4.38.0/graduation.json", '{"mixed": 2}\n')
+        mixed_markers = r.commit("mixed evolution markers")
+        rc_mm, out_mm = r.gate("evolution_check.py", evo_tip, mixed_markers, env={"PR_BASE_REF": "evolution"})
+        self.assertEqual(rc_mm, 1)
+        self.assertIn("neither a valid evolution-seed", out_mm)
 
     def test_cache_sh_permanent_evolution_branch_derives_toolchain_channel(self) -> None:
         cache_sh = CI.parent / "cache.sh"
@@ -2299,6 +2315,17 @@ class TestEvolutionPromote(unittest.TestCase):
                         check=True,
                     )
                     self.assertEqual(proc.stdout.strip(), want)
+            # Unreadable/non-matching toolchain on `evolution` MUST fail closed to isolated `evo` channel (never main!)
+            (d / "lean-toolchain").write_text("leanprover/lean4:nightly-2026-12-27\n", encoding="utf-8")
+            proc_bad = subprocess.run(
+                ["bash", "-c", script],
+                cwd=d,
+                env={**os.environ, "TENGOKU_ROOT": str(d), "TENGOKU_BRANCH_REF": "refs/heads/evolution", "TENGOKU_CACHE_CHANNEL": ""},
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(proc_bad.stdout.strip(), "evo|cache-evo-|cache-latest-evo")
 
 
 if __name__ == "__main__":

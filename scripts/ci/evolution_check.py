@@ -273,12 +273,16 @@ def _find_verified_main_sync_commit(head: str) -> tuple[str | None, str]:
     if not has_origin:
         return None, "no 'origin' remote: cannot verify live origin/main tree for evolution-sync"
     main_ref = "refs/remotes/origin/main"
-    fetched = subprocess.run(
-        ["git", "fetch", "-q", "--no-tags", "--filter=blob:none", "origin", f"+refs/heads/main:{main_ref}"],
-        cwd=ROOT,
-        capture_output=True,
-        check=False,
-    )
+    try:
+        fetched = subprocess.run(
+            ["git", "fetch", "-q", "--no-tags", "--filter=blob:none", "origin", f"+refs/heads/main:{main_ref}"],
+            cwd=ROOT,
+            capture_output=True,
+            check=False,
+            timeout=120,
+        )
+    except subprocess.TimeoutExpired:
+        return None, "timed out fetching live origin/main to verify evolution-sync tree"
     if fetched.returncode != 0:
         return None, "failed to fetch live origin/main to verify evolution-sync tree"
     main_tip = run("rev-parse", "--verify", "-q", f"{main_ref}^{{commit}}", check=False).strip()
@@ -308,23 +312,35 @@ def _find_verified_main_sync_commit(head: str) -> tuple[str | None, str]:
     return matched, ""
 
 
+def _has_evolution_marker(files: list[tuple[str, str]]) -> bool:
+    return any(re.fullmatch(r"data/evolution/[^/]+/(?:seed|graduation)\.json", p) for st, p in files if st != "D")
+
+
 def is_evolution_sync(base: str, head: str) -> bool:
-    """Return True iff targeting permanent `evolution` and `head^{tree}` matches verified live `origin/main`."""
+    """Return True iff targeting permanent `evolution` and `head^{tree}` matches verified live `origin/main`.
+
+    Checked BEFORE `detect_evolution_class` because after Bump N graduates to `main`, `origin/main` carries
+    Bump N's `data/evolution/<bump_id>/graduation.json` (which `evolution` did not have yet); syncing
+    `evolution` to `origin/main^{tree}` before Bump N+1 therefore adds that already-merged `graduation.json`
+    in `evolution..head` and MUST classify as `evolution-sync` (never as `evolution-promote`).
+    """
     if head == "--staged":
         return False
     if _effective_base_ref() != "evolution":
         return False
-    files = changed_files(base, head)
-    if not files or detect_evolution_class(files)[0] is not None:
+    if not changed_files(base, head):
         return False
     matched, _ = _find_verified_main_sync_commit(head)
     return matched is not None
 
 
-def check_sync(base: str, head: str) -> None:
+def check_sync(base: str, head: str, files: list[tuple[str, str]] | None = None) -> None:
     base_ref = _effective_base_ref()
     if base_ref != "evolution":
         fail(f"evolution-sync may ONLY target permanent branch 'evolution' (got base ref {base_ref!r}; NEVER main)")
+    diff_files = changed_files(base, head) if files is None else files
+    if not diff_files:
+        fail("evolution-sync refused: empty diff")
     matched, reason = _find_verified_main_sync_commit(head)
     if matched is None:
         fail(f"evolution-sync refused: {reason}")
@@ -1735,12 +1751,19 @@ def main(argv: list[str] | None = None) -> None:
     base, head = args[0], args[1]
     files = changed_files(base, head)
     cls, bump_id = detect_evolution_class(files)
-    if cls == "evolution-seed" and bump_id:
+    if is_evolution_sync(base, head):
+        check_sync(base, head, files)
+    elif cls == "evolution-seed" and bump_id:
         check_seed(base, head, bump_id, files)
     elif cls == "evolution-promote" and bump_id:
-        check_promote(base, head, bump_id, files)
-    elif _effective_base_ref() == "evolution":
-        check_sync(base, head)
+        if _effective_base_ref() == "evolution":
+            # A PR targeting permanent `evolution` carrying a prior bump's `graduation.json` from `origin/main`
+            # is a stale/tampered `evolution-sync` attempt; report the exact sync failure (always fails closed).
+            check_sync(base, head, files)
+        else:
+            check_promote(base, head, bump_id, files)
+    elif _effective_base_ref() == "evolution" and files and not _has_evolution_marker(files):
+        check_sync(base, head, files)
     else:
         fail("diff is neither a valid evolution-seed, evolution-promote, nor evolution-sync PR")
 
