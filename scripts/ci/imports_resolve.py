@@ -127,10 +127,10 @@ def _prefetch_blobs(rev: str, paths: list[str]) -> None:
         if len(parts) == 3 and parts[1] == "blob" and SHA_RE.fullmatch(parts[2]) and parts[2] not in seen:
             seen.add(parts[2])
             oids.append(parts[2])
-    for i in range(0, len(oids), PREFETCH_CHUNK):
+    for idx, i in enumerate(range(0, len(oids), PREFETCH_CHUNK), 1):
         chunk = oids[i : i + PREFETCH_CHUNK]
         try:
-            subprocess.run(
+            res = subprocess.run(
                 ["git", "fetch", "-q", "--no-tags", "--no-write-fetch-head", "--stdin", "origin"],
                 cwd=ROOT,
                 input="\n".join(chunk) + "\n",
@@ -139,8 +139,14 @@ def _prefetch_blobs(rev: str, paths: list[str]) -> None:
                 timeout=180,
                 check=False,
             )
-        except (subprocess.TimeoutExpired, OSError):
-            break
+            if res.returncode != 0:
+                print(
+                    f"::warning::imports_resolve prefetch chunk {idx} ({len(chunk)} blobs) exited {res.returncode}: {res.stderr.strip()[:200]}",
+                    file=sys.stderr,
+                )
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            print(f"::warning::imports_resolve prefetch chunk {idx} ({len(chunk)} blobs) failed: {exc}", file=sys.stderr)
+            continue
 
 
 def read_blobs(rev: str, paths: list[str]) -> dict[str, str]:

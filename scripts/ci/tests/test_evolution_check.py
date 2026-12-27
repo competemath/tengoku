@@ -2521,6 +2521,37 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertEqual(len(fetch_calls), 1)
         self.assertEqual(len((fetch_calls[0][1] or "").strip().splitlines()), len(paths))
 
+        # A timed-out prefetch chunk logs a warning and continues to later chunks (does not abort remaining chunks)
+        two_chunk_paths = [f"Tengoku/Seed/Mod{i}.lean" for i in range(ir.PREFETCH_CHUNK + 5)]
+        ls_two = "\0".join(f"100644 blob {i:040x}\t{p}" for i, p in enumerate(two_chunk_paths)) + "\0"
+        fetch_seen = 0
+
+        def fake_timeout(cmd, **kw):
+            nonlocal fetch_seen
+            if cmd[:3] == ["git", "config", "--get"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout="true\n", stderr="")
+            if cmd[:3] == ["git", "ls-tree", "-r"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=ls_two, stderr="")
+            fetch_seen += 1
+            if fetch_seen == 1:
+                raise subprocess.TimeoutExpired(cmd, 180)
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        with mock.patch.object(ir.subprocess, "run", side_effect=fake_timeout):
+            ir._prefetch_blobs("HEAD", two_chunk_paths)
+        self.assertEqual(fetch_seen, 2)
+
+        # Regression guard: queue-gate.yml MUST only set evo_sync=1 on refs/heads/evolution when is_evolution_sync holds,
+        # and the delta step MUST gate its build skip strictly on steps.seed.outputs.evo_sync == '1'.
+        qg = (TREE / ".github" / "workflows" / "queue-gate.yml").read_text(encoding="utf-8")
+        self.assertEqual(qg.count("evo_sync=1"), 1)
+        self.assertIn(
+            'elif [ "$TENGOKU_BRANCH_REF" = "refs/heads/evolution" ] && python3 -c \'import sys; sys.path.insert(0, "scripts/ci"); import evolution_check as ec; sys.exit(0 if ec.is_evolution_sync(sys.argv[1], sys.argv[2]) else 1)\' "${{ github.event.merge_group.base_sha }}" HEAD; then\n              evo_sync=1',
+            qg,
+        )
+        self.assertIn('EVO_SYNC: "${{ steps.seed.outputs.evo_sync }}"', qg)
+        self.assertIn('if [ "$EVO_SYNC" = 1 ]; then', qg)
+
 
 if __name__ == "__main__":
     unittest.main()
