@@ -30,7 +30,7 @@ on:
         required: false
         default: ""
       branch:
-        description: "Branch whose ancestry is verified (main, or evolution/v4.XX.Y)"
+        description: "Branch whose ancestry is verified (main, evolution, or evolution/v4.XX.Y)"
         required: false
         default: "main"
       shards:
@@ -83,7 +83,7 @@ jobs:
         env: { WANT: "${{ inputs.commit }}", BRANCH: "${{ inputs.branch || 'main' }}", SHARDS: "${{ inputs.shards || '24' }}", PARALLEL: "${{ inputs.parallel }}" }
         run: |
           [ -z "$WANT" ] || [[ "$WANT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit must be the full 40-character SHA: git rev-parse <commit>"; exit 1; }
-          [[ "$BRANCH" == "main" || "$BRANCH" =~ ^evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?$ ]] || { echo "::error::branch must be main or evolution/v4.XX.Y"; exit 1; }
+          [[ "$BRANCH" == "main" || "$BRANCH" == "evolution" || "$BRANCH" =~ ^evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?$ ]] || { echo "::error::branch must be main, evolution, or evolution/v4.XX.Y"; exit 1; }
           [[ "$SHARDS" =~ ^[0-9]+$ ]] && [ "$SHARDS" -ge 1 ] && [ "$SHARDS" -le 40 ] || { echo "::error::shards must be a number from 1 to 40"; exit 1; }
           [[ "${PARALLEL:-8}" =~ ^[0-9]+$ ]] && [ "${PARALLEL:-8}" -ge 1 ] && [ "${PARALLEL:-8}" -le 12 ] || { echo "::error::parallel must be a number from 1 to 12"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

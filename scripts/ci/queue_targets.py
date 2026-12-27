@@ -32,7 +32,7 @@ from _git import (
     run,
     unplaced,
 )
-from evolution_check import _read_intake_manifests, check_allowed_paths, detect_evolution_class
+from evolution_check import _read_intake_manifests, check_allowed_paths, detect_evolution_class, is_evolution_sync
 from restructure_check import is_restructure
 from roots_check import added_reports
 from studied_check import is_studied
@@ -64,6 +64,11 @@ if _evo_cls is not None and _evo_id is not None:
         # compiling and axiom-checking it in the merge queue proves the new toolchain, lakefile, and seed layout work
         # before the resumable cache build compiles all ~8,000 seed modules.
         print("Tengoku.All" if _evo_cls == "evolution-promote" else "Tengoku.Seed.Init")
+    sys.exit(0)
+# Evolution-sync (targeting permanent `evolution` only, tree byte-identical to verified live `origin/main`):
+# every file already passed `main`'s merge queue; nothing new to regenerate or compile as a candidate.
+if is_evolution_sync(base, head):
+    print("evolution-sync group: tree matches origin/main; no new Lean targets to build or regenerate", file=sys.stderr)
     sys.exit(0)
 # tags written into existing modules (scripts/ci/tag_check.py): the queue builds exactly those modules; they are no records and no derived files
 if is_tag(base, head):

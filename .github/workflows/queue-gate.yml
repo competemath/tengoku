@@ -125,16 +125,21 @@ jobs:
           # downloads in about 5 minutes, so each try gets 12; the worst case is 36 minutes and two short pauses, inside the job's timeout.
           # Each try stages the download in a temp directory of its own (cache.sh puts it under RUNNER_TEMP and deletes it only when the try succeeds), which a failed try's
           # step removes: the partial files of a reset or killed download are several GB and the disk is the tight resource here.
-          # For a pure evolution-seed merge group targeting evolution/*, this PR introduces a brand-new Lean toolchain
-          # where no cache exists yet on the evolution channel; validate that the ENTIRE group is strictly evolution-seed
-          # (via queue_targets.py allowlist check) before tolerating an absent cold cache. The queue still compiles and
-          # axiom-checks `Tengoku.Seed.Init` and attempts `Tengoku.All` from cold `.lake`.
+          # For a pure evolution-seed merge group targeting `evolution` (or legacy `evolution/v4.*`), this PR introduces a
+          # brand-new Lean toolchain where no cache exists yet on the evolution channel; validate that the ENTIRE group is
+          # strictly evolution-seed (via queue_targets.py allowlist check) before tolerating an absent cold cache. The
+          # queue still compiles and axiom-checks `Tengoku.Seed.Init` and attempts `Tengoku.All` from cold `.lake`.
+          # Likewise, for an `evolution-sync` merge group targeting permanent `evolution` whose tree matches verified live
+          # `origin/main`, tolerate an absent cold cache on `evolution`'s channel and let a fresh nightly follow if needed.
           evo_seed=0
-          if [[ "$TENGOKU_BRANCH_REF" =~ ^refs/heads/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?$ ]]; then
+          evo_sync=0
+          if [[ "$TENGOKU_BRANCH_REF" == "refs/heads/evolution" || "$TENGOKU_BRANCH_REF" =~ ^refs/heads/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?$ ]]; then
             if grep -qE '^data/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?/seed\.json$' changed.txt; then
               if [ "$(python3 scripts/ci/queue_targets.py "${{ github.event.merge_group.base_sha }}" HEAD 2>/dev/null || true)" = "Tengoku.Seed.Init" ]; then
                 evo_seed=1
               fi
+            elif [ "$TENGOKU_BRANCH_REF" = "refs/heads/evolution" ] && python3 -c 'import sys; sys.path.insert(0, "scripts/ci"); import evolution_check as ec; sys.exit(0 if ec.is_evolution_sync(sys.argv[1], sys.argv[2]) else 1)' "${{ github.event.merge_group.base_sha }}" HEAD; then
+              evo_sync=1
             fi
           fi
           # For an evolution-promote merge group targeting main, seed from the SLSA-attested evolution/<bump_id> cache
@@ -150,11 +155,12 @@ jobs:
             try_tmp="${RUNNER_TEMP:-/tmp}/seed-try-$try"; mkdir -p "$try_tmp"
             if RUNNER_TEMP="$try_tmp" timeout -k 30 12m scripts/cache.sh get > seed.log 2>&1; then seeded=1; rm -rf "$try_tmp"; tail -3 seed.log; break; fi
             rm -rf "$try_tmp"
-            if [ "$evo_seed" = 1 ] && [ "$try" = 3 ]; then
-              echo "evolution-seed group on $TENGOKU_BRANCH_REF: no published cache could be downloaded on the new toolchain after 3 tries; building from cold .lake"
+            if { [ "$evo_seed" = 1 ] || [ "$evo_sync" = 1 ]; } && [ "$try" = 3 ]; then
+              evo_label=$([ "$evo_seed" = 1 ] && echo "evolution-seed" || echo "evolution-sync")
+              echo "$evo_label group on $TENGOKU_BRANCH_REF: no published cache could be downloaded on this toolchain after 3 tries; building from cold .lake"
               mkdir -p .lake
-              echo "evolution-seed" > .lake/.base-missing
-              echo "evolution-seed" > base-tag.txt
+              echo "$evo_label" > .lake/.base-missing
+              echo "$evo_label" > base-tag.txt
               exit 0
             fi
             echo "::warning::the cache download failed or hit its 12 minutes (try $try of 3): $(tail -2 seed.log | tr '\n' ' ')"
@@ -476,7 +482,7 @@ jobs:
             empty) echo "this group changed no build output: nothing to publish"; exit 0 ;;
             needs-nightly) echo "::warning::$(cat delta-out/needs-nightly): this merge publishes no delta; a nightly follows"
               build_ref="${TENGOKU_BRANCH_REF#refs/heads/}"
-              if [[ ! "$build_ref" =~ ^(main|evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?)$ ]]; then build_ref="main"; fi
+              if [[ ! "$build_ref" =~ ^(main|evolution|evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?)$ ]]; then build_ref="main"; fi
               busy=$(( $(gh run list -R "$GITHUB_REPOSITORY" --workflow build.yml --branch "$build_ref" --status in_progress --json databaseId -q 'length' || echo 0) + $(gh run list -R "$GITHUB_REPOSITORY" --workflow build.yml --branch "$build_ref" --status queued --json databaseId -q 'length' || echo 0) ))
               if [ "$busy" = 0 ]; then gh workflow run build.yml -R "$GITHUB_REPOSITORY" --ref "$build_ref" && echo "started a cache build on $build_ref"; else echo "a cache build is already running on $build_ref"; fi
               exit 0 ;;

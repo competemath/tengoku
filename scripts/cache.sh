@@ -29,10 +29,18 @@ export TMPDIR="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
 REPO="${TENGOKU_REPO:-competemath/tengoku}"          # where `put` publishes
 SRC="${TENGOKU_CACHE_SOURCE:-$REPO}"                  # where `get`/`latest` read (a sandbox reads the library's caches)
 TOPUPS="${TENGOKU_TOPUPS:-0}"                         # 1 = follow top-ups (the small per-merge difference from the nightly base); 0 = nightly base only
-# Branch-isolated cache channel for protected `evolution/*` branches so evolution caches NEVER overwrite or prune `main` caches.
+# Branch-isolated cache channel for the permanent `evolution` branch (and legacy `evolution/v4.*` branches)
+# so evolution caches NEVER overwrite or prune `main` caches, and each bump gets its own toolchain channel.
 _evo_ref="${TENGOKU_BRANCH_REF:-}"
 _evo_ref="${_evo_ref#refs/heads/}"
-if [[ "$_evo_ref" =~ ^evolution/(v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?)$ ]]; then
+if [[ "$_evo_ref" == "evolution" ]]; then
+  _evo_tc="$(tr -d '[:space:]' < lean-toolchain 2>/dev/null || true)"
+  if [[ "$_evo_tc" =~ ^leanprover/lean4:(v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?)$ ]]; then
+    CACHE_CHANNEL="evo-${BASH_REMATCH[1]}"
+  else
+    CACHE_CHANNEL="${TENGOKU_CACHE_CHANNEL:-}"
+  fi
+elif [[ "$_evo_ref" =~ ^evolution/(v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?)$ ]]; then
   CACHE_CHANNEL="evo-${BASH_REMATCH[1]}"
 else
   CACHE_CHANNEL="${TENGOKU_CACHE_CHANNEL:-}"
