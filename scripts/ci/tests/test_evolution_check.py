@@ -2483,6 +2483,44 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertEqual(rc_bp, 1)
         self.assertIn("forbidden token 'sorryAx'", out_bp)
 
+    def test_born_tagged_skips_evolution_prs_and_imports_prefetch_batches(self) -> None:
+        import born_tagged as bt
+        import imports_resolve as ir
+
+        # Evolution-seed (deleting manifests) and evolution-promote (adding/updating manifests) MUST NOT match intake lane
+        seed_files = [("A", "data/evolution/v4.38.0-rc2/seed.json"), ("D", "data/intake/alpha-lib/manifest.jsonl")]
+        prom_files = [("A", "data/evolution/v4.38.0-rc2/graduation.json"), ("M", "data/intake/alpha-lib/manifest.jsonl")]
+        intake_files = [("A", "data/intake/alpha-lib/manifest.jsonl"), ("A", "Tengoku/AlphaLib/Mod.lean")]
+        with (
+            mock.patch.object(bt, "is_studied", return_value=False),
+            mock.patch.object(bt, "is_evolution_sync", return_value=False),
+        ):
+            with mock.patch.object(bt, "changed_files", return_value=seed_files):
+                self.assertIsNone(bt.lane_of("a", "b"))
+            with mock.patch.object(bt, "changed_files", return_value=prom_files):
+                self.assertIsNone(bt.lane_of("a", "b"))
+            with mock.patch.object(bt, "changed_files", return_value=intake_files):
+                self.assertEqual(bt.lane_of("a", "b"), "intake")
+
+        # _prefetch_blobs batches blob OIDs when promisor=true and len(paths) > PREFETCH_THRESHOLD
+        paths = [f"Tengoku/Seed/Mod{i}.lean" for i in range(ir.PREFETCH_THRESHOLD + 5)]
+        ls_out = "\0".join(f"100644 blob {i:040x}\t{p}" for i, p in enumerate(paths)) + "\0"
+        calls: list[tuple[list[str], str | None]] = []
+
+        def fake_run(cmd, **kw):
+            calls.append((cmd, kw.get("input")))
+            if cmd[:3] == ["git", "config", "--get"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout="true\n", stderr="")
+            if cmd[:3] == ["git", "ls-tree", "-r"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=ls_out, stderr="")
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        with mock.patch.object(ir.subprocess, "run", side_effect=fake_run):
+            ir._prefetch_blobs("HEAD", paths)
+        fetch_calls = [c for c in calls if c[0][:2] == ["git", "fetch"]]
+        self.assertEqual(len(fetch_calls), 1)
+        self.assertEqual(len((fetch_calls[0][1] or "").strip().splitlines()), len(paths))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -86,10 +86,68 @@ def modules_at(rev: str) -> set[str]:
     return {m for p in names if (m := module_of(p))}
 
 
+PREFETCH_THRESHOLD = 100
+PREFETCH_CHUNK = 2000
+SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def _prefetch_blobs(rev: str, paths: list[str]) -> None:
+    """In a blobless partial clone (`--filter=blob:none`), batch-fetch needed blob OIDs in large chunks before
+    `git cat-file --batch` so reading 10k-50k Lean files takes ~10s instead of 10k-50k sequential HTTPS round-trips."""
+    if len(paths) <= PREFETCH_THRESHOLD:
+        return
+    prom = subprocess.run(
+        ["git", "config", "--get", "remote.origin.promisor"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if prom.returncode != 0 or prom.stdout.strip().lower() != "true":
+        return
+    want = set(paths)
+    ls_res = subprocess.run(
+        ["git", "ls-tree", "-r", "-z", rev, "--", ROOT_MODULE, ROOT_FILE],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if ls_res.returncode != 0:
+        return
+    oids: list[str] = []
+    seen: set[str] = set()
+    for entry in ls_res.stdout.split("\0"):
+        if "\t" not in entry:
+            continue
+        meta, path = entry.split("\t", 1)
+        if path not in want:
+            continue
+        parts = meta.split()
+        if len(parts) == 3 and parts[1] == "blob" and SHA_RE.fullmatch(parts[2]) and parts[2] not in seen:
+            seen.add(parts[2])
+            oids.append(parts[2])
+    for i in range(0, len(oids), PREFETCH_CHUNK):
+        chunk = oids[i : i + PREFETCH_CHUNK]
+        try:
+            subprocess.run(
+                ["git", "fetch", "-q", "--no-tags", "--no-write-fetch-head", "--stdin", "origin"],
+                cwd=ROOT,
+                input="\n".join(chunk) + "\n",
+                text=True,
+                capture_output=True,
+                timeout=180,
+                check=False,
+            )
+        except (subprocess.TimeoutExpired, OSError):
+            break
+
+
 def read_blobs(rev: str, paths: list[str]) -> dict[str, str]:
     """The text of each path at rev, in one `git cat-file --batch` (a tree has ten thousand files; a process each would take minutes)."""
     if not paths:
         return {}
+    _prefetch_blobs(rev, paths)
     proc = subprocess.Popen(["git", "cat-file", "--batch"], cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
     assert proc.stdin and proc.stdout
     out: dict[str, str] = {}
