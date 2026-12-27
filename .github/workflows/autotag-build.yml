@@ -56,10 +56,10 @@ jobs:
           python3 scripts/ci/autotag.py plan "$BASE" "$HEAD" "$AUTHOR" > plan.json
           cat plan.json
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json
+          import json, sys
           p = json.load(open("plan.json"))
           if p["refused"]:
-              print("::error::" + p["refused"][:500].replace("\n", " "))
+              print("::error::" + p["refused"][:500].replace("\n", " "), file=sys.stderr)
           print("any=" + ("true" if p["modules"] and not p["tagged"] and not p["refused"] else "false"))
           print("refused=" + ("true" if p["refused"] else "false"))
           PY

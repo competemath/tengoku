@@ -2483,6 +2483,99 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertEqual(rc_bp, 1)
         self.assertIn("forbidden token 'sorryAx'", out_bp)
 
+    def test_born_tagged_skips_evolution_prs_and_imports_prefetch_batches(self) -> None:
+        import born_tagged as bt
+        import imports_resolve as ir
+
+        # Evolution-seed (deleting manifests) and evolution-promote (adding/updating manifests) MUST NOT match intake lane
+        seed_files = [("A", "data/evolution/v4.38.0-rc2/seed.json"), ("D", "data/intake/alpha-lib/manifest.jsonl")]
+        prom_files = [("A", "data/evolution/v4.38.0-rc2/graduation.json"), ("M", "data/intake/alpha-lib/manifest.jsonl")]
+        intake_files = [("A", "data/intake/alpha-lib/manifest.jsonl"), ("A", "Tengoku/AlphaLib/Mod.lean")]
+        with (
+            mock.patch.object(bt, "is_studied", return_value=False),
+            mock.patch.object(bt, "is_evolution_sync", return_value=False),
+        ):
+            with mock.patch.object(bt, "changed_files", return_value=seed_files):
+                self.assertIsNone(bt.lane_of("a", "b"))
+            with mock.patch.object(bt, "changed_files", return_value=prom_files):
+                self.assertIsNone(bt.lane_of("a", "b"))
+            with mock.patch.object(bt, "changed_files", return_value=intake_files):
+                self.assertEqual(bt.lane_of("a", "b"), "intake")
+
+        # _prefetch_blobs batches blob OIDs when promisor=true and len(paths) > PREFETCH_THRESHOLD
+        paths = [f"Tengoku/Seed/Mod{i}.lean" for i in range(ir.PREFETCH_THRESHOLD + 5)]
+        ls_out = "\0".join(f"100644 blob {i:040x}\t{p}" for i, p in enumerate(paths)) + "\0"
+        calls: list[tuple[list[str], str | None]] = []
+
+        def fake_run(cmd, **kw):
+            calls.append((cmd, kw.get("input")))
+            if cmd[:3] == ["git", "config", "--get"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout="true\n", stderr="")
+            if cmd[:2] == ["git", "cat-file"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=f"tree {'a' * 40}\n", stderr="")
+            if cmd[:3] == ["git", "ls-tree", "-r"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=ls_out, stderr="")
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        with mock.patch.object(ir.subprocess, "run", side_effect=fake_run):
+            ir._prefetch_blobs("HEAD", paths)
+        fetch_calls = [c for c in calls if c[0][:2] == ["git", "fetch"]]
+        self.assertEqual(len(fetch_calls), 1)
+        self.assertEqual(len((fetch_calls[0][1] or "").strip().splitlines()), len(paths))
+        ls_calls = [c for c in calls if c[0][:3] == ["git", "ls-tree", "-r"]]
+        self.assertEqual(ls_calls[0][0][4:6], ["--end-of-options", "a" * 40])
+
+        # Flag-like / option-injection revs and unresolvable revs are rejected before invoking git ls-tree
+        calls.clear()
+        with mock.patch.object(ir.subprocess, "run", side_effect=fake_run):
+            ir._prefetch_blobs("--upload-pack=evil", paths)
+        self.assertFalse(any(c[0][:2] in (["git", "cat-file"], ["git", "ls-tree"], ["git", "fetch"]) for c in calls))
+        with mock.patch.object(
+            ir.subprocess,
+            "run",
+            return_value=subprocess.CompletedProcess(["git"], 1, stdout="", stderr="err"),
+        ):
+            self.assertIsNone(ir._resolve_tree_sha("HEAD"))
+        with mock.patch.object(
+            ir.subprocess,
+            "run",
+            return_value=subprocess.CompletedProcess(["git"], 0, stdout="HEAD^{tree} missing\n", stderr=""),
+        ):
+            self.assertIsNone(ir._resolve_tree_sha("HEAD"))
+
+        # A timed-out prefetch chunk logs a warning and continues to later chunks (does not abort remaining chunks)
+        two_chunk_paths = [f"Tengoku/Seed/Mod{i}.lean" for i in range(ir.PREFETCH_CHUNK + 5)]
+        ls_two = "\0".join(f"100644 blob {i:040x}\t{p}" for i, p in enumerate(two_chunk_paths)) + "\0"
+        fetch_seen = 0
+
+        def fake_timeout(cmd, **kw):
+            nonlocal fetch_seen
+            if cmd[:3] == ["git", "config", "--get"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout="true\n", stderr="")
+            if cmd[:2] == ["git", "cat-file"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=f"tree {'b' * 40}\n", stderr="")
+            if cmd[:3] == ["git", "ls-tree", "-r"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=ls_two, stderr="")
+            fetch_seen += 1
+            if fetch_seen == 1:
+                raise subprocess.TimeoutExpired(cmd, 180)
+            return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+        with mock.patch.object(ir.subprocess, "run", side_effect=fake_timeout):
+            ir._prefetch_blobs("HEAD", two_chunk_paths)
+        self.assertEqual(fetch_seen, 2)
+
+        # Regression guard: queue-gate.yml MUST only set evo_sync=1 on refs/heads/evolution when is_evolution_sync holds,
+        # and the delta step MUST gate its build skip strictly on steps.seed.outputs.evo_sync == '1'.
+        qg = (TREE / ".github" / "workflows" / "queue-gate.yml").read_text(encoding="utf-8")
+        self.assertEqual(qg.count("evo_sync=1"), 1)
+        self.assertIn(
+            'elif [ "$TENGOKU_BRANCH_REF" = "refs/heads/evolution" ] && python3 -c \'import sys; sys.path.insert(0, "scripts/ci"); import evolution_check as ec; sys.exit(0 if ec.is_evolution_sync(sys.argv[1], sys.argv[2]) else 1)\' "${{ github.event.merge_group.base_sha }}" HEAD; then\n              evo_sync=1',
+            qg,
+        )
+        self.assertIn('EVO_SYNC: "${{ steps.seed.outputs.evo_sync }}"', qg)
+        self.assertIn('if [ "$EVO_SYNC" = 1 ]; then', qg)
+
 
 if __name__ == "__main__":
     unittest.main()
