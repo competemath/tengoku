@@ -63,7 +63,7 @@ env:
   LEAN4EXPORT_COMMIT_V437: df81913eee5519d5a88ae5b0fd701b5298cc29ab  # pragma: allowlist secret (a commit, not a secret)
   LEAN4EXPORT_COMMIT_V438: cd26dd8cde59abdaac66874e05bbfd4131d8452b  # pragma: allowlist secret (a commit, not a secret)
   NANODA_COMMIT: 7aa17cf6d5aca6a298db935f5a317076db2d1e25  # pragma: allowlist secret (a commit, not a secret)
-  WARRANT_COMMIT: 955e22a57a0e1f0de5a506f899be88204e3b31d5  # pragma: allowlist secret (a commit, not a secret)
+  WARRANT_COMMIT: 82ae0cf9ef9b69c9593f41317562badf52bb2832  # pragma: allowlist secret (a commit, not a secret)
   OPAM_REPO_COMMIT: c3aacf3337902a4739fecb71607e5e7a524aca1d  # pragma: allowlist secret (a commit, not a secret)
 
 jobs:
