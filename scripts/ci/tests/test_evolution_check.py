@@ -534,6 +534,10 @@ class TestEvolutionUnitCoverage(unittest.TestCase):
         self.assertEqual(ec.detect_evolution_class([("A", "data/evolution/v4.37.1/graduation.json")]), ("evolution-promote", "v4.37.1"))
         self.assertEqual(
             ec.detect_evolution_class([("A", "data/evolution/v4.37.1/seed.json"), ("A", "data/evolution/v4.37.1/graduation.json")]),
+            ("evolution-promote", "v4.37.1"),
+        )
+        self.assertEqual(
+            ec.detect_evolution_class([("A", "data/evolution/v4.37.1/seed.json"), ("A", "data/evolution/v4.38.0/graduation.json")]),
             (None, None),
         )
         self.assertEqual(ec.detect_evolution_class([("D", "data/evolution/v4.37.1/seed.json")]), (None, None))
@@ -2101,6 +2105,227 @@ class TestEvolutionPromote(unittest.TestCase):
         )
         self.assertEqual(rc3, 1)
         self.assertIn("unattested post-intake modification", out3)
+
+    def test_permanent_evolution_branch_seed_overlay_promote_and_sync(self) -> None:
+        # 1. Permanent `evolution` branch accepts `evolution-seed` and still rejects `main` / wrong version branch
+        r = EvoRepo({"alpha-lib": ("1" * 40, ["A.t0", "A.t1"])})
+        self.addCleanup(r.cleanup)
+        r.git("push", "-q", "-f", "origin", f"{r.base_sha}:refs/heads/main")
+        r.git("checkout", "-q", "-b", "evo-perm")
+        r.write("lean-toolchain", "leanprover/lean4:v4.37.1\n")
+        r.write("Tengoku/Seed/Basic.lean", "-- mathlib v4.37.1\n")
+        r.write("Tengoku/All.lean", "import Tengoku.Seed.Basic\n")
+        r.git("rm", "-rfq", "Tengoku/AlphaLib", "Tengoku/AlphaLib.lean", "data/intake/alpha-lib")
+        p_obj_seed, p_meta_seed, p_bytes_seed = _make_parity_fixture(tengoku_commit=r.base_sha, tools_sha=r.tools_sha256(r.base_sha))
+        r.write(
+            "data/evolution/v4.37.1/seed.json",
+            json.dumps(
+                {
+                    "schema": 1,
+                    "bump_id": "v4.37.1",
+                    "base_commit": r.base_sha,
+                    "base_toolchain": "leanprover/lean4:v4.34.0-rc2",
+                    "target_toolchain": "leanprover/lean4:v4.37.1",
+                    "target_mathlib": "v4.37.1",
+                    "baseline_intake_counts": {"alpha-lib": 2},
+                    "feature_parity_proof": p_obj_seed,
+                }
+            ),
+        )
+        seed_sha = r.commit("seed on permanent evolution")
+        gh_seed = r.configure_gh(parity_meta=p_meta_seed, parity_bytes=p_bytes_seed)
+        rc, out = r.gate("evolution_check.py", r.base_sha, seed_sha, env={**gh_seed, "PR_BASE_REF": "evolution"})
+        self.assertEqual(rc, 0, out)
+        self.assertIn("evolution-seed ok", out)
+        rc_main, _ = r.gate("evolution_check.py", r.base_sha, seed_sha, env={**gh_seed, "PR_BASE_REF": "main"})
+        self.assertEqual(rc_main, 1)
+
+        # 2. Multi-part intake on permanent `evolution` + concurrent `main` CI/docs commit + single-commit overlay graduation PR!
+        m1 = json.dumps(
+            {
+                "name": "A.t0",
+                "statement": "theorem A.t0 : True",
+                "module": "Tengoku.AlphaLib.Mod",
+                "via": "equal",
+                "library": "alpha-lib",
+                "toolchain": "leanprover/lean4:v4.37.1",
+                "source_url": f"https://github.com/example/alpha-lib/blob/{'1' * 40}/Mod.lean#L1",
+            }
+        )
+        r.write("Tengoku/All.lean", "import Tengoku.Seed.Basic\nimport Tengoku.AlphaLib\n")
+        r.write("Tengoku/AlphaLib.lean", "import Tengoku.AlphaLib.Mod\n")
+        r.write("Tengoku/AlphaLib/Mod.lean", "-- Authors: Test\ntheorem ok1 : True := trivial\n")
+        r.write("data/intake/alpha-lib/manifest.jsonl", m1 + "\n")
+        r.write("data/intake/alpha-lib/report.json", json.dumps({"library": "alpha-lib", "gate2_unjudged": [], "bundle_sha256": "d" * 64}))
+        r.commit("part 1 on evolution")
+        with tempfile.TemporaryDirectory() as td:
+            tar1 = ec.write_tar(
+                {
+                    "Tengoku/AlphaLib.lean": (r.dir / "Tengoku/AlphaLib.lean").read_bytes(),
+                    "Tengoku/AlphaLib/Mod.lean": (r.dir / "Tengoku/AlphaLib/Mod.lean").read_bytes(),
+                    "manifest.jsonl": (r.dir / "data/intake/alpha-lib/manifest.jsonl").read_bytes(),
+                    "report.json": (r.dir / "data/intake/alpha-lib/report.json").read_bytes(),
+                },
+                str(Path(td) / "p1.tar"),
+            )
+        m2 = json.dumps(
+            {
+                "name": "A.t1",
+                "statement": "theorem A.t1 : True",
+                "module": "Tengoku.AlphaLib.Mod2",
+                "via": "implies",
+                "library": "alpha-lib",
+                "toolchain": "leanprover/lean4:v4.37.1",
+                "source_url": f"https://github.com/example/alpha-lib/blob/{'1' * 40}/Mod.lean#L1",
+            }
+        )
+        r.write("Tengoku/AlphaLib.lean", "import Tengoku.AlphaLib.Mod\nimport Tengoku.AlphaLib.Mod2\n")
+        r.write("Tengoku/AlphaLib/Mod2.lean", "-- Authors: Test\ntheorem ok2 : True := trivial\n")
+        r.write("data/intake/alpha-lib/manifest.jsonl", m1 + "\n" + m2 + "\n")
+        r.write(
+            "data/intake/alpha-lib/parts/002.json", json.dumps({"library": "alpha-lib", "gate2_unjudged": [], "bundle_sha256": "e" * 64})
+        )
+        evo_tip = r.commit("part 2 on evolution")
+        with tempfile.TemporaryDirectory() as td:
+            tar2 = ec.write_tar(
+                {
+                    "Tengoku/AlphaLib.lean": (r.dir / "Tengoku/AlphaLib.lean").read_bytes(),
+                    "Tengoku/AlphaLib/Mod2.lean": (r.dir / "Tengoku/AlphaLib/Mod2.lean").read_bytes(),
+                    "manifest.jsonl": (m2 + "\n").encode("utf-8"),
+                    "report.json": (r.dir / "data/intake/alpha-lib/parts/002.json").read_bytes(),
+                },
+                str(Path(td) / "p2.tar"),
+            )
+        r.git("push", "-q", "-f", "origin", f"{evo_tip}:refs/heads/evolution")
+
+        # Main advances concurrently with a docs commit while evolution was running!
+        r.git("checkout", "-q", "-b", "main-live", r.base_sha)
+        r.write("docs/concurrent-main.md", "landed on main while evolution ran\n")
+        main_tip = r.commit("concurrent main docs update")
+        r.git("push", "-q", "-f", "origin", f"{main_tip}:refs/heads/main")
+
+        # Conflict-free single-commit overlay branch parented directly on main_tip (never reverts docs/concurrent-main.md!)
+        r.git("checkout", "-q", "-b", "evolution-promote/v4.37.1", main_tip)
+        for path in ("lean-toolchain", "Tengoku", "data/intake", "data/evolution/v4.37.1/seed.json"):
+            r.git("checkout", "-q", evo_tip, "--", path)
+        ic_obj, ic_meta, ic_bytes = _make_ic_report_and_meta(evo_tip)
+        p_obj, p_meta, p_bytes = _make_parity_fixture(tengoku_commit=evo_tip, tools_sha=r.tools_sha256(evo_tip))
+        r.write(
+            "data/evolution/v4.37.1/graduation.json",
+            json.dumps(
+                {
+                    "schema": 1,
+                    "bump_id": "v4.37.1",
+                    "evolution_branch": "evolution",
+                    "base_commit": main_tip,
+                    "target_toolchain": "leanprover/lean4:v4.37.1",
+                    "tengoku_tree_sha": r.git("rev-parse", f"{evo_tip}:Tengoku").strip(),
+                    "data_intake_tree_sha": r.git("rev-parse", f"{evo_tip}:data/intake").strip(),
+                    "feature_parity_proof": p_obj,
+                    "independent_check": ic_obj,
+                }
+            ),
+        )
+        promote_head = r.commit("overlay graduation commit")
+        gh_grad = r.configure_gh(parity_meta=p_meta, parity_bytes=p_bytes, ic_meta=ic_meta, ic_bytes=ic_bytes, attested_tars=[tar1, tar2])
+        rc_p, out_p = r.gate("evolution_check.py", main_tip, promote_head, env={**gh_grad, "PR_BASE_REF": "main"})
+        self.assertEqual(rc_p, 0, out_p)
+        self.assertIn("evolution-promote ok", out_p)
+
+        # 3. `evolution-sync`: after Bump 1 graduates onto `main` (putting `data/evolution/v4.37.1/graduation.json`
+        # on `origin/main`), syncing permanent `evolution` cleanly to `origin/main^{tree}` before Bump N+1 MUST
+        # classify as `evolution-sync` (NOT `evolution-promote`) and pass classify, evolution_check, and queue_targets!
+        r.git("push", "-q", "-f", "origin", f"{promote_head}:refs/heads/main")
+        r.git("checkout", "-q", "-b", "evolution-sync/v4.38.0", evo_tip)
+        r.git("read-tree", "--reset", "-u", promote_head)
+        sync_head = r.commit("evolution-sync: align evolution to post-graduation main")
+        rc_sc, out_sc = r.gate("classify.py", evo_tip, sync_head, env={"PR_BASE_REF": "evolution"})
+        self.assertEqual(rc_sc, 0, out_sc)
+        self.assertIn("class=evolution-sync", out_sc)
+        rc_se, out_se = r.gate("evolution_check.py", evo_tip, sync_head, env={"PR_BASE_REF": "evolution"})
+        self.assertEqual(rc_se, 0, out_se)
+        self.assertIn("evolution-sync ok", out_se)
+        rc_sq, out_sq = r.gate("queue_targets.py", evo_tip, sync_head, env={"TENGOKU_BRANCH_REF": "refs/heads/evolution"})
+        self.assertEqual(rc_sq, 0, out_sq)
+        self.assertIn("evolution-sync group", out_sq)
+
+        # `evolution-sync` MUST NEVER match when targeting `main` (neither in classify.py nor evolution_check.py!)
+        rc_sm, out_sm = r.gate("classify.py", evo_tip, sync_head, env={"PR_BASE_REF": "main"})
+        self.assertNotIn("class=evolution-sync", out_sm)
+        rc_sm_evo, out_sm_evo = r.gate("evolution_check.py", evo_tip, main_tip, env={"PR_BASE_REF": "main"})
+        self.assertEqual(rc_sm_evo, 1)
+        self.assertIn("neither a valid evolution-seed", out_sm_evo)
+
+        # `evolution-sync` tolerates a subsequent docs/content commit on `origin/main` (no intake race!)
+        r.git("checkout", "-q", "-b", "main-post-grad", promote_head)
+        r.write("docs/later-content.md", "content landed while sync PR was queued\n")
+        main_tip2 = r.commit("docs on main")
+        r.git("push", "-q", "-f", "origin", f"{main_tip2}:refs/heads/main")
+        rc_se2, out_se2 = r.gate("evolution_check.py", evo_tip, sync_head, env={"PR_BASE_REF": "evolution"})
+        self.assertEqual(rc_se2, 0, out_se2)
+
+        # `evolution-sync` FAILS CLOSED if `origin/main` modified CI/gate/schema/tool files since the synced commit
+        r.write("scripts/ci/security_fix.py", "# critical fix\n")
+        main_tip3 = r.commit("security fix on main")
+        r.git("push", "-q", "-f", "origin", f"{main_tip3}:refs/heads/main")
+        rc_se3, out_se3 = r.gate("evolution_check.py", evo_tip, sync_head, env={"PR_BASE_REF": "evolution"})
+        self.assertEqual(rc_se3, 1)
+        self.assertIn("changed CI/gate/schema/tool files", out_se3)
+
+        # `evolution-sync` FAILS CLOSED if even 1 byte differs from `origin/main^{tree}`
+        r.git("checkout", "-q", "evolution-sync/v4.38.0")
+        r.git("read-tree", "--reset", "-u", main_tip3)
+        r.write("docs/smuggled.md", "1 extra byte not on main\n")
+        tampered_sync = r.commit("tampered sync")
+        rc_st, out_st = r.gate("evolution_check.py", evo_tip, tampered_sync, env={"PR_BASE_REF": "evolution"})
+        self.assertEqual(rc_st, 1)
+        self.assertIn("does not match", out_st)
+
+        # Unclassified diff with mixed/invalid evolution markers targeting `evolution` MUST fail closed immediately
+        r.git("checkout", "-q", "evolution-sync/v4.38.0")
+        r.git("read-tree", "--reset", "-u", evo_tip)
+        r.write("data/evolution/v4.37.1/seed.json", '{"mixed": 1}\n')
+        r.write("data/evolution/v4.38.0/graduation.json", '{"mixed": 2}\n')
+        mixed_markers = r.commit("mixed evolution markers")
+        rc_mm, out_mm = r.gate("evolution_check.py", evo_tip, mixed_markers, env={"PR_BASE_REF": "evolution"})
+        self.assertEqual(rc_mm, 1)
+        self.assertIn("neither a valid evolution-seed", out_mm)
+
+    def test_cache_sh_permanent_evolution_branch_derives_toolchain_channel(self) -> None:
+        cache_sh = CI.parent / "cache.sh"
+        raw_lines = cache_sh.read_text(encoding="utf-8").splitlines()
+        stop_idx = next(i for i, ln in enumerate(raw_lines) if ln.startswith("HTTPS_ONLY="))
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td)
+            (d / "lean-toolchain").write_text("leanprover/lean4:v4.38.0-rc2\n", encoding="utf-8")
+            script = "\n".join(raw_lines[:stop_idx]) + '\nprintf "%s|%s|%s\\n" "$CACHE_CHANNEL" "$CACHE_PREFIX" "$POINTER_RELEASE"\n'
+            for ref, want in (
+                ("refs/heads/evolution", "evo-v4.38.0-rc2|cache-evo-v4.38.0-rc2-|cache-latest-evo-v4.38.0-rc2"),
+                ("evolution", "evo-v4.38.0-rc2|cache-evo-v4.38.0-rc2-|cache-latest-evo-v4.38.0-rc2"),
+                ("refs/heads/evolution/v4.37.1", "evo-v4.37.1|cache-evo-v4.37.1-|cache-latest-evo-v4.37.1"),
+                ("refs/heads/main", "|cache-|cache-latest"),
+            ):
+                with self.subTest(ref=ref):
+                    proc = subprocess.run(
+                        ["bash", "-c", script],
+                        cwd=d,
+                        env={**os.environ, "TENGOKU_ROOT": str(d), "TENGOKU_BRANCH_REF": ref, "TENGOKU_CACHE_CHANNEL": ""},
+                        capture_output=True,
+                        text=True,
+                        check=True,
+                    )
+                    self.assertEqual(proc.stdout.strip(), want)
+            # Unreadable/non-matching toolchain on `evolution` MUST fail closed to isolated `evo` channel (never main!)
+            (d / "lean-toolchain").write_text("leanprover/lean4:nightly-2026-12-27\n", encoding="utf-8")
+            proc_bad = subprocess.run(
+                ["bash", "-c", script],
+                cwd=d,
+                env={**os.environ, "TENGOKU_ROOT": str(d), "TENGOKU_BRANCH_REF": "refs/heads/evolution", "TENGOKU_CACHE_CHANNEL": ""},
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertEqual(proc_bad.stdout.strip(), "evo|cache-evo-|cache-latest-evo")
 
 
 if __name__ == "__main__":

@@ -118,7 +118,7 @@ ADVICE: dict[str, tuple[str, str, str]] = {
     ),
     "evolution": (
         "low",
-        "protected Evolution Space invariants: `evolution-seed` targets only `evolution/v4.XX.Y` with exact baseline counts and full tool parity proof; `evolution-promote` targets `main` with >= 99.99% intake theorem preservation (excluding verified upstream-updated libraries), zero-sorry independent check, and full tool parity proof unless explicitly overridden by `@mikaelbashir14096545`",
+        "protected Evolution Space invariants: `evolution-sync` targets only `evolution` with a tree matching live `origin/main` (zero CI/gate/schema/tool drift); `evolution-seed` targets only `evolution` (or `evolution/v4.XX.Y`) with exact baseline counts and full tool parity proof; `evolution-promote` targets `main` with >= 99.99% intake theorem preservation (excluding verified upstream-updated libraries), zero-sorry independent check, and full tool parity proof unless explicitly overridden by `@mikaelbashir14096545`",
         "fix the missing theorems, parity proof, or metadata named below, or have `@mikaelbashir14096545` approve `data/evolution/<id>/override.json` with `evolution-override: <id>`",
     ),
 }

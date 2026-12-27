@@ -30,7 +30,7 @@ on:
         required: false
         default: ""
       branch:
-        description: "Branch whose ancestry is verified (main, or evolution/v4.XX.Y)"
+        description: "Branch whose ancestry is verified (main, evolution, or evolution/v4.XX.Y)"
         required: false
         default: "main"
       shards:
@@ -63,7 +63,7 @@ env:
   LEAN4EXPORT_COMMIT_V437: df81913eee5519d5a88ae5b0fd701b5298cc29ab  # pragma: allowlist secret (a commit, not a secret)
   LEAN4EXPORT_COMMIT_V438: cd26dd8cde59abdaac66874e05bbfd4131d8452b  # pragma: allowlist secret (a commit, not a secret)
   NANODA_COMMIT: 7aa17cf6d5aca6a298db935f5a317076db2d1e25  # pragma: allowlist secret (a commit, not a secret)
-  WARRANT_COMMIT: 955e22a57a0e1f0de5a506f899be88204e3b31d5  # pragma: allowlist secret (a commit, not a secret)
+  WARRANT_COMMIT: 82ae0cf9ef9b69c9593f41317562badf52bb2832  # pragma: allowlist secret (a commit, not a secret)
   OPAM_REPO_COMMIT: c3aacf3337902a4739fecb71607e5e7a524aca1d  # pragma: allowlist secret (a commit, not a secret)
 
 jobs:
@@ -83,7 +83,7 @@ jobs:
         env: { WANT: "${{ inputs.commit }}", BRANCH: "${{ inputs.branch || 'main' }}", SHARDS: "${{ inputs.shards || '24' }}", PARALLEL: "${{ inputs.parallel }}" }
         run: |
           [ -z "$WANT" ] || [[ "$WANT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit must be the full 40-character SHA: git rev-parse <commit>"; exit 1; }
-          [[ "$BRANCH" == "main" || "$BRANCH" =~ ^evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?$ ]] || { echo "::error::branch must be main or evolution/v4.XX.Y"; exit 1; }
+          [[ "$BRANCH" == "main" || "$BRANCH" == "evolution" || "$BRANCH" =~ ^evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?$ ]] || { echo "::error::branch must be main, evolution, or evolution/v4.XX.Y"; exit 1; }
           [[ "$SHARDS" =~ ^[0-9]+$ ]] && [ "$SHARDS" -ge 1 ] && [ "$SHARDS" -le 40 ] || { echo "::error::shards must be a number from 1 to 40"; exit 1; }
           [[ "${PARALLEL:-8}" =~ ^[0-9]+$ ]] && [ "${PARALLEL:-8}" -ge 1 ] && [ "${PARALLEL:-8}" -le 12 ] || { echo "::error::parallel must be a number from 1 to 12"; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

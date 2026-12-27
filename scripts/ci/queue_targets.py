@@ -32,7 +32,7 @@ from _git import (
     run,
     unplaced,
 )
-from evolution_check import _read_intake_manifests, check_allowed_paths, detect_evolution_class
+from evolution_check import _read_intake_manifests, check_allowed_paths, detect_evolution_class, is_evolution_sync
 from restructure_check import is_restructure
 from roots_check import added_reports
 from studied_check import is_studied
@@ -51,6 +51,12 @@ if is_restructure(
 # (`Tengoku.Seed` for seed on `evolution/*`; `Tengoku.All` for promote on `main`, seeded from the SLSA-attested
 # evolution cache by `queue-gate.yml`). Under `--regenerate`, no tier/studied files may be touched so there is nothing
 # for `scripts/generate.py` to regenerate.
+# Evolution-sync (targeting permanent `evolution` only, tree byte-identical to verified live `origin/main`):
+# checked before `detect_evolution_class` because post-graduation `origin/main` carries Bump N's `graduation.json`.
+# Every file already passed `main`'s merge queue; nothing new to regenerate or compile as a candidate.
+if is_evolution_sync(base, head):
+    print("evolution-sync group: tree matches origin/main; no new Lean targets to build or regenerate", file=sys.stderr)
+    sys.exit(0)
 _evo_files = changed_files(base, head)
 _evo_cls, _evo_id = detect_evolution_class(_evo_files)
 if _evo_cls is not None and _evo_id is not None:

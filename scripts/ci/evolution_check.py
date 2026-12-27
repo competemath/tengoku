@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""evolution_check.py <base> <head> — fail-closed gate for Tengoku's protected Evolution Space (`evolution/*`).
+"""evolution_check.py <base> <head> — fail-closed gate for Tengoku's protected Evolution Space (`evolution` / `evolution/*`).
 
-Two dedicated PR classes keep Lean toolchain upgrades atomic, auditable, and strictly held to the same
-security and soundness bar as `main`:
+Three dedicated PR classes keep Lean toolchain upgrades atomic, auditable, conflict-free across repeated
+bumps, and strictly held to the same security and soundness bar as `main`:
 
-  1. `evolution-seed` (ONLY allowed when base branch matches `^evolution/v4.(3[3-9]|[4-9][0-9]).[0-9]+(-rc[0-9]+)?$`
+  1. `evolution-sync` (ONLY allowed when base branch is permanent `evolution` — NEVER targeting `main`):
+       - Synchronizes `evolution`'s tree identically to a live recent first-parent commit `M` on `origin/main`
+         (`HEAD^{tree} == M^{tree}`) with zero `.github/`, `scripts/ci/`, `schemas/`, or `tools/` drift
+         between `M` and `origin/main` tip, so `evolution` starts every new bump from `main`'s exact state
+         with zero risk of rollback or smuggling.
+
+  2. `evolution-seed` (ONLY allowed when base branch is permanent `evolution` or `evolution/<bump_id>`
      — NEVER targeting `main`):
        - Adds `data/evolution/<id>/seed.json` (owned solely by `@mikaelbashir14096545` in `.github/CODEOWNERS`).
        - Updates `lean-toolchain`, `lakefile.toml`, `lake-manifest.json`, `Tengoku.lean`, `Tengoku/Seed/**`,
@@ -16,7 +22,7 @@ security and soundness bar as `main`:
          passed equivalence on `target_toolchain`.
        - Never touches `.github/`, `scripts/`, `tools/`, `schemas/`, `data/trusted/`, `data/staging/`, or `data/tentative/`.
 
-  2. `evolution-promote` (ONLY allowed when targeting `main`):
+  3. `evolution-promote` (ONLY allowed when targeting `main`):
        - Adds `data/evolution/<id>/graduation.json` (and optionally `upstream-updates.json`, `override.json`).
        - Enforces the exact 99.99% intake theorem preservation floor (`preserved * 10000 >= eligible * 9999`,
          pure integer arithmetic, zero float rounding) via per-library theorem-name intersection between `base`
@@ -70,7 +76,21 @@ EMPTY_MANIFEST = LibraryManifest({}, {}, {}, set(), set())
 
 BUMP_ID_RE = re.compile(r"^v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?$")
 TOOLCHAIN_RE = re.compile(r"^leanprover/lean4:v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?$")
-EVO_BRANCH_RE = re.compile(r"^evolution/(v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?)$")
+EVO_BRANCH_RE = re.compile(r"^(?:evolution|evolution/(v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?))$")
+SYNC_PROTECTED_PATHS = (".github", "scripts/ci", "schemas", "tools")
+SYNC_MAIN_SCAN_DEPTH = 200
+
+
+def is_valid_evolution_branch(branch: str, bump_id: str) -> bool:
+    """Return True iff `branch` is the permanent `evolution` branch or legacy `evolution/<bump_id>`."""
+    return bool(BUMP_ID_RE.fullmatch(bump_id)) and branch in ("evolution", f"evolution/{bump_id}")
+
+
+def _effective_base_ref() -> str:
+    raw = (os.environ.get("PR_BASE_REF") or os.environ.get("TENGOKU_BRANCH_REF") or "").strip()
+    return raw.removeprefix("refs/heads/")
+
+
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 LIB_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
@@ -211,12 +231,15 @@ def detect_evolution_class(files: list[tuple[str, str]]) -> tuple[str | None, st
             seed_ids.add(m.group(1))
         elif m := re.fullmatch(r"data/evolution/([^/]+)/graduation\.json", p):
             grad_ids.add(m.group(1))
-    if seed_ids and grad_ids:
-        return None, None
     if len(grad_ids) == 1:
         bid = next(iter(grad_ids))
-        if BUMP_ID_RE.fullmatch(bid):
+        # A real graduation PR from a seeded evolution branch carries that SAME bump's `seed.json` alongside `graduation.json`;
+        # mixing a DIFFERENT bump's `seed.json` still fails closed.
+        if not (seed_ids - grad_ids) and BUMP_ID_RE.fullmatch(bid):
             return "evolution-promote", bid
+        return None, None
+    if seed_ids and grad_ids:
+        return None, None
     if len(seed_ids) == 1:
         bid = next(iter(seed_ids))
         if BUMP_ID_RE.fullmatch(bid):
@@ -236,6 +259,93 @@ def is_evolution_promote(base: str, head: str) -> bool:
         return False
     cls, _ = detect_evolution_class(changed_files(base, head))
     return cls == "evolution-promote"
+
+
+def _find_verified_main_sync_commit(head: str) -> tuple[str | None, str]:
+    """Verify `head^{tree}` matches a recent first-parent `origin/main` commit with zero CI/gate/schema/tool drift.
+
+    Returns `(matched_main_commit_sha, "")` on success, or `(None, reason)` on any mismatch or fetch failure (fail-closed).
+    """
+    head_tree = run("rev-parse", "--verify", "-q", f"{head}^{{tree}}", check=False).strip()
+    if not SHA_RE.fullmatch(head_tree):
+        return None, f"could not resolve git tree SHA for head {head!r}"
+    has_origin = bool(run("remote", "get-url", "origin", check=False).strip())
+    if not has_origin:
+        return None, "no 'origin' remote: cannot verify live origin/main tree for evolution-sync"
+    main_ref = "refs/remotes/origin/main"
+    try:
+        fetched = subprocess.run(
+            ["git", "fetch", "-q", "--no-tags", "--filter=blob:none", "origin", f"+refs/heads/main:{main_ref}"],
+            cwd=ROOT,
+            capture_output=True,
+            check=False,
+            timeout=120,
+        )
+    except subprocess.TimeoutExpired:
+        return None, "timed out fetching live origin/main to verify evolution-sync tree"
+    if fetched.returncode != 0:
+        return None, "failed to fetch live origin/main to verify evolution-sync tree"
+    main_tip = run("rev-parse", "--verify", "-q", f"{main_ref}^{{commit}}", check=False).strip()
+    if not SHA_RE.fullmatch(main_tip):
+        return None, "origin/main is not resolvable"
+    log_out = run("log", "--first-parent", "-n", str(SYNC_MAIN_SCAN_DEPTH), "--format=%H %T", main_tip, check=False)
+    matched: str | None = None
+    for line in log_out.splitlines():
+        parts = line.strip().split()
+        if len(parts) == 2 and SHA_RE.fullmatch(parts[0]) and parts[1] == head_tree:
+            matched = parts[0]
+            break
+    if matched is None:
+        return None, f"PR tree {head_tree[:10]} does not match any of the newest {SYNC_MAIN_SCAN_DEPTH} first-parent commits on origin/main"
+    if matched != main_tip:
+        drift = subprocess.run(
+            ["git", "diff", "--quiet", matched, main_tip, "--", *SYNC_PROTECTED_PATHS],
+            cwd=ROOT,
+            capture_output=True,
+            check=False,
+        )
+        if drift.returncode != 0:
+            return (
+                None,
+                f"origin/main changed CI/gate/schema/tool files since {matched[:10]}; refresh evolution-sync to origin/main ({main_tip[:10]})",
+            )
+    return matched, ""
+
+
+def _has_evolution_marker(files: list[tuple[str, str]]) -> bool:
+    return any(re.fullmatch(r"data/evolution/[^/]+/(?:seed|graduation)\.json", p) for st, p in files if st != "D")
+
+
+def is_evolution_sync(base: str, head: str) -> bool:
+    """Return True iff targeting permanent `evolution` and `head^{tree}` matches verified live `origin/main`.
+
+    Checked BEFORE `detect_evolution_class` because after Bump N graduates to `main`, `origin/main` carries
+    Bump N's `data/evolution/<bump_id>/graduation.json` (which `evolution` did not have yet); syncing
+    `evolution` to `origin/main^{tree}` before Bump N+1 therefore adds that already-merged `graduation.json`
+    in `evolution..head` and MUST classify as `evolution-sync` (never as `evolution-promote`).
+    """
+    if head == "--staged":
+        return False
+    if _effective_base_ref() != "evolution":
+        return False
+    if not changed_files(base, head):
+        return False
+    matched, _ = _find_verified_main_sync_commit(head)
+    return matched is not None
+
+
+def check_sync(base: str, head: str, files: list[tuple[str, str]] | None = None) -> None:
+    base_ref = _effective_base_ref()
+    if base_ref != "evolution":
+        fail(f"evolution-sync may ONLY target permanent branch 'evolution' (got base ref {base_ref!r}; NEVER main)")
+    diff_files = changed_files(base, head) if files is None else files
+    if not diff_files:
+        fail("evolution-sync refused: empty diff")
+    matched, reason = _find_verified_main_sync_commit(head)
+    if matched is None:
+        fail(f"evolution-sync refused: {reason}")
+    head_tree = run("rev-parse", "--verify", "-q", f"{head}^{{tree}}", check=False).strip()
+    print(f"evolution-sync ok: evolution tree matches origin/main commit {matched[:10]} (tree {head_tree[:10]})")
 
 
 def _read_json_blob(rev: str, path: str) -> Any:
@@ -497,6 +607,8 @@ def _verify_intake_slsa_provenance(
     files: list[tuple[str, str]],
     head_manifests: dict[str, LibraryManifest],
     expected_factory_sha: str,
+    evo_sha: str | None = None,
+    bump_id: str | None = None,
 ) -> list[str]:
     """Cryptographically verify EVERY modified intake library against `emissary-archangel` SLSA attestations.
 
@@ -565,7 +677,31 @@ def _verify_intake_slsa_provenance(
                     "Lean modules, manifest, or factory revision differ from the parity-proven Gate 2 bundle"
                 )
         else:
-            # Multi-part library: verify each part-adding commit's canonical tar AND that head equals their exact union
+            # Multi-part library: verify each part-adding commit's canonical tar AND that head equals their exact union.
+            # Prefer the protected evolution branch history (`seed_commit..evo_sha`, or `merge-base(base, evo_sha)..evo_sha`)
+            # so both conflict-free single-commit overlay graduation PRs (`evolution/promote-<id>`) and `main`'s SQUASH
+            # merge queue still inspect every individual attested part commit on protected `origin/evolution`.
+            log_range = f"{base}..{head}"
+            if evo_sha and SHA_RE.fullmatch(evo_sha):
+                seed_commit = ""
+                if bump_id and BUMP_ID_RE.fullmatch(bump_id):
+                    seed_commit = run(
+                        "log",
+                        "-n",
+                        "1",
+                        "--format=%H",
+                        "--diff-filter=A",
+                        evo_sha,
+                        "--",
+                        f"data/evolution/{bump_id}/seed.json",
+                        check=False,
+                    ).strip()
+                if SHA_RE.fullmatch(seed_commit):
+                    log_range = f"{seed_commit}..{evo_sha}"
+                else:
+                    mb = run("merge-base", base, evo_sha, check=False).strip()
+                    if SHA_RE.fullmatch(mb):
+                        log_range = f"{mb}..{evo_sha}"
             part_commits = [
                 c.strip()
                 for c in run(
@@ -573,7 +709,7 @@ def _verify_intake_slsa_provenance(
                     "--format=%H",
                     "--reverse",
                     "--diff-filter=A",
-                    f"{base}..{head}",
+                    log_range,
                     "--",
                     report_path,
                     f"data/intake/{lib}/parts",
@@ -581,6 +717,14 @@ def _verify_intake_slsa_provenance(
                 ).splitlines()
                 if c.strip()
             ]
+            # If a library was razed and re-intaken within the same bump, start from the latest commit that added report.json.
+            report_adders = [
+                c.strip()
+                for c in run("log", "--format=%H", "--reverse", "--diff-filter=A", log_range, "--", report_path, check=False).splitlines()
+                if c.strip()
+            ]
+            if len(report_adders) > 1 and report_adders[-1] in part_commits:
+                part_commits = part_commits[part_commits.index(report_adders[-1]) :]
             if len(part_commits) != 1 + len(part_files):
                 errs.append(f"{lib}: expected {1 + len(part_files)} attested part commits, found {len(part_commits)}")
                 continue
@@ -682,15 +826,18 @@ def _verify_evolution_branch_binding(
     ic_commit: str,
     tengoku_tree_sha: str,
     data_intake_tree_sha: str,
+    evo_branch: str | None = None,
 ) -> list[str]:
-    """Bind an `evolution-promote` PR strictly to the live protected `origin/evolution/<bump_id>` branch tip.
+    """Bind an `evolution-promote` PR strictly to the live protected `origin/evolution` (or `origin/evolution/<bump_id>`) branch tip.
 
     Closes Hacktron CMO-FD-13: all upgraded `Tengoku/<Lib>` modules and `data/intake/<lib>` files MUST
-    have landed on protected `evolution/<bump_id>` through `intake_check.py` (SLSA-attested factory
-    bundles + Gate 2 kernel statement entailment). Always refreshes `origin/evolution/<bump_id>` live
+    have landed on protected `evolution` (or `evolution/<bump_id>`) through `intake_check.py` (SLSA-attested factory
+    bundles + Gate 2 kernel statement entailment). Always refreshes the protected branch live from origin
     and fails closed on missing remote, failed fetch, missing trees/files, or invalid/non-ancestor commit.
     """
-    evo_branch = f"evolution/{bump_id}"
+    evo_branch = evo_branch or f"evolution/{bump_id}"
+    if not is_valid_evolution_branch(evo_branch, bump_id):
+        return [f"invalid evolution branch {evo_branch!r} for bump {bump_id!r}"]
     has_origin = bool(run("remote", "get-url", "origin", check=False).strip())
     if not has_origin:
         return [f"no 'origin' remote: cannot verify protected branch {evo_branch!r}"]
@@ -1364,9 +1511,12 @@ def check_preservation(
 
 
 def check_seed(base: str, head: str, bump_id: str, files: list[tuple[str, str]]) -> None:
-    base_ref = os.environ.get("PR_BASE_REF", "").strip()
-    if base_ref != f"evolution/{bump_id}":
-        fail(f"evolution-seed for {bump_id} may ONLY target branch 'evolution/{bump_id}' (got base ref {base_ref!r}; NEVER main)")
+    base_ref = _effective_base_ref()
+    if not is_valid_evolution_branch(base_ref, bump_id):
+        fail(
+            f"evolution-seed for {bump_id} may ONLY target branch 'evolution' or 'evolution/{bump_id}' "
+            f"(got base ref {base_ref!r}; NEVER main)"
+        )
 
     seed_path = f"data/evolution/{bump_id}/seed.json"
     seed = _read_json_blob(head, seed_path)
@@ -1432,7 +1582,7 @@ def check_seed(base: str, head: str, bump_id: str, files: list[tuple[str, str]])
 
 
 def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str]]) -> None:
-    base_ref = os.environ.get("PR_BASE_REF", "").strip()
+    base_ref = _effective_base_ref()
     if base_ref != "main":
         fail(f"evolution-promote for {bump_id} must target 'main' exactly (got PR_BASE_REF={base_ref!r})")
 
@@ -1446,8 +1596,10 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
         errs.append(f"{grad_path}.schema: must be 1")
     if grad.get("bump_id") != bump_id:
         errs.append(f"{grad_path}.bump_id: must equal {bump_id!r}")
-    if grad.get("evolution_branch") != f"evolution/{bump_id}":
-        errs.append(f"{grad_path}.evolution_branch: must equal 'evolution/{bump_id}'")
+    evo_branch_raw = grad.get("evolution_branch")
+    evo_branch = evo_branch_raw if isinstance(evo_branch_raw, str) and is_valid_evolution_branch(evo_branch_raw, bump_id) else ""
+    if not evo_branch:
+        errs.append(f"{grad_path}.evolution_branch: must be 'evolution' or 'evolution/{bump_id}'")
 
     head_tc = (blob(head, "lean-toolchain") or b"").decode("utf-8", errors="replace").strip()
     target_tc = grad.get("target_toolchain")
@@ -1476,7 +1628,11 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
         )
     )
     ic_commit_str = str(grad["independent_check"].get("commit") or "") if isinstance(grad.get("independent_check"), dict) else ""
-    errs.extend(_verify_evolution_branch_binding(head, bump_id, ic_commit_str, actual_tengoku_tree, actual_intake_tree))
+    bind_branch = evo_branch or f"evolution/{bump_id}"
+    errs.extend(
+        _verify_evolution_branch_binding(head, bump_id, ic_commit_str, actual_tengoku_tree, actual_intake_tree, evo_branch=bind_branch)
+    )
+    evo_sha = run("rev-parse", "--verify", "-q", f"refs/remotes/origin/{bind_branch}^{{commit}}", check=False).strip()
 
     base_sha = run("rev-parse", "--verify", "-q", f"{base}^{{commit}}", check=False).strip() or base
     parity_errs = _validate_parity_proof(grad.get("feature_parity_proof"), str(target_tc or ""), f"{grad_path}.feature_parity_proof")
@@ -1502,7 +1658,17 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
     # Strict affirmative path allowlist bound to real intake-library namespaces only
     errs.extend(check_allowed_paths("evolution-promote", bump_id, files, base_manifests=base_manifests, head_manifests=head_manifests))
     errs.extend(_verify_intake_reports(head, head_manifests))
-    errs.extend(_verify_intake_slsa_provenance(base, head, files, head_manifests, expected_factory_sha=parity_head_sha))
+    errs.extend(
+        _verify_intake_slsa_provenance(
+            base,
+            head,
+            files,
+            head_manifests,
+            expected_factory_sha=parity_head_sha,
+            evo_sha=evo_sha if SHA_RE.fullmatch(evo_sha) else None,
+            bump_id=bump_id,
+        )
+    )
 
     # Every intake manifest at head must be compiled on target_toolchain
     for lib, manifest in sorted(head_manifests.items()):
@@ -1585,12 +1751,21 @@ def main(argv: list[str] | None = None) -> None:
     base, head = args[0], args[1]
     files = changed_files(base, head)
     cls, bump_id = detect_evolution_class(files)
-    if cls == "evolution-seed" and bump_id:
+    if is_evolution_sync(base, head):
+        check_sync(base, head, files)
+    elif cls == "evolution-seed" and bump_id:
         check_seed(base, head, bump_id, files)
     elif cls == "evolution-promote" and bump_id:
-        check_promote(base, head, bump_id, files)
+        if _effective_base_ref() == "evolution":
+            # A PR targeting permanent `evolution` carrying a prior bump's `graduation.json` from `origin/main`
+            # is a stale/tampered `evolution-sync` attempt; report the exact sync failure (always fails closed).
+            check_sync(base, head, files)
+        else:
+            check_promote(base, head, bump_id, files)
+    elif _effective_base_ref() == "evolution" and files and not _has_evolution_marker(files):
+        check_sync(base, head, files)
     else:
-        fail("diff is neither a valid evolution-seed nor a valid evolution-promote PR")
+        fail("diff is neither a valid evolution-seed, evolution-promote, nor evolution-sync PR")
 
 
 if __name__ == "__main__":
