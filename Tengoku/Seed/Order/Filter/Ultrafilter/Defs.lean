@@ -2,7 +2,7 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Jeremy Avigad, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -252,7 +252,7 @@ theorem comap_pure {m : α → β} (a : α) (inj : Injective m) (large) :
       rw [coe_pure, ← principal_singleton, ← image_singleton, preimage_image_eq _ inj]
 
 theorem pure_injective : Injective (pure : α → Ultrafilter α) := fun _ _ h =>
-  Filter.pure_injective (congr_arg Ultrafilter.toFilter h :)
+  Filter.pure_injective congr($(h).toFilter)
 
 instance [Inhabited α] : Inhabited (Ultrafilter α) :=
   ⟨pure default⟩
@@ -281,7 +281,7 @@ instance lawfulMonad : LawfulMonad Ultrafilter where
   id_map f := coe_injective (id_map f.toFilter)
   pure_bind a f := coe_injective (Filter.pure_bind a ((Ultrafilter.toFilter) ∘ f))
   bind_assoc _ _ _ := coe_injective (filter_eq rfl)
-  bind_pure_comp f x := coe_injective (bind_pure_comp f x.1)
+  bind_pure_comp f x := coe_injective (bind_pure_comp f x.toFilter)
   map_const := rfl
   seqLeft_eq _ _ := rfl
   seqRight_eq _ _ := rfl

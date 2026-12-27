@@ -2,12 +2,13 @@
 Copyright (c) 2022 Robert Y. Lewis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Y. Lewis, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.MvPolynomial.Supported
 public import Tengoku.Seed.RingTheory.WittVector.Truncated
+
+import Tengoku.Seed.Algebra.MvPolynomial.Supported
 
 /-!
 # Leading terms of Witt vector multiplication
@@ -25,11 +26,9 @@ that needs to happen in characteristic 0.
 
 * `WittVector.nth_mul_coeff`: expresses the coefficient of a product of Witt vectors
   in terms of the previous coefficients of the multiplicands.
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -57,9 +56,10 @@ def wittPolyProd (n : ℕ) : 𝕄 :=
 theorem wittPolyProd_vars (n : ℕ) : (wittPolyProd p n).vars ⊆ univ ×ˢ range (n + 1) := by
   rw [wittPolyProd]
   apply Subset.trans (vars_mul _ _)
-  refine union_subset ?_ ?_ <;>
-  · refine Subset.trans (vars_rename _ _) ?_
-    simp [wittPolynomial_vars, image_subset_iff]
+  refine union_subset ?_ ?_
+  all_goals
+    refine Subset.trans (vars_rename _ _) ?_
+    simp [vars_wittPolynomial, image_subset_iff]
 
 /-- The "remainder term" of `WittVector.wittPolyProd`. See `mul_polyOfInterest_aux2`. -/
 def wittPolyProdRemainder (n : ℕ) : 𝕄 :=
@@ -95,8 +95,9 @@ def remainder (n : ℕ) : 𝕄 :=
 theorem remainder_vars (n : ℕ) : (remainder p n).vars ⊆ univ ×ˢ range (n + 1) := by
   rw [remainder]
   apply Subset.trans (vars_mul _ _)
-  refine union_subset ?_ ?_ <;>
-  · refine Subset.trans (vars_sum_subset _ _) ?_
+  refine union_subset ?_ ?_
+  all_goals
+    refine Subset.trans (vars_sum_subset _ _) ?_
     rw [biUnion_subset]
     intro x hx
     rw [rename_monomial, vars_monomial, Finsupp.mapDomain_single]
@@ -114,7 +115,7 @@ def polyOfInterest (n : ℕ) : 𝕄 :=
 theorem mul_polyOfInterest_aux1 (n : ℕ) :
     ∑ i ∈ range (n + 1), (p : 𝕄) ^ i * wittMul p i ^ p ^ (n - i) = wittPolyProd p n := by
   simp only [wittPolyProd]
-  convert! wittStructureInt_prop p (X (0 : Fin 2) * X 1) n using 1
+  convert wittStructureInt_prop p (X (0 : Fin 2) * X 1) n using 1
   · simp only [wittPolynomial, wittMul]
     rw [map_sum]
     congr 1 with i
@@ -123,18 +124,17 @@ theorem mul_polyOfInterest_aux1 (n : ℕ) :
       rw [Finsupp.support_eq_singleton]
       simp only [and_true, Finsupp.single_eq_same, Ne]
       exact pow_ne_zero _ hp.out.ne_zero
-    simp only [bind₁_monomial, hsupp, Int.cast_natCast, prod_singleton, eq_intCast,
-      Finsupp.single_eq_same, Int.cast_pow]
-  · simp only [map_mul, bind₁_X_right]
+    rw [aeval_monomial, Finsupp.prod_single_index (by simp), map_pow, map_natCast]
+  · simp only [map_mul, aeval_X]
 
 theorem mul_polyOfInterest_aux2 (n : ℕ) :
     (p : 𝕄) ^ n * wittMul p n + wittPolyProdRemainder p n = wittPolyProd p n := by
-  convert! mul_polyOfInterest_aux1 p n
+  convert mul_polyOfInterest_aux1 p n
   rw [sum_range_succ, add_comm, Nat.sub_self, pow_zero, pow_one]
   rfl
 
 -- We redeclare `p` here to locally discard the unneeded `p.Prime` hypothesis.
-theorem mul_polyOfInterest_aux3 (p n : ℕ) : wittPolyProd p (n + 1) =
+theorem mul_polyOfInterest_aux3 (p n : ℕ) [Fact p.Prime] : wittPolyProd p (n + 1) =
     -((p : 𝕄) ^ (n + 1) * X (0, n + 1)) * ((p : 𝕄) ^ (n + 1) * X (1, n + 1)) +
     (p : 𝕄) ^ (n + 1) * X (0, n + 1) * rename (Prod.mk (1 : Fin 2)) (wittPolynomial p ℤ (n + 1)) +
     (p : 𝕄) ^ (n + 1) * X (1, n + 1) * rename (Prod.mk (0 : Fin 2)) (wittPolynomial p ℤ (n + 1)) +

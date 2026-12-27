@@ -2,13 +2,11 @@
 Copyright (c) 2020 Ruben Van de Velde. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ruben Van de Velde
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Algebra.RestrictScalars
 public import Tengoku.Seed.Analysis.RCLike.Basic
-public import Tengoku.Seed.LinearAlgebra.Dual.Defs
 public import Tengoku.Seed.Topology.Algebra.Module.ContinuousLinearMap.RestrictScalars
 
 /-!
@@ -30,14 +28,13 @@ elementary properties, like locally convex spaces.
 
 * `LinearMap.extendRCLike`
 * `ContinuousLinearMap.extendRCLike`
-
 -/
 
 @[expose] public section
 
 open RCLike
 
-open ComplexConjugate
+open scoped ComplexConjugate
 
 variable {𝕜 : Type*} [RCLike 𝕜] {F : Type*}
 namespace Module.Dual
@@ -102,10 +99,12 @@ namespace StrongDual
 variable [TopologicalSpace F] [AddCommGroup F] [Module 𝕜 F] [ContinuousConstSMul 𝕜 F]
 variable [Module ℝ F] [IsScalarTower ℝ 𝕜 F]
 
-/-- Extend `fr : StrongDual ℝ F` to `StrongDual 𝕜 F`.
+/--
+Extend `fr : StrongDual ℝ F` to `StrongDual 𝕜 F`.
 
 Norm properties of this extension can be found in
-`Mathlib/Analysis/Normed/Module/RCLike/Extend.lean`. -/
+`Mathlib/Analysis/Normed/Module/RCLike/Extend.lean`.
+-/
 noncomputable def extendRCLike (fr : StrongDual ℝ F) : StrongDual 𝕜 F where
   __ := Module.Dual.extendRCLike fr.toLinearMap
   cont := show Continuous fun x ↦ (fr x : 𝕜) - (I : 𝕜) * (fr ((I : 𝕜) • x) : 𝕜) by fun_prop
@@ -118,8 +117,6 @@ lemma re_extendRCLike_apply (g : StrongDual ℝ F) (x : F) :
     re ((extendRCLike g) x : 𝕜) = g x := by
   simp [extendRCLike_apply]
 
-@[deprecated (since := "2026-02-24")] alias _root_.RCLike.re_extendTo𝕜ₗ := re_extendRCLike_apply
-
 @[simp]
 lemma im_extendRCLike_apply (g : StrongDual ℝ F) (x : F) :
     im ((extendRCLike g) x : 𝕜) = - g ((I : 𝕜) • x) := by
@@ -128,7 +125,7 @@ lemma im_extendRCLike_apply (g : StrongDual ℝ F) (x : F) :
 
 /-- The extension `StrongDual.extendRCLike` as a linear equivalence between the algebraic duals.
 
-When `F` is a normed space, this can be upgraded to an *isometric* linear equivalence, see
+When `F` is a normed space, this can be upgraded to an _isometric_ linear equivalence, see
 `StrongDual.extendRCLikeₗᵢ`. -/
 @[simps -isSimp apply symm_apply]
 noncomputable def extendRCLikeₗ : StrongDual ℝ F ≃ₗ[ℝ] StrongDual 𝕜 F where
@@ -139,30 +136,4 @@ noncomputable def extendRCLikeₗ : StrongDual ℝ F ≃ₗ[ℝ] StrongDual 𝕜
   map_add' := by intros; ext; simp [extendRCLike_apply]; ring
   map_smul' := by intros; ext; simp [extendRCLike_apply, real_smul_eq_coe_mul]; ring
 
-@[deprecated (since := "2026-02-24")] alias _root_.RCLike.extendTo𝕜ₗ := extendRCLikeₗ
-
 end StrongDual
-
-namespace LinearMap
-
-open Module.Dual
-
-@[deprecated (since := "2026-02-24")] alias extendTo𝕜' := extendRCLike
-@[deprecated (since := "2026-02-24")] alias extendTo𝕜'_apply := extendRCLike_apply
-@[deprecated (since := "2026-02-24")] alias extendTo𝕜'_apply_re := re_extendRCLike_apply
-@[deprecated (since := "2026-02-24")] alias norm_extendTo𝕜'_apply_sq := norm_extendRCLike_apply_sq
-@[deprecated (since := "2026-02-24")] alias extendTo𝕜 := extendRCLike
-@[deprecated (since := "2026-02-24")] alias extendTo𝕜_apply := extendRCLike_apply
-
-end LinearMap
-
-namespace ContinuousLinearMap
-
-open StrongDual
-
-@[deprecated (since := "2026-02-24")] alias extendTo𝕜' := extendRCLike
-@[deprecated (since := "2026-02-24")] alias extendTo𝕜'_apply := extendRCLike_apply
-@[deprecated (since := "2026-02-24")] alias extendTo𝕜 := extendRCLike
-@[deprecated (since := "2026-02-24")] alias extendTo𝕜_apply := extendRCLike_apply
-
-end ContinuousLinearMap

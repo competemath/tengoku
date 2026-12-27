@@ -2,21 +2,20 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.FieldTheory.Minpoly.IsIntegrallyClosed
 public import Tengoku.Seed.RingTheory.Ideal.GoingDown
-public import Tengoku.Seed.RingTheory.IntegralClosure.Algebra.Ideal
+
+import Tengoku.Seed.RingTheory.IntegralClosure.Algebra.Ideal
 
 /-!
-
 # Going down for integrally closed domains
 
 In this file, we provide the instance that any integral extension of `R ⊆ S` satisfies going down
 if `R` is integrally closed.
-
 -/
 
 public section

@@ -2,13 +2,13 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Kaehler.Basic
 public import Tengoku.Seed.Algebra.MvPolynomial.PDeriv
 public import Tengoku.Seed.Algebra.Polynomial.Derivation
+public import Tengoku.Seed.RingTheory.Kaehler.Basic
 
 /-!
 # The Kähler differential module of polynomial algebras
@@ -70,7 +70,7 @@ lemma KaehlerDifferential.mvPolynomialBasis_repr_comp_D (σ) :
 lemma KaehlerDifferential.mvPolynomialBasis_repr_D (σ) (x) :
     (mvPolynomialBasis R σ).repr (D _ _ x) =
       MvPolynomial.mkDerivation R (Finsupp.single · (1 : MvPolynomial σ R)) x :=
-  Derivation.congr_fun (mvPolynomialBasis_repr_comp_D R σ) x
+  congr($(mvPolynomialBasis_repr_comp_D R σ) x)
 
 @[simp]
 lemma KaehlerDifferential.mvPolynomialBasis_repr_D_X (σ) (i) :
@@ -81,11 +81,11 @@ lemma KaehlerDifferential.mvPolynomialBasis_repr_D_X (σ) (i) :
 lemma KaehlerDifferential.mvPolynomialBasis_repr_apply (σ) (x) (i) :
     (mvPolynomialBasis R σ).repr (D _ _ x) i = MvPolynomial.pderiv i x := by
   classical
-  suffices ((Finsupp.lapply i).comp
+  suffices ((FunLike.evalLinearMap (MvPolynomial σ R) (σ →₀ MvPolynomial σ R) i).comp
     (mvPolynomialBasis R σ).repr.toLinearMap).compDer (D _ _) = MvPolynomial.pderiv i by
     rw [← this]; rfl
   apply MvPolynomial.derivation_ext
-  simp [Finsupp.single_apply, Pi.single_apply]
+  simp [Finsupp.single_apply, Pi.single_apply, eq_comm]
 
 lemma KaehlerDifferential.mvPolynomialBasis_repr_symm_single (σ) (i) (x) :
     (mvPolynomialBasis R σ).repr.symm (Finsupp.single i x) = x • D R (MvPolynomial σ R) (.X i) := by
@@ -132,7 +132,7 @@ lemma KaehlerDifferential.polynomialEquiv_comp_D :
 @[simp]
 lemma KaehlerDifferential.polynomialEquiv_D (P) :
     polynomialEquiv R (D R R[X] P) = derivative P :=
-  Derivation.congr_fun (polynomialEquiv_comp_D R) P
+  congr($(polynomialEquiv_comp_D R) P)
 
 @[simp]
 lemma KaehlerDifferential.polynomialEquiv_symm (P) :

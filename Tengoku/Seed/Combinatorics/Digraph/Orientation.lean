@@ -2,7 +2,7 @@
 Copyright (c) 2024 Rida Hamadani. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rida Hamadani
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.Combinatorics.Digraph.Basic
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Basic
 
 /-!
-
 # Graph Orientation
 
 This module introduces conversion operations between `Digraph`s and `SimpleGraph`s, by forgetting
@@ -18,16 +17,16 @@ the edge orientations of `Digraph`.
 
 ## Main Definitions
 
-- `Digraph.toSimpleGraphInclusive`: Converts a `Digraph` to a `SimpleGraph` by creating an
+* `Digraph.toSimpleGraphInclusive`: Converts a `Digraph` to a `SimpleGraph` by creating an
   undirected edge if either orientation exists in the digraph.
-- `Digraph.toSimpleGraphStrict`: Converts a `Digraph` to a `SimpleGraph` by creating an undirected
+* `Digraph.toSimpleGraphStrict`: Converts a `Digraph` to a `SimpleGraph` by creating an undirected
   edge only if both orientations exist in the digraph.
 
 ## TODO
 
-- Show that there is an isomorphism between loopless complete digraphs and oriented graphs.
-- Define more ways to orient a `SimpleGraph`.
-- Provide lemmas on how `toSimpleGraphInclusive` and `toSimpleGraphStrict` relate to other lattice
+* Show that there is an isomorphism between loopless complete digraphs and oriented graphs.
+* Define more ways to orient a `SimpleGraph`.
+* Provide lemmas on how `toSimpleGraphInclusive` and `toSimpleGraphStrict` relate to other lattice
   structures on `SimpleGraph`s and `Digraph`s.
 
 ## Tags

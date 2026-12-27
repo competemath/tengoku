@@ -2,20 +2,18 @@
 Copyright (c) 2020 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Logic.Encodable.Basic
-public import Tengoku.Seed.Logic.Pairwise
-public import Tengoku.Seed.Data.Set.Subsingleton
 
 /-!
 # Lattice operations on encodable types
 
 Lemmas about lattice and set operations on encodable types
 
-## Implementation Notes
+## Implementation notes
 
 This is a separate file, to avoid unnecessary imports in basic files.
 
@@ -46,7 +44,7 @@ theorem iUnion_decode₂_cases {f : β → Set α} {C : Set α → Prop} (H0 : C
     simp only [Option.mem_def, iUnion_of_empty, iUnion_empty, reduceCtorEq]
     apply H0
   | some b => by
-    convert! H1 b
+    convert H1 b
     simp
 
 open scoped Function in -- required for scoped `on` notation

@@ -2,15 +2,15 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov, Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Basic
-public import Tengoku.Seed.Data.Set.Function
-public import Tengoku.Seed.Order.Interval.Set.Basic
 public import Tengoku.Seed.Algebra.Order.Monoid.Defs
 public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.ExistsOfLE
+public import Tengoku.Seed.Order.Interval.Set.Basic
+
+import Tengoku.Seed.Data.Set.Function
 
 /-!
 # Images of intervals under `(+ d)`
@@ -22,7 +22,6 @@ but also to `ℕ` and `ℝ≥0`, which are not groups.
 -/
 
 public section
-
 
 namespace Set
 
@@ -58,9 +57,8 @@ theorem Ico_add_bij : BijOn (· + d) (Ico a b) (Ico (a + d) (b + d)) := by
   exact (Ici_add_bij a d).inter_mapsTo (by simp [MapsTo]) fun x hx => lt_of_add_lt_add_right hx.2
 
 /-!
-### Images under `x ↦ x + a`
+## Images under `x ↦ x + a`
 -/
-
 
 @[simp]
 theorem image_add_const_Ici : (fun x => x + a) '' Ici b = Ici (b + a) :=
@@ -87,9 +85,8 @@ theorem image_add_const_Ioo : (fun x => x + a) '' Ioo b c = Ioo (b + a) (c + a) 
   (Ioo_add_bij _ _ _).image_eq
 
 /-!
-### Images under `x ↦ a + x`
+## Images under `x ↦ a + x`
 -/
-
 
 @[simp]
 theorem image_const_add_Ici : (fun x => a + x) '' Ici b = Ici (a + b) := by

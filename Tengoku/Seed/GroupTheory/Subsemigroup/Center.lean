@@ -2,7 +2,7 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser, Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,8 +22,8 @@ We provide `Submonoid.center`, `AddSubmonoid.center`, `Subgroup.center`, `AddSub
 
 ## References
 
-* [Cabrera García and Rodríguez Palacios, Non-associative normed algebras. Volume 1]
-  [cabreragarciarodriguezpalacios2014]
+* {cite "cabreragarciarodriguezpalacios2014"}[M. Cabrera García, Á. Rodríguez Palacios,
+  _Non-associative normed algebras. Volume 1_]
 -/
 
 @[expose] public section
@@ -50,8 +50,8 @@ variable {M}
 /-- The center of a magma is commutative and associative. -/
 @[to_additive /-- The center of an additive magma is commutative and associative. -/]
 instance center.commSemigroup : CommSemigroup (center M) where
-  mul_assoc _ b _ := Subtype.ext <| b.2.mid_assoc _ _
-  mul_comm a _ := Subtype.ext <| a.2.comm _
+  mul_assoc _ b _ := Subtype.ext <| b.property.mid_assoc _ _
+  mul_comm a _ := Subtype.ext <| a.property.comm _
 
 end Mul
 

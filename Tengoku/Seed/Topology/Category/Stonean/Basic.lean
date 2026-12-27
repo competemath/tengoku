@@ -2,13 +2,14 @@
 Copyright (c) 2023 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz, Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.ExtremallyDisconnected
 public import Tengoku.Seed.Topology.Category.CompHaus.Projective
 public import Tengoku.Seed.Topology.Category.Profinite.Basic
+public import Tengoku.Seed.Topology.ExtremallyDisconnected
+
 /-!
 # Extremally disconnected sets
 
@@ -38,7 +39,6 @@ can be lifted along epimorphisms).
 
 The category `Stonean` is defined using the structure `CompHausLike`. See the file
 `CompHausLike.Basic` for more information.
-
 -/
 
 @[expose] public section
@@ -56,15 +56,13 @@ namespace CompHaus
 instance (X : CompHaus.{u}) [Projective X] : ExtremallyDisconnected X := by
   apply CompactT2.Projective.extremallyDisconnected
   intro A B _ _ _ _ _ _ f g hf hg hsurj
-  let A' : CompHaus := CompHaus.of A
-  let B' : CompHaus := CompHaus.of B
+  let A' : CompHaus := ↧A
+  let B' : CompHaus := ↧B
   let f' : X ⟶ B' := CompHausLike.ofHom _ ⟨f, hf⟩
   let g' : A' ⟶ B' := CompHausLike.ofHom _ ⟨g,hg⟩
-  have : Epi g' := by
-    rw [CompHaus.epi_iff_surjective]
-    assumption
+  have : Epi g' := by rwa [CompHaus.epi_iff_surjective]
   obtain ⟨h, hh⟩ := Projective.factors f' g'
-  refine ⟨h, h.hom.hom.2, ?_⟩
+  refine ⟨h, by fun_prop, ?_⟩
   ext t
   apply_fun (fun e => e t) at hh
   exact hh
@@ -98,7 +96,12 @@ instance (X : Type*) [TopologicalSpace X]
 compact, Hausdorff and extremally disconnected topological space.
 -/
 abbrev of (X : Type*) [TopologicalSpace X] [CompactSpace X] [T2Space X]
-    [ExtremallyDisconnected X] : Stonean := CompHausLike.of _ X
+    [ExtremallyDisconnected X] : Stonean := ↧X
+
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `Stonean.of X` as `↧X`. -/
+@[app_delab Stonean.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
 
 instance (X : Stonean.{u}) : ExtremallyDisconnected X := X.prop
 
@@ -162,7 +165,7 @@ instance instProjectiveCompHausCompHaus (X : Stonean) : Projective (toCompHaus.o
       hf
     use ofHom _ ⟨f', h.left⟩
     ext
-    exact congr_fun h.right _
+    congrm $h.right _
 
 /-- Every Stonean space is projective in `Profinite` -/
 instance (X : Stonean) : Projective (toProfinite.obj X) where
@@ -175,7 +178,7 @@ instance (X : Stonean) : Projective (toProfinite.obj X) where
       hf
     use ofHom _ ⟨f', h.left⟩
     ext
-    exact congr_fun h.right _
+    congrm $h.right _
 
 /-- Every Stonean space is projective in `Stonean`. -/
 instance (X : Stonean) : Projective X where
@@ -188,7 +191,7 @@ instance (X : Stonean) : Projective X where
       hf
     use ofHom _ ⟨f', h.left⟩
     ext
-    exact congr_fun h.right _
+    congrm $h.right _
 
 end Stonean
 
@@ -199,7 +202,7 @@ namespace CompHaus
   "constructive" witness to the fact that `CompHaus` has enough projectives. -/
 noncomputable
 def presentation (X : CompHaus) : Stonean where
-  toTop := (projectivePresentation X).p.1
+  toTop := (projectivePresentation X).p.toTop
   prop := instExtremallyDisconnectedCarrierToTopTrueOfProjective X.projectivePresentation.p
 
 /-- The morphism from `presentation X` to `X`. -/
@@ -224,6 +227,7 @@ abbrev _root_.Stonean.compHaus (X : Stonean) := Stonean.toCompHaus.obj X
                \/
   Z ---(e)---> Y
 ```
+
 If `Z` is a Stonean space, `f : X ⟶ Y` an epi in `CompHaus` and `e : Z ⟶ Y` is arbitrary, then
 `lift e f` is a fixed (but arbitrary) lift of `e` to a morphism `Z ⟶ X`. It exists because
 `Z` is a projective object in `CompHaus`.
@@ -281,6 +285,7 @@ instance presentation.epi_π (X : Profinite) : Epi (π X) := by
                \/
   Z ---(e)---> Y
 ```
+
 If `Z` is a Stonean space, `f : X ⟶ Y` an epi in `Profinite` and `e : Z ⟶ Y` is arbitrary,
 then `lift e f` is a fixed (but arbitrary) lift of `e` to a morphism `Z ⟶ X`. It is
 `CompHaus.lift e f` as a morphism in `Profinite`.

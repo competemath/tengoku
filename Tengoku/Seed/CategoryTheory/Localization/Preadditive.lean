@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,6 @@ public import Tengoku.Seed.CategoryTheory.Preadditive.FunctorCategory
 
 /-!
 # Localization of natural transformations to preadditive categories
-
 -/
 
 public section
@@ -26,7 +25,6 @@ namespace Localization
 
 variable (L : C ⥤ D) (W : MorphismProperty C) [L.IsLocalization W]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma liftNatTrans_zero (F₁ F₂ : C ⥤ E) (F₁' F₂' : D ⥤ E)
     [Lifting L W F₁ F₁'] [Lifting L W F₂ F₂']
     [HasZeroMorphisms E] :
@@ -35,7 +33,6 @@ lemma liftNatTrans_zero (F₁ F₂ : C ⥤ E) (F₁' F₂' : D ⥤ E)
 
 variable [Preadditive E]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma liftNatTrans_add (F₁ F₂ : C ⥤ E) (F₁' F₂' : D ⥤ E)
     [Lifting L W F₁ F₁'] [Lifting L W F₂ F₂']
     (τ τ' : F₁ ⟶ F₂) :

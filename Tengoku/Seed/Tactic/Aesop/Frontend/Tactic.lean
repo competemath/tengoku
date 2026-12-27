@@ -2,14 +2,14 @@
 Copyright (c) 2022 Jannis Limperg. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jannis Limperg
-Changed for Tengoku: copied from Aesop (leanprover-community/aesop at 18889deb9e83); import paths rewritten.
+Changed for Tengoku: copied from Aesop (leanprover-community/aesop at f87ccd51e281); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Tactic.Aesop.Frontend.RuleExpr
 public import Tengoku.Seed.Tactic.Aesop.RuleSet
 import Tengoku.Seed.Tactic.Aesop.Frontend.Extension
-import Tengoku.Seed.Std.Linter.UnreachableTactic
+public meta import Tengoku.Seed.Std.Linter.UnreachableTactic
 import Lean.Elab.SyntheticMVars
 import Lean.Meta.Eval
 

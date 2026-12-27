@@ -2,7 +2,7 @@
 Copyright (c) 2024 Vasily Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasily Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,14 +26,13 @@ The function `findPositiveVector` solves this problem.
   details. Let us denote the corresponding matrix `B`.
 
 2. We solve the equation `B x = 0` using Gauss Elimination, splitting the set of variables into
-  *free* variables, which can take any value,
-  and *basic* variables which are linearly expressed through the free one.
+  _free_ variables, which can take any value,
+  and _basic_ variables which are linearly expressed through the free one.
   This gives us an initial tableau for the Simplex Algorithm.
   See `Linarith.SimplexAlgorithm.Gauss.getTableau`.
 
 3. We run the Simplex Algorithm until it finds a solution.
   See the file `SimplexAlgorithm.lean`.
-
 -/
 
 public meta section
@@ -51,6 +50,7 @@ As an objective function (that we are trying to maximize) we use sum of coordina
 `strictIndexes`: it suffices to find the nonnegative vector that makes this function positive.
 
 We introduce two auxiliary variables and one constraint:
+
 * The variable `y` is interpreted as "homogenized" `1`. We need it because dealing with a
   homogenized problem is easier, but having some "unit" is necessary.
 * To bound the problem we add the constraint `x₁ + ... + xₘ + z = y` introducing new variable `z`.
@@ -79,7 +79,7 @@ def stateLP {n m : Nat} (A : matType n m) (strictIndexes : List Nat) : matType (
 def extractSolution (tableau : Tableau matType) : Array Rat := Id.run do
   let mut ans : Array Rat := Array.replicate (tableau.basic.size + tableau.free.size - 3) 0
   for h : i in [1:tableau.basic.size] do
-    ans := ans.set! (tableau.basic[i] - 2) <| tableau.mat[(i, tableau.free.size - 1)]!
+    ans := ans.set! (tableau.basic[i] - 2) tableau.mat[(i, tableau.free.size - 1)]!
   return ans
 
 /--

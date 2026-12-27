@@ -2,15 +2,13 @@
 Copyright (c) 2019 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.CharP.Defs
 public import Tengoku.Seed.Algebra.MvPolynomial.Degrees
 public import Tengoku.Seed.Data.DFinsupp.Small
-public import Tengoku.Seed.Data.Fintype.Pi
-public import Tengoku.Seed.LinearAlgebra.Finsupp.VectorSpace
 public import Tengoku.Seed.LinearAlgebra.FreeModule.Finite.Basic
 
 /-!
@@ -40,7 +38,6 @@ Generalise to noncommutative (semi)rings
 
 @[expose] public section
 
-
 noncomputable section
 
 open Set LinearMap Module Submodule
@@ -57,14 +54,14 @@ instance {σ R : Type*} [CommSemiring R] [Small.{u} R] [Small.{u} σ] :
 section CharP
 
 instance [CharP R p] : CharP (MvPolynomial σ R) p where
-  cast_eq_zero_iff n := by rw [← C_eq_coe_nat, ← C_0, C_inj, CharP.cast_eq_zero_iff R p]
+  cast_eq_zero_iff n := by rw [← C_eq_natCast, ← C_0, C_inj, CharP.cast_eq_zero_iff R p]
 
 end CharP
 
 section CharZero
 
 instance [CharZero R] : CharZero (MvPolynomial σ R) where
-  cast_injective x y hxy := by rwa [← C_eq_coe_nat, ← C_eq_coe_nat, C_inj, Nat.cast_inj] at hxy
+  cast_injective x y hxy := by rwa [← C_eq_natCast, ← C_eq_natCast, C_inj, Nat.cast_inj] at hxy
 
 end CharZero
 
@@ -135,8 +132,7 @@ open scoped Pointwise in
       ← AddMonoidAlgebra.one_def, SetLike.mem_coe, Submodule.mem_one, algebraMap_eq]
     exact ⟨1, by simp⟩
   · rintro _ ⟨x, rfl⟩
-    simp [mem_restrictSupport_iff, subset_def, coeff, AddMonoidAlgebra.one_def,
-      Finsupp.single_apply]
+    simp [mem_restrictSupport_iff, subset_def, AddMonoidAlgebra.one_def, Finsupp.single_apply]
 
 @[simp]
 lemma restrictSupport_univ : restrictSupport R (.univ : Set (σ →₀ ℕ)) = ⊤ := by

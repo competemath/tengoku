@@ -2,14 +2,13 @@
 Copyright (c) 2022 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.DoldKan.PInfty
 
 /-!
-
 # Construction of functors N for the Dold-Kan correspondence
 
 In this file, we construct functors `N₁ : SimplicialObject C ⥤ Karoubi (ChainComplex C ℕ)`
@@ -30,11 +29,9 @@ When the category `C` is abelian, a relation between `N₁` and the
 normalized Moore complex functor shall be obtained in `Normalized.lean`.
 
 (See `Equivalence.lean` for the general strategy of proof of the Dold-Kan equivalence.)
-
 -/
 
 @[expose] public section
-
 
 open CategoryTheory CategoryTheory.Category CategoryTheory.Idempotents
 
@@ -66,16 +63,10 @@ def N₂ : Karoubi (SimplicialObject C) ⥤ Karoubi (ChainComplex C ℕ) :=
 def toKaroubiCompN₂IsoN₁ : toKaroubi (SimplicialObject C) ⋙ N₂ ≅ N₁ :=
   (functorExtension₁CompWhiskeringLeftToKaroubiIso _ _).app N₁
 
-/--
-@isnad1 id=eq.0h2v.s10.69d5c1e67b15 from=seed src=0 shape=e1e6b44e vocab=3a5299e5
--/
 @[simp]
 lemma toKaroubiCompN₂IsoN₁_hom_app (X : SimplicialObject C) :
     (toKaroubiCompN₂IsoN₁.hom.app X).f = PInfty := rfl
 
-/--
-@isnad1 id=eq.0h2v.s10.857d74c834ef from=seed src=0 shape=0c01ab33 vocab=e399f42d
--/
 @[simp]
 lemma toKaroubiCompN₂IsoN₁_inv_app (X : SimplicialObject C) :
     (toKaroubiCompN₂IsoN₁.inv.app X).f = PInfty := rfl

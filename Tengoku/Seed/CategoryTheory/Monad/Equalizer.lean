@@ -2,7 +2,7 @@
 Copyright (c) 2024 Jack McKoen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jack McKoen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,11 +22,9 @@ comonadicity theorem).
 
 This file is adapted from `Mathlib/CategoryTheory/Monad/Coequalizer.lean`.
 Please try to keep them in sync.
-
 -/
 
 @[expose] public section
-
 
 universe v₁ u₁
 
@@ -43,7 +41,6 @@ variable {T : Comonad C} (X : Coalgebra T)
 /-!
 Show that any coalgebra is an equalizer of cofree coalgebras.
 -/
-
 
 /-- The top map in the equalizer diagram we will construct. -/
 @[simps!]
@@ -92,8 +89,7 @@ cofree coalgebras.
 -/
 def beckCoalgebraEqualizer : IsLimit (beckCoalgebraFork X) :=
   Fork.IsLimit.mk' _ fun s => by
-    have h₁ : s.ι.f ≫ (T : C ⥤ C).map X.a = s.ι.f ≫ T.δ.app X.A :=
-      congr_arg Comonad.Coalgebra.Hom.f s.condition
+    have h₁ : s.ι.f ≫ (T : C ⥤ C).map X.a = s.ι.f ≫ T.δ.app X.A := congr($(s.condition).f)
     have h₂ : s.pt.a ≫ (T : C ⥤ C).map s.ι.f = s.ι.f ≫ T.δ.app X.A := s.ι.h
     refine ⟨⟨s.ι.f ≫ T.ε.app _, ?_⟩, ?_, ?_⟩
     · dsimp

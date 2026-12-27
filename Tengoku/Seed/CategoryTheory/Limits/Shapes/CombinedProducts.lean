@@ -2,12 +2,12 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryFan
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.BinaryProducts.ProdComparison
 
 /-!
 # Constructors for combining (co)fans
@@ -17,7 +17,6 @@ We provide constructors for combining (co)fans and show their (co)limit properti
 ## TODO
 
 * Combine (co)fans on sigma types
-
 -/
 
 @[expose] public section
@@ -55,10 +54,11 @@ def combPairIsLimit : IsLimit (Fan.mk bc.pt (combPairHoms c₁ c₂ bc)) :=
       · exact Fan.IsLimit.lift h₁ (fun a ↦ s.proj (.inl a))
       · exact Fan.IsLimit.lift h₂ (fun a ↦ s.proj (.inr a)))
     (fun s w ↦ by
-      cases w <;>
-      · simp only [fan_mk_proj, combPairHoms]
+      cases w
+      all_goals
+        simp only [fan_mk_proj, combPairHoms]
         erw [← Category.assoc, h.fac]
-        simp only [pair_obj_left, mk_π_app, IsLimit.fac])
+        simp only [mk_π_app, IsLimit.fac])
     (fun s m hm ↦ Fan.IsLimit.hom_ext h _ _ <| fun w ↦ by
       cases w
       · refine Fan.IsLimit.hom_ext h₁ _ _ (fun a ↦ by aesop)
@@ -91,8 +91,9 @@ def combPairIsColimit : IsColimit (Cofan.mk bc.pt (combPairHoms c₁ c₂ bc)) :
       · exact Cofan.IsColimit.desc h₁ (fun a ↦ s.inj (.inl a))
       · exact Cofan.IsColimit.desc h₂ (fun a ↦ s.inj (.inr a)))
     (fun s w ↦ by
-      cases w <;>
-      · simp only [cofan_mk_inj, combPairHoms, Category.assoc]
+      cases w
+      all_goals
+        simp only [cofan_mk_inj, combPairHoms, Category.assoc]
         erw [h.fac]
         simp only [Cofan.mk_ι_app, Cofan.IsColimit.fac])
     (fun s m hm ↦ Cofan.IsColimit.hom_ext h _ _ <| fun w ↦ by

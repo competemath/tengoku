@@ -1,10 +1,8 @@
 /-
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
-module
+module -- shake: keep-all
 
-public import Tengoku.Seed.Std.Tactic.Lint.Basic
-public import Tengoku.Seed.Std.Tactic.Lint.Misc
-public import Tengoku.Seed.Std.Tactic.Lint.Simp
-public import Tengoku.Seed.Std.Tactic.Lint.TypeClass
-public import Tengoku.Seed.Std.Tactic.Lint.Frontend
+public import Tengoku.Seed.Std.Linter
+
+deprecated_module (since := "2026-10-10")

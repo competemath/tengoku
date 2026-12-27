@@ -2,7 +2,7 @@
 Copyright (c) 2018 Kevin Buzzard, Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Buzzard, Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 -- This file is to a certain extent based on `quotient_module.lean` by Johannes Hölzl.
 module
@@ -109,13 +109,13 @@ theorem mk'_eq_mk' {x y : G} : mk' N x = mk' N y ↔ ∃ z ∈ N, x * z = y :=
 /-- Two `MonoidHom`s from a quotient group are equal if their compositions with
 `QuotientGroup.mk'` are equal.
 
-See note [partially-applied ext lemmas]. -/
+See {library_note}`partially-applied ext lemmas`. -/
 @[to_additive (attr := ext 1100) /-- Two `AddMonoidHom`s from an additive quotient group are equal
 if their compositions with `AddQuotientGroup.mk'` are equal.
 
-See note [partially-applied ext lemmas]. -/]
+See {library_note}`partially-applied ext lemmas`. -/]
 theorem monoidHom_ext ⦃f g : G ⧸ N →* M⦄ (h : f.comp (mk' N) = g.comp (mk' N)) : f = g :=
-  MonoidHom.ext fun x => QuotientGroup.induction_on x <| (DFunLike.congr_fun h :)
+  MonoidHom.ext fun x => QuotientGroup.induction_on x (DFunLike.congr_fun h :)
 
 @[to_additive (attr := simp)]
 theorem eq_one_iff {N : Subgroup G} [N.Normal] (x : G) : (x : G ⧸ N) = 1 ↔ x ∈ N := by
@@ -137,7 +137,7 @@ theorem range_mk' : (QuotientGroup.mk' N).range = ⊤ :=
 theorem ker_le_range_iff [MulOneClass I] (f : G →* H) [f.range.Normal] (g : H →* I) :
     g.ker ≤ f.range ↔ (mk' f.range).comp g.ker.subtype = 1 :=
   ⟨fun h => MonoidHom.ext fun ⟨_, hx⟩ => (eq_one_iff _).mpr <| h hx,
-    fun h x hx => (eq_one_iff _).mp <| by exact DFunLike.congr_fun h ⟨x, hx⟩⟩
+    fun h x hx => (eq_one_iff _).mp <| congr($h ⟨x, hx⟩)⟩
 
 @[to_additive (attr := simp)]
 theorem ker_mk' : MonoidHom.ker (QuotientGroup.mk' N : G →* G ⧸ N) = N :=
@@ -152,7 +152,7 @@ theorem eq_iff_div_mem {N : Subgroup G} [nN : N.Normal] {x y : G} :
 -- for commutative groups we don't need normality assumption
 @[to_additive]
 instance Quotient.commGroup {G : Type*} [CommGroup G] (N : Subgroup G) : CommGroup (G ⧸ N) where
-  mul_comm := fun a b => Quotient.inductionOn₂' a b fun a b => congr_arg mk (mul_comm a b)
+  mul_comm := fun a b => Quotient.inductionOn₂ a b fun a b => congr(mk $(mul_comm a b))
 
 local notation " Q" => G ⧸ N
 
@@ -254,10 +254,10 @@ def lift (φ : G →* M) (HN : N ≤ φ.ker) : Q →* M :=
 theorem lift_mk {φ : G →* M} (HN : N ≤ φ.ker) (g : G) : lift N φ HN (g : Q) = φ g :=
   rfl
 
-@[to_additive (attr := simp)]
+@[to_additive]
 theorem lift_mk' {φ : G →* M} (HN : N ≤ φ.ker) (g : G) : lift N φ HN (mk g : Q) = φ g :=
   rfl
--- TODO: replace `mk` with `mk'`)
+-- TODO: replace `mk` with `mk'`
 
 @[to_additive (attr := simp)]
 theorem lift_comp_mk' (φ : G →* M) (HN : N ≤ φ.ker) :
@@ -300,7 +300,7 @@ noncomputable def liftEquiv {φ : G →* H} (hφ : Function.Surjective φ)
 theorem liftEquiv_coe {φ : G →* H} (hφ : Function.Surjective φ) (HN : N = φ.ker) (g : G) :
     liftEquiv N hφ HN (g : Q) = φ g := rfl
 
-@[to_additive (attr := simp)]
+@[to_additive]
 theorem liftEquiv_mk {φ : G →* H} (hφ : Function.Surjective φ) (HN : N = φ.ker) (g : G) :
     liftEquiv N hφ HN (mk g : Q) = φ g := rfl
 
@@ -337,6 +337,11 @@ theorem ker_map (M : Subgroup H) [M.Normal] (f : G →* H) (h : N ≤ Subgroup.c
   exact QuotientGroup.ker_lift _ _ _
 
 @[to_additive]
+theorem map_injective_iff (M : Subgroup H) [M.Normal] (f : G →* H) (h : N ≤ M.comap f) :
+    Function.Injective (map N M f h) ↔ M.comap f ≤ N := by
+  rw [← MonoidHom.ker_eq_bot_iff, ker_map, Subgroup.map_eq_bot_iff, ker_mk']
+
+@[to_additive]
 theorem map_id_apply (h : N ≤ Subgroup.comap (MonoidHom.id _) N := (Subgroup.comap_id N).le) (x) :
     map N N (MonoidHom.id _) h x = x :=
   induction_on x fun _x => rfl
@@ -367,7 +372,7 @@ section Pointwise
 open Set
 
 @[to_additive (attr := simp)] lemma image_coe : ((↑) : G → Q) '' N = 1 :=
-  congr_arg ((↑) : Subgroup Q → Set Q) <| map_mk'_self N
+  congr($(map_mk'_self N))
 
 @[to_additive]
 lemma preimage_image_coe (s : Set G) : ((↑) : G → Q) ⁻¹' ((↑) '' s) = N * s := by
@@ -402,13 +407,13 @@ def congr (e : G ≃* H) (he : G'.map e = H') : G ⧸ G' ≃* H ⧸ H' :=
     left_inv := fun x => by
       rw [map_map G' H' G' e e.symm (he ▸ G'.le_comap_map (e : G →* H))
         (he ▸ (G'.map_equiv_eq_comap_symm e).le)]
-      simp only [← MulEquiv.coe_monoidHom_trans, MulEquiv.self_trans_symm,
-        MulEquiv.coe_monoidHom_refl, map_id_apply]
+      simp only [← MulEquiv.toMonoidHom_trans, MulEquiv.self_trans_symm,
+        MulEquiv.toMonoidHom_refl, map_id_apply]
     right_inv := fun x => by
       rw [map_map H' G' H' e.symm e (he ▸ (G'.map_equiv_eq_comap_symm e).le)
         (he ▸ G'.le_comap_map (e : G →* H))]
-      simp only [← MulEquiv.coe_monoidHom_trans, MulEquiv.symm_trans_self,
-        MulEquiv.coe_monoidHom_refl, map_id_apply] }
+      simp only [← MulEquiv.toMonoidHom_trans, MulEquiv.symm_trans_self,
+        MulEquiv.toMonoidHom_refl, map_id_apply] }
 
 @[simp]
 theorem congr_mk (e : G ≃* H) (he : G'.map ↑e = H') (x) : congr G' H' e he (mk x) = e x :=
@@ -418,7 +423,6 @@ theorem congr_mk' (e : G ≃* H) (he : G'.map ↑e = H') (x) :
     congr G' H' e he (mk' G' x) = mk' H' (e x) :=
   rfl
 
-@[simp]
 theorem congr_apply (e : G ≃* H) (he : G'.map ↑e = H') (x : G) :
     congr G' H' e he x = mk' H' (e x) :=
   rfl

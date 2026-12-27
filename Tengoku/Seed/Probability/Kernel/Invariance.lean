@@ -2,7 +2,7 @@
 Copyright (c) 2023 Kexing Ying. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kexing Ying, Matteo Cipollina
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,11 +17,9 @@ kernel `μ.bind κ` is the same measure.
 ## Main definitions
 
 * `ProbabilityTheory.Kernel.Invariant`: invariance of a given measure with respect to a kernel.
-
 -/
 
 @[expose] public section
-
 
 open MeasureTheory
 
@@ -50,9 +48,7 @@ nonrec theorem Invariant.comp_const (hκ : Invariant κ μ) : κ ∘ₖ const α
 
 theorem Invariant.comp (hκ : Invariant κ μ) (hη : Invariant η μ) :
     Invariant (κ ∘ₖ η) μ := by
-  rcases isEmpty_or_nonempty α with _ | hα
-  · exact Subsingleton.elim _ _
-  · rw [Invariant, ← Measure.comp_assoc, hη, hκ]
+  rw [Invariant, ← Measure.comp_assoc, hη, hκ]
 
 /-! ### Reversibility of kernels -/
 

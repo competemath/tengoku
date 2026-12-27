@@ -2,14 +2,15 @@
 Copyright (c) 2025 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll, Patrick Massot, Anatole Dedecker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Normed.Field.Basic
-public import Tengoku.Seed.Analysis.Normed.Ring.Lemmas
-public import Tengoku.Seed.Order.Filter.IsBounded
 public import Tengoku.Seed.Topology.Algebra.UniformField
+
+import Tengoku.Seed.Analysis.Normed.Ring.Lemmas
+import Tengoku.Seed.Order.Filter.IsBounded
 
 /-!
 # A normed field is a completable topological field

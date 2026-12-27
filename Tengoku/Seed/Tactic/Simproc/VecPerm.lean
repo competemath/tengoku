@@ -2,18 +2,16 @@
 Copyright (c) 2025 Paul Lezeau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Paul Lezeau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Fin.Tuple.Reflection
 public meta import Tengoku.Seed.Util.Qq
-
+public import Tengoku.Seed.Data.Fin.Tuple.Reflection
 
 /-! # The vecPerm simproc
 
 The `vecPerm` simproc computes the new entries of a vector after applying a permutation to them.
-
 -/
 
 namespace Mathlib.Tactic.FinVec
@@ -76,10 +74,12 @@ public section
 /--
 The `vecPerm` simproc computes the new entries of a vector after applying a permutation to them.
 This can be used to simplify expressions as follows:
+
 ```
 example {a b c : Nat} : ![a, b, c] ∘ Equiv.swap 0 1 = ![b, a, c] := by
   simp [vecPerm, Equiv.swap_apply_def]
 ```
+
 Note that for this simproc to work, dsimp needs to be able to simplify the individual applications
 of the permutation.
 -/

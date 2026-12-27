@@ -2,11 +2,12 @@
 Copyright (c) 2025 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Star.Basic
+
 /-!
 # Morphisms of star monoids
 
@@ -33,7 +34,7 @@ variable {F A B C D : Type*}
 
 /-! ### Star monoid homomorphisms -/
 
-/-- A *star monoid homomorphism* is a monoid homomorphism which is `star`-preserving. -/
+/-- A _star monoid homomorphism_ is a monoid homomorphism which is `star`-preserving. -/
 structure StarMonoidHom (A B : Type*) [Monoid A] [Star A] [Monoid B] [Star B]
     extends A →* B where
   /-- By definition, a star monoid homomorphism preserves the `star` operation. -/
@@ -50,6 +51,7 @@ namespace StarMonoidHom
 
 variable [Monoid A] [Star A] [Monoid B] [Star B]
 
+@[macro_inline]
 instance : FunLike (A →⋆* B) A B where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; simp_all
@@ -61,14 +63,14 @@ instance : MonoidHomClass (A →⋆* B) A B where
 instance : StarHomClass (A →⋆* B) A B where
   map_star f := f.map_star'
 
-/-- See Note [custom simps projection] -/
+/-- See {library_note}`custom simps projection` -/
 def Simps.coe (f : A →⋆* B) : A → B := f
 
 initialize_simps_projections StarMonoidHom (toFun → coe)
 
 /-- Construct a `StarMonoidHom` from a morphism in some type which preserves `1`, `*` and `star`. -/
 @[simps]
-def ofClass [FunLike F A B] [MonoidHomClass F A B] [StarHomClass F A B] (f : F) :
+protected def ofClass [FunLike F A B] [MonoidHomClass F A B] [StarHomClass F A B] (f : F) :
     A →⋆* B where
   toFun := f
   map_one' := map_one f
@@ -165,7 +167,7 @@ end StarMonoidHom
 
 /-! ### Star monoid equivalences -/
 
-/-- A *star monoid equivalence* is an equivalence preserving multiplication and the star
+/-- A _star monoid equivalence_ is an equivalence preserving multiplication and the star
 operation. -/
 structure StarMulEquiv (A B : Type*) [Mul A] [Mul B] [Star A] [Star B]
     extends A ≃* B where
@@ -185,6 +187,7 @@ section Basic
 variable [Mul A] [Mul B] [Mul C] [Mul D]
 variable [Star A] [Star B] [Star C] [Star D]
 
+@[macro_inline]
 instance : EquivLike (A ≃⋆* B) A B where
   coe e := e.toFun
   inv e := e.invFun
@@ -222,12 +225,12 @@ nonrec def symm (e : A ≃⋆* B) : B ≃⋆* A :=
   { e.symm with
     map_star' := fun b => by
       simpa only [EquivLike.apply_inv_apply, EquivLike.inv_apply_apply] using!
-        congr_arg (EquivLike.inv e) (map_star e (EquivLike.inv e b)).symm }
+        congr(EquivLike.inv e $((map_star e (EquivLike.inv e b)).symm)) }
 
-/-- See Note [custom simps projection] -/
+/-- See {library_note}`custom simps projection` -/
 def Simps.apply (e : A ≃⋆* B) : A → B := e
 
-/-- See Note [custom simps projection] -/
+/-- See {library_note}`custom simps projection` -/
 def Simps.symm_apply (e : A ≃⋆* B) : B → A :=
   e.symm
 
@@ -247,7 +250,7 @@ theorem coe_mk (e h₁) : ⇑(⟨e, h₁⟩ : A ≃⋆* B) = e := rfl
 
 /-- Construct a `StarMulEquiv` from an equivalence in some type which preserves `*` and `star`. -/
 @[simps]
-def ofClass [EquivLike F A B] [MulEquivClass F A B] [StarHomClass F A B] (f : F) :
+protected def ofClass [EquivLike F A B] [MulEquivClass F A B] [StarHomClass F A B] (f : F) :
     A ≃⋆* B where
   toFun := f
   invFun := EquivLike.inv f
@@ -334,10 +337,9 @@ def ofStarMonoidHom (f : A →⋆* B) (g : B →⋆* A) (h₁ : g.comp f = .id _
   map_star' := map_star f
 
 /-- Promote a bijective star monoid homomorphism to a star monoid equivalence. -/
-noncomputable def ofBijective (f : A →⋆* B) (hf : Function.Bijective f) : A ≃⋆* B :=
-  { MulEquiv.ofBijective f (hf : Function.Bijective (f : A → B)) with
-    toFun := f
-    map_star' := map_star f }
+noncomputable def ofBijective (f : A →⋆* B) (hf : Function.Bijective f) : A ≃⋆* B where
+  toMulEquiv := .ofBijective f hf
+  map_star' := map_star f
 
 @[simp]
 theorem coe_ofBijective {f : A →⋆* B} (hf : Function.Bijective f) :
@@ -347,6 +349,10 @@ theorem coe_ofBijective {f : A →⋆* B} (hf : Function.Bijective f) :
 theorem ofBijective_apply {f : A →⋆* B} (hf : Function.Bijective f) (a : A) :
     StarMulEquiv.ofBijective f hf a = f a :=
   rfl
+
+@[simp]
+lemma toMulEquiv_ofBijective {f : A →⋆* B} (hf : Function.Bijective f) :
+    (ofBijective f hf).toMulEquiv = .ofBijective f hf := rfl
 
 end Bijective
 

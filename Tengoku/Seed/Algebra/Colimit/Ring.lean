@@ -2,16 +2,16 @@
 Copyright (c) 2019 Kenny Lau, Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Chris Hughes, Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Colimit.DirectLimit
-public import Tengoku.Seed.Data.Finset.Order
 public import Tengoku.Seed.RingTheory.FreeCommRing
 public import Tengoku.Seed.RingTheory.Ideal.Maps
 public import Tengoku.Seed.RingTheory.Ideal.Quotient.Defs
-public import Tengoku.Seed.Tactic.SuppressCompilation
+
+import Tengoku.Seed.Tactic.SuppressCompilation
 
 /-!
 # Direct limit of rings, and fields
@@ -26,7 +26,6 @@ the disjoint union so as to make the operations (addition etc.) "computable".
 ## Main definition
 
 * `Ring.DirectLimit G f`
-
 -/
 
 @[expose] public section
@@ -75,22 +74,14 @@ nonrec def of (i) : G i →+* DirectLimit G f :=
 
 variable {G f}
 
-/--
-@isnad1 id=eq.0h5v.s13.ae61a7c82e7f from=seed src=0 shape=6a59c233 vocab=8251e707
--/
 theorem quotientMk_of (i x) : Ideal.Quotient.mk _ (.of ⟨i, x⟩) = of G f i x :=
   rfl
 
-/--
-@isnad1 id=eq.1h6v.s8.db921ee02438 from=seed src=0 shape=67c7ee79 vocab=912e275e
--/
 @[simp] theorem of_f {i j} (hij) (x) : of G f j (f i j hij x) = of G f i x :=
   Ideal.Quotient.eq.2 <| subset_span <| Or.inl ⟨i, j, hij, x, rfl⟩
 
 /-- Every element of the direct limit corresponds to some element in
-some component of the directed system.
-@isnad1 id=ex.0h4v.s7.6a10fc97b345 from=seed src=0 shape=097690b5 vocab=cd034d66
--/
+some component of the directed system. -/
 theorem exists_of [Nonempty ι] [IsDirectedOrder ι] (z : DirectLimit G f) :
     ∃ i x, of G f i x = z := by
   obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective z
@@ -105,9 +96,6 @@ open Polynomial
 
 variable {f' : ∀ i j, i ≤ j → G i →+* G j}
 
-/--
-@isnad1 id=ex.0h4v.s10.64d8454010a9 from=seed src=0 shape=709eac1f vocab=bc941dc2
--/
 nonrec theorem Polynomial.exists_of [Nonempty ι] [IsDirectedOrder ι]
     (q : Polynomial (DirectLimit G fun i j h ↦ f' i j h)) :
     ∃ i p, Polynomial.map (of G (fun i j h ↦ f' i j h) i) p = q :=
@@ -126,9 +114,6 @@ nonrec theorem Polynomial.exists_of [Nonempty ι] [IsDirectedOrder ι]
 
 end
 
-/--
-@isnad1 id=var.0h6v.s7.961a5d83eb50 from=seed src=0 shape=8f1218e8 vocab=cd034d66
--/
 @[elab_as_elim]
 theorem induction_on [Nonempty ι] [IsDirectedOrder ι] {C : DirectLimit G f → Prop}
     (z : DirectLimit G f) (ih : ∀ i x, C (of G f i x)) : C z :=
@@ -161,38 +146,23 @@ def lift (g : ∀ i, G i →+* P) (Hg : ∀ i j hij x, g j (f i j hij x) = g i x
 
 variable (g : ∀ i, G i →+* P) (Hg : ∀ i j hij x, g j (f i j hij x) = g i x)
 
-/--
-@isnad1 id=eq.1h7v.s9.96697032d8d2 from=seed src=0 shape=be38265f vocab=bdceab82
--/
 @[simp] theorem lift_of (i x) : lift G f P g Hg (of G f i x) = g i x :=
   FreeCommRing.lift_of _ _
 
-/--
-@isnad1 id=eq.1h6v.s8.930a3c2bf093 from=seed src=0 shape=fba01609 vocab=3b27dc15
--/
 @[ext]
 theorem hom_ext {g₁ g₂ : DirectLimit G f →+* P} (h : ∀ i, g₁.comp (of G f i) = g₂.comp (of G f i)) :
     g₁ = g₂ :=
   Ideal.Quotient.ringHom_ext <| FreeCommRing.hom_ext fun ⟨i, x⟩ => congr($(h i) x)
 
-/--
-@isnad1 id=eq.0h5v.s7.f87e0ab37678 from=seed src=0 shape=a4311fc0 vocab=a13e6fbd
--/
 @[simp]
 theorem lift_comp_of (F : DirectLimit G f →+* P) :
     lift G f _ (fun i ↦ F.comp <| of G f i) (fun i j hij x ↦ by simp) = F := by
   ext; simp
 
-/--
-@isnad1 id=eq.0h3v.s7.f39d1b465263 from=seed src=0 shape=7c92f2da vocab=9ffa4ca8
--/
 @[simp]
 theorem lift_of' : lift G f _ (of G f) (fun i j hij x ↦ by simp) = .id _ := by
   ext; simp
 
-/--
-@isnad1 id=injectiv.2h5v.s8.4e2edbe17d19 from=seed src=0 shape=a1966bc8 vocab=faddff17
--/
 lemma lift_injective [Nonempty ι] [IsDirectedOrder ι]
     (injective : ∀ i, Function.Injective <| g i) :
     Function.Injective (lift G f P g Hg) := by
@@ -216,24 +186,16 @@ def ringEquiv [Nonempty ι] : DirectLimit G (f' · · ·) ≃+* _root_.DirectLim
     (by ext; simp)
     (by ext; simp)
 
-/--
-@isnad1 id=eq.0h5v.s12.c72c17e671ae from=seed src=0 shape=6e1f50ab vocab=6cd58a61
--/
 @[simp]
 theorem ringEquiv_of [Nonempty ι] {i g} : ringEquiv G f' (of _ _ i g) = ⟦⟨i, g⟩⟧ := by
   simp [ringEquiv]
 
-/--
-@isnad1 id=eq.0h4v.s13.f7b132f6dabd from=seed src=0 shape=03c75c41 vocab=d2f2eb8f
--/
 @[simp]
 theorem ringEquiv_symm_mk [Nonempty ι] {g} : (ringEquiv G f').symm ⟦g⟧ = of _ _ g.1 g.2 := rfl
 
 variable {G f'}
 /-- A component that corresponds to zero in the direct limit is already zero in some
-bigger module in the directed system.
-@isnad1 id=ex.1h5v.s11.4bcef49d1af7 from=seed src=0 shape=70bcf9fd vocab=f7259cb7
--/
+bigger module in the directed system. -/
 theorem of.zero_exact {i x} (hix : of G (f' · · ·) i x = 0) :
     ∃ (j : _) (hij : i ≤ j), f' i j hij x = 0 := by
   have := Nonempty.intro i
@@ -245,9 +207,7 @@ end OfZeroExact
 variable (f' : ∀ i j, i ≤ j → G i →+* G j)
 
 /-- If the maps in the directed system are injective, then the canonical maps
-from the components to the direct limits are injective.
-@isnad1 id=injectiv.1h4v.s10.4f37d6bfb5e2 from=seed src=0 shape=85525498 vocab=3dc243be
--/
+from the components to the direct limits are injective. -/
 theorem of_injective [IsDirectedOrder ι] [DirectedSystem G fun i j h ↦ f' i j h]
     (hf : ∀ i j hij, Function.Injective (f' i j hij)) (i) :
     Function.Injective (of G (fun i j h ↦ f' i j h) i) :=
@@ -272,29 +232,20 @@ def map (g : (i : ι) → G i →+* G' i)
     (hg : ∀ i j h, (g j).comp (f i j h) = (f' i j h).comp (g i)) :
     DirectLimit G (fun _ _ h ↦ f _ _ h) →+* DirectLimit G' fun _ _ h ↦ f' _ _ h :=
   lift _ _ _ (fun i ↦ (of _ _ _).comp (g i)) fun i j h g ↦ by
-      have eq1 := DFunLike.congr_fun (hg i j h) g
+      have eq1 := congr($(hg i j h) g)
       simp only [RingHom.coe_comp, Function.comp_apply] at eq1 ⊢
       rw [eq1, of_f]
 
-/--
-@isnad1 id=eq.1h8v.s12.8c23ec1c5734 from=seed src=0 shape=98c64396 vocab=e8adabb6
--/
 @[simp] lemma map_apply_of (g : (i : ι) → G i →+* G' i)
     (hg : ∀ i j h, (g j).comp (f i j h) = (f' i j h).comp (g i))
     {i : ι} (x : G i) :
     map g hg (of G _ _ x) = of G' (fun _ _ h ↦ f' _ _ h) i (g i x) :=
-  lift_of _ _ _ _ _
+  lift_of ..
 
-/--
-@isnad1 id=eq.0h3v.s10.90b146fc486d from=seed src=0 shape=2c181158 vocab=cd6dd5f4
--/
 @[simp] lemma map_id :
     map (fun _ ↦ RingHom.id _) (fun _ _ _ ↦ rfl) = .id (DirectLimit G fun _ _ h ↦ f _ _ h) := by
   ext; simp
 
-/--
-@isnad1 id=eq.2h9v.s11.9954ebc5db3a from=seed src=0 shape=0c030271 vocab=b74ce083
--/
 lemma map_comp (g₁ : (i : ι) → G i →+* G' i) (g₂ : (i : ι) → G' i →+* G'' i)
     (hg₁ : ∀ i j h, (g₁ j).comp (f i j h) = (f' i j h).comp (g₁ i))
     (hg₂ : ∀ i j h, (g₂ j).comp (f' i j h) = (f'' i j h).comp (g₂ i)) :
@@ -305,41 +256,34 @@ lemma map_comp (g₁ : (i : ι) → G i →+* G' i) (g₂ : (i : ι) → G' i �
       DirectLimit G (fun _ _ h ↦ f _ _ h) →+* DirectLimit G'' fun _ _ h ↦ f'' _ _ h) := by
   ext; simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 /--
 Consider direct limits `lim G` and `lim G'` with direct system `f` and `f'` respectively, any
 family of equivalences `eᵢ : Gᵢ ≅ G'ᵢ` such that `e ∘ f = f' ∘ e` induces an equivalence
 `lim G ⟶ lim G'`.
 -/
 def congr (e : (i : ι) → G i ≃+* G' i)
-    (he : ∀ i j h, (e j).toRingHom.comp (f i j h) = (f' i j h).comp (e i)) :
+    (he : ∀ i j h, (e j : G j →+* G' j).comp (f i j h) = (f' i j h).comp (e i)) :
     DirectLimit G (fun _ _ h ↦ f _ _ h) ≃+* DirectLimit G' fun _ _ h ↦ f' _ _ h :=
   RingEquiv.ofRingHom
-    (map (e ·) he)
+    (map (fun i ↦ e i) he)
     (map (fun i ↦ (e i).symm) fun i j h ↦ DFunLike.ext _ _ fun x ↦ by
-      have eq1 := DFunLike.congr_fun (he i j h) ((e i).symm x)
-      simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply,
+      have eq1 := congr($(he i j h) ((e i).symm x))
+      simp only [RingHom.coe_comp, RingHom.coe_coe, Function.comp_apply,
         RingEquiv.apply_symm_apply] at eq1 ⊢
       simp [← eq1])
     (by simp [map_comp]) (by simp [map_comp])
 
-/--
-@isnad1 id=eq.1h8v.s13.f7a0604f96da from=seed src=0 shape=fc408bdc vocab=e15612a7
--/
 lemma congr_apply_of (e : (i : ι) → G i ≃+* G' i)
-    (he : ∀ i j h, (e j).toRingHom.comp (f i j h) = (f' i j h).comp (e i))
+    (he : ∀ i j h, (e j : G j →+* G' j).comp (f i j h) = (f' i j h).comp (e i))
     {i : ι} (g : G i) :
     congr e he (of G _ i g) = of G' (fun _ _ h ↦ f' _ _ h) i (e i g) :=
   map_apply_of _ he _
 
-/--
-@isnad1 id=eq.1h8v.s13.bd576418244e from=seed src=0 shape=2f20417a vocab=36d18e50
--/
 lemma congr_symm_apply_of (e : (i : ι) → G i ≃+* G' i)
-    (he : ∀ i j h, (e j).toRingHom.comp (f i j h) = (f' i j h).comp (e i))
+    (he : ∀ i j h, (e j : G j →+* G' j).comp (f i j h) = (f' i j h).comp (e i))
     {i : ι} (g : G' i) :
     (congr e he).symm (of G' _ i g) = of G (fun _ _ h ↦ f _ _ h) i ((e i).symm g) := by
-  simp only [congr, RingEquiv.ofRingHom_symm_apply, map_apply_of, RingHom.coe_coe]
+  simp [congr]
 
 end functorial
 
@@ -357,9 +301,6 @@ variable (f' : ∀ i j, i ≤ j → G i →+* G j)
 
 namespace DirectLimit
 
-/--
-@isnad1 id=nontrivi.0h3v.s8.ab6c1b3144ee from=seed src=0 shape=396ee5d2 vocab=11f116e7
--/
 instance nontrivial [DirectedSystem G (f' · · ·)] :
     Nontrivial (Ring.DirectLimit G (f' · · ·)) :=
   ⟨⟨0, 1,
@@ -370,9 +311,6 @@ instance nontrivial [DirectedSystem G (f' · · ·)] :
           rw [(f' i j hij).map_one] at hf
           exact one_ne_zero hf⟩⟩
 
-/--
-@isnad1 id=ex.1h4v.s8.756f85c98e4d from=seed src=0 shape=1063acd0 vocab=b77388fc
--/
 theorem exists_inv {p : Ring.DirectLimit G f} : p ≠ 0 → ∃ y, p * y = 1 :=
   Ring.DirectLimit.induction_on p fun i x H ↦
     ⟨Ring.DirectLimit.of G f i x⁻¹, by
@@ -382,26 +320,19 @@ theorem exists_inv {p : Ring.DirectLimit G f} : p ≠ 0 → ∃ y, p * y = 1 :=
 
 section
 
-
 open scoped Classical in
 /-- Noncomputable multiplicative inverse in a direct limit of fields. -/
 noncomputable def inv (p : Ring.DirectLimit G f) : Ring.DirectLimit G f :=
   if H : p = 0 then 0 else Classical.choose (DirectLimit.exists_inv G f H)
 
-/--
-@isnad1 id=eq.1h4v.s8.fa68878dfe89 from=seed src=0 shape=31fdeafd vocab=a93c5cf8
--/
 protected theorem mul_inv_cancel {p : Ring.DirectLimit G f} (hp : p ≠ 0) : p * inv G f p = 1 := by
   rw [inv, dite_eq_right hp, Classical.choose_spec (DirectLimit.exists_inv G f hp)]
 
-/--
-@isnad1 id=eq.1h4v.s8.6d07f3587f27 from=seed src=0 shape=7d04fa10 vocab=a93c5cf8
--/
 protected theorem inv_mul_cancel {p : Ring.DirectLimit G f} (hp : p ≠ 0) : inv G f p * p = 1 := by
   rw [_root_.mul_comm, DirectLimit.mul_inv_cancel G f hp]
 
 /-- Noncomputable field structure on the direct limit of fields.
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 protected noncomputable abbrev field [DirectedSystem G (f' · · ·)] :
     Field (Ring.DirectLimit G (f' · · ·)) where
   -- This used to include the parent CommRing and Nontrivial instances,

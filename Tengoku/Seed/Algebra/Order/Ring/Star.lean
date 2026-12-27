@@ -2,11 +2,10 @@
 Copyright (c) 2023 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Ring.Defs
 public import Tengoku.Seed.Algebra.Order.Star.Basic
 
 /-!
@@ -19,7 +18,7 @@ to be an ordered ring is that all nonnegative elements commute.  Consequently, i
 ring is spanned by it nonnegative elements (as is the case for C⋆-algebras) and it is also an
 ordered ring, then it is commutative.
 
-In this file we prove the converse: a *commutative* star-ordered ring is an ordered ring.
+In this file we prove the converse: a _commutative_ star-ordered ring is an ordered ring.
 -/
 
 public section

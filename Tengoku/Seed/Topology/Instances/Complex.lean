@@ -2,16 +2,16 @@
 Copyright (c) 2022 Xavier Roblot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xavier Roblot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Complex.Basic
 public import Tengoku.Seed.FieldTheory.IntermediateField.Basic
-public import Tengoku.Seed.LinearAlgebra.Complex.FiniteDimensional
-public import Tengoku.Seed.LinearAlgebra.FiniteDimensional.Lemmas
-public import Tengoku.Seed.Topology.Algebra.Field
-public import Tengoku.Seed.Topology.Algebra.UniformRing
+
+import Tengoku.Seed.LinearAlgebra.Complex.FiniteDimensional
+import Tengoku.Seed.LinearAlgebra.FiniteDimensional.Lemmas
+import Tengoku.Seed.Topology.Algebra.UniformRing
 
 /-!
 # Some results about the topology of ℂ
@@ -19,12 +19,11 @@ public import Tengoku.Seed.Topology.Algebra.UniformRing
 
 public section
 
-
 section ComplexSubfield
 
 open Complex Set
 
-open ComplexConjugate
+open scoped ComplexConjugate
 
 /-- The only closed subfields of `ℂ` are `ℝ` and `ℂ`. -/
 theorem Complex.subfield_eq_of_closed {K : Subfield ℂ} (hc : IsClosed (K : Set ℂ)) :
@@ -76,9 +75,9 @@ theorem Complex.uniformContinuous_ringHom_eq_id_or_conj (K : Subfield ℂ) {ψ :
         simpa only [RingHom.coe_comp] using! hψ.comp ((continuous_algebraMap ℝ ℂ).subtype_mk _)
       ext1 x
       rsuffices ⟨r, hr⟩ : ∃ r : ℝ, ofRealHom.rangeRestrictField r = j (ι x)
-      · have := RingHom.congr_fun (ringHom_eq_ofReal_of_continuous hψ₁) r
+      · have := congr($(ringHom_eq_ofReal_of_continuous hψ₁) r)
         rw [RingHom.comp_apply, RingHom.comp_apply, hr, RingEquiv.toRingHom_eq_coe] at this
-        convert! this using 1
+        convert this using 1
         · exact (IsDenseInducing.extend_eq di hc.continuous _).symm
         · rw [← ofRealHom.coe_rangeRestrictField, hr]
           rfl
@@ -96,16 +95,16 @@ theorem Complex.uniformContinuous_ringHom_eq_id_or_conj (K : Subfield ℂ) {ψ :
       rcases ringHom_eq_id_or_conj_of_continuous hψ₁ with h | h
       · left
         ext1 z
-        convert! RingHom.congr_fun h z using 1
+        convert! congr($h z) using 1
         exact (IsDenseInducing.extend_eq di hc.continuous z).symm
       · right
         ext1 z
-        convert! RingHom.congr_fun h z using 1
+        convert! congr($h z) using 1
         exact (IsDenseInducing.extend_eq di hc.continuous z).symm
   · let j : { x // x ∈ closure (id '' K) } → (K.topologicalClosure : Set ℂ) :=
       fun x =>
       ⟨x, by
-        convert! x.prop
+        convert x.prop
         simp only [id, Set.image_id']
         rfl ⟩
     convert!
@@ -114,7 +113,7 @@ theorem Complex.uniformContinuous_ringHom_eq_id_or_conj (K : Subfield ℂ) {ψ :
     rintro ⟨y, hy⟩
     use
       ⟨y, by
-        convert! hy
+        convert hy
         simp only [id, Set.image_id']
         rfl ⟩
 

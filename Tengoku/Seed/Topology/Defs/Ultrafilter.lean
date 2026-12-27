@@ -2,13 +2,11 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Lattice
 public import Tengoku.Seed.Order.Filter.Ultrafilter.Defs
-public import Tengoku.Seed.Topology.Defs.Basic
 public import Tengoku.Seed.Topology.Defs.Filter
 
 /-!
@@ -17,7 +15,6 @@ public import Tengoku.Seed.Topology.Defs.Filter
 * `Ultrafilter.lim f`: a limit of an ultrafilter `f`,
   defined as the limit of `(f : Filter X)`
   with a proof of `Nonempty X` deduced from existence of an ultrafilter on `X`.
-
 -/
 
 @[expose] public section

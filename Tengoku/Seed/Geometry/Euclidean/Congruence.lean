@@ -2,15 +2,12 @@
 Copyright (c) 2023 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid, Chu Zheng
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.MetricSpace.Congruence
-public import Tengoku.Seed.Analysis.InnerProductSpace.Basic
-public import Tengoku.Seed.Analysis.Normed.Group.AddTorsor
-public import Tengoku.Seed.Geometry.Euclidean.Angle.Unoriented.Affine
 public import Tengoku.Seed.Geometry.Euclidean.Triangle
+public import Tengoku.Seed.Topology.MetricSpace.Congruence
 
 /-!
 # Triangle congruence
@@ -29,8 +26,7 @@ then reduces to ASA.
 
 ## References
 
-* https://en.wikipedia.org/wiki/Congruence_(geometry)
-
+* {url}`https://en.wikipedia.org/wiki/Congruence_(geometry)`
 -/
 
 public section

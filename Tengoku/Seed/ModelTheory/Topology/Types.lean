@@ -2,17 +2,15 @@
 Copyright (c) 2025 Jonas van der Schaaf. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jonas van der Schaaf, Anish Rajeev
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
 public import Tengoku.Seed.ModelTheory.Types
-public import Tengoku.Seed.Topology.Bases
-public import Tengoku.Seed.Topology.Connected.TotallyDisconnected
-public import Tengoku.Seed.Topology.Compactness.Compact
-public import Tengoku.Seed.Topology.Connected.Separation
 public import Tengoku.Seed.Topology.Baire.LocallyCompactRegular
+
+import Tengoku.Seed.Topology.Connected.Separation
 
 /-!
 # Topology on the space of complete types
@@ -91,11 +89,11 @@ instance : CompactSpace (T.CompleteType α) := by
       simp only [mem_ofPred_eq, typesWith_not]
       exact Ultrafilter.mem_or_compl_mem F (T.typesWith φ)
   · refine ⟨mem_univ _, ?_⟩
-    · rw [nhds_generateFrom]
-      apply le_iInf₂
-      rintro _ ⟨hφ, φ, rfl⟩
-      rw [Filter.le_principal_iff]
-      exact hφ
+    rw [nhds_generateFrom]
+    apply le_iInf₂
+    rintro _ ⟨hφ, φ, rfl⟩
+    rw [Filter.le_principal_iff]
+    exact hφ
 
 instance : BaireSpace (T.CompleteType α) := BaireSpace.of_t2Space_locallyCompactSpace
 

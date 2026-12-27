@@ -2,16 +2,16 @@
 Copyright (c) 2021 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.ConditionallyCompleteLattice.Indexed
 public import Tengoku.Seed.Order.Interval.Finset.Nat
 public import Tengoku.Seed.Order.SuccPred.Basic
-import Tengoku.Seed.Data.Finset.Max
 
+import Tengoku.Seed.Data.Finset.Max
 import Tengoku.Seed.Data.Fintype.Order
+import Tengoku.Seed.Order.ConditionallyCompleteLattice.Indexed
 
 /-!
 # The monotone sequence of partial supremums of a sequence
@@ -30,13 +30,13 @@ and `partialSups_eq_sup'_range`.
 We show this construction gives a Galois insertion between functions `ι → α` and monotone functions
 `ι →o α`, see `partialSups.gi`.
 
-## Notes
+## Implementation notes
 
 One might dispute whether this sequence should start at `f 0` or `⊥`. We choose the former because:
+
 * Starting at `⊥` requires... having a bottom element.
 * `fun f i ↦ (Finset.Iio i).sup f` is already effectively the sequence starting at `⊥`.
 * If we started at `⊥` we wouldn't have the Galois insertion. See `partialSups.gi`.
-
 -/
 
 @[expose] public section
@@ -99,7 +99,7 @@ lemma upperBounds_range_partialSups (f : ι → α) :
 @[simp]
 theorem bddAbove_range_partialSups {f : ι → α} :
     BddAbove (Set.range (partialSups f)) ↔ BddAbove (Set.range f) :=
-  .of_eq <| congr_arg Set.Nonempty <| upperBounds_range_partialSups f
+  .of_eq congr($(upperBounds_range_partialSups f).Nonempty)
 
 theorem Monotone.partialSups_eq {f : ι → α} (hf : Monotone f) :
     partialSups f = f :=
@@ -118,10 +118,10 @@ lemma partialSups_monotone (f : ι → α) :
 def partialSups.gi :
     GaloisInsertion (partialSups : (ι → α) → ι →o α) (↑) where
   choice f h :=
-    ⟨f, by convert! (partialSups f).monotone using 1; exact (le_partialSups f).antisymm h⟩
+    ⟨f, by convert (partialSups f).monotone using 1; exact (le_partialSups f).antisymm h⟩
   gc f g := by
     refine ⟨(le_partialSups f).trans, fun h ↦ ?_⟩
-    convert! partialSups_mono h
+    convert partialSups_mono h
     exact OrderHom.ext _ _ g.monotone.partialSups_eq.symm
   le_l_u f := le_partialSups f
   choice_eq f h := OrderHom.ext _ _ ((le_partialSups f).antisymm h)

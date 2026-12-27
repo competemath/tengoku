@@ -2,11 +2,10 @@
 Copyright (c) 2024 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.CompleteLatticeIntervals
 public import Tengoku.Seed.Order.CompactlyGenerated.Basic
 
 /-!
@@ -21,14 +20,12 @@ namespace Set.Iic
 
 theorem isCompactElement {a : α} {b : Iic a} (h : IsCompactElement (b : α)) :
     IsCompactElement b := by
-  simp only [CompleteLattice.isCompactElement_iff_exists_le_iSup_of_le_iSup,
-    Finset.sup_eq_iSup] at h ⊢
+  simp only [isCompactElement_iff_exists_le_iSup_of_le_iSup, Finset.sup_eq_iSup] at h ⊢
   intro ι s hb
   replace hb : (b : α) ≤ iSup ((↑) ∘ s) := le_trans hb <| (coe_iSup s) ▸ le_refl _
   obtain ⟨t, ht⟩ := h ι ((↑) ∘ s) hb
   exact ⟨t, (by simpa using ht : (b : α) ≤ _)⟩
 
-set_option backward.isDefEq.respectTransparency false in
 instance instIsCompactlyGenerated [IsCompactlyGenerated α] {a : α} :
     IsCompactlyGenerated (Iic a) := by
   refine ⟨fun ⟨x, (hx : x ≤ a)⟩ ↦ ?_⟩
@@ -38,7 +35,7 @@ instance instIsCompactlyGenerated [IsCompactlyGenerated α] {a : α} :
   refine ⟨range f, ?_, ?_⟩
   · rintro - ⟨⟨y, hy⟩, hy', rfl⟩
     exact isCompactElement (hs _ hy)
-  · rw [Subtype.ext_iff]
+  · rw [isLUB_iff_sSup_eq, Subtype.ext_iff]
     change sSup (((↑) : Iic a → α) '' (range f)) = sSup s
     congr
     ext b

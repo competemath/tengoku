@@ -2,22 +2,21 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Localization.Finiteness
-public import Tengoku.Seed.RingTheory.Localization.Away.AdjoinRoot
-public import Tengoku.Seed.RingTheory.Finiteness.FinitePresentationLocal
 public import Tengoku.Seed.RingTheory.FiniteStability
 public import Tengoku.Seed.RingTheory.LocalProperties.Basic
 
-/-!
+import Tengoku.Seed.RingTheory.Finiteness.FinitePresentationLocal
+import Tengoku.Seed.RingTheory.Localization.Away.AdjoinRoot
+import Tengoku.Seed.RingTheory.Localization.Finiteness
 
+/-!
 # The meta properties of finitely-presented ring homomorphisms.
 
 The main result is `RingHom.finitePresentation_isLocal`.
-
 -/
 
 public section

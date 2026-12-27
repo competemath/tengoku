@@ -2,21 +2,19 @@
 Copyright (c) 2024 Calle Sönne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne, Paul Lezeau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.FiberedCategory.HomLift
-public import Tengoku.Seed.CategoryTheory.Functor.Const
 
 /-!
-
 # Fibers of functors
 
 In this file we define, for a functor `p : 𝒳 ⥤ 𝒴`, the fiber categories `Fiber p S` for every
 `S : 𝒮` as follows
-- An object in `Fiber p S` is a pair `(a, ha)` where `a : 𝒳` and `ha : p.obj a = S`.
-- A morphism in `Fiber p S` is a morphism `φ : a ⟶ b` in 𝒳 such that `p.map φ = 𝟙 S`.
+* An object in `Fiber p S` is a pair `(a, ha)` where `a : 𝒳` and `ha : p.obj a = S`.
+* A morphism in `Fiber p S` is a morphism `φ : a ⟶ b` in 𝒳 such that `p.map φ = 𝟙 S`.
 
 For any category `C` equipped with a functor `F : C ⥤ 𝒳` such that `F ⋙ p` is constant at `S`,
 we define a functor `inducedFunctor : C ⥤ Fiber p S` that `F` factors through.
@@ -43,16 +41,16 @@ variable {p : 𝒳 ⥤ 𝒮} {S : 𝒮}
 
 /-- `Fiber p S` has the structure of a category with morphisms being those lying over `𝟙 S`. -/
 instance fiberCategory : Category (Fiber p S) where
-  Hom a b := {φ : a.1 ⟶ b.1 // IsHomLift p (𝟙 S) φ}
-  id a := ⟨𝟙 a.1, IsHomLift.id a.2⟩
-  comp φ ψ := ⟨φ.val ≫ ψ.val, by have := φ.2; have := ψ.2; infer_instance⟩
+  Hom a b := {φ : a.val ⟶ b.val // IsHomLift p (𝟙 S) φ}
+  id a := ⟨𝟙 a.val, IsHomLift.id a.property⟩
+  comp φ ψ := ⟨φ.val ≫ ψ.val, by have := φ.property; have := ψ.property; infer_instance⟩
 
 /-- The functor including `Fiber p S` into `𝒳`. -/
 def fiberInclusion : Fiber p S ⥤ 𝒳 where
-  obj a := a.1
-  map φ := φ.1
+  obj a := a.val
+  map φ := φ.val
 
-instance {a b : Fiber p S} (φ : a ⟶ b) : IsHomLift p (𝟙 S) (fiberInclusion.map φ) := φ.2
+instance {a b : Fiber p S} (φ : a ⟶ b) : IsHomLift p (𝟙 S) (fiberInclusion.map φ) := φ.property
 
 @[ext]
 lemma hom_ext {a b : Fiber p S} {φ ψ : a ⟶ b}
@@ -65,16 +63,15 @@ lemma fiberInclusion_obj_inj : (fiberInclusion : Fiber p S ⥤ _).obj.Injective 
   fun _ _ f ↦ Subtype.val_inj.1 f
 
 set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- For fixed `S : 𝒮` this is the natural isomorphism between `fiberInclusion ⋙ p` and the constant
 function valued at `S`. -/
 @[simps!]
 def fiberInclusionCompIsoConst : fiberInclusion ⋙ p ≅ (const (Fiber p S)).obj S :=
-  NatIso.ofComponents (fun X ↦ eqToIso X.2)
+  NatIso.ofComponents (fun X ↦ eqToIso X.property)
     (fun φ ↦ by simp [IsHomLift.fac' p (𝟙 S) (fiberInclusion.map φ)])
 
 lemma fiberInclusion_comp_eq_const : fiberInclusion ⋙ p = (const (Fiber p S)).obj S :=
-  Functor.ext_of_iso fiberInclusionCompIsoConst (fun x ↦ x.2)
+  Functor.ext_of_iso fiberInclusionCompIsoConst (fun x ↦ x.property)
 
 /-- The object of the fiber over `S` corresponding to a `a : 𝒳` such that `p(a) = S`. -/
 def mk {p : 𝒳 ⥤ 𝒮} {S : 𝒮} {a : 𝒳} (ha : p.obj a = S) : Fiber p S := ⟨a, ha⟩
@@ -110,7 +107,6 @@ section
 variable {p : 𝒳 ⥤ 𝒮} {S : 𝒮} {C : Type u₃} [Category.{v₃} C] {F : C ⥤ 𝒳}
   (hF : F ⋙ p = (const C).obj S)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given a functor `F : C ⥤ 𝒳` such that `F ⋙ p` is constant at some `S : 𝒮`, then
 we get an induced functor `C ⥤ Fiber p S` that `F` factors through. -/
 def inducedFunctor : C ⥤ Fiber p S where

@@ -2,12 +2,11 @@
 Copyright (c) 2021 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Matrix.NonsingularInverse
-public import Tengoku.Seed.LinearAlgebra.Matrix.Symmetric
 
 /-!
 # Integer powers of square matrices
@@ -15,7 +14,7 @@ public import Tengoku.Seed.LinearAlgebra.Matrix.Symmetric
 In this file, we define integer power of matrices, relying on
 the nonsingular inverse definition for negative powers.
 
-## Implementation details
+## Implementation notes
 
 The main definition is a direct recursive call on the integer inductive type,
 as provided by the `DivInvMonoid.Pow` default implementation.
@@ -27,7 +26,6 @@ matrix inverse, matrix powers
 -/
 
 public section
-
 
 open Matrix
 
@@ -238,7 +236,6 @@ theorem zpow_mul (A : M) (h : IsUnit A.det) : ∀ m n : ℤ, A ^ (m * n) = (A ^ 
 
 theorem zpow_mul' (A : M) (h : IsUnit A.det) (m n : ℤ) : A ^ (m * n) = (A ^ n) ^ m := by
   rw [mul_comm, zpow_mul _ h]
-
 
 @[simp, norm_cast]
 theorem coe_units_zpow (u : Mˣ) : ∀ n : ℤ, ((u ^ n : Mˣ) : M) = (u : M) ^ n

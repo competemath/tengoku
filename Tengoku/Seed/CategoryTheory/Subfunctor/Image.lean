@@ -2,13 +2,12 @@
 Copyright (c) 2022 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang, Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Subfunctor.Basic
 public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Colimits
+public import Tengoku.Seed.CategoryTheory.Subfunctor.Basic
 
 /-!
 # The image of a subfunctor
@@ -17,7 +16,6 @@ Given a morphism of type-valued functors `p : F' ⟶ F`, we define its range
 `Subfunctor.range p`. More generally, if `G' : Subfunctor F'`, we
 define `G'.image p : Subfunctor F` as the image of `G'` by `f`, and
 if `G : Subfunctor F`, we define its preimage `G.preimage f : Subfunctor F'`.
-
 -/
 
 @[expose] public section
@@ -43,7 +41,6 @@ def range (p : F' ⟶ F) : Subfunctor F where
 variable (F) in
 lemma range_id : range (𝟙 F) = ⊤ := by aesop
 
-set_option backward.defeqAttrib.useBackward true in
 @[simp]
 lemma range_ι (G : Subfunctor F) : range G.ι = G := by aesop
 
@@ -53,7 +50,6 @@ section lift
 
 variable (f : F' ⟶ F) {G : Subfunctor F} (hf : range f ≤ G)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If the image of a morphism falls in a subfunctor, then the morphism factors through it. -/
 @[simps! app]
 def lift : F' ⟶ G.toFunctor where
@@ -80,7 +76,6 @@ def toRange :
 @[reassoc (attr := simp)]
 lemma toRange_ι : toRange p ≫ (range p).ι = p := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 lemma toRange_app_val {i : C} (x : F'.obj i) :
     ((toRange p).app i x).val = p.app i x := by
   simp [toRange]

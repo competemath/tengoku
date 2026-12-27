@@ -2,11 +2,10 @@
 Copyright (c) 2026 Robert Hawkins. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Hawkins
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Quotient.Basic
 public import Tengoku.Seed.LinearAlgebra.TensorProduct.RightExactness
 public import Tengoku.Seed.RingTheory.Coalgebra.CoassocSimps
 public import Tengoku.Seed.RingTheory.Coalgebra.Hom
@@ -34,7 +33,7 @@ section CoalgebraStruct
 
 variable [CoalgebraStruct R C]
 
-/-- An `R`-submodule `I` of an `R`-coalgebra `C` is a *coideal* if the counit vanishes on
+/-- An `R`-submodule `I` of an `R`-coalgebra `C` is a _coideal_ if the counit vanishes on
 `I` and the comultiplication descends through the module quotient `C ⧸ I`. -/
 @[mk_iff]
 class Submodule.IsCoideal (I : Submodule R C) : Prop where

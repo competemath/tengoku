@@ -2,7 +2,7 @@
 Copyright (c) 2022 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -44,9 +44,7 @@ support finitely-supported functions, as in `Finset.finsuppAntidiag` from
 
 @[expose] public section
 
-
 /-! ### Lists -/
-
 
 namespace List.Nat
 
@@ -120,7 +118,7 @@ theorem antidiagonalTuple_zero_right : ∀ k, antidiagonalTuple k 0 = [0]
   | k + 1 => by
     rw [antidiagonalTuple, antidiagonal_zero, List.flatMap_singleton,
       antidiagonalTuple_zero_right k, List.map_singleton]
-    exact congr_arg (fun x => [x]) Matrix.cons_zero_zero
+    congrm [$Matrix.cons_zero_zero]
 
 @[simp]
 theorem antidiagonalTuple_one (n : ℕ) : antidiagonalTuple 1 n = [![n]] := by
@@ -163,7 +161,6 @@ end List.Nat
 
 /-! ### Multisets -/
 
-
 namespace Multiset.Nat
 
 /-- `Multiset.Nat.antidiagonalTuple k n` is a multiset of `k`-tuples summing to `n` -/
@@ -200,7 +197,6 @@ end Multiset.Nat
 
 /-! ### Finsets -/
 
-
 namespace Finset.Nat
 
 /-- `Finset.Nat.antidiagonalTuple k n` is a finset of `k`-tuples summing to `n` -/
@@ -232,10 +228,12 @@ theorem antidiagonalTuple_two (n : ℕ) :
 
 section EquivProd
 
-/-- The disjoint union of antidiagonal tuples `Σ n, antidiagonalTuple k n` is equivalent to the
+/--
+The disjoint union of antidiagonal tuples `Σ n, antidiagonalTuple k n` is equivalent to the
 `k`-tuple `Fin k → ℕ`. This is such an equivalence, obtained by mapping `(n, x)` to `x`.
 
-This is the tuple version of `Finset..HasAntidiagonal.sigmaAntidiagonalEquivProd`. -/
+This is the tuple version of `Finset..HasAntidiagonal.sigmaAntidiagonalEquivProd`.
+-/
 @[simps]
 def sigmaAntidiagonalTupleEquivTuple (k : ℕ) : (Σ n, antidiagonalTuple k n) ≃ (Fin k → ℕ) where
   toFun x := x.2

@@ -2,12 +2,10 @@
 Copyright (c) 2023 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.AlgebraMap
-public import Tengoku.Seed.Algebra.MvPolynomial.Eval
 public import Tengoku.Seed.Analysis.Analytic.Constructions
 public import Tengoku.Seed.Topology.Algebra.Module.FiniteDimension
 
@@ -79,7 +77,7 @@ theorem AnalyticOnNhd.eval_continuousLinearMap' (f : σ → E →L[𝕜] B) (p :
     AnalyticOnNhd 𝕜 (fun x ↦ eval (f · x) p) Set.univ :=
   fun x _ ↦ .aeval_mvPolynomial (fun i ↦ (f i).analyticAt x) p
 
-variable [CompleteSpace 𝕜] [T2Space E] [FiniteDimensional 𝕜 E]
+variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 E]
 
 theorem AnalyticOnNhd.eval_linearMap (f : E →ₗ[𝕜] σ → B) (p : MvPolynomial σ B) :
     AnalyticOnNhd 𝕜 (fun x ↦ eval (f x) p) Set.univ :=

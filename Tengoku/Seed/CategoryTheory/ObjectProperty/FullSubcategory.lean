@@ -2,7 +2,7 @@
 Copyright (c) 2017 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Reid Barton, Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ public import Tengoku.Seed.CategoryTheory.ObjectProperty.Basic
 Given a category `C` and `P : ObjectProperty C`, we define
 a category structure on the type `P.FullSubcategory`
 of objects in `C` satisfying `P`.
-
 -/
 
 @[expose] public section
@@ -68,7 +67,7 @@ theorem ι_obj {X} : P.ι.obj X = X.obj :=
 theorem ι_map {X Y} {f : X ⟶ Y} : P.ι.map f = f.hom :=
   rfl
 
-lemma prop_ι_obj (X) : P (P.ι.obj X) := X.2
+lemma prop_ι_obj (X) : P (P.ι.obj X) := X.property
 
 @[simp]
 lemma FullSubcategory.id_hom (X : P.FullSubcategory) :
@@ -132,7 +131,7 @@ variable {P' : ObjectProperty C}
 an induced functor `P.FullSubcategory ⥤ P'.FullSubcategory`. -/
 @[simps, implicit_reducible]
 def ιOfLE (h : P ≤ P') : P.FullSubcategory ⥤ P'.FullSubcategory where
-  obj X := ⟨X.1, h _ X.2⟩
+  obj X := ⟨X.obj, h _ X.property⟩
   map f := homMk f.hom
 
 /-- If `h : P ≤ P'`, then `ιOfLE h` is fully faithful. -/

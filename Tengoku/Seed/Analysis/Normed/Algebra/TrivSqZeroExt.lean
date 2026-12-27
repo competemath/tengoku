@@ -2,7 +2,7 @@
 Copyright (c) 2023 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,8 +15,8 @@ public import Tengoku.Seed.Topology.Instances.TrivSqZeroExt
 
 This file contains results about `NormedSpace.exp` for `TrivSqZeroExt`.
 
-It also contains a definition of the $ℓ^1$ norm,
-which defines $\|r + m\| \coloneqq \|r\| + \|m\|$.
+It also contains a definition of the $`ℓ^1` norm,
+which defines $`\|r + m\| \coloneqq \|r\| + \|m\|`.
 This is not a particularly canonical choice of definition,
 but it is sufficient to provide a `NormedAlgebra` instance,
 and thus enables `NormedSpace.exp_add_of_commute` to be used on `TrivSqZeroExt`.
@@ -29,7 +29,7 @@ we could keep the collection of instances behind an `open scoped`.
 * `TrivSqZeroExt.snd_exp`
 * `TrivSqZeroExt.exp_inl`
 * `TrivSqZeroExt.exp_inr`
-* The $ℓ^1$ norm on `TrivSqZeroExt`:
+* The $`ℓ^1` norm on `TrivSqZeroExt`:
   * `TrivSqZeroExt.instL1SeminormedAddCommGroup`
   * `TrivSqZeroExt.instL1SeminormedRing`
   * `TrivSqZeroExt.instL1SeminormedCommRing`
@@ -46,12 +46,10 @@ we could keep the collection of instances behind an `open scoped`.
   we should expect
   `(exp x).snd = ∫ t in 0..1, exp (t • x.fst) • op (exp ((1 - t) • x.fst)) • x.snd`
   ([Physics.SE](https://physics.stackexchange.com/a/41671/185147), and
-  https://link.springer.com/chapter/10.1007/978-3-540-44953-9_2).
-
+  {url}`https://link.springer.com/chapter/10.1007/978-3-540-44953-9_2`).
 -/
 
 public section
-
 
 variable (𝕜 : Type*) {S R M : Type*}
 
@@ -70,9 +68,6 @@ variable [Field 𝕜] [Ring R] [AddCommGroup M]
   [TopologicalSpace R] [TopologicalSpace M]
   [IsTopologicalRing R] [IsTopologicalAddGroup M] [ContinuousSMul R M] [ContinuousSMul Rᵐᵒᵖ M]
 
-/--
-@isnad1 id=eq.0h5v.s10.ed33e548d0d2 from=seed src=0 shape=8f9eb0e1 vocab=0c704bb5
--/
 @[simp] theorem fst_expSeries (x : tsze R M) (n : ℕ) :
     fst (expSeries 𝕜 (tsze R M) n fun _ => x) = expSeries 𝕜 R n fun _ => x.fst := by
   simp [expSeries_apply_eq]
@@ -86,9 +81,6 @@ variable [Field 𝕜] [CharZero 𝕜] [Ring R] [AddCommGroup M]
   [TopologicalSpace R] [TopologicalSpace M]
   [IsTopologicalRing R] [IsTopologicalAddGroup M] [ContinuousSMul R M] [ContinuousSMul Rᵐᵒᵖ M]
 
-/--
-@isnad1 id=eq.1h5v.s10.1a4caafdd6fb from=seed src=0 shape=8bae1c29 vocab=94726b37
--/
 theorem snd_expSeries_of_smul_comm
     (x : tsze R M) (hx : MulOpposite.op x.fst • x.snd = x.fst • x.snd) (n : ℕ) :
     snd (expSeries 𝕜 (tsze R M) (n + 1) fun _ => x) = (expSeries 𝕜 R n fun _ => x.fst) • x.snd := by
@@ -98,9 +90,7 @@ theorem snd_expSeries_of_smul_comm
     inv_mul_cancel_right₀ ((Nat.cast_ne_zero (R := 𝕜)).mpr <| Nat.succ_ne_zero n)]
 
 /-- If `NormedSpace.exp R x.fst` converges to `e`
-then `(NormedSpace.exp R x).snd` converges to `e • x.snd`.
-@isnad1 id=hassum.2h5v.s10.c746fd23d97b from=seed src=0 shape=b49dcf44 vocab=d7e935ba
--/
+then `(NormedSpace.exp R x).snd` converges to `e • x.snd`. -/
 theorem hasSum_snd_expSeries_of_smul_comm (x : tsze R M)
     (hx : MulOpposite.op x.fst • x.snd = x.fst • x.snd) {e : R}
     (h : HasSum (fun n => expSeries 𝕜 R n fun _ => x.fst) e) :
@@ -113,9 +103,7 @@ theorem hasSum_snd_expSeries_of_smul_comm (x : tsze R M)
   exact h.smul_const _
 
 /-- If `NormedSpace.exp R x.fst` converges to `e`
-then `NormedSpace.exp R x` converges to `inl e + inr (e • x.snd)`.
-@isnad1 id=hassum.2h5v.s10.16d1ba1ff82c from=seed src=0 shape=44356819 vocab=61452f85
--/
+then `NormedSpace.exp R x` converges to `inl e + inr (e • x.snd)`. -/
 theorem hasSum_expSeries_of_smul_comm
     (x : tsze R M) (hx : MulOpposite.op x.fst • x.snd = x.fst • x.snd)
     {e : R} (h : HasSum (fun n => expSeries 𝕜 R n fun _ => x.fst) e) :
@@ -123,14 +111,11 @@ theorem hasSum_expSeries_of_smul_comm
   have : HasSum (fun n => fst (expSeries 𝕜 (tsze R M) n fun _ => x)) e := by
     simpa [fst_expSeries] using h
   simpa only [inl_fst_add_inr_snd_eq] using
-    (hasSum_inl _ <| this).add (hasSum_inr _ <| hasSum_snd_expSeries_of_smul_comm 𝕜 x hx h)
+    (hasSum_inl _ this).add (hasSum_inr _ <| hasSum_snd_expSeries_of_smul_comm 𝕜 x hx h)
 
 variable [Algebra ℚ R] [Module ℚ M]
 variable [T2Space R] [T2Space M]
 
-/--
-@isnad1 id=eq.1h3v.s9.33aa1ee3b147 from=seed src=0 shape=417a8190 vocab=10533538
--/
 theorem exp_def_of_smul_comm (x : tsze R M) (hx : MulOpposite.op x.fst • x.snd = x.fst • x.snd) :
     exp x = inl (exp x.fst) + inr (exp x.fst • x.snd) := by
   simp_rw [exp_eq_expSeries_sum ℚ, FormalMultilinearSeries.sum]
@@ -143,17 +128,11 @@ theorem exp_def_of_smul_comm (x : tsze R M) (hx : MulOpposite.op x.fst • x.snd
     refine mt ?_ h
     exact (Summable.map · (TrivSqZeroExt.fstHom ℚ R M).toLinearMap continuous_fst)
 
-/--
-@isnad1 id=eq.0h3v.s8.b67f6f889c7b from=seed src=0 shape=6aa49181 vocab=a99b3636
--/
 @[simp]
 theorem exp_inl (x : R) : exp (inl x : tsze R M) = inl (exp x) := by
   rw [exp_def_of_smul_comm, snd_inl, fst_inl, smul_zero, inr_zero, add_zero]
   rw [snd_inl, fst_inl, smul_zero, smul_zero]
 
-/--
-@isnad1 id=eq.0h3v.s8.aa3067a9ddd4 from=seed src=0 shape=51e02e5e vocab=fbef4203
--/
 @[simp]
 theorem exp_inr (m : M) : exp (inr m : tsze R M) = 1 + inr m := by
   rw [exp_def_of_smul_comm, snd_inr, fst_inr, exp_zero, one_smul, inl_one]
@@ -165,26 +144,17 @@ section CommRing
 variable [CommRing R] [AddCommGroup M] [Algebra ℚ R] [Module ℚ M] [Module R M] [Module Rᵐᵒᵖ M]
   [IsCentralScalar R M]
   [TopologicalSpace R] [TopologicalSpace M]
-  [IsTopologicalRing R] [IsTopologicalAddGroup M] [ContinuousSMul R M] [ContinuousSMul Rᵐᵒᵖ M]
+  [IsTopologicalRing R] [IsTopologicalAddGroup M] [ContinuousSMul R M]
 
 variable [T2Space R] [T2Space M]
 
-/--
-@isnad1 id=eq.0h3v.s9.802b423c0cdc from=seed src=0 shape=f8640c32 vocab=1d24cbb1
--/
 theorem exp_def (x : tsze R M) : exp x = inl (exp x.fst) + inr (exp x.fst • x.snd) :=
   exp_def_of_smul_comm x (op_smul_eq_smul _ _)
 
-/--
-@isnad1 id=eq.0h3v.s8.a1f9e2f27c2e from=seed src=0 shape=d3d49af8 vocab=9fc6568f
--/
 @[simp]
 theorem fst_exp (x : tsze R M) : fst (exp x) = exp x.fst := by
   rw [exp_def, fst_add, fst_inl, fst_inr, add_zero]
 
-/--
-@isnad1 id=eq.0h3v.s8.51f425b7fae0 from=seed src=0 shape=db0fe394 vocab=23142d3b
--/
 @[simp]
 theorem snd_exp (x : tsze R M) : snd (exp x) = exp x.fst • x.snd := by
   rw [exp_def, snd_add, snd_inl, snd_inr, zero_add]
@@ -202,7 +172,7 @@ variable [Field R] [AddCommGroup M]
   [Algebra ℚ R] [Module ℚ M] [Module R M] [Module Rᵐᵒᵖ M]
   [IsCentralScalar R M]
   [TopologicalSpace R] [TopologicalSpace M]
-  [IsTopologicalRing R] [IsTopologicalAddGroup M] [ContinuousSMul R M] [ContinuousSMul Rᵐᵒᵖ M]
+  [IsTopologicalRing R] [IsTopologicalAddGroup M] [ContinuousSMul R M]
 
 variable [T2Space R] [T2Space M]
 
@@ -218,7 +188,7 @@ end Field
 end Topology
 
 /-!
-### The $ℓ^1$ norm on the trivial square zero extension
+## The $`ℓ^1` norm on the trivial square zero extension
 -/
 
 noncomputable section Seminormed
@@ -238,39 +208,27 @@ example :
     PseudoMetricSpace.toUniformSpace := rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h3v.s5.73d6d7a284f6 from=seed src=0 shape=8d734ae9 vocab=8dfc44d4
--/
 theorem norm_def (x : tsze R M) : ‖x‖ = ‖fst x‖ + ‖snd x‖ := by
   erw [WithLp.norm_seminormedAddCommGroupToProd]
-  rw [WithLp.prod_norm_eq_add (by norm_num)]
+  rw [WithLp.prod_norm_eq_add (by simp)]
   simp only [WithLp.toLp_fst, ENNReal.toReal_one, Real.rpow_one, WithLp.toLp_snd, ne_eq,
     one_ne_zero, not_false_eq_true, div_self, fst, snd]
 
-/--
-@isnad1 id=eq.0h3v.s6.4c5870bf59d8 from=seed src=0 shape=8d734ae9 vocab=03490ed1
--/
-theorem nnnorm_def (x : tsze R M) : ‖x‖₊ = ‖fst x‖₊ + ‖snd x‖₊ := by
+theorem nnNorm_def (x : tsze R M) : ‖x‖₊ = ‖fst x‖₊ + ‖snd x‖₊ := by
   ext; simp [norm_def]
 
-/--
-@isnad1 id=eq.0h3v.s5.827bc311fd82 from=seed src=0 shape=e0005479 vocab=78aa60ce
--/
+@[deprecated (since := "2026-10-31")] alias nnnorm_def := nnNorm_def
+
 @[simp] theorem norm_inl (r : R) : ‖(inl r : tsze R M)‖ = ‖r‖ := by simp [norm_def]
-/--
-@isnad1 id=eq.0h3v.s5.f8e4e350293b from=seed src=0 shape=cc49f365 vocab=5d2cf32d
--/
 @[simp] theorem norm_inr (m : M) : ‖(inr m : tsze R M)‖ = ‖m‖ := by simp [norm_def]
 
-/--
-@isnad1 id=eq.0h3v.s5.0fdb430683ca from=seed src=0 shape=e0005479 vocab=43b8c93b
--/
-@[simp] theorem nnnorm_inl (r : R) : ‖(inl r : tsze R M)‖₊ = ‖r‖₊ := by simp [nnnorm_def]
+@[simp] theorem nnNorm_inl (r : R) : ‖(inl r : tsze R M)‖₊ = ‖r‖₊ := by simp [nnNorm_def]
 
-/--
-@isnad1 id=eq.0h3v.s5.71a7013920fe from=seed src=0 shape=cc49f365 vocab=bf5e003d
--/
-@[simp] theorem nnnorm_inr (m : M) : ‖(inr m : tsze R M)‖₊ = ‖m‖₊ := by simp [nnnorm_def]
+@[deprecated (since := "2026-10-31")] alias nnnorm_inl := nnNorm_inl
+
+@[simp] theorem nnNorm_inr (m : M) : ‖(inr m : tsze R M)‖₊ = ‖m‖₊ := by simp [nnNorm_def]
+
+@[deprecated (since := "2026-10-31")] alias nnnorm_inr := nnNorm_inr
 
 variable [Module R M] [IsBoundedSMul R M] [Module Rᵐᵒᵖ M] [IsBoundedSMul Rᵐᵒᵖ M]
   [SMulCommClass R Rᵐᵒᵖ M]
@@ -293,9 +251,6 @@ instance instL1SeminormedRing : SeminormedRing (tsze R M) where
   __ : Ring (tsze R M) := inferInstance
   __ : SeminormedAddCommGroup (tsze R M) := inferInstance
 
-/--
-@isnad1 id=isbounde.0h3v.s9.ff262cc475f4 from=seed src=0 shape=7109d714 vocab=33226322
--/
 instance instL1IsBoundedSMul : IsBoundedSMul S (tsze R M) :=
   WithLp.isBoundedSMulSeminormedAddCommGroupToProd 1 R M
 
@@ -360,7 +315,6 @@ instance instL1NormedAlgebra : NormedAlgebra 𝕜 (tsze R M) where
   norm_smul_le := _root_.norm_smul_le
 
 end Algebra
-
 
 end Normed
 

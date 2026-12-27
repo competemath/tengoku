@@ -2,27 +2,23 @@
 Copyright (c) 2025 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Fintype.Perm
-public import Tengoku.Seed.GroupTheory.SpecificGroups.Cyclic.Basic
-public import Tengoku.Seed.SetTheory.Cardinal.Finite
+public import Tengoku.Seed.GroupTheory.SpecificGroups.Cyclic.Subgroup
+
+import Tengoku.Seed.Data.Fintype.Perm
 
 /-! # Properties of `Equiv.Perm` on `Finite` types
 
 Let `α` be a `Finite` type.
 
 * `Nat.card_perm`: cardinality of `Equiv.Perm α`.
-
 * `Equiv.Perm.isCyclic_of_card_le_two`: if `Nat.card α ≤ 2`,
   then `Equiv.Perm α` is cyclic.
-
 * `Equiv.Perm.isCyclic_iff_card_le_two`: `Equiv.Perm α` is cyclic iff `Nat.card α ≤ 2`.
-
 * `Equiv.Perm.isMulCommutative_iff_card_le_two`: `Equiv.Perm α` is commutative iff `Nat.card α ≤ 2`.
-
 -/
 
 public section

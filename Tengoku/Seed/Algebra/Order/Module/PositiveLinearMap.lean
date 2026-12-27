@@ -2,14 +2,15 @@
 Copyright (c) 2025 Frédéric Dupuis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Frédéric Dupuis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.LinearMap.Defs
 public import Tengoku.Seed.Algebra.Order.Hom.Monoid
-public import Tengoku.Seed.Data.FunLike.Group
 public import Tengoku.Seed.Tactic.ContinuousFunctionalCalculus
+
+import Tengoku.Seed.Algebra.Group.FunLike
 
 /-! # Positive linear maps
 
@@ -48,8 +49,8 @@ variable {F R E₁ E₂ : Type*} [Semiring R]
   [OrderHomClass F E₁ E₂]
 
 /-- Reinterpret an element of a type of positive linear maps as a positive linear map. -/
-def PositiveLinearMap.ofClass (f : F) : E₁ →ₚ[R] E₂ :=
-  { (f : E₁ →ₗ[R] E₂), (f : E₁ →o E₂) with }
+protected def PositiveLinearMap.ofClass (f : F) : E₁ →ₚ[R] E₂ :=
+  { (f : E₁ →ₗ[R] E₂), OrderHom.ofClass f with }
 
 @[deprecated (since := "2026-06-10")]
 alias PositiveLinearMapClass.toPositiveLinearMap := PositiveLinearMap.ofClass
@@ -75,6 +76,7 @@ variable {R E₁ E₂ E₃ E₄ : Type*} [Semiring R]
     [AddCommMonoid E₄] [PartialOrder E₄]
     [Module R E₁] [Module R E₂] [Module R E₃] [Module R E₄]
 
+@[macro_inline]
 instance : FunLike (E₁ →ₚ[R] E₂) E₁ E₂ where
   coe f := f.toFun
   coe_injective f g h := by
@@ -150,10 +152,9 @@ instance : Zero (E₁ →ₚ[R] E₂) where
 lemma toLinearMap_zero : (0 : E₁ →ₚ[R] E₂).toLinearMap = 0 :=
   rfl
 
-instance : IsZeroApply (E₁ →ₚ[R] E₂) E₁ E₂ where
-  zero_apply _ := rfl
+instance : IsZeroApply (E₁ →ₚ[R] E₂) where
 
-@[deprecated zero_apply (since := "2026-07-29")]
+@[deprecated zero_apply +typeChanged (since := "2026-07-29")]
 protected lemma zero_apply (x : E₁) : (0 : E₁ →ₚ[R] E₂) x = 0 := rfl
 
 @[simp] lemma zero_comp (f : E₁ →ₚ[R] E₂) : (0 : E₂ →ₚ[R] E₃).comp f = 0 := rfl
@@ -170,10 +171,9 @@ lemma toLinearMap_add (f g : E₁ →ₚ[R] E₂) :
     (f + g).toLinearMap = f.toLinearMap + g.toLinearMap := by
   rfl
 
-instance : IsAddApply (E₁ →ₚ[R] E₂) E₁ E₂ where
-  add_apply _ _ _ := rfl
+instance : IsAddApply (E₁ →ₚ[R] E₂) where
 
-@[deprecated add_apply (since := "2026-07-29")]
+@[deprecated add_apply +typeChanged (since := "2026-07-29")]
 protected lemma add_apply (f g : E₁ →ₚ[R] E₂) (x : E₁) : (f + g) x = f x + g x := rfl
 
 instance : SMul ℕ (E₁ →ₚ[R] E₂) where
@@ -187,10 +187,9 @@ lemma toLinearMap_nsmul (f : E₁ →ₚ[R] E₂) (n : ℕ) :
     (n • f).toLinearMap = n • f.toLinearMap :=
   rfl
 
-instance : IsSMulApply ℕ (E₁ →ₚ[R] E₂) E₁ E₂ where
-  smul_apply _ _ _ := rfl
+instance : IsSMulApply ℕ (E₁ →ₚ[R] E₂) where
 
-@[deprecated smul_apply (since := "2026-07-29")]
+@[deprecated smul_apply +typeChanged (since := "2026-07-29")]
 protected lemma nsmul_apply (f : E₁ →ₚ[R] E₂) (n : ℕ) (x : E₁) : (n • f) x = n • f x := rfl
 
 instance : AddCommMonoid (E₁ →ₚ[R] E₂) := fast_instance% FunLike.addCommMonoid

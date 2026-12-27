@@ -2,13 +2,14 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Kevin Kappelmann
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Field.Basic
 public import Tengoku.Seed.Algebra.Order.Floor.Semiring
 public import Tengoku.Seed.Tactic.Linarith
+
+import Tengoku.Seed.Algebra.Order.Field.Basic
 
 /-!
 # Lemmas on `Nat.floor` and `Nat.ceil` for semifields
@@ -44,7 +45,7 @@ theorem floor_div_ofNat (a : K) (n : ℕ) [n.AtLeastTwo] :
 
 /-- Natural division is the floor of field division. -/
 theorem floor_div_eq_div (m n : ℕ) : ⌊(m : K) / n⌋₊ = m / n := by
-  convert! floor_div_natCast (m : K) n
+  convert floor_div_natCast (m : K) n
   rw [m.floor_natCast]
 
 end LinearOrderedSemifield
@@ -100,7 +101,7 @@ open Qq
 ### `norm_num` extension for `Nat.floor`
 -/
 
-theorem IsNat.natFloor {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R]
+theorem IsNat.natFloor {R : Type*} [Semiring R] [LinearOrder R]
     [FloorSemiring R] (r : R) (m : ℕ) : IsNat r m → IsNat (⌊r⌋₊) m := by
   rintro ⟨⟨⟩⟩
   exact ⟨by simp⟩
@@ -133,7 +134,6 @@ meta def evalNatFloor : NormNumExt where eval {u αZ} e := do
     | .isBool .. => failure
     | .isNat sα nb pb => do
       let instLinearOrder ← synthInstanceQ q(LinearOrder $α)
-      let instIsStrictOrderedRing ← synthInstanceQ q(IsStrictOrderedRing $α)
       assertInstancesCommute
       return .isNat q(inferInstance) nb q(IsNat.natFloor $x _ $pb)
     | .isNegNat sα nb pb => do

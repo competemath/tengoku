@@ -2,14 +2,14 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
 public import Tengoku.Seed.Algebra.Group.ModEq
-public import Tengoku.Seed.GroupTheory.QuotientGroup.Defs
 public import Tengoku.Seed.Algebra.Group.Subgroup.ZPowers.Basic
+public import Tengoku.Seed.GroupTheory.QuotientGroup.Defs
 
 /-!
 # Congruence modulo multiples and congruence modulo `AddSubgroup.zmultiples _`

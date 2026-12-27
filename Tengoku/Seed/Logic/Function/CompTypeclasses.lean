@@ -2,11 +2,11 @@
 Copyright (c) 2024 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
+import Tengoku.Seed.Init
 
 /-!
 # Propositional typeclasses on several maps
@@ -19,8 +19,8 @@ by Frédéric Dupuis and Heather Macbeth for linear maps.
 * `CompTriple.IsId φ`, which expresses that `φ = id`
 
 TODO :
-* align with RingHomCompTriple
 
+* align with RingHomCompTriple
 -/
 
 public section

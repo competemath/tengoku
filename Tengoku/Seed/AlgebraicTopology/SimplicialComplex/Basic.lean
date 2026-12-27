@@ -2,16 +2,18 @@
 Copyright (c) 2025 Bolton Bailey. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bolton Bailey
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.UpperLower.Relative
-public import Tengoku.Seed.Algebra.Order.Field.Basic
 public import Tengoku.Seed.Data.Finset.Image
+public import Tengoku.Seed.Data.Set.Lattice.Bounded
 public import Tengoku.Seed.Order.BourbakiWitt
-public import Tengoku.Seed.Tactic.NormNum.Ineq
-public import Tengoku.Seed.Tactic.NormNum.Pow
+public import Tengoku.Seed.Order.UpperLower.Relative
+
+import Tengoku.Seed.Algebra.Order.Field.Basic
+import Tengoku.Seed.Tactic.NormNum.Ineq
+import Tengoku.Seed.Tactic.NormNum.Pow
 
 /-!
 # Abstract Simplicial complexes
@@ -35,11 +37,9 @@ name `Geometry.SimplicialComplex` using affine combinations in another file.
 
 * `s ∈ K` means that `s` is a face of `K`. This notation arises from a `SetLike` instance.
 * `K ≤ L` means that the faces of `K` are faces of `L`.
-
 -/
 
 @[expose] public section
-
 
 open Finset Set
 
@@ -82,8 +82,8 @@ instance : LE (PreAbstractSimplicialComplex ι) where
 instance : LT (PreAbstractSimplicialComplex ι) where
   lt K L := K.faces ⊂ L.faces
 
-instance : IsConcreteLE (PreAbstractSimplicialComplex ι) (Finset ι) where
-  coe_subset_coe' := .rfl
+instance : IsMemLE (PreAbstractSimplicialComplex ι) (Finset ι) where
+  le_iff_mem_imp_mem := .rfl
 
 instance : PartialOrder (PreAbstractSimplicialComplex ι) :=
   PartialOrder.lift (fun K => K.faces) (fun _ _ => PreAbstractSimplicialComplex.ext)
@@ -147,7 +147,6 @@ def map {α β : Type*} [DecidableEq β] (K : PreAbstractSimplicialComplex α) (
 
 end PreAbstractSimplicialComplex
 
-
 /--
 An `AbstractSimplicialComplex` is a `PreAbstractSimplicialComplex` which contains all singletons.
 -/
@@ -206,30 +205,21 @@ instance : LE (AbstractSimplicialComplex ι) where
 instance : LT (AbstractSimplicialComplex ι) where
   lt K L := K.faces ⊂ L.faces
 
-instance : IsConcreteLE (AbstractSimplicialComplex ι) (Finset ι) where
-  coe_subset_coe' := .rfl
+instance : IsMemLE (AbstractSimplicialComplex ι) (Finset ι) where
+  le_iff_mem_imp_mem := .rfl
 
 instance : PartialOrder (AbstractSimplicialComplex ι) :=
   PartialOrder.lift (fun K => K.faces) (fun _ _ => AbstractSimplicialComplex.ext)
 
-/--
-@isnad1 id=injectiv.0h1v.s3.ac58eb638630 from=seed src=0 shape=fc766b23 vocab=9627c1d9
--/
 theorem toPreAbstractSimplicialComplex_injective :
     Function.Injective (toPreAbstractSimplicialComplex (ι := ι)) :=
   fun _ _ h => AbstractSimplicialComplex.ext (congrArg PreAbstractSimplicialComplex.faces h)
 
-/--
-@isnad1 id=iff.0h3v.s4.134e8473591b from=seed src=0 shape=4028ca5a vocab=102003b4
--/
 @[simp]
 theorem toPreAbstractSimplicialComplex_le_iff {K L : AbstractSimplicialComplex ι} :
     K.toPreAbstractSimplicialComplex ≤ L.toPreAbstractSimplicialComplex ↔ K ≤ L :=
   Iff.rfl
 
-/--
-@isnad1 id=iff.0h3v.s4.2f303a429d71 from=seed src=0 shape=4028ca5a vocab=01e71ac1
--/
 @[simp]
 theorem toPreAbstractSimplicialComplex_lt_iff {K L : AbstractSimplicialComplex ι} :
     K.toPreAbstractSimplicialComplex < L.toPreAbstractSimplicialComplex ↔ K < L :=
@@ -263,9 +253,6 @@ instance : Top (AbstractSimplicialComplex ι) where
     { (⊤ : PreAbstractSimplicialComplex ι) with
       singleton_mem _ := Finset.singleton_nonempty _ }
 
-/--
-@isnad1 id=eq.0h1v.s4.10aaf1434775 from=seed src=0 shape=1014f1d5 vocab=8070601e
--/
 lemma top_toPreAbstractSimplicialComplex :
     (⊤ : AbstractSimplicialComplex ι).toPreAbstractSimplicialComplex = ⊤ :=
   rfl

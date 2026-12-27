@@ -2,7 +2,7 @@
 Copyright (c) 2025 Yunzhou Xie. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yunzhou Xie, Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,9 +21,9 @@ TODO : Add the three more definitions and prove they are equivalent:
 · `Aᵐᵒᵖ ⊗[R] A` is Morita equivalent to `R`;
 · The center of `A` is `R` and `A` is a separable algebra.
 
-## Reference
+## References
 
-* [Benson Farb, R. Keith Dennis, *Noncommutative Algebra*][bensonfarb1993]
+* {cite "bensonfarb1993"}[Benson Farb, R. Keith Dennis, _Noncommutative Algebra_]
 
 ## Tags
 
@@ -49,9 +49,6 @@ def AlgHom.mulLeftRight : (A ⊗[R] Aᵐᵒᵖ) →ₐ[R] Module.End R A :=
       simp }
   Algebra.lsmul R (A := A ⊗[R] Aᵐᵒᵖ) R A
 
-/--
-@isnad1 id=eq.0h5v.s8.ed808cac3632 from=seed src=0 shape=be634830 vocab=0cce05fe
--/
 @[simp]
 lemma AlgHom.mulLeftRight_apply (a : A) (b : Aᵐᵒᵖ) (x : A) :
     AlgHom.mulLeftRight R A (a ⊗ₜ b) x = a * x * b.unop := by

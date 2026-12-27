@@ -2,7 +2,7 @@
 Copyright (c) 2025 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,19 +14,21 @@ public import Tengoku.Seed.CategoryTheory.Bicategory.Functor.Pseudofunctor
 In this file, we define strictly unitary lax functors and
 strictly unitary pseudofunctors between bicategories.
 
-A lax functor `F` is said to be *strictly unitary* (sometimes, it is also
-called *normal*) if there is an equality `F.map (𝟙 X) = 𝟙 (F.obj X)` and the
+A lax functor `F` is said to be _strictly unitary_ (sometimes, it is also
+called _normal_) if there is an equality `F.map (𝟙 X) = 𝟙 (F.obj X)` and the
 unit 2-morphism `𝟙 (F.obj X) ⟶ F.map (𝟙 X)` is the identity 2-morphism induced
 by this equality.
 
-A pseudofunctor is called *strictly unitary* (or a *normal homomorphism*) if it
+A pseudofunctor is called _strictly unitary_ (or a _normal homomorphism_) if it
 satisfies the same condition (i.e. its "underlying" lax functor is strictly
 unitary).
 
 ## References
-- [Kerodon, section 2.2.2.4](https://kerodon.net/tag/008G)
 
-## TODOs
+* [Kerodon, section 2.2.2.4](https://kerodon.net/tag/008G)
+
+## TODO
+
 * Define lax-composable (resp. pseudo-composable) arrows as strictly unitary
   lax (resp. pseudo-) functors out of `LocallyDiscrete Fin n`.
 * Define identity-component oplax natural transformations ("icons") between
@@ -34,7 +36,6 @@ unitary).
   bicategories, strictly unitary pseudofunctors and icons.
 * Construct the Duskin nerve of a bicategory using lax-composable arrows
 * Construct the 2-nerve of a bicategory using pseudo-composable arrows
-
 -/
 
 @[expose] public section
@@ -60,7 +61,6 @@ lax functor `F` from `B` to `C` such that the structure 2-morphism
 structure StrictlyUnitaryLaxFunctor extends B ⥤ᴸ C where
   map_id (X : B) : map (𝟙 X) = 𝟙 (obj X) := by rfl_cat
   mapId_eq_eqToHom (X : B) : (mapId X) = eqToHom (map_id X).symm := by cat_disch
-
 
 /-- A helper structure that bundles the necessary data to
 construct a `StrictlyUnitaryLaxFunctor` without specifying the redundant
@@ -181,7 +181,7 @@ lemma comp_id (F : StrictlyUnitaryLaxFunctor B C) :
   ext
   · simp
   all_goals
-  · rw [heq_iff_eq]
+    rw [heq_iff_eq]
     ext
     simp
 
@@ -193,7 +193,7 @@ lemma id_comp (F : StrictlyUnitaryLaxFunctor B C) :
   ext
   · simp
   all_goals
-  · rw [heq_iff_eq]
+    rw [heq_iff_eq]
     ext
     simp
 
@@ -207,7 +207,7 @@ lemma comp_assoc {E : Type u₄} [Bicategory.{w₄, v₄} E]
   ext
   · simp
   all_goals
-  · rw [heq_iff_eq]
+    rw [heq_iff_eq]
     ext
     simp
 
@@ -304,7 +304,6 @@ def mk' (S : StrictlyUnitaryPseudofunctorCore B C) :
   map₂_whisker_right η f := by
     simpa using S.map₂_whisker_right η f
 
-set_option backward.defeqAttrib.useBackward true in
 /-- By forgetting the inverse to `mapComp`, a `StrictlyUnitaryPseudofunctor`
 is a `StrictlyUnitaryLaxFunctor`. -/
 def toStrictlyUnitaryLaxFunctor (F : StrictlyUnitaryPseudofunctor B C) :

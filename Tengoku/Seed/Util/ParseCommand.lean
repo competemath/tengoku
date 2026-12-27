@@ -2,7 +2,7 @@
 Copyright (c) 2024 Matthew Robert Ballard. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Matthew Robert Ballard, Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,9 @@ public meta import Lean.Elab.Command
 -- Import this linter explicitly to ensure that
 -- this file has a valid copyright header and module docstring.
 public meta import Tengoku.Seed.Tactic.Linter.Header  -- shake: keep
-public import Lean.Parser.Term
+
+meta import Lean.Parser.Term
+meta import Tengoku.Seed.Util.VersoRoles
 
 /-!
 # `#parse` -- a command to parse text and log outputs
@@ -36,9 +38,11 @@ def captureException (env : Environment) (s : ParserFn) (input : String) : Excep
   else
     .error ((s.mkError "end of input").toErrorMsg ictx)
 
-/-- Parse a string as a tactic sequence.
+/--
+Parse a string as a tactic sequence.
 
-This is a slight modification of `Parser.runParserCategory`. -/
+This is a slight modification of `Parser.runParserCategory`.
+-/
 def parseAsTacticSeq (env : Environment) (input : String) (fileName := "<input>") :
     Except String (TSyntax ``Lean.Parser.Tactic.tacticSeq) :=
   let p := andthenFn whitespace Tactic.tacticSeq.fn
@@ -61,7 +65,7 @@ if the parse is successful, then the output is captured in an exception.
 In either case, `#guard_msgs` can then be used to capture the resulting parsing errors.
 
 For instance, `#parse` can be used as follows
-```lean
+```code lean
 /-- error: <input>:1:3: Stacks tags must be exactly 4 characters -/
 #guard_msgs in #parse Mathlib.Stacks.stacksTagFn => "A05"
 ```

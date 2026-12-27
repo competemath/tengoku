@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,9 +10,10 @@ public import Tengoku.Seed.Algebra.BigOperators.Ring.Finset
 public import Tengoku.Seed.Algebra.CharP.Basic
 public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Basic
 public import Tengoku.Seed.Algebra.Group.Submonoid.Defs
-public import Tengoku.Seed.Algebra.Order.BigOperators.Group.Multiset
 public import Tengoku.Seed.Algebra.Order.Group.Nat
 public import Tengoku.Seed.Data.ZMod.Defs
+
+import Tengoku.Seed.Algebra.Order.BigOperators.Group.Multiset
 
 /-!
 # Freiman homomorphisms
@@ -54,7 +55,7 @@ an `AddMonoid`/`Monoid` instead of the `AddMonoid`/`Monoid` itself.
 
 ## References
 
-[Yufei Zhao, *18.225: Graph Theory and Additive Combinatorics*](https://yufeizhao.com/gtac/)
+[Yufei Zhao, _18.225: Graph Theory and Additive Combinatorics_](https://yufeizhao.com/gtac/)
 
 ## TODO
 
@@ -312,12 +313,6 @@ lemma isMulFreimanIso_empty : IsMulFreimanIso n (∅ : Set α) (∅ : Set β) f 
     rw [← map_multiset_ne_zero_prod _ (by grind [Multiset.card_eq_zero]),
         h, map_multiset_ne_zero_prod _ (by grind [Multiset.card_eq_zero])]
 
-@[deprecated (since := "2026-04-29")]
-alias MonoidHomClass.isMulFreimanHom := MulHomClass.isMulFreimanHom
-
-@[deprecated (since := "2026-04-29")]
-alias AddMonoidHomClass.isAddFreimanHom := AddHomClass.isAddFreimanHom
-
 @[to_additive] lemma MulEquivClass.isMulFreimanIso [EquivLike F α β] [MulEquivClass F α β] (f : F)
     (hfAB : BijOn f A B) : IsMulFreimanIso n A B f where
   bijOn := hfAB
@@ -466,7 +461,7 @@ lemma isAddFreimanIso_Iio (hm : m ≠ 0) (hkmn : m * k ≤ n) :
   obtain _ | k := k
   · simp
   have hkmn' : m * k ≤ n := (Nat.mul_le_mul_left _ k.le_succ).trans hkmn
-  convert! isAddFreimanIso_Iic hm hkmn' using 1 <;> ext x
+  convert isAddFreimanIso_Iic hm hkmn' using 1 <;> ext x
   · simp only [Nat.cast_add, Nat.cast_one, mem_Iio, lt_def, mem_Iic, le_iff_val_le_val,
       val_natCast, aux hm hkmn', Nat.mod_eq_of_lt]
     simp_rw [← Nat.cast_add_one]

@@ -2,12 +2,13 @@
 Copyright (c) 2024 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Terminal
 public import Tengoku.Seed.CategoryTheory.Bicategory.Kan.IsKan
+
+import Tengoku.Seed.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
 # Existence of Kan extensions and Kan lifts in bicategories
@@ -23,13 +24,12 @@ we define the left Kan extension `lan f g` by using the axiom of choice.
 * `lanLift f g` is the left Kan lift of `g` along `f`, and is denoted by `f₊ g`.
 
 These notations are inspired by
-[M. Kashiwara, P. Schapira, *Categories and Sheaves*][Kashiwara2006].
+{cite "Kashiwara2006"}[M. Kashiwara, P. Schapira, _Categories and Sheaves_].
 
 ## TODO
 
 * `ran f g` is the right Kan extension of `g` along `f`, and is denoted by `f⁺⁺ g`.
 * `ranLift f g` is the right Kan lift of `g` along `f`, and is denoted by `f₊₊ g`.
-
 -/
 
 @[expose] public section

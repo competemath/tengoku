@@ -2,13 +2,13 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Affine.AddTorsorBases
-public import Tengoku.Seed.Analysis.Normed.Module.Convex
 public import Tengoku.Seed.MeasureTheory.Measure.Lebesgue.EqHaar
+
+import Tengoku.Seed.Analysis.Normed.Affine.AddTorsorBases
 
 /-!
 # Convex sets are null-measurable
@@ -19,7 +19,6 @@ convex set in `E`. Then the frontier of `s` has measure zero (see `Convex.addHaa
 -/
 
 public section
-
 
 open MeasureTheory MeasureTheory.Measure Set Metric Filter Bornology
 
@@ -39,7 +38,7 @@ theorem addHaar_frontier (hs : Convex ℝ s) : μ (frontier s) = 0 := by
   rcases ne_or_eq (affineSpan ℝ s) ⊤ with hspan | hspan
   · refine measure_mono_null ?_ (addHaar_affineSubspace _ _ hspan)
     exact frontier_subset_closure.trans
-      (closure_minimal (subset_affineSpan _ _) (affineSpan ℝ s).closed_of_finiteDimensional)
+      (closure_minimal (subset_affineSpan _ _) (affineSpan ℝ s).isClosed_of_finiteDimensional)
   rw [← hs.interior_nonempty_iff_affineSpan_eq_top] at hspan
   rcases hspan with ⟨x, hx⟩
   /- Without loss of generality, `s` is bounded. Indeed, `∂s ⊆ ⋃ n, ∂(s ∩ ball x (n + 1))`, hence it

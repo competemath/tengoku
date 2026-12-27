@@ -2,13 +2,14 @@
 Copyright (c) 2020 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.Basic
-public import Tengoku.Seed.Algebra.Order.Ring.Abs
 public import Tengoku.Seed.Algebra.Polynomial.EraseLead
+
+import Tengoku.Seed.Algebra.Order.Ring.Abs
 
 /-!
 # Denominators of evaluation of polynomials at ratios
@@ -20,7 +21,6 @@ the image of the homomorphism `i`.
 -/
 
 @[expose] public section
-
 
 open Polynomial
 
@@ -94,7 +94,7 @@ theorem one_le_pow_mul_abs_eval_div {K : Type*} [Field K] [LinearOrder K] [IsStr
         rw [eq_intCast, one_div_mul_cancel]
         rw [Int.cast_ne_zero]
         exact b0.ne.symm)
-  obtain Fa := congr_arg abs hF
+  obtain Fa := congr(abs $hF)
   rw [eq_one_div_of_mul_eq_one_left bu, eq_intCast, eq_intCast, abs_mul] at Fa
   rw [abs_of_pos (pow_pos (Int.cast_pos.mpr b0) _ : 0 < (b : K) ^ _), one_div, eq_intCast] at Fa
   rw [div_eq_mul_inv, ← Fa, ← Int.cast_abs, ← Int.cast_one, Int.cast_le]

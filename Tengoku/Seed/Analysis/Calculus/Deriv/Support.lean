@@ -2,7 +2,7 @@
 Copyright (c) 2022 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,13 +15,12 @@ In this file we prove that the (topological) support of a function includes the 
 derivative. As a corollary, we show that the derivative of a function with compact support has
 compact support.
 
-## Keywords
+## Tags
 
 derivative, support
 -/
 
 public section
-
 
 universe u v
 
@@ -30,7 +29,6 @@ variable {E : Type v} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 variable {f : 𝕜 → E} {x : 𝕜}
 
 /-! ### Support of derivatives -/
-
 
 section Support
 

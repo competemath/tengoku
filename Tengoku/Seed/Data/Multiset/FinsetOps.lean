@@ -2,12 +2,12 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Multiset.Dedup
 public import Tengoku.Seed.Data.List.Infix
+public import Tengoku.Seed.Data.Multiset.Dedup
 
 /-!
 # Preparations for defining operations on `Finset`.
@@ -17,7 +17,6 @@ and prepare for defining the corresponding operations on `Finset`.
 -/
 
 @[expose] public section
-
 
 -- Assert that we define `Finset` without the material on the set lattice.
 -- Note that we cannot put this in `Data.Finset.Basic` because we proved relevant lemmas there.
@@ -29,8 +28,7 @@ open List
 
 variable {α : Type*} [DecidableEq α] {s : Multiset α}
 
-/-! ### finset insert -/
-
+/-! ## finset insert -/
 
 /-- `ndinsert a s` is the lift of the list `insert` operation. This operation
   does not respect multiplicities, unlike `cons`, but it is suitable as
@@ -48,11 +46,11 @@ theorem ndinsert_zero (a : α) : ndinsert a 0 = {a} :=
 
 @[simp]
 theorem ndinsert_of_mem {a : α} {s : Multiset α} : a ∈ s → ndinsert a s = s :=
-  Quot.inductionOn s fun _ h => congr_arg ((↑) : List α → Multiset α) <| insert_of_mem h
+  Quot.inductionOn s fun _ h => congr($(insert_of_mem h))
 
 @[simp]
 theorem ndinsert_of_notMem {a : α} {s : Multiset α} : a ∉ s → ndinsert a s = a ::ₘ s :=
-  Quot.inductionOn s fun _ h => congr_arg ((↑) : List α → Multiset α) <| insert_of_not_mem h
+  Quot.inductionOn s fun _ h => congr($(insert_of_not_mem h))
 
 @[simp]
 theorem mem_ndinsert {a b : α} {s : Multiset α} : a ∈ ndinsert b s ↔ a = b ∨ a ∈ s :=
@@ -89,13 +87,14 @@ theorem ndinsert_le {a : α} {s t : Multiset α} : ndinsert a s ≤ t ↔ s ≤ 
 
 theorem attach_ndinsert (a : α) (s : Multiset α) :
     (s.ndinsert a).attach =
-      ndinsert ⟨a, mem_ndinsert_self a s⟩ (s.attach.map fun p => ⟨p.1, mem_ndinsert_of_mem p.2⟩) :=
+      ndinsert ⟨a, mem_ndinsert_self a s⟩
+        (s.attach.map fun p => ⟨p.val, mem_ndinsert_of_mem p.property⟩) :=
   have eq :
-    ∀ h : ∀ p : { x // x ∈ s }, p.1 ∈ s,
+    ∀ h : ∀ p : { x // x ∈ s }, p.val ∈ s,
       (fun p : { x // x ∈ s } => ⟨p.val, h p⟩ : { x // x ∈ s } → { x // x ∈ s }) = id :=
     fun _ => funext fun _ => Subtype.ext rfl
   have : ∀ (t) (eq : s.ndinsert a = t), t.attach = ndinsert ⟨a, eq ▸ mem_ndinsert_self a s⟩
-      (s.attach.map fun p => ⟨p.1, eq ▸ mem_ndinsert_of_mem p.2⟩) := by
+      (s.attach.map fun p => ⟨p.val, eq ▸ mem_ndinsert_of_mem p.property⟩) := by
     intro t ht
     by_cases h : a ∈ s
     · rw [ndinsert_of_mem h] at ht
@@ -116,8 +115,7 @@ theorem disjoint_ndinsert_right {a : α} {s t : Multiset α} :
     Disjoint s (ndinsert a t) ↔ a ∉ s ∧ Disjoint s t := by
   rw [_root_.disjoint_comm, disjoint_ndinsert_left]; tauto
 
-/-! ### finset union -/
-
+/-! ## finset union -/
 
 /-- `ndunion s t` is the lift of the list `union` operation. This operation
   does not respect multiplicities, unlike `s ∪ t`, but it is suitable as
@@ -186,8 +184,7 @@ theorem Subset.ndunion_eq_right {s t : Multiset α} (h : s ⊆ t) : s.ndunion t 
   induction s, t using Quot.induction_on₂
   exact congr_arg ((↑) : List α → Multiset α) <| List.Subset.union_eq_right h
 
-/-! ### finset inter -/
-
+/-! ## finset inter -/
 
 /-- `ndinter s t` is the lift of the list `∩` operation. This operation
   does not respect multiplicities, unlike `s ∩ t`, but it is suitable as
@@ -255,6 +252,6 @@ alias ⟨_, Disjoint.ndinter_eq_zero⟩ := ndinter_eq_zero_iff_disjoint
 
 theorem Subset.ndinter_eq_left {s t : Multiset α} (h : s ⊆ t) : s.ndinter t = s := by
   induction s, t using Quot.induction_on₂
-  rw [quot_mk_to_coe'', quot_mk_to_coe'', coe_ndinter, List.Subset.inter_eq_left h]
+  rw [quot_mk_to_coe', quot_mk_to_coe', coe_ndinter, List.Subset.inter_eq_left h]
 
 end Multiset

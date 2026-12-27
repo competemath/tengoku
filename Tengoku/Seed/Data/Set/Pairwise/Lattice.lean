@@ -2,11 +2,12 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Lattice
+public import Tengoku.Seed.Data.Set.Lattice.Bounded
+public import Tengoku.Seed.Data.Set.Lattice.Disjoint
 public import Tengoku.Seed.Data.Set.Pairwise.Basic
 
 /-!
@@ -16,7 +17,6 @@ In this file we prove many facts about `Pairwise` and the set lattice.
 -/
 
 @[expose] public section
-
 
 open Function Set Order
 
@@ -139,11 +139,10 @@ theorem biUnion_sdiff_biUnion_eq {s t : Set ι} {f : ι → Set α} (h : (s ∪ 
 
 @[deprecated (since := "2026-06-03")] alias biUnion_diff_biUnion_eq := biUnion_sdiff_biUnion_eq
 
-
 /-- Equivalence between a disjoint bounded union and a dependent sum. -/
 noncomputable def biUnionEqSigmaOfDisjoint {s : Set ι} {f : ι → Set α} (h : s.PairwiseDisjoint f) :
     (⋃ i ∈ s, f i) ≃ Σ i : s, f i :=
-  (Equiv.setCongr (biUnion_eq_iUnion _ _)).trans <|
+  (Set.equivOfEq (biUnion_eq_iUnion _ _)).trans <|
     unionEqSigmaOfDisjoint fun ⟨_i, hi⟩ ⟨_j, hj⟩ ne => h hi hj fun eq => ne <| Subtype.ext eq
 
 @[simp]
@@ -191,8 +190,8 @@ theorem Pairwise.subset_of_biUnion_subset_biUnion (h₀ : Pairwise (Disjoint on 
 
 theorem Pairwise.biUnion_injective (h₀ : Pairwise (Disjoint on f)) (h₁ : ∀ i, (f i).Nonempty) :
     Injective fun s : Set ι => ⋃ i ∈ s, f i := fun _s _t h =>
-  ((h₀.subset_of_biUnion_subset_biUnion fun _ _ => h₁ _) <| h.subset).antisymm <|
-    (h₀.subset_of_biUnion_subset_biUnion fun _ _ => h₁ _) <| h.superset
+  ((h₀.subset_of_biUnion_subset_biUnion fun _ _ => h₁ _) h.subset).antisymm <|
+    (h₀.subset_of_biUnion_subset_biUnion fun _ _ => h₁ _) h.superset
 
 /-- In a disjoint union we can identify the unique set an element belongs to. -/
 theorem pairwiseDisjoint_unique {y : α}

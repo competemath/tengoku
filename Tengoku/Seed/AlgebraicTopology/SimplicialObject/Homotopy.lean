@@ -2,12 +2,11 @@
 Copyright (c) 2025 Fabian Odermatt. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Fabian Odermatt
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.SimplicialObject.Basic
-public import Tengoku.Seed.AlgebraicTopology.SimplexCategory.Basic
 
 /-!
 # Simplicial homotopies of simplicial objects
@@ -29,7 +28,7 @@ satisfying compatibilities involving the faces and degeneracies.
 
 ## References
 
-* [nLab, *Simplicial Homotopy*](https://ncatlab.org/nlab/show/simplicial+homotopy)
+* [nLab, _Simplicial Homotopy_](https://ncatlab.org/nlab/show/simplicial+homotopy)
 -/
 
 @[expose] public section
@@ -38,7 +37,9 @@ universe v u v' u'
 
 noncomputable section
 
-open SimplexCategory Simplicial Opposite
+open SimplexCategory Opposite
+
+open scoped Simplicial
 
 namespace CategoryTheory.SimplicialObject
 

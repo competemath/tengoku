@@ -2,31 +2,28 @@
 Copyright (c) 2022 Jon Eugster. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jon Eugster
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.CharP.Defs
 public import Tengoku.Seed.Algebra.IsPrimePow
-public import Tengoku.Seed.Data.Nat.Factorization.Basic
 public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Defs
+
+import Tengoku.Seed.Data.Nat.Factorization.Basic
 
 /-!
 # Characteristics of local rings
 
 ## Main result
 
-- `charP_zero_or_prime_power`: In a commutative local ring the characteristic is either
+* `charP_zero_or_prime_power`: In a commutative local ring the characteristic is either
   zero or a prime power.
-
 -/
 
 public section
 
-
-/-- In a local ring the characteristic is either zero or a prime power.
-@isnad1 id=or.0h2v.s5.9c87c9b4f706 from=seed src=0 shape=09924faf vocab=927d837c
--/
+/-- In a local ring the characteristic is either zero or a prime power. -/
 theorem charP_zero_or_prime_power (R : Type*) [CommRing R] [IsLocalRing R] (q : ℕ)
     [char_R_q : CharP R q] : q = 0 ∨ IsPrimePow q := by
   -- Assume `q := char(R)` is not zero.

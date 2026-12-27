@@ -2,12 +2,13 @@
 Copyright (c) 2019 Gabriel Ebner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gabriel Ebner, Yury Kudryashov, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.Deriv.Basic
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.Prod
+
+import Tengoku.Seed.Analysis.Calculus.FDeriv.Prod
 
 /-!
 # Derivatives of functions taking values in product types
@@ -18,7 +19,7 @@ In this file we prove lemmas about derivatives of functions `f : 𝕜 → E × F
 For a more detailed overview of one-dimensional derivatives in mathlib, see the module docstring of
 `Mathlib/Analysis/Calculus/Deriv/Basic.lean`.
 
-## Keywords
+## Tags
 
 derivative
 -/
@@ -36,7 +37,6 @@ variable {f₁ : 𝕜 → F} {f₁' : F} {x : 𝕜} {s : Set 𝕜} {L : Filter (
 section CartesianProduct
 
 /-! ### Derivative of the Cartesian product of two functions -/
-
 
 variable {G : Type w} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
 variable {f₂ : 𝕜 → G} {f₂' : G}
@@ -100,7 +100,6 @@ theorem deriv_pi (h : ∀ i, DifferentiableAt 𝕜 (fun x => φ x i) x) :
   simp
 
 end Pi
-
 
 /-!
 ### Derivatives of tuples `f : 𝕜 → Π i : Fin n.succ, F' i`

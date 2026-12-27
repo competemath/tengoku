@@ -2,7 +2,7 @@
 Copyright (c) 2021 Gabriel Ebner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gabriel Ebner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -48,7 +48,7 @@ but it also allows to set undeclared options.
 elab "sudo " "set_option " n:ident ppSpace val:term " in " body:term : term <= expectedType => do
   let options ← setOption n val (← getOptions)
   withTheReader Core.Context (fun ctx ↦
-      { ctx with maxRecDepth := maxRecDepth.get options, options := options }) do
+      { ctx.setOptions options with maxRecDepth := maxRecDepth.get options }) do
     elabTerm body expectedType
 
 /-

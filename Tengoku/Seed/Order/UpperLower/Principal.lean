@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies, Sara Rousta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Sara Rousta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -36,17 +36,17 @@ variable [Preorder α] [Preorder β] {s : UpperSet α} {a b : α}
 
 /-- Principal upper set. `Set.Ici` as an upper set. The smallest upper set containing a given
 element. -/
-@[to_dual
+@[to_dual (attr := implicit_reducible)
 /-- Principal lower set. `Set.Iic` as a lower set. The smallest lower set containing a given
 element. -/]
 def Ici (a : α) : UpperSet α :=
-  ⟨Set.Ici a, isUpperSet_Ici a⟩
+  ⟨.Ici a, .Ici a⟩
 
 /-- Strict principal upper set. `Set.Ioi` as an upper set. -/
-@[to_dual
+@[to_dual (attr := implicit_reducible)
 /-- Strict principal lower set. `Set.Iio` as a lower set. -/]
 def Ioi (a : α) : UpperSet α :=
-  ⟨Set.Ioi a, isUpperSet_Ioi a⟩
+  ⟨.Ioi a, .Ioi a⟩
 
 @[to_dual (attr := simp)]
 theorem coe_Ici (a : α) : ↑(Ici a) = Set.Ici a :=

@@ -2,13 +2,14 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.FiniteStability
 public import Tengoku.Seed.RingTheory.Ideal.GoingDown
 public import Tengoku.Seed.RingTheory.Spectrum.Prime.ChevalleyComplexity
+
+import Tengoku.Seed.RingTheory.FiniteStability
 
 /-!
 # Chevalley's theorem
@@ -63,7 +64,7 @@ lemma isOpenMap_comap_of_hasGoingDown_of_finitePresentation
   rw [isBasis_basic_opens.isOpenMap_iff]
   rintro _ ⟨_, ⟨f, rfl⟩, rfl⟩
   exact isOpen_of_stableUnderGeneralization_of_isConstructible
-    ((basicOpen f).2.stableUnderGeneralization.image
+    ((basicOpen f).is_open'.stableUnderGeneralization.image
       (Algebra.HasGoingDown.iff_generalizingMap_primeSpectrumComap.mp ‹_›))
     (isConstructible_comap_image (RingHom.finitePresentation_algebraMap.mpr ‹_›)
       isConstructible_basicOpen)
@@ -81,7 +82,7 @@ theorem isOpenMap_comap_algebraMap_tensorProduct_of_field
   obtain ⟨B', hB, f, rfl⟩ := exists_fg_and_mem_baseChange f
   have : Algebra.FinitePresentation K B' :=
     Algebra.FinitePresentation.of_finiteType.mp ⟨B'.fg_top.mpr hB⟩
-  convert!
+  convert
     isOpenMap_comap_of_hasGoingDown_of_finitePresentation (R := A) (S := A ⊗[K] B') _
       (basicOpen f).isOpen using 1
   ext x

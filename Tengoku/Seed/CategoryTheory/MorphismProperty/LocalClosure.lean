@@ -2,7 +2,7 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -68,7 +68,6 @@ lemma le_of_isLocalAtSource (h : P ≤ Q) [Q.IsLocalAtSource K] : sourceLocalClo
 instance [P.ContainsIdentities] : ContainsIdentities (sourceLocalClosure K P) where
   id_mem _ := le _ (P.id_mem _)
 
-set_option backward.isDefEq.respectTransparency false in
 instance [P.IsStableUnderBaseChange] [K.IsStableUnderBaseChange] [HasPullbacks C] :
     IsStableUnderBaseChange (sourceLocalClosure K P) where
   of_isPullback {Y} X W Z g f fst snd h hf := by

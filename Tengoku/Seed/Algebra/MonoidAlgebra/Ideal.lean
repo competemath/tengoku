@@ -2,20 +2,20 @@
 Copyright (c) 2023 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Ideal.BigOperators
-public import Tengoku.Seed.RingTheory.Ideal.Span
 public import Tengoku.Seed.Algebra.MonoidAlgebra.Defs
+public import Tengoku.Seed.RingTheory.Ideal.Span
+
+import Tengoku.Seed.RingTheory.Ideal.BigOperators
 
 /-!
 # Lemmas about ideals of `MonoidAlgebra` and `AddMonoidAlgebra`
 -/
 
 public section
-
 
 variable {k A G : Type*}
 

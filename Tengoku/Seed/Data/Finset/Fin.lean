@@ -2,12 +2,12 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Kim Morrison, Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finset.Card
 public import Tengoku.Seed.Data.Fin.Embedding
+public import Tengoku.Seed.Data.Finset.Card
 
 /-!
 # Finsets in `Fin n`
@@ -21,7 +21,6 @@ A few constructions for Finsets in `Fin n`.
 
 @[expose] public section
 
-
 variable {n : ℕ}
 
 namespace Finset
@@ -29,7 +28,7 @@ namespace Finset
 /-- Given a Finset `s` of `ℕ` contained in `{0,..., n-1}`, the corresponding Finset in `Fin n`
 is `s.attachFin h` where `h` is a proof that all elements of `s` are less than `n`. -/
 def attachFin (s : Finset ℕ) {n : ℕ} (h : ∀ m ∈ s, m < n) : Finset (Fin n) :=
-  ⟨s.1.pmap (fun a ha ↦ ⟨a, ha⟩) h, s.nodup.pmap fun _ _ _ _ ↦ Fin.val_eq_of_eq⟩
+  ⟨s.val.pmap (fun a ha ↦ ⟨a, ha⟩) h, s.nodup.pmap fun _ _ _ _ ↦ Fin.val_eq_of_eq⟩
 
 @[simp]
 theorem mem_attachFin {s : Finset ℕ} (h : ∀ m ∈ s, m < n) {a : Fin n} :

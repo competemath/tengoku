@@ -2,7 +2,7 @@
 Copyright (c) 2026 Thomas Browning. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.RingTheory.Ideal.Norm.AbsNorm
 For a ring with finite quotients, there are only finitely many ideals of bounded norm, see
 `Ring.HasFiniteQuotients.finite_cardQuot_le`. This file records the resulting `Northcott`
 instances.
-
 -/
 
 public section
@@ -26,7 +25,10 @@ variable {R : Type*} [CommRing R] [HasFiniteQuotients R]
 instance : Northcott fun p : Ideal R ↦ p.cardQuot :=
   ⟨Ring.HasFiniteQuotients.finite_cardQuot_le⟩
 
-instance [IsDedekindDomain R] [Module.Free ℤ R] :
+instance [IsDedekindDomain R] : Northcott fun I : Ideal R ↦ I.absNorm :=
+  ⟨Ring.HasFiniteQuotients.finite_absNorm_le⟩
+
+instance [IsDedekindDomain R] :
     Northcott fun p : IsDedekindDomain.HeightOneSpectrum R ↦ p.asIdeal.absNorm :=
   ⟨Ring.HasFiniteQuotients.finite_absNorm_heightOneSpectrum_le⟩
 

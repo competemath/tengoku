@@ -2,12 +2,11 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Bicategory.Adjunction.Mate
-public import Tengoku.Seed.CategoryTheory.Bicategory.Functor.Pseudofunctor
 
 /-!
 # The bicategory of adjunctions in a bicategory
@@ -27,7 +26,6 @@ both pullback and pushforward functors.
 * https://ncatlab.org/nlab/show/2-category+of+adjunctions
 * https://ncatlab.org/nlab/show/transformation+of+adjoints
 * https://ncatlab.org/nlab/show/mate
-
 -/
 
 @[expose] public section

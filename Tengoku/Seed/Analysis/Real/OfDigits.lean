@@ -2,14 +2,15 @@
 Copyright (c) 2025 Vasilii Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasilii Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Group.FunctionSeries
 public import Tengoku.Seed.Analysis.SpecificLimits.Normed
-public import Tengoku.Seed.Tactic.Rify
-public import Tengoku.Seed.Tactic.Qify
+
+import Tengoku.Seed.Analysis.Normed.Group.FunctionSeries
+import Tengoku.Seed.Tactic.Qify
+import Tengoku.Seed.Tactic.Rify
 
 /-!
 # Representation of reals in positional system
@@ -21,7 +22,7 @@ representations of reals as sequences of digits in positional system.
 
 * `ofDigits`: takes a sequence of digits `(d₀, d₁, ...)` (as an `ℕ → Fin b`),
   and returns the real number `0.d₀d₁d₂...`.
-* `digits`: takes a real number in $[0,1)$ and returns the sequence of its digits.
+* `digits`: takes a real number in `[0,1)` and returns the sequence of its digits.
 
 ## Main Statements
 
@@ -103,7 +104,7 @@ theorem abs_ofDigits_sub_ofDigits_le {b : ℕ} {x y : ℕ → Fin b} {n : ℕ}
     Finset.sum_congr rfl fun i hi ↦ by simp [ofDigitsTerm, hxy i (Finset.mem_range.mp hi)]
   rw [this, add_sub_add_left_eq_sub, ← mul_sub, abs_mul, abs_of_nonneg (by positivity)]
   apply mul_le_of_le_one_right (by positivity)
-  convert!
+  convert
     abs_sub_le_of_le_of_le (ofDigits_nonneg _) (ofDigits_le_one _) (ofDigits_nonneg _)
       (ofDigits_le_one _)
   simp
@@ -151,7 +152,7 @@ theorem hasSum_ofDigitsTerm_digits (x : ℝ) {b : ℕ} [NeZero b] (hb : 1 < b) (
   rw [hasSum_iff_tendsto_nat_of_summable_norm (by exact summable_ofDigitsTerm.abs)]
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le ?_ tendsto_const_nhds
     (le_sum_ofDigitsTerm_digits hx) (sum_ofDigitsTerm_digits_le hx)
-  convert! tendsto_const_nhds.sub (tendsto_pow_atTop_nhds_zero_of_abs_lt_one _)
+  convert tendsto_const_nhds.sub (tendsto_pow_atTop_nhds_zero_of_abs_lt_one _)
   · simp
   · simp [abs_of_nonneg, inv_lt_one_iff₀, hb]
 

@@ -2,18 +2,17 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Basic.Countable.Small
+public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Forget
 public import Tengoku.Seed.CategoryTheory.Limits.ColimitLimit
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.FunctorCategory
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Finite
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.FiniteLimits
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Filtered
-public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Forget
-public import Tengoku.Seed.CategoryTheory.Products.Bifunctor
-public import Tengoku.Seed.Data.Countable.Small
+
+import Tengoku.Seed.CategoryTheory.Limits.Types.Filtered
+import Tengoku.Seed.CategoryTheory.Products.Bifunctor
 
 /-!
 # Filtered colimits commute with finite limits.
@@ -25,11 +24,10 @@ colimit (over `K`) of the limits (over `J`) with the limit of the colimits is an
 (In fact, to prove that it is injective only requires that `J` has finitely many objects.)
 
 ## References
-* Borceux, Handbook of categorical algebra 1, Theorem 2.13.4
+
+* {cite "borceux-vol1"}[F. Borceux, _Handbook of Categorical Algebra 1_], Theorem 2.13.4
 * [Stacks: Filtered colimits](https://stacks.math.columbia.edu/tag/002W)
 -/
-
-set_option backward.defeqAttrib.useBackward true
 
 @[expose] public section
 
@@ -69,7 +67,7 @@ only that there are finitely many objects.
 variable [Finite J]
 
 /-- This follows the proof from
-* Borceux, Handbook of categorical algebra 1, Theorem 2.13.4
+* {cite "borceux-vol1"}[F. Borceux, _Handbook of Categorical Algebra 1_], Theorem 2.13.4
 -/
 theorem colimitLimitToLimitColimit_injective :
     Function.Injective (colimitLimitToLimitColimit F) := by
@@ -89,7 +87,7 @@ theorem colimitLimitToLimitColimit_injective :
           ((limit.π ((curry.obj (swap K J ⋙ F)).obj kx) j) x) =
         (colimit.ι ((curry.obj F).obj j) ky)
           ((limit.π ((curry.obj (swap K J ⋙ F)).obj ky) j) y) := by
-      simpa using! ConcreteCategory.congr_arg (limit.π (curry.obj F ⋙ colim) j) h
+      simpa using! congr(limit.π (curry.obj F ⋙ colim) j $h)
     -- and they are equations in a filtered colimit,
     -- so for each `j` we have some place `k j` to the right of both `kx` and `ky`
     simp only [colimit_eq_iff] at h
@@ -158,7 +156,8 @@ open CategoryTheory.Prod
 
 variable [IsFiltered K]
 
-/-- This follows the proof from `Borceux, Handbook of categorical algebra 1, Theorem 2.13.4`
+/-- This follows the proof from
+{cite "borceux-vol1"}[F. Borceux, _Handbook of Categorical Algebra 1_], Theorem 2.13.4,
 although with different names.
 -/
 theorem colimitLimitToLimitColimit_surjective :

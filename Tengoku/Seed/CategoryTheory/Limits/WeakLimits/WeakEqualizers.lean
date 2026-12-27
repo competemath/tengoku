@@ -2,18 +2,17 @@
 Copyright (c) 2026 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.WeakLimits.Basic
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Equalizers
+public import Tengoku.Seed.CategoryTheory.Limits.WeakLimits.Basic
 
 /-!
 # Weak equalizers
 
 These are weak limits for diagrams of shape `WalkingParallelPair`.
-
 -/
 
 @[expose] public section
@@ -55,7 +54,6 @@ noncomputable abbrev weakEqualizer.fork : Fork f g :=
 theorem weakEqualizer.fork_ι : (weakEqualizer.fork f g).ι = weakEqualizer.ι f g :=
   rfl
 
-@[simp]
 theorem weakEqualizer.fork_π_app_zero :
     (weakEqualizer.fork f g).π.app WalkingParallelPair.zero = weakEqualizer.ι f g :=
   rfl
@@ -64,7 +62,6 @@ theorem weakEqualizer.fork_π_app_zero :
 theorem weakEqualizer.condition : weakEqualizer.ι f g ≫ f = weakEqualizer.ι f g ≫ g :=
   Fork.condition <| weakLimit.cone <| parallelPair f g
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The weak equalizer built from `weakEqualizer.ι f g` is weakly limiting. -/
 def weakEqualizerIsWeakEqualizer : IsWeakLimit (Fork.ofι (weakEqualizer.ι f g)
     (weakEqualizer.condition f g)) :=
@@ -123,6 +120,6 @@ same `s` for all parts. -/
 def Fork.IsWeakLimit.mk' {X Y : C} {f g : X ⟶ Y} (t : Fork f g)
     (create : ∀ s : Fork f g, { l // l ≫ t.ι = s.ι}) :
     IsWeakLimit t :=
-  Fork.IsWeakLimit.mk t (fun s => (create s).1) (fun s => (create s).2)
+  Fork.IsWeakLimit.mk t (fun s => (create s).val) (fun s => (create s).property)
 
 end CategoryTheory.Limits

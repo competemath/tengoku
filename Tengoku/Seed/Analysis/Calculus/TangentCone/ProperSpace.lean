@@ -2,12 +2,12 @@
 Copyright (c) 2025 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Module.Seminorm.Basic
 public import Tengoku.Seed.Analysis.Calculus.TangentCone.Defs
+public import Tengoku.Seed.Analysis.Normed.Module.Seminorm.Norm
 
 /-!
 # Tangent cone in a proper space
@@ -24,9 +24,7 @@ open scoped Topology
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
-/-- In a proper space, the tangent cone at a non-isolated point is nontrivial.
-@isnad1 id=nonempty.1h4v.s7.cf1040ffb275 from=seed src=0 shape=282a3d5a vocab=308bcac0
--/
+/-- In a proper space, the tangent cone at a non-isolated point is nontrivial. -/
 theorem tangentConeAt_nonempty_of_properSpace [ProperSpace E]
     {s : Set E} {x : E} (hx : AccPt x (𝓟 s)) :
     (tangentConeAt 𝕜 s x ∩ {0}ᶜ).Nonempty := by

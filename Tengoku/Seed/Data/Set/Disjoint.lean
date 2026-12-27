@@ -2,7 +2,7 @@
 Copyright (c) 2014 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,7 @@ public section
 
 assert_not_exists HeytingAlgebra RelIso
 
-/-! ### Set coercion to a type -/
+/-! ## Set coercion to a type -/
 
 universe u v
 
@@ -24,8 +24,7 @@ namespace Set
 
 variable {α : Type u} {s t u s₁ s₂ t₁ t₂ : Set α}
 
-
-/-! ### Disjointness -/
+/-! ## Disjointness -/
 
 protected theorem disjoint_iff : Disjoint s t ↔ s ∩ t ⊆ ∅ :=
   disjoint_iff_inf_le
@@ -65,10 +64,8 @@ lemma disjoint_of_subset_right (h : t ⊆ u) (d : Disjoint s u) : Disjoint s t :
 lemma disjoint_of_subset (hs : s₁ ⊆ s₂) (ht : t₁ ⊆ t₂) (h : Disjoint s₂ t₂) : Disjoint s₁ t₁ :=
   h.mono hs ht
 
-@[simp]
 lemma disjoint_union_left : Disjoint (s ∪ t) u ↔ Disjoint s u ∧ Disjoint t u := disjoint_sup_left
 
-@[simp]
 lemma disjoint_union_right : Disjoint s (t ∪ u) ↔ Disjoint s t ∧ Disjoint s u := disjoint_sup_right
 
 @[simp] lemma disjoint_empty (s : Set α) : Disjoint s ∅ := disjoint_bot_right
@@ -83,7 +80,7 @@ theorem disjoint_range_iff {β γ : Sort*} {x : β → α} {y : γ → α} :
 
 end Set
 
-/-! ### Disjoint sets -/
+/-! ## Disjoint sets -/
 
 variable {α : Type*} {s t u : Set α}
 

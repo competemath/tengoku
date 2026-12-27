@@ -2,12 +2,14 @@
 Copyright (c) 2024 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Lean.Linter.Deprecated
 public import Tengoku.Seed.Lean.Meta.RefinedDiscrTree.Basic
-public import Lean.Meta.CompletionName
+
+import Lean.Meta.CompletionName
 
 /-!
 # Constructing a RefinedDiscrTree
@@ -23,7 +25,6 @@ and does this with a parallel computation.
 
 There is also `createModuleDiscrTree` which does the same but with the constants
 from the current file.
-
 -/
 
 public section
@@ -91,7 +92,6 @@ instance : Append (PreDiscrTree α) where
 
 end PreDiscrTree
 
-
 /-- Information about a failed import. -/
 private structure ImportFailure where
   /-- Module containing the constant whose import failed. -/
@@ -154,7 +154,6 @@ Note: It is expensive to create two new `IO.Ref`s for every `MetaM` operation,
       exception := e }
     data.errors.modify (·.push i)
     return tree
-
 
 /--
 Contains a `PreDiscrTree` and any errors occurring during initialization of

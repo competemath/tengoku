@@ -2,7 +2,7 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.Data.Fintype.EquivFin
 -/
 
 public section
-
 
 variable {α : Type*}
 
@@ -55,7 +54,7 @@ theorem Fintype.card_finset_len [Fintype α] (k : ℕ) :
   simp [Fintype.subtype_card, Finset.card_univ]
 
 instance Set.fintype [Fintype α] : Fintype (Set α) :=
-  ⟨(@Finset.univ (Finset α) _).map coeEmb.1, fun s => by
+  ⟨(@Finset.univ (Finset α) _).map coeEmb.toEmbedding, fun s => by
     classical
     refine mem_map.2 ⟨({a | a ∈ s} : Finset _), Finset.mem_univ _, (coe_filter _ _).trans ?_⟩
     simp⟩

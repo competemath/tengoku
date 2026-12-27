@@ -2,15 +2,14 @@
 Copyright (c) 2021 Henry Swanson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Henry Swanson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.GroupTheory.Perm.Option
-public import Tengoku.Seed.Logic.Equiv.Defs
-public import Tengoku.Seed.Logic.Equiv.Option
-public import Tengoku.Seed.Tactic.ApplyFun
 public import Tengoku.Seed.Dynamics.FixedPoints.Defs
+public import Tengoku.Seed.GroupTheory.Perm.Option
+
+import Tengoku.Seed.Tactic.ApplyFun
 
 /-!
 # Derangements on types
@@ -18,6 +17,7 @@ public import Tengoku.Seed.Dynamics.FixedPoints.Defs
 In this file we define `derangements α`, the set of derangements on a type `α`.
 
 We also define some equivalences involving various subtypes of `Perm α` and `derangements α`:
+
 * `derangementsOptionEquivSigmaAtMostOneFixedPoint`: An equivalence between
   `derangements (Option α)` and the sigma-type `Σ a : α, {f : Perm α // fixedPoints f ⊆ a}`.
 * `derangementsRecursionEquiv`: An equivalence between `derangements (Option α)` and the
@@ -30,7 +30,6 @@ on derangements: `RemoveNone.fiber_none` and `RemoveNone.fiber_some`.
 
 @[expose] public section
 
-
 open Equiv Function
 
 /-- A permutation is a derangement if it has no fixed points. -/
@@ -40,8 +39,8 @@ def derangements (α : Type*) : Set (Perm α) :=
 variable {α β : Type*}
 
 theorem mem_derangements_iff_fixedPoints_eq_empty {f : Perm α} :
-    f ∈ derangements α ↔ fixedPoints f = ∅ :=
-  Set.eq_empty_iff_forall_notMem.symm
+    f ∈ derangements α ↔ fixedPoints f = ∅ := by
+  simp [derangements, Set.eq_empty_iff_forall_notMem, IsFixedPt]
 
 /-- If `α` is equivalent to `β`, then `derangements α` is equivalent to `derangements β`. -/
 def Equiv.derangementsCongr (e : α ≃ β) : derangements α ≃ derangements β :=
@@ -75,8 +74,8 @@ protected def subtypeEquiv (p : α → Prop) [DecidablePred p] :
 
 universe u
 /-- The set of permutations that fix either `a` or nothing is equivalent to the sum of:
-- derangements on `α`
-- derangements on `α` minus `a`. -/
+* derangements on `α`
+* derangements on `α` minus `a`. -/
 def atMostOneFixedPointEquivSum_derangements [DecidableEq α] (a : α) :
     { f : Perm α // fixedPoints f ⊆ {a} } ≃ (derangements ({a}ᶜ : Set α)) ⊕ (derangements α) :=
   calc
@@ -121,6 +120,7 @@ theorem RemoveNone.mem_fiber (a : Option α) (f : Perm α) :
       ∃ F : Perm (Option α), F ∈ derangements (Option α) ∧ F none = a ∧ removeNone F = f := by
   simp [RemoveNone.fiber, derangements]
 
+@[simp]
 theorem RemoveNone.fiber_none : RemoveNone.fiber (@none α) = ∅ := by
   rw [Set.eq_empty_iff_forall_notMem]
   intro f hyp
@@ -172,15 +172,12 @@ variable [DecidableEq α]
 of "permutations with `a` the only possible fixed point". -/
 def derangementsOptionEquivSigmaAtMostOneFixedPoint :
     derangements (Option α) ≃ Σ a : α, { f : Perm α | fixedPoints f ⊆ {a} } := by
-  have fiber_none_is_false : Equiv.RemoveNone.fiber (@none α) → False := by
-    rw [Equiv.RemoveNone.fiber_none]
-    exact IsEmpty.false
   calc
     derangements (Option α) ≃ Equiv.Perm.decomposeOption '' derangements (Option α) :=
       Equiv.image _ _
     _ ≃ Σ a : Option α, ↥(Equiv.RemoveNone.fiber a) := setProdEquivSigma _
     _ ≃ Σ a : α, ↥(Equiv.RemoveNone.fiber (some a)) :=
-      sigmaOptionEquivOfSome _ fiber_none_is_false
+      sigmaOptionEquivOfSome _ <| by simp
     _ ≃ Σ a : α, { f : Perm α | fixedPoints f ⊆ {a} } := by
       simp_rw [Equiv.RemoveNone.fiber_some]
       rfl

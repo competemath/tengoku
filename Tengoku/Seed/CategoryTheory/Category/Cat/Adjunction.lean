@@ -2,12 +2,12 @@
 Copyright (c) 2024 Nicolas Rolland. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nicolas Rolland
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Category.Cat
 public import Tengoku.Seed.CategoryTheory.Adjunction.Basic
+public import Tengoku.Seed.CategoryTheory.Category.Cat
 public import Tengoku.Seed.CategoryTheory.ConnectedComponents
 
 /-!
@@ -20,8 +20,8 @@ Another functor `connectedComponents : Cat ⥤ Type` maps a category to the set 
 components and functors to functions between those sets.
 
 ## Notes
-All this could be made with 2-functors
 
+All this could be made with 2-functors
 -/
 
 @[expose] public section

@@ -2,15 +2,16 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.InnerProductSpace.PiL2
-public import Tengoku.Seed.Analysis.SpecialFunctions.Sqrt
 public import Tengoku.Seed.Analysis.Normed.Module.Ball.Homeomorph
-public import Tengoku.Seed.Analysis.Calculus.ContDiff.WithLp
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.WithLp
+public import Tengoku.Seed.Analysis.SpecialFunctions.Sqrt
+
+import Tengoku.Seed.Analysis.Calculus.ContDiff.WithLp
+import Tengoku.Seed.Analysis.Calculus.FDeriv.WithLp
 
 /-!
 # Calculus in inner product spaces
@@ -198,7 +199,7 @@ open scoped RealInnerProductSpace
 theorem hasStrictFDerivAt_norm_sq (x : F) :
     HasStrictFDerivAt (fun x => ‖x‖ ^ 2) (2 • (innerSL ℝ x)) x := by
   simp only [sq, ← @inner_self_eq_norm_mul_norm ℝ]
-  convert! (hasStrictFDerivAt_id x).inner ℝ (hasStrictFDerivAt_id x)
+  apply ((hasStrictFDerivAt_id x).inner ℝ (hasStrictFDerivAt_id x)).congr_fderiv
   ext y
   simp [two_smul, real_inner_comm]
 

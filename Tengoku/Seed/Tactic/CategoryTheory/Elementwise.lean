@@ -2,13 +2,13 @@
 Copyright (c) 2021 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Tengoku.Seed.Tactic.ToAdditive
 public meta import Tengoku.Seed.Util.AddRelatedDecl
 public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Basic
-public meta import Tengoku.Seed.Tactic.ToAdditive
 
 /-!
 # Tools to reformulate category-theoretic lemmas in concrete categories
@@ -24,9 +24,9 @@ For more details, see the documentation attached to the `syntax` declaration.
 
 ## Main definitions
 
-- The `@[elementwise]` attribute.
+* The `@[elementwise]` attribute.
 
-- The `elementwise_of% h` term elaborator.
+* The `elementwise_of% h` term elaborator.
 
 ## Implementation
 
@@ -92,7 +92,7 @@ def elementwiseExpr (src : Name) (pf : Expr) (simpSides := true) :
         -- check that it's not a simp-trivial equality:
         forallTelescope ty' fun _ ty' => do
           if let some (_, lhs, rhs) := ty'.eq? then
-            if ← Batteries.Tactic.Lint.isSimpEq lhs rhs then
+            if ← Batteries.Linter.isSimpEq lhs rhs then
               throwError "applying simp to both sides reduces elementwise lemma for {src} \
                 to the trivial equality {ty'}. \
                 Either add `nosimp` or remove the `elementwise` attribute."
@@ -163,6 +163,7 @@ creates a new lemma for a `ConcreteCategory` giving an equation with those morph
 to some value.
 
 Syntax examples:
+
 - `@[elementwise]`
 - `@[elementwise nosimp]` to not use `simp` on both sides of the generated lemma
 - `@[elementwise (attr := simp)]` to apply the `simp` attribute to both the generated lemma and
@@ -170,7 +171,7 @@ Syntax examples:
 
 Example application of `elementwise`:
 
-```lean
+```code lean
 @[elementwise]
 lemma some_lemma {C : Type*} [Category* C]
     {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) (h : X ⟶ Z) (w : ...) : f ≫ g = h := ...
@@ -178,7 +179,7 @@ lemma some_lemma {C : Type*} [Category* C]
 
 produces
 
-```lean
+```code lean
 lemma some_lemma_apply {C : Type*} [Category* C]
     {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) (h : X ⟶ Z) (w : ...)
     {CC : ...} {FC : ...} [...] [ConcreteCategory C FC] (x : ToType X) : g (f x) = h x := ...
@@ -228,7 +229,7 @@ produces a proof of equation `∀ (x : X), f x = g x`, but with compositions ful
 right associated and identities removed.
 
 A typical example is using `elementwise_of%` to dynamically generate rewrite lemmas:
-```lean
+```code lean
 example (M N K : MonCat) (f : M ⟶ N) (g : N ⟶ K) (h : M ⟶ K) (w : f ≫ g = h) (m : M) :
     g (f m) = h m := by rw [elementwise_of% w]
 ```

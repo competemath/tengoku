@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -24,10 +24,9 @@ then `P.RankFunction ℕ` is non empty (TODO @joelriou).
 
 (We also introduce similar definitions for the structure `PairingCore`.)
 
-
 ## References
-* [Sean Moss, *Another approach to the Kan-Quillen model structure*][moss-2020]
 
+* {cite "moss-2020"}[Sean Moss, _Another approach to the Kan-Quillen model structure_]
 -/
 
 @[expose] public section
@@ -56,17 +55,11 @@ variable {P α} [WellFoundedLT α] (f : P.RankFunction α)
 
 include f
 
-/--
-@isnad1 id=wellfoun.0h5v.s5.3ee30ab1fb3b from=seed src=0 shape=9a643140 vocab=051764be
--/
 lemma wf_ancestralRel : WellFounded P.AncestralRel := by
   rw [wellFounded_iff_isEmpty_descending_chain]
   exact ⟨fun ⟨g, hg⟩ ↦ not_strictAnti_of_wellFoundedLT (f.rank ∘ g)
     (strictAnti_nat_of_succ_lt (fun n ↦ f.lt (hg n)))⟩
 
-/--
-@isnad1 id=isregula.0h5v.s5.ddbd17068828 from=seed src=0 shape=d2503544 vocab=42ebba9e
--/
 lemma isRegular [P.IsProper] : P.IsRegular where
   wf := f.wf_ancestralRel
 
@@ -78,7 +71,7 @@ simplices of the same dimension to a strict inequality. -/
 structure WeakRankFunction where
   /-- the (weak) rank function -/
   rank : P.II → α
-  lt {x y : P.II} : P.AncestralRel x y → x.1.dim = y.1.dim → rank x < rank y
+  lt {x y : P.II} : P.AncestralRel x y → x.val.dim = y.val.dim → rank x < rank y
 
 namespace WeakRankFunction
 
@@ -87,15 +80,12 @@ variable {P α} [WellFoundedLT α] [P.IsProper] (f : P.WeakRankFunction α)
 include f
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=wellfoun.0h5v.s5.b7529e954367 from=seed src=0 shape=8df530da vocab=921c92d6
--/
 lemma wf_ancestralRel : WellFounded P.AncestralRel := by
   rw [wellFounded_iff_isEmpty_descending_chain]
   refine ⟨fun ⟨g, hg⟩ ↦ ?_⟩
   obtain ⟨n₀, hn₀⟩ :=
     (wellFoundedGT_iff_monotone_chain_condition (α := ℕᵒᵈ)).1
-      inferInstance ⟨fun n ↦ (g n).1.dim,
+      inferInstance ⟨fun n ↦ (g n).val.dim,
         monotone_nat_of_le_succ (fun n ↦ (hg n).dim_le)⟩
   dsimp at hn₀
   refine not_strictAnti_of_wellFoundedLT (fun n ↦ f.rank (g (n₀ + n)))
@@ -103,9 +93,6 @@ lemma wf_ancestralRel : WellFounded P.AncestralRel := by
   rw [← add_assoc]
   exact f.lt (hg _) (by rw [← hn₀ (n₀ + n + 1) (by lia), ← hn₀ (n₀ + n) (by lia)])
 
-/--
-@isnad1 id=isregula.0h5v.s5.575d50cca760 from=seed src=0 shape=52c620d5 vocab=aec624dd
--/
 lemma isRegular : P.IsRegular where
   wf := f.wf_ancestralRel
 
@@ -140,7 +127,6 @@ structure WeakRankFunction where
   rank : h.ι → α
   lt {x y : h.ι} : h.AncestralRel x y → h.dim x = h.dim y → rank x < rank y
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Rank functions for `h : A.PairingCore` correspond to
 rank functions for `h.pairing : A.Pairing`. -/
 noncomputable def rankFunctionEquiv :
@@ -160,7 +146,6 @@ noncomputable def rankFunctionEquiv :
   left_inv _ := by simp
   right_inv _ := by simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Weak rank functions for `h : A.PairingCore` correspond to
 weak rank functions for `h.pairing : A.Pairing`. -/
 noncomputable def weakRankFunctionEquiv :
@@ -182,16 +167,10 @@ noncomputable def weakRankFunctionEquiv :
 
 variable {h α} [WellFoundedLT α]
 
-/--
-@isnad1 id=isregula.0h5v.s5.de9d779a8209 from=seed src=0 shape=52c620d5 vocab=26e36a49
--/
 lemma RankFunction.isRegular [h.IsProper] (f : h.RankFunction α) : h.IsRegular := by
   rw [← isRegular_pairing_iff]
   exact (h.rankFunctionEquiv α f).isRegular
 
-/--
-@isnad1 id=isregula.0h5v.s5.2c7f92aca904 from=seed src=0 shape=52c620d5 vocab=02202c61
--/
 lemma WeakRankFunction.isRegular [h.IsProper] (f : h.WeakRankFunction α) : h.IsRegular := by
   rw [← isRegular_pairing_iff]
   exact (h.weakRankFunctionEquiv α f).isRegular

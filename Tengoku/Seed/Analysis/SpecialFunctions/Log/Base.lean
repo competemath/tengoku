@@ -2,13 +2,14 @@
 Copyright (c) 2022 Bolton Bailey. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bolton Bailey, Chris Hughes, Abhimanyu Pallavi Sudhir, Jean Lo, Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Field
 public import Tengoku.Seed.Analysis.SpecialFunctions.Pow.Real
 public import Tengoku.Seed.Data.Int.Log
+
+import Tengoku.Seed.Algebra.BigOperators.Field
 
 /-!
 # Real logarithm base `b`
@@ -27,10 +28,9 @@ logarithm, continuity
 
 @[expose] public section
 
-
 open Set Filter Function
 
-open Topology
+open scoped Topology
 
 noncomputable section
 
@@ -117,7 +117,7 @@ theorem mul_logb {a b c : ℝ} (h₁ : b ≠ 0) (h₂ : b ≠ 1) (h₃ : b ≠ -
 
 theorem div_logb {a b c : ℝ} (h₁ : c ≠ 0) (h₂ : c ≠ 1) (h₃ : c ≠ -1) :
     logb a c / logb b c = logb a b :=
-  div_div_div_cancel_left' _ _ <| log_ne_zero.mpr ⟨h₁, h₂, h₃⟩
+  div_div_div_cancel_left₀ _ _ <| log_ne_zero.mpr ⟨h₁, h₂, h₃⟩
 
 theorem logb_rpow_eq_mul_logb_of_pos (hx : 0 < x) : logb b (x ^ y) = y * logb b x := by
   rw [logb, log_rpow hx, logb, mul_div_assoc]

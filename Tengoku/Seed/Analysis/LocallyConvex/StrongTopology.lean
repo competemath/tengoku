@@ -2,12 +2,12 @@
 Copyright (c) 2022 Anatole Dedecker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anatole Dedecker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 public import Tengoku.Seed.Topology.Algebra.Module.LocallyConvex
+public import Tengoku.Seed.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 
 /-!
 # Local convexity of the strong topology
@@ -17,7 +17,7 @@ locally convex.
 
 ## References
 
-* [N. Bourbaki, *Topological Vector Spaces*][bourbaki1987]
+* {cite "bourbaki1987"}[N. Bourbaki, _Topological Vector Spaces_]
 
 ## TODO
 
@@ -44,9 +44,6 @@ variable [Semiring R] [PartialOrder R]
 variable [NormedField 𝕜₁] [NormedField 𝕜₂] [Module 𝕜₁ E] [Module 𝕜₂ F] {σ : 𝕜₁ →+* 𝕜₂}
 variable [Module R F] [ContinuousConstSMul R F] [LocallyConvexSpace R F] [SMulCommClass 𝕜₂ R F]
 
-/--
-@isnad1 id=locallyc.2h7v.s8.e01b5b17cae6 from=seed src=0 shape=e3167303 vocab=ffdeb8ec
--/
 theorem locallyConvexSpace (𝔖 : Set (Set E)) (h𝔖₁ : 𝔖.Nonempty)
     (h𝔖₂ : DirectedOn (· ⊆ ·) 𝔖) :
     LocallyConvexSpace R (UniformConvergenceCLM σ F 𝔖) := by
@@ -68,9 +65,6 @@ variable [Semiring R] [PartialOrder R]
 variable [NormedField 𝕜₁] [NormedField 𝕜₂] [Module 𝕜₁ E] [Module 𝕜₂ F] {σ : 𝕜₁ →+* 𝕜₂}
 variable [Module R F] [ContinuousConstSMul R F] [LocallyConvexSpace R F] [SMulCommClass 𝕜₂ R F]
 
-/--
-@isnad1 id=locallyc.0h6v.s8.213b945ed938 from=seed src=0 shape=1a2c4ffe vocab=50a9147f
--/
 instance instLocallyConvexSpace : LocallyConvexSpace R (E →SL[σ] F) :=
   UniformConvergenceCLM.locallyConvexSpace R _ ⟨∅, Bornology.isVonNBounded_empty 𝕜₁ E⟩
     (directedOn_of_sup_mem fun _ _ => Bornology.IsVonNBounded.union)

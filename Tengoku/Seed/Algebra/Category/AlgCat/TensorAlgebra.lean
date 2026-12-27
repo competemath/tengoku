@@ -2,15 +2,16 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.AlgCat.Basic
-public import Tengoku.Seed.Algebra.Category.Grp.ZModuleEquivalence
-public import Tengoku.Seed.Algebra.Category.ModuleCat.ChangeOfRings
-public import Tengoku.Seed.Algebra.Ring.Shrink
 public import Tengoku.Seed.LinearAlgebra.TensorAlgebra.Basic
+
+import Tengoku.Seed.Algebra.Category.Grp.ZModuleEquivalence
+import Tengoku.Seed.Algebra.Category.ModuleCat.ChangeOfRings
+import Tengoku.Seed.Algebra.Ring.Shrink
 
 /-!
 # `TensorAlgebra` as a functor `ModuleCat R ⥤ AlgCat R`
@@ -31,7 +32,7 @@ namespace AlgCat
 /-- The functor sending an `R`-module `M` to its tensor algebra over `R`. -/
 @[simps]
 def tensorAlgebra (R : Type u) [CommRing R] : ModuleCat.{w} R ⥤ AlgCat.{max u w} R where
-  obj M := AlgCat.of R (TensorAlgebra R M)
+  obj M := ↧(TensorAlgebra R M)
   map f := AlgCat.ofHom (TensorAlgebra.lift _ (TensorAlgebra.ι _ ∘ₗ f.hom))
 
 variable (R : Type u) [CommRing R]

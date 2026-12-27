@@ -1,33 +1,8 @@
 /-
-Copyright (c) 2025 Javier Burroni. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Javier Burroni
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
-module
+module -- shake: keep-all
 
-public import Tengoku.Seed.Algebra.Order.SuccPred
-public import Tengoku.Seed.Data.PNat.Basic
+public import Tengoku.Seed.Order.SuccPred.PNat
 
-/-!
-# Order related instances for `ℕ+`
--/
-
-public section
-
-namespace PNat
-open Nat
-
-instance instSuccOrder : SuccOrder ℕ+ :=
-  .ofSuccLeIff (· + 1) Iff.rfl
-
-instance instSuccAddOrder : SuccAddOrder ℕ+ where
-  succ_eq_add_one _ := rfl
-
-instance instNoMaxOrder : NoMaxOrder ℕ+ where
-  exists_gt n := ⟨n + 1, lt_succ_self n⟩
-
-@[simp]
-lemma succ_eq_add_one (n : ℕ+) : Order.succ n = n + 1 := rfl
-
-end PNat
+deprecated_module (since := "2026-09-30")

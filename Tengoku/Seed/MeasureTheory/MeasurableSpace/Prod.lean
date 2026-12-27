@@ -2,7 +2,7 @@
 Copyright (c) 2020 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,8 +18,6 @@ This file talks about the measurability of operations on binary functions.
 public section
 
 assert_not_exists MeasureTheory.Measure
-
-noncomputable section
 
 open Set MeasurableSpace
 
@@ -111,7 +109,7 @@ lemma MeasurableEmbedding.prodMk_left {β γ : Type*} [MeasurableSingletonClass 
   measurable := Measurable.prodMk measurable_const hf.measurable
   measurableSet_image' := by
     intro s hs
-    convert! (MeasurableSet.singleton x).prod (hf.measurableSet_image.mpr hs)
+    convert (MeasurableSet.singleton x).prod (hf.measurableSet_image.mpr hs)
     ext x
     simp [Prod.ext_iff, eq_comm, ← exists_and_left, and_left_comm]
 

@@ -2,18 +2,17 @@
 Copyright (c) 2024 Amelia Livingston. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Amelia Livingston, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.HopfAlgebra.Basic
 public import Tengoku.Seed.RingTheory.Bialgebra.TensorProduct
+public import Tengoku.Seed.RingTheory.HopfAlgebra.Basic
 
 /-!
 # Tensor products of Hopf algebras
 
 We define the Hopf algebra instance on the tensor product of two Hopf algebras.
-
 -/
 
 public section

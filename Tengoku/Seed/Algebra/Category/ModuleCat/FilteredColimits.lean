@@ -2,7 +2,7 @@
 Copyright (c) 2021 Justus Springer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Justus Springer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,11 +20,9 @@ In this file, we start with a ring `R`, a small filtered category `J` and a func
 (in `AddCommGrpCat`) carries the structure of an `R`-module, thereby showing that the forgetful
 functor `forget₂ (ModuleCat R) AddCommGrpCat` preserves filtered colimits. In particular, this
 implies that `forget (ModuleCat R)` preserves filtered colimits.
-
 -/
 
 @[expose] public section
-
 
 universe v u
 
@@ -69,7 +67,6 @@ lemma M.mk_map {j k : J} (f : j ⟶ k) (x : F.obj j) :
 def colimitSMulAux (r : R) (x : Σ j, F.obj j) : M F :=
   M.mk F ⟨x.1, r • x.2⟩
 
-set_option backward.defeqAttrib.useBackward true in
 theorem colimitSMulAux_eq_of_rel (r : R) (x y : Σ j, F.obj j)
     (h : Types.FilteredColimit.Rel (F ⋙ forget (ModuleCat R)) x y) :
     colimitSMulAux F r x = colimitSMulAux F r y := by
@@ -140,7 +137,7 @@ instance colimitModule : Module R (M F) :=
 
 /-- The bundled `R`-module giving the filtered colimit of a diagram. -/
 def colimit : ModuleCat.{max v u, u} R :=
-  ModuleCat.of R (M F)
+  ↧(M F)
 
 /-- The linear map from a given `R`-module in the diagram to the colimit module. -/
 def coconeMorphism (j : J) : F.obj j ⟶ colimit F :=
@@ -153,12 +150,10 @@ def coconeMorphism (j : J) : F.obj j ⟶ colimit F :=
 @[implicit_reducible]
 def colimitCocone : Cocone F where
   pt := colimit F
-  ι :=
-    { app := coconeMorphism F
-      naturality _ _ f := by
-        ext
-        simpa using! (Types.TypeMax.colimitCocone
-          (F ⋙ forget (ModuleCat R))).ι.naturality_apply f _ }
+  ι.app := coconeMorphism F
+  ι.naturality _ _ f := by
+    ext x
+    exact (Types.TypeMax.colimitCocone (F ⋙ forget (ModuleCat R))).ι.naturality_apply f x
 
 /-- Given a cocone `t` of `F`, the induced monoid linear map from the colimit to the cocone point.
 We already know that this is a morphism between additive groups. The only thing left to see is that
@@ -175,7 +170,6 @@ def colimitDesc (t : Cocone F) : colimit F ⟶ t.pt :=
         obtain ⟨j, x, rfl⟩ := M.mk_surjective F x
         simp [hf] }
 
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc (attr := simp)]
 lemma ι_colimitDesc (t : Cocone F) (j : J) :
     dsimp% (colimitCocone F).ι.app j ≫ colimitDesc F t = t.ι.app j :=

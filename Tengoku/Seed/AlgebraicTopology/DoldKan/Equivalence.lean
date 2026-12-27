@@ -2,15 +2,13 @@
 Copyright (c) 2022 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.DoldKan.EquivalencePseudoabelian
-public import Tengoku.Seed.AlgebraicTopology.DoldKan.Normalized
 
 /-!
-
 # The Dold-Kan correspondence
 
 The Dold-Kan correspondence states that for any abelian category `A`, there is
@@ -63,12 +61,12 @@ In `FunctorGamma.lean`, assuming that the category `C` is additive,
 we define the functor in the other direction
 `Γ₂ : Karoubi (ChainComplex C ℕ) ⥤ Karoubi (SimplicialObject C)` as the formal
 extension of a functor `Γ₀ : ChainComplex C ℕ ⥤ SimplicialObject C` which is
-defined similarly as in [*Simplicial Homotopy Theory* by Goerss-Jardine][goerss-jardine-2009].
-In `Degeneracies.lean`, we show that `PInfty` vanishes on the image of degeneracy
+defined similarly as in {cite "goerss-jardine-2009"}[_Simplicial Homotopy Theory_ by
+Goerss-Jardine]. In `Degeneracies.lean`, we show that `PInfty` vanishes on the image of degeneracy
 operators, which is one of the key properties that makes it possible to construct
 the isomorphism `N₂Γ₂ : Γ₂ ⋙ N₂ ≅ 𝟭 (Karoubi (ChainComplex C ℕ))`.
 
-The rest of the proof follows the strategy in the [original paper by Dold][dold1958]. We show
+The rest of the proof follows the strategy in the {cite "dold1958"}[original paper by Dold]. We show
 that the functor `N₂` reflects isomorphisms in `NReflectsIso.lean`: this relies on a
 decomposition of the identity of `X _⦋n⦌` using `PInfty.f n` and degeneracies obtained in
 `Decomposition.lean`. Then, in `NCompGamma.lean`, we construct a natural transformation
@@ -117,13 +115,12 @@ TODO: dualise all of this as `CosimplicialObject A ⥤ CochainComplex A ℕ`. (I
 what is the best way to do this. The exact design may be decided when it is needed.)
 
 ## References
-* [Albrecht Dold, Homology of Symmetric Products and Other Functors of Complexes][dold1958]
-* [Paul G. Goerss, John F. Jardine, Simplicial Homotopy Theory][goerss-jardine-2009]
 
+* {cite "dold1958"}[A. Dold, _Homology of Symmetric Products and Other Functors of Complexes_]
+* {cite "goerss-jardine-2009"}[P. G. Goerss, J. F. Jardine, _Simplicial Homotopy Theory_]
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -169,9 +166,6 @@ def comparisonN : (N : SimplicialObject A ⥤ _) ≅ Idempotents.DoldKan.N :=
 def equivalence : SimplicialObject A ≌ ChainComplex A ℕ :=
   (Idempotents.DoldKan.equivalence (C := A)).changeFunctor comparisonN.symm
 
-/--
-@isnad1 id=eq.0h1v.s7.f6e625d38d3e from=seed src=0 shape=19d88a0a vocab=af0efa24
--/
 theorem equivalence_inverse : (equivalence : SimplicialObject A ≌ _).inverse = Γ :=
   rfl
 

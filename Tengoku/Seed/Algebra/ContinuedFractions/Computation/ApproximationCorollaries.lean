@@ -2,15 +2,15 @@
 Copyright (c) 2021 Kevin Kappelmann. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Kappelmann
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.ContinuedFractions.Computation.Approximations
-public import Tengoku.Seed.Algebra.ContinuedFractions.ConvergentsEquiv
-public import Tengoku.Seed.Algebra.Order.Archimedean.Basic
-public import Tengoku.Seed.Tactic.GCongr
 public import Tengoku.Seed.Topology.Order.LeftRightNhds
+
+import Tengoku.Seed.Algebra.ContinuedFractions.ConvergentsEquiv
+import Tengoku.Seed.Algebra.Order.Archimedean.Basic
 
 /-!
 # Corollaries From Approximation Lemmas (`Algebra.ContinuedFractions.Computation.Approximations`)
@@ -27,13 +27,13 @@ Moreover, we show the convergence of the continued fractions computations, that 
 
 ## Main Definitions
 
-- `ContFract.of` returns the (regular) continued fraction of a value.
+* `ContFract.of` returns the (regular) continued fraction of a value.
 
 ## Main Theorems
 
-- `GenContFract.of_convs_eq_convs'` shows that the convergents computations for
+* `GenContFract.of_convs_eq_convs'` shows that the convergents computations for
   `GenContFract.of` are equivalent.
-- `GenContFract.of_convergence` shows that `(GenContFract.of v).convs` converges to `v`.
+* `GenContFract.of_convergence` shows that `(GenContFract.of v).convs` converges to `v`.
 
 ## Tags
 
@@ -66,9 +66,6 @@ section Convergence
 
 We next show that `(GenContFract.of v).convs n` converges to `v`.
 -/
-
-
-variable [Archimedean K]
 
 open Nat
 

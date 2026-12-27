@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,7 +19,6 @@ that for a certain `p₀ : ℕ` and any `x : X n`, `φ n x` and `x` coincide
 up to the degree `p₀ + n`, then we construct a cochain
 `InductionUp.limitSequence` in `Cochain K L d` which coincides with the
 `n`th-iteration of `φ` evaluated on `x₀` up to the degree `p₀ + n` for any `n : ℕ`.
-
 -/
 
 @[expose] public section
@@ -52,9 +51,6 @@ def sequence : ∀ n, X n
   | n + 1 => φ n (sequence n)
 
 include hφ in
-/--
-@isnad1 id=equpto.2h10v.s8.de693bbc605f from=seed src=0 shape=efa5ac1f vocab=e0e34b2e
--/
 lemma sequence_eqUpTo (n₁ n₂ : ℕ) (h : n₁ ≤ n₂) :
     (sequence φ x₀ n₁).val.EqUpTo (sequence φ x₀ n₂).val (p₀ + n₁) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le h
@@ -75,13 +71,10 @@ evaluating iterations of `φ` on `x₀`. -/
 @[nolint unusedArguments]
 def limitSequence (_ : ∀ (n : ℕ) (x : X n), (φ n x).val.EqUpTo x.val (p₀ + n)) (x₀ : X 0) :
     Cochain K L d :=
-  Cochain.mk (fun p q hpq => (sequence φ x₀ (p - p₀).toNat).1.v p q hpq)
+  Cochain.mk (fun p q hpq => (sequence φ x₀ (p - p₀).toNat).val.v p q hpq)
 
-/--
-@isnad1 id=equpto.1h9v.s8.0140608474f4 from=seed src=0 shape=5bcc8e01 vocab=f23a0f09
--/
 lemma limitSequence_eqUpTo (n : ℕ) :
-    (limitSequence φ hφ x₀).EqUpTo (sequence φ x₀ n).1 (p₀ + n) := by
+    (limitSequence φ hφ x₀).EqUpTo (sequence φ x₀ n).val (p₀ + n) := by
   intro p q hpq hp
   exact sequence_eqUpTo φ hφ _ _ _ (by lia) _ _ _ (by lia)
 

@@ -2,7 +2,7 @@
 Copyright (c) 2020 Bryan Gin-ge Chen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bryan Gin-ge Chen, Kevin Lacker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,45 +16,55 @@ This file contains some "named" commutative ring identities.
 
 public section
 
+/-- `(x + y) ^ n` can be expressed as `x ^ n + n * x ^ (n - 1) * y + k * y ^ 2` for some `k` in the
+ring. -/
+theorem add_pow_expansion {R : Type*} [CommSemiring R] (x y : R) :
+    ∀ n : ℕ, ∃ k, (x + y) ^ n = x ^ n + n * x ^ (n - 1) * y + k * y ^ 2
+  | 0 => ⟨0, by simp⟩
+  | 1 => ⟨0, by simp⟩
+  | n + 2 => by
+    obtain ⟨z, hz⟩ := add_pow_expansion x y (n + 1)
+    refine ⟨x * z + (n + 1) * x ^ n + z * y, ?_⟩
+    calc
+      (x + y) ^ (n + 2) = (x + y) * (x + y) ^ (n + 1) := by ring
+      _ = (x + y) * (x ^ (n + 1) + ↑(n + 1) * x ^ (n + 1 - 1) * y + z * y ^ 2) := by rw [hz]
+      _ = x ^ (n + 2) + ↑(n + 2) * x ^ (n + 1) * y + (x * z + (n + 1) * x ^ n + z * y) * y ^ 2 := by
+        push_cast
+        ring
 
 variable {R : Type*} [CommRing R] {a b x₁ x₂ x₃ x₄ x₅ x₆ x₇ x₈ y₁ y₂ y₃ y₄ y₅ y₆ y₇ y₈ n : R}
 
 /-- Brahmagupta-Fibonacci identity or Diophantus identity, see
-<https://en.wikipedia.org/wiki/Brahmagupta%E2%80%93Fibonacci_identity>.
+{url}`https://en.wikipedia.org/wiki/Brahmagupta%E2%80%93Fibonacci_identity`.
 
 This sign choice here corresponds to the signs obtained by multiplying two complex numbers.
-@isnad1 id=eq.0h5v.s8.8eb2894ca5dc from=seed src=0 shape=3bf51390 vocab=9c1cdc1d
 -/
 theorem sq_add_sq_mul_sq_add_sq :
     (x₁ ^ 2 + x₂ ^ 2) * (y₁ ^ 2 + y₂ ^ 2) = (x₁ * y₁ - x₂ * y₂) ^ 2 + (x₁ * y₂ + x₂ * y₁) ^ 2 := by
   ring
 
-/-- Brahmagupta's identity, see <https://en.wikipedia.org/wiki/Brahmagupta%27s_identity>
-@isnad1 id=eq.0h6v.s8.6d500d3c1363 from=seed src=0 shape=66481669 vocab=9c1cdc1d
+/-- Brahmagupta's identity, see {url}`https://en.wikipedia.org/wiki/Brahmagupta%27s_identity`
 -/
 theorem sq_add_mul_sq_mul_sq_add_mul_sq :
     (x₁ ^ 2 + n * x₂ ^ 2) * (y₁ ^ 2 + n * y₂ ^ 2) =
     (x₁ * y₁ - n * x₂ * y₂) ^ 2 + n * (x₁ * y₂ + x₂ * y₁) ^ 2 := by
   ring
 
-/-- Sophie Germain's identity, see <https://www.cut-the-knot.org/blue/SophieGermainIdentity.shtml>.
-@isnad1 id=eq.0h3v.s8.0302e46821a4 from=seed src=0 shape=aa53c5b3 vocab=9c1cdc1d
+/-- Sophie Germain's identity, see {url}`https://www.cut-the-knot.org/blue/SophieGermainIdentity.shtml`.
 -/
 theorem pow_four_add_four_mul_pow_four :
     a ^ 4 + 4 * b ^ 4 = ((a - b) ^ 2 + b ^ 2) * ((a + b) ^ 2 + b ^ 2) := by
   ring
 
-/-- Sophie Germain's identity, see <https://www.cut-the-knot.org/blue/SophieGermainIdentity.shtml>.
-@isnad1 id=eq.0h3v.s8.96c04c858ea3 from=seed src=0 shape=ba975ff3 vocab=9c1cdc1d
+/-- Sophie Germain's identity, see {url}`https://www.cut-the-knot.org/blue/SophieGermainIdentity.shtml`.
 -/
 theorem pow_four_add_four_mul_pow_four' :
     a ^ 4 + 4 * b ^ 4 = (a ^ 2 - 2 * a * b + 2 * b ^ 2) * (a ^ 2 + 2 * a * b + 2 * b ^ 2) := by
   ring
 
-/-- Euler's four-square identity, see <https://en.wikipedia.org/wiki/Euler%27s_four-square_identity>.
+/-- Euler's four-square identity, see {url}`https://en.wikipedia.org/wiki/Euler%27s_four-square_identity`.
 
 This sign choice here corresponds to the signs obtained by multiplying two quaternions.
-@isnad1 id=eq.0h9v.s9.45d331d2f2a8 from=seed src=0 shape=7697f2b3 vocab=9c1cdc1d
 -/
 theorem sum_four_sq_mul_sum_four_sq :
     (x₁ ^ 2 + x₂ ^ 2 + x₃ ^ 2 + x₄ ^ 2) * (y₁ ^ 2 + y₂ ^ 2 + y₃ ^ 2 + y₄ ^ 2) =
@@ -63,10 +73,9 @@ theorem sum_four_sq_mul_sum_four_sq :
         (x₁ * y₄ + x₂ * y₃ - x₃ * y₂ + x₄ * y₁) ^ 2 := by
   ring
 
-/-- Degen's eight squares identity, see <https://en.wikipedia.org/wiki/Degen%27s_eight-square_identity>.
+/-- Degen's eight squares identity, see {url}`https://en.wikipedia.org/wiki/Degen%27s_eight-square_identity`.
 
 This sign choice here corresponds to the signs obtained by multiplying two octonions.
-@isnad1 id=eq.0h17v.s11.68b9b1f3bd22 from=seed src=0 shape=a4fe5f61 vocab=9c1cdc1d
 -/
 theorem sum_eight_sq_mul_sum_eight_sq :
     (x₁ ^ 2 + x₂ ^ 2 + x₃ ^ 2 + x₄ ^ 2 + x₅ ^ 2 + x₆ ^ 2 + x₇ ^ 2 + x₈ ^ 2) *

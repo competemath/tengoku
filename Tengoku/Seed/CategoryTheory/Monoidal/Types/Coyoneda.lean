@@ -2,12 +2,12 @@
 Copyright (c) 2018 Michael Jendrusch. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Jendrusch, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.Types.Basic
 public import Tengoku.Seed.CategoryTheory.Monoidal.CoherenceLemmas
+public import Tengoku.Seed.CategoryTheory.Monoidal.Types.Basic
 
 /-!
 # `(𝟙_ C ⟶ -)` is a lax monoidal functor to `Type`
@@ -21,7 +21,6 @@ namespace CategoryTheory
 
 open Opposite MonoidalCategory
 
-set_option backward.defeqAttrib.useBackward true in
 attribute [local simp] types_tensorObj_def types_tensorUnit_def in
 instance (C : Type u) [Category.{v} C] [MonoidalCategory C] :
     (coyoneda.obj (op (𝟙_ C))).LaxMonoidal :=

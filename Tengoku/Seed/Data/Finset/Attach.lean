@@ -2,7 +2,7 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura, Jeremy Avigad, Minchao Wu, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,7 +20,6 @@ public import Tengoku.Seed.Data.Multiset.MapFold
 ## Tags
 
 finite sets, finset
-
 -/
 
 @[expose] public section
@@ -45,10 +44,10 @@ attribute [local trans] Subset.trans Superset.trans
 /-- `attach s` takes the elements of `s` and forms a new set of elements of the subtype
 `{x // x ∈ s}`. -/
 def attach (s : Finset α) : Finset { x // x ∈ s } :=
-  ⟨Multiset.attach s.1, nodup_attach.2 s.2⟩
+  ⟨Multiset.attach s.val, nodup_attach.2 s.nodup⟩
 
 @[simp]
-theorem attach_val (s : Finset α) : s.attach.1 = s.1.attach :=
+theorem attach_val (s : Finset α) : s.attach.val = s.val.attach :=
   rfl
 
 @[simp, grind ←]

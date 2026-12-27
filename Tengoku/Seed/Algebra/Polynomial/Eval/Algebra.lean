@@ -2,7 +2,7 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Johannes Hölzl, Kim Morrison, Jens Wagemaker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,9 +19,7 @@ TODO: merge with parts of `Mathlib/Algebra/Polynomial/AlgebraMap.lean`?
 
 public section
 
-noncomputable section
-
-open Polynomial
+open AddMonoidAlgebra Polynomial
 
 namespace Polynomial
 
@@ -39,8 +37,8 @@ variable [CommSemiring R] [Semiring S] [Algebra R S] (x : S) (p q : R[X])
 
 @[simp]
 theorem eval₂_mul' :
-    (p * q).eval₂ (algebraMap R S) x = p.eval₂ (algebraMap R S) x * q.eval₂ (algebraMap R S) x := by
-  exact eval₂_mul_noncomm _ _ fun k => Algebra.commute_algebraMap_left (coeff q k) x
+    (p * q).eval₂ (algebraMap R S) x = p.eval₂ (algebraMap R S) x * q.eval₂ (algebraMap R S) x :=
+  eval₂_mul_noncomm _ _ fun k => Algebra.commute_algebraMap_left (coeff q k) x
 
 @[simp]
 theorem eval₂_pow' (n : ℕ) :

@@ -2,15 +2,16 @@
 Copyright (c) 2022 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Lean.Elab.Tactic.Induction
 public meta import Tengoku.Seed.Std.Data.List.Basic
 public meta import Tengoku.Seed.Std.Lean.Expr
-import all Lean.Elab.Tactic.Induction -- for `getElimNameInfo`
+public meta import Lean.Elab.Tactic.Induction
 public import Tengoku.Seed.Init
+
+import all Lean.Elab.Tactic.Induction -- for `getElimNameInfo`
 
 /-!
 # Backward compatible implementation of lean 3 `cases` tactic
@@ -73,7 +74,8 @@ def ElimApp.evalNames (elimInfo : ElimInfo) (alts : Array ElimApp.Alt) (withArg 
     subgoals := subgoals.push g
   pure subgoals
 
-/-- `induction' x` applies induction on the variable `x` of the inductive type `t` to the main goal,
+/--
+`induction' x` applies induction on the variable `x` of the inductive type `t` to the main goal,
 producing one goal for each constructor of `t`, in which `x` is replaced by that constructor
 applied to newly introduced variables. `induction'` adds an inductive hypothesis for
 each recursive argument to the constructor. This is a backwards-compatible variant of the
@@ -95,6 +97,7 @@ Prefer `induction` when possible, because it promotes structured proofs.
   inductive hypothesis.
 
 Example:
+
 ```
 open Nat
 
@@ -120,7 +123,7 @@ elab (name := induction') "induction' " tgts:(Parser.Tactic.elimTarget,+)
     usingArg:((" using " ident)?)
     withArg:((" with" (ppSpace colGt binderIdent)+)?)
     genArg:((" generalizing" (ppSpace colGt ident)+)?) : tactic => do
-  let (targets, toTag) ← elabElimTargets tgts.1.getSepArgs
+  let (targets, toTag) ← elabElimTargets tgts.raw.getSepArgs
   let g :: gs ← getUnsolvedGoals | throwNoGoalsToBeSolved
   g.withContext do
     let elimInfo ← getElimNameInfo usingArg targets (induction := true)
@@ -128,7 +131,7 @@ elab (name := induction') "induction' " tgts:(Parser.Tactic.elimTarget,+)
     checkInductionTargets targets
     let targetFVarIds := targets.map (·.fvarId!)
     g.withContext do
-      let genArgs ← if genArg.1.isNone then pure #[] else getFVarIds genArg.1[1].getArgs
+      let genArgs ← if genArg.raw.isNone then pure #[] else getFVarIds genArg.raw[1].getArgs
       let forbidden ← mkGeneralizationForbiddenSet targets
       let mut s ← getFVarSetToGeneralize targets forbidden
       for v in genArgs do
@@ -149,7 +152,10 @@ elab (name := induction') "induction' " tgts:(Parser.Tactic.elimTarget,+)
           (generalized := fvarIds) (toClear := targetFVarIds) (toTag := toTag)
         setGoals <| (subgoals ++ result.others).toList ++ gs
 
-/-- `cases' x`, where the variable `x` has inductive type `t`, splits the main goal,
+deprecated_syntax induction' "use `induction` instead" (since := "2026-12-18")
+
+/--
+`cases' x`, where the variable `x` has inductive type `t`, splits the main goal,
 producing one goal for each constructor of `t`, in which `x` is replaced by that constructor
 applied to newly introduced variables. This is a backwards-compatible variant of the
 `cases` tactic in Lean 4 core.
@@ -169,6 +175,7 @@ structured proofs.
   bound variables.
 
 Example:
+
 ```
 example (h : p ∨ q) : q ∨ p := by
   cases' h with hp hq
@@ -189,7 +196,7 @@ example (h : p ∨ q) : q ∨ p := by
 -/
 elab (name := cases') "cases' " tgts:(Parser.Tactic.elimTarget,+) usingArg:((" using " ident)?)
   withArg:((" with" (ppSpace colGt binderIdent)+)?) : tactic => do
-  let (targets, toTag) ← elabElimTargets tgts.1.getSepArgs
+  let (targets, toTag) ← elabElimTargets tgts.raw.getSepArgs
   let g :: gs ← getUnsolvedGoals | throwNoGoalsToBeSolved
   g.withContext do
     let elimInfo ← getElimNameInfo usingArg targets (induction := false)
@@ -206,5 +213,7 @@ elab (name := cases') "cases' " tgts:(Parser.Tactic.elimTarget,+) usingArg:((" u
       let subgoals ← ElimApp.evalNames elimInfo result.alts withArg
          (numEqs := targets.size) (toClear := targetsNew) (toTag := toTag)
       setGoals <| subgoals.toList ++ gs
+
+deprecated_syntax cases' "use `obtain`, `rcases` or `cases` instead" (since := "2026-12-18")
 
 end Mathlib.Tactic

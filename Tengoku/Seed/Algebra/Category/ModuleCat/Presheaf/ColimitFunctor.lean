@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,10 +21,10 @@ on a type-synonym `PresheafOfModules.ModuleColimit` for `cM.pt`. This extends to
 a functor `PresheafOfModules.colimitFunctor : PresheafOfModules R ⥤ ModuleCat cR.pt`.
 
 ## TODO (@joelriou)
+
 * Define fiber functors on categories of (pre)sheaves of modules
 * Refactor `Mathlib/Algebra/Category/ModuleCat/Stalk.lean` so that it uses
-this slightly more general construction.
-
+  this slightly more general construction.
 -/
 
 @[expose] public section
@@ -42,7 +42,6 @@ variable {C : Type u} [Category.{v} C] [LocallySmall.{w} C]
   [IsCofiltered C] [InitiallySmall.{w} C]
   {R : Cᵒᵖ ⥤ RingCat.{w}} {cR : Cocone R} (hcR : IsColimit cR)
 
-set_option backward.defeqAttrib.useBackward true in
 variable (cR) in
 /-- Given a cocone `cR` for a functor `R : Cᵒᵖ ⥤ RingCat`, this is the
 functor `ModuleCat cR.pt ⥤ PresheafOfModules R` which sends a module `M`
@@ -84,8 +83,7 @@ noncomputable def coconeSMul :
   ι.app U := ↾fun ⟨(r : R.obj U), (m : M.obj U)⟩ ↦ by exact cM.ι.app U (r • m)
   ι.naturality V U f := by
     ext ⟨r, m⟩
-    exact (ConcreteCategory.congr_arg (cM.ι.app U)
-      (M.map_smul f r m).symm).trans (ConcreteCategory.congr_hom (cM.w f) _)
+    exact congr(cM.ι.app U $((M.map_smul f r m).symm)).trans congr($(cM.w f) _)
 
 noncomputable instance : SMul cR.pt (ModuleColimit hcR hcM) where
   smul :=
@@ -101,19 +99,13 @@ variable {hcR hcM} in
 noncomputable abbrev ιM {U : Cᵒᵖ} : M.obj U →+ ModuleColimit hcR hcM :=
   (cM.ι.app U).hom
 
-/--
-@isnad1 id=eq.0h10v.s11.0b63e5cd3cec from=seed src=0 shape=3ba0d6c7 vocab=f62b83e6
--/
 @[simp]
 lemma smul_eq {U : Cᵒᵖ} (r : R.obj U) (m : M.obj U) :
     ιR cR r • ιM (hcR := hcR) (hcM := hcM) m = ιM (r • m) :=
-  ConcreteCategory.congr_hom (((isColimitOfPreserves (forget _) hcR).tensor
-    (isColimitOfPreserves (forget _) hcM)).fac (coconeSMul hcR hcM) U) ⟨r, m⟩
+  congr($(((isColimitOfPreserves (forget _) hcR).tensor
+    (isColimitOfPreserves (forget _) hcM)).fac (coconeSMul hcR hcM) U) ⟨r, m⟩)
 
 variable {hcR hcM} in
-/--
-@isnad1 id=ex.0h8v.s9.c0fddea49bea from=seed src=0 shape=87b6171e vocab=ed80d344
--/
 lemma ιM_jointly_surjective (m : ModuleColimit hcR hcM) :
     ∃ (U : Cᵒᵖ) (x : M.obj U), ιM x = m :=
   Types.jointly_surjective_of_isColimit
@@ -121,9 +113,6 @@ lemma ιM_jointly_surjective (m : ModuleColimit hcR hcM) :
 
 set_option backward.isDefEq.respectTransparency false in
 variable {hcR hcM hcM'} in
-/--
-@isnad1 id=ex.0h12v.s10.bdb568a0612f from=seed src=0 shape=e5c1ba55 vocab=ed80d344
--/
 lemma ιM_jointly_surjective₂ (m : ModuleColimit hcR hcM) (m' : ModuleColimit hcR hcM') :
     ∃ (U : Cᵒᵖ) (x : M.obj U) (x' : M'.obj U), ιM x = m ∧ ιM x' = m' := by
   obtain ⟨U, ⟨x, x'⟩, h⟩ := Types.jointly_surjective_of_isColimit
@@ -135,9 +124,6 @@ lemma ιM_jointly_surjective₂ (m : ModuleColimit hcR hcM) (m' : ModuleColimit 
 
 set_option backward.isDefEq.respectTransparency false in
 variable {hcR hcM hcM' hcM''} in
-/--
-@isnad1 id=ex.0h16v.s11.9fe6217fc2ee from=seed src=0 shape=91b52d8e vocab=ed80d344
--/
 lemma ιM_jointly_surjective₃ (m : ModuleColimit hcR hcM) (m' : ModuleColimit hcR hcM')
     (m'' : ModuleColimit hcR hcM'') :
     ∃ (U : Cᵒᵖ) (x : M.obj U) (x' : M'.obj U) (x'' : M''.obj U),
@@ -151,9 +137,6 @@ lemma ιM_jointly_surjective₃ (m : ModuleColimit hcR hcM) (m' : ModuleColimit 
   exact ⟨U, x, x', x'', rfl, rfl, rfl⟩
 
 include hcR in
-/--
-@isnad1 id=ex.0h5v.s8.a958c58ebb4c from=seed src=0 shape=3124c2d1 vocab=6ebb103f
--/
 lemma ιR_jointly_surjective (r : cR.pt) :
     ∃ (U : Cᵒᵖ) (a : R.obj U), ιR cR a = r :=
   Types.jointly_surjective_of_isColimit
@@ -161,9 +144,6 @@ lemma ιR_jointly_surjective (r : cR.pt) :
 
 set_option backward.isDefEq.respectTransparency false in
 variable {hcR hcM} in
-/--
-@isnad1 id=ex.0h9v.s10.fa7926e7cb91 from=seed src=0 shape=0d3f8bfb vocab=00943a0c
--/
 lemma jointly_surjective₂ (r : cR.pt) (m : ModuleColimit hcR hcM) :
     ∃ (U : Cᵒᵖ) (a : R.obj U) (x : M.obj U),
       ιR cR a = r ∧ ιM x = m := by
@@ -176,9 +156,6 @@ lemma jointly_surjective₂ (r : cR.pt) (m : ModuleColimit hcR hcM) :
 
 set_option backward.isDefEq.respectTransparency false in
 variable {hcR hcM} in
-/--
-@isnad1 id=ex.0h10v.s10.0999998dbd5e from=seed src=0 shape=c32b580f vocab=00943a0c
--/
 lemma jointly_surjective₃ (r₁ r₂ : cR.pt) (m : ModuleColimit hcR hcM) :
     ∃ (U : Cᵒᵖ) (a₁ a₂ : R.obj U) (x : M.obj U),
       ιR cR a₁ = r₁ ∧ ιR cR a₂ = r₂ ∧ ιM x = m := by
@@ -192,9 +169,6 @@ lemma jointly_surjective₃ (r₁ r₂ : cR.pt) (m : ModuleColimit hcR hcM) :
 
 set_option backward.isDefEq.respectTransparency false in
 variable {hcR hcM hcM'} in
-/--
-@isnad1 id=ex.0h13v.s10.a4e08bf4026a from=seed src=0 shape=6a8fae94 vocab=00943a0c
--/
 lemma jointly_surjective₃' (r : cR.pt) (m₁ : ModuleColimit hcR hcM) (m₂ : ModuleColimit hcR hcM') :
     ∃ (U : Cᵒᵖ) (a : R.obj U) (x₁ : M.obj U) (x₂ : M'.obj U),
       ιR cR a = r ∧ ιM x₁ = m₁ ∧ ιM x₂ = m₂ := by
@@ -229,33 +203,24 @@ noncomputable instance : Module cR.pt (ModuleColimit hcR hcM) where
 /-- Auxiliary definition for `homEquiv`. This is the universal property
 of `PresheafOfModules.ModuleColimit`, as an abelian group. -/
 noncomputable def homEquiv' {N : Type w} [AddCommGroup N] :
-    (ModuleColimit hcR hcM →+ N) ≃+ (M.presheaf ⟶ (Functor.const _).obj (.of N)) where
+    (ModuleColimit hcR hcM →+ N) ≃+ (M.presheaf ⟶ (Functor.const _).obj ↧N) where
   toEquiv := (ConcreteCategory.homEquiv (X := AddCommGrpCat.of (ModuleColimit hcR hcM))
-    (Y := AddCommGrpCat.of N)).symm.trans hcM.homEquiv
+    (Y := ↧N)).symm.trans hcM.homEquiv
   map_add' _ _ := rfl
 
 omit [LocallySmall.{w, v, u} C] [IsCofiltered C] [InitiallySmall C] in
-/--
-@isnad1 id=eq.0h11v.s12.abaa09928ff2 from=seed src=0 shape=84bfa105 vocab=bc07c532
--/
 lemma homEquiv'_app_apply {N : ModuleCat.{w} cR.pt}
     (α : ModuleColimit hcR hcM →+ N) {X : Cᵒᵖ} (x : M.obj X) :
     dsimp% (homEquiv' hcR hcM α).app X x = α (cM.ι.app X x) :=
   rfl
 
 omit [LocallySmall.{w, v, u} C] [IsCofiltered C] [InitiallySmall C] in
-/--
-@isnad1 id=eq.0h11v.s12.744e42c899a8 from=seed src=0 shape=1f1f6da7 vocab=456ad46f
--/
 lemma homEquiv'_symm_apply {N : ModuleCat.{w} cR.pt}
-    (β : M.presheaf ⟶ (Functor.const _).obj (.of N)) {X : Cᵒᵖ} (x : M.obj X) :
+    (β : M.presheaf ⟶ (Functor.const _).obj ↧N) {X : Cᵒᵖ} (x : M.obj X) :
     (homEquiv' hcR hcM).symm β (cM.ι.app X x) = β.app X x :=
-  ConcreteCategory.congr_hom (hcM.ι_app_homEquiv_symm β X) x
+  congr($(hcM.ι_app_homEquiv_symm β X) x)
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=iff.0h9v.s13.07cd3a870d29 from=seed src=0 shape=a5e5079f vocab=6ac9f87b
--/
 lemma map_smul_homEquiv'_iff {N : ModuleCat.{w} cR.pt}
     (α : ModuleColimit hcR hcM →+ N) :
     dsimp% (∀ (U : Cᵒᵖ) (r : R.obj U) (m : M.obj U), (homEquiv' hcR hcM α).app U (r • m) =
@@ -274,7 +239,7 @@ lemma map_smul_homEquiv'_iff {N : ModuleCat.{w} cR.pt}
 /-- This is the universal property of `PresheafOfModules.ModuleColimit` as a module.
 See also `PresheafOfModules.colimitAdjunction`. -/
 noncomputable def homEquiv {N : ModuleCat.{w} cR.pt} :
-    (ModuleCat.of cR.pt (ModuleColimit hcR hcM) ⟶ N) ≃+ (M ⟶ (constFunctor cR).obj N) where
+    (↧(ModuleColimit hcR hcM) ⟶ N) ≃+ (M ⟶ (constFunctor cR).obj N) where
   toFun φ := PresheafOfModules.homMk
     (homEquiv' hcR hcM ((forget₂ _ AddCommGrpCat).map φ).hom)
       ((map_smul_homEquiv'_iff hcR hcM ((forget₂ _ AddCommGrpCat).map φ).hom).2 (by simp))
@@ -297,30 +262,21 @@ noncomputable def homEquiv {N : ModuleCat.{w} cR.pt} :
     ((homEquiv' hcR hcM).map_add ((forget₂ _ AddCommGrpCat).map φ₁).hom
       ((forget₂ _ AddCommGrpCat).map φ₂).hom)
 
-/--
-@isnad1 id=eq.0h11v.s12.1683260916bc from=seed src=0 shape=ef99f9c3 vocab=33204aa7
--/
 @[simp]
 lemma homEquiv_app_apply {N : ModuleCat.{w} cR.pt}
-    (α : ModuleCat.of cR.pt (ModuleColimit hcR hcM) ⟶ N) {X : Cᵒᵖ} (x : M.obj X) :
+    (α : ↧(ModuleColimit hcR hcM) ⟶ N) {X : Cᵒᵖ} (x : M.obj X) :
     dsimp% (homEquiv hcR hcM α).app X x = α (cM.ι.app X x) :=
   rfl
 
-/--
-@isnad1 id=eq.0h11v.s12.ab9f8d707e66 from=seed src=0 shape=1d4284e5 vocab=38daecf0
--/
 lemma homEquiv_naturality_right {N N' : ModuleCat.{w} cR.pt}
-    (φ : ModuleCat.of cR.pt (ModuleColimit hcR hcM) ⟶ N) (g : N ⟶ N') :
+    (φ : ↧(ModuleColimit hcR hcM) ⟶ N) (g : N ⟶ N') :
     homEquiv hcR hcM (φ ≫ g) = homEquiv hcR hcM φ ≫ (constFunctor cR).map g := rfl
 
-/--
-@isnad1 id=eq.0h11v.s12.4a6852bae816 from=seed src=0 shape=d78ff901 vocab=91f07c71
--/
 @[simp]
 lemma homEquiv_symm_apply {N : ModuleCat.{w} cR.pt} (β : M ⟶ (constFunctor cR).obj N)
     {X : Cᵒᵖ} (x : M.obj X) :
-    dsimp% (homEquiv hcR hcM).symm β (cM.ι.app X x) = β.app X x := by
-  exact homEquiv'_symm_apply ..
+    dsimp% (homEquiv hcR hcM).symm β (cM.ι.app X x) = β.app X x :=
+  homEquiv'_symm_apply ..
 
 section
 
@@ -328,7 +284,6 @@ variable {M' : PresheafOfModules.{w} R} {cM' : Cocone M'.presheaf}
   (hcM' : IsColimit cM')
 
 set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- The linear map between the colimit modules induced by a morphism of modules. -/
 noncomputable def map (f : M ⟶ M') :
     ModuleColimit hcR hcM →ₗ[cR.pt] ModuleColimit hcR hcM' where
@@ -337,33 +292,24 @@ noncomputable def map (f : M ⟶ M') :
   map_smul' r m := by
     obtain ⟨U, r, m, rfl, rfl⟩ := ModuleColimit.jointly_surjective₂ r m
     let c := (Cocone.precompose ((toPresheaf _).map f)).obj cM'
-    have h₁ := ConcreteCategory.congr_hom (hcM.fac c U) (r • m)
-    have h₂ := ConcreteCategory.congr_hom (hcM.fac c U) m
+    have h₁ := congr($(hcM.fac c U) (r • m))
+    have h₂ := congr($(hcM.fac c U) m)
     dsimp [c] at h₁ h₂ ⊢
     rw [ModuleColimit.smul_eq]
     erw [h₁, h₂, ModuleColimit.smul_eq, ← (f.app U).hom.map_smul]
     rfl
 
-/--
-@isnad1 id=eq.0h13v.s11.e671ec2d7c92 from=seed src=0 shape=af5be31b vocab=0fd64ec0
--/
 @[simp]
 lemma map_apply (f : M ⟶ M') {U : Cᵒᵖ} (m : M.obj U) :
     dsimp% map hcR hcM hcM' f (ιM m) = ιM (f.app _ m) :=
-  ConcreteCategory.congr_hom (hcM.fac ((Cocone.precompose ((toPresheaf _).map f)).obj cM') U) m
+  congr($(hcM.fac ((Cocone.precompose ((toPresheaf _).map f)).obj cM') U) m)
 
-/--
-@isnad1 id=eq.0h7v.s8.4ec4692092ac from=seed src=0 shape=6aa5accb vocab=407b2651
--/
 @[simp]
 lemma map_id : map hcR hcM hcM (𝟙 M) = .id := by
   ext m
   obtain ⟨U, m, rfl⟩ := ιM_jointly_surjective m
   simp
 
-/--
-@isnad1 id=eq.0h15v.s9.9fb630c24287 from=seed src=0 shape=38e118f2 vocab=7029cfa2
--/
 lemma comp_map
     (f : M ⟶ M')
     {M'' : PresheafOfModules.{w} R} {cM'' : Cocone M''.presheaf}
@@ -376,12 +322,9 @@ lemma comp_map
 end
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h13v.s12.2f1c6539e5c9 from=seed src=0 shape=4750986d vocab=1b10c059
--/
 lemma homEquiv_naturality_left {M' : PresheafOfModules.{w} R} {cM' : Cocone M'.presheaf}
     (hcM' : IsColimit cM') {N : ModuleCat.{w} cR.pt}
-    (φ' : ModuleCat.of cR.pt (ModuleColimit hcR hcM') ⟶ N)
+    (φ' : ↧(ModuleColimit hcR hcM') ⟶ N)
     (f : M ⟶ M') :
     homEquiv hcR hcM (ModuleCat.ofHom (map hcR hcM hcM' f) ≫ φ') =
       f ≫ homEquiv hcR hcM' φ' := by
@@ -391,9 +334,6 @@ lemma homEquiv_naturality_left {M' : PresheafOfModules.{w} R} {cM' : Cocone M'.p
   apply congr_arg
   exact map_apply hcR hcM hcM' f m
 
-/--
-@isnad1 id=eq.0h13v.s12.44ceedd70bfb from=seed src=0 shape=3ebfb97c vocab=a31d947d
--/
 lemma homEquiv_naturality_left_symm {M' : PresheafOfModules.{w} R} {cM' : Cocone M'.presheaf}
     (hcM' : IsColimit cM') {N : ModuleCat.{w} cR.pt}
     (f : M ⟶ M') (g : M' ⟶ (constFunctor cR).obj N) :
@@ -411,7 +351,7 @@ end
 over a presheaf of rings `R` on a cofiltered category to the category
 of modules over a colimit of `R`. -/
 noncomputable def colimitFunctor : PresheafOfModules.{w} R ⥤ ModuleCat.{w} cR.pt where
-  obj M := ModuleCat.of _ (ModuleColimit hcR (colimit.isColimit M.presheaf))
+  obj M := ↧(ModuleColimit hcR (colimit.isColimit M.presheaf))
   map f := ModuleCat.ofHom (ModuleColimit.map _ _ _ f)
   map_comp f g := by ext : 1; exact (ModuleColimit.comp_map ..).symm
 
@@ -422,14 +362,10 @@ noncomputable def colimitAdjunction :
     colimitFunctor.{w} hcR ⊣ constFunctor.{w} cR :=
   Adjunction.mkOfHomEquiv
     { homEquiv _ _ := (ModuleColimit.homEquiv _ _).toEquiv
-      homEquiv_naturality_left_symm _ _ := ModuleColimit.homEquiv_naturality_left_symm _ _ _ _ _
+      homEquiv_naturality_left_symm _ _ := ModuleColimit.homEquiv_naturality_left_symm ..
       homEquiv_naturality_right _ _ := ModuleColimit.homEquiv_naturality_right _ _ _ _ }
 
 set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h6v.s10.2106be69ebc2 from=seed src=0 shape=ab92000c vocab=67973ec4
--/
 lemma colimitAdjunction_homEquiv
     (F : PresheafOfModules R) (G : ModuleCat cR.pt) :
     dsimp% (colimitAdjunction.{w} hcR).homEquiv F G =
@@ -438,9 +374,6 @@ lemma colimitAdjunction_homEquiv
   simp [colimitAdjunction]
 
 open ModuleColimit in
-/--
-@isnad1 id=eq.0h9v.s12.6822586180b7 from=seed src=0 shape=09b8bb89 vocab=a6eb8233
--/
 lemma colimitAdjunction_homEquiv_symm_apply
     {F : PresheafOfModules R} {G : ModuleCat cR.pt}
     (β : F ⟶ (constFunctor cR).obj G) {X : Cᵒᵖ} (m : F.obj X) :

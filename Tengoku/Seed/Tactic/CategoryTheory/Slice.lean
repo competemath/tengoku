@@ -2,7 +2,7 @@
 Copyright (c) 2018 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,7 +13,6 @@ public import Tengoku.Seed.CategoryTheory.Category.Basic  -- shake: keep (tactic
 
 Applies a tactic to an interval of terms from a term obtained by repeated application
 of `Category.comp`.
-
 -/
 
 public meta section
@@ -35,24 +34,22 @@ syntax (name := slice) "slice " num ppSpace num : conv
 
 /--
 `evalSlice`
-- rewrites the target expression using `Category.assoc`.
-- uses `congr` to split off the first `a-1` terms and rotates to `a`-th (last) term
-- counts the number `k` of rewrites as it uses `← Category.assoc` to bring the target to
+* rewrites the target expression using `Category.assoc`.
+* uses `rhs` to split off the first `a-1` terms
+* counts the number `k` of rewrites as it uses `← Category.assoc` to bring the target to
   left associated form; from the first step this is the total number of remaining terms from `C`
-- it now splits off `b-a` terms from target using `congr` leaving the desired subterm
-- finally, it rewrites it once more using `Category.assoc` to bring it to right-associated
+* it now splits off `b-a` terms from target using `lhs` leaving the desired subterm
+* finally, it rewrites it once more using `Category.assoc` to bring it to right-associated
   normal form
 -/
 def evalSlice (a b : Nat) : TacticM Unit := do
-  let _ ← iterateUntilFailureWithResults do
+  let _ ← iterateUntilFailureWithResults <|
     evalTactic (← `(conv| rw [Category.assoc]))
-  iterateRange (a - 1) (a - 1) do
-      evalTactic (← `(conv| congr))
-      evalTactic (← `(tactic| rotate_left))
-  let k ← iterateUntilFailureCount
-    <| evalTactic (← `(conv| rw [← Category.assoc]))
+  iterateRange (a - 1) (a - 1) <| evalTactic (← `(conv| rhs))
+  let k ← iterateUntilFailureCount <|
+    evalTactic (← `(conv| rw [← Category.assoc]))
   let c := k+1+a-b
-  iterateRange c c <| evalTactic (← `(conv| congr))
+  iterateRange c c <| evalTactic (← `(conv| lhs))
   let _ ← iterateUntilFailureWithResults do
     evalTactic (← `(conv| rw [Category.assoc]))
 

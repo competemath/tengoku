@@ -2,7 +2,7 @@
 Copyright (c) 2025 Jiedong Jiang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiedong Jiang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,22 +13,26 @@ public import Tengoku.Seed.RingTheory.Teichmuller
 
 In this file, we define the untilt function from the pretilt of a
 `p`-adically complete ring to the ring itself. Note that this
-is not the untilt *functor*.
+is not the untilt _functor_.
 
 ## Main definition
+
 * `PreTilt.untilt` : Given a `p`-adically complete ring `O`, this is the
   multiplicative map from `PreTilt O p` to `O` itself. Specifically, it is
   defined as the limit of `p^n`-th powers of arbitrary lifts in `O` of the
   `n`-th component from the perfection of `O/p`.
 
 ## Main theorem
+
 * `PreTilt.mk_untilt_eq_coeff_zero` : The composition of the mod `p` map
   with the untilt function equals taking the zeroth component of the perfection.
 
-## Reference
-* [Berkeley Lectures on \( p \)-adic Geometry][MR4446467]
+## References
+
+* {cite "MR4446467"}[Berkeley Lectures on \( p \)-adic Geometry]
 
 ## Tags
+
 Perfectoid, Tilting equivalence, Untilt
 -/
 

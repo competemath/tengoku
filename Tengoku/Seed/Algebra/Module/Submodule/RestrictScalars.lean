@@ -3,7 +3,7 @@ Copyright (c) 2024 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nathaniel Thomas, Jeremy Avigad, Johannes Hölzl, Mario Carneiro, Andrew Yang,
   Johannes Hölzl, Kevin Buzzard, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,16 +11,15 @@ public import Tengoku.Seed.Algebra.Module.Submodule.Lattice
 public import Tengoku.Seed.Order.Hom.CompleteLattice
 
 /-!
-
 # Restriction of scalars for submodules
 
 If semiring `S` acts on a semiring `R` and `M` is a module over both (compatibly with this action)
 then we can turn an `R`-submodule into an `S`-submodule by forgetting the action of `R`. We call
 this restriction of scalars for submodules.
 
-## Main definitions:
-* `Submodule.restrictScalars`: regard an `R`-submodule as an `S`-submodule if `S` acts on `R`
+## Main definitions
 
+* `Submodule.restrictScalars`: regard an `R`-submodule as an `S`-submodule if `S` acts on `R`
 -/
 
 @[expose] public section

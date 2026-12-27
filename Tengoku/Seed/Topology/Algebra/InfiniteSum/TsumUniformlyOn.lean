@@ -2,14 +2,15 @@
 Copyright (c) 2025 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.IteratedDeriv.Defs
 public import Tengoku.Seed.Analysis.Calculus.UniformLimitsDeriv
-public import Tengoku.Seed.Analysis.Normed.Group.FunctionSeries
 public import Tengoku.Seed.Topology.Algebra.InfiniteSum.UniformOn
+
+import Tengoku.Seed.Analysis.Normed.Group.FunctionSeries
 
 /-!
 # Differentiability of sum of functions
@@ -20,7 +21,6 @@ We prove some `HasSumUniformlyOn` versions of theorems from
 Alongside this we prove `derivWithin_tsum` which states that the derivative of a series of functions
 is the sum of the derivatives, under suitable conditions we also prove an `iteratedDerivWithin`
 version.
-
 -/
 
 public section
@@ -31,20 +31,20 @@ open scoped Topology NNReal
 
 section UniformlyOn
 
-variable {α β F : Type*} [NormedAddCommGroup F] [CompleteSpace F] {u : α → ℝ}
+variable {α X F : Type*} [NormedAddCommGroup F] [CompleteSpace F] {u : α → ℝ}
 
-theorem HasSumUniformlyOn.of_norm_le_summable {f : α → β → F} (hu : Summable u) {s : Set β}
+theorem HasSumUniformlyOn.of_norm_le_summable {f : α → X → F} (hu : Summable u) {s : Set X}
     (hfu : ∀ n x, x ∈ s → ‖f n x‖ ≤ u n) : HasSumUniformlyOn f (fun x ↦ ∑' n, f n x) s := by
   simp [hasSumUniformlyOn_iff_tendstoUniformlyOn, tendstoUniformlyOn_tsum hu hfu]
 
-theorem HasSumUniformlyOn.of_norm_le_summable_eventually {ι : Type*} {f : ι → β → F} {u : ι → ℝ}
-    (hu : Summable u) {s : Set β} (hfu : ∀ᶠ n in cofinite, ∀ x ∈ s, ‖f n x‖ ≤ u n) :
+theorem HasSumUniformlyOn.of_norm_le_summable_eventually {ι : Type*} {f : ι → X → F} {u : ι → ℝ}
+    (hu : Summable u) {s : Set X} (hfu : ∀ᶠ n in cofinite, ∀ x ∈ s, ‖f n x‖ ≤ u n) :
     HasSumUniformlyOn f (fun x ↦ ∑' n, f n x) s := by
   simp [hasSumUniformlyOn_iff_tendstoUniformlyOn,
     tendstoUniformlyOn_tsum_of_cofinite_eventually hu hfu]
 
-lemma SummableLocallyUniformlyOn.of_locally_bounded_eventually [TopologicalSpace β]
-    [LocallyCompactSpace β] {f : α → β → F} {s : Set β} (hs : IsOpen s)
+lemma SummableLocallyUniformlyOn.of_locally_bounded_eventually [TopologicalSpace X]
+    [LocallyCompactSpace X] {f : α → X → F} {s : Set X} (hs : IsOpen s)
     (hu : ∀ K ⊆ s, IsCompact K → ∃ u : α → ℝ, Summable u ∧
     ∀ᶠ n in cofinite, ∀ k ∈ K, ‖f n k‖ ≤ u n) : SummableLocallyUniformlyOn f s := by
   apply HasSumLocallyUniformlyOn.summableLocallyUniformlyOn (g := fun x ↦ ∑' n, f n x)
@@ -54,8 +54,8 @@ lemma SummableLocallyUniformlyOn.of_locally_bounded_eventually [TopologicalSpace
   obtain ⟨u, hu1, hu2⟩ := hu K hK hKc
   exact tendstoUniformlyOn_tsum_of_cofinite_eventually hu1 hu2
 
-lemma SummableLocallyUniformlyOn_of_locally_bounded [TopologicalSpace β] [LocallyCompactSpace β]
-    {f : α → β → F} {s : Set β} (hs : IsOpen s)
+lemma SummableLocallyUniformlyOn_of_locally_bounded [TopologicalSpace X] [LocallyCompactSpace X]
+    {f : α → X → F} {s : Set X} (hs : IsOpen s)
     (hu : ∀ K ⊆ s, IsCompact K → ∃ u : α → ℝ, Summable u ∧ ∀ n, ∀ k ∈ K, ‖f n k‖ ≤ u n) :
     SummableLocallyUniformlyOn f s := by
   apply SummableLocallyUniformlyOn.of_locally_bounded_eventually hs

@@ -2,30 +2,27 @@
 Copyright (c) 2021 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Finset.Powerset
-public import Tengoku.Seed.Data.Fintype.Defs
 public import Tengoku.Seed.Data.List.Permutation
 
 /-!
-
 # Fintype instance for nodup lists
 
 The subtype of `{l : List α // l.Nodup}` over a `[Fintype α]`
 admits a `Fintype` instance.
 
-## Implementation details
+## Implementation notes
+
 To construct the `Fintype` instance, a function lifting a `Multiset α`
 to the `Multiset (List α)` is provided.
 This function is applied to the `Finset.powerset` of `Finset.univ`.
-
 -/
 
 @[expose] public section
-
 
 variable {α : Type*}
 open List
@@ -58,8 +55,8 @@ end Multiset
 
 instance fintypeNodupList [Fintype α] : Fintype { l : List α // l.Nodup } := by
   refine Fintype.subtype ?_ ?_
-  · let univSubsets := ((Finset.univ : Finset α).powerset.1 : (Multiset (Finset α)))
-    let allPerms := Multiset.bind univSubsets (fun s => (Multiset.lists s.1))
+  · let univSubsets := ((Finset.univ : Finset α).powerset.val : (Multiset (Finset α)))
+    let allPerms := Multiset.bind univSubsets (fun s => (Multiset.lists s.val))
     refine ⟨allPerms, Multiset.nodup_bind.mpr ?_⟩
     simp only [Multiset.lists_nodup_finset, implies_true, true_and]
     unfold Multiset.Pairwise
@@ -95,7 +92,7 @@ instance fintypeNodupList [Fintype α] : Fintype { l : List α // l.Nodup } := b
     constructor
     · intro h
       rcases h with ⟨f, hf⟩
-      convert! f.nodup
+      convert f.nodup
       rw [hf]
       rfl
     · intro h

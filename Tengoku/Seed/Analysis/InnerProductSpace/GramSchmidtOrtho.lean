@@ -2,12 +2,11 @@
 Copyright (c) 2022 Jiale Miao. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiale Miao, Kevin Buzzard, Alexander Bentkamp
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.InnerProductSpace.PiL2
-public import Tengoku.Seed.LinearAlgebra.Matrix.Block
 
 /-!
 # Gram-Schmidt Orthogonalization and Orthonormalization
@@ -19,23 +18,22 @@ and outputs a set of orthogonal vectors which have the same span.
 
 ## Main results
 
-- `gramSchmidt`: the Gram-Schmidt process
-- `gramSchmidt_orthogonal`: `gramSchmidt` produces an orthogonal system of vectors.
-- `span_gramSchmidt`: `gramSchmidt` preserves span of vectors.
-- `gramSchmidt_linearIndependent`: if the input vectors of `gramSchmidt` are linearly independent,
+* `gramSchmidt`: the Gram-Schmidt process
+* `gramSchmidt_orthogonal`: `gramSchmidt` produces an orthogonal system of vectors.
+* `span_gramSchmidt`: `gramSchmidt` preserves span of vectors.
+* `gramSchmidt_linearIndependent`: if the input vectors of `gramSchmidt` are linearly independent,
   then so are the output vectors.
-- `gramSchmidt_ne_zero`: if the input vectors of `gramSchmidt` are linearly independent,
+* `gramSchmidt_ne_zero`: if the input vectors of `gramSchmidt` are linearly independent,
   then the output vectors are non-zero.
-- `gramSchmidtBasis`: the basis produced by the Gram-Schmidt process when given a basis as input
-- `gramSchmidtNormed`:
+* `gramSchmidtBasis`: the basis produced by the Gram-Schmidt process when given a basis as input
+* `gramSchmidtNormed`:
   the normalized `gramSchmidt` process, i.e each vector in `gramSchmidtNormed` has unit length
-- `gramSchmidt_orthonormal`: `gramSchmidtNormed` produces an orthonormal system of vectors.
-- `gramSchmidtOrthonormalBasis`: orthonormal basis constructed by the Gram-Schmidt process from
+* `gramSchmidt_orthonormal`: `gramSchmidtNormed` produces an orthonormal system of vectors.
+* `gramSchmidtOrthonormalBasis`: orthonormal basis constructed by the Gram-Schmidt process from
   an indexed set of vectors of the right size
 -/
 
 @[expose] public section
-
 
 open Finset Submodule Module
 
@@ -50,12 +48,10 @@ namespace InnerProductSpace
 
 /-- The Gram-Schmidt process takes a set of vectors as input
 and outputs a set of orthogonal vectors which have the same span. -/
-noncomputable def gramSchmidt [WellFoundedLT ι] (f : ι → E) (n : ι) : E :=
+noncomputable def gramSchmidt (f : ι → E) (n : ι) : E :=
   f n - ∑ i : Iio n, (𝕜 ∙ gramSchmidt f i).starProjection (f n)
 termination_by n
-decreasing_by exact mem_Iio.1 i.2
-
-variable [WellFoundedLT ι]
+decreasing_by exact mem_Iio.1 i.property
 
 /-- This lemma uses `∑ i in` instead of `∑ i :`. -/
 theorem gramSchmidt_def (f : ι → E) (n : ι) :
@@ -73,7 +69,7 @@ theorem gramSchmidt_def'' (f : ι → E) (n : ι) :
 
 @[simp]
 theorem gramSchmidt_bot {ι : Type*} [LinearOrder ι] [LocallyFiniteOrder ι] [OrderBot ι]
-    [WellFoundedLT ι] (f : ι → E) : gramSchmidt 𝕜 f ⊥ = f ⊥ := by
+    (f : ι → E) : gramSchmidt 𝕜 f ⊥ = f ⊥ := by
   rw [gramSchmidt_def, Iio_eq_Ico, Finset.Ico_self, Finset.sum_empty, sub_zero]
 
 @[simp]
@@ -118,7 +114,7 @@ theorem gramSchmidt_inv_triangular (v : ι → E) {i j : ι} (hij : i < j) :
   rw [gramSchmidt_def'' 𝕜 v]
   simp only [inner_add_right, inner_sum, inner_smul_right]
   set b : ι → E := gramSchmidt 𝕜 v
-  convert! zero_add (0 : 𝕜)
+  convert zero_add (0 : 𝕜)
   · exact gramSchmidt_orthogonal 𝕜 v hij.ne'
   apply Finset.sum_eq_zero
   rintro k hki'

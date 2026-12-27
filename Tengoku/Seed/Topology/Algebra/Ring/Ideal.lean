@@ -2,13 +2,15 @@
 Copyright (c) 2018 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Algebra.Ring.Basic
-public import Tengoku.Seed.Topology.Algebra.Group.Quotient
+public import Tengoku.Seed.Algebra.Module.Submodule.Lattice
 public import Tengoku.Seed.RingTheory.Ideal.Quotient.Defs
+public import Tengoku.Seed.Topology.Algebra.Ring.Basic
+
+import Tengoku.Seed.Topology.Algebra.Group.Quotient
 
 /-!
 # Ideals and quotients of topological rings
@@ -37,6 +39,11 @@ protected def Ideal.closure (I : Ideal R) : Ideal R :=
 @[simp]
 theorem Ideal.coe_closure (I : Ideal R) : (I.closure : Set R) = closure I :=
   rfl
+
+theorem Ideal.dense_iff_closure_eq_top {I : Ideal R} :
+    Dense (I : Set R) ↔ I.closure = ⊤ := by
+  rw [← SetLike.coe_set_eq, dense_iff_closure_eq]
+  simp
 
 /--
 This is not `@[simp]` since otherwise it causes timeouts downstream as `simp` tries and fails to

@@ -2,12 +2,11 @@
 Copyright (c) 2018 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen, Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Dimension.Finite
-public import Tengoku.Seed.RingTheory.Noetherian.Orzech
 
 /-! # Bases of modules and the Orzech property
 
@@ -79,7 +78,7 @@ provided `R` satisfies the Orzech property. -/
 @[simps! repr_apply]
 noncomputable def setBasisOfTopLeSpanOfCardEqFinrank {s : Set M} [Fintype s]
     (le_span : ⊤ ≤ span R s) (card_eq : s.toFinset.card = finrank R M) : Basis s R M :=
-  basisOfTopLeSpanOfCardEqFinrank ((↑) : s → M) ((@Subtype.range_coe_subtype _ s).symm ▸ le_span)
-    (_root_.trans s.toFinset_card.symm card_eq)
+  basisOfTopLeSpanOfCardEqFinrank ((↑) : s → M) (Subtype.range_coe_subtype ▸ le_span)
+    (s.toFinset_card.symm.trans card_eq)
 
 end Basis

@@ -2,14 +2,13 @@
 Copyright (c) 2020 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.GroupWithZero.Action.Basic
 public import Tengoku.Seed.Algebra.Ring.Action.Basic
 public import Tengoku.Seed.Algebra.Ring.Aut
-public import Tengoku.Seed.Algebra.Ring.Equiv
 
 /-!
 # If a group acts multiplicatively on a semiring, each group element acts by a ring automorphism.

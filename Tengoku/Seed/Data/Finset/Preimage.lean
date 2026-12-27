@@ -2,7 +2,7 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,6 +13,8 @@ public import Tengoku.Seed.Data.Set.Finite.Basic
 /-!
 # Preimage of a `Finset` under an injective map.
 -/
+
+open scoped Finset
 
 @[expose] public section
 
@@ -102,7 +104,7 @@ theorem map_subset_iff_subset_preimage {f : α ↪ β} {s : Finset α} {t : Fins
   classical rw [map_eq_image, image_subset_iff_subset_preimage]
 
 lemma card_preimage (s : Finset β) (f : α → β) (hf) [DecidablePred (· ∈ Set.range f)] :
-    (s.preimage f hf).card = {x ∈ s | x ∈ Set.range f}.card :=
+    #(s.preimage f hf) = #{x ∈ s | x ∈ Set.range f} :=
   card_nbij f (by simp [Set.MapsTo]) (by simpa) (fun b hb ↦ by aesop)
 
 theorem image_preimage [DecidableEq β] (f : α → β) (s : Finset β) [∀ x, Decidable (x ∈ Set.range f)]
@@ -196,9 +198,9 @@ namespace Equiv
 
 /-- Given an equivalence `e : α ≃ β` and `s : Finset β`, restrict `e` to an equivalence
 from `e ⁻¹' s` to `s`. -/
-@[simps]
+@[simps, implicit_reducible]
 def restrictPreimageFinset (e : α ≃ β) (s : Finset β) : (s.preimage e e.injective.injOn) ≃ s where
-  toFun a := ⟨e a, Finset.mem_preimage.1 a.2⟩
+  toFun a := ⟨e a, Finset.mem_preimage.1 a.property⟩
   invFun b := ⟨e.symm b, by simp⟩
   left_inv _ := by simp
   right_inv _ := by simp
@@ -213,8 +215,6 @@ lemma image_eq_preimage_symm_of_finset [DecidableEq β] (e : α ≃ β) (s : Fin
 
 end Equiv
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- Reindexing and then restricting to a `Finset` is the same as first restricting to the preimage
 of this `Finset` and then reindexing. -/
 lemma Finset.restrict_comp_piCongrLeft {π : β → Type*} (s : Finset β) (e : α ≃ β) :

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -29,7 +29,7 @@ section
 variable {n : ℕ} (m : ℕ) [CharP R m]
 
 /-- The `ZMod n`-algebra structure on rings whose characteristic `m` divides `n`.
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev algebra' (h : m ∣ n) : Algebra (ZMod n) R where
   algebraMap := ZMod.castHom h R
   smul := fun a r => cast a * r
@@ -44,7 +44,7 @@ end
 
 /-- The `ZMod p`-algebra structure on a ring of characteristic `p`. This is not an
 instance since it creates a diamond with `Algebra.id`.
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev algebra (p : ℕ) [CharP R p] : Algebra (ZMod p) R :=
   algebra' R p dvd_rfl
 

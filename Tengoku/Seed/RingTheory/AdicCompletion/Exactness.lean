@@ -2,11 +2,10 @@
 Copyright (c) 2024 Judith Ludwig, Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Judith Ludwig, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Exact.Basic
 public import Tengoku.Seed.RingTheory.AdicCompletion.Functoriality
 public import Tengoku.Seed.RingTheory.Filtration
 
@@ -17,16 +16,15 @@ In this file we establish exactness properties of adic completions. In particula
 
 ## Main results
 
-- `AdicCompletion.map_surjective`: Adic completion preserves surjectivity.
-- `AdicCompletion.map_injective`: Adic completion preserves injectivity
+* `AdicCompletion.map_surjective`: Adic completion preserves surjectivity.
+* `AdicCompletion.map_injective`: Adic completion preserves injectivity
   of maps between finite modules over a Noetherian ring.
-- `AdicCompletion.map_exact`: Over a Noetherian ring adic completion is exact on finite
+* `AdicCompletion.map_exact`: Over a Noetherian ring adic completion is exact on finite
   modules.
 
-## Implementation details
+## Implementation notes
 
 All results are proven directly without using Mittag-Leffler systems.
-
 -/
 
 public section

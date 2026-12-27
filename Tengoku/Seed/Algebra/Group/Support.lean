@@ -2,7 +2,7 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -38,6 +38,11 @@ theorem mulSupport_pow [Monoid M] (f : α → M) (n : ℕ) :
   | zero => simp [pow_zero]
   | succ n hfn =>
     simpa only [pow_succ'] using (mulSupport_mul f _).trans (union_subset Subset.rfl hfn)
+
+@[to_additive]
+theorem mulSupport_zpow_subset_support [DivInvMonoid M] (f : α → M) (g : α → ℤ) :
+    (mulSupport fun x ↦ f x ^ g x) ⊆ support g :=
+  fun _ ↦ mt fun h ↦ by simp [h]
 
 section DivisionMonoid
 

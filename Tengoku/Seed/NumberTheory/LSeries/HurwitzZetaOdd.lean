@@ -2,14 +2,14 @@
 Copyright (c) 2024 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.NumberTheory.LSeries.AbstractFuncEq
-public import Tengoku.Seed.NumberTheory.ModularForms.JacobiTheta.Bounds
-public import Tengoku.Seed.NumberTheory.LSeries.MellinEqDirichlet
 public import Tengoku.Seed.NumberTheory.LSeries.Basic
+public import Tengoku.Seed.NumberTheory.LSeries.MellinEqDirichlet
+public import Tengoku.Seed.NumberTheory.ModularForms.JacobiTheta.Bounds
 
 /-!
 # Odd Hurwitz zeta functions
@@ -27,7 +27,7 @@ The term for `n = -a` in the first sum is understood as 0 if `a` is an integer, 
 `n = 0` in the second sum (for all `a`). Note that these functions are differentiable everywhere,
 unlike their even counterparts which have poles.
 
-Of course, we cannot *define* these functions by the above formulae (since existence of the
+Of course, we cannot _define_ these functions by the above formulae (since existence of the
 analytic continuation is not at all obvious); we in fact construct them as Mellin transforms of
 various versions of the Jacobi theta function.
 
@@ -74,7 +74,7 @@ lemma jacobiTheta₂''_add_left (z τ : ℂ) : jacobiTheta₂'' (z + 1) τ = jac
   generalize jacobiTheta₂' (z * τ) τ = J'
   -- clear denominator
   simp_rw [div_add' _ _ _ two_pi_I_ne_zero, ← mul_div_assoc]
-  refine congr_arg (· / (2 * π * I)) ?_
+  congrm ?_ / (2 * π * I)
   -- get all exponential terms to left
   rw [mul_left_comm _ (cexp _), ← mul_add, mul_assoc (cexp _), ← mul_add, ← mul_assoc (cexp _),
     ← Complex.exp_add]
@@ -308,7 +308,7 @@ def hurwitzOddFEPair (a : UnitAddCircle) : WeakFEPair ℂ where
   hg_int := (continuous_ofReal.comp_continuousOn (continuousOn_sinKernel a)).locallyIntegrableOn
     measurableSet_Ioi
   k := 3 / 2
-  hk := by norm_num
+  hk := by simp
   ε := 1
   hε := one_ne_zero
   f₀ := 0

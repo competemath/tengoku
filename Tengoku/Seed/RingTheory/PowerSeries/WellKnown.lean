@@ -2,12 +2,13 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Algebra.Rat
 public import Tengoku.Seed.RingTheory.PowerSeries.Basic
+
+import Tengoku.Seed.Algebra.Algebra.Rat
 
 /-!
 # Definition of well-known power series
@@ -16,18 +17,15 @@ In this file we define the following power series:
 
 * `PowerSeries.invUnitsSub`: given `u : Rˣ`, this is the series for `1 / (u - x)`.
   It is given by `∑ n, x ^ n /ₚ u ^ (n + 1)`.
-
 * `PowerSeries.invOneSubPow`: given a commutative ring `S` and a number `d : ℕ`,
   `PowerSeries.invOneSubPow S d` is the multiplicative inverse of `(1 - X) ^ d` in `S⟦X⟧ˣ`.
   When `d` is `0`, `PowerSeries.invOneSubPow S d` will just be `1`. When `d` is positive,
   `PowerSeries.invOneSubPow S d` will be `∑ n, Nat.choose (d - 1 + n) (d - 1)`.
-
 * `PowerSeries.sin`, `PowerSeries.cos`, `PowerSeries.exp` : power series for sin, cosine, and
   exponential functions.
 -/
 
 @[expose] public section
-
 
 namespace PowerSeries
 
@@ -70,7 +68,7 @@ section invOneSubPow
 variable (S : Type*) [CommRing S] (d : ℕ)
 
 /--
-(1 + X + X^2 + ...) * (1 - X) = 1.
+`(1 + X + X^2 + ...) * (1 - X) = 1`.
 
 Note that the power series `1 + X + X^2 + ...` is written as `mk 1` where `1` is the constant
 function so that `mk 1` is the power series with all coefficients equal to one.
@@ -81,6 +79,15 @@ theorem mk_one_mul_one_sub_eq_one : (mk 1 : S⟦X⟧) * (1 - X) = 1 := by
   cases n with
   | zero => simp
   | succ n => simp [sub_mul]
+
+/--
+`(1 - X + X ^ 2 - ...) * (1 + X) = 1`.
+
+This is the image of `PowerSeries.mk_one_mul_one_sub_eq_one` under `PowerSeries.rescale (-1)`.
+-/
+theorem mk_neg_one_pow_mul_one_add_eq_one : (mk fun n ↦ (-1 : S) ^ n) * (1 + X) = 1 := by
+  have := congrArg (rescale (-1 : S)) (mk_one_mul_one_sub_eq_one S)
+  simpa [rescale_mk, rescale_neg_one_X, sub_neg_eq_add] using this
 
 /--
 Note that `mk 1` is the constant function `1` so the power series `1 + X + X^2 + ...`. This theorem
@@ -202,6 +209,5 @@ theorem map_cos : map f (cos A) = cos A' := by
   simp [cos, apply_ite f]
 
 end Field
-
 
 end PowerSeries

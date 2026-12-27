@@ -2,13 +2,14 @@
 Copyright (c) 2025 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Algebra.Module.Spaces.PointwiseConvergenceCLM
 public import Tengoku.Seed.Analysis.LocallyConvex.WithSeminorms
-public import Tengoku.Seed.Analysis.LocallyConvex.StrongTopology
+public import Tengoku.Seed.Topology.Algebra.Module.Spaces.PointwiseConvergenceCLM
+
+import Tengoku.Seed.Analysis.LocallyConvex.StrongTopology
 
 /-!
 # The topology of pointwise convergence is locally convex
@@ -20,7 +21,6 @@ that it is locally convex in the topological sense
   `x : E`.
 * `PointwiseConvergenceCLM.withSeminorm`: the topology is induced by the seminorms.
 * `PointwiseConvergenceCLM.instLocallyConvexSpace`: `E →SLₚₜ[σ] F` is locally convex.
-
 -/
 
 @[expose] public section
@@ -51,26 +51,22 @@ protected abbrev seminormFamily : SeminormFamily 𝕜₂ (E →SLₚₜ[σ] F) E
   PointwiseConvergenceCLM.seminorm
 
 variable (σ E F) in
-/-- The coercion `E →SLₚₜ[σ] F` to `E → F` as a linear map.
+/--
+The coercion `E →SLₚₜ[σ] F` to `E → F` as a linear map.
 
-The topology on `E →SLₚₜ[σ] F` is induced by this map. -/
+The topology on `E →SLₚₜ[σ] F` is induced by this map.
+-/
 def inducingFn : (E →SLₚₜ[σ] F) →ₗ[𝕜₂] (E → F) where
   toFun f := f
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
 variable (σ E F) in
-/--
-@isnad1 id=isinduci.0h5v.s9.97506821a46d from=seed src=0 shape=079fc0b9 vocab=eb988406
--/
 theorem isInducing_inducingFn : Topology.IsInducing (inducingFn σ E F) :=
   (PointwiseConvergenceCLM.isEmbedding_coeFn σ E F).isInducing
 
-/--
-@isnad1 id=withsemi.0h5v.s8.ab38896a6ad5 from=seed src=0 shape=793d2676 vocab=dec202f8
--/
 lemma withSeminorms : WithSeminorms (PointwiseConvergenceCLM.seminormFamily σ E F) :=
-  let e : E ≃ (Σ _ : E, Fin 1) := .symm <| .sigmaUnique _ _
+  let e : E ≃ (Σ _ : E, Unit) := .symm <| .sigmaUnique _ _
   (isInducing_inducingFn σ E F).withSeminorms <| withSeminorms_pi (fun _ ↦ norm_withSeminorms 𝕜₂ F)
     |>.congr_equiv e
 
@@ -79,16 +75,10 @@ section Tendsto
 open Filter
 open scoped Topology
 
-/--
-@isnad1 id=iff.0h9v.s8.f978de01d343 from=seed src=0 shape=21ca6776 vocab=f6f879d7
--/
 theorem tendsto_nhds {f : Filter α} (u : α → E →SLₚₜ[σ] F) (y₀ : E →SLₚₜ[σ] F) :
     Tendsto u f (𝓝 y₀) ↔ ∀ (x : E) (ε : ℝ), 0 < ε → ∀ᶠ (k : α) in f, ‖u k x - y₀ x‖ < ε :=
   PointwiseConvergenceCLM.withSeminorms.tendsto_nhds _ _
 
-/--
-@isnad1 id=iff.0h8v.s8.72c39c1f5f41 from=seed src=0 shape=6bd09aaa vocab=257b1ed5
--/
 theorem tendsto_nhds_atTop [SemilatticeSup α] [Nonempty α] (u : α → E →SLₚₜ[σ] F)
     (y₀ : E →SLₚₜ[σ] F) :
     Tendsto u atTop (𝓝 y₀) ↔
@@ -105,9 +95,11 @@ variable [AddCommGroup D] [TopologicalSpace D] [Module 𝕜₃ D]
 open NNReal ContinuousLinearMap
 
 variable (F G) in
-/-- Define a continuous linear map between `E →SLₚₜ[σ] F` and `D →SLₚₜ[τ] G`.
+/--
+Define a continuous linear map between `E →SLₚₜ[σ] F` and `D →SLₚₜ[τ] G`.
 
-Use `PointwiseConvergenceCLM.precomp` for the special case of the adjoint operator. -/
+Use `PointwiseConvergenceCLM.precomp` for the special case of the adjoint operator.
+-/
 def mkCLM (A : (E →SL[σ] F) →ₗ[𝕜₂] D →SL[τ] G) (hbound : ∀ (f : D), ∃ (s : Finset E) (C : ℝ≥0),
   ∀ (B : E →SL[σ] F), ∃ (g : E) (_hb : g ∈ s), ‖(A B) f‖ ≤ C • ‖B g‖) :
     (E →SLₚₜ[σ] F) →L[𝕜₂] D →SLₚₜ[τ] G where

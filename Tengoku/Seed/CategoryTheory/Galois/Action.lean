@@ -2,7 +2,7 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.CategoryTheory.Galois.Examples
 public import Tengoku.Seed.CategoryTheory.Galois.Prorepresentability
 
 /-!
-
 # Induced functor to finite `Aut F`-sets
 
 Any (fiber) functor `F : C ⥤ FintypeCat` factors via the forgetful functor
@@ -18,7 +17,6 @@ from finite `Aut F`-sets to finite sets. In this file we collect basic propertie
 of the induced functor `H : C ⥤ Action FintypeCat (Aut F)`.
 
 See `Mathlib/CategoryTheory/Galois/Full.lean` for the proof that `H` is (faithfully) full.
-
 -/
 
 @[expose] public section
@@ -39,7 +37,7 @@ def functorToAction : C ⥤ Action FintypeCat.{u} (Aut F) where
   obj X := Action.FintypeCat.ofMulAction (Aut F) (F.obj X)
   map f := {
     hom := F.map f
-    comm := fun g ↦ symm <| g.hom.naturality f
+    comm g := symm <| g.asIso.hom.naturality f
   }
 
 lemma functorToAction_comp_forget₂_eq : functorToAction F ⋙ forget₂ _ FintypeCat = F := rfl

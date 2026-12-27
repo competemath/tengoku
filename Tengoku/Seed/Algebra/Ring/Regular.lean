@@ -2,20 +2,20 @@
 Copyright (c) 2014 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Floris van Doorn, Yury Kudryashov, Neil Strickland
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Basic
-public import Tengoku.Seed.Algebra.GroupWithZero.Regular
 public import Tengoku.Seed.Algebra.Ring.Defs
+
+import Tengoku.Seed.Algebra.GroupWithZero.Regular
 
 /-!
 # Lemmas about regular elements in rings.
 -/
 
 public section
-
 
 variable {α : Type*}
 
@@ -51,8 +51,8 @@ theorem isRegular_iff_ne_zero' [Nontrivial α] [NonUnitalNonAssocRing α] [NoZer
 Note this is not an instance as it forms a typeclass loop. -/
 lemma NoZeroDivisors.toIsCancelMulZero [NonUnitalNonAssocRing α] [NoZeroDivisors α] :
     IsCancelMulZero α where
-  mul_left_cancel_of_ne_zero ha := (IsRegular.of_ne_zero' ha).1
-  mul_right_cancel_of_ne_zero hb := (IsRegular.of_ne_zero' hb).2
+  mul_left_cancel_of_ne_zero ha := (IsRegular.of_ne_zero' ha).left
+  mul_right_cancel_of_ne_zero hb := (IsRegular.of_ne_zero' hb).right
 
 namespace IsDedekindFiniteMonoid
 

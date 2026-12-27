@@ -2,26 +2,24 @@
 Copyright (c) 2022 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno, Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Bicategory.Functor.Oplax
 public import Tengoku.Seed.CategoryTheory.Bicategory.Functor.Lax
-public import Tengoku.Seed.Tactic.CategoryTheory.ToApp
+public import Tengoku.Seed.CategoryTheory.Bicategory.Functor.Oplax
 
 /-!
 # Pseudofunctors
 
 A pseudofunctor is an oplax (or lax) functor whose `mapId` and `mapComp` are isomorphisms.
 We provide several constructors for pseudofunctors:
+
 * `Pseudofunctor.mk` : the default constructor, which requires `map₂_whiskerLeft` and
   `map₂_whiskerRight` instead of naturality of `mapComp`.
-
 * `Pseudofunctor.mkOfOplax` : construct a pseudofunctor from an oplax functor whose
   `mapId` and `mapComp` are isomorphisms. This constructor uses `Iso` to describe isomorphisms.
 * `Pseudofunctor.mkOfOplax'` : similar to `mkOfOplax`, but uses `IsIso` to describe isomorphisms.
-
 * `Pseudofunctor.mkOfLax` : construct a pseudofunctor from a lax functor whose
   `mapId` and `mapComp` are isomorphisms. This constructor uses `Iso` to describe isomorphisms.
 * `Pseudofunctor.mkOfLax'` : similar to `mkOfLax`, but uses `IsIso` to describe isomorphisms.
@@ -31,7 +29,6 @@ We provide several constructors for pseudofunctors:
 * `CategoryTheory.Pseudofunctor B C` : a pseudofunctor between bicategories `B` and `C`, which we
   denote by `B ⥤ᵖ C`.
 * `CategoryTheory.Pseudofunctor.comp F G` : the composition of pseudofunctors
-
 -/
 
 @[expose] public section
@@ -45,7 +42,8 @@ universe w₁ w₂ w₃ v₁ v₂ v₃ u₁ u₂ u₃
 variable {B : Type u₁} [Bicategory.{w₁, v₁} B] {C : Type u₂} [Bicategory.{w₂, v₂} C]
 variable {D : Type u₃} [Bicategory.{w₃, v₃} D]
 
-/-- A pseudofunctor `F` between bicategories `B` and `C` consists of a function between objects
+/--
+A pseudofunctor `F` between bicategories `B` and `C` consists of a function between objects
 `F.obj`, a function between 1-morphisms `F.map`, and a function between 2-morphisms `F.map₂`.
 
 Unlike functors between categories, `F.map` does not need to strictly commute with composition,
@@ -103,7 +101,6 @@ open Iso
 
 /-- The underlying prelax functor. -/
 add_decl_doc Pseudofunctor.toPrelaxFunctor
-
 
 attribute [nolint docBlame] CategoryTheory.Pseudofunctor.mapId
   CategoryTheory.Pseudofunctor.mapComp

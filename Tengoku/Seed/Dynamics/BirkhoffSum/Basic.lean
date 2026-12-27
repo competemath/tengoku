@@ -2,12 +2,12 @@
 Copyright (c) 2023 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Dynamics.FixedPoints.Basic
 public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Basic
+public import Tengoku.Seed.Dynamics.FixedPoints.Basic
 
 /-!
 # Birkhoff sums
@@ -26,7 +26,7 @@ open Finset Function
 
 section AddCommMonoid
 
-variable {α M : Type*} [AddCommMonoid M]
+variable {α β M : Type*} [AddCommMonoid M]
 
 /-- The sum of values of `g` on the first `n` points of the orbit of `x` under `f`. -/
 def birkhoffSum (f : α → α) (g : α → M) (n : ℕ) (x : α) : M := ∑ k ∈ range n, g (f^[k] x)
@@ -58,8 +58,10 @@ theorem birkhoffSum_succ (f : α → α) (g : α → M) (n : ℕ) :
   funext <| birkhoffSum_succ_apply f g n
 
 theorem birkhoffSum_succ_apply' (f : α → α) (g : α → M) (n : ℕ) (x : α) :
-    birkhoffSum f g (n + 1) x = g x + birkhoffSum f g n (f x) :=
-  (sum_range_succ' _ _).trans (add_comm _ _)
+    birkhoffSum f g (n + 1) x = g x + birkhoffSum f g n (f x) := by
+  have h : ∀ k, f^[k + 1] x = f^[k] (f x) := fun k ↦ iterate_succ_apply f k x
+  simp only [birkhoffSum, sum_range_succ' (fun k ↦ g (f^[k] x)) n, h, iterate_zero_apply]
+  exact add_comm _ _
 
 theorem birkhoffSum_succ' (f : α → α) (g : α → M) (n : ℕ) :
     birkhoffSum f g (n + 1) = g + birkhoffSum f g n ∘ f :=
@@ -85,8 +87,8 @@ theorem Function.IsFixedPt.birkhoffSum_eq {f : α → α} {x : α} (h : IsFixedP
     (n : ℕ) : birkhoffSum f g n x = n • g x := by
   simp [birkhoffSum, (h.iterate _).eq]
 
-theorem map_birkhoffSum {F N : Type*} [AddCommMonoid N] [FunLike F M N] [AddMonoidHomClass F M N]
-    (g' : F) (f : α → α) (g : α → M) (n : ℕ) (x : α) :
+theorem map_birkhoffSum {F N : Type*} [AddCommMonoid N] [FunLike F M N]
+    [AddMonoidHomClass F M N] (g' : F) (f : α → α) (g : α → M) (n : ℕ) (x : α) :
     g' (birkhoffSum f g n x) = birkhoffSum f (g' ∘ g) n x :=
   map_sum g' _ _
 
@@ -95,19 +97,38 @@ theorem map_comp_birkhoffSum {F N : Type*} [AddCommMonoid N] [FunLike F M N]
     ⇑g' ∘ birkhoffSum f g n = birkhoffSum f (g' ∘ g) n :=
   funext <| map_birkhoffSum g' f g n
 
+theorem birkhoffSum_comp_apply (f : α → α) (g : α → M) (n : ℕ) (x : α) :
+    birkhoffSum f (g ∘ f) n x = birkhoffSum f g n (f x) :=
+  Finset.sum_congr rfl fun k _ => congrArg g (Function.Commute.iterate_self f k x).symm
+
+theorem birkhoffSum_comp (f : α → α) (g : α → M) (n : ℕ) :
+    birkhoffSum f (g ∘ f) n = (birkhoffSum f g n) ∘ f :=
+  funext <| birkhoffSum_comp_apply f g n
+
 /-- If a function `φ` is invariant under a function `f` (i.e., `φ ∘ f = φ`), then the Birkhoff sum
 of `φ` over `f` for `n` iterations is equal to `n • φ x` at every point `x`. -/
 theorem birkhoffSum_apply_of_comp_eq {f : α → α} {φ : α → M} (h : φ ∘ f = φ) (n : ℕ) (x : α) :
     birkhoffSum f φ n x = n • φ x := by
   suffices ∀ k, φ (f^[k] x) = φ x by simp [birkhoffSum, this]
   intro k
-  exact congrFun (iterate_invariant h k) x
+  congrm $(iterate_invariant h k) x
 
 /-- If a function `φ` is invariant under a function `f` (i.e., `φ ∘ f = φ`), then the Birkhoff sum
 of `φ` over `f` for `n` iterations is equal to `n • φ`. -/
 theorem birkhoffSum_of_comp_eq {f : α → α} {φ : α → M} (h : φ ∘ f = φ) (n : ℕ) :
     birkhoffSum f φ n = n • φ :=
   funext <| birkhoffSum_apply_of_comp_eq h n
+
+@[simp]
+theorem birkhoffSum_const (f : α → α) (a : M) {n : ℕ} :
+    birkhoffSum f (fun _ ↦ a) n = n • fun _ ↦ a :=
+  birkhoffSum_of_comp_eq rfl n
+
+/-- A semiconjugation between two systems sends Birkhoff sums to Birhoff sums. -/
+theorem Function.Semiconj.birkhoffSum_comp {f : α → β} {ga : α → α} {gb : β → β} {φ : β → M}
+    (h : Function.Semiconj f ga gb) {n : ℕ} {x : α} :
+    birkhoffSum ga (φ ∘ f) n x = birkhoffSum gb φ n (f x) := by
+  simp [birkhoffSum, h.iterate_right _ x]
 
 end AddCommMonoid
 

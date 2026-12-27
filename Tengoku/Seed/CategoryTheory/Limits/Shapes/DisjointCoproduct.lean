@@ -2,12 +2,11 @@
 Copyright (c) 2021 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.StrictInitial
 
 /-!
@@ -39,11 +38,13 @@ variable {C : Type u} [Category.{v} C]
 /--
 We say the coproduct of the family `Xᵢ` is disjoint, if whenever we have a pullback diagram of the
 form
+
 ```
 Z  ⟶ X₁
 ↓    ↓
 X₂ ⟶ ∐ X
 ```
+
 `Z` is initial.
 -/
 class CoproductDisjoint {ι : Type*} (X : ι → C) : Prop where

@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,9 +16,9 @@ a structure `ChosenPullback f₁ f₂` which contains the data of
 pullback of `f₁` and `f₂`.
 
 ## TODO
-* relate this to `ChosenPullbacksAlong` which is defined in
-`LocallyCartesianClosed.ChosenPullbacksAlong`.
 
+* relate this to `ChosenPullbacksAlong` which is defined in
+  `LocallyCartesianClosed.ChosenPullbacksAlong`.
 -/
 
 @[expose] public section

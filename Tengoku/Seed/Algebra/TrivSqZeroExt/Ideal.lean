@@ -2,7 +2,7 @@
 Copyright (c) 2026 Antoine Chambert-Loir, María-Inés de Frutos-Fernández. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir, María-Inés de Frutos-Fernández
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,10 +12,9 @@ public import Tengoku.Seed.RingTheory.Ideal.Maps
 /-!
 # The square zero ideal of the trivial square-zero extension
 
-- `TrivSqZeroExt.kerIdeal`: the ideal in the trivial square-zero extension
+* `TrivSqZeroExt.kerIdeal`: the ideal in the trivial square-zero extension
 
-- `TrivSqZeroExt.kerIdeal_sq `: this ideal has square zero.
-
+* `TrivSqZeroExt.kerIdeal_sq `: this ideal has square zero.
 -/
 
 @[expose] public section
@@ -28,20 +27,14 @@ variable (R M : Type*)
   [CommSemiring R] [AddCommMonoid M] [Module R M] [Module Rᵐᵒᵖ M] [IsCentralScalar R M]
 
 /-- The kernel of the `AlgHom` `fstHom R R M` -/
-def kerIdeal : Ideal (TrivSqZeroExt R M) := RingHom.ker (fstHom R R M)
+def kerIdeal : Ideal (TrivSqZeroExt R M) := RingHom.ker (fstHom R R M : TrivSqZeroExt R M →+* R)
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=iff.0h3v.s7.a23f6b5d985d from=seed src=0 shape=749e7dd0 vocab=f639594b
--/
 theorem mem_kerIdeal_iff_inr (x : TrivSqZeroExt R M) : x ∈ kerIdeal R M ↔ x = inr x.snd := by
   obtain ⟨r, m⟩ := x
-  simp only [kerIdeal, RingHom.mem_ker, fstHom_apply, fst_mk]
+  simp only [kerIdeal, RingHom.mem_ker, RingHom.coe_coe, fstHom_apply, fst_mk]
   exact ⟨fun hr => by rw [hr]; rfl, fun hrm => by rw [← fst_mk r m, hrm, fst_inr]⟩
 
-/--
-@isnad1 id=eq.0h2v.s8.dfaf15319280 from=seed src=0 shape=43661c49 vocab=e98ffaeb
--/
 @[simp] theorem kerIdeal_sq : kerIdeal R M ^ 2 = ⊥ := by
   simp only [pow_two, eq_bot_iff, mul_le, mem_kerIdeal_iff_inr]
   rintro x hx y hy

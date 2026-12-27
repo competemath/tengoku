@@ -1,5 +1,5 @@
 /-
-Changed for Tengoku: copied from Qq (leanprover-community/quote4 at 507746ab8f4b); import paths rewritten.
+Changed for Tengoku: copied from Qq (leanprover-community/quote4 at 8fd9207ab2d1); import paths rewritten.
 -/
 module
 

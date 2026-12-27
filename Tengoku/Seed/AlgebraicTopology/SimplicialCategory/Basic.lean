@@ -2,13 +2,14 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Monoidal
 public import Tengoku.Seed.CategoryTheory.Enriched.Ordinary.Basic
-public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
+
+import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
 
 /-!
 # Simplicial categories
@@ -19,10 +20,6 @@ category of simplicial sets in such a way that morphisms in
 
 ## TODO
 
-* construct a simplicial category structure on simplicial objects, so
-  that it applies in particular to simplicial sets
-* obtain the adjunction property `(K ⊗ X ⟶ Y) ≃ (K ⟶ sHom X Y)` when `K`, `X`, and `Y`
-  are simplicial sets
 * develop the notion of "simplicial tensor" `K ⊗ₛ X : C` with `K : SSet` and `X : C`
   an object in a simplicial category `C`
 * define the notion of path between `0`-simplices of simplicial sets
@@ -31,15 +28,17 @@ category of simplicial sets in such a way that morphisms in
   by morphisms `Δ[1] ⊗ X ⟶ Y`.
 
 ## References
-* [Daniel G. Quillen, *Homotopical algebra*, II §1][quillen-1967]
 
+* {cite "Quillen1967"}[Daniel G. Quillen, _Homotopical algebra_, II §1]
 -/
 
 @[expose] public section
 
 universe v u
 
-open CategoryTheory Category Simplicial MonoidalCategory
+open CategoryTheory Category MonoidalCategory
+
+open scoped Simplicial
 
 namespace CategoryTheory
 

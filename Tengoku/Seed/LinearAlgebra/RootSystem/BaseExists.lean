@@ -2,27 +2,28 @@
 Copyright (c) 2025 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Irreducible.Indecomposable
-public import Tengoku.Seed.Algebra.Module.LinearMap.Rat
-public import Tengoku.Seed.Algebra.Module.Submodule.Union
-public import Tengoku.Seed.LinearAlgebra.Dimension.OrzechProperty
-public import Tengoku.Seed.LinearAlgebra.QuadraticForm.Dual
 public import Tengoku.Seed.LinearAlgebra.RootSystem.Base
-public import Tengoku.Seed.LinearAlgebra.RootSystem.Finite.Lemmas
+
+import Tengoku.Seed.Algebra.Module.LinearMap.Rat
+import Tengoku.Seed.Algebra.Module.Submodule.Union
+import Tengoku.Seed.LinearAlgebra.Dimension.OrzechProperty
+import Tengoku.Seed.LinearAlgebra.QuadraticForm.Dual
 
 /-!
 # Existence of bases for crystallographic root systems
 
-## Main results:
+## Main results
+
 * `RootPairing.Base.mk'`: an alternate constructor for `RootPairing.Base` which demands the axioms
   for roots but not for coroots.
 * `RootPairing.nonempty_base`: base existence proof for reduced crystallographic root systems.
 
-## Implementation details
+## Implementation notes
 
 The proof needs a set of ordered coefficients, even though the ultimate existence statement does
 not. There are at least two ways to deal with this:
@@ -34,7 +35,6 @@ not. There are at least two ways to deal with this:
 
 It is not really clear which is the better approach but here we opt for approach (b) as it seems
 to yield slightly more general results.
-
 -/
 
 @[expose] public section
@@ -50,7 +50,8 @@ section CommRing
 variable [CommRing R] [Module R M] [Module R N] (P : RootPairing ι R M N)
   {S : Type*} [LinearOrder S] [AddCommGroup S] [IsOrderedAddMonoid S] (f : M →+ S)
 
-/-- This is [serre1965](Ch. V, §9, Lemma 3). -/
+/-- This is
+{cite "serre1965"}[J.P. Serre, _Complex Semisimple Lie Algebras_ (Ch. V, §9, Lemma 3)]. -/
 lemma baseOf_pairwise_pairing_le_zero [CharZero R] [IsDomain R] [P.IsCrystallographic]
     (hf : ∀ i, f (P.root i) ≠ 0) :
     (baseOf P.root f).Pairwise fun i j ↦ P.pairingIn ℤ i j ≤ 0 := by
@@ -60,13 +61,15 @@ lemma baseOf_pairwise_pairing_le_zero [CharZero R] [IsDomain R] [P.IsCrystallogr
   contrapose! this
   exact P.root_sub_root_mem_of_pairingIn_pos this hne
 
-/-- This lemma is usually established for root systems with coefficients `R` equal to `ℚ` or `ℝ`, in
+/--
+This lemma is usually established for root systems with coefficients `R` equal to `ℚ` or `ℝ`, in
 which case one may take `S = R`. However our statement allows for more general coefficients such as
 `R = ℂ` and `S = ℚ`.
 
 This lemma is mostly a stepping stone en route to `RootPairing.linearIndepOn_root_baseOf` (where
 linear independence is established over `R` rather than just `S`) except that this version does not
-make the field assumption and so covers the case `S = R = ℤ` which the latter does not. -/
+make the field assumption and so covers the case `S = R = ℤ` which the latter does not.
+-/
 lemma linearIndepOn_root_baseOf' [IsDomain R] {S : Type*}
     [LinearOrder S] [CommRing S] [IsStrictOrderedRing S] [Algebra S R] [FaithfulSMul S R]
     [Module S M] [IsScalarTower S R M] [Module S N] [IsScalarTower S R N]
@@ -207,7 +210,7 @@ private lemma baseOf_root_eq_baseOf_coroot_aux
   let s := baseOf P.root f
   refine fun i hi ↦ ⟨by obtain ⟨hi, -⟩ := hi; aesop, fun j hj k hk contra ↦ ?_⟩
   suffices i = j by grind
-  obtain ⟨u, hu, v, hv, huv⟩ : ∃ᵉ (u > (0 : ℚ)) (v > (0 : ℚ)),
+  obtain ⟨u, hu, v, hv, huv⟩ : ∃ u > (0 : ℚ), ∃ v > (0 : ℚ),
       P.root i = u • P.root j + v • P.root k := by
     let l (i : ι) := P.RootFormIn ℚ (P.rootSpanMem ℚ i) (P.rootSpanMem ℚ i)
     have hl (i : ι) : 0 < l i := by
@@ -218,7 +221,7 @@ private lemma baseOf_root_eq_baseOf_coroot_aux
     let l' (i : ι) := P.RootForm (P.root i) (P.root i)
     have hll' (i : ι) : l i = l' i := P.algebraMap_rootFormIn ℚ _ _
     change (2 / l' i) • P.root i = (2 / l' j) • P.root j + (2 / l' k) • P.root k at contra
-    replace contra := congr_arg ((2 / l' i)⁻¹ • ·) contra
+    replace contra := congr((2 / l' i)⁻¹ • $contra)
     have aux₁ : 2 / l' i ≠ 0 := by simpa using IsAnisotropic.rootForm_root_ne_zero i
     have aux₂ (j : ι) : (2 / l' i)⁻¹ * (2 / l' j) = l i / l j := by ring_nf; simp [hll']
     simp only [smul_add, smul_smul, inv_mul_cancel₀ aux₁, aux₂, one_smul] at contra

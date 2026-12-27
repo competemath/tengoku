@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,32 +18,25 @@ ordered commutative group.
 
 public section
 
-
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 namespace Positive
 
-instance Subtype.inv : Inv { x : K // 0 < x } := ⟨fun x => ⟨x⁻¹, inv_pos.2 x.2⟩⟩
+instance Subtype.inv : Inv { x : K // 0 < x } := ⟨fun x => ⟨x⁻¹, inv_pos.2 x.property⟩⟩
 
-/--
-@isnad1 id=eq.0h2v.s7.d3669ee25f89 from=seed src=0 shape=13172c56 vocab=cf39a319
--/
 @[simp]
 theorem coe_inv (x : { x : K // 0 < x }) : ↑x⁻¹ = (x⁻¹ : K) :=
   rfl
 
 instance : Pow { x : K // 0 < x } ℤ :=
-  ⟨fun x n => ⟨(x : K) ^ n, zpow_pos x.2 _⟩⟩
+  ⟨fun x n => ⟨(x : K) ^ n, zpow_pos x.property _⟩⟩
 
-/--
-@isnad1 id=eq.0h3v.s8.9ccc0abde9a5 from=seed src=0 shape=ae50b88d vocab=4a729c25
--/
 @[simp]
 theorem coe_zpow (x : { x : K // 0 < x }) (n : ℤ) : ↑(x ^ n) = (x : K) ^ n :=
   rfl
 
 instance : CommGroup { x : K // 0 < x } where
-  inv_mul_cancel a := Subtype.ext <| inv_mul_cancel₀ a.2.ne'
+  inv_mul_cancel a := Subtype.ext <| inv_mul_cancel₀ a.property.ne'
   zpow_zero' x := Subtype.ext <| zpow_zero _
   zpow_succ' n x := Subtype.ext <| DivInvMonoid.zpow_succ' _ _
   zpow_neg' n x := Subtype.ext <| DivInvMonoid.zpow_neg' _ _

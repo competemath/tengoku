@@ -2,7 +2,7 @@
 Copyright (c) 2019 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Arthur Paulino, Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -36,7 +36,7 @@ def renameBVarTarget (mvarId : MVarId) (old new : Name) : MetaM Unit :=
 * `rename_bvar old → new` renames all bound variables named `old` to `new` in the target.
 * `rename_bvar old → new at h` does the same in hypothesis `h`.
 
-```lean
+```code lean
 example (P : ℕ → ℕ → Prop) (h : ∀ n, ∃ m, P n m) : ∀ l, ∃ m, P l m := by
   rename_bvar n → q at h -- h is now ∀ (q : ℕ), ∃ (m : ℕ), P q m,
   rename_bvar m → n -- target is now ∀ (l : ℕ), ∃ (n : ℕ), P k n,

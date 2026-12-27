@@ -2,7 +2,7 @@
 Copyright (c) 2025 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,14 +10,12 @@ public import Tengoku.Seed.Topology.Algebra.ValuativeRel.ValuativeTopology
 public import Tengoku.Seed.Topology.Algebra.WithZeroTopology
 
 /-!
-
 # Valuative Relations as Valued
 
 In this temporary file, we provide a helper instance
 for `Valued R Γ` derived from a `ValuativeRel R`,
 so that downstream files can refer to `ValuativeRel R`,
 to facilitate a refactor.
-
 -/
 
 public section
@@ -26,11 +24,13 @@ namespace IsValuativeTopology
 
 section
 
-/-! ### Alternate constructors -/
+/-! ## Alternate constructors -/
 
 variable {R : Type*} [Ring R] [ValuativeRel R] [TopologicalSpace R]
 
-open ValuativeRel TopologicalSpace Filter Topology Set
+open ValuativeRel TopologicalSpace Filter Set
+
+open scoped Topology
 
 local notation "v" => valuation R
 

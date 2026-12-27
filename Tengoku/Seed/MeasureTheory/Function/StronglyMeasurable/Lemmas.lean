@@ -2,7 +2,7 @@
 Copyright (c) 2021 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne, Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,20 +19,19 @@ functions, started in `Mathlib/MeasureTheory/Function/StronglyMeasurable/Basic.l
 
 ## References
 
-* [Hytönen, Tuomas, Jan Van Neerven, Mark Veraar, and Lutz Weis. Analysis in Banach spaces.
-  Springer, 2016.][Hytonen_VanNeerven_Veraar_Wies_2016]
-
+* {cite "Hytonen_VanNeerven_Veraar_Wies_2016"}[T. Hytönen, J. Van Neerven, M. Veraar, L. Weis,
+  _Analysis in Banach spaces_]
 -/
 
 public section
 
 open MeasureTheory Filter Set ENNReal NNReal
 
-variable {α β γ : Type*} {m : MeasurableSpace α} {μ : Measure α} [TopologicalSpace β]
-  [TopologicalSpace γ] {f g : α → β}
+variable {α X Y : Type*} {m : MeasurableSpace α} {μ : Measure α} [TopologicalSpace X]
+  [TopologicalSpace Y] {f g : α → X}
 
 @[fun_prop]
-lemma aestronglyMeasurable_dirac [MeasurableSingletonClass α] {a : α} {f : α → β} :
+lemma aestronglyMeasurable_dirac [MeasurableSingletonClass α] {a : α} {f : α → X} :
     AEStronglyMeasurable f (Measure.dirac a) :=
   ⟨fun _ ↦ f a, stronglyMeasurable_const, ae_eq_dirac f⟩
 
@@ -44,7 +43,7 @@ theorem MeasureTheory.AEStronglyMeasurable.comp_measurePreserving
 
 theorem MeasureTheory.MeasurePreserving.aestronglyMeasurable_comp_iff {β : Type*}
     {f : α → β} {mα : MeasurableSpace α} {μa : Measure α} {mβ : MeasurableSpace β} {μb : Measure β}
-    (hf : MeasurePreserving f μa μb) (h₂ : MeasurableEmbedding f) {g : β → γ} :
+    (hf : MeasurePreserving f μa μb) (h₂ : MeasurableEmbedding f) {g : β → Y} :
     AEStronglyMeasurable (g ∘ f) μa ↔ AEStronglyMeasurable g μb := by
   rw [← hf.map_eq, h₂.aestronglyMeasurable_map_iff]
 

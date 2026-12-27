@@ -2,13 +2,13 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.CategoryTheory.ObjectProperty.Local
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.Orthogonal
 public import Tengoku.Seed.CategoryTheory.Triangulated.Subcategory
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.Local
 
 /-!
 # Orthogonal of triangulated subcategories
@@ -17,7 +17,6 @@ Let `P` be a triangulated subcategory of a pretriangulated category `C`. We show
 that `P.rightOrthogonal` (which consists of objects `Y` with no nonzero
 map `X ⟶ Y` with `X` satisfying `P`) is a triangulated subcategory. The dual result
 for `P.leftOrthogonal` is also obtained.
-
 -/
 
 public section
@@ -37,13 +36,11 @@ section
 
 variable {M : Type*} [AddGroup M] [HasShift C M] [HasZeroMorphisms C]
 
-set_option backward.isDefEq.respectTransparency false in
 instance [P.IsStableUnderShift M] : P.rightOrthogonal.IsStableUnderShift M where
   isStableUnderShiftBy n := ⟨fun Y hY X f hX ↦ by
     obtain ⟨g, rfl⟩ := ((shiftEquiv C n).symm.toAdjunction.homEquiv _ _).surjective f
     simp [hY g (P.le_shift (-n) _ hX), Adjunction.homEquiv_unit]⟩
 
-set_option backward.isDefEq.respectTransparency false in
 instance [P.IsStableUnderShift M] : P.leftOrthogonal.IsStableUnderShift M where
   isStableUnderShiftBy n := ⟨fun X hX Y f hY ↦ by
     obtain ⟨g, rfl⟩ := ((shiftEquiv C n).toAdjunction.homEquiv _ _).symm.surjective f

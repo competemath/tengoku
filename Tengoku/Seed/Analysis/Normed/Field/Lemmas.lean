@@ -2,7 +2,7 @@
 Copyright (c) 2018 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot, Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,6 +10,7 @@ public import Tengoku.Seed.Analysis.Normed.Field.Basic
 public import Tengoku.Seed.Analysis.Normed.Group.Rat
 public import Tengoku.Seed.Analysis.Normed.Ring.Lemmas
 public import Tengoku.Seed.Topology.MetricSpace.DilationEquiv
+
 import Tengoku.Seed.Analysis.Normed.MulAction
 
 /-!
@@ -18,9 +19,9 @@ import Tengoku.Seed.Analysis.Normed.MulAction
 In this file we continue building the theory of normed division rings and fields.
 
 Some useful results that relate the topology of the normed field to the discrete topology include:
+
 * `discreteTopology_or_nontriviallyNormedField`
 * `discreteTopology_of_bddAbove_range_norm`
-
 -/
 
 @[expose] public section
@@ -244,10 +245,12 @@ section Densely
 
 variable (α) [DenselyNormedField α]
 
-theorem denseRange_nnnorm : DenseRange (nnnorm : α → ℝ≥0) :=
+theorem denseRange_nnNorm : DenseRange (nnNorm : α → ℝ≥0) :=
   dense_of_exists_between fun _ _ hr =>
-    let ⟨x, h⟩ := exists_lt_nnnorm_lt α hr
+    let ⟨x, h⟩ := exists_lt_nnNorm_lt α hr
     ⟨‖x‖₊, ⟨x, rfl⟩, h⟩
+
+@[deprecated (since := "2026-10-31")] alias denseRange_nnnorm := denseRange_nnNorm
 
 end Densely
 

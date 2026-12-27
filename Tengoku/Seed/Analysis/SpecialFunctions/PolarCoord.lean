@@ -2,14 +2,15 @@
 Copyright (c) 2022 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.MeasureTheory.Function.Jacobian
 public import Tengoku.Seed.MeasureTheory.Measure.Lebesgue.Complex
-public import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Tengoku.Seed.Topology.OpenPartialHomeomorph.Composition
+
+import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Polar coordinates
@@ -19,7 +20,6 @@ We define polar coordinates, as an open partial homeomorphism in `ℝ^2` between
 
 It satisfies the following change of variables formula (see `integral_comp_polarCoord_symm`):
 `∫ p in polarCoord.target, p.1 • f (polarCoord.symm p) = ∫ p, f p`
-
 -/
 
 @[expose] public section
@@ -64,7 +64,7 @@ def polarCoord : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ) where
     · conv_rhs => rw [← sqrt_sq (le_of_lt hr), ← one_mul (r ^ 2), ← sin_sq_add_cos_sq θ]
       congr 1
       ring
-    · convert! Complex.arg_mul_cos_add_sin_mul_I hr ⟨hθ.1, hθ.2.le⟩
+    · convert Complex.arg_mul_cos_add_sin_mul_I hr ⟨hθ.1, hθ.2.le⟩
       simp only [Complex.equivRealProd_symm_apply, Complex.ofReal_mul, Complex.ofReal_cos,
         Complex.ofReal_sin]
       ring

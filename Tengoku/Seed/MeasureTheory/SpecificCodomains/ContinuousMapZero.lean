@@ -2,12 +2,12 @@
 Copyright (c) 2025 Anatole Dedecker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anatole Dedecker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.ContinuousMap.ContinuousMapZero
 public import Tengoku.Seed.MeasureTheory.SpecificCodomains.ContinuousMap
+public import Tengoku.Seed.Topology.ContinuousMap.ContinuousMapZero
 
 /-!
 # Specific results about `ContinuousMapZero`-valued integration
@@ -19,7 +19,6 @@ and `E` is a normed group.
 The structure of this file is largely similar to that of
 `Mathlib.MeasureTheory.SpecificCodomains.ContinuousMap`, which contains a more detailed
 module docstring.
-
 -/
 
 public section
@@ -79,7 +78,7 @@ lemma aeStronglyMeasurable_mkD_of_uncurry [CompactSpace Y] [Zero Y] [Topological
     AEStronglyMeasurable (fun x ↦ mkD (f x) g) μ := by
   rw [← ContinuousMapZero.isEmbedding_toContinuousMap.aestronglyMeasurable_comp_iff]
   refine aestronglyMeasurable_congr ?_ |>.mp <|
-    ContinuousMap.aeStronglyMeasurable_mkD_of_uncurry f g f_cont
+    ContinuousMap.aeStronglyMeasurable_mkD_of_uncurry f g.toContinuousMap f_cont
   filter_upwards [f_zero] with x zero_x
   rw [mkD_eq_mkD_of_map_zero _ _ zero_x]
 
@@ -92,7 +91,7 @@ lemma aeStronglyMeasurable_restrict_mkD_of_uncurry [CompactSpace Y] [Zero Y] {s 
     AEStronglyMeasurable (fun x ↦ mkD (f x) g) (μ.restrict s) := by
   rw [← ContinuousMapZero.isEmbedding_toContinuousMap.aestronglyMeasurable_comp_iff]
   refine aestronglyMeasurable_congr ?_ |>.mp <|
-    ContinuousMap.aeStronglyMeasurable_restrict_mkD_of_uncurry hs f g f_cont
+    ContinuousMap.aeStronglyMeasurable_restrict_mkD_of_uncurry hs f g.toContinuousMap f_cont
   filter_upwards [f_zero] with x zero_x
   rw [mkD_eq_mkD_of_map_zero _ _ zero_x]
 
@@ -104,7 +103,7 @@ lemma aeStronglyMeasurable_mkD_restrict_of_uncurry {t : Set Y} [CompactSpace t] 
     AEStronglyMeasurable (fun x ↦ mkD (t.domRestrict (f x)) g) μ := by
   rw [← ContinuousMapZero.isEmbedding_toContinuousMap.aestronglyMeasurable_comp_iff]
   refine aestronglyMeasurable_congr ?_ |>.mp <|
-    ContinuousMap.aeStronglyMeasurable_mkD_restrict_of_uncurry f g f_cont
+    ContinuousMap.aeStronglyMeasurable_mkD_restrict_of_uncurry f g.toContinuousMap f_cont
   filter_upwards [f_zero] with x zero_x
   rw [mkD_eq_mkD_of_map_zero _ _ zero_x]
 
@@ -118,7 +117,8 @@ lemma aeStronglyMeasurable_restrict_mkD_restrict_of_uncurry {s : Set X} {t : Set
     AEStronglyMeasurable (fun x ↦ mkD (t.domRestrict (f x)) g) (μ.restrict s) := by
   rw [← ContinuousMapZero.isEmbedding_toContinuousMap.aestronglyMeasurable_comp_iff]
   refine aestronglyMeasurable_congr ?_ |>.mp <|
-    ContinuousMap.aeStronglyMeasurable_restrict_mkD_restrict_of_uncurry hs f g f_cont
+    ContinuousMap.aeStronglyMeasurable_restrict_mkD_restrict_of_uncurry hs f g.toContinuousMap
+      f_cont
   filter_upwards [f_zero] with x zero_x
   rw [mkD_eq_mkD_of_map_zero _ _ zero_x]
 

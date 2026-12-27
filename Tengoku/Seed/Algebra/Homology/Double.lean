@@ -2,13 +2,12 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.HasNoLoop
 public import Tengoku.Seed.Algebra.Homology.Single
-public import Tengoku.Seed.CategoryTheory.Yoneda
 
 /-!
 # A homological complex lying in two degrees
@@ -17,7 +16,6 @@ Given `c : ComplexShape ι`, distinct indices `i₀` and `i₁` such that `hi₀
 we construct a homological complex `double f hi₀₁` for any morphism `f : X₀ ⟶ X₁`.
 It consists of the objects `X₀` and `X₁` in degrees `i₀` and `i₁`, respectively,
 with the differential `X₀ ⟶ X₁` given by `f`, and zero everywhere else.
-
 -/
 
 @[expose] public section

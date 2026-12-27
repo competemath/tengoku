@@ -2,11 +2,11 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Bryan Gin-ge Chen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.Aesop
+public meta import Tengoku.Seed.Tactic.Aesop
 public import Tengoku.Seed.Order.Heyting.Basic
 
 /-!
@@ -23,7 +23,7 @@ example in mathlib is `Finset α`, the type of all finite subsets of an arbitrar
 (not-necessarily-finite) type `α`.
 
 `GeneralizedBooleanAlgebra α` is defined to be a distributive lattice with bottom (`⊥`) admitting
-a *relative* complement operator, written using "set difference" notation as `x \ y` (`sdiff x y`).
+a _relative_ complement operator, written using "set difference" notation as `x \ y` (`sdiff x y`).
 For convenience, the `BooleanAlgebra` type class is defined to extend `GeneralizedBooleanAlgebra`
 so that it is also bundled with a `\` operator.
 
@@ -41,18 +41,19 @@ intervals.)
 
 The `sup_inf_sdiff` and `inf_inf_sdiff` axioms for the relative complement operator in
 `GeneralizedBooleanAlgebra` are taken from
-[Wikipedia](https://en.wikipedia.org/wiki/Boolean_algebra_(structure)#Generalizations).
+[Wikipedia](https://en.wikipedia.org/wiki/Boolean_algebra_\(structure\)#Generalizations).
 
-[Stone's paper introducing generalized Boolean algebras][Stone1935] does not define a relative
-complement operator `a \ b` for all `a`, `b`. Instead, the postulates there amount to an assumption
-that for all `a, b : α` where `a ≤ b`, the equations `x ⊔ a = b` and `x ⊓ a = ⊥` have a solution
-`x`. `Disjoint.sdiff_unique` proves that this `x` is in fact `b \ a`.
+{cite "Stone1935"}[Stone's paper introducing generalized Boolean algebras] does not define a
+relative complement operator `a \ b` for all `a`, `b`. Instead, the postulates there amount to an
+assumption that for all `a, b : α` where `a ≤ b`, the equations `x ⊔ a = b` and `x ⊓ a = ⊥` have a
+solution `x`. `Disjoint.sdiff_unique` proves that this `x` is in fact `b \ a`.
 
 ## References
 
-* <https://en.wikipedia.org/wiki/Boolean_algebra_(structure)#Generalizations>
-* [*Postulates for Boolean Algebras and Generalized Boolean Algebras*, M.H. Stone][Stone1935]
-* [*Lattice Theory: Foundation*, George Grätzer][Gratzer2011]
+* {url}`https://en.wikipedia.org/wiki/Boolean_algebra_(structure)#Generalizations`
+* {cite "Stone1935"}[M. H. Stone,
+  _Postulates for Boolean Algebras and Generalized Boolean Algebras_]
+* {cite "Gratzer2011"}[G. Grätzer, _Lattice Theory: Foundation_]
 
 ## Tags
 
@@ -86,7 +87,6 @@ class GeneralizedBooleanAlgebra (α : Type u) extends DistribLattice α, SDiff �
 /-!
 ### Boolean algebras
 -/
-
 
 /-- A Boolean algebra is a bounded distributive lattice with a complement operator `ᶜ` such that
 `x ⊓ xᶜ = ⊥` and `x ⊔ xᶜ = ⊤`. For convenience, it must also provide a set difference operation `\`

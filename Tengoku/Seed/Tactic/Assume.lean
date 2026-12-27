@@ -2,7 +2,7 @@
 Copyright (c) 2026 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,7 +21,7 @@ the exact form the user wrote.
 
 Example:
 
-```lean
+```code lean
 example {α} (f : α → α) (h : Function.Injective f) : ∀ x y, f x = f y → x = y := by
   intro x y
   assume f x = f y

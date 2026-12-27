@@ -2,14 +2,13 @@
 Copyright (c) 2022 Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Set.Card
 
 /-!
-
 # Cardinality of finite types
 
 The cardinality of a finite type `α` is given by `Nat.card α`. This function has
@@ -25,7 +24,6 @@ complicated dependent type that easily leads to "motive not type correct" errors
 Theorems about `Nat.card` are sometimes incidentally true for both finite and infinite
 types. If removing a finiteness constraint results in no loss in legibility, we remove
 it. We generally put such theorems into the `SetTheory.Cardinal.Finite` module.
-
 -/
 
 @[expose] public section
@@ -102,7 +100,7 @@ theorem card_le_of_injective' {f : α → β} (hf : Function.Injective f)
   `Nat.card β = 0 → Nat.card α = 0` since `Nat.card` is defined to be `0` for infinite types. -/
 theorem card_le_of_embedding' (f : α ↪ β) (h : Nat.card β = 0 → Nat.card α = 0) :
     Nat.card α ≤ Nat.card β :=
-  card_le_of_injective' f.2 h
+  card_le_of_injective' f.inj' h
 
 /-- If `f` is surjective, then `Nat.card β ≤ Nat.card α`. We must also assume
   `Nat.card α = 0 → Nat.card β = 0` since `Nat.card` is defined to be `0` for infinite types. -/
@@ -128,7 +126,7 @@ theorem card_eq_zero_of_injective [Nonempty α] {f : α → β} (hf : Function.I
 
 /-- NB: `Nat.card` is defined to be `0` for infinite types. -/
 theorem card_eq_zero_of_embedding [Nonempty α] (f : α ↪ β) (h : Nat.card α = 0) : Nat.card β = 0 :=
-  card_eq_zero_of_injective f.2 h
+  card_eq_zero_of_injective f.inj' h
 
 theorem card_image_le {s : Set α} [Finite s] (f : α → β) : Nat.card (f '' s) ≤ Nat.card s :=
   Nat.card_le_card_of_surjective _ Set.imageFactorization_surjective
@@ -157,7 +155,7 @@ theorem induction_subsingleton_or_nontrivial {P : Type* → Prop} (α) [Finite �
       (∀ (β) [Finite β], Nat.card β < Nat.card α → P β) → P α) :
     P α := by
   obtain ⟨n, hn⟩ : ∃ n, Nat.card α = n := ⟨Nat.card α, rfl⟩
-  induction n using Nat.strong_induction_on generalizing α with | _ n ih
+  induction n using Nat.strong_induction_on generalizing α with | ind n ih
   rcases subsingleton_or_nontrivial α with hsing | hnontriv
   · apply hbase
   · apply hstep

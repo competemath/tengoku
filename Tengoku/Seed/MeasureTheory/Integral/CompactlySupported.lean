@@ -2,13 +2,14 @@
 Copyright (c) 2025 Yongxi Lin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yongxi Lin, Thomas Zhu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.Function.LocallyIntegrable
 public import Tengoku.Seed.MeasureTheory.Integral.Bochner.Basic
 public import Tengoku.Seed.Topology.ContinuousMap.CompactlySupported
+
+import Tengoku.Seed.MeasureTheory.Function.LocallyIntegrable
 
 /-!
 # Integrating compactly supported continuous functions
@@ -19,8 +20,9 @@ functions.
 
 @[expose] public section
 
-open scoped ENNReal NNReal
-open CompactlySupported MeasureTheory
+open MeasureTheory
+
+open scoped ENNReal NNReal CompactlySupported
 
 variable {X : Type*}
 

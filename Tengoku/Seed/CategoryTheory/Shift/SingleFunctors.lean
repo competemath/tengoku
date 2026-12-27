@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,7 +25,6 @@ triangulated category and `C` an abelian category. However, the definition
 ease the formalization of the compatibilities with shifts of the
 functors `C ⥤ CochainComplex C ℤ` (or `C ⥤ DerivedCategory C` (TODO))
 which sends an object `X : C` to a complex where `X` sits in a single degree.
-
 -/
 
 @[expose] public section
@@ -58,7 +57,6 @@ variable (F G H : SingleFunctors C D A)
 
 namespace SingleFunctors
 
-set_option backward.defeqAttrib.useBackward true in
 lemma shiftIso_add_hom_app (n m a a' a'' : A) (ha' : n + a = a') (ha'' : m + a' = a'') (X : C) :
     (F.shiftIso (m + n) a a'' (by rw [add_assoc, ha', ha''])).hom.app X =
       (shiftFunctorAdd D m n).hom.app ((F.functor a'').obj X) ≫
@@ -66,7 +64,6 @@ lemma shiftIso_add_hom_app (n m a a' a'' : A) (ha' : n + a = a') (ha'' : m + a' 
         (F.shiftIso n a a' ha').hom.app X := by
   simp [F.shiftIso_add n m a a' a'' ha' ha'']
 
-set_option backward.defeqAttrib.useBackward true in
 lemma shiftIso_add_inv_app (n m a a' a'' : A) (ha' : n + a = a') (ha'' : m + a' = a'') (X : C) :
     (F.shiftIso (m + n) a a'' (by rw [add_assoc, ha', ha''])).inv.app X =
       (F.shiftIso n a a' ha').inv.app X ≫
@@ -82,7 +79,6 @@ lemma shiftIso_add' (n m mn : A) (hnm : m + n = mn) (a a' a'' : A)
   subst hnm
   rw [shiftFunctorAdd'_eq_shiftFunctorAdd, shiftIso_add]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma shiftIso_add'_hom_app (n m mn : A) (hnm : m + n = mn) (a a' a'' : A)
     (ha' : n + a = a') (ha'' : m + a' = a'') (X : C) :
     (F.shiftIso mn a a'' (by rw [← hnm, ← ha'', ← ha', add_assoc])).hom.app X =
@@ -90,7 +86,6 @@ lemma shiftIso_add'_hom_app (n m mn : A) (hnm : m + n = mn) (a a' a'' : A)
         ((F.shiftIso m a' a'' ha'').hom.app X)⟦n⟧' ≫ (F.shiftIso n a a' ha').hom.app X := by
   simp [F.shiftIso_add' n m mn hnm a a' a'' ha' ha'']
 
-set_option backward.defeqAttrib.useBackward true in
 lemma shiftIso_add'_inv_app (n m mn : A) (hnm : m + n = mn) (a a' a'' : A)
     (ha' : n + a = a') (ha'' : m + a' = a'') (X : C) :
     (F.shiftIso mn a a'' (by rw [← hnm, ← ha'', ← ha', add_assoc])).inv.app X =
@@ -173,7 +168,7 @@ def isoMk (iso : ∀ a, (F.functor a ≅ G.functor a))
 variable (C D)
 
 /-- The evaluation `SingleFunctors C D A ⥤ C ⥤ D` for some `a : A`. -/
-@[simps]
+@[implicit_reducible, simps]
 def evaluation (a : A) : SingleFunctors C D A ⥤ C ⥤ D where
   obj F := F.functor a
   map {_ _} φ := φ.hom a
@@ -203,10 +198,9 @@ instance (f : F ⟶ G) [IsIso f] (n : A) : IsIso (f.hom n) :=
 
 variable (F)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given `F : SingleFunctors C D A`, and a functor `G : D ⥤ E` which commutes
 with the shift by `A`, this is the "composition" of `F` and `G` in `SingleFunctors C E A`. -/
-@[simps! functor shiftIso_hom_app shiftIso_inv_app]
+@[implicit_reducible, simps! functor shiftIso_hom_app shiftIso_inv_app]
 def postcomp (G : D ⥤ E) [G.CommShift A] :
     SingleFunctors C E A where
   functor a := F.functor a ⋙ G
@@ -229,10 +223,9 @@ def postcomp (G : D ⥤ E) [G.CommShift A] :
 
 variable (C A)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The functor `SingleFunctors C D A ⥤ SingleFunctors C E A` given by the postcomposition
 by a functor `G : D ⥤ E` which commutes with the shift. -/
-@[simps]
+@[implicit_reducible, simps]
 def postcompFunctor (G : D ⥤ E) [G.CommShift A] :
     SingleFunctors C D A ⥤ SingleFunctors C E A where
   obj F := F.postcomp G
@@ -244,7 +237,6 @@ def postcompFunctor (G : D ⥤ E) [G.CommShift A] :
 
 variable {C E' A}
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The canonical isomorphism `(F.postcomp G).postcomp G' ≅ F.postcomp (G ⋙ G')`. -/
 @[simps!]
 def postcompPostcompIso (G : D ⥤ E) (G' : E ⥤ E') [G.CommShift A] [G'.CommShift A] :
@@ -253,7 +245,6 @@ def postcompPostcompIso (G : D ⥤ E) (G' : E ⥤ E') [G.CommShift A] [G'.CommSh
     ext X
     simp [Functor.commShiftIso_comp_inv_app])
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The isomorphism `F.postcomp G ≅ F.postcomp G'` induced by an isomorphism `e : G ≅ G'`
 which commutes with the shift. -/
 @[simps!]

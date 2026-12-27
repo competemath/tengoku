@@ -2,25 +2,23 @@
 Copyright (c) 2023 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 -- First import Aesop, Qq, and Plausible
 module  -- shake: keep-all, shake: keep-downstream
 
-public import Tengoku.Seed.Tactic.Aesop
-public import Tengoku.Seed.Meta.Qq
-public import Tengoku.Seed.Testing.Random
+public meta import Tengoku.Seed.Tactic.Aesop
+public meta import Tengoku.Seed.Meta.Qq
+public meta import Tengoku.Seed.Testing.Random
 
 -- Import common Batteries tactics and commands
 public import Tengoku.Seed.Std.Tactic.Basic
 public import Tengoku.Seed.Std.Tactic.Case
-public import Tengoku.Seed.Std.Tactic.HelpCmd
-public import Tengoku.Seed.Std.Tactic.Alias
 public import Tengoku.Seed.Std.Tactic.GeneralizeProofs
 
 -- Import Batteries code actions
-public import Tengoku.Seed.Std.CodeAction
+public meta import Tengoku.Seed.Std.CodeAction
 
 -- Import syntax for leansearch
 public import Tengoku.Seed.Search.LeanSearchClient
@@ -92,6 +90,7 @@ public import Tengoku.Seed.Tactic.RenameBVar
 public import Tengoku.Seed.Tactic.Says
 public import Tengoku.Seed.Tactic.ScopedNS
 public import Tengoku.Seed.Tactic.Set
+public import Tengoku.Seed.Tactic.Setm
 public import Tengoku.Seed.Tactic.SimpIntro
 public import Tengoku.Seed.Tactic.SimpRw
 public import Tengoku.Seed.Tactic.Simproc.ExistsAndEq
@@ -102,7 +101,7 @@ public import Tengoku.Seed.Tactic.Subsingleton
 public import Tengoku.Seed.Tactic.Substs
 public import Tengoku.Seed.Tactic.SuccessIfFailWithMsg
 public import Tengoku.Seed.Tactic.SudoSetOption
-public import Tengoku.Seed.Tactic.SwapVar
+public import Tengoku.Seed.Tactic.SwapVar -- deprecated_module: ignore
 public import Tengoku.Seed.Tactic.Tauto
 public import Tengoku.Seed.Tactic.ToFun
 public import Tengoku.Seed.Tactic.TermCongr
@@ -123,8 +122,11 @@ public import Tengoku.Seed.Util.CountHeartbeats
 public import Tengoku.Seed.Util.PrintSorries
 public import Tengoku.Seed.Util.TransImports
 public import Tengoku.Seed.Util.WhatsNew
-public import Lean.Elab.Tactic.Try
+public meta import Lean.Elab.Tactic.Try
 public meta import Lean.Meta.Tactic.Try.Collect
+
+-- Preserve custom import ordering:
+set_option linter.style.header.imports false
 
 /-!
 # Common tactics, linters, and utilities
@@ -143,7 +145,7 @@ import hierarchy.
 public meta section
 
 /-!
-### Register tactics with `hint`. Tactics with larger priority run first.
+## Register tactics with `hint`. Tactics with larger priority run first.
 -/
 
 section Hint
@@ -163,7 +165,7 @@ register_hint 80 aesop
 end Hint
 
 /-!
-### Register tactics with `try?`. Tactics with larger priority run first.
+## Register tactics with `try?`. Tactics with larger priority run first.
 -/
 
 section Try

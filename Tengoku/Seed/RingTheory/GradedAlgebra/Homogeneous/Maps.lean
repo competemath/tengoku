@@ -2,7 +2,7 @@
 Copyright (c) 2025 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -38,11 +38,13 @@ def map (I : HomogeneousIdeal 𝒜) : HomogeneousIdeal ℬ where
     rw [Ideal.map] at hb
     induction hb using Submodule.span_induction generalizing i with
     | zero => simp
-    | add => simp [*, Ideal.add_mem]
+    | add => simp only [DirectSum.decompose_add, DirectSum.add_apply, AddMemClass.coe_add,
+      Ideal.add_mem, *]
     | mem a ha =>
       obtain ⟨a, ha, rfl⟩ := ha
+      simp only [GradedRingHom.toRingHom_eq_toRingHom, GradedRingHom.coe_toRingHom]
       rw [← f.map_directSumDecompose]
-      exact Ideal.mem_map_of_mem _ (I.2 _ ha)
+      exact Ideal.mem_map_of_mem _ (I.is_homogeneous' _ ha)
     | smul a₁ a₂ ha₂ ih =>
       classical rw [smul_eq_mul, DirectSum.decompose_mul, DirectSum.coe_mul_apply]
       exact sum_mem fun ij hij ↦ Ideal.mul_mem_left _ _ <| ih _
@@ -53,8 +55,8 @@ definitionally equal to the preimage. -/
 def comap (I : HomogeneousIdeal ℬ) : HomogeneousIdeal 𝒜 where
   __ := I.toIdeal.comap f
   is_homogeneous' n a ha := by
-    rw [Ideal.mem_comap, HomogeneousIdeal.mem_iff, f.map_directSumDecompose]
-    exact I.2 _ ha
+    rw [Ideal.mem_comap, HomogeneousIdeal.mem_iff]
+    simpa using I.is_homogeneous' _ ha
 
 variable {I : HomogeneousIdeal 𝒜} {J : HomogeneousIdeal ℬ}
   {K : HomogeneousIdeal 𝒞}
@@ -77,7 +79,8 @@ theorem gc_map_comap : GaloisConnection (map f) (comap f) := fun _ _ ↦
 @[simp] lemma toIdeal_map : (I.map f).toIdeal = I.toIdeal.map f := rfl
 
 instance isPrime_comap [J.toIdeal.IsPrime] : (J.comap f).toIdeal.IsPrime :=
-  inferInstanceAs (J.toIdeal.comap f).IsPrime -- this shows that the simpNF already has the instance
+  -- this shows that the simpNF already has the instance
+  inferInstanceAs (J.toIdeal.comap f.toRingHom).IsPrime
 
 @[simp] lemma map_id : I.map (GradedRingHom.id 𝒜) = I := ext <| Ideal.map_id _
 

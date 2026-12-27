@@ -2,13 +2,11 @@
 Copyright (c) 2025 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.RootSystem.Base
-public import Tengoku.Seed.LinearAlgebra.RootSystem.Chain
-public import Tengoku.Seed.LinearAlgebra.RootSystem.Finite.Lemmas
 
 /-!
 # Properties of the `𝔤₂` root system.
@@ -21,7 +19,8 @@ is two-dimensional). This result is usually proved only for pairs of roots belon
 corollary of the fact that no node can have degree greater than three) and moreover usually requires
 stronger assumptions on the coefficients than here.
 
-## Main results:
+## Main results
+
 * `RootPairing.EmbeddedG2`: a data-bearing typeclass which distinguishes a pair of roots whose
   pairing is `-3` (equivalently, with a distinguished choice of base). This is a sufficient
   condition for the span of this pair of roots to be a `𝔤₂` root system.
@@ -39,10 +38,11 @@ stronger assumptions on the coefficients than here.
 * `RootPairing.EmbeddedG2.card_index_eq_twelve`: the `𝔤₂` root pairing has twelve roots.
 
 ## TODO
+
 Once sufficient API for `RootPairing.Base` has been developed:
+
 * Add `def EmbeddedG2.toBase [P.EmbeddedG2] : P.Base` with `support := {long P, short P}`
 * Given `P` satisfying `[P.IsG2]`, distinct elements of a base must pair to `-3` (in one order).
-
 -/
 
 @[expose] public section
@@ -153,7 +153,7 @@ roots is a root, they cannot make an acute angle.
 
 To see that this lemma fails for `𝔤₂`, let `α` (short) and `β` (long) be a base. Then the roots
 `α + β` and `2α + β` make an angle `π / 3` even though `3α + 2β` is a root. We can even witness as:
-```lean
+```code lean
 example (P : RootPairing ι R M N) [P.EmbeddedG2] :
     P.pairingIn ℤ (EmbeddedG2.shortAddLong P) (EmbeddedG2.twoShortAddLong P) = 1 := by
   simp
@@ -536,16 +536,18 @@ variable [P.IsIrreducible]
   have aux := isOrthogonal_short_and_long P hk
   rcases hij with rfl | rfl <;> tauto
 
-/-- The distinguished basis carried by an `EmbeddedG2`.
+/--
+The distinguished basis carried by an `EmbeddedG2`.
 
-In fact this is a `RootPairing.Base`. TODO Upgrade to this stronger statement. -/
+In fact this is a `RootPairing.Base`. TODO Upgrade to this stronger statement.
+-/
 def basis : Module.Basis (Fin 2) R M :=
   have : LinearIndependent R ![EmbeddedG2.shortRoot P, EmbeddedG2.longRoot P] := by
     have := pairing_long_short P
     refine (IsReduced.linearIndependent_iff P).mpr ⟨fun h ↦ ?_, fun h ↦ ?_⟩
     · norm_num [h] at this
     · simp only [root_eq_neg_iff] at h
-      norm_num [h] at this
+      simp [h] at this
   Module.Basis.mk this (by simp)
 
 lemma mem_allRoots (i : ι) :
@@ -565,7 +567,7 @@ lemma mem_allRoots (i : ι) :
     | mem => grind
     | add => simp_all
     | smul => simp_all
-  simpa using LinearMap.congr_fun key (P.root i)
+  simpa using congr($key (P.root i))
 
 open scoped Classical in
 /-- The natural labelling of `RootPairing.EmbeddedG2.allRoots`. -/

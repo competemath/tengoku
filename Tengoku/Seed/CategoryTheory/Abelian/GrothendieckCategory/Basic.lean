@@ -2,18 +2,17 @@
 Copyright (c) 2024 Paul Reichert. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Paul Reichert
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Basic
-public import Tengoku.Seed.CategoryTheory.Abelian.Subobject
 public import Tengoku.Seed.CategoryTheory.Abelian.Transfer
 public import Tengoku.Seed.CategoryTheory.Adjunction.AdjointFunctorTheorems
-public import Tengoku.Seed.CategoryTheory.Limits.HasLimits
+
+import Tengoku.Seed.CategoryTheory.Abelian.Subobject
 
 /-!
-
 # Grothendieck categories
 
 This file defines Grothendieck categories and proves basic facts about them.
@@ -41,7 +40,6 @@ Relevant implications of `IsGrothendieckAbelian` are established in
 ## References
 
 * [Stacks: Grothendieck's AB conditions](https://stacks.math.columbia.edu/tag/079A)
-
 -/
 
 public section

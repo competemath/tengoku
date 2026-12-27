@@ -2,7 +2,7 @@
 Copyright (c) 2024 Scott Carnahan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Scott Carnahan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,13 +19,8 @@ the `R((z))`-module structure on `(z ^ s) V((z))` for an `R`-module `V`, using t
 series.  In the multiplicative case, a standard example is the action of non-negative rationals on
 an ordered field.
 
-## Implementation notes
-* Because these classes mix the algebra and order hierarchies, we write them as `Prop`-valued
-  mixins.
-* Despite the file name, Ordered AddTorsors are not defined as a separate class.  To implement them,
-  combine `[AddTorsor G P]` with `[IsOrderedCancelVAdd G P]`
+## Main definitions
 
-## Definitions
 * IsOrderedSMul : inequalities are preserved by scalar multiplication.
 * IsOrderedVAdd : inequalities are preserved by translation.
 * IsCancelSMul : the scalar multiplication version of cancellative multiplication
@@ -34,6 +29,7 @@ an ordered field.
 * IsOrderedCancelVAdd : inequalities are preserved and reflected by translation.
 
 ## Instances
+
 * `IsOrderedMonoid.toIsOrderedSMul`
 * `IsOrderedAddMonoid.toIsOrderedVAdd`
 * `IsOrderedSMul.toCovariantClassLeft`
@@ -45,7 +41,15 @@ an ordered field.
 * `IsOrderedCancelSMul.toContravariantClassLeft`
 * `IsOrderedCancelVAdd.toContravariantClassLeft`
 
+## Implementation notes
+
+* Because these classes mix the algebra and order hierarchies, we write them as `Prop`-valued
+  mixins.
+* Despite the file name, Ordered AddTorsors are not defined as a separate class.  To implement them,
+  combine `[AddTorsor G P]` with `[IsOrderedCancelVAdd G P]`
+
 ## TODO
+
 * (lex) prod instances
 * Pi instances
 * WithTop (in a different file?)

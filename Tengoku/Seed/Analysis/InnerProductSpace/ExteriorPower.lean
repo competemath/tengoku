@@ -2,7 +2,7 @@
 Copyright (c) 2026 Justus Springer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Justus Springer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,30 +18,31 @@ via the Gram determinant formula: on decomposable elements,
 
 ## Main results
 
-- `exteriorPower.inner_ιMulti_ιMulti`: The inner product on decomposable elements equals the
+* `exteriorPower.inner_ιMulti_ιMulti`: The inner product on decomposable elements equals the
   Gram determinant.
-- `exteriorPower.inner_ιMulti_self`: `⟪v₁ ∧ ⋯ ∧ vₙ, v₁ ∧ ⋯ ∧ vₙ⟫ = det (gram ℝ v)`.
-- `OrthonormalBasis.exteriorPower`: An orthonormal basis of `E` induces an orthonormal basis
+* `exteriorPower.inner_ιMulti_self`: `⟪v₁ ∧ ⋯ ∧ vₙ, v₁ ∧ ⋯ ∧ vₙ⟫ = det (gram ℝ v)`.
+* `OrthonormalBasis.exteriorPower`: An orthonormal basis of `E` induces an orthonormal basis
   of `⋀[ℝ]^n E`.
 
-## Future work
+## TODO
 
-- Generalize to `RCLike 𝕜`. To define `innerProductForm` in this case, we would probably
+* Generalize to `RCLike 𝕜`. To define `innerProductForm` in this case, we would probably
   want a semilinear generalization of `exteriorPower.map`, which in turn requires
   generalizing `AlternatingMap` to the semilinear setting.
-- Remove the `FiniteDimensional` hypothesis from the `InnerProductSpace` instance.
+* Remove the `FiniteDimensional` hypothesis from the `InnerProductSpace` instance.
   Currently the proofs of `re_inner_nonneg` and `definite` require finite dimension, because
   we need to choose an orthonormal basis of `E`. But we can reduce the general case to
   the finite-dimensional case by noticing that any `x : ⋀[𝕜]^n E` is contained in some
   `⋀[𝕜]^n F` for a finite-dimensional subspace `F ≤ E`.
-
 -/
 
 @[expose] public noncomputable section
 
 namespace exteriorPower
 
-open RealInnerProductSpace Matrix
+open Matrix
+
+open scoped RealInnerProductSpace
 
 variable {n : ℕ} {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -123,16 +124,10 @@ instance [FiniteDimensional ℝ E] : NormedAddCommGroup (⋀[ℝ]^n E) :=
 instance [FiniteDimensional ℝ E] : InnerProductSpace ℝ (⋀[ℝ]^n E) :=
   InnerProductSpace.ofCore _
 
-/--
-@isnad1 id=eq.0h4v.s14.77ea4d71b11b from=seed src=0 shape=5d999a39 vocab=5c09e9d7
--/
 lemma inner_ιMulti_ιMulti [FiniteDimensional ℝ E] (x y : Fin n → E) :
     ⟪ιMulti ℝ n x, ιMulti ℝ n y⟫ = det (of fun i j ↦ ⟪x j, y i⟫) :=
   innerProductForm_ιMulti_ιMulti x y
 
-/--
-@isnad1 id=eq.0h3v.s14.26a8887f7dc5 from=seed src=0 shape=1e8dd025 vocab=ccabc036
--/
 lemma inner_ιMulti_self [FiniteDimensional ℝ E] (x : Fin n → E) :
     ⟪ιMulti ℝ n x, ιMulti ℝ n x⟫ = det (gram ℝ x) :=
   innerProductForm_ιMulti_self x
@@ -154,9 +149,6 @@ def OrthonormalBasis.exteriorPower (b : OrthonormalBasis I ℝ E) (n : ℕ) :
     rw [exteriorPower.coe_basis, OrthonormalBasis.coe_toBasis]
     exact exteriorPower.innerProductForm_ιMulti_family_of_orthonormal b.orthonormal i j
 
-/--
-@isnad1 id=eq.0h4v.s13.b02d7a95d5ef from=seed src=0 shape=c2103b18 vocab=8eebde87
--/
 @[simp]
 lemma OrthonormalBasis.toBasis_exteriorPower (b : OrthonormalBasis I ℝ E) (n : ℕ) :
     (b.exteriorPower n).toBasis = b.toBasis.exteriorPower n :=

@@ -2,13 +2,11 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.EuclideanDomain.Int
-public import Tengoku.Seed.Algebra.Module.ZMod
-public import Tengoku.Seed.LinearAlgebra.Dimension.Free
+public import Tengoku.Seed.GroupTheory.FiniteAbelian.Basic
 
 /-!
 # Quotienting out a free `ℤ`-module
@@ -96,12 +94,20 @@ set_option backward.isDefEq.respectTransparency false in
 lemma basis_apply_eq_mkQ {ι : Type*} (b : Basis ι ℤ G) (i : ι) : basis b i = mkQ n (b i) := by
   rw [Basis.apply_eq_iff]; simp [basis, mkQ]
 
-variable [Module.Free ℤ G] [Module.Finite ℤ G]
+/-- The quotient `ModN G n` is a torsion group. -/
+theorem isAddTorsion : IsAddTorsion (ModN G n) := by
+  intro x
+  rw [isOfFinAddOrder_iff_nsmul_eq_zero]
+  refine ⟨n, NeZero.pos _, by simp [← Nat.cast_smul_eq_nsmul (ZMod n)]⟩
 
-instance instModuleFinite : Module.Finite (ZMod n) (ModN G n) :=
-  .of_basis <| basis <| Module.Free.chooseBasis ℤ G
+variable [Module.Finite ℤ G]
 
-instance instFinite : Finite (ModN G n) := Module.finite_of_finite (ZMod n)
+instance instFinite : Finite (ModN G n) :=
+  Module.finite_of_fg_torsion (ModN G n) (isAddTorsion_iff_isTorsion_int.1 isAddTorsion)
+
+instance instModuleFinite : Module.Finite (ZMod n) (ModN G n) := .of_finite
+
+variable [Module.Free ℤ G]
 
 variable (G n)
 @[simp] lemma natCard_eq : Nat.card (ModN G n) = n ^ Module.finrank ℤ G := by

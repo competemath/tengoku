@@ -3,14 +3,14 @@ Copyright (c) 2018 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Kenny Lau, Johan Commelin, Mario Carneiro, Kevin Buzzard,
 Amelia Livingston, Yury Kudryashov, Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Hom.Defs
 public import Tengoku.Seed.Algebra.Group.InjSurj
-public import Tengoku.Seed.Data.SetLike.Basic
-public import Tengoku.Seed.Tactic.FastInstance
+public import Tengoku.Seed.Basic.SetLike.Basic
+public import Tengoku.Seed.Tactic.GrindAttrs
 
 /-!
 # Subsemigroups: definition
@@ -46,6 +46,7 @@ This file is designed to have very few dependencies. In particular, it should no
 numbers.
 
 ## Tags
+
 subsemigroup, subsemigroups
 -/
 
@@ -75,7 +76,7 @@ export AddMemClass (add_mem)
 
 attribute [to_additive] MulMemClass
 
-attribute [aesop 90% (rule_sets := [SetLike])] mul_mem add_mem
+attribute [aesop 90% (rule_sets := [SetLike]), membership .] mul_mem add_mem
 
 /-- A subsemigroup of a magma `M` is a subset closed under multiplication. -/
 structure Subsemigroup (M : Type*) [Mul M] where
@@ -99,7 +100,7 @@ namespace Subsemigroup
 instance : SetLike (Subsemigroup M) M :=
   ⟨Subsemigroup.carrier, fun p q h => by cases p; cases q; congr⟩
 
-@[to_additive] instance : PartialOrder (Subsemigroup M) := .ofSetLike (Subsemigroup M) M
+@[to_additive] instance : PartialOrder (Subsemigroup M) := .ofSetLike (Subsemigroup M)
 
 initialize_simps_projections Subsemigroup (carrier → coe, as_prefix coe)
 initialize_simps_projections AddSubsemigroup (carrier → coe, as_prefix coe)
@@ -107,7 +108,8 @@ initialize_simps_projections AddSubsemigroup (carrier → coe, as_prefix coe)
 /-- The actual `Subsemigroup` obtained from an element of a `MulMemClass`. -/
 @[to_additive (attr := simps) /-- The actual `AddSubsemigroup` obtained from an element of a
 `AddMemClass` -/]
-def ofClass {S M : Type*} [Mul M] [SetLike S M] [MulMemClass S M] (s : S) : Subsemigroup M :=
+protected def ofClass {S M : Type*} [Mul M] [SetLike S M] [MulMemClass S M] (s : S) :
+    Subsemigroup M :=
   ⟨s, MulMemClass.mul_mem⟩
 
 @[to_additive]
@@ -265,7 +267,7 @@ variable {A : Type*} [Mul M] [SetLike A M] [hA : MulMemClass A M] (S' : A)
 /-- A submagma of a magma inherits a multiplication. -/
 @[to_additive /-- An additive submagma of an additive magma inherits an addition. -/]
 instance (priority := 900) mul : Mul S' :=
-  ⟨fun a b => ⟨a.1 * b.1, mul_mem a.2 b.2⟩⟩
+  ⟨fun a b => ⟨a.val * b.val, mul_mem a.property b.property⟩⟩
 
 -- lower priority so later simp lemmas are used first; to appease simp_nf
 @[to_additive (attr := simp low, norm_cast)]
@@ -279,7 +281,7 @@ theorem mk_mul_mk (x y : M) (hx : x ∈ S') (hy : y ∈ S') :
   rfl
 
 @[to_additive]
-theorem mul_def (x y : S') : x * y = ⟨x * y, mul_mem x.2 y.2⟩ :=
+theorem mul_def (x y : S') : x * y = ⟨x * y, mul_mem x.property y.property⟩ :=
   rfl
 
 /-- A subsemigroup of a semigroup inherits a semigroup structure. -/
@@ -333,8 +335,12 @@ theorem coe_subtype : (MulMemClass.subtype S' : S' → M) = Subtype.val :=
 
 end MulMemClass
 
+section IsMulCommutative
+
+variable {S : Type*} [SetLike S M] [Mul M] [MulMemClass S M]
+
 @[to_additive]
-lemma isMulCommutative_iff_of_setLike {S M : Type*} [SetLike S M] [Mul M] [MulMemClass S M]
+lemma isMulCommutative_iff_of_setLike
     {s : S} : IsMulCommutative s ↔ ∀ a ∈ s, ∀ b ∈ s, a * b = b * a := by
   simp [isMulCommutative_iff]
 
@@ -343,7 +349,21 @@ alias ⟨_, IsMulCommutative.of_setLike_mul_comm⟩ := isMulCommutative_iff_of_s
 
 /-- Commutativity of multiplication in commutative subobjects. -/
 @[to_additive /-- Commutativity of addition in commutative subobjects. -/ ]
-lemma setLike_mul_comm {S M : Type*} [SetLike S M] [Mul M] [MulMemClass S M]
-    {s : S} [IsMulCommutative s] ⦃a b : M⦄ (ha : a ∈ s) (hb : b ∈ s) :
+lemma setLike_mul_comm {s : S} [IsMulCommutative s] ⦃a b : M⦄ (ha : a ∈ s) (hb : b ∈ s) :
     a * b = b * a :=
   isMulCommutative_iff_of_setLike.mp ‹_› a ha b hb
+
+/-- Commutativity of multiplication passes to smaller subobjects. -/
+@[to_additive /-- Commutativity of addition passes to smaller subobjects. -/ ]
+lemma isMulCommutative_anti [LE S] [IsMemLE S M] {s t : S} (h : s ≤ t) [IsMulCommutative t] :
+    IsMulCommutative s :=
+  .of_setLike_mul_comm fun _ ha _ hb ↦
+    setLike_mul_comm (mem_of_le_of_mem h ha) (mem_of_le_of_mem h hb)
+
+instance [SemilatticeInf S] [IsMemLE S M] {s t : S} [IsMulCommutative t] :
+    IsMulCommutative ↥(s ⊓ t) := isMulCommutative_anti inf_le_right
+
+instance [SemilatticeInf S] [IsMemLE S M] {s t : S} [IsMulCommutative s] :
+    IsMulCommutative ↥(s ⊓ t) := isMulCommutative_anti inf_le_left
+
+end IsMulCommutative

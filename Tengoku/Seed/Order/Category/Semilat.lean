@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,11 +17,10 @@ element and inf-semilattices with a top element.
 
 ## References
 
-* [nLab, *semilattice*](https://ncatlab.org/nlab/show/semilattice)
+* [nLab, _semilattice_](https://ncatlab.org/nlab/show/semilattice)
 -/
 
 @[expose] public section
-
 
 universe u
 
@@ -47,6 +46,11 @@ structure SemilatInfCat : Type (u + 1) where
 
 namespace SemilatSupCat
 
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `SemilatSupCat.of X` as `↧X`. -/
+@[app_delab SemilatSupCat.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
+
 instance : CoeSort SemilatSupCat Type* :=
   ⟨SemilatSupCat.X⟩
 
@@ -71,7 +75,7 @@ instance : ConcreteCategory SemilatSupCat (SupBotHom · ·) where
   ofHom f := f
 
 instance hasForgetToPartOrd : HasForget₂ SemilatSupCat PartOrd where
-  forget₂.obj X := .of X
+  forget₂.obj X := ↧X
   forget₂.map f := PartOrd.ofHom ⟨f.toSupHom, OrderHomClass.mono f.toSupHom⟩
 
 @[simp]
@@ -82,6 +86,11 @@ theorem coe_forget_to_partOrd (X : SemilatSupCat) :
 end SemilatSupCat
 
 namespace SemilatInfCat
+
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `SemilatInfCat.of X` as `↧X`. -/
+@[app_delab SemilatInfCat.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
 
 instance : CoeSort SemilatInfCat Type* :=
   ⟨SemilatInfCat.X⟩
@@ -107,7 +116,7 @@ instance : ConcreteCategory SemilatInfCat (InfTopHom · ·) where
   ofHom f := f
 
 instance hasForgetToPartOrd : HasForget₂ SemilatInfCat PartOrd where
-  forget₂.obj X := .of X
+  forget₂.obj X := ↧X
   forget₂.map f := PartOrd.ofHom ⟨f.toInfHom, OrderHomClass.mono f.toInfHom⟩
 
 @[simp]
@@ -124,15 +133,15 @@ namespace SemilatSupCat
 /-- Constructs an isomorphism of lattices from an order isomorphism between them. -/
 @[simps]
 def Iso.mk {α β : SemilatSupCat.{u}} (e : α ≃o β) : α ≅ β where
-  hom := (e : SupBotHom _ _)
-  inv := (e.symm : SupBotHom _ _)
+  hom := e.toSupBotHom
+  inv := e.symm.toSupBotHom
   hom_inv_id := by ext; exact e.symm_apply_apply _
   inv_hom_id := by ext; exact e.apply_symm_apply _
 
 /-- `OrderDual` as a functor. -/
 @[simps map]
 def dual : SemilatSupCat ⥤ SemilatInfCat where
-  obj X := .of Xᵒᵈ
+  obj X := ↧Xᵒᵈ
   map {_ _} := SupBotHom.dual
 
 end SemilatSupCat
@@ -142,15 +151,15 @@ namespace SemilatInfCat
 /-- Constructs an isomorphism of lattices from an order isomorphism between them. -/
 @[simps]
 def Iso.mk {α β : SemilatInfCat.{u}} (e : α ≃o β) : α ≅ β where
-  hom := (e : InfTopHom _ _)
-  inv := (e.symm : InfTopHom _ _)
+  hom := e.toInfTopHom
+  inv := e.symm.toInfTopHom
   hom_inv_id := by ext; exact e.symm_apply_apply _
   inv_hom_id := by ext; exact e.apply_symm_apply _
 
 /-- `OrderDual` as a functor. -/
 @[simps]
 def dual : SemilatInfCat ⥤ SemilatSupCat where
-  obj X := .of Xᵒᵈ
+  obj X := ↧Xᵒᵈ
   map {_ _} := InfTopHom.dual
 
 end SemilatInfCat

@@ -2,25 +2,25 @@
 Copyright (c) 2024 Jeremy Tan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Tan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.SpecialFunctions.Complex.LogBounds
+
 import Tengoku.Seed.Algebra.Order.Interval.Set.Group
 
 /-!
 # Complex arctangent
 
 This file defines the complex arctangent `Complex.arctan` as
-$$\arctan z = -\frac i2 \log \frac{1 + zi}{1 - zi}$$
+$$`\arctan z = -\frac i2 \log \frac{1 + zi}{1 - zi}`
 and shows that it extends `Real.arctan` to the complex plane. Its Taylor series expansion
-$$\arctan z = \frac{(-1)^n}{2n + 1} z^{2n + 1},\ |z|<1$$
+$$`\arctan z = \frac{(-1)^n}{2n + 1} z^{2n + 1},\ |z|<1`
 is proved in `Complex.hasSum_arctan`.
 -/
 
 @[expose] public section
-
 
 namespace Complex
 
@@ -29,9 +29,6 @@ open scoped Real
 /-- The complex arctangent, defined via the complex logarithm. -/
 noncomputable def arctan (z : ℂ) : ℂ := -I / 2 * log ((1 + z * I) / (1 - z * I))
 
-/--
-@isnad1 id=eq.2h1v.s4.581f8f9dbd09 from=seed src=0 shape=1cbd7445 vocab=89d724f4
--/
 theorem tan_arctan {z : ℂ} (h₁ : z ≠ I) (h₂ : z ≠ -I) : tan (arctan z) = z := by
   unfold tan sin cos
   rw [div_div_eq_mul_div, div_mul_cancel₀ _ two_ne_zero, ← div_mul_eq_mul_div,
@@ -49,15 +46,13 @@ theorem tan_arctan {z : ℂ} (h₁ : z ≠ I) (h₂ : z ≠ -I) : tan (arctan z)
   have key : exp (2 * (arctan z * I)) = (1 + z * I) / (1 - z * I) := by
     rw [arctan, ← mul_rotate, ← mul_assoc,
       show 2 * (I * (-I / 2)) = 1 by simp [field], one_mul, exp_log]
-    · exact div_ne_zero z₁ z₂
+    exact div_ne_zero z₁ z₂
   -- multiply top and bottom by `1 - z * I`
   rw [key, ← mul_div_mul_right _ _ z₂, sub_mul, add_mul, div_mul_cancel₀ _ z₂, one_mul,
     show _ / _ * I = -(I * I) * z by ring, I_mul_I, neg_neg, one_mul]
 
 /-- `cos z` is nonzero when the bounds in `arctan_tan` are met (`z` lies in the vertical strip
-`-π / 2 < z.re < π / 2` and `z ≠ π / 2`).
-@isnad1 id=ne.3h1v.s6.7b16a0098941 from=seed src=0 shape=8e251da9 vocab=1b56ce76
--/
+`-π / 2 < z.re < π / 2` and `z ≠ π / 2`). -/
 lemma cos_ne_zero_of_arctan_bounds {z : ℂ} (h₀ : z ≠ π / 2) (h₁ : -(π / 2) < z.re)
     (h₂ : z.re ≤ π / 2) : cos z ≠ 0 := by
   refine cos_ne_zero_iff.mpr (fun k ↦ ?_)
@@ -72,9 +67,6 @@ lemma cos_ne_zero_of_arctan_bounds {z : ℂ} (h₀ : z ≠ π / 2) (h₁ : -(π 
     rwa [show 2 * k + 1 = 1 by lia, Int.cast_one, one_mul] at nr
   · exact Or.inr ni
 
-/--
-@isnad1 id=eq.3h1v.s6.cabe6c1d56c0 from=seed src=0 shape=4b53f58a vocab=e7d8c8b5
--/
 theorem arctan_tan {z : ℂ} (h₀ : z ≠ π / 2) (h₁ : -(π / 2) < z.re) (h₂ : z.re ≤ π / 2) :
     arctan (tan z) = z := by
   have h := cos_ne_zero_of_arctan_bounds h₀ h₁ h₂
@@ -90,9 +82,6 @@ theorem arctan_tan {z : ℂ} (h₀ : z ≠ π / 2) (h₁ : -(π / 2) < z.re) (h�
   · rwa [← div_lt_iff₀' two_pos, neg_div]
   · rwa [← le_div_iff₀' two_pos]
 
-/--
-@isnad1 id=eq.0h1v.s3.f238017f03bd from=seed src=0 shape=0ebce511 vocab=22a7b06a
--/
 @[simp, norm_cast]
 theorem ofReal_arctan (x : ℝ) : (Real.arctan x : ℂ) = arctan x := by
   conv_rhs => rw [← Real.tan_arctan x]
@@ -102,17 +91,13 @@ theorem ofReal_arctan (x : ℝ) : (Real.arctan x : ℂ) = arctan x := by
   · exact Real.neg_pi_div_two_lt_arctan _
   · exact (Real.arctan_lt_pi_div_two _).le
 
-/-- The argument of `1 + z` for `z` in the open unit disc is always in `(-π / 2, π / 2)`.
-@isnad1 id=mem.1h1v.s6.6143c3565496 from=seed src=0 shape=f238fc74 vocab=e20eb911
--/
+/-- The argument of `1 + z` for `z` in the open unit disc is always in `(-π / 2, π / 2)`. -/
 lemma arg_one_add_mem_Ioo {z : ℂ} (hz : ‖z‖ < 1) : (1 + z).arg ∈ Set.Ioo (-(π / 2)) (π / 2) := by
   rw [Set.mem_Ioo, ← abs_lt, abs_arg_lt_pi_div_two_iff, add_re, one_re, ← neg_lt_iff_pos_add']
   exact Or.inl (abs_lt.mp ((abs_re_le_norm z).trans_lt hz)).1
 
 /-- We can combine the logs in `log (1 + z * I) + -log (1 - z * I)` into one.
-This is only used in `hasSum_arctan`.
-@isnad1 id=eq.1h1v.s7.6eeeedf25111 from=seed src=0 shape=0005195c vocab=c76ca996
--/
+This is only used in `hasSum_arctan`. -/
 lemma hasSum_arctan_aux {z : ℂ} (hz : ‖z‖ < 1) :
     log (1 + z * I) + -log (1 - z * I) = log ((1 + z * I) / (1 - z * I)) := by
   have z₁ := mem_slitPlane_iff_arg.mp (mem_slitPlane_of_norm_lt_one (z := z * I) (by simpa))
@@ -133,9 +118,7 @@ lemma hasSum_arctan_aux {z : ℂ} (hz : ‖z‖ < 1) :
   exact ⟨c₁, c₂.le⟩
 
 set_option backward.defeqAttrib.useBackward true in
-/-- The power series expansion of `Complex.arctan`, valid on the open unit disc.
-@isnad1 id=hassum.1h1v.s7.d0fb6dcd907a from=seed src=0 shape=02e8584c vocab=6560d00e
--/
+/-- The power series expansion of `Complex.arctan`, valid on the open unit disc. -/
 theorem hasSum_arctan {z : ℂ} (hz : ‖z‖ < 1) :
     HasSum (fun n : ℕ ↦ (-1) ^ n * z ^ (2 * n + 1) / ↑(2 * n + 1)) (arctan z) := by
   have := ((hasSum_taylorSeries_log (z := z * I) (by simpa)).add
@@ -146,7 +129,7 @@ theorem hasSum_arctan {z : ℂ} (hz : ‖z‖ < 1) :
   simp_rw [← mul_comm 2 _] at this
   refine this.prod_fiberwise fun k => ?_
   dsimp only
-  convert! hasSum_fintype (_ : Fin 2 → ℂ) using 1
+  convert hasSum_fintype (_ : Fin 2 → ℂ) using 1
   rw [Fin.sum_univ_two, Fin.val_zero, Fin.val_one, Odd.neg_one_pow (n := 2 * k + 0 + 1) (by simp),
     neg_add_cancel, zero_mul, zero_div, mul_zero, zero_add,
     show 2 * k + 1 + 1 = 2 * (k + 1) by ring, Even.neg_one_pow (n := 2 * (k + 1)) (by simp),
@@ -157,9 +140,7 @@ theorem hasSum_arctan {z : ℂ} (hz : ‖z‖ < 1) :
 
 end Complex
 
-/-- The power series expansion of `Real.arctan`, valid on `-1 < x < 1`.
-@isnad1 id=hassum.1h1v.s7.c863a2552af5 from=seed src=0 shape=930ef10c vocab=2489c6fe
--/
+/-- The power series expansion of `Real.arctan`, valid on `-1 < x < 1`. -/
 theorem Real.hasSum_arctan {x : ℝ} (hx : ‖x‖ < 1) :
     HasSum (fun n : ℕ => (-1) ^ n * x ^ (2 * n + 1) / ↑(2 * n + 1)) (arctan x) :=
   mod_cast Complex.hasSum_arctan (z := x) (by simpa)

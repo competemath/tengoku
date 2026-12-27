@@ -2,15 +2,15 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Connected
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Filtered
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Pushouts
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Coproducts
+public import Tengoku.Seed.CategoryTheory.Limits.Types.Pushouts
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.Limits
+
+import Tengoku.Seed.CategoryTheory.Limits.Types.Filtered
 
 /-!
 # Stability properties of monomorphisms in `Type`
@@ -23,7 +23,6 @@ will also be inferred automatically.
 
 (The stability by retracts holds in any category: it is shown
 in the file `Mathlib/CategoryTheory/MorphismProperty/Retract.lean`.)
-
 -/
 
 public section
@@ -39,7 +38,6 @@ instance : (monomorphisms (Type u)).IsStableUnderCobaseChange where
     simp only [monomorphisms.iff] at ht ⊢
     exact Limits.Types.pushoutCocone_inr_mono_of_isColimit sq.flip.isColimit
 
-set_option backward.defeqAttrib.useBackward true in
 instance : MorphismProperty.IsStableUnderFilteredColimits.{v', u'}
     (monomorphisms (Type u)) where
   isStableUnderColimitsOfShape J _ _ := ⟨fun F₁ F₂ c₁ c₂ hc₁ hc₂ f hf φ hφ ↦ by

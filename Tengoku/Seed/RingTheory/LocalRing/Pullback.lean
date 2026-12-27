@@ -2,18 +2,18 @@
 Copyright (c) 2026 Bingyu Xia. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bingyu Xia
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
-
-import Tengoku.Seed.Algebra.Ring.Subring.Units
-import Tengoku.Seed.RingTheory.LocalRing.RingHom.Basic
 public import Tengoku.Seed.Algebra.Algebra.Prod
 public import Tengoku.Seed.Algebra.Algebra.Subalgebra.Basic
 public import Tengoku.Seed.RingTheory.Ideal.Maps
 public import Tengoku.Seed.RingTheory.LocalRing.Defs
+
+import Tengoku.Seed.Algebra.Ring.Subring.Units
+import Tengoku.Seed.RingTheory.LocalRing.RingHom.Basic
 
 /-!
 # Local Ring Properties of Equalizers and Pullbacks
@@ -26,7 +26,6 @@ suitable conditions.
 
 * `RingHom.pullback`: The pullback of two ring homomorphisms `f : R →+* T` and `g : S →+* T`,
   defined as the subring of `R × S` consisting of pairs `(r, s)` such that `f r = g s`.
-
 * `RingHom.pullbackFst`, `RingHom.pullbackSnd`: The canonical projection maps from the
   pullback to `R` and `S`.
 
@@ -34,10 +33,8 @@ suitable conditions.
 
 * `RingHom.isLocalRing_eqLocus`: The equalizer of two ring homomorphisms from a local
   ring is again a local ring.
-
 * `RingHom.isLocalRing_pullback`: The pullback of `f : R →+* T` and `g : S →+* T` is a
   local ring, provided that `R` is a local ring and `g` is a local homomorphism.
-
 -/
 
 public section

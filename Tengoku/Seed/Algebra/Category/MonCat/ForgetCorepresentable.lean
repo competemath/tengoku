@@ -2,7 +2,7 @@
 Copyright (c) 2024 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ public import Tengoku.Seed.CategoryTheory.Yoneda
 The forgetful functor `AddCommMonCat.{u} ⥤ Type u` is corepresentable
 by `ULift ℕ`. Similar results are obtained for the variants `CommMonCat`, `AddMonCat`
 and `MonCat`.
-
 -/
 
 @[expose] public section
@@ -29,7 +28,7 @@ universe u
 open CategoryTheory Opposite
 
 /-!
-### `(ULift ℕ →+ G) ≃ G`
+## `(ULift ℕ →+ G) ≃ G`
 
 These universe-monomorphic variants of `multiplesHom`/`powersHom` are put here since they
 shouldn't be useful outside of category theory.
@@ -51,7 +50,6 @@ def MonCat.coyonedaObjIsoForget :
     coyoneda.obj (op (of (ULift.{u} (Multiplicative ℕ)))) ≅ forget MonCat.{u} :=
   NatIso.ofComponents fun M ↦
     (ConcreteCategory.homEquiv.trans (uliftPowersHom M.carrier).symm).toIso
-
 
 /-- The forgetful functor `CommMonCat.{u} ⥤ Type u` is corepresentable. -/
 def CommMonCat.coyonedaObjIsoForget :

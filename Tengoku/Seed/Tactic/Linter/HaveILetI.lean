@@ -2,15 +2,15 @@
 Copyright (c) 2026 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public meta import Lean.Meta.Hint
+public meta import Lean.Meta.TryThis
 -- Import this linter explicitly to ensure that
 -- this file has a valid copyright header and module docstring.
 public import Tengoku.Seed.Tactic.Linter.Header  -- shake: keep
-public import Lean.Meta.TryThis
 
 /-!
 # The `haveI`/`letI` linter
@@ -30,6 +30,7 @@ This linter flags every use of the `haveI` or `letI` tactic whose main goal is a
 proposition.
 
 TODO:
+
 * also lint the term-mode `haveI`/`letI`
 -/
 

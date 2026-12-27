@@ -2,7 +2,7 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,17 +14,14 @@ public import Tengoku.Seed.Algebra.Module.LinearMap.Defs
 In this file we define associative unital `Algebra`s over commutative (semi)rings.
 
 * algebra homomorphisms `AlgHom` are defined in `Mathlib/Algebra/Algebra/Hom.lean`;
-
 * algebra equivalences `AlgEquiv` are defined in `Mathlib/Algebra/Algebra/Equiv.lean`;
-
 * `Subalgebra`s are defined in `Mathlib/Algebra/Algebra/Subalgebra/Basic.lean`;
-
 * The category `AlgCat R` of `R`-algebras is defined in the file
   `Mathlib/Algebra/Category/AlgCat/Basic.lean`.
 
 See the implementation notes for remarks about non-associative and non-unital algebras.
 
-## Main definitions:
+## Main definitions
 
 * `Algebra R A`: the algebra typeclass.
 * `algebraMap R A : R →+* A`: the canonical map from `R` to `A`, as a `RingHom`. This is the
@@ -46,11 +43,11 @@ requiring that this scalar action `r • x` must agree with left multiplication 
 structure morphism `algebraMap R A r * x`.
 
 As a result, there are two ways to talk about an `R`-algebra `A` when `A` is a semiring:
-1. ```lean
+1. ```code lean
    variable [CommSemiring R] [Semiring A]
    variable [Algebra R A]
    ```
-2. ```lean
+2. ```code lean
    variable [CommSemiring R] [Semiring A]
    variable [Module R A] [SMulCommClass R A A] [IsScalarTower R A A]
    ```
@@ -58,7 +55,7 @@ As a result, there are two ways to talk about an `R`-algebra `A` when `A` is a s
 The first approach implies the second via typeclass search; so any lemma stated with the second set
 of arguments will automatically apply to the first set. Typeclass search does not know that the
 second approach implies the first, but this can be shown with:
-```lean
+```code lean
 example {R A : Type*} [CommSemiring R] [Semiring A]
   [Module R A] [SMulCommClass R A A] [IsScalarTower R A A] : Algebra R A :=
 Algebra.ofModule smul_mul_assoc mul_smul_comm
@@ -70,6 +67,7 @@ convenient.
 
 The advantage of the second approach is that `CommSemiring R`, `Semiring A`, and `Module R A` can
 all be relaxed independently; for instance, this allows us to:
+
 * Replace `Semiring A` with `NonUnitalNonAssocSemiring A` in order to describe non-unital and/or
   non-associative algebras.
 * Replace `CommSemiring R` and `Module R A` with `CommGroup R'` and `DistribMulAction R' A`,
@@ -80,7 +78,6 @@ While `AlgHom R A B` cannot be used in the second approach, `NonUnitalAlgHom R A
 
 You should always use the first approach when working with associative unital algebras, and mimic
 the second approach only when you need to weaken a condition on either `R` or `A`.
-
 -/
 
 @[expose] public section
@@ -89,7 +86,8 @@ assert_not_exists Field Finset Module.End
 
 universe u v w u₁ v₁
 
-/-- An associative unital `R`-algebra is a semiring `A` equipped with a map into its center `R → A`.
+/--
+An associative unital `R`-algebra is a semiring `A` equipped with a map into its center `R → A`.
 
 See the implementation notes in this file for discussion of the details of this definition.
 -/
@@ -164,9 +162,9 @@ end CommRingRing
 end algebraMap
 
 /-- Creating an algebra from a morphism to the center of a semiring.
-See note [reducible non-instances].
+See {library_note}`reducible non-instances`.
 
-*Warning:* In general this should not be used if `S` already has a `SMul R S`
+_Warning:_ In general this should not be used if `S` already has a `SMul R S`
 instance, since this creates another `SMul R S` instance from the supplied `RingHom` and
 this will likely create a diamond. -/
 abbrev RingHom.toAlgebra' {R S} [CommSemiring R] [Semiring S] (i : R →+* S)
@@ -190,9 +188,9 @@ theorem RingHom.algebraMap_toAlgebra' {R S} [CommSemiring R] [Semiring S] (i : R
   rfl
 
 /-- Creating an algebra from a morphism to a commutative semiring.
-See note [reducible non-instances].
+See {library_note}`reducible non-instances`.
 
-*Warning:* In general this should not be used if `S` already has a `SMul R S`
+_Warning:_ In general this should not be used if `S` already has a `SMul R S`
 instance, since this creates another `SMul R S` instance from the supplied `RingHom` and
 this will likely create a diamond. -/
 abbrev RingHom.toAlgebra {R S} [CommSemiring R] [CommSemiring S] (i : R →+* S) : Algebra R S :=
@@ -215,7 +213,7 @@ variable {R : Type u} {S : Type v} {A : Type w}
 If `(r • 1) * x = x * (r • 1) = r • x` for all `r : R` and `x : A`, then `A` is an `Algebra`
 over `R`.
 
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev ofModule' [CommSemiring R] [Semiring A] [Module R A]
     (h₁ : ∀ (r : R) (x : A), r • (1 : A) * x = r • x)
     (h₂ : ∀ (r : R) (x : A), x * r • (1 : A) = r • x) : Algebra R A where
@@ -232,7 +230,7 @@ abbrev ofModule' [CommSemiring R] [Semiring A] [Module R A]
 If `(r • x) * y = x * (r • y) = r • (x * y)` for all `r : R` and `x y : A`, then `A`
 is an `Algebra` over `R`.
 
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev ofModule [CommSemiring R] [Semiring A] [Module R A]
     (h₁ : ∀ (r : R) (x y : A), r • x * y = r • (x * y))
     (h₂ : ∀ (r : R) (x y : A), x * r • y = r • (x * y)) : Algebra R A :=
@@ -362,7 +360,6 @@ theorem compHom_algebraMap_apply (s : S) :
 
 end compHom
 
-
 variable (R A)
 
 /-- The canonical ring homomorphism `algebraMap R A : R →+* A` for any `R`-algebra `A`,
@@ -424,10 +421,12 @@ theorem algebraMap.smul' [Monoid A] [MulDistribMulAction A C] [SMulDistribClass 
 end algebraMap
 
 attribute [local instance] IsUnital.toSemiring in
-/-- A unital non-unital algebra is an algebra.
+/--
+A unital non-unital algebra is an algebra.
 
 This constructor is primarily intended to be used within proofs since it creates bad definitional
-equalities. -/
+equalities.
+-/
 noncomputable abbrev IsUnital.toAlgebra {R A : Type*} [CommSemiring R] [NonUnitalSemiring A]
     [Module R A] [IsScalarTower R A A] [SMulCommClass R A A] [IsUnital A] : Algebra R A :=
   .ofModule smul_mul_assoc mul_smul_comm

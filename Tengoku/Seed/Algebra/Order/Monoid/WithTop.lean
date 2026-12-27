@@ -2,12 +2,12 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Mario Carneiro, Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.WithTop
 public import Tengoku.Seed.Algebra.Order.Monoid.Canonical.Defs
+public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.WithTop
 
 /-! # Adjoining top/bottom elements to ordered monoids.
 -/
@@ -20,9 +20,11 @@ variable {α : Type u}
 
 namespace WithTop
 
-instance isOrderedAddMonoid [AddCommMonoid α] [PartialOrder α] [IsOrderedAddMonoid α] :
+@[to_dual]
+instance [AddCommMonoid α] [PartialOrder α] [IsOrderedAddMonoid α] :
     IsOrderedAddMonoid (WithTop α) where
   add_le_add_left _ _ := add_le_add_left
+  add_le_add_right _ _ := add_le_add_right
 
 instance canonicallyOrderedAdd [Add α] [Preorder α] [CanonicallyOrderedAdd α] :
     CanonicallyOrderedAdd (WithTop α) where
@@ -39,10 +41,6 @@ end WithTop
 
 namespace WithBot
 
-instance isOrderedAddMonoid [AddCommMonoid α] [PartialOrder α] [IsOrderedAddMonoid α] :
-    IsOrderedAddMonoid (WithBot α) :=
-  { add_le_add_left := fun _ _ h c => add_le_add_left h c }
-
 protected theorem le_self_add [Add α] [LE α] [CanonicallyOrderedAdd α]
     {x : WithBot α} (hx : x ≠ ⊥) (y : WithBot α) :
     y ≤ y + x := by
@@ -53,7 +51,7 @@ protected theorem le_self_add [Add α] [LE α] [CanonicallyOrderedAdd α]
   · rw [← WithBot.coe_add, WithBot.coe_le_coe]
     exact le_self_add
 
-protected theorem le_add_self [AddCommMagma α] [LE α] [CanonicallyOrderedAdd α]
+protected theorem le_add_self [Add α] [LE α] [CanonicallyOrderedAdd α]
     {x : WithBot α} (hx : x ≠ ⊥) (y : WithBot α) :
     y ≤ x + y := by
   induction x
@@ -63,8 +61,16 @@ protected theorem le_add_self [AddCommMagma α] [LE α] [CanonicallyOrderedAdd �
   · rw [← WithBot.coe_add, WithBot.coe_le_coe]
     exact le_add_self
 
-lemma lt_zero_iff_eq_bot {α : Type*} [AddMonoid α] [Preorder α] [CanonicallyOrderedAdd α]
-    (a : WithBot α) : a < 0 ↔ a = ⊥ := by
-  induction a <;> simp
+@[simp]
+protected theorem top_add_of_ne_bot [PartialOrder α] [OrderTop α] [Add α] [CanonicallyOrderedAdd α]
+    {a : WithBot α} (h : a ≠ ⊥) : ⊤ + a = ⊤ := by
+  lift a to α using h
+  exact WithBot.coe_inj.mpr (by simp [eq_top_iff])
+
+@[simp]
+protected theorem add_top_of_ne_bot [PartialOrder α] [OrderTop α] [Add α] [CanonicallyOrderedAdd α]
+    {a : WithBot α} (h : a ≠ ⊥) : a + ⊤ = ⊤ := by
+  lift a to α using h
+  exact WithBot.coe_inj.mpr (by simp [eq_top_iff])
 
 end WithBot

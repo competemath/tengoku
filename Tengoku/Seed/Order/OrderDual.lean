@@ -2,7 +2,7 @@
 Copyright (c) 2014 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,6 +23,7 @@ with notation `αᵒᵈ`.
 
 One should not abuse definitional equality between `α` and `αᵒᵈ`. Instead, explicit
 coercions should be inserted:
+
 * `OrderDual.toDual : α → αᵒᵈ` and `OrderDual.ofDual : αᵒᵈ → α`
 -/
 
@@ -97,13 +98,6 @@ instance (α : Type*) [LinearOrder α] : LinearOrder αᵒᵈ where
   compare_eq_compareOfLessAndEq a b := by
     simp only [compare, LinearOrder.compare_eq_compareOfLessAndEq, compareOfLessAndEq, eq_comm]
     rfl
-
-set_option linter.style.setOption false in
-set_option backward.inferInstanceAs.wrap.reuseSubInstances false in  -- otherwise we get an identity!
-/-- The opposite linear order to a given linear order -/
-@[instance_reducible, deprecated "This declaration shouldn't have existed" (since := "2026-04-08")]
-def _root_.LinearOrder.swap (α : Type*) (_ : LinearOrder α) : LinearOrder α :=
-  inferInstanceAs <| LinearOrder (OrderDual α)
 
 instance [h : Inhabited α] : Inhabited αᵒᵈ := ⟨h.default⟩
 

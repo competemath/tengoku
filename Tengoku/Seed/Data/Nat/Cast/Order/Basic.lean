@@ -2,19 +2,17 @@
 Copyright (c) 2014 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.Basic
-public import Tengoku.Seed.Algebra.Order.ZeroLEOne
 public import Tengoku.Seed.Data.Nat.Cast.Basic
 public import Tengoku.Seed.Data.Nat.Cast.NeZero
 public import Tengoku.Seed.Order.Hom.Basic
 
 /-!
 # Cast of natural numbers: lemmas about order
-
 -/
 
 @[expose] public section
@@ -47,7 +45,7 @@ variable [NeZero (1 : α)]
 
 theorem cast_add_one_pos (n : ℕ) : 0 < (n : α) + 1 := by
   apply zero_lt_one.trans_le
-  convert! (@mono_cast α _).imp (?_ : 1 ≤ n + 1)
+  convert (@mono_cast α _).imp (?_ : 1 ≤ n + 1)
   <;> simp
 
 /-- See also `Nat.cast_pos`, specialised to `IsOrderedRing`. -/

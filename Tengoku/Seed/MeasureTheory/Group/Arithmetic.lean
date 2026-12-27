@@ -2,7 +2,7 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,8 +14,8 @@ public import Tengoku.Seed.MeasureTheory.Measure.AEMeasurable
 In this file we define classes `MeasurableMul` etc. and prove dot-style lemmas
 (`Measurable.mul`, `AEMeasurable.mul` etc). For binary operations we define two typeclasses:
 
-- `MeasurableMul` says that both left and right multiplication are measurable;
-- `MeasurableMul₂` says that `fun p : α × α => p.1 * p.2` is measurable,
+* `MeasurableMul` says that both left and right multiplication are measurable;
+* `MeasurableMul₂` says that `fun p : α × α => p.1 * p.2` is measurable,
 
 and similarly for other binary operations. The reason for introducing these classes is that in case
 of topological space `α` equipped with the Borel `σ`-algebra, instances for `MeasurableMul₂`
@@ -56,7 +56,6 @@ variable {α : Type*}
 /-!
 ### Binary operations: `(· + ·)`, `(· * ·)`, `(· - ·)`, `(· / ·)`
 -/
-
 
 /-- We say that a type has `MeasurableAdd` if `(c + ·)` and `(· + c)` are measurable functions.
 For a typeclass assuming measurability of `uncurry (· + ·)` see `MeasurableAdd₂`. -/
@@ -333,11 +332,11 @@ export MeasurableNeg (measurable_neg)
 instance (priority := 100) measurableDiv_of_mul_inv (G : Type*) [MeasurableSpace G]
     [DivInvMonoid G] [MeasurableMul G] [MeasurableInv G] : MeasurableDiv G where
   measurable_const_div c := by
-    convert! measurable_inv.const_mul c using 1
+    convert measurable_inv.const_mul c using 1
     ext1
     apply div_eq_mul_inv
   measurable_div_const c := by
-    convert! measurable_id.mul_const c⁻¹ using 1
+    convert measurable_id.mul_const c⁻¹ using 1
     ext1
     apply div_eq_mul_inv
 
@@ -489,7 +488,7 @@ instance Submonoid.instMeasurableConstSMul {M α} [MeasurableSpace α] [Monoid M
 @[to_additive]
 instance Submonoid.instMeasurableSMul {M α} [MeasurableSpace M] [MeasurableSpace α] [Monoid M]
     [MulAction M α] [MeasurableSMul M α] (s : Submonoid M) : MeasurableSMul s α where
-  measurable_smul_const x := (measurable_smul_const (M := M) x).comp measurable_subtype_coe
+  measurable_smul_const x := (measurable_smul_const (M := M) x).comp measurable_subtypeVal
 
 @[to_additive]
 instance Subgroup.instMeasurableConstSMul {G α} [MeasurableSpace α] [Group G] [MulAction G α]
@@ -694,7 +693,6 @@ end MulAction
 ### Opposite monoid
 -/
 
-
 section Opposite
 
 open MulOpposite
@@ -755,7 +753,6 @@ end Opposite
 /-!
 ### Big operators: `∏` and `∑`
 -/
-
 
 section Monoid
 
@@ -840,7 +837,7 @@ theorem Finset.measurable_prod (s : Finset ι) (hf : ∀ i ∈ s, Measurable (f 
 lemma Finset.measurable_prod_apply {f : ι → α → β → M} {g : α → β} {s : Finset ι}
     (hf : ∀ i ∈ s, Measurable ↿(f i)) (hg : Measurable g) :
     Measurable fun a ↦ (∏ i ∈ s, f i a) (g a) := by
-  simp only [prod_apply]; fun_prop
+  simp only [Finset.prod_apply]; fun_prop
 
 @[to_additive (attr := fun_prop)]
 theorem Finset.aemeasurable_prod (s : Finset ι) (hf : ∀ i ∈ s, AEMeasurable (f i) μ) :

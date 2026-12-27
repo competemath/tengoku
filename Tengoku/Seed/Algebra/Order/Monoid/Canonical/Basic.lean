@@ -2,16 +2,16 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Monoid.Canonical.Defs
 public import Tengoku.Seed.Algebra.Order.Sub.Unbundled.Basic
-public import Tengoku.Seed.Data.Finset.Attr
 public import Tengoku.Seed.Order.Interval.Set.Defs
-public import Tengoku.Seed.Tactic.Common
-public import Tengoku.Seed.Tactic.SetLike
+
+import Tengoku.Seed.Tactic.Common
+import Tengoku.Seed.Tactic.SetLike
 
 /-!
 # Extra lemmas about canonically ordered monoids

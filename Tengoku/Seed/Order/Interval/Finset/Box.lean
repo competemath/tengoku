@@ -2,16 +2,17 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Disjointed
-public import Tengoku.Seed.Algebra.Order.Ring.Int
 public import Tengoku.Seed.Algebra.Order.Ring.Prod
 public import Tengoku.Seed.Data.Int.Interval
-public import Tengoku.Seed.Tactic.Ring
-public import Tengoku.Seed.Tactic.Zify
+
+import Tengoku.Seed.Algebra.Order.Ring.Int
+import Tengoku.Seed.Tactic.Ring
+import Tengoku.Seed.Tactic.Zify
 
 /-!
 # Decomposing a locally finite ordered ring into boxes
@@ -104,7 +105,7 @@ lemma card_box : ∀ {n}, n ≠ 0 → #(box n : Finset (ℤ × ℤ)) = 8 * n
   | 0 => by simp [Prod.ext_iff]
   | n + 1 => by
     simp [box_succ_eq_sdiff, Prod.le_def]
-    omega
+    lia
 
 -- TODO: Can this be generalised to locally finite archimedean ordered rings?
 lemma existsUnique_mem_box (x : ℤ × ℤ) : ∃! n : ℕ, x ∈ box n := by

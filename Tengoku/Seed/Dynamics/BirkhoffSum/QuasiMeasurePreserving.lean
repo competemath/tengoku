@@ -2,7 +2,7 @@
 Copyright (c) 2025 Oliver Butterley. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Butterley, Lua Viana Reis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,17 +14,16 @@ public import Tengoku.Seed.MeasureTheory.Measure.QuasiMeasurePreserving
 
 Given a map `f` and measure `μ`, under the assumption of `QuasiMeasurePreserving f μ μ` we prove:
 
-- `birkhoffSum_ae_eq_of_ae_eq`: if observables  `φ` and `ψ` are `μ`-a.e. equal then the
+* `birkhoffSum_ae_eq_of_ae_eq`: if observables  `φ` and `ψ` are `μ`-a.e. equal then the
   corresponding `birkhoffSum f` are `μ`-a.e. equal.
 
-- `birkhoffAverage_ae_eq_of_ae_eq`: if observables `φ` and `ψ` are `μ`-a.e. equal then the
+* `birkhoffAverage_ae_eq_of_ae_eq`: if observables `φ` and `ψ` are `μ`-a.e. equal then the
   corresponding `birkhoffAverage R f` are `μ`-a.e. equal.
-
 -/
 
 public section
 
-namespace MeasureTheory.Measure.QuasiMeasurePreserving
+namespace MeasureTheory.QuasiMeasurePreserving
 
 open Filter
 
@@ -46,4 +45,11 @@ theorem birkhoffAverage_ae_eq_of_ae_eq (R : Type*) [DivisionSemiring R] [Module 
     birkhoffAverage R f φ n =ᵐ[μ] birkhoffAverage R f ψ n :=
   EventuallyEq.const_smul (birkhoffSum_ae_eq_of_ae_eq hf hφ n) (n : R)⁻¹
 
-end MeasureTheory.Measure.QuasiMeasurePreserving
+end MeasureTheory.QuasiMeasurePreserving
+
+@[deprecated (since := "2026-09-23")]
+protected alias MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq :=
+  MeasureTheory.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq
+@[deprecated (since := "2026-09-23")]
+protected alias MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffAverage_ae_eq_of_ae_eq :=
+  MeasureTheory.QuasiMeasurePreserving.birkhoffAverage_ae_eq_of_ae_eq

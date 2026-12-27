@@ -2,11 +2,12 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Basic
+public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Notation
 public import Tengoku.Seed.Topology.Bornology.Hom
 
 /-!
@@ -16,7 +17,6 @@ This defines `Born`, the category of bornologies.
 -/
 
 public section
-
 
 universe u
 
@@ -50,3 +50,13 @@ instance : ConcreteCategory Born (LocallyBoundedMap · ·) where
   ofHom f := f
 
 end Born
+
+section Notation
+
+open Lean.PrettyPrinter.Delaborator
+
+/-- This prints `Born.of X` as `↧X`. -/
+@[app_delab Born.of]
+meta def Born.delabOf : Delab := CategoryTheory.delabOf
+
+end Notation

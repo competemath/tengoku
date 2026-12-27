@@ -2,7 +2,7 @@
 Copyright (c) 2020 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,11 +22,9 @@ The formulas for the dimensions are given elsewhere by `Module.finrank_mul_finra
 ## Tags
 
 tower law
-
 -/
 
 public section
-
 
 universe u v w u₁ v₁ w₁
 
@@ -39,7 +37,8 @@ namespace Module.Finite
 variable [Ring F] [Ring K] [Module F K]
   [AddCommGroup A] [Module K A] [Module.IsTorsionFree K A]
   [Module F A] [IsNoetherian F A] [IsScalarTower F K A] in
-/-- In a tower of field extensions `A / K / F`, if `A / F` is finite, so is `K / F`.
+/--
+In a tower of field extensions `A / K / F`, if `A / F` is finite, so is `K / F`.
 
 (In fact, it suffices that `A` is a nontrivial ring.)
 

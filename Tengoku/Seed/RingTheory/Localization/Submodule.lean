@@ -2,14 +2,14 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Mario Carneiro, Johan Commelin, Amelia Livingston, Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Localization.FractionRing
-public import Tengoku.Seed.RingTheory.Localization.Ideal
-public import Tengoku.Seed.RingTheory.Noetherian.Defs
 public import Tengoku.Seed.RingTheory.EssentialFiniteness
+public import Tengoku.Seed.RingTheory.Localization.Ideal
+
+import Tengoku.Seed.RingTheory.Localization.FractionRing
 
 /-!
 # Submodules in localizations of commutative rings
@@ -19,12 +19,12 @@ public import Tengoku.Seed.RingTheory.EssentialFiniteness
 See `Mathlib/RingTheory/Localization/Basic.lean` for a design overview.
 
 ## Tags
+
 localization, ring localization, commutative ring localization, characteristic predicate,
 commutative ring, field of fractions
 -/
 
 @[expose] public section
-
 
 variable {R : Type*} [CommSemiring R] (M : Submonoid R) (S : Type*) [CommSemiring S]
 variable [Algebra R S]
@@ -90,8 +90,8 @@ instance {R} [CommRing R] [IsNoetherianRing R] (S : Submonoid R) :
 
 lemma _root_.Algebra.EssFiniteType.isNoetherianRing
     (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
-    [Algebra.EssFiniteType R S] [IsNoetherianRing R] : IsNoetherianRing S := by
-  exact IsLocalization.isNoetherianRing (Algebra.EssFiniteType.submonoid R S) _
+    [Algebra.EssFiniteType R S] [IsNoetherianRing R] : IsNoetherianRing S :=
+  IsLocalization.isNoetherianRing (Algebra.EssFiniteType.submonoid R S) _
     (Algebra.FiniteType.isNoetherianRing R _)
 section NonZeroDivisors
 

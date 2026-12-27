@@ -2,13 +2,14 @@
 Copyright (c) 2022 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicGeometry.ProjectiveSpectrum.StructureSheaf
 public import Tengoku.Seed.AlgebraicGeometry.GammaSpecAdjunction
-public import Tengoku.Seed.RingTheory.GradedAlgebra.Radical
+public import Tengoku.Seed.AlgebraicGeometry.ProjectiveSpectrum.StructureSheaf
+
+import Tengoku.Seed.RingTheory.GradedAlgebra.Radical
 
 /-!
 # Proj as a scheme
@@ -38,12 +39,12 @@ open sets in `Proj`, more specifically:
     degree.
 2. We prove that for any homogeneous element `f : A` of positive degree `m`, `Proj.T | (pbo f)` is
     homeomorphic to `Spec.T A⁰_f`:
-  - forward direction `toSpec`:
+  * forward direction `toSpec`:
     for any `x : pbo f`, i.e. a relevant homogeneous prime ideal `x`, send it to
     `A⁰_f ∩ span {g / 1 | g ∈ x}` (see `ProjIsoSpecTopComponent.ToSpec.carrier`). This ideal is
     prime, the proof is in `ProjIsoSpecTopComponent.ToSpec.toFun`. The fact that this function
     is continuous is found in `ProjIsoSpecTopComponent.toSpec`
-  - backward direction `fromSpec`:
+  * backward direction `fromSpec`:
     for any `q : Spec A⁰_f`, we send it to `{a | ∀ i, aᵢᵐ/fⁱ ∈ q}`; we need this to be a
     homogeneous prime ideal that is relevant.
     * This is in fact an ideal, the proof can be found in
@@ -54,6 +55,7 @@ open sets in `Proj`, more specifically:
       `ProjIsoSpecTopComponent.FromSpec.carrier.relevant`;
     * This ideal is prime, the proof can be found in
       `ProjIsoSpecTopComponent.FromSpec.carrier.asIdeal.prime`.
+
     Hence we have a well-defined function `Spec.T A⁰_f → Proj.T | (pbo f)`, this function is called
     `ProjIsoSpecTopComponent.FromSpec.toFun`. But to prove the continuity of this function, we need
     to prove `fromSpec ∘ toSpec` and `toSpec ∘ fromSpec` are both identities; these are achieved in
@@ -68,6 +70,7 @@ open sets in `Proj`, more specifically:
 ## Main Definitions and Statements
 
 For a homogeneous element `f` of degree `m`
+
 * `ProjIsoSpecTopComponent.toSpec`: the continuous map between `Proj.T| pbo f` and `Spec.T A⁰_f`
   defined by sending `x : Proj| (pbo f)` to `A⁰_f ∩ span {g / 1 | g ∈ x}`. We also denote this map
   as `ψ`.
@@ -75,6 +78,7 @@ For a homogeneous element `f` of degree `m`
   then the preimage of `sbo a/f^m` under `toSpec f` is `pbo f ∩ pbo a`.
 
 If we further assume `m` is positive
+
 * `ProjIsoSpecTopComponent.fromSpec`: the continuous map between `Spec.T A⁰_f` and `Proj.T| pbo f`
   defined by sending `q` to `{a | aᵢᵐ/fⁱ ∈ q}` where `aᵢ` is the `i`-th coordinate of `a`.
   We also denote this map as `φ`
@@ -85,17 +89,18 @@ If we further assume `m` is positive
   adjunction defined by sending `s` to the section `x ↦ s` on `pbo f`.
 
 Finally,
+
 * `AlgebraicGeometry.Proj`: for any `ℕ`-graded ring `A`, `Proj A` is locally affine, hence is a
   scheme.
 
-## Reference
-* [Robin Hartshorne, *Algebraic Geometry*][Har77]: Chapter II.2 Proposition 2.5
+## References
+
+* {cite "har77"}[R. Hartshorne, _Algebraic Geometry_], Chapter II.2 Proposition 2.5
 -/
 
 @[expose] public section
 
 noncomputable section
-
 
 namespace AlgebraicGeometry
 
@@ -134,7 +139,7 @@ macro "Proj| " U:term : term =>
 /-- the underlying topological space of `Proj` restricted to some open set -/
 local notation "Proj.T| " U => PresheafedSpace.carrier <| SheafedSpace.toPresheafedSpace
   <| LocallyRingedSpace.toSheafedSpace
-    <| (LocallyRingedSpace.restrict Proj (Opens.isOpenEmbedding (X := Proj.T) (U : Opens Proj.T)))
+    (LocallyRingedSpace.restrict Proj (Opens.isOpenEmbedding (X := Proj.T) (U : Opens Proj.T)))
 
 /-- basic open sets in `Proj` -/
 local notation "pbo " x => ProjectiveSpectrum.basicOpen 𝒜 x
@@ -143,11 +148,11 @@ local notation "pbo " x => ProjectiveSpectrum.basicOpen 𝒜 x
 local notation "sbo " f => PrimeSpectrum.basicOpen f
 
 /-- `Spec` as a locally ringed space -/
-local notation3 "Spec " ring => Spec.locallyRingedSpaceObj (CommRingCat.of ring)
+local notation3 "Spec " ring => Spec.locallyRingedSpaceObj ↧ring
 
 /-- the underlying topological space of `Spec` -/
 local notation "Spec.T " ring =>
-  (Spec.locallyRingedSpaceObj (CommRingCat.of ring)).toSheafedSpace.toPresheafedSpace.1
+  (Spec.locallyRingedSpaceObj ↧ring).toSheafedSpace.toPresheafedSpace.1
 
 local notation3 "A⁰_ " f => HomogeneousLocalization.Away 𝒜 f
 
@@ -176,30 +181,24 @@ def carrier : Ideal (A⁰_ f) :=
     (x.val.asHomogeneousIdeal.toIdeal.map (algebraMap A (Away f)))
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=iff.0h6v.s9.760a2395f38d from=seed src=0 shape=c2e0361f vocab=27d7cd3a
--/
 @[simp]
 theorem mk_mem_carrier (z : HomogeneousLocalization.NumDenSameDeg 𝒜 (.powers f)) :
-    HomogeneousLocalization.mk z ∈ carrier x ↔ z.num.1 ∈ x.1.asHomogeneousIdeal := by
+    HomogeneousLocalization.mk z ∈ carrier x ↔ z.num.val ∈ x.val.asHomogeneousIdeal := by
   rw [carrier, Ideal.mem_comap, HomogeneousLocalization.algebraMap_apply,
     HomogeneousLocalization.val_mk, Localization.mk_eq_mk', IsLocalization.mk'_eq_mul_mk'_one,
     mul_comm, Ideal.unit_mul_mem_iff_mem, ← Ideal.mem_under,
     IsLocalization.under_map_of_isPrime_disjoint (.powers f)]
   · rfl
   · infer_instance
-  · exact (disjoint_powers_iff_notMem_of_isPrime _).mpr x.2
+  · exact (disjoint_powers_iff_notMem_of_isPrime _).mpr x.property
   · exact isUnit_of_invertible _
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=isprime.0h5v.s8.6f024a6e0311 from=seed src=0 shape=4b81fa22 vocab=6de8fa12
--/
 theorem isPrime_carrier : Ideal.IsPrime (carrier x) := by
   refine Ideal.IsPrime.comap _ (hK := ?_)
   exact IsLocalization.isPrime_of_isPrime_disjoint
     (Submonoid.powers f) _ _ inferInstance
-    ((disjoint_powers_iff_notMem_of_isPrime _).mpr x.2)
+    ((disjoint_powers_iff_notMem_of_isPrime _).mpr x.property)
 
 variable (f)
 
@@ -215,12 +214,9 @@ The preimage of basic open set `D(a/f^n)` in `Spec A⁰_f` under the forward map
 `Spec A⁰_f` is the basic open set `D(a) ∩ D(f)` in `Proj A`. This lemma is used to prove that the
 forward map is continuous.
 -/
-/--
-@isnad1 id=eq.0h5v.s10.8ae9dd3abcd6 from=seed src=0 shape=f31778e6 vocab=5a95d731
--/
 theorem preimage_basicOpen (z : HomogeneousLocalization.NumDenSameDeg 𝒜 (.powers f)) :
     toFun f ⁻¹' (sbo (HomogeneousLocalization.mk z) : Set (PrimeSpectrum (A⁰_ f))) =
-      Subtype.val ⁻¹' (pbo z.num.1 : Set (ProjectiveSpectrum 𝒜)) :=
+      Subtype.val ⁻¹' (pbo z.num.val : Set (ProjectiveSpectrum 𝒜)) :=
   Set.ext fun y ↦ (mk_mem_carrier y z).not
 
 end ToSpec
@@ -239,15 +235,12 @@ def toSpec (f : A) : (Proj.T| pbo f) ⟶ Spec.T A⁰_ f :=
       rintro _ ⟨x, rfl⟩
       obtain ⟨x, rfl⟩ := Quotient.mk''_surjective x
       rw [ToSpec.preimage_basicOpen]
-      exact (pbo (x.num : A)).2.preimage continuous_subtype_val }
+      exact (pbo (x.num : A)).is_open'.preimage continuous_subtypeVal }
 
 variable {𝒜} in
-/--
-@isnad1 id=eq.0h5v.s11.a727550f77d3 from=seed src=0 shape=ec55d0bf vocab=acda1f49
--/
 lemma toSpec_preimage_basicOpen {f} (z : HomogeneousLocalization.NumDenSameDeg 𝒜 (.powers f)) :
     toSpec 𝒜 f ⁻¹' (sbo (HomogeneousLocalization.mk z) : Set (PrimeSpectrum (A⁰_ f))) =
-      Subtype.val ⁻¹' (pbo z.num.1 : Set (ProjectiveSpectrum 𝒜)) :=
+      Subtype.val ⁻¹' (pbo z.num.val : Set (ProjectiveSpectrum 𝒜)) :=
   ToSpec.preimage_basicOpen f z
 
 end
@@ -269,7 +262,7 @@ open Lean
 * `y ^ n` where `i = n • j` and `y ∈ 𝒜 j`.
 * a natural number `n`.
 -/
-macro "mem_tac" : tactic =>
+local macro "mem_tac" : tactic =>
   `(tactic| first | exact pow_mem_graded _ (SetLike.coe_mem _) | exact natCast_mem_graded _ _ |
     exact pow_mem_graded _ f_deg)
 
@@ -280,6 +273,7 @@ of the `i`-th projection of `a` by the `i`-th power of the degree-`m` homogeneou
 lies in `q`.
 
 The set `{a | aᵢᵐ/fⁱ ∈ q}`
+
 * is an ideal, as proved in `carrier.asIdeal`;
 * is homogeneous, as proved in `carrier.asHomogeneousIdeal`;
 * is prime, as proved in `carrier.asIdeal.prime`;
@@ -287,37 +281,29 @@ The set `{a | aᵢᵐ/fⁱ ∈ q}`
 -/
 def carrier (f_deg : f ∈ 𝒜 m) (q : Spec.T A⁰_ f) : Set A :=
   {a | ∀ i, (HomogeneousLocalization.mk ⟨m * i, ⟨proj 𝒜 i a ^ m, by rw [← smul_eq_mul]; mem_tac⟩,
-              ⟨f ^ i, by rw [mul_comm]; mem_tac⟩, ⟨_, rfl⟩⟩ : A⁰_ f) ∈ q.1}
+              ⟨f ^ i, by rw [mul_comm]; mem_tac⟩, ⟨_, rfl⟩⟩ : A⁰_ f) ∈ q.asIdeal}
 
-/--
-@isnad1 id=iff.1h7v.s10.ef7235ec0105 from=seed src=0 shape=694adcd5 vocab=0074caff
--/
 theorem mem_carrier_iff (q : Spec.T A⁰_ f) (a : A) :
     a ∈ carrier f_deg q ↔ ∀ i, (HomogeneousLocalization.mk ⟨m * i, ⟨proj 𝒜 i a ^ m, by
       rw [← smul_eq_mul]; mem_tac⟩,
-      ⟨f ^ i, by rw [mul_comm]; mem_tac⟩, ⟨_, rfl⟩⟩ : A⁰_ f) ∈ q.1 :=
+      ⟨f ^ i, by rw [mul_comm]; mem_tac⟩, ⟨_, rfl⟩⟩ : A⁰_ f) ∈ q.asIdeal :=
   Iff.rfl
 
-/--
-@isnad1 id=iff.1h7v.s10.592f0f2740e5 from=seed src=0 shape=6b645acd vocab=72f9aac7
--/
 theorem mem_carrier_iff' (q : Spec.T A⁰_ f) (a : A) :
     a ∈ carrier f_deg q ↔
       ∀ i, (Localization.mk (proj 𝒜 i a ^ m) ⟨f ^ i, ⟨i, rfl⟩⟩ : Localization.Away f) ∈
-          algebraMap (HomogeneousLocalization.Away 𝒜 f) (Localization.Away f) '' { s | s ∈ q.1 } :=
+          algebraMap (HomogeneousLocalization.Away 𝒜 f) (Localization.Away f) ''
+            { s | s ∈ q.asIdeal } :=
   (mem_carrier_iff f_deg q a).trans
     (by
       constructor <;> intro h i <;> specialize h i
       · rw [Set.mem_image]; refine ⟨_, h, rfl⟩
       · rw [Set.mem_image] at h; rcases h with ⟨x, h, hx⟩
         change x ∈ q.asIdeal at h
-        convert! h
+        convert h
         rw [HomogeneousLocalization.ext_iff_val, HomogeneousLocalization.val_mk]
         dsimp only [Subtype.coe_mk]; rw [← hx]; rfl)
 
-/--
-@isnad1 id=iff.3h8v.s10.b2aaa4bd27dd from=seed src=0 shape=0349a998 vocab=d77d8b7d
--/
 theorem mem_carrier_iff_of_mem (hm : 0 < m) (q : Spec.T A⁰_ f) (a : A) {n} (hn : a ∈ 𝒜 n) :
     a ∈ carrier f_deg q ↔
       (HomogeneousLocalization.mk ⟨m * n, ⟨a ^ m, pow_mem_graded m hn⟩,
@@ -325,16 +311,13 @@ theorem mem_carrier_iff_of_mem (hm : 0 < m) (q : Spec.T A⁰_ f) (a : A) {n} (hn
   trans (HomogeneousLocalization.mk ⟨m * n, ⟨proj 𝒜 n a ^ m, by rw [← smul_eq_mul]; mem_tac⟩,
     ⟨f ^ n, by rw [mul_comm]; mem_tac⟩, ⟨_, rfl⟩⟩ : A⁰_ f) ∈ q.asIdeal
   · refine ⟨fun h ↦ h n, fun h i ↦ if hi : i = n then hi ▸ h else ?_⟩
-    convert! zero_mem q.asIdeal
+    convert zero_mem q.asIdeal
     apply HomogeneousLocalization.val_injective
     simp only [proj_apply, decompose_of_mem_ne _ hn (Ne.symm hi), zero_pow hm.ne',
       HomogeneousLocalization.val_mk, Localization.mk_zero, HomogeneousLocalization.val_zero]
   · simp only [proj_apply, decompose_of_mem_same _ hn]
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=iff.3h8v.s10.b2ccc1a0ee67 from=seed src=0 shape=feb8fdea vocab=5784389d
--/
 theorem mem_carrier_iff_of_mem_mul (hm : 0 < m)
     (q : Spec.T A⁰_ f) (a : A) {n} (hn : a ∈ 𝒜 (n * m)) :
     a ∈ carrier f_deg q ↔ (HomogeneousLocalization.mk ⟨m * n, ⟨a, mul_comm n m ▸ hn⟩,
@@ -347,28 +330,22 @@ theorem mem_carrier_iff_of_mem_mul (hm : 0 < m)
     Localization.mk_pow, pow_mul]
   rfl
 
-/--
-@isnad1 id=iff.2h7v.s10.e936236e6aa8 from=seed src=0 shape=195a1e01 vocab=9ff79844
--/
 theorem num_mem_carrier_iff (hm : 0 < m) (q : Spec.T A⁰_ f)
     (z : HomogeneousLocalization.NumDenSameDeg 𝒜 (.powers f)) :
-    z.num.1 ∈ carrier f_deg q ↔ HomogeneousLocalization.mk z ∈ q.asIdeal := by
+    z.num.val ∈ carrier f_deg q ↔ HomogeneousLocalization.mk z ∈ q.asIdeal := by
   obtain ⟨n, hn : f ^ n = _⟩ := z.den_mem
   have : f ^ n ≠ 0 := fun e ↦ by
     have := HomogeneousLocalization.subsingleton 𝒜 (x := .powers f) ⟨n, e⟩
     exact IsEmpty.elim (inferInstanceAs (IsEmpty (PrimeSpectrum (A⁰_ f)))) q
-  convert! mem_carrier_iff_of_mem_mul f_deg hm q z.num.1 (n := n) ?_ using 2
+  convert mem_carrier_iff_of_mem_mul f_deg hm q z.num.val (n := n) ?_ using 2
   · apply HomogeneousLocalization.val_injective; simp only [hn, HomogeneousLocalization.val_mk]
-  · have := degree_eq_of_mem_mem 𝒜 (SetLike.pow_mem_graded n f_deg) (hn.symm ▸ z.den.2) this
-    rw [← smul_eq_mul, this]; exact z.num.2
+  · have := degree_eq_of_mem_mem 𝒜 (SetLike.pow_mem_graded n f_deg) (hn.symm ▸ z.den.property) this
+    rw [← smul_eq_mul, this]; exact z.num.property
 
-/--
-@isnad1 id=mem.3h8v.s7.01c47769803e from=seed src=0 shape=7b102e8a vocab=d865a5cf
--/
 theorem carrier.add_mem (q : Spec.T A⁰_ f) {a b : A} (ha : a ∈ carrier f_deg q)
     (hb : b ∈ carrier f_deg q) : a + b ∈ carrier f_deg q := by
-  refine fun i => (q.2.mem_or_mem ?_).elim id id
-  change (HomogeneousLocalization.mk ⟨_, _, _, _⟩ : A⁰_ f) ∈ q.1; dsimp only [Subtype.coe_mk]
+  refine fun i => (q.isPrime.mem_or_mem ?_).elim id id
+  change (HomogeneousLocalization.mk ⟨_, _, _, _⟩ : A⁰_ f) ∈ q.asIdeal; dsimp only [Subtype.coe_mk]
   simp_rw [← pow_add, map_add, add_pow, mul_comm, ← nsmul_eq_mul]
   let g : ℕ → A⁰_ f := fun j => (m + m).choose j •
       if h2 : m + m < j then (0 : A⁰_ f)
@@ -389,14 +366,14 @@ theorem carrier.add_mem (q : Spec.T A⁰_ f) {a b : A} (ha : a ∈ carrier f_deg
               ⟨_, by rw [mul_comm]; mem_tac⟩, ⟨i, rfl⟩⟩ : A⁰_ f)
   rotate_left
   · rw [(_ : m * i = _)]
-    apply GradedMonoid.toGradedMul.mul_mem <;> mem_tac
-    rw [← add_smul, Nat.add_sub_of_le h1]; rfl
+    · apply GradedMonoid.toGradedMul.mul_mem <;> mem_tac
+    · rw [← add_smul, Nat.add_sub_of_le h1]; rfl
   · rw [(_ : m * i = _)]
-    apply GradedMonoid.toGradedMul.mul_mem (i := (j - m) • i) (j := (m + m - j) • i) <;> mem_tac
-    rw [← add_smul]; congr; lia
-  convert_to ∑ i ∈ range (m + m + 1), g i ∈ q.1; swap
-  · refine q.1.sum_mem fun j _ => nsmul_mem ?_ _; split_ifs
-    exacts [q.1.zero_mem, q.1.mul_mem_left _ (hb i), q.1.mul_mem_right _ (ha i)]
+    · apply GradedMonoid.toGradedMul.mul_mem (i := (j - m) • i) (j := (m + m - j) • i) <;> mem_tac
+    · rw [← add_smul]; congr; lia
+  convert_to ∑ i ∈ range (m + m + 1), g i ∈ q.asIdeal; swap
+  · refine q.asIdeal.sum_mem fun j _ => nsmul_mem ?_ _; split_ifs
+    exacts [q.asIdeal.zero_mem, q.asIdeal.mul_mem_left _ (hb i), q.asIdeal.mul_mem_right _ (ha i)]
   rw [HomogeneousLocalization.ext_iff_val, HomogeneousLocalization.val_mk]
   change _ = (algebraMap (HomogeneousLocalization.Away 𝒜 f) (Localization.Away f)) _
   dsimp only [Subtype.coe_mk]; rw [map_sum, mk_sum]
@@ -416,18 +393,12 @@ theorem carrier.add_mem (q : Spec.T A⁰_ f) {a b : A} (ha : a ∈ carrier f_deg
 variable (hm : 0 < m) (q : Spec.T A⁰_ f)
 include hm
 
-/--
-@isnad1 id=mem.2h6v.s7.12310910b440 from=seed src=0 shape=4ad11a55 vocab=44936ef4
--/
 theorem carrier.zero_mem : (0 : A) ∈ carrier f_deg q := fun i => by
-  convert Submodule.zero_mem q.1
+  convert Submodule.zero_mem q.asIdeal
   rw [HomogeneousLocalization.ext_iff_val, HomogeneousLocalization.val_mk,
     HomogeneousLocalization.val_zero]; simp_rw [map_zero, zero_pow hm.ne']
   exact Localization.mk_zero (S := Submonoid.powers f) _
 
-/--
-@isnad1 id=mem.3h8v.s7.634e574e1906 from=seed src=0 shape=f48fac31 vocab=1d8506b0
--/
 theorem carrier.smul_mem (c x : A) (hx : x ∈ carrier f_deg q) : c • x ∈ carrier f_deg q := by
   revert c
   refine DirectSum.Decomposition.inductionOn 𝒜 ?_ ?_ ?_
@@ -440,13 +411,13 @@ theorem carrier.smul_mem (c x : A) (hx : x ∈ carrier f_deg q) : c • x ∈ ca
         (HomogeneousLocalization.mk
           ⟨_, ⟨proj 𝒜 (i - n) x ^ m, by mem_tac⟩, ⟨_, ?_⟩, ⟨i - n, rfl⟩⟩ : A⁰_ f)
     · split_ifs with h
-      · convert_to product ∈ q.1
+      · convert_to product ∈ q.asIdeal
         · dsimp [product]
           rw [HomogeneousLocalization.ext_iff_val, HomogeneousLocalization.val_mk,
             HomogeneousLocalization.val_mul, HomogeneousLocalization.val_mk,
             HomogeneousLocalization.val_mk]
-          · simp_rw [mul_pow]; rw [Localization.mk_mul]
-            · congr; rw [← pow_add, Nat.add_sub_of_le h]
+          simp_rw [mul_pow]; rw [Localization.mk_mul]
+          congr; rw [← pow_add, Nat.add_sub_of_le h]
         · apply Ideal.mul_mem_left (α := A⁰_ f) _ _ (hx _)
           rw [(_ : m • n = _)]
           · mem_tac
@@ -465,10 +436,6 @@ def carrier.asIdeal : Ideal A where
   add_mem' := carrier.add_mem f_deg q
   smul_mem' := carrier.smul_mem f_deg hm q
 
-
-/--
-@isnad1 id=ishomoge.2h6v.s7.fabf12eae233 from=seed src=0 shape=7c26b6d0 vocab=52c598d3
--/
 theorem carrier.asIdeal.homogeneous : (carrier.asIdeal f_deg hm q).IsHomogeneous 𝒜 :=
   fun i a ha j =>
   (em (i = j)).elim (fun h => h ▸ by simpa only [proj_apply, decompose_coe, of_eq_same] using ha _)
@@ -481,9 +448,6 @@ theorem carrier.asIdeal.homogeneous : (carrier.asIdeal f_deg hm q).IsHomogeneous
 def carrier.asHomogeneousIdeal : HomogeneousIdeal 𝒜 :=
   ⟨carrier.asIdeal f_deg hm q, carrier.asIdeal.homogeneous f_deg hm q⟩
 
-/--
-@isnad1 id=not.2h6v.s7.7f2be88eea99 from=seed src=0 shape=a02c7ca4 vocab=951f7a60
--/
 theorem carrier.denom_notMem : f ∉ carrier.asIdeal f_deg hm q := fun rid =>
   q.isPrime.ne_top <|
     (Ideal.eq_top_iff_one _).mpr
@@ -495,27 +459,18 @@ theorem carrier.denom_notMem : f ∉ carrier.asIdeal f_deg hm q := fun rid =>
         simp_rw [decompose_of_mem_same _ f_deg]
         simp)
 
-/--
-@isnad1 id=not.2h6v.s7.a859001c5138 from=seed src=0 shape=be7b8eb6 vocab=269d2d19
--/
 theorem carrier.relevant : ¬HomogeneousIdeal.irrelevant 𝒜 ≤ carrier.asHomogeneousIdeal f_deg hm q :=
   fun rid => carrier.denom_notMem f_deg hm q <| rid <| DirectSum.decompose_of_mem_ne 𝒜 f_deg hm.ne'
 
-/--
-@isnad1 id=ne.2h6v.s7.aaa806e8ac17 from=seed src=0 shape=53843c20 vocab=ce383276
--/
 theorem carrier.asIdeal.ne_top : carrier.asIdeal f_deg hm q ≠ ⊤ := fun rid =>
   carrier.denom_notMem f_deg hm q (rid.symm ▸ Submodule.mem_top)
 
-/--
-@isnad1 id=isprime.2h6v.s7.8b73f826d62f from=seed src=0 shape=c7270438 vocab=838ad5ca
--/
 theorem carrier.asIdeal.prime : (carrier.asIdeal f_deg hm q).IsPrime :=
   (carrier.asIdeal.homogeneous f_deg hm q).isPrime_of_homogeneous_mem_or_mem
     (carrier.asIdeal.ne_top f_deg hm q) fun {x y} ⟨nx, hnx⟩ ⟨ny, hny⟩ hxy =>
     show (∀ _, _ ∈ _) ∨ ∀ _, _ ∈ _ by
       rw [← and_forall_ne nx, and_iff_left, ← and_forall_ne ny, and_iff_left]
-      · apply q.2.mem_or_mem; convert! hxy (nx + ny)
+      · apply q.isPrime.mem_or_mem; convert hxy (nx + ny)
         dsimp
         simp_rw [decompose_of_mem_same 𝒜 hnx, decompose_of_mem_same 𝒜 hny,
           decompose_of_mem_same 𝒜 (SetLike.GradedMonoid.toGradedMul.mul_mem hnx hny),
@@ -524,12 +479,13 @@ theorem carrier.asIdeal.prime : (carrier.asIdeal f_deg hm q).IsPrime :=
           HomogeneousLocalization.val_mul, Localization.mk_mul]
         simp only [Submonoid.mk_mul_mk, mk_eq_monoidOf_mk']
       all_goals
-        intro n hn; convert q.1.zero_mem
+        intro n hn; convert q.asIdeal.zero_mem
         rw [HomogeneousLocalization.ext_iff_val, HomogeneousLocalization.val_mk,
           HomogeneousLocalization.val_zero]; simp_rw [proj_apply]
-        convert! mk_zero (S := Submonoid.powers f) _
+        convert mk_zero (S := Submonoid.powers f) _
         rw [decompose_of_mem_ne 𝒜 _ hn.symm, zero_pow hm.ne']
-        · first | exact hnx | exact hny
+      · exact hny
+      · exact hnx
 
 /-- The function `Spec A⁰_f → Proj|D(f)` sending `q` to `{a | aᵢᵐ/fⁱ ∈ q}`. -/
 def toFun : (Spec.T A⁰_ f) → Proj.T| pbo f := fun q =>
@@ -541,9 +497,6 @@ end FromSpec
 
 section toSpecFromSpec
 
-/--
-@isnad1 id=eq.2h6v.s10.1984085b5d39 from=seed src=0 shape=4872d2d7 vocab=fcb90922
--/
 lemma toSpec_fromSpec {f : A} {m : ℕ} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) (x : Spec.T (A⁰_ f)) :
     toSpec 𝒜 f (FromSpec.toFun f_deg hm x) = x := by
   apply PrimeSpectrum.ext
@@ -552,41 +505,28 @@ lemma toSpec_fromSpec {f : A} {m : ℕ} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) (x :
   rw [← FromSpec.num_mem_carrier_iff f_deg hm x]
   exact ToSpec.mk_mem_carrier _ z
 
-
 end toSpecFromSpec
 
 section fromSpecToSpec
 
-/--
-@isnad1 id=eq.2h6v.s10.560652aa0775 from=seed src=0 shape=a8a9c7c8 vocab=fcb90922
--/
 lemma fromSpec_toSpec {f : A} {m : ℕ} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) (x : Proj.T| pbo f) :
     FromSpec.toFun f_deg hm (toSpec 𝒜 f x) = x := by
   refine Subtype.ext <| ProjectiveSpectrum.ext <| HomogeneousIdeal.ext' ?_
   intro i z hzi
   refine (FromSpec.mem_carrier_iff_of_mem f_deg hm _ _ hzi).trans ?_
-  exact (ToSpec.mk_mem_carrier _ _).trans (x.1.2.pow_mem_iff_mem m hm)
+  exact (ToSpec.mk_mem_carrier _ _).trans (x.val.isPrime.pow_mem_iff_mem m hm)
 
-/--
-@isnad1 id=injectiv.2h5v.s10.29bc48ab98f6 from=seed src=0 shape=e56d81cc vocab=892c8d7e
--/
 lemma toSpec_injective {f : A} {m : ℕ} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     Function.Injective (toSpec 𝒜 f) := by
   intro x₁ x₂ h
-  have := congr_arg (FromSpec.toFun f_deg hm) h
+  have := congr(FromSpec.toFun f_deg hm $h)
   rwa [fromSpec_toSpec, fromSpec_toSpec] at this
 
-/--
-@isnad1 id=surjecti.2h5v.s10.6646e525ed4d from=seed src=0 shape=e56d81cc vocab=09826fc3
--/
 lemma toSpec_surjective {f : A} {m : ℕ} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     Function.Surjective (toSpec 𝒜 f) :=
   Function.surjective_iff_hasRightInverse |>.mpr
     ⟨FromSpec.toFun f_deg hm, toSpec_fromSpec 𝒜 f_deg hm⟩
 
-/--
-@isnad1 id=bijectiv.2h5v.s10.56c9c12d1b22 from=seed src=0 shape=e56d81cc vocab=917fb9e4
--/
 lemma toSpec_bijective {f : A} {m : ℕ} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     Function.Bijective (toSpec (𝒜 := 𝒜) (f := f)) :=
   ⟨toSpec_injective 𝒜 f_deg hm, toSpec_surjective 𝒜 f_deg hm⟩
@@ -600,16 +540,13 @@ include hm f_deg
 
 set_option backward.isDefEq.respectTransparency false in
 variable {𝒜} in
-/--
-@isnad1 id=eq.2h7v.s11.53eb56019838 from=seed src=0 shape=473f8c21 vocab=ac27d776
--/
 lemma image_basicOpen_eq_basicOpen (a : A) (i : ℕ) :
     toSpec 𝒜 f '' Subtype.val ⁻¹' (pbo (decompose 𝒜 a i) : Set (ProjectiveSpectrum 𝒜)) =
     (PrimeSpectrum.basicOpen (R := A⁰_ f) <|
       HomogeneousLocalization.mk
         ⟨m * i, ⟨decompose 𝒜 a i ^ m,
           smul_eq_mul m i ▸ SetLike.pow_mem_graded _ (SetLike.coe_mem _)⟩,
-          ⟨f^i, by rw [mul_comm]; exact SetLike.pow_mem_graded _ f_deg⟩, ⟨i, rfl⟩⟩).1 :=
+          ⟨f^i, by rw [mul_comm]; exact SetLike.pow_mem_graded _ f_deg⟩, ⟨i, rfl⟩⟩).carrier :=
   Set.preimage_injective.mpr (toSpec_surjective 𝒜 f_deg hm) <|
     Set.preimage_image_eq _ (toSpec_injective 𝒜 f_deg hm) ▸ by
   rw [Opens.carrier_eq_coe, toSpec_preimage_basicOpen, ProjectiveSpectrum.basicOpen_pow 𝒜 _ m hm]
@@ -643,8 +580,9 @@ end ProjIsoSpecTopComponent
 variable {𝒜} in
 /--
 The homeomorphism `Proj|D(f) ≅ Spec A⁰_f` defined by
-- `φ : Proj|D(f) ⟶ Spec A⁰_f` by sending `x` to `A⁰_f ∩ span {g / 1 | g ∈ x}`
-- `ψ : Spec A⁰_f ⟶ Proj|D(f)` by sending `q` to `{a | aᵢᵐ/fⁱ ∈ q}`.
+
+* `φ : Proj|D(f) ⟶ Spec A⁰_f` by sending `x` to `A⁰_f ∩ span {g / 1 | g ∈ x}`
+* `ψ : Spec A⁰_f ⟶ Proj|D(f)` by sending `q` to `{a | aᵢᵐ/fⁱ ∈ q}`.
 -/
 def projIsoSpecTopComponent {f : A} {m : ℕ} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     (Proj.T| (pbo f)) ≅ (Spec.T (A⁰_ f)) where
@@ -662,25 +600,23 @@ set_option backward.isDefEq.respectTransparency false in
 The ring map from `A⁰_ f` to the local sections of the structure sheaf of the projective spectrum of
 `A` on the basic open set `D(f)` defined by sending `s ∈ A⁰_f` to the section `x ↦ s` on `D(f)`.
 -/
-def awayToSection (f) : CommRingCat.of (A⁰_ f) ⟶ (structureSheaf 𝒜).1.obj (op (pbo f)) :=
+def awayToSection (f) : ↧(A⁰_ f) ⟶ (structureSheaf 𝒜).obj.obj (op (pbo f)) :=
   CommRingCat.ofHom
     -- Have to hint `S`, otherwise it gets unfolded to `structureSheafInType`
     -- causing `ext` to fail
-    (S := (structureSheaf 𝒜).1.obj (op (pbo f)))
+    (S := (structureSheaf 𝒜).obj.obj (op (pbo f)))
   { toFun s :=
-      ⟨fun x ↦ HomogeneousLocalization.mapId 𝒜 (Submonoid.powers_le.mpr x.2) s, fun x ↦ by
+      ⟨fun x ↦ HomogeneousLocalization.mapId 𝒜 (Submonoid.powers_le.mpr x.property) s, fun x ↦ by
         obtain ⟨s, rfl⟩ := HomogeneousLocalization.mk_surjective s
-        obtain ⟨n, hn : f ^ n = s.den.1⟩ := s.den_mem
-        exact ⟨_, x.2, 𝟙 _, s.1, s.2, s.3,
-          fun x hsx ↦ x.2 (Ideal.IsPrime.mem_of_pow_mem inferInstance n (hn ▸ hsx)), fun _ ↦ rfl⟩⟩
+        obtain ⟨n, hn : f ^ n = s.den.val⟩ := s.den_mem
+        exact ⟨_, x.property, 𝟙 _, s.deg, s.num, s.den,
+          fun x hsx ↦ x.property (Ideal.IsPrime.mem_of_pow_mem inferInstance n (hn ▸ hsx)),
+          fun _ ↦ rfl⟩⟩
     map_add' _ _ := by ext; simp only [map_add, HomogeneousLocalization.val_add, Proj.add_apply]
     map_mul' _ _ := by ext; simp only [map_mul, HomogeneousLocalization.val_mul, Proj.mul_apply]
     map_zero' := by ext; simp only [map_zero, HomogeneousLocalization.val_zero, Proj.zero_apply]
     map_one' := by ext; simp only [map_one, HomogeneousLocalization.val_one, Proj.one_apply] }
 
-/--
-@isnad1 id=eq.1h5v.s10.b30721f729e2 from=seed src=0 shape=80bc2bcf vocab=57a2dc10
--/
 lemma awayToSection_germ (f x hx) :
     awayToSection 𝒜 f ≫ (structureSheaf 𝒜).presheaf.germ _ x hx =
       CommRingCat.ofHom (HomogeneousLocalization.mapId 𝒜 (Submonoid.powers_le.mpr hx)) ≫
@@ -690,13 +626,11 @@ lemma awayToSection_germ (f x hx) :
   apply Proj.stalkIso'_germ
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h6v.s13.2a337494a690 from=seed src=0 shape=12249023 vocab=15f3d43c
--/
 lemma awayToSection_apply (f : A) (x p) :
-    (((ProjectiveSpectrum.Proj.awayToSection 𝒜 f).1 x).val p).val =
-      IsLocalization.map (M := Submonoid.powers f) (T := p.1.1.toIdeal.primeCompl) _
-        (RingHom.id _) (Submonoid.powers_le.mpr p.2) x.val := by
+    (((ProjectiveSpectrum.Proj.awayToSection 𝒜 f).hom' x).val p).val =
+      IsLocalization.map (M := Submonoid.powers f)
+        (T := p.val.asHomogeneousIdeal.toIdeal.primeCompl) _
+        (RingHom.id _) (Submonoid.powers_le.mpr p.property) x.val := by
   obtain ⟨x, rfl⟩ := HomogeneousLocalization.mk_surjective x
   change (HomogeneousLocalization.mapId 𝒜 _ _).val = _
   dsimp [HomogeneousLocalization.mapId, HomogeneousLocalization.map]
@@ -709,18 +643,15 @@ of `A` restricted to the basic open set `D(f)`.
 
 Mathematically, the map is the same as `awayToSection`.
 -/
-def awayToΓ (f) : CommRingCat.of (A⁰_ f) ⟶ LocallyRingedSpace.Γ.obj (op <| Proj| pbo f) :=
-  awayToSection 𝒜 f ≫ (ProjectiveSpectrum.Proj.structureSheaf 𝒜).1.map
+def awayToΓ (f) : ↧(A⁰_ f) ⟶ LocallyRingedSpace.Γ.obj (op <| Proj| pbo f) :=
+  awayToSection 𝒜 f ≫ (ProjectiveSpectrum.Proj.structureSheaf 𝒜).obj.map
     (homOfLE (Opens.isOpenEmbedding_obj_top _).le).op
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h5v.s12.bf51aa369ae6 from=seed src=0 shape=da683d1e vocab=ecf8c073
--/
 lemma awayToΓ_ΓToStalk (f) (x) :
     awayToΓ 𝒜 f ≫ (Proj| pbo f).presheaf.Γgerm x =
-      CommRingCat.ofHom (HomogeneousLocalization.mapId 𝒜 (Submonoid.powers_le.mpr x.2)) ≫
-      (Proj.stalkIso' 𝒜 x.1).toCommRingCatIso.inv ≫
+      CommRingCat.ofHom (HomogeneousLocalization.mapId 𝒜 (Submonoid.powers_le.mpr x.property)) ≫
+      (Proj.stalkIso' 𝒜 x.val).toCommRingCatIso.inv ≫
       ((Proj.toLocallyRingedSpace 𝒜).restrictStalkIso (Opens.isOpenEmbedding _) x).inv := by
   rw [awayToΓ, Category.assoc, ← Category.assoc _ (Iso.inv _),
     Iso.eq_comp_inv, Category.assoc, Category.assoc, Presheaf.Γgerm]
@@ -734,29 +665,23 @@ The morphism of locally ringed space from `Proj|D(f)` to `Spec A⁰_f` induced b
 `A⁰_ f → Γ(Proj, D(f))` under the gamma spec adjunction.
 -/
 def toSpec (f) : (Proj| pbo f) ⟶ Spec (A⁰_ f) :=
-  ΓSpec.locallyRingedSpaceAdjunction.homEquiv (Proj| pbo f) (op (CommRingCat.of <| A⁰_ f))
+  ΓSpec.locallyRingedSpaceAdjunction.homEquiv (Proj| pbo f) (op ↧(A⁰_ f))
     (awayToΓ 𝒜 f).op
 
 open HomogeneousLocalization IsLocalRing
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h5v.s11.1ad1e687d8e7 from=seed src=0 shape=d11d2faf vocab=cf51339a
--/
 lemma toSpec_base_apply_eq_comap {f} (x : Proj| pbo f) :
-    (toSpec 𝒜 f).base x = PrimeSpectrum.comap (mapId 𝒜 (Submonoid.powers_le.mpr x.2))
-      (closedPoint (AtPrime 𝒜 x.1.asHomogeneousIdeal.toIdeal)) := by
+    (toSpec 𝒜 f).base x = PrimeSpectrum.comap (mapId 𝒜 (Submonoid.powers_le.mpr x.property))
+      (closedPoint (AtPrime 𝒜 x.val.asHomogeneousIdeal.toIdeal)) := by
   change PrimeSpectrum.comap (awayToΓ 𝒜 f ≫ (Proj| pbo f).presheaf.Γgerm x).hom
         (IsLocalRing.closedPoint ((Proj| pbo f).presheaf.stalk x)) = _
   rw [awayToΓ_ΓToStalk, CommRingCat.hom_comp, PrimeSpectrum.comap_comp]
-  exact congr(PrimeSpectrum.comap _ $(@IsLocalRing.comap_closedPoint
-    (HomogeneousLocalization.AtPrime 𝒜 x.1.asHomogeneousIdeal.toIdeal) _ _
-    ((Proj| pbo f).presheaf.stalk x) _ _ _ (isLocalHom_of_isIso _)))
+  congrm PrimeSpectrum.comap _ $(@IsLocalRing.comap_closedPoint
+   (HomogeneousLocalization.AtPrime 𝒜 x.val.asHomogeneousIdeal.toIdeal) _ _
+   ((Proj| pbo f).presheaf.stalk x) _ _ _ (isLocalHom_of_isIso _))
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h5v.s11.029c792b08ff from=seed src=0 shape=0cbcc009 vocab=e5668d2f
--/
 lemma toSpec_base_apply_eq {f} (x : Proj| pbo f) :
     (toSpec 𝒜 f).base x = ProjIsoSpecTopComponent.toSpec 𝒜 f x :=
   toSpec_base_apply_eq_comap 𝒜 x |>.trans <| PrimeSpectrum.ext <| Ideal.ext fun z =>
@@ -768,31 +693,22 @@ lemma toSpec_base_apply_eq {f} (x : Proj| pbo f) :
     IsLocalization.AtPrime.isUnit_mk'_iff]
   exact not_not
 
-/--
-@isnad1 id=isiso.2h5v.s9.fe8ec4762556 from=seed src=0 shape=964939a8 vocab=0238ea13
--/
 lemma toSpec_base_isIso {f} {m} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     IsIso (toSpec 𝒜 f).base := by
-  convert! (projIsoSpecTopComponent f_deg hm).isIso_hom
+  convert (projIsoSpecTopComponent f_deg hm).isIso_hom
   exact ConcreteCategory.hom_ext _ _ <| toSpec_base_apply_eq 𝒜
 
-/--
-@isnad1 id=iff.0h6v.s11.2aaae16b4b9a from=seed src=0 shape=ddff572d vocab=e9f8ce72
--/
 lemma mk_mem_toSpec_base_apply {f} (x : Proj| pbo f)
     (z : NumDenSameDeg 𝒜 (.powers f)) :
     HomogeneousLocalization.mk z ∈ ((toSpec 𝒜 f).base x).asIdeal ↔
-      z.num.1 ∈ x.1.asHomogeneousIdeal :=
+      z.num.val ∈ x.val.asHomogeneousIdeal :=
   (toSpec_base_apply_eq 𝒜 x).symm ▸ ProjIsoSpecTopComponent.ToSpec.mk_mem_carrier _ _
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h5v.s12.f43ae2d104ed from=seed src=0 shape=51b7ad4f vocab=a410cd36
--/
 lemma toSpec_preimage_basicOpen {f}
     (t : NumDenSameDeg 𝒜 (.powers f)) :
     (Opens.map (toSpec 𝒜 f).base).obj (sbo (HomogeneousLocalization.mk t)) =
-      Opens.comap ⟨_, continuous_subtype_val⟩ (pbo t.num.1) :=
+      Opens.comap ⟨_, continuous_subtypeVal⟩ (pbo t.num.val) :=
   Opens.ext <| Opens.map_coe _ _ ▸ by
   convert! (ProjIsoSpecTopComponent.ToSpec.preimage_basicOpen f t)
   exact funext fun _ => toSpec_base_apply_eq _ _
@@ -800,9 +716,6 @@ lemma toSpec_preimage_basicOpen {f}
 #adaptation_note
 /-- `respectTransparency.types true` changes the auto-generated lemmas' signature -/
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h5v.s15.f9646ded8950 from=seed src=0 shape=b67a083a vocab=d7a9a88a
--/
 @[reassoc]
 lemma toOpen_toSpec_val_c_app (f) (U) :
     (Scheme.ΓSpecIso _).inv ≫ (Spec A⁰_ f).presheaf.map (homOfLE le_top).op ≫
@@ -811,9 +724,6 @@ lemma toOpen_toSpec_val_c_app (f) (U) :
   Eq.trans (by rfl) <| ΓSpec.toOpen_comp_locallyRingedSpaceAdjunction_homEquiv_app _ U
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h5v.s13.2f5ed8155511 from=seed src=0 shape=33db5030 vocab=851c28f7
--/
 @[reassoc]
 lemma toStalk_stalkMap_toSpec (f) (x) :
     (Scheme.ΓSpecIso _).inv ≫ (Spec A⁰_ f).presheaf.germ _ _ (by simp) ≫
@@ -829,14 +739,13 @@ If `x` is a point in the basic open set `D(f)` where `f` is a homogeneous elemen
 degree, then the homogeneously localized ring `A⁰ₓ` has the universal property of the localization
 of `A⁰_f` at `φ(x)` where `φ : Proj|D(f) ⟶ Spec A⁰_f` is the morphism of locally ringed space
 constructed as above.
-@isnad1 id=islocali.2h6v.s11.e3ef91289115 from=seed src=0 shape=d2a7d9e5 vocab=9f6e0def
 -/
 lemma isLocalization_atPrime (f) (x : pbo f) {m} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     @IsLocalization (Away 𝒜 f) _ ((toSpec 𝒜 f).base x).asIdeal.primeCompl
-      (AtPrime 𝒜 x.1.asHomogeneousIdeal.toIdeal) _
-      (mapId 𝒜 (Submonoid.powers_le.mpr x.2)).toAlgebra := by
-  let : Algebra (Away 𝒜 f) (AtPrime 𝒜 x.1.asHomogeneousIdeal.toIdeal) :=
-    (mapId 𝒜 (Submonoid.powers_le.mpr x.2)).toAlgebra
+      (AtPrime 𝒜 x.val.asHomogeneousIdeal.toIdeal) _
+      (mapId 𝒜 (Submonoid.powers_le.mpr x.property)).toAlgebra := by
+  let : Algebra (Away 𝒜 f) (AtPrime 𝒜 x.val.asHomogeneousIdeal.toIdeal) :=
+    (mapId 𝒜 (Submonoid.powers_le.mpr x.property)).toAlgebra
   constructor; constructor
   · rintro ⟨y, hy⟩
     obtain ⟨y, rfl⟩ := HomogeneousLocalization.mk_surjective y
@@ -845,14 +754,15 @@ lemma isLocalization_atPrime (f) (x : pbo f) {m} (f_deg : f ∈ 𝒜 m) (hm : 0 
     simp only [RingHom.algebraMap_toAlgebra, map_mk, GradedRingHom.id_apply, val_mul, val_mk,
       mk_eq_mk', val_one, IsLocalization.mk'_mul_mk'_eq_one']
   · intro z
-    obtain ⟨⟨i, a, ⟨b, hb⟩, (hb' : b ∉ x.1.1)⟩, rfl⟩ := z.mk_surjective
+    obtain ⟨⟨i, a, ⟨b, hb⟩, (hb' : b ∉ x.val.asHomogeneousIdeal)⟩, rfl⟩ := z.mk_surjective
     refine ⟨⟨HomogeneousLocalization.mk ⟨i * m, ⟨a * b ^ (m - 1), ?_⟩,
         ⟨f ^ i, SetLike.pow_mem_graded _ f_deg⟩, ⟨_, rfl⟩⟩,
       ⟨HomogeneousLocalization.mk ⟨i * m, ⟨b ^ m, mul_comm m i ▸ SetLike.pow_mem_graded _ hb⟩,
         ⟨f ^ i, SetLike.pow_mem_graded _ f_deg⟩, ⟨_, rfl⟩⟩,
-        (mk_mem_toSpec_base_apply _ _ _).not.mpr <| x.1.1.toIdeal.primeCompl.pow_mem hb' m⟩⟩,
+        (mk_mem_toSpec_base_apply _ _ _).not.mpr <|
+          x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hb' m⟩⟩,
         val_injective _ ?_⟩
-    · convert SetLike.mul_mem_graded a.2 (SetLike.pow_mem_graded (m - 1) hb)
+    · convert SetLike.mul_mem_graded a.property (SetLike.pow_mem_graded (m - 1) hb)
       rw [← succ_nsmul', tsub_add_cancel_of_le (by lia), mul_comm, smul_eq_mul]
     · simp only [RingHom.algebraMap_toAlgebra, map_mk, GradedRingHom.id_apply, val_mul, val_mk,
         mk_eq_mk', ← IsLocalization.mk'_mul, Submonoid.mk_mul_mk, IsLocalization.mk'_eq_iff_eq]
@@ -860,28 +770,31 @@ lemma isLocalization_atPrime (f) (x : pbo f) {m} (f_deg : f ∈ 𝒜 m) (hm : 0 
   · intro y z e
     obtain ⟨y, rfl⟩ := HomogeneousLocalization.mk_surjective y
     obtain ⟨z, rfl⟩ := HomogeneousLocalization.mk_surjective z
-    obtain ⟨i, c, hc, hc', e⟩ : ∃ i, ∃ c ∈ 𝒜 i, c ∉ x.1.asHomogeneousIdeal ∧
-        c * (z.den.1 * y.num.1) = c * (y.den.1 * z.num.1) := by
+    obtain ⟨i, c, hc, hc', e⟩ : ∃ i, ∃ c ∈ 𝒜 i, c ∉ x.val.asHomogeneousIdeal ∧
+        c * (z.den.val * y.num.val) = c * (y.den.val * z.num.val) := by
       apply_fun HomogeneousLocalization.val at e
       simp only [RingHom.algebraMap_toAlgebra, map_mk, GradedRingHom.id_apply, val_mk, mk_eq_mk',
         IsLocalization.mk'_eq_iff_eq] at e
-      obtain ⟨⟨c, hcx⟩, hc⟩ := IsLocalization.exists_of_eq (M := x.1.1.toIdeal.primeCompl) e
-      obtain ⟨i, hi⟩ := not_forall.mp ((x.1.1.isHomogeneous.mem_iff _).not.mp hcx)
-      refine ⟨i, _, (decompose 𝒜 c i).2, hi, ?_⟩
-      apply_fun fun x ↦ (decompose 𝒜 x (i + z.deg + y.deg)).1 at hc
+      obtain ⟨⟨c, hcx⟩, hc⟩ :=
+        IsLocalization.exists_of_eq (M := x.val.asHomogeneousIdeal.toIdeal.primeCompl) e
+      obtain ⟨i, hi⟩ :=
+        not_forall.mp ((x.val.asHomogeneousIdeal.isHomogeneous.mem_iff _).not.mp hcx)
+      refine ⟨i, _, (decompose 𝒜 c i).property, hi, ?_⟩
+      apply_fun fun x ↦ (decompose 𝒜 x (i + z.deg + y.deg)).val at hc
       conv_rhs at hc => rw [add_right_comm]
       rwa [← mul_assoc, coe_decompose_mul_add_of_right_mem, coe_decompose_mul_add_of_right_mem,
         ← mul_assoc, coe_decompose_mul_add_of_right_mem, coe_decompose_mul_add_of_right_mem,
         mul_assoc, mul_assoc] at hc
-      exacts [y.den.2, z.num.2, z.den.2, y.num.2]
+      exacts [y.den.property, z.num.property, z.den.property, y.num.property]
     refine ⟨⟨HomogeneousLocalization.mk ⟨m * i, ⟨c ^ m, SetLike.pow_mem_graded _ hc⟩,
       ⟨f ^ i, mul_comm m i ▸ SetLike.pow_mem_graded _ f_deg⟩, ⟨_, rfl⟩⟩,
-      (mk_mem_toSpec_base_apply _ _ _).not.mpr <| x.1.1.toIdeal.primeCompl.pow_mem hc' _⟩,
+      (mk_mem_toSpec_base_apply _ _ _).not.mpr <|
+        x.val.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hc' _⟩,
       val_injective _ ?_⟩
     simp only [val_mul, val_mk, mk_eq_mk', ← IsLocalization.mk'_mul, Submonoid.mk_mul_mk,
       IsLocalization.mk'_eq_iff_eq, mul_assoc]
     congr 2
-    rw [mul_left_comm, mul_left_comm y.den.1, ← tsub_add_cancel_of_le (show 1 ≤ m from hm),
+    rw [mul_left_comm, mul_left_comm y.den.val, ← tsub_add_cancel_of_le (show 1 ≤ m from hm),
       pow_succ, mul_assoc, mul_assoc, e]
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -892,39 +805,33 @@ to `x`.
 -/
 def specStalkEquiv (f) (x : pbo f) {m} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     (Spec.structureSheaf (A⁰_ f)).presheaf.stalk ((toSpec 𝒜 f).base x) ≅
-      CommRingCat.of (AtPrime 𝒜 x.1.asHomogeneousIdeal.toIdeal) :=
-  letI : Algebra (Away 𝒜 f) (AtPrime 𝒜 x.1.asHomogeneousIdeal.toIdeal) :=
-    (mapId 𝒜 (Submonoid.powers_le.mpr x.2)).toAlgebra
+      ↧(AtPrime 𝒜 x.val.asHomogeneousIdeal.toIdeal) :=
+  letI : Algebra (Away 𝒜 f) (AtPrime 𝒜 x.val.asHomogeneousIdeal.toIdeal) :=
+    (mapId 𝒜 (Submonoid.powers_le.mpr x.property)).toAlgebra
   haveI := isLocalization_atPrime 𝒜 f x f_deg hm
   (IsLocalization.algEquiv
     (R := A⁰_ f)
     (M := ((toSpec 𝒜 f).base x).asIdeal.primeCompl)
     (S := (Spec.structureSheaf (A⁰_ f)).presheaf.stalk ((toSpec 𝒜 f).base x))
-    (Q := AtPrime 𝒜 x.1.asHomogeneousIdeal.toIdeal)).toRingEquiv.toCommRingCatIso
+    (Q := AtPrime 𝒜 x.val.asHomogeneousIdeal.toIdeal)).toRingEquiv.toCommRingCatIso
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.2h6v.s12.645d45620b37 from=seed src=0 shape=bb3277ce vocab=208ed542
--/
 lemma toStalk_specStalkEquiv (f) (x : pbo f) {m} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     StructureSheaf.toStalk (A⁰_ f) ((toSpec 𝒜 f).base x) ≫ (specStalkEquiv 𝒜 f x f_deg hm).hom =
-      CommRingCat.ofHom (mapId _ <| Submonoid.powers_le.mpr x.2) :=
-  letI : Algebra (Away 𝒜 f) (AtPrime 𝒜 x.1.asHomogeneousIdeal.toIdeal) :=
-    (mapId 𝒜 (Submonoid.powers_le.mpr x.2)).toAlgebra
+      CommRingCat.ofHom (mapId _ <| Submonoid.powers_le.mpr x.property) :=
+  letI : Algebra (Away 𝒜 f) (AtPrime 𝒜 x.val.asHomogeneousIdeal.toIdeal) :=
+    (mapId 𝒜 (Submonoid.powers_le.mpr x.property)).toAlgebra
   letI := isLocalization_atPrime 𝒜 f x f_deg hm
   CommRingCat.hom_ext (IsLocalization.algEquiv
     (R := A⁰_ f)
     (M := ((toSpec 𝒜 f).base x).asIdeal.primeCompl)
     (S := (Spec.structureSheaf (A⁰_ f)).presheaf.stalk ((toSpec 𝒜 f).base x))
-    (Q := AtPrime 𝒜 x.1.asHomogeneousIdeal.toIdeal)).toAlgHom.comp_algebraMap
+    (Q := AtPrime 𝒜 x.val.asHomogeneousIdeal.toIdeal)).toAlgHom.comp_algebraMap
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.2h6v.s13.696f2158d8f0 from=seed src=0 shape=553621d9 vocab=48dd8bda
--/
 lemma stalkMap_toSpec (f) (x : pbo f) {m} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     (toSpec 𝒜 f).stalkMap x =
-      (specStalkEquiv 𝒜 f x f_deg hm).hom ≫ (Proj.stalkIso' 𝒜 x.1).toCommRingCatIso.inv ≫
+      (specStalkEquiv 𝒜 f x f_deg hm).hom ≫ (Proj.stalkIso' 𝒜 x.val).toCommRingCatIso.inv ≫
       ((Proj.toLocallyRingedSpace 𝒜).restrictStalkIso (Opens.isOpenEmbedding _) x).inv := by
   refine CommRingCat.hom_ext <|
     IsLocalization.ringHom_ext (R := A⁰_ f) ((toSpec 𝒜 f).base x).asIdeal.primeCompl
@@ -934,9 +841,6 @@ lemma stalkMap_toSpec (f) (x : pbo f) {m} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
   rw [awayToΓ_ΓToStalk, ← toStalk_specStalkEquiv, Category.assoc]; rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=isiso.2h5v.s8.f5c70824d766 from=seed src=0 shape=3c5fa116 vocab=c4625f55
--/
 lemma isIso_toSpec (f) {m} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     IsIso (toSpec 𝒜 f) := by
   have : IsIso (toSpec 𝒜 f).base := toSpec_base_isIso 𝒜 f_deg hm
@@ -944,7 +848,7 @@ lemma isIso_toSpec (f) {m} (f_deg : f ∈ 𝒜 m) (hm : 0 < m) :
     rw [stalkMap_toSpec 𝒜 f x f_deg hm]; infer_instance
   have : LocallyRingedSpace.IsOpenImmersion (toSpec 𝒜 f) :=
     LocallyRingedSpace.IsOpenImmersion.of_stalk_iso (toSpec 𝒜 f)
-      (TopCat.homeoOfIso (asIso <| (toSpec 𝒜 f).base)).isOpenEmbedding
+      (TopCat.homeoOfIso (asIso (toSpec 𝒜 f).base)).isOpenEmbedding
   exact LocallyRingedSpace.IsOpenImmersion.to_iso _
 
 end ProjectiveSpectrum.Proj
@@ -965,12 +869,13 @@ def «Proj» : Scheme where
   __ := Proj.toLocallyRingedSpace 𝒜
   local_affine (x : Proj.T) := by
     classical
-    obtain ⟨f, m, f_deg, hm, hx⟩ : ∃ (f : A) (m : ℕ) (_ : f ∈ 𝒜 m) (_ : 0 < m), f ∉ x.1 := by
+    obtain ⟨f, m, f_deg, hm, hx⟩ :
+        ∃ (f : A) (m : ℕ) (_ : f ∈ 𝒜 m) (_ : 0 < m), f ∉ x.asHomogeneousIdeal := by
       by_contra!
       refine x.not_irrelevant_le fun z hz ↦ ?_
       rw [← DirectSum.sum_support_decompose 𝒜 z]
-      exact x.1.toIdeal.sum_mem fun k hk ↦ this _ k (SetLike.coe_mem _) <| by_contra <| by aesop
-    exact ⟨⟨pbo f, hx⟩, .of (A⁰_ f), ⟨projIsoSpec 𝒜 f f_deg hm⟩⟩
-
+      exact x.asHomogeneousIdeal.toIdeal.sum_mem fun k hk ↦
+        this _ k (SetLike.coe_mem _) <| by_contra <| by aesop
+    exact ⟨⟨pbo f, hx⟩, ↧(A⁰_ f), ⟨projIsoSpec 𝒜 f f_deg hm⟩⟩
 
 end AlgebraicGeometry

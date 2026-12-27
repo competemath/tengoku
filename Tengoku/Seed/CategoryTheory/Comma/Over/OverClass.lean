@@ -2,11 +2,10 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.CategoryTheory.Reassoc
 public import Tengoku.Seed.CategoryTheory.Comma.Over.Basic
 
 /-!
@@ -20,12 +19,12 @@ This is analogous to how we view ringhoms as structures via the `Algebra` typecl
 
 For other applications use unbundled arrows or `CategoryTheory.Over`.
 
-## Main definition
-- `CategoryTheory.OverClass`: `OverClass X S` equips `X` with a morphism into `S`.
-  `X ↘ S : X ⟶ S` is the structure morphism.
-- `CategoryTheory.HomIsOver`:
-  `HomIsOver f S` asserts that `f` commutes with the structure morphisms.
+## Main definitions
 
+* `CategoryTheory.OverClass`: `OverClass X S` equips `X` with a morphism into `S`.
+  `X ↘ S : X ⟶ S` is the structure morphism.
+* `CategoryTheory.HomIsOver`:
+  `HomIsOver f S` asserts that `f` commutes with the structure morphisms.
 -/
 
 @[expose] public section
@@ -55,7 +54,7 @@ def over (X S : C) (_ : OverClass X S := by infer_instance) : X ⟶ S := OverCla
 /-- The structure morphism `X ↘ S : X ⟶ S` given `OverClass X S`. -/
 notation:90 X:90 " ↘ " S:90 => CategoryTheory.over X S inferInstance
 
-/-- See Note [custom simps projection] -/
+/-- See {library_note}`custom simps projection` -/
 def OverClass.Simps.over (X S : C) [OverClass X S] : X ⟶ S := X ↘ S
 
 initialize_simps_projections OverClass (hom → over)
@@ -67,7 +66,7 @@ and that `S` is (uniquely) inferable from the structure of `X`.
 -/
 class CanonicallyOverClass (X : C) (S : semiOutParam C) extends OverClass X S where
 
-/-- See Note [custom simps projection] -/
+/-- See {library_note}`custom simps projection` -/
 def CanonicallyOverClass.Simps.over (X S : C) [CanonicallyOverClass X S] : X ⟶ S := X ↘ S
 
 initialize_simps_projections CanonicallyOverClass (hom → over)

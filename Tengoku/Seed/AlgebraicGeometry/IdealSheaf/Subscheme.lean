@@ -2,21 +2,22 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Preimmersion
-public import Tengoku.Seed.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import Tengoku.Seed.AlgebraicGeometry.IdealSheaf.Basic
-public import Tengoku.Seed.CategoryTheory.Adjunction.Opposites
+public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Preimmersion
+
+import Tengoku.Seed.AlgebraicGeometry.Morphisms.QuasiSeparated
 
 /-!
 # Subscheme associated to an ideal sheaf
 
 We construct the subscheme associated to an ideal sheaf.
 
-## Main definition
+## Main definitions
+
 * `AlgebraicGeometry.Scheme.IdealSheafData.subscheme`: The subscheme associated to an ideal sheaf.
 * `AlgebraicGeometry.Scheme.IdealSheafData.subschemeι`: The inclusion from the subscheme.
 * `AlgebraicGeometry.Scheme.Hom.image`: The scheme-theoretic image of a morphism.
@@ -27,7 +28,6 @@ We construct the subscheme associated to an ideal sheaf.
 
 Some instances are in `Mathlib/AlgebraicGeometry/Morphisms/ClosedImmersion` and
 `Mathlib/AlgebraicGeometry/Morphisms/Separated` because they need more API to prove.
-
 -/
 
 @[expose] public section
@@ -49,8 +49,8 @@ def glueDataObj (U : X.affineOpens) : Scheme :=
 
 /-- `Spec (𝒪ₓ(U)/I(U)) ⟶ Spec (𝒪ₓ(U)) = U`, the closed immersion into `U`. -/
 noncomputable
-def glueDataObjι (U : X.affineOpens) : I.glueDataObj U ⟶ U.1 :=
-  Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk _)) ≫ U.2.isoSpec.inv
+def glueDataObjι (U : X.affineOpens) : I.glueDataObj U ⟶ U.val :=
+  Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk _)) ≫ U.property.isoSpec.inv
 
 set_option backward.isDefEq.respectTransparency false in
 instance (U : X.affineOpens) : IsPreimmersion (I.glueDataObjι U) :=
@@ -61,40 +61,30 @@ instance (U : X.affineOpens) : IsPreimmersion (I.glueDataObjι U) :=
   .comp _ _
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h3v.s10.d17151400d1b from=seed src=0 shape=7a8b8e57 vocab=e629af4f
--/
-lemma glueDataObjι_ι (U : X.affineOpens) : I.glueDataObjι U ≫ U.1.ι =
-    Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk _)) ≫ U.2.fromSpec := by
+lemma glueDataObjι_ι (U : X.affineOpens) : I.glueDataObjι U ≫ U.val.ι =
+    Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk _)) ≫ U.property.fromSpec := by
   rw [glueDataObjι, Category.assoc]; rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h3v.s15.b89c8217558e from=seed src=0 shape=b0104777 vocab=170deab0
--/
 lemma ker_glueDataObjι_appTop (U : X.affineOpens) :
-    RingHom.ker (I.glueDataObjι U).appTop.hom = (I.ideal U).comap U.1.topIso.hom.hom := by
-  let φ : Γ(X, U) ⟶ CommRingCat.of (Γ(X, U) ⧸ I.ideal U) :=
+    RingHom.ker (I.glueDataObjι U).appTop.hom = (I.ideal U).comap U.val.topIso.hom.hom := by
+  let φ : Γ(X, U) ⟶ ↧(Γ(X, U) ⧸ I.ideal U) :=
     CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal U))
   rw [← Ideal.mk_ker (I := I.ideal _)]
   change RingHom.ker (Spec.map φ ≫ _).appTop.hom = (RingHom.ker φ.hom).comap _
   rw [← RingHom.ker_equiv_comp _ (Scheme.ΓSpecIso _).commRingCatIsoToRingEquiv, RingHom.comap_ker,
-    RingEquiv.toRingHom_eq_coe, Iso.commRingCatIsoToRingEquiv_toRingHom, ← CommRingCat.hom_comp,
-    ← CommRingCat.hom_comp]
+    Iso.commRingCatIsoToRingEquiv_toRingHom, ← CommRingCat.hom_comp, ← CommRingCat.hom_comp]
   congr 2
   simp only [Scheme.Hom.comp_app, TopologicalSpace.Opens.map_top, Category.assoc,
     Scheme.ΓSpecIso_naturality, Scheme.Opens.topIso_hom]
-  rw [← Scheme.Hom.appTop, U.2.isoSpec_inv_appTop, Category.assoc, Iso.inv_hom_id_assoc]
+  rw [← Scheme.Hom.appTop, U.property.isoSpec_inv_appTop, Category.assoc, Iso.inv_hom_id_assoc]
   simp only [Scheme.Opens.topIso_hom]
 
 set_option backward.isDefEq.respectTransparency.types false in
 open scoped Set.Notation in
-/--
-@isnad1 id=eq.0h3v.s12.bce114589221 from=seed src=0 shape=3ada0134 vocab=fcf62beb
--/
 lemma range_glueDataObjι (U : X.affineOpens) :
     Set.range (I.glueDataObjι U) =
-      U.2.isoSpec.inv '' PrimeSpectrum.zeroLocus (I.ideal U) := by
+      U.property.isoSpec.inv '' PrimeSpectrum.zeroLocus (I.ideal U) := by
   simp only [glueDataObjι, Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp]
   erw [range_comap_of_surjective]
   swap; · exact Ideal.Quotient.mk_surjective
@@ -102,11 +92,8 @@ lemma range_glueDataObjι (U : X.affineOpens) :
   rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h3v.s11.eaebd09a4325 from=seed src=0 shape=9b31db6f vocab=e67175b5
--/
 lemma range_glueDataObjι_ι (U : X.affineOpens) :
-    Set.range (I.glueDataObjι U ≫ U.1.ι) = X.zeroLocus (U := U) (I.ideal U) ∩ U := by
+    Set.range (I.glueDataObjι U ≫ U.val.ι) = X.zeroLocus (U := U) (I.ideal U) ∩ U := by
   simp only [Scheme.Hom.comp_base, TopCat.coe_comp, Set.range_comp, range_glueDataObjι]
   rw [← Set.image_comp, ← TopCat.coe_comp, ← Scheme.Hom.comp_base, IsAffineOpen.isoSpec_inv_ι,
     IsAffineOpen.fromSpec_image_zeroLocus]
@@ -114,8 +101,8 @@ lemma range_glueDataObjι_ι (U : X.affineOpens) :
 /-- The underlying space of `Spec (𝒪ₓ(U)/I(U))` is homeomorphic to its image in `X`. -/
 noncomputable
 def glueDataObjCarrierIso (U : X.affineOpens) :
-    (I.glueDataObj U).carrier ≅ TopCat.of ↑(X.zeroLocus (U := U) (I.ideal U) ∩ U) :=
-  TopCat.isoOfHomeo ((I.glueDataObjι U ≫ U.1.ι).isEmbedding.toHomeomorph.trans
+    (I.glueDataObj U).carrier ≅ ↧↑(X.zeroLocus (U := U) (I.ideal U) ∩ U) :=
+  TopCat.isoOfHomeo ((I.glueDataObjι U ≫ U.val.ι).isEmbedding.toHomeomorph.trans
     (.setCongr (I.range_glueDataObjι_ι U)))
 
 /-- The open immersion `Spec Γ(𝒪ₓ/I, U) ⟶ Spec Γ(𝒪ₓ/I, V)` if `U ≤ V`. -/
@@ -123,51 +110,39 @@ noncomputable
 def glueDataObjMap {U V : X.affineOpens} (h : U ≤ V) : I.glueDataObj U ⟶ I.glueDataObj V :=
   Spec.map (CommRingCat.ofHom (Ideal.quotientMap _ _ (I.ideal_le_comap_ideal h)))
 
-/--
-@isnad1 id=away.2h5v.s14.a8605cf0c75e from=seed src=0 shape=31984264 vocab=c328c208
--/
 lemma isLocalization_away {U V : X.affineOpens}
-    (h : U ≤ V) (f : Γ(X, V.1)) (hU : U = X.affineBasicOpen f) :
+    (h : U ≤ V) (f : Γ(X, V.val)) (hU : U = X.affineBasicOpen f) :
       letI := (Ideal.quotientMap _ _ (I.ideal_le_comap_ideal h)).toAlgebra
       IsLocalization.Away (Ideal.Quotient.mk (I.ideal V) f) (Γ(X, U) ⧸ (I.ideal U)) := by
   let := (Ideal.quotientMap _ _ (I.ideal_le_comap_ideal h)).toAlgebra
   let := (X.presheaf.map (homOfLE (X := X.Opens) h).op).hom.toAlgebra
   have : IsLocalization.Away f Γ(X, U) := by
-    subst hU; exact V.2.isLocalization_of_eq_basicOpen _ _ rfl
+    subst hU; exact V.property.isLocalization_of_eq_basicOpen _ _ rfl
   simp only [IsLocalization.Away, ← Submonoid.map_powers]
   refine IsLocalization.of_surjective _ _ _ Ideal.Quotient.mk_surjective _
     Ideal.Quotient.mk_surjective ?_ ?_
   · simp [RingHom.algebraMap_toAlgebra, Ideal.quotientMap_comp_mk]; rfl
   · simp only [Ideal.mk_ker, RingHom.algebraMap_toAlgebra, I.map_ideal', le_refl]
 
-/--
-@isnad1 id=isopenim.0h4v.s7.ce5f3a25585f from=seed src=0 shape=c9f06c8f vocab=8923f486
--/
-instance isOpenImmersion_glueDataObjMap {V : X.affineOpens} (f : Γ(X, V.1)) :
+instance isOpenImmersion_glueDataObjMap {V : X.affineOpens} (f : Γ(X, V.val)) :
     IsOpenImmersion (I.glueDataObjMap (X.affineBasicOpen_le f)) := by
   let := (Ideal.quotientMap _ _ (I.ideal_le_comap_ideal (X.affineBasicOpen_le f))).toAlgebra
   have := I.isLocalization_away (X.affineBasicOpen_le f) f rfl
   exact IsOpenImmersion.of_isLocalization (Ideal.Quotient.mk _ f)
 
-/--
-@isnad1 id=eq.0h4v.s9.dc1e65101f36 from=seed src=0 shape=8e2aca4f vocab=00f49755
--/
-lemma opensRange_glueDataObjMap {V : X.affineOpens} (f : Γ(X, V.1)) :
+lemma opensRange_glueDataObjMap {V : X.affineOpens} (f : Γ(X, V.val)) :
       (I.glueDataObjMap (X.affineBasicOpen_le f)).opensRange =
-        (I.glueDataObjι V) ⁻¹ᵁ (V.1.ι ⁻¹ᵁ X.basicOpen f) := by
+        (I.glueDataObjι V) ⁻¹ᵁ (V.val.ι ⁻¹ᵁ X.basicOpen f) := by
   let := (Ideal.quotientMap _ _ (I.ideal_le_comap_ideal (X.affineBasicOpen_le f))).toAlgebra
   let f' : Γ(X, V) ⧸ I.ideal V := Ideal.Quotient.mk _ f
   have := I.isLocalization_away (X.affineBasicOpen_le f) f rfl
   ext1
   refine (localization_away_comap_range _ f').trans ?_
-  rw [← comap_basicOpen, ← V.2.fromSpec_preimage_basicOpen,
+  rw [← comap_basicOpen, ← V.property.fromSpec_preimage_basicOpen,
     ← Scheme.Hom.comp_preimage, glueDataObjι_ι]
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.1h4v.s7.8cafa26163f9 from=seed src=0 shape=cfebb4f4 vocab=50bb448c
--/
 @[reassoc (attr := simp)]
 lemma glueDataObjMap_glueDataObjι {U V : X.affineOpens} (h : U ≤ V) :
     I.glueDataObjMap h ≫ I.glueDataObjι V = I.glueDataObjι U ≫ X.homOfLE h := by
@@ -176,40 +151,37 @@ lemma glueDataObjMap_glueDataObjι {U V : X.affineOpens} (h : U ≤ V) :
     Category.assoc]
   congr 1
   rw [Iso.eq_inv_comp, IsAffineOpen.isoSpec_hom, CommRingCat.ofHom_hom]
-  erw [Scheme.Opens.toSpecΓ_SpecMap_presheaf_map_assoc U.1 V.1 h]
-  rw [← IsAffineOpen.isoSpec_hom V.2, Iso.hom_inv_id, Category.comp_id]
+  erw [Scheme.Opens.toSpecΓ_SpecMap_presheaf_map_assoc U.val V.val h]
+  rw [← IsAffineOpen.isoSpec_hom V.property, Iso.hom_inv_id, Category.comp_id]
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=le.0h4v.s14.357775995905 from=seed src=0 shape=978bb677 vocab=0c7b2b9c
--/
 lemma ideal_le_ker_glueDataObjι (U V : X.affineOpens) :
-    I.ideal V ≤ RingHom.ker (U.1.ι.app V.1 ≫ (I.glueDataObjι U).app _).hom := by
+    I.ideal V ≤ RingHom.ker (U.val.ι.app V.val ≫ (I.glueDataObjι U).app _).hom := by
   intro x hx
   apply (I.glueDataObj U).IsSheaf.section_ext
   intro p hp
-  obtain ⟨f, g, hfg, hf⟩ := exists_basicOpen_le_affine_inter U.2 V.2 (I.glueDataObjι U p).1
-      ⟨(I.glueDataObjι U p).2, hp⟩
-  refine ⟨(I.glueDataObjι U ⁻¹ᵁ U.1.ι ⁻¹ᵁ X.basicOpen f),
+  obtain ⟨f, g, hfg, hf⟩ := exists_basicOpen_le_affine_inter U.property V.property
+      (I.glueDataObjι U p).val ⟨(I.glueDataObjι U p).property, hp⟩
+  refine ⟨(I.glueDataObjι U ⁻¹ᵁ U.val.ι ⁻¹ᵁ X.basicOpen f),
     fun x hx ↦ X.basicOpen_le g (hfg ▸ hx), hf, ?_⟩
   have := Hom.isIso_app (I.glueDataObjMap (X.affineBasicOpen_le f))
-    (I.glueDataObjι U ⁻¹ᵁ U.1.ι ⁻¹ᵁ X.basicOpen f) (by rw [opensRange_glueDataObjMap])
+    (I.glueDataObjι U ⁻¹ᵁ U.val.ι ⁻¹ᵁ X.basicOpen f) (by rw [opensRange_glueDataObjMap])
   apply ((ConcreteCategory.isIso_iff_bijective _).mp this).1
   simp only [map_zero, ← RingHom.comp_apply,
     ← CommRingCat.hom_comp, Category.assoc]
-  simp only [Scheme.Hom.app_eq_appLE, homOfLE_leOfHom, Scheme.Hom.map_appLE,
-    Scheme.Hom.appLE_comp_appLE, Category.assoc, glueDataObjMap_glueDataObjι_assoc]
+  simp only [Scheme.Hom.app_eq_appLE, Scheme.Hom.map_appLE, Scheme.Hom.appLE_comp_appLE,
+    Category.assoc, glueDataObjMap_glueDataObjι_assoc]
   rw [Scheme.Hom.appLE]
-  have H : (X.homOfLE (X.basicOpen_le f) ≫ U.1.ι) ⁻¹ᵁ V.1 = ⊤ := by
+  have H : (X.homOfLE (X.basicOpen_le f) ≫ U.val.ι) ⁻¹ᵁ V.val = ⊤ := by
     simp only [Scheme.homOfLE_ι, ← top_le_iff]
-    exact fun x _ ↦ (hfg.trans_le (X.basicOpen_le g)) x.2
+    exact fun x _ ↦ (hfg.trans_le (X.basicOpen_le g)) x.property
   simp only [Scheme.Hom.comp_app, Scheme.Opens.ι_app, Scheme.homOfLE_app, ← Functor.map_comp_assoc,
     Scheme.Hom.app_eq _ H, Scheme.Opens.toScheme_presheaf_map, ← Functor.map_comp, Category.assoc]
   simp only [CommRingCat.hom_comp, RingHom.comp_apply]
   convert RingHom.map_zero _
   rw [← RingHom.mem_ker, ker_glueDataObjι_appTop, ← Ideal.mem_comap, Ideal.comap_comap,
     ← CommRingCat.hom_comp]
-  simp only [homOfLE_leOfHom, Scheme.Hom.comp_base,
+  simp only [Scheme.Hom.comp_base,
     TopologicalSpace.Opens.map_comp_obj, eqToHom_op, eqToHom_unop, ← Functor.map_comp,
     Scheme.Opens.topIso_hom, Category.assoc]
   exact I.ideal_le_comap_ideal (U := X.affineBasicOpen f) (V := V)
@@ -218,31 +190,30 @@ lemma ideal_le_ker_glueDataObjι (U V : X.affineOpens) :
 /-- (Implementation) The intersections `Spec Γ(𝒪ₓ/I, U) ∩ V` useful for gluing. -/
 noncomputable
 abbrev glueDataObjPullback (U V : X.affineOpens) : Scheme :=
-  pullback (I.glueDataObjι U) (X.homOfLE (U := U.1 ⊓ V.1) inf_le_left)
+  pullback (I.glueDataObjι U) (X.homOfLE (U := U.val ⊓ V.val) inf_le_left)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- (Implementation) Transition maps in the glue data for `𝒪ₓ/I`. -/
 noncomputable def glueDataT (U V : X.affineOpens) :
     I.glueDataObjPullback U V ⟶ I.glueDataObjPullback V U := by
-  letI F := pullback.snd (I.glueDataObjι U) (X.homOfLE (inf_le_left (b := V.1)))
+  letI F := pullback.snd (I.glueDataObjι U) (X.homOfLE (inf_le_left (b := V.val)))
   refine pullback.lift ((F ≫ X.homOfLE inf_le_right ≫
-    V.2.isoSpec.hom).liftQuotient _ ?_) (F ≫ X.homOfLE (by simp)) ?_
+    V.property.isoSpec.hom).liftQuotient _ ?_) (F ≫ X.homOfLE (by simp)) ?_
   · intro x hx
     simp only [Hom.comp_app, Hom.comp_base, TopologicalSpace.Opens.map_comp_obj,
-      TopologicalSpace.Opens.map_top, homOfLE_app, homOfLE_leOfHom, Category.assoc, RingHom.mem_ker]
-    convert_to (U.1.ι.app V.1 ≫ (F ≫ X.homOfLE inf_le_left).appLE (U.1.ι ⁻¹ᵁ V.1) ⊤
+      TopologicalSpace.Opens.map_top, homOfLE_app, Category.assoc, RingHom.mem_ker]
+    convert_to (U.val.ι.app V.val ≫ (F ≫ X.homOfLE inf_le_left).appLE (U.val.ι ⁻¹ᵁ V.val) ⊤
       (by rw [← Scheme.Hom.comp_preimage, Category.assoc, X.homOfLE_ι]
-          exact fun x _ ↦ by simpa using (F x).2.2)).hom x = 0 using 3
-    · simp only [homOfLE_leOfHom, Opens.ι_app, Hom.comp_appLE, homOfLE_app]
-      have H : ⊤ ≤ X.homOfLE (inf_le_left (b := V.1)) ⁻¹ᵁ U.1.ι ⁻¹ᵁ V.1 := by
-        rw [← Scheme.Hom.comp_preimage, X.homOfLE_ι]; exact fun x _ ↦ by simpa using x.2.2
+          exact fun x _ ↦ by simpa using (F x).property.2)).hom x = 0 using 3
+    · simp only [Opens.ι_app, Hom.comp_appLE, homOfLE_app]
+      have H : ⊤ ≤ X.homOfLE (inf_le_left (b := V.val)) ⁻¹ᵁ U.val.ι ⁻¹ᵁ V.val := by
+        rw [← Scheme.Hom.comp_preimage, X.homOfLE_ι]; exact fun x _ ↦ by simpa using x.property.2
       rw [← F.map_appLE (show ⊤ ≤ F ⁻¹ᵁ ⊤ from le_rfl) (homOfLE H).op]
-      simp only [homOfLE_leOfHom, Opens.toScheme_presheaf_map, Quiver.Hom.unop_op,
-        Hom.opensFunctor_map_homOfLE, ← Functor.map_comp_assoc, IsAffineOpen.isoSpec_hom_appTop,
-        Opens.topIso_inv, eqToHom_op, homOfLE_leOfHom, Category.assoc,
-        Iso.inv_hom_id_assoc, F.app_eq_appLE]
-      rfl
-    · have : (U.1.ι.app V.1 ≫ (I.glueDataObjι U).app (U.1.ι ⁻¹ᵁ V.1)).hom x = 0 :=
+      simp only [Opens.toScheme_presheaf_map, Quiver.Hom.unop_op, Hom.opensFunctor_map_homOfLE,
+        ← Functor.map_comp_assoc, IsAffineOpen.isoSpec_hom_appTop, Opens.topIso_inv,
+        Category.assoc, Iso.inv_hom_id_assoc, F.app_eq_appLE, ← op_comp, homOfLE_comp_eqToHom,
+        homOfLE_comp, Scheme.Hom.preimage_top]
+    · have : (U.val.ι.app V.val ≫ (I.glueDataObjι U).app (U.val.ι ⁻¹ᵁ V.val)).hom x = 0 :=
         I.ideal_le_ker_glueDataObjι U V hx
       simp_rw [F, ← pullback.condition]
       simp only [Scheme.Opens.ι_app, CommRingCat.hom_comp, RingHom.coe_comp,
@@ -269,14 +240,14 @@ private lemma glueDataT_fst (U V : X.affineOpens) :
 
 /-- (Implementation) `t'` in the glue data for `𝒪ₓ/I`. -/
 noncomputable
-def glueDataT'Aux (U V W U₀ : X.affineOpens) (hU₀ : U.1 ⊓ W ≤ U₀) :
+def glueDataT'Aux (U V W U₀ : X.affineOpens) (hU₀ : U.val ⊓ W ≤ U₀) :
     pullback
       (pullback.fst _ _ : I.glueDataObjPullback U V ⟶ _)
       (pullback.fst _ _ : I.glueDataObjPullback U W ⟶ _) ⟶ I.glueDataObjPullback V U₀ :=
   pullback.lift
     (pullback.fst _ _ ≫ I.glueDataT U V ≫ pullback.fst _ _)
-    (IsOpenImmersion.lift (V.1 ⊓ U₀.1).ι
-      (pullback.fst _ _ ≫ pullback.fst _ _ ≫ I.glueDataObjι U ≫ U.1.ι) (by
+    (IsOpenImmersion.lift (V.val ⊓ U₀.val).ι
+      (pullback.fst _ _ ≫ pullback.fst _ _ ≫ I.glueDataObjι U ≫ U.val.ι) (by
       simp only [Scheme.Opens.range_ι, TopologicalSpace.Opens.coe_inf, Set.subset_inter_iff]
       constructor
       · rw [pullback.condition_assoc (f := I.glueDataObjι U), X.homOfLE_ι,
@@ -289,17 +260,16 @@ def glueDataT'Aux (U V W U₀ : X.affineOpens) (hU₀ : U.1 ⊓ W ≤ U₀) :
       simp [pullback.condition_assoc])
 
 @[reassoc (attr := simp)]
-private lemma glueDataT'Aux_fst (U V W U₀ : X.affineOpens) (hU₀ : U.1 ⊓ W ≤ U₀) :
+private lemma glueDataT'Aux_fst (U V W U₀ : X.affineOpens) (hU₀ : U.val ⊓ W ≤ U₀) :
     I.glueDataT'Aux U V W U₀ hU₀ ≫ pullback.fst _ _ =
       pullback.fst _ _ ≫ I.glueDataT U V ≫ pullback.fst _ _ := pullback.lift_fst _ _ _
 
 @[reassoc (attr := simp)]
-private lemma glueDataT'Aux_snd_ι (U V W U₀ : X.affineOpens) (hU₀ : U.1 ⊓ W ≤ U₀) :
-    I.glueDataT'Aux U V W U₀ hU₀ ≫ pullback.snd _ _ ≫ (V.1 ⊓ U₀.1).ι =
-      pullback.fst _ _ ≫ pullback.fst _ _ ≫ I.glueDataObjι U ≫ U.1.ι :=
+private lemma glueDataT'Aux_snd_ι (U V W U₀ : X.affineOpens) (hU₀ : U.val ⊓ W ≤ U₀) :
+    I.glueDataT'Aux U V W U₀ hU₀ ≫ pullback.snd _ _ ≫ (V.val ⊓ U₀.val).ι =
+      pullback.fst _ _ ≫ pullback.fst _ _ ≫ I.glueDataObjι U ≫ U.val.ι :=
   (pullback.lift_snd_assoc _ _ _ _).trans (IsOpenImmersion.lift_fac _ _ _)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- (Implementation) The glue data for `𝒪ₓ/I`. -/
 @[simps]
 noncomputable
@@ -309,7 +279,7 @@ def glueData : Scheme.GlueData where
   V ij := I.glueDataObjPullback ij.1 ij.2
   f i j := pullback.fst _ _
   f_id i :=
-    have : IsIso (X.homOfLE (inf_le_left (a := i.1) (b := i.1))) :=
+    have : IsIso (X.homOfLE (inf_le_left (a := i.val) (b := i.val))) :=
       ⟨X.homOfLE (by simp), by simp, by simp⟩
     inferInstance
   t i j := I.glueDataT i j
@@ -356,22 +326,22 @@ set_option backward.defeqAttrib.useBackward true in
 /-- (Implementation) The map from `Spec(𝒪ₓ/I)` to `X`. See `IdealSheafData.subschemeι` instead. -/
 noncomputable
 def gluedTo : I.glueData.glued ⟶ X :=
-  Multicoequalizer.desc _ _ (fun i ↦ I.glueDataObjι i ≫ i.1.ι)
+  Multicoequalizer.desc _ _ (fun i ↦ I.glueDataObjι i ≫ i.val.ι)
     (by simp [GlueData.diagram, pullback.condition_assoc])
 
 @[reassoc (attr := simp)]
 private lemma ι_gluedTo (U : X.affineOpens) :
-    I.glueData.ι U ≫ I.gluedTo = I.glueDataObjι U ≫ U.1.ι :=
-  Multicoequalizer.π_desc _ _ _ _ _
+    I.glueData.ι U ≫ I.gluedTo = I.glueDataObjι U ≫ U.val.ι :=
+  Multicoequalizer.π_desc ..
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
 @[reassoc (attr := simp)]
 private lemma glueDataObjMap_ι (U V : X.affineOpens) (h : U ≤ V) :
     I.glueDataObjMap h ≫ I.glueData.ι V = I.glueData.ι U := by
-  have : IsIso (X.homOfLE inf_le_left : (U.1 ⊓ V.1).toScheme ⟶ U) :=
+  have : IsIso (X.homOfLE inf_le_left : (U.val ⊓ V.val).toScheme ⟶ U) :=
     ⟨X.homOfLE (by simpa), by simp, by simp⟩
-  have H : inv (X.homOfLE inf_le_left : (U.1 ⊓ V.1).toScheme ⟶ U) = X.homOfLE (by simpa) := by
+  have H : inv (X.homOfLE inf_le_left : (U.val ⊓ V.val).toScheme ⟶ U) = X.homOfLE (by simpa) := by
     rw [eq_comm, ← hom_comp_eq_id]; simp
   have := I.glueData.glue_condition U V
   simp only [glueData_J, glueData_V, glueData_t, glueData_U, glueData_f] at this
@@ -392,17 +362,17 @@ private lemma gluedTo_injective :
   obtain ⟨ib, b : I.glueDataObj ib, rfl⟩ :=
     I.glueData.toGlueData.ι_jointly_surjective forget b
   change I.glueData.ι ia a = I.glueData.ι ib b
-  have : (I.glueDataObjι ia a).1 = (I.glueDataObjι ib b).1 := by
+  have : (I.glueDataObjι ia a).val = (I.glueDataObjι ib b).val := by
     have : (I.glueData.ι ia ≫ I.gluedTo) a = (I.glueData.ι ib ≫ I.gluedTo) b := e
     rwa [ι_gluedTo, ι_gluedTo] at this
-  obtain ⟨f, g, hfg, H⟩ := exists_basicOpen_le_affine_inter ia.2 ib.2
-    (I.glueDataObjι ia a).1
-      ⟨(I.glueDataObjι ia a).2, this ▸ (I.glueDataObjι ib b).2⟩
+  obtain ⟨f, g, hfg, H⟩ := exists_basicOpen_le_affine_inter ia.property ib.property
+    (I.glueDataObjι ia a).val
+      ⟨(I.glueDataObjι ia a).property, this ▸ (I.glueDataObjι ib b).property⟩
   have hmem (W) (hW : W = X.affineBasicOpen g) :
       b ∈ Set.range (I.glueDataObjMap (hW.trans_le (X.affineBasicOpen_le g))) := by
     subst hW
     refine (I.opensRange_glueDataObjMap g).ge ?_
-    change (I.glueDataObjι ib b).1 ∈ X.basicOpen g
+    change (I.glueDataObjι ib b).val ∈ X.basicOpen g
     rwa [← this, ← hfg]
   obtain ⟨a, rfl⟩ := (I.opensRange_glueDataObjMap f).ge H
   obtain ⟨b, rfl⟩ := hmem (X.affineBasicOpen f) (Subtype.ext hfg)
@@ -412,17 +382,11 @@ private lemma gluedTo_injective :
   obtain rfl := (I.glueDataObjι (X.affineBasicOpen f)).isEmbedding.injective this
   simp only [glueDataObjMap_ι]
 
-/--
-@isnad1 id=eq.0h3v.s8.43e3b26976a4 from=seed src=0 shape=8287de17 vocab=09f3981a
--/
 lemma range_glueDataObjι_ι_eq_support_inter (U : X.affineOpens) :
-    Set.range (I.glueDataObjι U ≫ U.1.ι) = (I.support : Set X) ∩ U :=
+    Set.range (I.glueDataObjι U ≫ U.val.ι) = (I.support : Set X) ∩ U :=
   (I.range_glueDataObjι_ι U).trans (I.coe_support_inter U).symm
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h2v.s8.c5c7724e955a from=seed src=0 shape=4d7eeb2f vocab=1af450a5
--/
 lemma range_gluedTo : Set.range I.gluedTo = I.support := by
   refine subset_antisymm (Set.range_subset_iff.mpr fun x ↦ ?_) ?_
   · obtain ⟨ix, x : I.glueDataObj ix, rfl⟩ :=
@@ -464,7 +428,7 @@ private lemma glueDataObjIso_hom_ι (U : X.affineOpens) :
 set_option backward.isDefEq.respectTransparency false in
 private lemma glueDataObjIso_hom_restrict (U : X.affineOpens) :
     (I.glueDataObjIso U).hom ≫ I.gluedTo ∣_ ↑U = I.glueDataObjι U := by
-  rw [← cancel_mono U.1.ι]; simp
+  rw [← cancel_mono U.val.ι]; simp
 
 set_option backward.isDefEq.respectTransparency.types false in
 instance : IsPreimmersion I.gluedTo := by
@@ -486,15 +450,14 @@ def gluedHomeo : I.glueData.glued ≃ₜ I.support :=
 
 /-- The subscheme associated to an ideal sheaf. -/
 noncomputable def subscheme : Scheme :=
-  I.glueData.glued.restrict
-    (f := TopCat.ofHom (toContinuousMap I.gluedHomeo.symm))
+  I.glueData.glued.restrict (f := TopCat.ofHom (.ofClass I.gluedHomeo.symm))
     I.gluedHomeo.symm.isOpenEmbedding
 
 set_option backward.isDefEq.respectTransparency false in
 /-- (Implementation) The isomorphism between the subscheme and the glued scheme. -/
 noncomputable
 def subschemeIso : I.subscheme ≅ I.glueData.glued :=
-  letI F := I.glueData.glued.ofRestrict (f := TopCat.ofHom (toContinuousMap I.gluedHomeo.symm))
+  letI F := I.glueData.glued.ofRestrict (f := TopCat.ofHom (.ofClass I.gluedHomeo.symm))
     I.gluedHomeo.symm.isOpenEmbedding
   have : Epi F.base := ConcreteCategory.epi_of_surjective _ I.gluedHomeo.symm.surjective
   letI := IsOpenImmersion.isIso F
@@ -506,13 +469,10 @@ noncomputable
 def subschemeι : I.subscheme ⟶ X :=
   (I.subschemeIso.hom ≫ I.gluedTo).copyBase Subtype.val <| by
     ext x
-    change (I.gluedHomeo (I.gluedHomeo.symm x)).1 = x.1
+    change (I.gluedHomeo (I.gluedHomeo.symm x)).val = x.val
     rw [I.gluedHomeo.apply_symm_apply]
 
-/--
-@isnad1 id=eq.0h3v.s8.57068da7706e from=seed src=0 shape=cee76853 vocab=c9c0832a
--/
-lemma subschemeι_apply (x : I.subscheme) : I.subschemeι x = x.1 := rfl
+lemma subschemeι_apply (x : I.subscheme) : I.subschemeι x = x.val := rfl
 
 private lemma subschemeι_def : I.subschemeι = I.subschemeIso.hom ≫ I.gluedTo :=
   Scheme.Hom.copyBase_eq _ _ _
@@ -526,9 +486,6 @@ instance : QuasiCompact I.subschemeι := by
   rw [subschemeι_def]
   infer_instance
 
-/--
-@isnad1 id=eq.0h2v.s8.a86ee381e4f1 from=seed src=0 shape=b774b797 vocab=09d2c174
--/
 @[simp]
 lemma range_subschemeι : Set.range I.subschemeι = I.support := by
   simp [← range_gluedTo, I.subschemeι_def, Set.range_comp]
@@ -546,45 +503,36 @@ set_option backward.isDefEq.respectTransparency false in
 noncomputable
 def subschemeCover : I.subscheme.AffineOpenCover where
   I₀ := X.affineOpens
-  X U := .of <| Γ(X, U) ⧸ I.ideal U
+  X U := ↧(Γ(X, U) ⧸ I.ideal U)
   f U := I.glueData.ι U ≫ I.subschemeIso.inv
-  idx x := (X.openCoverOfIsOpenCover _ (iSup_affineOpens_eq_top X)).idx x.1
+  idx x := (X.openCoverOfIsOpenCover _ (iSup_affineOpens_eq_top X)).idx x.val
   covers x := by
-    let U := (X.openCoverOfIsOpenCover _ (iSup_affineOpens_eq_top X)).idx x.1
-    obtain ⟨⟨y, hy : y ∈ U.1⟩, rfl : y = x.1⟩ :=
-      (X.openCoverOfIsOpenCover _ (iSup_affineOpens_eq_top X)).covers x.1
+    let U := (X.openCoverOfIsOpenCover _ (iSup_affineOpens_eq_top X)).idx x.val
+    obtain ⟨⟨y, hy : y ∈ U.val⟩, rfl : y = x.val⟩ :=
+      (X.openCoverOfIsOpenCover _ (iSup_affineOpens_eq_top X)).covers x.val
     exact (I.opensRange_glueData_ι_subschemeIso_inv U).ge hy
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h3v.s8.6a4ad892f7d2 from=seed src=0 shape=531838dc vocab=238e11c9
--/
 @[simp]
 lemma opensRange_subschemeCover_map (U : X.affineOpens) :
     (I.subschemeCover.f U).opensRange = I.subschemeι ⁻¹ᵁ U :=
   I.opensRange_glueData_ι_subschemeIso_inv U
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h3v.s6.02fe2888ed6b from=seed src=0 shape=c5f82348 vocab=dfb54d5e
--/
 @[simp]
 lemma subschemeCover_map_subschemeι (U : X.affineOpens) :
-    I.subschemeCover.f U ≫ I.subschemeι = I.glueDataObjι U ≫ U.1.ι := by
+    I.subschemeCover.f U ≫ I.subschemeι = I.glueDataObjι U ≫ U.val.ι := by
   simp [subschemeCover, subschemeι_def]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- `Γ(𝒪ₓ/I, U) ≅ 𝒪ₓ(U)/I(U)`. -/
 noncomputable
 def subschemeObjIso (U : X.affineOpens) :
-    Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U) ≅ .of (Γ(X, U) ⧸ I.ideal U) :=
+    Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U) ≅ ↧(Γ(X, U) ⧸ I.ideal U) :=
   I.subscheme.presheaf.mapIso (eqToIso (by simp)).op ≪≫
-    (I.subschemeCover.f U).appIso _ ≪≫ Scheme.ΓSpecIso (.of (Γ(X, U) ⧸ I.ideal U))
+    (I.subschemeCover.f U).appIso _ ≪≫ Scheme.ΓSpecIso ↧(Γ(X, U) ⧸ I.ideal U)
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h3v.s12.8581c4b502eb from=seed src=0 shape=3d25c206 vocab=34bc84aa
--/
 lemma subschemeι_app (U : X.affineOpens) : I.subschemeι.app U =
     CommRingCat.ofHom (Ideal.Quotient.mk (I.ideal U)) ≫
     (I.subschemeObjIso U).inv := by
@@ -598,15 +546,11 @@ lemma subschemeι_app (U : X.affineOpens) : I.subschemeι.app U =
   simp only [← this, ← Functor.map_inv, inv_eqToHom, Category.assoc, eqToHom_unop,
     ← Functor.map_comp, IsIso.Iso.inv_inv, subschemeObjIso, Iso.trans_inv, Functor.mapIso_inv,
     Iso.op_inv, eqToIso.inv, eqToHom_op, Iso.hom_inv_id_assoc, Hom.appIso_inv_naturality_assoc,
-      Functor.op_map, unop_comp, unop_inv, Quiver.Hom.unop_op,
-    Hom.app_appIso_inv_assoc, TopologicalSpace.Opens.carrier_eq_coe, TopologicalSpace.Opens.map_coe,
-    homOfLE_leOfHom]
-  convert! (Category.comp_id _).symm
+    Functor.op_map, unop_comp, unop_inv, Quiver.Hom.unop_op, Hom.app_appIso_inv_assoc,
+    TopologicalSpace.Opens.carrier_eq_coe, TopologicalSpace.Opens.map_coe]
+  convert (Category.comp_id _).symm
   exact CategoryTheory.Functor.map_id _ _
 
-/--
-@isnad1 id=surjecti.0h3v.s11.7f2a5119e3cb from=seed src=0 shape=67f8064d vocab=26d5855f
--/
 lemma subschemeι_app_surjective (U : X.affineOpens) :
     Function.Surjective (I.subschemeι.app U) := by
   rw [I.subschemeι_app U]
@@ -614,22 +558,16 @@ lemma subschemeι_app_surjective (U : X.affineOpens) :
     Ideal.Quotient.mk_surjective
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h3v.s12.675a2326306c from=seed src=0 shape=62cbc91d vocab=f4804bfd
--/
 lemma ker_subschemeι_app (U : X.affineOpens) :
     RingHom.ker (I.subschemeι.app U).hom = I.ideal U := by
   rw [subschemeι_app]
-  let e : CommRingCat.of (Γ(X, U) ⧸ I.ideal U) ≅ Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U) :=
+  let e : ↧(Γ(X, U) ⧸ I.ideal U) ≅ Γ(I.subscheme, I.subschemeι ⁻¹ᵁ U) :=
     (Scheme.ΓSpecIso _).symm ≪≫ ((I.subschemeCover.f U).appIso _).symm ≪≫
       I.subscheme.presheaf.mapIso (eqToIso (by simp)).op
   change RingHom.ker (e.commRingCatIsoToRingEquiv.toRingHom.comp
     (Ideal.Quotient.mk (I.ideal U))) = _
-  rw [RingHom.ker_equiv_comp, Ideal.mk_ker]
+  rw [RingEquiv.toRingHom_eq_coe, RingHom.ker_equiv_comp, Ideal.mk_ker]
 
-/--
-@isnad1 id=eq.0h2v.s4.299e65a17cb6 from=seed src=0 shape=32e3a566 vocab=829f63ac
--/
 @[simp]
 lemma ker_subschemeι : I.subschemeι.ker = I := by
   ext; simp [ker_subschemeι_app]
@@ -644,27 +582,18 @@ def glueDataObjHom {I J : IdealSheafData X} (h : I ≤ J) (U) :
   Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (h U)))
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.1h4v.s6.e67a881e3673 from=seed src=0 shape=d7706cc7 vocab=32898239
--/
 @[reassoc (attr := simp)]
 lemma glueDataObjHom_ι {I J : IdealSheafData X} (h : I ≤ J) (U) :
     glueDataObjHom h U ≫ I.glueDataObjι U = J.glueDataObjι U := by
   rw [glueDataObjHom, glueDataObjι, glueDataObjι, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp,
     Ideal.Quotient.factor_comp_mk]
 
-/--
-@isnad1 id=eq.0h3v.s5.b809db916f93 from=seed src=0 shape=eff01a57 vocab=6bfca04a
--/
 @[simp]
 lemma glueDataObjHom_id {I : IdealSheafData X} (U) :
     glueDataObjHom (le_refl I) U = 𝟙 _ := by
   rw [← cancel_mono (I.glueDataObjι U)]
   simp
 
-/--
-@isnad1 id=eq.2h5v.s6.7dfe963d4f74 from=seed src=0 shape=96bc7098 vocab=e9e170a6
--/
 @[reassoc (attr := simp)]
 lemma glueDataObjHom_comp {I J K : IdealSheafData X} (hIJ : I ≤ J) (hJK : J ≤ K) (U) :
     glueDataObjHom hJK U ≫ glueDataObjHom hIJ U = glueDataObjHom (hIJ.trans hJK) U := by
@@ -684,18 +613,12 @@ def inclusion {I J : IdealSheafData X} (h : I ≤ J) :
       AffineOpenCover.openCover_f, Category.assoc, subschemeCover_map_subschemeι]
     rw [← subschemeCover_map_subschemeι, pullback.condition_assoc, subschemeCover_map_subschemeι])
 
-/--
-@isnad1 id=eq.1h4v.s6.a4b737f334e1 from=seed src=0 shape=5694dd68 vocab=395d53f4
--/
 @[reassoc (attr := simp)]
 lemma subSchemeCover_map_inclusion {I J : IdealSheafData X} (h : I ≤ J) (U) :
     J.subschemeCover.f U ≫ inclusion h = glueDataObjHom h U ≫ I.subschemeCover.f U :=
   J.subschemeCover.openCover.ι_glueMorphisms _ _ _
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.1h3v.s5.33e4fe062c57 from=seed src=0 shape=7b120b31 vocab=8e43e7a0
--/
 @[reassoc (attr := simp)]
 lemma inclusion_subschemeι {I J : IdealSheafData X} (h : I ≤ J) :
     inclusion h ≫ I.subschemeι = J.subschemeι :=
@@ -703,24 +626,17 @@ lemma inclusion_subschemeι {I J : IdealSheafData X} (h : I ≤ J) :
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h2v.s5.175f89a4d5ad from=seed src=0 shape=dac8bebf vocab=78299cc4
--/
 @[simp, reassoc]
 lemma inclusion_id (I : IdealSheafData X) :
     inclusion le_rfl = 𝟙 I.subscheme :=
   I.subschemeCover.openCover.hom_ext _ _ fun _ ↦ by simp
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.2h4v.s6.a3e5e12b6d92 from=seed src=0 shape=83338da3 vocab=aa9de29d
--/
 @[reassoc (attr := simp)]
 lemma inclusion_comp {I J K : IdealSheafData X} (h₁ : I ≤ J) (h₂ : J ≤ K) :
     inclusion h₂ ≫ inclusion h₁ = inclusion (h₁.trans h₂) :=
   K.subschemeCover.openCover.hom_ext _ _ fun _ ↦ by simp
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The functor taking an ideal sheaf to its associated subscheme. -/
 @[simps]
 noncomputable
@@ -743,18 +659,15 @@ abbrev Hom.image : Scheme.{u} := f.ker.subscheme
 abbrev Hom.imageι : f.image ⟶ Y := f.ker.subschemeι
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=le.0h4v.s15.ad65369bf46d from=seed src=0 shape=e232a1b1 vocab=b13d849b
--/
 lemma ideal_ker_le_ker_ΓSpecIso_inv_comp :
     f.ker.ideal U ≤ RingHom.ker ((ΓSpecIso Γ(Y, ↑U)).inv ≫
-      (pullback.snd f U.1.ι ≫ U.1.toSpecΓ).appTop).hom := by
-  let e : Γ(X, f ⁻¹ᵁ ↑U) ≅ Γ(Limits.pullback (C := Scheme) f U.1.ι, ⊤) :=
+      (pullback.snd f U.val.ι ≫ U.val.toSpecΓ).appTop).hom := by
+  let e : Γ(X, f ⁻¹ᵁ ↑U) ≅ Γ(Limits.pullback (C := Scheme) f U.val.ι, ⊤) :=
     X.presheaf.mapIso (eqToIso (by simp [Scheme.Hom.opensRange_pullbackFst])).op
-      ≪≫ (Limits.pullback.fst (C := Scheme) f U.1.ι).appIso ⊤
+      ≪≫ (Limits.pullback.fst (C := Scheme) f U.val.ι).appIso ⊤
   have he : f.app U ≫ e.hom =
-      (ΓSpecIso Γ(Y, ↑U)).inv ≫ (pullback.snd f U.1.ι ≫ U.1.toSpecΓ).appTop := by
-    rw [← (Iso.inv_comp_eq _).mpr U.2.isoSpec_inv_appTop, Category.assoc, Iso.eq_inv_comp]
+      (ΓSpecIso Γ(Y, ↑U)).inv ≫ (pullback.snd f U.val.ι ≫ U.val.toSpecΓ).appTop := by
+    rw [← (Iso.inv_comp_eq _).mpr U.property.isoSpec_inv_appTop, Category.assoc, Iso.eq_inv_comp]
     simp only [Opens.topIso_hom, eqToHom_op, Hom.app_eq_appLE, Iso.trans_hom, Functor.mapIso_hom,
       Iso.op_hom, eqToIso.hom, Hom.appIso_hom, Hom.appLE_map, Hom.map_appLE, Hom.appLE_comp_appLE,
       Opens.map_top, e, pullback.condition, IsAffineOpen.toSpecΓ_isoSpec_inv, Category.assoc]
@@ -770,7 +683,7 @@ set_option backward.isDefEq.respectTransparency false in
 noncomputable
 def Hom.toImageAux : X ⟶ f.image :=
   Cover.glueMorphisms ((Y.openCoverOfIsOpenCover _ (iSup_affineOpens_eq_top Y)).pullback₁ f)
-    (fun U ↦ (pullback.snd f U.1.ι ≫ U.1.toSpecΓ).liftQuotient _
+    (fun U ↦ (pullback.snd f U.val.ι ≫ U.val.toSpecΓ).liftQuotient _
       (by exact ideal_ker_le_ker_ΓSpecIso_inv_comp f U) ≫ f.ker.subschemeCover.f U) (by
     intro U V
     rw [← cancel_mono f.imageι]
@@ -779,9 +692,6 @@ def Hom.toImageAux : X ⟶ f.image :=
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h3v.s5.a6f76e574e80 from=seed src=0 shape=587e4121 vocab=6b107207
--/
 lemma Hom.toImageAux_spec :
     f.toImageAux ≫ f.imageι = f := by
   apply Cover.hom_ext ((Y.openCoverOfIsOpenCover _ (iSup_affineOpens_eq_top Y)).pullback₁ f)
@@ -795,9 +705,6 @@ def Hom.toImage : X ⟶ f.image :=
   f.toImageAux.copyBase (fun x ↦ ⟨f x, f.range_subset_ker_support ⟨x, rfl⟩⟩)
     (funext fun x ↦ Subtype.ext congr($f.toImageAux_spec x))
 
-/--
-@isnad1 id=eq.0h3v.s5.0c1f8424d1ed from=seed src=0 shape=587e4121 vocab=e83f3a8f
--/
 @[reassoc (attr := simp)]
 lemma Hom.toImage_imageι :
     f.toImage ≫ f.imageι = f := by
@@ -819,20 +726,14 @@ instance : IsIso (IdealSheafData.subschemeι ⊥ : _ ⟶ X) :=
   ⟨Scheme.Hom.toImage (𝟙 X) ≫ IdealSheafData.inclusion bot_le,
     by simp [← cancel_mono (IdealSheafData.subschemeι _)], by simp⟩
 
-/--
-@isnad1 id=iff.0h2v.s5.7e8f36fca691 from=seed src=0 shape=61206eed vocab=d79755cb
--/
 lemma isIso_subschemeι_iff_eq_bot (I : X.IdealSheafData) : IsIso I.subschemeι ↔ I = ⊥ :=
   ⟨fun h ↦ by simp [← I.ker_subschemeι], fun h ↦ h ▸ inferInstance⟩
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h4v.s13.c3c3b2e66a6e from=seed src=0 shape=401f12b3 vocab=65218186
--/
 lemma Hom.toImage_app :
     f.toImage.app (f.imageι ⁻¹ᵁ U) =
       (f.ker.subschemeObjIso U).hom ≫ CommRingCat.ofHom
-        (Ideal.Quotient.lift _ (f.app U.1).hom (IdealSheafData.ideal_ofIdeals_le _ _)) := by
+        (Ideal.Quotient.lift _ (f.app U.val).hom (IdealSheafData.ideal_ofIdeals_le _ _)) := by
   have := ConcreteCategory.epi_of_surjective _ (f.ker.subschemeι_app_surjective U)
   rw [← cancel_epi (f.ker.subschemeι.app U), ← Scheme.Hom.comp_app,
     Scheme.Hom.congr_app f.toImage_imageι, f.ker.subschemeι_app,
@@ -844,18 +745,12 @@ lemma Hom.toImage_app :
   exact (Category.comp_id _).symm
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=injectiv.0h4v.s12.4bd54422ee94 from=seed src=0 shape=66cc2194 vocab=daf6065b
--/
 lemma Hom.toImage_app_injective [QuasiCompact f] :
     Function.Injective (f.toImage.app (f.imageι ⁻¹ᵁ U)) := by
   simp only [f.toImage_app U, CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.coe_comp]
   exact (RingHom.lift_injective_of_ker_le_ideal _ _ (by simp)).comp
     (f.ker.subschemeObjIso U).commRingCatIsoToRingEquiv.injective
 
-/--
-@isnad1 id=injectiv.0h4v.s10.ac2b126129a3 from=seed src=0 shape=78da0ce5 vocab=3bd90632
--/
 lemma Hom.stalkFunctor_toImage_injective [QuasiCompact f] (x) :
     Function.Injective ((TopCat.Presheaf.stalkFunctor _ x).map f.toImage.c) := by
   apply TopCat.Presheaf.stalkFunctor_map_injective_of_isBasis
@@ -874,8 +769,6 @@ def kerAdjunction (Y : Scheme.{u}) : (subschemeFunctor Y).rightOp ⊣ Y.kerFunct
   counit.naturality _ _ _ := Quiver.Hom.unop_inj (by ext1; simp [← cancel_mono (subschemeι _)])
   left_triangle_components I := Quiver.Hom.unop_inj (by ext1; simp [← cancel_mono (subschemeι _)])
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 instance : (IdealSheafData.subschemeFunctor Y).Full :=
   have : IsIso Y.kerAdjunction.rightOp.counit := by
     simp [NatTrans.isIso_iff_isIso_app, CategoryTheory.instIsIsoEqToHom]

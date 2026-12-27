@@ -2,7 +2,7 @@
 Copyright (c) 2022 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,7 +25,6 @@ We also deduce the dual statement by invoking the original statement in `Cᵒᵖ
 
 @[expose] public section
 
-
 universe w v u
 
 noncomputable section
@@ -46,7 +45,7 @@ variable [HasFiniteCoproducts C]
 def liftToFinsetObj (F : Discrete α ⥤ C) : Finset (Discrete α) ⥤ C where
   obj s := ∐ fun x : s => F.obj x
   map {_ Y} h := Sigma.desc fun y =>
-    Sigma.ι (fun (x : { x // x ∈ Y }) => F.obj x) ⟨y, h.down.down y.2⟩
+    Sigma.ι (fun (x : { x // x ∈ Y }) => F.obj x) ⟨y, h.down.down y.property⟩
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
@@ -111,7 +110,7 @@ def isColimitFiniteSubproductsCocone (f : α → C) [HasColimitsOfShape (Finset 
     convert!
       IsColimit.comp_coconePointUniqueUpToIso_hom
         (liftToFinsetColimitCocone (Discrete.functor f)).isColimit (colimit.isColimit _) j
-    · simp [← colimit.w (liftToFinsetObj _) (homOfLE (x := {j.1}) (y := S) (by simp))]
+    · simp [← colimit.w (liftToFinsetObj _) (homOfLE (x := {j.val}) (y := S) (by simp))]
     · simp))
 
 end CoproductsFromFiniteFiltered
@@ -119,7 +118,7 @@ end CoproductsFromFiniteFiltered
 open CoproductsFromFiniteFiltered
 
 theorem hasCoproducts_of_finite_and_filtered [HasFiniteCoproducts C]
-    [HasFilteredColimitsOfSize.{w, w} C] : HasCoproducts.{w} C := fun α => by
+    [HasFilteredColimitsOfSize.{w, w} C] : HasCoproducts.{w} C := .mk fun α => by
   exact ⟨fun F => HasColimit.mk (liftToFinsetColimitCocone F)⟩
 
 theorem has_colimits_of_finite_and_filtered [HasFiniteColimits C]
@@ -190,8 +189,7 @@ variable [HasFiniteProducts C]
 def liftToFinsetObj (F : Discrete α ⥤ C) : (Finset (Discrete α))ᵒᵖ ⥤ C where
   obj s := ∏ᶜ (fun x : s.unop => F.obj x)
   map {Y _} h := Pi.lift fun y =>
-    Pi.π (fun (x : { x // x ∈ Y.unop }) => F.obj x) ⟨y, h.unop.down.down y.2⟩
-
+    Pi.π (fun (x : { x // x ∈ Y.unop }) => F.obj x) ⟨y, h.unop.down.down y.property⟩
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
@@ -245,7 +243,7 @@ def isLimitFiniteSubproductsCone (f : α → C) [HasLimitsOfShape (Finset (Discr
       limit.conePointUniqueUpToIso_hom_comp, liftToFinsetLimitCone_cone_pt, Discrete.mk_as,
       liftToFinsetLimitCone_cone_π_app]
     simp [← limit.w (liftToFinsetObj _)
-      (Quiver.Hom.op (homOfLE (x := {j.1}) (y := S.unop) (by simp)))]))
+      (Quiver.Hom.op (homOfLE (x := {j.val}) (y := S.unop) (by simp)))]))
 
 variable (C) (α)
 
@@ -257,7 +255,6 @@ def liftToFinset : (Discrete α ⥤ C) ⥤ ((Finset (Discrete α))ᵒᵖ ⥤ C) 
   obj := liftToFinsetObj
   map := fun β => { app := fun _ => Pi.map (fun x => β.app x.val) }
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- The `liftToFinset` functor, precomposed with forming a colimit, is a coproduct on the original
 functor. -/

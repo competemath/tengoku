@@ -2,7 +2,7 @@
 Copyright (c) 2025 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve, Elan Roth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -37,9 +37,9 @@ and is closed under pairing, composition, primitive recursion, and μ-recursion.
 
 ## References
 
-* [Piergiorgio Odifreddi,
-  *Classical Recursion Theory: The Theory of Functions and Sets of Natural
-  Numbers*][odifreddi1989]
+* {cite "odifreddi1989"}[Piergiorgio Odifreddi,
+  _Classical Recursion Theory: The Theory of Functions and Sets of Natural
+  Numbers_]
 
 ## Tags
 
@@ -120,7 +120,7 @@ theorem of_eq_tot {g : ℕ → ℕ} {O} (hf : Nat.RecursiveIn O f)
 theorem subst {O O'} {f : ℕ →. ℕ} (hf : Nat.RecursiveIn O f)
     (hO : ∀ g, g ∈ O → Nat.RecursiveIn O' g) : Nat.RecursiveIn O' f := by
   induction hf with
-  | zero | succ | left | right => constructor
+  | zero | succ | left | right => constructor!
   | oracle g hg => exact hO g hg
   | pair _ _ ihf ihg => exact .pair ihf ihg
   | comp _ _ ihf ihg => exact .comp ihf ihg
@@ -145,7 +145,7 @@ end Nat.RecursiveIn
 lemma Nat.Partrec.recursiveIn {f : ℕ →. ℕ} {O} (pF : Nat.Partrec f) :
     Nat.RecursiveIn O f := by
   induction pF with
-  | zero | succ | left | right => constructor
+  | zero | succ | left | right => constructor!
   | pair _ _ ih₁ ih₂ => exact .pair ih₁ ih₂
   | comp _ _ ih₁ ih₂ => exact .comp ih₁ ih₂
   | prec _ _ ih₁ ih₂ => exact .prec ih₁ ih₂

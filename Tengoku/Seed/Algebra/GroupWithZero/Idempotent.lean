@@ -2,7 +2,7 @@
 Copyright (c) 2022 Christopher Hoskin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christopher Hoskin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -38,6 +38,8 @@ variable {G₀ : Type*} [MonoidWithZero G₀] [IsLeftCancelMulZero G₀]
 lemma iff_eq_zero_or_one {p : G₀} : IsIdempotentElem p ↔ p = 0 ∨ p = 1 where
   mp h := or_iff_not_imp_left.mpr fun hp ↦ mul_left_cancel₀ hp (h.trans (mul_one p).symm)
   mpr h := h.elim (fun hp => hp.symm ▸ zero) fun hp => hp.symm ▸ one
+
+alias ⟨eq_zero_or_one, _⟩ := iff_eq_zero_or_one
 
 end CancelMonoidWithZero
 end IsIdempotentElem

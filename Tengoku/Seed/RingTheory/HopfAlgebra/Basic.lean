@@ -2,11 +2,11 @@
 Copyright (c) 2024 Ali Ramsey. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ali Ramsey
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Bialgebra.Basic
+public import Tengoku.Seed.RingTheory.Bialgebra.Equiv
 public import Tengoku.Seed.RingTheory.Coalgebra.Convolution
 
 /-!
@@ -23,6 +23,7 @@ In this file we define `HopfAlgebra`, and provide instances for:
 * `HopfAlgebra.ofConvInverse` : construct a Hopf algebra from a two-sided convolution inverse
   of the identity.
 * `HopfAlgebra.ofAlgHom` : the same for commutative `A`, with `AlgHom` hypotheses.
+* `BialgEquiv.hopfAlgebra` : transfer a Hopf algebra structure along a bialgebra isomorphism.
 
 ## Main results
 
@@ -32,7 +33,6 @@ In this file we define `HopfAlgebra`, and provide instances for:
 ## TODO
 
 * If `A` is commutative then `antipode` is an algebra homomorphism.
-
 * If `A` is commutative then `antipode` is necessarily a bijection and its square is
   the identity.
 
@@ -41,11 +41,8 @@ so we could deduce the facts here from an equivalence `HopfAlgCat R ≌ Hopf (Mo
 
 ## References
 
-* <https://en.wikipedia.org/wiki/Hopf_algebra>
-
-* [C. Kassel, *Quantum Groups* (§III.3)][Kassel1995]
-
-
+* {url}`https://en.wikipedia.org/wiki/Hopf_algebra`
+* {cite "Kassel1995"}[C. Kassel, _Quantum Groups_] (§III.3)
 -/
 
 public section
@@ -83,13 +80,13 @@ variable {R : Type u} {A : Type v} {ι : Type*} [CommSemiring R] [Semiring A] [H
 theorem mul_antipode_rTensor_comul_apply (a : A) :
     LinearMap.mul' R A ((antipode R).rTensor A (Coalgebra.comul a)) =
     algebraMap R A (Coalgebra.counit a) :=
-  LinearMap.congr_fun mul_antipode_rTensor_comul a
+  congr($mul_antipode_rTensor_comul a)
 
 @[simp]
 theorem mul_antipode_lTensor_comul_apply (a : A) :
     LinearMap.mul' R A ((antipode R).lTensor A (Coalgebra.comul a)) =
     algebraMap R A (Coalgebra.counit a) :=
-  LinearMap.congr_fun mul_antipode_lTensor_comul a
+  congr($mul_antipode_lTensor_comul a)
 
 @[simp]
 theorem antipode_one :
@@ -130,6 +127,29 @@ lemma sum_mul_antipode_eq_smul (repr : Repr R a ι) :
 
 end HopfAlgebra
 
+namespace BialgEquiv
+variable {R A B : Type*} [CommSemiring R] [Semiring A] [Semiring B] [Bialgebra R A]
+  [HopfAlgebra R B]
+
+open Coalgebra HopfAlgebra
+
+/-- Transfer a Hopf algebra structure along an isomorphism of bialgebras. -/
+@[instance_reducible]
+def hopfAlgebra (e : A ≃ₐc[R] B) : HopfAlgebra R A where
+  antipode := (e.symm : B ≃ₗ[R] A).toLinearMap ∘ₗ antipode R ∘ₗ (e : A ≃ₗ[R] B).toLinearMap
+  mul_antipode_rTensor_comul := by
+    ext a
+    refine EquivLike.injective e ?_
+    simpa [← (ℛ R a).eq, AlgHomClass.commutes] using
+      sum_antipode_mul_eq_algebraMap_counit <| (ℛ R a).induced e.toCoalgHom
+  mul_antipode_lTensor_comul := by
+    ext a
+    refine EquivLike.injective e ?_
+    simpa [← (ℛ R a).eq, AlgHomClass.commutes] using
+      sum_mul_antipode_eq_algebraMap_counit <| (ℛ R a).induced e.toCoalgHom
+
+end BialgEquiv
+
 namespace CommSemiring
 
 variable (R : Type u) [CommSemiring R]
@@ -154,7 +174,7 @@ variable {R A : Type*}
 open Coalgebra WithConv LinearMap
 
 /-- Upgrade a bialgebra to a Hopf algebra by specifying a convolution inverse of the identity. -/
-noncomputable abbrev ofConvInverse [CommSemiring R] [Semiring A] [Bialgebra R A]
+abbrev ofConvInverse [CommSemiring R] [Semiring A] [Bialgebra R A]
     (antipode : A →ₗ[R] A)
     (antipode_convMul_id : toConv antipode * toConv LinearMap.id = 1)
     (id_convMul_antipode : toConv LinearMap.id * toConv antipode = 1) :
@@ -165,7 +185,7 @@ noncomputable abbrev ofConvInverse [CommSemiring R] [Semiring A] [Bialgebra R A]
 
 /-- Upgrade a commutative bialgebra to a Hopf algebra by specifying the antipode `A →ₐ[R] A`
 with appropriate conditions. -/
-noncomputable abbrev ofAlgHom [CommSemiring R] [CommSemiring A] [Bialgebra R A]
+abbrev ofAlgHom [CommSemiring R] [CommSemiring A] [Bialgebra R A]
     (antipode : A →ₐ[R] A)
     (mul_antipode_rTensor_comul :
       ((Algebra.TensorProduct.lift antipode (.id R A) fun _ ↦ Commute.all _).comp

@@ -1,5 +1,5 @@
 /-
-Changed for Tengoku: copied from Aesop (leanprover-community/aesop at 18889deb9e83); import paths rewritten.
+Changed for Tengoku: copied from Aesop (leanprover-community/aesop at f87ccd51e281); import paths rewritten.
 -/
 module
 

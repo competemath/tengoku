@@ -2,7 +2,7 @@
 Copyright (c) 2024 Jiedong Jiang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiedong Jiang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,6 +18,14 @@ in earlier file `Mathlib/Topology/Algebra/Field.lean` as the subspace topology.
 -/
 
 public section
+
+/-- A subfield of a topological field is dense if and only if its topological closure is the entire
+field. -/
+theorem Subfield.dense_iff_topologicalClosure_eq_top {α : Type*} [Field α] [TopologicalSpace α]
+    [IsTopologicalDivisionRing α] {s : Subfield α} :
+    Dense (s : Set α) ↔ s.topologicalClosure = ⊤ := by
+  rw [← SetLike.coe_set_eq, dense_iff_closure_eq]
+  simp
 
 variable {K L : Type*} [Field K] [Field L] [Algebra K L]
     [TopologicalSpace L] [IsTopologicalRing L]

@@ -2,21 +2,21 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiedong Jiang, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.Grp.AB
 public import Tengoku.Seed.Algebra.Category.Grp.Ulift
 public import Tengoku.Seed.AlgebraicGeometry.Sites.ConstantSheaf
 public import Tengoku.Seed.AlgebraicGeometry.Sites.Proetale
-public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import Tengoku.Seed.CategoryTheory.Sites.SheafCohomology.Basic
 public import Tengoku.Seed.NumberTheory.Padics.PadicIntegers
 
-/-!
+import Tengoku.Seed.Algebra.Category.Grp.AB
+import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 
+/-!
 # `ℓ`-adic cohomology of a scheme
 
 Let `X` be a scheme and `ℓ` be a prime number. In this file we define the sheaf
@@ -25,10 +25,10 @@ Its cohomology groups are the `ℓ`-adic cohomology groups of `X`.
 
 ## Main declarations
 
-- `AlgebraicGeometry.Scheme.ellAdicSheaf`: The sheaf `U ↦ C(U, ℤ_[ℓ])`.
-- `AlgebraicGeometry.Scheme.EllAdicCohomology`: The pro-étale cohomology groups `Hⁱ(X, ℤ_[ℓ])`.
+* `AlgebraicGeometry.Scheme.ellAdicSheaf`: The sheaf `U ↦ C(U, ℤ_[ℓ])`.
+* `AlgebraicGeometry.Scheme.EllAdicCohomology`: The pro-étale cohomology groups `Hⁱ(X, ℤ_[ℓ])`.
 
-## Notes
+## Implementation notes
 
 The `ℓ`-adic cohomology groups of `X : Scheme.{u}` are in `Type (u + 1)`, because
 the pro-étale site of `X` has no essentially small subcategory with the same category of sheaves.
@@ -37,8 +37,7 @@ definition using étale cohomology. This will show that the groups defined here 
 
 ## References
 
-- [Bhatt, Bhargav and Scholze, Peter, The pro-étale topology for schemes][proetale2015]
-
+- {cite "proetale2015"}[Bhatt, Bhargav and Scholze, Peter, The pro-étale topology for schemes]
 -/
 
 @[expose] public section
@@ -59,7 +58,7 @@ instance : IsGrothendieckAbelian.{u + 1} (Sheaf (ProEt.topology X) Ab.{u + 1}) :
 /--
 The sheaf of continuous maps `U ↦ C(U, ℤ_[ℓ])` on the pro-étale site. This the coefficient
 sheaf for `ℓ`-adic cohomology.
-[Definition 6.8.1.][proetale2015]
+{cite "proetale2015"}[Definition 6.8.1.]
 -/
 noncomputable def ellAdicSheaf (ℓ : ℕ) [Fact ℓ.Prime] :
     Sheaf (ProEt.topology X) Ab.{u} :=
@@ -69,9 +68,6 @@ noncomputable def ellAdicSheaf (ℓ : ℕ) [Fact ℓ.Prime] :
 
 variable (ℓ : ℕ) [Fact ℓ.Prime]
 
-/--
-@isnad1 id=iszero.0h2v.s6.58497698b657 from=seed src=0 shape=d48accfa vocab=72113d0a
--/
 lemma isZero_ellAdicSheaf_of_isEmpty [IsEmpty X] : IsZero (X.ellAdicSheaf ℓ) :=
   (Sheaf.isTerminalOfEqTop (ProEt.topology_eq_top_of_isEmpty _) _).isZero
 

@@ -2,13 +2,13 @@
 Copyright (c) 2021 Devon Tuma. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Devon Tuma
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Jacobson.Ring
 public import Tengoku.Seed.FieldTheory.IsAlgClosed.Basic
-public import Tengoku.Seed.RingTheory.Spectrum.Prime.Basic
+
+import Tengoku.Seed.RingTheory.Jacobson.Ring
 
 /-!
 # Nullstellensatz
@@ -51,7 +51,7 @@ theorem zeroLocus_anti_mono {I J : Ideal (MvPolynomial σ k)} (h : I ≤ J) :
 
 @[simp]
 theorem zeroLocus_bot : zeroLocus K (⊥ : Ideal (MvPolynomial σ k)) = ⊤ :=
-  eq_top_iff.2 fun x _ _ hp => Trans.trans (congr_arg (aeval x) (mem_bot.1 hp)) (eval x).map_zero
+  eq_top_iff.2 fun x _ _ hp => Trans.trans congr(aeval x $(mem_bot.1 hp)) (eval x).map_zero
 
 @[simp]
 theorem zeroLocus_top : zeroLocus K (⊤ : Ideal (MvPolynomial σ k)) = ⊥ :=
@@ -104,11 +104,11 @@ theorem mem_vanishingIdeal_singleton_iff (x : σ → K) (p : MvPolynomial σ k) 
   ⟨fun h => h x rfl, fun hpx _ hy => hy.symm ▸ hpx⟩
 
 instance {x : σ → K} : (vanishingIdeal k {x} : Ideal (MvPolynomial σ k)).IsPrime := by
-  convert! RingHom.ker_isPrime (aeval (R := k) x)
+  convert RingHom.ker_isPrime (RingHomClass.toRingHom <| aeval (R := k) x)
   ext; simp
 
 instance {x : σ → K} : (vanishingIdeal K {x} : Ideal (MvPolynomial σ K)).IsMaximal := by
-  convert! RingHom.ker_isMaximal_of_surjective (aeval (R := K) x) ?_
+  convert! RingHom.ker_isMaximal_of_surjective (RingHomClass.toRingHom <| aeval (R := K) x) ?_
   · ext; simp
   · intro z; use C z; simp
 

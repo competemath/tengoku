@@ -2,14 +2,15 @@
 Copyright (c) 2023 Alex Keizer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alex Keizer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Vector.Basic
 public import Tengoku.Seed.Data.Vector.Snoc
 
 /-!
+# Normalization lemmas for `map` and `mapAccumr` on vectors
+
   This file establishes a set of normalization lemmas for `map`/`mapAccumr` operations on vectors
 -/
 
@@ -348,7 +349,7 @@ section UnusedInput
 variable {xs : Vector α n} {ys : Vector β n}
 
 /--
-If `f` returns the same output and next state for every value of it's first argument, then
+If `f` returns the same output and next state for every value of its first argument, then
 `xs : Vector` is ignored, and we can rewrite `mapAccumr₂` into `map`.
 -/
 @[simp]
@@ -360,7 +361,7 @@ theorem mapAccumr₂_unused_input_left (f : α → β → σ → σ × γ) (f' :
   | snoc xs ys x y ih => simp [h x y s, ih]
 
 /--
-If `f` returns the same output and next state for every value of it's second argument, then
+If `f` returns the same output and next state for every value of its second argument, then
 `ys : Vector` is ignored, and we can rewrite `mapAccumr₂` into `map`.
 -/
 @[simp]

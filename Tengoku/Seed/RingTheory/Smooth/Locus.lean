@@ -2,13 +2,12 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.Etale.Kaehler
 public import Tengoku.Seed.RingTheory.Spectrum.Prime.FreeLocus
-public import Tengoku.Seed.RingTheory.Support
 
 /-!
 # Smooth locus of an algebra
@@ -17,12 +16,13 @@ Most results in this file are proved for algebras of finite presentations.
 Some of them are true for arbitrary algebras but the proof is substantially harder.
 
 ## Main results
-- `Algebra.smoothLocus` : The set of primes that are smooth over the base.
-- `Algebra.basicOpen_subset_smoothLocus_iff` :
+
+* `Algebra.smoothLocus` : The set of primes that are smooth over the base.
+* `Algebra.basicOpen_subset_smoothLocus_iff` :
   `D(f)` is contained in the smooth locus if and only if `A_f` is smooth over `R`.
-- `Algebra.smoothLocus_eq_univ_iff` :
+* `Algebra.smoothLocus_eq_univ_iff` :
   The smooth locus is the whole spectrum if and only if `A` is smooth over `R`.
-- `Algebra.isOpen_smoothLocus` : The smooth locus is open.
+* `Algebra.isOpen_smoothLocus` : The smooth locus is open.
 -/
 
 @[expose] public section
@@ -96,7 +96,7 @@ lemma basicOpen_subset_smoothLocus_iff_smooth [FinitePresentation R A] {f : A} :
       Algebra.Smooth R (Localization.Away f) := by
   have : FinitePresentation A (Localization.Away f) := IsLocalization.Away.finitePresentation f
   rw [basicOpen_subset_smoothLocus_iff]
-  exact ⟨fun H ↦ ⟨H, .trans _ A _⟩, fun H ↦ H.1⟩
+  exact ⟨fun H ↦ ⟨H, .trans _ A _⟩, fun H ↦ H.formallySmooth⟩
 
 lemma smoothLocus_eq_univ_iff [FinitePresentation R A] :
     smoothLocus R A = Set.univ ↔ Algebra.FormallySmooth R A := by

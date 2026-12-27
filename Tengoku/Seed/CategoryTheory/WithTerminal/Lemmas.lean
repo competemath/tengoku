@@ -2,7 +2,7 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,13 +17,12 @@ These lemmas and instances need more imports.
 
 public section
 
-namespace CategoryTheory
+namespace CategoryTheory.WithTerminal
 
 variable {C : Type*} [Category* C]
 
-namespace WithTerminal
-
 open IsCofiltered in
+@[to_dual]
 instance [IsCofilteredOrEmpty C] : IsCofiltered (WithTerminal C) where
   cone_objs x y :=
     match x, y with
@@ -36,14 +35,4 @@ instance [IsCofilteredOrEmpty C] : IsCofiltered (WithTerminal C) where
     | x, star => ⟨x, 𝟙 _, Subsingleton.elim _ _⟩
     | of _, of _ => ⟨.of <| eq f g, eqHom _ _, eq_condition _ _⟩
 
-end WithTerminal
-
-namespace WithInitial
-
-instance [IsFilteredOrEmpty C] : IsFiltered (WithInitial C) :=
-  have := IsCofiltered.of_equivalence (opEquiv C).symm
-  isFiltered_of_isCofiltered_op _
-
-end WithInitial
-
-end CategoryTheory
+end CategoryTheory.WithTerminal

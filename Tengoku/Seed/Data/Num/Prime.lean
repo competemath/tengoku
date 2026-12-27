@@ -2,14 +2,12 @@
 Copyright (c) 2020 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Nat.Prime.Defs
 public import Tengoku.Seed.Data.Num.ZNum
-public import Tengoku.Seed.Tactic.NormNum.Inv
-public import Tengoku.Seed.Tactic.NormNum.Pow
 
 /-!
 # Primality for binary natural numbers
@@ -28,7 +26,6 @@ Nevertheless, sometimes proof by computational reflection requires natural numbe
 -/
 
 @[expose] public section
-
 
 namespace PosNum
 
@@ -53,7 +50,7 @@ theorem minFacAux_to_nat {fuel : ℕ} {n k : PosNum} (h : Nat.sqrt n < fuel + k.
     simp_rw [← mul_to_nat]
     simp only [cast_lt, dvd_to_nat]
     split_ifs <;> try rfl
-    rw [ih] <;> [congr; convert! Nat.lt_succ_of_lt h using 1] <;>
+    rw [ih] <;> [congr; convert Nat.lt_succ_of_lt h using 1] <;>
       simp only [cast_bit1, cast_succ, Nat.succ_eq_add_one, add_assoc,
         add_left_comm, ← one_add_one_eq_two]
 

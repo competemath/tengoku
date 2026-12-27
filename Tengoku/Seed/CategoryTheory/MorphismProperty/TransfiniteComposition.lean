@@ -2,15 +2,16 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Connected
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Preorder.TransfiniteCompositionOfShape
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.Limits
 public import Tengoku.Seed.Order.Interval.Set.SuccOrder
-public import Tengoku.Seed.Order.Shrink
+
+import Tengoku.Seed.Order.Shrink
+
 /-!
 # Classes of morphisms that are stable under transfinite composition
 
@@ -27,7 +28,6 @@ In particular, if `J := ℕ`, we define `W.IsStableUnderInfiniteComposition`,
 Finally, we introduce the class `W.IsStableUnderTransfiniteComposition`
 which says that `W.IsStableUnderTransfiniteCompositionOfShape J`
 holds for any well-ordered type `J` in a certain universe `w`.
-
 -/
 
 @[expose] public section
@@ -90,7 +90,7 @@ def ofOrderIso {J' : Type w'} [LinearOrder J'] [OrderBot J']
     have eq : Arrow.mk (homOfLE (e.monotone (Order.le_succ j))) =
       Arrow.mk (homOfLE (Order.le_succ (e j))) :=
         Arrow.ext rfl (e.map_succ j) rfl
-    replace eq := congr_arg h.F.mapArrow.obj eq
+    replace eq := congr(h.F.mapArrow.obj $eq)
     convert! this using 1
 
 /-- If `f` is a transfinite composition of shape `J` of morphisms
@@ -111,15 +111,15 @@ noncomputable def iic (j : J) :
     W.TransfiniteCompositionOfShape (Set.Iic j) (h.F.map (homOfLE bot_le : ⊥ ⟶ j)) where
   __ := h.toTransfiniteCompositionOfShape.iic j
   map_mem i hi := by
-    have := h.map_mem i.1 (by
+    have := h.map_mem i.val (by
       rw [not_isMax_iff] at hi ⊢
       obtain ⟨i', hi'⟩ := hi
-      exact ⟨j, lt_of_lt_of_le hi' i'.2⟩)
+      exact ⟨j, lt_of_lt_of_le hi' i'.property⟩)
     rw [← W.arrow_mk_mem_toSet_iff] at this ⊢
-    have eq : Arrow.mk ((Subtype.mono_coe _).functor.map (homOfLE (Order.le_succ i))) =
-      Arrow.mk (homOfLE (Order.le_succ i.1)) :=
+    have eq : Arrow.mk ((Subtype.val_monotone _).functor.map (homOfLE (Order.le_succ i))) =
+      Arrow.mk (homOfLE (Order.le_succ i.val)) :=
         Arrow.ext rfl (Set.Iic.coe_succ_of_not_isMax hi) rfl
-    replace eq := congr_arg h.F.mapArrow.obj eq
+    replace eq := congr(h.F.mapArrow.obj $eq)
     convert! this using 1
 
 /-- A transfinite composition of shape `J` of morphisms in `W` induces a transfinite
@@ -128,12 +128,12 @@ noncomputable def ici (j : J) :
     W.TransfiniteCompositionOfShape (Set.Ici j) (h.incl.app j) where
   __ := h.toTransfiniteCompositionOfShape.ici j
   map_mem i hi := by
-    have := h.map_mem i.1 (Set.not_isMax_coe _ hi)
+    have := h.map_mem i.val (Set.not_isMax_coe _ hi)
     rw [← W.arrow_mk_mem_toSet_iff] at this ⊢
-    have eq : Arrow.mk ((Subtype.mono_coe _).functor.map (homOfLE (Order.le_succ i))) =
-      Arrow.mk (homOfLE (Order.le_succ i.1)) :=
-        Arrow.ext rfl (coe_succ_of_mem (i.2.trans (Order.le_succ _))) rfl
-    replace eq := congr_arg h.F.mapArrow.obj eq
+    have eq : Arrow.mk ((Subtype.val_monotone _).functor.map (homOfLE (Order.le_succ i))) =
+      Arrow.mk (homOfLE (Order.le_succ i.val)) :=
+        Arrow.ext rfl (coe_succ_of_mem (i.property.trans (Order.le_succ _))) rfl
+    replace eq := congr(h.F.mapArrow.obj $eq)
     convert! this using 1
 
 end
@@ -153,7 +153,7 @@ def ofComposableArrows {n : ℕ} (F : ComposableArrows C n)
       have eq : Arrow.mk (homOfLE (Order.le_succ j.castSucc)) =
         Arrow.mk (homOfLE j.castSucc_le_succ) :=
           Arrow.ext rfl j.orderSucc_castSucc rfl
-      replace eq := congr_arg F.mapArrow.obj eq
+      replace eq := congr(F.mapArrow.obj $eq)
       convert! hF using 1
     · rw [isMax_iff_eq_top] at hj
       exact (hj rfl).elim
@@ -262,7 +262,7 @@ lemma mem_map_bot_le {j : J} (g : ⊥ ⟶ j) : W (hf.F.map g) := by
       { bot := ⟨⊥, Order.IsSuccLimit.bot_lt hj⟩
         bot_le j := bot_le }
     exact MorphismProperty.colimitsOfShape_le _
-      (.of_isColimit (hf.F.isColimitOfIsWellOrderContinuous j hj) (fun k ↦ hj' _ k.2))
+      (.of_isColimit (hf.F.isColimitOfIsWellOrderContinuous j hj) (fun k ↦ hj' _ k.property))
 
 include hf hJ in
 lemma mem [W.RespectsIso] : W f :=
@@ -385,6 +385,15 @@ lemma transfiniteCompositions_le_iff {P Q : MorphismProperty C}
   · exact (le_transfiniteCompositions P).trans
   · intro h
     exact (transfiniteCompositions_monotone.{w} h).trans Q.transfiniteCompositions_le
+
+instance (W : MorphismProperty D)
+    (J : Type w) [LinearOrder J] [SuccOrder J] [OrderBot J] [WellFoundedLT J]
+    [W.IsStableUnderTransfiniteCompositionOfShape J] (F : C ⥤ D)
+    [PreservesWellOrderContinuousOfShape J F] [PreservesColimitsOfShape J F] :
+    (W.inverseImage F).IsStableUnderTransfiniteCompositionOfShape J where
+  le := by
+    intro X Y f ⟨hf⟩
+    exact W.transfiniteCompositionsOfShape_le _ _ hf.map.mem
 
 namespace TransfiniteCompositionOfShape
 

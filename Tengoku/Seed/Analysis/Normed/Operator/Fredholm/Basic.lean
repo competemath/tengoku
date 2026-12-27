@@ -2,10 +2,11 @@
 Copyright (c) 2026 Anatole Dedecker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jon Bannon, Anatole Dedecker, Yongxi Lin, Patrick Massot, Oliver Nash, Filippo A. E. Nuccio
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.Module.LinearMap.Index
 public import Tengoku.Seed.Analysis.Normed.Operator.Perturbation.StrictByFinite
 public import Tengoku.Seed.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 
@@ -15,28 +16,28 @@ public import Tengoku.Seed.Topology.Algebra.Module.ContinuousLinearMap.Invertibl
 Fix `𝕜` a complete `NontriviallyNormedField`, and let `E`, `F` be two Hausdorff topological vector
 spaces over `𝕜`.
 
-We say that a continuous linear map `T : E →L[𝕜] F` is a **Fredholm operator** if it satisfies
+We say that a continuous linear map `T : E →L[𝕜] F` is a *Fredholm operator* if it satisfies
 the following four equivalent conditions:
 
 1. `T` is strict, its range is closed and has finite codimension, and its kernel is (topologically)
   complemented and has finite dimension. This is chosen as the definition, see `IsFredholm`.
-2. `T` admits a continuous **quasi-inverse**, in the sense of `LinearMap.IsQuasiInverse`.
+2. `T` admits a continuous *quasi-inverse*, in the sense of `LinearMap.IsQuasiInverse`.
 3. There are closed finite-codimension subspaces `E₁` and `F₁` of `E` and `F` between which `T`
   induces an isomorphism.
 4. `T` admits a `FredholmPackage`: there are topological decompositions `E = E₁ ⊕ E₀`,
   `F = F₁ ⊕ F₀`, where `E₀` and `F₀` are finite dimensional, and an isomorphism `Φ : E₁ ≃L[𝕜] F₁`
   such that `T` is zero on `E₀` and coincides with `Φ` on `E₁`; in other words, in these
-  decompositions, `T` is given by the matrix $\begin{pmatrix} Φ & 0 \cr 0 & 0 \end{pmatrix}$.
+  decompositions, `T` is given by the matrix $`\begin{pmatrix} Φ & 0 \cr 0 & 0 \end{pmatrix}`.
 
 ## Main definitions
 
 * `ContinuousLinearMap.IsFredholm`: a continuous linear map `u : E →L[𝕜] F` is a
-  **Fredholm operator** if it is strict, its range is closed and has finite codimension, and its
+  *Fredholm operator* if it is strict, its range is closed and has finite codimension, and its
   kernel is (topologically) complemented and has finite dimension.
-* `FredholmDecomposition`: a **Fredholm decomposition** of a topological vector space `E` is the
+* `FredholmDecomposition`: a *Fredholm decomposition* of a topological vector space `E` is the
   data of two subspaces `X₀` and `X₁` which are topological complements, and where `X₀` is finite
   dimensional.
-* `ContinuousLinearMap.FredholmPackage`: a **Fredholm package** for `u : E →L[𝕜] F` is the data of
+* `ContinuousLinearMap.FredholmPackage`: a *Fredholm package* for `u : E →L[𝕜] F` is the data of
   Fredholm decompositions `decDom` and `decCodom` of `E` and `F` respectively, together with
   a continuous linear equivalence `equiv : decDom.X₁ ≃L[𝕜] decCodom.X₁` between the "essential"
   (i.e. finite codimension) parts of these decompositions, such that `u` equals the composition
@@ -61,17 +62,17 @@ in order to conveniently use the full strength of Fredholmness.
   one can build a canonical continuous quasi-inverse of `u`.
 * `ContinuousLinearMap.IsFredholm.of_isInvertible_restrict`: if a continuous linear map induces
   an isomorphism between finite codimension subspaces, then it is Fredholm.
-* `ContinuousLinearMap.IsFredholm.of_restrict` (not in Mathlib yet) is a generalization
+* `ContinuousLinearMap.IsFredholm.of_restrict` is a generalization
   of the above: if a continuous linear map induces a Fredholm operator between finite codimension
   subspaces, then the original map is Fredholm as well.
 * `IsFredholm.nonempty_fredholmPackage`: every Fredholm operator admits a Fredholm package.
   This is the primary way to obtain Fredholm packages.
 
-## Implementation details
+## Implementation notes
 
-We largely follow [N. Bourbaki, *Théories Spectrales*, Chapitre III, § 3, n° 2][bourbaki2023],
-in particular for the proof of equivalence of the four conditions above.
-Here are some notable changes:
+We largely follow {cite "bourbaki2023"}[N. Bourbaki, _Théories Spectrales_], Chapitre III, § 3, n°
+2, in particular for the proof of equivalence of the four conditions above. Here are some notable
+changes:
 
 * Bourbaki restricts itself to locally convex spaces over `ℝ` or `ℂ`. Yet, under close inspection,
   this assumption plays very little role in the beginning of the theory. In fact, at the very mild
@@ -87,12 +88,12 @@ Here are some notable changes:
 
 ## References
 
-* [N. Bourbaki, *Théories Spectrales*, Chapitre III, § 3, n° 2][bourbaki2023]
+* {cite "bourbaki2023"}[N. Bourbaki, _Théories Spectrales_], Chapitre III, § 3, n° 2
 -/
 
 @[expose] public noncomputable section
 
-open Topology Submodule LinearMap
+open Topology Submodule LinearMap Function
 open Set (MapsTo)
 open LinearMap.FiniteRangeSetoid
 
@@ -112,7 +113,7 @@ section DefTFAE
 
 section IsFredholm
 
-/-- A continuous linear map `u : E →L[𝕜] F` is a **Fredholm operator** if it is strict,
+/-- A continuous linear map `u : E →L[𝕜] F` is a *Fredholm operator* if it is strict,
 its range is closed and has finite codimension, and its kernel is (topologically) complemented and
 has finite dimension.
 
@@ -128,9 +129,7 @@ structure IsFredholm (u : E →L[𝕜] F) : Prop where
   closedComplemented_ker : u.ker.ClosedComplemented
 
 variable [CompleteSpace 𝕜] [IsTopologicalAddGroup F] [ContinuousSMul 𝕜 F] in
-/-- A Fredholm operator has (topologically) complemented range.
-@isnad1 id=closedco.1h4v.s8.911e79135767 from=seed src=0 shape=2e4f7f97 vocab=ebb669ca
--/
+/-- A Fredholm operator has (topologically) complemented range. -/
 lemma IsFredholm.closedComplemented_range {u : E →L[𝕜] F} (u_fred : IsFredholm u) :
     u.range.ClosedComplemented :=
   have := u_fred.finite_coker
@@ -141,7 +140,7 @@ end IsFredholm
 section FredholmPackage
 
 variable (𝕜 E) in
-/-- A **Fredholm decomposition** of a topological vector space `E` is the data of two subspaces
+/-- A *Fredholm decomposition* of a topological vector space `E` is the data of two subspaces
 `X₀` and `X₁` which are topological complements, and where `X₀` is finite dimensional.
 
 Note that we purposefully use the index `₀` for the "inessential" (i.e. finite dimensional)
@@ -156,17 +155,22 @@ structure _root_.FredholmDecomposition where
 
 /-- Given a Fredholm decomposition `dec` of the space `E`, `dec.proj` is the (continuous linear)
 projection onto the "essential part" `dec.X₁` along the "inessential part" `dec.X₀`.
-This is a Fredholm operator. -/
+This is a Fredholm operator, see `FredholmDecomposition.isFredholm_proj`. -/
 abbrev _root_.FredholmDecomposition.proj (dec : FredholmDecomposition 𝕜 E) :
     E →L[𝕜] dec.X₁ := dec.X₁.projectionOntoL dec.X₀ dec.isTopCompl
 
-/-- Let `u : E →L[𝕜] F` be a continuous linear map. A **Fredholm package** for `u` is the data of
+lemma _root_.FredholmDecomposition.cofg_X₁ (dec : FredholmDecomposition 𝕜 E) :
+    dec.X₁.CoFG :=
+  have := dec.finite_X₀
+  FG.cofg_of_isCompl dec.isTopCompl.isCompl.symm .of_finite
+
+/-- Let `u : E →L[𝕜] F` be a continuous linear map. A *Fredholm package* for `u` is the data of
 Fredholm decompositions `decDom` and `decCodom` of `E` and `F` respectively, together with
 a continuous linear equivalence `equiv : decDom.X₁ ≃L[𝕜] decCodom.X₁` between the "essential"
 (i.e. finite codimension) parts of these decompositions, such that `u` equals the composition
 `decCodom.X₁.subtypeL ∘L equiv ∘L decDom.proj`. In other words, in these
 "essential ⊕ inessential" decompositions, the matrix of `u` is
-$\begin{pmatrix} \texttt{equiv} & 0 \cr 0 & 0 \end{pmatrix}$.
+$`\begin{pmatrix} \texttt{equiv} & 0 \cr 0 & 0 \end{pmatrix}`.
 
 We will show in `isFredholm_tfae` that an operator is Fredholm if and only if it admits
 a Fredholm package. In practice, the condition that `u` is Fredholm (`IsFredholm`) is always easier
@@ -181,37 +185,22 @@ structure FredholmPackage (u : E →L[𝕜] F) where
   equiv : decDom.X₁ ≃L[𝕜] decCodom.X₁
   eq_equiv : u = decCodom.X₁.subtypeL ∘L equiv ∘L decDom.proj
 
-/--
-@isnad1 id=eq.0h5v.s8.baa7fb570944 from=seed src=0 shape=0fb8e5d0 vocab=550b4bd1
--/
 lemma FredholmPackage.ker_eq {u : E →L[𝕜] F} (pkg : FredholmPackage u) :
     u.ker = pkg.decDom.X₀ := by simp [pkg.eq_equiv, ker_comp]
 
-/--
-@isnad1 id=eq.0h5v.s8.a71215a32613 from=seed src=0 shape=148fb9a2 vocab=2e7e8be3
--/
 lemma FredholmPackage.range_eq {u : E →L[𝕜] F} (pkg : FredholmPackage u) :
     u.range = pkg.decCodom.X₁ := by
   simp [pkg.eq_equiv, range_comp]
 
-/--
-@isnad1 id=mapsto.0h5v.s8.87c748dc2532 from=seed src=0 shape=b3247ab8 vocab=7d3f2a33
--/
 lemma FredholmPackage.mapsTo {u : E →L[𝕜] F} (pkg : FredholmPackage u) :
     MapsTo u pkg.decDom.X₁ pkg.decCodom.X₁ := by
   simpa [← FredholmPackage.range_eq, LinearMap.coe_range] using Set.mapsTo_range _ _
 
-/--
-@isnad1 id=eq.0h5v.s10.012e3f6823dd from=seed src=0 shape=66e42958 vocab=035bd5ba
--/
 lemma FredholmPackage.equiv_eq_restrict {u : E →L[𝕜] F} (pkg : FredholmPackage u) :
     pkg.equiv = u.restrict pkg.mapsTo := by
   ext x
   simp [pkg.eq_equiv]
 
-/--
-@isnad1 id=isinvert.0h5v.s9.02aa1c01f4df from=seed src=0 shape=d79e78df vocab=336832db
--/
 lemma FredholmPackage.isInvertible_restrict {u : E →L[𝕜] F} (pkg : FredholmPackage u) :
     u.restrict pkg.mapsTo |>.IsInvertible :=
   ⟨pkg.equiv, pkg.equiv_eq_restrict⟩
@@ -221,9 +210,7 @@ def FredholmPackage.quasiInverse {u : E →L[𝕜] F} (pkg : FredholmPackage u) 
     F →L[𝕜] E :=
   pkg.decDom.X₁.subtypeL ∘L pkg.equiv.symm ∘L pkg.decCodom.proj
 
-/-- The data of a Fredholm package for `u` determines a canonical quasi-inverse of `u`.
-@isnad1 id=isquasii.0h5v.s8.e9d725d027d8 from=seed src=0 shape=cda00ae6 vocab=5027ad4c
--/
+/-- The data of a Fredholm package for `u` determines a canonical quasi-inverse of `u`. -/
 lemma FredholmPackage.isQuasiInverse {u : E →L[𝕜] F} (pkg : FredholmPackage u) :
     pkg.quasiInverse.IsQuasiInverse u := by
   nth_rw 2 [pkg.eq_equiv]
@@ -239,7 +226,8 @@ lemma FredholmPackage.isQuasiInverse {u : E →L[𝕜] F} (pkg : FredholmPackage
 end FredholmPackage
 
 variable [T2Space E] [T2Space F] in
-/-- Assume that `u : E →L[𝕜] F` has a continuous quasi-inverse. Then there are closed
+/--
+Assume that `u : E →L[𝕜] F` has a continuous quasi-inverse. Then there are closed
 subspaces of finite codimensions `E₁` and `F₁` between which `u` induces an isomorphism.
 
 This statement is private because it is superseded by later results: using `isFredholm_tfae`,
@@ -269,12 +257,12 @@ variable [CompleteSpace 𝕜]
   [IsTopologicalAddGroup E] [ContinuousSMul 𝕜 E]
   [IsTopologicalAddGroup F] [ContinuousSMul 𝕜 F]
 
-/-- Assume that `u : E →L[𝕜] F` restricts to an isomorphism between closed finite codimension
+/--
+Assume that `u : E →L[𝕜] F` restricts to an isomorphism between closed finite codimension
 subspaces `E₁` and `F₁`. Then `u` is Fredholm.
 
 In fact it is enough to assume that the restriction `E₁ →L[𝕜] F₁` is Fredholm, see
-`IsFredholm.of_restrict` (not in Mathlib yet).
-@isnad1 id=isfredho.4h6v.s10.d3ba777ec0f3 from=seed src=0 shape=072a8d96 vocab=d9192632
+`IsFredholm.of_restrict`.
 -/
 theorem IsFredholm.of_isInvertible_restrict {u : E →L[𝕜] F}
     {E₁ : Submodule 𝕜 E} (E₁_closed : IsClosed (E₁ : Set E)) [E₁_coFG : E₁.CoFG]
@@ -298,13 +286,15 @@ theorem IsFredholm.of_isInvertible_restrict {u : E →L[𝕜] F}
   · exact .of_disjoint_of_finiteDimensional_quotient E₁_closed disj.symm
 
 omit [ContinuousSMul 𝕜 E] in
-/-- Let `u : E →L[𝕜] F` be a Fredholm operator. Given `dom₁` (resp. `codom₀`) an arbitrary
+/--
+Let `u : E →L[𝕜] F` be a Fredholm operator. Given `dom₁` (resp. `codom₀`) an arbitrary
 topological complement of `u.ker` (resp. `u.range`), we get a `FredholmPackage` for `u`
 by considering the decompositions `E = dom₁ ⊕ u.ker`, `F = u.range ⊕ codom₀`, and the isomorphism
 `dom₁ ≃L[𝕜] u.range` induced by `u`.
 
 If you need control over the decompositions, this is the primary way to get a `FredholmPackage`.
-Otherwise, see `IsFredholm.nonempty_fredholmPackage`. -/
+Otherwise, see `IsFredholm.nonempty_fredholmPackage`.
+-/
 def IsFredholm.fredholmPackage {u : E →L[𝕜] F}
     (u_fred : IsFredholm u) {dom₁ : Submodule 𝕜 E} {codom₀ : Submodule 𝕜 F}
     (h_dom : IsTopCompl u.ker dom₁) (h_codom : IsTopCompl u.range codom₀) :
@@ -331,11 +321,11 @@ def IsFredholm.fredholmPackage {u : E →L[𝕜] F}
       simp [hx, projection_apply_of_mem_left, ContinuousLinearEquiv.quotKerEquivRange]
 
 omit [ContinuousSMul 𝕜 E] in
-/-- Every Fredholm operator admits a `FredholmPackage`.
+/--
+Every Fredholm operator admits a `FredholmPackage`.
 
 This is the primary way to get a `FredholmPackage` if you don't need control of the decompositions.
 If you do, see `IsFredholm.fredholmPackage`.
-@isnad1 id=nonempty.1h4v.s7.76141914341b from=seed src=0 shape=459cf178 vocab=210028c7
 -/
 theorem IsFredholm.nonempty_fredholmPackage {u : E →L[𝕜] F}
     (u_fred : IsFredholm u) : Nonempty (FredholmPackage u) := by
@@ -349,15 +339,14 @@ variable [T2Space E] [T2Space F]
 Let `E`, `F` be two Hausdorff topological vector spaces over a complete `NontriviallyNormedField`
 denoted `𝕜`, and `u : E →L[𝕜] F` a continuous linear map. The following conditions are equivalent:
 
-1. `u` is a **Fredholm operator**, in the sense of `ContinuousLinearMap.IsFredholm`.
-2. `u` admits a continuous **quasi-inverse**, in the sense of `LinearMap.IsQuasiInverse`.
+1. `u` is a *Fredholm operator*, in the sense of `ContinuousLinearMap.IsFredholm`.
+2. `u` admits a continuous *quasi-inverse*, in the sense of `LinearMap.IsQuasiInverse`.
 3. There are closed finite-codimension subspaces `E₁` and `F₁` of `E` and `F` between which `u`
   induces an isomorphism.
 4. `u` admits a `FredholmPackage`.
 
-In practice, condition `4` is the "strongest", so you should probably not use it to *prove* that an
+In practice, condition `4` is the "strongest", so you should probably not use it to _prove_ that an
 operator is Fredholm.
-@isnad1 id=tfae.0h4v.s10.a358e2c2e053 from=seed src=0 shape=79a10347 vocab=fa9609ec
 -/
 theorem isFredholm_tfae (u : E →L[𝕜] F) :
     [ IsFredholm u,
@@ -379,28 +368,17 @@ theorem isFredholm_tfae (u : E →L[𝕜] F) :
     exact .of_isInvertible_restrict E₁_closed F₁_closed u_mapsto u_invertible
   tfae_finish
 
-/-- If `u` has a Fredholm package, it is Fredholm.
-@isnad1 id=isfredho.0h5v.s8.e84a5d0e7506 from=seed src=0 shape=85b692b6 vocab=c56933c6
--/
+/-- If `u` has a Fredholm package, it is Fredholm. -/
 theorem FredholmPackage.isFredholm {u : E →L[𝕜] F} (pkg : FredholmPackage u) :
     IsFredholm u :=
   isFredholm_tfae u |>.out 4 1 |>.mp (Nonempty.intro pkg)
 
-/--
-@isnad1 id=iff.0h4v.s9.087e4dee8e1a from=seed src=0 shape=8e7e5381 vocab=3c5efd04
--/
 theorem isFredholm_iff_exists_isQuasiInverse {u : E →L[𝕜] F} :
     IsFredholm u ↔ ∃ v : F →L[𝕜] E, v.IsQuasiInverse u :=
   isFredholm_tfae u |>.out 1 2
 
-/--
-@isnad1 id=ex.1h4v.s9.46f8d4c05adb from=seed src=0 shape=eb8306e2 vocab=3c5efd04
--/
 alias ⟨IsFredholm.exists_isQuasiInverse, _⟩ := isFredholm_iff_exists_isQuasiInverse
 
-/--
-@isnad1 id=isfredho.1h5v.s9.a03380018667 from=seed src=0 shape=3dd666a0 vocab=3c5efd04
--/
 theorem IsFredholm.of_isQuasiInverse {u : E →L[𝕜] F} {v : F →L[𝕜] E} (h : v.IsQuasiInverse u) :
     IsFredholm u :=
   isFredholm_iff_exists_isQuasiInverse.mpr ⟨v, h⟩
@@ -413,77 +391,170 @@ section Constructions
 ## Constructions of Fredholm operators
 -/
 
-theorem _root_.ContinuousLinearEquiv.isFredholm (e : E ≃L[𝕜] F) :
-    IsFredholm (e : E →L[𝕜] F) where
-  isStrictMap := e.isHomeomorph.isStrictMap
-  isClosed_range := by simp
+theorem _root_.Topology.IsClosedEmbedding.isFredholm {f : E →L[𝕜] F}
+    (hf : IsClosedEmbedding f) (h_cofg : f.range.CoFG) :
+    IsFredholm f where
+  isStrictMap := hf.isStrictMap
+  isClosed_range := hf.isClosed_range
   finite_ker := by
-    rw [LinearMap.ker_eq_bot.2 (by exact e.injective)]
+    rw [LinearMap.ker_eq_bot.2 hf.injective]
     infer_instance
-  finite_coker := by simp
-  closedComplemented_ker := by simp
+  finite_coker := h_cofg
+  closedComplemented_ker := by
+    rw [LinearMap.ker_eq_bot.2 hf.injective]
+    exact closedComplemented_bot
 
-/--
-@isnad1 id=isfredho.0h2v.s5.ff0b0ad7c7c6 from=seed src=0 shape=0f2c941b vocab=5bf50d21
--/
+theorem _root_.Function.Injective.isFredholm_iff (f : E →L[𝕜] F)
+    (f_inj : Injective f) :
+    IsFredholm f ↔ IsClosedEmbedding f ∧ f.range.CoFG := by
+  refine ⟨fun hf ↦ ⟨⟨?_, hf.isClosed_range⟩, hf.finite_coker⟩,
+    fun ⟨hf, h_cofg⟩ ↦ hf.isFredholm h_cofg⟩
+  simpa [isEmbedding_iff_isStrictMap_injective, f_inj] using hf.isStrictMap
+
+theorem _root_.Submodule.isFredholm_subtypeL_iff {p : Submodule 𝕜 E} :
+    IsFredholm p.subtypeL ↔ IsClosed (p : Set E) ∧ p.CoFG := by
+  simp [p.subtype_injective.isFredholm_iff p.subtypeL, isClosedEmbedding_iff,
+    IsEmbedding.subtypeVal]
+
+theorem _root_.Submodule.isFredholm_subtypeL {p : Submodule 𝕜 E}
+    (hp : IsClosed (p : Set E)) [p.CoFG] :
+    IsFredholm p.subtypeL :=
+  isFredholm_subtypeL_iff.mpr ⟨hp, inferInstance⟩
+
+theorem _root_.ContinuousLinearEquiv.isFredholm (e : E ≃L[𝕜] F) :
+    IsFredholm (e : E →L[𝕜] F) :=
+  e.isHomeomorph.isClosedEmbedding.isFredholm (by simp)
+
 protected theorem IsFredholm.id : IsFredholm (.id 𝕜 E) :=
   ContinuousLinearEquiv.refl 𝕜 E |>.isFredholm
 
-/--
-@isnad1 id=isfredho.1h4v.s7.57c5f40ba4cb from=seed src=0 shape=014869e5 vocab=3eb6b514
--/
 theorem IsInvertible.isFredholm {f : E →L[𝕜] F} (hf : f.IsInvertible) :
     IsFredholm f := by
   rcases hf with ⟨e, rfl⟩
   exact e.isFredholm
 
+theorem _root_.Function.Bijective.isFredholm_iff (f : E →L[𝕜] F)
+    (f_bij : Function.Bijective f) :
+    IsFredholm f ↔ f.IsInvertible := by
+  refine ⟨fun hf ↦ ?_, fun hf ↦ hf.isFredholm⟩
+  simpa [isInvertible_iff_isHomeomorph, isHomeomorph_iff_isStrictMap_bijective, f_bij]
+    using hf.isStrictMap
+
+theorem isInvertible_iff_isFredholm_and_bijective {f : E →L[𝕜] F} :
+    f.IsInvertible ↔ IsFredholm f ∧ Bijective f := by
+  grind [Function.Bijective.isFredholm_iff, IsInvertible.bijective]
+
+theorem _root_.Topology.IsQuotientMap.isFredholm {f : E →L[𝕜] F} (hq : IsQuotientMap f)
+    (hcompl : f.ker.ClosedComplemented) (hfg : FiniteDimensional 𝕜 f.ker) :
+    IsFredholm f where
+  isStrictMap := hq.isStrictMap
+  isClosed_range := by
+    rw [LinearMap.range_eq_top.2 hq.surjective]
+    exact isClosed_univ
+  finite_ker := hfg
+  finite_coker := by
+    rw [LinearMap.range_eq_top.2 hq.surjective]
+    exact Submodule.CoFG.top
+  closedComplemented_ker := hcompl
+
+theorem _root_.Function.Surjective.isFredholm_iff (f : E →L[𝕜] F) (f_surj : Surjective f) :
+    IsFredholm f ↔ IsQuotientMap f ∧ f.ker.ClosedComplemented ∧ FiniteDimensional 𝕜 f.ker := by
+  refine ⟨fun hf ↦ ⟨?_, hf.closedComplemented_ker, hf.finite_ker⟩,
+    fun ⟨h_quot, h_comp, h_fin⟩ ↦ h_quot.isFredholm h_comp h_fin⟩
+  simpa [isQuotientMap_iff_isStrictMap_surjective, f_surj] using hf.isStrictMap
+
+theorem _root_.Submodule.isFredholm_mkQL_iff {p : Submodule 𝕜 E} :
+    IsFredholm p.mkQL ↔ p.ClosedComplemented ∧ FiniteDimensional 𝕜 p := by
+  -- Technical note: we go through `Submodule.FG` because otherwise we have to rewrite types,
+  -- which is just painful.
+  rw [p.mkQ_surjective.isFredholm_iff p.mkQL, ← fg_iff_finiteDimensional,
+    ← fg_iff_finiteDimensional]
+  simp [isQuotientMap_mkQ]
+
+theorem _root_.Submodule.isFredholm_mkQL {p : Submodule 𝕜 E} (hcompl : p.ClosedComplemented)
+    [FiniteDimensional 𝕜 p] :
+    IsFredholm p.mkQL :=
+  isFredholm_mkQL_iff.mpr ⟨hcompl, inferInstance⟩
+
+theorem _root_.Submodule.isFredholm_projectionOntoL_iff [ContinuousSub E] {p q : Submodule 𝕜 E}
+    (hcompl : IsTopCompl p q) :
+    IsFredholm (p.projectionOntoL q hcompl) ↔ FiniteDimensional 𝕜 q := by
+  rw [(projectionOntoL_surjective hcompl).isFredholm_iff _, ← fg_iff_finiteDimensional,
+    ← fg_iff_finiteDimensional]
+  simp [isQuotientMap_projectionOnto hcompl, hcompl.symm.closedComplemented]
+
+theorem _root_.Submodule.isFredholm_projectionOntoL [ContinuousSub E] {p q : Submodule 𝕜 E}
+    (hcompl : IsTopCompl p q)
+    [FiniteDimensional 𝕜 q] :
+    IsFredholm (p.projectionOntoL q hcompl) :=
+  isFredholm_projectionOntoL_iff hcompl |>.mpr inferInstance
+
+theorem _root_.FredholmDecomposition.isFredholm_proj [ContinuousSub E]
+    (dec : FredholmDecomposition 𝕜 E) :
+    IsFredholm dec.proj :=
+  have := dec.finite_X₀
+  isFredholm_projectionOntoL dec.isTopCompl
+
+theorem _root_.Submodule.isFredholm_projectionL [ContinuousSub E] {p q : Submodule 𝕜 E} [T1Space q]
+    (hcompl : IsTopCompl p q)
+    [FiniteDimensional 𝕜 q] :
+    IsFredholm (p.projectionL q hcompl) where
+  isStrictMap := by simp [projection, ← IsEmbedding.subtypeVal.isStrictMap_iff,
+    (isQuotientMap_projectionOnto hcompl).isStrictMap]
+  isClosed_range := by simp [hcompl.isClosed]
+  finite_ker := by rw [← fg_iff_finiteDimensional]; simpa using FG.of_finite
+  finite_coker := by simpa using FG.cofg_of_isCompl hcompl.isCompl.symm .of_finite
+  closedComplemented_ker := by simpa using hcompl.symm.closedComplemented
+
+theorem _root_.Submodule.isFredholm_projectionL_iff [ContinuousSub E]
+    {p q : Submodule 𝕜 E} [T1Space q] (hcompl : IsTopCompl p q) :
+    IsFredholm (p.projectionL q hcompl) ↔ FiniteDimensional 𝕜 q := by
+  refine ⟨fun h ↦ ?_, fun _ ↦ isFredholm_projectionL hcompl⟩
+  simpa [← fg_iff_finiteDimensional, -toLinearMap_projectionL, ker_projectionL] using h.finite_ker
+
+open ContinuousLinearMap in
+theorem IsIdempotentElem.isFredholm_iff [ContinuousSub E] {f : E →L[𝕜] E} [T1Space f.ker]
+    (hf : IsIdempotentElem f) :
+    IsFredholm f ↔ FiniteDimensional 𝕜 f.ker := by
+  conv_lhs => rw [hf.eq_projectionL]
+  rw [isFredholm_projectionL_iff]
+
+open ContinuousLinearMap in
+theorem IsIdempotentElem.isFredholm [ContinuousSub E] {f : E →L[𝕜] E} [T1Space f.ker]
+    (hf : IsIdempotentElem f)
+    [FiniteDimensional 𝕜 f.ker] :
+    IsFredholm f :=
+  hf.isFredholm_iff.mpr inferInstance
+
 variable [CompleteSpace 𝕜] [IsTopologicalAddGroup E] [IsTopologicalAddGroup F]
   [IsTopologicalAddGroup G] [ContinuousSMul 𝕜 E] [ContinuousSMul 𝕜 F] [ContinuousSMul 𝕜 G]
   [T2Space E] [T2Space F] [T2Space G]
 
-/--
-@isnad1 id=iff.0h6v.s9.b89608284bc6 from=seed src=0 shape=cf65fe05 vocab=d54fb73a
--/
 theorem isFredholm_congr {u u' : E →L[𝕜] F} (h : u.toLinearMap ≈ u'.toLinearMap) :
     IsFredholm u ↔ IsFredholm u' := by
   simp_rw [isFredholm_iff_exists_isQuasiInverse]
   exact exists_congr fun _ ↦ isQuasiInverse_congr (Setoid.refl _) (Setoid.symm h)
 
-/--
-@isnad1 id=isfredho.1h6v.s9.22ce6e969619 from=seed src=0 shape=15b6b69e vocab=d54fb73a
--/
 theorem IsFredholm.congr {u u' : E →L[𝕜] F} (hu : IsFredholm u)
     (h : u.toLinearMap ≈ u'.toLinearMap) :
     IsFredholm u' := (isFredholm_congr h).mp hu
 
-/--
-@isnad1 id=isfredho.2h5v.s9.a89b995f1aab from=seed src=0 shape=f8b4508f vocab=f545ad5e
--/
 theorem IsFredholm.add_hasFiniteRange {u v : E →L[𝕜] F} (hu : IsFredholm u)
     (hv : HasFiniteRange v.toLinearMap) :
     IsFredholm (u + v) :=
   hu.congr (by simpa [equiv_iff_hasFiniteRange] using hv.neg)
 
-/--
-@isnad1 id=isfredho.2h5v.s9.96cb963be014 from=seed src=0 shape=aa31b484 vocab=f545ad5e
--/
 theorem IsFredholm.hasFiniteRange_add {u v : E →L[𝕜] F} (hu : IsFredholm u)
     (hv : HasFiniteRange v.toLinearMap) :
     IsFredholm (v + u) :=
   add_comm u v ▸ hu.add_hasFiniteRange hv
 
-/--
-@isnad1 id=isfredho.2h6v.s9.fdb9a24f9bc7 from=seed src=0 shape=0b521b23 vocab=d571e6a6
--/
 theorem IsFredholm.comp {f' : F →L[𝕜] G} {f : E →L[𝕜] F} (hf' : IsFredholm f')
     (hf : IsFredholm f) : IsFredholm (f' ∘L f) := by
   obtain ⟨g, hg⟩ := hf.exists_isQuasiInverse
   obtain ⟨g', hg'⟩ := hf'.exists_isQuasiInverse
   exact .of_isQuasiInverse (mod_cast hg.comp hg')
 
-/--
-@isnad1 id=iff.1h6v.s9.f79929fcc842 from=seed src=0 shape=5e2a0fad vocab=d571e6a6
--/
 theorem IsFredholm.comp_iff_left {f : E →L[𝕜] F} {f' : F →L[𝕜] G} (hf : IsFredholm f) :
     IsFredholm (f' ∘L f) ↔ IsFredholm f' := by
   refine ⟨fun hcomp ↦ ?_, fun hf' ↦ hf'.comp hf⟩
@@ -491,9 +562,6 @@ theorem IsFredholm.comp_iff_left {f : E →L[𝕜] F} {f' : F →L[𝕜] G} (hf 
   obtain ⟨w, hw⟩ := hcomp.exists_isQuasiInverse
   exact .of_isQuasiInverse (mod_cast hg.of_comp_left hw)
 
-/--
-@isnad1 id=iff.1h6v.s9.69e7e9d0aa96 from=seed src=0 shape=a4871da2 vocab=d571e6a6
--/
 theorem IsFredholm.comp_iff_right {f : E →L[𝕜] F} {f' : F →L[𝕜] G} (hf' : IsFredholm f') :
     IsFredholm (f' ∘L f) ↔ IsFredholm f := by
   refine ⟨fun hcomp ↦ ?_, fun hf ↦ hf'.comp hf⟩
@@ -501,23 +569,65 @@ theorem IsFredholm.comp_iff_right {f : E →L[𝕜] F} {f' : F →L[𝕜] G} (hf
   obtain ⟨w, hw⟩ := hcomp.exists_isQuasiInverse
   exact .of_isQuasiInverse (mod_cast hg'.of_comp_right hw)
 
-/--
-@isnad1 id=iff.0h6v.s9.d86c7546f304 from=seed src=0 shape=5280b239 vocab=d7f930c7
--/
 @[simp]
 theorem isFredholm_comp_equiv {f : E ≃L[𝕜] F} {f' : F →L[𝕜] G} :
     IsFredholm (f' ∘L (f : E →L[𝕜] F)) ↔ IsFredholm f' :=
   f.isFredholm.comp_iff_left
 
-/--
-@isnad1 id=iff.0h6v.s9.8d45ef606812 from=seed src=0 shape=3a743f6f vocab=d7f930c7
--/
 @[simp]
 theorem isFredholm_equiv_comp {f : E →L[𝕜] F} {f' : F ≃L[𝕜] G} :
     IsFredholm ((f' : F →L[𝕜] G) ∘L f) ↔ IsFredholm f :=
   f'.isFredholm.comp_iff_right
 
+theorem isFredholm_restrict_iff {f : E →L[𝕜] F} {A : Submodule 𝕜 E} {B : Submodule 𝕜 F}
+    (hA : IsClosed (A : Set E)) [A.CoFG] (hB : IsClosed (B : Set F)) [B.CoFG] (hf : MapsTo f A B) :
+    IsFredholm (f.restrict hf) ↔ IsFredholm f := by
+  rw [← (isFredholm_subtypeL hA).comp_iff_left, ← (isFredholm_subtypeL hB).comp_iff_right,
+    subtypeL_comp_restrict hf, domRestrict]
+
+alias ⟨IsFredholm.of_restrict, IsFredholm.restrict⟩ := isFredholm_restrict_iff
+
+theorem isFredholm_domRestrict_iff {f : E →L[𝕜] F} {A : Submodule 𝕜 E}
+    (hA : IsClosed (A : Set E)) [A.CoFG] :
+    IsFredholm (f.domRestrict A) ↔ IsFredholm f := by
+  rw [← (isFredholm_subtypeL hA).comp_iff_left, domRestrict]
+
+alias ⟨IsFredholm.of_domRestrict, IsFredholm.domRestrict⟩ := isFredholm_domRestrict_iff
+
+theorem isFredholm_codRestrict_iff {f : E →L[𝕜] F} {B : Submodule 𝕜 F}
+    (hB : IsClosed (B : Set F)) [B.CoFG] (hf : ∀ x, f x ∈ B) :
+    IsFredholm (f.codRestrict B hf) ↔ IsFredholm f := by
+  rw [← (isFredholm_subtypeL hB).comp_iff_right, subtypeL_comp_codRestrict]
+
+alias ⟨IsFredholm.of_codRestrict, IsFredholm.codRestrict⟩ := isFredholm_codRestrict_iff
+
 end Constructions
+
+section Index
+
+/-!
+## Specific index computations for Fredholm operators
+
+In this section, we restate for Fredholm operators some general algebraic results about
+`LinearMap.index`. Ideally we wouldn't need such a section at all, but as of August 2026
+it is easier to work with the API for `IsFredholm` than with the specific finiteness assumptions
+used, for example, in `LinearMap.index_comp`.
+
+This suggests that we may want an algebraic version of the `IsFredholm` predicate to express
+"this linear map has finite dimensional kernel and cokernel", or equivalently "this linear map
+admits a quasi-inverse". The API would then mimic that of `IsFredholm`.
+-/
+
+lemma IsFredholm.index_comp {g : F →L[𝕜] G} {f : E →L[𝕜] F}
+    (hg : IsFredholm g) (hf : IsFredholm f) :
+    (g ∘L f).index = g.index + f.index :=
+  have := hf.finite_ker
+  have := hf.finite_coker
+  have := hg.finite_ker
+  have := hg.finite_coker
+  LinearMap.index_comp _ _
+
+end Index
 
 end TVS
 end ContinuousLinearMap

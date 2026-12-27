@@ -2,29 +2,29 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Multiset.Fintype
-public import Tengoku.Seed.RingTheory.AdjoinRoot
-public import Tengoku.Seed.RingTheory.Polynomial.RationalRoot
 public import Tengoku.Seed.RingTheory.IntegralClosure.IsIntegral.AlmostIntegral
-public import Tengoku.Seed.Algebra.MvPolynomial.Variables
+public import Tengoku.Seed.RingTheory.Polynomial.RationalRoot
+
+import Tengoku.Seed.Algebra.MvPolynomial.Variables
+import Tengoku.Seed.Data.Multiset.Fintype
+import Tengoku.Seed.RingTheory.AdjoinRoot
 
 /-!
-
 # Results about coefficients of polynomials being integral
 
 ## Main results
-- `Polynomial.isIntegral_coeff_of_dvd`: If a monic polynomial `p` divides another monic polynomial
-  with integral coefficients, then the coefficients of `p` are themselves integral.
-- `Polynomial.isIntegral_iff_isIntegral_coeff`:
-  `p : S[X]` is integral over `R[X]` iff the coefficients of `p` are integral over `R`.
-- `MvPolynomial.isIntegral_iff_isIntegral_coeff`: `p : MvPolynomial σ S` is integral over
-  `MvPolynomial σ R` iff the coefficients of `p` are integral over `R`.
-- We also provide the instance `[IsIntegrallyClosed R] : IsIntegrallyClosed R[X]`.
 
+* `Polynomial.isIntegral_coeff_of_dvd`: If a monic polynomial `p` divides another monic polynomial
+  with integral coefficients, then the coefficients of `p` are themselves integral.
+* `Polynomial.isIntegral_iff_isIntegral_coeff`:
+  `p : S[X]` is integral over `R[X]` iff the coefficients of `p` are integral over `R`.
+* `MvPolynomial.isIntegral_iff_isIntegral_coeff`: `p : MvPolynomial σ S` is integral over
+  `MvPolynomial σ R` iff the coefficients of `p` are integral over `R`.
+* We also provide the instance `[IsIntegrallyClosed R] : IsIntegrallyClosed R[X]`.
 -/
 
 public section
@@ -99,7 +99,7 @@ lemma IsAlmostIntegral.coeff [IsDomain R] [FaithfulSMul R S]
     simp only [← leadingCoeff_map_of_injective (FaithfulSMul.algebraMap_injective R S), hr] at h ⊢
     rw [← leadingCoeff_pow' h'] at h ⊢
     rw [leadingCoeff_mul' h]
-  induction hn : p.natDegree using Nat.strong_induction_on generalizing p with | h n IH =>
+  induction hn : p.natDegree using Nat.strong_induction_on generalizing p with | ind n IH
   by_cases hp' : p.natDegree = 0
   · obtain ⟨p, rfl⟩ := natDegree_eq_zero.mp hp'
     simp only [coeff_C]
@@ -195,7 +195,7 @@ theorem MvPolynomial.isIntegral_iff_isIntegral_coeff.{w} {σ : Type w} {f : MvPo
     simp_rw [monomial_eq]
     refine IsIntegral.sum _ fun n _ ↦ .mul ((H n).map (Algebra.ofId _ _)).tower_top
       (.prod _ fun i _ ↦ .pow ?_ _)
-    convert! isIntegral_algebraMap (x := MvPolynomial.X i)
+    convert isIntegral_algebraMap (x := MvPolynomial.X i)
     simp only [algebraMap_def, map_X]
   unfold IsIntegral at H
   wlog hσ : Finite σ generalizing σ
@@ -208,7 +208,7 @@ theorem MvPolynomial.isIntegral_iff_isIntegral_coeff.{w} {σ : Type w} {f : MvPo
         (g := (rename ((↑) : f.vars → σ)).toRingHom) (rename_injective _ Subtype.val_injective)
         (.of_comp (f := (killCompl (f := ((↑) : f.vars → σ)) Subtype.val_injective).toRingHom) <| by
         simp only [AlgHom.toRingHom_eq_coe, algebraMap_def, RingHom.coe_coe, hg]
-        convert!
+        convert
           H.map
             ((rename Subtype.val).comp
                 (killCompl (f := ((↑) : f.vars → σ)) Subtype.val_injective)).toRingHom
@@ -227,8 +227,8 @@ theorem MvPolynomial.isIntegral_iff_isIntegral_coeff.{w} {σ : Type w} {f : MvPo
     refine .of_map (g := (isEmptyAlgEquiv _ PEmpty).symm.toRingHom)
       (isEmptyAlgEquiv _ PEmpty).symm.injective
       (.of_comp (f := (isEmptyAlgEquiv _ PEmpty).toRingHom) ?_)
-    convert! H
-    · ext r m <;> simp [Subsingleton.elim m 0, C, X, monomial, coeff, map]
+    convert H
+    · ext r m <;> simp [Subsingleton.elim m 0, C, X, monomial, map]
     · obtain rfl := Subsingleton.elim n 0
       have : constantCoeff = (isEmptyAlgEquiv S PEmpty).toRingHom := by aesop
       simpa [-EmbeddingLike.apply_eq_iff_eq, -isEmptyAlgEquiv_apply] using!
@@ -238,7 +238,7 @@ theorem MvPolynomial.isIntegral_iff_isIntegral_coeff.{w} {σ : Type w} {f : MvPo
       (p := optionEquivLeft _ _ f) (.of_map
       (g := (optionEquivLeft _ _).symm.toRingHom) (optionEquivLeft _ _).symm.injective
       (.of_comp (f := (optionEquivLeft _ _).toRingHom) (by
-        convert! H
+        convert H
         · ext i m
           · aesop
           · cases i <;> aesop

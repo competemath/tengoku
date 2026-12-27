@@ -2,16 +2,17 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura, Jeremy Avigad, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Ring.List
-public import Tengoku.Seed.Data.Nat.GCD.Basic
-public import Tengoku.Seed.Data.Nat.Prime.Basic
 public import Tengoku.Seed.Data.List.Prime
 public import Tengoku.Seed.Data.List.Sort
-public import Tengoku.Seed.Data.List.Perm.Subperm
+public import Tengoku.Seed.Data.Nat.GCD.Basic
+public import Tengoku.Seed.Data.Nat.Prime.Basic
+
+import Tengoku.Seed.Data.List.Perm.Subperm
 
 /-!
 # Prime numbers
@@ -20,9 +21,8 @@ This file deals with the factors of natural numbers.
 
 ## Important declarations
 
-- `Nat.primeFactorsList n`: the prime factorization of `n`
-- `Nat.primeFactorsList_unique`: uniqueness of the prime factorisation
-
+* `Nat.primeFactorsList n`: the prime factorization of `n`
+* `Nat.primeFactorsList_unique`: uniqueness of the prime factorisation
 -/
 
 @[expose] public section
@@ -36,6 +36,7 @@ open Nat
 namespace Nat
 
 /-- `primeFactorsList n` is the prime factorization of `n`, listed in increasing order. -/
+@[oeis A027746 "starting from the 2nd element"]
 def primeFactorsList : ℕ → List ℕ
   | 0 => []
   | 1 => []

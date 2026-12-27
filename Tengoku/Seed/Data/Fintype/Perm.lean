@@ -2,22 +2,23 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Group.List.Defs
 public import Tengoku.Seed.Algebra.Group.End
-public import Tengoku.Seed.Algebra.Group.Nat.Defs
 public import Tengoku.Seed.Data.Fintype.EquivFin
 public import Tengoku.Seed.Data.Nat.Factorial.Basic
+
+import Tengoku.Seed.Algebra.BigOperators.Group.List.Defs
+import Tengoku.Seed.Algebra.Group.Nat.Defs
 
 /-!
 # `Fintype` instances for `Equiv` and `Perm`
 
 Main declarations:
-* `permsOfFinset s`: The finset of permutations of the finset `s`.
 
+* `permsOfFinset s`: The finset of permutations of the finset `s`.
 -/
 
 @[expose] public section
@@ -119,11 +120,11 @@ theorem nodup_permsOfList : ∀ {l : List α}, l.Nodup → (permsOfList l).Nodup
 set_option backward.isDefEq.respectTransparency false in
 /-- Given a finset, produce the finset of all permutations of its elements. -/
 def permsOfFinset (s : Finset α) : Finset (Perm α) :=
-  Quotient.hrecOn s.1 (fun l hl => ⟨permsOfList l, nodup_permsOfList hl⟩)
+  Quotient.hrecOn s.val (fun l hl => ⟨permsOfList l, nodup_permsOfList hl⟩)
     (fun a b hab =>
       hfunext (congr_arg _ (Quotient.sound hab)) fun ha hb _ =>
         heq_of_eq <| Finset.ext <| by simp [mem_permsOfList_iff, hab.mem_iff])
-    s.2
+    s.nodup
 
 theorem mem_perms_of_finset_iff :
     ∀ {s : Finset α} {f : Perm α}, f ∈ permsOfFinset s ↔ ∀ {x}, f x ≠ x → x ∈ s := by

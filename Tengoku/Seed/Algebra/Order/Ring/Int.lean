@@ -2,7 +2,7 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Emirhan Duysak, Adem Alp Gök, Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,13 +11,15 @@ public import Tengoku.Seed.Algebra.Order.Group.Unbundled.Int
 public import Tengoku.Seed.Algebra.Order.Ring.Defs
 public import Tengoku.Seed.Algebra.Ring.Int.Parity
 public import Tengoku.Seed.Data.Int.GCD
-public import Tengoku.Seed.Data.Nat.Cast.Order.Basic
 public import Tengoku.Seed.Order.BooleanAlgebra.Set
+
+import Tengoku.Seed.Data.Nat.Cast.Order.Basic
 
 /-!
 # The integers form a linear ordered ring
 
 This file contains:
+
 * instances on `ℤ`. The stronger one is `Int.instLinearOrderedCommRing`.
 * basic lemmas about integers that involve order properties.
 
@@ -65,7 +67,7 @@ combination of `p` and `q`.
 
 TODO: show that if `p.gcd q = 1` and `0 ≤ n ≤ (p - 1) * (q - 1) - 1 = N`, then `n` is
 representable iff `N - n` is not. In particular `N` is not representable, solving the
-coin problem for two coins: https://en.wikipedia.org/wiki/Coin_problem#n_=_2. -/
+coin problem for two coins: {url}`https://en.wikipedia.org/wiki/Coin_problem#n_=_2`. -/
 theorem Nat.exists_add_mul_eq_of_gcd_dvd_of_mul_pred_le (p q n : ℕ) (dvd : p.gcd q ∣ n)
     (le : p.pred * q.pred ≤ n) : ∃ a b : ℕ, a * p + b * q = n := by
   obtain _ | p := p

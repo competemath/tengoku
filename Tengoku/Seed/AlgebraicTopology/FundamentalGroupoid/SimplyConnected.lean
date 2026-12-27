@@ -2,15 +2,16 @@
 Copyright (c) 2022 Praneeth Kolichala. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Praneeth Kolichala
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
-public import Tengoku.Seed.AlgebraicTopology.FundamentalGroupoid.InducedMaps
 public import Tengoku.Seed.Topology.Homotopy.Contractible
-public import Tengoku.Seed.CategoryTheory.PUnit
-public import Tengoku.Seed.AlgebraicTopology.FundamentalGroupoid.PUnit
+
+import Tengoku.Seed.AlgebraicTopology.FundamentalGroupoid.InducedMaps
+import Tengoku.Seed.AlgebraicTopology.FundamentalGroupoid.PUnit
+import Tengoku.Seed.CategoryTheory.PUnit
 
 /-!
 # Simply connected spaces
@@ -20,11 +21,11 @@ A topological space is simply connected if its fundamental groupoid is equivalen
 
 We also define the corresponding predicate for sets.
 
-## Main theorems
-  - `simply_connected_iff_unique_homotopic` - A space is simply connected if and only if it is
-    nonempty and there is a unique path up to homotopy between any two points
+## Main results
 
-  - `SimplyConnectedSpace.ofContractible` - A contractible space is simply connected
+- `simply_connected_iff_unique_homotopic` - A space is simply connected if and only if it is
+  nonempty and there is a unique path up to homotopy between any two points
+- `SimplyConnectedSpace.ofContractible` - A contractible space is simply connected
 -/
 
 @[expose] public section
@@ -51,7 +52,7 @@ theorem simply_connected_iff_unique_homotopic (X : Type*) [TopologicalSpace X] :
 
 theorem ContinuousMap.HomotopyEquiv.simplyConnectedSpace [hY : SimplyConnectedSpace Y]
     (e : X ≃ₕ Y) : SimplyConnectedSpace X :=
-  ⟨hY.1.map (FundamentalGroupoidFunctor.equivOfHomotopyEquiv e).trans⟩
+  ⟨hY.equiv_unit.map (FundamentalGroupoidFunctor.equivOfHomotopyEquiv e).trans⟩
 
 theorem ContinuousMap.HomotopyEquiv.simplyConnectedSpace_iff (e : X ≃ₕ Y) :
     SimplyConnectedSpace X ↔ SimplyConnectedSpace Y :=
@@ -65,8 +66,10 @@ instance (x y : X) : Subsingleton (Path.Homotopic.Quotient x y) :=
   @Unique.instSubsingleton _ (Nonempty.some (by
     rw [simply_connected_iff_unique_homotopic] at *; tauto))
 
-instance (x : X) : Subsingleton (FundamentalGroup X x) :=
-  inferInstanceAs <| Subsingleton (Path.Homotopic.Quotient x x)
+instance (x : X) : Subsingleton (FundamentalGroup X x) where
+  allEq _ _ := by
+    ext : 1
+    apply Subsingleton.elim (α := Path.Homotopic.Quotient x x)
 
 instance (priority := 100) : PathConnectedSpace X :=
   let unique_homotopic := (simply_connected_iff_unique_homotopic X).mp inferInstance
@@ -174,8 +177,8 @@ theorem isSimplyConnected_iff_exists_homotopy_refl_forall_mem {s : Set X} :
       source' := by simp
       target' := by simp
     } with ⟨F⟩
-    exact ⟨F.map (.restrict s (.id _)), fun t ↦ (F t).2⟩
-  · rcases h x (p.map continuous_subtype_val) (fun t ↦ (p t).2) with ⟨F, hF⟩
+    exact ⟨F.map (.restrict s (.id _)), fun t ↦ (F t).property⟩
+  · rcases h x (p.map continuous_subtypeVal) (fun t ↦ (p t).property) with ⟨F, hF⟩
     exact ⟨{
       toFun t := ⟨F t, hF t⟩
       map_zero_left := by simp

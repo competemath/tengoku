@@ -2,14 +2,14 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Finsupp.Basic
-public import Tengoku.Seed.Data.Finsupp.Indicator
-public import Tengoku.Seed.Data.Fintype.BigOperators
 public import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Basic
+
+import Tengoku.Seed.Data.Fintype.BigOperators
 
 /-!
 # Finitely supported product of finsets
@@ -30,7 +30,6 @@ to be precisely what we want here too.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -53,7 +52,7 @@ theorem mem_finsupp_iff {t : ι → Finset α} :
   refine mem_map.trans ⟨?_, ?_⟩
   · rintro ⟨f, hf, rfl⟩
     refine ⟨support_indicator_subset _ _, fun i hi => ?_⟩
-    convert! mem_pi.1 hf i hi
+    convert mem_pi.1 hf i hi
     exact indicator_of_mem hi _
   · refine fun h => ⟨fun i _ => f i, mem_pi.2 h.2, ?_⟩
     ext i

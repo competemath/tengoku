@@ -2,14 +2,13 @@
 Copyright (c) 2025 Michael Rothgang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot, Michael Rothgang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Geometry.Manifold.Algebra.Monoid
-public import Tengoku.Seed.Geometry.Manifold.Notation
 public import Tengoku.Seed.Geometry.Manifold.VectorBundle.MDifferentiable
-public import Tengoku.Seed.Geometry.Manifold.VectorBundle.ContMDiffSection
+
+import Tengoku.Seed.Geometry.Manifold.VectorBundle.ContMDiffSection
 
 /-!
 # Local frames in a vector bundle
@@ -40,6 +39,7 @@ has smooth partitions of unity.
   each `x ∈ U`
 
 Suppose `{sᵢ}` is a local frame on `U`, and `hs : IsLocalFrameOn s U`.
+
 * `IsLocalFrameOn.toBasisAt hs`: for each `x ∈ U`, the vectors `sᵢ x` form a basis of `F`
 * `IsLocalFrameOn.coeff hs` describes the coefficient of sections of `V` w.r.t. `{sᵢ}`.
   `hs.coeff i` is a family of fiberwise linear maps `Π x, V x →ₗ[𝕜] 𝕜`.
@@ -62,6 +62,7 @@ Suppose `{sᵢ}` is a local frame on `U`, and `hs : IsLocalFrameOn s U`.
 
 In the following lemmas, let `e` be a compatible local trivialisation of `V`, and `b` a basis of
 the model fiber `F`.
+
 * `Bundle.Trivialization.basisAt e b`: for each `x ∈ e.baseSet`,
   return the basis of `V x` induced by `e` and `b`
 * `e.localFrame b`: the local frame on `V` induced by `e` and `b`.
@@ -92,12 +93,14 @@ Local frames use the junk value pattern: they are defined on all of `M`, but the
 only meaningful on the set on which they are a local frame.
 
 ## Tags
-vector bundle, local frame, smoothness
 
+vector bundle, local frame, smoothness
 -/
 
 @[expose] public section
-open Bundle Filter Function Topology Module
+open Bundle Filter Function Module
+
+open scoped Topology
 
 open scoped Bundle Manifold ContDiff
 
@@ -123,8 +126,9 @@ variable {ι : Type*} {s s' : ι → (x : M) → V x} {u u' : Set M} {x : M} {n 
 variable (I F n) in
 /--
 A family of sections `s i` of `V → M` is called a **C^k local frame** on a set `U ⊆ M` iff
-- the section values `s i x` form a basis for each `x ∈ U`,
-- each section `s i` is `C^k` on `U`.
+
+* the section values `s i x` form a basis for each `x ∈ U`,
+* each section `s i` is `C^k` on `U`.
 -/
 structure IsLocalFrameOn (s : ι → (x : M) → V x) (u : Set M) where
   linearIndependent {x : M} (hx : x ∈ u) : LinearIndependent 𝕜 (s · x)
@@ -333,10 +337,12 @@ def basisAt (hx : x ∈ e.baseSet) : Basis ι 𝕜 (V x) :=
   b.map (e.linearEquivAt (R := 𝕜) x hx).symm
 
 open scoped Classical in
-/-- The local frame on `V` induced by a compatible local trivialization `e` of `V` and a basis
+/--
+The local frame on `V` induced by a compatible local trivialization `e` of `V` and a basis
 `b` of the model fiber `F`. Use `e.localFrame b i` to access the `i`-th section in that frame.
 
-If `x` is outside of `e.baseSet`, this returns the junk value 0. -/
+If `x` is outside of `e.baseSet`, this returns the junk value 0.
+-/
 def localFrame : ι → (x : M) → V x :=
   fun i x ↦ if hx : x ∈ e.baseSet then e.basisAt b hx i else 0
 
@@ -376,9 +382,11 @@ lemma _root_.contMDiffAt_localFrame_of_mem (i : ι) (hx : x ∈ e.baseSet) :
 variable [ContMDiffVectorBundle 1 F V I]
 
 variable (I) in
-/-- Coefficients of a section `s` of `V` w.r.t. the local frame `b.localFrame e i`.
+/--
+Coefficients of a section `s` of `V` w.r.t. the local frame `b.localFrame e i`.
 
-If x is outside of `e.baseSet`, this returns the junk value 0. -/
+If x is outside of `e.baseSet`, this returns the junk value 0.
+-/
 def localFrameCoeff (i : ι) : Π x : M, (V x →ₗ[𝕜] 𝕜) :=
   (e.isLocalFrameOn_localFrame_baseSet I 1 b).coeff i
 
@@ -452,7 +460,7 @@ end Bundle.Trivialization
 /-! ### Determining smoothness of a section via its local frame coefficients
 We show that for finite rank bundles over a complete field, a section is smooth iff its coefficients
 in a local frame induced by a local trivialisation are. In many contexts, this statement holds for
-*any* local frame (e.g., for all real bundles which admit a continuous bundle metric, as is
+_any_ local frame (e.g., for all real bundles which admit a continuous bundle metric, as is
 proven in `OrthonormalFrame.lean`).
 -/
 

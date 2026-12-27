@@ -2,22 +2,21 @@
 Copyright (c) 2026 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-
+import Tengoku.Seed.Algebra.Order.Algebra
+import Tengoku.Seed.Algebra.Order.BigOperators.Expect
 import Tengoku.Seed.Analysis.Calculus.Deriv.Inv
 import Tengoku.Seed.Analysis.Calculus.Deriv.Pow
 import Tengoku.Seed.Analysis.Calculus.Deriv.Shift
 import Tengoku.Seed.Analysis.Calculus.InverseFunctionTheorem.Deriv
 import Tengoku.Seed.Analysis.Complex.BranchLogRoot
-public import Tengoku.Seed.Algebra.Order.Algebra
-public import Tengoku.Seed.Algebra.Order.BigOperators.Expect
-public import Tengoku.Seed.Analysis.Complex.Order
-public import Tengoku.Seed.CategoryTheory.Category.Init
-public import Tengoku.Seed.Data.EReal.Inv
-public import Tengoku.Seed.Tactic.ContinuousFunctionalCalculus
+import Tengoku.Seed.Analysis.Complex.Order
+import Tengoku.Seed.CategoryTheory.Category.Init
+import Tengoku.Seed.Data.EReal.Inv
+import Tengoku.Seed.Tactic.ContinuousFunctionalCalculus
 
 /-!
 # Riemann mapping theorem
@@ -43,9 +42,9 @@ namespace Complex
 If `U` is an open simply connected subset of `ℂ` that is not the whole `ℂ`,
 then there exists a function `f : ℂ → ℂ` such that
 
-- `f` is injective;
-- the image `f '' U` isn't dense in `ℂ`;
-- `f` is complex differentiable on `U` with nonzero derivative.
+* `f` is injective;
+* the image `f '' U` isn't dense in `ℂ`;
+* `f` is complex differentiable on `U` with nonzero derivative.
 
 E.g., one can choose `a ∉ U`, then take `f z` to be the square root of `z - a`.
 -/
@@ -111,9 +110,9 @@ theorem exists_injective_not_dense_image_deriv_ne_zero {U : Set ℂ} (hUo : IsOp
 If `U` is an open simply connected subset of `ℂ` which is not the whole field,
 then there exists a map `f : ℂ → ℂ` such that
 
-- `f` maps `U` to the unit disk;
-- `f` is injective on `U`;
-- `f` is differentiable on `U` with nonzero derivative.
+* `f` maps `U` to the unit disk;
+* `f` is injective on `U`;
+* `f` is differentiable on `U` with nonzero derivative.
 
 Once the proof of the Riemann Mapping Theorem gets merged into Mathlib,
 this lemma will be made private.

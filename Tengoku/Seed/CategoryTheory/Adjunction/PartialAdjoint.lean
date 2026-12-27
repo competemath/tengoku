@@ -2,13 +2,11 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Adjunction.Basic
 public import Tengoku.Seed.CategoryTheory.Limits.HasLimits
-public import Tengoku.Seed.CategoryTheory.Yoneda
 
 /-!
 # Domain of definition of the partial left adjoint
@@ -30,8 +28,8 @@ When colimits indexed by a category `J` exist in `D`, we show that
 the predicate `F.leftAdjointObjIsDefined` is stable under colimits indexed by `J`.
 
 ## TODO
-* consider dualizing the results to right adjoints
 
+* consider dualizing the results to right adjoints
 -/
 
 @[expose] public section

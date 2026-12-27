@@ -2,14 +2,12 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.Limits
-public import Tengoku.Seed.CategoryTheory.Sites.Pretopology
 public import Tengoku.Seed.CategoryTheory.Sites.Coverage
-public import Tengoku.Seed.CategoryTheory.Sites.Hypercover.Zero
 
 /-!
 # The site induced by a morphism property
@@ -20,7 +18,6 @@ whose elements satisfy `P`.
 
 Standard examples of pretopologies in algebraic geometry, such as the étale site, are obtained from
 this construction by intersecting with the pretopology of surjective families.
-
 -/
 
 @[expose] public section

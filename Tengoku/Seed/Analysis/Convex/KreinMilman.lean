@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -49,8 +49,7 @@ matrices, permutation matrices being the extreme points.
 
 ## References
 
-See chapter 8 of [Barry Simon, *Convexity*][simon2011]
-
+See chapter 8 of {cite "simon2011"}[Barry Simon, _Convexity_]
 -/
 
 public section
@@ -61,9 +60,7 @@ variable {E F : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [T2S
   [IsTopologicalAddGroup E] [ContinuousSMul ℝ E] [LocallyConvexSpace ℝ E] {s : Set E}
   [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] [T1Space F]
 
-/-- **Krein-Milman lemma**: In an LCTVS, any nonempty compact set has an extreme point.
-@isnad1 id=nonempty.2h2v.s7.13a1da313d91 from=seed src=0 shape=dcba57ea vocab=f32186f7
--/
+/-- **Krein-Milman lemma**: In an LCTVS, any nonempty compact set has an extreme point. -/
 theorem IsCompact.extremePoints_nonempty (hscomp : IsCompact s) (hsnemp : s.Nonempty) :
     (s.extremePoints ℝ).Nonempty := by
   let S : Set (Set E) := { t | t.Nonempty ∧ IsClosed t ∧ IsExtreme ℝ s t }
@@ -74,7 +71,7 @@ theorem IsCompact.extremePoints_nonempty (hscomp : IsCompact s) (hsnemp : s.None
     by_contra hyx
     obtain ⟨l, hl⟩ := geometric_hahn_banach_point_point hyx
     obtain ⟨z, hzt, hz⟩ :=
-      (hscomp.of_isClosed_subset htclos hst.1).exists_isMaxOn ⟨x, hxt⟩
+      (hscomp.of_isClosed_subset htclos hst.subset).exists_isMaxOn ⟨x, hxt⟩
         l.continuous.continuousOn
     have h : IsExposed ℝ t ({ z ∈ t | ∀ w ∈ t, l w ≤ l z }) := fun _ => ⟨l, rfl⟩
     rw [ht.eq_of_ge (y := ({ z ∈ t | ∀ w ∈ t, l w ≤ l z }))
@@ -89,15 +86,13 @@ theorem IsCompact.extremePoints_nonempty (hscomp : IsCompact s) (hsnemp : s.None
   rw [sInter_eq_iInter]
   refine IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed _ (fun t u => ?_)
     (fun t => (hFS t.mem).1)
-    (fun t => hscomp.of_isClosed_subset (hFS t.mem).2.1 (hFS t.mem).2.2.1) fun t =>
+    (fun t => hscomp.of_isClosed_subset (hFS t.mem).2.1 (hFS t.mem).2.2.subset) fun t =>
       (hFS t.mem).2.1
   obtain htu | hut := hF.total t.mem u.mem
   exacts [⟨t, Subset.rfl, htu⟩, ⟨u, hut, Subset.rfl⟩]
 
 /-- **Krein-Milman theorem**: In an LCTVS, any compact convex set is the closure of the convex hull
-of its extreme points.
-@isnad1 id=eq.2h2v.s8.13df5fe8db09 from=seed src=0 shape=1949e3b7 vocab=91576a3e
--/
+of its extreme points. -/
 theorem closure_convexHull_extremePoints (hscomp : IsCompact s) (hAconv : Convex ℝ s) :
     closure (convexHull ℝ <| s.extremePoints ℝ) = s := by
   apply (closure_minimal (convexHull_min extremePoints_subset hAconv) hscomp.isClosed).antisymm
@@ -112,9 +107,7 @@ theorem closure_convexHull_extremePoints (hscomp : IsCompact s) (hAconv : Convex
     h.isExtreme.extremePoints_subset_extremePoints hy), hy.1.2 x hxA]
 
 /-- A continuous affine map is surjective from the extreme points of a compact set to the extreme
-points of the image of that set. This inclusion is in general strict.
-@isnad1 id=surjon.1h4v.s8.9ec1692e5307 from=seed src=0 shape=dc52f24e vocab=6b5b7bf3
--/
+points of the image of that set. This inclusion is in general strict. -/
 lemma surjOn_extremePoints_image (f : E →ᴬ[ℝ] F) (hs : IsCompact s) :
     SurjOn f (extremePoints ℝ s) (extremePoints ℝ (f '' s)) := by
   rintro w hw

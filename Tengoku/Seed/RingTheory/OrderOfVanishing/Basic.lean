@@ -2,15 +2,16 @@
 Copyright (c) 2025 Raphael Douglas Giles. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Raphael Douglas Giles
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.KrullDimension.NonZeroDivisors
-public import Tengoku.Seed.RingTheory.Length
 public import Tengoku.Seed.RingTheory.HopkinsLevitzki
-public import Tengoku.Seed.Algebra.Ring.Hom.InjSurj
-public import Tengoku.Seed.RingTheory.Ideal.Quotient.Noetherian
+public import Tengoku.Seed.RingTheory.Length
+
+import Tengoku.Seed.Algebra.Ring.Hom.InjSurj
+import Tengoku.Seed.RingTheory.Ideal.Quotient.Noetherian
+import Tengoku.Seed.RingTheory.KrullDimension.NonZeroDivisors
 
 /-!
 # Order of vanishing
@@ -38,8 +39,7 @@ def ord (x : R) : ℕ∞ := Module.length R (R ⧸ Ideal.span {x})
 
 @[simp]
 lemma ord_one : ord R 1 = 0 := by
-  simp_all [ord,
-    Ideal.span_singleton_one, Submodule.Quotient.subsingleton_iff]
+  simp [ord, Ideal.span_singleton_one, Submodule.Quotient.subsingleton_iff]
 
 end Ring
 
@@ -326,14 +326,16 @@ def ordFrac : K →*₀ ℤᵐ⁰ :=
   (toLocalizationMap (nonZeroDivisors R) K).lift₀ (ordMonoidWithZeroHom R) <|
   ordMonoidWithZeroHom_isUnit R
 
-lemma ordFrac_eq_ord {x : R} (hx : x ≠ 0) :
+lemma ordFrac_eq_ord {x : R} :
     ordFrac R (algebraMap R K x) = ordMonoidWithZeroHom R x := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · simp
   have := (FaithfulSMul.algebraMap_injective R K).isDomain
   refine (Submonoid.LocalizationMap.lift_eq ..).trans ?_
   simp [ordMonoidWithZeroHom, mem_nonZeroDivisors_iff_ne_zero.mpr hx]
 
 lemma ordFrac_eq_div (a : nonZeroDivisors R) (b : nonZeroDivisors R) :
-    ordFrac R (IsLocalization.mk' K a.1 b) =
+    ordFrac R (IsLocalization.mk' K a.val b) =
       ordMonoidWithZeroHom R a / ordMonoidWithZeroHom R b := by
   simp [ordFrac_eq_ord]
 

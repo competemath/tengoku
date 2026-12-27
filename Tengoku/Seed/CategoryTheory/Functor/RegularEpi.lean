@@ -2,22 +2,21 @@
 Copyright (c) 2025 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.RegularMono
 
-/-!
+import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.EpiMono
+import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
 
+/-!
 # The category of type-valued sheaves is a regular epi category
 
 This file proves that when the target category `D` is a regular epi category (i.e. every epimorphism
 is regular) and has pushouts and kernel pairs of epimorphisms, the functor category `C ⥤ D` is a
 regular epi category. This is an instance that applies directly when `D` is `Type*`.
-
 -/
 
 public section

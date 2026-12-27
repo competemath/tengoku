@@ -2,7 +2,7 @@
 Copyright (c) 2024 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ We show that every module is the direct limit of its finitely generated submodul
 ## Main definitions
 
 * `Module.fgSystem`: the directed system of finitely generated submodules of a module.
-
 * `Module.fgSystem.equiv`: the isomorphism between a module and the direct limit of its
   finitely generated submodules.
 -/
@@ -38,7 +37,8 @@ namespace fgSystem
 
 instance : IsDirectedOrder {N : Submodule R M // N.FG} where
   directed N₁ N₂ :=
-    ⟨⟨_, N₁.2.sup N₂.2⟩, Subtype.coe_le_coe.mp le_sup_left, Subtype.coe_le_coe.mp le_sup_right⟩
+    ⟨⟨_, N₁.property.sup N₂.property⟩, Subtype.coe_le_coe.mp le_sup_left,
+      Subtype.coe_le_coe.mp le_sup_right⟩
 
 instance : DirectedSystem _ (fgSystem R M · · · ·) where
   map_self _ _ := rfl
@@ -57,7 +57,7 @@ variable {R M}
 
 set_option backward.isDefEq.respectTransparency.types false in
 lemma equiv_comp_of (N : {N : Submodule R M // N.FG}) :
-    (equiv R M).toLinearMap ∘ₗ of _ _ _ _ N = N.1.subtype := by
+    (equiv R M).toLinearMap ∘ₗ of _ _ _ _ N = N.val.subtype := by
   ext; simp [equiv]
 
 end fgSystem

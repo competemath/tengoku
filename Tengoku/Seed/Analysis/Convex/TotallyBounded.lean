@@ -2,25 +2,24 @@
 Copyright (c) 2024 Christopher Hoskin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christopher Hoskin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.UniformSpace.Cauchy
-public import Tengoku.Seed.Analysis.Convex.Hull
-public import Tengoku.Seed.Topology.Algebra.IsUniformGroup.Basic
 public import Tengoku.Seed.Topology.Algebra.Module.LocallyConvex
+
+import Tengoku.Seed.Topology.Algebra.IsUniformGroup.Basic
 
 /-!
 # Totally Bounded sets and Convex Hulls
 
 ## Main statements
 
-- `totallyBounded_convexHull`: The convex hull of a totally bounded set is totally bounded.
+* `totallyBounded_convexHull`: The convex hull of a totally bounded set is totally bounded.
 
 ## References
 
-* [Bourbaki, *Topological Vector Spaces*][bourbaki1987]
+* {cite "bourbaki1987"}[Bourbaki, _Topological Vector Spaces_]
 
 ## Tags
 

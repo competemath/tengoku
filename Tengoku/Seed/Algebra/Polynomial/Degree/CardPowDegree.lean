@@ -2,12 +2,11 @@
 Copyright (c) 2021 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.AbsoluteValue.Euclidean
-public import Tengoku.Seed.Algebra.Order.Ring.Basic
 public import Tengoku.Seed.Algebra.Polynomial.FieldDivision
 
 /-!
@@ -23,13 +22,12 @@ to `q ^ degree p` (where `q ^ degree 0 = 0`) is an absolute value.
   to `q ^ degree p` (where `q ^ degree 0 = 0`)
 
 ## Main results
+
 * `Polynomial.cardPowDegree_isEuclidean`: `cardPowDegree` respects the
   Euclidean domain structure on the ring of polynomials
-
 -/
 
 @[expose] public section
-
 
 namespace Polynomial
 
@@ -39,9 +37,11 @@ open AbsoluteValue
 
 open Polynomial
 
-/-- `cardPowDegree` is the absolute value on `𝔽_q[t]` sending `f` to `q ^ degree f`.
+/--
+`cardPowDegree` is the absolute value on `𝔽_q[t]` sending `f` to `q ^ degree f`.
 
-`cardPowDegree 0` is defined to be `0`. -/
+`cardPowDegree 0` is defined to be `0`.
+-/
 noncomputable def cardPowDegree : AbsoluteValue Fq[X] ℤ :=
   have card_pos : 0 < Fintype.card Fq := Fintype.card_pos_iff.mpr inferInstance
   have pow_pos : ∀ n, 0 < (Fintype.card Fq : ℤ) ^ n := fun n =>
@@ -79,9 +79,11 @@ theorem cardPowDegree_apply [DecidableEq Fq] (p : Fq[X]) :
 theorem cardPowDegree_zero : cardPowDegree (0 : Fq[X]) = 0 := rfl
 
 @[simp]
-theorem cardPowDegree_nonzero (p : Fq[X]) (hp : p ≠ 0) :
+theorem cardPowDegree_of_ne_zero (p : Fq[X]) (hp : p ≠ 0) :
     cardPowDegree p = (Fintype.card Fq : ℤ) ^ p.natDegree :=
   ite_eq_right hp
+
+@[deprecated (since := "2026-10-13")] alias cardPowDegree_nonzero := cardPowDegree_of_ne_zero
 
 theorem cardPowDegree_isEuclidean : IsEuclidean (cardPowDegree : AbsoluteValue Fq[X] ℤ) :=
   have card_pos : 0 < Fintype.card Fq := Fintype.card_pos_iff.mpr inferInstance

@@ -2,15 +2,15 @@
 Copyright (c) 2022 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.DFinsupp.Interval
 public import Tengoku.Seed.Data.DFinsupp.Multiset
-public import Tengoku.Seed.Order.Interval.Finset.Nat
 public import Tengoku.Seed.Order.Lattice.Nat
-public import Tengoku.Seed.Algebra.Order.Group.Nat
+
+import Tengoku.Seed.Algebra.Order.Group.Nat
 
 /-!
 # Finite intervals of multisets
@@ -24,11 +24,9 @@ We implement the intervals via the intervals on `DFinsupp`, rather than via filt
 `Multiset.Powerset`; this is because `(Multiset.replicate n x).Powerset` has `2^n` entries not `n+1`
 entries as it contains duplicates. We do not go via `Finsupp` as this would be noncomputable, and
 multisets are typically used computationally.
-
 -/
 
 public section
-
 
 open Finset DFinsupp
 

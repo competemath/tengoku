@@ -2,12 +2,13 @@
 Copyright (c) 2021 Vladimir Goryachev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Vladimir Goryachev, Kyle Miller, Kim Morrison, Eric Rodriguez
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Set.Finite.Basic
-public import Tengoku.Seed.Algebra.Group.Nat.Defs
+
+import Tengoku.Seed.Algebra.Group.Nat.Defs
 
 /-!
 # Counting on ℕ
@@ -16,7 +17,6 @@ This file defines the `count` function, which gives, for any predicate on the na
 "how many numbers under `k` satisfy this predicate?".
 We then prove several expected lemmas about `count`, relating it to the cardinality of other
 objects, and helping to evaluate it for specific `k`.
-
 -/
 
 @[expose] public section

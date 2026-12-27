@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,7 @@ public import Tengoku.Seed.AlgebraicTopology.ModelCategory.Instances
 We introduce a typeclass `ModelCategory C` expressing that `C` is equipped with
 classes of morphisms named "fibrations", "cofibrations" and "weak equivalences"
 which satisfy the axioms of (closed) model categories as they appear for example
-in *Simplicial Homotopy Theory* by Goerss and Jardine. We also provide an
+in _Simplicial Homotopy Theory_ by Goerss and Jardine. We also provide an
 alternate constructor `ModelCategory.mk'` which uses a formulation of the axioms
 using weak factorization systems.
 
@@ -22,10 +22,10 @@ As a given category `C` may have several model category structures, it is advisa
 to define only local instances of `ModelCategory`, or to set these instances on type synonyms.
 
 ## References
-* [Daniel G. Quillen, Homotopical algebra][Quillen1967]
-* [Paul G. Goerss, John F. Jardine, Simplicial Homotopy Theory][goerss-jardine-2009]
-* https://ncatlab.org/nlab/show/model+category
 
+* {cite "Quillen1967"}[Daniel G. Quillen, Homotopical algebra]
+* {cite "goerss-jardine-2009"}[Paul G. Goerss, John F. Jardine, Simplicial Homotopy Theory]
+* https://ncatlab.org/nlab/show/model+category
 -/
 
 @[expose] public section
@@ -113,8 +113,6 @@ private lemma mk'.cm3a_aux [CategoryWithFibrations C] [CategoryWithCofibrations 
     ⟨hw.hp, (weakEquivalence_iff _).1 (weakEquivalence_of_precomp_of_fac hw.fac)⟩
   simpa only [weakEquivalence_iff] using (of_retract this h').2
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- Constructor for `ModelCategory C` which assumes a formulation of axioms
 using weak factorization systems. -/
 @[instance_reducible]

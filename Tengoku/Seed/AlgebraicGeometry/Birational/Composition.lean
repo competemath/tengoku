@@ -2,10 +2,11 @@
 Copyright (c) 2026 Justus Springer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Justus Springer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.AlgebraicGeometry.Birational.Birational
 public import Tengoku.Seed.AlgebraicGeometry.Birational.Dominant
 
 /-!
@@ -15,17 +16,16 @@ This file defines composition for partial maps and rational maps between schemes
 
 ## Main definitions
 
-- `Scheme.PartialMap.comp`: given a dominant partial map `f : X.PartialMap Y` and any partial map
+* `Scheme.PartialMap.comp`: given a dominant partial map `f : X.PartialMap Y` and any partial map
   `g : Y.PartialMap Z`, their composition `f.comp g : X.PartialMap Z` is defined on the preimage
   of `g`'s domain under `f`.
-- `Scheme.RationalMap.comp`: composition of rational maps, defined via a dominant representative.
+* `Scheme.RationalMap.comp`: composition of rational maps, defined via a dominant representative.
 
 ## Main statements
 
-- `Scheme.PartialMap.comp_equiv_of_equiv`: Composition respects equivalence of partial maps.
-- `Scheme.PartialMap.comp_assoc`: Composition of partial maps is associative.
-- `Scheme.RationalMap.comp_assoc`: Composition of rational maps is associative.
-
+* `Scheme.PartialMap.comp_equiv_of_equiv`: Composition respects equivalence of partial maps.
+* `Scheme.PartialMap.comp_assoc`: Composition of partial maps is associative.
+* `Scheme.RationalMap.comp_assoc`: Composition of rational maps is associative.
 -/
 
 @[expose] public section
@@ -46,49 +46,37 @@ namespace PartialMap
 
 /-- Composition of partial maps. The domain of `f.comp g` is the preimage of `g.domain` under `f`,
 viewed as an open subscheme of `X`. Requires `f.hom` to be dominant so that the domain is dense. -/
-@[simps]
+@[implicit_reducible, simps]
 noncomputable def comp (f : X.PartialMap Y) [IsDominant f.hom] (g : Y.PartialMap Z) :
     X.PartialMap Z where
   domain := f.domain.ι ''ᵁ f.hom ⁻¹ᵁ g.domain
-  dense_domain := (f.domain.ι ''ᵁ f.hom ⁻¹ᵁ g.domain).2.dense <| by
+  dense_domain := (f.domain.ι ''ᵁ f.hom ⁻¹ᵁ g.domain).is_open'.dense <| by
     simpa [← Set.nonempty_preimage_iff] using
-      f.hom.denseRange.inter_open_nonempty _ g.domain.2 g.dense_domain.nonempty
+      f.hom.denseRange.inter_open_nonempty _ g.domain.is_open' g.dense_domain.nonempty
   hom := (f.domain.ι.isoImage _).inv ≫ f.hom ∣_ g.domain ≫ g.hom
 
 set_option backward.isDefEq.respectTransparency false in
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.2h6v.s8.f75531205413 from=seed src=0 shape=fa18ba99 vocab=40939292
--/
 lemma comp_restrict_left (f : X.PartialMap Y) [IsDominant f.hom] (U : X.Opens)
     (hU : Dense (U : Set X)) (hU' : U ≤ f.domain) (g : Y.PartialMap Z) :
     (f.restrict U hU hU').comp g = (f.comp g).restrict (f.domain.ι ''ᵁ f.hom ⁻¹ᵁ g.domain ⊓ U)
-      ((f.comp g).dense_domain.inter_of_isOpen_right hU U.2) inf_le_left := by
+      ((f.comp g).dense_domain.inter_of_isOpen_right hU U.is_open') inf_le_left := by
   ext
   · simp [ι_image_homOfLE_eq_ι_image_inf]
   · simp [morphismRestrict_comp, isoImage_ι_inv_morphismRestrict_homOfLE_assoc, isoOfEq_hom]
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.2h6v.s8.ff705ccfc36a from=seed src=0 shape=b1f8c9d3 vocab=67a668c3
--/
 lemma comp_restrict_right (f : X.PartialMap Y) [IsDominant f.hom] (g : Y.PartialMap Z)
     (V : Y.Opens) (hV : Dense (V : Set Y)) (hV' : V ≤ g.domain) :
     f.comp (g.restrict V hV hV') = (f.comp g).restrict
-      (f.domain.ι ''ᵁ (f.hom ⁻¹ᵁ V)) ((f.domain.ι ''ᵁ f.hom ⁻¹ᵁ V).2.dense <| by
+      (f.domain.ι ''ᵁ (f.hom ⁻¹ᵁ V)) ((f.domain.ι ''ᵁ f.hom ⁻¹ᵁ V).is_open'.dense <| by
         simpa [← Set.nonempty_preimage_iff] using
-          f.hom.denseRange.inter_open_nonempty _ V.2 hV.nonempty)
+          f.hom.denseRange.inter_open_nonempty _ V.is_open' hV.nonempty)
       (f.domain.ι.image_mono (f.hom.preimage_mono hV')) := by
   ext
   · simp
   · simp [← f.domain.ι.isoImage_inv_homOfLE_assoc _ _ (f.hom.preimage_mono hV'),
       ← morphismRestrict_homOfLE_assoc f.hom _ _ hV']
 
-set_option backward.defeqAttrib.useBackward true in
-/-- Composition respects equivalence of partial maps on the left.
-@isnad1 id=equiv.1h6v.s6.fea027e2f3fe from=seed src=0 shape=7d2c0131 vocab=165e7dd1
--/
+/-- Composition respects equivalence of partial maps on the left. -/
 lemma comp_equiv_of_equiv_left {f₁ f₂ : X.PartialMap Y} [IsDominant f₁.hom] [IsDominant f₂.hom]
     (h : f₁.equiv f₂) (g : Y.PartialMap Z) :
     (f₁.comp g).equiv (f₂.comp g) := by
@@ -99,10 +87,7 @@ lemma comp_equiv_of_equiv_left {f₁ f₂ : X.PartialMap Y} [IsDominant f₁.hom
   rw [comp_restrict_left, comp_restrict_left] at e
   exact equiv_of_restrict_eq _ _ e
 
-set_option backward.defeqAttrib.useBackward true in
-/-- Composition respects equivalence of partial maps on the right.
-@isnad1 id=equiv.1h6v.s6.7af02d3e84d7 from=seed src=0 shape=20da1819 vocab=165e7dd1
--/
+/-- Composition respects equivalence of partial maps on the right. -/
 lemma comp_equiv_of_equiv_right (f : X.PartialMap Y) [IsDominant f.hom] {g₁ g₂ : Y.PartialMap Z}
     (h : g₁.equiv g₂) : (f.comp g₁).equiv (f.comp g₂) := by
   obtain ⟨W, hW, hW₁, hW₂, e⟩ := h
@@ -112,18 +97,12 @@ lemma comp_equiv_of_equiv_right (f : X.PartialMap Y) [IsDominant f.hom] {g₁ g�
   rw [comp_restrict_right, comp_restrict_right] at e
   exact equiv_of_restrict_eq _ _ e
 
-/-- Composition respects equivalence of partial maps in both arguments.
-@isnad1 id=equiv.2h7v.s6.40745fea9817 from=seed src=0 shape=e6b22df2 vocab=165e7dd1
--/
+/-- Composition respects equivalence of partial maps in both arguments. -/
 lemma comp_equiv_of_equiv (f₁ f₂ : X.PartialMap Y) [IsDominant f₁.hom] [IsDominant f₂.hom]
     (hf : f₁.equiv f₂) (g₁ g₂ : Y.PartialMap Z) (hg : g₁.equiv g₂) :
     (f₁.comp g₁).equiv (f₂.comp g₂) :=
   equivalence_rel.trans (comp_equiv_of_equiv_left hf _) (comp_equiv_of_equiv_right _ hg)
 
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=isdomina.0h5v.s6.32651d5f5db0 from=seed src=0 shape=48de7877 vocab=fab34442
--/
 instance isDominant_comp_hom (f : X.PartialMap Y) [IsDominant f.hom] (g : Y.PartialMap Z)
     [IsDominant g.hom] : IsDominant (f.comp g).hom := by
   dsimp only [comp_domain, comp_hom]
@@ -131,11 +110,7 @@ instance isDominant_comp_hom (f : X.PartialMap Y) [IsDominant f.hom] (g : Y.Part
   infer_instance
 
 set_option backward.isDefEq.respectTransparency false in
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h7v.s7.1ffe29a16cd5 from=seed src=0 shape=cd0ef803 vocab=ff713f03
--/
-@[simp]
+@[simp, grind _=_]
 lemma comp_assoc {X₁ X₂ X₃ Y : Scheme.{u}} [PreirreducibleSpace X₁] [IrreducibleSpace X₂]
     [Nonempty X₃] (f : X₁.PartialMap X₂) [IsDominant f.hom] (g : X₂.PartialMap X₃)
     [IsDominant g.hom] (h : X₃.PartialMap Y) :
@@ -151,11 +126,6 @@ lemma comp_assoc {X₁ X₂ X₃ Y : Scheme.{u}} [PreirreducibleSpace X₁] [Irr
     congr 1
     simp [← cancel_mono (Opens.ι _)]
 
-set_option backward.isDefEq.respectTransparency false in
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h5v.s6.a7c592f8c203 from=seed src=0 shape=b227521c vocab=5fd45bdb
--/
 @[simp]
 lemma comp_toPartialMap (f : X.PartialMap Y) [IsDominant f.hom] (g : Y ⟶ Z) :
     f.comp g.toPartialMap = f.compHom g := by
@@ -164,10 +134,7 @@ lemma comp_toPartialMap (f : X.PartialMap Y) [IsDominant f.hom] (g : Y ⟶ Z) :
   · simp_rw [comp_hom, Hom.toPartialMap_domain, Hom.toPartialMap_hom, compHom_hom, topIso_hom,
       morphismRestrict_ι_assoc, f.domain.isoImage_ι_inv_ι_assoc, isoOfEq_hom]
 
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h3v.s6.2751694669b8 from=seed src=0 shape=38ce4939 vocab=d0925c58
--/
+@[grind =]
 lemma comp_id (f : X.PartialMap Y) [IsDominant f.hom] : f.comp (PartialMap.id Y) = f := by simp
 
 end PartialMap
@@ -183,25 +150,16 @@ noncomputable def comp (f : X ⤏ Y) [f.IsDominant] (g : Y ⤏ Z) : X ⤏ Z :=
     rw [Function.comp_apply, Function.comp_apply, PartialMap.toRationalMap_eq_iff]
     exact PartialMap.comp_equiv_of_equiv_right _ h
 
-/--
-@isnad1 id=eq.0h5v.s6.9b7ecc3938a4 from=seed src=0 shape=8fd655cf vocab=8fe9ed39
--/
 lemma comp_def (f : X ⤏ Y) [f.IsDominant] (g : Y.PartialMap Z) :
     f.comp g.toRationalMap = (f.representative.comp g).toRationalMap :=
   rfl
 
-/--
-@isnad1 id=eq.0h5v.s6.fdcfb7719c16 from=seed src=0 shape=f8af69e3 vocab=88f99551
--/
 lemma toRationalMap_comp (f : X.PartialMap Y) [IsDominant f.hom] (g : Y.PartialMap Z) :
     f.toRationalMap.comp g.toRationalMap = (f.comp g).toRationalMap := by
   rw [RationalMap.comp_def, PartialMap.toRationalMap_eq_iff]
   exact PartialMap.comp_equiv_of_equiv_left f.representative_toRationalMap_equiv _
 
-/--
-@isnad1 id=eq.0h3v.s5.c56d6e66ba24 from=seed src=0 shape=9736d32a vocab=ff21ec06
--/
-@[simp]
+@[simp, grind =]
 lemma comp_id (f : X ⤏ Y) [f.IsDominant] : f.comp (RationalMap.id Y) = f := by
   simp [RationalMap.comp_def]
 
@@ -209,16 +167,10 @@ instance (f : X ⤏ Y) [f.IsDominant] (g : Y ⤏ Z) [g.IsDominant] : (f.comp g).
   rw [← g.toRationalMap_representative, RationalMap.comp_def]
   infer_instance
 
-/--
-@isnad1 id=eq.0h5v.s6.ec8bcb06ea70 from=seed src=0 shape=23ca5207 vocab=f0f8d550
--/
 lemma comp_toRationalMap (f : X ⤏ Y) [f.IsDominant] (h : Y ⟶ Z) :
     f.comp h.toRationalMap = f.compHom h := by
   simp [comp_def, PartialMap.comp_toPartialMap]
 
-/--
-@isnad1 id=eq.0h7v.s6.f9bff8881431 from=seed src=0 shape=19eaa0ed vocab=e8c46e74
--/
 @[grind _=_]
 lemma comp_assoc {X₁ X₂ X₃ Y : Scheme.{u}} [PreirreducibleSpace X₁] [IrreducibleSpace X₂]
     [Nonempty X₃] (f₁ : X₁ ⤏ X₂) [f₁.IsDominant] (f₂ : X₂ ⤏ X₃) [f₂.IsDominant] (f₃ : X₃ ⤏ Y) :
@@ -231,24 +183,18 @@ lemma comp_assoc {X₁ X₂ X₃ Y : Scheme.{u}} [PreirreducibleSpace X₁] [Irr
   apply PartialMap.comp_equiv_of_equiv_right
   rw [toRationalMap_representative]
 
-/--
-@isnad1 id=isover.0h6v.s7.02531d7663f5 from=seed src=0 shape=2797bab8 vocab=24b2532e
--/
-instance isOver_comp {S : Scheme.{u}} [IrreducibleSpace Y] [Nonempty Z] [X.Over S] [Y.Over S]
-    [Z.Over S] (f : X ⤏ Y) [f.IsDominant] [f.IsOver S] (g : Y ⤏ Z) [g.IsDominant] [g.IsOver S] :
-    (f.comp g).IsOver S := by
+lemma isOver_comp {S : Scheme.{u}} {sX : X ⟶ S} {sY : Y ⟶ S} {sZ : Z ⟶ S}
+    [IrreducibleSpace Y] [Nonempty Z] (f : X ⤏ Y) [f.IsDominant] (hf : f.IsOver sX sY)
+    (g : Y ⤏ Z) [g.IsDominant] (hg : g.IsOver sY sZ) : (f.comp g).IsOver sX sZ := by
   rw [isOver_iff, ← comp_toRationalMap, comp_assoc, comp_toRationalMap,
-    isOver_iff.mp ‹g.IsOver S›, comp_toRationalMap, RationalMap.isOver_iff.mp ‹f.IsOver S›]
+    isOver_iff.mp hg, comp_toRationalMap, RationalMap.isOver_iff.mp hf]
 
 end RationalMap
 
 end PreirreducibleSpace
 
 set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h3v.s5.1b03a1a14ccc from=seed src=0 shape=5564d3b6 vocab=d706e59f
--/
-@[simp]
+@[simp, grind =]
 lemma PartialMap.id_comp {X Y : Scheme.{u}} [IrreducibleSpace X] (f : X.PartialMap Y) :
     (PartialMap.id X).comp f = f := by
   ext1
@@ -260,12 +206,39 @@ lemma PartialMap.id_comp {X Y : Scheme.{u}} [IrreducibleSpace X] (f : X.PartialM
       Iso.inv_hom_id_assoc]
     rfl
 
-/--
-@isnad1 id=eq.0h3v.s5.545ec862214e from=seed src=0 shape=5564d3b6 vocab=c6b14af8
--/
 @[simp, grind =]
 lemma RationalMap.id_comp {X Y : Scheme.{u}} [IrreducibleSpace X] (f : X ⤏ Y) :
     (RationalMap.id X).comp f = f := by
   rw [← f.toRationalMap_representative, toRationalMap_comp, PartialMap.id_comp]
+
+lemma PartialIso.toPartialMap_comp_symm [PreirreducibleSpace X] [Nonempty Y] (f : X.PartialIso Y) :
+    f.toPartialMap.comp f.symm.toPartialMap =
+      (PartialMap.id X).restrict f.source f.dense_source le_top := by
+  ext1
+  · -- This change seems hard to remove
+    change f.source.ι ''ᵁ f.iso.hom ⁻¹ᵁ f.target.ι ⁻¹ᵁ f.target = f.source
+    rw [Opens.ι_preimage_self, Hom.preimage_top, Opens.ι_image_top]
+  · -- This change seems hard to remove
+    change (f.source.ι.isoImage (f.iso.hom ⁻¹ᵁ f.target.ι ⁻¹ᵁ f.target)).inv ≫
+      (f.iso.hom ≫ f.target.ι) ∣_ f.target ≫ f.iso.inv ≫ f.source.ι = _
+    simp_rw [morphismRestrict_comp, Opens.morphismRestrict_ι, homOfLE_ι,
+      morphismRestrict_ι, Category.assoc, Iso.hom_inv_id_assoc, Hom.isoImage_inv_ι, isoOfEq_hom,
+      PartialMap.restrict_hom, PartialMap.id_domain, PartialMap.id_hom, topIso_hom, homOfLE_ι]
+    exact (X.homOfLE_ι _).symm
+
+lemma PartialIso.symm_toPartialMap_comp [Nonempty X] [PreirreducibleSpace Y] (f : X.PartialIso Y) :
+    f.symm.toPartialMap.comp f.toPartialMap =
+      (PartialMap.id Y).restrict f.target f.dense_target le_top := by
+  ext1
+  · -- This change seems hard to remove
+    change f.target.ι ''ᵁ f.iso.inv ⁻¹ᵁ f.source.ι ⁻¹ᵁ f.source = f.target
+    rw [Opens.ι_preimage_self, Hom.preimage_top, Opens.ι_image_top]
+  · -- This change seems hard to remove
+    change (f.target.ι.isoImage (f.iso.inv ⁻¹ᵁ f.source.ι ⁻¹ᵁ f.source)).inv ≫
+      (f.iso.inv ≫ f.source.ι) ∣_ f.source ≫ f.iso.hom ≫ f.target.ι = _
+    simp_rw [morphismRestrict_comp, Opens.morphismRestrict_ι, homOfLE_ι,
+      morphismRestrict_ι, Category.assoc, Iso.inv_hom_id_assoc, Hom.isoImage_inv_ι, isoOfEq_hom,
+      PartialMap.restrict_hom, PartialMap.id_domain, PartialMap.id_hom, topIso_hom, homOfLE_ι]
+    exact (Y.homOfLE_ι _).symm
 
 end AlgebraicGeometry.Scheme

@@ -2,22 +2,28 @@
 Copyright (c) 2026 Richard Hill. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Richard Hill, Andrew Yang, Edison Xie
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
-public import Tengoku.Seed.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Topology.Homology
+public import Tengoku.Seed.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Tengoku.Seed.RepresentationTheory.Continuous.TopRep
 
 /-!
-
 # Continuous cohomology
 
 We define continuous cohomology as the homology of the homogeneous cochain complex.
 
-## Implementation details
+## Main definitions
+
+* `TopRep.homogeneousCochains`:
+  The functor taking an `R`-linear `G`-representation to the complex of homogeneous cochains.
+* `continuousCohomology`:
+  The functor taking an `R`-linear `G`-representation to its `n`-th continuous cohomology.
+
+## Implementation notes
 
 We define homogeneous cochains as `g`-invariant continuous function in `C(G, C(G,...,C(G, M)))`
 instead of the usual `C(Gⁿ, M)` to allow more general topological groups other than locally compact
@@ -30,16 +36,11 @@ For the differential map, instead of a finite sum we use the inductive definitio
 `dₙ₊₁ : C(G, _) → C(G, C(G, _)) := const - C(G, dₙ) : f ↦ g ↦ f - dₙ (f (g))`
 See `TopRep.d`.
 
-## Main definition
-- `TopRep.homogeneousCochains`:
-  The functor taking an `R`-linear `G`-representation to the complex of homogeneous cochains.
-- `continuousCohomology`:
-  The functor taking an `R`-linear `G`-representation to its `n`-th continuous cohomology.
-
 ## TODO
-- Show that it coincides with `groupCohomology` for discrete groups.
-- Give the usual description of cochains in terms of `n`-ary functions for locally compact groups.
-- Show that short exact sequences induce long exact sequences in certain scenarios.
+
+* Show that it coincides with `groupCohomology` for discrete groups.
+* Give the usual description of cochains in terms of `n`-ary functions for locally compact groups.
+* Show that short exact sequences induce long exact sequences in certain scenarios.
 -/
 
 @[expose] public section

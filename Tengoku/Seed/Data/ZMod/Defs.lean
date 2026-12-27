@@ -2,24 +2,24 @@
 Copyright (c) 2022 Eric Rodriguez. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Rodriguez
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Fin.Basic
-public import Tengoku.Seed.Algebra.NeZero
 public import Tengoku.Seed.Algebra.Ring.Int.Defs
-public import Tengoku.Seed.Algebra.Ring.GrindInstances  -- shake: keep (used in `example` only)
-public import Tengoku.Seed.Data.Nat.ModEq
 public import Tengoku.Seed.Data.Fintype.EquivFin
-public import Tengoku.Seed.Algebra.Ring.Nat
+public import Tengoku.Seed.Data.Nat.ModEq
+
+import Tengoku.Seed.Algebra.Ring.GrindInstances  -- shake: keep (used in `example` only)
+import Tengoku.Seed.Algebra.Ring.Nat
 
 /-!
 # Definition of `ZMod n` + basic results.
 
 This file provides the basic details of `ZMod n`, including its commutative ring structure.
 
-## Implementation details
+## Implementation notes
 
 This used to be inlined into `Data.ZMod.Basic`. This file imports `CharP.Lemmas`, which is an
 issue; all `CharP` instances create an `Algebra (ZMod p) R` instance; however, this instance may
@@ -30,11 +30,9 @@ for example, the `smul` on the `GaloisField` `CharP` instance should be equal to
 its `SplittingField` structure); there is only one possible `ZMod p` algebra for any `p`, so this
 is not an issue mathematically. For this to be possible, however, we need `CharP.Lemmas` to be
 able to import some part of `ZMod`.
-
 -/
 
 @[expose] public section
-
 
 namespace Fin
 
@@ -45,7 +43,6 @@ We define a commutative ring structure on `Fin n`.
 Afterwards, when we define `ZMod n` in terms of `Fin n`, we use these definitions
 to register the ring structure on `ZMod n` as type class instance.
 -/
-
 
 open Nat.ModEq Int
 
@@ -75,13 +72,6 @@ instance instCommSemigroup (n : ℕ) : CommSemigroup (Fin n) where
         _ ≡ a * (b * c % n) [MOD n] := (Nat.mod_modEq _ _).symm.mul_left _
   mul_comm := Fin.mul_comm
 
--- Shortcut instances to replace the power operation on `Fin` with a more efficient one
-instance (n : ℕ) [NeZero n] : HPow (Fin n) ℕ (Fin n) where
-  hPow a m := npowRecAuto m a
-
-instance (n : ℕ) [NeZero n] : Pow (Fin n) ℕ where
-  pow a m := npowRecAuto m a
-
 private theorem left_distrib_aux (n : ℕ) : ∀ a b c : Fin n, a * (b + c) = a * b + a * c :=
   fun ⟨a, _⟩ ⟨b, _⟩ ⟨c, _⟩ =>
   Fin.eq_of_val_eq <|
@@ -103,6 +93,10 @@ instance instNonUnitalCommRing (n : ℕ) [NeZero n] : NonUnitalCommRing (Fin n) 
 instance instCommMonoid (n : ℕ) [NeZero n] : CommMonoid (Fin n) where
   one_mul := Fin.one_mul
   mul_one := Fin.mul_one
+  -- Use core's `Fin.npow`, which computes by modular exponentiation.
+  npow n x := Fin.npow x n
+  npow_zero := Fin.pow_zero
+  npow_succ n x := Fin.pow_succ x n
 
 /-- Note this is more general than `Fin.instCommRing` as it applies (vacuously) to `Fin 0` too. -/
 instance instHasDistribNeg (n : ℕ) : HasDistribNeg (Fin n) where

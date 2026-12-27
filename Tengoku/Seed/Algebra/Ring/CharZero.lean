@@ -2,15 +2,16 @@
 Copyright (c) 2014 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.GroupWithZero.Units.Basic
 public import Tengoku.Seed.Algebra.Notation.Support
 public import Tengoku.Seed.Algebra.Ring.Units
 public import Tengoku.Seed.Data.Nat.Cast.Basic
 public import Tengoku.Seed.Logic.Embedding.Basic
+
+import Tengoku.Seed.Algebra.GroupWithZero.Units.Basic
 
 /-!
 # Characteristic zero rings
@@ -81,7 +82,7 @@ variable [Semiring R] [CharZero R]
 variable [IsCancelMulZero R]
 
 /-- A characteristic zero domain is torsion-free. -/
-instance (priority := 100) IsAddTorsionFree.of_isCancelMulZero_charZero : IsAddTorsionFree R where
+instance (priority := 100) HasUniqueDiv.of_isCancelMulZero_charZero : HasUniqueDiv R where
   nsmul_right_injective n hn a b hab := by simpa [hn] using hab
 
 end Semiring
@@ -89,12 +90,14 @@ end Semiring
 section NonAssocRing
 variable [NonAssocRing R] [NoZeroDivisors R] [CharZero R]
 
--- `scoped` attribute here and below because the `simp` keys are weak
--- (see https://github.com/leanprover-community/mathlib4/pull/15631)
-@[scoped simp] theorem CharZero.neg_eq_self_iff {a : R} : -a = a ↔ a = 0 :=
+-- For the use of `scoped` rather than `simp`, see library note [Simp lemmas with weak keys]
+@[scoped simp]
+theorem CharZero.neg_eq_self_iff {a : R} : -a = a ↔ a = 0 :=
   neg_eq_iff_add_eq_zero.trans add_self_eq_zero
 
-@[scoped simp] theorem CharZero.eq_neg_self_iff {a : R} : a = -a ↔ a = 0 :=
+-- For the use of `scoped` rather than `simp`, see library note [Simp lemmas with weak keys]
+@[scoped simp]
+theorem CharZero.eq_neg_self_iff {a : R} : a = -a ↔ a = 0 :=
   eq_neg_iff_add_eq_zero.trans add_self_eq_zero
 
 theorem nat_mul_inj {n : ℕ} {a b : R} (h : (n : R) * a = (n : R) * b) : n = 0 ∨ a = b := by

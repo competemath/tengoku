@@ -2,13 +2,14 @@
 Copyright (c) 2026 Jack McKoen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jack McKoen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Braided
-public import Tengoku.Seed.CategoryTheory.Monoidal.Limits.HasLimits
 public import Tengoku.Seed.CategoryTheory.Monoidal.PushoutProduct
+
+import Tengoku.Seed.CategoryTheory.Monoidal.Limits.HasLimits
 
 /-!
 # Monoidal structure on the arrow category of a cartesian closed category.
@@ -19,7 +20,6 @@ given by the tensor product on `C`).
 
 If `C` also has pullbacks, then `Arrow C` has a monoidal closed structure given by the pullback-hom
 (the Leibniz construction given by the internal hom on `C`).
-
 -/
 
 public section
@@ -82,14 +82,12 @@ lemma associator_naturality {X₁ X₂ X₃ Y₁ Y₂ Y₃ : Arrow C}
       simp [← whisker_exchange_assoc, reassoc_of% this]
     cat_disch
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 lemma leftUnitor_naturality {X Y : Arrow C} (f : X ⟶ Y) :
     𝟙_ _ ◁ f ≫ (λ_ Y).hom = (λ_ X).hom ≫ f := by
   refine Arrow.hom_ext _ _ (pushout.hom_ext (by simp) ?_) (by simp)
   apply (initialIsInitial.ofIso (mulZero initialIsInitial).symm).hom_ext
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 lemma rightUnitor_naturality {X Y : Arrow C} (f : X ⟶ Y) :
     f ▷ 𝟙_ _ ≫ (ρ_ Y).hom = (ρ_ X).hom ≫ f := by

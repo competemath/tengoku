@@ -2,12 +2,11 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.Grp.Limits
-public import Tengoku.Seed.CategoryTheory.Monoidal.Cartesian.Mon
 public import Tengoku.Seed.CategoryTheory.Monoidal.Grp
 
 /-!
@@ -75,7 +74,7 @@ variable (G) in
 @[to_additive (attr := simps)
 /-- If `G` is an additive group object, then `Hom(-, G)` is a presheaf of additive groups. -/]
 def yonedaGrpObj : Cᵒᵖ ⥤ GrpCat.{v} where
-  obj X := GrpCat.of (unop X ⟶ G)
+  obj X := ↧(unop X ⟶ G)
   map φ := GrpCat.ofHom ((yonedaMonObj G).map φ).hom
 
 variable (G) in
@@ -135,8 +134,8 @@ def yonedaGrpFullyFaithful : yonedaGrp (C := C).FullyFaithful where
     Grp.homMk' (yonedaMonFullyFaithful.preimage ((Functor.whiskerRight α (forget₂ GrpCat MonCat))))
   map_preimage {G H} α := by
     ext X : 3
-    exact congr(($(yonedaMonFullyFaithful.map_preimage (X := G.toMon) (Y := H.toMon)
-      (Functor.whiskerRight α (forget₂ GrpCat MonCat))).app X).hom)
+    congrm ($(yonedaMonFullyFaithful.map_preimage (X := G.toMon) (Y := H.toMon)
+     (Functor.whiskerRight α (forget₂ GrpCat MonCat))).app X).hom
   preimage_map f := by
     ext
     congr

@@ -2,14 +2,15 @@
 Copyright (c) 2022 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.EuclideanDomain.Int
-public import Tengoku.Seed.Data.Nat.Prime.Int
 public import Tengoku.Seed.Data.ZMod.Basic
-public import Tengoku.Seed.RingTheory.PrincipalIdealDomain
+
+import Tengoku.Seed.Algebra.EuclideanDomain.Int
+import Tengoku.Seed.Data.Nat.Prime.Int
+import Tengoku.Seed.RingTheory.PrincipalIdealDomain
 
 /-!
 # Coprimality and vanishing
@@ -29,7 +30,7 @@ namespace ZMod
 theorem eq_zero_iff_gcd_ne_one {a : ℤ} {p : ℕ} [pp : Fact p.Prime] :
     (a : ZMod p) = 0 ↔ a.gcd p ≠ 1 := by
   rw [Ne, Int.gcd_comm, ← Int.isCoprime_iff_gcd_eq_one,
-    (Nat.prime_iff_prime_int.1 pp.1).coprime_iff_not_dvd, Classical.not_not,
+    (Nat.prime_iff_prime_int.1 pp.out).coprime_iff_not_dvd, Classical.not_not,
     intCast_zmod_eq_zero_iff_dvd]
 
 /-- If an integer `a` and a prime `p` satisfy `gcd a p = 1`, then `a : ZMod p` is nonzero. -/

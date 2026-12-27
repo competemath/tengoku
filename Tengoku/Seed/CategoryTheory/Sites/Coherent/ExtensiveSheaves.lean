@@ -2,16 +2,16 @@
 Copyright (c) 2023 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson, Filippo A. E. Nuccio, Riccardo Brasca
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Finite
 public import Tengoku.Seed.CategoryTheory.Sites.Canonical
 public import Tengoku.Seed.CategoryTheory.Sites.Coherent.Basic
-public import Tengoku.Seed.CategoryTheory.Sites.Preserves
-/-!
 
+import Tengoku.Seed.CategoryTheory.Sites.Preserves
+
+/-!
 # Sheaves for the extensive topology
 
 This file characterises sheaves for the extensive topology.
@@ -34,7 +34,7 @@ variable {C : Type*} [Category* C] {D : Type*} [Category* D]
 
 variable [FinitaryPreExtensive C]
 
-/-- A presieve is *extensive* if it is finite and its arrows induce an isomorphism from the
+/-- A presieve is _extensive_ if it is finite and its arrows induce an isomorphism from the
 coproduct to the target. -/
 class Presieve.Extensive {X : C} (R : Presieve X) : Prop where
   /-- `R` consists of a finite collection of arrows that together induce an isomorphism from the

@@ -2,15 +2,13 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Mario Carneiro, Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.CharZero.Defs
-public import Tengoku.Seed.Algebra.Group.Hom.Defs
 public import Tengoku.Seed.Algebra.Group.Equiv.Defs
 public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.ExistsOfLE
-public import Tengoku.Seed.Algebra.Order.ZeroLEOne
 public import Tengoku.Seed.Order.WithBot
 
 /-! # Adjoining top/bottom elements to ordered monoids.
@@ -126,11 +124,11 @@ lemma coe_add_eq_top_iff : a + y = ⊤ ↔ y = ⊤ := by simp
 
 lemma _root_.IsAddLeftRegular.withTop (ha : IsAddLeftRegular a) :
     IsAddLeftRegular (a : WithTop α) := by
-  rintro (_ | b) (_ | c) <;> simp [none_eq_top, some_eq_coe, ← coe_add, ha.eq_iff]
+  rintro (_ | b) (_ | c) <;> simp [none_eq_top, optionSome_eq_some, ← coe_add, ha.eq_iff]
 
 lemma _root_.IsAddRightRegular.withTop (ha : IsAddRightRegular a) :
     IsAddRightRegular (a : WithTop α) := by
-  rintro (_ | b) (_ | c) <;> simp [none_eq_top, some_eq_coe, ← coe_add, ha.eq_iff]
+  rintro (_ | b) (_ | c) <;> simp [none_eq_top, optionSome_eq_some, ← coe_add, ha.eq_iff]
 
 set_option backward.isDefEq.respectTransparency false in
 lemma _root_.AddLECancellable.withTop [LE α] (ha : AddLECancellable a) :
@@ -138,8 +136,8 @@ lemma _root_.AddLECancellable.withTop [LE α] (ha : AddLECancellable a) :
   rintro (_ | b) (_ | c)
   · simp [none_eq_top]
   · simp [none_eq_top]
-  · simp [some_eq_coe, ← coe_add, none_eq_top]
-  · simpa [none_eq_top, some_eq_coe, ← coe_add] using fun a ↦ ha a
+  · simp [optionSome_eq_some, ← coe_add, none_eq_top]
+  · simpa [none_eq_top, optionSome_eq_some, ← coe_add] using fun a ↦ ha a
 
 lemma add_right_inj [IsRightCancelAdd α] (hz : z ≠ ⊤) : x + z = y + z ↔ x = y := by
   lift z to α using hz; exact (IsAddRightRegular.all _).withTop.eq_iff
@@ -315,6 +313,21 @@ instance addMonoidWithOne : AddMonoidWithOne (WithTop α) where
 @[simp] lemma top_ne_ofNat (n : ℕ) [n.AtLeastTwo] : (⊤ : WithTop α) ≠ ofNat(n) :=
   top_ne_natCast n
 
+@[simp] theorem natCast_eq_some_iff {n : ℕ} {x : α} : n = (x : WithTop α) ↔ n = x := by
+  norm_cast
+@[simp] theorem some_eq_natCast_iff {n : ℕ} {x : α} : (x : WithTop α) = n ↔ x = n := by
+  norm_cast
+
+@[simp] theorem natCast_le_some_iff {n : ℕ} {x : α} [LE α] : n ≤ (x : WithTop α) ↔ n ≤ x := by
+  norm_cast
+@[simp] theorem some_le_natCast_iff {n : ℕ} {x : α} [LE α] : (x : WithTop α) ≤ n ↔ x ≤ n := by
+  norm_cast
+
+@[simp] theorem natCast_lt_some_iff {n : ℕ} {x : α} [LT α] : n < (x : WithTop α) ↔ n < x := by
+  norm_cast
+@[simp] theorem some_lt_natCast_iff {n : ℕ} {x : α} [LT α] : (x : WithTop α) < n ↔ x < n := by
+  norm_cast
+
 @[simp] lemma map_ofNat {f : α → β} (n : ℕ) [n.AtLeastTwo] :
     WithTop.map f (ofNat(n) : WithTop α) = f (ofNat(n)) := map_coe f n
 
@@ -455,6 +468,10 @@ theorem one_eq_map_iff {α} {f : α → β} {v : WithBot α} [One β] :
 instance zeroLEOneClass [Zero α] [LE α] [ZeroLEOneClass α] : ZeroLEOneClass (WithBot α) :=
   ⟨coe_le_coe.2 zero_le_one⟩
 
+@[to_additive lt_zero_iff_eq_bot]
+lemma lt_one_iff_eq_bot [Preorder α] [IsBotOneClass α] {a : WithBot α} : a < 1 ↔ a = ⊥ := by
+  induction a <;> simp
+
 end One
 
 section Add
@@ -487,11 +504,11 @@ lemma coe_add_eq_bot_iff : a + y = ⊥ ↔ y = ⊥ := by simp
 
 lemma _root_.IsAddLeftRegular.withBot (ha : IsAddLeftRegular a) :
     IsAddLeftRegular (a : WithBot α) := by
-  rintro (_ | b) (_ | c) <;> simp [none_eq_bot, some_eq_coe, ← coe_add]; simpa using @ha _ _
+  rintro (_ | b) (_ | c) <;> simp [none_eq_bot, optionSome_eq_some, ← coe_add]; simpa using @ha _ _
 
 lemma _root_.IsAddRightRegular.withBot (ha : IsAddRightRegular a) :
     IsAddRightRegular (a : WithBot α) := by
-  rintro (_ | b) (_ | c) <;> simp [none_eq_bot, some_eq_coe, ← coe_add]; simpa using @ha _ _
+  rintro (_ | b) (_ | c) <;> simp [none_eq_bot, optionSome_eq_some, ← coe_add]; simpa using @ha _ _
 
 set_option backward.isDefEq.respectTransparency false in
 lemma _root_.AddLECancellable.withBot [LE α] (ha : AddLECancellable a) :
@@ -499,8 +516,8 @@ lemma _root_.AddLECancellable.withBot [LE α] (ha : AddLECancellable a) :
   rintro (_ | b) (_ | c)
   · simp [none_eq_bot]
   · simp [none_eq_bot]
-  · simp [some_eq_coe, ← coe_add, none_eq_bot]
-  · simpa [none_eq_bot, some_eq_coe, ← coe_add] using fun a ↦ ha a
+  · simp [optionSome_eq_some, ← coe_add, none_eq_bot]
+  · simpa [none_eq_bot, optionSome_eq_some, ← coe_add] using fun a ↦ ha a
 
 lemma add_right_inj [IsRightCancelAdd α] (hz : z ≠ ⊥) : x + z = y + z ↔ x = y := by
   lift z to α using hz; cases x <;> cases y <;> simp [← coe_add]
@@ -675,6 +692,21 @@ instance addMonoidWithOne : AddMonoidWithOne (WithBot α) :=
   natCast_ne_bot n
 @[simp] lemma bot_ne_ofNat (n : ℕ) [n.AtLeastTwo] : (⊥ : WithBot α) ≠ ofNat(n) :=
   bot_ne_natCast n
+
+@[simp] theorem natCast_eq_some_iff {n : ℕ} {x : α} : n = (x : WithBot α) ↔ n = x := by
+  norm_cast
+@[simp] theorem some_eq_natCast_iff {n : ℕ} {x : α} : (x : WithBot α) = n ↔ x = n := by
+  norm_cast
+
+@[simp] theorem natCast_le_some_iff {n : ℕ} {x : α} [LE α] : n ≤ (x : WithBot α) ↔ n ≤ x := by
+  norm_cast
+@[simp] theorem some_le_natCast_iff {n : ℕ} {x : α} [LE α] : (x : WithBot α) ≤ n ↔ x ≤ n := by
+  norm_cast
+
+@[simp] theorem natCast_lt_some_iff {n : ℕ} {x : α} [LT α] : n < (x : WithBot α) ↔ n < x := by
+  norm_cast
+@[simp] theorem some_lt_natCast_iff {n : ℕ} {x : α} [LT α] : (x : WithBot α) < n ↔ x < n := by
+  norm_cast
 
 @[simp] lemma map_ofNat {f : α → β} (n : ℕ) [n.AtLeastTwo] :
     WithBot.map f (ofNat(n) : WithBot α) = f ofNat(n) := map_coe f n

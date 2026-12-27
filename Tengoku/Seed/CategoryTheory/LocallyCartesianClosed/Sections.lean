@@ -2,11 +2,10 @@
 Copyright (c) 2025 Sina Hazratpour. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sina Hazratpour
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.LocallyCartesianClosed.ChosenPullbacksAlong
 public import Tengoku.Seed.CategoryTheory.LocallyCartesianClosed.Over
 public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
 
@@ -20,7 +19,6 @@ of `X` over `I`.
 
 In particular, if `C` is cartesian closed, then for all objects `I` in `C`, `toOver I : C ⥤ Over I`
 has a right adjoint.
-
 -/
 
 @[expose] public section
@@ -39,7 +37,7 @@ variable (I : C) [Closed I]
 
 /-- The first leg of a cospan to define `sectionsObj` as a pullback in `C`. -/
 abbrev curryRightUnitorHom : 𝟙_ C ⟶ (I ⟶[C] I) :=
-  curry <| (ρ_ _).hom
+  curry (ρ_ _).hom
 
 variable {I}
 
@@ -54,7 +52,8 @@ open ChosenPullbacksAlong
 
 variable (I) [ChosenPullbacksAlong (curryRightUnitorHom I)]
 
-/-- The functor mapping an object `X : Over I` to the object of sections of `X` over `I`, defined
+/--
+The functor mapping an object `X : Over I` to the object of sections of `X` over `I`, defined
 by the following pullback diagram. The functor's mapping of morphisms is induced by `pullbackMap`,
 that is by the universal property of chosen pullbacks.
 

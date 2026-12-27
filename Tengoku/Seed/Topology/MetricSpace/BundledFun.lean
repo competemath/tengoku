@@ -2,13 +2,13 @@
 Copyright (c) 2025 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Monoid.Defs
+public import Tengoku.Seed.Basic.Rel
 public import Tengoku.Seed.Data.Finset.Lattice.Fold
-public import Tengoku.Seed.Data.Rel
 
 /-!
 # Pseudometrics as bundled functions
@@ -25,7 +25,6 @@ something like `{ fuel: ℕ, time: ℕ }` even though there is no linear order.
 
 In most cases, the codomain will be a linear ordered additive monoid like
 `ℝ`, `ℝ≥0`, `ℝ≥0∞`, in which all of the axioms below are satisfied.
-
 -/
 
 public section
@@ -51,6 +50,7 @@ section Basic
 
 variable [Zero R] [Add R] [LE R] (d : PseudoMetric X R)
 
+@[macro_inline]
 instance : FunLike (PseudoMetric X R) X (X → R) where
   coe := PseudoMetric.toFun
   coe_injective _ := by aesop
@@ -103,7 +103,7 @@ instance [AddZeroClass R] [SemilatticeSup R] [AddLeftMono R] [AddRightMono R] :
       intro x y z
       simp only [sup_le_iff]
       refine ⟨(d.triangle x y z).trans ?_, (d'.triangle x y z).trans ?_⟩ <;>
-      apply add_le_add <;> simp
+      gcongr <;> simp
   }
 
 @[simp, push_cast]

@@ -2,14 +2,15 @@
 Copyright (c) 2025 Jeremy Tan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Tan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Image
-public import Tengoku.Seed.Data.SetLike.Basic
+public import Tengoku.Seed.Basic.SetLike.Basic
 public import Tengoku.Seed.Order.Interval.Set.Defs
 public import Tengoku.Seed.Order.SetNotation
+
+import Tengoku.Seed.Data.Set.Image
 
 /-!
 # Properties of relative upper/lower sets
@@ -146,23 +147,23 @@ lemma isUpperSet_subtype_iff_isRelUpperSet {s : Set { x // P x }} :
     IsUpperSet s ↔ IsRelUpperSet (Subtype.val '' s) P := by
   refine ⟨fun h a x ↦ ?_, fun h a b x y ↦ ?_⟩
   · obtain ⟨a, ma, rfl⟩ := x
-    exact ⟨a.2, fun b x y ↦ by simpa [h (show a ≤ ⟨b, y⟩ by exact x) ma]⟩
-  · have ma : a.1 ∈ Subtype.val '' s := by simp [a.2, y]
-    simpa only [mem_image, Subtype.coe_inj, exists_eq_right] using (h ma).2 x b.2
+    exact ⟨a.property, fun b x y ↦ by simpa [h (show a ≤ ⟨b, y⟩ by exact x) ma]⟩
+  · have ma : a.val ∈ Subtype.val '' s := by simp [a.property, y]
+    simpa only [mem_image, Subtype.coe_inj, exists_eq_right] using (h ma).2 x b.property
 
 lemma isLowerSet_subtype_iff_isRelLowerSet {s : Set { x // P x }} :
     IsLowerSet s ↔ IsRelLowerSet (Subtype.val '' s) P := by
   refine ⟨fun h a x ↦ ?_, fun h a b x y ↦ ?_⟩
   · obtain ⟨a, ma, rfl⟩ := x
-    exact ⟨a.2, fun b x y ↦ by simpa [h (show ⟨b, y⟩ ≤ a by exact x) ma]⟩
-  · have ma : a.1 ∈ Subtype.val '' s := by simp [a.2, y]
-    simpa only [mem_image, Subtype.coe_inj, exists_eq_right] using (h ma).2 x b.2
+    exact ⟨a.property, fun b x y ↦ by simpa [h (show ⟨b, y⟩ ≤ a by exact x) ma]⟩
+  · have ma : a.val ∈ Subtype.val '' s := by simp [a.property, y]
+    simpa only [mem_image, Subtype.coe_inj, exists_eq_right] using (h ma).2 x b.property
 
 instance : SetLike (RelUpperSet P) α where
   coe := RelUpperSet.carrier
   coe_injective s t h := by cases s; cases t; congr
 
-instance : PartialOrder (RelUpperSet P) := .ofSetLike (RelUpperSet P) α
+instance : PartialOrder (RelUpperSet P) := .ofSetLike (RelUpperSet P)
 
 instance : SetLike (RelLowerSet P) α where
   coe := RelLowerSet.carrier

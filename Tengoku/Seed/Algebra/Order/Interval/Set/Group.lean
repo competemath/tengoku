@@ -2,21 +2,18 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Patrick Massot, Yury Kudryashov, Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Group.Abs
 public import Tengoku.Seed.Algebra.Order.Group.Basic
 public import Tengoku.Seed.Algebra.Order.Ring.Defs
-public import Tengoku.Seed.Data.Int.Cast.Basic
 public import Tengoku.Seed.Order.Interval.Set.Basic
-public import Tengoku.Seed.Logic.Pairwise
 
-/-! ### Lemmas about arithmetic operations and intervals. -/
+/-! # Lemmas about arithmetic operations and intervals -/
 
 public section
-
 
 variable {α : Type*}
 
@@ -28,22 +25,21 @@ variable [CommGroup α] [PartialOrder α] [IsOrderedMonoid α] {a c d : α}
 
 /-! `inv_mem_Ixx_iff`, `sub_mem_Ixx_iff` -/
 
-
 @[to_additive]
 theorem inv_mem_Icc_iff : a⁻¹ ∈ Set.Icc c d ↔ a ∈ Set.Icc d⁻¹ c⁻¹ :=
-  and_comm.trans <| and_congr inv_le' le_inv'
+  and_comm.trans <| and_congr inv_le le_inv
 
 @[to_additive]
 theorem inv_mem_Ico_iff : a⁻¹ ∈ Set.Ico c d ↔ a ∈ Set.Ioc d⁻¹ c⁻¹ :=
-  and_comm.trans <| and_congr inv_lt' le_inv'
+  and_comm.trans <| and_congr inv_lt le_inv
 
 @[to_additive]
 theorem inv_mem_Ioc_iff : a⁻¹ ∈ Set.Ioc c d ↔ a ∈ Set.Ico d⁻¹ c⁻¹ :=
-  and_comm.trans <| and_congr inv_le' lt_inv'
+  and_comm.trans <| and_congr inv_le lt_inv
 
 @[to_additive]
 theorem inv_mem_Ioo_iff : a⁻¹ ∈ Set.Ioo c d ↔ a ∈ Set.Ioo d⁻¹ c⁻¹ :=
-  and_comm.trans <| and_congr inv_lt' lt_inv'
+  and_comm.trans <| and_congr inv_lt lt_inv
 
 end OrderedCommGroup
 
@@ -146,7 +142,7 @@ theorem nonempty_Ico_sdiff {x dx y dy : α} (h : dy < dx) (hx : 0 < dx) :
 
 end LinearOrderedAddCommGroup
 
-/-! ### Lemmas about disjointness of translates of intervals -/
+/-! ## Lemmas about disjointness of translates of intervals -/
 
 open scoped Function -- required for scoped `on` notation
 section PairwiseDisjoint

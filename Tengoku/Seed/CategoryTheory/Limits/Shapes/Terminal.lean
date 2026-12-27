@@ -2,22 +2,22 @@
 Copyright (c) 2019 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.IsTerminal
 public import Tengoku.Seed.CategoryTheory.Limits.HasLimits
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.IsTerminal
 
 /-!
 # Initial and terminal objects in a category.
 
 ## References
+
 * [Stacks: Initial and final objects](https://stacks.math.columbia.edu/tag/002B)
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -53,7 +53,7 @@ theorem hasTerminalChangeDiagram (h : HasLimit F₁) : HasLimit F₂ :=
 @[to_dual]
 theorem hasTerminalChangeUniverse [h : HasLimitsOfShape (Discrete.{w} PEmpty) C] :
     HasLimitsOfShape (Discrete.{w'} PEmpty) C where
-  has_limit _ := hasTerminalChangeDiagram C (h.1 (Functor.empty C))
+  has_limit _ := hasTerminalChangeDiagram C (h.has_limit (Functor.empty C))
 
 end Univ
 
@@ -117,15 +117,11 @@ theorem terminal.comp_from [HasTerminal C] {P Q : C} (f : P ⟶ Q) :
     f ≫ terminal.from Q = terminal.from P := by
   simp [eq_iff_true_of_subsingleton]
 
-set_option linter.translate.warnInvalid false in
 /-- The (unique) isomorphism between the chosen initial object and any other initial object. -/
 @[to_dual (attr := simps!)
 /-- The (unique) isomorphism between the chosen terminal object and any other terminal object. -/]
 def initialIsoIsInitial [HasInitial C] {P : C} (t : IsInitial P) : ⊥_ C ≅ P :=
   initialIsInitial.uniqueUpToIso t
-
-attribute [to_dual existing terminalIsoIsTerminal_inv] initialIsoIsInitial_hom
-attribute [to_dual existing terminalIsoIsTerminal_hom] initialIsoIsInitial_inv
 
 /-- Any morphism from a terminal object is split mono. -/
 @[to_dual isSplitEpi_to /-- Any morphism to an initial object is split epi. -/]
@@ -204,10 +200,9 @@ variable {D : Type u₂} [Category.{v₂} D] (G : C ⥤ D)
 /-- The comparison morphism from the image of a terminal object to the terminal object in the target
 category.
 This is an isomorphism iff `G` preserves terminal objects, see
-`CategoryTheory.Limits.PreservesTerminal.ofIsoComparison`.
+`CategoryTheory.Limits.PreservesTerminal.of_iso_comparison`.
 -/
 @[to_dual
--- TODO: Show this is an isomorphism if and only if `G` preserves initial objects.
 /--
 The comparison morphism from the initial object in the target category to the image of the initial
 object.

@@ -2,11 +2,12 @@
 Copyright (c) 2019 Jan-David Salchow. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jan-David Salchow, Sébastien Gouëzel, Jean Lo
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Normed.Operator.Bilinear
+public import Tengoku.Seed.Topology.Algebra.Module.Equiv.Prod
 
 /-!
 # Operator norm: Cartesian products
@@ -57,11 +58,9 @@ theorem opNorm_prod (f : E →L[𝕜] F) (g : E →L[𝕜] G) : ‖f.prod g‖ =
       (opNorm_le_bound _ (norm_nonneg _) fun x =>
         (le_max_right _ _).trans ((f.prod g).le_opNorm x))
 
-
 @[simp]
 theorem opNNNorm_prod (f : E →L[𝕜] F) (g : E →L[𝕜] G) : ‖f.prod g‖₊ = ‖(f, g)‖₊ :=
-  Subtype.ext <| opNorm_prod f g
-
+  Nonneg.ext <| opNorm_prod f g
 
 /-- `ContinuousLinearMap.prod` as a `LinearIsometryEquiv`. -/
 noncomputable def prodₗᵢ (R : Type*)
@@ -71,7 +70,6 @@ noncomputable def prodₗᵢ (R : Type*)
   ⟨prodₗ R, fun ⟨f, g⟩ => opNorm_prod f g⟩
 
 end OpNorm
-
 
 section Prod
 

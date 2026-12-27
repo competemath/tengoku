@@ -2,7 +2,7 @@
 Copyright (c) 2019 Kevin Kappelmann. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Kappelmann
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,12 +15,12 @@ public import Tengoku.Seed.Algebra.ContinuedFractions.Translations
 
 Given a generalized continued fraction `g`, for all `n ≥ 1`, we prove that the continuants (`conts`)
 function indeed satisfies the following recurrences:
-- `Aₙ = bₙ * Aₙ₋₁ + aₙ * Aₙ₋₂`, and
-- `Bₙ = bₙ * Bₙ₋₁ + aₙ * Bₙ₋₂`.
+
+* `Aₙ = bₙ * Aₙ₋₁ + aₙ * Aₙ₋₂`, and
+* `Bₙ = bₙ * Bₙ₋₁ + aₙ * Bₙ₋₂`.
 -/
 
 public section
-
 
 namespace GenContFract
 

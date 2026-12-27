@@ -2,14 +2,14 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.MeasurableSpace.Defs
-public import Tengoku.Seed.GroupTheory.GroupAction.IterateAct
 public import Tengoku.Seed.Data.Rat.Init
 public import Tengoku.Seed.Data.ZMod.Defs
+public import Tengoku.Seed.GroupTheory.GroupAction.IterateAct
+public import Tengoku.Seed.MeasureTheory.MeasurableSpace.Defs
 
 /-!
 # Measurable-space typeclass instances
@@ -51,7 +51,7 @@ instance IterateMulAct.instDiscreteMeasurableSpace {α : Type*} {f : α → α} 
 instance (priority := 100) Subsingleton.measurableSingletonClass
     {α} [MeasurableSpace α] [Subsingleton α] : MeasurableSingletonClass α := by
   refine ⟨fun i => ?_⟩
-  convert! MeasurableSet.univ
+  convert MeasurableSet.univ
   simp [Set.eq_univ_iff_forall, eq_iff_true_of_subsingleton]
 
 instance Bool.instMeasurableSingletonClass : MeasurableSingletonClass Bool := ⟨fun _ => trivial⟩

@@ -2,17 +2,14 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Homology.Homotopy
-public import Tengoku.Seed.Algebra.Homology.ShortComplex.Exact
 public import Tengoku.Seed.Algebra.Homology.Embedding.Extend
 
 /-!
 # Extension of degreewise splittings
-
 -/
 
 @[expose] public section
@@ -38,9 +35,6 @@ noncomputable def splittingExtend (i₂ : ι₂) :
     refine .ofIsZero _ ?_ ?_ ?_
     all_goals exact isZero_extend_X _ _ _ (by tauto)
 
-/--
-@isnad1 id=eq.1h10v.s9.029d410a6a4b from=seed src=0 shape=f3653d75 vocab=3540ff0d
--/
 lemma splittingExtend_apply {i₁ : ι₁} {i₂ : ι₂} (h : e.f i₁ = i₂) :
     splittingExtend e σ i₂ =
       .ofIso (σ _) (S.mapNatIso (e.extendFunctorCompEvalIso C h).symm) := by

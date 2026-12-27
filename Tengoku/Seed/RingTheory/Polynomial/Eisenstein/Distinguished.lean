@@ -2,19 +2,18 @@
 Copyright (c) 2024 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.Polynomial.Eisenstein.Basic
 public import Tengoku.Seed.RingTheory.PowerSeries.Order
-/-!
 
+/-!
 # Distinguished polynomial
 
 In this file we define the predicate `Polynomial.IsDistinguishedAt`
 and develop the most basic lemmas about it.
-
 -/
 
 public section
@@ -26,7 +25,7 @@ variable {R : Type*} [CommRing R]
 
 /--
 Given an ideal `I` of a commutative ring `R`, we say that a polynomial `f : R[X]`
-is *Distinguished at `I`* if `f` is monic and `IsWeaklyEisensteinAt I`.
+is _Distinguished at `I`_ if `f` is monic and `IsWeaklyEisensteinAt I`.
 i.e. `f` is of the form `xⁿ + a₁xⁿ⁻¹ + ⋯ + aₙ` with `aᵢ ∈ I` for all `i`.
 -/
 structure Polynomial.IsDistinguishedAt (f : R[X]) (I : Ideal R) : Prop

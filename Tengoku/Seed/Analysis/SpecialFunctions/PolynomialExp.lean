@@ -2,7 +2,7 @@
 Copyright (c) 2023 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,20 +12,22 @@ public import Tengoku.Seed.Analysis.SpecialFunctions.Exp
 /-!
 # Limits of `P(x) / e ^ x` for a polynomial `P`
 
-In this file we prove that $\lim_{x\to\infty}\frac{P(x)}{e^x}=0$ for any polynomial `P`.
+In this file we prove that $`\lim_{x\to\infty}\frac{P(x)}{e^x}=0` for any polynomial `P`.
 
 ## TODO
 
-Add more similar lemmas: limit at `-∞`, versions with $e^{cx}$ etc.
+Add more similar lemmas: limit at `-∞`, versions with $`e^{cx}` etc.
 
-## Keywords
+## Tags
 
 polynomial, limit, exponential
 -/
 
 public section
 
-open Filter Topology Real
+open Filter Real
+
+open scoped Topology
 
 namespace Polynomial
 

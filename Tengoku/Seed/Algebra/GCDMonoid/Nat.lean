@@ -2,14 +2,14 @@
 Copyright (c) 2018 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Jens Wagemaker, Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.GCDMonoid.Basic
+public import Tengoku.Seed.Algebra.GroupWithZero.Nat
 public import Tengoku.Seed.Algebra.Order.Group.Unbundled.Int
 public import Tengoku.Seed.Algebra.Ring.Int.Units
-public import Tengoku.Seed.Algebra.GroupWithZero.Nat
 
 /-!
 # ℕ and ℤ are normalized GCD monoids.
@@ -23,6 +23,7 @@ public import Tengoku.Seed.Algebra.GroupWithZero.Nat
 * ℤ is a `StrongNormalizedGCDMonoid`
 
 ## Tags
+
 natural numbers, integers, normalization monoid, gcd monoid, greatest common divisor
 -/
 
@@ -81,8 +82,10 @@ theorem normalize_of_nonpos {z : ℤ} (h : z ≤ 0) : normalize z = -z := by
   · rw [normalize_apply, normUnit_eq, ite_eq_right (not_le_of_gt h), Units.val_neg, Units.val_one,
       mul_neg_one]
 
-theorem normalize_coe_nat (n : ℕ) : normalize (n : ℤ) = n :=
+theorem normalize_natCast (n : ℕ) : normalize (n : ℤ) = n :=
   normalize_of_nonneg (ofNat_le_ofNat_of_le <| Nat.zero_le n)
+
+@[deprecated (since := "2026-10-13")] alias normalize_coe_nat := normalize_natCast
 
 theorem abs_eq_normalize (z : ℤ) : |z| = normalize z := by
   cases le_total 0 z <;>
@@ -120,8 +123,8 @@ instance : GCDMonoid ℤ where
 instance : StrongNormalizedGCDMonoid ℤ :=
   { Int.strongNormalizationMonoid,
     (inferInstance : GCDMonoid ℤ) with
-    normalize_gcd := fun _ _ => normalize_coe_nat _
-    normalize_lcm := fun _ _ => normalize_coe_nat _ }
+    normalize_gcd := fun _ _ => normalize_natCast _
+    normalize_lcm := fun _ _ => normalize_natCast _ }
 
 theorem coe_gcd (i j : ℤ) : ↑(Int.gcd i j) = GCDMonoid.gcd i j :=
   rfl
@@ -156,7 +159,7 @@ end Int
 def associatesIntEquivNat : Associates ℤ ≃ ℕ := by
   refine ⟨(·.out.natAbs), (Associates.mk ·), ?_, fun n ↦ ?_⟩
   · refine Associates.forall_associated.2 fun a ↦ ?_
-    refine Associates.mk_eq_mk_iff_associated.2 <| Associated.symm <| ⟨normUnit a, ?_⟩
+    refine Associates.mk_eq_mk_iff_associated.2 <| Associated.symm ⟨normUnit a, ?_⟩
     simp [Int.natCast_natAbs, Int.abs_eq_normalize, normalize_apply]
   · dsimp only [Associates.out_mk]
     rw [← Int.abs_eq_normalize, Int.natAbs_abs, Int.natAbs_natCast]

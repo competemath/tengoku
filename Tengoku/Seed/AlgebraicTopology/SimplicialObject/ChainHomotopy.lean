@@ -2,13 +2,13 @@
 Copyright (c) 2025 Fabian Odermatt. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Fabian Odermatt
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicTopology.SimplicialObject.Homotopy
-public import Tengoku.Seed.AlgebraicTopology.AlternatingFaceMapComplex
 public import Tengoku.Seed.Algebra.Homology.Homotopy
+public import Tengoku.Seed.AlgebraicTopology.AlternatingFaceMapComplex
+public import Tengoku.Seed.AlgebraicTopology.SimplicialObject.Homotopy
 
 /-!
 # Simplicial homotopies induce chain homotopies
@@ -26,7 +26,9 @@ of the chain homotopy as the opposite of alternating sum `∑ i, (-1)^i • H.h 
 universe v u
 
 open CategoryTheory CategoryTheory.SimplicialObject
-open SimplexCategory Simplicial Opposite AlgebraicTopology
+open SimplexCategory Opposite AlgebraicTopology
+
+open scoped Simplicial
 
 namespace CategoryTheory.SimplicialObject.Homotopy
 
@@ -42,17 +44,11 @@ noncomputable def hom (p q : ℕ) : X _⦋p⦌ ⟶ Y _⦋q⦌ :=
     -∑ k : Fin (p + 1), ((-1 : ℤ) ^ (k : ℕ)) • H.h k ≫ eqToHom (by simp [h])
   else 0
 
-/--
-@isnad1 id=eq.0h7v.s10.14eab9afefcb from=seed src=0 shape=f31982bd vocab=29f6a73a
--/
 @[simp]
 lemma hom_eq (p : ℕ) :
     hom H p (p + 1) = -∑ k : Fin (p + 1), ((-1 : ℤ) ^ (k : ℕ)) • H.h k := by
   simp [hom]
 
-/--
-@isnad1 id=eq.1h8v.s7.912660d60988 from=seed src=0 shape=e968daaf vocab=f441e9a6
--/
 @[simp]
 lemma hom_eq_zero (p q : ℕ) (hpq : p + 1 ≠ q) :
     hom H p q = 0 :=
@@ -125,9 +121,6 @@ private lemma comm_succ (n : ℕ) :
     grind
   have h₃ : Disjoint (Finset.disjUnion _ _ h₂) {(0, 0), (Fin.last _, Fin.last _)} := by
     rw [Finset.disjoint_iff_ne]
-    simp only [Finset.mem_insert, forall_eq_or_imp, Prod.forall]
-    rintro ⟨a, _⟩ ⟨b, _⟩
-    simp
     grind
   have h₄ : Disjoint (Finset.disjUnion _ _ h₁) (Finset.disjUnion _ _ h₃) := by
     rw [Finset.disjoint_iff_ne]
@@ -174,9 +167,6 @@ noncomputable def toChainHomotopy (H : Homotopy f g) :
       rw [dNext_eq (i' := n) (w := by simp), prevD_eq (j' := n + 2) (w := by simp)]
       simp [ToChainHomotopy.comm_succ H]
 
-/--
-@isnad1 id=eq.0h7v.s9.c0c0f73fbaee from=seed src=0 shape=7bcb6215 vocab=d2ec1285
--/
 theorem map_homology_eq [CategoryWithHomology C] (H : Homotopy f g) (n : ℕ) :
     (HomologicalComplex.homologyFunctor C _ n).map ((alternatingFaceMapComplex C).map f) =
     (HomologicalComplex.homologyFunctor C _ n).map ((alternatingFaceMapComplex C).map g) := by

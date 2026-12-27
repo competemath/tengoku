@@ -2,12 +2,10 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.LiftingProperties.Basic
-public import Tengoku.Seed.CategoryTheory.Adjunction.Parametrized
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.PullbackObjObj
 
 /-!
@@ -18,7 +16,6 @@ If we have a parametrized adjunction `adj₂ : F ⊣₂ G`,
 we show that `sq₁₂.ι` has the left lifting property with respect to
 `f₃` if and only if `f₂` has the left lifting property with respect
 to `sq₁₃.π`: this is the lemma `ParametrizedAdjunction.hasLiftingProperty_iff`.
-
 -/
 
 @[expose] public section
@@ -40,7 +37,6 @@ variable {F G} (adj₂ : F ⊣₂ G)
   {X₃ Y₃ : C₃} {f₃ : X₃ ⟶ Y₃}
   (sq₁₂ : F.PushoutObjObj f₁ f₂) (sq₁₃ : G.PullbackObjObj f₁ f₃)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given a parametrized adjunction `F ⊣₂ G` between bifunctors, and structures
 `sq₁₂ : F.PushoutObjObj f₁ f₂` and `sq₁₃ : G.PullbackObjObj f₁ f₃`, there are
 as many commutative squares with left map `sq₁₂.ι` and right map `f₃`

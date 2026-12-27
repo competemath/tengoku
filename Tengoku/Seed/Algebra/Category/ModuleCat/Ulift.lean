@@ -2,24 +2,23 @@
 Copyright (c) 2025 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Injective
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Projective
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.ModuleCat
 public import Tengoku.Seed.CategoryTheory.Linear.LinearFunctor
 public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.Preserves
 public import Tengoku.Seed.CategoryTheory.Preadditive.Projective.Preserves
 
-/-!
+import Tengoku.Seed.Algebra.Category.ModuleCat.Injective
+import Tengoku.Seed.Algebra.Category.ModuleCat.Projective
 
+/-!
 # Ulift functor for ModuleCat
 
 In this file, we define the obvious functor `ModuleCat.{v} R ⥤ ModuleCat.{max v v'} R` and prove
 it is exact, fully faithful and preserves projective and injective objects.
-
 -/
 
 @[expose] public section
@@ -39,7 +38,7 @@ variable [Ring R]
 /-- Universe lift functor for `R`-module. -/
 @[simps obj map, pp_with_univ]
 def uliftFunctor : ModuleCat.{v} R ⥤ ModuleCat.{max v v'} R where
-  obj X := ModuleCat.of R (ULift.{v', v} X)
+  obj X := ↧(ULift.{v', v} X)
   map f := ModuleCat.ofHom <|
     ULift.moduleEquiv.symm.toLinearMap.comp (f.hom.comp ULift.moduleEquiv.toLinearMap)
 
@@ -74,11 +73,7 @@ instance : Limits.PreservesLimitsOfSize.{v, v} (uliftFunctor.{v', v} R) :=
 instance : Limits.PreservesFiniteLimits (uliftFunctor.{v', v} R) :=
   Limits.PreservesLimitsOfSize.preservesFiniteLimits _
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=exact.1h2v.s6.29912259618f from=seed src=0 shape=38fcdac6 vocab=bee468c9
--/
 lemma uliftFunctor_map_exact (S : ShortComplex (ModuleCat.{v} R)) (h : S.Exact) :
     (S.map (uliftFunctor R)).Exact := by
   rw [CategoryTheory.ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]

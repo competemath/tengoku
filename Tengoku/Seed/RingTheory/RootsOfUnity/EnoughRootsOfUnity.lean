@@ -2,7 +2,7 @@
 Copyright (c) 2024 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,20 +20,24 @@ the homomorphisms can then be used to separate elements of the source group.
 
 public section
 
-/-- This is a type class recording that a commutative monoid `M` contains primitive `n`th
+/--
+This is a type class recording that a commutative monoid `M` contains primitive `n`th
 roots of unity and such that the group of `n`th roots of unity is cyclic.
 
 Such monoids are suitable targets in the context of duality statements for groups
-of exponent `n`. -/
+of exponent `n`.
+-/
 class HasEnoughRootsOfUnity (M : Type*) [CommMonoid M] (n : ℕ) where
   prim : ∃ m : M, IsPrimitiveRoot m n
   cyc : IsCyclic <| rootsOfUnity n M
 
 namespace HasEnoughRootsOfUnity
 
-lemma exists_primitiveRoot (M : Type*) [CommMonoid M] (n : ℕ) [HasEnoughRootsOfUnity M n] :
+lemma exists_isPrimitiveRoot (M : Type*) [CommMonoid M] (n : ℕ) [HasEnoughRootsOfUnity M n] :
     ∃ ζ : M, IsPrimitiveRoot ζ n :=
   HasEnoughRootsOfUnity.prim
+
+@[deprecated (since := "2026-09-28")] alias exists_primitiveRoot := exists_isPrimitiveRoot
 
 instance rootsOfUnity_isCyclic (M : Type*) [CommMonoid M] (n : ℕ) [HasEnoughRootsOfUnity M n] :
     IsCyclic (rootsOfUnity n M) :=
@@ -44,7 +48,7 @@ lemma of_dvd (M : Type*) [CommMonoid M] {m n : ℕ} [NeZero n] (hmn : m ∣ n)
     [HasEnoughRootsOfUnity M n] :
     HasEnoughRootsOfUnity M m where
   prim :=
-    have ⟨ζ, hζ⟩ := exists_primitiveRoot M n
+    have ⟨ζ, hζ⟩ := exists_isPrimitiveRoot M n
     have ⟨k, hk⟩ := hmn
     ⟨ζ ^ k, IsPrimitiveRoot.pow (NeZero.pos n) hζ (mul_comm m k ▸ hk)⟩
   cyc := Subgroup.isCyclic_of_le <| rootsOfUnity_le_of_dvd hmn
@@ -68,7 +72,7 @@ in `M` (is cyclic and) has order `n`. -/
 lemma natCard_rootsOfUnity (M : Type*) [CommMonoid M] (n : ℕ) [NeZero n]
     [HasEnoughRootsOfUnity M n] :
     Nat.card (rootsOfUnity n M) = n := by
-  obtain ⟨ζ, h⟩ := exists_primitiveRoot M n
+  obtain ⟨ζ, h⟩ := exists_isPrimitiveRoot M n
   rw [← IsCyclic.exponent_eq_card]
   refine dvd_antisymm ?_ ?_
   · exact Monoid.exponent_dvd_of_forall_pow_eq_one fun g ↦ OneMemClass.coe_eq_one.mp g.prop

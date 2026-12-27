@@ -2,18 +2,19 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Defs
+public import Tengoku.Seed.Data.Nat.FoundationalLibraryNote
 
 /-!
 # The integers form a group
 
 This file contains the additive group and multiplicative monoid instances on the integers.
 
-See note [foundational algebra order theory].
+See {library_note}`foundational algebra order theory`.
 -/
 
 public section
@@ -24,7 +25,7 @@ open Nat
 
 namespace Int
 
-/-! ### Instances -/
+/-! ## Instances -/
 
 instance instCommMonoid : CommMonoid ℤ where
   mul_comm := Int.mul_comm
@@ -56,11 +57,11 @@ instance instAddCommGroup : AddCommGroup ℤ where
 -- typeclass search, but it is better practice to not rely on algebraic order theory to prove
 -- purely algebraic results on concrete types. Eg the results can be made available earlier.
 
-instance instIsAddTorsionFree : IsAddTorsionFree ℤ where
+instance : HasUniqueDiv ℤ where
   nsmul_right_injective _n hn _x _y := Int.eq_of_mul_eq_mul_left (by lia)
 
 /-!
-### Extra instances to short-circuit type class resolution
+## Extra instances to short-circuit type class resolution
 
 These also prevent non-computable instances like `Int.instNormedCommRing` being used to construct
 these instances non-computably.

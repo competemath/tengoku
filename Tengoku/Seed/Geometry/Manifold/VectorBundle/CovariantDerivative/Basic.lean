@@ -2,15 +2,15 @@
 Copyright (c) 2025 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot, Michael Rothgang, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Geometry.Manifold.VectorBundle.ContMDiffSection
-public import Tengoku.Seed.Geometry.Manifold.VectorBundle.Tangent
-public import Tengoku.Seed.Geometry.Manifold.VectorBundle.Tensoriality
 public import Tengoku.Seed.Geometry.Manifold.VectorBundle.MDifferentiable
+public import Tengoku.Seed.Geometry.Manifold.VectorBundle.Tensoriality
 public import Tengoku.Seed.Topology.VectorBundle.Hom
+
+import Tengoku.Seed.Geometry.Manifold.VectorBundle.ContMDiffSection
 
 /-!
 # Covariant derivatives
@@ -27,9 +27,9 @@ a vector bundle over `M` with model fiber `F`.
 ## Main definitions and constructions
 
 * `IsCovariantDerivativeOn`: A function from sections of a vector bundle `V` over a manifold `M` to
-  sections of $Hom(TM, V)$ is a *covariant derivative* on a set `s` in `M` if it is additive and
+  sections of `Hom(TM, V)` is a _covariant derivative_ on a set `s` in `M` if it is additive and
   satisfies the Leibniz rule when applied to sections that are differentiable at a point of `s`.
-* `ContMDiffCovariantDerivativeOn`: A covariant derivative ∇ on some set is called *of class* `C^k`
+* `ContMDiffCovariantDerivativeOn`: A covariant derivative ∇ on some set is called _of class_ `C^k`
   iff, whenever `X` is a `C^k` section and `σ` a `C^{k+1}` section, the result `∇_X σ` is a `C^k`
   section. This is a class so typeclass inference can deduce this automatically.
 * `IsCovariantDerivativeOn.add_one_form`: Adding a one-form taking values in the endomorphisms of
@@ -38,7 +38,7 @@ a vector bundle over `M` with model fiber `F`.
   as a one-form taking values in the endomorphism bundle.
 * `CovariantDerivative`: a globally defined covariant derivative on a vector bundle, as a bundled
   object.
-* `ContMDiffCovariantDerivative`: A covariant derivative ∇ is called *of class* `C^k`
+* `ContMDiffCovariantDerivative`: A covariant derivative ∇ is called _of class_ `C^k`
   iff, whenever `X` is a `C^k` section and `σ` a `C^{k+1}` section, the result `∇_X σ` is a `C^k`
   section. This is a class so typeclass inference can deduce this automatically.
 * `CovariantDerivative.addOneForm`: Adding a one-form taking values in the endomorphisms of the
@@ -57,7 +57,7 @@ that point and the 1-jet of the section at that point.
 Here we ask for a map sending a global section `σ` of `V` to a global section `∇ σ` of `Hom(TM, V)`.
 So the fact that `(∇_X σ) x` depends only on `X x` is baked into the definition.
 Note also that we don’t put any differentiability restriction on `σ` and `X`, the type of
-the covariant derivative map is simply `(Π x : M, V x) → (Π x : M, TangentSpace I x →L[𝕜] V x))`.
+the covariant derivative map is simply `(Π x : M, V x) → (Π x : M, TangentSpace I x →L[𝕜] V x)`.
 But the conditions on this map involve differentiability, see the definition of
 `IsCovariantDerivativeOn`.
 
@@ -84,8 +84,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [∀ x, IsTopologicalAddGroup (V x)] [∀ x, ContinuousSMul 𝕜 (V x)]
   [FiberBundle F V]
 
-/-- A function from sections of a vector bundle `V` on a manifold `M` to sections of $Hom(TM, E)$
-is a *covariant derivative* over a set `s` in `M` if it is additive and satisfies the Leibniz rule
+/-- A function from sections of a vector bundle `V` on a manifold `M` to sections of `Hom(TM, E)`
+is a _covariant derivative_ over a set `s` in `M` if it is additive and satisfies the Leibniz rule
 when applied to sections that are differentiable at a point of `s`.
 
 Caution, the argument order is nonstandard: `cov σ x (X x)` corresponds to `∇_X σ x` on paper.

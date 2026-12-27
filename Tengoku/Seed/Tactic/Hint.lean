@@ -2,7 +2,7 @@
 Copyright (c) 2023 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,8 @@ The `hint` tactic tries the kitchen sink:
 it runs every tactic registered via the `register_hint <prio> tac` command
 on the current goal, and reports which ones succeed.
 
-## Future work
+## TODO
+
 It would be nice to run the tactics in parallel.
 -/
 
@@ -64,6 +65,7 @@ initialize
 
 /--
 Construct a suggestion for a tactic.
+
 * Check the passed `MessageLog` for an info message beginning with "Try this: ".
 * If found, use that as the suggestion.
 * Otherwise use the provided syntax.

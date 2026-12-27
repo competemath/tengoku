@@ -2,12 +2,12 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Instances.RealVectorSpace
 public import Tengoku.Seed.Analysis.Normed.Affine.Isometry
+public import Tengoku.Seed.Topology.Instances.RealVectorSpace
 
 /-!
 # Mazur-Ulam Theorem
@@ -22,7 +22,8 @@ affine. We formalize it in three definitions:
 * `IsometryEquiv.toRealAffineIsometryEquiv` : given `f : PE ≃ᵢ PF`, returns an affine isometry
   equivalence `g : PE ≃ᵃⁱ[ℝ] PF` whose underlying `IsometryEquiv` is `f`
 
-The formalization is based on [Jussi Väisälä, *A Proof of the Mazur-Ulam Theorem*][Vaisala_2003].
+The formalization is based on {cite "Vaisala_2003"}[Jussi Väisälä, _A Proof of the Mazur-Ulam
+Theorem_].
 
 ## Tags
 
@@ -30,7 +31,6 @@ isometry, affine map, linear map
 -/
 
 @[expose] public section
-
 
 variable {E PE F PF : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MetricSpace PE]
   [NormedAddTorsor E PE] [NormedAddCommGroup F] [NormedSpace ℝ F] [MetricSpace PF]
@@ -44,9 +44,7 @@ namespace IsometryEquiv
 
 /-- If an isometric self-homeomorphism of a normed vector space over `ℝ` fixes `x` and `y`,
 then it fixes the midpoint of `[x, y]`. This is a lemma for a more general Mazur-Ulam theorem,
-see below.
-@isnad1 id=eq.2h5v.s8.8b9bd403d32e from=seed src=0 shape=aaa8f452 vocab=5923d1ca
--/
+see below. -/
 theorem midpoint_fixed {x y : PE} :
     ∀ e : PE ≃ᵢ PE, e x = x → e y = y → e (midpoint ℝ x y) = midpoint ℝ x y := by
   set z := midpoint ℝ x y
@@ -87,12 +85,10 @@ theorem midpoint_fixed {x y : PE} :
   refine fun e hx hy => dist_le_zero.1 (le_trans ?_ this)
   exact le_ciSup h_bdd ⟨e, hx, hy⟩
 
-/-- A bijective isometry sends midpoints to midpoints.
-@isnad1 id=eq.0h7v.s8.186a0535e5d9 from=seed src=0 shape=4e52c4f7 vocab=5923d1ca
--/
+/-- A bijective isometry sends midpoints to midpoints. -/
 theorem map_midpoint (f : PE ≃ᵢ PF) (x y : PE) : f (midpoint ℝ x y) = midpoint ℝ (f x) (f y) := by
   set e : PE ≃ᵢ PE :=
-    ((f.trans <| (pointReflection ℝ <| midpoint ℝ (f x) (f y)).toIsometryEquiv).trans f.symm).trans
+    ((f.trans (pointReflection ℝ <| midpoint ℝ (f x) (f y)).toIsometryEquiv).trans f.symm).trans
       (pointReflection ℝ <| midpoint ℝ x y).toIsometryEquiv
   have hx : e x = x := by simp [e]
   have hy : e y = y := by simp [e]
@@ -106,52 +102,39 @@ Since `f : PE ≃ᵢ PF` sends midpoints to midpoints, it is an affine map.
 We define a conversion to a `ContinuousLinearEquiv` first, then a conversion to an `AffineMap`.
 -/
 
-
-/-- **Mazur-Ulam Theorem**: if `f` is an isometric bijection between two normed vector spaces
+/-- *Mazur-Ulam Theorem*: if `f` is an isometric bijection between two normed vector spaces
 over `ℝ` and `f 0 = 0`, then `f` is a linear isometry equivalence. -/
 def toRealLinearIsometryEquivOfMapZero (f : E ≃ᵢ F) (h0 : f 0 = 0) : E ≃ₗᵢ[ℝ] F :=
   { (AddMonoidHom.ofMapMidpoint ℝ ℝ f h0 f.map_midpoint).toRealLinearMap f.continuous, f with
     norm_map' := fun x => show ‖f x‖ = ‖x‖ by simp only [← dist_zero_right, ← h0, f.dist_eq] }
 
-/--
-@isnad1 id=eq.1h3v.s8.4fb5214c4ac5 from=seed src=0 shape=752c4ad8 vocab=e40e5370
--/
 @[simp]
 theorem coe_toRealLinearIsometryEquivOfMapZero (f : E ≃ᵢ F) (h0 : f 0 = 0) :
     ⇑(f.toRealLinearIsometryEquivOfMapZero h0) = f :=
   rfl
 
-/--
-@isnad1 id=eq.1h3v.s8.cee60ebe4e84 from=seed src=0 shape=3329e92f vocab=76390550
--/
 @[simp]
 theorem coe_toRealLinearIsometryEquivOfMapZero_symm (f : E ≃ᵢ F) (h0 : f 0 = 0) :
     ⇑(f.toRealLinearIsometryEquivOfMapZero h0).symm = f.symm :=
   rfl
 
-/-- **Mazur-Ulam Theorem**: if `f` is an isometric bijection between two normed vector spaces
+/-- *Mazur-Ulam Theorem*: if `f` is an isometric bijection between two normed vector spaces
 over `ℝ`, then `x ↦ f x - f 0` is a linear isometry equivalence. -/
 def toRealLinearIsometryEquiv (f : E ≃ᵢ F) : E ≃ₗᵢ[ℝ] F :=
   (f.trans (IsometryEquiv.addRight (f 0)).symm).toRealLinearIsometryEquivOfMapZero
     (by simpa only [sub_eq_add_neg] using! sub_self (f 0))
 
-/--
-@isnad1 id=eq.0h4v.s8.6deee6569963 from=seed src=0 shape=83029a36 vocab=8bc55434
--/
 @[simp]
 theorem toRealLinearIsometryEquiv_apply (f : E ≃ᵢ F) (x : E) :
     (f.toRealLinearIsometryEquiv : E → F) x = f x - f 0 :=
   (sub_eq_add_neg (f x) (f 0)).symm
 
-/--
-@isnad1 id=eq.0h4v.s8.4228f0926c57 from=seed src=0 shape=7722ded1 vocab=85420f1b
--/
 @[simp]
 theorem toRealLinearIsometryEquiv_symm_apply (f : E ≃ᵢ F) (y : F) :
     (f.toRealLinearIsometryEquiv.symm : F → E) y = f.symm (y + f 0) :=
   rfl
 
-/-- **Mazur-Ulam Theorem**: if `f` is an isometric bijection between two normed add-torsors over
+/-- *Mazur-Ulam Theorem*: if `f` is an isometric bijection between two normed add-torsors over
 normed vector spaces over `ℝ`, then `f` is an affine isometry equivalence. -/
 def toRealAffineIsometryEquiv (f : PE ≃ᵢ PF) : PE ≃ᵃⁱ[ℝ] PF :=
   AffineIsometryEquiv.mk' f
@@ -159,16 +142,10 @@ def toRealAffineIsometryEquiv (f : PE ≃ᵢ PF) : PE ≃ᵃⁱ[ℝ] PF :=
         f.trans (vaddConst (f <| Classical.arbitrary PE)).symm).toRealLinearIsometryEquiv
     (Classical.arbitrary PE) fun p => by simp
 
-/--
-@isnad1 id=eq.0h5v.s7.69a2c3394108 from=seed src=0 shape=54d4d365 vocab=e013fbfc
--/
 @[simp]
 theorem coeFn_toRealAffineIsometryEquiv (f : PE ≃ᵢ PF) : ⇑f.toRealAffineIsometryEquiv = f :=
   rfl
 
-/--
-@isnad1 id=eq.0h5v.s6.a7371828894a from=seed src=0 shape=c126c8ac vocab=ba3e9d14
--/
 @[simp]
 theorem coe_toRealAffineIsometryEquiv (f : PE ≃ᵢ PF) :
     f.toRealAffineIsometryEquiv.toIsometryEquiv = f := by

@@ -2,15 +2,15 @@
 Copyright (c) 2025 Jingting Wang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jingting Wang, Sihan Su, Yi Song, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.FieldDivision
 public import Tengoku.Seed.RingTheory.KrullDimension.PID
-public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Fiber
-public import Tengoku.Seed.RingTheory.Ideal.KrullsHeightTheorem
-public import Tengoku.Seed.RingTheory.KrullDimension.NonZeroDivisors
+
+import Tengoku.Seed.RingTheory.Ideal.KrullsHeightTheorem
+import Tengoku.Seed.RingTheory.KrullDimension.NonZeroDivisors
+import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Fiber
 
 /-!
 # Krull dimension of polynomial ring
@@ -23,6 +23,7 @@ This file proves properties of the Krull dimension of the polynomial ring over a
   `R` is less than `2 * (ringKrullDim R) + 1`.
 
 For noetherian rings:
+
 * `Polynomial.ringKrullDim_of_isNoetherianRing`: the Krull dimension of `R[X]` is `dim R + 1`.
 * `MvPolynomial.ringKrullDim_of_isNoetherianRing`: the Krull dimension of `R[X₁, ..., Xₙ]` is
   `dim R + n`.
@@ -73,7 +74,8 @@ private lemma height_eq_height_add_one_of_isMaximal (p : Ideal R) [p.IsMaximal] 
 /-- Let `p` be a maximal ideal of `R`. Then the height of `p[X]` equals the height of `p`. -/
 lemma height_map_C (p : Ideal R) [p.IsMaximal] : (p.map C).height = p.height := by
   have : (p.map C).LiesOver p := ⟨IsMaximal.eq_of_le inferInstance IsPrime.ne_top' le_comap_map⟩
-  simp [height_eq_height_add_of_liesOver_of_hasGoingDown p]
+  rw [height_eq_height_add_of_liesOver_of_hasGoingDown p (p.map C), Polynomial.algebraMap_eq,
+    Ideal.map_quotient_self, Ideal.height_bot, add_zero]
 
 attribute [local instance] Polynomial.algebra Polynomial.isLocalization in
 /-- Let `p` be a prime ideal of `R`. If `P` is a maximal ideal of `R[X]` lying over `p`,
@@ -99,7 +101,7 @@ lemma height_eq_height_add_one (p : Ideal R)
     rw [height_map_of_disjoint p.primeCompl]
     exact Disjoint.symm <| Set.disjoint_left.mpr fun _ a b ↦ b a
   have eq2 : P.height = P'.height := by
-    rw [height_map_of_disjoint (Submonoid.map C <| p.primeCompl) _ disj]
+    rw [height_map_of_disjoint (Submonoid.map C p.primeCompl) _ disj]
   rw [eq1, eq2]
   apply height_eq_height_add_one_of_isMaximal p' P'
 
@@ -118,11 +120,11 @@ end Polynomial
 
 /-- If `R` is Noetherian, `dim R[X₁, ..., Xₙ] = dim R + n`. -/
 @[simp]
-lemma MvPolynomial.ringKrullDim_of_isNoetherianRing {ι : Type*} [Finite ι] :
+lemma MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite {ι : Type*} [Finite ι] :
     ringKrullDim (MvPolynomial ι R) = ringKrullDim R + Nat.card ι := by
   induction ι using Finite.induction_empty_option with
   | of_equiv e H =>
-    convert! ← H using 1
+    convert ← H using 1
     · exact ringKrullDim_eq_of_ringEquiv (renameEquiv _ e).toRingEquiv
     · rw [Nat.card_congr e]
   | h_empty => simp
@@ -131,3 +133,11 @@ lemma MvPolynomial.ringKrullDim_of_isNoetherianRing {ι : Type*} [Finite ι] :
       ← add_assoc] at IH ⊢
     rw [ringKrullDim_eq_of_ringEquiv (MvPolynomial.optionEquivLeft _ _).toRingEquiv,
       Polynomial.ringKrullDim_of_isNoetherianRing, IH]
+
+/-- If `R` is Noetherian, `dim R[Xₛ] = dim R + card(Xₛ)`. -/
+lemma MvPolynomial.ringKrullDim_of_isNoetherianRing {ι : Type*} :
+    ringKrullDim (MvPolynomial ι R) = ringKrullDim R + ENat.card ι := by
+  nontriviality R
+  by_cases! Finite ι
+  · simp [ringKrullDim_of_isNoetherianRing_of_finite, ENat.card_eq_coe_natCard]
+  · simp [WithBot.coe_bot_le.mp ringKrullDim_nonneg_of_nontrivial]

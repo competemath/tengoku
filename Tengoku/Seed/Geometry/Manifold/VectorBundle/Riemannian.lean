@@ -2,13 +2,14 @@
 Copyright (c) 2025 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Geometry.Manifold.VectorBundle.Hom
 public import Tengoku.Seed.Geometry.Manifold.VectorBundle.MDifferentiable
 public import Tengoku.Seed.Topology.VectorBundle.Riemannian
+
+import Tengoku.Seed.Geometry.Manifold.VectorBundle.Hom
 
 /-! # Riemannian vector bundles
 
@@ -28,6 +29,7 @@ automatically `[IsContMDiffRiemannianBundle IB n F E]`.
 
 The following code block is the standard way to say "Let `E` be a smooth vector bundle equipped with
 a `C^n` Riemannian structure over a `C^n` manifold `B`":
+
 ```
 variable
   {EB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB]
@@ -43,8 +45,9 @@ variable
 
 @[expose] public section
 
-open Manifold Bundle ContinuousLinearMap ENat Bornology
-open scoped ContDiff Topology
+open Bundle ContinuousLinearMap ENat Bornology
+
+open scoped Manifold ContDiff Topology
 
 section
 
@@ -100,7 +103,7 @@ variable {F₁ : Type*} [NormedAddCommGroup F₁] [InnerProductSpace ℝ F₁]
 is a Riemannian bundle. -/
 instance : IsContMDiffRiemannianBundle IB n F₁ (Bundle.Trivial B F₁) := by
   refine ⟨fun x ↦ innerSL ℝ, fun x ↦ ?_, fun x v w ↦ rfl⟩
-  simp only [contMDiffAt_section]
+  simp only [contMDiffAt_section_iff]
   convert! contMDiffAt_const (c := innerSL ℝ)
   ext v w
   simp [hom_trivializationAt_apply, inCoordinates]
@@ -124,7 +127,7 @@ lemma ContMDiffWithinAt.inner_bundle
     CMDiffAt[s] n (fun m ↦ ⟪v m, w m⟫) x := by
   rcases h.exists_contMDiff with ⟨g, g_smooth, hg⟩
   have hb : CMDiffAt[s] n b x := by
-    simp only [contMDiffWithinAt_totalSpace] at hv
+    simp only [contMDiffWithinAt_totalSpace_iff] at hv
     exact hv.1
   simp only [hg]
   have : ContMDiffWithinAt IM (IB.prod 𝓘(ℝ)) n
@@ -133,7 +136,7 @@ lemma ContMDiffWithinAt.inner_bundle
     · exact ContMDiffAt.comp_contMDiffWithinAt x g_smooth.contMDiffAt hb
     · exact hv
     · exact hw
-  simp only [contMDiffWithinAt_totalSpace] at this
+  simp only [contMDiffWithinAt_totalSpace_iff] at this
   exact this.2
 
 /-- Given two smooth maps into the same fibers of a Riemannian bundle,
@@ -179,7 +182,7 @@ lemma MDifferentiableWithinAt.inner_bundle
     MDiffAt[s] (fun m ↦ ⟪v m, w m⟫) x := by
   rcases h.exists_contMDiff with ⟨g, g_smooth, hg⟩
   have hb : MDiffAt[s] b x := by
-    simp only [mdifferentiableWithinAt_totalSpace] at hv
+    simp only [mdifferentiableWithinAt_totalSpace_iff] at hv
     exact hv.1
   simp only [hg]
   have : MDifferentiableWithinAt IM (IB.prod 𝓘(ℝ))
@@ -189,7 +192,7 @@ lemma MDifferentiableWithinAt.inner_bundle
         (g_smooth.mdifferentiableAt one_ne_zero) hb
     · exact hv
     · exact hw
-  simp only [mdifferentiableWithinAt_totalSpace] at this
+  simp only [mdifferentiableWithinAt_totalSpace_iff] at this
   exact this.2
 
 /-- Given two differentiable maps into the same fibers of a Riemannian bundle,
@@ -235,12 +238,14 @@ variable
   [FiberBundle F E] [VectorBundle ℝ F E]
 
 variable (IB n F E) in
-/-- A family of inner product space structures on the fibers of a fiber bundle, defining the same
+/--
+A family of inner product space structures on the fibers of a fiber bundle, defining the same
 topology as the already existing one, and varying continuously with the base point. See also
 `ContinuousRiemannianMetric` for a continuous version.
 
 This structure is used through `RiemannianBundle` for typeclass inference, to register the inner
-product space structure on the fibers without creating diamonds. -/
+product space structure on the fibers without creating diamonds.
+-/
 structure ContMDiffRiemannianMetric where
   /-- The scalar product along the fibers of the bundle. -/
   inner (b : B) : E b →L[ℝ] E b →L[ℝ] ℝ
@@ -269,3 +274,14 @@ instance (g : ContMDiffRiemannianMetric IB n F E) :
 end Construction
 
 end Bundle
+
+section
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {H : Type*} [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I 1 M] [RiemannianBundle (fun (x : M) ↦ TangentSpace I x)]
+
+instance [CompleteSpace E] {x : M} : CompleteSpace (TangentSpace I x) :=
+  VectorBundle.completeSpace ℝ E ..
+
+end

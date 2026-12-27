@@ -2,18 +2,22 @@
 Copyright (c) 2022 Wojciech Nawrocki. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Wojciech Nawrocki
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.Aesop
-public import Tengoku.Seed.CategoryTheory.Category.Basic
 public meta import Tengoku.Seed.Tactic.ToDual
-public import Tengoku.Seed.Widgets.Component.PenroseDiagram
-public import Tengoku.Seed.Widgets.Presentation.Expr
+public meta import Tengoku.Seed.Tactic.Widget.Penrose.Commutative
+public meta import Tengoku.Seed.Widgets.Component.PenroseDiagram
+public meta import Tengoku.Seed.Widgets.Presentation.Expr
+public import Tengoku.Seed.CategoryTheory.Category.Basic
 
-/-! This module defines tactic/meta infrastructure for displaying commutative diagrams in the
-infoview. -/
+/-!
+# Commutative diagram widgets
+
+This module defines tactic/meta infrastructure for displaying commutative diagrams in the
+infoview.
+-/
 
 public meta section
 
@@ -57,18 +61,17 @@ abbrev ExprEmbeds := Array (String × Expr)
 
 /-! ## Widget for general commutative diagrams -/
 
-open scoped Jsx in
 /-- Construct a commutative diagram from a Penrose `sub`stance program and expressions `embeds` to
 display as labels in the diagram. -/
-def mkCommDiag (sub : String) (embeds : ExprEmbeds) : MetaM Html := do
+def mkCommDiag (sub : String) (embeds : ExprEmbeds) : MetaM ProofWidgets.Html := do
   let embeds ← embeds.mapM fun (s, h) =>
-      return (s, <InteractiveCode fmt={← Widget.ppExprTagged h} />)
-  return (
+      return (s, jsx%{<InteractiveCode fmt={← Widget.ppExprTagged h} />})
+  return jsx%{
     <PenroseDiagram
       embeds={embeds}
-      dsl={include_str ".."/".."/".."/".."/"widget"/"src"/"penrose"/"commutative.dsl"}
-      sty={include_str ".."/".."/".."/".."/"widget"/"src"/"penrose"/"commutative.sty"}
-      sub={sub} />)
+      dsl={Penrose.commutativeDsl}
+      sty={Penrose.commutativeSty}
+      sub={sub} />}
 
 /-! ## Commutative triangles -/
 
@@ -80,11 +83,11 @@ A f B
     C
 ```
 -/
-def subTriangle := include_str ".."/".."/".."/".."/"widget"/"src"/"penrose"/"triangle.sub"
+def subTriangle := Penrose.triangleSub
 
 /-- Given a commutative triangle `f ≫ g = h` or `e ≡ h = f ≫ g`, return a triangle diagram.
 Otherwise `none`. -/
-def commTriangleM? (e : Expr) : MetaM (Option Html) := do
+def commTriangleM? (e : Expr) : MetaM (Option ProofWidgets.Html) := do
   let e ← instantiateMVars e
   let some (_, lhs, rhs) := e.eq? | return none
   if let some (f, g) := homComp? lhs then
@@ -120,10 +123,10 @@ i   g
 D h C
 ```
 -/
-def subSquare := include_str ".."/".."/".."/".."/"widget"/"src"/"penrose"/"square.sub"
+def subSquare := Penrose.squareSub
 
 /-- Given a commutative square `f ≫ g = i ≫ h`, return a square diagram. Otherwise `none`. -/
-def commSquareM? (e : Expr) : MetaM (Option Html) := do
+def commSquareM? (e : Expr) : MetaM (Option ProofWidgets.Html) := do
   let e ← instantiateMVars e
   let some (_, lhs, rhs) := e.eq? | return none
   let some (f, g) := homComp? lhs | return none

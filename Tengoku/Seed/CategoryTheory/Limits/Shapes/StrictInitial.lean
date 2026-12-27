@@ -2,7 +2,7 @@
 Copyright (c) 2021 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,7 @@ namely that the only function to the empty set is from itself.
 
 We say `C` has strict initial objects if every initial object is strict, i.e. given any morphism
 `f : A ⟶ I` where `I` is initial, then `f` is an isomorphism.
-Strictly speaking, this says that *any* initial object must be strict, rather than that strict
+Strictly speaking, this says that _any_ initial object must be strict, rather than that strict
 initial objects exist, which turns out to be a more useful notion to formalise.
 
 If the binary product of `X` with a strict initial object exists, it is also initial.
@@ -35,11 +35,11 @@ The dual notion (strict terminal objects) occurs much less frequently in practic
 * Show Cartesian closed categories have strict initials
 
 ## References
+
 * https://ncatlab.org/nlab/show/strict+initial+object
 -/
 
 @[expose] public section
-
 
 universe v u
 
@@ -56,7 +56,7 @@ section StrictInitial
 /-- We say `C` has strict initial objects if every initial object is strict, i.e. given any morphism
 `f : A ⟶ I` where `I` is initial, then `f` is an isomorphism.
 
-Strictly speaking, this says that *any* initial object must be strict, rather than that strict
+Strictly speaking, this says that _any_ initial object must be strict, rather than that strict
 initial objects exist.
 -/
 class HasStrictInitialObjects : Prop where
@@ -149,7 +149,7 @@ theorem initialMul_inv (X : C) [HasBinaryProduct (⊥_ C) X] : (initialMul X).in
 
 end
 
-/-- If `C` has an initial object such that every morphism *to* it is an isomorphism, then `C`
+/-- If `C` has an initial object such that every morphism _to_ it is an isomorphism, then `C`
 has strict initial objects. -/
 theorem hasStrictInitialObjects_of_initial_is_strict [HasInitial C]
     (h : ∀ (A) (f : A ⟶ ⊥_ C), IsIso f) : HasStrictInitialObjects C :=
@@ -169,7 +169,7 @@ section StrictTerminal
 /-- We say `C` has strict terminal objects if every terminal object is strict, i.e. given any
 morphism `f : I ⟶ A` where `I` is terminal, then `f` is an isomorphism.
 
-Strictly speaking, this says that *any* terminal object must be strict, rather than that strict
+Strictly speaking, this says that _any_ terminal object must be strict, rather than that strict
 terminal objects exist.
 -/
 class HasStrictTerminalObjects : Prop where
@@ -201,7 +201,6 @@ theorem IsTerminal.subsingleton_to (hI : IsTerminal I) {A : C} : Subsingleton (I
 
 variable {J : Type v} [SmallCategory J]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If all but one object in a diagram is strict terminal, then the limit is isomorphic to the
 said object via `limit.π`. -/
 theorem limit_π_isIso_of_is_strict_terminal (F : J ⥤ C) [HasLimit F] (i : J)
@@ -249,7 +248,7 @@ theorem terminal.subsingleton_to {A : C} : Subsingleton (⊤_ C ⟶ A) :=
 
 end
 
-/-- If `C` has an object such that every morphism *from* it is an isomorphism, then `C`
+/-- If `C` has an object such that every morphism _from_ it is an isomorphism, then `C`
 has strict terminal objects. -/
 theorem hasStrictTerminalObjects_of_terminal_is_strict (I : C) (h : ∀ (A) (f : I ⟶ A), IsIso f) :
     HasStrictTerminalObjects C :=

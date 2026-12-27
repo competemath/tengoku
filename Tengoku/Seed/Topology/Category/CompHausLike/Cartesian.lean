@@ -2,7 +2,7 @@
 Copyright (c) 2025 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -39,7 +39,7 @@ Explicit binary fan in `CompHausLike P`, given that the predicate `P` is preserv
 type-theoretic products.
 -/
 def productCone : BinaryFan X Y :=
-  BinaryFan.mk (P := CompHausLike.of P (X × Y))
+  BinaryFan.mk (P := ↧(X × Y))
     (ofHom _ { toFun := Prod.fst }) (ofHom _ { toFun := Prod.snd })
 
 /--
@@ -50,7 +50,7 @@ def productIsLimit : IsLimit (productCone X Y) := by
   refine BinaryFan.isLimitMk (fun s ↦ ofHom _ { toFun x := (s.fst x, s.snd x) })
     (by rfl_cat) (by rfl_cat) fun _ _ h₁ h₂ ↦ ?_
   ext x
-  exacts [ConcreteCategory.congr_hom h₁ _, ConcreteCategory.congr_hom h₂ _]
+  exacts [congr($h₁ _), congr($h₂ _)]
 
 /--
 When the predicate `P` is preserved under taking type-theoretic products and `PUnit` satisfies it,
@@ -77,7 +77,7 @@ variable [HasProp P (X ⊕ Y)]
 Explicit binary cofan in `CompHausLike P`, given that the predicate `P` is preserved under taking
 type-theoretic sums.
 -/
-def coproductCocone : BinaryCofan X Y := BinaryCofan.mk (P := CompHausLike.of P (X ⊕ Y))
+def coproductCocone : BinaryCofan X Y := BinaryCofan.mk (P := ↧(X ⊕ Y))
   (ofHom _ { toFun := Sum.inl }) (ofHom _ { toFun := Sum.inr })
 
 /--
@@ -88,7 +88,7 @@ def coproductIsColimit : IsColimit (coproductCocone X Y) := by
   refine BinaryCofan.isColimitMk (fun s ↦ ofHom _ { toFun := Sum.elim s.inl s.inr })
     (by rfl_cat) (by rfl_cat) fun _ _ h₁ h₂ ↦ ?_
   ext ⟨⟩
-  exacts [ConcreteCategory.congr_hom h₁ _, ConcreteCategory.congr_hom h₂ _]
+  exacts [congr($h₁ _), congr($h₂ _)]
 
 end Coproduct
 

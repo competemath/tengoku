@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,7 +26,6 @@ be satisfied by itself and all stricter types.
 -/
 
 @[expose] public section
-
 
 open Bornology Filter Function Set
 
@@ -78,6 +77,7 @@ namespace LocallyBoundedMap
 
 variable [Bornology α] [Bornology β] [Bornology γ] [Bornology δ]
 
+@[macro_inline]
 instance : FunLike (LocallyBoundedMap α β) α β where
   coe f := f.toFun
   coe_injective f g h := by

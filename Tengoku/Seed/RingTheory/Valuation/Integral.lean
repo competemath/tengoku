@@ -2,7 +2,7 @@
 Copyright (c) 2020 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,6 @@ The ring of integers is integrally closed inside the original ring.
 -/
 
 public section
-
 
 universe u v w
 
@@ -61,7 +60,7 @@ theorem mem_of_integral {x : R} (hx : IsIntegral O x) : x ∈ v.integer :=
 
 protected theorem integralClosure : integralClosure O R = ⊥ :=
   bot_unique fun _ hr =>
-    let ⟨x, hx⟩ := hv.3 (hv.mem_of_integral hr)
+    let ⟨x, hx⟩ := hv.exists_of_le_one (hv.mem_of_integral hr)
     Algebra.mem_bot.2 ⟨x, hx⟩
 
 end CommRing

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Stefan Kebekus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stefan Kebekus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -27,7 +27,9 @@ variable
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {U : Set 𝕜} {x : 𝕜} {f g : 𝕜 → E}
 
-open Filter Topology
+open Filter
+
+open scoped Topology
 
 namespace MeromorphicAt
 
@@ -69,17 +71,21 @@ theorem eventuallyEq_zero_nhdsNE_of_eventuallyEq_zero_codiscreteWithin (hf : Mer
 Variant of the principle of isolated zeros, formulated in terms of orders: If `f` is nowhere locally
 constant zero, then its zero set is discrete within its domain of meromorphicity.
 -/
-theorem MeromorphicOn.codiscreteWithin_setOfPred_ne_zero (h₁f : MeromorphicOn f U)
+theorem _root_.MeromorphicOn.codiscreteWithin_setOfPred_ne_zero (h₁f : MeromorphicOn f U)
     (h₂f : ∀ u ∈ U, meromorphicOrderAt f u ≠ ⊤) :
     ∀ᶠ x in codiscreteWithin U, f x ≠ 0 := by
   filter_upwards [h₁f.analyticAt_mem_codiscreteWithin,
-    h₁f.codiscreteWithin_setOfPred_meromorphicOrderAt_eq_zero_or_top h₂f] with x h₁x h₂x
+    h₁f.codiscreteWithin_setOfPred_meromorphicOrderAt_eq_zero_or_top] with x h₁x h₂x
   have := h₂f x h₂x.1
   simp_all [← h₁x.analyticOrderAt_eq_zero, h₁x.meromorphicOrderAt_eq]
 
+@[deprecated (since := "2026-09-15")]
+alias MeromorphicOn.codiscreteWithin_setOfPred_ne_zero :=
+  _root_.MeromorphicOn.codiscreteWithin_setOfPred_ne_zero
+
 @[deprecated (since := "2026-07-09")]
 alias MeromorphicOn.codiscreteWithin_setOf_ne_zero :=
-  MeromorphicOn.codiscreteWithin_setOfPred_ne_zero
+  _root_.MeromorphicOn.codiscreteWithin_setOfPred_ne_zero
 
 /-!
 ## Identity Principles

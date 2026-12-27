@@ -2,14 +2,15 @@
 Copyright (c) 2023 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Finset.Sort
-public import Tengoku.Seed.Tactic.NoncommRing
-public import Tengoku.Seed.Topology.Category.Profinite.CofilteredLimit
 public import Tengoku.Seed.Topology.Category.Profinite.Nobeling.Basic
+
+import Tengoku.Seed.Tactic.NoncommRing
+import Tengoku.Seed.Topology.Category.Profinite.CofilteredLimit
 
 /-!
 # The good products span
@@ -28,7 +29,7 @@ For the overall proof outline see `Mathlib/Topology/Category/Profinite/Nobeling/
 
 ## References
 
-- [scholze2019condensed], Theorem 5.4.
+* {cite "scholze2019condensed"}[P. Scholze, _Lectures on Condensed Mathematics_], Theorem 5.4.
 -/
 
 @[expose] public section
@@ -52,7 +53,7 @@ theorem eval_eq_πJ (l : Products I) (hl : l.isGood (π C (· ∈ s))) :
     l.eval C = πJ C s (l.eval (π C (· ∈ s))) := by
   ext f
   simp only [πJ, LocallyConstant.comapₗ]
-  exact (congr_fun (Products.evalFacProp C (· ∈ s) (Products.prop_of_isGood C (· ∈ s) hl)) _).symm
+  exact (congr($(Products.evalFacProp C (· ∈ s) (Products.prop_of_isGood C (· ∈ s) hl)) _)).symm
 
 /-- `π C (· ∈ s)` is finite for a finite set `s`. -/
 noncomputable
@@ -62,7 +63,7 @@ instance : Fintype (π C (· ∈ s)) := by
   intro ⟨_, x, hx, rfl⟩ ⟨_, y, hy, rfl⟩ h
   ext i
   by_cases hi : i ∈ s
-  · exact congrFun h ⟨i, hi⟩
+  · congrm $h ⟨i, hi⟩
   · simp only [Proj, ite_eq_right hi]
 
 open scoped Classical in
@@ -79,9 +80,9 @@ theorem spanFinBasis.span : ⊤ ≤ Submodule.span ℤ (Set.range (spanFinBasis 
   rw [Finsupp.mem_span_range_iff_exists_finsupp]
   use Finsupp.onFinset (Finset.univ) f.toFun (fun _ _ ↦ Finset.mem_univ _)
   ext x
-  change LocallyConstant.evalₗ ℤ x _ = _
-  simp only [zsmul_eq_mul, map_finsuppSum, LocallyConstant.evalₗ_apply,
-    LocallyConstant.coe_mul, Pi.mul_apply, spanFinBasis, LocallyConstant.coe_mk, mul_ite, mul_one,
+  change FunLike.evalLinearMap ℤ (LocallyConstant _ _) x _ = _
+  simp only [zsmul_eq_mul, map_finsuppSum, FunLike.evalLinearMap_apply,
+    mul_apply, spanFinBasis, LocallyConstant.coe_mk, mul_ite, mul_one,
     mul_zero, Finsupp.sum_ite_eq, Finsupp.mem_support_iff, ne_eq, ite_not]
   split_ifs with h <;> [exact h.symm; rfl]
 
@@ -94,22 +95,21 @@ def factors (x : π C (· ∈ s)) : List (LocallyConstant (π C (· ∈ s)) ℤ)
     (s.sort (· ≥ ·))
 
 theorem list_prod_apply {I} (C : Set (I → Bool)) (x : C) (l : List (LocallyConstant C ℤ)) :
-    l.prod x = (l.map (LocallyConstant.evalMonoidHom x)).prod := by
-  rw [← map_list_prod (LocallyConstant.evalMonoidHom x) l, LocallyConstant.evalMonoidHom_apply]
+    l.prod x = (l.map (FunLike.evalMonoidHom _ x)).prod := by
+  rw [← map_list_prod (FunLike.evalMonoidHom (LocallyConstant _ _) x) l,
+    FunLike.evalMonoidHom_apply]
 
-set_option backward.defeqAttrib.useBackward true in
 theorem factors_prod_eq_basis_of_eq {x y : (π C fun x ↦ x ∈ s)} (h : y = x) :
     (factors C s x).prod y = 1 := by
   rw [list_prod_apply (π C (· ∈ s)) y _]
   apply List.prod_eq_one
-  simp only [h, List.mem_map, LocallyConstant.evalMonoidHom, factors]
+  simp only [h, List.mem_map, FunLike.evalMonoidHom, factors]
   rintro _ ⟨a, ⟨b, _, rfl⟩, rfl⟩
   dsimp
   split_ifs with hh
   · rw [e, LocallyConstant.coe_mk, ite_eq_left hh]
-  · rw [LocallyConstant.sub_apply, e, LocallyConstant.coe_mk, LocallyConstant.coe_mk,
-      ite_eq_right hh]
-    simp only [LocallyConstant.toFun_eq_coe, LocallyConstant.coe_one, Pi.one_apply, sub_zero]
+  · rw [sub_apply, e, LocallyConstant.coe_mk, LocallyConstant.coe_mk, ite_eq_right hh]
+    simp only [LocallyConstant.toFun_eq_coe, one_apply, sub_zero]
 
 theorem e_mem_of_eq_true {x : (π C (· ∈ s))} {a : I} (hx : x.val a = true) :
     e (π C (· ∈ s)) a ∈ factors C s x := by
@@ -135,11 +135,11 @@ theorem factors_prod_eq_basis_of_ne {x y : (π C (· ∈ s))} (h : y ≠ x) :
   cases hx : x.val a
   · rw [hx, ne_eq, Bool.not_eq_false] at ha
     refine ⟨1 - (e (π C (· ∈ s)) a), ⟨one_sub_e_mem_of_false _ _ ha hx, ?_⟩⟩
-    rw [e, LocallyConstant.evalMonoidHom_apply, LocallyConstant.sub_apply,
-      LocallyConstant.coe_one, Pi.one_apply, LocallyConstant.coe_mk, ite_eq_left ha, sub_self]
+    rw [e, FunLike.evalMonoidHom_apply, sub_apply, one_apply, LocallyConstant.coe_mk,
+      ite_eq_left ha, sub_self]
   · refine ⟨e (π C (· ∈ s)) a, ⟨e_mem_of_eq_true _ _ hx, ?_⟩⟩
     rw [hx] at ha
-    rw [LocallyConstant.evalMonoidHom_apply, e, LocallyConstant.coe_mk, ite_eq_right ha]
+    rw [FunLike.evalMonoidHom_apply, e, LocallyConstant.coe_mk, ite_eq_right ha]
 
 /-- If `s` is finite, the product of the elements of the list `factors C s x`
 is the delta function at `x`. -/

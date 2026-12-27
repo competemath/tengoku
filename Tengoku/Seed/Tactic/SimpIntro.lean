@@ -2,13 +2,14 @@
 Copyright (c) 2022 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public meta import Lean.Elab.Tactic.Simp
-public import Tengoku.Seed.Init
-public import Lean.Elab.Tactic.Simp
+
+import Lean.Elab.Tactic.Simp
+import Tengoku.Seed.Init
 
 /-! # `simp_intro` tactic -/
 
@@ -19,6 +20,7 @@ open Lean Meta Elab Tactic
 
 /--
 Main loop of the `simp_intro` tactic.
+
 * `g`: the original goal
 * `ctx`: the simp context, which is extended with local variables as we enter the binders
 * `discharge?`: the discharger
@@ -62,10 +64,12 @@ open Parser.Tactic
 The `simp_intro` tactic is a combination of `simp` and `intro`: it will simplify the types of
 variables as it introduces them and uses the new variables to simplify later arguments
 and the goal.
+
 * `simp_intro x y z` introduces variables named `x y z`
 * `simp_intro x y z ..` introduces variables named `x y z` and then keeps introducing `_` binders
 * `simp_intro (config := cfg) (discharger := tac) x y .. only [h₁, h₂]`:
   `simp_intro` takes the same options as `simp` (see `simp`)
+
   ```
   example : x + 0 = y → x = z := by
     simp_intro h

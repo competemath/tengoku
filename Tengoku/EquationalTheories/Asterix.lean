@@ -13,8 +13,7 @@ import Tengoku.Seed.Logic.Equiv.Basic
 import Tengoku.Seed.Data.List.NodupEquivFin
 import Tengoku.Seed.Data.Set.Defs
 import Tengoku.Seed.Algebra.Order.Ring.Nat
-import Tengoku.Seed.Logic.Denumerable
-import Tengoku.Seed.Tactic.Recall
+import Tengoku.Seed.Basic.Denumerable
 import Tengoku.EquationalTheories.Deps.Equations
 
 set_option linter.all false
@@ -315,7 +314,7 @@ lemma PartialSolution.le_move_rev_bad (f : PartialSolution G) (x y : G) (z : G) 
     (hzx : z ≠ x) (hzy : z ≠ y) :
     f ≤ f.move_rev_bad x y z h1 h2 h22 hz1 hz2 hz3 hzx hzy
 := by
-  simp only [move_rev_bad, Finset.union_assoc, le_def, Finset.le_eq_subset,
+  simp only [move_rev_bad, Finset.union_assoc, le_def,
     Finset.subset_union_left, true_and]
   rintro ⟨x', y'⟩ mem
   simp only [Function.uncurry_apply_pair]
@@ -363,7 +362,7 @@ lemma PartialSolution.le_move_rev_good (f : PartialSolution G) (x y : G) (z : G)
     (hz2 : ∀ x ∈ f.E1, f.f x.1 x.2 ≠ z) (hz3 : ∀ x ∈ f.E1, x.1 ≠ z)
     (hzx : z ≠ x) (hzy : z ≠ y) :
     f ≤ f.move_rev_good x y z h1 h2 hz1 hz2 hz3 hzx hzy := by
-  simp only [move_rev_good, Finset.union_assoc, le_def, Finset.le_eq_subset,
+  simp only [move_rev_good, Finset.union_assoc, le_def,
     Finset.subset_union_left, true_and]
   rintro ⟨x', y'⟩ mem
   simp only [Function.uncurry_apply_pair]
@@ -388,7 +387,8 @@ lemma PartialSolution.le_move_rev_good' (f : PartialSolution G) (x y : G) (h1 : 
 := by
   simp [move_rev_good', le_move_rev_good]
 
-recall Equation65 (G : Type _) [Magma G] := ∀ x y : G, x = y ◇ (x ◇ (y ◇ x))
+-- Mathlib v4.38 removed the `recall` command; preserve the exact definitional check via `example`.
+example : @Equation65 = fun (G : Type _) [Magma G] => ∀ x y : G, x = y ◇ (x ◇ (y ◇ x)) := rfl
 
 lemma PartialSolution.mem_move_rev_good' (f : PartialSolution G) (x y : G) (h1 : (y, x) ∉ f.E1)
     (h2 : (x, y) ∈ f.E1 → f.f x y ≠ x) : (y, x) ∈ (f.move_rev_good' x y h1 h2).E1

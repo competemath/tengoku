@@ -2,7 +2,7 @@
 Copyright (c) 2022 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,6 @@ public import Tengoku.Seed.Analysis.Normed.Affine.Isometry
 
 This file proves results about betweenness for points in an affine space for a strictly convex
 space.
-
 -/
 
 @[expose] public section
@@ -123,7 +122,7 @@ lemma eq_lineMap_of_dist_eq_mul_of_dist_eq_mul (hxy : dist x y = r * dist x z)
   · rw [← dist_ne_zero] at hne
     obtain ⟨a, b, _, hb, _, H⟩ := this
     rw [smul_zero, zero_add] at H
-    have H' := congr_arg norm H
+    have H' := congr(norm $H)
     rw [norm_smul, Real.norm_of_nonneg hb, ← dist_eq_norm_vsub', ← dist_eq_norm_vsub', hxy,
       mul_left_inj' hne] at H'
     rw [AffineMap.lineMap_apply, ← H', H, vsub_vadd]

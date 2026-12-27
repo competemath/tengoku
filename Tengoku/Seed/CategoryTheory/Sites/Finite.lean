@@ -2,7 +2,7 @@
 Copyright (c) 2025 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,8 +16,8 @@ contain only finitely many arrows.
 
 ## Main Definitions
 
-- `CategoryTheory.Precoverage.finite`: The finite precoverage on a category.
-- `CategoryTheory.Pretopology.finite`: The finite pretopology on a category.
+* `CategoryTheory.Precoverage.finite`: The finite precoverage on a category.
+* `CategoryTheory.Pretopology.finite`: The finite pretopology on a category.
 -/
 
 @[expose] public section

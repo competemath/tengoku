@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,7 +20,6 @@ then there is an isomorphism `K.totalFlipIso c : K.flip.total c ≅ K.total c`.
 Moreover, if we also have `[TotalComplexShapeSymmetry c₂ c₁ c]` and that the signs
 are compatible `[TotalComplexShapeSymmetrySymmetry c₁ c₂ c]`, then the isomorphisms
 `K.totalFlipIso c` and `K.flip.totalFlipIso c` are inverse to each other.
-
 -/
 
 @[expose] public section
@@ -40,9 +39,6 @@ instance [K.HasTotal c] : K.flip.HasTotal c := fun j =>
   hasCoproduct_of_equiv_of_iso (K.toGradedObject.mapObjFun (ComplexShape.π c₁ c₂ c) j) _
     (ComplexShape.symmetryEquiv c₁ c₂ c j) (fun _ => Iso.refl _)
 
-/--
-@isnad1 id=iff.0h8v.s6.f3184de83c84 from=seed src=0 shape=3ca78b1a vocab=12b6c89e
--/
 lemma flip_hasTotal_iff : K.flip.HasTotal c ↔ K.HasTotal c := by
   constructor
   · intro
@@ -56,7 +52,6 @@ variable [K.HasTotal c] [DecidableEq J]
 
 attribute [local simp] smul_smul
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Auxiliary definition for `totalFlipIso`. -/
 noncomputable def totalFlipIsoX (j : J) : (K.flip.total c).X j ≅ (K.total c).X j where
   hom := K.flip.totalDesc (fun i₂ i₁ h => ComplexShape.σ c₁ c₂ c i₁ i₂ • K.ιTotal c i₁ i₂ j (by
@@ -66,11 +61,6 @@ noncomputable def totalFlipIsoX (j : J) : (K.flip.total c).X j ≅ (K.total c).X
   hom_inv_id := by ext; simp
   inv_hom_id := by ext; simp
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h10v.s9.dbadfb2a86df from=seed src=0 shape=a0d3e31b vocab=bf42e0b0
--/
 @[reassoc]
 lemma totalFlipIsoX_hom_D₁ (j j' : J) :
     (K.totalFlipIsoX c j).hom ≫ K.D₁ c j j' =
@@ -92,11 +82,6 @@ lemma totalFlipIsoX_hom_D₁ (j j' : J) :
     · rw [K.d₁_eq_zero _ _ _ _ h₂, K.flip.d₂_eq_zero _ _ _ _ h₂, smul_zero, zero_comp]
   · rw [K.D₁_shape _ _ _ h₀, K.flip.D₂_shape c _ _ h₀, zero_comp, comp_zero]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h10v.s9.8a9831f1ef6b from=seed src=0 shape=a0d3e31b vocab=bf42e0b0
--/
 @[reassoc]
 lemma totalFlipIsoX_hom_D₂ (j j' : J) :
     (K.totalFlipIsoX c j).hom ≫ K.D₂ c j j' =
@@ -126,34 +111,18 @@ noncomputable def totalFlipIso : K.flip.total c ≅ K.total c :=
       totalFlipIsoX_hom_D₂, Preadditive.add_comp]
     rw [add_comm])
 
-#adaptation_note
-/-- `respectTransparency.types true` changes the auto-generated lemmas' signature -/
-set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h10v.s9.ac0753963312 from=seed src=0 shape=ae725b2f vocab=6024d2b8
--/
 @[reassoc]
 lemma totalFlipIso_hom_f_D₁ (j j' : J) :
     (K.totalFlipIso c).hom.f j ≫ K.D₁ c j j' =
       K.flip.D₂ c j j' ≫ (K.totalFlipIso c).hom.f j' := by
   apply totalFlipIsoX_hom_D₁
 
-#adaptation_note
-/-- `respectTransparency.types true` changes the auto-generated lemmas' signature -/
-set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h10v.s9.2b0ef870caa0 from=seed src=0 shape=ae725b2f vocab=6024d2b8
--/
 @[reassoc]
 lemma totalFlipIso_hom_f_D₂ (j j' : J) :
     (K.totalFlipIso c).hom.f j ≫ K.D₂ c j j' =
       K.flip.D₁ c j j' ≫ (K.totalFlipIso c).hom.f j' := by
   apply totalFlipIsoX_hom_D₂
 
-set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.1h11v.s10.0ee870d31b29 from=seed src=0 shape=4dfed15a vocab=d05ffd31
--/
 @[reassoc (attr := simp)]
 lemma ιTotal_totalFlipIso_f_hom
     (i₁ : I₁) (i₂ : I₂) (j : J) (h : ComplexShape.π c₂ c₁ c (i₂, i₁) = j) :
@@ -162,10 +131,6 @@ lemma ιTotal_totalFlipIso_f_hom
         (by rw [← ComplexShape.π_symm c₁ c₂ c i₁ i₂, h]) := by
   simp [totalFlipIso, totalFlipIsoX]
 
-set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.1h11v.s10.dc6acd33da07 from=seed src=0 shape=df961640 vocab=6ccd86f1
--/
 @[reassoc (attr := simp)]
 lemma ιTotal_totalFlipIso_f_inv
     (i₁ : I₁) (i₂ : I₂) (j : J) (h : ComplexShape.π c₁ c₂ c (i₁, i₂) = j) :
@@ -180,10 +145,6 @@ section
 
 variable [TotalComplexShapeSymmetry c₂ c₁ c] [TotalComplexShapeSymmetrySymmetry c₁ c₂ c]
 
-set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h8v.s8.ed7f85873f6e from=seed src=0 shape=0c8627e7 vocab=20a14a37
--/
 lemma flip_totalFlipIso : K.flip.totalFlipIso c = (K.totalFlipIso c).symm := by
   ext j i₁ i₂ h
   rw [Iso.symm_hom, ιTotal_totalFlipIso_f_hom]

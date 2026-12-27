@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,10 +18,10 @@ we compute the homology of the differentials, i.e. the homology of the short com
 `E^{n - 1}(f₅, f₆, f₇) ⟶ E^n(f₃, f₄, f₅) ⟶ E^{n + 1}(f₁, f₂, f₃)`.
 The main definition for this is `dHomologyData` which is a homology data
 for this short complex where:
+
 * the cycles are `E^n(f₂ ≫ f₃, f₄, f₅)`;
 * the opcycles are `E^n(f₃, f₄, f₅ ≫ f₆)`;
 * the homology is `E^n(f₂ ≫ f₃, f₄, f₅ ≫ f₆)`.
-
 -/
 
 @[expose] public section
@@ -48,7 +48,7 @@ variable {i₀ i₁ i₂ i₃ i₄ i₅ : ι} (f₁ : i₀ ⟶ i₁) (f₂ : i�
 
 /-- The exact sequence expressing `E^n(f₁, f₂, f₃ ≫ f₄)` as the cokernel
 of the differential `E^{n-1}(f₃, f₄, f₅) ⟶ E^n(f₁, f₂, f₃)` -/
-@[simps!]
+@[simps!, implicit_reducible]
 noncomputable def dCokernelSequence
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) (hn₃ : n₂ + 1 = n₃ := by lia) :
     ShortComplex C :=
@@ -58,11 +58,6 @@ instance (_ : n₀ + 1 = n₁) (_ : n₁ + 1 = n₂) (_ : n₂ + 1 = n₃) :
     Epi (X.dCokernelSequence f₁ f₂ f₃ f₄ f₅ f₃₄ h₃₄ n₀ n₁ n₂ n₃ ‹_› ‹_› ‹_›).g :=
   inferInstanceAs (Epi (X.map f₁ f₂ f₃ f₁ f₂ f₃₄ (fourδ₄Toδ₃ f₁ f₂ f₃ f₄ f₃₄ h₃₄) ..))
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=exact.1h22v.s7.2a85b2c506e3 from=seed src=0 shape=b1e64791 vocab=eadb492b
--/
 lemma dCokernelSequence_exact
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) (hn₃ : n₂ + 1 = n₃ := by lia) :
     (X.dCokernelSequence f₁ f₂ f₃ f₄ f₅ f₃₄ h₃₄ n₀ n₁ n₂ n₃).Exact := by
@@ -81,7 +76,7 @@ lemma dCokernelSequence_exact
 
 /-- The exact sequence expressing `E^n(f₂ ≫ f₃, f₄, f₅)` as the kernel
 of the differential `E^n(f₃, f₄, f₅) ⟶ E^{n+1}(f₁, f₂, f₃)` -/
-@[simps!]
+@[simps!, implicit_reducible]
 noncomputable def dKernelSequence
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) (hn₃ : n₂ + 1 = n₃ := by lia) :
     ShortComplex C :=
@@ -91,11 +86,6 @@ instance (_ : n₀ + 1 = n₁) (_ : n₁ + 1 = n₂) (_ : n₂ + 1 = n₃) :
     Mono (X.dKernelSequence f₁ f₂ f₃ f₄ f₅ f₂₃ h₂₃ n₀ n₁ n₂ n₃ ‹_› ‹_› ‹_›).f :=
   inferInstanceAs (Mono (X.map f₂₃ f₄ f₅ f₃ f₄ f₅ (fourδ₁Toδ₀ f₂ f₃ f₄ f₅ f₂₃) ..))
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=exact.1h22v.s7.1fb89da4a2f6 from=seed src=0 shape=7ea96f9f vocab=fa4470f3
--/
 lemma dKernelSequence_exact
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) (hn₃ : n₂ + 1 = n₃ := by lia) :
     (X.dKernelSequence f₁ f₂ f₃ f₄ f₅ f₂₃ h₂₃ n₀ n₁ n₂ n₃).Exact := by
@@ -122,16 +112,13 @@ variable {i₀ i₁ i₂ i₃ i₄ i₅ i₆ i₇ : ι} (f₁ : i₀ ⟶ i₁) (
 
 /-- The short complex `E^{n-1}(f₅, f₆, f₇) ⟶ E^{n}(f₃, f₄, f₅) ⟶ E^{n+1}(f₁, f₂, f₃)`
 given by the differentials of a spectral object. -/
-@[simps!]
+@[simps!, implicit_reducible]
 noncomputable def dShortComplex
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia)
     (hn₃ : n₂ + 1 = n₃ := by lia) (hn₄ : n₃ + 1 = n₄ := by lia) :
     ShortComplex C :=
   ShortComplex.mk _ _ (X.d_d f₁ f₂ f₃ f₄ f₅ f₆ f₇ n₀ n₁ n₂ n₃ n₄)
 
-/--
-@isnad1 id=eq.2h21v.s9.1eea32dab1f8 from=seed src=0 shape=6202b0e4 vocab=46dba948
--/
 @[reassoc]
 lemma map_fourδ₁Toδ₀_EMap_fourδ₄Toδ₃
     (hn₂ : n₁ + 1 = n₂ := by lia) (hn₃ : n₂ + 1 = n₃ := by lia) :
@@ -142,7 +129,6 @@ lemma map_fourδ₁Toδ₀_EMap_fourδ₄Toδ₃
   simp only [← map_comp]
   cat_disch
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The homology data of the short complex
 `E^{n-1}(f₅, f₆, f₇) ⟶ E^{n}(f₃, f₄, f₅) ⟶ E^{n+1}(f₁, f₂, f₃)` for which
 * the cycles are `E^n(f₂ ≫ f₃, f₄, f₅)`;

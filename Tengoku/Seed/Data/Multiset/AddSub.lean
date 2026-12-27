@@ -2,12 +2,12 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Multiset.Count
 public import Tengoku.Seed.Data.List.Count
+public import Tengoku.Seed.Data.Multiset.Count
 
 /-!
 # Sum and difference of multisets
@@ -24,7 +24,6 @@ This file defines the following operations on multisets:
   occurrences of `a` in `s` and `t`.
 * `s - t`: The multiset for which the number of occurrences of each `a` is the difference of the
   occurrences of `a` in `s` and `t`.
-
 -/
 
 @[expose] public section
@@ -259,13 +258,13 @@ theorem card_erase_eq_ite {a : α} {s : Multiset α} :
 @[simp]
 theorem count_erase_self (a : α) (s : Multiset α) : count a (erase s a) = count a s - 1 :=
   Quotient.inductionOn s fun l => by
-    convert! List.count_erase_self (a := a) (l := l) <;> rw [← coe_count] <;> simp
+    convert List.count_erase_self (a := a) (l := l) <;> rw [← coe_count] <;> simp
 
 @[simp]
 theorem count_erase_of_ne {a b : α} (ab : a ≠ b) (s : Multiset α) :
     count a (erase s b) = count a s :=
   Quotient.inductionOn s fun l => by
-    convert! List.count_erase_of_ne ab (l := l) <;> rw [← coe_count] <;> simp
+    convert List.count_erase_of_ne ab (l := l) <;> rw [← coe_count] <;> simp
 
 end Erase
 
@@ -364,7 +363,6 @@ theorem mem_sub {a : α} {s t : Multiset α} :
 end sub
 
 /-! ### Lift a relation to `Multiset`s -/
-
 
 section Rel
 

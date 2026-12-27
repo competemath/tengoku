@@ -2,7 +2,7 @@
 Copyright (c) 2022 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -35,11 +35,9 @@ In order to apply in maximal generality (such as for `LaurentPolynomial`s), this
 the definition of `semigroupDvd`. The results in this file could be duplicated for
 `MonoidAlgebra` by using `g ∣ g'`, but this can't be done automatically, and in any case is not
 likely to be very useful.
-
 -/
 
 @[expose] public section
-
 
 variable {k G : Type*} [Semiring k]
 
@@ -142,7 +140,7 @@ theorem coeff_modOf_self_add (x : k[G]) (g : G) (d : G) : (x %ᵒᶠ g).coeff (g
 
 theorem of'_mul_modOf (g : G) (x : k[G]) : of' k G g * x %ᵒᶠ g = 0 := by
   ext g'
-  simp only [of'_apply, coeff_zero, Finsupp.coe_zero, Pi.zero_apply]
+  simp only [of'_apply, coeff_zero, zero_apply]
   obtain ⟨d, rfl⟩ | h := em (∃ d, g' = g + d)
   · rw [coeff_modOf_self_add]
   · rw [coeff_modOf_of_not_exists_add _ _ _ h, coeff_single_mul_of_forall_add_ne]
@@ -150,7 +148,7 @@ theorem of'_mul_modOf (g : G) (x : k[G]) : of' k G g * x %ᵒᶠ g = 0 := by
 
 theorem mul_of'_modOf (x : k[G]) (g : G) : x * of' k G g %ᵒᶠ g = 0 := by
   ext g'
-  simp only [of'_apply, coeff_zero, Finsupp.zero_apply]
+  simp only [of'_apply, coeff_zero, zero_apply]
   obtain ⟨d, rfl⟩ | h := em (∃ d, g' = g + d)
   · rw [coeff_modOf_self_add]
   · rw [coeff_modOf_of_not_exists_add _ _ _ h, coeff_mul_single_of_forall_add_ne]
@@ -162,7 +160,7 @@ theorem of'_modOf (g : G) : of' k G g %ᵒᶠ g = 0 := by
 theorem divOf_add_modOf [IsCancelAdd G] (x : k[G]) (g : G) :
     of' k G g * (x /ᵒᶠ g) + x %ᵒᶠ g = x := by
   ext g'
-  dsimp only [coeff_add, of'_apply, Finsupp.add_apply]
+  simp only [of'_apply, coeff_add, add_apply]
   obtain ⟨d, rfl⟩ | h := em (∃ d, g' = g + d)
   · rw [coeff_modOf_self_add, add_zero, coeff_single_mul_add, one_mul, coeff_divOf]
   · rw [coeff_modOf_of_not_exists_add x _ _ h, coeff_single_mul_of_forall_add_ne, zero_add]

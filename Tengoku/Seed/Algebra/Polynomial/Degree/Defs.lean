@@ -2,7 +2,7 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Johannes Hölzl, Kim Morrison, Jens Wagemaker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,8 +10,7 @@ public import Tengoku.Seed.Algebra.MonoidAlgebra.Degree
 public import Tengoku.Seed.Algebra.Order.Ring.WithTop
 public import Tengoku.Seed.Algebra.Polynomial.Basic
 public import Tengoku.Seed.Data.Nat.Cast.WithTop
-public import Tengoku.Seed.Data.Nat.SuccPred
-public import Tengoku.Seed.Order.SuccPred.WithBot
+public import Tengoku.Seed.Order.SuccPred.Nat
 
 /-!
 # Degree of univariate polynomials
@@ -31,7 +30,7 @@ public import Tengoku.Seed.Order.SuccPred.WithBot
 
 @[expose] public section
 
-open Finset
+open AddMonoidAlgebra Finset
 
 namespace Polynomial
 
@@ -329,8 +328,7 @@ theorem nextCoeff_of_natDegree_pos (hp : 0 < p.natDegree) :
 variable {p q : R[X]} {ι : Type*}
 
 theorem degree_add_le (p q : R[X]) : degree (p + q) ≤ max (degree p) (degree q) := by
-  simpa only [degree, ← support_toFinsupp, toFinsupp_add]
-    using! AddMonoidAlgebra.sup_support_coeff_add_le _ _ _
+  grw [degree, support_add, Finset.max_union, degree, degree]
 
 theorem degree_add_le_of_degree_le {p q : R[X]} {n : ℕ} (hp : degree p ≤ n) (hq : degree q ≤ n) :
     degree (p + q) ≤ n :=
@@ -397,7 +395,7 @@ theorem degree_sum_le (s : Finset ι) (f : ι → R[X]) :
       _ ≤ _ := by rw [sup_cons]; exact max_le_max le_rfl ih
 
 theorem degree_mul_le (p q : R[X]) : degree (p * q) ≤ degree p + degree q := by
-  simpa [degree, ← support_toFinsupp] using! AddMonoidAlgebra.sup_support_coeff_mul_le (by simp) ..
+  simpa [degree] using! AddMonoidAlgebra.sup_support_coeff_mul_le (by simp) ..
 
 theorem degree_mul_le_of_le {a b : WithBot ℕ} (hp : degree p ≤ a) (hq : degree q ≤ b) :
     degree (p * q) ≤ a + b := by grw [degree_mul_le, hp, hq]
@@ -416,11 +414,7 @@ theorem degree_pow_le_of_le {a : WithBot ℕ} (b : ℕ) (hp : degree p ≤ a) :
 
 @[simp]
 theorem leadingCoeff_monomial (a : R) (n : ℕ) : leadingCoeff (monomial n a) = a := by
-  classical
-  by_cases ha : a = 0
-  · simp only [ha, (monomial n).map_zero, leadingCoeff_zero]
-  · rw [leadingCoeff, natDegree_monomial, ite_eq_right ha, coeff_monomial]
-    simp
+  classical by_cases ha : a = 0 <;> simp [leadingCoeff, ha]
 
 theorem leadingCoeff_C_mul_X_pow (a : R) (n : ℕ) : leadingCoeff (C a * X ^ n) = a := by
   rw [C_mul_X_pow_eq_monomial, leadingCoeff_monomial]
@@ -528,14 +522,14 @@ section Ring
 variable [Ring R] {p q : R[X]}
 
 theorem degree_sub_le (p q : R[X]) : degree (p - q) ≤ max (degree p) (degree q) := by
-  simpa only [degree_neg q] using! degree_add_le p (-q)
+  simpa [sub_eq_add_neg] using degree_add_le p (-q)
 
 theorem degree_sub_le_of_le {a b : WithBot ℕ} (hp : degree p ≤ a) (hq : degree q ≤ b) :
     degree (p - q) ≤ max a b :=
   (p.degree_sub_le q).trans <| max_le_max ‹_› ‹_›
 
 theorem natDegree_sub_le (p q : R[X]) : natDegree (p - q) ≤ max (natDegree p) (natDegree q) := by
-  simpa only [← natDegree_neg q] using! natDegree_add_le p (-q)
+  simpa [sub_eq_add_neg] using natDegree_add_le p (-q)
 
 theorem natDegree_sub_le_of_le (hp : natDegree p ≤ m) (hq : natDegree q ≤ n) :
     natDegree (p - q) ≤ max m n :=

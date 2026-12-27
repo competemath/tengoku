@@ -2,16 +2,16 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.Grp.AB
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Colimits
-public import Tengoku.Seed.Algebra.Module.Shrink
-public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.Basic
-/-!
 
+import Tengoku.Seed.Algebra.Module.Shrink
+
+/-!
 # AB axioms in module categories
 
 This file proves that the category of modules over a ring satisfies Grothendieck's axioms AB5, AB4,
@@ -48,6 +48,6 @@ lemma ModuleCat.isSeparator [Small.{v} R] : IsSeparator (ModuleCat.of.{v} R (Shr
     (Shrink.linearEquiv R R : Shrink R →ₗ[R] R))) 1
 
 instance [Small.{v} R] : HasSeparator (ModuleCat.{v} R) where
-  hasSeparator := ⟨ModuleCat.of R (Shrink.{v} R), ModuleCat.isSeparator R⟩
+  hasSeparator := ⟨↧(Shrink.{v} R), ModuleCat.isSeparator R⟩
 
 instance : IsGrothendieckAbelian.{u} (ModuleCat.{u} R) where

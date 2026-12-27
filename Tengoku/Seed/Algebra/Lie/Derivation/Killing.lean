@@ -2,13 +2,12 @@
 Copyright (c) 2024 Frédéric Marbach. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Frédéric Marbach
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Lie.AdjointAction.Derivation
 public import Tengoku.Seed.Algebra.Lie.Killing
-public import Tengoku.Seed.LinearAlgebra.BilinearForm.Orthogonal
 
 /-!
 # Derivations of finite-dimensional Killing Lie algebras
@@ -17,12 +16,12 @@ This file establishes that all derivations of finite-dimensional Killing Lie alg
 
 ## Main statements
 
-- `LieDerivation.Killing.ad_mem_orthogonal_of_mem_orthogonal`: if a derivation `D` is in the Killing
+* `LieDerivation.Killing.ad_mem_orthogonal_of_mem_orthogonal`: if a derivation `D` is in the Killing
   orthogonal of the range of the adjoint action, then, for any `x : L`, `ad (D x)` is also in this
   orthogonal.
-- `LieDerivation.Killing.range_ad_eq_top`: in a finite-dimensional Lie algebra with non-degenerate
+* `LieDerivation.Killing.range_ad_eq_top`: in a finite-dimensional Lie algebra with non-degenerate
   Killing form, the range of the adjoint action is full,
-- `LieDerivation.Killing.exists_eq_ad`: in a finite-dimensional Lie algebra with non-degenerate
+* `LieDerivation.Killing.exists_eq_ad`: in a finite-dimensional Lie algebra with non-degenerate
   Killing form, any derivation is an inner derivation.
 -/
 

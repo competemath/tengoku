@@ -2,20 +2,19 @@
 Copyright (c) 2023 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Tengoku.Seed.Std.CodeAction.Attr
 public meta import Lean.Elab.Tactic.Calc
 public meta import Lean.Meta.Tactic.TryThis
-
 public meta import Tengoku.Seed.Data.String.Defs
 public meta import Tengoku.Seed.Tactic.Widget.SelectPanelUtils
-public meta import Tengoku.Seed.Std.CodeAction.Attr
-public import Tengoku.Seed.Std.CodeAction.Attr
+public meta import Tengoku.Seed.Widgets.Component.OfRpcMethod
 public import Tengoku.Seed.Tactic.Widget.SelectPanelUtils
-public import Tengoku.Seed.Widgets.Component.Basic
-public import Tengoku.Seed.Widgets.Component.OfRpcMethod
+
+meta import Tengoku.Seed.Widgets.Component.Basic
 
 /-! # Calc widget
 

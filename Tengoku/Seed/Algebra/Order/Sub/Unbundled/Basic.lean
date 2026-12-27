@@ -2,12 +2,12 @@
 Copyright (c) 2021 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Sub.Defs
 public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.ExistsOfLE
+public import Tengoku.Seed.Algebra.Order.Sub.Defs
 
 /-!
 # Lemmas about subtraction in an unbundled canonically ordered monoids
@@ -57,14 +57,13 @@ theorem lt_of_tsub_lt_tsub_right_of_le (h : c ≤ b) (h2 : a - c < b - c) : a < 
   exact h2.false
 
 theorem tsub_add_tsub_cancel (hab : b ≤ a) (hcb : c ≤ b) : a - b + (b - c) = a - c := by
-  convert! tsub_add_cancel_of_le (tsub_le_tsub_right hab c) using 2
+  convert tsub_add_cancel_of_le (tsub_le_tsub_right hab c) using 2
   rw [tsub_tsub, add_tsub_cancel_of_le hcb]
 
 theorem tsub_tsub_tsub_cancel_right (h : c ≤ b) : a - c - (b - c) = a - b := by
   rw [tsub_tsub, add_tsub_cancel_of_le h]
 
-/-! #### Lemmas that assume that an element is `AddLECancellable`. -/
-
+/-! ## Lemmas that assume that an element is `AddLECancellable`. -/
 
 namespace AddLECancellable
 
@@ -175,8 +174,7 @@ end AddLECancellable
 
 section Contra
 
-/-! ### Lemmas where addition is order-reflecting. -/
-
+/-! ## Lemmas where addition is order-reflecting. -/
 
 variable [AddLeftReflectLE α]
 

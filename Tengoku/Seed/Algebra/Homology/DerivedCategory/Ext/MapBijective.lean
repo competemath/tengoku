@@ -2,27 +2,27 @@
 Copyright (c) 2025 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.FiveLemma
-public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
-public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
 public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Ext.Map
 public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.Preserves
 public import Tengoku.Seed.CategoryTheory.Preadditive.Projective.Preserves
-public import Tengoku.Seed.CategoryTheory.Abelian.Exact
+
+import Tengoku.Seed.Algebra.FiveLemma
+import Tengoku.Seed.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+import Tengoku.Seed.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
+import Tengoku.Seed.CategoryTheory.Abelian.Exact
 
 /-!
-
 # Bijections Between Ext
 
 In this file, we show that the maps between `Ext` induced
 by a fully faithful exact functor `F : C ⥤ D` are bijective when either
+
 1. `F` preserves projective objects and `C` has enough projectives, or
 2. `F` preserves injective objects and `C` has enough injectives.
-
 -/
 
 public section
@@ -41,9 +41,6 @@ variable (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteCo
 attribute [local simp] Ext.mapExactFunctor_comp Ext.mapExactFunctor_mk₀ Ext.mapExactFunctor_extClass
 
 attribute [local instance] Ext.subsingleton_of_projective in
-/--
-@isnad1 id=bijectiv.0h6v.s9.c3ecd062f48c from=seed src=0 shape=cbe71d73 vocab=9d56b5ba
--/
 lemma Functor.mapExt_bijective_of_preservesProjectiveObjects [F.Full] [F.Faithful] [HasExt.{w} C]
     [HasExt.{w'} D] [EnoughProjectives C] [F.PreservesProjectiveObjects] (X Y : C) (n : ℕ) :
     Function.Bijective (F.mapExtAddHom X Y n) := by
@@ -66,9 +63,6 @@ lemma Functor.mapExt_bijective_of_preservesProjectiveObjects [F.Full] [F.Faithfu
       (fun y₃ ↦ Ext.contravariant_sequence_exact₃ (hS.map F) _ y₃ (by subsingleton) (add_comm 1 n))
 
 attribute [local instance] Ext.subsingleton_of_injective in
-/--
-@isnad1 id=bijectiv.0h6v.s9.26e800f3d89e from=seed src=0 shape=cbe71d73 vocab=8d1103e9
--/
 lemma Functor.mapExt_bijective_of_preservesInjectiveObjects [F.Full] [F.Faithful] [HasExt.{w} C]
     [HasExt.{w'} D] [EnoughInjectives C] [F.PreservesInjectiveObjects] (X Y : C) (n : ℕ) :
     Function.Bijective (F.mapExtAddHom X Y n) := by

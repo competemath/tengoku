@@ -2,14 +2,14 @@
 Copyright (c) 2023 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Std.Data.MLList.Basic
 public import Lean.Util.Heartbeats
 
-@[expose] public section
+public section
 
 /-!
 # Truncate a `MLList` when running out of available heartbeats.

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Yaël Dillies, Michał Mrugała. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Michał Mrugała
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -67,8 +67,9 @@ alias ⟨IsGroupLikeElem.of_unitsInv, IsGroupLikeElem.unitsInv⟩ := isGroupLike
 namespace GroupLike
 
 instance : One (GroupLike R A) where one := ⟨1, .one⟩
-instance : Mul (GroupLike R A) where mul a b := ⟨a * b, a.2.mul b.2⟩
-instance : Pow (GroupLike R A) ℕ where pow a n := ⟨a ^ n, a.2.pow⟩
+instance : Mul (GroupLike R A) where
+  mul a b := ⟨a * b, a.isGroupLikeElem_val.mul b.isGroupLikeElem_val⟩
+instance : Pow (GroupLike R A) ℕ where pow a n := ⟨a ^ n, a.isGroupLikeElem_val.pow⟩
 
 @[simp] lemma val_one : (1 : GroupLike R A) = (1 : A) := rfl
 @[simp] lemma val_mul (a b : GroupLike R A) : ↑(a * b) = (a * b : A) := rfl

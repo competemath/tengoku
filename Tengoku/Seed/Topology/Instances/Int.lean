@@ -2,16 +2,14 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Int.Interval
-public import Tengoku.Seed.Data.Int.ConditionallyCompleteOrder
+public import Tengoku.Seed.Order.Int.ConditionallyCompleteOrder
 public import Tengoku.Seed.Topology.Instances.Discrete
 public import Tengoku.Seed.Topology.MetricSpace.Bounded
-public import Tengoku.Seed.Topology.MetricSpace.Basic
-public import Tengoku.Seed.Topology.Order.Bornology
 
 /-!
 # Topology on the integers
@@ -20,7 +18,6 @@ The structure of a metric space on `ℤ` is introduced in this file, induced fro
 -/
 
 public section
-
 
 noncomputable section
 
@@ -68,9 +65,6 @@ instance : ProperSpace ℤ :=
 
 instance : IsOrderBornology ℤ :=
   .of_isCompactIcc 0 (by simp [Int.closedBall_eq_Icc]) (by simp [Int.closedBall_eq_Icc])
-
-@[deprecated (since := "2026-04-07")]
-alias cobounded_eq := IsOrderBornology.cobounded_eq
 
 @[simp]
 theorem cofinite_eq : (cofinite : Filter ℤ) = atBot ⊔ atTop := by

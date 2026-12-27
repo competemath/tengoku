@@ -2,19 +2,18 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.SuccPred.Basic
 public import Tengoku.Seed.Logic.Small.Defs
+public import Tengoku.Seed.Order.SuccPred.Basic
 
 /-!
 # Order instances on Shrink
 
 If `α : Type v` is `u`-small, we transport various order related
 instances on `α` to `Shrink.{u} α`.
-
 -/
 
 @[expose] public section
@@ -80,8 +79,8 @@ noncomputable instance [SuccOrder α] : SuccOrder (Shrink.{u} α) :=
   SuccOrder.ofOrderIso (orderIsoShrink.{u} α)
 
 @[to_dual]
-instance [WellFoundedLT α] : WellFoundedLT (Shrink.{u} α) where
-  wf := (orderIsoShrink.{u} α).symm.toRelIsoLT.toRelEmbedding.isWellFounded.wf
+instance [WellFoundedLT α] : WellFoundedLT (Shrink.{u} α) :=
+  (orderIsoShrink.{u} α).symm.toRelIsoLT.toRelEmbedding.wellFounded'
 
 end Preorder
 

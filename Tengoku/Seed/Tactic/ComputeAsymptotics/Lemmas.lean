@@ -2,13 +2,12 @@
 Copyright (c) 2026 Vasilii Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasilii Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Algebra.Order.Field
-public import Tengoku.Seed.Topology.Maps.Basic
 public import Tengoku.Seed.Analysis.Asymptotics.Lemmas
+public import Tengoku.Seed.Topology.Algebra.Group.Order
 
 /-!
 # Conversion lemmas
@@ -20,12 +19,14 @@ the case `Tendsto f atTop l`.
 ## Main theorems
 
 This file contains the following lemmas:
+
 * `tendsto_nhdsGT_of_tendsto_atTop` for `Tendsto f (𝓝[>] c) l`
 * `tendsto_nhdsLT_of_tendsto_atTop` for `Tendsto f (𝓝[<] c) l`
 * `tendsto_nhdsNE_of_tendsto_atTop` for `Tendsto f (𝓝[≠] c) l`
 * `isBigO_of_div_tendsto_atTop` and `isBigO_of_div_tendsto_atBot` for `f =O[l] g`
 
 We also use lemmas from other files:
+
 * `tendsto_comp_neg_atTop_iff` for `Tendsto f atBot l`
 * `IsLittleO.of_tendsto_div_atBot` and `IsLittleO.of_tendsto_div_atTop` for `f =o[l] g`
 * `isEquivalent_of_tendsto_one` for `f ∼ g`
@@ -33,12 +34,14 @@ We also use lemmas from other files:
 
 public section
 
-open Filter Topology Asymptotics
+open Filter Asymptotics
+
+open scoped Topology
 
 namespace Tactic.ComputeAsymptotics
 
-variable {α 𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [TopologicalSpace 𝕜]
-  [OrderTopology 𝕜] {l : Filter α} (f : 𝕜 → α) (c : 𝕜)
+variable {X 𝕜 : Type*} [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜] [TopologicalSpace 𝕜]
+  [OrderTopology 𝕜] {l : Filter X} (f : 𝕜 → X) (c : 𝕜)
 
 theorem tendsto_nhdsGT_of_tendsto_atTop (h : Tendsto (fun x ↦ f (c + x⁻¹)) atTop l) :
     Tendsto f (𝓝[>] c) l := by
@@ -57,12 +60,12 @@ theorem tendsto_nhdsNE_of_tendsto_atTop (h_neg : Tendsto (fun x ↦ f (c - x⁻�
   simpa [Tendsto, ← nhdsLT_sup_nhdsGT] using
     ⟨tendsto_nhdsLT_of_tendsto_atTop _ _ h_neg, tendsto_nhdsGT_of_tendsto_atTop _ _ h_pos⟩
 
-theorem tendsto_nhdsNE_of_tendsto_atTop_nhds_of_eq [TopologicalSpace α] {a b : α}
+theorem tendsto_nhdsNE_of_tendsto_atTop_nhds_of_eq [TopologicalSpace X] {a b : X}
     (h_neg : Tendsto (fun x ↦ f (c - x⁻¹)) atTop (𝓝 a))
     (h_pos : Tendsto (fun x ↦ f (c + x⁻¹)) atTop (𝓝 b)) (h_eq : a = b) :
     Tendsto f (𝓝[≠] c) (𝓝 a) := by
   apply tendsto_nhdsNE_of_tendsto_atTop _ _ h_neg
-  convert! h_pos
+  convert h_pos
 
 theorem isBigOWith_of_tendsto_top {C : ℝ} {f g : ℝ → ℝ} {l : Filter ℝ}
     (h : Tendsto (fun x ↦ g x / f x) l atTop) (hC : 0 < C) :

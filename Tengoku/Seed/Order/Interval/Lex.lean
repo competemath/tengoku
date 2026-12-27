@@ -2,13 +2,13 @@
 Copyright (c) 2025 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Order.Interval.Basic
-public import Tengoku.Seed.Data.Prod.Lex
-public import Tengoku.Seed.Tactic.FastInstance
+public import Tengoku.Seed.Order.Prod.Lex.Basic
+
 meta import Tengoku.Seed.Order.Interval.Basic  -- shake: keep (for `#eval` testing)
 meta import Tengoku.Seed.Order.Lex  -- shake: keep (for `#eval` testing)
 
@@ -37,28 +37,17 @@ instance : LT (Lex (NonemptyInterval α)) where
 
 theorem toLex_le_toLex {x y : NonemptyInterval α} :
     toLex x ≤ toLex y ↔ y.fst < x.fst ∨ x.fst = y.fst ∧ x.snd ≤ y.snd :=
-  Prod.lex_def
+  Prod.lex_iff
 
 theorem toLex_lt_toLex {x y : NonemptyInterval α} :
     toLex x < toLex y ↔ y.fst < x.fst ∨ x.fst = y.fst ∧ x.snd < y.snd :=
-  Prod.lex_def
+  Prod.lex_iff
 
 instance [DecidableEq α] [DecidableLT α] [DecidableLE α] : DecidableLE (Lex (NonemptyInterval α)) :=
   fun _ _ => decidable_of_iff' _ toLex_le_toLex
 
 instance [DecidableEq α] [DecidableLT α] : DecidableLT (Lex (NonemptyInterval α)) :=
   fun _ _ => decidable_of_iff' _ toLex_lt_toLex
-
--- Sanity check on the ordering.
-/-- info: [(3, 3), (2, 2), (2, 3), (1, 1), (1, 2), (1, 3)] -/
-#guard_msgs in
-#eval [
-  NonemptyInterval.mk (1, 1) (by grind),
-  NonemptyInterval.mk (1, 2) (by grind),
-  NonemptyInterval.mk (1, 3) (by grind),
-  NonemptyInterval.mk (2, 2) (by grind),
-  NonemptyInterval.mk (2, 3) (by grind),
-  NonemptyInterval.mk (3, 3) (by grind)].map toLex |>.mergeSort.map (·.toProd)
 
 end LELT
 

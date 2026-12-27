@@ -2,7 +2,7 @@
 Copyright (c) 2025 Michael Rothgang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Rothgang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,27 +12,26 @@ public import Tengoku.Seed.Topology.MetricSpace.Basic
 # Transfer metric space structures across `Equiv`s
 
 In this file, we transfer a distance and (pseudo-)metric space structure across an equivalence.
-
 -/
 
 public section
 
-variable {α β : Type*}
+variable {α X : Type*}
 
 namespace Equiv
 
-variable (e : α ≃ β)
+variable (e : α ≃ X)
 
 -- See note [instance transfer via equivalence]
 /-- Transfer a `Dist` across an `Equiv` -/
-protected abbrev dist (e : α ≃ β) [Dist β] : Dist α := ⟨fun x y ↦ dist (e.toFun x) (e.toFun y)⟩
+protected abbrev dist (e : α ≃ X) [Dist X] : Dist α := ⟨fun x y ↦ dist (e.toFun x) (e.toFun y)⟩
 
 /-- Transfer a `PseudoMetricSpace` across an `Equiv` -/
-protected abbrev pseudometricSpace [PseudoMetricSpace β] (e : α ≃ β) : PseudoMetricSpace α :=
+protected abbrev pseudometricSpace [PseudoMetricSpace X] (e : α ≃ X) : PseudoMetricSpace α :=
   .induced e.toFun ‹_›
 
 /-- Transfer a `MetricSpace` across an `Equiv` -/
-protected abbrev metricSpace [MetricSpace β] (e : α ≃ β) : MetricSpace α :=
+protected abbrev metricSpace [MetricSpace X] (e : α ≃ X) : MetricSpace α :=
   .induced e.toFun e.injective ‹_›
 
 end Equiv

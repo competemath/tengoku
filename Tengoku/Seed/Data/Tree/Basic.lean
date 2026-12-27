@@ -2,13 +2,12 @@
 Copyright (c) 2019 mathlib community. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Wojciech Nawrocki
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Nat.Notation
 public import Tengoku.Seed.Util.CompileInductive
-import Tengoku.Seed.Std.Tactic.Alias
 
 /-!
 # Binary tree
@@ -23,11 +22,10 @@ additional data. We provide the notation `a △ b` for making a `BinaryTree Unit
 
 ## References
 
-<https://leanprover-community.github.io/archive/stream/113488-general/topic/tactic.20question.html>
+{url}`https://leanprover-community.github.io/archive/stream/113488-general/topic/tactic.20question.html`
 -/
 
 @[expose] public section
-
 
 /-- A binary tree with values stored in non-leaf nodes. -/
 inductive BinaryTree.{u} (α : Type u) : Type u

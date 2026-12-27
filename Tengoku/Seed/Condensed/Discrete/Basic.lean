@@ -2,7 +2,7 @@
 Copyright (c) 2023 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,8 +10,8 @@ public import Tengoku.Seed.CategoryTheory.Sites.ConstantSheaf
 public import Tengoku.Seed.Condensed.Basic
 public import Tengoku.Seed.Condensed.Light.Basic
 public import Tengoku.Seed.Condensed.Light.Instances
-/-!
 
+/-!
 # Discrete-underlying adjunction
 
 Given a category `C` with sheafification with respect to the coherent topology on compact Hausdorff
@@ -50,7 +50,7 @@ This can be viewed as a sort of forgetful functor from `Condensed C` to `C`
 -/
 @[simps!]
 noncomputable def underlying : Condensed.{u} C ⥤ C :=
-  (sheafSections _ _).obj ⟨CompHaus.of PUnit.{u + 1}⟩
+  (sheafSections _ _).obj ⟨↧PUnit.{u + 1}⟩
 
 /--
 Discreteness is left adjoint to the forgetful functor. When `C` is `Type*`, this is analogous to
@@ -78,7 +78,7 @@ point. This can be viewed as a sort of forgetful functor from `LightCondensed C`
 -/
 @[simps!]
 noncomputable def underlying : LightCondensed.{u} C ⥤ C :=
-  (sheafSections _ _).obj (op (LightProfinite.of PUnit))
+  (sheafSections _ _).obj (op ↧PUnit)
 
 /--
 Discreteness is left adjoint to the forgetful functor. When `C` is `Type*`, this is analogous to

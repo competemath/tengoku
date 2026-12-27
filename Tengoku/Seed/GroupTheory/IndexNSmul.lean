@@ -2,20 +2,17 @@
 Copyright (c) 2026 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.GroupTheory.Index
-public import Tengoku.Seed.LinearAlgebra.Dimension.Finrank
-public import Tengoku.Seed.LinearAlgebra.FreeModule.Basic
-public import Tengoku.Seed.RingTheory.Finiteness.Defs
+public import Tengoku.Seed.LinearAlgebra.Dimension.Free
 
 import Tengoku.Seed.Algebra.Group.Subgroup.ZPowers.Lemmas
 import Tengoku.Seed.Data.ZMod.QuotientGroup
 import Tengoku.Seed.LinearAlgebra.Dimension.Constructions
 import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
-public import Tengoku.Seed.LinearAlgebra.Dimension.Free
 
 /-!
 # Lemmas about index and multiplication-by-n
@@ -78,7 +75,7 @@ lemma finrank_eq_of_finiteIndex [Module.Finite ℤ M] [IsTorsionFree ℤ M] (A :
   refine le_antisymm A.toIntSubmodule.finrank_le ?_
   have : finrank ℤ (DistribSMul.toLinearMap ℤ M A.index).range = finrank ℤ M :=
     (DistribSMul.toLinearMap ..).finrank_range_of_inj <|
-      distribSMulToLinearMap_injective_of_isTorsionFree FiniteIndex.index_ne_zero
+      distribSMulToLinearMap_injective_of_isTorsionFree index_ne_zero
   rw [← this]
   refine Submodule.finrank_mono <| (OrderIso.symm_apply_le toIntSubmodule).mp fun m hm ↦ ?_
   obtain ⟨x, rfl⟩ : ∃ x, A.index • x = m := by simpa using hm

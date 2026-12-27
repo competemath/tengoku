@@ -1,1 +1,0 @@
--- AgrawalR5: a factory bundle (data/intake/agrawal-r5). This file only marks the library for Tengoku/All.lean.

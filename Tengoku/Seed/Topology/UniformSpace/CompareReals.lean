@@ -2,7 +2,7 @@
 Copyright (c) 2019 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -32,6 +32,7 @@ Historical note: mathlib used to define real numbers in an intermediate way, usi
 of uniform spaces but extending multiplication in an ad-hoc way.
 
 TODO:
+
 * Upgrade this isomorphism to a topological ring isomorphism.
 * Do the same comparison for p-adic numbers
 
@@ -45,7 +46,7 @@ does use ℝ).
 
 ## References
 
-* [N. Bourbaki, *Topologie générale*][bourbaki1966]
+* {cite "bourbaki1966"}[N. Bourbaki, _Topologie générale_]
 
 ## Tags
 
@@ -53,7 +54,6 @@ real numbers, completion, uniform spaces
 -/
 
 @[expose] public section
-
 
 open Set Function Filter CauSeq UniformSpace
 
@@ -67,7 +67,7 @@ theorem Rat.uniformSpace_eq :
     _root_.abs_sub_comm]
 
 /-- Cauchy reals packaged as a completion of ℚ using the absolute value route. -/
-def rationalCauSeqPkg : @AbstractCompletion ℚ <| (@AbsoluteValue.abs ℚ _).uniformSpace :=
+def rationalCauSeqPkg : @AbstractCompletion ℚ (@AbsoluteValue.abs ℚ _).uniformSpace :=
   @AbstractCompletion.mk
     (space := ℝ)
     (coe := ((↑) : ℚ → ℝ))
@@ -83,7 +83,7 @@ namespace CompareReals
 
 /-- Type wrapper around ℚ to make sure the absolute value uniform space instance is picked up
 instead of the metric space one. We proved in `Rat.uniformSpace_eq` that they are equal,
-but they are not definitionaly equal, so it would confuse the type class system (and probably
+but they are not definitionally equal, so it would confuse the type class system (and probably
 also human readers). -/
 def Q :=
   ℚ deriving CommRing, Inhabited

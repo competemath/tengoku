@@ -2,7 +2,7 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lucas Allen, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,7 @@ public meta import Lean.Elab.Tactic.Conv.Basic
 public import Tengoku.Seed.Init
 
 /-!
-## Introduce the `apply_congr` conv mode tactic.
+# The `apply_congr` conv mode tactic
 
 `apply_congr` will apply congruence lemmas inside `conv` mode.
 It is particularly useful when the automatically generated congruence lemmas
@@ -49,7 +49,7 @@ as it provides an extra hypothesis asserting we are inside the domain.
 
 For example:
 
-```lean
+```code lean
 example (f g : ℤ → ℤ) (S : Finset ℤ) (h : ∀ m ∈ S, f m = g m) :
     Finset.sum S f = Finset.sum S g := by
   conv_lhs =>

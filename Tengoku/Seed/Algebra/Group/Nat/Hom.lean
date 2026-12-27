@@ -2,7 +2,7 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -70,7 +70,7 @@ variable (M) in
 /-- Monoid homomorphisms from `Multiplicative ℕ` are defined by the image
 of `Multiplicative.ofAdd 1`. -/
 def powersHom : M ≃ (Multiplicative ℕ →* M) :=
-  Additive.ofMul.trans <| (multiplesHom _).trans <| AddMonoidHom.toMultiplicativeLeft
+  Additive.ofMul.trans <| (multiplesHom _).trans AddMonoidHom.toMultiplicativeLeft
 
 @[simp] lemma powersHom_apply (x : M) (n : Multiplicative ℕ) :
     powersHom M x n = x ^ n.toAdd := rfl

@@ -2,21 +2,20 @@
 Copyright (c) 2025 Vlad Tsyrklevich. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vlad Tsyrklevich
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Clique
 public import Tengoku.Seed.Data.ENat.Lattice
-public import Tengoku.Seed.Data.Set.Card
-public import Tengoku.Seed.SetTheory.Cardinal.NatCard
 
+import Tengoku.Seed.SetTheory.Cardinal.NatCard
 import Tengoku.Seed.Tactic.ENatToNat
 
 /-!
 # Vertex cover
 
-A *vertex cover* of a simple graph is a set of vertices such that every edge is incident to at least
+A _vertex cover_ of a simple graph is a set of vertices such that every edge is incident to at least
 one of the vertices in the set.
 
 ## Main definitions
@@ -176,7 +175,7 @@ theorem vertexCoverNum_top : vertexCoverNum (completeGraph V) = ENat.card V - 1 
     refine add_le_of_le_tsub_right_of_le (Order.add_one_le_of_lt ENat.one_lt_card) ?_
     grw [ht₁, ENat.natCast_sub, hn]
     simp [add_assoc, one_add_one_eq_two, le_tsub_add]
-  obtain ⟨a, b, _, _, hne⟩ := Set.one_lt_encard_iff.mp <| this
+  obtain ⟨a, b, _, _, hne⟩ := Set.one_lt_encard_iff.mp this
   have := @ht₂ a b (by simp [hne])
   grind
 

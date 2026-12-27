@@ -2,15 +2,15 @@
 Copyright (c) 2024 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan, Yi Song, Xuchun Li, Bryan Wang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.GroupTheory.Index
 public import Tengoku.Seed.Topology.Algebra.Group.ClosedSubgroup
 public import Tengoku.Seed.Topology.Algebra.OpenSubgroup
-public import Tengoku.Seed.Topology.Separation.Profinite
-public import Tengoku.Seed.Topology.Separation.Connected
+
+import Tengoku.Seed.Topology.Separation.Connected
+
 /-!
 # Existence of an open normal subgroup in any clopen neighborhood of the neutral element
 
@@ -42,16 +42,16 @@ end IsTopologicalGroup
 
 namespace ProfiniteGrp
 
-variable {G : Type*} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] [CompactSpace G] [TotallyDisconnectedSpace G]
+variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+  [ZeroDimensionalSpace G]
 
 @[to_additive]
 theorem exist_openNormalSubgroup_sub_open_nhds_of_one
     {U : Set G} (UOpen : IsOpen U) (einU : 1 ∈ U) :
     ∃ H : OpenNormalSubgroup G, (H : Set G) ⊆ U := by
-  rcases ((Filter.HasBasis.mem_iff' ((nhds_basis_clopen (1 : G))) U).mp <|
-    mem_nhds_iff.mpr (by use U)) with ⟨W, hW, h⟩
-  rcases IsTopologicalGroup.exist_openNormalSubgroup_sub_clopen_nhds_of_one hW.2 hW.1 with ⟨H, hH⟩
+  rcases (Filter.HasBasis.mem_iff' (nhds_basis_isClopen 1) U).mp <|
+    mem_nhds_iff.mpr (by use U) with ⟨W, hW, h⟩
+  rcases IsTopologicalGroup.exist_openNormalSubgroup_sub_clopen_nhds_of_one hW.1 hW.2 with ⟨H, hH⟩
   exact ⟨H, fun _ a ↦ h (hH a)⟩
 
 open scoped Pointwise in

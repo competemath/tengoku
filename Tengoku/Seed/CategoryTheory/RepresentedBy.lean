@@ -2,7 +2,7 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,18 +17,18 @@ by `x` is an isomorphism.
 
 For other declarations expressing a functor is representable, see also:
 
-- `CategoryTheory.Functor.RepresentableBy`:
+* `CategoryTheory.Functor.RepresentableBy`:
   Structure bundling an explicit natural isomorphism `yoneda.obj X ⟶ F`.
-- `CategoryTheory.Functor.IsRepresentable`:
+* `CategoryTheory.Functor.IsRepresentable`:
   Predicate asserting the existence of a representing object.
 
 The relations to these other notions are given as
 `CategoryTheory.Functor.IsRepresentable.iff_exists_isRepresentedBy` and
 `CategoryTheory.Functor.IsRepresentedBy.iff_exists_representableBy`.
 
-## TODOs
+## TODO
 
-- Dualize to `IsCorepresentedBy`.
+* Dualize to `IsCorepresentedBy`.
 -/
 
 @[expose] public section
@@ -53,7 +53,6 @@ structure IsRepresentedBy (F : Cᵒᵖ ⥤ Type w) {X : C} (x : F.obj (op X)) : 
 
 variable {F : Cᵒᵖ ⥤ Type w} {X : C} {x : F.obj (op X)}
 
-set_option backward.isDefEq.respectTransparency false in
 lemma IsRepresentedBy.iff_isIso_uliftYonedaEquiv :
     F.IsRepresentedBy x ↔
       IsIso ((uliftYonedaEquiv (F := F ⋙ uliftFunctor.{v})).symm ⟨x⟩) := by
@@ -76,7 +75,7 @@ noncomputable def IsRepresentedBy.uliftYonedaIso (h : F.IsRepresentedBy x) :
 noncomputable def IsRepresentedBy.representableBy (h : F.IsRepresentedBy x) :
     F.RepresentableBy X :=
   Functor.representableByUliftFunctorEquiv.{v}
-    ((RepresentableBy.equivUliftYonedaIso _ _).symm <| h.uliftYonedaIso)
+    ((RepresentableBy.equivUliftYonedaIso _ _).symm h.uliftYonedaIso)
 
 @[simp]
 lemma IsRepresentedBy.representableBy_homEquiv_apply (h : F.IsRepresentedBy x)
@@ -84,12 +83,10 @@ lemma IsRepresentedBy.representableBy_homEquiv_apply (h : F.IsRepresentedBy x)
     h.representableBy.homEquiv f = F.map f.op x :=
   rfl
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 lemma RepresentableBy.isRepresentedBy (R : F.RepresentableBy X) :
     F.IsRepresentedBy (R.homEquiv (𝟙 X)) := by
   rw [IsRepresentedBy.iff_isIso_uliftYonedaEquiv]
-  convert!
+  convert
     (RepresentableBy.equivUliftYonedaIso _ _ <|
         representableByUliftFunctorEquiv.{v}.symm R).isIso_hom
   ext

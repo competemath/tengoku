@@ -2,12 +2,11 @@
 Copyright (c) 2022 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
-public import Tengoku.Seed.CategoryTheory.EssentiallySmall
 
 /-!
 # Limits over essentially small indexing categories
@@ -15,15 +14,11 @@ public import Tengoku.Seed.CategoryTheory.EssentiallySmall
 If `C` has limits of size `w` and `J` is `w`-essentially small, then `C` has limits of shape `J`.
 
 See also the file `FinallySmall.lean` for more general results.
-
 -/
 
 public section
 
-
 universe w₁ w₂ v₁ v₂ u₁ u₂
-
-noncomputable section
 
 open CategoryTheory
 

@@ -2,18 +2,19 @@
 Copyright (c) 2025 Peter Nelson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Peter Nelson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Combinatorics.Matroid.Minor.Delete
-public import Tengoku.Seed.Tactic.TautoSet
+
+import Tengoku.Seed.Tactic.TautoSet
 
 /-!
 # Matroid Contraction
 
 Instead of deleting the elements of `X : Set α` from `M : Matroid α`, we can contract them.
-The *contraction* of `X` from `M`, denoted `M ／ X`, is the matroid on ground set `M.E \ X`
+The _contraction_ of `X` from `M`, denoted `M ／ X`, is the matroid on ground set `M.E \ X`
 in which a set `I` is independent if and only if `I ∪ J` is independent in `M`,
 where `J` is an arbitrarily chosen basis for `X`. Contraction corresponds to contracting
 edges in graphic matroids (hence the name) and corresponds to projecting to a quotient
@@ -199,7 +200,7 @@ lemma IsBasis'.contract_isBasis'_sdiff_sdiff_of_subset (hIX : M.IsBasis' I X) (h
     simpa +contextual [IsBasis', (hIX.indep.subset hJI).contract_indep_iff,
       subset_sdiff, maximal_subset_iff, disjoint_sdiff_left,
       union_eq_self_of_subset_right hJI, hIX.indep, sdiff_subset.trans hIX.subset,
-      sdiff_subset_iff, subset_antisymm_iff, union_comm J]
+      subset_antisymm_iff (a := I \ J), union_comm J]
   exact fun K hJK hKJi hKX hIJK ↦ by
     simp [hIX.eq_of_subset_indep hKJi hIJK (union_subset hKX (hJI.trans hIX.subset))]
 

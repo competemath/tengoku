@@ -2,12 +2,12 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Evgenia Karunus, Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public meta import Lean.Util.Trace
+public import Tengoku.Seed.Init
 
 /-!
 # Explode command: datatypes
@@ -27,13 +27,13 @@ initialize registerTraceClass `explode
 inductive Status where
   /-- `├` Start intro (top-level) -/
   | sintro : Status
-  /-- `Entry.depth` * `│` + `┌` Normal intro -/
+  /-- `Entry.depth` × `│` + `┌` Normal intro -/
   | intro  : Status
-  /-- `Entry.depth` * `│` + `├` Continuation intro -/
+  /-- `Entry.depth` × `│` + `├` Continuation intro -/
   | cintro : Status
-  /-- `Entry.depth` * `│` -/
+  /-- `Entry.depth` × `│` -/
   | lam    : Status
-  /-- `Entry.depth` * `│` -/
+  /-- `Entry.depth` × `│` -/
   | reg    : Status
   deriving Inhabited
 

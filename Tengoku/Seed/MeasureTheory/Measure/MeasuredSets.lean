@@ -2,12 +2,13 @@
 Copyright (c) 2026 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.MeasureTheory.Measure.Typeclasses.Finite
 public import Tengoku.Seed.MeasureTheory.SetSemiring
+
 import Tengoku.Seed.Topology.MetricSpace.Lipschitz
 
 /-!
@@ -42,7 +43,7 @@ unused parameter `μ`, to be able to define a distance on it given by `edist s t
 def MeasuredSets (μ : Measure α) : Type _ := {s : Set α // MeasurableSet s}
 
 instance : SetLike (MeasuredSets μ) α where
-  coe s := s.1
+  coe s := s.val
   coe_injective := Subtype.coe_injective
 
 noncomputable instance : PseudoEMetricSpace (MeasuredSets μ) where
@@ -53,9 +54,11 @@ noncomputable instance : PseudoEMetricSpace (MeasuredSets μ) where
 
 lemma MeasuredSets.edist_def (s t : MeasuredSets μ) : edist s t = μ ((s : Set α) ∆ t) := rfl
 
-/-- Measure on `MeasuredSets` is a 1-lipschitz function.
+/--
+Measure on `MeasuredSets` is a 1-lipschitz function.
 
-We cannot state this in terms of `LipschitzWith`, because `ℝ≥0∞` is not a `PseudoEMetricSpace`. -/
+We cannot state this in terms of `LipschitzWith`, because `ℝ≥0∞` is not a `PseudoEMetricSpace`.
+-/
 lemma MeasuredSets.sub_le_edist (s t : MeasuredSets μ) : μ s - μ t ≤ edist s t :=
   le_measure_sdiff.trans <| measure_mono subset_union_left
 
@@ -158,7 +161,7 @@ lemma exists_measure_symmDiff_lt_of_generateFrom_isSetRing [IsFiniteMeasure μ]
     _ ≤ ∑ i ∈ Finset.range n, δ i + μ (⋃ i ∈ Ici n, f i) := by
       gcongr with i; exact (ht i).le
     _ ≤ ∑' i, δ i + μ (⋃ i ∈ Ici n, f i) := by
-      gcongr; exact ENNReal.sum_le_tsum (Finset.range n)
+      gcongr; exact sum_le_tsum (Finset.range n)
     _ < ε / 2 + ε / 2 := by gcongr
     _ = ε := ENNReal.add_halves ε
 
@@ -185,7 +188,8 @@ lemma dense_of_generateFrom_isSetRing [IsFiniteMeasure μ]
     Dense ((SetLike.coe : MeasuredSets μ → Set α) ⁻¹' C) := by
   rw [EMetric.dense_iff]
   rintro s ε εpos
-  rcases exists_measure_symmDiff_lt_of_generateFrom_isSetRing hC h'C h s.2 εpos with ⟨t, tC, ht⟩
+  rcases exists_measure_symmDiff_lt_of_generateFrom_isSetRing hC h'C h s.property εpos with
+    ⟨t, tC, ht⟩
   have t_meas : MeasurableSet t := by rw [h]; exact measurableSet_generateFrom tC
   refine ⟨⟨t, t_meas⟩, ?_, tC⟩
   simpa [MeasuredSets.edist_def] using! ht
@@ -198,7 +202,7 @@ lemma dense_of_generateFrom_isSetSemiring [IsFiniteMeasure μ]
     Dense ((SetLike.coe : MeasuredSets μ → Set α) ⁻¹' (supClosure C)) := by
   rw [EMetric.dense_iff]
   rintro s ε εpos
-  rcases exists_measure_symmDiff_lt_of_generateFrom_isSetSemiring hC h'C h s.2 εpos
+  rcases exists_measure_symmDiff_lt_of_generateFrom_isSetSemiring hC h'C h s.property εpos
     with ⟨t, tC, ht⟩
   refine ⟨⟨t, ?_⟩, by simpa [MeasuredSets.edist_def] using! ht, tC⟩
   rw [h]

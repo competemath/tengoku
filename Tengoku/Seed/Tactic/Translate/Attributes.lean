@@ -2,7 +2,7 @@
 Copyright (c) 2026 Jovan Gerbsheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbsheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -29,7 +29,7 @@ initialize generatingAttrs : IO.Ref (NameMap (Name → Syntax → AttributeKind 
 register the implementation that returns the generated declarations.
 This will be used by translation attributes for translating between generated declarations. -/
 def registerGeneratingAttr (attr : Name)
-    (impl : Name → Syntax → AttributeKind → AttrM (Array Name)) : IO Unit :=
+    (impl : Name → Syntax → AttributeKind → AttrM (Array Name)) : BaseIO Unit :=
   generatingAttrs.modify (·.insert attr impl)
 
 end Mathlib.Tactic

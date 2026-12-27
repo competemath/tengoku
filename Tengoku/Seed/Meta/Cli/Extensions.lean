@@ -1,5 +1,5 @@
 /-
-Changed for Tengoku: copied from lean4-cli (leanprover/lean4-cli at ab3a82db9fea); import paths rewritten.
+Changed for Tengoku: copied from lean4-cli (leanprover/lean4-cli at 176e43373110); import paths rewritten.
 -/
 module
 

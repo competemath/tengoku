@@ -2,28 +2,24 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.LocalizedModule.IsLocalization
 public import Tengoku.Seed.RingTheory.Ideal.Quotient.Operations
-public import Tengoku.Seed.RingTheory.Localization.Away.Basic
 public import Tengoku.Seed.RingTheory.Localization.BaseChange
 public import Tengoku.Seed.RingTheory.TensorProduct.MvPolynomial
 
 /-!
-
 # Localization and multivariate polynomial rings
 
 In this file we show some results connecting multivariate polynomial rings and localization.
 
 ## Main results
 
-- `MvPolynomial.isLocalization`: If `S` is the localization of `R` at a submonoid `M`, then
+* `MvPolynomial.isLocalization`: If `S` is the localization of `R` at a submonoid `M`, then
   `MvPolynomial σ S` is the localization of `MvPolynomial σ R` at the image of `M` in
   `MvPolynomial σ R`.
-
 -/
 
 @[expose] public section
@@ -41,7 +37,8 @@ attribute [local instance] algebraMvPolynomial
 If `S` is the localization of `R` at a submonoid `M`, then `MvPolynomial σ S`
 is the localization of `MvPolynomial σ R` at `M.map MvPolynomial.C`.
 
-See also `Polynomial.isLocalization` for the univariate case. -/
+See also `Polynomial.isLocalization` for the univariate case.
+-/
 instance isLocalization : IsLocalization (M.map <| C (σ := σ)) (MvPolynomial σ S) :=
   isLocalizedModule_iff_isLocalization.mp <| (isLocalizedModule_iff_isBaseChange M S _).mpr <|
     .of_equiv (algebraTensorAlgEquiv _ _).toLinearEquiv fun _ ↦ by simp
@@ -119,12 +116,12 @@ noncomputable def mvPolynomialQuotientEquiv :
   toFun := auxHom S r
   invFun := auxInv S r
   left_inv x := by
-    simpa using congrFun (congrArg DFunLike.coe <| auxInv_auxHom S r) x
+    simpa using congr($(auxInv_auxHom S r) x)
   right_inv s := by
-    simpa using congrFun (congrArg DFunLike.coe <| auxHom_auxInv S r) s
+    simpa using congr($(auxHom_auxInv S r) s)
   map_mul' := by simp
   map_add' := by simp
-  commutes' := by simp
+  map_smul' := by simp
 
 @[simp]
 lemma mvPolynomialQuotientEquiv_apply (p : MvPolynomial Unit R) :

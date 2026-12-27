@@ -2,12 +2,11 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Generator.Presheaf
-public import Tengoku.Seed.CategoryTheory.Sites.Sheafification
 public import Tengoku.Seed.CategoryTheory.Sites.Limits
 
 /-!
@@ -15,7 +14,6 @@ public import Tengoku.Seed.CategoryTheory.Sites.Limits
 
 In this file, we show that if `J : GrothendieckTopology C` and `A` is a preadditive
 category which has a separator (and suitable coproducts), then `Sheaf J A` has a separator.
-
 -/
 
 @[expose] public section

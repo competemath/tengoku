@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,6 @@ public import Tengoku.Seed.CategoryTheory.Generator.Basic
 Let `c : ComplexShape ι` be a complex shape with no loop.
 If a category `C` has a separator, then `HomologicalComplex C c`
 has a separating family, and a separator when suitable coproducts exist.
-
 -/
 
 @[expose] public section

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,16 +15,16 @@ public import Tengoku.Seed.RingTheory.AdjoinRoot
 In this file we establish relations between finitely presented as an algebra and
 finitely presented as a module.
 
-## Main results:
+## Main results
 
-- `Algebra.FinitePresentation.of_finitePresentation`: If `S` is finitely presented as a
+* `Algebra.FinitePresentation.of_finitePresentation`: If `S` is finitely presented as a
   module over `R`, then it is finitely presented as an algebra over `R`.
-- `Module.FinitePresentation.of_finite_of_finitePresentation`: If `S` is finite as a module over `R`
+* `Module.FinitePresentation.of_finite_of_finitePresentation`: If `S` is finite as a module over `R`
   and finitely presented as an algebra over `R`, then it is finitely presented as a module over `R`.
 
 ## References
 
-- [Grothendieck, EGA IV₁ 1.4.7][ega-iv-1]
+- {cite "ega-iv-1"}[Grothendieck, EGA IV₁ 1.4.7]
 -/
 
 public section

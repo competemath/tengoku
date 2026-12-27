@@ -2,20 +2,19 @@
 Copyright (c) 2023 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.GroupWithZero.Divisibility
-public import Tengoku.Seed.Algebra.Ring.Divisibility.Basic
+public import Tengoku.Seed.Algebra.GCDMonoid.Basic
 public import Tengoku.Seed.Data.Nat.Choose.Sum
 public import Tengoku.Seed.GroupTheory.GroupAction.Ring
-public import Tengoku.Seed.Algebra.GCDMonoid.Basic
 
 /-!
 # Lemmas about divisibility in rings
 
-## Main results:
+## Main results
+
 * `dvd_smul_of_dvd`: stating that `x ∣ y → x ∣ m • y` for any scalar `m`.
 * `Commute.pow_dvd_add_pow_of_pow_eq_zero_right`: stating that if `y` is nilpotent then
   `x ^ m ∣ (x + y) ^ p` for sufficiently large `p` (together with many variations for convenience).

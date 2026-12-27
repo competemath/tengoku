@@ -2,18 +2,16 @@
 Copyright (c) 2020 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Ken Lee, Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Action.Units
-public import Tengoku.Seed.Algebra.Group.Nat.Units
 public import Tengoku.Seed.Algebra.GroupWithZero.Associated
-public import Tengoku.Seed.Algebra.Ring.Divisibility.Basic
-public import Tengoku.Seed.Algebra.Ring.Hom.Defs
-public import Tengoku.Seed.Logic.Basic
-public import Tengoku.Seed.Tactic.CrossRefAttribute
 public import Tengoku.Seed.Tactic.Ring
+
+import Tengoku.Seed.Algebra.Group.Nat.Units
+import Tengoku.Seed.Algebra.Ring.Divisibility.Basic
 
 /-!
 # Coprime elements of a ring or monoid
@@ -31,7 +29,6 @@ See also `RingTheory.Coprime.Lemmas` for further development of coprime elements
 -/
 
 @[expose] public section
-
 
 universe u v
 
@@ -107,6 +104,12 @@ theorem IsCoprime.dvd_of_dvd_mul_left (H1 : IsCoprime x y) (H2 : x ∣ y * z) : 
   let ⟨a, b, H⟩ := H1
   rw [← one_mul z, ← H, add_mul, mul_right_comm, mul_assoc b]
   exact dvd_add (dvd_mul_left _ _) (H2.mul_left _)
+
+theorem IsCoprime.dvd_mul_right_iff (H : IsCoprime x z) : x ∣ y * z ↔ x ∣ y :=
+  ⟨H.dvd_of_dvd_mul_right, fun h ↦ h.mul_right z⟩
+
+theorem IsCoprime.dvd_mul_left_iff (H : IsCoprime x y) : x ∣ y * z ↔ x ∣ z :=
+  ⟨H.dvd_of_dvd_mul_left, fun h ↦ h.mul_left y⟩
 
 theorem IsCoprime.mul_left (H1 : IsCoprime x z) (H2 : IsCoprime y z) : IsCoprime (x * y) z :=
   let ⟨a, b, h1⟩ := H1
@@ -246,7 +249,7 @@ end CommSemiring
 
 section ScalarTower
 
-variable {R G : Type*} [CommSemiring R] [Group G] [MulAction G R] [SMulCommClass G R R]
+variable {R G : Type*} [CommSemiring R] [Group G] [MulAction G R]
   [IsScalarTower G R R] (x : G) (y z : R)
 
 theorem isCoprime_group_smul_left : IsCoprime (x • y) z ↔ IsCoprime y z :=
@@ -428,6 +431,10 @@ lemma sub_one_right_of_dvd {x y : R} (h : x ∣ y) : IsCoprime x (y - 1) :=
 lemma add_one_sub_one_of_two_dvd {x : R} (h : 2 ∣ x) : IsCoprime (x + 1) (x - 1) := by
   simpa [show 2 + (x - 1) = x + 1 by ring] using add_mul_left_left (sub_one_right_of_dvd h) 1
 
+theorem _root_.Odd.isCoprime_two {x : R} (h : Odd x) : IsCoprime x 2 := by
+  obtain ⟨m, rfl⟩ := h
+  exact add_one_left_of_dvd ⟨m, rfl⟩
+
 section abs
 
 variable [LinearOrder R] [AddLeftMono R]
@@ -457,7 +464,7 @@ theorem sq_add_sq_ne_zero {R : Type*} [CommRing R] [LinearOrder R] [IsStrictOrde
     {a b : R} (h : IsCoprime a b) :
     a ^ 2 + b ^ 2 ≠ 0 := by
   intro h'
-  obtain ⟨ha, hb⟩ := (add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)).mp h'
+  obtain ⟨ha, hb⟩ := (add_eq_zero_iff_of_nonneg_left (sq_nonneg _) (sq_nonneg _)).mp h'
   obtain rfl := eq_zero_of_pow_eq_zero ha
   obtain rfl := eq_zero_of_pow_eq_zero hb
   exact not_isCoprime_zero_zero h

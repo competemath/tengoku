@@ -2,12 +2,11 @@
 Copyright (c) 2023 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Probability.Kernel.Disintegration.CondCDF
-public import Tengoku.Seed.Tactic.CrossRefAttribute
 
 /-!
 # Cumulative distribution function of a real probability measure
@@ -105,10 +104,9 @@ lemma cdf_measure_stieltjesFunction (f : StieltjesFunction ℝ) (hf0 : Tendsto f
 
 open unitInterval in
 lemma unitInterval.cdf_eq_real (μ : Measure I) [IsProbabilityMeasure μ] (x : I) :
-    cdf (μ.map Subtype.val) x.1 = μ.real (Icc 0 x) := by
-  have : IsProbabilityMeasure (μ.map Subtype.val) := isProbabilityMeasure_map (by fun_prop)
+    cdf (μ.map Subtype.val) x.val = μ.real (Icc 0 x) := by
   rw [ProbabilityTheory.cdf_eq_real,
-    map_measureReal_apply measurable_subtype_coe measurableSet_Iic, subtype_Iic_eq_Icc]
+    map_measureReal_apply measurable_subtypeVal measurableSet_Iic, subtype_Iic_eq_Icc]
 
 end ProbabilityTheory
 

@@ -2,13 +2,14 @@
 Copyright (c) 2022 Pierre-Alexandre Bazin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pierre-Alexandre Bazin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.DFinsupp
 public import Tengoku.Seed.RingTheory.Ideal.BigOperators
 public import Tengoku.Seed.RingTheory.Ideal.Operations
+
+import Tengoku.Seed.LinearAlgebra.DFinsupp
 
 /-!
 # An additional lemma about coprime ideals
@@ -18,7 +19,6 @@ It is on a separate file due to import requirements.
 -/
 
 public section
-
 
 namespace Ideal
 

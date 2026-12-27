@@ -2,19 +2,17 @@
 Copyright (c) 2025 Lenny Taelman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lenny Taelman
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.Basic
 public import Tengoku.Seed.Topology.Category.LightProfinite.AsLimit
-public import Tengoku.Seed.Topology.Category.CompHausLike.Limits
-public import Tengoku.Seed.CategoryTheory.Functor.OfSequence
-public import Tengoku.Seed.CategoryTheory.EpiMono
-public import Tengoku.Seed.Order.RelClasses
+
+import Tengoku.Seed.CategoryTheory.Functor.OfSequence
+import Tengoku.Seed.Topology.Category.CompHausLike.Limits
 
 /-!
-
 # Injectivity of light profinite spaces
 
 This file establishes that non-empty light profinite sets are injective in the
@@ -33,9 +31,8 @@ category `LightProfinite`. The proof uses an inductive extension argument along 
 
 ## References
 
-* <https://kskedlaya.org/condensed/sec_profinite_set.html#sec_profinite_set-5>
-* <https://www.youtube.com/watch?v=_4G582SIo28&t=3187s>
-
+* {url}`https://kskedlaya.org/condensed/sec_profinite_set.html#sec_profinite_set-5`
+* {url}`https://www.youtube.com/watch?v=_4G582SIo28&t=3187s`
 -/
 
 public section
@@ -87,7 +84,7 @@ lemma exists_lift_of_finite_of_injective_of_surjective {X Y S T : Type*}
     intro z hz
     rw [mem_preimage, mem_singleton_iff]
     obtain ⟨x, _, _⟩ := (mem_image _ _ _).mp hz
-    have h_comm' : g' (f x) = f' (g x) := congr_fun h_comm x
+    have h_comm' : g' (f x) = f' (g x) := congr($h_comm x)
     simp_all
   -- obtain a clopen partition `C` of `Y` such that `Z i ⊆ C i ⊆ D i`.
   obtain ⟨C, C_clopen, Z_subset_C, C_subset_D, C_cover_D, C_disj⟩ :=
@@ -105,7 +102,7 @@ lemma exists_lift_of_finite_of_injective_of_surjective {X Y S T : Type*}
   refine ⟨liftCover C (fun i _ ↦ i) h_glue C_cover_univ, IsLocallyConstant.continuous ?_, ?_, ?_⟩
   · rw [IsLocallyConstant.iff_isOpen_fiber]
     intro s
-    convert! (C_clopen s).2
+    convert (C_clopen s).2
     ext y
     simp [preimage_liftCover]
   · ext y
@@ -163,6 +160,7 @@ instance injective_of_light (S : LightProfinite.{u}) [Nonempty S] :
     find `k (n+1) : Y ⟶ S' (n+1)` making both diagrams commute. That is:
       - `h_up (n+1) : k (n+1) ≫ p n = k n`
       - `h_down n+1 : f ≫ k (n+1) = g' (n+1)`
+
     Construction of `k (n+1)` through extension lemma requires as input:
       - `h_comm n : g' (n+1) ≫ p n = f ≫ k n`, which can be obtained from h_down n. -/
     have h_comm (n : ℕ) (k : Y ⟶ lightToProfinite.obj (S.component n)) (h_down :
@@ -195,7 +193,7 @@ instance injective_of_light (S : LightProfinite.{u}) [Nonempty S] :
     have hg : g = (isLimitOfPreserves _ S.asLimit).lift (k_cone.extend f) := by
       apply (isLimitOfPreserves _ S.asLimit).uniq (k_cone.extend f)
       intro n
-      simp [show k_cone.π.app n = (k_seq n.unop).1 from rfl, h_down]
+      simp [show k_cone.π.app n = (k_seq n.unop).val from rfl, h_down]
     rw [hg]
     apply (isLimitOfPreserves _ S.asLimit).uniq (k_cone.extend f)
     intro n

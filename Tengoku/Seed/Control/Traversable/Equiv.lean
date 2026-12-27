@@ -2,14 +2,14 @@
 Copyright (c) 2018 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Control.Traversable.Lemmas
 public import Tengoku.Seed.Logic.Equiv.Defs
-public import Tengoku.Seed.Std.Tactic.SeqFocus
 
+import Tengoku.Seed.Std.Tactic.SeqFocus
 
 /-!
 # Transferring `Traversable` instances along isomorphisms
@@ -28,7 +28,6 @@ This file allows to transfer `Traversable` instances along isomorphisms.
 -/
 
 @[expose] public section
-
 
 universe u
 

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,8 +10,8 @@ public import Tengoku.Seed.Condensed.Discrete.Basic
 public import Tengoku.Seed.Condensed.TopComparison
 public import Tengoku.Seed.Topology.Category.CompHausLike.SigmaComparison
 public import Tengoku.Seed.Topology.FiberPartition
-/-!
 
+/-!
 # The sheaf of locally constant maps on `CompHausLike P`
 
 This file proves that under suitable conditions, the functor from the category of sets to the
@@ -42,7 +42,6 @@ naturality proofs in this file (both lemmas are in the `CompHausLike.LocallyCons
   inclusion map `ιᵢ : Sᵢ ⟶ S`, `X(ιᵢ)(x) = X(ιᵢ)(y)`.
   Here it is important that we set everything up in such a way that the `Sᵢ` are literally subtypes
   of `S`.
-
 * `incl_of_counitAppApp`: given  `S`, `Y` and `f : LocallyConstant S Y(*)` like above, we have
   `Y(ιᵢ)(ε_{S, Y}(f)) = gᵢ(yᵢ)` where `ε` denotes the counit and the other notation is like above.
 
@@ -51,8 +50,8 @@ naturality proofs in this file (both lemmas are in the `CompHausLike.LocallyCons
 * `CompHausLike.LocallyConstant.functor`: the functor from the category of sets to the category of
   sheaves for the coherent topology on `CompHausLike P`, which takes a set `X` to
   `LocallyConstant - X`
-  - `CondensedSet.LocallyConstant.functor` is the above functor in the case of condensed sets.
-  - `LightCondSet.LocallyConstant.functor` is the above functor in the case of light condensed sets.
+  * `CondensedSet.LocallyConstant.functor` is the above functor in the case of condensed sets.
+  * `LightCondSet.LocallyConstant.functor` is the above functor in the case of light condensed sets.
 
 * `CompHausLike.LocallyConstant.adjunction`: the functor described above is left adjoint to the
   "underlying set" functor `(sheafSections _ _).obj ⟨CompHausLike.of P PUnit.{u + 1}⟩`, which takes
@@ -65,7 +64,6 @@ naturality proofs in this file (both lemmas are in the `CompHausLike.LocallyCons
 * `LightCondSet.LocallyConstant.iso`: the functor `LightCondSet.LocallyConstant.functor` is
   isomorphic to the functor `LightCondensed.discrete (Type _)` (the constant sheaf functor from sets
   to light condensed sets).
-
 -/
 
 @[expose] public section
@@ -99,7 +97,7 @@ def locallyConstantIsoContinuousMap (Y X : Type*) [TopologicalSpace Y] :
   letI : TopologicalSpace X := ⊥
   haveI : DiscreteTopology X := ⟨rfl⟩
   { hom := ↾fun f ↦ (f : C(Y, X))
-    inv := ↾fun f ↦ ⟨f, (IsLocallyConstant.iff_continuous f).mpr f.2⟩ }
+    inv := ↾fun f ↦ ⟨f, (IsLocallyConstant.iff_continuous f).mpr (by fun_prop)⟩ }
 
 section Adjunction
 
@@ -110,7 +108,7 @@ section
 variable {Q : CompHausLike.{u} P} {Z : Type max u w} (r : LocallyConstant Q Z) (a : Fiber r)
 
 /-- A fiber of a locally constant map as a `CompHausLike P`. -/
-abbrev fiber : CompHausLike.{u} P := CompHausLike.of P a.val
+abbrev fiber : CompHausLike.{u} P := ↧a.val
 
 /-- The inclusion map from a component of the coproduct induced by `f` into `S`. -/
 def sigmaIncl : fiber r a ⟶ Q := ofHom _ (TopologicalSpace.Fiber.sigmaIncl _ a)
@@ -122,7 +120,7 @@ noncomputable def sigmaIso [HasExplicitFiniteCoproducts.{u} P] : (finiteCoproduc
 
 lemma sigmaComparison_comp_sigmaIso [HasExplicitFiniteCoproducts.{u} P]
     (X : (CompHausLike.{u} P)ᵒᵖ ⥤ Type (max u w)) :
-    (X.mapIso (sigmaIso r).op).hom ≫ sigmaComparison X (fun a ↦ (fiber r a).1) ≫
+    (X.mapIso (sigmaIso r).op).hom ≫ sigmaComparison X (fun a ↦ (fiber r a).toTop) ≫
       (↾fun g ↦ g a) = X.map (sigmaIncl r a).op := by
   ext
   simp only [Functor.mapIso_hom, Iso.op_hom, sigmaComparison, TypeCat.Fun.toFun_apply,
@@ -133,7 +131,7 @@ lemma sigmaComparison_comp_sigmaIso [HasExplicitFiniteCoproducts.{u} P]
 end
 
 variable {S : CompHausLike.{u} P} {Y : (CompHausLike.{u} P)ᵒᵖ ⥤ Type (max u w)}
-  [HasProp P PUnit.{u + 1}] (f : LocallyConstant S (Y.obj (op (CompHausLike.of P PUnit.{u + 1}))))
+  [HasProp P PUnit.{u + 1}] (f : LocallyConstant S (Y.obj (op ↧PUnit.{u + 1})))
 
 /-- The projection of the counit. -/
 noncomputable def counitAppAppImage : (a : Fiber f) → Y.obj ⟨fiber f a⟩ :=
@@ -149,8 +147,8 @@ the value of `f` on `Sᵢ`. Our desired element is the image of `yᵢ` under the
 noncomputable def counitAppApp (S : CompHausLike.{u} P)
     (Y : (CompHausLike.{u} P)ᵒᵖ ⥤ Type (max u w))
     [PreservesFiniteProducts Y] [HasExplicitFiniteCoproducts.{u} P] :
-    LocallyConstant S (Y.obj (op (CompHausLike.of P PUnit.{u + 1}))) ⟶ Y.obj ⟨S⟩ :=
-  ↾fun r ↦ (inv (sigmaComparison Y (fun a ↦ (fiber r a).1)) ≫
+    LocallyConstant S (Y.obj (op ↧PUnit.{u + 1})) ⟶ Y.obj ⟨S⟩ :=
+  ↾fun r ↦ (inv (sigmaComparison Y (fun a ↦ (fiber r a).toTop)) ≫
     (Y.mapIso (sigmaIso r).op).inv) (counitAppAppImage r)
 
 -- This is the key lemma to prove naturality of the counit:
@@ -163,7 +161,7 @@ lemma presheaf_ext (X : (CompHausLike.{u} P)ᵒᵖ ⥤ Type (max u w))
     [HasExplicitFiniteCoproducts.{u} P]
     (h : ∀ (a : Fiber f), X.map (sigmaIncl f a).op x = X.map (sigmaIncl f a).op y) : x = y := by
   apply injective_of_mono (X.mapIso (sigmaIso f).op).hom
-  apply injective_of_mono (sigmaComparison X (fun a ↦ (fiber f a).1))
+  apply injective_of_mono (sigmaComparison X (fun a ↦ (fiber f a).toTop))
   ext a
   specialize h a
   rw [← sigmaComparison_comp_sigmaIso] at h
@@ -175,7 +173,7 @@ lemma incl_of_counitAppApp [PreservesFiniteProducts Y] [HasExplicitFiniteCoprodu
   simp only [counitAppApp, Functor.mapIso_inv, ← Iso.op_hom, CategoryTheory.comp_apply,
     ConcreteCategory.hom_ofHom, TypeCat.Fun.coe_mk, ← Functor.map_comp_apply, Iso.inv_hom_id,
     Functor.map_id_apply]
-  exact congrFun (Iso.inv_hom_id_apply (asIso (sigmaComparison Y (fun a ↦ (fiber f a).1)))
+  exact congrFun (Iso.inv_hom_id_apply (asIso (sigmaComparison Y (fun a ↦ (fiber f a).toTop)))
     (counitAppAppImage f)) _
 
 variable {T : CompHausLike.{u} P} (g : T ⟶ S)
@@ -194,18 +192,17 @@ noncomputable def componentHom (a : Fiber (f.comap g.hom.hom)) :
     continuous_toFun := by fun_prop }
 
 lemma incl_comap {S T : (CompHausLike P)ᵒᵖ}
-    (f : LocallyConstant S.unop (Y.obj (op (CompHausLike.of P PUnit.{u + 1}))))
+    (f : LocallyConstant S.unop (Y.obj (op ↧PUnit.{u + 1})))
       (g : S ⟶ T) (a : Fiber (f.comap g.unop.hom.hom)) :
         g ≫ (sigmaIncl (f.comap g.unop.hom.hom) a).op =
           (sigmaIncl f _).op ≫ (componentHom f g.unop a).op :=
   rfl
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The counit is natural in `S : CompHausLike P` -/
 @[simps! app]
 noncomputable def counitApp [HasExplicitFiniteCoproducts.{u} P]
     (Y : (CompHausLike.{u} P)ᵒᵖ ⥤ Type (max u w)) [PreservesFiniteProducts Y] :
-    (functorToPresheaves.obj (Y.obj (op (CompHausLike.of P PUnit.{u + 1})))) ⟶ Y where
+    (functorToPresheaves.obj (Y.obj (op ↧PUnit.{u + 1}))) ⟶ Y where
   app := fun ⟨S⟩ ↦ counitAppApp S Y
   naturality := by
     intro S T g
@@ -239,9 +236,6 @@ def functor :
     rw [Presheaf.isSheaf_of_iso_iff (functorToPresheavesIso P hs X)]
     exact ((TopCat.discrete.obj X).toSheafCompHausLike P hs).property)
 
-@[deprecated (since := "2026-03-20")] alias functor_obj_obj := functor_obj_obj_obj
-@[deprecated (since := "2026-03-20")] alias functor_map_hom := functor_map_hom_app
-
 /--
 `CompHausLike.LocallyConstant.functor` is naturally isomorphic to the restriction of
 `topCatToSheafCompHausLike` to discrete topological spaces.
@@ -251,13 +245,12 @@ noncomputable def functorIso :
   NatIso.ofComponents (fun X ↦ (fullyFaithfulSheafToPresheaf _ _).preimageIso
     (functorToPresheavesIso P hs X))
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- The counit is natural in both `S : CompHausLike P` and
 `Y : Sheaf (coherentTopology (CompHausLike P)) (Type (max u w))` -/
 @[simps!]
 noncomputable def counit [HasExplicitFiniteCoproducts.{u} P] : haveI := CompHausLike.preregular hs
-    (sheafSections _ _).obj ⟨CompHausLike.of P PUnit.{u + 1}⟩ ⋙ functor.{u, w} P hs ⟶
+    (sheafSections _ _).obj ⟨↧PUnit.{u + 1}⟩ ⋙ functor.{u, w} P hs ⟶
         𝟭 (Sheaf (coherentTopology (CompHausLike.{u} P)) (Type (max u w))) where
   app X := haveI := CompHausLike.preregular hs
     (ObjectProperty.homMk) (counitApp X.obj)
@@ -270,7 +263,7 @@ noncomputable def counit [HasExplicitFiniteCoproducts.{u} P] : haveI := CompHaus
       ObjectProperty.homMk_hom, Functor.id_map]
     ext S (f : LocallyConstant _ _)
     simp only [NatTrans.comp_app, counitApp_app, TypeCat.Fun.toFun_apply, CategoryTheory.comp_apply]
-    apply presheaf_ext (f.map (g.hom.app (op (CompHausLike.of P PUnit.{u + 1}))))
+    apply presheaf_ext (f.map (g.hom.app (op ↧PUnit.{u + 1})))
     intro a
     simp only [functorToPresheaves_obj_obj, functorToPresheaves_map_app, TypeCat.hom_ofHom,
       TypeCat.Fun.coe_mk, dsimp% incl_of_counitAppApp]
@@ -294,19 +287,19 @@ noncomputable def counit [HasExplicitFiniteCoproducts.{u} P] : haveI := CompHaus
     rw [this]
     apply congrArg
     symm
-    convert! (b.preimage).prop
+    convert (b.preimage).prop
     exact (mem_iff_eq_image (g.hom.app _ ∘ f) _ _).symm
 
 /--
 The unit of the adjunction is given by mapping each element to the corresponding constant map.
 -/
 @[simps]
-def unit : 𝟭 _ ⟶ functor P hs ⋙ (sheafSections _ _).obj ⟨CompHausLike.of P PUnit.{u + 1}⟩ where
+def unit : 𝟭 _ ⟶ functor P hs ⋙ (sheafSections _ _).obj ⟨↧PUnit.{u + 1}⟩ where
   app _ := ↾fun x ↦ LocallyConstant.const _ x
 
 /-- The unit of the adjunction is an iso. -/
 noncomputable def unitIso : 𝟭 (Type (max u w)) ≅ functor.{u, w} P hs ⋙
-    (sheafSections _ _).obj ⟨CompHausLike.of P PUnit.{u + 1}⟩ where
+    (sheafSections _ _).obj ⟨↧PUnit.{u + 1}⟩ where
   hom := unit P hs
   inv := { app _ := ↾fun f ↦ f.toFun PUnit.unit }
 
@@ -337,7 +330,7 @@ lemma adjunction_left_triangle [HasExplicitFiniteCoproducts.{u} P]
 -/
 @[simps]
 noncomputable def adjunction [HasExplicitFiniteCoproducts.{u} P] :
-    functor.{u, w} P hs ⊣ (sheafSections _ _).obj ⟨CompHausLike.of P PUnit.{u + 1}⟩ where
+    functor.{u, w} P hs ⊣ (sheafSections _ _).obj ⟨↧PUnit.{u + 1}⟩ where
   unit := unit P hs
   counit := counit P hs
   left_triangle_components := by

@@ -2,22 +2,23 @@
 Copyright (c) 2020 Aaron Anderson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.GCDMonoid.Basic
-public import Tengoku.Seed.Algebra.Order.Group.Multiset
 public import Tengoku.Seed.Data.Multiset.FinsetOps
 public import Tengoku.Seed.Data.Multiset.Fold
+
+import Tengoku.Seed.Algebra.Order.Group.Multiset
 
 /-!
 # GCD and LCM operations on multisets
 
 ## Main definitions
 
-- `Multiset.gcd` - the greatest common denominator of a `Multiset` of elements of a `GCDMonoid`
-- `Multiset.lcm` - the least common multiple of a `Multiset` of elements of a `GCDMonoid`
+* `Multiset.gcd` - the greatest common denominator of a `Multiset` of elements of a `GCDMonoid`
+* `Multiset.lcm` - the least common multiple of a `Multiset` of elements of a `GCDMonoid`
 
 ## Implementation notes
 
@@ -35,7 +36,6 @@ namespace Multiset
 variable {α : Type*} [CommMonoidWithZero α] [NormalizedGCDMonoid α]
 
 /-! ### LCM -/
-
 
 section lcm
 
@@ -57,7 +57,7 @@ theorem lcm_singleton {a : α} : ({a} : Multiset α).lcm = normalize a :=
 
 @[simp]
 theorem lcm_add (s₁ s₂ : Multiset α) : (s₁ + s₂).lcm = GCDMonoid.lcm s₁.lcm s₂.lcm :=
-  Eq.trans (by simp [lcm]) (fold_add _ _ _ _ _)
+  Eq.trans (by simp [lcm]) (fold_add ..)
 
 theorem lcm_dvd {s : Multiset α} {a : α} : s.lcm ∣ a ↔ ∀ b ∈ s, b ∣ a :=
   Multiset.induction_on s (by simp)
@@ -112,7 +112,6 @@ end lcm
 
 /-! ### GCD -/
 
-
 section gcd
 
 /-- Greatest common divisor of a multiset -/
@@ -133,7 +132,7 @@ theorem gcd_singleton {a : α} : ({a} : Multiset α).gcd = normalize a :=
 
 @[simp]
 theorem gcd_add (s₁ s₂ : Multiset α) : (s₁ + s₂).gcd = GCDMonoid.gcd s₁.gcd s₂.gcd :=
-  Eq.trans (by simp [gcd]) (fold_add _ _ _ _ _)
+  Eq.trans (by simp [gcd]) (fold_add ..)
 
 theorem dvd_gcd {s : Multiset α} {a : α} : a ∣ s.gcd ↔ ∀ b ∈ s, a ∣ b :=
   Multiset.induction_on s (by simp)
@@ -225,8 +224,9 @@ theorem extract_gcd (s : Multiset α) (hs : s ≠ 0) :
     ← gcd_dedup, dedup_nsmul (card_pos.2 hs).ne', dedup_singleton, gcd_singleton]
       exact ⟨⟨rfl, h⟩, normalize_one⟩
     · choose f hf using @gcd_dvd _ _ _ s
-      refine ⟨s.pmap @f fun _ ↦ id, ?_, extract_gcd' s _ h ?_⟩ <;>
-      · rw [map_pmap]
+      refine ⟨s.pmap @f fun _ ↦ id, ?_, extract_gcd' s _ h ?_⟩
+      all_goals
+        rw [map_pmap]
         conv_lhs => rw [← s.map_id, ← s.pmap_eq_map _ _ fun _ ↦ id]
         congr with (x hx)
         rw [id, ← hf hx]

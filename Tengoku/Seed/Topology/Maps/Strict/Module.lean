@@ -2,18 +2,18 @@
 Copyright (c) 2026 Anatole Dedecker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anatole Dedecker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Isomorphisms
-public import Tengoku.Seed.Topology.Algebra.Module.Equiv
+public import Tengoku.Seed.Topology.Algebra.Module.Equiv.Basic
 public import Tengoku.Seed.Topology.Maps.Strict.Group
 
 /-!
 # Strict linear maps
 
-In this file, we study continuous linear maps which are *strict* in the sense of
+In this file, we study continuous linear maps which are _strict_ in the sense of
 `Topology.IsStrictMap`. So far, all the results in this file are direct
 adaptations from the theory of strict homomorphisms of topological additive groups.
 -/

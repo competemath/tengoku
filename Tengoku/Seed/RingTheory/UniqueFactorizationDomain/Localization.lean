@@ -1,11 +1,8 @@
 /-
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
-module
+module -- shake: keep-all
 
-public import Tengoku.Seed.Data.Finset.Attr
-public import Tengoku.Seed.Tactic.NormNum.Inv
-public import Tengoku.Seed.Tactic.NormNum.Pow
-public import Tengoku.Seed.Tactic.SetLike
+public import Tengoku.Seed.GroupTheory.MonoidLocalization.UniqueFactorization
 
 deprecated_module (since := "2026-07-12")

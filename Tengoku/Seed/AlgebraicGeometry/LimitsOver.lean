@@ -2,7 +2,7 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -102,7 +102,6 @@ instance : PreservesColimit F (MorphismProperty.Over.forget P ⊤ S) :=
   -- this is only `inferInstance` with the local instances above
   inferInstance
 
-set_option backward.isDefEq.respectTransparency false in
 instance (j : J) : IsOpenImmersion (colimit.ι F j).left := by
   rw [← MorphismProperty.Over.forget_comp_forget_map]
   let e : (colimit F).left ≅ colimit (F ⋙ _) :=

@@ -2,15 +2,16 @@
 Copyright (c) 2025 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.SpanRankOperations
 public import Tengoku.Seed.RingTheory.DedekindDomain.Dvr
-public import Tengoku.Seed.RingTheory.Ideal.KrullsHeightTheorem
-public import Tengoku.Seed.RingTheory.KrullDimension.Field
-public import Tengoku.Seed.RingTheory.KrullDimension.PID
+
+import Tengoku.Seed.Algebra.Module.SpanRankOperations
+import Tengoku.Seed.RingTheory.Ideal.KrullsHeightTheorem
+import Tengoku.Seed.RingTheory.KrullDimension.Field
+import Tengoku.Seed.RingTheory.KrullDimension.PID
 
 /-!
 # Regular local rings
@@ -24,7 +25,7 @@ For the next section, we define regular rings as Noetherian rings whose localiza
 are regular local rings.
 (Note that a regular local ring is a regular ring, but this is not immediate under this definition).
 
-# Main Definition and Results
+## Main definitions and results
 
 * `IsRegularLocalRing` : A Noetherian local ring is regular if
   `(maximalIdeal R).spanFinrank = ringKrullDim R`,
@@ -32,14 +33,13 @@ are regular local rings.
 
 * `IsRegularLocalRing.iff_finrank_cotangentSpace` : the equivalence of `IsRegularLocalRing` and
   `Module.finrank (ResidueField R) (CotangentSpace R) = ringKrullDim R`
-
 * `IsRegularRing` : A noetherian ring is regular if its localization at any prime
   `IsRegularLocalRing`.
 
 ## TODO
+
 Show that regular local rings are regular under this definition.
 This follows from localizations of regular local rings being regular (@Thmoas-Guan).
-
 -/
 
 public section
@@ -110,7 +110,8 @@ lemma IsRegularRing.of_ringEquiv {R' : Type*} [CommRing R'] (e : R ≃+* R') [Is
   rw [isRegularRing_iff]
   intro p hp
   exact IsRegularLocalRing.of_ringEquiv <| IsLocalization.ringEquivOfRingEquiv
-    (Localization.AtPrime (p.comap e)) (Localization.AtPrime p) e (e.map_primeCompl_comap_eq p)
+    (Localization.AtPrime (p.comap (e : R →+* R'))) (Localization.AtPrime p) e
+    (e.map_primeCompl_comap_eq p)
 
 lemma IsRegularLocalRing.of_isRegularRing_of_isLocalRing [IsLocalRing R] [IsRegularRing R] :
     IsRegularLocalRing R := by

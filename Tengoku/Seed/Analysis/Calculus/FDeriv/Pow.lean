@@ -2,25 +2,24 @@
 Copyright (c) 2025 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.FDeriv.Mul
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.Comp
 
 /-!
 # Fréchet Derivative of `f x ^ n`, `n : ℕ`
 
 In this file we prove that the Fréchet derivative of `fun x => f x ^ n`,
-where `n` is a natural number, is `n • f x ^ (n - 1)) • f'`.
+where `n` is a natural number, is `n • f x ^ (n - 1) • f'`.
 Additionally, we prove the case for non-commutative rings (with primed names like `fderiv_pow'`),
 where the result is instead `∑ i ∈ Finset.range n, f x ^ (n.pred - i) •> f' <• f x ^ i`.
 
 For detailed documentation of the Fréchet derivative,
 see the module docstring of `Mathlib/Analysis/Calculus/FDeriv/Basic.lean`.
 
-## Keywords
+## Tags
 
 derivative, power
 -/

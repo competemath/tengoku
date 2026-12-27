@@ -2,21 +2,22 @@
 Copyright (c) 2024 Daniel Weber. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Weber
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Algebra.Field
-public import Tengoku.Seed.Algebra.BigOperators.Field
 public import Tengoku.Seed.FieldTheory.Differential.Basic
-public import Tengoku.Seed.FieldTheory.Galois.Basic
-public import Tengoku.Seed.FieldTheory.IsAlgClosed.AlgebraicClosure
+
+import Tengoku.Seed.Algebra.Algebra.Field
+import Tengoku.Seed.Algebra.BigOperators.Field
+import Tengoku.Seed.FieldTheory.Galois.Basic
+import Tengoku.Seed.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 /-!
 # Liouville's theorem
 
 A proof of Liouville's theorem. Follows
-[Rosenlicht, M. Integration in finite terms][Rosenlicht_1972].
+{cite "Rosenlicht_1972"}[Rosenlicht, M. Integration in finite terms].
 
 ## Liouville field extension
 
@@ -25,10 +26,10 @@ a slight generalization of Liouville's theorem. Note that this definition doesn'
 literature, and we introduce it as part of the formalization of Liouville's theorem.
 
 ## Main declarations
-- `IsLiouville`: A field extension being Liouville
-- `isLiouville_of_finiteDimensional`: all finite-dimensional field extensions
-  (of a field with characteristic 0) are Liouville.
 
+* `IsLiouville`: A field extension being Liouville
+* `isLiouville_of_finiteDimensional`: all finite-dimensional field extensions
+  (of a field with characteristic 0) are Liouville.
 -/
 
 public section
@@ -95,14 +96,11 @@ instance (B : IntermediateField F K)
     conv =>
       rhs
       congr
-      · rhs
-        intro x
-        rhs
+      · enter [2, x, 2]
         apply logDeriv_algebraMap (u x)
-      · apply (deriv_algebraMap v)
+      · apply deriv_algebraMap v
     simp_rw [IsScalarTower.algebraMap_apply F B K]
     norm_cast
-
 
 /--
 Transfer an `IsLiouville` instance using an equivalence `K ≃ₐ[F] K'`.
@@ -188,7 +186,7 @@ private local instance isLiouville_of_finiteDimensional_galois [FiniteDimensiona
       · rcongr e
         apply_fun e at h
         simp only [AlgEquiv.commutes, map_add, map_sum, map_mul] at h
-        convert! h using 2
+        convert h using 2
         · rcongr x
           simp [logDeriv, algEquiv_deriv']
         · rw [algEquiv_deriv']

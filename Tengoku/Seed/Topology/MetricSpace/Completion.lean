@@ -2,14 +2,15 @@
 Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Algebra.Ring.Real
 public import Tengoku.Seed.Topology.Algebra.UniformRing
 public import Tengoku.Seed.Topology.MetricSpace.Algebra
 public import Tengoku.Seed.Topology.MetricSpace.Isometry
+
+import Tengoku.Seed.Topology.Algebra.Ring.Real
 
 /-!
 # The completion of a metric space
@@ -24,7 +25,9 @@ it defines the same uniformity as the already defined uniform structure on the c
 
 open Set Filter UniformSpace Metric
 
-open Filter Topology Uniformity
+open Filter Topology
+
+open scoped Uniformity
 
 noncomputable section
 
@@ -207,20 +210,20 @@ variable [Ring α] [IsTopologicalRing α] [IsUniformAddGroup α] [Ring β]
     [PseudoMetricSpace β] [IsUniformAddGroup β] [IsTopologicalRing β]
 
 /-- The extension of an isometry to the completion of the domain. -/
-@[deprecated Completion.extensionHom (since := "2026-08-11")]
+@[deprecated Completion.extensionHom +typeChanged (since := "2026-08-11")]
 def Isometry.extensionHom [CompleteSpace β] [T0Space β] {f : α →+* β} (h : Isometry f) :
     Completion α →+* β := Completion.extensionHom f h.continuous
 
-@[deprecated Completion.extensionHom_coe (since := "2026-08-11")]
+@[deprecated Completion.extensionHom_coe +typeChanged (since := "2026-08-11")]
 theorem Isometry.extensionHom_coe [CompleteSpace β] [T0Space β] {f : α →+* β} (h : Isometry f)
     (x : α) : h.extensionHom x = f x := Completion.extensionHom_coe f h.continuous _
 
 /-- The lift of an isometry to completions. -/
-@[deprecated Completion.mapRingHom (since := "2026-08-11")]
+@[deprecated Completion.mapRingHom +typeChanged (since := "2026-08-11")]
 def Isometry.mapRingHom {f : α →+* β} (h : Isometry f) : Completion α →+* Completion β :=
   Completion.mapRingHom f h.continuous
 
-@[deprecated Completion.mapRingHom_coe (since := "2026-08-11")]
+@[deprecated Completion.mapRingHom_coe +typeChanged (since := "2026-08-11")]
 theorem Isometry.mapRingHom_coe {f : α →+* β} (h : Isometry f) (x : α) : h.mapRingHom x = f x :=
   Completion.mapRingHom_coe h.uniformContinuous.continuous _
 
@@ -228,7 +231,7 @@ theorem UniformSpace.Completion.isometry_mapRingHom {f : α →+* β} (h : Isome
     Isometry (Completion.mapRingHom f h.continuous) :=
   h.completion_map
 
-@[deprecated Completion.isometry_mapRingHom (since := "2026-08-11")]
+@[deprecated Completion.isometry_mapRingHom +typeChanged (since := "2026-08-11")]
 theorem Isometry.isometry_mapRingHom {f : α →+* β} (h : Isometry f) : Isometry h.mapRingHom :=
   Completion.isometry_mapRingHom h
 

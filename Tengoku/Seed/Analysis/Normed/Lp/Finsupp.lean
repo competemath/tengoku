@@ -2,18 +2,16 @@
 Copyright (c) 2026 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Finsupp.Basic
 public import Tengoku.Seed.Analysis.Normed.Lp.WithLp
 public import Tengoku.Seed.Analysis.SpecialFunctions.Pow.NNReal
-public import Tengoku.Seed.Topology.MetricSpace.Basic
 
 import Tengoku.Seed.Algebra.Order.BigOperators.Group.Finset
 import Tengoku.Seed.Analysis.MeanInequalities
-import Tengoku.Seed.Data.ENNReal.BigOperators
+import Tengoku.Seed.Basic.ENNReal.BigOperators
 import Tengoku.Seed.Tactic.Positivity.Finset
 
 /-!
@@ -60,9 +58,6 @@ noncomputable instance [PseudoEMetricSpace X] : PseudoEMetricSpace (WithLp p <| 
     gcongr
     exact edist_triangle ..
 
-/--
-@isnad1 id=eq.0h5v.s7.81e8088b0c10 from=seed src=0 shape=b7747429 vocab=a80eac0e
--/
 lemma edist_def [PseudoEMetricSpace X] {p : ℝ≥0} [Fact (1 ≤ p)]
     (f g : WithLp p <| ι →₀ X) :
     edist f g =
@@ -77,31 +72,27 @@ noncomputable instance [PseudoMetricSpace X] : PseudoMetricSpace (WithLp p <| ι
   PseudoEMetricSpace.toPseudoMetricSpaceOfDist
     (fun f g ↦ ((f.ofLp.zipWith dist (dist_self _) g.ofLp).sum fun i r ↦ r ^ (p : ℝ)) ^ (p⁻¹ : ℝ))
     (fun f g ↦ by dsimp [sum]; positivity) fun f g ↦ by
-      simp only [edist_def, sum, zipWith_apply, ← coe_nnreal_ennreal_nndist, NNReal.zero_le_coe,
-        ← ENNReal.coe_rpow_of_nonneg, ← ENNReal.ofNNReal_finsetSum, inv_nonneg, ← coe_nndist,
+      simp only [edist_def, sum, zipWith_apply, ← coe_nnreal_ennreal_nnDist, NNReal.zero_le_coe,
+        ← ENNReal.coe_rpow_of_nonneg, ← ENNReal.ofNNReal_finsetSum, inv_nonneg, ← coe_nnDist,
         ← NNReal.coe_rpow, ← NNReal.coe_sum, ENNReal.ofReal_coe_nnreal, ENNReal.coe_inj]
       congr! 2
       ext i
-      simp [← coe_nndist, ← coe_nnreal_ennreal_nndist]
+      simp [← coe_nnDist, ← coe_nnreal_ennreal_nnDist]
 
-/--
-@isnad1 id=eq.0h5v.s7.ca567953238a from=seed src=0 shape=7c804cf2 vocab=e283e208
--/
 lemma dist_def [PseudoMetricSpace X] (f g : WithLp p <| ι →₀ X) :
     dist f g =
       ((f.ofLp.zipWith dist (dist_self _) g.ofLp).sum fun _i r ↦ r ^ (p : ℝ)) ^ (p⁻¹ : ℝ) := rfl
 
-/--
-@isnad1 id=eq.0h5v.s7.dc8b29f72a45 from=seed src=0 shape=e07d8d16 vocab=a9762678
--/
-lemma nndist_def [PseudoMetricSpace X] (f g : WithLp p <| ι →₀ X) :
-    nndist f g =
-      ((f.ofLp.zipWith nndist (nndist_self _) g.ofLp).sum fun _i r ↦ r ^ (p : ℝ)) ^ (p⁻¹ : ℝ) := by
+lemma nnDist_def [PseudoMetricSpace X] (f g : WithLp p <| ι →₀ X) :
+    nnDist f g =
+      ((f.ofLp.zipWith nnDist (nnDist_self _) g.ofLp).sum fun _i r ↦ r ^ (p : ℝ)) ^ (p⁻¹ : ℝ) := by
   ext
-  simp only [coe_nndist, dist_def, sum, zipWith_apply, NNReal.coe_sum, NNReal.coe_rpow]
+  simp only [coe_nnDist, dist_def, sum, zipWith_apply, NNReal.coe_sum, NNReal.coe_rpow]
   congr 2
   ext i
-  simp [← coe_nndist]
+  simp [← coe_nnDist]
+
+@[deprecated (since := "2026-11-07")] alias nndist_def := nnDist_def
 
 /-- The L^1 metric on `ι`-many copies of a metric space `X` -/
 noncomputable instance [MetricSpace X] : MetricSpace (WithLp p <| ι →₀ X) :=

@@ -2,21 +2,21 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Constructions.SumProd
 public import Tengoku.Seed.Algebra.Group.Basic
+public import Tengoku.Seed.Topology.Constructions.SumProd
 
 /-!
 # Topological monoids - definitions
 
 In this file we define three mixin typeclasses:
 
-- `ContinuousMul M` says that the multiplication on `M` is continuous as a function on `M × M`;
-- `ContinuousAdd M` says that the addition on `M` is continuous as a function on `M × M`.
-- `SeparatelyContinuousMul M` says that the multiplication on `M` is continuous in each argument
+* `ContinuousMul M` says that the multiplication on `M` is continuous as a function on `M × M`;
+* `ContinuousAdd M` says that the addition on `M` is continuous as a function on `M × M`.
+* `SeparatelyContinuousMul M` says that the multiplication on `M` is continuous in each argument
   separately. This is strictly weaker than `ContinuousMul M`, but arises frequently in practice in
   functional analysis where one often considers topologies weaker than the norm topology. In these
   topologies it is frequently the case that the multiplication is not jointly continuous, but is
@@ -33,23 +33,27 @@ public section
 
 open scoped Topology
 
-/-- Basic hypothesis to talk about a topological additive monoid or a topological additive
+/--
+Basic hypothesis to talk about a topological additive monoid or a topological additive
 semigroup. A topological additive monoid over `M`, for example, is obtained by requiring both the
 instances `AddMonoid M` and `ContinuousAdd M`.
 
 Continuity in each argument separately can be stated using `SeparatelyContinuousAdd α`. If one wants
 only continuity in either the left or right argument, but not both one can use
-`ContinuousConstVAdd α α`/`ContinuousConstVAdd αᵐᵒᵖ α`. -/
+`ContinuousConstVAdd α α`/`ContinuousConstVAdd αᵐᵒᵖ α`.
+-/
 class ContinuousAdd (M : Type*) [TopologicalSpace M] [Add M] : Prop where
   continuous_add : Continuous fun p : M × M => p.1 + p.2
 
-/-- Basic hypothesis to talk about a topological monoid or a topological semigroup.
+/--
+Basic hypothesis to talk about a topological monoid or a topological semigroup.
 A topological monoid over `M`, for example, is obtained by requiring both the instances `Monoid M`
 and `ContinuousMul M`.
 
 Continuity in each argument separately can be stated using `SeparatelyContinuousMul α`. If one wants
 only continuity in either the left or right argument, but not both one can use
-`ContinuousConstSMul α α`/`ContinuousConstSMul αᵐᵒᵖ α`. -/
+`ContinuousConstSMul α α`/`ContinuousConstSMul αᵐᵒᵖ α`.
+-/
 @[to_additive]
 class ContinuousMul (M : Type*) [TopologicalSpace M] [Mul M] : Prop where
   continuous_mul : Continuous fun p : M × M => p.1 * p.2
@@ -60,7 +64,7 @@ class SeparatelyContinuousAdd (M : Type*) [TopologicalSpace M] [Add M] : Prop wh
   continuous_const_add {a : M} : Continuous (a + ·)
   continuous_add_const {a : M} : Continuous (· + a)
 
-/-- A type class encoding that addition is continuous in each argument. This is weaker than
+/-- A type class encoding that multiplication is continuous in each argument. This is weaker than
 `ContinuousMul`. -/
 @[to_additive]
 class SeparatelyContinuousMul (M : Type*) [TopologicalSpace M] [Mul M] : Prop where

@@ -2,7 +2,7 @@
 Copyright (c) 2022 Damien Thomine. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damien Thomine
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,6 +21,7 @@ open TopologicalSpace Set
 variable {X : Type*} [TopologicalSpace X] {s : Set X} [R1Space X] [LocallyCompactSpace X]
 
 /-- **Second Baire theorem**: locally compact R₁ spaces are Baire. -/
+@[wikidata Q1052678]
 instance (priority := 100) BaireSpace.of_t2Space_locallyCompactSpace : BaireSpace X := by
   constructor
   intro f ho hd
@@ -64,10 +65,11 @@ theorem IsGδ.baireSpace_of_t2Space_locallyCompactSpace (hG : IsGδ s) : BaireSp
   have : LocallyCompactSpace (closure s) := isClosed_closure.locallyCompactSpace
   have : BaireSpace (closure s) := .of_t2Space_locallyCompactSpace
   have : BaireSpace ((↑) ⁻¹' s : Set (closure s)) :=
-    (hG.preimage continuous_subtype_val).baireSpace_of_dense
+    (hG.preimage continuous_subtypeVal).baireSpace_of_dense
     (by simp [Subtype.dense_iff, inter_eq_right.mpr subset_closure])
-  have h_homeo : Homeomorph ((↑) ⁻¹' s : Set (closure s)) s := ⟨⟨fun x => ⟨x, x.2⟩,
-    fun x => ⟨⟨x, subset_closure x.2⟩, x.2⟩, by grind, by grind⟩, by fun_prop, by fun_prop⟩
+  have h_homeo : Homeomorph ((↑) ⁻¹' s : Set (closure s)) s := ⟨⟨fun x => ⟨x, x.property⟩,
+    fun x => ⟨⟨x, subset_closure x.property⟩, x.property⟩, by grind, by grind⟩, by fun_prop,
+    by fun_prop⟩
   exact h_homeo.baireSpace
 
 @[deprecated (since := "2026-06-04")]

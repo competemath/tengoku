@@ -2,14 +2,14 @@
 Copyright (c) 2021 Benjamin Davidson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Davidson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Field.Opposite
-public import Tengoku.Seed.Algebra.Module.Opposite
 public import Tengoku.Seed.Algebra.Order.Archimedean.Basic
 public import Tengoku.Seed.Algebra.Ring.Periodic
+
+import Tengoku.Seed.Algebra.Field.Opposite
 
 /-!
 # Periodic functions
@@ -18,10 +18,9 @@ This file proves facts about periodic and antiperiodic functions from and to a f
 
 ## Main definitions
 
-* `Function.Periodic`: A function `f` is *periodic* if `∀ x, f (x + c) = f x`.
+* `Function.Periodic`: A function `f` is _periodic_ if `∀ x, f (x + c) = f x`.
   `f` is referred to as periodic with period `c` or `c`-periodic.
-
-* `Function.Antiperiodic`: A function `f` is *antiperiodic* if `∀ x, f (x + c) = -f x`.
+* `Function.Antiperiodic`: A function `f` is _antiperiodic_ if `∀ x, f (x + c) = -f x`.
   `f` is referred to as antiperiodic with antiperiod `c` or `c`-antiperiodic.
 
 Note that any `c`-antiperiodic function will necessarily also be `2 • c`-periodic.

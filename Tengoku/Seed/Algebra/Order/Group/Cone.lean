@@ -2,25 +2,71 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Kim Morrison, Artie Khovanov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Subgroup.Defs
+public import Tengoku.Seed.Algebra.Group.Submonoid.Support
 public import Tengoku.Seed.Algebra.Order.Group.Unbundled.Basic
 public import Tengoku.Seed.Algebra.Order.Monoid.Submonoid
 
 /-!
 # Construct ordered groups from groups with a specified positive cone.
 
-In this file we provide the structure `GroupCone` and the predicate `IsMaxCone` that encode
-the axioms of ordered groups in terms of the subset of non-negative elements.
-
-We also provide constructors that convert between
-cones in groups and the corresponding ordered groups.
+We demonstrate the equivalence between order structures on a group `G` and *positive cones*:
+submonoids `M` of `G` such that `M ∩ -M = 0`.
 -/
 
 @[expose] public section
+
+variable (G : Type*) [CommGroup G]
+
+@[to_additive]
+protected theorem Submonoid.IsMulPointed.oneLE [PartialOrder G] [IsOrderedMonoid G] :
+    (oneLE G).IsMulPointed := by simp_all [IsMulPointed, ge_antisymm_iff]
+
+@[to_additive]
+protected theorem Submonoid.IsMulSpanning.oneLE [LinearOrder G] [IsOrderedMonoid G] :
+    (oneLE G).IsMulSpanning := by simp_all [IsMulSpanning, le_total]
+
+variable {G} {M : Submonoid G} (hM : M.IsMulPointed)
+
+/-- Construct a partial order by designating a submonoid with zero support in an abelian group. -/
+@[to_additive (attr := implicit_reducible)
+/-- Construct a partial order by designating a submonoid with zero support in an abelian group. -/]
+def PartialOrder.ofSubmonoid : PartialOrder G where
+  le a b := b / a ∈ M
+  le_refl a := by simp [one_mem]
+  le_trans a b c nab nbc := by simpa using mul_mem nbc nab
+  le_antisymm a b nab nba := by
+    simpa [div_eq_one, eq_comm] using hM.eq_one_of_mem_of_inv_mem nab (by simpa using nba)
+
+variable {hM} in
+@[to_additive]
+theorem PartialOrder.ofSubmonoid_le_iff {a b : G} :
+    (ofSubmonoid hM).le a b ↔ b / a ∈ M := .rfl
+
+/- this is not marked `@[simp]` globally so that downstream users of
+`PartialOrder.ofSubmonoid` don't have it forced upon them. -/
+attribute [local simp] PartialOrder.ofSubmonoid_le_iff
+
+@[to_additive]
+theorem IsOrderedMonoid.ofSubmonoid :
+    letI := PartialOrder.ofSubmonoid hM
+    IsOrderedMonoid G :=
+  letI := PartialOrder.ofSubmonoid hM
+  { mul_le_mul_left := fun a b nab c ↦ by simpa [· ≤ ·] using nab }
+
+/-- Construct a linear order by designating
+a maximal submonoid with zero support in an abelian group. -/
+@[to_additive (attr := implicit_reducible)
+/-- Construct a linear order by designating
+a maximal submonoid with zero support in an abelian group. -/]
+def LinearOrder.ofSubmonoid (hMs : M.IsMulSpanning) [dec : DecidablePred (· ∈ M)] :
+    LinearOrder G where
+  __ := PartialOrder.ofSubmonoid hM
+  le_total a b := by simpa using hMs.mem_or_inv_mem (b / a)
+  toDecidableLE a b := dec (b / a)
 
 /-- `AddGroupConeClass S G` says that `S` is a type of cones in `G`. -/
 class AddGroupConeClass (S : Type*) (G : outParam Type*) [AddCommGroup G] [SetLike S G] : Prop
@@ -28,7 +74,7 @@ class AddGroupConeClass (S : Type*) (G : outParam Type*) [AddCommGroup G] [SetLi
   eq_zero_of_mem_of_neg_mem {C : S} {a : G} : a ∈ C → -a ∈ C → a = 0
 
 /-- `GroupConeClass S G` says that `S` is a type of cones in `G`. -/
-@[to_additive]
+@[to_additive (attr := deprecated Submonoid.IsMulPointed +typeChanged (since := "2026-10-28"))]
 class GroupConeClass (S : Type*) (G : outParam Type*) [CommGroup G] [SetLike S G] : Prop
     extends SubmonoidClass S G where
   eq_one_of_mem_of_inv_mem {C : S} {a : G} : a ∈ C → a⁻¹ ∈ C → a = 1
@@ -47,22 +93,24 @@ structure AddGroupCone (G : Type*) [AddCommGroup G] extends AddSubmonoid G where
 does not contain both `a` and `a⁻¹` for any non-identity `a`.
 This is equivalent to being the set of elements that are at least 1 in
 some order making the group into a partially ordered group. -/
-@[to_additive]
+@[to_additive (attr := deprecated Submonoid.IsMulPointed +typeChanged (since := "2026-10-28"))]
 structure GroupCone (G : Type*) [CommGroup G] extends Submonoid G where
   eq_one_of_mem_of_inv_mem' {a} : a ∈ carrier → a⁻¹ ∈ carrier → a = 1
 
-@[to_additive]
+-- these `set_option` are required due to a bug with deprecations and `to_additive`. See
+-- https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/spurious.20.60linter.2Edeprecated.60.20when.20using.20.60to_additive.60/with/627452051
+set_option linter.deprecated false in
+@[to_additive (attr := deprecated "no replacement" (since := "2026-10-28"))]
 instance GroupCone.instSetLike (G : Type*) [CommGroup G] : SetLike (GroupCone G) G where
   coe C := C.carrier
   coe_injective p q h := by cases p; cases q; congr; exact SetLike.ext' h
 
-@[to_additive]
-instance (G : Type*) [CommGroup G] : PartialOrder (GroupCone G) := .ofSetLike (GroupCone G) G
+set_option linter.deprecated false in
+@[to_additive (attr := deprecated "no replacement" (since := "2026-10-28"))]
+instance (G : Type*) [CommGroup G] : PartialOrder (GroupCone G) := .ofSetLike (GroupCone G)
 
-/--
-@isnad1 id=groupcon.0h1v.s3.9536b23b611f from=seed src=0 shape=3d1b05f8 vocab=f73a5110
--/
-@[to_additive]
+set_option linter.deprecated false in
+@[to_additive (attr := deprecated "no replacement" (since := "2026-10-28"))]
 instance GroupCone.instGroupConeClass (G : Type*) [CommGroup G] :
     GroupConeClass (GroupCone G) G where
   mul_mem {C} := C.mul_mem'
@@ -75,33 +123,30 @@ initialize_simps_projections AddGroupCone (carrier → coe, as_prefix coe)
 namespace GroupCone
 variable {H : Type*} [CommGroup H] [PartialOrder H] [IsOrderedMonoid H] {a : H}
 
+set_option linter.deprecated false in
 variable (H) in
 /-- The cone of elements that are at least 1. -/
-@[to_additive /-- The cone of non-negative elements. -/]
+@[to_additive (attr := deprecated Submonoid.IsMulPointed.oneLE +typeChanged (since := "2026-10-28"))
+/-- The cone of non-negative elements. -/]
 def oneLE : GroupCone H where
   __ := Submonoid.oneLE H
   eq_one_of_mem_of_inv_mem' {a} := by simpa using ge_antisymm
 
-/--
-@isnad1 id=eq.0h1v.s5.6640dfbb0cde from=seed src=0 shape=fbb2e310 vocab=bb204aa9
--/
-@[to_additive (attr := simp)]
+set_option linter.deprecated false in
+@[to_additive (attr := simp, deprecated "no replacement" (since := "2026-10-28"))]
 lemma oneLE_toSubmonoid : (oneLE H).toSubmonoid = .oneLE H := rfl
-/--
-@isnad1 id=iff.0h2v.s5.c840a24d49b1 from=seed src=0 shape=ea0a7987 vocab=948eb42f
--/
-@[to_additive (attr := simp)]
+
+set_option linter.deprecated false in
+@[to_additive (attr := simp, deprecated "no replacement" (since := "2026-10-28"))]
 lemma mem_oneLE : a ∈ oneLE H ↔ 1 ≤ a := Iff.rfl
-/--
-@isnad1 id=eq.0h1v.s5.c9586b6e5b0a from=seed src=0 shape=3bd58850 vocab=2b779cfb
--/
-@[to_additive (attr := simp, norm_cast)]
+
+set_option linter.deprecated false in
+@[to_additive (attr := simp, norm_cast, deprecated "no replacement" (since := "2026-10-28"))]
 lemma coe_oneLE : oneLE H = {x : H | 1 ≤ x} := rfl
 
-/--
-@isnad1 id=hasmemor.0h1v.s5.488f42ec6276 from=seed src=0 shape=7cdc28cf vocab=12201da5
--/
-@[to_additive]
+set_option linter.deprecated false in
+@[to_additive
+(attr := deprecated Submonoid.IsMulSpanning.oneLE +typeChanged (since := "2026-10-28"))]
 instance oneLE.hasMemOrInvMem {H : Type*} [CommGroup H] [LinearOrder H] [IsOrderedMonoid H] :
     HasMemOrInvMem (oneLE H) where
   mem_or_inv_mem := by simpa using le_total 1
@@ -110,8 +155,10 @@ end GroupCone
 
 variable {S G : Type*} [CommGroup G] [SetLike S G] (C : S)
 
+set_option linter.deprecated false in
 /-- Construct a partial order by designating a cone in an abelian group. -/
-@[to_additive /-- Construct a partial order by designating a cone in an abelian group. -/]
+@[to_additive (attr := deprecated PartialOrder.ofSubmonoid +typeChanged (since := "2026-10-28"))
+/-- Construct a partial order by designating a cone in an abelian group. -/]
 abbrev PartialOrder.mkOfGroupCone [GroupConeClass S G] : PartialOrder G where
   le a b := b / a ∈ C
   le_refl a := by simp [one_mem]
@@ -119,26 +166,26 @@ abbrev PartialOrder.mkOfGroupCone [GroupConeClass S G] : PartialOrder G where
   le_antisymm a b nab nba := by
     simpa [div_eq_one, eq_comm] using eq_one_of_mem_of_inv_mem nab (by simpa using nba)
 
-/--
-@isnad1 id=iff.0h5v.s5.19bab00af172 from=seed src=0 shape=bfe76f79 vocab=0a0e1b31
--/
-@[to_additive (attr := simp)]
+set_option linter.deprecated false in
+@[to_additive
+(attr := deprecated PartialOrder.ofSubmonoid_le_iff +typeChanged (since := "2026-10-28"))]
 lemma PartialOrder.mkOfGroupCone_le_iff {S G : Type*} [CommGroup G] [SetLike S G]
     [GroupConeClass S G] {C : S} {a b : G} :
     (mkOfGroupCone C).le a b ↔ b / a ∈ C := Iff.rfl
 
+set_option linter.deprecated false in
 /-- Construct a linear order by designating a maximal cone in an abelian group. -/
-@[to_additive /-- Construct a linear order by designating a maximal cone in an abelian group. -/]
+@[to_additive (attr := deprecated LinearOrder.ofSubmonoid +typeChanged (since := "2026-10-28"))
+/-- Construct a linear order by designating a maximal cone in an abelian group. -/]
 abbrev LinearOrder.mkOfGroupCone
     [GroupConeClass S G] [HasMemOrInvMem C] [DecidablePred (· ∈ C)] : LinearOrder G where
   __ := PartialOrder.mkOfGroupCone C
-  le_total a b := by simpa using mem_or_inv_mem C (b / a)
+  le_total a b := by simpa [PartialOrder.mkOfGroupCone_le_iff] using mem_or_inv_mem C (b / a)
   toDecidableLE _ := _
 
-/-- Construct a partially ordered abelian group by designating a cone in an abelian group.
-@isnad1 id=other.0h3v.s5.c53e4d7d709d from=seed src=0 shape=5d4b776a vocab=3c891eed
--/
-@[to_additive
+set_option linter.deprecated false in
+/-- Construct a partially ordered abelian group by designating a cone in an abelian group. -/
+@[to_additive (attr := deprecated IsOrderedMonoid.ofSubmonoid +typeChanged (since := "2026-10-28"))
   /-- Construct a partially ordered abelian group by designating a cone in an abelian group. -/]
 lemma IsOrderedMonoid.mkOfCone [GroupConeClass S G] :
     let _ : PartialOrder G := PartialOrder.mkOfGroupCone C

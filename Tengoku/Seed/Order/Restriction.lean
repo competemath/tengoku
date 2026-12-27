@@ -2,7 +2,7 @@
 Copyright (c) 2024 Etienne Marion. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,6 +23,7 @@ We also provide versions where the intervals are seen as finite sets, see `Preor
 and `Preorder.frestrictLe₂`.
 
 ## Main definitions
+
 * `Preorder.restrictLe a f`: Restricts the function `f` to the variables indexed by elements `≤ a`.
 -/
 
@@ -48,7 +49,7 @@ def restrictLe₂ {a b : α} (hab : a ≤ b) := Set.domRestrict₂ (π := π) (I
 
 @[simp]
 lemma restrictLe₂_apply {a b : α} (hab : a ≤ b) (f : (i : Iic b) → π i) (i : Iic a) :
-    restrictLe₂ hab f i = f ⟨i.1, Iic_subset_Iic.2 hab i.2⟩ := rfl
+    restrictLe₂ hab f i = f ⟨i.val, Iic_subset_Iic.2 hab i.property⟩ := rfl
 
 theorem restrictLe₂_comp_restrictLe {a b : α} (hab : a ≤ b) :
     (restrictLe₂ (π := π) hab) ∘ (restrictLe b) = restrictLe a := rfl
@@ -79,7 +80,7 @@ def frestrictLe₂ {a b : α} (hab : a ≤ b) := restrict₂ (π := π) (Iic_sub
 
 @[simp]
 lemma frestrictLe₂_apply {a b : α} (hab : a ≤ b) (f : (i : Iic b) → π i) (i : Iic a) :
-    frestrictLe₂ hab f i = f ⟨i.1, Iic_subset_Iic.2 hab i.2⟩ := rfl
+    frestrictLe₂ hab f i = f ⟨i.val, Iic_subset_Iic.2 hab i.property⟩ := rfl
 
 theorem frestrictLe₂_comp_frestrictLe {a b : α} (hab : a ≤ b) :
     (frestrictLe₂ (π := π) hab) ∘ (frestrictLe b) = frestrictLe a := rfl

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,9 +12,9 @@ public import Tengoku.Seed.Algebra.Module.Presentation.Basic
 # The tautological presentation of a module
 
 Given an `A`-module `M`, we provide its tautological presentation:
+
 * there is a generator `[m]` for each `m : M`;
 * the relations are `[m₁] + [m₂] - [m₁ + m₂] = 0` and `a • [m] - [a • m] = 0`.
-
 -/
 
 @[expose] public section
@@ -74,15 +74,13 @@ noncomputable def tautologicalSolutionIsPresentationCore :
     ext m
     exact Relations.Solution.congr_var h m
 
-/--
-@isnad1 id=ispresen.0h2v.s5.040b0a494739 from=seed src=0 shape=f1771e2b vocab=67ea8485
--/
 lemma tautologicalSolution_isPresentation :
     (tautologicalSolution A M).IsPresentation :=
   (tautologicalSolutionIsPresentationCore A M).isPresentation
 
 /-- The tautological presentation of any `A`-module `M` by generators and relations.
 There is a generator `[m]` for any element `m : M`, and there are two types of relations:
+
 * `[m₁] + [m₂] - [m₁ + m₂] = 0`
 * `a • [m] - [a • m] = 0`. -/
 @[simps!]

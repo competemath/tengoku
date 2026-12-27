@@ -2,12 +2,11 @@
 Copyright (c) 2025 Jakob von Raumer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jakob von Raumer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Enriched.Basic
-public import Tengoku.Seed.CategoryTheory.Bicategory.Basic
 
 /-!
 # The bicategory of `V`-enriched categories
@@ -15,16 +14,13 @@ public import Tengoku.Seed.CategoryTheory.Bicategory.Basic
 We define the bicategory `EnrichedCat V` of (bundled) `V`-enriched categories for a fixed monoidal
 category `V`.
 
-## Future work
+## TODO
 
 * Define change of base and `ForgetEnrichment` as 2-functors.
 * Define the bicategory of enriched ordinary categories.
 -/
 
-set_option backward.defeqAttrib.useBackward true
-
 @[expose] public section
-
 
 universe w v u u₁ u₂ u₃
 
@@ -105,11 +101,12 @@ lemma whisker_exchange {F G : EnrichedFunctor V C D} {H I : EnrichedFunctor V D 
     (α : F ⟶ G) (β : H ⟶ I) :
     whiskerLeft F β ≫ whiskerRight α I = whiskerRight α H ≫ whiskerLeft G β := by
   ext X
-  simp only [EnrichedFunctor.forget_obj, EnrichedFunctor.comp_obj,
+  simp only [EnrichedFunctor.forget_obj,
     EnrichedFunctor.category_comp_out, NatTrans.comp_app, whiskerLeft_out_app,
     whiskerRight_out_app]
   exact (β.out.naturality (α.out.app (ForgetEnrichment.of V X))).symm
 
+set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The bicategory structure on `EnrichedCat V` for a monoidal category `V`. -/
 instance bicategory : Bicategory (EnrichedCat.{w, v, u} V) where

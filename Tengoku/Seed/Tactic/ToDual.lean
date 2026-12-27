@@ -2,16 +2,16 @@
 Copyright (c) 2025 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-import all Init.Core  -- TODO: for accessing proofs
 public import Tengoku.Seed.Tactic.Translate.ToDual
 
+import all Init.Core  -- TODO: for accessing proofs
 
 /-!
-## `@[to_dual]` attributes for basic types
+# `@[to_dual]` attributes for basic types
 -/
 
 public meta section
@@ -23,7 +23,6 @@ to_dual_insert_cast_fun DecidableLE := fun inst a b ↦ inst b a, fun inst a b �
 to_dual_insert_cast_fun DecidableLT := fun inst a b ↦ inst b a, fun inst a b ↦ inst b a
 
 attribute [to_dual_do_translate] Empty PEmpty Unit PUnit
-attribute [to_dual_ignore_args 2] Subtype
 
 attribute [to_dual self] ge_iff_le gt_iff_lt
 

@@ -2,11 +2,10 @@
 Copyright (c) 2026 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.Push
 public import Tengoku.Seed.CategoryTheory.Iso
 
 /-!
@@ -77,7 +76,8 @@ def tryCancelPair (C x y z f g : Expr) : MetaM (Option Expr) := do
     (← pushed_inv.proof?.getDM (mkEqRefl inv_f))
     (← (← pushed_g.proof?.mapM mkEqSymm).getDM (mkEqRefl g))
 
-/-- `cancelIso` simplifies the composition of a morphism and its inverse,
+/--
+`cancelIso` simplifies the composition of a morphism and its inverse,
 given an expression of the form `f ≫ g`.
 
 Assuming `f` is not a composition (as `Category.assoc` is tagged `@[simp]`),
@@ -96,7 +96,8 @@ because `CategoryTheory.Functor.map_inv` is a `@[push ←]` lemma, and
 `CategoryTheory.IsIso.Iso.inv_hom` is a `@[push]` lemma.
 
 This procedure is mostly intended as a post-procedure: it will work better if `f` and `g`
-have already been traversed beforehand. -/
+have already been traversed beforehand.
+-/
 def cancelIsoSimproc : Simp.Simproc := fun e => do
   let_expr CategoryStruct.comp C instCat x y t f g := e | return .continue
   match_expr g with

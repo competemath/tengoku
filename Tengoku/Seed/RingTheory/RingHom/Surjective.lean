@@ -2,14 +2,13 @@
 Copyright (c) 2022 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.LocalProperties.Basic
 
 /-!
-
 # The meta properties of surjective ring homomorphisms.
 
 ## Main results
@@ -21,11 +20,9 @@ Let `R` be a commutative ring, `M` be a submonoid of `R`.
   spans `R` such that `Rᵣ →+* Sᵣ` is surjective.
 * `surjective_localRingHom_of_surjective` : A surjective ring homomorphism `R →+* S` induces a
   surjective homomorphism `R_{f⁻¹(P)} →+* S_P` for every prime ideal `P` of `S`.
-
 -/
 
 public section
-
 
 namespace RingHom
 
@@ -50,7 +47,6 @@ theorem surjective_isStableUnderBaseChange : IsStableUnderBaseChange surjective 
   refine IsStableUnderBaseChange.mk surjective_respectsIso ?_
   introv h x
   induction x with
-  | zero => exact ⟨0, map_zero _⟩
   | tmul x y =>
     obtain ⟨y, rfl⟩ := h y; use y • x; dsimp
     rw [TensorProduct.smul_tmul, Algebra.algebraMap_eq_smul_one]

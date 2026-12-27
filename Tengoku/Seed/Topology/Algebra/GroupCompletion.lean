@@ -2,7 +2,7 @@
 Copyright (c) 2018 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot, Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,7 @@ on the completion of an abelian group endowed with a compatible uniform structur
 Then the instance `UniformSpace.Completion.isUniformAddGroup` proves this group structure is
 compatible with the completed uniform structure. The compatibility condition is `IsUniformAddGroup`.
 
-## Main declarations:
+## Main declarations
 
 Beyond the instances explained above (that don't have to be explicitly invoked),
 the main constructions deal with continuous group morphisms.
@@ -30,7 +30,6 @@ the main constructions deal with continuous group morphisms.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -54,7 +53,7 @@ instance [Add α] : Add (Completion α) :=
 instance [Sub α] : Sub (Completion α) :=
   ⟨Completion.map₂ Sub.sub⟩
 
-@[norm_cast]
+@[simp, norm_cast]
 theorem UniformSpace.Completion.coe_zero [Zero α] : ((0 : α) : Completion α) = 0 :=
   rfl
 
@@ -125,7 +124,7 @@ instance : SubNegMonoid (Completion α) where
     Completion.induction_on₂ a b
       (isClosed_eq (continuous_map₂ continuous_fst continuous_snd)
         (continuous_map₂ continuous_fst (Completion.continuous_map.comp continuous_snd)))
-      fun a b ↦ mod_cast congr_arg ((↑) : α → Completion α) (sub_eq_add_neg a b)
+      fun a b ↦ mod_cast congr($(sub_eq_add_neg a b))
   zsmul_zero' a :=
     Completion.induction_on a (isClosed_eq continuous_map continuous_const) fun a ↦
       show (0 : ℤ) • (a : Completion α) = 0 by rw [← coe_smul, ← coe_zero, zero_smul]

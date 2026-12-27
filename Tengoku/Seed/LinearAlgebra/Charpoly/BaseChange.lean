@@ -2,15 +2,12 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Charpoly.ToMatrix
-public import Tengoku.Seed.LinearAlgebra.Determinant
 public import Tengoku.Seed.RingTheory.TensorProduct.Finite
-public import Tengoku.Seed.LinearAlgebra.TensorProduct.Tower
-
 
 /-! # The characteristic polynomial of base change -/
 

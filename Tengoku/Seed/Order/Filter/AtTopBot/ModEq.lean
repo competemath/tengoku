@@ -2,17 +2,18 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Group.Nat
 public import Tengoku.Seed.Algebra.Order.Ring.Basic
-public import Tengoku.Seed.Algebra.Ring.Divisibility.Basic
-public import Tengoku.Seed.Algebra.Ring.Int.Defs
 public import Tengoku.Seed.Data.Nat.ModEq
-public import Tengoku.Seed.Order.Filter.AtTopBot.Basic
 public import Tengoku.Seed.Order.Filter.AtTopBot.Monoid
+
+import Tengoku.Seed.Algebra.Order.Group.Nat
+import Tengoku.Seed.Algebra.Ring.Divisibility.Basic
+import Tengoku.Seed.Algebra.Ring.Int.Defs
+import Tengoku.Seed.Order.Filter.AtTopBot.Basic
 
 /-!
 # Numbers are frequently ModEq to fixed numbers
@@ -21,7 +22,6 @@ In this file we prove that `m ≡ d [MOD n]` frequently as `m → ∞`.
 -/
 
 public section
-
 
 open Filter
 

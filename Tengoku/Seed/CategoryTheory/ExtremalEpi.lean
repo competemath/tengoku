@@ -2,12 +2,11 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Subobject.Lattice
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.StrongEpi
 
 /-!
 # Extremal epimorphisms
@@ -23,7 +22,6 @@ the category has pullbacks.
 ## References
 
 * https://ncatlab.org/nlab/show/extremal+epimorphism
-
 -/
 
 public section
@@ -61,7 +59,6 @@ instance [StrongEpi f] : ExtremalEpi f where
     have sq : CommSq p f i (𝟙 Y) := { }
     exact ⟨sq.lift, by simp [← cancel_mono i], by simp⟩
 
-set_option backward.isDefEq.respectTransparency false in
 lemma extremalEpi_iff_strongEpi_of_hasPullbacks [HasPullbacks C] :
     ExtremalEpi f ↔ StrongEpi f := by
   refine ⟨fun _ ↦ ⟨inferInstance, fun A B i _ ↦ ⟨fun {t b} sq ↦ ⟨⟨?_⟩⟩⟩⟩,

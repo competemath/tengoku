@@ -2,12 +2,11 @@
 Copyright (c) 2026 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.WeakLimits.WeakEqualizers
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Kernels
 public import Tengoku.Seed.CategoryTheory.Preadditive.Basic
 
 /-!
@@ -17,7 +16,6 @@ These are weak equalizers for functors of the form `parallelPair f 0`.
 
 If the category is preadditive, then weak equalizers exist if and only if weak kernels exist.
 (See `hasWeakEqualizer_of_hasWeakKernel` and `hasWeakKernel_of_hasWeakEqualizer`.)
-
 -/
 
 @[expose] public section
@@ -68,7 +66,6 @@ theorem weakEqualizer_as_weakKernel : weakEqualizer.ι f 0 = weakKernel.ι f := 
 theorem weakKernel.condition : weakKernel.ι f ≫ f = 0 :=
   KernelFork.condition _
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The weak kernel built from `weakKernel.ι f` is weakly limiting. -/
 def weakKernelIsWeakKernel :
     IsWeakLimit (Fork.ofι (weakKernel.ι f) ((weakKernel.condition f).trans comp_zero.symm)) :=

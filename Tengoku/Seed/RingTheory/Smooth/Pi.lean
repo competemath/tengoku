@@ -2,22 +2,19 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Idempotents
 public import Tengoku.Seed.RingTheory.Smooth.Basic
 
 /-!
-
 # Formal-smoothness of finite products of rings
 
 ## Main result
 
-- `Algebra.FormallySmooth.pi_iff`: If `I` is finite, `Π i : I, A i` is `R`-formally-smooth
+* `Algebra.FormallySmooth.pi_iff`: If `I` is finite, `Π i : I, A i` is `R`-formally-smooth
   if and only if each `A i` is `R`-formally-smooth.
-
 -/
 
 public section
@@ -38,7 +35,7 @@ theorem of_pi [FormallySmooth R (Π i, A i)] (i) :
         Ideal.Quotient.eq_zero_iff_mem]
       have : Pi.single i 1 - 1 ∈ RingHom.ker (Pi.evalAlgHom R A i).toRingHom := by
         simp [RingHom.mem_ker]
-      convert! neg_mem (Ideal.pow_mem_pow this 2) using 1
+      convert neg_mem (Ideal.pow_mem_pow this 2) using 1
       simp [pow_two, sub_mul, mul_sub, ← Pi.single_mul]
     · intro x y
       change Ideal.Quotient.mk _ _ = Ideal.Quotient.mk _ _ * Ideal.Quotient.mk _ _

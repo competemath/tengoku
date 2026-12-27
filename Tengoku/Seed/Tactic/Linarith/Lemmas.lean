@@ -2,15 +2,15 @@
 Copyright (c) 2020 Robert Y. Lewis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Y. Lewis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Tengoku.Seed.Std.Tactic.Lint.Basic
-public meta import Tengoku.Seed.Data.Ineq
+public meta import Tengoku.Seed.Std.Linter.Basic
+public meta import Tengoku.Seed.Tactic.ToAdditive
 public import Tengoku.Seed.Data.Ineq
 public import Tengoku.Seed.Data.Nat.Cast.Order.Ring
-public meta import Tengoku.Seed.Tactic.ToAdditive
+public import Tengoku.Seed.Tactic.Ineq
 
 /-!
 # Lemmas for `linarith`.
@@ -81,9 +81,9 @@ theorem mul_neg [IsStrictOrderedRing α] {a b : α} (ha : a < 0) (hb : 0 < b) : 
   have : (-b)*a > 0 := mul_pos_of_neg_of_neg (neg_neg_of_pos hb) ha
   neg_of_neg_pos (by simpa)
 
-theorem mul_nonpos [IsOrderedRing α] {a b : α} (ha : a ≤ 0) (hb : 0 < b) : b * a ≤ 0 :=
+theorem mul_nonpos [IsOrderedRing α] {a b : α} (ha : a ≤ 0) (hb : 0 < b) : b * a ≤ 0 := by
   have : (-b)*a ≥ 0 := mul_nonneg_of_nonpos_of_nonpos (le_of_lt (neg_neg_of_pos hb)) ha
-  by simpa
+  simpa
 
 theorem sub_nonpos_of_le [IsOrderedRing α] {a b : α} : a ≤ b → a - b ≤ 0 :=
   _root_.sub_nonpos_of_le

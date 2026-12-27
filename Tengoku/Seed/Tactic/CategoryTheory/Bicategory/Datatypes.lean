@@ -2,7 +2,7 @@
 Copyright (c) 2024 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,6 @@ public import Tengoku.Seed.Tactic.CategoryTheory.Coherence.Datatypes
 This file converts lean expressions representing 2-morphisms in bicategories into `Mor₂Iso`
 or `Mor` terms. The converted expressions are used in the coherence tactics and the string diagram
 widgets.
-
 -/
 
 public meta section
@@ -514,7 +513,10 @@ partial def Mor₂OfExpr (e : Expr) : BicategoryM Mor₂ := do
 instance : BicategoryLike.MkMor₂ BicategoryM where
   ofExpr := Mor₂OfExpr
 
-instance : MonadCoherehnceHom BicategoryM where
+instance : MonadCoherenceHom BicategoryM where
   unfoldM α := Mor₂IsoOfExpr α.unfold
+
+@[deprecated (since := "2026-09-17")]
+alias instMonadCoherehnceHomBicategoryM := instMonadCoherenceHomBicategoryM
 
 end Mathlib.Tactic.Bicategory

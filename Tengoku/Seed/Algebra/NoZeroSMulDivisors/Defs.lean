@@ -2,12 +2,11 @@
 Copyright (c) 2015 Nathaniel Thomas. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen, Yury Kudryashov, Joseph Myers, Heather Macbeth, Kim Morrison, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.Torsion.Free
-public import Tengoku.Seed.Tactic.Contrapose
 
 /-!
 # `NoZeroSMulDivisors`
@@ -66,12 +65,18 @@ theorem noZeroSMulDivisors_iff_right_eq_zero_of_smul [Zero R] [Zero M] [SMul R M
   simp_rw [noZeroSMulDivisors_iff, or_iff_not_imp_left]
   exact ⟨fun h r hr m eq ↦ h eq hr, fun h r m eq hr ↦ h r hr m eq⟩
 
-instance IsAddTorsionFree.to_noZeroSMulDivisors_nat [AddMonoid M] [IsAddTorsionFree M] :
+instance HasUniqueDiv.to_noZeroSMulDivisors_nat [AddMonoid M] [HasUniqueDiv M] :
     NoZeroSMulDivisors ℕ M where
   eq_zero_or_eq_zero_of_smul_eq_zero {n x} hx := by
     contrapose! hx; simpa using (nsmul_right_injective hx.1).ne hx.2
 
-instance IsAddTorsionFree.to_noZeroSMulDivisors_int [AddGroup G] [IsAddTorsionFree G] :
+@[deprecated (since := "2026-09-29")] alias IsAddTorsionFree.to_noZeroSMulDivisors_nat :=
+  HasUniqueDiv.to_noZeroSMulDivisors_nat
+
+instance HasUniqueDiv.to_noZeroSMulDivisors_int [AddGroup G] [HasUniqueDiv G] :
     NoZeroSMulDivisors ℤ G where
   eq_zero_or_eq_zero_of_smul_eq_zero {n x} hx := by
     contrapose! hx; simpa using (zsmul_right_injective hx.1).ne hx.2
+
+@[deprecated (since := "2026-09-29")] alias IsAddTorsionFree.to_noZeroSMulDivisors_int :=
+  HasUniqueDiv.to_noZeroSMulDivisors_int

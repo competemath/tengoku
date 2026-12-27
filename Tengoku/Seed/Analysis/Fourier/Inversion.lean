@@ -2,12 +2,13 @@
 Copyright (c) 2024 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.Integral.PeakFunction
 public import Tengoku.Seed.Analysis.SpecialFunctions.Gaussian.FourierTransform
+
+import Tengoku.Seed.MeasureTheory.Integral.PeakFunction
 
 /-!
 # Fourier inversion formula
@@ -148,7 +149,7 @@ lemma tendsto_integral_gaussian_smul' (hf : Integrable f) {v : V} (h'f : Continu
   congr
   rw [ofReal_mul, ofReal_mul, ofReal_exp, ← mul_assoc]
   congr
-  · rw [mul_cpow_ofReal_nonneg pi_nonneg hc.le, ← rpow_natCast, ← rpow_mul hc.le, mul_comm,
+  · rw [ofReal_mul_cpow pi_nonneg, ← rpow_natCast, ← rpow_mul hc.le, mul_comm,
       ofReal_cpow pi_nonneg, ofReal_cpow hc.le]
     simp [div_eq_inv_mul]
   · norm_cast

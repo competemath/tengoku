@@ -2,24 +2,24 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Basic
 public import Tengoku.Seed.AlgebraicTopology.SimplexCategory.Truncated
+public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Basic
 
 /-!
 # Edges and "triangles" in truncated simplicial sets
 
 Given a `2`-truncated simplicial set `X`, we introduce two types:
+
 * Given `0`-simplices `x₀` and `x₁`, we define `Edge x₀ x₁`
   which is the type of `1`-simplices with faces `x₁` and `x₀` respectively;
 * Given `0`-simplices `x₀`, `x₁`, `x₂`, edges `e₀₁ : Edge x₀ x₁`, `e₁₂ : Edge x₁ x₂`,
   `e₀₂ : Edge x₀ x₂`, a structure `CompStruct e₀₁ e₁₂ e₀₂` which records the
   data of a `2`-simplex with faces `e₁₂`, `e₀₂` and `e₀₁` respectively. This data
   will allow to obtain relations in the homotopy category of `X`.
-
 -/
 
 @[expose] public section
@@ -58,7 +58,7 @@ lemma exists_of_simplex (s : X _⦋1⦌₂) :
   ⟨_, _, mk' s, rfl⟩
 
 /-- The constant edge on a `0`-simplex. -/
-@[simps]
+@[simps, implicit_reducible]
 def id (x : X _⦋0⦌₂) : Edge x x where
   edge := X.map (σ₂ 0).op x
   src_eq := by simp [← Functor.map_comp_apply, ← op_comp]
@@ -109,7 +109,7 @@ lemma exists_of_simplex (s : X _⦋2⦌₂) :
     X.map (Hom.tr (SimplexCategory.const _ _ 2)).op s,
     .mk _ ?_ ?_, .mk _ ?_ ?_, .mk _ ?_ ?_, .mk s rfl rfl rfl, rfl⟩
   all_goals
-  · rw [← Functor.map_comp_apply, ← op_comp]
+    rw [← Functor.map_comp_apply, ← op_comp]
     apply congr_fun; congr
     decide
 
@@ -147,7 +147,7 @@ def idCompId (x : X _⦋0⦌₂) :
     CompStruct (.id x) (.id x) (.id x) :=
   idComp _
 
-attribute [local simp ←] FunctorToTypes.naturality in
+attribute [local simp ←] NatTrans.naturality_apply in
 /-- The image of a `Edge.CompStruct` by a morphism of `2`-truncated
 simplicial sets. -/
 @[simps]

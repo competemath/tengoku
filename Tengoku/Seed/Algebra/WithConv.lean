@@ -2,12 +2,11 @@
 Copyright (c) 2026 Monica Omar. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Monica Omar
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Defs
-public import Tengoku.Seed.Algebra.Module.Equiv.Defs
 public import Tengoku.Seed.Algebra.Module.TransferInstance
 
 /-! # Type synonym for linear map convolutive ring and intrinsic star
@@ -22,11 +21,13 @@ This is given for any type `A` so that we can have `WithConv (A →ₗ[R] B)`,
 
 @[expose] public section
 
-/-- A type synonym for the convolutive product of linear maps and intrinsic star.
+/--
+A type synonym for the convolutive product of linear maps and intrinsic star.
 
 The instances for the convolutive product and intrinsic star are only available with this type.
 
-Use `WithConv.linearEquiv` to coerce into this type. -/
+Use `WithConv.linearEquiv` to coerce into this type.
+-/
 structure WithConv A where
   /-- Converts an element of `A` to `WithConv A`. -/ toConv ::
   /-- Converts an element of `WithConv A` back to `A`. -/ ofConv : A
@@ -104,9 +105,11 @@ variable [AddGroup A]
 
 end AddGroup
 
-@[simp] lemma ofConv_smul [Monoid R] [MulAction R A] (c : R) (x : WithConv A) :
+@[to_additive (attr := simp)]
+lemma ofConv_smul [Monoid R] [MulAction R A] (c : R) (x : WithConv A) :
     ofConv (c • x) = c • ofConv x := rfl
-@[simp] lemma toConv_smul [Monoid R] [MulAction R A] (c : R) (x : A) :
+@[to_additive (attr := simp)]
+lemma toConv_smul [Monoid R] [MulAction R A] (c : R) (x : A) :
     toConv (c • x) = c • toConv x := rfl
 
 section

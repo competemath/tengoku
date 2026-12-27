@@ -2,19 +2,17 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Immersion
 
 /-!
-
 # `Π Rᵢ`-Points of Schemes
 
 We show that the canonical map `X(Π Rᵢ) ⟶ Π X(Rᵢ)` (`AlgebraicGeometry.pointsPi`)
 is injective and surjective under various assumptions.
-
 -/
 
 @[expose] public section
@@ -27,9 +25,6 @@ universe u v
 
 variable {ι : Type u} (R : ι → CommRingCat.{u})
 
-/--
-@isnad1 id=eq.2h3v.s8.f96890017c22 from=seed src=0 shape=b2aa7a43 vocab=a3324705
--/
 lemma Ideal.span_eq_top_of_span_image_evalRingHom
     {ι} {R : ι → Type*} [∀ i, CommRing (R i)] (s : Set (Π i, R i))
     (hs : s.Finite) (hs' : ∀ i, Ideal.span (Pi.evalRingHom (R ·) i '' s) = ⊤) :
@@ -48,10 +43,10 @@ lemma eq_top_of_sigmaSpec_subset_of_isCompact
     (hV : ↑(sigmaSpec R).opensRange ⊆ V)
     (hV' : IsCompact (X := Spec (.of <| Π i, R i)) V)
     (hVU : V ⊆ U) : U = ⊤ := by
-  obtain ⟨s, hs⟩ := (PrimeSpectrum.isOpen_iff _).mp U.2
-  obtain ⟨t, hts, ht, ht'⟩ : ∃ t ⊆ s, t.Finite ∧ V ⊆ ⋃ i ∈ t, (basicOpen i).1 := by
+  obtain ⟨s, hs⟩ := (PrimeSpectrum.isOpen_iff _).mp U.is_open'
+  obtain ⟨t, hts, ht, ht'⟩ : ∃ t ⊆ s, t.Finite ∧ V ⊆ ⋃ i ∈ t, (basicOpen i).carrier := by
     obtain ⟨t, ht⟩ := hV'.elim_finite_subcover
-      (fun i : s ↦ (basicOpen i.1).1) (fun _ ↦ (basicOpen _).2)
+      (fun i : s ↦ (basicOpen i.val).carrier) (fun _ ↦ (basicOpen _).is_open')
       (by simpa [← Set.compl_iInter, ← zeroLocus_iUnion₂ (κ := (· ∈ s)), ← hs])
     exact ⟨t.map (Function.Embedding.subtype _), by simp, Finset.finite_toSet _, by simpa using ht⟩
   replace ht' : V ⊆ (zeroLocus t)ᶜ := by
@@ -59,7 +54,7 @@ lemma eq_top_of_sigmaSpec_subset_of_isCompact
   have (i : _) : Ideal.span (Pi.evalRingHom (R ·) i '' t) = ⊤ := by
     rw [← zeroLocus_empty_iff_eq_top, zeroLocus_span, ← preimage_comap_zeroLocus,
       ← Set.compl_univ_iff, ← Set.preimage_compl, Set.preimage_eq_univ_iff]
-    trans (Sigma.ι _ i ≫ sigmaSpec R).opensRange.1
+    trans (Sigma.ι _ i ≫ sigmaSpec R).opensRange.carrier
     · simp; rfl
     · rw [Scheme.Hom.opensRange_comp]
       exact (Set.image_subset_range _ _).trans (hV.trans ht')
@@ -77,9 +72,7 @@ lemma eq_bot_of_comp_quotientMk_eq_sigmaSpec (I : Ideal (Π i, R i))
     congr((Spec.preimage (Sigma.ι (Spec <| R ·) i ≫ $hf)).hom x).symm
 
 /-- If `V` is a locally closed subscheme of `Spec (Π Rᵢ)` containing `∐ Spec Rᵢ`, then
-`V = Spec (Π Rᵢ)`.
-@isnad1 id=isiso.1h5v.s7.7606623cba94 from=seed src=0 shape=4dd435d7 vocab=6cace52f
--/
+`V = Spec (Π Rᵢ)`. -/
 lemma isIso_of_comp_eq_sigmaSpec {V : Scheme}
     (f : (∐ fun i ↦ Spec (R i)) ⟶ V) (g : V ⟶ Spec (.of <| Π i, R i))
     [IsImmersion g] [CompactSpace V]
@@ -106,30 +99,21 @@ noncomputable
 def pointsPi : (Spec (.of <| Π i, R i) ⟶ X) → Π i, Spec (R i) ⟶ X :=
   fun f i ↦ Spec.map (CommRingCat.ofHom (Pi.evalRingHom (R ·) i)) ≫ f
 
-/--
-@isnad1 id=injectiv.0h3v.s6.ca87eb4257b0 from=seed src=0 shape=13ebdca0 vocab=a07dd884
--/
 lemma pointsPi_injective [QuasiSeparatedSpace X] : Function.Injective (pointsPi R X) := by
   rintro f g e
   have := isIso_of_comp_eq_sigmaSpec R (V := equalizer f g)
-    (equalizer.lift (sigmaSpec R) (by ext1 i; simpa using! congr_fun e i))
+    (equalizer.lift (sigmaSpec R) (by ext1 i; simpa using! congr($e i)))
     (equalizer.ι f g) (by simp)
   rw [← cancel_epi (equalizer.ι f g), equalizer.condition]
 
-/--
-@isnad1 id=surjecti.0h3v.s5.01182c4a3011 from=seed src=0 shape=938efdd9 vocab=c78ac2e1
--/
 lemma pointsPi_surjective_of_isAffine [IsAffine X] : Function.Surjective (pointsPi R X) := by
   rintro f
   refine ⟨Spec.map (CommRingCat.ofHom
-    (RingHom.pi fun i ↦ (Spec.preimage (f i ≫ X.isoSpec.hom)).1)) ≫ X.isoSpec.inv, ?_⟩
+    (RingHom.pi fun i ↦ (Spec.preimage (f i ≫ X.isoSpec.hom)).hom')) ≫ X.isoSpec.inv, ?_⟩
   ext i : 1
   simp only [pointsPi, ← Spec.map_comp_assoc, Iso.comp_inv_eq]
   exact Spec.map_preimage _
 
-/--
-@isnad1 id=surjecti.0h3v.s6.7a21a42df1ac from=seed src=0 shape=fd3ae949 vocab=39502e86
--/
 lemma pointsPi_surjective [CompactSpace X] [∀ i, IsLocalRing (R i)] :
     Function.Surjective (pointsPi R X) := by
   intro f
@@ -138,10 +122,10 @@ lemma pointsPi_surjective [CompactSpace X] [∀ i, IsLocalRing (R i)] :
     refine ⟨𝒰.idx ((f i) (IsLocalRing.closedPoint (R i))), ?_⟩
     rintro _ ⟨x, rfl⟩
     exact ((IsLocalRing.specializes_closedPoint x).map (f i).continuous).mem_open
-      (𝒰.f _).opensRange.2 (𝒰.covers _)
+      (𝒰.f _).opensRange.is_open' (𝒰.covers _)
   choose j hj using this
   have (j₀ : _) := pointsPi_surjective_of_isAffine (ι := { i // j i = j₀ }) (R ·) (𝒰.X j₀)
-    (fun i ↦ IsOpenImmersion.lift (𝒰.f j₀) (f i.1) (by rcases i with ⟨i, rfl⟩; exact hj i))
+    (fun i ↦ IsOpenImmersion.lift (𝒰.f j₀) (f i.val) (by rcases i with ⟨i, rfl⟩; exact hj i))
   choose g hg using this
   simp_rw [funext_iff, pointsPi] at hg
   let R' (j₀) := CommRingCat.of (Π i : { i // j i = j₀ }, R i)
@@ -158,6 +142,6 @@ lemma pointsPi_surjective [CompactSpace X] [∀ i, IsLocalRing (R i)] :
     (Pi.evalRingHom _ ⟨i, rfl⟩).comp (Pi.evalRingHom (R' ·) (j i)) := rfl
   rw [pointsPi, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp, this, CommRingCat.ofHom_comp,
     Spec.map_comp_assoc, ← ι_sigmaSpec R', Category.assoc, IsIso.hom_inv_id_assoc,
-    Sigma.ι_desc, ← Category.assoc, hg, IsOpenImmersion.lift_fac]
+    Sigma.ι_comp_desc, ← Category.assoc, hg, IsOpenImmersion.lift_fac]
 
 end AlgebraicGeometry

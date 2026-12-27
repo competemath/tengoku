@@ -1,12 +1,14 @@
 /-
 Copyright (c) 2022 John Nicol. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: John Nicol
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Authors: John Nicol, Haobo Ma, Wenlin Zhang
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.FieldTheory.Finite.Basic
+
+import Tengoku.Seed.Data.ZMod.Factorial
 
 /-!
 # Wilson's theorem.
@@ -17,6 +19,15 @@ The heavy lifting is mostly done by the previous `wilsons_lemma`,
 but here we also prove the other logical direction.
 
 This could be generalized to similar results about finite abelian groups.
+
+## Main results
+
+* `ZMod.wilsons_lemma`: the value of `(p - 1)!` modulo a prime `p`.
+* `Nat.prime_iff_fac_equiv_neg_one`: that value characterises primality.
+* `ZMod.factorial_eq_neg_one_pow_mul_half_factorial_sq` expresses `(p - 1)!` using the square of
+  the half-factorial when `p` is odd.
+* `ZMod.half_factorial_sq_eq_neg_one` gives the half-factorial as an explicit square root of `-1`
+  modulo a prime not congruent to three modulo four.
 
 ## References
 
@@ -36,6 +47,14 @@ open Finset Nat FiniteField ZMod
 open scoped Nat
 
 namespace ZMod
+
+/-- If `p` is odd, pairing each factor above `(p - 1) / 2` with its negative gives
+`(p - 1)! = (-1) ^ ((p - 1) / 2) * (((p - 1) / 2)!) ^ 2` in `ZMod p`. -/
+theorem factorial_eq_neg_one_pow_mul_half_factorial_sq {p : ℕ} (hp : Odd p) :
+    ((p - 1)! : ZMod p) = (-1) ^ ((p - 1) / 2) * (((p - 1) / 2)! : ZMod p) ^ 2 := by
+  rw [pow_two, ← Nat.factorial_mul_descFactorial (show (p - 1) / 2 ≤ p - 1 by lia),
+    show p - 1 - (p - 1) / 2 = (p - 1) / 2 by grind, Nat.cast_mul,
+    cast_descFactorial (by lia), mul_rotate']
 
 variable (p : ℕ) [Fact p.Prime]
 
@@ -68,12 +87,23 @@ theorem wilsons_lemma : ((p - 1)! : ZMod p) = -1 := by
     · simp only [val_cast_of_lt hb.right, Units.val_mk0]
   · rintro a -; simp only [cast_id, natCast_val]
 
+variable {p} in
+/-- Let `p` be prime with `p % 4 ≠ 3`. Then `((p - 1) / 2)!` is a specified square root of `-1`
+in `ZMod p`. -/
+theorem half_factorial_sq_eq_neg_one (hp : p % 4 ≠ 3) :
+    (((p - 1) / 2)! : ZMod p) ^ 2 = -1 := by
+  rcases (Fact.out (p := p.Prime)).eq_two_or_odd' with rfl | hodd
+  · decide +revert
+  have hp_mod_two : p % 2 = 1 := Nat.odd_iff.mp hodd
+  have hm : Even ((p - 1) / 2) := Nat.even_iff.mpr (by lia)
+  rw [← wilsons_lemma p, factorial_eq_neg_one_pow_mul_half_factorial_sq hodd,
+    hm.neg_one_pow, one_mul]
+
 @[simp]
 theorem prod_Ico_one_prime : ∏ x ∈ Ico 1 p, (x : ZMod p) = -1 := by
   -- Porting note: was `conv in Ico 1 p =>`
   conv =>
-    congr
-    congr
+    enter [1, 1]
     rw [← Nat.add_one_sub_one p, succ_sub (Fact.out (p := p.Prime)).pos]
   rw [← prod_natCast, Finset.prod_Ico_id_eq_factorial, wilsons_lemma]
 
@@ -86,7 +116,7 @@ variable {n : ℕ}
 /-- For `n ≠ 1`, `(n-1)!` is congruent to `-1` modulo `n` only if n is prime. -/
 theorem prime_of_fac_equiv_neg_one (h : ((n - 1)! : ZMod n) = -1) (h1 : n ≠ 1) : Prime n := by
   rcases eq_or_ne n 0 with (rfl | h0)
-  · norm_num at h
+  · simp at h
   replace h1 : 1 < n := n.two_le_iff.mpr ⟨h0, h1⟩
   by_contra h2
   obtain ⟨m, hm1, hm2 : 1 < m, hm3⟩ := exists_dvd_of_not_prime2 h1 h2

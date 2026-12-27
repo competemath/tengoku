@@ -2,13 +2,15 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Mario Carneiro, Johan Commelin, Amelia Livingston, Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.Squarefree.Basic
 public import Tengoku.Seed.RingTheory.Localization.FractionRing
 public import Tengoku.Seed.RingTheory.Localization.Integer
-public import Tengoku.Seed.RingTheory.UniqueFactorizationDomain.GCDMonoid
+
+import Tengoku.Seed.RingTheory.UniqueFactorizationDomain.GCDMonoid
 
 /-!
 # Numerator and denominator in a localization
@@ -18,12 +20,12 @@ public import Tengoku.Seed.RingTheory.UniqueFactorizationDomain.GCDMonoid
 See `Mathlib/RingTheory/Localization/Basic.lean` for a design overview.
 
 ## Tags
+
 localization, ring localization, commutative ring localization, characteristic predicate,
 commutative ring, field of fractions
 -/
 
 @[expose] public section
-
 
 namespace IsFractionRing
 
@@ -98,7 +100,7 @@ lemma num_eq_zero (x : K) : IsFractionRing.num A x = 0 ↔ x = 0 :=
 theorem isInteger_of_isUnit_den {x : K} (h : IsUnit (den A x : A)) : IsInteger A x := by
   obtain ⟨d, hd⟩ := h
   have d_ne_zero : algebraMap A K (den A x) ≠ 0 :=
-    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors (den A x).2
+    IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors (den A x).property
   use ↑d⁻¹ * num A x
   refine _root_.trans ?_ (mk'_num_den A x)
   rw [map_mul, map_units_inv, hd]
@@ -151,6 +153,16 @@ theorem num_den_unique (x : K) (n : A) (d : nonZeroDivisors A) (pr : IsRelPrime 
       ((num_den_reduced A x).symm.dvd_of_dvd_mul_left <| h ▸ dvd_mul_left _ _)
       (pr.symm.dvd_of_dvd_mul_left <| h ▸ dvd_mul_left _ _)⟩
 
+variable (A) in
+/-- Every element of the fraction field of a unique factorization domain is a square times a
+squarefree element. -/
+theorem exists_sq_mul_squarefree (q : K) :
+    ∃ (r : K) (d : A), r ^ 2 * algebraMap A K d = q ∧ Squarefree d := by
+  obtain ⟨x, y, hy, rfl⟩ := div_surjective A q
+  obtain ⟨e, d, hed, hd⟩ := _root_.exists_sq_mul_squarefree (x * y)
+  refine ⟨algebraMap A K e / algebraMap A K y, d, ?_, hd⟩
+  rw [div_pow, div_mul_eq_mul_div, ← map_pow, ← map_mul, hed, map_mul, sq,
+    mul_div_mul_right _ _ (IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors hy)]
 
 end NumDen
 

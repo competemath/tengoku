@@ -2,15 +2,14 @@
 Copyright (c) 2018 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Reid Barton, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Connected
-public import Tengoku.Seed.CategoryTheory.Limits.Constructions.Over.Products
-public import Tengoku.Seed.CategoryTheory.Limits.Constructions.Over.Connected
 public import Tengoku.Seed.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
-public import Tengoku.Seed.CategoryTheory.Limits.Constructions.Equalizers
+public import Tengoku.Seed.CategoryTheory.Limits.Constructions.Over.Connected
+
+import Tengoku.Seed.CategoryTheory.Limits.Constructions.Over.Products
 
 /-!
 # Limits in the over category
@@ -20,7 +19,6 @@ finite limits, and if `C` has arbitrary wide pullbacks then `Over B` has limits.
 -/
 
 public section
-
 
 universe w v u
 

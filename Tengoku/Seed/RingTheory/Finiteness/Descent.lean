@@ -2,25 +2,24 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.FinitePresentation
-public import Tengoku.Seed.RingTheory.FiniteStability
-public import Tengoku.Seed.RingTheory.RingHom.FinitePresentation
 public import Tengoku.Seed.RingTheory.RingHom.FaithfullyFlat
-public import Tengoku.Seed.RingTheory.RingHom.Finite
-public import Tengoku.Seed.RingTheory.RingHom.FiniteType
+public import Tengoku.Seed.RingTheory.RingHom.FinitePresentation
+
+import Tengoku.Seed.RingTheory.RingHom.Finite
+import Tengoku.Seed.RingTheory.RingHom.FiniteType
 
 /-!
 # Descent of finiteness conditions under faithfully flat maps
 
 In this file we show that
 
-- `Algebra.FiniteType`:
-- `Algebra.FinitePresentation`:
-- `Module.Finite`:
+* `Algebra.FiniteType`:
+* `Algebra.FinitePresentation`:
+* `Module.Finite`:
 
 descend along faithfully flat base change.
 -/
@@ -63,13 +62,12 @@ lemma Ideal.FG.of_FG_map_of_faithfullyFlat [Module.FaithfullyFlat R S] {I : Idea
       simp [f, Algebra.smul_def]
     · rintro - ⟨x, rfl⟩
       induction x with
-      | zero => simp
       | add _ _ _ _ => simp_all [Ideal.add_mem]
       | tmul s x =>
         have : f (s ⊗ₜ[R] x) = s • f (1 ⊗ₜ x) := by simp [f]
         rw [this]
         apply Ideal.mul_mem_left
-        simpa [f, Algebra.smul_def] using Ideal.mem_map_of_mem _ x.2
+        simpa [f, Algebra.smul_def] using Ideal.mem_map_of_mem _ x.property
   let e : S ⊗[R] I ≃ₗ[S] I.map (algebraMap R S) := .ofInjective _ hf ≪≫ₗ .ofEq _ _ this.symm
   have : Module.Finite S (S ⊗[R] ↥I) := by
     rwa [Module.Finite.equiv_iff e, Module.Finite.iff_fg]
@@ -83,7 +81,7 @@ lemma FiniteType.of_finiteType_tensorProduct_of_faithfullyFlat
     [Module.FaithfullyFlat R T] [Algebra.FiniteType T (T ⊗[R] S)] :
     Algebra.FiniteType R S := by
   obtain ⟨s, hs⟩ := Algebra.FiniteType.out (R := T) (A := T ⊗[R] S)
-  have (x : s) := TensorProduct.exists_sum_tmul_eq x.1
+  have (x : s) := TensorProduct.exists_sum_tmul_eq x.val
   choose k t m h using this
   let f : MvPolynomial (Σ x : s, Fin (k x)) R →ₐ[R] S := MvPolynomial.aeval (fun ⟨x, i⟩ ↦ m x i)
   apply Algebra.FiniteType.of_surjective f
@@ -105,11 +103,13 @@ lemma FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat
   rw [Algebra.FiniteType.iff_quotient_mvPolynomial''] at this
   obtain ⟨n, f, hf⟩ := this
   have : Module.FaithfullyFlat (MvPolynomial (Fin n) R) (T ⊗[R] MvPolynomial (Fin n) R) :=
-    .of_linearEquiv _ _ (Algebra.TensorProduct.commRight _ _ _).symm.toLinearEquiv
+    .of_linearEquiv (MvPolynomial (Fin n) R) (MvPolynomial (Fin n) R ⊗[R] T)
+      (Algebra.TensorProduct.commRight R (MvPolynomial (Fin n) R) T).symm.toLinearEquiv
   let fT := Algebra.TensorProduct.map (.id T T) f
   refine .of_surjective hf (.of_FG_map_of_faithfullyFlat (S := T ⊗[R] MvPolynomial (Fin n) R) ?_)
   have : (RingHom.ker f.toRingHom).map
-      (algebraMap (MvPolynomial (Fin n) R) (T ⊗[R] MvPolynomial (Fin n) R)) = RingHom.ker fT :=
+      (algebraMap (MvPolynomial (Fin n) R) (T ⊗[R] MvPolynomial (Fin n) R)) =
+      RingHom.ker (RingHomClass.toRingHom <| fT) :=
     (Algebra.TensorProduct.lTensor_ker f hf).symm
   rw [this]
   apply ker_fG_of_surjective

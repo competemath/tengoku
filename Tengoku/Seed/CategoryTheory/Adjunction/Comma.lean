@@ -2,14 +2,12 @@
 Copyright (c) 2021 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Terminal
-public import Tengoku.Seed.CategoryTheory.Adjunction.Basic
 public import Tengoku.Seed.CategoryTheory.Comma.StructuredArrow.Basic
-public import Tengoku.Seed.CategoryTheory.PUnit
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
 # Properties of comma categories relating to adjunctions
@@ -25,7 +23,6 @@ The duals are also shown.
 -/
 
 @[expose] public section
-
 
 universe v₁ v₂ u₁ u₂
 
@@ -133,7 +130,6 @@ variable {F : C ⥤ D}
 
 attribute [local simp] Adjunction.homEquiv_unit Adjunction.homEquiv_counit
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given a left adjoint to `G`, we can construct an initial object in each structured arrow
 category on `G`. -/
 def mkInitialOfLeftAdjoint (h : F ⊣ G) (A : C) :
@@ -143,7 +139,6 @@ def mkInitialOfLeftAdjoint (h : F ⊣ G) (A : C) :
     apply StructuredArrow.ext
     simp [← StructuredArrow.w m]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given a right adjoint to `F`, we can construct a terminal object in each costructured arrow
 category on `F`. -/
 def mkTerminalOfRightAdjoint (h : F ⊣ G) (A : D) :

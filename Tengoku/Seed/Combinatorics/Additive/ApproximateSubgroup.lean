@@ -2,14 +2,15 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Subgroup.Pointwise
 public import Tengoku.Seed.Combinatorics.Additive.CovBySMul
-public import Tengoku.Seed.Combinatorics.Additive.RuzsaCovering
 public import Tengoku.Seed.Combinatorics.Additive.SmallTripling
+
+import Tengoku.Seed.Combinatorics.Additive.RuzsaCovering
 
 /-!
 # Approximate subgroups
@@ -21,6 +22,7 @@ be covered by a small number of translates of `A`.
 
 Approximate subgroups are a central concept in additive combinatorics, as a natural weakening and
 flexible substitute of genuine subgroups. As such, they share numerous properties with subgroups:
+
 * `IsApproximateSubgroup.image`: Group homomorphisms send approximate subgroups to approximate
   subgroups
 * `IsApproximateSubgroup.pow_inter_pow`: The intersection of (non-trivial powers of) two approximate
@@ -29,11 +31,13 @@ flexible substitute of genuine subgroups. As such, they share numerous propertie
 
 Approximate subgroups are close qualitatively and quantitatively to other concepts in additive
 combinatorics:
+
 * `IsApproximateSubgroup.card_pow_le`: An approximate subgroup has small powers.
 * `IsApproximateSubgroup.of_small_tripling`: A set of small tripling can be made an approximate
   subgroup by squaring.
 
 It can be readily confirmed that approximate subgroups are a weakening of subgroups:
+
 * `isApproximateSubgroup_one`: A 1-approximate subgroup is the same thing as a subgroup.
 -/
 

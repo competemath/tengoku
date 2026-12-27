@@ -2,20 +2,21 @@
 Copyright (c) 2021 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Equiv.Defs
 public import Tengoku.Seed.Algebra.Order.Sub.Unbundled.Basic
 public import Tengoku.Seed.Algebra.Ring.Basic
 public import Tengoku.Seed.Order.Hom.Basic
+
+import Tengoku.Seed.Algebra.Group.Equiv.Defs
+
 /-!
 # Lemmas about subtraction in unbundled canonically ordered monoids
 -/
 
 public section
-
 
 variable {α β : Type*}
 
@@ -55,8 +56,7 @@ theorem OrderIso.map_tsub {M N : Type*} [Preorder M] [Add M] [Sub M] [OrderedSub
   suffices e (e.symm (e a) - e.symm (e b)) ≤ e (e.symm (e a - e b)) by simpa
   exact e.monotone (e_add.symm.toAddHom.le_map_tsub e.symm.monotone _ _)
 
-/-! ### Preorder -/
-
+/-! ## Preorder -/
 
 section Preorder
 

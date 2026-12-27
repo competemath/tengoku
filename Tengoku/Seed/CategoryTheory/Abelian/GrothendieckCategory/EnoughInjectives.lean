@@ -2,17 +2,21 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Abelian.CommSq
-public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
-public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.Monomorphisms
-public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.Basic
+public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.Basic
 public import Tengoku.Seed.CategoryTheory.SmallObject.Basic
-public import Tengoku.Seed.CategoryTheory.Subobject.HasCardinalLT
 public import Tengoku.Seed.Order.TransfiniteIteration
+public import Tengoku.Seed.SetTheory.Cardinal.HasCardinalLT
+
+import Tengoku.Seed.CategoryTheory.Abelian.CommSq
+import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.Monomorphisms
+import Tengoku.Seed.CategoryTheory.Preadditive.Injective.LiftingProperties
+import Tengoku.Seed.CategoryTheory.Subobject.HasCardinalLT
 
 /-!
 # Grothendieck abelian categories have enough injectives
@@ -50,6 +54,7 @@ the ordered set of subobjects `A'` of `B` containing `A` equipped
 with a lifting `A' ⟶ X` is introduced. The existence of a lifting `B ⟶ X`
 is usually obtained by applying Zorn's lemma in this situation.
 Here, we split the argument into two separate facts:
+
 * any monomorphism `A ⟶ B` is a transfinite composition of pushouts of monomorphisms in
   `generatingMonomorphisms G` (see `generatingMonomorphisms.exists_transfiniteCompositionOfShape`);
 * the class of morphisms that have the left lifting property with respect to `p` is stable under
@@ -57,8 +62,7 @@ Here, we split the argument into two separate facts:
 
 ## References
 
-- [Alexander Grothendieck, *Sur quelques points d'algèbre homologique*][grothendieck-1957]
-
+- {cite "grothendieck-1957"}[Alexander Grothendieck, _Sur quelques points d'algèbre homologique_]
 -/
 
 @[expose] public section
@@ -86,9 +90,6 @@ instance (G : C) [Small.{w} (Subobject G)] :
   dsimp [generatingMonomorphisms]
   infer_instance
 
-/--
-@isnad1 id=le.0h2v.s5.dcb72b99bcd9 from=seed src=0 shape=f2a46d0f vocab=82f4fe3a
--/
 lemma generatingMonomorphisms_le_monomorphisms (G : C) :
     generatingMonomorphisms G ≤ MorphismProperty.monomorphisms C := by
   rintro _ _ _ ⟨X⟩
@@ -96,9 +97,6 @@ lemma generatingMonomorphisms_le_monomorphisms (G : C) :
 
 variable (G : C)
 
-/--
-@isnad1 id=le.0h2v.s5.cc815ddd0e09 from=seed src=0 shape=d5f67733 vocab=b7888a4e
--/
 lemma isomorphisms_le_pushouts_generatingMonomorphisms [HasZeroMorphisms C] :
     MorphismProperty.isomorphisms C ≤ (generatingMonomorphisms G).pushouts :=
   MorphismProperty.isomorphisms_le_pushouts _
@@ -112,13 +110,10 @@ variable {G} (hG : IsSeparator G)
 
 include hG
 
-set_option backward.isDefEq.respectTransparency false in
 /-- If `p : X ⟶ Y` is a monomorphism that is not an isomorphism, there exists
 a subobject `X'` of `Y` containing `X` (but different from `X`) such that
 the inclusion `X ⟶ X'` is a pushout of a monomorphism in the family
-`generatingMonomorphisms G`.
-@isnad1 id=ex.2h5v.s7.07001c553f6c from=seed src=0 shape=d71b86d2 vocab=2ba1a54c
--/
+`generatingMonomorphisms G`. -/
 lemma exists_pushouts
     {X Y : C} (p : X ⟶ Y) [Mono p] (hp : ¬ IsIso p) :
     ∃ (X' : C) (i : X ⟶ X') (p' : X' ⟶ Y) (_ : (generatingMonomorphisms G).pushouts i)
@@ -144,10 +139,6 @@ lemma exists_pushouts
   · exact (IsPushout.of_hasPushout _ _).mono_of_isPullback_of_mono
       (IsPullback.of_hasPullback p f) _ (by simp) (by simp)
 
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=ex.2h4v.s7.8fb5959879d7 from=seed src=0 shape=a227be9a vocab=09c65e91
--/
 lemma exists_larger_subobject {X : C} (A : Subobject X) (hA : A ≠ ⊤) :
     ∃ (A' : Subobject X) (h : A < A'),
       (generatingMonomorphisms G).pushouts (Subobject.ofLE A A' h.le) := by
@@ -174,24 +165,15 @@ noncomputable def largerSubobject (A : Subobject X) : Subobject X :=
   if hA : A = ⊤ then ⊤ else (exists_larger_subobject hG A hA).choose
 
 variable (X) in
-/--
-@isnad1 id=eq.1h3v.s6.747e76095b52 from=seed src=0 shape=80a5f24e vocab=583794c6
--/
 @[simp]
 lemma largerSubobject_top : largerSubobject hG (⊤ : Subobject X) = ⊤ := dite_eq_left rfl
 
-/--
-@isnad1 id=lt.2h4v.s6.6c868a72b27e from=seed src=0 shape=0923c983 vocab=6c363440
--/
 lemma lt_largerSubobject (A : Subobject X) (hA : A ≠ ⊤) :
     A < largerSubobject hG A := by
   dsimp only [largerSubobject]
   rw [dite_eq_right hA]
   exact (exists_larger_subobject hG A hA).choose_spec.choose
 
-/--
-@isnad1 id=le.1h4v.s5.b9497cdc1c87 from=seed src=0 shape=85541a44 vocab=923e1c24
--/
 lemma le_largerSubobject (A : Subobject X) :
     A ≤ largerSubobject hG A := by
   by_cases hA : A = ⊤
@@ -199,11 +181,7 @@ lemma le_largerSubobject (A : Subobject X) :
     simp only [largerSubobject_top, le_refl]
   · exact (lt_largerSubobject hG A hA).le
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=pushouts.1h4v.s6.e8e55448e141 from=seed src=0 shape=c7a77e65 vocab=e44c8f27
--/
 lemma pushouts_ofLE_le_largerSubobject (A : Subobject X) :
       (generatingMonomorphisms G).pushouts
         (Subobject.ofLE _ _ (le_largerSubobject hG A)) := by
@@ -221,29 +199,20 @@ lemma pushouts_ofLE_le_largerSubobject (A : Subobject X) :
 
 variable [IsGrothendieckAbelian.{w} C]
 
-/--
-@isnad1 id=ex.2h5v.s7.4052e6caf2a9 from=seed src=0 shape=d8ceda31 vocab=ab8ecb14
--/
-lemma top_mem_range (A₀ : Subobject X) {J : Type w} [LinearOrder J] [OrderBot J] [SuccOrder J]
-    [WellFoundedLT J] (hJ : HasCardinalLT (Subobject X) (Cardinal.mk J)) :
-    ∃ (j : J), transfiniteIterate (largerSubobject hG) j A₀ = ⊤ :=
-  top_mem_range_transfiniteIterate (largerSubobject hG) A₀ (lt_largerSubobject hG) (by simp)
+lemma top_mem_range (A₀ : Subobject X) {J : Type w} [LinearOrder J] [WellFoundedLT J]
+    (hJ : HasCardinalLT (Subobject X) (Cardinal.mk J)) :
+    ∃ j : J, supTransfiniteIterate (largerSubobject hG) j A₀ = ⊤ :=
+  top_mem_range_supTransfiniteIterate (lt_largerSubobject hG) (by simp)
     (fun h ↦ by simpa [hasCardinalLT_iff_cardinal_mk_lt] using hJ.of_injective _ h)
 
-/--
-@isnad1 id=ex.1h4v.s6.89bb28fab948 from=seed src=0 shape=63fba956 vocab=6abe69a2
--/
 lemma exists_ordinal (A₀ : Subobject X) :
-    ∃ (o : Ordinal.{w}) (j : o.ToType), transfiniteIterate (largerSubobject hG) j A₀ = ⊤ := by
+    ∃ (o : Ordinal.{w}) (j : o.ToType), supTransfiniteIterate (largerSubobject hG) j A₀ = ⊤ := by
   let κ := Order.succ (Cardinal.mk (Shrink.{w} (Subobject X)))
-  have : Nonempty κ.ord.ToType := by simp [κ]
-  have := WellFoundedLT.toOrderBot κ.ord.ToType
   exact ⟨κ.ord, top_mem_range hG A₀ (lt_of_lt_of_le (Order.lt_succ _) (by simp [κ]))⟩
 
 section
 
-variable (A₀ : Subobject X) (J : Type w) [LinearOrder J] [OrderBot J] [SuccOrder J]
-  [WellFoundedLT J]
+variable (A₀ : Subobject X) (J : Type w) [LinearOrder J] [WellFoundedLT J]
 
 /-- Let `C` be a Grothendieck abelian category with a generator (`hG`),
 `X : C`, `A₀ : Subobject X`. Let `J` be a well-ordered type. This is
@@ -252,9 +221,9 @@ at `A₀` of the transfinite iteration of the map
 `largerSubobject hG : Subobject X → Subobject X`. -/
 @[simps]
 noncomputable def functorToMonoOver : J ⥤ MonoOver X where
-  obj j := MonoOver.mk (transfiniteIterate (largerSubobject hG) j A₀).arrow
+  obj j := MonoOver.mk (supTransfiniteIterate (largerSubobject hG) j A₀).arrow
   map {j j'} f := MonoOver.homMk (Subobject.ofLE _ _
-      (monotone_transfiniteIterate _ _ (le_largerSubobject hG) (leOfHom f)))
+      (supTransfiniteIterate_mono _ (le_largerSubobject hG) (leOfHom f)))
 
 /-- The functor `J ⥤ C` induced by `functorToMonoOver hG A₀ J : J ⥤ MonoOver X`. -/
 noncomputable abbrev functor : J ⥤ C :=
@@ -270,7 +239,7 @@ instance : (functor hG A₀ J).IsWellOrderContinuous where
       ((Set.principalSegIio m).monotone.functor ⋙ functorToMonoOver hG A₀ J) c
     dsimp [c]
     simp only [Subobject.mk_arrow]
-    exact transfiniteIterate_limit (largerSubobject hG) A₀ m hm⟩
+    exact supTransfiniteIterate_limit (largerSubobject hG) A₀ hm⟩
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
@@ -278,22 +247,22 @@ variable {J} in
 /-- For any `j`, the map `(functor hG A₀ J).map (homOfLE bot_le : ⊥ ⟶ j)`
 is a transfinite composition of pushouts of monomorphisms in the
 family `generatingMonomorphisms G`. -/
-noncomputable def transfiniteCompositionOfShapeMapFromBot (j : J) :
+noncomputable def transfiniteCompositionOfShapeMapFromBot [OrderBot J] [SuccOrder J] (j : J) :
     (generatingMonomorphisms G).pushouts.TransfiniteCompositionOfShape (Set.Iic j)
     ((functor hG A₀ J).map (homOfLE bot_le : ⊥ ⟶ j)) where
   F := (Set.initialSegIic j).monotone.functor ⋙ functor hG A₀ J
   isoBot := Iso.refl _
   incl :=
-    { app k := (functor hG A₀ J).map (homOfLE k.2)
+    { app k := (functor hG A₀ J).map (homOfLE k.property)
       naturality k k' h := by simp [MonoOver.forget] }
   isColimit := colimitOfDiagramTerminal isTerminalTop _
   map_mem k hk := by
     dsimp [MonoOver.forget]
-    convert!
-      pushouts_ofLE_le_largerSubobject hG (transfiniteIterate (largerSubobject hG) k.1 A₀) using 2
+    convert pushouts_ofLE_le_largerSubobject hG
+      (supTransfiniteIterate (largerSubobject hG) k.val A₀) using 2
     all_goals
       rw [Set.Iic.succ_eq_of_not_isMax hk,
-        transfiniteIterate_succ _ _ _ (Set.not_isMax_coe _ hk)]
+        supTransfiniteIterate_succ_of_not_isMax _ _ (Set.not_isMax_coe _ hk)]
 
 end
 
@@ -301,17 +270,17 @@ variable {A : C} {f : A ⟶ X} [Mono f]
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/-- If `transfiniteIterate (largerSubobject hG) j (Subobject.mk f) = ⊤`,
+/-- If `supTransfiniteIterate (largerSubobject hG) j (Subobject.mk f) = ⊤`,
 then the monomorphism `f` is a transfinite composition of pushouts of
 monomorphisms in the family `generatingMonomorphisms G`. -/
 noncomputable def transfiniteCompositionOfShapeOfEqTop
     {J : Type w} [LinearOrder J] [OrderBot J] [SuccOrder J] [WellFoundedLT J] {j : J}
-    (hj : transfiniteIterate (largerSubobject hG) j (Subobject.mk f) = ⊤) :
+    (hj : supTransfiniteIterate (largerSubobject hG) j (Subobject.mk f) = ⊤) :
     (generatingMonomorphisms G).pushouts.TransfiniteCompositionOfShape (Set.Iic j) f := by
-  let t := transfiniteIterate (largerSubobject hG) j (Subobject.mk f)
+  let t := supTransfiniteIterate (largerSubobject hG) j (Subobject.mk f)
   have := (Subobject.isIso_arrow_iff_eq_top t).2 hj
   apply (transfiniteCompositionOfShapeMapFromBot hG (Subobject.mk f) j).ofArrowIso
-  refine Arrow.isoMk ((Subobject.isoOfEq _ _ (transfiniteIterate_bot _ _) ≪≫
+  refine Arrow.isoMk ((Subobject.isoOfEq _ _ (supTransfiniteIterate_bot _ _) ≪≫
     Subobject.underlyingIso f)) (asIso t.arrow) ?_
   dsimp [MonoOver.forget]
   rw [assoc, Subobject.underlyingIso_hom_comp_eq_mk, Subobject.ofLE_arrow,
@@ -322,9 +291,7 @@ variable (f)
 /-- Let `C` be a Grothendieck abelian category. Assume that `G : C` is a generator
 of `C`. Then, any morphism in `C` is a transfinite composition of pushouts
 of monomorphisms in the family `generatingMonomorphisms G` which consists
-of the inclusions of the subobjects of `G`.
-@isnad1 id=ex.1h5v.s7.453e30210f23 from=seed src=0 shape=6d678860 vocab=4288ab73
--/
+of the inclusions of the subobjects of `G`. -/
 lemma exists_transfiniteCompositionOfShape :
     ∃ (J : Type w) (_ : LinearOrder J) (_ : OrderBot J) (_ : SuccOrder J)
         (_ : WellFoundedLT J),
@@ -340,9 +307,6 @@ open MorphismProperty
 
 variable {G}
 
-/--
-@isnad1 id=eq.1h2v.s5.d63d7642e9ac from=seed src=0 shape=175cb0d3 vocab=329a4623
--/
 lemma generatingMonomorphisms_rlp [IsGrothendieckAbelian.{w} C] (hG : IsSeparator G) :
     (generatingMonomorphisms G).rlp = (monomorphisms C).rlp := by
   apply le_antisymm
@@ -376,9 +340,6 @@ instance : HasSmallObjectArgument.{w} (generatingMonomorphisms G) := by
         obtain ⟨S⟩ := hi
         exact Subobject.hasCardinalLT_of_mono hκ S.arrow }⟩
 
-/--
-@isnad1 id=eq.1h2v.s5.3470475e53e9 from=seed src=0 shape=c8c9e36f vocab=1f4c33d2
--/
 lemma llp_rlp_monomorphisms (hG : IsSeparator G) :
     (monomorphisms C).rlp.llp = monomorphisms C := by
   refine le_antisymm ?_ (le_llp_rlp _)
@@ -413,9 +374,7 @@ instance {X : C} : Injective (monoMapFactorizationDataRlp (0 : X ⟶ 0)).Z := by
   simpa only [injective_iff_rlp_monomorphisms_zero,
     (isZero_zero C).eq_of_tgt fac.p 0] using fac.hp
 
-/-- A Grothendieck abelian category has enough injectives.
-@isnad1 id=enoughin.0h1v.s4.9ac8e8e4a74f from=seed src=0 shape=affebb5f vocab=3e485d17
--/
+/-- A Grothendieck abelian category has enough injectives. -/
 @[stacks 079H]
 instance enoughInjectives : EnoughInjectives C where
   presentation X := ⟨{ J := _, f := (monoMapFactorizationDataRlp (0 : X ⟶ 0)).i }⟩

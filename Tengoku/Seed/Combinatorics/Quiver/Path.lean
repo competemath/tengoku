@@ -2,13 +2,15 @@
 Copyright (c) 2021 David Wärn,. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Wärn, Kim Morrison, Matteo Cipollina, Runtian Zhou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Combinatorics.Quiver.Prefunctor
-public import Tengoku.Seed.Logic.Lemmas
 public import Tengoku.Seed.Std.Data.List.Basic
+public import Tengoku.Seed.Basic.Logic.Lemmas
+public import Tengoku.Seed.Combinatorics.Quiver.Prefunctor
+public import Tengoku.Seed.Data.Nat.Notation
+public import Tengoku.Seed.Util.CompileInductive
 
 /-!
 # Paths in quivers
@@ -239,7 +241,6 @@ theorem toList_injective (a : V) : ∀ b, Injective (toList : Path a b → List 
 theorem toList_inj {p q : Path a b} : p.toList = q.toList ↔ p = q :=
   (toList_injective _ _).eq_iff
 
-
 section BoundedPath
 
 variable {V : Type*} [Quiver V]
@@ -285,7 +286,7 @@ def decidableEqBddPathsOfDecidableEq (n : ℕ) (h₁ : DecidableEq V)
               rw [h, show p' = q' from Subtype.mk.inj h'']
           else
             isFalse fun h =>
-              h'' <| Subtype.ext <| eq_of_heq <| (Quiver.Path.cons.inj <| Subtype.mk.inj h).2.1
+              h'' <| Subtype.ext <| eq_of_heq (Quiver.Path.cons.inj <| Subtype.mk.inj h).2.1
         else
           isFalse fun h' =>
             h <| eq_of_heq (Quiver.Path.cons.inj <| Subtype.mk.inj h').2.2

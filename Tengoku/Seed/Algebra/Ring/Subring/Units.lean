@@ -2,12 +2,10 @@
 Copyright (c) 2021 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Subgroup.Defs
-public import Tengoku.Seed.Algebra.Group.Submonoid.Operations
 public import Tengoku.Seed.Algebra.Order.GroupWithZero.Submonoid
 public import Tengoku.Seed.Algebra.Order.Ring.Defs
 public import Tengoku.Seed.Algebra.Ring.Subring.Basic
@@ -15,9 +13,7 @@ public import Tengoku.Seed.Algebra.Ring.Subring.Basic
 import Tengoku.Seed.Algebra.Group.Submonoid.Units
 
 /-!
-
 # Unit subgroups of a ring
-
 -/
 
 @[expose] public section

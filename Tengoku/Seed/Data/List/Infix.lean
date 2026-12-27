@@ -2,25 +2,27 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.List.TakeDrop
+public import Tengoku.Seed.Data.List.Basic
 public import Tengoku.Seed.Data.List.Induction
 public import Tengoku.Seed.Data.Nat.Basic
 public import Tengoku.Seed.Order.Basic
-public import Tengoku.Seed.Data.List.Basic
+
+import Tengoku.Seed.Data.List.TakeDrop
 
 /-!
 # Prefixes, suffixes, infixes
 
 This file proves properties about
+
 * `List.isPrefix`: `l₁` is a prefix of `l₂` if `l₂` starts with `l₁`.
 * `List.isSuffix`: `l₁` is a suffix of `l₂` if `l₂` ends with `l₁`.
 * `List.isInfix`: `l₁` is an infix of `l₂` if `l₁` is a prefix of some suffix of `l₂`.
 * `List.inits`: The list of prefixes of a list.
-* `List.tails`: The list of prefixes of a list.
+* `List.tails`: The list of suffixes of a list.
 * `insert` on lists
 
 All those (except `insert`) are defined in `Mathlib/Data/List/Defs.lean`.
@@ -117,7 +119,7 @@ theorem concat_get_prefix {x y : List α} (h : x <+: y) (hl : x.length < y.lengt
     x ++ [y.get ⟨x.length, hl⟩] <+: y := by
   use y.drop (x.length + 1)
   nth_rw 1 [List.prefix_iff_eq_take.mp h]
-  convert! List.take_append_drop (x.length + 1) y using 2
+  convert List.take_append_drop (x.length + 1) y using 2
   rw [← List.take_concat_get, List.concat_eq_append]; rfl
 
 theorem prefix_append_drop {l₁ l₂ : List α} (h : l₁ <+: l₂) :
@@ -324,12 +326,12 @@ lemma map_tails {β : Type*} (g : α → β) : (l.map g).tails = l.tails.map (ma
   induction l using reverseRecOn <;> simp [*]
 
 lemma take_inits {n} : (l.take n).inits = l.inits.take (n + 1) := by
-  apply ext_getElem <;> (simp [take_take] <;> grind)
+  apply ext_getElem <;> simp [take_take]
+  grind
 
 end InitsTails
 
 /-! ### insert -/
-
 
 section Insert
 

@@ -2,27 +2,28 @@
 Copyright (c) 2022 Jake Levinson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jake Levinson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Finset.Preimage
 public import Tengoku.Seed.Data.Finset.Prod
-public import Tengoku.Seed.Data.SetLike.Basic
 public import Tengoku.Seed.Order.UpperLower.Basic
+
+import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Young diagrams
 
 A Young diagram is a finite set of up-left justified boxes:
 
-```text
+```code text
 □□□□□
 □□□
 □□□
 □
 ```
-This Young diagram corresponds to the [5, 3, 3, 1] partition of 12.
+This Young diagram corresponds to the `[5, 3, 3, 1]` partition of 12.
 
 We represent it as a lower set in `ℕ × ℕ` in the product partial order. We write `(i, j) ∈ μ`
 to say that `(i, j)` (in matrix coordinates) is in the Young diagram `μ`.
@@ -30,7 +31,7 @@ to say that `(i, j)` (in matrix coordinates) is in the Young diagram `μ`.
 ## Main definitions
 
 - `YoungDiagram` : Young diagrams
-- `YoungDiagram.card` : the number of cells in a Young diagram (its *cardinality*)
+- `YoungDiagram.card` : the number of cells in a Young diagram (its _cardinality_)
 - `YoungDiagram.instDistribLatticeYoungDiagram` : a distributive lattice instance for Young diagrams
   ordered by containment, with `(⊥ : YoungDiagram)` the empty diagram.
 - `YoungDiagram.row` and `YoungDiagram.rowLen`: rows of a Young diagram and their lengths
@@ -48,21 +49,21 @@ Young diagram
 
 ## References
 
-<https://en.wikipedia.org/wiki/Young_tableau>
-
+{url}`https://en.wikipedia.org/wiki/Young_tableau`
 -/
 
 @[expose] public section
 
-
 open Function
 
-/-- A Young diagram is a finite collection of cells on the `ℕ × ℕ` grid such that whenever
+/--
+A Young diagram is a finite collection of cells on the `ℕ × ℕ` grid such that whenever
 a cell is present, so are all the ones above and to the left of it. Like matrices, an `(i, j)` cell
 is a cell in row `i` and column `j`, where rows are enumerated downward and columns rightward.
 
 Young diagrams are modeled as finite sets in `ℕ × ℕ` that are lower sets with respect to the
-standard order on products. -/
+standard order on products.
+-/
 @[ext]
 structure YoungDiagram where
   /-- A finite set which represents a finite collection of cells on the `ℕ × ℕ` grid. -/
@@ -76,7 +77,7 @@ instance : SetLike YoungDiagram (ℕ × ℕ) where
   coe y := y.cells
   coe_injective μ ν h := by rwa [YoungDiagram.ext_iff, ← Finset.coe_inj]
 
-instance : PartialOrder YoungDiagram := .ofSetLike YoungDiagram (ℕ × ℕ)
+instance : PartialOrder YoungDiagram := .ofSetLike YoungDiagram
 
 @[simp]
 theorem mem_cells {μ : YoungDiagram} (c : ℕ × ℕ) : c ∈ μ.cells ↔ c ∈ μ :=
@@ -185,9 +186,9 @@ section Transpose
 
 /-- The `transpose` of a Young diagram is obtained by swapping i's with j's. -/
 def transpose (μ : YoungDiagram) : YoungDiagram where
-  cells := Equiv.Finset.congr (Equiv.prodComm _ _) μ.cells
+  cells := (Equiv.prodComm _ _).finsetCongr μ.cells
   isLowerSet _ _ h := by
-    simp only [Finset.mem_coe, Equiv.Finset.congr_apply, Finset.mem_map_equiv]
+    simp only [Finset.mem_coe, Equiv.finsetCongr_apply, Finset.mem_map_equiv]
     intro hcell
     apply μ.isLowerSet _ hcell
     simp [h]
@@ -202,9 +203,10 @@ theorem transpose_transpose (μ : YoungDiagram) : μ.transpose.transpose = μ :=
   simp
 
 theorem transpose_eq_iff_eq_transpose {μ ν : YoungDiagram} : μ.transpose = ν ↔ μ = ν.transpose := by
-  constructor <;>
-    · rintro rfl
-      simp
+  constructor
+  all_goals
+    rintro rfl
+    simp
 
 @[simp]
 theorem transpose_eq_iff {μ ν : YoungDiagram} : μ.transpose = ν.transpose ↔ μ = ν := by
@@ -221,7 +223,7 @@ protected theorem le_of_transpose_le {μ ν : YoungDiagram} (h_le : μ.transpose
 @[simp]
 theorem transpose_le_iff {μ ν : YoungDiagram} : μ.transpose ≤ ν.transpose ↔ μ ≤ ν :=
   ⟨fun h => by
-    convert! YoungDiagram.le_of_transpose_le h
+    convert YoungDiagram.le_of_transpose_le h
     simp, fun h => by
     rw [← transpose_transpose μ] at h
     exact YoungDiagram.le_of_transpose_le h ⟩
@@ -235,21 +237,24 @@ protected theorem transpose_mono {μ ν : YoungDiagram} (h_le : μ ≤ ν) : μ.
 def transposeOrderIso : YoungDiagram ≃o YoungDiagram :=
   ⟨⟨transpose, transpose, fun _ => by simp, fun _ => by simp⟩, by simp⟩
 
+@[simp]
+lemma card_transpose (μ : YoungDiagram) : μ.transpose.card = μ.card := by
+  simp [transpose, YoungDiagram.card]
+
 end Transpose
 
 section Rows
 
-/-! ### Rows and row lengths of Young diagrams.
+/-! ## Rows and row lengths of Young diagrams.
 
 This section defines `μ.row` and `μ.rowLen`, with the following API:
-      1.  `(i, j) ∈ μ ↔ j < μ.rowLen i`
-      2.  `μ.row i = {i} ×ˢ (Finset.range (μ.rowLen i))`
-      3.  `μ.rowLen i = (μ.row i).card`
-      4.  `∀ {i1 i2}, i1 ≤ i2 → μ.rowLen i2 ≤ μ.rowLen i1`
+1. `(i, j) ∈ μ ↔ j < μ.rowLen i`
+2. `μ.row i = {i} ×ˢ (Finset.range (μ.rowLen i))`
+3. `μ.rowLen i = (μ.row i).card`
+4. `∀ {i1 i2}, i1 ≤ i2 → μ.rowLen i2 ≤ μ.rowLen i1`
 
 Note: #3 is not convenient for defining `μ.rowLen`; instead, `μ.rowLen` is defined
 as the smallest `j` such that `(i, j) ∉ μ`. -/
-
 
 /-- The `i`-th row of a Young diagram consists of the cells whose first coordinate is `i`. -/
 def row (μ : YoungDiagram) (i : ℕ) : Finset (ℕ × ℕ) :=
@@ -300,10 +305,9 @@ end Rows
 
 section Columns
 
-/-! ### Columns and column lengths of Young diagrams.
+/-! ## Columns and column lengths of Young diagrams.
 
 This section has an identical API to the rows section. -/
-
 
 /-- The `j`-th column of a Young diagram consists of the cells whose second coordinate is `j`. -/
 def col (μ : YoungDiagram) (j : ℕ) : Finset (ℕ × ℕ) :=
@@ -315,7 +319,7 @@ theorem mem_col_iff {μ : YoungDiagram} {j : ℕ} {c : ℕ × ℕ} : c ∈ μ.co
 theorem mk_mem_col_iff {μ : YoungDiagram} {i j : ℕ} : (i, j) ∈ μ.col j ↔ (i, j) ∈ μ := by simp [col]
 
 protected theorem exists_notMem_col (μ : YoungDiagram) (j : ℕ) : ∃ i, (i, j) ∉ μ.cells := by
-  convert! μ.transpose.exists_notMem_row j using 1
+  convert μ.transpose.exists_notMem_row j using 1
   simp
 
 /-- Length of a column of a Young diagram -/
@@ -346,20 +350,18 @@ theorem colLen_eq_card (μ : YoungDiagram) {j : ℕ} : μ.colLen j = (μ.col j).
 
 @[gcongr, mono]
 theorem colLen_anti (μ : YoungDiagram) (j1 j2 : ℕ) (hj : j1 ≤ j2) : μ.colLen j2 ≤ μ.colLen j1 := by
-  convert! μ.transpose.rowLen_anti j1 j2 hj using 1 <;> simp
+  convert μ.transpose.rowLen_anti j1 j2 hj using 1 <;> simp
 
 end Columns
 
 section RowLens
 
-/-! ### The list of row lengths of a Young diagram
+/-! ## The list of row lengths of a Young diagram
 
 This section defines `μ.rowLens : List ℕ`, the list of row lengths of a Young diagram `μ`.
-  1. `YoungDiagram.rowLens_sorted` : It is weakly decreasing (`List.SortedGE`).
-  2. `YoungDiagram.rowLens_pos` : It is strictly positive.
-
+1. `YoungDiagram.rowLens_sorted` : It is weakly decreasing (`List.SortedGE`).
+2. `YoungDiagram.pos_of_mem_rowLens` : It is strictly positive.
 -/
-
 
 /-- List of row lengths of a Young diagram -/
 def rowLens (μ : YoungDiagram) : List ℕ :=
@@ -381,11 +383,24 @@ theorem pos_of_mem_rowLens (μ : YoungDiagram) (x : ℕ) (hx : x ∈ μ.rowLens)
   obtain ⟨i, hi, rfl : μ.rowLen i = x⟩ := hx
   rwa [List.mem_range, ← mem_iff_lt_colLen, mem_iff_lt_rowLen] at hi
 
+@[simp]
+lemma sum_rowLens_eq_card (μ : YoungDiagram) : μ.rowLens.sum = μ.card := by
+  have hf : ∀ c ∈ μ.cells, c.1 ∈ Finset.range (μ.colLen 0) := by
+    intro c hc
+    rw [Finset.mem_range, ← YoungDiagram.mem_iff_lt_colLen]
+    exact μ.up_left_mem (le_refl _) (Nat.zero_le _) hc
+  have hr : ∀ i ∈ Finset.range (μ.colLen 0), ({c ∈ μ.cells | c.1 = i}).card = μ.rowLen i := by
+    intro i _hi
+    rw [YoungDiagram.rowLen_eq_card, row]
+  rw [YoungDiagram.card, Finset.card_eq_sum_card_fiberwise hf, Finset.sum_congr rfl hr,
+    YoungDiagram.rowLens, Finset.sum_eq_multiset_sum, Finset.range_val, Multiset.range,
+    Multiset.map_coe, Multiset.sum_coe]
+
 end RowLens
 
 section EquivListRowLens
 
-/-! ### Equivalence between Young diagrams and lists of natural numbers
+/-! ## Equivalence between Young diagrams and lists of natural numbers
 
 This section defines the equivalence between Young diagrams `μ` and weakly decreasing lists `w`
 of positive natural numbers, corresponding to row lengths of the diagram:
@@ -393,9 +408,7 @@ of positive natural numbers, corresponding to row lengths of the diagram:
   `YoungDiagram ≃ {w : List ℕ // w.SortedGE ∧ ∀ x ∈ w, 0 < x}`
 
 The two directions are `YoungDiagram.rowLens` (defined above) and `YoungDiagram.ofRowLens`.
-
 -/
-
 
 /-- The cells making up a `YoungDiagram` from a list of row lengths -/
 protected def cellsOfRowLens : List ℕ → Finset (ℕ × ℕ)
@@ -460,7 +473,7 @@ A Young diagram `μ` is equivalent to a list of row lengths. -/
 @[simps]
 def equivListRowLens : YoungDiagram ≃ { w : List ℕ // w.SortedGE ∧ ∀ x ∈ w, 0 < x } where
   toFun μ := ⟨μ.rowLens, μ.rowLens_sorted, μ.pos_of_mem_rowLens⟩
-  invFun ww := ofRowLens ww.1 ww.2.1
+  invFun ww := ofRowLens ww.val ww.property.1
   left_inv _ := ofRowLens_to_rowLens_eq_self
   right_inv := fun ⟨_, hw⟩ => Subtype.mk_eq_mk.mpr (rowLens_ofRowLens_eq_self hw.2)
 

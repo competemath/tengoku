@@ -2,12 +2,13 @@
 Copyright (c) 2023 Alex J. Best. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alex J. Best
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public meta import Lean.Elab.Tactic.Basic
+
+import Tengoku.Seed.Init
 
 /-!
 # Defines `sleep_heartbeats` tactic.
@@ -26,7 +27,7 @@ behaviour that is not guaranteed to function in the way that is relied upon here
 As such this function is not to be considered reliable, especially after future updates to Lean.
 This should be used with caution and basically only for demo / testing purposes
 and not in compiled code without further testing. -/
-def sleepAtLeastHeartbeats (n : Nat) : IO Unit := do
+def sleepAtLeastHeartbeats (n : Nat) : BaseIO Unit := do
   -- TODO: adjust docstring
   IO.addHeartbeats n
 

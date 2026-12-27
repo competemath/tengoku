@@ -2,14 +2,11 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.LocalProperties.Basic
 public import Tengoku.Seed.RingTheory.RingHom.Etale
-public import Tengoku.Seed.RingTheory.Smooth.StandardSmoothOfFree
-public import Tengoku.Seed.Tactic.Algebraize
 
 /-!
 # Standard smooth ring homomorphisms
@@ -19,9 +16,9 @@ meta properties.
 
 ## Main definitions
 
-- `RingHom.IsStandardSmooth`: A ring homomorphism `R →+* S` is standard smooth if `S` is standard
+* `RingHom.IsStandardSmooth`: A ring homomorphism `R →+* S` is standard smooth if `S` is standard
   smooth as `R`-algebra.
-- `RingHom.IsStandardSmoothOfRelativeDimension n`: A ring homomorphism `R →+* S` is standard
+* `RingHom.IsStandardSmoothOfRelativeDimension n`: A ring homomorphism `R →+* S` is standard
   smooth of relative dimension `n` if `S` is standard smooth of relative dimension `n` as
   `R`-algebra.
 
@@ -29,7 +26,6 @@ meta properties.
 
 This contribution was created as part of the AIM workshop "Formalizing algebraic geometry"
 in June 2024.
-
 -/
 
 @[expose] public section
@@ -131,9 +127,9 @@ lemma isStandardSmooth_isStableUnderBaseChange :
   · exact isStandardSmooth_respectsIso
   · introv h
     replace h : Algebra.IsStandardSmooth R T := by
-      rw [RingHom.IsStandardSmooth] at h; convert! h; ext; simp_rw [Algebra.smul_def]; rfl
+      rw [RingHom.IsStandardSmooth] at h; convert h; ext; simp_rw [Algebra.smul_def]; rfl
     suffices Algebra.IsStandardSmooth S (S ⊗[R] T) by
-      rw [RingHom.IsStandardSmooth]; convert! this; ext; simp_rw [Algebra.smul_def]; rfl
+      rw [RingHom.IsStandardSmooth]; convert this; ext; simp_rw [Algebra.smul_def]; rfl
     infer_instance
 
 variable (n)
@@ -145,10 +141,10 @@ lemma isStandardSmoothOfRelativeDimension_isStableUnderBaseChange :
   · introv h
     replace h : Algebra.IsStandardSmoothOfRelativeDimension n R T := by
       rw [RingHom.IsStandardSmoothOfRelativeDimension] at h
-      convert! h; ext; simp_rw [Algebra.smul_def]; rfl
+      convert h; ext; simp_rw [Algebra.smul_def]; rfl
     suffices Algebra.IsStandardSmoothOfRelativeDimension n S (S ⊗[R] T) by
       rw [RingHom.IsStandardSmoothOfRelativeDimension]
-      convert! this; ext; simp_rw [Algebra.smul_def]; rfl
+      convert this; ext; simp_rw [Algebra.smul_def]; rfl
     infer_instance
 
 lemma IsStandardSmoothOfRelativeDimension.algebraMap_isLocalizationAway {Rᵣ : Type*} [CommRing Rᵣ]
@@ -224,19 +220,24 @@ theorem _root_.Algebra.IsStandardSmoothOfRelativeDimension.exists_etale_mvPolyno
     · simp [e]
   let P' : Algebra.PreSubmersivePresentation (MvPolynomial (Fin n) R) S σ σ :=
   { toGenerators := .ofSurjective (algebraMap _ _ <| e <| .X ·) <| by
-      convert! P.algebraMap_surjective.comp e.surjective
-      exact congr($H)
+      convert P.algebraMap_surjective.comp e.surjective
+      congrm $H
     relation := e.symm ∘ P.relation
     span_range_relation_eq_ker := by
-      rw [Set.range_comp, ← AlgEquiv.coe_ringEquiv e.symm, AlgEquiv.symm_toRingEquiv,
-        ← Ideal.map_span, P.span_range_relation_eq_ker, Ideal.map_symm]
-      exact congr(RingHom.ker $H).symm
+      calc
+        _ = Ideal.span (e.symm.toRingHom '' Set.range P.relation) := by simp [Set.range_comp]
+        _ = Ideal.map (e.toRingEquiv.symm) P.ker := by
+          rw [← Ideal.map_span, P.span_range_relation_eq_ker]
+          simp
+        _ = _ := by
+          rw [Ideal.map_symm]
+          exact congr(RingHom.ker $H).symm
     map := _
     map_inj := Function.injective_id }
   let P' : Algebra.SubmersivePresentation (MvPolynomial (Fin n) R) S σ σ :=
   { __ := P'
     jacobian_isUnit := by
-      convert! P.jacobian_isUnit using 1
+      convert P.jacobian_isUnit using 1
       simp_rw [Algebra.PreSubmersivePresentation.jacobian_eq_jacobiMatrix_det, map_det]
       congr 1
       ext i j

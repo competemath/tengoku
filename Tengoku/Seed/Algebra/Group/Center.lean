@@ -2,7 +2,7 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser, Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,6 +26,7 @@ public import Tengoku.Seed.Util.Delaborators
 
 See `Mathlib/GroupTheory/Subsemigroup/Center.lean` for the definition of the center as a
 subsemigroup:
+
 * `Subsemigroup.center`: the center of a semigroup
 * `AddSubsemigroup.center`: the center of an additive semigroup
 
@@ -34,6 +35,7 @@ We provide `Submonoid.center`, `AddSubmonoid.center`, `Subgroup.center`, `AddSub
 
 See `Mathlib/GroupTheory/Subsemigroup/Centralizer.lean` for the definition of the centralizer
 as a subsemigroup:
+
 * `Subsemigroup.centralizer`: the centralizer of a subset of a semigroup
 * `AddSubsemigroup.centralizer`: the centralizer of a subset of an additive semigroup
 
@@ -190,10 +192,15 @@ lemma centralizer_centralizer_centralizer (S : Set M) :
 instance decidableMemCentralizer [∀ a : M, Decidable <| ∀ b ∈ S, b * a = a * b] :
     DecidablePred (· ∈ centralizer S) := fun _ ↦ decidable_of_iff' _ mem_centralizer_iff
 
+@[to_additive addCentralizer_addCentralizer_pairwise_commute]
+lemma centralizer_centralizer_pairwise_commute (h_comm : S.Pairwise Commute) :
+    S.centralizer.centralizer.Pairwise Commute :=
+  .of_forall₂ fun _ h₁ _ h₂ ↦ h₂ _ fun _ h₃ ↦ h₁ _ fun _ h₄ ↦ h_comm.forall₂ h₄ h₃
+
 @[to_additive addCentralizer_addCentralizer_comm_of_comm]
-lemma centralizer_centralizer_comm_of_comm (h_comm : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x) :
+lemma centralizer_centralizer_comm_of_comm (h_comm : S.Pairwise Commute) :
     ∀ x ∈ S.centralizer.centralizer, ∀ y ∈ S.centralizer.centralizer, x * y = y * x :=
-  fun _ h₁ _ h₂ ↦ h₂ _ fun _ h₃ ↦ h₁ _ fun _ h₄ ↦ h_comm _ h₄ _ h₃
+  centralizer_centralizer_pairwise_commute h_comm |>.forall₂
 
 @[to_additive (attr := simp) addCentralizer_empty]
 theorem centralizer_empty : (∅ : Set M).centralizer = ⊤ := by simp [centralizer]
@@ -247,7 +254,7 @@ lemma mul_mem_centralizer (ha : a ∈ centralizer S) (hb : b ∈ centralizer S) 
 
 @[to_additive (attr := simp) addCentralizer_eq_top_iff_subset]
 theorem centralizer_eq_top_iff_subset : centralizer S = Set.univ ↔ S ⊆ center M :=
-  eq_top_iff.trans <| ⟨
+  eq_top_iff.trans ⟨
     fun h _ hx ↦ Semigroup.mem_center_iff.mpr fun _ ↦ by rw [h trivial _ hx],
     fun h _ _ _ hm ↦ (h hm).comm _⟩
 
@@ -312,6 +319,10 @@ theorem units_inv_mem_center {a : Mˣ} (ha : ↑a ∈ Set.center M) : ↑a⁻¹ 
 theorem invOf_mem_center {a : M} [Invertible a] (ha : a ∈ Set.center M) : ⅟a ∈ Set.center M := by
   rw [Semigroup.mem_center_iff] at *
   exact (Commute.invOf_right <| ha ·)
+
+@[to_additive (attr := simp) nsmul_mem_addCenter]
+theorem npow_mem_center {a : M} (n : ℕ) (ha : a ∈ Set.center M) : a ^ n ∈ Set.center M :=
+  Semigroup.mem_center_iff.mpr fun m => ((ha.comm m).pow_left n).eq.symm
 
 end Monoid
 

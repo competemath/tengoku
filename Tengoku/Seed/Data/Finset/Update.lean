@@ -2,13 +2,11 @@
 Copyright (c) 2023 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Finset.Pi
-public import Tengoku.Seed.Data.Fintype.Defs
-public import Tengoku.Seed.Logic.Function.DependsOn
 
 /-!
 # Update a function on a set of values
@@ -94,7 +92,7 @@ lemma updateFinset_updateFinset_of_subset {s t : Finset ι} (hst : s ⊆ t)
 lemma restrict_updateFinset_of_subset {s t : Finset ι} (hst : s ⊆ t) (x : Π i, π i)
     (y : Π i : t, π i) : s.restrict (updateFinset x t y) = restrict₂ hst y := by
   ext i
-  simp [updateFinset, dite_eq_left (hst i.2)]
+  simp [updateFinset, dite_eq_left (hst i.property)]
 
 lemma restrict_updateFinset {s : Finset ι} (x : Π i, π i) (y : Π i : s, π i) :
     s.restrict (updateFinset x s y) = y := by

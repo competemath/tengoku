@@ -2,7 +2,7 @@
 Copyright (c) 2025 Emily Riehl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier, Emily Riehl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,7 +20,6 @@ TODO: Show the converse: that terminal categories have a unique object and are d
 
 TODO: Provide an analogous characterization of terminal categories as codiscrete categories
 with a unique object.
-
 -/
 
 @[expose] public section
@@ -42,11 +41,11 @@ instance : HasTerminal Cat.{v, u} := by
     subsingleton _ _ := { allEq _ _ := eq_of_comp_right_eq (congrFun rfl) }
     eq_of_hom _ := rfl
   }
-  exact IsTerminal.hasTerminal (X := Cat.of (ShrinkHoms PUnit)) isTerminalOfUniqueOfIsDiscrete
+  exact IsTerminal.hasTerminal (X := ↧(ShrinkHoms PUnit)) isTerminalOfUniqueOfIsDiscrete
 
 /-- Any `T : Cat.{u, u}` with a unique object and discrete homs is isomorphic to `⊤_ Cat.{u, u}.` -/
 noncomputable def terminalIsoOfUniqueOfIsDiscrete
-    {T : Type u} [Category.{v} T] [Unique T] [IsDiscrete T] : ⊤_ Cat.{v, u} ≅ Cat.of T :=
+    {T : Type u} [Category.{v} T] [Unique T] [IsDiscrete T] : ⊤_ Cat.{v, u} ≅ ↧T :=
   terminalIsoIsTerminal isTerminalOfUniqueOfIsDiscrete
 
 /-- The discrete category on `PUnit` is terminal. -/

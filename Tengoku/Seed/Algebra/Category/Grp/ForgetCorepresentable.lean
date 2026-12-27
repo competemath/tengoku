@@ -2,12 +2,10 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.Grp.Basic
-public import Tengoku.Seed.CategoryTheory.Yoneda
 public import Tengoku.Seed.Algebra.Category.Grp.Preadditive
 
 /-!
@@ -16,7 +14,6 @@ public import Tengoku.Seed.Algebra.Category.Grp.Preadditive
 It is shown that the forget functor `AddCommGrpCat.{u} ⥤ Type u` is corepresentable
 by `ULift ℤ`. Similar results are obtained for the variants `CommGrpCat`, `AddGrpCat`
 and `GrpCat`.
-
 -/
 
 @[expose] public section
@@ -26,7 +23,7 @@ universe u
 open CategoryTheory Opposite
 
 /-!
-### `(ULift ℤ →+ G) ≃ G`
+## `(ULift ℤ →+ G) ≃ G`
 
 These universe-monomorphic variants of `zmultiplesHom`/`zpowersHom` are put here since they
 shouldn't be useful outside of category theory.
@@ -85,7 +82,7 @@ instance AddCommGrpCat.forget_isCorepresentable :
 theorem uliftZMultiplesHom_apply_add (G : Type u) [AddCommGroup G] (x y : G) :
     uliftZMultiplesHom G (x + y) = uliftZMultiplesHom G x + uliftZMultiplesHom G y := by
   ext
-  simp_all only [uliftZMultiplesHom_apply_apply, smul_add, AddMonoidHom.add_apply]
+  simp only [uliftZMultiplesHom_apply_apply, smul_add, add_apply]
 
 /-- The additive equivalence `(ℤ ⟶ G) ≃+ G` -/
 @[simps!]

@@ -2,20 +2,19 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.CategoryTheory.Monoidal.Cartesian.Basic
 public import Tengoku.Seed.Topology.Category.TopCat.Limits.Products
 public import Tengoku.Seed.Topology.UnitInterval
-public import Tengoku.Seed.CategoryTheory.Monoidal.Cartesian.Basic
 
 /-!
 # The cartesian monoidal structure on `TopCat`
 
 We define the cartesian monoidal category structure on `TopCat`.
 We also introduce the unit interval as an object `TopCat.I` of `TopCat`.
-
 -/
 
 @[expose] public section
@@ -117,7 +116,8 @@ protected theorem lift_apply {X Y Z : TopCat.{u}} {f : X ⟶ Y} {g : X ⟶ Z} {x
   rfl
 
 /-- The unit interval, as an object of `TopCat`. -/
-def I : TopCat.{u} := TopCat.of (ULift unitInterval)
+@[implicit_reducible]
+def I : TopCat.{u} := ↧(ULift unitInterval)
 
 instance : LocallyCompactSpace I :=
   inferInstanceAs (LocallyCompactSpace (ULift unitInterval))

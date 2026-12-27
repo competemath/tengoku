@@ -2,16 +2,14 @@
 Copyright (c) 2025 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.Submodule.Invariant
 public import Tengoku.Seed.RepresentationTheory.Basic
 
 /-!
 # Invariant submodules of a group representation
-
 -/
 
 @[expose] public section
@@ -81,7 +79,7 @@ noncomputable def mapSubmodule : ρ.invtSubmodule ≃o Submodule k[G] ρ.asModul
     intro g v hv
     simp only [Submodule.orderIsoMapComap_symm_apply, Submodule.mem_comap] at hv ⊢
     convert! q.smul_mem (MonoidAlgebra.of k G g) hv using 1
-    rw [LinearEquiv.coe_coe, ← asModuleEquiv_symm_map_rho]⟩
+    rw [LinearEquiv.coe_toLinearMap, ← asModuleEquiv_symm_map_rho]⟩
   left_inv p := by ext; simp
   right_inv q := by ext; aesop
   map_rel_iff' {p q} :=

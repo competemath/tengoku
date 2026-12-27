@@ -2,15 +2,16 @@
 Copyright (c) 2018 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Jens Wagemaker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Divisibility.Hom
 public import Tengoku.Seed.Algebra.Group.Irreducible.Lemmas
 public import Tengoku.Seed.Algebra.GroupWithZero.Equiv
 public import Tengoku.Seed.Algebra.Prime.Defs
-public import Tengoku.Seed.Order.Monotone.Defs
+
+import Tengoku.Seed.Algebra.Divisibility.Hom
+import Tengoku.Seed.Order.Monotone.Defs
 
 /-!
 # Associated, prime, and irreducible elements.
@@ -49,11 +50,12 @@ theorem comap_prime (hinv : ∀ a, g (f a : N) = a) (hp : Prime (f p)) : Prime p
   ⟨fun h => hp.1 <| by simp [h], fun h => hp.2.1 <| h.map f, fun a b h => by
     refine
         (hp.2.2 (f a) (f b) <| by
-              convert! map_dvd f h
+              convert map_dvd f h
               simp).imp
-          ?_ ?_ <;>
-      · intro h
-        convert! ← map_dvd g h <;> apply hinv⟩
+          ?_ ?_
+    all_goals
+      intro h
+      convert ← map_dvd g h <;> apply hinv⟩
 
 theorem MulEquiv.prime_iff {E : Type*} [EquivLike E M N] [MulEquivClass E M N] (e : E) :
     Prime (e p) ↔ Prime p := by

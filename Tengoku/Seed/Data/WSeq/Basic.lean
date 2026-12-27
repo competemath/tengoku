@@ -2,12 +2,11 @@
 Copyright (c) 2017 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Seq.Basic
-public import Tengoku.Seed.Util.CompileInductive
 
 /-!
 # Partially defined possibly infinite lists
@@ -278,7 +277,7 @@ theorem dropn_think (s : WSeq α) (n) : drop (think s) n = (drop s n).think := b
 
 theorem dropn_add (s : WSeq α) (m) : ∀ n, drop s (m + n) = drop (drop s m) n
   | 0 => rfl
-  | n + 1 => congr_arg tail (dropn_add s m n)
+  | n + 1 => congr(tail $(dropn_add s m n))
 
 theorem dropn_tail (s : WSeq α) (n) : drop (tail s) n = drop s (n + 1) := by
   rw [Nat.add_comm]
@@ -286,10 +285,10 @@ theorem dropn_tail (s : WSeq α) (n) : drop (tail s) n = drop s (n + 1) := by
   apply dropn_add
 
 theorem get?_add (s : WSeq α) (m n) : get? s (m + n) = get? (drop s m) n :=
-  congr_arg head (dropn_add _ _ _)
+  congr(head $(dropn_add ..))
 
 theorem get?_tail (s : WSeq α) (n) : get? (tail s) n = get? s (n + 1) :=
-  congr_arg head (dropn_tail _ _)
+  congr(head $(dropn_tail ..))
 
 @[simp]
 theorem join_nil : join nil = (nil : WSeq α) :=
@@ -435,7 +434,7 @@ theorem eq_or_mem_iff_mem {s : WSeq α} {a a' s'} :
   revert s
   apply Computation.memRecOn h <;> [skip; intro c IH] <;> intro s m <;>
     induction s using WSeq.recOn <;>
-    have := congr_arg Computation.destruct m
+    have := congr(Computation.destruct $m)
   case h1.nil | h1.think | h2.nil | h2.cons => simp at this
   case h2.think => simp at this; simp [IH this]
   case h1.cons =>
@@ -659,7 +658,7 @@ theorem tail_ofSeq (s : Seq α) : tail (ofSeq s) = ofSeq s.tail := by
   simp only [tail, destruct_ofSeq, map_pure', flatten_pure]
   induction s using Seq.recOn <;> simp only [ofSeq, Seq.tail_nil, Seq.head_nil,
     Option.map_none, Seq.tail_cons, Seq.head_cons, Option.map_some]
-  · rfl
+  rfl
 
 @[simp]
 theorem dropn_ofSeq (s : Seq α) : ∀ n, drop (ofSeq s) n = ofSeq (s.drop n)
@@ -715,7 +714,7 @@ theorem exists_of_mem_join {a : α} : ∀ {S : WSeq (WSeq α)}, a ∈ join S →
   · intro b ss o s S ej m
     induction s using WSeq.recOn <;>
       [induction S using WSeq.recOn; skip; skip] <;>
-      have := congr_arg Seq.destruct ej
+      have := congr(Seq.destruct $ej)
     case nil.nil | nil.cons | nil.think | think => simp at this
     case cons =>
       simp only [cons_append, seq_destruct_cons, Option.some.injEq, Prod.mk.injEq] at this
@@ -731,7 +730,7 @@ theorem exists_of_mem_join {a : α} : ∀ {S : WSeq (WSeq α)}, a ∈ join S →
   · intro ss IH s S ej m
     induction s using WSeq.recOn <;>
       [induction S using WSeq.recOn; skip; skip] <;>
-      have := congr_arg Seq.destruct ej
+      have := congr(Seq.destruct $ej)
     case nil.cons | nil.think | think => simp at this; simp_all
     case nil.nil | cons => simp at this
 
@@ -794,7 +793,7 @@ theorem destruct_join (S : WSeq (WSeq α)) :
   intro c1 c2 h
   exact
     match c1, c2, h with
-    | c, _, Or.inl <| rfl => by cases c.destruct <;> simp
+    | c, _, Or.inl rfl => by cases c.destruct <;> simp
     | _, _, Or.inr ⟨S, rfl, rfl⟩ => by
       induction S using WSeq.recOn
       case nil | cons => simp

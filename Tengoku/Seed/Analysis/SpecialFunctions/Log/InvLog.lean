@@ -2,13 +2,14 @@
 Copyright (c) 2025 Alastair Irving. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alastair Irving, Michael Stoll, Terence Tao
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
 public import Tengoku.Seed.Analysis.SpecialFunctions.Log.Deriv
-public import Tengoku.Seed.Analysis.SpecialFunctions.Pow.Asymptotics
+
+import Tengoku.Seed.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Multiplicative inverse and iteration of real logarithm
@@ -17,8 +18,8 @@ We prove properties of the functions `x ↦ (log x)⁻¹` and `x ↦ log (log x)
 
 ## Main results
 
-- `deriv_inv_log` gives a formula for the derivative of `x ↦ (log x)⁻¹` which holds for all values.
-- `deriv_log_log` gives a formula for the derivative of `x ↦ log (log x)` which holds for all
+* `deriv_inv_log` gives a formula for the derivative of `x ↦ (log x)⁻¹` which holds for all values.
+* `deriv_log_log` gives a formula for the derivative of `x ↦ log (log x)` which holds for all
   values.
 -/
 
@@ -80,7 +81,7 @@ theorem differentiableOn_inv_log : DifferentiableOn ℝ (fun x ↦ (log x)⁻¹)
 
 theorem inv_log_isLittleO_one : (fun x ↦ (log x)⁻¹) =o[atTop] fun _ ↦ (1 : ℝ) := by
   rw [isLittleO_one_iff]
-  convert tendsto_log_atTop.inv_tendsto_atTop; simp
+  convert tendsto_log_atTop.inv_tendsto_atTop
 
 /- ## Derivative of the iterated logarithm -/
 

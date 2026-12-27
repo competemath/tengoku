@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,11 +18,12 @@ We define the notion of K-injective cochain complex in an abelian category,
 and show that bounded below complexes of injective objects are K-injective.
 
 ## TODO (@joelriou)
+
 * Provide an API for computing `Ext`-groups using an injective resolution
 
 ## References
-* [N. Spaltenstein, *Resolutions of unbounded complexes*][spaltenstein1998]
 
+* {cite "spaltenstein1988"}[N. Spaltenstein, _Resolutions of unbounded complexes_]
 -/
 
 @[expose] public section
@@ -46,7 +47,8 @@ class IsKInjective (L : CochainComplex C ℤ) : Prop where
 
 /-- A choice of homotopy to zero for a morphism from an acyclic
 cochain complex to a K-injective cochain complex. -/
-noncomputable irreducible_def IsKInjective.homotopyZero {K L : CochainComplex C ℤ} (f : K ⟶ L)
+@[no_expose]
+noncomputable def IsKInjective.homotopyZero {K L : CochainComplex C ℤ} (f : K ⟶ L)
     (hK : K.Acyclic) [L.IsKInjective] :
     Homotopy f 0 :=
   (IsKInjective.nonempty_homotopy_zero f hK).some
@@ -59,24 +61,15 @@ lemma _root_.HomotopyEquiv.isKInjective {L₁ L₂ : CochainComplex C ℤ}
       ((e.homotopyInvHomId.symm.compLeft f).trans (.ofEq (by simp))))
         (((IsKInjective.homotopyZero (f ≫ e.inv) hK).compRight e.hom).trans (.ofEq (by simp)))⟩
 
-/--
-@isnad1 id=iskinjec.0h4v.s7.ec6a935cda66 from=seed src=0 shape=e030ae96 vocab=23d26258
--/
 lemma isKInjective_of_iso {L₁ L₂ : CochainComplex C ℤ} (e : L₁ ≅ L₂)
     [L₁.IsKInjective] :
     L₂.IsKInjective :=
   (HomotopyEquiv.ofIso e).isKInjective
 
-/--
-@isnad1 id=iff.0h4v.s7.97467c821ff7 from=seed src=0 shape=c4e3914e vocab=23d26258
--/
 lemma isKInjective_iff_of_iso {L₁ L₂ : CochainComplex C ℤ} (e : L₁ ≅ L₂) :
     L₁.IsKInjective ↔ L₂.IsKInjective :=
   ⟨fun _ ↦ isKInjective_of_iso e, fun _ ↦ isKInjective_of_iso e.symm⟩
 
-/--
-@isnad1 id=iff.0h2v.s7.ef9be628cbab from=seed src=0 shape=fc552400 vocab=5a4a6014
--/
 lemma isKInjective_iff_rightOrthogonal (L : CochainComplex C ℤ) :
     L.IsKInjective ↔
       (HomotopyCategory.subcategoryAcyclic C).rightOrthogonal
@@ -90,9 +83,6 @@ lemma isKInjective_iff_rightOrthogonal (L : CochainComplex C ℤ) :
   · rw [← HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic] at hK
     rw [hL ((HomotopyCategory.quotient _ _).map f) hK, Functor.map_zero]
 
-/--
-@isnad1 id=rightort.0h2v.s7.aeed0c6c05a7 from=seed src=0 shape=e3cffc10 vocab=5a4a6014
--/
 lemma IsKInjective.rightOrthogonal (L : CochainComplex C ℤ) [L.IsKInjective] :
     (HomotopyCategory.subcategoryAcyclic C).rightOrthogonal
         ((HomotopyCategory.quotient _ _).obj L) := by
@@ -105,17 +95,11 @@ instance (L : CochainComplex C ℤ) [hL : L.IsKInjective] (n : ℤ) :
     (((HomotopyCategory.quotient C (.up ℤ)).commShiftIso n).symm.app L)
     ((HomotopyCategory.subcategoryAcyclic C).rightOrthogonal.le_shift n _ hL)
 
-/--
-@isnad1 id=iff.0h3v.s7.95ca67b1c28f from=seed src=0 shape=42586b63 vocab=b8bdb4cf
--/
 lemma isKInjective_shift_iff (L : CochainComplex C ℤ) (n : ℤ) :
     (L⟦n⟧).IsKInjective ↔ L.IsKInjective :=
   ⟨fun _ ↦ isKInjective_of_iso (show L⟦n⟧⟦-n⟧ ≅ L from (shiftEquiv _ n).unitIso.symm.app L),
     fun _ ↦ inferInstance⟩
 
-/--
-@isnad1 id=ex.3h7v.s9.cf4af1c4f227 from=seed src=0 shape=c712f34b vocab=e3f29020
--/
 lemma isKInjective_of_injective_aux {K L : CochainComplex C ℤ}
     (f : K ⟶ L) (α : Cochain K L (-1)) (n m : ℤ) (hnm : n + 1 = m)
     (hK : K.ExactAt m) [Injective (L.X m)]
@@ -149,9 +133,6 @@ lemma isKInjective_of_injective_aux {K L : CochainComplex C ℤ}
     simp [hβ, u]
 
 open Cochain.InductionUp in
-/--
-@isnad1 id=iskinjec.0h3v.s6.8efef5a3c50a from=seed src=0 shape=9785c443 vocab=89ae5dfd
--/
 lemma isKInjective_of_injective (L : CochainComplex C ℤ) (d : ℤ)
     [L.IsStrictlyGE d] [∀ (n : ℤ), Injective (L.X n)] :
     L.IsKInjective where
@@ -169,16 +150,16 @@ lemma isKInjective_of_injective (L : CochainComplex C ℤ) (d : ℤ)
     let x₀ : X 0 := ⟨0, fun p q hpq hp ↦
       IsZero.eq_of_tgt (L.isZero_of_isStrictlyGE d _ (by lia)) _ _⟩
     let φ (n : ℕ) (α : X n) : X (n + 1) :=
-      ⟨_, (isKInjective_of_injective_aux f α.1 (n + d - 1) ((n + 1 : ℕ) + d - 1)
-        (by lia) (hK _) α.2).choose_spec⟩
-    have hφ (k : ℕ) (x : X k) : (φ k x).1.EqUpTo x.1 (d + k) := fun p q hpq hp => by
+      ⟨_, (isKInjective_of_injective_aux f α.val (n + d - 1) ((n + 1 : ℕ) + d - 1)
+        (by lia) (hK _) α.property).choose_spec⟩
+    have hφ (k : ℕ) (x : X k) : (φ k x).val.EqUpTo x.val (d + k) := fun p q hpq hp => by
       dsimp [φ]
       rw [add_eq_left, Cochain.single_v_eq_zero _ _ _ _ _ (by lia)]
     refine ⟨(Cochain.equivHomotopy f 0).symm ⟨limitSequence φ hφ x₀, ?_⟩⟩
     rw [Cochain.ofHom_zero, add_zero]
     ext n
     let k₀ := (n - d + 1).toNat
-    rw [← (sequence φ x₀ k₀).2 n n (add_zero n) (by lia),
+    rw [← (sequence φ x₀ k₀).property n n (add_zero n) (by lia),
       δ_v (-1) 0 (neg_add_cancel 1) _ n n (by lia) (n - 1) (n + 1) rfl (by lia),
       δ_v (-1) 0 (neg_add_cancel 1) _ n n (by lia) (n - 1) (n + 1) rfl (by lia),
       limitSequence_eqUpTo φ hφ x₀ k₀ n (n - 1) (by lia) (by lia),
@@ -188,16 +169,15 @@ instance (K : CochainComplex C ℕ) [∀ n, Injective (K.X n)] :
     IsKInjective (K.extend ComplexShape.embeddingUpNat) :=
   isKInjective_of_injective _ 0
 
-set_option backward.defeqAttrib.useBackward true in
 lemma IsKInjective.eq_δ_of_cocycle {K L : CochainComplex C ℤ} {n : ℤ}
     (z : Cocycle K L n) [L.IsKInjective] (hK : K.Acyclic) (m : ℤ) (hm : m + 1 = n) :
-    ∃ (α : Cochain K L m), δ m n α = z.1 := by
+    ∃ (α : Cochain K L m), δ m n α = z.val := by
   obtain ⟨φ, hφ⟩ := (Cocycle.equivHom ..).surjective (z.rightShift n 0 (zero_add n))
   rw [Cocycle.ext_iff] at hφ
   dsimp at hφ
   obtain ⟨h⟩ := IsKInjective.nonempty_homotopy_zero φ hK
   obtain ⟨f, hf⟩ := Cochain.equivHomotopy _ _ h
-  simp only [Int.reduceNeg, Cochain.ofHom_zero, add_zero] at hf
+  simp only [Cochain.ofHom_zero, add_zero] at hf
   refine ⟨n.negOnePow • Cochain.rightUnshift f m (by lia), ?_⟩
   apply (Cochain.rightShiftAddEquiv _ _ _ n 0 (by simp)).injective
   dsimp
@@ -207,9 +187,9 @@ lemma IsKInjective.eq_δ_of_cocycle {K L : CochainComplex C ℤ} {n : ℤ}
 
 lemma IsKInjective.eq_δ_of_cocycle' {K L : CochainComplex C ℤ} {n : ℤ}
     (z : Cocycle K L n) [L.IsKInjective] (hL : L.Acyclic) (m : ℤ) (hm : m + 1 = n) :
-    ∃ (α : Cochain K L m), δ m n α = z.1 := by
+    ∃ (α : Cochain K L m), δ m n α = z.val := by
   obtain ⟨β, hβ⟩ :=
     IsKInjective.eq_δ_of_cocycle (Cocycle.ofHom (𝟙 L)) hL (-1) (by simp)
-  exact ⟨z.1.comp β (by lia), by simp [δ_comp z.1 β _ _ 0 _ hm rfl (by simp), hβ]⟩
+  exact ⟨z.val.comp β (by lia), by simp [δ_comp z.val β _ _ 0 _ hm rfl (by simp), hβ]⟩
 
 end CochainComplex

@@ -2,11 +2,12 @@
 Copyright (c) 2024 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Normed.Module.PiTensorProduct.ProjectiveSeminorm
+
 import Tengoku.Seed.LinearAlgebra.Isomorphisms
 
 /-!
@@ -28,7 +29,6 @@ https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/injective
 ## TODO
 
 * Reimplement `injectiveSeminorm`.
-
 -/
 
 @[expose] public section
@@ -63,14 +63,12 @@ noncomputable def toDualContinuousMultilinearMap :
   map_smul' a x := by
     ext; simp
 
-/--
-@isnad1 id=le.0h5v.s11.8d6410d97838 from=seed src=0 shape=dccbbf57 vocab=6de88dc7
--/
 theorem toDualContinuousMultilinearMap_le_projectiveSeminorm (x : ⨂[𝕜] i, E i) :
     ‖toDualContinuousMultilinearMap F x‖ ≤ ‖x‖ := by
   simp only [toDualContinuousMultilinearMap, LinearMap.coe_mk, AddHom.coe_mk]
   apply LinearMap.mkContinuous_norm_le _ (by positivity)
 
+set_option linter.deprecated.syntax false in
 /-- The injective seminorm on `⨂[𝕜] i, Eᵢ`. Morally, it sends `x` in `⨂[𝕜] i, Eᵢ` to the
 `sup` of the operator norms of the `PiTensorProduct.toDualContinuousMultilinearMap F x`, for all
 normed vector spaces `F`. In fact, we only take in the same universe as `⨂[𝕜] i, Eᵢ`, and then
@@ -84,9 +82,6 @@ noncomputable irreducible_def injectiveSeminorm : Seminorm 𝕜 (⨂[𝕜] i, E 
   (_ : NormedSpace 𝕜 G), p = Seminorm.comp (normSeminorm 𝕜 (ContinuousMultilinearMap 𝕜 E G →L[𝕜] G))
   (toDualContinuousMultilinearMap G (𝕜 := 𝕜) (E := E))}
 
-/--
-@isnad1 id=bddabove.0h3v.s13.48b9aa2741d8 from=seed src=0 shape=56e814a5 vocab=4c6234a5
--/
 @[deprecated "no replacement" (since := "2026-06-10")]
 lemma dualSeminorms_bounded : BddAbove {p | ∃ (G : Type (max uι u𝕜 uE))
     (_ : SeminormedAddCommGroup G) (_ : NormedSpace 𝕜 G),
@@ -97,9 +92,6 @@ lemma dualSeminorms_bounded : BddAbove {p | ∃ (G : Type (max uι u𝕜 uE))
   intro p G _ _ hp x
   simpa [hp] using! toDualContinuousMultilinearMap_le_projectiveSeminorm _
 
-/--
-@isnad1 id=eq.0h4v.s14.4d4131284d30 from=seed src=0 shape=0056320b vocab=8df82cc6
--/
 @[deprecated
   "`injectiveSeminorm` is deprecated in favor of the extensionally equal `projectiveSeminorm`"
   (since := "2026-06-10")]
@@ -107,14 +99,11 @@ theorem injectiveSeminorm_apply (x : ⨂[𝕜] i, E i) :
     injectiveSeminorm x = ⨆ p : {p | ∃ (G : Type (max uι u𝕜 uE))
     (_ : SeminormedAddCommGroup G) (_ : NormedSpace 𝕜 G), p = Seminorm.comp (normSeminorm 𝕜
     (ContinuousMultilinearMap 𝕜 E G →L[𝕜] G))
-    (toDualContinuousMultilinearMap G (𝕜 := 𝕜) (E := E))}, p.1 x := by
+    (toDualContinuousMultilinearMap G (𝕜 := 𝕜) (E := E))}, p.val x := by
   simpa only [injectiveSeminorm, Set.coe_ofPred, Set.mem_ofPred_eq]
     using Seminorm.sSup_apply dualSeminorms_bounded
 
 attribute [-instance] instSeminormedAddCommGroup in
-/--
-@isnad1 id=le.0h6v.s12.7c02bd0dd3cf from=seed src=0 shape=81464bc7 vocab=2c631f32
--/
 @[deprecated
   "`injectiveSeminorm` is deprecated in favor of the extensionally equal `projectiveSeminorm`"
   (since := "2026-06-10")]
@@ -156,7 +145,7 @@ theorem norm_eval_le_injectiveSeminorm (f : ContinuousMultilinearMap 𝕜 E F) (
       LinearMap.codRestrict_apply, f', f'₀]
     | add _ _ hx hy => simp only [map_add, Submodule.coe_add, hx, hy]
   suffices h : ‖lift f'.toMultilinearMap x‖ ≤ ‖f'‖ * injectiveSeminorm x by
-    change ‖(e (lift f'.toMultilinearMap x)).1‖ ≤ _ at h
+    change ‖(e (lift f'.toMultilinearMap x)).val‖ ≤ _ at h
     rw [heq] at h
     exact h.trans (by gcongr)
   have hle : Seminorm.comp (normSeminorm 𝕜 (ContinuousMultilinearMap 𝕜 E G →L[𝕜] G))
@@ -166,14 +155,11 @@ theorem norm_eval_le_injectiveSeminorm (f : ContinuousMultilinearMap 𝕜 E F) (
     rw [Set.mem_ofPred]
     existsi G, inferInstance, inferInstance
     rfl
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left (hle x) (norm_nonneg f'))
+  grw [← hle x]
   simp only [Seminorm.comp_apply, coe_normSeminorm, ← toDualContinuousMultilinearMap_apply_apply]
   rw [mul_comm]
   exact ContinuousLinearMap.le_opNorm _ _
 
-/--
-@isnad1 id=le.0h3v.s9.eb5a42eb3bcf from=seed src=0 shape=662ee106 vocab=f7519df0
--/
 @[deprecated
   "`injectiveSeminorm` is deprecated in favor of the extensionally equal `projectiveSeminorm`"
   (since := "2026-06-10")]
@@ -194,9 +180,6 @@ theorem injectiveSeminorm_le_projectiveSeminorm :
     rw [h]; intro x; simp only [Seminorm.comp_apply, coe_normSeminorm]
     exact toDualContinuousMultilinearMap_le_projectiveSeminorm _
 
-/--
-@isnad1 id=le.0h4v.s9.d6f86292349f from=seed src=0 shape=e2748725 vocab=fbf4fee5
--/
 @[deprecated
   "`injectiveSeminorm` is deprecated in favor of the extensionally equal `projectiveSeminorm`"
   (since := "2026-06-10")]

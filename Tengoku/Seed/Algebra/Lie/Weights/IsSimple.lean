@@ -2,7 +2,7 @@
 Copyright (c) 2025 Janos Wolosz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Janos Wolosz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,6 +20,7 @@ and `LieAlgebra.IsKilling.invtSubmoduleToLieIdeal`, which constructs the ideal a
 invariant submodule.
 
 ## Main definitions
+
 * `LieIdeal.rootSet`: the set of roots whose root space is contained in a given Lie ideal.
 * `LieIdeal.rootSpan`: the submodule of `Dual K H` spanned by `LieIdeal.rootSet`.
 * `LieIdeal.toInvtRootSubmodule`: the invariant root submodule associated to an ideal.
@@ -29,6 +30,7 @@ invariant submodule.
   invariant root submodules.
 
 ## Main results
+
 * `LieAlgebra.IsKilling.restr_inf_cartan_eq_iSup_corootSubmodule`: the intersection of a Lie ideal
   and a Cartan subalgebra is the span of the coroots whose roots have root spaces in the ideal.
 * `LieAlgebra.IsKilling.isSimple_iff_isIrreducible`: a Killing Lie algebra is simple if and only
@@ -44,9 +46,6 @@ open LieAlgebra LieAlgebra.IsKilling LieModule Module
 variable {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L] [FiniteDimensional K L]
   {H : LieSubalgebra K L} [H.IsCartanSubalgebra]
 
-/--
-@isnad1 id=le.1h5v.s10.a9bccc3ac836 from=seed src=0 shape=ec362ac9 vocab=a20c95e8
--/
 lemma corootSubmodule_le (I : LieIdeal K L) {α : Weight K H L}
     (hα : rootSpace H α ≤ I.restr H) :
     corootSubmodule α ≤ I.restr H := by
@@ -59,13 +58,10 @@ lemma corootSubmodule_le (I : LieIdeal K L) {α : Weight K H L}
   exact lie_mem_left K L I y _ (hα hy)
 
 /-- The set of roots whose root space is contained in a given Lie ideal. -/
-def rootSet (I : LieIdeal K L) : Set H.root := { α | rootSpace H α.1 ≤ I.restr H }
+def rootSet (I : LieIdeal K L) : Set H.root := { α | rootSpace H α.val ≤ I.restr H }
 
-/--
-@isnad1 id=iff.0h5v.s11.ca891876a513 from=seed src=0 shape=2f5ed6cc vocab=aa5896f1
--/
 lemma mem_rootSet {I : LieIdeal K L} {α : H.root} :
-    α ∈ I.rootSet ↔ rootSpace H α.1 ≤ I.restr H := Iff.rfl
+    α ∈ I.rootSet ↔ rootSpace H α.val ≤ I.restr H := Iff.rfl
 
 variable [CharZero K] [IsKilling K L] [IsTriangularizable K H L]
 
@@ -73,9 +69,6 @@ variable [CharZero K] [IsKilling K L] [IsTriangularizable K H L]
 noncomputable def rootSpan (I : LieIdeal K L) : Submodule K (Dual K H) :=
   Submodule.span K ((rootSystem H).root '' I.rootSet)
 
-/--
-@isnad1 id=le.2h6v.s10.1c2ea589c30f from=seed src=0 shape=1522a7a4 vocab=6c0ea188
--/
 lemma rootSpace_le_of_apply_coroot_ne_zero (I : LieIdeal K L)
     {α : Weight K H L} (hα : rootSpace H α ≤ I.restr H)
     {γ : H → K} (hγ_ne : γ (coroot α) ≠ 0) :
@@ -87,9 +80,6 @@ lemma rootSpace_le_of_apply_coroot_ne_zero (I : LieIdeal K L)
       (I.corootSubmodule_le hα (coe_coroot_mem_corootSubmodule α))
   exact I.toSubmodule.smul_mem_iff hγ_ne |>.mp this
 
-/--
-@isnad1 id=iff.0h6v.s13.5df8488b2bb5 from=seed src=0 shape=42a6fa3b vocab=8cfeec89
--/
 lemma reflectionPerm_mem_rootSet_iff (I : LieIdeal K L) (α β : H.root) :
     (rootSystem H).reflectionPerm β α ∈ I.rootSet ↔ α ∈ I.rootSet := by
   let S := rootSystem H
@@ -105,38 +95,33 @@ lemma reflectionPerm_mem_rootSet_iff (I : LieIdeal K L) (α β : H.root) :
       rwa [← S.pairing_reflectionPerm γ δ γ, S.pairing_reflectionPerm_self_right, neg_ne_zero]
     exact I.rootSpace_le_of_apply_coroot_ne_zero hγ h_neg
 
-/-- The submodule spanned by roots of a Lie ideal is invariant under all root reflections.
-@isnad1 id=mem.0h4v.s13.ccb7fc3ab08d from=seed src=0 shape=028be095 vocab=fedde3fd
--/
+/-- The submodule spanned by roots of a Lie ideal is invariant under all root reflections. -/
 lemma rootSpan_mem_invtRootSubmodule (I : LieIdeal K L) :
     I.rootSpan ∈ (rootSystem H).invtRootSubmodule := by
   rw [RootPairing.mem_invtRootSubmodule_iff]
   intro β
   rw [Module.End.mem_invtSubmodule, rootSpan, Submodule.span_le]
   rintro - ⟨α, hα, rfl⟩
-  rw [SetLike.mem_coe, Submodule.mem_comap, LinearEquiv.coe_coe, ← RootPairing.root_reflectionPerm]
+  rw [SetLike.mem_coe, Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
+    ← RootPairing.root_reflectionPerm]
   exact Submodule.subset_span ⟨_, (I.reflectionPerm_mem_rootSet_iff α β).mpr hα, rfl⟩
 
-/-- The invariant root submodule corresponding to a Lie ideal.
+/--
+The invariant root submodule corresponding to a Lie ideal.
 
 Given a Lie ideal `I`, this produces an invariant root submodule by taking the span of all
-roots whose root spaces are contained in `I`. -/
+roots whose root spaces are contained in `I`.
+-/
 noncomputable def toInvtRootSubmodule (I : LieIdeal K L) :
     (rootSystem H).invtRootSubmodule :=
   ⟨I.rootSpan, I.rootSpan_mem_invtRootSubmodule⟩
 
-/--
-@isnad1 id=le.1h5v.s14.90ecf4bda3c0 from=seed src=0 shape=fdc3784b vocab=0694fcb0
--/
 @[gcongr]
 lemma toInvtRootSubmodule_mono {I J : LieIdeal K L} (h : I ≤ J) :
     I.toInvtRootSubmodule (H := H) ≤ J.toInvtRootSubmodule :=
   Submodule.span_mono (Set.image_mono
-    fun α (hα : rootSpace H α.1 ≤ I.restr H) ↦ hα.trans (show I.restr H ≤ J.restr H from h))
+    fun α (hα : rootSpace H α.val ≤ I.restr H) ↦ hα.trans (show I.restr H ≤ J.restr H from h))
 
-/--
-@isnad1 id=eq.2h6v.s11.44f4fb9efbb7 from=seed src=0 shape=f99a5826 vocab=ba7722bc
--/
 lemma root_apply_eq_zero_of_notMem_rootSet (I : LieIdeal K L)
     {h : H} (hI : (h : L) ∈ I) {β : H.root} (hβ : β ∉ I.rootSet) :
     (β : Weight K H L) h = 0 := by
@@ -148,9 +133,6 @@ lemma root_apply_eq_zero_of_notMem_rootSet (I : LieIdeal K L)
     exact lie_mem_left K L I h y hI
   rwa [I.toSubmodule.smul_mem_iff hβ] at h_smul
 
-/--
-@isnad1 id=eq.2h6v.s12.1a40892b686b from=seed src=0 shape=2dde1757 vocab=7cb1242b
--/
 lemma rootSet_apply_coroot_eq_zero_of_notMem_rootSet (I : LieIdeal K L)
     {α : H.root} (hα : α ∈ I.rootSet)
     {β : H.root} (hβ : β ∉ I.rootSet) :
@@ -165,15 +147,13 @@ lemma rootSet_apply_coroot_eq_zero_of_notMem_rootSet (I : LieIdeal K L)
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The intersection of a Lie ideal and a Cartan subalgebra is the span of the coroots whose roots
-have root spaces in the ideal.
-@isnad1 id=eq.0h4v.s12.eb9a76e4690f from=seed src=0 shape=25de787e vocab=c95351d6
--/
+have root spaces in the ideal. -/
 lemma restr_inf_cartan_eq_biSup_corootSubmodule (I : LieIdeal K L) :
-    I.restr H ⊓ H.toLieSubmodule = ⨆ α ∈ I.rootSet, corootSubmodule α.1 := by
+    I.restr H ⊓ H.toLieSubmodule = ⨆ α ∈ I.rootSet, corootSubmodule α.val := by
   refine le_antisymm ?_ (iSup₂_le fun _ hα ↦
     le_inf (I.corootSubmodule_le hα) LieSubmodule.map_incl_le)
   intro x ⟨hxI, hxH⟩
-  let f : H.root → LieIdeal K H := fun α ↦ corootSpace α.1
+  let f : H.root → LieIdeal K H := fun α ↦ corootSpace α.val
   set span_I_roots := ⨆ α ∈ I.rootSet, f α
   set span_compl_roots := ⨆ (β : H.root) (_ : β ∉ I.rootSet), f β
   have h_split : span_I_roots ⊔ span_compl_roots = ⨆ α, f α :=
@@ -182,11 +162,11 @@ lemma restr_inf_cartan_eq_biSup_corootSubmodule (I : LieIdeal K L) :
     rw [h_split, eq_top_iff, ← biSup_corootSpace_eq_top]
     exact iSup₂_le fun α hα ↦ le_iSup_of_le ⟨α, by simpa [LieSubalgebra.root] using hα⟩ le_rfl
   have hspan_I_roots_incl : LieSubmodule.map H.toLieSubmodule.incl span_I_roots =
-      ⨆ α ∈ I.rootSet, corootSubmodule α.1 := by
+      ⨆ α ∈ I.rootSet, corootSubmodule α.val := by
     change LieSubmodule.map _ (⨆ α ∈ I.rootSet, f α) = ⨆ α ∈ I.rootSet, _
     simp_rw [LieSubmodule.map_iSup]; rfl
   have hspan_compl_roots_vanish (μ : H.root) (hμ : μ ∈ I.rootSet) :
-      span_compl_roots.toSubmodule ≤ μ.1.ker := by
+      span_compl_roots.toSubmodule ≤ μ.val.ker := by
     have : span_compl_roots.toSubmodule = ⨆ β ∉ I.rootSet, (f β).toSubmodule := by
       simp_rw [span_compl_roots, LieSubmodule.iSup_toSubmodule]
     rw [this]
@@ -197,10 +177,10 @@ lemma restr_inf_cartan_eq_biSup_corootSubmodule (I : LieIdeal K L) :
   obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.mp hx_top
   have haI : (a : L) ∈ I :=
     (iSup₂_le (fun _ hα ↦ I.corootSubmodule_le hα) :
-      ⨆ α ∈ I.rootSet, corootSubmodule α.1 ≤ _)
+      ⨆ α ∈ I.rootSet, corootSubmodule α.val ≤ _)
       (hspan_I_roots_incl ▸ LieSubmodule.mem_map_of_mem ha)
   have hbI : (b : L) ∈ I := by
-    have h_sum : (a : L) + b = x := congr_arg Subtype.val hab
+    have h_sum : (a : L) + b = x := congr($(hab).val)
     have h_b_eq : (b : L) = x - a := by rw [← h_sum, add_sub_cancel_left]
     rw [h_b_eq]; exact I.toSubmodule.sub_mem hxI haI
   suffices b = 0 by
@@ -214,11 +194,8 @@ lemma restr_inf_cartan_eq_biSup_corootSubmodule (I : LieIdeal K L) :
     · exact hspan_compl_roots_vanish ⟨μ, hμ_root⟩ hμI hb
     · exact I.root_apply_eq_zero_of_notMem_rootSet hbI hμI
   · simp only [Weight.IsNonZero, not_not] at hμ
-    exact LinearMap.mem_ker.mpr (congr_fun hμ b)
+    exact LinearMap.mem_ker.mpr congr($hμ b)
 
-/--
-@isnad1 id=mem.1h5v.s12.85ae00e7d4ea from=seed src=0 shape=4b2e77bf vocab=e481a4e8
--/
 lemma mem_rootSet_of_mem_rootSpan (I : LieIdeal K L)
     {α : H.root} (hα_span : (α : Dual K H) ∈ I.rootSpan) :
     α ∈ I.rootSet := by
@@ -233,9 +210,6 @@ lemma mem_rootSet_of_mem_rootSpan (I : LieIdeal K L)
   simp only [Dual.eval_apply, Weight.toLinear_apply, root_apply_coroot hα_nz] at this
   exact absurd this two_ne_zero
 
-/--
-@isnad1 id=eq.0h4v.s12.87fd04c8e465 from=seed src=0 shape=11b754e9 vocab=9ce5d3eb
--/
 lemma restr_eq_iSup_sl2SubmoduleOfRoot (I : LieIdeal K L) :
     I.restr H =
       ⨆ (α : H.root) (_ : α ∈ I.rootSet), sl2SubmoduleOfRoot (H.isNonZero_coe_root α) := by
@@ -287,7 +261,8 @@ variable
 include hx_χ w_plus w_minus w_chi h_bracket_sum h_pos_containment h_neg_containment hαq
 
 private theorem chi_in_q_aux (h_chi_in_q : ↑χ ∈ q) :
-    ⁅x_χ, m_α⁆ ∈ ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero}, sl2SubmoduleOfRoot α.2.2 := by
+    ⁅x_χ, m_α⁆ ∈ ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero},
+      sl2SubmoduleOfRoot α.property.2 := by
   have h_h_containment : ⁅x_χ, (y : L)⁆ ∈ genWeightSpace L χ := by
     have h_zero_weight : H.toLieSubmodule.incl y ∈ genWeightSpace L (0 : H → K) := by
       apply toLieSubmodule_le_rootSpace_zero
@@ -302,7 +277,7 @@ private theorem chi_in_q_aux (h_chi_in_q : ↑χ ∈ q) :
       (Submodule.mem_sup_left (Submodule.mem_sup_left h_pos_containment))
       (Submodule.mem_sup_left (Submodule.mem_sup_right h_neg_containment)))
       (Submodule.mem_sup_right h_h_containment)
-  let I := ⨆ β : {β : Weight K H L // ↑β ∈ q ∧ β.IsNonZero}, sl2SubmoduleOfRoot β.2.2
+  let I := ⨆ β : {β : Weight K H L // ↑β ∈ q ∧ β.IsNonZero}, sl2SubmoduleOfRoot β.property.2
   have genWeightSpace_le_I (β_lin : H →ₗ[K] K) (hβ_in_q : β_lin ∈ q)
       (hβ_ne_zero : β_lin ≠ 0) : genWeightSpace L β_lin ≤ I := by
     by_cases h_trivial : genWeightSpace L β_lin = ⊥
@@ -326,7 +301,8 @@ private theorem chi_in_q_aux (h_chi_in_q : ↑χ ∈ q) :
 include hq hα₀ hy
 
 private theorem chi_not_in_q_aux (h_chi_not_in_q : ↑χ ∉ q) :
-    ⁅x_χ, m_α⁆ ∈ ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero}, sl2SubmoduleOfRoot α.2.2 := by
+    ⁅x_χ, m_α⁆ ∈ ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero},
+      sl2SubmoduleOfRoot α.property.2 := by
   let S := rootSystem H
   have exists_root_index (γ : Weight K H L) (hγ : γ.IsNonZero) : ∃ i, S.root i = ↑γ :=
     ⟨⟨γ, by simpa [LieSubalgebra.root]⟩, rfl⟩
@@ -385,13 +361,13 @@ private theorem chi_not_in_q_aux (h_chi_not_in_q : ↑χ ∉ q) :
     rwa [LieSubmodule.mem_bot] at h_in_bot
   have h_bracket_zero : ⁅x_χ, (y : L)⁆ = 0 := by
     have h_chi_coroot_zero : χ (coroot α) = 0 := by
-      have h_pairing_eq : S.pairing i j = i.1 (coroot j.1) := by
+      have h_pairing_eq : S.pairing i j = i.val (coroot j.val) := by
         rw [rootSystem_pairing_apply]
       rw [h_pairing_zero] at h_pairing_eq
       have w_eq {w₁ w₂ : Weight K H L} (h : w₁.toLinear = w₂.toLinear) : w₁ = w₂ := by
         apply Weight.ext; intro x; exact LinearMap.ext_iff.mp h x
-      have hi_val : i.1 = χ := w_eq (by rw [← hi]; rfl)
-      have hj_val : j.1 = α := w_eq (by rw [← hj]; rfl)
+      have hi_val : i.val = χ := w_eq (by rw [← hi]; rfl)
+      have hj_val : j.val = α := w_eq (by rw [← hj]; rfl)
       rw [hi_val, hj_val] at h_pairing_eq
       exact h_pairing_eq.symm
     have h_lie_eq_smul : ⁅(y : L), x_χ⁆ = χ y • x_χ := lie_eq_smul_of_mem_rootSpace hx_χ y
@@ -411,7 +387,8 @@ end
 set_option backward.isDefEq.respectTransparency.types false in
 include hq hx_χ hαq in
 private theorem invtSubmoduleToLieIdeal_aux (hm_α : m_α ∈ sl2SubmoduleOfRoot hα₀) :
-    ⁅x_χ, m_α⁆ ∈ ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero}, sl2SubmoduleOfRoot α.2.2 := by
+    ⁅x_χ, m_α⁆ ∈ ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero},
+      sl2SubmoduleOfRoot α.property.2 := by
   have hm_α_original : m_α ∈ sl2SubmoduleOfRoot hα₀ := hm_α
   rw [sl2SubmoduleOfRoot_eq_sup] at hm_α
   obtain ⟨m_αneg, hm_αneg, m_h, hm_h, hm_eq⟩ := Submodule.mem_sup.mp hm_α
@@ -428,7 +405,7 @@ private theorem invtSubmoduleToLieIdeal_aux (hm_α : m_α ∈ sl2SubmoduleOfRoot
       have hx_χ_neg : x_χ ∈ genWeightSpace L (-α.toLinear) := by
         rw [← (add_eq_zero_iff_eq_neg.mp w_plus)]
         exact hx_χ
-      obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' ⟨f, hf⟩ (by simp [ht.f_ne_zero])).mp
+      obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' ⟨f, hf⟩ (by simp [ht.f_ne_zero])).mp
         (finrank_rootSpace_eq_one (-α) (by simpa using hα₀)) ⟨x_χ, hx_χ_neg⟩
       exact ⟨0, c, 0, by simpa using hc.symm⟩
     apply LieSubalgebra.lie_mem <;> [exact hx_χ_in_sl2; exact hm_α_original]
@@ -440,14 +417,14 @@ private theorem invtSubmoduleToLieIdeal_aux (hm_α : m_α ∈ sl2SubmoduleOfRoot
       have hx_χ_pos : x_χ ∈ genWeightSpace L α.toLinear := by
         rw [← (sub_eq_zero.mp w_minus)]
         exact hx_χ
-      obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' ⟨e, he⟩ (by simp [ht.e_ne_zero])).mp
+      obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' ⟨e, he⟩ (by simp [ht.e_ne_zero])).mp
         (finrank_rootSpace_eq_one α hα₀) ⟨x_χ, hx_χ_pos⟩
       exact ⟨c, 0, 0, by simpa using hc.symm⟩
     apply LieSubalgebra.lie_mem <;> [exact hx_χ_in_sl2; exact hm_α_original]
   by_cases w_chi : χ.toLinear = 0
   · have hx_χ_in_H : x_χ ∈ H.toLieSubmodule := by
       rw [← rootSpace_zero_eq K L H]
-      convert! hx_χ; ext h; simp only [Pi.zero_apply]
+      convert hx_χ; ext h; simp only [Pi.zero_apply]
       have h_apply : (χ.toLinear : H → K) h = 0 := by rw [w_chi, LinearMap.zero_apply]
       exact h_apply.symm
     apply LieSubmodule.mem_iSup_of_mem ⟨α, hαq, hα₀⟩
@@ -466,14 +443,16 @@ private theorem invtSubmoduleToLieIdeal_aux (hm_α : m_α ∈ sl2SubmoduleOfRoot
 
 end aux
 
-/-- Constructs a Lie ideal from an invariant submodule of the dual space of a Cartan subalgebra.
+/--
+Constructs a Lie ideal from an invariant submodule of the dual space of a Cartan subalgebra.
 
 Given a submodule `q` of the dual space `Dual K H` that is invariant under all root reflections,
 this produces a Lie ideal by taking the sum of all `sl₂` subalgebras corresponding to roots
-whose linear forms lie in `q`. -/
+whose linear forms lie in `q`.
+-/
 noncomputable def invtSubmoduleToLieIdeal (q : Submodule K (Dual K H))
     (hq : ∀ i, q ∈ End.invtSubmodule ((rootSystem H).reflection i)) : LieIdeal K L where
-  __ := ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero}, sl2SubmoduleOfRoot α.2.2
+  __ := ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero}, sl2SubmoduleOfRoot α.property.2
   lie_mem := by
     intro x m hm
     have hx : x ∈ ⨆ χ : Weight K H L, genWeightSpace L χ := by
@@ -481,7 +460,8 @@ noncomputable def invtSubmoduleToLieIdeal (q : Submodule K (Dual K H))
     induction hx using LieSubmodule.iSup_induction' with
     | mem χ x_χ hx_χ =>
       induction hm using LieSubmodule.iSup_induction' with
-      | mem α m_α hm_α => exact invtSubmoduleToLieIdeal_aux q hq χ x_χ m_α hx_χ α.1 α.2.1 α.2.2 hm_α
+      | mem α m_α hm_α =>
+        exact invtSubmoduleToLieIdeal_aux q hq χ x_χ m_α hx_χ α.val α.property.1 α.property.2 hm_α
       | zero =>
         simp only [Submodule.carrier_eq_coe, lie_zero, SetLike.mem_coe, zero_mem]
       | add m₁ m₂ _ _ ih₁ ih₂ =>
@@ -493,28 +473,19 @@ noncomputable def invtSubmoduleToLieIdeal (q : Submodule K (Dual K H))
       simp only [add_lie, Submodule.carrier_eq_coe, SetLike.mem_coe] at ih₁ ih₂ ⊢
       exact add_mem ih₁ ih₂
 
-/--
-@isnad1 id=eq.1h4v.s14.2cb6b1c0201f from=seed src=0 shape=2f559fc3 vocab=cff06cde
--/
 @[simp] lemma coe_invtSubmoduleToLieIdeal_eq_iSup (q : Submodule K (Dual K H))
     (hq : ∀ i, q ∈ End.invtSubmodule ((rootSystem H).reflection i).toLinearMap) :
     (invtSubmoduleToLieIdeal q hq).toSubmodule =
-      ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero}, sl2SubmoduleOfRoot α.2.2 :=
+      ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero}, sl2SubmoduleOfRoot α.property.2 :=
   rfl
 
-/--
-@isnad1 id=eq.1h4v.s14.3e8ed728c6c2 from=seed src=0 shape=350a4c54 vocab=9b23d23d
--/
 @[simp] lemma restr_invtSubmoduleToLieIdeal_eq_iSup (q : Submodule K (Dual K H))
     (hq : ∀ i, q ∈ End.invtSubmodule ((rootSystem H).reflection i).toLinearMap) :
     (invtSubmoduleToLieIdeal q hq).restr H =
-      ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero}, sl2SubmoduleOfRoot α.2.2 := by
+      ⨆ α : {α : Weight K H L // ↑α ∈ q ∧ α.IsNonZero}, sl2SubmoduleOfRoot α.property.2 := by
   rw [← LieSubmodule.toSubmodule_inj, LieSubmodule.restr_toSubmodule,
     coe_invtSubmoduleToLieIdeal_eq_iSup, LieSubmodule.iSup_toSubmodule]
 
-/--
-@isnad1 id=iff.1h5v.s14.8ce24133fa6e from=seed src=0 shape=83eadbb2 vocab=51877680
--/
 lemma mem_rootSet_invtSubmoduleToLieIdeal (q : Submodule K (Dual K H))
     (hq : ∀ i, q ∈ End.invtSubmodule ((rootSystem H).reflection i).toLinearMap) {α : H.root} :
     α ∈ (invtSubmoduleToLieIdeal q hq).rootSet ↔ (rootSystem H).root α ∈ q := by
@@ -540,13 +511,10 @@ lemma mem_rootSet_invtSubmoduleToLieIdeal (q : Submodule K (Dual K H))
     calc rootSpace H (α : Weight K H L)
         ≤ sl2SubmoduleOfRoot (H.isNonZero_coe_root α) := by
           rw [sl2SubmoduleOfRoot_eq_sup]; exact le_sup_of_le_left le_sup_left
-      _ ≤ ⨆ x : {β : Weight K H L // ↑β ∈ q ∧ β.IsNonZero}, sl2SubmoduleOfRoot x.2.2 :=
+      _ ≤ ⨆ x : {β : Weight K H L // ↑β ∈ q ∧ β.IsNonZero}, sl2SubmoduleOfRoot x.property.2 :=
           le_iSup_of_le ⟨↑α, hα, H.isNonZero_coe_root α⟩ le_rfl
       _ = J.restr H := (restr_invtSubmoduleToLieIdeal_eq_iSup q hq).symm
 
-/--
-@isnad1 id=le.3h5v.s15.e9a7d25f7e23 from=seed src=0 shape=f10f41a8 vocab=f5f95ab4
--/
 @[gcongr]
 lemma invtSubmoduleToLieIdeal_mono {q₁ q₂ : Submodule K (Dual K H)}
     (hq₁ : ∀ i, q₁ ∈ End.invtSubmodule ((rootSystem H).reflection i).toLinearMap)
@@ -556,9 +524,6 @@ lemma invtSubmoduleToLieIdeal_mono {q₁ q₂ : Submodule K (Dual K H)}
   change (invtSubmoduleToLieIdeal q₁ hq₁).restr H ≤ (invtSubmoduleToLieIdeal q₂ hq₂).restr H
   exact iSup_le fun ⟨α, hα_mem, hα_nz⟩ ↦ le_iSup_of_le ⟨α, h hα_mem, hα_nz⟩ le_rfl
 
-/--
-@isnad1 id=eq.0h5v.s13.1ab68b14cee8 from=seed src=0 shape=1430fdd8 vocab=422fb144
--/
 lemma lieIdealOrderIso_left_inv (I : LieIdeal K L)
     (hI : ∀ α, I.rootSpan ∈ End.invtSubmodule ((rootSystem H).reflection α).toLinearMap :=
       (rootSystem H).mem_invtRootSubmodule_iff.mp I.rootSpan_mem_invtRootSubmodule) :
@@ -576,13 +541,10 @@ lemma lieIdealOrderIso_left_inv (I : LieIdeal K L)
   rw [← LieSubmodule.toSubmodule_inj, ← LieSubmodule.restr_toSubmodule J H,
     ← LieSubmodule.restr_toSubmodule I H, h_restr]
 
-/--
-@isnad1 id=eq.0h5v.s16.ed8375a3980d from=seed src=0 shape=2725fa54 vocab=4cd8001a
--/
 lemma lieIdealOrderIso_right_inv (q : (rootSystem H).invtRootSubmodule)
     (hq : ∀ α, ↑q ∈ End.invtSubmodule ((rootSystem H).reflection α).toLinearMap :=
       (rootSystem H).mem_invtRootSubmodule_iff.mp q.property) :
-    (invtSubmoduleToLieIdeal q.1 hq).toInvtRootSubmodule = q := by
+    (invtSubmoduleToLieIdeal q.val hq).toInvtRootSubmodule = q := by
   simp only [Subtype.ext_iff, LieIdeal.toInvtRootSubmodule, LieIdeal.rootSpan, LieIdeal.rootSet]
   conv_rhs => rw [RootPairing.invtRootSubmodule.eq_span_root q]
   congr 2; ext α
@@ -593,7 +555,7 @@ variable (H) in
 noncomputable def lieIdealOrderIso :
     LieIdeal K L ≃o (rootSystem H).invtRootSubmodule where
   toFun := LieIdeal.toInvtRootSubmodule
-  invFun q := invtSubmoduleToLieIdeal q.1 ((rootSystem H).mem_invtRootSubmodule_iff.mp q.2)
+  invFun q := invtSubmoduleToLieIdeal q.val ((rootSystem H).mem_invtRootSubmodule_iff.mp q.property)
   left_inv := lieIdealOrderIso_left_inv
   right_inv := lieIdealOrderIso_right_inv
   map_rel_iff' {I J} := by
@@ -601,9 +563,7 @@ noncomputable def lieIdealOrderIso :
     rw [← lieIdealOrderIso_left_inv (H := H) I, ← lieIdealOrderIso_left_inv (H := H) J]
     exact invtSubmoduleToLieIdeal_mono _ _ h
 
-/-- A Killing Lie algebra is simple if and only if its root system is irreducible.
-@isnad1 id=iff.0h3v.s10.f6910bb66e04 from=seed src=0 shape=5d958749 vocab=0b78de0e
--/
+/-- A Killing Lie algebra is simple if and only if its root system is irreducible. -/
 theorem isSimple_iff_isIrreducible : (rootSystem H).IsIrreducible ↔ IsSimple K L := by
   nontriviality L
   have hL : ¬ IsLieAbelian L :=
@@ -621,9 +581,6 @@ variable {K L : Type*} [Field K] [CharZero K]
   [LieRing L] [LieAlgebra K L] [FiniteDimensional K L]
   {H : LieSubalgebra K L} [H.IsCartanSubalgebra] [IsTriangularizable K H L]
 
-/--
-@isnad1 id=isirredu.0h3v.s10.c95295d29d89 from=seed src=0 shape=58f1982d vocab=85d5ce1b
--/
 instance instIsIrreducibleRootSystem_of_isSimple [IsSimple K L] :
     (IsKilling.rootSystem H).IsIrreducible :=
   LieAlgebra.IsKilling.isSimple_iff_isIrreducible.mpr ‹_›

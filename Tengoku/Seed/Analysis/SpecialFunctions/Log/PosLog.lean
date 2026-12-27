@@ -2,11 +2,10 @@
 Copyright (c) 2025 Stefan Kebekus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stefan Kebekus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.SpecialFunctions.Log.Basic
 public import Tengoku.Seed.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -16,13 +15,15 @@ This file defines the function `Real.posLog = r ↦ max 0 (log r)` and introduce
 `log⁺`. For a finite length-`n` sequence `f i` of reals, it establishes the following standard
 estimates.
 
-- `theorem posLog_prod : log⁺ (∏ i, f i) ≤ ∑ i, log⁺ (f i)`
+* `theorem posLog_prod : log⁺ (∏ i, f i) ≤ ∑ i, log⁺ (f i)`
 
-- `theorem posLog_sum : log⁺ (∑ i, f i) ≤ log n + ∑ i, log⁺ (f i)`
+* `theorem posLog_sum : log⁺ (∑ i, f i) ≤ log n + ∑ i, log⁺ (f i)`
 
 See `Mathlib/Analysis/SpecialFunctions/Integrals/PosLogEqCircleAverage.lean` for the presentation of
 `log⁺` as a Circle Average.
 -/
+
+open scoped Finset
 
 @[expose] public section
 
@@ -77,7 +78,7 @@ theorem posLog_nonneg : 0 ≤ log⁺ x := by simp [posLog]
 /-- The function `log⁺` is even. -/
 @[simp] theorem posLog_abs (x : ℝ) : log⁺ |x| = log⁺ x := by simp [posLog]
 
-/-- The function `log⁺` is zero in the interval [-1,1]. -/
+/-- The function `log⁺` is zero in the interval `[-1,1]`. -/
 theorem posLog_eq_zero_iff (x : ℝ) : log⁺ x = 0 ↔ |x| ≤ 1 := by
   rw [← posLog_abs, ← log_nonpos_iff (abs_nonneg x)]
   simp [posLog]
@@ -88,12 +89,12 @@ theorem posLog_eq_log (hx : 1 ≤ |x|) : log⁺ x = log x := by
   rw [← log_abs]
   apply log_nonneg hx
 
-/-- The function `log⁺` is monotone on the interval [-1,∞). -/
+/-- The function `log⁺` is monotone on the interval `[-1,∞)`. -/
 theorem monotoneOn_posLog : MonotoneOn log⁺ (Set.Ici (-1)) := by
   intro x hx y _ hxy
   grind [posLog_eq_zero_iff, posLog_nonneg, posLog_eq_log, log_le_log]
 
-/-- The function `log⁺` is antitone on the interval (-∞,1]. -/
+/-- The function `log⁺` is antitone on the interval `(-∞,1]`. -/
 theorem antitoneOn_posLog : AntitoneOn log⁺ (Set.Iic 1) := by
   intro x hx y hy hxy
   rw [← posLog_neg x, ← posLog_neg y]
@@ -124,7 +125,7 @@ lemma posLog_le_posLog (hx : -1 ≤ x) (hxy : x ≤ y) : log⁺ x ≤ log⁺ y :
   by_cases hx : |x| ≤ 1
   · simp_all [pow_le_one₀, (posLog_eq_zero_iff _).2]
   rw [not_le] at hx
-  have : 1 ≤ |x ^ n| := by simp_all [one_le_pow₀, hx.le]
+  have : 1 ≤ |x ^ n| := by simp [one_le_pow₀, hx.le]
   simp [posLog_eq_log this, posLog_eq_log hx.le]
 
 /-- The function `log⁺` commutes with real powers with nonnegative base and exponent. -/
@@ -219,7 +220,7 @@ theorem posLog_prod {α : Type*} (s : Finset α) (f : α → ℝ) :
 /-- Estimate for `log⁺` of a sum. See `Real.posLog_add` for a variant involving
 just two summands. -/
 theorem posLog_sum {α : Type*} (s : Finset α) (f : α → ℝ) :
-    log⁺ (∑ t ∈ s, f t) ≤ log (s.card) + ∑ t ∈ s, log⁺ (f t) := by
+    log⁺ (∑ t ∈ s, f t) ≤ log #s + ∑ t ∈ s, log⁺ (f t) := by
   -- Trivial case: empty sum
   by_cases! hs : s = ∅
   · simp [hs, posLog]
@@ -235,10 +236,10 @@ theorem posLog_sum {α : Type*} (s : Finset α) (f : α → ℝ) :
   _ ≤ log⁺ (∑ t ∈ s, |f t_max|) := by
     apply posLog_le_posLog (neg_one_lt_zero.le.trans (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _))
     apply Finset.sum_le_sum (fun i ih ↦ ht_max.2 i ih)
-  _ = log⁺ (s.card * |f t_max|) := by
+  _ = log⁺ (#s * |f t_max|) := by
     simp [Finset.sum_const]
-  _ ≤ log s.card + log⁺ |f t_max| := posLog_nat_mul
-  _ ≤ log s.card + ∑ t ∈ s, log⁺ (f t) := by
+  _ ≤ log #s + log⁺ |f t_max| := posLog_nat_mul
+  _ ≤ log #s + ∑ t ∈ s, log⁺ (f t) := by
     gcongr
     rw [posLog_abs]
     apply Finset.single_le_sum (fun _ _ ↦ posLog_nonneg) ht_max.1
@@ -249,7 +250,7 @@ groups, using monotonicity of `log⁺` and the triangle inequality.
 -/
 lemma posLog_norm_sum_le {E : Type*} [SeminormedAddCommGroup E] {α : Type*} (s : Finset α)
     (f : α → E) :
-    log⁺ ‖∑ t ∈ s, f t‖ ≤ log s.card + ∑ t ∈ s, log⁺ ‖f t‖ := by
+    log⁺ ‖∑ t ∈ s, f t‖ ≤ log #s + ∑ t ∈ s, log⁺ ‖f t‖ := by
   grw [norm_sum_le, posLog_sum]
   exact neg_one_lt_zero.le.trans (norm_nonneg _)
 
@@ -257,7 +258,7 @@ lemma posLog_norm_sum_le {E : Type*} [SeminormedAddCommGroup E] {α : Type*} (s 
 Estimate for `log⁺` of a sum. See `Real.posLog_sum` for a variant involving multiple summands.
 -/
 theorem posLog_add : log⁺ (x + y) ≤ log 2 + log⁺ x + log⁺ y := by
-  convert! posLog_sum Finset.univ ![x, y] using 1 <;> simp [add_assoc]
+  convert posLog_sum Finset.univ ![x, y] using 1 <;> simp [add_assoc]
 
 /--
 Variant of `posLog_add` for norms of elements in normed additive commutative groups, using
@@ -267,5 +268,16 @@ lemma posLog_norm_add_le {E : Type*} [SeminormedAddCommGroup E] (a b : E) :
     log⁺ ‖a + b‖ ≤ log⁺ ‖a‖ + log⁺ ‖b‖ + log 2 := by
   grw [norm_add_le, posLog_add, add_rotate]
   exact neg_one_lt_zero.le.trans (norm_nonneg _)
+
+/--
+Multiplying the argument of `log⁺` by a nonzero factor `x` changes its value by at most
+`log⁺ x + log⁺ x⁻¹`, which equals `|log x|` by `Real.abs_log_eq_posLog_add_posLog_inv`.
+-/
+theorem abs_posLog_mul_sub_posLog_le_posLog_add_posLog {x y : ℝ} (hx : x ≠ 0) :
+    |log⁺ (x * y) - log⁺ y| ≤ log⁺ x + log⁺ x⁻¹ := by
+  rw [abs_le]
+  constructor
+  · grind [posLog_mul (x := x⁻¹) (y := x * y), posLog_nonneg]
+  · grind [posLog_mul, posLog_nonneg]
 
 end Real

@@ -2,15 +2,17 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz, Dagur Asgeirsson, Filippo A. E. Nuccio, Riccardo Brasca
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.Category.TopCat.Basic
-public import Tengoku.Seed.CategoryTheory.Functor.EpiMono
-public import Tengoku.Seed.CategoryTheory.Functor.ReflectsIso.Basic
-/-!
 
+import Tengoku.Seed.CategoryTheory.Functor.EpiMono
+
+set_option doc.verso.module false
+
+/-!
 # Categories of Compact Hausdorff Spaces
 
 We construct the category of compact Hausdorff spaces satisfying an additional property `P`.
@@ -103,9 +105,9 @@ variable (X : Type u) [TopologicalSpace X] [CompactSpace X] [T2Space X]
 
 /-- This wraps the predicate `P : TopCat → Prop` in a typeclass. -/
 class HasProp : Prop where
-  hasProp : P (TopCat.of X)
+  hasProp : P ↧X
 
-instance (X : CompHausLike P) : HasProp P X := ⟨X.4⟩
+instance (X : CompHausLike P) : HasProp P X := ⟨X.prop⟩
 
 variable [HasProp P X]
 
@@ -113,10 +115,15 @@ variable [HasProp P X]
 taking a type, and bundling the compact Hausdorff topology
 found by typeclass inference. -/
 abbrev of : CompHausLike P where
-  toTop := TopCat.of X
+  toTop := ↧X
   is_compact := ‹_›
   is_hausdorff := ‹_›
   prop := HasProp.hasProp
+
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `CompHausLike.of R X` as `↧X`. -/
+@[app_delab CompHausLike.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
 
 theorem coe_of : (CompHausLike.of P X : Type _) = X := rfl
 
@@ -154,7 +161,7 @@ def toCompHausLike {P P' : TopCat → Prop} (h : ∀ (X : CompHausLike P), P X.t
     CompHausLike P ⥤ CompHausLike P' where
   obj X :=
     haveI : HasProp P' X := ⟨(h _ X.prop)⟩
-    CompHausLike.of _ X
+    ↧X
   map {X Y} f := ConcreteCategory.ofHom f.hom.hom
 
 section
@@ -214,7 +221,7 @@ theorem mono_iff_injective {X Y : CompHausLike.{u} P} (f : X ⟶ Y) :
     let g₁ : X ⟶ X := ofHom _ ⟨fun _ => x₁, continuous_const⟩
     let g₂ : X ⟶ X := ofHom _ ⟨fun _ => x₂, continuous_const⟩
     have : g₁ ≫ f = g₂ ≫ f := by ext; exact h
-    exact CategoryTheory.congr_fun ((cancel_mono _).mp this) x₁
+    congrm $((cancel_mono _).mp this) x₁
   · rw [← CategoryTheory.ofHom_mono_iff_injective]
     apply (forget (CompHausLike P)).mono_of_mono_map
 

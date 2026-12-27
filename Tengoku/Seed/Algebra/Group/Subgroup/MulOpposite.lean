@@ -2,26 +2,32 @@
 Copyright (c) 2022 Alex Kontorovich. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alex Kontorovich, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Subgroup.Defs
 public import Tengoku.Seed.Algebra.Group.Submonoid.MulOpposite
 
+import Tengoku.Seed.Algebra.Group.Equiv.Opposite
+
 /-!
 # Mul-opposite subgroups
 
 ## Tags
-subgroup, subgroups
 
+subgroup, subgroups
 -/
 
 @[expose] public section
 
-variable {G : Type*} [Group G]
+variable {G : Type*}
 
 namespace Subgroup
+
+section Group
+
+variable [Group G]
 
 /-- Pull a subgroup back to an opposite subgroup along `MulOpposite.unop` -/
 @[to_additive (attr := simps)
@@ -124,5 +130,34 @@ theorem op_normalizer (H : Subgroup G) : (normalizer H : Subgroup G).op = normal
 theorem unop_normalizer (H : Subgroup Gᵐᵒᵖ) :
     (normalizer H).unop = normalizer (H.unop : Set G) := by
   rw [← op_inj, op_unop, op_normalizer, op_unop]
+
+/-- Bijection between a subgroup `S` and `MulOpposite` of its opposite. -/
+@[to_additive (attr := simps!) addEquivOpAop
+  /-- Bijection between an additive subgroup and `AddOpposite` of its opposite. -/]
+def mulEquivOpMop (S : Subgroup G) : S ≃* (S.op)ᵐᵒᵖ where
+  toEquiv := S.equivOp.trans (MulOpposite.opEquiv : S.op ≃ (S.op)ᵐᵒᵖ)
+  map_mul' _ _ := rfl
+
+/-- Bijection between `MulOpposite` of a subgroup `S` and its opposite. -/
+@[to_additive (attr := simps!) aopAddEquivOp
+  /-- Bijection between `AddOpposite` of an additive subgroup and its opposite. -/]
+def mopMulEquivOp (S : Subgroup G) : Sᵐᵒᵖ ≃* S.op where
+  toEquiv := (MulOpposite.opEquiv : S ≃ Sᵐᵒᵖ).symm.trans S.equivOp
+  map_mul' _ _ := rfl
+
+end Group
+
+section CommGroup
+
+variable [CommGroup G]
+
+/-- Bijection between a subgroup `S` and its opposite as a monoid equivalence. -/
+@[to_additive (attr := simps!)
+  /-- Bijection between an additive subgroup and its opposite as an additive equivalence. -/]
+def mulEquivOp (S : Subgroup G) : S ≃* S.op where
+  toEquiv := S.equivOp
+  map_mul' x y := by ext; simp [MulOpposite.op_mul, mul_comm]
+
+end CommGroup
 
 end Subgroup

@@ -2,7 +2,7 @@
 Copyright (c) 2026 Maksym Radziwill. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Maksym Radziwill
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
@@ -21,7 +21,7 @@ open ball `|z| < R` such that `Re(f z) < M` for all `|z| < R`, we have
 * `Complex.borelCaratheodory_zero`: The theorem under the assumption `f 0 = 0`
 * `Complex.borelCaratheodory`: The general version of the theorem
 
-## Implementation Notes
+## Implementation notes
 
 The proof applies the Schwarz lemma to the transformed function `w z := f z / (2 * M - f z)`,
 which maps the ball `|z| < R` into the unit disk provided that `(f z).re ≤ M` for all `|z| < R`.
@@ -44,7 +44,7 @@ section SchwarzTransform
 Schwarz transform used in the proof of the Borel-Carathéodory theorem. -/
 lemma eq_mul_div_one_add_of_eq_div_sub (_ : M ≠ 0) (_ : 2 * M - z ≠ 0)
     (h : w = z / (2 * M - z)) : z = 2 * M * w / (1 + w) := by
-  rw [h]; field_simp; ring_nf; rw [mul_inv_cancel_right₀]; norm_cast
+  rw [h]; field_simp; ring
 
 /-- Norm inequality for the inverse Schwarz transform: if `‖w‖ < 1`, then
 `‖2M * w / (1 + w)‖ ≤ 2M * ‖w‖ / (1 - ‖w‖)`. -/
@@ -83,9 +83,7 @@ section BorelCaratheodory
 /-- **Borel-Carathéodory theorem** for functions vanishing at the origin.
 
 If `f` is analytic on the open ball `‖z‖ < R`, satisfies `(f z).re ≤ M` for all such `z`,
-and `f 0 = 0`, then `‖f z‖ ≤ 2 * M * ‖z‖ / (R - ‖z‖)` for all `‖z‖ < R`.
-@isnad1 id=le.6h4v.s7.25eba757dcd6 from=seed src=0 shape=d0ac9d15 vocab=89660ca3
--/
+and `f 0 = 0`, then `‖f z‖ ≤ 2 * M * ‖z‖ / (R - ‖z‖)` for all `‖z‖ < R`. -/
 public theorem borelCaratheodory_zero (hM : 0 < M) (hf : DifferentiableOn ℂ f (ball 0 R))
     (hf₁ : Set.MapsTo f (ball 0 R) {z | z.re ≤ M}) (hR : 0 < R) (hz : z ∈ ball 0 R)
     (hf₂ : f 0 = 0) : ‖f z‖ ≤ 2 * M * ‖z‖ / (R - ‖z‖) := by
@@ -108,9 +106,7 @@ public theorem borelCaratheodory_zero (hM : 0 < M) (hf : DifferentiableOn ℂ f 
 /-- **Borel-Carathéodory theorem**.
 
 If `f` is analytic on the open ball `‖z‖ < R` and satisfies `(f z).re ≤ M` for all such `z`,
-then `‖f z‖ ≤ 2 * M * ‖z‖ / (R - ‖z‖) + ‖f 0‖ * (R + ‖z‖) / (R - ‖z‖)` for all `‖z‖ < R`.
-@isnad1 id=le.5h4v.s8.ec8b4bb022b8 from=seed src=0 shape=7f8823f6 vocab=2e99e072
--/
+then `‖f z‖ ≤ 2 * M * ‖z‖ / (R - ‖z‖) + ‖f 0‖ * (R + ‖z‖) / (R - ‖z‖)` for all `‖z‖ < R`. -/
 public theorem borelCaratheodory (hM : 0 < M) (hf : DifferentiableOn ℂ f (ball 0 R))
     (hf₁ : Set.MapsTo f (ball 0 R) {z | z.re ≤ M}) (hR : 0 < R) (hz : z ∈ ball 0 R) :
     ‖f z‖ ≤ 2 * M * ‖z‖ / (R - ‖z‖) + ‖f 0‖ * (R + ‖z‖) / (R - ‖z‖) := by

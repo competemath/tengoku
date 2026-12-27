@@ -2,12 +2,12 @@
 Copyright (c) 2020 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers, Chu Zheng
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.AffineSpace.Simplex.Basic
 public import Tengoku.Seed.LinearAlgebra.AffineSpace.Centroid
+public import Tengoku.Seed.LinearAlgebra.AffineSpace.Simplex.Basic
 
 /-!
 # Centroid of a simplex in affine space
@@ -27,19 +27,15 @@ of the simplex.
 ## Main definitions
 
 * `centroid` is the centroid of a simplex, defined via `Finset.univ.centroid` on its vertices.
-
 * `faceOppositeCentroid` is the centroid of the facet obtained by removing one vertex from the
   simplex.
-
 * `median` is the line connecting a vertex to the corresponding faceOppositeCentroid.
-
 * `medial` is the simplex formed by all `faceOppositeCentroid`.
 
 ## References
 
-* https://en.wikipedia.org/wiki/Median_(geometry)
-* https://en.wikipedia.org/wiki/Commandino%27s_theorem
-
+* {url}`https://en.wikipedia.org/wiki/Median_(geometry)`
+* {url}`https://en.wikipedia.org/wiki/Commandino%27s_theorem`
 -/
 
 @[expose] public section
@@ -97,6 +93,10 @@ theorem centroid_vsub_eq {n : ℕ} [CharZero k] (s : Simplex k P n) (p : P) :
   rw [centroid_vsub_const _ _ (by simp), centroid_def, affineCombination_eq_linear_combination
     (hw := sum_centroidWeights_eq_one_of_nonempty _ _ (by simp))]
   simp [smul_sum]
+
+theorem vsub_centroid_eq {n : ℕ} [CharZero k] (s : Simplex k P n) (p : P) :
+    p -ᵥ s.centroid = (n + 1 : k)⁻¹ • ∑ x, (p -ᵥ s.points x) := by
+  simpa [← smul_neg, ← sum_neg_distrib] using congr(-$(s.centroid_vsub_eq p))
 
 theorem centroid_eq_smul_sum_vsub_vadd [CharZero k] (s : Simplex k P n) (i : Fin (n + 1)) :
     s.centroid = (n + 1 : k)⁻¹ • ∑ x, (s.points x -ᵥ s.points i) +ᵥ s.points i := by
@@ -339,7 +339,7 @@ theorem point_vsub_faceOppositeCentroid_eq_smul_vsub [CharZero k] (s : Simplex k
   rw [← neg_vsub_eq_vsub_rev, faceOppositeCentroid_vsub_point_eq_smul_vsub, ← neg_smul,
     ← neg_smul_neg, neg_vsub_eq_vsub_rev, neg_neg]
 
-/-- *Commandino's theorem* : For n-simplex, the vector from a vertex to the `centroid`
+/-- _Commandino's theorem_ : For n-simplex, the vector from a vertex to the `centroid`
 equals `n` times the vector from the `centroid` to the corresponding `faceOppositeCentroid`. -/
 theorem point_vsub_centroid_eq_smul_vsub [CharZero k] (s : Simplex k P n) (i : Fin (n + 1)) :
     s.points i -ᵥ s.centroid = (n : k) • (s.centroid -ᵥ s.faceOppositeCentroid i) := by
@@ -516,7 +516,7 @@ theorem eq_centroid_of_forall_mem_median [CharZero k] (s : Simplex k P n) {hn : 
       fun x => ⟨x.val, h x⟩
     have f_inj : Function.Injective f := by intro x y hxy; grind
     have h2 := h1.comp f f_inj
-    convert! h2 using 1
+    convert h2 using 1
     grind only [mem_compl, Finset.notMem_singleton]
   have he : ∃ i j : s', i ≠ j := by
     simp only [ne_eq, Subtype.exists, Subtype.mk.injEq, exists_prop]

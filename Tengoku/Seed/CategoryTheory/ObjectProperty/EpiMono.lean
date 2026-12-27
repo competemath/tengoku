@@ -2,12 +2,13 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.ClosedUnderIsomorphisms
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.ShortExact
+
+import Tengoku.Seed.CategoryTheory.ObjectProperty.Opposite
 
 /-!
 # Properties of objects that are closed under subobjects and quotients
@@ -16,6 +17,8 @@ Given a category `C` and `P : ObjectProperty C`, we define type classes
 `P.IsClosedUnderSubobjects` and `P.IsClosedUnderQuotients` expressing
 that `P` is closed under subobjects (resp. quotients).
 
+We also relate these two classes to their analogues in the opposite category:
+`P.op` is closed under quotients iff `P` is closed under subobjects, and dually.
 -/
 
 public section
@@ -56,6 +59,13 @@ instance (F : D ⥤ C) [F.PreservesMonomorphisms] :
     (P.inverseImage F).IsClosedUnderSubobjects where
   prop_of_mono f _ h := P.prop_of_mono (F.map f) h
 
+instance {ι : Type*} (P : ι → ObjectProperty C) [∀ i, (P i).IsClosedUnderSubobjects] :
+    (⨆ i, P i).IsClosedUnderSubobjects where
+  prop_of_mono f _ h := by
+    simp only [prop_iSup_iff] at h ⊢
+    obtain ⟨i, hi⟩ := h
+    exact ⟨i, (P i).prop_of_mono f hi⟩
+
 end
 
 section
@@ -82,6 +92,13 @@ instance (F : D ⥤ C) [F.PreservesEpimorphisms] :
     (P.inverseImage F).IsClosedUnderQuotients where
   prop_of_epi f _ h := P.prop_of_epi (F.map f) h
 
+instance {ι : Type*} (P : ι → ObjectProperty C) [∀ i, (P i).IsClosedUnderQuotients] :
+    (⨆ i, P i).IsClosedUnderQuotients where
+  prop_of_epi f _ h := by
+    simp only [prop_iSup_iff] at h ⊢
+    obtain ⟨i, hi⟩ := h
+    exact ⟨i, (P i).prop_of_epi f hi⟩
+
 end
 
 instance : (⊤ : ObjectProperty C).IsClosedUnderSubobjects where
@@ -95,6 +112,50 @@ instance [HasZeroMorphisms C] : IsClosedUnderSubobjects (IsZero (C := C)) where
 
 instance [HasZeroMorphisms C] : IsClosedUnderQuotients (IsZero (C := C)) where
   prop_of_epi f _ hX := IsZero.of_epi f hX
+
+section Opposite
+
+/-- A property of objects `P.op` is closed under quotients iff `P` is closed under
+subobjects, since epimorphisms in `Cᵒᵖ` correspond to monomorphisms in `C`. -/
+lemma isClosedUnderQuotients_op_iff :
+    P.op.IsClosedUnderQuotients ↔ P.IsClosedUnderSubobjects :=
+  ⟨fun h ↦ ⟨fun i _ hY ↦ h.prop_of_epi i.op hY⟩,
+    fun h ↦ ⟨fun f _ hA ↦ h.prop_of_mono f.unop hA⟩⟩
+
+/-- A property of objects `P.op` is closed under subobjects iff `P` is closed under
+quotients, since monomorphisms in `Cᵒᵖ` correspond to epimorphisms in `C`. -/
+lemma isClosedUnderSubobjects_op_iff :
+    P.op.IsClosedUnderSubobjects ↔ P.IsClosedUnderQuotients :=
+  ⟨fun h ↦ ⟨fun f _ hX ↦ h.prop_of_mono f.op hX⟩,
+    fun h ↦ ⟨fun i _ hB ↦ h.prop_of_epi i.unop hB⟩⟩
+
+instance [P.IsClosedUnderSubobjects] : P.op.IsClosedUnderQuotients := by
+  rwa [isClosedUnderQuotients_op_iff]
+
+instance [P.IsClosedUnderQuotients] : P.op.IsClosedUnderSubobjects := by
+  rwa [isClosedUnderSubobjects_op_iff]
+
+variable (Q : ObjectProperty Cᵒᵖ)
+
+/-- A property of objects `Q.unop` is closed under quotients iff `Q` is closed under
+subobjects. -/
+lemma isClosedUnderQuotients_unop_iff :
+    Q.unop.IsClosedUnderQuotients ↔ Q.IsClosedUnderSubobjects :=
+  Q.unop.isClosedUnderSubobjects_op_iff.symm
+
+/-- A property of objects `Q.unop` is closed under subobjects iff `Q` is closed under
+quotients. -/
+lemma isClosedUnderSubobjects_unop_iff :
+    Q.unop.IsClosedUnderSubobjects ↔ Q.IsClosedUnderQuotients :=
+  Q.unop.isClosedUnderQuotients_op_iff.symm
+
+instance [Q.IsClosedUnderSubobjects] : Q.unop.IsClosedUnderQuotients := by
+  rwa [isClosedUnderQuotients_unop_iff]
+
+instance [Q.IsClosedUnderQuotients] : Q.unop.IsClosedUnderSubobjects := by
+  rwa [isClosedUnderSubobjects_unop_iff]
+
+end Opposite
 
 end ObjectProperty
 

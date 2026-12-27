@@ -2,30 +2,30 @@
 Copyright (c) 2022 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Abelian.Subobject
-public import Tengoku.Seed.CategoryTheory.Limits.EssentiallySmall
-public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.Basic
-public import Tengoku.Seed.CategoryTheory.Generator.Preadditive
 public import Tengoku.Seed.CategoryTheory.Abelian.Opposite
+public import Tengoku.Seed.CategoryTheory.Generator.Preadditive
+public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.Basic
+
+import Tengoku.Seed.CategoryTheory.Abelian.Subobject
 
 /-!
 # A complete abelian category with enough injectives and a separator has an injective coseparator
 
-## Future work
+## TODO
+
 * Once we know that Grothendieck categories have enough injectives, we can use this to conclude
   that Grothendieck categories have an injective coseparator.
 
 ## References
-* [Peter J Freyd, *Abelian Categories* (Theorem 3.37)][freyd1964abelian]
 
+* {cite "freyd1964abelian"}[Peter J Freyd, _Abelian Categories_ (Theorem 3.37)]
 -/
 
 public section
-
 
 open CategoryTheory CategoryTheory.Limits Opposite
 

@@ -2,13 +2,15 @@
 Copyright (c) 2025 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 public import Tengoku.Seed.CategoryTheory.Limits.Connected
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+
+import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
 
 /-!
 # Pulling back connected colimits
@@ -19,12 +21,11 @@ the pullback of `c.ι.app j` and `f`. This gives a new cocone with cone point `X
 has exact colimits of shape `J`.
 
 From this we deduce a `hom_ext` principle for morphisms factoring through a colimit. Usually, we
-only get `hom_ext` for morphisms *from* a colimit, so this is something a bit special.
+only get `hom_ext` for morphisms _from_ a colimit, so this is something a bit special.
 
 The connectedness assumption on `J` is necessary: take `C` to be the category of abelian groups,
 let `f : ℤ → ℤ ⊕ ℤ` be the diagonal map, and let `g := 𝟙 (ℤ ⊕ ℤ)`. Then the hypotheses of
 `IsColimit.pullback_zero_ext` are satisfied, but `f ≫ g` is not zero.
-
 -/
 
 @[expose] public section
@@ -35,7 +36,6 @@ namespace CategoryTheory.Limits
 
 variable {J : Type w} [Category.{w'} J] [IsConnected J] {C : Type u} [Category.{v} C]
 
-set_option backward.defeqAttrib.useBackward true in
 /--
 If `c` is a cocone over a functor `J ⥤ C` and `f : X ⟶ c.pt`, then for every `j : J` we can take
 the pullback of `c.ι.app j` and `f`. This gives a new cocone with cone point `X`, and this cocone
@@ -53,9 +53,7 @@ noncomputable def IsColimit.pullbackOfHasExactColimitsOfShape [HasPullbacks C]
   apply hpull.isIso_snd_of_isIso
 
 /-- Detecting equality of morphisms factoring through a connected colimit by pulling back along
-the inclusions of the colimit.
-@isnad1 id=eq.1h10v.s9.958af6072376 from=seed src=0 shape=66243b18 vocab=c1a31de3
--/
+the inclusions of the colimit. -/
 theorem IsColimit.pullback_hom_ext [HasPullbacks C] [HasColimitsOfShape J C]
     [HasExactColimitsOfShape J C] {F : J ⥤ C} {c : Cocone F} (hc : IsColimit c) {X Y : C}
     {f : X ⟶ c.pt} {g h : c.pt ⟶ Y}
@@ -66,9 +64,7 @@ theorem IsColimit.pullback_hom_ext [HasPullbacks C] [HasColimitsOfShape J C]
   simpa using! hf j
 
 /-- Detecting vanishing of a morphism factoring through a connected colimit by pulling back along
-the inclusions of the colimit.
-@isnad1 id=eq.1h9v.s9.bab79e8efe45 from=seed src=0 shape=5ad20865 vocab=614f4a21
--/
+the inclusions of the colimit. -/
 theorem IsColimit.pullback_zero_ext [HasZeroMorphisms C] [HasPullbacks C] [HasColimitsOfShape J C]
     [HasExactColimitsOfShape J C] {F : J ⥤ C} {c : Cocone F} (hc : IsColimit c) {X Y : C}
     {f : X ⟶ c.pt} {g : c.pt ⟶ Y} (hf : ∀ j, pullback.snd (c.ι.app j) f ≫ f ≫ g = 0) :
@@ -76,7 +72,6 @@ theorem IsColimit.pullback_zero_ext [HasZeroMorphisms C] [HasPullbacks C] [HasCo
   suffices f ≫ g = f ≫ 0 by simpa
   exact hc.pullback_hom_ext (by simpa using hf)
 
-set_option backward.defeqAttrib.useBackward true in
 /--
 If `c` is a cone over a functor `J ⥤ C` and `f : c.pt ⟶ X`, then for every `j : J` we can take
 the pushout of `c.π.app j` and `f`. This gives a new cone with cone point `X`, and this cone is
@@ -94,9 +89,7 @@ noncomputable def IsLimit.pushoutOfHasExactLimitsOfShape [HasPushouts C]
   apply hpush.isIso_inr_of_isIso
 
 /-- Detecting equality of morphisms factoring through a connected limit by pushing out along
-the projections of the limit.
-@isnad1 id=eq.1h10v.s9.4b042c558d42 from=seed src=0 shape=f4c449e9 vocab=95b52696
--/
+the projections of the limit. -/
 theorem IsLimit.pushout_hom_ext [HasPushouts C] [HasLimitsOfShape J C]
     [HasExactLimitsOfShape J C] {F : J ⥤ C} {c : Cone F} (hc : IsLimit c) {X Y : C}
     {g h : Y ⟶ c.pt} {f : c.pt ⟶ X}
@@ -107,9 +100,7 @@ theorem IsLimit.pushout_hom_ext [HasPushouts C] [HasLimitsOfShape J C]
   simpa using! hf j
 
 /-- Detecting vanishing of a morphism factoring through a connected limit by pushing out along the
-projections of the limit.
-@isnad1 id=eq.1h9v.s9.8482cb5416cd from=seed src=0 shape=c478903d vocab=4129d05f
--/
+projections of the limit. -/
 theorem IsLimit.pushout_zero_ext [HasZeroMorphisms C] [HasPushouts C] [HasLimitsOfShape J C]
     [HasExactLimitsOfShape J C] {F : J ⥤ C} {c : Cone F} (hc : IsLimit c) {X Y : C}
     {g : Y ⟶ c.pt} {f : c.pt ⟶ X} (hf : ∀ j, g ≫ f ≫ pushout.inr (c.π.app j) f = 0) :

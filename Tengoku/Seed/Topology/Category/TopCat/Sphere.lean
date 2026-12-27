@@ -2,7 +2,7 @@
 Copyright (c) 2024 Elliot Dean Young and Jiazhen Xia. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiazhen Xia, Elliot Dean Young
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.Topology.Category.TopCat.EpiMono
 
 This file defines the `n`-sphere `𝕊 n`, the `n`-disk `𝔻 n`, its boundary `∂𝔻 n` and its interior
 `𝔹 n` as objects in `TopCat`.
-
 -/
 
 @[expose] public section
@@ -27,11 +26,11 @@ open CategoryTheory
 /-- The `n`-disk is the set of points in ℝⁿ whose norm is at most `1`,
 endowed with the subspace topology. -/
 noncomputable def disk (n : ℕ) : TopCat.{u} :=
-  TopCat.of <| ULift <| Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) 1
+  ↧(ULift <| Metric.closedBall (0 : EuclideanSpace ℝ (Fin n)) 1)
 
 /-- The boundary of the `n`-disk. -/
 noncomputable def diskBoundary (n : ℕ) : TopCat.{u} :=
-  TopCat.of <| ULift <| Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1
+  ↧(ULift <| Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1)
 
 /-- The `n`-sphere is the set of points in ℝⁿ⁺¹ whose norm equals `1`,
 endowed with the subspace topology. -/
@@ -41,7 +40,7 @@ noncomputable def sphere (n : ℕ) : TopCat.{u} :=
 /-- The `n`-ball is the set of points in ℝⁿ whose norm is strictly less than `1`,
 endowed with the subspace topology. -/
 noncomputable def ball (n : ℕ) : TopCat.{u} :=
-  TopCat.of <| ULift <| Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1
+  ↧(ULift <| Metric.ball (0 : EuclideanSpace ℝ (Fin n)) 1)
 
 /-- `𝔻 n` denotes the `n`-disk. -/
 scoped prefix:arg "𝔻 " => disk

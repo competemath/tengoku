@@ -2,19 +2,22 @@
 Copyright (c) 2026 Yongle Hu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yongle Hu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.StablyFree.Basic
-public import Tengoku.Seed.LinearAlgebra.Alternating.Uncurry.Fin
-public import Tengoku.Seed.LinearAlgebra.Determinant
-public import Tengoku.Seed.LinearAlgebra.ExteriorPower.Basis
-public import Tengoku.Seed.RingTheory.Finiteness.Prod
 public import Tengoku.Seed.RingTheory.PicardGroup
-public import Tengoku.Seed.RingTheory.Spectrum.Prime.FreeLocus
+
+import Tengoku.Seed.LinearAlgebra.Alternating.Uncurry.Fin
+import Tengoku.Seed.LinearAlgebra.Determinant
+import Tengoku.Seed.LinearAlgebra.ExteriorPower.Basis
+import Tengoku.Seed.RingTheory.Finiteness.Prod
+import Tengoku.Seed.RingTheory.Spectrum.Prime.FreeLocus
 
 /-!
+# Invertible finite stably free modules are free
+
 This file proves that a finite stably free module `M` is free if it is invertible.
 -/
 
@@ -42,9 +45,7 @@ lemma exteriorPower.cofactorToLeft_ιMulti_cons (bN : Module.Basis (Fin n) R N) 
 
 variable (R M) in
 /-- Let `R` be a commutative ring, `M` be a finite stably free `R`-module.
-  Then `M` is free if it is invertible.
-@isnad1 id=free.0h2v.s5.53dababc801f from=seed src=0 shape=2b40bcef vocab=7d25e524
--/
+  Then `M` is free if it is invertible. -/
 public theorem Module.free_of_isStablyFree_of_invertible
     [IsStablyFree R M] [Module.Invertible R M] : Module.Free R M := by
   rcases subsingleton_or_nontrivial R with _ | _

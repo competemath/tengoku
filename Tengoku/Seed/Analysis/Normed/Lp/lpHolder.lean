@@ -2,13 +2,14 @@
 Copyright (c) 2026 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Normed.Lp.lpSpace
 public import Tengoku.Seed.Analysis.Normed.Operator.Bilinear
-public import Tengoku.Seed.Tactic.Positivity.Finset
+
+import Tengoku.Seed.Tactic.Positivity.Finset
 
 /-! # Hölder's inequality for `lp` spaces
 
@@ -22,7 +23,6 @@ Although it would be possible to bundle the uniformly bounded family of bilinear
 `B : lp (fun i ↦ E i →L[𝕜] F i →L[𝕜] G i) ∞`, this has some downsides. For example, we would
 then have to bundle `fun i ↦ (B i).flip` into a term of this type in order to use it, so we opt to
 leave `B` unbundled.
-
 -/
 
 @[expose] public section
@@ -39,12 +39,11 @@ variable [∀ i, NormedAddCommGroup (E i)] [∀ i, NormedSpace 𝕜 (E i)]
   [∀ i, NormedAddCommGroup (F i)] [∀ i, NormedSpace 𝕜 (F i)]
 variable {p : ℝ≥0∞}
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- A uniformly bounded family of continuous linear maps, as a continuous linear map
 on the `lp` space. -/
 @[simps!]
 noncomputable def mapCLM (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    (T : ∀ i, E i →L[𝕜] F i) {K : ℝ} (hK : 0 ≤ K) (hTK : ∀ i, ‖T i‖ ≤ K) :
+    (T : Π i, E i →L[𝕜] F i) {K : ℝ} (hK : 0 ≤ K) (hTK : ∀ i, ‖T i‖ ≤ K) :
     lp E p →L[𝕜] lp F p :=
   haveI key (i : α) (x : E i) : ‖T i x‖ ≤ K * ‖x‖ := (T i).le_of_opNorm_le (hTK i) _
   LinearMap.mkContinuous
@@ -59,19 +58,15 @@ noncomputable def mapCLM (p : ℝ≥0∞) [Fact (1 ≤ p)]
       apply norm_mono (zero_lt_one.trans_le Fact.out).ne' fun i ↦ ?_
       simpa [abs_of_nonneg hK] using key ..
 
-/--
-@isnad1 id=le.2h7v.s10.54ea15f4e409 from=seed src=0 shape=98933b29 vocab=e18476ae
--/
+@[deprecated (since := "2026-11-27")] alias mapCLM_apply_coe := coe_mapCLM_apply
+
 lemma norm_mapCLM_le (p : ℝ≥0∞) [Fact (1 ≤ p)]
-    (T : ∀ i, E i →L[𝕜] F i) {K : ℝ} (hK : 0 ≤ K) (hTK : ∀ i, ‖T i‖ ≤ K) :
+    (T : Π i, E i →L[𝕜] F i) {K : ℝ} (hK : 0 ≤ K) (hTK : ∀ i, ‖T i‖ ≤ K) :
     ‖mapCLM p T hK hTK‖ ≤ K :=
   LinearMap.mkContinuous_norm_le _ hK _
 
 end NontriviallyNormedField
 
-/--
-@isnad1 id=le.0h3v.s10.4d9b6a45828f from=seed src=0 shape=61c57576 vocab=7bee4942
--/
 lemma norm_tsumCLM_le {α 𝕜 E : Type*} [NontriviallyNormedField 𝕜]
     [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E] :
     ‖tsumCLM 𝕜 α E‖ ≤ 1 :=
@@ -90,10 +85,7 @@ variable {p q : ℝ≥0∞} (r : ℝ≥0∞) [hpqr : p.HolderTriple q r]
 
 namespace Memℓp
 
-/--
-@isnad1 id=memp.3h10v.s11.f4ccaaf26bda from=seed src=0 shape=d7a78fe4 vocab=02cadad7
--/
-theorem bilin_of_top_left (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i)
+theorem bilin_of_top_left (B : Π i, E i →L[𝕜] F i →L[𝕜] G i)
     {K : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K) {e : Π i, E i} {f : Π i, F i}
     (he : Memℓp e ∞) (hf : Memℓp f q) :
     Memℓp (fun i ↦ B i (e i) (f i)) q := by
@@ -107,37 +99,25 @@ theorem bilin_of_top_left (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i)
     ‖B i (e i) (f i)‖ ≤ ‖B i‖ * ‖e i‖ * ‖f i‖ := (B i (e i)).le_of_opNorm_le ((B i).le_opNorm _) _
     _ ≤ K * C * ‖f i‖ := by gcongr; exacts [hBK i, hC i]
 
-/--
-@isnad1 id=memp.3h10v.s11.416eff1d141e from=seed src=0 shape=ba79de33 vocab=02cadad7
--/
-theorem bilin_of_top_right (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i)
+theorem bilin_of_top_right (B : Π i, E i →L[𝕜] F i →L[𝕜] G i)
     {K : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K) {e : Π i, E i} {f : Π i, F i}
     (he : Memℓp e p) (hf : Memℓp f ∞) :
     Memℓp (fun i ↦ B i (e i) (f i)) p :=
   hf.bilin_of_top_left (fun i ↦ (B i).flip) (by simpa using hBK) he
 
-/--
-@isnad1 id=memp.1h8v.s11.72a3d00d436c from=seed src=0 shape=5db979f6 vocab=267b52b4
--/
-theorem bilin_of_zero_left (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i)
+theorem bilin_of_zero_left (B : Π i, E i →L[𝕜] F i →L[𝕜] G i)
     {e : Π i, E i} {f : Π i, F i} (he : Memℓp e 0) :
     Memℓp (fun i ↦ B i (e i) (f i)) 0 := by
   rw [memℓp_zero_iff] at he ⊢
   exact he.subset fun i hi h ↦ hi <| by simp [h]
 
-/--
-@isnad1 id=memp.1h8v.s11.78b9e6d12536 from=seed src=0 shape=9ee2cffd vocab=267b52b4
--/
-theorem bilin_of_zero_right (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i)
+theorem bilin_of_zero_right (B : Π i, E i →L[𝕜] F i →L[𝕜] G i)
     {e : Π i, E i} {f : Π i, F i} (hf : Memℓp f 0) :
     Memℓp (fun i ↦ B i (e i) (f i)) 0 :=
   hf.bilin_of_zero_left (fun i ↦ (B i).flip)
 
-/--
-@isnad1 id=le.5h13v.s11.9d9dc54e6160 from=seed src=0 shape=ee866ae7 vocab=ef48024b
--/
 lemma holder_top_left_bound
-    {e : (i : ι) → E i} {f : (i : ι) → F i} (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i)
+    {e : Π i, E i} {f : Π i, F i} (B : Π i, E i →L[𝕜] F i →L[𝕜] G i)
     {K C D : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K) (hK : 0 ≤ K) (hC : 0 ≤ C)
     (hCe : ∀ i, ‖e i‖ ≤ C) (hDf : ∀ s, ∑ i ∈ s, ‖f i‖ ^ q.toReal ≤ D) (s : Finset ι) :
     ∑ i ∈ s, ‖B i (e i) (f i)‖ ^ q.toReal ≤ (K * C) ^ q.toReal * D := by
@@ -147,22 +127,16 @@ lemma holder_top_left_bound
   gcongr
   exact (B i (e i)).le_of_opNorm_le ((B i).le_of_opNorm_le_of_le (hBK i) (hCe i)) _
 
-/--
-@isnad1 id=le.5h13v.s11.dc19a4888f6f from=seed src=0 shape=38e0266b vocab=ef48024b
--/
 lemma holder_top_right_bound
-    {e : (i : ι) → E i} {f : (i : ι) → F i} (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i)
+    {e : Π i, E i} {f : Π i, F i} (B : Π i, E i →L[𝕜] F i →L[𝕜] G i)
     {K C D : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K) (hK : 0 ≤ K) (hD : 0 ≤ D)
     (hCe : ∀ s, ∑ i ∈ s, ‖e i‖ ^ p.toReal ≤ C) (hDf : ∀ i, ‖f i‖ ≤ D) (s : Finset ι) :
     ∑ i ∈ s, ‖B i (e i) (f i)‖ ^ p.toReal ≤ (K * D) ^ p.toReal * C :=
   holder_top_left_bound (B · |>.flip) (by simpa) hK hD hDf hCe s
 
-/--
-@isnad1 id=le.7h15v.s11.fdc606ca5169 from=seed src=0 shape=f6b75e17 vocab=bcf32ccc
--/
-lemma holder_gen_bound {e : (i : ι) → E i} {f : (i : ι) → F i}
+lemma holder_gen_bound {e : Π i, E i} {f : Π i, F i}
     (hp : 0 < p.toReal) (hq : 0 < q.toReal)
-    (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i) {K C D : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K)
+    (B : Π i, E i →L[𝕜] F i →L[𝕜] G i) {K C D : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K)
     (hK : 0 ≤ K) (hC : 0 ≤ C) (hCe : ∀ s, ∑ i ∈ s, ‖e i‖ ^ p.toReal ≤ C)
     (hDf : ∀ s, ∑ i ∈ s, ‖f i‖ ^ q.toReal ≤ D) (s : Finset ι) :
     ∑ i ∈ s, ‖B i (e i) (f i)‖ ^ r.toReal ≤
@@ -190,11 +164,8 @@ lemma holder_gen_bound {e : (i : ι) → E i} {f : (i : ι) → F i}
       · exact hCe s
       · exact hDf s
 
-/--
-@isnad1 id=memp.3h12v.s11.653ac55981b0 from=seed src=0 shape=0b734a5e vocab=6faf7b10
--/
-lemma holder {e : (i : ι) → E i} {f : (i : ι) → F i} (he : Memℓp e p) (hf : Memℓp f q)
-    (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i) {K : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K) :
+lemma holder {e : Π i, E i} {f : Π i, F i} (he : Memℓp e p) (hf : Memℓp f q)
+    (B : Π i, E i →L[𝕜] F i →L[𝕜] G i) {K : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K) :
     Memℓp (fun i ↦ B i (e i) (f i)) r := by
   obtain (h | h) := isEmpty_or_nonempty ι
   · exact all _
@@ -221,22 +192,28 @@ namespace lp
 /-- The map between `lp` spaces satisfying `ENNReal.HolderTriple` induced by a
 uniformly bounded family of continuous bilinear maps on the underlying spaces. -/
 @[simps]
-def holder (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i) {K : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K)
+def holder (B : Π i, E i →L[𝕜] F i →L[𝕜] G i) {K : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K)
     (e : lp E p) (f : lp F q) :
     lp G r where
-  val := fun i ↦ B i (e i) (f i)
-  property := (lp.memℓp e).holder _ (lp.memℓp f) B hBK
+  toFun := fun i ↦ B i (e i) (f i)
+  memℓp' := (lp.memℓp e).holder _ (lp.memℓp f) B hBK
+
+@[deprecated (since := "2026-11-27")] alias holder_coe := coe_holder
 
 /-- `lp.holder` as a bilinear map. -/
 @[simps!]
-noncomputable def holderₗ (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i) {K : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K) :
+noncomputable def holderₗ (B : Π i, E i →L[𝕜] F i →L[𝕜] G i) {K : ℝ} (hBK : ∀ i, ‖B i‖ ≤ K) :
     lp E p →ₗ[𝕜] lp F q →ₗ[𝕜] lp G r :=
-  .mk₂ 𝕜 (holder r B hBK) ?_ ?_ ?_ ?_ where finally
-    all_goals intros; ext; simp
+  .mk₂ 𝕜 (holder r B hBK) ?_ ?_ ?_ ?_
+where finally
+  all_goals intros; ext; simp
+
+@[deprecated (since := "2026-11-27")]
+alias holderₗ_apply_apply_coe := coe_holderₗ_apply_apply
 
 /-- `lp.holder` as a continuous bilinear map. -/
 noncomputable def holderL [Fact (1 ≤ p)] [Fact (1 ≤ q)] [Fact (1 ≤ r)]
-    (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i) {K : ℝ≥0} (hBK : ∀ i, ‖B i‖ ≤ K) :
+    (B : Π i, E i →L[𝕜] F i →L[𝕜] G i) {K : ℝ≥0} (hBK : ∀ i, ‖B i‖ ≤ K) :
     lp E p →L[𝕜] lp F q →L[𝕜] lp G r :=
   holderₗ r B hBK |>.mkContinuous₂ K fun e f ↦ by
     obtain ⟨(rfl | hp), (rfl | hq)⟩ := And.intro p.dichotomy q.dichotomy
@@ -260,7 +237,7 @@ noncomputable def holderL [Fact (1 ≤ p)] [Fact (1 ≤ q)] [Fact (1 ≤ r)]
       have hp := hpqr.pos
       have hq := hpqr.symm.pos
       refine norm_le_of_forall_sum_le hpqr.pos' (by positivity) fun s ↦ ?_
-      simp only [holderₗ_apply_apply_coe]
+      simp only [coe_holderₗ_apply_apply]
       calc
         _ ≤ K ^ r.toReal * (‖e‖ ^ p.toReal) ^ (r.toReal / p.toReal) *
           (‖f‖ ^ q.toReal) ^ (r.toReal / q.toReal) :=
@@ -274,19 +251,17 @@ noncomputable def holderL [Fact (1 ≤ p)] [Fact (1 ≤ q)] [Fact (1 ≤ r)]
             all_goals positivity
           all_goals positivity
 
-/--
-@isnad1 id=le.1h10v.s13.31c79204e44d from=seed src=0 shape=dbb5de5b vocab=98fdf6ca
--/
 lemma norm_holderL_le [Fact (1 ≤ p)] [Fact (1 ≤ q)] [Fact (1 ≤ r)]
-    (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] G i) {K : ℝ≥0} (hBK : ∀ i, ‖B i‖ ≤ K) :
+    (B : Π i, E i →L[𝕜] F i →L[𝕜] G i) {K : ℝ≥0} (hBK : ∀ i, ‖B i‖ ≤ K) :
     ‖holderL (p := p) (q := q) r B hBK‖ ≤ K :=
-  LinearMap.mkContinuous₂_norm_le _ K.2 _
+  LinearMap.mkContinuous₂_norm_le _ K.val_nonneg _
 
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace 𝕜 H] [CompleteSpace H]
 
 variable (p q) in
-/-- The natural pairing between `lp E p` and `lp F q` (for Hölder conjugate `p q : ℝ≥0∞`) with
-values in a space `H` induced by a family of bilinear maps `B : (i : ι) → E i →L[𝕜] F i →L[𝕜] H`.
+/--
+The natural pairing between `lp E p` and `lp F q` (for Hölder conjugate `p q : ℝ≥0∞`) with
+values in a space `H` induced by a family of bilinear maps `B : Π i, E i →L[𝕜] F i →L[𝕜] H`.
 
 This is given by `∑' i, B (e i) (f i)`.
 
@@ -295,24 +270,18 @@ definitionally the same as `B := ContinuousLinearMap.id 𝕜 (E →L[𝕜] 𝕜)
 `lp (fun _ ↦ StrongDual 𝕜 E) p →L[𝕜] StrongDual 𝕜 (lp E q)`.
 -/
 noncomputable def dualPairing [Fact (1 ≤ p)] [Fact (1 ≤ q)] [p.HolderConjugate q]
-    (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] H) {K : ℝ≥0} (hBK : ∀ i, ‖B i‖ ≤ K) :
+    (B : Π i, E i →L[𝕜] F i →L[𝕜] H) {K : ℝ≥0} (hBK : ∀ i, ‖B i‖ ≤ K) :
     lp E p →L[𝕜] lp F q →L[𝕜] H :=
   (tsumCLM 𝕜 ι H |>.postcomp <| lp F q) ∘L (holderL 1 B hBK)
 
-/--
-@isnad1 id=eq.1h11v.s13.8bd5552f3acc from=seed src=0 shape=87364f57 vocab=144542ed
--/
 lemma dualPairing_apply [Fact (1 ≤ p)] [Fact (1 ≤ q)] [p.HolderConjugate q]
-    (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] H) {K : ℝ≥0} (hBK : ∀ i, ‖B i‖ ≤ K)
+    (B : Π i, E i →L[𝕜] F i →L[𝕜] H) {K : ℝ≥0} (hBK : ∀ i, ‖B i‖ ≤ K)
     (e : lp E p) (f : lp F q) :
     dualPairing p q B hBK e f = ∑' i, B i (e i) (f i) :=
   rfl
 
-/--
-@isnad1 id=le.1h9v.s12.112feebae025 from=seed src=0 shape=8e933c9f vocab=17617f12
--/
 lemma norm_dualPairing [Fact (1 ≤ p)] [Fact (1 ≤ q)] [p.HolderConjugate q]
-    (B : (i : ι) → E i →L[𝕜] F i →L[𝕜] H) {K : ℝ≥0} (hBK : ∀ i, ‖B i‖ ≤ K) :
+    (B : Π i, E i →L[𝕜] F i →L[𝕜] H) {K : ℝ≥0} (hBK : ∀ i, ‖B i‖ ≤ K) :
     ‖dualPairing p q B hBK‖ ≤ K := calc
   ‖dualPairing p q B hBK‖
   _ ≤ ‖(tsumCLM 𝕜 ι H).postcomp (lp F q)‖ * ‖holderL 1 B hBK‖ :=

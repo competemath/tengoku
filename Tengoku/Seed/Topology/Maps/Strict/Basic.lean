@@ -2,15 +2,13 @@
 Copyright (c) 2026 Ziyan Wei. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ziyan Wei, Anatole Dedecker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Maps.Basic
 public import Tengoku.Seed.Topology.Homeomorph.Quotient
-public import Tengoku.Seed.Topology.Constructions
-public import Tengoku.Seed.Data.Setoid.Basic
-public import Tengoku.Seed.Topology.Homeomorph.Lemmas
+
+import Tengoku.Seed.Topology.Homeomorph.Lemmas
 
 /-!
 # Bourbaki Strict Maps
@@ -18,7 +16,7 @@ public import Tengoku.Seed.Topology.Homeomorph.Lemmas
 This file defines Bourbaki strict maps (`Topology.IsStrictMap`) and proves some of their
 basic properties.
 
-A map `f : X → Y` between topological spaces is called *strict* in the sense of Bourbaki
+A map `f : X → Y` between topological spaces is called _strict_ in the sense of Bourbaki
 if the natural corestriction to its image (i.e., `Set.rangeFactorization f`) is a quotient map.
 Equivalently, these are precisely the maps for which the first isomorphism
 theorem yields a homeomorphism: the canonical bijection `X ⧸ ker f ≃ range f`
@@ -26,12 +24,14 @@ is a homeomorphism if and only if `f` is strict. This provides a natural
 generalization of quotient maps to non-surjective maps.
 
 Many important classes of maps are automatically continuous strict maps, including:
-- continuous open maps (`IsOpenMap.isStrictMap`);
-- continuous closed maps (`IsClosedMap.isStrictMap`).
+
+* continuous open maps (`IsOpenMap.isStrictMap`);
+* continuous closed maps (`IsClosedMap.isStrictMap`).
 
 ## Equivalent characterizations
 
 We provide several equivalent ways to characterize a strict map `f`:
+
 * `Topology.isStrictMap_iff_isHomeomorph_quotientKerEquivRange`: `f` is strict if and only if
   the canonical bijection `Quotient (Setoid.ker f) ≃ Set.range f` is a homeomorphism.
 * `Topology.isStrictMap_iff_isEmbedding_kerLift`: `f` is strict if and only if

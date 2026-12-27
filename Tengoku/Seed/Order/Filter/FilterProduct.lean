@@ -2,7 +2,7 @@
 Copyright (c) 2019 Abhimanyu Pallavi Sudhir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Abhimanyu Pallavi Sudhir, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,7 @@ public import Tengoku.Seed.Order.Filter.Ultrafilter.Defs
 # Ultraproducts
 
 If `φ` is an ultrafilter, then the space of germs of functions `f : α → β` at `φ` is called
-the *ultraproduct*. In this file we prove properties of ultraproducts that rely on `φ` being an
+the _ultraproduct_. In this file we prove properties of ultraproducts that rely on `φ` being an
 ultrafilter. Definitions and properties that work for any filter should go to `Order.Filter.Germ`.
 
 ## Tags
@@ -24,7 +24,6 @@ ultrafilter, ultraproduct
 -/
 
 public section
-
 
 universe u v
 
@@ -120,13 +119,13 @@ theorem abs_def [AddCommGroup β] [LinearOrder β] (x : β*) :
     |x| = map abs x :=
   inductionOn x fun _a => rfl
 
-@[simp]
+@[deprecated const_sup +typeChanged (since := "2026-10-06")]
 theorem const_max [LinearOrder β] (x y : β) : (↑(max x y : β) : β*) = max ↑x ↑y := by
-  rw [max_def, map₂_const]
+  simp
 
-@[simp]
+@[deprecated const_inf +typeChanged (since := "2026-10-06")]
 theorem const_min [LinearOrder β] (x y : β) : (↑(min x y : β) : β*) = min ↑x ↑y := by
-  rw [min_def, map₂_const]
+  simp
 
 @[simp]
 theorem const_abs [AddCommGroup β] [LinearOrder β] (x : β) :

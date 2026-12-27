@@ -2,7 +2,7 @@
 Copyright (c) 2022 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,11 +13,9 @@ public import Tengoku.Seed.CategoryTheory.Idempotents.Karoubi
 
 In this file, we construct the equivalence of categories
 `KaroubiKaroubi.equivalence C : Karoubi C ≌ Karoubi (Karoubi C)` for any category `C`.
-
 -/
 
 @[expose] public section
-
 
 open CategoryTheory.Category
 
@@ -58,8 +56,8 @@ attribute [local simp] p_comm_f in
 /-- The counit isomorphism of the equivalence -/
 @[simps]
 def counitIso : inverse C ⋙ toKaroubi (Karoubi C) ≅ 𝟭 (Karoubi (Karoubi C)) where
-  hom := { app := fun P => { f := { f := P.p.1 } } }
-  inv := { app := fun P => { f := { f := P.p.1 } } }
+  hom := { app := fun P => { f := { f := P.p.f } } }
+  inv := { app := fun P => { f := { f := P.p.f } } }
 
 set_option backward.defeqAttrib.useBackward true in
 /-- The equivalence `Karoubi C ≌ Karoubi (Karoubi C)` -/

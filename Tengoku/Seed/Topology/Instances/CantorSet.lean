@@ -4,17 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Artur Szafarczyk, Suraj Krishna M S, Jean-Baptiste Stiegler, Isabelle Dubois,
 Tomáš Jakl, Lorenzo Zanichelli, Alina Yan, Emilie Uthaiwat, Jana Göken,
 Filippo A. E. Nuccio
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.CharP.Defs
 public import Tengoku.Seed.Analysis.Real.OfDigits
 public import Tengoku.Seed.Data.Stream.Init
-public import Tengoku.Seed.Topology.Algebra.GroupWithZero
-public import Tengoku.Seed.Topology.Algebra.Ring.Real
-public import Tengoku.Seed.Tactic.FinCases
-public import Tengoku.Seed.Tactic.Field
+
+import Tengoku.Seed.Algebra.CharP.Defs
 
 /-!
 # Ternary Cantor Set
@@ -25,7 +22,7 @@ This file defines the Cantor ternary set and proves a few properties.
 
 * `preCantorSet n`: The order `n` pre-Cantor set, defined inductively as the union of the images
   under the functions `(· / 3)` and `((2 + ·) / 3)`, with `preCantorSet 0 := Set.Icc 0 1`, i.e.
-  `preCantorSet 0` is the unit interval [0,1].
+  `preCantorSet 0` is the unit interval `[0,1]`.
 * `cantorSet`: The ternary Cantor set, defined as the intersection of all pre-Cantor sets.
 * `cantorToTernary`: given a number `x` in the Cantor set, returns its ternary representation
   `(d₀, d₁, ...)` consisting only of digits `0` and `2`, such that `x = 0.d₀d₁...`
@@ -59,7 +56,6 @@ open middle third of each subinterval, starting from the unit interval `[0, 1]`.
 -- Note: `Set` has no computational content, but Lean still attempts to compile it.
 -- See https://github.com/leanprover/lean4/issues/14084.
 noncomputable def cantorSet : Set ℝ := ⋂ n, preCantorSet n
-
 
 /-!
 ## Simple Properties
@@ -101,7 +97,7 @@ lemma preCantorSet_subset_unitInterval {n : ℕ} : preCantorSet n ⊆ Set.Icc 0 
   rw [← preCantorSet_zero]
   exact preCantorSet_antitone (by simp)
 
-/-- The ternary Cantor set is a subset of [0,1]. -/
+/-- The ternary Cantor set is a subset of `[0,1]`. -/
 lemma cantorSet_subset_unitInterval : cantorSet ⊆ Set.Icc 0 1 :=
   Set.iInter_subset _ 0
 

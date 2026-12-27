@@ -2,12 +2,10 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Gabriel Ebner, Floris van Doorn
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
 -/
 module
 
 public import Lean.Elab.Tactic.Simp
-public import Tengoku.Seed.Std.Tactic.OpenPrivate
 import all Lean.Elab.Tactic.Simp  -- for accessing `mkDischargeWrapper`
 
 

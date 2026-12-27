@@ -2,23 +2,24 @@
 Copyright (c) 2022 Edward Ayers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Edward Ayers
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public import Lean.Exception
+
+import Tengoku.Seed.Init
 
 /-!
 # Additional methods for working with `Exception`s
 
 This file contains two additional methods for working with `Exception`s
+
 * `successIfFail`, a generalisation of `fail_if_success` to arbitrary `MonadError`s
 * `isFailedToSynthesize`: check if an exception is of the "failed to synthesize" form
-
 -/
 
-@[expose] public section
+public section
 
 open Lean
 

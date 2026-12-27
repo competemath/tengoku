@@ -2,12 +2,13 @@
 Copyright (c) 2026 Yuval Filmus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuval Filmus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Polynomial.Basic
-public import Tengoku.Seed.Topology.Algebra.Polynomial
+
+import Tengoku.Seed.Topology.Algebra.Polynomial
 
 /-!
 # Eventual sign of polynomials
@@ -29,6 +30,9 @@ This file proves that a polynomial has a fixed sign beyond its largest or smalle
   `negOnePow_mul_eval_lt_zero_of_lt_roots_of_leadingCoeff_nonpos`,
   `negOnePow_mul_eval_le_zero_of_le_roots_of_leadingCoeff_nonpos`:
   Analogous results for `x` which is smaller than (or at least as small as) all roots.
+* `sign_eval_eq_of_forall_ne_zero`:
+  A polynomial with no root between `a` and `b`, endpoints included, has the same sign at `a`
+  and `b`.
 
 ## TODO
 
@@ -45,9 +49,6 @@ section PolynomialSign
 
 variable {P : ℝ[X]} {x : ℝ}
 
-/--
-@isnad1 id=lt.2h2v.s5.14161a6eadbb from=seed src=0 shape=ad58c10b vocab=9b904d54
--/
 theorem zero_lt_eval_of_roots_lt_of_leadingCoeff_nonneg
     (hroots : ∀ y, P.IsRoot y → y < x) (hlc : 0 ≤ P.leadingCoeff) : 0 < P.eval x := by
   replace hlc : 0 < P.leadingCoeff := by
@@ -64,9 +65,6 @@ theorem zero_lt_eval_of_roots_lt_of_leadingCoeff_nonneg
     (intermediate_value_Icc hw.1 P.continuous.continuousOn (show 0 ∈ _ by grind))
   exact ⟨y, ⟨hy.2, by grind⟩⟩
 
-/--
-@isnad1 id=le.2h2v.s5.83971a28a389 from=seed src=0 shape=2014c238 vocab=676f98eb
--/
 theorem zero_le_eval_of_roots_le_of_leadingCoeff_nonneg
     (hroots : ∀ y, P.IsRoot y → y ≤ x) (hlc : 0 ≤ P.leadingCoeff) : 0 ≤ P.eval x := by
   by_cases! hroots' : ∃ y, P.IsRoot y ∧ x ≤ y
@@ -74,9 +72,6 @@ theorem zero_le_eval_of_roots_le_of_leadingCoeff_nonneg
     rw [eq_of_le_of_ge hle (hroots y hroot), hroot]
   · exact (zero_lt_eval_of_roots_lt_of_leadingCoeff_nonneg hroots' hlc).le
 
-/--
-@isnad1 id=lt.2h2v.s5.23b5164bb189 from=seed src=0 shape=323c908e vocab=9b904d54
--/
 theorem eval_lt_zero_of_roots_lt_of_leadingCoeff_nonpos
     (hroots : ∀ y, P.IsRoot y → y < x) (hlc : P.leadingCoeff ≤ 0) : P.eval x < 0 := by
   suffices 0 < (-P).eval x by apply neg_pos.mp; rwa [← eval_neg]
@@ -84,9 +79,6 @@ theorem eval_lt_zero_of_roots_lt_of_leadingCoeff_nonpos
   · rwa [IsRoot, ← neg_zero, ← neg_eq_iff_eq_neg, ← eval_neg]
   · rwa [leadingCoeff_neg, le_neg, neg_zero]
 
-/--
-@isnad1 id=le.2h2v.s5.7363fd1a53d7 from=seed src=0 shape=721922dd vocab=676f98eb
--/
 theorem eval_le_zero_of_roots_le_of_leadingCoeff_nonpos
     (hroots : ∀ y, P.IsRoot y → y ≤ x) (hlc : P.leadingCoeff ≤ 0) : P.eval x ≤ 0 := by
   suffices 0 ≤ (-P).eval x by apply neg_nonneg.mp; rwa [← eval_neg]
@@ -94,9 +86,6 @@ theorem eval_le_zero_of_roots_le_of_leadingCoeff_nonpos
   · rwa [IsRoot, ← neg_zero, ← neg_eq_iff_eq_neg, ← eval_neg]
   · rwa [leadingCoeff_neg, neg_nonneg]
 
-/--
-@isnad1 id=lt.2h2v.s6.cd87c10e8d75 from=seed src=0 shape=f73af798 vocab=3268a5f7
--/
 theorem zero_lt_negOnePow_mul_eval_of_lt_roots_of_leadingCoeff_nonneg
     (hroots : ∀ y, P.IsRoot y → x < y) (hlc : 0 ≤ P.leadingCoeff) :
       0 < Int.negOnePow P.natDegree * P.eval x := by
@@ -122,9 +111,6 @@ theorem zero_lt_negOnePow_mul_eval_of_lt_roots_of_leadingCoeff_nonneg
     · simpa
     · simpa [natDegree_comp]
 
-/--
-@isnad1 id=le.2h2v.s6.686baa807677 from=seed src=0 shape=2d554ff8 vocab=0a79e9ce
--/
 theorem zero_le_negOnePow_mul_eval_of_le_roots_of_leadingCoeff_nonneg
     (hroots : ∀ y, P.IsRoot y → x ≤ y) (hlc : 0 ≤ P.leadingCoeff) :
       0 ≤ Int.negOnePow P.natDegree * P.eval x := by
@@ -133,9 +119,6 @@ theorem zero_le_negOnePow_mul_eval_of_le_roots_of_leadingCoeff_nonneg
     rw [eq_of_ge_of_le hle (hroots y hroot), hroot, mul_zero]
   · exact (zero_lt_negOnePow_mul_eval_of_lt_roots_of_leadingCoeff_nonneg hroots' hlc).le
 
-/--
-@isnad1 id=lt.2h2v.s6.efc753eaeb4a from=seed src=0 shape=8943cab1 vocab=3268a5f7
--/
 theorem negOnePow_mul_eval_lt_zero_of_lt_roots_of_leadingCoeff_nonpos
     (hroots : ∀ y, P.IsRoot y → x < y) (hlc : P.leadingCoeff ≤ 0) :
       Int.negOnePow P.natDegree * P.eval x < 0 := by
@@ -144,9 +127,6 @@ theorem negOnePow_mul_eval_lt_zero_of_lt_roots_of_leadingCoeff_nonpos
   · rwa [IsRoot, ← neg_zero, ← neg_eq_iff_eq_neg, ← eval_neg]
   · rwa [leadingCoeff_neg, le_neg, neg_zero]
 
-/--
-@isnad1 id=le.2h2v.s6.36f54bb3dfaf from=seed src=0 shape=be4ac47f vocab=0a79e9ce
--/
 theorem negOnePow_mul_eval_le_zero_of_le_roots_of_leadingCoeff_nonpos
     (hroots : ∀ y, P.IsRoot y → x ≤ y) (hlc : P.leadingCoeff ≤ 0) :
       Int.negOnePow P.natDegree * P.eval x ≤ 0 := by
@@ -154,6 +134,13 @@ theorem negOnePow_mul_eval_le_zero_of_le_roots_of_leadingCoeff_nonpos
   refine zero_le_negOnePow_mul_eval_of_le_roots_of_leadingCoeff_nonneg (fun y hy => hroots y ?_) ?_
   · rwa [IsRoot, ← neg_zero, ← neg_eq_iff_eq_neg, ← eval_neg]
   · rwa [leadingCoeff_neg, neg_nonneg]
+
+/-- A polynomial with no root between `a` and `b`, endpoints included, has the same sign at `a`
+and `b`. -/
+theorem sign_eval_eq_of_forall_ne_zero {a b : ℝ} (h : ∀ x ∈ Set.uIcc a b, ¬ P.IsRoot x) :
+    SignType.sign (P.eval a) = SignType.sign (P.eval b) :=
+  isPreconnected_uIcc.sign_eq_of_continuousOn P.continuousOn h
+    Set.left_mem_uIcc Set.right_mem_uIcc
 
 end PolynomialSign
 

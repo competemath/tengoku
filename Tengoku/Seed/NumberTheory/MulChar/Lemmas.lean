@@ -2,7 +2,7 @@
 Copyright (c) 2024 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -33,7 +33,7 @@ theorem domRestrict_ofUnitHom (f : Rˣ →* R'ˣ) (S : Submonoid R) : domRestric
       ofUnitHom ((f.domRestrict S.units).comp S.unitsEquivUnitsType.symm) := by
   ext x
   simp only [ofUnitHom_eq, domRestrict_apply, Units.isUnit, reduceIte, equivToUnitHom_symm_coe,
-    MonoidHom.coe_comp, MonoidHom.coe_coe, Function.comp_apply, MonoidHom.domRestrict_apply]
+    MonoidHom.coe_comp, MonoidHom.coe_ofClass, Function.comp_apply, MonoidHom.domRestrict_apply]
   rw [← Submonoid.val_unitsEquivUnitsType_symm_apply_coe S x, equivToUnitHom_symm_coe]
 
 @[deprecated (since := "2026-07-19")] alias restrict_ofUnitHom := domRestrict_ofUnitHom
@@ -85,7 +85,7 @@ end Ring
 section IsCyclic
 
 /-!
-### Multiplicative characters on finite monoids with cyclic unit group
+## Multiplicative characters on finite monoids with cyclic unit group
 -/
 
 variable {M : Type*} [CommMonoid M] [Fintype M] [DecidableEq M]
@@ -131,7 +131,7 @@ end IsCyclic
 section FiniteField
 
 /-!
-### Multiplicative characters on finite fields
+## Multiplicative characters on finite fields
 -/
 
 section Fintype

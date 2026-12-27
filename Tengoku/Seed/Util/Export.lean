@@ -2,19 +2,23 @@
 Copyright (c) 2021 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public meta import Lean.CoreM
 public meta import Lean.Util.FoldConsts
+public import Tengoku.Seed.Init
 
 /-!
-A rudimentary export format, adapted from
-<https://github.com/leanprover-community/lean/blob/master/doc/export_format.md>
+# A rudimentary export format
+
+Adapted from
+{url}`https://github.com/leanprover-community/lean/blob/master/doc/export_format.md`
 with support for Lean 4 kernel primitives.
 -/
+
+deprecated_module "instead, use https://github.com/leanprover/lean4export" (since := "2026-10-27")
 
 public meta section
 
@@ -114,6 +118,7 @@ def biStr : BinderInfo → String
 open ConstantInfo in
 mutual
 
+@[deprecated "instead, use https://github.com/leanprover/lean4export" (since := "2026-10-27")]
 partial def exportExpr (E : Expr) : ExportM Nat := do
   match (← get).exprs.map[E]? with
   | some i => pure i
@@ -141,10 +146,12 @@ partial def exportExpr (E : Expr) : ExportM Nat := do
       IO.println s!"{i} #EP {← exportExpr e₁} {← exportExpr e₂} {← exportExpr e₃}"; pure i
     | .lit (.natVal n) => let i ← alloc E; IO.println s!"{i} #EN {n}"; pure i
     | .lit (.strVal s) => let i ← alloc E; IO.println s!"{i} #ET {s}"; pure i
+    | .lit (.byteArrayVal _) => throwError "byte array literals are not supported by this exporter"
     | .mdata _ _ => unreachable!
     | .proj n k e =>
       let i ← alloc E; IO.println s!"{i} #EJ {← exportName n} {k} {← exportExpr e}"; pure i
 
+@[deprecated "instead, use https://github.com/leanprover/lean4export" (since := "2026-10-27")]
 partial def exportDef (n : Name) : ExportM Unit := do
   if (← get).defs.contains n then return
   let ci ← getConstInfo n
@@ -202,6 +209,7 @@ where
 
 end
 
+@[deprecated "instead, use https://github.com/leanprover/lean4export" (since := "2026-10-27")]
 def runExportM {α : Type} (m : ExportM α) : CoreM α := m.run' default
 
 -- #eval runExportM (exportDef `Lean.Expr)

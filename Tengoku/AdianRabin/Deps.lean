@@ -1,1 +1,0 @@
--- AdianRabin: a factory bundle (data/intake/adian-rabin). This file only marks the library for Tengoku/All.lean.

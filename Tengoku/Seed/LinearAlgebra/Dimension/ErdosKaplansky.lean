@@ -2,14 +2,15 @@
 Copyright (c) 2023 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Field.Opposite
-public import Tengoku.Seed.LinearAlgebra.Basis.VectorSpace
 public import Tengoku.Seed.LinearAlgebra.Dimension.Constructions
 public import Tengoku.Seed.SetTheory.Cardinal.Subfield
+
+import Tengoku.Seed.Algebra.Field.Opposite
+import Tengoku.Seed.LinearAlgebra.Basis.VectorSpace
 
 /-!
 # Erdős-Kaplansky theorem
@@ -17,12 +18,9 @@ public import Tengoku.Seed.SetTheory.Cardinal.Subfield
 * `rank_dual_eq_card_dual_of_aleph0_le_rank`: The **Erdős-Kaplansky Theorem** which says that
   the dimension of an infinite-dimensional dual space over a division ring has dimension
   equal to its cardinality.
-
 -/
 
 public section
-
-noncomputable section
 
 universe u v
 
@@ -53,7 +51,7 @@ theorem max_aleph0_card_le_rank_fun_nat : max ℵ₀ #K ≤ Module.rank K (ℕ �
   obtain ⟨⟨ιL, bL⟩⟩ := Module.Free.exists_basis (R := Lᵐᵒᵖ) (M := K)
   have card_ιL : ℵ₀ ≤ #ιL := by
     contrapose! hLK
-    have := @Fintype.ofFinite _ (lt_aleph0_iff_finite.mp hLK)
+    have := @Fintype.ofFinite _ (mk_lt_aleph0_iff.mp hLK)
     rw [bL.repr.toEquiv.cardinal_eq, mk_finsupp_of_fintype,
         ← MulOpposite.opEquiv.cardinal_eq] at card_K ⊢
     apply power_nat_le
@@ -76,7 +74,7 @@ theorem max_aleph0_card_le_rank_fun_nat : max ℵ₀ #K ≤ Module.rank K (ℕ �
   simp_rw [← rep_e, Finset.sum_apply, Pi.smul_apply, Finset.smul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_eq_zero fun i hi ↦ ?_
-  replace eq0 := congr_arg L.subtype (congr_fun eq0 ⟨i, hi⟩)
+  replace eq0 := congr(L.subtype ($eq0 ⟨i, hi⟩))
   rw [Finset.sum_apply, map_sum] at eq0
   have : SMulCommClass Lᵐᵒᵖ K K := ⟨fun _ _ _ ↦ mul_assoc _ _ _⟩
   simp_rw [smul_comm _ (c i), ← Finset.smul_sum]
@@ -137,10 +135,10 @@ theorem lift_rank_lt_rank_dual {K : Type u} {V : Type v} [Field K] [AddCommGroup
 
 theorem rank_lt_rank_dual' {V : Type u} [AddCommGroup V] [Module K V] (h : ℵ₀ ≤ Module.rank K V) :
     Module.rank K V < Module.rank Kᵐᵒᵖ (V →ₗ[K] K) := by
-  convert! lift_rank_lt_rank_dual' h; rw [lift_id]
+  convert lift_rank_lt_rank_dual' h; rw [lift_id]
 
 theorem rank_lt_rank_dual {K V : Type u} [Field K] [AddCommGroup V] [Module K V]
     (h : ℵ₀ ≤ Module.rank K V) : Module.rank K V < Module.rank K (V →ₗ[K] K) := by
-  convert! lift_rank_lt_rank_dual h; rw [lift_id]
+  convert lift_rank_lt_rank_dual h; rw [lift_id]
 
 end Cardinal

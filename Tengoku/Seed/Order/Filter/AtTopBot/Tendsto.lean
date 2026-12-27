@@ -2,7 +2,7 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Jeremy Avigad, Yury Kudryashov, Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -79,7 +79,7 @@ end Filter
 namespace Filter
 
 /-!
-### Sequences
+## Sequences
 -/
 
 theorem _root_.StrictMono.tendsto_atTop {φ : ℕ → ℕ} (h : StrictMono φ) : Tendsto φ atTop atTop :=
@@ -161,10 +161,10 @@ theorem tendsto_atTop_atTop_of_monotone' [Preorder ι] [LinearOrder α] {u : ι 
   rcases not_bddAbove_iff.1 H b with ⟨_, ⟨N, rfl⟩, hN⟩
   exact ⟨N, le_of_lt hN⟩
 
-/-- If a monotone function `u : ι → α` tends to `atTop` along *some* non-trivial filter `l`, then
+/-- If a monotone function `u : ι → α` tends to `atTop` along _some_ non-trivial filter `l`, then
 it tends to `atTop` along `atTop`. -/
 @[to_dual
-/-- If a monotone function `u : ι → α` tends to `atBot` along *some* non-trivial filter `l`, then
+/-- If a monotone function `u : ι → α` tends to `atBot` along _some_ non-trivial filter `l`, then
 it tends to `atBot` along `atBot`. -/]
 theorem tendsto_atTop_of_monotone_of_filter [Preorder ι] [Preorder α] {l : Filter ι} {u : ι → α}
     (h : Monotone u) [NeBot l] (hu : Tendsto u l atTop) : Tendsto u atTop atTop :=

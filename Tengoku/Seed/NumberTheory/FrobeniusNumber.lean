@@ -2,7 +2,7 @@
 Copyright (c) 2021 Alex Zhao. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alex Zhao, Daniel Buth, Sebastian Meier, Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,7 +23,7 @@ largest positive integer that cannot be expressed as a sum of nonnegative multip
 integers. Here we show the Frobenius number of two relatively prime integers `m` and `n` greater
 than 1 is `m * n - m - n`. This result is also known as the Chicken McNugget Theorem.
 
-## Implementation Notes
+## Implementation notes
 
 First we define Frobenius numbers in general using `IsGreatest` and `AddSubmonoid.closure`. Then
 we proceed to compute the Frobenius number of `m` and `n`.
@@ -39,7 +39,6 @@ frobenius number, chicken mcnugget, chinese remainder theorem, AddSubmonoid.clos
 -/
 
 @[expose] public section
-
 
 open Nat
 
@@ -152,9 +151,9 @@ theorem exists_mem_span_nat_finset_of_ge :
   -- It suffices to show `r + n` lies in the ℕ-span of `t`.
   obtain ⟨rx, hrx⟩ : setGcd s ∣ r := (dvd_mod_iff (setGcd_dvd_of_mem hxs)).mpr <|
     (Nat.dvd_add_right <| dvd_mul_of_dvd_right (Finset.dvd_sum fun i _ ↦
-      dvd_mul_of_dvd_right (setGcd_dvd_of_mem (hts i.2)) _) _).mp dvd
-  convert!
-    (sum_mem fun i _ ↦ mul_mem_left _ _ (subset_span i.2) :
+      dvd_mul_of_dvd_right (setGcd_dvd_of_mem (hts i.property)) _) _).mp dvd
+  convert
+    (sum_mem fun i _ ↦ mul_mem_left _ _ (subset_span i.property) :
       -- an explicit ℕ-linear combination of elements of `t` that is equal to `r + n`
        ∑ i : t, (if 0 ≤ a i then rx else x / setGcd s - rx) * (a i).natAbs * i ∈ span t)
   simp_rw [← Int.natCast_inj, hrx, n, Finset.mul_sum, mul_comm _ rx, cast_add, cast_sum, cast_mul,
@@ -194,7 +193,7 @@ instance : IsNoetherian ℕ ℕ where
     · exact Submodule.span_mono (by simp) (hn m le (setGcd_dvd_of_mem hm))
     · exact Submodule.subset_span (by simpa using .inr ⟨gt, hm⟩)
 
-theorem addSubmonoid_fg (s : AddSubmonoid ℕ) : s.FG := by
+theorem addSubmonoid_fg (s : AddSubmonoid ℕ) : IsAddFG s := by
   rw [← s.toNatSubmodule_toAddSubmonoid, ← Submodule.fg_iff_addSubmonoid_fg]
   apply IsNoetherian.noetherian
 

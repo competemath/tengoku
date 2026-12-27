@@ -2,14 +2,14 @@
 Copyright (c) 2025 Olivia Röhrig. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Olivia Röhrig
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Geometry.Convex.Cone.Face.Basic
 
 /-!
-## Face
+# The face lattice of a pointed cone
 
 This file defines the concept of a face of a pointed cone. It also defines the complete lattice
 structure on the collection of all faces of such a cone.
@@ -26,7 +26,6 @@ structure on the collection of all faces of such a cone.
 This is separate from faces of general convex sets in affine spaces, since the empty set is not a
 face of a convex cone, but of the corresponding convex set. The notion we use here allows a clean
 correspondence between the face lattice of convex sets and their homogenization cones.
-
 -/
 
 public section
@@ -37,7 +36,7 @@ variable {R M N : Type*}
 
 section Semiring
 
-variable [Semiring R] [PartialOrder R] [IsOrderedRing R] [AddCommGroup M] [Module R M]
+variable [Semiring R] [PartialOrder R] [IsOrderedRing R] [AddCommMonoid M] [Module R M]
 
 /-- The face lattice of a pointed cone `C`. -/
 structure Face (C : PointedCone R M) extends PointedCone R M where
@@ -47,7 +46,7 @@ namespace Face
 
 variable {C C₁ C₂ : PointedCone R M} {F F₁ F₂ : Face C}
 
--- TODO: This whould not be required if Lean allowed us to write:
+-- TODO: This would not be required if Lean allowed us to write:
 -- `structure Face (C : PointedCone R M) extends toPointedCone : PointedCone R M where`
 -- but as of August 2026 it does not. See:
 -- see https://leanprover.zulipchat.com/#narrow/channel/270676-lean4/topic/Structure.20extensions.20vs.20abbrev.20difference.20in.20dot.20notation/with/581169071
@@ -61,7 +60,7 @@ instance : SetLike (Face C) M where
   coe C := C.toPointedCone
   coe_injective := SetLike.coe_injective.comp <| by rintro ⟨_, _⟩ ⟨_, _⟩ _; congr
 
-instance : PartialOrder (Face C) := .ofSetLike (Face C) M
+instance : PartialOrder (Face C) := .ofSetLike (Face C)
 
 lemma toPointedCone_le : F ≤ C := F.isFaceOf.le
 
@@ -87,7 +86,7 @@ instance : Min (Face C) where
 
 instance : InfSet (Face C) where
   sInf S :=
-    { toSubmodule := C ⊓ sInf {s.1 | s ∈ S}
+    { toSubmodule := C ⊓ sInf {(s.toSubmodule) | s ∈ S}
       isFaceOf := IsFaceOf.sInf _ (fun F Fs ↦ by obtain ⟨F, Fss, rfl⟩ := Fs; exact F.isFaceOf) }
 
 instance : SemilatticeInf (Face C) where
@@ -111,6 +110,7 @@ instance : CompleteSemilatticeInf (Face C) where
 instance : CompleteLattice (Face C) where
   top := ⟨C, .refl _⟩
   le_top F := F.toPointedCone_le
+  __ := instSemilatticeInf
   __ := completeLatticeOfCompleteSemilatticeInf _
 
 instance : Inhabited (Face C) := ⟨⊤⟩
@@ -188,9 +188,7 @@ def prodOrderIso (C : PointedCone R M) (D : PointedCone R N) :
     simp only [Equiv.coe_fn_mk, ge_iff_le, Prod.mk_le_mk]
     intro F₁ F₂; constructor <;> intro a
     · simpa [fst_prod_snd, toPointedCone_le_toPointedCone] using Face.prod_mono a.1 a.2
-    · constructor; all_goals
-      try simpa only [prod_left, prod_right]
-      exact fun _ d ↦ Submodule.map_mono a d
+    · constructor <;> exact fun _ d ↦ Submodule.map_mono a d
 
 end Prod
 

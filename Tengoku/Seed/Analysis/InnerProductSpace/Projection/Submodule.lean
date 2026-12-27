@@ -2,7 +2,7 @@
 Copyright (c) 2019 Zhouhang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zhouhang Zhou, Frédéric Dupuis, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -67,6 +67,22 @@ theorem orthogonal_orthogonal [K.HasOrthogonalProjection] : Kᗮᗮ = K := by
     rw [inner_eq_zero_symm]
     exact hw v hv
 
+/-- If `K` admits an orthogonal projection, then its orthogonal complement relative to a larger
+submodule `W` is involutive. -/
+@[simp]
+theorem orthogonal_inf_orthogonal_inf_of_le {K W : Submodule 𝕜 E} [K.HasOrthogonalProjection]
+    (h : K ≤ W) :
+    (Kᗮ ⊓ W)ᗮ ⊓ W = K := by
+  let f := W.subtypeₗᵢ
+  let K' := K.comap f.toLinearMap
+  have hW : f.range = W := by simp [f]
+  have hK : K'.map f.toLinearMap = K := by simp [K', map_comap_eq, hW, h]
+  have : (K ⊓ W.subtypeₗᵢ.range).HasOrthogonalProjection := by simpa [inf_eq_left.mpr h]
+  calc (Kᗮ ⊓ W)ᗮ ⊓ W
+    _ = ((K'.map f.toLinearMap)ᗮ ⊓ f.range)ᗮ ⊓ f.range := by rw [hW, hK]
+    _ = K'ᗮᗮ.map f.toLinearMap := by rw [map_orthogonal, map_orthogonal]
+    _ = K := by simp [orthogonal_orthogonal, hK]
+
 lemma orthogonal_le_orthogonal_iff {K₀ K₁ : Submodule 𝕜 E} [K₀.HasOrthogonalProjection]
     [K₁.HasOrthogonalProjection] : K₀ᗮ ≤ K₁ᗮ ↔ K₁ ≤ K₀ :=
   ⟨fun h ↦ by simpa using orthogonal_le h, orthogonal_le⟩
@@ -94,15 +110,10 @@ theorem orthogonal_orthogonal_eq_closure [CompleteSpace E] :
 
 variable {K}
 
-@[deprecated isCompl_orthogonal (since := "2026-05-07")]
-theorem isCompl_orthogonal_of_hasOrthogonalProjection [K.HasOrthogonalProjection] : IsCompl K Kᗮ :=
-  K.isCompl_orthogonal
-
 @[simp]
 theorem orthogonalComplement_eq_orthogonalComplement {L : Submodule 𝕜 E} [K.HasOrthogonalProjection]
     [L.HasOrthogonalProjection] : Kᗮ = Lᗮ ↔ K = L :=
-  ⟨fun h ↦ by simpa using congr(Submodule.orthogonal $(h)),
-    fun h ↦ congr(Submodule.orthogonal $(h))⟩
+  ⟨fun h ↦ by simpa using congr($(h).orthogonal), fun h ↦ congr($(h).orthogonal)⟩
 
 @[simp]
 theorem orthogonal_eq_bot_iff [K.HasOrthogonalProjection] : Kᗮ = ⊥ ↔ K = ⊤ := by
@@ -111,7 +122,9 @@ theorem orthogonal_eq_bot_iff [K.HasOrthogonalProjection] : Kᗮ = ⊥ ↔ K = �
   have : K ⊔ Kᗮ = ⊤ := Submodule.sup_orthogonal_of_hasOrthogonalProjection
   rwa [h, sup_comm, bot_sup_eq] at this
 
-open Topology RCLike Real Filter
+open RCLike Real Filter
+
+open scoped Topology
 
 /-- Given a monotone family `U` of complete submodules of `E` and a fixed `x : E`,
 the orthogonal projection of `x` on `U i` tends to the orthogonal projection of `x` on
@@ -151,7 +164,7 @@ theorem starProjection_tendsto_self {ι : Type*} [Preorder ι]
   have : (⨆ i, U i).topologicalClosure.HasOrthogonalProjection := by
     rw [top_unique hU']
     infer_instance
-  convert! starProjection_tendsto_closure_iSup U hU x
+  convert starProjection_tendsto_closure_iSup U hU x
   rw [eq_comm, starProjection_eq_self_iff, top_unique hU']
   trivial
 
@@ -170,16 +183,8 @@ theorem topologicalClosure_eq_top_iff [CompleteSpace E] :
 theorem orthogonalProjectionOnto_apply_eq_projectionOnto [K.HasOrthogonalProjection] (x : E) :
     K.orthogonalProjectionOnto x = K.projectionOnto _ K.isCompl_orthogonal x := rfl
 
-@[deprecated (since := "2026-05-05")]
-alias orthogonalProjection_apply_eq_linearProjOfIsCompl :=
-  orthogonalProjectionOnto_apply_eq_projectionOnto
-
 theorem toLinearMap_orthogonalProjectionOnto_eq_projectionOnto [K.HasOrthogonalProjection] :
     (K.orthogonalProjectionOnto : E →ₗ[𝕜] K) = K.projectionOnto _ K.isCompl_orthogonal := rfl
-
-@[deprecated (since := "2026-05-05")]
-alias toLinearMap_orthogonalProjection_eq_linearProjOfIsCompl :=
-  toLinearMap_orthogonalProjectionOnto_eq_projectionOnto
 
 open Submodule in
 theorem toLinearMap_starProjection_eq_isComplProjection [K.HasOrthogonalProjection] :

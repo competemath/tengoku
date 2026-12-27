@@ -2,24 +2,24 @@
 Copyright (c) 2025 Vasilii Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasilii Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.PNat.Basic
 public meta import Tengoku.Seed.Tactic.ToAdditive
-
+public import Tengoku.Seed.Data.PNat.Basic
 
 /-!
 # `pnat_to_nat`
 
 This file implements the `pnat_to_nat` tactic that shifts `PNat`s in the context to `Nat`.
 
-## Implementation details
+## Implementation notes
+
 The implementation follows these steps:
+
 1. For each `x : PNat` in the context, add the hypothesis `0 < (↑x : ℕ)`.
 2. Translate arithmetic on `PNat` to `Nat` using the `pnat_to_nat_coe` simp set.
-
 -/
 
 public meta section

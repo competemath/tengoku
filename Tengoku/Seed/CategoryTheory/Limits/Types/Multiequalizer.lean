@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,6 @@ Given `J : MulticospanShape` and `I : MulticospanIndex J (Type u)`,
 we define a type `I.sections`. When `c : Multifork I`, we show
 that `c` is a limit iff the canonical map
 `c.toSections : c.pt → I.sections` is a bijection.
-
 -/
 
 @[expose] public section
@@ -69,7 +68,7 @@ types and `c` a multifork for `I`, this is the canonical map `c.pt → I.section
 @[simps]
 def toSections (x : c.pt) : I.sections where
   val i := c.ι i x
-  property r := ConcreteCategory.congr_hom (c.condition r) x
+  property r := congr($(c.condition r) x)
 
 lemma toSections_fac : I.sectionsEquiv.symm ∘ Types.sectionOfCone c = c.toSections := rfl
 

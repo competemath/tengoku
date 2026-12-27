@@ -2,7 +2,7 @@
 Copyright (c) 2026 Jun Kwon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Peter Nelson, Jun Kwon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,7 @@ This file defines the lattice-like structures on graphs.
 
 ## Main results
 
-- `SemilatticeInf (Graph α β)`
+* `SemilatticeInf (Graph α β)`
 
 ## Implementation notes
 
@@ -25,9 +25,8 @@ This has the effect of, when taking the intersection of non-compatible graphs,
 
 ## TODO
 
-+ Add `ConditionallyCompleteCompleteLatticeInf (Graph α β)` after splitting
+* Add `ConditionallyCompleteCompleteLatticeInf (Graph α β)` after splitting
   `ConditionallyCompleteCompleteLattice`.
-
 -/
 
 public section

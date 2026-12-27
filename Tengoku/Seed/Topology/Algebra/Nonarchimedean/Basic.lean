@@ -2,13 +2,11 @@
 Copyright (c) 2021 Ashwin Iyengar. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Buzzard, Johan Commelin, Ashwin Iyengar, Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Subgroup.Basic
 public import Tengoku.Seed.Topology.Algebra.OpenSubgroup
-public import Tengoku.Seed.Topology.Algebra.Ring.Basic
 
 /-!
 # Nonarchimedean Topology
@@ -22,10 +20,9 @@ group is nonarchimedean.
 
 ## Definitions
 
-- `NonarchimedeanAddGroup`: nonarchimedean additive group.
-- `NonarchimedeanGroup`: nonarchimedean multiplicative group.
-- `NonarchimedeanRing`: nonarchimedean ring.
-
+* `NonarchimedeanAddGroup`: nonarchimedean additive group.
+* `NonarchimedeanGroup`: nonarchimedean multiplicative group.
+* `NonarchimedeanRing`: nonarchimedean ring.
 -/
 
 public section
@@ -64,7 +61,8 @@ variable {H : Type*} [Group H] [TopologicalSpace H] [IsTopologicalGroup H]
 variable {K : Type*} [Group K] [TopologicalSpace K] [NonarchimedeanGroup K]
 
 /-- If a topological group embeds into a nonarchimedean group, then it is nonarchimedean. -/
-@[to_additive]
+@[to_additive /-- If a topological additive group embeds into a nonarchimedean additive group, then
+it is nonarchimedean. -/]
 theorem nonarchimedean_of_emb (f : G →* H) (emb : IsOpenEmbedding f) : NonarchimedeanGroup H :=
   { is_nonarchimedean := fun U hU =>
       have h₁ : f ⁻¹' U ∈ 𝓝 (1 : G) := by

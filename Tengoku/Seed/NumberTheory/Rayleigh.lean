@@ -2,11 +2,11 @@
 Copyright (c) 2023 Jason Yuen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jason Yuen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Real.ConjExponents
+public import Tengoku.Seed.Basic.Real.ConjExponents
 public import Tengoku.Seed.NumberTheory.Real.Irrational
 
 /-!
@@ -41,7 +41,7 @@ The main statements are:
 
 ## References
 
-* [Wikipedia, *Beatty sequence*](https://en.wikipedia.org/wiki/Beatty_sequence)
+* [Wikipedia, _Beatty sequence_](https://en.wikipedia.org/wiki/Beatty_sequence)
 
 ## Tags
 

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -31,7 +31,6 @@ along the localization functor `L`.
 ## References
 
 * https://ncatlab.org/nlab/show/derived+functor
-
 -/
 
 @[expose] public section
@@ -59,7 +58,7 @@ lemma isLeftDerivedFunctor_iff_isRightKanExtension [L.IsLocalization W] :
   · exact fun _ => IsLeftDerivedFunctor.isRightKanExtension LF α W
   · exact fun h => ⟨h⟩
 
-variable {RF RF'} in
+variable {LF LF'} in
 lemma isLeftDerivedFunctor_iff_of_iso (α' : L ⋙ LF' ⟶ F) (W : MorphismProperty C)
     [L.IsLocalization W] (e : LF ≅ LF') (comm : whiskerLeft L e.hom ≫ α' = α) :
     LF.IsLeftDerivedFunctor α W ↔ LF'.IsLeftDerivedFunctor α' W := by

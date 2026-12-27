@@ -2,7 +2,7 @@
 Copyright (c) 2024 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser, Kyle Miller, Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -38,6 +38,7 @@ def error {α : Type _} (trace : Array Name) (m : MessageData) : MetaM α :=
 
 /--
 Core algorithm for normalizing instances.
+
 * Ideally, the term is replaced with a synthesized instance.
 * If not, it is reduced to a constructor
   and each instance implicit field is given the same treatment.
@@ -47,6 +48,9 @@ is `withReducible` with some exceptions.
 -/
 partial def makeFastInstance (inst expectedType : Expr) (root := true) (trace : Array Name := #[]) :
     MetaM Expr := withReducible do
+  -- Telescope since it might be a family of instances.
+  forallTelescopeReducing expectedType fun xs expectedType => do mkLambdaFVars xs <| ← do
+  let inst ← whnfI <| mkAppN inst xs
   withTraceNode `Elab.fast_instance (fun _ => return m!"type: {expectedType}") do
   let some className ← isClass? expectedType
     | error trace m!"Can only be used for classes, but type is{indentExpr expectedType}"
@@ -71,7 +75,7 @@ partial def makeFastInstance (inst expectedType : Expr) (root := true) (trace : 
         is not defeq to inferred instance{indentExpr new}"
   -- Otherwise, try to reduce it to a constructor.
   else
-    (← whnfI inst).withApp fun f args => do
+    inst.withApp fun f args => do
     let error' (m : MessageData) : MetaM Expr := do
       if isStructure (← getEnv) className then
         error trace m
@@ -122,7 +126,7 @@ constructor applications that leverage existing instances. It uses the expected 
 the constructor applications and lambda binders of data fields.
 
 For instance, when used as
-```lean
+```code lean
 instance instSemiring : Semiring X := sorry
 instance instRing : Ring X := fast_instance% Function.Injective.ring ..
 ```
@@ -139,16 +143,14 @@ public def elabFastInstance : TermElab
     let inst ← withSynthesize <| elabTerm arg expectedType?
     let expectedType ← expectedType?.getDM (inferType inst)
     try
-      -- Telescope since it might be a family of instances.
-      forallTelescopeReducing expectedType fun xs expectedType => do
-        mkLambdaFVars xs <| ← withNewMCtxDepth <| makeFastInstance inst expectedType
+      withNewMCtxDepth <| makeFastInstance inst expectedType
     catch e =>
       logException e
       return inst
   | _, _ => Elab.throwUnsupportedSyntax
 
-/-- `inferInstanceAs% A` is shorthand for `fast_instance% inferInstanceAs A`.
-This is preferred over `inferInstanceAs` when the instance can be reduced to
+/-- `inferInstanceAs% A` is shorthand for `fast_instance% _root_.inferInstanceAs A`.
+This is preferred over `_root_.inferInstanceAs` when the instance can be reduced to
 constructor applications. In that case, the parameters of the constructors will be filled in
 using the expected type, so that the instance will unfold nicely during unification. -/
 macro "inferInstanceAs% " source:term : term =>

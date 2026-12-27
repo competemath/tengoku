@@ -2,13 +2,10 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Pi.Lemmas
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.BinaryBiproducts
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Abelian
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
@@ -39,7 +36,7 @@ instance : HasFiniteBiproducts (ModuleCat.{v} R) :=
 @[simps cone_pt isLimit_lift]
 def binaryProductLimitCone (M N : ModuleCat.{v} R) : Limits.LimitCone (pair M N) where
   cone :=
-    { pt := ModuleCat.of R (M × N)
+    { pt := ↧(M × N)
       π :=
         { app := fun j =>
             Discrete.casesOn j fun j =>
@@ -68,7 +65,7 @@ theorem binaryProductLimitCone_cone_π_app_right (M N : ModuleCat.{v} R) :
 the Cartesian product of the underlying types:
 -/
 noncomputable def biprodIsoProd (M N : ModuleCat.{v} R) :
-    (M ⊞ N : ModuleCat.{v} R) ≅ ModuleCat.of R (M × N) :=
+    (M ⊞ N : ModuleCat.{v} R) ≅ ↧(M × N) :=
   IsLimit.conePointUniqueUpToIso (BinaryBiproduct.isLimit M N) (binaryProductLimitCone M N).isLimit
 
 @[simp, elementwise]
@@ -85,12 +82,11 @@ namespace HasLimit
 
 variable {J : Type w} (f : J → ModuleCat.{max w v} R)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The map from an arbitrary cone over an indexed family of abelian groups
 to the Cartesian product of those groups.
 -/
 @[simps!]
-def lift (s : Fan f) : s.pt ⟶ ModuleCat.of R (∀ j, f j) :=
+def lift (s : Fan f) : s.pt ⟶ ↧(∀ j, f j) :=
   ofHom
   { toFun := fun x j => s.π.app ⟨j⟩ x
     map_add' := fun x y => by
@@ -105,14 +101,12 @@ def lift (s : Fan f) : s.pt ⟶ ModuleCat.of R (∀ j, f j) :=
 @[simps]
 def productLimitCone : Limits.LimitCone (Discrete.functor f) where
   cone :=
-    { pt := ModuleCat.of R (∀ j, f j)
+    { pt := ↧(∀ j, f j)
       π := Discrete.natTrans fun j => ofHom (LinearMap.proj j.as : (∀ j, f j) →ₗ[R] f j.as) }
   isLimit :=
     { lift := lift.{_, v} f
       fac := fun _ _ => rfl
-      uniq := fun s m w => by
-        ext x j
-        exact congr_arg (fun g : s.pt ⟶ f j => (g : s.pt → f j) x) (w ⟨j⟩) }
+      uniq s m w := by ext x j; congrm $(w ⟨j⟩) x }
 
 end HasLimit
 
@@ -124,7 +118,7 @@ variable {J : Type} (f : J → ModuleCat.{v} R)
 on the dependent function type.
 -/
 noncomputable def biproductIsoPi [Finite J] (f : J → ModuleCat.{v} R) :
-    ((⨁ f) : ModuleCat.{v} R) ≅ ModuleCat.of R (∀ j, f j) :=
+    ((⨁ f) : ModuleCat.{v} R) ≅ ↧(∀ j, f j) :=
   IsLimit.conePointUniqueUpToIso (biproduct.isLimit f) (productLimitCone f).isLimit
 
 @[simp, elementwise]
@@ -142,7 +136,6 @@ variable {R : Type u} {A M B : Type v} [Ring R] [AddCommGroup A] [Module R A] [A
   [Module R B] [AddCommGroup M] [Module R M]
 
 variable {j : A →ₗ[R] M} {g : M →ₗ[R] B}
-
 
 set_option backward.privateInPublic true in
 private noncomputable def lequivProdOfRightSplitExact' {f : B →ₗ[R] M} (hj : Function.Injective j)

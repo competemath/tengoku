@@ -2,18 +2,19 @@
 Copyright (c) 2018 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Jens Wagemaker, Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.GCDMonoid.Basic
-public import Tengoku.Seed.Data.Multiset.OrderedMonoid
+public import Tengoku.Seed.Algebra.Order.Monoid.Multiset
 public import Tengoku.Seed.RingTheory.UniqueFactorizationDomain.Basic
 
 /-!
 # Unique factorization and normalization
 
 ## Main definitions
+
 * `UniqueFactorizationMonoid.normalizedFactors`: choose a multiset of prime factors that are unique
   by normalizing them.
 * `UniqueFactorizationMonoid.normalizationMonoid`: choose a way of normalizing the elements of a UFM
@@ -67,7 +68,7 @@ theorem prime_of_normalized_factor {a : α} : ∀ x : α, x ∈ normalizedFactor
   rw [normalizedFactors, factors]
   split_ifs with ane0; · simp
   intro x hx; rcases Multiset.mem_map.1 hx with ⟨y, ⟨hy, rfl⟩⟩
-  rw [(normalize_associated _).prime_iff]
+  rw [prime_normalize_iff]
   exact (Classical.choose_spec (UniqueFactorizationMonoid.exists_prime_factors a ane0)).1 y hy
 
 theorem irreducible_of_normalized_factor {a : α} :
@@ -89,13 +90,13 @@ theorem normalizedFactors_irreducible {a : α} (ha : Irreducible a) :
   have p_mem : p ∈ normalizedFactors a := by
     rw [hp]
     exact Multiset.mem_singleton_self _
-  convert! hp
+  convert hp
   rwa [← normalize_normalized_factor p p_mem, normalize_eq_normalize_iff, dvd_dvd_iff_associated]
 
 theorem normalizedFactors_eq_of_dvd (a : α) :
-    ∀ᵉ (p ∈ normalizedFactors a) (q ∈ normalizedFactors a), p ∣ q → p = q := by
+    ∀ p ∈ normalizedFactors a, ∀ q ∈ normalizedFactors a, p ∣ q → p = q := by
   intro p hp q hq hdvd
-  convert!
+  convert
     normalize_eq_normalize hdvd
       ((prime_of_normalized_factor _ hp).irreducible.dvd_symm
         (prime_of_normalized_factor _ hq).irreducible hdvd) <;>
@@ -328,7 +329,7 @@ theorem normalizedFactors_multiset_prod (s : Multiset α) (hs : 0 ∉ s) :
   · obtain rfl : s = 0 := by
       apply Multiset.eq_zero_of_forall_notMem
       intro _
-      convert! hs
+      convert hs
     simp
   induction s using Multiset.induction with
   | empty => simp
@@ -349,11 +350,8 @@ bijection between the `normalizedFactors` of `a` and of `f a`.
 def normalizedFactorsEquiv (he : ∀ x, normalize (f x) = f (normalize x)) (a : α) :
     {x // x ∈ normalizedFactors a} ≃ {y // y ∈ normalizedFactors (f a)} :=
   Equiv.subtypeEquiv f fun x ↦ by
-    rcases eq_or_ne a 0 with rfl | ha
-    · simp
-    · simp [mem_normalizedFactors_iff' ha,
-        mem_normalizedFactors_iff' (EmbeddingLike.map_ne_zero_iff.mpr ha), map_dvd_iff_dvd_symm,
-        MulEquiv.irreducible_iff, he]
+    obtain rfl | ha := eq_or_ne a 0 <;>
+      simp [mem_normalizedFactors_iff', MulEquiv.irreducible_iff, *]
 
 @[simp]
 theorem normalizedFactorsEquiv_apply (he : ∀ x, normalize (f x) = f (normalize x))

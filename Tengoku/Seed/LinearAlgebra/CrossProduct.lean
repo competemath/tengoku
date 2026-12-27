@@ -2,16 +2,13 @@
 Copyright (c) 2021 Martin Dvorak. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Martin Dvorak, Kyle Miller, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Lie.Basic
-public import Tengoku.Seed.LinearAlgebra.BilinearMap
-public import Tengoku.Seed.LinearAlgebra.LinearIndependent.Lemmas
-public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Basic
-public import Tengoku.Seed.LinearAlgebra.Matrix.Notation
 public import Tengoku.Seed.GroupTheory.GroupAction.Ring
+public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Cross products
@@ -41,7 +38,6 @@ cross product
 -/
 
 @[expose] public section
-
 
 open Matrix
 
@@ -178,8 +174,9 @@ theorem cross_cross_eq_smul_sub_smul (u v w : Fin 3 → R) :
     u ⨯₃ v ⨯₃ w = (u ⬝ᵥ w) • v - (v ⬝ᵥ w) • u := by
   simp_rw [cross_apply, vec3_dotProduct]
   ext i
-  fin_cases i <;>
-  · simp only [Fin.isValue, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.reduceFinMk, cons_val,
+  fin_cases i
+  all_goals
+    simp only [Fin.isValue, Nat.succ_eq_add_one, Nat.reduceAdd, Fin.reduceFinMk, cons_val,
       Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring
 
@@ -188,7 +185,8 @@ theorem cross_cross_eq_smul_sub_smul' (u v w : Fin 3 → R) :
     u ⨯₃ (v ⨯₃ w) = (u ⬝ᵥ w) • v - (v ⬝ᵥ u) • w := by
   simp_rw [cross_apply, vec3_dotProduct]
   ext i
-  fin_cases i <;>
-  · simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, cons_val, cons_val_one,
+  fin_cases i
+  all_goals
+    simp only [Nat.succ_eq_add_one, Nat.reduceAdd, Fin.isValue, cons_val, cons_val_one,
       cons_val_zero, Fin.reduceFinMk, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     ring

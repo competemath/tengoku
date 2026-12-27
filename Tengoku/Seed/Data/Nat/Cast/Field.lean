@@ -2,15 +2,14 @@
 Copyright (c) 2014 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Yaël Dillies, Patrick Stevens
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.CharZero.Defs
-public import Tengoku.Seed.Data.Nat.Cast.Basic
-public import Tengoku.Seed.Tactic.Common
 public import Tengoku.Seed.Algebra.Field.Defs
-public import Tengoku.Seed.Algebra.GroupWithZero.Units.Basic
+public import Tengoku.Seed.Data.Nat.Cast.Basic
+
+import Tengoku.Seed.Algebra.GroupWithZero.Units.Basic
 
 /-!
 # Cast of naturals into fields
@@ -23,7 +22,6 @@ This file concerns the canonical homomorphism `ℕ → F`, where `F` is a field.
 -/
 
 public section
-
 
 namespace Nat
 

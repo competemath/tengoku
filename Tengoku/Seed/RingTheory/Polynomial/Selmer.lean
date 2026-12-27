@@ -2,13 +2,13 @@
 Copyright (c) 2022 Thomas Browning. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Complex.Polynomial.UnitTrinomial
-public import Tengoku.Seed.RingTheory.Polynomial.GaussLemma
-public import Tengoku.Seed.Tactic.LinearCombination
+
+import Tengoku.Seed.RingTheory.Polynomial.GaussLemma
 
 /-!
 # Irreducibility of Selmer Polynomials
@@ -17,13 +17,12 @@ This file proves irreducibility of the Selmer polynomials `X ^ n - X - 1`.
 
 ## Main results
 
-- `X_pow_sub_X_sub_one_irreducible`: The Selmer polynomials `X ^ n - X - 1` are irreducible.
+* `X_pow_sub_X_sub_one_irreducible`: The Selmer polynomials `X ^ n - X - 1` are irreducible.
 
 TODO: Show that the Selmer polynomials have full Galois group.
 -/
 
 public section
-
 
 namespace Polynomial
 

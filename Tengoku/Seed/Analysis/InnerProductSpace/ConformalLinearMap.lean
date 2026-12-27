@@ -2,12 +2,12 @@
 Copyright (c) 2021 Yourong Zang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yourong Zang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Operator.Conformal
 public import Tengoku.Seed.Analysis.InnerProductSpace.LinearMap
+public import Tengoku.Seed.Analysis.Normed.Operator.Conformal
 
 /-!
 # Conformal maps between inner product spaces
@@ -17,20 +17,17 @@ In an inner product space, a map is conformal iff it preserves inner products up
 
 public section
 
-
 variable {E F : Type*}
 variable [NormedAddCommGroup E] [NormedAddCommGroup F]
 variable [InnerProductSpace ℝ E] [InnerProductSpace ℝ F]
 
 open LinearIsometry ContinuousLinearMap
 
-open RealInnerProductSpace
+open scoped RealInnerProductSpace
 
 /-- A map between two inner product spaces is a conformal map if and only if it preserves inner
 products up to a scalar factor, i.e., there exists a positive `c : ℝ` such that
-`⟪f u, f v⟫ = c * ⟪u, v⟫` for all `u`, `v`.
-@isnad1 id=iff.0h3v.s8.2fa0ebb3790b from=seed src=0 shape=7e23d8df vocab=0e883e8e
--/
+`⟪f u, f v⟫ = c * ⟪u, v⟫` for all `u`, `v`. -/
 theorem isConformalMap_iff (f : E →L[ℝ] F) :
     IsConformalMap f ↔ ∃ c : ℝ, 0 < c ∧ ∀ u v : E, ⟪f u, f v⟫ = c * ⟪u, v⟫ := by
   constructor

@@ -2,18 +2,20 @@
 Copyright (c) 2024 Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Lean.Meta.Transform
-public meta import Lean.Meta.Inductive
 public meta import Lean.Elab.Deriving.Basic
 public meta import Lean.Elab.Deriving.Util
-public import Tengoku.Seed.Data.Countable.Defs
-public import Tengoku.Seed.Data.Nat.Pairing
+public meta import Lean.Meta.Inductive
+public meta import Lean.Meta.Transform
 public meta import Tengoku.Seed.Tactic.ToAdditive
 public meta import Tengoku.Seed.Tactic.ToDual
+public import Tengoku.Seed.Basic.Countable.Defs
+public import Tengoku.Seed.Data.Nat.Pairing
+
+set_option doc.verso.module false
 
 /-!
 # `Countable` deriving handler
@@ -98,7 +100,6 @@ theorem pair_encode_step {p : Prop} {α : Sort*} [Countable α]
     {a b : α} {m n : ℕ}
     (h : a = b → m = n → p) : Nat.pair (encode a) m = Nat.pair (encode b) n → p :=
   cons_eq_imp fun ha => h (encode_injective ha)
-
 
 /-!
 ### Implementation
@@ -272,7 +273,9 @@ def mkCountableInstance (declNames : Array Name) : CommandElabM Bool := do
   for declName in declNames do
     if seen.contains declName then continue
     let indVal ← getConstInfoInduct declName
-    if indVal.isNested || indVal.isReflexive then
+    if indVal.isNested then
+      return false -- not supported yet
+    if ← liftTermElabM <| isReflexive indVal then
       return false -- not supported yet
     seen := seen.append (NameSet.ofList indVal.all)
     toVisit := toVisit.push indVal

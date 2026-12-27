@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,7 +22,6 @@ understood to entail having a bottom and a top element.
 -/
 
 @[expose] public section
-
 
 universe u
 
@@ -46,31 +45,32 @@ attribute [instance] BddLat.isBoundedOrder
 abbrev of (α : Type*) [Lattice α] [BoundedOrder α] : BddLat where
   carrier := α
 
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `BddLat.of X` as `↧X`. -/
+@[app_delab BddLat.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
+
 theorem coe_of (α : Type*) [Lattice α] [BoundedOrder α] : ↥(of α) = α :=
   rfl
 
 /-- The type of morphisms in `BddLat`. -/
 @[ext]
 structure Hom (X Y : BddLat.{u}) where
-  private mk ::
+  _mkInternal ::
   /-- The underlying `BoundedLatticeHom`. -/
   hom' : BoundedLatticeHom X Y
 
 instance : Inhabited BddLat :=
   ⟨of PUnit⟩
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 instance : LargeCategory.{u} BddLat where
   Hom := Hom
   id X := ⟨BoundedLatticeHom.id X⟩
   comp f g := ⟨g.hom'.comp f.hom'⟩
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 instance : ConcreteCategory BddLat (BoundedLatticeHom · ·) where
   hom := Hom.hom'
-  ofHom := Hom.mk
+  ofHom := Hom._mkInternal
 
 /-- Turn a morphism in `BddLat` back into a `BoundedLatticeHom`. -/
 abbrev Hom.hom {X Y : BddLat.{u}} (f : Hom X Y) :=
@@ -88,14 +88,12 @@ def Hom.Simps.hom (X Y : BddLat.{u}) (f : Hom X Y) :=
 
 initialize_simps_projections Hom (hom' → hom)
 
-@[simp]
 lemma hom_id {X : Lat} : (𝟙 X : X ⟶ X).hom = LatticeHom.id _ := rfl
 
 /- Provided for rewriting. -/
 lemma id_apply (X : Lat) (x : X) :
     (𝟙 X : X ⟶ X) x = x := by simp
 
-@[simp]
 lemma hom_comp {X Y Z : Lat} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).hom = g.hom.comp f.hom := rfl
 
@@ -112,19 +110,19 @@ lemma hom_ext {X Y : BddLat} {f g : X ⟶ Y} (hf : f.hom = g.hom) : f = g :=
   Hom.ext hf
 
 instance hasForgetToBddOrd : HasForget₂ BddLat BddOrd where
-  forget₂.obj X := .of X
+  forget₂.obj X := ↧X
   forget₂.map f := BddOrd.ofHom f.hom.toBoundedOrderHom
 
 instance hasForgetToLat : HasForget₂ BddLat Lat where
-  forget₂.obj X := .of X
+  forget₂.obj X := ↧X
   forget₂.map f := Lat.ofHom f.hom.toLatticeHom
 
 instance hasForgetToSemilatSup : HasForget₂ BddLat SemilatSupCat where
-  forget₂.obj X := .of X
+  forget₂.obj X := ↧X
   forget₂.map f := f.hom.toSupBotHom
 
 instance hasForgetToSemilatInf : HasForget₂ BddLat SemilatInfCat where
-  forget₂.obj X := .of X
+  forget₂.obj X := ↧X
   forget₂.map f := f.hom.toInfTopHom
 
 @[simp]
@@ -164,8 +162,8 @@ theorem forget_semilatInf_partOrd_eq_forget_bddOrd_partOrd :
 between them. -/
 @[simps]
 def Iso.mk {α β : BddLat.{u}} (e : α ≃o β) : α ≅ β where
-  hom := ofHom e
-  inv := ofHom e.symm
+  hom := ofHom e.toBoundedLatticeHom
+  inv := ofHom e.symm.toBoundedLatticeHom
   hom_inv_id := by ext; exact e.symm_apply_apply _
   inv_hom_id := by ext; exact e.apply_symm_apply _
 
@@ -206,7 +204,7 @@ theorem bddLat_dual_comp_forget_to_semilatInfCat :
 
 /-- The functor that adds a bottom and a top element to a lattice. This is the free functor. -/
 def latToBddLat : Lat.{u} ⥤ BddLat where
-  obj X := .of <| WithTop <| WithBot X
+  obj X := ↧(WithTop <| WithBot X)
   map f := BddLat.ofHom <| LatticeHom.withTopWithBot f.hom
 
 /-- `latToBddLat` is left adjoint to the forgetful functor, meaning it is the free
@@ -216,8 +214,8 @@ def latToBddLatForgetAdjunction : latToBddLat.{u} ⊣ forget₂ BddLat Lat :=
     { homEquiv X _ :=
         { toFun f := Lat.ofHom
             { toFun := f ∘ some ∘ some
-              map_sup' := fun a b => (congr_arg f <| by rfl).trans (f.hom.map_sup' _ _)
-              map_inf' := fun a b => (congr_arg f <| by rfl).trans (f.hom.map_inf' _ _) }
+              map_sup' := fun a b => congr(f $(by rfl)).trans (f.hom.map_sup' _ _)
+              map_inf' := fun a b => congr(f $(by rfl)).trans (f.hom.map_inf' _ _) }
           invFun f := BddLat.ofHom <| LatticeHom.withTopWithBot' f.hom
           left_inv := fun f =>
             BddLat.ext fun a =>

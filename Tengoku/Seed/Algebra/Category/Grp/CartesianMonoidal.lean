@@ -2,7 +2,7 @@
 Copyright (c) 2025 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -33,7 +33,7 @@ def binaryProductLimitCone (G H : GrpCat.{u}) : LimitCone (pair G H) where
 /-- We choose `GrpCat.of (G × H)` as the product of `G` and `H` and `GrpCat.of PUnit` as
 the terminal object. -/
 noncomputable instance cartesianMonoidalCategoryGrp : CartesianMonoidalCategory GrpCat.{u} :=
-  .ofChosenFiniteProducts ⟨_, (isZero_of_subsingleton (GrpCat.of PUnit.{u + 1})).isTerminal⟩
+  .ofChosenFiniteProducts ⟨_, (isZero_of_subsingleton ↧PUnit.{u + 1}).isTerminal⟩
     fun G H ↦ binaryProductLimitCone G H
 
 noncomputable instance : BraidedCategory GrpCat.{u} := .ofCartesianMonoidalCategory
@@ -63,7 +63,7 @@ def binaryProductLimitCone (G H : AddGrpCat.{u}) : LimitCone (pair G H) where
 /-- We choose `AddGrpCat.of (G × H)` as the product of `G` and `H` and `AddGrpCat.of PUnit` as
 the terminal object. -/
 noncomputable instance cartesianMonoidalCategoryAddGrp : CartesianMonoidalCategory AddGrpCat.{u} :=
-  .ofChosenFiniteProducts ⟨_, (isZero_of_subsingleton (AddGrpCat.of PUnit.{u + 1})).isTerminal⟩
+  .ofChosenFiniteProducts ⟨_, (isZero_of_subsingleton ↧PUnit.{u + 1}).isTerminal⟩
     fun G H ↦ binaryProductLimitCone G H
 
 noncomputable instance : BraidedCategory AddGrpCat.{u} := .ofCartesianMonoidalCategory
@@ -93,7 +93,7 @@ def binaryProductLimitCone (G H : CommGrpCat.{u}) : LimitCone (pair G H) where
 /-- We choose `CommGrpCat.of (G × H)` as the product of `G` and `H` and `CommGrpCat.of PUnit` as
 the terminal object. -/
 noncomputable instance cartesianMonoidalCategory : CartesianMonoidalCategory CommGrpCat.{u} :=
-  .ofChosenFiniteProducts ⟨_, (isZero_of_subsingleton (CommGrpCat.of PUnit.{u + 1})).isTerminal⟩
+  .ofChosenFiniteProducts ⟨_, (isZero_of_subsingleton ↧PUnit.{u + 1}).isTerminal⟩
     fun G H ↦ binaryProductLimitCone G H
 
 noncomputable instance : BraidedCategory CommGrpCat.{u} := .ofCartesianMonoidalCategory
@@ -117,7 +117,7 @@ namespace AddCommGrpCat
 `AddCommGrpCat.of PUnit` as the terminal object. -/
 @[instance_reducible]
 noncomputable def cartesianMonoidalCategory : CartesianMonoidalCategory AddCommGrpCat.{u} :=
-  .ofChosenFiniteProducts ⟨_, (isZero_of_subsingleton (AddCommGrpCat.of PUnit.{u + 1})).isTerminal⟩
+  .ofChosenFiniteProducts ⟨_, (isZero_of_subsingleton ↧PUnit.{u + 1}).isTerminal⟩
     fun G H ↦ binaryProductLimitCone G H
 
 attribute [local instance] cartesianMonoidalCategory

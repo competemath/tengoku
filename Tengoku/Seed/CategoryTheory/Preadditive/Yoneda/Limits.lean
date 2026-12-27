@@ -2,13 +2,12 @@
 Copyright (c) 2022 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Preadditive.Yoneda.Basic
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Abelian
-public import Tengoku.Seed.CategoryTheory.Limits.Yoneda
+public import Tengoku.Seed.CategoryTheory.Preadditive.Yoneda.Basic
 
 /-!
 # The Yoneda embedding for preadditive categories preserves limits
@@ -19,11 +18,9 @@ The Yoneda embedding for preadditive categories preserves limits.
 
 This is in a separate file to avoid having to import the development of the abelian structure on
 `ModuleCat` in the main file about the preadditive Yoneda embedding.
-
 -/
 
 public section
-
 
 universe v u
 

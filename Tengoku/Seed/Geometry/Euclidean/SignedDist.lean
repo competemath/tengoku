@@ -2,12 +2,13 @@
 Copyright (c) 2025 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Geometry.Euclidean.Projection
 public import Tengoku.Seed.Analysis.Normed.Module.Normalize
+public import Tengoku.Seed.Geometry.Euclidean.Projection
+public import Tengoku.Seed.Topology.Algebra.ContinuousAffineMap.Topology
 
 /-!
 # Signed distance to an affine subspace in a Euclidean space.
@@ -25,12 +26,10 @@ reference point.
 
 ## References
 
-* https://en.wikipedia.org/wiki/Trilinear_coordinates
-
+* {url}`https://en.wikipedia.org/wiki/Trilinear_coordinates`
 -/
 
 @[expose] public section
-
 
 open EuclideanGeometry NormedSpace
 open scoped RealInnerProductSpace
@@ -44,10 +43,8 @@ section signedDist
 The signed distance between two points `p` and `q`, in the direction of a reference vector `v`.
 It is the size of `q - p` in the direction of `v`.
 In the degenerate case `v = 0`, it returns `0`.
-
-TODO: once we have a topology on `P →ᴬ[ℝ] ℝ`, the type should be `P →ᴬ[ℝ] P →ᴬ[ℝ] ℝ`.
 -/
-noncomputable def signedDist (v : V) : P →ᵃ[ℝ] P →ᴬ[ℝ] ℝ where
+noncomputable def signedDist (v : V) : P →ᴬ[ℝ] P →ᴬ[ℝ] ℝ where
   toFun p := (innerSL ℝ (normalize v)).toContinuousAffineMap.comp
     (ContinuousAffineMap.id ℝ P -ᵥ .const ℝ P p)
   linear := {
@@ -57,6 +54,7 @@ noncomputable def signedDist (v : V) : P →ᵃ[ℝ] P →ᴬ[ℝ] ℝ where
   map_vadd' p v' := by
     ext q
     simp [vsub_vadd_eq_vsub_sub, inner_sub_right, ← sub_eq_neg_add]
+  cont := by fun_prop
 
 variable (v w : V) (p q r : P)
 
@@ -281,8 +279,8 @@ lemma abs_signedInfDist_eq_dist_of_mem_affineSpan_insert {x : P}
     orthogonalProjection_vsub_orthogonalProjection, norm_smul, abs_mul]
 
 lemma signedInfDist_singleton :
-    (affineSpan ℝ ({q} : Set P)).signedInfDist p = signedDist (p -ᵥ q) q := by
-  simpa using signedInfDist_eq_signedDist_of_mem (mem_affineSpan ℝ (Set.mem_singleton q))
+    ({q} : AffineSubspace ℝ P).signedInfDist p = signedDist (p -ᵥ q) q := by
+  simpa using signedInfDist_eq_signedDist_of_mem (mem_singleton q)
 
 end AffineSubspace
 
@@ -339,7 +337,7 @@ lemma abs_signedInfDist_eq_dist_of_mem_affineSpan_range {p : P}
     orthogonalProjectionSpan]
   · simp_rw [range_faceOpposite_points]
   rw [affineSpan_insert_affineSpan]
-  convert! h
+  convert h
   exact Set.insert_image_compl_eq_range s.points i
 
 end Simplex

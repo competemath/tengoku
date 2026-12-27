@@ -2,14 +2,14 @@
 Copyright (c) 2025 Violeta Hernández Palacios. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Violeta Hernández Palacios
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Order.Interval.Set.OrdConnected
 
 /-!
-### Order instances on quotients
+# Order instances on quotients
 
 We define a `Preorder` instance on a general `Quotient`, as the transitive closure of the
 `x ≤ y ∨ x ≈ y` relation. This is the quotient object in the category of preorders.
@@ -40,13 +40,11 @@ instance : LE (Quotient s) where
 theorem le_def {x y : α} :
     Quotient.mk s x ≤ Quotient.mk s y ↔ Relation.TransGen (fun x y ↦ x ≤ y ∨ x ≈ y) x y := .rfl
 
-instance : @Std.Refl (Quotient s) (· ≤ ·) where
-  refl x := by
+instance : Preorder (Quotient s) where
+  le_refl x := by
     induction x using Quotient.inductionOn with | h x
     exact .single <| .inr (refl x)
-
-instance : IsTrans (Quotient s) (· ≤ ·) where
-  trans x y z h₁ h₂ := by
+  le_trans x y z h₁ h₂ := by
     induction x using Quotient.inductionOn with | h x
     induction y using Quotient.inductionOn with | h y
     induction z using Quotient.inductionOn with | h z
@@ -59,10 +57,6 @@ instance [@Std.Total α (· ≤ ·)] : @Std.Total (Quotient s) (· ≤ ·) where
     obtain h | h := total_of (· ≤ ·) x y
     · exact .inl <| .single <| .inl h
     · exact .inr <| .single <| .inl h
-
-instance : Preorder (Quotient s) where
-  le_refl := refl
-  le_trans _ _ _ := _root_.trans
 
 end LE
 

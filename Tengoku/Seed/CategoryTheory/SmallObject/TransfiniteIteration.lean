@@ -2,13 +2,12 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.SmallObject.Iteration.Nonempty
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.TransfiniteComposition
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Preorder.WellOrderContinuous
+public import Tengoku.Seed.CategoryTheory.SmallObject.Iteration.Nonempty
 
 /-!
 # The transfinite iteration of a successor structure
@@ -17,7 +16,6 @@ Given a successor structure `Φ : SuccStruct C`
 (see the file `Mathlib/CategoryTheory/SmallObject/Iteration/Basic.lean`)
 and a well-ordered type `J`, we define the iteration `Φ.iteration J : C`. It is
 defined as the colimit of a functor `Φ.iterationFunctor J : J ⥤ C`.
-
 -/
 
 @[expose] public section
@@ -37,7 +35,6 @@ variable {J} in
 this is the unique element in `Φ.Iteration j`. -/
 noncomputable def iter (j : J) : Φ.Iteration j := Classical.arbitrary _
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Given `Φ : SuccStruct C` and a well-ordered type `J`, this
 is the functor `J ⥤ C` which gives the iterations of `Φ` indexed by `J`. -/
 noncomputable def iterationFunctor : J ⥤ C where
@@ -67,19 +64,17 @@ lemma iterationFunctor_obj (i : J) {j : J} (iter : Φ.Iteration j) (hi : i ≤ j
     (Φ.iterationFunctor J).obj i = iter.F.obj ⟨i, hi⟩ :=
   Iteration.congr_obj (Φ.iter i) iter i (by simp) hi
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma arrowMk_iterationFunctor_map (i₁ i₂ : J) (h₁₂ : i₁ ≤ i₂)
     {j : J} (iter : Φ.Iteration j) (hj : i₂ ≤ j) :
     Arrow.mk ((Φ.iterationFunctor J).map (homOfLE h₁₂)) =
       Arrow.mk (iter.F.map (homOfLE h₁₂ : ⟨i₁, h₁₂.trans hj⟩ ⟶ ⟨i₂, hj⟩)) := by
   dsimp [iterationFunctor]
   rw [Iteration.arrow_mk_mapObj]
-  exact Arrow.ext (Iteration.congr_obj _ _ _ _ _)
-    (Iteration.congr_obj _ _ _ _ _) (Iteration.congr_map _ _ _ _ _)
+  exact Arrow.ext (Iteration.congr_obj ..)
+    (Iteration.congr_obj ..) (Iteration.congr_map ..)
 
 variable (J)
 
-set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
 instance : (Φ.iterationFunctor J).IsWellOrderContinuous where
   nonempty_isColimit i hi := ⟨by
@@ -89,7 +84,7 @@ instance : (Φ.iterationFunctor J).IsWellOrderContinuous where
         rintro ⟨k₁, h₁⟩ ⟨k₂, h₂⟩ f
         apply Arrow.mk_injective
         simpa using! Φ.arrowMk_iterationFunctor_map k₁ k₂ (leOfHom f) (Φ.iter i) h₂.le)
-    refine (IsColimit.precomposeInvEquiv e _).1 ?_
+    refine (IsColimit.precomposeInvEquiv e _).toFun ?_
     refine IsColimit.ofIsoColimit ((Φ.iter i).isColimit i hi (by simp)) ?_
     refine Cocone.ext (eqToIso (Φ.iterationFunctor_obj i (Φ.iter i) (by simp)).symm) ?_
     rintro ⟨k, hk⟩
@@ -100,7 +95,6 @@ instance : (Φ.iterationFunctor J).IsWellOrderContinuous where
 noncomputable def iterationFunctorObjBotIso : (Φ.iterationFunctor J).obj ⊥ ≅ Φ.X₀ :=
   eqToIso (Φ.iter ⊥).obj_bot
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The natural map `Φ.X₀ ⟶ (Φ.iterationFunctor J).obj j`. -/
 noncomputable def ιIterationFunctor :
     (Functor.const _).obj Φ.X₀ ⟶ Φ.iterationFunctor J where

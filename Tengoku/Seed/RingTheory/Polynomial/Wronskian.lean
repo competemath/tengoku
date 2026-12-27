@@ -2,7 +2,7 @@
 Copyright (c) 2024 Jineon Baek and Seewoo Lee. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jineon Baek, Seewoo Lee
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,15 +19,15 @@ We also prove basic properties of it.
 
 ## Main declarations
 
-- `Polynomial.wronskian_eq_of_sum_zero`: We have `W(a, b) = W(b, c)` when `a + b + c = 0`.
-- `Polynomial.degree_wronskian_lt_add`: Degree of Wronskian `W(a, b)` is strictly smaller than
+* `Polynomial.wronskian_eq_of_sum_zero`: We have `W(a, b) = W(b, c)` when `a + b + c = 0`.
+* `Polynomial.degree_wronskian_lt_add`: Degree of Wronskian `W(a, b)` is strictly smaller than
   the sum of degrees of `a` and `b`
-- `Polynomial.natDegree_wronskian_lt_add`: `natDegree` version of the above theorem.
+* `Polynomial.natDegree_wronskian_lt_add`: `natDegree` version of the above theorem.
   We need to assume that the Wronskian is nonzero. (Otherwise, `a = b = 1` gives a counterexample.)
 
 ## TODO
 
-- Define Wronskian for n-tuple of polynomials, not necessarily two.
+* Define Wronskian for n-tuple of polynomials, not necessarily two.
 -/
 
 @[expose] public section
@@ -114,7 +114,7 @@ theorem natDegree_wronskian_lt_add {a b : R[X]} (hw : wronskian a b ≠ 0) :
   have ha : a ≠ 0 := by intro h; subst h; rw [wronskian_zero_left] at hw; exact hw rfl
   have hb : b ≠ 0 := by intro h; subst h; rw [wronskian_zero_right] at hw; exact hw rfl
   rw [← WithBot.coe_lt_coe, WithBot.coe_add]
-  convert! ← degree_wronskian_lt_add ha hb
+  convert ← degree_wronskian_lt_add ha hb
   · exact Polynomial.degree_eq_natDegree hw
   · exact Polynomial.degree_eq_natDegree ha
   · exact Polynomial.degree_eq_natDegree hb

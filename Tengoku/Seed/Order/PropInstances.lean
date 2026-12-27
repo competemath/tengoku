@@ -2,18 +2,16 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Order.Disjoint
 
 /-!
-
 # The order on `Prop`
 
 Instances on `Prop` such as `DistribLattice`, `BoundedOrder`, `LinearOrder`.
-
 -/
 
 public section
@@ -48,7 +46,14 @@ theorem Prop.top_eq_true : (⊤ : Prop) = True :=
 instance Prop.le_total : @Std.Total Prop (· ≤ ·) :=
   ⟨fun p q => by by_cases h : q <;> simp [h]⟩
 
-noncomputable instance Prop.linearOrder : LinearOrder Prop := by
+/--
+The order on `Prop` is a `LinearOrder`.
+
+This is not an instance since `LinearOrder` includes decidability instances, which we want to avoid
+for `Prop`.
+-/
+@[expose, instance_reducible]
+noncomputable def Prop.linearOrder : LinearOrder Prop := by
   classical
   exact Lattice.toLinearOrder Prop
 

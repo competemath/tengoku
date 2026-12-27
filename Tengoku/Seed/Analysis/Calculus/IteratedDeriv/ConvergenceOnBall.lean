@@ -2,14 +2,15 @@
 Copyright (c) 2025 Vasilii Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasilii Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Analytic.Uniqueness
 public import Tengoku.Seed.Analysis.Calculus.IteratedDeriv.Defs
 public import Tengoku.Seed.Analysis.Normed.Module.Connected
 public import Tengoku.Seed.Analysis.RCLike.Basic
+
+import Tengoku.Seed.Analysis.Analytic.Uniqueness
 
 /-!
 # Taylor series converges to function on whole ball
@@ -23,9 +24,7 @@ public section
 variable {𝕜 : Type*} [RCLike 𝕜] {f : 𝕜 → 𝕜} {x : 𝕜}
 
 /-- If `f` is analytic on `Bᵣ(x₀)` and its Taylor series converges on this ball, then it converges
-to `f`.
-@isnad1 id=hasfpowe.3h4v.s8.fb24bf9fc6b0 from=seed src=0 shape=3340565f vocab=50e55b90
--/
+to `f`. -/
 theorem AnalyticOn.hasFPowerSeriesOnSubball
     {r : ENNReal} (hr_pos : 0 < r) (h : AnalyticOn 𝕜 f (Metric.eball x r)) :
     letI p := FormalMultilinearSeries.ofScalars 𝕜 (fun n ↦ iteratedDeriv n f x / n.factorial);
@@ -55,9 +54,7 @@ to `f` on this ball. This is a stronger version of `AnalyticAt.hasFPowerSeriesAt
 the assumption `RCLike 𝕜`.
 
 For example, over the `p`-adic numbers, the indicator function of the unit ball is
-analytic everywhere, but it agrees with the sum of its Taylor series only on this unit ball.
-@isnad1 id=hasfpowe.2h3v.s9.d2c947e933e8 from=seed src=0 shape=2a274954 vocab=96f16db1
--/
+analytic everywhere, but it agrees with the sum of its Taylor series only on this unit ball. -/
 theorem AnalyticOn.hasFPowerSeriesOnBall :
     letI p := FormalMultilinearSeries.ofScalars 𝕜 (fun n ↦ iteratedDeriv n f x / n.factorial);
     0 < p.radius → AnalyticOn 𝕜 f (Metric.eball x p.radius) →

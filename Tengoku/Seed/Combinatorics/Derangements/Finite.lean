@@ -2,14 +2,15 @@
 Copyright (c) 2021 Henry Swanson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Henry Swanson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Ring.Finset
 public import Tengoku.Seed.Combinatorics.Derangements.Basic
-public import Tengoku.Seed.Data.Fintype.BigOperators
-public import Tengoku.Seed.Tactic.Ring
+
+import Tengoku.Seed.Algebra.BigOperators.Ring.Finset
+import Tengoku.Seed.Data.Fintype.BigOperators
+import Tengoku.Seed.Tactic.Ring
 
 /-!
 # Derangements on fintypes
@@ -30,16 +31,13 @@ This file contains lemmas that describe the cardinality of `derangements α` whe
 
 @[expose] public section
 
-
 open derangements Equiv Fintype
 
 variable {α : Type*} [DecidableEq α] [Fintype α]
 
 instance : DecidablePred (· ∈ derangements α) := fun _ => Fintype.decidableForallFintype
 
-instance : Fintype (derangements α) :=
-  inferInstanceAs <| Fintype { f : Perm α | ∀ x : α, f x ≠ x }
-
+example : Fintype (derangements α) := inferInstance
 
 theorem card_derangements_invariant {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
     [DecidableEq β] (h : card α = card β) : card (derangements α) = card (derangements β) :=
@@ -64,6 +62,7 @@ theorem card_derangements_fin_add_two (n : ℕ) :
     mul_add, Nat.cast_id]
 
 /-- The number of derangements of an `n`-element set. -/
+@[oeis A000166]
 def numDerangements : ℕ → ℕ
   | 0 => 1
   | 1 => 0

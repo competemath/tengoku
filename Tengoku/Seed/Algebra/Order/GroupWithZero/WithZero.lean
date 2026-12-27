@@ -2,14 +2,13 @@
 Copyright (c) 2024 Kevin Buzzard. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Buzzard
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.GroupWithZero.Basic
 public import Tengoku.Seed.Algebra.Order.GroupWithZero.Canonical
-/-!
 
+/-!
 # Covariant instances on `WithZero`
 
 Adding a zero to a type with a preorder and multiplication which satisfies some
@@ -25,7 +24,6 @@ which is `PosMulStrictMono (WithZero α)`.
 
 The type `ℤᵐ⁰ := WithZero (Multiplicative ℤ)` is used a lot in mathlib's valuation
 theory. These instances enable lemmas such as `mul_pos` to fire on `ℤᵐ⁰`.
-
 -/
 
 @[expose] public section

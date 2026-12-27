@@ -2,13 +2,14 @@
 Copyright (c) 2024 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.InnerProductSpace.Positive
 public import Tengoku.Seed.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
-public import Tengoku.Seed.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Tengoku.Seed.Analysis.InnerProductSpace.Positive
+
+import Tengoku.Seed.Analysis.CStarAlgebra.ContinuousLinearMap
 
 /-!
 # Continuous linear maps on a Hilbert space are a `StarOrderedRing`
@@ -18,7 +19,6 @@ In this file we show that the continuous linear maps on a complex Hilbert space 
 prove that, with respect to this partial order, a map is positive if every element of the
 real spectrum is nonnegative. Consequently, when `H` is a Hilbert space, then `H →L[ℂ] H` is
 equipped with all the usual instances of the continuous functional calculus.
-
 -/
 
 public section
@@ -32,9 +32,6 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 variable [Algebra ℝ (H →L[𝕜] H)] [IsScalarTower ℝ 𝕜 (H →L[𝕜] H)]
 
 open scoped InnerProductSpace in
-/--
-@isnad1 id=spectrum.1h3v.s10.397d5715e96c from=seed src=0 shape=d64abc06 vocab=94d62f2a
--/
 lemma IsPositive.spectrumRestricts {f : H →L[𝕜] H} (hf : f.IsPositive) :
     SpectrumRestricts f ContinuousMap.realToNNReal := by
   rw [SpectrumRestricts.nnreal_iff]
@@ -58,9 +55,7 @@ instance : NonnegSpectrumClass ℝ (H →L[𝕜] H) where
     QuasispectrumRestricts.nnreal_iff.mp <| sub_zero f ▸ hf.spectrumRestricts
 
 /-- Because this takes `ContinuousFunctionalCalculus ℝ (H →L[𝕜] H) IsSelfAdjoint` as an argument,
-and for the moment we only have this for `𝕜 := ℂ`, this is not registered as an instance.
-@isnad1 id=starorde.0h2v.s10.38ea33bcda22 from=seed src=0 shape=1d1c9d7e vocab=beebfb1e
--/
+and for the moment we only have this for `𝕜 := ℂ`, this is not registered as an instance. -/
 lemma instStarOrderedRingRCLike
     [ContinuousFunctionalCalculus ℝ (H →L[𝕜] H) IsSelfAdjoint] :
     StarOrderedRing (H →L[𝕜] H) where
@@ -81,9 +76,6 @@ lemma instStarOrderedRingRCLike
       | zero => exact isPositive_zero
       | add f g _ _ hf hg => exact hf.add hg
 
-/--
-@isnad1 id=starorde.0h1v.s7.aaf811c57214 from=seed src=0 shape=42be25bf vocab=affe6415
--/
 instance instStarOrderedRing {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] : StarOrderedRing (H →L[ℂ] H) :=
   instStarOrderedRingRCLike

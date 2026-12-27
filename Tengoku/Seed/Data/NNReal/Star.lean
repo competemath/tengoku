@@ -1,32 +1,8 @@
 /-
-Copyright (c) 2023 Jireh Loreaux. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
-module
+module -- shake: keep-all
 
-public import Tengoku.Seed.Data.NNReal.Defs
-public import Tengoku.Seed.Data.Real.Star
+public import Tengoku.Seed.Basic.NNReal.Star
 
-/-!
-# The non-negative real numbers are a \*-ring, with the trivial \*-structure
--/
-
-public section
-
-assert_not_exists Finset
-
-open scoped NNReal
-
-instance : StarRing ℝ≥0 := starRingOfComm
-
-instance : TrivialStar ℝ≥0 where
-  star_trivial _ := rfl
-
-instance : StarModule ℝ≥0 ℝ where
-  star_smul := by simp only [star_trivial, forall_const]
-
-instance {E : Type*} [AddCommMonoid E] [Star E] [Module ℝ E] [StarModule ℝ E] :
-    StarModule ℝ≥0 E where
-  star_smul _ := star_smul (_ : ℝ)
+deprecated_module (since := "2026-08-27")

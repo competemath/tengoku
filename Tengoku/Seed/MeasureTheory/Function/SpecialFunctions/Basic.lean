@@ -2,14 +2,15 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.SpecialFunctions.Pow.NNReal
 public import Tengoku.Seed.MeasureTheory.Constructions.BorelSpace.Complex
-public import Tengoku.Seed.MeasureTheory.Constructions.BorelSpace.Metric
-public import Tengoku.Seed.MeasureTheory.Constructions.BorelSpace.Real
+
+import Tengoku.Seed.MeasureTheory.Constructions.BorelSpace.Metric
+import Tengoku.Seed.MeasureTheory.Constructions.BorelSpace.Real
 
 /-!
 # Measurability of real and complex functions
@@ -281,7 +282,8 @@ instance Complex.hasMeasurablePow : MeasurablePow ℂ ℂ :=
 
 instance Real.hasMeasurablePow : MeasurablePow ℝ ℝ := ⟨Complex.measurable_re.comp <| by fun_prop⟩
 
-instance NNReal.hasMeasurablePow : MeasurablePow ℝ≥0 ℝ := ⟨Measurable.subtype_mk (by fun_prop)⟩
+instance NNReal.hasMeasurablePow : MeasurablePow ℝ≥0 ℝ :=
+  ⟨.nonnegMk (by fun_prop) fun p ↦ Real.rpow_nonneg p.1.val_nonneg _⟩
 
 instance ENNReal.hasMeasurablePow : MeasurablePow ℝ≥0∞ ℝ := by
   refine ⟨ENNReal.measurable_of_measurable_nnreal_prod ?_ ?_⟩

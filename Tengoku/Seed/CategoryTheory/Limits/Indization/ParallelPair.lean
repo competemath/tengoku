@@ -2,7 +2,7 @@
 Copyright (c) 2025 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,10 +16,10 @@ We show that if `A` and `B` are ind-objects and `f` and `g` are natural transfor
 `A` and `B`, then there is a small filtered category `I` such that `A`, `B`, `f` and `g` are
 commonly presented by diagrams and natural transformations in `I ⥤ C`.
 
-
 ## References
-* [M. Kashiwara, P. Schapira, *Categories and Sheaves*][Kashiwara2006], Proposition 6.1.15 (though
-  our proof is more direct).
+
+* {cite "Kashiwara2006"}[M. Kashiwara, P. Schapira, _Categories and Sheaves_], Proposition 6.1.15
+  (though our proof is more direct).
 -/
 
 @[expose] public section
@@ -105,10 +105,9 @@ def ϕ : F₁ f g P₁ P₂ ⟶ F₂ f g P₁ P₂ where
   naturality _ _ h := by
     have := h.w
     simp only [prod'_map, Functor.comp_map, Prod.hom_ext_iff,
-      CostructuredArrow.hom_eq_iff] at this
+      CostructuredArrow.ext_iff] at this
     exact this.1
 
-set_option backward.defeqAttrib.useBackward true in
 theorem hf : f = IsColimit.map (isColimit₁ f g P₁ P₂)
     (Cocone.mk B (ι₂ f g P₁ P₂)) (whiskerRight (ϕ f g P₁ P₂) yoneda) := by
   refine (isColimit₁ f g P₁ P₂).hom_ext (fun i => ?_)
@@ -121,10 +120,9 @@ def ψ : F₁ f g P₁ P₂ ⟶ F₂ f g P₁ P₂ where
   naturality _ _ h := by
     have := h.w
     simp only [prod'_map, Functor.comp_map, Prod.hom_ext_iff,
-      CostructuredArrow.hom_eq_iff] at this
+      CostructuredArrow.ext_iff] at this
     exact this.2
 
-set_option backward.defeqAttrib.useBackward true in
 theorem hg : g = IsColimit.map (isColimit₁ f g P₁ P₂)
     (Cocone.mk B (ι₂ f g P₁ P₂)) (whiskerRight (ψ f g P₁ P₂) yoneda) := by
   refine (isColimit₁ f g P₁ P₂).hom_ext (fun i => ?_)

@@ -2,14 +2,12 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Chris Hughes, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.Submodule.Lattice
 public import Tengoku.Seed.RingTheory.Ideal.Defs
-public import Tengoku.Seed.Tactic.NormNum.Inv
-public import Tengoku.Seed.Tactic.NormNum.Pow
 
 /-!
 # The lattice of ideals in a ring
@@ -22,7 +20,6 @@ Support right ideals, and two-sided ideals over non-commutative rings.
 -/
 
 public section
-
 
 universe u v w
 

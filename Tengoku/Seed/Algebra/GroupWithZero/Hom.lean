@@ -2,7 +2,7 @@
 Copyright (c) 2020 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,6 @@ This file defines homomorphisms of monoids with zero.
 
 We also define coercion to a function, and usual operations: composition, identity homomorphism,
 pointwise multiplication and pointwise inversion.
-
 
 ## Notation
 
@@ -51,18 +50,44 @@ lemma of_injective {f : F} (hf : Injective f) [NeZero a] : NeZero (f a) :=
 
 end NeZero
 
+namespace ZeroHom
+
+variable {M N P : Type*}
+
+/-- Given two zero-preserving morphisms `f`, `g` to a `MulZeroClass`,
+`f * g` is the zero-preserving morphism sending `x` to `f x * g x`. -/
+instance [Zero M] [MulZeroClass N] : Mul (ZeroHom M N) where
+  mul f g :=
+    { toFun m := f m * g m
+      map_zero' := by simp }
+
+instance [Zero M] [MulZeroClass N] : IsMulApply (ZeroHom M N) where
+
+@[simp]
+theorem ofFun_mul [Zero M] [MulZeroClass N] [DecidableEq M] (f g : M → N) :
+    ofFun (f * g) = ofFun f * ofFun g :=
+  ext fun x ↦ by by_cases hx : x = 0 <;> simp [hx]
+
+theorem mul_comp [Zero M] [Zero N] [MulZeroClass P] (g₁ g₂ : ZeroHom N P) (f : ZeroHom M N) :
+    (g₁ * g₂).comp f = g₁.comp f * g₂.comp f := rfl
+
+end ZeroHom
+
 variable {F α β γ δ M₀ : Type*} [MulZeroOneClass α] [MulZeroOneClass β] [MulZeroOneClass γ]
   [MulZeroOneClass δ]
 
-/-- `MonoidWithZeroHomClass F α β` states that `F` is a type of
+/--
+`MonoidWithZeroHomClass F α β` states that `F` is a type of
 `MonoidWithZero`-preserving homomorphisms.
 
-You should also extend this typeclass when you extend `MonoidWithZeroHom`. -/
+You should also extend this typeclass when you extend `MonoidWithZeroHom`.
+-/
 class MonoidWithZeroHomClass (F : Type*) (α β : outParam Type*) [MulZeroOneClass α]
     [MulZeroOneClass β] [FunLike F α β] : Prop
   extends MonoidHomClass F α β, ZeroHomClass F α β
 
-/-- `α →*₀ β` is the type of functions `α → β` that preserve
+/--
+`α →*₀ β` is the type of functions `α → β` that preserve
 the `MonoidWithZero` structure.
 
 `MonoidWithZeroHom` is also used for group homomorphisms.
@@ -70,7 +95,8 @@ the `MonoidWithZero` structure.
 When possible, instead of parametrizing results over `(f : α →*₀ β)`,
 you should parametrize over `(F : Type*) [MonoidWithZeroHomClass F α β] (f : F)`.
 
-When you extend this structure, make sure to extend `MonoidWithZeroHomClass`. -/
+When you extend this structure, make sure to extend `MonoidWithZeroHomClass`.
+-/
 structure MonoidWithZeroHom (α β : Type*) [MulZeroOneClass α] [MulZeroOneClass β]
   extends ZeroHom α β, MonoidHom α β
 
@@ -79,7 +105,7 @@ infixr:25 " →*₀ " => MonoidWithZeroHom
 
 /-- Turn an element of a type `F` satisfying `MonoidWithZeroHomClass F α β` into an actual
 `MonoidWithZeroHom`. -/
-def MonoidWithZeroHom.ofClass [FunLike F α β] [MonoidWithZeroHomClass F α β]
+protected def MonoidWithZeroHom.ofClass [FunLike F α β] [MonoidWithZeroHomClass F α β]
     (f : F) : α →*₀ β := { (f : α →* β), (f : ZeroHom α β) with }
 
 namespace MonoidWithZeroHom
@@ -87,6 +113,7 @@ namespace MonoidWithZeroHom
 attribute [nolint docBlame] toMonoidHom
 attribute [nolint docBlame] toZeroHom
 
+@[macro_inline]
 instance funLike : FunLike (α →*₀ β) α β where
   coe f := f.toFun
   coe_injective f g h := by obtain ⟨⟨_, _⟩, _⟩ := f; obtain ⟨⟨_, _⟩, _⟩ := g; congr
@@ -134,9 +161,9 @@ lemma toMonoidHom_coe (f : α →*₀ β) : f.toMonoidHom.toFun = f := rfl
 
 end Coes
 
-/-- Copy of a `MonoidHom` with a new `toFun` equal to the old one. Useful to fix
+/-- Copy of a `MonoidWithZeroHom` with a new `toFun` equal to the old one. Useful to fix
 definitional equalities. -/
-protected def copy (f : α →*₀ β) (f' : α → β) (h : f' = f) : α →* β :=
+protected def copy (f : α →*₀ β) (f' : α → β) (h : f' = f) : α →*₀ β :=
   { f.toZeroHom.copy f' h, f.toMonoidHom.copy f' h with }
 
 @[simp]
@@ -211,7 +238,7 @@ monoid with zero morphism sending `x` to `f x * g x`. -/
 instance {β} [CommMonoidWithZero β] : Mul (α →*₀ β) where
   mul f g :=
     { (f * g : α →* β) with
-      map_zero' := by dsimp; rw [map_zero, zero_mul] }
+      map_zero' := by simp }
 
 /-- The trivial homomorphism between monoids with zero, sending 0 to 0 and all other elements to 1.
 -/

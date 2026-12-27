@@ -2,15 +2,15 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Group.OrderIso
-public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.OrderDual
-public import Tengoku.Seed.Order.Bounds.OrderIso
-public import Tengoku.Seed.Order.GaloisConnection.Basic
 public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Basic
+public import Tengoku.Seed.Algebra.Order.Group.OrderIso
+public import Tengoku.Seed.Order.GaloisConnection.Basic
+
+import Tengoku.Seed.Order.Bounds.OrderIso
 
 /-!
 # Upper/lower bounds in ordered monoids and groups

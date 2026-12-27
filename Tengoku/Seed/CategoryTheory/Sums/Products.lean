@@ -2,12 +2,12 @@
 Copyright (c) 2025 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sums.Associator
 public import Tengoku.Seed.CategoryTheory.Products.Associator
+public import Tengoku.Seed.CategoryTheory.Sums.Associator
 
 /-!
 # Functors out of sums of categories.
@@ -16,7 +16,6 @@ This file records the universal property of sums of categories as an equivalence
 categories `Sum.functorEquiv : A ⊕ A' ⥤ B ≌ (A ⥤ B) × (A' ⥤ B)`, and characterizes its
 precompositions with the left and right inclusion as corresponding to the projections on
 the product side.
-
 -/
 
 @[expose] public section

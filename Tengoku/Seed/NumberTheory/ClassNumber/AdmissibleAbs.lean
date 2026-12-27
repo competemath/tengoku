@@ -2,13 +2,14 @@
 Copyright (c) 2021 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Algebra.Basic
 public import Tengoku.Seed.Algebra.Order.Archimedean.Real.Basic
 public import Tengoku.Seed.NumberTheory.ClassNumber.AdmissibleAbsoluteValue
+
+import Tengoku.Seed.Algebra.Algebra.Basic
 
 /-!
 # Admissible absolute value on the integers
@@ -24,7 +25,6 @@ is finite.
 -/
 
 @[expose] public section
-
 
 namespace AbsoluteValue
 
@@ -49,7 +49,7 @@ theorem exists_partition_int (n : ℕ) {ε : ℝ} (hε : 0 < ε) {b : ℤ} (hb :
     exact Int.emod_lt_abs _ hb
   intro i₀ i₁ hi
   have hi : (⌊↑(A i₀ % b) / abs b • ε⌋.natAbs : ℤ) = ⌊↑(A i₁ % b) / abs b • ε⌋.natAbs :=
-    congr_arg ((↑) : ℕ → ℤ) (Fin.mk_eq_mk.mp hi)
+    congr($(Fin.mk_eq_mk.mp hi))
   rw [natAbs_of_nonneg (hfloor i₀), natAbs_of_nonneg (hfloor i₁)] at hi
   have hi := abs_sub_lt_one_of_floor_eq_floor hi
   rw [abs_sub_comm, ← sub_div, abs_div, abs_of_nonneg hbε.le, div_lt_iff₀ hbε, one_mul] at hi

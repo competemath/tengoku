@@ -2,7 +2,7 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ that have better definitional properties.
 -/
 
 @[expose] public section
-
 
 open Order
 
@@ -264,5 +263,7 @@ def ConditionallyCompleteLattice.copy (c : ConditionallyCompleteLattice α)
     le eq_le sup eq_sup inf eq_inf
   sSup := sSup
   sInf := sInf
-  isLUB_csSup := by subst_vars; exact c.isLUB_csSup
-  isGLB_csInf := by subst_vars; exact c.isGLB_csInf
+  isLUB_sSup_of_isLUB := by subst_vars; exact c.isLUB_sSup_of_isLUB
+  isGLB_sInf_of_isGLB := by subst_vars; exact c.isGLB_sInf_of_isGLB
+  exists_isLUB_of_nonempty_bddAbove := by subst_vars; exact c.exists_isLUB_of_nonempty_bddAbove
+  exists_isGLB_of_nonempty_bddBelow := by subst_vars; exact c.exists_isGLB_of_nonempty_bddBelow

@@ -2,16 +2,18 @@
 Copyright (c) 2014 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Floris van Doorn, Yury Kudryashov, Neil Strickland
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Commute.Defs
 public import Tengoku.Seed.Algebra.Group.Hom.Instances
-public import Tengoku.Seed.Algebra.GroupWithZero.NeZero
 public import Tengoku.Seed.Algebra.Opposites
 public import Tengoku.Seed.Algebra.Ring.Defs
 public import Tengoku.Seed.Tactic.TFAE
+
+import Tengoku.Seed.Algebra.Group.Commute.Defs
+import Tengoku.Seed.Algebra.Group.SelfInv
+import Tengoku.Seed.Algebra.GroupWithZero.NeZero
 
 /-!
 # Semirings and rings
@@ -76,7 +78,7 @@ and `Algebra.lmul`.
 -/
 def mul : R →+ R →+ R where
   toFun := mulLeft
-  map_zero' := ext <| zero_mul
+  map_zero' := ext zero_mul
   map_add' a b := ext <| add_mul a b
 
 lemma mul_apply (x y : R) : mul x y = x * y := rfl
@@ -287,5 +289,17 @@ lemma div_neg_eq_neg_div' (a : R) : a / -b = -a / b := neg_div b a ▸ div_neg _
 lemma inv_neg : (-a)⁻¹ = -a⁻¹ := by rw [neg_inv]
 
 lemma inv_neg_one : (-1 : R)⁻¹ = -1 := by rw [← neg_inv, inv_one]
+
+@[simp]
+lemma isSelfInv_neg_iff : IsSelfInv (-a) ↔ IsSelfInv a := by
+  rw [isSelfInv_iff, isSelfInv_iff, inv_neg, neg_inj]
+
+protected alias ⟨_, IsSelfInv.neg⟩ := isSelfInv_neg_iff
+
+@[simp]
+lemma isSelfNeg_inv_iff : IsSelfNeg a⁻¹ ↔ IsSelfNeg a := by
+  rw [isSelfNeg_iff, isSelfNeg_iff, neg_inv, inv_inj]
+
+protected alias ⟨_, IsSelfNeg.inv⟩ := isSelfNeg_inv_iff
 
 end DivisionMonoid

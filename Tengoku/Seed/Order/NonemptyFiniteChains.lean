@@ -2,13 +2,12 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Category.PartOrd
-public import Tengoku.Seed.Data.Finset.Empty
 public import Tengoku.Seed.Data.Finset.Image
+public import Tengoku.Seed.Order.Category.PartOrd
 
 /-!
 # Nonempty finite chains in a partially ordered type
@@ -17,7 +16,6 @@ Given a partially ordered type `X`, we introduce the type
 `NonemptyFiniteChains` of nonempty finite chains in `X`, i.e.
 nonempty finite subsets `A` of `X` such that all the elements
 in `A` are comparable.
-
 -/
 
 @[expose] public section
@@ -91,5 +89,5 @@ open PartialOrder in
 to `NonemptyFiniteChains X`. -/
 @[simps]
 noncomputable def PartOrd.nonemptyFiniteChainsFunctor : PartOrd.{u} ⥤ PartOrd.{u} where
-  obj X := .of (NonemptyFiniteChains X)
+  obj X := ↧(NonemptyFiniteChains X)
   map f := PartOrd.ofHom (NonemptyFiniteChains.orderHomMap f.hom)

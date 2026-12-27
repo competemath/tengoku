@@ -2,7 +2,7 @@
 Copyright (c) 2022 Joanna Choules. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joanna Choules
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -35,7 +35,6 @@ finite subgraphs `G'' ≤ G'`, the inverse system `finsubgraphHomFunctor` restri
 
 @[expose] public section
 
-
 open Set CategoryTheory
 
 universe u v
@@ -61,13 +60,13 @@ instance : OrderBot G.Finsubgraph where
   bot_le _ := bot_le (α := G.Subgraph)
 
 instance : Max G.Finsubgraph :=
-  ⟨fun G₁ G₂ => ⟨G₁ ⊔ G₂, G₁.2.union G₂.2⟩⟩
+  ⟨fun G₁ G₂ => ⟨G₁ ⊔ G₂, G₁.property.union G₂.property⟩⟩
 
 instance : Min G.Finsubgraph :=
-  ⟨fun G₁ G₂ => ⟨G₁ ⊓ G₂, G₁.2.subset inter_subset_left⟩⟩
+  ⟨fun G₁ G₂ => ⟨G₁ ⊓ G₂, G₁.property.subset inter_subset_left⟩⟩
 
 instance instSDiff : SDiff G.Finsubgraph where
-  sdiff G₁ G₂ := ⟨G₁ \ G₂, G₁.2.subset (Subgraph.verts_mono sdiff_le)⟩
+  sdiff G₁ G₂ := ⟨G₁ \ G₂, G₁.property.subset (Subgraph.verts_mono sdiff_le)⟩
 
 @[simp, norm_cast] lemma coe_bot : (⊥ : G.Finsubgraph) = (⊥ : G.Subgraph) := rfl
 

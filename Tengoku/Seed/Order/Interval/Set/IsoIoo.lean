@@ -2,12 +2,12 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Monotone.Odd
 public import Tengoku.Seed.Algebra.Order.Field.Basic
+public import Tengoku.Seed.Order.Monotone.Odd
 public import Tengoku.Seed.Tactic.FieldSimp
 
 /-!
@@ -21,7 +21,6 @@ In this file we provide an order isomorphism `orderIsoIooNegOneOne` between the 
 
 open Set
 
-set_option backward.isDefEq.respectTransparency false in
 /-- In a linear ordered field, the whole field is order isomorphic to the open interval `(-1, 1)`.
 We consider the actual implementation to be a "black box", so it is irreducible.
 -/
@@ -41,5 +40,5 @@ def orderIsoIooNegOneOne (k : Type*) [Field k] [LinearOrder k] [IsStrictOrderedR
       simp [abs_of_nonneg, mul_add, mul_comm x y, div_lt_div_iff₀, hx.trans_lt (lt_one_add _),
         hy.trans_lt (lt_one_add _), *]
   · refine fun x ↦ Subtype.ext ?_
-    have : 0 < 1 - |(x : k)| := sub_pos.2 (abs_lt.2 x.2)
+    have : 0 < 1 - |(x : k)| := sub_pos.2 (abs_lt.2 x.property)
     simp [field, abs_div, abs_of_pos this]

@@ -2,14 +2,15 @@
 Copyright (c) 2025 Mitchell Horner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mitchell Horner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.SpecificLimits.Basic
 public import Tengoku.Seed.Analysis.Asymptotics.AsymptoticEquivalent
-public import Tengoku.Seed.Data.Nat.Cast.Field
+
 import Tengoku.Seed.Analysis.Asymptotics.Theta
+import Tengoku.Seed.Analysis.SpecificLimits.Basic
+import Tengoku.Seed.Data.Nat.Cast.Field
 
 /-!
 # Binomial coefficients and factorial variants
@@ -24,7 +25,6 @@ This file proves asymptotic theorems for binomial coefficients and factorial var
 -/
 
 public section
-
 
 open Asymptotics Filter Nat Topology
 

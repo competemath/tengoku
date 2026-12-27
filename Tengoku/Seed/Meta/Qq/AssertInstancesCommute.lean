@@ -1,5 +1,5 @@
 /-
-Changed for Tengoku: copied from Qq (leanprover-community/quote4 at 507746ab8f4b); import paths rewritten.
+Changed for Tengoku: copied from Qq (leanprover-community/quote4 at 8fd9207ab2d1); import paths rewritten.
 -/
 module
 
@@ -51,7 +51,7 @@ elab_rules : term <= expectedType | `(assertInstancesCommuteImpl $cont) => do
   | some ⟨fvar, _, _, lhs, rhs⟩ =>
     let n ← mkFreshUserName ((← fvar.getUserName).eraseMacroScopes.appendAfter "_eq")
     let cmd := q(withNewMCtxDepth do withDefault do assertDefEqQ $lhs $rhs)
-    elabTerm (← `($(← exprToSyntax cmd) >>=
+    elabTerm (← `(liftM (m := MetaM) $(← exprToSyntax cmd) >>=
         fun __defeqres =>
           have $(mkIdent n) := __defeqres.1
           assertInstancesCommuteImpl $cont))

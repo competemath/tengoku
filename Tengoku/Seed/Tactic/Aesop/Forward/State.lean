@@ -2,7 +2,7 @@
 Copyright (c) 2024 Xavier Généreux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xavier Généreux, Jannis Limperg
-Changed for Tengoku: copied from Aesop (leanprover-community/aesop at 18889deb9e83); import paths rewritten.
+Changed for Tengoku: copied from Aesop (leanprover-community/aesop at f87ccd51e281); import paths rewritten.
 -/
 module
 
@@ -388,12 +388,15 @@ structure ClusterState where
 namespace ClusterState
 
 instance : Inhabited ClusterState where
-  default := by refine' {
+  default := {
     slots := #[]
+    conclusionDeps := default
+    variableMap := default
+    completeMatches := default
+    haveHypForEachSlot := default
     slotQueues := #[]
     slotQueues_size := by simp
-    ..
-  } <;> exact default
+  }
 
 instance : ToMessageData ClusterState where
   toMessageData cs :=
@@ -782,7 +785,7 @@ structure ForwardState where
 namespace ForwardState
 
 instance : EmptyCollection ForwardState where
-  emptyCollection := by refine' {..} <;> exact .empty
+  emptyCollection := by apply ForwardState.mk <;> exact .empty
 
 instance : ToMessageData ForwardState where
   toMessageData fs :=

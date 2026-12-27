@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ Let `Fᵢ : C ⥤ Dᵢ` be a conservative family of functors (i.e. they jointly
 reflect isomorphisms). Let `G : J ⥤ C` be a functor that has a limit that
 is preserved by the functors `Fᵢ`. In this file, we show that a cone for `G`
 is a limit if it is so after applying the functors `Fᵢ`.
-
 -/
 
 @[expose] public section
@@ -27,7 +26,6 @@ variable {C : Type*} [Category C] {I : Type*} {D : I → Type*} [∀ i, Category
   {F : ∀ i, C ⥤ D i} (hF : JointlyReflectIsomorphisms F)
   {J : Type*} [Category* J] {G : J ⥤ C}
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `Fᵢ : C ⥤ Dᵢ` is a conservative family of functors which also
 preserve the (existing) limit of a functor `G : J ⥤ C`, then a cone
 for `G` is a limit if it is so after applying the functors `Fᵢ`
@@ -52,7 +50,6 @@ noncomputable def jointlyReflectsLimit
   rw [← this]
   infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `Fᵢ : C ⥤ Dᵢ` is a conservative family of functors which also
 preserve the (existing) colimit of a functor `G : J ⥤ C`, then a cocone
 for `G` is a colimit if it is so after applying the functors `Fᵢ`

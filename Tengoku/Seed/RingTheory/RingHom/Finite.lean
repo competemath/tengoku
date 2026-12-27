@@ -2,16 +2,16 @@
 Copyright (c) 2021 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Localization.Finiteness
 public import Tengoku.Seed.RingTheory.LocalProperties.Basic
-public import Tengoku.Seed.RingTheory.TensorProduct.Finite
+public import Tengoku.Seed.RingTheory.Localization.Finiteness
+
+import Tengoku.Seed.RingTheory.TensorProduct.Finite
 
 /-!
-
 # The meta properties of finite ring homomorphisms.
 
 ## Main results
@@ -22,11 +22,9 @@ Let `R` be a commutative ring, `S` is an `R`-algebra, `M` be a submonoid of `R`.
   finite `R' = M⁻¹R`-algebra.
 * `finite_ofLocalizationSpan` : `S` is a finite `R`-algebra if there exists
   a set `{ r }` that spans `R` such that `Sᵣ` is a finite `Rᵣ`-algebra.
-
 -/
 
 public section
-
 
 namespace RingHom
 
@@ -101,7 +99,7 @@ theorem RingHom.finite_ofLocalizationSpan : RingHom.OfLocalizationSpan @RingHom.
   -- lifted into `R` by multiplying a sufficiently large power of `r`. I claim that the union of
   -- these generates `S`.
   constructor
-  replace H := fun r => (H r).1
+  replace H := fun r => (H r).fg_top
   choose s₁ s₂ using H
   let sf := fun x : s => IsLocalization.finsetIntegerMultiple (Submonoid.powers (f x)) (s₁ x)
   use s.attach.biUnion sf

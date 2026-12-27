@@ -2,18 +2,21 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Basic
 
 /-!
+# ℤ-modules are equivalent to additive commutative groups
+
 The forgetful functor from ℤ-modules to additive commutative groups is
 an equivalence of categories.
 
-TODO:
-either use this equivalence to transport the monoidal structure from `Module ℤ` to `Ab`,
+## TODO
+
+Either use this equivalence to transport the monoidal structure from `Module ℤ` to `Ab`,
 or, having constructed that monoidal structure directly, show this functor is monoidal.
 -/
 
@@ -42,7 +45,7 @@ instance forget₂_addCommGroup_full : (forget₂ (ModuleCat ℤ) AddCommGrpCat.
 /-- The forgetful functor from `ℤ` modules to `AddCommGrpCat` is essentially surjective. -/
 instance forget₂_addCommGrp_essSurj : (forget₂ (ModuleCat ℤ) AddCommGrpCat.{u}).EssSurj where
   mem_essImage A :=
-    ⟨ModuleCat.of ℤ A,
+    ⟨↧A,
       ⟨{  hom := 𝟙 A
           inv := 𝟙 A }⟩⟩
 

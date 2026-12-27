@@ -2,7 +2,7 @@
 Copyright (c) 2025 Damien Thomine. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damien Thomine
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,10 +13,11 @@ public import Tengoku.Seed.Dynamics.TopologicalEntropy.NetEntropy
 
 This file contains general results about the topological entropy of various subsets of the same
 dynamical system `(X, T)`. We prove that:
-- the topological entropy `CoverEntropy T F` of `F` is monotone in `F`: the larger the subset,
+
+* the topological entropy `CoverEntropy T F` of `F` is monotone in `F`: the larger the subset,
   the larger its entropy.
-- the topological entropy of a subset equals the entropy of its closure.
-- the entropy of the union of two sets is the maximum of their entropies. We generalize
+* the topological entropy of a subset equals the entropy of its closure.
+* the entropy of the union of two sets is the maximum of their entropies. We generalize
   the latter property to finite unions.
 
 ## Implementation notes
@@ -50,7 +51,7 @@ section Subset
 
 lemma IsDynCoverOf.monotone_subset (F_G : F ⊆ G) (h : IsDynCoverOf T G U n s) :
     IsDynCoverOf T F U n s :=
-  F_G.trans h
+  fun _ hx ↦ h (F_G hx)
 
 lemma IsDynNetIn.monotone_subset (F_G : F ⊆ G) (h : IsDynNetIn T F U n s) : IsDynNetIn T G U n s :=
   ⟨h.1.trans F_G, h.2⟩
@@ -106,7 +107,7 @@ lemma IsDynCoverOf.closure (h : Continuous T)
   refine IsDynCoverOf.of_entourage_subset (SetRel.comp_subset_comp_left W_V) fun x hx ↦ ?_
   obtain ⟨y, hxy, hy⟩ := mem_closure_iff_nhds.1 hx _ (ball_dynEntourage_mem_nhds h W_uni n x)
   obtain ⟨z, hz, hyz⟩ := s_cover hy
-  exact ⟨z, hz, dynEntourage_comp_subset _ _ _ _ ⟨y, hxy, hyz⟩⟩
+  exact ⟨z, hz, dynEntourage_comp_subset _ _ _ _ ⟨y, (dynEntourage T W n).symm hxy, hyz⟩⟩
 
 lemma coverMincard_closure_le (h : Continuous T) (F : Set X) (U : SetRel X X)
     (V_uni : V ∈ 𝓤 X) (n : ℕ) :

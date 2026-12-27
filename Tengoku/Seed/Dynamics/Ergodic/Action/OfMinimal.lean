@@ -2,13 +2,14 @@
 Copyright (c) 2024 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Dynamics.Ergodic.Action.Regular
-public import Tengoku.Seed.MeasureTheory.Measure.ContinuousPreimage
 public import Tengoku.Seed.MeasureTheory.Measure.Haar.Unique
+
+import Tengoku.Seed.MeasureTheory.Measure.ContinuousPreimage
 
 /-!
 # Ergodicity from minimality
@@ -54,7 +55,7 @@ If a null measurable set `s` is a.e. equal
 to its preimages under the action of a dense set of elements of `M`,
 then it is either null or conull. -/]
 theorem aeconst_of_dense_setOfPred_preimage_smul_ae (hsm : NullMeasurableSet s μ)
-    (hd : Dense {g : M | (g • ·) ⁻¹' s =ᵐ[μ] s}) : EventuallyConst s (ae μ) := by
+    (hd : Dense {g : M | (g • ·) ⁻¹' s =ᵐ[μ] s}) : EventuallyEmptyOrUniv s (ae μ) := by
   borelize M
   refine aeconst_of_forall_preimage_smul_ae_eq M hsm ?_
   rwa [dense_iff_closure_eq, IsClosed.closure_eq, eq_univ_iff_forall] at hd
@@ -70,7 +71,7 @@ alias aeconst_of_dense_setOf_preimage_vadd_ae := aeconst_of_dense_setOfPred_prei
 
 @[to_additive]
 theorem aeconst_of_dense_setOfPred_preimage_smul_eq (hsm : NullMeasurableSet s μ)
-    (hd : Dense {g : M | (g • ·) ⁻¹' s = s}) : EventuallyConst s (ae μ) :=
+    (hd : Dense {g : M | (g • ·) ⁻¹' s = s}) : EventuallyEmptyOrUniv s (ae μ) :=
   aeconst_of_dense_setOfPred_preimage_smul_ae hsm <| hd.mono fun _ h ↦ mem_ofPred.2 <| .of_eq h
 
 @[deprecated (since := "2026-07-09")]
@@ -92,7 +93,7 @@ theorem ergodic_smul_of_denseRange_pow {M : Type*} [Monoid M] [TopologicalSpace 
     (μ : Measure X) [IsFiniteMeasure μ] [μ.InnerRegular] [ErgodicSMul M X μ] :
     Ergodic (g • ·) μ := by
   borelize M
-  refine ⟨measurePreserving_smul _ _, ⟨fun s hsm hs ↦ ?_⟩⟩
+  refine .of_preimage_eq (measurePreserving_smul _ _) fun s hsm hs ↦ ?_
   refine aeconst_of_dense_setOfPred_preimage_smul_eq hsm.nullMeasurableSet (hg.mono ?_)
   refine range_subset_iff.2 fun n ↦ ?_
   rw [mem_ofPred, ← smul_iterate, preimage_iterate_eq, iterate_fixed hs]
@@ -133,7 +134,7 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [ContinuousInv G]
 
 @[to_additive]
 theorem aeconst_of_dense_aestabilizer_smul (hsm : NullMeasurableSet s μ)
-    (hd : Dense (MulAction.aestabilizer G μ s : Set G)) : EventuallyConst s (ae μ) :=
+    (hd : Dense (MulAction.aestabilizer G μ s : Set G)) : EventuallyEmptyOrUniv s (ae μ) :=
   aeconst_of_dense_setOfPred_preimage_smul_ae hsm <|
     (hd.preimage (isOpenMap_inv _)).mono fun g hg ↦ by
     simpa only [preimage_smul] using! hg
@@ -150,11 +151,11 @@ theorem ergodic_smul_of_denseRange_zpow {g : G} (hg : DenseRange (g ^ · : ℤ �
     (μ : Measure X) [IsFiniteMeasure μ] [μ.InnerRegular] [ErgodicSMul G X μ] :
     Ergodic (g • ·) μ := by
   borelize G
-  refine ⟨measurePreserving_smul _ _, ⟨fun s hsm hs ↦ ?_⟩⟩
+  refine .of_preimage_eq (measurePreserving_smul _ _) fun s hsm hs ↦ ?_
   refine aeconst_of_dense_aestabilizer_smul hsm.nullMeasurableSet (hg.mono ?_)
   rw [← Subgroup.coe_zpowers, SetLike.coe_subset_coe, ← Subgroup.zpowers_inv, Subgroup.zpowers_le,
     MulAction.mem_aestabilizer, ← preimage_smul]
-  exact hs.eventuallyEq
+  exact .of_eq hs
 
 end MulActionGroup
 
@@ -192,7 +193,8 @@ theorem DenseRange.zpow_of_ergodic_mul_left [OpensMeasurableSpace G]
     simp only [s, preimage_iUnion, ← smul_eq_mul, preimage_smul]
     refine iUnion_congr_of_surjective _ (add_left_surjective (-1)) fun m ↦ ?_
     simp [zpow_add, mul_smul]
-  cases hg.measure_self_or_compl_eq_zero hso.measurableSet hgs with
+  cases hg.measure_self_or_compl_eq_zero hso.measurableSet.nullMeasurableSet
+    hgs.eventuallyEqSet with
   | inl h => exact hso.measure_ne_zero _ hsne h
   | inr h =>
     refine (hVo.smul a).measure_ne_zero μ (.image _ ⟨1, hV₁⟩) (measure_mono_null ?_ h)
@@ -234,16 +236,15 @@ If the preimages of `0` under the iterations of `f` are dense,
 then it is pre-ergodic with respect to any finite inner regular left invariant measure. -/]
 theorem preErgodic_of_dense_iUnion_preimage_one
     {μ : Measure G} [IsFiniteMeasure μ] [μ.InnerRegular] [μ.IsMulLeftInvariant]
-    (f : G →* G) (hf : Dense (⋃ n, f^[n] ⁻¹' 1)) : PreErgodic f μ := by
-  refine ⟨fun s hsm hs ↦
-    aeconst_of_dense_setOfPred_preimage_smul_eq (M := G) hsm.nullMeasurableSet ?_⟩
-  refine hf.mono <| iUnion_subset fun n x hx ↦ ?_
-  have hsn : f^[n] ⁻¹' s = s := by
-    rw [preimage_iterate_eq, iterate_fixed hs]
-  rw [mem_preimage, Set.mem_one] at hx
-  rw [mem_ofPred, ← hsn]
-  ext y
-  simp [hx]
+    (f : G →* G) (hf : Dense (⋃ n, f^[n] ⁻¹' 1))
+    (hqmp : QuasiMeasurePreserving f μ μ) :
+    PreErgodic f μ where
+  aeconst_set s hsm hs := by
+    refine aeconst_of_dense_aestabilizer_smul (G := G) hsm ?_
+    refine hf.mono <| iUnion_subset fun n x hx ↦ ?_
+    rw [← MulAction.aestabilizer_congr (hqmp.preimage_iterate_ae_eq n hs)]
+    apply MulAction.stabilizer_le_aestabilizer
+    simp_all [Set.ext_iff, mem_smul_set_iff_inv_smul_mem]
 
 /-- Let `f : G →* G` be a continuous surjective group endomorphism
 of a compact topological group with second countable topology.
@@ -256,6 +257,7 @@ then `f` is ergodic with respect to any finite inner regular left invariant meas
 theorem ergodic_of_dense_iUnion_preimage_one [CompactSpace G] {μ : Measure G} [μ.IsHaarMeasure]
     (f : G →* G) (hf : Dense (⋃ n, f^[n] ⁻¹' 1)) (hcont : Continuous f) (hsurj : Surjective f) :
     Ergodic f μ :=
-  ⟨f.measurePreserving hcont hsurj rfl, f.preErgodic_of_dense_iUnion_preimage_one hf⟩
+  have hmp := f.measurePreserving hcont hsurj rfl
+  ⟨hmp, f.preErgodic_of_dense_iUnion_preimage_one hf hmp.quasiMeasurePreserving⟩
 
 end MonoidHom

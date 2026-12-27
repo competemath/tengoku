@@ -2,12 +2,11 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Computability.PartrecCode
-public import Tengoku.Seed.Data.Set.Subsingleton
 
 /-!
 # A simplified basis for partial recursive functions
@@ -153,7 +152,7 @@ theorem part_iff {n f} : @Partrec' n f ↔ Partrec f :=
 theorem part_iff₁ {f : ℕ →. ℕ} : (@Partrec' 1 fun v => f v.head) ↔ Partrec f :=
   part_iff.trans
     ⟨fun h =>
-      (h.comp <| (Primrec.vector_ofFn fun _ => _root_.Primrec.id).to_comp).of_eq fun v => by
+      (h.comp (Primrec.vector_ofFn fun _ => _root_.Primrec.id).to_comp).of_eq fun v => by
         simp only [id, head_ofFn],
       fun h => h.comp vector_head⟩
 

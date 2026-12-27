@@ -2,21 +2,20 @@
 Copyright (c) 2024 Jz Pan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jz Pan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.CharP.Algebra
 public import Tengoku.Seed.FieldTheory.IntermediateField.Basic
 
-/-!
+import Tengoku.Seed.Algebra.CharP.Algebra
 
+/-!
 # Characteristic of intermediate fields
 
 This file contains some convenient instances for determining the characteristic of
 intermediate fields. Some char zero instances are not provided, since they are already
 covered by `SubsemiringClass.instCharZero`.
-
 -/
 
 public section

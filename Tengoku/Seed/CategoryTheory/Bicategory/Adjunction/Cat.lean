@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.CategoryTheory.Bicategory.Adjunction.Adj
 
 We show that adjunctions in the bicategory `Cat` correspond to
 adjunctions between functors in the usual categorical sense.
-
 -/
 
 @[expose] public section
@@ -33,14 +32,12 @@ namespace Adjunction
 
 attribute [local simp] bicategoricalComp
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The adjunction in the bicategorical sense attached to an adjunction between functors. -/
 @[simps]
 def toCat : Bicategory.Adjunction F.toCatHom G.toCatHom where
   unit := .ofNatTrans adj.unit
   counit := .ofNatTrans adj.counit
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The adjunction of functors corresponding to an adjunction in the bicategory `Cat`. -/
 @[simps]
 def ofCat {C D : Cat} {F : C ⟶ D} {G : D ⟶ C}
@@ -62,7 +59,6 @@ lemma toCat_ofCat
 lemma ofCat_toCat :
     Adjunction.ofCat adj.toCat = adj := rfl
 
-set_option backward.defeqAttrib.useBackward true in
 lemma toCat_comp_toCat : adj.toCat.comp adj'.toCat = (adj.comp adj').toCat := by
   cat_disch
 
@@ -77,7 +73,6 @@ lemma Adjunction.ofCat_id (C : Cat.{v, u}) :
     Adjunction.ofCat (Adjunction.id C) = CategoryTheory.Adjunction.id :=
   rfl
 
-set_option backward.defeqAttrib.useBackward true in
 lemma Adjunction.ofCat_comp {C D E : Cat.{v, u}}
     {F : C ⟶ D} {G : D ⟶ C} (adj : F ⊣ G)
     {F' : D ⟶ E} {G' : E ⟶ D} (adj' : F' ⊣ G') :
@@ -85,8 +80,6 @@ lemma Adjunction.ofCat_comp {C D E : Cat.{v, u}}
   ext
   simp [bicategoricalComp]
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 lemma toNatTrans_mateEquiv {C D E F : Cat}
     {G : C ⟶ E} {H : D ⟶ F} {L₁ : C ⟶ D} {R₁ : D ⟶ C} {L₂ : E ⟶ F} {R₂ : F ⟶ E}
     (adj₁ : Bicategory.Adjunction L₁ R₁) (adj₂ : Bicategory.Adjunction L₂ R₂)
@@ -97,7 +90,6 @@ lemma toNatTrans_mateEquiv {C D E F : Cat}
   simp [mateEquiv, Adjunction.homEquiv₁, Adjunction.homEquiv₂]
 
 set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 lemma toNatTrans_conjugateEquiv {C D : Cat}
     {L₁ L₂ : C ⟶ D} {R₁ R₂ : D ⟶ C}
     (adj₁ : Bicategory.Adjunction L₁ R₁) (adj₂ : Bicategory.Adjunction L₂ R₂) (f : L₂ ⟶ L₁) :

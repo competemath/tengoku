@@ -2,11 +2,11 @@
 Copyright (c) 2022 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Opposite
+public import Tengoku.Seed.Basic.Opposite
 public import Tengoku.Seed.Data.Set.Operations
 
 /-!
@@ -54,7 +54,7 @@ theorem unop_op (s : Set αᵒᵖ) : s.unop.op = s := rfl
 /-- The members of the opposite of a set are in bijection with the members of the set itself. -/
 @[simps]
 def opEquiv_self (s : Set α) : s.op ≃ s :=
-  ⟨fun x ↦ ⟨unop x, x.2⟩, fun x ↦ ⟨op x, x.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+  ⟨fun x ↦ ⟨unop x, x.property⟩, fun x ↦ ⟨op x, x.property⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
 
 /-- Taking opposites as an equivalence of powersets. -/
 @[simps]

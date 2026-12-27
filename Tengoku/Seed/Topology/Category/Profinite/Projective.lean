@@ -2,14 +2,13 @@
 Copyright (c) 2021 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Category.Profinite.Basic
-public import Tengoku.Seed.Topology.Compactification.StoneCech
-public import Tengoku.Seed.CategoryTheory.Preadditive.Projective.Basic
 public import Tengoku.Seed.CategoryTheory.ConcreteCategory.EpiMono
+public import Tengoku.Seed.CategoryTheory.Preadditive.Projective.Basic
+public import Tengoku.Seed.Topology.Category.Profinite.Basic
 
 /-!
 # Profinite sets have enough projectives
@@ -23,11 +22,9 @@ Let `X` be a profinite set.
 * `Profinite.projective_ultrafilter`: the space `Ultrafilter X` is a projective object
 * `Profinite.projectivePresentation`: the natural map `Ultrafilter X → X`
   is a projective presentation
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 

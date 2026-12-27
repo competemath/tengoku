@@ -2,11 +2,10 @@
 Copyright (c) 2026 Jack McKoen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jack McKoen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.PullbackObjObj
 public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Cartesian
 public import Tengoku.Seed.CategoryTheory.Monoidal.Limits.Shapes.Pullback
@@ -18,6 +17,7 @@ In a monoidal category with pushouts, the pushout-product is the Leibniz functor
 tensor product. This is the bifunctor of arrow categories that sends `f : A ⟶ B` and `g : X ⟶ Y`
 to the canonical map from the pushout of `f ◁ X` and `A ▷ g` to `B ⊗ Y`, induced by the following
 diagram:
+
 ```
   A ⊗ X --> B ⊗ X
      |          |
@@ -25,11 +25,12 @@ diagram:
   A ⊗ Y --> B ⊗ Y
 ```
 
-In a monoidal closed category with pullbacks, the pullback-hom is the the Leibniz functor associated
-to the internal hom. This is the bifunctor of arrow categories that sends `f : A ⟶ B` and
+In a monoidal closed category with pullbacks, the pullback-hom is the Leibniz functor associated to
+the internal hom. This is the bifunctor of arrow categories that sends `f : A ⟶ B` and
 `g : X ⟶ Y` to the canonical map from `B ⟹ X` to the pullback of
 `(ihom A).map g : A ⟹ X ⟶ A ⟹ Y` and `(pre f).app Y : B ⟹ Y ⟶ A ⟹ Y`, induced by the
 following diagram:
+
 ```
   B ⟹ X --> A ⟹ X
      |          |
@@ -39,7 +40,6 @@ following diagram:
 
 In `Mathlib.CategoryTheory.Monoidal.Arrow`, these constructions are used to define a
 monoidal (closed) structure on arrow categories.
-
 -/
 
 @[expose] public section
@@ -73,9 +73,6 @@ noncomputable
 abbrev pushoutProduct [HasPushouts C] [MonoidalCategory C] :
     Arrow C ⥤ Arrow C ⥤ Arrow C := (curriedTensor C).leibnizPushout
 
-/-- Notation for the pushout-product of morphisms. -/
-notation3 f " □ " g:10 => (pushoutProduct.obj f).obj g
-
 /-- The Leibniz functor associated to the internal hom on a monoidal closed category. This is the
 bifunctor of arrow categories that sends `f : A ⟶ B` and `g : X ⟶ Y` to the canonical map from
 `B ⟹ X` to the pullback of `(ihom A).map g : A ⟹ X ⟶ A ⟹ Y` and
@@ -91,8 +88,15 @@ noncomputable
 abbrev pullbackHom [HasPullbacks C] [MonoidalCategory C] [MonoidalClosed C] :
     (Arrow C)ᵒᵖ ⥤ Arrow C ⥤ Arrow C := MonoidalClosed.internalHom.leibnizPullback
 
+end Arrow
+
+/-- Notation for the pushout-product of morphisms. -/
+scoped notation3 f " □ " g:10 => (Arrow.pushoutProduct.obj f).obj g
+
 /-- Notation for the pullback-hom of morphisms. -/
-notation3 f " ⋔ " g:10 => (pullbackHom.obj f).obj g
+scoped notation3 f " ⋔ " g:10 => (Arrow.pullbackHom.obj f).obj g
+
+namespace Arrow
 
 namespace PushoutProduct
 
@@ -104,7 +108,6 @@ section Monoidal
 
 variable [MonoidalCategory C] (X₁ X₂ X₃ : Arrow C) {W : C}
 
-set_option backward.isDefEq.respectTransparency false in
 set_option backward.defeqAttrib.useBackward true in
 /-- Left-whiskering the pushout-product of `X₁` and `X₂` with `W : C` is isomorphic to the
   pushout-product of `W ◁ X₁` and `X₂`. -/
@@ -124,7 +127,6 @@ def whiskerLeftIso
         (by simp [← whiskerLeft_comp_assoc]) (by simp [← whiskerLeft_comp_assoc]))
 
 set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- Right-whiskering the pushout-product of `X₁` and `X₂` with `W : C` is isomorphic to the
   pushout-product of `X₁` and `X₂ ▷ W`. -/
 @[simps!]
@@ -185,12 +187,11 @@ def associator
     · refine pushout.hom_ext ?_ (by simp)
       apply ((tensorLeft _).map_isPushout (IsPushout.of_hasPushout _ _)).hom_ext <;> simp
   · apply pushout.hom_ext (by simp [← MonoidalCategory.whiskerLeft_comp])
-    · apply ((tensorRight _).map_isPushout (IsPushout.of_hasPushout _ _)).hom_ext
-      · simp [← MonoidalCategory.whiskerLeft_comp, ← MonoidalCategory.comp_whiskerRight_assoc]
-      · simp [← MonoidalCategory.comp_whiskerRight_assoc]
+    apply ((tensorRight _).map_isPushout (IsPushout.of_hasPushout _ _)).hom_ext
+    · simp [← MonoidalCategory.whiskerLeft_comp, ← MonoidalCategory.comp_whiskerRight_assoc]
+    · simp [← MonoidalCategory.comp_whiskerRight_assoc]
 
 set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The pushout-product is commutative: `X₁ □ X₂ ≅ X₂ □ X₁`. -/
 @[simps!]
 noncomputable
@@ -219,7 +220,7 @@ def isInitialIso (X : Arrow C) {I : C} (i : IsInitial I) {W : C} :
   haveI : IsPushout (X.hom ▷ I) (_ ◁ i.to W) ((i.ofIso (zeroMul i).symm).to _) (𝟙 _) :=
     .of_horiz_isIso (sq := ⟨(i.ofIso (zeroMul i).symm).hom_ext ..⟩)
   Arrow.isoMk' _ _ this.isoPushout.symm (Iso.refl _)
-    (pushout.hom_ext ((i.ofIso (zeroMul i).symm).hom_ext ..) (by simp [pushout.inr_desc]))
+    (pushout.hom_ext ((i.ofIso (zeroMul i).symm).hom_ext ..) (by simp))
 
 set_option backward.defeqAttrib.useBackward true in
 /-- The arrow isomorphism `(∅ ⟶ W) □ X ≅ W ◁ X` in a braided CCC with pushouts and
@@ -232,7 +233,7 @@ def isInitialIso' [BraidedCategory C] (X : Arrow C) {I : C} (i : IsInitial I) {W
   haveI : IsPushout (i.to W ▷ _) (I ◁ X.hom) (𝟙 _) ((i.ofIso (mulZero i).symm).to _) :=
     .of_vert_isIso (sq := ⟨(i.ofIso (mulZero i).symm).hom_ext ..⟩)
   Arrow.isoMk' _ _ this.isoPushout.symm (Iso.refl _)
-    (pushout.hom_ext (by simp [pushout.inl_desc]) ((i.ofIso (mulZero i).symm).hom_ext _ _))
+    (pushout.hom_ext (by simp) ((i.ofIso (mulZero i).symm).hom_ext _ _))
 
 /-- The arrow isomorphism `X □ (∅ ⟶ ⋆) ≅ X` in a CCC with pushouts, an initial object, and a
 terminal object. -/
@@ -259,7 +260,6 @@ end
 variable [HasInitial C]
 
 set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- If `C` is a CCC with pushouts and an initial object, then `X □ (⊥_ C ⟶ 𝟙_ C) ≅ X`. -/
 @[simp]
 noncomputable

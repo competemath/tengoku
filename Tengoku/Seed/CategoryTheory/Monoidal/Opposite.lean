@@ -2,13 +2,13 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Monoidal.Functor
-public import Tengoku.Seed.Tactic.CategoryTheory.Monoidal.PureCoherence
 public import Tengoku.Seed.Tactic.CategoryTheory.CancelIso
+public import Tengoku.Seed.Tactic.CategoryTheory.Monoidal.PureCoherence
 
 /-!
 # Monoidal opposites
@@ -16,10 +16,7 @@ public import Tengoku.Seed.Tactic.CategoryTheory.CancelIso
 We write `Cᵐᵒᵖ` for the monoidal opposite of a monoidal category `C`.
 -/
 
-set_option backward.defeqAttrib.useBackward true
-
 @[expose] public section
-
 
 universe v₁ v₂ u₁ u₂
 
@@ -83,11 +80,11 @@ open MonoidalOpposite renaming mop → mop', unmop → unmop'
 
 theorem mop_inj {X Y : C} :
     Function.Injective (Quiver.Hom.mop : (X ⟶ Y) → (mop' X ⟶ mop' Y)) :=
-  fun _ _ H => congr_arg Quiver.Hom.unmop H
+  fun _ _ H => congr($(H).unmop)
 
 theorem unmop_inj {X Y : Cᴹᵒᵖ} :
     Function.Injective (Quiver.Hom.unmop : (X ⟶ Y) → (unmop' X ⟶ unmop' Y)) :=
-  fun _ _ H => congr_arg Quiver.Hom.mop H
+  fun _ _ H => congr($(H).mop)
 
 @[simp]
 theorem unmop_mop {X Y : C} {f : X ⟶ Y} : f.mop.unmop = f :=
@@ -115,10 +112,8 @@ theorem unmop_comp {X Y Z : Cᴹᵒᵖ} {f : X ⟶ Y} {g : Y ⟶ Z} :
 @[simp]
 theorem unmop_id {X : Cᴹᵒᵖ} : (𝟙 X).unmop = 𝟙 (unmop X) := rfl
 
-@[simp]
 theorem unmop_id_mop {X : C} : (𝟙 (mop X)).unmop = 𝟙 X := rfl
 
-@[simp]
 theorem mop_id_unmop {X : Cᴹᵒᵖ} : (𝟙 (unmop X)).mop = 𝟙 X := rfl
 
 -- aesop prefers this lemma as a safe apply over Quiver.Hom.unmop_inj
@@ -340,6 +335,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 @[simps!] def MonoidalOpposite.mopMopEquivalence : Cᴹᵒᵖᴹᵒᵖ ≌ C :=
   .trans (MonoidalOpposite.unmopEquiv Cᴹᵒᵖ) (MonoidalOpposite.unmopEquiv C)
 
+set_option backward.defeqAttrib.useBackward true in
 @[simps!]
 instance MonoidalOpposite.mopMopEquivalenceFunctorMonoidal :
     (MonoidalOpposite.mopMopEquivalence C).functor.Monoidal where
@@ -365,6 +361,7 @@ instance MonoidalOpposite.mopMopEquivalenceInverseMonoidal :
   μ_δ X Y := Category.comp_id _
   δ_μ X Y := Category.comp_id _
 
+set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency.types false in
 instance : (mopMopEquivalence C).IsMonoidal where
   leftAdjoint_ε := by

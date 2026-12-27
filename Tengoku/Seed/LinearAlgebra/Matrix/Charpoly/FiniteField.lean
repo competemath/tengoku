@@ -2,22 +2,19 @@
 Copyright (c) 2020 Aaron Anderson, Jalex Stark. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson, Jalex Stark
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.FieldTheory.Finite.Basic
-public import Tengoku.Seed.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Tengoku.Seed.LinearAlgebra.Matrix.CharP
+
+import Tengoku.Seed.LinearAlgebra.Matrix.CharP
 
 /-!
 # Results on characteristic polynomials and traces over finite fields.
 -/
 
 public section
-
-
-noncomputable section
 
 open Polynomial Matrix
 
@@ -35,7 +32,7 @@ theorem FiniteField.Matrix.charpoly_pow_card {K : Type*} [Field K] [Fintype K] (
     dsimp at hk; rw [hk]
     apply (frobenius_inj K[X] p).iterate k
     repeat' rw [iterate_frobenius (R := K[X])]; rw [← hk]
-    rw [← FiniteField.expand_card]
+    rw [← FiniteField.Polynomial.expand_card]
     unfold charpoly
     rw [AlgHom.map_det, ← coe_detMonoidHom, ← (detMonoidHom : Matrix n n K[X] →* K[X]).map_pow]
     apply congr_arg det

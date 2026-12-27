@@ -2,7 +2,7 @@
 Copyright (c) 2022 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,7 +21,6 @@ We introduce type-classes `HasSurjectiveInjectiveFactorization` and
 `HasFunctorialSurjectiveInjectiveFactorization` expressing that in a concrete category `C`,
 all morphisms can be factored (resp. factored functorially) as a surjective map
 followed by an injective map.
-
 -/
 
 @[expose] public section
@@ -53,7 +52,7 @@ theorem bijective_eq_sup :
 instance : (MorphismProperty.injective C).IsMultiplicative where
   id_mem X := by
     delta MorphismProperty.injective
-    convert! injective_id
+    convert injective_id
     aesop
   comp_mem f g hf hg := by
     delta MorphismProperty.injective
@@ -63,7 +62,7 @@ instance : (MorphismProperty.injective C).IsMultiplicative where
 instance : (MorphismProperty.surjective C).IsMultiplicative where
   id_mem X := by
     delta MorphismProperty.surjective
-    convert! surjective_id
+    convert surjective_id
     aesop
   comp_mem f g hf hg := by
     delta MorphismProperty.surjective
@@ -73,7 +72,7 @@ instance : (MorphismProperty.surjective C).IsMultiplicative where
 instance : (MorphismProperty.bijective C).IsMultiplicative where
   id_mem X := by
     delta MorphismProperty.bijective
-    convert! bijective_id
+    convert bijective_id
     aesop
   comp_mem f g hf hg := by
     delta MorphismProperty.bijective
@@ -120,14 +119,14 @@ map followed by an injective map. -/
 def functorialSurjectiveInjectiveFactorizationData :
     FunctorialSurjectiveInjectiveFactorizationData (Type u) where
   Z.obj f := Set.range f.hom.hom
-  Z.map φ := ↾fun y ↦ ⟨φ.right y.1, by obtain ⟨_, x, rfl⟩ := y; exact ⟨φ.left x, congr_hom φ.w x⟩⟩
+  Z.map φ := ↾fun y ↦ ⟨φ.right y.val, by obtain ⟨_, x, rfl⟩ := y; exact ⟨φ.left x, congr_hom φ.w x⟩⟩
   i :=
     { app := fun f => ↾fun x => ⟨f.hom x, ⟨x, rfl⟩⟩
       naturality := fun f g φ => by
         ext x
         exact congr_hom φ.w x }
   p :=
-    { app := fun _ => ↾fun y => y.1
+    { app := fun _ => ↾fun y => y.val
       naturality := by intros; rfl; }
   fac := rfl
   hi := by

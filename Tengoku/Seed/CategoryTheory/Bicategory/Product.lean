@@ -2,7 +2,7 @@
 Copyright (c) 2025 Calle Sönne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,12 +14,12 @@ public import Tengoku.Seed.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
 We define the bicategory instance on `B × C` when `B` and `C` are bicategories.
 
 We define:
+
 * `sectL B c` : the strictly unitary pseudofunctor `B ⥤ B × C` given by `X ↦ ⟨X, c⟩`
 * `sectR b C` : the strictly unitary pseudofunctor `C ⥤ B × C` given by `Y ↦ ⟨b, Y⟩`
 * `fst`       : the strict pseudofunctor `⟨X, Y⟩ ↦ X`
 * `snd`       : the strict pseudofunctor `⟨X, Y⟩ ↦ Y`
 * `swap`      : the strict pseudofunctor `B × C ⥤ C × B` given by `⟨X, Y⟩ ↦ ⟨Y, X⟩`
-
 -/
 
 @[expose] public section

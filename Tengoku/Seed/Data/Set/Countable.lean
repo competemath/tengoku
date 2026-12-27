@@ -2,13 +2,11 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Countable.Basic
-public import Tengoku.Seed.Data.Set.Finite.Basic
-public import Tengoku.Seed.Data.Set.Subsingleton
+public import Tengoku.Seed.Basic.Countable.Basic
 public import Tengoku.Seed.Logic.Equiv.List
 public import Tengoku.Seed.Order.Preorder.Finite
 
@@ -21,7 +19,7 @@ and prove basic properties of this definition.
 Note that this definition does not provide a computable encoding.
 For a noncomputable conversion to `Encodable s`, use `Set.Countable.nonempty_encodable`.
 
-## Keywords
+## Tags
 
 sets, countable set
 -/
@@ -40,7 +38,8 @@ variable {α : Type u} {β : Type v} {γ : Type w} {ι : Sort x}
 
 namespace Set
 
-/-- A set `s` is countable if the corresponding subtype is countable,
+/--
+A set `s` is countable if the corresponding subtype is countable,
 i.e., there exists an injective map `f : s → ℕ`.
 
 Note that this is an abbreviation, so `hs : Set.Countable s` in the proof context
@@ -108,7 +107,7 @@ lemma range_enumerateCountable_of_mem {s : Set α} (h : s.Countable) {default : 
 lemma enumerateCountable_mem {s : Set α} (h : s.Countable) {default : α} (h_mem : default ∈ s)
     (n : ℕ) :
     enumerateCountable h default n ∈ s := by
-  convert! mem_range_self n
+  convert mem_range_self n
   exact (range_enumerateCountable_of_mem h h_mem).symm
 
 end Enumerate
@@ -306,7 +305,7 @@ theorem countable_pi {π : α → Type*} [Finite α] {s : ∀ a, Set (π a)} (hs
 
 protected theorem Countable.prod {s : Set α} {t : Set β} (hs : s.Countable) (ht : t.Countable) :
     Set.Countable (s ×ˢ t) :=
-  have := hs.to_subtype; have := ht.to_subtype; .of_equiv _ <| (Equiv.Set.prod _ _).symm
+  have := hs.to_subtype; have := ht.to_subtype; .of_equiv _ (Equiv.Set.prod _ _).symm
 
 theorem Countable.image2 {s : Set α} {t : Set β} (hs : s.Countable) (ht : t.Countable)
     (f : α → β → γ) : (image2 f s t).Countable := by
@@ -319,7 +318,7 @@ theorem countable_ofPred_nonempty_of_disjoint {f : β → Set α}
     (hf : Pairwise (Disjoint on f)) {s : Set α} (h'f : ∀ t, f t ⊆ s) (hs : s.Countable) :
     Set.Countable {t | (f t).Nonempty} := by
   rw [← Set.countable_coe_iff] at hs ⊢
-  have : ∀ t : {t // (f t).Nonempty}, ∃ x : s, x.1 ∈ f t := by
+  have : ∀ t : {t // (f t).Nonempty}, ∃ x : s, x.val ∈ f t := by
     rintro ⟨t, ⟨x, hx⟩⟩
     exact ⟨⟨x, (h'f t hx)⟩, hx⟩
   choose F hF using this

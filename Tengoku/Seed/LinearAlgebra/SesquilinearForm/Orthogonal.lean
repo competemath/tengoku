@@ -2,7 +2,7 @@
 Copyright (c) 2022 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll, Christopher Hoskin, Martin Winter
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -39,13 +39,15 @@ variable {B : M₁ →ₛₗ[I₁] M₂ →ₛₗ[I₂] M}
 variable {S T : Submodule R₁ M₁}
 
 variable (B S) in
-/-- The orthogonal complement of a submodule `N` with respect to some bilinear map is the set of
+/--
+The orthogonal complement of a submodule `N` with respect to some bilinear map is the set of
 elements `x` which are orthogonal to all elements of `N`; i.e., for all `y` in `N`, `B x y = 0`.
 
 Note that for general (neither symmetric nor antisymmetric) bilinear maps this definition has a
 chirality; in addition to this "left" orthogonal complement one could define a "right" orthogonal
 complement for which, for all `y` in `N`, `B y x = 0`.  This variant definition is not currently
-provided in mathlib. -/
+provided in mathlib.
+-/
 def orthogonalBilin : Submodule R₂ M₂ where
   carrier := {y | ∀ x ∈ S, B x y = 0}
   zero_mem' := by simp

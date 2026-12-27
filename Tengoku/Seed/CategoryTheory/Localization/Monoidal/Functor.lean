@@ -2,7 +2,7 @@
 Copyright (c) 2025 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,15 +12,12 @@ public import Tengoku.Seed.CategoryTheory.Monoidal.NaturalTransformation
 public import Tengoku.Seed.Tactic.CategoryTheory.Coherence
 
 /-!
-
 # Universal property of localized monoidal categories
 
 This file proves that, given a monoidal localization functor `L : C ⥤ D`, and a functor
 `F : D ⥤ E` to a monoidal category, such that `F` lifts along `L` to a monoidal functor `G`,
 then `F` is monoidal. See `CategoryTheory.Localization.Monoidal.functorMonoidalOfComp`.
 -/
-
-set_option backward.defeqAttrib.useBackward true
 
 @[expose] public section
 
@@ -57,7 +54,6 @@ noncomputable def curriedTensorPreIsoPost : curriedTensorPre F ≅ curriedTensor
   lift₂NatIso L L W W (curriedTensorPre G) (curriedTensorPost G) _ _
     (Functor.curriedTensorPreIsoPost G)
 
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc]
 lemma curriedTensorPreIsoPost_hom_app_app (X₁ X₂ : C) :
     letI e := Lifting.iso L W G F
@@ -66,7 +62,6 @@ lemma curriedTensorPreIsoPost_hom_app_app (X₁ X₂ : C) :
         F.map (OplaxMonoidal.δ L _ _) := by
   simp [curriedTensorPreIsoPost]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma curriedTensorPreIsoPost_hom_app_app' {X₁ X₂ : C} {Y₁ Y₂ : D}
     (e₁ : Y₁ ≅ L.obj X₁) (e₂ : Y₂ ≅ L.obj X₂) :
     letI e := Lifting.iso L W G F
@@ -95,7 +90,9 @@ noncomputable def functorCoreMonoidalOfComp : F.CoreMonoidal := by
     (εIso G ≪≫ e.symm.app _ ≪≫ F.mapIso (εIso L).symm) (curriedTensorPreIsoPost L W F G) ?_ ?_ ?_
   · refine natTrans₃_ext L L L W W W (fun X₁ X₂ X₃ ↦ ?_)
     dsimp [e]
-    rw [curriedTensorPreIsoPost_hom_app_app, curriedTensorPreIsoPost_hom_app_app,
+    rw [LaxMonoidal.ofBifunctor.firstMap_app_app_app,
+      LaxMonoidal.ofBifunctor.secondMap_app_app_app,
+      curriedTensorPreIsoPost_hom_app_app, curriedTensorPreIsoPost_hom_app_app,
       curriedTensorPreIsoPost_hom_app_app' L W F G (μIso L _ _) (Iso.refl _),
       curriedTensorPreIsoPost_hom_app_app' L W F G (Iso.refl _) (μIso L _ _)]
     monoidal_simps
@@ -108,7 +105,7 @@ noncomputable def functorCoreMonoidalOfComp : F.CoreMonoidal := by
     -/
     simp only [comp_obj, μIso_hom, Iso.refl_hom, map_id, Category.id_comp, μIso_inv, Iso.refl_inv,
       MonoidalCategory.whiskerLeft_id, Category.comp_id, map_comp, Category.assoc,
-      ← comp_whiskerRight_assoc, map_δ_μ_assoc, Iso.inv_hom_id_app, id_whiskerRight,
+      ← comp_whiskerRight_assoc, δ_μ_map_assoc, Iso.inv_hom_id_app, id_whiskerRight,
       whisker_exchange_assoc, ← MonoidalCategory.whiskerLeft_comp_assoc, whiskerRight_tensor]
     simp [← whisker_exchange_assoc, tensor_whiskerLeft_symm, -tensor_whiskerLeft,
       ← LaxMonoidal.associativity_assoc G, ← Functor.map_comp]
@@ -116,12 +113,16 @@ noncomputable def functorCoreMonoidalOfComp : F.CoreMonoidal := by
     have := NatTrans.congr_app ((curriedTensorPreIsoPost L W F G).hom.naturality (εIso L).inv)
       (L.obj X₂)
     dsimp [e] at this ⊢
+    simp only [LaxMonoidal.ofBifunctor.leftMapₗ_app, LaxMonoidal.ofBifunctor.topMapₗ_app,
+      LaxMonoidal.ofBifunctor.bottomMapₗ_app] at this ⊢
     monoidal_simps
     simp [reassoc_of% this, curriedTensorPreIsoPost_hom_app_app, ← comp_whiskerRight_assoc,
       -comp_whiskerRight, tensorHom_def, ← whisker_exchange_assoc, ← map_comp]
   · refine natTrans_ext L W (fun X₁ ↦ ?_)
     have := ((curriedTensorPreIsoPost L W F G).hom.app (L.obj X₁)).naturality (εIso L).inv
     dsimp [e] at this ⊢
+    simp only [LaxMonoidal.ofBifunctor.leftMapᵣ_app, LaxMonoidal.ofBifunctor.topMapᵣ_app,
+      LaxMonoidal.ofBifunctor.bottomMapᵣ_app] at this ⊢
     monoidal_simps
     simp [reassoc_of% this, curriedTensorPreIsoPost_hom_app_app, tensorHom_def,
       whisker_exchange_assoc, ← MonoidalCategory.whiskerLeft_comp_assoc, ← map_comp]

@@ -2,12 +2,13 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Localization.DerivabilityStructure.Basic
-public import Tengoku.Seed.CategoryTheory.GuitartExact.HorizontalComposition
+
+import Tengoku.Seed.CategoryTheory.GuitartExact.HorizontalComposition
 
 /-!
 # Derivability structures deduced from localized equivalences
@@ -23,6 +24,7 @@ L|        |R
  W₁' ---> W₂'
       B
 ```
+
 In this file, we obtain the lemma
 `LocalizerMorphism.isRightDerivabilityStructure_of_isLocalizedEquivalence` which shows
 that if both `L` and `R` are localized equivalences (with `R.functor` essentially surjective),
@@ -37,7 +39,6 @@ The dual results for left derivability structures are also obtained.
 This will be particularly useful when `L.functor` and `R.functor` are functors
 from a category to a quotient category (e.g. functors from categories of homological
 complexes to homotopy categories).
-
 -/
 
 public section
@@ -57,7 +58,6 @@ section
 variable [W₂'.RespectsIso]
   [L.IsLocalizedEquivalence] [R.IsLocalizedEquivalence] [R.functor.EssSurj]
 
-set_option backward.isDefEq.respectTransparency false in
 lemma isLeftDerivabilityStructure_of_isLocalizedEquivalence
     [T.IsLeftDerivabilityStructure]
     (iso : T.functor ⋙ R.functor ≅ L.functor ⋙ B.functor)
@@ -74,9 +74,9 @@ lemma isLeftDerivabilityStructure_of_isLocalizedEquivalence
   let e' := CatCommSq.iso B.functor W₁'.Q W₂'.Q F
   let iso' : CatCommSq T.functor L.functor R.functor B.functor := ⟨iso⟩
   let : CatCommSq T.functor (L.functor ⋙ W₁'.Q) (R.functor ⋙ W₂'.Q) F :=
-    CatCommSq.vComp (H₂ := B.functor) _ _ _ _ _ _
+    CatCommSq.vComp (H₂ := B.functor) ..
   have : (TwoSquare.hComp iso.inv e'.inv).GuitartExact := by
-    convert!
+    convert
       T.guitartExact_of_isLeftDerivabilityStructure' (L.functor ⋙ W₁'.Q) (R.functor ⋙ W₂'.Q) F
         (CatCommSq.iso _ _ _ _)
     ext
@@ -84,8 +84,6 @@ lemma isLeftDerivabilityStructure_of_isLocalizedEquivalence
   rw [B.isLeftDerivabilityStructure_iff W₁'.Q W₂'.Q F e']
   apply TwoSquare.GuitartExact.of_hComp iso.inv
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 lemma isLeftDerivabilityStructure_iff_of_isLocalizedEquivalence
     [L.functor.EssSurj] [R.functor.Full] [R.IsInduced]
     (iso : T.functor ⋙ R.functor ≅ L.functor ⋙ B.functor)
@@ -117,7 +115,6 @@ lemma isLeftDerivabilityStructure_iff_of_isLocalizedEquivalence
     (R.functor ⋙ W₂'.Q) F e, ← this]
   infer_instance
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma isRightDerivabilityStructure_of_isLocalizedEquivalence
     [T.IsRightDerivabilityStructure]
     (iso : T.functor ⋙ R.functor ≅ L.functor ⋙ B.functor)
@@ -129,7 +126,6 @@ lemma isRightDerivabilityStructure_of_isLocalizedEquivalence
     inferInstanceAs (TwoSquare.op iso.hom).GuitartExact
   exact isLeftDerivabilityStructure_of_isLocalizedEquivalence iso'
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma isRightDerivabilityStructure_iff_of_isLocalizedEquivalence
     [L.functor.EssSurj] [R.functor.Full] [R.IsInduced]
     (iso : T.functor ⋙ R.functor ≅ L.functor ⋙ B.functor)
@@ -147,7 +143,6 @@ variable [W₁'.RespectsIso] [W₂'.RespectsIso] [L.IsInduced] [L.functor.IsEqui
   [R.IsInduced] [R.functor.IsEquivalence]
   (iso : T.functor ⋙ R.functor ≅ L.functor ⋙ B.functor)
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma isLeftDerivabilityStructure_of_equivalences
     [T.IsLeftDerivabilityStructure]
     (iso : T.functor ⋙ R.functor ≅ L.functor ⋙ B.functor) :

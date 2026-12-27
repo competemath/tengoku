@@ -2,12 +2,13 @@
 Copyright (c) 2022 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.GroupWithZero.Associated
 public import Tengoku.Seed.Algebra.Ring.Int.Units
+
 /-!
 # Associated elements and the integers
 
@@ -19,7 +20,6 @@ This file contains some results on equality up to units in the integers.
 -/
 
 public section
-
 
 theorem Int.natAbs_eq_iff_associated {a b : ℤ} : a.natAbs = b.natAbs ↔ Associated a b := by
   refine Int.natAbs_eq_natAbs_iff.trans ?_

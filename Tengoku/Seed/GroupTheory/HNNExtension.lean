@@ -2,14 +2,14 @@
 Copyright (c) 2023 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Ring.CharZero
 public import Tengoku.Seed.Algebra.Ring.Int.Units
-public import Tengoku.Seed.GroupTheory.Coprod.Basic
 public import Tengoku.Seed.GroupTheory.Complement
+public import Tengoku.Seed.GroupTheory.Coprod.Basic
 
 /-!
 # HNN Extensions of Groups
@@ -22,15 +22,14 @@ and Hanna Neumann.
 
 ## Main definitions
 
-- `HNNExtension G A B φ` : The HNN Extension of a group `G`, where `A` and `B` are subgroups and `φ`
+* `HNNExtension G A B φ` : The HNN Extension of a group `G`, where `A` and `B` are subgroups and `φ`
   is an isomorphism between `A` and `B`.
-- `HNNExtension.of` : The canonical embedding of `G` into `HNNExtension G A B φ`.
-- `HNNExtension.t` : The stable letter of the HNN extension.
-- `HNNExtension.lift` : Define a function `HNNExtension G A B φ →* H`, by defining it on `G` and `t`
-- `HNNExtension.of_injective` : The canonical embedding `G →* HNNExtension G A B φ` is injective.
-- `HNNExtension.ReducedWord.toList_eq_nil_of_mem_of_range` : Britton's Lemma. If an element of
+* `HNNExtension.of` : The canonical embedding of `G` into `HNNExtension G A B φ`.
+* `HNNExtension.t` : The stable letter of the HNN extension.
+* `HNNExtension.lift` : Define a function `HNNExtension G A B φ →* H`, by defining it on `G` and `t`
+* `HNNExtension.of_injective` : The canonical embedding `G →* HNNExtension G A B φ` is injective.
+* `HNNExtension.ReducedWord.toList_eq_nil_of_mem_of_range` : Britton's Lemma. If an element of
   `G` is represented by a reduced word, then this reduced word does not contain `t`.
-
 -/
 
 @[expose] public section
@@ -71,7 +70,7 @@ def t : HNNExtension G A B φ :=
 
 theorem t_mul_of (a : A) :
     t * (of (a : G) : HNNExtension G A B φ) = of (φ a : G) * t :=
-  (Con.eq _).2 <| ConGen.Rel.of _ _ <| ⟨a, by simp⟩
+  (Con.eq _).2 <| ConGen.Rel.of _ _ ⟨a, by simp⟩
 
 theorem of_mul_t (b : B) :
     (of (b : G) : HNNExtension G A B φ) * t = t * of (φ.symm b : G) := by
@@ -135,7 +134,7 @@ theorem induction_on {motive : HNNExtension G A B φ → Prop}
     hom_ext (by ext; simp [f]) (by simp [f])
   change motive (MonoidHom.id _ x)
   rw [← hf]
-  exact (f x).2
+  exact (f x).property
 
 variable (A B φ)
 
@@ -592,7 +591,7 @@ theorem prod_injective : Injective
   (equiv φ d).symm.injective
 
 instance : FaithfulSMul (HNNExtension G A B φ) (NormalWord d) :=
-  ⟨fun h => by simpa using congr_arg (fun w => w.prod φ) (h empty)⟩
+  ⟨fun h => by simpa using congr($(h empty).prod φ)⟩
 
 end NormalWord
 
@@ -645,7 +644,7 @@ theorem exists_normalWord_prod_eq
         simp only [Cancels, group_smul_head, group_smul_toList, Option.map_eq_some_iff,
           Prod.exists, exists_and_right, exists_eq_right, not_and, not_exists]
         intro hS x hx
-        have hx' := congr_arg (Option.map Prod.fst) hx
+        have hx' := congr(Option.map Prod.fst $hx)
         rw [← List.head?_map, hw'2, List.head?_map, Option.map_some] at hx'
         have : w'.head ∈ toSubgroup A B a.fst := by
           simpa using hw'3 _ hx'

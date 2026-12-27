@@ -2,12 +2,12 @@
 Copyright (c) 2025 Gregory Wickham. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gregory Wickham
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.Algebra.GroupCompletion
-public import Tengoku.Seed.Topology.Algebra.Module.ContinuousLinearMap.Basic
+public import Tengoku.Seed.Topology.Algebra.Module.ContinuousLinearMap.Extend
 
 /-!
 # Completion of continuous (semi-)linear maps:
@@ -15,7 +15,7 @@ public import Tengoku.Seed.Topology.Algebra.Module.ContinuousLinearMap.Basic
 This file has a declaration that enables a continuous (semi-)linear map between modules to be
 lifted to a continuous semilinear map between the completions of those modules.
 
-## Main declarations:
+## Main declarations
 
 * `ContinuousLinearMap.completion`: promotes a continuous semilinear map
   from `α` to `β` to a continuous semilinear map from `Completion α` to `Completion β`.
@@ -108,3 +108,8 @@ def toComplL : α →L[S] Completion α where
 @[simp] lemma toAddMonoidHom_toComplL : ((toComplL : α →L[S] _) : α →+ _) = toCompl := rfl
 
 end UniformSpace.Completion
+
+open UniformSpace.Completion in
+@[simp] lemma ContinuousLinearMap.extend_completionToComplL [T0Space β] [CompleteSpace β]
+    (f : α →SL[σ] β) : f.extend toComplL = f.fromCompletion :=
+  extend_unique _ denseRange_coe (isUniformInducing_coe α) _ (by ext; simp)

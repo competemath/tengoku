@@ -2,7 +2,7 @@
 Copyright (c) 2026 Kevin Buzzard. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Buzzard
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -41,8 +41,8 @@ tactic.
 
 ## TODO
 
-- Surface non-progress-related errors from `repeat`.
-- Allow `add_group`s `ifUnchanged` behavior to be configurable.
+* Surface non-progress-related errors from `repeat`.
+* Allow `add_group`s `ifUnchanged` behavior to be configurable.
 
 ## Tags
 
@@ -97,7 +97,7 @@ For additive commutative groups, use the `abel` tactic instead.
 For multiplicative groups, use the `group` tactic instead.
 
 Example:
-```lean
+```code lean
 example {G : Type} [AddGroup G] (a b c d : G) (h : c = (a + 2 • b) + (-(b + b) + (-a)) + d) :
     a + c + (-d) = a := by
   add_group at h -- normalizes `h` which becomes `h : c = d`

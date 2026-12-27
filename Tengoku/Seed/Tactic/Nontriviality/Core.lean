@@ -2,17 +2,17 @@
 Copyright (c) 2020 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Tengoku.Seed.Meta.Qq.MetaM
-public import Tengoku.Seed.Logic.Nontrivial.Basic -- shake: keep (tactic dependency)
-public import Tengoku.Seed.Tactic.Attr.Register -- shake: keep (tactic dependency)
 public meta import Lean.Elab.Tactic.Meta
 public meta import Lean.Elab.Tactic.SolveByElim
-public import Tengoku.Seed.Meta.Qq.Macro
-public import Tengoku.Seed.Meta.Qq.Typ
+public meta import Tengoku.Seed.Meta.Qq.Macro
+public meta import Tengoku.Seed.Meta.Qq.MetaM
+public meta import Tengoku.Seed.Meta.Qq.Typ
+public import Tengoku.Seed.Basic.Nontrivial.Basic -- shake: keep (tactic dependency)
+public import Tengoku.Seed.Tactic.Attr.Register -- shake: keep (tactic dependency)
 
 /-! # The `nontriviality` tactic. -/
 
@@ -63,7 +63,8 @@ def nontrivialityByAssumption (g : MVarId) : MetaM Unit := do
     _ ← processSyntax {maxDepth := 6}
       false false [← `(nontrivial_of_ne), ← `(nontrivial_of_lt)] [] #[] [g]
 
-/-- `nontriviality α` generates a proof of `Nontrivial α` and adds this as a hypothesis.
+/--
+`nontriviality α` generates a proof of `Nontrivial α` and adds this as a hypothesis.
 
 The tactic first tries to find a proof of `Nontrivial α` using instance synthesis.
 If this fails, it will derive this proof using `a < b`, `a ≠ b` or `a > b` hypotheses in the
@@ -83,6 +84,7 @@ This tactic is extensible: tag a lemma with `@[nontriviality]` to use it in the 
   `nontriviality using *` adds all local hypotheses to the `simp` set.
 
 Examples:
+
 ```
 example {R : Type} [OrderedRing R] {a : R} (h : 0 < a) : 0 < a := by
   nontriviality -- There is now a `Nontrivial R` hypothesis available.

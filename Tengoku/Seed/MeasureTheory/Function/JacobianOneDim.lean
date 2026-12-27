@@ -2,7 +2,7 @@
 Copyright (c) 2025 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,7 +26,6 @@ the interval integral and with stronger requirements on the integrand.
 -/
 
 public section
-
 
 open MeasureTheory MeasureTheory.Measure Filter Set Module
   TopologicalSpace ContinuousLinearMap
@@ -419,9 +418,6 @@ theorem integral_image_eq_integral_deriv_smul_of_antitoneOn (hs : MeasurableSet 
   simp only [abs_neg, abs_one, one_smul] at B
   rw [A, ← image_comp] at B
   convert! B using 3 with x hx x <;> simp [n, e]
-
-@[deprecated (since := "2026-03-19")] alias integral_image_eq_integral_deriv_smul_of_antitone :=
-  integral_image_eq_integral_deriv_smul_of_antitoneOn
 
 theorem integral_Icc_deriv_smul_of_deriv_nonpos {a b : ℝ} {g : ℝ → F}
     (hf : ContinuousOn f (Icc a b))

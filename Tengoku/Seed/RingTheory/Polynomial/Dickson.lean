@@ -2,17 +2,18 @@
 Copyright (c) 2021 Julian Kuelshammer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Julian Kuelshammer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.CharP.Algebra
-public import Tengoku.Seed.Algebra.CharP.Invertible
-public import Tengoku.Seed.Algebra.CharP.Lemmas
-public import Tengoku.Seed.Algebra.EuclideanDomain.Field
 public import Tengoku.Seed.Algebra.Field.ZMod
-public import Tengoku.Seed.Algebra.Polynomial.Roots
 public import Tengoku.Seed.RingTheory.Polynomial.Chebyshev
+
+import Tengoku.Seed.Algebra.CharP.Algebra
+import Tengoku.Seed.Algebra.CharP.Invertible
+import Tengoku.Seed.Algebra.CharP.Lemmas
+import Tengoku.Seed.Algebra.EuclideanDomain.Field
+import Tengoku.Seed.Algebra.Polynomial.Roots
 
 /-!
 # Dickson polynomials
@@ -39,7 +40,7 @@ When `a=0` they are just the family of monomials `X ^ n`.
 
 ## References
 
-* [R. Lidl, G. L. Mullen and G. Turnwald, _Dickson polynomials_][MR1237403]
+* {cite "MR1237403"}[R. Lidl, G. L. Mullen and G. Turnwald, _Dickson polynomials_]
 
 ## TODO
 
@@ -51,7 +52,6 @@ When `a=0` they are just the family of monomials `X ^ n`.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -110,14 +110,12 @@ theorem dickson_two_zero : ∀ n : ℕ, dickson 2 (0 : R) n = X ^ n
 section Dickson
 
 /-!
-
 ### A Lambda structure on `ℤ[X]`
 
 Mathlib doesn't currently know what a Lambda ring is.
 But once it does, we can endow `ℤ[X]` with a Lambda structure
 in terms of the `dickson 1 1` polynomials defined below.
 There is exactly one other Lambda structure on `ℤ[X]` in terms of binomial polynomials.
-
 -/
 
 theorem dickson_one_one_eval_add_inv (x y : R) (h : x * y = 1) :
@@ -246,7 +244,7 @@ theorem dickson_one_one_zmod_p (p : ℕ) [Fact p.Prime] : dickson 1 (1 : ZMod p)
         simpa [φ, eval_X, eval_one, eval_pow, eval_sub, sub_zero, eval_add, eval_mul,
           mul_zero, sq, zero_add, one_ne_zero]
       classical
-        convert! (φ.roots ∪ {0}).toFinset.finite_toSet using 1
+        convert (φ.roots ∪ {0}).toFinset.finite_toSet using 1
         ext1 y
         simp only [φ, Multiset.mem_toFinset, Set.mem_ofPred_eq, Finset.mem_coe, Multiset.mem_union,
           mem_roots hφ, IsRoot, eval_add, eval_sub, eval_pow, eval_mul, eval_X, eval_C, eval_one,

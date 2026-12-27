@@ -2,7 +2,7 @@
 Copyright (c) 2026 Martin Winter. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Martin Winter
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -24,8 +24,7 @@ In this case, V- and H-cones are known as polyhedral cones.
 
 ## Main declarations
 
-- `PointedCone.DualFG` expresses that a cone is the dual of a finite set.
-
+* `PointedCone.DualFG` expresses that a cone is the dual of a finite set.
 -/
 
 @[expose] public section

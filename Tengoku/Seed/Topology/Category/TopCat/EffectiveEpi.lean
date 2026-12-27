@@ -2,19 +2,18 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.RegularMono
 public import Tengoku.Seed.Topology.Category.TopCat.Limits.Pullbacks
-/-!
 
+/-!
 # Effective epimorphisms in `TopCat`
 
 This file proves the result `TopCat.effectiveEpi_iff_isQuotientMap`:
 The effective epimorphisms in `TopCat` are precisely the quotient maps.
-
 -/
 
 @[expose] public section
@@ -35,25 +34,21 @@ def effectiveEpiStructOfQuotientMap {B X : TopCat.{u}} (π : X ⟶ B) (hπ : IsQ
     EffectiveEpiStruct π where
   /- `IsQuotientMap.lift` gives the required morphism -/
   desc e h := ofHom <| hπ.lift e.hom fun a b hab ↦
-    CategoryTheory.congr_fun (h
-      (ofHom ⟨fun _ ↦ a, continuous_const⟩)
-      (ofHom ⟨fun _ ↦ b, continuous_const⟩)
-    (by ext; exact hab)) a
-  /- `IsQuotientMap.lift_comp` gives the factorisation -/
-  fac e h := hom_ext (hπ.lift_comp e.hom
-    fun a b hab ↦ CategoryTheory.congr_fun (h
-      (ofHom ⟨fun _ ↦ a, continuous_const⟩)
+    congr($(h (ofHom ⟨fun _ ↦ a, continuous_const⟩)
       (ofHom ⟨fun _ ↦ b, continuous_const⟩)
     (by ext; exact hab)) a)
+  /- `IsQuotientMap.lift_comp` gives the factorisation -/
+  fac e h := hom_ext (hπ.lift_comp e.hom fun a b hab ↦ congr($(h
+      (ofHom ⟨fun _ ↦ a, continuous_const⟩)
+      (ofHom ⟨fun _ ↦ b, continuous_const⟩)
+    (by ext; exact hab)) a))
   /- Uniqueness follows from the fact that `IsQuotientMap.lift` is an equivalence (given by
   `IsQuotientMap.liftEquiv`). -/
   uniq e h g hm := by
-    suffices g = ofHom (hπ.liftEquiv ⟨e.hom,
-      fun a b hab ↦ CategoryTheory.congr_fun (h
+    suffices g = ofHom (hπ.liftEquiv ⟨e.hom, fun a b hab ↦ congr($(h
           (ofHom ⟨fun _ ↦ a, continuous_const⟩)
           (ofHom ⟨fun _ ↦ b, continuous_const⟩)
-          (by ext; exact hab))
-        a⟩) by assumption
+          (by ext; exact hab)) a)⟩) by assumption
     apply hom_ext
     rw [hom_ofHom, ← Equiv.symm_apply_eq hπ.liftEquiv]
     ext

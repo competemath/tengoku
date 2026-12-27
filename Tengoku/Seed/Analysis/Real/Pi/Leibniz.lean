@@ -2,12 +2,13 @@
 Copyright (c) 2020 Benjamin Davidson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benjamin Davidson, Jeremy Tan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Complex.AbelLimit
 public import Tengoku.Seed.Analysis.SpecialFunctions.Complex.Arctan
+
+import Tengoku.Seed.Analysis.Complex.AbelLimit
 
 /-! # Leibniz's series for `π` -/
 
@@ -20,9 +21,7 @@ open Filter Finset
 open scoped Topology
 
 /-- **Leibniz's series for `π`**. The alternating sum of odd number reciprocals is `π / 4`,
-proved by using Abel's limit theorem to extend the Maclaurin series of `arctan` to 1.
-@isnad1 id=tendsto.0h0v.s6.8317fe2bc36e from=seed src=0 shape=8a6f340f vocab=93ce47f3
--/
+proved by using Abel's limit theorem to extend the Maclaurin series of `arctan` to 1. -/
 theorem tendsto_sum_pi_div_four :
     Tendsto (fun k => ∑ i ∈ range k, (-1 : ℝ) ^ i / (2 * i + 1)) atTop (𝓝 (π / 4)) := by
   -- The series is alternating with terms of decreasing magnitude, so it converges to some limit

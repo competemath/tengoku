@@ -2,15 +2,16 @@
 Copyright (c) 2022 Pierre-Alexandre Bazin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pierre-Alexandre Bazin, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Algebra
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Subobject
 public import Tengoku.Seed.CategoryTheory.Simple
 public import Tengoku.Seed.LinearAlgebra.FiniteDimensional.Lemmas
 public import Tengoku.Seed.RingTheory.SimpleModule.Basic
+
+import Tengoku.Seed.Algebra.Category.ModuleCat.Subobject
 
 /-!
 # Simple objects in the category of `R`-modules
@@ -19,7 +20,6 @@ We prove simple modules are exactly simple objects in the category of `R`-module
 -/
 
 public section
-
 
 variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
 

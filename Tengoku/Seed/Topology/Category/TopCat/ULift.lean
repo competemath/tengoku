@@ -2,20 +2,20 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.Category.TopCat.Limits.Basic
 public import Tengoku.Seed.Topology.Homeomorph.Lemmas
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Ulift
+
+import Tengoku.Seed.CategoryTheory.Limits.Preserves.Ulift
 
 /-!
 # Lifting topological spaces to a higher universe
 
 In this file, we construct the functor `uliftFunctor.{v, u} : TopCat.{u} ⥤ TopCat.{max u v}`
 which sends a topological space `X : Type u` to a homeomorphic space in `Type (max u v)`.
-
 -/
 
 @[expose] public section
@@ -32,7 +32,7 @@ namespace TopCat
 /-- The functor which sends a topological space in `Type u` to a homeomorphic
 space in `Type (max u v)`. -/
 def uliftFunctor : TopCat.{u} ⥤ TopCat.{max u v} where
-  obj X := TopCat.of (ULift.{v} X)
+  obj X := ↧(ULift.{v} X)
   map {X Y} f := ofHom ⟨ULift.map f, by fun_prop⟩
 
 /-- Given `X : TopCat.{u}`, this is the homeomorphism `X ≃ₜ uliftFunctor.{v}.obj X`. -/

@@ -2,36 +2,30 @@
 Copyright (c) 2022 Antoine Labelle, Rémi Bottinelli. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Labelle, Rémi Bottinelli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Combinatorics.Quiver.Basic
 public import Tengoku.Seed.Combinatorics.Quiver.Path
 
 /-!
-
 # Rewriting arrows and paths along vertex equalities
 
 This file defines `Hom.cast` and `Path.cast` (and associated lemmas) in order to allow
 rewriting arrows and paths along equalities of their endpoints.
-
 -/
 
 @[expose] public section
-
 
 universe v v₁ v₂ u u₁ u₂
 
 variable {U : Type*} [Quiver.{u} U]
 
-
 namespace Quiver
 
 /-!
-### Rewriting arrows along equalities of vertices
+## Rewriting arrows along equalities of vertices
 -/
-
 
 /-- Change the endpoints of an arrow using equalities. -/
 def Hom.cast {u v u' v' : U} (hu : u = u') (hv : v = v') (e : u ⟶ v) : u' ⟶ v' :=
@@ -69,9 +63,8 @@ theorem Hom.eq_cast_iff_heq {u v u' v' : U} (hu : u = u') (hv : v = v') (e : u �
   exact ⟨HEq.symm, HEq.symm⟩
 
 /-!
-### Rewriting paths along equalities of vertices
+## Rewriting paths along equalities of vertices
 -/
-
 
 open Path
 

@@ -2,13 +2,12 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Sheaves.Presheaf
-public import Tengoku.Seed.CategoryTheory.Sites.Sheaf
 public import Tengoku.Seed.CategoryTheory.Sites.Spaces
+public import Tengoku.Seed.Topology.Sheaves.Presheaf
 
 /-!
 # Sheaves
@@ -25,11 +24,9 @@ of equivalent conditions.
 
 We provide the instance `CategoryTheory.Category (TopCat.Sheaf C X)` as the full subcategory of
 presheaves, and the fully faithful functor `Sheaf.forget : TopCat.Sheaf C X ⥤ TopCat.Presheaf C X`.
-
 -/
 
 @[expose] public section
-
 
 universe w v u
 
@@ -83,7 +80,7 @@ preserve limits. This applies to most "algebraic" categories, e.g. groups, abeli
   See `TopCat.Presheaf.isSheaf_iff_isSheaf_comp` and
   `CategoryTheory.Presheaf.isSheaf_iff_isSheaf_forget`.
 -/
-nonrec def IsSheaf (F : Presheaf.{w, v, u} C X) : Prop :=
+nonrec abbrev IsSheaf (F : Presheaf.{w, v, u} C X) : Prop :=
   Presheaf.IsSheaf (Opens.grothendieckTopology X) F
 
 /-- The presheaf valued in `Unit` over any topological space is a sheaf.
@@ -106,15 +103,14 @@ variable (C X)
 /-- A `TopCat.Sheaf C X` is a presheaf of objects from `C` over a (bundled) topological space `X`,
 satisfying the sheaf condition.
 -/
-nonrec def Sheaf : Type max u v w :=
+nonrec abbrev Sheaf : Type max u v w :=
   Sheaf (Opens.grothendieckTopology X) C
-deriving Category
 
 variable {C X}
 
 /-- The underlying presheaf of a sheaf -/
 abbrev Sheaf.presheaf (F : X.Sheaf C) : TopCat.Presheaf C X :=
-  F.1
+  F.obj
 
 variable (C X)
 
@@ -139,11 +135,11 @@ instance forgetFaithful : (forget C X).Faithful where
   map_injective := Sheaf.hom_ext
 
 -- Note: These can be proved by simp.
-theorem id_app (F : Sheaf C X) (t) : (𝟙 F : F ⟶ F).1.app t = 𝟙 _ :=
+theorem id_app (F : Sheaf C X) (t) : (𝟙 F : F ⟶ F).hom.app t = 𝟙 _ :=
   rfl
 
 theorem comp_app {F G H : Sheaf C X} (f : F ⟶ G) (g : G ⟶ H) (t) :
-    (f ≫ g).1.app t = f.1.app t ≫ g.1.app t :=
+    (f ≫ g).hom.app t = f.hom.app t ≫ g.hom.app t :=
   rfl
 
 end Sheaf
@@ -159,7 +155,7 @@ lemma Presheaf.IsSheaf.section_ext {X : TopCat.{u}}
     s = t := by
   have := (isSheaf_iff_isSheaf_of_type _ _).mp
     ((Presheaf.isSheaf_iff_isSheaf_forget (C := Opens X) (A' := A) _ F (forget _)).mp hF)
-  choose V hV hxV H using fun x : U.unop ↦ hst x.1 x.2
+  choose V hV hxV H using fun x : U.unop ↦ hst x.val x.property
   refine (this.isSheafFor (.ofArrows V fun x ↦ homOfLE (hV x)) ?_).isSeparatedFor.ext ?_
   · exact fun x hx ↦ ⟨V ⟨x, hx⟩, homOfLE (hV _), Sieve.ofArrows_mk _ _ _, hxV _⟩
   · rintro _ _ ⟨x⟩; exact H x

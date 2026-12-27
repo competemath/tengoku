@@ -2,12 +2,11 @@
 Copyright (c) 2026 Vasilii Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasilii Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Asymptotics.AsymptoticEquivalent
-public import Tengoku.Seed.Analysis.SpecialFunctions.Pow.NNReal
 public import Tengoku.Seed.Tactic.ComputeAsymptotics.Multiseries.Defs
 
 /-!
@@ -18,7 +17,6 @@ public import Tengoku.Seed.Tactic.ComputeAsymptotics.Multiseries.Defs
 * `WellFormedBasis basis`: a predicate meaning that all functions from `basis` tend to `atTop`,
   and `basis` is sorted such that if
   `g` goes after `f` in `basis`, then `log f =o[atTop] log g`.
-
 -/
 
 @[expose] public section
@@ -27,12 +25,14 @@ namespace Tactic.ComputeAsymptotics
 
 open Asymptotics Filter
 
-/-- `WellFormedBasis basis` means that all functions from `basis` tend to `atTop`, and
+/--
+`WellFormedBasis basis` means that all functions from `basis` tend to `atTop`, and
 `basis` is sorted such that if
 `g` goes after `f` in `basis`, then `log f =o[atTop] log g`.
 
-We use two types `Basis` and `WellFormedBasis` instead of a single bundled one because it
-it lets us to use the `List` API for `Basis`. -/
+We use two types `Basis` and `WellFormedBasis` instead of a single bundled one because
+it lets us to use the `List` API for `Basis`.
+-/
 def WellFormedBasis (basis : Basis) : Prop :=
   basis.Pairwise (fun x y => (Real.log ∘ y) =o[atTop] (Real.log ∘ x)) ∧
   ∀ f ∈ basis, Tendsto f atTop atTop

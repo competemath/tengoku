@@ -2,20 +2,16 @@
 Copyright (c) 2025 Janos Wolosz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Janos Wolosz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Algebra.Basic
-public import Tengoku.Seed.Algebra.Algebra.Bilinear
-public import Tengoku.Seed.Algebra.BigOperators.GroupWithZero.Action
-public import Tengoku.Seed.Algebra.Module.BigOperators
-public import Tengoku.Seed.Algebra.Module.Rat
-public import Tengoku.Seed.Data.Nat.Cast.Field
-public import Tengoku.Seed.LinearAlgebra.TensorProduct.Tower
 public import Tengoku.Seed.RingTheory.Nilpotent.Basic
 public import Tengoku.Seed.RingTheory.TensorProduct.Maps
-public import Tengoku.Seed.Tactic.FieldSimp
+
+import Tengoku.Seed.Algebra.Module.BigOperators
+import Tengoku.Seed.Data.Nat.Cast.Field
+import Tengoku.Seed.Tactic.FieldSimp
 
 /-!
 # Exponential map on algebras
@@ -117,7 +113,7 @@ theorem exp_add_of_commute {a b : A} (h₁ : Commute a b) (h₂ : IsNilpotent a)
         lia
       · simp only [mem_sigma, mem_range, Prod.mk.injEq, and_imp]
         rintro ⟨x₁, y₁⟩ - h₁ ⟨x₂, y₂⟩ - h₂ h₃ h₄
-        simp_all
+        simp
         lia
       · simp only [mem_filter, mem_product, mem_range, mem_sigma, exists_prop, Sigma.exists,
           and_imp, Prod.forall, Prod.mk.injEq]
@@ -230,7 +226,7 @@ theorem commute_exp_left_of_commute
   replace hfM : fM ^ kl = 0 := pow_eq_zero_of_le (by omega) hfM
   replace hfN : fN ^ kl = 0 := pow_eq_zero_of_le (by omega) hfN
   have (i : ℕ) : (fN ^ i) (g m) = g ((fM ^ i) m) := by
-    simpa using LinearMap.congr_fun (Module.End.commute_pow_left_of_commute h i) m
+    simpa using congr($(Module.End.commute_pow_left_of_commute h i) m)
   simp [exp_eq_sum hfM, exp_eq_sum hfN, this, map_rat_smul]
 
 theorem exp_mul_of_derivation (R B : Type*) [CommRing R] [NonUnitalNonAssocRing B]
@@ -245,7 +241,7 @@ theorem exp_mul_of_derivation (R B : Type*) [CommRing R] [NonUnitalNonAssocRing 
   have h_comm : Commute DL DR := by ext; simp [DL, DR]
   set m : B ⊗[R] B →ₗ[R] B := LinearMap.mul' R B with hm
   have h₁ : exp D (x * y) = m (exp (DL + DR) (x ⊗ₜ[R] y)) := by
-    suffices exp D ∘ₗ m = m ∘ₗ exp (DL + DR) by simpa using! LinearMap.congr_fun this (x ⊗ₜ[R] y)
+    suffices exp D ∘ₗ m = m ∘ₗ exp (DL + DR) by simpa using! congr($this (x ⊗ₜ[R] y))
     apply commute_exp_left_of_commute (h_comm.isNilpotent_add h_nilL h_nilR) h_nil
     ext
     simp [DL, DR, hm, h_der]

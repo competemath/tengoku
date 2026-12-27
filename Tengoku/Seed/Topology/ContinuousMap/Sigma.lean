@@ -2,7 +2,7 @@
 Copyright (c) 2023 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -30,7 +30,7 @@ because it is easier to use an equivalence in applications.
 Some results in this file can be generalized to the case when `X` is a preconnected space. However,
 if `X` is empty, then any index `i` will work, so there is no 1-to-1 correspondence.
 
-## Keywords
+## Tags
 
 continuous map, sigma type, disjoint union
 -/
@@ -54,7 +54,7 @@ theorem isEmbedding_sigmaMk_comp [Nonempty X] :
   injective := by
     rintro ⟨i, g⟩ ⟨i', g'⟩ h
     obtain ⟨rfl, hg⟩ : i = i' ∧ ⇑g ≍ ⇑g' :=
-      Function.eq_of_sigmaMk_comp <| congr_arg DFunLike.coe h
+      Function.eq_of_sigmaMk_comp congr($h)
     simpa using hg
 
 section ConnectedSpace

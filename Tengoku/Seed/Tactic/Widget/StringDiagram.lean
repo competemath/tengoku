@@ -2,21 +2,19 @@
 Copyright (c) 2024 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Tengoku.Seed.Widgets.Component.PenroseDiagram
-public meta import Tengoku.Seed.Widgets.Component.Panel.Basic
 public meta import Tengoku.Seed.Data.List.Defs
-public import Tengoku.Seed.Tactic.CategoryTheory.Bicategory.Normalize
 public meta import Tengoku.Seed.Tactic.CategoryTheory.Coherence.Normalize
+public meta import Tengoku.Seed.Tactic.Widget.Penrose.Monoidal
+public meta import Tengoku.Seed.Widgets.Component.HtmlDisplay
+public meta import Tengoku.Seed.Widgets.Component.Panel.Basic
+public meta import Tengoku.Seed.Widgets.Component.PenroseDiagram
+public meta import Tengoku.Seed.Widgets.Presentation.Expr
+public import Tengoku.Seed.Tactic.CategoryTheory.Bicategory.Normalize
 public import Tengoku.Seed.Tactic.CategoryTheory.Monoidal.Normalize
-public import Tengoku.Seed.Widgets.Component.HtmlDisplay
-public import Tengoku.Seed.Widgets.Component.Panel.Basic
-public import Tengoku.Seed.Widgets.Component.PenroseDiagram
-public import Tengoku.Seed.Widgets.Presentation.Expr
-public import Tengoku.Seed.Data.List.Defs
 
 /-!
 # String Diagram Widget
@@ -25,14 +23,14 @@ This file provides meta infrastructure for displaying string diagrams for morphi
 categories in the infoview. To enable the string diagram widget, you need to import this file and
 inserting `with_panel_widgets [Mathlib.Tactic.Widget.StringDiagram]` at the beginning of the
 proof. Alternatively, you can also write
-```lean
+```code lean
 open Mathlib.Tactic.Widget
 show_panel_widgets [local StringDiagram]
 ```
 to enable the string diagram widget in the current section.
 
 We also have the `#string_diagram` command. For example,
-```lean
+```code lean
 #string_diagram MonoidalCategory.whisker_exchange
 ```
 displays the string diagram for the exchange law of the left and right whiskerings.
@@ -62,7 +60,6 @@ will sometimes refer to objects and morphisms in monoidal categories as 1-morphi
 respectively, borrowing the terminology of bicategories. Note that the relation between monoidal
 categories and bicategories is formalized in `Mathlib/CategoryTheory/Bicategory/SingleObj.lean`,
 although the string diagram widget does not use it directly.
-
 -/
 
 public meta section
@@ -70,7 +67,7 @@ public meta section
 namespace Mathlib.Tactic
 
 open Lean Meta Elab
-open CategoryTheory
+open _root_.CategoryTheory
 
 open BicategoryLike
 
@@ -212,8 +209,6 @@ def NormalExpr.nodes (e : NormalExpr) : CoherenceM ρ (List (List Node)) :=
   | NormalExpr.nil _ _ => return []
   | NormalExpr.cons _ _ η _ => return (← topNodes η) :: (← e.nodesAux 1)
 
-@[deprecated (since := "2026-02-26")] meta alias pairs := List.consecutivePairs
-
 /-- The list of strands associated with a 2-morphism. -/
 def NormalExpr.strands (e : NormalExpr) : CoherenceM ρ (List (List Strand)) := do
   let l ← e.nodes
@@ -254,11 +249,10 @@ def Strand.toPenroseVar (s : Strand) : PenroseVar :=
 
 open ProofWidgets Penrose DiagramBuilderM Lean.Server
 
-open scoped Jsx in
 /-- Add the variable `v` with the type `tp` to the substance program. -/
 def addPenroseVar (tp : String) (v : PenroseVar) :
     DiagramBuilderM Unit := do
-  let h := <InteractiveCode fmt={← Widget.ppExprTagged v.e} />
+  let h := jsx%{<InteractiveCode fmt={← Widget.ppExprTagged v.e} />}
   addEmbed (toString v) tp h
 
 /-- Add constructor `tp v := nm (vs)` to the substance program. -/
@@ -267,7 +261,6 @@ def addConstructor (tp : String) (v : PenroseVar) (nm : String) (vs : List Penro
   let vs' := ", ".intercalate (vs.map (fun v => toString v))
   addInstruction s!"{tp} {v} := {nm} ({vs'})"
 
-open scoped Jsx in
 /-- Construct a string diagram from a Penrose `sub`stance program and expressions `embeds` to
 display as labels in the diagram. -/
 def mkStringDiagram (nodes : List (List Node)) (strands : List (List Strand)) :
@@ -292,13 +285,11 @@ def mkStringDiagram (nodes : List (List Node)) (strands : List (List Strand)) :
       addConstructor "Mor1" s.toPenroseVar
         "MakeString" [s.startPoint.toPenroseVar, s.endPoint.toPenroseVar]
 
-/-- Penrose dsl file for string diagrams. -/
-def dsl :=
-  include_str ".."/".."/".."/".."/"widget"/"src"/"penrose"/"monoidal.dsl"
+/-- The Penrose domain program for string diagrams. -/
+def dsl := Penrose.monoidalDsl
 
-/-- Penrose sty file for string diagrams. -/
-def sty :=
-  include_str ".."/".."/".."/".."/"widget"/"src"/"penrose"/"monoidal.sty"
+/-- The Penrose style program for string diagrams. -/
+def sty := Penrose.monoidalSty
 
 /-- The kind of the context. -/
 inductive Kind where
@@ -327,9 +318,8 @@ def mkKind (e : Expr) : MetaM Kind := do
     | some _ => return .monoidal
     | none => return .none
 
-open scoped Jsx in
 /-- Given a 2-morphism, return a string diagram. Otherwise `none`. -/
-def stringM? (e : Expr) : MetaM (Option Html) := do
+def stringM? (e : Expr) : MetaM (Option ProofWidgets.Html) := do
   let e ← instantiateMVars e
   let k ← mkKind e
   let x : Option (List (List Node) × List (List Strand)) ← (match k with
@@ -352,27 +342,26 @@ def stringM? (e : Expr) : MetaM (Option Html) := do
       trace[string_diagram] "Penrose substance: \n{(← get).sub}"
       match ← DiagramBuilderM.buildDiagram dsl sty with
       | some html => return html
-      | none => return <span>No non-structural morphisms found.</span>
+      | none => return jsx%{<span>No non-structural morphisms found.</span>}
 
-open scoped Jsx in
 /-- Help function for displaying two string diagrams in an equality. -/
-def mkEqHtml (lhs rhs : Html) : Html :=
-  <div className="flex">
+def mkEqHtml (lhs rhs : ProofWidgets.Html) : ProofWidgets.Html :=
+  jsx%{<div className="flex">
     <div className="w-50">
-      <details «open»={true}>
-        <summary className="mv2 pointer">String diagram for LHS</summary> {lhs}
+      <details open={true}>
+        <summary className="mv2 pointer">String diagram for LHS</summary>{lhs}
       </details>
     </div>
     <div className="w-50">
-      <details «open»={true}>
-        <summary className="mv2 pointer">String diagram for RHS</summary> {rhs}
+      <details open={true}>
+        <summary className="mv2 pointer">String diagram for RHS</summary>{rhs}
       </details>
     </div>
-  </div>
+  </div>}
 
 /-- Given an equality between 2-morphisms, return a string diagram of the LHS and RHS.
 Otherwise `none`. -/
-def stringEqM? (e : Expr) : MetaM (Option Html) := do
+def stringEqM? (e : Expr) : MetaM (Option ProofWidgets.Html) := do
   let e ← whnfR <| ← instantiateMVars e
   let some (_, lhs, rhs) := e.eq? | return none
   let some lhs ← stringM? lhs | return none
@@ -381,7 +370,7 @@ def stringEqM? (e : Expr) : MetaM (Option Html) := do
 
 /-- Given an 2-morphism or equality between 2-morphisms, return a string diagram.
 Otherwise `none`. -/
-def stringMorOrEqM? (e : Expr) : MetaM (Option Html) := do
+def stringMorOrEqM? (e : Expr) : MetaM (Option ProofWidgets.Html) := do
   forallTelescopeReducing (← whnfR <| ← inferType e) fun xs a => do
     if let some html ← stringM? (mkAppN e xs) then
       return some html
@@ -400,12 +389,11 @@ def stringPresenter : ExprPresenter where
       return html
     throwError "Couldn't find a 2-morphism to display a string diagram."
 
-open scoped Jsx in
 /-- The RPC method for displaying string diagrams. -/
 @[server_rpc_method]
-def rpc (props : PanelWidgetProps) : RequestM (RequestTask Html) :=
+def rpc (props : PanelWidgetProps) : RequestM (RequestTask ProofWidgets.Html) :=
   RequestM.asTask do
-    let html : Option Html ← (do
+    let html : Option ProofWidgets.Html ← (do
       if props.goals.isEmpty then
         return none
       let some g := props.goals[0]? | unreachable!
@@ -414,7 +402,7 @@ def rpc (props : PanelWidgetProps) : RequestM (RequestTask Html) :=
           let type ← g.mvarId.getType
           stringEqM? type)
     match html with
-    | none => return <span>No String Diagram.</span>
+    | none => return jsx%{<span>No String Diagram.</span>}
     | some inner => return inner
 
 end StringDiagram
@@ -432,6 +420,7 @@ open Command
 Display the string diagram for a given term.
 
 Example usage:
+
 ```
 /- String diagram for the equality theorem. -/
 #string_diagram MonoidalCategory.whisker_exchange

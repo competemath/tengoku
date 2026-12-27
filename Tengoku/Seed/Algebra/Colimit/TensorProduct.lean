@@ -2,7 +2,7 @@
 Copyright (c) 2025 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -36,4 +36,4 @@ theorem Submodule.FG.exists_rTensor_fg_inclusion_eq {N : Submodule R P} (hN : N.
   simp_rw [← LinearMap.rTensor_comp_apply, ← (LinearEquiv.eq_toLinearMap_symm_comp _ _).mpr
     (Module.fgSystem.equiv_comp_of N), directLimitLeft_rTensor_of] at eq
   have ⟨N', le, eq⟩ := Module.DirectLimit.exists_eq_of_of_eq eq
-  exact ⟨_, N'.2, le, eq⟩
+  exact ⟨_, N'.property, le, eq⟩

@@ -2,14 +2,15 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Flat.FaithfullyFlat.Basic
-public import Tengoku.Seed.RingTheory.LocalRing.Module
 public import Tengoku.Seed.RingTheory.Smooth.Basic
 public import Tengoku.Seed.RingTheory.TensorProduct.Free
+
+import Tengoku.Seed.RingTheory.Flat.FaithfullyFlat.Basic
+import Tengoku.Seed.RingTheory.LocalRing.Module
 
 /-!
 # Formally smooth local algebras
@@ -89,13 +90,14 @@ theorem FormallySmooth.iff_injective_cotangentComplexBaseChange
     ext
     #adaptation_note /-- Prior to nightly-2026-04-06, this was just `simp`. -/
     simp_rw [AlgebraTensorModule.curry_apply, LinearMap.restrictScalars_comp, curry_apply,
-      LinearMap.coe_comp, LinearMap.coe_restrictScalars, LinearEquiv.coe_coe, Function.comp_apply,
+      LinearMap.coe_comp, LinearMap.coe_restrictScalars, LinearEquiv.coe_toLinearMap,
+      Function.comp_apply,
       AlgebraTensorModule.cancelBaseChange_symm_tmul, LinearMap.baseChange_tmul,
       cotangentComplexBaseChange_tmul, kerToTensor_apply, one_smul,
       AlgebraTensorModule.cancelBaseChange_tmul]
     simp
   rw [← this]
-  refine .trans ?_ ((AlgebraTensorModule.cancelBaseChange _ _ _ _ _).comp_injective _).symm
-  exact ((AlgebraTensorModule.cancelBaseChange _ _ _ _ _).symm.injective_comp _).symm
+  refine .trans ?_ ((AlgebraTensorModule.cancelBaseChange ..).comp_injective _).symm
+  exact ((AlgebraTensorModule.cancelBaseChange ..).symm.injective_comp _).symm
 
 end Algebra

@@ -2,35 +2,36 @@
 Copyright (c) 2019 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov, Anatole Dedecker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.LocalExtr.Basic
-public import Tengoku.Seed.Topology.Order.Rolle
+
+import Tengoku.Seed.Topology.Order.Rolle
 
 /-!
 # Rolle's Theorem
 
 In this file we prove Rolle's Theorem. The theorem says that for a function `f : ℝ → ℝ` such that
 
-* $f$ is differentiable on an open interval $(a, b)$, $a < b$;
-* $f$ is continuous on the corresponding closed interval $[a, b]$;
-* $f(a) = f(b)$,
+* `f` is differentiable on an open interval `(a, b)`, `a < b`;
+* `f` is continuous on the corresponding closed interval `[a, b]`;
+* `f(a) = f(b)`,
 
-there exists a point $c∈(a, b)$ such that $f'(c)=0$.
+there exists a point `c∈(a, b)` such that `f'(c)=0`.
 
 We prove four versions of this theorem.
 
 * `exists_hasDerivAt_eq_zero` is closest to the statement given above. It assumes that at every
-  point $x ∈ (a, b)$ function $f$ has derivative $f'(x)$, then concludes that $f'(c)=0$ for some
-  $c∈(a, b)$.
+  point `x ∈ (a, b)` function `f` has derivative `f'(x)`, then concludes that `f'(c)=0` for some
+  `c∈(a, b)`.
 * `exists_deriv_eq_zero` deals with `deriv f` instead of an arbitrary function `f'` and a predicate
   `HasDerivAt`; since we use zero as the "junk" value for `deriv f c`, this version does not
   assume that `f` is differentiable on the open interval.
 * `exists_hasDerivAt_eq_zero'` is similar to `exists_hasDerivAt_eq_zero` but instead of assuming
-  continuity on the closed interval $[a, b]$ it assumes that $f$ tends to the same limit as $x$
-  tends to $a$ from the right and as $x$ tends to $b$ from the left.
+  continuity on the closed interval `[a, b]` it assumes that `f` tends to the same limit as `x`
+  tends to `a` from the right and as `x` tends to `b` from the left.
 * `exists_deriv_eq_zero'` relates to `exists_deriv_eq_zero` as `exists_hasDerivAt_eq_zero'`
   relates to `exists_hasDerivAt_eq_zero`.
 
@@ -45,7 +46,9 @@ local extremum, Rolle's Theorem
 
 public section
 
-open Set Filter Topology
+open Set Filter
+
+open scoped Topology
 
 variable {f f' : ℝ → ℝ} {a b l : ℝ}
 

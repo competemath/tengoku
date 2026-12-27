@@ -2,11 +2,10 @@
 Copyright (c) 2026 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.Equifibered
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.ColimitsOfShape
 
@@ -34,7 +33,8 @@ instance (F : C ⥤ D) [∀ a b : C, HasCoproductsOfShape (a ⟶ b) D] :
     have hα (i j) (f : i ⟶ j) : α.app i ≫ c.map f = α.app j := by simp [← NatTrans.naturality]
     have hc' := WithTerminal.isLimitEquiv.symm hc
     have inst : IsConnected (WithTerminal J) := isConnected_of_hasTerminal _
-    exact (this (J := WithTerminal J) inst).1 G ⟨⟨WithTerminal.liftToTerminal c Over.mkIdTerminal,
+    exact (this (J := WithTerminal J) inst).limitsOfShape_le G
+      ⟨⟨WithTerminal.liftToTerminal c Over.mkIdTerminal,
       { app i := i.casesOn α.app (Over.mkIdTerminal.from _) }, isLimitOfReflects (Over.forget _) (by
       refine IsLimit.equivOfNatIsoOfIso ?_ _ _ ?_ (WithTerminal.isLimitEquiv.symm hc)
       · exact NatIso.ofComponents (fun i ↦ i.casesOn (fun _ ↦ .refl _) (.refl _)) <| by

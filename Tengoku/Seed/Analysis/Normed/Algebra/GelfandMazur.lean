@@ -2,7 +2,7 @@
 Copyright (c) 2025 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,7 @@ public import Tengoku.Seed.Analysis.Polynomial.Factorization
 /-!
 # A (new?) proof of the Gelfand-Mazur Theorem
 
-We provide a formalization of proofs of the following versions of the *Gelfand-Mazur Theorem*.
+We provide a formalization of proofs of the following versions of the _Gelfand-Mazur Theorem_.
 
 * `NormedAlgebra.Complex.algEquivOfNormMul`: if `F` is a nontrivial normed `ℂ`-algebra
   with multiplicative norm, then we obtain a `ℂ`-algebra equivalence with `ℂ`.
@@ -31,12 +31,11 @@ We provide a formalization of proofs of the following versions of the *Gelfand-M
   is isomorphic to either `ℝ` or `ℂ` as a field with absolute value. The additional input needed
   for this is to show that any such field is in fact a normed `ℝ`-algebra.
 
-### The complex case
+## The complex case
 
 The proof we use here is a variant of a proof for the complex case (any normed `ℂ`-algebra
 is isomorphic to `ℂ`) that is originally due to Ostrowski
-[A. Ostrowski, *Über einige Lösungen der Funktionalgleichung φ(x)⋅φ(y)=φ(xy)*
-  (Section 7)][ostrowski1916].
+{cite "ostrowski1916"}[Ostrowski 1916] (Section 7).
 See also the concise version provided by Peter Scholze on
 [Math Overflow](https://mathoverflow.net/questions/10535/ways-to-prove-the-fundamental-theorem-of-algebra/420803#420803).
 
@@ -56,7 +55,7 @@ This implies that the set of `z` such that `‖x - z • 1‖ = M` is closed and
 (and nonempty), so it is all of `ℂ`, which contradicts `‖x - z • 1‖ ≥ |z| - M`
 when `|z|` is sufficiently large.
 
-### The real case
+## The real case
 
 The usual proof for the real case is "either `F` contains a square root of `-1`;
 then `F` is in fact a normed `ℂ`-algebra and we can use the result above, or else
@@ -110,12 +109,17 @@ is less than `M` for `(a', b') ∈ U`. For such `(a', b')`, it follows that
 which is bounded by `(M ^ n + c ^ n) / M ^ (n - 1) = M * (1 + (c / M) ^ n)`, where
 `c = ‖(a' - a) • x - (b' - b) • 1‖ < M`. So, letting `n` tend to infinity, we obtain that
 `M ≤ ‖x ^ 2 - a' • x + b' • 1‖ ≤ M`, as desired.
+
+## References
+
+* {cite "ostrowski1916"}[A. Ostrowski,
+  _Über einige Lösungen der Funktionalgleichung φ(x)⋅φ(y)=φ(xy)_]
 -/
 
 @[expose] public section
 
 /-!
-### Auxiliary results used in both cases
+## Auxiliary results used in both cases
 -/
 
 open Polynomial
@@ -145,21 +149,19 @@ private lemma norm_eq_of_isMinOn_of_forall_le {X E : Type*} [TopologicalSpace X]
 
 open Filter Bornology Set in
 /-- In a normed algebra `F` over a normed field `𝕜` that is a proper space, the function
-`z : 𝕜 ↦ ‖x - algebraMap 𝕜 F z‖` achieves a global minimum for every `x : F`.
-@isnad1 id=ex.0h3v.s7.e5ef7048517f from=seed src=0 shape=0818a914 vocab=14dfd6f5
--/
+`z : 𝕜 ↦ ‖x - algebraMap 𝕜 F z‖` achieves a global minimum for every `x : F`. -/
 lemma exists_isMinOn_norm_sub_smul (𝕜 : Type*) {F : Type*} [NormedField 𝕜] [ProperSpace 𝕜]
     [SeminormedRing F] [NormedAlgebra 𝕜 F] [NormOneClass F] (x : F) :
     ∃ z : 𝕜, IsMinOn (‖x - algebraMap 𝕜 F ·‖) univ z := by
-  have : Tendsto (‖x - algebraMap 𝕜 F ·‖) (cobounded 𝕜) atTop := by
-    exact tendsto_norm_cobounded_atTop |>.comp <| tendsto_const_sub_cobounded x |>.comp <| by simp
+  have : Tendsto (‖x - algebraMap 𝕜 F ·‖) (cobounded 𝕜) atTop :=
+    tendsto_norm_cobounded_atTop |>.comp <| tendsto_const_sub_cobounded x |>.comp <| by simp
   simp only [isMinOn_univ_iff]
   refine (show Continuous fun z : 𝕜 ↦ ‖x - algebraMap 𝕜 F z‖ by fun_prop)
     |>.exists_forall_le_of_isBounded 0 ?_
   simpa [isBounded_def, compl_ofPred, Ioi] using this (Ioi_mem_atTop ‖x - (0 : 𝕜) • 1‖)
 
 /-!
-### The complex case
+## The complex case
 -/
 
 namespace Complex
@@ -212,9 +214,7 @@ private lemma norm_sub_eq_norm_sub_of_isMinOn {x : F} {z : ℂ}
   exact (norm_sub_le ..).trans <| by simp [hy, ← map_sub]
 
 /-- If `F` is a normed `ℂ`-algebra and `x : F`, then there is a complex number `z` such that
-`‖x - algebraMap ℂ F z‖ = 0` (whence `x = algebraMap ℂ F z`).
-@isnad1 id=ex.0h2v.s7.5ab0c31aebc9 from=seed src=0 shape=4a94fead vocab=6a447834
--/
+`‖x - algebraMap ℂ F z‖ = 0` (whence `x = algebraMap ℂ F z`). -/
 lemma exists_norm_sub_smul_one_eq_zero (x : F) :
     ∃ z : ℂ, ‖x - algebraMap ℂ F z‖ = 0 := by
   -- there is a minimizing `z : ℂ`; get it.
@@ -250,16 +250,13 @@ def algEquivOfNormMul : ℂ ≃ₐ[ℂ] F :=
     rwa [norm_eq_zero, sub_eq_zero, eq_comm, ← ofId_apply] at hz
 
 /-- A version of the **Gelfand-Mazur Theorem** for nontrivial normed `ℂ`-algebras `F`
-with multiplicative norm: any such `F` is isomorphic to `ℂ` as a `ℂ`-algebra.
-@isnad1 id=nonempty.0h1v.s6.d2bd507866e5 from=seed src=0 shape=741490fa vocab=7ac6ffd7
--/
+with multiplicative norm: any such `F` is isomorphic to `ℂ` as a `ℂ`-algebra. -/
 theorem nonempty_algEquiv : Nonempty (ℂ ≃ₐ[ℂ] F) := ⟨algEquivOfNormMul F⟩
 
 end Complex
 
-
 /-!
-### The real case
+## The real case
 -/
 
 namespace Real
@@ -291,7 +288,7 @@ private lemma le_aeval_of_isMonicOfDegree {x : F} {M : ℝ} (hM : 0 ≤ M)
     obtain ⟨f₁, f₂, hf₁, hf₂, H⟩ := hp.eq_isMonicOfDegree_two_mul_isMonicOfDegree
     obtain ⟨a, b, hab⟩ := isMonicOfDegree_two_iff'.mp hf₁
     rw [H, aeval_mul, norm_mul, mul_comm, pow_succ, hab, aeval_eq_φ x (a, b)]
-    exact mul_le_mul (ih hf₂) (h (a, b)) hM (norm_nonneg _)
+    grw [ih hf₂, h (a, b)]
 
 /-- The key step in the proof: if `a` and `b` are real numbers minimizing `‖φ x (a, b)‖`,
 and the minimal value is strictly positive, then the function `(s, t) ↦ ‖φ x (s, t)‖`
@@ -387,9 +384,7 @@ private lemma exists_isMinOn_norm_φ (x : F) : ∃ z : ℝ × ℝ, IsMinOn (‖�
 open Algebra in
 /-- If `F` is a normed `ℝ`-algebra with a multiplicative norm (and such that `‖1‖ = 1`),
 e.g., a normed division ring, then every `x : F` is the root of a monic quadratic polynomial
-with real coefficients.
-@isnad1 id=ex.0h2v.s7.5e38d868c5ed from=seed src=0 shape=20487285 vocab=7a3c69b1
--/
+with real coefficients. -/
 lemma exists_isMonicOfDegree_two_and_aeval_eq_zero (x : F) :
     ∃ p : ℝ[X], IsMonicOfDegree p 2 ∧ aeval x p = 0 := by
   -- take the minimizer of `‖φ x ·‖` ...
@@ -402,7 +397,7 @@ lemma exists_isMonicOfDegree_two_and_aeval_eq_zero (x : F) :
   have h' (r : ℝ) : √M ≤ ‖x - algebraMap ℝ F r‖ := by
     rw [← sq_le_sq₀ M.sqrt_nonneg (norm_nonneg _), Real.sq_sqrt (norm_nonneg _), ← norm_pow,
       Commute.sub_sq <| algebraMap_eq_smul_one (A := F) r ▸ commute_algebraMap_right r x]
-    convert! isMinOn_univ_iff.mp h (2 * r, r ^ 2) using 4 <;>
+    convert isMinOn_univ_iff.mp h (2 * r, r ^ 2) using 4 <;>
       simp [two_mul, add_mul, ← commutes, smul_def, mul_add]
   have := tendsto_norm_atTop_iff_cobounded.mpr <| tendsto_φ_cobounded (by positivity) h'
   simp only [norm_φ_eq_norm_φ_of_isMinOn h (norm_ne_zero_iff.mpr H)] at this
@@ -411,9 +406,7 @@ lemma exists_isMonicOfDegree_two_and_aeval_eq_zero (x : F) :
 /-- A version of the **Gelfand-Mazur Theorem** over `ℝ`.
 
 If a field `F` is a normed `ℝ`-algebra, then `F` is isomorphic as an `ℝ`-algebra
-either to `ℝ` or to `ℂ`.
-@isnad1 id=or.0h1v.s6.e512ebcce4ed from=seed src=0 shape=d1eed754 vocab=07648890
--/
+either to `ℝ` or to `ℂ`. -/
 theorem nonempty_algEquiv_or (F : Type*) [NormedField F] [NormedAlgebra ℝ F] :
     Nonempty (F ≃ₐ[ℝ] ℝ) ∨ Nonempty (F ≃ₐ[ℝ] ℂ) := by
   have : Algebra.IsAlgebraic ℝ F := by

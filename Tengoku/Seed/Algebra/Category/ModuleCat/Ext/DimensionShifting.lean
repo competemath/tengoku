@@ -2,21 +2,21 @@
 Copyright (c) 2025 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Ext.HasExt
-public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.ModuleCat
 public import Tengoku.Seed.Data.Nat.Totient
 public import Tengoku.Seed.Data.Rat.Floor
+public import Tengoku.Seed.LinearAlgebra.Finsupp.VectorSpace
 public import Tengoku.Seed.Tactic.Continuity
 
+import Tengoku.Seed.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+
 /-!
-
 # Dimension Shifting
-
 -/
 
 public section

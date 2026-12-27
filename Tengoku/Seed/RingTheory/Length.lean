@@ -2,26 +2,24 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Exact.Basic
-public import Tengoku.Seed.LinearAlgebra.Basis.VectorSpace
-public import Tengoku.Seed.Order.KrullDimension
-public import Tengoku.Seed.RingTheory.FiniteLength
 public import Tengoku.Seed.LinearAlgebra.Dimension.Free
+public import Tengoku.Seed.RingTheory.FiniteLength
+
+import Tengoku.Seed.LinearAlgebra.Basis.VectorSpace
 
 /-!
-
 # Length of modules
 
 ## Main results
-- `Module.length`: `Module.length R M` is the length of `M` as an `R`-module.
-- `Module.length_pos`: The length of a nontrivial module is positive
-- `Module.length_ne_top`: The length of an Artinian and Noetherian module is finite.
-- `Module.length_eq_add_of_exact`: Length is additive in exact sequences.
 
+* `Module.length`: `Module.length R M` is the length of `M` as an `R`-module.
+* `Module.length_pos`: The length of a nontrivial module is positive
+* `Module.length_ne_top`: The length of an Artinian and Noetherian module is finite.
+* `Module.length_eq_add_of_exact`: Length is additive in exact sequences.
 -/
 
 @[expose] public section
@@ -95,7 +93,7 @@ lemma Module.length_ne_top_iff_finiteDimensionalOrder :
 lemma Module.length_ne_top_iff : Module.length R M ≠ ⊤ ↔ IsFiniteLength R M := by
   refine ⟨fun h ↦ ?_, fun H ↦ ?_⟩
   · rw [length_ne_top_iff_finiteDimensionalOrder] at h
-    rw [isFiniteLength_iff_isNoetherian_isArtinian, isNoetherian_iff, isArtinian_iff]
+    rw [isFiniteLength_iff_isNoetherian_isArtinian, isNoetherian_iff]
     let R : SetRel (Submodule R M) (Submodule R M) :=
       {(N₁, N₂) : Submodule R M × Submodule R M | N₁ < N₂}
     change R.inv.IsWellFounded ∧ R.IsWellFounded

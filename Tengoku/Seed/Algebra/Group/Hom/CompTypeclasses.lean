@@ -2,12 +2,12 @@
 Copyright (c) 2024 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Logic.Function.CompTypeclasses
 public import Tengoku.Seed.Algebra.Group.Hom.Defs
+public import Tengoku.Seed.Logic.Function.CompTypeclasses
 
 /-!
 # Propositional typeclasses on several monoid homs
@@ -18,21 +18,23 @@ However, we do not expect that all maps should be guessed automatically,
 as it happens for linear maps.
 
 If `φ`, `ψ`… are monoid homs and `M`, `N`… are monoids, we add two instances:
+
 * `MonoidHom.CompTriple φ ψ χ`, which expresses that `ψ.comp φ = χ`
 * `MonoidHom.IsId φ`, which expresses that `φ = id`
 
 Some basic lemmas are proved:
+
 * `MonoidHom.CompTriple.comp` asserts `MonoidHom.CompTriple φ ψ (ψ.comp φ)`
 * `MonoidHom.CompTriple.id_comp` asserts `MonoidHom.CompTriple φ ψ ψ`
   in the presence of `MonoidHom.IsId φ`
 * its variant `MonoidHom.CompTriple.comp_id`
 
 TODO :
+
 * align with RingHomCompTriple
 * probably rename MonoidHom.CompTriple as MonoidHomCompTriple
   (or, on the opposite, rename RingHomCompTriple as RingHom.CompTriple)
 * does one need AddHom.CompTriple ?
-
 -/
 
 public section
@@ -100,8 +102,9 @@ theorem comp_assoc {Q : Type*} [Monoid Q]
     {φ₃ : P →* Q} {φ₂₃ : N →* Q} (κ' : CompTriple φ₂ φ₃ φ₂₃)
     {φ₁₂₃ : M →* Q} :
     CompTriple φ₁ φ₂₃ φ₁₂₃ ↔ CompTriple φ₁₂ φ₃ φ₁₂₃ := by
-  constructor <;>
-  · rintro ⟨h⟩
+  constructor
+  all_goals
+    rintro ⟨h⟩
     exact ⟨by simp only [← κ.comp_eq, ← h, ← κ'.comp_eq, MonoidHom.comp_assoc]⟩
 
 end MonoidHom.CompTriple

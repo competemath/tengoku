@@ -2,12 +2,12 @@
 Copyright (c) 2025 Anatole Dedecker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anatole Dedecker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.ContinuousMap.Compact
 public import Tengoku.Seed.MeasureTheory.Integral.IntegrableOn
+public import Tengoku.Seed.Topology.ContinuousMap.Compact
 
 /-!
 # Specific results about `ContinuousMap`-valued integration
@@ -17,7 +17,7 @@ of a `C(Y, E)`-valued function, where `Y` is a compact topological space and `E`
 
 These are all elementary from a mathematical point of view, but they require a bit of care in order
 to be conveniently usable. In particular, to accommodate the need of families `f : X → Y → E` such
-that `f x` is only continuous for *almost every* `x`, we give a variety of results about the
+that `f x` is only continuous for _almost every_ `x`, we give a variety of results about the
 integrability of `fun x ↦ ContinuousMap.mkD (f x) g` whose assumptions only mention `f` (so that
 users don't have to convert between `f` and `fun x ↦ ContinuousMap.mkD (f x) g` by hand).
 
@@ -41,13 +41,12 @@ users don't have to convert between `f` and `fun x ↦ ContinuousMap.mkD (f x) g
 We claim that using "constructors with default values" such as `ContinuousMap.mkD` is the right way
 to approach integration valued in a functional space `ℱ`. More precisely:
 
-- if you happen to start from a bundled `f : X → ℱ` function, you should be able to use
+* if you happen to start from a bundled `f : X → ℱ` function, you should be able to use
   the general theory without any issues.
-- if instead you start with a family of bare functions `f : X → Y → E`, to integrate it in `ℱ`, you
-  should always consider the family `fun x ↦ ℱ.mkD (f x) 0`, *even if your `f` always lands in `ℱ`*.
-  This allows for a unified setting with the case where `f x` belongs to `ℱ` for *almost every `x`*,
+* if instead you start with a family of bare functions `f : X → Y → E`, to integrate it in `ℱ`, you
+  should always consider the family `fun x ↦ ℱ.mkD (f x) 0`, _even if your `f` always lands in `ℱ`_.
+  This allows for a unified setting with the case where `f x` belongs to `ℱ` for _almost every `x`_,
   and also avoids entering dependent-types hell.
-
 -/
 
 public section

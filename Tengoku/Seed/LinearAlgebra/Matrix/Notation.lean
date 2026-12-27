@@ -2,16 +2,13 @@
 Copyright (c) 2020 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Fin.Tuple
-public import Tengoku.Seed.Data.Fin.VecNotation
-public import Tengoku.Seed.LinearAlgebra.Matrix.RowCol
-public import Tengoku.Seed.Tactic.FinCases
-public import Tengoku.Seed.Algebra.BigOperators.Fin
 public meta import Tengoku.Seed.LinearAlgebra.Matrix.Defs
+public import Tengoku.Seed.Algebra.BigOperators.Fin
+public import Tengoku.Seed.LinearAlgebra.Matrix.RowCol
 
 /-!
 # Matrix and vector notation
@@ -41,7 +38,7 @@ This file provide notation `!![a, b; c, d]` for matrices, which corresponds to
 Examples of usage can be found in the `MathlibTest/matrix.lean` file.
 -/
 
-@[expose] public section
+public section
 
 namespace Matrix
 
@@ -84,6 +81,7 @@ open Lean Meta Elab Term Macro TSyntax PrettyPrinter.Delaborator SubExpr
 /-- Notation for m×n matrices, aka `Matrix (Fin m) (Fin n) α`.
 
 For instance:
+
 * `!![a, b, c; d, e, f]` is the matrix with two rows and three columns, of type
   `Matrix (Fin 2) (Fin 3) α`
 * `!![a, b, c]` is a row vector of type `Matrix (Fin 1) (Fin 3) α` (see also `Matrix.row`).
@@ -149,7 +147,8 @@ end Parser
 
 variable (a b : ℕ)
 
-/-- Use `![...]` notation for displaying a `Fin`-indexed matrix, for example:
+/--
+Use `![...]` notation for displaying a `Fin`-indexed matrix, for example:
 
 ```
 #eval !![1, 2; 3, 4] + !![3, 4; 5, 6]  -- !![4, 6; 8, 10]
@@ -260,18 +259,15 @@ theorem transpose_empty_cols (A : Matrix (Fin 0) m' α) : Aᵀ = of fun _ => ![]
   funext fun _ => empty_eq _
 
 set_option backward.isDefEq.respectTransparency false in
-@[simp]
 theorem cons_transpose (v : n' → α) (A : Matrix (Fin m) n' α) :
     (of (vecCons v A))ᵀ = of fun i => vecCons (v i) (Aᵀ i) := by
   ext i j
   refine Fin.cases ?_ ?_ j <;> simp
 
-@[simp]
 theorem head_transpose (A : Matrix m' (Fin n.succ) α) :
     vecHead (of.symm Aᵀ) = vecHead ∘ of.symm A :=
   rfl
 
-@[simp]
 theorem tail_transpose (A : Matrix m' (Fin n.succ) α) : vecTail (of.symm Aᵀ) = (vecTail ∘ A)ᵀ := by
   ext i j
   rfl
@@ -416,7 +412,7 @@ theorem submatrix_cons_row (A : Matrix m' n' α) (i : m') (row : Fin m → m') (
 @[simp]
 theorem submatrix_updateRow_succAbove (A : Matrix (Fin m.succ) n' α) (v : n' → α) (f : o' → n')
     (i : Fin m.succ) : (A.updateRow i v).submatrix i.succAbove f = A.submatrix i.succAbove f :=
-  ext fun r s => (congr_fun (updateRow_ne (Fin.succAbove_ne i r) : _ = A _) (f s) :)
+  ext fun r s => congr($((updateRow_ne (Fin.succAbove_ne i r) : _ = A _)) (f s))
 
 /-- Updating a column then removing it is the same as removing it. -/
 @[simp]
@@ -543,10 +539,3 @@ theorem vec3_dotProduct (v w : Fin 3 → α) : v ⬝ᵥ w = v 0 * w 0 + v 1 * w 
 end Vec2AndVec3
 
 end Matrix
-
-@[simp]
-lemma injective_pair_iff_ne {α : Type*} {x y : α} :
-    Function.Injective ![x, y] ↔ x ≠ y := by
-  refine ⟨fun h ↦ ?_, fun h a b h' ↦ ?_⟩
-  · simpa using h.ne Fin.zero_ne_one
-  · fin_cases a <;> fin_cases b <;> aesop

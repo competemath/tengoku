@@ -2,7 +2,7 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,10 +18,10 @@ In this file we continue the work on equivalences begun in `Mathlib/Logic/Equiv/
 
 * canonical isomorphisms between various types: e.g.,
 
-  - `Equiv.sumEquivSigmaBool` is the canonical equivalence between the sum of two types `α ⊕ β`
+  * `Equiv.sumEquivSigmaBool` is the canonical equivalence between the sum of two types `α ⊕ β`
     and the sigma-type `Σ b, bif b then β else α`;
 
-  - `Equiv.prodSumDistrib : α × (β ⊕ γ) ≃ (α × β) ⊕ (α × γ)` shows that type product and type sum
+  * `Equiv.prodSumDistrib : α × (β ⊕ γ) ≃ (α × β) ⊕ (α × γ)` shows that type product and type sum
     satisfy the distributive law up to a canonical equivalence;
 
 More definitions of this kind can be found in other files.
@@ -102,8 +102,8 @@ def subtypeSum {α β} {p : α ⊕ β → Prop} :
     | ⟨.inl a, h⟩ => .inl ⟨a, h⟩
     | ⟨.inr b, h⟩ => .inr ⟨b, h⟩
   invFun
-    | .inl a => ⟨.inl a, a.2⟩
-    | .inr b => ⟨.inr b, b.2⟩
+    | .inl a => ⟨.inl a, a.property⟩
+    | .inr b => ⟨.inr b, b.property⟩
   left_inv := by rintro ⟨a | b, h⟩ <;> rfl
   right_inv := by rintro (a | b) <;> rfl
 
@@ -253,12 +253,14 @@ end
 
 section sumCompl
 
-/-- For any predicate `p` on `α`,
+/--
+For any predicate `p` on `α`,
 the sum of the two subtypes `{a // p a}` and its complement `{a // ¬ p a}`
 is naturally equivalent to `α`.
 
 See `subtypeOrEquiv` for sum types over subtypes `{x // p x}` and `{x // q x}`
-that are not necessarily `IsCompl p q`. See also `Equiv.Set.sumCompl` for a version on sets. -/
+that are not necessarily `IsCompl p q`. See also `Equiv.Set.sumCompl` for a version on sets.
+-/
 def sumCompl {α : Type*} (p : α → Prop) [DecidablePred p] :
     { a // p a } ⊕ { a // ¬p a } ≃ α where
   toFun := Sum.elim Subtype.val Subtype.val
@@ -294,12 +296,12 @@ theorem sumCompl_symm_apply_of_neg {α} {p : α → Prop} [DecidablePred p] {a :
 @[simp]
 theorem sumCompl_symm_apply_pos {α} {p : α → Prop} [DecidablePred p] (x : {x // p x}) :
     (sumCompl p).symm x = Sum.inl x :=
-  sumCompl_symm_apply_of_pos x.2
+  sumCompl_symm_apply_of_pos x.property
 
 @[simp]
 theorem sumCompl_symm_apply_neg {α} {p : α → Prop} [DecidablePred p] (x : {x // ¬ p x}) :
     (sumCompl p).symm x = Sum.inr x :=
-  sumCompl_symm_apply_of_neg x.2
+  sumCompl_symm_apply_of_neg x.property
 
 end sumCompl
 

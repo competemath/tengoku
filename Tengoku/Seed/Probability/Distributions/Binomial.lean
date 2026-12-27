@@ -2,11 +2,10 @@
 Copyright (c) 2025 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Probability.Distributions.Bernoulli
 public import Tengoku.Seed.Probability.Distributions.SetBernoulli
 
 import Tengoku.Seed.MeasureTheory.MeasurableSpace.NCard
@@ -25,7 +24,7 @@ of `Set.Iic n` such that each `k ∈ Set.Iic n` belongs to `U` independently wit
 * `ProbabilityTheory.binomial`:
   Binomial distribution on an arbitrary semiring with parameters `n` and `p`.
 
-## Implementation details
+## Implementation notes
 
 We provide the definition `binomial` with notation `Bin(n, P)` as the corresponding measure
 over `ℕ`. We also introduce a notation `Bin(R, n p)` for the same measure but over a general
@@ -72,11 +71,9 @@ lemma binomial_zero : Bin(0, p) = dirac 0 := by simp [binomial]
 lemma map_cast_binomial_zero : Bin(R, 0, p) = dirac 0 := by
   simp [binomial, map_dirac' .of_discrete]
 
-instance isProbabilityMeasure_binomial : IsProbabilityMeasure Bin(n, p) :=
-  isProbabilityMeasure_map <| by fun_prop
-
-instance isProbabilityMeasure_map_cast_binomial : IsProbabilityMeasure Bin(R, n, p) :=
-  isProbabilityMeasure_map .of_discrete
+instance isProbabilityMeasure_binomial : IsProbabilityMeasure Bin(n, p) := by
+  rw [binomial]
+  infer_instance
 
 lemma ae_le_of_hasLaw_binomial {X : Ω → ℕ} (hX : HasLaw X Bin(n, p) P) : ∀ᵐ ω ∂P, X ω ≤ n := by
   rw [hX.ae_iff (p := (· ≤ n)) <| by fun_prop, binomial,
@@ -138,17 +135,17 @@ lemma binomial_eq_sum_dirac (n : ℕ) (p : I) :
     Bin(n, p) =
       ∑ k ∈ Finset.Iic n, ENNReal.ofReal ((n.choose k) * p ^ k * (1 - p) ^ (n - k)) • dirac k := by
   refine ext_of_singleton fun k ↦ ?_
-  rw [binomial_singleton, finsetSum_apply, Finset.sum_eq_single k]
+  rw [binomial_singleton, sum_apply, Finset.sum_eq_single k]
   · simp
   · simp_all
   · simp_all [Nat.choose_eq_zero_of_lt]
 
-lemma map_cast_binomial_eq_sum_dirac [MeasurableSingletonClass R] (n : ℕ) (p : I) :
+lemma map_cast_binomial_eq_sum_dirac (n : ℕ) (p : I) :
     Bin(R, n, p) =
       ∑ k ∈ Finset.Iic n, ENNReal.ofReal ((n.choose k) * p ^ k * (1 - p) ^ (n - k)) •
         dirac (k : R) := by
   rw [binomial_eq_sum_dirac, Measure.map_finset_sum .of_discrete]
-  exact Finset.sum_congr rfl fun _ _ ↦ by rw [Measure.map_smul, map_dirac]
+  exact Finset.sum_congr rfl fun _ _ ↦ by rw [Measure.map_smul _ (by fun_prop), map_dirac]
 
 section Integral
 

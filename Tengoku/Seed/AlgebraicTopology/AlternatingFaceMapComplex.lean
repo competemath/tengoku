@@ -2,19 +2,19 @@
 Copyright (c) 2021 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Adam Topaz, Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.BigOperators.Fin
 public import Tengoku.Seed.Algebra.Homology.Additive
 public import Tengoku.Seed.AlgebraicTopology.MooreComplex
-public import Tengoku.Seed.Algebra.BigOperators.Fin
 public import Tengoku.Seed.CategoryTheory.Idempotents.FunctorCategories
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.EpiMono
 public import Tengoku.Seed.CategoryTheory.Preadditive.Opposite
 
-/-!
+import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.EpiMono
 
+/-!
 # The alternating face map complex of a simplicial object in a preadditive category
 
 We construct the alternating face map complex, as a
@@ -31,13 +31,12 @@ We also construct the natural transformation
 when `A` is an abelian category.
 
 ## References
+
 * https://stacks.math.columbia.edu/tag/0194
 * https://ncatlab.org/nlab/show/Moore+complex
-
 -/
 
 @[expose] public section
-
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Subobject
 
@@ -45,7 +44,7 @@ open CategoryTheory.Preadditive CategoryTheory.Category CategoryTheory.Idempoten
 
 open Opposite
 
-open Simplicial
+open scoped Simplicial
 
 noncomputable section
 
@@ -56,7 +55,6 @@ namespace AlternatingFaceMapComplex
 /-!
 ## Construction of the alternating face map complex
 -/
-
 
 variable {C : Type*} [Category* C] [Preadditive C]
 variable (X : SimplicialObject C)
@@ -95,8 +93,8 @@ theorem d_squared (n : ℕ) : objD X (n + 1) ≫ objD X n = 0 := by
   · -- φ : S → Sᶜ is injective
     rintro ⟨i, j⟩ hij ⟨i', j'⟩ hij' h
     rw [Prod.mk_inj]
-    exact ⟨by simpa [φ] using! congr_arg Prod.snd h,
-      by simpa [φ, Fin.castSucc_castLT] using! congr_arg Fin.castSucc (congr_arg Prod.fst h)⟩
+    exact ⟨by simpa [φ] using! congr($(h).snd),
+      by simpa [φ, Fin.castSucc_castLT] using! congr(Fin.castSucc $(h).fst)⟩
   · -- φ : S → Sᶜ is surjective
     rintro ⟨i', j'⟩ hij'
     simp_rw [S, Finset.compl_filter, Finset.mem_filter_univ, not_le] at hij'
@@ -118,7 +116,6 @@ theorem d_squared (n : ℕ) : objD X (n + 1) ≫ objD X n = 0 := by
 /-!
 ## Construction of the alternating face map complex functor
 -/
-
 
 /-- The alternating face map complex, on objects -/
 @[implicit_reducible]
@@ -190,7 +187,6 @@ def alternatingFaceMapComplexCompMapHomologicalComplexIso
   NatIso.ofComponents
     (fun X ↦ HomologicalComplex.Hom.isoOfComponents (fun _ ↦ Iso.refl _))
 
-set_option backward.defeqAttrib.useBackward true in
 theorem map_alternatingFaceMapComplex {D : Type*} [Category* D] [Preadditive D] (F : C ⥤ D)
     [F.Additive] :
     alternatingFaceMapComplex C ⋙ F.mapHomologicalComplex _ =
@@ -214,7 +210,6 @@ theorem karoubi_alternatingFaceMapComplex_d (P : Karoubi (SimplicialObject C)) (
 
 namespace AlternatingFaceMapComplex
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The natural transformation which gives the augmentation of the alternating face map
 complex attached to an augmented simplicial object. -/
 def ε [Limits.HasZeroObject C] :
@@ -333,7 +328,6 @@ def map (f : X ⟶ Y) : obj X ⟶ obj Y :=
     refine Finset.sum_congr rfl fun x _ => ?_
     rw [comp_zsmul, zsmul_comp]
     congr 1
-    symm
     apply f.naturality
 
 end AlternatingCofaceMapComplex

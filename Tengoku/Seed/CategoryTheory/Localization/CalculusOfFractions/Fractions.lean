@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,14 +23,13 @@ When `W` has a left calculus of fractions, we generalize the lemmas
 `Localization.exists_leftFraction₃`, and
 `LeftFraction.map_eq_iff` as `LeftFraction₂.map_eq_iff`.
 
-## Implementation note
+## Implementation notes
 
 The lemmas in this file are phrased with data that is bundled into structures like
 `LeftFraction₂` or `LeftFraction₃`. It could have been possible to phrase them
 with "unbundled data". However, this would require introducing 4 or 5 variables instead
 of one. It is also very convenient to use dot notation.
 Many definitions have been made reducible so as to ease rewrites when this API is used.
-
 -/
 
 @[expose] public section

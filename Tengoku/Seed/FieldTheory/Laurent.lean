@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,7 @@ public import Tengoku.Seed.FieldTheory.RatFunc.AsPolynomial
 * `RatFunc.laurent`: the Laurent expansion of the rational function `f` at `r`, as an `AlgHom`.
 * `RatFunc.laurent_injective`: the Laurent expansion at `r` is unique
 
-## Implementation details
+## Implementation notes
 
 Implemented as the quotient of two Taylor expansions, over domains.
 An auxiliary definition is provided first to make the construction of the `AlgHom` easier,
@@ -24,7 +24,6 @@ An auxiliary definition is provided first to make the construction of the `AlgHo
 -/
 
 @[expose] public section
-
 
 universe u
 
@@ -104,7 +103,7 @@ theorem laurent_laurent : laurent r (laurent s f) = laurent (r + s) f := by
   simp_rw [laurent_div, taylor_taylor]
 
 theorem laurent_injective : Function.Injective (laurent r) := fun _ _ h => by
-  simpa [laurent_laurent] using congr_arg (laurent (-r)) h
+  simpa [laurent_laurent] using congr(laurent (-r) $h)
 
 end
 

@@ -2,7 +2,7 @@
 Copyright (c) 2018 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,10 +18,9 @@ In this file we prove properties of `Filter.PTendsto` etc. in topological spaces
 
 @[expose] public section
 
-
 open Filter
 
-open Topology
+open scoped Topology
 
 variable {X Y : Type*} [TopologicalSpace X]
 
@@ -43,8 +42,7 @@ theorem ptendsto'_nhds {f : Y →. X} {l : Filter Y} {x : X} :
     PTendsto' f l (𝓝 x) ↔ ∀ s, IsOpen s → x ∈ s → f.preimage s ∈ l :=
   rtendsto'_nhds
 
-/-! ### Continuity and partial functions -/
-
+/-! ## Continuity and partial functions -/
 
 variable [TopologicalSpace Y]
 

@@ -2,12 +2,12 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.Basic
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.LiftingProperty
+public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.Basic
 
 /-!
 # Characterization of injective objects in terms of lifting properties
@@ -15,7 +15,6 @@ public import Tengoku.Seed.CategoryTheory.MorphismProperty.LiftingProperty
 An object `I` is injective iff the morphism `I ⟶ 0` has the
 right lifting property with respect to monomorphisms,
 `injective_iff_rlp_monomorphisms_zero`.
-
 -/
 
 public section

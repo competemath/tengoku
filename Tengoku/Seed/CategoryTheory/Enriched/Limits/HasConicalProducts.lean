@@ -2,7 +2,7 @@
 Copyright (c) 2025 Jon Eugster. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson, Jon Eugster, Emily Riehl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -37,7 +37,7 @@ variable {C : Type u} [Category.{v} C] [EnrichedOrdinaryCategory V C]
 abbrev HasConicalProduct {I : Type w} (f : I → C) :=
   HasConicalLimit V (Discrete.functor f)
 
-/-- ensure products exists from the existence of conical products -/
-example [HasConicalProducts.{w} V C] : HasProducts.{w} C := inferInstance
+/-- Products exists when conical products exist. -/
+instance [HasConicalProducts.{w} V C] : HasProducts.{w} C where
 
 end CategoryTheory.Enriched

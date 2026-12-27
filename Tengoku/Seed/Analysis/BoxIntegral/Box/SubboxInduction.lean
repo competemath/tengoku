@@ -2,7 +2,7 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -31,7 +31,9 @@ rectangular box, induction
 
 @[expose] public section
 
-open Set Function Filter Topology
+open Set Function Filter
+
+open scoped Topology
 
 noncomputable section
 
@@ -102,7 +104,6 @@ hold true.
 
 * `H_ind` : Consider a smaller box `J ≤ I`. The hyperplanes passing through the center of `J` split
   it into `2 ^ n` boxes. If `p` holds true on each of these boxes, then it true on `J`.
-
 * `H_nhds` : For each `z` in the closed box `I.Icc` there exists a neighborhood `U` of `z` within
   `I.Icc` such that for every box `J ≤ I` such that `z ∈ J.Icc ⊆ U`, if `J` is homothetic to `I`
   with a coefficient of the form `1 / 2 ^ m`, then `p` is true on `J`.
@@ -111,7 +112,8 @@ Then `p I` is true. See also `BoxIntegral.Box.subbox_induction_on` for a version
 `BoxIntegral.Prepartition.splitCenter` instead of `BoxIntegral.Box.splitCenterBox`.
 
 The proof still works if we assume `H_ind` only for subboxes `J ≤ I` that are homothetic to `I` with
-a coefficient of the form `2⁻ᵐ` but we do not need this generalization yet. -/
+a coefficient of the form `2⁻ᵐ` but we do not need this generalization yet.
+-/
 @[elab_as_elim]
 theorem subbox_induction_on' {p : Box ι → Prop} (I : Box ι)
     (H_ind : ∀ J ≤ I, (∀ s, p (splitCenterBox J s)) → p J)

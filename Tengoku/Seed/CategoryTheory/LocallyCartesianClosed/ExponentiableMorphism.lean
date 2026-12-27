@@ -2,7 +2,7 @@
 Copyright (c) 2025 Sina Hazratpour. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sina Hazratpour
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,13 +18,12 @@ the pushforward functor along `f`.
 
 ## Main results
 
-- The identity morphisms are exponentiable.
-- The composition of exponentiable morphisms is exponentiable.
+* The identity morphisms are exponentiable.
+* The composition of exponentiable morphisms is exponentiable.
 
 ### TODO
 
-- Any pullback of an exponentiable morphism is exponentiable.
-
+* Any pullback of an exponentiable morphism is exponentiable.
 -/
 
 @[expose] public section

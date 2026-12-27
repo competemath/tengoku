@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,8 +19,8 @@ to the quotient of `X ⟶ Y` by the homotopy relation (in this case,
 the left and right homotopy relations coincide).
 
 ## References
-* [Daniel G. Quillen, Homotopical algebra, I.1][Quillen1967]
 
+* {cite "Quillen1967"}[Daniel G. Quillen, Homotopical algebra, I.1]
 -/
 
 @[expose] public section
@@ -38,9 +38,6 @@ a localization functor with respect to `weakEquivalences C`. -/
 def leftHomotopyClassToHom : LeftHomotopyClass X Y → (L.obj X ⟶ L.obj Y) :=
   Quot.lift L.map (fun _ _ h ↦ h.factorsThroughLocalization.map_eq _)
 
-/--
-@isnad1 id=eq.0h6v.s6.032efdfb3733 from=seed src=0 shape=4f5e0979 vocab=a6fa8af6
--/
 @[simp]
 lemma leftHomotopyClassToHom_mk (f : X ⟶ Y) :
     leftHomotopyClassToHom L (.mk f) = L.map f := rfl
@@ -50,17 +47,11 @@ a localization functor with respect to `weakEquivalences C`. -/
 def rightHomotopyClassToHom : RightHomotopyClass X Y → (L.obj X ⟶ L.obj Y) :=
   Quot.lift L.map (fun _ _ h ↦ h.factorsThroughLocalization.map_eq _)
 
-/--
-@isnad1 id=eq.0h6v.s6.e0531cb99e9c from=seed src=0 shape=4f5e0979 vocab=67d68150
--/
 @[simp]
 lemma rightHomotopyClassToHom_mk (f : X ⟶ Y) :
     rightHomotopyClassToHom L (.mk f) = L.map f := rfl
 
 variable (X Y)
-/--
-@isnad1 id=iff.0h5v.s7.0fc750fee7f4 from=seed src=0 shape=e1668b9c vocab=b325e468
--/
 lemma bijective_leftHomotopyClassToHom_iff_bijective_rightHomotopyClassToHom
     [IsCofibrant X] [IsFibrant Y] :
     Function.Bijective (leftHomotopyClassToHom L : LeftHomotopyClass X Y → _) ↔
@@ -76,9 +67,6 @@ section
 
 variable [IsCofibrant X] [IsFibrant Y]
 
-/--
-@isnad1 id=bijectiv.0h5v.s6.589a31b74d28 from=seed src=0 shape=e3f2619e vocab=452bb180
--/
 lemma bijective_rightHomotopyClassToHom :
     Function.Bijective (rightHomotopyClassToHom L : RightHomotopyClass X Y → _) := by
   wlog _ : IsCofibrant Y generalizing Y
@@ -90,7 +78,7 @@ lemma bijective_rightHomotopyClassToHom :
       (by rwa [← weakEquivalence_iff])
     rw [← Function.Bijective.of_comp_iff _
       (LeftHomotopyClass.postcomp_bijective_of_fibration_of_weakEquivalence _ p)]
-    convert! (Iso.homCongr (Iso.refl (L.obj X)) (asIso (L.map p))).bijective.comp hY'
+    convert (Iso.homCongr (Iso.refl (L.obj X)) (asIso (L.map p))).bijective.comp hY'
     ext f
     obtain ⟨f, rfl⟩ := f.mk_surjective
     simp
@@ -104,7 +92,7 @@ lemma bijective_rightHomotopyClassToHom :
       (by rwa [← weakEquivalence_iff])
     rw [← Function.Bijective.of_comp_iff _
       (RightHomotopyClass.precomp_bijective_of_cofibration_of_weakEquivalence Y i)]
-    convert! (Iso.homCongr (asIso (L.map i)) (Iso.refl (L.obj Y))).symm.bijective.comp hX'
+    convert (Iso.homCongr (asIso (L.map i)) (Iso.refl (L.obj Y))).symm.bijective.comp hX'
     ext f
     obtain ⟨f, rfl⟩ := f.mk_surjective
     simp
@@ -121,26 +109,17 @@ lemma bijective_rightHomotopyClassToHom :
   rw [this]
   exact Equiv.bijective _
 
-/--
-@isnad1 id=bijectiv.0h5v.s6.2976e00921bf from=seed src=0 shape=e3f2619e vocab=a659599a
--/
 lemma bijective_leftHomotopyClassToHom :
     Function.Bijective (leftHomotopyClassToHom L : LeftHomotopyClass X Y → _) := by
   rw [bijective_leftHomotopyClassToHom_iff_bijective_rightHomotopyClassToHom]
   exact bijective_rightHomotopyClassToHom L X Y
 
-/--
-@isnad1 id=surjecti.0h5v.s6.3b6a639b6dc5 from=seed src=0 shape=d1d897eb vocab=f5dd7967
--/
 lemma map_surjective_of_isLocalization :
     Function.Surjective (L.map : (X ⟶ Y) → _) := by
   intro f
   obtain ⟨⟨f⟩, rfl⟩ := (bijective_leftHomotopyClassToHom L X Y).2 f
   exact ⟨f, rfl⟩
 
-/--
-@isnad1 id=iff.0h7v.s7.9c2efedc416b from=seed src=0 shape=ce2e5578 vocab=553259ad
--/
 lemma RightHomotopyRel.iff_map_eq {f g : X ⟶ Y} :
     RightHomotopyRel f g ↔ L.map f = L.map g := by
   refine ⟨fun h ↦ (RightHomotopyRel.factorsThroughLocalization C h).map_eq L,
@@ -148,9 +127,6 @@ lemma RightHomotopyRel.iff_map_eq {f g : X ⟶ Y} :
   rw [← RightHomotopyClass.mk_eq_mk_iff]
   exact (bijective_rightHomotopyClassToHom L X Y).1 (by simpa)
 
-/--
-@isnad1 id=iff.0h7v.s7.88b273d69143 from=seed src=0 shape=ce2e5578 vocab=26b73daf
--/
 lemma LeftHomotopyRel.iff_map_eq {f g : X ⟶ Y} :
     LeftHomotopyRel f g ↔ L.map f = L.map g := by
   refine ⟨fun h ↦ (LeftHomotopyRel.factorsThroughLocalization C h).map_eq L,

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ of the category of simplicial sets that is induced by the
 covariant involution `SimplexCategory.op : SimplexCategory ⥤ SimplexCategory`.
 We use an abbreviation `X.op` for `opFunctor.obj X`.
 
-
 ## TODO
 
 * Show that this involution sends `Δ[n]` to itself, and that via
@@ -25,14 +24,15 @@ We use an abbreviation `X.op` for `opFunctor.obj X`.
 * Construct an isomorphism `nerve Cᵒᵖ ≅ (nerve C).op` (@robin-carlier)
 * Show that the topological realization of `X.op` identifies to the
   topological realization of `X` (@joelriou)
-
 -/
 
 @[expose] public section
 
 universe u
 
-open CategoryTheory Simplicial
+open CategoryTheory
+
+open scoped Simplicial
 
 namespace SSet
 

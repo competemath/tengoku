@@ -2,12 +2,12 @@
 Copyright (c) 2019 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Filter.Tendsto
 public import Tengoku.Seed.Data.PFun
+public import Tengoku.Seed.Order.Filter.Tendsto
 
 /-!
 # `Tendsto` for relations and partial functions
@@ -33,6 +33,7 @@ functions and relations.
 ## Notes
 
 `Set.preimage` can be generalized to relations in two ways:
+
 * `Rel.preimage` returns the image of the set under the inverse relation.
 * `Rel.core` returns the set of elements that are only related to those in the set.
 
@@ -45,7 +46,6 @@ cases of the definitions for relations.
 
 @[expose] public section
 
-
 universe u v w
 
 namespace Filter
@@ -56,7 +56,6 @@ open Filter
 
 /-! ### Relations -/
 
-
 /-- The forward map of a filter under a relation. Generalization of `Filter.map` to relations. Note
 that `Rel.core` generalizes `Set.preimage`. -/
 def rmap (r : SetRel α β) (l : Filter α) : Filter β where
@@ -65,7 +64,7 @@ def rmap (r : SetRel α β) (l : Filter α) : Filter β where
   sets_of_superset hs st := mem_of_superset hs (SetRel.core_mono st)
   inter_sets hs ht := by
     simp only [Set.mem_ofPred_eq]
-    convert! inter_mem hs ht
+    convert inter_mem hs ht
     rw [← SetRel.core_inter]
 
 theorem rmap_sets (r : SetRel α β) (l : Filter α) : (l.rmap r).sets = r.core ⁻¹' l.sets :=
@@ -193,7 +192,6 @@ theorem tendsto_iff_rtendsto' (l₁ : Filter α) (l₂ : Filter β) (f : α → 
   simp [tendsto_def, Function.graph, rtendsto'_def, SetRel.preimage, Set.preimage]
 
 /-! ### Partial functions -/
-
 
 /-- The forward map of a filter under a partial function. Generalization of `Filter.map` to partial
 functions. -/

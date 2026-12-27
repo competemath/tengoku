@@ -2,14 +2,15 @@
 Copyright (c) 2022 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.CharP.Basic
-public import Tengoku.Seed.Algebra.CharP.Lemmas
 public import Tengoku.Seed.GroupTheory.Perm.Cycle.Type
-public import Tengoku.Seed.RingTheory.Coprime.Lemmas
+
+import Tengoku.Seed.Algebra.CharP.Basic
+import Tengoku.Seed.Algebra.CharP.Lemmas
+import Tengoku.Seed.RingTheory.Coprime.Lemmas
 
 /-!
 # Characteristic and cardinality
@@ -17,11 +18,11 @@ public import Tengoku.Seed.RingTheory.Coprime.Lemmas
 We prove some results relating characteristic and cardinality of finite rings
 
 ## Tags
+
 characteristic, cardinality, ring
 -/
 
 public section
-
 
 /-- A prime `p` is a unit in a commutative ring `R` of nonzero characteristic iff it does not divide
 the characteristic. -/
@@ -79,11 +80,14 @@ theorem not_isUnit_prime_of_dvd_card {R : Type*} [CommRing R] [Fintype R] {p : �
   mt (isUnit_iff_not_dvd_char R p).mp
     (Classical.not_not.mpr ((prime_dvd_char_iff_dvd_card p).mpr hp))
 
+/-- The characteristic of a finite commutative domain `R` of cardinality `p` is `p`. -/
 lemma charP_of_card_eq_prime {R : Type*} [NonAssocRing R] [Fintype R] {p : ℕ} [hp : Fact p.Prime]
     (hR : Fintype.card R = p) : CharP R p :=
-  have := Fintype.one_lt_card_iff_nontrivial.1 (hR ▸ hp.1.one_lt)
-  (CharP.charP_iff_prime_eq_zero hp.1).2 (hR ▸ Nat.cast_card_eq_zero R)
+  have := Fintype.one_lt_card_iff_nontrivial.1 (hR ▸ hp.out.one_lt)
+  (CharP.charP_iff_prime_eq_zero hp.out).2 (hR ▸ Nat.cast_card_eq_zero R)
 
+/-- The characteristic of a finite commutative domain `R` whose cardinality is `p`-power order
+is `p`. -/
 lemma charP_of_card_eq_prime_pow {R : Type*} [CommRing R] [IsDomain R] [Fintype R] {p f : ℕ}
     [hp : Fact p.Prime] (hR : Fintype.card R = p ^ f) : CharP R p :=
   have hf : f ≠ 0 := fun h0 ↦ not_subsingleton R <|

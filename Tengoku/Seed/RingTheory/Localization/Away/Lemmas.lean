@@ -2,7 +2,7 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,7 +13,6 @@ public import Tengoku.Seed.RingTheory.Localization.Submodule
 # More lemmas on localization away
 
 This file contains lemmas on localization away from an element requiring more imports.
-
 -/
 
 @[expose] public section
@@ -30,7 +29,7 @@ noncomputable def mulNumerator (s : Set R)
     {Rₜ : s → Type*} [∀ t, CommRing (Rₜ t)] [∀ t, Algebra R (Rₜ t)]
     [∀ t, IsLocalization.Away t.val (Rₜ t)]
     (p : (t : s) → Set (Rₜ t)) (x : (t : s) × p t) : R :=
-  x.1 * (IsLocalization.Away.sec x.1.1 x.2.1).1
+  x.1 * (IsLocalization.Away.sec x.1.val x.2.val).1
 
 lemma span_range_mulNumerator_eq_top {s : Set R}
     (hsone : Ideal.span s = ⊤) {Rₜ : s → Type*} [∀ t, CommRing (Rₜ t)] [∀ t, Algebra R (Rₜ t)]

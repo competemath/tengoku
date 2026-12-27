@@ -2,15 +2,14 @@
 Copyright (c) 2021 Riccardo Brasca. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Riccardo Brasca
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.FiniteType
 public import Tengoku.Seed.LinearAlgebra.InvariantBasisNumber
+public import Tengoku.Seed.RingTheory.FiniteType
 
 /-!
-
 # Strong rank condition for commutative rings
 
 We provide a shortcut instance for the fact that any nontrivial commutative ring satisfies
@@ -30,11 +29,10 @@ is injective.
 
 ## References
 
-* [Orzech, Morris. *Onto endomorphisms are isomorphisms*][orzech1971]
-* [Djoković, D. Ž. *Epimorphisms of modules which must be isomorphisms*][djokovic1973]
-* [Ribenboim, Paulo. *Épimorphismes de modules qui sont nécessairement
-  des isomorphismes*][ribenboim1971]
-
+* {cite "orzech1971"}[Orzech, Morris. _Onto endomorphisms are isomorphisms_]
+* {cite "djokovic1973"}[Djoković, D. Ž. _Epimorphisms of modules which must be isomorphisms_]
+* {cite "ribenboim1971"}[Ribenboim, Paulo. _Épimorphismes de modules qui sont nécessairement
+  des isomorphismes_]
 -/
 
 /-- Shortcut instance for the fact that any nontrivial commutative ring satisfies

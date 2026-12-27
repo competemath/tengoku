@@ -2,7 +2,7 @@
 Copyright (c) 2020 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,9 +17,9 @@ This file contains basic results on applying big operators (product and sum) on 
 ## Implementation notes
 
 We put all instances in the scope `Pointwise`, so that these instances are not available by
-default. Note that we do not mark them as reducible (as argued by note [reducible non-instances])
-since we expect the scope to be open whenever the instances are actually used (and making the
-instances reducible changes the behavior of `simp`).
+default. Note that we do not mark them as reducible (as argued by
+{library_note}`reducible non-instances`) since we expect the scope to be open whenever the instances
+are actually used (and making the instances reducible changes the behavior of `simp`).
 
 ## Tags
 
@@ -39,43 +39,20 @@ section CommMonoid
 
 variable [CommMonoid α]
 
-variable [DecidableEq α]
-
-/--
-@isnad1 id=eq.0h4v.s5.73a6f2a10f6b from=seed src=0 shape=dc7ac225 vocab=367cf334
--/
 @[to_additive (attr := simp, norm_cast)]
-theorem coe_prod (s : Finset ι) (f : ι → Finset α) :
+theorem coe_prod [DecidableEq α] (s : Finset ι) (f : ι → Finset α) :
     ↑(∏ i ∈ s, f i) = ∏ i ∈ s, (f i : Set α) :=
   map_prod (coeMonoidHom : Finset α →* Set α) _ _
 
-omit [DecidableEq α]
 variable [DecidableEq ι]
 
-/--
-@isnad1 id=eq.0h4v.s5.a28bd8690bc8 from=seed src=0 shape=b9f14679 vocab=90beb53b
--/
-@[to_additive (attr := simp)] lemma prod_inv_index [InvolutiveInv ι] (s : Finset ι) (f : ι → α) :
+@[to_additive (dont_translate := ι) (attr := simp) sum_inv_index]
+lemma prod_inv_index [InvolutiveInv ι] (s : Finset ι) (f : ι → α) :
     ∏ i ∈ s⁻¹, f i = ∏ i ∈ s, f i⁻¹ := prod_image inv_injective.injOn
 
-/--
-@isnad1 id=eq.0h4v.s5.68e4befb6441 from=seed src=0 shape=b9f14679 vocab=2f31bfdf
--/
-@[to_additive existing, simp] lemma prod_neg_index [InvolutiveNeg ι] (s : Finset ι) (f : ι → α) :
+@[to_additive (attr := simp)] lemma prod_neg_index [InvolutiveNeg ι] (s : Finset ι) (f : ι → α) :
     ∏ i ∈ -s, f i = ∏ i ∈ s, f (-i) := prod_image neg_injective.injOn
 
 end CommMonoid
-
-section AddCommMonoid
-
-variable [AddCommMonoid α] [DecidableEq ι]
-
-/--
-@isnad1 id=eq.0h4v.s5.a3870e55c14b from=seed src=0 shape=b9f14679 vocab=6893c4ce
--/
-@[to_additive existing, simp] lemma sum_inv_index [InvolutiveInv ι] (s : Finset ι) (f : ι → α) :
-    ∑ i ∈ s⁻¹, f i = ∑ i ∈ s, f i⁻¹ := sum_image inv_injective.injOn
-
-end AddCommMonoid
 
 end Finset

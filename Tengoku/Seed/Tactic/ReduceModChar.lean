@@ -2,14 +2,13 @@
 Copyright (c) 2023 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public meta import Tengoku.Seed.Util.AtLocation
+public import Tengoku.Seed.Algebra.Polynomial.Coeff  -- shake: keep (Qq dependency)
 public import Tengoku.Seed.Data.ZMod.Basic  -- shake: keep (Qq dependency)
-public import Tengoku.Seed.RingTheory.Polynomial.Basic  -- shake: keep (Qq dependency)
-import all Tengoku.Seed.Tactic.NormNum.DivMod  -- for accessing `evalIntMod.go`
 public import Tengoku.Seed.Tactic.NormNum.PowMod
 public import Tengoku.Seed.Tactic.ReduceModChar.Ext
 
@@ -177,7 +176,7 @@ This should be fast, so this pattern-matches on the type, rather than searching 
 Use `typeToCharP (expensive := true)` to do more work in finding the characteristic,
 in particular it will search for a `CharP` instance in the context. -/
 partial def typeToCharP (expensive := false) (t : Q(Type u)) : MetaM (TypeToCharPResult t) :=
-match Expr.getAppFnArgs t with
+match Expr.getAppFnArgs t.cleanupAnnotations with
 | (``ZMod, #[(n : Q(ℕ))]) =>
   return .intLike n
     (q((ZMod.commRing _).toRing) : Q(Ring (ZMod $n)))
@@ -185,8 +184,8 @@ match Expr.getAppFnArgs t with
 | (``Polynomial, #[(R : Q(Type u)), _]) => do match ← typeToCharP (expensive := expensive) R with
   | (.intLike n _ _) =>
     return .intLike n
-      (q(Polynomial.ring) : Q(Ring (Polynomial $R)))
-      (q(Polynomial.instCharP _) : Q(CharP (Polynomial $R) $n))
+      (q(inferInstance) : Q(Ring (Polynomial $R)))
+      (q(Polynomial.instCharP) : Q(CharP (Polynomial $R) $n))
   | .failure => return .failure
 | _ => if ! expensive then return .failure else do
   -- Fallback: run an expensive procedures to determine a characteristic,

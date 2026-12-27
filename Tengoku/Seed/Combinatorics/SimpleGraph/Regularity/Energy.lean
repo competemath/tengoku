@@ -2,15 +2,16 @@
 Copyright (c) 2022 Yaël Dillies, Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.NatInt
-public import Tengoku.Seed.Algebra.Order.BigOperators.Group.Finset
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Density
-public import Tengoku.Seed.Data.Rat.BigOperators
-public import Tengoku.Seed.Data.Rat.Cast.Lemmas
+
+import Tengoku.Seed.Algebra.Module.NatInt
+import Tengoku.Seed.Algebra.Order.BigOperators.Group.Finset
+import Tengoku.Seed.Data.Rat.BigOperators
+import Tengoku.Seed.Data.Rat.Cast.Lemmas
 
 /-!
 # Energy of a partition
@@ -23,11 +24,10 @@ has an energy greater than the previous one plus some fixed constant.
 
 ## References
 
-[Yaël Dillies, Bhavik Mehta, *Formalising Szemerédi’s Regularity Lemma in Lean*][srl_itp]
+{cite "srl_itp"}[Yaël Dillies, Bhavik Mehta, _Formalising Szemerédi’s Regularity Lemma in Lean_]
 -/
 
 @[expose] public section
-
 
 open Finset
 
@@ -41,8 +41,8 @@ lemma. -/
 def energy : ℚ :=
   ((∑ uv ∈ P.parts.offDiag, G.edgeDensity uv.1 uv.2 ^ 2) : ℚ) / (#P.parts : ℚ) ^ 2
 
-theorem energy_nonneg : 0 ≤ P.energy G := by
-  exact div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) <| sq_nonneg _
+theorem energy_nonneg : 0 ≤ P.energy G :=
+  div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) <| sq_nonneg _
 
 theorem energy_le_one : P.energy G ≤ 1 :=
   div_le_of_le_mul₀ (sq_nonneg _) zero_le_one <|

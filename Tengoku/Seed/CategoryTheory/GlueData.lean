@@ -2,15 +2,14 @@
 Copyright (c) 2021 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.CategoryTheory.Elementwise
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Multiequalizer
 public import Tengoku.Seed.CategoryTheory.Limits.Constructions.EpiMono
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Limits
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Coproducts
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Multiequalizer
+
+import Tengoku.Seed.CategoryTheory.Limits.Types.Coproducts
 
 /-!
 # Gluing data
@@ -18,11 +17,9 @@ public import Tengoku.Seed.CategoryTheory.Limits.Types.Coproducts
 We define `GlueData` as a family of data needed to glue topological spaces, schemes, etc. We
 provide the API to realize it as a multispan diagram, and also state lemmas about its
 interaction with a functor that preserves certain pullbacks.
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -191,7 +188,6 @@ end
 theorem types_π_surjective (D : GlueData Type*) : Function.Surjective D.π :=
   (epi_iff_surjective _).mp inferInstance
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem types_ι_jointly_surjective (D : GlueData (Type v)) (x : D.glued) :
     ∃ (i : _) (y : D.U i), D.ι i y = x := by
   delta CategoryTheory.GlueData.ι
@@ -227,12 +223,11 @@ def mapGlueData : GlueData C' where
   t' i j k :=
     (PreservesPullback.iso F (D.f i j) (D.f i k)).inv ≫
       F.map (D.t' i j k) ≫ (PreservesPullback.iso F (D.f j k) (D.f j i)).hom
-  t_fac i j k := by simpa [Iso.inv_comp_eq] using congr_arg (fun f => F.map f) (D.t_fac i j k)
+  t_fac i j k := by simpa [Iso.inv_comp_eq] using congr(F.map $(D.t_fac i j k))
   cocycle i j k := by
     simp only [Category.assoc, Iso.hom_inv_id_assoc, ← Functor.map_comp_assoc, D.cocycle,
       Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- The diagram of the image of a `GlueData` under a functor `F` is naturally isomorphic to the
 original diagram of the `GlueData` via `F`.
@@ -337,7 +332,7 @@ theorem ι_jointly_surjective (F : C ⥤ Type v) [PreservesColimit D.diagram.mul
     ∃ (i : _) (y : F.obj (D.U i)), F.map (D.ι i) y = x := by
   let e := D.gluedIso F
   obtain ⟨i, y, eq⟩ := (D.mapGlueData F).types_ι_jointly_surjective (e.hom x)
-  replace eq := congr_arg e.inv eq
+  replace eq := congr(e.inv $eq)
   change ((D.mapGlueData F).ι i ≫ e.inv) y = (e.hom ≫ e.inv) x at eq
   rw [e.hom_inv_id, D.ι_gluedIso_inv] at eq
   exact ⟨i, y, eq⟩
@@ -432,7 +427,6 @@ def GlueData'.t'' (D : GlueData' C) (i j k : D.J) :
       pullback.map _ _ _ _ (eqToHom (by aesop)) (eqToHom (by aesop)) (eqToHom (by simp))
         (by delta f'; aesop) (by delta f'; aesop)
 
-set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in
 /--
 The constructed `GlueData` of a `GlueData'`, where `GlueData'` is a variant of `GlueData` that only

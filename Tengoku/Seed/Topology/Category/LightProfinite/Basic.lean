@@ -2,16 +2,17 @@
 Copyright (c) 2023 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Countable
 public import Tengoku.Seed.Topology.Category.Profinite.AsLimit
-public import Tengoku.Seed.Topology.Category.Profinite.CofilteredLimit
-public import Tengoku.Seed.Topology.ClopenBox
-/-!
 
+import Tengoku.Seed.Topology.Category.Profinite.CofilteredLimit
+import Tengoku.Seed.Topology.ClopenBox
+
+/-!
 # Light profinite spaces
 
 We construct the category `LightProfinite` of light profinite topological spaces. These are
@@ -27,7 +28,6 @@ essentially small categories.
 
 The category `LightProfinite` is defined using the structure `CompHausLike`. See the file
 `CompHausLike.Basic` for more information.
-
 -/
 
 @[expose] public section
@@ -56,10 +56,15 @@ Hausdorff, totally disconnected and second countable topological space.
 -/
 abbrev of (X : Type*) [TopologicalSpace X] [CompactSpace X] [T2Space X]
     [TotallyDisconnectedSpace X] [SecondCountableTopology X] : LightProfinite :=
-  CompHausLike.of _ X
+  ↧X
+
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `LightProfinite.of X` as `↧X`. -/
+@[app_delab LightProfinite.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
 
 instance : Inhabited LightProfinite :=
-  ⟨LightProfinite.of PEmpty⟩
+  ⟨↧PEmpty⟩
 
 instance {X : LightProfinite} : TotallyDisconnectedSpace X :=
   X.prop.1
@@ -95,12 +100,12 @@ attribute [local instance] FintypeCat.discreteTopology
 discrete topology. -/
 @[simps! -isSimp map_hom_hom_apply obj]
 def FintypeCat.toLightProfinite : FintypeCat ⥤ LightProfinite where
-  obj A := LightProfinite.of A
+  obj A := ↧A
   map f := CompHausLike.ofHom _ ⟨f, by fun_prop⟩
 
 /-- `FintypeCat.toLightProfinite` is fully faithful. -/
 def FintypeCat.toLightProfiniteFullyFaithful : toLightProfinite.FullyFaithful where
-  preimage f := InducedCategory.homMk (↾(f.hom.hom.1))
+  preimage f := InducedCategory.homMk (↾(f.hom.hom.toFun))
   map_preimage _ := rfl
   preimage_map _ := rfl
 
@@ -176,27 +181,12 @@ instance : PreservesLimitsOfShape ℕᵒᵖ (forget LightProfinite.{u}) :=
   have : PreservesLimitsOfSize.{0, 0} (forget Profinite.{u}) := preservesLimitsOfSize_shrink _
   inferInstanceAs (PreservesLimitsOfShape ℕᵒᵖ (lightToProfinite ⋙ forget Profinite))
 
-variable {X Y : LightProfinite.{u}} (f : X ⟶ Y)
+@[deprecated (since := "2026-10-07")] alias isClosedMap := CompHausLike.isClosedMap
 
-/-- Any morphism of light profinite spaces is a closed map. -/
-theorem isClosedMap : IsClosedMap f :=
-  CompHausLike.isClosedMap _
+@[deprecated (since := "2026-10-07")] alias isIso_of_bijective := CompHausLike.isIso_of_bijective
 
-/-- Any continuous bijection of light profinite spaces induces an isomorphism. -/
-theorem isIso_of_bijective (bij : Function.Bijective f) : IsIso f :=
-  haveI := CompHausLike.isIso_of_bijective (lightProfiniteToCompHaus.map f) bij
-  isIso_of_fully_faithful lightProfiniteToCompHaus _
-
-/-- Any continuous bijection of light profinite spaces induces an isomorphism. -/
-noncomputable def isoOfBijective (bij : Function.Bijective f) : X ≅ Y :=
-  letI := LightProfinite.isIso_of_bijective f bij
-  asIso f
-
-instance forget_reflectsIsomorphisms : (forget LightProfinite).ReflectsIsomorphisms := by
-  constructor
-  intro A B f hf
-  rw [isIso_iff_bijective] at hf
-  exact LightProfinite.isIso_of_bijective _ hf
+@[deprecated (since := "2026-10-07")] noncomputable alias isoOfBijective :=
+  CompHausLike.isoOfBijective
 
 set_option backward.isDefEq.respectTransparency false in
 theorem epi_iff_surjective {X Y : LightProfinite.{u}} (f : X ⟶ Y) :
@@ -319,7 +309,7 @@ instance (S : LightDiagram.{u}) : SecondCountableTopology S.cone.pt := by
 /-- The inverse part of the equivalence `LightProfinite ≌ LightDiagram` -/
 @[simps obj map]
 def lightDiagramToLightProfinite : LightDiagram.{u} ⥤ LightProfinite.{u} where
-  obj X := LightProfinite.of X.cone.pt
+  obj X := ↧X.cone.pt
   map f := InducedCategory.homMk f.hom.hom
 
 set_option backward.defeqAttrib.useBackward true in

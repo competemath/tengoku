@@ -2,7 +2,7 @@
 Copyright (c) 2021 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -24,7 +24,7 @@ commensurable with `H`.
 * `Commensurable H K`: the statement that the subgroups `H` and `K` of `G` are commensurable.
 * `commensurator H`: the commensurator of a subgroup `H` of `G`.
 
-## Implementation details
+## Implementation notes
 
 We define the commensurator of a subgroup `H` of `G` by first defining it as a subgroup of
 `(conjAct G)`, which we call `commensurator'` and then taking the pre-image under

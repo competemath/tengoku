@@ -2,12 +2,13 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Finset.Powerset
-public import Tengoku.Seed.Data.Set.Finite.Basic
+
+import Tengoku.Seed.Data.Set.Finite.Basic
 
 /-!
 # Finiteness of the powerset of a finite set
@@ -42,15 +43,14 @@ The implementation of these constructors ideally should be no more than `Set.toF
 after possibly setting up some `Fintype` and classical `Decidable` instances.
 -/
 
-
 section SetFiniteConstructors
 
 /-- There are finitely many subsets of a given finite set -/
 theorem Finite.finite_subsets {α : Type u} {a : Set α} (h : a.Finite) : { b | b ⊆ a }.Finite := by
-  convert! ((Finset.powerset h.toFinset).map Finset.coeEmb.1).finite_toSet
-  ext s
-  simpa [← @exists_finite_iff_finset α fun t => t ⊆ a ∧ t = s, Finite.subset_toFinset,
-    ← and_assoc, Finset.coeEmb] using h.subset
+  refine ((Finset.powerset h.toFinset).map Finset.coeEmb.toEmbedding).finite_toSet.subset
+    fun s hs => ?_
+  simp only [Finset.coe_map, Set.mem_image, Finset.mem_coe, Finset.mem_powerset, Finset.coeEmb]
+  exact ⟨(h.subset hs).toFinset, by simp [show s ⊆ a from hs], by simp⟩
 
 protected theorem Finite.powerset {s : Set α} (h : s.Finite) : (𝒫 s).Finite :=
   h.finite_subsets

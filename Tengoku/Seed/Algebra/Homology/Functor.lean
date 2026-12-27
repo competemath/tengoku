@@ -2,7 +2,7 @@
 Copyright (c) 2021 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,14 +19,13 @@ When `V` is abelian, a morphism of short complexes or homological
 complexes in the category `T ⥤ V` is a quasi-isomorphism iff
 it is so after evaluation at any `t : T`.
 
-## Future work
+## TODO
+
 In fact there is an equivalence of categories
 `HomologicalComplex (T ⥤ V) c ≌ T ⥤ HomologicalComplex V c`.
-
 -/
 
 @[expose] public section
-
 
 universe v u
 
@@ -74,7 +73,7 @@ def complexOfFunctorsToFunctorToComplex :
   map f :=
     { app := fun t =>
         { f := fun i => (f.f i).app t
-          comm' := fun i j _ => NatTrans.congr_app (f.comm i j) t }
+          comm' i j _ := congr($(f.comm i j).app t) }
       naturality := fun t t' g => by
         ext i
         exact (f.f i).naturality g }
@@ -85,9 +84,6 @@ namespace CategoryTheory.ShortComplex
 
 variable [Abelian V] {S₁ S₂ : ShortComplex (T ⥤ V)} (f : S₁ ⟶ S₂)
 
-/--
-@isnad1 id=iff.0h5v.s9.3138e67310d9 from=seed src=0 shape=ea5260dd vocab=872c8d42
--/
 lemma quasiIso_iff_evaluation :
     QuasiIso f ↔ ∀ (j : T),
       QuasiIso (((evaluation T V).obj j).mapShortComplex.map f) :=
@@ -105,18 +101,12 @@ namespace HomologicalComplex
 variable [Abelian V] {ι : Type*} {c : ComplexShape ι} {K₁ K₂ : HomologicalComplex (T ⥤ V) c}
   (f : K₁ ⟶ K₂)
 
-/--
-@isnad1 id=iff.0h8v.s9.a20eb6c33a8f from=seed src=0 shape=48c0cf7c vocab=3d3765e6
--/
 lemma quasiIsoAt_iff_evaluation (i : ι) :
     QuasiIsoAt f i ↔ ∀ (t : T),
       QuasiIsoAt ((((evaluation T V).obj t).mapHomologicalComplex c).map f) i := by
   simp only [quasiIsoAt_iff, ShortComplex.quasiIso_iff_evaluation]
   rfl
 
-/--
-@isnad1 id=iff.0h7v.s9.364cf1a5ef32 from=seed src=0 shape=ced6591f vocab=0457ae52
--/
 lemma quasiIso_iff_evaluation :
     QuasiIso f ↔ ∀ (t : T),
       QuasiIso ((((evaluation T V).obj t).mapHomologicalComplex c).map f) := by

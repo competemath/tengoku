@@ -2,13 +2,14 @@
 Copyright (c) 2019 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Monoid.OrderDual
-public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.Pow
 public import Tengoku.Seed.Order.Filter.AtTopBot.Tendsto
+
+import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.Pow
 
 /-!
 # Convergence to ±infinity in ordered commutative monoids
@@ -86,7 +87,7 @@ theorem Tendsto.atBot_mul_atBot (hf : Tendsto f l atBot) (hg : Tendsto g l atBot
 theorem Tendsto.atTop_pow (hf : Tendsto f l atTop) {n : ℕ} (hn : 0 < n) :
     Tendsto (fun x => f x ^ n) l atTop := by
   refine tendsto_atTop_mono' _ ((hf.eventually_ge_atTop 1).mono fun x hx ↦ ?_) hf
-  simpa only [pow_one] using pow_le_pow_right' hx hn
+  exact le_self_pow hx hn.ne'
 
 @[to_additive nsmul_atBot]
 theorem Tendsto.atBot_pow (hf : Tendsto f l atBot) {n : ℕ} (hn : 0 < n) :

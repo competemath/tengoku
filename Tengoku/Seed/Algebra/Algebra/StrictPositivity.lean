@@ -2,14 +2,12 @@
 Copyright (c) 2025 Frédéric Dupuis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Frédéric Dupuis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.Spectrum.Quasispectrum
 public import Tengoku.Seed.Algebra.Order.Star.Basic
-public import Tengoku.Seed.Algebra.Order.Module.Defs
-public import Tengoku.Seed.Tactic.ContinuousFunctionalCalculus
 
 /-!
 # Strictly positive elements of an algebra
@@ -27,12 +25,12 @@ Thus, it is best to avoid unfolding the definition and only use the API provided
 
 ## TODO
 
-+ Generalize the definition to non-unital algebras.
+* Generalize the definition to non-unital algebras.
 -/
 
 @[expose] public section
 
-/-- An element of an ordered algebra is *strictly positive* if it is nonnegative and invertible.
+/-- An element of an ordered algebra is _strictly positive_ if it is nonnegative and invertible.
 
 NOTE: This definition will be generalized to the non-unital case in the future; do not unfold
 the definition and use the API provided instead to avoid breakage when the refactor happens. -/

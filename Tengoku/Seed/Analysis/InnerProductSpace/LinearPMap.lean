@@ -2,18 +2,17 @@
 Copyright (c) 2022 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.InnerProductSpace.Adjoint
 public import Tengoku.Seed.Analysis.InnerProductSpace.ProdL2
-public import Tengoku.Seed.Analysis.Normed.Operator.Extend
-public import Tengoku.Seed.Topology.Algebra.Module.Equiv
+public import Tengoku.Seed.Topology.Algebra.Module.ContinuousLinearMap.Extend
+public import Tengoku.Seed.Topology.Algebra.Module.ContinuousLinearMap.Restrict
 public import Tengoku.Seed.Topology.Algebra.Module.LinearPMap
 
 /-!
-
 # Partially defined linear operators on Hilbert spaces
 
 We will develop the basics of the theory of unbounded operators on Hilbert spaces.
@@ -46,7 +45,7 @@ We use the junk value pattern to define the adjoint for all `LinearPMap`s. In th
 
 ## References
 
-* [J. Weidmann, *Linear Operators in Hilbert Spaces*][weidmann_linear]
+* {cite "weidmann_linear"}[J. Weidmann, _Linear Operators in Hilbert Spaces_]
 
 ## Tags
 
@@ -54,7 +53,6 @@ Unbounded operators, closed operators
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -77,9 +75,6 @@ def IsFormalAdjoint (T : E →ₗ.[𝕜] F) (S : F →ₗ.[𝕜] E) : Prop :=
 
 variable {T : E →ₗ.[𝕜] F} {S : F →ₗ.[𝕜] E}
 
-/--
-@isnad1 id=isformal.1h5v.s7.639fa5bf22d0 from=seed src=0 shape=f66f1da2 vocab=4293aca1
--/
 @[symm]
 protected theorem IsFormalAdjoint.symm (h : T.IsFormalAdjoint S) :
     S.IsFormalAdjoint T := fun y _ => by
@@ -87,10 +82,12 @@ protected theorem IsFormalAdjoint.symm (h : T.IsFormalAdjoint S) :
 
 variable (T)
 
-/-- The domain of the adjoint operator.
+/--
+The domain of the adjoint operator.
 
 This definition is needed to construct the adjoint operator and the preferred version to use is
-`T.adjoint.domain` instead of `T.adjointDomain`. -/
+`T.adjoint.domain` instead of `T.adjointDomain`.
+-/
 def adjointDomain : Submodule 𝕜 F where
   carrier := {y | Continuous ((innerₛₗ 𝕜 y).comp T.toFun)}
   zero_mem' := by
@@ -106,9 +103,6 @@ from `T.adjointDomain` to `𝕜`. -/
 def adjointDomainMkCLM (y : T.adjointDomain) : StrongDual 𝕜 T.domain :=
   ⟨(innerₛₗ 𝕜 (y : F)).comp T.toFun, y.prop⟩
 
-/--
-@isnad1 id=eq.0h6v.s11.7bfbb5e7e07c from=seed src=0 shape=6f04d39d vocab=d8515b4c
--/
 theorem adjointDomainMkCLM_apply (y : T.adjointDomain) (x : T.domain) :
     adjointDomainMkCLM T y x = ⟪(y : F), T x⟫ :=
   rfl
@@ -119,23 +113,22 @@ def adjointDomainMkCLMExtend (y : T.adjointDomain) : StrongDual 𝕜 E :=
 
 variable {T}
 
-/--
-@isnad1 id=eq.1h6v.s10.3cb7d873bc6e from=seed src=0 shape=a5e03623 vocab=62bee292
--/
 @[simp]
 theorem adjointDomainMkCLMExtend_apply (hT : Dense (T.domain : Set E)) (y : T.adjointDomain)
     (x : T.domain) : adjointDomainMkCLMExtend T y (x : E) = ⟪(y : F), T x⟫ :=
-  ContinuousLinearMap.extend_eq _ hT.denseRange_val
-    isUniformEmbedding_subtype_val.isUniformInducing _
+  ContinuousLinearMap.extend_eq _ hT.denseRange_subtypeVal
+    isUniformEmbedding_subtypeVal.isUniformInducing _
 
 variable [CompleteSpace E]
 
 variable (hT : Dense (T.domain : Set E))
 
-/-- The adjoint as a linear map from its domain to `E`.
+/--
+The adjoint as a linear map from its domain to `E`.
 
 This is an auxiliary definition needed to define the adjoint operator as a `LinearPMap` without
-the assumption that `T.domain` is dense. -/
+the assumption that `T.domain` is dense.
+-/
 def adjointAux : T.adjointDomain →ₗ[𝕜] E where
   toFun y := (InnerProductSpace.toDual 𝕜 E).symm (adjointDomainMkCLMExtend T y)
   map_add' x y :=
@@ -147,16 +140,10 @@ def adjointAux : T.adjointDomain →ₗ[𝕜] E where
       simp [inner_smul_left, RingHom.id_apply,
         InnerProductSpace.toDual_symm_apply, adjointDomainMkCLMExtend_apply hT _ ⟨z, zin⟩]
 
-/--
-@isnad1 id=eq.1h6v.s11.682dd69dfa7b from=seed src=0 shape=02e1350e vocab=7067a1c5
--/
 theorem adjointAux_inner (y : T.adjointDomain) (x : T.domain) :
     ⟪adjointAux hT y, x⟫ = ⟪(y : F), T x⟫ := by
   simp [adjointAux, hT]
 
-/--
-@isnad1 id=eq.2h6v.s11.abe2e5bb216e from=seed src=0 shape=a1aab0d5 vocab=7067a1c5
--/
 theorem adjointAux_unique (y : T.adjointDomain) {x₀ : E}
     (hx₀ : ∀ x : T.domain, ⟪x₀, x⟫ = ⟪(y : F), T x⟫) : adjointAux hT y = x₀ :=
   hT.eq_of_inner_left 𝕜 fun v vin => (adjointAux_inner hT _ _).trans (hx₀ ⟨v, vin⟩).symm
@@ -172,17 +159,14 @@ def adjoint : F →ₗ.[𝕜] E where
 @[inherit_doc]
 scoped postfix:1024 "†" => LinearPMap.adjoint
 
-/--
-@isnad1 id=iff.0h5v.s11.07b140d9472f from=seed src=0 shape=3d31af7e vocab=b9cae90e
--/
 theorem mem_adjoint_domain_iff (y : F) : y ∈ T†.domain ↔ Continuous ((innerₛₗ 𝕜 y).comp T.toFun) :=
   Iff.rfl
 
 variable {T}
 
-/--
-@isnad1 id=mem.1h5v.s9.27f5800e6ddc from=seed src=0 shape=e70effba vocab=e01d42d8
--/
+/-- A vector `y` belongs to the domain of the adjoint if the functional `x ↦ ⟪y, T x⟫`
+on `T.domain` can be represented as an inner product with a vector of `E`.
+See `mem_adjoint_domain_iff_exists` for the converse. -/
 theorem mem_adjoint_domain_of_exists (y : F) (h : ∃ w : E, ∀ x : T.domain, ⟪w, x⟫ = ⟪y, T x⟫) :
     y ∈ T†.domain := by
   obtain ⟨w, hw⟩ := h
@@ -192,41 +176,28 @@ theorem mem_adjoint_domain_of_exists (y : F) (h : ∃ w : E, ∀ x : T.domain, �
   exact funext fun x => (hw x).symm
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.1h5v.s9.d125cf8a875f from=seed src=0 shape=33e75df5 vocab=5c1c2a5f
--/
 theorem adjoint_apply_of_not_dense (hT : ¬Dense (T.domain : Set E)) (y : T†.domain) : T† y = 0 := by
   classical
   change (if hT : Dense (T.domain : Set E) then adjointAux hT else 0) y = _
   simp only [hT, not_false_iff, dite_eq_right, LinearMap.zero_apply]
 
-/--
-@isnad1 id=eq.1h5v.s10.4604f8f04c7d from=seed src=0 shape=0fda5f8d vocab=fa165067
--/
 theorem adjoint_apply_of_dense (y : T†.domain) : T† y = adjointAux hT y := by
   classical
   change (if hT : Dense (T.domain : Set E) then adjointAux hT else 0) y = _
   simp only [hT, dite_eq_left]
 
 include hT in
-/--
-@isnad1 id=eq.2h6v.s10.2184fa4b4cd7 from=seed src=0 shape=11a42b1e vocab=88b41f78
--/
 theorem adjoint_apply_eq (y : T†.domain) {x₀ : E} (hx₀ : ∀ x : T.domain, ⟪x₀, x⟫ = ⟪(y : F), T x⟫) :
     T† y = x₀ :=
   (adjoint_apply_of_dense hT y).symm ▸ adjointAux_unique hT _ hx₀
 
 include hT in
-/-- The fundamental property of the adjoint.
-@isnad1 id=isformal.1h4v.s8.7c11a2a31aea from=seed src=0 shape=844320bd vocab=19e9d147
--/
+/-- The fundamental property of the adjoint. -/
 theorem adjoint_isFormalAdjoint : T†.IsFormalAdjoint T := fun x =>
   (adjoint_apply_of_dense hT x).symm ▸ adjointAux_inner hT x
 
 include hT in
-/-- The adjoint is maximal in the sense that it contains every formal adjoint.
-@isnad1 id=le.2h5v.s9.de862cb4f771 from=seed src=0 shape=57f6c0c6 vocab=10900300
--/
+/-- The adjoint is maximal in the sense that it contains every formal adjoint. -/
 theorem IsFormalAdjoint.le_adjoint (h : T.IsFormalAdjoint S) : S ≤ T† :=
   ⟨-- Trivially, every `x : S.domain` is in `T.adjoint.domain`
   fun x hx =>
@@ -235,6 +206,27 @@ theorem IsFormalAdjoint.le_adjoint (h : T.IsFormalAdjoint S) : S ≤ T† :=
   -- `⟪v, S x⟫ = ⟪v, T.adjoint y⟫` for all `v : T.domain`:
   fun _ _ hxy => (adjoint_apply_eq hT _ fun _ => by rw [h.symm, hxy]).symm⟩
 
+/-- A vector `y` belongs to the domain of the adjoint if and only if the
+functional `x ↦ ⟪y, T x⟫` on `T.domain` can be represented as an inner product with
+a vector of `E`. -/
+theorem mem_adjoint_domain_iff_exists {T : E →ₗ.[𝕜] F} (y : F) :
+    y ∈ T.adjoint.domain ↔ ∃ w : E, ∀ x : T.domain, ⟪w, x⟫ = ⟪y, T x⟫ := by
+  refine ⟨?_, LinearPMap.mem_adjoint_domain_of_exists y⟩
+  intro hy
+  let ℓ := T.adjointDomainMkCLM ⟨y, hy⟩
+  let D := T.domain.topologicalClosure
+  let i := Submodule.inclusionL T.domain.le_topologicalClosure
+  let ℓExt := ℓ.extend i
+  use ((InnerProductSpace.toDual 𝕜 D).symm ℓExt : E)
+  intro x
+  calc
+    ⟪(InnerProductSpace.toDual 𝕜 D).symm ℓExt, i x⟫ = ℓExt (i x) := by simp
+    _ = ℓ x := by
+      apply ContinuousLinearMap.extend_eq
+      · apply (denseRange_inclusion_iff T.domain.le_topologicalClosure).2
+        simp
+      · exact (isUniformEmbedding_set_inclusion T.domain.le_topologicalClosure).isUniformInducing
+
 end LinearPMap
 
 namespace ContinuousLinearMap
@@ -242,11 +234,8 @@ namespace ContinuousLinearMap
 variable [CompleteSpace E] [CompleteSpace F]
 variable (A : E →L[𝕜] F) {p : Submodule 𝕜 E}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Restricting `A` to a dense submodule and taking the `LinearPMap.adjoint` is the same
-as taking the `ContinuousLinearMap.adjoint` interpreted as a `LinearPMap`.
-@isnad1 id=eq.1h5v.s11.b3d99de56d44 from=seed src=0 shape=a151480c vocab=07599a86
--/
+as taking the `ContinuousLinearMap.adjoint` interpreted as a `LinearPMap`. -/
 theorem toPMap_adjoint_eq_adjoint_toPMap_of_dense (hp : Dense (p : Set E)) :
     (A.toPMap p).adjoint = A.adjoint.toPMap ⊤ := by
   ext x y hxy
@@ -269,16 +258,15 @@ instance instStar : Star (E →ₗ.[𝕜] E) where
 
 variable {A : E →ₗ.[𝕜] E}
 
-/--
-@isnad1 id=iff.0h3v.s8.2544c908baa0 from=seed src=0 shape=b1926fa8 vocab=97fa5084
--/
 theorem isSelfAdjoint_def : IsSelfAdjoint A ↔ A† = A := Iff.rfl
 
-/-- Every self-adjoint `LinearPMap` has dense domain.
+/--
+Every self-adjoint `LinearPMap` has dense domain.
 
 This is not true by definition since we define the adjoint without the assumption that the
 domain is dense, but the choice of the junk value implies that a `LinearPMap` cannot be self-adjoint
-if it does not have dense domain. -/
+if it does not have dense domain.
+-/
 theorem _root_.IsSelfAdjoint.dense_domain (hA : IsSelfAdjoint A) : Dense (A.domain : Set E) := by
   by_contra h
   rw [isSelfAdjoint_def] at hA
@@ -309,14 +297,11 @@ def adjoint (g : Submodule 𝕜 (E × F)) : Submodule 𝕜 (F × E) :=
     (WithLp.linearEquiv 2 𝕜 (F × E)).symm).toLinearMap).orthogonal.map
       (WithLp.linearEquiv 2 𝕜 (F × E) : WithLp 2 (F × E) →ₗ[𝕜] F × E)
 
-/--
-@isnad1 id=iff.0h5v.s9.463845551f92 from=seed src=0 shape=2bbb0459 vocab=f16eb968
--/
 @[simp]
 theorem mem_adjoint_iff (g : Submodule 𝕜 (E × F)) (x : F × E) :
     x ∈ g.adjoint ↔
     ∀ a b, (a, b) ∈ g → inner 𝕜 b x.fst - inner 𝕜 a x.snd = 0 := by
-  simp only [Submodule.adjoint, mem_map, mem_orthogonal, LinearEquiv.coe_coe,
+  simp only [Submodule.adjoint, mem_map, mem_orthogonal, LinearEquiv.coe_toLinearMap,
     LinearEquiv.trans_apply, LinearEquiv.skewSwap_symm_apply, coe_symm_linearEquiv, Prod.exists,
     prod_inner_apply, ofLp_fst, ofLp_snd, forall_exists_index, and_imp, coe_linearEquiv]
   constructor
@@ -373,14 +358,11 @@ namespace LinearPMap
 
 variable {T : E →ₗ.[𝕜] F} [CompleteSpace E]
 
-/--
-@isnad1 id=isclosed.1h4v.s8.f2b3bc24bc0c from=seed src=0 shape=ad24f1f7 vocab=68e7a3d3
--/
 theorem adjoint_isClosed (hT : Dense (T.domain : Set E)) :
     T†.IsClosed := by
   rw [IsClosed, adjoint_graph_eq_graph_adjoint hT, Submodule.adjoint]
   simp only [Submodule.map_coe]
-  rw [LinearEquiv.coe_coe, LinearEquiv.image_eq_preimage_symm]
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.image_eq_preimage_symm]
   exact (Submodule.isClosed_orthogonal _).preimage (WithLp.prod_continuous_toLp _ _ _)
 
 /-- Every self-adjoint `LinearPMap` is closed. -/

@@ -2,7 +2,7 @@
 Copyright (c) 2023 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -27,11 +27,11 @@ space (e.g. `((ι ⊕ ι') → ℝ) ≃ (ι → ℝ) × (ι' → ℝ)`).
   over all variables in `s`. It returns a function that still takes the same variables as `f`,
   but is constant in the variables in `s`. Mathematically, if `s = {i₁, ..., iₖ}`,
   then `lmarginal μ s f` is the expression
-  $$
+  $$`
   \vec{x}\mapsto \int\!\!\cdots\!\!\int f(\vec{x}[\vec{y}])dy_{i_1}\cdots dy_{i_k}.
-  $$
-  where $\vec{x}[\vec{y}]$ is the vector $\vec{x}$ with $x_{i_j}$ replaced by $y_{i_j}$ for all
-  $1 \le j \le k$.
+`
+  where $`\vec{x}[\vec{y}]` is the vector $`\vec{x}` with $`x_{i_j}` replaced by $`y_{i_j}` for all
+  $`1 \le j \le k`.
   If `f` is the distribution of a random variable, this is the marginal distribution of all
   variables not in `s` (but not the most general notion, since we only consider product measures
   here).
@@ -53,11 +53,9 @@ since there is no well-behaved measure on the domain of `f`.
 ## TODO
 
 * Define the marginal function for functions taking values in a Banach space.
-
 -/
 
 @[expose] public section
-
 
 open scoped ENNReal
 open Function Equiv Finset

@@ -2,7 +2,7 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,7 +22,6 @@ the files in the directory `Mathlib/CategoryTheory/Limits/Preserves/Shapes/`.
 
 @[expose] public section
 
-
 universe w' w v₁ v₂ u₁ u₂
 
 noncomputable section
@@ -41,7 +40,6 @@ section
 
 variable [PreservesLimit F G]
 
-set_option backward.defeqAttrib.useBackward true in
 @[simp]
 theorem preserves_lift_mapCone (c₁ c₂ : Cone F) (t : IsLimit c₁) :
     (isLimitOfPreserves G t).lift (G.mapCone c₂) = G.map (t.lift c₂) :=
@@ -77,7 +75,6 @@ instance : IsIso (limit.post F G) :=
 
 variable [PreservesLimitsOfShape J G] [HasLimitsOfShape J D] [HasLimitsOfShape J C]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `C, D` has all limits of shape `J`, and `G` preserves them, then `preservesLimitsIso` is
 functorial w.r.t. `F`. -/
 @[simps!]
@@ -100,7 +97,7 @@ variable [HasLimit F] [HasLimit (F ⋙ G)]
 preserves limits of `F`. -/
 lemma preservesLimit_of_isIso_post [IsIso (limit.post F G)] : PreservesLimit F G :=
   preservesLimit_of_preserves_limit_cone (limit.isLimit F) (by
-    convert! IsLimit.ofPointIso (limit.isLimit (F ⋙ G))
+    convert IsLimit.ofPointIso (limit.isLimit (F ⋙ G))
     assumption)
 
 end
@@ -145,7 +142,6 @@ instance : IsIso (colimit.post F G) :=
 
 variable [PreservesColimitsOfShape J G] [HasColimitsOfShape J D] [HasColimitsOfShape J C]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `C, D` has all colimits of shape `J`, and `G` preserves them, then `preservesColimitIso`
 is functorial w.r.t. `F`. -/
 @[simps!]
@@ -171,7 +167,7 @@ variable [HasColimit F] [HasColimit (F ⋙ G)]
 preserves colimits of `F`. -/
 lemma preservesColimit_of_isIso_post [IsIso (colimit.post F G)] : PreservesColimit F G :=
   preservesColimit_of_preserves_colimit_cocone (colimit.isColimit F) (by
-    convert! IsColimit.ofPointIso (colimit.isColimit (F ⋙ G))
+    convert IsColimit.ofPointIso (colimit.isColimit (F ⋙ G))
     assumption)
 
 end

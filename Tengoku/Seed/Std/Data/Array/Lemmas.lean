@@ -3,15 +3,24 @@ Copyright (c) 2021 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 
 Authors: Mario Carneiro, Gabriel Ebner
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Std.Data.List.Lemmas
+public import Tengoku.Seed.Std.Data.Array.Basic
+public import Tengoku.Seed.Std.Data.List.Basic
+import Tengoku.Seed.Std.Data.List.Lemmas
 
-@[expose] public section
+public section
 
 namespace Array
+
+/-! ### equalSet -/
+
+@[simp] theorem equalSet_eq_true [BEq α] [LawfulBEq α] (xs ys : Array α) :
+    xs.equalSet ys = true ↔ ∀ a, a ∈ xs ↔ a ∈ ys := by
+  simp only [equalSet, Bool.and_eq_true, all_eq_true', contains_iff_mem,
+    iff_iff_implies_and_implies, forall_and]
 
 /-! ### idxOf? -/
 
@@ -35,6 +44,11 @@ theorem idxOf?_toList [BEq α] {a : α} {l : Array α} :
 theorem toList_drop (as: Array α) (n : Nat) :
     (as.drop n).toList = as.toList.drop n := by
   simp only [drop, toList_extract, size_eq_length_toList, List.drop_eq_extract]
+
+/-! ### back -/
+
+@[simp] theorem back_push {xs : Array α} {x : α} : (xs.push x).back = x := by
+  simp [back_eq_getElem]
 
 /-! ### set -/
 

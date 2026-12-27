@@ -2,12 +2,13 @@
 Copyright (c) 2024 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.PosPart.Isometric
 public import Tengoku.Seed.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+
+import Tengoku.Seed.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.PosPart.Isometric
 
 /-! # C⋆-algebraic facts about `a⁺` and `a⁻`. -/
 
@@ -21,9 +22,7 @@ section SpanNonneg
 
 open Submodule
 
-/-- A C⋆-algebra is spanned by nonnegative elements of norm at most `r`
-@isnad1 id=eq.1h2v.s7.9327fe5cf512 from=seed src=0 shape=82242f02 vocab=bd1912df
--/
+/-- A C⋆-algebra is spanned by nonnegative elements of norm at most `r` -/
 lemma span_nonneg_inter_closedBall {r : ℝ} (hr : 0 < r) :
     span ℂ ({x : A | 0 ≤ x} ∩ Metric.closedBall 0 r) = ⊤ := by
   rw [eq_top_iff, ← span_nonneg, span_le]
@@ -40,25 +39,18 @@ lemma span_nonneg_inter_closedBall {r : ℝ} (hr : 0 < r) :
     norm_cast
     positivity
 
-/-- A C⋆-algebra is spanned by nonnegative elements of norm less than `r`.
-@isnad1 id=eq.1h2v.s7.7c0edd77b873 from=seed src=0 shape=82242f02 vocab=04045e12
--/
+/-- A C⋆-algebra is spanned by nonnegative elements of norm less than `r`. -/
 lemma span_nonneg_inter_ball {r : ℝ} (hr : 0 < r) :
     span ℂ ({x : A | 0 ≤ x} ∩ Metric.ball 0 r) = ⊤ := by
   rw [eq_top_iff, ← span_nonneg_inter_closedBall (half_pos hr)]
-  gcongr
-  exact Metric.closedBall_subset_ball <| half_lt_self hr
+  grw [half_lt_self hr]
 
-/-- A C⋆-algebra is spanned by nonnegative contractions.
-@isnad1 id=eq.0h1v.s7.a2655a8f74cf from=seed src=0 shape=5be9a57b vocab=f9fba574
--/
+/-- A C⋆-algebra is spanned by nonnegative contractions. -/
 lemma span_nonneg_inter_unitClosedBall :
     span ℂ ({x : A | 0 ≤ x} ∩ Metric.closedBall 0 1) = ⊤ :=
   span_nonneg_inter_closedBall zero_lt_one
 
-/-- A C⋆-algebra is spanned by nonnegative strict contractions.
-@isnad1 id=eq.0h1v.s7.45976fbdfd81 from=seed src=0 shape=5be9a57b vocab=e4ec8b15
--/
+/-- A C⋆-algebra is spanned by nonnegative strict contractions. -/
 lemma span_nonneg_inter_unitBall :
     span ℂ ({x : A | 0 ≤ x} ∩ Metric.ball 0 1) = ⊤ :=
   span_nonneg_inter_ball zero_lt_one
@@ -66,9 +58,6 @@ lemma span_nonneg_inter_unitBall :
 end SpanNonneg
 
 open Complex in
-/--
-@isnad1 id=ex.0h2v.s8.9d28d142dd7e from=seed src=0 shape=0db21b4c vocab=f2c3dfd5
--/
 lemma exists_sum_four_nonneg {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] (a : A) :
     ∃ x : Fin 4 → A, (∀ i, 0 ≤ x i) ∧ (∀ i, ‖x i‖ ≤ ‖a‖) ∧ a = ∑ i : Fin 4, I ^ (i : ℕ) • x i := by

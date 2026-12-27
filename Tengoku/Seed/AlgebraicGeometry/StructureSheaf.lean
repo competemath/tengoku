@@ -2,14 +2,13 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Kim Morrison, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Stalk
 public import Tengoku.Seed.Algebra.Category.Ring.Limits
 public import Tengoku.Seed.RingTheory.Spectrum.Prime.Topology
-public import Tengoku.Seed.Tactic.DepRewrite
 public import Tengoku.Seed.Topology.Sheaves.LocalPredicate
 
 /-!
@@ -43,11 +42,8 @@ boundaries.
 
 ## References
 
-* [Robin Hartshorne, *Algebraic Geometry*][Har77]
-
-
+* {cite "har77"}[R. Hartshorne, _Algebraic Geometry_]
 -/
-
 
 universe u
 
@@ -68,7 +64,7 @@ namespace AlgebraicGeometry
 variable (R) in
 /-- The prime spectrum as an object of `TopCat`. -/
 @[implicit_reducible]
-def PrimeSpectrum.Top : TopCat := TopCat.of (PrimeSpectrum R)
+def PrimeSpectrum.Top : TopCat := ↧(PrimeSpectrum R)
 
 namespace StructureSheaf
 
@@ -81,8 +77,8 @@ abbrev Localizations : Type u := LocalizedModule P.asIdeal.primeCompl M
 /-- The predicate saying that a dependent function on an open `U` is realised as a fixed fraction
 `r / s` in each of the stalks (which are localizations at various prime ideals).
 -/
-def IsFraction {U : Opens (PrimeSpectrum.Top R)} (f : Π x : U, Localizations M x.1) : Prop :=
-  ∃ r s, ∀ x : U, ∃ hs : s ∉ x.1.asIdeal, f x = LocalizedModule.mk r ⟨s, hs⟩
+def IsFraction {U : Opens (PrimeSpectrum.Top R)} (f : Π x : U, Localizations M x.val) : Prop :=
+  ∃ r s, ∀ x : U, ∃ hs : s ∉ x.val.asIdeal, f x = LocalizedModule.mk r ⟨s, hs⟩
 
 variable (R M) in
 /-- The predicate `IsFraction` is "prelocal",
@@ -100,12 +96,12 @@ consisting of those functions which can locally be expressed as a ratio of
 
 Quoting Hartshorne:
 
-For an open set $U ⊆ Spec A$, we define $𝒪(U)$ to be the set of functions
-$s : U → ⨆_{𝔭 ∈ U} A_𝔭$, such that $s(𝔭) ∈ A_𝔭$ for each $𝔭$,
-and such that $s$ is locally a quotient of elements of $A$:
-to be precise, we require that for each $𝔭 ∈ U$, there is a neighborhood $V$ of $𝔭$,
-contained in $U$, and elements $a, f ∈ A$, such that for each $𝔮 ∈ V, f ∉ 𝔮$,
-and $s(𝔮) = a/f$ in $A_𝔮$.
+For an open set `U ⊆ Spec A`, we define `𝒪(U)` to be the set of functions
+$`s : U → ⨆_{𝔭 ∈ U} A_𝔭`, such that $`s(𝔭) ∈ A_𝔭` for each `𝔭`,
+and such that `s` is locally a quotient of elements of `A`:
+to be precise, we require that for each `𝔭 ∈ U`, there is a neighborhood `V` of `𝔭`,
+contained in `U`, and elements `a, f ∈ A`, such that for each `𝔮 ∈ V, f ∉ 𝔮`,
+and `s(𝔮) = a/f` in $`A_𝔮`.
 
 Now Hartshorne had the disadvantage of not knowing about dependent functions,
 so we replace his circumlocution about functions into a disjoint union with
@@ -117,17 +113,17 @@ def isLocallyFraction : LocalPredicate (Localizations (R := R) M) :=
 variable (M) in
 /-- The functions satisfying `isLocallyFraction` form a submodule. -/
 def sectionsSubmodule (U : (Opens (PrimeSpectrum.Top R))) :
-    Submodule R (Π x : U, Localizations M x.1) where
+    Submodule R (Π x : U, Localizations M x.val) where
   carrier := { f | (isLocallyFraction R M).pred f }
   add_mem' {a b} ha hb x := by
     obtain ⟨Va, ma, ia, ra, sa, wa⟩ := ha x
     obtain ⟨Vb, mb, ib, rb, sb, wb⟩ := hb x
     refine ⟨Va ⊓ Vb, ⟨ma, mb⟩, Opens.infLELeft _ _ ≫ ia, sb • ra + sa • rb, sa * sb, fun x ↦ ?_⟩
-    obtain ⟨hsax, hsa⟩ := wa ⟨x.1, x.2.1⟩
-    obtain ⟨hsbx, hsb⟩ := wb ⟨x.1, x.2.2⟩
-    exact ⟨x.1.asIdeal.primeCompl.mul_mem hsax hsbx,
+    obtain ⟨hsax, hsa⟩ := wa ⟨x.val, x.property.1⟩
+    obtain ⟨hsbx, hsb⟩ := wb ⟨x.val, x.property.2⟩
+    exact ⟨x.val.asIdeal.primeCompl.mul_mem hsax hsbx,
       congr($hsa + $hsb).trans (LocalizedModule.mk_add_mk ..)⟩
-  zero_mem' x := ⟨U, x.2, 𝟙 _, 0, 1, fun y ↦ by simp [Ideal.IsPrime.one_notMem]⟩
+  zero_mem' x := ⟨U, x.property, 𝟙 _, 0, 1, fun y ↦ by simp [Ideal.IsPrime.one_notMem]⟩
   smul_mem' r {a} ha x := by
     obtain ⟨V, m, i, ra, sa, wa⟩ := ha x
     exact ⟨V, m, i, r • ra, sa, fun x ↦ ⟨(wa x).1,
@@ -136,32 +132,32 @@ def sectionsSubmodule (U : (Opens (PrimeSpectrum.Top R))) :
 variable (A) in
 /-- The functions satisfying `isLocallyFraction` form a subalgebra. -/
 def sectionsSubalgebra (U : (Opens (PrimeSpectrum.Top R))) :
-    Subalgebra R (Π x : U, Localizations A x.1) where
+    Subalgebra R (Π x : U, Localizations A x.val) where
   __ := sectionsSubmodule A U
   mul_mem' {a b} ha hb x := by
     obtain ⟨Va, ma, ia, ra, sa, wa⟩ := ha x
     obtain ⟨Vb, mb, ib, rb, sb, wb⟩ := hb x
     refine ⟨Va ⊓ Vb, ⟨ma, mb⟩, Opens.infLELeft _ _ ≫ ia, ra * rb, sa * sb, fun x ↦ ?_⟩
-    obtain ⟨hsax, hsa⟩ := wa ⟨x.1, x.2.1⟩
-    obtain ⟨hsbx, hsb⟩ := wb ⟨x.1, x.2.2⟩
-    exact ⟨x.1.asIdeal.primeCompl.mul_mem hsax hsbx,
+    obtain ⟨hsax, hsa⟩ := wa ⟨x.val, x.property.1⟩
+    obtain ⟨hsbx, hsb⟩ := wb ⟨x.val, x.property.2⟩
+    exact ⟨x.val.asIdeal.primeCompl.mul_mem hsax hsbx,
       congr($hsa * $hsb).trans (LocalizedModule.mk_mul_mk ..)⟩
   algebraMap_mem' r x :=
-    ⟨U, x.2, 𝟙 _, algebraMap R A r, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩
+    ⟨U, x.property, 𝟙 _, algebraMap R A r, 1, fun y ↦ ⟨by simp [Ideal.IsPrime.one_notMem], rfl⟩⟩
 
 set_option backward.isDefEq.respectTransparency false in
 variable (M) in
 /-- The functions satisfying `isLocallyFraction` form a submodule. -/
 def sectionsSubalgebraSubmodule (U : (Opens (PrimeSpectrum.Top R))) :
-    Submodule (sectionsSubalgebra R U) (Π x : U, Localizations M x.1) where
+    Submodule (sectionsSubalgebra R U) (Π x : U, Localizations M x.val) where
   __ := sectionsSubmodule M U
   smul_mem' r {a} ha x := by
-    obtain ⟨V, hxV, hVU, rx, rs, hr⟩ := r.2 x
+    obtain ⟨V, hxV, hVU, rx, rs, hr⟩ := r.property x
     obtain ⟨W, hxW, hWU, ax, as, ha⟩ := ha x
     refine ⟨V ⊓ W, ⟨hxV, hxW⟩, homOfLE (inf_le_left.trans hVU.le), rx • ax, as * rs, fun y ↦ ?_⟩
-    obtain ⟨hrsy, hry⟩ := hr ⟨y.1, y.2.1⟩
-    obtain ⟨hasy, hay⟩ := ha ⟨y.1, y.2.2⟩
-    exact ⟨y.1.asIdeal.primeCompl.mul_mem hasy hrsy, congr($hry • $hay)⟩
+    obtain ⟨hrsy, hry⟩ := hr ⟨y.val, y.property.1⟩
+    obtain ⟨hasy, hay⟩ := ha ⟨y.val, y.property.2⟩
+    exact ⟨y.val.asIdeal.primeCompl.mul_mem hasy hrsy, congr($hry • $hay)⟩
 
 end StructureSheaf
 
@@ -192,36 +188,27 @@ instance (U : (Opens (PrimeSpectrum.Top R))ᵒᵖ) :
 local notation "Γ(" M ", " U ")" =>
   (Functor.obj (ObjectProperty.FullSubcategory.obj (structureSheafInType _ M))) (Opposite.op U)
 
-/--
-@isnad1 id=eq.0h6v.s11.13f3c211bcda from=seed src=0 shape=2a62566a vocab=46b1591a
--/
 @[simp]
 lemma structureSheafInType.add_apply {U : Opens (PrimeSpectrum.Top R)} (s t : Γ(M, U)) (x : U) :
-  (s + t).1 x = s.1 x + t.1 x := rfl
+  (s + t).val x = s.val x + t.val x := rfl
 
-/--
-@isnad1 id=eq.0h6v.s12.fa7fa71dba5a from=seed src=0 shape=5c2054f3 vocab=f499af76
--/
 @[simp]
 lemma structureSheafInType.mul_apply {U : Opens (PrimeSpectrum.Top R)} (s t : Γ(A, U)) (x : U) :
-  (s * t).1 x = s.1 x * t.1 x := rfl
+  (s * t).val x = s.val x * t.val x := rfl
 
-/--
-@isnad1 id=eq.0h6v.s12.a65af44ec60c from=seed src=0 shape=3308cafa vocab=e399e236
--/
 @[simp]
 lemma structureSheafInType.smul_apply {U : Opens (PrimeSpectrum.Top R)}
     (r : R) (s : Γ(M, U)) (x : U) :
-  (r • s).1 x = r • s.1 x := rfl
+  (r • s).val x = r • s.val x := rfl
 
 variable (R M) in
 /-- The structure presheaf, valued in `ModuleCat`, constructed by dressing up the `Type`-valued
 structure presheaf. -/
 @[simps obj_carrier]
 def structurePresheafInModuleCat : Presheaf (ModuleCat R) (PrimeSpectrum.Top R) where
-  obj U := ModuleCat.of R ((structureSheafInType R M).1.obj U)
+  obj U := ↧((structureSheafInType R M).obj.obj U)
   map i := ModuleCat.ofHom
-    { toFun := (structureSheafInType R M).1.map i
+    { toFun := (structureSheafInType R M).obj.map i
       map_add' _ _ := rfl
       map_smul' _ _ := rfl }
 
@@ -230,9 +217,9 @@ variable (R) in
 structure presheaf. -/
 @[simps obj_carrier]
 def structurePresheafInCommRingCat : Presheaf CommRingCat (PrimeSpectrum.Top R) where
-  obj U := .of ((structureSheafInType R R).1.obj U)
+  obj U := ↧((structureSheafInType R R).obj.obj U)
   map i := CommRingCat.ofHom
-    { toFun := (structureSheafInType R R).1.map i
+    { toFun := (structureSheafInType R R).obj.map i
       map_add' _ _ := rfl
       map_mul' _ _ := rfl
       map_one' := rfl
@@ -245,7 +232,7 @@ instance (U : (Opens (PrimeSpectrum.Top R))ᵒᵖ) :
 instance (U : (Opens (PrimeSpectrum.Top R))ᵒᵖ) :
     IsScalarTower R ((structureSheafInType R R).obj.obj U) ((structureSheafInType R M).obj.obj U) :=
   .of_algebraMap_smul fun r m ↦ Subtype.ext <| funext fun x ↦
-    IsScalarTower.algebraMap_smul (Localizations R x.1) r (m.1 x)
+    IsScalarTower.algebraMap_smul (Localizations R x.val) r (m.val x)
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
@@ -263,22 +250,18 @@ variable (R) in
 /-- Some glue, verifying that the structure presheaf valued in `CommRingCat` agrees
 with the `Type`-valued structure presheaf. -/
 def structurePresheafCompForget :
-    structurePresheafInCommRingCat R ⋙ forget CommRingCat ≅ (structureSheafInType R R).1 :=
+    structurePresheafInCommRingCat R ⋙ forget CommRingCat ≅ (structureSheafInType R R).obj :=
   NatIso.ofComponents fun _ => Iso.refl _
 
 open TopCat.Presheaf
-
 
 open TopCat.Presheaf
 
 namespace StructureSheaf
 
-/--
-@isnad1 id=eq.0h7v.s11.03554f3a2e36 from=seed src=0 shape=e81cab99 vocab=dc788a73
--/
 @[simp]
 theorem res_apply (U V : Opens (PrimeSpectrum.Top R)) (i : V ⟶ U)
-    (s : Γ(M, U)) (x : V) : ((structureSheafInType R M).1.map i.op s).1 x = s.1 (i x) :=
+    (s : Γ(M, U)) (x : V) : ((structureSheafInType R M).obj.map i.op s).val x = s.val (i x) :=
   rfl
 
 /-- The section of `structureSheaf R` on an open `U` sending each `x ∈ U` to the element
@@ -286,27 +269,22 @@ theorem res_apply (U V : Opens (PrimeSpectrum.Top R)) (i : V ⟶ U)
 def const (f : M) (g : R) (U : Opens (PrimeSpectrum.Top R))
     (hu : U ≤ basicOpen g) :
     Γ(M, U) :=
-  ⟨fun x => .mk f ⟨g, hu x.2⟩, fun x ↦ ⟨U, x.2, 𝟙 _, f, g, fun y ↦ ⟨hu y.2, rfl⟩⟩⟩
+  ⟨fun x => .mk f ⟨g, hu x.property⟩,
+    fun x ↦ ⟨U, x.property, 𝟙 _, f, g, fun y ↦ ⟨hu y.property, rfl⟩⟩⟩
 
-/--
-@isnad1 id=eq.1h6v.s9.926d7c504196 from=seed src=0 shape=569dc840 vocab=1318f3b7
--/
 @[simp]
 theorem const_apply (f : M) (g : R) (U : Opens (PrimeSpectrum.Top R))
     (hu : ∀ x ∈ U, g ∈ (x : PrimeSpectrum.Top R).asIdeal.primeCompl) (x : U) :
-    (const f g U hu).1 x = .mk f ⟨g, hu x x.2⟩ :=
+    (const f g U hu).val x = .mk f ⟨g, hu x x.property⟩ :=
   rfl
 
-/--
-@isnad1 id=ex.1h5v.s11.0fdeba8b11b6 from=seed src=0 shape=b39d5f54 vocab=7fb41f59
--/
 theorem exists_const (U) (s : Γ(M, U)) (x : PrimeSpectrum.Top R)
     (hx : x ∈ U) :
     ∃ (g : R) (_ : x ∈ basicOpen g) (i : basicOpen g ≤ U) (f : M),
-      const f g _ le_rfl = (structureSheafInType R M).1.map i.hom.op s := by
-  obtain ⟨V, hxV, iVU, f, g, hfg⟩ := s.2 ⟨x, hx⟩
+      const f g _ le_rfl = (structureSheafInType R M).obj.map i.hom.op s := by
+  obtain ⟨V, hxV, iVU, f, g, hfg⟩ := s.property ⟨x, hx⟩
   obtain ⟨_, ⟨_, ⟨g', rfl⟩, rfl⟩, hxg', hg'U⟩ :=
-    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hxV V.2
+    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hxV V.is_open'
   refine ⟨g' * g, ?_, ?_, g' • f, Subtype.ext <| funext fun ⟨y, hy⟩ ↦ ?_⟩ <;>
     simp only [PrimeSpectrum.basicOpen_mul]
   · exact ⟨hxg', (hfg ⟨x, hxV⟩).1⟩
@@ -316,105 +294,63 @@ theorem exists_const (U) (s : Γ(M, U)) (x : PrimeSpectrum.Top R)
     refine (LocalizedModule.mk_eq.mpr ⟨1, ?_⟩).trans H.symm
     simp [Submonoid.smul_def, ← smul_assoc]; ring_nf
 
-/--
-@isnad1 id=eq.2h7v.s11.5939878f59d4 from=seed src=0 shape=c9a6d9d7 vocab=b2776014
--/
 @[simp]
 theorem res_const (f : M) (g : R) (U hu V hv i) :
-    (structureSheafInType R M).1.map i (const f g U hu) = const f g V hv :=
+    (structureSheafInType R M).obj.map i (const f g U hu) = const f g V hv :=
   rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.1h4v.s10.13f14bf2b48c from=seed src=0 shape=14a5f837 vocab=532c463e
--/
 @[simp]
 theorem const_zero (f : R) (U hu) : const (0 : M) f U hu = 0 :=
   Subtype.ext <| funext fun x ↦ by simp; rfl
 
-/--
-@isnad1 id=eq.1h4v.s10.2393eac45a94 from=seed src=0 shape=778cb982 vocab=0da582cb
--/
 @[simp]
 theorem const_algebraMap (f : R) (U hu) : const (algebraMap R A f) f U hu = 1 :=
   Subtype.ext <| funext fun _ ↦ (LocalizedModule.mk_eq.mpr
       ⟨1, by simp [Algebra.smul_def, Submonoid.smul_def]⟩).trans
     OreLocalization.one_def.symm
 
-/--
-@isnad1 id=eq.1h3v.s10.997a8209ed4b from=seed src=0 shape=4ea12d5a vocab=983f2a7b
--/
 @[simp]
 theorem const_self (f : R) (U hu) : const f f U hu = 1 :=
   const_algebraMap ..
 
-/--
-@isnad1 id=eq.0h3v.s10.e11bd9b62f2f from=seed src=0 shape=fd28d5fc vocab=2e6e011e
--/
 @[simp]
 theorem const_one (U) : const (1 : A) (1 : R) U (by simp) = 1 := by
   simpa using const_algebraMap 1 (A := A) U
 
-/--
-@isnad1 id=eq.2h7v.s11.767dd2747c3f from=seed src=0 shape=e361f639 vocab=93c6a49a
--/
 theorem const_add (f₁ f₂ : M) (g₁ g₂ : R) (U hu₁ hu₂) :
     const f₁ g₁ U hu₁ + const f₂ g₂ U hu₂ =
       const (g₂ • f₁ + g₁ • f₂) (g₁ * g₂) U (by simp [*, PrimeSpectrum.basicOpen_mul]) :=
   Subtype.ext <| funext fun _ ↦ LocalizedModule.mk_add_mk
 
-/--
-@isnad1 id=eq.1h6v.s12.bae583ea3171 from=seed src=0 shape=599895bf vocab=a4ab3eeb
--/
 theorem smul_const (f : M) (r g : R) (U hu) :
     r • const f g U hu = const (r • f) g U hu :=
   Subtype.ext <| funext fun _ ↦ LocalizedModule.smul'_mk _ _ _
 
-/--
-@isnad1 id=eq.2h7v.s11.8acfaf4bb32c from=seed src=0 shape=b4a1e020 vocab=5232a16d
--/
 theorem const_mul (f₁ f₂ : A) (g₁ g₂ : R) (U hu₁ hu₂) :
     const f₁ g₁ U hu₁ * const f₂ g₂ U hu₂ =
       const (f₁ * f₂) (g₁ * g₂) U (by simp [*, PrimeSpectrum.basicOpen_mul]) :=
   Subtype.ext <| funext fun _ ↦ LocalizedModule.mk_mul_mk
 
-/--
-@isnad1 id=eq.3h7v.s9.0a36cc4d60ea from=seed src=0 shape=25f9ed34 vocab=a4ab3eeb
--/
 theorem const_ext {f₁ f₂ : M} {g₁ g₂ : R} {U hu₁ hu₂} (h : g₂ • f₁ = g₁ • f₂) :
     const f₁ g₁ U hu₁ = const f₂ g₂ U hu₂ :=
   Subtype.ext <| funext fun x ↦ LocalizedModule.mk_eq.mpr (by simp [h, Submonoid.smul_def])
 
-/--
-@isnad1 id=eq.3h7v.s8.907d446e203f from=seed src=0 shape=6e7002fa vocab=c0ee02e2
--/
 theorem const_congr {f₁ f₂ : M} {g₁ g₂ : R} {U hu} (hf : f₁ = f₂) (hg : g₁ = g₂) :
     const f₁ g₁ U hu = const f₂ g₂ U (hg ▸ hu) := by subst hf hg; rfl
 
-/--
-@isnad1 id=eq.2h4v.s11.4ea750e0b447 from=seed src=0 shape=a771e195 vocab=46713942
--/
 theorem const_mul_rev (f g : R) (U hu₁ hu₂) : const f g U hu₁ * const g f U hu₂ = 1 := by
   rw [const_mul, const_congr rfl (mul_comm g f), const_self]
 
-/--
-@isnad1 id=eq.2h5v.s11.b50b813b8ffc from=seed src=0 shape=346e3bf7 vocab=46713942
--/
 theorem const_mul_cancel (f g₁ g₂ : R) (U hu₁ hu₂) :
     const f g₁ U hu₁ * const g₁ g₂ U hu₂ = const f g₂ U hu₂ := by
   rw [const_mul, const_ext]; simp; ring
 
-/--
-@isnad1 id=eq.2h5v.s11.03b0a307b355 from=seed src=0 shape=bfec9702 vocab=46713942
--/
 theorem const_mul_cancel' (f g₁ g₂ : R) (U hu₁ hu₂) :
     const g₁ g₂ U hu₂ * const f g₁ U hu₁ = const f g₂ U hu₂ := by
   rw [mul_comm, const_mul_cancel]
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.3h7v.s9.bafd2135a143 from=seed src=0 shape=1caa74ef vocab=a4ab3eeb
--/
 theorem const_eq_const_of_smul_eq_smul (f₁ f₂ : M) (g₁ g₂ : R) (U hu₁ hu₂) (H : g₁ • f₂ = g₂ • f₁) :
     const f₁ g₁ U hu₁ = const f₂ g₂ U hu₂ :=
   Subtype.ext (funext fun x ↦ by
@@ -429,9 +365,6 @@ def toOpenₗ (U : Opens (PrimeSpectrum.Top R)) :
   map_add' _ _ := by simp [const_add]
   map_smul' _ _ := by simp [smul_const]
 
-/--
-@isnad1 id=eq.0h4v.s10.01402537f987 from=seed src=0 shape=300d1d95 vocab=2a0435a7
--/
 theorem toOpenₗ_eq_const (U : Opens (PrimeSpectrum.Top R)) (f : M) :
     toOpenₗ R M U f = const f 1 U (by simp) := rfl
 
@@ -455,7 +388,7 @@ lemma isUnit_basicOpen_end (f : R) :
   have := (isUnit_basicOpen f).map
     (algebraMap _ (Module.End Γ(R, basicOpen f) Γ(M, basicOpen f)))
   rw [Module.End.isUnit_iff] at this ⊢
-  convert! this
+  convert this
   ext a
   simp
 
@@ -471,7 +404,7 @@ def toBasicOpenₗ (f : R) :
 
 @[simp]
 theorem toBasicOpenₗ_mk (s : R) (f : M) (g : Submonoid.powers s) :
-    toBasicOpenₗ R M s (.mk f g) = const f g.1 (basicOpen s) (by
+    toBasicOpenₗ R M s (.mk f g) = const f g.val (basicOpen s) (by
     have := PrimeSpectrum.le_basicOpen_pow s; aesop (add simp [Submonoid.mem_powers_iff])) := by
   obtain ⟨_, n, rfl⟩ := g
   apply ((Module.End.isUnit_iff _).mp ((isUnit_basicOpen_end ..).pow n)).1 ?_
@@ -495,9 +428,9 @@ theorem toBasicOpenₗ_injective (f : R) : Function.Injective (toBasicOpenₗ R 
   rw [← PrimeSpectrum.vanishingIdeal_zeroLocus_eq_radical, PrimeSpectrum.mem_vanishingIdeal]
   intro p hfp
   contrapose hfp
-  obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.mp congr(($h_eq).1 ⟨p, hfp⟩)
+  obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.mp congr(($h_eq).val ⟨p, hfp⟩)
   rw [PrimeSpectrum.mem_zeroLocus, Set.not_subset]
-  exact ⟨u.1, by simpa [sub_eq_zero, smul_sub], u.2⟩
+  exact ⟨u.val, by simpa [sub_eq_zero, smul_sub], u.property⟩
 
 /-
 Auxiliary lemma for surjectivity of `toBasicOpen`.
@@ -511,7 +444,7 @@ theorem exists_le_iSup_basicOpen_and_smul_eq_smul_and_eq_const
       (U ≤ ⨆ i, basicOpen (b i)) ∧ (∀ i j, b j • a i = b i • a j) ∧
           ∀ i, (structureSheafInType R M).presheaf.map (ibU i).hom.op s =
               const (a i) (b i) _ le_rfl := by
-  choose g hxg igU f H using fun x : U ↦ exists_const U s x.1 x.2
+  choose g hxg igU f H using fun x : U ↦ exists_const U s x.val x.property
   have (i j : _) : LocalizedModule.mk (g i • f j) ⟨g i * g j, Submonoid.mem_powers _⟩ =
       LocalizedModule.mk (g j • f i) ⟨g i * g j, Submonoid.mem_powers _⟩ := by
     refine toBasicOpenₗ_injective (g i * g j) ?_
@@ -529,10 +462,10 @@ theorem exists_le_iSup_basicOpen_and_smul_eq_smul_and_eq_const
     exists_prop, exists_exists_eq_and, ← mul_smul, ← pow_succ, ← mul_assoc _ (_ * _)] at this
   choose n hn using this
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover (fun i ↦ (basicOpen (g i) : Set (PrimeSpectrum R)))
-    (fun _ ↦ (basicOpen _).2) (fun x hx ↦ Set.mem_iUnion_of_mem ⟨x, hx⟩ (hxg _))
+    (fun _ ↦ (basicOpen _).is_open') (fun x hx ↦ Set.mem_iUnion_of_mem ⟨x, hx⟩ (hxg _))
   let N := (t ×ˢ t).sup fun x ↦ n x.1 x.2 + 1
   refine ⟨t, inferInstance, fun i ↦ g i ^ N • f i, fun i ↦ (g i) ^ (N + 1),
-    fun x ↦ by simpa using igU x.1, fun x hx ↦ by simpa using ht hx, fun i j ↦ ?_, fun i ↦ ?_⟩
+    fun x ↦ by simpa using igU x.val, fun x hx ↦ by simpa using ht hx, fun i j ↦ ?_, fun i ↦ ?_⟩
   · dsimp
     convert_to (g i * g ↑j) ^ N • g j • f i = (g i * g ↑j) ^ N • g i • f j
     · module
@@ -540,7 +473,9 @@ theorem exists_le_iSup_basicOpen_and_smul_eq_smul_and_eq_const
     have : n i j + 1 ≤ N := (t ×ˢ t).le_sup (f := fun x ↦ n x.1 x.2 + 1) (b := ⟨_, _⟩) (by simp)
     rw [← Nat.sub_add_cancel this, pow_add, mul_smul, mul_smul]
     congr 1
-    convert! (hn i j).symm using 1 <;> module
+    have h := (hn i j).symm
+    module_nf at h ⊢
+    exact h
   · convert! congr((structureSheafInType R M).presheaf.map (homOfLE ?_).op $((H i).symm)) using 1
     · refine Subtype.ext <| funext fun x ↦ LocalizedModule.mk_eq.mpr ⟨1, ?_⟩
       simp [Submonoid.smul_def, pow_succ', mul_smul]
@@ -571,7 +506,7 @@ theorem toBasicOpenₗ_surjective (f : R) : Function.Surjective (toBasicOpenₗ 
 
 set_option backward.isDefEq.respectTransparency.types false in
 public instance (f : R) : IsLocalizedModule.Away f (toOpenₗ R M (basicOpen f)) := by
-  convert!
+  convert
     IsLocalizedModule.of_linearEquiv (.powers f) (LocalizedModule.mkLinearMap (.powers f) M)
       (.ofBijective _ ⟨toBasicOpenₗ_injective _, toBasicOpenₗ_surjective _⟩)
   ext x
@@ -581,20 +516,14 @@ instance isIso_toBasicOpenₗ (f : R) :
     IsIso (ModuleCat.ofHom (toBasicOpenₗ R M f)) :=
   (ConcreteCategory.isIso_iff_bijective _).mpr ⟨toBasicOpenₗ_injective _, toBasicOpenₗ_surjective _⟩
 
-/--
-@isnad1 id=bijectiv.0h2v.s11.392fa2ef8dd2 from=seed src=0 shape=440b1600 vocab=cb77df36
--/
 public lemma toOpenₗ_top_bijective : Function.Bijective (toOpenₗ R M ⊤) := by
   have : IsLocalizedModule ⊥ (toOpenₗ R M ⊤) := by
-    convert! (inferInstance : IsLocalizedModule (.powers 1) (toOpenₗ R M (basicOpen 1)))
+    convert (inferInstance : IsLocalizedModule (.powers 1) (toOpenₗ R M (basicOpen 1)))
     rw [PrimeSpectrum.basicOpen_one, Submonoid.powers_one]
   refine ⟨fun x y e ↦ by simpa using (IsLocalizedModule.eq_iff_exists ⊥ _).mp e, fun x ↦ ?_⟩
   obtain ⟨⟨x, _, rfl⟩, rfl⟩ := IsLocalizedModule.mk'_surjective ⊥ (toOpenₗ R M ⊤) x
   exact ⟨x, (IsLocalizedModule.mk'_one ..).symm⟩
 
-/--
-@isnad1 id=bijectiv.0h1v.s12.c43225f67fb3 from=seed src=0 shape=209b3c61 vocab=b3089e7e
--/
 public lemma algebraMap_obj_top_bijective :
     Function.Bijective (algebraMap R Γ(R, (⊤ : Opens (PrimeSpectrum.Top R)))) :=
   toOpenₗ_top_bijective
@@ -612,12 +541,9 @@ variable (R) in
 /-- The canonical ring homomorphism interpreting an element of `R` as an element of
 the stalk of `structureSheaf R` at `x`. -/
 @[expose] public def toStalk (x : PrimeSpectrum.Top R) :
-    CommRingCat.of R ⟶ (structurePresheafInCommRingCat R).stalk x :=
+    ↧R ⟶ (structurePresheafInCommRingCat R).stalk x :=
   CommRingCat.ofHom (algebraMap _ _) ≫ (structurePresheafInCommRingCat R).germ ⊤ x trivial
 
-/--
-@isnad1 id=eq.1h3v.s10.0a6514f67efe from=seed src=0 shape=dbf4e078 vocab=5b70ab2f
--/
 @[elementwise, reassoc]
 public lemma algebraMap_germ
     (U : Opens (PrimeSpectrum.Top R)) (x : PrimeSpectrum.Top R) (hxU : x ∈ U) :
@@ -626,11 +552,6 @@ public lemma algebraMap_germ
   dsimp [toStalk]
   rw [← (structurePresheafInCommRingCat R).germ_res (homOfLE (le_top : U ≤ ⊤)) _ hxU]
   rfl
-
-/--
-@isnad1 id=eq.1h3v.s10.0a6514f67efe from=seed src=0 shape=dbf4e078 vocab=5b70ab2f
--/
-@[deprecated (since := "2026-02-10")] public alias toOpen_germ := algebraMap_germ
 
 public
 instance (x : PrimeSpectrum.Top R) : Algebra R ((structurePresheafInCommRingCat R).stalk x) :=
@@ -702,7 +623,7 @@ variable (R M) in
 /-- The canonical ring homomorphism interpreting an element of `R` as an element of
 the stalk of `structureSheaf R` at `x`. -/
 def toStalkₗ' (x : PrimeSpectrum.Top R) :
-    ModuleCat.of R M ⟶ (structurePresheafInModuleCat R M).stalk x :=
+    ↧M ⟶ (structurePresheafInModuleCat R M).stalk x :=
   ModuleCat.ofHom (toOpenₗ R M ⊤) ≫ (structurePresheafInModuleCat R M).germ _ x trivial
 
 set_option backward.isDefEq.respectTransparency false in
@@ -715,7 +636,7 @@ theorem toOpenₗ_germ (U : Opens (PrimeSpectrum.Top R)) (x : PrimeSpectrum.Top 
 
 theorem isUnit_toStalk (x : PrimeSpectrum.Top R) (f : R) (hf : x ∈ basicOpen f) :
     IsUnit (toStalk R x f) := by
-  convert! (isUnit_basicOpen f).map ((structurePresheafInCommRingCat R).germ _ x hf).hom
+  convert (isUnit_basicOpen f).map ((structurePresheafInCommRingCat R).germ _ x hf).hom
   exact ((structurePresheafInCommRingCat R).germ_res_apply (homOfLE (le_top : basicOpen f ≤ ⊤))
     x hf (algebraMap R Γ(R, ⊤) f)).symm
 
@@ -725,7 +646,7 @@ theorem isUnit_toStalkₗ' (x : PrimeSpectrum.Top R) (f : R) (hf : x ∈ basicOp
     (Module.End ((structurePresheafInCommRingCat R).stalk x)
       ((structurePresheafInModuleCat R M).stalk x)))
   rw [Module.End.isUnit_iff] at this ⊢
-  convert! this
+  convert this
   ext a
   simp only [Module.algebraMap_end_apply]
   rw [toStalk_smul]
@@ -734,22 +655,22 @@ variable (R M) in
 /-- The canonical ring homomorphism from the localization of `R` at `p` to the stalk
 of the structure sheaf at the point `p`. -/
 def localizationtoStalkₗ (x : PrimeSpectrum.Top R) :
-    ModuleCat.of R (LocalizedModule x.asIdeal.primeCompl M) ⟶
+    ↧(LocalizedModule x.asIdeal.primeCompl M) ⟶
       (structurePresheafInModuleCat R M).stalk x :=
   ModuleCat.ofHom (IsLocalizedModule.lift x.asIdeal.primeCompl
     (LocalizedModule.mkLinearMap x.asIdeal.primeCompl M)
-    (toStalkₗ' R M x).hom fun f ↦ isUnit_toStalkₗ' x f.1 f.2 :)
+    (toStalkₗ' R M x).hom fun f ↦ isUnit_toStalkₗ' x f.val f.property :)
 
 set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem localizationtoStalkₗ_mk (x : PrimeSpectrum.Top R) (f : M) (s) :
     localizationtoStalkₗ R M x (.mk f s) = (structurePresheafInModuleCat R M).germ
-      (PrimeSpectrum.basicOpen (s : R)) x s.2 (const f (s : R) _ fun _ ↦ id) := by
-  apply ((Module.End.isUnit_iff _).mp (isUnit_toStalkₗ' _ s.1 s.2)).1 ?_
+      (PrimeSpectrum.basicOpen (s : R)) x s.property (const f (s : R) _ fun _ ↦ id) := by
+  apply ((Module.End.isUnit_iff _).mp (isUnit_toStalkₗ' _ s.val s.property)).1 ?_
   dsimp [localizationtoStalkₗ]
   rw [← map_smul, LocalizedModule.smul'_mk, ← Submonoid.smul_def, LocalizedModule.mk_cancel,
     ← LocalizedModule.mkLinearMap_apply, IsLocalizedModule.lift_apply, ← map_smul,
-    ← toOpenₗ_germ (basicOpen ↑s) _ s.2, smul_const]
+    ← toOpenₗ_germ (basicOpen ↑s) _ s.property, smul_const]
   dsimp [toOpenₗ]
   congr 1
   exact const_eq_const_of_smul_eq_smul (H := by simp) ..
@@ -760,9 +681,9 @@ implemented as a subtype of dependent functions to localizations at prime ideals
 the section on the point corresponding to a given prime ideal. -/
 def openToLocalizationₗ (U : Opens (PrimeSpectrum.Top R)) (x : PrimeSpectrum.Top R) (hx : x ∈ U) :
     (structurePresheafInModuleCat R M).obj (op U) ⟶
-      .of R (LocalizedModule x.asIdeal.primeCompl M) :=
+      ↧(LocalizedModule x.asIdeal.primeCompl M) :=
   ModuleCat.ofHom
-  { toFun s := s.1 ⟨x, hx⟩
+  { toFun s := s.val ⟨x, hx⟩
     map_smul' _ _ := rfl
     map_add' _ _ := rfl }
 
@@ -771,10 +692,10 @@ variable (R M) in
 a prime ideal `p` to the localization of `R` at `p`,
 formed by gluing the `openToLocalization` maps. -/
 def stalkToLocalizationₗ (x : PrimeSpectrum.Top R) :
-    (structurePresheafInModuleCat R M).stalk x ⟶ .of R (LocalizedModule x.asIdeal.primeCompl M) :=
+    (structurePresheafInModuleCat R M).stalk x ⟶ ↧(LocalizedModule x.asIdeal.primeCompl M) :=
   Limits.colimit.desc ((OpenNhds.inclusion x).op ⋙ structurePresheafInModuleCat R M)
     { pt := _
-      ι.app U := openToLocalizationₗ R M ((OpenNhds.inclusion _).obj (unop U)) x (unop U).2 }
+      ι.app U := openToLocalizationₗ R M ((OpenNhds.inclusion _).obj (unop U)) x (unop U).property }
 
 @[reassoc (attr := simp)]
 theorem germ_stalkToLocalizationₗ
@@ -800,7 +721,7 @@ corresponding to a prime ideal in `R` and the localization of `R` at `p`. -/
 @[simps]
 def stalkIsoₗ (x : PrimeSpectrum.Top R) :
     (structurePresheafInModuleCat R M).stalk x ≅
-      .of R (LocalizedModule x.asIdeal.primeCompl M) where
+      ↧(LocalizedModule x.asIdeal.primeCompl M) where
   hom := stalkToLocalizationₗ R M x
   inv := localizationtoStalkₗ R M x
   hom_inv_id := by
@@ -841,7 +762,7 @@ theorem localizationToStalk_stalkToFiberRingHom (x : PrimeSpectrum.Top R) :
 
 instance (x : PrimeSpectrum.Top R) :
     IsLocalizedModule x.asIdeal.primeCompl (toStalkₗ' R M x).hom := by
-  convert!
+  convert
     IsLocalizedModule.of_linearEquiv x.asIdeal.primeCompl
       (LocalizedModule.mkLinearMap x.asIdeal.primeCompl M) (stalkIsoₗ R M x).toLinearEquiv.symm
   ext m
@@ -869,7 +790,7 @@ def toStalkₗ (x : PrimeSpectrum.Top R) :
 
 public
 instance (x : PrimeSpectrum.Top R) : IsLocalizedModule x.asIdeal.primeCompl (toStalkₗ R M x) := by
-  convert!
+  convert
     IsLocalizedModule.of_linearEquiv x.asIdeal.primeCompl (toStalkₗ' R M x).hom
       (modulePresheafStalkIso R M x).symm
   ext m
@@ -883,7 +804,7 @@ instance (x : PrimeSpectrum.Top R) : IsLocalizedModule x.asIdeal.primeCompl (toS
   have : TopCat.Presheaf.germ (moduleStructurePresheaf R M).presheaf ⊤ x (by simp) ≫ α.hom =
       (forget₂ _ _).map ((structurePresheafInModuleCat R M).germ ⊤ x (by simp)) :=
     Limits.colimit.isoColimitCocone_ι_hom (C := Ab) ..
-  exact congr($this _)
+  congrm $this _
 
 set_option backward.isDefEq.respectTransparency.types false in
 variable (R) in
@@ -956,7 +877,7 @@ end Stalk
 
 variable (R)
 
-/-- The structure sheaf on $Spec R$, valued in `CommRingCat`.
+/-- The structure sheaf on `Spec R`, valued in `CommRingCat`.
 
 This is provided as a bundled `SheafedSpace` as `Spec.SheafedSpace R` later. -/
 def _root_.AlgebraicGeometry.Spec.structureSheaf : Sheaf CommRingCat (PrimeSpectrum.Top R) :=
@@ -966,40 +887,21 @@ def _root_.AlgebraicGeometry.Spec.structureSheaf : Sheaf CommRingCat (PrimeSpect
 
 open Spec (structureSheaf)
 
-/-- The canonical ring homomorphism interpreting an element of `R` as
-a section of the structure sheaf. -/
-@[deprecated "algebraMap" (since := "2026-02-10")]
-def toOpen (U : Opens (PrimeSpectrum.Top R)) :
-    CommRingCat.of R ⟶ (structureSheaf R).1.obj (op U) := CommRingCat.ofHom (algebraMap _ _)
-
-/--
-@isnad1 id=eq.0h4v.s11.9d19ce8b92d5 from=seed src=0 shape=000932ba vocab=5733d92f
--/
 @[simp]
 theorem algebraMap_self_map (U V : (Opens (PrimeSpectrum.Top R))ᵒᵖ) (i : V ⟶ U) :
-    CommRingCat.ofHom (algebraMap R _) ≫ (Spec.structureSheaf R).1.map i =
+    CommRingCat.ofHom (algebraMap R _) ≫ (Spec.structureSheaf R).obj.map i =
       CommRingCat.ofHom (algebraMap R _) :=
   rfl
-
-/--
-@isnad1 id=eq.0h4v.s11.9d19ce8b92d5 from=seed src=0 shape=000932ba vocab=5733d92f
--/
-@[deprecated (since := "2026-02-10")] alias toOpen_res := algebraMap_self_map
 
 instance stalkAlgebra (p : PrimeSpectrum R) : Algebra R ((structureSheaf R).presheaf.stalk p) :=
   (toStalk R p).hom.toAlgebra
 
-/--
-@isnad1 id=eq.0h3v.s9.07426cc6e796 from=seed src=0 shape=79697a47 vocab=d0825f63
--/
 @[simp]
 theorem stalkAlgebra_map (p : PrimeSpectrum R) (r : R) :
     algebraMap R ((structureSheaf R).presheaf.stalk p) r = toStalk R p r :=
   rfl
 
-/-- Stalk of the structure sheaf at a prime p as localization of R
-@isnad1 id=atprime.0h2v.s6.19b21881413f from=seed src=0 shape=a7bdf40f vocab=15157f63
--/
+/-- Stalk of the structure sheaf at a prime p as localization of R -/
 instance IsLocalization.to_stalk (p : PrimeSpectrum R) :
     IsLocalization.AtPrime ((structureSheaf R).presheaf.stalk p) p.asIdeal :=
   inferInstanceAs (IsLocalization.AtPrime ((structurePresheafInCommRingCat R).stalk p) p.asIdeal)
@@ -1007,16 +909,11 @@ instance IsLocalization.to_stalk (p : PrimeSpectrum R) :
 instance openAlgebra (U : (Opens (PrimeSpectrum R))ᵒᵖ) : Algebra R ((structureSheaf R).obj.obj U) :=
   inferInstanceAs (Algebra R ((structureSheafInType R R).presheaf.obj _))
 
-/-- Sections of the structure sheaf of Spec R on a basic open as localization of R
-@isnad1 id=away.0h2v.s9.ec6fe3d91805 from=seed src=0 shape=8fa3ac22 vocab=dd7c3cc7
--/
+/-- Sections of the structure sheaf of Spec R on a basic open as localization of R -/
 instance IsLocalization.to_basicOpen (r : R) :
     IsLocalization.Away r ((structureSheaf R).obj.obj (op <| basicOpen r)) :=
   inferInstanceAs (IsLocalization.Away r Γ(R, basicOpen r))
 
-/--
-@isnad1 id=epi.0h2v.s10.d18be18b31fd from=seed src=0 shape=e96454b3 vocab=44e93935
--/
 instance to_basicOpen_epi (r : R) :
     Epi (CommRingCat.ofHom <|
       algebraMap R ((structureSheaf R).obj.obj (op <| basicOpen r))) :=
@@ -1025,20 +922,14 @@ instance to_basicOpen_epi (r : R) :
 
 /-- The ring isomorphism between the ring `R` and the global sections `Γ(X, 𝒪ₓ)`. -/
 @[simps! inv]
-def globalSectionsIso : CommRingCat.of R ≅ (structureSheaf R).1.obj (op ⊤) :=
+def globalSectionsIso : ↧R ≅ (structureSheaf R).obj.obj (op ⊤) :=
   RingEquiv.toCommRingCatIso (.ofBijective _ algebraMap_obj_top_bijective)
 
-/--
-@isnad1 id=eq.0h1v.s12.cd100c20872a from=seed src=0 shape=cf71f0e9 vocab=a848f68f
--/
 theorem globalSectionsIso_hom (R : CommRingCat) :
     (globalSectionsIso R).hom = CommRingCat.ofHom (algebraMap _ _) :=
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.1h3v.s6.44f011229aa0 from=seed src=0 shape=4426822b vocab=a4e22998
--/
 @[simp, reassoc, elementwise nosimp]
 theorem toStalk_stalkSpecializes {R : Type*} [CommRing R] {x y : PrimeSpectrum R} (h : x ⤳ y) :
     toStalk R y ≫ (structureSheaf R).presheaf.stalkSpecializes h = toStalk R x := by
@@ -1066,34 +957,31 @@ def Localizations.comapFun (y : PrimeSpectrum.Top S) :
       ((LocalizedModule.mkLinearMap _ _).restrictScalars R ∘ₗ f') (by
       intro x
       have := IsLocalizedModule.map_units (S := y.asIdeal.primeCompl)
-        (LocalizedModule.mkLinearMap y.asIdeal.primeCompl N) ⟨σ x, x.2⟩
+        (LocalizedModule.mkLinearMap y.asIdeal.primeCompl N) ⟨σ x, x.property⟩
       rw [Module.End.isUnit_iff] at this ⊢
-      convert! this using 2 with a
+      convert this using 2 with a
       exact (IsScalarTower.algebraMap_smul ..).symm)
   { __ := g,
     map_smul' r x := by simpa [Localizations] using! (IsScalarTower.algebraMap_smul ..).symm }
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h9v.s10.f05d186dadfe from=seed src=0 shape=eaf0dceb vocab=36c0ddf4
--/
 @[simp]
 lemma Localizations.comapFun_mk (y : PrimeSpectrum.Top S)
     (a : M) (b : (y.comap σ).asIdeal.primeCompl) :
-    Localizations.comapFun f y (.mk a b) = .mk (f a) ⟨σ b.1, b.2⟩ := by
+    Localizations.comapFun f y (.mk a b) = .mk (f a) ⟨σ b.val, b.property⟩ := by
   let := Module.compHom N σ
   let := σ.toAlgebra
   have : IsScalarTower R S N := .of_algebraMap_smul fun _ _ ↦ rfl
   apply ((Module.End.isUnit_iff _).mp (IsLocalizedModule.map_units (S := y.asIdeal.primeCompl)
-    (LocalizedModule.mkLinearMap y.asIdeal.primeCompl N) ⟨σ b, b.2⟩)).1
+    (LocalizedModule.mkLinearMap y.asIdeal.primeCompl N) ⟨σ b, b.property⟩)).1
   dsimp
   rw [← (comapFun f y).map_smulₛₗ, LocalizedModule.smul'_mk, ← Submonoid.smul_def,
     LocalizedModule.mk_cancel, ← LocalizedModule.mkLinearMap_apply]
   dsimp [comapFun, Localizations]
   refine (IsLocalizedModule.lift_apply ..).trans ?_
   dsimp
-  rw [← LocalizedModule.mk_cancel ⟨σ b.1, b.2⟩, LocalizedModule.smul'_mk]
+  rw [← LocalizedModule.mk_cancel ⟨σ b.val, b.property⟩, LocalizedModule.smul'_mk]
   rfl
 
 /--
@@ -1108,24 +996,22 @@ we prove the predicate `isLocallyFraction` is preserved by this map, hence it ca
 a morphism between the structure sheaves of `R` and `S`.
 -/
 def comapFun (U : Opens (PrimeSpectrum.Top R)) (V : Opens (PrimeSpectrum.Top S))
-    (hUV : V.1 ⊆ PrimeSpectrum.comap σ ⁻¹' U.1) (s : ∀ x : U, Localizations M x.1) (y : V) :
-    Localizations N y.1 :=
-  Localizations.comapFun f _ (s ⟨y.1.comap σ, hUV y.2⟩)
+    (hUV : V.carrier ⊆ PrimeSpectrum.comap σ ⁻¹' U.carrier) (s : ∀ x : U, Localizations M x.val)
+    (y : V) :
+    Localizations N y.val :=
+  Localizations.comapFun f _ (s ⟨y.val.comap σ, hUV y.property⟩)
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=pred.2h9v.s8.9ae60fed9464 from=seed src=0 shape=96d35ff0 vocab=a2150517
--/
 theorem isLocallyFraction_comapFun (U : Opens (PrimeSpectrum.Top R))
-    (V : Opens (PrimeSpectrum.Top S)) (hUV : V.1 ⊆ PrimeSpectrum.comap σ ⁻¹' U.1)
-    (s : ∀ x : U, Localizations M x.1) (hs : (isLocallyFraction R M).toPrelocalPredicate.pred s) :
+    (V : Opens (PrimeSpectrum.Top S)) (hUV : V.carrier ⊆ PrimeSpectrum.comap σ ⁻¹' U.carrier)
+    (s : ∀ x : U, Localizations M x.val) (hs : (isLocallyFraction R M).toPrelocalPredicate.pred s) :
     (isLocallyFraction S N).toPrelocalPredicate.pred (comapFun f U V hUV s) := by
   let := Module.compHom N σ
   let := σ.toAlgebra
   have : IsScalarTower R S N := .of_algebraMap_smul fun _ _ ↦ rfl
   rintro ⟨p, hpV⟩
   obtain ⟨W, m, iWU, a, b, h_frac⟩ := hs ⟨PrimeSpectrum.comap σ p, hUV hpV⟩
-  refine ⟨⟨_, (PrimeSpectrum.continuous_comap σ).isOpen_preimage _ W.2⟩ ⊓ V,
+  refine ⟨⟨_, (PrimeSpectrum.continuous_comap σ).isOpen_preimage _ W.is_open'⟩ ⊓ V,
     ⟨m, hpV⟩, Opens.infLERight _ _, f a, σ b, ?_⟩
   rintro ⟨q, ⟨hqW, hqV⟩⟩
   obtain ⟨hs, H⟩ := h_frac ⟨PrimeSpectrum.comap σ q, hqW⟩
@@ -1135,7 +1021,8 @@ theorem isLocallyFraction_comapFun (U : Opens (PrimeSpectrum.Top R))
   simp
 
 set_option backward.isDefEq.respectTransparency.types false in
-/-- For a ring homomorphism `f : R →+* S` and open sets `U` and `V` of the prime spectra of `R` and
+/--
+For a ring homomorphism `f : R →+* S` and open sets `U` and `V` of the prime spectra of `R` and
 `S` such that `V ⊆ (comap f) ⁻¹ U`, the induced ring homomorphism from the structure sheaf of `R`
 at `U` to the structure sheaf of `S` at `V`.
 
@@ -1143,20 +1030,17 @@ Explicitly, this map is given as follows: For a point `p : V`, if the section `s
 to the fraction `a / b`, its image on `V` evaluates on `p` to the fraction `f(a) / f(b)`.
 -/
 def comapₗ (U : Opens (PrimeSpectrum.Top R)) (V : Opens (PrimeSpectrum.Top S))
-    (hUV : V.1 ⊆ PrimeSpectrum.comap σ ⁻¹' U.1) :
+    (hUV : V.carrier ⊆ PrimeSpectrum.comap σ ⁻¹' U.carrier) :
     Γ(M, U) →ₛₗ[σ] Γ(N, V) where
-  toFun s := ⟨comapFun f U V hUV s.1, isLocallyFraction_comapFun f U V hUV s.1 s.2⟩
+  toFun s := ⟨comapFun f U V hUV s.val, isLocallyFraction_comapFun f U V hUV s.val s.property⟩
   map_add' s t := Subtype.ext <| funext fun _ ↦ by dsimp [comapFun]; rw [map_add]
   map_smul' r m := Subtype.ext <| funext fun _ ↦ by
     dsimp [comapFun]
     rw [map_smulₛₗ, ← IsScalarTower.algebraMap_smul S]
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.2h10v.s11.5c24f24f83ab from=seed src=0 shape=774be48a vocab=a6a4b4ed
--/
 theorem comapₗ_const (U : Opens (PrimeSpectrum.Top R)) (V : Opens (PrimeSpectrum.Top S))
-    (hUV : V.1 ⊆ PrimeSpectrum.comap σ ⁻¹' U.1) (a : M) (b : R) (hb : U ≤ basicOpen b) :
+    (hUV : V.carrier ⊆ PrimeSpectrum.comap σ ⁻¹' U.carrier) (a : M) (b : R) (hb : U ≤ basicOpen b) :
     comapₗ f U V hUV (const a b U hb) = const (f a) (σ b) V (hUV.trans (Set.preimage_mono hb)) :=
   Subtype.ext <| funext fun _ ↦ by simp [comapₗ, comapFun]
 
@@ -1167,28 +1051,26 @@ open Spec (structureSheaf)
 variable {S : Type u} [CommRing S] {P : Type u} [CommRing P]
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.1h7v.s12.00dbf6bd4f97 from=seed src=0 shape=3a6e0c32 vocab=a3866e86
--/
 @[simp]
 theorem comapₗ_eq_localRingHom (f : R →+* S) (U : Opens (PrimeSpectrum.Top R))
-    (V : Opens (PrimeSpectrum.Top S)) (hUV : V.1 ⊆ PrimeSpectrum.comap f ⁻¹' U.1)
-    (s : (structureSheaf R).1.obj (op U)) (p : V) :
-    (comapₗ f.toSemilinearMap U V hUV s).1 p =
-      Localization.localRingHom (PrimeSpectrum.comap f p.1).asIdeal _ f rfl
-        (s.1 ⟨PrimeSpectrum.comap f p.1, hUV p.2⟩) := by
+    (V : Opens (PrimeSpectrum.Top S)) (hUV : V.carrier ⊆ PrimeSpectrum.comap f ⁻¹' U.carrier)
+    (s : (structureSheaf R).obj.obj (op U)) (p : V) :
+    (comapₗ f.toSemilinearMap U V hUV s).val p =
+      Localization.localRingHom (PrimeSpectrum.comap f p.val).asIdeal _ f rfl
+        (s.val ⟨PrimeSpectrum.comap f p.val, hUV p.property⟩) := by
   dsimp [comapₗ, comapFun]
-  suffices ⇑(Localizations.comapFun f.toSemilinearMap p.1) =
-      ⇑(Localization.localRingHom (PrimeSpectrum.comap f p.1).asIdeal _ f rfl) from
+  suffices ⇑(Localizations.comapFun f.toSemilinearMap p.val) =
+      ⇑(Localization.localRingHom (PrimeSpectrum.comap f p.val).asIdeal _ f rfl) from
     congr($this _)
   ext m
   induction m using LocalizedModule.induction_on with | h m s =>
-  trans LocalizedModule.mk (f m) ⟨f ↑s, s.2⟩
+  trans LocalizedModule.mk (f m) ⟨f ↑s, s.property⟩
   · simp
   convert_to! Localization.mk _ _ = Localization.localRingHom _ _ _ _ (Localization.mk _ _)
   simp [Localization.mk_eq_mk']
 
-/-- For a ring homomorphism `f : R →+* S` and open sets `U` and `V` of the prime spectra of `R` and
+/--
+For a ring homomorphism `f : R →+* S` and open sets `U` and `V` of the prime spectra of `R` and
 `S` such that `V ⊆ (comap f) ⁻¹ U`, the induced ring homomorphism from the structure sheaf of `R`
 at `U` to the structure sheaf of `S` at `V`.
 
@@ -1196,8 +1078,8 @@ Explicitly, this map is given as follows: For a point `p : V`, if the section `s
 to the fraction `a / b`, its image on `V` evaluates on `p` to the fraction `f(a) / f(b)`.
 -/
 def comap (f : R →+* S) (U : Opens (PrimeSpectrum.Top R)) (V : Opens (PrimeSpectrum.Top S))
-    (hUV : V.1 ⊆ PrimeSpectrum.comap f ⁻¹' U.1) :
-    (structureSheaf R).1.obj (op U) →+* (structureSheaf S).1.obj (op V) where
+    (hUV : V.carrier ⊆ PrimeSpectrum.comap f ⁻¹' U.carrier) :
+    (structureSheaf R).obj.obj (op U) →+* (structureSheaf S).obj.obj (op V) where
   __ := comapₗ f.toSemilinearMap U V hUV
   map_one' := Subtype.ext <| funext fun _ ↦ by
     dsimp
@@ -1205,7 +1087,8 @@ def comap (f : R →+* S) (U : Opens (PrimeSpectrum.Top R)) (V : Opens (PrimeSpe
     exact (Localization.localRingHom ..).map_one
   map_mul' r s := Subtype.ext <| funext fun p ↦ by
     dsimp
-    change _ = (comapₗ f.toSemilinearMap U V hUV r).1 p * (comapₗ f.toSemilinearMap U V hUV s).1 p
+    change _ =
+      (comapₗ f.toSemilinearMap U V hUV r).val p * (comapₗ f.toSemilinearMap U V hUV s).val p
     simp only [comapₗ_eq_localRingHom, PrimeSpectrum.comap_asIdeal]
     exact (Localization.localRingHom ..).map_mul _ _
   map_zero' := Subtype.ext <| funext fun _ ↦ by
@@ -1213,25 +1096,19 @@ def comap (f : R →+* S) (U : Opens (PrimeSpectrum.Top R)) (V : Opens (PrimeSpe
     simp only [comapₗ_eq_localRingHom, PrimeSpectrum.comap_asIdeal]
     exact (Localization.localRingHom ..).map_zero
 
-/--
-@isnad1 id=eq.1h7v.s12.c4c0b8d8c5e4 from=seed src=0 shape=0135055c vocab=291e89b1
--/
 @[simp]
 theorem comap_apply (f : R →+* S) (U : Opens (PrimeSpectrum.Top R))
-    (V : Opens (PrimeSpectrum.Top S)) (hUV : V.1 ⊆ PrimeSpectrum.comap f ⁻¹' U.1)
-    (s : (structureSheaf R).1.obj (op U)) (p : V) :
-    (comap f U V hUV s).1 p =
-      Localization.localRingHom (PrimeSpectrum.comap f p.1).asIdeal _ f rfl
-        (s.1 ⟨PrimeSpectrum.comap f p.1, hUV p.2⟩) :=
+    (V : Opens (PrimeSpectrum.Top S)) (hUV : V.carrier ⊆ PrimeSpectrum.comap f ⁻¹' U.carrier)
+    (s : (structureSheaf R).obj.obj (op U)) (p : V) :
+    (comap f U V hUV s).val p =
+      Localization.localRingHom (PrimeSpectrum.comap f p.val).asIdeal _ f rfl
+        (s.val ⟨PrimeSpectrum.comap f p.val, hUV p.property⟩) :=
   comapₗ_eq_localRingHom ..
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.2h7v.s12.f283c34e1b1d from=seed src=0 shape=047ce3ad vocab=9b111d17
--/
 theorem comap_const (f : R →+* S) (U : Opens (PrimeSpectrum.Top R))
-    (V : Opens (PrimeSpectrum.Top S)) (hUV : V.1 ⊆ PrimeSpectrum.comap f ⁻¹' U.1) (a b : R)
-    (hb : ∀ x : PrimeSpectrum R, x ∈ U → b ∈ x.asIdeal.primeCompl) :
+    (V : Opens (PrimeSpectrum.Top S)) (hUV : V.carrier ⊆ PrimeSpectrum.comap f ⁻¹' U.carrier)
+    (a b : R) (hb : ∀ x : PrimeSpectrum R, x ∈ U → b ∈ x.asIdeal.primeCompl) :
     comap f U V hUV (const a b U hb) =
       const (f a) (f b) V fun p hpV => hb (PrimeSpectrum.comap f p) (hUV hpV) :=
   Subtype.ext <| funext fun p => by
@@ -1241,42 +1118,34 @@ theorem comap_const (f : R →+* S) (U : Opens (PrimeSpectrum.Top R))
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- For an inclusion `i : V ⟶ U` between open sets of the prime spectrum of `R`, the comap of the
-identity from OO_X(U) to OO_X(V) equals as the restriction map of the structure sheaf.
+identity from `𝒪ₓ(U)` to `𝒪ₓ(V)` equals as the restriction map of the structure sheaf.
 
-This is a generalization of the fact that, for fixed `U`, the comap of the identity from OO_X(U)
-to OO_X(U) is the identity.
-@isnad1 id=eq.0h4v.s11.09c5c1a577cd from=seed src=0 shape=e3a2eb06 vocab=62f93fbe
+This is a generalization of the fact that, for fixed `U`, the comap of the identity from `𝒪ₓ(U)`
+to `𝒪ₓ(U)` is the identity.
 -/
 theorem comap_id_eq_map (U V : Opens (PrimeSpectrum.Top R)) (iVU : V ⟶ U) :
-    (comap (RingHom.id R) U V fun _ hpV => leOfHom iVU <| hpV) =
-      ((structureSheaf R).1.map iVU.op).hom :=
+    (comap (RingHom.id R) U V fun _ hpV => leOfHom iVU hpV) =
+      ((structureSheaf R).obj.map iVU.op).hom :=
   RingHom.ext fun s => Subtype.ext <| funext fun p => by
     rw [comap_apply]
-    exact congr($(Localization.localRingHom_id ..) _)
+    congrm $(Localization.localRingHom_id ..) _
 
 /--
 The comap of the identity is the identity. In this variant of the lemma, two open subsets `U` and
 `V` are given as arguments, together with a proof that `U = V`. This is useful when `U` and `V`
 are not definitionally equal.
-@isnad1 id=eq.1h3v.s11.c8c753f8cb4b from=seed src=0 shape=81e67042 vocab=40e819cb
 -/
 theorem comap_id {U V : Opens (PrimeSpectrum.Top R)} (hUV : U = V) :
     (comap (RingHom.id R) U V fun p hpV => by rwa [hUV, PrimeSpectrum.comap_id]) =
-      (eqToHom (show (structureSheaf R).1.obj (op U) = _ by rw [hUV])).hom := by
+      (eqToHom (show (structureSheaf R).obj.obj (op U) = _ by rw [hUV])).hom := by
   rw [comap_id_eq_map U V (eqToHom hUV.symm), eqToHom_op, eqToHom_map]
 
-/--
-@isnad1 id=eq.0h2v.s11.8bf697050e81 from=seed src=0 shape=6dcf4a74 vocab=a8f10eaf
--/
 @[simp]
 theorem comap_id' (U : Opens (PrimeSpectrum.Top R)) :
     (comap (RingHom.id R) U U fun p hpU => by rwa [PrimeSpectrum.comap_id]) = RingHom.id _ := by
   rw [comap_id rfl]; rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.2h8v.s12.0c7e09591282 from=seed src=0 shape=b529c1cc vocab=b5ac44fa
--/
 theorem comap_comp (f : R →+* S) (g : S →+* P) (U : Opens (PrimeSpectrum.Top R))
     (V : Opens (PrimeSpectrum.Top S)) (W : Opens (PrimeSpectrum.Top P))
     (hUV : ∀ p ∈ V, PrimeSpectrum.comap f p ∈ U) (hVW : ∀ p ∈ W, PrimeSpectrum.comap g p ∈ V) :
@@ -1285,13 +1154,10 @@ theorem comap_comp (f : R →+* S) (g : S →+* P) (U : Opens (PrimeSpectrum.Top
   RingHom.ext fun s =>
     Subtype.ext <|
       funext fun p => by
-        rw [comap_apply, Localization.localRingHom_comp _ (PrimeSpectrum.comap g p.1).asIdeal] <;>
+        rw [comap_apply, Localization.localRingHom_comp _ (PrimeSpectrum.comap g p.val).asIdeal] <;>
         simp
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h4v.s13.fa7d3c4e66e8 from=seed src=0 shape=fad5a029 vocab=7a693d57
--/
 @[elementwise, reassoc]
 theorem toOpen_comp_comap (f : R →+* S) (U : Opens (PrimeSpectrum.Top R)) :
     CommRingCat.ofHom (algebraMap _ _) ≫
@@ -1303,9 +1169,6 @@ theorem toOpen_comp_comap (f : R →+* S) (U : Opens (PrimeSpectrum.Top R)) :
     rw [comap_apply]
     exact Localization.localRingHom_to_map _ _ _ _ _
 
-/--
-@isnad1 id=eq.0h4v.s12.f087a0a1bbf1 from=seed src=0 shape=ab98526b vocab=0f26c290
--/
 lemma comap_basicOpen (f : R →+* S) (x : R) :
     comap f (PrimeSpectrum.basicOpen x) (PrimeSpectrum.basicOpen (f x))
         (PrimeSpectrum.comap_basicOpen f x).le =

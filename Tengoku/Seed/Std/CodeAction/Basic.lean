@@ -2,15 +2,14 @@
 Copyright (c) 2023 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
-public meta import Lean.Elab.BuiltinTerm
-public meta import Lean.Elab.BuiltinNotation
-public meta import Lean.Server.InfoUtils
 public meta import Lean.Server.CodeActions.Provider
 public meta import Tengoku.Seed.Std.CodeAction.Attr
+import Tengoku.Seed.Std.CodeAction.Attr
+import Lean.Server.CodeActions.Provider
 
 public meta section
 

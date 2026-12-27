@@ -2,7 +2,7 @@
 Copyright (c) 2026 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -28,8 +28,7 @@ if it has weak kernels.
 
 ## References
 
-* [Peter J Freyd, *Representations in Abelian categories*, p. 99][freyd1966repabelian]
-
+* {cite "freyd1966repabelian"}[Peter J Freyd, _Representations in Abelian categories_, p. 99]
 -/
 
 @[expose] public section
@@ -102,7 +101,7 @@ theorem HasWeakLimit.mk {F : J ⥤ C} (d : WeakLimitCone F) : HasWeakLimit F :=
 /-- Use the axiom of choice to extract explicit `WeakLimitCone F` from `HasWeakLimit F`. -/
 @[no_expose]
 def getWeakLimitCone (F : J ⥤ C) [HasWeakLimit F] : WeakLimitCone F :=
-  Classical.choice <| HasWeakLimit.exists_weakLimitCone
+  Classical.choice HasWeakLimit.exists_weakLimitCone
 
 variable (J C) in
 /-- `C` has weak limits of shape `J` if there exists a weak limit for every functor

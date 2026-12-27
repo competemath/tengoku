@@ -2,13 +2,11 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Prod
-public import Tengoku.Seed.Algebra.GroupWithZero.Hom
-public import Tengoku.Seed.Algebra.GroupWithZero.Units.Basic
 public import Tengoku.Seed.Algebra.GroupWithZero.WithZero
 
 /-!
@@ -57,11 +55,12 @@ end Prod
 
 variable (M₀) in
 @[simp]
-lemma WithZero.ofClass_withZeroUnitsEquiv [GroupWithZero M₀]
-    [DecidablePred fun x : M₀ ↦ x = 0] :
-    .ofClass WithZero.withZeroUnitsEquiv =
-      WithZero.lift' (Units.coeHom M₀) :=
+lemma WithZero.coe_withZeroUnitsEquiv [GroupWithZero M₀] [DecidablePred fun x : M₀ ↦ x = 0] :
+    WithZero.withZeroUnitsEquiv (G := M₀) = WithZero.lift' (Units.coeHom M₀) :=
   rfl
+
+@[deprecated (since := "2026-09-15")]
+alias WithZero.ofClass_withZeroUnitsEquiv := WithZero.coe_withZeroUnitsEquiv
 
 /-! ### Multiplication and division as homomorphisms -/
 

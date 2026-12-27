@@ -2,13 +2,12 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Category.Cat
+public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Elementwise
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Limits
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Basic
 
 /-!
 # The category of small categories has all small limits.
@@ -18,12 +17,12 @@ which are carried to one another by the functors in the diagram.
 A morphism between two such objects is a family of morphisms between the corresponding objects,
 which are carried to one another by the action on morphisms of the functors in the diagram.
 
-## Future work
+## TODO
+
 Can the indexing category live in a lower universe?
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -106,7 +105,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Auxiliary definition: the universal morphism to the proposed limit cone. -/
 @[simps! toFunctor]
 def limitConeLift (F : J ⥤ Cat.{v, v}) (s : Cone F) : s.pt ⟶ limitConeX F :=
-  Functor.toCatHom <| {
+  Functor.toCatHom {
     obj :=
       limit.lift (F ⋙ Cat.objects)
         { pt := s.pt
@@ -131,7 +130,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 theorem limit_π_homDiagram_eqToHom {F : J ⥤ Cat.{v, v}} (X Y : limit (F ⋙ Cat.objects.{v, v}))
     (j : J) (h : X = Y) :
     limit.π (homDiagram X Y) j (eqToHom h) =
-      eqToHom (ConcreteCategory.congr_arg (limit.π (F ⋙ Cat.objects.{v, v}) j) h) := by
+      eqToHom congr(limit.π (F ⋙ Cat.objects.{v, v}) j $h) := by
   subst h
   simp [-homDiagram_obj]
 

@@ -2,12 +2,12 @@
 Copyright (c) 2026 Xavier Généreux, María Inés de Frutos Fernández. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xavier Généreux, María Inés de Frutos Fernández
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Polynomial.Bivariate
-public import Tengoku.Seed.Algebra.Ring.Defs
+public import Tengoku.Seed.RingTheory.Adjoin.Polynomial.Transcendental
 
 /-!
 # Bivariate polynomials and adjoining transcendental elements
@@ -43,7 +43,7 @@ theorem Transcendental.algEquivAdjoin_apply (hx : Transcendental R x) (p : R[X][
 attribute [local instance] algebra in
 theorem Transcendental.algEquivAdjoin_swap_eq_aeval (hx : Transcendental R x) (p : R[X][Y]) :
     hx.algEquivAdjoin (swap p) = aeval (C ⟨x, self_mem_adjoin_singleton R x⟩) p := by
-  simp [algEquivAdjoin, Bivariate.aveal_eq_map_swap]
+  simp [algEquivAdjoin, Bivariate.aeval_eq_map_swap]
 
 end Ring
 
@@ -61,7 +61,7 @@ theorem aeval_aeval_eq_aeval_algEquivAdjoin {x : A} (y : B)
   induction p using Polynomial.induction_on' with
   | add p q hp hq => simp_all [map_add]
   | monomial n a =>
-    simp_all [aeval_algebraMap_apply, Transcendental.algEquivAdjoin, Subalgebra.algebraMap_def]
+    simp [aeval_algebraMap_apply, Transcendental.algEquivAdjoin, Subalgebra.algebraMap_def]
 
 theorem _root_.IsAlgebraic.adjoin_singleton {x : A} {y : B} (hx : Transcendental R x)
     (hy : Transcendental R y) (h : IsAlgebraic (adjoin R {x}) y) :

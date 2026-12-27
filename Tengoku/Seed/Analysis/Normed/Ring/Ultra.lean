@@ -2,12 +2,12 @@
 Copyright (c) 2024 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Ring.Basic
 public import Tengoku.Seed.Analysis.Normed.Group.Ultra
+public import Tengoku.Seed.Analysis.Normed.Ring.Basic
 
 /-!
 # Ultrametric norms on rings where the norm of one is one
@@ -20,7 +20,7 @@ The norm must send one to one.
 * `norm_intCast_le_one`:
   the norm of the image of an integer in the ring is always less than or equal to one
 
-## Implementation details
+## Implementation notes
 
 A `[NormedRing R]` only assumes a submultiplicative norm and does not have `[NormOneClass R]`.
 The weakest ring-like structure that has a bundled norm such that `‖1‖ = 1` is
@@ -52,32 +52,39 @@ lemma norm_add_one_le_max_norm_one (x : R) :
     ‖x + 1‖ ≤ max ‖x‖ 1 := by
   simpa only [le_max_iff, norm_one] using norm_add_le_max x 1
 
-lemma nnnorm_add_one_le_max_nnnorm_one (x : R) :
+lemma nnNorm_add_one_le_max_nnNorm_one (x : R) :
     ‖x + 1‖₊ ≤ max ‖x‖₊ 1 :=
   norm_add_one_le_max_norm_one _
 
+@[deprecated (since := "2026-10-31")]
+alias nnnorm_add_one_le_max_nnnorm_one := nnNorm_add_one_le_max_nnNorm_one
+
 variable (R)
 
-lemma nnnorm_natCast_le_one (n : ℕ) :
+lemma nnNorm_natCast_le_one (n : ℕ) :
     ‖(n : R)‖₊ ≤ 1 := by
   induction n with
-  | zero => simp only [Nat.cast_zero, nnnorm_zero, zero_le]
+  | zero => simp only [Nat.cast_zero, nnNorm_zero, zero_le]
   | succ n hn => simpa only [Nat.cast_add, Nat.cast_one, hn, max_eq_right] using
-    nnnorm_add_one_le_max_nnnorm_one (n : R)
+    nnNorm_add_one_le_max_nnNorm_one (n : R)
+
+@[deprecated (since := "2026-10-31")] alias nnnorm_natCast_le_one := nnNorm_natCast_le_one
 
 lemma norm_natCast_le_one (n : ℕ) :
     ‖(n : R)‖ ≤ 1 :=
-  nnnorm_natCast_le_one R n
+  nnNorm_natCast_le_one R n
 
-lemma nnnorm_intCast_le_one (z : ℤ) :
+lemma nnNorm_intCast_le_one (z : ℤ) :
     ‖(z : R)‖₊ ≤ 1 := by
   cases z <;>
-  simpa only [Int.ofNat_eq_natCast, Int.cast_natCast, Int.cast_negSucc, Nat.cast_one, nnnorm_neg]
-    using nnnorm_natCast_le_one _ _
+  simpa only [Int.ofNat_eq_natCast, Int.cast_natCast, Int.cast_negSucc, Nat.cast_one, nnNorm_neg]
+    using nnNorm_natCast_le_one _ _
+
+@[deprecated (since := "2026-10-31")] alias nnnorm_intCast_le_one := nnNorm_intCast_le_one
 
 lemma norm_intCast_le_one (z : ℤ) :
     ‖(z : R)‖ ≤ 1 :=
-  nnnorm_intCast_le_one _ z
+  nnNorm_intCast_le_one _ z
 
 end NormOneClass
 

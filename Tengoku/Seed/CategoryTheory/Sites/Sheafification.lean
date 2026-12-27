@@ -2,16 +2,16 @@
 Copyright (c) 2023 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Adjunction.Unique
 public import Tengoku.Seed.CategoryTheory.Adjunction.Reflective
-public import Tengoku.Seed.CategoryTheory.Sites.Sheaf
+public import Tengoku.Seed.CategoryTheory.Adjunction.Unique
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Finite
-/-!
+public import Tengoku.Seed.CategoryTheory.Sites.Sheaf
 
+/-!
 # Sheafification
 
 Given a site `(C, J)` we define a typeclass `HasSheafify J A` saying that the inclusion functor from
@@ -147,7 +147,6 @@ theorem toSheafification_app (P : Cᵒᵖ ⥤ D) : (toSheafification J D).app P 
 
 variable {D}
 
-set_option backward.defeqAttrib.useBackward true in
 theorem isIso_toSheafify {P : Cᵒᵖ ⥤ D} (hP : Presheaf.IsSheaf J P) : IsIso (toSheafify J P) := by
   refine ⟨(sheafificationAdjunction J D |>.counit.app ⟨P, hP⟩).hom, ?_, ?_⟩
   · exact sheafificationAdjunction J D |>.right_triangle_components ⟨P, hP⟩
@@ -227,14 +226,14 @@ variable {J}
 /-- A sheaf `P` is isomorphic to its own sheafification. -/
 @[simps]
 noncomputable def sheafificationIso (P : Sheaf J D) : P ≅ (presheafToSheaf J D).obj P.obj where
-  hom := ⟨(isoSheafify J P.2).hom⟩
-  inv := ⟨(isoSheafify J P.2).inv⟩
+  hom := ⟨(isoSheafify J P.property).hom⟩
+  inv := ⟨(isoSheafify J P.property).inv⟩
   hom_inv_id := by
     ext1
-    apply (isoSheafify J P.2).hom_inv_id
+    apply (isoSheafify J P.property).hom_inv_id
   inv_hom_id := by
     ext1
-    apply (isoSheafify J P.2).inv_hom_id
+    apply (isoSheafify J P.property).inv_hom_id
 
 instance isIso_sheafificationAdjunction_counit (P : Sheaf J D) :
     IsIso ((sheafificationAdjunction J D).counit.app P) :=
@@ -255,7 +254,6 @@ lemma sheafifyLift_id_toSheafify {P : Cᵒᵖ ⥤ D} (hP : Presheaf.IsSheaf J P)
 
 variable (J D)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The natural isomorphism `𝟭 (Sheaf J D) ≅ sheafToPresheaf J D ⋙ presheafToSheaf J D`. -/
 @[simps!]
 noncomputable def sheafificationNatIso :

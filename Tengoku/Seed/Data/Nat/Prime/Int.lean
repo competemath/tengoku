@@ -2,14 +2,14 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura, Jeremy Avigad, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Ring.Int.Defs
 public import Tengoku.Seed.Data.Nat.Prime.Basic
-public import Tengoku.Seed.Algebra.Group.Int.Units
-public import Tengoku.Seed.Data.Int.Basic
+
+import Tengoku.Seed.Algebra.Group.Int.Units
 
 /-!
 # Prime numbers in the naturals and the integers
@@ -18,7 +18,6 @@ TODO: This file can probably be merged with `Mathlib/Data/Int/NatPrime.lean`.
 -/
 
 public section
-
 
 namespace Nat
 

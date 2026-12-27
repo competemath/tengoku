@@ -2,12 +2,11 @@
 Copyright (c) 2021 Yourong Zang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yourong Zang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.FDeriv.Add
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.Const
 public import Tengoku.Seed.Analysis.Normed.Operator.Conformal
 
 /-!
@@ -22,14 +21,17 @@ if it is real differentiable at that point and its differential is a conformal l
 * `Conformal`: maps that are conformal at every point
 
 ## Main results
+
 * The conformality of the composition of two conformal maps, the identity map
   and multiplications by nonzero constants
 * `conformalAt_iff_isConformalMap_fderiv`: an equivalent definition of the conformality of a map
 
 In `Analysis.Calculus.Conformal.InnerProduct`:
+
 * `conformalAt_iff`: an equivalent definition of the conformality of a map
 
 In `Geometry.Euclidean.Angle.Unoriented.Conformal`:
+
 * `ConformalAt.preserves_angle`: if a map is conformal at `x`, then its differential preserves
   all angles at `x`
 
@@ -44,7 +46,6 @@ Maps such as the complex conjugate are considered to be conformal.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
