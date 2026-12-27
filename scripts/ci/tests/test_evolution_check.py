@@ -2327,6 +2327,87 @@ class TestEvolutionPromote(unittest.TestCase):
             )
             self.assertEqual(proc_bad.stdout.strip(), "evo|cache-evo-|cache-latest-evo")
 
+    def test_long_intake_library_key_and_tier_compat_edits(self) -> None:
+        long_key = "the-iwasawa-tower-law-for-ramanujan-s-third-order-mock-theta-function"
+        self.assertEqual(len(long_key), 69)
+        self.assertIsNotNone(ec.LIB_KEY_RE.fullmatch(long_key))
+
+        base_m = {
+            "alpha-lib": ec.LibraryManifest(
+                {"AlphaLib.t": "True"}, {}, {"AlphaLib.t": "Tengoku.AlphaLib.Mod"}, {"leanprover/lean4:v4.34.0-rc2"}, set()
+            )
+        }
+        # M-only on existing Tengoku/EquationalTheories/*.lean is allowed in both evolution-seed and evolution-promote
+        self.assertEqual(
+            ec.check_allowed_paths(
+                "evolution-seed",
+                "v4.38.0-rc2",
+                [
+                    ("A", "data/evolution/v4.38.0-rc2/seed.json"),
+                    ("M", "lean-toolchain"),
+                    ("M", "Tengoku/EquationalTheories/Asterix.lean"),
+                ],
+                base_manifests=base_m,
+            ),
+            [],
+        )
+        self.assertEqual(
+            ec.check_allowed_paths(
+                "evolution-promote",
+                "v4.38.0-rc2",
+                [
+                    ("A", "data/evolution/v4.38.0-rc2/graduation.json"),
+                    ("M", "lean-toolchain"),
+                    ("M", "Tengoku/EquationalTheories/Asterix.lean"),
+                ],
+                base_manifests=base_m,
+                head_manifests=base_m,
+            ),
+            [],
+        )
+        # Adding or deleting under Tengoku/EquationalTheories/ or modifying Tengoku/EquationalTheories.lean stays refused!
+        for bad_st, bad_p in (
+            ("A", "Tengoku/EquationalTheories/Smuggled.lean"),
+            ("D", "Tengoku/EquationalTheories/Asterix.lean"),
+            ("M", "Tengoku/EquationalTheories.lean"),
+            ("M", "Tengoku/Native/Smuggled.lean"),
+        ):
+            self.assertTrue(
+                ec.check_allowed_paths("evolution-seed", "v4.38.0-rc2", [(bad_st, bad_p)], base_manifests=base_m),
+                f"seed should reject {(bad_st, bad_p)}",
+            )
+            self.assertTrue(
+                ec.check_allowed_paths("evolution-promote", "v4.38.0-rc2", [(bad_st, bad_p)], base_manifests=base_m, head_manifests=base_m),
+                f"promote should reject {(bad_st, bad_p)}",
+            )
+
+        # Tier-compat diff guard rejects sorry/axiom even after a string containing "--", while allowing safe edits
+        r = EvoRepo({})
+        self.addCleanup(shutil.rmtree, r.dir, True)
+        self.addCleanup(shutil.rmtree, r.origin_dir, True)
+        self.addCleanup(shutil.rmtree, r.gh_dir, True)
+        r.write("Tengoku/EquationalTheories/Asterix.lean", "import Tengoku.Seed.Logic.Denumerable\ntheorem t : True := trivial\n")
+        base_eq = r.commit("base eq")
+        r.write(
+            "Tengoku/EquationalTheories/Asterix.lean",
+            "import Tengoku.Seed.Basic.Denumerable\n-- recall removed\ntheorem t : True := trivial\n",
+        )
+        ok_eq = r.commit("safe compat edit")
+        r.write(
+            "Tengoku/EquationalTheories/Asterix.lean",
+            'import Tengoku.Seed.Basic.Denumerable\ndef s := "--"\ntheorem t : True := sorry\n',
+        )
+        bad_eq = r.commit("sorry compat edit")
+        orig_cwd = os.getcwd()
+        try:
+            os.chdir(r.dir)
+            with mock.patch("evolution_check.ROOT", r.dir), mock.patch("_git.ROOT", r.dir):
+                self.assertEqual(ec._check_tier_compat_diffs(base_eq, ok_eq, [("M", "Tengoku/EquationalTheories/Asterix.lean")]), [])
+                bad_errs = ec._check_tier_compat_diffs(base_eq, bad_eq, [("M", "Tengoku/EquationalTheories/Asterix.lean")])
+                self.assertTrue(any("sorry" in e for e in bad_errs), bad_errs)
+        finally:
+            os.chdir(orig_cwd)
+
 
 if __name__ == "__main__":
     unittest.main()

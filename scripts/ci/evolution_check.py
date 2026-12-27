@@ -53,8 +53,9 @@ from typing import Any, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import isnad_tag as tg  # noqa: E402
-from _git import ROOT, blob, changed_files, fail, module_stem, pascal, run  # noqa: E402
+from _git import ROOT, added_lines, blob, changed_files, fail, module_stem, pascal, run  # noqa: E402
 from bundle_tar import write_tar  # noqa: E402
+from lean_lex import code_only  # noqa: E402
 
 VALID_GATE2_VIA = frozenset({"equal", "implies"})
 FACTORY_REPO = "competemath/emissary-archangel"
@@ -93,7 +94,9 @@ def _effective_base_ref() -> str:
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-LIB_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
+LIB_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,127}$")
+TIER_COMPAT_PATH_RE = re.compile(r"^Tengoku/EquationalTheories/.+\.lean$")
+TIER_COMPAT_FORBIDDEN_RE = re.compile(r"\b(?:sorry|admit|axiom|unsafe|implemented_by|extern|native_decide)\b")
 BLOB_COMMIT_RE = re.compile(r"/blob/([0-9a-f]{40})/")
 ISO_TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
 
@@ -185,6 +188,8 @@ def check_allowed_paths(
         for st, p in files:
             if st == "D" and p.startswith("widget/"):
                 continue
+            if st == "M" and TIER_COMPAT_PATH_RE.fullmatch(p):
+                continue
             if not is_allowed_promote_path(p, bump_id, allowed_intake_libs, allowed_intake_ns):
                 errs.append(f"{p} (status {st}): path outside evolution-promote affirmative allowlist")
         return errs
@@ -197,6 +202,8 @@ def check_allowed_paths(
                     errs.append(f"{p}: seed.json must be added (status {st})")
                 continue
             if p in SEED_ALLOWED_EXACT or p == "Tengoku/Seed.lean" or p.startswith("Tengoku/Seed/"):
+                continue
+            if st == "M" and TIER_COMPAT_PATH_RE.fullmatch(p):
                 continue
             if st == "D":
                 if p.startswith("widget/"):
@@ -211,6 +218,24 @@ def check_allowed_paths(
             errs.append(f"{p} (status {st}): not allowed in an evolution-seed PR")
         return errs
     return [f"unknown evolution class {cls!r}"]
+
+
+def _check_tier_compat_diffs(base: str, head: str, files: list[tuple[str, str]]) -> list[str]:
+    """Ensure toolchain compatibility edits to existing `Tengoku/EquationalTheories/*.lean` never add unsafe/sorry tokens."""
+    errs: list[str] = []
+    for st, p in files:
+        if st != "M" or not TIER_COMPAT_PATH_RE.fullmatch(p):
+            continue
+        raw = blob(head, p)
+        if raw is None:
+            errs.append(f"{p}: unreadable at head")
+            continue
+        code_lines = code_only(raw.decode("utf-8", errors="replace")).split("\n")
+        for no, _ in added_lines(base, head, p):
+            line_code = code_lines[no - 1] if 1 <= no <= len(code_lines) else ""
+            if m := TIER_COMPAT_FORBIDDEN_RE.search(line_code):
+                errs.append(f"{p}:{no}: forbidden token {m.group(0)!r} in tier compatibility edit")
+    return errs
 
 
 OVERRIDE_LINE_RE = re.compile(r"^[ \t]*evolution-override:[ \t]*(?P<id>\S+)[ \t]*$", re.MULTILINE | re.IGNORECASE)
@@ -1569,8 +1594,9 @@ def check_seed(base: str, head: str, bump_id: str, files: list[tuple[str, str]])
             )
         )
 
-    # Strict path allowlist: only seed files + removal of base intake libraries + seed.json
+    # Strict path allowlist: only seed files + removal of base intake libraries + seed.json + M-only tier compat
     errs.extend(check_allowed_paths("evolution-seed", bump_id, files, base_manifests=base_manifests))
+    errs.extend(_check_tier_compat_diffs(base, head, files))
 
     if errs:
         fail("evolution-seed refused:\n  " + "\n  ".join(errs[:20]))
@@ -1655,8 +1681,9 @@ def check_promote(base: str, head: str, bump_id: str, files: list[tuple[str, str
     base_manifests = _read_intake_manifests(base)
     head_manifests = _read_intake_manifests(head)
 
-    # Strict affirmative path allowlist bound to real intake-library namespaces only
+    # Strict affirmative path allowlist bound to real intake-library namespaces only (+ M-only tier compat)
     errs.extend(check_allowed_paths("evolution-promote", bump_id, files, base_manifests=base_manifests, head_manifests=head_manifests))
+    errs.extend(_check_tier_compat_diffs(base, head, files))
     errs.extend(_verify_intake_reports(head, head_manifests))
     errs.extend(
         _verify_intake_slsa_provenance(
