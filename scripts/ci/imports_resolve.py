@@ -89,6 +89,27 @@ def modules_at(rev: str) -> set[str]:
 PREFETCH_THRESHOLD = 100
 PREFETCH_CHUNK = 2000
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+REV_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z._/~^@-]*$")
+
+
+def _resolve_tree_sha(rev: str) -> str | None:
+    """Resolve `rev` to a canonical 40-hex tree OID via stdin so caller-supplied revs never enter subprocess argv."""
+    if not REV_RE.fullmatch(rev):
+        return None
+    res = subprocess.run(
+        ["git", "cat-file", "--batch-check=%(objecttype) %(objectname)"],
+        cwd=ROOT,
+        input=f"{rev}^{{tree}}\n",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if res.returncode != 0:
+        return None
+    parts = res.stdout.strip().split()
+    if len(parts) != 2 or parts[0] != "tree" or not SHA_RE.fullmatch(parts[1]):
+        return None
+    return f"{int(parts[1], 16):040x}"
 
 
 def _prefetch_blobs(rev: str, paths: list[str]) -> None:
@@ -105,9 +126,12 @@ def _prefetch_blobs(rev: str, paths: list[str]) -> None:
     )
     if prom.returncode != 0 or prom.stdout.strip().lower() != "true":
         return
+    tree_sha = _resolve_tree_sha(rev)
+    if tree_sha is None:
+        return
     want = set(paths)
     ls_res = subprocess.run(
-        ["git", "ls-tree", "-r", "-z", rev, "--", ROOT_MODULE, ROOT_FILE],
+        ["git", "ls-tree", "-r", "-z", "--end-of-options", tree_sha, "--", ROOT_MODULE, ROOT_FILE],
         cwd=ROOT,
         capture_output=True,
         text=True,

@@ -2511,6 +2511,8 @@ class TestEvolutionPromote(unittest.TestCase):
             calls.append((cmd, kw.get("input")))
             if cmd[:3] == ["git", "config", "--get"]:
                 return subprocess.CompletedProcess(cmd, 0, stdout="true\n", stderr="")
+            if cmd[:2] == ["git", "cat-file"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=f"tree {'a' * 40}\n", stderr="")
             if cmd[:3] == ["git", "ls-tree", "-r"]:
                 return subprocess.CompletedProcess(cmd, 0, stdout=ls_out, stderr="")
             return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
@@ -2520,6 +2522,26 @@ class TestEvolutionPromote(unittest.TestCase):
         fetch_calls = [c for c in calls if c[0][:2] == ["git", "fetch"]]
         self.assertEqual(len(fetch_calls), 1)
         self.assertEqual(len((fetch_calls[0][1] or "").strip().splitlines()), len(paths))
+        ls_calls = [c for c in calls if c[0][:3] == ["git", "ls-tree", "-r"]]
+        self.assertEqual(ls_calls[0][0][4:6], ["--end-of-options", "a" * 40])
+
+        # Flag-like / option-injection revs and unresolvable revs are rejected before invoking git ls-tree
+        calls.clear()
+        with mock.patch.object(ir.subprocess, "run", side_effect=fake_run):
+            ir._prefetch_blobs("--upload-pack=evil", paths)
+        self.assertFalse(any(c[0][:2] in (["git", "cat-file"], ["git", "ls-tree"], ["git", "fetch"]) for c in calls))
+        with mock.patch.object(
+            ir.subprocess,
+            "run",
+            return_value=subprocess.CompletedProcess(["git"], 1, stdout="", stderr="err"),
+        ):
+            self.assertIsNone(ir._resolve_tree_sha("HEAD"))
+        with mock.patch.object(
+            ir.subprocess,
+            "run",
+            return_value=subprocess.CompletedProcess(["git"], 0, stdout="HEAD^{tree} missing\n", stderr=""),
+        ):
+            self.assertIsNone(ir._resolve_tree_sha("HEAD"))
 
         # A timed-out prefetch chunk logs a warning and continues to later chunks (does not abort remaining chunks)
         two_chunk_paths = [f"Tengoku/Seed/Mod{i}.lean" for i in range(ir.PREFETCH_CHUNK + 5)]
@@ -2530,6 +2552,8 @@ class TestEvolutionPromote(unittest.TestCase):
             nonlocal fetch_seen
             if cmd[:3] == ["git", "config", "--get"]:
                 return subprocess.CompletedProcess(cmd, 0, stdout="true\n", stderr="")
+            if cmd[:2] == ["git", "cat-file"]:
+                return subprocess.CompletedProcess(cmd, 0, stdout=f"tree {'b' * 40}\n", stderr="")
             if cmd[:3] == ["git", "ls-tree", "-r"]:
                 return subprocess.CompletedProcess(cmd, 0, stdout=ls_two, stderr="")
             fetch_seen += 1
