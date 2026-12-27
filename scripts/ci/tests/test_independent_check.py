@@ -514,6 +514,108 @@ class CommandLine(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("reported twice", r.stdout + r.stderr)
 
+    def test_warrant_axioms_and_warrant_merge(self):
+        with tempfile.TemporaryDirectory() as d:
+            t = Path(d)
+            r = cli(d, "warrant-axioms")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertEqual(json.loads(r.stdout), I.NANODA_AXIOMS)
+            (t / "exempt-applied.json").write_text(json.dumps({"file_sha256": EXEMPT_SHA, "applied": ["Z.thm", "A.thm"]}))
+            r = cli(d, "warrant-axioms")
+            self.assertEqual(json.loads(r.stdout), I.NANODA_AXIOMS + ["A.thm", "Z.thm"])
+
+            plan = make_plan(2)
+            warrant_commit = "f" * 40
+            opam_commit = "1" * 40
+            bin_sha = "2" * 64
+            reports = {}
+            for g in plan["shards"]:
+                sr = shard_report(g, toolchain="leanprover/lean4:v4.38.0-rc2")
+                sr["warrant"] = {
+                    "repo": "https://github.com/competemath/warrant",
+                    "commit": warrant_commit,
+                    "opam_repo_commit": opam_commit,
+                    "binary_sha256": bin_sha,
+                    "declarations_checked": 2000 + g["shard"],
+                    "errors": 0,
+                    "axioms_admitted": ["propext", "sorryAx"],
+                }
+                del sr["nanoda"]
+                sr["seconds"] = {"export": 100, "warrant": 15}
+                reports[g["shard"]] = sr
+            merged = I.merge(
+                plan,
+                reports,
+                COMMIT,
+                L4E,
+                warrant_commit,
+                "https://example/run/2",
+                now="2026-12-26T00:00:00Z",
+                patch_sha256=PATCH,
+                exempt={},
+                exempt_sha256=EXEMPT_SHA,
+                checker="warrant",
+                opam_repo_commit=opam_commit,
+            )
+            self.assertIn("warrant", merged)
+            self.assertNotIn("nanoda", merged)
+            self.assertEqual(merged["warrant"]["commit"], warrant_commit)
+            self.assertEqual(merged["warrant"]["opam_repo_commit"], opam_commit)
+            self.assertEqual(merged["warrant"]["binary_sha256"], bin_sha)
+            self.assertEqual(merged["warrant"]["declarations_checked"], 6003)
+            self.assertEqual(merged["warrant"]["errors"], 0)
+            # Refuses a warrant merge when opam_repo_commit is omitted, mismatched, or binary_sha256 is invalid
+            with self.assertRaises(SystemExit) as cm_omit:
+                I.merge(
+                    plan,
+                    reports,
+                    COMMIT,
+                    L4E,
+                    warrant_commit,
+                    "https://example/run/2",
+                    patch_sha256=PATCH,
+                    exempt={},
+                    exempt_sha256=EXEMPT_SHA,
+                    checker="warrant",
+                )
+            self.assertIn("requires the pinned opam-repository commit", str(cm_omit.exception))
+
+            bad_opam = {k: json.loads(json.dumps(v)) for k, v in reports.items()}
+            bad_opam[0]["warrant"]["opam_repo_commit"] = "9" * 40
+            with self.assertRaises(SystemExit) as cm_opam:
+                I.merge(
+                    plan,
+                    bad_opam,
+                    COMMIT,
+                    L4E,
+                    warrant_commit,
+                    "https://example/run/2",
+                    patch_sha256=PATCH,
+                    exempt={},
+                    exempt_sha256=EXEMPT_SHA,
+                    checker="warrant",
+                    opam_repo_commit=opam_commit,
+                )
+            self.assertIn("pinned opam-repository commit", str(cm_opam.exception))
+
+            bad_bin = {k: json.loads(json.dumps(v)) for k, v in reports.items()}
+            bad_bin[0]["warrant"]["binary_sha256"] = "not-a-sha256"
+            with self.assertRaises(SystemExit) as cm_bin:
+                I.merge(
+                    plan,
+                    bad_bin,
+                    COMMIT,
+                    L4E,
+                    warrant_commit,
+                    "https://example/run/2",
+                    patch_sha256=PATCH,
+                    exempt={},
+                    exempt_sha256=EXEMPT_SHA,
+                    checker="warrant",
+                    opam_repo_commit=opam_commit,
+                )
+            self.assertIn("missing a valid binary_sha256", str(cm_bin.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

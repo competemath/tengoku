@@ -163,6 +163,8 @@ def check_allowed_paths(
             )
         allowed_intake_ns = {pascal(lib) for lib in allowed_intake_libs}
         for st, p in files:
+            if st == "D" and p.startswith("widget/"):
+                continue
             if not is_allowed_promote_path(p, bump_id, allowed_intake_libs, allowed_intake_ns):
                 errs.append(f"{p} (status {st}): path outside evolution-promote affirmative allowlist")
         return errs
@@ -177,6 +179,8 @@ def check_allowed_paths(
             if p in SEED_ALLOWED_EXACT or p == "Tengoku/Seed.lean" or p.startswith("Tengoku/Seed/"):
                 continue
             if st == "D":
+                if p.startswith("widget/"):
+                    continue
                 if m := re.fullmatch(r"data/intake/([^/]+)/.+", p):
                     if m.group(1) in base_manifests:
                         continue
@@ -1130,14 +1134,19 @@ def _verify_independent_check(
     if rep.get("run") != expected_run_url:
         errs.append(f"{ctx}: report run URL {rep.get('run')!r} != {expected_run_url!r}")
 
-    nanoda = rep.get("nanoda")
-    if not isinstance(nanoda, dict):
-        errs.append(f"{ctx}: report missing nanoda object")
+    checker_key = str(rep.get("checker") or ("warrant" if isinstance(rep.get("warrant"), dict) and "nanoda" not in rep else "nanoda"))
+    if checker_key not in ("nanoda", "warrant"):
+        errs.append(f"{ctx}: report checker {checker_key!r} must be 'nanoda' or 'warrant'")
+        checker_block = None
     else:
-        if nanoda.get("errors") != 0 or isinstance(nanoda.get("errors"), bool):
-            errs.append(f"{ctx}: report nanoda.errors is {nanoda.get('errors')!r}, must be 0")
-        if not _is_int(nanoda.get("declarations_checked")) or nanoda["declarations_checked"] <= 0:
-            errs.append(f"{ctx}: report nanoda.declarations_checked must be > 0")
+        checker_block = rep.get(checker_key)
+    if not isinstance(checker_block, dict):
+        errs.append(f"{ctx}: report missing {checker_key} object")
+    else:
+        if checker_block.get("errors") != 0 or isinstance(checker_block.get("errors"), bool):
+            errs.append(f"{ctx}: report {checker_key}.errors is {checker_block.get('errors')!r}, must be 0")
+        if not _is_int(checker_block.get("declarations_checked")) or checker_block["declarations_checked"] <= 0:
+            errs.append(f"{ctx}: report {checker_key}.declarations_checked must be > 0")
 
     shards = rep.get("shards")
     if not isinstance(shards, list) or not shards:

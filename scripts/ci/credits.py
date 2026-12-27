@@ -143,8 +143,10 @@ for st, p in changed_files(base, head):
         continue
     if raze and st == "D" and (p in razed_files or re.fullmatch(r"data/intake/[^/]+/.+", p)):
         continue  # a deleted module, or the data of a whole library that is razed
-    if (evolution_seed or evolution_promote) and (p.startswith("Tengoku/Seed/") or p == "SEED.md"):
-        continue  # Mathlib upstream seed refresh (Tengoku/Seed and SEED.md)
+    if (evolution_seed or evolution_promote) and (
+        p.startswith("Tengoku/Seed/") or p in ("SEED.md", "Tengoku.lean") or (st == "D" and p.startswith("widget/"))
+    ):
+        continue  # Mathlib upstream seed refresh (Tengoku/Seed, Tengoku.lean, SEED.md, and dropped widget assets)
     if evolution_seed and st == "D":
         if (m_in := re.fullmatch(r"data/intake/([^/]+)/.+", p)) and m_in.group(1) in evo_deleted_intake_libs:
             continue
