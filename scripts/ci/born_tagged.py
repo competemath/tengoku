@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # scripts/ of t
 import isnad  # noqa: E402
 import isnad_tag as tg  # noqa: E402
 from _git import blob, changed_files, fail  # noqa: E402
+from evolution_check import detect_evolution_class, is_evolution_sync  # noqa: E402
 from lean_lex import code_only  # noqa: E402
 from studied_check import is_studied  # noqa: E402
 from tag_check import doc_tag_errors, module_of  # noqa: E402
@@ -67,7 +68,10 @@ def lane_of(base: str, head: str) -> str | None:
     """`studied`, `intake` (an intake or extend PR: a library's manifest changes), or None."""
     if is_studied(base, head):
         return "studied"
-    if any(INTAKE_MANIFEST.fullmatch(p) for _, p in changed_files(base, head)):
+    files = changed_files(base, head)
+    if detect_evolution_class(files) != (None, None) or is_evolution_sync(base, head):
+        return None
+    if any(st != "D" and INTAKE_MANIFEST.fullmatch(p) for st, p in files):
         return "intake"
     return None
 
