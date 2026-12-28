@@ -481,8 +481,11 @@ class Workflows(unittest.TestCase):
         code, wrote, calls = self.run_the_fetch_of_mains_scripts(2)
         self.assertEqual(code, 0)
         self.assertIn("scripts/isnad.py", wrote)
+        self.assertIn("scripts/ci/_memgate.py", wrote)
+        self.assertIn("scripts/ci/evolution_check.py", wrote)
         self.assertIn("scripts/ci/tag_check.py", wrote)
-        self.assertEqual(calls, 2 + 11, "the first read took three tries, the other ten one each")
+        self.assertEqual(len(wrote), 13)
+        self.assertEqual(calls, 2 + len(wrote), "the first read took three tries, the other twelve one each")
 
     def test_the_fetch_of_mains_scripts_fails_after_four_server_errors_in_a_row(self):
         code, _, calls = self.run_the_fetch_of_mains_scripts(100)

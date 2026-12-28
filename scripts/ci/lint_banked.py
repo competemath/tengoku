@@ -17,8 +17,28 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from _git import added_lines, blob, changed_files, fail, load_schema, match, pascal, removed_lines, run
+from _git import (
+    added_lines,
+    added_lines_for,
+    blob,
+    changed_files,
+    fail,
+    load_schema,
+    match,
+    pascal,
+    read_blobs_bytes,
+    removed_lines,
+    run,
+)
 from allowlist import unscoped_matches, unscoped_violations, violations
+from evolution_check import (
+    _effective_base_ref,
+    _read_intake_manifests,
+    check_allowed_paths,
+    detect_evolution_class,
+    is_evolution_sync,
+    is_valid_evolution_branch,
+)
 from lean_lex import code_only
 from restructure_check import is_restructure
 
@@ -220,12 +240,14 @@ def lint_module(
     added: bool = False,
     macro_ok: bool = False,
     narrowing: Narrowing | None = None,
+    raw_head_override: bytes | None = None,
+    diff_single: bool = False,
 ) -> list[str]:
     """The lines a PR adds to a module. `import` lines in a module are the generator's own (a promotion regenerates them); records may not contain one.
     A module the PR adds is read whole and without its comments and string literals (lean_lex.code_only): the words this list refuses are
     refused where they run, not where a docstring mentions them (`#print axioms` in a doc comment is prose). A module the PR changes is read whole
     the same way, and only the lines it adds are judged: a line alone cannot tell code from the middle of a comment, the whole file can."""
-    raw = blob(head, p) if added else None
+    raw = (raw_head_override if raw_head_override is not None else blob(head, p)) if added else None
     if added and raw is None:  # fail closed: the line-by-line path below cannot see a block comment that an `import X -/` line closes
         return [f"{p}: could not read the module at {head}"]
     if raw is not None:
@@ -240,10 +262,11 @@ def lint_module(
                 + [f"{p}: {v}" for v in unscoped_violations(body, macro=True)]
             )
         )
+    line_getter = added_lines_for if diff_single else added_lines
     added_here = [
-        (no, t) for no, t in added_lines(base, head, p) if not (narrowing and narrowing.hides(p, t))
+        (no, t) for no, t in line_getter(base, head, p) if not (narrowing and narrowing.hides(p, t))
     ]  # the narrowed ones declare nothing the tree does not have
-    raw_head = blob(head, p)
+    raw_head = raw_head_override if raw_head_override is not None else blob(head, p)
     if raw_head is not None:
         # The module is read whole and lexed like an added one, and only the lines the PR adds are judged, as code: an isnad tag moves the `-/` of a docstring to its own line, which makes the
         # docstring's last line an added line, and prose that starts with `prefix` or `notation` was refused as a notation command (isnad tag PR #438, 2026-10-11: "prefix length](hyp:Z,p,k) …").
@@ -294,31 +317,106 @@ def main() -> None:
         errors = check_text(sys.argv[2], checked_path(sys.argv[2]).read_text(), allowed)
     else:
         base, head = sys.argv[1], sys.argv[2]
-        intake = intake_modules(base, head)
-        moved_seed = is_restructure(
-            base, head
-        )  # the seed's move is recomputed by restructure_check.py; it is upstream code, never banked content
+        if is_evolution_sync(base, head):
+            # Verified byte-identical to live origin/main (already linted and merged on main).
+            print("content lint OK")
+            return
         files = changed_files(base, head)
-        narrowing = Narrowing(base, head, files)
-        for st, p in files:
-            if moved_seed and p.startswith("Tengoku/Seed/"):
-                continue
-            if match(p, RECORD_FILES):
-                errors += lint_record_file(base, head, p, allowed)
-            elif p.endswith(".lean") and p.startswith(
-                "Tengoku/"
-            ):  # modules only; root tool programs (TengokuExtract/TengokuAxioms) run in CI, not in the library
-                own = in_intake(p, intake)
-                errors += lint_module(
-                    base,
-                    head,
-                    p,
-                    allowed,
-                    notation_ok=own,
-                    added=st == "A",
-                    macro_ok=own and os.environ.get("TENGOKU_INTAKE_LINT") == "wide",
-                    narrowing=narrowing,
+        evo_cls, evo_bump_id = detect_evolution_class(files) if head != "--staged" else (None, None)
+        evo_base_ref = _effective_base_ref()
+        evo_verified = False
+        evo_promote_intake: tuple[str, ...] = ()
+        if evo_cls == "evolution-seed" and evo_bump_id and is_valid_evolution_branch(evo_base_ref, evo_bump_id):
+            base_manifests = _read_intake_manifests(base)
+            evo_verified = check_allowed_paths("evolution-seed", evo_bump_id, files, base_manifests=base_manifests) == []
+        elif evo_cls == "evolution-promote" and evo_bump_id and evo_base_ref == "main":
+            base_manifests = _read_intake_manifests(base)
+            head_manifests = _read_intake_manifests(head)
+            if (
+                check_allowed_paths(
+                    "evolution-promote",
+                    evo_bump_id,
+                    files,
+                    base_manifests=base_manifests,
+                    head_manifests=head_manifests,
                 )
+                == []
+            ):
+                evo_verified = True
+                evo_promote_intake = tuple(x for lib in head_manifests for x in (f"Tengoku/{pascal(lib)}/", f"Tengoku/{pascal(lib)}.lean"))
+
+        if evo_verified:
+            # Upstream Mathlib seed (`Tengoku/Seed/**`) is never banked content; deleted modules add no lines.
+            # On `evolution-promote`, upgraded intake modules are batch-fetched and linted whole using the exact
+            # `TENGOKU_INTAKE_LINT` policy enforced when they landed on `evolution`; non-seed compat edits
+            # (`Tengoku/EquationalTheories/**`, `Tengoku/All.lean`) use targeted single-file diffs.
+            intake_mode = os.environ.get("TENGOKU_INTAKE_LINT", "")
+            promo_notation_ok = intake_mode in ("proposed", "wide")
+            promo_macro_ok = intake_mode == "wide"
+            evo_intake_paths = [
+                p
+                for st, p in files
+                if st != "D"
+                and p.endswith(".lean")
+                and p.startswith("Tengoku/")
+                and p != "Tengoku/Seed.lean"
+                and not p.startswith("Tengoku/Seed/")
+                and in_intake(p, evo_promote_intake)
+            ]
+            evo_intake_blobs = read_blobs_bytes(head, evo_intake_paths, roots=("Tengoku",), label="lint_banked") if evo_intake_paths else {}
+            for st, p in files:
+                if st == "D" or p == "Tengoku/Seed.lean" or p.startswith("Tengoku/Seed/"):
+                    continue
+                if match(p, RECORD_FILES):
+                    errors += lint_record_file(base, head, p, allowed)
+                elif p.endswith(".lean") and p.startswith("Tengoku/"):
+                    if in_intake(p, evo_promote_intake):
+                        errors += lint_module(
+                            base,
+                            head,
+                            p,
+                            allowed,
+                            notation_ok=promo_notation_ok,
+                            added=True,
+                            macro_ok=promo_macro_ok,
+                            raw_head_override=evo_intake_blobs.get(p),
+                        )
+                    else:
+                        errors += lint_module(
+                            base,
+                            head,
+                            p,
+                            allowed,
+                            notation_ok=False,
+                            added=st == "A",
+                            macro_ok=False,
+                            diff_single=True,
+                        )
+        else:
+            intake = intake_modules(base, head)
+            moved_seed = is_restructure(
+                base, head
+            )  # the seed's move is recomputed by restructure_check.py; it is upstream code, never banked content
+            narrowing = Narrowing(base, head, files)
+            for st, p in files:
+                if moved_seed and p.startswith("Tengoku/Seed/"):
+                    continue
+                if match(p, RECORD_FILES):
+                    errors += lint_record_file(base, head, p, allowed)
+                elif (
+                    st != "D" and p.endswith(".lean") and p.startswith("Tengoku/")
+                ):  # modules only; root tool programs (TengokuExtract/TengokuAxioms) run in CI, not in the library
+                    own = in_intake(p, intake)
+                    errors += lint_module(
+                        base,
+                        head,
+                        p,
+                        allowed,
+                        notation_ok=own,
+                        added=st == "A",
+                        macro_ok=own and os.environ.get("TENGOKU_INTAKE_LINT") == "wide",
+                        narrowing=narrowing,
+                    )
     if errors:
         fail("banked content lint:\n  " + "\n  ".join(errors[:20]))
     print("content lint OK")
