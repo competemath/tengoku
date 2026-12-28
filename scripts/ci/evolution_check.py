@@ -47,14 +47,16 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from typing import Any, NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import isnad_tag as tg  # noqa: E402
-from _git import ROOT, blob, changed_files, fail, module_stem, pascal, run  # noqa: E402
+from _git import ROOT, blob, changed_files, fail, module_stem, pascal, read_blobs_bytes, run  # noqa: E402
 from bundle_tar import write_tar  # noqa: E402
 from lean_lex import code_only  # noqa: E402
 
@@ -396,13 +398,15 @@ def _read_json_blob(rev: str, path: str) -> Any:
 def _read_intake_manifests(rev: str) -> dict[str, LibraryManifest]:
     """Return `{lib: LibraryManifest(statements, via, modules, toolchains, commits)}` from every `data/intake/<lib>/manifest.jsonl` at `rev`."""
     listing = run("ls-tree", "-r", "--name-only", rev, "data/intake", check=False)
+    entries: list[tuple[str, str]] = []
+    for raw_p in listing.splitlines():
+        p = raw_p.strip()
+        if m := re.fullmatch(r"data/intake/([^/]+)/manifest\.jsonl", p):
+            entries.append((m.group(1), p))
+    blobs = read_blobs_bytes(rev, [p for _, p in entries], roots=("data/intake",), label="evolution_check") if entries else {}
     out: dict[str, LibraryManifest] = {}
-    for p in listing.splitlines():
-        m = re.fullmatch(r"data/intake/([^/]+)/manifest\.jsonl", p.strip())
-        if not m:
-            continue
-        lib = m.group(1)
-        raw = blob(rev, p) or b""
+    for lib, p in entries:
+        raw = blobs.get(p) or b""
         statements: dict[str, str] = {}
         via_map: dict[str, str] = {}
         mod_map: dict[str, str] = {}
@@ -510,7 +514,12 @@ def _is_factory_critical_path(path: str) -> bool:
     return path in FACTORY_CRITICAL_EXACT or any(path.startswith(pfx) for pfx in FACTORY_CRITICAL_PREFIXES)
 
 
-def _factory_commit_is_tool_equivalent_ancestor(bundle_sha: str, parity_sha: str, cache: dict[tuple[str, str], bool]) -> bool:
+def _factory_commit_is_tool_equivalent_ancestor(
+    bundle_sha: str,
+    parity_sha: str,
+    cache: dict[tuple[str, str], bool],
+    cache_lock: threading.Lock | None = None,
+) -> bool:
     """Verify `bundle_sha` equals `parity_sha` or is a `FACTORY_REPO` ancestor with zero Gate 2 / tool / workflow changes (fail-closed).
 
     Transient `gh api` failures (timeouts, non-zero exits, malformed JSON) are NOT cached so a single transient
@@ -521,7 +530,11 @@ def _factory_commit_is_tool_equivalent_ancestor(bundle_sha: str, parity_sha: str
     if bundle_sha == parity_sha:
         return True
     key = (bundle_sha, parity_sha)
-    if key in cache:
+    if cache_lock is not None:
+        with cache_lock:
+            if key in cache:
+                return cache[key]
+    elif key in cache:
         return cache[key]
     try:
         cmp_res = subprocess.run(
@@ -539,22 +552,26 @@ def _factory_commit_is_tool_equivalent_ancestor(bundle_sha: str, parity_sha: str
         cmp_doc = json.loads(cmp_res.stdout or "{}")
     except ValueError:
         return False
+
+    def _store(val: bool) -> bool:
+        if cache_lock is not None:
+            with cache_lock:
+                cache[key] = val
+        else:
+            cache[key] = val
+        return val
+
     if not isinstance(cmp_doc, dict) or cmp_doc.get("status") not in ("identical", "ahead"):
-        cache[key] = False
-        return False
+        return _store(False)
     diff_files = cmp_doc.get("files")
     if not isinstance(diff_files, list) or len(diff_files) >= 300:
-        cache[key] = False
-        return False
+        return _store(False)
     for item in diff_files:
         if not isinstance(item, dict) or not isinstance(item.get("filename"), str):
-            cache[key] = False
-            return False
+            return _store(False)
         if _is_factory_critical_path(item["filename"]):
-            cache[key] = False
-            return False
-    cache[key] = True
-    return True
+            return _store(False)
+    return _store(True)
 
 
 def _verify_parity_attestation_certs(raw_json: str, proof_repo: str, run_id: int, live_main_sha: str) -> bool:
@@ -577,6 +594,7 @@ def _verify_tar_attestation(
     canonical: bool,
     parity_factory_sha: str,
     ancestor_cache: dict[tuple[str, str], bool] | None = None,
+    cache_lock: threading.Lock | None = None,
 ) -> bool:
     """Build canonical factory tar for `members`, verify Sigstore SLSA attestation on `main`, and prove producing factory SHA <= `parity_factory_sha`."""
     if not isinstance(parity_factory_sha, str) or not SHA_RE.fullmatch(parity_factory_sha):
@@ -630,7 +648,7 @@ def _verify_tar_attestation(
                     and cert.get("runnerEnvironment") == "github-hosted"
                     and cert.get("githubWorkflowTrigger") == "workflow_dispatch"
                     and str(cert.get("runInvocationURI") or "").startswith(expected_run_prefix)
-                    and _factory_commit_is_tool_equivalent_ancestor(bundle_sha, parity_factory_sha, cache)
+                    and _factory_commit_is_tool_equivalent_ancestor(bundle_sha, parity_factory_sha, cache, cache_lock=cache_lock)
                 ):
                     return True
     return False
@@ -672,151 +690,198 @@ def _verify_intake_slsa_provenance(
 
     canonical = os.environ.get("TENGOKU_ISNAD_REQUIRED") == "1"
     ancestor_cache: dict[tuple[str, str], bool] = {}
-    errs: list[str] = []
-    for lib in sorted(touched_libs):
+    cache_lock = threading.Lock()
+    sorted_libs = sorted(touched_libs)
+
+    # List `Tengoku` and `data/intake` at `head` once instead of 2*N separate `git ls-tree` calls, and batch-fetch
+    # all required head blobs in one promisor-aware `cat-file --batch` so 274-library graduation runs in seconds.
+    mod_listing_by_ns: dict[str, list[str]] = {}
+    touched_ns = {pascal(lib) for lib in sorted_libs}
+    for raw_p in run("ls-tree", "-r", "--name-only", head, "Tengoku", check=False).splitlines():
+        p = raw_p.strip()
+        parts = p.split("/", 2)
+        if len(parts) >= 3 and parts[1] in touched_ns:
+            mod_listing_by_ns.setdefault(parts[1], []).append(p)
+    part_files_by_lib: dict[str, list[str]] = {}
+    for raw_p in run("ls-tree", "-r", "--name-only", head, "data/intake", check=False).splitlines():
+        p = raw_p.strip()
+        if m := re.fullmatch(r"data/intake/([^/]+)/parts/[0-9]{1,5}\.json", p):
+            if m.group(1) in touched_libs:
+                part_files_by_lib.setdefault(m.group(1), []).append(p)
+
+    all_head_paths: list[str] = []
+    for lib in sorted_libs:
+        ns = pascal(lib)
+        all_head_paths.append(f"Tengoku/{ns}.lean")
+        all_head_paths.extend(mod_listing_by_ns.get(ns, []))
+        all_head_paths.append(f"data/intake/{lib}/manifest.jsonl")
+        all_head_paths.append(f"data/intake/{lib}/report.json")
+        all_head_paths.extend(sorted(part_files_by_lib.get(lib, [])))
+    head_blobs = read_blobs_bytes(head, all_head_paths, roots=("Tengoku", "data/intake"), label="evolution_check")
+
+    def _verify_one_lib(lib: str) -> tuple[str, list[str]]:
+        lib_errs: list[str] = []
         ns = pascal(lib)
         umbrella = f"Tengoku/{ns}.lean"
         manifest_path = f"data/intake/{lib}/manifest.jsonl"
         report_path = f"data/intake/{lib}/report.json"
-        mod_listing = [p.strip() for p in run("ls-tree", "-r", "--name-only", head, f"Tengoku/{ns}", check=False).splitlines() if p.strip()]
+        mod_listing = mod_listing_by_ns.get(ns, [])
         mod_set = set(mod_listing)
         for name, mod in head_manifests[lib].modules.items():
             if f"{module_stem(mod)}.lean" not in mod_set:
-                errs.append(f"data/intake/{lib}/manifest.jsonl: theorem {name!r} references missing module {mod!r}")
+                lib_errs.append(f"data/intake/{lib}/manifest.jsonl: theorem {name!r} references missing module {mod!r}")
                 break
-        part_files = sorted(
-            p.strip()
-            for p in run("ls-tree", "-r", "--name-only", head, f"data/intake/{lib}/parts", check=False).splitlines()
-            if re.fullmatch(rf"data/intake/{re.escape(lib)}/parts/[0-9]{{1,5}}\.json", p.strip())
-        )
+        part_files = sorted(part_files_by_lib.get(lib, []))
         if not part_files:
             # Single-part library: rebuild exact canonical tar from head's git blobs and verify SLSA attestation
             members: dict[str, bytes] = {}
             missing_blob = False
             for p in [umbrella, *mod_listing, manifest_path, report_path]:
-                raw = blob(head, p)
+                raw = head_blobs.get(p)
                 if raw is None:
-                    errs.append(f"{lib}: missing required bundle file {p} at head")
+                    lib_errs.append(f"{lib}: missing required bundle file {p} at head")
                     missing_blob = True
                     break
                 key = p.split("/", 3)[3] if p.startswith("data/intake/") else p
                 members[key] = raw
             if missing_blob:
-                continue
+                return lib, lib_errs
             if not _verify_tar_attestation(
-                members, canonical=canonical, parity_factory_sha=expected_factory_sha, ancestor_cache=ancestor_cache
+                members,
+                canonical=canonical,
+                parity_factory_sha=expected_factory_sha,
+                ancestor_cache=ancestor_cache,
+                cache_lock=cache_lock,
             ):
-                errs.append(
+                lib_errs.append(
                     f"{lib}: rebuilt intake bundle failed SLSA provenance verification against {FACTORY_REPO} "
                     f"(refs/heads/main <= {expected_factory_sha[:10]}) — "
                     "Lean modules, manifest, or factory revision differ from the parity-proven Gate 2 bundle"
                 )
-        else:
-            # Multi-part library: verify each part-adding commit's canonical tar AND that head equals their exact union.
-            # Prefer the protected evolution branch history (`seed_commit..evo_sha`, or `merge-base(base, evo_sha)..evo_sha`)
-            # so both conflict-free single-commit overlay graduation PRs (`evolution/promote-<id>`) and `main`'s SQUASH
-            # merge queue still inspect every individual attested part commit on protected `origin/evolution`.
-            log_range = f"{base}..{head}"
-            if evo_sha and SHA_RE.fullmatch(evo_sha):
-                seed_commit = ""
-                if bump_id and BUMP_ID_RE.fullmatch(bump_id):
-                    seed_commit = run(
-                        "log",
-                        "-n",
-                        "1",
-                        "--format=%H",
-                        "--diff-filter=A",
-                        evo_sha,
-                        "--",
-                        f"data/evolution/{bump_id}/seed.json",
-                        check=False,
-                    ).strip()
-                if SHA_RE.fullmatch(seed_commit):
-                    log_range = f"{seed_commit}..{evo_sha}"
-                else:
-                    mb = run("merge-base", base, evo_sha, check=False).strip()
-                    if SHA_RE.fullmatch(mb):
-                        log_range = f"{mb}..{evo_sha}"
-            part_commits = [
-                c.strip()
-                for c in run(
+            return lib, lib_errs
+
+        # Multi-part library: verify each part-adding commit's canonical tar AND that head equals their exact union.
+        # Prefer the protected evolution branch history (`seed_commit..evo_sha`, or `merge-base(base, evo_sha)..evo_sha`)
+        # so both conflict-free single-commit overlay graduation PRs (`evolution/promote-<id>`) and `main`'s SQUASH
+        # merge queue still inspect every individual attested part commit on protected `origin/evolution`.
+        log_range = f"{base}..{head}"
+        if evo_sha and SHA_RE.fullmatch(evo_sha):
+            seed_commit = ""
+            if bump_id and BUMP_ID_RE.fullmatch(bump_id):
+                seed_commit = run(
                     "log",
+                    "-n",
+                    "1",
                     "--format=%H",
-                    "--reverse",
                     "--diff-filter=A",
-                    log_range,
+                    evo_sha,
                     "--",
-                    report_path,
-                    f"data/intake/{lib}/parts",
+                    f"data/evolution/{bump_id}/seed.json",
                     check=False,
-                ).splitlines()
-                if c.strip()
+                ).strip()
+            if SHA_RE.fullmatch(seed_commit):
+                log_range = f"{seed_commit}..{evo_sha}"
+            else:
+                mb = run("merge-base", base, evo_sha, check=False).strip()
+                if SHA_RE.fullmatch(mb):
+                    log_range = f"{mb}..{evo_sha}"
+        part_commits = [
+            c.strip()
+            for c in run(
+                "log",
+                "--format=%H",
+                "--reverse",
+                "--diff-filter=A",
+                log_range,
+                "--",
+                report_path,
+                f"data/intake/{lib}/parts",
+                check=False,
+            ).splitlines()
+            if c.strip()
+        ]
+        # If a library was razed and re-intaken within the same bump, start from the latest commit that added report.json.
+        report_adders = [
+            c.strip()
+            for c in run("log", "--format=%H", "--reverse", "--diff-filter=A", log_range, "--", report_path, check=False).splitlines()
+            if c.strip()
+        ]
+        if len(report_adders) > 1 and report_adders[-1] in part_commits:
+            part_commits = part_commits[part_commits.index(report_adders[-1]) :]
+        if len(part_commits) != 1 + len(part_files):
+            lib_errs.append(f"{lib}: expected {1 + len(part_files)} attested part commits, found {len(part_commits)}")
+            return lib, lib_errs
+        assembled: dict[str, bytes] = {}
+        assembled_manifest = b""
+        part_ok = True
+        for idx, c in enumerate(part_commits):
+            parent = run("rev-parse", "--verify", "-q", f"{c}^", check=False).strip()
+            if not parent:
+                lib_errs.append(f"{lib}: part commit {c[:10]} has no parent")
+                part_ok = False
+                break
+            c_files = [
+                (st, p)
+                for st, p in changed_files(parent, c)
+                if p == umbrella or p.startswith(f"Tengoku/{ns}/") or p.startswith(f"data/intake/{lib}/")
             ]
-            # If a library was razed and re-intaken within the same bump, start from the latest commit that added report.json.
-            report_adders = [
-                c.strip()
-                for c in run("log", "--format=%H", "--reverse", "--diff-filter=A", log_range, "--", report_path, check=False).splitlines()
-                if c.strip()
-            ]
-            if len(report_adders) > 1 and report_adders[-1] in part_commits:
-                part_commits = part_commits[part_commits.index(report_adders[-1]) :]
-            if len(part_commits) != 1 + len(part_files):
-                errs.append(f"{lib}: expected {1 + len(part_files)} attested part commits, found {len(part_commits)}")
-                continue
-            assembled: dict[str, bytes] = {}
-            assembled_manifest = b""
-            part_ok = True
-            for idx, c in enumerate(part_commits):
-                parent = run("rev-parse", "--verify", "-q", f"{c}^", check=False).strip()
-                if not parent:
-                    errs.append(f"{lib}: part commit {c[:10]} has no parent")
+            c_blobs = read_blobs_bytes(c, [p for _, p in c_files], roots=("Tengoku", "data/intake"), label="evolution_check")
+            members = {}
+            for _, p in c_files:
+                raw = c_blobs.get(p)
+                if raw is None:
                     part_ok = False
                     break
-                c_files = [
-                    (st, p)
-                    for st, p in changed_files(parent, c)
-                    if p == umbrella or p.startswith(f"Tengoku/{ns}/") or p.startswith(f"data/intake/{lib}/")
-                ]
-                members = {}
-                for _, p in c_files:
-                    raw = blob(c, p)
-                    if raw is None:
+                if idx > 0 and p == manifest_path:
+                    prev_m = blob(parent, manifest_path) or b""
+                    if not raw.startswith(prev_m):
+                        lib_errs.append(f"{lib}: part {idx + 1} commit {c[:10]} modified earlier manifest lines")
                         part_ok = False
                         break
-                    if idx > 0 and p == manifest_path:
-                        prev_m = blob(parent, manifest_path) or b""
-                        if not raw.startswith(prev_m):
-                            errs.append(f"{lib}: part {idx + 1} commit {c[:10]} modified earlier manifest lines")
-                            part_ok = False
-                            break
-                        members["manifest.jsonl"] = raw[len(prev_m) :]
-                        assembled_manifest += raw[len(prev_m) :]
-                    elif p == manifest_path:
-                        members["manifest.jsonl"] = raw
-                        assembled_manifest = raw
-                    elif idx > 0 and p.startswith(f"data/intake/{lib}/parts/"):
-                        members["report.json"] = raw
-                        assembled[p] = raw
-                    elif p == report_path:
-                        members["report.json"] = raw
-                        assembled[p] = raw
-                    else:
-                        members[p] = raw
-                        assembled[p] = raw
-                if not part_ok or not _verify_tar_attestation(
-                    members, canonical=canonical, parity_factory_sha=expected_factory_sha, ancestor_cache=ancestor_cache
-                ):
-                    errs.append(
-                        f"{lib}: part {idx + 1} ({c[:10]}) failed SLSA provenance verification against {FACTORY_REPO} "
-                        f"(refs/heads/main <= {expected_factory_sha[:10]})"
-                    )
-                    part_ok = False
-                    break
-            if part_ok:
-                assembled[manifest_path] = assembled_manifest
-                head_paths = {umbrella, *mod_listing, manifest_path, report_path, *part_files}
-                if set(assembled) != head_paths or any(assembled[p] != blob(head, p) for p in head_paths):
-                    errs.append(f"{lib}: head files differ from attested part union (unattested post-intake modification detected)")
+                    members["manifest.jsonl"] = raw[len(prev_m) :]
+                    assembled_manifest += raw[len(prev_m) :]
+                elif p == manifest_path:
+                    members["manifest.jsonl"] = raw
+                    assembled_manifest = raw
+                elif idx > 0 and p.startswith(f"data/intake/{lib}/parts/"):
+                    members["report.json"] = raw
+                    assembled[p] = raw
+                elif p == report_path:
+                    members["report.json"] = raw
+                    assembled[p] = raw
+                else:
+                    members[p] = raw
+                    assembled[p] = raw
+            if not part_ok or not _verify_tar_attestation(
+                members,
+                canonical=canonical,
+                parity_factory_sha=expected_factory_sha,
+                ancestor_cache=ancestor_cache,
+                cache_lock=cache_lock,
+            ):
+                lib_errs.append(
+                    f"{lib}: part {idx + 1} ({c[:10]}) failed SLSA provenance verification against {FACTORY_REPO} "
+                    f"(refs/heads/main <= {expected_factory_sha[:10]})"
+                )
+                part_ok = False
+                break
+        if part_ok:
+            assembled[manifest_path] = assembled_manifest
+            head_paths = {umbrella, *mod_listing, manifest_path, report_path, *part_files}
+            if set(assembled) != head_paths or any(assembled[p] != head_blobs.get(p) for p in head_paths):
+                lib_errs.append(f"{lib}: head files differ from attested part union (unattested post-intake modification detected)")
+        return lib, lib_errs
+
+    errs: list[str] = []
+    if len(sorted_libs) <= 1:
+        for lib in sorted_libs:
+            _, lib_errs = _verify_one_lib(lib)
+            errs.extend(lib_errs)
+    else:
+        with ThreadPoolExecutor(max_workers=min(4, len(sorted_libs))) as pool:
+            per_lib = dict(pool.map(_verify_one_lib, sorted_libs))
+        for lib in sorted_libs:
+            errs.extend(per_lib.get(lib, []))
     return errs
 
 
@@ -829,13 +894,20 @@ def _verify_intake_reports(rev: str, head_manifests: dict[str, LibraryManifest])
         p = p.strip()
         if m := re.fullmatch(r"data/intake/([^/]+)/(?:report\.json|parts/[0-9]{1,5}\.json)", p):
             report_paths.setdefault(m.group(1), []).append(p)
+    all_report_paths = [
+        rp
+        for lib in sorted(head_manifests)
+        if f"data/intake/{lib}/report.json" in report_paths.get(lib, [])
+        for rp in sorted(report_paths.get(lib, []))
+    ]
+    report_blobs = read_blobs_bytes(rev, all_report_paths, roots=("data/intake",), label="evolution_check") if all_report_paths else {}
     for lib in sorted(head_manifests):
         paths = report_paths.get(lib, [])
         if f"data/intake/{lib}/report.json" not in paths:
             errs.append(f"data/intake/{lib}/report.json: missing Gate 2 provenance report")
             continue
         for rp in sorted(paths):
-            raw = blob(rev, rp)
+            raw = report_blobs.get(rp)
             if raw is None:
                 errs.append(f"{rp}: unreadable report blob")
                 continue

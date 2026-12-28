@@ -18,7 +18,20 @@ import re
 import subprocess
 import sys
 
-from _git import ROOT, changed_files, fail, module_name, module_stem, run
+from _git import PREFETCH_CHUNK as PREFETCH_CHUNK
+from _git import PREFETCH_THRESHOLD as PREFETCH_THRESHOLD
+from _git import REV_RE as REV_RE
+from _git import SHA_RE as SHA_RE
+from _git import (
+    changed_files,
+    fail,
+    module_name,
+    module_stem,
+    prefetch_blobs,
+    read_blobs_bytes,
+    resolve_tree_sha,
+    run,
+)
 
 IMPORT = re.compile(r"(?:(?:public|private|meta)[ \t]+)*import[ \t]+(?:all[ \t]+)?(?P<mod>[^\s]+)")
 KEYWORD = re.compile(r"(?:module|prelude)\b")
@@ -86,103 +99,15 @@ def modules_at(rev: str) -> set[str]:
     return {m for p in names if (m := module_of(p))}
 
 
-PREFETCH_THRESHOLD = 100
-PREFETCH_CHUNK = 2000
-SHA_RE = re.compile(r"^[0-9a-f]{40}$")
-REV_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z._/~^@-]*$")
-
-
 def _resolve_tree_sha(rev: str) -> str | None:
     """Resolve `rev` to a canonical 40-hex tree OID via stdin so caller-supplied revs never enter subprocess argv."""
-    if not REV_RE.fullmatch(rev):
-        return None
-    res = subprocess.run(
-        ["git", "cat-file", "--batch-check=%(objecttype) %(objectname)"],
-        cwd=ROOT,
-        input=f"{rev}^{{tree}}\n",
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if res.returncode != 0:
-        return None
-    parts = res.stdout.strip().split()
-    if len(parts) != 2 or parts[0] != "tree" or not SHA_RE.fullmatch(parts[1]):
-        return None
-    return f"{int(parts[1], 16):040x}"
+    return resolve_tree_sha(rev, _run=subprocess.run)
 
 
 def _prefetch_blobs(rev: str, paths: list[str]) -> None:
     """In a blobless partial clone (`--filter=blob:none`), batch-fetch needed blob OIDs in large chunks before
     `git cat-file --batch` so reading 10k-50k Lean files takes ~10s instead of 10k-50k sequential HTTPS round-trips."""
-    if len(paths) <= PREFETCH_THRESHOLD:
-        return
-    prom = subprocess.run(
-        ["git", "config", "--get", "remote.origin.promisor"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if prom.returncode != 0 or prom.stdout.strip().lower() != "true":
-        return
-    tree_sha = _resolve_tree_sha(rev)
-    if tree_sha is None:
-        return
-    want = set(paths)
-    ls_res = subprocess.run(
-        ["git", "ls-tree", "-r", "-z", "--end-of-options", tree_sha, "--", ROOT_MODULE, ROOT_FILE],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if ls_res.returncode != 0:
-        return
-    oids: list[str] = []
-    seen: set[str] = set()
-    for entry in ls_res.stdout.split("\0"):
-        if "\t" not in entry:
-            continue
-        meta, path = entry.split("\t", 1)
-        if path not in want:
-            continue
-        parts = meta.split()
-        if len(parts) == 3 and parts[1] == "blob" and SHA_RE.fullmatch(parts[2]) and parts[2] not in seen:
-            seen.add(parts[2])
-            oids.append(parts[2])
-    for idx, i in enumerate(range(0, len(oids), PREFETCH_CHUNK), 1):
-        chunk = oids[i : i + PREFETCH_CHUNK]
-        try:
-            res = subprocess.run(
-                [
-                    "git",
-                    "-c",
-                    "fetch.negotiationAlgorithm=noop",
-                    "fetch",
-                    "-q",
-                    "--no-tags",
-                    "--no-write-fetch-head",
-                    "--recurse-submodules=no",
-                    "--filter=blob:none",
-                    "--stdin",
-                    "origin",
-                ],
-                cwd=ROOT,
-                input="\n".join(chunk) + "\n",
-                text=True,
-                capture_output=True,
-                timeout=180,
-                check=False,
-            )
-            if res.returncode != 0:
-                print(
-                    f"::warning::imports_resolve prefetch chunk {idx} ({len(chunk)} blobs) exited {res.returncode}: {res.stderr.strip()[:200]}",
-                    file=sys.stderr,
-                )
-        except (subprocess.TimeoutExpired, OSError) as exc:
-            print(f"::warning::imports_resolve prefetch chunk {idx} ({len(chunk)} blobs) failed: {exc}", file=sys.stderr)
-            continue
+    prefetch_blobs(rev, paths, roots=(ROOT_MODULE, ROOT_FILE), label="imports_resolve", _run=subprocess.run)
 
 
 def read_blobs(rev: str, paths: list[str]) -> dict[str, str]:
@@ -190,21 +115,8 @@ def read_blobs(rev: str, paths: list[str]) -> dict[str, str]:
     if not paths:
         return {}
     _prefetch_blobs(rev, paths)
-    proc = subprocess.Popen(["git", "cat-file", "--batch"], cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    assert proc.stdin and proc.stdout
-    out: dict[str, str] = {}
-    for p in paths:
-        proc.stdin.write(f"{rev}:{p}\n".encode())
-        proc.stdin.flush()
-        head = proc.stdout.readline().split()
-        if len(head) != 3:  # `<rev>:<path> missing`
-            continue
-        data = proc.stdout.read(int(head[2]))
-        proc.stdout.read(1)  # the newline after the content
-        out[p] = data.decode("utf-8", "replace")
-    proc.stdin.close()
-    proc.wait()
-    return out
+    raw = read_blobs_bytes(rev, paths, roots=(ROOT_MODULE, ROOT_FILE), label="imports_resolve", prefetch=False, _run=subprocess.run)
+    return {p: data.decode("utf-8", "replace") for p, data in raw.items()}
 
 
 def what_to_check(changes: list[tuple[str, str]], modules: set[str]) -> tuple[list[str], str]:

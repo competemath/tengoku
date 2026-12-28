@@ -2578,6 +2578,193 @@ class TestEvolutionPromote(unittest.TestCase):
         )
         self.assertIn('EVO_SYNC: "${{ steps.seed.outputs.evo_sync }}"', qg)
         self.assertIn('if [ "$EVO_SYNC" = 1 ]; then', qg)
+        self.assertIn('seed_args=("origin/$evo_branch")', qg)
+        self.assertIn('restore_extra=(--want "origin/$evo_branch")', qg)
+
+    def test_four_stage_rehearsal_and_hardening_guards(self) -> None:
+        # 1. Run full 4-stage evolution_rehearsal harness end-to-end (real partial clones + >100 seed modules + CLI entrypoint)
+        import contextlib
+        import io
+
+        import evolution_rehearsal as er
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            cli_rc = er.main([])
+        self.assertEqual(cli_rc, 0, buf.getvalue())
+        self.assertIn("0 failed", buf.getvalue())
+
+        # Cover detect-secrets helper paths (missing hook require=False/True, and mocked hook pass/fail)
+        with mock.patch.object(er.shutil, "which", return_value=None):
+            ok_opt, _ = er._check_detect_secrets("a.txt", "ok", [], require=False)
+            ok_req, _ = er._check_detect_secrets("a.txt", "ok", [], require=True)
+            self.assertTrue(ok_opt)
+            self.assertFalse(ok_req)
+        with (
+            mock.patch.object(er.shutil, "which", return_value="/usr/bin/detect-secrets-hook"),
+            mock.patch.object(
+                er,
+                "_run",
+                side_effect=lambda cmd, **kw: (
+                    subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+                    if cmd[0] == "git"
+                    else subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+                ),
+            ),
+        ):
+            ok_pass, _ = er._check_detect_secrets("a.txt", "ok", ["--pat"], require=True)
+            self.assertTrue(ok_pass)
+        with (
+            mock.patch.object(er.shutil, "which", return_value="/usr/bin/detect-secrets-hook"),
+            mock.patch.object(
+                er,
+                "_run",
+                side_effect=lambda cmd, **kw: (
+                    subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+                    if cmd[0] == "git"
+                    else subprocess.CompletedProcess(cmd, 1, stdout="secret found", stderr="")
+                ),
+            ),
+        ):
+            ok_fail, msg_fail = er._check_detect_secrets("a.txt", "secret", [], require=True)
+            self.assertFalse(ok_fail)
+            self.assertIn("secret found", msg_fail)
+
+        # Cover real_seed_repo + --lean path in rehearsal harness against a lightweight repo with mocked lake/lean tools
+        r_rs = EvoRepo({"alpha": ("1" * 40, ["Alpha.t1"])})
+        self.addCleanup(r_rs.cleanup)
+        r_rs.write("lean-toolchain", "leanprover/lean4:v4.38.0-rc2\n")
+        r_rs.write("Tengoku/Seed/Init.lean", "theorem seed_init : True := trivial\n")
+        r_rs.git("rm", "-rfq", "Tengoku/Alpha", "Tengoku/Alpha.lean", "data/intake/alpha")
+        r_rs.write("Tengoku/All.lean", "import Tengoku\n")
+        r_rs.write("data/evolution/v4.38.0-rc2/seed.json", '{"schema": 1}\n')
+        r_rs.commit("synthetic real-seed commit")
+        real_orig_run = er._run
+
+        def fake_lean_run(cmd, **kw):
+            if cmd and cmd[0] == "lake":
+                if "tengoku-axioms" in cmd:
+                    return subprocess.CompletedProcess(cmd, 0, stdout="axioms: 1 ok\n", stderr="")
+                if "tengoku-leakscan" in cmd:
+                    return subprocess.CompletedProcess(cmd, 0, stdout="summary: 0 leaks, 0 roots\n", stderr="")
+                return subprocess.CompletedProcess(cmd, 0, stdout="built\n", stderr="")
+            if cmd and len(cmd) >= 2 and str(cmd[1]).endswith("roots_gate.py"):
+                return subprocess.CompletedProcess(cmd, 0, stdout="roots ok\n", stderr="")
+            return real_orig_run(cmd, **kw)
+
+        with mock.patch.object(er, "_run", side_effect=fake_lean_run):
+            rs_results = er.run_rehearsal(require_detect_secrets=False, real_seed_repo=r_rs.dir, run_lean=True)
+        rs_failed = [f"{x.stage}:{x.name} -> {x.detail}" for x in rs_results if not x.ok]
+        self.assertEqual(rs_failed, [], "\n".join(rs_failed))
+        self.assertTrue(any(x.stage == "real-seed-lean" for x in rs_results))
+
+        # 2. Fail-closed negative checks for lint_banked on evolution-seed and evolution-promote
+        r = EvoRepo({"alpha": ("1" * 40, ["Alpha.t1"])})
+        self.addCleanup(r.cleanup)
+        base_sha = r.base_sha
+        r.git("checkout", "-q", "-b", "bad-seed")
+        r.write("Tengoku/Seed/Init.lean", "unsafe def seed_ok : Nat := 0\n")
+        # Smuggling a forbidden path (scripts/x.py) disqualifies evolution-seed exemption in lint_banked!
+        r.write("scripts/smuggled.py", "print(1)\n")
+        r.write("data/evolution/v4.38.0-rc2/seed.json", '{"schema": 1}\n')
+        bad_seed_sha = r.commit("bad seed touching scripts")
+        rc_bs, out_bs = r.gate("lint_banked.py", base_sha, bad_seed_sha, env={"PR_BASE_REF": "evolution"})
+        self.assertNotEqual(rc_bs, 0, out_bs)
+        self.assertIn("unsafe/partial definitions", out_bs)
+
+        # Valid evolution-seed touching Tengoku/EquationalTheories with forbidden `#eval` MUST STILL FAIL lint_banked!
+        r.git("checkout", "-q", "-B", "bad-eq-seed", base_sha)
+        r.write("Tengoku/Seed/Init.lean", "unsafe def seed_ok : Nat := 0\n")
+        r.write("Tengoku/EquationalTheories/Basic.lean", "theorem eq_ok : True := trivial\n#eval 1\n")
+        r.write("data/evolution/v4.38.0-rc2/seed.json", '{"schema": 1}\n')
+        bad_eq_sha = r.commit("bad eq compat edit")
+        rc_eq, out_eq = r.gate("lint_banked.py", base_sha, bad_eq_sha, env={"PR_BASE_REF": "evolution"})
+        self.assertNotEqual(rc_eq, 0, out_eq)
+        self.assertIn("#eval", out_eq)
+
+        # 3. Fail-closed negative check for credits.py --evolution-promote when manifest strips source_url
+        r.git("checkout", "-q", "-B", "bad-prom-credits", base_sha)
+        r.write(
+            "data/intake/alpha/manifest.jsonl",
+            json.dumps({"name": "Alpha.t1", "statement": "theorem Alpha.t1 : True", "toolchain": "leanprover/lean4:v4.38.0-rc2"}) + "\n",
+        )
+        bad_cred_sha = r.commit("strip source_url from alpha manifest")
+        rc_cr, out_cr = r.gate("credits.py", base_sha, bad_cred_sha, "--evolution-promote")
+        self.assertNotEqual(rc_cr, 0, out_cr)
+
+        # 4. Fail-closed negative check for lint_banked on evolution-promote when upgraded intake module contains #eval
+        r.git("checkout", "-q", "-B", "bad-prom-lint", base_sha)
+        r.write("Tengoku/Seed/Init.lean", "unsafe def seed_ok : Nat := 0\n")
+        r.write("Tengoku/Alpha/Mod.lean", "import Tengoku\n#eval 42\ntheorem alpha_t : True := trivial\n")
+        r.write("data/evolution/v4.38.0-rc2/graduation.json", '{"schema": 1}\n')
+        bad_pl_sha = r.commit("bad promote with eval in intake module")
+        rc_pl, out_pl = r.gate("lint_banked.py", base_sha, bad_pl_sha, env={"PR_BASE_REF": "main", "TENGOKU_INTAKE_LINT": "proposed"})
+        self.assertNotEqual(rc_pl, 0, out_pl)
+        self.assertIn("#eval", out_pl)
+
+        # 5. Shared _git.read_blobs_bytes + added_lines_for + removed_lines_for direct verification
+        import _git
+
+        old_root = _git.ROOT
+        try:
+            _git.ROOT = r.dir
+            blobs = _git.read_blobs_bytes(bad_pl_sha, ["Tengoku/Alpha/Mod.lean", "Tengoku/DoesNotExist.lean"])
+            self.assertIn("Tengoku/Alpha/Mod.lean", blobs)
+            self.assertNotIn("Tengoku/DoesNotExist.lean", blobs)
+            added = _git.added_lines_for(base_sha, bad_pl_sha, "Tengoku/Alpha/Mod.lean")
+            self.assertTrue(any("#eval 42" in line for _, line in added))
+            removed = _git.removed_lines_for(base_sha, bad_cred_sha, "data/intake/alpha/manifest.jsonl")
+            self.assertTrue(any("source_url" in line for _, line in removed))
+        finally:
+            _git.ROOT = old_root
+
+        # 6. Parallel multi-library SLSA verification preserves sorted deterministic error ordering & thread-safe cache
+        r2 = EvoRepo({"alpha": ("1" * 40, ["Alpha.t1"])})
+        self.addCleanup(r2.cleanup)
+        r2.write("Tengoku/Beta.lean", "import Tengoku.Beta.Mod\n")
+        r2.write("Tengoku/Beta/Mod.lean", "import Tengoku\ntheorem beta_t : True := trivial\n")
+        r2.write(
+            "data/intake/beta/manifest.jsonl",
+            json.dumps(
+                {
+                    "name": "Beta.t1",
+                    "statement": "theorem Beta.t1 : True",
+                    "module": "Tengoku.Beta.Mod",
+                    "via": "equal",
+                    "toolchain": "leanprover/lean4:v4.38.0-rc2",
+                    "source_url": "https://github.com/org/beta/blob/" + "2" * 40 + "/Mod.lean#L1",
+                }
+            )
+            + "\n",
+        )
+        r2.write("data/intake/beta/report.json", json.dumps({"gate2_unjudged": [], "bundle_sha256": "c" * 64}) + "\n")
+        base2 = r2.commit("add beta")
+        r2.write("Tengoku/Alpha/Mod.lean", "import Tengoku\ntheorem alpha_t : True := by trivial\n")
+        r2.write("Tengoku/Beta/Mod.lean", "import Tengoku\ntheorem beta_t : True := by trivial\n")
+        head2 = r2.commit("touch alpha and beta")
+        old_ec_root = ec.ROOT
+        old_git_root = _git.ROOT
+        try:
+            ec.ROOT = r2.dir
+            _git.ROOT = r2.dir
+            hm2 = ec._read_intake_manifests(head2)
+            with (
+                mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": "competemath/tengoku"}),
+                mock.patch.object(ec, "_verify_tar_attestation", return_value=False),
+            ):
+                slsa_errs = ec._verify_intake_slsa_provenance(
+                    base2,
+                    head2,
+                    ec.changed_files(base2, head2),
+                    hm2,
+                    expected_factory_sha="a" * 40,
+                )
+            self.assertEqual(len(slsa_errs), 2)
+            self.assertTrue(slsa_errs[0].startswith("alpha:"))
+            self.assertTrue(slsa_errs[1].startswith("beta:"))
+        finally:
+            ec.ROOT = old_ec_root
+            _git.ROOT = old_git_root
 
 
 if __name__ == "__main__":
