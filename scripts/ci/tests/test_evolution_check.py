@@ -2682,7 +2682,8 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertNotEqual(rc_eq, 0, out_eq)
         self.assertIn("#eval", out_eq)
 
-        # 3. Fail-closed negative check for credits.py --evolution-promote when manifest strips source_url
+        # 3. Fail-closed negative checks for credits.py --evolution-promote:
+        #    (a) manifest strips source_url
         r.git("checkout", "-q", "-B", "bad-prom-credits", base_sha)
         r.write(
             "data/intake/alpha/manifest.jsonl",
@@ -2691,6 +2692,49 @@ class TestEvolutionPromote(unittest.TestCase):
         bad_cred_sha = r.commit("strip source_url from alpha manifest")
         rc_cr, out_cr = r.gate("credits.py", base_sha, bad_cred_sha, "--evolution-promote")
         self.assertNotEqual(rc_cr, 0, out_cr)
+
+        #    (b) single head line MUST NOT cover both an exact credit line AND a terminator-split credit line
+        r.git("checkout", "-q", "-B", "two-credit-base", base_sha)
+        r.write("Tengoku/Alpha/TermSplit.lean", "/-- Credit: A -/\n-- Credit: A\ntheorem ts : True := trivial\n")
+        ts_base = r.commit("add two credit lines")
+        r.write("Tengoku/Alpha/TermSplit.lean", "-- Credit: A\ntheorem ts : True := trivial\n")
+        ts_head = r.commit("drop one credit line keeping only one matching line")
+        rc_ts, out_ts = r.gate("credits.py", ts_base, ts_head, "--evolution-promote")
+        self.assertNotEqual(rc_ts, 0, out_ts)
+        self.assertIn("Tengoku/Alpha/TermSplit.lean", out_ts)
+
+        #    (c) single docstring terminator split (when only 1 line existed and `-/` moved to next line) MUST PASS
+        r.git("checkout", "-q", "-B", "one-credit-base", base_sha)
+        r.write("Tengoku/Alpha/TermSplitOk.lean", "/-- Credit: B -/\ntheorem ts_ok : True := trivial\n")
+        ts_ok_base = r.commit("add single docstring credit")
+        r.write("Tengoku/Alpha/TermSplitOk.lean", "/-- Credit: B\n@isnad1 x -/\ntheorem ts_ok : True := trivial\n")
+        ts_ok_head = r.commit("move docstring terminator for isnad tag")
+        rc_ts_ok, out_ts_ok = r.gate("credits.py", ts_ok_base, ts_ok_head, "--evolution-promote")
+        self.assertEqual(rc_ts_ok, 0, out_ts_ok)
+
+        #    (d) missing base or head blob in batched evo credit check MUST FAIL CLOSED (never silently pass)
+        import runpy
+
+        import _git as _g_cred
+
+        old_g_root = _g_cred.ROOT
+        try:
+            _g_cred.ROOT = r.dir
+            for missing_side, fake_blobs in (
+                ("base", lambda rev, paths, **_kw: {} if rev == ts_ok_base else {p: b"x" for p in paths}),
+                ("head", lambda rev, paths, **_kw: {p: b"-- Credit: B\n" for p in paths} if rev == ts_ok_base else {}),
+            ):
+                with (
+                    mock.patch.object(_g_cred, "read_blobs_bytes", side_effect=fake_blobs),
+                    mock.patch.object(sys, "argv", ["credits.py", ts_ok_base, ts_ok_head, "--evolution-promote"]),
+                ):
+                    err_buf = io.StringIO()
+                    with contextlib.redirect_stdout(err_buf), self.assertRaises(SystemExit) as cm_ex:
+                        runpy.run_path(str(CI / "credits.py"), run_name="__main__")
+                    self.assertEqual(cm_ex.exception.code, 1)
+                    self.assertIn(f"could not read {missing_side} blob", err_buf.getvalue())
+        finally:
+            _g_cred.ROOT = old_g_root
 
         # 4. Fail-closed negative check for lint_banked on evolution-promote when upgraded intake module contains #eval
         r.git("checkout", "-q", "-B", "bad-prom-lint", base_sha)

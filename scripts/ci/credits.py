@@ -269,24 +269,37 @@ if evo_check_items:
     base_blobs = read_blobs_bytes(base, [p for _, p in evo_check_items], label="credits")
     head_blobs = read_blobs_bytes(head, [p for st, p in evo_check_items if st != "D"], label="credits")
     for st, p in evo_check_items:
+        if p not in base_blobs:
+            hits.append(f"{p}:0: could not read base blob at {base[:12]}")
+            continue
+        if st != "D" and p not in head_blobs:
+            hits.append(f"{p}:0: could not read head blob at {head[:12]}")
+            continue
         rx = CREDIT_MD if p.endswith(".md") else CREDIT
-        base_lines = (base_blobs.get(p) or b"").decode("utf-8", "replace").splitlines()
-        head_lines = (head_blobs.get(p) or b"").decode("utf-8", "replace").splitlines() if st != "D" else []
+        base_lines = base_blobs[p].decode("utf-8", "replace").splitlines()
+        head_lines = head_blobs[p].decode("utf-8", "replace").splitlines() if st != "D" else []
         head_exact = Counter(head_lines)
-        head_rstripped = Counter(ln.rstrip() for ln in head_lines) if p.endswith(".lean") and st != "D" else Counter()
+        # Pass 1: consume verbatim matches first so no single head line can cover two removed credit lines.
+        unmatched: list[tuple[int, str]] = []
         for no, text in enumerate(base_lines, 1):
             if not rx.search(text):
                 continue
             if head_exact[text] > 0:
                 head_exact[text] -= 1
-                if head_rstripped:
-                    head_rstripped[text.rstrip()] -= 1
                 continue
+            unmatched.append((no, text))
+        # Pass 2: only remaining unconsumed head lines may satisfy a docstring terminator split (`... credit. -/`).
+        rem_rstripped: Counter[str] = Counter()
+        if p.endswith(".lean") and st != "D":
+            for ln, cnt in head_exact.items():
+                if cnt > 0:
+                    rem_rstripped[ln.rstrip()] += cnt
+        for no, text in unmatched:
             if moved_in_markdown(p, text):
                 continue
             core = terminator_split(text)
-            if core and head_rstripped[core] > 0:
-                head_rstripped[core] -= 1
+            if core and rem_rstripped[core] > 0:
+                rem_rstripped[core] -= 1
                 continue
             hits.append(f"{p}:{no}: {text.strip()[:120]}")
 if hits:
