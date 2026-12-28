@@ -142,7 +142,7 @@ jobs:
               evo_sync=1
             fi
           fi
-          echo "evo_sync=$evo_sync" >> "$GITHUB_OUTPUT"
+          [ -n "${GITHUB_OUTPUT:-}" ] && echo "evo_sync=$evo_sync" >> "$GITHUB_OUTPUT"
           if [ "$evo_sync" = 1 ]; then
             echo "evolution-sync group on $TENGOKU_BRANCH_REF: tree matches verified origin/main; skipping redundant cold cache download"
             mkdir -p .lake
@@ -151,17 +151,28 @@ jobs:
             exit 0
           fi
           # For an evolution-promote merge group targeting main, seed from the SLSA-attested evolution/<bump_id> cache
-          # (built on the new toolchain) so the merge queue builds and axiom-checks `Tengoku.All` on the new toolchain.
+          # (built on the new toolchain) using the protected evolution branch as the ancestry ref (`origin/$evo_branch`),
+          # since the overlay graduation commit is parented on `main`. After restoring evolution's deltas, mark
+          # `.base-missing` so `queue-gate` triggers a fresh `main` nightly build on the new toolchain once merged.
+          evo_promote=0
+          seed_args=()
+          restore_extra=()
           evo_grad="$(grep -E '^data/evolution/v4\.(3[3-9]|[4-9][0-9])\.[0-9]+(-rc[0-9]+)?/graduation\.json$' changed.txt | head -n 1 || true)"
           if [ -n "$evo_grad" ] && [ "$evo_sync" != 1 ] && [ "$TENGOKU_BRANCH_REF" = "refs/heads/main" ]; then
             evo_id="$(echo "$evo_grad" | cut -d/ -f3)"
+            evo_branch="$(python3 -c 'import json, re, sys; d = json.load(open(sys.argv[1])); b = str(d.get("evolution_branch") or "evolution"); print(b if b == "evolution" or re.fullmatch(r"evolution/v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?", b) else "evolution")' "$evo_grad" 2>/dev/null || echo evolution)"
             export TENGOKU_BRANCH_REF="evolution/$evo_id"
-            echo "evolution-promote group ($evo_id): seeding from SLSA-attested cache channel $TENGOKU_BRANCH_REF"
+            if git fetch -q --no-tags --filter=blob:none origin "+refs/heads/$evo_branch:refs/remotes/origin/$evo_branch"; then
+              seed_args=("origin/$evo_branch")
+              restore_extra=(--want "origin/$evo_branch")
+            fi
+            evo_promote=1
+            echo "evolution-promote group ($evo_id): seeding from SLSA-attested cache channel $TENGOKU_BRANCH_REF (ref ${seed_args[0]:-HEAD})"
           fi
           seeded=0
           for try in 1 2 3; do
             try_tmp="${RUNNER_TEMP:-/tmp}/seed-try-$try"; mkdir -p "$try_tmp"
-            if RUNNER_TEMP="$try_tmp" timeout -k 30 12m scripts/cache.sh get > seed.log 2>&1; then seeded=1; rm -rf "$try_tmp"; tail -3 seed.log; break; fi
+            if RUNNER_TEMP="$try_tmp" timeout -k 30 12m scripts/cache.sh get "${seed_args[@]}" > seed.log 2>&1; then seeded=1; rm -rf "$try_tmp"; tail -3 seed.log; break; fi
             rm -rf "$try_tmp"
             if { [ "$evo_seed" = 1 ] || [ "$evo_sync" = 1 ]; } && [ "$try" = 3 ]; then
               evo_label=$([ "$evo_seed" = 1 ] && echo "evolution-seed" || echo "evolution-sync")
@@ -178,10 +189,13 @@ jobs:
           { df -h / | tail -1; du -sh .lake/build; } 2>&1 | sed 's/^/after seeding: /'
           # A restore that hits its cap or fails (a slow release download, a day of sequential deltas) must not eject the group: a missing delta only
           # costs a rebuild. The group then merges marked needs-nightly (the marker below), and Lake compiles what it must.
-          if ! timeout -k 30 5m python3 scripts/lake_cache.py restore --fresh > restore.json; then
+          if ! timeout -k 30 5m python3 scripts/lake_cache.py restore --fresh "${restore_extra[@]}" > restore.json; then
             echo "::warning::the restore did not finish (a slow or failing download): no deltas are used, this merge is marked needs-nightly"
             echo "restore-failed" > .lake/.base-missing
             : > restore.json
+          fi
+          if [ "$evo_promote" = 1 ]; then
+            echo "evolution-promote" > .lake/.base-missing
           fi
           if [ -s restore.json ]; then
             python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
