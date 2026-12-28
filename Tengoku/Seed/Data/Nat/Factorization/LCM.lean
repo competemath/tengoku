@@ -2,12 +2,13 @@
 Copyright (c) 2025 Paul Lezeau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Paul Lezeau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Nat.Factorization.Basic
-public import Tengoku.Seed.Data.Nat.GCD.BigOperators
+
+import Tengoku.Seed.Data.Nat.GCD.BigOperators
 
 /-!
 # Lemmas about `factorizationLCMLeft`
@@ -100,6 +101,5 @@ lemma factorizationLCMRight_dvd_right : factorizationLCMRight a b ∣ b := by
   · intro p hp; rw [mem_support_iff] at hp ⊢
     rw [factorization_lcm ha hb]; exact (lt_sup_iff.mpr <| .inr <| Nat.pos_of_ne_zero hp).ne'
   · intros; rw [pow_zero]
-
 
 end Nat

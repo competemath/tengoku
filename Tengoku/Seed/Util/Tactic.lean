@@ -2,12 +2,12 @@
 Copyright (c) 2022 Arthur Paulino. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Arthur Paulino, Jannis Limperg
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public meta import Lean.MetavarContext
+public import Tengoku.Seed.Init
 
 /-!
 # Miscellaneous helper functions for tactics.
@@ -27,8 +27,8 @@ variable {m : Type → Type}
 `modifyMetavarDecl mvarId f` updates the `MetavarDecl` for `mvarId` with `f`.
 Conditions on `f`:
 
-- The target of `f mdecl` is defeq to the target of `mdecl`.
-- The local context of `f mdecl` must contain the same fvars as the local
+* The target of `f mdecl` is defeq to the target of `mdecl`.
+* The local context of `f mdecl` must contain the same fvars as the local
   context of `mdecl`. For each fvar in the local context of `f mdecl`, the type
   (and value, if any) of the fvar must be defeq to the corresponding fvar in
   the local context of `mdecl`.

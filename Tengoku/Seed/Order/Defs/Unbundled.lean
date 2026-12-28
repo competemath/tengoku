@@ -2,14 +2,12 @@
 Copyright (c) 2016 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Set.Defs
-public import Tengoku.Seed.Std.Tactic.Alias
 public import Tengoku.Seed.Tactic.ExtendDoc
-
 
 /-!
 # Orders
@@ -20,7 +18,7 @@ and proves some basic lemmas about them.
 
 @[expose] public section
 
-/-! ### Unbundled classes -/
+/-! ## Unbundled classes -/
 
 /-- `IsTrans X r` means the binary relation `r` on `X` is transitive. -/
 class IsTrans (α : Sort*) (r : α → α → Prop) : Prop where
@@ -81,11 +79,17 @@ instance eq_isEquiv (α : Sort*) : IsEquiv α (· = ·) where
 instance (α : Sort*) : Std.Symm (α := α) Ne where
   symm _ _ := Ne.symm
 
+instance (α : Sort*) : Std.Irrefl (α := α) Ne where
+  irrefl _ := Ne.irrefl
+
 /-- `Iff` is an equivalence relation. -/
 instance iff_isEquiv : IsEquiv Prop Iff where
   symm := @Iff.symm
   trans := @Iff.trans
   refl := @Iff.refl
+
+instance : IsTrans Prop And where
+  trans _ _ _ := fun ⟨a, _⟩ ⟨_, b⟩ ↦ ⟨a, b⟩
 
 section
 
@@ -177,36 +181,27 @@ lemma total_of [Std.Total r] (a b : α) : a ≺ b ∨ b ≺ a := Std.Total.total
 @[elab_without_expected_type]
 lemma trichotomous_of [Std.Trichotomous r] : ∀ a b : α, a ≺ b ∨ a = b ∨ b ≺ a := trichotomous
 
-section
+theorem stdIsPreorder_iff {α : Type*} [LE α] : Std.IsPreorder α ↔ IsPreorder α (· ≤ ·) :=
+  ⟨fun _ ↦ {}, fun _ ↦ ⟨refl, fun _ _ _ ↦ _root_.trans⟩⟩
 
-/-- `Std.Refl` as a definition, suitable for use in proofs. -/
-@[deprecated Std.Refl (since := "2026-03-27")]
-def Reflexive := ∀ x, x ≺ x
+theorem stdIsPartialOrder_iff {α : Type*} [LE α] :
+    Std.IsPartialOrder α ↔ IsPartialOrder α (· ≤ ·) := by
+  refine ⟨fun _ ↦ {}, fun _ ↦ { toIsPreorder := ?_, le_antisymm _ _ := antisymm }⟩
+  exact stdIsPreorder_iff.mpr inferInstance
+
+theorem stdIsLinearOrder_iff {α : Type*} [LE α] :
+    Std.IsLinearOrder α ↔ IsLinearOrder α (· ≤ ·) := by
+  refine ⟨fun _ ↦ {}, fun _ ↦ { toIsPartialOrder := ?_, le_total := total_of _ }⟩
+  exact stdIsPartialOrder_iff.mpr inferInstance
+
+section
 
 /-- `Std.Symm` as a definition, suitable for use in proofs. -/
 @[deprecated Std.Symm (since := "2026-06-10")]
 def Symmetric := ∀ ⦃x y⦄, x ≺ y → y ≺ x
 
-/-- `IsTrans` as a definition, suitable for use in proofs. -/
-@[deprecated IsTrans (since := "2026-02-20")]
-def Transitive := ∀ ⦃x y z⦄, x ≺ y → y ≺ z → x ≺ z
-
-/-- `Std.Irrefl` as a definition, suitable for use in proofs. -/
-@[deprecated Std.Irrefl (since := "2026-02-12")]
-def Irreflexive := ∀ x, ¬x ≺ x
-
-/-- `Std.Antisymm` as a definition, suitable for use in proofs. -/
-@[deprecated Std.Antisymm (since := "2026-02-09")]
-def AntiSymmetric := ∀ ⦃x y⦄, x ≺ y → y ≺ x → x = y
-
-/-- `Std.Total` as a definition, suitable for use in proofs. -/
-@[deprecated Std.Total (since := "2026-02-10")]
-def Total := ∀ x y, x ≺ y ∨ y ≺ x
-
 theorem Equivalence.stdRefl (h : Equivalence r) : Std.Refl r where
   refl := h.refl
-
-@[deprecated (since := "2026-03-27")] alias Equivalence.reflexive := Equivalence.stdRefl
 
 theorem Equivalence.stdSymm (h : Equivalence r) : Std.Symm r where
   symm _ _ := h.symm
@@ -215,8 +210,6 @@ theorem Equivalence.stdSymm (h : Equivalence r) : Std.Symm r where
 
 theorem Equivalence.isTrans (h : Equivalence r) : IsTrans α r :=
   ⟨fun _ _ _ ↦ h.trans⟩
-
-@[deprecated (since := "2026-02-20")] alias Equivalence.transitive := Equivalence.isTrans
 
 theorem Equivalence.isEquiv (h : Equivalence r) : IsEquiv α r :=
   have := h.stdRefl
@@ -229,18 +222,14 @@ variable {β : Sort*} (r : β → β → Prop) (f : α → β)
 instance InvImage.isTrans [IsTrans β r] : IsTrans α (InvImage r f) :=
   ⟨fun _ _ _ ↦ trans_of r⟩
 
-@[deprecated (since := "2026-02-20")] alias InvImage.trans := InvImage.isTrans
-
 instance InvImage.irrefl [Std.Irrefl r] : Std.Irrefl (InvImage r f) :=
   ⟨fun (a : α) (h₁ : InvImage r f a a) ↦ irrefl_of r (f a) h₁⟩
 
-@[deprecated (since := "2026-02-12")] alias InvImage.irreflexive := InvImage.irrefl
-
 end
 
 end
 
-/-! ### Minimal and maximal -/
+/-! ## Minimal and maximal -/
 
 section LE
 
@@ -276,7 +265,7 @@ lemma MinimalFor.le_of_le (h : MinimalFor P f i) (hj : P j) (hji : f j ≤ f i) 
 
 end LE
 
-/-! ### Upper and lower sets -/
+/-! ## Upper and lower sets -/
 
 /-- An upper set in an order `α` is a set such that any element greater than one of its members is
 also a member. Also called up-set, upward-closed set. -/
@@ -314,9 +303,11 @@ def IsRelUpperSet {α : Type*} [LE α] (s : Set α) (P : α → Prop) : Prop :=
 structure RelUpperSet {α : Type*} [LE α] (P : α → Prop) where
   /-- The carrier of a `RelUpperSet`. -/
   carrier : Set α
-  /-- The carrier of a `RelUpperSet` is an upper set relative to `P`.
+  /--
+  The carrier of a `RelUpperSet` is an upper set relative to `P`.
 
-  Do NOT use directly. Please use `RelUpperSet.isRelUpperSet` instead. -/
+  Do NOT use directly. Please use `RelUpperSet.isRelUpperSet` instead.
+  -/
   isRelUpperSet' : IsRelUpperSet carrier P
 
 extend_docs RelUpperSet before "The type of upper sets of an order relative to `P`."
@@ -325,9 +316,11 @@ extend_docs RelUpperSet before "The type of upper sets of an order relative to `
 structure RelLowerSet {α : Type*} [LE α] (P : α → Prop) where
   /-- The carrier of a `RelLowerSet`. -/
   carrier : Set α
-  /-- The carrier of a `RelLowerSet` is a lower set relative to `P`.
+  /--
+  The carrier of a `RelLowerSet` is a lower set relative to `P`.
 
-  Do NOT use directly. Please use `RelLowerSet.isRelLowerSet` instead. -/
+  Do NOT use directly. Please use `RelLowerSet.isRelLowerSet` instead.
+  -/
   isRelLowerSet' : IsRelLowerSet carrier P
 
 extend_docs RelLowerSet before "The type of lower sets of an order relative to `P`."
@@ -347,23 +340,29 @@ theorem antisymm_iff [Std.Refl r] [Std.Antisymm r] {a b : α} : r a b ∧ r b a 
     rintro rfl
     exact ⟨refl _, refl _⟩⟩
 
-/-- A version of `antisymm` with `r` explicit.
+/--
+A version of `antisymm` with `r` explicit.
 
-This lemma matches the lemmas from lean core in `Init.Algebra.Classes`, but is missing there. -/
+This lemma matches the lemmas from lean core in `Init.Algebra.Classes`, but is missing there.
+-/
 @[elab_without_expected_type]
 theorem antisymm_of (r : α → α → Prop) [Std.Antisymm r] {a b : α} : r a b → r b a → a = b :=
   antisymm
 
-/-- A version of `antisymm'` with `r` explicit.
+/--
+A version of `antisymm'` with `r` explicit.
 
-This lemma matches the lemmas from lean core in `Init.Algebra.Classes`, but is missing there. -/
+This lemma matches the lemmas from lean core in `Init.Algebra.Classes`, but is missing there.
+-/
 @[elab_without_expected_type]
 theorem antisymm_of' (r : α → α → Prop) [Std.Antisymm r] {a b : α} : r a b → r b a → b = a :=
   antisymm'
 
-/-- A version of `comm` with `r` explicit.
+/--
+A version of `comm` with `r` explicit.
 
-This lemma matches the lemmas from lean core in `Init.Algebra.Classes`, but is missing there. -/
+This lemma matches the lemmas from lean core in `Init.Algebra.Classes`, but is missing there.
+-/
 theorem comm_of (r : α → α → Prop) [Std.Symm r] {a b : α} : r a b ↔ r b a :=
   comm
 
@@ -422,9 +421,6 @@ theorem trans_trichotomous_right [IsTrans α r] [Std.Trichotomous r] {a b c : α
   · exact _root_.trans h₁ h₃
   · exact h₁
   · exact absurd h₃ h₂
-
-@[deprecated IsTrans.trans (since := "2026-02-20")]
-theorem transitive_of_trans (r : α → α → Prop) [IsTrans α r] : Transitive r := IsTrans.trans
 
 /-- In a trichotomous irreflexive order, every element is determined by the set of predecessors. -/
 theorem extensional_of_trichotomous_of_irrefl (r : α → α → Prop) [Std.Trichotomous r] [Std.Irrefl r]

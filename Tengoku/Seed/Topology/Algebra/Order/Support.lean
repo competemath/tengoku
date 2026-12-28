@@ -2,12 +2,13 @@
 Copyright (c) 2025 Yoh Tanimoto. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yoh Tanimoto
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Group.Indicator
 public import Tengoku.Seed.Topology.Algebra.Support
+
+import Tengoku.Seed.Algebra.Order.Group.Indicator
 
 /-!
 # The topological support of sup and inf of functions
@@ -15,7 +16,6 @@ public import Tengoku.Seed.Topology.Algebra.Support
 In a topological space `X` and a space `M` with `Sup` structure, for `f g : X → M` with compact
 support, we show that `f ⊔ g` has compact support. Similarly, in `β` with `Inf` structure, `f ⊓ g`
 has compact support if so do `f` and `g`.
-
 -/
 
 public section

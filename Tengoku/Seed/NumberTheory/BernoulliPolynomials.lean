@@ -2,13 +2,10 @@
 Copyright (c) 2021 Ashvni Narayanan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ashvni Narayanan, David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.AlgebraMap
-public import Tengoku.Seed.Algebra.Polynomial.Derivative
-public import Tengoku.Seed.Data.Nat.Choose.Cast
 public import Tengoku.Seed.NumberTheory.Bernoulli
 
 /-!
@@ -19,10 +16,10 @@ are an important tool obtained from Bernoulli numbers.
 
 ## Mathematical overview
 
-The $n$-th Bernoulli polynomial is defined as
-$$ B_n(X) = ∑_{k = 0}^n {n \choose k} (-1)^k B_k X^{n - k} $$
-where $B_k$ is the $k$-th Bernoulli number. The Bernoulli polynomials are generating functions,
-$$ \frac{t e^{tX} }{ e^t - 1} = ∑_{n = 0}^{\infty} B_n(X) \frac{t^n}{n!} $$
+The `n`-th Bernoulli polynomial is defined as
+$$`B_n(X) = ∑_{k = 0}^n {n \choose k} (-1)^k B_k X^{n - k}`
+where $`B_k` is the `k`-th Bernoulli number. The Bernoulli polynomials are generating functions,
+$$`\frac{t e^{tX} }{ e^t - 1} = ∑_{n = 0}^{\infty} B_n(X) \frac{t^n}{n!}`
 
 ## Implementation detail
 
@@ -30,15 +27,13 @@ Bernoulli polynomials are defined using `bernoulli`, the Bernoulli numbers.
 
 ## Main theorems
 
-- `Polynomial.sum_bernoulli`: The sum of the $k^\mathrm{th}$ Bernoulli polynomial with binomial
+* `Polynomial.sum_bernoulli`: The sum of the $`k^\mathrm{th}` Bernoulli polynomial with binomial
   coefficients up to `n` is `(n + 1) * X^n`.
-- `Polynomial.bernoulli_generating_function`: The Bernoulli polynomials act as generating functions
+* `Polynomial.bernoulli_generating_function`: The Bernoulli polynomials act as generating functions
   for the exponential.
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -62,7 +57,7 @@ theorem bernoulli_def (n : ℕ) : bernoulli n =
 
 theorem coeff_bernoulli (n i : ℕ) :
     (bernoulli n).coeff i = if i ≤ n then (_root_.bernoulli (n - i) * choose n i) else 0 := by
-  simp only [bernoulli, finsetSum_coeff, coeff_monomial]
+  simp only [bernoulli, finsetSum_coeff, coeff_monomial, Finsupp.single_apply]
   split_ifs with h
   · convert! sum_ite_eq_of_mem (range (n + 1)) (n - i) _ (by grind) using 3 <;> grind [choose_symm]
   · exact Finset.sum_eq_zero <| by grind
@@ -77,7 +72,7 @@ theorem bernoulli_zero : bernoulli 0 = 1 := by simp [bernoulli]
 
 @[simp]
 theorem bernoulli_one : bernoulli 1 = X - C 2⁻¹ := by
-  simp [bernoulli, ← smul_X_eq_monomial, sum_range_succ, ← C_1, -map_one, neg_div, sub_eq_add_neg]
+  simp [bernoulli, ← smul_X_eq_monomial, sum_range_succ, ← C_1, -map_one, sub_eq_add_neg]
 
 @[simp]
 theorem bernoulli_eval_zero (n : ℕ) : (bernoulli n).eval 0 = _root_.bernoulli n := by
@@ -132,13 +127,9 @@ nonrec theorem sum_bernoulli (n : ℕ) :
   simp only [add_tsub_cancel_left, zero_add, map_add]
   simp_rw [smul_monomial, mul_comm (_root_.bernoulli _) _, smul_eq_mul, ← mul_assoc]
   conv_lhs =>
-    apply_congr
-    · skip
-    · conv =>
-      apply_congr
-      · skip
-      · rw [← Nat.cast_mul, choose_mul (le_add_right _ _), Nat.cast_mul, add_tsub_cancel_left,
-          mul_assoc, mul_comm, ← smul_eq_mul, ← smul_monomial]
+    enter [2, x, 2, y]
+    rw [← Nat.cast_mul, choose_mul (le_add_right _ _), Nat.cast_mul, add_tsub_cancel_left,
+      mul_assoc, mul_comm, ← smul_eq_mul, ← smul_monomial]
   simp_rw [← sum_smul, Nat.sub_zero]
   rw [sum_range_succ_comm]
   simp only [add_eq_left, mul_one, cast_one, cast_add, add_tsub_cancel_left,
@@ -182,18 +173,17 @@ theorem bernoulli_succ_eval (n p : ℕ) : (bernoulli p.succ).eval (n : ℚ) =
 
 theorem bernoulli_comp_one_add_X (n : ℕ) :
     (bernoulli n).comp (1 + X) = bernoulli n + n • X ^ (n - 1) := by
-  refine Nat.strong_induction_on n fun d hd => ?_
+  induction n using Nat.strong_induction_on with | ind d hd
   cases d with
   | zero => simp
   | succ d =>
   rw [← smul_right_inj (show d + 2 ≠ 0 by positivity), ← smul_comp, smul_add]
   simp only [bernoulli_eq_sub_sum, sub_comp, sum_comp, add_assoc, one_add_one_eq_two, smul_smul]
   conv_lhs =>
-    congr
+    arg 2
+    apply_congr
     · skip
-    · apply_congr
-      · skip
-      · rw [smul_comp, hd _ (mem_range.1 (by assumption))]
+    · rw [smul_comp, hd _ (mem_range.1 (by assumption))]
   simp_rw [smul_add, sum_add_distrib, sub_add, sub_add_eq_sub_sub_swap, sub_sub_eq_add_sub]
   congr 1
   rw [show ∀ a b c d : ℚ[X], a - b = c + d ↔ a - c = b + d by grind]
@@ -220,8 +210,9 @@ theorem bernoulli_comp_neg_X (n : ℕ) :
   | zero => simp
   | succ n =>
   ext i
-  rw [← neg_one_mul, ← C_1, ← C_neg, Polynomial.comp_C_mul_X_coeff, coeff_smul, coeff_add,
-    coeff_smul, coeff_bernoulli, coeff_X_pow]
+  rw [← neg_one_mul, ← C_1, ← C_neg, Polynomial.comp_C_mul_X_coeff,
+    AddMonoidAlgebra.coeff_smul_apply, coeff_add, AddMonoidAlgebra.coeff_smul_apply,
+    coeff_bernoulli, coeff_X_pow]
   split_ifs with h h'
   · subst h'
     simp
@@ -234,7 +225,7 @@ theorem bernoulli_comp_neg_X (n : ℕ) :
 
 theorem bernoulli_eval_neg (n : ℕ) (x : ℚ) :
     (bernoulli n).eval (-x) = (-1) ^ n * ((bernoulli n).eval x + n * x ^ (n - 1)) := by
-  simpa [mul_add] using congr_arg (Polynomial.eval x) (bernoulli_comp_neg_X n)
+  simpa [mul_add] using congr(Polynomial.eval x $(bernoulli_comp_neg_X n))
 
 theorem bernoulli_comp_one_sub_X (n : ℕ) :
     (bernoulli n).comp (1 - X) = (-1) ^ n * bernoulli n := by
@@ -248,7 +239,7 @@ theorem bernoulli_comp_one_sub_X (n : ℕ) :
 
 theorem bernoulli_eval_one_sub (n : ℕ) (x : ℚ) :
     (bernoulli n).eval (1 - x) = (-1) ^ n * (bernoulli n).eval x := by
-  simpa using congr_arg (Polynomial.eval x) (bernoulli_comp_one_sub_X n)
+  simpa using congr(Polynomial.eval x $(bernoulli_comp_one_sub_X n))
 
 open PowerSeries
 
@@ -256,7 +247,7 @@ variable {A : Type*} [CommRing A] [Algebra ℚ A]
 
 -- TODO: define exponential generating functions, and use them here
 -- This name should probably be updated afterwards
-/-- The theorem that $(e^X - 1) * ∑ Bₙ(t)* X^n/n! = Xe^{tX}$ -/
+/-- The theorem that $`(e^X - 1) * ∑ Bₙ(t)* X^n/n! = Xe^{tX}` -/
 theorem bernoulli_generating_function (t : A) :
     (mk fun n => aeval t ((1 / n ! : ℚ) • bernoulli n)) * (exp A - 1) =
       PowerSeries.X * rescale t (exp A) := by

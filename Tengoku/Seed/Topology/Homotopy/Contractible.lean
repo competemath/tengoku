@@ -2,12 +2,12 @@
 Copyright (c) 2022 Praneeth Kolichala. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Praneeth Kolichala
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Homotopy.Path
 public import Tengoku.Seed.Topology.Homotopy.Equiv
+public import Tengoku.Seed.Topology.Homotopy.Path
 
 /-!
 # Contractible spaces
@@ -47,6 +47,7 @@ end ContinuousMap
 open ContinuousMap
 
 /-- A contractible space is one that is homotopy equivalent to `Unit`. -/
+@[pibase topology P000199]
 class ContractibleSpace (X : Type*) [TopologicalSpace X] : Prop where
   hequiv_unit' : Nonempty (X ≃ₕ Unit)
 

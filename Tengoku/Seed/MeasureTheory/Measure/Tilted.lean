@@ -2,7 +2,7 @@
 Copyright (c) 2023 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,7 +23,6 @@ can be used for example to establish variational expressions for the Kullback-Le
 
 * `Measure.tilted μ f`: exponential tilting of `μ` by `f`, equal to
   `μ.withDensity (fun x ↦ ENNReal.ofReal (exp (f x) / ∫ x, exp (f x) ∂μ))`.
-
 -/
 
 @[expose] public section
@@ -113,8 +112,7 @@ lemma tilted_apply_eq_ofReal_integral' {s : Set α} (f : α → ℝ) (hs : Measu
   · rw [tilted_apply' _ _ hs, ← ofReal_integral_eq_lintegral_ofReal]
     · exact hf.integrableOn.div_const _
     · exact ae_of_all _ (fun _ ↦ by positivity)
-  · simp only [hf, not_false_eq_true, tilted_of_not_integrable, Measure.coe_zero,
-      Pi.zero_apply, integral_undef hf, div_zero, integral_zero, ENNReal.ofReal_zero]
+  · simp [hf, integral_undef hf]
 
 lemma tilted_apply_eq_ofReal_integral [SFinite μ] (f : α → ℝ) (s : Set α) :
     μ.tilted f s = ENNReal.ofReal (∫ a in s, exp (f a) / ∫ x, exp (f x) ∂μ ∂μ) := by
@@ -159,8 +157,8 @@ lemma setLIntegral_tilted' (f : α → ℝ) (g : α → ℝ≥0∞) {s : Set α}
     · exact hs
     · filter_upwards
       simp only [ENNReal.ofReal_lt_top, implies_true]
-  · have hf' : ¬ Integrable (fun x ↦ exp (f x)) μ := by
-      exact fun h ↦ hf (aemeasurable_of_aemeasurable_exp h.1.aemeasurable)
+  · have hf' : ¬ Integrable (fun x ↦ exp (f x)) μ :=
+      fun h ↦ hf (aemeasurable_of_aemeasurable_exp h.1.aemeasurable)
     simp only [hf, not_false_eq_true, tilted_of_not_aemeasurable, Measure.restrict_zero,
       lintegral_zero_measure]
     rw [integral_undef hf']
@@ -176,8 +174,8 @@ lemma setLIntegral_tilted [SFinite μ] (f : α → ℝ) (g : α → ℝ≥0∞) 
       exact ((measurable_exp.comp_aemeasurable hf).div_const _).ennreal_ofReal
     · filter_upwards
       simp only [ENNReal.ofReal_lt_top, implies_true]
-  · have hf' : ¬ Integrable (fun x ↦ exp (f x)) μ := by
-      exact fun h ↦ hf (aemeasurable_of_aemeasurable_exp h.1.aemeasurable)
+  · have hf' : ¬ Integrable (fun x ↦ exp (f x)) μ :=
+      fun h ↦ hf (aemeasurable_of_aemeasurable_exp h.1.aemeasurable)
     simp only [hf, not_false_eq_true, tilted_of_not_aemeasurable, Measure.restrict_zero,
       lintegral_zero_measure]
     rw [integral_undef hf']
@@ -204,8 +202,8 @@ lemma setIntegral_tilted' (f : α → ℝ) (g : α → E) {s : Set α} (hs : Mea
         refine AEMeasurable.restrict ?_
         simpa only [NNReal.coe_mk]
       exact (measurable_exp.comp_aemeasurable hf).div_const _
-  · have hf' : ¬ Integrable (fun x ↦ exp (f x)) μ := by
-      exact fun h ↦ hf (aemeasurable_of_aemeasurable_exp h.1.aemeasurable)
+  · have hf' : ¬ Integrable (fun x ↦ exp (f x)) μ :=
+      fun h ↦ hf (aemeasurable_of_aemeasurable_exp h.1.aemeasurable)
     simp only [hf, not_false_eq_true, tilted_of_not_aemeasurable, Measure.restrict_zero,
       integral_zero_measure]
     rw [integral_undef hf']
@@ -221,8 +219,8 @@ lemma setIntegral_tilted [SFinite μ] (f : α → ℝ) (g : α → E) (s : Set �
         refine AEMeasurable.restrict ?_
         simpa only [NNReal.coe_mk]
       exact (measurable_exp.comp_aemeasurable hf).div_const _
-  · have hf' : ¬ Integrable (fun x ↦ exp (f x)) μ := by
-      exact fun h ↦ hf (aemeasurable_of_aemeasurable_exp h.1.aemeasurable)
+  · have hf' : ¬ Integrable (fun x ↦ exp (f x)) μ :=
+      fun h ↦ hf (aemeasurable_of_aemeasurable_exp h.1.aemeasurable)
     simp only [hf, not_false_eq_true, tilted_of_not_aemeasurable, Measure.restrict_zero,
       integral_zero_measure]
     rw [integral_undef hf']

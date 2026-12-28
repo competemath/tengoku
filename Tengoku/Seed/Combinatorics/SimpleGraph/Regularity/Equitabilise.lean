@@ -2,12 +2,13 @@
 Copyright (c) 2022 Yaël Dillies, Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Ring.Canonical
 public import Tengoku.Seed.Order.Partition.Equipartition
+
+import Tengoku.Seed.Algebra.Order.Ring.Canonical
 
 /-!
 # Equitabilising a partition
@@ -26,11 +27,10 @@ This file allows to blow partitions up into parts of controlled size. Given a pa
 
 ## References
 
-[Yaël Dillies, Bhavik Mehta, *Formalising Szemerédi’s Regularity Lemma in Lean*][srl_itp]
+{cite "srl_itp"}[Yaël Dillies, Bhavik Mehta, _Formalising Szemerédi’s Regularity Lemma in Lean_]
 -/
 
 @[expose] public section
-
 
 open Finset Nat
 
@@ -51,7 +51,7 @@ theorem equitabilise_aux (hs : a * m + b * (m + 1) = #s) :
   -- Get rid of the easy case `m = 0`
   obtain rfl | m_pos := m.eq_zero_or_pos
   · refine ⟨⊥, by simp, ?_, by simpa [Finset.filter_true_of_mem] using hs.symm⟩
-    simp only [le_zero_iff, card_eq_zero, mem_biUnion, mem_filter, id,
+    simp only [nonpos_iff_eq_zero, card_eq_zero, mem_biUnion, mem_filter,
       and_assoc, sdiff_eq_empty_iff_subset, subset_iff]
     exact fun x hx a ha =>
       ⟨{a}, mem_map_of_mem _ (P.le hx ha), singleton_subset_iff.2 ha, mem_singleton_self _⟩

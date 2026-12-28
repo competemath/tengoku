@@ -2,12 +2,14 @@
 Copyright (c) 2020 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Group.Nat
 public import Tengoku.Seed.Algebra.Order.Sub.Basic
+
+import Tengoku.Seed.Std.Tactic.SeqFocus
+import Tengoku.Seed.Algebra.Order.Group.Nat
 
 /-!
 # `Nat.Upto`
@@ -26,7 +28,6 @@ well-founded relation and would then fulfill the same purpose as this file.
 
 @[expose] public section
 
-
 namespace Nat
 
 /-- The subtype of natural numbers `i` which have the property that
@@ -44,10 +45,10 @@ variable {p : ℕ → Prop}
 
 /-- Lift the "greater than" relation on natural numbers to `Nat.Upto`. -/
 protected def GT (p) (x y : Upto p) : Prop :=
-  x.1 > y.1
+  x.val > y.val
 
 instance : LT (Upto p) :=
-  ⟨fun x y => x.1 < y.1⟩
+  ⟨fun x y => x.val < y.val⟩
 
 /-- The "greater than" relation on `Upto p` is well founded if (and only if) there exists a value
 satisfying `p`. -/
@@ -67,7 +68,7 @@ def zero : Nat.Upto p :=
 /-- The successor of `n` is in `Nat.Upto p` provided that `n` doesn't satisfy `p`. -/
 def succ (x : Nat.Upto p) (h : ¬p x.val) : Nat.Upto p :=
   ⟨x.val.succ, fun j h' => by
-    rcases Nat.lt_succ_iff_lt_or_eq.1 h' with (h' | rfl) <;> [exact x.2 _ h'; exact h]⟩
+    rcases Nat.lt_succ_iff_lt_or_eq.1 h' with (h' | rfl) <;> [exact x.property _ h'; exact h]⟩
 
 end Upto
 

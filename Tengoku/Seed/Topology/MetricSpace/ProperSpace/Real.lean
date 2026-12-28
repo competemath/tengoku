@@ -2,17 +2,16 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Rat.Encodable
 public import Tengoku.Seed.Topology.MetricSpace.Isometry
-public import Tengoku.Seed.Topology.MetricSpace.ProperSpace
-public import Tengoku.Seed.Topology.Order.Compact
-public import Tengoku.Seed.Topology.Order.MonotoneContinuity
 public import Tengoku.Seed.Topology.Order.Real
 public import Tengoku.Seed.Topology.UniformSpace.Real
+
+import Tengoku.Seed.Topology.Order.MonotoneContinuity
 
 /-!
 # Second countability of the reals
@@ -43,8 +42,7 @@ namespace NNReal
 Instances for `ℝ≥0` are inherited from the corresponding structures on the reals.
 -/
 
-instance : SecondCountableTopology ℝ≥0 :=
-  inferInstanceAs (SecondCountableTopology { x : ℝ | 0 ≤ x })
+instance : SecondCountableTopology ℝ≥0 := NNReal.isEmbedding_coe.secondCountableTopology
 
 instance instProperSpace : ProperSpace ℝ≥0 where
   isCompact_closedBall x r := by

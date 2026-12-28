@@ -2,12 +2,11 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Basic
-public import Tengoku.Seed.CategoryTheory.Shift.ShiftedHom
 
 /-!
 # The homology sequence
@@ -16,7 +15,6 @@ In this file, we construct `homologyFunctor C n : DerivedCategory C ⥤ C` for a
 show that they are homological functors which form a shift sequence, and construct
 the long exact homology sequences associated to distinguished triangles in the
 derived category.
-
 -/
 
 @[expose] public section
@@ -41,8 +39,6 @@ noncomputable def homologyFunctorFactors (n : ℤ) : Q ⋙ homologyFunctor C n �
     HomologicalComplex.homologyFunctor _ _ n :=
   HomologicalComplexUpToQuasiIso.homologyFunctorFactors C (ComplexShape.up ℤ) n
 
--- needed in `homologyMap_comp_eq_zero_of_distTriang`
-set_option backward.isDefEq.respectTransparency false in
 variable {C} in
 @[reassoc (attr := simp)]
 lemma homologyFunctorFactors_hom_naturality
@@ -73,7 +69,6 @@ lemma homologyFunctorFactorsh_inv_app_quotient_obj (K : CochainComplex C ℤ) (n
         (homologyFunctor C n).map ((quotientCompQhIso C).inv.app K) :=
   HomologicalComplexUpToQuasiIso.homologyFunctorFactorsh_inv_app_quotient_obj ..
 
-set_option backward.defeqAttrib.useBackward true in
 variable {C} in
 lemma isIso_Qh_map_iff {X Y : HomotopyCategory C (ComplexShape.up ℤ)} (f : X ⟶ Y) :
     IsIso (Qh.map f) ↔ HomotopyCategory.quasiIso C _ f := by
@@ -127,8 +122,6 @@ lemma shiftMap_homologyFunctor_map_Qh
         (homologyFunctorFactorsh C a').inv.app _ :=
   Functor.ShiftSequence.induced_shiftMap ..
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 lemma shiftMap_homologyFunctor_map_Q
     {K L : CochainComplex C ℤ} {n : ℤ} (f : K ⟶ L⟦n⟧)
@@ -216,8 +209,6 @@ noncomputable def homologyδOfTriangle (n₀ n₁ : ℤ) (h : n₀ + 1 = n₁ :=
   homologyMap T.mor₃ n₀ ≫
     ((homologyFunctor C (.up ℤ) 0).shiftIso 1 n₀ n₁ (by lia)).hom.app _
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp)]
 lemma homologyFunctorFactors_hom_app_homologyδOfTriangle
     (n₀ n₁ : ℤ) (h : n₀ + 1 = n₁ := by lia) :
@@ -235,8 +226,6 @@ variable (hT : DerivedCategory.Q.mapTriangle.obj T ∈ distTriang _)
 
 include hT
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 lemma homologyMap_comp_eq_zero_of_distTriang (n : ℤ) :
     homologyMap T.mor₁ n ≫ homologyMap T.mor₂ n = 0 := by
@@ -246,8 +235,6 @@ lemma homologyMap_comp_eq_zero_of_distTriang (n : ℤ) :
     ← Functor.map_comp_assoc, dsimp% comp_distTriang_mor_zero₁₂ _ hT, Functor.map_zero,
     Limits.zero_comp, Limits.comp_zero]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 lemma homologyδOfTriangle_homologyMap (n₀ n₁ : ℤ) (h : n₀ + 1 = n₁ := by lia) :
     homologyδOfTriangle T n₀ n₁ h ≫ homologyMap T.mor₁ n₁ = 0 := by
@@ -258,8 +245,6 @@ lemma homologyδOfTriangle_homologyMap (n₀ n₁ : ℤ) (h : n₀ + 1 = n₁ :=
   rw [reassoc_of% dsimp% DerivedCategory.HomologySequence.δ_comp _ hT n₀ n₁ h]
   simp
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 lemma homologyMap_homologyδOfTriangle (n₀ n₁ : ℤ) (h : n₀ + 1 = n₁ := by lia) :
     homologyMap T.mor₂ n₀ ≫ homologyδOfTriangle T n₀ n₁ h = 0 := by
@@ -267,8 +252,6 @@ lemma homologyMap_homologyδOfTriangle (n₀ n₁ : ℤ) (h : n₀ + 1 = n₁ :=
     ← DerivedCategory.homologyFunctorFactors_hom_naturality_assoc,
     reassoc_of% dsimp% DerivedCategory.HomologySequence.comp_δ _ hT n₀ n₁ h]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 lemma homologyMap_exact₁_of_distTriang (n₀ n₁ : ℤ) (h : n₀ + 1 = n₁ := by lia) :
     (ShortComplex.mk _ _ (homologyδOfTriangle_homologyMap T hT n₀ n₁ h)).Exact := by
   refine ShortComplex.exact_of_iso ?_ (DerivedCategory.HomologySequence.exact₁ _ hT n₀ n₁ h)
@@ -277,8 +260,6 @@ lemma homologyMap_exact₁_of_distTriang (n₀ n₁ : ℤ) (h : n₀ + 1 = n₁ 
     ((DerivedCategory.homologyFunctorFactors _ _).app _)
     ((DerivedCategory.homologyFunctorFactors _ _).app _)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 lemma homologyMap_exact₂_of_distTriang (n : ℤ) :
     (ShortComplex.mk _ _ (homologyMap_comp_eq_zero_of_distTriang T hT n)).Exact := by
   refine ShortComplex.exact_of_iso ?_ (DerivedCategory.HomologySequence.exact₂ _ hT n)
@@ -287,8 +268,6 @@ lemma homologyMap_exact₂_of_distTriang (n : ℤ) :
     ((DerivedCategory.homologyFunctorFactors _ _).app _)
     ((DerivedCategory.homologyFunctorFactors _ _).app _)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 lemma homologyMap_exact₃_of_distTriang (n₀ n₁ : ℤ) (h : n₀ + 1 = n₁ := by lia) :
     (ShortComplex.mk _ _ (homologyMap_homologyδOfTriangle T hT n₀ n₁ h)).Exact := by
   refine ShortComplex.exact_of_iso ?_ (DerivedCategory.HomologySequence.exact₃ _ hT n₀ n₁ h)

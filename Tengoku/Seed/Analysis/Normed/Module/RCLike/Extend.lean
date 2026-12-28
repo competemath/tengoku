@@ -2,7 +2,7 @@
 Copyright (c) 2020 Ruben Van de Velde. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ruben Van de Velde
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -104,12 +104,3 @@ lemma toContinuousLinearEquiv_extendRCLikeₗᵢ :
   rfl
 
 end StrongDual
-
-namespace ContinuousLinearMap
-open StrongDual
-
-@[deprecated (since := "2026-02-24")] alias norm_extendTo𝕜'_bound := norm_extendRCLike_bound
-@[deprecated (since := "2026-02-24")] alias norm_extendTo𝕜' := norm_extendRCLike
-@[deprecated (since := "2026-02-24")] alias norm_extendTo𝕜 := norm_extendRCLike
-
-end ContinuousLinearMap

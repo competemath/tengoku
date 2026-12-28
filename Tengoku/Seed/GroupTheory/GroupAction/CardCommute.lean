@@ -2,19 +2,21 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Thomas Browning
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.ConjFinite
-public import Tengoku.Seed.GroupTheory.Coset.Card
 public import Tengoku.Seed.GroupTheory.GroupAction.Quotient
+
+import Tengoku.Seed.GroupTheory.Coset.Card
 
 /-!
 # Properties of group actions involving quotient groups
 
 This file proves cardinality properties of group actions which use the quotient group construction,
 notably
+
 * the class formula `MulAction.card_eq_sum_card_group_div_card_stabilizer'`
 * `card_comm_eq_card_conjClasses_mul_card`
 

@@ -2,14 +2,14 @@
 Copyright (c) 2021 Eric Rodriguez. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Rodriguez
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Nat.Factorial.Basic
 public import Tengoku.Seed.Data.Fintype.BigOperators
-public import Tengoku.Seed.Data.Set.Finite.Range
-public import Tengoku.Seed.Logic.Equiv.Embedding
+
+import Tengoku.Seed.Data.Set.Finite.Range
+import Tengoku.Seed.Logic.Equiv.Embedding
 
 /-!
 # Number of embeddings
@@ -18,7 +18,6 @@ This file establishes the cardinality of `α ↪ β` in full generality.
 -/
 
 public section
-
 
 local notation "|" x "|" => Finset.card x
 
@@ -31,8 +30,7 @@ open Nat
 namespace Fintype
 
 theorem card_embedding_eq_of_unique {α β : Type*} [Unique α] [Fintype β] [Fintype (α ↪ β)] :
-    ‖α ↪ β‖ = ‖β‖ :=
-  card_congr Equiv.uniqueEmbeddingEquivResult
+    ‖α ↪ β‖ = ‖β‖ := card_congr Equiv.embeddingUnique
 
 -- Establishes the cardinality of the type of all injections between two finite types.
 -- Porting note: `induction α using Fintype.induction_empty_option` can't work with the `Fintype α`

@@ -2,14 +2,12 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Algebra.Pi
 public import Tengoku.Seed.Algebra.Algebra.Shrink
 public import Tengoku.Seed.Algebra.Category.AlgCat.Basic
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Basic
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Limits
 public import Tengoku.Seed.Algebra.Category.Ring.Limits
 
@@ -23,7 +21,6 @@ the underlying types are just the limits in the category of types.
 set_option backward.defeqAttrib.useBackward true
 
 @[expose] public section
-
 
 open CategoryTheory Limits
 
@@ -97,7 +94,7 @@ namespace HasLimits
 (Internal use only; use the limits API.)
 -/
 def limitCone : Cone F where
-  pt := AlgCat.of R (Types.Small.limitCone (F ⋙ forget _)).pt
+  pt := ↧(Types.Small.limitCone (F ⋙ forget _)).pt
   π :=
     { app := fun j ↦ ofHom <| limitπAlgHom F j
       naturality := fun _ _ f => by
@@ -140,23 +137,17 @@ end HasLimits
 
 open HasLimits
 
-/-- The category of R-algebras has all limits.
-@isnad1 id=haslimit.0h1v.s3.fa6e2c9b79cd from=seed src=0 shape=2fe8c59c vocab=65cba84a
--/
+/-- The category of R-algebras has all limits. -/
 lemma hasLimitsOfSize [UnivLE.{v, w}] : HasLimitsOfSize.{t, v} (AlgCat.{w} R) :=
   { has_limits_of_shape := fun _ _ =>
     { has_limit := fun F => HasLimit.mk
         { cone := limitCone F
           isLimit := limitConeIsLimit F } } }
 
-/--
-@isnad1 id=haslimit.0h1v.s3.f9a4a6438732 from=seed src=0 shape=1666ae32 vocab=51aabb4e
--/
 instance hasLimits : HasLimits (AlgCat.{w} R) :=
   AlgCat.hasLimitsOfSize.{w, w, u}
 
 /-- The forgetful functor from R-algebras to rings preserves all limits.
-@isnad1 id=preserve.0h1v.s7.63875fd12587 from=seed src=0 shape=7e8c778d vocab=27be6d6e
 -/
 instance forget₂Ring_preservesLimitsOfSize [UnivLE.{v, w}] :
     PreservesLimitsOfSize.{t, v} (forget₂ (AlgCat.{w} R) RingCat.{w}) where
@@ -166,14 +157,10 @@ instance forget₂Ring_preservesLimitsOfSize [UnivLE.{v, w}] :
           (RingCat.limitConeIsLimit.{v, w}
             (_ ⋙ forget₂ (AlgCat.{w} R) RingCat.{w})) }
 
-/--
-@isnad1 id=preserve.0h1v.s7.377fd4106ca7 from=seed src=0 shape=9beb2f11 vocab=70cdc257
--/
 instance forget₂Ring_preservesLimits : PreservesLimits (forget₂ (AlgCat R) RingCat.{w}) :=
   AlgCat.forget₂Ring_preservesLimitsOfSize.{w, w}
 
 /-- The forgetful functor from R-algebras to R-modules preserves all limits.
-@isnad1 id=preserve.0h1v.s8.58035ac321ad from=seed src=0 shape=5f42f27c vocab=39c76324
 -/
 instance forget₂Module_preservesLimitsOfSize [UnivLE.{v, w}] : PreservesLimitsOfSize.{t, v}
     (forget₂ (AlgCat.{w} R) (ModuleCat.{w} R)) where
@@ -183,15 +170,11 @@ instance forget₂Module_preservesLimitsOfSize [UnivLE.{v, w}] : PreservesLimits
           (ModuleCat.HasLimits.limitConeIsLimit
             (K ⋙ forget₂ (AlgCat.{w} R) (ModuleCat.{w} R))) }
 
-/--
-@isnad1 id=preserve.0h1v.s8.37f2ef25bd37 from=seed src=0 shape=85022f7f vocab=43ab1ebf
--/
 instance forget₂Module_preservesLimits :
     PreservesLimits (forget₂ (AlgCat R) (ModuleCat.{w} R)) :=
   AlgCat.forget₂Module_preservesLimitsOfSize.{w, w}
 
 /-- The forgetful functor from R-algebras to types preserves all limits.
-@isnad1 id=preserve.0h1v.s6.7eb82d3b44bd from=seed src=0 shape=9aef521b vocab=51da5823
 -/
 instance forget_preservesLimitsOfSize [UnivLE.{v, w}] :
     PreservesLimitsOfSize.{t, v} (forget (AlgCat.{w} R)) where
@@ -200,9 +183,6 @@ instance forget_preservesLimitsOfSize [UnivLE.{v, w}] :
        preservesLimit_of_preserves_limit_cone (limitConeIsLimit K)
           (Types.Small.limitConeIsLimit.{v} (K ⋙ forget _)) }
 
-/--
-@isnad1 id=preserve.0h1v.s6.9e6fa10e30d3 from=seed src=0 shape=2740f13a vocab=bf9d1590
--/
 instance forget_preservesLimits : PreservesLimits (forget (AlgCat.{w} R)) :=
   AlgCat.forget_preservesLimitsOfSize.{w, w}
 

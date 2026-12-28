@@ -2,12 +2,11 @@
 Copyright (c) 2021 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Logic.Equiv.Defs
-public import Tengoku.Seed.Tactic.MkIffOfInductiveProp
 public import Tengoku.Seed.Tactic.PPWithUniv
 
 /-!
@@ -121,9 +120,10 @@ instance small_sigma {α} (β : α → Type*) [Small.{w} α] [∀ a, Small.{w} (
 
 theorem not_small_type : ¬Small.{u} (Type max u v)
   | ⟨⟨S, ⟨e⟩⟩⟩ =>
-    @Function.cantor_injective (Σ α, e.symm α) (fun a => ⟨_, cast (e.3 _).symm a⟩) fun a b e => by
-      dsimp at e
-      injection e with h₁ h₂
-      simpa using h₂
+    @Function.cantor_injective (Σ α, e.symm α) (fun a => ⟨_, cast (e.left_inv _).symm a⟩)
+      fun a b e => by
+        dsimp at e
+        injection e with h₁ h₂
+        simpa using h₂
 
 end

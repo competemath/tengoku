@@ -2,15 +2,12 @@
 Copyright (c) 2025 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.Submodule.Lattice
 public import Tengoku.Seed.LinearAlgebra.Dual.Defs
 public import Tengoku.Seed.SetTheory.Cardinal.Finite
-public import Tengoku.Seed.Tactic.NormNum.Inv
-public import Tengoku.Seed.Tactic.NormNum.Pow
 
 import Tengoku.Seed.LinearAlgebra.Dual.Lemmas
 
@@ -19,10 +16,10 @@ import Tengoku.Seed.LinearAlgebra.Dual.Lemmas
 
 This file is a home for results about unions of submodules.
 
-## Main results:
+## Main results
+
 * `Submodule.iUnion_ssubset_of_forall_ne_top_of_card_lt`: a finite union of proper submodules is
   a proper subset, provided the coefficients are a sufficiently large field.
-
 -/
 
 public section
@@ -60,9 +57,9 @@ lemma Submodule.iUnion_ssubset_of_forall_ne_top_of_card_lt (s : Finset ι) (p : 
       rintro - ⟨⟨t, ht₀, rfl⟩, ht : x + t • y ∈ p j⟩
       rw [(p j).add_mem_iff_right hx, (p j).smul_mem_iff ht₀] at ht
       contradiction
-    obtain ⟨k, hk, t₁, t₂, ht, ht₁, ht₂⟩ : ∃ᵉ (k ∈ s) (t₁ : K) (t₂ : K),
+    obtain ⟨k, hk, t₁, t₂, ht, ht₁, ht₂⟩ : ∃ k ∈ s, ∃ t₁ : K, ∃ t₂ : K,
         t₁ ≠ t₂ ∧ x + t₁ • y ∈ p k ∧ x + t₂ • y ∈ p k := by
-      suffices ∃ᵉ (k ∈ s) (z₁ ∈ sxy) (z₂ ∈ sxy), z₁ ≠ z₂ ∧ z₁ ∈ p k ∧ z₂ ∈ p k by
+      suffices ∃ k ∈ s, ∃ z₁ ∈ sxy, ∃ z₂ ∈ sxy, z₁ ≠ z₂ ∧ z₁ ∈ p k ∧ z₂ ∈ p k by
         obtain ⟨k, hk, -, ⟨t₁, -, rfl⟩, -, ⟨t₂, -, rfl⟩, htne, ht₁, ht₂⟩ := this
         exact ⟨k, hk, t₁, t₂, by aesop, ht₁, ht₂⟩
       choose f hf using fun z : sxy ↦ mem_iUnion.mp (hsxy z.property)

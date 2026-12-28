@@ -2,7 +2,7 @@
 Copyright (c) 2024 Ali Ramsey. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ali Ramsey, Kevin Buzzard
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -39,7 +39,7 @@ homomorphisms that satisfy the coalgebra axioms to define a bialgebra structure 
 
 ## References
 
-* <https://en.wikipedia.org/wiki/Bialgebra>
+* {url}`https://en.wikipedia.org/wiki/Bialgebra`
 
 ## Tags
 
@@ -92,10 +92,10 @@ variable {R : Type u} {A : Type v}
 variable [CommSemiring R] [Semiring A] [Bialgebra R A]
 
 lemma counit_mul (a b : A) : counit (R := R) (a * b) = counit a * counit b :=
-  DFunLike.congr_fun (DFunLike.congr_fun mul_compr₂_counit a) b
+  congr($mul_compr₂_counit a b)
 
 lemma comul_mul (a b : A) : comul (R := R) (a * b) = comul a * comul b :=
-  DFunLike.congr_fun (DFunLike.congr_fun mul_compr₂_comul a) b
+  congr($mul_compr₂_comul a b)
 
 attribute [simp] counit_one comul_one counit_mul comul_mul
 

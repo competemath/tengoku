@@ -2,16 +2,16 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Option.Basic
 public import Tengoku.Seed.Data.Prod.Basic
 public import Tengoku.Seed.Data.Prod.PProd
 public import Tengoku.Seed.Data.Sum.Basic
 public import Tengoku.Seed.Logic.Equiv.Basic
-public import Tengoku.Seed.Logic.IsEmpty.Basic
+
+import Tengoku.Seed.Basic.IsEmpty.Basic
 
 /-!
 # Injective functions
@@ -33,6 +33,7 @@ structure Embedding (α : Sort*) (β : Sort*) where
 /-- An embedding, a.k.a. a bundled injective function. -/
 infixr:25 " ↪ " => Embedding
 
+@[macro_inline]
 instance {α : Sort u} {β : Sort v} : FunLike (α ↪ β) α β where
   coe := Embedding.toFun
   coe_injective f g h := by { cases f; cases g; congr }
@@ -55,13 +56,15 @@ namespace Equiv
 
 variable {α : Sort u} {β : Sort v} (f : α ≃ β)
 
+-- TODO: the second example in the following docstring, marked as an error, now succeeds, so the
+-- stated problem with the coercion may be gone. This should be looked at.
 /-- Convert an `α ≃ β` to `α ↪ β`.
 
 This is also available as a coercion `Equiv.coeEmbedding`.
 The explicit `Equiv.toEmbedding` version is preferred though, since the coercion can have issues
 inferring the type of the resulting embedding. For example:
 
-```lean
+```code lean
 -- Works:
 example (s : Finset (Fin 3)) (f : Equiv.Perm (Fin 3)) : s.map f.toEmbedding = s.map f := by simp
 -- Error, `f` has type `Fin 3 ≃ Fin 3` but is expected to have type `Fin 3 ↪ ?m_1 : Type ?`
@@ -72,7 +75,6 @@ example (s : Finset (Fin 3)) (f : Equiv.Perm (Fin 3)) : s.map f = s.map f.toEmbe
 protected def toEmbedding : α ↪ β :=
   ⟨f, f.injective⟩
 
-@[simp]
 theorem coe_toEmbedding : (f.toEmbedding : α → β) = f :=
   rfl
 
@@ -80,7 +82,7 @@ theorem toEmbedding_apply (a : α) : f.toEmbedding a = f a :=
   rfl
 
 theorem toEmbedding_injective : Function.Injective (Equiv.toEmbedding : (α ≃ β) → (α ↪ β)) :=
-  fun _ _ h ↦ by rwa [DFunLike.ext'_iff] at h ⊢
+  fun _ _ h ↦ by rw [DFunLike.ext'_iff] at h ⊢; exact h
 
 instance coeEmbedding : Coe (α ≃ β) (α ↪ β) :=
   ⟨Equiv.toEmbedding⟩
@@ -134,7 +136,7 @@ theorem coe_refl (α : Sort*) : ⇑(Embedding.refl α) = id := rfl
 protected def trans {α β γ} (f : α ↪ β) (g : β ↪ γ) : α ↪ γ :=
   ⟨g ∘ f, g.injective.comp f.injective⟩
 
-@[norm_cast]
+@[simp, norm_cast]
 theorem coe_trans {α β γ} (f : α ↪ β) (g : β ↪ γ) : ⇑(f.trans g) = ⇑g ∘ ⇑f := rfl
 
 @[simp]
@@ -257,13 +259,15 @@ def punit {β : Sort*} (b : β) : PUnit ↪ β :=
     rintro ⟨⟩ ⟨⟩ _
     rfl⟩
 
-/-- The equivalence `one ↪ α` with `α`, for `Unique one`. -/
-def oneEmbeddingEquiv {one α : Type*} [Unique one] : (one ↪ α) ≃ α where
+/-- The equivalence `α ↪ β` with `β`, for `Unique α`. -/
+def _root_.Equiv.embeddingUnique {α β : Type*} [Unique α] : (α ↪ β) ≃ β where
   toFun f := f default
-  invFun a := {
-    toFun := fun _ ↦ a
+  invFun b := {
+    toFun := fun _ ↦ b
     inj' x y h := by simp [Unique.uniq inferInstance] }
   left_inv f := by ext; simp [Unique.uniq]
+
+@[deprecated (since := "2026-11-02")] alias oneEmbeddingEquiv := Equiv.embeddingUnique
 
 /-- Fixing an element `b : β` gives an embedding `α ↪ α × β`. -/
 @[simps]
@@ -381,7 +385,7 @@ theorem trans_arrowCongrLeft {α₁ : Sort u} {α₂ : Sort v} {α₃ : Sort x} 
 protected def subtypeMap {α β} {p : α → Prop} {q : β → Prop} (f : α ↪ β)
     (h : ∀ ⦃x⦄, p x → q (f x)) :
     { x : α // p x } ↪ { y : β // q y } :=
-  ⟨Subtype.map f h, Subtype.map_injective h f.2⟩
+  ⟨Subtype.map f h, Subtype.map_injective h f.inj'⟩
 
 open Set
 

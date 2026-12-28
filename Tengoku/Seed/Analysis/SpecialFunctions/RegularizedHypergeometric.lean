@@ -2,12 +2,12 @@
 Copyright (c) 2026 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.SpecialFunctions.OrdinaryHypergeometric
 public import Tengoku.Seed.Analysis.SpecialFunctions.Gamma.Beta
+public import Tengoku.Seed.Analysis.SpecialFunctions.OrdinaryHypergeometric
 
 /-! # Generalized hypergeometric function
 
@@ -16,10 +16,10 @@ hypergeometric function.
 
 The hypergeometric function is a function with parameters `a : Fin p → ℂ` and `b : Fin q → ℂ`.
 
-Note that in this file, we use the *regularized* version of the hypergeometric function, that is
+Note that in this file, we use the _regularized_ version of the hypergeometric function, that is
 the coefficients are divides by `∏ i, Gamma (b i)`, giving in the case of the Gaussian
 hypergeometric function the series representation
-$$\sum_j \frac{(a)^n (b)^n}{\Gamma(c + n) n!} z^ n,$$
+$$`\sum_j \frac{(a)^n (b)^n}{\Gamma(c + n) n!} z^ n,`
 where `(a)^n` denotes the rising Pochhammer symbol.
 
 This definition is valid for all values of `c`, whereas the usual hypergeometric function has a
@@ -28,19 +28,23 @@ in the literature only for the Gaussian case, it is implicit in the definition o
 function (`p = 0` and `q = 1`).
 To recover the usual hypergeometric function, simply multiply by `∏ i, Gamma (b i)`.
 
-## Definitions
+## Main definitions
+
 For the general case we have
+
 * `Complex.regularizedHGFunCoeff`: the coefficients
 * `Complex.regularizedHGFunSeries`: the formal multilinear series
 * `Complex.regularizedHGFun`: the function
 
 For the Gaussian case (`p = 2` and `q = 1`), we define
+
 * `Complex.regularizedGaussHGFunSeries`: the formal multilinear series
 * `Complex.regularizedGaussHGFun`: the function
 
-## Results
+## Main statements
 
 Convergence:
+
 * `radius_regularizedHGFunSeries_eq_top_of_finite`: in the case that the series reduces to a
   polynomial, the radius of convergence is infinite.
 * `radius_regularizedHGFunSeries_eq_top`: if `p < q + 1`, then the series has infinite convergence
@@ -49,15 +53,15 @@ Convergence:
   `1`.
 * `Complex.radius_regularizedGaussHGFunSeries_eq_one`: the Gaussian hypergeometric series has
   convergence radius `1`.
-
 -/
 
 @[expose] public noncomputable section
 
 namespace Complex
 
-open scoped Nat Real
-open Topology Filter
+open Filter
+
+open scoped Nat Real Topology
 
 variable {p q : ℕ}
 
@@ -67,41 +71,33 @@ variable {a : Multiset ℂ} {b : Multiset ℂ} {n m : ℕ} {j k : ℂ}
 def regularizedHGFunCoeff (a : Multiset ℂ) (b : Multiset ℂ) (n : ℕ) : ℂ :=
   (a.map (ascPochhammer ℂ n).eval).prod / (n ! * (b.map (Gamma <| · + n)).prod)
 
+local notation "C" => regularizedHGFunCoeff
+
 attribute [grind .] Nat.factorial_ne_zero
 
-/--
-@isnad1 id=iff.0h3v.s6.1b1ef3ac44c1 from=seed src=0 shape=1d9ab80c vocab=ebefdbf6
--/
 @[grind =]
 theorem regularizedHGFunCoeff_eq_zero_iff :
-    regularizedHGFunCoeff a b n = 0 ↔
-    (∃ j ∈ a, ∃ k < n, j = -k) ∨ ∃ j ∈ b, ∃ (m : ℕ), j + n = -m := by
+    C a b n = 0 ↔ (∃ j ∈ a, ∃ k < n, j = -k) ∨ ∃ j ∈ b, ∃ (m : ℕ), j + n = -m := by
   unfold regularizedHGFunCoeff
   simp
   grind
 
 variable (a b n m) in
-/--
-@isnad1 id=eq.0h5v.s5.ff8d20bfb0c7 from=seed src=0 shape=b57bd745 vocab=4cd753cd
--/
 theorem regularizedHGFunCoeff_eq_zero_right (hb : -(n : ℂ) - m ∈ b := by grind) :
-    regularizedHGFunCoeff a b n = 0 := by grind
+    C a b n = 0 := by grind
 
 variable (a b n m) in
-/--
-@isnad1 id=eq.0h6v.s5.1705de4e0013 from=seed src=0 shape=4a0e8001 vocab=097c2eb5
--/
 theorem regularizedHGFunCoeff_eq_zero_left (ha : -(m : ℂ) ∈ a := by grind)
     (hm : m < n := by grind) :
-  regularizedHGFunCoeff a b n = 0 := by grind
+  C a b n = 0 := by grind
 
-/-- Recursion formula for the coefficients of the hypergeometric series.
+/--
+Recursion formula for the coefficients of the hypergeometric series.
 
 This is mainly used to calculate the convergence radius.
-@isnad1 id=eq.1h3v.s7.d8538c51fcdb from=seed src=0 shape=4e88bdac vocab=d6f81200
 -/
 theorem regularizedHGFunCoeff_add_one (hb : ∀ k ∈ b, k ≠ -n) :
-    regularizedHGFunCoeff a b (n + 1) = regularizedHGFunCoeff a b n *
+    C a b (n + 1) = C a b n *
       ((a.map (· + (n : ℂ))).prod / ((b.map (· + (n : ℂ))).prod  * (n + 1))) := calc
   _ = (a.map fun i ↦ ((ascPochhammer ℂ n).eval i) * (i + n)).prod /
       (n ! * (n + 1) * (b.map fun j ↦ Gamma (j + n) * (j + n)).prod) := by
@@ -119,13 +115,13 @@ theorem regularizedHGFunCoeff_add_one (hb : ∀ k ∈ b, k ≠ -n) :
     simp_rw [div_mul_div_comm, Multiset.prod_map_mul]
     ring
 
-/-- Recursion formula for the coefficients of the hypergeometric series.
+/--
+Recursion formula for the coefficients of the hypergeometric series.
 
 This is mainly used to calculate the convergence radius.
-@isnad1 id=eq.1h3v.s7.7911aa70bd6c from=seed src=0 shape=c9914b58 vocab=b86336c6
 -/
-theorem regularizedHGFunCoeff_add_one_div_self (h : regularizedHGFunCoeff a b n ≠ 0) :
-    regularizedHGFunCoeff a b (n + 1) / regularizedHGFunCoeff a b n =
+theorem regularizedHGFunCoeff_add_one_div_self (h : C a b n ≠ 0) :
+    C a b (n + 1) / C a b n =
       (a.map (· + (n : ℂ))).prod / ((b.map (· + (n : ℂ))).prod * (n + 1)) := by
   by_cases! hb : ∀ k ∈ b, k ≠ -n
   · rw [regularizedHGFunCoeff_add_one hb]
@@ -134,6 +130,48 @@ theorem regularizedHGFunCoeff_add_one_div_self (h : regularizedHGFunCoeff a b n 
     have h₁ : (b.map (· + (n : ℂ))).prod = 0 := by
       grind [Multiset.prod_eq_zero, Multiset.mem_map]
     simp [regularizedHGFunCoeff_eq_zero_right a b n 0, h₁]
+
+variable (a) in
+theorem mul_regularizedHGFunCoeff_of_mem_right (n : ℕ) {u : ℂ} (h : u ∈ b) :
+    (u - 1 + n) * C a b n = C a ((u - 1) ::ₘ b.erase u) n := by
+  by_cases h0 : u - 1 + n = 0
+  · symm
+    simp [h0, regularizedHGFunCoeff_eq_zero_iff]
+  unfold regularizedHGFunCoeff
+  rw [mul_div, mul_comm, mul_div_assoc]
+  suffices (u - 1 + n) / (n ! * (Multiset.map (fun x ↦ Gamma (x + n)) b).prod) =
+      1 / (n ! * (Multiset.map (fun x ↦ Gamma (x + n)) ((u - 1) ::ₘ b.erase u)).prod) by
+    rw [this]
+    ring
+  calc
+    _ = (u - 1 + n) / (n ! * (Gamma (u - 1 + n + 1)) *
+        (Multiset.map (fun x ↦ Gamma (x + n)) (b.erase u)).prod) := by
+      grind [Multiset.prod_map_erase]
+    _ = 1 / (n ! * (Multiset.map (fun x ↦ Gamma (x + n)) ((u - 1) ::ₘ b.erase u)).prod) := by
+      grind [Multiset.map_cons, Multiset.prod_cons]
+
+theorem mul_regularizedHGFunCoeff (n : ℕ) :
+    (n + 1) * regularizedHGFunCoeff a b (n + 1) =
+      a.prod * regularizedHGFunCoeff (a.map (· + 1)) (b.map (· + 1)) n := by
+  unfold regularizedHGFunCoeff
+  simp only [Nat.cast_add, Nat.cast_one, Multiset.map_map, Function.comp_apply]
+  calc
+    _ = (a.map ((ascPochhammer ℂ (n + 1)).eval ·)).prod /
+        (n ! * (b.map fun x ↦ Gamma (x + (n + 1))).prod) := by
+      rw [Nat.factorial_succ]
+      push_cast
+      field
+    _ = a.prod * (a.map fun x ↦ (ascPochhammer ℂ n).eval (x + 1)).prod /
+        (n ! * (b.map fun x ↦ Gamma (x + (n + 1))).prod) := by
+      simp [ascPochhammer, Multiset.prod_map_mul]
+    _ = _ := by
+      grind
+
+@[simp]
+theorem regularizedHGFunCoeff_zero_neg_nat_add_one (n i : ℕ) :
+    C 0 {-(n : ℂ) + 1} (i + n) = C 0 {(n : ℂ) + 1} i := by
+  simp [regularizedHGFunCoeff, ← Gamma_nat_eq_factorial]
+  grind
 
 private theorem multiset_prod_eq_pow_mul_multiset_prod (a : Multiset ℂ) (hn : n ≠ 0) :
     (a.map (· + (n : ℂ))).prod = n ^ a.card * (a.map (· / (n : ℂ) + 1)).prod := calc
@@ -161,33 +199,30 @@ theorem multiset_prod_div_multiset_prod_mul (a : Multiset ℂ) (b : Multiset ℂ
 variable (a b) in
 /-- The regularized hypergeometric series. -/
 def regularizedHGFunSeries : FormalMultilinearSeries ℂ ℂ ℂ :=
-  .ofScalars ℂ (regularizedHGFunCoeff a b)
+  .ofScalars ℂ (C a b)
 
-/--
-@isnad1 id=eq.0h2v.s5.c7878a39fa35 from=seed src=0 shape=a5bd1d50 vocab=8c2a54b8
--/
 @[simp]
 theorem regularizedHGFunSeries_coeff :
-    (regularizedHGFunSeries a b).coeff = regularizedHGFunCoeff a b := by
+    (regularizedHGFunSeries a b).coeff = C a b := by
   unfold regularizedHGFunSeries
   ext; simp
 
-/--
-@isnad1 id=iff.0h3v.s7.19eb6a80993c from=seed src=0 shape=228bb60e vocab=6977f744
--/
 @[simp, grind =]
 theorem regularizedHGFunSeries_eq_zero :
-    regularizedHGFunSeries a b n = 0 ↔ regularizedHGFunCoeff a b n = 0 := by
+    regularizedHGFunSeries a b n = 0 ↔ C a b n = 0 := by
   apply FormalMultilinearSeries.ofScalars_eq_zero
 
 variable (a b) in
 /-- The regularized hypergeometric function. -/
 def regularizedHGFun (z : ℂ) : ℂ := (regularizedHGFunSeries a b).sum z
 
+@[simp]
+theorem regularizedHGFun_zero : regularizedHGFun a b 0 = C a b 0 := by
+  rw [regularizedHGFun, regularizedHGFunSeries, ← FormalMultilinearSeries.ofScalarsSum]
+  simp
+
 /-- If there exists `j` and `k : ℕ`, such that `a j = -k`, then the hypergeometric series is finite
-and has convergence radius `∞`.
-@isnad1 id=eq.2h4v.s6.0a97d074023b from=seed src=0 shape=f1ea64e4 vocab=9e89d3bc
--/
+and has convergence radius `∞`. -/
 theorem radius_regularizedHGFunSeries_eq_top_of_finite (ha : j ∈ a) (hj : j = -n) :
     (regularizedHGFunSeries a b).radius = ⊤ := by
   apply FormalMultilinearSeries.radius_eq_top_of_eventually_eq_zero
@@ -197,11 +232,9 @@ theorem radius_regularizedHGFunSeries_eq_top_of_finite (ha : j ∈ a) (hj : j = 
 
 variable (b) in
 /-- If for all `j` and `k : ℕ`, `a j ≠ -k`, then the coefficients of the hypergeometric series
-are eventually non-vanishing.
-@isnad1 id=eventual.1h2v.s5.56c55d93d40d from=seed src=0 shape=91961ac8 vocab=efbaf3b7
--/
+are eventually non-vanishing. -/
 theorem eventually_atTop_regularizedHGFunCoeff_ne_zero (h : ∀ j ∈ a, ∀ (k : ℕ), j ≠ -↑k) :
-    ∀ᶠ (n : ℕ) in atTop, regularizedHGFunCoeff a b n ≠ 0 := by
+    ∀ᶠ (n : ℕ) in atTop, C a b n ≠ 0 := by
   rw [Filter.eventually_atTop]
   use b.toFinset.sup (⌈-re ·⌉₊) + 1
   intro n hn h'
@@ -236,9 +269,7 @@ private theorem tendsto_multiset_prod_div_multiset_prod_mul :
   apply this.congr
   simp
 
-/-- If `a.card ≤ b.card`, then the hypergeometric series has infinite convergence radius.
-@isnad1 id=eq.1h2v.s5.d4dd287a35b1 from=seed src=0 shape=af22f3f1 vocab=9c099913
--/
+/-- If `a.card ≤ b.card`, then the hypergeometric series has infinite convergence radius. -/
 @[grind =]
 theorem radius_regularizedHGFunSeries_eq_top (h : a.card ≤ b.card) :
     (regularizedHGFunSeries a b).radius = ⊤ := by
@@ -264,10 +295,34 @@ theorem radius_regularizedHGFunSeries_eq_top (h : a.card ≤ b.card) :
     rw [← Complex.norm_div, regularizedHGFunCoeff_add_one_div_self hn₁,
       multiset_prod_div_multiset_prod_mul a b hn₂, mul_div]
 
+@[simp]
+theorem radius_regularizedHGFunSeries_zero_eq_top : (regularizedHGFunSeries 0 b).radius = ⊤ :=
+  radius_regularizedHGFunSeries_eq_top (by simp)
+
+@[fun_prop]
+theorem summable_pow_mul_regularizedHGFunCoeff_zero (z : ℂ) :
+    Summable fun n ↦ z ^ n * C 0 b n := by
+  simpa using (regularizedHGFunSeries 0 b).summable (by simp)
+
+theorem analyticOnNhd_regularizedHGFun_of_card_le (h : a.card ≤ b.card) :
+    AnalyticOnNhd ℂ (regularizedHGFun a b) .univ := by
+  convert! (regularizedHGFunSeries a b).analyticOnNhd
+  simp [radius_regularizedHGFunSeries_eq_top h]
+
+theorem analyticAt_regularizedHGFun_of_card_le (h : a.card ≤ b.card) (z : ℂ) :
+    AnalyticAt ℂ (regularizedHGFun a b) z :=
+  analyticOnNhd_regularizedHGFun_of_card_le h z (by simp)
+
+@[fun_prop]
+theorem analyticOnNhd_regularizedHGFun_zero : AnalyticOnNhd ℂ (regularizedHGFun 0 b) .univ :=
+  analyticOnNhd_regularizedHGFun_of_card_le (by simp)
+
+@[fun_prop]
+theorem analyticAt_regularizedHGFun_zero (z : ℂ) : AnalyticAt ℂ (regularizedHGFun 0 b) z :=
+  analyticAt_regularizedHGFun_of_card_le (by simp) z
+
 /-- If `a.card = b.card + 1`, then the hypergeometric series has convergence radius `1`, unless it
-is a polynomial.
-@isnad1 id=eq.2h2v.s6.3fe165ebadc4 from=seed src=0 shape=ef81a064 vocab=cb3af5e5
--/
+is a polynomial. -/
 @[grind =]
 theorem radius_regularizedHGFunSeries_eq_one (h : a.card = b.card + 1)
     (h' : ∀ j ∈ a, ∀ k : ℕ, j ≠ -k) :
@@ -285,9 +340,7 @@ theorem radius_regularizedHGFunSeries_eq_one (h : a.card = b.card + 1)
   simpa
 
 /-- If `a.card = b.card + 1`, then the hypergeometric series has convergence radius greater or equal
-to `1`.
-@isnad1 id=le.1h2v.s6.c45058991cfa from=seed src=0 shape=7110550d vocab=2fa9b0a7
--/
+to `1`. -/
 theorem radius_regularizedHGFunSeries_ge_one (h : a.card = b.card + 1) :
     1 ≤ (regularizedHGFunSeries a b).radius := by
   by_cases! h' : ∀ j ∈ a, ∀ k : ℕ, j ≠ -k
@@ -296,20 +349,109 @@ theorem radius_regularizedHGFunSeries_ge_one (h : a.card = b.card + 1) :
     rw [radius_regularizedHGFunSeries_eq_top_of_finite hj h']
     simp
 
+private theorem mul_regularizedHGFunCoeff_zero_singleton_add_regularizedHGFunCoeff (u : ℂ) (n : ℕ) :
+    u * C 0 {u + 1} (n + 1) + C 0 {u + 2} n = C 0 {u} (n + 1) := by
+  suffices u * ((Gamma (u + 1 + (n + 1)))⁻¹ * ((↑ n !)⁻¹ * (n + 1 : ℂ)⁻¹)) +
+      (Gamma (u + 2 + n))⁻¹ * (↑ n !)⁻¹ = (Gamma (u + (n + 1)))⁻¹ * ((↑ n !)⁻¹ * (n + 1 : ℂ)⁻¹) by
+    simpa [regularizedHGFunCoeff, Nat.factorial_succ]
+  calc
+    _ = (Gamma (u + (n + 1) + 1))⁻¹ * (↑ n !)⁻¹ * (u * (n + 1 : ℂ)⁻¹ + 1) := by
+      grind
+    _ = (Gamma (u + (n + 1)))⁻¹ * ((↑ n !)⁻¹ * (n + 1 : ℂ)⁻¹) := by
+      by_cases h : u + (n + 1) = 0
+      · suffices u * (n + 1 : ℂ)⁻¹ + 1 = 0 by simp [h, this]
+        rw [eq_neg_iff_add_eq_zero.mpr h, neg_mul, mul_inv_cancel₀ (by norm_cast), neg_add_cancel]
+      · rw [Gamma_add_one _ h, mul_inv]
+        field
+
+theorem regularizedHGFun_zero_singleton_eq_mul_add_mul (u : ℂ) (z : ℂ) :
+    regularizedHGFun 0 {u} z =
+      u * regularizedHGFun 0 {u + 1} z + z * regularizedHGFun 0 {u + 2} z := by
+  have hsummable₁: Summable fun n ↦ z ^ n * C 0 {u + 1} n := by fun_prop
+  have hsummable₂ : Summable fun n ↦ u * (z ^ (n + 1) * C 0 {u + 1} (n + 1)) :=
+    (hsummable₁.comp_injective (add_left_injective 1)).mul_left u
+  have hsummable₃ : Summable fun n ↦ z * (z ^ n * C 0 {u + 2} n) := by fun_prop
+  have hsummable₄: Summable fun n ↦ z ^ n * C 0 {u} n := by fun_prop
+  symm
+  suffices u * ∑' n, z ^ n * C 0 {u + 1} n + z * ∑' n, z ^ n * C 0 {u + 2} n =
+      ∑' n, z ^ n * C 0 {u} n by
+    simpa [regularizedHGFun, FormalMultilinearSeries.sum]
+  calc
+    _ = u * C 0 {u + 1} 0 + (∑' n, u * (z ^ (n + 1) * C 0 {u + 1} (n + 1)) +
+        ∑' n, z * (z ^ n * C 0 {u + 2} n)) := by
+      rw [hsummable₁.tsum_eq_zero_add]
+      simp [tsum_mul_left]
+      ring
+    _ = u * C 0 {u + 1} 0 + ∑' n, (u * (z ^ (n + 1) * C 0 {u + 1} (n + 1)) +
+        z * (z ^ n * C 0 {u + 2} n)) := by
+      rw [Summable.tsum_add hsummable₂ hsummable₃]
+    _ = u * C 0 {u + 1} 0 + ∑' n, z ^ (n + 1) * (u * C 0 {u + 1} (n + 1) + C 0 {u + 2} n) :=
+      congr(_ + ∑' n, $(by ring))
+    _ = u * C 0 {u + 1} 0 + ∑' n, z ^ (n + 1) * C 0 {u} (n + 1) :=
+      congr(_ + ∑' n, _ * $(mul_regularizedHGFunCoeff_zero_singleton_add_regularizedHGFunCoeff u n))
+    _ = ∑' n, z ^ n * C 0 {u} n := by
+      conv_rhs => rw [hsummable₄.tsum_eq_zero_add]
+      simpa using mul_regularizedHGFunCoeff_of_mem_right 0 0 (Multiset.mem_singleton_self (u + 1))
+
+theorem analyticOnNhd_regularizedHGFun_of_card_eq_add_one (h : a.card = b.card + 1) :
+    AnalyticOnNhd ℂ (regularizedHGFun a b) (Metric.eball 0 1) := by
+  apply (regularizedHGFunSeries a b).analyticOnNhd.mono
+  exact Metric.eball_subset_eball (radius_regularizedHGFunSeries_ge_one h)
+
+theorem analyticAt_regularizedHGFun_of_card_eq_add_one (h : a.card = b.card + 1) {z : ℂ}
+    (hz : ‖z‖ < 1) :
+    AnalyticAt ℂ (regularizedHGFun a b) z := by
+  apply analyticOnNhd_regularizedHGFun_of_card_eq_add_one h
+  rwa [Metric.mem_eball, edist_zero_right, ← ofReal_norm, ENNReal.ofReal_lt_one]
+
+theorem regularizedHGFun_zero_singleton_neg_nat_add_one (n : ℕ) (z : ℂ) :
+    regularizedHGFun 0 {-(n : ℂ) + 1} z = z ^ n * regularizedHGFun 0 {(n : ℂ) + 1} z :=
+  calc
+    _ = ∑ i ∈ Finset.range n, z ^ i * C 0 {-(n : ℂ) + 1} i +
+        ∑' i, z ^ (i + n) * C 0 {-(n : ℂ) + 1} (i + n) := by
+      rw [regularizedHGFun, FormalMultilinearSeries.sum,
+        ← ((regularizedHGFunSeries 0 {-(n : ℂ) + 1}).summable (by simp)).sum_add_tsum_nat_add n]
+      simp
+    _ = 0 + ∑' i, z ^ (i + n) * C 0 {-(n : ℂ) + 1} (i + n) := by
+      congrm $(Finset.sum_eq_zero fun i hi ↦ mul_eq_zero_of_right _ ?_) + _
+      refine regularizedHGFunCoeff_eq_zero_right _ _ _ (n - i - 1) ?_
+      rw [Multiset.mem_singleton]
+      norm_cast
+      grind
+    _ = z ^ n * ∑' i, z ^ i * C 0 {-(n : ℂ) + 1} (i + n) := by
+      simp_rw [zero_add, ← tsum_mul_left]
+      congr with i
+      ring
+    _ = _ := by
+      simp [regularizedHGFun, FormalMultilinearSeries.sum]
+
+section Derivative
+
+theorem hasDerivAt_regularizedHGFun {z : ℂ} (hz : ‖z‖ₑ < (regularizedHGFunSeries a b).radius) :
+    HasDerivAt (regularizedHGFun a b)
+      (a.prod * regularizedHGFun (a.map (· + 1)) (b.map (· + 1)) z) z := by
+  refine ((regularizedHGFunSeries a b).hasDerivAt_sum hz).congr_deriv ?_
+  suffices ∑' n, z ^ n * ((n + 1) * C a b (n + 1)) =
+      a.prod * ∑' n, z ^ n * C (a.map (· + 1)) (b.map (· + 1)) n by
+    simpa [regularizedHGFun, FormalMultilinearSeries.sum]
+  grind [tsum_mul_left, mul_regularizedHGFunCoeff]
+
+theorem deriv_regularizedHGFun {z : ℂ} (hz : ‖z‖ₑ < (regularizedHGFunSeries a b).radius) :
+    deriv (regularizedHGFun a b) z = a.prod * regularizedHGFun (a.map (· + 1)) (b.map (· + 1)) z :=
+  (hasDerivAt_regularizedHGFun hz).deriv
+
+end Derivative
+
 section ZeroZero
 
-/-- The regularized hypergeometric series with `a = b = 0` is exponential series.
-@isnad1 id=eq.0h0v.s6.241a9008bd86 from=seed src=0 shape=aef21b83 vocab=4434f295
--/
+/-- The regularized hypergeometric series with `a = b = 0` is exponential series. -/
 @[simp, grind =]
 theorem regularizedHGFunSeries_zero_zero :
     regularizedHGFunSeries 0 0 = NormedSpace.expSeries ℂ ℂ := by
   ext n
   simp [regularizedHGFunCoeff, NormedSpace.expSeries]
 
-/-- The regularized hypergeometric function `₀F₀` is the complex exponential.
-@isnad1 id=eq.0h0v.s4.079f9cceb937 from=seed src=0 shape=dcf4fcb8 vocab=533999dd
--/
+/-- The regularized hypergeometric function `₀F₀` is the complex exponential. -/
 @[simp, grind =]
 theorem regularizedHGFun_zero_zero : regularizedHGFun 0 0 = exp := by
   rw [exp_eq_exp_ℂ, NormedSpace.exp_eq_expSeries_sum (𝕂 := ℂ)]
@@ -331,34 +473,22 @@ def regularizedGaussHGFun (a b c z : ℂ) : ℂ :=
 variable {a b c z : ℂ}
 
 variable (a b c) in
-/--
-@isnad1 id=eq.0h3v.s5.5aa18c9a3823 from=seed src=0 shape=7dd6aa5b vocab=7dc3ad2e
--/
 theorem regularizedGaussHGFunSeries_symm :
     regularizedGaussHGFunSeries a b c = regularizedGaussHGFunSeries b a c := by
   unfold regularizedGaussHGFunSeries
   rw [Multiset.pair_comm]
 
 variable (a b c) in
-/--
-@isnad1 id=eq.0h3v.s4.91249fc3db7b from=seed src=0 shape=122dd2f7 vocab=b302504f
--/
 theorem regularizedGaussHGFun_symm :
     regularizedGaussHGFun a b c = regularizedGaussHGFun b a c := by
   unfold regularizedGaussHGFun
   rw [regularizedGaussHGFunSeries_symm]
 
-/--
-@isnad1 id=eq.0h4v.s6.f7f6609ef7e2 from=seed src=0 shape=3dffcd2a vocab=01ac88c7
--/
 theorem coeff_regularizedGaussHGFunSeries :
     (a.regularizedGaussHGFunSeries b c).coeff n =
     ((ascPochhammer ℂ n).eval a * (ascPochhammer ℂ n).eval b) / (n ! * Gamma (c + n)) := by
   simp [regularizedGaussHGFunSeries, regularizedHGFunCoeff]
 
-/--
-@isnad1 id=eq.1h4v.s6.4d39b3c8feaa from=seed src=0 shape=a2104ad2 vocab=81279c1d
--/
 theorem Gamma_inv_mul_ordinaryHypergeometricSeries_eq (hc : ∀ k : ℕ, c ≠ -k) {n : ℕ} :
     (Gamma c)⁻¹ * (ordinaryHypergeometricSeries ℂ a b c).coeff n =
       (a.regularizedGaussHGFunSeries b c).coeff n := by
@@ -367,9 +497,6 @@ theorem Gamma_inv_mul_ordinaryHypergeometricSeries_eq (hc : ∀ k : ℕ, c ≠ -
     ← Gamma_add_nat_div_Gamma_eq c hc]
   grind
 
-/--
-@isnad1 id=eq.1h4v.s6.712a822cdfbd from=seed src=0 shape=aeaacb8b vocab=f12abeac
--/
 theorem ordinaryHypergeometric_div_Gamma_eq (hc : ∀ k : ℕ, c ≠ -k) :
     ordinaryHypergeometric a b c z / Gamma c = regularizedGaussHGFun a b c z := by
   rw [regularizedGaussHGFun, ordinaryHypergeometric, div_eq_inv_mul, ← smul_eq_mul,
@@ -379,36 +506,24 @@ theorem ordinaryHypergeometric_div_Gamma_eq (hc : ∀ k : ℕ, c ≠ -k) :
   simp [Gamma_inv_mul_ordinaryHypergeometricSeries_eq hc]
 
 variable (b c) in
-/--
-@isnad1 id=eq.0h3v.s5.26cdf200e641 from=seed src=0 shape=fe5930b8 vocab=e1280438
--/
 @[simp]
 theorem radius_regularizedGaussHGFunSeries_eq_top_of_left (k : ℕ) :
     (regularizedGaussHGFunSeries (-k) b c).radius = ⊤ :=
   radius_regularizedHGFunSeries_eq_top_of_finite (j := -(k : ℂ)) (by simp) rfl
 
 variable (a c) in
-/--
-@isnad1 id=eq.0h3v.s5.3068d7fb36dc from=seed src=0 shape=5fbee90c vocab=e1280438
--/
 @[simp]
 theorem radius_regularizedGaussHGFunSeries_eq_top_of_right (k : ℕ) :
     (regularizedGaussHGFunSeries a (-k) c).radius = ⊤ :=
   radius_regularizedHGFunSeries_eq_top_of_finite (j := -(k : ℂ)) (by simp) rfl
 
 variable (c) in
-/--
-@isnad1 id=eq.1h3v.s6.7d7ea62b3b2e from=seed src=0 shape=7d935be7 vocab=8fc11e10
--/
 @[grind =]
 theorem radius_regularizedGaussHGFunSeries_eq_one (h : ∀ k : ℕ, a ≠ -k ∧ b ≠ -k) :
     (regularizedGaussHGFunSeries a b c).radius = 1 :=
   radius_regularizedHGFunSeries_eq_one rfl (by simp; grind)
 
 variable (a b c) in
-/--
-@isnad1 id=le.0h3v.s5.afec4690022d from=seed src=0 shape=63030f24 vocab=5b6863ff
--/
 theorem radius_regularizedGaussHGFunSeries_ge_one :
     1 ≤ (regularizedGaussHGFunSeries a b c).radius :=
   radius_regularizedHGFunSeries_ge_one rfl

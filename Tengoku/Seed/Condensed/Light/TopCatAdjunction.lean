@@ -2,15 +2,15 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Condensed.Light.TopComparison
-public import Tengoku.Seed.Topology.Category.Sequential
 public import Tengoku.Seed.Topology.Category.LightProfinite.Sequence
-/-!
+public import Tengoku.Seed.Topology.Category.Sequential
 
+/-!
 # The adjunction between light condensed sets and topological spaces
 
 This file defines the functor `lightCondSetToTopCat : LightCondSet.{u} ⥤ TopCat.{u}` which is
@@ -25,7 +25,7 @@ The counit is an isomorphism for sequential spaces, and we conclude that the fun
 
 universe u
 
-open LightCondensed LightCondSet CategoryTheory LightProfinite
+open LightCondensed CategoryTheory LightProfinite
 
 namespace LightCondSet
 
@@ -35,7 +35,7 @@ set_option backward.privateInPublic true in
 /-- Auxiliary definition to define the topology on `X(*)` for a light condensed set `X`. -/
 private def coinducingCoprod :
     (Σ (i : (S : LightProfinite.{u}) × X.obj.obj ⟨S⟩), i.fst) →
-      X.obj.obj ⟨LightProfinite.of PUnit⟩ :=
+      X.obj.obj ⟨↧PUnit⟩ :=
   fun ⟨⟨_, i⟩, s⟩ ↦ X.obj.map ((of PUnit.{u + 1}).const s).op i
 
 set_option backward.privateInPublic true in
@@ -44,11 +44,11 @@ set_option backward.privateInPublic.warn false in
 all the maps from light profinite sets `S` to `X(*)`, corresponding to elements of `X(S)`.
 In other words, the topology coinduced by the map `LightCondSet.coinducingCoprod` above. -/
 local instance underlyingTopologicalSpace :
-    TopologicalSpace (X.obj.obj ⟨LightProfinite.of PUnit⟩) :=
+    TopologicalSpace (X.obj.obj ⟨↧PUnit⟩) :=
   TopologicalSpace.coinduced (coinducingCoprod X) inferInstance
 
 /-- The object part of the functor `LightCondSet ⥤ TopCat` -/
-abbrev toTopCat : TopCat.{u} := TopCat.of (X.obj.obj ⟨LightProfinite.of PUnit⟩)
+abbrev toTopCat : TopCat.{u} := ↧(X.obj.obj ⟨↧PUnit⟩)
 
 set_option backward.privateInPublic true in
 set_option backward.privateInPublic.warn false in
@@ -65,7 +65,7 @@ variable {X} {Y : LightCondSet} (f : X ⟶ Y)
 @[simps!]
 def toTopCatMap : X.toTopCat ⟶ Y.toTopCat :=
   TopCat.ofHom
-  { toFun := f.hom.app ⟨LightProfinite.of PUnit⟩
+  { toFun := f.hom.app ⟨↧PUnit⟩
     continuous_toFun := by
       rw [continuous_coinduced_dom]
       apply continuous_sigma
@@ -86,7 +86,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- The counit of the adjunction `lightCondSetToTopCat ⊣ topCatToLightCondSet` -/
 noncomputable def topCatAdjunctionCounit (X : TopCat.{u}) : X.toLightCondSet.toTopCat ⟶ X :=
   TopCat.ofHom
-  { toFun x := x.1 PUnit.unit
+  { toFun x := x.toFun PUnit.unit
     continuous_toFun := by
       rw [continuous_coinduced_dom]
       continuity }
@@ -148,7 +148,7 @@ instance (X : LightCondSet.{u}) : SequentialSpace (lightCondSetToTopCat.obj X) :
 
 /-- The functor from light condensed sets to topological spaces lands in sequential spaces. -/
 def lightCondSetToSequential : LightCondSet.{u} ⥤ Sequential.{u} where
-  obj X := Sequential.of (lightCondSetToTopCat.obj X)
+  obj X := ↧(lightCondSetToTopCat.obj X)
   map f := InducedCategory.homMk (toTopCatMap f)
 
 /--
@@ -168,6 +168,7 @@ noncomputable def sequentialAdjunction :
     (Functor.FullyFaithful.id _) fullyFaithfulSequentialToTop
     (Iso.refl _) (Iso.refl _)
 
+set_option fun_prop.projDefaultTransparency true in
 /--
 The counit of the adjunction `lightCondSetToSequential ⊣ sequentialToLightCondSet`
 is a homeomorphism.

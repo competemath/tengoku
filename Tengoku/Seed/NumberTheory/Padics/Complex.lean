@@ -2,7 +2,7 @@
 Copyright (c) 2025 María Inés de Frutos-Fernández. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,6 +20,7 @@ an algebraic closure of `ℚ_[p]`. We endow `ℂ_[p]` with both a normed field a
 structure, induced by the unique extension of the `p`-adic norm to `ℂ_[p]`.
 
 ## Main Definitions
+
 * `PadicAlgCl p` : the algebraic closure of `ℚ_[p]`.
 * `PadicComplex p` : the type of `p`-adic complex numbers, denoted by `ℂ_[p]`.
 * `PadicComplexInt p` : the ring of integers of `ℂ_[p]`.
@@ -111,7 +112,7 @@ instance : RankOne (PadicAlgCl.valued p).v where
   strictMono' := embedding_strictMono
   exists_val_nontrivial := by
     use p
-    have hp : Nat.Prime p := hp.1
+    have hp : Nat.Prime p := hp.out
     simp only [valuation_p, one_div, ne_eq, inv_eq_zero, Nat.cast_eq_zero, inv_eq_one,
       Nat.cast_eq_one]
     exact ⟨hp.ne_zero, hp.ne_one⟩
@@ -151,7 +152,7 @@ theorem valuation_extends (x : PadicAlgCl p) : Valued.v (x : ℂ_[p]) = Valued.v
 
 theorem coe_eq (x : PadicAlgCl p) : (x : ℂ_[p]) = algebraMap (PadicAlgCl p) ℂ_[p] x := rfl
 
-@[simp] theorem coe_zero : ((0 : PadicAlgCl p) : ℂ_[p]) = 0 := rfl
+theorem coe_zero : ((0 : PadicAlgCl p) : ℂ_[p]) = 0 := rfl
 
 instance : IsScalarTower ℚ_[p] (PadicAlgCl p) ℂ_[p] := IsScalarTower.of_algebraMap_eq (congrFun rfl)
 
@@ -173,7 +174,7 @@ instance : RankOne (PadicComplex.valued p).v where
   strictMono' := embedding_strictMono
   exists_val_nontrivial := by
     use p
-    have hp : Nat.Prime p := hp.1
+    have hp : Nat.Prime p := hp.out
     simp only [valuation_p, one_div, ne_eq, inv_eq_zero, Nat.cast_eq_zero, inv_eq_one,
       Nat.cast_eq_one]
     exact ⟨hp.ne_zero, hp.ne_one⟩
@@ -221,14 +222,18 @@ theorem norm_eq_norm (x : ℂ_[p]) : ‖x‖ = Valued.v.norm x := by
   exact norm_eq_norm' p
 
 /-- The `ℝ≥0`-valued norm on `ℂ_[p]` extends that on `PadicAlgCl p`. -/
-theorem nnnorm_extends (x : PadicAlgCl p) : ‖(x : ℂ_[p])‖₊ = ‖x‖₊ := by
+theorem nnNorm_extends (x : PadicAlgCl p) : ‖(x : ℂ_[p])‖₊ = ‖x‖₊ := by
   ext
   exact norm_extends p x
 
+@[deprecated (since := "2026-10-31")] alias nnnorm_extends := nnNorm_extends
+
 /-- The `ℝ≥0`-valued norm on `ℂ_[p]` extends the norm on `ℚ_[p]`. -/
-theorem nnnorm_extends' (x : ℚ_[p]) : ‖(x : ℂ_[p])‖₊ = ‖x‖₊ := by
+theorem nnNorm_extends' (x : ℚ_[p]) : ‖(x : ℂ_[p])‖₊ = ‖x‖₊ := by
   ext
   simp
+
+@[deprecated (since := "2026-10-31")] alias nnnorm_extends' := nnNorm_extends'
 
 /-- The norm on `ℂ_[p]` is nontrivial. -/
 instance nontriviallyNormedField : NontriviallyNormedField ℂ_[p] where

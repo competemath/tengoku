@@ -2,13 +2,13 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Scalar
-public import Tengoku.Seed.Data.Finite.Prod
 public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Basic
+public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Scalar
+public import Tengoku.Seed.Basic.Finite.Prod
 
 /-! # Finiteness lemmas for pointwise operations on sets -/
 
@@ -92,14 +92,15 @@ theorem Infinite.of_smul_set : (a • s).Infinite → s.Infinite :=
 
 end HasSMulSet
 
-section Vsub
+section SDiv
 
-variable [VSub α β] {s t : Set β}
+variable [SDiv α β] {s t : Set β}
 
-theorem Finite.vsub (hs : s.Finite) (ht : t.Finite) : Set.Finite (s -ᵥ t) :=
+@[to_additive]
+theorem Finite.sdiv (hs : s.Finite) (ht : t.Finite) : Set.Finite (s /ₛ t) :=
   hs.image2 _ ht
 
-end Vsub
+end SDiv
 
 section Cancel
 
@@ -183,7 +184,7 @@ theorem card_pow_eq_card_pow_card_univ [∀ k : ℕ, DecidablePred (· ∈ S ^ k
       apply fintypeMul
     refine Set.eq_of_subset_of_card_le ?_ (le_trans (ge_of_eq h) ?_)
     · exact mul_subset_mul Set.Subset.rfl (Set.singleton_subset_iff.mpr ha)
-    · convert! key a (S ^ n) (S ^ n * { a }) fun b hb ↦ Set.mul_mem_mul hb (Set.mem_singleton a)
+    · convert key a (S ^ n) (S ^ n * { a }) fun b hb ↦ Set.mul_mem_mul hb (Set.mem_singleton a)
   rw [pow_succ', ← h₂, ← mul_assoc, ← pow_succ', h₂, mul_singleton, forall_mem_image]
   intro x hx
   rwa [mul_inv_cancel_right]

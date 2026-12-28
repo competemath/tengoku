@@ -2,18 +2,18 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Gabriel Ebner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Int.Cast.Defs
 public import Tengoku.Seed.Algebra.Group.Basic
+public import Tengoku.Seed.Data.Int.Cast.Defs
 public import Tengoku.Seed.Data.Nat.Basic
 
 /-!
 # Cast of integers (additional theorems)
 
-This file proves additional properties about the *canonical* homomorphism from
+This file proves additional properties about the _canonical_ homomorphism from
 the integers into an additive group with a one (`Int.cast`).
 
 There is also `Mathlib.Data.Int.Cast.Lemmas`,
@@ -25,7 +25,6 @@ By contrast, this file's only import beyond `Mathlib.Data.Int.Cast.Defs` is
 -/
 
 public section
-
 
 universe u
 
@@ -126,5 +125,13 @@ section zsmul
 variable {R : Type*}
 
 @[simp] lemma zsmul_one [AddGroupWithOne R] (n : ℤ) : n • (1 : R) = n := by cases n <;> simp
+
+lemma Int.cast_mul_eq_zsmul [AddGroupWithOne R] (n m : ℤ) :
+    (↑(n * m : ℤ) : R) = n • (m : R) := by
+  rw [← zsmul_one, ← zsmul_one, mul_zsmul]
+
+lemma Int.cast_mul_eq_zsmul' [AddGroupWithOne R] (n m : ℤ) :
+    (↑(n * m : ℤ) : R) = m • (n : R) :=
+  Int.mul_comm m n ▸ Int.cast_mul_eq_zsmul m n
 
 end zsmul

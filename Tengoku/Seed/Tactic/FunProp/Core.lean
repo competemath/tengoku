@@ -2,17 +2,17 @@
 Copyright (c) 2024 Tomáš Skřivan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tomáš Skřivan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Tengoku.Seed.Lean.Expr.Basic
 public meta import Tengoku.Seed.Tactic.FunProp.Theorems
 public meta import Tengoku.Seed.Tactic.FunProp.ToBatteries
 public meta import Tengoku.Seed.Tactic.FunProp.Types
-public meta import Tengoku.Seed.Lean.Expr.Basic
+public meta import Tengoku.Seed.Meta.Qq
 public import Tengoku.Seed.Std.Tactic.Exact
 public import Tengoku.Seed.Tactic.FunProp.Theorems
-public import Tengoku.Seed.Meta.Qq
 
 /-!
 # Tactic `fun_prop` for proving function properties like `Continuous f`, `Differentiable ℝ f`, ...
@@ -24,7 +24,6 @@ namespace Mathlib
 open Lean Meta Qq
 
 namespace Meta.FunProp
-
 
 /-- Synthesize instance of type `type` and
   1. assign it to `x` if `x` is meta variable
@@ -43,8 +42,6 @@ synthesized value{indentExpr val}\nis not definitionally equal to{indentExpr x}"
     trace[Meta.Tactic.fun_prop]
       "{← ppOrigin thmId}, failed to synthesize instance{indentExpr type}"
     return false
-
-
 
 /-- Synthesize arguments `xs` either with typeclass synthesis, with `fun_prop` or with
 discharger. -/
@@ -112,7 +109,6 @@ def synthesizeArgs (thmId : Origin) (xs : Array Expr)
 
   return true
 
-
 /-- Try to apply theorem - core function -/
 def tryTheoremCore (xs : Array Expr) (val : Expr) (type : Expr) (e : Expr)
     (thmId : Origin) (funProp : Expr → FunPropM (Option Result)) : FunPropM (Option Result) := do
@@ -129,7 +125,6 @@ def tryTheoremCore (xs : Array Expr) (val : Expr) (type : Expr) (e : Expr)
   else
     trace[Meta.Tactic.fun_prop] "failed to unify {← ppOrigin thmId}\n{type}\nwith\n{e}"
     return none
-
 
 /-- Try to apply a theorem provided some of the theorem arguments. -/
 def tryTheoremWithHint? (e : Expr) (thmOrigin : Origin)
@@ -170,15 +165,13 @@ def tryTheoremWithHint? (e : Expr) (thmOrigin : Origin)
   else
     go
 
-
 /-- Try to apply a theorem `thmOrigin` to the goal `e`. -/
 def tryTheorem? (e : Expr) (thmOrigin : Origin) (funProp : Expr → FunPropM (Option Result))
     (newMCtxDepth : Bool := false) : FunPropM (Option Result) :=
   tryTheoremWithHint? e thmOrigin #[] funProp newMCtxDepth
 
-
 /--
-Try to prove `e` using the *identity lambda theorem*.
+Try to prove `e` using the _identity lambda theorem_.
 
 For example, `e = q(Continuous fun x ↦ x)` and `funPropDecl` is `FunPropDecl` for `Continuous`.
 -/
@@ -198,7 +191,7 @@ def applyIdRule (funPropDecl : FunPropDecl) (e : Expr)
   return none
 
 /--
-Try to prove `e` using the *constant lambda theorem*.
+Try to prove `e` using the _constant lambda theorem_.
 
 For example, `e = q(Continuous fun x ↦ y)` and `funPropDecl` is `FunPropDecl` for `Continuous`.
 -/
@@ -218,7 +211,7 @@ def applyConstRule (funPropDecl : FunPropDecl) (e : Expr)
   return none
 
 /--
-Try to prove `e` using the *apply lambda theorem*.
+Try to prove `e` using the _apply lambda theorem_.
 
 For example, `e = q(Continuous fun f ↦ f x)` and `funPropDecl` is `FunPropDecl` for `Continuous`.
 -/
@@ -232,7 +225,7 @@ def applyApplyRule (funPropDecl : FunPropDecl) (e : Expr)
   return none
 
 /--
-Try to prove `e` using *composition lambda theorem*.
+Try to prove `e` using _composition lambda theorem_.
 
 For example, `e = q(Continuous fun x ↦ f (g x))` and `funPropDecl` is `FunPropDecl` for
 `Continuous`
@@ -256,7 +249,7 @@ def applyCompRule (funPropDecl : FunPropDecl) (e f g : Expr)
   return none
 
 /--
-Try to prove `e` using *pi lambda theorem*.
+Try to prove `e` using _pi lambda theorem_.
 
 For example, `e = q(Continuous fun x y ↦ f x y)` and `funPropDecl` is `FunPropDecl` for
 `Continuous`
@@ -277,14 +270,13 @@ def applyPiRule (funPropDecl : FunPropDecl) (e : Expr)
 
   return none
 
-
 /--
 Try to prove `e = q(P (fun x ↦ let y := φ x; ψ x y)`.
 
 For example,
-  - `funPropDecl` is `FunPropDecl` for `Continuous`
-  - `e = q(Continuous fun x ↦ let y := φ x; ψ x y)`
-  - `f = q(fun x ↦ let y := φ x; ψ x y)`
+  * `funPropDecl` is `FunPropDecl` for `Continuous`
+  * `e = q(Continuous fun x ↦ let y := φ x; ψ x y)`
+  * `f = q(fun x ↦ let y := φ x; ψ x y)`
 -/
 def letCase (funPropDecl : FunPropDecl) (e : Expr) (f : Expr)
     (funProp : Expr → FunPropM (Option Result)) :
@@ -326,8 +318,7 @@ def letCase (funPropDecl : FunPropDecl) (e : Expr) (f : Expr)
 
   | _ => throwError "expected expression of the form `fun x ↦ lam y := ..; ..`"
 
-
-/-- Prove function property of using *morphism theorems*. -/
+/-- Prove function property of using _morphism theorems_. -/
 def applyMorRules (funPropDecl : FunPropDecl) (e : Expr) (fData : FunctionData)
     (funProp : Expr → FunPropM (Option Result)) : FunPropM (Option Result) := do
   trace[Debug.Meta.Tactic.fun_prop] "applying morphism theorems to {← ppExpr e}"
@@ -354,7 +345,7 @@ def applyMorRules (funPropDecl : FunPropDecl) (e : Expr) (fData : FunctionData)
     trace[Debug.Meta.Tactic.fun_prop] "no theorem matched"
     return none
 
-/-- Prove function property of using *transition theorems*. -/
+/-- Prove function property of using _transition theorems_. -/
 def applyTransitionRules (e : Expr) (funProp : Expr → FunPropM (Option Result)) :
     FunPropM (Option Result) := do
   withIncreasedTransitionDepth do
@@ -374,9 +365,10 @@ def applyTransitionRules (e : Expr) (funProp : Expr → FunPropM (Option Result)
 /-- Try to remove applied argument i.e. prove `P (fun x ↦ f x y)` from `P (fun x ↦ f x)`.
 
 For example
-- `funPropDecl` is `FunPropDecl` for `Continuous`
-- `e = q(Continuous fun x ↦ foo (bar x) y)`
-- `fData` contains info on `fun x ↦ foo (bar x) y`
+
+* `funPropDecl` is `FunPropDecl` for `Continuous`
+* `e = q(Continuous fun x ↦ foo (bar x) y)`
+* `fData` contains info on `fun x ↦ foo (bar x) y`
 
 This tries to prove `Continuous fun x ↦ foo (bar x) y` from `Continuous fun x ↦ foo (bar x)`
 -/
@@ -395,7 +387,6 @@ def removeArgRule (funPropDecl : FunPropDecl) (e : Expr) (fData : FunctionData)
     else
       let .comp f g ← fData.peeloffArgDecomposition | return none
       applyCompRule funPropDecl e f g funProp
-
 
 /-- Prove function property of `fun f ↦ f x₁ ... xₙ`. -/
 def bvarAppCase (funPropDecl : FunPropDecl) (e : Expr) (fData : FunctionData)
@@ -447,7 +438,7 @@ def getLocalTheorems (funPropDecl : FunPropDecl) (funOrigin : Origin)
       let some (decl, f) ← getFunProp? b | return none
       unless decl.funPropName = funPropDecl.funPropName do return none
 
-      let .data fData ← getFunctionData? f (← unfoldNamePred)
+      let .data fData ← getFunctionData? f (← getUnfoldPred)
         | return none
       unless (fData.getFnOrigin == funOrigin) do return none
 
@@ -480,8 +471,7 @@ def getLocalTheorems (funPropDecl : FunPropDecl) (funOrigin : Origin)
 
   return thms
 
-
-/-- Try to apply *function theorems* `thms` to `e`. -/
+/-- Try to apply _function theorems_ `thms` to `e`. -/
 def tryTheorems (funPropDecl : FunPropDecl) (e : Expr) (fData : FunctionData)
     (thms : Array FunctionTheorem) (funProp : Expr → FunPropM (Option Result)) :
     FunPropM (Option Result) := do
@@ -569,7 +559,6 @@ def fvarAppCase (funPropDecl : FunPropDecl) (e : Expr) (fData : FunctionData)
 
     return none
 
-
 /-- Prove function property of `fun x ↦ f x₁ ... xₙ` where `f` is declared function. -/
 def constAppCase (funPropDecl : FunPropDecl) (e : Expr) (fData : FunctionData)
     (funProp : Expr → FunPropM (Option Result)) : FunPropM (Option Result) := do
@@ -616,9 +605,7 @@ def constAppCase (funPropDecl : FunPropDecl) (e : Expr) (fData : FunctionData)
     if let some r ← applyTransitionRules e funProp then
       return r
 
-
   return none
-
 
 /-- Cache result if it does not have any subgoals. -/
 def cacheResult (e : Expr) (r : Result) : FunPropM Result := do -- return proof?
@@ -628,7 +615,6 @@ def cacheResult (e : Expr) (r : Result) : FunPropM Result := do -- return proof?
 /-- Cache for failed goals such that `fun_prop` can fail fast next time. -/
 def cacheFailure (e : Expr) : FunPropM Unit := do -- return proof?
   modify (fun s => { s with failureCache := s.failureCache.insert e })
-
 
 mutual
   /-- Main `funProp` function. Returns proof of `e`. -/
@@ -667,7 +653,6 @@ mutual
           cacheFailure e
           return none
 
-
   /-- Main `funProp` function. Returns proof of `e`. -/
   private partial def main (e : Expr) : FunPropM (Option Result) := do
 
@@ -680,7 +665,7 @@ mutual
     if f.isLet then
       return ← funProp (← mapLetTelescope f fun _ b => pure <| e.setArg funPropDecl.funArgId b)
 
-    match ← getFunctionData? f (← unfoldNamePred) with
+    match ← getFunctionData? f (← getUnfoldPred) with
     | .letE f =>
       trace[Debug.Meta.Tactic.fun_prop] "let case on {← ppExpr f}"
       let e := e.setArg funPropDecl.funArgId f -- update e with reduced f

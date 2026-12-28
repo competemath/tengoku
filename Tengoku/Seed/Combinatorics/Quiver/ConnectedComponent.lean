@@ -2,22 +2,22 @@
 Copyright (c) 2021 David Wärn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Wärn, Matteo Cipollina
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Combinatorics.Quiver.Subquiver
-public import Tengoku.Seed.Combinatorics.Quiver.Path
 public import Tengoku.Seed.Combinatorics.Quiver.Symmetric
 
 /-!
-## Weakly and strongly connected components
+# Weakly and strongly connected components
 
 For a quiver `V`, define the type `WeaklyConnectedComponent V` as the quotient of `V` by
 the relation which identifies `a` with `b` if there is a path from `a` to `b` in `Symmetrify V`.
 (These zigzags can be seen as a proof-relevant analogue of `EqvGen`.)
 
 We define:
+
 * `Quiver.IsStronglyConnected V`: every pair of vertices is connected by a (possibly empty) path.
 * `Quiver.IsSStronglyConnected V`: every pair of vertices is connected by a path of positive length.
 * `Quiver.StronglyConnectedComponent V`: the quotient by the equivalence relation “paths in both

@@ -2,7 +2,7 @@
 Copyright (c) 2020 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,6 @@ public import Tengoku.Seed.CategoryTheory.Monoidal.End
 public import Tengoku.Seed.CategoryTheory.Monoidal.Mon
 
 /-!
-
 # The equivalence between `Monad C` and `Mon (C ⥤ C)`.
 
 A monad "is just" a monoid in the category of endofunctors.
@@ -22,11 +21,9 @@ A monad "is just" a monoid in the category of endofunctors.
 2. `monadToMon` is the functorial version of `toMon`.
 3. `ofMon` associates a monad on `C` to any monoid object in `C ⥤ C`.
 4. `monadMonEquiv` is the equivalence between `Monad C` and `Mon (C ⥤ C)`.
-
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 
@@ -89,7 +86,6 @@ def monToMonad : Mon (C ⥤ C) ⥤ Monad C where
       app_μ Z := by
         simpa [-IsMonHom.mul_hom] using congrArg (fun t ↦ t.app Z) (IsMonHom.mul_hom f.hom) }
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- Oh, monads are just monoids in the category of endofunctors (equivalence of categories). -/
 @[simps]

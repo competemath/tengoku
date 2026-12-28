@@ -2,12 +2,13 @@
 Copyright (c) 2021 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Defs
-public import Tengoku.Seed.Algebra.Regular.Basic
+
+import Tengoku.Seed.Algebra.Regular.Basic
 
 /-!
 # Product of regular elements
@@ -18,7 +19,6 @@ Move to `Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean`?
 -/
 
 public section
-
 
 variable {R : Type*} {a : R}
 

@@ -2,14 +2,15 @@
 Copyright (c) 2021 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Adjunction.Restrict
 public import Tengoku.Seed.CategoryTheory.Functor.Flat
 public import Tengoku.Seed.CategoryTheory.Sites.Continuous
-public import Tengoku.Seed.CategoryTheory.Sites.LeftExact
+
+import Tengoku.Seed.CategoryTheory.Sites.LeftExact
 
 /-!
 # Pullback of sheaves
@@ -20,17 +21,14 @@ public import Tengoku.Seed.CategoryTheory.Sites.LeftExact
   between sites (for topologies `J` on `C` and `K` on `D`) such that the functor
   `G.sheafPushforwardContinuous A J K : Sheaf K A ⥤ Sheaf J A` has a left adjoint,
   this is the pullback functor defined as a chosen left adjoint.
-
 * `CategoryTheory.Functor.sheafAdjunctionContinuous`: the adjunction
   `G.sheafPullback A J K ⊣ G.sheafPushforwardContinuous A J K` when the functor
   `G` is continuous. In case `G` is representably flat, the pullback functor
   on sheaves commutes with finite limits: this is a morphism of sites in the
   sense of SGA 4 IV 4.9.
-
 -/
 
 @[expose] public section
-
 
 universe v₁ v₂ v₃ u₁ u₂ u₃
 

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Sven Holtrop and Leonid Ryvkin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sven Holtrop, Leonid Ryvkin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,9 +19,7 @@ terms of the Chevalley-Eilenberg algebra of a Lie-Rinehart algebra.
 
 ## References
 
-* [Rinehart, G. S., Differential forms on general commutative algebras. Zbl 0113.26204
-  Trans. Am. Math. Soc. 108, 195-222 (1963).][rinehart_1963]
-
+* {cite "rinehart_1963"}[G. S. Rinehart, _Differential forms on general commutative algebras_]
 -/
 
 @[expose] public section
@@ -34,13 +32,15 @@ class LieRinehartRing (A L : Type*) [CommRing A] [LieRing L]
   leibniz_mul_right' (x : L) (a b : A) : ⁅x, a * b⁆ = a • ⁅x, b⁆ + ⁅x, a⁆ * b
   leibniz_smul_right' (x y : L) (a : A) : ⁅x, a • y⁆ = a • ⁅x, y⁆ + ⁅x, a⁆ • y
 
-/-- A Lie-Rinehart algebra with coefficients in a commutative ring `R`, is a pair consisting of a
+/--
+A Lie-Rinehart algebra with coefficients in a commutative ring `R`, is a pair consisting of a
 commutative `R`-algebra `A` and a Lie algebra `L` with coefficients in `R`, such that `A` and `L`
 are each a module over the other, satisfying compatibility conditions.
 
 As shown below, this data determines a linear map `L → Derivation R A A` satisfying a Leibniz-like
 compatibility condition. This could even be taken as a definition, however the definition here has
-the advantage of being `Prop`-valued, thus mitigating potential diamonds. -/
+the advantage of being `Prop`-valued, thus mitigating potential diamonds.
+-/
 class LieRinehartAlgebra (R A L : Type*) [CommRing A] [LieRing L]
     [Module A L] [LieRingModule L A] [LieRinehartRing A L]
     [CommRing R] [Algebra R A] [LieAlgebra R L] : Prop extends
@@ -54,21 +54,12 @@ variable {R A₁ L₁ A₂ L₂ A₃ L₃ : Type*} [CommRing R]
   [Algebra R A₃] [LieAlgebra R L₃]
   {σ₁₂ : A₁ →ₐ[R] A₂} {σ₂₃ : A₂ →ₐ[R] A₃}
 
-/--
-@isnad1 id=eq.0h5v.s7.906dfbea223c from=seed src=0 shape=dacfc48d vocab=b61f93de
--/
 @[simp] lemma LieRinehartRing.lie_smul_eq_mul [LieRinehartRing A₁ L₁] (a b : A₁) (x : L₁) :
   ⁅a • x, b⁆ = a * ⁅x, b⁆ := LieRinehartRing.lie_smul_eq_mul' a b x
 
-/--
-@isnad1 id=eq.0h5v.s7.f2ec467d9559 from=seed src=0 shape=aec3f014 vocab=060b924f
--/
 @[simp] lemma LieRinehartRing.leibniz_mul_right [LieRinehartRing A₁ L₁] (x : L₁) (a b : A₁) :
   ⁅x, a * b⁆ = a • ⁅x, b⁆ + ⁅x, a⁆ * b := LieRinehartRing.leibniz_mul_right' x a b
 
-/--
-@isnad1 id=eq.0h5v.s8.d524a26d896b from=seed src=0 shape=6848cfbe vocab=8f153b42
--/
 @[simp] lemma LieRinehartRing.leibniz_smul_right [LieRinehartRing A₁ L₁] (x y : L₁) (a : A₁) :
   ⁅x, a • y⁆ = a • ⁅x, y⁆ + ⁅x, a⁆ • y := LieRinehartRing.leibniz_smul_right' x y a
 
@@ -82,14 +73,16 @@ instance : LieRinehartAlgebra R A₁ (Derivation R A₁ A₁) where
 
 namespace LieRinehartAlgebra
 
-/-- A morphism of Lie-Rinehart algebras, from `(A₁, L₁)` to `(A₂, L₂)`, consists of a pair of maps
+/--
+A morphism of Lie-Rinehart algebras, from `(A₁, L₁)` to `(A₂, L₂)`, consists of a pair of maps
 `(σ, F)` where `σ : A₁ → A₂` is a morphism of algebras and `F` is a morphism of Lie algebras, which
 respect the module structures.
 
 Here we define the type of such morphisms with fixed `σ` (which can be regarded as functions
 `L₁ → L₂`). In the future it may be useful to define the type of such morphisms with fixed `F`
 (which can be regarded as functions `A₁ → A₂`) and the type of all such morphisms (which can be
-regarded as functions `A₁ × L₁ → A₂ × L₂`). -/
+regarded as functions `A₁ × L₁ → A₂ × L₂`).
+-/
 structure Hom (σ : A₁ →ₐ[R] A₂) (L₁ L₂ : Type*)
     [LieRing L₁] [Module A₁ L₁] [LieRingModule L₁ A₁] [LieAlgebra R L₁]
     [LieRing L₂] [Module A₂ L₂] [LieRingModule L₂ A₂] [LieAlgebra R L₂]
@@ -105,17 +98,13 @@ namespace Hom
 instance : CoeFun (L₁ →ₗ⁅σ₁₂⁆ L₂) (fun _ => L₁ → L₂) := ⟨fun f => f.toLieHom⟩
 
 /-- This is `LieRinehartAlgebra.Hom.map_smul_apply'` restated using the coercion to function rather
-than `LieRinehartAlgebra.Hom.toLieHom`.
-@isnad1 id=eq.0h9v.s8.89ea5c1d75e3 from=seed src=0 shape=40706c31 vocab=7c4b3f44
--/
+than `LieRinehartAlgebra.Hom.toLieHom`. -/
 lemma map_smul_apply (f : L₁ →ₗ⁅σ₁₂⁆ L₂) (a : A₁) (x : L₁) :
     f (a • x) = σ₁₂ a • f x :=
   f.map_smul_apply' a x
 
 /-- This is `LieRinehartAlgebra.Hom.apply_lie'` restated using the coercion to function rather
-than `LieRinehartAlgebra.Hom.toLieHom`.
-@isnad1 id=eq.0h9v.s8.d5f81f85cec8 from=seed src=0 shape=9eeb83d0 vocab=5f827a8a
--/
+than `LieRinehartAlgebra.Hom.toLieHom`. -/
 lemma apply_lie (f : L₁ →ₗ⁅σ₁₂⁆ L₂) (a : A₁) (x : L₁) :
     σ₁₂ ⁅x, a⁆ = ⁅f x, σ₁₂ a⁆ :=
   f.apply_lie' a x
@@ -126,9 +115,6 @@ def toLinearMap' (f : L₁ →ₗ⁅σ₁₂⁆ L₂) : L₁ →ₛₗ[σ₁₂.
   map_add' := f.map_add'
   map_smul' := f.map_smul_apply
 
-/--
-@isnad1 id=eq.0h8v.s8.75858c44f02c from=seed src=0 shape=2e0d96eb vocab=305f74b7
--/
 @[simp] lemma toLinearMap'_apply (f : L₁ →ₗ⁅σ₁₂⁆ L₂) (x : L₁) : f.toLinearMap' x = f x := rfl
 
 /-- The composition of Lie-Rinehart algebra morphisms is again a morphism. -/
@@ -139,7 +125,7 @@ protected def comp (f : L₁ →ₗ⁅σ₁₂⁆ L₂) (g : L₂ →ₗ⁅σ₂
 
 /-- The identity morphism of a Lie-Rinehart algebra over the identity algebra homomorphism of the
 underlying algebra. -/
-protected def id : L₁ →ₗ⁅AlgHom.id R A₁⁆ L₁ where
+protected def id : L₁ →ₗ⁅.id R A₁⁆ L₁ where
   __ := LieHom.id
   map_smul_apply' _ _ := by simp
   apply_lie' _ _ := by simp
@@ -151,7 +137,7 @@ variable [LieRinehartRing A₁ L₁] [LieRinehartAlgebra R A₁ L₁]
 variable (R A₁ L₁) in
 /-- The anchor of a given Lie-Rinehart algebra `L` over `A` interpreted as a Lie-Rinehart morphism
 to the module of derivations of `A`. -/
-def anchor : L₁ →ₗ⁅AlgHom.id R A₁⁆ Derivation R A₁ A₁ where
+def anchor : L₁ →ₗ⁅.id R A₁⁆ Derivation R A₁ A₁ where
   toFun x := .mk' (LieModule.toEnd R L₁ A₁ x) fun a b ↦ by
     simp [mul_comm b]
   map_add' _ _ := by ext; simp
@@ -160,14 +146,8 @@ def anchor : L₁ →ₗ⁅AlgHom.id R A₁⁆ Derivation R A₁ A₁ where
   map_smul_apply' _ _ := by ext; simp
   apply_lie' _ _ := by simp
 
-/--
-@isnad1 id=eq.0h2v.s8.71b263190cc8 from=seed src=0 shape=f31772f0 vocab=42fd963d
--/
 @[simp] lemma anchor_derivation : anchor R A₁ (Derivation R A₁ A₁) = Hom.id := rfl
 
-/--
-@isnad1 id=eq.0h5v.s8.f8e0dd7d3f56 from=seed src=0 shape=6ceb1c68 vocab=8a411624
--/
 @[simp] lemma anchor_apply (l : L₁) (a : A₁) :
   (LieRinehartAlgebra.anchor R A₁ L₁ l) a = ⁅l, a⁆ := rfl
 

@@ -2,14 +2,14 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.EpiMono
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.Retract
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Limits
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.TransfiniteComposition
+
+import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.EpiMono
 
 /-!
 # Stability properties of morphism properties on functor categories
@@ -20,7 +20,6 @@ stability properties of `W.functorCategory J : MorphismProperty (J ⥤ C)`.
 Under suitable assumptions, we also show that if monomorphisms
 in `C` are stable under transfinite compositions (or coproducts),
 then the same holds in the category `J ⥤ C`.
-
 -/
 
 public section

@@ -2,13 +2,14 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Joël Riou, Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Constructions.ZeroObjects
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.BinaryBiproducts
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+
+import Tengoku.Seed.CategoryTheory.Limits.Constructions.ZeroObjects
 
 /-!
 # Bi-Cartesian squares
@@ -23,7 +24,7 @@ public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basi
   Y ---i---> Z
 
 ```
-is a pullback square *and* a pushout square.
+is a pullback square _and_ a pushout square.
 
 We show that the pullback and pushout squares for a biproduct are bi-Cartesian.
 -/
@@ -42,7 +43,7 @@ namespace CategoryTheory
 
 variable {C : Type u₁} [Category.{v₁} C]
 
-/-- A *bi-Cartesian* square is a commutative square
+/-- A _bi-Cartesian_ square is a commutative square
 ```
   W ---f---> X
   |          |
@@ -52,11 +53,11 @@ variable {C : Type u₁} [Category.{v₁} C]
   Y ---i---> Z
 
 ```
+
 that is both a pullback square and a pushout square.
 -/
 structure BicartesianSq {W X Y Z : C} (f : W ⟶ X) (g : W ⟶ Y) (h : X ⟶ Z) (i : Y ⟶ Z) : Prop
     extends IsPullback f g h i, IsPushout f g h i
-
 
 variable [HasZeroObject C] [HasZeroMorphisms C]
 open ZeroObject
@@ -70,8 +71,6 @@ theorem of_hasBinaryProduct [HasBinaryProduct X Y] :
   convert! @of_is_product _ _ X Y 0 _ (limit.isLimit _) HasZeroObject.zeroIsTerminal
     <;> subsingleton
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The square with `0 : 0 ⟶ 0` on the left and `𝟙 X` on the right is a pullback square. -/
 @[simp]
 theorem zero_left (X : C) : IsPullback (0 : 0 ⟶ X) (0 : (0 : C) ⟶ 0) (𝟙 X) (0 : 0 ⟶ X) :=
@@ -101,7 +100,7 @@ theorem zero_bot (X : C) : IsPullback (𝟙 X) (0 : X ⟶ 0) (0 : X ⟶ 0) (0 : 
 
 theorem of_isBilimit {b : BinaryBicone X Y} (h : b.IsBilimit) :
     IsPullback b.fst b.snd (0 : X ⟶ 0) (0 : Y ⟶ 0) := by
-  convert! IsPullback.of_is_product' h.isLimit HasZeroObject.zeroIsTerminal
+  convert IsPullback.of_is_product' h.isLimit HasZeroObject.zeroIsTerminal
     <;> subsingleton
 
 @[simp]
@@ -123,6 +122,7 @@ theorem inl_snd' {b : BinaryBicone X Y} (h : b.IsBilimit) :
   v            v
   0 ---0-----> Y
 ```
+
 is a pullback square.
 -/
 @[simp]
@@ -145,6 +145,7 @@ theorem inr_fst' {b : BinaryBicone X Y} (h : b.IsBilimit) :
   v            v
   0 ---0-----> X
 ```
+
 is a pullback square.
 -/
 @[simp]
@@ -181,8 +182,6 @@ theorem of_hasBinaryCoproduct [HasBinaryCoproduct X Y] :
   convert! @of_is_coproduct _ _ 0 X Y _ (colimit.isColimit _) HasZeroObject.zeroIsInitial
     <;> subsingleton
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The square with `0 : 0 ⟶ 0` on the right and `𝟙 X` on the left is a pushout square. -/
 @[simp]
 theorem zero_right (X : C) : IsPushout (0 : X ⟶ 0) (𝟙 X) (0 : (0 : C) ⟶ 0) (0 : X ⟶ 0) :=
@@ -193,7 +192,6 @@ theorem zero_right (X : C) : IsPushout (0 : X ⟶ 0) (𝟙 X) (0 : (0 : C) ⟶ 0
             have c :=
               @PushoutCocone.coequalizer_ext _ _ _ _ _ _ _ s _ 0 (𝟙 _)
                 (by simp [eq_iff_true_of_subsingleton]) (by simpa using PushoutCocone.condition s)
-            dsimp at c
             simpa using c }⟩ }
 
 /-- The square with `0 : 0 ⟶ 0` on the bottom and `𝟙 X` on the top is a pushout square. -/
@@ -212,10 +210,9 @@ theorem zero_left (X : C) : IsPushout (0 : 0 ⟶ X) (0 : (0 : C) ⟶ 0) (𝟙 X)
 theorem zero_top (X : C) : IsPushout (0 : (0 : C) ⟶ 0) (0 : 0 ⟶ X) (0 : 0 ⟶ X) (𝟙 X) :=
   (zero_left X).flip
 
-
 theorem of_isBilimit {b : BinaryBicone X Y} (h : b.IsBilimit) :
     IsPushout (0 : 0 ⟶ X) (0 : 0 ⟶ Y) b.inl b.inr := by
-  convert! IsPushout.of_is_coproduct' h.isColimit HasZeroObject.zeroIsInitial
+  convert IsPushout.of_is_coproduct' h.isColimit HasZeroObject.zeroIsInitial
     <;> subsingleton
 
 @[simp]
@@ -238,6 +235,7 @@ theorem inl_snd' {b : BinaryBicone X Y} (h : b.IsBilimit) :
   v            v
   0 ---0-----> Y
 ```
+
 is a pushout square.
 -/
 theorem inl_snd (X Y : C) [HasBinaryBiproduct X Y] :
@@ -258,6 +256,7 @@ theorem inr_fst' {b : BinaryBicone X Y} (h : b.IsBilimit) :
   v            v
   0 ---0-----> X
 ```
+
 is a pushout square.
 -/
 theorem inr_fst (X Y : C) [HasBinaryBiproduct X Y] :
@@ -300,8 +299,8 @@ theorem flip (p : BicartesianSq f g h i) : BicartesianSq g f i h :=
 
 end
 
-
-/-- ```
+/--
+```
  X ⊞ Y --fst--> X
    |            |
   snd           0
@@ -315,7 +314,8 @@ theorem of_is_biproduct₁ {b : BinaryBicone X Y} (h : b.IsBilimit) :
     BicartesianSq b.fst b.snd (0 : X ⟶ 0) (0 : Y ⟶ 0) :=
   of_isPullback_isPushout (IsPullback.of_isBilimit h) (IsPushout.of_is_bilimit' h)
 
-/-- ```
+/--
+```
    0 -----0---> X
    |            |
    0           inl
@@ -329,7 +329,8 @@ theorem of_is_biproduct₂ {b : BinaryBicone X Y} (h : b.IsBilimit) :
     BicartesianSq (0 : 0 ⟶ X) (0 : 0 ⟶ Y) b.inl b.inr :=
   of_isPullback_isPushout (IsPullback.of_is_bilimit' h) (IsPushout.of_isBilimit h)
 
-/-- ```
+/--
+```
  X ⊞ Y --fst--> X
    |            |
   snd           0
@@ -337,14 +338,16 @@ theorem of_is_biproduct₂ {b : BinaryBicone X Y} (h : b.IsBilimit) :
    v            v
    Y -----0---> 0
 ```
+
 is a bi-Cartesian square.
 -/
 @[simp]
 theorem of_has_biproduct₁ [HasBinaryBiproduct X Y] :
     BicartesianSq biprod.fst biprod.snd (0 : X ⟶ 0) (0 : Y ⟶ 0) := by
-  convert! of_is_biproduct₁ (BinaryBiproduct.isBilimit X Y)
+  convert of_is_biproduct₁ (BinaryBiproduct.isBilimit X Y)
 
-/-- ```
+/--
+```
    0 -----0---> X
    |            |
    0           inl
@@ -352,12 +355,13 @@ theorem of_has_biproduct₁ [HasBinaryBiproduct X Y] :
    v            v
    Y --inr--> X ⊞ Y
 ```
+
 is a bi-Cartesian square.
 -/
 @[simp]
 theorem of_has_biproduct₂ [HasBinaryBiproduct X Y] :
     BicartesianSq (0 : 0 ⟶ X) (0 : 0 ⟶ Y) biprod.inl biprod.inr := by
-  convert! of_is_biproduct₂ (BinaryBiproduct.isBilimit X Y)
+  convert of_is_biproduct₂ (BinaryBiproduct.isBilimit X Y)
 
 end BicartesianSq
 end CategoryTheory

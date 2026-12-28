@@ -2,15 +2,14 @@
 Copyright (c) 2021 Kexing Ying. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kexing Ying
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.VectorMeasure.Basic
 public import Tengoku.Seed.MeasureTheory.Function.AEEqOfIntegral
+public import Tengoku.Seed.MeasureTheory.VectorMeasure.Relations
 
 /-!
-
 # Vector measure defined by an integral
 
 Given a measure `μ` and an integrable function `f : α → E`, we can define a vector measure `v` such
@@ -21,11 +20,9 @@ the Radon-Nikodym theorem for signed measures.
 
 * `MeasureTheory.Measure.withDensityᵥ`: the vector measure formed by integrating a function `f`
   with respect to a measure `μ` on some set if `f` is integrable, and `0` otherwise.
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 

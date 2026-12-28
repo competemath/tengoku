@@ -2,7 +2,7 @@
 Copyright (c) 2025 Luigi Massacci. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Luigi Massacci, Anatole Dedecker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,9 +18,9 @@ with compact support contained in some open set `Ω`. More explicitly, given nor
 and `F`, an open set `Ω : Opens E` and `n : ℕ∞`, we are interested in the space `𝓓^{n}(Ω, F)` of
 maps `f : E → F` such that:
 
-- `f` is `n`-times continuously differentiable: `ContDiff ℝ n f`.
-- `f` has compact support: `HasCompactSupport f`.
-- the support of `f` is inside the open set `Ω`: `tsupport f ⊆ Ω`.
+* `f` is `n`-times continuously differentiable: `ContDiff ℝ n f`.
+* `f` has compact support: `HasCompactSupport f`.
+* the support of `f` is inside the open set `Ω`: `tsupport f ⊆ Ω`.
 
 This exists as a bundled type to equip it with the canonical LF topology induced by the inclusions
 `𝓓_{K}^{n}(Ω, F) → 𝓓^{n}(Ω, F)` (see `ContDiffMapSupportedIn`). The dual space is then the space of
@@ -28,23 +28,23 @@ distributions, or "weak solutions" to PDEs, on `Ω`.
 
 ## Main definitions
 
-- `TestFunction Ω F n`: the type of bundled `n`-times continuously differentiable
+* `TestFunction Ω F n`: the type of bundled `n`-times continuously differentiable
   functions `E → F` with compact support contained in `Ω`.
-- `TestFunction.topologicalSpace`: the canonical LF topology on `𝓓^{n}(Ω, F)`. It is the
+* `TestFunction.topologicalSpace`: the canonical LF topology on `𝓓^{n}(Ω, F)`. It is the
   locally convex inductive limit of the topologies on each `𝓓_{K}^{n}(Ω, F)`.
 
 ## Main statements
 
-- `TestFunction.continuous_iff_continuous_comp`: a linear map from `𝓓^{n}(E, F)`
+* `TestFunction.continuous_iff_continuous_comp`: a linear map from `𝓓^{n}(E, F)`
   to a locally convex space is continuous iff its restriction to `𝓓^{n}_{K}(E, F)` is
   continuous for each compact set `K`. We will later translate this concretely in terms
   of seminorms.
 
 ## Notation
 
-- `𝓓^{n}(Ω, F)`: the space of bundled `n`-times continuously differentiable functions `E → F`
+* `𝓓^{n}(Ω, F)`: the space of bundled `n`-times continuously differentiable functions `E → F`
   with compact support contained in `Ω`.
-- `𝓓(Ω, F)`: the space of bundled smooth (infinitely differentiable) functions `E → F`
+* `𝓓(Ω, F)`: the space of bundled smooth (infinitely differentiable) functions `E → F`
   with compact support contained in `Ω`, i.e. `𝓓^{⊤}(Ω, F)`.
 
 ## Tags
@@ -80,14 +80,14 @@ scoped[Distributions] notation "𝓓^{" n "}(" Ω ", " F ")" => TestFunction Ω 
 with compact support. -/
 scoped[Distributions] notation "𝓓(" Ω ", " F ")" => TestFunction Ω F ⊤
 
-open Distributions
+open scoped Distributions
 
 /-- `TestFunctionClass B Ω F n` states that `B` is a type of `n`-times continuously
 differentiable functions `E → F` with compact support contained in `Ω : Opens E`. -/
 class TestFunctionClass (B : Type*)
-    {E : outParam <| Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (Ω : outParam <| Opens E)
-    (F : outParam <| Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (n : outParam ℕ∞) extends FunLike B E F where
+    {E : outParam Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (Ω : outParam <| Opens E)
+    (F : outParam Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (n : outParam ℕ∞) [FunLike B E F] where
   map_contDiff (f : B) : ContDiff ℝ n f
   map_hasCompactSupport (f : B) : HasCompactSupport f
   tsupport_map_subset (f : B) : tsupport f ⊆ Ω
@@ -97,16 +97,16 @@ open TestFunctionClass
 namespace TestFunctionClass
 
 instance (B : Type*)
-    {E : outParam <| Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (Ω : outParam <| Opens E)
-    (F : outParam <| Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (n : outParam ℕ∞) [TestFunctionClass B Ω F n] :
+    {E : outParam Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (Ω : outParam <| Opens E)
+    (F : outParam Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (n : outParam ℕ∞) [FunLike B E F] [TestFunctionClass B Ω F n] :
     ContinuousMapClass B E F where
   map_continuous f := (map_contDiff f).continuous
 
 instance (B : Type*)
-    {E : outParam <| Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (Ω : outParam <| Opens E)
-    (F : outParam <| Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (n : outParam ℕ∞) [TestFunctionClass B Ω F n] :
+    {E : outParam Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (Ω : outParam <| Opens E)
+    (F : outParam Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (n : outParam ℕ∞) [FunLike B E F] [TestFunctionClass B Ω F n] :
     BoundedContinuousMapClass B E F where
   map_bounded f := by
     obtain ⟨C, hC⟩ := (map_continuous f).bounded_above_of_compact_support (map_hasCompactSupport f)
@@ -116,49 +116,38 @@ end TestFunctionClass
 
 namespace TestFunction
 
-instance toTestFunctionClass : TestFunctionClass 𝓓^{n}(Ω, F) Ω F n where
+instance : FunLike 𝓓^{n}(Ω, F) E F where
   coe f := f.toFun
   coe_injective f g h := by cases f; cases g; congr
+
+instance : TestFunctionClass 𝓓^{n}(Ω, F) Ω F n where
   map_contDiff f := f.contDiff'
   map_hasCompactSupport f := f.hasCompactSupport'
   tsupport_map_subset f := f.tsupport_subset'
 
-/--
-@isnad1 id=contdiff.0h5v.s6.a456d96fd507 from=seed src=0 shape=1218a69d vocab=27eb0c87
--/
+/-- Reinterpret a test function `f : 𝓓^{n}(Ω, F)` as a continuous bounded map `E →ᵇ F`. -/
+def toBoundedContinuousFunction (f : 𝓓^{n}(Ω, F)) : E →ᵇ F := .ofClass f
+
 protected theorem contDiff (f : 𝓓^{n}(Ω, F)) : ContDiff ℝ n f := map_contDiff f
-/--
-@isnad1 id=hascompa.0h5v.s6.a25c1f477ca2 from=seed src=0 shape=f991084f vocab=b2317850
--/
 protected theorem hasCompactSupport (f : 𝓓^{n}(Ω, F)) : HasCompactSupport f :=
   map_hasCompactSupport f
-/--
-@isnad1 id=le.0h5v.s7.a5fb7f59acff from=seed src=0 shape=4d42681e vocab=d5033ed8
--/
 protected theorem tsupport_subset (f : 𝓓^{n}(Ω, F)) : tsupport f ⊆ Ω := tsupport_map_subset f
+protected theorem zero_on_compl (f : 𝓓^{n}(Ω, F)) : EqOn f 0 Ωᶜ := fun _ hx ↦
+  image_eq_zero_of_notMem_tsupport fun h ↦ hx (f.tsupport_subset h)
 
-/--
-@isnad1 id=continuo.0h5v.s6.e98cea63a110 from=seed src=0 shape=f991084f vocab=5137ab61
--/
 @[fun_prop]
 protected theorem continuous (f : 𝓓^{n}(Ω, F)) : Continuous f :=
   f.contDiff.continuous
 
-/--
-@isnad1 id=eq.0h5v.s6.57da1c9fefe3 from=seed src=0 shape=bb5ad722 vocab=f9e4f1a0
--/
 @[simp]
 theorem toFun_eq_coe {f : 𝓓^{n}(Ω, F)} : f.toFun = (f : E → F) :=
   rfl
 
-/-- See note [custom simps projection]. -/
+/-- See {library_note}`custom simps projection`. -/
 def Simps.coe (f : 𝓓^{n}(Ω, F)) : E → F := f
 
 initialize_simps_projections TestFunction (toFun → coe, as_prefix coe)
 
-/--
-@isnad1 id=eq.1h6v.s7.5b8bf0d81902 from=seed src=0 shape=275c1dd0 vocab=f9d16652
--/
 @[ext]
 theorem ext {f g : 𝓓^{n}(Ω, F)} (h : ∀ a, f a = g a) : f = g :=
   DFunLike.ext _ _ h
@@ -171,29 +160,21 @@ protected def copy (f : 𝓓^{n}(Ω, F)) (f' : E → F) (h : f' = f) : 𝓓^{n}(
   hasCompactSupport' := h.symm ▸ f.hasCompactSupport
   tsupport_subset' := h.symm ▸ f.tsupport_subset
 
-/--
-@isnad1 id=eq.1h6v.s7.0110b64ed050 from=seed src=0 shape=b8d492d2 vocab=96f1a2ff
--/
 @[simp]
 theorem coe_copy (f : 𝓓^{n}(Ω, F)) (f' : E → F) (h : f' = f) : ⇑(f.copy f' h) = f' :=
   rfl
 
-/--
-@isnad1 id=eq.1h6v.s6.b60111d17701 from=seed src=0 shape=610b4d25 vocab=96f1a2ff
--/
 theorem copy_eq (f : 𝓓^{n}(Ω, F)) (f' : E → F) (h : f' = f) : f.copy f' h = f :=
   DFunLike.ext' h
 
-/--
-@isnad1 id=eq.0h5v.s7.241834294b8b from=seed src=0 shape=1cec9af0 vocab=0c92341d
--/
-@[simp]
 theorem coe_toBoundedContinuousFunction (f : 𝓓^{n}(Ω, F)) :
-    (f : BoundedContinuousFunction E F) = (f : E → F) := rfl
+    ⇑f.toBoundedContinuousFunction = f := rfl
 
-/--
-@isnad1 id=eq.3h5v.s7.ca3ec83debac from=seed src=0 shape=964280b4 vocab=49f1e29c
--/
+@[simp]
+theorem toBoundedContinuousFunction_injective :
+    Function.Injective (toBoundedContinuousFunction : 𝓓^{n}(Ω, F) → E →ᵇ F) :=
+  fun f g h ↦ by ext; simp [← coe_toBoundedContinuousFunction, h]
+
 @[simp]
 theorem coe_mk {f : E → F} {contDiff : ContDiff ℝ n f} {hasCompactSupport : HasCompactSupport f}
     {tsupport_subset : tsupport f ⊆ Ω} :
@@ -205,47 +186,31 @@ section AddCommGroup
 instance : Zero 𝓓^{n}(Ω, F) where
   zero := ⟨0, contDiff_zero_fun, .zero, by simp only [tsupport_zero, empty_subset]⟩
 
-instance : IsZeroApply 𝓓^{n}(Ω, F) E F where
-  zero_apply _ := rfl
+instance : IsZeroApply 𝓓^{n}(Ω, F) where
 
-/--
-@isnad1 id=eq.0h3v.s5.d2ed06a77171 from=seed src=0 shape=13fde918 vocab=33813134
--/
 @[deprecated (since := "2026-06-15")] alias coe_zero := FunLike.coe_zero
 
 instance : Add 𝓓^{n}(Ω, F) where
   add f g := ⟨f + g, f.contDiff.add g.contDiff, f.hasCompactSupport.add g.hasCompactSupport,
     tsupport_add f g |>.trans <| union_subset f.tsupport_subset g.tsupport_subset⟩
 
-instance : IsAddApply 𝓓^{n}(Ω, F) E F where
-  add_apply _ _ _ := rfl
+instance : IsAddApply 𝓓^{n}(Ω, F) where
 
-/--
-@isnad1 id=eq.0h5v.s6.114c37d6b720 from=seed src=0 shape=c9e289f5 vocab=89451303
--/
 @[deprecated (since := "2026-06-15")] alias coe_add := FunLike.coe_add
 
 instance : Neg 𝓓^{n}(Ω, F) where
   neg f := ⟨-f, f.contDiff.neg, f.hasCompactSupport.neg, tsupport_neg f ▸ f.tsupport_subset⟩
 
-instance : IsNegApply 𝓓^{n}(Ω, F) E F where
-  neg_apply _ _ := rfl
+instance : IsNegApply 𝓓^{n}(Ω, F) where
 
-/--
-@isnad1 id=eq.0h4v.s5.db434efe1670 from=seed src=0 shape=e67598e7 vocab=89c0eda7
--/
 @[deprecated (since := "2026-06-15")] alias coe_neg := FunLike.coe_neg
 
 instance : Sub 𝓓^{n}(Ω, F) where
   sub f g := ⟨f - g, f.contDiff.sub g.contDiff, f.hasCompactSupport.sub g.hasCompactSupport,
     tsupport_sub f g |>.trans <| union_subset f.tsupport_subset g.tsupport_subset⟩
 
-instance : IsSubApply 𝓓^{n}(Ω, F) E F where
-  sub_apply _ _ _ := rfl
+instance : IsSubApply 𝓓^{n}(Ω, F) where
 
-/--
-@isnad1 id=eq.0h5v.s6.be10d3760e5d from=seed src=0 shape=c9e289f5 vocab=489f9e5e
--/
 @[deprecated (since := "2026-06-15")] alias coe_sub := FunLike.coe_sub
 
 instance {R} [Semiring R] [Module R F] [SMulCommClass ℝ R F] [ContinuousConstSMul R F] :
@@ -254,21 +219,15 @@ instance {R} [Semiring R] [Module R F] [SMulCommClass ℝ R F] [ContinuousConstS
     tsupport_smul_subset_right _ _ |>.trans f.tsupport_subset⟩
 
 instance {R} [Semiring R] [Module R F] [SMulCommClass ℝ R F] [ContinuousConstSMul R F] :
-    IsSMulApply R 𝓓^{n}(Ω, F) E F where
+    IsSMulApply R 𝓓^{n}(Ω, F) where
   smul_apply _ _ _ := rfl
 
-/--
-@isnad1 id=eq.0h6v.s6.e66176e0fe71 from=seed src=0 shape=2bea5ae3 vocab=b337f37c
--/
 @[deprecated (since := "2026-06-15")] alias coe_smul := FunLike.coe_smul
 
 instance : AddCommGroup 𝓓^{n}(Ω, F) := fast_instance% FunLike.addCommGroup
 
 @[deprecated (since := "2026-06-15")] alias coeFnAddMonoidHom := FunLike.coeAddMonoidHom
 
-/--
-@isnad1 id=eq.0h4v.s6.d37e6c31cb0e from=seed src=0 shape=8fe04543 vocab=35052c24
--/
 @[deprecated (since := "2026-06-15")] alias coeFnAddMonoidHom_apply := FunLike.coeAddMonoidHom_apply
 
 end AddCommGroup
@@ -317,7 +276,7 @@ limit of the `𝓓^{n}_{K}(E, F)`s **in the category of locally convex topologic
 (over ℝ). See `TestFunction.continuous_iff_continuous_comp` for the corresponding universal
 property.
 
-More concretely, this is defined as the infimum of *all* locally convex topologies which are
+More concretely, this is defined as the infimum of _all_ locally convex topologies which are
 coarser than the "original topology" `TestFunction.originalTop`, which corresponds to taking
 the inductive limit in the category of topological spaces. -/
 noncomputable instance topologicalSpace : TopologicalSpace 𝓓^{n}(Ω, F) :=
@@ -327,7 +286,7 @@ noncomputable instance topologicalSpace : TopologicalSpace 𝓓^{n}(Ω, F) :=
     @LocallyConvexSpace ℝ 𝓓^{n}(Ω, F) _ _ _ _ t}
 
 noncomputable instance : IsTopologicalAddGroup 𝓓^{n}(Ω, F) :=
-  topologicalAddGroup_sInf fun _ ⟨_, ht, _, _⟩ ↦ ht
+  isTopologicalAddGroup_sInf fun _ ⟨_, ht, _, _⟩ ↦ ht
 
 noncomputable instance uniformSpace : UniformSpace 𝓓^{n}(Ω, F) :=
   IsTopologicalAddGroup.rightUniformSpace 𝓓^{n}(Ω, F)
@@ -342,17 +301,12 @@ noncomputable instance : ContinuousSMul ℝ 𝓓^{n}(Ω, F) :=
 noncomputable instance : LocallyConvexSpace ℝ 𝓓^{n}(Ω, F) :=
   .sInf fun _ ⟨_, _, _, ht⟩ ↦ ht
 
-/--
-@isnad1 id=le.0h4v.s6.460cb4aaefa6 from=seed src=0 shape=bb936123 vocab=ca13bc2c
--/
 theorem originalTop_le : originalTop Ω F n ≤ topologicalSpace Ω F n :=
   le_sInf fun _t ⟨ht, _⟩ ↦ ht
 
 /-- Fix a locally convex topology `t` on `𝓓^{n}(Ω, F)`. `t` is coarser than the canonical topology
 on `𝓓^{n}(Ω, F)` if and only if it is coarser than the "original topology" given by
-`TestFunction.originalTop`.
-@isnad1 id=iff.0h5v.s8.94c7396bfb88 from=seed src=0 shape=66a37f77 vocab=102f21d0
--/
+`TestFunction.originalTop`. -/
 theorem topologicalSpace_le_iff {t : TopologicalSpace 𝓓^{n}(Ω, F)}
     [@IsTopologicalAddGroup _ t _] [@ContinuousSMul ℝ _ _ _ t]
     [@LocallyConvexSpace ℝ _ _ _ _ _ t] :
@@ -360,9 +314,7 @@ theorem topologicalSpace_le_iff {t : TopologicalSpace 𝓓^{n}(Ω, F)}
   ⟨le_trans originalTop_le, fun H ↦ sInf_le ⟨H, inferInstance, inferInstance, inferInstance⟩⟩
 
 /-- For every compact `K ⊆ Ω`, the inclusion map `𝓓^{n}_{K}(E, F) → 𝓓^{n}(Ω, F)` is
-continuous. It is in fact a topological embedding, though this fact is not in Mathlib yet.
-@isnad1 id=continuo.1h5v.s7.bda619558201 from=seed src=0 shape=72b022e4 vocab=bf3f0fc0
--/
+continuous. It is in fact a topological embedding, though this fact is not in Mathlib yet. -/
 @[fun_prop]
 theorem continuous_ofSupportedIn {K : Compacts E} (K_sub_Ω : (K : Set E) ⊆ Ω) :
     Continuous (ofSupportedIn K_sub_Ω : 𝓓^{n}_{K}(E, F) → 𝓓^{n}(Ω, F)) := by
@@ -379,9 +331,6 @@ noncomputable def ofSupportedInCLM [SMulCommClass ℝ 𝕜 F] {K : Compacts E}
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/--
-@isnad1 id=eq.1h6v.s9.d19b80a6c947 from=seed src=0 shape=a7671458 vocab=4d80f1b4
--/
 @[simp] theorem coe_ofSupportedInCLM [SMulCommClass ℝ 𝕜 F] {K : Compacts E}
     (K_sub_Ω : (K : Set E) ⊆ Ω) :
     (ofSupportedInCLM 𝕜 K_sub_Ω : 𝓓^{n}_{K}(E, F) → 𝓓^{n}(Ω, F)) = ofSupportedIn K_sub_Ω :=
@@ -390,9 +339,7 @@ noncomputable def ofSupportedInCLM [SMulCommClass ℝ 𝕜 F] {K : Compacts E}
 /-- The **universal property** of the topology on `𝓓^{n}(Ω, F)`: a **linear** map from
 `𝓓^{n}(Ω, F)` to a locally convex topological vector space is continuous if and only if its
 precomposition with the inclusion `ofSupportedIn K_sub_Ω : 𝓓^{n}_{K}(E, F) → 𝓓^{n}(Ω, F)` is
-continuous for every compact `K ⊆ Ω`.
-@isnad1 id=iff.0h7v.s10.8a2e535c0825 from=seed src=0 shape=e94b9fc0 vocab=633ecb89
--/
+continuous for every compact `K ⊆ Ω`. -/
 protected theorem continuous_iff_continuous_comp [Algebra ℝ 𝕜] [IsScalarTower ℝ 𝕜 F]
     [Module 𝕜 V] [IsScalarTower ℝ 𝕜 V] (f : 𝓓^{n}(Ω, F) →ₗ[𝕜] V) :
     Continuous f ↔ ∀ (K : Compacts E) (K_sub_Ω : (K : Set E) ⊆ Ω),
@@ -400,7 +347,7 @@ protected theorem continuous_iff_continuous_comp [Algebra ℝ 𝕜] [IsScalarTow
   simp_rw [← f.coe_restrictScalars ℝ]
   rw [continuous_iff_le_induced]
   have : @IsTopologicalAddGroup _ (induced (f.restrictScalars ℝ) t) _ :=
-    topologicalAddGroup_induced _
+    isTopologicalAddGroup_induced _
   have : @ContinuousSMul ℝ _ _ _ (induced (f.restrictScalars ℝ) t) := continuousSMul_induced _
   have : @LocallyConvexSpace ℝ _ _ _ _ _ (induced (f.restrictScalars ℝ) t) := .induced _
   simp_rw [topologicalSpace_le_iff, originalTop, iSup₂_le_iff, ← continuous_iff_le_induced,
@@ -463,25 +410,21 @@ functions as a continuous `𝕜`-linear map. -/
 @[simps! apply]
 noncomputable def toBoundedContinuousFunctionCLM [Algebra ℝ 𝕜] [IsScalarTower ℝ 𝕜 F] :
     𝓓^{n}(Ω, F) →L[𝕜] E →ᵇ F :=
-  TestFunction.mkCLM 𝕜 (↑) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+  TestFunction.mkCLM 𝕜 toBoundedContinuousFunction (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
     (fun _ _ ↦ (ContDiffMapSupportedIn.toBoundedContinuousFunctionCLM 𝕜).continuous)
 
-/--
-@isnad1 id=eq.0h6v.s10.f90c194b61ee from=seed src=0 shape=5f907365 vocab=68ef1447
--/
 lemma toBoundedContinuousFunctionCLM_eq_of_scalars [Algebra ℝ 𝕜] [IsScalarTower ℝ 𝕜 F] (𝕜' : Type*)
     [NontriviallyNormedField 𝕜'] [NormedSpace 𝕜' F] [Algebra ℝ 𝕜'] [IsScalarTower ℝ 𝕜' F] :
     (toBoundedContinuousFunctionCLM 𝕜 : 𝓓^{n}(Ω, F) → _) = toBoundedContinuousFunctionCLM 𝕜' :=
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 variable (𝕜) in
-/--
-@isnad1 id=injectiv.0h5v.s9.0e8a2dab08fe from=seed src=0 shape=fa4ae602 vocab=b29be11a
--/
-theorem injective_toBoundedContinuousFunctionCLM [Algebra ℝ 𝕜] [IsScalarTower ℝ 𝕜 F] :
+theorem toBoundedContinuousFunctionCLM_injective [Algebra ℝ 𝕜] [IsScalarTower ℝ 𝕜 F] :
     Function.Injective (toBoundedContinuousFunctionCLM 𝕜 : 𝓓^{n}(Ω, F) →L[𝕜] E →ᵇ F) :=
-  fun f g ↦ by simp [toBoundedContinuousFunctionCLM]
+  toBoundedContinuousFunction_injective
+
+@[deprecated (since := "2026-11-24")] alias injective_toBoundedContinuousFunctionCLM :=
+  toBoundedContinuousFunctionCLM_injective
 
 instance : ContinuousEval 𝓓^{n}(Ω, F) E F :=
   ContinuousEval.of_continuous_forget
@@ -489,7 +432,7 @@ instance : ContinuousEval 𝓓^{n}(Ω, F) E F :=
 
 instance : T3Space 𝓓^{n}(Ω, F) :=
   suffices T2Space 𝓓^{n}(Ω, F) from inferInstance
-  .of_injective_continuous (injective_toBoundedContinuousFunctionCLM ℝ)
+  .of_injective_continuous (toBoundedContinuousFunctionCLM_injective ℝ)
     (ContinuousLinearMap.continuous _)
 
 end ToBoundedContinuousFunctionCLM
@@ -512,9 +455,6 @@ noncomputable def postcompCLM (T : F →L[𝕜] F') :
     (fun K K_sub_Ω ↦ ofSupportedInCLM 𝕜 K_sub_Ω ∘L ContDiffMapSupportedIn.postcompCLM T)
     (fun _ _ _ ↦ by ext; simp [Φ])
 
-/--
-@isnad1 id=eq.0h8v.s10.f6ada92d493d from=seed src=0 shape=2b2811e4 vocab=42f517aa
--/
 @[simp]
 lemma postcompCLM_apply (T : F →L[𝕜] F')
     (f : 𝓓^{n}(Ω, F)) :
@@ -528,14 +468,16 @@ section Monotone
 variable [Algebra ℝ 𝕜] [IsScalarTower ℝ 𝕜 F]
 
 variable (𝕜) in
-/-- If `n₁ ≥ n₂` and `Ω₁ ⊆ Ω₂`, `monoCLM 𝕜` is the continuous `𝕜`-linear inclusion of
+/--
+If `n₁ ≥ n₂` and `Ω₁ ⊆ Ω₂`, `monoCLM 𝕜` is the continuous `𝕜`-linear inclusion of
 `𝓓^{n₁}(Ω₁, F)` inside `𝓓^{n₂}(Ω₂, F)`. Otherwise, this is the zero map.
 
 This is in fact a topological embedding when `n₁ = n₂` and `Ω₁ ⊆ Ω₂` (not in Mathlib as of
 March 2026).
 
 The parameters `n₁, n₂, Ω₁, Ω₂` are implicit as they can often be inferred from context, or
-specified by a type ascription. -/
+specified by a type ascription.
+-/
 noncomputable def monoCLM :
     𝓓^{n₁}(Ω₁, F) →L[𝕜] 𝓓^{n₂}(Ω₂, F) :=
   open scoped Classical in
@@ -550,25 +492,16 @@ noncomputable def monoCLM :
     (fun _ _ _ ↦ by ext; dsimp [Φ]; split_ifs with h <;> simp [h])
 
 open scoped Classical in
-/--
-@isnad1 id=eq.0h8v.s9.b6b7e3066d6a from=seed src=0 shape=f0125a27 vocab=20f61c3d
--/
 @[simp]
 lemma monoCLM_apply (f : 𝓓^{n₁}(Ω₁, F)) :
     ((monoCLM 𝕜 f : 𝓓^{n₂}(Ω₂, F)) : E → F) = if n₂ ≤ n₁ ∧ Ω₁ ≤ Ω₂ then f else 0 := by
   rw [monoCLM]
   split_ifs <;> rfl
 
-/--
-@isnad1 id=eq.1h7v.s10.e7c4cb3ba50f from=seed src=0 shape=726d5874 vocab=5c19687f
--/
 lemma monoCLM_eq_zero (H : ¬ (n₂ ≤ n₁ ∧ Ω₁ ≤ Ω₂)) :
     (monoCLM 𝕜 : 𝓓^{n₁}(Ω₁, F) →L[𝕜] 𝓓^{n₂}(Ω₂, F)) = 0 := by
   ext; simp [H]
 
-/--
-@isnad1 id=eq.0h8v.s10.a9345d4044b3 from=seed src=0 shape=992a4229 vocab=8f85fac1
--/
 lemma monoCLM_eq_of_scalars (𝕜' : Type*)
     [NontriviallyNormedField 𝕜'] [NormedSpace 𝕜' F] [Algebra ℝ 𝕜'] [IsScalarTower ℝ 𝕜' F] :
     (monoCLM 𝕜 : 𝓓^{n₁}(Ω₁, F) → 𝓓^{n₂}(Ω₂, F)) = monoCLM 𝕜' :=
@@ -595,34 +528,22 @@ noncomputable def fderivCLM :
     (fun K K_sub_Ω ↦ ofSupportedInCLM 𝕜 K_sub_Ω ∘L ContDiffMapSupportedIn.fderivCLM 𝕜 n k)
     (fun _ _ _ ↦ by ext; dsimp [Φ]; split_ifs with h <;> simp [h])
 
-/--
-@isnad1 id=eq.0h7v.s11.ac5dc7a49eef from=seed src=0 shape=106870b3 vocab=e510fa43
--/
 @[simp]
 lemma fderivCLM_apply (f : 𝓓^{n}(Ω, F)) :
     fderivCLM 𝕜 n k f = if k + 1 ≤ n then fderiv ℝ f else 0 := by
   rw [fderivCLM]
   split_ifs <;> rfl
 
-/--
-@isnad1 id=eq.1h7v.s11.aa3cab9dc039 from=seed src=0 shape=be9e251e vocab=8a208f89
--/
 lemma fderivCLM_apply_of_le (f : 𝓓^{n}(Ω, F)) (hk : k + 1 ≤ n) :
     fderivCLM 𝕜 n k f = fderiv ℝ f := by
   simp [hk]
 
-/--
-@isnad1 id=eq.1h6v.s11.511eb0dd3861 from=seed src=0 shape=47dff5af vocab=21190684
--/
 lemma fderivCLM_apply_of_gt (hk : n < k + 1) :
     (fderivCLM 𝕜 n k : 𝓓^{n}(Ω, F) →L[𝕜] 𝓓^{k}(Ω, E →L[ℝ] F)) = 0 := by
   ext : 2
   simp [not_le_of_gt hk]
 
 variable (𝕜) in
-/--
-@isnad1 id=eq.1h8v.s11.c6aa6492c3b2 from=seed src=0 shape=14b634ae vocab=491ee3d8
--/
 lemma fderivCLM_ofSupportedIn {K : Compacts E}
     (K_sub_Ω : (K : Set E) ⊆ Ω) (f : 𝓓^{n}_{K}(E, F)) :
     fderivCLM 𝕜 n k (ofSupportedIn K_sub_Ω f) =
@@ -631,9 +552,6 @@ lemma fderivCLM_ofSupportedIn {K : Compacts E}
   simp
 
 variable (𝕜) in
-/--
-@isnad1 id=eq.0h7v.s11.73a5b3e43361 from=seed src=0 shape=8d28e706 vocab=52d63c48
--/
 lemma fderivCLM_eq_of_scalars (𝕜' : Type*)
     [NontriviallyNormedField 𝕜'] [NormedSpace 𝕜' F] [Algebra ℝ 𝕜'] [IsScalarTower ℝ 𝕜' F] :
     (fderivCLM 𝕜 n k : 𝓓^{n}(Ω, F) → _) = fderivCLM 𝕜' n k :=
@@ -646,13 +564,15 @@ section LineDerivCLM
 variable [Algebra ℝ 𝕜] [IsScalarTower ℝ 𝕜 F]
 
 variable (𝕜) in
-/-- `lineDerivCLM 𝕜 v` is the continuous `𝕜`-linear-map sending `f : 𝓓^{n}_{K}(E, F)` to
+/--
+`lineDerivCLM 𝕜 v` is the continuous `𝕜`-linear-map sending `f : 𝓓^{n}_{K}(E, F)` to
 its derivative along the vector `v`, which is an element of `𝓓^{k}_{K}(E, F)`.
 This only makes mathematical sense if `k + 1 ≤ n`, otherwise we define it as the zero map.
 
 The parameters `n` and `k` are implicit as they can often be inferred from context, or
 specified by a type ascription. For `n = k = ⊤`, we also provide instances of the `LineDeriv`
-notation typeclass. -/
+notation typeclass.
+-/
 noncomputable def lineDerivCLM (v : E) :
     𝓓^{n}(Ω, F) →L[𝕜] 𝓓^{k}(Ω, F) :=
   -- Cannot use `ContinuousLinearMap.apply` here because we are mixing `ℝ` and `𝕜`
@@ -662,16 +582,10 @@ noncomputable def lineDerivCLM (v : E) :
     map_smul' _ _ := rfl }
   postcompCLM ev_v ∘L fderivCLM 𝕜 n k
 
-/--
-@isnad1 id=eq.0h9v.s11.bdf509ae62d1 from=seed src=0 shape=ebad4444 vocab=68acc499
--/
 lemma lineDerivCLM_eq_fderivCLM {f : 𝓓^{n}(Ω, F)} {v : E} {x : E} :
     (lineDerivCLM 𝕜 v f : 𝓓^{k}(Ω, F)) x = fderivCLM 𝕜 n k f x v :=
   rfl
 
-/--
-@isnad1 id=eq.0h9v.s9.804283627574 from=seed src=0 shape=64e097f3 vocab=f21504e5
--/
 @[simp]
 lemma lineDerivCLM_apply {f : 𝓓^{n}(Ω, F)} {v : E} {x : E} :
     (lineDerivCLM 𝕜 v f : 𝓓^{k}(Ω, F)) x = if k + 1 ≤ n then lineDeriv ℝ f x v else 0 := by
@@ -681,42 +595,27 @@ lemma lineDerivCLM_apply {f : 𝓓^{n}(Ω, F)} {v : E} {x : E} :
     rw [(f.contDiff.differentiable hk'.ne').differentiableAt.lineDeriv_eq_fderiv]
   · rfl
 
-/--
-@isnad1 id=eq.1h9v.s9.d698355e4652 from=seed src=0 shape=7fc1f6a0 vocab=f81e8218
--/
 lemma lineDerivCLM_apply_of_le {f : 𝓓^{n}(Ω, F)} {v : E} {x : E} (hk : k + 1 ≤ n) :
     (lineDerivCLM 𝕜 v f : 𝓓^{k}(Ω, F)) x = lineDeriv ℝ f x v := by
   simp [hk]
 
-/--
-@isnad1 id=eq.1h7v.s9.694db3cb9b2a from=seed src=0 shape=73cae7e4 vocab=29152193
--/
 lemma lineDerivCLM_apply_of_gt {v : E} (hk : n < k + 1) :
     (lineDerivCLM 𝕜 v : 𝓓^{n}(Ω, F) →L[𝕜] 𝓓^{k}(Ω, F)) = 0 := by
   ext
   simp [not_le_of_gt hk]
 
 variable (𝕜) in
-/--
-@isnad1 id=eq.0h8v.s10.02e6e17bdb7e from=seed src=0 shape=9ce82d31 vocab=098787c4
--/
 lemma lineDerivCLM_eq_of_scalars (𝕜' : Type*)
     [NontriviallyNormedField 𝕜'] [NormedSpace 𝕜' F] [Algebra ℝ 𝕜'] [IsScalarTower ℝ 𝕜' F]
     {v : E} : (lineDerivCLM 𝕜 v : 𝓓^{n}(Ω, F) → 𝓓^{k}(Ω, F)) = lineDerivCLM 𝕜' v :=
   rfl
 
-/--
-@isnad1 id=eq.0h8v.s10.a4a8253d8cd6 from=seed src=0 shape=4f80eee9 vocab=f175d25a
--/
 lemma lineDerivCLM_add {v₁ v₂ : E} :
     (lineDerivCLM 𝕜 (v₁ + v₂) : 𝓓^{n}(Ω, F) →L[𝕜] 𝓓^{k}(Ω, F)) =
       lineDerivCLM 𝕜 v₁ + lineDerivCLM 𝕜 v₂ := by
   ext
   simp [-lineDerivCLM_apply, lineDerivCLM_eq_fderivCLM]
 
-/--
-@isnad1 id=eq.0h8v.s10.672bde246208 from=seed src=0 shape=a1207286 vocab=b5c9339f
--/
 lemma lineDerivCLM_smul {c : ℝ} {v : E} :
     (lineDerivCLM 𝕜 (c • v) : 𝓓^{n}(Ω, F) →L[𝕜] 𝓓^{k}(Ω, F)) =
       c • lineDerivCLM 𝕜 v := by
@@ -732,9 +631,6 @@ noncomputable instance : LineDeriv E 𝓓(Ω, F) 𝓓(Ω, F) where
   lineDerivOp v := lineDerivCLM ℝ v
 
 variable (𝕜) in
-/--
-@isnad1 id=eq.0h6v.s9.f79f90e3b9fb from=seed src=0 shape=53d49940 vocab=a3bbd465
--/
 lemma lineDerivOp_eq_lineDerivCLM {v : E} {f : 𝓓(Ω, F)} :
     ∂_{v} f = lineDerivCLM 𝕜 v f :=
   rfl
@@ -752,9 +648,6 @@ noncomputable instance : LineDerivLeftSMul ℝ E 𝓓(Ω, F) 𝓓(Ω, F) where
 noncomputable instance : ContinuousLineDeriv E 𝓓(Ω, F) 𝓓(Ω, F) where
   continuous_lineDerivOp v := (lineDerivCLM ℝ v).continuous
 
-/--
-@isnad1 id=eq.0h5v.s9.320e700c36ca from=seed src=0 shape=e66a9e62 vocab=773bbad1
--/
 lemma lineDerivOpCLM_eq_lineDerivCLM {v : E} :
     lineDerivOpCLM 𝕜 𝓓(Ω, F) v = lineDerivCLM 𝕜 v :=
   rfl
@@ -770,32 +663,20 @@ variable {m : MeasurableSpace E} [OpensMeasurableSpace E] {F₁ F₂ F₃ : Type
   [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂]
   [NormedAddCommGroup F₃] [NormedSpace 𝕜 F₃]
 
-/--
-@isnad1 id=strongly.0h6v.s6.e8a17704fcf6 from=seed src=0 shape=884dfb78 vocab=5c06887b
--/
 @[fun_prop]
 protected theorem stronglyMeasurable (f : 𝓓^{n}(Ω, F)) :
-    StronglyMeasurable f := by
-  exact f.continuous.stronglyMeasurable_of_hasCompactSupport f.hasCompactSupport
+    StronglyMeasurable f :=
+  f.continuous.stronglyMeasurable_of_hasCompactSupport f.hasCompactSupport
 
-/--
-@isnad1 id=aestrong.0h7v.s6.bd80f9d9497e from=seed src=0 shape=cb154aa2 vocab=ec0a0683
--/
 @[fun_prop]
 protected theorem aestronglyMeasurable {μ : Measure E} (f : 𝓓^{n}(Ω, F)) :
     AEStronglyMeasurable f μ :=
   f.stronglyMeasurable.aestronglyMeasurable
 
-/--
-@isnad1 id=memlp.0h7v.s7.ce92bd77c1cd from=seed src=0 shape=8c9bfa2e vocab=2588d966
--/
 protected theorem memLp_top {μ : Measure E} (f : 𝓓^{n}(Ω, F)) :
     MemLp f ⊤ μ :=
   f.continuous.memLp_top_of_hasCompactSupport f.hasCompactSupport μ
 
-/--
-@isnad1 id=integrab.1h12v.s10.873ccc50f691 from=seed src=0 shape=28e0bc32 vocab=a958fa1d
--/
 protected theorem integrable_bilin (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) {μ : Measure E} {φ : E → F₂}
     (hφ : LocallyIntegrableOn φ Ω μ) (f : 𝓓^{n}(Ω, F₁)) :
     Integrable (fun x ↦ B (f x) (φ x)) μ := by
@@ -807,16 +688,20 @@ protected theorem integrable_bilin (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) {�
   rw [IntegrableOn, ← memLp_one_iff_integrable] at hφ ⊢
   exact B.memLp_of_bilin 1 f.memLp_top hφ
 
+protected theorem integrable_smul {f : E → F} {μ : Measure E}
+    (φ : 𝓓^{n}(Ω, ℝ)) (hf : LocallyIntegrableOn f Ω μ) :
+    Integrable (fun x ↦ φ x • f x) μ :=
+  φ.integrable_bilin (ContinuousLinearMap.lsmul ℝ ℝ) hf
+
 /-- A test function on `Ω` is `μ`-integrable for any measure `μ` on `E` satisfying
 `LocallyIntegrableOn 1 Ω μ`. Note that this is a weaker assumption than both
-- `IsLocallyFiniteMeasure (μ.restrict Ω)` (because we say nothing about points outside of `Ω`)
-- `IsFiniteMeasureOnCompacts (μ.restrict Ω)` (because we say nothing about compacts not
+* `IsLocallyFiniteMeasure (μ.restrict Ω)` (because we say nothing about points outside of `Ω`)
+* `IsFiniteMeasureOnCompacts (μ.restrict Ω)` (because we say nothing about compacts not
   contained in `Ω`)
 
 For example, if `μ` is the measure with density `fun (x : ℝ) ↦ x⁻¹` with respect to the Lebesgue
 measure and `Ω` is the open set `Ioo 0 1`, we have `LocallyIntegrableOn 1 Ω μ` (hence `μ` defines
 a distribution on `Ω`) but the other two conditions are not satisfied.
-@isnad1 id=integrab.1h7v.s7.5b5ae2bf03b2 from=seed src=0 shape=9e21585b vocab=9fdb1e2a
 -/
 protected theorem integrable {μ : Measure E}
     (H : LocallyIntegrableOn (fun (_ : E) ↦ (1 : ℝ)) Ω μ)
@@ -825,13 +710,13 @@ protected theorem integrable {μ : Measure E}
   replace H := H.integrableOn_compact_subset f.tsupport_subset f.hasCompactSupport
   suffices IntegrableOn ((1 : ℝ) • f) (tsupport f) μ by simpa
   rw [IntegrableOn, ← memLp_one_iff_integrable] at H ⊢
-  exact f.memLp_top.smul H
+  exact H.smul f.memLp_top
 
 variable [Algebra ℝ 𝕜] [IsScalarTower ℝ 𝕜 F₁] [NormedSpace ℝ F₃] [IsScalarTower ℝ 𝕜 F₃]
 
 -- TODO: semilinearize
 /-- Given a continuous `𝕜`-bilinear map `B : F₁ →L[𝕜] F₂ →L[𝕜] F₃`, a measure `μ` on `E`,
-and a function `φ : E → F₂` which is locally `μ`-integrable, this is the *continuous* `𝕜`-linear map
+and a function `φ : E → F₂` which is locally `μ`-integrable, this is the _continuous_ `𝕜`-linear map
 `f ↦ ∫ x, B (f x) (φ x) ∂μ` from `𝓓^{n}(E, F₁)` to `F₃`. Otherwise, this is the zero map. -/
 noncomputable def integralAgainstBilinCLM (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) (μ : Measure E) (φ : E → F₂) :
     𝓓^{n}(Ω, F₁) →L[𝕜] F₃ := open scoped Classical in
@@ -843,13 +728,10 @@ noncomputable def integralAgainstBilinCLM (B : F₁ →L[𝕜] F₂ →L[𝕜] F
       else 0)
     (fun K K_sub_Ω f ↦ by
       split_ifs with h
-      · simp [h.integrableOn_compact_subset K_sub_Ω K.2]
+      · simp [h.integrableOn_compact_subset K_sub_Ω K.isCompact']
       · simp)
 
 open scoped Classical in
-/--
-@isnad1 id=eq.0h12v.s11.7b4fc425f972 from=seed src=0 shape=8ab08dba vocab=88dd9f07
--/
 @[simp]
 lemma integralAgainstBilinCLM_apply {B : F₁ →L[𝕜] F₂ →L[𝕜] F₃} {μ : Measure E} {φ : E → F₂}
     {f : 𝓓^{n}(Ω, F₁)} :
@@ -857,26 +739,17 @@ lemma integralAgainstBilinCLM_apply {B : F₁ →L[𝕜] F₂ →L[𝕜] F₃} {
       if LocallyIntegrableOn φ Ω μ then ∫ x, B (f x) (φ x) ∂μ else 0 :=
   rfl
 
-/--
-@isnad1 id=eq.1h12v.s11.693102dd2790 from=seed src=0 shape=5fde10b5 vocab=20fde0a0
--/
 lemma integralAgainstBilinCLM_eq_integral {B : F₁ →L[𝕜] F₂ →L[𝕜] F₃} {μ : Measure E} {φ : E → F₂}
     (hφ : LocallyIntegrableOn φ Ω μ) {f : 𝓓^{n}(Ω, F₁)} :
     integralAgainstBilinCLM B μ φ f = ∫ x, B (f x) (φ x) ∂μ := by
   simp [hφ]
 
-/--
-@isnad1 id=eq.1h11v.s10.3f5e2ad16291 from=seed src=0 shape=6779fda3 vocab=01b50dea
--/
 lemma integralAgainstBilinCLM_eq_zero {B : F₁ →L[𝕜] F₂ →L[𝕜] F₃} {μ : Measure E} {φ : E → F₂}
     (hφ : ¬ LocallyIntegrableOn φ Ω μ) :
     (integralAgainstBilinCLM B μ φ : 𝓓^{n}(Ω, F₁) →L[𝕜] F₃) = 0 := by
   ext
   simp [hφ]
 
-/--
-@isnad1 id=eq.2h13v.s10.deb833f9c716 from=seed src=0 shape=c2dd6c02 vocab=9fa59dcf
--/
 lemma integralAgainstBilinCLM_ofSupportedIn {B : F₁ →L[𝕜] F₂ →L[𝕜] F₃} {μ : Measure E} {φ : E → F₂}
     (hφ : LocallyIntegrableOn φ Ω μ) {K : Compacts E} (K_sub_Ω : (K : Set E) ⊆ Ω)
     {f : 𝓓^{n}_{K}(E, F₁)} :
@@ -886,5 +759,101 @@ lemma integralAgainstBilinCLM_ofSupportedIn {B : F₁ →L[𝕜] F₂ →L[𝕜]
   simp [hφ, hφ']
 
 end Integral
+
+section Multiplication
+
+variable {F₁ F₂ F₃ : Type*} [NormedAlgebra ℝ 𝕜]
+  [NormedAddCommGroup F₁] [NormedSpace 𝕜 F₁] [NormedSpace ℝ F₁]
+  [NormedAddCommGroup F₂] [NormedSpace 𝕜 F₂] [NormedSpace ℝ F₂]
+  [NormedAddCommGroup F₃] [NormedSpace 𝕜 F₃] [NormedSpace ℝ F₃]
+
+section bilin
+
+open ContinuousLinearMap Finset
+
+/-- The map `f ↦ (x ↦ B (f x) (g x))` as a continuous `𝕜`-linear map on `𝓓^{n}_(E, F₁)`,
+where `B` is a continuous `𝕜`-linear map and `g` is a C^n function. -/
+noncomputable def bilinLeftCLM (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) {g : E → F₂} (hg : ContDiff ℝ n g) :
+    𝓓^{n}(Ω, F₁) →L[𝕜] 𝓓^{n}(Ω, F₃) :=
+  letI T : 𝓓^{n}(Ω, F₁) → 𝓓^{n}(Ω, F₃) :=
+    fun φ ↦ ⟨fun x ↦ B (φ x) (g x),
+      ((B.bilinearRestrictScalars ℝ ℝ).isBoundedBilinearMap.contDiff.comp ((φ.contDiff).prodMk hg)),
+      (by exact (φ.hasCompactSupport).mono (by aesop)),
+      (by exact le_trans (closure_mono (by aesop)) (tsupport_map_subset φ))⟩
+  TestFunction.limitCLM 𝕜 T
+    (fun K K_sub_Ω ↦ ofSupportedInCLM 𝕜 K_sub_Ω ∘L ContDiffMapSupportedIn.bilinLeftCLM B hg)
+    (fun K K_sub_Ω f ↦ by congr)
+
+@[simp]
+theorem bilinLeftCLM_apply (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) {g : E → F₂} (hg : ContDiff ℝ n g)
+    (φ : 𝓓^{n}(Ω, F₁)) : bilinLeftCLM B hg φ = fun x => B (φ x) (g x) := rfl
+
+end bilin
+
+section smul
+
+variable (F₁ Ω) in
+open scoped Classical in
+/-- The map `f ↦ (x ↦ g x • f x)` as a continuous `𝕜`-linear map on test functions,
+where `g` is a C^n function. Takes junk value 0 if `g` is not C^n. -/
+noncomputable def smulLeftCLM (n : ℕ∞) (g : E → 𝕜) : 𝓓^{n}(Ω, F₁) →L[𝕜] 𝓓^{n}(Ω, F₁) :=
+  if hg : ContDiff ℝ n g then
+    bilinLeftCLM (ContinuousLinearMap.lsmul 𝕜 𝕜).flip hg
+  else 0
+
+theorem smulLeftCLM_apply {g : E → 𝕜} (hg : ContDiff ℝ n g) (f : 𝓓^{n}(Ω, F₁)) :
+    smulLeftCLM Ω F₁ n g f = fun x ↦ g x • f x := by
+  simp [smulLeftCLM, hg]
+
+@[simp]
+theorem smulLeftCLM_apply_apply {g : E → 𝕜} (hg : ContDiff ℝ n g) (f : 𝓓^{n}(Ω, F₁)) (x : E) :
+    smulLeftCLM Ω F₁ n g f x = g x • f x := by
+  simp [smulLeftCLM_apply hg]
+
+@[simp]
+theorem smulLeftCLM_smulLeftCLM_apply {g₁ g₂ : E → 𝕜} (hg₁ : ContDiff ℝ n g₁)
+    (hg₂ : ContDiff ℝ n g₂) (f : 𝓓^{n}(Ω, F₁)) :
+    smulLeftCLM Ω F₁ n g₁ (smulLeftCLM Ω F₁ n g₂ f) = smulLeftCLM Ω F₁ n (g₁ * g₂) f := by
+  ext x
+  simp [Pi.mul_def, hg₁, hg₂, hg₁.mul hg₂, smul_smul]
+
+theorem smulLeftCLM_compL_smulLeftCLM {g₁ g₂ : E → 𝕜} (hg₁ : ContDiff ℝ n g₁)
+    (hg₂ : ContDiff ℝ n g₂) :
+    smulLeftCLM Ω F₁ n g₁ ∘L smulLeftCLM Ω F₁ n g₂ = smulLeftCLM Ω F₁ n (g₁ * g₂) := by
+  ext1 f
+  exact smulLeftCLM_smulLeftCLM_apply hg₁ hg₂ f
+
+theorem smulLeftCLM_add {g₁ g₂ : E → 𝕜} (hg₁ : ContDiff ℝ n g₁)
+    (hg₂ : ContDiff ℝ n g₂) :
+    smulLeftCLM Ω F₁ n (g₁ + g₂) = smulLeftCLM Ω F₁ n g₁ + smulLeftCLM Ω F₁ n g₂ := by
+  ext f x
+  simp [Pi.add_def, hg₁, hg₂, hg₁.add hg₂, add_smul]
+
+theorem smulLeftCLM_sub {g₁ g₂ : E → 𝕜} (hg₁ : ContDiff ℝ n g₁)
+    (hg₂ : ContDiff ℝ n g₂) :
+    smulLeftCLM Ω F₁ n (g₁ - g₂) = smulLeftCLM Ω F₁ n g₁ - smulLeftCLM Ω F₁ n g₂ := by
+  ext f x
+  simp [Pi.sub_def, hg₁, hg₂, hg₁.sub hg₂, sub_smul]
+
+theorem smulLeftCLM_neg {g : E → 𝕜} (hg : ContDiff ℝ n g) :
+    smulLeftCLM Ω F₁ n (-g) = -smulLeftCLM Ω F₁ n g := by
+  ext f x
+  simp [Pi.neg_def, hg, hg.neg, neg_smul]
+
+theorem tsupport_smulLeftCLM_subset_left (g : E → 𝕜) (f : 𝓓^{n}(Ω, F₁)) :
+    tsupport (smulLeftCLM Ω F₁ n g f) ⊆ tsupport g := by
+  by_cases hg : ContDiff ℝ n g
+  · simpa [smulLeftCLM_apply hg] using tsupport_smul_subset_left g f
+  · simp [smulLeftCLM, hg]
+
+theorem tsupport_smulLeftCLM_subset_right (g : E → 𝕜) (f : 𝓓^{n}(Ω, F₁)) :
+    tsupport (smulLeftCLM Ω F₁ n g f) ⊆ tsupport f := by
+  by_cases hg : ContDiff ℝ n g
+  · simpa [smulLeftCLM_apply hg] using tsupport_smul_subset_right g f
+  · simp [smulLeftCLM, hg]
+
+end smul
+
+end Multiplication
 
 end TestFunction

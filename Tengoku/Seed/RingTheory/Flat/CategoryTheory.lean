@@ -2,13 +2,13 @@
 Copyright (c) 2024 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Flat.Basic
-public import Tengoku.Seed.Algebra.Homology.ShortComplex.ModuleCat
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Tengoku.Seed.Algebra.Homology.ShortComplex.ModuleCat
+public import Tengoku.Seed.RingTheory.Flat.Basic
 
 /-!
 # Tensoring with a flat module is an exact functor
@@ -17,16 +17,15 @@ In this file we prove that tensoring with a flat module is an exact functor.
 
 ## Main results
 
-- `Module.Flat.iff_lTensor_preserves_shortComplex_exact`: an `R`-module `M` is flat if and only if
+* `Module.Flat.iff_lTensor_preserves_shortComplex_exact`: an `R`-module `M` is flat if and only if
   for every exact sequence `A ⟶ B ⟶ C`, `M ⊗ A ⟶ M ⊗ B ⟶ M ⊗ C` is also exact.
 
-- `Module.Flat.iff_rTensor_preserves_shortComplex_exact`: an `R`-module `M` is flat if and only if
+* `Module.Flat.iff_rTensor_preserves_shortComplex_exact`: an `R`-module `M` is flat if and only if
   for every short exact sequence `A ⟶ B ⟶ C`, `A ⊗ M ⟶ B ⊗ M ⟶ C ⊗ M` is also exact.
 
 ## TODO
 
-- Relate flatness with `Tor`
-
+* Relate flatness with `Tor`
 -/
 
 public section

@@ -2,13 +2,13 @@
 Copyright (c) 2021 Riccardo Brasca. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Riccardo Brasca, Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Analysis.Normed.Group.HomCompletion
 public import Tengoku.Seed.Analysis.Normed.Group.SemiNormedGrp
 public import Tengoku.Seed.CategoryTheory.Preadditive.AdditiveFunctor
-public import Tengoku.Seed.Analysis.Normed.Group.HomCompletion
 
 /-!
 # Completions of normed groups
@@ -18,9 +18,9 @@ objects and morphisms).
 
 ## Main definitions
 
-- `SemiNormedGrp.Completion : SemiNormedGrp ⥤ SemiNormedGrp` : the completion of a
+* `SemiNormedGrp.Completion : SemiNormedGrp ⥤ SemiNormedGrp` : the completion of a
   seminormed group (defined as a functor on `SemiNormedGrp` to itself).
-- `SemiNormedGrp.Completion.lift (f : V ⟶ W) : (Completion.obj V ⟶ W)` : a normed group hom
+* `SemiNormedGrp.Completion.lift (f : V ⟶ W) : (Completion.obj V ⟶ W)` : a normed group hom
   from `V` to complete `W` extends ("lifts") to a seminormed group hom from the completion of
   `V` to `W`.
 
@@ -30,7 +30,6 @@ objects and morphisms).
   and promote the `Completion` functor below to a functor landing in this category.
 2. Prove that the functor `Completion : SemiNormedGrp ⥤ CompleteSemiNormedGrp`
   is left adjoint to the forgetful functor.
-
 -/
 
 @[expose] public section
@@ -41,20 +40,16 @@ universe u
 
 open UniformSpace CategoryTheory NormedAddGroupHom
 
-
 namespace SemiNormedGrp
 
 /-- The completion of a seminormed group, as an endofunctor on `SemiNormedGrp`. -/
 @[simps]
 def completion : SemiNormedGrp.{u} ⥤ SemiNormedGrp.{u} where
-  obj V := SemiNormedGrp.of (Completion V)
+  obj V := ↧(Completion V)
   map f := SemiNormedGrp.ofHom f.hom.completion
   map_id _ := SemiNormedGrp.hom_ext completion_id
   map_comp f g := SemiNormedGrp.hom_ext (completion_comp f.hom g.hom).symm
 
-/--
-@isnad1 id=complete.0h1v.s5.123a9ed3028c from=seed src=0 shape=668c2861 vocab=2bd47330
--/
 instance completion_completeSpace {V : SemiNormedGrp} : CompleteSpace (completion.obj V) :=
   Completion.completeSpace _
 
@@ -65,15 +60,9 @@ def completion.incl {V : SemiNormedGrp} : V ⟶ completion.obj V :=
     map_add' := Completion.coe_add
     bound' := ⟨1, fun v => by simp⟩ }
 
-/--
-@isnad1 id=eq.0h2v.s7.3e9bab79cfe2 from=seed src=0 shape=42296626 vocab=7a78fc70
--/
 theorem completion.norm_incl_eq {V : SemiNormedGrp} {v : V} : ‖completion.incl v‖ = ‖v‖ :=
   UniformSpace.Completion.norm_coe _
 
-/--
-@isnad1 id=normnoni.1h3v.s6.f6cc45b44fd8 from=seed src=0 shape=4499613c vocab=1e028602
--/
 theorem completion.map_normNoninc {V W : SemiNormedGrp} {f : V ⟶ W} (hf : f.hom.NormNoninc) :
     (completion.map f).hom.NormNoninc :=
   NormedAddGroupHom.NormNoninc.normNoninc_iff_norm_le_one.2 <|
@@ -91,9 +80,6 @@ def completion.mapHom (V W : SemiNormedGrp.{u}) :
   @AddMonoidHom.mk' _ _ (_) (_) completion.map fun f g =>
     SemiNormedGrp.hom_ext (f.hom.completion_add g.hom)
 
-/--
-@isnad1 id=eq.0h2v.s6.b0bb5d62634c from=seed src=0 shape=8b059a69 vocab=30abd6a2
--/
 theorem completion.map_zero (V W : SemiNormedGrp) : completion.map (0 : V ⟶ W) = 0 :=
   (completion.mapHom V W).map_zero
 
@@ -112,16 +98,10 @@ def completion.lift {V W : SemiNormedGrp} [CompleteSpace W] [T0Space W] (f : V �
     map_add' := f.hom.extension.toAddMonoidHom.map_add'
     bound' := f.hom.extension.bound' }
 
-/--
-@isnad1 id=eq.0h3v.s6.ca92022216ff from=seed src=0 shape=3dfc9473 vocab=f797b17b
--/
 theorem completion.lift_comp_incl {V W : SemiNormedGrp} [CompleteSpace W] [T0Space W]
     (f : V ⟶ W) : completion.incl ≫ completion.lift f = f :=
   ext <| NormedAddGroupHom.extension_coe _
 
-/--
-@isnad1 id=eq.1h4v.s6.126887037a4f from=seed src=0 shape=10b41f58 vocab=f797b17b
--/
 theorem completion.lift_unique {V W : SemiNormedGrp} [CompleteSpace W] [T0Space W]
     (f : V ⟶ W) (g : completion.obj V ⟶ W) : completion.incl ≫ g = f → g = completion.lift f :=
   fun h => SemiNormedGrp.hom_ext (NormedAddGroupHom.extension_unique _ fun v =>

@@ -2,13 +2,14 @@
 Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.TangentCone.Defs
 public import Tengoku.Seed.LinearAlgebra.Prod
 public import Tengoku.Seed.Topology.Algebra.Monoid
+
 import Tengoku.Seed.Analysis.Calculus.TangentCone.Basic
 
 /-!
@@ -57,7 +58,7 @@ theorem UniqueDiffWithinAt.prod (hs : UniqueDiffWithinAt 𝕜 s x)
   refine ⟨?_, hs.2, ht.2⟩
   have : _ ≤ Submodule.span 𝕜 (tangentConeAt 𝕜 (s ×ˢ t) (x, y)) := Submodule.span_mono
     (union_subset (subset_tangentConeAt_prod_left ht.2) (subset_tangentConeAt_prod_right hs.2))
-  rw [LinearMap.span_inl_union_inr, SetLike.le_def] at this
+  rw [LinearMap.span_inl_union_inr, le_iff_mem_imp_mem] at this
   exact (hs.1.prod ht.1).mono this
 
 /-- The product of two sets of unique differentiability is a set of unique differentiability. -/

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers, Eric Wieser, Daniel Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,21 +14,19 @@ public import Tengoku.Seed.LinearAlgebra.Multilinear.Finsupp
 
 This file proves lemmas about the action of multilinear maps on basis vectors and constructs a
 basis for multilinear maps given bases on the domain and codomain.
-
 -/
 
 @[expose] public section
 
-
 open MultilinearMap
 
-variable {ι R : Type*} [CommSemiring R]
+variable {ι R S : Type*} [CommSemiring R] [CommSemiring S] {σ : R →+* S}
   {M : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
-  {N : Type*} [AddCommMonoid N] [Module R N]
+  {N : Type*} [AddCommMonoid N] [Module S N]
 
 /-- Two multilinear maps indexed by a `Fintype` are equal if they are equal when all arguments
 are basis vectors. -/
-theorem Module.Basis.ext_multilinear [Finite ι] {f g : MultilinearMap R M N} {ιM : ι → Type*}
+theorem Module.Basis.ext_multilinear [Finite ι] {f g : (Π i, M i) →ₘₛₗ[σ] N} {ιM : ι → Type*}
     (e : ∀ i, Basis (ιM i) R (M i))
     (h : ∀ v : (i : ι) → ιM i, (f fun i ↦ e i (v i)) = g fun i ↦ e i (v i)) : f = g := by
   cases nonempty_fintype ι
@@ -49,7 +47,7 @@ variable {κ : ι → Type*} (b : (i : ι) → Basis (κ i) R (M i))
 open scoped Classical in
 /-- A basis for multilinear maps given a finite basis on each domain and a basis on the codomain. -/
 noncomputable def multilinearMap [Finite ι] [∀ i, Finite (κ i)] :
-    Basis ((Π i, κ i) × ι') R (MultilinearMap R M N) where
+    Basis ((Π i, κ i) × ι') R ((Π i, M i) →ₘₗ[R] N) where
   repr :=
     have : Fintype ι := Fintype.ofFinite _
     have (i : ι) : Fintype (κ i) := Fintype.ofFinite _
@@ -63,12 +61,7 @@ theorem multilinearMap_apply (i : (Π i, κ i) × ι') :
       ((LinearMap.id (M := R)).smulRight (b' i.2)).compMultilinearMap
         (MultilinearMap.mkPiRing R ι 1 |>.compLinearMap fun i' => (b i').coord (i.1 i')) := by
   ext x
-  simp +instances only [multilinearMap, Basis.coe_ofRepr, LinearEquiv.trans_symm,
-    LinearEquiv.symm_symm, LinearEquiv.trans_apply, LinearEquiv.multilinearMapCongrRight_symm_apply,
-    Basis.coe_repr_symm, LinearEquiv.multilinearMapCongrLeft_symm_apply, compLinearMap_apply,
-    LinearEquiv.coe_coe, LinearMap.compMultilinearMap_apply, freeFinsuppEquiv_single, one_smul,
-    Finsupp.linearCombination_single, Basis.coord_apply, mkPiRing_apply, smul_eq_mul, mul_one,
-    LinearMap.coe_smulRight, LinearMap.id_coe, id_eq, Subsingleton.elim (Fintype.ofFinite ι)]
+  simp +instances [multilinearMap, Subsingleton.elim (Fintype.ofFinite ι)]
 
 /-- The elements of the basis are the maps which scale `b' ii.2` by the
 product of all the `ii.1 ·` coordinates along `b i`. -/

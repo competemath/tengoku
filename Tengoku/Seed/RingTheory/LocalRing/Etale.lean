@@ -2,15 +2,16 @@
 Copyright (c) 2026 University of Washington Math AI Lab. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bianca Viray, Bryan Boehnke, Grant Yang, George Peykanu, Tianshuo Wang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
-public import Tengoku.Seed.RingTheory.IsAdjoinRoot
-public import Tengoku.Seed.RingTheory.LocalRing.Quotient
-public import Tengoku.Seed.RingTheory.Smooth.Flat
 public import Tengoku.Seed.RingTheory.Unramified.LocalRing
+
+import Tengoku.Seed.RingTheory.IsAdjoinRoot
+import Tengoku.Seed.RingTheory.LocalRing.Quotient
+import Tengoku.Seed.RingTheory.Smooth.Flat
 
 /-!
 # Étale extensions of local rings
@@ -35,7 +36,7 @@ These are parts 1 and 2 of Lemma 3.2 of [arXiv:2503.07846](https://arxiv.org/abs
 * `IsLocalRing.minpoly_map_residue`: the minimal polynomial of `β` over `R` maps to the
   minimal polynomial of `β mod m_S` over the residue field.
 
-## Future work
+## TODO
 
 The following results from [arXiv:2503.07846](https://arxiv.org/abs/2503.07846) (formalized at [uw-math-ai/monogenic-extensions](https://github.com/uw-math-ai/monogenic-extensions)) are planned for
 future PRs:
@@ -65,8 +66,8 @@ lemma adjoin_residue_eq_top_iff_adjoin_eq_top [Algebra.FormallyUnramified R S] (
     Algebra.adjoin (ResidueField R) {residue S β} = ⊤ ↔ Algebra.adjoin R {β} = ⊤ := by
   constructor
   · intro hβ
-    refine eq_top_iff.mpr <| Submodule.le_of_le_smul_of_le_jacobson_bot
-      (Module.finite_def.mp inferInstance) (IsLocalRing.maximalIdeal_le_jacobson ⊥)
+    refine eq_top_iff.mpr <| Submodule.le_of_le_smul_of_le_jacobson
+      (Module.finite_def.mp inferInstance) (IsLocalRing.ringJacobson_eq_maximalIdeal R).ge
       (?_ : ⊤ ≤ (adjoin R {β}).toSubmodule ⊔ maximalIdeal R • ⊤)
     intro s _
     rw [adjoin_singleton_eq_range_aeval, AlgHom.range_eq_top] at hβ

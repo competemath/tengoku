@@ -2,14 +2,13 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Chris Hughes, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.LocalRing.Basic
 
 /-!
-
 # Maximal ideal of local rings
 
 We define the maximal ideal of a local ring as the ideal of all nonunits.
@@ -18,7 +17,6 @@ We define the maximal ideal of a local ring as the ideal of all nonunits.
 
 * `IsLocalRing.maximalIdeal`: The unique maximal ideal for a local rings. Its carrier set is the
   set of nonunits.
-
 -/
 
 @[expose] public section

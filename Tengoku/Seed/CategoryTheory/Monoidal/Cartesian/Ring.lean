@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,6 @@ public import Tengoku.Seed.CategoryTheory.Monoidal.Ring
 
 /-!
 # Yoneda embedding of `RingCatObj C`
-
 -/
 
 @[expose] public section
@@ -29,7 +28,7 @@ open scoped CommRingObj RingObj
 /-- If `R` is a ring object, then `Hom(-, R)` is a presheaf of rings. -/
 @[simps! obj]
 def yonedaRingObj (R : C) [RingObj R] : Cᵒᵖ ⥤ RingCat.{v} where
-  obj X := .of (X.unop ⟶ R)
+  obj X := ↧(X.unop ⟶ R)
   map f := RingCat.ofHom
     { toFun x := f.unop ≫ x
       map_one' := by simp
@@ -58,7 +57,7 @@ def yonedaRing : RingObjCat C ⥤ Cᵒᵖ ⥤ RingCat.{v} where
 /-- If `R` is a commutative ring object, then `Hom(-, R)` is a presheaf of commutative rings. -/
 @[simps obj]
 def yonedaCommRingObj (R : C) [CommRingObj R] : Cᵒᵖ ⥤ CommRingCat.{v} where
-  obj X := .of (X.unop ⟶ R)
+  obj X := ↧(X.unop ⟶ R)
   map f := CommRingCat.ofHom ((yonedaRingObj R).map f).hom
 
 set_option backward.defeqAttrib.useBackward true in

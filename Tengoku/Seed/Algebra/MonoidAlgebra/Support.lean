@@ -2,14 +2,13 @@
 Copyright (c) 2022 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Embedding
-public import Tengoku.Seed.Algebra.MonoidAlgebra.Module
-public import Tengoku.Seed.LinearAlgebra.Finsupp.Supported
 public import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Basic
+public import Tengoku.Seed.Algebra.MonoidAlgebra.Module
 
 import Tengoku.Seed.Order.BourbakiWitt
 
@@ -42,6 +41,11 @@ theorem support_coeff_mul_subset [DecidableEq G] (x y : k[G]) :
   exact fun y hy ↦ support_single_subset.trans <| singleton_subset_iff.2 <| mem_image₂_of_mem hx hy
 
 @[deprecated (since := "2026-06-18")] alias support_single_mul_eq_image := support_coeff_mul_subset
+
+@[to_additive (dont_translate := k) card_support_coeff_mul_le]
+lemma card_support_coeff_mul_le (x y : k[G]) :
+    #(x * y).coeff.support ≤ #x.coeff.support * #y.coeff.support := by
+  classical grw [support_coeff_mul_subset, card_mul_le]
 
 @[to_additive (dont_translate := k) support_coeff_single_mul_subset]
 lemma support_coeff_single_mul_subset [DecidableEq G] (x : k[G]) (r : k) (a : G) :

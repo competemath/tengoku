@@ -2,18 +2,12 @@
 Copyright (c) 2021 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Pi
-public import Tengoku.Seed.Algebra.BigOperators.Pi
-public import Tengoku.Seed.Algebra.Opposites
-public import Tengoku.Seed.Algebra.Ring.Opposite
 public import Tengoku.Seed.CategoryTheory.FintypeCat
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.BinaryBiproducts
 public import Tengoku.Seed.CategoryTheory.Preadditive.AdditiveFunctor
-public import Tengoku.Seed.CategoryTheory.Preadditive.Basic
 public import Tengoku.Seed.CategoryTheory.Preadditive.SingleObj
 public import Tengoku.Seed.Data.Matrix.DMatrix
 public import Tengoku.Seed.Data.Matrix.Mul
@@ -41,18 +35,16 @@ the initial object in the 2-category of categories under `C` which have biproduc
 
 As a consequence, when `C` already has finite biproducts we have `Mat_ C ≌ C`.
 
-## Future work
+## TODO
 
 We should provide a more convenient `Mat R`, when `R` is a ring,
 as a category with objects `n : FinType`,
 and whose morphisms are matrices with components in `R`.
 
 Ideally this would conveniently interact with both `Mat_` and `Matrix`.
-
 -/
 
 @[expose] public section
-
 
 open CategoryTheory CategoryTheory.Preadditive
 
@@ -87,7 +79,7 @@ namespace Hom
 
 open scoped Classical in
 /-- The identity matrix consists of identity morphisms on the diagonal, and zeros elsewhere. -/
-def id (M : Mat_ C) : Hom M M := fun i j => if h : i = j then eqToHom (congr_arg M.X h) else 0
+def id (M : Mat_ C) : Hom M M := fun i j => if h : i = j then eqToHom congr(M.X $h) else 0
 
 /-- Composition of matrices using matrix multiplication. -/
 def comp {M N K : Mat_ C} (f : Hom M N) (g : Hom N K) : Hom M K := fun i k =>
@@ -166,7 +158,8 @@ open CategoryTheory.Limits
 
 set_option backward.isDefEq.respectTransparency false in
 open scoped Classical in
-/-- We now prove that `Mat_ C` has finite biproducts.
+/--
+We now prove that `Mat_ C` has finite biproducts.
 
 Be warned, however, that `Mat_ C` is not necessarily Krull-Schmidt,
 and so the internal indexing of a biproduct may have nothing to do with the external indexing,
@@ -295,7 +288,7 @@ def embedding : C ⥤ Mat_ C where
 namespace Embedding
 
 instance : (embedding C).Faithful where
-  map_injective h := congr_fun (congr_fun h PUnit.unit) PUnit.unit
+  map_injective h := congr($h PUnit.unit PUnit.unit)
 
 instance : (embedding C).Full where map_surjective f := ⟨f PUnit.unit PUnit.unit, rfl⟩
 
@@ -577,7 +570,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- Auxiliary definition for `CategoryTheory.Mat.equivalenceSingleObj`. -/
 @[simps]
 def equivalenceSingleObjInverse : Mat_ (SingleObj Rᵐᵒᵖ) ⥤ Mat R where
-  obj X := FintypeCat.of X.ι
+  obj X := ↧X.ι
   map f i j := MulOpposite.unop (f i j)
   map_id X := by
     ext
@@ -593,7 +586,7 @@ instance : (equivalenceSingleObjInverse R).Faithful where
   map_injective w := by
     ext
     apply_fun MulOpposite.unop using MulOpposite.unop_injective
-    exact congr_fun (congr_fun w _) _
+    congrm $w _ _
 
 instance : (equivalenceSingleObjInverse R).Full where
   map_surjective f := ⟨fun i j => MulOpposite.op (f i j), rfl⟩

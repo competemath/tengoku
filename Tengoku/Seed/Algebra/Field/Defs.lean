@@ -2,7 +2,7 @@
 Copyright (c) 2014 Robert Y. Lewis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Y. Lewis, Leonardo de Moura, Johannes Hölzl, Mario Carneiro, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -27,7 +27,7 @@ statements about them. For a more extensive theory of fields, see the `FieldTheo
   to an element of the field its multiplicative inverse, this predicate only assumes the existence
   and can therefore more easily be used to e.g. transfer along ring isomorphisms.
 
-## Implementation details
+## Implementation notes
 
 By convention `0⁻¹ = 0` in a field or division ring. This is due to the fact that working with total
 functions has the advantage of not constantly having to check that `x ≠ 0` when writing `x⁻¹`. With
@@ -80,7 +80,7 @@ def Rat.castRec [NatCast K] [IntCast K] [Div K] (q : ℚ) : K := q.num / q.den
 An instance of `DivisionSemiring K` includes maps `nnratCast : ℚ≥0 → K` and `nnqsmul : ℚ≥0 → K → K`.
 Those two fields are needed to implement the `DivisionSemiring K → Algebra ℚ≥0 K` instance since we
 need to control the specific definitions for some special cases of `K` (in particular `K = ℚ≥0`
-itself). See also note [forgetful inheritance].
+itself). See also {library_note}`forgetful inheritance`.
 
 If the division semiring has positive characteristic `p`, our division by zero convention forces
 `nnratCast (1 / p) = 1 / 0 = 0`. -/
@@ -102,12 +102,14 @@ class DivisionSemiring (K : Type*) extends Semiring K, GroupWithZero K, NNRatCas
   Do not use this lemma directly. Use `NNRat.smul_def` instead. -/
   protected nnqsmul_def (q : ℚ≥0) (a : K) : nnqsmul q a = NNRat.cast q * a := by intros; rfl
 
+attribute [instance 500] DivisionSemiring.toSemiring
+
 /-- A `DivisionRing` is a `Ring` with multiplicative inverses for nonzero elements.
 
 An instance of `DivisionRing K` includes maps `ratCast : ℚ → K` and `qsmul : ℚ → K → K`.
 Those two fields are needed to implement the `DivisionRing K → Algebra ℚ K` instance since we need
 to control the specific definitions for some special cases of `K` (in particular `K = ℚ` itself).
-See also note [forgetful inheritance]. Similarly, there are maps `nnratCast ℚ≥0 → K` and
+See also {library_note}`forgetful inheritance`. Similarly, there are maps `nnratCast ℚ≥0 → K` and
 `nnqsmul : ℚ≥0 → K → K` to implement the `DivisionSemiring K → Algebra ℚ≥0 K` instance.
 
 If the division ring has positive characteristic `p`, our division by zero convention forces
@@ -160,7 +162,7 @@ instance (priority := 100) DivisionRing.toDivisionSemiring [DivisionRing K] : Di
 An instance of `Semifield K` includes maps `nnratCast : ℚ≥0 → K` and `nnqsmul : ℚ≥0 → K → K`.
 Those two fields are needed to implement the `DivisionSemiring K → Algebra ℚ≥0 K` instance since we
 need to control the specific definitions for some special cases of `K` (in particular `K = ℚ≥0`
-itself). See also note [forgetful inheritance].
+itself). See also {library_note}`forgetful inheritance`.
 
 If the semifield has positive characteristic `p`, our division by zero convention forces
 `nnratCast (1 / p) = 1 / 0 = 0`. -/
@@ -171,7 +173,7 @@ class Semifield (K : Type*) extends CommSemiring K, DivisionSemiring K, CommGrou
 An instance of `Field K` includes maps `ratCast : ℚ → K` and `qsmul : ℚ → K → K`.
 Those two fields are needed to implement the `DivisionRing K → Algebra ℚ K` instance since we need
 to control the specific definitions for some special cases of `K` (in particular `K = ℚ` itself).
-See also note [forgetful inheritance].
+See also {library_note}`forgetful inheritance`.
 
 If the field has positive characteristic `p`, our division by zero convention forces
 `ratCast (1 / p) = 1 / 0 = 0`. -/
@@ -213,7 +215,6 @@ theorem smul_one_eq_cast (A : Type*) [DivisionRing A] (m : ℚ) : m • (1 : A) 
 
 end Rat
 
-/-- `OfScientific.ofScientific` is the simp-normal form. -/
-@[simp]
+@[deprecated ofScientific_ofNat_ofNat (since := "2026-11-23")]
 theorem Rat.ofScientific_eq_ofScientific (m : ℕ) (s : Bool) (e : ℕ) :
     Rat.ofScientific (OfNat.ofNat m) s (OfNat.ofNat e) = OfScientific.ofScientific m s e := rfl

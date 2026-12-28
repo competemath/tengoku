@@ -2,17 +2,15 @@
 Copyright (c) 2025 Bjørn Kjos-Hanssen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bjørn Kjos-Hanssen, Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Compactification.OnePoint.Basic
 public import Tengoku.Seed.Geometry.Manifold.Instances.Sphere
+public import Tengoku.Seed.Topology.Compactification.OnePoint.Basic
 
 /-!
-
 # One-point compactification of Euclidean space is homeomorphic to the sphere.
-
 -/
 
 @[expose] public section
@@ -44,5 +42,6 @@ def onePointEquivSphereOfFinrankEq {ι V : Type*} [Fintype ι]
   have hv₀ : v ≠ 0 := fun contra ↦ by simp [contra] at hv
   have : Fact (finrank ℝ (EuclideanSpace ℝ ι) = finrank ℝ V + 1) := ⟨by simp [h]⟩
   have hV : finrank ℝ V = finrank ℝ (ℝ ∙ v)ᗮ := (finrank_orthogonal_span_singleton hv₀).symm
-  letI e : V ≃ₜ (ℝ ∙ v)ᗮ := (FiniteDimensional.nonempty_continuousLinearEquiv_of_finrank_eq hV).some
+  letI e : V ≃ₜ (ℝ ∙ v)ᗮ :=
+    (FiniteDimensional.nonempty_continuousLinearEquiv_of_finrank_eq hV).some.toHomeomorph
   exact e.onePointCongr.trans <| onePointHyperplaneHomeoUnitSphere hv

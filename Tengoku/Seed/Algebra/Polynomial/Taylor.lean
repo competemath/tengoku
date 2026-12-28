@@ -2,14 +2,14 @@
 Copyright (c) 2021 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Polynomial.AlgebraMap
-public import Tengoku.Seed.Algebra.Polynomial.Degree.Lemmas
-public import Tengoku.Seed.Algebra.Polynomial.Eval.SMul
 public import Tengoku.Seed.Algebra.Polynomial.HasseDeriv
+
+import Tengoku.Seed.Algebra.Polynomial.Eval.SMul
 
 /-!
 # Taylor expansions of polynomials
@@ -21,11 +21,9 @@ public import Tengoku.Seed.Algebra.Polynomial.HasseDeriv
   `(Polynomial.hasseDeriv k f).eval r`
 * `Polynomial.eq_zero_of_hasseDeriv_eq_zero`:
   the identity principle: a polynomial is 0 iff all its Hasse derivatives are zero
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -128,6 +126,10 @@ section Ring
 
 variable {R : Type*} [Ring R]
 
+@[simp]
+theorem taylor_X_sub_C (r : R) : taylor r (X - C r) = X := by
+  rw [map_sub, taylor_X, taylor_C, add_sub_cancel_right]
+
 theorem taylor_injective (r : R) : Function.Injective (taylor r) :=
   (injective_iff_map_eq_zero' _).2 (taylor_eq_zero r)
 
@@ -160,6 +162,12 @@ theorem taylor_taylor (f : R[X]) (r s : R) : taylor r (taylor s f) = taylor (r +
 
 theorem taylor_eval (r : R) (f : R[X]) (s : R) : (taylor r f).eval s = f.eval (s + r) := by
   simp only [taylor_apply, eval_comp, eval_C, eval_X, eval_add]
+
+/-- Taylor expansion commutes with differentiation. -/
+theorem taylor_derivative (r : R) (p : R[X]) :
+    taylor r (derivative p) = derivative (taylor r p) := by
+  rw [taylor_apply, taylor_apply, derivative_comp, derivative_add, derivative_X, derivative_C,
+    add_zero, one_mul]
 
 theorem exists_mul_sq_add_linear_part_eq_eval_add (p : R[X]) (x y : R) :
     ∃ c : R, c * y ^ 2 + p.derivative.eval x * y + p.eval x = p.eval (x + y) := by

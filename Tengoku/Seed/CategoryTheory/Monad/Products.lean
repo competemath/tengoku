@@ -2,11 +2,10 @@
 Copyright (c) 2021 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Comma.Over.Basic
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts
 public import Tengoku.Seed.CategoryTheory.Monad.Algebra
 
@@ -25,7 +24,6 @@ is a monadic right adjoint.
 
 @[expose] public section
 
-
 noncomputable section
 
 universe v u
@@ -42,8 +40,6 @@ open Comonad
 
 variable [HasBinaryProducts C]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- `X ⨯ -` has a comonad structure. This is sometimes called the writer comonad. -/
 @[simps!]
 def prodComonad : Comonad C where
@@ -61,7 +57,6 @@ def coalgebraToOver : Coalgebra (prodComonad X) ⥤ Over X where
   map f := Over.homMk f.f (by simp [← dsimp% f.h_assoc])
 
 set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The backward direction of the equivalence from coalgebras for the product comonad to the over
 category.
 -/
@@ -87,10 +82,8 @@ end
 
 section
 
-
 variable [HasBinaryCoproducts C]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- `X ⨿ -` has a monad structure. This is sometimes called the either monad. -/
 @[simps!]
 def coprodMonad : Monad C where

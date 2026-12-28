@@ -2,7 +2,7 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,7 @@ public import Tengoku.Seed.Tactic.Positivity.Core
 An ordered algebra is an ordered semiring, which is an algebra over an ordered commutative semiring,
 for which scalar multiplication is "compatible" with the two orders.
 
-The prototypical example is 2x2 matrices over the reals or complexes (or indeed any C^* algebra)
+The prototypical example is 2x2 matrices over the reals or complexes (or indeed any C⋆-algebra)
 where the ordering the one determined by the positive cone of positive operators,
 i.e. `A ≤ B` iff `B - A = star R * R` for some `R`.
 (We don't yet have this example in mathlib.)

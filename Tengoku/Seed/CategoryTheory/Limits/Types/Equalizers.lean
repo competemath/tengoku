@@ -2,19 +2,17 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Equalizers
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Limits
-public import Tengoku.Seed.Tactic.CategoryTheory.Elementwise
 
 /-!
 # Equalizers in Type
 
 The equalizer of a pair of maps `(g, h)` from `X` to `Y` is the subtype `{x : Y // g x = h x}`.
-
 -/
 
 @[expose] public section
@@ -47,16 +45,10 @@ noncomputable def typeEqualizerOfUnique (t : ∀ y : Y, g y = h y → ∃! x : X
 /-- The converse of `type_equalizer_of_unique`. -/
 theorem unique_of_type_equalizer (t : IsLimit (Fork.ofι _ w)) (y : Y) (hy : g y = h y) :
     ∃! x : X, f x = y := by
+  rw [((mono_iff_injective f).1 (Fork.IsLimit.mono t)).existsUnique_iff_exists]
   let y' : PUnit ⟶ Y := ↾fun _ => y
   have hy' : y' ≫ g = y' ≫ h := by ext; exact hy
-  refine ⟨(Fork.IsLimit.lift' t _ hy').1 ⟨⟩, congr_hom (Fork.IsLimit.lift' t y' _).2 ⟨⟩, ?_⟩
-  intro x' hx'
-  suffices (fun _ : PUnit => x') = (Fork.IsLimit.lift' t y' hy').1 by
-    rw [← this]
-  apply TypeCat.homEquiv.symm.injective
-  apply Fork.IsLimit.hom_ext t
-  ext ⟨⟩
-  apply hx'.trans (congr_hom (Fork.IsLimit.lift' t _ hy').2 ⟨⟩).symm
+  exact ⟨(Fork.IsLimit.lift' t _ hy').val ⟨⟩, congr_hom (Fork.IsLimit.lift' t y' _).property ⟨⟩⟩
 
 theorem type_equalizer_iff_unique :
     Nonempty (IsLimit (Fork.ofι _ w)) ↔ ∀ y : Y, g y = h y → ∃! x : X, f x = y :=

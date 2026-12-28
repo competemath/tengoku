@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,7 @@ public import Tengoku.Seed.SetTheory.Ordinal.Family
 /-!
 # Rank in a well-founded relation
 
-For `r` a well-founded relation, `IsWellFounded.rank r a` is recursively defined as the least
+For `r` a well-founded relation, `WellFounded.rank r a` is recursively defined as the least
 ordinal greater than the ranks of all elements below `a`.
 -/
 
@@ -21,7 +21,7 @@ universe u
 
 variable {α : Type u} {a b : α}
 
-/-! ### Rank of an accessible value -/
+/-! ## Rank of an accessible value -/
 
 namespace Acc
 
@@ -31,11 +31,11 @@ variable {r : α → α → Prop}
 smallest ordinal greater than the ranks of all elements below it (i.e. elements `b` such that
 `r b a`). -/
 noncomputable def rank (h : Acc r a) : Ordinal.{u} :=
-  Acc.recOn h fun a _h ih => ⨆ b : { b // r b a }, Order.succ (ih b b.2)
+  Acc.recOn' h fun a _h ih => ⨆ b : { b // r b a }, Order.succ (ih b b.property)
 
 theorem rank_eq (h : Acc r a) :
-    h.rank = ⨆ b : { b // r b a }, Order.succ (h.inv b.2).rank := by
-  change (Acc.intro a fun _ => h.inv).rank = _
+    h.rank = ⨆ b : { b // r b a }, Order.succ (h.inv b.property).rank := by
+  rw [rank, Acc.recOn', Acc.rec'_eq]
   rfl
 
 /-- if `r a b` then the rank of `a` is less than the rank of `b`. -/
@@ -58,42 +58,42 @@ theorem mem_range_rank_of_le {o : Ordinal} (ha : Acc r a) (ho : o ≤ ha.rank) :
 
 end Acc
 
-/-! ### Rank in a well-founded relation -/
+/-! ## Rank in a well-founded relation -/
 
-namespace IsWellFounded
+namespace WellFounded
 
-variable (r : α → α → Prop) [hwf : IsWellFounded α r]
+variable (r : α → α → Prop) [hwf : WellFounded r]
 
 /-- The rank of an element `a` under a well-founded relation `r` is defined recursively as the
 smallest ordinal greater than the ranks of all elements below it (i.e. elements `b` such that
 `r b a`). -/
 noncomputable def rank (a : α) : Ordinal.{u} :=
-  (hwf.apply r a).rank
+  (hwf.apply a).rank
 
 theorem rank_eq (a : α) : rank r a = ⨆ b : { b // r b a }, Order.succ (rank r b) :=
-  (hwf.apply r a).rank_eq
+  (hwf.apply a).rank_eq
 
-variable {r : α → α → Prop} [hwf : IsWellFounded α r]
+variable {r : α → α → Prop} [hwf : WellFounded r]
 
 theorem rank_lt_of_rel (h : r a b) : rank r a < rank r b :=
   Acc.rank_lt_of_rel _ h
 
 theorem mem_range_rank_of_le {o : Ordinal} (h : o ≤ rank r a) : o ∈ Set.range (rank r) := by
-  obtain ⟨b, hb, rfl⟩ := Acc.mem_range_rank_of_le (hwf.apply r a) h
+  obtain ⟨b, hb, rfl⟩ := Acc.mem_range_rank_of_le (hwf.apply a) h
   exact ⟨b, rfl⟩
 
-end IsWellFounded
+end WellFounded
 
 theorem WellFoundedLT.rank_strictMono [Preorder α] [WellFoundedLT α] :
-    StrictMono (IsWellFounded.rank (α := α) (· < ·)) :=
-  fun _ _ => IsWellFounded.rank_lt_of_rel
+    StrictMono (WellFounded.rank (α := α) (· < ·)) :=
+  fun _ _ => WellFounded.rank_lt_of_rel
 
 theorem WellFoundedGT.rank_strictAnti [Preorder α] [WellFoundedGT α] :
-    StrictAnti (IsWellFounded.rank (α := α) (· > ·)) :=
-  fun _ _ a => IsWellFounded.rank_lt_of_rel a
+    StrictAnti (WellFounded.rank (α := α) (· > ·)) :=
+  fun _ _ a => WellFounded.rank_lt_of_rel a
 
 @[simp]
-theorem IsWellFounded.rank_eq_typein (r) [IsWellOrder α r] : rank r = Ordinal.typein r := by
+theorem WellFounded.rank_eq_typein (r) [IsWellOrder α r] : rank r = Ordinal.typein r := by
   classical
   let := linearOrderOfSTO r
   ext a

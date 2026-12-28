@@ -2,27 +2,22 @@
 Copyright (c) 2018 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Mario Carneiro, Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Fin.Fin2
 public import Tengoku.Seed.Data.TypeVec
-public import Tengoku.Seed.Logic.Equiv.Defs
 
 /-!
-
 # Functors between the category of tuples of types, and the category Type
 
 Features:
 
 * `MvFunctor n` : the type class of multivariate functors
 * `f <$$> x`    : notation for map
-
 -/
 
 @[expose] public section
-
 
 universe u v w
 
@@ -63,8 +58,6 @@ theorem of_mem_supp {α : TypeVec n} {x : F α} {P : ∀ ⦃i⦄, α i → Prop}
 
 end MvFunctor
 
-
-
 /-- laws for `MvFunctor` -/
 class LawfulMvFunctor {n : ℕ} (F : TypeVec n → Type*) [MvFunctor F] : Prop where
   /-- `map` preserved identities, i.e., maps identity on `α` to identity on `F α` -/
@@ -88,7 +81,6 @@ variable (P : α ⟹ «repeat» n Prop) (R : α ⊗ α ⟹ «repeat» n Prop)
 /-- adapt `MvFunctor.LiftP` to accept predicates as arrows -/
 def LiftP' : F α → Prop :=
   MvFunctor.LiftP fun i x => ofRepeat <| P i x
-
 
 /-- adapt `MvFunctor.LiftR` to accept relations as arrows -/
 def LiftR' : F α → F α → Prop :=

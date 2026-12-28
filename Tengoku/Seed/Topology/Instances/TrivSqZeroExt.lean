@@ -2,14 +2,15 @@
 Copyright (c) 2023 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.TrivSqZeroExt.Basic
 public import Tengoku.Seed.Topology.Algebra.InfiniteSum.Basic
-public import Tengoku.Seed.Topology.Algebra.IsUniformGroup.Constructions
 public import Tengoku.Seed.Topology.Algebra.Module.ContinuousLinearMap.PiProd
+
+import Tengoku.Seed.Topology.Algebra.IsUniformGroup.Constructions
 
 /-!
 # Topology on `TrivSqZeroExt R M`
@@ -25,7 +26,6 @@ one value.
 ## Main results
 
 * `TrivSqZeroExt.topologicalRing`: the ring operations are continuous
-
 -/
 
 @[expose] public section
@@ -105,7 +105,7 @@ instance [Mul R] [Add M] [SMul R M] [SMul Rᵐᵒᵖ M] [ContinuousMul R] [Conti
     [ContinuousSMul Rᵐᵒᵖ M] [ContinuousAdd M] : ContinuousMul (tsze R M) :=
   ⟨((continuous_fst.comp continuous_fst).mul (continuous_fst.comp continuous_snd)).prodMk <|
       ((continuous_fst.comp continuous_fst).smul (continuous_snd.comp continuous_snd)).add
-        ((MulOpposite.continuous_op.comp <| continuous_fst.comp <| continuous_snd).smul
+        ((MulOpposite.continuous_op.comp <| continuous_fst.comp continuous_snd).smul
           (continuous_snd.comp continuous_fst))⟩
 
 instance [Neg R] [Neg M] [ContinuousNeg R] [ContinuousNeg M] : ContinuousNeg (tsze R M) :=
@@ -163,7 +163,7 @@ instance [AddGroup R] [AddGroup M] [IsUniformAddGroup R] [IsUniformAddGroup M] :
     IsUniformAddGroup (tsze R M) :=
   inferInstanceAs <| IsUniformAddGroup (R × M)
 
-open Uniformity
+open scoped Uniformity
 
 theorem uniformity_def :
     𝓤 (tsze R M) =

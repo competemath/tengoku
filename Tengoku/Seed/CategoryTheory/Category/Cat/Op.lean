@@ -2,12 +2,11 @@
 Copyright (c) 2025 Jakob von Raumer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jakob von Raumer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Category.Cat
-public import Tengoku.Seed.CategoryTheory.Opposites
 
 /-!
 # The dualizing functor on `Cat`
@@ -28,7 +27,7 @@ namespace Cat
 /-- The endofunctor `Cat ⥤ Cat` assigning to each category its opposite category. -/
 @[simps]
 def opFunctor : Cat.{v₁, u₁} ⥤ Cat.{v₁, u₁} where
-  obj C := .of Cᵒᵖ
+  obj C := ↧Cᵒᵖ
   map F := F.toFunctor.op.toCatHom
 
 /-- The natural isomorphism between the double application of `Cat.opFunctor` and the

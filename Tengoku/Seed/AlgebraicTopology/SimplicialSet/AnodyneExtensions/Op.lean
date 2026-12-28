@@ -2,11 +2,10 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.SubcomplexOp
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Pairing
 
 /-!
@@ -14,7 +13,6 @@ public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Pai
 
 Let `A` be a subcomplex of a simplicial set `X`. If `P` is a pairing of `A`,
 we construct a pairing `P.op` for the subcomplex `A.op` of `X.op`.
-
 -/
 
 @[expose] public section
@@ -27,7 +25,7 @@ variable {X : SSet.{u}} {A : X.Subcomplex} (P : A.Pairing)
 
 /-- If `P` is a pairing for a subcomplex `A` of a simplicial set `X`,
 this is the corresponding pairing of `A.op`. -/
-@[simps I II]
+@[implicit_reducible, simps I II]
 def op : A.op.Pairing where
   I := Subcomplex.N.opEquiv ⁻¹' P.I
   II := Subcomplex.N.opEquiv ⁻¹' P.II
@@ -36,27 +34,18 @@ def op : A.op.Pairing where
   p := (N.opEquiv.subtypeEquiv (by simp)).trans
     (P.p.trans (N.opEquiv.symm.subtypeEquiv (by simp)))
 
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h4v.s10.027a7f9f0af7 from=seed src=0 shape=9efbde66 vocab=5e07d334
--/
 @[simp]
 lemma op_p (x : P.II) :
-    dsimp% P.op.p ⟨Subcomplex.N.opEquiv.symm x.1, x.2⟩ =
+    dsimp% P.op.p ⟨Subcomplex.N.opEquiv.symm x.val, x.property⟩ =
       ⟨Subcomplex.N.opEquiv.symm (P.p x), by simp⟩ := rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=iff.0h5v.s8.1695157291cf from=seed src=0 shape=dc12879c vocab=4eecfa55
--/
 lemma op_ancestralRel_iff (x y : P.II) :
-    P.op.AncestralRel ⟨Subcomplex.N.opEquiv.symm x.1, x.2⟩
-      ⟨Subcomplex.N.opEquiv.symm y.1, y.2⟩ ↔ P.AncestralRel x y :=
-  and_congr (not_congr (by aesop)) (by simp)
+    P.op.AncestralRel ⟨Subcomplex.N.opEquiv.symm x.val, x.property⟩
+      ⟨Subcomplex.N.opEquiv.symm y.val, y.property⟩ ↔ P.AncestralRel x y :=
+  and_congr (not_congr (by simp [Subtype.ext_iff])) (by simp)
 
 instance [P.IsProper] : P.op.IsProper where
-  isUniquelyCodimOneFace x := (P.isUniquelyCodimOneFace ⟨_, x.2⟩).op
+  isUniquelyCodimOneFace x := (P.isUniquelyCodimOneFace ⟨_, x.property⟩).op
 
 instance [P.IsRegular] : P.op.IsRegular where
   wf := by
@@ -64,7 +53,7 @@ instance [P.IsRegular] : P.op.IsRegular where
     rw [wellFounded_iff_isEmpty_descending_chain] at hP ⊢
     by_contra!
     obtain ⟨f, hf⟩ := this
-    refine hP.false ⟨fun n ↦ ⟨_, (f n).2⟩, fun n ↦ ?_⟩
+    refine hP.false ⟨fun n ↦ ⟨_, (f n).property⟩, fun n ↦ ?_⟩
     simpa [← P.op_ancestralRel_iff] using hf n
 
 end SSet.Subcomplex.Pairing

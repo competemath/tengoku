@@ -2,17 +2,18 @@
 Copyright (c) 2023 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.DirectSum.LinearMap
 public import Tengoku.Seed.Algebra.Lie.InvariantForm
 public import Tengoku.Seed.Algebra.Lie.Weights.Cartan
 public import Tengoku.Seed.Algebra.Lie.Weights.Linear
 public import Tengoku.Seed.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Tengoku.Seed.LinearAlgebra.BilinearForm.TensorProduct
-public import Tengoku.Seed.LinearAlgebra.PID
+
+import Tengoku.Seed.Algebra.DirectSum.LinearMap
+import Tengoku.Seed.LinearAlgebra.PID
 
 /-!
 # The trace and Killing forms of a Lie algebra.
@@ -67,9 +68,11 @@ lemma traceForm_isSymm : LinearMap.IsSymm (traceForm R L M) := ⟨LieModule.trac
 @[simp] lemma traceForm_flip : LinearMap.flip (traceForm R L M) = traceForm R L M :=
   Eq.symm <| LinearMap.ext₂ <| traceForm_comm R L M
 
-/-- The trace form of a Lie module is compatible with the action of the Lie algebra.
+/--
+The trace form of a Lie module is compatible with the action of the Lie algebra.
 
-See also `LieModule.traceForm_apply_lie_apply'`. -/
+See also `LieModule.traceForm_apply_lie_apply'`.
+-/
 lemma traceForm_apply_lie_apply (x y z : L) :
     traceForm R L M ⁅x, y⁆ z = traceForm R L M x ⁅y, z⁆ := by
   calc traceForm R L M ⁅x, y⁆ z
@@ -145,7 +148,7 @@ lemma traceForm_genWeightSpace_eq [Module.Free R M]
   have h₂ : χ x • d • χ y = d • (χ x * χ y) := by
     simpa [nsmul_eq_mul, smul_eq_mul] using mul_left_comm (χ x) d (χ y)
   have := traceForm_eq_zero_of_isNilpotent R L (shiftedGenWeightSpace R L M χ)
-  replace this := LinearMap.congr_fun (LinearMap.congr_fun this x) y
+  replace this := congr($this x y)
   rwa [LinearMap.zero_apply, LinearMap.zero_apply, traceForm_apply_apply,
     shiftedGenWeightSpace.toEnd_eq, shiftedGenWeightSpace.toEnd_eq,
     ← LinearEquiv.conj_comp, LinearMap.trace_conj', LinearMap.comp_sub, LinearMap.sub_comp,
@@ -308,7 +311,7 @@ lemma lowerCentralSeries_one_inf_center_le_ker_traceForm [Module.Free R M] [Modu
   replace hzc : 1 ⊗ₜ[R] z ∈ LieAlgebra.center A (A ⊗[R] L) := by
     simp only [mem_maxTrivSubmodule] at hzc ⊢
     intro y
-    exact y.induction_on rfl (fun a u ↦ by simp [hzc u])
+    exact y.inductionOn (fun a u ↦ by simp [hzc u])
       (fun u v hu hv ↦ by simp [A, hu, hv])
   apply LinearMap.trace_comp_eq_zero_of_commute_of_trace_restrict_eq_zero
   · exact IsTriangularizable.maxGenEigenspace_eq_top (1 ⊗ₜ[R] x)
@@ -368,9 +371,11 @@ end LieSubmodule
 
 section LieAlgebra
 
-/-- A finite, free (as an `R`-module) Lie algebra `L` carries a bilinear form on `L`.
+/--
+A finite, free (as an `R`-module) Lie algebra `L` carries a bilinear form on `L`.
 
-This is a specialisation of `LieModule.traceForm` to the adjoint representation of `L`. -/
+This is a specialisation of `LieModule.traceForm` to the adjoint representation of `L`.
+-/
 noncomputable abbrev killingForm : LinearMap.BilinForm R L := LieModule.traceForm R L L
 
 open LieAlgebra in

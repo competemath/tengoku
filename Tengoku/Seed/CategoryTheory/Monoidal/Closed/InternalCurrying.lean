@@ -2,7 +2,7 @@
 Copyright (c) 2026 Daniel Carranza. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Carranza
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,7 +13,6 @@ public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
 
 For a closed monoidal category `C`, we construct the isomorphism of internal hom objects
 `C(x ⊗ y, z) ≅ C(y, C(x, z))` for any triple of objects `x y z : C`.
-
 -/
 
 @[expose] public section

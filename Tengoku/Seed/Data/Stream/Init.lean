@@ -2,15 +2,15 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Stream.Defs
-public import Tengoku.Seed.Logic.Function.Basic
-public import Tengoku.Seed.Data.Nat.Basic
-public import Tengoku.Seed.Tactic.Common
 public import Tengoku.Seed.Tactic.Attr.Core
+public import Tengoku.Seed.Tactic.Common
+
+import Tengoku.Seed.Data.Nat.Basic
 
 /-!
 # Streams a.k.a. infinite lists a.k.a. infinite sequences
@@ -43,7 +43,6 @@ protected theorem ext {s₁ s₂ : Stream' α} : (∀ n, get s₁ n = get s₂ n
 theorem get_zero_cons (a : α) (s : Stream' α) : get (a::s) 0 = a :=
   rfl
 
-@[simp]
 theorem head_cons (a : α) (s : Stream' α) : head (a::s) = a :=
   rfl
 
@@ -143,7 +142,6 @@ theorem get_map (n : ℕ) (s : Stream' α) : get (map f s) n = f (get s n) :=
 
 theorem tail_map (s : Stream' α) : tail (map f s) = map f (tail s) := rfl
 
-@[simp]
 theorem head_map (s : Stream' α) : head (map f s) = f (head s) :=
   rfl
 
@@ -249,7 +247,6 @@ theorem iterate_eq (f : α → α) (a : α) : iterate f a = a::iterate f (f a) :
   rw [← Stream'.eta (iterate f a)]
   rw [tail_iterate]; rfl
 
-@[simp]
 theorem get_zero_iterate (f : α → α) (a : α) : get (iterate f a) 0 = a :=
   rfl
 
@@ -468,7 +465,7 @@ lemma get_append_left (h : n < x.length) : (x ++ₛ a).get n = x[n] := by
 @[simp] lemma get_append_length : (x ++ₛ a).get x.length = a.get 0 := get_append_right 0 x a
 
 lemma append_right_injective (h : x ++ₛ a = x ++ₛ b) : a = b := by
-  ext n; replace h := congr_arg (fun a ↦ a.get (x.length + n)) h; simpa using h
+  ext n; replace h := congr($(h).get (x.length + n)); simpa using h
 
 @[simp] lemma append_right_inj : x ++ₛ a = x ++ₛ b ↔ a = b :=
   ⟨append_right_injective x a b, by simp +contextual⟩

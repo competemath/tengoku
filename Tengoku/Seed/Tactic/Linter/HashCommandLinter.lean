@@ -2,20 +2,21 @@
 Copyright (c) 2024 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public meta import Lean.Elab.Command
+public meta import Lean.Parser.Command
 -- Import this linter explicitly to ensure that
 -- this file has a valid copyright header and module docstring.
 public meta import Tengoku.Seed.Tactic.Linter.Header  -- shake: keep
-public import Lean.Parser.Command
 
 /-!
 # `#`-command linter
 
-The `#`-command linter produces a warning when a command starting with `#` is used *and*
+The `#`-command linter produces a warning when a command starting with `#` is used _and_
+
 * either the command emits no message;
 * or `warningAsError` is set to `true`.
 
@@ -61,14 +62,16 @@ partial def withSetOptionIn' (cmd : CommandElab) : CommandElab := fun stx => do
 /-- `allowed_commands` is the `HashSet` of `#`-commands that are allowed in 'Mathlib'. -/
 abbrev allowed_commands : Std.HashSet String := { "#adaptation_note" }
 
-/-- Checks that no command beginning with `#` is present in 'Mathlib',
+/--
+Checks that no command beginning with `#` is present in 'Mathlib',
 except for the ones in `allowed_commands`.
 
 If `warningAsError` is `true`, then the linter logs an info (rather than a warning).
 This means that CI will eventually fail on `#`-commands, but does not stop it from continuing.
 
 However, in order to avoid local clutter, when `warningAsError` is `false`, the linter
-logs a warning only for the `#`-commands that do not already emit a message. -/
+logs a warning only for the `#`-commands that do not already emit a message.
+-/
 def hashCommandLinter : Linter where run := withSetOptionIn' fun stx => do
   if getLinterValue linter.hashCommand (← getLinterOptions) &&
     ((← get).messages.reportedPlusUnreported.isEmpty || warningAsError.get (← getOptions))

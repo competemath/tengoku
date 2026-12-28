@@ -2,15 +2,16 @@
 Copyright (c) 2018 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Control.Applicative
 public import Tengoku.Seed.Control.Traversable.Basic
 public import Tengoku.Seed.Data.List.Forall2
 public import Tengoku.Seed.Data.Set.Functor
-public import Tengoku.Seed.Data.List.Basic
+
+import Tengoku.Seed.Control.Applicative
+import Tengoku.Seed.Data.List.Basic
 
 /-!
 # LawfulTraversable instances
@@ -20,7 +21,6 @@ This file provides instances of `LawfulTraversable` for types from the core libr
 -/
 
 public section
-
 
 universe u v
 
@@ -38,7 +38,8 @@ theorem Option.id_traverse {α} (x : Option α) : Option.traverse (pure : α →
 theorem Option.comp_traverse {α β γ} (f : β → F γ) (g : α → G β) (x : Option α) :
     Option.traverse (Comp.mk ∘ (f <$> ·) ∘ g) x =
       Comp.mk (Option.traverse f <$> Option.traverse g x) := by
-  cases x <;> (simp [Option.traverse, Option.mapM, functor_norm] <;> rfl)
+  cases x <;> simp [Option.traverse, Option.mapM, functor_norm]
+  rfl
 
 theorem Option.traverse_eq_map_id {α β} (f : α → β) (x : Option α) :
     Option.traverse ((pure : _ → Id _) ∘ f) x = (pure : _ → Id _) (f <$> x) := by cases x <;> rfl
@@ -150,7 +151,8 @@ variable [LawfulApplicative G]
 protected theorem comp_traverse {α β γ : Type u} (f : β → F γ) (g : α → G β) (x : σ ⊕ α) :
     Sum.traverse (Comp.mk ∘ (f <$> ·) ∘ g) x =
     Comp.mk.{u} (Sum.traverse f <$> Sum.traverse g x) := by
-  cases x <;> (simp! [Sum.traverse, map_id, functor_norm] <;> rfl)
+  cases x <;> simp! [Sum.traverse, map_id, functor_norm]
+  rfl
 
 protected theorem traverse_eq_map_id {α β} (f : α → β) (x : σ ⊕ α) :
     Sum.traverse ((pure : _ → Id _) ∘ f) x = (pure : _ → Id _) (f <$> x) := by

@@ -2,7 +2,7 @@
 Copyright (c) 2022 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,11 +10,11 @@ public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basi
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.Composition
 
 /-!
-
 # Equifibered natural transformation
 
 ## Main definition
-- `CategoryTheory.NatTrans.Equifibered`:
+
+* `CategoryTheory.NatTrans.Equifibered`:
   A natural transformation `α : F ⟶ G` is equifibered if every commutative square of the following
   form is a pullback.
   ```
@@ -22,12 +22,10 @@ public import Tengoku.Seed.CategoryTheory.MorphismProperty.Composition
    ↓      ↓
   G(X) → G(Y)
   ```
-- `CategoryTheory.NatTrans.Coequifibered`: The dual notion.
-
+* `CategoryTheory.NatTrans.Coequifibered`: The dual notion.
 -/
 
 @[expose] public section
-
 
 open CategoryTheory.Limits CategoryTheory.Functor
 
@@ -50,8 +48,6 @@ def Equifibered : MorphismProperty (J ⥤ C) :=
 
 theorem Equifibered.of_isIso {F G : J ⥤ C} (α : F ⟶ G) [IsIso α] : Equifibered α :=
   fun _ _ f => IsPullback.of_vert_isIso ⟨naturality _ f⟩
-
-@[deprecated (since := "2026-02-01")] alias equifibered_of_isIso := Equifibered.of_isIso
 
 theorem Equifibered.comp {F G H : J ⥤ C} {α : F ⟶ G} {β : G ⟶ H} (hα : Equifibered α)
     (hβ : Equifibered β) : Equifibered (α ≫ β) :=
@@ -91,8 +87,6 @@ def Coequifibered : MorphismProperty (J ⥤ C) :=
 
 theorem Coequifibered.of_isIso {F G : J ⥤ C} (α : F ⟶ G) [IsIso α] : Coequifibered α :=
   fun _ _ f => .of_vert_isIso ⟨naturality _ f⟩
-
-@[deprecated (since := "2026-02-01")] alias Coequifibered_of_isIso := Coequifibered.of_isIso
 
 theorem Coequifibered.comp {F G H : J ⥤ C} {α : F ⟶ G} {β : G ⟶ H} (hα : Coequifibered α)
     (hβ : Coequifibered β) : Coequifibered (α ≫ β) :=

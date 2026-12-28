@@ -2,14 +2,15 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Closed
 public import Tengoku.Seed.CategoryTheory.Sites.Coverage
-public import Tengoku.Seed.CategoryTheory.Sites.Precoverage.Subsheaf
-public import Tengoku.Seed.Logic.Small.Set
+
+import Tengoku.Seed.CategoryTheory.Sites.Closed
+import Tengoku.Seed.CategoryTheory.Sites.Precoverage.Subsheaf
+import Tengoku.Seed.Logic.Small.Set
 
 /-!
 # Generators of a Grothendieck topology
@@ -21,7 +22,7 @@ if it is a sheaf for every covering in `K`.
 If `K` generates `J`, then `J` is the smallest Grothendieck topology containing `K`. The converse
 only holds if `K` is a coverage or a pretopology.
 
-## Implementation details
+## Implementation notes
 
 For `C : Type u` and `Category.{v} C`, the definition of `Precoverage.Generates` quantifies over
 presheafs `Cᵒᵖ ⥤ Type max u v`. We then show that this implies that the condition holds
@@ -81,7 +82,7 @@ lemma Generates.isSheaf_of_forall (h : K.Generates J) (F : Cᵒᵖ ⥤ Type w)
   refine ⟨?_, ?_⟩
   · intro x t₁ t₂ ht₁ ht₂
     let 𝒮 (Z : C) : Set (F.obj (.op Z)) :=
-      .range (fun (g : { g : Z ⟶ X | S.arrows g }) ↦ x _ g.2) ∪
+      .range (fun (g : { g : Z ⟶ X | S.arrows g }) ↦ x _ g.property) ∪
       .range (fun (g : Z ⟶ X) ↦ F.map g.op t₁) ∪ .range (fun (g : Z ⟶ X) ↦ F.map g.op t₂)
     let Q : Subfunctor F := K.subsheafify 𝒮
     have (Z : C) : _root_.Small.{max u v} (Q.toFunctor.obj (Opposite.op Z)) :=
@@ -98,7 +99,7 @@ lemma Generates.isSheaf_of_forall (h : K.Generates J) (F : Cᵒᵖ ⥤ Type w)
   · -- Let `x` be a compatible family of elements over `S`. We need to show it glues.
     intro x hx
     -- Let `𝒮` be the family of subsets consisting of the family of elements `x`.
-    let 𝒮 (Z : C) := Set.range (fun (g : { g : Z ⟶ X | S.arrows g }) ↦ x _ g.2)
+    let 𝒮 (Z : C) := Set.range (fun (g : { g : Z ⟶ X | S.arrows g }) ↦ x _ g.property)
     /- Let `Q` be the smallest `K`-subsheaf of `K` containing `𝒮`. This is `max u v`-small, because
     `𝒮` is `max u v`-small. -/
     let Q : Subfunctor F := K.subsheafify 𝒮

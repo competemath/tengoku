@@ -2,11 +2,10 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.LiftingProperties.Basic
 public import Tengoku.Seed.CategoryTheory.Comma.Over.Basic
 
 /-!
@@ -19,7 +18,6 @@ in the category `C`. It follows that if `i` and `p` are
 morphisms in `Over S`, then `i` has the left lifting
 property with respect to `p` when `i.left` has
 the left lifting property with respect to `p.left`.
-
 -/
 
 public section
@@ -44,14 +42,29 @@ lemma over {X₁ X₂ X₃ X₄ : Over S}
       (by rw [← Over.w b, ← sq'.fac_right_assoc, Over.w r])
   }⟩⟩
 
+lemma under {X₁ X₂ X₃ X₄ : Under S}
+    {t : X₁ ⟶ X₂} {l : X₁ ⟶ X₃} {r : X₂ ⟶ X₄} {b : X₃ ⟶ X₄} {sq : CommSq t l r b}
+    [CommSq.HasLift (f := t.right) (i := l.right) (p := r.right) (g := b.right)
+      (sq.map (Under.forget _))] :
+    sq.HasLift := by
+  let sq' := sq.map (Under.forget _)
+  dsimp at sq'
+  exact ⟨⟨{
+    l := Under.homMk sq'.lift
+      (by rw [← Under.w_assoc l, sq'.fac_left, Under.w t])
+  }⟩⟩
+
 end CommSq.HasLift
 
 namespace HasLiftingProperty
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma over {A B X Y : Over S}
     (i : A ⟶ B) (p : X ⟶ Y) [HasLiftingProperty i.left p.left] :
     HasLiftingProperty i p := ⟨fun _ ↦ .over⟩
+
+lemma under {A B X Y : Under S}
+    (i : A ⟶ B) (p : X ⟶ Y) [HasLiftingProperty i.right p.right] :
+    HasLiftingProperty i p := ⟨fun _ ↦ .under⟩
 
 end HasLiftingProperty
 

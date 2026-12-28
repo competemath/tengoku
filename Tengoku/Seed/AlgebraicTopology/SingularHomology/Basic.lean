@@ -2,7 +2,7 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,14 +10,14 @@ public import Tengoku.Seed.Algebra.Homology.AlternatingConst
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Homology.Basic
 public import Tengoku.Seed.AlgebraicTopology.SingularSet
 public import Tengoku.Seed.CategoryTheory.Adjunction.Whiskering
-public import Tengoku.Seed.CategoryTheory.Limits.MonoCoprod
+
+import Tengoku.Seed.CategoryTheory.Limits.MonoCoprod
 
 /-!
 # Singular homology
 
 In this file, we define the singular chain complex and singular homology of a topological space.
 We also calculate the homology of a totally disconnected space as an example.
-
 -/
 
 @[expose] public section
@@ -42,7 +42,6 @@ instance : (singularChainComplexFunctor C).Additive := by
   delta singularChainComplexFunctor
   infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 instance [Limits.HasPullbacks C] {X : C} :
     ((singularChainComplexFunctor C).obj X).PreservesMonomorphisms where
   preserves f _ := by
@@ -68,9 +67,6 @@ def singularChainComplexFunctorAdjunction : (Functor.postcompose₂.obj (eval _ 
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h3v.s11.50444d09f020 from=seed src=0 shape=49886bec vocab=123fda03
--/
 lemma singularChainComplexFunctorAdjunction_unit_app (R : C) :
     (singularChainComplexFunctorAdjunction C n).unit.app R =
       Sigma.ι (fun _ ↦ R) ((stdSimplexToTop.app ⦋n⦌).app (.op ⦋n⦌)
@@ -82,11 +78,6 @@ lemma singularChainComplexFunctorAdjunction_unit_app (R : C) :
   simp [stdSimplexToTop]
   rfl
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h5v.s11.89c13e37feb5 from=seed src=0 shape=ff8f453d vocab=e83f19bc
--/
 lemma ι_singularChainComplexFunctorAdjunction_counit_app_app (F : TopCat ⥤ C) (X : TopCat) (i) :
     Sigma.ι _ i ≫ ((singularChainComplexFunctorAdjunction C n).counit.app F).app X =
       F.map i.down := by
@@ -99,7 +90,7 @@ lemma ι_singularChainComplexFunctorAdjunction_counit_app_app (F : TopCat ⥤ C)
     simp
   · congr 1
     rw [← reassoc_of% sSetTopAdj_unit_app_app_down]
-    exact congr(($(sSetTopAdj.right_triangle_components X).app (.op ⦋n⦌) i).down)
+    congrm ($(sSetTopAdj.right_triangle_components X).app (.op ⦋n⦌) i).down
 
 end Adjunction
 
@@ -119,9 +110,6 @@ def singularChainComplexFunctorIsoOfTotallyDisconnectedSpace :
     (TopCat.toSSetIsoConst X) ≪≫ Functor.constComp _ _ _) ≪≫
     AlgebraicTopology.alternatingFaceMapComplexConst.app _
 
-/--
-@isnad1 id=exactat.1h4v.s7.c2939046d6fe from=seed src=0 shape=74a051a5 vocab=10ce6344
--/
 lemma singularChainComplexFunctor_exactAt_of_totallyDisconnectedSpace
     (hn : n ≠ 0) :
     (((singularChainComplexFunctor C).obj R).obj X).ExactAt n :=
@@ -130,9 +118,6 @@ lemma singularChainComplexFunctor_exactAt_of_totallyDisconnectedSpace
   .of_iso (ChainComplex.alternatingConst_exactAt _ _ hn)
     (singularChainComplexFunctorIsoOfTotallyDisconnectedSpace C R X).symm
 
-/--
-@isnad1 id=iszero.1h4v.s6.daf1d900b0b8 from=seed src=0 shape=b313da25 vocab=f2ba2614
--/
 lemma isZero_singularHomologyFunctor_of_totallyDisconnectedSpace
     [CategoryWithHomology C] (hn : n ≠ 0) :
     IsZero (((singularHomologyFunctor C n).obj R).obj X) :=

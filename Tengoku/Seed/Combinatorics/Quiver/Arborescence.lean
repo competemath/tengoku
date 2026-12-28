@@ -2,7 +2,7 @@
 Copyright (c) 2021 David Wärn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Wärn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,13 +18,13 @@ that for every `b : V` there is a unique path from `root` to `b`.
 
 ## Main definitions
 
-- `Quiver.Arborescence V`: a typeclass asserting that `V` is an arborescence
-- `arborescenceMk`: a convenient way of proving that a quiver is an arborescence
-- `RootedConnected r`: a typeclass asserting that there is at least one path from `r` to `b` for
+* `Quiver.Arborescence V`: a typeclass asserting that `V` is an arborescence
+* `arborescenceMk`: a convenient way of proving that a quiver is an arborescence
+* `RootedConnected r`: a typeclass asserting that there is at least one path from `r` to `b` for
   every `b`.
-- `geodesicSubtree r`: given `[RootedConnected r]`, this is a subquiver of `V` which contains
+* `geodesicSubtree r`: given `[RootedConnected r]`, this is a subquiver of `V` which contains
   just enough edges to include a shortest path from `r` to `b` for every `b`.
-- `geodesicArborescence : Arborescence (geodesicSubtree r)`: an instance saying that the geodesic
+* `geodesicArborescence : Arborescence (geodesicSubtree r)`: an instance saying that the geodesic
   subtree is an arborescence. This proves the directed analogue of 'every connected graph has a
   spanning tree'. This proof avoids the use of Zorn's lemma.
 -/
@@ -51,10 +51,10 @@ instance {V : Type u} [Quiver V] [Arborescence V] (b : V) : Unique (Path (root V
   Arborescence.uniquePath b
 
 /-- To show that `[Quiver V]` is an arborescence with root `r : V`, it suffices to
-  - provide a height function `V → ℕ` such that every arrow goes from a
+  * provide a height function `V → ℕ` such that every arrow goes from a
     lower vertex to a higher vertex,
-  - show that every vertex has at most one arrow to it, and
-  - show that every vertex other than `r` has an arrow to it. -/
+  * show that every vertex has at most one arrow to it, and
+  * show that every vertex other than `r` has an arrow to it. -/
 @[instance_reducible]
 noncomputable def arborescenceMk {V : Type u} [Quiver V] (r : V) (height : V → ℕ)
     (height_lt : ∀ ⦃a b⦄, (a ⟶ b) → height a < height b)

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Yourong Zang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yourong Zang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,9 +26,9 @@ a nonzero multiple of a linear isometry.
 * `isConformalMap_of_subsingleton`: all continuous linear maps on singleton spaces are conformal
 
 See `Analysis.InnerProductSpace.ConformalLinearMap` for
+
 * `isConformalMap_iff`: a map between inner product spaces is conformal
   iff it preserves inner products up to a fixed scalar factor.
-
 
 ## Tags
 
@@ -40,7 +40,6 @@ The definition of conformality in this file does NOT require the maps to be orie
 -/
 
 @[expose] public section
-
 
 noncomputable section
 

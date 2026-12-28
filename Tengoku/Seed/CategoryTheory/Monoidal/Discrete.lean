@@ -2,7 +2,7 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ Multiplicative morphisms induce monoidal functors.
 -/
 
 @[expose] public section
-
 
 universe u u'
 
@@ -46,7 +45,7 @@ variable {M} {N : Type u'} [Monoid N]
 /-- A multiplicative morphism between monoids gives a monoidal functor between the corresponding
 discrete monoidal categories.
 -/
-@[to_additive Discrete.addMonoidalFunctor /--
+@[to_additive (attr := implicit_reducible) Discrete.addMonoidalFunctor /--
 An additive morphism between `AddMonoid`s gives a
 monoidal functor between the corresponding discrete monoidal categories. -/]
 def Discrete.monoidalFunctor (F : M →* N) : Discrete M ⥤ Discrete N :=
@@ -92,7 +91,6 @@ def Discrete.monoidalFunctorComp (F : M →* N) (G : N →* K) :
     Discrete.monoidalFunctor F ⋙ Discrete.monoidalFunctor G ≅
       Discrete.monoidalFunctor (G.comp F) := Iso.refl _
 
-set_option backward.isDefEq.respectTransparency false in
 @[to_additive Discrete.addMonoidalFunctorComp_isMonoidal]
 instance Discrete.monoidalFunctorComp_isMonoidal (F : M →* N) (G : N →* K) :
     NatTrans.IsMonoidal (Discrete.monoidalFunctorComp F G).hom where

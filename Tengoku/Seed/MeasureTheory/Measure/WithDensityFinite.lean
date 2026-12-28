@@ -2,7 +2,7 @@
 Copyright (c) 2024 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,9 +19,9 @@ As a corollary, `μ` can be represented as `μ.toFinite.withDensity (μ.rnDeriv 
 
 Our definition of `MeasureTheory.Measure.toFinite` ensures some extra properties:
 
-- if `μ` is a finite measure, then `μ.toFinite = μ[|univ] = (μ univ)⁻¹ • μ`;
-- in particular, `μ.toFinite = μ` for a probability measure;
-- if `μ ≠ 0`, then `μ.toFinite` is a probability measure.
+* if `μ` is a finite measure, then `μ.toFinite = μ[|univ] = (μ univ)⁻¹ • μ`;
+* in particular, `μ.toFinite = μ` for a probability measure;
+* if `μ ≠ 0`, then `μ.toFinite` is a probability measure.
 
 ## Main definitions
 
@@ -35,7 +35,6 @@ In this definition and the results below, `μ` is an s-finite measure (`SFinite 
 * `absolutelyContinuous_toFinite`: `μ ≪ μ.toFinite`.
 * `toFinite_absolutelyContinuous`: `μ.toFinite ≪ μ`.
 * `ae_toFinite`: `ae μ.toFinite = ae μ`.
-
 -/
 
 @[expose] public section
@@ -117,7 +116,7 @@ lemma restrict_compl_sigmaFiniteSet [SFinite μ] :
   rw [Measure.sigmaFiniteSet,
     restrict_compl_sigmaFiniteSetWRT (Measure.AbsolutelyContinuous.refl μ)]
   ext t ht
-  simp only [Measure.smul_apply, smul_eq_mul]
+  simp only [smul_apply, smul_eq_mul]
   rw [Measure.restrict_apply ht, Measure.restrict_apply ht]
   by_cases hμt : μ (t ∩ (μ.sigmaFiniteSetWRT μ)ᶜ) = 0
   · rw [hμt, toFinite_absolutelyContinuous μ hμt]

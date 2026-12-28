@@ -2,7 +2,7 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Chris Hughes, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.Algebra.Group.Units.Defs
 public import Tengoku.Seed.Algebra.Ring.Defs
 
 /-!
-
 # Local rings
 
 Define the notion of a local ring for non-commutative semirings. In the commutative case,
@@ -21,7 +20,6 @@ maximal ideal in `IsLocalRing.of_unique_max_ideal` and `IsLocalRing.maximal_idea
 
 * `IsLocalRing`: A predicate on semirings, stating that for any pair of elements that
   adds up to `1`, one of them is a unit.
-
 -/
 
 public section

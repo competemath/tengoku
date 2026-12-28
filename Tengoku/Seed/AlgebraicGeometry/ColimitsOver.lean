@@ -2,7 +2,7 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.AlgebraicGeometry.RelativeGluing
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.OverAdjunction
 
 /-!
-
 # Colimits in `P.Over ⊤ S`
 
 Let `P` be a morphism property in the category of schemes and `S` be a scheme. Let
@@ -19,14 +18,13 @@ Let `P` be a morphism property in the category of schemes and `S` be a scheme. L
 Suppose the restrictions of `D` to `Dᵢ : J ⥤ P.Over ⊤ (𝒰.X i)` have a colimit for every `i`,
 then we show that also `D` has a colimit under the following assumptions:
 
-- `P` is local on the source.
-- For `i ⟶ j`, the transition map `𝒰.X i ⟶ 𝒰.X j` satisfies `P`.
-- For `i ⟶ j`, the base change functor `P.Over ⊤ (𝒰.X j) ⥤ P.Over ⊤ (𝒰.X i)` preserves
+* `P` is local on the source.
+* For `i ⟶ j`, the transition map `𝒰.X i ⟶ 𝒰.X j` satisfies `P`.
+* For `i ⟶ j`, the base change functor `P.Over ⊤ (𝒰.X j) ⥤ P.Over ⊤ (𝒰.X i)` preserves
   colimits of shape `J`.
 
 This can be used to reduce existence of certain colimits in `P.Over ⊤ S` to the case where
 `S` is affine.
-
 -/
 
 @[expose] public section
@@ -79,9 +77,6 @@ def transitionMap {i j : 𝒰.I₀} (hij : i ⟶ j) :
   (isColimitOfPreserves (Over.map ⊤ (d.prop_trans hij)) (d.isColimit i)).desc
     (d.transitionCocone hij)
 
-/--
-@isnad1 id=eq.0h10v.s13.0dc8b802cec7 from=seed src=0 shape=9cf0425b vocab=a7fdc8a3
--/
 @[reassoc]
 lemma cocone_ι_transitionMap {i j : 𝒰.I₀} (hij : i ⟶ j) (a : J) :
     (Over.map ⊤ (d.prop_trans hij)).map ((d.cocone i).ι.app a) ≫
@@ -89,12 +84,9 @@ lemma cocone_ι_transitionMap {i j : 𝒰.I₀} (hij : i ⟶ j) (a : J) :
   simp [transitionMap, ← Functor.mapCocone_ι_app, transitionCocone]
 
 set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h7v.s11.0e0c9d2f3fca from=seed src=0 shape=ad1a9555 vocab=bcbfe178
--/
 @[simp]
 lemma transitionMap_id (i : 𝒰.I₀) :
-    d.transitionMap (𝟙 i) = ((Over.mapId _ _ _).hom.app <| (d.cocone i).pt) := by
+    d.transitionMap (𝟙 i) = ((Over.mapId _ _ _).hom.app (d.cocone i).pt) := by
   apply (isColimitOfPreserves (Over.map ⊤ (d.prop_trans <| 𝟙 i)) (d.isColimit i)).hom_ext
   intro
   ext
@@ -102,9 +94,6 @@ lemma transitionMap_id (i : 𝒰.I₀) :
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h11v.s13.31fa10c8a416 from=seed src=0 shape=a138e980 vocab=a1ac486b
--/
 @[simp]
 lemma transitionMap_comp {i j k : 𝒰.I₀} (hij : i ⟶ j) (hjk : j ⟶ k) :
     d.transitionMap (hij ≫ hjk) =
@@ -126,9 +115,6 @@ variable [∀ {i j} (hij : i ⟶ j), PreservesColimitsOfShape J (Over.pullback P
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=ispullba.0h9v.s12.eff0e17c44ae from=seed src=0 shape=43dc7ede vocab=1c5d1a48
--/
 lemma isPullback {i j : 𝒰.I₀} (hij : i ⟶ j) :
     IsPullback (d.transitionMap hij).left (d.cocone i).pt.hom
       (d.cocone j).pt.hom (𝒰.trans hij) := by
@@ -187,21 +173,13 @@ def pullbackGluedIso (i : 𝒰.I₀) :
     (MorphismProperty.Over.pullback P ⊤ (𝒰.f i)).obj d.glued ≅ (d.cocone i).pt :=
   Over.isoMk (d.relativeGluingData.isPullback_natTrans_ι_toBase i).flip.isoPullback.symm
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h7v.s12.c2c1a0b770c8 from=seed src=0 shape=614870a1 vocab=ff1c57ce
--/
 @[reassoc (attr := simp)]
 lemma pullbackGluedIso_inv_fst (i : 𝒰.I₀) : (d.pullbackGluedIso i).inv.left ≫ pullback.fst _ _ =
     colimit.ι d.relativeGluingData.functor i := by
   simp [pullbackGluedIso, glued]
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h7v.s12.ce5ed0371a1e from=seed src=0 shape=94168d4c vocab=61b95dbe
--/
 @[reassoc (attr := simp)]
 lemma pullbackGluedIso_inv_snd (i : 𝒰.I₀) :
     (d.pullbackGluedIso i).inv.left ≫ pullback.snd _ _ = (d.cocone i).pt.hom := by
@@ -236,9 +214,6 @@ noncomputable def gluedCocone : Cocone D := by
       ← Over.comp_left_assoc, ← Comma.comp_hom, ← Functor.comp_map, Cocone.w]
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h8v.s13.45eb5341b7dc from=seed src=0 shape=e1f60619 vocab=0d8a2092
--/
 @[reassoc]
 lemma fst_gluedCocone_ι (a : J) (i : 𝒰.I₀) :
     pullback.fst (D.obj a).hom (𝒰.f i) ≫
@@ -309,9 +284,6 @@ def isColimitGluedCocone : IsColimit d.gluedCocone := by
 
 end ColimitGluingData
 
-/--
-@isnad1 id=hascolim.0h6v.s10.ff989aac9885 from=seed src=0 shape=00fdfa20 vocab=3f275205
--/
 lemma hasColimit_of_locallyDirected
     (H : ∀ {i j} (hij : i ⟶ j), P (𝒰.trans hij))
     [∀ {i j : 𝒰.I₀} (hij : i ⟶ j), PreservesColimitsOfShape J (Over.pullback P ⊤ (𝒰.trans hij))]

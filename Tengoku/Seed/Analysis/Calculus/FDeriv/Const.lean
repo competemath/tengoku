@@ -2,7 +2,7 @@
 Copyright (c) 2019 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Sébastien Gouëzel, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,15 +19,12 @@ functions, including various special cases such as the functions `0`, `1`, `Nat.
 ## Tags
 
 derivative, differentiable, Fréchet, calculus
-
 -/
 
 public section
 
 open Asymptotics Function Filter Set
 open scoped Topology NNReal ENNReal
-
-noncomputable section
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
 variable {E : Type*} [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
@@ -185,7 +182,7 @@ theorem differentiableWithinAt_ofNat (n : ℕ) [OfNat F n] :
     DifferentiableWithinAt 𝕜 (ofNat(n) : E → F) s x := differentiableWithinAt_const _
 
 theorem fderivWithin_const_apply (c : F) : fderivWithin 𝕜 (fun _ => c) s x = 0 := by
-  rw [fderivWithin, ite_eq_left]
+  rw [fderivWithin_def, ite_eq_left]
   apply hasFDerivWithinAt_const
 
 @[simp]
@@ -216,15 +213,11 @@ theorem fderivWithin_ofNat (n : ℕ) [OfNat F n] : fderivWithin 𝕜 (ofNat(n) :
   fderivWithin_const _
 
 theorem fderiv_const_apply (c : F) : fderiv 𝕜 (fun _ => c) x = 0 := by
-  rw [fderiv, fderivWithin_const_apply]
+  rw [← fderivWithin_univ, fderivWithin_const_apply]
 
-@[simp]
-theorem fderiv_fun_const (c : F) : fderiv 𝕜 (fun _ : E => c) = 0 := by
-  rw [← fderivWithin_univ, fderivWithin_fun_const]
-
-@[simp]
-theorem fderiv_const (c : F) : fderiv 𝕜 (Function.const E c) = 0 :=
-  fderiv_fun_const c
+@[to_fun (attr := simp) fderiv_fun_const]
+theorem fderiv_const (c : F) : fderiv 𝕜 (Function.const E c) = 0 := by
+  rw [← fderivWithin_univ, fderivWithin_const]
 
 @[simp]
 theorem fderiv_zero : fderiv 𝕜 (0 : E → F) = 0 := fderiv_const _
@@ -396,6 +389,3 @@ protected theorem HasCompactSupport.fderiv_apply (hf : HasCompactSupport f) (v :
   hf.of_isClosed_subset (isClosed_tsupport _) (tsupport_fderiv_apply_subset 𝕜 v)
 
 end Support
-
-
-end

@@ -2,18 +2,14 @@
 Copyright (c) 2022 Sam van Gool and Jake Levinson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sam van Gool, Jake Levinson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Sheaves.Presheaf
-public import Tengoku.Seed.Topology.Sheaves.Stalks
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Filtered
-public import Tengoku.Seed.CategoryTheory.Sites.LocallySurjective
 public import Tengoku.Seed.CategoryTheory.Sites.EpiMono
+public import Tengoku.Seed.Topology.Sheaves.Stalks
 
 /-!
-
 # Locally surjective maps of presheaves.
 
 Let `X` be a topological space, `ℱ` and `𝒢` presheaves on `X`, `T : ℱ ⟶ 𝒢` a map.
@@ -24,14 +20,12 @@ In this file we formulate two notions for what it means for
   1. For each open set `U`, each section `t : 𝒢(U)` is in the image of `T`
      after passing to some open cover of `U`.
 
-  2. For each `x : X`, the map of *stalks* `Tₓ : ℱₓ ⟶ 𝒢ₓ` is surjective.
+  2. For each `x : X`, the map of _stalks_ `Tₓ : ℱₓ ⟶ 𝒢ₓ` is surjective.
 
 We prove that these are equivalent.
-
 -/
 
 @[expose] public section
-
 
 universe v u
 
@@ -59,7 +53,7 @@ such that `$T_*(s_V) = t|_V$`.
 
 See `TopCat.Presheaf.isLocallySurjective_iff` below.
 -/
-def IsLocallySurjective (T : ℱ ⟶ 𝒢) :=
+abbrev IsLocallySurjective (T : ℱ ⟶ 𝒢) :=
   CategoryTheory.Presheaf.IsLocallySurjective (Opens.grothendieckTopology X) T
 
 theorem isLocallySurjective_iff (T : ℱ ⟶ 𝒢) :
@@ -75,7 +69,6 @@ section SurjectiveOnStalks
 
 variable [Limits.HasColimits C] [Limits.PreservesFilteredColimits (forget C)]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- An equivalent condition for a map of presheaves to be locally surjective
 is for all the induced maps on stalks to be surjective. -/
 theorem locally_surjective_iff_surjective_on_stalks (T : ℱ ⟶ 𝒢) :
@@ -111,10 +104,10 @@ theorem locally_surjective_iff_surjective_on_stalks (T : ℱ ⟶ 𝒢) :
     have key_W := 𝒢.germ_eq x hxV hxU (T.app _ s) t <| by
       convert! hs_x using 1
       symm
-      convert! stalkFunctor_map_germ_apply _ _ _ _ s
+      convert stalkFunctor_map_germ_apply _ _ _ _ s
     obtain ⟨W, hxW, hWV, hWU, h_eq⟩ := key_W
     refine ⟨W, hWU, ⟨ℱ.map hWV.op s, ?_⟩, hxW⟩
-    convert! h_eq using 1
+    convert h_eq using 1
     simp only [← ConcreteCategory.comp_apply, T.naturality]
 
 end SurjectiveOnStalks

@@ -2,13 +2,12 @@
 Copyright (c) 2026 Robert Hawkins. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Hawkins
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.SymmetricAlgebra.Basic
 public import Tengoku.Seed.RingTheory.Bialgebra.Basic
-public import Tengoku.Seed.RingTheory.TensorProduct.Maps
 
 /-!
 # Bialgebra structure on `SymmetricAlgebra R M`
@@ -55,7 +54,7 @@ instance instIsCocomm : Coalgebra.IsCocomm R (SymmetricAlgebra R M) where
       ext x
       simp
       abel
-    exact congr(($h).toLinearMap)
+    congrm ($h).toLinearMap
 
 @[simp]
 theorem counitAlgHom_eq :

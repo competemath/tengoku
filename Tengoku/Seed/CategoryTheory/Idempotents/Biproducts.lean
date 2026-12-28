@@ -2,14 +2,13 @@
 Copyright (c) 2022 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Idempotents.Karoubi
 
 /-!
-
 # Biproducts in the idempotent completion of a preadditive category
 
 In this file, we define an instance expressing that if `C` is an additive category
@@ -19,11 +18,9 @@ We also obtain that for all `P : Karoubi C` where `C` is a preadditive category 
 is a canonical isomorphism `P ⊞ P.complement ≅ (toKaroubi C).obj P.X` in the category
 `Karoubi C` where `P.complement` is the formal direct factor of `P.X` corresponding to
 the idempotent endomorphism `𝟙 P.X - P.p`.
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 

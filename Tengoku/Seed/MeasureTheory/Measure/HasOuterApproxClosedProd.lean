@@ -2,7 +2,7 @@
 Copyright (c) 2025 Etienne Marion. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -82,7 +82,7 @@ lemma ext_of_lintegral_prod_mul_prod_boundedContinuousFunction
       ∫⁻ p, (∏ i, f i (p.1 i)) * ∏ j, g j (p.2 j) ∂μ =
       ∫⁻ p, (∏ i, f i (p.1 i)) * ∏ j, g j (p.2 j) ∂ν) :
     μ = ν := by
-  have hμν : μ univ = ν univ := by convert! h 1 1 <;> simp
+  have hμν : μ univ = ν univ := by convert h 1 1 <;> simp
   have : IsFiniteMeasure ν := ⟨by simp [← hμν]⟩
   let π : Set (Set ((Π i, X i) × (Π j, Y j))) :=
     Set.image2 (fun s t ↦ s ×ˢ t) (Set.univ.pi '' (Set.univ.pi fun _ ↦ {s | IsClosed s}))
@@ -136,7 +136,7 @@ lemma ext_of_lintegral_prod_mul_prod_boundedContinuousFunction
     refine tendsto_lintegral_filter_of_dominated_convergence 1
       (Eventually.of_forall <| by fun_prop) (Eventually.of_forall fun n ↦ ae_of_all _ fun ω ↦ ?_)
       (by simp) (ae_of_all _ this)
-    grw [Finset.prod_le_one (by simp), Finset.prod_le_one (by simp)]
+    grw [Finset.prod_le_one₀ (by simp), Finset.prod_le_one₀ (by simp)]
     · simp
     · exact fun j _ ↦ HasOuterApproxClosed.apprSeq_apply_le_one (ht j) _ _
     · exact fun i _ ↦ HasOuterApproxClosed.apprSeq_apply_le_one (hs i) _ _
@@ -147,11 +147,11 @@ lemma ext_of_lintegral_prod_mul_prod_boundedContinuousFunction
     refine tendsto_lintegral_filter_of_dominated_convergence 1
       (Eventually.of_forall <| by fun_prop) (Eventually.of_forall fun _ ↦ ae_of_all _ fun _ ↦ ?_)
       (by simp) (ae_of_all _ this)
-    grw [Finset.prod_le_one (by simp), Finset.prod_le_one (by simp)]
+    grw [Finset.prod_le_one₀ (by simp), Finset.prod_le_one₀ (by simp)]
     · simp
     · exact fun j _ ↦ HasOuterApproxClosed.apprSeq_apply_le_one (ht j) _ _
     · exact fun i _ ↦ HasOuterApproxClosed.apprSeq_apply_le_one (hs i) _ _
-  convert! tendsto_nhds_unique h1 h2 <;>
+  convert tendsto_nhds_unique h1 h2 <;>
     simp [(MeasurableSet.univ_pi (fun i ↦ (hs i).measurableSet)).prod
       (.univ_pi (fun j ↦ (ht j).measurableSet))]
 

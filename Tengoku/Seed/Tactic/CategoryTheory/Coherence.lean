@@ -2,15 +2,15 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Yuma Mizuno, Oleksandr Manzyuk
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Lean.Meta.Tactic.Congr
+public meta import Tengoku.Seed.Lean.Meta
 public import Tengoku.Seed.CategoryTheory.Monoidal.Free.Basic
 public import Tengoku.Seed.Tactic.CategoryTheory.BicategoryCoherence
 public import Tengoku.Seed.Tactic.CategoryTheory.MonoidalComp
-public import Lean.Meta.Tactic.Congr
-public import Tengoku.Seed.Lean.Meta
 
 /-!
 # A `coherence` tactic for monoidal categories
@@ -24,7 +24,6 @@ A simpler version of this tactic is `pure_coherence`,
 which proves that any two morphisms (with the same source and target)
 in a monoidal category which are built out of associators and unitors
 are equal.
-
 -/
 
 public section
@@ -150,8 +149,6 @@ meta def monoidalCoherence (g : MVarId) : TermElabM Unit := g.withContext do
   let [] ← g₂.applyConst ``Subsingleton.elim
     | exception g "This shouldn't happen; Subsingleton.elim does not create goals."
 
-@[deprecated (since := "2026-05-27")] alias monoidal_coherence := monoidalCoherence
-
 open Mathlib.Tactic.BicategoryCoherence
 
 /--
@@ -165,7 +162,7 @@ meta register_option warn.refl_coherence : Bool := {
 /--
 `pure_coherence` uses the coherence theorem for monoidal categories to prove the goal.
 It can prove any equality made up only of associators, unitors, and identities.
-```lean
+```code lean
 example {C : Type} [Category* C] [MonoidalCategory C] :
   (λ_ (𝟙_ C)).hom = (ρ_ (𝟙_ C)).hom := by
   pure_coherence
@@ -276,8 +273,6 @@ meta def coherenceLoop (maxSteps := 37) : TacticM Unit :=
         exception' "`coherence` tactic failed, non-structural morphisms don't match"
       -- and whose second terms can be identified by recursively called `coherence`.
       coherenceLoop maxSteps'
-
-@[deprecated (since := "2026-05-27")] alias coherence_loop := coherenceLoop
 
 open Lean.Parser.Tactic
 

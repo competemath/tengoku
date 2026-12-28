@@ -3,19 +3,12 @@ Copyright (c) 2025 Hang Lu Su. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Riccardo Brasca, Fabrizio Barroero, Stefano Francaviglia,
   Francesco Milizia, Valerio Proietti, Hang Lu Su, Lawrence Wu, Javier Gómez Zaragoza
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Subgroup.Basic
-public import Tengoku.Seed.GroupTheory.Schreier
-public import Tengoku.Seed.Data.Set.Finite.Basic
-public import Tengoku.Seed.Data.Finite.Sum
-public import Tengoku.Seed.GroupTheory.FreeGroup.Basic
-public import Tengoku.Seed.GroupTheory.Coprod.Basic
 public import Tengoku.Seed.GroupTheory.PresentedGroup
-public import Tengoku.Seed.GroupTheory.QuotientGroup.Basic
-public import Tengoku.Seed.Logic.Equiv.Fin.Basic
+public import Tengoku.Seed.GroupTheory.Schreier
 
 /-!
 # Finitely Presented Groups
@@ -23,16 +16,19 @@ public import Tengoku.Seed.Logic.Equiv.Fin.Basic
 This file defines finitely presented groups.
 
 ## Main definitions
+
 * `Subgroup.IsFinitelyNormallyGenerated N`: says that the subgroup `N` is the normal closure of a
   finite set.
 * `IsFinitelyPresented`: defines when a group is finitely presented.
 
 ## Main results
+
 * `Subgroup.IsFinitelyNormallyGenerated.map`: Being the normal closure of a finite set is preserved
-under surjective homomorphism.
+  under surjective homomorphism.
 * `IsFinitelyPresented.equiv`: finitely presented groups are closed under isomorphism.
 
 ## Tags
+
 finitely presented group, finitely generated normal closure
 -/
 
@@ -62,8 +58,8 @@ protected theorem map {N : Subgroup G} (hN : N.IsFinitelyNormallyGenerated)
   rw [← hSclosure, Subgroup.map_normalClosure _ _ hf]
 
 @[to_additive]
-theorem of_FG (N : Subgroup G) [N.Normal] [h : Group.FG N] : N.IsFinitelyNormallyGenerated := by
-  obtain ⟨S, rfl, hS⟩ := N.fg_iff.mp ((Group.fg_iff_subgroup_fg N).mp h)
+theorem of_FG (N : Subgroup G) [N.Normal] [h : IsMulFG N] : N.IsFinitelyNormallyGenerated := by
+  obtain ⟨S, hS, rfl⟩ := Subgroup.isMulFG_iff_finite.mp h
   exact ⟨S, hS, le_antisymm (normalClosure_le_normal subset_closure) closure_le_normalClosure⟩
 
 open Function Set Subgroup in
@@ -147,8 +143,8 @@ theorem exists_mulEquiv_presentedGroup [hg : IsFinitelyPresented G] :
 instance [Finite α] : IsFinitelyPresented (FreeGroup α) := by
   have ⟨n, _, f, hf_surj, hf_inj⟩ := Finite.exists_equiv_fin α
   refine ⟨n, FreeGroup.map f, FreeGroup.map_surjective hf_surj.surjective, ?_⟩
-  · rw [(FreeGroup.map f).ker_eq_bot (FreeGroup.map_injective hf_inj.injective)]
-    exact .bot
+  rw [(FreeGroup.map f).ker_eq_bot (FreeGroup.map_injective hf_inj.injective)]
+  exact .bot
 
 instance [Finite α] (s : Set (FreeGroup α)) [Finite s] :
     IsFinitelyPresented (PresentedGroup s) :=

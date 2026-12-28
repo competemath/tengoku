@@ -2,14 +2,13 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.FunctorCategory
 public import Tengoku.Seed.CategoryTheory.Enriched.Ordinary.Basic
-public import Tengoku.Seed.CategoryTheory.Functor.Category
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.End
+public import Tengoku.Seed.CategoryTheory.Monoidal.FunctorCategory
 
 /-!
 # Functor categories are enriched
@@ -26,7 +25,6 @@ is defined by sending `j : J` to the previously defined `enrichedHom`
 for the "restriction" of `F₁` and `F₂` to the category `Under j`.
 The definition `isLimitConeFunctorEnrichedHom` shows that
 `enriched V F₁ F₂` is the limit of the functor `functorEnrichedHom V F₁ F₂`.
-
 -/
 
 set_option backward.defeqAttrib.useBackward true
@@ -83,7 +81,6 @@ lemma enrichedHom_condition' {i j : J} (f : i ⟶ j) :
 
 variable {F₁ F₂}
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- Given functors `F₁` and `F₂` in `J ⥤ C`, where `C` is a `V`-enriched ordinary category,
 this is the bijection `(F₁ ⟶ F₂) ≃ (𝟙_ V ⟶ enrichedHom V F₁ F₂)`. -/
@@ -244,7 +241,7 @@ noncomputable def enrichedOrdinaryCategory [∀ (F₁ F₂ : J ⥤ C), HasEnrich
   Hom F₁ F₂ := enrichedHom V F₁ F₂
   id F := enrichedId V F
   comp F₁ F₂ F₃ := enrichedComp V F₁ F₂ F₃
-  assoc _ _ _ _ := enriched_assoc _ _ _ _ _
+  assoc _ _ _ _ := enriched_assoc ..
   homEquiv := homEquiv V
   homEquiv_id _ := homEquiv_id V _
   homEquiv_comp f g := homEquiv_comp V f g
@@ -287,7 +284,6 @@ noncomputable abbrev precompEnrichedHom
   precompEnrichedHom' V G (Iso.refl _) (Iso.refl _)
 
 end
-
 
 section
 

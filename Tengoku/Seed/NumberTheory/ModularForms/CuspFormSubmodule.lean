@@ -2,17 +2,17 @@
 Copyright (c) 2026 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.NumberTheory.ModularForms.QExpansion
-public import Tengoku.Seed.NumberTheory.ModularForms.LevelOne.Basic
 public import Tengoku.Seed.Analysis.CStarAlgebra.Classes
-public import Tengoku.Seed.Analysis.SpecialFunctions.Bernstein
-public import Tengoku.Seed.Analysis.SpecialFunctions.Gamma.Basic
-public import Tengoku.Seed.Data.Nat.Choose.Multinomial
-public import Tengoku.Seed.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Tengoku.Seed.NumberTheory.ModularForms.LevelOne.Basic
+
+import Tengoku.Seed.Analysis.SpecialFunctions.Bernstein
+import Tengoku.Seed.Analysis.SpecialFunctions.Gamma.Basic
+import Tengoku.Seed.Data.Nat.Choose.Multinomial
+import Tengoku.Seed.NumberTheory.ArithmeticFunction.VonMangoldt
 
 /-!
 # Cusp form submodule and IsCuspForm predicate
@@ -41,7 +41,9 @@ q-expansion coefficient (for `𝒮ℒ`).
 @[expose] public noncomputable section
 
 open UpperHalfPlane ModularForm Complex SlashInvariantForm SlashInvariantFormClass
- ModularFormClass MatrixGroups OnePoint Filter
+ ModularFormClass OnePoint Filter
+
+open scoped MatrixGroups
 
 variable {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ}
 
@@ -62,7 +64,7 @@ lemma toModularFormₗ_eq_coe [Γ.HasDetOne] (f : CuspForm Γ k) :
 
 lemma toModularFormₗ_injective [Γ.HasDetOne] :
     Function.Injective (toModularFormₗ : CuspForm Γ k → ModularForm Γ k) :=
-  fun _ _ h ↦ DFunLike.ext _ _ fun z ↦ DFunLike.congr_fun h z
+  fun _ _ h ↦ DFunLike.ext _ _ fun z ↦ congr($h z)
 
 end CuspForm
 

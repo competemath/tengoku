@@ -2,7 +2,7 @@
 Copyright (c) 2025 Anthony Fernandes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anthony Fernandes, Marc Robin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,15 +15,17 @@ This file introduces the notion of Oka predicates and standard results about the
 
 ## Main results
 
-- `Ideal.IsOka.isPrime_of_maximal_not`: if an ideal is maximal for not satisfying an Oka predicate,
+* `Ideal.IsOka.isPrime_of_maximal_not`: if an ideal is maximal for not satisfying an Oka predicate,
   then it is prime.
-- `Ideal.IsOka.forall_of_forall_prime`: if all prime ideals of a ring satisfy an Oka predicate,
+* `Ideal.IsOka.forall_of_forall_prime`: if all prime ideals of a ring satisfy an Oka predicate,
   then all its ideals also satisfy the predicate.
 
 ## References
 
-- [stacks-project]: The Stacks project, [tag 05K7](https://stacks.math.columbia.edu/tag/05K7)
-- [lam_reyes_2009]: *Oka and Ako ideal families in commutative rings*, 2009
+* {cite "stacks-project"}[The Stacks Project Authors, _Stacks Project_],
+  [tag 05K7](https://stacks.math.columbia.edu/tag/05K7)
+* {cite "lam_reyes_2009"}[T. Y. Lam, M. L. Reyes,
+  _Oka and Ako ideal families in commutative rings_], 2009
 -/
 
 public section

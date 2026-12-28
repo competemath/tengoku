@@ -2,20 +2,19 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.SimplicialCategory.Basic
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Nerve
-/-!
 
+/-!
 # The simplicial nerve of a simplicial category
 
 This file defines the simplicial nerve (sometimes called homotopy coherent nerve) of a simplicial
 category.
 
-We define the *simplicial thickening* of a linear order `J` as the simplicial category whose hom
+We define the _simplicial thickening_ of a linear order `J` as the simplicial category whose hom
 objects `i ⟶ j` are given by the nerve of the poset of "paths" from `i` to `j` in `J`. This is the
 poset of subsets of the interval `[i, j]` in `J`, containing the endpoints.
 
@@ -35,7 +34,8 @@ the linear order `Fin (n + 1)` to `C`, in other words
 * Define the functor from topological spaces to anima.
 
 ## References
-* [Jacob Lurie, *Higher Topos Theory*, Section 1.1.5][LurieHTT]
+
+* {cite "LurieHTT"}[Jacob Lurie, _Higher Topos Theory_, Section 1.1.5]
 -/
 
 @[expose] public section
@@ -71,9 +71,6 @@ structure Path {J : Type*} [LinearOrder J] (i j : J) where
   left_le (k : J) (_ : k ∈ I) : i ≤ k := by simp
   le_right (k : J) (_ : k ∈ I) : k ≤ j := by simp
 
-/--
-@isnad1 id=le.0h4v.s5.9e884f497954 from=seed src=0 shape=4ab508a5 vocab=940b597f
--/
 lemma Path.le {J : Type*} [LinearOrder J] {i j : J} (f : Path i j) : i ≤ j :=
   f.left_le _ f.right
 
@@ -100,9 +97,6 @@ attribute [local simp] SimplicialThickening.comp_I SimplicialThickening.id_I
 instance {J : Type*} [LinearOrder J] (i j : SimplicialThickening J) : Category (i ⟶ j) :=
   inferInstanceAs (Category (Path i.as j.as))
 
-/--
-@isnad1 id=eq.1h5v.s6.4c39e862453d from=seed src=0 shape=9f12a8bc vocab=9ec85688
--/
 @[ext]
 lemma hom_ext {J : Type*} [LinearOrder J]
     (i j : SimplicialThickening J) (x y : i ⟶ j) (h : ∀ t, t ∈ x.I ↔ t ∈ y.I) : x = y := by
@@ -121,7 +115,7 @@ Composition of morphisms in `SimplicialThickening J`, as a functor `(i ⟶ j) ×
 def compFunctor {J : Type*} [LinearOrder J]
     (i j k : SimplicialThickening J) : (i ⟶ j) × (j ⟶ k) ⥤ (i ⟶ k) where
   obj x := x.1 ≫ x.2
-  map f := ⟨⟨⟨Set.union_subset_union f.1.1.1.1 f.2.1.1.1⟩⟩⟩
+  map f := ⟨⟨⟨Set.union_subset_union f.1.hom.down.down f.2.hom.down.down⟩⟩⟩
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
@@ -145,10 +139,7 @@ abbrev functorMap {J K : Type u} [LinearOrder J] [LinearOrder K]
   obj I := ⟨f '' I.I, Set.mem_image_of_mem f I.left, Set.mem_image_of_mem f I.right,
     by rintro _ ⟨k, hk, rfl⟩; exact f.monotone (I.left_le k hk),
     by rintro _ ⟨k, hk, rfl⟩; exact f.monotone (I.le_right k hk)⟩
-  map f := ⟨⟨⟨Set.image_mono f.1.1.1⟩⟩⟩
-
-@[deprecated "No replacement, was using a bad instance" (since := "01-12-2026")]
-alias orderHom := functorMap
+  map f := ⟨⟨⟨Set.image_mono f.hom.down.down⟩⟩⟩
 
 attribute [local simp] nerveMap_app
 
@@ -173,9 +164,6 @@ def functor {J K : Type u} [LinearOrder J] [LinearOrder K]
     exact Functor.ext (by cat_disch)
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h1v.s7.9cf358f2319f from=seed src=0 shape=fa1b0b56 vocab=5466372e
--/
 lemma functor_id (J : Type u) [LinearOrder J] :
     (functor (OrderHom.id (α := J))) = EnrichedFunctor.id _ _ := by
   refine EnrichedFunctor.ext _ (fun _ ↦ rfl) fun i j ↦ ?_
@@ -183,9 +171,6 @@ lemma functor_id (J : Type u) [LinearOrder J] :
   exact Functor.ext (by cat_disch)
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h5v.s8.2fd336aa5ec3 from=seed src=0 shape=17e991ae vocab=a2c95431
--/
 lemma functor_comp {J K L : Type u} [LinearOrder J] [LinearOrder K]
     [LinearOrder L] (f : J →o K) (g : K →o L) :
     functor (g.comp f) =

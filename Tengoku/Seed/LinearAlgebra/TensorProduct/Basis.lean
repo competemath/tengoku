@@ -2,14 +2,13 @@
 Copyright (c) 2021 Jakob von Raumer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jakob von Raumer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Basis.Basic
 public import Tengoku.Seed.LinearAlgebra.DirectSum.Finsupp
 public import Tengoku.Seed.LinearAlgebra.Finsupp.VectorSpace
-public import Tengoku.Seed.LinearAlgebra.FreeModule.Basic
+public import Tengoku.Seed.LinearAlgebra.TensorProduct.Lift
 
 /-!
 # Bases and dimensionality of tensor products of modules
@@ -19,7 +18,6 @@ and shows that the tensor product of free modules is again free.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -201,5 +199,24 @@ instance Module.Free.tensor [Module.Free S M] [Module.Free R N] : Module.Free S 
   of_basis (bM.2.tensorProduct bN.2)
 
 end CommSemiring
+
+namespace LinearMap
+
+variable {R A M N ι : Type*} [CommSemiring R] [CommSemiring A] [Algebra R A]
+  [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] [Module A N]
+  [IsScalarTower R A N]
+
+lemma liftBaseChange_injective_iff (l : M →ₗ[R] N) (b : Module.Basis ι R M) :
+    Function.Injective (l.liftBaseChange A) ↔ LinearIndependent A (l ∘ b) := by
+  have heq : (l.liftBaseChange A).comp (b.baseChange A).repr.symm.toLinearMap =
+      Finsupp.linearCombination A (l ∘ b) := by
+    ext i
+    simp [Function.comp_def]
+  rw [linearIndependent_iff_injective_finsuppLinearCombination, ← heq]
+  simpa only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap] using
+    (Function.Injective.of_comp_iff'
+      (l.liftBaseChange A) (b.baseChange A).repr.symm.bijective).symm
+
+end LinearMap
 
 end

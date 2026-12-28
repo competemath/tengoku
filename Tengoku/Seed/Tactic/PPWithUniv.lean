@@ -2,12 +2,12 @@
 Copyright (c) 2023 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gabriel Ebner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public meta import Lean.PrettyPrinter.Delaborator.Builtins
+public import Tengoku.Seed.Init
 
 /-!
 # Attribute to pretty-print universe level parameters by default
@@ -28,12 +28,12 @@ Delaborator that prints the current application with universe parameters on the 
 unless `pp.universes` is explicitly set to `false`.
 -/
 def delabWithUniv : Delab :=
-  whenPPOption (·.get pp.universes.name true) <|
-  let enablePPUnivOnHead subExpr :=
-    let expr := subExpr.expr
-    let expr := mkAppN (expr.getAppFn.setOption pp.universes.name true) expr.getAppArgs
-    { subExpr with expr }
-  withTheReader SubExpr enablePPUnivOnHead delabApp
+  whenPPOption (·.get pp.universes.name true) do
+  let pos := (← getPos).pushNaryFn (← getExpr).getAppNumArgs
+  let enablePPUnivOnHead (ctx : Delaborator.Context) :=
+    let optionsPerPos := ctx.optionsPerPos.insertAt pos pp.universes.name true
+    { ctx with optionsPerPos }
+  withReader enablePPUnivOnHead delabApp
 
 /--
 `attribute [pp_with_univ] Ordinal` instructs the pretty-printer to

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Nick Ward. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Emily Riehl, Nick Ward
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,15 +25,14 @@ public section
 universe u
 
 open CategoryTheory
-open Simplicial SimplicialObject SimplexCategory
+open SimplicialObject SimplexCategory
+
+open scoped Simplicial
 
 namespace SSet.StrictSegal
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/-- Any `StrictSegal` simplicial set is a `Quasicategory`.
-@isnad1 id=quasicat.0h2v.s2.0ea3d0012f6e from=seed src=0 shape=6321fd23 vocab=b797ef11
--/
+/-- Any `StrictSegal` simplicial set is a `Quasicategory`. -/
 theorem quasicategory {X : SSet.{u}} (sx : StrictSegal X) : Quasicategory X := by
   apply quasicategory_of_filler X
   intro n i σ₀ h₀ hₙ
@@ -100,9 +99,7 @@ theorem quasicategory {X : SSet.{u}} (sx : StrictSegal X) : Quasicategory X := b
       rw [mkOfSucc_δ_eq heq]
       fin_cases z <;> rfl
 
-/-- Any simplicial set satisfying `IsStrictSegal` is a `Quasicategory`.
-@isnad1 id=quasicat.0h1v.s2.b6635284aacb from=seed src=0 shape=6321fd23 vocab=766cc7b2
--/
+/-- Any simplicial set satisfying `IsStrictSegal` is a `Quasicategory`. -/
 instance quasicategory' (X : SSet.{u}) [IsStrictSegal X] : Quasicategory X :=
   quasicategory <| ofIsStrictSegal X
 

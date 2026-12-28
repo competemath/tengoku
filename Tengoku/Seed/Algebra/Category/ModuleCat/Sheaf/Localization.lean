@@ -2,12 +2,11 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Tengoku.Seed.CategoryTheory.Sites.Localization
 
 /-!
 # The category of sheaves of modules as a localization of presheaves of modules
@@ -18,7 +17,6 @@ which become isomorphisms after sheafification
 (see the file `Mathlib/CategoryTheory/Sites/Localization.lean`), we show that
 the sheafification functor from presheaves of modules to sheaves of modules
 is a localization functor.
-
 -/
 
 public section
@@ -37,9 +35,6 @@ variable {R₀ : Cᵒᵖ ⥤ RingCat.{u}} {R : Sheaf J RingCat.{u}} (α : R₀ �
   [HasWeakSheafify J AddCommGrpCat.{v}]
 
 open MorphismProperty in
-/--
-@isnad1 id=eq.0h5v.s8.04b84b21489c from=seed src=0 shape=a699163c vocab=889dcec3
--/
 lemma inverseImage_W_toPresheaf_eq_inverseImage_isomorphisms :
     J.W.inverseImage (toPresheaf R₀) = (isomorphisms _).inverseImage (sheafification α) := by
   rw [J.W_eq_inverseImage_isomorphisms]

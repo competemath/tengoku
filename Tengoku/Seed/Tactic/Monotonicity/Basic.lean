@@ -2,7 +2,7 @@
 Copyright (c) 2019 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -35,7 +35,7 @@ namespace Mathlib.Tactic.Monotonicity
 
 /--
 `mono` applies monotonicity rules and local hypotheses repetitively.  For example,
-```lean
+```code lean
 example (x y z k : ℤ)
     (h : 3 ≤ (4 : ℤ))
     (h' : z ≤ y) :

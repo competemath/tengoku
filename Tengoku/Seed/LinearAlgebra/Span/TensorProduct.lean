@@ -2,22 +2,21 @@
 Copyright (c) 2026 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.Epi
-public import Tengoku.Seed.LinearAlgebra.Dimension.StrongRankCondition
-public import Tengoku.Seed.LinearAlgebra.Finsupp.LinearCombination
-public import Tengoku.Seed.LinearAlgebra.Span.Basic
-public import Tengoku.Seed.RingTheory.Flat.Basic
 public import Tengoku.Seed.Combinatorics.Matroid.Init
-public import Tengoku.Seed.Data.Nat.Totient
-public import Tengoku.Seed.Data.Sym.Sym2
 public import Tengoku.Seed.LinearAlgebra.FreeModule.PID
-public import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
-public import Tengoku.Seed.Tactic.NormNum.GCD
-public import Tengoku.Seed.Tactic.Positivity
+public import Tengoku.Seed.RingTheory.Flat.Basic
+
+import Tengoku.Seed.Data.Nat.Totient
+import Tengoku.Seed.Data.Sym.Sym2
+import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
+import Tengoku.Seed.LinearAlgebra.TensorProduct.Basis
+import Tengoku.Seed.Tactic.NormNum.GCD
+import Tengoku.Seed.Tactic.Positivity
 
 /-!
 # The interaction of linear span and tensor product for mixed scalars.
@@ -37,10 +36,12 @@ variable [CommSemiring R] [CommSemiring A] [Algebra R A]
   [AddCommMonoid M] [Module R M] [Module A M] [IsScalarTower R A M]
   (p : Submodule R M)
 
-/-- If `A` is an `R`-algebra and `p` is an `R`-submodule of an `A`-module `M`, this is the natural
+/--
+If `A` is an `R`-algebra and `p` is an `R`-submodule of an `A`-module `M`, this is the natural
 surjection `A ⊗[R] p → span A p`.
 
-See also `Submodule.tensorEquivSpan`. -/
+See also `Submodule.tensorEquivSpan`.
+-/
 def tensorToSpan : A ⊗[R] p →ₗ[A] span A (p : Set M) :=
   AlgebraTensorModule.lift
     { toFun a := a • p.inclusionSpan A

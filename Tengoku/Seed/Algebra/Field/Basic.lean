@@ -2,23 +2,20 @@
 Copyright (c) 2014 Robert Y. Lewis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Y. Lewis, Leonardo de Moura, Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Field.Defs
-public import Tengoku.Seed.Algebra.Ring.GrindInstances
-public import Tengoku.Seed.Algebra.Ring.Commute
-public import Tengoku.Seed.Algebra.Ring.Invertible
-public import Tengoku.Seed.Order.OrderDual
-public import Tengoku.Seed.Order.Lex
 public import Tengoku.Seed.Algebra.Order.Ring.Synonym
+public import Tengoku.Seed.Algebra.Ring.Commute
+public import Tengoku.Seed.Algebra.Ring.GrindInstances
+public import Tengoku.Seed.Algebra.Ring.Invertible
 
 import Tengoku.Seed.Tactic.Tauto
 
 /-!
 # Lemmas about division (semi)rings and (semi)fields
-
 -/
 
 public section
@@ -127,6 +124,9 @@ theorem inv_eq_self₀ {a : K} : a⁻¹ = a ↔ a = -1 ∨ a = 0 ∨ a = 1 := by
 
 theorem self_eq_inv₀ {a : K} : a = a⁻¹ ↔ a = -1 ∨ a = 0 ∨ a = 1 := by
   rw [eq_comm, inv_eq_self₀]
+
+theorem isSelfInv_iff_eq_neg_one_or_eq_zero_or_eq_one {a : K} :
+    IsSelfInv a ↔ a = -1 ∨ a = 0 ∨ a = 1 := inv_eq_self₀
 
 -- see Note [lower instance priority]
 instance (priority := 100) DivisionRing.isDomain : IsDomain K :=
@@ -290,7 +290,7 @@ protected abbrev field [Field L] (zero : f 0 = 0) (one : f 1 = 1)
 
 end Function.Injective
 
-/-! ### Order dual -/
+/-! ## Order dual -/
 
 namespace OrderDual
 
@@ -307,7 +307,7 @@ end OrderDual
 
 @[simp] lemma ofDual_ratCast [RatCast K] (n : ℚ) : (ofDual n : K) = n := rfl
 
-/-! ### Lexicographic order -/
+/-! ## Lexicographic order -/
 
 namespace Lex
 

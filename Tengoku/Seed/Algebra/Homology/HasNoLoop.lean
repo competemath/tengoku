@@ -2,20 +2,19 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Homology.ComplexShape
 public import Tengoku.Seed.Algebra.Group.Int.Defs
 public import Tengoku.Seed.Algebra.Group.Nat.Defs
+public import Tengoku.Seed.Algebra.Homology.ComplexShape
 
 /-!
 # Complex shapes with no loop
 
 Let `c : ComplexShape ι`. We define a type class `c.HasNoLoop`
 which expresses that `¬ c.Rel i i` for all `i : ι`.
-
 -/
 
 public section
@@ -43,35 +42,23 @@ lemma not_rel_of_eq {j' : ι} (h : j = j') : ¬ c.Rel j j' := by
 instance : c.symm.HasNoLoop where
   not_rel_self j := c.not_rel_self j
 
+@[to_dual]
 lemma exists_distinct_prev_or :
-    (∃ (k : ι), c.Rel j k ∧ j ≠ k) ∨ ∀ (k : ι), ¬ c.Rel j k := by
+    (∃ (i : ι), c.Rel j i ∧ i ≠ j) ∨ ∀ (i : ι), ¬ c.Rel j i := by
   grind +splitIndPred
 
-lemma exists_distinct_next_or :
-    (∃ (i : ι), c.Rel i j ∧ i ≠ j) ∨ ∀ (i : ι), ¬ c.Rel i j := by
-  grind +splitIndPred
-
+@[to_dual hasNoLoop_down']
 lemma hasNoLoop_up' {α : Type*} [AddZeroClass α] [IsRightCancelAdd α] [IsLeftCancelAdd α]
     (a : α) (ha : a ≠ 0) :
     (up' a).HasNoLoop where
   not_rel_self i (hi : _ = _) :=
     ha (add_left_cancel (by rw [add_zero, hi]))
 
-lemma hasNoLoop_down' {α : Type*} [AddZeroClass α] [IsRightCancelAdd α] [IsLeftCancelAdd α]
-    (a : α) (ha : a ≠ 0) :
-    (down' a).HasNoLoop := by
-  have := hasNoLoop_up' a ha
-  exact inferInstanceAs (up' a).symm.HasNoLoop
-
+@[to_dual hasNoLoop_down]
 lemma hasNoLoop_up {α : Type*} [AddZeroClass α] [IsRightCancelAdd α] [IsLeftCancelAdd α]
     [One α] (ha : (1 : α) ≠ 0) :
     (up α).HasNoLoop :=
   hasNoLoop_up' _ ha
-
-lemma hasNoLoop_down {α : Type*} [AddZeroClass α] [IsRightCancelAdd α] [IsLeftCancelAdd α]
-    [One α] (ha : (1 : α) ≠ 0) :
-    (down α).HasNoLoop :=
-  hasNoLoop_down' _ ha
 
 end
 

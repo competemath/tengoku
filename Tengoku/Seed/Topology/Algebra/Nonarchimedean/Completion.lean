@@ -2,12 +2,11 @@
 Copyright (c) 2024 Mitchell Lee. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mitchell Lee
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.Algebra.Nonarchimedean.Basic
-public import Tengoku.Seed.Topology.Algebra.GroupCompletion
 public import Tengoku.Seed.Topology.Algebra.UniformRing
 
 /-!
@@ -20,7 +19,9 @@ The completion of a nonarchimedean ring is a nonarchimedean ring.
 
 public section
 
-open UniformSpace UniformSpace.Completion AddSubgroup OpenAddSubgroup Topology
+open UniformSpace UniformSpace.Completion AddSubgroup OpenAddSubgroup
+
+open scoped Topology
 
 /-- The completion of a nonarchimedean additive group is a nonarchimedean additive group. -/
 instance {G : Type*} [AddGroup G] [UniformSpace G] [IsUniformAddGroup G]

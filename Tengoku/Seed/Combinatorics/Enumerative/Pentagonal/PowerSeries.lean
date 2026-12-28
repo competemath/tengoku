@@ -2,7 +2,7 @@
 Copyright (c) 2025 Weiyi Wang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Weiyi Wang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,9 +18,9 @@ import Tengoku.Seed.RingTheory.Nilpotent.Basic
 
 This file proves the pentagonal number theorem for power series:
 
-$$ \prod_{n = 0}^{\infty} (1 - x^{n + 1}) = \sum_{k=-\infty}^{\infty} (-1)^k x^{a_k} $$
+$$`\prod_{n = 0}^{\infty} (1 - x^{n + 1}) = \sum_{k=-\infty}^{\infty} (-1)^k x^{a_k}`
 
-where $a_k = k(3k - 1)/2$ are the pentagonal numbers. We state the theorem in two parts by
+where $`a_k = k(3k - 1)/2` are the pentagonal numbers. We state the theorem in two parts by
 introducing the intermediate power series `PowerSeries.pentagonalSeries`, whose coefficients are
 defined using pentagonal numbers. We then show that this series is equal to both sides.
 
@@ -35,7 +35,9 @@ defined using pentagonal numbers. We then show that this series is equal to both
 * `PowerSeries.coeff_pentagonalSeries` restates the right-hand side without requiring topology.
 -/
 
-open Filter PowerSeries WithPiTopology Topology
+open Filter PowerSeries WithPiTopology
+
+open scoped Topology
 variable (R : Type*) [CommRing R]
 
 namespace Pentagonal
@@ -75,7 +77,7 @@ public section Public
 namespace PowerSeries
 
 open Classical in
-/-- The power series $\sum_{k=-\infty}^{\infty}(-1)^k x^{k * (3k - 1) / 2}$. -/
+/-- The power series $`\sum_{k=-\infty}^{\infty}(-1)^k x^{k * (3k - 1) / 2}`. -/
 noncomputable
 def pentagonalSeries : R⟦X⟧ :=
   .mk fun n ↦ if h : ∃ k, pentagonal k = n then
@@ -95,6 +97,15 @@ theorem coeff_pentagonalSeries_pentagonal (k : ℤ) :
 theorem coeff_pentagonalSeries_eq_zero_iff [Nontrivial R] {n : ℕ} :
     (pentagonalSeries R).coeff n = 0 ↔ n ∉ Set.range pentagonal := by
   grind [pentagonalSeries, coeff_mk, neg_one_pow_ne_zero, Int.coe_negOnePow]
+
+theorem coeff_pentagonalSeries_mul_eq_extend (n : ℕ) (f : ℕ → R) :
+    (pentagonalSeries R).coeff n * f n =
+      Function.extend pentagonal (fun k ↦ k.negOnePow * f (pentagonal k)) 0 n := by
+  by_cases hn : n ∈ Set.range pentagonal
+  · obtain ⟨k, rfl⟩ := hn
+    simp [pentagonal_injective.extend_apply, -Int.coe_negOnePow]
+  · rw [Function.extend_apply' _ _ _ (by simpa using hn)]
+    simp [coeff_pentagonalSeries_eq_zero R hn]
 
 namespace WithPiTopology
 variable [TopologicalSpace R]
@@ -154,7 +165,7 @@ private theorem tprod_one_sub_X_pow' [IsTopologicalRing R] [T2Space R] :
 
 end WithPiTopology
 
-/-- **Pentagonal number theorem** for power series, expressed as the statement that the coefficients
+/-- *Pentagonal number theorem* for power series, expressed as the statement that the coefficients
 of the product `∏ n, 1 - X ^ (n + 1)` are eventually constants as `(pentagonalSeries R).coeff`. -/
 theorem coeff_prod_one_sub_X_pow_eventually_eq (n : ℕ) :
     ∀ᶠ s in atTop, (∏ n ∈ s, (1 - X ^ (n + 1) : R⟦X⟧)).coeff n = (pentagonalSeries R).coeff n := by
@@ -167,7 +178,7 @@ theorem coeff_prod_one_sub_X_pow_eventually_eq (n : ℕ) :
 namespace WithPiTopology
 variable [TopologicalSpace R]
 
-/-- **Pentagonal number theorem** for power series, expressed as an infinite product. See also
+/-- *Pentagonal number theorem* for power series, expressed as an infinite product. See also
 `PowerSeries.WithPiTopology.hasSum_pentagonalSeries` that expresses `pentagonalSeries` as an
 infinite sum. -/
 theorem hasProd_one_sub_X_pow :

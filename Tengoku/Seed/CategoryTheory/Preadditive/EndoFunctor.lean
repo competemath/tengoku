@@ -2,11 +2,10 @@
 Copyright (c) 2022 Julian Kuelshammer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Julian Kuelshammer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Preadditive.Basic
 public import Tengoku.Seed.CategoryTheory.Endofunctor.Algebra
 public import Tengoku.Seed.CategoryTheory.Preadditive.AdditiveFunctor
 
@@ -18,7 +17,6 @@ also preadditive. Dually, the category `Coalgebra F` is also preadditive.
 -/
 
 public section
-
 
 universe v₁ u₁
 
@@ -63,8 +61,8 @@ instance Endofunctor.algebraPreadditive : Preadditive (Endofunctor.Algebra F) wh
       zsmul_neg' _ _ := Algebra.Hom.ext <| SubNegMonoid.zsmul_neg' _ _
       neg_add_cancel _ := Algebra.Hom.ext <| neg_add_cancel _
       add_comm _ _ :=  Algebra.Hom.ext <| add_comm _ _ }
-  add_comp _ _ _ _ _ _ := Algebra.Hom.ext <| add_comp _ _ _ _ _ _
-  comp_add _ _ _ _ _ _ := Algebra.Hom.ext <| comp_add _ _ _ _ _ _
+  add_comp _ _ _ _ _ _ := Algebra.Hom.ext <| add_comp ..
+  comp_add _ _ _ _ _ _ := Algebra.Hom.ext <| comp_add ..
 
 instance Algebra.forget_additive : (Endofunctor.Algebra.forget F).Additive where
 
@@ -100,8 +98,8 @@ instance Endofunctor.coalgebraPreadditive : Preadditive (Endofunctor.Coalgebra F
       zsmul_neg' _ _ := Coalgebra.Hom.ext <| SubNegMonoid.zsmul_neg' _ _
       neg_add_cancel _ := Coalgebra.Hom.ext <| neg_add_cancel _
       add_comm _ _ := Coalgebra.Hom.ext <| add_comm _ _ }
-  add_comp _ _ _ _ _ _ := Coalgebra.Hom.ext <| add_comp _ _ _ _ _ _
-  comp_add _ _ _ _ _ _ := Coalgebra.Hom.ext <| comp_add _ _ _ _ _ _
+  add_comp _ _ _ _ _ _ := Coalgebra.Hom.ext <| add_comp ..
+  comp_add _ _ _ _ _ _ := Coalgebra.Hom.ext <| comp_add ..
 
 instance Coalgebra.forget_additive : (Endofunctor.Coalgebra.forget F).Additive where
 

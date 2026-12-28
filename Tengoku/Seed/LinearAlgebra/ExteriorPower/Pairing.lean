@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.LinearAlgebra.TensorPower.Pairing
 
 We construct the pairing
 `exteriorPower.pairingDual : ⋀[R]^n (Module.Dual R M) →ₗ[R] (Module.Dual R (⋀[R]^n M))`.
-
 -/
 
 @[expose] public section
@@ -74,22 +73,27 @@ lemma pairingDual_ιMulti_ιMulti {n : ℕ} (f : (_ : Fin n) → Module.Dual R M
       Matrix.det (n := Fin n) (.of (fun i j ↦ f j (v i))) := by
   simp [pairingDual]
 
+section Deprecated
 
-section
-
-/-! If an `R`-module `M` has a family of vectors `x : ι → M` and linear maps `f : ι → M`
+/-!
+If an `R`-module `M` has a family of vectors `x : ι → M` and linear maps `f : ι → M`
 such that `f i (x j)` is `1` or `0` depending on `i = j` or `i ≠ j`, then if `ι` has
 a linear order, then a similar property regarding `pairingDual R M n`
 applies to the family of vectors indexed
 by `Fin n ↪o ι` in `⋀[R]^n M` and in `⋀[R]^n (Module.Dual R M)` that are obtained
-by taking exterior products of the `x i` and the `f j`. (This shall be used in order
-to construct a basis of `⋀[R]^n M` when `M` is a free module.) -/
+by taking exterior products of the `x i` and the `f j`.
+
+These results were added with the intention of using them to prove that exterior powers of a free
+modules are free. However this result has since been established by other means (see
+`Module.Basis.exteriorPower`) and so this work is now deprecated.
+-/
 
 variable {R M} {ι : Type*} [LinearOrder ι]
   (x : ι → M) (f : ι → Module.Dual R M)
   (h₁ : ∀ i, f i (x i) = 1) (h₀ : ∀ ⦃i j⦄, i ≠ j → f i (x j) = 0) (n : ℕ)
 
 include h₁ h₀ in
+@[deprecated "no replacement" (since := "2026-08-23")]
 lemma pairingDual_apply_apply_eq_one (a : Fin n ↪o ι) :
     pairingDual R M n (ιMulti _ _ (f ∘ a)) (ιMulti _ _ (x ∘ a)) = 1 := by
   simp only [pairingDual_ιMulti_ιMulti, Function.comp_apply]
@@ -103,6 +107,7 @@ lemma pairingDual_apply_apply_eq_one (a : Fin n ↪o ι) :
   · rw [h₀ (by simpa using Ne.symm hij), Matrix.one_apply_ne hij]
 
 include h₀ in
+@[deprecated "no replacement" (since := "2026-08-23")]
 lemma pairingDual_apply_apply_eq_one_zero (a b : Fin n ↪o ι) (h : a ≠ b) :
     pairingDual R M n (ιMulti _ _ (f ∘ a)) (ιMulti _ _ (x ∘ b)) = 0 := by
   simp only [pairingDual_ιMulti_ιMulti, Function.comp_apply, Matrix.det_apply]
@@ -128,10 +133,10 @@ lemma pairingDual_apply_apply_eq_one_zero (a b : Fin n ↪o ι) (h : a ≠ b) :
     simp only [lt_self_iff_false] at h
   obtain rfl : σ = 1 := by
     ext i : 1
-    exact DFunLike.congr_fun (Subsingleton.elim (σ.toOrderIso hσ hσ') (OrderIso.refl _)) i
+    congrm $(Subsingleton.elim (σ.toOrderIso hσ hσ') (OrderIso.refl _)) i
   ext
   apply congr_fun this
 
-end
+end Deprecated
 
 end exteriorPower

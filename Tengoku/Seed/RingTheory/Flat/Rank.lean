@@ -2,16 +2,16 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Trace
-public import Tengoku.Seed.RingTheory.Spectrum.Prime.FreeLocus
 public import Tengoku.Seed.RingTheory.RingHom.Flat
+public import Tengoku.Seed.RingTheory.Spectrum.Prime.FreeLocus
+
+import Tengoku.Seed.LinearAlgebra.Trace
 
 /-!
-
 # Results for the rank of a finite flat algebra
 
 In this file we study a finite, flat `R`-algebra `S` and relate injectivity and
@@ -19,13 +19,12 @@ bijectivity of `R → S` with the rank of `S` over `R`.
 
 ## Main results
 
-- `PrimeSpectrum.comap_surjective_iff_injective_of_finite`: `Spec S → Spec R` is surjective
+* `PrimeSpectrum.comap_surjective_iff_injective_of_finite`: `Spec S → Spec R` is surjective
   if and only if `R → S` is injective.
-- `Module.Flat.tfae_algebraMap_surjective`: `R → S` is surjective iff `S ⊗[R] S → S` is an
+* `Module.Flat.tfae_algebraMap_surjective`: `R → S` is surjective iff `S ⊗[R] S → S` is an
   isomorphism iff the rank of `S` is at most `1` at all primes.
-- `Module.algebraMap_bijective_iff_rankAtStalk`: `S` is of constant `R`-rank `1` if and only if
+* `Module.algebraMap_bijective_iff_rankAtStalk`: `S` is of constant `R`-rank `1` if and only if
   `S` is isomorphic to `R`.
-
 -/
 
 public section
@@ -175,14 +174,14 @@ lemma RingHom.finrank_comp_right_of_bijective {R S T : Type*} [CommRing R] [Comm
   have : Module.Finite R T := h1.comp <| .of_surjective _ hg.2
   have : Module.Flat R T := (RingHom.Flat.of_bijective hg).comp h2
   have : Algebra.IsPushout R T S T := .of_bijective_left _ _ hg
-  exact (Algebra.rankAtStalk_eq_of_isPushout _ _ _ _ _).symm
+  exact (Algebra.rankAtStalk_eq_of_isPushout ..).symm
 
 lemma CommRingCat.finrank_eq_of_isPushout {R S T P : CommRingCat.{u}} {f : R ⟶ S} {g : R ⟶ T}
     {inl : S ⟶ P} {inr : T ⟶ P} (h : CategoryTheory.IsPushout f g inl inr) (hf : f.hom.Flat)
     (hfin : f.hom.Finite) (x : PrimeSpectrum T) :
     inr.hom.finrank x = f.hom.finrank (PrimeSpectrum.comap g.hom x) := by
   algebraize [f.hom, g.hom, inl.hom, inr.hom, inl.hom.comp f.hom]
-  have : IsScalarTower R T P := .of_algebraMap_eq' <| congr($(h.1.1).hom)
+  have : IsScalarTower R T P := .of_algebraMap_eq' <| congr($(h.toCommSq.w).hom)
   have : Algebra.IsPushout R S T P := CommRingCat.isPushout_iff_isPushout.mp h
   exact Algebra.rankAtStalk_eq_of_isPushout R S T P x
 

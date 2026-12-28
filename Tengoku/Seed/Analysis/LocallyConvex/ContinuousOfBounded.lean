@@ -2,12 +2,13 @@
 Copyright (c) 2022 Anatole Dedecker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.LocallyConvex.Bounded
-public import Tengoku.Seed.Analysis.SpecificLimits.Normed
+
+import Tengoku.Seed.Analysis.SpecificLimits.Normed
 
 /-!
 # Continuity and Von Neumann boundedness
@@ -18,14 +19,14 @@ if `E` is first countable, then every locally bounded linear map `E →ₛₗ[σ
 
 ## References
 
-* [Bourbaki, *Topological Vector Spaces*][bourbaki1987]
-
+* {cite "bourbaki1987"}[Bourbaki, _Topological Vector Spaces_]
 -/
 
 @[expose] public section
 
+open TopologicalSpace Bornology Filter Pointwise
 
-open TopologicalSpace Bornology Filter Topology Pointwise
+open scoped Topology
 
 variable {𝕜 𝕜' E F : Type*}
 variable [AddCommGroup E] [TopologicalSpace E] [IsTopologicalAddGroup E]
@@ -86,7 +87,7 @@ theorem LinearMap.continuousAt_zero_of_locally_bounded (f : E →ₛₗ[σ] F)
   rcases (nhds_basis_balanced 𝕜 E).exists_antitone_subbasis with ⟨b, bE1, bE⟩
   simp only [_root_.id] at bE
   have bE' : (𝓝 (0 : E)).HasBasis (fun _ ↦ True) (fun n : ℕ ↦ (c ^ n) • b n) := by
-    refine bE.1.to_hasBasis' ?_ ?_
+    refine bE.toHasBasis.to_hasBasis' ?_ ?_
     · intro n _
       use n
       exact ⟨trivial, (bE1 n).2 _ (by grw [norm_pow, hc1, one_pow])⟩

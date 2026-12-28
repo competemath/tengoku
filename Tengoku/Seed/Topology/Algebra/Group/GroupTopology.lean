@@ -2,14 +2,14 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.Algebra.Group.Basic
 
 /-!
-### Lattice of group topologies
+# Lattice of group topologies
 
 We define a type class `GroupTopology α` which endows a group `α` with a topology such that all
 group operations are continuous.
@@ -24,7 +24,9 @@ The additive version `AddGroupTopology α` and corresponding results are provide
 
 @[expose] public section
 
-open Set TopologicalSpace Function Topology
+open Set TopologicalSpace Function
+
+open scoped Topology
 
 universe u v w x
 
@@ -117,7 +119,9 @@ instance : BoundedOrder (GroupTopology α) where
   bot_le x := show ⊥ ≤ x.toTopologicalSpace from bot_le
 
 @[to_additive]
-instance : Min (GroupTopology α) where min x y := ⟨x.1 ⊓ y.1, topologicalGroup_inf x.2 y.2⟩
+instance : Min (GroupTopology α) where
+  min x y := ⟨x.toTopologicalSpace ⊓ y.toTopologicalSpace,
+    isTopologicalGroup_inf x.toIsTopologicalGroup y.toIsTopologicalGroup⟩
 
 @[to_additive (attr := simp)]
 theorem toTopologicalSpace_inf (x y : GroupTopology α) :
@@ -136,7 +140,8 @@ instance : Inhabited (GroupTopology α) :=
 @[to_additive /-- Infimum of a collection of additive group topologies -/]
 instance : InfSet (GroupTopology α) where
   sInf S :=
-    ⟨sInf (toTopologicalSpace '' S), topologicalGroup_sInf <| forall_mem_image.2 fun t _ => t.2⟩
+    ⟨sInf (toTopologicalSpace '' S),
+      isTopologicalGroup_sInf <| forall_mem_image.2 fun t _ => t.toIsTopologicalGroup⟩
 
 @[to_additive (attr := simp)]
 theorem toTopologicalSpace_sInf (s : Set (GroupTopology α)) :
@@ -145,7 +150,7 @@ theorem toTopologicalSpace_sInf (s : Set (GroupTopology α)) :
 @[to_additive (attr := simp)]
 theorem toTopologicalSpace_iInf {ι} (s : ι → GroupTopology α) :
     (⨅ i, s i).toTopologicalSpace = ⨅ i, (s i).toTopologicalSpace :=
-  congr_arg sInf (range_comp _ _).symm
+  congr(sInf $((range_comp ..).symm))
 
 /-- Group topologies on `γ` form a complete lattice, with `⊥` the discrete topology and `⊤` the
 indiscrete topology.
@@ -176,17 +181,17 @@ instance : CompleteLattice (GroupTopology α) :=
     completeLatticeOfCompleteSemilatticeInf _ with
     inf := (· ⊓ ·) }
 
-/-- Given `f : α → β` and a topology on `α`, the coinduced group topology on `β` is the finest
+/-- Given `f : X → β` and a topology on `X`, the coinduced group topology on `β` is the finest
 topology such that `f` is continuous and `β` is a topological group. -/
 @[to_additive
-  /-- Given `f : α → β` and a topology on `α`, the coinduced additive group topology on `β`
+  /-- Given `f : X → β` and a topology on `X`, the coinduced additive group topology on `β`
   is the finest topology such that `f` is continuous and `β` is a topological additive group. -/]
-def coinduced {α β : Type*} [t : TopologicalSpace α] [Group β] (f : α → β) : GroupTopology β :=
+def coinduced {X β : Type*} [t : TopologicalSpace X] [Group β] (f : X → β) : GroupTopology β :=
   sInf { b : GroupTopology β | TopologicalSpace.coinduced f t ≤ b.toTopologicalSpace }
 
 set_option backward.isDefEq.respectTransparency false in
 @[to_additive]
-theorem coinduced_continuous {α β : Type*} [t : TopologicalSpace α] [Group β] (f : α → β) :
+theorem coinduced_continuous {X β : Type*} [t : TopologicalSpace X] [Group β] (f : X → β) :
     Continuous[t, (coinduced f).toTopologicalSpace] f := by
   rw [continuous_sInf_rng]
   rintro _ ⟨t', ht', rfl⟩

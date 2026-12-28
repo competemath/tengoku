@@ -2,7 +2,7 @@
 Copyright (c) 2025 Yoh Tanimioto. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yoh Tanimoto
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,15 +23,16 @@ reducing the statement to the `ℝ`-version of the theorem.
 
 ## References
 
-* [Walter Rudin, Real and Complex Analysis.][Rud87]
-
+* {cite "rudin1987"}[Walter Rudin, Real and Complex Analysis.]
 -/
 
 public section
 
 open scoped NNReal
 
-open CompactlySupported CompactlySupportedContinuousMap MeasureTheory
+open CompactlySupportedContinuousMap MeasureTheory
+
+open scoped CompactlySupported
 
 variable {X : Type*} [TopologicalSpace X] [T2Space X] [LocallyCompactSpace X] [MeasurableSpace X]
   [BorelSpace X]

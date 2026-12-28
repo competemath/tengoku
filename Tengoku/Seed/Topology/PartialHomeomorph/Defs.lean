@@ -2,7 +2,7 @@
 Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -77,11 +77,11 @@ protected def symm : PartialHomeomorph Y X where
   continuousOn_toFun := e.continuousOn_invFun
   continuousOn_invFun := e.continuousOn_toFun
 
-/-- See Note [custom simps projection]. We need to specify this projection explicitly in this case,
-  because it is a composition of multiple projections. -/
+/-- See {library_note}`custom simps projection`. We need to specify this projection explicitly
+  in this case, because it is a composition of multiple projections. -/
 def Simps.apply (e : PartialHomeomorph X Y) : X → Y := e
 
-/-- See Note [custom simps projection] -/
+/-- See {library_note}`custom simps projection` -/
 def Simps.symm_apply (e : PartialHomeomorph X Y) : Y → X := e.symm
 
 initialize_simps_projections PartialHomeomorph (toFun → apply, invFun → symm_apply)
@@ -112,11 +112,9 @@ homeomorphism in its normal form, i.e., in terms of its coercion to a function. 
 theorem toFun_eq_coe (e : PartialHomeomorph X Y) : e.toFun = e :=
   rfl
 
-@[simp]
 theorem invFun_eq_coe (e : PartialHomeomorph X Y) : e.invFun = e.symm :=
   rfl
 
-@[simp]
 theorem coe_toPartialEquiv : (e.toPartialEquiv : X → Y) = e :=
   rfl
 

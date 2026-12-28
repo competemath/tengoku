@@ -2,14 +2,14 @@
 Copyright (c) 2024 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.Projective
-public import Tengoku.Seed.LinearAlgebra.Basis.VectorSpace
 public import Tengoku.Seed.Topology.Algebra.SeparationQuotient.Basic
-public import Tengoku.Seed.Topology.Maps.OpenQuotient
+
+import Tengoku.Seed.Algebra.Module.Projective
+import Tengoku.Seed.LinearAlgebra.Basis.VectorSpace
 
 /-!
 # Algebraic operations on `SeparationQuotient`
@@ -37,7 +37,7 @@ theorem exists_out_continuousLinearMap :
     ∃ f : SeparationQuotient E →L[K] E, mkCLM K E ∘L f = .id K (SeparationQuotient E) := by
   rcases (mkCLM K E).toLinearMap.exists_rightInverse_of_surjective
     (LinearMap.range_eq_top.mpr surjective_mk) with ⟨f, hf⟩
-  replace hf : mk ∘ f = id := congr_arg DFunLike.coe hf
+  replace hf : mk ∘ f = id := congr($hf)
   exact ⟨⟨f, isInducing_mk.continuous_iff.2 (by continuity)⟩, DFunLike.ext' hf⟩
 
 /-- A continuous `K`-linear map from `SeparationQuotient E` to `E`
@@ -52,7 +52,7 @@ theorem mkCLM_comp_outCLM : mkCLM K E ∘L outCLM K E = .id K (SeparationQuotien
 variable {E} in
 @[simp]
 theorem mk_outCLM (x : SeparationQuotient E) : mk (outCLM K E x) = x :=
-  DFunLike.congr_fun (mkCLM_comp_outCLM K E) x
+  congr($(mkCLM_comp_outCLM K E) x)
 
 @[simp]
 theorem mk_comp_outCLM : mk ∘ outCLM K E = id := funext (mk_outCLM K)

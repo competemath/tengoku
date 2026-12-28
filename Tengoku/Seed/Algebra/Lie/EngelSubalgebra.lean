@@ -2,15 +2,11 @@
 Copyright (c) 2024 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Lie.Engel
-public import Tengoku.Seed.Algebra.Lie.Normalizer
-public import Tengoku.Seed.Algebra.Lie.OfAssociative
-public import Tengoku.Seed.Algebra.Lie.Subalgebra
-public import Tengoku.Seed.Data.Finset.NatAntidiagonal
 
 /-!
 # Engel subalgebras
@@ -44,11 +40,13 @@ namespace LieSubalgebra
 
 variable (R)
 
-/-- The Engel subalgebra `Engel R x` consists of
+/--
+The Engel subalgebra `Engel R x` consists of
 all `y : L` such that `(ad R L x)^n` kills `y` for some `n`.
 
 Engel subalgebras are self-normalizing (`LieSubalgebra.normalizer_engel`),
-and minimal ones are nilpotent, hence Cartan subalgebras. -/
+and minimal ones are nilpotent, hence Cartan subalgebras.
+-/
 @[simps!]
 def engel (x : L) : LieSubalgebra R L :=
   { (ad R L x).maxGenEigenspace 0 with
@@ -64,23 +62,14 @@ def engel (x : L) : LieSubalgebra R L :=
       obtain (h | h) : m ≤ ij.1 ∨ n ≤ ij.2 := by rw [Finset.mem_antidiagonal] at hij; lia
       all_goals simp [Module.End.pow_map_zero_of_le h, hm, hn] }
 
-/--
-@isnad1 id=iff.0h4v.s9.be860ce5326c from=seed src=0 shape=808ff671 vocab=b8e11f68
--/
 lemma mem_engel_iff (x y : L) :
     y ∈ engel R x ↔ ∃ n : ℕ, ((ad R L x) ^ n) y = 0 :=
   (Module.End.mem_maxGenEigenspace _ _ _).trans <| by simp only [zero_smul, sub_zero]
 
-/--
-@isnad1 id=mem.0h3v.s5.381d32bd99a2 from=seed src=0 shape=5a5304d4 vocab=d2000c3f
--/
 lemma self_mem_engel (x : L) : x ∈ engel R x := by
   simp only [mem_engel_iff]
   exact ⟨1, by simp⟩
 
-/--
-@isnad1 id=eq.0h2v.s5.cb0f2931111c from=seed src=0 shape=bb8236dc vocab=e248a602
--/
 @[simp]
 lemma engel_zero : engel R (0 : L) = ⊤ := by
   rw [eq_top_iff]
@@ -92,9 +81,7 @@ lemma engel_zero : engel R (0 : L) = ⊤ := by
 /-- Engel subalgebras are self-normalizing.
 See `LieSubalgebra.normalizer_eq_self_of_engel_le` for a proof that Lie-subalgebras
 containing an Engel subalgebra are also self-normalizing,
-provided that the ambient Lie algebra is Artinian.
-@isnad1 id=eq.0h3v.s5.9510c66311d9 from=seed src=0 shape=31768e19 vocab=cf5b3d35
--/
+provided that the ambient Lie algebra is Artinian. -/
 @[simp]
 lemma normalizer_engel (x : L) : normalizer (engel R x) = engel R x := by
   apply le_antisymm _ (le_normalizer _)
@@ -105,7 +92,7 @@ lemma normalizer_engel (x : L) : normalizer (engel R x) = engel R x := by
   rcases hy with ⟨n, hn⟩
   rw [mem_engel_iff]
   use n + 1
-  rw [pow_succ, Module.End.mul_apply]
+  rw [pow_succ, mul_apply_eq_comp]
   exact hn
 
 variable {R}
@@ -114,9 +101,7 @@ open Filter in
 /-- A Lie-subalgebra of an Artinian Lie algebra is self-normalizing
 if it contains an Engel subalgebra.
 See `LieSubalgebra.normalizer_engel` for a proof that Engel subalgebras are self-normalizing,
-avoiding the Artinian condition.
-@isnad1 id=eq.1h4v.s6.d65d78cd2afd from=seed src=0 shape=d8aa50b5 vocab=1825b788
--/
+avoiding the Artinian condition. -/
 lemma normalizer_eq_self_of_engel_le [IsArtinian R L]
     (H : LieSubalgebra R L) (x : L) (h : engel R x ≤ H) :
     normalizer H = H := by
@@ -132,7 +117,7 @@ lemma normalizer_eq_self_of_engel_le [IsArtinian R L]
   have aux₂ : ∀ n ∈ N, ⁅x, n⁆ ∈ N := fun n hn ↦ le_normalizer H (aux₁ _ hn)
   let dx : N →ₗ[R] N := (ad R L x).restrict aux₂
   obtain ⟨k, hk⟩ : ∃ a, ∀ b ≥ a, Codisjoint (LinearMap.ker (dx ^ b)) (LinearMap.range (dx ^ b)) :=
-    eventually_atTop.mp <| dx.eventually_codisjoint_ker_pow_range_pow
+    eventually_atTop.mp dx.eventually_codisjoint_ker_pow_range_pow
   specialize hk (k + 1) (Nat.le_add_right k 1)
   rw [← Submodule.map_subtype_top N.toSubmodule, Submodule.map_le_iff_le_comap]
   apply hk
@@ -146,22 +131,20 @@ lemma normalizer_eq_self_of_engel_le [IsArtinian R L]
     generalize k + 1 = k
     induction k generalizing y with
     | zero =>
-      cases y; intro hy; simp only [pow_zero, Module.End.one_apply]
+      cases y; intro hy; simp only [pow_zero, one_apply_eq_self]
       exact (AddSubmonoid.mk_eq_zero N.toAddSubmonoid).mp hy
     | succ k ih => solve_by_elim
   · rw [← Submodule.map_le_iff_le_comap]
     apply le_sup_of_le_right
     rw [Submodule.map_le_iff_le_comap]
     rintro _ ⟨y, rfl⟩
-    simp only [pow_succ', Module.End.mul_apply, Submodule.mem_comap, mem_toSubmodule]
+    simp only [pow_succ', mul_apply_eq_comp, Submodule.mem_comap, mem_toSubmodule]
     apply aux₁
     simp only [Submodule.coe_subtype, SetLike.coe_mem]
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- A Lie subalgebra of a Noetherian Lie algebra is nilpotent
-if it is contained in the Engel subalgebra of all its elements.
-@isnad1 id=isnilpot.1h3v.s7.5d3806d84ec9 from=seed src=0 shape=e0d720cd vocab=2ea9ff40
--/
+if it is contained in the Engel subalgebra of all its elements. -/
 lemma isNilpotent_of_forall_le_engel [IsNoetherian R L]
     (H : LieSubalgebra R L) (h : ∀ x ∈ H, H ≤ engel R x) :
     LieRing.IsNilpotent H := by
@@ -177,7 +160,7 @@ lemma isNilpotent_of_forall_le_engel [IsNoetherian R L]
   use n
   ext y
   rw [coe_ad_pow]
-  specialize h x x.2 y.2
+  specialize h x x.property y.property
   rw [mem_engel_iff] at h
   obtain ⟨m, hm⟩ := h
   obtain (hmn | hmn) : m ≤ n ∨ n ≤ m := le_total m n

@@ -2,7 +2,7 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,7 +23,7 @@ open List
 
 variable {α : Type*}
 
-/-! ### powerset -/
+/-! ## powerset -/
 
 -- TODO: Write a more efficient version (this is slightly slower due to the `map (↑)`).
 /-- A helper function for the powerset of a multiset. Given a list `l`, returns a list
@@ -80,7 +80,7 @@ def powerset (s : Multiset α) : Multiset (Multiset α) :=
     (fun _ _ h => Quot.sound (powersetAux_perm h))
 
 theorem powerset_coe (l : List α) : @powerset α l = ((sublists l).map (↑) : List (Multiset α)) :=
-  congr_arg ((↑) : List (Multiset α) → Multiset (Multiset α)) powersetAux_eq_map_coe
+  congr(((↑) : List (Multiset α) → Multiset (Multiset α)) $powersetAux_eq_map_coe)
 
 @[simp]
 theorem powerset_coe' (l : List α) : @powerset α l = ((sublists' l).map (↑) : List (Multiset α)) :=
@@ -184,8 +184,7 @@ lemma powerset_strictMono : StrictMono (@Multiset.powerset α) :=
 lemma powerset_mono : Monotone (@Multiset.powerset α) :=
   powerset_strictMono.monotone
 
-/-! ### powersetCard -/
-
+/-! ## powersetCard -/
 
 /-- Helper function for `powersetCard`. Given a list `l`, `powersetCardAux n l` is the list
 of sublists of length `n`, as multisets. -/
@@ -248,7 +247,7 @@ theorem powersetCard_coe' (n) (l : List α) : @powersetCard α n l = powersetCar
 
 theorem powersetCard_coe (n) (l : List α) :
     @powersetCard α n l = ((sublistsLen n l).map (↑) : List (Multiset α)) :=
-  congr_arg ((↑) : List (Multiset α) → Multiset (Multiset α)) powersetCardAux_eq_map_coe
+  congr(((↑) : List (Multiset α) → Multiset (Multiset α)) $powersetCardAux_eq_map_coe)
 
 @[simp]
 theorem powersetCard_zero_left (s : Multiset α) : powersetCard 0 s = {0} :=
@@ -308,10 +307,24 @@ theorem powersetCard_map {β : Type*} (f : α → β) (n : ℕ) (s : Multiset α
   | empty => cases n <;> simp [powersetCard_zero_left]
   | cons t s ih => cases n <;> simp [ih]
 
+lemma _root_.Disjoint.powersetCard_powersetCard_multiset {s t : Multiset α}
+    (h : Disjoint s t) {n m : ℕ} (hn : n ≠ 0 ∨ m ≠ 0) :
+    Disjoint (powersetCard n s) (powersetCard m t) := by
+  rw [disjoint_left]
+  intro u hu hv
+  rw [mem_powersetCard] at hu hv
+  obtain ⟨x, hx⟩ := card_pos_iff_exists_mem.mp
+    (hn.elim (fun h => hu.2.symm ▸ Nat.pos_of_ne_zero h)
+             (fun h => hv.2.symm ▸ Nat.pos_of_ne_zero h))
+  exact disjoint_left.1 h (mem_of_le hu.1 hx) (mem_of_le hv.1 hx)
+
+lemma disjoint_powersetCard_of_ne {m n : ℕ} (h : m ≠ n) (s t : Multiset α) :
+    Disjoint (powersetCard m s) (powersetCard n t) := by
+  aesop (add simp [disjoint_left])
+
 theorem pairwise_disjoint_powersetCard (s : Multiset α) :
     _root_.Pairwise fun i j => Disjoint (s.powersetCard i) (s.powersetCard j) :=
-  fun _ _ h ↦ disjoint_left.mpr fun hi hj ↦
-    h ((Multiset.mem_powersetCard.mp hi).2.symm.trans (Multiset.mem_powersetCard.mp hj).2)
+  fun _ _ hij => disjoint_powersetCard_of_ne hij s s
 
 theorem bind_powerset_len {α : Type*} (S : Multiset α) :
     (bind (Multiset.range (card S + 1)) fun k => S.powersetCard k) = S.powerset := by

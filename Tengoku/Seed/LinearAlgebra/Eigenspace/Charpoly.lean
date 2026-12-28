@@ -2,14 +2,15 @@
 Copyright (c) 2025 Lawrence Wu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lawrence Wu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Charpoly.BaseChange
 public import Tengoku.Seed.LinearAlgebra.Charpoly.ToMatrix
 public import Tengoku.Seed.LinearAlgebra.Eigenspace.Basic
 public import Tengoku.Seed.LinearAlgebra.Trace
+
+import Tengoku.Seed.LinearAlgebra.Charpoly.BaseChange
 import Tengoku.Seed.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!

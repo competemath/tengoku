@@ -2,7 +2,7 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,14 +15,16 @@ public import Tengoku.Seed.Topology.Order.DenselyOrdered
 
 public section
 
-open Filter Set Topology
+open Filter Set
 
-variable {α β : Type*} [TopologicalSpace α] [LinearOrder α] [DenselyOrdered α] [OrderTopology α]
-  [TopologicalSpace β] {f : α → β} {a b : α} {la lb : β}
+open scoped Topology
+
+variable {X Y : Type*} [TopologicalSpace X] [LinearOrder X] [DenselyOrdered X] [OrderTopology X]
+  [TopologicalSpace Y] {f : X → Y} {a b : X} {la lb : Y}
 
 section RegularSpace
 
-variable [RegularSpace β]
+variable [RegularSpace Y]
 
 theorem continuousOn_Icc_extendFrom_Ioo
     (hf : ContinuousOn f (Ioo a b)) (ha : Tendsto f (𝓝[>] a) (𝓝 la))
@@ -51,6 +53,7 @@ theorem continuousOn_uIcc_extendFrom_uIoo
       uIcc_of_gt] at ha hb hf ⊢
     exact continuousOn_Icc_extendFrom_Ioo hf hb ha
 
+@[to_dual]
 theorem continuousOn_Ico_extendFrom_Ioo
     (hf : ContinuousOn f (Ioo a b)) (ha : Tendsto f (𝓝[>] a) (𝓝 la)) :
     ContinuousOn (extendFrom (Ioo a b) f) (Ico a b) := by
@@ -65,32 +68,18 @@ theorem continuousOn_Ico_extendFrom_Ioo
       simpa [hab]
     · exact ⟨f x, hf x h⟩
 
-theorem continuousOn_Ioc_extendFrom_Ioo
-    (hf : ContinuousOn f (Ioo a b)) (hb : Tendsto f (𝓝[<] b) (𝓝 lb)) :
-    ContinuousOn (extendFrom (Ioo a b) f) (Ioc a b) := by
-  have := continuousOn_Ico_extendFrom_Ioo (f := f ∘ OrderDual.ofDual) (a := OrderDual.toDual b)
-    (b := OrderDual.toDual a) (la := lb)
-  rw [Ico_toDual, Ioi_toDual, Ioo_toDual] at this
-  exact this hf hb
-
 end RegularSpace
 
 section T2Space
 
-variable [T2Space β]
+variable [T2Space Y]
 
+@[to_dual eq_lim_at_right_extendFrom_Ioo]
 theorem eq_lim_at_left_extendFrom_Ioo (hab : a < b)
     (ha : Tendsto f (𝓝[>] a) (𝓝 la)) : extendFrom (Ioo a b) f a = la := by
   apply extendFrom_eq
   · rw [closure_Ioo hab.ne]
     simp only [le_of_lt hab, left_mem_Icc]
-  · simpa [hab]
-
-theorem eq_lim_at_right_extendFrom_Ioo (hab : a < b)
-    (hb : Tendsto f (𝓝[<] b) (𝓝 lb)) : extendFrom (Ioo a b) f b = lb := by
-  apply extendFrom_eq
-  · rw [closure_Ioo hab.ne]
-    simp only [le_of_lt hab, right_mem_Icc]
   · simpa [hab]
 
 theorem eq_lim_at_left_extendFrom_uIoo (hab : a ≠ b)

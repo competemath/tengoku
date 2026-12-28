@@ -2,16 +2,17 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.SequentialProduct
-public import Tengoku.Seed.CategoryTheory.Sites.Coherent.SequentialLimit
 public import Tengoku.Seed.Condensed.Light.Functors
 public import Tengoku.Seed.Condensed.Light.Limits
-/-!
 
+import Tengoku.Seed.CategoryTheory.Limits.Shapes.SequentialProduct
+import Tengoku.Seed.CategoryTheory.Sites.Coherent.SequentialLimit
+
+/-!
 # Epimorphisms of light condensed objects
 
 This file characterises epimorphisms in light condensed sets and modules as the locally surjective
@@ -132,11 +133,9 @@ variable {R : Type u} [Ring R] {M N : ℕ → LightCondMod.{u} R} (f : ∀ n, M 
 set_option backward.defeqAttrib.useBackward true in
 instance : Epi (Limits.Pi.map f) :=
   epi_π_app_zero_of_epi R (isLimit f) (fun n ↦ by
-    simp only [Nat.succ_eq_add_one, Functor.ofOpSequence_obj, homOfLE_leOfHom,
-      Functor.ofOpSequence_map_homOfLE_succ]
+    simp only [Nat.succ_eq_add_one, Functor.ofOpSequence_obj, Functor.ofOpSequence_map_homOfLE_succ]
     infer_instance)
 
-set_option backward.defeqAttrib.useBackward true in
 instance : (lim (J := Discrete ℕ) (C := LightCondMod R)).PreservesEpimorphisms where
   preserves f _ := by
     have : lim.map f = (Pi.isoLimit _).inv ≫ Limits.Pi.map (f.app ⟨·⟩) ≫ (Pi.isoLimit _).hom := by

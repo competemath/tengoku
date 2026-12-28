@@ -2,12 +2,13 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Continuous
 public import Tengoku.Seed.Topology.NhdsSet
+
+import Tengoku.Seed.Topology.Continuous
 
 /-!
 # Separated neighbourhoods
@@ -24,13 +25,15 @@ formulating separation axioms for topological spaces.
 
 ## References
 
-* <https://en.wikipedia.org/wiki/Separation_axiom>
-* [Willard's *General Topology*][zbMATH02107988]
+* {url}`https://en.wikipedia.org/wiki/Separation_axiom`
+* {cite "willard2004"}[S. Willard, _General Topology_]
 -/
 
 @[expose] public section
 
-open Set Filter Topology TopologicalSpace
+open Set Filter TopologicalSpace
+
+open scoped Topology
 
 universe u v
 
@@ -87,8 +90,8 @@ theorem hasSeparatingCovers_iff_separatedNhds {s t : Set X} :
     intro m xinvm
     have n_le_m : n ≤ m := by
       by_contra m_gt_n
-      exact xinun.2 (subset_closure (mem_biUnion (le_of_lt (not_le.mp m_gt_n)) xinvm))
-    exact subset_closure (mem_biUnion n_le_m xinun.1)
+      exact xinun.2 (subset_closure (mem_iUnion₂_of_mem (le_of_lt (not_le.mp m_gt_n)) xinvm))
+    exact subset_closure (mem_iUnion₂_of_mem n_le_m xinun.1)
   · rintro ⟨U, V, U_open, V_open, h_sub_U, k_sub_V, UV_dis⟩
     exact
       ⟨⟨fun _ ↦ U,

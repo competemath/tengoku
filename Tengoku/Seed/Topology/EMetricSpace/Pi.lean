@@ -2,12 +2,13 @@
 Copyright (c) 2015 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Robert Y. Lewis, Johannes Hölzl, Mario Carneiro, Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.EMetricSpace.Basic
-public import Tengoku.Seed.Topology.UniformSpace.Pi
+
+import Tengoku.Seed.Topology.UniformSpace.Pi
 
 /-!
 # Indexed product of extended metric spaces
@@ -19,11 +20,11 @@ open Set Filter
 
 universe u v w
 
-variable {α : Type u} {β : Type v} {X : Type*}
+variable {Y : Type u} {β : Type v} {X : Type*}
 
 open scoped Uniformity Topology NNReal ENNReal Pointwise
 
-variable [TopologicalSpace α] [WeakPseudoEMetricSpace α]
+variable [TopologicalSpace Y] [WeakPseudoEMetricSpace Y]
 
 open EMetric
 
@@ -48,11 +49,11 @@ theorem edist_pi_le_iff [∀ b, EDist (X b)] {f g : ∀ b, X b} {d : ℝ≥0∞}
     edist f g ≤ d ↔ ∀ b, edist (f b) (g b) ≤ d :=
   Finset.sup_le_iff.trans <| by simp only [Finset.mem_univ, forall_const]
 
-theorem edist_pi_const_le (a b : α) : (edist (fun _ : β => a) fun _ => b) ≤ edist a b :=
+theorem edist_pi_const_le (a b : Y) : (edist (fun _ : β => a) fun _ => b) ≤ edist a b :=
   edist_pi_le_iff.2 fun _ => le_rfl
 
 @[simp]
-theorem edist_pi_const [Nonempty β] (a b : α) : (edist (fun _ : β => a) fun _ => b) = edist a b :=
+theorem edist_pi_const [Nonempty β] (a b : Y) : (edist (fun _ : β => a) fun _ => b) = edist a b :=
   Finset.sup_const univ_nonempty (edist a b)
 
 /-- The product of a finite number of pseudoemetric spaces, with the max distance, is still

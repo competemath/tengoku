@@ -2,12 +2,12 @@
 Copyright (c) 2026 Paul Cadman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Paul Cadman
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Bird.Defs
 public meta import Tengoku.Seed.Util.Qq
+public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Bird.Defs
 public import Tengoku.Seed.Tactic.Ring
 
 /-!
@@ -19,8 +19,7 @@ certificate-chain evaluator.
 
 ## Main definitions
 
-- `reifyBirdDet`: Parse a call to `BirdDet.birdDet`.
-
+* `reifyBirdDet`: Parse a call to `BirdDet.birdDet`.
 -/
 
 public meta section
@@ -35,7 +34,8 @@ abbrev commSemiringOfCommRing {u : Level} {α : Q(Type u)}
     (rα : Q(CommRing $α)) : Q(CommSemiring $α) :=
   q(CommRing.toCommSemiring (α := $α) (s := $rα))
 
-/-- Parse an array literal into an array of element expressions.
+/--
+Parse an array literal into an array of element expressions.
 
 Compared to `getArrayLit?`, this also performs `whnf`.
 -/
@@ -58,7 +58,7 @@ structure Ctx {u : Level} {α : Q(Type u)} (rα : Q(CommRing $α)) where
   dimensionLit : Q(ℕ)
   /-- The array of matrix entries as an Expr -/
   arrayExpr : Q(Array $α)
-  /-- An array of matrix entry `Expr`s` -/
+  /-- An array of matrix entry `Expr`s -/
   arrayEntries : Array Q($α)
 
 /-- The ring instance and evaluator context parsed by `reifyBirdDet`. -/

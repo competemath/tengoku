@@ -2,7 +2,7 @@
 Copyright (c) 2026 Jonas van der Schaaf. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jonas van der Schaaf, Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,8 +10,8 @@ public import Tengoku.Seed.Condensed.Light.InternallyProjective
 
 import Tengoku.Seed.Condensed.Light.EffectiveEpi
 import Tengoku.Seed.Topology.Category.LightProfinite.Injective
-/-!
 
+/-!
 # The free light condensed `R`-module `R[ℕ∪∞]` is internally projective
 -/
 
@@ -162,7 +162,7 @@ lemma y_apply (π : T → S × OnePoint X) (x : S' π) : y π x = (π (x.val ∞
 lemma y_continuous [TopologicalSpace S] [TopologicalSpace T]
     [TopologicalSpace X] (π : T → S × OnePoint X) (hπ : Continuous π := by fun_prop) :
     Continuous (y π) :=
-  continuous_fst.comp <| hπ.comp <| continuous_subtype_val.comp <|
+  continuous_fst.comp <| hπ.comp <| continuous_subtypeVal.comp <|
     (continuous_apply _).comp (by fun_prop)
 
 lemma y_surjective (π : T → S × OnePoint X) (hπ : π.Surjective) :
@@ -221,8 +221,8 @@ noncomputable def cocone {X : LightCondMod R} {S T : LightProfinite} (π : T ⟶
   rw [← cancel_epi ((lightProfiniteToLightCondSet ⋙ free R).map <| cover π)]
   apply (isColimitOfPreserves (lightProfiniteToLightCondSet ⋙ free R)
       (coproductIsColimit _ _)).hom_ext
-  rintro ⟨⟨⟩⟩
-  · simp [← map_comp_assoc, -Functor.map_comp]
+  rintro ⟨⟨⟩ | ⟨⟩⟩
+  · simp [← map_comp_assoc, ← Functor.map_comp]
     rfl
   · -- simp? [← map_comp_assoc, -Functor.map_comp] says:
     simp only [pair_obj_right, mapCocone_ι_app,
@@ -235,7 +235,7 @@ noncomputable def cocone {X : LightCondMod R} {S T : LightProfinite} (π : T ⟶
           ((pullback.snd _ _) ≫ LightProfinite.fibreIncl _ _)
           (by simp [pullback.condition]))).val := rfl
     -- simp? [this, ← Functor.map_comp] says:
-    simp only [this, pair_obj_left, pair_obj_right, BinaryCofan.IsColimit.desc'_coe,
+    simp only [this, pair_obj_right, BinaryCofan.IsColimit.desc'_coe,
       IsColimit.fac, BinaryCofan.mk_inr, ← Functor.map_comp,
       pullback.lift_fst, IsColimit.fac_assoc, assoc,
       pullback.lift_snd]
@@ -262,11 +262,11 @@ lemma aux {S T : LightProfinite} (π : T ⟶ S ⊗ ℕ∪{∞}) [Epi π] :
   -- Construct the space `S'` space which has functions `σ'` we can plug into
   -- `fibres`.
   have := S'_compactSpace π (by fun_prop)
-  let S'π (n : ℕ∪{∞}) : LightProfinite.of (S' π) ⟶ LightProfinite.fibre n (π ≫ snd _ _) :=
+  let S'π (n : ℕ∪{∞}) : ↧(S' π) ⟶ LightProfinite.fibre n (π ≫ snd _ _) :=
     ⟨TopCat.ofHom {
       toFun x := x.val n,
       continuous_toFun := by refine (continuous_apply _).comp ?_; fun_prop }⟩
-  let y' : LightProfinite.of (S' π) ⟶ S := ConcreteCategory.ofHom ⟨y π, y_continuous π⟩
+  let y' : ↧(S' π) ⟶ S := ConcreteCategory.ofHom ⟨y π, y_continuous π⟩
   let π' := pullback.snd π (y' ▷ ℕ∪{∞})
   let σ' : ℕ∪{∞} → LightProfinite.of (S' π) → pullback π (y' ▷ ℕ∪{∞}) := fun n ↦
     pullback.lift _ _ (S'π n ≫ LightProfinite.fibreIncl _ _) (lift (𝟙 _) (const _ n)) <| by
@@ -278,7 +278,7 @@ lemma aux {S T : LightProfinite} (π : T ⟶ S ⊗ ℕ∪{∞}) [Epi π] :
   -- because the projection is an isomorphism away from the fibre at `∞`.
   have : CompactSpace (fibres π' σ') := isCompact_iff_compactSpace.mp
     (fibres_closed π' (by fun_prop) σ' (by fun_prop) hσ').isCompact
-  refine ⟨LightProfinite.of (S' π), LightProfinite.of (fibres π' σ'), y',
+  refine ⟨↧(S' π), ↧(fibres π' σ'), y',
     ⟨TopCat.ofHom ⟨Subtype.val, by fun_prop⟩⟩ ≫ π',
     ⟨TopCat.ofHom ⟨Subtype.val, by fun_prop⟩⟩ ≫ pullback.fst _ _, ?_, ?_, ?_, ?_, ?_⟩
   · rw [LightProfinite.epi_iff_surjective]

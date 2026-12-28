@@ -2,12 +2,12 @@
 Copyright (c) 2025 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.Rigid.Basic
 public import Tengoku.Seed.CategoryTheory.Monoidal.Opposite
+public import Tengoku.Seed.CategoryTheory.Monoidal.Rigid.Basic
 
 /-!
 # Dual Functors for Rigid Categories
@@ -22,7 +22,7 @@ to `(Cᵒᵖ)ᴹᵒᵖ` (the monoidal opposite of the opposite category).
 * `rightDualFunctor C`: For a right rigid category, the functor `C ⥤ (Cᵒᵖ)ᴹᵒᵖ` sending
   `X` to `Xᘁ` and `f` to `fᘁ`.
 
-## Future work
+## TODO
 
 * Show that in a `RigidCategory`, these functors are monoidal equivalences.
 -/

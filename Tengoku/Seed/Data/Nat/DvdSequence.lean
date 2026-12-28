@@ -2,7 +2,7 @@
 Copyright (c) 2026 Thomas Browning. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,9 +12,9 @@ public import Tengoku.Seed.Algebra.Group.Action.Pi
 /-!
 # Divisibility sequences
 
-A sequence `f : ℕ → ℕ` is a *divisibility sequence* if it satisfies `f a ∣ f b` whenever `a ∣ b`.
+A sequence `f : ℕ → ℕ` is a _divisibility sequence_ if it satisfies `f a ∣ f b` whenever `a ∣ b`.
 
-A sequence `f : ℕ → ℕ` is a *strong divisibility sequence* if `gcd (f a) (f b) = f (gcd a b)`.
+A sequence `f : ℕ → ℕ` is a _strong divisibility sequence_ if `gcd (f a) (f b) = f (gcd a b)`.
 
 This file defines divisibility sequences and strong divisibility sequences, and provides some basic
 API for these definitions.

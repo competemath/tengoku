@@ -2,16 +2,14 @@
 Copyright (c) 2023 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Localization.Module
-public import Tengoku.Seed.RingTheory.Norm.Basic
 public import Tengoku.Seed.RingTheory.Discriminant
+public import Tengoku.Seed.RingTheory.Norm.Basic
 
 /-!
-
 # Field/algebra norm / trace and localization
 
 This file contains results on the combination of `IsLocalization` and `Algebra.norm`,
@@ -22,11 +20,9 @@ This file contains results on the combination of `IsLocalization` and `Algebra.n
 * `Algebra.norm_localization`: let `S` be an extension of `R` and `Rₘ Sₘ` be localizations at `M`
   of `R S` respectively. Then the norm of `a : Sₘ` over `Rₘ` is the norm of `a : S` over `R`
   if `S` is free as `R`-module.
-
 * `Algebra.trace_localization`: let `S` be an extension of `R` and `Rₘ Sₘ` be localizations at `M`
   of `R S` respectively. Then the trace of `a : Sₘ` over `Rₘ` is the trace of `a : S` over `R`
   if `S` is free as `R`-module.
-
 * `Algebra.discr_localizationLocalization`: let `S` be an extension of `R` and `Rₘ Sₘ` be
   localizations at `M` of `R S` respectively. Let `b` be an `R`-basis of `S`. Then discriminant of
   the `Rₘ`-basis of `Sₘ` induced by `b` is the discriminant of `b`.
@@ -34,7 +30,6 @@ This file contains results on the combination of `IsLocalization` and `Algebra.n
 ## Tags
 
 field norm, algebra norm, localization
-
 -/
 
 public section

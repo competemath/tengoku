@@ -2,7 +2,7 @@
 Copyright (c) 2020 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -41,9 +41,8 @@ such examples.
 
 ## References
 
-* https://en.wikipedia.org/wiki/Principal_homogeneous_space
-* https://en.wikipedia.org/wiki/Affine_space
-
+* {url}`https://en.wikipedia.org/wiki/Principal_homogeneous_space`
+* {url}`https://en.wikipedia.org/wiki/Affine_space`
 -/
 
 @[expose] public section
@@ -87,8 +86,6 @@ instance Group.instTorsor (G : Type*) [Group G] : Torsor G G where
   sdiv := Div.div
   sdiv_smul' := div_mul_cancel
   smul_sdiv' := mul_div_cancel_right
-
-@[deprecated (since := "2026-05-04")] alias addGroupIsAddTorsor := AddGroup.instAddTorsor
 
 /-- Simplify division for a torsor for a `Group G` over itself. -/
 @[to_additive (attr := simp) /-- Simplify subtraction for a torsor for an `AddGroup G` over

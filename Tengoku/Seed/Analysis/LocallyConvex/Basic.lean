@@ -2,7 +2,7 @@
 Copyright (c) 2019 Jean Lo. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jean Lo, Bhavik Mehta, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,6 +10,7 @@ public import Tengoku.Seed.Analysis.Convex.Hull
 public import Tengoku.Seed.Analysis.Normed.Field.Lemmas
 public import Tengoku.Seed.Analysis.Normed.MulAction
 public import Tengoku.Seed.Topology.Bornology.Absorbs
+
 /-!
 # Local convexity
 
@@ -25,12 +26,14 @@ of norm less than `1`.
 ## Main declarations
 
 For a module over a normed ring:
+
 * `Absorbs`: A set `s` absorbs a set `t` if all large scalings of `s` contain `t`.
 * `Absorbent`: A set `s` is absorbent if every point eventually belongs to all large scalings of
   `s`.
 * `Balanced`: A set `s` is balanced if `a • s ⊆ s` for all `a` of norm less than `1`.
 
 ## Main Results
+
 * `Absorbent.submodule_eq_top` shows that when the base field is nontrivially normed, an absorbent
   submodule is actually the whole space. As an application, we show in
   `Absorbent.subset_image_iff_surjective` that a linear function is surjective if and only if its
@@ -38,7 +41,7 @@ For a module over a normed ring:
 
 ## References
 
-* [H. H. Schaefer, *Topological Vector Spaces*][schaefer1966]
+* {cite "schaefer1966"}[H. H. Schaefer, _Topological Vector Spaces_]
 
 ## Tags
 
@@ -103,6 +106,9 @@ theorem balanced_iUnion₂ {f : ∀ i, κ i → Set E} (h : ∀ i j, Balanced �
     Balanced 𝕜 (⋃ (i) (j), f i j) :=
   balanced_iUnion fun _ => balanced_iUnion <| h _
 
+theorem Balanced.sUnion {S : Set (Set E)} (h : ∀ s ∈ S, Balanced 𝕜 s) : Balanced 𝕜 (⋃₀ S) :=
+  sUnion_eq_biUnion (s := S) ▸ balanced_iUnion₂ fun _ hi => h _ hi
+
 theorem Balanced.sInter {S : Set (Set E)} (h : ∀ s ∈ S, Balanced 𝕜 s) : Balanced 𝕜 (⋂₀ S) :=
   fun _ _ => (smul_set_sInter_subset ..).trans (fun _ _ => by aesop)
 
@@ -117,6 +123,16 @@ theorem Balanced.mulActionHom_preimage [SMul 𝕜 F] {s : Set F} (hs : Balanced 
     (f : E →[𝕜] F) : Balanced 𝕜 (f ⁻¹' s) := fun a ha x ⟨y,⟨hy₁,hy₂⟩⟩ => by
   rw [mem_preimage, ← hy₂, map_smul]
   exact hs a ha (smul_mem_smul_set hy₁)
+
+section ContinuousConstSMul
+
+variable [TopologicalSpace E] [ContinuousConstSMul 𝕜 E]
+
+protected theorem Balanced.closure (hA : Balanced 𝕜 A) : Balanced 𝕜 (closure A) := fun _a ha =>
+  (image_closure_subset_closure_image <| continuous_const_smul _).trans <|
+    closure_mono <| hA _ ha
+
+end ContinuousConstSMul
 
 variable [SMul 𝕝 E] [SMulCommClass 𝕜 𝕝 E]
 
@@ -151,6 +167,11 @@ theorem Balanced.sub (hs : Balanced 𝕜 s) (ht : Balanced 𝕜 t) : Balanced �
   exact hs.add ht.neg
 
 theorem balanced_zero : Balanced 𝕜 (0 : Set E) := fun _a _ha => (smul_zero _).subset
+
+theorem Balanced.image [AddCommGroup F] [Module 𝕜 F] (hs : Balanced 𝕜 s)
+    (f : E →ₗ[𝕜] F) : Balanced 𝕜 (f '' s) := by
+  rintro a ha _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
+  exact ⟨a • x, hs a ha (smul_mem_smul_set hx), by rw [map_smul]⟩
 
 end Module
 
@@ -252,10 +273,6 @@ protected theorem Balanced.interior (hA : Balanced 𝕜 A) (h : (0 : E) ∈ inte
     Balanced 𝕜 (interior A) := by
   rw [← insert_eq_self.2 h]
   exact hA.zero_insert_interior
-
-protected theorem Balanced.closure (hA : Balanced 𝕜 A) : Balanced 𝕜 (closure A) := fun _a ha =>
-  (image_closure_subset_closure_image <| continuous_const_smul _).trans <|
-    closure_mono <| hA _ ha
 
 end NormedField
 

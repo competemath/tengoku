@@ -2,11 +2,10 @@
 Copyright (c) 2025 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot, Michael Rothgang, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.FiberBundle.Basic
 public import Tengoku.Seed.Geometry.Manifold.VectorBundle.CovariantDerivative.Basic
 public import Tengoku.Seed.Geometry.Manifold.VectorField.LieBracket
 
@@ -23,7 +22,6 @@ bundle `TM` of some manifold `M`.
 * `CovariantDerivative.torsion_eq_zero_iff`: the torsion tensor of a bundled covariant derivative
   `∇` vanishes if and only if `∇_X Y - ∇_Y X = [X, Y]` for all differentiable vector fields
   `X` and `Y`.
-
 -/
 
 public noncomputable section

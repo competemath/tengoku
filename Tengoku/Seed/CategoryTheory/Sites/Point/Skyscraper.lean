@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Brian Nugent
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.CategoryTheory.Sites.Point.Basic
 Let `Φ` be a point of a site `(C, J)`. In this file, we construct the
 skyscraper sheaf functor `skyscraperSheafFunctor : A ⥤ Sheaf J A` and
 show that it is a right adjoint to `Φ.sheafFiber : Sheaf J A ⥤ A`.
-
 -/
 
 @[expose] public section
@@ -33,7 +32,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 `A ⥤ Cᵒᵖ ⥤ A`. -/
 @[simps!]
 noncomputable def skyscraperPresheafFunctor : A ⥤ Cᵒᵖ ⥤ A :=
-  Functor.flip (Φ.fiber.op ⋙ piFunctor.{w}.flip)
+  (Φ.fiber.op ⋙ piConst.flip).flip
 
 /-- Given a point `Φ` on a site `(C, J)`, and an object `M` of a category `A`,
 this is the skyscraper presheaf with value `M`: it sends `X : C` to the
@@ -84,7 +83,6 @@ lemma skyscraperPresheafHomEquiv_naturality_left_symm
       Φ.presheafFiber.map f ≫ Φ.skyscraperPresheafHomEquiv.symm g := by
   cat_disch
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc (attr := simp)]
 lemma skyscraperPresheafHomEquiv_app_π
@@ -147,7 +145,6 @@ lemma skyscraperPresheafAdjunction_homEquiv_symm_apply {P : Cᵒᵖ ⥤ A} {M : 
 
 end
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 variable {Φ} in
 private lemma isSheaf_skyscraperPresheaf_aux
@@ -171,9 +168,9 @@ private lemma isSheaf_skyscraperPresheaf_aux
     let α₁ : Φ.fiber.elementsMk _ y₁ ⟶ Φ.fiber.elementsMk _ x := ⟨f₁, hy₁⟩
     let α₂ : Φ.fiber.elementsMk _ y₂ ⟶ Φ.fiber.elementsMk _ x := ⟨f₂, hy₂⟩
     obtain ⟨z, q₁, q₂, fac⟩ := IsCofiltered.cospan α₁ α₂
-    rw [Subtype.ext_iff] at fac
-    refine ⟨z.1, q₁.1, q₂.1, z.2, fac, ?_, ?_⟩
-    all_goals rw [CategoryOfElements.map_snd] -- was `simp`
+    replace fac := congr_arg Functor.Elements.Hom.hom fac
+    refine ⟨z.obj, q₁.hom, q₂.hom, z.val, fac, ?_, ?_⟩
+    all_goals rw [Functor.Elements.Hom.map_val] -- was `simp`
   let φ₁ : Presieve.categoryMk _ _ (R.downward_closed hf₁ p₁) ⟶
       Presieve.categoryMk _ _ hf₁ :=
     ObjectProperty.homMk (Over.homMk p₁)
@@ -248,10 +245,6 @@ lemma skyscraperSheafAdjunction_homEquiv_apply_hom {F : Sheaf J A} {M : A}
     a = Φ.skyscraperPresheafHomEquiv f := by
   simp [skyscraperSheafAdjunction, Functor.FullyFaithful.homEquiv]
 
-@[deprecated (since := "2026-03-05")]
-alias skyscraperSheafAdjunction_homEquiv_apply_val :=
-  skyscraperSheafAdjunction_homEquiv_apply_hom
-
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
 @[simp]
@@ -267,7 +260,7 @@ lemma W_isInvertedBy_presheafFiber :
   rw [isIso_iff_coyoneda_map_bijective]
   intro M
   rw [← Function.Bijective.of_comp_iff' Φ.skyscraperPresheafHomEquiv.bijective]
-  convert! (hf _ (Φ.isSheaf_skyscraperPresheaf M)).comp Φ.skyscraperPresheafHomEquiv.bijective
+  convert (hf _ (Φ.isSheaf_skyscraperPresheaf M)).comp Φ.skyscraperPresheafHomEquiv.bijective
   ext g : 1
   simp [skyscraperPresheafHomEquiv_naturality_left]
 
@@ -284,9 +277,6 @@ noncomputable def presheafToSheafCompSheafFiberIso [HasWeakSheafify J A] :
   (NatIso.ofComponents
     (fun P ↦ asIso ((Φ.presheafFiber (A := A)).map (CategoryTheory.toSheafify J P) :))
       (by simp [sheafFiber, ← Functor.map_comp])).symm
-
-@[deprecated (since := "2026-03-08")]
-alias presheafToSheafCompSheafFiber := presheafToSheafCompSheafFiberIso
 
 noncomputable instance [HasWeakSheafify J A] :
     Localization.Lifting (presheafToSheaf J A) J.W

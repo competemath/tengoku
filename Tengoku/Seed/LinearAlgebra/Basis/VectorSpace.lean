@@ -2,15 +2,16 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Alexander Bentkamp
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.FreeModule.Basic
 public import Tengoku.Seed.LinearAlgebra.LinearIndependent.Lemmas
-public import Tengoku.Seed.LinearAlgebra.LinearPMap
 public import Tengoku.Seed.LinearAlgebra.Projection
 public import Tengoku.Seed.Tactic.Field
+
+import Tengoku.Seed.LinearAlgebra.LinearPMap
 
 /-!
 # Bases in a vector space
@@ -29,7 +30,6 @@ import cycle.
 ## Tags
 
 basis, bases
-
 -/
 
 @[expose] public section
@@ -67,9 +67,11 @@ theorem range_extend (hs : LinearIndepOn K id s) :
     range (Basis.extend hs) = hs.extend (subset_univ _) := by
   rw [coe_extend, Subtype.range_coe_subtype, ofPred_mem_eq]
 
-/-- Auxiliary definition: the index for the new basis vectors in `Basis.sumExtend`.
+/--
+Auxiliary definition: the index for the new basis vectors in `Basis.sumExtend`.
 
-The specific value of this definition should be considered an implementation detail. -/
+The specific value of this definition should be considered an implementation detail.
+-/
 -- Note: `Set` has no computational content, but Lean still attempts to compile it.
 -- See https://github.com/leanprover/lean4/issues/14084.
 noncomputable def sumExtendIndex (hs : LinearIndependent K v) : Set V :=
@@ -167,7 +169,7 @@ theorem coe_ofVectorSpace : ⇑(ofVectorSpace K V) = ((↑) : _ → _) :=
 
 theorem ofVectorSpaceIndex.linearIndependent :
     LinearIndependent K ((↑) : ofVectorSpaceIndex K V → V) := by
-  convert! (ofVectorSpace K V).linearIndependent
+  convert (ofVectorSpace K V).linearIndependent
   ext x
   rw [ofVectorSpace_apply_self]
 
@@ -253,16 +255,18 @@ theorem LinearMap.exists_leftInverse_of_injective (f : V →ₗ[K] V') (hf_inj :
   have Vinh : Inhabited V := ⟨0⟩
   refine ⟨(hC.constr ℕ : _ → _) (C.domRestrict (invFun f)), hB.ext fun b => ?_⟩
   rw [image_subset_iff] at BC
-  have fb_eq : f b = hC ⟨f b, BC b.2⟩ := by
+  have fb_eq : f b = hC ⟨f b, BC b.property⟩ := by
     change f b = Basis.extend this _
     simp_rw [Basis.extend_apply_self]
   dsimp
   rw [Basis.ofVectorSpace_apply_self, fb_eq, hC.constr_basis]
   exact leftInverse_invFun (LinearMap.ker_eq_bot.1 hf_inj) _
 
-/-- The left inverse of `f : E →ₗ[𝕜] F`.
+/--
+The left inverse of `f : E →ₗ[𝕜] F`.
 
-If `f` is not injective, then we use the junk value `0`. -/
+If `f` is not injective, then we use the junk value `0`.
+-/
 noncomputable
 def LinearMap.leftInverse (f : V →ₗ[K] V') : V' →ₗ[K] V :=
   if h_inj : LinearMap.ker f = ⊥ then
@@ -297,7 +301,7 @@ theorem LinearMap.exists_extend_of_notMem {p : Submodule K V} {v : V} (f : p →
   rcases (LinearPMap.supSpanSingleton ⟨p, f⟩ v y hv).toFun.exists_extend with ⟨g, hg⟩
   refine ⟨g, ?_, ?_⟩
   · ext x
-    have := LinearPMap.supSpanSingleton_apply_mk_of_mem ⟨p, f⟩ y hv x.2
+    have := LinearPMap.supSpanSingleton_apply_mk_of_mem ⟨p, f⟩ y hv x.property
     simpa using! congr($hg _).trans this
   · have := LinearPMap.supSpanSingleton_apply_self ⟨p, f⟩ y hv
     simpa using! congr($hg _).trans this
@@ -323,7 +327,7 @@ instance [Nontrivial V] [Nontrivial V'] : Nontrivial (V →ₗ[K] V') := by
 `f : V →ₗ[K] K` such that `p ≤ ker f`. -/
 theorem Submodule.exists_le_ker_of_lt_top (p : Submodule K V) (hp : p < ⊤) :
     ∃ (f : V →ₗ[K] K), f ≠ 0 ∧ p ≤ ker f := by
-  rcases SetLike.exists_of_lt hp with ⟨v, -, hpv⟩
+  rcases exists_mem_notMem_of_lt hp with ⟨v, -, hpv⟩
   rcases exists_le_ker_of_notMem hpv with ⟨f, hfv, hpf⟩
   exact ⟨f, ne_of_apply_ne (· v) hfv, hpf⟩
 

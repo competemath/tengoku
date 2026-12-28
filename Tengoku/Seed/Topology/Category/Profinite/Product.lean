@@ -2,7 +2,7 @@
 Copyright (c) 2023 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,18 +16,17 @@ Hausdorff spaces as a cofiltered limit in `Profinite` indexed by `Finset ι`.
 
 ## Main definitions
 
-- `Profinite.indexFunctor` is the functor `(Finset ι)ᵒᵖ ⥤ Profinite` indexing the limit. It maps
+* `Profinite.indexFunctor` is the functor `(Finset ι)ᵒᵖ ⥤ Profinite` indexing the limit. It maps
   `J` to the restriction of `C` to `J`
-- `Profinite.indexCone` is a cone on `Profinite.indexFunctor` with cone point `C`
+* `Profinite.indexCone` is a cone on `Profinite.indexFunctor` with cone point `C`
 
 ## Main results
 
-- `Profinite.isIso_indexCone_lift` says that the natural map from the cone point of the explicit
+* `Profinite.isIso_indexCone_lift` says that the natural map from the cone point of the explicit
   limit cone in `Profinite` on `indexFunctor` to the cone point of `indexCone` is an
   isomorphism
-- `Profinite.asLimitindexConeIso` is the induced isomorphism of cones.
-- `Profinite.indexCone_isLimit` says that `indexCone` is a limit cone.
-
+* `Profinite.asLimitindexConeIso` is the induced isomorphism of cones.
+* `Profinite.indexCone_isLimit` says that `indexCone` is a limit cone.
 -/
 
 @[expose] public section
@@ -76,7 +75,7 @@ theorem eq_of_forall_π_app_eq (a b : C)
   specialize h ({i} : Finset ι)
   rw [Subtype.ext_iff] at h
   simp only [π_app, ContinuousMap.precomp, ContinuousMap.coe_mk] at h
-  exact congr_fun h ⟨i, Finset.mem_singleton.mpr rfl⟩
+  congrm $h ⟨i, Finset.mem_singleton.mpr rfl⟩
 
 end IndexFunctor
 

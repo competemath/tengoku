@@ -2,14 +2,12 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.TensorProduct.Quotient
 public import Tengoku.Seed.RingTheory.Flat.Basic
 public import Tengoku.Seed.RingTheory.Ideal.Cotangent
-public import Tengoku.Seed.RingTheory.TensorProduct.Quotient
 
 /-!
 # Base change of cotangent spaces
@@ -20,8 +18,8 @@ cotangent space of the extended ideal `I · (T ⊗[R] S)`.
 
 ## Main definitions
 
-- `Ideal.tensorCotangentHom`: The canonical map `T ⊗[R] I/I² → (I · (T ⊗[R] S))/(I · (T ⊗[R] S))²`.
-- `Ideal.tensorCotangentEquiv`: When `T` is `R`-flat, `tensorCotangentHom` is an isomorphism.
+* `Ideal.tensorCotangentHom`: The canonical map `T ⊗[R] I/I² → (I · (T ⊗[R] S))/(I · (T ⊗[R] S))²`.
+* `Ideal.tensorCotangentEquiv`: When `T` is `R`-flat, `tensorCotangentHom` is an isomorphism.
 -/
 
 @[expose] public noncomputable section
@@ -43,7 +41,7 @@ This map is always surjective (`tensorCotangentHom_surjective`) and injective
 if `T` is `R`-flat (`tensorCotangentHom_injective_of_flat`). -/
 def tensorCotangentHom :
     T ⊗[R] I.Cotangent →ₗ[T]
-      (I.map <| (Algebra.TensorProduct.includeRight.toRingHom : S →+* T ⊗[R] S)).Cotangent :=
+      (I.map (Algebra.TensorProduct.includeRight.toRingHom : S →+* T ⊗[R] S)).Cotangent :=
   LinearMap.liftBaseChange T <|
     Cotangent.lift
       ((map (algebraMap S (T ⊗[R] S)) I).toCotangent.restrictScalars R ∘ₗ
@@ -59,7 +57,7 @@ def tensorCotangentHom :
 lemma tensorCotangentHom_tmul (t : T) (x : I) :
     tensorCotangentHom R T I (t ⊗ₜ[R] I.toCotangent x) =
       t • (I.map (Algebra.TensorProduct.includeRight.toRingHom : S →+* T ⊗[R] S)).toCotangent
-        ⟨1 ⊗ₜ x, Ideal.mem_map_of_mem _ x.2⟩ := by
+        ⟨1 ⊗ₜ x, Ideal.mem_map_of_mem _ x.property⟩ := by
   rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -71,7 +69,6 @@ lemma tensorCotangentHom_surjective :
   obtain ⟨y, rfl⟩ := I.map_includeRight_eq.le hx
   obtain rfl : hx = I.map_includeRight_eq.ge ⟨y, rfl⟩ := rfl
   induction y with
-  | zero => exact ⟨0, by simp only [map_zero]; exact (map_zero _).symm⟩
   | add x y hx hy =>
     obtain ⟨a, ha⟩ := hx
     obtain ⟨b, hb⟩ := hy
@@ -104,9 +101,9 @@ lemma tensorCotangentHom_injective_of_flat [Module.Flat R T] :
     simp
   rw [this, LinearMap.coe_comp]
   apply hₐ.injective.comp
-  · apply Module.Flat.lTensor_preserves_injective_linearMap (M := T)
-      (I.cotangentToQuotientSquare.restrictScalars R)
-    apply cotangentToQuotientSquare_injective
+  apply Module.Flat.lTensor_preserves_injective_linearMap (M := T)
+    (I.cotangentToQuotientSquare.restrictScalars R)
+  apply cotangentToQuotientSquare_injective
 
 /-- If `T` is a flat `R`-module, the base change of the cotangent space of `I` is linearly
 equivalent to the cotangent space of the extended ideal `I · (T ⊗[R] S)`. -/
@@ -120,7 +117,7 @@ def tensorCotangentEquiv [Module.Flat R T] :
 lemma tensorCotangentEquiv_tmul [Module.Flat R T] (t : T) (x : I) :
     I.tensorCotangentEquiv R T (t ⊗ₜ I.toCotangent x) =
       t • (I.map (Algebra.TensorProduct.includeRight.toRingHom : S →+* T ⊗[R] S)).toCotangent
-        ⟨1 ⊗ₜ x, Ideal.mem_map_of_mem _ x.2⟩ :=
+        ⟨1 ⊗ₜ x, Ideal.mem_map_of_mem _ x.property⟩ :=
   rfl
 
 end Ideal

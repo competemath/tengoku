@@ -2,7 +2,7 @@
 Copyright (c) 2026 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,6 +15,7 @@ public import Tengoku.Seed.Order.Northcott
 Assume that `K` is a field with a family of admissible absolute values that satisfies
 the Northcott property for `mulHeight₁`.
 We provide instances showing that `K` also satisfies the Northcott property
+
 * for `logHeight₁`,
 * (TODO) for `Projectivization.mulHeight`,
 * (TODO) for `Projectivization.logHeight`.

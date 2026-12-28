@@ -2,33 +2,34 @@
 Copyright (c) 2024 Andrew Yang, Qi Ge, Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang, Qi Ge, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Immersion
 public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Proper
-public import Tengoku.Seed.RingTheory.RingHom.Injective
 public import Tengoku.Seed.RingTheory.Valuation.LocalSubring
+
+import Tengoku.Seed.AlgebraicGeometry.Morphisms.Immersion
+import Tengoku.Seed.RingTheory.RingHom.Injective
 
 /-!
 # Valuative criterion
 
 ## Main results
 
-- `AlgebraicGeometry.UniversallyClosed.eq_valuativeCriterion`:
+* `AlgebraicGeometry.UniversallyClosed.eq_valuativeCriterion`:
   A morphism is universally closed if and only if
   it is quasi-compact and satisfies the existence part of the valuative criterion.
-- `AlgebraicGeometry.IsSeparated.eq_valuativeCriterion`:
+* `AlgebraicGeometry.IsSeparated.eq_valuativeCriterion`:
   A morphism is separated if and only if
   it is quasi-separated and satisfies the uniqueness part of the valuative criterion.
-- `AlgebraicGeometry.IsProper.eq_valuativeCriterion`:
+* `AlgebraicGeometry.IsProper.eq_valuativeCriterion`:
   A morphism is proper if and only if
   it is qcqs and of finite type and satisfies the valuative criterion.
 
-## Future projects
-Show that it suffices to check discrete valuation rings when the base is Noetherian.
+## TODO
 
+Show that it suffices to check discrete valuation rings when the base is Noetherian.
 -/
 
 @[expose] public section
@@ -41,12 +42,14 @@ universe u
 
 /--
 A valuative commutative square over a morphism `f : X ⟶ Y` is a square
+
 ```
 Spec K ⟶ Y
   |       |
   ↓       ↓
 Spec R ⟶ X
 ```
+
 where `R` is a valuation ring, and `K` is its ring of fractions.
 
 We are interested in finding lifts `Spec R ⟶ Y` of this diagram.
@@ -63,9 +66,9 @@ structure ValuativeCommSq {X Y : Scheme.{u}} (f : X ⟶ Y) where
   [algebra : Algebra R K]
   [isFractionRing : IsFractionRing R K]
   /-- The top map in a valuative commutative map. -/
-  (i₁ : Spec (.of K) ⟶ X)
+  (i₁ : Spec ↧K ⟶ X)
   /-- The bottom map in a valuative commutative map. -/
-  (i₂ : Spec (.of R) ⟶ Y)
+  (i₂ : Spec ↧R ⟶ Y)
   (commSq : CommSq i₁ (Spec.map (CommRingCat.ofHom (algebraMap R K))) f i₂)
 
 namespace ValuativeCommSq
@@ -91,31 +94,19 @@ def ValuativeCriterion : MorphismProperty Scheme :=
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-/--
-@isnad1 id=iff.0h3v.s4.a5f9e581c32f from=seed src=0 shape=2caf7a2f vocab=b8ea64b0
--/
 lemma ValuativeCriterion.iff {f : X ⟶ Y} :
     ValuativeCriterion f ↔ Existence f ∧ Uniqueness f := by
   change (∀ _, _) ↔ (∀ _, _) ∧ (∀ _, _)
   simp_rw [← forall_and, unique_iff_subsingleton_and_nonempty, and_comm, CommSq.HasLift.iff]
 
-/--
-@isnad1 id=eq.0h0v.s5.fae96d143a01 from=seed src=0 shape=c783555f vocab=ef5bd672
--/
 lemma ValuativeCriterion.eq :
     ValuativeCriterion = Existence ⊓ Uniqueness := by
   ext X Y f
   exact iff
 
-/--
-@isnad1 id=existenc.0h4v.s4.a4ddd1752347 from=seed src=0 shape=892cb9de vocab=b820589f
--/
 lemma ValuativeCriterion.existence {f : X ⟶ Y} (h : ValuativeCriterion f) :
     ValuativeCriterion.Existence f := (iff.mp h).1
 
-/--
-@isnad1 id=uniquene.0h4v.s4.5423d6f9aaf4 from=seed src=0 shape=892cb9de vocab=7af5377b
--/
 lemma ValuativeCriterion.uniqueness {f : X ⟶ Y} (h : ValuativeCriterion f) :
     ValuativeCriterion.Uniqueness f := (iff.mp h).2
 
@@ -124,9 +115,6 @@ namespace ValuativeCriterion.Existence
 open IsLocalRing
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=speciali.0h4v.s7.d9277b266164 from=seed src=0 shape=82a81c7a vocab=34615581
--/
 @[stacks 01KE]
 lemma specializingMap (H : ValuativeCriterion.Existence f) :
     SpecializingMap f := by
@@ -134,7 +122,7 @@ lemma specializingMap (H : ValuativeCriterion.Existence f) :
   let stalk_y_to_residue_x' : Y.presheaf.stalk y ⟶ X.residueField x' :=
     Y.presheaf.stalkSpecializes h ≫ f.stalkMap x' ≫ X.residue x'
   obtain ⟨A, hA, hA_local⟩ := exists_factor_valuationRing stalk_y_to_residue_x'.hom
-  let stalk_y_to_A : Y.presheaf.stalk y ⟶ .of A :=
+  let stalk_y_to_A : Y.presheaf.stalk y ⟶ ↧A :=
     CommRingCat.ofHom (stalk_y_to_residue_x'.hom.codRestrict _ hA)
   have w : X.fromSpecResidueField x' ≫ f =
       Spec.map (CommRingCat.ofHom (algebraMap A (X.residueField x'))) ≫
@@ -158,9 +146,6 @@ instance {R S : CommRingCat} (e : R ≅ S) : IsLocalHom e.hom.hom :=
   isLocalHom_of_isIso _
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=existenc.0h4v.s4.082759ddb104 from=seed src=0 shape=a8ea7bb7 vocab=0aa66af6
--/
 lemma of_specializingMap (H : (topologically @SpecializingMap).universally f) :
     ValuativeCriterion.Existence f := by
   rintro ⟨R, K, i₁, i₂, ⟨w⟩⟩
@@ -170,9 +155,9 @@ lemma of_specializingMap (H : (topologically @SpecializingMap).universally f) :
   replace H := H (pullback.snd i₂ f) i₂ (pullback.fst i₂ f) (.of_hasPullback i₂ f)
   let lft := pullback.lift (Spec.map (CommRingCat.ofHom (algebraMap R K))) i₁ w.symm
   obtain ⟨x, h₁, h₂⟩ := @H (lft (closedPoint _)) _ (specializes_closedPoint (R := R) _)
-  let e : CommRingCat.of R ≅ (Spec <| .of R).presheaf.stalk (pullback.fst i₂ f x) :=
-    (stalkClosedPointIso (.of R)).symm ≪≫
-      (Spec <| .of R).presheaf.stalkCongr (.of_eq h₂.symm)
+  let e : ↧R ≅ (Spec ↧R).presheaf.stalk (pullback.fst i₂ f x) :=
+    (stalkClosedPointIso ↧R).symm ≪≫
+      (Spec ↧R).presheaf.stalkCongr (.of_eq h₂.symm)
   let α := e.hom ≫ (pullback.fst i₂ f).stalkMap x
   have : IsLocalHom e.hom.hom := isLocalHom_of_isIso e.hom
   have : IsLocalHom α.hom := inferInstanceAs
@@ -181,7 +166,7 @@ lemma of_specializingMap (H : (topologically @SpecializingMap).universally f) :
   have hαβ : α ≫ β = CommRingCat.ofHom (algebraMap R K) := by
     simp only [CommRingCat.coe_of, Iso.trans_hom, Iso.symm_hom, TopCat.Presheaf.stalkCongr_hom,
       Category.assoc, α, e, β, stalkClosedPointIso_inv, StructureSheaf.toStalk]
-    change (Scheme.ΓSpecIso (.of R)).inv ≫ (Spec <| .of R).presheaf.germ _ _ _ ≫ _ = _
+    change (Scheme.ΓSpecIso ↧R).inv ≫ (Spec ↧R).presheaf.germ _ _ _ ≫ _ = _
     simp only [TopCat.Presheaf.germ_stalkSpecializes_assoc, Scheme.Hom.germ_stalkMap_assoc]
     -- `map_top` introduces defeq problems, according to `check_compositions`.
     -- This is probably the cause of the `erw` needed below.
@@ -192,7 +177,7 @@ lemma of_specializingMap (H : (topologically @SpecializingMap).universally f) :
     simp
   have hbij := (bijective_rangeRestrict_comp_of_valuationRing (R := R) (K := K) α.hom β.hom
     (CommRingCat.hom_ext_iff.mp hαβ))
-  let φ : (pullback i₂ f).presheaf.stalk x ⟶ CommRingCat.of R := CommRingCat.ofHom <|
+  let φ : (pullback i₂ f).presheaf.stalk x ⟶ ↧R := CommRingCat.ofHom <|
     (RingEquiv.ofBijective _ hbij).symm.toRingHom.comp β.hom.rangeRestrict
   have hαφ : α ≫ φ = 𝟙 _ := by ext x; exact (RingEquiv.ofBijective _ hbij).symm_apply_apply x
   have hαφ' : (pullback.fst i₂ f).stalkMap x ≫ φ = e.inv := by
@@ -215,9 +200,6 @@ lemma of_specializingMap (H : (topologically @SpecializingMap).universally f) :
     rw [← Spec_stalkClosedPointIso, ← Spec.map_comp_assoc,
       Iso.inv_hom_id, Spec.map_id, Category.id_comp]
 
-/--
-@isnad1 id=isstable.0h0v.s2.ed2d2afdbb36 from=seed src=0 shape=25b03439 vocab=b5f658d7
--/
 instance stableUnderBaseChange : ValuativeCriterion.Existence.IsStableUnderBaseChange := by
   constructor
   intro Y' X X' Y Y'_to_Y f X'_to_X f' hP hf commSq
@@ -235,9 +217,6 @@ instance stableUnderBaseChange : ValuativeCriterion.Existence.IsStableUnderBaseC
     rw [hP.lift_snd]
     rw [commSq.commSq.w]
 
-/--
-@isnad1 id=eq.0h0v.s3.48162219ed94 from=seed src=0 shape=a9d0558b vocab=536d48aa
--/
 @[stacks 01KE]
 protected lemma eq :
     ValuativeCriterion.Existence = (topologically @SpecializingMap).universally := by
@@ -257,9 +236,7 @@ lemma UniversallyClosed.eq_valuativeCriterion :
     @UniversallyClosed = ValuativeCriterion.Existence ⊓ @QuasiCompact := by
   rw [universallyClosed_eq_universallySpecializing, ValuativeCriterion.Existence.eq]
 
-/-- The **valuative criterion** for universally closed morphisms.
-@isnad1 id=universa.0h4v.s4.f4624cffc963 from=seed src=0 shape=d492d1ea vocab=056e0a6c
--/
+/-- The **valuative criterion** for universally closed morphisms. -/
 @[stacks 01KF]
 lemma UniversallyClosed.of_valuativeCriterion [QuasiCompact f]
     (hf : ValuativeCriterion.Existence f) : UniversallyClosed f := by
@@ -268,9 +245,7 @@ lemma UniversallyClosed.of_valuativeCriterion [QuasiCompact f]
 
 section Uniqueness
 
-/-- The **valuative criterion** for separated morphisms.
-@isnad1 id=issepara.0h4v.s4.f61a51e5c5d1 from=seed src=0 shape=d492d1ea vocab=e9f75ba7
--/
+/-- The **valuative criterion** for separated morphisms. -/
 @[stacks 01L0]
 lemma IsSeparated.of_valuativeCriterion [QuasiSeparated f]
     (hf : ValuativeCriterion.Uniqueness f) : IsSeparated f where
@@ -299,9 +274,6 @@ lemma IsSeparated.of_valuativeCriterion [QuasiSeparated f]
         exact congrArg CommSq.LiftStruct.l h₁₂
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=uniquene.0h3v.s4.e61fb25b60f5 from=seed src=0 shape=892cb9de vocab=b91dd603
--/
 @[stacks 01KZ]
 lemma IsSeparated.valuativeCriterion [IsSeparated f] : ValuativeCriterion.Uniqueness f := by
   intro S
@@ -311,7 +283,7 @@ lemma IsSeparated.valuativeCriterion [IsSeparated f] : ValuativeCriterion.Unique
   dsimp at *
   have h := hl₁'.trans hl₂'.symm
   let Z := pullback (pullback.diagonal f) (pullback.lift l₁ l₂ h)
-  let g : Z ⟶ Spec (.of S.R) := pullback.snd _ _
+  let g : Z ⟶ Spec ↧S.R := pullback.snd _ _
   have : IsClosedImmersion g := MorphismProperty.pullback_snd _ _ inferInstance
   have hZ : IsAffine Z := by
     rw [@HasAffineProperty.iff_of_isAffine @IsClosedImmersion] at this
@@ -325,7 +297,7 @@ lemma IsSeparated.valuativeCriterion [IsSeparated f] : ValuativeCriterion.Unique
     refine (HasAffineProperty.iff_of_isAffine (P := MorphismProperty.isomorphisms Scheme)).mpr ?_
     exact ⟨hZ, (ConcreteCategory.isIso_iff_bijective _).mpr h⟩
   constructor
-  · let l : Spec (.of S.K) ⟶ Z :=
+  · let l : Spec ↧S.K ⟶ Z :=
       pullback.lift S.i₁ (Spec.map (CommRingCat.ofHom (algebraMap S.R S.K))) (by
         apply IsPullback.hom_ext (IsPullback.of_hasPullback _ _)
         · simpa using hl₁.symm
@@ -368,9 +340,7 @@ lemma IsProper.eq_valuativeCriterion :
   change _ ∧ _ ∧ _ ∧ _ ∧ _ ↔ _ ∧ _ ∧ _ ∧ _ ∧ _
   tauto
 
-/-- The **valuative criterion** for proper morphisms.
-@isnad1 id=isproper.0h4v.s5.c6e746420e45 from=seed src=0 shape=11fa3805 vocab=3c56557b
--/
+/-- The **valuative criterion** for proper morphisms. -/
 @[stacks 0BX5]
 lemma IsProper.of_valuativeCriterion [QuasiCompact f] [QuasiSeparated f] [LocallyOfFiniteType f]
     (H : ValuativeCriterion f) : IsProper f := by

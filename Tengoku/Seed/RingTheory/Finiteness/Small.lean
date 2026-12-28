@@ -2,19 +2,12 @@
 Copyright (c) 2025 Antoine Chambert-Loir, María-Inés de Frutos-Fernández. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir, Maria-Inés de Frutos-Fernandez
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Finsupp.LinearCombination
 public import Tengoku.Seed.RingTheory.FiniteType
-public import Tengoku.Seed.LinearAlgebra.DFinsupp
-public import Tengoku.Seed.Algebra.Algebra.Subalgebra.Basic
-public import Tengoku.Seed.LinearAlgebra.Basis.Cardinality
-public import Tengoku.Seed.LinearAlgebra.StdBasis
-public import Tengoku.Seed.RingTheory.Finiteness.Basic
 public import Tengoku.Seed.RingTheory.MvPolynomial.Basic
-public import Tengoku.Seed.Data.DFinsupp.Small
 
 /-! # Smallness properties of modules and algebras -/
 

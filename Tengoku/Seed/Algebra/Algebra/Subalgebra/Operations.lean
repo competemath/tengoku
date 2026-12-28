@@ -2,13 +2,13 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang, Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.Subalgebra.Basic
-public import Tengoku.Seed.RingTheory.Ideal.Maps
 public import Tengoku.Seed.Algebra.Ring.Action.Submonoid
+public import Tengoku.Seed.RingTheory.Ideal.Maps
 
 /-!
 # More operations on subalgebras
@@ -27,7 +27,8 @@ namespace AlgHom
 
 variable {R A B : Type*} [CommSemiring R] [Semiring A] [Algebra R A] [Semiring B] [Algebra R B]
 
-theorem ker_rangeRestrict (f : A →ₐ[R] B) : RingHom.ker f.rangeRestrict = RingHom.ker f :=
+theorem ker_rangeRestrict (f : A →ₐ[R] B) :
+    RingHom.ker (f.rangeRestrict : A →+* f.range) = RingHom.ker (f : A →+* B) :=
   Ideal.ext fun _ ↦ Subtype.ext_iff
 
 end AlgHom
@@ -48,7 +49,7 @@ theorem mem_of_finsetSum_eq_one_of_pow_smul_mem
     (H : ∀ i, ∃ n : ℕ, (s i ^ n : S) • x ∈ S') : x ∈ S' := by
   suffices x ∈ Subalgebra.toSubmodule (Algebra.ofId S' S).range by
     obtain ⟨x, rfl⟩ := this
-    exact x.2
+    exact x.property
   choose n hn using H
   let s' : ι → S' := fun x => ⟨s x, hs x⟩
   let l' : ι → S' := fun x => ⟨l x, hl x⟩
@@ -70,14 +71,11 @@ theorem mem_of_finsetSum_eq_one_of_pow_smul_mem
   refine Submodule.smul_mem _ (⟨_, pow_mem (hs i) _⟩ : S') ?_
   exact ⟨⟨_, hn i⟩, rfl⟩
 
-@[deprecated (since := "2026-04-08")]
-alias mem_of_finset_sum_eq_one_of_pow_smul_mem := mem_of_finsetSum_eq_one_of_pow_smul_mem
-
 theorem mem_of_span_eq_top_of_smul_pow_mem
     (s : Set S) (l : s →₀ S) (hs : Finsupp.linearCombination S ((↑) : s → S) l = 1)
     (hs' : s ⊆ S') (hl : ∀ i, l i ∈ S') (x : S) (H : ∀ r : s, ∃ n : ℕ, (r : S) ^ n • x ∈ S') :
     x ∈ S' :=
-  mem_of_finsetSum_eq_one_of_pow_smul_mem S' l.support (↑) l hs (fun x => hs' x.2) hl x H
+  mem_of_finsetSum_eq_one_of_pow_smul_mem S' l.support (↑) l hs (fun x => hs' x.property) hl x H
 
 end Subalgebra
 
@@ -110,5 +108,10 @@ def FixedPoints.subalgebra : Subalgebra A B' where
 
 instance : SMulCommClass G (FixedPoints.subalgebra A B' G) B' :=
   inferInstanceAs (SMulCommClass G (FixedPoints.subsemiring B' G) B')
+
+variable {A B' G} in
+theorem FixedPoints.mem_subalgebra {x : B'} :
+    x ∈ FixedPoints.subalgebra A B' G ↔ ∀ g : G, g • x = x :=
+  Iff.rfl
 
 end MulSemiringAction

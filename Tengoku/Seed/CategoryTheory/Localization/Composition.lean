@@ -2,12 +2,11 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Localization.LocalizerMorphism
-public import Tengoku.Seed.CategoryTheory.Functor.ReflectsIso.Basic
 
 /-!
 # Composition of localization functors
@@ -20,7 +19,6 @@ then the composition `L₁ ⋙ L₂ : C₁ ⥤ C₃` is a localization functor f
 if and only if `L₂ : C₂ ⥤ C₃` is a localization functor for `W₂`.
 The two implications are the lemmas `Functor.IsLocalization.comp` and
 `Functor.IsLocalization.of_comp`.
-
 -/
 
 @[expose] public section

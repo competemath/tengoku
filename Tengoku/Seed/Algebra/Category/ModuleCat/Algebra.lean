@@ -2,12 +2,11 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.RestrictScalars
-public import Tengoku.Seed.CategoryTheory.Linear.Basic
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Basic
 
 /-!
@@ -33,7 +32,6 @@ requiring users to write `ModuleCat' ℤ A` when `A` is merely a ring.)
 -/
 
 @[expose] public section
-
 
 universe v u w
 

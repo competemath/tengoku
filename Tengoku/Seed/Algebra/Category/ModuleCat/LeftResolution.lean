@@ -2,13 +2,14 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Adjunctions
-public import Tengoku.Seed.Algebra.Category.ModuleCat.EpiMono
 public import Tengoku.Seed.Algebra.Homology.LeftResolution.Basic
+
+import Tengoku.Seed.Algebra.Category.ModuleCat.EpiMono
 
 /-!
 # Functorial projective resolutions of modules
@@ -18,7 +19,6 @@ projective `R`-module is expressed as the definition `ModuleCat.projectiveResolu
 Using the construction in the file `Mathlib/Algebra/Homology/LeftResolution/Basic.lean`,
 we may obtain a functor `(projectiveResolution R).chainComplexFunctor` which
 sends `M : ModuleCat R` to a projective resolution.
-
 -/
 
 @[expose] public section
@@ -37,7 +37,6 @@ instance (X : Type u) : Projective ((free R).obj X) where
     obtain ⟨s, hs⟩ := hp.hasRightInverse
     exact ⟨freeDesc (↾fun x ↦ s (f (freeMk x))), by cat_disch⟩
 
-set_option backward.defeqAttrib.useBackward true in
 /-- An `R`-module `M` can be functorially written as a quotient of a
 projective `R`-module. -/
 noncomputable def projectiveResolution :

@@ -2,13 +2,12 @@
 Copyright (c) 2025 Paul Lezeau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Paul Lezeau, Oliver Nash, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Circular
-public import Tengoku.Seed.Order.Fin.Basic
 public import Tengoku.Seed.Data.ZMod.Defs
+public import Tengoku.Seed.Order.Circular
 
 /-!
 # The circular order on `ZMod n`

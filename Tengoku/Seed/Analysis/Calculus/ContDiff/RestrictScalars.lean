@@ -2,12 +2,13 @@
 Copyright (c) 2025 Stefan Kebekus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stefan Kebekus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.ContDiff.Defs
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.RestrictScalars
+
+import Tengoku.Seed.Analysis.Calculus.FDeriv.RestrictScalars
 
 /-!
 # Restricting Scalars in Iterated Fréchet Derivatives
@@ -26,7 +27,9 @@ variable
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [NormedSpace 𝕜' F] [IsScalarTower 𝕜 𝕜' F]
   {x : E} {f : E → F} {n : ℕ} {s : Set E}
 
-open ContinuousMultilinearMap Topology
+open ContinuousMultilinearMap
+
+open scoped Topology
 
 /-- Derivation rule for compositions of scalar restriction with continuous multilinear maps. -/
 lemma fderivWithin_restrictScalars_comp
@@ -81,7 +84,7 @@ to `𝕜'`.
 theorem ContDiffAt.restrictScalars_iteratedFDeriv_eventuallyEq (h : ContDiffAt 𝕜' n f x) :
     (restrictScalars 𝕜) ∘ (iteratedFDeriv 𝕜' n f) =ᶠ[𝓝 x] iteratedFDeriv 𝕜 n f := by
   have h' : ContDiffWithinAt 𝕜' n f Set.univ x := h
-  convert! (h'.restrictScalars_iteratedFDerivWithin_eventuallyEq _ trivial)
+  convert (h'.restrictScalars_iteratedFDerivWithin_eventuallyEq _ trivial)
   <;> simp [iteratedFDerivWithin_univ.symm, uniqueDiffOn_univ]
 
 /--

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ public import Tengoku.Seed.SetTheory.Cardinal.HasCardinalLT
 
 We obtain various results about the cardinality of `Arrow C`. For example,
 if `C` is a (small) category, `Arrow C` is finite iff `FinCategory C` holds.
-
 -/
 
 @[expose] public section
@@ -66,7 +65,7 @@ instance (X : Type u) [Finite X] : Finite (Arrow (Discrete X)) :=
 
 lemma small_of_small_arrow (C : Type u) [Category.{v} C] [Small.{w} (Arrow C)] :
     Small.{w} C :=
-  small_of_injective (f := fun X ↦ Arrow.mk (𝟙 X)) (fun _ _ h ↦ congr_arg Comma.left h)
+  small_of_injective (f := fun X ↦ Arrow.mk (𝟙 X)) (fun _ _ h ↦ congr($(h).left))
 
 lemma locallySmall_of_small_arrow (C : Type u) [Category.{v} C] [Small.{w} (Arrow C)] :
     LocallySmall.{w} C where
@@ -111,7 +110,7 @@ lemma hasCardinalLT_arrow_shrink_iff (C : Type u) [Category.{v} C] [Small.{w'} C
 lemma hasCardinalLT_of_hasCardinalLT_arrow
     {C : Type u} [Category.{v} C] {κ : Cardinal.{w}} (h : HasCardinalLT (Arrow C) κ) :
     HasCardinalLT C κ :=
-  h.of_injective (fun X ↦ Arrow.mk (𝟙 X)) (fun _ _ h ↦ congr_arg Comma.left h)
+  h.of_injective (fun X ↦ Arrow.mk (𝟙 X)) (fun _ _ h ↦ congr($(h).left))
 
 lemma hasCardinalLT_arrow_iff_of_isThin (C : Type u) [Category.{v} C]
     [Quiver.IsThin C] (κ : Cardinal.{w}) (hκ : Cardinal.aleph0 ≤ κ) :

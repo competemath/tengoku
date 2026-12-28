@@ -2,7 +2,7 @@
 Copyright (c) 2025 Etienne Marion. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.Probability.BrownianMotion.GaussianProjectiveFamily
 public import Tengoku.Seed.Probability.Distributions.Gaussian.IsGaussianProcess.Def
 public import Tengoku.Seed.Probability.Independence.Process.HasIndepIncrements.Basic
 
-import Tengoku.Seed.Probability.Distributions.Gaussian.CharFun
 import Tengoku.Seed.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 import Tengoku.Seed.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 import Tengoku.Seed.Probability.Distributions.Gaussian.IsGaussianProcess.Basic
@@ -52,7 +51,6 @@ weak Markov property: if `B` is a pre-Brownian motion and `t₀ : ℝ≥0`, then
 ## Tags
 
 pre-Brownian motion, Brownian motion, Markov property
-
 -/
 
 public section
@@ -105,7 +103,7 @@ lemma IsPreBrownianReal.eval_zero_ae_eq_zero (hB : IsPreBrownianReal B P) :
   exact this.ae_eq_of_dirac
 
 lemma IsPreBrownianReal.hasLaw_sub (hB : IsPreBrownianReal B P) (s t : ℝ≥0) :
-    HasLaw (B s - B t) (gaussianReal 0 (nndist s.1 t.1)) P :=
+    HasLaw (B s - B t) (gaussianReal 0 (nnDist s.val t.val)) P :=
   (measurePreserving_eval_sub_eval_projectiveFamily
     {s, t} ⟨s, by simp⟩ ⟨t, by simp⟩).hasLaw.comp (hB.hasLaw _)
 
@@ -125,6 +123,7 @@ lemma IsPreBrownianReal.covariance_eval (hB : IsPreBrownianReal B P) (s t : ℝ�
   · rw [covariance_eval_projectiveFamily]
   all_goals exact Measurable.aemeasurable (by fun_prop)
 
+-- TODO: make to_fun generate this lemma
 lemma IsPreBrownianReal.covariance_fun_eval (hB : IsPreBrownianReal B P) (s t : ℝ≥0) :
     cov[fun ω ↦ B s ω, fun ω ↦ B t ω; P] = min s t :=
   hB.covariance_eval s t
@@ -134,7 +133,7 @@ theorem IsGaussianProcess.isPreBrownianReal_of_covariance (h1 : IsGaussianProces
     (h2 : ∀ t, P[X t] = 0) (h3 : ∀ s t, s ≤ t → cov[X s, X t; P] = s) :
     IsPreBrownianReal X P where
   hasLaw I := by
-    refine ⟨aemeasurable_pi_lambda _ fun _ ↦ h1.aemeasurable _, ?_⟩
+    refine ⟨.of_eval fun _ ↦ h1.aemeasurable _, ?_⟩
     apply (MeasurableEquiv.toLp 2 (_ → ℝ)).map_measurableEquiv_injective
     rw [MeasurableEquiv.coe_toLp, ← PiLp.coe_symm_continuousLinearEquiv 2 ℝ]
     have := (h1.hasGaussianLaw I).isGaussian_map
@@ -150,7 +149,7 @@ theorem IsGaussianProcess.isPreBrownianReal_of_covariance (h1 : IsGaussianProces
         · simpa using h2 _
         · exact fun _ ↦ (h1.hasGaussianLaw_eval _).integrable
       any_goals fun_prop
-      exact aemeasurable_pi_lambda _ fun _ ↦ h1.aemeasurable _
+      exact .of_eval fun _ ↦ h1.aemeasurable _
     · rw [← ContinuousLinearMap.toBilinForm_inj]
       refine LinearMap.BilinForm.ext_of_isSymm isPosSemidef_covarianceBilin.isSymm
         isPosSemidef_covarianceBilin.isSymm fun x ↦ ?_
@@ -158,12 +157,12 @@ theorem IsGaussianProcess.isPreBrownianReal_of_covariance (h1 : IsGaussianProces
       rw [PiLp.coe_symm_continuousLinearEquiv, covarianceBilin_apply_pi, covarianceBilin_apply_pi]
       · congrm ∑ i, ∑ j, _ * ?_
         rw [covariance_eval_projectiveFamily, covariance_map]
-        · wlog hij : i.1 ≤ j.1 generalizing i j
+        · wlog hij : i.val ≤ j.val generalizing i j
           · rw [covariance_comm, this j i (by grind), min_comm]
           rw [min_eq_left hij]
           exact h3 i j hij
         any_goals exact Measurable.aestronglyMeasurable (by fun_prop)
-        exact aemeasurable_pi_lambda _ (fun _ ↦ h1.aemeasurable _)
+        exact .of_eval (fun _ ↦ h1.aemeasurable _)
       · exact fun i ↦ (IsGaussian.hasGaussianLaw_id.eval i).memLp_two
       · exact fun i ↦ ((h1.hasGaussianLaw I).isGaussian_map.hasGaussianLaw_id.eval i).memLp_two
 
@@ -267,13 +266,13 @@ lemma IsPreBrownianReal.indepFun_shift (hB : IsPreBrownianReal B P) (t₀ : ℝ�
           map_add' x y := by simp
           map_smul' c x := by simp }, by simp⟩
   any_goals fun_prop
-  · rintro s ⟨t, ht : t ≤ t₀⟩
-    have := hB.isGaussianProcess.isProbabilityMeasure
-    rw [covariance_fun_sub_left, hB.covariance_eval, hB.covariance_eval, min_eq_right, min_eq_right,
-      sub_self]
-    · grind
-    · simp [ht, le_add_right]
-    all_goals exact (hB.isGaussianProcess.hasGaussianLaw_eval _).memLp_two
+  rintro s ⟨t, ht : t ≤ t₀⟩
+  have := hB.isGaussianProcess.isProbabilityMeasure
+  rw [covariance_fun_sub_left, hB.covariance_eval, hB.covariance_eval, min_eq_right, min_eq_right,
+    sub_self]
+  · grind
+  · simp [ht, le_add_right]
+  all_goals exact (hB.isGaussianProcess.hasGaussianLaw_eval _).memLp_two
 
 /-- If `B` is a pre-Brownian motion then `t ↦ t * B (1 / t)` is a pre-Brownian motion. -/
 lemma IsPreBrownianReal.inv (hB : IsPreBrownianReal B P) :

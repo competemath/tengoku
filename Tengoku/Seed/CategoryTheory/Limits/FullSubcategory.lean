@@ -2,11 +2,10 @@
 Copyright (c) 2022 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.LimitsOfShape
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.ColimitsOfShape
 
 /-!
@@ -15,11 +14,9 @@ public import Tengoku.Seed.CategoryTheory.ObjectProperty.ColimitsOfShape
 If a property of objects `P` is closed under taking limits,
 then limits in `FullSubcategory P` can be constructed from limits in `C`.
 More precisely, the inclusion creates such limits.
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 

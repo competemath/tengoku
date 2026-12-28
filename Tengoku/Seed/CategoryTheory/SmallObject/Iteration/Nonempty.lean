@@ -2,11 +2,10 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.SmallObject.Iteration.Basic
 public import Tengoku.Seed.CategoryTheory.SmallObject.Iteration.ExtendToSucc
 public import Tengoku.Seed.CategoryTheory.SmallObject.Iteration.FunctorOfCocone
 
@@ -16,7 +15,6 @@ public import Tengoku.Seed.CategoryTheory.SmallObject.Iteration.FunctorOfCocone
 Given `Φ : SuccStruct C`, we show by transfinite induction
 that for any element `j` in a well-ordered set `J`,
 the type `Φ.Iteration j` is nonempty.
-
 -/
 
 @[expose] public section
@@ -47,7 +45,6 @@ def mkOfBot : Φ.Iteration (⊥ : J) where
 
 variable {Φ}
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- When `j : J` is not maximal, this is the extension in `Φ.Iteration (Order.succ j)`
 of any `iter : Φ.Iteration j`. -/
@@ -75,7 +72,6 @@ noncomputable def mkOfSucc {j : J} (hj : ¬IsMax j) (iter : Φ.Iteration j) :
 
 namespace mkOfLimit
 
-
 variable {j : J} (hj : Order.IsSuccLimit j) (iter : ∀ (i : J), i < j → Φ.Iteration i)
 
 /-- Assuming `j : J` is a limit element and that we have `∀ (i : J), i < j → Φ.Iteration i`,
@@ -83,8 +79,8 @@ this is the inductive system `Set.Iio j ⥤ C` which sends `⟨i, _⟩` to
 `(iter i _).F.obj ⟨i, _⟩`. -/
 @[simps]
 noncomputable def inductiveSystem : Set.Iio j ⥤ C where
-  obj i := (iter i.1 i.2).F.obj ⟨i.1, by simp⟩
-  map {i₁ i₂} f := mapObj (iter i₁.1 i₁.2) (iter i₂.1 i₂.2) (leOfHom f)
+  obj i := (iter i.val i.property).F.obj ⟨i.val, by simp⟩
+  map {i₁ i₂} f := mapObj (iter i₁.val i₁.property) (iter i₂.val i₂.property) (leOfHom f)
     (by simp) (by simp) (leOfHom f)
 
 /-- The extension of `inductiveSystem iter` to a functor `Set.Iic j ⥤ C` which
@@ -113,7 +109,6 @@ lemma arrowMap_functor_to_top (i : J) (hi : i < j) :
 
 end mkOfLimit
 
-set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
 open mkOfLimit in
 /-- When `j` is a limit element, this is the element in `Φ.Iteration j`

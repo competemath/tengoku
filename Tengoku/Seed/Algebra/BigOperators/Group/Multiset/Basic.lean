@@ -2,7 +2,7 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -94,7 +94,7 @@ theorem prod_hom (s : Multiset M) {F : Type*} [FunLike F M N]
 theorem prod_hom' (s : Multiset ι) {F : Type*} [FunLike F M N]
     [MonoidHomClass F M N] (f : F)
     (g : ι → M) : (s.map fun i => f <| g i).prod = f (s.map g).prod := by
-  convert! (s.map g).prod_hom f
+  convert (s.map g).prod_hom f
   exact (map_map _ _ _).symm
 
 @[to_additive]
@@ -232,7 +232,7 @@ theorem sum_map_tsub [AddCommMonoid M] [PartialOrder M] [ExistsAddOfLE M]
 
 end OrderedSub
 
-instance {M : Type*} : IsAddTorsionFree (Multiset M) :=
+instance {M : Type*} : HasUniqueDiv (Multiset M) :=
   ⟨fun n hn x y h ↦ open scoped Classical in Multiset.ext' fun _ ↦
     (Nat.mul_right_inj hn).mp <| by simp only [← Multiset.count_nsmul, h]⟩
 

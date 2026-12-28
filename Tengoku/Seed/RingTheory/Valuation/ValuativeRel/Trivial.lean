@@ -2,14 +2,13 @@
 Copyright (c) 2025 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.Valuation.ValuativeRel.Basic
 
 /-!
-
 # Trivial Valuative Relations
 
 Trivial valuative relations relate all non-zero elements to each other. Equivalently,
@@ -19,21 +18,20 @@ by the trivial valuation which sends all non-zero elements to `1`.
 ## TODO
 
 A trivial valuative relation is equivalent to the value group being isomorphic to `WithZero Unit`.
-
 -/
 
 @[expose] public section
 
 namespace ValuativeRel
 
-variable {R Γ : Type} [Ring R] [DecidableEq R] [IsDomain R]
+variable {R Γ : Type*} [Ring R] [DecidableEq R] [IsDomain R]
   [LinearOrderedCommGroupWithZero Γ]
 
 /-- The trivial valuative relation on a domain `R`, such that all non-zero elements are related.
 The domain condition is necessary so that the relation is closed when multiplying.
 -/
 @[instance_reducible]
-def trivialRel {R : Type} [Semiring R] [DecidableEq R] [IsDomain R] : ValuativeRel R where
+def trivialRel {R : Type*} [Semiring R] [DecidableEq R] [IsDomain R] : ValuativeRel R where
   vle x y := if y = 0 then x = 0 else True
   vle_total _ _ := by split_ifs <;> simp_all
   vle_trans _ _ := by split_ifs; simp_all
@@ -53,7 +51,7 @@ lemma eq_trivialRel_of_compatible_one [h : ValuativeRel R]
 
 lemma trivialRel_eq_ofValuation_one :
     trivialRel = ValuativeRel.ofValuation (1 : Valuation R Γ) := by
-  convert! (eq_trivialRel_of_compatible_one (Γ := Γ)).symm
+  convert (eq_trivialRel_of_compatible_one (Γ := Γ)).symm
   exact Valuation.Compatible.ofValuation 1
 
 variable (R Γ) in

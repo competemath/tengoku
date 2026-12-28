@@ -2,12 +2,11 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.MetricSpace.Bounded
-public import Tengoku.Seed.Topology.Order.Bornology
 
 /-!
 # The reals are equipped with their order bornology
@@ -28,7 +27,8 @@ instance Real.instIsOrderBornology : IsOrderBornology ℝ :=
 namespace NNReal
 
 instance : OrderTopology ℝ≥0 :=
-  orderTopology_of_ordConnected (t := Ici 0)
+  ⟨Nonneg.strictMono_val.induced_topology_eq_preorder <| by
+    rw [Nonneg.range_val]; exact ordConnected_Ici⟩
 
 instance : IsOrderBornology ℝ≥0 := .of_isCompactIcc 0 (by simp) fun r ↦ by
   obtain hr | hr := le_or_gt 0 r <;> simp [closedBall_zero_eq_Icc, *]

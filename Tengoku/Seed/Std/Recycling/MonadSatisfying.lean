@@ -1,10 +1,5 @@
-/-
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
--/
 module
 
-public import Tengoku.Seed.Std.Recycling.MonadSatisfying.Array
-public import Tengoku.Seed.Std.Recycling.MonadSatisfying.Basic
-public import Tengoku.Seed.Std.Recycling.MonadSatisfying.Lean
-public import Tengoku.Seed.Std.Recycling.MonadSatisfying.List
-public import Tengoku.Seed.Std.Recycling.MonadSatisfying.Vector
+deprecated_module
+  "This module has been moved to `leanprover-community/batteries-recycling`"
+  (since := "2026-10-05")

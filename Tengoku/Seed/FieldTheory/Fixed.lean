@@ -2,18 +2,18 @@
 Copyright (c) 2020 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Polynomial.GroupRingAction
 public import Tengoku.Seed.Algebra.Ring.Action.Field
 public import Tengoku.Seed.Algebra.Ring.Action.Invariant
-public import Tengoku.Seed.FieldTheory.Finiteness
 public import Tengoku.Seed.FieldTheory.Normal.Defs
 public import Tengoku.Seed.FieldTheory.Separable
 public import Tengoku.Seed.LinearAlgebra.FreeModule.Finite.Matrix
-public import Tengoku.Seed.RingTheory.Polynomial.Subring
+
+import Tengoku.Seed.FieldTheory.Finiteness
 
 /-!
 # Fixed field under a group action.
@@ -27,12 +27,11 @@ then `finrank (FixedPoints.subfield G F) F = Fintype.card G`.
 
 ## Main Definitions
 
-- `FixedPoints.subfield G F`, the subfield consisting of elements of `F` fixed by every
+* `FixedPoints.subfield G F`, the subfield consisting of elements of `F` fixed by every
   element of `G`, where `G` is a group that acts on `F`.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -81,13 +80,13 @@ variable (S : Subfield F)
 
 instance IsInvariantSubfield.toMulSemiringAction [IsInvariantSubfield M S] :
     MulSemiringAction M S where
-  smul m x := ⟨m • x.1, IsInvariantSubfield.smul_mem m x.2⟩
-  one_smul s := Subtype.ext <| one_smul M s.1
-  mul_smul m₁ m₂ s := Subtype.ext <| mul_smul m₁ m₂ s.1
-  smul_add m s₁ s₂ := Subtype.ext <| smul_add m s₁.1 s₂.1
+  smul m x := ⟨m • x.val, IsInvariantSubfield.smul_mem m x.property⟩
+  one_smul s := Subtype.ext <| one_smul M s.val
+  mul_smul m₁ m₂ s := Subtype.ext <| mul_smul m₁ m₂ s.val
+  smul_add m s₁ s₂ := Subtype.ext <| smul_add m s₁.val s₂.val
   smul_zero m := Subtype.ext <| smul_zero m
   smul_one m := Subtype.ext <| smul_one m
-  smul_mul m s₁ s₂ := Subtype.ext <| smul_mul' m s₁.1 s₂.1
+  smul_mul m s₁ s₂ := Subtype.ext <| smul_mul' m s₁.val s₂.val
 
 instance [IsInvariantSubfield M S] : IsInvariantSubring M S.toSubring where
   smul_mem := IsInvariantSubfield.smul_mem
@@ -116,7 +115,7 @@ instance smulCommClass' : SMulCommClass (FixedPoints.subfield M F) M F :=
 
 @[simp]
 theorem smul (m : M) (x : FixedPoints.subfield M F) : m • x = x :=
-  Subtype.ext <| x.2 m
+  Subtype.ext <| x.property m
 
 -- Why is this so slow?
 @[simp]
@@ -143,7 +142,7 @@ theorem linearIndependent_smul_of_linearIndependent {s : Finset F} :
   rw [Finsupp.mem_span_image_iff_linearCombination] at ha; rcases ha with ⟨l, hl, hla⟩
   rw [Finsupp.linearCombination_apply_of_mem_supported F hl] at hla
   suffices ∀ i ∈ s, l i ∈ FixedPoints.subfield G F by
-    replace hla := (sum_apply _ _ fun i => l i • toFun G F i).symm.trans (congr_fun hla 1)
+    replace hla := (Finset.sum_apply _ _ fun i => l i • toFun G F i).symm.trans congr($hla 1)
     simp_rw [Pi.smul_apply, toFun_apply, one_smul] at hla
     refine hs.2 (hla ▸ Submodule.sum_mem _ fun c hcs => ?_)
     change (⟨l c, this c hcs⟩ : FixedPoints.subfield G F) • c ∈ _
@@ -158,21 +157,17 @@ theorem linearIndependent_smul_of_linearIndependent {s : Finset F} :
   ext g'
   conv_lhs =>
     rw [Finset.sum_apply]
-    congr
-    · skip
-    · ext
-      rw [Pi.smul_apply, sub_smul, smul_eq_mul]
+    enter [2, _]
+    rw [Pi.smul_apply, sub_smul, smul_eq_mul]
   rw [sum_sub_distrib, Pi.zero_apply, sub_eq_zero]
   conv_lhs =>
-    congr
-    · skip
-    · ext x
-      rw [toFun_apply, ← mul_inv_cancel_left g g', mul_smul, ← smul_mul', ← toFun_apply _ x]
+    enter [2, x]
+    rw [toFun_apply, ← mul_inv_cancel_left g g', mul_smul, ← smul_mul', ← toFun_apply _ x]
   change
     (∑ x ∈ s, g • (fun y => l y • MulAction.toFun G F y) x (g⁻¹ * g')) =
       ∑ x ∈ s, (fun y => l y • MulAction.toFun G F y) x g'
-  rw [← smul_sum, ← sum_apply _ _ fun y => l y • toFun G F y, ←
-    sum_apply _ _ fun y => l y • toFun G F y]
+  rw [← smul_sum, ← Finset.sum_apply _ _ fun y => l y • toFun G F y,
+    ← Finset.sum_apply _ _ fun y => l y • toFun G F y]
   rw [hla, toFun_apply, toFun_apply, smul_smul, mul_inv_cancel_left]
 
 section Fintype
@@ -195,7 +190,7 @@ theorem monic : (minpoly G F x).Monic := by
 
 set_option backward.isDefEq.respectTransparency.types false in
 theorem eval₂ :
-    Polynomial.eval₂ (Subring.subtype <| (FixedPoints.subfield G F).toSubring) x (minpoly G F x) =
+    Polynomial.eval₂ (Subring.subtype (FixedPoints.subfield G F).toSubring) x (minpoly G F x) =
       0 := by
   rw [← prodXSubSMul.eval G F x, Polynomial.eval₂_eq_eval_map]
   simp only [minpoly, Polynomial.map_toSubring]
@@ -341,8 +336,8 @@ namespace FixedPoints
 
 variable (G F : Type*) [Group G] [Field F] [MulSemiringAction G F]
 
-/-- Let $F$ be a field. Let $G$ be a finite group acting faithfully on $F$.
-Then $[F : F^G] = |G|$. -/
+/-- Let `F` be a field. Let `G` be a finite group acting faithfully on `F`.
+Then $`[F : F^G] = |G|`. -/
 @[stacks 09I3 "second part"]
 theorem finrank_eq_card [Fintype G] [FaithfulSMul G F] :
     finrank (FixedPoints.subfield G F) F = Fintype.card G :=
@@ -374,7 +369,7 @@ theorem toAlgAut_bijective [Finite G] [FaithfulSMul G F] :
     Function.Bijective (MulSemiringAction.toAlgAut G (FixedPoints.subfield G F) F) := by
   refine ⟨fun _ _ h ↦ (FixedPoints.toAlgHom_bijective G F).injective ?_,
     fun f ↦ ((FixedPoints.toAlgHom_bijective G F).surjective f).imp (fun _ h ↦ ?_)⟩ <;>
-      rwa [DFunLike.ext_iff] at h ⊢
+      (rw [DFunLike.ext_iff] at h ⊢; assumption)
 
 /-- Bijection between `G` and algebra automorphisms of `F` that fix the fixed points. -/
 def toAlgAutMulEquiv [Finite G] [FaithfulSMul G F] : G ≃* (F ≃ₐ[FixedPoints.subfield G F] F) :=
@@ -393,9 +388,10 @@ theorem toAlgAut_surjective [Finite G] :
     rwa [QuotientGroup.eq, MonoidHom.mem_ker, map_mul, map_inv, inv_mul_eq_one, AlgEquiv.ext_iff]⟩
   intro f
   obtain ⟨q, hq⟩ := (toAlgAut_bijective Q F).surjective
-    (AlgEquiv.ofRingEquiv (f := f) (fun ⟨x, hx⟩ ↦ f.commutes' ⟨x, fun g ↦ hx g⟩))
+    (AlgEquiv.ofCommutes (e := f) (fun ⟨x, hx⟩ ↦ f.commutes ⟨x, fun g ↦ hx g⟩))
   revert hq
   refine QuotientGroup.induction_on q (fun g hg ↦ ⟨g, ?_⟩)
-  rwa [AlgEquiv.ext_iff] at hg ⊢
+  rw [AlgEquiv.ext_iff] at hg ⊢
+  assumption
 
 end FixedPoints

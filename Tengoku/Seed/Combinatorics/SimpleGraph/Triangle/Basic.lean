@@ -2,23 +2,22 @@
 Copyright (c) 2022 Yaël Dillies, Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Field.Basic
-public import Tengoku.Seed.Algebra.Order.Ring.Abs
-public import Tengoku.Seed.Combinatorics.Enumerative.DoubleCounting
+public import Tengoku.Seed.Algebra.Field.Defs
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Clique
-public import Tengoku.Seed.Data.Finset.Sym
-public import Tengoku.Seed.Data.Nat.Choose.Bounds
-public import Tengoku.Seed.Tactic.GCongr
-public import Tengoku.Seed.Tactic.Positivity
+
+import Tengoku.Seed.Algebra.Order.Field.Basic
+import Tengoku.Seed.Combinatorics.Enumerative.DoubleCounting
+import Tengoku.Seed.Data.Nat.Choose.Bounds
+import Tengoku.Seed.Tactic.Positivity.Finset
 
 /-!
 # Triangles in graphs
 
-A *triangle* in a simple graph is a `3`-clique, namely a set of three vertices that are
+A _triangle_ in a simple graph is a `3`-clique, namely a set of three vertices that are
 pairwise adjacent.
 
 This module defines and proves properties about triangles in simple graphs.
@@ -102,9 +101,9 @@ lemma edgeDisjointTriangles_iff_mem_sym2_subsingleton :
     · rintro ⟨⟨c, d, e, hcd, hce, hde, rfl⟩, hab⟩
       simp only [mem_insert, mem_singleton] at hab
       obtain ⟨rfl | rfl | rfl, rfl | rfl | rfl⟩ := hab
-      any_goals
+      all_goals
         simp only [*, adj_comm, true_and, Ne, not_true] at *
-      any_goals
+      all_goals
         first
         | exact ⟨c, by aesop⟩
         | exact ⟨d, by aesop⟩
@@ -183,7 +182,7 @@ end LocallyLinear
 variable (G ε)
 variable [Fintype α] [DecidableRel G.Adj] [DecidableRel H.Adj]
 
-/-- A simple graph is *`ε`-far from triangle-free* if one must remove at least
+/-- A simple graph is _`ε`-far from triangle-free_ if one must remove at least
 `ε * (card α) ^ 2` edges to make it triangle-free. -/
 def FarFromTriangleFree : Prop := G.DeleteFar (fun H ↦ H.CliqueFree 3) <| ε * (card α ^ 2 : ℕ)
 
@@ -225,7 +224,7 @@ private lemma farFromTriangleFree_of_disjoint_triangles_aux {tris : Finset (Fins
     rw [is3Clique_triple_iff]
     refine ⟨h _ _ ?_ ?_ xy.ne xy, h _ _ ?_ ?_ xz.ne xz, h _ _ ?_ ?_ yz.ne yz⟩ <;> simp
   choose fx fy hfx hfy hfne fmem using this
-  let f (t : {x // x ∈ tris}) : Sym2 α := s(fx t.2, fy t.2)
+  let f (t : {x // x ∈ tris}) : Sym2 α := s(fx t.property, fy t.property)
   have hf (x) (_ : x ∈ tris.attach) : f x ∈ G.edgeFinset \ H.edgeFinset := fmem _
   obtain ⟨⟨t₁, ht₁⟩, -, ⟨t₂, ht₂⟩, -, tne, t : s(_, _) = s(_, _)⟩ :=
     exists_ne_map_eq_of_card_lt_of_maps_to hG hf

@@ -2,14 +2,12 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.Small
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.LimitsOfShape
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.Retract
-public import Tengoku.Seed.CategoryTheory.Limits.Presentation
 
 import Tengoku.Seed.CategoryTheory.Adjunction.Limits
 
@@ -44,7 +42,6 @@ to `limitsOfShape` in the opposite category `Cᵒᵖ` and vice versa.
   iterating over `ℕ`), and more generally the closure under colimits
   indexed by a category whose type of arrows has a cardinality
   that is bounded by a certain regular cardinal (@joelriou)
-
 -/
 
 @[expose] public section
@@ -59,7 +56,7 @@ variable {C D : Type*} [Category* C] [Category* D] (P : ObjectProperty C)
   (J : Type u') [Category.{v'} J]
   {J' : Type u''} [Category.{v''} J']
 
-/-- The property of objects that are *equal* to `colimit F` for some
+/-- The property of objects that are _equal_ to `colimit F` for some
 functor `F : J ⥤ C` where all `F.obj j` satisfy `P`. -/
 inductive strictColimitsOfShape : ObjectProperty C
   | colimit (F : J ⥤ C) [HasColimit F] (hF : ∀ j, P (F.obj j)) :
@@ -119,7 +116,6 @@ noncomputable def reindex {X : C} (h : P.ColimitOfShape J X) (G : J' ⥤ J) [G.F
   toColimitPresentation := h.toColimitPresentation.reindex G
   prop_diag_obj _ := h.prop_diag_obj _
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given `P : ObjectProperty C`, and a presentation `P.ColimitOfShape J X`
 of an object `X : C`, this is the induced functor `J ⥤ CostructuredArrow P.ι X`. -/
 @[simps]
@@ -186,7 +182,7 @@ instance [ObjectProperty.Small.{w} P] [LocallySmall.{w} C] [Small.{w} J] [Locall
     ObjectProperty.Small.{w} (P.strictColimitsOfShape J) := by
   refine small_of_surjective
     (f := fun (F : { F : J ⥤ P.FullSubcategory // HasColimit (F ⋙ P.ι) }) ↦
-      (⟨_, letI := F.2; ⟨F.1 ⋙ P.ι, fun j ↦ (F.1.obj j).2⟩⟩)) ?_
+      (⟨_, letI := F.property; ⟨F.val ⋙ P.ι, fun j ↦ (F.val.obj j).property⟩⟩)) ?_
   rintro ⟨_, ⟨F, hF⟩⟩
   exact ⟨⟨P.lift F hF, by assumption⟩, rfl⟩
 
@@ -212,6 +208,13 @@ instance : IsClosedUnderColimitsOfShape (⊤ : ObjectProperty C) J where
   colimitsOfShape_le _ _ := by trivial
 
 export IsClosedUnderColimitsOfShape (colimitsOfShape_le)
+
+instance {ι : Type*} (P : ι → ObjectProperty C) [∀ i, (P i).IsClosedUnderColimitsOfShape J] :
+    (⨅ i, P i).IsClosedUnderColimitsOfShape J where
+  colimitsOfShape_le := by
+    simp only [le_iInf_iff]
+    intro i
+    exact (colimitsOfShape_monotone _ (iInf_le _ _)).trans (colimitsOfShape_le (P i) J)
 
 section
 
@@ -264,7 +267,7 @@ lemma isClosedUnderColimitsOfShape_inverseImage_iff (P : ObjectProperty D)
     (P.inverseImage e.functor).IsClosedUnderColimitsOfShape J ↔
       P.IsClosedUnderColimitsOfShape J := by
   refine ⟨fun H ↦ ?_, fun _ ↦ inferInstance⟩
-  convert!
+  convert
     (inferInstance :
       ((P.inverseImage e.functor).inverseImage e.inverse).IsClosedUnderColimitsOfShape J)
   ext X

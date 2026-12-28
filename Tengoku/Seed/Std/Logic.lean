@@ -2,13 +2,13 @@
 Copyright (c) 2014 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura, Jeremy Avigad, Floris van Doorn, Mario Carneiro
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Std.Tactic.Alias
+meta import Tengoku.Seed.Std.Tactic.Alias
 
-@[expose] public section
+public section
 
 instance {f : α → β} [DecidablePred p] : DecidablePred (p ∘ f) :=
   inferInstanceAs <| DecidablePred fun x => p (f x)
@@ -86,14 +86,14 @@ theorem eqRec_heq_self {α : Sort _} {a : α} {motive : (a' : α) → a = a' →
     (x : motive a rfl) {a' : α} (e : a = a') : @Eq.rec α a motive x a' e ≍ x := by
   subst e; rfl
 
-@[deprecated eqRec_heq_iff (since := "2026-12-07")]
+@[deprecated eqRec_heq_iff +typeChanged (since := "2026-12-07")]
 theorem eqRec_heq_iff_heq {α : Sort _} {a : α} {motive : (a' : α) → a = a' → Sort _}
     {x : motive a rfl} {a' : α} {e : a = a'} {β : Sort _} {y : β} :
     @Eq.rec α a motive x a' e ≍ y ↔ x ≍ y := by
   subst e; rfl
 
 
-@[deprecated heq_eqRec_iff (since := "2026-12-07")]
+@[deprecated heq_eqRec_iff +typeChanged (since := "2026-12-07")]
 theorem heq_eqRec_iff_heq {α : Sort _} {a : α} {motive : (a' : α) → a = a' → Sort _}
     {x : motive a rfl} {a' : α} {e : a = a'} {β : Sort _} {y : β} :
     y ≍ @Eq.rec α a motive x a' e ↔ y ≍ x := by

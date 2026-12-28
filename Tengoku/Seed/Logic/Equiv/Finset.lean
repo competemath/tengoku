@@ -2,7 +2,7 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -57,7 +57,6 @@ def fintypeEquivFin {α} [Fintype α] [Encodable α] : α ≃ Fin (Fintype.card 
 
 end Encodable
 
-
 namespace Denumerable
 variable [Denumerable α]
 
@@ -105,7 +104,7 @@ theorem raise'_sorted (l n) : List.SortedLT (raise' l n) := (isChain_raise' _ _)
 def raise'Finset (l : List ℕ) (n : ℕ) : Finset ℕ :=
   ⟨raise' l n, (raise'_sorted _ _).nodup⟩
 
-/-- If `α` is denumerable, then so is `Finset α`. Warning: this is *not* the same encoding as used
+/-- If `α` is denumerable, then so is `Finset α`. Warning: this is _not_ the same encoding as used
 in `Finset.encodable`. -/
 instance finset : Denumerable (Finset α) :=
   mk'

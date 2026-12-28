@@ -2,17 +2,17 @@
 Copyright (c) 2025 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.EffectiveEpi.Comp
-public import Tengoku.Seed.CategoryTheory.Functor.RegularEpi
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Shapes.Images
 public import Tengoku.Seed.CategoryTheory.Sites.LeftExact
 
-/-!
+import Tengoku.Seed.CategoryTheory.EffectiveEpi.Comp
+import Tengoku.Seed.CategoryTheory.Functor.RegularEpi
+import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Shapes.Images
 
+/-!
 # The category of type-valued sheaves is a regular epi category
 
 ## Main results
@@ -31,8 +31,8 @@ already follows from the sheaf category being abelian.
 
 ## References
 
-We follow the proof of Proposition 3.4.13 in [borceux-vol3]
-*Handbook of Categorical Algebra: Volume 3, Sheaf Theory*, by Borceux, 1994.
+We follow the proof of Proposition 3.4.13 in {cite "borceux-vol3"}[F. Borceux,
+_Handbook of Categorical Algebra: Volume 3, Sheaf Theory_].
 The first part of that proof, the result for presheaf categories, is proved in the file
 `Mathlib.CategoryTheory.Functor.RegularEpi`.
 -/

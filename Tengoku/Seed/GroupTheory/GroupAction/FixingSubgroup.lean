@@ -2,7 +2,7 @@
 Copyright (c) 2022 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.Algebra.Group.Subgroup.Lattice
 public import Tengoku.Seed.GroupTheory.GroupAction.FixedPoints
 
 /-!
-
 # Fixing submonoid, fixing subgroup of an action
 
 In the presence of an action of a monoid or a group,
@@ -21,26 +20,20 @@ and relates it to the set of fixed points via a Galois connection.
 
 * `fixingSubmonoid M s` : in the presence of `MulAction M α` (with `Monoid M`)
   it is the `Submonoid M` consisting of elements which fix `s : Set α` pointwise.
-
 * `fixingSubmonoid_fixedPoints_gc M α` is the `GaloisConnection`
   that relates `fixingSubmonoid` with `fixedPoints`.
-
 * `fixingSubgroup M s` : in the presence of `MulAction M α` (with `Group M`)
   it is the `Subgroup M` consisting of elements which fix `s : Set α` pointwise.
-
 * `fixingSubgroup_fixedPoints_gc M α` is the `GaloisConnection`
   that relates `fixingSubgroup` with `fixedPoints`.
 
 TODO :
 
 * Maybe other lemmas are useful
-
 * Treat semigroups ?
-
 -/
 
 @[expose] public section
-
 
 section Monoid
 
@@ -67,7 +60,7 @@ variable (α)
 theorem fixingSubmonoid_fixedPoints_gc :
     GaloisConnection (OrderDual.toDual ∘ fixingSubmonoid M)
       ((fun P : Submonoid M => fixedPoints P α) ∘ OrderDual.ofDual) :=
-  fun _s _P => ⟨fun h s hs p => h p.2 ⟨s, hs⟩, fun h p hp s => h s.2 ⟨p, hp⟩⟩
+  fun _s _P => ⟨fun h s hs p => h p.property ⟨s, hs⟩, fun h p hp s => h s.property ⟨p, hp⟩⟩
 
 @[to_additive]
 theorem fixingSubmonoid_antitone : Antitone fun s : Set α => fixingSubmonoid M s :=
@@ -135,7 +128,7 @@ variable (α)
 theorem fixingSubgroup_fixedPoints_gc :
     GaloisConnection (OrderDual.toDual ∘ fixingSubgroup M)
       ((fun P : Subgroup M => fixedPoints P α) ∘ OrderDual.ofDual) :=
-  fun _s _P => ⟨fun h s hs p => h p.2 ⟨s, hs⟩, fun h p hp s => h s.2 ⟨p, hp⟩⟩
+  fun _s _P => ⟨fun h s hs p => h p.property ⟨s, hs⟩, fun h p hp s => h s.property ⟨p, hp⟩⟩
 
 @[to_additive (attr := simp)]
 lemma fixingSubgroup_empty : fixingSubgroup M (∅ : Set α) = ⊤ :=

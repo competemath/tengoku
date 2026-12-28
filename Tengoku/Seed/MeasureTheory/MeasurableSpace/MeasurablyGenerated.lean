@@ -2,16 +2,17 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.MeasureTheory.MeasurableSpace.Constructions
-public import Tengoku.Seed.Order.Filter.AtTopBot.CompleteLattice
-public import Tengoku.Seed.Order.Filter.AtTopBot.CountablyGenerated
 public import Tengoku.Seed.Order.Filter.SmallSets
 public import Tengoku.Seed.Order.LiminfLimsup
-public import Tengoku.Seed.Tactic.FinCases
+
+import Tengoku.Seed.Order.Filter.AtTopBot.CompleteLattice
+import Tengoku.Seed.Order.Filter.AtTopBot.CountablyGenerated
+import Tengoku.Seed.Tactic.FinCases
 
 /-!
 # Measurably generated filters
@@ -184,7 +185,7 @@ protected theorem iInter_of_antitone {ι : Type*} [Preorder ι] [IsDirectedOrder
   exact .iUnion_of_monotone (compl_anti.comp hsm) fun i ↦ (hs i).compl
 
 /-!
-### Typeclasses on `Subtype MeasurableSet`
+## Typeclasses on `Subtype MeasurableSet`
 -/
 
 instance Subtype.instMembership : Membership α (Subtype (MeasurableSet : Set α → Prop)) :=

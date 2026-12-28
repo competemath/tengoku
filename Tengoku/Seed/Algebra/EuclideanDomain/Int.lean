@@ -2,14 +2,15 @@
 Copyright (c) 2018 Louis Carlin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Louis Carlin, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Nat.Defs
 public import Tengoku.Seed.Algebra.EuclideanDomain.Defs
-public import Tengoku.Seed.Algebra.Order.Group.Unbundled.Int
 public import Tengoku.Seed.Algebra.Ring.Int.Defs
+
+import Tengoku.Seed.Algebra.Group.Nat.Defs
+import Tengoku.Seed.Algebra.Order.Group.Unbundled.Int
 
 /-!
 # Instances for Euclidean domains

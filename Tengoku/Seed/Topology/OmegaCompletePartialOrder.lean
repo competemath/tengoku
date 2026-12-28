@@ -2,7 +2,7 @@
 Copyright (c) 2020 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,10 +15,9 @@ public import Tengoku.Seed.Topology.Order.ScottTopology
 A type of topological spaces whose notion
 of continuity is equivalent to continuity in ωCPOs.
 
-## Reference
+## References
 
 * https://ncatlab.org/nlab/show/Scott+topology
-
 -/
 
 @[expose] public section
@@ -28,11 +27,11 @@ open Set OmegaCompletePartialOrder Topology
 universe u
 
 open Topology.IsScott in
-@[simp] lemma Topology.IsScott.ωScottContinuous_iff_continuous {α : Type*}
-    [OmegaCompletePartialOrder α] [TopologicalSpace α]
-    [Topology.IsScott α (Set.range fun c : Chain α => Set.range c)] {f : α → Prop} :
+@[simp] lemma Topology.IsScott.ωScottContinuous_iff_continuous {X : Type*}
+    [OmegaCompletePartialOrder X] [TopologicalSpace X]
+    [Topology.IsScott X (Set.range fun c : Chain X => Set.range c)] {f : X → Prop} :
     ωScottContinuous f ↔ Continuous f := by
-  rw [ωScottContinuous, scottContinuousOn_iff_continuous (fun a b hab => by
+  rw [ωScottContinuous, upperScottContinuousOn_iff_continuous (fun a b hab => by
     use Chain.pair a b hab; exact OmegaCompletePartialOrder.Chain.range_pair a b hab)]
 
 namespace Scott
@@ -55,12 +54,13 @@ def IsOpen (s : Set α) : Prop :=
 theorem isOpen_univ : IsOpen α univ := @CompleteLattice.ωScottContinuous.top α Prop _ _
 
 theorem IsOpen.inter (s t : Set α) : IsOpen α s → IsOpen α t → IsOpen α (s ∩ t) :=
+  let := Prop.completeLinearOrder
   CompleteLattice.ωScottContinuous.inf
 
-set_option backward.isDefEq.respectTransparency false in
 theorem isOpen_sUnion (s : Set (Set α)) (hs : ∀ t ∈ s, IsOpen α t) : IsOpen α (⋃₀ s) := by
   simp only [IsOpen] at hs ⊢
-  convert! CompleteLattice.ωScottContinuous.sSup hs
+  convert CompleteLattice.ωScottContinuous.sSup (s := (fun t x => x ∈ t) '' s)
+    (fun f hf => by obtain ⟨t, ht, rfl⟩ := hf; exact hs t ht)
   aesop
 
 theorem IsOpen.isUpperSet {s : Set α} (hs : IsOpen α s) : IsUpperSet s := hs.monotone

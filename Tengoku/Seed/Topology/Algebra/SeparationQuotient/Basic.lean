@@ -2,7 +2,7 @@
 Copyright (c) 2024 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -55,7 +55,7 @@ instance instIsPretransitiveSMul [MulAction.IsPretransitive M X] :
 @[to_additive]
 instance instIsCentralScalar [SMul Mᵐᵒᵖ X] [IsCentralScalar M X] :
     IsCentralScalar M (SeparationQuotient X) where
-  op_smul_eq_smul a := surjective_mk.forall.2 (congr_arg mk <| op_smul_eq_smul a ·)
+  op_smul_eq_smul a := surjective_mk.forall.2 (congr(mk $(op_smul_eq_smul a ·)))
 
 variable {N : Type*} [SMul N X]
 
@@ -67,7 +67,7 @@ instance instSMulCommClass [ContinuousConstSMul N X] [SMulCommClass M N X] :
 @[to_additive]
 instance instIsScalarTower [SMul M N] [ContinuousConstSMul N X] [IsScalarTower M N X] :
     IsScalarTower M N (SeparationQuotient X) where
-  smul_assoc a b := surjective_mk.forall.2 fun x ↦ congr_arg mk <| smul_assoc a b x
+  smul_assoc a b := surjective_mk.forall.2 fun x ↦ congr(mk $(smul_assoc a b x))
 
 end SMul
 
@@ -170,7 +170,7 @@ instance instInvolutiveInv [InvolutiveInv G] [ContinuousInv G] :
 @[to_additive]
 instance instInvOneClass [InvOneClass G] [ContinuousInv G] :
     InvOneClass (SeparationQuotient G) where
-  inv_one := congr_arg mk inv_one
+  inv_one := congr(mk $inv_one)
 
 @[to_additive]
 instance instDiv [Div G] [ContinuousDiv G] : Div (SeparationQuotient G) where
@@ -420,7 +420,7 @@ end Module
 
 section Algebra
 variable {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
-    [TopologicalSpace A] [IsTopologicalSemiring A] [ContinuousConstSMul R A]
+    [TopologicalSpace A] [IsTopologicalSemiring A]
 
 instance instAlgebra : Algebra R (SeparationQuotient A) where
   algebraMap := mkRingHom.comp (algebraMap R A)

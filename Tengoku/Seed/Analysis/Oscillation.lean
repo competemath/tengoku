@@ -2,13 +2,13 @@
 Copyright (c) 2024 James Sundstrom. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: James Sundstrom
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.ENNReal.Real
-public import Tengoku.Seed.Order.WellFoundedSet
 public import Tengoku.Seed.Topology.EMetricSpace.Diam
+
+import Tengoku.Seed.Order.WellFoundedSet
 
 /-!
 # Oscillation
@@ -29,7 +29,9 @@ oscillation, oscillationWithin
 
 @[expose] public section
 
-open Topology Metric Set ENNReal
+open Metric Set ENNReal
+
+open scoped Topology
 
 universe u v
 
@@ -137,7 +139,7 @@ theorem uniform_oscillationWithin (comp : IsCompact K) (hK : ∀ x ∈ K, oscill
   have S_antitone : ∀ (r₁ r₂ : ℝ), r₁ ≤ r₂ → S r₂ ⊆ S r₁ :=
     fun r₁ r₂ hr x ⟨a, ar₂, ha⟩ ↦ ⟨a, lt_of_le_of_lt hr ar₂, ha⟩
   obtain ⟨δ, δ0, hδ⟩ : ∃ r > 0, K ⊆ S r := by
-    obtain ⟨T, Tb, Tfin, hT⟩ := comp.elim_finite_subcover_image S_open S_cover
+    obtain ⟨T, Tb, Tfin, hT⟩ := comp.elim_finite_subcover_image (b := Ioi 0) S_open S_cover
     by_cases T_nonempty : T.Nonempty
     · use Tfin.isWF.min T_nonempty, Tb (Tfin.isWF.min_mem T_nonempty)
       intro x hx

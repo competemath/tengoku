@@ -2,7 +2,7 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,6 +14,7 @@ public import Tengoku.Seed.Order.RelClasses
 # Lexicographic ordering of lists.
 
 The lexicographic order on `List α` is defined by `L < M` iff
+
 * `[] < (a :: L)` for any `a` and `L`,
 * `(a :: L) < (b :: M)` where `a < b`, or
 * `(a :: L) < (a :: M)` where `L < M`.
@@ -21,15 +22,15 @@ The lexicographic order on `List α` is defined by `L < M` iff
 ## See also
 
 Related files are:
+
 * `Mathlib/Combinatorics/Colex.lean`: Colexicographic order on finite sets.
-* `Mathlib/Data/PSigma/Order.lean`: Lexicographic order on `Σ' i, α i`.
+* `Mathlib/Order/PSigma.lean`: Lexicographic order on `Σ' i, α i`.
 * `Mathlib/Order/PiLex.lean`: Lexicographic order on `Πₗ i, α i`.
-* `Mathlib/Data/Sigma/Order.lean`: Lexicographic order on `Σ i, α i`.
-* `Mathlib/Data/Prod/Lex.lean`: Lexicographic order on `α × β`.
+* `Mathlib/Order/Sigma.lean`: Lexicographic order on `Σ i, α i`.
+* `Mathlib/Order/Prod/Lex/Basic.lean`: Lexicographic order on `α × β`.
 -/
 
 public section
-
 
 namespace List
 

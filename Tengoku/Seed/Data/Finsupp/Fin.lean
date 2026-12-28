@@ -2,7 +2,7 @@
 Copyright (c) 2021 Ivan Sadofschi Costa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ivan Sadofschi Costa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,8 +11,9 @@ public import Tengoku.Seed.Data.Finsupp.Single
 /-!
 # `cons` and `tail` for maps `Fin n →₀ M`
 
-We interpret maps `Fin n →₀ M` as `n`-tuples of elements of `M`,
+We interpret maps `Fin n →₀ M` as `n`-tuples of elements of `M`.
 We define the following operations:
+
 * `Finsupp.tail` : the tail of a map `Fin (n + 1) →₀ M`, i.e., its last `n` entries;
 * `Finsupp.cons` : adding an element at the beginning of an `n`-tuple, to get an `n + 1`-tuple;
 
@@ -81,7 +82,7 @@ variable {s} {y}
 
 theorem cons_ne_zero_of_left (h : y ≠ 0) : cons y s ≠ 0 := by
   contrapose h with c
-  rw [← cons_zero y s, c, Finsupp.coe_zero, Pi.zero_apply]
+  rw [← cons_zero y s, c, zero_apply]
 
 theorem cons_ne_zero_of_right (h : s ≠ 0) : cons y s ≠ 0 := by
   contrapose h with c
@@ -107,7 +108,7 @@ lemma cons_right_injective : Injective (Finsupp.cons y : (Fin n →₀ M) → Fi
 /-- As a binary function, `Finsupp.cons` is injective. -/
 theorem cons_injective2 : Function.Injective2 (cons (n := n) (M := M)) := by
   refine fun x₀ y₀ x y h ↦ ?_
-  have := DFunLike.congr_fun h 0
+  have := congr($h 0)
   simp only [cons_zero] at this
   exact ⟨this, cons_right_injective y₀ (this ▸ h)⟩
 

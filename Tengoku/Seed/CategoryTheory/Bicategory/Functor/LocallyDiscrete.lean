@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,7 +26,6 @@ the source bicategory is of the form `B := LocallyDiscrete B₀` for a category 
 We also prove that a functor `F : I ⥤ B` with `B` a strict bicategory can be promoted
 to a pseudofunctor (or oplax functor) (`Functor.toPseudofunctor`) with domain
 `LocallyDiscrete I`.
-
 -/
 
 @[expose] public section
@@ -118,8 +117,6 @@ def Functor.toPseudofunctor : LocallyDiscrete C ⥤ᵖ (LocallyDiscrete D) :=
     (fun ⟨X⟩ ↦ eqToIso (by simp [CategoryStruct.id]))
     (fun ⟨f⟩ ⟨g⟩ ↦ eqToIso (by simp [CategoryStruct.comp]))
 
-@[deprecated (since := "2026-02-08")] alias Functor.toPseudoFunctor := Functor.toPseudofunctor
-
 /--
 A functor between two categories `C` and `D` can be lifted to an oplax functor between the
 corresponding locally discrete bicategories.
@@ -149,8 +146,6 @@ def Functor.toPseudofunctor' : LocallyDiscrete I ⥤ᵖ B :=
     (fun ⟨X⟩ ↦ F.obj X) (fun ⟨f⟩ ↦ F.map f)
     (fun ⟨X⟩ ↦ eqToIso (by simp [CategoryStruct.id]))
     (fun f g ↦ eqToIso (by obtain ⟨f⟩ := f; obtain ⟨g⟩ := g; simp [CategoryStruct.comp]))
-
-@[deprecated (since := "2026-02-08")] alias Functor.toPseudoFunctor' := Functor.toPseudofunctor'
 
 /--
 If `B` is a strict bicategory and `I` is a (1-)category, any functor (of 1-categories) `I ⥤ B` can

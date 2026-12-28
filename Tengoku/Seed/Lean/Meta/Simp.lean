@@ -2,26 +2,26 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Gabriel Ebner, Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public import Lean.Elab.Tactic.Simp
 public import Lean.Meta.DiscrTree
+public import Tengoku.Seed.Init
 
 /-!
 # Helper functions for using the simplifier.
 
-[TODO] Needs documentation, cleanup, and possibly reunification of `mkSimpContext'` with core.
+TODO: Needs documentation, cleanup, and possibly reunification of `mkSimpContext'` with core.
 -/
 
-@[expose] public section
+public section
 
 open Lean Elab.Tactic
 
 def Lean.PHashSet.toList.{u} {α : Type u} [BEq α] [Hashable α] (s : Lean.PHashSet α) : List α :=
-  s.1.toList.map (·.1)
+  s.set.toList.map (·.1)
 
 namespace Lean
 
@@ -162,7 +162,8 @@ def getAllSimpAttrs (decl : Name) : CoreM (Array Name) := do
       simpAttrs := simpAttrs.push simpAttr
   return simpAttrs
 
-/-- Run `e` while the entries in `declNames` are erased from the `simp` set, while preserving the
+/--
+Run `e` while the entries in `declNames` are erased from the `simp` set, while preserving the
 rest of the `simp` configuration.
 
 Performance note: the code in `e` will be run with a new cache (which is discarded at the end of the

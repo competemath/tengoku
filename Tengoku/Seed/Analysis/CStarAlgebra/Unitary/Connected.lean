@@ -2,15 +2,16 @@
 Copyright (c) 2025 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 public import Tengoku.Seed.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 public import Tengoku.Seed.Analysis.CStarAlgebra.Exponential
-public import Tengoku.Seed.Analysis.SpecialFunctions.Complex.Circle
-public import Tengoku.Seed.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+
+import Tengoku.Seed.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+import Tengoku.Seed.Analysis.SpecialFunctions.Complex.Circle
+import Tengoku.Seed.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
 
 /-! # The unitary group in a unital C⋆-algebra is locally path connected
 
@@ -35,22 +36,22 @@ products of exponential unitaries.
 
 ## Main results
 
-+ `Unitary.argSelfAdjoint`: the selfadjoint element obtained by taking the argument (using the
+* `Unitary.argSelfAdjoint`: the selfadjoint element obtained by taking the argument (using the
   principal branch and the continuous functional calculus) of a unitary. This returns `0` if
   the principal branch of the logarithm is not continuous on the spectrum of the unitary element.
-+ `selfAdjoint.norm_sq_expUnitary_sub_one`:
+* `selfAdjoint.norm_sq_expUnitary_sub_one`:
   `‖(selfAdjoint.expUnitary x - 1 : A)‖ ^ 2 = 2 * (1 - Real.cos ‖x‖)`
-+ `Unitary.norm_argSelfAdjoint`:
+* `Unitary.norm_argSelfAdjoint`:
   `‖Unitary.argSelfAdjoint u‖ = Real.arccos (1 - ‖(u - 1 : A)‖ ^ 2 / 2)`
-+ `Unitary.openPartialHomeomorph`: the maps `Unitary.argSelfAdjoint` and `selfAdjoint.expUnitary`
+* `Unitary.openPartialHomeomorph`: the maps `Unitary.argSelfAdjoint` and `selfAdjoint.expUnitary`
   form a partial homeomorphism between `ball (1 : unitary A) 2` and `ball (0 : selfAdjoint A) π`.
-+ `selfAdjoint.expUnitaryPathToOne`: the path `t ↦ expUnitary (t • x)` from `1` to
+* `selfAdjoint.expUnitaryPathToOne`: the path `t ↦ expUnitary (t • x)` from `1` to
   `expUnitary x` for a selfadjoint element `x`.
-+ `Unitary.isPathConnected_ball`: any ball of radius `δ < 2` in the unitary group of a unital
+* `Unitary.isPathConnected_ball`: any ball of radius `δ < 2` in the unitary group of a unital
   C⋆-algebra is path connected.
-+ `Unitary.instLocallyPathConnectedSpace`: the unitary group of a C⋆-algebra is
+* `Unitary.instLocallyPathConnectedSpace`: the unitary group of a C⋆-algebra is
   locally path connected.
-+ `Unitary.mem_pathComponentOne_iff`: The path component of the identity in the unitary group of a
+* `Unitary.mem_pathComponentOne_iff`: The path component of the identity in the unitary group of a
   C⋆-algebra is the set of unitaries that can be expressed as a product of exponentials of
   selfadjoint elements.
 -/
@@ -62,9 +63,6 @@ variable {A : Type*} [CStarAlgebra A]
 open Complex Metric NormedSpace selfAdjoint Unitary
 open scoped Real
 
-/--
-@isnad1 id=le.2h3v.s7.6723782c2258 from=seed src=0 shape=147e2c0d vocab=a02e2e95
--/
 lemma Unitary.two_mul_one_sub_le_norm_sub_one_sq {u : A} (hu : u ∈ unitary A)
     {z : ℂ} (hz : z ∈ spectrum ℂ u) :
     2 * (1 - z.re) ≤ ‖u - 1‖ ^ 2 := by
@@ -72,12 +70,9 @@ lemma Unitary.two_mul_one_sub_le_norm_sub_one_sq {u : A} (hu : u ∈ unitary A)
   have := spectrum.subset_circle_of_unitary hu hz
   simp only [mem_sphere_iff_norm, sub_zero] at this
   rw [← cfc_id' ℂ u, ← cfc_one ℂ u, ← cfc_sub ..]
-  convert! norm_apply_le_norm_cfc (fun z ↦ z - 1) u hz
+  convert norm_apply_le_norm_cfc (fun z ↦ z - 1) u hz
   simpa using congr(Real.sqrt $(norm_sub_one_sq_eq_of_norm_eq_one this)).symm
 
-/--
-@isnad1 id=eq.2h3v.s7.db6308a3cd64 from=seed src=0 shape=b66654b9 vocab=f5addc38
--/
 lemma Unitary.norm_sub_one_sq_eq {u : A} (hu : u ∈ unitary A) {x : ℝ}
     (hz : IsLeast (re '' (spectrum ℂ u)) x) :
     ‖u - 1‖ ^ 2 = 2 * (1 - x) := by
@@ -94,9 +89,6 @@ lemma Unitary.norm_sub_one_sq_eq {u : A} (hu : u ∈ unitary A) {x : ℝ}
     simpa [Set.image_image] using this.map_isGreatest (IsGreatest.norm_cfc (fun z : ℂ ↦ z - 1) u)
   exact h₃.unique (h_eqOn.image_eq ▸ h₂)
 
-/--
-@isnad1 id=iff.1h2v.s7.0446a8c938bf from=seed src=0 shape=68974522 vocab=ad5ed7e6
--/
 lemma Unitary.norm_sub_one_lt_two_iff {u : A} (hu : u ∈ unitary A) :
     ‖u - 1‖ < 2 ↔ -1 ∉ spectrum ℂ u := by
   nontriviality A
@@ -107,7 +99,7 @@ lemma Unitary.norm_sub_one_lt_two_iff {u : A} (hu : u ∈ unitary A) :
     norm_num at this
   · contrapose!
     obtain ⟨x, hx⟩ := spectrum.isCompact (𝕜 := ℂ) u |>.image continuous_re |>.exists_isLeast <|
-      (spectrum.nonempty _).image _
+      (Complex.nonempty_spectrum _).image _
     rw [norm_sub_one_sq_eq hu hx]
     obtain ⟨z, hz, rfl⟩ := hx.1
     intro key
@@ -116,20 +108,14 @@ lemma Unitary.norm_sub_one_lt_two_iff {u : A} (hu : u ∈ unitary A) :
     rw [← hz_norm, ← RCLike.re_eq_complex_re, RCLike.re_le_neg_norm_iff_eq_neg_norm, hz_norm] at key
     exact key ▸ hz
 
-/--
-@isnad1 id=iff.1h2v.s7.1aa3333e24d3 from=seed src=0 shape=f25056cf vocab=98b59d27
--/
 lemma Unitary.spectrum_subset_slitPlane_iff_norm_lt_two {u : A} (hu : u ∈ unitary A) :
     spectrum ℂ u ⊆ slitPlane ↔ ‖u - 1‖ < 2 := by
   simp [subset_slitPlane_iff_of_subset_sphere (spectrum.subset_circle_of_unitary hu),
     norm_sub_one_lt_two_iff hu]
 
-/--
-@isnad1 id=isselfad.0h2v.s7.f374de3adcc4 from=seed src=0 shape=c29cc9fe vocab=5882020b
--/
 @[aesop safe apply (rule_sets := [CStarAlgebra])]
 lemma IsSelfAdjoint.cfc_arg (u : A) : IsSelfAdjoint (cfc (ofReal ∘ arg : ℂ → ℂ) u) := by
-  simp [isSelfAdjoint_iff, ← cfc_star, Function.comp_def]
+  simp [isSelfAdjoint_iff, ← cfc_star]
 
 /-- The selfadjoint element obtained by taking the argument (using the principal branch and the
 continuous functional calculus) of a unitary whose spectrum does not contain `-1`. This returns
@@ -139,35 +125,29 @@ element. -/
 noncomputable def Unitary.argSelfAdjoint (u : unitary A) : selfAdjoint A :=
   ⟨cfc (arg · : ℂ → ℂ) (u : A), .cfc_arg (u : A)⟩
 
-/--
-@isnad1 id=eq.1h2v.s9.d4dedba76f26 from=seed src=0 shape=b7e959d2 vocab=ea6d1924
--/
 lemma selfAdjoint.norm_sq_expUnitary_sub_one {x : selfAdjoint A} (hx : ‖x‖ ≤ π) :
     ‖(expUnitary x - 1 : A)‖ ^ 2 = 2 * (1 - Real.cos ‖x‖) := by
   nontriviality A
-  apply norm_sub_one_sq_eq (expUnitary x).2
+  apply norm_sub_one_sq_eq (expUnitary x).property
   simp only [expUnitary_coe]
   rw [← CFC.exp_eq_normedSpace_exp (𝕜 := ℂ), ← cfc_comp_smul I _ (x : A), cfc_map_spectrum ..,
-    ← x.2.spectrumRestricts.algebraMap_image]
+    ← x.property.spectrumRestricts.algebraMap_image]
   simp only [Set.image_image, coe_algebraMap, smul_eq_mul, mul_comm I, ← exp_eq_exp_ℂ,
     exp_ofReal_mul_I_re]
   refine ⟨?_, ?_⟩
-  · cases CStarAlgebra.norm_or_neg_norm_mem_spectrum x.1 with
+  · cases CStarAlgebra.norm_or_neg_norm_mem_spectrum x.val with
     | inl h => exact ⟨_, h, rfl⟩
     | inr h => exact ⟨_, h, by simp⟩
   · rintro - ⟨y, hy, rfl⟩
     exact Real.cos_abs y ▸ Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) hx <|
       spectrum.norm_le_norm_of_mem hy
 
-/--
-@isnad1 id=eq.1h2v.s8.f8c41240dc74 from=seed src=0 shape=c566106c vocab=da1b14ab
--/
 lemma argSelfAdjoint_expUnitary {x : selfAdjoint A} (hx : ‖x‖ < π) :
     argSelfAdjoint (expUnitary x) = x := by
   nontriviality A
   ext
   have : spectrum ℂ (expUnitary x : A) ⊆ slitPlane := by
-    rw [spectrum_subset_slitPlane_iff_norm_lt_two (expUnitary x).2,
+    rw [spectrum_subset_slitPlane_iff_norm_lt_two (expUnitary x).property,
       ← sq_lt_sq₀ (by positivity) (by positivity), norm_sq_expUnitary_sub_one hx.le]
     calc
       2 * (1 - Real.cos ‖x‖) < 2 * (1 - Real.cos π) := by
@@ -181,58 +161,43 @@ lemma argSelfAdjoint_expUnitary {x : selfAdjoint A} (hx : ‖x‖ < π) :
     rwa [expUnitary_coe, ← CFC.exp_eq_normedSpace_exp (𝕜 := ℂ), ← cfc_comp_smul ..,
       cfc_map_spectrum ..] at this
   conv_rhs => rw [← cfc_id' ℂ (x : A)]
-  refine cfc_congr fun y hy ↦ ?_
-  rw [← x.2.spectrumRestricts.algebraMap_image] at hy
+  congr! 1 with y hy
+  rw [← x.property.spectrumRestricts.algebraMap_image] at hy
   obtain ⟨y, hy, rfl⟩ := hy
   simp only [coe_algebraMap, smul_eq_mul, mul_comm I, ← exp_eq_exp_ℂ, ofReal_inj]
   replace hy : ‖y‖ < π := spectrum.norm_le_norm_of_mem hy |>.trans_lt hx
   simp only [Real.norm_eq_abs, abs_lt] at hy
   rw [← Circle.coe_exp, Circle.arg_exp hy.1 hy.2.le]
 
-/--
-@isnad1 id=eq.1h2v.s8.f2aa205afbed from=seed src=0 shape=1ea67fda vocab=96a04e23
--/
 lemma expUnitary_argSelfAdjoint {u : unitary A} (hu : ‖(u - 1 : A)‖ < 2) :
     expUnitary (argSelfAdjoint u) = u := by
   ext
   have : ContinuousOn arg (spectrum ℂ (u : A)) :=
-    continuousOn_arg.mono <| (spectrum_subset_slitPlane_iff_norm_lt_two u.2).mpr hu
+    continuousOn_arg.mono <| (spectrum_subset_slitPlane_iff_norm_lt_two u.property).mpr hu
   rw [expUnitary_coe, argSelfAdjoint_coe, ← CFC.exp_eq_normedSpace_exp (𝕜 := ℂ),
     ← cfc_comp_smul .., ← cfc_comp' ..]
   conv_rhs => rw [← cfc_id' ℂ (u : A)]
-  refine cfc_congr fun y hy ↦ ?_
-  have hy₁ : ‖y‖ = 1 := spectrum.norm_eq_one_of_unitary u.2 hy
+  congr! 1 with y hy
+  have hy₁ : ‖y‖ = 1 := spectrum.norm_eq_one_of_unitary u.property hy
   have : I * y.arg = log y :=
-    Complex.ext (by simp [log_re, spectrum.norm_eq_one_of_unitary u.2 hy]) (by simp [log_im])
+    Complex.ext (by simp [log_re, spectrum.norm_eq_one_of_unitary u.property hy]) (by simp [log_im])
   simpa [← exp_eq_exp_ℂ, this] using exp_log (by aesop)
 
-/--
-@isnad1 id=le.0h2v.s8.c77eb57d0e05 from=seed src=0 shape=7a7e68c0 vocab=42b809fc
--/
 lemma Unitary.norm_argSelfAdjoint_le_pi (u : unitary A) :
     ‖argSelfAdjoint u‖ ≤ π :=
   norm_cfc_le (by positivity) fun y hy ↦ by simpa using abs_arg_le_pi y
 
-/--
-@isnad1 id=eq.1h2v.s9.25a14ae3729e from=seed src=0 shape=9bf7077f vocab=5f7d4ed9
--/
 lemma Unitary.two_mul_one_sub_cos_norm_argSelfAdjoint {u : unitary A} (hu : ‖(u - 1 : A)‖ < 2) :
     2 * (1 - Real.cos ‖argSelfAdjoint u‖) = ‖(u - 1 : A)‖ ^ 2 := by
   conv_rhs => rw [← expUnitary_argSelfAdjoint hu]
   exact Eq.symm <| norm_sq_expUnitary_sub_one <| norm_argSelfAdjoint_le_pi u
 
-/--
-@isnad1 id=eq.1h2v.s9.9b6987497458 from=seed src=0 shape=f75d10c6 vocab=f706f5bf
--/
 lemma Unitary.norm_argSelfAdjoint {u : unitary A} (hu : ‖(u - 1 : A)‖ < 2) :
     ‖argSelfAdjoint u‖ = Real.arccos (1 - ‖(u - 1 : A)‖ ^ 2 / 2) := by
   refine Real.arccos_eq_of_eq_cos (by positivity) (norm_argSelfAdjoint_le_pi u) ?_ |>.symm
   linarith [two_mul_one_sub_cos_norm_argSelfAdjoint hu]
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=le.2h3v.s9.56f3d5b89d48 from=seed src=0 shape=b13dfb1c vocab=0710b7f2
--/
 lemma Unitary.norm_expUnitary_smul_argSelfAdjoint_sub_one_le (u : unitary A)
     {t : ℝ} (ht : t ∈ Set.Icc 0 1) (hu : ‖(u - 1 : A)‖ < 2) :
     ‖(expUnitary (t • argSelfAdjoint u) - 1 : A)‖ ≤ ‖(u - 1 : A)‖ := by
@@ -248,9 +213,6 @@ lemma Unitary.norm_expUnitary_smul_argSelfAdjoint_sub_one_le (u : unitary A)
     exact Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) (norm_argSelfAdjoint_le_pi u) key
   · exact (two_mul_one_sub_cos_norm_argSelfAdjoint hu).le
 
-/--
-@isnad1 id=continuo.0h1v.s9.7b3533f5f340 from=seed src=0 shape=e64a5d88 vocab=cb18ab17
--/
 @[fun_prop]
 lemma Unitary.continuousOn_argSelfAdjoint :
     ContinuousOn (argSelfAdjoint : unitary A → selfAdjoint A) (ball (1 : unitary A) 2) := by
@@ -262,7 +224,7 @@ lemma Unitary.continuousOn_argSelfAdjoint :
   have hε : 0 < ε := lt_of_le_of_lt (by positivity) huε
   have huε' : dist u 1 < √ε := Real.lt_sqrt_of_sq_lt huε
   apply ContinuousOn.continuousAt ?_ (closedBall_mem_nhds_of_mem huε')
-  apply ContinuousOn.image_comp_continuous ?_ continuous_subtype_val
+  apply ContinuousOn.image_comp_continuous ?_ continuous_subtypeVal
   apply continuousOn_cfc A (s := sphere 0 1 ∩ {z | 2 * (1 - z.re) ≤ ε}) ?_ _ ?_ |>.mono
   · rintro - ⟨v, hv, rfl⟩
     simp only [Set.subset_inter_iff, Set.mem_ofPred_eq]
@@ -270,7 +232,7 @@ lemma Unitary.continuousOn_argSelfAdjoint :
     intro z hz
     simp only [Set.mem_ofPred_eq]
     trans ‖(v - 1 : A)‖ ^ 2
-    · exact two_mul_one_sub_le_norm_sub_one_sq v.2 hz
+    · exact two_mul_one_sub_le_norm_sub_one_sq v.property hz
     · refine Real.le_sqrt (by positivity) (by positivity) |>.mp ?_
       simpa [Subtype.dist_eq, dist_eq_norm] using hv
   · exact isCompact_sphere 0 1 |>.inter_right <| isClosed_le (by fun_prop) (by fun_prop)
@@ -312,17 +274,11 @@ noncomputable def Unitary.openPartialHomeomorph :
   continuousOn_toFun := by fun_prop
   continuousOn_invFun := by fun_prop
 
-/--
-@isnad1 id=eq.0h3v.s9.d6c46500f4a1 from=seed src=0 shape=71a08ba6 vocab=b558cd01
--/
 lemma Unitary.norm_sub_eq (u v : unitary A) :
     ‖(u - v : A)‖ = ‖((u * star v : unitary A) - 1 : A)‖ := calc
   ‖(u - v : A)‖ = ‖(u * star v - 1 : A) * v‖ := by simp [sub_mul, mul_assoc]
   _ = ‖((u * star v : unitary A) - 1 : A)‖ := by simp
 
-/--
-@isnad1 id=eq.1h3v.s10.ea88e2d40afc from=seed src=0 shape=2df7b599 vocab=28400147
--/
 lemma Unitary.expUnitary_eq_mul_inv (u v : unitary A) (huv : ‖(u - v : A)‖ < 2) :
     expUnitary (argSelfAdjoint (u * star v)) = u * star v :=
   expUnitary_argSelfAdjoint <| norm_sub_eq u v ▸ huv
@@ -337,9 +293,6 @@ noncomputable def selfAdjoint.expUnitaryPathToOne (x : selfAdjoint A) :
   source' := by simp
   target' := by simp
 
-/--
-@isnad1 id=joined.0h2v.s8.7e5c847831b8 from=seed src=0 shape=f7075d29 vocab=1411c536
--/
 @[simp]
 lemma selfAdjoint.joined_one_expUnitary (x : selfAdjoint A) :
     Joined (1 : unitary A) (expUnitary x) :=
@@ -356,20 +309,16 @@ noncomputable def Unitary.path (u v : unitary A) (huv : ‖(v - u : A)‖ < 2) :
   target' := by simp [expUnitary_eq_mul_inv v u huv, mul_assoc]
 
 /-- Two unitary elements `u` and `v` in a unital C⋆-algebra are joined by a path if the
-distance between them is less than `2`.
-@isnad1 id=joined.1h3v.s8.e78f934ff1a5 from=seed src=0 shape=36573393 vocab=aeab4bfd
--/
+distance between them is less than `2`. -/
 lemma Unitary.joined (u v : unitary A) (huv : ‖(v - u : A)‖ < 2) :
     Joined u v :=
   ⟨path u v huv⟩
 
-/-- Any ball of radius `δ < 2` in the unitary group of a unital C⋆-algebra is path connected.
-@isnad1 id=ispathco.2h3v.s8.502d3a993931 from=seed src=0 shape=856bbc51 vocab=df9f1694
--/
+/-- Any ball of radius `δ < 2` in the unitary group of a unital C⋆-algebra is path connected. -/
 lemma Unitary.isPathConnected_ball (u : unitary A) (δ : ℝ) (hδ₀ : 0 < δ) (hδ₂ : δ < 2) :
     IsPathConnected (ball (u : unitary A) δ) := by
   suffices IsPathConnected (ball (1 : unitary A) δ) by
-    convert! this |>.image (f := (u * ·)) (by fun_prop)
+    convert this |>.image (f := (u * ·)) (by fun_prop)
     ext v
     rw [← inv_mul_cancel u]
     simp [-inv_mul_cancel, Subtype.dist_eq, dist_eq_norm, ← mul_sub]
@@ -377,19 +326,15 @@ lemma Unitary.isPathConnected_ball (u : unitary A) (δ : ℝ) (hδ₀ : 0 < δ) 
   have hu : ‖(u - 1 : A)‖ < δ := by simpa [Subtype.dist_eq, dist_eq_norm] using hu
   refine ⟨path 1 u (hu.trans hδ₂), fun t ↦ ?_⟩
   simpa [Subtype.dist_eq, dist_eq_norm] using
-    norm_expUnitary_smul_argSelfAdjoint_sub_one_le u t.2 (hu.trans hδ₂) |>.trans_lt hu
+    norm_expUnitary_smul_argSelfAdjoint_sub_one_le u t.property (hu.trans hδ₂) |>.trans_lt hu
 
-/-- The unitary group in a C⋆-algebra is locally path connected.
-@isnad1 id=locallyp.0h1v.s7.b2ea839449f6 from=seed src=0 shape=7af3b1f0 vocab=cbb8ff99
--/
+/-- The unitary group in a C⋆-algebra is locally path connected. -/
 instance Unitary.instLocallyPathConnectedSpace : LocallyPathConnectedSpace (unitary A) :=
   .of_bases (fun _ ↦ nhds_basis_uniformity <| uniformity_basis_dist_lt zero_lt_two) <| by
     simpa using! isPathConnected_ball
 
 /-- The path component of the identity in the unitary group of a C⋆-algebra is the set of
-unitaries that can be expressed as a product of exponential unitaries.
-@isnad1 id=iff.0h2v.s10.479355a79d7e from=seed src=0 shape=6363318f vocab=84596ccc
--/
+unitaries that can be expressed as a product of exponential unitaries. -/
 lemma Unitary.mem_pathComponentOne_iff {u : unitary A} :
     u ∈ pathComponent 1 ↔ ∃ l : List (selfAdjoint A), (l.map expUnitary).prod = u := by
   constructor

@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,14 +10,15 @@ public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.StdSimplex
 
 /-!
 # Nonempty simplicial sets
-
 -/
 
 @[expose] public section
 
 universe u
 
-open Simplicial CategoryTheory Limits
+open CategoryTheory Limits
+
+open scoped Simplicial
 
 namespace SSet
 
@@ -25,6 +26,10 @@ variable (X : SSet.{u})
 
 /-- A simplicial set is nonempty when the type of `0`-simplices is nonempty. -/
 protected abbrev Nonempty : Prop := _root_.Nonempty (X _⦋0⦌)
+
+variable {X} in
+lemma Nonempty.mk {n : SimplexCategoryᵒᵖ} (x : X.obj n) : X.Nonempty :=
+  ⟨X.map (SimplexCategory.const _ _ 0).op x⟩
 
 instance (n : SimplexCategoryᵒᵖ) [X.Nonempty] : Nonempty (X.obj n) :=
   ⟨X.map (SimplexCategory.const n.unop ⦋0⦌ 0).op (Classical.arbitrary _)⟩

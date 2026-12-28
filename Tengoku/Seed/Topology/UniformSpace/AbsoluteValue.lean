@@ -2,7 +2,7 @@
 Copyright (c) 2019 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,7 +20,7 @@ follows exactly the same path.
 
 ## References
 
-* [N. Bourbaki, *Topologie générale*][bourbaki1966]
+* {cite "bourbaki1966"}[N. Bourbaki, _Topologie générale_]
 
 ## Tags
 
@@ -29,7 +29,9 @@ absolute value, uniform spaces
 
 @[expose] public section
 
-open Set Filter Uniformity
+open Set Filter
+
+open scoped Uniformity
 
 namespace AbsoluteValue
 
@@ -45,6 +47,6 @@ def uniformSpace : UniformSpace R :=
 
 theorem hasBasis_uniformity :
     𝓤[abv.uniformSpace].HasBasis ((0 : 𝕜) < ·) fun ε => { p : R × R | abv (p.2 - p.1) < ε } :=
-  UniformSpace.hasBasis_ofFun (exists_gt _) _ _ _ _ _
+  UniformSpace.hasBasis_ofFun (exists_gt _) ..
 
 end AbsoluteValue

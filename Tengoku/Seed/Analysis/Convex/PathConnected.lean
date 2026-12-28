@@ -2,13 +2,14 @@
 Copyright (c) 2020 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Convex.Basic
-public import Tengoku.Seed.LinearAlgebra.Projection
 public import Tengoku.Seed.Topology.Connected.PathConnected
+
+import Tengoku.Seed.LinearAlgebra.Projection
 
 /-!
 # Segment between 2 points as a bundled path
@@ -35,7 +36,7 @@ namespace Path
 @[simps]
 protected def segment (a b : E) : Path a b where
   toFun t := lineMap a b (t : ℝ)
-  continuous_toFun := by dsimp [lineMap]; fun_prop
+  continuous_toFun := by simp only [lineMap_apply_module']; fun_prop
   source' := by simp
   target' := by simp
 
@@ -110,7 +111,7 @@ protected theorem IsTopologicalAddGroup.pathConnectedSpace : PathConnectedSpace 
 is path connected in `p` then the complement of `q` is path connected in `E`. -/
 theorem isPathConnected_compl_of_isPathConnected_compl_zero {p q : Submodule ℝ E}
     (hpq : IsCompl p q) (hpc : IsPathConnected ({0}ᶜ : Set p)) : IsPathConnected (qᶜ : Set E) := by
-  convert (hpc.image continuous_subtype_val).add q.isPathConnected
+  convert (hpc.image continuous_subtypeVal).add q.isPathConnected
   trans Submodule.prodEquivOfIsCompl p q hpq '' ({0}ᶜ ×ˢ univ)
   · rw [prod_univ, LinearEquiv.image_eq_preimage_symm]
     ext
@@ -120,17 +121,15 @@ theorem isPathConnected_compl_of_isPathConnected_compl_zero {p q : Submodule ℝ
 
 section Real
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem segment_image_Ico {x y : ℝ} (h : x < y) : (Path.segment x y) '' Ico 0 1 = Ico x y := by
   simp_rw [Path.segment_apply, ← image_image _ Subtype.val (Ico 0 1)]
-  simp only [lineMap_apply, vsub_eq_sub, smul_eq_mul, vadd_eq_add, image_subtype_val_Ico,
+  simp only [coe_lineMap, vsub_eq_sub, smul_eq_mul, vadd_eq_add, image_subtypeVal_Ico,
     Icc.coe_zero, Icc.coe_one]
   convert! image_affine_Ico (sub_pos_of_lt h) x 0 1 using 2 <;> ring
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem segment_image_Ioc {x y : ℝ} (h : x < y) : (Path.segment x y) '' Ioc 0 1 = Ioc x y := by
   simp_rw [Path.segment_apply, ← image_image _ Subtype.val (Ioc 0 1)]
-  simp only [lineMap_apply, vsub_eq_sub, smul_eq_mul, vadd_eq_add, image_subtype_val_Ioc,
+  simp only [coe_lineMap, vsub_eq_sub, smul_eq_mul, vadd_eq_add, image_subtypeVal_Ioc,
     Icc.coe_zero, Icc.coe_one]
   convert! image_affine_Ioc (sub_pos_of_lt h) x 0 1 using 2 <;> ring
 

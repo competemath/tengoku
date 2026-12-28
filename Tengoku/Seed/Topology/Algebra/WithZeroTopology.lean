@@ -2,14 +2,12 @@
 Copyright (c) 2021 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.GroupWithZero.Canonical
 public import Tengoku.Seed.Topology.Algebra.GroupWithZero
-public import Tengoku.Seed.Topology.Order.OrderClosed
-public import Tengoku.Seed.Topology.Separation.Regular
 
 /-!
 # The topology on linearly ordered commutative groups with zero
@@ -36,7 +34,9 @@ a linearly ordered commutative group with zero. You can locally activate this to
 
 public section
 
-open Topology Filter TopologicalSpace Filter Set Function
+open Filter TopologicalSpace Filter Set Function
+
+open scoped Topology
 
 namespace WithZeroTopology
 
@@ -51,7 +51,7 @@ scoped instance (priority := 100) topologicalSpace : TopologicalSpace Γ₀ :=
 
 theorem nhds_eq_update : (𝓝 : Γ₀ → Filter Γ₀) = update pure 0 (⨅ γ ≠ 0, 𝓟 (Iio γ)) := by
   rw [nhds_nhdsAdjoint, sup_of_le_right]
-  exact le_iInf₂ fun γ hγ ↦ le_principal_iff.2 <| zero_lt_iff.2 hγ
+  exact le_iInf₂ fun γ hγ ↦ le_principal_iff.2 hγ.pos
 
 /-!
 ### Neighbourhoods of zero
@@ -64,7 +64,7 @@ theorem nhds_zero : 𝓝 (0 : Γ₀) = ⨅ γ ≠ 0, 𝓟 (Iio γ) := by
 only if there exists a nonzero element `γ₀` such that `Iio γ₀ ⊆ U`. -/
 theorem hasBasis_nhds_zero : (𝓝 (0 : Γ₀)).HasBasis (fun γ : Γ₀ => γ ≠ 0) Iio := by
   rw [nhds_zero]
-  refine hasBasis_biInf_principal ?_ ⟨1, one_ne_zero⟩
+  refine hasBasis_biInf_principal (S := {γ : Γ₀ | γ ≠ 0}) ?_ ⟨1, one_ne_zero⟩
   exact directedOn_iff_directed.2 (Monotone.directed_ge fun a b hab => Iio_subset_Iio hab)
 
 theorem Iio_mem_nhds_zero (hγ : γ ≠ 0) : Iio γ ∈ 𝓝 (0 : Γ₀) :=
@@ -174,9 +174,9 @@ scoped instance (priority := 100) : ContinuousMul Γ₀ where
     · rw [zero_mul, nhds_prod_eq, nhds_of_ne_zero hy, prod_pure, tendsto_map'_iff]
       refine (hasBasis_nhds_zero.tendsto_iff hasBasis_nhds_zero).2 fun γ hγ => ?_
       refine ⟨γ / y, div_ne_zero hγ hy, fun x hx => ?_⟩
-      calc x * y < γ / y * y := mul_lt_mul_of_pos_right hx (zero_lt_iff.2 hy)
-      _ = γ := div_mul_cancel₀ _ hy
-    · have hy : y ≠ 0 := ((zero_lt_iff.mpr hx).trans_le hle).ne'
+      rw [mem_Iio, ← div_mul_cancel₀ γ hy]
+      exact mul_lt_mul_of_pos_right hx hy.pos
+    · have hy : y ≠ 0 := (hx.pos.trans_le hle).ne'
       rw [nhds_prod_eq, nhds_of_ne_zero hx, nhds_of_ne_zero hy, prod_pure_pure]
       exact pure_le_nhds (x * y)
 

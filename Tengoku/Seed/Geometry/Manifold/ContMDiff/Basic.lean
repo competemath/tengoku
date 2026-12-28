@@ -2,16 +2,17 @@
 Copyright (c) 2020 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel, Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Geometry.Manifold.ContMDiff.Defs
 
 /-!
-## Basic properties of `C^n` functions between manifolds
+# Basic properties of `C^n` functions between manifolds
 
 In this file, we show that standard operations on `C^n` maps between manifolds are `C^n` :
+
 * `ContMDiffOn.comp` gives the invariance of the `Cⁿ` property under composition
 * `contMDiff_id` gives the smoothness of the identity
 * `contMDiff_const` gives the smoothness of constant functions
@@ -20,8 +21,8 @@ In this file, we show that standard operations on `C^n` maps between manifolds a
   embedding `e : M → H`, then `e` is `C^n`.
 
 ## Tags
-chain rule, manifolds, higher derivative
 
+chain rule, manifolds, higher derivative
 -/
 
 public section
@@ -62,8 +63,7 @@ theorem ContMDiffWithinAt.comp {t : Set M'} {g : M' → M''} (x : M)
   refine ⟨hg.1.comp hf.1 st, ?_⟩
   set e := extChartAt I x
   set e' := extChartAt I' (f x)
-  have : e' (f x) = (writtenInExtChartAt I I' x f) (e x) := by simp only [e, e', mfld_simps]
-  rw [this] at hg
+  rw [← writtenInExtChartAt_apply_extChartAt (I := I) (mem_extChartAt_source x)] at hg
   have A : ∀ᶠ y in 𝓝[e.symm ⁻¹' s ∩ range I] e x, f (e.symm y) ∈ t ∧ f (e.symm y) ∈ e'.source := by
     simp only [e, ← map_extChartAt_nhdsWithin, eventually_map]
     filter_upwards [hf.1.tendsto (extChartAt_source_mem_nhds (I := I') (f x)),
@@ -75,16 +75,15 @@ theorem ContMDiffWithinAt.comp {t : Set M'} {g : M' → M''} (x : M)
       (inter_mem ?_ self_mem_nhdsWithin)).congr_of_eventuallyEq ?_ ?_
   · filter_upwards [A]
     rintro x' ⟨ht, hfx'⟩
-    simp only [*, e, e', mem_preimage, writtenInExtChartAt, (· ∘ ·), mem_inter_iff, e'.left_inv,
-      true_and]
-    exact mem_range_self _
+    simp only [e', mem_preimage, mem_inter_iff, extChartAt_symm_writtenInExtChartAt hfx']
+    exact ⟨ht, mem_range_self _⟩
   · filter_upwards [A]
     rintro x' ⟨-, hfx'⟩
-    simp only [*, e, e', (· ∘ ·), writtenInExtChartAt, e'.left_inv]
-  · simp only [e, e', writtenInExtChartAt, (· ∘ ·), mem_extChartAt_source,
-      e.left_inv, e'.left_inv]
+    simp only [e, e', comp_apply, extChartAt_symm_writtenInExtChartAt hfx']
+  · simp only [e, e', comp_apply, extChartAt_to_inv,
+      writtenInExtChartAt_apply_extChartAt (mem_extChartAt_source x)]
 
-/-- See note [comp_of_eq lemmas] -/
+/-- See {library_note}`comp_of_eq lemmas` -/
 theorem ContMDiffWithinAt.comp_of_eq {t : Set M'} {g : M' → M''} {x : M} {y : M'}
     (hg : ContMDiffWithinAt I' I'' n g t y) (hf : ContMDiffWithinAt I I' n f s x)
     (st : MapsTo f s t) (hx : f x = y) : ContMDiffWithinAt I I'' n (g ∘ f) s x := by
@@ -131,7 +130,7 @@ nonrec theorem ContMDiffAt.comp {g : M' → M''} (x : M) (hg : ContMDiffAt I' I'
     (hf : ContMDiffAt I I' n f x) : ContMDiffAt I I'' n (g ∘ f) x :=
   hg.comp x hf (mapsTo_univ _ _)
 
-/-- See note [comp_of_eq lemmas] -/
+/-- See {library_note}`comp_of_eq lemmas` -/
 theorem ContMDiffAt.comp_of_eq {g : M' → M''} {x : M} {y : M'} (hg : ContMDiffAt I' I'' n g y)
     (hf : ContMDiffAt I I' n f x) (hx : f x = y) : ContMDiffAt I I'' n (g ∘ f) x := by
   subst hx; exact hg.comp x hf
@@ -268,7 +267,8 @@ theorem contMDiffWithinAt_of_notMem_mulTSupport {f : M → M'} [One M'] {x : M}
     (image_eq_one_of_notMem_mulTSupport hx)
 
 /-- `f` is continuously differentiable at each point outside of its `mulTSupport`. -/
-@[to_additive contMDiffAt_of_notMem]
+@[to_additive contMDiffAt_of_notMem /-- `f` is continuously differentiable at each point outside of
+its `tsupport`. -/]
 theorem contMDiffAt_of_notMem_mulTSupport {f : M → M'} [One M'] {x : M}
     (hx : x ∉ mulTSupport f) (n : ℕ∞ω) : ContMDiffAt I I' n f x :=
   contMDiffWithinAt_of_notMem_mulTSupport hx n univ
@@ -355,7 +355,6 @@ lemma contMDiff_of_contMDiffOn_iUnion_of_isOpen {ι : Type*} {s : ι → Set M}
 
 end contMDiff_union
 
-
 /-! ### The inclusion map from one open set to another is `C^n` -/
 
 section Inclusion
@@ -364,11 +363,13 @@ open TopologicalSpace
 
 theorem contMDiffAt_subtype_iff {n : ℕ∞ω} {U : Opens M} {f : M → M'} {x : U} :
     ContMDiffAt I I' n (fun x : U ↦ f x) x ↔ ContMDiffAt I I' n f x :=
-  ((contDiffWithinAt_localInvariantProp n).liftPropAt_iff_comp_subtype_val _ _).symm
+  ((contDiffWithinAt_localInvariantProp n).liftPropAt_iff_comp_subtypeVal _ _).symm
 
-theorem contMDiff_subtype_val {n : ℕ∞ω} {U : Opens M} :
+theorem contMDiff_subtypeVal {n : ℕ∞ω} {U : Opens M} :
     ContMDiff I I n (Subtype.val : U → M) :=
   fun _ ↦ contMDiffAt_subtype_iff.mpr contMDiffAt_id
+
+@[deprecated (since := "2026-11-10")] alias contMDiff_subtype_val := contMDiff_subtypeVal
 
 @[to_additive]
 theorem ContMDiff.extend_one [T2Space M] [One M'] {n : ℕ∞ω} {U : Opens M} {f : U → M'}
@@ -376,7 +377,7 @@ theorem ContMDiff.extend_one [T2Space M] [One M'] {n : ℕ∞ω} {U : Opens M} {
     ContMDiff I I' n (Subtype.val.extend f 1) := fun x ↦ by
   refine contMDiff_of_mulTSupport (fun x h ↦ ?_) _
   lift x to U using Subtype.coe_image_subset _ _
-    (supp.mulTSupport_extend_one_subset continuous_subtype_val h)
+    (supp.mulTSupport_extend_one_subset continuous_subtypeVal h)
   rw [← contMDiffAt_subtype_iff]
   simp_rw [← comp_def]
   rw [extend_comp Subtype.val_injective]
@@ -412,7 +413,6 @@ section
 
 variable {e : M → H} (h : IsOpenEmbedding e) {n : ℕ∞ω}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- If the `ChartedSpace` structure on a manifold `M` is given by an open embedding `e : M → H`,
 then `e` is `C^n`. -/
 lemma contMDiff_isOpenEmbedding [Nonempty M] :
@@ -427,9 +427,7 @@ lemma contMDiff_isOpenEmbedding [Nonempty M] :
   -- factorise into the chart `e` and the model `id`
   simp only [mfld_simps]
   rw [h.toOpenPartialHomeomorph_right_inv]
-  · rw [I.right_inv]
-    apply mem_of_subset_of_mem _ hz.1
-    exact letI := h.singletonChartedSpace; extChartAt_target_subset_range (I := I) x
+  · simp_all [I.right_inv]
   · -- `hz` implies that `z ∈ range (I ∘ e)`
     have := hz.1
     rw [extChartAt_target] at this
@@ -438,7 +436,6 @@ lemma contMDiff_isOpenEmbedding [Nonempty M] :
       h.toOpenPartialHomeomorph_target] at this
     exact this
 
-set_option backward.isDefEq.respectTransparency false in
 /-- If the `ChartedSpace` structure on a manifold `M` is given by an open embedding `e : M → H`,
 then the inverse of `e` is `C^n`. -/
 lemma contMDiffOn_isOpenEmbedding_symm [Nonempty M] :
@@ -465,10 +462,12 @@ lemma contMDiffOn_isOpenEmbedding_symm [Nonempty M] :
 variable [ChartedSpace H M]
 variable [Nonempty M'] {e' : M' → H'} (h' : IsOpenEmbedding e')
 
-/-- Let `M'` be a manifold whose chart structure is given by an open embedding `e'` into its model
+/--
+Let `M'` be a manifold whose chart structure is given by an open embedding `e'` into its model
 space `H'`. If `e' ∘ f : M → H'` is `C^n`, then `f` is `C^n`.
 
-This is useful, for example, when `e' ∘ f = g ∘ e` for smooth maps `e : M → X` and `g : X → H'`. -/
+This is useful, for example, when `e' ∘ f = g ∘ e` for smooth maps `e : M → X` and `g : X → H'`.
+-/
 lemma ContMDiff.of_comp_isOpenEmbedding {f : M → M'} (hf : ContMDiff I I' n (e' ∘ f)) :
     haveI := h'.singletonChartedSpace; ContMDiff I I' n f := by
   have : f = (h'.toOpenPartialHomeomorph e').symm ∘ e' ∘ f := by

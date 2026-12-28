@@ -2,7 +2,7 @@
 Copyright (c) 2020 Jannis Limperg. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jannis Limperg
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -45,6 +45,12 @@ theorem mapIdx_eq_ofFn (l : List α) (f : ℕ → α → β) :
   induction l generalizing f with
   | nil => simp
   | cons _ _ IH => simp [IH]
+
+theorem mapIdx_replicate (f : ℕ → α → β) (n : ℕ) (a : α) :
+    mapIdx f (replicate n a) = map (fun n ↦ f n a) (range n) := by
+  induction n with
+  | zero => simp
+  | succ n hn => simp [replicate_succ', mapIdx_append, range_succ, hn]
 
 end MapIdx
 

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,12 +16,10 @@ This file proves various versions of Ceva's theorem in a `NormedAddTorsor`.
 
 ## References
 
-* https://en.wikipedia.org/wiki/Ceva%27s_theorem
-
+* {url}`https://en.wikipedia.org/wiki/Ceva%27s_theorem`
 -/
 
 public section
-
 
 open scoped Affine
 
@@ -30,9 +28,7 @@ variable {𝕜 V P : Type*} [SeminormedAddCommGroup V] [NormedField 𝕜] [Norme
 namespace Affine.Triangle
 
 variable [PseudoMetricSpace P] [NormedAddTorsor V P] in
-/-- **Ceva's theorem** for a triangle, expressed in terms of multiplying distances.
-@isnad1 id=eq.2h6v.s9.8731f2ff747f from=seed src=0 shape=f8c6c578 vocab=53a7a516
--/
+/-- **Ceva's theorem** for a triangle, expressed in terms of multiplying distances. -/
 lemma prod_dist_eq_prod_dist_of_mem_line_of_mem_line {t : Triangle 𝕜 P} {p : Fin 3 → P} {p' : P}
     (hp : ∀ i : Fin 3, p i ∈ line[𝕜, t.points (i + 1), t.points (i + 2)])
     (hp' : ∀ i : Fin 3, p' ∈ line[𝕜, t.points i, p i]) :
@@ -44,9 +40,7 @@ lemma prod_dist_eq_prod_dist_of_mem_line_of_mem_line {t : Triangle 𝕜 P} {p : 
     prod_eq_prod_one_sub_of_mem_line_point_lineMap hp']
 
 variable [MetricSpace P] [NormedAddTorsor V P] in
-/-- **Ceva's theorem** for a triangle, expressed using division of distances.
-@isnad1 id=eq.3h6v.s10.4903348516ad from=seed src=0 shape=3ba667ed vocab=1833ab02
--/
+/-- **Ceva's theorem** for a triangle, expressed using division of distances. -/
 lemma prod_dist_div_dist_eq_one_of_mem_line_of_mem_line {t : Triangle 𝕜 P} {p : Fin 3 → P} {p' : P}
     (hp0 : ∀ i, p i ≠ t.points (i + 2))
     (hp : ∀ i : Fin 3, p i ∈ line[𝕜, t.points (i + 1), t.points (i + 2)])

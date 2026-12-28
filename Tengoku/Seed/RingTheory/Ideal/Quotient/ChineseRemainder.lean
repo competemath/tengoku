@@ -2,13 +2,14 @@
 Copyright (c) 2025 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.TensorProduct.Pi
-public import Tengoku.Seed.LinearAlgebra.TensorProduct.RightExactness
 public import Tengoku.Seed.RingTheory.Ideal.Quotient.Operations
+
+import Tengoku.Seed.LinearAlgebra.TensorProduct.RightExactness
 
 /-! # Module version of Chinese remainder theorem
 -/
@@ -51,12 +52,12 @@ theorem ker_tensorProductMk_quotient :
       (⨅ i, I i) • (⊤ : Submodule R M) := by
   have := rTensor_exact M (exact_subtype_ker_map _) (pi_mkQ_surjective hI)
   rw [← (TensorProduct.lid R M).conj_exact_iff_exact, exact_iff] at this
-  convert! this
+  convert this
   · classical simp [pi_mkQ_rTensor, LinearMap.comp_assoc]
   refine le_antisymm (Submodule.smul_le.mpr fun r hr m _ ↦ ⟨⟨r, ?_⟩ ⊗ₜ m, rfl⟩) ?_
   · simpa only [ker_pi, Submodule.ker_mkQ]
   rintro _ ⟨x, rfl⟩
-  refine x.induction_on (by simp) (fun r m ↦ Submodule.smul_mem_smul ?_ ⟨⟩) fun _ _ ↦ ?_
+  refine x.inductionOn (fun r m ↦ Submodule.smul_mem_smul ?_ ⟨⟩) fun _ _ ↦ ?_
   · simpa only [← (I _).ker_mkQ, ← ker_pi] using! Subtype.mem _
   · simpa using! add_mem
 

@@ -2,12 +2,13 @@
 Copyright (c) 2020 David Wärn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Wärn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Order.Ideal
-public import Tengoku.Seed.Data.Finset.Max
+
+import Tengoku.Seed.Data.Finset.Max
 
 /-!
 # The back and forth method and countable dense linear orders
@@ -24,7 +25,7 @@ can extend `f` to include `a` in its domain.
 
 ## References
 
-https://en.wikipedia.org/wiki/Back-and-forth_method
+{url}`https://en.wikipedia.org/wiki/Back-and-forth_method`
 
 ## Tags
 
@@ -32,7 +33,6 @@ back and forth, dense, countable, order
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -80,7 +80,7 @@ lemma exists_orderEmbedding_insert [DenselyOrdered β] [NoMinOrder β] [NoMaxOrd
     obtain ⟨_, hy, _, rfl⟩ := hy
     exact f.strictMono (hx.trans hy))
   refine ⟨OrderEmbedding.ofStrictMono
-    (fun (x : (insert a S : Finset α)) => if hx : x.1 ∈ S then f ⟨x.1, hx⟩ else b) ?_, ?_⟩
+    (fun (x : (insert a S : Finset α)) => if hx : x.val ∈ S then f ⟨x.val, hx⟩ else b) ?_, ?_⟩
   · rintro ⟨x, hx⟩ ⟨y, hy⟩ hxy
     if hxS : x ∈ S
     then if hyS : y ∈ S
@@ -117,7 +117,8 @@ instance : Inhabited (PartialIso α β) := ⟨⟨∅, fun _p h _q ↦ (Finset.no
 
 variable {α β}
 
-/-- For each `a`, we can find a `b` in the codomain, such that `a`'s relation to
+/--
+For each `a`, we can find a `b` in the codomain, such that `a`'s relation to
 the domain of `f` is `b`'s relation to the image of `f`.
 
 Thus, if `a` is not already in `f`, then we can extend `f` by sending `a` to `b`.

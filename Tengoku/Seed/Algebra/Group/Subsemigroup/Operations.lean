@@ -3,7 +3,7 @@ Copyright (c) 2022 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Kenny Lau, Johan Commelin, Mario Carneiro, Kevin Buzzard,
 Amelia Livingston, Yury Kudryashov, Yakov Pechersky, Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -74,7 +74,6 @@ variable {M N P σ : Type*}
 /-!
 ### Conversion to/from `Additive`/`Multiplicative`
 -/
-
 
 section
 
@@ -160,7 +159,6 @@ open Set
 /-!
 ### `comap` and `map`
 -/
-
 
 variable [Mul M] [Mul N] [Mul P] (S : Subsemigroup M)
 
@@ -539,7 +537,8 @@ open Subsemigroup
 
 variable [Mul M] [Mul N] [Mul P] (S : Subsemigroup M)
 
-/-- The range of a semigroup homomorphism is a subsemigroup. See Note [range copy pattern]. -/
+/-- The range of a semigroup homomorphism is a subsemigroup.
+See {library_note}`range copy pattern`. -/
 @[to_additive /-- The range of an `AddHom` is an `AddSubsemigroup`. -/]
 def srange (f : M →ₙ* N) : Subsemigroup N :=
   ((⊤ : Subsemigroup M).map f).copy (Set.range f) Set.image_univ.symm
@@ -548,8 +547,12 @@ def srange (f : M →ₙ* N) : Subsemigroup N :=
 theorem coe_srange (f : M →ₙ* N) : (f.srange : Set N) = Set.range f :=
   rfl
 
-@[to_additive (attr := simp)]
+@[to_additive]
 theorem mem_srange {f : M →ₙ* N} {y : N} : y ∈ f.srange ↔ ∃ x, f x = y :=
+  Iff.rfl
+
+@[to_additive (attr := simp)]
+theorem mem_srange' {f : M →ₙ* N} {y : N} : y ∈ f.srange ↔ y ∈ Set.range ⇑f :=
   Iff.rfl
 
 @[to_additive]
@@ -673,11 +676,11 @@ variable [Mul M] [Mul N] [Mul P] (S : Subsemigroup M)
 
 @[to_additive (attr := simp)]
 theorem srange_fst [Nonempty N] : (fst M N).srange = ⊤ :=
-  (fst M N).srange_eq_top_of_surjective <| Prod.fst_surjective
+  (fst M N).srange_eq_top_of_surjective Prod.fst_surjective
 
 @[to_additive (attr := simp)]
 theorem srange_snd [Nonempty M] : (snd M N).srange = ⊤ :=
-  (snd M N).srange_eq_top_of_surjective <| Prod.snd_surjective
+  (snd M N).srange_eq_top_of_surjective Prod.snd_surjective
 
 @[to_additive prod_eq_top_iff]
 theorem prod_eq_top_iff [Nonempty M] [Nonempty N] {s : Subsemigroup M} {t : Subsemigroup N} :
@@ -687,11 +690,11 @@ theorem prod_eq_top_iff [Nonempty M] [Nonempty N] {s : Subsemigroup M} {t : Subs
 /-- The semigroup hom associated to an inclusion of subsemigroups. -/
 @[to_additive /-- The `AddSemigroup` hom associated to an inclusion of subsemigroups. -/]
 def inclusion {S T : Subsemigroup M} (h : S ≤ T) : S →ₙ* T :=
-  (MulMemClass.subtype S).codRestrict _ fun x => h x.2
+  (MulMemClass.subtype S).codRestrict _ fun x => h x.property
 
 @[to_additive (attr := simp)]
 theorem range_subtype (s : Subsemigroup M) : (MulMemClass.subtype s).srange = s :=
-  SetLike.coe_injective <| (coe_srange _).trans <| Subtype.range_coe
+  SetLike.coe_injective <| (coe_srange _).trans Subtype.range_coe
 
 @[to_additive]
 theorem eq_top_iff' : S = ⊤ ↔ ∀ x : M, x ∈ S :=
@@ -709,13 +712,15 @@ semigroup are equal. -/
       /-- Makes the identity additive isomorphism from a proof two
       subsemigroups of an additive semigroup are equal. -/]
 def subsemigroupCongr (h : S = T) : S ≃* T :=
-  { Equiv.setCongr <| congr_arg _ h with map_mul' := fun _ _ => rfl }
+  { Set.equivOfEq <| congr_arg _ h with map_mul' := fun _ _ => rfl }
 
 -- this name is primed so that the version to `f.range` instead of `f.srange` can be unprimed.
-/-- A semigroup homomorphism `f : M →ₙ* N` with a left-inverse `g : N → M` defines a multiplicative
+/--
+A semigroup homomorphism `f : M →ₙ* N` with a left-inverse `g : N → M` defines a multiplicative
 equivalence between `M` and `f.srange`.
 
-This is a bidirectional version of `MulHom.srangeRestrict`. -/
+This is a bidirectional version of `MulHom.srangeRestrict`.
+-/
 @[to_additive (attr := simps +simpRhs)
       /-- An additive semigroup homomorphism `f : M →+ N` with a left-inverse
       `g : N → M` defines an additive equivalence between `M` and `f.srange`.

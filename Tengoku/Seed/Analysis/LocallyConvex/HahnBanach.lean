@@ -2,14 +2,15 @@
 Copyright (c) 2026 Yongxi Lin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yongxi Lin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Convex.Cone.Extension
-public import Tengoku.Seed.Analysis.LocallyConvex.WeakDual
 public import Tengoku.Seed.Analysis.Normed.Module.RCLike.Extend
 public import Tengoku.Seed.Topology.Algebra.Module.FiniteDimension
+
+import Tengoku.Seed.Analysis.Convex.Cone.Extension
+import Tengoku.Seed.Analysis.LocallyConvex.WeakDual
 
 /-!
 # Hahn-Banach theorem for polynormable spaces
@@ -20,12 +21,12 @@ it to the entire space. Note that we cannot use `LocallyConvexSpace` because an
 `IsRCLikeNormedField` has no order structure.
 
 We prove
+
 * `Module.Dual.exists_continuous_extension_of_le_seminorm`: Hahn-Banach theorem for linear
   functionals dominated by a continuous seminorm on polynormable spaces over a field satisfying
   `IsRCLikeNormedField`.
 * `StrongDual.exists_extension`: Hahn-Banach theorem for continuous linear functionals on
   polynormable spaces over fields satisfying `IsRCLikeNormedField`.
-
 -/
 
 public section

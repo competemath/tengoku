@@ -2,7 +2,7 @@
 Copyright (c) 2025 Monica Omar. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Monica Omar
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -38,22 +38,18 @@ open TensorProduct LinearMap LinearIsometryEquiv Coalgebra
 
 open EuclideanSpace in
 /-- The comultiplication on `n → 𝕜` corresponds to the Euclidean space adjoint of the
-multiplication map.
-@isnad1 id=eq.0h2v.s16.2f0c54a3ff44 from=seed src=0 shape=78756914 vocab=765ae105
--/
+multiplication map. -/
 theorem Pi.comul_eq_adjoint {n : Type*} [Fintype n] [DecidableEq n] :
     comul = map (equiv n 𝕜).toLinearMap (equiv n 𝕜).toLinearMap ∘ₗ
       ((equiv n 𝕜).symm.toLinearMap ∘ₗ mul' 𝕜 (n → 𝕜) ∘ₗ
         map (equiv n 𝕜).toLinearMap (equiv n 𝕜).toLinearMap).adjoint ∘ₗ
       (equiv n 𝕜).symm.toLinearMap := by
   ext
-  simp only [comp_apply, ← toLinearMap_congr, LinearEquiv.coe_coe, ← LinearEquiv.symm_apply_eq]
-  simp [TensorProduct.ext_iff_inner_left, adjoint_inner_right, inner_eq_star_dotProduct]
+  simp [comp_apply, ← toLinearMap_congr, ← LinearEquiv.symm_apply_eq,
+    TensorProduct.ext_iff_inner_left, adjoint_inner_right, inner_eq_star_dotProduct]
 
 open EuclideanSpace in
-/-- The counit on `n → 𝕜` corresponds to the Euclidean space adjoint of the algebra linear map.
-@isnad1 id=eq.0h2v.s13.1e5206cda465 from=seed src=0 shape=2bbc8af7 vocab=1e0da8cf
--/
+/-- The counit on `n → 𝕜` corresponds to the Euclidean space adjoint of the algebra linear map. -/
 theorem Pi.counit_eq_adjoint {n : Type*} [Fintype n] [DecidableEq n] :
     counit = ((equiv n 𝕜).symm.toLinearMap ∘ₗ Algebra.linearMap 𝕜 (n → 𝕜)).adjoint ∘ₗ
       (equiv n 𝕜).symm.toLinearMap := by
@@ -73,7 +69,7 @@ and the counit is given by the adjoint of the algebra map.
 This is implemented by providing a linear equivalence between the inner product
 space and an algebra.
 
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 noncomputable abbrev coalgebraOfAlgebra (e : E ≃ₗ[𝕜] A) : Coalgebra 𝕜 E where
   comul := adjoint (e.symm.toLinearMap ∘ₗ mul' 𝕜 A ∘ₗ map e.toLinearMap e.toLinearMap)
   counit := innerₛₗ 𝕜 (e.symm 1)
@@ -100,14 +96,11 @@ variable [Coalgebra 𝕜 E]
 /-- The multiplication on a finite-dimensional inner product space with a coalgebra structure
 given by `x * y = (adjoint comul) (x ⊗ₜ y)`.
 
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 noncomputable abbrev mulOfCoalgebra :
     Mul E where mul x y := adjoint (comul (R := 𝕜) (A := E)) (x ⊗ₜ y)
 
 attribute [local instance] InnerProductSpace.mulOfCoalgebra in
-/--
-@isnad1 id=eq.0h4v.s13.246eaaf5d506 from=seed src=0 shape=c86a7923 vocab=ec2e9747
--/
 lemma AlgebraOfCoalgebra.mul_def (x y : E) :
     x * y = adjoint (comul (R := 𝕜) (A := E)) (x ⊗ₜ y) := rfl
 
@@ -118,7 +111,7 @@ attribute [local instance] InnerProductSpace.mulOfCoalgebra in
 where multiplication is given by `x * y = (adjoint comul) (x ⊗ₜ y)` and
 `1 = (adjoint counit) (1 : 𝕜)`.
 
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 noncomputable abbrev ringOfCoalgebra :
     Ring E where
   left_distrib x y z := by simp [tmul_add]
@@ -129,7 +122,7 @@ noncomputable abbrev ringOfCoalgebra :
     simp_rw [AlgebraOfCoalgebra.mul_def, ← rTensor_tmul, ← comp_apply, ← adjoint_rTensor,
       ← adjoint_comp, ← coassoc_symm, adjoint_comp, adjoint_lTensor, comp_apply,
       ← toLinearEquiv_assocIsometry, ← toLinearEquiv_symm, adjoint_toLinearMap_eq_symm]
-    simp only [symm_symm, toLinearEquiv_assocIsometry, LinearEquiv.coe_coe, assoc_tmul,
+    simp only [symm_symm, toLinearEquiv_assocIsometry, LinearEquiv.coe_toLinearMap, assoc_tmul,
       lTensor_tmul]
   one := adjoint (counit (R := 𝕜) (A := E)) 1
   one_mul x := by
@@ -151,7 +144,7 @@ attribute [local instance] InnerProductSpace.ringOfCoalgebra in
 structure, where `x * y = (adjoint comul) (x ⊗ₜ y)`, `1 = (adjoint counit) 1` and
 `algebraMap = adjoint counit`.
 
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 noncomputable abbrev algebraOfCoalgebra : Algebra 𝕜 E where
   algebraMap :=
     { toFun := adjoint (Coalgebra.counit (R := 𝕜) (A := E))
@@ -162,7 +155,7 @@ noncomputable abbrev algebraOfCoalgebra : Algebra 𝕜 E where
           adjoint_comp, ← toLinearMap_symm_lid, ← toLinearEquiv_lidIsometry, ← toLinearEquiv_symm,
           adjoint_toLinearMap_eq_symm]
         simp only [LinearIsometryEquiv.symm_symm, toLinearEquiv_lidIsometry, adjoint_lTensor,
-          coe_comp, LinearEquiv.coe_coe, Function.comp_apply, lTensor_tmul, lid_tmul]
+          coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply, lTensor_tmul, lid_tmul]
         rw [← smul_eq_mul, ← _root_.map_smul]
       map_zero' := map_zero _
       map_add' := map_add _ }

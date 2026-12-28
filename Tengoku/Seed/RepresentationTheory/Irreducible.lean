@@ -2,19 +2,17 @@
 Copyright (c) 2025 Stepan Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stepan Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RepresentationTheory.Subrepresentation
-public import Tengoku.Seed.RepresentationTheory.Intertwining
 public import Tengoku.Seed.RepresentationTheory.AlgebraRepresentation.Basic
+public import Tengoku.Seed.RepresentationTheory.Intertwining
 
 /-!
 # Irreducible representations
 
 This file defines irreducible monoid representations.
-
 -/
 
 public section
@@ -42,15 +40,17 @@ theorem isSimpleModule_iff_irreducible_ofModule (M : Type*) [AddCommGroup M] [Mo
   rw [isSimpleModule_iff]
   exact OrderIso.isSimpleOrder_iff Subrepresentation.submoduleSubrepresentationOrderIso
 
-@[deprecated (since := "2026-02-09")]
-alias is_simple_module_iff_irreducible_ofModule := isSimpleModule_iff_irreducible_ofModule
-
 namespace IsIrreducible
 
-variable {ρ σ} (f : IntertwiningMap ρ σ) [IsIrreducible ρ]
+variable (f : IntertwiningMap ρ σ) [IsIrreducible ρ]
 
 instance : IsSimpleModule k[G] ρ.asModule :=
   (irreducible_iff_isSimpleModule_asModule ρ).mp inferInstance
+
+instance [Finite G] : FiniteDimensional k ρ.asModule :=
+  Module.Finite.trans k[G] ρ.asModule
+
+variable {ρ σ}
 
 open Function IntertwiningMap
 
@@ -69,6 +69,7 @@ theorem bijective_or_eq_zero [IsIrreducible σ] : Bijective f ∨ f = 0 := by
 instance [IsIrreducible σ] [IsEmpty (Equiv ρ σ)] : Subsingleton (IntertwiningMap ρ σ) :=
   ⟨fun f g ↦ sub_eq_zero.mp <| (bijective_or_eq_zero _).resolve_left
     fun h ↦ isEmpty_iff.mp inferInstance <| (f - g).ofBijective h⟩
+
 variable [FiniteDimensional k V] [IsAlgClosed k]
 
 variable (f : IntertwiningMap ρ ρ) in
@@ -87,8 +88,8 @@ variable (ρ) in
 open scoped IsMulCommutative in
 include ρ in
 variable (ρ) in
-theorem finrank_eq_one_of_isMulCommutative [IsMulCommutative G] : Module.finrank k V = 1 := by
-  exact IsSimpleModule.finrank_eq_one_of_isMulCommutative k[G] ρ.asModule k
+theorem finrank_eq_one_of_isMulCommutative [IsMulCommutative G] : Module.finrank k V = 1 :=
+  IsSimpleModule.finrank_eq_one_of_isMulCommutative k[G] ρ.asModule k
 
 end IsIrreducible
 

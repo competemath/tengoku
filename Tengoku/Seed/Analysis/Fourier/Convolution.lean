@@ -2,7 +2,7 @@
 Copyright (c) 2025 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,10 +14,12 @@ public import Tengoku.Seed.Analysis.Distribution.SchwartzSpace.Fourier
 In this file we calculate the Fourier transform of a convolution.
 
 ## Main definitions
+
 * `SchwartzMap.convolution`: The convolution on Schwartz functions is defined via the Fourier
   transform.
 
 ## Main statements
+
 * `Real.fourier_bilin_convolution_eq`: The Fourier transform of a convolution is the bilinear map
   applied to the Fourier transform of the functions.
 * `Real.fourier_smul_convolution_eq`: Variant for scalar multiplication.
@@ -26,7 +28,6 @@ In this file we calculate the Fourier transform of a convolution.
   the pairing of the Fourier transformed Schwartz functions.
 * `SchwartzMap.convolution_apply`: The Schwartz function convolution coincides with the convolution
   for functions.
-
 -/
 
 @[expose] public section
@@ -35,16 +36,16 @@ variable {𝕜 R E F F₁ F₂ F₃ : Type*}
 
 namespace Real
 
-open MeasureTheory Convolution
+open MeasureTheory
+
+open scoped Convolution
 
 variable [NontriviallyNormedField 𝕜] [NormedAddCommGroup E]
   [NormedAddCommGroup F₁] [NormedAddCommGroup F₂] [NormedAddCommGroup F₃]
   [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   [NormedSpace 𝕜 F₁] [NormedSpace 𝕜 F₂] [NormedSpace 𝕜 F₃]
 
-/-- The norm of the integrand of the convolution is integrable if the functions are integrable.
-@isnad1 id=integrab.2h8v.s10.bc267128dff1 from=seed src=0 shape=32fd3885 vocab=8d30edb4
--/
+/-- The norm of the integrand of the convolution is integrable if the functions are integrable. -/
 theorem integrable_prod_sub (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) {f₁ : E → F₁} {f₂ : E → F₂}
     (hf₁ : Integrable f₁) (hf₂ : Integrable f₂) :
     Integrable (fun (p : E × E) ↦ ‖B‖ * (‖f₁ (p.1 - p.2)‖ * ‖f₂ p.2‖)) (volume.prod volume) := by
@@ -54,9 +55,7 @@ open FourierTransform
 
 variable [NormedSpace ℂ F₃]
 
-/-- Calculate the Fourier transform of the convolution as a symmetric integral.
-@isnad1 id=eq.2h9v.s10.440b23851c6c from=seed src=0 shape=eff87c18 vocab=da6b46c7
--/
+/-- Calculate the Fourier transform of the convolution as a symmetric integral. -/
 theorem fourier_bilin_convolution_eq_integral (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) {f₁ : E → F₁} {f₂ : E → F₂}
     (hf₁ : Integrable f₁) (hf₂ : Integrable f₂) (ξ : E) :
     𝓕 (f₁ ⋆[B] f₂) ξ = ∫ y, ∫ x, 𝐞 (-inner ℝ (y + x) ξ) • B (f₁ x) (f₂ y) := calc
@@ -88,9 +87,7 @@ variable [CompleteSpace F₁] [CompleteSpace F₂] [CompleteSpace F₃]
 open ContinuousLinearMap
 
 /-- The Fourier transform of the convolution is given by the bilinear map applied to the Fourier
-transform of the individual functions.
-@isnad1 id=eq.2h8v.s10.57902d10fd67 from=seed src=0 shape=e1aecb8e vocab=752fe7e7
--/
+transform of the individual functions. -/
 theorem fourier_bilin_convolution_eq (B : F₁ →L[ℂ] F₂ →L[ℂ] F₃) {f₁ : E → F₁} {f₂ : E → F₂}
     (hf₁ : Integrable f₁) (hf₂ : Integrable f₂) (ξ : E) :
     𝓕 (f₁ ⋆[B] f₂) ξ = B (𝓕 f₁ ξ) (𝓕 f₂ ξ) := calc
@@ -107,11 +104,11 @@ theorem fourier_bilin_convolution_eq (B : F₁ →L[ℂ] F₂ →L[ℂ] F₃) {f
   _ = B (∫ x, 𝐞 (-inner ℝ x ξ) • f₁ x) (∫ y, 𝐞 (-inner ℝ y ξ) • f₂ y) := by
     rw [← integral_comp_comm _ (by simpa using hf₂), ← integral_comp_comm _ (by simpa using hf₁)]
 
-/-- The Fourier transform of the convolution is given by the multiplication of the Fourier transform
+/--
+The Fourier transform of the convolution is given by the multiplication of the Fourier transform
 of the individual functions.
 
 Version for scalar multiplication.
-@isnad1 id=eq.2h5v.s8.5daf100d3618 from=seed src=0 shape=7e80f123 vocab=035e3d84
 -/
 theorem fourier_smul_convolution_eq {f₁ : E → ℂ} {f₂ : E → F₁}
     (hf₁ : Integrable f₁) (hf₂ : Integrable f₂) (ξ : E) :
@@ -121,11 +118,11 @@ theorem fourier_smul_convolution_eq {f₁ : E → ℂ} {f₂ : E → F₁}
 variable [NormedRing R] [NormedSpace ℂ R] [IsScalarTower ℂ R R] [SMulCommClass ℂ R R]
   [CompleteSpace R]
 
-/-- The Fourier transform of the convolution is given by the multiplication of the Fourier transform
+/--
+The Fourier transform of the convolution is given by the multiplication of the Fourier transform
 of the individual functions.
 
 Version for multiplication.
-@isnad1 id=eq.2h5v.s9.1a583dd9c203 from=seed src=0 shape=99a0fa3a vocab=2d26f4b6
 -/
 theorem fourier_mul_convolution_eq {f₁ : E → R} {f₂ : E → R}
     (hf₁ : Integrable f₁) (hf₂ : Integrable f₂) (ξ : E) :
@@ -143,29 +140,30 @@ variable [RCLike 𝕜]
   [NormedAddCommGroup F₂] [NormedSpace ℂ F₂] [NormedSpace 𝕜 F₂] [SMulCommClass ℂ 𝕜 F₂]
   [NormedAddCommGroup F₃] [NormedSpace ℂ F₃] [NormedSpace 𝕜 F₃] [SMulCommClass ℂ 𝕜 F₃]
 
-open FourierTransform Convolution
+open FourierTransform
 
-/-- The bilinear convolution of Schwartz functions.
+open scoped Convolution
 
-The continuity in the left argument is provided in `SchwartzMap.convolution_continuous_left`. -/
+/--
+The bilinear convolution of Schwartz functions.
+
+The continuity in the left argument is provided in `SchwartzMap.convolution_continuous_left`.
+-/
 noncomputable
 def convolution (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) : 𝓢(E, F₁) →ₗ[𝕜] 𝓢(E, F₂) →L[𝕜] 𝓢(E, F₃) where
   toFun f := fourierInvCLM 𝕜 𝓢(E, F₃) ∘L pairing B (𝓕 f) ∘L fourierCLM 𝕜 𝓢(E, F₂)
   map_add' := by simp [FourierTransform.fourier_add]
   map_smul' := by simp [FourierTransform.fourier_smul]
 
-/--
-@isnad1 id=eq.0h8v.s12.9c372b3ee53c from=seed src=0 shape=747ae059 vocab=b9029102
--/
 @[simp]
 theorem convolution_flip (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) (f : 𝓢(E, F₁)) (g : 𝓢(E, F₂)) :
     convolution B.flip g f = convolution B f g := rfl
 
-/-- The convolution is continuous in the left argument.
+/--
+The convolution is continuous in the left argument.
 
 Note that since `𝓢(E, F)` is not a normed space, uncurried and curried continuity do not
 coincide.
-@isnad1 id=continuo.0h7v.s11.a9c842320167 from=seed src=0 shape=cacce5a7 vocab=121b8bc2
 -/
 @[fun_prop]
 theorem convolution_continuous_left (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) (g : 𝓢(E, F₂)) :
@@ -173,9 +171,6 @@ theorem convolution_continuous_left (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) (
 
 variable [CompleteSpace F₃]
 
-/--
-@isnad1 id=eq.0h8v.s12.aa0067188825 from=seed src=0 shape=267abe95 vocab=339e8a00
--/
 theorem fourier_convolution (B : F₁ →L[𝕜] F₂ →L[𝕜] F₃) (f : 𝓢(E, F₁)) (g : 𝓢(E, F₂)) :
     𝓕 (convolution B f g) = pairing B (𝓕 f) (𝓕 g) := by simp [convolution]
 
@@ -183,17 +178,12 @@ variable [CompleteSpace F₁] [CompleteSpace F₂]
 
 open MeasureTheory
 
-/--
-@isnad1 id=eq.0h8v.s11.603c90825b79 from=seed src=0 shape=1d4b9f6a vocab=b9f9ab10
--/
 theorem fourier_convolution_apply (B : F₁ →L[ℂ] F₂ →L[ℂ] F₃) (f : 𝓢(E, F₁)) (g : 𝓢(E, F₂)) (x : E) :
     𝓕 (convolution B f g) x = 𝓕 (f ⋆[B] g) x := by
   simp [fourier_convolution, fourier_coe,
     Real.fourier_bilin_convolution_eq B f.integrable g.integrable]
 
-/-- The convolution on Schwartz functions is equal to the convolution on functions.
-@isnad1 id=eq.0h8v.s11.c4deb097a16b from=seed src=0 shape=9124f2ce vocab=9fc401ba
--/
+/-- The convolution on Schwartz functions is equal to the convolution on functions. -/
 theorem convolution_apply (B : F₁ →L[ℂ] F₂ →L[ℂ] F₃) (f : 𝓢(E, F₁)) (g : 𝓢(E, F₂)) (x : E) :
     convolution B f g x = (f ⋆[B] g) x := calc
   _ = 𝓕⁻ (𝓕 (convolution B f g)) x := by simp
@@ -210,6 +200,5 @@ theorem convolution_apply (B : F₁ →L[ℂ] F₂ →L[ℂ] F₃) (f : 𝓢(E, 
     · have : Integrable (fun ξ ↦ B (𝓕 f ξ) (𝓕 g ξ)) volume := (pairing B (𝓕 f) (𝓕 g)).integrable
       convert! this
       rw [← fourier_convolution_apply B f g, fourier_convolution, pairing_apply_apply]
-
 
 end SchwartzMap

@@ -2,7 +2,7 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -65,10 +65,10 @@ with morphisms `A ⟶ X` in `C` which we may consider as being
 these morphisms and sometimes introducing an auxiliary epimorphism `A' ⟶ A`.
 
 ## References
+
 * George Bergman, A note on abelian categories – translating element-chasing proofs,
   and exact embedding in abelian groups (1974)
   http://math.berkeley.edu/~gbergman/papers/unpub/elem-chase.pdf
-
 -/
 
 public section
@@ -124,7 +124,6 @@ lemma ShortComplex.eq_liftCycles_homologyπ_up_to_refinements {A : C} (γ : A �
   congr 1
   rw [← cancel_mono S.iCycles, liftCycles_i]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma Limits.CokernelCofork.IsColimit.comp_π_eq_zero_iff_up_to_refinements {f : X ⟶ Y}
     {c : CokernelCofork f} (hc : IsColimit c) {A : C} (y : A ⟶ Y) :
     y ≫ c.π = 0 ↔ ∃ (A' : C) (π : A' ⟶ A) (_ : Epi π) (x : A' ⟶ X), π ≫ y = x ≫ f := by

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,7 @@ In this file we define a typeclass
 saying that `F` is a type of bundled morphisms (in the sense of `DFunLike`)
 with a topology on `F` such that evaluation at a point is continuous in `f : F`.
 
-## Implementation Notes
+## Implementation notes
 
 For now, we define the typeclass for non-dependent bundled functions only.
 Whenever we add a type of bundled dependent functions with a topology having this property,

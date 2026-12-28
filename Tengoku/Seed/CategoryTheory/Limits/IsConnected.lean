@@ -2,14 +2,13 @@
 Copyright (c) 2024 Paul Reichert. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Paul Reichert
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Colimits
-public import Tengoku.Seed.CategoryTheory.IsConnected
 public import Tengoku.Seed.CategoryTheory.Limits.Final
-public import Tengoku.Seed.CategoryTheory.HomCongr
+
+import Tengoku.Seed.CategoryTheory.HomCongr
 
 /-!
 # Colimits of connected index categories
@@ -69,7 +68,7 @@ noncomputable def isColimitPUnitCocone [IsConnected C] : IsColimit (pUnitCocone.
     refine constant_of_preserves_morphisms (α := s.pt)
       (fun (k : C) ↦ s.ι.app k PUnit.unit) ?_ Classical.ofNonempty j
     intro X Y f
-    exact ConcreteCategory.congr_hom (s.ι.naturality f).symm PUnit.unit
+    congrm $((s.ι.naturality f).symm) .unit
   uniq s m h := by
     ext ⟨⟩
     simp [← h Classical.ofNonempty]

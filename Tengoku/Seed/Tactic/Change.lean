@@ -2,15 +2,15 @@
 Copyright (c) 2023 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public meta import Lean.Elab.Tactic.ElabTerm
 public meta import Lean.Meta.Tactic.TryThis
-/-!
+public import Tengoku.Seed.Init
 
+/-!
 # Tactic `change? term`
 
 This tactic is used to suggest a replacement of the goal by a definitionally equal term.
@@ -23,13 +23,15 @@ This is helpful after tactics like `dsimp`, which can then be deleted.
 
 public meta section
 
+namespace Mathlib.Tactic
+
 /-- `change? term` unifies `term` with the current goal, then suggests explicit `change` syntax
 that uses the resulting unified term.
 
 If `term` is not present, `change?` suggests the current goal itself. This is useful after tactics
 which transform the goal while maintaining definitional equality, such as `dsimp`; those preceding
 tactic calls can then be deleted.
-```lean
+```code lean
 example : (fun x : Nat => x) 0 = 1 := by
   change? 0 = _  -- `Try this: change 0 = 1`
 ```
@@ -51,3 +53,5 @@ elab_rules : tactic
       instantiateMVars ex
   let dstx ← delabToRefinableSyntax expr
   addSuggestion tk (← `(tactic| change $dstx)) (origSpan? := stx)
+
+end Mathlib.Tactic

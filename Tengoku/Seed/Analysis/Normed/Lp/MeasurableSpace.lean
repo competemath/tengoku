@@ -2,7 +2,7 @@
 Copyright (c) 2025 Etienne Marion. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -41,7 +41,7 @@ variable (Y : Type*) [MeasurableSpace Y] [TopologicalSpace X] [TopologicalSpace 
 instance borelSpace : BorelSpace (WithLp p (X × Y)) where
   measurable_eq := by
     rw [instProdTopologicalSpace, borel_comap, measurableSpace,
-      BorelSpace.measurable_eq (α := X × Y)]
+      BorelSpace.measurable_eq (X := X × Y)]
 
 end WithLp
 
@@ -53,7 +53,7 @@ variable {ι : Type*} {X : ι → Type*} [Countable ι] [∀ i, MeasurableSpace 
 instance borelSpace : BorelSpace (PiLp p X) where
   measurable_eq := by
     rw [topologicalSpace, borel_comap, WithLp.measurableSpace,
-      BorelSpace.measurable_eq (α := Π i, X i)]
+      BorelSpace.measurable_eq (X := Π i, X i)]
 
 end PiLp
 

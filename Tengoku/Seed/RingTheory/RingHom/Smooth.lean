@@ -2,18 +2,18 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.RingHom.FinitePresentation
 public import Tengoku.Seed.RingTheory.Smooth.Locus
+
+import Tengoku.Seed.RingTheory.RingHom.FinitePresentation
 
 /-!
 # Smooth ring homomorphisms
 
 In this file we define smooth ring homomorphisms and show their meta properties.
-
 -/
 
 @[expose] public section
@@ -139,7 +139,7 @@ lemma ofLocalizationSpanTarget : OfLocalizationSpanTarget Smooth := by
     ← PrimeSpectrum.iSup_basicOpen_eq_top_iff'.mpr hs]
   simp only [TopologicalSpace.Opens.coe_iSup, Set.iUnion_subset_iff,
     Algebra.basicOpen_subset_smoothLocus_iff, ← formallySmooth_algebraMap]
-  exact fun r hr ↦ (hf ⟨r, hr⟩).1
+  exact fun r hr ↦ (hf ⟨r, hr⟩).formallySmooth
 
 /-- Smoothness is a local property of ring homomorphisms. -/
 lemma propertyIsLocal : PropertyIsLocal Smooth where

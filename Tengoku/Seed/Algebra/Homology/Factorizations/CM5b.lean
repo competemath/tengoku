@@ -2,13 +2,13 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.Embedding.CochainComplex
-public import Tengoku.Seed.Algebra.Homology.HomotopyCategory.MappingCone
 public import Tengoku.Seed.Algebra.Homology.Factorizations.Basic
+public import Tengoku.Seed.Algebra.Homology.HomotopyCategory.MappingCone
 
 /-!
 # Factorization lemma
@@ -19,7 +19,6 @@ can be factored as `i ≫ p` where `i : K ⟶ L'` is a monomorphism (with
 `L'` bounded below) and `p : L' ⟶ L` a quasi-isomorphism that is an epimorphism
 with a degreewise injective kernel. (This is part of the factorization axiom CM5
 for a model category structure on bounded below cochain complexes (TODO @joelriou).)
-
 -/
 
 @[expose] public section
@@ -37,12 +36,11 @@ variable (K L) in
 /-- Given a cochain complex `K`, this is a cochain complex `I K` with
 zero differentials which in degree `n` consists of the injective
 object `Injective.under (K.X n)`. -/
-@[simps]
+@[simps, implicit_reducible]
 noncomputable def I : CochainComplex C ℤ where
   X n := Injective.under (K.X n)
   d _ _ := 0
 
-set_option backward.defeqAttrib.useBackward true in
 instance (n : ℤ) : Injective ((I K).X n) := by
   dsimp
   infer_instance
@@ -65,7 +63,6 @@ variable (K L) in
 /-- The second projection `mappingCone (𝟙 (I K)) ⊞ L ⟶ L`. -/
 noncomputable abbrev p : mappingCone (𝟙 (I K)) ⊞ L ⟶ L := biprod.snd
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A lift of a morphism `f : K ⟶ L` between bounded below cochain complexes
 as a monomorphism `K ⟶ mappingCone (𝟙 (I K)) ⊞ L`. -/
 noncomputable def i : K ⟶ mappingCone (𝟙 (I K)) ⊞ L :=
@@ -76,24 +73,16 @@ noncomputable def i : K ⟶ mappingCone (𝟙 (I K)) ⊞ L :=
         simp [HomComplex.δ_v 1 2 (by lia) _ p q hpq (p + 1) (p + 1) (by lia) rfl]))
     (HomComplex.Cochain.ofHoms (fun n => Injective.ι _)) (by cat_disch)) f
 
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h5v.s11.8931e36e3b05 from=seed src=0 shape=a91d9c41 vocab=eb2e8bb2
--/
 @[reassoc]
 lemma i_f_comp (n : ℤ) : (i f).f n ≫
     (biprod.fst : mappingCone (𝟙 (I K)) ⊞ L ⟶ _).f n ≫
       (mappingCone.snd (𝟙 (I K))).v n n (add_zero n) = Injective.ι (K.X n) := by
   simp [i]
 
-set_option backward.isDefEq.respectTransparency false in
 instance (n : ℤ) : Mono ((i f).f n) := mono_of_mono_fac (i_f_comp f n)
 
 instance : Mono (i f) := HomologicalComplex.mono_of_mono_f (i f) inferInstance
 
-/--
-@isnad1 id=eq.0h4v.s9.8a747603798b from=seed src=0 shape=0eda8407 vocab=50b22250
--/
 @[reassoc (attr := simp)]
 lemma fac : i f ≫ p K L = f := by simp [i]
 
@@ -102,9 +91,6 @@ instance (n : ℤ) : Injective ((mappingCone (𝟙 (I K))).X n) :=
     inferInstance
 
 variable (K L) in
-/--
-@isnad1 id=degreewi.0h3v.s8.f5648ed42c8b from=seed src=0 shape=3b6825e3 vocab=02e3afa5
--/
 lemma degreewiseEpiWithInjectiveKernel_p :
     degreewiseEpiWithInjectiveKernel (p K L) := by
   intro n
@@ -134,9 +120,6 @@ instance : QuasiIso (p K L) := (homotopyEquiv K L).quasiIso_hom
 
 end cm5b
 
-/--
-@isnad1 id=ex.0h5v.s10.78b3984e463a from=seed src=0 shape=a3e77440 vocab=f4509caf
--/
 lemma cm5b (n : ℤ) [K.IsStrictlyGE (n + 1)] [L.IsStrictlyGE n] :
     ∃ (L' : CochainComplex C ℤ) (_hL' : L'.IsStrictlyGE n)
       (i : K ⟶ L') (p : L' ⟶ L) (_hi : Mono i)

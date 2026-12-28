@@ -2,33 +2,31 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Charpoly.BaseChange
 public import Tengoku.Seed.LinearAlgebra.Eigenspace.Zero
 public import Tengoku.Seed.RingTheory.AdjoinRoot
-public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Ideal
 public import Tengoku.Seed.RingTheory.Spectrum.Prime.Topology
-public import Tengoku.Seed.RingTheory.TensorProduct.MvPolynomial
+
+import Tengoku.Seed.LinearAlgebra.Charpoly.BaseChange
 
 /-!
-
 # Prime spectrum of (multivariate) polynomials
 
 Also see `AlgebraicGeometry/AffineSpace` for the affine space over arbitrary schemes.
 
 ## Main results
-- `isNilpotent_tensor_residueField_iff`:
+
+* `isNilpotent_tensor_residueField_iff`:
   If `A` is a finite free `R`-algebra, then `f : A` is nilpotent on `κ(𝔭) ⊗ A` for some
   prime `𝔭 ◃ R` if and only if every non-leading coefficient of `charpoly(f)` is in `𝔭`.
-- `Polynomial.exists_image_comap_of_monic`:
+* `Polynomial.exists_image_comap_of_monic`:
   If `g : R[X]` is monic, the image of `Z(g) ∩ D(f) : Spec R[X]` in `Spec R` is compact open.
-- `Polynomial.isOpenMap_comap_C`: The structure map `Spec R[X] → Spec R` is an open map.
-- `MvPolynomial.isOpenMap_comap_C`:
+* `Polynomial.isOpenMap_comap_C`: The structure map `Spec R[X] → Spec R` is an open map.
+* `MvPolynomial.isOpenMap_comap_C`:
   The structure map `Spec (MvPolynomial σ R) → Spec R` is an open map.
-
 -/
 
 public section
@@ -105,7 +103,7 @@ lemma mem_image_comap_zeroLocus_sdiff (f : A) (s : Set A) (x) :
       ← Algebra.TensorProduct.includeRight.comp_algebraMap, comap_comp_apply,
       Subsingleton.elim (α := PrimeSpectrum x.asIdeal.ResidueField) (comap _ _) ⊥]
     ext a
-    exact congr(a ∈ $(Ideal.ker_algebraMap_residueField _))
+    congrm a ∈ $(Ideal.ker_algebraMap_residueField _)
 
 /-- Let `A` be an `R`-algebra.
 `𝔭 : Spec R` is in the image of `D(f) ⊆ Spec S`
@@ -147,7 +145,7 @@ lemma mem_image_comap_C_basicOpen (f : R[X]) (x : PrimeSpectrum R) :
       (Algebra.TensorProduct.comm R _ _).trans (polyEquivTensor R x.asIdeal.ResidueField).symm
     rw [← IsNilpotent.map_iff e.injective, isNilpotent_iff_eq_zero]
     simp [e]
-  · simp [Polynomial.ext_iff]
+  · simp [AddMonoidAlgebra.ext_iff, Finsupp.ext_iff]
 
 lemma image_comap_C_basicOpen (f : R[X]) :
     comap C '' basicOpen f = (zeroLocus (Set.range f.coeff))ᶜ := by
@@ -209,7 +207,7 @@ lemma mem_image_comap_C_basicOpen (f : MvPolynomial σ R) (x : PrimeSpectrum R) 
     congr!
     ext
     · simp [scalarRTensorAlgEquiv, e, Algebra.smul_def]
-    · simp [e, scalarRTensorAlgEquiv, coeff, map, X, monomial]
+    · simp [e, scalarRTensorAlgEquiv, map, X, monomial]
   · simp [MvPolynomial.ext_iff, coeff_map]
 
 lemma image_comap_C_basicOpen (f : MvPolynomial σ R) :

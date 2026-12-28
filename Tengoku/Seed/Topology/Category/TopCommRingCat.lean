@@ -2,13 +2,13 @@
 Copyright (c) 2019 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.Ring.Basic
-public import Tengoku.Seed.Topology.Category.TopCat.Basic
 public import Tengoku.Seed.Topology.Algebra.Ring.Basic
+public import Tengoku.Seed.Topology.Category.TopCat.Basic
 
 /-!
 # Category of topological commutative rings
@@ -19,11 +19,9 @@ relevant forgetful functors to topological spaces and commutative rings.
 
 @[expose] public section
 
-
 universe u
 
 open CategoryTheory
-
 
 /-- A bundled topological commutative ring. -/
 structure TopCommRingCat where
@@ -40,10 +38,10 @@ section Notation
 
 open Lean.PrettyPrinter.Delaborator
 
-/-- This prevents `TopCommRingCat.of R` being printed as `{ α := R, ... }` by
-`delabStructureInstance`. -/
+/-- This prints `TopCommRingCat.of R` as `↧R`, and in particular prevents it being printed as
+`{ α := R, ... }` by `delabStructureInstance`. -/
 @[app_delab TopCommRingCat.of]
-meta def TopCommRingCat.delabOf : Delab := delabApp
+meta def TopCommRingCat.delabOf : Delab := CategoryTheory.delabOf
 
 end Notation
 
@@ -68,6 +66,7 @@ instance : Category TopCommRingCat.{u} where
       dsimp
       fun_prop⟩
 
+@[macro_inline]
 instance (R S : TopCommRingCat.{u}) : FunLike { f : R →+* S // Continuous f } R S where
   coe f := f.val
   coe_injective _ _ h := Subtype.ext (DFunLike.coe_injective h)
@@ -80,7 +79,7 @@ theorem coe_of (X : Type u) [CommRing X] [TopologicalSpace X] [IsTopologicalRing
     (of X : Type u) = X := rfl
 
 instance hasForgetToCommRingCat : HasForget₂ TopCommRingCat CommRingCat :=
-  HasForget₂.mk' (fun R => CommRingCat.of R) (fun _ => rfl)
+  HasForget₂.mk' (fun R => ↧R) (fun _ => rfl)
     (fun f => CommRingCat.ofHom f.val) HEq.rfl
 
 instance forgetToCommRingCatTopologicalSpace (R : TopCommRingCat) :
@@ -89,7 +88,7 @@ instance forgetToCommRingCatTopologicalSpace (R : TopCommRingCat) :
 
 /-- The forgetful functor to `TopCat`. -/
 instance hasForgetToTopCat : HasForget₂ TopCommRingCat TopCat :=
-  HasForget₂.mk' (fun R => TopCat.of R) (fun _ => rfl) (fun f => TopCat.ofHom ⟨⇑f.1, f.2⟩) HEq.rfl
+  HasForget₂.mk' (fun R => ↧R) (fun _ => rfl) (fun f => TopCat.ofHom ⟨⇑f.val, f.property⟩) HEq.rfl
 
 instance forgetToTopCatCommRing (R : TopCommRingCat) :
     CommRing ((forget₂ TopCommRingCat TopCat).obj R) :=
@@ -107,10 +106,10 @@ instance : (forget₂ TopCommRingCat.{u} TopCat.{u}).ReflectsIsomorphisms where
     -- We have an isomorphism in `TopCat`,
     let i_Top := asIso ((forget₂ TopCommRingCat TopCat).map f)
     -- and a `RingEquiv`.
-    let e_Ring : X ≃+* Y := { f.1, ((forget TopCat).mapIso i_Top).toEquiv with }
+    let e_Ring : X ≃+* Y := { f.val, ((forget TopCat).mapIso i_Top).toEquiv with }
     -- Putting these together we obtain the isomorphism we're after:
     exact
-      ⟨⟨⟨e_Ring.symm, i_Top.inv.hom.2⟩,
+      ⟨⟨⟨e_Ring.symm, map_continuous i_Top.inv.hom⟩,
           ⟨by
             ext x
             exact e_Ring.left_inv x, by

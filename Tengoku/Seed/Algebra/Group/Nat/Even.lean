@@ -2,14 +2,13 @@
 Copyright (c) 2014 Floris van Doorn (c) 2016 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn, Leonardo de Moura, Jeremy Avigad, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Even
 public import Tengoku.Seed.Algebra.Group.Nat.Defs
 public import Tengoku.Seed.Data.Nat.Sqrt
-public import Tengoku.Seed.Tactic.Attr.Register
 
 /-!
 # `IsSquare` and `Even` for natural numbers
@@ -21,7 +20,7 @@ assert_not_exists MonoidWithZero DenselyOrdered
 
 namespace Nat
 
-/-! #### Parity -/
+/-! ## Parity -/
 
 variable {m n : ℕ}
 

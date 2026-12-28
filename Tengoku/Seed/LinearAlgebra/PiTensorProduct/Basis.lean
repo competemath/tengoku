@@ -2,7 +2,7 @@
 Copyright (c) 2025 Daniel Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Morrison, Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,7 +12,12 @@ public import Tengoku.Seed.LinearAlgebra.PiTensorProduct.Finsupp
 /-!
 # Basis for `PiTensorProduct`
 
-This file constructs a basis for `PiTensorProduct` given bases on the component spaces.
+This file constructs a basis for a finite-indexed `PiTensorProduct` given bases on the component
+spaces.
+
+It also provides an instance showing that a finite-indexed `PiTensorProduct` of free modules is
+free.
+
 -/
 
 @[expose] public section
@@ -53,5 +58,8 @@ theorem Basis.piTensorProduct_apply [Finite ι] (b : Π i, Basis (κ i) R (M i))
   classical
   refine (Basis.piTensorProduct b).ext_elem (fun q ↦ ?_)
   simp [Finsupp.single_apply, Fintype.prod_ite_zero, ← funext_iff]
+
+instance PiTensorProduct.instFree [Finite ι] [∀ i, Free R (M i)] : Free R (⨂[R] i, M i) :=
+  Free.of_basis (Basis.piTensorProduct fun i ↦ Free.chooseBasis R (M i))
 
 end PiTensorProduct

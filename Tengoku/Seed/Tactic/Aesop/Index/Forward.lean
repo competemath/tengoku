@@ -2,7 +2,7 @@
 Copyright (c) 2024 Xavier Généreux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xavier Généreux, Jannis Limperg
-Changed for Tengoku: copied from Aesop (leanprover-community/aesop at 18889deb9e83); import paths rewritten.
+Changed for Tengoku: copied from Aesop (leanprover-community/aesop at f87ccd51e281); import paths rewritten.
 -/
 module
 
@@ -32,8 +32,8 @@ structure ForwardIndex where
 
 namespace ForwardIndex
 
-instance : EmptyCollection ForwardIndex := by
-  refine' ⟨{..}⟩ <;> exact {}
+instance : EmptyCollection ForwardIndex :=
+  ⟨by apply ForwardIndex.mk <;> exact {}⟩
 
 /-- Trace the rules contained in `idx` if `traceOpt` is enabled. -/
 protected def trace (traceOpt : TraceOption) (idx : ForwardIndex) : CoreM Unit := do

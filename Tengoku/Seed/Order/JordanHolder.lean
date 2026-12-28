@@ -2,17 +2,16 @@
 Copyright (c) 2021 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Lattice
 public import Tengoku.Seed.Order.ModularLattice
-public import Tengoku.Seed.Data.List.Sort
-public import Tengoku.Seed.Logic.Equiv.Fin.Basic
-public import Tengoku.Seed.Logic.Equiv.Functor
-public import Tengoku.Seed.Data.Fintype.Pigeonhole
 public import Tengoku.Seed.Order.RelSeries
+
+import Tengoku.Seed.Data.Fintype.Pigeonhole
+import Tengoku.Seed.Logic.Equiv.Fin.Basic
+import Tengoku.Seed.Logic.Equiv.Functor
 
 /-!
 # Jordan-Hölder Theorem
@@ -23,6 +22,7 @@ this file. Examples of `JordanHolderLattice` include `Subgroup G` if `G` is a gr
 separately for both groups and modules, the proof in this file can be applied to both.
 
 ## Main definitions
+
 The main definitions in this file are `JordanHolderLattice` and `CompositionSeries`,
 and the relation `Equivalent` on `CompositionSeries`
 
@@ -59,18 +59,19 @@ Provide instances of `JordanHolderLattice` for subgroups.
 
 @[expose] public section
 
-
 universe u
 
 open Set RelSeries
 
-/-- A `JordanHolderLattice` is the class for which the Jordan Hölder theorem is proved. A
+/--
+A `JordanHolderLattice` is the class for which the Jordan Hölder theorem is proved. A
 Jordan Hölder lattice is a lattice equipped with a notion of maximality, `IsMaximal`.
 
 Examples include `Subgroup G` if `G` is a group, and `Submodule R M` if `M` is an `R`-module.
 
 In the example of subgroups, `IsMaximal H K` means that `H` is a maximal normal subgroup of `K`.
-In the example of submodules, `IsMaximal M N` means that `M` is a maximal submodule of `N`. -/
+In the example of submodules, `IsMaximal M N` means that `M` is a maximal submodule of `N`.
+-/
 class JordanHolderLattice (X : Type u) [Lattice X] where
   IsMaximal : X → X → Prop
   lt_of_isMaximal : ∀ {x y}, IsMaximal x y → x < y
@@ -117,7 +118,7 @@ theorem Iso.rel
     (h_rel : ∀ {x y}, IsMaximal x (x ⊔ y) → e (x, x ⊔ y) (x ⊓ y, y))
     {x y : X × X} (h_iso : Iso x y) : e x y := by
   have : IsEquiv (X × X) e := { refl _ := h_refl, symm _ _ := h_symm, trans _ _ _ := h_trans }
-  refine Relation.EqvGen.eqvGen_le ?_ _ _ h_iso
+  refine Relation.eqvGen_le ?_ _ _ h_iso
   rintro ⟨a, b⟩ ⟨c, d⟩ ⟨h, rfl : b = a ⊔ d, rfl : c = a ⊓ d⟩
   exact h_rel h
 
@@ -223,7 +224,7 @@ theorem mem_eraseLast_of_ne_of_mem {s : CompositionSeries X} {x : X}
   have hi : (i : ℕ) < (s.length - 1).succ := by
     conv_rhs => rw [← Nat.succ_sub (length_pos_of_nontrivial ⟨_, ⟨i, rfl⟩, _, s.last_mem, hx⟩),
       Nat.add_one_sub_one]
-    exact lt_of_le_of_ne (Nat.le_of_lt_succ i.2) (by simpa [last, s.inj, Fin.ext_iff] using hx)
+    exact lt_of_le_of_ne (Nat.le_of_lt_succ i.isLt) (by simpa [last, s.inj, Fin.ext_iff] using hx)
   exact ⟨⟨↑i, hi⟩, by simp⟩
 
 theorem mem_eraseLast {s : CompositionSeries X} {x : X} (h : 0 < s.length) :
@@ -245,7 +246,7 @@ theorem isMaximal_eraseLast_last {s : CompositionSeries X} (h : 0 < s.length) :
   rw [last_eraseLast, last]
   have := s.step ⟨s.length - 1, by lia⟩
   simp only [Fin.castSucc_mk, Fin.succ_mk, mem_ofPred_eq] at this
-  convert! this using 3
+  convert this using 3
   exact (tsub_add_cancel_of_le h).symm
 
 theorem eq_snoc_eraseLast {s : CompositionSeries X} (h : 0 < s.length) :
@@ -389,7 +390,7 @@ theorem length_eq_zero_of_head_eq_head_of_last_eq_last_of_length_eq_zero
     {s₁ s₂ : CompositionSeries X} (hb : s₁.head = s₂.head)
     (ht : s₁.last = s₂.last) (hs₁ : s₁.length = 0) : s₂.length = 0 := by
   have : Fin.last s₂.length = (0 : Fin s₂.length.succ) :=
-    s₂.injective (hb.symm.trans ((congr_arg s₁ (Fin.ext (by simp [hs₁]))).trans ht)).symm
+    s₂.injective (hb.symm.trans (congr(s₁ $(Fin.ext (by simp [hs₁]))).trans ht)).symm
   simpa [Fin.ext_iff]
 
 theorem length_pos_of_head_eq_head_of_last_eq_last_of_length_pos {s₁ s₂ : CompositionSeries X}

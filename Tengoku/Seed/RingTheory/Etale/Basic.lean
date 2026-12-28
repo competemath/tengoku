@@ -2,16 +2,14 @@
 Copyright (c) 2022 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.Ideal.Quotient.Nilpotent
 public import Tengoku.Seed.RingTheory.Smooth.Basic
-public import Tengoku.Seed.RingTheory.Unramified.Basic
 
 /-!
-
 # Étale morphisms
 
 An `R`-algebra `A` is formally etale if `Ω[A⁄R]` and `H¹(L_{A/R})` both vanish.
@@ -25,7 +23,6 @@ under `R`-algebra homomorphisms and compositions.
 
 We show that étale is stable under algebra isomorphisms, composition and
 localization at an element.
-
 -/
 
 @[expose] public section
@@ -142,7 +139,6 @@ lemma iff_of_surjective
 
 section BaseChange
 
-
 instance [FormallyEtale R A] : FormallyEtale B (B ⊗[R] A) :=
   .of_formallyUnramified_and_formallySmooth
 
@@ -151,7 +147,6 @@ end BaseChange
 section Localization
 
 /-!
-
 We now consider a commutative square of commutative rings
 
 ```
@@ -267,12 +262,6 @@ instance (S : Type*) [CommRing S] :
     Algebra.Etale (R × S) R := by
   algebraize [RingHom.fst R S]
   exact Algebra.Etale.of_isLocalizationAway (1, 0)
-
-instance (S : Type*) [CommRing S] :
-    letI : Algebra (R × S) S := (RingHom.snd R S).toAlgebra
-    Algebra.Etale (R × S) S := by
-  algebraize [RingHom.snd R S]
-  exact Algebra.Etale.of_isLocalizationAway (0, 1)
 
 end Etale
 

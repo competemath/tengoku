@@ -2,18 +2,18 @@
 Copyright (c) 2024 Calle Sönne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Bicategory.Functor.Prelax
-public import Tengoku.Seed.Tactic.CategoryTheory.Slice
 public import Tengoku.Seed.Tactic.CategoryTheory.ToApp
 
 /-!
 # Lax functors
 
 A lax functor `F` between bicategories `B` and `C` consists of
+
 * a function between objects `F.obj : B → C`,
 * a family of functions between 1-morphisms `F.map : (a ⟶ b) → (F.obj a ⟶ F.obj b)`,
 * a family of functions between 2-morphisms `F.map₂ : (f ⟶ g) → (F.map f ⟶ F.map g)`,
@@ -29,12 +29,11 @@ A lax functor `F` between bicategories `B` and `C` consists of
 * `CategoryTheory.LaxFunctor.PseudoCore` : a structure on a lax functor that promotes a
   lax functor to a pseudofunctor
 
-## Future work
+## TODO
 
 Some constructions in the bicategory library have only been done in terms of oplax functors,
 since lax functors had not yet been added (e.g `FunctorBicategory.lean`). A possible project would
 be to mirror these constructions for lax functors.
-
 -/
 
 @[expose] public section
@@ -47,7 +46,8 @@ open Bicategory
 
 universe w₁ w₂ w₃ v₁ v₂ v₃ u₁ u₂ u₃
 
-/-- A lax functor `F` between bicategories `B` and `C` consists of a function between objects
+/--
+A lax functor `F` between bicategories `B` and `C` consists of a function between objects
 `F.obj`, a function between 1-morphisms `F.map`, and a function between 2-morphisms `F.map₂`.
 
 Unlike functors between categories, `F.map` does not need to strictly commute with composition,
@@ -206,9 +206,11 @@ def comp {D : Type u₃} [Bicategory.{w₃, v₃} D] (F : B ⥤ᴸ C) (G : C ⥤
     simp only [map₂_rightUnitor, PrelaxFunctor.map₂_comp, assoc, mapComp_naturality_right_assoc,
       Bicategory.whiskerLeft_comp]
 
-/-- A structure on a lax functor that promotes a lax functor to a pseudofunctor.
+/--
+A structure on a lax functor that promotes a lax functor to a pseudofunctor.
 
-See `Pseudofunctor.mkOfLax`. -/
+See `Pseudofunctor.mkOfLax`.
+-/
 structure PseudoCore (F : B ⥤ᴸ C) where
   /-- The isomorphism giving rise to the lax unity constraint -/
   mapIdIso (a : B) : F.map (𝟙 a) ≅ 𝟙 (F.obj a)

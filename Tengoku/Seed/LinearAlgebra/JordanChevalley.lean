@@ -2,13 +2,14 @@
 Copyright (c) 2024 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Dynamics.Newton
-public import Tengoku.Seed.LinearAlgebra.Semisimple
 public import Tengoku.Seed.LinearAlgebra.FreeModule.Finite.Matrix
+public import Tengoku.Seed.LinearAlgebra.Semisimple
+
+import Tengoku.Seed.Dynamics.Newton
 
 /-!
 # Jordan-Chevalley-Dunford decomposition
@@ -32,7 +33,6 @@ The proof given here uses Newton's method and is taken from Chambert-Loir's note
 * `Module.End.isNilpotent_isSemisimple_unique`: the Jordan-Chevalley-Dunford decomposition is
   unique: if `n₁ + s₁ = n₂ + s₂` with `nᵢ` nilpotent, `sᵢ` semisimple, and `nᵢ`, `sᵢ` commuting,
   then `n₁ = n₂` and `s₁ = s₂`.
-
 -/
 
 public section
@@ -45,7 +45,7 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {f : End K V}
 
 theorem exists_isNilpotent_isSemisimple_of_separable_of_dvd_pow {P : K[X]} {k : ℕ}
     (sep : P.Separable) (nil : minpoly K f ∣ P ^ k) :
-    ∃ᵉ (n ∈ adjoin K {f}) (s ∈ adjoin K {f}), IsNilpotent n ∧ IsSemisimple s ∧ f = n + s := by
+    ∃ n ∈ adjoin K {f}, ∃ s ∈ adjoin K {f}, IsNilpotent n ∧ IsSemisimple s ∧ f = n + s := by
   set ff : adjoin K {f} := ⟨f, self_mem_adjoin_singleton K f⟩
   set P' := derivative P
   have nil' : IsNilpotent (aeval ff P) := by
@@ -75,7 +75,7 @@ over a perfect field may be written as a sum of nilpotent and semisimple endomor
 these nilpotent and semisimple components are polynomial expressions in the original endomorphism.
 -/
 theorem exists_isNilpotent_isSemisimple [PerfectField K] :
-    ∃ᵉ (n ∈ adjoin K {f}) (s ∈ adjoin K {f}), IsNilpotent n ∧ IsSemisimple s ∧ f = n + s := by
+    ∃ n ∈ adjoin K {f}, ∃ s ∈ adjoin K {f}, IsNilpotent n ∧ IsSemisimple s ∧ f = n + s := by
   obtain ⟨g, k, sep, -, nil⟩ := exists_squarefree_dvd_pow_of_ne_zero (minpoly.ne_zero_of_finite K f)
   rw [← PerfectField.separable_iff_squarefree] at sep
   exact exists_isNilpotent_isSemisimple_of_separable_of_dvd_pow sep nil

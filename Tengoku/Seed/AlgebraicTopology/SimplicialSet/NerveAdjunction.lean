@@ -2,16 +2,17 @@
 Copyright (c) 2024 Mario Carneiro and Emily Riehl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Emily Riehl, Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicTopology.SimplexCategory.MorphismProperty
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.HomotopyCat
 public import Tengoku.Seed.CategoryTheory.Category.Cat.CartesianClosed
-public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.FunctorToTypes
-public import Tengoku.Seed.CategoryTheory.Limits.Presheaf
-public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Cartesian
+
+import Tengoku.Seed.AlgebraicTopology.SimplexCategory.MorphismProperty
+import Tengoku.Seed.CategoryTheory.Functor.KanExtension.DenseAtYoneda
+import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Cartesian
+import Tengoku.Seed.CategoryTheory.Monoidal.Closed.FunctorToTypes
 
 /-!
 # The adjunction between the nerve and the homotopy category functor
@@ -34,15 +35,16 @@ reflective. Since the category of simplicial sets is cocomplete, we conclude in
 
 Finally we show that `hoFunctor : SSet.{u} ⥤ Cat.{u, u}` preserves finite cartesian products; note
 that it fails to preserve infinite products.
-
 -/
 
 @[expose] public section
 
 universe u
 
-open CategoryTheory Nerve Simplicial SimplicialObject.Truncated
+open CategoryTheory Nerve SimplicialObject.Truncated
   SimplexCategory.Truncated Opposite Limits
+
+open scoped Simplicial
 
 namespace SSet
 
@@ -215,14 +217,12 @@ lemma descOfTruncation_map_homMk (φ : X ⟶ (truncation 2).obj (nerve C))
   Category.id_comp _
 
 set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 lemma descOfTruncation_comp {X' : Truncated.{u} 2} (ψ : X ⟶ X')
     (φ : X' ⟶ (truncation 2).obj (nerve C)) :
     descOfTruncation (ψ ≫ φ) = mapHomotopyCategory ψ ⋙ descOfTruncation φ :=
   functor_ext (fun _ ↦ by simp) (by cat_disch)
 
 set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- Given a `2`-truncated simplicial set `X` and a category `C`,
 this is the morphism `X ⟶ (truncation 2).obj (nerve C)` corresponding
 to a functor `X.HomotopyCategory ⥤ C`. -/
@@ -236,7 +236,7 @@ def homToNerveMk (F : X.HomotopyCategory ⥤ C) : X ⟶ (truncation 2).obj (nerv
           ComposableArrows.mk₁ (F.map (homMk (Edge.mk' e.edge))) =
             ComposableArrows.mk₁ (F.map (homMk e)) :=
         ComposableArrows.arrowEquiv.injective
-          (congr_arg F.mapArrow.obj (congr_arrowMk_homMk (Edge.mk' e.edge) e rfl))
+          congr(F.mapArrow.obj $(congr_arrowMk_homMk (Edge.mk' e.edge) e rfl))
       obtain ⟨x₀, x₁, x₂, e₀₁, e₁₂, e₀₂, h, rfl⟩ := Edge.CompStruct.exists_of_simplex x
       dsimp at h₀ h₂ ⊢
       have : ComposableArrows.mk₂ (F.map (homMk e₀₁)) (F.map (homMk e₁₂)) = y := by
@@ -274,9 +274,8 @@ lemma homToNerveMk_app_edge (F : X.HomotopyCategory ⥤ C) {x y : X _⦋0⦌₂}
       ComposableArrows.mk₁ (F.map (homMk e)) := by
   rw [homToNerveMk_app_one]
   exact ComposableArrows.arrowEquiv.injective
-    (congr_arg F.mapArrow.obj (congr_arrowMk_homMk (Edge.mk' e.edge) e rfl))
+    congr(F.mapArrow.obj $(congr_arrowMk_homMk (Edge.mk' e.edge) e rfl))
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- Given a `2`-truncated simplicial set `X` and a category `C`,
 this is the bijection between morphism `X.HomotopyCategory ⥤ C`
@@ -341,7 +340,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- The functor `C ⥤ D` that is reconstructed for a morphism
 between the `2`-truncated nerves. -/
 @[simps]
-def functorOfNerveMap (φ : nerveFunctor₂.obj (.of C) ⟶ nerveFunctor₂.obj (.of D)) :
+def functorOfNerveMap (φ : nerveFunctor₂.obj ↧C ⟶ nerveFunctor₂.obj ↧D) :
     C ⥤ D where
   obj x := nerveEquiv (φ.app (op ⟨⦋0⦌, by simp⟩) (nerveEquiv.symm x))
   map f := nerve.homEquiv ((nerve.edgeMk f).toTruncated.map φ)
@@ -353,7 +352,7 @@ def functorOfNerveMap (φ : nerveFunctor₂.obj (.of C) ⟶ nerveFunctor₂.obj 
     exact (nerve.homEquiv_comp (h.toTruncated.map φ)).symm
 
 lemma nerveFunctor₂_map_functorOfNerveMap
-    (φ : nerveFunctor₂.obj (.of C) ⟶ nerveFunctor₂.obj (.of D)) :
+    (φ : nerveFunctor₂.obj ↧C ⟶ nerveFunctor₂.obj ↧D) :
     nerveFunctor₂.map (functorOfNerveMap φ).toCatHom = φ :=
   SSet.Truncated.IsStrictSegal.hom_ext (fun f ↦ by
     obtain ⟨x, y, f, rfl⟩ := ComposableArrows.mk₁_surjective f
@@ -387,7 +386,6 @@ isomorphism, the composite of the adjunctions `SSet.coskAdj 2` and `nerve₂Adj`
 noncomputable def nerveAdjunction : hoFunctor ⊣ nerveFunctor :=
   Adjunction.ofNatIsoRight ((SSet.coskAdj 2).comp Truncated.nerve₂Adj) Nerve.cosk₂Iso.symm
 
-
 /-- Repleteness exists for full and faithful functors but not fully faithful functors, which is
 why we do this inefficiently. -/
 instance nerveFunctor.faithful : nerveFunctor.{u, u}.Faithful :=
@@ -416,7 +414,7 @@ section
 
 instance (C D : Type u) [Category.{u} C] [Category.{u} D] :
     IsIso (prodComparison (nerveFunctor ⋙ hoFunctor ⋙ nerveFunctor)
-      (Cat.of C) (Cat.of D)) := by
+      ↧C ↧D) := by
   let iso : nerveFunctor ⋙ hoFunctor ⋙ nerveFunctor ≅ nerveFunctor :=
     (nerveFunctor.associator hoFunctor nerveFunctor).symm ≪≫
       Functor.isoWhiskerRight nerveFunctorCompHoFunctorIso nerveFunctor ≪≫
@@ -434,7 +432,7 @@ instance (C D : Type u) [Category.{u} C] [Category.{u} D] :
     have : IsIso (prodComparison (hoFunctor ⋙ nerveFunctor) (nerve C) (nerve D)) :=
       IsIso.of_isIso_fac_left
         (prodComparison_comp nerveFunctor (hoFunctor ⋙ nerveFunctor)
-          (A := Cat.of C) (B := Cat.of D)).symm
+          (A := ↧C) (B := ↧D)).symm
     exact IsIso.of_isIso_fac_right (prodComparison_comp hoFunctor nerveFunctor).symm
   exact isIso_of_fully_faithful nerveFunctor _
 
@@ -451,7 +449,7 @@ lemma isIso_prodComparison_of_stdSimplex {D : SSet.{u}} (X : SSet.{u})
     rw [NatTrans.isIso_iff_isIso_app]
     exact fun x ↦ H (x.left).len
   exact isIso_app_coconePt_of_preservesColimit _ (prodComparisonNatTrans hoFunctor _) _
-    (Presheaf.isColimitTautologicalCocone' X)
+    (denseAtUliftYoneda X)
 
 instance isIso_prodComparison (X Y : SSet.{u}) :
     IsIso (prodComparison hoFunctor X Y) := isIso_prodComparison_of_stdSimplex _ fun m ↦ by

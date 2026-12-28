@@ -2,7 +2,7 @@
 Copyright (c) 2025 Monica Omar. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Monica Omar
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,19 +18,13 @@ This file shows that the algebra of endomorphisms on a free module is central.
 open Module
 
 variable {R S M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] [Free R M]
-  [CommSemiring S] [Module S M] [SMulCommClass R S M] [Algebra S R] [IsScalarTower S R M]
+  [CommSemiring S] [Module S M] [Algebra S R] [IsScalarTower S R M]
 
-/--
-@isnad1 id=iff.0h3v.s7.0f03587284c5 from=seed src=0 shape=74d3867c vocab=89de8efc
--/
 public theorem Module.End.mem_subsemiringCenter_iff {f : End R M} :
     f ∈ Subsemiring.center (End R M) ↔
       ∃ (α : R) (hα : α ∈ Subsemiring.center R), f = smulLeft α hα :=
   mem_center_iff
 
-/--
-@isnad1 id=iff.0h4v.s8.677d223a314e from=seed src=0 shape=23d557e7 vocab=32f02ee1
--/
 public theorem Module.End.mem_subalgebraCenter_iff {f : End R M} :
     f ∈ Subalgebra.center S (End R M) ↔
       ∃ (α : R) (hα : α ∈ Subalgebra.center S R), f = smulLeft α hα :=
@@ -48,27 +42,21 @@ public instance [IsCentral S R] : IsCentral S (End R M) where out T hT :=
 end Algebra.IsCentral
 
 open LinearMap in
-/--
-@isnad1 id=iff.0h6v.s9.adb263e07cbc from=seed src=0 shape=4d675918 vocab=97939a5d
--/
 public theorem LinearEquiv.conjAlgEquiv_ext_iff {M₂ : Type*} [AddCommMonoid M₂] [Module R M₂]
-    [Module S M₂] [SMulCommClass R S M₂] [IsScalarTower S R M₂] [Algebra.IsCentral S R]
+    [Module S M₂] [IsScalarTower S R M₂] [Algebra.IsCentral S R]
     {f g : M ≃ₗ[R] M₂} : f.conjAlgEquiv S = g.conjAlgEquiv S ↔ ∃ α : S, ⇑f = α • g := by
   conv_lhs => rw [eq_comm]
   simp_rw [AlgEquiv.ext_iff, conjAlgEquiv_apply, ← eq_toLinearMap_symm_comp, ← comp_assoc,
     eq_comp_toLinearMap_symm, comp_assoc, ← comp_assoc _ _ g.symm.toLinearMap, comp_coe,
     ← End.mul_eq_comp, ← Subalgebra.mem_center_iff (R := S), Algebra.IsCentral.center_eq_bot,
     ← comp_coe, Algebra.mem_bot, Set.mem_range, Algebra.algebraMap_eq_smul_one,
-    eq_toLinearMap_symm_comp, eq_comm, LinearMap.ext_iff, funext_iff, comp_apply, coe_coe,
-    LinearMap.smul_apply, End.one_apply, Pi.smul_apply, LinearMapClass.map_smul_of_tower g]
+    eq_toLinearMap_symm_comp, eq_comm, LinearMap.ext_iff, funext_iff, comp_apply, coe_toLinearMap,
+    LinearMap.smul_apply, one_apply_eq_self, Pi.smul_apply, LinearMapClass.map_smul_of_tower g]
 
 open LinearMap in
-/--
-@isnad1 id=iff.0h6v.s9.2e0ae056d9eb from=seed src=0 shape=290fa0e6 vocab=2a31eb0c
--/
 public theorem LinearEquiv.conjAlgEquiv_ext_iff' {S M₂ : Type*} [CommRing S] [IsCancelMulZero S]
-    [Module S M] [SMulCommClass R S M] [Algebra S R] [IsScalarTower S R M] [AddCommGroup M₂]
-    [Module R M₂] [Module S M₂] [SMulCommClass R S M₂] [IsScalarTower S R M₂]
+    [Module S M] [Algebra S R] [IsScalarTower S R M] [AddCommGroup M₂]
+    [Module R M₂] [Module S M₂] [IsScalarTower S R M₂]
     [Algebra.IsCentral S R] [IsTorsionFree S M₂]
     (f g : M ≃ₗ[R] M₂) : f.conjAlgEquiv S = g.conjAlgEquiv S ↔ ∃ α : Sˣ, f = α • g := by
   refine ⟨fun h ↦ ?_, fun ⟨y, h⟩ ↦ conjAlgEquiv_ext_iff.mpr ⟨(y : S), congr($h)⟩⟩

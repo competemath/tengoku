@@ -2,7 +2,7 @@
 Copyright (c) 2024 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,15 +19,14 @@ for every `ε > 0` there exists a `r : ℝ` such that for all `x : E` with `r < 
 
 public section
 
-open Topology Filter
+open Filter
+
+open scoped Topology
 
 variable {E F 𝓕 : Type*}
 variable [SeminormedAddGroup E] [SeminormedAddCommGroup F]
 variable [FunLike 𝓕 E F] [ZeroAtInftyContinuousMapClass 𝓕 E F]
 
-/--
-@isnad1 id=ex.1h5v.s6.7ca36e0111f1 from=seed src=0 shape=53969a8f vocab=62407793
--/
 theorem ZeroAtInftyContinuousMapClass.norm_le (f : 𝓕) (ε : ℝ) (hε : 0 < ε) :
     ∃ (r : ℝ), ∀ (x : E) (_hx : r < ‖x‖), ‖f x‖ < ε := by
   have h := zero_at_infty f
@@ -42,9 +41,6 @@ theorem ZeroAtInftyContinuousMapClass.norm_le (f : 𝓕) (ε : ℝ) (hε : 0 < �
 
 variable [ProperSpace E]
 
-/--
-@isnad1 id=tendsto.1h3v.s6.cc585f5df520 from=seed src=0 shape=16a76ab3 vocab=3217eff8
--/
 theorem zero_at_infty_of_norm_le (f : E → F)
     (h : ∀ (ε : ℝ) (_hε : 0 < ε), ∃ (r : ℝ), ∀ (x : E) (_hx : r < ‖x‖), ‖f x‖ < ε) :
     Tendsto f (cocompact E) (𝓝 0) := by

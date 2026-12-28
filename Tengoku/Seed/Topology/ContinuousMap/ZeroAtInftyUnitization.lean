@@ -2,7 +2,7 @@
 Copyright (c) 2026 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,9 +19,9 @@ equivalence between `Unitization R C₀(X, R)` and `C(OnePoint X, R)`.
 
 ## Main definitions
 
-+ `ZeroAtInftyContinuousMap.toOnePoint : C₀(X, R) → C(OnePoint X, R)` : the extension of
+* `ZeroAtInftyContinuousMap.toOnePoint : C₀(X, R) → C(OnePoint X, R)` : the extension of
   `f : C₀(X, R)` to the function which takes the value `0` at `∞`
-+ `ContinuousMap.toZeroAtInfty: C(OnePoint X, R) → C₀(X, R)` : `f ↦ fun x ↦ g x - g ∞`
+* `ContinuousMap.toZeroAtInfty: C(OnePoint X, R) → C₀(X, R)` : `f ↦ fun x ↦ g x - g ∞`
 * `ZeroAtInftyContinuousMap.unitizationEquiv : Unitization R C₀(X, R) ≃ C(OnePoint X, R)` :
   lift `ZeroAtInftyContinuousMap.toOnePoint` to an equivalence from the `Unitization`, with
   inverse given by `f ↦ .mk (f ∞, f.toZeroAtInfty)`
@@ -30,7 +30,7 @@ equivalence between `Unitization R C₀(X, R)` and `C(OnePoint X, R)`.
 ## Implementation notes
 
 The simp normal form of each bundled morphism is the unbundled map, so the unbundled maps
-have their own simp lemmas for various operatoins.
+have their own simp lemmas for various operations.
 -/
 
 @[expose] public section
@@ -88,7 +88,7 @@ lemma toOnePoint_mul [MulZeroClass R] [ContinuousMul R] (f g : C₀(X, R)) :
   ext x; induction x using OnePoint.rec <;> simp
 
 @[simp]
-lemma toOnePoint_smul [Zero R] [Zero S] [SMulWithZero S R] [ContinuousConstSMul S R]
+lemma toOnePoint_smul [Zero R] [SMulZeroClass S R] [ContinuousConstSMul S R]
     (s : S) (f : C₀(X, R)) :
     (s • f).toOnePoint = s • f.toOnePoint := by
   ext x; induction x using OnePoint.rec <;> simp
@@ -241,12 +241,14 @@ section AddCommGroup
 variable [AddCommGroup R] [IsTopologicalAddGroup R]
 
 variable (X R) in
-/-- The canonical equivalence `Unitization R C₀(X, R) ≃ C(OnePoint X, R)` mapping `(r, f)` to the
+/--
+The canonical equivalence `Unitization R C₀(X, R) ≃ C(OnePoint X, R)` mapping `(r, f)` to the
 function taking the value `r` at `∞` and `r + f x` at `x : X`. Its inverse maps `g` to
 `(g ∞, fun x ↦ g x - g ∞)`. This is the lift of `ZeroAtInftyContinuousMap.toOnePoint`.
 
 Various bundlings are available including `unitizationAddEquiv`, `unitizationLinearEquiv`,
-`unitizationRingEquiv`, `unitizationAlgEquiv`, `unitizationStarAlgEquiv`. -/
+`unitizationRingEquiv`, `unitizationAlgEquiv`, `unitizationStarAlgEquiv`.
+-/
 def unitizationEquiv : Unitization R C₀(X, R) ≃ C(OnePoint X, R) where
   toFun f := .const _ f.fst + f.snd.toOnePoint
   invFun g := .mk (g ∞, g.toZeroAtInfty)
@@ -386,7 +388,7 @@ variable (X R S) in
 /-- `ZeroAtInftyContinuousMap.unitizationEquiv` as an `AlgEquiv`. -/
 def unitizationAlgEquiv : Unitization R C₀(X, R) ≃ₐ[S] C(OnePoint X, R) where
   toRingEquiv := unitizationRingEquiv X R
-  commutes' := unitizationEquiv_algebraMap
+  map_smul' := by simp
 
 @[simp]
 lemma coe_unitizationAlgEquiv : ⇑(unitizationAlgEquiv X R S) = unitizationEquiv X R := rfl

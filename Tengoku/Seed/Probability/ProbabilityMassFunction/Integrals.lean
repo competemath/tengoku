@@ -2,13 +2,11 @@
 Copyright (c) 2023 Joachim Breitner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joachim Breitner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Probability.ProbabilityMassFunction.Basic
 public import Tengoku.Seed.Probability.ProbabilityMassFunction.Constructions
-public import Tengoku.Seed.MeasureTheory.Integral.Bochner.SumMeasure
 
 /-!
 # Integrals with a measure derived from probability mass functions.
@@ -54,10 +52,5 @@ theorem integral_eq_sum [Fintype α] (p : PMF α) (f : α → E) :
   exact PMF.toMeasure_apply_singleton p x (MeasurableSet.singleton _)
 
 end General
-
-@[deprecated ProbabilityTheory.integral_bernoulliMeasure (since := "2026-04-07")]
-theorem bernoulli_expectation {p : ℝ≥0} (h : p ≤ 1) :
-    ∫ b, cond b 1 0 ∂((bernoulli p h).toMeasure) = p.toReal := by
-  simp [integral_eq_sum, bernoulli_apply]
 
 end PMF

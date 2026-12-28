@@ -2,19 +2,19 @@
 Copyright (c) 2026 Weiyi Wang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Weiyi Wang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Int.SuccPred
+public import Tengoku.Seed.Order.SuccPred.Int
 
 /-!
 # Pentagonal numbers
 
-This file introduces (generalized) pentagonal numbers $k(3k-1)/2$ for integer $k$.
+This file introduces (generalized) pentagonal numbers `k(3k-1)/2` for integer `k`.
 
 Some sources, such as A001318 in the OEIS, order generalized pentagonal numbers by indices
-$k = 0, 1, -1, 2, -2, \cdots$ to form a strictly monotone sequence. This file doesn't follow this
+$`k = 0, 1, -1, 2, -2, \cdots` to form a strictly monotone sequence. This file doesn't follow this
 convention, but implicitly shows the monotonicity in `pentagonal_lt_pentagonal_neg` and
 `pentagonal_neg_lt_pentagonal_add_one`.
 
@@ -24,12 +24,13 @@ convention, but implicitly shows the monotonicity in `pentagonal_lt_pentagonal_n
 
 ## References
 
-* https://en.wikipedia.org/wiki/Pentagonal_number
+* {url}`https://en.wikipedia.org/wiki/Pentagonal_number`
 -/
 
 public section
 
-/-- Pentagonal numbers $k(3k-1)/2$ for integer $k$. -/
+/-- Pentagonal numbers `k(3k-1)/2` for integer `k`. -/
+@[oeis A001318, oeis A000326]
 def pentagonal (k : ℤ) : ℕ := (k * (3 * k - 1) / 2).toNat
 
 theorem pentagonal_def (k : ℤ) : pentagonal k = (k * (3 * k - 1) / 2).toNat := by rfl

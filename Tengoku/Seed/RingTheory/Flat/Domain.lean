@@ -2,12 +2,13 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Basis.VectorSpace
 public import Tengoku.Seed.RingTheory.Flat.Localization
+
+import Tengoku.Seed.LinearAlgebra.Basis.VectorSpace
 
 /-!
 # Flat modules in domains
@@ -45,7 +46,7 @@ lemma TensorProduct.map_injective_of_flat_flat_of_isDomain
   have H₆ := Module.Flat.rTensor_preserves_injective_linearMap (M := P ⊗[R] Q)
     (Algebra.linearMap R K) (FaithfulSMul.algebraMap_injective R K)
   have H₇ := (TensorProduct.lid R (P ⊗[R] Q)).symm.injective
-  convert! H₅.comp <| H₃.comp <| H₁.comp <| H₂.comp <| H₄.comp <| H₆.comp <| H₇
+  convert H₅.comp <| H₃.comp <| H₁.comp <| H₂.comp <| H₄.comp <| H₆.comp H₇
   dsimp only [← LinearMap.coe_comp, ← LinearEquiv.coe_toLinearMap,
     ← @LinearMap.coe_restrictScalars R K]
   congr! 1
@@ -63,7 +64,7 @@ See `LinearIndependent.tmul_of_flat_left`. -/
 lemma LinearIndependent.tmul_of_isDomain (hv : LinearIndependent R v) (hw : LinearIndependent R w) :
     LinearIndependent R fun i : ι × κ ↦ v i.1 ⊗ₜ[R] w i.2 := by
   rw [LinearIndependent]
-  convert!
+  convert
     (TensorProduct.map_injective_of_flat_flat_of_isDomain _ _ hv hw).comp
       (finsuppTensorFinsupp' _ _ _).symm.injective
   rw [← LinearEquiv.coe_toLinearMap, ← LinearMap.coe_comp]

@@ -2,7 +2,7 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,6 +23,7 @@ We verify that the endomorphisms of that single object recovers the original mon
 One could go much further: the bicategory of monoidal categories
 (equipped with monoidal functors and monoidal natural transformations)
 is equivalent to the bicategory consisting of
+
 * single object bicategories,
 * pseudofunctors, and
 * (oplax) natural transformations `η` such that `η.app Unit.unit = 𝟙 _`.
@@ -66,7 +67,8 @@ namespace MonoidalSingleObj
 protected def star : MonoidalSingleObj C :=
   Unit.unit
 
-/-- The monoidal functor from the endomorphisms of the single object
+/--
+The monoidal functor from the endomorphisms of the single object
 when we promote a monoidal category to a single object bicategory,
 to the original monoidal category.
 

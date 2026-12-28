@@ -2,20 +2,22 @@
 Copyright (c) 2024 Pieter Cuijpers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pieter Cuijpers
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.Basic
 public import Tengoku.Seed.Order.CompleteLattice.Basic
-public import Tengoku.Seed.Tactic.Variable
+
+import Tengoku.Seed.Tactic.Variable
 
 /-!
 # Theory of quantales
 
 Quantales are the non-commutative generalization of locales/frames and as such are linked
 to point-free topology and order theory. Applications are found throughout logic,
-quantum mechanics, and computer science (see e.g. [Vickers1989] and [Mulvey1986]).
+quantum mechanics, and computer science (see e.g. {cite "Vickers1989"}[Vickers 1989];
+{cite "Mulvey1986"}[Mulvey 1986]).
 
 The most general definition of quantale occurring in literature, is that a quantale is a semigroup
 distributing over a complete sup-semilattice. In our definition below, we use the fact that
@@ -41,22 +43,21 @@ integral, and involutive quantales easier to add on later.
 
 * `leftMulResiduation`, `rightMulResiduation`, `leftAddResiduation`, `rightAddResiduation` :
   Defining the left- and right- residuations of the semigroup (see notation below).
-
 * Finally, we provide basic distributivity laws for sSup into iSup and sup, monotonicity of
   the semigroup operator, and basic equivalences for left- and right-residuation.
 
 ## Notation
 
 * `x ⇨ₗ y` : `sSup {z | z * x ≤ y}`, the `leftMulResiduation` of `y` over `x`;
-
 * `x ⇨ᵣ y` : `sSup {z | x * z ≤ y}`, the `rightMulResiduation` of `y` over `x`;
 
 ## References
 
-<https://en.wikipedia.org/wiki/Quantale>
-<https://encyclopediaofmath.org/wiki/Quantale>
-<https://ncatlab.org/nlab/show/quantale>
-
+* {url}`https://en.wikipedia.org/wiki/Quantale`
+* {url}`https://encyclopediaofmath.org/wiki/Quantale`
+* {url}`https://ncatlab.org/nlab/show/quantale`
+* {cite "Vickers1989"}[S. Vickers, _Topology via Logic_]
+* {cite "Mulvey1986"}[C. J. Mulvey, _&_]
 -/
 
 @[expose] public section
@@ -88,116 +89,75 @@ class IsQuantale (α : Type*) [Semigroup α] [CompleteLattice α] where
 structure Quantale (α : Type*)
   [Semigroup α] [CompleteLattice α] [IsQuantale α]
 
-section
+variable {α ι : Type*} [Semigroup α] [CompleteLattice α] [IsQuantale α]
+variable {x y z : α} {s : Set α} {f : ι → α}
 
-variable {α : Type*} {x y : α} {s : Set α}
-variable [Semigroup α] [CompleteLattice α] [IsQuantale α]
-
-/--
-@isnad1 id=eq.0h3v.s6.9edd8e75f293 from=seed src=0 shape=b5fdd772 vocab=1e85f490
--/
 @[to_additive]
 theorem mul_sSup_distrib : x * sSup s = ⨆ y ∈ s, x * y := IsQuantale.mul_sSup_distrib _ _
 
-/--
-@isnad1 id=eq.0h3v.s6.aacd13f66ac9 from=seed src=0 shape=308131d0 vocab=1e85f490
--/
 @[to_additive]
 theorem sSup_mul_distrib : sSup s * x = ⨆ y ∈ s, y * x := IsQuantale.sSup_mul_distrib _ _
 
-end
-
-namespace AddQuantale
-
-variable {α : Type*} {x y z : α}
-variable [AddSemigroup α] [CompleteLattice α] [IsAddQuantale α]
-
-/-- Left- and right- residuation operators on an additive quantale are similar
-to the Heyting operator on complete lattices, but for a non-commutative logic.
-I.e. `x ≤ y ⇨ₗ z ↔ x + y ≤ z` or alternatively `x ⇨ₗ y = sSup { z | z + x ≤ y }`. -/
-def leftAddResiduation (x y : α) := sSup {z | z + x ≤ y}
-
-/-- Left- and right- residuation operators on an additive quantale are similar
-to the Heyting operator on complete lattices, but for a non-commutative logic.
-I.e. `x ≤ y ⇨ᵣ z ↔ y + x ≤ z` or alternatively `x ⇨ₗ y = sSup { z | x + z ≤ y }`." -/
-def rightAddResiduation (x y : α) := sSup {z | x + z ≤ y}
-
-@[inherit_doc]
-scoped infixr:60 " ⇨ₗ " => leftAddResiduation
-
-@[inherit_doc]
-scoped infixr:60 " ⇨ᵣ " => rightAddResiduation
-
-end AddQuantale
-
 namespace Quantale
-
-variable {α : Type*} {ι : Type*} {x y z : α} {f : ι → α}
-variable [Semigroup α] [CompleteLattice α] [IsQuantale α]
 
 /-- Left- and right-residuation operators on a quantale are similar to the Heyting
 operator on complete lattices, but for a non-commutative logic.
-I.e. `x ≤ y ⇨ₗ z ↔ x * y ≤ z` or alternatively `x ⇨ₗ y = sSup { z | z * x ≤ y }`.
--/
-@[to_additive existing]
+I.e. `x ≤ y ⇨ₗ z ↔ x * y ≤ z` or alternatively `x ⇨ₗ y = sSup { z | z * x ≤ y }`. -/
+@[to_additive
+/-- Left- and right- residuation operators on an additive quantale are similar
+to the Heyting operator on complete lattices, but for a non-commutative logic.
+I.e. `x ≤ y ⇨ₗ z ↔ x + y ≤ z` or alternatively `x ⇨ₗ y = sSup { z | z + x ≤ y }`. -/]
 def leftMulResiduation (x y : α) := sSup {z | z * x ≤ y}
 
 /-- Left- and right- residuation operators on a quantale are similar to the Heyting
 operator on complete lattices, but for a non-commutative logic.
-I.e. `x ≤ y ⇨ᵣ z ↔ y * x ≤ z` or alternatively `x ⇨ₗ y = sSup { z | x * z ≤ y }`.
--/
-@[to_additive existing]
+I.e. `x ≤ y ⇨ᵣ z ↔ y * x ≤ z` or alternatively `x ⇨ₗ y = sSup { z | x * z ≤ y }`. -/
+@[to_additive
+/-- Left- and right- residuation operators on an additive quantale are similar
+to the Heyting operator on complete lattices, but for a non-commutative logic.
+I.e. `x ≤ y ⇨ᵣ z ↔ y + x ≤ z` or alternatively `x ⇨ₗ y = sSup { z | x + z ≤ y }`." -/]
 def rightMulResiduation (x y : α) := sSup {z | x * z ≤ y}
 
-@[inherit_doc, to_additive existing]
+@[inherit_doc]
 scoped infixr:60 " ⇨ₗ " => leftMulResiduation
 
-@[inherit_doc, to_additive existing]
+@[inherit_doc]
 scoped infixr:60 " ⇨ᵣ " => rightMulResiduation
 
-/--
-@isnad1 id=eq.0h4v.s6.9f19769085e9 from=seed src=0 shape=1f1cb783 vocab=9f0ef412
--/
+@[inherit_doc]
+scoped[AddQuantale] infixr:60 " ⇨ₗ " => leftAddResiduation
+
+@[inherit_doc]
+scoped[AddQuantale] infixr:60 " ⇨ᵣ " => rightAddResiduation
+
 @[to_additive]
 theorem mul_iSup_distrib : x * ⨆ i, f i = ⨆ i, x * f i := by
   rw [iSup, mul_sSup_distrib, iSup_range]
 
-/--
-@isnad1 id=eq.0h4v.s6.08d0db2fc509 from=seed src=0 shape=dfb5b9da vocab=9f0ef412
--/
 @[to_additive]
 theorem iSup_mul_distrib : (⨆ i, f i) * x = ⨆ i, f i * x := by
   rw [iSup, sSup_mul_distrib, iSup_range]
 
-/--
-@isnad1 id=eq.0h4v.s6.4ffbc5776e60 from=seed src=0 shape=46e19695 vocab=c4a112a0
--/
 @[to_additive]
 theorem mul_sup_distrib : x * (y ⊔ z) = (x * y) ⊔ (x * z) := by
   rw [← iSup_pair, ← sSup_pair, mul_sSup_distrib]
 
-/--
-@isnad1 id=eq.0h4v.s6.a0c58296a3bb from=seed src=0 shape=a6f7df0d vocab=c4a112a0
--/
 @[to_additive]
 theorem sup_mul_distrib : (x ⊔ y) * z = (x * z) ⊔ (y * z) := by
   rw [← (@iSup_pair _ _ _ (fun _? => _? * z) _ _), ← sSup_pair, sSup_mul_distrib]
 
 @[to_additive]
-instance : MulLeftMono α where
+instance (priority := 90) : MulLeftMono α where
   elim := by
     intro _ _ _; simp only; intro
     rwa [← left_eq_sup, ← mul_sup_distrib, sup_of_le_left]
 
 @[to_additive]
-instance : MulRightMono α where
+instance (priority := 90) : MulRightMono α where
   elim := by
     intro _ _ _; simp only; intro
     rwa [← left_eq_sup, ← sup_mul_distrib, sup_of_le_left]
 
-/--
-@isnad1 id=iff.0h4v.s5.c216fa2e9bd4 from=seed src=0 shape=6464c24c vocab=fe17ff78
--/
 @[to_additive]
 theorem leftMulResiduation_le_iff_mul_le : x ≤ y ⇨ₗ z ↔ x * y ≤ z where
   mp h1 := by
@@ -206,9 +166,6 @@ theorem leftMulResiduation_le_iff_mul_le : x ≤ y ⇨ₗ z ↔ x * y ≤ z wher
       iSup_le_iff, implies_true]
   mpr h1 := le_sSup h1
 
-/--
-@isnad1 id=iff.0h4v.s5.7c1854c9edc3 from=seed src=0 shape=84350c21 vocab=33cfc7f6
--/
 @[to_additive]
 theorem rightMulResiduation_le_iff_mul_le : x ≤ y ⇨ᵣ z ↔ y * x ≤ z where
   mp h1 := by
@@ -219,20 +176,11 @@ theorem rightMulResiduation_le_iff_mul_le : x ≤ y ⇨ᵣ z ↔ y * x ≤ z whe
 
 section Zero
 
-variable {α : Type*} [Semigroup α] [CompleteLattice α] [IsQuantale α]
-variable {x : α}
-
-/--
-@isnad1 id=eq.0h2v.s6.6502c8197611 from=seed src=0 shape=cbb11aa0 vocab=cea766ef
--/
 @[to_additive (attr := simp)]
 theorem bot_mul : ⊥ * x = ⊥ := by
   rw [← sSup_empty, sSup_mul_distrib]
   simp only [Set.mem_empty_iff_false, not_false_eq_true, iSup_neg, iSup_bot, sSup_empty]
 
-/--
-@isnad1 id=eq.0h2v.s6.915b27e1960d from=seed src=0 shape=7e40370e vocab=cea766ef
--/
 @[to_additive (attr := simp)]
 theorem mul_bot : x * ⊥ = ⊥ := by
   rw [← sSup_empty, mul_sSup_distrib]

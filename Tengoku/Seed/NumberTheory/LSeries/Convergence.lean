@@ -2,11 +2,10 @@
 Copyright (c) 2024 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.EReal.Basic
 public import Tengoku.Seed.NumberTheory.LSeries.Basic
 
 /-!
@@ -66,7 +65,7 @@ lemma LSeries.abscissaOfAbsConv_le_of_forall_lt_LSeriesSummable {f : ℕ → ℂ
   refine sInf_le_iff.mpr fun y hy ↦ le_of_forall_gt_imp_ge_of_dense fun a ↦ ?_
   replace hy : ∀ (a : ℝ), LSeriesSummable f a → y ≤ a := by simpa [mem_lowerBounds] using hy
   cases a with
-  | coe a₀ => exact_mod_cast fun ha ↦ hy a₀ (h a₀ ha)
+  | coe a₀ => exact mod_cast fun ha ↦ hy a₀ (h a₀ ha)
   | bot => simp
   | top => simp
 

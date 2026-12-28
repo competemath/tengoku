@@ -2,11 +2,10 @@
 Copyright (c) 2023 Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Nat.Choose.Basic
 public import Tengoku.Seed.Data.Sym.Sym2
 
 /-! # Unordered tuples of elements of a list
@@ -25,7 +24,6 @@ from a given list. These are list versions of `Nat.multichoose`.
 
 * Prove `protected theorem Perm.sym (n : ℕ) {xs ys : List α} (h : xs ~ ys) : xs.sym n ~ ys.sym n`
   and lift the result to `Multiset` and `Finset`.
-
 -/
 
 @[expose] public section

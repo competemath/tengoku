@@ -2,7 +2,7 @@
 Copyright (c) 2026 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ These are weak limits for diagrams of shape `WalkingCospan`.
 
 If a category has binary products and weak equalizers, then it has weak pullbacks
 (see `hasWeakPullbacks_of_hasBinaryProducts_of_hasWeakEqualizers`).
-
 -/
 
 @[expose] public section
@@ -63,7 +62,6 @@ abbrev weakPullback.lift {W X Y Z : C} {f : X ⟶ Z} {g : Y ⟶ Z} [HasWeakPullb
     (k : W ⟶ Y) (w : h ≫ f = k ≫ g := by cat_disch) : W ⟶ weakPullback f g :=
   weakLimit.lift _ (PullbackCone.mk h k w)
 
-set_option backward.isDefEq.respectTransparency false in
 lemma weakPullback.exists_lift {W X Y Z : C} (f : X ⟶ Z) (g : Y ⟶ Z) [HasWeakPullback f g]
     (h : W ⟶ X) (k : W ⟶ Y) (w : h ≫ f = k ≫ g := by cat_disch) :
     ∃ (l : W ⟶ weakPullback f g),
@@ -110,7 +108,8 @@ theorem weakPullback.condition {X Y Z : C} {f : X ⟶ Z} {g : Y ⟶ Z} [HasWeakP
     weakPullback.fst f g ≫ f = weakPullback.snd f g ≫ g :=
   PullbackCone.condition _
 
-/-- Given such a diagram, then there is a natural morphism from the weak pullback of
+/--
+Given such a diagram, then there is a natural morphism from the weak pullback of
 `W ⟶ S` and `X ⟶ S` to the weak pullback of `Y ⟶ T` and `Z ⟶ T`.
 
 ```
@@ -158,8 +157,8 @@ def isWeakLimitAux' (t : PullbackCone f g)
     (create :
       ∀ s : PullbackCone f g, { l // l ≫ t.fst = s.fst ∧ l ≫ t.snd = s.snd}) :
     Limits.IsWeakLimit t :=
-  PullbackCone.isWeakLimitAux t (fun s => (create s).1)
-    (fun s => (create s).2.1) (fun s => (create s).2.2)
+  PullbackCone.isWeakLimitAux t (fun s => (create s).val)
+    (fun s => (create s).property.1) (fun s => (create s).property.2)
 
 /-- This is a more convenient formulation to show that a `PullbackCone` constructed using
 `PullbackCone.mk` is a weak limit cone.

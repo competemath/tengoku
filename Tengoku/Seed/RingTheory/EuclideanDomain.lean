@@ -2,13 +2,10 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.GCDMonoid.Basic
-public import Tengoku.Seed.Algebra.EuclideanDomain.Basic
-public import Tengoku.Seed.RingTheory.Ideal.Basic
 public import Tengoku.Seed.RingTheory.PrincipalIdealDomain
 
 /-!
@@ -24,7 +21,6 @@ euclidean domain
 -/
 
 @[expose] public section
-
 
 section
 
@@ -63,7 +59,7 @@ theorem isCoprime_div_gcd_div_gcd_of_gcd_ne_zero (hpq : GCDMonoid.gcd p q ≠ 0)
   (gcd_isUnit_iff _ _).1 <|
     isUnit_gcd_of_eq_mul_gcd
         (EuclideanDomain.mul_div_cancel' (hpq) <| gcd_dvd_left _ _).symm
-        (EuclideanDomain.mul_div_cancel' (hpq) <| gcd_dvd_right _ _).symm <| hpq
+        (EuclideanDomain.mul_div_cancel' (hpq) <| gcd_dvd_right _ _).symm hpq
 
 end GCDMonoid
 

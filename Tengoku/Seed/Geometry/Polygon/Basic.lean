@@ -2,13 +2,13 @@
 Copyright (c) 2026 A. M. Berns. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: A. M. Berns
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Convex.Between
-public import Tengoku.Seed.Algebra.Ring.Defs
-public import Tengoku.Seed.Tactic.Continuity
+
+import Tengoku.Seed.Tactic.Continuity
 
 /-!
 # Polygons
@@ -19,7 +19,6 @@ For the special case `n = 3`, an interconversion is provided with `Affine.Triang
 ## Main definitions
 
 * `Polygon P n`: A polygon with `n` vertices in a type `P`.
-
 -/
 
 @[expose] public section

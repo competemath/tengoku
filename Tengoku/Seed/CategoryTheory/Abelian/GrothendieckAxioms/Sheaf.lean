@@ -2,24 +2,23 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson, Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.Basic
-public import Tengoku.Seed.CategoryTheory.Generator.Sheaf
 public import Tengoku.Seed.CategoryTheory.Sites.Abelian
 public import Tengoku.Seed.CategoryTheory.Sites.Equivalence
 
-/-!
+import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
+import Tengoku.Seed.CategoryTheory.Generator.Sheaf
 
+/-!
 # AB axioms in sheaf categories
 
 If `J` is a Grothendieck topology on a small category `C : Type v`,
 and `A : Type u₁` (with `Category.{v} A`) is a Grothendieck abelian category,
 then `Sheaf J A` is a Grothendieck abelian category.
-
 -/
 
 public section

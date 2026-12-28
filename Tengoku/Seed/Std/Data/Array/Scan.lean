@@ -2,14 +2,14 @@
 Copyright (c) 2026 Chad Sharp. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chad Sharp
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Std.Data.Array.Basic
-public import Tengoku.Seed.Std.Data.Array.Lemmas
-import Tengoku.Seed.Std.Data.List.Scan
 import Tengoku.Seed.Std.Data.List.Lemmas
+import Tengoku.Seed.Std.Data.Array.Lemmas
+meta import Tengoku.Seed.Std.Tactic.Alias
 
 public section
 
@@ -370,7 +370,7 @@ theorem scanlM_eq_scanlM_extract [Monad m] [LawfulMonad m] {f : β → α → m 
 
 @[simp]
 theorem scanrM_eq_scanrM_extract [Monad m] [LawfulMonad m] {f : α → β → m β} {as : Subarray α} :
-    as.scanrM f init = (as.array.extract as.stop as.start).scanrM f init := by
+    as.scanrM f init = (as.array.extract as.start as.stop).scanrM f init := by
   simp only [scanrM, Array.scanrM_extract]
 
 @[simp]
@@ -380,6 +380,6 @@ theorem scanl_eq_scanl_extract {f : β → α → β} {as : Subarray α} :
 
 @[simp]
 theorem scanr_eq_scanr_extract {f : α → β → β} {as : Subarray α} :
-    as.scanr f init = (as.array.extract as.stop as.start).scanr f init := by
+    as.scanr f init = (as.array.extract as.start as.stop).scanr f init := by
   simp only [scanr, Array.scanr_extract]
 end Subarray

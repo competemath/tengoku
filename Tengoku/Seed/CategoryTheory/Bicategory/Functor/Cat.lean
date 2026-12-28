@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,7 +13,6 @@ public import Tengoku.Seed.CategoryTheory.Bicategory.Functor.Pseudofunctor
 
 In this file, we state naturality properties of `mapId'` and `mapComp'`
 for pseudofunctors to `Cat`.
-
 -/
 
 public section
@@ -71,7 +70,6 @@ lemma mapComp'_hom_naturality :
       ((F.map f).toFunctor.map a) :=
   (F.mapComp' f g fg hfg).hom.toNatTrans.naturality a
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in -- Needed in Sites/Descent/IsPrestack.lean
 @[reassoc (attr := simp)]
 lemma mapComp'_inv_naturality :

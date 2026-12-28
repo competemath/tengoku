@@ -2,7 +2,7 @@
 Copyright (c) 2022 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -24,6 +24,8 @@ variable [AddCommGroup M] [Module R M] [Module Sᵐᵒᵖ M] [SMulCommClass R S�
 ```
 The key fact is:
 ```lean
+open scoped TensorProduct
+
 example : Module (R ⊗[ℕ] Sᵐᵒᵖ) M := TensorProduct.Algebra.module
 ```
 Note that the corresponding result holds for the canonically isomorphic ring `R ⊗[ℤ] Sᵐᵒᵖ` but it is
@@ -43,7 +45,7 @@ This file is a place to collect results which are specific to bimodules.
 * `Subbimodule.toSubmodule`
 * `Subbimodule.toSubmodule'`
 
-## Implementation details
+## Implementation notes
 
 For many definitions and lemmas it is preferable to set things up without opposites, i.e., as:
 `[Module S M] [SMulCommClass R S M]` rather than `[Module Sᵐᵒᵖ M] [SMulCommClass R Sᵐᵒᵖ M]`.
@@ -53,11 +55,9 @@ advantage of the fact that `(Sᵐᵒᵖ)ᵐᵒᵖ` is defeq to `S`.
 ## TODO
 
 Develop the theory of two-sided ideals, which have type `Submodule (R ⊗[ℕ] Rᵐᵒᵖ) R`.
-
 -/
 
 @[expose] public section
-
 
 open TensorProduct
 
@@ -74,31 +74,27 @@ variable [Algebra R A] [Algebra R B]
 variable [IsScalarTower R A M] [IsScalarTower R B M]
 variable [SMulCommClass A B M]
 
-/-- A constructor for a subbimodule which demands closure under the two sets of scalars
+/--
+A constructor for a subbimodule which demands closure under the two sets of scalars
 individually, rather than jointly via their tensor product.
 
 Note that `R` plays no role but it is convenient to make this generalisation to support the cases
-`R = ℕ` and `R = ℤ` which both show up naturally. See also `Subbimodule.baseChange`. -/
+`R = ℕ` and `R = ℤ` which both show up naturally. See also `Subbimodule.baseChange`.
+-/
 @[simps]
 def mk (p : AddSubmonoid M) (hA : ∀ (a : A) {m : M}, m ∈ p → a • m ∈ p)
     (hB : ∀ (b : B) {m : M}, m ∈ p → b • m ∈ p) : Submodule (A ⊗[R] B) M :=
   { p with
     carrier := p
     smul_mem' := fun ab m =>
-      TensorProduct.induction_on ab (fun _ => by simp only [zero_smul, SetLike.mem_coe, zero_mem])
+      TensorProduct.inductionOn ab
         (fun a b hm => by simpa only [TensorProduct.Algebra.smul_def] using! hA a (hB b hm))
         fun z w hz hw hm => by simpa only [add_smul] using! p.add_mem (hz hm) (hw hm) }
 
-/--
-@isnad1 id=mem.1h7v.s9.c47a151957d4 from=seed src=0 shape=10b992d4 vocab=1dfd78fa
--/
 theorem smul_mem (p : Submodule (A ⊗[R] B) M) (a : A) {m : M} (hm : m ∈ p) : a • m ∈ p := by
   suffices a • m = a ⊗ₜ[R] (1 : B) • m by exact this.symm ▸ p.smul_mem _ hm
   simp [TensorProduct.Algebra.smul_def]
 
-/--
-@isnad1 id=mem.1h7v.s9.45fab9a76122 from=seed src=0 shape=dd3f6a2f vocab=1dfd78fa
--/
 theorem smul_mem' (p : Submodule (A ⊗[R] B) M) (b : B) {m : M} (hm : m ∈ p) : b • m ∈ p := by
   suffices b • m = (1 : A) ⊗ₜ[R] b • m by exact this.symm ▸ p.smul_mem _ hm
   simp [TensorProduct.Algebra.smul_def]

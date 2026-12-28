@@ -2,12 +2,13 @@
 Copyright (c) 2019 Robert Y. Lewis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public import Lean.ToExpr
+
+import Tengoku.Seed.Init
 
 /-!
 # Additional operations on Expr and rational numbers
@@ -44,6 +45,7 @@ def rat? (e : Expr) : Option Rat := do
 
 /--
 Test if an expression represents an explicit number written in normal form:
+
 * A "natural number in normal form" is an expression `OfNat.ofNat n`, even if it is not of type `ℕ`,
   as long as `n` is a literal.
 * An "integer in normal form" is an expression which is either a natural number in number form,

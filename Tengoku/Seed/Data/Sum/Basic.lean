@@ -2,12 +2,13 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Logic.Function.Basic
-public import Tengoku.Seed.Tactic.MkIffOfInductiveProp
+
+import Tengoku.Seed.Tactic.MkIffOfInductiveProp
 
 /-!
 # Additional lemmas about sum types
@@ -16,7 +17,6 @@ Most of the former contents of this file have been moved to Batteries.
 -/
 
 @[expose] public section
-
 
 universe u v w x
 
@@ -139,7 +139,7 @@ theorem update_inr_apply_inr' {γ : α ⊕ β → Type*} [DecidableEq β] [Decid
 lemma rec_update_left {γ : α ⊕ β → Sort*} [DecidableEq α] [DecidableEq β]
     (f : ∀ a, γ (.inl a)) (g : ∀ b, γ (.inr b)) (a : α) (x : γ (.inl a)) :
     Sum.rec (update f a x) g = update (Sum.rec f g) (.inl a) x :=
-  Function.rec_update Sum.inl_injective (Sum.rec · g) (fun _ _ => rfl) (fun
+  Function.rec_update (Sum.rec · g) (fun _ _ => rfl) (fun
     | _, _, .inl _, h => (h _ rfl).elim
     | _, _, .inr _, _ => rfl) _ _ _
 
@@ -147,7 +147,7 @@ lemma rec_update_left {γ : α ⊕ β → Sort*} [DecidableEq α] [DecidableEq �
 lemma rec_update_right {γ : α ⊕ β → Sort*} [DecidableEq α] [DecidableEq β]
     (f : ∀ a, γ (.inl a)) (g : ∀ b, γ (.inr b)) (b : β) (x : γ (.inr b)) :
     Sum.rec f (update g b x) = update (Sum.rec f g) (.inr b) x :=
-  Function.rec_update Sum.inr_injective (Sum.rec f) (fun _ _ => rfl) (fun
+  Function.rec_update (Sum.rec f) (fun _ _ => rfl) (fun
     | _, _, .inr _, h => (h _ rfl).elim
     | _, _, .inl _, _ => rfl) _ _ _
 
@@ -170,6 +170,19 @@ theorem swap_leftInverse : Function.LeftInverse (@swap α β) swap :=
 @[simp]
 theorem swap_rightInverse : Function.RightInverse (@swap α β) swap :=
   swap_swap
+
+theorem swap_injective : Function.Injective (@swap α β) :=
+  swap_leftInverse.injective
+
+theorem swap_surjective : Function.Surjective (@swap α β) :=
+  swap_leftInverse.surjective
+
+theorem swap_bijective : Function.Bijective (@swap α β) :=
+  ⟨swap_injective, swap_surjective⟩
+
+@[simp]
+theorem swap_inj {x y : α ⊕ β} : swap x = swap y ↔ x = y :=
+  swap_injective.eq_iff
 
 mk_iff_of_inductive_prop Sum.LiftRel Sum.liftRel_iff
 
@@ -274,12 +287,12 @@ theorem map_surjective {f : α → γ} {g : β → δ} :
 @[simp]
 theorem map_bijective {f : α → γ} {g : β → δ} :
     Bijective (Sum.map f g) ↔ Bijective f ∧ Bijective g :=
-  (map_injective.and map_surjective).trans <| and_and_and_comm
+  (map_injective.and map_surjective).trans and_and_and_comm
 
 end Sum
 
 /-!
-### Ternary sum
+## Ternary sum
 
 Abbreviations for the maps from the summands to `α ⊕ β ⊕ γ`. This is useful for pattern-matching.
 -/
@@ -304,7 +317,7 @@ def in₂ (c : γ) : α ⊕ (β ⊕ γ) :=
 end Sum3
 
 /-!
-### PSum
+## PSum
 -/
 
 namespace PSum

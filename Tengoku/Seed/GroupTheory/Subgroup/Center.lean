@@ -2,7 +2,7 @@
 Copyright (c) 2020 Kexing Ying. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kexing Ying
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,6 @@ public import Tengoku.Seed.GroupTheory.Submonoid.Center
 
 /-!
 # Centers of subgroups
-
 -/
 
 @[expose] public section
@@ -41,7 +40,7 @@ theorem center_toSubmonoid : (center G).toSubmonoid = Submonoid.center G :=
   rfl
 
 instance center.isMulCommutative : IsMulCommutative (center G) :=
-  ⟨⟨fun a b => Subtype.ext (b.2.comm a).symm⟩⟩
+  ⟨⟨fun a b => Subtype.ext (b.property.comm a).symm⟩⟩
 
 variable {G} in
 /-- The center of isomorphic groups are isomorphic. -/
@@ -103,8 +102,8 @@ theorem center_eq_top [hG : IsMulCommutative G] : center G = ⊤ :=
     center_eq_top_iff.mpr hG
 
 /-- A group is commutative if the center is the whole group. -/
-@[to_additive /-- An additive group is commutative if the center is the whole group. -/,
-  instance_reducible]
+@[to_additive (attr := instance_reducible)
+/-- An additive group is commutative if the center is the whole group. -/]
 def _root_.Group.commGroupOfCenterEqTop (h : center G = ⊤) : CommGroup G :=
   { ‹Group G› with
     mul_comm := by
@@ -126,8 +125,11 @@ protected theorem center_pi {η : Type*} {G : η → Type*} [Π i, Group (G i)] 
 section Normalizer
 
 @[to_additive]
-instance instNormalCenter : (center G).Normal :=
-  ⟨fun a ha b ↦ by simpa [mem_center_iff.mp ha b]⟩
+lemma normal_of_le_center {H : Subgroup G} (hH : H ≤ Subgroup.center G) : H.Normal :=
+  ⟨fun a ha b ↦ by simpa [mem_center_iff.mp (hH ha) b]⟩
+
+@[to_additive]
+instance instNormalCenter : (center G).Normal := (center G).normal_of_le_center le_rfl
 
 @[to_additive]
 theorem center_le_normalizer (s : Set G) : center G ≤ normalizer s := by

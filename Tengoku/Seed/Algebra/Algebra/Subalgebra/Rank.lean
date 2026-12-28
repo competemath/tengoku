@@ -2,23 +2,20 @@
 Copyright (c) 2024 Jz Pan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jz Pan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Dimension.Free
-public import Tengoku.Seed.LinearAlgebra.Dimension.Subsingleton
 public import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
-
 # Some results on the ranks of subalgebras
 
 This file contains some results on the ranks of subalgebras,
 which are corollaries of `rank_mul_rank`.
 Since their proof essentially depends on the fact that a non-trivial commutative ring
 satisfies the strong rank condition, we put them into a separate file.
-
 -/
 
 public section

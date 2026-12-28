@@ -2,11 +2,10 @@
 Copyright (c) 2026 Vasilii Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasilii Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.ComputeAsymptotics.Multiseries.Defs
 public import Tengoku.Seed.Tactic.ComputeAsymptotics.Multiseries.Basis
 
 /-!
@@ -25,7 +24,6 @@ For each construction, we provide two definitions: one for `Multiseries` and one
 `MultiseriesExpansion`. We then prove structural `simp`-lemmas describing their relationships with
 `MultiseriesExpansion.seq` and `MultiseriesExpansion.toFun`. Finally, we prove that all
 constructions are `Sorted` and `Approximates` their attached functions.
-
 -/
 
 @[expose] public section

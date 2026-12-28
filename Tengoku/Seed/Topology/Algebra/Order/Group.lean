@@ -2,13 +2,14 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Group.Basic
 public import Tengoku.Seed.Topology.Algebra.Group.Defs
 public import Tengoku.Seed.Topology.Order.LeftRightNhds
+
+import Tengoku.Seed.Algebra.Order.Group.Basic
 
 /-!
 # Topology on a linear ordered commutative group
@@ -19,7 +20,6 @@ We also prove continuity of `abs : G → G` and provide convenience lemmas like 
 -/
 
 public section
-
 
 open Set Filter Function
 
@@ -115,7 +115,7 @@ theorem denseRange_zpow_iff_surjective {a : G} :
     · have H : range (a⁻¹ ^ · : ℤ → G) = range (a ^ · : ℤ → G) := by
         simpa only [← inv_zpow, zpow_neg, comp_def] using neg_surjective.range_comp (a ^ · : ℤ → G)
       rw [← H]
-      apply this <;> simpa only [H, one_lt_inv']
+      apply this <;> simpa only [H, one_lt_inv]
   intro b
   obtain ⟨m, hm, hm'⟩ : ∃ m : ℤ, a ^ m ∈ Ioo b (b * a * a) := by
     have hne : (Ioo b (b * a * a)).Nonempty := ⟨b * a, by simpa⟩

@@ -2,14 +2,15 @@
 Copyright (c) 2025 Xavier Roblot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen, Alex J. Best, Xavier Roblot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Int.Associated
-public import Tengoku.Seed.Data.Int.NatAbs
 public import Tengoku.Seed.LinearAlgebra.Determinant
 public import Tengoku.Seed.LinearAlgebra.FreeModule.Finite.Quotient
+
+import Tengoku.Seed.Data.Int.Associated
+import Tengoku.Seed.Data.Int.NatAbs
 
 /-! # Cardinal of quotient of free finite `ℤ`-modules by submodules of full rank
 
@@ -18,7 +19,6 @@ public import Tengoku.Seed.LinearAlgebra.FreeModule.Finite.Quotient
 * `Submodule.natAbs_det_basis_change`: let `b` be a `ℤ`-basis for a module `M` over `ℤ` and
   let `bN` be a basis for a submodule `N` of the same dimension. Then the cardinal of `M ⧸ N`
   is given by taking the determinant of `bN` over `b`.
-
 -/
 
 public section

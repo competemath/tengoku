@@ -2,21 +2,17 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Chris Hughes, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Units.Hom
 public import Tengoku.Seed.Data.ZMod.Basic
 public import Tengoku.Seed.RingTheory.LocalRing.MaximalIdeal.Basic
-public import Tengoku.Seed.RingTheory.Ideal.Maps
 
 /-!
-
 # Local rings homomorphisms
 
 We prove basic properties of local rings homomorphisms.
-
 -/
 
 public section
@@ -78,7 +74,7 @@ variable [CommSemiring R] [IsLocalRing R] [CommSemiring S] [IsLocalRing S]
 /-- A ring homomorphism between local rings is a local ring hom iff it reflects units,
 i.e. any preimage of a unit is still a unit. -/
 @[stacks 07BJ]
-theorem local_hom_TFAE (f : R →+* S) :
+theorem local_hom_tfae (f : R →+* S) :
     List.TFAE
       [IsLocalHom f, f '' maximalIdeal R ⊆ maximalIdeal S,
         (maximalIdeal R).map f ≤ maximalIdeal S, maximalIdeal R ≤ (maximalIdeal S).comap f,
@@ -93,8 +89,10 @@ theorem local_hom_TFAE (f : R →+* S) :
   tfae_have 5 → 4 := fun h ↦ le_of_eq h.symm
   tfae_finish
 
+@[deprecated (since := "2026-10-27")] alias local_hom_TFAE := local_hom_tfae
+
 lemma maximalIdeal_comap (f : R →+* S) [IsLocalHom f] : (maximalIdeal S).comap f = maximalIdeal R :=
-  ((local_hom_TFAE _).out 1 5).mp ‹_›
+  ((local_hom_tfae _).out 1 5).mp ‹_›
 
 theorem map_maximalIdeal_le (f : R →+* S) [IsLocalHom f] :
     (maximalIdeal R).map f ≤ maximalIdeal S := by
@@ -120,7 +118,7 @@ lemma _root_.IsLocalHom.of_surjective [CommRing R] [CommRing S] [Nontrivial S] [
     (f : R →+* S) (hf : Function.Surjective f) :
     IsLocalHom f := by
   have := IsLocalRing.of_surjective' f ‹_›
-  refine ((local_hom_TFAE f).out 4 1).mp ?_
+  refine ((local_hom_tfae f).out 4 1).mp ?_
   have := Ideal.comap_isMaximal_of_surjective f hf (K := maximalIdeal S)
   exact ((maximal_ideal_unique R).unique (inferInstanceAs (maximalIdeal R).IsMaximal) this).le
 
@@ -129,7 +127,7 @@ alias _root_.Function.Surjective.isLocalHom := _root_.IsLocalHom.of_surjective
 /-- If `f : R →+* S` is a surjective local ring hom, then the induced units map is surjective. -/
 theorem surjective_units_map_of_local_ringHom [Semiring R] [Semiring S] (f : R →+* S)
     (hf : Function.Surjective f) (h : IsLocalHom f) :
-    Function.Surjective (Units.map <| f.toMonoidHom) := by
+    Function.Surjective (Units.map f.toMonoidHom) := by
   intro a
   obtain ⟨b, hb⟩ := hf (a : S)
   use (isUnit_of_map_unit f b (by rw [hb]; exact Units.isUnit _)).unit

@@ -2,11 +2,10 @@
 Copyright (c) 2025 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.CatCommSq
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.Categorical.CatCospanTransform
 
 /-! # Categorical pullbacks
@@ -39,11 +38,13 @@ equivalent to `CatCommSqOver F G X`.
   `CategoricalPullback (whiskeringRight X A B|>.obj F) (whiskeringRight X C B|>.obj G)`.
 
 ## References
+
 * [Kerodon: section 1.4.5.2](https://kerodon.net/tag/032Y)
-* [Niles Johnson, Donald Yau, *2-Dimensional Categories*](https://arxiv.org/abs/2002.06055),
+* [Niles Johnson, Donald Yau, _2-Dimensional Categories_](https://arxiv.org/abs/2002.06055),
   example 5.3.9, although we take a slightly different (equivalent) model of the object.
 
-## TODOs:
+## TODO
+
 * 2-functoriality of the construction with respect to "transformation of categorical
   cospans".
 * Full equivalence-invariance of the notion (follows from suitable 2-functoriality).
@@ -57,6 +58,7 @@ equivalent to `CatCommSqOver F G X`.
 * Stability of (co)fibered categories under categorical pullbacks.
 
 ### Implementations note:
+
 In this file, a few proofs could be removed in favor of letting autoParams fill them
 in automatically: they are kept intentionally for performance reasons.
 -/
@@ -205,7 +207,7 @@ variable (X : Type u₄) [Category.{v₄} X]
 variable (F G) in
 /-- The data of a categorical commutative square over a cospan `F, G` with cone point `X` is
 that of a functor `T : X ⥤ A`, a functor `L : X ⥤ C`, and a `CatCommSq T L F G`.
-Note that this is *exactly* what an object of
+Note that this is _exactly_ what an object of
 `((whiskeringRight X A B).obj F) ⊡ ((whiskeringRight X C B).obj G)` is,
 so `CatCommSqOver F G X` is in equivalent to
 `((whiskeringRight X A B).obj F) ⊡ ((whiskeringRight X C B).obj G)`,
@@ -264,7 +266,7 @@ lemma iso_hom_naturality (S : CatCommSqOver F G X) {x x' : X} (f : x ⟶ x') :
 lemma w_app {S S' : CatCommSqOver F G X} (φ : S ⟶ S') (x : X) :
     F.map (φ.fst.app x) ≫ S'.iso.hom.app x =
     S.iso.hom.app x ≫ G.map (φ.snd.app x) :=
-  NatTrans.congr_app φ.w x
+  congr($(φ.w).app x)
 
 variable (F G)
 
@@ -288,7 +290,6 @@ def e :
     sndFunctor F G X ⋙ (whiskeringRight X C B).obj G :=
   NatIso.ofComponents (fun S ↦ S.iso)
 
-set_option backward.defeqAttrib.useBackward true in
 variable {F G X} in
 /-- A constructor for isomorphisms in CatCommSqOver -/
 @[simps!]
@@ -389,7 +390,7 @@ def mkNatIso {J K : X ⥤ F ⊡ G}
     J ≅ K :=
   NatIso.ofComponents
     (fun x ↦ CategoricalPullback.mkIso (e₁.app x) (e₂.app x)
-      (by simpa using NatTrans.congr_app coh x))
+      (by simpa using congr($(coh).app x)))
     (fun {_ _} f ↦ by
       ext
       · exact e₁.hom.naturality f
@@ -466,7 +467,6 @@ variable {A₁ : Type u₄} {B₁ : Type u₅} {C₁ : Type u₆}
   [Category.{v₄} A₁] [Category.{v₅} B₁] [Category.{v₆} C₁]
   {F₁ : A₁ ⥤ B₁} {G₁ : C₁ ⥤ B₁}
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Functorially transform a `CatCommSqOver F G X` by whiskering it with a
 `CatCospanTransform`. -/
 @[simps!]
@@ -608,7 +608,6 @@ variable
     {X : Type u₄} {Y : Type u₅} {Z : Type u₆}
     [Category.{v₄} X] [Category.{v₅} Y] [Category.{v₆} Z]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- A functor `U : X ⥤ Y` (functorially) induces a functor
 `CatCommSqOver F G Y ⥤ CatCommSqOver F G X` by whiskering left the underlying
 categorical commutative square by U. -/

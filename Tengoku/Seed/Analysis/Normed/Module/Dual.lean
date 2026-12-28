@@ -2,17 +2,14 @@
 Copyright (c) 2020 Heather Macbeth. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Heather Macbeth, Michał Świętek
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.LocallyConvex.Polar
-public import Tengoku.Seed.Analysis.Normed.Module.RCLike.Basic
-public import Tengoku.Seed.Data.Set.Finite.Lemmas
 public import Tengoku.Seed.Analysis.LocallyConvex.AbsConvex
-public import Tengoku.Seed.Analysis.Normed.Module.Convex
-public import Tengoku.Seed.Analysis.RCLike.Lemmas
+public import Tengoku.Seed.Analysis.LocallyConvex.Polar
 public import Tengoku.Seed.Analysis.LocallyConvex.SeparatingDual
+public import Tengoku.Seed.Analysis.RCLike.Lemmas
 
 /-!
 # Polar sets in the strong dual of a normed space
@@ -26,7 +23,7 @@ In this file we study polar sets in the strong dual `StrongDual` of a normed spa
 
 ## References
 
-* [Conway, John B., A course in functional analysis][conway1990]
+* {cite "conway1990"}[Conway, John B., A course in functional analysis]
 
 ## Tags
 
@@ -35,9 +32,9 @@ strong dual, polar
 
 public section
 
-noncomputable section
+open Bornology
 
-open Topology Bornology
+open scoped Topology
 
 namespace NormedSpace
 
@@ -48,49 +45,30 @@ open Metric Set StrongDual
 variable (𝕜 : Type*) [NontriviallyNormedField 𝕜]
 variable {E : Type*} [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
 
-/--
-@isnad1 id=isclosed.0h3v.s7.594cc59774f5 from=seed src=0 shape=78af5535 vocab=77ec5bd5
--/
 theorem isClosed_polar (s : Set E) : IsClosed (StrongDual.polar 𝕜 s) := by
   dsimp only [StrongDual.polar]
   simp only [LinearMap.polar_eq_iInter, LinearMap.flip_apply]
   refine isClosed_biInter fun z _ => ?_
   exact isClosed_Iic.preimage (ContinuousLinearMap.apply 𝕜 𝕜 z).continuous.norm
 
-/--
-@isnad1 id=eq.0h3v.s7.f5493dd68a8f from=seed src=0 shape=746a2203 vocab=0f4aac4a
--/
 @[simp]
 theorem polar_closure (s : Set E) : StrongDual.polar 𝕜 (closure s) = StrongDual.polar 𝕜 s :=
   ((topDualPairing 𝕜 E).flip.polar_antitone subset_closure).antisymm <|
     (topDualPairing 𝕜 E).flip.polar_gc.l_le <|
       closure_minimal ((topDualPairing 𝕜 E).flip.polar_gc.le_u_l s) <| by
         simpa [LinearMap.flip_flip] using!
-          (isClosed_polar _ _).preimage (ContinuousLinearMap.apply 𝕜 𝕜 (E := E)).continuous
+          (isClosed_polar _ _).preimage (ContinuousLinearMap.apply 𝕜 𝕜 (E' := E)).continuous
 
 variable {𝕜}
 
 /-- If `x'` is a `StrongDual 𝕜 E` element such that the norms `‖x' z‖` are bounded for `z ∈ s`, then
-a small scalar multiple of `x'` is in `polar 𝕜 s`.
-@isnad1 id=mem.1h5v.s9.ee84c37d7d50 from=seed src=0 shape=2d3c1a8d vocab=7686cea4
--/
+a small scalar multiple of `x'` is in `polar 𝕜 s`. -/
 theorem smul_mem_polar {s : Set E} {x' : StrongDual 𝕜 E} {c : 𝕜} (hc : ∀ z, z ∈ s → ‖x' z‖ ≤ ‖c‖) :
     c⁻¹ • x' ∈ StrongDual.polar 𝕜 s := by
   by_cases c_zero : c = 0
-  · simp only [c_zero, inv_zero, zero_smul]
-    exact (topDualPairing 𝕜 E).flip.zero_mem_polar _
-  have eq : ∀ z, ‖c⁻¹ • x' z‖ = ‖c⁻¹‖ * ‖x' z‖ := fun z => norm_smul c⁻¹ _
-  have le : ∀ z, z ∈ s → ‖c⁻¹ • x' z‖ ≤ ‖c⁻¹‖ * ‖c‖ := by
-    intro z hzs
-    rw [eq z]
-    apply mul_le_mul (le_of_eq rfl) (hc z hzs) (norm_nonneg _) (norm_nonneg _)
-  have cancel : ‖c⁻¹‖ * ‖c‖ = 1 := by
-    simp only [c_zero, norm_eq_zero, Ne, not_false_iff, inv_mul_cancel₀, norm_inv]
-  rwa [cancel] at le
+  · simp [c_zero]
+  · exact (LinearMap.inv_smul_mem_polar_iff _ c_zero).mpr hc
 
-/--
-@isnad1 id=le.2h4v.s9.42f5b9309ab4 from=seed src=0 shape=1d219b2e vocab=eef91399
--/
 theorem polar_ball_subset_closedBall_div {c : 𝕜} (hc : 1 < ‖c‖) {r : ℝ} (hr : 0 < r) :
     StrongDual.polar 𝕜 (ball (0 : E) r) ⊆ closedBall (0 : StrongDual 𝕜 E) (‖c‖ / r) := by
   intro x' hx'
@@ -104,9 +82,6 @@ theorem polar_ball_subset_closedBall_div {c : 𝕜} (hc : 1 < ‖c‖) {r : ℝ}
 
 variable (𝕜)
 
-/--
-@isnad1 id=le.0h3v.s8.dd1966c70570 from=seed src=0 shape=1ad94da4 vocab=809aa4f0
--/
 theorem closedBall_inv_subset_polar_closedBall {r : ℝ} :
     closedBall (0 : StrongDual 𝕜 E) r⁻¹ ⊆ StrongDual.polar 𝕜 (closedBall (0 : E) r) :=
   fun x' hx' x hx =>
@@ -119,9 +94,7 @@ theorem closedBall_inv_subset_polar_closedBall {r : ℝ} :
     _ ≤ 1 := div_self_le_one r
 
 /-- The `polar` of closed ball in a normed space `E` is the closed ball of the dual with inverse
-radius.
-@isnad1 id=eq.1h3v.s9.44a53d0788c4 from=seed src=0 shape=fa30e986 vocab=9fb129da
--/
+radius. -/
 theorem polar_closedBall {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] {r : ℝ}
     (hr : 0 < r) :
     StrongDual.polar 𝕜 (closedBall (0 : E) r) = closedBall (0 : StrongDual 𝕜 E) r⁻¹ := by
@@ -131,18 +104,13 @@ theorem polar_closedBall {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [
   refine ContinuousLinearMap.opNorm_le_of_ball hr (inv_nonneg.mpr hr.le) fun z _ => ?_
   simpa only [one_div] using! LinearMap.bound_of_ball_bound' hr 1 x'.toLinearMap h z
 
-/--
-@isnad1 id=eq.1h3v.s9.62cfe5e6a757 from=seed src=0 shape=81985b84 vocab=02151e8b
--/
 theorem polar_ball {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] {r : ℝ}
     (hr : 0 < r) : StrongDual.polar 𝕜 (ball (0 : E) r) = closedBall (0 : StrongDual 𝕜 E) r⁻¹ := by
   let : NormedSpace ℝ E := .restrictScalars ℝ 𝕜 E
   rw [← polar_closedBall hr, ← closure_ball _ hr.ne', polar_closure]
 
 /-- Given a neighborhood `s` of the origin in a normed space `E`, the dual norms of all elements of
-the polar `polar 𝕜 s` are bounded by a constant.
-@isnad1 id=isbounde.1h3v.s7.3a3482040da2 from=seed src=0 shape=c0db6683 vocab=274a9a97
--/
+the polar `polar 𝕜 s` are bounded by a constant. -/
 theorem isBounded_polar_of_mem_nhds_zero {s : Set E} (s_nhds : s ∈ 𝓝 (0 : E)) :
     IsBounded (StrongDual.polar 𝕜 s) := by
   obtain ⟨a, ha⟩ : ∃ a : 𝕜, 1 < ‖a‖ := NormedField.exists_one_lt_norm 𝕜
@@ -151,9 +119,6 @@ theorem isBounded_polar_of_mem_nhds_zero {s : Set E} (s_nhds : s ∈ 𝓝 (0 : E
     (((topDualPairing 𝕜 E).flip.polar_antitone r_ball).trans <|
       polar_ball_subset_closedBall_div ha r_pos)
 
-/--
-@isnad1 id=eq.1h3v.s9.d199246d9d49 from=seed src=0 shape=f1fcb489 vocab=e9cfca65
--/
 theorem sInter_polar_eq_closedBall {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     {r : ℝ} (hr : 0 < r) :
     ⋂₀ (StrongDual.polar 𝕜 '' { F | F.Finite ∧ F ⊆ closedBall (0 : E) r⁻¹ }) = closedBall 0 r := by
@@ -176,36 +141,14 @@ variable [Module 𝕜 E] [Module 𝕜 F]
 variable {B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜} (s : Set E)
 
 open ComplexOrder in
-/--
-@isnad1 id=absconve.0h5v.s8.58b70fe70f56 from=seed src=0 shape=bf33b5d6 vocab=1ebd8de8
--/
-theorem polar_AbsConvex : AbsConvex 𝕜 (B.polar s) := by
+theorem absConvex_polar : AbsConvex 𝕜 (B.polar s) := by
   rw [polar_eq_biInter_preimage]
   exact AbsConvex.iInter₂ fun i hi =>
     ⟨balanced_closedBall_zero.mulActionHom_preimage (f := (B i : (F →ₑ[(RingHom.id 𝕜)] 𝕜))),
       (convex_RCLike_iff_convex_real.mpr (convex_closedBall 0 1)).linear_preimage _⟩
 
+@[deprecated (since := "2026-12-02")] alias polar_AbsConvex := absConvex_polar
+
 end NormedField
 
 end LinearMap
-
-section Deprecated
-
-variable (𝕜 : Type*) [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-
-@[deprecated SeparatingDual.eq_zero_of_forall_dual_eq_zero (since := "2026-03-18")]
-theorem NormedSpace.eq_zero_of_forall_dual_eq_zero {x : E}
-    (h : ∀ f : StrongDual 𝕜 E, f x = 0) : x = 0 :=
-  SeparatingDual.eq_zero_of_forall_dual_eq_zero h
-
-@[deprecated SeparatingDual.eq_zero_iff_forall_dual_eq_zero (since := "2026-03-18")]
-theorem NormedSpace.eq_zero_iff_forall_dual_eq_zero (x : E) :
-    x = 0 ↔ ∀ g : StrongDual 𝕜 E, g x = 0 :=
-  SeparatingDual.eq_zero_iff_forall_dual_eq_zero x
-
-@[deprecated SeparatingDual.eq_iff_forall_dual_eq (since := "2026-03-18")]
-theorem NormedSpace.eq_iff_forall_dual_eq {x y : E} :
-    x = y ↔ ∀ g : StrongDual 𝕜 E, g x = g y :=
-  SeparatingDual.eq_iff_forall_dual_eq
-
-end Deprecated

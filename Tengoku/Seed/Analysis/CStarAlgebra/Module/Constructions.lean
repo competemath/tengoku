@@ -2,15 +2,16 @@
 Copyright (c) 2024 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.CStarAlgebra.Module.Defs
 public import Tengoku.Seed.Analysis.CStarAlgebra.Module.Synonym
 public import Tengoku.Seed.Analysis.InnerProductSpace.Basic
-public import Tengoku.Seed.Topology.MetricSpace.Bilipschitz
+
 import Tengoku.Seed.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import Tengoku.Seed.Topology.MetricSpace.Bilipschitz
 
 /-! # Constructions of Hilbert C⋆-modules
 
@@ -19,12 +20,13 @@ For some of the types listed below, the instance is declared on the type synonym
 (with the notation `C⋆ᵐᵒᵈ E`), instead of on `E` itself; we explain the reasoning behind each
 decision below.
 
-1. `A` as a `CStarModule` over itself.
+1. `A` as a `CStarModule` over itself (a scoped instance, see below).
 2. `C⋆ᵐᵒᵈ(A, E × F)` as a `CStarModule` over `A`, when `E` and `F` are themselves `CStarModule`s
   over `A`.
 3. `C⋆ᵐᵒᵈ (A, Π i : ι, E i)` as a `CStarModule` over `A`, when each `E i` is a `CStarModule` over
   `A` and `ι` is a `Fintype`.
-4. `E` as a `CStarModule` over `ℂ`, when `E` is an `InnerProductSpace` over `ℂ`.
+4. `E` as a `CStarModule` over `ℂ`, when `E` is an `InnerProductSpace` over `ℂ` (a scoped
+  instance, see below).
 
 For `E × F` and `Π i : ι, E i`, we are required to declare the instance on a type synonym rather
 than on the product or pi-type itself because the existing norm on these types does not agree with
@@ -41,6 +43,12 @@ instance the application of `CStarModule.norm_eq_sqrt_norm_inner_self` in the pr
 `WithCStarModule.max_le_prod_norm` below). However, we believe that this, hopefully rare,
 inconvenience is outweighed by avoiding translating between type synonyms where possible.
 
+Both instances are scoped in the `WithCStarModule` namespace. As a global instance, the one on an
+inner product space `E` would apply to every complex inner product space, so `inner ℂ x y` would be
+elaborated through `CStarModule.toInner` and the `simp` lemmas about `CStarModule` would rewrite
+ordinary complex inner products. The one on `A` is scoped too, so that `Inner ℂ ℂ` is not found
+through `CStarModule.toInner` under `open scoped ComplexOrder` either.
+
 For more details on the importance of the `WithCStarModule` type synonym, see the module
 documentation for `Analysis.CStarAlgebra.Module.Synonym`.
 
@@ -52,13 +60,12 @@ We provide a sanity check ensuring that these two instances are definitionally e
 that the `Inner ℂ ℂ` instance from `InnerProductSpace` is definitionally equal to the one inherited
 from the `CStarModule` instances.
 
-Note that `C⋆ᵐᵒᵈ(A, E)` is *already* equipped with a bornology and uniformity whenever `E` is
+Note that `C⋆ᵐᵒᵈ(A, E)` is _already_ equipped with a bornology and uniformity whenever `E` is
 (namely, the pullback of the respective structures through `WithCStarModule.equiv`), so in each of
 the above cases, it is necessary to temporarily instantiate `C⋆ᵐᵒᵈ(A, E)` with
 `CStarModule.normedAddCommGroup`, show the resulting type is bilipschitz equivalent to `E` via
 `WithCStarModule.equiv` (in the first and last case, this map is actually trivially an isometry),
 and then replace the uniformity and bornology with the correct ones.
-
 -/
 
 @[expose] public section
@@ -75,23 +82,22 @@ section Self
 
 variable [StarOrderedRing A]
 
-/-- Reinterpret a C⋆-algebra `A` as a `CStarModule` over itself. -/
-instance : CStarModule A A where
+/-- Reinterpret a C⋆-algebra `A` as a `CStarModule` over itself, with `⟪x, y⟫_A = y * star x`.
+
+This is a scoped instance: use `open scoped WithCStarModule`. -/
+scoped instance : CStarModule A A where
   inner x y := y * star x
   inner_add_right := add_mul ..
   inner_self_nonneg := mul_star_self_nonneg _
-  inner_self := CStarRing.mul_star_self_eq_zero_iff _
-  inner_op_smul_right := mul_assoc ..
+  inner_self := mul_star_self_eq_zero
+  inner_smul_right := mul_assoc ..
   inner_smul_right_complex := smul_mul_assoc ..
   star_inner x y := by simp
   norm_eq_sqrt_norm_inner_self {x} := by
     rw [← sq_eq_sq₀ (norm_nonneg _) (by positivity)]
-    simpa [sq] using Eq.symm <| CStarRing.norm_self_mul_star
+    simpa [sq] using Eq.symm CStarRing.norm_self_mul_star
 
 open scoped InnerProductSpace in
-/--
-@isnad1 id=eq.0h3v.s7.0ece74fe44bd from=seed src=0 shape=6df926ff vocab=86c6cca0
--/
 lemma inner_def (x y : A) : ⟪x, y⟫_A = y * star x := rfl
 
 end Self
@@ -110,20 +116,11 @@ variable [CStarModule A E] [CStarModule A F]
 noncomputable instance : Norm C⋆ᵐᵒᵈ(A, E × F) where
   norm x := √‖⟪x.1, x.1⟫_A + ⟪x.2, x.2⟫_A‖
 
-/--
-@isnad1 id=eq.0h4v.s8.90759b606d50 from=seed src=0 shape=7aaa3ec7 vocab=dc42b83a
--/
 lemma prod_norm (x : C⋆ᵐᵒᵈ(A, E × F)) : ‖x‖ = √‖⟪x.1, x.1⟫_A + ⟪x.2, x.2⟫_A‖ := rfl
 
-/--
-@isnad1 id=eq.0h4v.s8.1caf886c74d8 from=seed src=0 shape=91b60779 vocab=24253b76
--/
 lemma prod_norm_sq (x : C⋆ᵐᵒᵈ(A, E × F)) : ‖x‖ ^ 2 = ‖⟪x.1, x.1⟫_A + ⟪x.2, x.2⟫_A‖ := by
   simp [prod_norm]
 
-/--
-@isnad1 id=le.0h4v.s7.638cb93335d1 from=seed src=0 shape=038093bc vocab=dd3c2fa6
--/
 lemma prod_norm_le_norm_add (x : C⋆ᵐᵒᵈ(A, E × F)) : ‖x‖ ≤ ‖x.1‖ + ‖x.2‖ := by
   refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
   calc ‖x‖ ^ 2 ≤ ‖⟪x.1, x.1⟫_A‖ + ‖⟪x.2, x.2⟫_A‖ := prod_norm_sq x ▸ norm_add_le _ _
@@ -145,19 +142,13 @@ noncomputable instance : CStarModule A C⋆ᵐᵒᵈ(A, E × F) where
       exact le_add_of_nonneg_right CStarModule.inner_self_nonneg |>.trans_eq h
     · refine inner_self.mp <| le_antisymm ?_ (inner_self_nonneg (A := A))
       exact le_add_of_nonneg_left CStarModule.inner_self_nonneg |>.trans_eq h
-  inner_op_smul_right := by simp [mul_add]
+  inner_smul_right := by simp [mul_add]
   inner_smul_right_complex := by simp [smul_add]
   star_inner x y := by simp
   norm_eq_sqrt_norm_inner_self {x} := by with_reducible_and_instances rfl
 
-/--
-@isnad1 id=eq.0h5v.s8.832a84e3e51d from=seed src=0 shape=e9c6e8c6 vocab=d9d54eff
--/
 lemma prod_inner (x y : C⋆ᵐᵒᵈ(A, E × F)) : ⟪x, y⟫_A = ⟪x.1, y.1⟫_A + ⟪x.2, y.2⟫_A := rfl
 
-/--
-@isnad1 id=le.0h4v.s7.a5d6ed8d5b54 from=seed src=0 shape=7633ba1d vocab=cde2f67a
--/
 lemma max_le_prod_norm (x : C⋆ᵐᵒᵈ(A, E × F)) : max ‖x.1‖ ‖x.2‖ ≤ ‖x‖ := by
   rw [prod_norm]
   simp only [norm_eq_sqrt_norm_inner_self (A := A) (E := E),
@@ -169,9 +160,6 @@ lemma max_le_prod_norm (x : C⋆ᵐᵒᵈ(A, E × F)) : max ‖x.1‖ ‖x.2‖ 
     all_goals
       aesop (add safe apply CStarModule.inner_self_nonneg)
 
-/--
-@isnad1 id=le.0h4v.s7.8bd247e46ea3 from=seed src=0 shape=cf211533 vocab=d45ab8bb
--/
 lemma norm_equiv_le_norm_prod (x : C⋆ᵐᵒᵈ(A, E × F)) : ‖equiv A (E × F) x‖ ≤ ‖x‖ :=
   max_le_prod_norm x
 
@@ -190,7 +178,9 @@ noncomputable def normedAddCommGroupProdAux : NormedAddCommGroup C⋆ᵐᵒᵈ(A
 
 attribute [local instance] normedAddCommGroupProdAux
 
-open Filter Uniformity Bornology
+open Filter Bornology
+
+open scoped Uniformity
 
 private lemma antilipschitzWith_two_equiv_prod_aux : AntilipschitzWith 2 (equiv A (E × F)) :=
   AddMonoidHomClass.antilipschitz_of_bound (linearEquiv ℂ A (E × F)) fun x ↦ by
@@ -201,7 +191,7 @@ private lemma antilipschitzWith_two_equiv_prod_aux : AntilipschitzWith 2 (equiv 
     · exact norm_snd_le x
 
 private lemma lipschitzWith_one_equiv_prod_aux : LipschitzWith 1 (equiv A (E × F)) :=
-  AddMonoidHomClass.lipschitz_of_bound_nnnorm (linearEquiv ℂ A (E × F)) 1 <| by
+  AddMonoidHomClass.lipschitz_of_bound_nnNorm (linearEquiv ℂ A (E × F)) 1 <| by
     simpa using! norm_equiv_le_norm_prod
 
 private lemma uniformity_prod_eq_aux :
@@ -237,22 +227,13 @@ variable [∀ i, CStarModule A (E i)]
 noncomputable instance : Norm C⋆ᵐᵒᵈ(A, Π i, E i) where
   norm x := √‖∑ i, ⟪x i, x i⟫_A‖
 
-/--
-@isnad1 id=eq.0h4v.s7.a8aa42cff1bf from=seed src=0 shape=a8eeecb4 vocab=e3a56ce9
--/
 lemma pi_norm (x : C⋆ᵐᵒᵈ(A, Π i, E i)) : ‖x‖ = √‖∑ i, ⟪x i, x i⟫_A‖ := by
   with_reducible_and_instances rfl
 
-/--
-@isnad1 id=eq.0h4v.s7.6cbdbfee9295 from=seed src=0 shape=20e2c254 vocab=7bf8938c
--/
 lemma pi_norm_sq (x : C⋆ᵐᵒᵈ(A, Π i, E i)) : ‖x‖ ^ 2 = ‖∑ i, ⟪x i, x i⟫_A‖ := by
   simp [pi_norm]
 
 open Finset in
-/--
-@isnad1 id=le.0h4v.s7.36efc6b852ab from=seed src=0 shape=fa934016 vocab=3c34ebd2
--/
 lemma pi_norm_le_sum_norm (x : C⋆ᵐᵒᵈ(A, Π i, E i)) : ‖x‖ ≤ ∑ i, ‖x i‖ := by
   refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
   calc ‖x‖ ^ 2 ≤ ∑ i, ‖⟪x i, x i⟫_A‖ := pi_norm_sq x ▸ norm_sum_le _ _
@@ -271,19 +252,13 @@ noncomputable instance : CStarModule A C⋆ᵐᵒᵈ(A, Π i, E i) where
     ext i
     refine inner_self.mp <| le_antisymm (le_of_le_of_eq ?_ h) inner_self_nonneg
     exact single_le_sum (fun i _ ↦ CStarModule.inner_self_nonneg (A := A) (x := x i)) (mem_univ _)
-  inner_op_smul_right := by simp [mul_sum]
+  inner_smul_right := by simp [mul_sum]
   inner_smul_right_complex := by simp [smul_sum]
   star_inner x y := by simp
   norm_eq_sqrt_norm_inner_self {x} := by with_reducible_and_instances rfl
 
-/--
-@isnad1 id=eq.0h5v.s8.1190ffb33bfa from=seed src=0 shape=7087dbf3 vocab=f32bc3fd
--/
 lemma pi_inner (x y : C⋆ᵐᵒᵈ(A, Π i, E i)) : ⟪x, y⟫_A = ∑ i, ⟪x i, y i⟫_A := rfl
 
-/--
-@isnad1 id=eq.0h6v.s8.949177a1c222 from=seed src=0 shape=2baf40af vocab=a19365ac
--/
 @[simp]
 lemma inner_single_left [DecidableEq ι] (x : C⋆ᵐᵒᵈ(A, Π i, E i)) {i : ι} (y : E i) :
     ⟪equiv _ _ |>.symm <| Pi.single i y, x⟫_A = ⟪y, x i⟫_A := by
@@ -291,9 +266,6 @@ lemma inner_single_left [DecidableEq ι] (x : C⋆ᵐᵒᵈ(A, Π i, E i)) {i : 
   rw [Finset.sum_eq_single i]
   all_goals simp_all
 
-/--
-@isnad1 id=eq.0h6v.s8.4e143d80e75e from=seed src=0 shape=7995f25e vocab=a19365ac
--/
 @[simp]
 lemma inner_single_right [DecidableEq ι] (x : C⋆ᵐᵒᵈ(A, Π i, E i)) {i : ι} (y : E i) :
     ⟪x, equiv _ _ |>.symm <| Pi.single i y⟫_A = ⟪x i, y⟫_A := by
@@ -301,9 +273,6 @@ lemma inner_single_right [DecidableEq ι] (x : C⋆ᵐᵒᵈ(A, Π i, E i)) {i :
   rw [Finset.sum_eq_single i]
   all_goals simp_all
 
-/--
-@isnad1 id=eq.0h5v.s8.19bb7c42d9d8 from=seed src=0 shape=31b02ae9 vocab=938a8ee7
--/
 @[simp]
 lemma norm_single [DecidableEq ι] (i : ι) (y : E i) :
     ‖equiv A _ |>.symm <| Pi.single i y‖ = ‖y‖ := by
@@ -311,9 +280,6 @@ lemma norm_single [DecidableEq ι] (i : ι) (y : E i) :
   rw [← sq_eq_sq₀ (by positivity) (by positivity)]
   simp [norm_sq_eq A]
 
-/--
-@isnad1 id=le.0h5v.s7.54234024690d from=seed src=0 shape=5a2a9240 vocab=9ec1f03b
--/
 lemma norm_apply_le_norm (x : C⋆ᵐᵒᵈ(A, Π i, E i)) (i : ι) : ‖x i‖ ≤ ‖x‖ := by
   let _ : NormedAddCommGroup C⋆ᵐᵒᵈ(A, Π i, E i) := normedAddCommGroup A
   refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
@@ -322,9 +288,6 @@ lemma norm_apply_le_norm (x : C⋆ᵐᵒᵈ(A, Π i, E i)) (i : ι) : ‖x i‖ 
   exact Finset.single_le_sum (fun j _ ↦ inner_self_nonneg (A := A) (x := x j)) (Finset.mem_univ i)
 
 open Finset in
-/--
-@isnad1 id=le.0h4v.s7.17a827789242 from=seed src=0 shape=e3cc5ef1 vocab=373b3d00
--/
 lemma norm_equiv_le_norm_pi (x : C⋆ᵐᵒᵈ(A, Π i, E i)) : ‖equiv _ _ x‖ ≤ ‖x‖ := by
   let _ : NormedAddCommGroup C⋆ᵐᵒᵈ(A, Π i, E i) := normedAddCommGroup A
   rw [pi_norm_le_iff_of_nonneg (by positivity)]
@@ -345,7 +308,9 @@ noncomputable def normedAddCommGroupPiAux : NormedAddCommGroup C⋆ᵐᵒᵈ(A, 
 
 attribute [local instance] normedAddCommGroupPiAux
 
-open Uniformity Bornology
+open Bornology
+
+open scoped Uniformity
 
 private lemma antilipschitzWith_card_equiv_pi_aux :
     AntilipschitzWith (Fintype.card ι) (equiv A (Π i, E i)) :=
@@ -356,7 +321,7 @@ private lemma antilipschitzWith_card_equiv_pi_aux :
       _ ≤ Fintype.card ι * ‖⇑x‖ := by simp
 
 private lemma lipschitzWith_one_equiv_pi_aux : LipschitzWith 1 (equiv A (Π i, E i)) :=
-  AddMonoidHomClass.lipschitz_of_bound_nnnorm (linearEquiv ℂ A (Π i, E i)) 1 <| by
+  AddMonoidHomClass.lipschitz_of_bound_nnNorm (linearEquiv ℂ A (Π i, E i)) 1 <| by
     simpa using! norm_equiv_le_norm_pi
 
 private lemma uniformity_pi_eq_aux :
@@ -388,32 +353,32 @@ variable {E : Type*}
 variable [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
 open scoped InnerProductSpace in
-/-- Reinterpret an inner product space `E` over `ℂ` as a `CStarModule` over `ℂ`.
+/-- Reinterpret an inner product space `E` over `ℂ` as a `CStarModule` over `ℂ`, with the inner
+product of `E` as its `ℂ`-valued inner product.
 
-Note: this instance requires `SMul ℂᵐᵒᵖ E` and `IsCentralScalar ℂ E` instances to exist on `E`,
-which is unlikely to occur in practice. However, in practice one could either add those instances
-to the type `E` in question, or else supply them to this instance manually, which is reason behind
-the naming of these two instance arguments. -/
-noncomputable instance instCStarModuleComplex : CStarModule ℂ E where
+This is a scoped instance (use `open scoped WithCStarModule`): as a global instance it would apply
+to every complex inner product space. -/
+noncomputable scoped instance instCStarModuleComplex : CStarModule ℂ E where
   inner x y := ⟪x, y⟫_ℂ
   inner_add_right := by simp [_root_.inner_add_right]
   inner_self_nonneg {x} := by
     rw [← inner_self_ofReal_re, RCLike.ofReal_nonneg]
     exact inner_self_nonneg
   inner_self := by simp
-  inner_op_smul_right := by simp [inner_smul_right]
-  inner_smul_right_complex := by simp [inner_smul_right, smul_eq_mul]
+  inner_smul_right := by simp [_root_.inner_smul_right]
+  inner_smul_right_complex := by simp [_root_.inner_smul_right, smul_eq_mul]
   star_inner _ _ := by simp
   norm_eq_sqrt_norm_inner_self {x} := by
     simpa only [← inner_self_re_eq_norm] using norm_eq_sqrt_re_inner x
 
--- Ensures that the two ways to obtain `CStarModule ℂᵐᵒᵖ ℂ` are definitionally equal.
+-- Ensures that the two ways to obtain `CStarModule ℂ ℂ` are definitionally equal.
 example : instCStarModule (A := ℂ) = instCStarModuleComplex := by with_reducible_and_instances rfl
 
-/-- Ensures that the two `Inner ℂ ℂ` instances are definitionally equal. Note that this cannot be at
-reducible and instances transparency because the one from `InnerProductSpace` uses `StarRingEnd`
-whereas `WithCStarModule.instCStarModule.toInner` uses `star` since `A` may not be commutative. -/
-example : (toInner : Inner ℂ ℂ) = WithCStarModule.instCStarModule.toInner := rfl
+/-- Ensures that the two `Inner ℂ ℂ` instances, the one from `InnerProductSpace` and
+`WithCStarModule.instCStarModule.toInner`, are definitionally equal at reducible and instances
+transparency. -/
+example : (InnerProductSpace.toInner : Inner ℂ ℂ) = WithCStarModule.instCStarModule.toInner := by
+  with_reducible_and_instances rfl
 
 end InnerProductSpace
 

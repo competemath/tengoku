@@ -2,22 +2,25 @@
 Copyright (c) 2022 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.SpecialFunctions.Integrals.Basic
-public import Tengoku.Seed.Topology.Algebra.Order.Floor
 public import Tengoku.Seed.NumberTheory.Real.Irrational
+
+import Tengoku.Seed.Topology.Algebra.Order.Floor
 
 /-!
 # `Real.pi` is irrational
 
 The main result of this file is `irrational_pi`.
 
-The proof is adapted from https://en.wikipedia.org/wiki/Proof_that_%CF%80_is_irrational#Cartwright's_proof.
+The proof is adapted from
+{url}`https://en.wikipedia.org/wiki/Proof_that_%CF%80_is_irrational#Cartwright's_proof`.
 
 The proof idea is as follows.
+
 * Define a sequence of integrals `I n θ = ∫ x in (-1)..1, (1 - x ^ 2) ^ n * cos (x * θ)`.
 * Give a recursion formula for `I (n + 2) θ * θ ^ 2` in terms of `I n θ` and `I (n + 1) θ`.
   Note we do not find it helpful to define `J` as in the above proof, and instead work directly
@@ -32,7 +35,6 @@ The proof idea is as follows.
   `b ^ (2 * n + 1) * sinPoly n (a / b)` is a positive integer by the degree bound. But it is equal
   to `a ^ (2 * n + 1) / n ! * I n (π / 2) ≤ 2 * a * (2 * n + 1) / n !`, which converges to 0 as
   `n → ∞`.
-
 -/
 
 public section
@@ -83,15 +85,15 @@ private lemma recursion' (n : ℕ) :
   have hu₁_eval_neg_one : u₁ (-1) = 0 := by simp only [u₁, f]; simp
   have t : u₂ 1 * v₂ 1 - u₂ (-1) * v₂ (-1) = 2 * (0 ^ n * cos θ) := by simp [u₂, v₂, f, ← two_mul]
   have hf (x) : HasDerivAt f (- 2 * x) x := by
-    convert! (hasDerivAt_pow 2 x).const_sub 1 using 1
+    convert (hasDerivAt_pow 2 x).const_sub 1 using 1
     simp
   have hu₁ (x) : HasDerivAt u₁ (u₁' x) x := by
-    convert! (hf x).pow _ using 1
+    convert (hf x).pow _ using 1
     simp only [Nat.add_succ_sub_one, u₁', Nat.cast_add_one]
     ring
   have hv₁ (x) : HasDerivAt v₁ (v₁' x) x := (hasDerivAt_mul_const θ).sin
   have hu₂ (x) : HasDerivAt u₂ (u₂' x) x := by
-    convert! (hasDerivAt_id' x).fun_mul ((hf x).fun_pow _) using 1
+    convert (hasDerivAt_id' x).fun_mul ((hf x).fun_pow _) using 1
     simp only [u₂']
     ring
   have hv₂ (x) : HasDerivAt v₂ (v₂' x) x := (hasDerivAt_mul_const θ).cos
@@ -256,14 +258,16 @@ private lemma I_le (n : ℕ) : I n (π / 2) ≤ 2 := by
   intro x hx
   simp only [uIoc_of_le, neg_le_self_iff, zero_le_one, mem_Ioc] at hx
   rw [norm_eq_abs, abs_mul, abs_pow]
-  refine mul_le_one₀ (pow_le_one₀ (abs_nonneg _) ?_) (abs_nonneg _) (abs_cos_le_one _)
-  rw [abs_le]
-  constructor <;> nlinarith
+  have : |1 - x ^ 2| ≤ 1 := by
+    rw [abs_le]
+    constructor <;> nlinarith
+  bound [abs_cos_le_one]
 
 /--
 Auxiliary for the proof that `π` is irrational.
 For any real `a`, we have that `a ^ (2n+1) / n!` tends to `0` as `n → ∞`.  This is just a
-reformulation of tendsto_pow_div_factorial_atTop, which asserts the same for `a ^ n / n!`
+reformulation of {name}`FloorSemiring.tendsto_pow_div_factorial_atTop`,
+which asserts the same for `a ^ n / n!`
 -/
 private lemma tendsto_pow_div_factorial_at_top_aux (a : ℝ) :
     Tendsto (fun n => (a : ℝ) ^ (2 * n + 1) / n !) atTop (nhds 0) := by
@@ -276,11 +280,8 @@ private lemma not_irrational_exists_rep {x : ℝ} :
     ¬Irrational x → ∃ (a : ℤ) (b : ℕ), 0 < b ∧ x = a / b := by
   rw [Irrational, not_not, mem_range]
   rintro ⟨q, rfl⟩
-  exact ⟨q.num, q.den, q.pos, by exact_mod_cast (Rat.num_div_den _).symm⟩
+  exact ⟨q.num, q.den, q.pos, mod_cast (Rat.num_div_den _).symm⟩
 
-/--
-@isnad1 id=irration.0h0v.s1.186e812d4429 from=seed src=0 shape=49959d42 vocab=76e6196d
--/
 @[simp] theorem irrational_pi : Irrational π := by
   apply Irrational.of_div_natCast 2
   rw [Nat.cast_two]

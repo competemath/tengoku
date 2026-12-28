@@ -2,16 +2,17 @@
 Copyright (c) 2025 Michael Rothgang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Rothgang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.Shrink
-public import Tengoku.Seed.Topology.Algebra.Module.Equiv
+public import Tengoku.Seed.Topology.Algebra.Module.Equiv.Basic
 public import Tengoku.Seed.Topology.Instances.Shrink
-public import Tengoku.Seed.Analysis.Normed.Group.Basic
-public import Tengoku.Seed.Data.EReal.Operations
-public import Tengoku.Seed.Topology.MetricSpace.Bounded
+
+import Tengoku.Seed.Analysis.Normed.Group.Basic
+import Tengoku.Seed.Data.EReal.Operations
+import Tengoku.Seed.Topology.MetricSpace.Bounded
 
 /-!
 # Transfer topological algebraic structures across `AddEquiv`s or `ContinuousLinearEquiv`s

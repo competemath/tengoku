@@ -2,12 +2,11 @@
 Copyright (c) 2024 Damien Thomine. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damien Thomine, Pietro Monticone, Rémy Degenne, Lorenzo Luccioli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.SpecialFunctions.Pow.NNReal
-public import Tengoku.Seed.Data.EReal.Basic
 
 /-!
 # Extended Nonnegative Real Logarithm
@@ -17,17 +16,20 @@ to the extended nonnegative reals `ℝ≥0∞`. The function takes values
 in the extended reals `EReal`, with `log 0 = ⊥` and `log ⊤ = ⊤`.
 
 ## Main Definitions
-- `ENNReal.log`: The extension of the real logarithm to `ℝ≥0∞`.
+
+* `ENNReal.log`: The extension of the real logarithm to `ℝ≥0∞`.
 
 ## Main Results
-- `ENNReal.log_strictMono`: `log` is increasing;
-- `ENNReal.log_injective`, `ENNReal.log_surjective`, `ENNReal.log_bijective`: `log` is
+
+* `ENNReal.log_strictMono`: `log` is increasing;
+* `ENNReal.log_injective`, `ENNReal.log_surjective`, `ENNReal.log_bijective`: `log` is
   injective, surjective, and bijective;
-- `ENNReal.log_mul_add`, `ENNReal.log_pow`, `ENNReal.log_rpow`: `log` satisfies
+* `ENNReal.log_mul_add`, `ENNReal.log_pow`, `ENNReal.log_rpow`: `log` satisfies
   the identities `log (x * y) = log x + log y` and `log (x ^ y) = y * log x`
   (with either `y ∈ ℕ` or `y ∈ ℝ`).
 
 ## Tags
+
 ENNReal, EReal, logarithm
 -/
 

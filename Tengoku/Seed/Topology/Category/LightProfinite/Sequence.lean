@@ -2,14 +2,14 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Compactification.OnePoint.Basic
 public import Tengoku.Seed.Topology.Category.LightProfinite.Basic
-/-!
+public import Tengoku.Seed.Topology.Compactification.OnePoint.Basic
 
+/-!
 # The light profinite set classifying convergent sequences
 
 This file defines the light profinite set `ℕ∪{∞}`, defined as the one point compactification of
@@ -60,7 +60,9 @@ instance : Countable ℕ∪{∞} := (inferInstance : Countable <| Option _)
 
 instance : Coe ℕ ℕ∪{∞} := optionCoe
 
-open Filter Topology
+open Filter
+
+open scoped Topology
 
 lemma continuous_iff_convergent {Y : Type*} [TopologicalSpace Y] (f : ℕ∪{∞} → Y) :
     Continuous f ↔ Tendsto (fun x : ℕ ↦ f x) atTop (𝓝 (f ∞)) :=

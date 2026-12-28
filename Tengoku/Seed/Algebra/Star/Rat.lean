@@ -2,13 +2,12 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Field.Opposite
 public import Tengoku.Seed.Algebra.Star.Basic
-public import Tengoku.Seed.Data.NNRat.Defs
 public import Tengoku.Seed.Data.Rat.Cast.Defs
 
 /-!
@@ -28,8 +27,8 @@ open MulOpposite
 
 @[simp, norm_cast]
 lemma star_nnratCast [DivisionSemiring R] [StarRing R] (q : ℚ≥0) : star (q : R) = q :=
-  (congr_arg unop <| map_nnratCast (starRingEquiv : R ≃+* Rᵐᵒᵖ) q).trans (unop_nnratCast _)
+  congr(unop $(map_nnratCast (starRingEquiv : R ≃+* Rᵐᵒᵖ) q)).trans (unop_nnratCast _)
 
 @[simp, norm_cast]
 theorem star_ratCast [DivisionRing R] [StarRing R] (r : ℚ) : star (r : R) = r :=
-  (congr_arg unop <| map_ratCast (starRingEquiv : R ≃+* Rᵐᵒᵖ) r).trans (unop_ratCast _)
+  congr(unop $(map_ratCast (starRingEquiv : R ≃+* Rᵐᵒᵖ) r)).trans (unop_ratCast _)

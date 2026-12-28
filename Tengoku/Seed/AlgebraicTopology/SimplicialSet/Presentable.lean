@@ -2,29 +2,31 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.FiniteColimits
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.FiniteProd
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.RegularEpi
 public import Tengoku.Seed.CategoryTheory.Presentable.Finite
 public import Tengoku.Seed.CategoryTheory.Presentable.Presheaf
+
+import Tengoku.Seed.AlgebraicTopology.SimplicialSet.FiniteColimits
+import Tengoku.Seed.AlgebraicTopology.SimplicialSet.RegularEpi
 
 /-!
 # Finite simplicial sets are presentable
 
 In this file, we show that finite simplicial sets are finitely presentable,
 which will allow the use of the small object argument in `SSet`.
-
 -/
 
 public section
 
 universe u
 
-open CategoryTheory Simplicial Limits Opposite
+open CategoryTheory Limits Opposite
+
+open scoped Simplicial
 
 namespace SSet
 
@@ -34,9 +36,6 @@ instance (n : SimplexCategory) :
     IsFinitelyPresentable.{u} (stdSimplex.{u}.obj n) :=
   inferInstanceAs (IsFinitelyPresentable.{u} (uliftYoneda.obj n))
 
-/--
-@isnad1 id=ex.0h1v.s6.8f1674264e2d from=seed src=0 shape=5ee57e33 vocab=14ee9c4f
--/
 lemma exists_epi_from_isCardinalPresentable (X : SSet.{u}) [X.Finite] :
     ∃ (Y : SSet.{u}) (_ : Y.Finite) (_ : IsFinitelyPresentable.{u} Y)
       (p : Y ⟶ X), Epi p := by
@@ -54,7 +53,6 @@ lemma exists_epi_from_isCardinalPresentable (X : SSet.{u}) [X.Finite] :
 instance (X : SSet.{u}) [X.Finite] : IsFinitelyPresentable.{u} X := by
   obtain ⟨Y, _, _, p, _⟩ := exists_epi_from_isCardinalPresentable X
   obtain ⟨Z, _, _, q, _⟩ := exists_epi_from_isCardinalPresentable (pullback p p)
-  have := Cardinal.fact_isRegular_aleph0.{u}
   have := IsRegularEpiCategory.regularEpiOfEpi p
   apply +allowSynthFailures isCardinalPresentable_of_isColimit' _
       (isCoequalizerEpiComp ((EffectiveEpi.getStruct p).isColimitCoforkOfIsPullback

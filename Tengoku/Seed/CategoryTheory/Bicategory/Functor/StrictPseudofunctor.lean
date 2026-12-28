@@ -2,7 +2,7 @@
 Copyright (c) 2025 Calle Sönne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,7 +21,6 @@ underlying categories, see `StrictPseudofunctor.toFunctor`.
 
 Once the deprecated `Mathlib/CategoryTheory/Bicategory/Functor/Strict.lean` is removed we should
 rename this file to `Mathlib/CategoryTheory/Bicategory/Functor/Strict.lean`.
-
 -/
 
 @[expose] public section
@@ -47,13 +46,15 @@ structure StrictPseudofunctor extends StrictlyUnitaryPseudofunctor B C where
   mapComp_eq_eqToIso : ∀ {a b c : B} (f : a ⟶ b) (g : b ⟶ c),
     mapComp f g = eqToIso (map_comp f g) := by cat_disch
 
-/-- A helper structure that bundles the necessary data to
+/--
+A helper structure that bundles the necessary data to
 construct a `StrictPseudofunctor`.
 
 `StrictPseudofunctorPreCore` does not construct a Pseudofunctor in general,
 since it does not include the compatibility conditions on the associator
 and unitors. However, when the underlying bicategories are strict, a
-`StrictPseudofunctorPreCore` does induce a `StrictPseudofunctor`. -/
+`StrictPseudofunctorPreCore` does induce a `StrictPseudofunctor`.
+-/
 structure StrictPseudofunctorPreCore extends PrelaxFunctor B C where
   map_id (X : B) : map (𝟙 X) = 𝟙 (obj X) := by rfl_cat
   map_comp : ∀ {a b c : B} (f : a ⟶ b) (g : b ⟶ c), map (f ≫ g) = map f ≫ map g := by

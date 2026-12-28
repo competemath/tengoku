@@ -2,15 +2,16 @@
 Copyright (c) 2025 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.Grp.Abelian
-public import Tengoku.Seed.CategoryTheory.Abelian.DiagramLemmas.Four
 public import Tengoku.Seed.CategoryTheory.Abelian.Projective.Basic
 public import Tengoku.Seed.CategoryTheory.Generator.Preadditive
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Opposites
+
+import Tengoku.Seed.Algebra.Category.Grp.Abelian
+import Tengoku.Seed.CategoryTheory.Abelian.DiagramLemmas.Four
+import Tengoku.Seed.CategoryTheory.Limits.Preserves.Opposites
 
 /-!
 # Fullness of restrictions of `preadditiveCoyonedaObj`
@@ -36,9 +37,6 @@ attribute [local instance] preservesFiniteLimits_op
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=surjecti.1h5v.s8.654df9b7d0d3 from=seed src=0 shape=7de3da16 vocab=e8f44a8b
--/
 theorem preadditiveCoyonedaObj_map_surjective {G : C} [Projective G] (hG : IsSeparator G) {X : C}
     (p : G ⟶ X) [Epi p] {Y : C} :
     Function.Surjective ((preadditiveCoyonedaObj G).map : (X ⟶ Y) → _) := by
@@ -54,16 +52,16 @@ theorem preadditiveCoyonedaObj_map_surjective {G : C} [Projective G] (hG : IsSep
   · simp only [ShortComplex.map_f]
     infer_instance
   · suffices φ.map.Surjective by simpa [AddCommGrpCat.epi_iff_surjective, Functor.coe_mapAddHom]
-    exact fun f => ⟨f (𝟙 G), by cat_disch⟩
+    exact fun f => ⟨f (𝟙 G), by
+      ext x
+      convert! (f.hom.map_smul (.op (.of x)) (𝟙 G)).symm
+      exact (Category.comp_id _).symm⟩
   · simp [AddCommGrpCat.mono_iff_injective, Functor.coe_mapAddHom, Functor.map_injective]
 
 end
 
 variable {D : Type u'} [Category.{v'} D] (F : D ⥤ C)
 
-/--
-@isnad1 id=full.2h4v.s7.725e18ca0f9d from=seed src=0 shape=32aea3ae vocab=2809c162
--/
 theorem full_comp_preadditiveCoyonedaObj [F.Full] {G : C} [Projective G] (hG : IsSeparator G)
     (hG₂ : ∀ X, ∃ (p : G ⟶ F.obj X), Epi p) : (F ⋙ preadditiveCoyonedaObj G).Full where
   map_surjective {X Y} f := by

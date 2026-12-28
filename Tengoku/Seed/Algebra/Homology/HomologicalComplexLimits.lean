@@ -2,14 +2,14 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.Single
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.FiniteLimits
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Finite
-public import Tengoku.Seed.CategoryTheory.Limits.Constructions.EpiMono
+
+import Tengoku.Seed.CategoryTheory.Limits.Constructions.EpiMono
 
 /-!
 # Limits and colimits in the category of homological complexes
@@ -18,7 +18,6 @@ In this file, it is shown that if a category `C` has (co)limits of shape `J`,
 then it is also the case of the categories `HomologicalComplex C c`,
 and the evaluation functors `eval C c i : HomologicalComplex C c ⥤ C`
 commute to these.
-
 -/
 
 @[expose] public section
@@ -33,7 +32,6 @@ section
 
 variable (F : J ⥤ HomologicalComplex C c)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- A cone in `HomologicalComplex C c` is limit if the induced cones obtained
 by applying `eval C c i : HomologicalComplex C c ⥤ C` for all `i` are limit. -/
 def isLimitOfEval (s : Cone F)
@@ -59,7 +57,6 @@ def isLimitOfEval (s : Cone F)
 
 variable [∀ (n : ι), HasLimit (F ⋙ eval C c n)]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- A cone for a functor `F : J ⥤ HomologicalComplex C c` which is given in degree `n` by
 the limit `F ⋙ eval C c n`. -/
 @[simps]
@@ -111,7 +108,6 @@ section
 
 variable (F : J ⥤ HomologicalComplex C c)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- A cocone in `HomologicalComplex C c` is colimit if the induced cocones obtained
 by applying `eval C c i : HomologicalComplex C c ⥤ C` for all `i` are colimit. -/
 def isColimitOfEval (s : Cocone F)
@@ -135,10 +131,8 @@ def isColimitOfEval (s : Cocone F)
     dsimp
     simp only [← comp_f, hm]
 
-
 variable [∀ (n : ι), HasColimit (F ⋙ HomologicalComplex.eval C c n)]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- A cocone for a functor `F : J ⥤ HomologicalComplex C c` which is given in degree `n` by
 the colimit of `F ⋙ eval C c n`. -/
 @[simps]

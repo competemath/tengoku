@@ -2,7 +2,7 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,6 +10,8 @@ public import Tengoku.Seed.Order.Max
 public import Tengoku.Seed.Order.ULift
 public import Tengoku.Seed.Tactic.ByCases
 public import Tengoku.Seed.Tactic.Finiteness.Attr
+
+import Tengoku.Seed.Tactic.Basify.Attr
 
 /-!
 # ⊤ and ⊥, bounded lattices and variants
@@ -23,7 +25,6 @@ instances for `Prop` and `fun`.
 * `<Top/Bot> α`: Typeclasses to declare the `⊤`/`⊥` notation.
 * `Order<Top/Bot> α`: Order with a top/bottom element.
 * `BoundedOrder α`: Order with a top and bottom element.
-
 -/
 
 @[expose] public section
@@ -80,7 +81,7 @@ section LE
 
 variable [LE α] [OrderTop α] {a : α}
 
-@[to_dual (attr := simp) bot_le]
+@[to_dual (attr := simp) bot_le, basify_simp]
 theorem le_top : a ≤ ⊤ :=
   OrderTop.le_top a
 
@@ -107,7 +108,7 @@ variable [Preorder α] [OrderTop α] {a b : α}
 theorem isMax_top : IsMax (⊤ : α) :=
   isTop_top.isMax
 
-@[to_dual (attr := simp) not_lt_bot]
+@[to_dual (attr := simp, basify_simp) not_lt_bot, basify_simp]
 theorem not_top_lt : ¬⊤ < a :=
   isMax_top.not_lt
 
@@ -165,7 +166,7 @@ alias ⟨IsMax.eq_top, _⟩ := isMax_iff_eq_top
 @[to_dual]
 alias ⟨IsTop.eq_top, _⟩ := isTop_iff_eq_top
 
-@[to_dual (attr := simp) le_bot_iff]
+@[to_dual (attr := simp) le_bot_iff, basify_simp]
 theorem top_le_iff : ⊤ ≤ a ↔ a = ⊤ :=
   le_top.ge_iff_eq
 
@@ -178,11 +179,23 @@ theorem top_unique (h : ⊤ ≤ a) : a = ⊤ :=
 theorem eq_top_iff : a = ⊤ ↔ ⊤ ≤ a :=
   top_le_iff.symm
 
-@[to_dual]
+@[to_dual (attr := gcongr)]
 theorem eq_top_mono (h : a ≤ b) (h₂ : a = ⊤) : b = ⊤ :=
   top_unique <| h₂ ▸ h
 
-@[to_dual bot_lt_iff_ne_bot]
+@[to_dual (attr := gcongr)]
+theorem top_eq_mono (h : a ≤ b) (h₂ : ⊤ = a) : ⊤ = b :=
+  (eq_top_mono h h₂.symm).symm
+
+@[to_dual (attr := gcongr)]
+theorem ne_top_mono (h : b ≤ a) (h₂ : a ≠ ⊤) : b ≠ ⊤ :=
+  mt (eq_top_mono h) h₂
+
+@[to_dual (attr := gcongr)]
+theorem top_ne_mono (h : b ≤ a) (h₂ : ⊤ ≠ a) : ⊤ ≠ b :=
+  mt (top_eq_mono h) h₂
+
+@[to_dual bot_lt_iff_ne_bot, basify_simp]
 theorem lt_top_iff_ne_top : a < ⊤ ↔ a ≠ ⊤ :=
   le_top.lt_iff_ne
 
@@ -247,9 +260,7 @@ instance [LE α] [h : OrderBot α] : OrderTop αᵒᵈ where
 
 end OrderDual
 
-
 /-! ### Bounded order -/
-
 
 /-- A bounded order describes an order `(≤)` with a top and bottom element,
   denoted `⊤` and `⊥` respectively. -/
@@ -363,7 +374,6 @@ abbrev BoundedOrder.lift [LE α] [Top α] [Bot α] [LE β] [BoundedOrder β] (f 
 end lift
 
 /-! ### Subtype, order dual, product lattices -/
-
 
 namespace Subtype
 

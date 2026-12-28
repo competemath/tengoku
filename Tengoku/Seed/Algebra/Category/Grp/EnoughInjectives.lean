@@ -2,17 +2,16 @@
 Copyright (c) 2023 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang, Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.CharacterModule
-public import Tengoku.Seed.Algebra.Category.Grp.EquivalenceGroupAddGroup
-public import Tengoku.Seed.Algebra.Category.Grp.EpiMono
-public import Tengoku.Seed.Algebra.Category.Grp.Injective
+
+import Tengoku.Seed.Algebra.Category.Grp.EpiMono
+import Tengoku.Seed.Algebra.Category.Grp.EquivalenceGroupAddGroup
 
 /-!
-
 # Category of abelian groups has enough injectives
 
 Given an abelian group `A`, then `i : A ⟶ ∏_{A⋆} ℚ ⧸ ℤ` defined by `i : a ↦ c ↦ c a` is an
@@ -20,9 +19,9 @@ injective presentation for `A`, hence category of abelian groups has enough inje
 
 ## Main results
 
-- `AddCommGrpCat.enoughInjectives` : the category of abelian groups (written additively) has
+* `AddCommGrpCat.enoughInjectives` : the category of abelian groups (written additively) has
   enough injectives.
-- `CommGrpCat.enoughInjectives` : the category of abelian groups (written multiplicatively) has
+* `CommGrpCat.enoughInjectives` : the category of abelian groups (written multiplicatively) has
   enough injectives.
 
 ## Implementation notes
@@ -43,13 +42,12 @@ open CharacterModule
 instance enoughInjectives : EnoughInjectives AddCommGrpCat.{u} where
   presentation A_ := Nonempty.intro
     { J := of <| (CharacterModule A_) → ULift.{u} (AddCircle (1 : ℚ))
-      injective := injective_of_divisible _
+      injective := injective_of_isDivisibleBy _
       f := ofHom ⟨⟨fun a i ↦ ULift.up (i a), by aesop⟩, by aesop⟩
       mono := (AddCommGrpCat.mono_iff_injective _).mpr <| (injective_iff_map_eq_zero _).mpr
-        fun _ h0 ↦ eq_zero_of_character_apply (congr_arg ULift.down <| congr_fun h0 ·) }
+        fun _ h0 ↦ eq_zero_of_character_apply (congr(ULift.down <| $h0 ·)) }
 
 end AddCommGrpCat
-
 
 namespace CommGrpCat
 

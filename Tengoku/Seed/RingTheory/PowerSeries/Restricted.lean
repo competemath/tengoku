@@ -2,20 +2,18 @@
 Copyright (c) 2025 William Coram. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: William Coram
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.MvPowerSeries.Restricted
 public import Tengoku.Seed.RingTheory.PowerSeries.Basic
-public import Tengoku.Seed.Order.Filter.Cofinite
 
 /-!
 # Univariate restricted power series
 
 `IsRestricted` : We say a univariate power series over a normed ring `R` is restricted for a
-real number `c` if `‖coeff t f‖ * c i ^ t i → 0` under the cofinite filter.
-
+real number `c` if `‖coeff t f‖ * c ^ t → 0` under the cofinite filter.
 -/
 
 @[expose] public section
@@ -65,17 +63,20 @@ lemma isRestricted_C (a : R) : IsRestricted c (C a) :=
   MvPowerSeries.isRestricted_C (fun _ ↦ c) a
 
 variable {f} in
+@[deprecated MvPowerSeries.IsRestricted.add +typeChanged (since := "2026-09-28")]
 lemma isRestricted.add {g : PowerSeries R} (hf : IsRestricted c f) (hg : IsRestricted c g) :
     IsRestricted c (f + g) :=
-  MvPowerSeries.isRestricted.add (fun _ ↦ c) hf hg
+  hf.add hg
 
 variable {f} in
+@[deprecated MvPowerSeries.IsRestricted.neg +typeChanged (since := "2026-09-28")]
 lemma isRestricted.neg (hf : IsRestricted c f) : IsRestricted c (-f) :=
-  MvPowerSeries.isRestricted.neg (fun _ ↦ c) hf
+  hf.neg
 
+@[deprecated MvPowerSeries.IsRestricted.mul +typeChanged (since := "2026-09-28")]
 lemma isRestricted.mul [IsUltrametricDist R] (c : ℝ) {f g : PowerSeries R}
     (hf : IsRestricted c f) (hg : IsRestricted c g) : IsRestricted c (f * g) :=
-  MvPowerSeries.isRestricted.mul (fun _ ↦ c) hf hg
+  hf.mul hg
 
 namespace IsRestricted
 

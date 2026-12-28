@@ -2,11 +2,10 @@
 Copyright (c) 2020 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Sheaf
 public import Tengoku.Seed.CategoryTheory.Sites.Whiskering
 
 /-!
@@ -29,6 +28,7 @@ A Grothendieck topology is called `Subcanonical` if it is smaller than the canon
 equivalently it is subcanonical iff every representable presheaf is a sheaf.
 
 ## References
+
 * https://ncatlab.org/nlab/show/canonical+topology
 * https://ncatlab.org/nlab/show/subcanonical+coverage
 * https://stacks.math.columbia.edu/tag/00Z9
@@ -36,7 +36,6 @@ equivalently it is subcanonical iff every representable presheaf is a sheaf.
 -/
 
 @[expose] public section
-
 
 universe w v u
 
@@ -49,10 +48,6 @@ variable {C : Type u} [Category.{v} C]
 variable {P : Cᵒᵖ ⥤ Type w} {X : C} (J : GrothendieckTopology C)
 
 namespace Sheaf
-
-@[deprecated (since := "2026-02-06")] alias isSheafFor_bind := Presieve.isSheafFor_bind
-
-@[deprecated (since := "2026-02-06")] alias isSheafFor_trans := Presieve.isSheafFor_trans
 
 /-- Construct the finest (largest) Grothendieck topology for which the given presheaf is a sheaf. -/
 @[stacks 00Z9 "This is a special case of the Stacks entry, but following a different

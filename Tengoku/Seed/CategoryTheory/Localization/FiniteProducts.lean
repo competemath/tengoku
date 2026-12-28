@@ -2,16 +2,17 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.ConeCategory
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Finite
 public import Tengoku.Seed.CategoryTheory.Localization.Adjunction
 public import Tengoku.Seed.CategoryTheory.Localization.HasLocalization
 public import Tengoku.Seed.CategoryTheory.Localization.Pi
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.Limits
+
+import Tengoku.Seed.CategoryTheory.Limits.ConeCategory
 
 /-! # The localized category has finite products
 
@@ -19,7 +20,6 @@ In this file, it is shown that if `L : C ⥤ D` is
 a localization functor for `W : MorphismProperty C` and that
 `W` is stable under finite products, then `D` has finite
 products, and `L` preserves finite products.
-
 -/
 
 @[expose] public section
@@ -81,12 +81,12 @@ lemma adj_counit_app (F : Discrete J ⥤ C) :
         whiskerRight (constLimAdj.counit.app F) L := by
   apply constLimAdj.localization_counit_app
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Auxiliary definition for `Localization.preservesProductsOfShape`. -/
 noncomputable def isLimitMapCone (F : Discrete J ⥤ C) :
     IsLimit (L.mapCone (limit.cone F)) :=
   IsLimit.ofIsoLimit (isLimitConeOfAdj (adj L W J) (F ⋙ L))
-    (Cone.ext ((compLimitFunctorIso L W J).app F) (by simp [adj_counit_app, constLimAdj]))
+    (Cone.ext ((compLimitFunctorIso L W J).app F) (fun _ ↦ by
+      simp [adj_counit_app, constLimAdj]))
 
 end HasProductsOfShapeAux
 

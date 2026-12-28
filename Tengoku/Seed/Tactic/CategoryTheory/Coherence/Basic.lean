@@ -2,28 +2,28 @@
 Copyright (c) 2024 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public meta import Tengoku.Seed.Tactic.CategoryTheory.Coherence.Normalize
+public meta import Tengoku.Seed.Tactic.ToDual
 public import Tengoku.Seed.CategoryTheory.Category.Basic
 public import Tengoku.Seed.Tactic.CategoryTheory.Coherence.Normalize
 public import Tengoku.Seed.Tactic.CategoryTheory.Coherence.PureCoherence
-public meta import Tengoku.Seed.Tactic.ToDual
 
 /-!
 # The Core function for `monoidal` and `bicategory` tactics
 
 This file provides the function `BicategoryLike.main` for proving equalities in monoidal categories
 and bicategories. Using `main`, we will define the following tactics:
-- `monoidal` at `Mathlib/Tactic/CategoryTheory/Monoidal/Basic.lean`
-- `bicategory` at `Mathlib/Tactic/CategoryTheory/Bicategory/Basic.lean`
+
+* `monoidal` at `Mathlib/Tactic/CategoryTheory/Monoidal/Basic.lean`
+* `bicategory` at `Mathlib/Tactic/CategoryTheory/Bicategory/Basic.lean`
 
 The `main` first normalizes the both sides using `eval`, then compares the corresponding components.
 It closes the goal at non-structural parts with `rfl` and the goal at structural parts by
 `pureCoherence`.
-
 -/
 
 public meta section
@@ -47,7 +47,7 @@ def normalForm (ρ : Type) [Context ρ]
   mvarId.withContext do
     let e ← instantiateMVars <| ← mvarId.getType
     withTraceNode nm (fun _ => return m!"normalize: {e}") do
-      let some (_, e₁, e₂) := (← whnfR <| ← instantiateMVars <| e).eq?
+      let some (_, e₁, e₂) := (← whnfR <| ← instantiateMVars e).eq?
         | throwError "{nm}_nf requires an equality goal"
       let ctx : ρ ← mkContext e₁
       CoherenceM.run (ctx := ctx) do
@@ -86,7 +86,7 @@ def ofNormalizedEq (mvarId : MVarId) : MetaM (List MVarId) := do
       | _, _ => throwError "failed to make a normalized equality for {e}"
     | _, _ => throwError "failed to make a normalized equality for {e}"
 
-/-- List.splitEvenOdd [0, 1, 2, 3, 4] = ([0, 2, 4], [1, 3]) -/
+/-- `List.splitEvenOdd [0, 1, 2, 3, 4] = ([0, 2, 4], [1, 3])` -/
 def List.splitEvenOdd {α : Type u} : List α → List α × List α
   | [] => ([], [])
   | [a] => ([a], [])
@@ -97,7 +97,7 @@ def List.splitEvenOdd {α : Type u} : List α → List α × List α
 /-- The core function for `monoidal` and `bicategory` tactics. -/
 def main (ρ : Type) [Context ρ] [MonadMor₁ (CoherenceM ρ)] [MonadMor₂Iso (CoherenceM ρ)]
     [MonadNormalExpr (CoherenceM ρ)] [MkEval (CoherenceM ρ)] [MkMor₂ (CoherenceM ρ)]
-    [MonadMor₂ (CoherenceM ρ)] [MonadCoherehnceHom (CoherenceM ρ)]
+    [MonadMor₂ (CoherenceM ρ)] [MonadCoherenceHom (CoherenceM ρ)]
     [MonadNormalizeNaturality (CoherenceM ρ)] [MkEqOfNaturality (CoherenceM ρ)]
     (nm : Name) (mvarId : MVarId) : MetaM (List MVarId) :=
   mvarId.withContext do

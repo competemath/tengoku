@@ -2,15 +2,16 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Comma
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Basic
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Preorder.Basic
-public import Tengoku.Seed.Order.SuccPred.Limit
 public import Tengoku.Seed.Order.Interval.Set.InitialSeg
+public import Tengoku.Seed.Order.SuccPred.Limit
+
+import Tengoku.Seed.CategoryTheory.Limits.Comma
+import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Basic
 
 /-!
 # An assumption for constructions by transfinite induction
@@ -18,7 +19,6 @@ public import Tengoku.Seed.Order.Interval.Set.InitialSeg
 In this file, we introduce the typeclass `HasIterationOfShape J C` which is
 an assumption in order to do constructions by transfinite induction indexed by
 a well-ordered type `J` in a category `C` (see `CategoryTheory.SmallObject`).
-
 -/
 
 public section

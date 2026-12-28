@@ -2,7 +2,7 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,17 +10,16 @@ public import Tengoku.Seed.RingTheory.Spectrum.Prime.Topology
 public import Tengoku.Seed.RingTheory.Support
 
 /-!
-
 # Subsets of prime spectra related to modules
 
 ## Main results
 
-- `LocalizedModule.subsingleton_iff_disjoint` : `M[1/f] = 0 ↔ D(f) ∩ Supp M = 0`.
-- `Module.isClosed_support` : If `M` is a finite `R`-module, then `Supp M` is closed.
+* `LocalizedModule.subsingleton_iff_disjoint` : `M[1/f] = 0 ↔ D(f) ∩ Supp M = 0`.
+* `Module.isClosed_support` : If `M` is a finite `R`-module, then `Supp M` is closed.
 
 ## TODO
-- If `M` is finitely presented, the complement of `Supp M` is quasi-compact. (stacks#051B)
 
+* If `M` is finitely presented, the complement of `Supp M` is quasi-compact. (stacks#051B)
 -/
 
 public section

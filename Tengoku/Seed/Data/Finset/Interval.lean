@@ -2,13 +2,14 @@
 Copyright (c) 2021 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finset.Grade
 public import Tengoku.Seed.Data.Finset.Powerset
 public import Tengoku.Seed.Order.Interval.Finset.Basic
+
+import Tengoku.Seed.Data.Finset.Grade
 
 /-!
 # Intervals of finsets as finsets
@@ -28,14 +29,14 @@ out of `Finset α` in terms of `Finset.insert`
 
 public section
 
-
 variable {α β : Type*}
 
 namespace Finset
 
 section Decidable
 
-/-- `LocallyFiniteOrder` instance for `Finset α`.
+/--
+`LocallyFiniteOrder` instance for `Finset α`.
 
 We provide an optimized definition for `Finset.Icc (s : Finset α) t`,
 then define the other intervals based on `Icc`.
@@ -46,8 +47,8 @@ because it would require more code without performance gain.
 instance instLocallyFiniteOrder [DecidableEq α] : LocallyFiniteOrder (Finset α) :=
   .ofIcc _ (fun s t ↦
     if s ⊆ t then
-      (t \ s).powerset.attach.map ⟨fun u ↦ u.1.disjUnion s <|
-        disjoint_sdiff_self_left.mono_left <| mem_powerset.mp u.2, fun u₁ u₂ h ↦ by
+      (t \ s).powerset.attach.map ⟨fun u ↦ u.val.disjUnion s <|
+        disjoint_sdiff_self_left.mono_left <| mem_powerset.mp u.property, fun u₁ u₂ h ↦ by
           simpa only [disjUnion_inj_left, Subtype.ext_iff] using h⟩
     else ∅) fun s t u ↦ by
       by_cases hst : s ⊆ t

@@ -2,17 +2,16 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Category.Preorder
-public import Tengoku.Seed.CategoryTheory.Limits.IsLimit
 public import Tengoku.Seed.CategoryTheory.FinCategory.Basic
-public import Tengoku.Seed.Order.CompleteLattice.Basic
-public import Tengoku.Seed.Tactic.DeriveFintype
+public import Tengoku.Seed.CategoryTheory.Limits.IsLimit
 public import Tengoku.Seed.Data.Fintype.Sigma
 public import Tengoku.Seed.Data.Fintype.Sum
+public import Tengoku.Seed.Tactic.DeriveFintype
 
 /-!
 # The category of "pairwise intersections".
@@ -30,7 +29,6 @@ and show that `iSup U` provides a colimit cocone over this functor.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 

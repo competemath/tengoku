@@ -2,7 +2,7 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,16 +10,18 @@ public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Piecewise
 public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Sigma
 public import Tengoku.Seed.Algebra.BigOperators.Option
 public import Tengoku.Seed.Data.Fintype.Option
-public import Tengoku.Seed.Data.Fintype.Prod
 public import Tengoku.Seed.Data.Fintype.Sigma
 public import Tengoku.Seed.Data.Fintype.Sum
 public import Tengoku.Seed.Data.Fintype.Vector
 
 /-!
+# Big operators over a fintype
+
 Results about "big operations" over a `Fintype`, and consequent
 results about cardinalities of certain types.
 
-## Implementation note
+## Implementation notes
+
 This content had previously been in `Data.Fintype.Basic`, but was moved here to avoid
 requiring `Algebra.BigOperators` (and hence many other imports) as a
 dependency of `Fintype`.
@@ -103,7 +105,7 @@ theorem Fintype.prod_option (f : Option α → M) : ∏ i, f i = f none * ∏ i,
 
 @[to_additive]
 theorem Fintype.prod_eq_mul_prod_subtype_ne [DecidableEq α] (f : α → M) (a : α) :
-    ∏ i, f i = f a * ∏ i : {i // i ≠ a}, f i.1 := by
+    ∏ i, f i = f a * ∏ i : {i // i ≠ a}, f i.val := by
   simp_rw [← (Equiv.optionSubtypeNe a).prod_comp, prod_option, Equiv.optionSubtypeNe_none,
     Equiv.optionSubtypeNe_some]
 
@@ -245,11 +247,11 @@ theorem Finset.prod_toFinset_eq_subtype {M : Type*} [CommMonoid M] [Fintype α] 
 nonrec theorem Fintype.prod_dite [Fintype α] {p : α → Prop} [DecidablePred p] [CommMonoid β]
     (f : ∀ a, p a → β) (g : ∀ a, ¬p a → β) :
     (∏ a, dite (p a) (f a) (g a)) =
-    (∏ a : { a // p a }, f a a.2) * ∏ a : { a // ¬p a }, g a a.2 := by
+    (∏ a : { a // p a }, f a a.property) * ∏ a : { a // ¬p a }, g a a.property := by
   simp only [prod_dite]
   congr 1
-  · exact (Equiv.subtypeEquivRight <| by simp).prod_comp fun x : { x // p x } => f x x.2
-  · exact (Equiv.subtypeEquivRight <| by simp).prod_comp fun x : { x // ¬p x } => g x x.2
+  · exact (Equiv.subtypeEquivRight <| by simp).prod_comp fun x : { x // p x } => f x x.property
+  · exact (Equiv.subtypeEquivRight <| by simp).prod_comp fun x : { x // ¬p x } => g x x.property
 
 section
 

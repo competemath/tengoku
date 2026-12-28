@@ -2,12 +2,14 @@
 Copyright (c) 2025 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Order.Fin.Basic
 public import Tengoku.Seed.Order.Interval.Set.UnorderedInterval
+
+import Tengoku.Seed.Logic.Equiv.Set
 
 /-!
 # (Pre)images of set intervals under `Fin` operations
@@ -15,15 +17,15 @@ public import Tengoku.Seed.Order.Interval.Set.UnorderedInterval
 In this file we prove basic lemmas about preimages and images of the intervals
 under the following operations:
 
-- `Fin.val`,
-- `Fin.castLE` (preimages only),
-- `Fin.castAdd`,
-- `Fin.cast`,
-- `Fin.castSucc`,
-- `Fin.natAdd`,
-- `Fin.addNat`,
-- `Fin.succ`,
-- `Fin.rev`.
+* `Fin.val`,
+* `Fin.castLE` (preimages only),
+* `Fin.castAdd`,
+* `Fin.cast`,
+* `Fin.castSucc`,
+* `Fin.natAdd`,
+* `Fin.addNat`,
+* `Fin.succ`,
+* `Fin.rev`.
 -/
 
 public section
@@ -35,7 +37,7 @@ namespace Fin
 variable {m n : ℕ}
 
 /-!
-### (Pre)images under `Fin.val`
+## (Pre)images under `Fin.val`
 -/
 
 @[simp]
@@ -96,8 +98,16 @@ theorem image_val_Ioo (i j : Fin n) : (↑) '' Ioo i j = Ioo (i : ℕ) j := by
 @[simp] theorem image_val_uIoc (i j : Fin n) : (↑) '' uIoc i j = uIoc (i : ℕ) j := by simp [uIoc]
 @[simp] theorem image_val_uIoo (i j : Fin n) : (↑) '' uIoo i j = uIoo (i : ℕ) j := by simp [uIoo]
 
+lemma ofNat_injOn_Iio {n m : ℕ} [NeZero n] (hmn : m ≤ n) :
+    Set.InjOn (Fin.ofNat n) (Set.Iio m) := by
+  intro i ha j hb _
+  simp only [mem_Iio] at ha hb
+  have hi : i < n := by lia
+  have hj : j < n := by lia
+  grind [Fin.val_ofNat, Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj]
+
 /-!
-### Preimages under `Fin.castLE`
+## Preimages under `Fin.castLE`
 -/
 
 @[simp]
@@ -199,7 +209,7 @@ theorem image_castLE_uIoo (i j : Fin m) (h : m ≤ n) :
   val_injective.image_injective <| by simp [image_image]
 
 /-!
-### (Pre)images under `Fin.castAdd`
+## (Pre)images under `Fin.castAdd`
 -/
 
 @[simp]
@@ -311,7 +321,7 @@ theorem image_castAdd_uIoo (m) (i j : Fin n) :
   image_castLE_uIoo ..
 
 /-!
-### (Pre)images under `Fin.cast`
+## (Pre)images under `Fin.cast`
 -/
 
 theorem image_cast (h : m = n) (s : Set (Fin m)) : Fin.cast h '' s = Fin.cast h.symm ⁻¹' s :=
@@ -369,7 +379,7 @@ theorem preimage_cast_uIoo (h : m = n) (i j : Fin n) :
   rfl
 
 /-!
-### `Fin.castSucc`
+## `Fin.castSucc`
 -/
 
 @[simp]
@@ -464,10 +474,10 @@ theorem image_castSucc_uIoo (i j : Fin n) : castSucc '' uIoo i j = uIoo i.castSu
   image_castAdd_uIoo ..
 
 /-!
-### `Fin.natAdd`
+## `Fin.natAdd`
 -/
 
-theorem range_natAdd (m n : ℕ) : range (natAdd m : Fin n → Fin (m + n)) = {i | m ≤ i.1} := by
+theorem range_natAdd (m n : ℕ) : range (natAdd m : Fin n → Fin (m + n)) = {i | m ≤ i.val} := by
   ext i
   constructor
   · rintro ⟨i, rfl⟩
@@ -587,7 +597,7 @@ theorem image_natAdd_uIoo (m) (i j : Fin n) :
   simp [uIoo, ← (strictMono_natAdd m).monotone.map_max, ← (strictMono_natAdd m).monotone.map_min]
 
 /-!
-### `Fin.addNat`
+## `Fin.addNat`
 -/
 
 @[simp]
@@ -694,7 +704,7 @@ theorem image_addNat_uIoo (m) (i j : Fin n) :
   simp [uIoo, ← (strictMono_addNat m).monotone.map_max, ← (strictMono_addNat m).monotone.map_min]
 
 /-!
-### `Fin.succ`
+## `Fin.succ`
 -/
 
 @[simp]
@@ -783,7 +793,7 @@ theorem image_succ_uIoo (i j : Fin n) : succ '' uIoo i j = uIoo i.succ j.succ :=
   image_addNat_uIoo ..
 
 /-!
-### `Fin.rev`
+## `Fin.rev`
 -/
 
 @[simp]

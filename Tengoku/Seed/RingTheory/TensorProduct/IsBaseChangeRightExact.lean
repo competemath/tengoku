@@ -2,16 +2,16 @@
 Copyright (c) 2025 Jingting Wang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jingting Wang, Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.FiveLemma
 public import Tengoku.Seed.LinearAlgebra.TensorProduct.RightExactness
 public import Tengoku.Seed.RingTheory.IsTensorProduct
 
-/-!
+import Tengoku.Seed.Algebra.FiveLemma
 
+/-!
 # Lemmas about `IsBaseChange` under exact sequences
 
 In this file, we show that for an `R`-algebra `S` taking cokernels commutes with base change
@@ -19,7 +19,7 @@ of modules from `R` to `S`.
 If `S` is a flat `R`-algebra, the same holds for kernels,
 see `Mathlib.RingTheory.Flat.IsBaseChange`.
 
-# Main Results
+## Main results
 
 For `S` an `R`-algebra, consider the following commutative diagram with exact rows,
 `M₁` `M₂` `M₃` `R`-modules, `N₁` `N₂` `N₃` `S`-modules,
@@ -34,7 +34,6 @@ N₁ --g₁--> N₂ --g₂--> N₃
 
 * `IsBaseChange.of_right_exact` : If `f₂` and `g₂` are surjective,
   `i₁` and `i₂` is base change by `S`, then `i₃` is base change by `S`.
-
 -/
 
 public section

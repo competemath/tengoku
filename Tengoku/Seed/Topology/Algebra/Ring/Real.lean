@@ -2,13 +2,13 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.EReal.Operations
-public import Tengoku.Seed.Topology.Algebra.Order.Field
 public import Tengoku.Seed.Topology.Algebra.IsUniformGroup.Defs
+public import Tengoku.Seed.Topology.Algebra.Order.Field
 public import Tengoku.Seed.Topology.Bornology.Real
 public import Tengoku.Seed.Topology.Instances.Int
 public import Tengoku.Seed.Topology.Order.MonotoneContinuity
@@ -85,7 +85,7 @@ instance : IsTopologicalSemiring ℝ≥0 where
   toContinuousMul := continuousMul_induced toRealHom
 
 instance : ContinuousSub ℝ≥0 :=
-  ⟨((continuous_coe.fst'.sub continuous_coe.snd').max continuous_const).subtype_mk _⟩
+  ⟨((continuous_coe.fst'.sub continuous_coe.snd').max continuous_const).nonnegMk _⟩
 
 instance : ContinuousInv₀ ℝ≥0 := inferInstance
 
@@ -122,7 +122,7 @@ instance : ContinuousAdd ℝ≥0∞ := by
   · exact tendsto_nhds_top_mono' continuousAt_fst fun p => le_add_right le_rfl
   rcases b with (_ | b)
   · exact tendsto_nhds_top_mono' continuousAt_snd fun p => le_add_left le_rfl
-  simp only [ContinuousAt, some_eq_coe, nhds_coe_coe, ← coe_add, tendsto_map'_iff,
+  simp only [ContinuousAt, optionSome_eq_ofNNReal, nhds_coe_coe, ← coe_add, tendsto_map'_iff,
     Function.comp_def, tendsto_coe, tendsto_add]
 
 instance : ContinuousInv ℝ≥0∞ := ⟨OrderIso.invENNReal.continuous⟩

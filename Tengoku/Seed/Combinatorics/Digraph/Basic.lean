@@ -2,12 +2,12 @@
 Copyright (c) 2024 Kyle Miller, Jack Cheverton. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller, Jack Cheverton, Jeremy Tan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.CompleteBooleanAlgebra
 public import Tengoku.Seed.Data.Fintype.Pi
+public import Tengoku.Seed.Order.CompleteBooleanAlgebra
 
 /-!
 # Digraphs
@@ -29,7 +29,6 @@ of digraphs on `V`.
 
 * `Digraph` is a structure for relations. Unlike `SimpleGraph`, the relation does not need to be
   symmetric or irreflexive.
-
 * `CompleteAtomicBooleanAlgebra` instance: Under the subgraph relation, `Digraph` forms a
   `CompleteAtomicBooleanAlgebra`. In other words, this is the complete lattice of spanning subgraphs
   of the complete graph.

@@ -2,19 +2,18 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Opposites
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Creates.Finite
+public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Opposites
 
 /-!
 # Limit creation properties of `Functor.op` and related constructions
 
 We formulate conditions about `F` which imply that `F.op`, `F.unop`, `F.leftOp` and `F.rightOp`
 create certain (co)limits and vice versa.
-
 -/
 
 public section

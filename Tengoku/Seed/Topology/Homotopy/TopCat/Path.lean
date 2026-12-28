@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ public import Tengoku.Seed.Topology.Path
 This file introduces a structure `TopCat.Path` for paths between
 two points of an object `X : TopCat`. The data is defined using
 a morphism `I ⟶ X` in the category `TopCat`.
-
 -/
 
 @[expose] public section
@@ -43,11 +42,11 @@ variable {X} in
 @[simps!]
 def pathEquiv {x y : X} : X.Path x y ≃ _root_.Path x y where
   toFun p :=
-    { toContinuousMap := p.hom.hom.comp TopCat.I.homeomorph.symm
+    { toContinuousMap := p.hom.hom.comp TopCat.I.homeomorph.symm.toContinuousMap
       source' := p.hom₀
       target' := p.hom₁ }
   invFun p :=
-    { hom := ofHom (p.toContinuousMap.comp (toContinuousMap TopCat.I.homeomorph))
+    { hom := ofHom (p.toContinuousMap.comp (ContinuousMap.ofClass TopCat.I.homeomorph))
       hom₀ := p.source'
       hom₁ := p.target' }
 

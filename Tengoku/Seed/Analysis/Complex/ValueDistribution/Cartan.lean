@@ -2,13 +2,14 @@
 Copyright (c) 2026 Stefan Kebekus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Matteo Cipollina, Stefan Kebekus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
-public import Tengoku.Seed.Analysis.Complex.ValueDistribution.Proximity.IntegralPresentation
 public import Tengoku.Seed.Analysis.Complex.ValueDistribution.CharacteristicFunction
+
+import Tengoku.Seed.Analysis.Complex.ValueDistribution.Proximity.IntegralPresentation
 
 /-!
 # Cartan's Formula
@@ -17,8 +18,8 @@ This file establishes Cartan's classic formula,
 `ValueDistribution.characteristic_top_eq_circleAverage_add_circleAverage`, describing the
 characteristic function `characteristic f ⊤ r` as a sum of two circle averages,
 
-- `circleAverage (logCounting f · r) 0 1` and
-- `circleAverage (fun a ↦ log ‖meromorphicTrailingCoeffAt (f · - a) 0‖) 0 1`.
+* `circleAverage (logCounting f · r) 0 1` and
+* `circleAverage (fun a ↦ log ‖meromorphicTrailingCoeffAt (f · - a) 0‖) 0 1`.
 
 As a corollary, Cartan's formula implies the (surprisingly non-trivial) fact that the
 characteristic function is monotone; this is stated in
@@ -29,8 +30,8 @@ This file also establishes circle integrability of the function
 
 ## References
 
-See Section VI.2 of [Lang, *Introduction to Complex Hyperbolic Spaces*][MR886677] for a detailed
-discussion.
+See Section VI.2 of {cite "lang1987"}[Lang, _Introduction to Complex Hyperbolic Spaces_] for a
+detailed discussion.
 -/
 
 public section
@@ -72,7 +73,6 @@ private lemma eventuallyEq_log_trailingCoeff_of_meromorphicOrderAt_eq_zero (h₁
 /--
 Circle integrability of the term `fun a ↦ log ‖meromorphicTrailingCoeffAt (f · - a) 0‖` that
 appears in Cartan's formula.
-@isnad1 id=circlein.0h1v.s5.f54b4e68fc84 from=seed src=0 shape=0ba05a64 vocab=921c5b6f
 -/
 theorem circleIntegrable_log_meromorphicTrailingCoeffAt :
     CircleIntegrable (fun a ↦ log ‖meromorphicTrailingCoeffAt (f · - a) 0‖) 0 1 := by
@@ -88,14 +88,13 @@ theorem circleIntegrable_log_meromorphicTrailingCoeffAt :
     aesop
   · apply CircleIntegrable.congr_codiscreteWithin
      (eventuallyEq_log_trailingCoeff_of_meromorphicOrderAt_eq_zero (not_not.1 h) hzero)
-    simpa [norm_sub_rev] using circleIntegrable_log_norm_sub_const 1
+    fun_prop
   · apply (circleIntegrable_congr _).2 (circleIntegrable_const 0 0 1)
     exact fun _ ↦ log_trailingCoeff_eq_zero_on_unitSphere hpos
 
 /--
 Circle average of the function `fun a ↦ log ‖meromorphicTrailingCoeffAt (f · - a) 0‖` that appears
 in Cartan's formula, in the case where `f` has a zero at the origin.
-@isnad1 id=eq.1h1v.s7.5936492acd72 from=seed src=0 shape=2193c696 vocab=2b7a5b68
 -/
 theorem circleAverage_log_norm_meromorphicTrailingCoeffAt_of_meromorphicOrderAt_pos
     (h : 0 < meromorphicOrderAt f 0) :
@@ -105,7 +104,6 @@ theorem circleAverage_log_norm_meromorphicTrailingCoeffAt_of_meromorphicOrderAt_
 /--
 Circle average of the function `fun a ↦ log ‖meromorphicTrailingCoeffAt (f · - a) 0‖` that appears
 in Cartan's formula, in the case where `f` has order zero at the origin.
-@isnad1 id=eq.1h1v.s7.4257eb465c92 from=seed src=0 shape=767c44c9 vocab=3de7e1f0
 -/
 theorem circleAverage_log_norm_meromorphicTrailingCoeffAt_of_meromorphicOrderAt_eq_zero
     (h : meromorphicOrderAt f 0 = 0) :
@@ -123,7 +121,6 @@ theorem circleAverage_log_norm_meromorphicTrailingCoeffAt_of_meromorphicOrderAt_
 /--
 Circle average of the function `fun a ↦ log ‖meromorphicTrailingCoeffAt (f · - a) 0‖` that appears
 in Cartan's formula, in the case where `f` has a pole at the origin.
-@isnad1 id=eq.1h1v.s7.4c3acc333e2e from=seed src=0 shape=67c3b05f vocab=2b7a5b68
 -/
 theorem circleAverage_log_norm_meromorphicTrailingCoeffAt_of_meromorphicOrderAt_lt_zero
     (h : meromorphicOrderAt f 0 < 0) :
@@ -151,7 +148,6 @@ private lemma logCounting_add_log_trailingCoeff_eq_circleAverage_add_logCounting
 
 /--
 Circle integrability of the term `logCounting f · R` that appears in Cartan's formula.
-@isnad1 id=circlein.1h2v.s6.922e6d4d0389 from=seed src=0 shape=dfa3ebb2 vocab=f211f55b
 -/
 theorem circleIntegrable_logCounting (h : Meromorphic f) :
     CircleIntegrable (logCounting f · R) 0 1 := by
@@ -168,20 +164,19 @@ theorem circleIntegrable_logCounting (h : Meromorphic f) :
 -/
 
 /--
-**Cartan's formula** with the additive constant written explicitly as a circle average of the
+*Cartan's formula* with the additive constant written explicitly as a circle average of the
 logarithm of the first nonzero Laurent coefficient of `f - a` at the origin.
 
 See `circleIntegrable_logCounting` and `circleIntegrable_log_meromorphicTrailingCoeffAt` for the
 facts that the summands are actually circle integrable.
-@isnad1 id=eq.2h2v.s7.9455ce4c8864 from=seed src=0 shape=b34fe137 vocab=4418e202
 -/
 theorem characteristic_top_eq_circleAverage_add_circleAverage (h : Meromorphic f) (hR : R ≠ 0) :
     characteristic f ⊤ R = circleAverage (logCounting f · R) 0 1
       + circleAverage (fun a ↦ log ‖meromorphicTrailingCoeffAt (f · - a) 0‖) 0 1 := calc
   characteristic f ⊤ R
       = circleAverage (fun a ↦ circleAverage (log ‖f · - a‖) 0 R + logCounting f ⊤ R) 0 1 := by
-      simp only [characteristic, proximity, ↓reduceDIte, Pi.add_apply]
-      rw [← proximity_top, ← circleAverage_circleAverage_eq_proximity_top h,
+      simp only [characteristic, Pi.add_apply]
+      rw [← circleAverage_circleAverage_eq_proximity_top h,
         circleAverage_fun_add (circleIntegrable_circleAverage_log_norm_sub h)
           (circleIntegrable_const (logCounting f ⊤ R) 0 1), circleAverage_const]
     _ = circleAverage (logCounting f · R) 0 1
@@ -192,8 +187,7 @@ theorem characteristic_top_eq_circleAverage_add_circleAverage (h : Meromorphic f
       simp [logCounting_add_log_trailingCoeff_eq_circleAverage_add_logCounting_top h hR a]
 
 /--
-**Cartan's formula** in the case where `0 < meromorphicOrderAt f 0`.
-@isnad1 id=eq.3h2v.s7.33e9d094e7bd from=seed src=0 shape=8a5396aa vocab=f2e83a6c
+*Cartan's formula* in the case where `0 < meromorphicOrderAt f 0`.
 -/
 theorem characteristic_top_eq_circleAverage_of_meromorphicOrderAt_pos
     (h₁f : Meromorphic f) (h₂f : 0 < meromorphicOrderAt f 0) (hR : R ≠ 0) :
@@ -202,11 +196,10 @@ theorem characteristic_top_eq_circleAverage_of_meromorphicOrderAt_pos
   simp [circleAverage_log_norm_meromorphicTrailingCoeffAt_of_meromorphicOrderAt_pos h₂f]
 
 /--
-Qualitative version of **Cartan's formula**: Away from the point `0`, the difference between
+Qualitative version of *Cartan's formula*: Away from the point `0`, the difference between
 `characteristic f ⊤` and `fun R ↦ circleAverage (logCounting f · R) 0 1` is constant. This
 qualitative version of Cartan's formula exists because the specific value of the constant does not
 matter in practice.
-@isnad1 id=ex.1h1v.s6.0dfbcdecfda8 from=seed src=0 shape=0159d2ba vocab=f78cc56b
 -/
 theorem characteristic_top_eq_circleAverage_add_const (h : Meromorphic f) :
     ∃ const, ∀ R ≠ 0, characteristic f ⊤ R = circleAverage (logCounting f · R) 0 1 + const :=
@@ -220,7 +213,6 @@ theorem characteristic_top_eq_circleAverage_add_const (h : Meromorphic f) :
 /--
 The characteristic function is monotone on `(0, ∞)`. This result is surprisingly non-trivial, given
 that the proximity function is not monotone in general.
-@isnad1 id=monotone.1h1v.s5.a679da0bbf64 from=seed src=0 shape=031a78bb vocab=bc258d3f
 -/
 theorem characteristic_monotoneOn (h : Meromorphic f) :
     MonotoneOn (characteristic f ⊤) (Set.Ioi 0) := by

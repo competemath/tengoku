@@ -2,7 +2,7 @@
 Copyright (c) 2021 Christopher Hoskin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christopher Hoskin, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,10 +11,11 @@ public import Tengoku.Seed.Algebra.Order.Group.OrderIso
 /-!
 # Lattice ordered groups
 
-Lattice ordered groups were introduced by [Birkhoff][birkhoff1942]. They form the algebraic
-underpinnings of vector lattices, Banach lattices, AL-space, AM-space etc.
+Lattice ordered groups were introduced by {cite "birkhoff1942"}[Birkhoff 1942]. They form the
+algebraic underpinnings of vector lattices, Banach lattices, AL-space, AM-space etc.
 
 A lattice ordered group is a type `α` satisfying:
+
 * `Lattice α`
 * `CommGroup α`
 * `MulLeftMono α`
@@ -22,16 +23,16 @@ A lattice ordered group is a type `α` satisfying:
 
 This file establishes basic properties of lattice ordered groups. It is shown that when the group is
 commutative, the lattice is distributive. This also holds in the non-commutative case
-([Birkhoff][birkhoff1942],[Fuchs][fuchs1963]) but we do not yet have the machinery to establish this
-in mathlib.
+({cite "birkhoff1942"}[Birkhoff 1942], {cite "fuchs1963"}[Fuchs 1963]) but we do not yet have the
+machinery to establish this in mathlib.
 
 ## References
 
-* [Birkhoff, Lattice-ordered Groups][birkhoff1942]
-* [Bourbaki, Algebra II][bourbaki1981]
-* [Fuchs, Partially Ordered Algebraic Systems][fuchs1963]
-* [Zaanen, Lectures on "Riesz Spaces"][zaanen1966]
-* [Banasiak, Banach Lattices in Applications][banasiak]
+* {cite "birkhoff1942"}[G. Birkhoff, _Lattice-ordered Groups_]
+* {cite "bourbaki1981"}[N. Bourbaki, _Algebra II_]
+* {cite "fuchs1963"}[L. Fuchs, _Partially Ordered Algebraic Systems_]
+* {cite "zaanen1966"}[A. C. Zaanen, _Lectures on "Riesz Spaces"_]
+* {cite "banasiak"}[J. Banasiak, _Banach Lattices in Applications_]
 
 ## Tags
 

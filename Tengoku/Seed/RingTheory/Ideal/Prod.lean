@@ -2,7 +2,7 @@
 Copyright (c) 2020 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,7 +18,6 @@ product `I × J`, viewed as an ideal of `R × S`. In `ideal_prod_eq` we show tha
 -/
 
 @[expose] public section
-
 
 universe u v
 
@@ -48,7 +47,7 @@ theorem prod_top_top : prod (⊤ : Ideal R) (⊤ : Ideal S) = ⊤ :=
 
 @[simp]
 theorem prod_bot_bot : prod (⊥ : Ideal R) (⊥ : Ideal S) = ⊥ :=
-  SetLike.coe_injective <| Set.singleton_prod_singleton
+  SetLike.coe_injective Set.singleton_prod_singleton
 
 @[gcongr]
 theorem prod_mono {I₁ I₂ : Ideal R} {J₁ J₂ : Ideal S} (hI : I₁ ≤ I₂) (hJ : J₁ ≤ J₂) :
@@ -91,11 +90,13 @@ theorem map_snd_prod (I : Ideal R) (J : Ideal S) : map (RingHom.snd R S) (prod I
       rintro ⟨x, ⟨h, rfl⟩⟩
       exact h.2, fun h => ⟨⟨0, x⟩, ⟨⟨Ideal.zero_mem _, h⟩, rfl⟩⟩⟩
 
-@[simp]
-theorem map_prodComm_prod :
-    map ((RingEquiv.prodComm : R × S ≃+* S × R) : R × S →+* S × R) (prod I J) = prod J I := by
+-- make `simp` once `RingHomClass.toRingHom` is no longer the simp normal form
+theorem map_swap_prod :
+    map (RingEquiv.prodComm).toRingHom (prod I J) = prod J I := by
   refine Trans.trans (ideal_prod_eq _) ?_
   simp [map_map]
+
+@[deprecated (since := "2026-11-20")] alias map_prodComm_prod := map_swap_prod
 
 /-- Ideals of `R × S` are in one-to-one correspondence with pairs of ideals of `R` and ideals of
 `S`. -/
@@ -164,7 +165,7 @@ theorem isPrime_of_isPrime_prod_top {I : Ideal R} (h : (Ideal.prod I (⊤ : Idea
 theorem isPrime_of_isPrime_prod_top' {I : Ideal S} (h : (Ideal.prod (⊤ : Ideal R) I).IsPrime) :
     I.IsPrime := by
   apply isPrime_of_isPrime_prod_top (S := R)
-  rw [← map_prodComm_prod]
+  rw [← map_swap_prod]
   -- Note: couldn't synthesize the right instances without the `R` and `S` hints
   exact map_isPrime_of_equiv (RingEquiv.prodComm (R := R) (S := S))
 
@@ -174,7 +175,7 @@ theorem isPrime_ideal_prod_top {I : Ideal R} [h : I.IsPrime] : (prod I (⊤ : Id
 
 theorem isPrime_ideal_prod_top' {I : Ideal S} [h : I.IsPrime] : (prod (⊤ : Ideal R) I).IsPrime := by
   let : IsPrime (prod I (⊤ : Ideal R)) := isPrime_ideal_prod_top
-  rw [← map_prodComm_prod]
+  rw [← map_swap_prod]
   -- Note: couldn't synthesize the right instances without the `R` and `S` hints
   exact map_isPrime_of_equiv (RingEquiv.prodComm (R := S) (S := R))
 

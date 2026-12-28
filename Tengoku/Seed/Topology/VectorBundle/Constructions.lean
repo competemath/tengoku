@@ -2,13 +2,13 @@
 Copyright (c) 2022 Nicolò Cavalleri. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nicolò Cavalleri, Sébastien Gouëzel, Heather Macbeth, Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Analysis.Normed.Operator.Prod
 public import Tengoku.Seed.Topology.FiberBundle.Constructions
 public import Tengoku.Seed.Topology.VectorBundle.Basic
-public import Tengoku.Seed.Analysis.Normed.Operator.Prod
 
 /-!
 # Standard constructions on vector bundles
@@ -17,7 +17,6 @@ This file contains several standard constructions on vector bundles:
 
 * `Bundle.Trivial.vectorBundle 𝕜 B F`: the trivial vector bundle with scalar field `𝕜` and model
   fiber `F` over the base `B`
-
 * `VectorBundle.prod`: for vector bundles `E₁` and `E₂` with scalar field `𝕜` over a common base,
   a vector bundle structure on their direct sum `E₁ ×ᵇ E₂` (the notation stands for
   `fun x ↦ E₁ x × E₂ x`).
@@ -26,6 +25,7 @@ This file contains several standard constructions on vector bundles:
   pullback `f *ᵖ E` by a map `f : B' → B` (the notation is a type synonym for `E ∘ f`).
 
 ## Tags
+
 Vector bundle, direct sum, pullback
 -/
 
@@ -172,7 +172,7 @@ theorem Bundle.Trivialization.continuousLinearEquivAt_prod {e₁ : Trivializatio
   ext v : 2
   obtain ⟨v₁, v₂⟩ := v
   rw [(e₁.prod e₂).continuousLinearEquivAt_apply 𝕜, Trivialization.prod]
-  exact (congr_arg Prod.snd (prod_apply' 𝕜 hx.1 hx.2 v₁ v₂) :)
+  congrm $(prod_apply' 𝕜 hx.1 hx.2 v₁ v₂).snd
 
 end
 

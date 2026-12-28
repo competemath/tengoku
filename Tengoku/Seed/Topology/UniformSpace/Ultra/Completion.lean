@@ -2,12 +2,11 @@
 Copyright (c) 2025 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.UniformSpace.Completion
-public import Tengoku.Seed.Topology.UniformSpace.Ultra.Basic
 public import Tengoku.Seed.Topology.UniformSpace.Ultra.Constructions
 
 /-!
@@ -17,7 +16,6 @@ public import Tengoku.Seed.Topology.UniformSpace.Ultra.Constructions
 
 * `IsUltraUniformity.completion_iff`: a Hausdorff completion has a nonarchimedean uniformity
   iff the underlying space has a nonarchimedean uniformity.
-
 -/
 
 public section
@@ -32,7 +30,6 @@ lemma IsUniformInducing.isUltraUniformity [IsUltraUniformity Y] {f : X → Y}
 
 instance CauchyFilter.isSymm_gen {s : SetRel X X} [s.IsSymm] : (gen s).IsSymm where
   symm _ := by simp [CauchyFilter.gen, s.mem_filter_prod_comm]
-
 
 instance CauchyFilter.isTrans_gen {s : SetRel X X} [s.IsTrans] : (gen s).IsTrans where
   trans _ _ _ := IsTransitiveRel.mem_filter_prod_trans

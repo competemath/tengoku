@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -27,8 +27,9 @@ morphisms `i`, `p` and `s` are weak equivalences.
 between fibrant objects.)
 
 ## References
-* [Brown, Kenneth S., *Abstract homotopy theory and generalized sheaf cohomology*, §I.1][brown-1973]
 
+* {cite "brown-1973"}[K. S. Brown,
+  _Abstract homotopy theory and generalized sheaf cohomology_], §I.1
 -/
 
 @[expose] public section
@@ -66,7 +67,6 @@ instance [WeakEquivalence f] : WeakEquivalence h.i :=
 instance : WeakEquivalence h.s :=
   weakEquivalence_of_postcomp_of_fac h.s_p
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The term in `CofibrantBrownFactorization f` that is deduced from
 a factorization of `coprod.desc f (𝟙 Y) : X ⨿ Y ⟶ Y`
 as a cofibration followed by a trivial fibration. -/
@@ -80,8 +80,6 @@ noncomputable def mk' [IsCofibrant X] [IsCofibrant Y]
   s := coprod.inr ≫ h.i
   hi := by rw [← cofibration_iff]; infer_instance
   hp := by rw [mem_trivialFibrations_iff]; constructor <;> infer_instance
-
-variable (h : MapFactorizationData (cofibrations C) (trivialFibrations C) (coprod.desc f (𝟙 Y)))
 
 instance [IsCofibrant X] [IsCofibrant Y] :
     Nonempty (CofibrantBrownFactorization f) :=

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Frédéric Dupuis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Frédéric Dupuis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -38,7 +38,6 @@ We also define `IsStarNormal R`, a `Prop` that states that an element `x` satisf
 * Define `fun z x => z * x * star z` (i.e. conjugation by `z`) as a monoid action of `R` on `R`
   (similar to the existing `ConjAct` for groups), and then state the fact that `selfAdjoint R` is
   invariant under it.
-
 -/
 
 @[expose] public section
@@ -123,7 +122,7 @@ lemma commute_of_mul_eq_isSelfAdjoint {R : Type*} [Mul R] [StarMul R] (x y z : R
 @[aesop 10% apply]
 theorem map {F R S : Type*} [Star R] [Star S] [FunLike F R S] [StarHomClass F R S]
     {x : R} (f : F) (hx : IsSelfAdjoint x) : IsSelfAdjoint (f x) :=
-  show star (f x) = f x from map_star f x ▸ congr_arg f hx
+  show star (f x) = f x from map_star f x ▸ congr(f $hx)
 
 lemma of_map {F R S : Type*} [Star R] [Star S]
     [FunLike F R S] [StarHomClass F R S] (f : F)
@@ -378,12 +377,23 @@ end IsSelfAdjoint
 
 variable (R)
 
-/-- The self-adjoint elements of a star additive group, as an additive subgroup. -/
-def selfAdjoint [AddGroup R] [StarAddMonoid R] : AddSubgroup R where
+/--
+The self-adjoint elements of a star additive monoid, as an additive submonoid.
+
+When coercing to a type, prefer `selfAdjoint` over this definition, as it has more API.
+-/
+def selfAdjoint.addSubmonoid [AddMonoid R] [StarAddMonoid R] : AddSubmonoid R where
   carrier := { x | IsSelfAdjoint x }
   zero_mem' := star_zero R
   add_mem' hx := hx.add
+
+/-- The self-adjoint elements of a star additive group, as an additive subgroup. -/
+def selfAdjoint [AddGroup R] [StarAddMonoid R] : AddSubgroup R where
+  __ := selfAdjoint.addSubmonoid R
   neg_mem' hx := hx.neg
+
+@[simp] theorem toAddSubmonoid_selfAdjoint [AddGroup R] [StarAddMonoid R] :
+  (selfAdjoint R).toAddSubmonoid = selfAdjoint.addSubmonoid R := rfl
 
 /-- The skew-adjoint elements of a star additive group, as an additive subgroup. -/
 def skewAdjoint [AddCommGroup R] [StarAddMonoid R] : AddSubgroup R where
@@ -599,7 +609,7 @@ section SMul
 
 variable [Star R] [TrivialStar R] [AddCommGroup A] [StarAddMonoid A]
 
-@[aesop 90% (rule_sets := [SetLike])]
+@[aesop 90% (rule_sets := [SetLike]), membership .]
 theorem smul_mem [Monoid R] [DistribMulAction R A] [StarModule R A] (r : R) {x : A}
     (h : x ∈ skewAdjoint A) : r • x ∈ skewAdjoint A := by
   rw [mem_iff, star_smul, star_trivial, mem_iff.mp h, smul_neg r]
@@ -665,10 +675,18 @@ protected instance val_inv [Monoid R] [StarMul R] {x : Rˣ} [IsStarNormal (x : R
     IsStarNormal (↑x⁻¹ : R) where
   star_comm_self := by simpa [← Units.coe_star_inv, -Commute.units_val_iff] using star_comm_self
 
+protected instance pow [Monoid R] [StarMul R] {x : R} [IsStarNormal x] (n : ℕ) :
+    IsStarNormal (x ^ n) where
+  star_comm_self := star_pow x n ▸ (star_comm_self.pow_pow n n)
+
+protected instance zpow [Group R] [StarMul R] {x : R} [IsStarNormal x] (n : ℤ) :
+    IsStarNormal (x ^ n) where
+  star_comm_self := star_zpow x n ▸ (star_comm_self.zpow_zpow n n)
+
 protected instance map {F R S : Type*} [Mul R] [Star R] [Mul S] [Star S]
     [FunLike F R S] [MulHomClass F R S] [StarHomClass F R S] (f : F) (r : R) [hr : IsStarNormal r] :
     IsStarNormal (f r) where
-  star_comm_self := by simpa [map_star] using! congr(f $(hr.star_comm_self))
+  star_comm_self := by simpa [map_star] using! congr(f $hr.star_comm_self)
 
 protected instance smul {R A : Type*} [SMul R A] [Star R] [Star A] [Mul A]
     [StarModule R A] [SMulCommClass R A A] [IsScalarTower R A A]
@@ -682,10 +700,16 @@ instance (priority := 100) TrivialStar.isStarNormal [Mul R] [StarMul R] [Trivial
     {x : R} : IsStarNormal x :=
   ⟨by rw [star_trivial]⟩
 
--- see Note [lower instance priority]
-instance (priority := 100) CommMonoid.isStarNormal [CommMonoid R] [StarMul R] {x : R} :
-    IsStarNormal x :=
-  ⟨mul_comm _ _⟩
+/--
+All elements of a commutative star magma are normal.
+
+See {library_note}`lower instance priority`.
+-/
+instance (priority := 100) IsStarNormal.all [CommMagma R] [StarMul R] (x : R) :
+    IsStarNormal x where
+  star_comm_self := .all _ _
+
+@[deprecated (since := "2026-10-30")] alias CommMonoid.isStarNormal := IsStarNormal.all
 
 theorem Commute.isStarNormal_add [NonUnitalNonAssocSemiring R] [StarRing R] {a b : R}
     (hab : Commute a (star b)) [ha : IsStarNormal a] [hb : IsStarNormal b] :

@@ -2,30 +2,28 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Hypercover.One
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Multiequalizer
+public import Tengoku.Seed.CategoryTheory.Sites.Hypercover.One
 
 /-!
-
 # `1`-hypercovers and (pre)sheaves of types
 
 In this file we provide some API for working with `1`-hypercovers for sheaves of types.
 
 ## Main declarations
 
-- `CategoryTheory.PreOneHypercover.IsStronglySheafFor`: A pre-`1`-hypercover `E`
+* `CategoryTheory.PreOneHypercover.IsStronglySheafFor`: A pre-`1`-hypercover `E`
   satisfies the strong sheaf condition for a presheaf of types `F` if
   `F` is a sheaf for the `0`-covering and separated for the `1`-coverings.
-- `CategoryTheory.PreOneHypercover.IsStronglySheafFor.amalgamate`: Glue
+* `CategoryTheory.PreOneHypercover.IsStronglySheafFor.amalgamate`: Glue
   a family of compatible sections along `E` if `E` satisfies the strong sheaf condition.
-- `CategoryTheory.PreOneHypercover.IsStronglySheafFor.isLimitMultifork`: If `E`
+* `CategoryTheory.PreOneHypercover.IsStronglySheafFor.isLimitMultifork`: If `E`
   satisfies the strong sheaf condition for `F`, then the multiequalizer diagram
   for `E` is limiting.
-
 -/
 
 universe w
@@ -66,7 +64,7 @@ def sectionsEquivOfHasPullbacks (E : PreZeroHypercover S)
 lemma isLimit_toPreOneHypercover_type_iff (E : PreZeroHypercover.{w} S) [E.HasPullbacks]
     (F : Cᵒᵖ ⥤ Type*) :
     Nonempty (IsLimit <| E.toPreOneHypercover.multifork F) ↔ E.presieve₀.IsSheafFor F := by
-  rw [Multifork.isLimit_types_iff, Presieve.isSheafFor_ofArrows_iff_bijective_toCompabible,
+  rw [Multifork.isLimit_types_iff, Presieve.isSheafFor_ofArrows_iff_bijective_toCompatible,
     ← Function.Bijective.of_comp_iff' (E.sectionsEquivOfHasPullbacks F).symm.bijective]
   rfl
 
@@ -197,8 +195,8 @@ Being a sheaf for a presieve `R` is local on the target in the following sense: 
 is a pre-`1`-hypercover for which `F` is separated and a sheaf for the `0`-components, then to
 check that `F` is a sheaf for `R` it suffices to check:
 
-- `F` is a sheaf for the pullbacks of `R` along the maps from the `0`-components.
-- `F` is separated for the pullbacks of `R` along the maps from the `1`-components.
+* `F` is a sheaf for the pullbacks of `R` along the maps from the `0`-components.
+* `F` is separated for the pullbacks of `R` along the maps from the `1`-components.
 -/
 lemma IsStronglySheafFor.isSheafFor_of_pullback (h₁ : E.IsStronglySheafFor F)
     (h₂ : ∀ ⦃Y : C⦄ (f : Y ⟶ X), Presieve.IsSeparatedFor F (E.sieve₀.pullback f).arrows)

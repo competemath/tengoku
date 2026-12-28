@@ -2,13 +2,12 @@
 Copyright (c) 2020 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.CoversTop.Basic
-public import Tengoku.Seed.CategoryTheory.Sites.Pretopology
 public import Tengoku.Seed.CategoryTheory.Limits.Lattice
+public import Tengoku.Seed.CategoryTheory.Sites.CoversTop.Basic
 public import Tengoku.Seed.Topology.Sets.OpenCover
 
 /-!
@@ -25,8 +24,8 @@ site, Grothendieck topology, space
 
 ## References
 
-* [nLab, *Grothendieck topology*](https://ncatlab.org/nlab/show/Grothendieck+topology)
-* [S. MacLane, I. Moerdijk, *Sheaves in Geometry and Logic*][MM92]
+* [nLab, _Grothendieck topology_](https://ncatlab.org/nlab/show/Grothendieck+topology)
+* {cite "maclanemoerdijk1992"}[S. Mac Lane, I. Moerdijk, _Sheaves in Geometry and Logic_]
 
 ## Implementation notes
 
@@ -35,7 +34,6 @@ by the pretopology for the purpose of having nice definitional properties for th
 -/
 
 @[expose] public section
-
 
 universe u
 
@@ -101,7 +99,7 @@ lemma coversTop_iff {ι : Type*} (U : ι → Opens T) :
     (grothendieckTopology T).CoversTop U ↔ IsOpenCover U := by
   rw [GrothendieckTopology.coversTop_iff_of_isTerminal _ ⊤ isTerminalTop]
   dsimp [Opens.grothendieckTopology]
-  simp only [IsOpenCover, eq_top_iff, SetLike.le_def, exists_and_right, Opens.mem_top,
+  simp only [IsOpenCover, eq_top_iff, le_iff_mem_imp_mem, exists_and_right, Opens.mem_top,
     Opens.mem_iSup, forall_const]
   refine ⟨fun h x ↦ ?_, fun hU x hx ↦ ?_⟩
   · obtain ⟨V, ⟨u, ⟨i, ⟨hi⟩⟩⟩, hx⟩ := h x trivial

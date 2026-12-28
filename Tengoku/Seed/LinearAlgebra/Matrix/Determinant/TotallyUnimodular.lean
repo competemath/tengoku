@@ -2,13 +2,13 @@
 Copyright (c) 2024 Martin Dvorak. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Martin Dvorak, Vladimir Kolmogorov, Ivan Sergeev, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Basic
+public import Tengoku.Seed.Basic.Sign.Basic
 public import Tengoku.Seed.Data.Matrix.ColumnRowPartitioned
-public import Tengoku.Seed.Data.Sign.Basic
+public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Totally unimodular matrices
@@ -17,15 +17,14 @@ This file defines totally unimodular matrices and provides basic API for them.
 
 ## Main definitions
 
-- `Matrix.IsTotallyUnimodular`: a matrix is totally unimodular iff every square submatrix
+* `Matrix.IsTotallyUnimodular`: a matrix is totally unimodular iff every square submatrix
   (not necessarily contiguous) has determinant `0` or `1` or `-1`.
 
 ## Main results
 
-- `Matrix.isTotallyUnimodular_iff`: a matrix is totally unimodular iff every square submatrix
+* `Matrix.isTotallyUnimodular_iff`: a matrix is totally unimodular iff every square submatrix
   (possibly with repeated rows and/or repeated columns) has determinant `0` or `1` or `-1`.
-- `Matrix.IsTotallyUnimodular.apply`: entry in a totally unimodular matrix is `0` or `1` or `-1`.
-
+* `Matrix.IsTotallyUnimodular.apply`: entry in a totally unimodular matrix is `0` or `1` or `-1`.
 -/
 
 @[expose] public section
@@ -139,22 +138,22 @@ lemma IsTotallyUnimodular.fromRows_unitlike [DecidableEq n] {A : Matrix m n R} {
     · have hAB := det_succ_row ((fromRows A B).submatrix f g) i
       simp only [submatrix_apply, hfi, fromRows_apply_inr] at hAB
       obtain ⟨j', s, hj'⟩ := hB j
-      · simp only [hj'] at hAB
-        by_cases hj'' : ∃ x, g x = j'
-        · obtain ⟨x, rfl⟩ := hj''
-          rw [Fintype.sum_eq_single x fun y hxy => ?_, Pi.single_eq_same] at hAB
-          · rw [hAB]
-            change _ ∈ MonoidHom.mrange SignType.castHom.toMonoidHom
-            refine mul_mem (mul_mem ?_ (Set.mem_range_self s)) ?_
-            · apply pow_mem
-              exact ⟨-1, by simp⟩
-            · exact ih _ _
-                (hf.comp Fin.succAbove_right_injective)
-                (hg.comp Fin.succAbove_right_injective)
-          · simp [Pi.single_eq_of_ne, hg.ne_iff.mpr hxy]
-        · rw [not_exists] at hj''
-          use 0
-          simpa [hj''] using hAB.symm
+      simp only [hj'] at hAB
+      by_cases hj'' : ∃ x, g x = j'
+      · obtain ⟨x, rfl⟩ := hj''
+        rw [Fintype.sum_eq_single x fun y hxy => ?_, Pi.single_eq_same] at hAB
+        · rw [hAB]
+          change _ ∈ MonoidHom.mrange SignType.castHom.toMonoidHom
+          refine mul_mem (mul_mem ?_ (Set.mem_range_self s)) ?_
+          · apply pow_mem
+            exact ⟨-1, by simp⟩
+          · exact ih _ _
+              (hf.comp Fin.succAbove_right_injective)
+              (hg.comp Fin.succAbove_right_injective)
+        · simp [Pi.single_eq_of_ne, hg.ne_iff.mpr hxy]
+      · rw [not_exists] at hj''
+        use 0
+        simpa [hj''] using hAB.symm
     · rw [isTotallyUnimodular_iff] at hA
       apply hA
 
@@ -168,7 +167,7 @@ lemma fromRows_isTotallyUnimodular_iff_rows [DecidableEq n] {A : Matrix m n R} {
 lemma fromRows_one_isTotallyUnimodular_iff [DecidableEq n] (A : Matrix m n R) :
     (fromRows A (1 : Matrix n n R)).IsTotallyUnimodular ↔ A.IsTotallyUnimodular :=
   fromRows_isTotallyUnimodular_iff_rows <| fun h i ↦
-    ⟨i, 1, funext fun j ↦ by simp [one_apply, Pi.single_apply, eq_comm]⟩
+    ⟨i, 1, funext fun j ↦ by simp [Matrix.one_apply, Pi.single_apply, eq_comm]⟩
 
 lemma one_fromRows_isTotallyUnimodular_iff [DecidableEq n] (A : Matrix m n R) :
     (fromRows (1 : Matrix n n R) A).IsTotallyUnimodular ↔ A.IsTotallyUnimodular := by

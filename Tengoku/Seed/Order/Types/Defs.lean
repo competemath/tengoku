@@ -2,7 +2,7 @@
 Copyright (c) 2025 Yan Yablonovskiy. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yan Yablonovskiy
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -30,11 +30,9 @@ The following are notations in the `OrderType` namespace:
 
 ## References
 
-* <https://en.wikipedia.org/wiki/Order_type>
-* [Dauben, J. W., Georg Cantor: His Mathematics and Philosophy of the Infinite. Princeton,
-  NJ: Princeton University Press, 1990.][dauben_1990]
-* [Enderton, Herbert B., Elements of Set Theory. United Kingdom: Academic Press,
-  1977.][enderton_1977]
+* {url}`https://en.wikipedia.org/wiki/Order_type`
+* {cite "dauben_1990"}[J. W. Dauben, _Georg Cantor: His Mathematics and Philosophy of the Infinite_]
+* {cite "enderton_1977"}[H. B. Enderton, _Elements of Set Theory_]
 
 ## Tags
 

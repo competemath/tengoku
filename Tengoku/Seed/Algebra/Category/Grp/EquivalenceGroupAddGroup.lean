@@ -2,7 +2,7 @@
 Copyright (c) 2022 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,6 +12,7 @@ public import Tengoku.Seed.Algebra.Category.Grp.Basic
 # Equivalence between `Group` and `AddGroup`
 
 This file contains two equivalences:
+
 * `groupAddGroupEquivalence` : the equivalence between `GrpCat` and `AddGrpCat` by sending
   `X : GrpCat` to `Additive X` and `Y : AddGrpCat` to `Multiplicative Y`.
 * `commGroupAddCommGroupEquivalence` : the equivalence between `CommGrpCat` and `AddCommGrpCat`
@@ -19,7 +20,6 @@ This file contains two equivalences:
 -/
 
 @[expose] public section
-
 
 open CategoryTheory
 
@@ -29,7 +29,7 @@ namespace GrpCat
 -/
 @[simps]
 def toAddGrp : GrpCat ⥤ AddGrpCat where
-  obj X := AddGrpCat.of (Additive X)
+  obj X := ↧(Additive X)
   map {_} {_} f := AddGrpCat.ofHom f.hom.toAdditive
 
 end GrpCat
@@ -40,7 +40,7 @@ namespace CommGrpCat
 -/
 @[simps]
 def toAddCommGrp : CommGrpCat ⥤ AddCommGrpCat where
-  obj X := AddCommGrpCat.of (Additive X)
+  obj X := ↧(Additive X)
   map {_} {_} f := AddCommGrpCat.ofHom f.hom.toAdditive
 
 end CommGrpCat
@@ -51,7 +51,7 @@ namespace AddGrpCat
 -/
 @[simps]
 def toGrp : AddGrpCat ⥤ GrpCat where
-  obj X := GrpCat.of (Multiplicative X)
+  obj X := ↧(Multiplicative X)
   map {_} {_} f := GrpCat.ofHom f.hom.toMultiplicative
 
 end AddGrpCat
@@ -62,7 +62,7 @@ namespace AddCommGrpCat
 -/
 @[simps]
 def toCommGrp : AddCommGrpCat ⥤ CommGrpCat where
-  obj X := CommGrpCat.of (Multiplicative X)
+  obj X := ↧(Multiplicative X)
   map {_} {_} f := CommGrpCat.ofHom f.hom.toMultiplicative
 
 end AddCommGrpCat

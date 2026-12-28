@@ -2,12 +2,12 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Logic.Relator
 public import Tengoku.Seed.Std.Data.List.Basic
+public import Tengoku.Seed.Logic.Relator
 public import Tengoku.Seed.Tactic.Attr.Core
 public import Tengoku.Seed.Tactic.Common
 public import Tengoku.Seed.Util.CompileInductive
@@ -21,7 +21,6 @@ of `l₁`, and `b` is the nth element of `l₂`, then `R a b` is satisfied.
 -/
 
 public section
-
 
 open Nat Function
 
@@ -136,7 +135,7 @@ theorem _root_.Relator.BiUnique.forall₂ (hr : BiUnique R) : BiUnique (Forall�
 
 theorem Forall₂.length_eq : ∀ {l₁ l₂}, Forall₂ R l₁ l₂ → length l₁ = length l₂
   | _, _, Forall₂.nil => rfl
-  | _, _, Forall₂.cons _ h₂ => congr_arg succ (Forall₂.length_eq h₂)
+  | _, _, Forall₂.cons _ h₂ => congr(succ $(Forall₂.length_eq h₂))
 
 theorem Forall₂.get :
     ∀ {x : List α} {y : List β}, Forall₂ R x y →

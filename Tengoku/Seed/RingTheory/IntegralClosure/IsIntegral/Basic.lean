@@ -2,15 +2,18 @@
 Copyright (c) 2019 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.IntegralClosure.IsIntegral.Defs
+public import Tengoku.Seed.Algebra.Algebra.IsSimpleRing
+public import Tengoku.Seed.Algebra.Algebra.Rat
 public import Tengoku.Seed.Algebra.Polynomial.Expand
-public import Tengoku.Seed.RingTheory.Adjoin.Polynomial.Basic
 public import Tengoku.Seed.RingTheory.Finiteness.Subalgebra
-public import Tengoku.Seed.RingTheory.Polynomial.Tower
+public import Tengoku.Seed.RingTheory.IntegralClosure.IsIntegral.Defs
+
+import Tengoku.Seed.RingTheory.Adjoin.Polynomial.Basic
+import Tengoku.Seed.RingTheory.Polynomial.Tower
 
 /-!
 # Properties of integral elements.
@@ -70,7 +73,7 @@ theorem IsIntegral.map {B C F : Type*} [Ring B] [Ring C] [Algebra R B] [Algebra 
     [IsScalarTower R A B] [Algebra A C] [IsScalarTower R A C] {b : B}
     [FunLike F B C] [AlgHomClass F A B C] (f : F)
     (hb : IsIntegral R b) : IsIntegral R (f b) := by
-  rw [IsIntegral, ← ((AlgHomClass.toAlgHom f).restrictScalars R).comp_algebraMap]
+  rw [IsIntegral, ← ((AlgHom.ofClass f).restrictScalars R).comp_algebraMap]
   exact .map hb (RingHomClass.toRingHom f)
 
 section
@@ -79,7 +82,7 @@ variable {A B : Type*} [Ring A] [Ring B] [Algebra R A] [Algebra R B]
 
 theorem isIntegral_algHom_iff (f : A →ₐ[R] B) (hf : Function.Injective f) {x : A} :
     IsIntegral R (f x) ↔ IsIntegral R x := by
-  simp [IsIntegral, ← RingHom.IsIntegralElem.map_iff (g := (f : A →+* B)) hf]
+  simp [IsIntegral, ← RingHom.IsIntegralElem.map_iff (g := f.toRingHom) hf]
 
 end
 
@@ -106,7 +109,7 @@ theorem IsIntegral.fg_adjoin_singleton [Algebra R B] {x : B} (hx : IsIntegral R 
     (Algebra.adjoin R {x}).toSubmodule.FG := by
   classical
   rcases hx with ⟨f, hfm, hfx⟩
-  use (Finset.range <| f.natDegree).image (x ^ ·)
+  use (Finset.range f.natDegree).image (x ^ ·)
   exact span_range_natDegree_eq_adjoin hfm (by rwa [aeval_def])
 
 variable (f : R →+* B)
@@ -198,6 +201,12 @@ protected theorem IsIntegral.algebraMap [Algebra A B] [IsScalarTower R A B] {x :
 theorem isIntegral_algebraMap_iff [Algebra A B] [IsScalarTower R A B] {x : A} [FaithfulSMul A B] :
     IsIntegral R (algebraMap A B x) ↔ IsIntegral R x :=
   isIntegral_algHom_iff (IsScalarTower.toAlgHom R A B) (FaithfulSMul.algebraMap_injective A B)
+
+theorem isIntegral_ratCast_iff {K : Type*} [DivisionRing K] [CharZero K] [Algebra R ℚ] [Algebra R K]
+    [IsScalarTower R ℚ K] {q : ℚ} : IsIntegral R (q : K) ↔ IsIntegral R q :=
+  isIntegral_algebraMap_iff (A := ℚ)
+
+@[deprecated (since := "2026-07-14")] alias IsIntegral.ratCast_iff := isIntegral_ratCast_iff
 
 theorem isIntegral_iff_isIntegral_closure_finite {r : B} :
     IsIntegral R r ↔ ∃ s : Set R, s.Finite ∧ IsIntegral (Subring.closure s) r := by

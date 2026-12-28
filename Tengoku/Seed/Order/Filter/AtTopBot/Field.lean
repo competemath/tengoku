@@ -2,7 +2,7 @@
 Copyright (c) 2019 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,7 +25,7 @@ variable [Semifield α] [LinearOrder α] [IsStrictOrderedRing α]
   {l : Filter β} {f : β → α} {r c : α} {n : ℕ}
 
 /-!
-### Multiplication by constant: iff lemmas
+## Multiplication by constant: iff lemmas
 -/
 
 /-- If `r` is a positive constant, `fun x ↦ r * f x` tends to infinity along a filter
@@ -108,7 +108,6 @@ theorem map_div_atTop_eq (k : α) (hk : 0 < k) : map (fun a => a / k) atTop = at
     fun b _ => (by rw [mul_div_assoc, mul_div_cancel₀]; exact ne_of_gt hk)
 
 end LinearOrderedSemifield
-
 
 section LinearOrderedField
 

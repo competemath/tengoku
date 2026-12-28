@@ -2,20 +2,21 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Simon Hudon, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Std.Tactic.Alias
 public import Tengoku.Seed.Data.Nat.Notation
 public import Tengoku.Seed.Order.TypeTags
+
+import Tengoku.Seed.Tactic.Basify.Attr
 
 /-! # Definition and notation for extended natural numbers -/
 
 @[expose] public section
 
 /-- Extended natural numbers `ℕ∞ = WithTop ℕ`. -/
-def ENat : Type := WithTop ℕ deriving Top, Inhabited
+def ENat : Type := WithTop ℕ deriving Top, Inhabited, Repr
 
 @[inherit_doc] notation "ℕ∞" => ENat
 
@@ -24,7 +25,7 @@ namespace ENat
 instance instNatCast : NatCast ℕ∞ := ⟨WithTop.some⟩
 
 /-- Recursor for `ENat` using the preferred forms `⊤` and `↑a`. -/
-@[elab_as_elim, induction_eliminator, cases_eliminator]
+@[elab_as_elim, induction_eliminator, cases_eliminator, basify_elim]
 def recTopCoe {C : ℕ∞ → Sort*} (top : C ⊤) (coe : ∀ a : ℕ, C a) : ∀ n : ℕ∞, C n
   | none => top
   | Option.some a => coe a

@@ -2,16 +2,17 @@
 Copyright (c) 2021 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.InnerProductSpace.Continuous
-public import Tengoku.Seed.Analysis.Normed.Module.HahnBanach
-public import Tengoku.Seed.MeasureTheory.Function.AEEqOfLIntegral
-public import Tengoku.Seed.MeasureTheory.Function.StronglyMeasurable.Lp
 public import Tengoku.Seed.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Tengoku.Seed.Order.Filter.Ring
+
+import Tengoku.Seed.Analysis.Normed.Module.HahnBanach
+import Tengoku.Seed.MeasureTheory.Function.AEEqOfLIntegral
+import Tengoku.Seed.MeasureTheory.Function.StronglyMeasurable.Lp
 
 /-! # From equality of integrals to equality of functions
 
@@ -25,10 +26,12 @@ This file is about Bochner integrals. See the file `AEEqOfLIntegral` for Lebesgu
 ## Main statements
 
 All results listed below apply to two functions `f, g`, together with two main hypotheses,
+
 * `f` and `g` are integrable on all measurable sets with finite measure,
 * for all measurable sets `s` with finite measure, `∫ x in s, f x ∂μ = ∫ x in s, g x ∂μ`.
 
 The conclusion is then `f =ᵐ[μ] g`. The main lemmas are:
+
 * `ae_eq_of_forall_setIntegral_eq_of_sigmaFinite`: case of a sigma-finite measure.
 * `AEFinStronglyMeasurable.ae_eq_of_forall_setIntegral_eq`: for functions which are
   `AEFinStronglyMeasurable`.
@@ -39,15 +42,14 @@ For each of these results, we also provide a lemma about the equality of one fun
 example, `Lp.ae_eq_zero_of_forall_setIntegral_eq_zero`.
 
 Generally useful lemmas which are not related to integrals:
+
 * `ae_eq_zero_of_forall_inner`: if for all constants `c`, `(fun x => ⟪c, f x⟫_𝕜) =ᵐ[μ] 0` then
   `f =ᵐ[μ] 0`.
 * `ae_eq_zero_of_forall_dual`: if for all constants `c` in the `StrongDual` space,
   `fun x => c (f x) =ᵐ[μ] 0` then `f =ᵐ[μ] 0`.
-
 -/
 
 public section
-
 
 open MeasureTheory TopologicalSpace NormedSpace Filter
 
@@ -314,20 +316,20 @@ theorem AEFinStronglyMeasurable.ae_eq_of_forall_setIntegral_eq {f g : α → E}
     (hf_int_finite s hs hμs).sub (hg_int_finite s hs hμs)
   exact (hf.sub hg).ae_eq_zero_of_forall_setIntegral_eq_zero hfg_int hfg
 
-theorem Lp.ae_eq_zero_of_forall_setIntegral_eq_zero (f : Lp E p μ) (hp_ne_zero : p ≠ 0)
+theorem Lp.ae_eq_zero_of_forall_setIntegral_eq_zero (f : Lp E p μ)
     (hp_ne_top : p ≠ ∞) (hf_int_finite : ∀ s, MeasurableSet s → μ s < ∞ → IntegrableOn f s μ)
     (hf_zero : ∀ s : Set α, MeasurableSet s → μ s < ∞ → ∫ x in s, f x ∂μ = 0) : f =ᵐ[μ] 0 :=
   AEFinStronglyMeasurable.ae_eq_zero_of_forall_setIntegral_eq_zero hf_int_finite hf_zero
-    (Lp.finStronglyMeasurable _ hp_ne_zero hp_ne_top).aefinStronglyMeasurable
+    (Lp.finStronglyMeasurable _ hp_ne_top).aefinStronglyMeasurable
 
-theorem Lp.ae_eq_of_forall_setIntegral_eq (f g : Lp E p μ) (hp_ne_zero : p ≠ 0) (hp_ne_top : p ≠ ∞)
+theorem Lp.ae_eq_of_forall_setIntegral_eq (f g : Lp E p μ) (hp_ne_top : p ≠ ∞)
     (hf_int_finite : ∀ s, MeasurableSet s → μ s < ∞ → IntegrableOn f s μ)
     (hg_int_finite : ∀ s, MeasurableSet s → μ s < ∞ → IntegrableOn g s μ)
     (hfg : ∀ s : Set α, MeasurableSet s → μ s < ∞ → ∫ x in s, f x ∂μ = ∫ x in s, g x ∂μ) :
     f =ᵐ[μ] g :=
   AEFinStronglyMeasurable.ae_eq_of_forall_setIntegral_eq hf_int_finite hg_int_finite hfg
-    (Lp.finStronglyMeasurable _ hp_ne_zero hp_ne_top).aefinStronglyMeasurable
-    (Lp.finStronglyMeasurable _ hp_ne_zero hp_ne_top).aefinStronglyMeasurable
+    (Lp.finStronglyMeasurable _ hp_ne_top).aefinStronglyMeasurable
+    (Lp.finStronglyMeasurable _ hp_ne_top).aefinStronglyMeasurable
 
 theorem ae_eq_zero_of_forall_setIntegral_eq_of_finStronglyMeasurable_trim (hm : m ≤ m0) {f : α → E}
     (hf_int_finite : ∀ s, MeasurableSet[m] s → μ s < ∞ → IntegrableOn f s μ)
@@ -369,17 +371,17 @@ theorem Integrable.ae_eq_of_forall_setIntegral_eq (f g : α → E) (hf : Integra
   AEFinStronglyMeasurable.ae_eq_of_forall_setIntegral_eq (fun _ _ _ => hf.integrableOn)
     (fun _ _ _ => hg.integrableOn) hfg hf.aefinStronglyMeasurable hg.aefinStronglyMeasurable
 
-variable {β : Type*} [TopologicalSpace β] [MeasurableSpace β] [BorelSpace β]
+variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-- If an integrable function has zero integral on all closed sets, then it is zero
 almost everywhere. -/
-lemma ae_eq_zero_of_forall_setIntegral_isClosed_eq_zero {μ : Measure β} {f : β → E}
-    (hf : Integrable f μ) (h'f : ∀ (s : Set β), IsClosed s → ∫ x in s, f x ∂μ = 0) :
+lemma ae_eq_zero_of_forall_setIntegral_isClosed_eq_zero {μ : Measure X} {f : X → E}
+    (hf : Integrable f μ) (h'f : ∀ (s : Set X), IsClosed s → ∫ x in s, f x ∂μ = 0) :
     f =ᵐ[μ] 0 := by
   suffices ∀ s, MeasurableSet s → ∫ x in s, f x ∂μ = 0 from
     hf.ae_eq_zero_of_forall_setIntegral_eq_zero (fun s hs _ ↦ this s hs)
-  have A : ∀ (t : Set β), MeasurableSet t → ∫ (x : β) in t, f x ∂μ = 0
-      → ∫ (x : β) in tᶜ, f x ∂μ = 0 := by
+  have A : ∀ (t : Set X), MeasurableSet t → ∫ (x : X) in t, f x ∂μ = 0
+      → ∫ (x : X) in tᶜ, f x ∂μ = 0 := by
     intro t t_meas ht
     have I : ∫ x, f x ∂μ = 0 := by rw [← setIntegral_univ]; exact h'f _ isClosed_univ
     simpa [ht, I] using integral_add_compl t_meas hf
@@ -392,14 +394,14 @@ lemma ae_eq_zero_of_forall_setIntegral_isClosed_eq_zero {μ : Measure β} {f : �
 /-- If an integrable function has zero integral on all compact sets in a sigma-compact space, then
 it is zero almost everywhere. -/
 lemma ae_eq_zero_of_forall_setIntegral_isCompact_eq_zero
-    [SigmaCompactSpace β] [R1Space β] {μ : Measure β} {f : β → E} (hf : Integrable f μ)
-    (h'f : ∀ (s : Set β), IsCompact s → ∫ x in s, f x ∂μ = 0) :
+    [SigmaCompactSpace X] [R1Space X] {μ : Measure X} {f : X → E} (hf : Integrable f μ)
+    (h'f : ∀ (s : Set X), IsCompact s → ∫ x in s, f x ∂μ = 0) :
     f =ᵐ[μ] 0 := by
   apply ae_eq_zero_of_forall_setIntegral_isClosed_eq_zero hf (fun s hs ↦ ?_)
-  let t : ℕ → Set β := fun n ↦ closure (compactCovering β n) ∩ s
+  let t : ℕ → Set X := fun n ↦ closure (compactCovering X n) ∩ s
   suffices H : Tendsto (fun n ↦ ∫ x in t n, f x ∂μ) atTop (𝓝 (∫ x in s, f x ∂μ)) by
     have A : ∀ n, ∫ x in t n, f x ∂μ = 0 :=
-      fun n ↦ h'f _ ((isCompact_compactCovering β n).closure.inter_right hs)
+      fun n ↦ h'f _ ((isCompact_compactCovering X n).closure.inter_right hs)
     simp_rw [A, tendsto_const_nhds_iff] at H
     exact H.symm
   have B : s = ⋃ n, t n := by
@@ -416,13 +418,13 @@ lemma ae_eq_zero_of_forall_setIntegral_isCompact_eq_zero
 /-- If a locally integrable function has zero integral on all compact sets in a sigma-compact space,
 then it is zero almost everywhere. -/
 lemma ae_eq_zero_of_forall_setIntegral_isCompact_eq_zero'
-    [SigmaCompactSpace β] [R1Space β] {μ : Measure β} {f : β → E} (hf : LocallyIntegrable f μ)
-    (h'f : ∀ (s : Set β), IsCompact s → ∫ x in s, f x ∂μ = 0) :
+    [SigmaCompactSpace X] [R1Space X] {μ : Measure X} {f : X → E} (hf : LocallyIntegrable f μ)
+    (h'f : ∀ (s : Set X), IsCompact s → ∫ x in s, f x ∂μ = 0) :
     f =ᵐ[μ] 0 := by
   rw [← μ.restrict_univ, ← iUnion_closure_compactCovering]
   apply (ae_restrict_iUnion_iff _ _).2 (fun n ↦ ?_)
   apply ae_eq_zero_of_forall_setIntegral_isCompact_eq_zero
-  · exact hf.integrableOn_isCompact (isCompact_compactCovering β n).closure
+  · exact hf.integrableOn_isCompact (isCompact_compactCovering X n).closure
   · intro s hs
     rw [Measure.restrict_restrict' measurableSet_closure]
     exact h'f _ (hs.inter_right isClosed_closure)

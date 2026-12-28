@@ -2,19 +2,15 @@
 Copyright (c) 2026 Paul Cadman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Paul Cadman
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Interval.Finset.Fin
-public import Tengoku.Seed.Algebra.Ring.Defs
-public import Tengoku.Seed.Data.Fintype.Basic
-public import Tengoku.Seed.LinearAlgebra.Matrix.Defs
-public import Tengoku.Seed.Logic.Function.Iterate
 public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Defs
+public import Tengoku.Seed.LinearAlgebra.Matrix.Defs
+public import Tengoku.Seed.Order.Interval.Finset.Fin
 
 /-!
-
 # A division-free determinant algorithm
 
 This file defines `birdDet`and `Spec.birdDet`, implementations of an
@@ -22,20 +18,19 @@ division-free algorithm for computing determinants. The algorithm runs in O(n^4)
 for an n-by-n matrix.
 
 This determinant algorithm comes from
-[Richard S. Bird, *A simple division-free algorithm for computing determinants*][bird2011].
+{cite "bird2011"}[Richard S. Bird, _A simple division-free algorithm for computing determinants_].
 
 ## Main definitions
 
-- `BirdDet.birdDet`: The entrypoint for the determinant calculation.
-- `BirdDet.get`: matrix entry lookup.
-- `BirdDet.sumFrom`: The sum `f lo + ... + f (n - 1)`.
-- `BirdDet.stepEntry`: One scalar recurrence step.
-- `BirdDet.Spec.birdDet`: An implementation of Bird's algorithm using `Matrix`.
+* `BirdDet.birdDet`: The entrypoint for the determinant calculation.
+* `BirdDet.get`: matrix entry lookup.
+* `BirdDet.sumFrom`: The sum `f lo + ... + f (n - 1)`.
+* `BirdDet.stepEntry`: One scalar recurrence step.
+* `BirdDet.Spec.birdDet`: An implementation of Bird's algorithm using `Matrix`.
 
 ## Main lemmas
 
 The lemmas in this file are unfolding equations.
-
 -/
 
 public section
@@ -138,8 +133,8 @@ theorem birdDet_zero (A : Array R) : birdDet 0 A = 1 := by
 /-- Unfold `birdDet` at a successor dimension. -/
 theorem birdDet_succ (k : ℕ) (A : Array R) :
     birdDet (k + 1) A =
-      (-1 : R) ^ k * (stepEntry (k + 1) A)^[k] (BirdDet.get (k + 1) A) 0 0 :=
-  by rw [birdDet]
+      (-1 : R) ^ k * (stepEntry (k + 1) A)^[k] (BirdDet.get (k + 1) A) 0 0 := by
+  rw [birdDet]
 
 theorem birdDet_eq (n k : ℕ) (A : Array R) (hn : n = k + 1) :
     birdDet n A = (-1 : R) ^ k * (stepEntry n A)^[k] (BirdDet.get n A) 0 0 := by

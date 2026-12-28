@@ -2,7 +2,7 @@
 Copyright (c) 2025 Peter Nelson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Peter Nelson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,12 +11,12 @@ public import Tengoku.Seed.Combinatorics.Matroid.Loop
 /-!
 # Matroid Deletion
 
-For `M : Matroid α` and `X : Set α`, the *deletion* of `X` from `M` is the matroid `M ＼ X`
+For `M : Matroid α` and `X : Set α`, the _deletion_ of `X` from `M` is the matroid `M ＼ X`
 with ground set `M.E \ X`, in which a subset of `M.E \ X` is independent if and only if it is
 independent in `M`.
 
 The deletion `M ＼ X` is equal to the restriction `M ↾ (M.E \ X)`, but is of special importance
-in the theory because it is the dual notion of *contraction*, and thus plays a more central
+in the theory because it is the dual notion of _contraction_, and thus plays a more central
 and natural role than restriction in many contexts.
 
 Because of the implementation of the restriction `M ↾ R` allowing `R` to not be a subset of `M.E`,

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Etienne Marion. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,15 +22,15 @@ then they are independent if their marginals are uncorrelated.
 
 ## Main statements
 
-* `iIndepFun_of_covariance_eq_zero`: Assume that the processes $((X^t_s)_{s \in S_t})_{t \in T}$
-  are jointly Gaussian. Then they are independent if for all $t_1, t_2 \in T$ with $t_1 \ne t_2$
-  and $s_1 \in S_{t_1}$, $s_2 \in S_{t_2}$, $\mathrm{Cov}(X^{t_1}_{s_1}, X^{t_2}_{s_2} = 0$.
+* `iIndepFun_of_covariance_eq_zero`: Assume that the processes $`((X^t_s)_{s \in S_t})_{t \in T}`
+  are jointly Gaussian. Then they are independent if for all $`t_1, t_2 \in T` with $`t_1 \ne t_2`
+  and $`s_1 \in S_{t_1}`, $`s_2 \in S_{t_2}`, $`\mathrm{Cov}(X^{t_1}_{s_1}, X^{t_2}_{s_2}) = 0`.
 
-* `indepFun_of_covariance_eq_zero`: Two Gaussian processes $(X_s)_{s \in S}$ and $(Y_t)_{t \in T}$
-  that are jointly Gaussian are independent if for all $s \in S$ and $t \in T$,
-  $\mathrm{Cov}(X_s, Y_t) = 0$.
+* `indepFun_of_covariance_eq_zero`: Two Gaussian processes $`(X_s)_{s \in S}` and $`(Y_t)_{t \in T}`
+  that are jointly Gaussian are independent if for all $`s \in S` and $`t \in T`,
+  $`\mathrm{Cov}(X_s, Y_t) = 0`.
 
-## Implementation note
+## Implementation notes
 
 To talk about the joint process of two processes `X : S → Ω → E` and `Y : T → Ω → E`,
 we consider the process `Sum.elim X Y : S ⊕ T → Ω → E`, where `S ⊕ T` is
@@ -60,9 +60,9 @@ section iIndepFun
 
 variable {S : T → Type*} {X : (t : T) → (s : S t) → Ω → E}
 
-/-- Assume that the processes $((X^t_s)_{s \in S_t})_{t \in T}$ are jointly Gaussian. Then they are
-independent if for all $t_1, t_2 \in T$ with $t_1 \ne t_2$ and
-$s_1 \in S_{t_1}$, $s_2 \in S_{t_2}$, $X^{t_1}_{s_1}$ and $X^{t_2}_{s_2}$ are uncorrelated. -/
+/-- Assume that the processes $`((X^t_s)_{s \in S_t})_{t \in T}` are jointly Gaussian. Then they are
+independent if for all $`t_1, t_2 \in T` with $`t_1 \ne t_2` and
+$`s_1 \in S_{t_1}`, $`s_2 \in S_{t_2}`, $`X^{t_1}_{s_1}` and $`X^{t_2}_{s_2}` are uncorrelated. -/
 lemma iIndepFun_of_covariance_strongDual [NormedSpace ℝ E]
     (hX : IsGaussianProcess (fun (p : (t : T) × S t) ω ↦ X p.1 p.2 ω) P)
     (mX : ∀ t s, AEMeasurable (X t s) P)
@@ -87,9 +87,9 @@ lemma iIndepFun_of_covariance_strongDual [NormedSpace ℝ E]
   · exact fun k ↦ ((hX.hasGaussianLaw_eval ⟨i, k⟩).map _).memLp_two
   · exact fun k ↦ ((hX.hasGaussianLaw_eval ⟨j, k⟩).map _).memLp_two
 
-/-- Assume that the processes $((X^t_s)_{s \in S_t})_{t \in T}$ are jointly Gaussian. Then they are
-independent if for all $t_1, t_2 \in T$ with $t_1 \ne t_2$ and
-$s_1 \in S_{t_1}$, $s_2 \in S_{t_2}$, $X^{t_1}_{s_1}$ and $X^{t_2}_{s_2}$ are uncorrelated. -/
+/-- Assume that the processes $`((X^t_s)_{s \in S_t})_{t \in T}` are jointly Gaussian. Then they are
+independent if for all $`t_1, t_2 \in T` with $`t_1 \ne t_2` and
+$`s_1 \in S_{t_1}`, $`s_2 \in S_{t_2}`, $`X^{t_1}_{s_1}` and $`X^{t_2}_{s_2}` are uncorrelated. -/
 lemma iIndepFun_of_covariance_inner [InnerProductSpace ℝ E]
     (hX : IsGaussianProcess (fun (p : (t : T) × S t) ω ↦ X p.1 p.2 ω) P)
     (mX : ∀ t s, AEMeasurable (X t s) P)
@@ -99,9 +99,9 @@ lemma iIndepFun_of_covariance_inner [InnerProductSpace ℝ E]
   hX.iIndepFun_of_covariance_strongDual mX fun t₁ t₂ ht s₁ s₂ L₁ L₂ ↦ by
     simpa using! h t₁ t₂ ht s₁ s₂ ((toDual ℝ E).symm L₁) ((toDual ℝ E).symm L₂)
 
-/-- Assume that the processes $((X^t_s)_{s \in S_t})_{t \in T}$ are jointly Gaussian. Then they are
-independent if for all $t_1, t_2 \in T$ with $t_1 \ne t_2$ and
-$s_1 \in S_{t_1}$, $s_2 \in S_{t_2}$, $X^{t_1}_{s_1}$ and $X^{t_2}_{s_2}$ are uncorrelated. -/
+/-- Assume that the processes $`((X^t_s)_{s \in S_t})_{t \in T}` are jointly Gaussian. Then they are
+independent if for all $`t_1, t_2 \in T` with $`t_1 \ne t_2` and
+$`s_1 \in S_{t_1}`, $`s_2 \in S_{t_2}`, $`X^{t_1}_{s_1}` and $`X^{t_2}_{s_2}` are uncorrelated. -/
 lemma iIndepFun_of_covariance_eq_zero {X : (t : T) → (s : S t) → Ω → ℝ}
     (hX : IsGaussianProcess (fun (p : (t : T) × S t) ω ↦ X p.1 p.2 ω) P)
     (mX : ∀ t s, AEMeasurable (X t s) P)
@@ -116,8 +116,8 @@ section IndepFun
 
 variable {S : Type*} {X : S → Ω → E} {Y : T → Ω → E}
 
-/-- Two Gaussian processes $(X_s)_{s \in S}$ and $(Y_t)_{t \in T}$ that are jointly Gaussian
-are independent if for all $s \in S$ and $t \in T$, $X_s$ and $Y_t$ are uncorrelated. -/
+/-- Two Gaussian processes $`(X_s)_{s \in S}` and $`(Y_t)_{t \in T}` that are jointly Gaussian
+are independent if for all $`s \in S` and $`t \in T`, $`X_s` and $`Y_t` are uncorrelated. -/
 lemma indepFun_of_covariance_strongDual [NormedSpace ℝ E]
     (hXY : IsGaussianProcess (Sum.elim X Y) P)
     (mX : ∀ s, AEMeasurable (X s) P) (mY : ∀ t, AEMeasurable (Y t) P)
@@ -127,8 +127,8 @@ lemma indepFun_of_covariance_strongDual [NormedSpace ℝ E]
   refine IndepFun.process_indepFun_process₀ mX mY fun I J ↦
     HasGaussianLaw.indepFun_of_covariance_strongDual ?_ fun L₁ L₂ ↦ ?_
   · let L : (I.disjSum J → E) →L[ℝ] (I → E) × (J → E) :=
-      { toFun x := (fun s ↦ x ⟨Sum.inl s, inl_mem_disjSum.2 s.2⟩,
-          fun t ↦ x ⟨Sum.inr t, inr_mem_disjSum.2 t.2⟩)
+      { toFun x := (fun s ↦ x ⟨Sum.inl s, inl_mem_disjSum.2 s.property⟩,
+          fun t ↦ x ⟨Sum.inr t, inr_mem_disjSum.2 t.property⟩)
         map_add' x y := by ext <;> simp
         map_smul' c x := by ext <;> simp }
     exact (hXY.hasGaussianLaw _).map L
@@ -142,8 +142,8 @@ lemma indepFun_of_covariance_strongDual [NormedSpace ℝ E]
   · exact fun s ↦ ((hXY.hasGaussianLaw_eval (.inl s)).map _).memLp_two
   · exact fun t ↦ ((hXY.hasGaussianLaw_eval (.inr t)).map _).memLp_two
 
-/-- Two Gaussian processes $(X_s)_{s \in S}$ and $(Y_t)_{t \in T}$ that are jointly Gaussian
-are independent if for all $s \in S$ and $t \in T$, $X_s$ and $Y_t$ are uncorrelated. -/
+/-- Two Gaussian processes $`(X_s)_{s \in S}` and $`(Y_t)_{t \in T}` that are jointly Gaussian
+are independent if for all $`s \in S` and $`t \in T`, $`X_s` and $`Y_t` are uncorrelated. -/
 lemma indepFun_of_covariance_inner [InnerProductSpace ℝ E]
     (hXY : IsGaussianProcess (Sum.elim X Y) P)
     (mX : ∀ s, AEMeasurable (X s) P) (mY : ∀ t, AEMeasurable (Y t) P)
@@ -152,8 +152,8 @@ lemma indepFun_of_covariance_inner [InnerProductSpace ℝ E]
   hXY.indepFun_of_covariance_strongDual mX mY fun s t L₁ L₂ ↦ by
     simpa using! h s t ((toDual ℝ E).symm L₁) ((toDual ℝ E).symm L₂)
 
-/-- Two Gaussian processes $(X_s)_{s \in S}$ and $(Y_t)_{t \in T}$ that are jointly Gaussian
-are independent if for all $s \in S$ and $t \in T$, $X_s$ and $Y_t$ are uncorrelated. -/
+/-- Two Gaussian processes $`(X_s)_{s \in S}` and $`(Y_t)_{t \in T}` that are jointly Gaussian
+are independent if for all $`s \in S` and $`t \in T`, $`X_s` and $`Y_t` are uncorrelated. -/
 lemma indepFun_of_covariance_eq_zero {X : S → Ω → ℝ} {Y : T → Ω → ℝ}
     (hXY : IsGaussianProcess (Sum.elim X Y) P) (mX : ∀ s, AEMeasurable (X s) P)
     (mY : ∀ t, AEMeasurable (Y t) P) (h : ∀ s t, cov[X s, Y t; P] = 0) :

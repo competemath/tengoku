@@ -2,17 +2,14 @@
 Copyright (c) 2024 Calle Sönne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne, Joël Riou, Ravi Vakil
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Representable
-public import Tengoku.Seed.AlgebraicGeometry.Sites.BigZariski
-public import Tengoku.Seed.AlgebraicGeometry.OpenImmersion
 public import Tengoku.Seed.AlgebraicGeometry.GluingOneHypercover
-public import Tengoku.Seed.CategoryTheory.Sites.LocallyBijective
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.Iso
+public import Tengoku.Seed.CategoryTheory.MorphismProperty.Representable
+
+import Tengoku.Seed.CategoryTheory.Sites.LocallyBijective
 
 /-!
 # Representability of schemes is a local property
@@ -21,7 +18,8 @@ In this file we prove that a sheaf of types `F` on `Sch` is representable if it 
 locally representable.
 
 ## Main result
-- `AlgebraicGeometry.Scheme.LocalRepresentability.isRepresentable`:
+
+* `AlgebraicGeometry.Scheme.LocalRepresentability.isRepresentable`:
   Suppose
   * F is a `Type u`-valued sheaf on `Sch` with respect to the Zariski topology
   * X : ι → Sch is a family of schemes
@@ -31,8 +29,8 @@ locally representable.
   Then `F` is representable.
 
 ## References
-* https://stacks.math.columbia.edu/tag/01JJ
 
+* https://stacks.math.columbia.edu/tag/01JJ
 -/
 
 @[expose] public section
@@ -47,16 +45,18 @@ namespace Scheme
 
 /-
 Consider the following setup:
+
 * F is `Type u`-valued a sheaf on `Sch` with respect to the Zariski topology
 * X : ι → Sch is a family of schemes
 * f : Π i, yoneda.obj (X i) ⟶ F is a family of relatively representable open immersions
 
 Later, we will also assume:
+
 * The family f is locally surjective with respect to the Zariski topology
 -/
 variable (F : Sheaf Scheme.zariskiTopology.{u} (Type u))
   {ι : Type u} {X : ι → Scheme.{u}}
-  (f : (i : ι) → yoneda.obj (X i) ⟶ F.1) (hf : ∀ i, IsOpenImmersion.presheaf (f i))
+  (f : (i : ι) → yoneda.obj (X i) ⟶ F.obj) (hf : ∀ i, IsOpenImmersion.presheaf (f i))
 
 namespace LocalRepresentability
 
@@ -109,9 +109,6 @@ noncomputable def yonedaGluedToSheaf :
         Equiv.symm_apply_apply, ← Functor.map_comp_assoc,
         Functor.relativelyRepresentable.symmetry_fst, ((hf i).rep.isPullback' (f j)).w]))
 
-/--
-@isnad1 id=eq.0h6v.s8.15fddc0250ff from=seed src=0 shape=5ee45d00 vocab=503731a7
--/
 @[reassoc (attr := simp)]
 lemma yoneda_toGlued_yonedaGluedToSheaf (i : ι) :
     yoneda.map (toGlued hf i) ≫ (yonedaGluedToSheaf hf).hom = f i := by
@@ -120,25 +117,17 @@ lemma yoneda_toGlued_yonedaGluedToSheaf (i : ι) :
     NatTrans.comp_app_apply, yoneda_map_app]
   simpa using! GlueData.sheafValGluedMk_val _ _ _ _
 
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h6v.s10.c8cfb4e21f4b from=seed src=0 shape=7dcc46ef vocab=0fbd197c
--/
 @[simp]
 lemma yonedaGluedToSheaf_app_toGlued {i : ι} :
     dsimp% (yonedaGluedToSheaf hf).hom.app _ (toGlued hf i) = yonedaEquiv (f i) := by
   rw [← yoneda_toGlued_yonedaGluedToSheaf hf i, yonedaEquiv_comp,
     yonedaEquiv_yoneda_map]
 
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h9v.s10.40e60a54015f from=seed src=0 shape=bf77ae3b vocab=768a9b4b
--/
 @[simp]
 lemma yonedaGluedToSheaf_app_comp {V U : Scheme.{u}} (γ : V ⟶ U) (α : U ⟶ (glueData hf).glued) :
     dsimp% (yonedaGluedToSheaf hf).hom.app (op V) (γ ≫ α) =
       F.obj.map γ.op ((yonedaGluedToSheaf hf).hom.app (op U) α) :=
-  ConcreteCategory.congr_hom ((yonedaGluedToSheaf hf).hom.naturality γ.op) α
+  congr($((yonedaGluedToSheaf hf).hom.naturality γ.op) α)
 
 instance [Presheaf.IsLocallySurjective Scheme.zariskiTopology (Sigma.desc f)] :
     Sheaf.IsLocallySurjective (yonedaGluedToSheaf hf) :=
@@ -148,9 +137,6 @@ instance [Presheaf.IsLocallySurjective Scheme.zariskiTopology (Sigma.desc f)] :
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.1h10v.s9.ff6286a50108 from=seed src=0 shape=cbc05121 vocab=447bcaba
--/
 lemma comp_toGlued_eq {U : Scheme} {i j : ι} (a : U ⟶ X i) (b : U ⟶ X j)
     (h : yoneda.map a ≫ f i = yoneda.map b ≫ f j) :
     a ≫ toGlued hf i = b ≫ toGlued hf j := by
@@ -159,9 +145,6 @@ lemma comp_toGlued_eq {U : Scheme} {i j : ι} (a : U ⟶ X i) (b : U ⟶ X j)
   congr 1
   exact ((glueData hf).glue_condition i j).symm.trans (by simp [toGlued])
 
-/--
-@isnad1 id=eq.0h6v.s7.3923b7c06cd5 from=seed src=0 shape=56a07395 vocab=4220cad9
--/
 @[simp]
 lemma glueData_openCover_map : (glueData hf).openCover.f j = toGlued hf j := rfl
 
@@ -198,6 +181,7 @@ noncomputable def yonedaIsoSheaf :
 
 /--
 Suppose
+
 * F is a `Type u`-valued sheaf on `Sch` with respect to the Zariski topology
 * X : ι → Sch is a family of schemes
 * f : Π i, yoneda.obj (X i) ⟶ F is a family of relatively representable open immersions
@@ -206,23 +190,22 @@ Suppose
 Then `F` is representable, and the representing object is glued from the `X i`s
 -/
 noncomputable
-def representableBy : F.1.RepresentableBy (glueData hf).glued :=
+def representableBy : F.obj.RepresentableBy (glueData hf).glued :=
   Functor.representableByEquiv.symm ((sheafToPresheaf _ _).mapIso (yonedaIsoSheaf hf))
-
 
 include hf in
 /--
 Suppose
+
 * F is a `Type u`-valued sheaf on `Sch` with respect to the Zariski topology
 * X : ι → Sch is a family of schemes
 * f : Π i, yoneda.obj (X i) ⟶ F is a family of relatively representable open immersions
 * f is jointly surjective
 
 Then `F` is representable.
-@isnad1 id=isrepres.0h5v.s8.397a85e38fb1 from=seed src=0 shape=b8afb309 vocab=33a319df
 -/
 @[stacks 01JJ]
-theorem isRepresentable : F.1.IsRepresentable :=
+theorem isRepresentable : F.obj.IsRepresentable :=
   ⟨_, ⟨representableBy hf⟩⟩
 
 end LocalRepresentability

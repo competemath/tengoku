@@ -2,7 +2,7 @@
 Copyright (c) 2023 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,7 +18,6 @@ a minimum number of equalities.
 ## Main Definitions
 
 * `Field.ofMinimalAxioms`: Define a `Field` structure on a Type by proving a minimal set of axioms
-
 -/
 
 public section
@@ -27,7 +26,7 @@ universe u
 
 /-- Define a `Field` structure on a Type by proving a minimal set of axioms.
 Note that this uses the default definitions for `npow`, `nsmul`, `zsmul`, `div` and `sub`.
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev Field.ofMinimalAxioms (K : Type u)
     [Add K] [Mul K] [Neg K] [Inv K] [Zero K] [One K]
     (add_assoc : ∀ a b c : K, a + b + c = a + (b + c))

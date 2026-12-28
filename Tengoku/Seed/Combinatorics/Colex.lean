@@ -2,15 +2,16 @@
 Copyright (c) 2020 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta, Alena Gusakov, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Ring.GeomSum
 public import Tengoku.Seed.Data.Finset.Slice
 public import Tengoku.Seed.Data.Nat.BitIndices
-public import Tengoku.Seed.Order.SupClosed
 public import Tengoku.Seed.Order.UpperLower.Closure
+
+import Tengoku.Seed.Order.SupClosed
 
 /-!
 # Colexicographic order
@@ -22,7 +23,7 @@ The colex ordering likes to avoid large values: If the biggest element of `t` is
 elements of `s`, then `s < t`.
 
 In the special case of `ℕ`, it can be thought of as the "binary" ordering. That is, order `s` based
-on $∑_{i ∈ s} 2^i$. It's defined here on `Finset α` for any linear order `α`.
+on $`∑_{i ∈ s} 2^i`. It's defined here on `Finset α` for any linear order `α`.
 
 In the context of the Kruskal-Katona theorem, we are interested in how colex behaves for sets of a
 fixed size. For example, for size 3, the colex order on ℕ starts
@@ -41,11 +42,12 @@ fixed size. For example, for size 3, the colex order on ℕ starts
 ## See also
 
 Related files are:
+
 * `Data.List.Lex`: Lexicographic order on lists.
 * `Data.Pi.Lex`: Lexicographic order on `Πₗ i, α i`.
-* `Data.PSigma.Order`: Lexicographic order on `Σ' i, α i`.
-* `Data.Sigma.Order`: Lexicographic order on `Σ i, α i`.
-* `Data.Prod.Lex`: Lexicographic order on `α × β`.
+* `Order.PSigma`: Lexicographic order on `Σ' i, α i`.
+* `Order.Sigma`: Lexicographic order on `Σ i, α i`.
+* `Order.Prod.Lex.Basic`: Lexicographic order on `α × β`.
 
 ## TODO
 
@@ -94,18 +96,15 @@ private lemma trans_aux (hst : toColex s ≤ toColex t) (htu : toColex t ≤ toC
   refine ⟨d, hdu, fun hds ↦ not_lt_iff_le_imp_ge.2 (hbmax hds hdt had) ?_, had⟩
   exact hbc.trans_lt <| hcd.lt_of_ne <| ne_of_mem_of_not_mem hct hdt
 
-set_option backward.privateInPublic true in
 private lemma antisymm_aux (hst : toColex s ≤ toColex t) (hts : toColex t ≤ toColex s) : s ⊆ t := by
   intro a has
   by_contra hat
   have ⟨_b, hb₁, hb₂, _⟩ := trans_aux hst hts has hat
   exact hb₂ hb₁
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 instance instPartialOrder : PartialOrder (Colex (Finset α)) where
   le_refl _ _ ha ha' := (ha' ha).elim
-  le_antisymm _ _ hst hts := (antisymm_aux hst hts).antisymm (antisymm_aux hts hst)
+  le_antisymm _ _ hst hts := private (antisymm_aux hst hts).antisymm (antisymm_aux hts hst)
   le_trans s t u hst htu a has hau := by
     by_cases hat : a ∈ ofColex t
     · have ⟨b, hbu, hbt, hab⟩ := htu hat hau
@@ -352,7 +351,7 @@ lemma erase_le_erase_min' (hst : toColex s ≤ toColex t) (hcard : #s ≤ #t) (h
   -- Case on whether `s = t`
   obtain rfl | h' := eq_or_ne s t
   -- If `s = t`, then `s \ {a} ≤ s \ {m}` because `m ≤ a`
-  · exact (erase_le_erase ha <| min'_mem _ _).2 <| min'_le _ _ <| ha
+  · exact (erase_le_erase ha <| min'_mem _ _).2 <| min'_le _ _ ha
   -- If `s ≠ t`, call `w` the colex witness. Case on whether `w < a` or `a < w`
   replace hst := hst.lt_of_ne <| toColex_inj.not.2 h'
   simp only [lt_iff_exists_filter_lt, mem_sdiff, filter_inj, and_assoc] at hst
@@ -527,12 +526,6 @@ theorem lt_geomSum_of_mem {a : ℕ} (hn : 2 ≤ n) (hi : a ∈ s) : a < ∑ i �
 @[simp] theorem sum_toFinset_bitIndices_two_pow (n : ℕ) :
     ∑ i ∈ n.bitIndices.toFinset, 2 ^ i = n := by
   simp [List.sum_toFinset _ Nat.bitIndices_sorted.nodup]
-
-@[deprecated (since := "2026-05-15")] alias toFinset_bitIndices_twoPowSum :=
-  toFinset_bitIndices_sum_two_pow
-
-@[deprecated (since := "2026-05-15")] alias twoPowSum_toFinset_bitIndices :=
-  sum_toFinset_bitIndices_two_pow
 
 /-- The equivalence between `ℕ` and `Finset ℕ` that maps `∑ i ∈ s, 2^i` to `s`. -/
 @[simps] def equivBitIndices : ℕ ≃ Finset ℕ where

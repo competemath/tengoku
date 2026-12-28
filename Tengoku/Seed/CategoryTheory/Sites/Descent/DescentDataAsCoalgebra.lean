@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -32,9 +32,9 @@ identifies to the category of coalgebras for the comonad attached
 to the adjunction `(F.map f.op.toLoc).adj`.
 
 ## TODO (@joelriou, @chrisflav)
+
 * Compare `DescentDataAsCoalgebra` with `DescentData` when suitable
   pullbacks exist and certain base change morphisms are isomorphisms
-
 -/
 
 @[expose] public section
@@ -159,7 +159,7 @@ def coalgebraEquivalence (ι : Type*) [Unique ι] {X S : C} (f : X ⟶ S) :
       comm _ _ := φ.h }
   unitIso :=
     NatIso.ofComponents
-      (fun D ↦ isoMk (fun i ↦ eqToIso (congr_arg D.obj (by subsingleton)))
+      (fun D ↦ isoMk (fun i ↦ eqToIso congr(D.obj $(by subsingleton)))
         (fun i₁ i₂ ↦ by
           obtain rfl := Subsingleton.elim i₁ default
           obtain rfl := Subsingleton.elim i₂ default

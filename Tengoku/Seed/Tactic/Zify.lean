@@ -2,15 +2,14 @@
 Copyright (c) 2022 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll, Mario Carneiro, Robert Y. Lewis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Int.Cast.Basic
-public import Tengoku.Seed.Order.Basic
 public meta import Tengoku.Seed.Tactic.ToAdditive
 public meta import Tengoku.Seed.Tactic.ToDual
-
+public import Tengoku.Seed.Data.Int.Cast.Basic
+public import Tengoku.Seed.Order.Basic
 
 /-!
 # `zify` tactic
@@ -56,6 +55,7 @@ propositions about `Int` (the supertype), without changing the type of any varia
   type `· ≤ ·` will allow `push_cast` to do more work.
 
 Examples:
+
 ```
 example (a b c x y z : Nat) (h : ¬ x*y*z < 0) : c < a + 3*b := by
   zify
@@ -114,16 +114,11 @@ attribute [zify_simps ←] Int.ofNat_inj Int.ofNat_le Int.ofNat_lt Int.ofNat_dvd
 -- TODO: is it worth adding lemmas for Prime and Coprime as well?
 -- Doing so in this file would require adding imports.
 
-
 -- `Nat.cast_sub` is already tagged as `norm_cast` but it does allow to use assumptions like
 -- `m < n` or more generally `m + k ≤ n`. We add two lemmas to increase the probability that
 -- `zify` will push through `ℕ` subtraction.
 
 variable {R : Type*} [AddGroupWithOne R]
-
-@[deprecated "use Nat.cast_sub" (since := "2026-02-21"), norm_cast]
-theorem Nat.cast_sub_of_add_le {m n k} (h : m + k ≤ n) :
-    ((n - m : ℕ) : R) = n - m := Nat.cast_sub (m.le_add_right k |>.trans h)
 
 @[norm_cast] theorem Nat.cast_sub_of_lt {m n} (h : m < n) :
     ((n - m : ℕ) : R) = n - m := Nat.cast_sub h.le

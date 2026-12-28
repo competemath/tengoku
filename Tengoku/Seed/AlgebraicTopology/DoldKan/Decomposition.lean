@@ -2,14 +2,13 @@
 Copyright (c) 2022 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.DoldKan.PInfty
 
 /-!
-
 # Decomposition of the Q endomorphisms
 
 In this file, we obtain a lemma `decomposition_Q` which expresses
@@ -25,18 +24,18 @@ Then, we introduce an ad hoc structure `MorphComponents X n Z` which
 can be used in order to define morphisms `X _⦋n+1⦌ ⟶ Z` using the
 decomposition provided by `decomposition_Q`. This shall play a critical
 role in the proof that the functor
-`N₁ : SimplicialObject C ⥤ Karoubi (ChainComplex C ℕ))`
+`N₁ : SimplicialObject C ⥤ Karoubi (ChainComplex C ℕ)`
 reflects isomorphisms.
 
 (See `Equivalence.lean` for the general strategy of proof of the Dold-Kan equivalence.)
-
 -/
 
 @[expose] public section
 
-
 open CategoryTheory CategoryTheory.Category CategoryTheory.Preadditive
-  Opposite Simplicial
+  Opposite
+
+open scoped Simplicial
 
 noncomputable section
 
@@ -49,11 +48,9 @@ variable {C : Type*} [Category* C] [Preadditive C] {X X' : SimplicialObject C}
 /-- In each positive degree, this lemma decomposes the idempotent endomorphism
 `Q q` as a sum of morphisms which are postcompositions with suitable degeneracies.
 As `Q q` is the complement projection to `P q`, this implies that in the case of
-simplicial abelian groups, any $(n+1)$-simplex $x$ can be decomposed as
-$x = x' + \sum (i=0}^{q-1} σ_{n-i}(y_i)$ where $x'$ is in the image of `P q` and
-the $y_i$ are in degree $n$.
-@isnad1 id=eq.0h4v.s9.4a7f6f9d60db from=seed src=0 shape=6a22d52a vocab=7f906950
--/
+simplicial abelian groups, any `(n+1)`-simplex `x` can be decomposed as
+$`x = x' + \sum {i=0}^{q-1} σ_{n-i}(y_i)` where `x'` is in the image of `P q` and
+the $`y_i` are in degree `n`. -/
 theorem decomposition_Q (n q : ℕ) :
     ((Q q).f (n + 1) : X _⦋n + 1⦌ ⟶ X _⦋n + 1⦌) =
       ∑ i : Fin (n + 1) with i.val < q, (P i).f (n + 1) ≫ X.δ i.rev.succ ≫ X.σ (Fin.rev i) := by
@@ -85,7 +82,7 @@ theorem decomposition_Q (n q : ℕ) :
 variable (X)
 
 /-- The structure `MorphComponents` is an ad hoc structure that is used in
-the proof that `N₁ : SimplicialObject C ⥤ Karoubi (ChainComplex C ℕ))`
+the proof that `N₁ : SimplicialObject C ⥤ Karoubi (ChainComplex C ℕ)`
 reflects isomorphisms. The fields are the data that are needed in order to
 construct a morphism `X _⦋n+1⦌ ⟶ Z` (see `φ`) using the decomposition of the
 identity given by `decomposition_Q n (n+1)`. -/
@@ -112,9 +109,6 @@ def id : MorphComponents X n (X _⦋n + 1⦌) where
   a := PInfty.f (n + 1)
   b i := X.σ i
 
-/--
-@isnad1 id=eq.0h3v.s7.7b71fea94941 from=seed src=0 shape=e5023588 vocab=8b66d7fd
--/
 @[simp]
 theorem id_φ : (id X n).φ = 𝟙 _ := by
   simp only [← P_add_Q_f (n + 1) (n + 1), φ]
@@ -130,9 +124,6 @@ def postComp : MorphComponents X n Z' where
   a := f.a ≫ h
   b i := f.b i ≫ h
 
-/--
-@isnad1 id=eq.0h7v.s6.3e8d79cbf0e3 from=seed src=0 shape=8f521864 vocab=0e18cd2e
--/
 @[simp]
 theorem postComp_φ : (f.postComp h).φ = f.φ ≫ h := by
   unfold φ postComp
@@ -144,9 +135,6 @@ def preComp : MorphComponents X' n Z where
   a := g.app (op ⦋n + 1⦌) ≫ f.a
   b i := g.app (op ⦋n⦌) ≫ f.b i
 
-/--
-@isnad1 id=eq.0h7v.s7.72088ae99c57 from=seed src=0 shape=4e964351 vocab=d63fd454
--/
 @[simp]
 theorem preComp_φ : (f.preComp g).φ = g.app (op ⦋n + 1⦌) ≫ f.φ := by
   unfold φ preComp

@@ -2,12 +2,12 @@
 Copyright (c) 2019 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.SingleObj
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
+public import Tengoku.Seed.CategoryTheory.SingleObj
 
 /-!
 # Category of groupoids
@@ -44,7 +44,6 @@ namespace Grpd
 instance : Inhabited Grpd :=
   ⟨Bundled.of (SingleObj PUnit)⟩
 
-
 instance str' (C : Grpd.{v, u}) : Groupoid.{v, u} C.α :=
   C.str
 
@@ -54,6 +53,11 @@ instance : CoeSort Grpd Type* :=
 /-- Construct a bundled `Grpd` from the underlying type and the typeclass `Groupoid`. -/
 def of (C : Type u) [Groupoid.{v} C] : Grpd.{v, u} :=
   Bundled.of C
+
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `CategoryTheory.Grpd.of X` as `↧X`. -/
+@[app_delab CategoryTheory.Grpd.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
 
 @[simp]
 theorem coe_of (C : Type u) [Groupoid C] : (of C : Type u) = C :=
@@ -76,7 +80,7 @@ def objects : Grpd.{v, u} ⥤ Type u where
 
 /-- Forgetting functor to `Cat` -/
 def forgetToCat : Grpd.{v, u} ⥤ Cat.{v, u} where
-  obj C := Cat.of C
+  obj C := ↧C
   map := Functor.toCatHom
 
 instance (X : Grpd) : Groupoid (Grpd.forgetToCat.obj X) := inferInstanceAs (Groupoid X)
@@ -101,7 +105,6 @@ section Products
 def piLimitFan ⦃J : Type u⦄ (F : J → Grpd.{u, u}) : Limits.Fan F :=
   Limits.Fan.mk (@of (∀ j : J, F j) _) fun j => CategoryTheory.Pi.eval _ j
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- The product fan over an indexed family of groupoids, is a limit cone. -/
 def piLimitFanIsLimit ⦃J : Type u⦄ (F : J → Grpd.{u, u}) : Limits.IsLimit (piLimitFan F) :=

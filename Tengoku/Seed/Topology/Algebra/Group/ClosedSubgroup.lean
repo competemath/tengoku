@@ -2,11 +2,10 @@
 Copyright (c) 2024 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Subgroup.Basic
 public import Tengoku.Seed.GroupTheory.Index
 public import Tengoku.Seed.Topology.Algebra.Group.Quotient
 
@@ -19,7 +18,6 @@ and its additive version `ClosedAddSubgroup`.
 ## Main definitions and results
 
 * `normalCore_isClosed`: The `normalCore` of a closed subgroup is closed.
-
 * `finindex_closedSubgroup_isOpen`: A closed subgroup with finite index is open.
 
 ## TODO
@@ -60,12 +58,17 @@ theorem toSubgroup_injective : Function.Injective
   ext
   rw [h]
 
+variable {G} in
+@[to_additive (attr := simp)]
+theorem toSubgroup_inj {H K : ClosedSubgroup G} : H.toSubgroup = K.toSubgroup ↔ H = K :=
+  toSubgroup_injective.eq_iff
+
 @[to_additive]
 instance : SetLike (ClosedSubgroup G) G where
-  coe U := U.1
+  coe U := U.toSubgroup
   coe_injective _ _ h := toSubgroup_injective <| SetLike.ext' h
 
-@[to_additive] instance : PartialOrder (ClosedSubgroup G) := .ofSetLike (ClosedSubgroup G) G
+@[to_additive] instance : PartialOrder (ClosedSubgroup G) := .ofSetLike (ClosedSubgroup G)
 
 @[to_additive]
 instance : SubgroupClass (ClosedSubgroup G) G where

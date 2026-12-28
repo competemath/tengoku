@@ -2,15 +2,16 @@
 Copyright (c) 2025 Matteo Cipollina. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Matteo Cipollina
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Group.Nat
 public import Tengoku.Seed.Combinatorics.Quiver.Path
-public import Tengoku.Seed.Data.Set.Insert
-public import Tengoku.Seed.Data.List.Basic
-public import Tengoku.Seed.Algebra.NeZero
+
+import Tengoku.Seed.Algebra.NeZero
+import Tengoku.Seed.Data.List.Basic
+import Tengoku.Seed.Data.Set.Insert
 
 /-!
 # Path Vertices
@@ -50,7 +51,7 @@ lemma mem_vertices_cons {a b c : V} (p : Path a b)
     (e : b ⟶ c) {x : V} :
     x ∈ (p.cons e).vertices ↔ x ∈ p.vertices ∨ x = c := by
   simp only [vertices_cons]
-  simp_all only [concat_eq_append, mem_append, mem_cons, not_mem_nil, or_false]
+  simp only [concat_eq_append, mem_append, mem_cons, not_mem_nil, or_false]
 
 lemma verticesSet_nil {a : V} : {v | v ∈ (nil : Path a a).vertices} = {a} := by
   simp only [vertices_nil, mem_singleton, Set.ext_iff, Set.mem_singleton_iff]
@@ -168,7 +169,7 @@ lemma end_mem_vertices {a b : V} (p : Path a b) : b ∈ p.vertices := by
   have h₂ := getLast_mem (l := p.vertices) (vertices_ne_nil p)
   simpa [h₁] using h₂
 
-/-!  ### Path vertices decomposition -/
+/-!  ## Path vertices decomposition -/
 section
 
 variable {a b : V} (p : Path a b)
@@ -211,7 +212,7 @@ theorem exists_eq_comp_of_mem_vertices {v : V} (hv : v ∈ p.vertices) :
   obtain ⟨v, p₁, p₂, hp, hv, rfl⟩ := p.exists_eq_comp_and_length_eq_of_lt_length n hn
   exact ⟨p₁, p₂, hp⟩
 
-/-- Split a path at the *last* occurrence of a vertex. -/
+/-- Split a path at the _last_ occurrence of a vertex. -/
 theorem exists_eq_comp_and_notMem_tail_of_mem_vertices {v : V} (hv : v ∈ p.vertices) :
     ∃ (p₁ : Path a v) (p₂ : Path v b),
       p = p₁.comp p₂ ∧ v ∉ p₂.vertices.tail := by

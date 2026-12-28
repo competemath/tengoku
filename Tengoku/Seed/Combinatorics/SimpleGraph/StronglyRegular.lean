@@ -2,13 +2,14 @@
 Copyright (c) 2021 Alena Gusakov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alena Gusakov, Jeremy Tan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Combinatorics.Enumerative.DoubleCounting
 public import Tengoku.Seed.Combinatorics.SimpleGraph.AdjMatrix
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Diam
+
+import Tengoku.Seed.Combinatorics.Enumerative.DoubleCounting
 
 /-!
 # Strongly regular graphs
@@ -31,7 +32,6 @@ public import Tengoku.Seed.Combinatorics.SimpleGraph.Diam
 -/
 
 public section
-
 
 open Finset
 
@@ -173,7 +173,7 @@ theorem IsSRGWith.param_eq
   let := Classical.decEq V
   rw [← h.card, Fintype.card_pos_iff] at hn
   obtain ⟨v⟩ := hn
-  convert! card_mul_eq_card_mul G.Adj (s := G.neighborFinset v) (t := Gᶜ.neighborFinset v) _ _
+  convert card_mul_eq_card_mul G.Adj (s := G.neighborFinset v) (t := Gᶜ.neighborFinset v) _ _
   · simp [h.regular v]
   · simp [h.compl.regular v]
   · intro w hw

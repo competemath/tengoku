@@ -2,12 +2,12 @@
 Copyright (c) 2024 Calle Sönne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
 public import Tengoku.Seed.CategoryTheory.Bicategory.Modification.Oplax
+public import Tengoku.Seed.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
 
 /-!
 # Modifications between transformations of pseudofunctors
@@ -25,7 +25,6 @@ Given two pseudofunctors `F` and `G`, we define:
   between `F` and `G`, where the morphisms are modifications, and composition is given by vertical
   composition of modifications. Note that this a scoped instance in the `Pseudofunctor.StrongTrans`
   namespace, so you need to run `open scoped Pseudofunctor.StrongTrans` to access it.
-
 -/
 
 @[expose] public section
@@ -134,9 +133,11 @@ structure Hom where
   /-- The underlying modification of strong transformations. -/
   as : Modification η θ
 
-/-- Category structure on the strong transformations between pseudofunctors.
+/--
+Category structure on the strong transformations between pseudofunctors.
 
-Note that this a scoped instance in the `Pseudofunctor.StrongTrans` namespace. -/
+Note that this a scoped instance in the `Pseudofunctor.StrongTrans` namespace.
+-/
 @[simps!]
 scoped instance homCategory : Category (F ⟶ G) where
   Hom := Hom

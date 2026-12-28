@@ -2,15 +2,16 @@
 Copyright (c) 2024 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Ring.Int.Defs
 public import Tengoku.Seed.Data.Nat.Cast.Order.Basic
-public import Tengoku.Seed.Order.Interval.Set.OrdConnected
-public import Tengoku.Seed.Order.Nat
 public import Tengoku.Seed.Order.UpperLower.Basic
+
+import Tengoku.Seed.Algebra.Ring.Int.Defs
+import Tengoku.Seed.Order.Interval.Set.OrdConnected
+import Tengoku.Seed.Order.Nat
 
 /-!
 # Images of intervals under `Nat.cast : ℕ → ℤ`
@@ -48,9 +49,9 @@ theorem image_cast_int_Iio (a : ℕ) : (↑) '' Iio a = Ico (0 : ℤ) a := by
   rw [← Ico_bot, image_cast_int_Ico]; rfl
 
 theorem image_cast_int_Ici (a : ℕ) : (↑) '' Ici a = Ici (a : ℤ) :=
-  (castOrderEmbedding (α := ℤ)).image_Ici (by simp [isUpperSet_Ici]) a
+  (castOrderEmbedding (α := ℤ)).image_Ici (by simp [IsUpperSet.Ici]) a
 
 theorem image_cast_int_Ioi (a : ℕ) : (↑) '' Ioi a = Ioi (a : ℤ) :=
-  (castOrderEmbedding (α := ℤ)).image_Ioi (by simp [isUpperSet_Ici]) a
+  (castOrderEmbedding (α := ℤ)).image_Ioi (by simp [IsUpperSet.Ici]) a
 
 end Nat

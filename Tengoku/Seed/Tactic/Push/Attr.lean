@@ -2,12 +2,12 @@
 Copyright (c) 2025 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Lean.Meta.Tactic.Simp
 public import Tengoku.Seed.Init
-public import Lean.Meta.Tactic.Simp
 
 /-!
 # The `@[push]` attribute for the `push` and `pull` tactics
@@ -88,7 +88,7 @@ initialize pullExt : SimpleScopedEnvExtension PullTheorem (DiscrTree PullTheorem
 The `push` attribute is used to tag lemmas that "push" a constant into an expression.
 
 For example:
-```lean
+```code lean
 @[push] theorem log_mul (hx : x ≠ 0) (hy : y ≠ 0) : log (x * y) = log x + log y
 @[push] theorem log_abs : log |x| = log x
 

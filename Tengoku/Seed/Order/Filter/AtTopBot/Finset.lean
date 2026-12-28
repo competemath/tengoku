@@ -2,15 +2,15 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Jeremy Avigad, Yury Kudryashov, Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finset.Order
-public import Tengoku.Seed.Data.Fintype.EquivFin
 public import Tengoku.Seed.Order.Filter.AtTopBot.Basic
 public import Tengoku.Seed.Order.Filter.Finite
 public import Tengoku.Seed.Order.Interval.Finset.Defs
+
+import Tengoku.Seed.Data.Finset.Order
 
 /-!
 # `Filter.atTop` and `Filter.atBot` filters and finite sets.
@@ -76,20 +76,17 @@ theorem tendsto_finset_powerset_atTop_atTop : Tendsto (Finset.powerset (α := α
   refine tendsto_atTop_atTop.mpr fun t ↦ ⟨t.sup id, fun _ hu _ hv ↦ ?_⟩
   exact Finset.mem_powerset.mpr <| (Finset.le_sup_of_le hv fun _ h ↦ h).trans hu
 
+@[to_dual tendsto_finset_Ici_atBot_atTop]
 theorem tendsto_finset_Iic_atTop_atTop [Preorder α] [LocallyFiniteOrderBot α] :
     Tendsto (Finset.Iic (α := α)) atTop atTop := by
   rcases isEmpty_or_nonempty α with _ | _
   · exact tendsto_of_isEmpty
   by_cases h : IsDirectedOrder α
-  · refine tendsto_atTop_atTop.mpr fun s ↦ ?_
+  · refine (tendsto_iInf.trans <| forall_congr' fun _ => tendsto_atTop_principal).mpr fun s ↦ ?_
     obtain ⟨a, ha⟩ := Finset.exists_le s
     exact ⟨a, fun b hb c hc ↦ by simpa using (ha c hc).trans hb⟩
   · obtain h := Filter.atTop_neBot_iff.not.mpr (fun h' ↦ h h'.2)
     simp [not_ne_iff.mp <| Filter.neBot_iff.not.mp h]
-
-theorem tendsto_finset_Ici_atBot_atTop [Preorder α] [LocallyFiniteOrderTop α] :
-    Tendsto (Finset.Ici (α := α)) atBot atTop :=
-  tendsto_finset_Iic_atTop_atTop (α := αᵒᵈ)
 
 section Card
 

@@ -2,7 +2,7 @@
 Copyright (c) 2026 Adam Kiezun. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Kiezun
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,7 +26,6 @@ The terminology follows the standard definition of an
 * `Nat.IsAlmostPrime.mul`: the product of a `k`-almost-prime number and an
   `l`-almost-prime number is `(k + l)`-almost-prime.
 * `Nat.IsAtMostAlmostPrime.mul`: the analogous statement for at most `k` prime factors.
-
 -/
 
 @[expose] public section
@@ -40,13 +39,16 @@ prime factors, counted with multiplicity. The side condition excludes `0`, so `1
 `0`-almost prime. -/
 def IsAlmostPrime (k n : ℕ) : Prop :=
   n ≠ 0 ∧ Ω n = k
+deriving Decidable
 
 /-- `IsAtMostAlmostPrime k n` means that `n` has at most `k` prime factors,
 counted with multiplicity. -/
 def IsAtMostAlmostPrime (k n : ℕ) : Prop :=
   n ≠ 0 ∧ Ω n ≤ k
+deriving Decidable
 
 /-- A semiprime is a `2`-almost-prime number. -/
+@[oeis A001358]
 abbrev IsSemiprime (n : ℕ) : Prop :=
   IsAlmostPrime 2 n
 

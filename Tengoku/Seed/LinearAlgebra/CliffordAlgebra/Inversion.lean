@@ -2,7 +2,7 @@
 Copyright (c) 2022 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,7 @@ public import Tengoku.Seed.LinearAlgebra.CliffordAlgebra.Contraction
 /-! # Results about inverses in Clifford algebras
 
 This contains some basic results about the inversion of vectors, related to the fact that
-$ι(m)^{-1} = \frac{ι(m)}{Q(m)}$.
+$`ι(m)^{-1} = \frac{ι(m)}{Q(m)}`.
 -/
 
 @[expose] public section
@@ -32,24 +32,24 @@ def invertibleιOfInvertible (m : M) [Invertible (Q m)] : Invertible (ι Q m) wh
   mul_invOf_self := by
     rw [map_smul, mul_smul_comm, ι_sq_scalar, Algebra.smul_def, ← map_mul, invOf_mul_self, map_one]
 
-/-- For a vector with invertible quadratic form, $v^{-1} = \frac{v}{Q(v)}$ -/
+/-- For a vector with invertible quadratic form, $`v^{-1} = \frac{v}{Q(v)}` -/
 theorem invOf_ι (m : M) [Invertible (Q m)] [Invertible (ι Q m)] :
     ⅟(ι Q m) = ι Q (⅟(Q m) • m) := by
   let := invertibleιOfInvertible Q m
-  convert! (rfl : ⅟(ι Q m) = _)
+  convert (rfl : ⅟(ι Q m) = _)
 
 theorem isUnit_ι_of_isUnit {m : M} (h : IsUnit (Q m)) : IsUnit (ι Q m) := by
   cases h.nonempty_invertible
   let := invertibleιOfInvertible Q m
   exact isUnit_of_invertible (ι Q m)
 
-/-- $aba^{-1}$ is a vector. -/
+/-- $`aba^{-1}` is a vector. -/
 theorem ι_mul_ι_mul_invOf_ι (a b : M) [Invertible (ι Q a)] [Invertible (Q a)] :
     ι Q a * ι Q b * ⅟(ι Q a) = ι Q ((⅟(Q a) * QuadraticMap.polar Q a b) • a - b) := by
   rw [invOf_ι, map_smul, mul_smul_comm, ι_mul_ι_mul_ι, ← map_smul, smul_sub, smul_smul, smul_smul,
     invOf_mul_self, one_smul]
 
-/-- $a^{-1}ba$ is a vector. -/
+/-- $`a^{-1}ba` is a vector. -/
 theorem invOf_ι_mul_ι_mul_ι (a b : M) [Invertible (ι Q a)] [Invertible (Q a)] :
     ⅟(ι Q a) * ι Q b * ι Q a = ι Q ((⅟(Q a) * QuadraticMap.polar Q a b) • a - b) := by
   rw [invOf_ι, map_smul, smul_mul_assoc, smul_mul_assoc, ι_mul_ι_mul_ι, ← map_smul, smul_sub,

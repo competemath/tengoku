@@ -2,13 +2,13 @@
 Copyright (c) 2025 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Bicategory.LocallyDiscrete
-public import Tengoku.Seed.CategoryTheory.Bicategory.FunctorBicategory.Oplax
 public import Tengoku.Seed.CategoryTheory.Bicategory.End
+public import Tengoku.Seed.CategoryTheory.Bicategory.FunctorBicategory.Oplax
+public import Tengoku.Seed.CategoryTheory.Bicategory.LocallyDiscrete
 public import Tengoku.Seed.CategoryTheory.Monoidal.Comon_
 
 /-!
@@ -73,7 +73,6 @@ theorem comul_assoc_flip : Δ ≫ Δ ▷ t = Δ ≫ t ◁ Δ ≫ (α_ t t t).inv
 
 end
 
-@[simps! counit]
 instance {a : B} : Comonad (𝟙 a) :=
   ComonObj.instTensorUnit (a ⟶ a)
 
@@ -139,7 +138,7 @@ def hom (m : ComonadBicat B) : m.obj ⟶ m.obj :=
   m.toOplax.map (𝟙 (⟨⟨PUnit.unit⟩⟩ : LocallyDiscrete (Discrete PUnit)))
 
 instance (m : ComonadBicat B) : Comonad m.hom :=
-  Comonad.ofOplaxFromUnit <| m.toOplax
+  Comonad.ofOplaxFromUnit m.toOplax
 
 /-- Construct a comonad as an object in `ComonadBicat B`. -/
 def mkOfComonad {a : B} (t : a ⟶ a) [Comonad t] : ComonadBicat B :=

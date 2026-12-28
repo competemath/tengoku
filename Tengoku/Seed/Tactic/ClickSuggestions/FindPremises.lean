@@ -2,18 +2,16 @@
 Copyright (c) 2026 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.ClickSuggestions.Rewrite
-public import Tengoku.Seed.Tactic.ClickSuggestions.GRewrite
-public import Tengoku.Seed.Tactic.ClickSuggestions.Apply
-public import Tengoku.Seed.Tactic.ClickSuggestions.ApplyAt
 public meta import Tengoku.Seed.Lean.FoldEnvironment
 public meta import Tengoku.Seed.Lean.Meta.RefinedDiscrTree
-public import Tengoku.Seed.Lean.FoldEnvironment
-public import Tengoku.Seed.Lean.Meta.RefinedDiscrTree
+public import Tengoku.Seed.Tactic.ClickSuggestions.Apply
+public import Tengoku.Seed.Tactic.ClickSuggestions.ApplyAt
+public import Tengoku.Seed.Tactic.ClickSuggestions.GRewrite
+public import Tengoku.Seed.Tactic.ClickSuggestions.Rewrite
 
 /-!
 # Generating a shortlist of candidate lemmas for suggestions
@@ -21,9 +19,10 @@ public import Tengoku.Seed.Lean.Meta.RefinedDiscrTree
 ## Discrimination tree lookup
 
 This file defines how to build and match with the discrimination trees, for premises that are
-- imported
-- from the current module
-- local hypotheses
+
+* imported
+* from the current module
+* local hypotheses
 
 ## Performance note
 
@@ -215,7 +214,8 @@ def PreDiscrTrees.append (pres : PreDiscrTrees) (maps : Entries) : PreDiscrTrees
   app := maps.app.foldl (init := pres.app) fun pre (key, e) ↦ pre.push key e
   appAt := maps.appAt.foldl (init := pres.appAt) fun pre (key, e) ↦ pre.push key e
 
-/-- The configuration used when indexing into the discrimination tree, and when looking up in it.
+/--
+The configuration used when indexing into the discrimination tree, and when looking up in it.
 
 We do not reduce projections so that e.g. `Fin.val_mk : ⟨m, h⟩.val = m` can be indexed properly.
 
@@ -287,7 +287,7 @@ public def getImportMatches {α} (ref : IO.Ref (Option (RefinedDiscrTree α)))
   let some tree ← ref.get |
     throwError "Internal click_suggestions error: discrimination tree was not computed."
   let (result, newTree) ← withConfig (fun _ ↦ librarySearchIndexConfig) do
-    getMatch tree e false false
+    getMatch tree e (unify := true) (matchRootStar := false)
   Core.checkInterrupted
   ref.set newTree
   return result
@@ -295,6 +295,6 @@ public def getImportMatches {α} (ref : IO.Ref (Option (RefinedDiscrTree α)))
 /-- Get the discrimination tree matches from `tree`. -/
 public def getMatches {α} (tree : RefinedDiscrTree α) (e : Expr) : MetaM (MatchResult α) := do
   withConfig (fun _ ↦ librarySearchIndexConfig) do
-    return (← getMatch tree e false false).1
+    return (← getMatch tree e (unify := true) (matchRootStar := false)).1
 
 end Mathlib.Tactic.ClickSuggestions

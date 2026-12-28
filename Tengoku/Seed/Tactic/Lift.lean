@@ -2,14 +2,15 @@
 Copyright (c) 2019 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public meta import Tengoku.Seed.Std.Lean.Expr
 public meta import Tengoku.Seed.Std.Lean.Meta.UnusedNames
 public meta import Lean.Elab.Tactic.RCases
-public import Tengoku.Seed.Tactic.TypeStar
+
+import Tengoku.Seed.Tactic.TypeStar
 
 /-!
 # lift tactic
@@ -106,6 +107,7 @@ The `norm_cast` tactic can be used after `lift` to normalize introduced casts.
   in the context.
 
 Examples:
+
 ```
 def P (n : ℤ) : Prop := n = 3
 

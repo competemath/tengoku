@@ -2,16 +2,15 @@
 Copyright (c) 2026 Vasilii Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasilii Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Seq.Basic
-public import Tengoku.Seed.Tactic.ComputeAsymptotics.Multiseries.Majorized
 public import Tengoku.Seed.Tactic.ComputeAsymptotics.Multiseries.Corecursion
+public import Tengoku.Seed.Tactic.ComputeAsymptotics.Multiseries.Majorized
 
 /-!
-
 # Multiseries definitions
 
 In this file, we define the multiseries and its main properties: sortedness and approximation.
@@ -33,23 +32,25 @@ in the basis `[b₂, ..., bₙ]` (`basis_tl`).
 * `MultiseriesExpansion.Approximates ms` means that the multiseries `ms` can be used to obtain
   an asymptotical approximation of its attached function.
 
-## Implementation details
+## Implementation notes
 
 * `Multiseries basis_hd basis_tl` is defined as a `Seq (ℝ × MultiseriesExpansion basis_tl)`, so
   we need to port some `Seq` API to `Multiseries`.
-
 -/
 
 @[expose] public section
 
 namespace Tactic.ComputeAsymptotics
 
-open Filter Stream' Topology
+open Filter Stream'
+
+open scoped Topology
 
 /-- List of functions used to construct monomials in multiseries. -/
 abbrev Basis := List (ℝ → ℝ)
 
-/-- Multiseries representing a given function `f : ℝ → ℝ`.
+/--
+Multiseries representing a given function `f : ℝ → ℝ`.
 `MultiseriesExpansion []` is just `ℝ`: multiseries representing constant functions.
 Otherwise it is a pair of a `Multiseries basis_hd basis_tl` and a function `ℝ → ℝ`. We call
 the former an expansion of the latter.
@@ -65,7 +66,8 @@ def MultiseriesExpansion (basis : Basis) : Type :=
 namespace MultiseriesExpansion
 
 set_option linter.unusedVariables false in
-/-- Multiseries in a basis `basis_hd :: basis_tl`. It is a generalisation of asymptotic expansions.
+/--
+Multiseries in a basis `basis_hd :: basis_tl`. It is a generalisation of asymptotic expansions.
 A multiseries in a basis `[b₁, ..., bₙ]` is a formal series made from monomials
 `b₁ ^ e₁ * ... * bₙ ^ eₙ` where `e₁, ..., eₙ` are real numbers. We treat multivariate series in
 a basis `[b₁, ..., bₙ]` as a univariate series in the variable `b₁` (`basis_hd`) with coefficients
@@ -315,10 +317,8 @@ theorem eq_of_bisim_friend {γ : Type*} {basis_hd : ℝ → ℝ} {basis_tl : Bas
       x = cons exp coef (op c x') ∧ y = cons exp coef (op c y') ∧ motive x' y') :
     x = y := by
   apply Seq.FriendlyOperationClass.eq_of_bisim (op := op) motive base
-  peel step with x y ih h
-  obtain h | ⟨exp, coef, c, x', y', rfl, rfl, h_next⟩ := h
-  · simp [h]
-  right
+  unfold Multiseries at step
+  gconvert step using 4 with x y ih ⟨exp, coef, c, x', y', rfl, rfl, h_next⟩
   use (exp, coef), x', y', c
   simpa [cons]
 

@@ -2,12 +2,12 @@
 Copyright (c) 2022 Aaron Anderson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.ModelTheory.ElementarySubstructures
 public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Bundled
+public import Tengoku.Seed.ModelTheory.ElementarySubstructures
 
 /-!
 # Bundled First-Order Structures
@@ -16,16 +16,15 @@ This file bundles types together with their first-order structure.
 
 ## Main Definitions
 
-- `FirstOrder.Language.Theory.ModelType` is the type of nonempty models of a particular theory.
-- `FirstOrder.Language.equivSetoid` is the isomorphism equivalence relation on bundled structures.
+* `FirstOrder.Language.Theory.ModelType` is the type of nonempty models of a particular theory.
+* `FirstOrder.Language.equivSetoid` is the isomorphism equivalence relation on bundled structures.
 
 ## TODO
 
-- Define category structures on bundled structures and models.
+* Define category structures on bundled structures and models.
 -/
 
 @[expose] public section
-
 
 universe u v w w' x
 

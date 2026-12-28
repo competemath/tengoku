@@ -2,12 +2,13 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Action.Pointwise.Finset
-public import Tengoku.Seed.Algebra.Ring.Nat
+
+import Tengoku.Seed.Algebra.Ring.Nat
 
 /-!
 # e-transforms
@@ -33,7 +34,6 @@ Prove the invariance property of the Dyson e-transform.
 
 @[expose] public section
 
-
 open MulOpposite
 
 open scoped Pointwise
@@ -43,7 +43,6 @@ variable {α : Type*} [DecidableEq α]
 namespace Finset
 
 /-! ### Dyson e-transform -/
-
 
 section CommGroup
 
@@ -101,7 +100,6 @@ decrease the sum of the size of the sets (and then the other increases it).
 This pair of transforms doesn't seem to be named in the literature. It is used by Sanders in his
 bound on Roth numbers, and by DeVos in his proof of Cauchy-Davenport.
 -/
-
 
 section Group
 

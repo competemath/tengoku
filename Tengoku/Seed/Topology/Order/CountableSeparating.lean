@@ -2,12 +2,12 @@
 Copyright (c) 2025 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Order.Basic
 public import Tengoku.Seed.Order.Filter.CountableSeparatingOn
+public import Tengoku.Seed.Topology.Order.Basic
 
 /-!
 # Countably many infinite intervals separate points
@@ -29,6 +29,7 @@ namespace HasCountableSeparatingOn
 
 variable {s : Set X}
 
+@[to_dual]
 instance range_Iio : HasCountableSeparatingOn X (· ∈ range Iio) s := by
   constructor
   rcases TopologicalSpace.exists_countable_dense X with ⟨s, hsc, hsd⟩
@@ -43,22 +44,17 @@ instance range_Iio : HasCountableSeparatingOn X (· ∈ range Iio) s := by
       simpa only [iff_comm] using h
     cases (Ioo x y).eq_empty_or_nonempty with
     | inl he =>
-      specialize h (Iio y) (mem_image_of_mem _ (.inr ⟨x, hlt, by simpa using Set.ext_iff.mp he⟩))
+      specialize h (Iio y) (mem_image_of_mem _ (.inr ⟨x, covBy_iff_Ioo_eq.mpr ⟨hlt, he⟩⟩))
       simp [hlt.not_ge] at h
     | inr hne =>
-      rcases hsd.inter_open_nonempty _ isOpen_Ioo hne with ⟨z, ⟨hxz, hzy⟩, hzs⟩
-      simpa [hxz, hzy.not_gt] using h (Iio z) (mem_image_of_mem _ (.inl hzs))
+      rcases hsd.inter_open_nonempty _ isOpen_Ioo hne with ⟨z, hz, hzs⟩
+      simpa [hz.1, hz.2.not_gt] using h (Iio z) (mem_image_of_mem _ (.inl hzs))
 
-instance range_Ioi : HasCountableSeparatingOn X (· ∈ range Ioi) s :=
-  .range_Iio (X := Xᵒᵈ)
-
+@[to_dual]
 instance range_Iic : HasCountableSeparatingOn X (· ∈ range Iic) s :=
-  let ⟨t, htc, ht_sub, ht⟩ := (range_Ioi (X := X) (s := s)).1
+  let ⟨t, htc, ht_sub, ht⟩ := (range_Ioi (X := X) (s := s)).exists_countable_separating
   ⟨compl '' t, htc.image _, by simpa [← compl_inj_iff (x := Ioi _)] using ht_sub,
     by simpa [not_iff_not]⟩
-
-instance range_Ici : HasCountableSeparatingOn X (· ∈ range Ici) s :=
-  range_Iic (X := Xᵒᵈ)
 
 end HasCountableSeparatingOn
 
@@ -66,16 +62,12 @@ namespace Filter.EventuallyEq
 
 variable {α : Type*} {l : Filter α} [CountableInterFilter l] {f g : α → X}
 
+@[to_dual of_forall_eventually_gt_iff]
 lemma of_forall_eventually_lt_iff (h : ∀ x, ∀ᶠ a in l, f a < x ↔ g a < x) : f =ᶠ[l] g :=
   of_forall_separating_preimage (· ∈ range Iio) <| forall_mem_range.2 <| fun x ↦ .set_eq (h x)
 
+@[to_dual of_forall_eventually_ge_iff]
 lemma of_forall_eventually_le_iff (h : ∀ x, ∀ᶠ a in l, f a ≤ x ↔ g a ≤ x) : f =ᶠ[l] g :=
   of_forall_separating_preimage (· ∈ range Iic) <| forall_mem_range.2 <| fun x ↦ .set_eq (h x)
-
-lemma of_forall_eventually_gt_iff (h : ∀ x, ∀ᶠ a in l, x < f a ↔ x < g a) : f =ᶠ[l] g :=
-  of_forall_eventually_lt_iff (X := Xᵒᵈ) h
-
-lemma of_forall_eventually_ge_iff (h : ∀ x, ∀ᶠ a in l, x ≤ f a ↔ x ≤ g a) : f =ᶠ[l] g :=
-  of_forall_eventually_le_iff (X := Xᵒᵈ) h
 
 end Filter.EventuallyEq

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,8 +18,8 @@ that `W₁` is exactly `W₂.llp`, `W₂` is exactly `W₁.rlp`,
 and any morphism in `C` can be factored a `i ≫ p` with `W₁ i` and `W₂ p`.
 
 ## References
-* https://ncatlab.org/nlab/show/weak+factorization+system
 
+* https://ncatlab.org/nlab/show/weak+factorization+system
 -/
 
 public section

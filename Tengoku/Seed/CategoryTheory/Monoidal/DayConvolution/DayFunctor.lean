@@ -2,7 +2,7 @@
 Copyright (c) 2025 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,10 +18,11 @@ from Day convolution. Such a setup is necessary as by default,
 the `MonoidalCategory` instance on `C ⥤ V` is the "pointwise" one,
 where the tensor product of `F` and `G` is the functor `x ↦ F.obj x ⊗ G.obj x`.
 
-## TODOs
-- Given a `LawfulDayConvolutionMonoidalCategoryStruct C V D`, show that
+## TODO
+
+* Given a `LawfulDayConvolutionMonoidalCategoryStruct C V D`, show that
   ι induces a monoidal functor `D ⥤ (C ⊛⥤ V)`.
-- Specialize to the case `V := Type _`, and prove a universal property stating
+* Specialize to the case `V := Type _`, and prove a universal property stating
   that for every monoidal category `W` with suitable colimits,
   colimit-preserving monoidal functors `(Cᵒᵖ ⊛⥤ Type u) ⥤ W` are equivalent to
   monoidal functors `C ⥤ W`. Show that the Yoneda embedding is monoidal.
@@ -166,7 +167,7 @@ lemma η_comp_tensorDec {F G H : C ⊛⥤ V}
 lemma η_comp_tensorDesc_app {F G H : C ⊛⥤ V}
     (α : F.functor ⊠ G.functor ⟶ tensor C ⋙ H.functor) (x y : C) :
     (η F G).app (x, y) ≫ (tensorDesc α).natTrans.app (x ⊗ y) = α.app (x, y) :=
-  Functor.descOfIsLeftKanExtension_fac_app _ _ _ _ _
+  Functor.descOfIsLeftKanExtension_fac_app ..
 
 /-- An abstract isomorphism between `(F ⊗ G).functor` and the generic pointwise
 left Kan extension of `F.functor ⊠ G.functor` along the -/
@@ -189,7 +190,6 @@ lemma η_comp_isoPointwiseLeftKanExtension_hom (F G : C ⊛⥤ V) (x y : C) :
       (F ⊗ G).functor (η F G) _
       ((tensor C).pointwiseLeftKanExtensionUnit (F.functor ⊠ G.functor)) (x, y)
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma ι_comp_isoPointwiseLeftKanExtension_inv (F G : C ⊛⥤ V) (x y : C) :
@@ -206,7 +206,6 @@ that exhibits `(𝟙_ (C ⊛⥤ V)).functor` as a Day convolution unit. -/
 def ν : 𝟙_ V ⟶ (𝟙_ (C ⊛⥤ V)).functor.obj (𝟙_ C) :=
   LawfulDayConvolutionMonoidalCategoryStruct.unitUnit C V (C ⊛⥤ V)
 
-set_option backward.defeqAttrib.useBackward true in
 variable (C V) in
 /-- The reinterpretation of `ν` as a natural transformation. -/
 @[simps]
@@ -228,7 +227,6 @@ lemma unit_hom_ext {F : C ⊛⥤ V} {α β : 𝟙_ (C ⊛⥤ V) ⟶ F}
   ext
   exact h
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given `F : C ⊛⥤ V`, a morphism `𝟙_ V ⟶ F.functor.obj (𝟙_ C)` induces a
 (unique) morphism `𝟙_ (C ⊛⥤ V) ⟶ F`. -/
 def unitDesc {F : C ⊛⥤ V} (φ : 𝟙_ V ⟶ F.functor.obj (𝟙_ C)) :
@@ -236,7 +234,6 @@ def unitDesc {F : C ⊛⥤ V} (φ : 𝟙_ V ⟶ F.functor.obj (𝟙_ C)) :
   .mk <| Functor.descOfIsLeftKanExtension (𝟙_ (C ⊛⥤ V)).functor (νNatTrans C V)
     F.functor { app _ := φ }
 
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc (attr := simp)]
 lemma ν_comp_unitDesc {F : C ⊛⥤ V} (φ : 𝟙_ V ⟶ F.functor.obj (𝟙_ C)) :
     ν C V ≫ (unitDesc φ).natTrans.app (𝟙_ C) = φ :=

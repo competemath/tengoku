@@ -2,20 +2,20 @@
 Copyright (c) 2018 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Callum Sutton, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Ring.Equiv
-public import Tengoku.Seed.Algebra.Ring.Opposite
 public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Defs
+public import Tengoku.Seed.Algebra.Ring.Equiv
+
+import Tengoku.Seed.Algebra.Ring.Opposite
 
 /-!
 # Results about mapping big operators across ring equivalences
 -/
 
 public section
-
 
 namespace RingEquiv
 

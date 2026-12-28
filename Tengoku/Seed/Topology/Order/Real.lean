@@ -2,7 +2,7 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,9 +14,10 @@ public import Tengoku.Seed.Topology.Order.T5
 
 This file contains results related to the order topology on (extended) (non-negative) real numbers.
 We
-- prove that `ℝ` and `ℝ≥0` are equipped with the order topology and bornology,
-- endow `EReal` with the order topology (and prove some very basic lemmas),
-- define the topology `ℝ≥0∞` (which is the order topology, *not* the `EMetricSpace` topology)
+
+* prove that `ℝ` and `ℝ≥0` are equipped with the order topology and bornology,
+* endow `EReal` with the order topology (and prove some very basic lemmas),
+* define the topology `ℝ≥0∞` (which is the order topology, _not_ the `EMetricSpace` topology)
 -/
 
 public section
@@ -28,7 +29,7 @@ open Set
 namespace EReal
 
 /-!
-### Topological structure on `EReal`
+## Topological structure on `EReal`
 
 We endow `EReal` with the order topology.
 Most proofs are adapted from the corresponding proofs on `ℝ≥0∞`.
@@ -47,10 +48,12 @@ end EReal
 
 namespace ENNReal
 
-/-- Topology on `ℝ≥0∞`.
+/--
+Topology on `ℝ≥0∞`.
 
 Note: this is different from the `EMetricSpace` topology. The `EMetricSpace` topology has
-`IsOpen {∞}`, while this topology doesn't have singleton elements. -/
+`IsOpen {∞}`, while this topology doesn't have singleton elements.
+-/
 instance : TopologicalSpace ℝ≥0∞ := Preorder.topology ℝ≥0∞
 
 instance : OrderTopology ℝ≥0∞ := ⟨rfl⟩

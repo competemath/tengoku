@@ -2,12 +2,11 @@
 Copyright (c) 2019 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.MvPolynomial.Supported
-public import Tengoku.Seed.RingTheory.Adjoin.Polynomial.Basic
 public import Tengoku.Seed.RingTheory.Algebraic.Basic
 
 /-!
@@ -42,7 +41,7 @@ theorem transcendental_supported_polynomial_aeval_X {i : σ} {s : Set σ} (h : i
     ((optionEquivLeft R s).symm.trans (optionEquivRight R s)).toAlgHom
   let v := ((Polynomial.aeval (R := supported R s)
     (Polynomial.aeval (X i : MvPolynomial σ R) f)).restrictScalars R).comp
-      (Polynomial.mapAlgEquiv (supportedEquivMvPolynomial s).symm).toAlgHom
+      (Polynomial.mapAlgEquiv (supportedEquivMvPolynomial (R := R) s).symm).toAlgHom
   replace hf : Function.Injective u := by
     simp only [AlgHom.coe_comp, Subalgebra.coe_val,
       AlgEquiv.coe_toAlgHom, AlgEquiv.coe_trans, Function.comp_assoc, u]
@@ -90,7 +89,7 @@ theorem transcendental_supported_polynomial_aeval_X_iff
   · rw [← transcendental_polynomial_aeval_X_iff R i]
     refine h.restrictScalars fun _ _ heq ↦ MvPolynomial.C_injective σ R ?_
     simp_rw [← MvPolynomial.algebraMap_eq]
-    exact congr($(heq).1)
+    congrm $(heq).val
 
 theorem transcendental_supported_X {i : σ} {s : Set σ} (h : i ∉ s) :
     Transcendental (supported R s) (X i : MvPolynomial σ R) := by

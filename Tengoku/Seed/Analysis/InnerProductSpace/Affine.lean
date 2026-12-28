@@ -2,12 +2,13 @@
 Copyright (c) 2025 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.InnerProductSpace.Basic
 public import Tengoku.Seed.Analysis.Normed.Group.AddTorsor
+
 /-!
 # Normed affine spaces over an inner product space
 -/
@@ -43,7 +44,8 @@ In this section, the first `left`/`right` indicates where the common argument to
 and the section refers to the argument of `inner` that ends up in the `dist`.
 
 The lemma shapes are such that the relevant argument of `inner` remains unchanged,
-and that the other `vsub` preserves the position of the unchanging argument. -/
+and that the other `vsub` preserves the position of the unchanging argument.
+-/
 
 theorem inner_vsub_vsub_left_eq_dist_sq_left_iff {a b c : P} :
     ⟪a -ᵥ b, a -ᵥ c⟫ = dist a b ^ 2 ↔ ⟪a -ᵥ b, b -ᵥ c⟫ = 0 := by

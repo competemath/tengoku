@@ -2,11 +2,13 @@
 Copyright (c) 2014 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Simon Hudon, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Defs
+
+import Tengoku.Seed.Algebra.HierarchyDesign
 
 /-!
 # Commutative structures from unbundled commutativity
@@ -32,7 +34,7 @@ subobjects in a noncommutative ambient type. As such this is only available insi
 `IsMulCommutative` scope so as to avoid deleterious effects to type class synthesis for bundled
 commutativity.
 
-See note [commutative subobjects]. -/
+See {library_note}`commutative subobjects`. -/
 @[to_additive
 /-- An additive magma which `IsMulCommutative` is a `AddCommMagma`.
 
@@ -41,7 +43,7 @@ subobjects in a noncommutative ambient type. As such this is only available insi
 `IsMulCommutative` scope so as to avoid deleterious effects to type class synthesis for bundled
 commutativity.
 
-See note [commutative subobjects]. -/ ]
+See {library_note}`commutative subobjects`. -/ ]
 scoped instance (priority := 50) {M : Type*} [Mul M] [IsMulCommutative M] : CommMagma M where
   mul_comm := mul_comm'
 
@@ -52,7 +54,7 @@ subobjects in a noncommutative ambient type. As such this is only available insi
 `IsMulCommutative` scope so as to avoid deleterious effects to type class synthesis for bundled
 commutativity.
 
-See note [commutative subobjects]. -/
+See {library_note}`commutative subobjects`. -/
 @[to_additive
 /-- An `AddSemigroup` which `IsMulCommutative` is a `AddCommSemigroup`.
 
@@ -61,7 +63,7 @@ subobjects in a noncommutative ambient type. As such this is only available insi
 `IsMulCommutative` scope so as to avoid deleterious effects to type class synthesis for bundled
 commutativity.
 
-See note [commutative subobjects]. -/ ]
+See {library_note}`commutative subobjects`. -/ ]
 scoped instance (priority := 50) {M : Type*} [Semigroup M] [IsMulCommutative M] :
     CommSemigroup M where
 
@@ -72,7 +74,7 @@ subobjects in a noncommutative ambient type. As such this is only available insi
 `IsMulCommutative` scope so as to avoid deleterious effects to type class synthesis for bundled
 commutativity.
 
-See note [commutative subobjects]. -/
+See {library_note}`commutative subobjects`. -/
 @[to_additive
 /-- A `AddMonoid` which `IsMulCommutative` is a `AddCommMonoid`.
 
@@ -81,7 +83,7 @@ subobjects in a noncommutative ambient type. As such this is only available insi
 `IsMulCommutative` scope so as to avoid deleterious effects to type class synthesis for bundled
 commutativity.
 
-See note [commutative subobjects]. -/ ]
+See {library_note}`commutative subobjects`. -/ ]
 scoped instance (priority := 50) {M : Type*} [Monoid M] [IsMulCommutative M] :
     CommMonoid M where
 
@@ -92,7 +94,7 @@ subobjects in a noncommutative ambient type. As such this is only available insi
 `IsMulCommutative` scope so as to avoid deleterious effects to type class synthesis for bundled
 commutativity.
 
-See note [commutative subobjects]. -/
+See {library_note}`commutative subobjects`. -/
 @[to_additive
 /-- A `SubtractionMonoid` which `IsMulCommutative` is a `SubtractionCommMonoid`.
 
@@ -101,7 +103,7 @@ subobjects in a noncommutative ambient type. As such this is only available insi
 `IsMulCommutative` scope so as to avoid deleterious effects to type class synthesis for bundled
 commutativity.
 
-See note [commutative subobjects]. -/ ]
+See {library_note}`commutative subobjects`. -/ ]
 scoped instance (priority := 50) {M : Type*} [DivisionMonoid M] [IsMulCommutative M] :
     DivisionCommMonoid M where
 
@@ -112,7 +114,7 @@ subobjects in a noncommutative ambient type. As such this is only available insi
 `IsMulCommutative` scope so as to avoid deleterious effects to type class synthesis for bundled
 commutativity.
 
-See note [commutative subobjects]. -/
+See {library_note}`commutative subobjects`. -/
 @[to_additive
 /-- An `AddGroup` which `IsMulCommutative` is a `AddCommGroup`.
 
@@ -121,7 +123,7 @@ subobjects in a noncommutative ambient type. As such this is only available insi
 `IsMulCommutative` scope so as to avoid deleterious effects to type class synthesis for bundled
 commutativity.
 
-See note [commutative subobjects]. -/ ]
+See {library_note}`commutative subobjects`. -/ ]
 scoped instance (priority := 50) {G : Type*} [Group G] [IsMulCommutative G] :
     CommGroup G where
 

@@ -2,13 +2,12 @@
 Copyright (c) 2021 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Cones
 public import Tengoku.Seed.CategoryTheory.FinCategory.Basic
-public import Tengoku.Seed.Data.Finset.Lattice.Lemmas
+public import Tengoku.Seed.CategoryTheory.Limits.Cones
 
 /-!
 # Bicones
@@ -25,7 +24,6 @@ This is used in `CategoryTheory.Functor.Flat`.
 -/
 
 @[expose] public section
-
 
 universe v₁ u₁
 
@@ -99,7 +97,7 @@ variable (J : Type v₁) [SmallCategory J]
 
 /-- Given a diagram `F : J ⥤ C` and two `Cone F`s, we can join them into a diagram `Bicone J ⥤ C`.
 -/
-@[simps]
+@[simps, implicit_reducible]
 def biconeMk {C : Type u₁} [Category.{v₁} C] {F : J ⥤ C} (c₁ c₂ : Cone F) : Bicone J ⥤ C where
   obj X := Bicone.casesOn X c₁.pt c₂.pt fun j => F.obj j
   map f := by

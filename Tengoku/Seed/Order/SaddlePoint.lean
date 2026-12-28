@@ -2,26 +2,26 @@
 Copyright (c) 2025 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir, Anatole Dedecker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Order.ConditionallyCompleteLattice.Basic
-public import Tengoku.Seed.Tactic.Common
-public import Tengoku.Seed.Tactic.SetLike
+
+import Tengoku.Seed.Tactic.Common
+import Tengoku.Seed.Tactic.SetLike
 
 /-!
 # Saddle points of a map
 
 * `IsSaddlePointOn`.
   Let `f : E × F → β` be a map, where `β` is preordered.
-  A pair `(a,b)` in `E × F` is a *saddle point* of `f` on `X × Y`
+  A pair `(a,b)` in `E × F` is a _saddle point_ of `f` on `X × Y`
   if `f a y ≤ f x b` for all `x ∈ X` and all `y` in `Y`.
 
 * `isSaddlePointOn_iff`: if `β` is a complete linear order,
   then `(a, b) ∈ X × Y` is a saddle point on `X × Y` iff
   `⨆ y ∈ Y, f a y = ⨅ x ∈ X, f x b = f a b`.
-
 -/
 
 @[expose] public section
@@ -41,10 +41,12 @@ theorem iSup₂_iInf₂_le_iInf₂_iSup₂ [CompleteLinearOrder β] :
   exact iInf₂_le_of_le x hx (le_iSup₂_of_le y hy (le_refl _))
 
 -- [Hiriart-Urruty, (4.1.4)]
-/-- The pair `(a, b)` is a saddle point of `f` on `X × Y`
+/--
+The pair `(a, b)` is a saddle point of `f` on `X × Y`
 if `f a y ≤ f x b` for all `x ∈ X` and all `y` in `Y`.
 
-Note: we do not require that `a ∈ X` and `b ∈ Y`. -/
+Note: we do not require that `a ∈ X` and `b ∈ Y`.
+-/
 def IsSaddlePointOn [Preorder β] (a : E) (b : F) : Prop :=
   ∀ x ∈ X, ∀ y ∈ Y, f a y ≤ f x b
 

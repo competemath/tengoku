@@ -2,7 +2,7 @@
 Copyright (c) 2025 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -42,6 +42,7 @@ def repos : NameSet := .ofArray #[`Mathlib, `Archive, `Counterexamples]
 
 /--
 The main structure containing the information a deprecated declaration.
+
 * `module` is the name of the module containing the deprecated declaration;
 * `decl` is the name of the deprecated declaration;
 * `rgStart` is the `Position` where the deprecated declaration starts;
@@ -143,15 +144,15 @@ def deprecatedHashMap (oldDate newDate : String) :
       let fm := FileMap.ofString file
       let rg : Lean.Syntax.Range := ⟨fm.ofPosition rgStart, fm.ofPosition rgStop⟩
       fin := fin.alter (modName, lean) fun a =>
-        (a.getD #[]).binInsert (·.2.1 < ·.2.1) (decl, rg)
+        (a.getD #[]).binInsert (·.2.start < ·.2.start) (decl, rg)
   return fin
 
 /--
 `removeRanges file rgs` removes from the string `file` the substrings whose ranges are in the array
 `rgs`.
 
-*Notes*.
-* The command makes the assumption that `rgs` is *sorted*.
+_Notes_.
+* The command makes the assumption that `rgs` is _sorted_.
 * The command removes all consecutive whitespace following the end of each range.
 -/
 public -- for use in unit tests, but perhaps useful more broadly
@@ -172,7 +173,7 @@ def removeRanges (file : String) (rgs : Array Lean.Syntax.Range) : String := Id.
 `removeDeprecations fname rgs` reads the content of `fname` and removes from it the substrings
 whose ranges are in the array `rgs`.
 
-The command makes the assumption that `rgs` is *sorted*.
+The command makes the assumption that `rgs` is _sorted_.
 -/
 def removeDeprecations (fname : String) (rgs : Array Lean.Syntax.Range) : IO String :=
   return removeRanges (← IO.FS.readFile fname) rgs
@@ -204,11 +205,12 @@ The `declName` is mostly for printing information, but is not used essentially b
 It returns the pair `(temp file name, file without the commands that generated the declarations)`.
 
 In the course of doing so, the function creates a temporary file from `fname`, by
+
 * adding the import `Mathlib.Tactic.Linter.CommandRanges` and
 * setting the `linter.commandRanges` option to `true`.
 
 It parses the temporary file, capturing the output and uses the command ranges to remove the
-ranges of the *commands* that generated the passed declaration ranges.
+ranges of the _commands_ that generated the passed declaration ranges.
 -/
 def rewriteOneFile (fname : String) (rgs : Array (Name × Lean.Syntax.Range)) :
     CommandElabM (String × String) := do
@@ -264,7 +266,7 @@ def rewriteOneFile (fname : String) (rgs : Array (Name × Lean.Syntax.Range)) :
   let rems : Std.HashSet _ := removals.fold (init := ∅) fun tot ↦ fun
     | [a, b, _c] => tot.insert (⟨a, b⟩ : Lean.Syntax.Range)
     | _ => tot
-  return (fname_with_option, ← removeDeprecations fname (rems.toArray.qsort (·.1 < ·.1)))
+  return (fname_with_option, ← removeDeprecations fname (rems.toArray.qsort (·.start < ·.start)))
 
 /-- The `<` partial order on modules: `importLT env mod₁ mod₂` means that `mod₂` imports `mod₁`. -/
 def importLT (env : Environment) (f1 f2 : Name) : Bool :=

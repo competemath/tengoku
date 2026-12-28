@@ -2,13 +2,14 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.NonDegenerateSimplices
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.SubcomplexColimits
-public import Tengoku.Seed.CategoryTheory.Subfunctor.Equalizer
+
+import Tengoku.Seed.AlgebraicTopology.SimplicialSet.SubcomplexColimits
+import Tengoku.Seed.CategoryTheory.Subfunctor.Equalizer
 
 /-!
 # Any simplicial set is the colimit of its monogenous subcomplexes
@@ -17,7 +18,6 @@ Let `X` be a simplicial set. The definition `SSet.isColimitCoconeN`
 shows that `X` is the colimit of the monogenous subcomplexes of `X`
 (the index category of this colimit is the partially ordered
 type `X.N` of nondegenerate simplices of `X`).
-
 -/
 
 universe u
@@ -57,7 +57,6 @@ lemma multicoequalizerDiagram :
 variable {X}
 
 set_option backward.isDefEq.respectTransparency false in
-set_option backward.defeqAttrib.useBackward true in
 /-- Auxiliary definition for `SSet.isColimitCoconeN`. -/
 noncomputable abbrev desc (s : Cocone X.functorN) : X ⟶ s.pt :=
   (Subcomplex.topIso X).inv ≫
@@ -69,8 +68,8 @@ noncomputable abbrev desc (s : Cocone X.functorN) : X ⟶ s.pt :=
             (s.ι.app u).app _ ⟨t.simplex, h⟩ =
             (s.ι.app t).app _ ⟨t.simplex, Subcomplex.mem_ofSimplex_obj _⟩ :=
           ConcreteCategory.congr_hom
-            (NatTrans.congr_app (s.w (homOfLE (by
-              rwa [N.le_iff, Subcomplex.ofSimplex_le_iff]))) _)
+            congr($(s.w (homOfLE (by
+              rwa [N.le_iff, Subcomplex.ofSimplex_le_iff]))).app _)
             ⟨t.simplex, Subcomplex.mem_ofSimplex_obj _⟩
         refine le_antisymm (Subfunctor.equalizer_le _ _) ?_
         rw [Subcomplex.le_iff_contains_nonDegenerate]

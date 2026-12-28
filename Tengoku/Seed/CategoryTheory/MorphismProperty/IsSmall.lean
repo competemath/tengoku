@@ -2,19 +2,19 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.Basic
-public import Tengoku.Seed.Logic.Small.Basic
+
+import Tengoku.Seed.Logic.Small.Basic
 
 /-!
 # Small classes of morphisms
 
 A class of morphisms `W : MorphismProperty C` is `w`-small
 if the corresponding set in `Set (Arrow C)` is.
-
 -/
 
 public section
@@ -50,7 +50,7 @@ lemma isSmall_iff_eq_ofHoms :
       W = ofHoms f := by
   constructor
   · intro
-    refine ⟨Shrink.{w} W.toSet, _, _, fun i ↦ ((equivShrink _).symm i).1.hom, ?_⟩
+    refine ⟨Shrink.{w} W.toSet, _, _, fun i ↦ ((equivShrink _).symm i).val.hom, ?_⟩
     ext A B f
     rw [ofHoms_iff]
     constructor

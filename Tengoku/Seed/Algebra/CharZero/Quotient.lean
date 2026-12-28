@@ -2,22 +2,22 @@
 Copyright (c) 2022 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Field.Basic
-public import Tengoku.Seed.Algebra.Order.Group.Unbundled.Int
+public import Tengoku.Seed.Algebra.Group.Subgroup.ZPowers.Basic
 public import Tengoku.Seed.Algebra.Module.NatInt
 public import Tengoku.Seed.GroupTheory.QuotientGroup.Defs
-public import Tengoku.Seed.Algebra.Group.Subgroup.ZPowers.Basic
+
+import Tengoku.Seed.Algebra.Order.Group.Unbundled.Int
 
 /-!
 # Lemmas about quotients in characteristic zero
 -/
 
 public section
-
 
 variable {R : Type*} [DivisionRing R] [CharZero R] {p : R}
 

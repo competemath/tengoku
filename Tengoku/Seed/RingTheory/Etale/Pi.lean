@@ -2,24 +2,23 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Smooth.Pi
-public import Tengoku.Seed.RingTheory.Unramified.Pi
 public import Tengoku.Seed.RingTheory.Etale.Basic
-public import Tengoku.Seed.RingTheory.Finiteness.FinitePresentationLocal
+
+import Tengoku.Seed.RingTheory.Finiteness.FinitePresentationLocal
+import Tengoku.Seed.RingTheory.Smooth.Pi
+import Tengoku.Seed.RingTheory.Unramified.Pi
 
 /-!
-
 # Formal-étaleness of finite products of rings
 
 ## Main result
 
-- `Algebra.FormallyEtale.pi_iff`: If `I` is finite, `Π i : I, A i` is `R`-formally-étale
+* `Algebra.FormallyEtale.pi_iff`: If `I` is finite, `Π i : I, A i` is `R`-formally-étale
   if and only if each `A i` is `R`-formally-étale.
-
 -/
 
 public section

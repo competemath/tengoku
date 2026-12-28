@@ -2,7 +2,7 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -24,7 +24,7 @@ open scoped Pointwise
 namespace MulAction
 variable {G H α : Type*}
 
-/-! ### Stabilizer of a set -/
+/-! ## Stabilizer of a set -/
 
 section Set
 section Group
@@ -68,7 +68,8 @@ lemma stabilizer_mul_self (s : Set G) : (stabilizer G s : Set G) * s = s := by
 @[to_additive]
 lemma stabilizer_inf_stabilizer_le_stabilizer_apply₂ {f : Set α → Set α → Set α}
     (hf : ∀ a : G, a • f s t = f (a • s) (a • t)) :
-    stabilizer G s ⊓ stabilizer G t ≤ stabilizer G (f s t) := by aesop (add simp [SetLike.le_def])
+    stabilizer G s ⊓ stabilizer G t ≤ stabilizer G (f s t) := by
+  aesop (add simp [le_iff_mem_imp_mem])
 
 @[to_additive]
 lemma stabilizer_inf_stabilizer_le_stabilizer_union :
@@ -136,7 +137,7 @@ end Set
 
 variable [Group G] [Group H] [MulAction G α] {a : G}
 
-/-! ### Stabilizer of a subgroup -/
+/-! ## Stabilizer of a subgroup -/
 
 section Subgroup
 
@@ -164,7 +165,7 @@ lemma stabilizer_subgroup_op (s : Subgroup Gᵐᵒᵖ) : stabilizer G (s : Set G
 
 end Subgroup
 
-/-! ### Stabilizer of a finset -/
+/-! ## Stabilizer of a finset -/
 
 section Finset
 variable [DecidableEq α]
@@ -207,7 +208,7 @@ lemma mem_stabilizer_finset' {s : Finset α} : a ∈ stabilizer G s ↔ ∀ ⦃b
 
 end Finset
 
-/-! ### Stabilizer of a finite set -/
+/-! ## Stabilizer of a finite set -/
 
 variable {s : Set α}
 
@@ -235,7 +236,7 @@ lemma mem_stabilizer_set' {s : Set α} (hs : s.Finite) :
 
 end MulAction
 
-/-! ### Stabilizer in a commutative group -/
+/-! ## Stabilizer in a commutative group -/
 
 namespace MulAction
 variable {G : Type*} [CommGroup G] (s : Set G)

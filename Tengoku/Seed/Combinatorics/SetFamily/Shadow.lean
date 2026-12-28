@@ -2,13 +2,12 @@
 Copyright (c) 2021 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta, Alena Gusakov, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Finset.Grade
 public import Tengoku.Seed.Data.Finset.Sups
-public import Tengoku.Seed.Logic.Function.Iterate
 
 /-!
 # Shadows
@@ -28,6 +27,7 @@ to projecting each finset down once in all available directions.
 ## Notation
 
 We define notation in scope `FinsetFamily`:
+
 * `∂ 𝒜`: Shadow of `𝒜`.
 * `∂⁺ 𝒜`: Upper shadow of `𝒜`.
 
@@ -45,7 +45,6 @@ shadow, set family
 -/
 
 @[expose] public section
-
 
 open Finset Nat
 
@@ -65,7 +64,7 @@ def shadow (𝒜 : Finset (Finset α)) : Finset (Finset α) :=
 
 @[inherit_doc] scoped[FinsetFamily] notation:max "∂" => Finset.shadow
 
-open FinsetFamily
+open scoped FinsetFamily
 
 /-- The shadow of the empty set is empty. -/
 @[simp]
@@ -98,9 +97,11 @@ lemma mem_shadow_iff : t ∈ ∂ 𝒜 ↔ ∃ s ∈ 𝒜, ∃ a ∈ s, erase s a
 theorem erase_mem_shadow (hs : s ∈ 𝒜) (ha : a ∈ s) : erase s a ∈ ∂ 𝒜 :=
   mem_shadow_iff.2 ⟨s, hs, a, ha, rfl⟩
 
-/-- `t ∈ ∂𝒜` iff `t` is exactly one element less than something from `𝒜`.
+/--
+`t ∈ ∂𝒜` iff `t` is exactly one element less than something from `𝒜`.
 
-See also `Finset.mem_shadow_iff_exists_mem_card_add_one`. -/
+See also `Finset.mem_shadow_iff_exists_mem_card_add_one`.
+-/
 lemma mem_shadow_iff_exists_sdiff : t ∈ ∂ 𝒜 ↔ ∃ s ∈ 𝒜, t ⊆ s ∧ #(s \ t) = 1 := by
   simp_rw [mem_shadow_iff, ← covBy_iff_card_sdiff_eq_one, covBy_iff_exists_erase]
 
@@ -110,9 +111,11 @@ lemma mem_shadow_iff_insert_mem : t ∈ ∂ 𝒜 ↔ ∃ a ∉ t, insert a t ∈
   simp_rw [mem_shadow_iff_exists_sdiff, ← covBy_iff_card_sdiff_eq_one, covBy_iff_exists_insert]
   aesop
 
-/-- `s ∈ ∂ 𝒜` iff `s` is exactly one element less than something from `𝒜`.
+/--
+`s ∈ ∂ 𝒜` iff `s` is exactly one element less than something from `𝒜`.
 
-See also `Finset.mem_shadow_iff_exists_sdiff`. -/
+See also `Finset.mem_shadow_iff_exists_sdiff`.
+-/
 lemma mem_shadow_iff_exists_mem_card_add_one : t ∈ ∂ 𝒜 ↔ ∃ s ∈ 𝒜, t ⊆ s ∧ #s = #t + 1 := by
   refine mem_shadow_iff_exists_sdiff.trans <| exists_congr fun t ↦ and_congr_right fun _ ↦
     and_congr_right fun hst ↦ ?_
@@ -127,9 +130,11 @@ lemma mem_shadow_iterate_iff_exists_card :
     simp only [mem_shadow_iff_insert_mem, ih, Function.iterate_succ_apply', card_eq_succ]
     aesop
 
-/-- `t ∈ ∂^k 𝒜` iff `t` is exactly `k` elements less than something from `𝒜`.
+/--
+`t ∈ ∂^k 𝒜` iff `t` is exactly `k` elements less than something from `𝒜`.
 
-See also `Finset.mem_shadow_iff_exists_mem_card_add`. -/
+See also `Finset.mem_shadow_iff_exists_mem_card_add`.
+-/
 lemma mem_shadow_iterate_iff_exists_sdiff : t ∈ ∂^[k] 𝒜 ↔ ∃ s ∈ 𝒜, t ⊆ s ∧ #(s \ t) = k := by
   rw [mem_shadow_iterate_iff_exists_card]
   constructor
@@ -139,9 +144,11 @@ lemma mem_shadow_iterate_iff_exists_sdiff : t ∈ ∂^[k] 𝒜 ↔ ∃ s ∈ �
     refine ⟨s \ t, rfl, disjoint_sdiff, ?_⟩
     rwa [union_sdiff_self_eq_union, union_eq_right.2 hts]
 
-/-- `t ∈ ∂^k 𝒜` iff `t` is exactly `k` elements less than something in `𝒜`.
+/--
+`t ∈ ∂^k 𝒜` iff `t` is exactly `k` elements less than something in `𝒜`.
 
-See also `Finset.mem_shadow_iterate_iff_exists_sdiff`. -/
+See also `Finset.mem_shadow_iterate_iff_exists_sdiff`.
+-/
 lemma mem_shadow_iterate_iff_exists_mem_card_add :
     t ∈ ∂^[k] 𝒜 ↔ ∃ s ∈ 𝒜, t ⊆ s ∧ #s = #t + k := by
   refine mem_shadow_iterate_iff_exists_sdiff.trans <| exists_congr fun t ↦ and_congr_right fun _ ↦
@@ -166,7 +173,7 @@ lemma _root_.Set.Sized.shadow_iterate (h𝒜 : (𝒜 : Set (Finset α)).Sized r)
 theorem sized_shadow_iff (h : ∅ ∉ 𝒜) :
     (∂ 𝒜 : Set (Finset α)).Sized r ↔ (𝒜 : Set (Finset α)).Sized (r + 1) := by
   refine ⟨fun h𝒜 s hs => ?_, Set.Sized.shadow⟩
-  obtain ⟨a, ha⟩ := nonempty_iff_ne_empty.2 (ne_of_mem_of_not_mem hs h)
+  obtain ⟨a, ha⟩ := ne_empty_iff_nonempty.1 (ne_of_mem_of_not_mem hs h)
   rw [← h𝒜 (erase_mem_shadow hs ha), card_erase_add_one ha]
 
 /-- Being in the shadow of `𝒜` means we have a superset in `𝒜`. -/
@@ -176,7 +183,7 @@ lemma exists_subset_of_mem_shadow (hs : t ∈ ∂ 𝒜) : ∃ s ∈ 𝒜, t ⊆ 
 
 end Shadow
 
-open FinsetFamily
+open scoped FinsetFamily
 
 section UpShadow
 
@@ -208,9 +215,11 @@ lemma mem_upShadow_iff : t ∈ ∂⁺ 𝒜 ↔ ∃ s ∈ 𝒜, ∃ a ∉ s, inse
 theorem insert_mem_upShadow (hs : s ∈ 𝒜) (ha : a ∉ s) : insert a s ∈ ∂⁺ 𝒜 :=
   mem_upShadow_iff.2 ⟨s, hs, a, ha, rfl⟩
 
-/-- `t` is in the upper shadow of `𝒜` iff `t` is exactly one element more than something from `𝒜`.
+/--
+`t` is in the upper shadow of `𝒜` iff `t` is exactly one element more than something from `𝒜`.
 
-See also `Finset.mem_upShadow_iff_exists_mem_card_add_one`. -/
+See also `Finset.mem_upShadow_iff_exists_mem_card_add_one`.
+-/
 lemma mem_upShadow_iff_exists_sdiff : t ∈ ∂⁺ 𝒜 ↔ ∃ s ∈ 𝒜, s ⊆ t ∧ #(t \ s) = 1 := by
   simp_rw [mem_upShadow_iff, ← covBy_iff_card_sdiff_eq_one, covBy_iff_exists_insert]
 
@@ -220,9 +229,11 @@ lemma mem_upShadow_iff_erase_mem : t ∈ ∂⁺ 𝒜 ↔ ∃ a, a ∈ t ∧ eras
   simp_rw [mem_upShadow_iff_exists_sdiff, ← covBy_iff_card_sdiff_eq_one, covBy_iff_exists_erase]
   aesop
 
-/-- `t` is in the upper shadow of `𝒜` iff `t` is exactly one element less than something from `𝒜`.
+/--
+`t` is in the upper shadow of `𝒜` iff `t` is exactly one element less than something from `𝒜`.
 
-See also `Finset.mem_upShadow_iff_exists_sdiff`. -/
+See also `Finset.mem_upShadow_iff_exists_sdiff`.
+-/
 lemma mem_upShadow_iff_exists_mem_card_add_one :
     t ∈ ∂⁺ 𝒜 ↔ ∃ s ∈ 𝒜, s ⊆ t ∧ #t = #s + 1 := by
   refine mem_upShadow_iff_exists_sdiff.trans <| exists_congr fun t ↦ and_congr_right fun _ ↦
@@ -244,9 +255,11 @@ lemma mem_upShadow_iterate_iff_exists_card :
       rw [insert_subset_iff] at hut
       exact ⟨a, hut.1, _, rfl, ⟨hut.2, hau⟩, htu⟩
 
-/-- `t` is in the upper shadow of `𝒜` iff `t` is exactly `k` elements less than something from `𝒜`.
+/--
+`t` is in the upper shadow of `𝒜` iff `t` is exactly `k` elements less than something from `𝒜`.
 
-See also `Finset.mem_upShadow_iff_exists_mem_card_add`. -/
+See also `Finset.mem_upShadow_iff_exists_mem_card_add`.
+-/
 lemma mem_upShadow_iterate_iff_exists_sdiff : t ∈ ∂⁺^[k] 𝒜 ↔ ∃ s ∈ 𝒜, s ⊆ t ∧ #(t \ s) = k := by
   rw [mem_upShadow_iterate_iff_exists_card]
   constructor
@@ -255,9 +268,11 @@ lemma mem_upShadow_iterate_iff_exists_sdiff : t ∈ ∂⁺^[k] 𝒜 ↔ ∃ s �
   · rintro ⟨s, hs, hst, rfl⟩
     exact ⟨_, rfl, sdiff_subset, by rwa [sdiff_sdiff_eq_self hst]⟩
 
-/-- `t ∈ ∂⁺^k 𝒜` iff `t` is exactly `k` elements less than something in `𝒜`.
+/--
+`t ∈ ∂⁺^k 𝒜` iff `t` is exactly `k` elements less than something in `𝒜`.
 
-See also `Finset.mem_upShadow_iterate_iff_exists_sdiff`. -/
+See also `Finset.mem_upShadow_iterate_iff_exists_sdiff`.
+-/
 lemma mem_upShadow_iterate_iff_exists_mem_card_add :
     t ∈ ∂⁺^[k] 𝒜 ↔ ∃ s ∈ 𝒜, s ⊆ t ∧ #t = #s + k := by
   refine mem_upShadow_iterate_iff_exists_sdiff.trans <| exists_congr fun t ↦ and_congr_right fun _ ↦

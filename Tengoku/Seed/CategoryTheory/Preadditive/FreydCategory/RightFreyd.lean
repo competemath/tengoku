@@ -2,7 +2,7 @@
 Copyright (c) 2026 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,8 +26,8 @@ This allows us to define a cokernel cofork for `(quotient V).map f` (see
 a cokernel cofork.
 
 ## References
-* [Posur, S., *A constructive approach to Freyd categories*][posur2021Freyd]
 
+* {cite "posur2021Freyd"}[Posur, S., _A constructive approach to Freyd categories_]
 -/
 
 @[expose] public section
@@ -111,7 +111,6 @@ variable [HasZeroObject V]
 variable (V)
 
 open ZeroObject in
-set_option backward.defeqAttrib.useBackward true in
 /-- If `V` has a zero object, this is the functor from `V` to `Arrow V`
 that sends an object `X` to the arrow `0 ⟶ X`. -/
 @[simps]
@@ -119,7 +118,6 @@ def rightFunctor : V ⥤ Arrow V where
   obj X := Arrow.mk (0 : 0 ⟶ X)
   map f := Arrow.homMk 0 f
 
-set_option backward.defeqAttrib.useBackward true in
 instance : (rightFunctor V).Additive where
   map_add {_ _ _ _} := by cat_disch
 

@@ -2,12 +2,13 @@
 Copyright (c) 2023 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Geometry.Manifold.PartitionOfUnity
-public import Tengoku.Seed.MeasureTheory.Function.AEEqOfIntegral
+
+import Tengoku.Seed.MeasureTheory.Function.AEEqOfIntegral
 
 /-!
 # Functions which vanish as distributions vanish as functions
@@ -41,9 +42,7 @@ variable {H : Type*} [TopologicalSpace H] (I : ModelWithCorners ℝ E H)
   {f f' : M → F} {μ : Measure M}
 
 /-- If a locally integrable function `f` on a finite-dimensional real manifold has zero integral
-when multiplied by any smooth compactly supported function, then `f` vanishes almost everywhere.
-@isnad1 id=eventual.2h7v.s8.4428b2caffe9 from=seed src=0 shape=280ecfd4 vocab=791a4b42
--/
+when multiplied by any smooth compactly supported function, then `f` vanishes almost everywhere. -/
 theorem ae_eq_zero_of_integral_contMDiff_smul_eq_zero [SigmaCompactSpace M]
     (hf : LocallyIntegrable f μ)
     (h : ∀ g : M → ℝ, CMDiff ∞ g → HasCompactSupport g → ∫ x, g x • f x ∂μ = 0) :
@@ -122,9 +121,7 @@ instance (U : Opens M) : BorelSpace U := inferInstanceAs (BorelSpace (U : Set M)
 
 /-- If a function `f` locally integrable on an open subset `U` of a finite-dimensional real
   manifold has zero integral when multiplied by any smooth function compactly supported
-  in `U`, then `f` vanishes almost everywhere in `U`.
-@isnad1 id=eventual.4h8v.s8.fe6abd3dafa7 from=seed src=0 shape=165f38ab vocab=523ceaee
--/
+  in `U`, then `f` vanishes almost everywhere in `U`. -/
 theorem IsOpen.ae_eq_zero_of_integral_contMDiff_smul_eq_zero' {U : Set M} (hU : IsOpen U)
     (hSig : IsSigmaCompact U) (hf : LocallyIntegrableOn f U μ)
     (h : ∀ g : M → ℝ,
@@ -138,21 +135,18 @@ theorem IsOpen.ae_eq_zero_of_integral_contMDiff_smul_eq_zero' {U : Set M} (hU : 
   refine ae_eq_zero_of_integral_contMDiff_smul_eq_zero I ?_ fun g g_smth g_supp ↦ ?_
   · exact (locallyIntegrable_comap meas_U).mpr hf
   specialize h (Subtype.val.extend g 0) (g_smth.extend_zero g_supp)
-    (g_supp.extend_zero continuous_subtype_val) ((g_supp.tsupport_extend_zero_subset
-      continuous_subtype_val).trans <| Subtype.coe_image_subset _ _)
+    (g_supp.extend_zero continuous_subtypeVal) ((g_supp.tsupport_extend_zero_subset
+      continuous_subtypeVal).trans <| Subtype.coe_image_subset _ _)
   rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := U) fun x hx ↦ ?_] at h
   · rw [← integral_subtype_comap] at h
     · simp_rw [Subtype.val_injective.extend_apply] at h; exact h
     · exact meas_U
   rw [Function.extend_apply' _ _ _ (mt _ hx)]
   · apply zero_smul
-  · rintro ⟨x, rfl⟩; exact x.2
+  · rintro ⟨x, rfl⟩; exact x.property
 
 variable [SigmaCompactSpace M]
 
-/--
-@isnad1 id=eventual.3h8v.s8.54e7e98b5cb9 from=seed src=0 shape=7bd4f20e vocab=4ce1ce1a
--/
 theorem IsOpen.ae_eq_zero_of_integral_contMDiff_smul_eq_zero {U : Set M} (hU : IsOpen U)
     (hf : LocallyIntegrableOn f U μ)
     (h : ∀ g : M → ℝ,
@@ -167,9 +161,7 @@ theorem IsOpen.ae_eq_zero_of_integral_contMDiff_smul_eq_zero {U : Set M} (hU : I
     (isSigmaCompact_iff_sigmaCompactSpace.mpr inferInstance) hf h
 
 /-- If two locally integrable functions on a finite-dimensional real manifold have the same integral
-when multiplied by any smooth compactly supported function, then they coincide almost everywhere.
-@isnad1 id=eventual.3h8v.s8.a1071e05ef09 from=seed src=0 shape=77f57d47 vocab=791a4b42
--/
+when multiplied by any smooth compactly supported function, then they coincide almost everywhere. -/
 theorem ae_eq_of_integral_contMDiff_smul_eq
     (hf : LocallyIntegrable f μ) (hf' : LocallyIntegrable f' μ) (h : ∀ (g : M → ℝ),
       CMDiff ∞ g → HasCompactSupport g → ∫ x, g x • f x ∂μ = ∫ x, g x • f' x ∂μ) :
@@ -192,9 +184,7 @@ section VectorSpace
 variable [MeasurableSpace E] [BorelSpace E] {f f' : E → F} {μ : Measure E}
 
 /-- If a locally integrable function `f` on a finite-dimensional real vector space has zero integral
-when multiplied by any smooth compactly supported function, then `f` vanishes almost everywhere.
-@isnad1 id=eventual.2h4v.s8.8279ec6d286c from=seed src=0 shape=ac41ee84 vocab=e5876d9c
--/
+when multiplied by any smooth compactly supported function, then `f` vanishes almost everywhere. -/
 theorem ae_eq_zero_of_integral_contDiff_smul_eq_zero (hf : LocallyIntegrable f μ)
     (h : ∀ (g : E → ℝ), ContDiff ℝ ∞ g → HasCompactSupport g → ∫ x, g x • f x ∂μ = 0) :
     ∀ᵐ x ∂μ, f x = 0 :=
@@ -203,9 +193,7 @@ theorem ae_eq_zero_of_integral_contDiff_smul_eq_zero (hf : LocallyIntegrable f �
 
 /-- If two locally integrable functions on a finite-dimensional real vector space have the same
 integral when multiplied by any smooth compactly supported function, then they coincide almost
-everywhere.
-@isnad1 id=eventual.3h5v.s8.733d616d3d38 from=seed src=0 shape=26cf00c5 vocab=e5876d9c
--/
+everywhere. -/
 theorem ae_eq_of_integral_contDiff_smul_eq
     (hf : LocallyIntegrable f μ) (hf' : LocallyIntegrable f' μ) (h : ∀ (g : E → ℝ),
       ContDiff ℝ ∞ g → HasCompactSupport g → ∫ x, g x • f x ∂μ = ∫ x, g x • f' x ∂μ) :
@@ -215,9 +203,7 @@ theorem ae_eq_of_integral_contDiff_smul_eq
 
 /-- If a function `f` locally integrable on an open subset `U` of a finite-dimensional real
   vector space has zero integral when multiplied by any smooth function compactly supported
-  in `U`, then `f` vanishes almost everywhere in `U`.
-@isnad1 id=eventual.3h5v.s8.42ac66883982 from=seed src=0 shape=4c522498 vocab=9b71df32
--/
+  in `U`, then `f` vanishes almost everywhere in `U`. -/
 theorem IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero {U : Set E} (hU : IsOpen U)
     (hf : LocallyIntegrableOn f U μ)
     (h : ∀ (g : E → ℝ), ContDiff ℝ ∞ g → HasCompactSupport g → tsupport g ⊆ U →

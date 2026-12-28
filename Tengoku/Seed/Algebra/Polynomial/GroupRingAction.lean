@@ -2,16 +2,15 @@
 Copyright (c) 2020 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.AlgebraMap
 public import Tengoku.Seed.Algebra.Polynomial.Monic
-public import Tengoku.Seed.Algebra.Ring.Action.Basic
 public import Tengoku.Seed.GroupTheory.Coset.Card
-public import Tengoku.Seed.GroupTheory.GroupAction.Hom
 public import Tengoku.Seed.GroupTheory.GroupAction.Quotient
+
+import Tengoku.Seed.Algebra.Polynomial.AlgebraMap
 
 /-!
 # Group action on rings applied to polynomials
@@ -20,7 +19,6 @@ This file contains instances and definitions relating `MulSemiringAction` to `Po
 -/
 
 @[expose] public section
-
 
 variable (M : Type*) [Monoid M]
 
@@ -38,12 +36,9 @@ theorem smul_eq_map [MulSemiringAction M R] (m : M) :
   ext
   simp
 
-noncomputable instance [MulSemiringAction M R] : MulSemiringAction M R[X] :=
-  { Polynomial.distribMulAction with
-    smul_one := fun m ↦
-      smul_eq_map R m ▸ Polynomial.map_one (MulSemiringAction.toRingHom M R m)
-    smul_mul := fun m _ _ ↦
-      smul_eq_map R m ▸ Polynomial.map_mul (MulSemiringAction.toRingHom M R m) }
+noncomputable instance [MulSemiringAction M R] : MulSemiringAction M R[X] where
+  smul_one m := smul_eq_map R m ▸ Polynomial.map_one (MulSemiringAction.toRingHom M R m)
+  smul_mul m _ _ := smul_eq_map R m ▸ Polynomial.map_mul (MulSemiringAction.toRingHom M R m)
 
 variable {M R}
 variable [MulSemiringAction M R]
@@ -101,7 +96,7 @@ theorem prodXSubSMul.smul (x : R) (g : G) : g • prodXSubSMul G R x = prodXSubS
 
 theorem prodXSubSMul.coeff (x : R) (g : G) (n : ℕ) :
     g • (prodXSubSMul G R x).coeff n = (prodXSubSMul G R x).coeff n := by
-  rw [← Polynomial.coeff_smul, prodXSubSMul.smul]
+  rw [← AddMonoidAlgebra.coeff_smul_apply, prodXSubSMul.smul]
 
 end CommRing
 

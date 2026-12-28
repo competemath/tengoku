@@ -2,12 +2,12 @@
 Copyright (c) 2022 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.GroupTheory.GroupAction.SubMulAction
 public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Basic
+public import Tengoku.Seed.GroupTheory.GroupAction.SubMulAction
 
 /-!
 # Pointwise monoid structures on SubMulAction
@@ -16,11 +16,9 @@ This file provides `SubMulAction.Monoid` and weaker typeclasses, which show that
 inherit the same pointwise multiplications as sets.
 
 To match `Submodule.idemSemiring`, we do not put these in the `Pointwise` locale.
-
 -/
 
 public section
-
 
 open scoped Pointwise
 

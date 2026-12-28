@@ -2,12 +2,13 @@
 Copyright (c) 2024 Jou Glasheen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jou Glasheen, Kevin Buzzard
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Field.ProperSpace
 public import Tengoku.Seed.NumberTheory.Padics.RingHoms
+
+import Tengoku.Seed.Analysis.Normed.Field.ProperSpace
 
 /-!
 # Properness of the p-adic numbers
@@ -17,13 +18,13 @@ and that `ℚ_[p]` is proper.
 
 ## Main results
 
-- `PadicInt.totallyBounded_univ` : The set of p-adic integers `ℤ_[p]` is totally bounded.
-- `PadicInt.compactSpace` : The set of p-adic integers `ℤ_[p]` is a compact topological space.
-- `Padic.instProperSpace` : The field of p-adic numbers `ℚ_[p]` is a proper metric space.
+* `PadicInt.totallyBounded_univ` : The set of p-adic integers `ℤ_[p]` is totally bounded.
+* `PadicInt.compactSpace` : The set of p-adic integers `ℤ_[p]` is a compact topological space.
+* `Padic.instProperSpace` : The field of p-adic numbers `ℚ_[p]` is a proper metric space.
 
 ## Notation
 
-- `p` : Is a natural prime.
+* `p` : Is a natural prime.
 
 ## References
 
@@ -35,7 +36,9 @@ public section
 
 assert_not_exists FiniteDimensional
 
-open Metric Topology
+open Metric
+
+open scoped Topology
 
 variable (p : ℕ) [Fact (Nat.Prime p)]
 

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Violeta Hernández Palacios. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Violeta Hernández Palacios
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -28,7 +28,7 @@ namespace HahnSeries
 
 variable {Γ R S α : Type*}
 
-/-! ### Cardinality function -/
+/-! ## Cardinality function -/
 
 section PartialOrder
 variable [PartialOrder Γ]
@@ -145,7 +145,7 @@ theorem cardSupp_div_le [AddCommGroup Γ] [IsOrderedAddMonoid Γ] [Field R] (x y
 
 end LinearOrder
 
-/-! ### Substructures -/
+/-! ## Substructures -/
 
 variable (κ : Cardinal)
 

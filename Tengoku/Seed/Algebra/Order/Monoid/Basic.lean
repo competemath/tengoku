@@ -2,7 +2,7 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Mario Carneiro, Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,6 @@ This file develops some additional material on ordered monoids.
 -/
 
 @[expose] public section
-
 
 open Function
 
@@ -77,3 +76,7 @@ See also `OrderIso.mulRight` when working in an ordered group. -/
 def OrderEmbedding.mulRight {α : Type*} [Mul α] [LinearOrder α]
     [MulRightStrictMono α] (m : α) : α ↪o α :=
   OrderEmbedding.ofStrictMono (fun n => n * m) mul_left_strictMono
+
+instance (priority := low) IsDiscreteOrder.toIsOrderedAddMonoid {M : Type*} [PartialOrder M]
+    [IsDiscreteOrder M] [AddCommMonoid M] : IsOrderedAddMonoid M where
+  add_le_add_left _ _ hab _ := by rw [eq_of_le hab]

@@ -2,7 +2,7 @@
 Copyright (c) 2023 Bolton Bailey. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bolton Bailey
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -54,5 +54,10 @@ theorem finTwoArrowEquiv'_sum_eq {d : M × M} [AddCommMonoid M] :
     (((finTwoArrowEquiv' M).symm d).sum fun _ n ↦ n) = d.1 + d.2 := by
   apply (Finsupp.equivFunOnFinite_symm_sum _).trans
   simp
+
+lemma forall_congr_curry₀ {α : Type*} [Zero α] {p : (Fin 2 →₀ α) → Prop} {q : α → α → Prop}
+    (hpq : ∀ e : Fin 2 →₀ α, p e ↔ q (e 0) (e 1)) :
+    (∀ e, p e) ↔ ∀ u v, q u v := by
+  simp [Equiv.forall_congr_left (Finsupp.equivFunOnFinite.trans (finTwoArrowEquiv α)), hpq]
 
 end Fin2

@@ -2,13 +2,13 @@
 Copyright (c) 2026 Justus Springer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Justus Springer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.Basic
-public import Tengoku.Seed.Data.Finset.Attr
-public import Tengoku.Seed.Tactic.SetLike
+
+import Tengoku.Seed.Tactic.SetLike
 
 /-!
 # Morphism properties from object properties
@@ -16,7 +16,6 @@ public import Tengoku.Seed.Tactic.SetLike
 Given two object properties `P` and `Q`, we introduce a morphism property
 `ofObjectProperty P Q`, given by all morphisms whose source satisfies `P` and
 target satisfies `Q`.
-
 -/
 
 @[expose] public section

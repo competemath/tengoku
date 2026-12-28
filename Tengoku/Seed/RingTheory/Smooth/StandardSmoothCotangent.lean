@@ -2,15 +2,13 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Basis.Exact
-public import Tengoku.Seed.RingTheory.Extension.Cotangent.Basic
-public import Tengoku.Seed.RingTheory.Smooth.StandardSmooth
-public import Tengoku.Seed.RingTheory.Smooth.Kaehler
 public import Tengoku.Seed.RingTheory.Etale.Basic
+public import Tengoku.Seed.RingTheory.Smooth.StandardSmooth
 
 /-!
 # Cotangent complex of a submersive presentation
@@ -18,11 +16,11 @@ public import Tengoku.Seed.RingTheory.Etale.Basic
 Let `P` be a submersive presentation of `S` as an `R`-algebra and
 denote by `I` the kernel `R[X] → S`. We show
 
-- `SubmersivePresentation.free_cotangent`: `I ⧸ I ^ 2` is `S`-free on the classes of `P.relation i`.
-- `SubmersivePresentation.subsingleton_h1Cotangent`: `H¹(L_{S/R}) = 0`.
-- `SubmersivePresentation.free_kaehlerDifferential`: `Ω[S⁄R]` is `S`-free on the images of `dxᵢ`
+* `SubmersivePresentation.free_cotangent`: `I ⧸ I ^ 2` is `S`-free on the classes of `P.relation i`.
+* `SubmersivePresentation.subsingleton_h1Cotangent`: `H¹(L_{S/R}) = 0`.
+* `SubmersivePresentation.free_kaehlerDifferential`: `Ω[S⁄R]` is `S`-free on the images of `dxᵢ`
   where `i ∉ Set.range P.map`.
-- `SubmersivePresentation.rank_kaehlerDifferential`: If `S` is non-trivial, the rank of
+* `SubmersivePresentation.rank_kaehlerDifferential`: If `S` is non-trivial, the rank of
   `Ω[S⁄R]` is the dimension of `P`.
 
 We also provide the corresponding instances for standard smooth algebras as corollaries.
@@ -59,8 +57,8 @@ set_option backward.isDefEq.respectTransparency false in
 lemma cotangentComplexAux_apply [Finite σ] (P : PreSubmersivePresentation R S ι σ)
     (x : P.ker) (i : σ) :
     P.cotangentComplexAux (Cotangent.mk x) i = (aeval P.val) (pderiv (P.map i) x.val) := by
-  dsimp only [cotangentComplexAux, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply,
-    cotangentComplex_mk]
+  dsimp only [cotangentComplexAux, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
+    Function.comp_apply, cotangentComplex_mk]
   simp only [Generators.toExtension_Ring, Finsupp.lcomapDomain_apply,
     Finsupp.linearEquivFunOnFinite_apply, Finsupp.comapDomain_apply,
     Generators.cotangentSpaceBasis_repr_tmul, one_mul]
@@ -133,7 +131,7 @@ noncomputable def cotangentEquiv : P.toExtension.Cotangent ≃ₗ[S] σ → S :=
 lemma cotangentComplex_injective : Function.Injective P.toExtension.cotangentComplex := by
   have := P.cotangentComplexAux_injective
   simp only [PreSubmersivePresentation.cotangentComplexAux, LinearMap.coe_comp,
-    LinearEquiv.coe_coe] at this
+    LinearEquiv.coe_toLinearMap] at this
   exact Function.Injective.of_comp (Function.Injective.of_comp <| Function.Injective.of_comp this)
 
 /-- If `P` is a submersive presentation, `H¹` of the associated cotangent complex vanishes. -/
@@ -172,7 +170,7 @@ noncomputable def sectionCotangent : P.toExtension.CotangentSpace →ₗ[S] P.to
 lemma sectionCotangent_eq_iff (x : P.toExtension.CotangentSpace) (y : P.toExtension.Cotangent) :
     sectionCotangent P x = y ↔
       ∀ i : σ, P.cotangentSpaceBasis.repr x (P.map i) = (P.cotangentComplexAux y) i := by
-  simp only [sectionCotangent, LinearMap.coe_comp, LinearEquiv.coe_coe, Function.comp_apply]
+  simp only [sectionCotangent, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, Function.comp_apply]
   rw [← (cotangentEquiv P).injective.eq_iff, funext_iff, LinearEquiv.apply_symm_apply]
   simp
 
@@ -205,15 +203,16 @@ noncomputable def basisKaehlerOfIsCompl {κ : Type*} {f : κ → ι}
   · intro i
     apply sectionCotangent_zero_of_notMem_range _ _
     simp [← hcompl.compl_eq]
-  · simp only [sectionCotangent, LinearMap.coe_comp, Function.comp_assoc, LinearEquiv.coe_coe]
+  · simp only [sectionCotangent, LinearMap.coe_comp, Function.comp_assoc,
+      LinearEquiv.coe_toLinearMap]
     apply LinearIndependent.map' _ _ P.cotangentEquiv.symm.ker
-    convert! (Pi.basisFun S σ).linearIndependent
+    convert (Pi.basisFun S σ).linearIndependent
     classical
     ext i j
     simp only [Function.comp_apply, Basis.repr_self, Finsupp.linearEquivFunOnFinite_apply,
       Pi.basisFun_apply]
-    simp [Finsupp.single_eq_pi_single]
-  · exact hcompl.2
+    simp [Finsupp.coe_single]
+  · exact hcompl.codisjoint
 
 @[simp]
 lemma basisKaehlerOfIsCompl_apply {κ : Type*} {f : κ → ι}
@@ -281,10 +280,12 @@ variable (S) in
 The basis of `(g * X - 1) / (g * X - 1)²` given by the image of `g * X - 1`.
 
 This is def-eq to `(SubmersivePresentation.localizationAway T g).basisCotangent`, but
+
 ```
 (SubmersivePresentation.localizationAway T g).toExtension =
   (Generators.localizationAway T g).toExtension
 ```
+
 is not reducibly def-eq. Hence using the general `SubmersivePresentation.basisCotangent` leads
 to `erw` hell.
 -/
@@ -334,10 +335,6 @@ instance IsStandardSmoothOfRelativeDimension.subsingleton_kaehlerDifferential
   have : IsStandardSmooth R S := IsStandardSmoothOfRelativeDimension.isStandardSmooth 0
   exact Module.subsingleton_of_rank_zero
     (IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential 0)
-
-@[deprecated (since := "2026-05-22")]
-alias IsStandardSmoothOfRelationDimension.subsingleton_kaehlerDifferential :=
-  IsStandardSmoothOfRelativeDimension.subsingleton_kaehlerDifferential
 
 end
 

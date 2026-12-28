@@ -2,15 +2,18 @@
 Copyright (c) 2024 Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Lean.Meta.Transform
 public meta import Lean.Elab.Deriving.Util  -- shake: keep (???)
-import Tengoku.Seed.Logic.Encodable.Basic
+public meta import Lean.Meta.Transform
+
+meta import Tengoku.Seed.Tactic.Aesop.BuiltinRules
 import Tengoku.Seed.Data.Nat.Pairing
-import Tengoku.Seed.Tactic.Aesop.BuiltinRules
+import Tengoku.Seed.Logic.Encodable.Basic
+
+set_option doc.verso.module false
 
 /-!
 # `Encodable` deriving handler
@@ -355,7 +358,9 @@ def mkEncodableInstance (declNames : Array Name) : CommandElabM Bool := do
   for declName in declNames do
     if seen.contains declName then continue
     let indVal ← getConstInfoInduct declName
-    if indVal.isNested || indVal.isReflexive || indVal.numIndices != 0 then
+    if indVal.isNested || indVal.numIndices != 0 then
+      return false -- not supported yet
+    if ← liftTermElabM <| isReflexive indVal then
       return false -- not supported yet
     seen := seen.append (NameSet.ofList indVal.all)
     toVisit := toVisit.push indVal

@@ -2,15 +2,16 @@
 Copyright (c) 2020 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel, Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Geometry.Manifold.MFDeriv.Basic
-public import Tengoku.Seed.Geometry.Manifold.Notation
+
+import Tengoku.Seed.Geometry.Manifold.Notation
 
 /-!
-### Relations between vector space derivative and manifold derivative
+# Relations between vector space derivative and manifold derivative
 
 The manifold derivative `mfderiv`, when considered on the model vector space with its trivial
 manifold structure, coincides with the usual Fréchet derivative `fderiv`. In this section, we prove
@@ -18,8 +19,6 @@ this and related statements.
 -/
 
 public section
-
-noncomputable section
 
 open scoped Manifold
 
@@ -32,7 +31,6 @@ section MFDerivFDeriv
 theorem uniqueMDiffWithinAt_iff_uniqueDiffWithinAt :
     UniqueMDiffAt[s] x ↔ UniqueDiffWithinAt 𝕜 s x := by
   simp only [UniqueMDiffWithinAt, mfld_simps]
-  exact Iff.rfl
 
 alias ⟨UniqueMDiffWithinAt.uniqueDiffWithinAt, UniqueDiffWithinAt.uniqueMDiffWithinAt⟩ :=
   uniqueMDiffWithinAt_iff_uniqueDiffWithinAt
@@ -103,22 +101,6 @@ theorem mdifferentiable_iff_differentiable : MDiff f ↔ Differentiable 𝕜 f :
 alias ⟨MDifferentiable.differentiable, Differentiable.mdifferentiable⟩ :=
   mdifferentiable_iff_differentiable
 
-set_option backward.isDefEq.respectTransparency false in
-/-- For maps between vector spaces, `mfderivWithin` and `fderivWithin` coincide -/
-@[simp]
-theorem mfderivWithin_eq_fderivWithin :
-    mfderiv[s] f x = fderivWithin 𝕜 f s x := by
-  by_cases h : MDiffAt[s] f x
-  · simp only [mfderivWithin, h, ite_eq_left, mfld_simps]
-    rfl
-  · simp only [mfderivWithin, h, ite_eq_right, not_false_iff]
-    rw [mdifferentiableWithinAt_iff_differentiableWithinAt] at h
-    exact (fderivWithin_zero_of_not_differentiableWithinAt h).symm
-
-/-- For maps between vector spaces, `mfderiv` and `fderiv` coincide -/
-@[simp]
-theorem mfderiv_eq_fderiv : mfderiv% f x = fderiv 𝕜 f x := by
-  rw [← mfderivWithin_univ, ← fderivWithin_univ]
-  exact mfderivWithin_eq_fderivWithin
+-- `mfderivWithin_eq_fderivWithin` and `mfderiv_eq_fderiv` are proven in `NormedSpace.lean`
 
 end MFDerivFDeriv

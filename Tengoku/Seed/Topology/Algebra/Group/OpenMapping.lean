@@ -2,11 +2,10 @@
 Copyright (c) 2023 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Baire.Lemmas
 public import Tengoku.Seed.Topology.Algebra.Group.Pointwise
 
 /-! # Open mapping theorem for morphisms of topological groups
@@ -110,7 +109,9 @@ theorem isOpenMap_smul_of_sigmaCompact (x : X) : IsOpenMap (fun (g : G) ↦ g �
 
 /-- A surjective morphism of topological groups is open when the source group is sigma-compact and
 the target group is a Baire space (for instance a locally compact group). -/
-@[to_additive]
+@[to_additive /-- A surjective morphism of additive topological groups is open when the source group
+is sigma-compact and the target group is a Baire space (for instance a locally compact additive
+group). -/]
 theorem MonoidHom.isOpenMap_of_sigmaCompact
     {H : Type*} [Group H] [TopologicalSpace H] [BaireSpace H] [T2Space H] [ContinuousMul H]
     (f : G →* H) (hf : Function.Surjective f) (h'f : Continuous f) :

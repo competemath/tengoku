@@ -2,7 +2,7 @@
 Copyright (c) 2024 Jz Pan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jz Pan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,12 +10,10 @@ public import Tengoku.Seed.Algebra.Algebra.Subalgebra.Lattice
 public import Tengoku.Seed.Algebra.Ring.Subring.MulOpposite
 
 /-!
-
 # Subalgebras of opposite rings
 
 For every ring `A` over a commutative ring `R`, we construct an equivalence between
 subalgebras of `A / R` and that of `Aᵐᵒᵖ / R`.
-
 -/
 
 @[expose] public section
@@ -54,7 +52,7 @@ theorem unop_op (S : Subalgebra R A) : S.op.unop = S := rfl
 @[simp]
 theorem op_unop (S : Subalgebra R Aᵐᵒᵖ) : S.unop.op = S := rfl
 
-/-! ### Lattice results -/
+/-! ## Lattice results -/
 
 theorem op_le_iff {S₁ : Subalgebra R A} {S₂ : Subalgebra R Aᵐᵒᵖ} : S₁.op ≤ S₂ ↔ S₁ ≤ S₂.unop :=
   MulOpposite.op_surjective.forall
@@ -150,13 +148,13 @@ def linearEquivOp (S : Subalgebra R A) : S ≃ₗ[R] S.op where
 @[simps!]
 def algEquivOpMop (S : Subalgebra R A) : S ≃ₐ[R] (S.op)ᵐᵒᵖ where
   __ := S.toSubsemiring.ringEquivOpMop
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 /-- Bijection between `MulOpposite` of a subalgebra `S` and its opposite. -/
 @[simps!]
 def mopAlgEquivOp (S : Subalgebra R A) : Sᵐᵒᵖ ≃ₐ[R] S.op where
   __ := S.toSubsemiring.mopRingEquivOp
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 end Semiring
 

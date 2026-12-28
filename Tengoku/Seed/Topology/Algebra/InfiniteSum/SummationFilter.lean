@@ -2,15 +2,14 @@
 Copyright (c) 2025 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finset.Preimage
-public import Tengoku.Seed.Order.Filter.AtTopBot.CountablyGenerated
 public import Tengoku.Seed.Order.Interval.Finset.Nat
 public import Tengoku.Seed.Order.LiminfLimsup
 
+import Tengoku.Seed.Order.Filter.AtTopBot.CountablyGenerated
 
 /-!
 # Summation filters
@@ -107,20 +106,24 @@ export HasSupport (eventually_le_support)
 
 instance (L : SummationFilter β) [L.LeAtTop] : HasSupport L := ⟨by simp⟩
 
-lemma eventually_mem_or_not_mem (L : SummationFilter β) [HasSupport L] (b : β) :
+lemma eventually_mem_or_notMem (L : SummationFilter β) [HasSupport L] (b : β) :
     (∀ᶠ s in L.filter, b ∈ s) ∨ (∀ᶠ s in L.filter, b ∉ s) := by
   rw [or_iff_not_imp_left]
   intro hb
   filter_upwards [L.eventually_le_support] with a ha using notMem_subset ha hb
 
+@[deprecated (since := "2026-09-28")] alias eventually_mem_or_not_mem := eventually_mem_or_notMem
+
 end has_support
 
 section map_comap
 
-/-- Pushforward of a summation filter along an embedding.
+/--
+Pushforward of a summation filter along an embedding.
 
 (We define this only for embeddings, rather than arbitrary maps, since this is the only case needed
-for the intended applications, and this avoids requiring a `DecidableEq` instance on `γ`.) -/
+for the intended applications, and this avoids requiring a `DecidableEq` instance on `γ`.)
+-/
 @[simps] def map (L : SummationFilter β) (f : β ↪ γ) : SummationFilter γ where
   filter := L.filter.map (Finset.map f)
 
@@ -164,7 +167,7 @@ section examples
 -/
 variable (β)
 
-/-- **Unconditional summation**: a function on `β` is said to be *unconditionally summable* if its
+/-- **Unconditional summation**: a function on `β` is said to be _unconditionally summable_ if its
 partial sums over finite subsets converge with respect to the `atTop` filter. -/
 @[simps] def unconditional : SummationFilter β where
   filter := atTop
@@ -198,7 +201,7 @@ lemma eq_unconditional_of_finite {β} [Finite β]
     rw [(isTop_iff_eq_top.mpr rfl).atTop_eq (a := Finset.univ), ← Finset.top_eq_univ,
       Ici_top, principal_singleton]
   have hL := L.le_atTop
-  have hL' : ∅ ∉ L.filter := empty_mem_iff_bot.not.mpr <| NeBot.ne_bot.ne'
+  have hL' : ∅ ∉ L.filter := empty_mem_iff_bot.not.mpr NeBot.ne_bot.ne'
   cases L with | mk F =>
   simp only [unconditional, hAtTop] at *
   congr 1
@@ -251,7 +254,7 @@ lemma conditional_filter_eq_map_range : (conditional ℕ).filter = atTop.map Fin
       simp only [tendsto_atTop', mem_map, mem_atTop_sets, mem_preimage] <;>
       rintro s ⟨a, ha⟩
   · exact ⟨a + 1, fun b hb ↦ ha (b + 1) (by lia)⟩
-  · exact ⟨a + 1, fun b hb ↦ by convert! ha (b - 1) (by lia); lia⟩
+  · exact ⟨a + 1, fun b hb ↦ by convert ha (b - 1) (by lia); lia⟩
 
 end conditionalTop
 

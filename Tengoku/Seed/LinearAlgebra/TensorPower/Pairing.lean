@@ -2,11 +2,10 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Dual.Defs
 public import Tengoku.Seed.LinearAlgebra.TensorPower.Basic
 
 /-!
@@ -14,7 +13,6 @@ public import Tengoku.Seed.LinearAlgebra.TensorPower.Basic
 
 We construct the pairing
 `TensorPower.pairingDual : ⨂[R]^n (Module.Dual R M) →ₗ[R] (Module.Dual R (⨂[R]^n M))`.
-
 -/
 
 @[expose] public section
@@ -26,12 +24,10 @@ namespace TensorPower
 variable (R : Type*) (M : Type*) [CommSemiring R] [AddCommMonoid M] [Module R M]
   (n : ℕ)
 
-
 /-- The canonical multilinear map from `n` copies of the dual of the module `M`
 to the dual of `⨂[R]^n M`. -/
 noncomputable def multilinearMapToDual :
-    MultilinearMap R (fun (_ : Fin n) ↦ Module.Dual R M)
-      (Module.Dual R (⨂[R]^n M)) :=
+    (Fin n → Module.Dual R M) →ₘₗ[R] Module.Dual R (⨂[R]^n M) :=
   have : ∀ (_ : DecidableEq (Fin n)) (f : Fin n → Module.Dual R M)
       (φ : Module.Dual R M) (i j : Fin n) (v : Fin n → M),
       (Function.update f i φ) j (v j) =

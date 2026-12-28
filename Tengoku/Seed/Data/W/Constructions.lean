@@ -2,7 +2,7 @@
 Copyright (c) 2015 Joseph Hua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Hua
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,12 +18,12 @@ inductively with constructors from `α` and arities of each constructor `a : α`
 This file contains `Nat` and `List` as examples of W types.
 
 ## Main results
+
 * `WType.equivNat`: the construction of the naturals as a W-type is equivalent to `Nat`
 * `WType.equivList`: the construction of lists on a type `γ` as a W-type is equivalent to `List γ`
 -/
 
 @[expose] public section
-
 
 universe u v
 

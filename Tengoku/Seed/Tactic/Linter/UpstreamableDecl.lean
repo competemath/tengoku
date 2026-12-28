@@ -2,17 +2,22 @@
 Copyright (c) 2024 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa, Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Meta.ImportGraph.Widget.GoToModule
 public import Tengoku.Seed.Init
-public import Tengoku.Seed.Meta.ImportGraph.Tools.FindHome
 
 /-! # The `upstreamableDecl` linter
 
 The `upstreamableDecl` linter detects declarations that could be moved to a file higher up in the
 import hierarchy. This is intended to assist with splitting files.
+
+## TODO
+
+This functionality does not behave well with the module system, and should be upgraded to use new
+`#find_home` internals (and/or upstreamed to `ImportGraph`).
 -/
 
 meta section
@@ -26,7 +31,8 @@ public def Lean.Name.isLocal (env : Environment) (decl : Name) : Bool :=
 
 open Mathlib.Command.MinImports
 
-/-- Does the declaration with this name depend on definitions in the current file?
+/--
+Does the declaration with this name depend on definitions in the current file?
 
 Here, "definition" means everything that is not a theorem, and so includes `def`,
 `structure`, `inductive`, etc.
@@ -40,7 +46,7 @@ def Lean.Environment.localDefinitionDependencies (env : Environment) (stx id : S
   let immediateDeps : NameSet := immediateDeps.foldl (init := ∅) fun s n =>
     if (env.find? n).isSome then s.insert n else s
 
-  let deps ← liftCoreM <| immediateDeps.transitivelyUsedConstants
+  let deps ← liftCoreM immediateDeps.transitivelyUsedConstants
   let constInfos := deps.toList.filterMap env.find?
   -- We allow depending on theorems and constructors.
   -- We explicitly allow constructors since `inductive` declarations are reported to depend on their
@@ -114,14 +120,9 @@ def upstreamableDeclLinter : Linter where run := withSetOptionIn fun stx ↦ do
       match minImports.size, minImports.min? with
       | 1, some upstream => do
         if !(← env.localDefinitionDependencies stx id) then
-          let p : GoToModuleLinkProps := { modName := upstream }
-          let widget : MessageData := .ofWidget
-            (← liftCoreM <| Widget.WidgetInstance.ofHash
-              GoToModuleLink.javascriptHash <|
-              Server.RpcEncodable.rpcEncode p)
-            (toString upstream)
+          let modWidget ← liftCoreM <| ImportGraph.Widget.goToModule upstream
           Linter.logLint linter.upstreamableDecl id
-            m!"Consider moving this declaration to the module {widget}."
+            m!"Consider moving this declaration to the module {modWidget}."
       | _, _ => pure ()
 
 initialize addLinter upstreamableDeclLinter

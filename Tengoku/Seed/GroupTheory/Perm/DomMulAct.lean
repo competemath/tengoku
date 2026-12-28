@@ -2,7 +2,7 @@
 Copyright (c) 2023 Junyan Xu, Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu, Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -138,11 +138,11 @@ theorem stabilizer_card' :
       intro a
       rw [refl_apply, ← Subtype.coe_inj]
       simp only [φ, Set.val_codRestrict_apply]
-  · intro g
-    simp only [funext_iff]
-    apply forall_congr'
-    intro a
-    simp only [Function.comp_apply, φ, ← Subtype.coe_inj, Set.val_codRestrict_apply]
+  intro g
+  simp only [funext_iff]
+  apply forall_congr'
+  intro a
+  simp only [Function.comp_apply, φ, ← Subtype.coe_inj, Set.val_codRestrict_apply]
 
 end Fintype
 

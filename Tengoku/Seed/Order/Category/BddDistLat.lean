@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,7 +19,6 @@ being a lattice is understood to entail having a bottom and a top element.
 -/
 
 @[expose] public section
-
 
 universe u
 
@@ -46,28 +45,29 @@ attribute [instance] BddDistLat.isBoundedOrder
 abbrev of (α : Type*) [DistribLattice α] [BoundedOrder α] : BddDistLat where
   carrier := α
 
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `BddDistLat.of X` as `↧X`. -/
+@[app_delab BddDistLat.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
+
 theorem coe_of (α : Type*) [DistribLattice α] [BoundedOrder α] : ↥(of α) = α :=
   rfl
 
 /-- The type of morphisms in `BddDistLat R`. -/
 @[ext]
 structure Hom (X Y : BddDistLat.{u}) where
-  private mk ::
+  _mkInternal ::
   /-- The underlying `BoundedLatticeHom`. -/
   hom' : BoundedLatticeHom X Y
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 instance : Category BddDistLat.{u} where
   Hom X Y := Hom X Y
   id X := ⟨BoundedLatticeHom.id X⟩
   comp f g := ⟨g.hom'.comp f.hom'⟩
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 instance : ConcreteCategory BddDistLat (BoundedLatticeHom · ·) where
   hom := Hom.hom'
-  ofHom := Hom.mk
+  ofHom := Hom._mkInternal
 
 /-- Turn a morphism in `BddDistLat` back into a `BoundedLatticeHom`. -/
 abbrev Hom.hom {X Y : BddDistLat.{u}} (f : Hom X Y) :=
@@ -90,13 +90,10 @@ initialize_simps_projections Hom (hom' → hom)
 The results below duplicate the `ConcreteCategory` simp lemmas, but we can keep them for `dsimp`.
 -/
 
-@[simp]
 lemma coe_id {X : BddDistLat} : (𝟙 X : X → X) = id := rfl
 
-@[simp]
 lemma coe_comp {X Y Z : BddDistLat} {f : X ⟶ Y} {g : Y ⟶ Z} : (f ≫ g : X → Z) = g ∘ f := rfl
 
-@[simp]
 lemma forget_map {X Y : BddDistLat} (f : X ⟶ Y) :
     (forget BddDistLat).map f = (f : _ → _) := rfl
 
@@ -160,18 +157,18 @@ instance : Inhabited BddDistLat :=
 
 /-- Turn a `BddDistLat` into a `BddLat` by forgetting it is distributive. -/
 def toBddLat (X : BddDistLat) : BddLat :=
-  .of X
+  ↧X
 
 @[simp]
 theorem coe_toBddLat (X : BddDistLat) : ↥X.toBddLat = ↥X :=
   rfl
 
 instance hasForgetToDistLat : HasForget₂ BddDistLat DistLat where
-  forget₂.obj X := .of X
+  forget₂.obj X := ↧X
   forget₂.map f := DistLat.ofHom f.hom.toLatticeHom
 
 instance hasForgetToBddLat : HasForget₂ BddDistLat BddLat where
-  forget₂.obj X := .of X
+  forget₂.obj X := ↧X
   forget₂.map f := BddLat.ofHom f.hom
 
 theorem forget_bddLat_lat_eq_forget_distLat_lat :
@@ -183,8 +180,8 @@ theorem forget_bddLat_lat_eq_forget_distLat_lat :
 between them. -/
 @[simps]
 def Iso.mk {α β : BddDistLat.{u}} (e : α ≃o β) : α ≅ β where
-  hom := BddDistLat.ofHom e
-  inv := BddDistLat.ofHom e.symm
+  hom := BddDistLat.ofHom e.toBoundedLatticeHom
+  inv := BddDistLat.ofHom e.symm.toBoundedLatticeHom
 
 /-- `OrderDual` as a functor. -/
 @[simps map]

@@ -2,7 +2,7 @@
 Copyright (c) 2015 Nathaniel Thomas. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nathaniel Thomas, Jeremy Avigad, Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -39,7 +39,8 @@ variable [Semiring R] [AddCommMonoid M] [Module R M] (r s : R) (x : M)
 
 variable (R)
 
-/-- Push forward the action of `R` on `M` along a compatible surjective map `f : R →+* S`.
+/--
+Push forward the action of `R` on `M` along a compatible surjective map `f : R →+* S`.
 
 See also `Function.Surjective.mulActionLeft` and `Function.Surjective.distribMulActionLeft`.
 -/
@@ -54,7 +55,7 @@ variable {R} (M)
 
 /-- Compose a `Module` with a `RingHom`, with action `f s • m`.
 
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev Module.compHom [Semiring S] (f : S →+* R) : Module S M :=
   { MulActionWithZero.compHom M f.toMonoidWithZeroHom, DistribMulAction.compHom M (f : S →* R) with
     -- Porting note: the `show f (r + s) • x = f r • x + f s • x` wasn't needed in mathlib3.
@@ -67,7 +68,7 @@ abbrev Module.compHom [Semiring S] (f : S →+* R) : Module S M :=
 end AddCommMonoid
 
 /-- A ring homomorphism `f : R →+* M` defines a module structure by `r • x = f r * x`.
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev RingHom.toModule [Semiring R] [Semiring S] (f : R →+* S) : Module R S :=
   Module.compHom S f
 
@@ -76,12 +77,14 @@ lemma RingHom.toModule_smul [Semiring R] [Semiring S] (f : R →+* S) (x : R) (y
     x • y = f x * y :=
   rfl
 
-/-- If the module action of `R` on `S` is compatible with multiplication on `S`, then
+/--
+If the module action of `R` on `S` is compatible with multiplication on `S`, then
 `fun x ↦ x • 1` is a ring homomorphism from `R` to `S`.
 
 This is the `RingHom` version of `MonoidHom.smulOneHom`.
 
-When `R` is commutative, usually `algebraMap` should be preferred. -/
+When `R` is commutative, usually `algebraMap` should be preferred.
+-/
 @[simps!] def RingHom.smulOneHom
     [Semiring R] [NonAssocSemiring S] [Module R S] [IsScalarTower R S S] : R →+* S where
   __ := MonoidHom.smulOneHom

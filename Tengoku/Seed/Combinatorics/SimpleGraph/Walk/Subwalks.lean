@@ -2,13 +2,11 @@
 Copyright (c) 2025 Rida Hamadani. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rida Hamadani
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Walk.Maps
-public import Tengoku.Seed.Combinatorics.SimpleGraph.Walk.Operations
-public import Tengoku.Seed.Combinatorics.SimpleGraph.Maps
 
 /-!
 # Subwalks
@@ -21,6 +19,7 @@ We define a relation on walks stating that one walk is the subwalk of another.
   subwalk of the second walk.
 
 ## Tags
+
 walks, subwalks
 -/
 
@@ -164,7 +163,7 @@ theorem isSubwalk_toWalk_iff_mem_edges {p : G.Walk u v} (h : G.Adj u' v') :
   have ⟨d, hd, h⟩ := h
   rw [Dart.edge, Sym2.eq, Sym2.rel_iff'] at h
   refine h.imp (fun h ↦ ?_) (fun h ↦ ?_)
-    <;> convert! hd using 2
+    <;> convert hd using 2
     <;> exact h.symm
 
 theorem infix_support_iff_mem_edges {p : G.Walk u v} :
@@ -211,6 +210,16 @@ protected lemma IsSubwalk.copy {u v u' v' x y x' y'} {p : G.Walk x y} {q : G.Wal
     (h : p.IsSubwalk q) (hx : x = x') (hy : y = y') (hu : u = u') (hv : v = v') :
     (p.copy hx hy).IsSubwalk (q.copy hu hv) := by
   simp [isSubwalk_iff_support_isInfix, isSubwalk_iff_support_isInfix.mp h]
+
+protected lemma IsSubwalk.reverse {p : G.Walk u v} {q : G.Walk u' v'} (h : p.IsSubwalk q) :
+    p.reverse.IsSubwalk q.reverse := by
+  obtain ⟨ru, rv, rfl⟩ := h
+  exact ⟨rv.reverse, ru.reverse, by simp [append_assoc]⟩
+
+@[simp]
+lemma isSubwalk_reverse_iff {p : G.Walk u v} {q : G.Walk u' v'} :
+    p.reverse.IsSubwalk q.reverse ↔ p.IsSubwalk q :=
+  ⟨(by simpa using ·.reverse), .reverse⟩
 
 protected lemma IsSubwalk.dropLast {u v u' v'} {p : G.Walk u v} {q : G.Walk u' v'}
     (hpq : p.IsSubwalk q) : p.dropLast.IsSubwalk q :=

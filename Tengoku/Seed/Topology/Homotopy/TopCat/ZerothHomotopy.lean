@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,43 +16,40 @@ public import Tengoku.Seed.Topology.Homotopy.TopCat.Path
 In this file, given `X : TopCat`, we define a bijection
 `TopCat.zerothHomotopyEquiv` between `ZerothHomotopy X` and
 `(TopCat.toSSet.obj X).π₀`.
-
 -/
 
 @[expose] public section
 
 universe u
 
-open Simplicial
+open Convexity
+open scoped Simplicial
 
 namespace TopCat
 
 variable {X : TopCat.{u}}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Given `X : TopCat`, this is the bijection between `1`-simplices of the
 singular simplicial set of `X` and the type of morphisms `I ⟶ X`. -/
 noncomputable def toSSetObj₁Equiv :
     toSSet.obj X _⦋1⦌ ≃ (I ⟶ X) :=
   (toSSetObjEquiv _ _).trans
-    { toFun f := ofHom (f.comp (toContinuousMap TopCat.stdSimplexHomeomorphI.symm))
-      invFun f := f.hom.comp TopCat.stdSimplexHomeomorphI
+    { toFun f := ofHom (f.comp TopCat.stdSimplexHomeomorphI.symm.toContinuousMap)
+      invFun f := f.hom.comp TopCat.stdSimplexHomeomorphI.toContinuousMap
       left_inv _ := by simp
       right_inv _ := by simp }
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma toSSetObj₁Equiv_apply_zero (s : toSSet.obj X _⦋1⦌) :
     X.toSSetObj₁Equiv s 0 = toSSetObj₀Equiv ((toSSet.obj X).δ 1 s) := by
   simp [toSSetObj₀Equiv, toSSetObj₁Equiv, -ContinuousMap.coe_mk,
-    Subsingleton.elim (default : stdSimplex ℝ (Fin 1)) (stdSimplex.vertex 0)]
+    Subsingleton.elim (default : StdSimplex ℝ (Fin 1)) (.single 0)]
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma toSSetObj₁Equiv_apply_one (s : toSSet.obj X _⦋1⦌) :
     X.toSSetObj₁Equiv s 1 = toSSetObj₀Equiv ((toSSet.obj X).δ 0 s) := by
   simp [toSSetObj₀Equiv, toSSetObj₁Equiv, -ContinuousMap.coe_mk,
-    Subsingleton.elim (default : stdSimplex ℝ (Fin 1)) (stdSimplex.vertex 0)]
+    Subsingleton.elim (default : StdSimplex ℝ (Fin 1)) (.single 0)]
 
 @[simp]
 lemma δ_one_toSSetObj₁Equiv.symm (f : I ⟶ X) :

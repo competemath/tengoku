@@ -2,7 +2,7 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,7 +13,7 @@ public import Tengoku.Seed.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 This file contains results about Legendre symbols.
 
-We define the Legendre symbol $\Bigl(\frac{a}{p}\Bigr)$ as `legendreSym p a`.
+We define the Legendre symbol $`\Bigl(\frac{a}{p}\Bigr)` as `legendreSym p a`.
 Note the order of arguments! The advantage of this form is that then `legendreSym p`
 is a multiplicative map.
 
@@ -38,7 +38,6 @@ quadratic residue, quadratic nonresidue, Legendre symbol
 
 @[expose] public section
 
-
 open Nat
 
 section Euler
@@ -59,7 +58,7 @@ theorem euler_criterion_units (x : (ZMod p)ˣ) : (∃ y : (ZMod p)ˣ, y ^ 2 = x)
     rw [hs]
     rwa [card p] at h₀
 
-/-- Euler's Criterion: a nonzero `a : ZMod p` is a square if and only if `x ^ (p / 2) = 1`. -/
+/-- Euler's Criterion: a nonzero `a : ZMod p` is a square if and only if `a ^ (p / 2) = 1`. -/
 theorem euler_criterion {a : ZMod p} (ha : a ≠ 0) : IsSquare (a : ZMod p) ↔ a ^ (p / 2) = 1 := by
   apply (iff_congr _ (by simp [Units.ext_iff])).mp (euler_criterion_units p (Units.mk0 a ha))
   simp only [Units.ext_iff, sq, Units.val_mk0, Units.val_mul]
@@ -91,7 +90,6 @@ section Legendre
 /-!
 ### Definition of the Legendre symbol and basic properties
 -/
-
 
 open ZMod
 
@@ -209,7 +207,6 @@ section QuadraticForm
 ### Applications to binary quadratic forms
 -/
 
-
 namespace legendreSym
 
 /-- The Legendre symbol `legendreSym p a = 1` if there is a solution in `ℤ/pℤ`
@@ -265,7 +262,6 @@ section Values
 
 See `jacobiSym.at_neg_one` for the corresponding statement for the Jacobi symbol.
 -/
-
 
 variable {p : ℕ} [Fact p.Prime]
 

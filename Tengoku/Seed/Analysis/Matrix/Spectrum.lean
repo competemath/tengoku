@@ -2,16 +2,16 @@
 Copyright (c) 2022 Alexander Bentkamp. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alexander Bentkamp
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Star.UnitaryStarAlgAut
 public import Tengoku.Seed.Analysis.InnerProductSpace.Spectrum
 public import Tengoku.Seed.Analysis.Matrix.Hermitian
 public import Tengoku.Seed.LinearAlgebra.Eigenspace.Matrix
-public import Tengoku.Seed.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Tengoku.Seed.LinearAlgebra.Matrix.Rank
+
+import Tengoku.Seed.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-! # Spectral theory of Hermitian matrices
 
@@ -43,10 +43,11 @@ theorem spectrum_toLpLin [DecidableEq n] (p : ENNReal) :
   AlgEquiv.spectrum_eq (Matrix.toLinAlgEquiv (PiLp.basisFun p 𝕜 n)) _
 
 /-- The spectral radii of a matrix and its transpose are equal. See `Matrix.spectrum_transpose`. -/
-@[simp] theorem spectralRadius_transpose {K : Type*} [NormedField K] [DecidableEq n]
+@[simp] theorem spectralRadius_transpose {K : Type*} [NormedField K]
     (A : Matrix n n K) :
     spectralRadius K Aᵀ = spectralRadius K A := by
-  simp [spectralRadius]
+  classical
+  simp [spectralRadius_eq_of_unital]
 
 namespace IsHermitian
 

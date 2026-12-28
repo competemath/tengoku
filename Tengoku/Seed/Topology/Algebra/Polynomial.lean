@@ -2,17 +2,15 @@
 Copyright (c) 2018 Robert Y. Lewis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Y. Lewis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.AlgebraMap
-public import Tengoku.Seed.Algebra.Polynomial.Inductions
-public import Tengoku.Seed.Algebra.Polynomial.Splits
 public import Tengoku.Seed.Analysis.Normed.Field.Basic
 public import Tengoku.Seed.Analysis.Normed.Ring.Lemmas
 public import Tengoku.Seed.RingTheory.Polynomial.Vieta
-public import Tengoku.Seed.Topology.Maps.Proper.CompactlyGenerated
+
+import Tengoku.Seed.Topology.Maps.Proper.CompactlyGenerated
 
 /-!
 # Polynomials and limits
@@ -38,7 +36,6 @@ Polynomial, continuity
 -/
 
 public section
-
 
 open IsAbsoluteValue Filter
 
@@ -173,7 +170,7 @@ theorem eq_one_of_roots_le {p : F[X]} {f : F →+* K} {B : ℝ} (hB : B < 0) (h1
   h1.natDegree_eq_zero.mp (by
     contrapose! hB
     rw [← h1.natDegree_map f, Splits.natDegree_eq_card_roots h2] at hB
-    obtain ⟨z, hz⟩ := card_pos_iff_exists_mem.mp (zero_lt_iff.mpr hB)
+    obtain ⟨z, hz⟩ := card_pos_iff_exists_mem.mp hB.pos
     exact le_trans (norm_nonneg _) (h3 z hz))
 
 theorem coeff_le_of_roots_le {p : F[X]} {f : F →+* K} {B : ℝ} (i : ℕ) (h1 : p.Monic)
@@ -197,7 +194,7 @@ theorem coeff_le_of_roots_le {p : F[X]} {f : F →+* K} {B : ℝ} (i : ℕ) (h1 
   obtain ⟨_, ⟨s, hs, rfl⟩, rfl⟩ := hr
   rw [mem_powersetCard] at hs
   lift B to ℝ≥0 using hB
-  rw [← coe_nnnorm, ← NNReal.coe_pow, NNReal.coe_le_coe, ← nnnormHom_apply, ← MonoidHom.coe_coe,
+  rw [← coe_nnNorm, ← NNReal.coe_pow, NNReal.coe_le_coe, ← nnNormHom_apply, ← MonoidHom.coe_ofClass,
     MonoidHom.map_multiset_prod]
   refine (prod_le_pow_card _ B fun x hx => ?_).trans_eq (by rw [card_map, hs.2])
   obtain ⟨z, hz, rfl⟩ := Multiset.mem_map.1 hx
@@ -220,7 +217,7 @@ theorem coeff_bdd_of_roots_le {B : ℝ} {d : ℕ} (f : F →+* K) {p : F[X]} (h1
         gcongr; exact (i.choose_mono h3).trans (i.choose_le_middle d)
   · rw [eq_one_of_roots_le hB h1 h2 h4, Polynomial.map_one, coeff_one]
     refine le_trans ?_ (one_le_mul_of_one_le_of_one_le (one_le_pow₀ (le_max_right B 1)) ?_)
-    · split_ifs <;> norm_num
+    · split_ifs <;> simp
     · exact mod_cast Nat.succ_le_iff.mpr (Nat.choose_pos (d.div_le_self 2))
 
 end Roots

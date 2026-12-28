@@ -2,13 +2,12 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.Congruence.Defs
 public import Tengoku.Seed.LinearAlgebra.Basis.Cardinality
-public import Tengoku.Seed.LinearAlgebra.DFinsupp
 public import Tengoku.Seed.LinearAlgebra.Isomorphisms
 public import Tengoku.Seed.LinearAlgebra.StdBasis
 public import Tengoku.Seed.RingTheory.Finiteness.Basic
@@ -17,7 +16,6 @@ public import Tengoku.Seed.RingTheory.Finiteness.Basic
 # Finite modules and types with finitely many elements
 
 This file relates `Module.Finite` and `_root_.Finite`.
-
 -/
 
 @[expose] public section
@@ -35,7 +33,8 @@ theorem Submodule.fg_iff_exists_fin_linearMap {N : Submodule R M} :
   simp [Basis.constr_range]
 
 theorem AddSubmonoid.fg_iff_exists_fin_addMonoidHom {M : Type*} [AddCommMonoid M]
-    {S : AddSubmonoid M} : S.FG ↔ ∃ (n : ℕ) (f : (Fin n → ℕ) →+ M), AddMonoidHom.mrange f = S := by
+    {S : AddSubmonoid M} :
+    IsAddFG S ↔ ∃ (n : ℕ) (f : (Fin n → ℕ) →+ M), AddMonoidHom.mrange f = S := by
   rw [← S.toNatSubmodule_toAddSubmonoid, ← Submodule.fg_iff_addSubmonoid_fg,
     Submodule.fg_iff_exists_fin_linearMap]
   exact exists_congr fun n => ⟨fun ⟨f, hf⟩ => ⟨f, hf ▸ LinearMap.range_toAddSubmonoid _⟩,
@@ -43,7 +42,8 @@ theorem AddSubmonoid.fg_iff_exists_fin_addMonoidHom {M : Type*} [AddCommMonoid M
       hf ▸ LinearMap.range_toAddSubmonoid _⟩⟩
 
 theorem AddSubgroup.fg_iff_exists_fin_addMonoidHom {M : Type*} [AddCommGroup M]
-    {H : AddSubgroup M} : H.FG ↔ ∃ (n : ℕ) (f : (Fin n → ℤ) →+ M), AddMonoidHom.range f = H := by
+    {H : AddSubgroup M} :
+    IsAddFG H ↔ ∃ (n : ℕ) (f : (Fin n → ℤ) →+ M), AddMonoidHom.range f = H := by
   rw [← H.toIntSubmodule_toAddSubgroup, ← Submodule.fg_iff_addSubgroup_fg,
     Submodule.fg_iff_exists_fin_linearMap]
   refine exists_congr fun n => ⟨fun ⟨f, hf⟩ => ⟨f, hf ▸ LinearMap.range_toAddSubgroup _⟩,

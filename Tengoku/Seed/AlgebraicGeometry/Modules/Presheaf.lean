@@ -2,13 +2,11 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf
 public import Tengoku.Seed.AlgebraicGeometry.Scheme
-public import Tengoku.Seed.CategoryTheory.Sites.Whiskering
 
 /-!
 # The category of presheaves of modules over a scheme
@@ -18,7 +16,6 @@ of modules over `X`. As categories of presheaves of modules are
 defined for presheaves of rings (and not presheaves of commutative rings),
 we also introduce a definition `X.ringCatSheaf` for the underlying sheaf
 of rings of `X`.
-
 -/
 
 @[expose] public section

@@ -2,12 +2,11 @@
 Copyright (c) 2020 Frédéric Dupuis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Frédéric Dupuis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Normed.Module.FiniteDimension
-public import Tengoku.Seed.Analysis.RCLike.Basic
 public import Tengoku.Seed.Topology.Instances.RealVectorSpace
 
 /-! # Further lemmas about `RCLike` -/
@@ -67,10 +66,12 @@ instance rclike_to_real : FiniteDimensional ℝ K := ⟨{1, I}, by simp [span_on
 variable (K E)
 variable [NormedAddCommGroup E] [NormedSpace K E]
 
-/-- A finite-dimensional vector space over an `RCLike` is a proper metric space.
+/--
+A finite-dimensional vector space over an `RCLike` is a proper metric space.
 
 This is not an instance because it would cause a search for `FiniteDimensional ?x E` before
-`RCLike ?x`. -/
+`RCLike ?x`.
+-/
 theorem proper_rclike [FiniteDimensional K E] : ProperSpace E := by
   -- Using `have` not `let` since it is only existence of `NormedSpace` structure that we need.
   have : NormedSpace ℝ E := .restrictScalars ℝ K E

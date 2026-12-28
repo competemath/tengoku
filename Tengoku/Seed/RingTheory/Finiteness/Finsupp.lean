@@ -2,7 +2,7 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,13 +10,10 @@ public import Tengoku.Seed.Algebra.Exact.Basic
 public import Tengoku.Seed.Algebra.FreeAbelianGroup.Finsupp
 public import Tengoku.Seed.Algebra.MonoidAlgebra.Module
 public import Tengoku.Seed.LinearAlgebra.BilinearMap
-public import Tengoku.Seed.LinearAlgebra.Finsupp.LinearCombination
-public import Tengoku.Seed.LinearAlgebra.Quotient.Basic
 public import Tengoku.Seed.RingTheory.Finiteness.Basic
 
 /-!
 # Finiteness of (sub)modules and finitely supported functions
-
 -/
 
 public section
@@ -42,20 +39,21 @@ variable (R M N ι)
 
 theorem finsuppLinearMap_injective :
     Function.Injective (finsuppLinearMap S : (ι →₀ M →ₗ[R] N) → M →ₗ[R] ι →₀ N) :=
-  fun _ _ eq ↦ by ext i m; exact congr($eq m i)
+  fun _ _ eq ↦ by ext i m; congrm $eq m i
 
 theorem finsuppLinearMap_bijective_of_moduleFinite [Module.Finite R M] :
     Function.Bijective (finsuppLinearMap S : (ι →₀ M →ₗ[R] N) → M →ₗ[R] ι →₀ N) := by
   have ⟨s, span_s⟩ := Module.finite_def.mp ‹Module.Finite R M›
   classical refine ⟨finsuppLinearMap_injective ..,
-    fun x ↦ ⟨.onFinset (s.sup fun m ↦ (x m).support) (lapply · ∘ₗ x) fun i h ↦ ?_, ?_⟩⟩
-  · contrapose! h; exact LinearMap.ext_on span_s (by simpa using! h)
+    fun x ↦ ⟨.onFinset (s.sup fun m ↦ (x m).support)
+      (FunLike.evalLinearMap R (ι →₀ N) · ∘ₗ x) fun i h ↦ ?_, ?_⟩⟩
+  · contrapose h; exact LinearMap.ext_on span_s (by simpa using! h)
   · ext; rfl
 
 theorem finsuppLinearMap_bijective_of_finite [Finite ι] :
     Function.Bijective (finsuppLinearMap S : (ι →₀ M →ₗ[R] N) → M →ₗ[R] ι →₀ N) where
   left := finsuppLinearMap_injective ..
-  right x := ⟨equivFunOnFinite.symm fun i ↦ lapply i ∘ₗ x, by ext; simp⟩
+  right x := ⟨equivFunOnFinite.symm fun i ↦ FunLike.evalLinearMap R (ι →₀ N) i ∘ₗ x, by ext; simp⟩
 
 end LinearMap
 
@@ -194,13 +192,13 @@ instance moduleFinite : Module.Finite R S[M] := .equiv <| .symm <| coeffLinearEq
 
 end MonoidAlgebra
 
-namespace FreeAbelianGroup
+namespace FreeAddCommGroup
 variable {σ : Type*} [Finite σ]
 
-instance : Module.Finite ℤ (FreeAbelianGroup σ) :=
-  .of_surjective _ (FreeAbelianGroup.equivFinsupp σ).toIntLinearEquiv.symm.surjective
+instance : Module.Finite ℤ (FreeAddCommGroup σ) :=
+  .of_surjective _ (FreeAddCommGroup.equivFinsupp σ).toIntLinearEquiv.symm.surjective
 
-instance : AddMonoid.FG (FreeAbelianGroup σ) := by
-  rw [← AddGroup.fg_iff_addMonoid_fg, ← Module.Finite.iff_addGroup_fg]; infer_instance
+instance : IsAddFG (FreeAddCommGroup σ) := by
+  rw [← Module.Finite.iff_addGroup_fg]; infer_instance
 
-end FreeAbelianGroup
+end FreeAddCommGroup

@@ -2,20 +2,21 @@
 Copyright (c) 2026 William Coram. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: William Coram
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Finite
 public import Tengoku.Seed.Algebra.Order.Antidiag.Prod
 public import Tengoku.Seed.Order.Filter.Cofinite
+
+import Tengoku.Seed.Algebra.Group.Pointwise.Set.Finite
 
 /-!
 # Antidiagonal tendsto
 
 `tendsto_sup'_antidiagonal_cofinite`: If a function `f : M × M → R` on a Finset `M`, that has the
-  antidiagonal propertry,  tends to to a filter `F` under the cofinite filter then so does the
-  function assigning to `x : M` its supremum of its antidiagonal.
+  antidiagonal property, tends to a filter `F` under the cofinite filter then so does the function
+  assigning to `x : M` its supremum of its antidiagonal.
 -/
 
 public section
@@ -24,7 +25,7 @@ namespace Finset.HasAntidiagonal
 
 open Filter
 
-variable {M R : Type*} [AddMonoid M] [HasAntidiagonal M] {f : M × M → R} [LinearOrder R]
+variable {M R : Type*} [AddZeroClass M] [HasAntidiagonal M] {f : M × M → R} [LinearOrder R]
   {F : Filter R}
 
 lemma tendsto_sup'_antidiagonal_cofinite (hf : Tendsto f cofinite F) : Tendsto

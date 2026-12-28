@@ -2,21 +2,19 @@
 Copyright (c) 2025 Bolton Bailey. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir, Bolton Bailey
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.MvPolynomial.Variables
-public import Tengoku.Seed.Algebra.MvPolynomial.Equiv
 public import Tengoku.Seed.RingTheory.MvPolynomial.MonomialOrder.DegLex
-public import Tengoku.Seed.Algebra.MvPolynomial.Division
+
+import Tengoku.Seed.Algebra.MvPolynomial.Division
 
 /-!
 # Multivariate polynomials over integral domains
 
 This file proves results about multivariate polynomials
 that hold when the coefficient (semi)ring has no zero divisors.
-
 -/
 
 public section
@@ -95,7 +93,7 @@ theorem dvd_C_iff_exists {f : MvPolynomial σ R} {a : R} (ha : a ≠ 0) :
     f ∣ C a ↔ ∃ b, b ∣ a ∧ f = C b := by
   constructor
   · intro hf
-    use coeff 0 f
+    use f.coeff 0
     suffices f.totalDegree = 0 by
       rw [totalDegree_eq_zero_iff_eq_C] at this
       refine ⟨?_, this⟩
@@ -127,7 +125,7 @@ theorem degreeOf_C_mul (j : σ) (c : R) (hc : c ∈ R⁰) : degreeOf j (C c * p)
     contrapose hp'
     ext m
     apply hc.1
-    simpa using congr_arg (coeff m) hp'
+    simpa using congr($(hp').coeff m)
 
 end nonZeroDivisors
 
@@ -176,7 +174,7 @@ theorem dvd_smul_X_iff_exists {i : σ} {r : R} (hr : r ≠ 0) :
     by_cases hm : m i = 0
     · left
       ext j
-      simp only [Finsupp.coe_zero, Pi.zero_apply, ← Nat.le_zero]
+      simp only [zero_apply, ← Nat.le_zero]
       by_cases hj : j = i
       · rw [← hm, hj]
       · exact (hmn j).trans (Finsupp.single_eq_of_ne hj).le

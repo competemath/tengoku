@@ -2,7 +2,7 @@
 Copyright (c) 2025 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -31,8 +31,7 @@ For Gaussian distributions in `ℝ`, see the file
 
 ## References
 
-* [Martin Hairer, *An introduction to stochastic PDEs*][hairer2009introduction]
-
+* {cite "hairer2009introduction"}[Martin Hairer, _An introduction to stochastic PDEs_]
 -/
 
 public section
@@ -116,7 +115,7 @@ instance {x : E} : IsGaussian (Measure.dirac x) where
 omit [IsGaussian μ] in
 lemma IsGaussian.of_subsingleton [Subsingleton E] [IsProbabilityMeasure μ] :
     IsGaussian μ := by
-  convert! instIsGaussianDirac (x := (0 : E))
+  convert instIsGaussianDirac (x := (0 : E))
   ext s -
   apply Subsingleton.set_cases (p := fun s ↦ μ s = _)
   all_goals simp
@@ -126,8 +125,7 @@ lemma IsGaussian.memLp_dual (μ : Measure E) [IsGaussian μ] (L : StrongDual ℝ
     MemLp L p μ := by
   suffices MemLp (id ∘ L) p μ from this
   rw [← memLp_map_measure_iff (by fun_prop) (by fun_prop), IsGaussian.map_eq_gaussianReal L]
-  convert! memLp_id_gaussianReal p.toNNReal
-  simp [hp]
+  exact memLp_id_gaussianReal' p hp
 
 @[fun_prop]
 lemma IsGaussian.integrable_dual (μ : Measure E) [IsGaussian μ] (L : StrongDual ℝ E) :

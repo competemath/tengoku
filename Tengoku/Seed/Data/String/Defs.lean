@@ -2,11 +2,12 @@
 Copyright (c) 2019 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon, Keeley Hoek, Floris van Doorn, Chris Bailey
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Init
+
 /-!
 # Definitions for `String`
 
@@ -14,14 +15,6 @@ This file defines a bunch of functions for the `String` datatype.
 -/
 
 @[expose] public section
-
-/-- Determine if a unicode character is part of the ASCII subset.
-
-ASCII characters have code points in the range U+0000-U+007F.
-(Note: [the Unicode standard](https://www.unicode.org/Public/draft/charts/CodeCharts.pdf)) does
-not mention ASCII and instead calls this subset "C0 Controls and Basic Latin".)
--/
-def Char.isAscii (c : Char) : Bool := c.toNat < 0x80
 
 namespace String
 

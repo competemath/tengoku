@@ -2,7 +2,7 @@
 Copyright (c) 2024 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.Probability.Independence.Basic
 
 If a nonzero function belongs to `ℒ^p` (in particular if it is integrable) and is independent
 of another function, then the space is a probability space.
-
 -/
 
 public section
@@ -44,10 +43,9 @@ lemma MemLp.isProbabilityMeasure_of_indepFun
     simpa using ge_of_tendsto' u_lim (fun i ↦ (hω i).le)
   have h'c : μ {ω | c ≤ ‖f ω‖₊} < ∞ := hℒp.meas_ge_lt_top hp hp' c_pos.ne'
   have := hindep.measure_inter_preimage_eq_mul {x | c ≤ ‖x‖₊} Set.univ
-    (isClosed_le continuous_const continuous_nnnorm).measurableSet MeasurableSet.univ
+    (isClosed_le continuous_const continuous_nnNorm).measurableSet MeasurableSet.univ
   simp only [Set.preimage_ofPred_eq, Set.preimage_univ, Set.inter_univ] at this
   exact ⟨(ENNReal.mul_eq_left hc.ne' h'c.ne).1 this.symm⟩
-
 
 /-- If a nonzero function is integrable and is independent of another function, then
 the space is a probability space. -/

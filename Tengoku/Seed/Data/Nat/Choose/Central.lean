@@ -2,14 +2,15 @@
 Copyright (c) 2021 Patrick Stevens. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Stevens, Thomas Browning
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Nat.Choose.Bounds
-public import Tengoku.Seed.Data.Nat.GCD.Basic
-public import Tengoku.Seed.Tactic.Ring
 public import Tengoku.Seed.Tactic.Linarith
+public import Tengoku.Seed.Tactic.Ring
+
+import Tengoku.Seed.Data.Nat.GCD.Basic
 
 /-!
 # Central binomial coefficients
@@ -29,11 +30,11 @@ This file proves properties of the central binomial coefficients (that is, `Nat.
 
 @[expose] public section
 
-
 namespace Nat
 
 /-- The central binomial coefficient, `Nat.choose (2 * n) n`.
 -/
+@[oeis A000984]
 def centralBinom (n : ℕ) :=
   (2 * n).choose n
 
@@ -89,13 +90,13 @@ theorem succ_mul_centralBinom_succ (n : ℕ) :
 
 /-- An exponential lower bound on the central binomial coefficient.
 This bound is of interest because it appears in
-[Tochiori's refinement of Erdős's proof of Bertrand's postulate](tochiori_bertrand).
+{cite "tochiori_bertrand"}[Tochiori's refinement of Erdős's proof of Bertrand's postulate].
 -/
 theorem four_pow_lt_mul_centralBinom (n : ℕ) (n_big : 4 ≤ n) : 4 ^ n < n * centralBinom n := by
-  induction n using Nat.strong_induction_on with | _ n IH
+  induction n using Nat.strong_induction_on with | ind n IH
   rcases lt_trichotomy n 4 with (hn | rfl | hn)
   · clear IH; exact False.elim ((not_lt.2 n_big) hn)
-  · norm_num [centralBinom, choose]
+  · simp [centralBinom, choose]
   obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := Nat.exists_eq_succ_of_ne_zero (Nat.ne_zero_of_lt hn)
   calc
     4 ^ (n + 1)
@@ -120,6 +121,23 @@ theorem four_pow_le_two_mul_self_mul_centralBinom :
         (four_pow_lt_mul_centralBinom _ le_add_self).le
       _ ≤ 2 * (n + 4) * centralBinom (n + 4) := by
         rw [mul_assoc]; refine Nat.le_mul_of_pos_left _ zero_lt_two
+
+theorem four_pow_le_two_mul_add_one_mul_centralBinom (n : ℕ) :
+    4 ^ n ≤ (2 * n + 1) * centralBinom n := by
+  rcases n.eq_zero_or_pos with rfl | hn
+  · simp [centralBinom]
+  · refine (four_pow_le_two_mul_self_mul_centralBinom n hn).trans ?_
+    gcongr
+    exact le_add_right (2 * n) 1
+
+@[deprecated four_pow_le_two_mul_add_one_mul_centralBinom +typeChanged (since := "2026-09-13")]
+theorem four_pow_le_two_mul_add_one_mul_central_binom (n : ℕ) :
+    4 ^ n ≤ (2 * n + 1) * (2 * n).choose n :=
+  four_pow_le_two_mul_add_one_mul_centralBinom n
+
+lemma four_pow_le_add_one_mul_choose (n : ℕ) : 4 ^ n ≤ (n + 1) * (2 * n + 1).choose n :=
+  (four_pow_le_two_mul_add_one_mul_centralBinom n).trans_eq (by
+    rw [centralBinom, add_one_mul_choose_eq, choose_symm_half, mul_comm])
 
 theorem two_dvd_centralBinom_succ (n : ℕ) : 2 ∣ centralBinom (n + 1) := by
   use (n + 1 + n).choose n

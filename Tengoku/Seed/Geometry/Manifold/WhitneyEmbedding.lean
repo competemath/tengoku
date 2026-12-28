@@ -2,13 +2,13 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.FieldTheory.Finiteness
-public import Tengoku.Seed.Geometry.Manifold.Diffeomorph
 public import Tengoku.Seed.Geometry.Manifold.PartitionOfUnity
+
+import Tengoku.Seed.FieldTheory.Finiteness
 
 /-!
 # Whitney embedding theorem
@@ -54,7 +54,7 @@ variable [T2Space M] [Fintype ι] {s : Set M} (f : SmoothBumpCovering ι I M s)
 def embeddingPiTangent : C^∞⟮I, M; 𝓘(ℝ, ι → E × ℝ), ι → E × ℝ⟯ where
   val x i := (f i x • extChartAt I (f.c i) x, f i x)
   property :=
-    contMDiff_pi_space.2 fun i =>
+    contMDiff_pi_module_iff.2 fun i =>
       ((f i).contMDiff_smul contMDiffOn_extChartAt).prodMk_space (f i).contMDiff
 
 @[local simp]

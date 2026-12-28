@@ -2,17 +2,15 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf.Abelian
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf.Sheafify
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf.Limits
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Sheaf.Limits
-public import Tengoku.Seed.CategoryTheory.Sites.LocallyBijective
-public import Tengoku.Seed.CategoryTheory.Sites.Sheafification
-public import Tengoku.Seed.CategoryTheory.Functor.ReflectsIso.Balanced
+
+import Tengoku.Seed.CategoryTheory.Functor.ReflectsIso.Balanced
 
 /-!
 # The sheafification functor for presheaves of modules
@@ -23,7 +21,6 @@ for a locally bijective morphism `α : R₀ ⟶ R.val` where `R₀` is a preshea
 and `R` a sheaf of rings.
 In particular, if `α` is the identity of `R.val`, we obtain the
 sheafification functor `PresheafOfModules R.val ⥤ SheafOfModules R`.
-
 -/
 
 @[expose] public section
@@ -90,9 +87,6 @@ noncomputable def sheafificationHomEquiv
       (P ⟶ (restrictScalars α).obj ((SheafOfModules.forget _).obj F)) := by
   apply sheafifyHomEquiv
 
-/--
-@isnad1 id=eq.0h8v.s11.fa206fc1764b from=seed src=0 shape=64105bf6 vocab=dd74c554
--/
 lemma toPresheaf_map_sheafificationHomEquiv_def
     {P : PresheafOfModules.{v} R₀} {F : SheafOfModules.{v} R}
     (f : (sheafification α).obj P ⟶ F) :
@@ -101,9 +95,6 @@ lemma toPresheaf_map_sheafificationHomEquiv_def
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h8v.s11.982de6cb1b11 from=seed src=0 shape=1b79e374 vocab=743490ca
--/
 lemma toPresheaf_map_sheafificationHomEquiv
     {P : PresheafOfModules.{v} R₀} {F : SheafOfModules.{v} R}
     (f : (sheafification α).obj P ⟶ F) :
@@ -114,9 +105,6 @@ lemma toPresheaf_map_sheafificationHomEquiv
   dsimp
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h8v.s12.9e28e52bf9a0 from=seed src=0 shape=eca93bdb vocab=c2eab624
--/
 lemma toSheaf_map_sheafificationHomEquiv_symm
     {P : PresheafOfModules.{v} R₀} {F : SheafOfModules.{v} R}
     (g : P ⟶ (restrictScalars α).obj ((SheafOfModules.forget _).obj F)) :
@@ -128,7 +116,6 @@ lemma toSheaf_map_sheafificationHomEquiv_symm
   rw [Equiv.apply_symm_apply, Adjunction.homEquiv_unit, Equiv.symm_apply_apply]
   rfl
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given a locally bijective morphism `α : R₀ ⟶ R.val` where `R₀` is a presheaf of rings
 and `R` a sheaf of rings, this is the adjunction
 `sheafification.{v} α ⊣ SheafOfModules.forget R ⋙ restrictScalars α`. -/
@@ -147,24 +134,15 @@ noncomputable def sheafificationAdjunction :
         apply (toPresheaf _).map_injective
         erw [toPresheaf_map_sheafificationHomEquiv] }
 
-/--
-@isnad1 id=eq.0h8v.s11.a1de5eaada5d from=seed src=0 shape=44fcf19f vocab=5c40b2e0
--/
 lemma sheafificationAdjunction_homEquiv_apply {P : PresheafOfModules.{v} R₀}
     {F : SheafOfModules.{v} R} (f : (sheafification α).obj P ⟶ F) :
     (sheafificationAdjunction α).homEquiv P F f = sheafificationHomEquiv α f := rfl
 
-/--
-@isnad1 id=eq.0h6v.s10.e9d8b71c3e32 from=seed src=0 shape=2d50d710 vocab=2b6b7074
--/
 @[simp]
 lemma toPresheaf_map_sheafificationAdjunction_unit_app (M₀ : PresheafOfModules.{v} R₀) :
     (toPresheaf _).map ((sheafificationAdjunction α).unit.app M₀) =
       CategoryTheory.toSheafify J M₀.presheaf := rfl
 
-/--
-@isnad1 id=eq.0h6v.s10.0258ed1a12d4 from=seed src=0 shape=76b5ef3a vocab=21d5c366
--/
 @[simp]
 lemma toSheaf_map_sheafificationAdjunction_counit_app (M : SheafOfModules.{v} R) :
     (SheafOfModules.toSheaf R).map ((sheafificationAdjunction α).counit.app M) =
@@ -199,9 +177,6 @@ variable [HasSheafify J AddCommGrpCat.{v}]
 noncomputable instance :
     PreservesFiniteLimits (sheafification.{v} α ⋙ SheafOfModules.toSheaf.{v} R) :=
   comp_preservesFiniteLimits (toPresheaf.{v} R₀) (presheafToSheaf J AddCommGrpCat)
-
-instance : (SheafOfModules.toSheaf.{v} R).ReflectsIsomorphisms :=
-  reflectsIsomorphisms_of_comp (SheafOfModules.toSheaf.{v} R) (sheafToPresheaf J _)
 
 noncomputable instance : ReflectsFiniteLimits (SheafOfModules.toSheaf.{v} R) where
   reflects _ _ _ := inferInstance

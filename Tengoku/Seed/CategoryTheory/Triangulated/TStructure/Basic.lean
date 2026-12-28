@@ -2,11 +2,10 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.CompleteLattice
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.Shift
 public import Tengoku.Seed.CategoryTheory.Triangulated.Pretriangulated
 
@@ -33,8 +32,8 @@ use depending on the context.
 * show that the heart of `t` is an abelian category
 
 ## References
-* [Beilinson, Bernstein, Deligne, Gabber, *Faisceaux pervers*][bbd-1982]
 
+* {cite "bbd-1982"}[Beilinson, Bernstein, Deligne, Gabber, _Faisceaux pervers_]
 -/
 
 @[expose] public section
@@ -66,7 +65,7 @@ structure TStructure where
   le_zero_le : le 0 ≤ le 1
   ge_one_le : ge 1 ≤ ge 0
   exists_triangle_zero_one (A : C) : ∃ (X Y : C) (_ : le 0 X) (_ : ge 1 Y)
-    (f : X ⟶ A) (g : A ⟶ Y) (h : Y ⟶ X⟦(1 : ℤ)⟧), Triangle.mk f g h ∈ distTriang C
+    (f : X ⟶ A) (g : A ⟶ Y) (h : Y ⟶ X⟦1⟧), Triangle.mk f g h ∈ distTriang C
 
 namespace TStructure
 
@@ -75,11 +74,9 @@ attribute [instance] le_isClosedUnderIsomorphisms ge_isClosedUnderIsomorphisms
 variable {C}
 variable (t : TStructure C)
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 lemma exists_triangle (A : C) (n₀ n₁ : ℤ) (h : n₀ + 1 = n₁) :
     ∃ (X Y : C) (_ : t.le n₀ X) (_ : t.ge n₁ Y) (f : X ⟶ A) (g : A ⟶ Y)
-      (h : Y ⟶ X⟦(1 : ℤ)⟧), Triangle.mk f g h ∈ distTriang C := by
+      (h : Y ⟶ X⟦1⟧), Triangle.mk f g h ∈ distTriang C := by
   obtain ⟨X, Y, hX, hY, f, g, h, mem⟩ := t.exists_triangle_zero_one (A⟦n₀⟧)
   let T := (Triangle.shiftFunctor C (-n₀)).obj (Triangle.mk f g h)
   let e := (shiftEquiv C n₀).unitIso.symm.app A

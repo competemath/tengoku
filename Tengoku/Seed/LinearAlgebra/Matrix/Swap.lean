@@ -2,13 +2,11 @@
 Copyright (c) 2024 Judith Ludwig, Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Judith Ludwig, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Tengoku.Seed.LinearAlgebra.Matrix.Permutation
-public import Tengoku.Seed.Data.Matrix.PEquiv
 
 /-!
 # Swap matrices
@@ -17,7 +15,7 @@ A swap matrix indexed by `i` and `j` is the matrix that, when multiplying anothe
 on the left (resp. on the right), swaps the `i`-th row with the `j`-th row
 (resp. the `i`-th column with the `j`-th column).
 
-Swap matrices are a special case of *elementary matrices*. For transvections see
+Swap matrices are a special case of _elementary matrices_. For transvections see
 `Mathlib/LinearAlgebra/Matrix/Transvection.lean`.
 
 ## Implementation detail

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -52,8 +52,8 @@ lemma hasSum_taylorSeries_on_ball :
   have hz' : z - c ∈ Metric.eball 0 r' := by
     rw [Metric.eball_coe]
     simpa only [mem_ball_iff_norm, sub_zero] using hzr'
-  have H := (hf.mono <| Metric.closedBall_subset_ball hr').hasFPowerSeriesOnBall hr'₀
-      |>.hasSum_iteratedFDeriv hz'
+  grw [← hr'] at hf
+  have H := hf.hasFPowerSeriesOnBall hr'₀ |>.hasSum_iteratedFDeriv hz'
   simp only [add_sub_cancel] at H
   convert H with n
   simpa only [iteratedDeriv_eq_iteratedFDeriv, smul_eq_mul, mul_one, Finset.prod_const,

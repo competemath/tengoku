@@ -2,15 +2,15 @@
 Copyright (c) 2025 Matthew Jasper. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Matthew Jasper, Kevin Buzzard
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.Torsion.Basic
 public import Tengoku.Seed.RingTheory.DedekindDomain.Dvr
-public import Tengoku.Seed.RingTheory.Flat.Localization
 public import Tengoku.Seed.RingTheory.Flat.Tensor
-public import Tengoku.Seed.RingTheory.Ideal.IsPrincipal
+
+import Tengoku.Seed.RingTheory.Flat.Localization
+import Tengoku.Seed.RingTheory.Ideal.IsPrincipal
 
 /-!
 # Relationships between flatness and torsionfreeness.
@@ -54,7 +54,7 @@ lemma isSMulRegular_of_isRegular {r : R} (hr : IsRegular r) [Flat R M] :
   -- `r ∈ R⁰` implies that `toSpanSingleton R R r`, i.e. `(r * ⬝) : R → R` is injective
   -- Flatness implies that corresponding map `R ⊗[R] M →ₗ[R] R ⊗[R] M` is injective
   have h := Flat.rTensor_preserves_injective_linearMap (M := M)
-    (toSpanSingleton R R r) <| hr.right
+    (toSpanSingleton R R r) hr.right
   -- But precomposing and postcomposing with the isomorphism `M ≃ₗ[R] (R ⊗[R] M)`
   -- we get a map `M →ₗ[R] M` which is just `(r • ·)`.
   have h2 : (fun (x : M) ↦ r • x) = ((TensorProduct.lid R M) ∘ₗ
@@ -117,7 +117,7 @@ theorem flat_iff_torsion_eq_bot_of_isBezout [IsBezout R] [IsDomain R] :
     rw [← Submodule.isTorsionFree_iff_torsion_eq_bot] at htors
     refine Function.Injective.comp (LinearMap.lsmul_injective this) ?_
     rw [← Equiv.injective_comp (TensorProduct.lid R M).symm.toEquiv]
-    convert! Function.injective_id
+    convert Function.injective_id
     ext
     simp
 

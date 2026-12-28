@@ -2,7 +2,7 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jung Tao Cheng, Christian Merten, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,23 +23,33 @@ generates the unit ideal, such that `Sₜ` is `R`-standard smooth for every `t` 
 
 All of these are in the `Algebra` namespace. Let `S` be an `R`-algebra.
 
-- `Algebra.IsStandardSmooth`: `S` is `R`-standard smooth if `S` admits a submersive
+* `Algebra.IsStandardSmooth`: `S` is `R`-standard smooth if `S` admits a submersive
   `R`-presentation.
-- `Algebra.IsStandardSmooth.relativeDimension`: If `S` is `R`-standard smooth this is the dimension
+* `Algebra.IsStandardSmooth.relativeDimension`: If `S` is `R`-standard smooth this is the dimension
   of an arbitrary submersive `R`-presentation of `S`. This is independent of the choice
   of the presentation (TODO, see below).
-- `Algebra.IsStandardSmoothOfRelativeDimension n`: `S` is `R`-standard smooth of relative dimension
+* `Algebra.IsStandardSmoothOfRelativeDimension n`: `S` is `R`-standard smooth of relative dimension
   `n` if it admits a submersive `R`-presentation of dimension `n`.
+
+## Main results
+
+* `Algebra.IsStandardSmoothOfRelativeDimension.mvPolynomial`: If `ι` is finite, the polynomial
+  algebra `MvPolynomial ι R` is `R`-standard smooth of relative dimension `Nat.card ι`.
+* Standard smoothness is stable under composition
+  (`Algebra.IsStandardSmooth.trans`), base change (`Algebra.IsStandardSmooth.baseChange`) and
+  localization away from an element (`Algebra.IsStandardSmooth.localization_away`), and similarly
+  for standard smoothness of a fixed relative dimension.
+* `Algebra.IsStandardSmooth.finitePresentation`: A standard smooth algebra is of finite
+  presentation.
 
 ## TODO
 
-- Show that locally on the target, smooth algebras are standard smooth.
+* Show that locally on the target, smooth algebras are standard smooth.
 
 ## Notes
 
 This contribution was created as part of the AIM workshop "Formalizing algebraic geometry"
 in June 2024.
-
 -/
 
 @[expose] public section
@@ -67,8 +77,8 @@ variable [Finite σ]
 
 variable {R S ι σ} in
 lemma SubmersivePresentation.isStandardSmooth [Finite ι] (P : SubmersivePresentation R S ι σ) :
-    IsStandardSmooth R S := by
-  exact ⟨_, _, _, inferInstance, ⟨P.reindex (Fintype.equivFin _).symm (Fintype.equivFin _).symm⟩⟩
+    IsStandardSmooth R S :=
+  ⟨_, _, _, inferInstance, ⟨P.reindex (Fintype.equivFin _).symm (Fintype.equivFin _).symm⟩⟩
 
 /--
 The relative dimension of a standard smooth `R`-algebra `S` is
@@ -115,6 +125,25 @@ variable (R) in
 instance IsStandardSmoothOfRelativeDimension.id :
     IsStandardSmoothOfRelativeDimension 0 R R :=
   IsStandardSmoothOfRelativeDimension.of_algebraMap_bijective Function.bijective_id
+
+variable (R) in
+/-- The polynomial algebra `MvPolynomial ι R` is standard smooth over `R` of relative
+dimension `Nat.card ι`, for a finite type `ι`. -/
+lemma IsStandardSmoothOfRelativeDimension.mvPolynomial [Finite ι] :
+    IsStandardSmoothOfRelativeDimension (Nat.card ι) R (MvPolynomial ι R) :=
+  (SubmersivePresentation.mvPolynomial.{0} R ι).isStandardSmoothOfRelativeDimension
+    (Presentation.dimension_mvPolynomial)
+
+/-- The polynomial algebra `MvPolynomial (Fin n) R` is standard smooth over `R` of relative
+dimension `n`. -/
+instance IsStandardSmoothOfRelativeDimension.mvPolynomial_fin {n : ℕ} :
+    IsStandardSmoothOfRelativeDimension n R (MvPolynomial (Fin n) R) := by
+  simpa using IsStandardSmoothOfRelativeDimension.mvPolynomial R (Fin n)
+
+/-- The polynomial algebra `MvPolynomial ι R` is standard smooth over `R` when `ι` is finite. -/
+instance IsStandardSmooth.mvPolynomial [Finite ι] :
+    IsStandardSmooth R (MvPolynomial ι R) :=
+  IsStandardSmoothOfRelativeDimension.mvPolynomial R ι|>.isStandardSmooth
 
 instance (priority := 100) IsStandardSmooth.finitePresentation [IsStandardSmooth R S] :
     FinitePresentation R S := by

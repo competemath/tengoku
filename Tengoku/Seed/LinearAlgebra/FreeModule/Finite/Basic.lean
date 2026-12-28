@@ -2,11 +2,10 @@
 Copyright (c) 2021 Riccardo Brasca. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Riccardo Brasca
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.FreeModule.Basic
 public import Tengoku.Seed.LinearAlgebra.Matrix.StdBasis
 public import Tengoku.Seed.RingTheory.Finiteness.Cardinality
 
@@ -45,12 +44,10 @@ theorem Module.Finite.of_basis {R M ι : Type*} [Semiring R] [AddCommMonoid M] [
     simp only [Set.image_univ, Finset.coe_univ, Finset.coe_image, Basis.span_eq]
 
 instance Module.Finite.matrix {R ι₁ ι₂ M : Type*}
-    [Semiring R] [AddCommMonoid M] [Module R M] [Module.Free R M] [Module.Finite R M]
+    [Semiring R] [AddCommMonoid M] [Module R M] [Module.Finite R M]
     [_root_.Finite ι₁] [_root_.Finite ι₂] :
-    Module.Finite R (Matrix ι₁ ι₂ M) := by
-  cases nonempty_fintype ι₁
-  cases nonempty_fintype ι₂
-  exact Module.Finite.of_basis <| (Free.chooseBasis _ _).matrix _ _
+    Module.Finite R (Matrix ι₁ ι₂ M) :=
+  inferInstanceAs (Module.Finite R (ι₁ → ι₂ → M))
 
 example {ι₁ ι₂ R : Type*} [Semiring R] [Finite ι₁] [Finite ι₂] :
     Module.Finite R (Matrix ι₁ ι₂ R) := inferInstance

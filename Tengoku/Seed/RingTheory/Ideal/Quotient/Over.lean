@@ -2,11 +2,10 @@
 Copyright (c) 2026 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Card
 public import Tengoku.Seed.RingTheory.Ideal.Over
 
 /-! # Lemmas about `primesOver` in quotient rings. -/
@@ -29,7 +28,7 @@ lemma Ideal.ncard_primesOver_lt_of_not_le
   rw [← Set.ncard_image_of_injective _ (Ideal.comap_injective_of_surjective _ Hf)]
   refine Set.ncard_lt_ncard (Set.ssubset_iff_exists.mpr ⟨?_, P', ⟨‹_›, ‹_›⟩, ?_⟩) H
   · rintro _ ⟨q, ⟨_, _⟩, rfl⟩
-    exact ⟨inferInstance, inferInstanceAs ((q.comap f).LiesOver _)⟩
+    exact ⟨inferInstance, inferInstanceAs ((q.comap (f : S →+* T)).LiesOver _)⟩
   · rintro ⟨q, ⟨_, _⟩, rfl⟩; exact hkP' (Ideal.ker_le_comap _)
 
 lemma Ideal.ncard_primesOver_quotient_singleton_lt_of_notMem

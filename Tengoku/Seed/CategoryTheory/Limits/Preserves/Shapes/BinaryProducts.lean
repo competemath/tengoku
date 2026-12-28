@@ -2,12 +2,12 @@
 Copyright (c) 2020 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.BinaryProducts.ProdComparison
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Basic
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.BinaryProducts.ProdComparison
 
 /-!
 # Preserving binary products
@@ -20,7 +20,6 @@ the product of `X` and `Y`.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -38,7 +37,6 @@ section
 
 variable {P X Y Z : C} (f : P ⟶ X) (g : P ⟶ Y)
 
-set_option backward.defeqAttrib.useBackward true in
 /--
 The map of a binary fan is a limit iff the fork consisting of the mapped morphisms is a limit. This
 essentially lets us commute `BinaryFan.mk` with `Functor.mapCone`.
@@ -132,8 +130,6 @@ section
 
 variable {P X Y : C} (f : X ⟶ P) (g : Y ⟶ P)
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- The map of a binary cofan is a colimit iff
 the cofork consisting of the mapped morphisms is a colimit.
 This essentially lets us commute `BinaryCofan.mk` with `Functor.mapCocone`.

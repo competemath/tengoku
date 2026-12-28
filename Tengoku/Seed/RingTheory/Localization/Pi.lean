@@ -2,18 +2,14 @@
 Copyright (c) 2024 Madison Crim. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Madison Crim
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Algebra.Pi
-public import Tengoku.Seed.Algebra.BigOperators.Pi
-public import Tengoku.Seed.Algebra.Divisibility.Prod
-public import Tengoku.Seed.Algebra.Group.Submonoid.BigOperators
-public import Tengoku.Seed.Algebra.Group.Subgroup.Basic
-public import Tengoku.Seed.RingTheory.Localization.Basic
-public import Tengoku.Seed.Algebra.Group.Pi.Units
 public import Tengoku.Seed.RingTheory.KrullDimension.Zero
+
+import Tengoku.Seed.Algebra.Divisibility.Prod
+import Tengoku.Seed.Algebra.Group.Pi.Units
 
 /-!
 # Localizing a product of commutative rings
@@ -29,6 +25,7 @@ public import Tengoku.Seed.RingTheory.KrullDimension.Zero
 See `Mathlib/RingTheory/Localization/Defs.lean` for a design overview.
 
 ## Tags
+
 localization, commutative ring
 -/
 
@@ -43,13 +40,13 @@ variable {ι : Type*} (R S : ι → Type*)
 then `Π i, S i` is a localization of `Π i, R i` at the product submonoid. -/
 instance (M : Π i, Submonoid (R i)) [∀ i, IsLocalization (M i) (S i)] :
     IsLocalization (.pi .univ M) (Π i, S i) where
-  map_units m := Pi.isUnit_iff.mpr fun i ↦ map_units _ ⟨m.1 i, m.2 i ⟨⟩⟩
+  map_units m := Pi.isUnit_iff.mpr fun i ↦ map_units _ ⟨m.val i, m.property i ⟨⟩⟩
   surj z := by
     choose rm h using fun i ↦ surj (M := M i) (z i)
-    exact ⟨(fun i ↦ (rm i).1, ⟨_, fun i _ ↦ (rm i).2.2⟩), funext h⟩
+    exact ⟨(fun i ↦ (rm i).1, ⟨_, fun i _ ↦ (rm i).2.property⟩), funext h⟩
   exists_of_eq {x y} eq := by
-    choose c hc using fun i ↦ exists_of_eq (M := M i) (congr_fun eq i)
-    exact ⟨⟨_, fun i _ ↦ (c i).2⟩, funext hc⟩
+    choose c hc using fun i ↦ exists_of_eq (M := M i) congr($eq i)
+    exact ⟨⟨_, fun i _ ↦ (c i).property⟩, funext hc⟩
 
 variable (S' : Type*) [CommSemiring S'] [Algebra (Π i, R i) S'] (M : Submonoid (Π i, R i))
 
@@ -70,7 +67,7 @@ product `Π i, R i` to the product of the localizations of each `R i` at `M' i`,
 maps to a unit under this homomorphism. -/
 lemma isUnit_piRingHom_algebraMap_comp_piEvalRingHom (y : M) :
     IsUnit ((RingHom.pi fun i ↦ (algebraMap (R i) (S i)).comp (Pi.evalRingHom R i)) y) :=
-  Pi.isUnit_iff.mpr fun i ↦ map_units _ (⟨y.1 i, y, y.2, rfl⟩ : M.map (Pi.evalRingHom R i))
+  Pi.isUnit_iff.mpr fun i ↦ map_units _ (⟨y.val i, y, y.property, rfl⟩ : M.map (Pi.evalRingHom R i))
 
 /-- Let `M` be a submonoid of a direct product of commutative rings `R i`, and let `M' i` denote
 the projection of `M` onto each factor. Then the canonical map from the localization of the direct

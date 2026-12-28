@@ -2,11 +2,12 @@
 Copyright (c) 2026 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Set.Subsingleton
+
 import Tengoku.Seed.Std.Data.List.Lemmas
 
 /-!
@@ -34,8 +35,8 @@ theorem find?_eq_find?_of_perm {p : α → Bool} {l₁ l₂ : List α}
 
 /-- If two predicates agree on all the elements, so does `find?`. -/
 @[congr]
-theorem find?_congr {p₁ p₂ : α → Bool} {l : List α} (h : ∀ x ∈ l, p₁ x = p₂ x) :
-    l.find? p₁ = l.find? p₂ := by
-  induction l with grind
+theorem find?_congr {p₁ p₂ : α → Bool} {l l' : List α} (hl' : l = l') (h : ∀ x ∈ l, p₁ x = p₂ x) :
+    l.find? p₁ = l'.find? p₂ := by
+  subst hl'; induction l with grind
 
 end List

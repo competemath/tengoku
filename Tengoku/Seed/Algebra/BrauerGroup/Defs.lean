@@ -2,14 +2,15 @@
 Copyright (c) 2025 Yunzhou Xie. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yunzhou Xie, Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.AlgCat.Basic
 public import Tengoku.Seed.Algebra.Central.Defs
 public import Tengoku.Seed.LinearAlgebra.FiniteDimensional.Defs
-public import Tengoku.Seed.LinearAlgebra.Matrix.Reindex
+
+import Tengoku.Seed.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Definition of Brauer group of a field K
@@ -19,16 +20,19 @@ all finite-dimensional central simple algebras over K modulo the Brauer Equivale
 central simple algebras `A` and `B` are Brauer Equivalent if there exist `n, m ∈ ℕ+` such
 that `Mₙ(A) ≃ₐ[K] Mₘ(B)`.
 
-## TODOs
+## TODO
+
 1. Prove that the Brauer group is an abelian group where multiplication is defined as tensor
    product.
 2. Prove that the Brauer group is a functor from the category of fields to the category of groups.
 3. Prove that over a field, being Brauer equivalent is the same as being Morita equivalent.
 
 ## References
-* [Algebraic Number Theory, *J.W.S Cassels*][cassels1967algebraic]
+
+* {cite "cassels1967algebraic"}[Algebraic Number Theory, _J.W.S Cassels_]
 
 ## Tags
+
 Brauer group, Central simple algebra, Galois Cohomology
 -/
 
@@ -59,25 +63,16 @@ abbrev IsBrauerEquivalent (A B : CSA K) : Prop :=
 
 namespace IsBrauerEquivalent
 
-/--
-@isnad1 id=isbrauer.0h2v.s3.500cd71b6cea from=seed src=0 shape=82448d51 vocab=0a24e966
--/
 @[refl]
 lemma refl (A : CSA K) : IsBrauerEquivalent A A :=
   ⟨1, 1, one_ne_zero, one_ne_zero, ⟨AlgEquiv.refl⟩⟩
 
-/--
-@isnad1 id=isbrauer.1h3v.s4.9f4545b800a1 from=seed src=0 shape=1a0a78f4 vocab=0a24e966
--/
 @[symm]
 lemma symm {A B : CSA K} (h : IsBrauerEquivalent A B) : IsBrauerEquivalent B A :=
   let ⟨n, m, hn, hm, ⟨iso⟩⟩ := h
   ⟨m, n, hm, hn, ⟨iso.symm⟩⟩
 
 open Matrix in
-/--
-@isnad1 id=isbrauer.2h4v.s5.6abf31c1c07d from=seed src=0 shape=5499c893 vocab=0a24e966
--/
 @[trans]
 lemma trans {A B C : CSA K} (hAB : IsBrauerEquivalent A B) (hBC : IsBrauerEquivalent B C) :
     IsBrauerEquivalent A C := by
@@ -89,9 +84,6 @@ lemma trans {A B C : CSA K} (hAB : IsBrauerEquivalent A B) (hBC : IsBrauerEquiva
     reindexAlgEquiv K B (.prodComm (Fin p) (Fin m))|>.trans <| compAlgEquiv _ _ _ _|>.symm.trans <|
     iso2.mapMatrix.trans <| compAlgEquiv _ _ _ _|>.trans <| reindexAlgEquiv _ _ finProdFinEquiv⟩⟩
 
-/--
-@isnad1 id=equivale.0h1v.s3.8092ca554a3a from=seed src=0 shape=aa7e0af4 vocab=6ac3cf0d
--/
 lemma is_eqv : Equivalence (IsBrauerEquivalent (K := K)) where
   refl := refl
   symm := symm

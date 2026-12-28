@@ -2,14 +2,15 @@
 Copyright (c) 2021 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Polynomial.Basic
 public import Tengoku.Seed.RingTheory.Spectrum.Prime.Topology
 
 /-!
+# `Spec R[X] → Spec R` is an open map
+
 The morphism `Spec R[x] --> Spec R` induced by the natural inclusion `R --> R[x]` is an open map.
 
 The main result is the first part of the statement of Lemma 00FB in the Stacks Project.
@@ -19,15 +20,13 @@ https://stacks.math.columbia.edu/tag/00FB
 
 @[expose] public section
 
-
-open Ideal Polynomial PrimeSpectrum Set
+open AddMonoidAlgebra Ideal Polynomial PrimeSpectrum Set
 
 namespace AlgebraicGeometry
 
 namespace Polynomial
 
 variable {R : Type*} [CommRing R] {f : R[X]}
-
 
 /-- Given a polynomial `f ∈ R[x]`, `imageOfDf` is the subset of `Spec R` where at least one
 of the coefficients of `f` does not vanish.  Lemma `imageOfDf_eq_comap_C_compl_zeroLocus`
@@ -58,7 +57,7 @@ theorem imageOfDf_eq_comap_C_compl_zeroLocus :
     obtain ⟨i, hi⟩ := hx
     exact fun a => hi (mem_map_C_iff.mp a i)
   · ext x
-    refine ⟨fun h => ?_, fun h => subset_span (mem_image_of_mem C.1 h)⟩
+    refine ⟨fun h => ?_, fun h => subset_span (mem_image_of_mem C.toMonoidHom h)⟩
     rw [← @coeff_C_zero R x _]
     exact mem_map_C_iff.mp h 0
   · rintro ⟨xli, complement, rfl⟩

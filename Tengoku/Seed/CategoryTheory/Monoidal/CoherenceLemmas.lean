@@ -2,7 +2,7 @@
 Copyright (c) 2018 Michael Jendrusch. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Jendrusch, Kim Morrison, Bhavik Mehta, Jakob von Raumer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,13 +13,13 @@ public import Tengoku.Seed.Tactic.CategoryTheory.Monoidal.PureCoherence
 
 These lemmas are all proved `by coherence`.
 
-## Future work
+## TODO
+
 Investigate whether these lemmas are really needed,
 or if they can be replaced by use of the `coherence` tactic.
 -/
 
 public section
-
 
 open CategoryTheory
 

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,13 +17,16 @@ abelian category, we construct a long exact sequence:
 
 This is obtained by applying the snake lemma to the following morphism of
 exact sequences, where the rows are the obvious split exact sequences
+
 ```
 0 ⟶ X ⟶ X ⊞ Y ⟶ Y ⟶ 0
     |f    |φ    |g
     v     v     v
 0 ⟶ Y ⟶ Y ⊞ Z ⟶ Z ⟶ 0
 ```
+
 and `φ` is given by the following matrix:
+
 ```
 (f  -𝟙 Y)
 (0     g)
@@ -32,7 +35,6 @@ and `φ` is given by the following matrix:
 Indeed the snake lemma gives an exact sequence involving the kernels and cokernels
 of the vertical maps: in order to get the expected long exact sequence, it suffices
 to obtain isomorphisms `ker φ ≅ ker (f ≫ g)` and `coker φ ≅ coker (f ≫ g)`.
-
 -/
 
 @[expose] public section
@@ -54,15 +56,9 @@ this is the morphism `kernel (f ≫ g) ⟶ X ⊞ Y` which
 noncomputable def ι : kernel (f ≫ g) ⟶ X ⊞ Y :=
   biprod.lift (kernel.ι (f ≫ g)) (kernel.ι (f ≫ g) ≫ f)
 
-/--
-@isnad1 id=eq.0h6v.s7.ecd41ef9dab1 from=seed src=0 shape=701aa8fa vocab=213a521c
--/
 @[reassoc (attr := simp)]
 lemma ι_fst : ι f g ≫ biprod.fst = kernel.ι (f ≫ g) := by simp [ι]
 
-/--
-@isnad1 id=eq.0h6v.s7.b2802904909d from=seed src=0 shape=27705de6 vocab=8c5e5761
--/
 @[reassoc (attr := simp)]
 lemma ι_snd : ι f g ≫ biprod.snd = kernel.ι (f ≫ g) ≫ f := by simp [ι]
 
@@ -76,21 +72,12 @@ this is the morphism `X ⊞ Y ⟶ Y ⊞ Z` given by the matrix
 noncomputable def φ : X ⊞ Y ⟶ Y ⊞ Z :=
   biprod.desc (f ≫ biprod.inl) (biprod.lift (-𝟙 Y) g)
 
-/--
-@isnad1 id=eq.0h6v.s7.226ddedc9093 from=seed src=0 shape=f4866a9c vocab=b0818e0f
--/
 @[reassoc (attr := simp)]
 lemma inl_φ : biprod.inl ≫ φ f g = f ≫ biprod.inl := by simp [φ]
 
-/--
-@isnad1 id=eq.0h6v.s7.da3fe11a61e7 from=seed src=0 shape=ae66db17 vocab=ed40f1d3
--/
 @[reassoc (attr := simp)]
 lemma inr_φ_fst : biprod.inr ≫ φ f g ≫ biprod.fst = - 𝟙 Y := by simp [φ]
 
-/--
-@isnad1 id=eq.0h6v.s7.65014d68676e from=seed src=0 shape=8985f88d vocab=4f8b8f2b
--/
 @[reassoc (attr := simp)]
 lemma φ_snd : φ f g ≫ biprod.snd = biprod.snd ≫ g := by
   dsimp [φ]
@@ -102,29 +89,17 @@ this is the morphism `Y ⊞ Z ⟶ cokernel (f ≫ g)` which
 noncomputable def π : Y ⊞ Z ⟶ cokernel (f ≫ g) :=
   biprod.desc (g ≫ cokernel.π (f ≫ g)) (cokernel.π (f ≫ g))
 
-/--
-@isnad1 id=eq.0h6v.s7.3cdb8128ff52 from=seed src=0 shape=5818b685 vocab=11ebb806
--/
 @[reassoc (attr := simp)]
 lemma inl_π : biprod.inl ≫ π f g = g ≫ cokernel.π (f ≫ g) := by simp [π]
 
-/--
-@isnad1 id=eq.0h6v.s7.4f68646ee665 from=seed src=0 shape=40443420 vocab=757a8bd8
--/
 @[reassoc (attr := simp)]
 lemma inr_π : biprod.inr ≫ π f g = cokernel.π (f ≫ g) := by simp [π]
 
-/--
-@isnad1 id=eq.0h6v.s8.c17e576b28d1 from=seed src=0 shape=e3416346 vocab=199ecf36
--/
 @[reassoc (attr := simp)]
 lemma ι_φ : ι f g ≫ φ f g = 0 := by
   dsimp [ι, φ]
   aesop
 
-/--
-@isnad1 id=eq.0h6v.s8.ae435db56293 from=seed src=0 shape=53d38abe vocab=53df01b5
--/
 @[reassoc (attr := simp)]
 lemma φ_π : φ f g ≫ π f g = 0 := by
   dsimp [φ, π]
@@ -194,13 +169,13 @@ noncomputable def snakeInput : ShortComplex.SnakeInput C where
       τ₃ := cokernel.π g }
   h₀ := by
     apply ShortComplex.isLimitOfIsLimitπ <;>
-      apply (KernelFork.isLimitMapConeEquiv _ _).2
+      apply (KernelFork.isLimitMapConeEquiv _ _).invFun
     · exact kernelIsKernel _
     · exact isLimit f g
     · exact kernelIsKernel _
   h₃ := by
     apply ShortComplex.isColimitOfIsColimitπ <;>
-      apply (CokernelCofork.isColimitMapCoconeEquiv _ _).2
+      apply (CokernelCofork.isColimitMapCoconeEquiv _ _).invFun
     · exact cokernelIsCokernel _
     · exact isColimit f g
     · exact cokernelIsCokernel _
@@ -215,9 +190,6 @@ noncomputable def δ : kernel g ⟶ cokernel f := (snakeInput f g).δ
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h6v.s8.2ca3b68d411e from=seed src=0 shape=0c129895 vocab=d56ff12d
--/
 lemma δ_fac : δ f g = - kernel.ι g ≫ cokernel.π f := by
   simpa using! (snakeInput f g).δ_eq (𝟙 _) (kernel.ι g ≫ biprod.inr) (-kernel.ι g)
     (by simp) (by aesop)
@@ -236,20 +208,13 @@ noncomputable abbrev kernelCokernelCompSequence : ComposableArrows C 5 :=
     (cokernel.map f (f ≫ g) (𝟙 _) g (by simp))
     (cokernel.map (f ≫ g) g f (𝟙 _) (by simp))
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 instance : Mono ((kernelCokernelCompSequence f g).map' 0 1) := by
   dsimp; infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 instance : Epi ((kernelCokernelCompSequence f g).map' 4 5) := by
   dsimp [ComposableArrows.Precomp.map]
   infer_instance
 
-/--
-@isnad1 id=exact.0h6v.s5.58f4f54b5301 from=seed src=0 shape=132f6127 vocab=7ee22448
--/
 lemma kernelCokernelCompSequence_exact :
     (kernelCokernelCompSequence f g).Exact :=
   (snakeInput f g).snake_lemma

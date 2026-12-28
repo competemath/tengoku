@@ -2,15 +2,14 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.Ring.Colimits
 public import Tengoku.Seed.Algebra.Category.Ring.Constructions
-public import Tengoku.Seed.Algebra.MvPolynomial.CommRing
 public import Tengoku.Seed.Topology.Algebra.Ring.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.FiniteProducts
+
+import Tengoku.Seed.CategoryTheory.Limits.Shapes.FiniteProducts
 
 /-!
 # Topology on `Hom(R, S)`
@@ -21,13 +20,13 @@ Alternatively, given a presentation `A = ℤ[xᵢ]/I`,
 this is the subspace topology `Hom(A, R) ↪ Hom(ℤ[xᵢ], R) = Rᶥ`.
 
 ## Main results
-- `CommRingCat.HomTopology.isClosedEmbedding_precomp_of_surjective`:
-  `Hom(A/I, R)` is a closed subspace of `Hom(A, R)` if `R` is Hausdorff.
-- `CommRingCat.HomTopology.mvPolynomialHomeomorph`:
-  `Hom(A[Xᵢ], R)` is homeomorphic to `Hom(A, R) × Rᶥ`.
-- `CommRingCat.HomTopology.isEmbedding_pushout`:
-  `Hom(B ⊗[A] C, R)` has the subspace topology from `Hom(B, R) × Hom(C, R)`.
 
+* `CommRingCat.HomTopology.isClosedEmbedding_precomp_of_surjective`:
+  `Hom(A/I, R)` is a closed subspace of `Hom(A, R)` if `R` is Hausdorff.
+* `CommRingCat.HomTopology.mvPolynomialHomeomorph`:
+  `Hom(A[Xᵢ], R)` is homeomorphic to `Hom(A, R) × Rᶥ`.
+* `CommRingCat.HomTopology.isEmbedding_pushout`:
+  `Hom(B ⊗[A] C, R)` has the subspace topology from `Hom(B, R) × Hom(C, R)`.
 -/
 
 @[expose] public section
@@ -51,25 +50,16 @@ This is a scoped instance in `CommRingCat.HomTopology`.
 scoped instance : TopologicalSpace (A ⟶ R) :=
   .induced (fun f ↦ f.hom : _ → A → R) inferInstance
 
-/--
-@isnad1 id=continuo.0h3v.s6.3331862c8a41 from=seed src=0 shape=ae44d97d vocab=aec8dbf8
--/
 @[fun_prop]
 nonrec lemma continuous_apply (x : A) :
     Continuous (fun f : A ⟶ R ↦ f.hom x) :=
   (continuous_apply x).comp continuous_induced_dom
 
 variable (R A) in
-/--
-@isnad1 id=isembedd.0h2v.s6.d57e6929d250 from=seed src=0 shape=39e3a4a0 vocab=6ed2a18f
--/
 lemma isEmbedding_hom :
     IsEmbedding (fun f : A ⟶ R ↦ (f.hom : A → R)) :=
   ⟨.induced _, fun _ _ e ↦ by ext; rw [e]⟩
 
-/--
-@isnad1 id=continuo.0h4v.s6.a42041a734c9 from=seed src=0 shape=434eea1d vocab=0d7576df
--/
 @[fun_prop]
 lemma continuous_precomp (f : A ⟶ B) :
     Continuous ((f ≫ ·) : (B ⟶ R) → (A ⟶ R)) :=
@@ -86,35 +76,28 @@ def precompHomeomorph (f : A ≅ B) :
   left_inv _ := by simp
   right_inv _ := by simp
 
-/--
-@isnad1 id=ishomeom.0h4v.s6.e89e65f4859f from=seed src=0 shape=6fed45f6 vocab=68615a32
--/
 lemma isHomeomorph_precomp (f : A ⟶ B) [IsIso f] :
     IsHomeomorph ((f ≫ ·) : (B ⟶ R) → (A ⟶ R)) :=
   (precompHomeomorph (asIso f)).isHomeomorph
 
 /-- `Hom(A/I, R)` has the subspace topology of `Hom(A, R)`.
-More generally, a surjection `A ⟶ B` gives rise to an embedding `Hom(B, R) ⟶ Hom(A, R)`
-@isnad1 id=isembedd.1h4v.s7.ce93feb50315 from=seed src=0 shape=6a1c624e vocab=6f34feb9
--/
+More generally, a surjection `A ⟶ B` gives rise to an embedding `Hom(B, R) ⟶ Hom(A, R)` -/
 lemma isEmbedding_precomp_of_surjective
     (f : A ⟶ B) (hf : Function.Surjective f) :
     Topology.IsEmbedding ((f ≫ ·) : (B ⟶ R) → (A ⟶ R)) := by
   refine IsEmbedding.of_comp (continuous_precomp _) (IsInducing.induced _).continuous ?_
   suffices IsEmbedding ((· ∘ f.hom) : (B → R) → (A → R)) from
-    this.comp (.induced (fun f g e ↦ by ext a; exact congr($e a)))
+    this.comp (.induced (fun f g e ↦ by ext a; congrm $e a))
   exact Function.Surjective.isEmbedding_comp _ hf
 
-/-- `Hom(A/I, R)` is a closed subspace of `Hom(A, R)` if `R` is T1.
-@isnad1 id=isclosed.1h4v.s7.ddf16ee3421d from=seed src=0 shape=59cf707a vocab=78910b07
--/
+/-- `Hom(A/I, R)` is a closed subspace of `Hom(A, R)` if `R` is T1. -/
 lemma isClosedEmbedding_precomp_of_surjective
     [T1Space R] (f : A ⟶ B) (hf : Function.Surjective f) :
     Topology.IsClosedEmbedding ((f ≫ ·) : (B ⟶ R) → (A ⟶ R)) := by
   refine ⟨isEmbedding_precomp_of_surjective f hf, ?_⟩
   have : IsClosed (⋂ i : RingHom.ker f.hom, { f : A ⟶ R | f i = 0 }) :=
-    isClosed_iInter fun x ↦ (isClosed_singleton (x := 0)).preimage (continuous_apply (R := R) x.1)
-  convert! this
+    isClosed_iInter fun x ↦ (isClosed_singleton (x := 0)).preimage (continuous_apply (R := R) x.val)
+  convert this
   ext x
   simp only [Set.mem_range, Set.mem_iInter, Set.mem_ofPred_eq, Subtype.forall, RingHom.mem_ker]
   constructor
@@ -127,7 +110,7 @@ lemma isClosedEmbedding_precomp_of_surjective
 noncomputable
 def mvPolynomialHomeomorph (σ : Type v) (R A : CommRingCat.{max u v})
     [TopologicalSpace R] [IsTopologicalRing R] :
-    (CommRingCat.of (MvPolynomial σ A) ⟶ R) ≃ₜ ((A ⟶ R) × (σ → R)) where
+    (↧(MvPolynomial σ A) ⟶ R) ≃ₜ ((A ⟶ R) × (σ → R)) where
   toFun f := ⟨CommRingCat.ofHom MvPolynomial.C ≫ f, fun i ↦ f (.X i)⟩
   invFun fx := CommRingCat.ofHom (MvPolynomial.eval₂Hom fx.1.hom fx.2)
   left_inv f := by ext <;> simp
@@ -142,16 +125,13 @@ def mvPolynomialHomeomorph (σ : Type v) (R A : CommRingCat.{max u v})
 open Limits
 
 variable (R A) in
-/--
-@isnad1 id=isclosed.0h2v.s7.d8e5e0367822 from=seed src=0 shape=093f7fc7 vocab=0f7c70a8
--/
 lemma isClosedEmbedding_hom [IsTopologicalRing R] [T1Space R] :
     IsClosedEmbedding (fun f : A ⟶ R ↦ (f.hom : A → R)) := by
-  let f : CommRingCat.of (MvPolynomial A (⊥_ CommRingCat)) ⟶ A :=
+  let f : ↧(MvPolynomial A (⊥_ CommRingCat)) ⟶ A :=
     CommRingCat.ofHom (MvPolynomial.eval₂Hom (initial.to A).hom id)
   have : Function.Surjective f := Function.LeftInverse.surjective (g := .X) fun x ↦ by simp [f]
   convert!
-    ((mvPolynomialHomeomorph A R (.of _)).trans
+    ((mvPolynomialHomeomorph A R ↧_).trans
           (.uniqueProd (⊥_ CommRingCat ⟶ R) _)).isClosedEmbedding.comp
       (isClosedEmbedding_precomp_of_surjective f this) using
     2 with g
@@ -167,9 +147,7 @@ instance [IsTopologicalRing R] [T1Space R] [CompactSpace R] :
 
 open Limits
 
-/-- `Hom(B ⊗[A] C, R)` has the subspace topology from `Hom(B, R) × Hom(C, R)`.
-@isnad1 id=isembedd.0h6v.s7.7d869b56760f from=seed src=0 shape=889b1571 vocab=61689d6f
--/
+/-- `Hom(B ⊗[A] C, R)` has the subspace topology from `Hom(B, R) × Hom(C, R)`. -/
 lemma isEmbedding_pushout [IsTopologicalRing R] (φ : A ⟶ B) (ψ : A ⟶ C) :
     IsEmbedding fun f : pushout φ ψ ⟶ R ↦ (pushout.inl φ ψ ≫ f, pushout.inr φ ψ ≫ f) := by
   -- The key idea: Let `X = Spec B` and `Y = Spec C`.
@@ -200,7 +178,7 @@ lemma isEmbedding_pushout [IsTopologicalRing R] (φ : A ⟶ B) (ψ : A ⟶ C) :
     ((isEmbedding_graph continuous_id).prodMap Homeomorph.sumArrowHomeomorphProdArrow.isEmbedding)
   have H := (mvPolynomialHomeomorph B R A).symm.isEmbedding.prodMap
     (mvPolynomialHomeomorph C R A).symm.isEmbedding
-  convert!
+  convert
     ((H.comp hF).comp (mvPolynomialHomeomorph _ R A).isEmbedding).comp
       (isEmbedding_precomp_of_surjective (R := R) fBC hfBC)
   have (s : _) : (pushout.inr φ ψ).hom (ψ.hom s) = (pushout.inl φ ψ).hom (φ.hom s) :=

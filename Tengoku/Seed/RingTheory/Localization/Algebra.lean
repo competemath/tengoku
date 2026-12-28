@@ -2,16 +2,14 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.LocalizedModule.IsLocalization
-public import Tengoku.Seed.RingTheory.Ideal.Maps
 public import Tengoku.Seed.RingTheory.Localization.BaseChange
-public import Tengoku.Seed.RingTheory.Localization.Basic
-public import Tengoku.Seed.RingTheory.Localization.Ideal
 public import Tengoku.Seed.RingTheory.PolynomialAlgebra
+
+import Tengoku.Seed.RingTheory.Localization.Ideal
 
 /-!
 # Localization of algebra maps
@@ -23,7 +21,6 @@ localization commutes with taking kernels for ring homomorphisms.
 
 The proof that localization commutes with taking kernels does not use the result for linear maps,
 as the translation is currently tedious and can be unified easily after the localization refactor.
-
 -/
 
 @[expose] public section
@@ -37,18 +34,10 @@ variable {R S P : Type*} (Q : Type*) [CommSemiring R] [CommSemiring S] [CommSemi
 open IsLocalization in
 variable (M S) in
 /-- The span of `I` in a localization of `R` at `M` is the localization of `I` at `M`. -/
--- TODO: golf using `Ideal.localized'_eq_map`
 instance Algebra.idealMap_isLocalizedModule (I : Ideal R) :
-    IsLocalizedModule M (Algebra.idealMap I (S := S)) where
-  map_units x :=
-    (Module.End.isUnit_iff _).mpr ⟨fun a b e ↦ Subtype.ext ((map_units S x).mul_right_injective
-      (by simpa [Algebra.smul_def] using congr(($e).1))),
-      fun a ↦ ⟨⟨_, Ideal.mul_mem_left _ (map_units S x).unit⁻¹.1 a.2⟩,
-        Subtype.ext (by simp [Algebra.smul_def, ← mul_assoc])⟩⟩
-  surj y :=
-    have ⟨x, hx⟩ := (mem_map_algebraMap_iff M S).mp y.property
-    ⟨x, Subtype.ext (by simp [Submonoid.smul_def, Algebra.smul_def, mul_comm, hx])⟩
-  exists_of_eq h := ⟨_, Subtype.ext (exists_of_eq congr(($h).1)).choose_spec⟩
+    IsLocalizedModule M (Algebra.idealMap S I) :=
+  .of_linearEquiv M (Submodule.toLocalized' S M _ I)
+    ((LinearEquiv.ofEq _ _ (Ideal.localized'_eq_map S M I)).restrictScalars R)
 
 lemma IsLocalization.ker_map (hT : Submonoid.map g M = T) :
     RingHom.ker (IsLocalization.map Q g (hT.symm ▸ M.le_comap_map) : S →+* Q) =
@@ -106,10 +95,11 @@ instance isLocalization_algebraMapSubmonoid_map_algHom (f : A →ₐ[R] B) :
   infer_instance
 
 /-- An algebra map `A →ₐ[R] B` induces an algebra map on localizations `Aₚ →ₐ[Rₚ] Bₚ`. -/
-noncomputable def mapₐ (f : A →ₐ[R] B) : Aₚ →ₐ[Rₚ] Bₚ :=
-  ⟨IsLocalization.map Bₚ f.toRingHom (Algebra.algebraMapSubmonoid_le_comap M f), fun r ↦ by
+noncomputable def mapₐ (f : A →ₐ[R] B) : Aₚ →ₐ[Rₚ] Bₚ where
+  __ := IsLocalization.map Bₚ f.toRingHom (Algebra.algebraMapSubmonoid_le_comap M f)
+  commutes' r := by
     obtain ⟨a, m, rfl⟩ := IsLocalization.exists_mk'_eq M r
-    simp [algebraMap_mk' (S := A), algebraMap_mk' (S := B), map_mk']⟩
+    simp [algebraMap_mk' (S := A), algebraMap_mk' (S := B), map_mk']
 
 @[simp]
 lemma mapₐ_coe (f : A →ₐ[R] B) :
@@ -149,7 +139,7 @@ lemma map_eq_toLinearMap_mapₐ (f : A →ₐ[R] B) :
       (IsScalarTower.toAlgHom R B Bₚ).toLinearMap f.toLinearMap =
       (IsLocalization.mapₐ M Rₚ Aₚ Bₚ f).toLinearMap := by
   ext x
-  exact DFunLike.congr_fun (mapExtendScalars_eq_toLinearMap_mapₐ M Rₚ Aₚ Bₚ f) x
+  congrm $(mapExtendScalars_eq_toLinearMap_mapₐ M Rₚ Aₚ Bₚ f) x
 
 lemma map_linearMap_eq_toLinearMap_mapₐ :
     IsLocalizedModule.map M (Algebra.linearMap R Rₚ) (IsScalarTower.toAlgHom R A Aₚ).toLinearMap
@@ -164,11 +154,11 @@ open IsLocalization
 
 /-- The canonical linear map from the kernel of an algebra homomorphism to its localization. -/
 noncomputable def AlgHom.toKerIsLocalization (f : A →ₐ[R] B) :
-    RingHom.ker f →ₗ[A] RingHom.ker (mapₐ M Rₚ Aₚ Bₚ f) :=
+    RingHom.ker (f : A →+* B) →ₗ[A] RingHom.ker (mapₐ M Rₚ Aₚ Bₚ f : Aₚ →+* Bₚ) :=
   RingHom.toKerIsLocalization Aₚ Bₚ f.toRingHom (algebraMapSubmonoid_le_comap M f)
 
 @[simp]
-lemma AlgHom.toKerIsLocalization_apply (f : A →ₐ[R] B) (x : RingHom.ker f) :
+lemma AlgHom.toKerIsLocalization_apply (f : A →ₐ[R] B) (x : RingHom.ker (f : A →+* B)) :
     AlgHom.toKerIsLocalization M Rₚ Aₚ Bₚ f x =
       RingHom.toKerIsLocalization Aₚ Bₚ f.toRingHom (algebraMapSubmonoid_le_comap M f) x :=
   rfl
@@ -186,10 +176,12 @@ end Algebra
 namespace Polynomial
 
 attribute [local instance] Polynomial.algebra in
-/-- If `A` is the localization of `R` at a submonoid `S`, then `A[X]` is the localization of
+/--
+If `A` is the localization of `R` at a submonoid `S`, then `A[X]` is the localization of
 `R[X]` at `S.map Polynomial.C`.
 
-See also `MvPolynomial.isLocalization` for the multivariate case. -/
+See also `MvPolynomial.isLocalization` for the multivariate case.
+-/
 lemma isLocalization {R} [CommSemiring R] (S : Submonoid R) (A) [CommSemiring A] [Algebra R A]
     [IsLocalization S A] : IsLocalization (S.map C) A[X] :=
   isLocalizedModule_iff_isLocalization.mp <| (isLocalizedModule_iff_isBaseChange S A _).mpr <|

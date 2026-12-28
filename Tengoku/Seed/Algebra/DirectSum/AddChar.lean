@@ -2,7 +2,7 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -30,9 +30,6 @@ section DirectSum
 def directSum (ψ : ∀ i, AddChar (G i) R) : AddChar (⨁ i, G i) R :=
   toAddMonoidHomEquiv.symm <| DirectSum.toAddMonoid fun i ↦ toAddMonoidHomEquiv (ψ i)
 
-/--
-@isnad1 id=injectiv.0h3v.s7.d46ca9fc55d8 from=seed src=0 shape=3239451c vocab=eace3967
--/
 lemma directSum_injective :
     Injective (directSum : (∀ i, AddChar (G i) R) → AddChar (⨁ i, G i) R) := by
   refine toAddMonoidHomEquiv.symm.injective.comp <| DirectSum.toAddMonoid_injective.comp ?_

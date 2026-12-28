@@ -1,5 +1,5 @@
 /-
-Changed for Tengoku: copied from LeanSearchClient (leanprover-community/LeanSearchClient at ba67e212be11); import paths rewritten.
+Changed for Tengoku: copied from LeanSearchClient (leanprover-community/LeanSearchClient at a80446b3b976); import paths rewritten.
 -/
 -- This module serves as the root of the `LeanSearchClient` library.
 -- Import modules here that should be built as part of the library.

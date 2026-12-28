@@ -2,7 +2,7 @@
 Copyright (c) 2026 Thomas Browning, Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,7 +18,8 @@ irreducible component is not already reduced. Instead, we take the closed subsch
 the kernel of the restriction to the complement of the union of the other irreducible components.
 For example, if `X` is irreducible then this will give back the original scheme `X`.
 
-## Main definition
+## Main definitions
+
 * `AlgebraicGeometry.Scheme.irreducibleComponentIdeal`: The ideal sheaf data associated to an
   irreducible component of a Noetherian scheme.
 * `AlgebraicGeometry.Scheme.irreducibleComponent`: The subscheme structure on an irreducible
@@ -28,7 +29,6 @@ For example, if `X` is irreducible then this will give back the original scheme 
 
 Prove that for affine schemes this subscheme structure is defined by the kernel of the
 localization away from the union of the other minimal prime ideals.
-
 -/
 
 @[expose] public section
@@ -55,9 +55,6 @@ def irreducibleComponentIdeal : X.IdealSheafData where
     exact (closure_sUnion_irreducibleComponents_sdiff_singleton
       TopologicalSpace.NoetherianSpace.finite_irreducibleComponents Z hZ).symm
 
-/--
-@isnad1 id=eq.1h2v.s6.9739d7af21cd from=seed src=0 shape=0a33794a vocab=d327e9f5
--/
 theorem irreducibleComponentIdeal_def :
     irreducibleComponentIdeal X Z hZ = (irreducibleComponentOpen X Z).ι.ker := by
   ext
@@ -71,11 +68,8 @@ noncomputable def irreducibleComponent : Scheme :=
 noncomputable def irreducibleComponentι : X.irreducibleComponent Z hZ ⟶ X :=
   (X.irreducibleComponentIdeal Z hZ).subschemeι
 
-/--
-@isnad1 id=eq.1h3v.s8.4a6a660b6598 from=seed src=0 shape=bd302d00 vocab=81842177
--/
 lemma irreducibleComponentι_apply (x : X.irreducibleComponent Z hZ) :
-    X.irreducibleComponentι Z hZ x = x.1 :=
+    X.irreducibleComponentι Z hZ x = x.val :=
   rfl
 
 instance : IsClosedImmersion (X.irreducibleComponentι Z hZ) :=
@@ -85,9 +79,6 @@ instance : IrreducibleSpace (X.irreducibleComponent Z hZ) :=
   Subtype.irreducibleSpace hZ.1
 
 include hZ in
-/--
-@isnad1 id=eq.1h2v.s7.89428988c3c5 from=seed src=0 shape=10d6eef1 vocab=843ee457
--/
 theorem irreducibleComponentOpen_eq_top [IrreducibleSpace X] :
     irreducibleComponentOpen X Z = ⊤ := by
   rw [irreducibleComponents_eq_singleton, Set.mem_singleton_iff] at hZ

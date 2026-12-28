@@ -2,7 +2,7 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon, Patrick Massot, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,6 @@ This file provides only the notation for (componentwise) `0`, `1`, `+`, `*`, `�
 (pairwise) product types. See `Mathlib/Algebra/Group/Prod.lean` for the `Monoid` and `Group`
 instances. There is also an instance of the `Star` notation typeclass, but no default notation is
 included.
-
 -/
 
 public section
@@ -169,6 +168,5 @@ theorem snd_star (x : R × S) : (star x).2 = star x.2 := rfl
 theorem star_def (x : R × S) : star x = (star x.1, star x.2) := rfl
 
 end Star
-
 
 end Prod

@@ -2,20 +2,19 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.WidePullbacks
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.IsTerminal
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.WidePullbacks
 
 /-!
 # Existence of wide pullbacks when the target object is terminal
 
 In this file, we show that the wide pullback of a family of arrows `objs j ⟶ B`
 exists when `B` is terminal and the product of the objects `objs j` exists.
-
 -/
 
 @[expose] public section

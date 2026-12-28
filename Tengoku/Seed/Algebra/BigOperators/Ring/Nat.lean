@@ -2,13 +2,14 @@
 Copyright (c) 2024 Pim Otte. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pim Otte
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Lemmas
 public import Tengoku.Seed.Data.Set.Finite.Lattice
 public import Tengoku.Seed.SetTheory.Cardinal.Finite
+
+import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Lemmas
 
 /-!
 # Big operators on a finset in the natural numbers
@@ -50,7 +51,7 @@ theorem card_preimage_eq_sum_card_image_eq {M : Type*} {f : ι → M} {s : Finse
   · simpa [← Finset.coe_inj, t] using Set.image_preimage_eq_inter_range
   · rw [Nat.card_eq_card_finite_toFinset (hb _ (by aesop))]
     suffices {a | f a = m} ⊆ ht.toFinset from
-      congr_arg (Finset.card ·) (Finset.ext_iff.mpr fun a ↦ by simpa using fun h ↦ this h)
+      congr($(Finset.ext_iff.mpr fun a ↦ by simpa using fun h ↦ this h).card)
     intro _ h
     simp_all
 

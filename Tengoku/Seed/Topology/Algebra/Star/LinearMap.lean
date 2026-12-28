@@ -2,7 +2,7 @@
 Copyright (c) 2025 Monica Omar. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Monica Omar
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,7 +22,8 @@ This is the continuous version of the intrinsic star on linear maps (see
 
 Because there is a global `star` instance on `H →L[𝕜] H` (defined as the linear map adjoint on
 Hilbert spaces), which is mathematically distinct from this `star`, we provide
-this instance on `WithConv (E →L[R] F)`. -/
+this instance on `WithConv (E →L[R] F)`.
+-/
 
 public section
 
@@ -36,8 +37,8 @@ open WithConv
 
 /-- The intrinsic star operation on continuous linear maps defined by
 `(star f) x = star (f (star x))`. -/
-instance intrinsicStar : Star (WithConv (E →L[R] F)) where star f := toConv <|
-  { (star (toConv f.ofConv.toLinearMap)).ofConv with }
+instance intrinsicStar : Star (WithConv (E →L[R] F)) where
+  star f := toConv { (star (toConv f.ofConv.toLinearMap)).ofConv with }
 
 @[simp] theorem intrinsicStar_apply (f : WithConv (E →L[R] F)) (x : E) :
     star f x = star (f (star x)) := rfl

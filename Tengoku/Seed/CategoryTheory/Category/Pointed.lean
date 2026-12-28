@@ -2,12 +2,12 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Forget
 public import Tengoku.Seed.CategoryTheory.Adjunction.Basic
+public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Forget
 
 /-!
 # The category of pointed types
@@ -21,7 +21,6 @@ This defines `Pointed`, the category of pointed types.
 -/
 
 @[expose] public section
-
 
 open CategoryTheory
 
@@ -86,13 +85,14 @@ instance largeCategory : LargeCategory Pointed where
 @[simp] lemma Hom.comp_toFun' {X Y Z : Pointed.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g).toFun = g.toFun ∘ f.toFun := rfl
 
+@[macro_inline]
 instance (X Y : Pointed) : FunLike { f : X → Y // f X.point = Y.point } X Y where
   coe f := f
   coe_injective _ _ := Subtype.ext
 
 instance hasForget : ConcreteCategory Pointed fun X Y => { f : X → Y // f X.point = Y.point } where
-  hom f := ⟨f.1, f.2⟩
-  ofHom f := ⟨f.1, f.2⟩
+  hom f := ⟨f.toFun, f.map_point⟩
+  ofHom f := ⟨f.val, f.property⟩
 
 /-- Constructs an isomorphism between pointed types from an equivalence that preserves the point
 between them. -/

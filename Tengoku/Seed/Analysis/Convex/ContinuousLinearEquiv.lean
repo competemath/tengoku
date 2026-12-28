@@ -2,12 +2,12 @@
 Copyright (c) 2025 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Convex.Strict
-public import Tengoku.Seed.Topology.Algebra.Module.Equiv
+public import Tengoku.Seed.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # (Pre)images of strict convex sets under continuous linear equivalences
@@ -25,9 +25,6 @@ variable {𝕜 E F : Type*}
 
 namespace ContinuousLinearEquiv
 
-/--
-@isnad1 id=iff.0h5v.s8.27851f82df46 from=seed src=0 shape=290186b3 vocab=26ca401c
--/
 @[simp]
 lemma strictConvex_preimage {s : Set F} (e : E ≃L[𝕜] F) :
     StrictConvex 𝕜 (e ⁻¹' s) ↔ StrictConvex 𝕜 s :=
@@ -35,9 +32,6 @@ lemma strictConvex_preimage {s : Set F} (e : E ≃L[𝕜] F) :
     h.linear_preimage e.symm.toLinearMap e.symm.continuous e.symm.injective,
     fun h ↦ h.linear_preimage e.toLinearMap e.continuous e.injective⟩
 
-/--
-@isnad1 id=iff.0h5v.s8.836b9b448a2c from=seed src=0 shape=de46e785 vocab=7ef0aa7c
--/
 @[simp]
 lemma strictConvex_image {s : Set E} (e : E ≃L[𝕜] F) :
     StrictConvex 𝕜 (e '' s) ↔ StrictConvex 𝕜 s := by

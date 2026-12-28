@@ -2,7 +2,7 @@
 Copyright (c) 2025 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,9 +19,9 @@ public section
 
 /-- An affine monoid is a finitely generated cancellative torsion-free commutative monoid. -/
 class abbrev IsAffineAddMonoid (M : Type*) [AddCommMonoid M] : Prop :=
-  IsCancelAdd M, AddMonoid.FG M, IsAddTorsionFree M
+  IsCancelAdd M, AddMonoid.FG M, HasUniqueDiv M
 
 /-- An affine monoid is a finitely generated cancellative torsion-free commutative monoid. -/
 @[to_additive]
 class abbrev IsAffineMonoid (M : Type*) [CommMonoid M] : Prop :=
-  IsCancelMul M, Monoid.FG M, IsMulTorsionFree M
+  IsCancelMul M, Monoid.FG M, HasUniqueRoots M

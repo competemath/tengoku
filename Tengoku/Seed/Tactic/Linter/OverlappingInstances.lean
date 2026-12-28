@@ -2,13 +2,13 @@
 Copyright (c) 2026 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid, Thomas R. Murrills
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Lean.Elab.Command
 public meta import Tengoku.Seed.Std.Lean.Position
-public import Tengoku.Seed.Tactic.Linter.UnusedInstancesInType
+public meta import Lean.Elab.Command
+public meta import Tengoku.Seed.Lean.Elab.InfoTree
 
 /-!
 # A linter for declarations with local instances that overlap
@@ -17,14 +17,14 @@ If the same data can be obtained from two different instances, we risk having
 non-defeq versions of that data. This situation is known as an "instance diamond".
 This linter warns against instance diamonds in local contexts.
 
-This is a syntax linter. It is run on partially and fully elaborated declarations.
+This is registered as a linter in `Mathlib.Tactic.Linter.DeclType`.
 
 To find diamonds, we compute the parent classes of each local instance.
 For classes that aren't structures, this is just the class itself.
 If any of these parent classes is duplicated, we throw a warning.
 
 This linter also warns on redundant proposition classes, i.e. those that can be synthesized from
-the other instances in the local context. (Note: we do *not* warn on proposition classes that
+the other instances in the local context. (Note: we do _not_ warn on proposition classes that
 merely overlap.) Even though redundant proposition classes cause no meaningful issue, they are
 still undesirable.
 
@@ -32,11 +32,9 @@ A common case where this linter may fire is if the same type class assumption is
 `variable` statement and a declaration. This kind of variable shadowing does not actually produce
 declarations with duplicate type class assumptions, but it is still not desirable.
 
-
 ## TODO
 
 Support declarations without bodies (`structure`s/`class`es/`inductive`s etc.)
-
 -/
 
 open Lean Meta Elab Command
@@ -58,14 +56,16 @@ def eraseInstances (e : Expr) : MetaM Expr := do
       args := args.set! i default
   return mkAppN f args
 
-/-- Compute the parent classes of `cls`, excluding parent classes that have a parent themselves.
+/--
+Compute the parent classes of `cls`, excluding parent classes that have a parent themselves.
 The reason to exclude such classes is that if there is a duplication in such a class,
 then there will necessarily also be a duplication in its parent.
 If `cls` carries data, then only consider parents that carry data.
 If `cls` is a non-structure class, this simply returns `#[cls]`.
 
 The resulting expressions contain bound variables that correspond to the parameters of `cls`.
-The universe levels and bound variables need to be instantiated to get concrete data projections. -/
+The universe levels and bound variables need to be instantiated to get concrete data projections.
+-/
 partial def getAbstractProjections (cls : Name) : CoreM (Array Expr) := do
   let cinfo ← getConstInfo cls
   MetaM.run' <| forallTelescope cinfo.type fun xs type ↦ do
@@ -137,7 +137,7 @@ partial def findOverlappingInstances : MetaM (ExprMap (Array FVarId)) := do
   return overlaps
 
 /-- Lints against overlaps between instances in the local contexts of declarations. -/
-register_option linter.overlappingInstances : Bool := {
+public register_option linter.overlappingInstances : Bool := {
   defValue := true
   descr := "enable the overlapping instances linter."
 }
@@ -212,25 +212,16 @@ open Linter in
 /--
 Lints against data-carrying overlaps between instances in the local contexts of declarations.
 -/
-def overlappingInstances : Linter where
-  run := UnusedInstancesInType.withSetBoolOptionIn fun cmd => do
-    unless getLinterValue linter.overlappingInstances (← getLinterOptions) do
-      return
-    -- Note: we don't break on errors; we want to lint even on partial declarations
-    profileitM Exception "overlappingInstancesLinter" (← getOptions) do
-    for t in ← getInfoTrees do
-      for (ref, ctx, info) in t.getDeclBodyInfos do
-        let some (lctx, expectedType?) := info.getLCtx? | pure ()
-        withTraceNode `overlappingInstances
-          (fun _ ↦ return m!"linting `{.ofConstName <| ctx.parentDecl?.getD .anonymous}`") do
-        let some msg ← runLinter ctx lctx expectedType? | pure ()
-        /- Log the warning from the declaration's selection range (usually the declaration name,
-        or `instance`) to the body if possible. This underlines the hypotheses and type,
-        and makes the warning visible in the infoview when the cursor is within the body. -/
-        let declRange? ← ctx.parentDecl?.bindM findDeclarationSyntaxRange?
-        let ref := declRange?.elim ref (mkNullNode #[.ofRange ·, ref])
-        logLint linter.overlappingInstances ref msg
-
-initialize addLinter overlappingInstances
+public def overlappingInstances (bodyRef : Syntax) (ctx : ContextInfo) (info : Info) : CommandElabM Unit := do
+  let some (lctx, expectedType?) := info.getLCtx? | pure ()
+  withTraceNode `overlappingInstances
+    (fun _ ↦ return m!"linting `{.ofConstName <| ctx.parentDecl?.getD .anonymous}`") do
+  let some msg ← runLinter ctx lctx expectedType? | pure ()
+  /- Log the warning from the declaration's selection range (usually the declaration name,
+  or `instance`) to the body if possible. This underlines the hypotheses and type,
+  and makes the warning visible in the infoview when the cursor is within the body. -/
+  let declRange? ← ctx.parentDecl?.bindM findDeclarationSyntaxRange?
+  let ref := declRange?.elim bodyRef (mkNullNode #[.ofRange ·, bodyRef])
+  logLint linter.overlappingInstances ref msg
 
 end Mathlib.Linter.OverlappingInstances

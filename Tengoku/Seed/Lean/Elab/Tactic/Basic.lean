@@ -2,16 +2,17 @@
 Copyright (c) 2023 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn, Jon Eugster
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Lean.Meta
+public meta import Tengoku.Seed.Lean.Meta
+
 /-!
 # Additions to `Lean.Elab.Tactic.Basic`
 -/
 
-@[expose] public section
+public meta section
 
 open Lean Elab Tactic
 
@@ -22,5 +23,19 @@ Remark: note that `MVarId.getType'` uses `whnf` instead of `cleanupAnnotations`,
 `MVarId.getType''` also uses `cleanupAnnotations` -/
 def getMainTarget'' : TacticM Expr := do
   (← getMainGoal).getType''
+
+/-- Runs `x`, and if `x` throws an exception, rewinds the tactic state _except_ for the `InfoState`
+and `Messages`. This means that hovers and error messages created within `x` are preserved.
+
+Note: `x` is run under `withSaveInfoContext` in order to propagate hovers and messages correctly.
+This means that pre-existing infotrees are not accessible from within `x`. -/
+def commitIfNoExPreservingInfoAndMessages {α} (x : TacticM α) : TacticM α := do
+  let saved ← saveState
+  Tactic.tryCatch (withSaveInfoContext x) fun ex => do
+    let saved := { saved with
+      term.meta.core.infoState := ← getInfoState
+      term.meta.core.messages := (← getThe Core.State).messages }
+    restoreState saved
+    throw ex
 
 end Lean.Elab.Tactic

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Yizheng Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yizheng Zhu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,6 +13,7 @@ public import Tengoku.Seed.MeasureTheory.Integral.IntervalIntegral.Basic
 # Some properties of the interval integral of `fun x ↦ slope f x (x + c)`, given a constant `c : ℝ`
 
 This file proves that:
+
 * `IntervalIntegrable.intervalIntegrable_slope`: If `f` is interval integrable on `a..(b + c)`
   where `a ≤ b` and `0 ≤ c`, then `fun x ↦ slope f x (x + c)` is interval integrable on `a..b`.
 * `MonotoneOn.intervalIntegrable_slope`: If `f` is monotone on `a..(b + c)`
@@ -22,6 +23,7 @@ This file proves that:
   at most `f (b + c) - f a`.
 
 ## Tags
+
 interval integrable, interval integral, monotone, slope
 -/
 

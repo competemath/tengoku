@@ -2,11 +2,10 @@
 Copyright (c) 2024 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Eigenspace.Basic
 public import Tengoku.Seed.LinearAlgebra.Eigenspace.Triangularizable
 public import Tengoku.Seed.LinearAlgebra.Semisimple
 
@@ -26,7 +25,6 @@ endomorphisms.
   the eigenspaces of a semisimple endomorphism span the whole space.
 * `Module.End.IsSemisimple.eq_zero_iff_forall_eigenvalue`: a semisimple endomorphism over
   an algebraically closed field is zero iff all eigenvalues are zero.
-
 -/
 
 public section
@@ -58,7 +56,7 @@ lemma apply_eq_of_mem_of_comm_of_isFinitelySemisimple_of_isNil
   suffices IsNilpotent ((g - algebraMap R (End R M) μ).restrict h₂) by
     replace this : g.restrict h₁ - algebraMap R (End R p) μ = 0 :=
       eq_zero_of_isNilpotent_of_isFinitelySemisimple this (by simpa using hss.restrict _)
-    simpa [LinearMap.restrict_apply, sub_eq_zero] using LinearMap.congr_fun this ⟨m, hm⟩
+    simpa [LinearMap.restrict_apply, sub_eq_zero] using congr($this ⟨m, hm⟩)
   simpa [LinearMap.restrict_sub h₄ h₃] using (LinearMap.restrict_commute hfg h₄ h₃).isNilpotent_sub
     (f.isNilpotent_restrict_sub_algebraMap μ l) (Module.End.isNilpotent.restrict h₃ hnil)
 

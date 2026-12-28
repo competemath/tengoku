@@ -2,7 +2,7 @@
 Copyright (c) 2025 Jeremy Tan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Tan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,14 +14,21 @@ public import Tengoku.Seed.Topology.MetricSpace.Defs
 
 An embedding of a graph into some metric space is _unit-distance_ if the distance between any two
 adjacent vertices is 1. The space in question is usually the Euclidean plane, but can also be
-higher-dimensional Euclidean space or the sphere (cf. [Frankl_2020]). We do not require nonadjacent
-vertices to not be distance 1 apart as [hong2014] does.
+higher-dimensional Euclidean space or the sphere (cf.
+{cite "Frankl_2020"}[Frankl–Kupavskii–Swanepoel 2020]). We do not require nonadjacent vertices to
+not be distance 1 apart as {cite "hong2014"}[Hong–Ismailescu 2014] does.
 
 ## Main definitions
 
 * `G.UnitDistEmbedding E` is a unit-distance embedding of `G` into `E`.
 * `UnitDistEmbedding.copy`, `UnitDistEmbedding.embed`, `UnitDistEmbedding.iso`: transfer a
   unit-distance embedding down a `Copy`, graph embedding or graph isomorphism respectively.
+
+## References
+
+* {cite "Frankl_2020"}[N. Frankl, A. Kupavskii, K. J. Swanepoel,
+  _Embedding graphs in Euclidean space_]
+* {cite "hong2014"}[J. H. Hong, D. Ismailescu, _On the Euclidean dimension of graphs_]
 -/
 
 @[expose] public section

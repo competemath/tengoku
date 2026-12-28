@@ -2,18 +2,19 @@
 Copyright (c) 2014 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Gabriel Ebner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.DivInvMonoid
+public import Tengoku.Seed.Algebra.Group.Monoid
 public import Tengoku.Seed.Data.Nat.Init
+public import Tengoku.Seed.Tactic.OfNat
 public import Tengoku.Seed.Tactic.SplitIfs
 
 /-!
 # Cast of natural numbers
 
-This file defines the *canonical* homomorphism from the natural numbers into an
+This file defines the _canonical_ homomorphism from the natural numbers into an
 `AddMonoid` with a one.  In additive monoids with one, there exists a unique
 such homomorphism and we store it in the `natCast : ℕ → R` field.
 
@@ -186,5 +187,13 @@ section nsmul
 @[simp] lemma nsmul_one {A} [AddMonoidWithOne A] : ∀ n : ℕ, n • (1 : A) = n
   | 0 => by simp [zero_nsmul]
   | n + 1 => by simp [succ_nsmul, nsmul_one n]
+
+lemma Nat.cast_mul_eq_nsmul {A} [AddMonoidWithOne A] (n m : ℕ) :
+    (↑(n * m : ℕ) : A) = n • (m : A) := by
+  rw [← nsmul_one, ← nsmul_one, mul_nsmul']
+
+lemma Nat.cast_mul_eq_nsmul' {A} [AddMonoidWithOne A] (n m : ℕ) :
+    (↑(n * m : ℕ) : A) = m • (n : A) :=
+  Nat.mul_comm m n ▸ Nat.cast_mul_eq_nsmul m n
 
 end nsmul

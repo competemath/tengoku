@@ -2,7 +2,7 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,7 +25,7 @@ complements.
 * `Booleanisation.liftLatticeHom`: Boolean algebra containing a given generalised Boolean algebra as
   a sublattice.
 
-## Future work
+## TODO
 
 If mathlib ever acquires `GenBoolAlg`, the category of generalised Boolean algebras, then one could
 show that `Booleanisation` is the free functor from `GenBoolAlg` to `BoolAlg`.
@@ -37,10 +37,12 @@ open Function
 
 variable {α : Type*}
 
-/-- Boolean algebra containing a given generalised Boolean algebra `α` as a sublattice.
+/--
+Boolean algebra containing a given generalised Boolean algebra `α` as a sublattice.
 
 This should be thought of as made of a copy of `α` (representing elements of `α`) living under
-another copy of `α` (representing complements of elements of `α`). -/
+another copy of `α` (representing complements of elements of `α`).
+-/
 def Booleanisation (α : Type*) := α ⊕ α
 
 namespace Booleanisation

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Lu-Ming Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lu-Ming Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,9 +15,9 @@ This file contains definitions and properties concerning orthogonality of rows a
 
 ## Main results
 
-- `matrix.HasOrthogonalRows`:
+* `matrix.HasOrthogonalRows`:
   `A.HasOrthogonalRows` means `A` has orthogonal (with respect to `dotProduct`) rows.
-- `matrix.HasOrthogonalCols`:
+* `matrix.HasOrthogonalCols`:
   `A.HasOrthogonalCols` means `A` has orthogonal (with respect to `dotProduct`) columns.
 
 ## Tags

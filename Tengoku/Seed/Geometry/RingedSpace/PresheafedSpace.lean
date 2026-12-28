@@ -2,13 +2,13 @@
 Copyright (c) 2019 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Adjunction.FullyFaithful
-public import Tengoku.Seed.CategoryTheory.Elementwise
 public import Tengoku.Seed.Topology.Sheaves.Presheaf
+
+import Tengoku.Seed.CategoryTheory.Adjunction.FullyFaithful
 
 /-!
 # Presheafed spaces
@@ -21,7 +21,6 @@ presheaves.
 -/
 
 @[expose] public section
-
 
 open Opposite CategoryTheory CategoryTheory.Category CategoryTheory.Functor TopCat TopologicalSpace
   Topology
@@ -63,7 +62,7 @@ def const (X : TopCat) (Z : C) : PresheafedSpace C where
   presheaf := (Functor.const _).obj Z
 
 instance [Inhabited C] : Inhabited (PresheafedSpace C) :=
-  ⟨const (TopCat.of PEmpty) default⟩
+  ⟨const ↧PEmpty default⟩
 
 /-- A morphism between presheafed spaces `X` and `Y` consists of a continuous map
 `f` between the underlying topological spaces, and a (note: contravariant!) map
@@ -178,7 +177,6 @@ theorem comp_c_app {X Y Z : PresheafedSpace C} (α : X ⟶ Y) (β : Y ⟶ Z) (U)
     (α ≫ β).c.app U = β.c.app U ≫ α.c.app (op ((Opens.map β.base).obj (unop U))) :=
   rfl
 
-set_option backward.defeqAttrib.useBackward true in
 theorem congr_app {X Y : PresheafedSpace C} {α β : X ⟶ Y} (h : α = β) (U) :
     α.c.app U = β.c.app U ≫ X.presheaf.map (eqToHom (by subst h; rfl)) := by
   subst h
@@ -200,13 +198,12 @@ section Iso
 
 variable {X Y : PresheafedSpace C}
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- An isomorphism of `PresheafedSpace`s is a homeomorphism of the underlying space, and a
 natural transformation between the sheaves.
 -/
 @[simps hom inv]
-def isoOfComponents (H : X.1 ≅ Y.1) (α : H.hom _* X.2 ≅ Y.2) : X ≅ Y where
+def isoOfComponents (H : X.carrier ≅ Y.carrier) (α : H.hom _* X.presheaf ≅ Y.presheaf) : X ≅ Y where
   hom :=
     { base := H.hom
       c := α.inv }
@@ -223,26 +220,23 @@ def isoOfComponents (H : X.1 ≅ Y.1) (α : H.hom _* X.2 ≅ Y.2) : X ≅ Y wher
     simp only [eqToHom_map, eqToHom_app, eqToHom_trans_assoc, eqToHom_refl, id_comp]
     apply Iso.inv_hom_id_app
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- Isomorphic `PresheafedSpace`s have naturally isomorphic presheaves. -/
 @[simps]
-def sheafIsoOfIso (H : X ≅ Y) : Y.2 ≅ H.hom.base _* X.2 where
+def sheafIsoOfIso (H : X ≅ Y) : Y.presheaf ≅ H.hom.base _* X.presheaf where
   hom := H.hom.c
   inv := Presheaf.pushforwardToOfIso ((forget _).mapIso H).symm H.inv.c
   hom_inv_id := by
     ext U
     rw [NatTrans.comp_app]
-    simpa using! congr_arg (fun f => f ≫ eqToHom _) (congr_app H.inv_hom_id (op U))
+    simpa using! congr_arg (fun f => f ≫ eqToHom _) (congr_app H.inv_hom_id U)
   inv_hom_id := by
     ext U
     dsimp
-    rw [NatTrans.id_app]
-    simp only [Presheaf.pushforwardToOfIso_app, Iso.symm_inv, mapIso_hom, forget_map,
-      Iso.symm_hom, mapIso_inv, eqToHom_map, assoc]
-    have eq₁ := congr_app H.hom_inv_id (op ((Opens.map H.hom.base).obj U))
+    simp only [Presheaf.pushforwardToOfIso_app, eqToHom_map, assoc]
+    have eq₁ := congr_app H.hom_inv_id (op ((Opens.map H.hom.base).obj U.unop))
     have eq₂ := H.hom.c.naturality (eqToHom (congr_obj (congr_arg Opens.map
-      ((forget C).congr_map H.inv_hom_id.symm)) U)).op
+      ((forget C).congr_map H.inv_hom_id.symm)) U.unop)).op
     rw [id_c, NatTrans.id_app, id_comp, eqToHom_map, comp_c_app] at eq₁
     rw [eqToHom_op, eqToHom_map] at eq₂
     erw [eq₂, reassoc_of% eq₁]
@@ -264,13 +258,12 @@ section Restrict
 
 /-- The restriction of a presheafed space along an open embedding into the space.
 -/
-@[simps]
+@[implicit_reducible, simps]
 def restrict {U : TopCat} (X : PresheafedSpace C) {f : U ⟶ (X : TopCat)}
     (h : IsOpenEmbedding f) : PresheafedSpace C where
   carrier := U
   presheaf := h.functor.op ⋙ X.presheaf
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The map from the restriction of a presheafed space.
 -/
 @[simps]
@@ -285,7 +278,7 @@ def ofRestrict {U : TopCat} (X : PresheafedSpace C) {f : U ⟶ (X : TopCat)}
           rfl }
 
 set_option backward.isDefEq.respectTransparency false in
-instance ofRestrict_mono {U : TopCat} (X : PresheafedSpace C) (f : U ⟶ X.1)
+instance ofRestrict_mono {U : TopCat} (X : PresheafedSpace C) (f : U ⟶ X.carrier)
     (hf : IsOpenEmbedding f) : Mono (X.ofRestrict hf) := by
   have : Mono f := (TopCat.mono_iff_injective _).mpr hf.injective
   constructor
@@ -296,14 +289,14 @@ instance ofRestrict_mono {U : TopCat} (X : PresheafedSpace C) (f : U ⟶ X.1)
     rw [cancel_mono] at this
     exact this
   · ext V
-    have hV : (Opens.map (X.ofRestrict hf).base).obj (hf.functor.obj V) = V := by
+    have hV : (Opens.map (X.ofRestrict hf).base).obj (hf.functor.obj V.unop) = V.unop := by
       ext1
       exact Set.preimage_image_eq _ hf.injective
     have :
-      IsIso (hf.isOpenMap.adjunction.counit.app (unop (op (hf.functor.obj V)))) :=
+      IsIso (hf.isOpenMap.adjunction.counit.app (unop (op (hf.functor.obj V.unop)))) :=
         NatIso.isIso_app_of_isIso
-          (whiskerLeft hf.functor hf.isOpenMap.adjunction.counit) V
-    have := PresheafedSpace.congr_app eq (op (hf.functor.obj V))
+          (whiskerLeft hf.functor hf.isOpenMap.adjunction.counit) V.unop
+    have := PresheafedSpace.congr_app eq (op (hf.functor.obj V.unop))
     rw [PresheafedSpace.comp_c_app, PresheafedSpace.comp_c_app,
       PresheafedSpace.ofRestrict_c_app, Category.assoc, cancel_epi] at this
     have h : _ ≫ _ = _ ≫ _ ≫ _ :=
@@ -313,7 +306,6 @@ instance ofRestrict_mono {U : TopCat} (X : PresheafedSpace C) (f : U ⟶ X.1)
       ← IsIso.comp_inv_eq, inv_eqToHom, Category.assoc] at h
     simpa using h
 
-set_option backward.defeqAttrib.useBackward true in
 theorem restrict_top_presheaf (X : PresheafedSpace C) :
     (X.restrict (Opens.isOpenEmbedding ⊤)).presheaf =
       (Opens.inclusionTopIso X.carrier).inv _* X.presheaf := by
@@ -321,7 +313,6 @@ theorem restrict_top_presheaf (X : PresheafedSpace C) :
   rw [Opens.inclusion'_top_functor X.carrier]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 theorem ofRestrict_top_c (X : PresheafedSpace C) :
     (X.ofRestrict (Opens.isOpenEmbedding ⊤)).c =
       eqToHom
@@ -392,7 +383,6 @@ variable {D : Type*} [Category* D]
 
 namespace Functor
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- We can apply a functor `F : C ⥤ D` to the values of the presheaf in any `PresheafedSpace C`,
 giving a functor `PresheafedSpace C ⥤ PresheafedSpace D` -/
@@ -431,7 +421,6 @@ end Functor
 
 namespace NatTrans
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- A natural transformation induces a natural transformation between the `map_presheaf` functors.
 -/

@@ -2,7 +2,7 @@
 Copyright (c) 2020 Mario Carneiro, Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,18 +23,16 @@ instance instLeftDistribClass [Mul α] [Add α] [LeftDistribClass α] :
   left_distrib a b c := by
     cases a; · rfl
     cases b <;> cases c <;> try rfl
-    exact congr_arg some (left_distrib _ _ _)
+    congrm some $(left_distrib ..)
 
 instance instRightDistribClass [Mul α] [Add α] [RightDistribClass α] :
     RightDistribClass (WithZero α) where
   right_distrib a b c := by
     cases c; · simp
     cases a <;> cases b <;> try rfl
-    exact congr_arg some (right_distrib _ _ _)
+    congrm some $(right_distrib ..)
 
 instance instDistrib [Distrib α] : Distrib (WithZero α) where
-  left_distrib := left_distrib
-  right_distrib := right_distrib
 
 instance instSemiring [Semiring α] : Semiring (WithZero α) where
 

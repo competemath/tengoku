@@ -2,13 +2,12 @@
 Copyright (c) 2015 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Robert Y. Lewis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Ring.Defs
 public import Tengoku.Seed.Algebra.Ring.Parity
-public import Tengoku.Seed.Tactic.Bound.Attribute
 
 /-!
 # Basic lemmas about ordered rings
@@ -62,10 +61,18 @@ attribute [bound] pow_le_one₀ one_le_pow₀
 
 lemma pow_add_pow_le' (ha : 0 ≤ a) (hb : 0 ≤ b) : a ^ n + b ^ n ≤ 2 * (a + b) ^ n := by
   rw [two_mul]
-  gcongr <;> try assumption
+  gcongr
   exacts [le_add_of_nonneg_right hb, le_add_of_nonneg_left ha]
 
 end OrderedSemiring
+
+lemma Even.pow_le_pow_of_nonpos [Ring R] [PartialOrder R] [IsOrderedRing R] {n : ℕ}
+    (hn : Even n) {a b : R} (hb : b ≤ 0) (hab : a ≤ b) : b ^ n ≤ a ^ n := by
+  simpa [hn.neg_pow] using pow_le_pow_left₀ (neg_nonneg.mpr hb) (neg_le_neg hab) n
+
+lemma Even.pow_lt_pow_of_nonpos [Ring R] [PartialOrder R] [IsStrictOrderedRing R] {n : ℕ}
+    (hn : Even n) {a b : R} (hb : b ≤ 0) (hab : a < b) (hn₀ : n ≠ 0) : b ^ n < a ^ n := by
+  simpa [hn.neg_pow] using pow_lt_pow_left₀ (neg_lt_neg hab) (neg_nonneg.mpr hb) hn₀
 
 section StrictOrderedRing
 variable [Ring R] [PartialOrder R] [IsStrictOrderedRing R] {a : R}
@@ -86,6 +93,13 @@ protected lemma Even.pow_nonneg (hn : Even n) (a : R) : 0 ≤ a ^ n := by
 lemma pow_four_le_pow_two_of_pow_two_le {a b : R} (h : a ^ 2 ≤ b) : a ^ 4 ≤ b ^ 2 :=
   (pow_mul a 2 2).symm ▸ pow_le_pow_left₀ (sq_nonneg a) h 2
 
+lemma pow_add_pow_eq_zero_iff_of_even [NoZeroDivisors R]
+    {n : ℕ} (hn : n ≠ 0) (hn' : Even n) (x y : R) :
+    x ^ n + y ^ n = 0 ↔ x = 0 ∧ y = 0 := by
+  obtain ⟨m, rfl⟩ := hn'
+  simp only [pow_add]
+  grind [mul_self_add_mul_self_eq_zero, pow_eq_zero_iff]
+
 end IsOrderedRing
 
 variable [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a b : R} {m n : ℕ}
@@ -95,10 +109,11 @@ variable [Semiring R] [LinearOrder R] [IsStrictOrderedRing R] {a b : R} {m n : �
 def IsNonarchimedean {α : Type*} [Add α] (f : α → R) : Prop := ∀ a b : α, f (a + b) ≤ f a ⊔ f b
 
 /-!
-### Lemmas for canonically linear ordered semirings or linear ordered rings
+## Lemmas for canonically linear ordered semirings or linear ordered rings
 
 The slightly unusual typeclass assumptions `[IsStrictOrderedRing R] [ExistsAddOfLE R]` cover two
 more familiar settings:
+
 * linearly ordered rings, e.g. `ℤ`, `ℚ` or `ℝ`
 * canonically ordered semirings, e.g. `ℕ`, `ℚ≥0` or `ℝ≥0`
 -/

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Scott Carnahan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Scott Carnahan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,10 +16,10 @@ Given sets `G` and `P`, with an action of `G` on `P`, we construct, for any elem
 the `Finset` of all pairs of an element in `s` and an element in `t` that scalar-multiply to `a`,
 assuming that set is finite.
 
-## Definitions
+## Main definitions
+
 * Finset.SMulAntidiagonal : Finset antidiagonal for PWO inputs.
 * Finset.VAddAntidiagonal : Finset antidiagonal for PWO inputs.
-
 -/
 
 @[expose] public section
@@ -74,8 +74,7 @@ noncomputable def SMulAntidiagonal {s : Set G}
 theorem mem_smulAntidiagonal {s : Set G}
     {t : Set P} (a : P) (h : (s.smulAntidiagonal t a).Finite) {x : G × P} :
     x ∈ SMulAntidiagonal a h ↔ x.1 ∈ s ∧ x.2 ∈ t ∧ x.1 • x.2 = a := by
-  simp only [SMulAntidiagonal, Set.Finite.mem_toFinset]
-  exact Set.mem_sep_iff
+  simp [SMulAntidiagonal]
 
 @[to_additive]
 theorem smulAntidiagonal_mono_left {s u : Set G} {t : Set P} (a : P) (h : u ⊆ s)

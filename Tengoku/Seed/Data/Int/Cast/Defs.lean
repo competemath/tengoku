@@ -2,7 +2,7 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Gabriel Ebner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,7 +12,7 @@ public import Tengoku.Seed.Data.Nat.Cast.Defs
 /-!
 # Cast of integers
 
-This file defines the *canonical* homomorphism from the integers into an
+This file defines the _canonical_ homomorphism from the integers into an
 additive group with a one (typically a `Ring`).  In additive groups with a one
 element, there exists a unique such homomorphism and we store it in the
 `intCast : ℤ → R` field.
@@ -26,7 +26,6 @@ Preferentially, the homomorphism is written as a coercion.
 -/
 
 @[expose] public section
-
 
 universe u
 

@@ -2,7 +2,7 @@
 Copyright (c) 2020 Nicolò Cavalleri. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nicolò Cavalleri
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -52,13 +52,21 @@ namespace ContMDiffMap
 
 variable {M} {M'} {n}
 
+@[macro_inline]
 instance instFunLike : FunLike C^n⟮I, M; I', M'⟯ M M' where
   coe := Subtype.val
   coe_injective := Subtype.coe_injective
 
 protected theorem contMDiff (f : C^n⟮I, M; I', M'⟯) : CMDiff n f := f.prop
 
-attribute [to_additive_ignore_args 21] ContMDiffMap ContMDiffMap.instFunLike
+/-- Reinterpret a continuously differentiable map `C^n⟮I, M; I', M'⟯`
+as a continuous map `C(M, M')`. -/
+def toContinuousMap (f : C^n⟮I, M; I', M'⟯) : C(M, M') where
+  toFun := f
+  continuous_toFun := f.contMDiff.continuous
+
+@[simp]
+lemma coe_toContinuousMap (f : C^n⟮I, M; I', M'⟯) : ⇑f.toContinuousMap = f := rfl
 
 variable {f g : C^n⟮I, M; I', M'⟯}
 
@@ -107,7 +115,7 @@ def snd : C^n⟮I.prod I', M × M'; I', M'⟯ :=
 
 /-- Given two `C^n` maps `f` and `g`, this is the `C^n` map `x ↦ (f x, g x)`. -/
 def prodMk (f : C^n⟮J, N; I, M⟯) (g : C^n⟮J, N; I', M'⟯) : C^n⟮J, N; I.prod I', M × M'⟯ :=
-  ⟨fun x => (f x, g x), f.2.prodMk g.2⟩
+  ⟨fun x => (f x, g x), f.property.prodMk g.property⟩
 
 end ContMDiffMap
 

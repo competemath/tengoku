@@ -62,7 +62,7 @@ scoped elab "memoFinOp" fn:term:arg :term <= expectedType? => do
     throwError "expected type {expectedType}, got {type}"
 
   -- Tabulation
-  let table ← evalNat (mkApp2 (mkConst ``buildMemo) nE fn)
+  let some table ← (evalNat (mkApp2 (mkConst ``buildMemo) nE fn)).run | throwError "evalNat failed"
   return mkApp2 (mkConst ``opOfTable) nE (.lit (.natVal table))
 
 end MemoFinOp

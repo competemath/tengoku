@@ -2,11 +2,13 @@
 Copyright (c) 2023 Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.List.Sym
+
+set_option doc.verso.module false
 
 /-! # Unordered tuples of elements of a multiset
 
@@ -28,9 +30,7 @@ unordered n-tuples from a given multiset. These are multiset versions of `Nat.mu
   and then use this to remove the `DecidableEq` assumption from `Finset.sym`.
 
 * `theorem injective_sym2 : Function.Injective (Multiset.sym2 : Multiset α → _)`
-
 * `theorem strictMono_sym2 : StrictMono (Multiset.sym2 : Multiset α → _)`
-
 -/
 
 @[expose] public section

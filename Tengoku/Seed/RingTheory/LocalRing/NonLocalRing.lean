@@ -2,35 +2,32 @@
 Copyright (c) 2025 Michal Staromiejski. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michal Staromiejski
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Ring.Pi
-public import Tengoku.Seed.Algebra.Ring.Prod
 public import Tengoku.Seed.RingTheory.LocalRing.MaximalIdeal.Basic
-public import Tengoku.Seed.RingTheory.Spectrum.Maximal.Basic
+
+import Tengoku.Seed.RingTheory.Spectrum.Maximal.Basic
 
 /-!
-
 # Non-local rings
 
 This file gathers some results about non-local rings.
 
 ## Main results
 
-- `not_isLocalRing_of_nontrivial_pi`: for an index type `ι` with at least two elements and
+* `not_isLocalRing_of_nontrivial_pi`: for an index type `ι` with at least two elements and
   an indexed family of (semi)rings `R : ι → Type*`, the indexed product (semi)ring
   `Π i, R i` is not local.
-- `not_isLocalRing_of_prod_of_nontrivial`: the product of two nontrivial (semi)rings is not
+* `not_isLocalRing_of_prod_of_nontrivial`: the product of two nontrivial (semi)rings is not
   local.
-- `not_isLocalRing_tfae`: the following conditions are equivalent for a commutative (semi)ring `R`:
+* `not_isLocalRing_tfae`: the following conditions are equivalent for a commutative (semi)ring `R`:
     * `R` is not local,
     * the maximal spectrum of `R` is nontrivial,
     * `R` has two distinct maximal ideals.
-- `exists_surjective_of_not_isLocalRing`: there exists a surjective ring homomorphism from
+* `exists_surjective_of_not_isLocalRing`: there exists a surjective ring homomorphism from
   a non-local commutative ring onto a product of two fields.
-
 -/
 
 public section

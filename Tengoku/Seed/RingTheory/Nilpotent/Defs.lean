@@ -2,14 +2,15 @@
 Copyright (c) 2021 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.GroupWithZero.Hom
-public import Tengoku.Seed.Algebra.GroupWithZero.Units.Basic
 public import Tengoku.Seed.Algebra.Ring.Defs
 public import Tengoku.Seed.Order.Lattice.Nat
+
+import Tengoku.Seed.Algebra.GroupWithZero.Units.Basic
 
 /-!
 # Definition of nilpotent elements
@@ -23,7 +24,6 @@ and `Mathlib/RingTheory/Nilpotent/Lemmas.lean`.
   * `Commute.isNilpotent_mul_left`
   * `Commute.isNilpotent_mul_right`
   * `nilpotencyClass`
-
 -/
 
 @[expose] public section
@@ -93,7 +93,7 @@ lemma isNilpotent_of_pos_nilpotencyClass (hx : 0 < nilpotencyClass x) :
   simp [not_nonempty_iff_eq_empty.mp contra] at hx
 
 lemma pow_nilpotencyClass (hx : IsNilpotent x) : x ^ (nilpotencyClass x) = 0 :=
-  Nat.sInf_mem hx
+  Nat.sInf_mem (s := {k | x ^ k = 0}) hx
 
 end ZeroPow
 
@@ -154,7 +154,7 @@ theorem isReduced_of_injective [MonoidWithZero R] [MonoidWithZero S] {F : Type*}
 
 instance (ι) (R : ι → Type*) [∀ i, Zero (R i)] [∀ i, Pow (R i) ℕ]
     [∀ i, IsReduced (R i)] : IsReduced (∀ i, R i) where
-  eq_zero _ := fun ⟨n, hn⟩ ↦ funext fun i ↦ IsReduced.eq_zero _ ⟨n, congr_fun hn i⟩
+  eq_zero _ := fun ⟨n, hn⟩ ↦ funext fun i ↦ IsReduced.eq_zero _ ⟨n, congr($hn i)⟩
 
 /-- An element `y` in a monoid is radical if for any element `x`, `y` divides `x` whenever it
   divides a power of `x`. -/

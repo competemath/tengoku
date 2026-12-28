@@ -2,7 +2,7 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Filippo A. E. Nuccio, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,11 +26,13 @@ which is constructed in `AlgebraicGeometry.StructureSheaf`.)
 
 @[expose] public section
 
-/-- The prime spectrum of a commutative (semi)ring `R` is the type of all prime ideals of `R`.
+/--
+The prime spectrum of a commutative (semi)ring `R` is the type of all prime ideals of `R`.
 
 It is naturally endowed with a topology (the Zariski topology),
 and a sheaf of commutative rings (see `Mathlib/AlgebraicGeometry/StructureSheaf.lean`).
-It is a fundamental building block in algebraic geometry. -/
+It is a fundamental building block in algebraic geometry.
+-/
 @[ext]
 structure PrimeSpectrum (R : Type*) [CommSemiring R] where
   asIdeal : Ideal R
@@ -68,8 +70,8 @@ variable (R) in
 /-- The prime spectrum is in bijection with the set of prime ideals. -/
 @[simps]
 def equivSubtype : PrimeSpectrum R ≃o {I : Ideal R // I.IsPrime} where
-  toFun I := ⟨I.asIdeal, I.2⟩
-  invFun I := ⟨I, I.2⟩
+  toFun I := ⟨I.asIdeal, I.isPrime⟩
+  invFun I := ⟨I, I.property⟩
   map_rel_iff' := .rfl
 
 end PrimeSpectrum

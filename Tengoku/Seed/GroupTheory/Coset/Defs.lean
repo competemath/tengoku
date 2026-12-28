@@ -2,15 +2,15 @@
 Copyright (c) 2018 Mitchell Rowett. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mitchell Rowett, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Quotient
 public import Tengoku.Seed.Algebra.Group.Action.Opposite
-public import Tengoku.Seed.Algebra.Group.Subgroup.MulOpposite
-public import Tengoku.Seed.GroupTheory.GroupAction.Defs
 public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Basic
+public import Tengoku.Seed.Algebra.Group.Subgroup.MulOpposite
+public import Tengoku.Seed.Algebra.Quotient
+public import Tengoku.Seed.GroupTheory.GroupAction.Defs
 
 /-!
 # Cosets
@@ -18,11 +18,13 @@ public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Basic
 This file develops the basic theory of left and right cosets.
 
 When `G` is a group and `a : G`, `s : Set G`, with  `open scoped Pointwise` we can write:
+
 * the left coset of `s` by `a` as `a • s`
 * the right coset of `s` by `a` as `MulOpposite.op a • s` (or `op a • s` with `open MulOpposite`,
   or `s <• a` with `open scoped Pointwise RightActions`)
 
 If instead `G` is an additive group, we can write (with  `open scoped Pointwise` still)
+
 * the left coset of `s` by `a` as `a +ᵥ s`
 * the right coset of `s` by `a` as `AddOpposite.op a +ᵥ s` (or `op a +ᵥ s` with `open AddOpposite`,
   or `s <+ᵥ a` with `open scoped Pointwise RightActions`)
@@ -132,19 +134,19 @@ def quotientRightRelEquivQuotientLeftRel : Quotient (QuotientGroup.rightRel s) �
   toFun :=
     Quotient.map' (fun g => g⁻¹) fun a b => by
       rw [leftRel_apply, rightRel_apply]
-      exact fun h => (congr_arg (· ∈ s) (by simp)).mp (s.inv_mem h)
+      exact fun h => congr($(by simp) ∈ s).mp (s.inv_mem h)
   invFun :=
     Quotient.map' (fun g => g⁻¹) fun a b => by
       rw [leftRel_apply, rightRel_apply]
-      exact fun h => (congr_arg (· ∈ s) (by simp)).mp (s.inv_mem h)
+      exact fun h => congr($(by simp) ∈ s).mp (s.inv_mem h)
   left_inv g :=
-    Quotient.inductionOn' g fun g =>
+    Quotient.inductionOn g fun g =>
       Quotient.sound'
         (by
           simp only [inv_inv]
           exact Quotient.exact' rfl)
   right_inv g :=
-    Quotient.inductionOn' g fun g =>
+    Quotient.inductionOn g fun g =>
       Quotient.sound'
         (by
           simp only [inv_inv]
@@ -171,7 +173,7 @@ lemma range_mk : range (QuotientGroup.mk (s := s)) = univ := range_eq_univ.mpr m
 
 @[to_additive (attr := elab_as_elim)]
 theorem induction_on {C : α ⧸ s → Prop} (x : α ⧸ s) (H : ∀ z, C (QuotientGroup.mk z)) : C x :=
-  Quotient.inductionOn' x H
+  Quotient.inductionOn x H
 
 @[to_additive]
 instance : Coe α (α ⧸ s) :=
@@ -179,7 +181,7 @@ instance : Coe α (α ⧸ s) :=
 
 @[to_additive] alias induction_on' := induction_on
 
-@[to_additive (attr := simp)]
+@[to_additive]
 theorem quotient_liftOn_mk {β} (f : α → β) (h) (x : α) : Quotient.liftOn' (x : α ⧸ s) f h = f x :=
   rfl
 
@@ -217,11 +219,19 @@ rather than the specific `h = -g + (mk g).out`. -/]
 theorem mk_out_eq_mul (g : α) : ∃ h : s, (mk g : α ⧸ s).out = g * h :=
   ⟨⟨g⁻¹ * (mk g).out, QuotientGroup.eq.mp (mk g).out_eq'.symm⟩, by rw [mul_inv_cancel_left]⟩
 
-variable {s} {a b : α}
+variable {s} {a b c : α}
 
 @[to_additive (attr := simp)]
 theorem mk_mul_of_mem (a : α) (hb : b ∈ s) : (mk (a * b) : α ⧸ s) = mk a := by
   rwa [QuotientGroup.eq, mul_inv_rev, inv_mul_cancel_right, s.inv_mem_iff]
+
+@[to_additive]
+theorem mk_mul_eq_iff : (mk (a * b) : α ⧸ s) = mk c ↔ (mk b : α ⧸ s) = mk (a⁻¹ * c) := by
+  simp [QuotientGroup.eq, mul_assoc]
+
+@[to_additive (attr := simp)]
+theorem mk_mul_left_cancel_iff : (mk (a * b) : α ⧸ s) = mk (a * c) ↔ (mk b : α ⧸ s) = mk c := by
+  simp [mk_mul_eq_iff]
 
 @[to_additive]
 theorem preimage_image_mk (N : Subgroup α) (s : Set α) :
@@ -250,6 +260,14 @@ theorem preimage_mk_one (N : Subgroup α) :
     mk ⁻¹' {(mk : α → α ⧸ N) 1} = N := by
   rw [← image_singleton, preimage_image_mk_eq_mul]
   simp
+
+@[to_additive (attr := simp)]
+theorem mk_eq_one_iff : (a : α ⧸ s) = (1 : α) ↔ a ∈ s := by
+  simpa using congr(a ∈ $(preimage_mk_one s))
+
+@[to_additive (attr := simp)]
+theorem out_mem_iff {a : α ⧸ s} : a.out ∈ s ↔ a = (1 : α) := by
+  rw [← mk_eq_one_iff, out_eq']
 
 end QuotientGroup
 

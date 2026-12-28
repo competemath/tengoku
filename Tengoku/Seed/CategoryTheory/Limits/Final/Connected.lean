@@ -2,12 +2,13 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Final
-public import Tengoku.Seed.CategoryTheory.Discrete.StructuredArrow
+
+import Tengoku.Seed.CategoryTheory.Discrete.StructuredArrow
 
 /-!
 # Characterization of connected categories using initial/final functors
@@ -16,7 +17,6 @@ A category `C` is connected iff the constant functor `C ⥤ Discrete PUnit`
 is final (or initial).
 
 We deduce that the projection `C × D ⥤ C` is final (or initial) if `D` is connected.
-
 -/
 
 public section

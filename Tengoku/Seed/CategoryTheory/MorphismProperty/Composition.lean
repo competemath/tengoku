@@ -2,7 +2,7 @@
 Copyright (c) 2022 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang, Joël Riou, Aras Ergus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,11 +14,9 @@ public import Tengoku.Seed.CategoryTheory.MorphismProperty.Basic
 Given `P : MorphismProperty C`, we define the predicate `P.IsStableUnderComposition`
 which means that `P f → P g → P (f ≫ g)`. We also introduce the type classes
 `W.ContainsIdentities`, `W.IsMultiplicative`, and `W.HasTwoOutOfThreeProperty`.
-
 -/
 
 @[expose] public section
-
 
 universe w v v' u u'
 

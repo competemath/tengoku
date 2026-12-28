@@ -2,13 +2,14 @@
 Copyright (c) 2025 Oliver Butterley. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Butterley
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Finset.Range
-public import Tengoku.Seed.Data.Set.Lattice
-public import Tengoku.Seed.Order.Interval.Set.LinearOrder
+public import Tengoku.Seed.Data.Set.Lattice.Indexed
+
+import Tengoku.Seed.Order.Interval.Set.LinearOrder
 
 /-!
 # Extra lemmas about unions of intervals

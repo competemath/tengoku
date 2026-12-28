@@ -2,14 +2,14 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov, Malo Jaffré
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Convex.Function
-public import Tengoku.Seed.Tactic.AdaptationNote
-public import Tengoku.Seed.Tactic.FieldSimp
-public import Tengoku.Seed.Tactic.Linarith
+
+import Tengoku.Seed.Tactic.AdaptationNote
+import Tengoku.Seed.Tactic.Linarith
 
 /-!
 # Slopes of convex functions
@@ -207,8 +207,8 @@ theorem ConvexOn.secant_mono (hf : ConvexOn 𝕜 s f) {a x y : 𝕜} (ha : a ∈
   · simp
   rcases lt_or_gt_of_ne hxa with hxa | hxa
   · rcases lt_or_gt_of_ne hya with hya | hya
-    · convert! hf.secant_mono_aux3 hx ha hxy hya using 1 <;> rw [← neg_div_neg_eq] <;> simp
-    · convert! hf.slope_mono_adjacent hx hy hxa hya using 1
+    · convert hf.secant_mono_aux3 hx ha hxy hya using 1 <;> rw [← neg_div_neg_eq] <;> simp
+    · convert hf.slope_mono_adjacent hx hy hxa hya using 1
       rw [← neg_div_neg_eq]; simp
   · exact hf.secant_mono_aux2 ha hy hxa hxy
 
@@ -247,9 +247,9 @@ theorem StrictConvexOn.secant_strict_mono (hf : StrictConvexOn 𝕜 s f) {a x y 
     (f x - f a) / (x - a) < (f y - f a) / (y - a) := by
   rcases lt_or_gt_of_ne hxa with hxa | hxa
   · rcases lt_or_gt_of_ne hya with hya | hya
-    · convert! hf.secant_strict_mono_aux3 hx ha hxy hya using 1 <;> rw [← neg_div_neg_eq] <;>
+    · convert hf.secant_strict_mono_aux3 hx ha hxy hya using 1 <;> rw [← neg_div_neg_eq] <;>
         simp
-    · convert! hf.slope_strict_mono_adjacent hx hy hxa hya using 1
+    · convert hf.slope_strict_mono_adjacent hx hy hxa hya using 1
       rw [← neg_div_neg_eq]; simp
   · exact hf.secant_strict_mono_aux2 ha hy hxa hxy
 

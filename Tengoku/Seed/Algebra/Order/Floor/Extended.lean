@@ -2,15 +2,15 @@
 Copyright (c) 2025 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Basic.NNReal.Basic
+public import Tengoku.Seed.Basic.Real.ENatENNReal
 public import Tengoku.Seed.Data.ENat.Lattice
-public import Tengoku.Seed.Data.NNReal.Basic
-public import Tengoku.Seed.Data.Real.ENatENNReal
 
-import Tengoku.Seed.Data.ENNReal.Operations
+import Tengoku.Seed.Basic.ENNReal.Operations
 
 /-!
 # Extended floor and ceil
@@ -27,7 +27,7 @@ This file defines the extended floor and ceil functions `ENat.floor, ENat.ceil :
 * `⌊r⌋ₑ` is `ENat.floor r`.
 * `⌈r⌉ₑ` is `ENat.ceil r`.
 
-The index `ₑ` is used in analogy to the notation for `enorm`.
+The index `ₑ` is used in analogy to the notation for `eNorm`.
 
 ## TODO
 

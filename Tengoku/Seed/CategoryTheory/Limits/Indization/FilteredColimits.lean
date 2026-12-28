@@ -2,16 +2,17 @@
 Copyright (c) 2024 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Comma.Presheaf.Colimit
-public import Tengoku.Seed.CategoryTheory.Limits.Filtered
 public import Tengoku.Seed.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorToTypes
 public import Tengoku.Seed.CategoryTheory.Limits.Indization.IndObject
-public import Tengoku.Seed.Logic.Small.Set
+
+import Tengoku.Seed.CategoryTheory.Limits.Filtered
+import Tengoku.Seed.CategoryTheory.Limits.FunctorToTypes
+import Tengoku.Seed.Logic.Small.Set
 
 /-!
 # Ind-objects are closed under filtered colimits
@@ -22,7 +23,8 @@ We show that if `F : I ⥤ Cᵒᵖ ⥤ Type v` is a functor such that `I` is sma
 Our proof is a slight variant of the proof given in Kashiwara-Schapira.
 
 ## References
-* [M. Kashiwara, P. Schapira, *Categories and Sheaves*][Kashiwara2006], Theorem 6.1.8
+
+* {cite "Kashiwara2006"}[M. Kashiwara, P. Schapira, _Categories and Sheaves_], Theorem 6.1.8
 -/
 
 @[expose] public section
@@ -38,7 +40,6 @@ variable {C : Type u} [Category.{v} C]
 namespace IndizationClosedUnderFilteredColimitsAux
 
 variable {I : Type v} [SmallCategory I] (F : I ⥤ Cᵒᵖ ⥤ Type v)
-
 
 section Interchange
 
@@ -125,7 +126,7 @@ theorem isFiltered [IsFiltered I] (hF : ∀ i, IsIndObject (F.obj i)) :
   obtain ⟨k, hk⟩ : ∃ k, Nonempty (limit (G.op ⋙ (CostructuredArrow.toOver yoneda (colimit F)).op ⋙
       yoneda.obj ((CostructuredArrow.toOver yoneda (colimit F)).obj <|
         (CostructuredArrow.pre P.F yoneda (colimit F)).obj <|
-          (map (colimit.ι F i)).obj <| mk _))) :=
+          (CostructuredArrow.map (colimit.ι F i)).obj <| mk _))) :=
     exists_nonempty_limit_obj_of_isColimit F G _ hc _ (Iso.refl _) hi
   have htO : (CostructuredArrow.toOver yoneda (colimit F)).FullyFaithful := .ofFullyFaithful _
   -- Since the inclusion `y : CostructuredArrow yoneda (colimit F) ⥤ Over (colimit F)` is fully
@@ -151,14 +152,14 @@ theorem isIndObject_colimit (I : Type v) [SmallCategory I] [IsFiltered I]
     fun i => (hF i).finallySmall.exists_small_weakly_terminal_set
   choose s hs j hjs hj using this
   refine finallySmall_of_small_weakly_terminal_set
-    (⋃ i, (map (colimit.ι F i)).obj '' (s i)) (fun A => ?_)
+    (⋃ i, (CostructuredArrow.map (colimit.ι F i)).obj '' (s i)) (fun A => ?_)
   obtain ⟨i, y, hy⟩ := FunctorToTypes.jointly_surjective'.{v, v} F _ (yonedaEquiv A.hom)
   let y' : CostructuredArrow yoneda (F.obj i) := mk (yonedaEquiv.symm y)
   obtain ⟨x⟩ := hj _ y'
-  refine ⟨(map (colimit.ι F i)).obj (j i y'), ?_, ⟨?_⟩⟩
+  refine ⟨(CostructuredArrow.map (colimit.ι F i)).obj (j i y'), ?_, ⟨?_⟩⟩
   · simp only [Set.mem_iUnion, Set.mem_image]
     exact ⟨i, j i y', hjs _ _, rfl⟩
-  · refine ?_ ≫ (map (colimit.ι F i)).map x
+  · refine ?_ ≫ (CostructuredArrow.map (colimit.ι F i)).map x
     refine homMk (𝟙 A.left) (yonedaEquiv.injective ?_)
     simp [-EmbeddingLike.apply_eq_iff_eq, hy, yonedaEquiv_comp, y']
 

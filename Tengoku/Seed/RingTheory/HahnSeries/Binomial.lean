@@ -2,7 +2,7 @@
 Copyright (c) 2024 Scott Carnahan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Scott Carnahan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,11 +15,12 @@ public import Tengoku.Seed.RingTheory.PowerSeries.Binomial
 We introduce binomial expansions using `embDomain`.
 
 ## Main Definitions
+
   * `HahnSeries.binomialFamily`
 
 ## Main results
-  * coefficients of powers of binomials
 
+  * coefficients of powers of binomials
 -/
 
 @[expose] public section
@@ -98,11 +99,11 @@ end SummableFamily
 open SummableFamily
 
 instance : Pow (orderTopSubOnePos Γ R) R where
-  pow x r := toOrderTopSubOnePos (orderTop_hsum_binomialFamily_pos x.2 r)
+  pow x r := toOrderTopSubOnePos (orderTop_hsum_binomialFamily_pos x.property r)
 
 @[simp]
 theorem binomial_power {x : orderTopSubOnePos Γ R} {r : R} :
-    x ^ r = toOrderTopSubOnePos (orderTop_hsum_binomialFamily_pos x.2 r) :=
+    x ^ r = toOrderTopSubOnePos (orderTop_hsum_binomialFamily_pos x.property r) :=
   rfl
 
 theorem pow_add {x : orderTopSubOnePos Γ R} {r s : R} : x ^ (r + s) = x ^ r * x ^ s := by

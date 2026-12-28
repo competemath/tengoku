@@ -2,14 +2,13 @@
 Copyright (c) 2024 Judith Ludwig, Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Judith Ludwig, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.DirectSum.Basic
-public import Tengoku.Seed.LinearAlgebra.SModEq.Pointwise
-public import Tengoku.Seed.RingTheory.AdicCompletion.Basic
 public import Tengoku.Seed.RingTheory.AdicCompletion.Algebra
+
+import Tengoku.Seed.LinearAlgebra.SModEq.Pointwise
 
 /-!
 # Functoriality of adic completions
@@ -18,14 +17,13 @@ In this file we establish functorial properties of the adic completion.
 
 ## Main definitions
 
-- `AdicCauchySequence.map I f`: the linear map on `I`-adic Cauchy sequences induced by `f`
-- `AdicCompletion.map I f`: the linear map on `I`-adic completions induced by `f`
+* `AdicCauchySequence.map I f`: the linear map on `I`-adic Cauchy sequences induced by `f`
+* `AdicCompletion.map I f`: the linear map on `I`-adic completions induced by `f`
 
 ## Main results
 
-- `sumEquivOfFintype`: adic completion commutes with finite sums
-- `piEquivOfFintype`: adic completion commutes with finite products
-
+* `sumEquivOfFintype`: adic completion commutes with finite sums
+* `piEquivOfFintype`: adic completion commutes with finite products
 -/
 
 @[expose] public section
@@ -120,10 +118,11 @@ def map : (M →ₗ[R] N) →ₗ[R] (AdicCompletion I M →ₗ[AdicCompletion I 
         rw [val_smul_eq_evalₐ_smul, val_smul_eq_evalₐ_smul, map_smul] }
   map_add' f g := LinearMap.ext fun _ ↦ by
     simp only [map_add, restrictScalars_add, add_comp, ← Pi.add_def, coe_mk, coe_toAddHom,
-      add_apply]
+      LinearMap.add_apply]
     rw [← LinearMap.add_apply, ← lift_add]
   map_smul' c f := LinearMap.ext fun _ ↦ by
-    simp only [map_smul, restrictScalars_smul, coe_mk, coe_toAddHom, RingHom.id_apply, smul_apply]
+    simp only [map_smul, restrictScalars_smul, coe_mk, coe_toAddHom, RingHom.id_apply,
+      LinearMap.smul_apply]
     simp_rw [← LinearMap.smul_apply, ← lift_smul, Pi.smul_def, LinearMap.smul_comp]
 
 @[simp]
@@ -211,13 +210,12 @@ section Families
 In this section we consider a family `M : ι → Type*` of `R`-modules. Purely from
 the formal properties of adic completions we obtain two canonical maps
 
-- `AdicCompletion I (∀ j, M j) →ₗ[R] ∀ j, AdicCompletion I (M j)`
-- `(⨁ j, (AdicCompletion I (M j))) →ₗ[R] AdicCompletion I (⨁ j, M j)`
+* `AdicCompletion I (∀ j, M j) →ₗ[R] ∀ j, AdicCompletion I (M j)`
+* `(⨁ j, (AdicCompletion I (M j))) →ₗ[R] AdicCompletion I (⨁ j, M j)`
 
 If `ι` is finite, both are isomorphisms and, modulo
 the equivalence `⨁ j, (AdicCompletion I (M j)` and `∀ j, AdicCompletion I (M j)`,
 inverse to each other.
-
 -/
 
 variable {ι : Type*} (M : ι → Type*) [∀ i, AddCommGroup (M i)]
@@ -435,10 +433,10 @@ theorem map_surjective_of_mkQ_comp_surjective {f : M →ₗ[R] N}
       exact Subsingleton.elim _ _
     | succ n xn =>
       choose z hz using exists_smodEq_pow_smul_top_and_mkQ_eq h
-          (y' := eval _ _ (n + 1) y) (by simp) xn.2
+          (y' := eval _ _ (n + 1) y) (by simp) xn.property
       exact ⟨z, hz.2⟩
   exact ⟨fun n ↦ (x n).val, fun n ↦ ⟨(Classical.choose_spec (exists_smodEq_pow_smul_top_and_mkQ_eq
-      h (y' := eval I _ (n + 1) y) (by simp) (x n).2)).1, (x n).property⟩⟩
+      h (y' := eval I _ (n + 1) y) (by simp) (x n).property)).1, (x n).property⟩⟩
 
 end AdicCompletion
 

@@ -2,20 +2,22 @@
 Copyright (c) 2023 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Convex.Contractible
-public import Tengoku.Seed.Analysis.Convex.Topology
-public import Tengoku.Seed.Analysis.Normed.Module.Convex
 public import Tengoku.Seed.LinearAlgebra.Dimension.DivisionRing
 public import Tengoku.Seed.Topology.Algebra.Module.Cardinality
+
+import Tengoku.Seed.Analysis.Convex.Topology
+import Tengoku.Seed.Analysis.Normed.Module.Convex
 
 /-!
 # Connectedness of subsets of vector spaces
 
 We show several results related to the (path)-connectedness of subsets of real vector spaces:
+
 * `Set.Countable.isPathConnected_compl_of_one_lt_rank` asserts that the complement of a countable
   set is path-connected in a space of dimension `> 1`.
 * `isPathConnected_compl_singleton_of_one_lt_rank` is the special case of the complement of a
@@ -92,7 +94,7 @@ theorem Set.Countable.isPathConnected_compl_of_one_lt_rank
     rw [sub_eq_add_neg _ x]
     apply Eq.subset
     apply segment_inter_eq_endpoint_of_linearIndependent_of_ne _ htt'.symm
-    convert! hy.units_smul ![-1, 1]
+    convert hy.units_smul ![-1, 1]
     simp [← List.ofFn_inj]
   obtain ⟨t, ht⟩ : Set.Nonempty ({t : ℝ | ([c + x -[ℝ] c + t • y] ∩ s).Nonempty}
       ∪ {t : ℝ | ([c - x -[ℝ] c + t • y] ∩ s).Nonempty})ᶜ := ((A.union B).dense_compl ℝ).nonempty
@@ -102,12 +104,12 @@ theorem Set.Countable.isPathConnected_compl_of_one_lt_rank
   have JA : JoinedIn sᶜ a z := by
     apply JoinedIn.of_segment_subset
     rw [subset_compl_iff_disjoint_right, disjoint_iff_inter_eq_empty]
-    convert! ht.2
+    convert ht.2
     exact Ia.symm
   have JB : JoinedIn sᶜ b z := by
     apply JoinedIn.of_segment_subset
     rw [subset_compl_iff_disjoint_right, disjoint_iff_inter_eq_empty]
-    convert! ht.1
+    convert ht.1
     exact Ib.symm
   exact JA.trans JB.symm
 
@@ -141,15 +143,9 @@ theorem contractibleSpace_ball {x : E} {r : ℝ} (hr : 0 < r) :
     ContractibleSpace (ball x r) :=
   (convex_ball _ _).contractibleSpace (by simpa)
 
-@[deprecated (since := "2026-02-02")]
-alias ball_contractible := contractibleSpace_ball
-
 theorem contractibleSpace_eball {x : E} {r : ℝ≥0∞} (hr : 0 < r) :
     ContractibleSpace (eball x r) :=
   (convex_eball _ _).contractibleSpace ⟨x, by simpa⟩
-
-@[deprecated (since := "2026-02-02")]
-alias eball_contractible := contractibleSpace_eball
 
 theorem contractibleSpace_closedBall {x : E} {r : ℝ} (hr : 0 ≤ r) :
     ContractibleSpace (closedBall x r) :=

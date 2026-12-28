@@ -2,7 +2,7 @@
 Copyright (c) 2025 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -30,7 +30,7 @@ theorem IsSimpleModule.jacobson_eq_bot [IsSimpleModule R M] : Module.jacobson R 
 theorem IsSemisimpleModule.jacobson_eq_bot [IsSemisimpleModule R M] :
     Module.jacobson R M = ⊥ :=
   have ⟨s, e, simple⟩ := isSemisimpleModule_iff_exists_linearEquiv_dfinsupp.mp ‹_›
-  let f : M →ₗ[R] ∀ m : s, m.1 := (LinearMap.pi DFinsupp.lapply).comp e.toLinearMap
+  let f : M →ₗ[R] ∀ m : s, m.val := (LinearMap.pi DFinsupp.lapply).comp e.toLinearMap
   Module.jacobson_eq_bot_of_injective f (DFinsupp.injective_pi_lapply (R := R).comp e.injective)
     (Module.jacobson_pi_eq_bot _ _ fun i ↦ IsSimpleModule.jacobson_eq_bot R _)
 

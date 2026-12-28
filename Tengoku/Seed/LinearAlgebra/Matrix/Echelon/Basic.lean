@@ -2,17 +2,14 @@
 Copyright (c) 2026 Rao Xiaojia. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rao Xiaojia
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Fintype.Defs
-public import Tengoku.Seed.LinearAlgebra.Matrix.Defs
-public import Tengoku.Seed.Order.Defs.LinearOrder
-public import Tengoku.Seed.Order.RelClasses
+public import Tengoku.Seed.LinearAlgebra.Matrix.Block
 
-import Tengoku.Seed.Order.WellFounded
-
+import Tengoku.Seed.Data.Fintype.Defs
+import Tengoku.Seed.LinearAlgebra.Matrix.Defs
 
 /-!
 # Row echelon forms
@@ -21,16 +18,15 @@ This file defines the row echelon form of matrices and the leading entries of th
 
 ## Main definitions
 
-- `Matrix.IsRowEchelon` expresses that `A` is in row echelon form: an entry of a lower row
+* `Matrix.IsRowEchelon` expresses that `A` is in row echelon form: an entry of a lower row
   vanishes whenever a higher row is zero at every column strictly to its left.
-- `Matrix.IsLeadingEntry`: `c : n` is the leading position of row `i` of `A`.
-- `Matrix.IsReducedRowEchelon` additionally requires each leading entry to be `1` and the
+* `Matrix.IsLeadingEntry`: `c : n` is the leading position of row `i` of `A`.
+* `Matrix.IsReducedRowEchelon` additionally requires each leading entry to be `1` and the
   entries above it to vanish.
 
 ## Tags
 
 matrix, echelon form
-
 -/
 
 @[expose] public section
@@ -53,7 +49,7 @@ def IsRowEchelon [LT m] [LT n] (A : Matrix m n R) : Prop :=
 theorem IsRowEchelon.row_eq_zero_of_lt [LT m] [LT n] {i₁ i₂ : m} (he : A.IsRowEchelon)
     (hlt : i₁ < i₂) (h0 : A i₁ = 0) : A i₂ = 0 := by
   funext j
-  exact he hlt fun j₁ _ => congrFun h0 j₁
+  exact he hlt fun j₁ _ => congr($h0 j₁)
 
 /-! ### Leading entries -/
 
@@ -63,7 +59,7 @@ def IsLeadingEntry [LT n] (A : Matrix m n R) (i : m) (c : n) : Prop :=
 
 theorem IsLeadingEntry.row_ne_zero [LT n] {i : m} {c : n} (hc : A.IsLeadingEntry i c) :
     A i ≠ 0 :=
-  fun contra => hc.2 (congrFun contra c)
+  fun contra => hc.2 congr($contra c)
 
 theorem row_ne_zero_iff_exists_isLeadingEntry [LT n] [WellFoundedLT n] {i : m} :
     A i ≠ 0 ↔ ∃ c, A.IsLeadingEntry i c := by
@@ -102,3 +98,21 @@ theorem IsReducedRowEchelon.eq_zero_of_ne_of_isLeadingEntry [LinearOrder m] [LT 
   · exact hA.isRowEchelon hlt hlead.1
 
 end Matrix
+
+/-! ### Properties of row echelon forms -/
+
+namespace Matrix.IsRowEchelon
+
+variable {A : Matrix m m R}
+
+theorem isUpperTriangular [LT m] [WellFoundedLT m] [Zero R] (hA : A.IsRowEchelon) :
+    A.IsUpperTriangular := by
+  intro i
+  induction i using WellFoundedLT.induction with
+  | ind i ih => exact fun j hji ↦ hA hji (ih j hji)
+
+theorem det_eq [DecidableEq m] [Fintype m] [LinearOrder m] [CommRing R] (hA : A.IsRowEchelon) :
+    A.det = ∏ i, A i i :=
+  det_of_isUpperTriangular hA.isUpperTriangular
+
+end Matrix.IsRowEchelon

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Jeremy Tan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Tan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,13 +22,11 @@ zero, which reduces to the multiples). Theorems are given for `Ico` and `Ioc` in
 
 public section
 
-
 open Finset Int
 
 namespace Int
 
 variable (a b : ℤ) {r : ℤ}
-
 
 lemma Ico_filter_modEq_eq (v : ℤ) :
     {x ∈ Ico a b | x ≡ v [ZMOD r]} =
@@ -95,8 +93,8 @@ lemma Ico_filter_modEq_cast {v : ℕ} :
   ext x
   simp only [mem_map, mem_filter, mem_Ico, castEmbedding_apply]
   constructor
-  · simp_rw [forall_exists_index, ← natCast_modEq_iff]; intro y ⟨h, c⟩; subst c; exact_mod_cast h
-  · intro h; lift x to ℕ using (by omega); exact ⟨x, by simp_all [natCast_modEq_iff]⟩
+  · simp_rw [forall_exists_index, ← natCast_modEq_iff]; intro y ⟨h, c⟩; subst c; exact mod_cast h
+  · intro h; lift x to ℕ using (by lia); use x; simp_all
 
 lemma Ioc_filter_modEq_cast {v : ℕ} :
     {x ∈ Ioc a b | x ≡ v [MOD r]}.map castEmbedding =
@@ -104,8 +102,8 @@ lemma Ioc_filter_modEq_cast {v : ℕ} :
   ext x
   simp only [mem_map, mem_filter, mem_Ioc, castEmbedding_apply]
   constructor
-  · simp_rw [forall_exists_index, ← natCast_modEq_iff]; intro y ⟨h, c⟩; subst c; exact_mod_cast h
-  · intro h; lift x to ℕ using (by lia); exact ⟨x, by simp_all [natCast_modEq_iff]⟩
+  · simp_rw [forall_exists_index, ← natCast_modEq_iff]; intro y ⟨h, c⟩; subst c; exact mod_cast h
+  · intro h; lift x to ℕ using (by lia); use x; simp_all
 
 variable (hr : 0 < r)
 include hr

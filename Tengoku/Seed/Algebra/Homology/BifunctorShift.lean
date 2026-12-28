@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,9 +15,10 @@ public import Tengoku.Seed.CategoryTheory.Shift.CommShiftTwo
 
 In this file, given cochain complexes `K₁ : CochainComplex C₁ ℤ`, `K₂ : CochainComplex C₂ ℤ` and
 a functor `F : C₁ ⥤ C₂ ⥤ D`, we define an isomorphism of cochain complexes in `D`:
-- `CochainComplex.mapBifunctorShift₁Iso K₁ K₂ F x` of type
+
+* `CochainComplex.mapBifunctorShift₁Iso K₁ K₂ F x` of type
   `mapBifunctor (K₁⟦x⟧) K₂ F ≅ (mapBifunctor K₁ K₂ F)⟦x⟧` for `x : ℤ`.
-- `CochainComplex.mapBifunctorShift₂Iso K₁ K₂ F y` of type
+* `CochainComplex.mapBifunctorShift₂Iso K₁ K₂ F y` of type
   `mapBifunctor K₁ (K₂⟦y⟧) F ≅ (mapBifunctor K₁ K₂ F)⟦y⟧` for `y : ℤ`.
 
 In the lemma `CochainComplex.mapBifunctorShift₁Iso_trans_mapBifunctorShift₂Iso`, we obtain
@@ -28,7 +29,6 @@ that the two ways to deduce an isomorphism
 These definitions and properties can be summarised by saying that the bifunctor
 `F.map₂CochainComplex : CochainComplex C₁ ℤ ⥤ CochainComplex C₂ ℤ ⥤ CochainComplex D ℤ`
 commutes with shifts by `ℤ`.
-
 -/
 
 @[expose] public section
@@ -73,8 +73,6 @@ variable [Preadditive C₁] [HasZeroMorphisms C₂] [Preadditive D]
   (F : C₁ ⥤ C₂ ⥤ D) [F.Additive] [∀ (X₁ : C₁), (F.obj X₁).PreservesZeroMorphisms] (x : ℤ)
   [HasMapBifunctor K₁ K₂ F]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- Auxiliary definition for `mapBifunctorShift₁Iso`. -/
 @[simps! hom_f_f inv_f_f]
 def mapBifunctorHomologicalComplexShift₁Iso :
@@ -98,11 +96,6 @@ noncomputable def mapBifunctorShift₁Iso :
   HomologicalComplex₂.total.mapIso (mapBifunctorHomologicalComplexShift₁Iso K₁ K₂ F x) _ ≪≫
     (((F.mapBifunctorHomologicalComplex _ _).obj K₁).obj K₂).totalShift₁Iso x
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.3h12v.s11.c9fcb2e79eea from=seed src=0 shape=3843a18b vocab=4acb96ff
--/
 @[reassoc]
 lemma ι_mapBifunctorShift₁Iso_hom_f (n₁ n₂ n : ℤ) (h : n₁ + n₂ = n)
     (m₁ m : ℤ) (hm₁ : m₁ = n₁ + x) (hm : m = n + x) :
@@ -111,17 +104,13 @@ lemma ι_mapBifunctorShift₁Iso_hom_f (n₁ n₂ n : ℤ) (h : n₁ + n₂ = n)
         ιMapBifunctor K₁ K₂ F m₁ n₂ m (by lia) ≫
           (shiftFunctorObjXIso (mapBifunctor K₁ K₂ F) x n m hm).inv := by
   dsimp [mapBifunctorShift₁Iso]
-  simp only [HomologicalComplex₂.ιTotal_map_assoc,
+  simp only [HomologicalComplex₂.total.mapIso_hom,
+    HomologicalComplex₂.ιTotal_map_assoc,
     HomologicalComplex₂.ι_totalShift₁Iso_hom_f _ _ _ _ _ _ _ hm₁ _ hm]
   simp [HomologicalComplex₂.ιTotal, HomologicalComplex₂.shiftFunctor₁XXIso,
     HomologicalComplex.XIsoOfEq, eqToHom_map]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 variable {K₁ L₁} in
-/--
-@isnad1 id=eq.0h9v.s12.1ba7de785f26 from=seed src=0 shape=65e73a4d vocab=6568e7fe
--/
 @[reassoc (attr := simp)]
 lemma mapBifunctorShift₁Iso_hom_naturality₁ [HasMapBifunctor L₁ K₂ F] :
     mapBifunctorMap (f₁⟦x⟧') (𝟙 K₂) F (.up ℤ) ≫ (mapBifunctorShift₁Iso L₁ K₂ F x).hom =
@@ -139,8 +128,6 @@ variable [HasZeroMorphisms C₁] [Preadditive C₂] [Preadditive D]
   (F : C₁ ⥤ C₂ ⥤ D) [F.PreservesZeroMorphisms] [∀ (X₁ : C₁), (F.obj X₁).Additive] (y : ℤ)
   [HasMapBifunctor K₁ K₂ F]
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- Auxiliary definition for `mapBifunctorShift₂Iso`. -/
 @[simps! hom_f_f inv_f_f]
 def mapBifunctorHomologicalComplexShift₂Iso :
@@ -148,11 +135,7 @@ def mapBifunctorHomologicalComplexShift₂Iso :
     (HomologicalComplex₂.shiftFunctor₂ D y).obj
       (((F.mapBifunctorHomologicalComplex _ _).obj K₁).obj K₂) :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun i₁ => HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl _)) (by
-      intros
-      ext
-      dsimp
-      simp only [id_comp, comp_id])
+    (fun i₁ => HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl _))
 
 instance : HasMapBifunctor K₁ (K₂⟦y⟧) F :=
   HomologicalComplex₂.hasTotal_of_iso (mapBifunctorHomologicalComplexShift₂Iso K₁ K₂ F y).symm _
@@ -166,11 +149,6 @@ noncomputable def mapBifunctorShift₂Iso :
     (mapBifunctorHomologicalComplexShift₂Iso K₁ K₂ F y) (ComplexShape.up ℤ) ≪≫
     (((F.mapBifunctorHomologicalComplex _ _).obj K₁).obj K₂).totalShift₂Iso y
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.3h12v.s12.259d8d2e85df from=seed src=0 shape=a4390619 vocab=68451339
--/
 @[reassoc]
 lemma ι_mapBifunctorShift₂Iso_hom_f (n₁ n₂ n : ℤ) (h : n₁ + n₂ = n)
     (m₂ m : ℤ) (hm₂ : m₂ = n₂ + y) (hm : m = n + y) :
@@ -179,17 +157,13 @@ lemma ι_mapBifunctorShift₂Iso_hom_f (n₁ n₂ n : ℤ) (h : n₁ + n₂ = n)
         ιMapBifunctor K₁ K₂ F n₁ m₂ m (by lia) ≫
         (shiftFunctorObjXIso (mapBifunctor K₁ K₂ F) y n m hm).inv := by
   dsimp [mapBifunctorShift₂Iso]
-  simp only [HomologicalComplex₂.ιTotal_map_assoc,
+  simp only [HomologicalComplex₂.total.mapIso_hom,
+    HomologicalComplex₂.ιTotal_map_assoc,
     HomologicalComplex₂.ι_totalShift₂Iso_hom_f _ _ _ _ _ _ _ hm₂ _ hm]
   simp [HomologicalComplex₂.ιTotal, HomologicalComplex₂.shiftFunctor₂XXIso,
     HomologicalComplex.XIsoOfEq, eqToHom_map]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 variable {K₂ L₂} in
-/--
-@isnad1 id=eq.0h9v.s12.af0ebf9b15c3 from=seed src=0 shape=fb49018d vocab=9079e04a
--/
 @[reassoc (attr := simp)]
 lemma mapBifunctorShift₂Iso_hom_naturality₂ [HasMapBifunctor K₁ L₂ F] :
     mapBifunctorMap (𝟙 K₁) (f₂⟦y⟧') F (.up ℤ) ≫ (mapBifunctorShift₂Iso K₁ L₂ F y).hom =
@@ -207,11 +181,6 @@ variable [Preadditive C₁] [Preadditive C₂] [Preadditive D]
   (F : C₁ ⥤ C₂ ⥤ D) [F.Additive] [∀ (X₁ : C₁), (F.obj X₁).Additive] (x y : ℤ)
   [HasMapBifunctor K₁ K₂ F]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h8v.s13.4ca6b2149c5e from=seed src=0 shape=897f6eb3 vocab=5a12ecd8
--/
 lemma mapBifunctorShift₁Iso_trans_mapBifunctorShift₂Iso :
     mapBifunctorShift₁Iso K₁ (K₂⟦y⟧) F x ≪≫
       (CategoryTheory.shiftFunctor _ x).mapIso (mapBifunctorShift₂Iso K₁ K₂ F y) =
@@ -220,6 +189,7 @@ lemma mapBifunctorShift₁Iso_trans_mapBifunctorShift₂Iso :
           (shiftFunctorComm (CochainComplex D ℤ) x y).app _) := by
   ext1
   dsimp [mapBifunctorShift₁Iso, mapBifunctorShift₂Iso]
+  simp only [HomologicalComplex₂.total.mapIso_hom]
   rw [Functor.map_comp, Functor.map_comp, assoc, assoc, assoc,
     ← HomologicalComplex₂.totalShift₁Iso_hom_naturality_assoc,
     HomologicalComplex₂.totalShift₁Iso_hom_totalShift₂Iso_hom,
@@ -231,8 +201,7 @@ lemma mapBifunctorShift₁Iso_trans_mapBifunctorShift₂Iso :
     ← HomologicalComplex₂.total.map_comp_assoc]
   congr 2
   ext a b
-  dsimp [HomologicalComplex₂.shiftFunctor₁₂CommIso]
-  simp only [id_comp]
+  simp [HomologicalComplex₂.shiftFunctor₁₂CommIso]
 
 end
 
@@ -245,8 +214,6 @@ variable [Preadditive C₁] [Preadditive C₂] [Preadditive D]
   [∀ (K₁ : CochainComplex C₁ ℤ) (K₂ : CochainComplex C₂ ℤ),
     CochainComplex.HasMapBifunctor K₁ K₂ F]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 noncomputable instance (K₁ : CochainComplex C₁ ℤ) :
     (F.map₂CochainComplex.obj K₁).CommShift ℤ where
   commShiftIso n :=
@@ -270,24 +237,16 @@ noncomputable instance (K₁ : CochainComplex C₁ ℤ) :
         ← Int.negOnePow_add, CochainComplex.shiftFunctorAdd_eq,
         add_comm (p * b), mul_add, XIsoOfEq]
 
-/--
-@isnad1 id=eq.0h7v.s12.03170fd6b68a from=seed src=0 shape=68782cbb vocab=2984d938
--/
 lemma commShiftIso_map₂CochainComplex_hom_app (K₁ : CochainComplex C₁ ℤ)
     (K₂ : CochainComplex C₂ ℤ) (n : ℤ) :
     ((F.map₂CochainComplex.obj K₁).commShiftIso n).hom.app K₂ =
       (CochainComplex.mapBifunctorShift₂Iso K₁ K₂ F n).hom := rfl
 
-/--
-@isnad1 id=eq.0h7v.s12.c3c123c731d2 from=seed src=0 shape=bc5d947c vocab=6c33cebf
--/
 lemma commShiftIso_map₂CochainComplex_inv_app (K₁ : CochainComplex C₁ ℤ)
     (K₂ : CochainComplex C₂ ℤ) (n : ℤ) :
     ((F.map₂CochainComplex.obj K₁).commShiftIso n).inv.app K₂ =
       (CochainComplex.mapBifunctorShift₂Iso K₁ K₂ F n).inv := rfl
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 instance {K₁ L₁ : CochainComplex C₁ ℤ} (f : K₁ ⟶ L₁) :
     NatTrans.CommShift (F.map₂CochainComplex.map f) ℤ where
   shift_comm n := by
@@ -298,8 +257,6 @@ instance {K₁ L₁ : CochainComplex C₁ ℤ} (f : K₁ ⟶ L₁) :
       CochainComplex.ι_mapBifunctorShift₂Iso_hom_f _ _ _ _ _ _ _ _ (q + n) (d + n) rfl rfl,
       CochainComplex.ι_mapBifunctorShift₂Iso_hom_f_assoc _ _ _ _ _ _ _ _ (q + n) (d + n) rfl rfl]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 noncomputable instance (K₂ : CochainComplex C₂ ℤ) :
     (F.map₂CochainComplex.flip.obj K₂).CommShift ℤ where
   commShiftIso n :=
@@ -322,24 +279,16 @@ noncomputable instance (K₂ : CochainComplex C₂ ℤ) :
         (by lia) (p + a + b) (n + a + b) (by lia) (by lia),
       CochainComplex.shiftFunctorAdd_eq, XIsoOfEq, eqToHom_map]
 
-/--
-@isnad1 id=eq.0h7v.s12.2502f0b48ff7 from=seed src=0 shape=765759a1 vocab=4b6ee905
--/
 lemma commShiftIso_map₂CochainComplex_flip_hom_app (K₁ : CochainComplex C₁ ℤ)
     (K₂ : CochainComplex C₂ ℤ) (n : ℤ) :
     ((F.map₂CochainComplex.flip.obj K₂).commShiftIso n).hom.app K₁ =
       (CochainComplex.mapBifunctorShift₁Iso K₁ K₂ F n).hom := rfl
 
-/--
-@isnad1 id=eq.0h7v.s12.0ca4f13e9515 from=seed src=0 shape=0c5bb4ff vocab=5e0ab98c
--/
 lemma commShiftIso_map₂CochainComplex_flip_inv_app (K₁ : CochainComplex C₁ ℤ)
     (K₂ : CochainComplex C₂ ℤ) (n : ℤ) :
     ((F.map₂CochainComplex.flip.obj K₂).commShiftIso n).inv.app K₁ =
       (CochainComplex.mapBifunctorShift₁Iso K₁ K₂ F n).inv := rfl
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 instance {K₂ L₂ : CochainComplex C₂ ℤ} (g : K₂ ⟶ L₂) :
     NatTrans.CommShift (F.map₂CochainComplex.flip.map g) ℤ where
   shift_comm n := by
@@ -350,7 +299,6 @@ instance {K₂ L₂ : CochainComplex C₂ ℤ} (g : K₂ ⟶ L₂) :
       CochainComplex.ι_mapBifunctorShift₁Iso_hom_f _ _ _ _ _ _ _ _ (p + n) (d + n) rfl rfl,
       CochainComplex.ι_mapBifunctorShift₁Iso_hom_f_assoc _ _ _ _ _ _ _ _ (p + n) (d + n) rfl rfl]
 
-set_option backward.defeqAttrib.useBackward true in
 noncomputable instance :
     F.map₂CochainComplex.CommShift₂Int where
   comm K₁ K₂ p q := by

@@ -2,17 +2,17 @@
 Copyright (c) 2020 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.CharP.Defs
 public import Tengoku.Seed.Algebra.Field.Defs
-public import Tengoku.Seed.Algebra.Ring.Parity
 public import Tengoku.Seed.Algebra.GroupWithZero.Invertible
-public import Tengoku.Seed.Algebra.Ring.Int.Defs
+public import Tengoku.Seed.Algebra.Ring.Parity
 public import Tengoku.Seed.Data.Int.GCD
-public import Tengoku.Seed.Data.Nat.Cast.Commute
+
+import Tengoku.Seed.Algebra.Ring.Int.Defs
 
 /-!
 # Invertibility of elements given a characteristic
@@ -24,7 +24,6 @@ when needed. To construct instances for concrete numbers,
 -/
 
 @[expose] public section
-
 
 variable {R K : Type*}
 
@@ -67,7 +66,7 @@ def invertibleOfCoprime {n : ℕ} (h : n.Coprime p) :
 theorem invOf_eq_of_coprime {n : ℕ} [Invertible (n : R)] (h : n.Coprime p) :
     ⅟(n : R) = n.gcdA p := by
   let : Invertible (n : R) := invertibleOfCoprime h
-  convert! (rfl : ⅟(n : R) = _)
+  convert (rfl : ⅟(n : R) = _)
 
 theorem CharP.isUnit_natCast_iff {n : ℕ} (hp : p.Prime) : IsUnit (n : R) ↔ ¬p ∣ n where
   mp h := by
@@ -107,7 +106,7 @@ def invertibleOfCharPNotDvd {p : ℕ} [CharP K p] {t : ℕ} (not_dvd : ¬p ∣ t
 -- warning: this could potentially loop with `Invertible.ne_zero` - if there are weird type-class
 -- loops, watch out for that.
 instance invertibleOfPos [CharZero K] (n : ℕ) [NeZero n] : Invertible (n : K) :=
-  invertibleOfNonzero <| NeZero.out
+  invertibleOfNonzero NeZero.out
 
 end Semifield
 
@@ -121,7 +120,6 @@ instance invertibleSucc (n : ℕ) : Invertible (n.succ : K) :=
 A few `Invertible n` instances for small numerals `n`. Feel free to add your own
 number when you need its inverse.
 -/
-
 
 instance invertibleTwo : Invertible (2 : K) :=
   invertibleOfNonzero (mod_cast (by decide : 2 ≠ 0))

@@ -3,19 +3,19 @@ Copyright (c) 2014 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Floris van Doorn, Amelia Livingston, Yury Kudryashov,
 Neil Strickland, Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.GroupWithZero.Units.Basic
 public import Tengoku.Seed.Algebra.Divisibility.Units
-public import Tengoku.Seed.Data.Nat.Basic
+public import Tengoku.Seed.Algebra.GroupWithZero.Units.Basic
+
+import Tengoku.Seed.Data.Nat.Basic
 
 /-!
 # Divisibility in groups with zero.
 
 Lemmas about divisibility in groups and monoids with zero.
-
 -/
 
 @[expose] public section
@@ -151,6 +151,12 @@ theorem dvd_antisymm' : a ∣ b → b ∣ a → b = a :=
 alias Dvd.dvd.antisymm := dvd_antisymm
 
 alias Dvd.dvd.antisymm' := dvd_antisymm'
+
+instance : IsPartialOrder α (· ∣ ·) where
+  antisymm _ _ := dvd_antisymm
+
+instance : IsPartialOrder α RightDvd where
+  antisymm _ _ := by simpa using dvd_antisymm
 
 theorem eq_of_forall_dvd (h : ∀ c, a ∣ c ↔ b ∣ c) : a = b :=
   ((h _).2 dvd_rfl).antisymm <| (h _).1 dvd_rfl

@@ -2,13 +2,14 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Constructions.EventuallyConstant
-public import Tengoku.Seed.Algebra.Homology.HomologicalComplexLimits
 public import Tengoku.Seed.Algebra.Homology.QuasiIso
+public import Tengoku.Seed.CategoryTheory.Limits.Constructions.EventuallyConstant
+
+import Tengoku.Seed.Algebra.Homology.HomologicalComplexLimits
 
 /-!
 # Limits of degreewise eventually constant systems
@@ -18,7 +19,6 @@ such that for any degree `q`, the functor `F ⋙ eval C c q : J ⥤ C` is
 eventually constant. Let `cF` be a limit cone for `F`. For a given degree `q`,
 we show that for suitable `j : J`, the map `(cF.π.app j).f q` is an
 isomorphism, and that `cf.π.app j` is a quasi-isomorphism in degree `q`.
-
 -/
 
 public section
@@ -36,17 +36,11 @@ variable [HasZeroMorphisms C] (F : J ⥤ HomologicalComplex C c)
 
 include hcF
 
-/--
-@isnad1 id=isiso.1h9v.s8.bb1ab815492f from=seed src=0 shape=dd4d8655 vocab=77164ff7
--/
 lemma isIso_π_f_of_isLimit_of_isEventuallyConstantTo
     (q : ι) (j : J) (hq : (F ⋙ eval C c q).IsEventuallyConstantTo j) :
     IsIso ((cF.π.app j).f q) :=
   hq.isIso_π_of_isLimit (isLimitOfPreserves (eval C c q) hcF)
 
-/--
-@isnad1 id=quasiiso.5h11v.s8.c682306c9276 from=seed src=0 shape=f6d506d3 vocab=23f1669f
--/
 lemma quasiIsoAt_π_of_isLimit_of_isEventuallyConstantTo
     [CategoryWithHomology C] (q₀ q₁ q₂ : ι)
     (h₀ : c.prev q₁ = q₀) (h₂ : c.next q₁ = q₂) (j : J)

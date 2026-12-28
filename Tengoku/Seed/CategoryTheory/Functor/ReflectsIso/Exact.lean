@@ -2,15 +2,13 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Functor.ReflectsIso.Jointly
-public import Tengoku.Seed.Algebra.Homology.ShortComplex.Abelian
-public import Tengoku.Seed.Algebra.Homology.ShortComplex.ShortExact
-public import Tengoku.Seed.Algebra.Homology.ShortComplex.PreservesHomology
 public import Tengoku.Seed.Algebra.Homology.QuasiIso
+public import Tengoku.Seed.Algebra.Homology.ShortComplex.ShortExact
+public import Tengoku.Seed.CategoryTheory.Functor.ReflectsIso.Jointly
 
 /-!
 # Exactness properties of functors which jointly reflect isomorphisms
@@ -26,7 +24,6 @@ between short complexes or homological complexes in `C`.
 `Mathlib/Algebra/Homology/QuasiIso.lean` and
 `ShortComplex.quasiIso_map_iff_of_preservesLeftHomology`
 `Mathlib/Algebra/Homology/ShortComplex/PreservesHomology.lean`.)
-
 -/
 
 public section
@@ -76,7 +73,7 @@ end
 
 section
 
-variable [Abelian C] [∀ i, Abelian (D i)] [CategoryWithHomology C]
+variable [Abelian C] [∀ i, Abelian (D i)]
   [∀ i, PreservesFiniteLimits (F i)] [∀ i, PreservesFiniteColimits (F i)]
 
 lemma shortExact_iff (S : ShortComplex C) :

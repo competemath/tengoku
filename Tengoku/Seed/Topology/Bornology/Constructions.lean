@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,7 +18,6 @@ on these types.
 -/
 
 public section
-
 
 open Set Filter Bornology Function
 
@@ -47,9 +46,8 @@ instance {p : α → Prop} : Bornology (Subtype p) :=
 namespace Bornology
 
 /-!
-### Bounded sets in `α × β`
+## Bounded sets in `α × β`
 -/
-
 
 theorem cobounded_prod : cobounded (α × β) = (cobounded α).coprod (cobounded β) :=
   rfl
@@ -90,9 +88,8 @@ theorem isBounded_prod_self : IsBounded (s ×ˢ s) ↔ IsBounded s := by
   exact (isBounded_prod_of_nonempty (hs.prod hs)).trans and_self_iff
 
 /-!
-### Bounded sets in `Π i, X i`
+## Bounded sets in `Π i, X i`
 -/
-
 
 theorem cobounded_pi : cobounded (∀ i, X i) = Filter.coprodᵢ fun i => cobounded (X i) :=
   rfl
@@ -116,28 +113,29 @@ theorem isBounded_pi : IsBounded (pi univ S) ↔ (∃ i, S i = ∅) ∨ ∀ i, I
   by_cases hne : ∃ i, S i = ∅
   · simp [hne, univ_pi_eq_empty_iff.2 hne]
   · simp only [hne, false_or]
-    simp only [not_exists, ← nonempty_iff_ne_empty, ← univ_pi_nonempty_iff] at hne
+    simp only [not_exists, ne_empty_iff_nonempty, ← univ_pi_nonempty_iff] at hne
     exact isBounded_pi_of_nonempty hne
 
 /-!
-### Bounded sets in `{x // p x}`
+## Bounded sets in `{x // p x}`
 -/
-
 
 theorem isBounded_induced {α β : Type*} [Bornology β] {f : α → β} {s : Set α} :
     @IsBounded α (Bornology.induced f) s ↔ IsBounded (f '' s) :=
   compl_mem_comap
 
-theorem isBounded_image_subtype_val {p : α → Prop} {s : Set { x // p x }} :
+theorem isBounded_image_subtypeVal {p : α → Prop} {s : Set { x // p x }} :
     IsBounded (Subtype.val '' s) ↔ IsBounded s :=
   isBounded_induced.symm
+
+@[deprecated (since := "2026-11-10")]
+alias isBounded_image_subtype_val := isBounded_image_subtypeVal
 
 end Bornology
 
 /-!
-### Bounded spaces
+## Bounded spaces
 -/
-
 
 open Bornology
 
@@ -166,11 +164,10 @@ instance [BoundedSpace α] {p : α → Prop} : BoundedSpace (Subtype p) :=
   (IsBounded.all { x | p x }).boundedSpace_subtype
 
 /-!
-### `Additive`, `Multiplicative`
+## `Additive`, `Multiplicative`
 
 The bornology on those type synonyms is inherited without change.
 -/
-
 
 instance : Bornology (Additive α) :=
   ‹Bornology α›
@@ -185,11 +182,10 @@ instance [BoundedSpace α] : BoundedSpace (Multiplicative α) :=
   ‹BoundedSpace α›
 
 /-!
-### Order dual
+## Order dual
 
 The bornology on this type synonym is inherited without change.
 -/
-
 
 instance : Bornology αᵒᵈ :=
   ‹Bornology α›

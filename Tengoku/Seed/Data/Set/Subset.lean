@@ -2,11 +2,10 @@
 Copyright (c) 2024 Miguel Marco. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Miguel Marco
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Function
 public import Tengoku.Seed.Data.Set.Functor
 
 /-!
@@ -23,13 +22,12 @@ This module also provides lemmas for `↓∩` and this coercion.
 
 Let `α` be a `Type`, `A B : Set α` two sets in `α`, and `C : Set A` a set in the subtype `↑A`.
 
-- `A ↓∩ B` denotes `(Subtype.val ⁻¹' B : Set A)` (that is, `{x : ↑A | ↑x ∈ B}`).
-- `↑C` denotes `Subtype.val '' C` (that is, `{x : α | ∃ y ∈ C, ↑y = x}`).
+* `A ↓∩ B` denotes `(Subtype.val ⁻¹' B : Set A)` (that is, `{x : ↑A | ↑x ∈ B}`).
+* `↑C` denotes `Subtype.val '' C` (that is, `{x : α | ∃ y ∈ C, ↑y = x}`).
 
 This notation, (together with the `↑` notation for `Set.CoeHead`)
 is defined in `Mathlib/Data/Set/Notation.lean` and is scoped to the `Set.Notation` namespace.
 To enable it, use `open Set.Notation`.
-
 
 ## Naming conventions
 
@@ -109,21 +107,13 @@ lemma image_val_sInter (hT : T.Nonempty) : (↑(⋂₀ T) : Set α) = ⋂₀ { (
 lemma image_val_iInter [Nonempty ι] : (↑(⋂ i, t i) : Set α) = ⋂ i, (↑(t i) : Set α) :=
   Subtype.val_injective.injOn.image_iInter_eq
 
-@[simp]
-lemma image_val_union_self_right_eq : A ∪ ↑D = A :=
-  union_eq_left.2 image_val_subset
+lemma image_val_union_self_right_eq : A ∪ ↑D = A := by simp
 
-@[simp]
-lemma image_val_union_self_left_eq : ↑D ∪ A = A :=
-  union_eq_right.2 image_val_subset
+lemma image_val_union_self_left_eq : ↑D ∪ A = A := by simp
 
-@[simp]
-lemma image_val_inter_self_right_eq_coe : A ∩ ↑D = ↑D :=
-  inter_eq_right.2 image_val_subset
+lemma image_val_inter_self_right_eq_coe : A ∩ ↑D = ↑D := by simp
 
-@[simp]
-lemma image_val_inter_self_left_eq_coe : ↑D ∩ A = ↑D :=
-  inter_eq_left.2 image_val_subset
+lemma image_val_inter_self_left_eq_coe : ↑D ∩ A = ↑D := by simp
 
 lemma subset_preimage_val_image_val_iff : D ⊆ A ↓∩ ↑E ↔ D ⊆ E := by
   rw [preimage_image_eq _ Subtype.val_injective]

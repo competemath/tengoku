@@ -2,13 +2,14 @@
 Copyright (c) 2024 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Lean.Meta.RefinedDiscrTree.Basic
-public import Lean.Meta.DiscrTree
 public import Lean.Meta.LazyDiscrTree
+public import Tengoku.Seed.Lean.Meta.RefinedDiscrTree.Basic
+
+import Lean.Meta.DiscrTree
 
 /-!
 # Encoding an `Expr` as a sequence of `Key`s
@@ -25,10 +26,10 @@ The first step, which is used when initializing the tree,
 is computed by `initializeLazyEntryWithEta`.
 
 To compute all the keys at once, we have
+
 * `encodeExprWithEta`, which computes all possible key sequences.
 * `encodeExpr`, which computes the canonical key sequence.
   This will be used for expressions that are looked up in a `RefinedDiscrTree` using `getMatch`.
-
 -/
 
 public section
@@ -175,7 +176,6 @@ private def encodingStep (e : Expr) (root : Bool) : LazyM Key := do
     MetaM (List (Key × LazyEntry)) := do
   (encodingStepWithEta e true (← mkInitLazyEntry labelledStars)).run { bvars := [] }
 
-
 /-- Encode `e` as a sequence of keys, computing only the first `Key`. -/
 def initializeLazyEntryWithEta (e : Expr) (labelledStars : Bool := true) :
     MetaM (List (Key × LazyEntry)) := do
@@ -184,7 +184,6 @@ def initializeLazyEntryWithEta (e : Expr) (labelledStars : Bool := true) :
 /-- Encode `e` as a sequence of keys, computing only the first `Key`. -/
 private def initializeLazyEntry (e : Expr) (labelledStars : Bool) : MetaM (Key × LazyEntry) := do
   ((encodingStep e true).run { bvars := [] }).run (← mkInitLazyEntry labelledStars)
-
 
 /-- Auxiliary function for `evalLazyEntry` -/
 private partial def evalLazyEntryAux (entry : LazyEntry) (eta : Bool) :

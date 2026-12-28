@@ -2,16 +2,17 @@
 Copyright (c) 2023 Robin Böhne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Böhne, Wojciech Nawrocki, Patrick Massot, Aaron Liu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Lean.Name
-public import Tengoku.Seed.Tactic.Widget.SelectPanelUtils
-public import Tengoku.Seed.Widgets.Component.OfRpcMethod
-public import Tengoku.Seed.Widgets.Component.Basic
 public meta import Lean.PrettyPrinter.Delaborator.Builtins
+public meta import Tengoku.Seed.Lean.Name
 public meta import Tengoku.Seed.Widgets.Component.Basic
+public import Tengoku.Seed.Tactic.Widget.SelectPanelUtils
+
+import Tengoku.Seed.Widgets.Component.Basic
+import Tengoku.Seed.Widgets.Component.OfRpcMethod
 
 /-! # Conv widget
 
@@ -149,7 +150,7 @@ where
     | _ =>
       if let some n := n then do -- found the argument (it is `acc[n]`)
         let bis : Array BinderInfo :=
-          (← PrettyPrinter.Delaborator.getParamKinds expr acc.toArray).map (·.bInfo)
+          (← PrettyPrinter.Delaborator.getParamKinds expr acc.toArray).2.map (·.bInfo)
         if bis[n]? == some .default then -- explicit argument
           -- find the number of explicit arguments between the head and this arg (inclusive)
           arg ((bis.take n).count .default + 1)

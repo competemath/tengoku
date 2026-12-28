@@ -2,22 +2,22 @@
 Copyright (c) 2026 Fernando Leal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Fernando Leal, Thomas Murrills
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Lean.Server.CodeActions.Basic
 -- Import this linter explicitly to ensure that
 -- this file has a valid copyright header and module docstring.
 public import Tengoku.Seed.Tactic.Linter.Header -- shake: keep
-public meta import Lean.Server.CodeActions.Basic
 
 /-!
 # Binder plicity code action
 
 A code action that allows one to switch between explicit and implicit binders.
 
- - `(x : Nat)` turns into `{x : Nat}`
- - `{x : nat}` turns into `(x : Nat)`
+ * `(x : Nat)` turns into `{x : Nat}`
+ * `{x : nat}` turns into `(x : Nat)`
 
 ## Implementation notes
 

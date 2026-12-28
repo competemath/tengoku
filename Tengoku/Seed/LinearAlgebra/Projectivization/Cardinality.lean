@@ -2,21 +2,20 @@
 Copyright (c) 2024 Judith Ludwig, Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Judith Ludwig, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Ring.GeomSum
-public import Tengoku.Seed.Algebra.GroupWithZero.Units.Fintype
-public import Tengoku.Seed.Data.Finite.Sum
 public import Tengoku.Seed.GroupTheory.GroupAction.Quotient
 public import Tengoku.Seed.LinearAlgebra.Projectivization.Basic
+
+import Tengoku.Seed.Algebra.GroupWithZero.Units.Fintype
+import Tengoku.Seed.Algebra.Ring.GeomSum
 
 /-!
 # Cardinality of projective spaces
 
 We compute the cardinality of `ℙ k V` if `k` is a finite field.
-
 -/
 
 @[expose] public section
@@ -42,7 +41,7 @@ noncomputable def nonZeroEquivProjectivizationProdUnits : { v : V // v ≠ 0 } �
   e.trans (Equiv.prodCongrLeft (fun _ ↦ (equivQuotientOrbitRel k V).symm))
 
 instance isEmpty_of_subsingleton [Subsingleton V] : IsEmpty (ℙ k V) := by
-  have : IsEmpty { v : V // v ≠ 0 } := ⟨fun v ↦ v.2 (Subsingleton.elim v.1 0)⟩
+  have : IsEmpty { v : V // v ≠ 0 } := ⟨fun v ↦ v.property (Subsingleton.elim v.val 0)⟩
   simpa using (nonZeroEquivProjectivizationProdUnits k V).symm.isEmpty
 
 /-- If `V` is a finite `k`-module and `k` is finite, `ℙ k V` is finite. -/

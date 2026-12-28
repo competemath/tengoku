@@ -2,13 +2,13 @@
 Copyright (c) 2023 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Trace
-public import Tengoku.Seed.LinearAlgebra.FreeModule.PID
-public import Tengoku.Seed.LinearAlgebra.FreeModule.Finite.Basic
+
+import Tengoku.Seed.LinearAlgebra.FreeModule.PID
 
 /-!
 # Linear maps of modules with coefficients in a principal ideal domain
@@ -19,9 +19,9 @@ developed only for vector spaces may be generalised to any module with coefficie
 This file is a location for such results and exists to avoid making large parts of the linear
 algebra import hierarchy have to depend on the theory of PIDs.
 
-## Main results:
-* `LinearMap.trace_restrict_eq_of_forall_mem`
+## Main results
 
+* `LinearMap.trace_restrict_eq_of_forall_mem`
 -/
 
 public section

@@ -2,13 +2,14 @@
 Copyright (c) 2024 Daniel Weber. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Weber
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Field.GeomSum
 public import Tengoku.Seed.Algebra.Polynomial.Monic
 public import Tengoku.Seed.Analysis.Normed.Field.Basic
+
+import Tengoku.Seed.Algebra.Order.Field.GeomSum
 
 /-!
 # Cauchy's bound on polynomial roots.
@@ -34,76 +35,63 @@ See `IsRoot.norm_lt_cauchyBound` for the proof that the roots satisfy this bound
 noncomputable def cauchyBound (p : K[X]) : ℝ≥0 :=
   sup (range p.natDegree) (‖p.coeff ·‖₊) / ‖p.leadingCoeff‖₊ + 1
 
-/--
-@isnad1 id=le.0h2v.s5.88a621ef02f9 from=seed src=0 shape=38fc717e vocab=ab3544b1
--/
 @[simp]
 lemma one_le_cauchyBound (p : K[X]) : 1 ≤ cauchyBound p := by
   simp [cauchyBound]
 
-/--
-@isnad1 id=eq.0h1v.s5.e0b4e1063b14 from=seed src=0 shape=57a357cd vocab=7a2765a4
--/
 @[simp]
 lemma cauchyBound_zero : cauchyBound (0 : K[X]) = 1 := by
   simp [cauchyBound]
 
-/--
-@isnad1 id=eq.0h2v.s6.053dc3e1c0fd from=seed src=0 shape=09d1ceca vocab=d60b9a6b
--/
 @[simp]
 lemma cauchyBound_C (x : K) : cauchyBound (C x) = 1 := by
   simp [cauchyBound]
 
-/--
-@isnad1 id=eq.0h1v.s5.e1bd4f7e1f47 from=seed src=0 shape=57a357cd vocab=7a2765a4
--/
 @[simp]
 lemma cauchyBound_one : cauchyBound (1 : K[X]) = 1 := cauchyBound_C 1
 
-/--
-@isnad1 id=eq.0h1v.s4.511da2a4c1e9 from=seed src=0 shape=a4033e76 vocab=a9137722
--/
 @[simp]
 lemma cauchyBound_X : cauchyBound (X : K[X]) = 1 := by
   simp [cauchyBound]
 
-/--
-@isnad1 id=eq.0h2v.s7.582fad1075d7 from=seed src=0 shape=840a3393 vocab=c7e9ecc1
--/
 @[simp]
 lemma cauchyBound_X_add_C (x : K) : cauchyBound (X + C x) = ‖x‖₊ + 1 := by
   simp [cauchyBound]
 
-/--
-@isnad1 id=eq.0h2v.s7.5967529388b0 from=seed src=0 shape=906da091 vocab=387b95cf
--/
 @[simp]
 lemma cauchyBound_X_sub_C (x : K) : cauchyBound (X - C x) = ‖x‖₊ + 1 := by
   simp [cauchyBound]
 
-/--
-@isnad1 id=eq.1h3v.s7.03b3fe0a3fa9 from=seed src=0 shape=a9e1b9cd vocab=fffc6a6e
--/
 @[simp]
 lemma cauchyBound_smul {x : K} (hx : x ≠ 0) (p : K[X]) : cauchyBound (x • p) = cauchyBound p := by
   simp only [cauchyBound, (IsRegular.of_ne_zero hx).left.isSMulRegular,
-    natDegree_smul_of_smul_regular, coeff_smul, smul_eq_mul, nnnorm_mul, ← mul_finset_sup,
-    leadingCoeff_smul_of_smul_regular, add_left_inj]
+    natDegree_smul_of_smul_regular, AddMonoidAlgebra.coeff_smul_apply, smul_eq_mul, nnNorm_mul,
+    ← mul_finset_sup, leadingCoeff_smul_of_smul_regular, add_left_inj]
   apply mul_div_mul_left
   simpa
 
+/-- If the non-leading coefficients of `p` have norm at most `B`, then
+`cauchyBound p ≤ B / ‖p.leadingCoeff‖₊ + 1`. -/
+lemma cauchyBound_le {p : K[X]} {B : ℝ≥0} (h : ∀ i < p.natDegree, ‖p.coeff i‖₊ ≤ B) :
+    cauchyBound p ≤ B / ‖p.leadingCoeff‖₊ + 1 := by
+  grw [cauchyBound, Finset.sup_le_iff.2 (by simpa)]
+
+/-- If `p` is monic and its non-leading coefficients have norm at most `B`, then
+`cauchyBound p ≤ B + 1`. -/
+lemma Monic.cauchyBound_le {p : K[X]} (hp : p.Monic) {B : ℝ≥0}
+    (h : ∀ i < p.natDegree, ‖p.coeff i‖₊ ≤ B) : cauchyBound p ≤ B + 1 := by
+  simpa [hp.leadingCoeff] using Polynomial.cauchyBound_le h
+
 /--
 `cauchyBound` is a bound on the norm of polynomial roots.
-@isnad1 id=lt.2h3v.s6.7d4daef8c2a4 from=seed src=0 shape=8046a7f3 vocab=79039333
 -/
 theorem IsRoot.norm_lt_cauchyBound {p : K[X]} (hp : p ≠ 0) {a : K} (h : p.IsRoot a) :
     ‖a‖₊ < cauchyBound p := by
   rw [IsRoot.def, eval_eq_sum_range, range_add_one] at h
   simp only [mem_range, lt_self_iff_false, not_false_eq_true, sum_insert, coeff_natDegree,
     add_eq_zero_iff_eq_neg] at h
-  apply_fun nnnorm at h
-  simp only [nnnorm_mul, nnnorm_pow, nnnorm_neg] at h
+  apply_fun nnNorm at h
+  simp only [nnNorm_mul, nnNorm_pow, nnNorm_neg] at h
   suffices ‖a‖₊ ^ p.natDegree ≤ (cauchyBound p - 1) * ∑ x ∈ range p.natDegree, ‖a‖₊ ^ x by
     rcases eq_or_ne ‖a‖₊ 1 with ha | ha
     · simp only [ha, one_pow, sum_const, card_range, nsmul_eq_mul, mul_one, gt_iff_lt] at this ⊢
@@ -141,7 +129,7 @@ theorem IsRoot.norm_lt_cauchyBound {p : K[X]} (hp : p ≠ 0) {a : K} (h : p.IsRo
     _ ≤ ‖∑ x ∈ range p.natDegree, p.coeff x * a ^ x‖₊ / ‖p.leadingCoeff‖₊ := by gcongr
     _ ≤ (∑ x ∈ range p.natDegree, ‖p.coeff x * a ^ x‖₊) / ‖p.leadingCoeff‖₊ := by
       gcongr
-      apply nnnorm_sum_le
+      apply nnNorm_sum_le
     _ = (∑ x ∈ range p.natDegree, ‖p.coeff x‖₊ * ‖a‖₊ ^ x) / ‖p.leadingCoeff‖₊ := by simp
     _ ≤ (∑ x ∈ range p.natDegree, ‖p.leadingCoeff‖₊ * (cauchyBound p - 1) * ‖a‖₊ ^ x) /
         ‖p.leadingCoeff‖₊ := by

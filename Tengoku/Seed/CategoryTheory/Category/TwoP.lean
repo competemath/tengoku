@@ -2,12 +2,12 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Basic.TwoPointing
 public import Tengoku.Seed.CategoryTheory.Category.Bipointed
-public import Tengoku.Seed.Data.TwoPointing
 
 /-!
 # The category of two-pointed types
@@ -16,17 +16,15 @@ This defines `TwoP`, the category of two-pointed types.
 
 ## References
 
-* [nLab, *coalgebra of the real interval*]
-  (https://ncatlab.org/nlab/show/coalgebra+of+the+real+interval)
+* [nLab,
+  _coalgebra of the real interval_](https://ncatlab.org/nlab/show/coalgebra+of+the+real+interval)
 -/
 
 @[expose] public section
 
-
 open CategoryTheory Option
 
 universe u
-
 
 /-- The category of two-pointed types. -/
 structure TwoP : Type (u + 1) where
@@ -114,7 +112,7 @@ noncomputable def pointedToTwoPFst : Pointed.{u} ⥤ TwoP where
   map f := ⟨Option.map f.toFun, congr_arg _ f.map_point, rfl⟩
   map_comp f g := by
     ext : 3
-    exact (Option.map_comp_map f.1 g.1).symm
+    exact (Option.map_comp_map f.toFun g.toFun).symm
 
 /-- The functor from `Pointed` to `TwoP` which adds a first point. -/
 @[simps]
@@ -123,7 +121,7 @@ noncomputable def pointedToTwoPSnd : Pointed.{u} ⥤ TwoP where
   map f := ⟨Option.map f.toFun, rfl, congr_arg _ f.map_point⟩
   map_comp f g := by
     ext : 3
-    exact (Option.map_comp_map f.1 g.1).symm
+    exact (Option.map_comp_map f.toFun g.toFun).symm
 
 @[simp]
 theorem pointedToTwoPFst_comp_swap : pointedToTwoPFst ⋙ TwoP.swap = pointedToTwoPSnd :=

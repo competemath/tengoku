@@ -2,7 +2,7 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -53,7 +53,7 @@ theorem center_toSubsemigroup : (center M).toSubsemigroup = Subsemigroup.center 
 instance {M α : Type*} [Monoid M] [MulAction M α] :
     SMulCommClass ↥(Submonoid.center M) M α where
   smul_comm c r v := by
-    have := Semigroup.mem_center_iff.1 c.2
+    have := Semigroup.mem_center_iff.1 c.property
     simp_rw [Submonoid.smul_def, smul_smul, this]
 
 instance {M α : Type*} [Monoid M] [MulAction M α] :
@@ -62,10 +62,12 @@ instance {M α : Type*} [Monoid M] [MulAction M α] :
 
 variable {M N} [MulOneClass N]
 
-/-- The center of a multiplication with unit is commutative and associative.
+/--
+The center of a multiplication with unit is commutative and associative.
 
 This is not an instance as it forms a non-defeq diamond with `Submonoid.toMonoid` in the `npow`
-field. -/
+field.
+-/
 @[to_additive /-- The center of an addition with zero is commutative and associative. -/]
 abbrev center.commMonoid' : CommMonoid (center M) :=
   { (center M).toMulOneClass, Subsemigroup.center.commSemigroup with }
@@ -158,12 +160,12 @@ def unitsCenterToCenterUnits [Monoid M] : (Submonoid.center M)ˣ →* Submonoid.
       fun u ↦ Submonoid.mem_center_iff.mpr <|
         fun r ↦ Units.ext <| by
         rw [Units.val_mul, Units.coe_map, Submonoid.coe_subtype, Units.val_mul, Units.coe_map,
-          Submonoid.coe_subtype, u.1.prop.comm r]
+          Submonoid.coe_subtype, u.val.prop.comm r]
 
 @[to_additive]
 theorem unitsCenterToCenterUnits_injective [Monoid M] :
     Function.Injective (unitsCenterToCenterUnits M) :=
-  fun _a _b h => Units.ext <| Subtype.ext <| congr_arg (Units.val ∘ Subtype.val) h
+  fun _a _b h => Units.ext <| Subtype.ext congr((Units.val ∘ Subtype.val) $h)
 
 section congr
 
@@ -172,8 +174,8 @@ variable {M} {N : Type*}
 /-- The center of isomorphic magmas are isomorphic. -/
 @[to_additive (attr := simps) /-- The center of isomorphic additive magmas are isomorphic. -/]
 def Subsemigroup.centerCongr [Mul M] [Mul N] (e : M ≃* N) : center M ≃* center N where
-  toFun r := ⟨e r, MulEquivClass.apply_mem_center e r.2⟩
-  invFun s := ⟨e.symm s, MulEquivClass.apply_mem_center e.symm s.2⟩
+  toFun r := ⟨e r, MulEquivClass.apply_mem_center e r.property⟩
+  invFun s := ⟨e.symm s, MulEquivClass.apply_mem_center e.symm s.property⟩
   left_inv _ := Subtype.ext (e.left_inv _)
   right_inv _ := Subtype.ext (e.right_inv _)
   map_mul' _ _ := Subtype.ext (map_mul ..)
@@ -195,9 +197,9 @@ def Submonoid.centerCongr [MulOneClass M] [MulOneClass N] (e : M ≃* N) : cente
 @[to_additive (attr := simps)
 /-- The center of an additive magma is isomorphic to the center of its opposite. -/]
 def Subsemigroup.centerToMulOpposite [Mul M] : center M ≃* center Mᵐᵒᵖ where
-  toFun r := ⟨_, MulOpposite.op_mem_center_iff.mpr r.2⟩
-  invFun r := ⟨_, MulOpposite.unop_mem_center_iff.mpr r.2⟩
-  map_mul' r _ := Subtype.ext (congr_arg MulOpposite.op <| r.2.1 _)
+  toFun r := ⟨_, MulOpposite.op_mem_center_iff.mpr r.property⟩
+  invFun r := ⟨_, MulOpposite.unop_mem_center_iff.mpr r.property⟩
+  map_mul' r _ := Subtype.ext congr(MulOpposite.op $(r.property.comm _))
 
 /-- The center of a monoid is isomorphic to the center of its opposite. -/
 @[to_additive (attr := simps!)

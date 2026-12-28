@@ -2,14 +2,14 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Condensed.Discrete.Colimit
 public import Tengoku.Seed.Condensed.Discrete.Module
-/-!
 
+/-!
 # Characterizing discrete condensed sets and `R`-modules.
 
 This file proves a characterization of discrete condensed sets, discrete condensed `R`-modules over
@@ -43,7 +43,7 @@ namespace Condensed
 variable {C : Type*} [Category* C] [HasWeakSheafify (coherentTopology CompHaus.{u}) C]
 
 /--
-A condensed object is *discrete* if it is constant as a sheaf, i.e. isomorphic to a constant sheaf.
+A condensed object is _discrete_ if it is constant as a sheaf, i.e. isomorphic to a constant sheaf.
 -/
 abbrev IsDiscrete (X : Condensed.{u} C) := X.IsConstant (coherentTopology CompHaus)
 
@@ -167,7 +167,7 @@ namespace LightCondensed
 variable {C : Type*} [Category* C] [HasWeakSheafify (coherentTopology LightProfinite.{u}) C]
 
 /--
-A light condensed object is *discrete* if it is constant as a sheaf, i.e. isomorphic to a constant
+A light condensed object is _discrete_ if it is constant as a sheaf, i.e. isomorphic to a constant
 sheaf.
 -/
 abbrev IsDiscrete (X : LightCondensed.{u} C) := X.IsConstant (coherentTopology LightProfinite)

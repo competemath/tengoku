@@ -2,16 +2,17 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Coherent.LocallySurjective
 public import Tengoku.Seed.CategoryTheory.Sites.EpiMono
 public import Tengoku.Seed.Condensed.Equivalence
 public import Tengoku.Seed.Condensed.Module
-/-!
 
+import Tengoku.Seed.CategoryTheory.Sites.Coherent.LocallySurjective
+
+/-!
 # Epimorphisms of condensed objects
 
 This file characterises epimorphisms of condensed sets and condensed `R`-modules for any ring `R`,

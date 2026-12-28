@@ -2,13 +2,14 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Set.Card.Arithmetic
-public import Tengoku.Seed.Topology.LocalAtTarget
 public import Tengoku.Seed.Topology.Separation.Connected
+
+import Tengoku.Seed.Topology.LocalAtTarget
 
 /-!
 # Cardinality of connected components under open and closed maps
@@ -17,10 +18,10 @@ Let `f : X → Y` be an open and closed map.
 
 ## Main results
 
-- `IsOpenMap.enatCard_connectedComponents_le_encard_preimage_singleton`: If `Y` is connected,
+* `IsOpenMap.enatCard_connectedComponents_le_encard_preimage_singleton`: If `Y` is connected,
   the number of connected components of `X` is bounded by the cardinality of the fiber
   of `f` at `y`.
-- `IsOpenMap.finite_connectedComponents_of_finite_preimage_singleton`: If `f` is also continuous
+* `IsOpenMap.finite_connectedComponents_of_finite_preimage_singleton`: If `f` is also continuous
   with finite fibers and `Y` has finitely many connected components, so does `X`.
 -/
 
@@ -65,7 +66,7 @@ lemma IsOpenMap.enatCard_connectedComponents_le_encard_preimage_singleton [Conne
   · simp
   · rw [finsum_eq_sum_of_fintype]
     refine Fintype.sum_mono fun i ↦ Set.one_le_encard_iff_nonempty.mpr (show y ∈ f '' (U i) from ?_)
-    convert! Set.mem_univ y
+    convert Set.mem_univ y
     exact IsClopen.eq_univ ⟨hf₂ _ (hU1 i).1, hf₁ _ (hU1 i).2⟩ ((hU2 i).image f)
 
 lemma IsOpenMap.finite_connectedComponents_of_finite_preimage_singleton_of_connectedSpace
@@ -94,7 +95,7 @@ lemma IsOpenMap.finite_connectedComponents_of_finite_preimage_singleton
     (hf₁.restrictPreimage (connectedComponent y)) (hf₂.restrictPreimage (connectedComponent y))
     (y := ⟨y, mem_connectedComponent⟩) ?_
   rw [← Set.finite_image_iff Subtype.val_injective.injOn]
-  convert! h y
+  convert h y
   aesop (add safe mem_connectedComponent)
 
 end

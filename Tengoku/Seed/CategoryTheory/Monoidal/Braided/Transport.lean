@@ -2,7 +2,7 @@
 Copyright (c) 2025 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.CategoryTheory.Monoidal.Braided.Basic
 public import Tengoku.Seed.CategoryTheory.Monoidal.Transport
 
 /-!
-
 # Transport a symmetric monoidal structure along an equivalence of categories
 -/
 
@@ -61,7 +60,6 @@ braided, this causes a diamond.
 def transportedFunctorCompInverseBraided (e : C ≌ D) [MonoidalCategory C] [BraidedCategory C] :
     ((e' e).functor ⋙ (e' e).inverse).Braided where
 
-set_option backward.defeqAttrib.useBackward true in
 attribute [local instance] transportedFunctorCompInverseBraided in
 instance (e : C ≌ D) [MonoidalCategory C] [BraidedCategory C] :
     (e' e).functor.Braided where

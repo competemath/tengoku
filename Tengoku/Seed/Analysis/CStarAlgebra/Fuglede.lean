@@ -2,28 +2,29 @@
 Copyright (c) 2026 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Algebra.Exponential
 public import Tengoku.Seed.Analysis.CStarAlgebra.Classes
+public import Tengoku.Seed.Analysis.Normed.Algebra.Exponential
+
 import Tengoku.Seed.Analysis.CStarAlgebra.Exponential
 import Tengoku.Seed.Analysis.CStarAlgebra.Unitization
 import Tengoku.Seed.Analysis.Complex.Liouville
-
 
 /-! # The Fuglede–Putnam–Rosenblum theorem
 
 Let `A` be a C⋆-algebra, and let `a b x : A`. The Fuglede–Putnam–Rosenblum theorem states that
 if `a` and `b` are normal and `x` intertwines `a` and `b` (i.e., `SemiconjBy x a b`, that is,
 `x * a = b * x`), then `x` also intertwines `star a` and `star b`. Fuglede's original result
-[fuglede1950] was for `a = b` (i.e., if `x` commutes with `a`, then `x` also commutes with
-`star a`), and Putnam [putnam1951] extended it to intertwining elements.
+({cite "fuglede1950"}[Fuglede 1950]) was for `a = b` (i.e., if `x`
+commutes with `a`, then `x` also commutes with `star a`), and Putnam
+({cite "putnam1951"}[Putnam 1951]) extended it to intertwining elements.
 
-Rosenblum [rosenblum1958] later gave the elementary proof formalized here using Liouville's theorem
-which proceeds as follows. Consider the map `f : ℂ → A` given by
-`z ↦ exp (z • star b) * x * exp (z • star (-a))`.
+Rosenblum ({cite "rosenblum1958"}[Rosenblum 1958]) later gave the elementary
+proof formalized here using Liouville's theorem which proceeds as follows. Consider the map
+`f : ℂ → A` given by `z ↦ exp (z • star b) * x * exp (z • star (-a))`.
 When `x` intertwines `a` and `b` (i.e., `SemiconjBy x a b`), then it also intertwines
 `exp (star z • a)` and `exp (star z • b)`. Then the map `f` can be realized as `z ↦ u * x * v` for
 fixed unitaries `u` and `v`. In fact, `u = exp (I • 2 • ℑ (z • star b))` and
@@ -34,27 +35,26 @@ Therefore `‖f z‖ = ‖x‖` for all `z`, and since `f` is clearly entire, by
 `exp (z • star b) * x = x * exp (z • star a)`. Differentiating both sides and evaluating at `z = 0`
 proves that `star b * x = x * star a`, as desired.
 
-In a follow-up paper, Cater [cater1961] proved a number of related results using similar techniques.
-We include one of these below, `isStarNormal_iff_forall_exp_mul_exp_mem_unitary`,
-but the proof is independent of the Fuglede–Putnam–Rosenblum theorem.
+In a follow-up paper, Cater ({cite "cater1961"}[Cater 1961]) proved a
+number of related results using similar techniques. We include one of these below,
+`isStarNormal_iff_forall_exp_mul_exp_mem_unitary`, but the proof is independent of the
+Fuglede–Putnam–Rosenblum theorem.
 
 ## Main results
 
-+ `fuglede_putnam_rosenblum`: If `a` and `b` are normal elements in a C⋆-algebra `A` which
+* `fuglede_putnam_rosenblum`: If `a` and `b` are normal elements in a C⋆-algebra `A` which
   are interwined by `x` (i.e., `SemiconjBy x a b`, that is, `x * a = b * x`), then `star a` and
   `star b` are also intertwined by `x`.
-+ `isStarNormal_iff_forall_exp_mul_exp_mem_unitary`: A characterization of normal elements in a
+* `isStarNormal_iff_forall_exp_mul_exp_mem_unitary`: A characterization of normal elements in a
   C⋆-algebra in terms of exponentials.
 
 ## References
 
-+ [fuglede1950] Bent Fuglede, "A commutativity theorem for normal operators"
-+ [putnam1951] C. R. Putnam, "On normal operators in Hilbert space"
-+ [rosenblum1958] M. Rosenblum, "On a theorem of Fuglede and Putnam"
-+ [cater1961] S. Cater, "Observations on a paper by Rosenblum"
-
+* {cite "fuglede1950"}[B. Fuglede, _A commutativity theorem for normal operators_]
+* {cite "putnam1951"}[C. R. Putnam, _On normal operators in Hilbert space_]
+* {cite "rosenblum1958"}[M. Rosenblum, _On a theorem of Fuglede and Putnam_]
+* {cite "cater1961"}[S. Cater, _Observations on a paper by Rosenblum_]
 -/
-
 
 open NormedSpace selfAdjoint Bornology Complex
 open scoped ComplexStarModule
@@ -103,17 +103,15 @@ lemma SemiconjBy.star_right_of_unital (h : SemiconjBy x a b) :
   simpa [← mul_assoc, ← invOf_exp, expMulMulExp] using
     congr($(expMulMulExp_const h z) * exp (z • star a)).symm
 
-/-- A characterization of normal elements in a C⋆-algebra in terms of exponentials.
-@isnad1 id=iff.0h2v.s8.4ddb72dde55b from=seed src=0 shape=ca01b518 vocab=0d8f9434
--/
+/-- A characterization of normal elements in a C⋆-algebra in terms of exponentials. -/
 public lemma isStarNormal_iff_forall_exp_mul_exp_mem_unitary {a : A} :
     IsStarNormal a ↔ ∀ x : ℝ, exp (x • a) * exp (-x • star a) ∈ unitary A := by
   let _ : NormedAlgebra ℚ A := .restrictScalars ℚ ℂ A
-  have : IsAddTorsionFree A := IsAddTorsionFree.of_module_rat A
+  have : HasUniqueDiv A := .of_module_rat A
   refine ⟨fun ha x ↦ ?_, fun ha ↦ ?_⟩
   /- If `a` is normal, then clearly `exp (x • a) * exp (- x • star a) = exp (I • x • 2 • ℑ a)`
   and the latter is clearly an exponential unitary. -/
-  · convert! (selfAdjoint.expUnitary (x • (2 : ℝ) • ℑ a)).2
+  · convert (selfAdjoint.expUnitary (x • (2 : ℝ) • ℑ a)).property
     have hcomm := star_comm_self (x := a) |>.symm.smul_left x |>.smul_right (-x)
     rw [← exp_add_of_commute hcomm]
     simp [imaginaryPart_apply_coe, smul_comm (2 : ℝ) I, smul_comm x I, smul_smul I I, smul_add x,
@@ -123,7 +121,7 @@ public lemma isStarNormal_iff_forall_exp_mul_exp_mem_unitary {a : A} :
   · have key : ∀ x : ℝ, exp (- x • a) * exp (x • star a) = exp (x • star a) * exp (- x • a) := by
       intro x
       let u : unitary A := ⟨_, ha x⟩
-      convert! congr(($(Unitary.star_eq_inv u) : A))
+      convert congr(($(Unitary.star_eq_inv u) : A))
       · simp [u, star_exp]
       · simp_rw [u, ← Unitary.val_inv_toUnits_apply, neg_smul, ← Units.mul_eq_one_iff_eq_inv,
           Unitary.val_toUnits_apply]
@@ -164,10 +162,8 @@ section NonUnital
 
 variable [NonUnitalCStarAlgebra A] {a b x : A}
 
-/-- **Fuglede–Putnam–Rosenblum**: If `a` and `b` are normal elements in a C⋆-algebra `A` which
-are interwined by `x`, then `star a` and `star b` are also intertwined by `x`.
-@isnad1 id=semiconj.3h4v.s7.5518ca4230e5 from=seed src=0 shape=f7206657 vocab=32153637
--/
+/-- *Fuglede–Putnam–Rosenblum*: If `a` and `b` are normal elements in a C⋆-algebra `A` which
+are interwined by `x`, then `star a` and `star b` are also intertwined by `x`. -/
 public lemma SemiconjBy.star_right (ha : IsStarNormal a) (hb : IsStarNormal b)
     (h : SemiconjBy x a b) : SemiconjBy x (star a) (star b) := by
   apply Unitization.inr_injective (R := ℂ)
@@ -175,52 +171,48 @@ public lemma SemiconjBy.star_right (ha : IsStarNormal a) (hb : IsStarNormal b)
   apply SemiconjBy.star_right_of_unital
   simpa [SemiconjBy] using mod_cast h.eq
 
-/--
-@isnad1 id=semiconj.3h4v.s7.5518ca4230e5 from=seed src=0 shape=f7206657 vocab=32153637
--/
 public alias fuglede_putnam_rosenblum := SemiconjBy.star_right
 
-/-- **Fuglede–Putnam–Rosenblum**: If `a` is a normal element in a C⋆-algebra `A` which
-commutes with `x`, then `star a` commutes with `x`.
-@isnad1 id=commute.2h3v.s6.1c02befcf745 from=seed src=0 shape=11cedfe2 vocab=6e12e2fb
--/
+/-- *Fuglede–Putnam–Rosenblum*: If `a` is a normal element in a C⋆-algebra `A` which
+commutes with `x`, then `star a` commutes with `x`. -/
 public lemma IsStarNormal.commute_star_right (ha : IsStarNormal a) (h : Commute x a) :
     Commute x (star a) :=
   h.semiconjBy.star_right ha ha
 
-/-- **Fuglede–Putnam–Rosenblum**: If `a` is a normal element in a C⋆-algebra `A` which
-commutes with `x`, then `star a` commutes with `x`.
-@isnad1 id=commute.2h3v.s6.5061478d36ae from=seed src=0 shape=99d5ea9a vocab=6e12e2fb
--/
+/-- *Fuglede–Putnam–Rosenblum*: If `a` is a normal element in a C⋆-algebra `A` which
+commutes with `x`, then `star a` commutes with `x`. -/
 public lemma IsStarNormal.commute_star_left (ha : IsStarNormal a) (h : Commute a x) :
     Commute (star a) x :=
   ha.commute_star_right h.symm |>.symm
 
+public lemma Set.Pairwise.commute_star_right {s : Set A}
+    (hs : s.Pairwise Commute) (hs' : ∀ x ∈ s, IsStarNormal x) :
+    s.Pairwise (Commute · <| star ·) :=
+  fun _ hx _ hy hxy ↦ (hs' _ hy).commute_star_right (hs hx hy hxy)
+
+public lemma Set.Pairwise.commute_star_left {s : Set A}
+    (hs : s.Pairwise Commute) (hs' : ∀ x ∈ s, IsStarNormal x) :
+    s.Pairwise (fun x y ↦ Commute (star x) y) :=
+  fun _ hx _ hy hxy ↦ (hs' _ hx).commute_star_left (hs hx hy hxy)
+
+open scoped Pointwise in
+public lemma Set.Pairwise.commute_union_star_self_iff_of_isStarNormal {s : Set A}
+    (hs : ∀ x ∈ s, IsStarNormal x) :
+    (s ∪ star s).Pairwise Commute ↔ s.Pairwise Commute := by
+  rw [commute_union_star_self_iff, and_iff_left_iff_imp]
+  exact fun hs' ↦ ⟨hs'.commute_star_right hs, hs⟩
+
 open NonUnitalStarAlgebra
 
-/--
-@isnad1 id=ismulcom.2h2v.s10.a868462873b7 from=seed src=0 shape=9145130e vocab=885bec5f
--/
 public lemma CStarAlgebra.isMulCommutative_nonUnital_adjoin {s : Set A}
     (hs : ∀ x ∈ s, IsStarNormal x) (hs' : s.Pairwise Commute) :
-    IsMulCommutative (adjoin ℂ s) := by
-  apply NonUnitalStarAlgebra.isMulCommutative_adjoin
-  · intro x hx y hy
-    obtain (rfl | hxy) := eq_or_ne x y
-    · rfl
-    · exact hs' hx hy hxy
-  · intro x hx y hy
-    obtain (rfl | hxy) := eq_or_ne x y
-    · exact (hs x hx).star_comm_self.symm.eq
-    · exact (hs y hy).commute_star_right (hs' hx hy hxy) |>.eq
+    IsMulCommutative (adjoin ℂ s) :=
+  isMulCommutative_adjoin ℂ hs hs' (hs'.commute_star_right hs)
 
-/--
-@isnad1 id=ismulcom.1h5v.s10.57af4890e178 from=seed src=0 shape=bcde7489 vocab=bab85768
--/
 public lemma CStarAlgebra.isMulCommutative_nonUnital_adjoin_pair {x y : A} (h : Commute x y)
     (hx : IsStarNormal x := by cfc_tac) (hy : IsStarNormal y := by cfc_tac) :
     IsMulCommutative (adjoin ℂ {x, y}) :=
-  isMulCommutative_nonUnital_adjoin (by grind) (by grind [Set.Pairwise])
+  isMulCommutative_nonUnital_adjoin (by grind) (Set.pairwise_pair_of_symm_of_refl.mpr h)
 
 end NonUnital
 
@@ -230,28 +222,14 @@ variable [CStarAlgebra A]
 
 open StarAlgebra
 
-/--
-@isnad1 id=ismulcom.2h2v.s9.a27393ea4ae8 from=seed src=0 shape=9145130e vocab=d9b88ea1
--/
 public lemma CStarAlgebra.isMulCommutative_adjoin {s : Set A} (hs : ∀ x ∈ s, IsStarNormal x)
     (hs' : s.Pairwise Commute) :
-    IsMulCommutative (adjoin ℂ s) := by
-  apply StarAlgebra.isMulCommutative_adjoin
-  · intro x hx y hy
-    obtain (rfl | hxy) := eq_or_ne x y
-    · rfl
-    · exact hs' hx hy hxy
-  · intro x hx y hy
-    obtain (rfl | hxy) := eq_or_ne x y
-    · exact (hs x hx).star_comm_self.symm.eq
-    · exact (hs y hy).commute_star_right (hs' hx hy hxy) |>.eq
+    IsMulCommutative (adjoin ℂ s) :=
+  StarAlgebra.isMulCommutative_adjoin ℂ hs hs' (hs'.commute_star_right hs)
 
-/--
-@isnad1 id=ismulcom.1h5v.s9.77ac9e5ffaac from=seed src=0 shape=bcde7489 vocab=b3c13225
--/
 public lemma CStarAlgebra.isMulCommutative_adjoin_pair {x y : A} (h : Commute x y)
     (hx : IsStarNormal x := by cfc_tac) (hy : IsStarNormal y := by cfc_tac) :
     IsMulCommutative (adjoin ℂ {x, y}) :=
-  isMulCommutative_adjoin (by grind) (by grind [Set.Pairwise])
+  isMulCommutative_adjoin (by grind) (Set.pairwise_pair_of_symm_of_refl.mpr h)
 
 end Unital

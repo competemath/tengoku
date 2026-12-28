@@ -2,11 +2,10 @@
 Copyright (c) 2025 Emily Riehl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Emily Riehl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Functor.Currying
 public import Tengoku.Seed.CategoryTheory.Monoidal.Cartesian.Cat
 public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
 
@@ -22,7 +21,6 @@ TODO: It would be useful to investigate and formalize further compatibilities al
 lines of `Cat.ihom_obj` and `Cat.ihom_map`, relating currying of functors with currying in
 monoidal closed categories and precomposition with left whiskering. These may not be
 definitional equalities but may have to be phrased using `eqToIso`.
-
 -/
 
 @[expose] public section
@@ -41,7 +39,7 @@ variable (C : Type u) [Category.{v} C]
 by forming the category of functors out of `C`. -/
 @[simps]
 def exp : Cat ⥤ Cat where
-  obj D := Cat.of (C ⥤ D)
+  obj D := ↧(C ⥤ D)
   map F := ((whiskeringRight _ _ _).obj F.toFunctor).toCatHom
 
 end Cat
@@ -85,7 +83,7 @@ lemma ihom_obj (D : Type u) [Category.{u} D] :
 
 @[simp]
 lemma ihom_map {D E : Type u} [Category.{u} D] [Category.{u} E] (F : D ⥤ E) :
-    (ihom (Cat.of C)).map F.toCatHom = ((whiskeringRight _ _ _).obj F).toCatHom := rfl
+    (ihom ↧C).map F.toCatHom = ((whiskeringRight _ _ _).obj F).toCatHom := rfl
 
 end
 

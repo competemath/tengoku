@@ -2,7 +2,7 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -38,7 +38,6 @@ quadratic residue, quadratic nonresidue, Legendre symbol, quadratic reciprocity
 
 public section
 
-
 open Nat
 
 section Values
@@ -53,7 +52,6 @@ open ZMod
 See `jacobiSym.at_two` and `jacobiSym.at_neg_two` for the corresponding statements
 for the Jacobi symbol.
 -/
-
 
 namespace legendreSym
 
@@ -96,7 +94,6 @@ See `jacobiSym.quadratic_reciprocity` and variants for a version of Quadratic Re
 for the Jacobi symbol.
 -/
 
-
 variable {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
 
 namespace legendreSym
@@ -125,7 +122,7 @@ theorem quadratic_reciprocity' (hp : p ≠ 2) (hq : q ≠ 2) :
     legendreSym q p = (-1) ^ (p / 2 * (q / 2)) * legendreSym p q := by
   rcases eq_or_ne p q with rfl | h
   · rw [(eq_zero_iff p p).mpr (mod_cast natCast_self p), mul_zero]
-  · have qr := congr_arg (· * legendreSym p q) (quadratic_reciprocity hp hq h)
+  · have qr := congr($(quadratic_reciprocity hp hq h) * legendreSym p q)
     have : ((q : ℤ) : ZMod p) ≠ 0 := mod_cast prime_ne_zero p q h
     simpa only [mul_assoc, ← pow_two, sq_one p this, mul_one] using qr
 

@@ -2,15 +2,15 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Yury Kudryashov, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Meta.Qq
+public meta import Lean.PrettyPrinter.Delaborator.Builtins
 public meta import Tengoku.Seed.Lean.PrettyPrinter.Delaborator
+public meta import Tengoku.Seed.Meta.Qq
 public import Tengoku.Seed.Tactic.Simps
 public import Tengoku.Seed.Tactic.ToDual
-public meta import Lean.PrettyPrinter.Delaborator.Builtins
 
 /-!
 # Notation classes for lattice operations
@@ -35,10 +35,9 @@ if and only if the order on `α` does not have a `LinearOrder α` instance (wher
 This is so that in a lattice we can use the same underlying constants `max`/`min`
 as in linear orders, while using the more idiomatic notation `x ⊔ y`/`x ⊓ y`.
 Lemmas about the operators `⊔` and `⊓` should use the names `sup` and `inf` respectively.
-
 -/
 
-@[expose] public section
+public section
 
 /-- Set / lattice complement -/
 @[notation_class]
@@ -85,32 +84,25 @@ private meta def linearOrderToMax (u : Level) : Q((a : Type u) → $(linearOrder
 private meta def linearOrderToMin (u : Level) : Q((a : Type u) → $(linearOrderExpr u) a → Min a) :=
   .const `LinearOrder.toMin [u]
 
-/--
-Return `true` if `LinearOrder` is imported and `inst` comes from a `LinearOrder e` instance.
-
-We use a `try catch` block to make sure there are no surprising errors during delaboration.
--/
+/-- Return `true` if `inst` comes from a `LinearOrder e` instance. -/
 private meta def hasLinearOrder (u : Level) (α : Q(Type u)) (cls : Q(Type u → Type u))
     (toCls : Q((α : Type u) → $(linearOrderExpr u) α → $cls α)) (inst : Q($cls $α)) :
     MetaM Bool := do
-  try
-    withNewMCtxDepth do
-    -- `isDefEq` may call type class search to instantiate `mvar`, so we need the local instances
-    -- In Lean 4.19 the pretty printer clears local instances, so we re-add them here.
-    -- TODO(Jovan): remove
-    withLocalInstances (← getLCtx).decls.toList.reduceOption do
-      let mvar ← mkFreshExprMVarQ q($(linearOrderExpr u) $α) (kind := .synthetic)
-      let inst' : Q($cls $α) := q($toCls $α $mvar)
-      isDefEq inst inst'
-  catch _ =>
-    -- For instance, if `LinearOrder` is not yet imported.
-    return false
+  withNewMCtxDepth do
+  -- `isDefEq` may call type class search to instantiate `mvar`, so we need the local instances.
+  -- Unfortunately, the local instances are not present in delaboration.
+  -- See https://leanprover.zulipchat.com/#narrow/channel/270676-lean4/topic/Bug.3F.20Local.20instances.20not.20populated.20during.20delaboration/with/545766705
+  withLocalInstances (← getLCtx).decls.toList.reduceOption do
+    let mvar ← mkFreshExprMVarQ q($(linearOrderExpr u) $α) (kind := .synthetic)
+    let inst' : Q($cls $α) := q($toCls $α $mvar)
+    withImplicit <| isDefEq inst inst'
 
 /-- Delaborate `max x y` into `x ⊔ y` if the type is not a linear order. -/
 @[delab app.Max.max]
 meta def delabSup : Delab :=
   whenNotPPOption getPPExplicit <|
-  whenPPOption getPPNotation <|
+  whenPPOption getPPNotation do
+  unless (← getEnv).contains `LinearOrder do failure
   withOverApp 4 do
     let_expr f@Max.max α inst _ _ := ← getExpr | failure
     have u := f.constLevels![0]!
@@ -125,7 +117,8 @@ meta def delabSup : Delab :=
 @[delab app.Min.min]
 meta def delabInf : Delab :=
   whenNotPPOption getPPExplicit <|
-  whenPPOption getPPNotation <|
+  whenPPOption getPPNotation do
+  unless (← getEnv).contains `LinearOrder do failure
   withOverApp 4 do
     let_expr f@Min.min α inst _ _ := ← getExpr | failure
     have u := f.constLevels![0]!
@@ -144,12 +137,13 @@ class HImp (α : Type*) where
   /-- Heyting implication `⇨` -/
   himp : α → α → α
 
-set_option linter.translateOverwrite false in
+set_option linter.translate.overwrite false in
 attribute [to_dual existing (reorder := 3 4) sdiff] HImp.himp
-set_option linter.translateOverwrite false in
+set_option linter.translate.overwrite false in
 attribute [to_dual existing (reorder := himp (1 2))] HImp.mk
 
-/-- Syntax typeclass for Heyting negation `￢`.
+/--
+Syntax typeclass for Heyting negation `￢`.
 
 The difference between `Compl` and `HNot` is that the former belongs to Heyting algebras,
 while the latter belongs to co-Heyting algebras. They are both pseudo-complements, but `compl`

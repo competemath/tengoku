@@ -2,7 +2,7 @@
 Copyright (c) 2025 Louis (Yiyang) Liu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Louis (Yiyang) Liu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -29,8 +29,8 @@ public section
 
 open MeasureTheory
 
-variable {α : Type*} [TopologicalSpace α] [MeasurableSpace α]
-  {s : Set α} {f g : α → ℝ} {μ : Measure α}
+variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X]
+  {s : Set X} {f g : X → ℝ} {μ : Measure X}
 
 /-- **First mean value theorem for set integrals (a.e. nonnegativity).**
 Let `s` be a connected measurable set. If `f` is continuous on `s`, `g` is integrable on `s`,

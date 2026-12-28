@@ -2,12 +2,11 @@
 Copyright (c) 2026 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Set.Card
-public import Tengoku.Seed.Data.Sym.Basic
 public import Tengoku.Seed.Data.Sym.Sym2
 
 import Tengoku.Seed.Data.Sym.Card
@@ -48,7 +47,7 @@ end Sym
 namespace Sym2
 
 instance [Infinite α] : Infinite (Sym2 α) :=
-  .of_injective Sym2.diag <| Sym2.diag_injective
+  .of_injective Sym2.diag Sym2.diag_injective
 
 instance [Infinite α] : Infinite {a : Sym2 α // a.IsDiag} :=
   .of_injective (fun a : α => ⟨.diag a, rfl⟩) fun _ _ h => Sym2.diag_injective congr($h)

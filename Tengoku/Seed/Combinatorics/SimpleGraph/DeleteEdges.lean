@@ -2,14 +2,11 @@
 Copyright (c) 2020 Aaron Anderson, Jalex Stark, Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson, Jalex Stark, Kyle Miller, Alena Gusakov, Hunter Monroe
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Ring.Defs
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Finite
-public import Tengoku.Seed.Combinatorics.SimpleGraph.Maps
-public import Tengoku.Seed.Data.Int.Cast.Basic
 
 /-!
 # Edge deletion
@@ -21,16 +18,14 @@ case.
 
 * `SimpleGraph.deleteEdges G s` is the simple graph `G` with the edges `s : Set (Sym2 V)` removed
   from the edge set.
-
 * `SimpleGraph.deleteIncidenceSet G v` is the simple graph `G` with the incidence set of `v`
   removed from the edge set.
 
-* `SimpleGraph.DeleteFar G p r` is the predicate that a graph is `r`-*delete-far* from a property
+* `SimpleGraph.DeleteFar G p r` is the predicate that a graph is `r`-_delete-far_ from a property
   `p`, that is, at least `r` edges must be deleted to satisfy `p`.
 -/
 
 @[expose] public section
-
 
 open Finset Fintype
 
@@ -40,10 +35,12 @@ variable {V : Type*} {v w : V} (G : SimpleGraph V)
 
 section DeleteEdges
 
-/-- Given a set of vertex pairs, remove all of the corresponding edges from the
+/--
+Given a set of vertex pairs, remove all of the corresponding edges from the
 graph's edge set, if present.
 
-See also: `SimpleGraph.Subgraph.deleteEdges`. -/
+See also: `SimpleGraph.Subgraph.deleteEdges`.
+-/
 def deleteEdges (s : Set (Sym2 V)) : SimpleGraph V := G \ fromEdgeSet s
 
 variable {G} {H : SimpleGraph V} {s s₁ s₂ : Set (Sym2 V)}
@@ -218,7 +215,7 @@ section DeleteFar
 variable {𝕜 : Type*} [Ring 𝕜] [PartialOrder 𝕜]
   [Fintype G.edgeSet] {p : SimpleGraph V → Prop} {r r₁ r₂ : 𝕜}
 
-/-- A graph is `r`-*delete-far* from a property `p` if we must delete at least `r` edges from it to
+/-- A graph is `r`-_delete-far_ from a property `p` if we must delete at least `r` edges from it to
 get a graph with the property `p`. -/
 def DeleteFar (p : SimpleGraph V → Prop) (r : 𝕜) : Prop :=
   ∀ ⦃s⦄, s ⊆ G.edgeFinset → p (G.deleteEdges s) → r ≤ #s

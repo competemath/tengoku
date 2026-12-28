@@ -2,19 +2,16 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.ComposableArrows.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Preorder.WellOrderContinuous
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Preorder.Fin
-public import Tengoku.Seed.CategoryTheory.Limits.Final
-public import Tengoku.Seed.CategoryTheory.Filtered.Final
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Shapes.Preorder
-public import Tengoku.Seed.Data.Fin.SuccPredOrder
-public import Tengoku.Seed.Order.LatticeIntervals
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Preorder.Fin
 public import Tengoku.Seed.Order.Interval.Set.Final
+public import Tengoku.Seed.Order.LatticeIntervals
+public import Tengoku.Seed.Order.SuccPred.Fin
 
 /-!
 # A structure to describe transfinite compositions
@@ -27,7 +24,6 @@ more properties or data for the morphisms `F.obj j ⟶ F.obj (Order.succ j)`
 which appear in the transfinite composition.
 See `MorphismProperty.TransfiniteCompositionOfShape` in the
 file `MorphismProperty.TransfiniteComposition`.
-
 -/
 
 @[expose] public section
@@ -58,7 +54,6 @@ structure TransfiniteCompositionOfShape [SuccOrder J] [WellFoundedLT J] where
   isColimit : IsColimit (Cocone.mk Y incl)
   fac : isoBot.inv ≫ incl.app ⊥ = f := by cat_disch
 
-
 initialize_simps_projections TransfiniteCompositionOfShape (-isColimit)
 
 namespace TransfiniteCompositionOfShape
@@ -68,7 +63,6 @@ attribute [instance] isWellOrderContinuous
 
 variable {J f} [SuccOrder J] [WellFoundedLT J] (c : TransfiniteCompositionOfShape J f)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- If `f` and `f'` are two isomorphic morphisms, and `f` is a transfinite composition
 of shape `J`, then `f'` also is. -/
 @[simps]
@@ -91,7 +85,6 @@ def ofComposableArrows {n : ℕ} (G : ComposableArrows C n) :
   isColimit := colimitOfDiagramTerminal (Fin.isTerminalLast n) G
   fac := Category.id_comp _
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `f` is a transfinite composition of shape `J`, then it is
 also a transfinite composition of shape `J'` if `J' ≃o J`. -/
 @[simps]
@@ -117,8 +110,6 @@ noncomputable def map (F : C ⥤ D) [PreservesWellOrderContinuousOfShape J F]
       (Cocone.ext (Iso.refl _))
   fac := by simp [← Functor.map_comp]
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- A transfinite composition of shape `J` induces a transfinite composition
 of shape `Set.Iic j` for any `j : J`. -/
 @[simps]
@@ -127,25 +118,24 @@ noncomputable def iic (j : J) :
   F := (Set.initialSegIic j).monotone.functor ⋙ c.F
   isoBot := Iso.refl _
   incl :=
-    { app i := c.F.map (homOfLE i.2)
+    { app i := c.F.map (homOfLE i.property)
       naturality i i' φ := by
         dsimp
         rw [← Functor.map_comp, Category.comp_id]
         rfl }
   isColimit := colimitOfDiagramTerminal isTerminalTop _
 
-set_option backward.defeqAttrib.useBackward true in
 /-- A transfinite composition of shape `J` induces a transfinite composition
 of shape `Set.Ici j` for any `j : J`. -/
 @[simps]
 noncomputable def ici (j : J) :
     TransfiniteCompositionOfShape (Set.Ici j) (c.incl.app j) where
-  F := (Subtype.mono_coe (· ∈ Set.Ici j)).functor ⋙ c.F
+  F := (Subtype.val_monotone (· ∈ Set.Ici j)).functor ⋙ c.F
   isWellOrderContinuous := Functor.IsWellOrderContinuous.restriction_setIci _
   isoBot := Iso.refl _
   incl := Functor.whiskerLeft _ c.incl
   isColimit := (Functor.Final.isColimitWhiskerEquiv
-    (Subtype.mono_coe (· ∈ Set.Ici j)).functor _).2 c.isColimit
+    (Subtype.val_monotone (· ∈ Set.Ici j)).functor _).invFun c.isColimit
 
 end TransfiniteCompositionOfShape
 

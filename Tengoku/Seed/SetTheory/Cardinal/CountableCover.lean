@@ -2,13 +2,14 @@
 Copyright (c) 2023 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.SetTheory.Cardinal.Arithmetic
-public import Tengoku.Seed.Order.Filter.Finite
 public import Tengoku.Seed.Order.Filter.Map
+public import Tengoku.Seed.SetTheory.Cardinal.Arithmetic
+
+import Tengoku.Seed.Order.Filter.Finite
 
 /-!
 # Cardinality of a set with a countable cover
@@ -29,6 +30,7 @@ namespace Cardinal
 
 universe u v
 
+attribute [local instance] Fintype.ofFinite in
 /-- If a set `t` is eventually covered by a countable family of sets, all with cardinality at
 most `a`, then the cardinality of `t` is also bounded by `a`.
 Superseded by `mk_le_of_countable_eventually_mem` which does not assume
@@ -46,13 +48,13 @@ lemma mk_subtype_le_of_countable_eventually_mem_aux {α ι : Type u} {a : Cardin
     have A : ∀ x ∈ s, ∀ᶠ i in l, x ∈ f i := fun x hx ↦ ht x (hs hx)
     have B : ∀ᶠ i in l, ∀ x ∈ s, x ∈ f i := (s.eventually_all).2 A
     rcases B.exists with ⟨i, hi⟩
-    have : ∀ i, Fintype (f i) := fun i ↦ (lt_aleph0_iff_fintype.1 ((h'f i).trans_lt ha)).some
+    have : ∀ i, Finite (f i) := fun i ↦ mk_lt_aleph0_iff.1 ((h'f i).trans_lt ha)
     let u : Finset α := (f i).toFinset
     have I1 : s.card ≤ u.card := by
       have : s ⊆ u := fun x hx ↦ by simpa only [u, Set.mem_toFinset] using hi x hx
       exact Finset.card_le_card this
     have I2 : (u.card : Cardinal) ≤ n := by
-      convert! h'f i; simp only [u, Set.toFinset_card, mk_fintype]
+      convert h'f i; simp only [u, Set.toFinset_card, mk_fintype]
     exact I1.trans (Nat.cast_le.1 I2)
   -- case `a` infinite:
   · have : t ⊆ ⋃ i, f i := by

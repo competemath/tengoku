@@ -2,7 +2,7 @@
 Copyright (c) 2026 Thomas Browning. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,7 @@ public import Tengoku.Seed.Order.Filter.TendstoCofinite
 /-!
 # Northcott Functions
 
-In number theory, the height function `h` satisfies the *Northcott property* that the sets
+In number theory, the height function `h` satisfies the _Northcott property_ that the sets
 `{a | h a ≤ b}` are finite. This file extracts this notion as a typeclass and provides some API.
 
 ## Main definitions
@@ -25,10 +25,11 @@ In number theory, the height function `h` satisfies the *Northcott property* tha
 
 ## References
 
-* [D. Northcott, *An inequality in the theory of arithmetic on algebraic varieties*](northcott1949)
+* {cite "northcott1949"}[D. Northcott, _An inequality in the theory of arithmetic on algebraic
+  varieties_]
 -/
 
-public noncomputable section
+public section
 
 variable {α β γ : Type*} (h : α → β) (h' : β → γ)
 

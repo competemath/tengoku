@@ -2,7 +2,7 @@
 Copyright (c) 2025 Vasilii Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasilii Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -50,7 +50,7 @@ theorem fromBinary_continuous : Continuous fromBinary :=
   Continuous.subtype_mk (continuous_ofDigits.comp' (Homeomorph.continuous _)) _
 
 theorem fromBinary_surjective : fromBinary.Surjective := by
-  refine Subtype.coind_surjective _ ((ofDigits_SurjOn (by norm_num)).comp ?_)
+  refine Subtype.coind_surjective _ ((ofDigits_SurjOn (by simp)).comp ?_)
   simp only [Set.surjOn_univ, Homeomorph.surjective _]
 
 end Real

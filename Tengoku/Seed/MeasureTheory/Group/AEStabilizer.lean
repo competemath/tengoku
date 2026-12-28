@@ -2,7 +2,7 @@
 Copyright (c) 2024 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,7 +25,7 @@ The converse is true for an ergodic action and a null-measurable set.
 We define the a.e. stabilizer as a bundled `Subgroup`,
 thus we do not deal with monoid actions.
 
-Also, many lemmas in this file are true for a *quasi-measure-preserving* action,
+Also, many lemmas in this file are true for a _quasi-measure-preserving_ action,
 but we don't have the corresponding typeclass.
 -/
 
@@ -39,7 +39,6 @@ variable (G : Type*) {α : Type*} [Group G] [MulAction G α]
 
 namespace MulAction
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A.e. stabilizer of a set under a group action. -/
 @[to_additive (attr := simps) /-- A.e. stabilizer of a set under an additive group action. -/]
 def aestabilizer (s : Set α) : Subgroup G where
@@ -55,7 +54,6 @@ variable {g : G} {s t : Set α}
 @[to_additive (attr := simp)]
 lemma mem_aestabilizer : g ∈ aestabilizer G μ s ↔ g • s =ᵐ[μ] s := .rfl
 
-set_option backward.isDefEq.respectTransparency false in
 @[to_additive]
 lemma stabilizer_le_aestabilizer (s : Set α) : stabilizer G s ≤ aestabilizer G μ s := by
   intro g hg
@@ -67,15 +65,15 @@ lemma aestabilizer_empty : aestabilizer G μ ∅ = ⊤ := top_unique fun _ _ ↦
 @[to_additive (attr := simp)]
 lemma aestabilizer_univ : aestabilizer G μ univ = ⊤ := top_unique fun _ _ ↦ by simp
 
-set_option backward.isDefEq.respectTransparency false in
 @[to_additive]
 lemma aestabilizer_congr (h : s =ᵐ[μ] t) : aestabilizer G μ s = aestabilizer G μ t := by
   ext g
   rw [mem_aestabilizer, mem_aestabilizer, h.congr_right, ((smul_set_ae_eq g).2 h).congr_left]
 
-lemma aestabilizer_of_aeconst (hs : EventuallyConst s (ae μ)) : aestabilizer G μ s = ⊤ := by
+lemma aestabilizer_of_eventuallyEmptyOrUniv (hs : EventuallyEmptyOrUniv s (ae μ)) :
+    aestabilizer G μ s = ⊤ := by
   refine top_unique fun g _ ↦ ?_
-  cases eventuallyConst_set'.mp hs with
+  cases eventuallyEmptyOrUniv_iff'.mp hs with
   | inl h => simp [aestabilizer_congr h]
   | inr h => simp [aestabilizer_congr h]
 

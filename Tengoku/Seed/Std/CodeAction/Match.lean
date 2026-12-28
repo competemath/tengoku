@@ -2,23 +2,30 @@
 Copyright (c) 2026 Moritz Roos. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Roos
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
-public meta import Tengoku.Seed.Std.CodeAction.Misc
 public meta import Tengoku.Seed.Std.Data.List.Basic
+public meta import Tengoku.Seed.Std.CodeAction.Misc
+public meta import Lean.Elab.InfoTree.Types
+import Tengoku.Seed.Std.Data.List.Basic
+import Lean.Parser.Term
 
-@[expose] public meta section
+public meta section
 
 namespace Batteries.CodeAction
 
 open Lean Meta Elab Server RequestM CodeAction
 
 
-/-- Filter for the info-nodes to find the match-nodes. -/
+/-- Filter for the info-nodes to find the match-nodes.
+
+Only considers `match` terms with original source info, so macro-generated
+matches (e.g. from `@fun` or equation compilers) are ignored. -/
 def isMatchTerm : Info → Bool
-  | .ofTermInfo i => i.stx.isOfKind ``Lean.Parser.Term.match
+  | .ofTermInfo i =>
+    i.stx.isOfKind ``Lean.Parser.Term.match && (i.stx.getHeadInfo matches .original ..)
   | _ => false
 
 /-- Returns the String.range that encompasses `match e (with)`. -/

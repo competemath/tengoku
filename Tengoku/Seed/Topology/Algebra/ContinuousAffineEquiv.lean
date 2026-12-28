@@ -2,13 +2,12 @@
 Copyright (c) 2024 Michael Rothgang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Rothgang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.AffineSpace.AffineEquiv
-public import Tengoku.Seed.Topology.Algebra.Module.Equiv
 public import Tengoku.Seed.Topology.Algebra.ContinuousAffineMap
+public import Tengoku.Seed.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # Continuous affine equivalences
@@ -17,6 +16,7 @@ In this file, we define continuous affine equivalences, affine equivalences
 which are continuous with continuous inverse.
 
 ## Main definitions
+
 * `ContinuousAffineEquiv.refl k P`: the identity map as a `ContinuousAffineEquiv`;
 * `e.symm`: the inverse map of a `ContinuousAffineEquiv` as a `ContinuousAffineEquiv`;
 * `e.trans e'`: composition of two `ContinuousAffineEquiv`s; note that the order
@@ -30,9 +30,9 @@ which are continuous with continuous inverse.
 * `ContinuousAffineEquiv.constVAdd`: `AffineEquiv.constVAdd` as a continuous affine equivalence
 
 ## TODO
-- equip `ContinuousAffineEquiv k P P` with a `Group` structure,
-  with multiplication corresponding to composition in `AffineEquiv.group`.
 
+* equip `ContinuousAffineEquiv k P P` with a `Group` structure,
+  with multiplication corresponding to composition in `AffineEquiv.group`.
 -/
 
 @[expose] public section
@@ -70,6 +70,7 @@ theorem toAffineEquiv_injective : Injective (toAffineEquiv : (P₁ ≃ᴬ[k] P�
   rintro ⟨e, econt, einv_cont⟩ ⟨e', e'cont, e'inv_cont⟩ H
   congr
 
+@[macro_inline]
 instance instEquivLike : EquivLike (P₁ ≃ᴬ[k] P₂) P₁ P₂ where
   coe f := f.toFun
   inv f := f.invFun
@@ -86,6 +87,7 @@ attribute [coe] ContinuousAffineEquiv.toAffineEquiv
 /-- Coerce continuous affine equivalences to affine equivalences. -/
 instance coe : Coe (P₁ ≃ᴬ[k] P₂) (P₁ ≃ᵃ[k] P₂) := ⟨toAffineEquiv⟩
 
+@[macro_inline]
 instance instFunLike : FunLike (P₁ ≃ᴬ[k] P₂) P₁ P₂ where
   coe f := f.toAffineEquiv
   coe_injective _ _ h := toAffineEquiv_injective (DFunLike.coe_injective h)
@@ -94,7 +96,7 @@ instance instFunLike : FunLike (P₁ ≃ᴬ[k] P₂) P₁ P₂ where
 theorem coe_coe (e : P₁ ≃ᴬ[k] P₂) : ⇑(e : P₁ ≃ᵃ[k] P₂) = e :=
   rfl
 
-@[simp]
+@[deprecated "AffineEquiv.coe_toEquiv and ContinuousAffineEquiv.coe_coe" (since := "2026-11-26")]
 theorem coe_toEquiv (e : P₁ ≃ᴬ[k] P₂) : ⇑e.toEquiv = e :=
   rfl
 
@@ -103,8 +105,7 @@ theorem ext {e e' : P₁ ≃ᴬ[k] P₂} (h : ∀ x, e x = e' x) : e = e' :=
   DFunLike.ext _ _ h
 
 @[continuity]
-protected theorem continuous (e : P₁ ≃ᴬ[k] P₂) : Continuous e :=
-  e.2
+protected theorem continuous (e : P₁ ≃ᴬ[k] P₂) : Continuous e := by fun_prop
 
 /-- A continuous affine equivalence is a continuous affine map. -/
 def toContinuousAffineMap (e : P₁ ≃ᴬ[k] P₂) : P₁ →ᴬ[k] P₂ where
@@ -130,13 +131,14 @@ lemma toContinuousAffineMap_toAffineMap (e : P₁ ≃ᴬ[k] P₂) :
   rfl
 
 lemma toContinuousAffineMap_toContinuousMap (e : P₁ ≃ᴬ[k] P₂) :
-    e.toContinuousAffineMap.toContinuousMap = toContinuousMap e.toHomeomorph :=
+    e.toContinuousAffineMap.toContinuousMap = ContinuousMap.ofClass e.toHomeomorph :=
   rfl
 
 end Basic
 
 section ReflSymmTrans
 
+set_option fun_prop.projDefaultTransparency true in
 variable (k P₁) in
 /-- Identity map as a `ContinuousAffineEquiv`. -/
 def refl : P₁ ≃ᴬ[k] P₁ where
@@ -156,7 +158,6 @@ theorem refl_apply (x : P₁) : refl k P₁ x = x :=
 theorem toAffineEquiv_refl : (refl k P₁).toAffineEquiv = AffineEquiv.refl k P₁ :=
   rfl
 
-@[simp]
 theorem toEquiv_refl : (refl k P₁).toEquiv = Equiv.refl P₁ :=
   rfl
 
@@ -167,13 +168,13 @@ def symm (e : P₁ ≃ᴬ[k] P₂) : P₂ ≃ᴬ[k] P₁ where
   continuous_toFun := e.continuous_invFun
   continuous_invFun := e.continuous_toFun
 
-/-- See Note [custom simps projection].
+/-- See {library_note}`custom simps projection`.
   We need to specify this projection explicitly in this case,
   because it is a composition of multiple projections. -/
 def Simps.apply (e : P₁ ≃ᴬ[k] P₂) : P₁ → P₂ :=
   e
 
-/-- See Note [custom simps projection]. -/
+/-- See {library_note}`custom simps projection`. -/
 def Simps.symm_apply (e : P₁ ≃ᴬ[k] P₂) : P₂ → P₁ :=
   e.symm
 
@@ -186,10 +187,8 @@ theorem toAffineEquiv_symm (e : P₁ ≃ᴬ[k] P₂) : e.symm.toAffineEquiv = e.
 @[simp]
 theorem coe_symm_toAffineEquiv (e : P₁ ≃ᴬ[k] P₂) : ⇑e.toAffineEquiv.symm = e.symm := rfl
 
-@[simp]
 theorem toEquiv_symm (e : P₁ ≃ᴬ[k] P₂) : e.symm.toEquiv = e.toEquiv.symm := rfl
 
-@[simp]
 theorem coe_symm_toEquiv (e : P₁ ≃ᴬ[k] P₂) : ⇑e.toEquiv.symm = e.symm := rfl
 
 @[simp]
@@ -218,7 +217,7 @@ theorem symm_apply_eq (e : P₁ ≃ᴬ[k] P₂) {x y} : e.symm x = y ↔ x = e y
 theorem eq_symm_apply (e : P₁ ≃ᴬ[k] P₂) {x y} : y = e.symm x ↔ e y = x :=
   e.toAffineEquiv.eq_symm_apply
 
-@[deprecated eq_symm_apply (since := "2026-07-26")]
+@[deprecated eq_symm_apply +typeChanged (since := "2026-07-26")]
 theorem apply_eq_iff_eq_symm_apply (e : P₁ ≃ᴬ[k] P₂) {p₁ p₂} : e p₁ = p₂ ↔ p₁ = e.symm p₂ :=
   e.eq_symm_apply.symm
 
@@ -264,7 +263,6 @@ theorem image_symm_image (e : P₁ ≃ᴬ[k] P₂) (s : Set P₂) : e '' e.symm 
 theorem refl_symm : (refl k P₁).symm = refl k P₁ :=
   rfl
 
-@[simp]
 theorem symm_refl : (refl k P₁).symm = refl k P₁ :=
   rfl
 
@@ -438,6 +436,9 @@ def prodComm : P₁ × P₂ ≃ᴬ[k] P₂ × P₁ where
 @[simp]
 theorem prodComm_symm : (prodComm k P₁ P₂).symm = prodComm k P₂ P₁ :=
   rfl
+
+@[simp]
+theorem prodComm_trans_prodComm : (prodComm k P₁ P₂).trans (prodComm k P₂ P₁) = .refl _ _ := rfl
 
 set_option backward.defeqAttrib.useBackward true in
 /-- Product of affine spaces is associative up to continuous affine isomorphism. -/

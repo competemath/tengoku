@@ -2,7 +2,7 @@
 Copyright (c) 2023 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,10 +11,9 @@ public import Tengoku.Seed.CategoryTheory.Limits.Creates
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Finite
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Shapes.Products
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Colimits
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Limits
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Products
-public import Tengoku.Seed.Data.Finite.Prod
-public import Tengoku.Seed.Data.Finite.Sigma
+
+import Tengoku.Seed.Basic.Finite.Sigma
 
 /-!
 # (Co)limits in the category of finite types
@@ -33,7 +32,7 @@ namespace CategoryTheory.Limits.FintypeCat
 
 instance {J : Type} [SmallCategory J] (K : J ⥤ FintypeCat.{u}) (j : J) :
     Finite ((K ⋙ FintypeCat.incl.{u}).obj j) := by
-  simp only [comp_obj, FintypeCat.incl_obj]
+  simp only [comp_obj, ObjectProperty.ι_obj]
   infer_instance
 
 /-- Any functor from a finite category to `Type*` that only involves finite objects,
@@ -46,7 +45,7 @@ noncomputable instance finiteLimitOfFiniteDiagram {J : Type} [SmallCategory J] [
 noncomputable instance inclusionCreatesFiniteLimits {J : Type} [SmallCategory J] [FinCategory J] :
     CreatesLimitsOfShape J FintypeCat.incl.{u} where
   CreatesLimit {K} := createsLimitOfFullyFaithfulOfIso
-    (FintypeCat.of <| limit <| K ⋙ FintypeCat.incl) (Iso.refl _)
+    ↧(limit <| K ⋙ FintypeCat.incl) (Iso.refl _)
 
 /-- Help typeclass inference to infer creation of finite limits for the forgetful functor. -/
 noncomputable instance {J : Type} [SmallCategory J] [FinCategory J] :
@@ -120,7 +119,7 @@ noncomputable instance finiteColimitOfFiniteDiagram {J : Type} [SmallCategory J]
 noncomputable instance inclusionCreatesFiniteColimits {J : Type} [SmallCategory J] [FinCategory J] :
     CreatesColimitsOfShape J FintypeCat.incl.{u} where
   CreatesColimit {K} := createsColimitOfFullyFaithfulOfIso
-    (FintypeCat.of <| colimit <| K ⋙ FintypeCat.incl) (Iso.refl _)
+    ↧(colimit <| K ⋙ FintypeCat.incl) (Iso.refl _)
 
 /-- Help typeclass inference to infer creation of finite colimits for the forgetful functor. -/
 noncomputable instance {J : Type} [SmallCategory J] [FinCategory J] :

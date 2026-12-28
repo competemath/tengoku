@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.CategoryTheory.GradedObject
 In this file, we define the functor `GradedObject.single j : C ⥤ GradedObject J C`
 which sends an object `X : C` to the graded object which is `X` in degree `j` and
 the initial object of `C` in other degrees.
-
 -/
 
 @[expose] public section
@@ -77,7 +76,6 @@ lemma single_map_singleObjApplyIso_hom (j : J) {X Y : C} (f : X ⟶ Y) :
     (single j).map f j ≫ (singleObjApplyIso j Y).hom = (singleObjApplyIso j X).hom ≫ f := by
   apply single_map_singleObjApplyIsoOfEq_hom
 
-set_option backward.defeqAttrib.useBackward true in
 variable (C) in
 /-- The composition of the single functor `single j : C ⥤ GradedObject J C` and the
 evaluation functor `eval j` identifies to the identity functor. -/

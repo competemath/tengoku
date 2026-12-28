@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ functor `cechFunctor : FormalCoproduct C ⥤ SimplicialObject (FormalCoproduct C
 which sends a formal coproduct of objects `U j` (for `j : ι`) to the simplicial object
 which sends `⦋n⦌` to the formal coproduct, indexed by `i : Fin (n + 1) → ι`,
 of the products of the objects `U (i a)` for all `a : Fin (n + 1)`.
-
 -/
 
 @[expose] public section
@@ -69,7 +68,7 @@ noncomputable def isLimitPowerFan : IsLimit (U.powerFan α) :=
         ext i
         dsimp
         ext a
-        exact congr_fun (congr_arg FormalCoproduct.Hom.f (hm a)) i
+        congrm $(hm a).f i
       ext i
       · rfl
       · dsimp
@@ -135,7 +134,7 @@ set_option backward.isDefEq.respectTransparency false in
 lemma mapPower_id (U : FormalCoproduct.{w} C) (α : Type t)
     [HasProductsOfShape α C] :
     U.mapPower (id : α → α) = 𝟙 _ := by
-  cat_disch
+  ext <;> simp
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
@@ -193,7 +192,6 @@ noncomputable def cech (U : FormalCoproduct.{w} C) :
   obj n := U.power (ToType n.unop)
   map f := U.mapPower f.unop.toOrderHom.toFun
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The functor `FormalCoproduct C ⥤ SimplicialObject (FormalCoproduct C)`
 which sends a formal coproduct to its Cech object. -/
 @[simps]

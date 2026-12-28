@@ -2,7 +2,7 @@
 Copyright (c) 2022 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -28,9 +28,7 @@ open scoped NNReal
 namespace ApproximatesLinearOn
 
 /-- In a real vector space, a function `f` that approximates a linear equivalence on a subset `s`
-can be extended to a homeomorphism of the whole space.
-@isnad1 id=ex.2h6v.s9.855381bfa525 from=seed src=0 shape=d78b63cc vocab=14755fb5
--/
+can be extended to a homeomorphism of the whole space. -/
 theorem exists_homeomorph_extension {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] {s : Set E}
     {f : E → F} {f' : E ≃L[ℝ] F} {c : ℝ≥0} (hf : ApproximatesLinearOn f (f' : E →L[ℝ] F) s c)
@@ -47,7 +45,7 @@ theorem exists_homeomorph_extension {E : Type*} [NormedAddCommGroup E] [NormedSp
   have hg : ApproximatesLinearOn g (f' : E →L[ℝ] F) univ (lipschitzExtensionConstant F * c) := by
     apply LipschitzOnWith.approximatesLinearOn
     rw [lipschitzOnWith_univ]
-    convert! hu
+    convert hu
     ext x
     simp only [g, add_sub_cancel_left, ContinuousLinearEquiv.coe_coe, Pi.sub_apply]
   have : FiniteDimensional ℝ E := f'.symm.finiteDimensional

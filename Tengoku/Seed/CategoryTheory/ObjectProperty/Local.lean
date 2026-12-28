@@ -2,14 +2,11 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.ClosedUnderIsomorphisms
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.LimitsOfShape
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.ColimitsOfShape
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Basic
 
 /-!
 # Objects that are local with respect to a property of morphisms
@@ -22,7 +19,6 @@ part of a Galois connection, with "dual" construction
 `ObjectProperty.isLocal : ObjectProperty C → MorphismProperty C`.)
 
 We also introduce the dual notion `W.isColocal : ObjectProperty C`.
-
 -/
 
 @[expose] public section
@@ -68,16 +64,15 @@ lemma isColocal_iff (X : C) :
 instance : W.isLocal.IsClosedUnderIsomorphisms where
   of_iso {Z Z'} e hZ X Y f hf := by
     rw [← Function.Bijective.of_comp_iff _ (Iso.homToEquiv e).bijective]
-    convert! (Iso.homToEquiv e).bijective.comp (hZ f hf) using 1
+    convert (Iso.homToEquiv e).bijective.comp (hZ f hf) using 1
     aesop
 
 instance : W.isColocal.IsClosedUnderIsomorphisms where
   of_iso {X X'} e hX Y Z g hg := by
     rw [← Function.Bijective.of_comp_iff _ (Iso.homFromEquiv e).bijective]
-    convert! (Iso.homFromEquiv e).bijective.comp (hX g hg) using 1
+    convert (Iso.homFromEquiv e).bijective.comp (hX g hg) using 1
     aesop
 
-set_option backward.defeqAttrib.useBackward true in
 instance (J : Type u') [Category.{v'} J] :
     W.isLocal.IsClosedUnderLimitsOfShape J where
   limitsOfShape_le := fun Z ⟨p⟩ X Y f hf ↦ by
@@ -90,7 +85,6 @@ instance (J : Type u') [Category.{v'} J] :
           (by simp [reassoc_of% h, h, p.w a]) }),
       p.isLimit.hom_ext (fun j ↦ by simp [p.isLimit.fac, h])⟩
 
-set_option backward.defeqAttrib.useBackward true in
 instance (J : Type u') [Category.{v'} J] :
     W.isColocal.IsClosedUnderColimitsOfShape J where
   colimitsOfShape_le := fun X ⟨p⟩ Y Z g hg ↦ by

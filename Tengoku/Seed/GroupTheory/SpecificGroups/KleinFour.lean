@@ -2,7 +2,7 @@
 Copyright (c) 2023 Newell Jensen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Newell Jensen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -24,8 +24,8 @@ produces the third one.
 
 ## References
 
-* https://en.wikipedia.org/wiki/Klein_four-group
-* https://en.wikipedia.org/wiki/Alternating_group
+* {url}`https://en.wikipedia.org/wiki/Klein_four-group`
+* {url}`https://en.wikipedia.org/wiki/Alternating_group`
 
 ## TODO
 
@@ -39,6 +39,7 @@ produces the third one.
   swaps the 3-cycles (like `(1 2 3)`) with elements of shape `3²` (like `(1 2 3)(4 5 6)`).
 
 ## Tags
+
 non-cyclic abelian group
 -/
 
@@ -80,9 +81,9 @@ theorem isMulCommutative {G : Type*} [Group G] [IsKleinFour G] :
   is_comm.comm := mul_comm_of_exponent_two exponent_two
 
 /-- This instance is scoped, because it always applies (which makes linting and typeclass inference
-potentially *a lot* slower). -/
+potentially _a lot_ slower). -/
 @[to_additive /-- This instance is scoped, because it always applies (which makes linting and
-typeclass inference potentially *a lot* slower). -/]
+typeclass inference potentially _a lot_ slower). -/]
 scoped instance instFinite {G : Type*} [Group G] [IsKleinFour G] : Finite G :=
   Nat.finite_of_card_ne_zero <| by simp [IsKleinFour.card_four]
 
@@ -142,7 +143,7 @@ def mulEquiv' (e : G₁ ≃ G₂) (he : e 1 = 1) (h : Monoid.exponent G₂ = 2) 
     let _inst₂ := Fintype.ofEquiv G₁ e
     intro x y
     by_cases hx : x = 1 <;> by_cases hy : y = 1
-    all_goals try simp only [hx, hy, mul_one, one_mul, Equiv.toFun_as_coe, he]
+    all_goals simp only [hx, hy, mul_one, one_mul, Equiv.toFun_as_coe, he]
     by_cases hxy : x = y
     · simp [hxy, mul_self, ← pow_two (e y), h ▸ Monoid.pow_exponent_eq_one (e y), he]
     · classical

@@ -2,15 +2,16 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Field.GeomSum
-public import Tengoku.Seed.Algebra.Order.BigOperators.Ring.Finset
-public import Tengoku.Seed.Algebra.Order.CauSeq.Basic
 public import Tengoku.Seed.Algebra.Order.Archimedean.Defs
-public import Tengoku.Seed.Data.Rat.Floor
+public import Tengoku.Seed.Algebra.Order.CauSeq.Basic
+
+import Tengoku.Seed.Algebra.Order.BigOperators.Ring.Finset
+import Tengoku.Seed.Data.Rat.Floor
 
 /-!
 # Cauchy sequences and big operators
@@ -52,7 +53,7 @@ lemma of_abv_le (n : ℕ) (hm : ∀ m, n ≤ m → abv (f m) ≤ a m) :
     simp only [Nat.succ_add, Nat.succ_eq_add_one, Finset.sum_range_succ_comm]
     simp only [add_assoc, sub_eq_add_neg]
     simp only [sub_eq_add_neg] at hi
-    grw [abv_add abv, hm _ (by omega), hi]
+    grw [abv_add abv, hm _ (by lia), hi]
 
 lemma of_abv (hf : IsCauSeq abs fun m ↦ ∑ n ∈ range m, abv (f n)) :
     IsCauSeq abv fun m ↦ ∑ n ∈ range m, f n :=

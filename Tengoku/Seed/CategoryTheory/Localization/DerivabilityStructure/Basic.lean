@@ -2,13 +2,12 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Localization.Resolution
-public import Tengoku.Seed.CategoryTheory.Localization.Opposite
 public import Tengoku.Seed.CategoryTheory.GuitartExact.Opposite
+public import Tengoku.Seed.CategoryTheory.Localization.Resolution
 
 /-!
 # Derivability structures
@@ -16,7 +15,7 @@ public import Tengoku.Seed.CategoryTheory.GuitartExact.Opposite
 Let `Φ : LocalizerMorphism W₁ W₂` be a localizer morphism, i.e. `W₁ : MorphismProperty C₁`,
 `W₂ : MorphismProperty C₂`, and `Φ.functor : C₁ ⥤ C₂` is a functor which maps `W₁` to `W₂`.
 Following the definition introduced by Bruno Kahn and Georges Maltsiniotis in
-[Bruno Kahn and Georges Maltsiniotis, *Structures de dérivabilité*][KahnMaltsiniotis2008],
+{cite "KahnMaltsiniotis2008"}[Bruno Kahn and Georges Maltsiniotis, _Structures de dérivabilité_],
 we say that `Φ` is a right derivability structure if `Φ` has right resolutions and
 the following 2-square is Guitart exact, where `L₁ : C₁ ⥤ D₁` and `L₂ : C₂ ⥤ D₂` are
 localization functors for `W₁` and `W₂`, and `F : D₁ ⥤ D₂` is the induced functor
@@ -32,7 +31,7 @@ L₁|         | L₂
        F
 ```
 
-## Implementation details
+## Implementation notes
 
 In the field `guitartExact'` of the structure `LocalizerMorphism.IsRightDerivabilityStructure`,
 The condition that the square is Guitart exact is stated for the localization functors
@@ -52,8 +51,8 @@ not depend on the choice of the localization functors.
   functors in several variables
 
 ## References
-* [Bruno Kahn and Georges Maltsiniotis, *Structures de dérivabilité*][KahnMaltsiniotis2008]
 
+* {cite "KahnMaltsiniotis2008"}[Bruno Kahn and Georges Maltsiniotis, _Structures de dérivabilité_]
 -/
 
 public section
@@ -86,8 +85,6 @@ attribute [instance] IsRightDerivabilityStructure.hasRightResolutions
 variable {D₁ D₂ : Type*} [Category* D₁] [Category* D₂] (L₁ : C₁ ⥤ D₁) (L₂ : C₂ ⥤ D₂)
   [L₁.IsLocalization W₁] [L₂.IsLocalization W₂] (F : D₁ ⥤ D₂)
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 lemma isRightDerivabilityStructure_iff [Φ.HasRightResolutions] (e : Φ.functor ⋙ L₂ ≅ L₁ ⋙ F) :
     Φ.IsRightDerivabilityStructure ↔ TwoSquare.GuitartExact e.hom := by
   have : Φ.IsRightDerivabilityStructure ↔
@@ -123,12 +120,11 @@ instance guitartExact_of_isRightDerivabilityStructure' [h : Φ.IsRightDerivabili
 
 instance guitartExact_of_isRightDerivabilityStructure [Φ.IsRightDerivabilityStructure] :
     TwoSquare.GuitartExact ((Φ.catCommSq L₁ L₂).iso).hom :=
-  guitartExact_of_isRightDerivabilityStructure' _ _ _ _ _
+  guitartExact_of_isRightDerivabilityStructure' ..
 
 instance [W₁.ContainsIdentities] : (LocalizerMorphism.id W₁).HasRightResolutions :=
   fun X₂ => ⟨RightResolution.mk (𝟙 X₂) (W₁.id_mem X₂)⟩
 
-set_option backward.defeqAttrib.useBackward true in
 instance [W₁.ContainsIdentities] : (LocalizerMorphism.id W₁).IsRightDerivabilityStructure := by
   rw [(LocalizerMorphism.id W₁).isRightDerivabilityStructure_iff W₁.Q W₁.Q (𝟭 W₁.Localization)
     (Iso.refl _)]
@@ -180,12 +176,11 @@ instance guitartExact_of_isLeftDerivabilityStructure' [h : Φ.IsLeftDerivability
 
 instance guitartExact_of_isLeftDerivabilityStructure [Φ.IsLeftDerivabilityStructure] :
     TwoSquare.GuitartExact ((Φ.catCommSq L₁ L₂).iso).inv :=
-  guitartExact_of_isLeftDerivabilityStructure' _ _ _ _ _
+  guitartExact_of_isLeftDerivabilityStructure' ..
 
 instance [W₁.ContainsIdentities] : (LocalizerMorphism.id W₁).HasLeftResolutions :=
   fun X₂ => ⟨LeftResolution.mk (𝟙 X₂) (W₁.id_mem X₂)⟩
 
-set_option backward.defeqAttrib.useBackward true in
 instance [W₁.ContainsIdentities] : (LocalizerMorphism.id W₁).IsLeftDerivabilityStructure := by
   rw [(LocalizerMorphism.id W₁).isLeftDerivabilityStructure_iff W₁.Q W₁.Q (𝟭 W₁.Localization)
     (Iso.refl _)]

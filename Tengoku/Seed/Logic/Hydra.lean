@@ -2,7 +2,7 @@
 Copyright (c) 2022 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -34,7 +34,6 @@ hydras, and prove their well-foundedness.
 -/
 
 @[expose] public section
-
 
 namespace Relation
 
@@ -84,7 +83,7 @@ theorem cutExpand_add_left {t u} (s) : CutExpand r (s + t) (s + u) ↔ CutExpand
   exists₂_congr fun _ _ ↦ and_congr Iff.rfl <| by rw [add_assoc, add_assoc, add_left_cancel_iff]
 
 lemma cutExpand_add_right {s' s} (t) : CutExpand r (s' + t) (s + t) ↔ CutExpand r s' s := by
-  convert! cutExpand_add_left t using 2 <;> apply add_comm
+  convert cutExpand_add_left t using 2 <;> apply add_comm
 
 theorem cutExpand_add_single {a' a : α} (s : Multiset α) (h : r a' a) :
     CutExpand r (s + {a'}) (s + {a}) :=
@@ -177,10 +176,7 @@ theorem _root_.Acc.cutExpand [Std.Irrefl r] {a : α} (hacc : Acc r a) : Acc (Cut
   exact ih a' ∘ hr a'
 
 /-- `CutExpand r` is well-founded when `r` is. -/
-theorem _root_.WellFounded.cutExpand (hr : WellFounded r) : WellFounded (CutExpand r) :=
+instance _root_.WellFounded.cutExpand [hr : WellFounded r] : WellFounded (CutExpand r) :=
   ⟨have := hr.irrefl; fun _ ↦ acc_of_singleton fun a _ ↦ (hr.apply a).cutExpand⟩
-
-instance [h : IsWellFounded α r] : IsWellFounded _ (CutExpand r) :=
-  ⟨h.wf.cutExpand⟩
 
 end Relation

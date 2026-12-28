@@ -2,17 +2,14 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.FreeAlgebra
-public import Tengoku.Seed.LinearAlgebra.Basis.Cardinality
 public import Tengoku.Seed.LinearAlgebra.Dimension.StrongRankCondition
-public import Tengoku.Seed.LinearAlgebra.Dimension.Subsingleton
-public import Tengoku.Seed.LinearAlgebra.Finsupp.VectorSpace
-public import Tengoku.Seed.LinearAlgebra.FreeModule.Basic
 public import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
+
+import Tengoku.Seed.SetTheory.Cardinal.Free
 
 /-!
 # Linear algebra properties of `FreeAlgebra R X`
@@ -49,7 +46,7 @@ end
 theorem rank_eq [CommRing R] [Nontrivial R] :
     Module.rank R (FreeAlgebra R X) = Cardinal.lift.{u} (Cardinal.mk (List X)) := by
   rw [← (Basis.mk_eq_rank'.{_, _, _, u} (basisFreeMonoid R X)).trans (Cardinal.lift_id _),
-    Cardinal.lift_umax.{v, u}, FreeMonoid]
+    Cardinal.lift_umax.{v, u}, Cardinal.mk_freeMonoid_eq_mk_list]
 
 end FreeAlgebra
 

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Christopher Hoskin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christopher Hoskin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -24,7 +24,7 @@ topology.
 
 ## References
 
-* [Meyer-Nieberg, Banach lattices][MeyerNieberg1991]
+* {cite "MeyerNieberg1991"}[Meyer-Nieberg, Banach lattices]
 
 ## Tags
 
@@ -32,7 +32,6 @@ normed, lattice, ordered, group
 -/
 
 public section
-
 
 /-!
 ### Normed lattice ordered groups
@@ -42,11 +41,11 @@ Motivated by the theory of Banach Lattices, this section introduces normed latti
 
 section SolidNorm
 
-/-- Let `α` be an `AddCommGroup` with a `Lattice` structure. A norm on `α` is *solid* if, for `a`
-and `b` in `α`, with absolute values `|a|` and `|b|` respectively, `|a| ≤ |b|` implies `‖a‖ ≤ ‖b‖`.
+/-- Let `E` be an `AddCommGroup` with a `Lattice` structure. A norm on `E` is _solid_ if, for `a`
+and `b` in `E`, with absolute values `|a|` and `|b|` respectively, `|a| ≤ |b|` implies `‖a‖ ≤ ‖b‖`.
 -/
-class HasSolidNorm (α : Type*) [NormedAddCommGroup α] [Lattice α] : Prop where
-  solid : ∀ ⦃x y : α⦄, |x| ≤ |y| → ‖x‖ ≤ ‖y‖
+class HasSolidNorm (E : Type*) [NormedAddCommGroup E] [Lattice E] : Prop where
+  solid : ∀ ⦃x y : E⦄, |x| ≤ |y| → ‖x‖ ≤ ‖y‖
 
 variable {α : Type*} [NormedAddCommGroup α] [Lattice α] [HasSolidNorm α]
 
@@ -64,6 +63,10 @@ instance : HasSolidNorm ℚ := ⟨fun _ _ _ => by simpa only [norm, ← Rat.cast
 
 instance Int.hasSolidNorm : HasSolidNorm ℤ where
   solid x y h := by simpa [← Int.norm_cast_real, ← Int.cast_abs] using h
+
+instance {ι : Type*} [Fintype ι] : HasSolidNorm (ι → ℝ) where
+  solid {_ y} h := (pi_norm_le_iff_of_nonneg (norm_nonneg y)).2 fun i ↦
+    (HasSolidNorm.solid (h i)).trans (norm_le_pi_norm y i)
 
 end SolidNorm
 
@@ -133,9 +136,9 @@ instance (priority := 100) HasSolidNorm.continuousInf : ContinuousInf α := by
   have : ∀ p : α × α, ‖p.1 ⊓ p.2 - q.1 ⊓ q.2‖ ≤ ‖p.1 - q.1‖ + ‖p.2 - q.2‖ := fun _ =>
     norm_inf_sub_inf_le_add_norm _ _ _ _
   refine squeeze_zero (fun e => norm_nonneg _) this ?_
-  convert!
-    ((continuous_fst.tendsto q).sub <| tendsto_const_nhds).norm.add
-      ((continuous_snd.tendsto q).sub <| tendsto_const_nhds).norm
+  convert
+    ((continuous_fst.tendsto q).sub tendsto_const_nhds).norm.add
+      ((continuous_snd.tendsto q).sub tendsto_const_nhds).norm
   simp
 
 -- see Note [lower instance priority]

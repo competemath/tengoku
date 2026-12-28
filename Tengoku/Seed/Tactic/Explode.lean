@@ -2,7 +2,7 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Evgenia Karunus, Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -28,13 +28,13 @@ namespace Mathlib.Explode
 variable (select : Expr → MetaM Bool) (includeAllDeps : Bool) in
 /-- Core `explode` algorithm.
 
-- `select` is a condition for which expressions to process
-- `includeAllDeps` is whether to include dependencies even if they were filtered out.
+* `select` is a condition for which expressions to process
+* `includeAllDeps` is whether to include dependencies even if they were filtered out.
   If `True`, then `none` is inserted for omitted dependencies
-- `e` is the expression to process
-- `depth` is the current abstraction depth
-- `entries` is the table so far
-- `start` is whether we are at the top-level of the expression, which
+* `e` is the expression to process
+* `depth` is the current abstraction depth
+* `entries` is the table so far
+* `start` is whether we are at the top-level of the expression, which
   causes lambdas to use `Status.sintro` to prevent a layer of nesting.
 -/
 partial def explodeCore (e : Expr) (depth : Nat) (entries : Entries) (start : Bool := false) :
@@ -61,7 +61,7 @@ partial def explodeCore (e : Expr) (depth : Nat) (entries : Entries) (start : Bo
               if start
               then Status.sintro
               else if i == 0 then Status.intro else Status.cintro
-            thm      := ← addMessageContext <| arg
+            thm      := ← addMessageContext arg
             deps     := []
             useAsDep := ← select arg }
         entries' := entries''
@@ -156,13 +156,13 @@ proof or the Metamath proof style.
 
 For example, exploding the following theorem:
 
-```lean
+```code lean
 #explode iff_of_true
 ```
 
 produces:
 
-```lean
+```
 iff_of_true : ∀ {a b : Prop}, a → b → (a ↔ b)
 
 0│         │ a         ├ Prop
@@ -177,7 +177,7 @@ iff_of_true : ∀ {a b : Prop}, a → b → (a ↔ b)
 9│0,1,2,3,8│ ∀I        │ ∀ {a b : Prop}, a → b → (a ↔ b)
 ```
 
-## Overview
+# Overview
 
 The `#explode` command takes the body of the theorem and decomposes it into its parts,
 displaying each expression constructor one at a time. The constructor is indicated
@@ -186,7 +186,7 @@ in some way in column 3, and its dependencies are recorded in column 2.
 These are the main constructor types:
 
   - Lambda expressions (`Expr.lam`). The expression `fun (h : p) => s` is displayed as
-    ```lean
+    ```
      0│    │ h   │ ┌ p
      1│**  │ **  │ │ q
      2│1,2 │ ∀I  │ ∀ (h : p), q
@@ -195,7 +195,7 @@ These are the main constructor types:
     Nested lambda expressions can be merged, and `∀I` can depend on a whole list of arguments.
 
   - Applications (`Expr.app`). The expression `f a b c` is displayed as
-     ```lean
+     ```
      0│**      │ f  │ A → B → C → D
      1│**      │ a  │ A
      2│**      │ b  │ B
@@ -204,7 +204,7 @@ These are the main constructor types:
      ```
      There can be intervening steps between each of these.
      As a special case, if `f` is a constant it can be omitted and the display instead looks like
-     ```lean
+     ```
      0│**    │ a │ A
      1│**    │ b │ B
      2│**    │ c │ C
@@ -217,20 +217,20 @@ These are the main constructor types:
     from making proofs with `let` confusing to interpret.
 
   - Everything else (constants, fvars, etc.) display `x : X` as
-    ```lean
+    ```
     0│  │ x │ X
     ```
 
-## In more detail
+# In more detail
 
 The output of `#explode` is a Fitch-style proof in a four-column diagram modeled after Metamath
 proof displays like [this](http://us.metamath.org/mpeuni/ru.html). The headers of the columns are
 "Step", "Hyp", "Ref", "Type" (or "Expression" in the case of Metamath):
-* **Step**: An increasing sequence of numbers for each row in the proof, used in the Hyp fields.
-* **Hyp**: The direct children of the current step. These are step numbers for the subexpressions
+* *Step*: An increasing sequence of numbers for each row in the proof, used in the Hyp fields.
+* *Hyp*: The direct children of the current step. These are step numbers for the subexpressions
   for this step's expression. For theorem applications, it's the theorem arguments, and for
   foralls it is all the bound variables and the conclusion.
-* **Ref**: The name of the theorem being applied. This is well-defined in Metamath, but in Lean
+* *Ref*: The name of the theorem being applied. This is well-defined in Metamath, but in Lean
   there are some special steps that may have long names because the structure of proof terms doesn't
   exactly match this mold.
   * If the theorem is `foo (x y : Z) : A x -> B y -> C x y`:
@@ -251,7 +251,7 @@ proof displays like [this](http://us.metamath.org/mpeuni/ru.html). The headers o
     of the body of the lambda, starting at a proof step labeled with the name of the lambda variable
     and its type, and ending with the `∀I` step. Metamath doesn't have steps like this, but the
     style is based on Fitch proofs in first-order logic.
-* **Type**: This contains the type of the proof term, the theorem being proven at the current step.
+* *Type*: This contains the type of the proof term, the theorem being proven at the current step.
 
 Also, it is common for a Lean theorem to begin with a sequence of lambdas introducing local
 constants of the theorem. In order to minimize the indentation level, the `∀I` steps at the end of

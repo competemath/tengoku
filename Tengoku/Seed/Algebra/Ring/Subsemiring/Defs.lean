@@ -2,7 +2,7 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -30,7 +30,7 @@ class AddSubmonoidWithOneClass (S : Type*) (R : outParam Type*) [AddMonoidWithOn
 
 variable {S R : Type*} [AddMonoidWithOne R] [SetLike S R] (s : S)
 
-@[simp, aesop safe (rule_sets := [SetLike])]
+@[simp, aesop safe (rule_sets := [SetLike]), membership .]
 theorem natCast_mem [AddSubmonoidWithOneClass S R] (n : ℕ) : (n : R) ∈ s := by
   induction n <;> simp [zero_mem, add_mem, one_mem, *]
 
@@ -38,6 +38,9 @@ theorem natCast_mem [AddSubmonoidWithOneClass S R] (n : ℕ) : (n : R) ∈ s := 
 lemma ofNat_mem [AddSubmonoidWithOneClass S R] (s : S) (n : ℕ) [n.AtLeastTwo] :
     ofNat(n) ∈ s := by
   rw [← Nat.cast_ofNat]; exact natCast_mem s n
+
+/- `no_index` breaks the default pattern so we can't use the `grind` attribute -/
+grind_pattern [membership] ofNat_mem => OfNat.ofNat n ∈ s
 
 instance (priority := 74) AddSubmonoidWithOneClass.toAddMonoidWithOne
     [AddSubmonoidWithOneClass S R] : AddMonoidWithOne s :=
@@ -143,13 +146,13 @@ instance : SetLike (Subsemiring R) R where
   coe s := s.carrier
   coe_injective p q h := by cases p; cases q; congr; exact SetLike.coe_injective h
 
-instance : PartialOrder (Subsemiring R) := .ofSetLike (Subsemiring R) R
+instance : PartialOrder (Subsemiring R) := .ofSetLike (Subsemiring R)
 
 initialize_simps_projections Subsemiring (carrier → coe, as_prefix coe)
 
 /-- The actual `Subsemiring` obtained from an element of a `SubsemiringClass`. -/
 @[simps]
-def ofClass {S R : Type*} [NonAssocSemiring R] [SetLike S R] [SubsemiringClass S R]
+protected def ofClass {S R : Type*} [NonAssocSemiring R] [SetLike S R] [SubsemiringClass S R]
     (s : S) : Subsemiring R where
   carrier := s
   add_mem' := add_mem
@@ -221,6 +224,15 @@ theorem toAddSubmonoid_injective :
     Function.Injective (toAddSubmonoid : Subsemiring R → AddSubmonoid R)
   | _, _, h => ext (SetLike.ext_iff.mp h :)
 
+@[simp]
+theorem toSubmonoid_inj {S₁ S₂ : Subsemiring R} : S₁.toSubmonoid = S₂.toSubmonoid ↔ S₁ = S₂ :=
+  toSubmonoid_injective.eq_iff
+
+-- Not `@[simp]` since `simp` can already prove it.
+theorem toAddSubmonoid_inj {S₁ S₂ : Subsemiring R} :
+    S₁.toAddSubmonoid = S₂.toAddSubmonoid ↔ S₁ = S₂ :=
+  toAddSubmonoid_injective.eq_iff
+
 lemma toNonUnitalSubsemiring_injective :
     Function.Injective (toNonUnitalSubsemiring : Subsemiring R → _) :=
   fun S₁ S₂ h => SetLike.ext'_iff.2
@@ -285,11 +297,9 @@ protected theorem add_mem {x y : R} : x ∈ s → y ∈ s → x + y ∈ s :=
 instance toNonAssocSemiring : NonAssocSemiring s :=
   SubsemiringClass.toNonAssocSemiring _
 
-@[simp, norm_cast]
 theorem coe_one : ((1 : s) : R) = (1 : R) :=
   rfl
 
-@[simp, norm_cast]
 theorem coe_zero : ((0 : s) : R) = (0 : R) :=
   rfl
 
@@ -299,6 +309,10 @@ theorem coe_add (x y : s) : ((x + y : s) : R) = (x + y : R) :=
 
 @[simp, norm_cast]
 theorem coe_mul (x y : s) : ((x * y : s) : R) = (x * y : R) :=
+  rfl
+
+@[simp, norm_cast]
+theorem coe_natCast (n : ℕ) : ((n : s) : R) = (n : R) :=
   rfl
 
 instance nontrivial [Nontrivial R] : Nontrivial s :=
@@ -316,7 +330,6 @@ instance noZeroDivisors [NoZeroDivisors R] : NoZeroDivisors s where
 instance toSemiring {R} [Semiring R] (s : Subsemiring R) : Semiring s :=
   { s.toNonAssocSemiring, s.toSubmonoid.toMonoid with }
 
-@[simp, norm_cast]
 theorem coe_pow {R} [Semiring R] (s : Subsemiring R) (x : s) (n : ℕ) :
     ((x ^ n : s) : R) = (x : R) ^ n := rfl
 
@@ -386,7 +399,6 @@ theorem coe_inf (p p' : Subsemiring R) : ((p ⊓ p' : Subsemiring R) : Set R) = 
 @[simp]
 theorem mem_inf {p p' : Subsemiring R} {x : R} : x ∈ p ⊓ p' ↔ x ∈ p ∧ x ∈ p' :=
   Iff.rfl
-
 
 end Subsemiring
 

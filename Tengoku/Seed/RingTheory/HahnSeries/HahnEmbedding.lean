@@ -2,19 +2,18 @@
 Copyright (c) 2025 Weiyi Wang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Weiyi Wang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Module.HahnEmbedding
-public import Tengoku.Seed.Algebra.Module.LinearMap.Rat
-public import Tengoku.Seed.Algebra.Field.Rat
 public import Tengoku.Seed.Analysis.RCLike.Basic
-public import Tengoku.Seed.Data.Real.Embedding
-public import Tengoku.Seed.GroupTheory.DivisibleHull
+
+import Tengoku.Seed.Algebra.Module.LinearMap.Rat
+import Tengoku.Seed.Basic.Real.Embedding
+import Tengoku.Seed.GroupTheory.DivisibleHull
 
 /-!
-
 # Hahn embedding theorem
 
 In this file, we prove the Hahn embedding theorem: every linearly ordered abelian group
@@ -23,8 +22,7 @@ Archimedean classes of the group. The theorem is stated as `hahnEmbedding_isOrde
 
 ## References
 
-* [A. H. Clifford, *Note on Hahn’s theorem on ordered Abelian groups.*][clifford1954]
-
+* {cite "clifford1954"}[A. H. Clifford, _Note on Hahn’s theorem on ordered Abelian groups._]
 -/
 
 public section

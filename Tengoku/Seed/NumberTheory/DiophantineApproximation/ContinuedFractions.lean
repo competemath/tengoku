@@ -2,13 +2,14 @@
 Copyright (c) 2022 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Geißer, Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.ContinuedFractions.Computation.ApproximationCorollaries
 public import Tengoku.Seed.Algebra.ContinuedFractions.Computation.Translations
 public import Tengoku.Seed.NumberTheory.DiophantineApproximation.Basic
+
+import Tengoku.Seed.Algebra.ContinuedFractions.Computation.ApproximationCorollaries
 
 /-!
 # Diophantine Approximation using continued fractions
@@ -50,7 +51,7 @@ namespace Real
 
 variable {ξ : ℝ}
 
-/-- The main result, *Legendre's Theorem* on rational approximation:
+/-- The main result, _Legendre's Theorem_ on rational approximation:
 if `ξ` is a real number and `q` is a rational number such that `|ξ - q| < 1/(2*q.den^2)`,
 then `q` is a convergent of the continued fraction expansion of `ξ`.
 This is the version using `GenContFract.convs`. -/

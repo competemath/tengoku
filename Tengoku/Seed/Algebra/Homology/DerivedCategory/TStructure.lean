@@ -2,13 +2,12 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Fractions
 public import Tengoku.Seed.Algebra.Homology.DerivedCategory.ShortExact
-public import Tengoku.Seed.Algebra.Homology.Embedding.CochainComplex
 public import Tengoku.Seed.CategoryTheory.Triangulated.TStructure.Basic
 
 /-!
@@ -16,7 +15,6 @@ public import Tengoku.Seed.CategoryTheory.Triangulated.TStructure.Basic
 
 In this file, we introduce the canonical t-structure on the
 derived category of an abelian category.
-
 -/
 
 @[expose] public section
@@ -29,8 +27,6 @@ namespace DerivedCategory
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The canonical t-structure on `DerivedCategory C`. -/
 noncomputable def TStructure.t : TStructure (DerivedCategory C) where
   le n X := ∃ (K : CochainComplex C ℤ) (_ : X ≅ DerivedCategory.Q.obj K), K.IsStrictlyLE n
@@ -88,9 +84,6 @@ abbrev IsLE (X : DerivedCategory C) (n : ℤ) : Prop := TStructure.t.IsLE X n
 that `X` is `≥ n` for the canonical t-structure. -/
 abbrev IsGE (X : DerivedCategory C) (n : ℤ) : Prop := TStructure.t.IsGE X n
 
-/--
-@isnad1 id=iff.0h3v.s5.ba43c93965e8 from=seed src=0 shape=48cfdc1f vocab=d566aa56
--/
 lemma isGE_iff (X : DerivedCategory C) (n : ℤ) :
     X.IsGE n ↔ ∀ (i : ℤ) (_ : i < n), IsZero ((homologyFunctor C i).obj X) := by
   constructor
@@ -108,9 +101,6 @@ lemma isGE_iff (X : DerivedCategory C) (n : ℤ) :
     exact ⟨(Q.objPreimage X).truncGE n, (Q.objObjPreimageIso X).symm ≪≫
       asIso (Q.map ((Q.objPreimage X).πTruncGE n)), inferInstance⟩
 
-/--
-@isnad1 id=iff.0h3v.s5.b4db49ebc3b2 from=seed src=0 shape=d3690367 vocab=b8cf1a11
--/
 lemma isLE_iff (X : DerivedCategory C) (n : ℤ) :
     X.IsLE n ↔ ∀ (i : ℤ) (_ : n < i), IsZero ((homologyFunctor C i).obj X) := by
   constructor
@@ -128,25 +118,16 @@ lemma isLE_iff (X : DerivedCategory C) (n : ℤ) :
     exact ⟨(Q.objPreimage X).truncLE n, (Q.objObjPreimageIso X).symm ≪≫
       (asIso (Q.map ((Q.objPreimage X).ιTruncLE n))).symm, inferInstance⟩
 
-/--
-@isnad1 id=iszero.1h4v.s5.dd721a04146c from=seed src=0 shape=e70f36d8 vocab=d566aa56
--/
 lemma isZero_of_isGE (X : DerivedCategory C) (n i : ℤ) (hi : i < n) [hX : X.IsGE n] :
     IsZero ((homologyFunctor _ i).obj X) := by
   rw [isGE_iff] at hX
   exact hX i hi
 
-/--
-@isnad1 id=iszero.1h4v.s5.1b85ce693bc4 from=seed src=0 shape=00d3f2fd vocab=b8cf1a11
--/
 lemma isZero_of_isLE (X : DerivedCategory C) (n i : ℤ) (hi : n < i) [hX : X.IsLE n] :
     IsZero ((homologyFunctor _ i).obj X) := by
   rw [isLE_iff] at hX
   exact hX i hi
 
-/--
-@isnad1 id=iff.0h3v.s7.c0c61972adfe from=seed src=0 shape=a54c6e72 vocab=9d88fe2b
--/
 lemma isGE_Q_obj_iff (K : CochainComplex C ℤ) (n : ℤ) :
     (Q.obj K).IsGE n ↔ K.IsGE n := by
   have eq := fun i ↦ ((homologyFunctorFactors C i).app K).isZero_iff
@@ -154,9 +135,6 @@ lemma isGE_Q_obj_iff (K : CochainComplex C ℤ) (n : ℤ) :
   simp only [isGE_iff, CochainComplex.isGE_iff,
     HomologicalComplex.exactAt_iff_isZero_homology, eq]
 
-/--
-@isnad1 id=iff.0h3v.s7.eb74fb9d0ea6 from=seed src=0 shape=a54c6e72 vocab=0f6fff83
--/
 lemma isLE_Q_obj_iff (K : CochainComplex C ℤ) (n : ℤ) :
     (Q.obj K).IsLE n ↔ K.IsLE n := by
   have eq := fun i ↦ ((homologyFunctorFactors C i).app K).isZero_iff
@@ -174,37 +152,26 @@ instance (K : CochainComplex C ℤ) (n : ℤ) [K.IsLE n] :
   rw [isLE_Q_obj_iff]
   infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 instance (X : C) (n : ℤ) : ((singleFunctor C n).obj X).IsGE n := by
   let e := (singleFunctorIsoCompQ C n).app X
   dsimp only [Functor.comp_obj] at e
   exact TStructure.t.isGE_of_iso e.symm n
 
-set_option backward.defeqAttrib.useBackward true in
 instance (X : C) (n : ℤ) : ((singleFunctor C n).obj X).IsLE n := by
   let e := (singleFunctorIsoCompQ C n).app X
   dsimp only [Functor.comp_obj] at e
   exact TStructure.t.isLE_of_iso e.symm n
 
-/--
-@isnad1 id=ex.0h3v.s7.88c565b4a794 from=seed src=0 shape=b4b16123 vocab=736633d0
--/
 lemma exists_iso_Q_obj_of_isLE (X : DerivedCategory C) (n : ℤ) [hX : X.IsLE n] :
     ∃ (K : CochainComplex C ℤ) (_ : K.IsStrictlyLE n), Nonempty (X ≅ Q.obj K) := by
   obtain ⟨K, e, _⟩ := hX
   exact ⟨K, inferInstance, ⟨e⟩⟩
 
-/--
-@isnad1 id=ex.0h3v.s7.0b20fd0829e4 from=seed src=0 shape=b4b16123 vocab=011aed56
--/
 lemma exists_iso_Q_obj_of_isGE (X : DerivedCategory C) (n : ℤ) [hX : X.IsGE n] :
     ∃ (K : CochainComplex C ℤ) (_ : K.IsStrictlyGE n), Nonempty (X ≅ Q.obj K) := by
   obtain ⟨K, e, _⟩ := hX
   exact ⟨K, inferInstance, ⟨e⟩⟩
 
-/--
-@isnad1 id=ex.0h4v.s7.469110c5c07d from=seed src=0 shape=a9ad3f3e vocab=19705bd2
--/
 lemma exists_iso_Q_obj_of_isGE_of_isLE (X : DerivedCategory C) (a b : ℤ) [X.IsGE a] [X.IsLE b] :
     ∃ (K : CochainComplex C ℤ) (_ : K.IsStrictlyGE a) (_ : K.IsStrictlyLE b),
       Nonempty (X ≅ Q.obj K) := by
@@ -214,9 +181,6 @@ lemma exists_iso_Q_obj_of_isGE_of_isLE (X : DerivedCategory C) (a b : ℤ) [X.Is
     exact TStructure.t.isGE_of_iso e a
   exact ⟨K.truncGE a, inferInstance, inferInstance, ⟨e ≪≫ asIso (Q.map (K.πTruncGE a))⟩⟩
 
-/--
-@isnad1 id=ex.0h3v.s6.783ff98b7ef3 from=seed src=0 shape=5cb6d0b1 vocab=d274e30e
--/
 lemma exists_iso_singleFunctor_obj_of_isGE_of_isLE
     (X : DerivedCategory C) (n : ℤ) [X.IsGE n] [X.IsLE n] :
     ∃ (Y : C), Nonempty (X ≅ (singleFunctor C n).obj Y) := by

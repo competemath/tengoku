@@ -2,89 +2,141 @@
 Copyright (c) 2024 Florent Schaffhauser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Florent Schaffhauser, Artie Khovanov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Field.IsField
 public import Tengoku.Seed.Algebra.Order.Ring.Ordering.Defs
-public import Tengoku.Seed.Algebra.Ring.SumsOfSquares
-public import Tengoku.Seed.Tactic.FieldSimp
-public import Tengoku.Seed.Tactic.LinearCombination
-public import Tengoku.Seed.Tactic.Ring
+
+import Tengoku.Seed.Algebra.Field.IsField
+import Tengoku.Seed.Tactic.FieldSimp
+import Tengoku.Seed.Tactic.LinearCombination
+import Tengoku.Seed.Tactic.Ring
 
 /-!
 # Ring orderings
 
-We prove basic properties of (pre)orderings on rings and their supports.
+We prove basic properties of (pre)orderings on rings.
 
 ## References
 
-- [*An introduction to real algebra*, T.Y. Lam][lam_1984]
-
+- {cite "lam_1984"}[_An introduction to real algebra_, T.Y. Lam]
 -/
 
 @[expose] public section
 
-variable {R : Type*} [CommRing R] {P : RingPreordering R}
+namespace Subsemiring
 
-/-!
-### Preorderings
--/
+section CommRing
+
+variable {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
+        {P : Subsemiring R} {P' : Subsemiring S}
+
+namespace IsPreordering
+
+theorem unitsInv_mem (hP : P.IsPreordering) {a : Rˣ} (ha : ↑a ∈ P) : ↑a⁻¹ ∈ P := by
+  simpa using show (a * (a⁻¹ * a⁻¹) : R) ∈ P by membership
+
+grind_pattern [membership] unitsInv_mem => P.IsPreordering, ↑a⁻¹ ∈ P
+
+theorem one_notMem_support (hP : P.IsPreordering) : 1 ∉ P.support := fun h ↦ hP.neg_one_notMem h.2
+
+theorem support_ne_top (hP : P.IsPreordering) : P.support ≠ ⊤ := fun h ↦
+  one_notMem_support hP (by simp [h])
+
+theorem isOrdering_iff (hP : P.IsPreordering) :
+    P.IsOrdering ↔ ∀ a b : R, -(a * b) ∈ P → a ∈ P ∨ b ∈ P where
+  mp hP a b _ := by
+    by_contra
+    have : a ∈ P.support ∨ b ∈ P.support := hP.isPrime_supportIdeal.mem_or_mem <| by
+      grind [membership, mul_neg, neg_mul, neg_neg, isSpanning_def.mp hP.isSpanning,
+        mem_supportIdeal, mem_support]
+    grind [mem_support]
+  mpr h := by
+    refine ⟨?_, hP.support_ne_top, fun {x y} ↦ ?_⟩
+    · grind [membership, mul_neg, neg_mul, neg_neg, isSpanning_def]
+    · have := h (-x) y
+      grind [membership, mul_neg, neg_mul, neg_neg, mem_support]
+
+theorem mul_mem_support_of_right (hP : P.IsPreordering) (h : IsUnit (2 : R))
+    (x : R) {a : R} (ha : a ∈ P.support) : x * a ∈ P.support := by
+  rcases h.exists_right_inv with ⟨half, h2⟩
+  rw [mem_support] at *
+  suffices ((1 + x) * half) ^ 2 * a + ((1 - x) * half) ^ 2 * (- a) ∈ P ∧
+           ((1 + x) * half) ^ 2 * (- a) + ((1 - x) * half) ^ 2 * a ∈ P by grind
+  membership
+
+theorem mul_mem_support_of_left (hP : P.IsPreordering) (h : IsUnit (2 : R))
+    (x : R) {a : R} (ha : a ∈ P.support) : a * x ∈ P.support :=
+  (mul_comm _ x) ▸ hP.mul_mem_support_of_right h _ ha
+
+end IsPreordering
+
+end CommRing
+
+section Field
+
+variable {F : Type*} [Field F] {P : Subsemiring F}
+
+namespace IsPreordering
+
+theorem inv_mem (hP : IsPreordering P) {a : F} (ha : a ∈ P) : a⁻¹ ∈ P := by
+  suffices a * (a⁻¹ * a⁻¹) ∈ P by grind
+  membership
+
+grind_pattern [membership] inv_mem => P.IsPreordering, a⁻¹ ∈ P
+
+theorem isPointed (hP : IsPreordering P) : P.IsPointed := by
+  grind [membership, isPointed_def]
+
+end IsPreordering
+
+end Field
+
+end Subsemiring
+
+/- Deprecated -/
+
+variable {R : Type*} [CommRing R]
 
 namespace RingPreordering
 
-/--
-@isnad1 id=iff.0h3v.s6.5ccaa545b9d6 from=seed src=0 shape=49a1ec5b vocab=672fee33
--/
-@[gcongr]
+@[deprecated "no replacement" (since := "2026-10-28"), gcongr]
 theorem toSubsemiring_le_toSubsemiring {P₁ P₂ : RingPreordering R} :
     P₁.toSubsemiring ≤ P₂.toSubsemiring ↔ P₁ ≤ P₂ := .rfl
 
-/--
-@isnad1 id=iff.0h3v.s6.ba1bffa7cc94 from=seed src=0 shape=49a1ec5b vocab=dd178a1a
--/
-@[gcongr]
+@[deprecated "no replacement" (since := "2026-10-28"), gcongr]
 theorem toSubsemiring_lt_toSubsemiring {P₁ P₂ : RingPreordering R} :
     P₁.toSubsemiring < P₂.toSubsemiring ↔ P₁ < P₂ := .rfl
 
-/--
-@isnad1 id=monotone.0h1v.s5.66afb8ca5538 from=seed src=0 shape=e716c754 vocab=c8e8c483
--/
-@[mono]
+@[deprecated "no replacement" (since := "2026-10-28"), mono]
 theorem toSubsemiring_mono : Monotone (toSubsemiring : RingPreordering R → _) :=
   fun _ _ => id
 
-/--
-@isnad1 id=strictmo.0h1v.s5.2ff1ba3a67df from=seed src=0 shape=e716c754 vocab=29de2c41
--/
-@[mono]
+@[deprecated "no replacement" (since := "2026-10-28"), mono]
 theorem toSubsemiring_strictMono : StrictMono (toSubsemiring : RingPreordering R → _) :=
   fun _ _ => id
 
-/--
-@isnad1 id=mem.1h3v.s6.345847127e78 from=seed src=0 shape=d563c58e vocab=eb7905e5
--/
-@[aesop unsafe 90% apply (rule_sets := [SetLike])]
-theorem unitsInv_mem {a : Rˣ} (ha : ↑a ∈ P) : ↑a⁻¹ ∈ P := by
+set_option linter.deprecated false in
+@[deprecated Subsemiring.IsPreordering.unitsInv_mem +typeChanged (since := "2026-10-28"),
+  aesop unsafe 90% apply (rule_sets := [SetLike])]
+theorem unitsInv_mem {P : RingPreordering R} {a : Rˣ} (ha : ↑a ∈ P) : ↑a⁻¹ ∈ P := by
   have : (a * (a⁻¹ * a⁻¹) : R) ∈ P := by aesop (config := { enableSimp := false })
   simp_all
 
-/--
-@isnad1 id=mem.1h3v.s6.42a0efb88c68 from=seed src=0 shape=990df938 vocab=bd9c5b94
--/
-@[aesop unsafe 90% apply (rule_sets := [SetLike])]
+set_option linter.deprecated false in
+@[deprecated Subsemiring.IsPreordering.inv_mem +typeChanged (since := "2026-10-28"),
+  aesop unsafe 90% apply (rule_sets := [SetLike])]
 theorem inv_mem {F : Type*} [Field F] {P : RingPreordering F} {a : F} (ha : a ∈ P) :
     a⁻¹ ∈ P := by
   have mem : a * (a⁻¹ * a⁻¹) ∈ P := by aesop
   field_simp at mem
   simp_all
 
-/--
-@isnad1 id=mem.1h3v.s5.3375d7da80c1 from=seed src=0 shape=19141381 vocab=eecc7731
--/
-@[aesop unsafe 80% apply (rule_sets := [SetLike])]
-theorem mem_of_isSumSq {x : R} (hx : IsSumSq x) : x ∈ P := by
+set_option linter.deprecated false in
+@[deprecated Subsemiring.IsPreordering.mem_of_isSumSq +typeChanged (since := "2026-10-28"),
+  aesop unsafe 80% apply (rule_sets := [SetLike])]
+theorem mem_of_isSumSq {P : RingPreordering R} {x : R} (hx : IsSumSq x) : x ∈ P := by
   induction hx using IsSumSq.rec' <;> aesop
 
 section mk'
@@ -92,6 +144,7 @@ section mk'
 variable {R : Type*} [CommRing R] {P : Set R} {add} {mul} {sq} {neg_one}
 
 /-- Construct a preordering from a minimal set of axioms. -/
+@[deprecated "no replacement" (since := "2026-10-28")]
 def mk' {R : Type*} [CommRing R] (P : Set R)
     (add : ∀ {x y : R}, x ∈ P → y ∈ P → x + y ∈ P)
     (mul : ∀ {x y : R}, x ∈ P → y ∈ P → x * y ∈ P)
@@ -104,54 +157,36 @@ def mk' {R : Type*} [CommRing R] (P : Set R)
   zero_mem' := by simpa using sq 0
   one_mem' := by simpa using sq 1
 
-/--
-@isnad1 id=iff.4h3v.s7.d6221021966e from=seed src=0 shape=a78b309a vocab=7187c761
--/
-@[simp] theorem mem_mk' {x : R} : x ∈ mk' P add mul sq neg_one ↔ x ∈ P := .rfl
-/--
-@isnad1 id=eq.4h2v.s7.9beeda3b2df8 from=seed src=0 shape=2096c876 vocab=6ed18da1
--/
-@[simp, norm_cast] theorem coe_mk' : mk' P add mul sq neg_one = P := rfl
+@[deprecated "no replacement" (since := "2026-10-28"), simp]
+theorem mem_mk' {x : R} : x ∈ mk' P add mul sq neg_one ↔ x ∈ P := .rfl
+
+@[deprecated "no replacement" (since := "2026-10-28"), simp, norm_cast]
+theorem coe_mk' : mk' P add mul sq neg_one = P := rfl
 
 end mk'
 
-/-!
-### Supports
--/
-
 section ne_top
 
-variable (P)
-
-/--
-@isnad1 id=not.0h2v.s5.49965ab39407 from=seed src=0 shape=966202e3 vocab=51e35ca5
--/
-theorem one_notMem_supportAddSubgroup : 1 ∉ P.supportAddSubgroup :=
+@[deprecated Subsemiring.IsPreordering.one_notMem_support +typeChanged (since := "2026-10-28")]
+theorem one_notMem_supportAddSubgroup (P : RingPreordering R) : 1 ∉ P.supportAddSubgroup :=
   fun h => RingPreordering.neg_one_notMem P h.2
 
-/--
-@isnad1 id=not.0h2v.s6.8b895bfd718f from=seed src=0 shape=2ae49914 vocab=2c795a1a
--/
-theorem one_notMem_support [P.HasIdealSupport] : 1 ∉ P.support := by
+@[deprecated Subsemiring.IsPreordering.one_notMem_support +typeChanged (since := "2026-10-28")]
+theorem one_notMem_support (P : RingPreordering R) [P.HasIdealSupport] : 1 ∉ P.support := by
   simpa using one_notMem_supportAddSubgroup P
 
-/--
-@isnad1 id=ne.0h2v.s5.20bb2885c831 from=seed src=0 shape=5a396c83 vocab=a2cb3984
--/
-theorem supportAddSubgroup_ne_top : P.supportAddSubgroup ≠ ⊤ :=
+@[deprecated Subsemiring.IsPreordering.support_ne_top +typeChanged (since := "2026-10-28")]
+theorem supportAddSubgroup_ne_top (P : RingPreordering R) : P.supportAddSubgroup ≠ ⊤ :=
   fun h => RingPreordering.neg_one_notMem P (by simp [h] : 1 ∈ P.supportAddSubgroup).2
 
-/--
-@isnad1 id=ne.0h2v.s5.4508bca4c1cf from=seed src=0 shape=566a6322 vocab=76e8c69d
--/
-theorem support_ne_top [P.HasIdealSupport] : P.support ≠ ⊤ := by
+@[deprecated Subsemiring.IsPreordering.support_ne_top +typeChanged (since := "2026-10-28")]
+theorem support_ne_top (P : RingPreordering R) [P.HasIdealSupport] : P.support ≠ ⊤ := by
   apply_fun Submodule.toAddSubgroup
   simpa using supportAddSubgroup_ne_top P
 
-/-- Constructor for IsOrdering that doesn't require `ne_top'`.
-@isnad1 id=isorderi.1h2v.s7.7ff6cbb8160e from=seed src=0 shape=08f545e1 vocab=50b01520
--/
-theorem IsOrdering.mk' [HasMemOrNegMem P]
+@[deprecated "use the default constructor and
+`Subsemiring.IsPreordering.support_ne_top`" (since := "2026-10-28")]
+theorem IsOrdering.mk' (P : RingPreordering R) [HasMemOrNegMem P]
     (h : ∀ {x y}, x * y ∈ P.support → x ∈ P.support ∨ y ∈ P.support) : P.IsOrdering where
   ne_top' := support_ne_top P
   mem_or_mem' := h
@@ -160,28 +195,24 @@ end ne_top
 
 namespace HasIdealSupport
 
-/--
-@isnad1 id=mem.2h4v.s6.b968e2a0a0e1 from=seed src=0 shape=5532d407 vocab=a9dbe29f
--/
-theorem smul_mem [P.HasIdealSupport]
+@[deprecated "no replacement" (since := "2026-10-28")]
+theorem smul_mem (P : RingPreordering R) [P.HasIdealSupport]
     (x : R) {a : R} (h₁a : a ∈ P) (h₂a : -a ∈ P) : x * a ∈ P := by
   rw [hasIdealSupport_iff] at ‹P.HasIdealSupport›
   simp [*]
 
-/--
-@isnad1 id=mem.2h4v.s6.006e1ea5c0fc from=seed src=0 shape=b9002b91 vocab=a9dbe29f
--/
-theorem neg_smul_mem [P.HasIdealSupport]
+@[deprecated "no replacement" (since := "2026-10-28")]
+theorem neg_smul_mem (P : RingPreordering R) [P.HasIdealSupport]
     (x : R) {a : R} (h₁a : a ∈ P) (h₂a : -a ∈ P) : -(x * a) ∈ P := by
   rw [hasIdealSupport_iff] at ‹P.HasIdealSupport›
   simp [*]
 
 end HasIdealSupport
 
-/--
-@isnad1 id=hasideal.1h2v.s5.fe789b5d9e59 from=seed src=0 shape=aec7b3ab vocab=3d48046d
--/
-theorem hasIdealSupport_of_isUnit_two (h : IsUnit (2 : R)) : P.HasIdealSupport := by
+@[deprecated
+Subsemiring.IsPreordering.mul_mem_support_of_right +typeChanged (since := "2026-10-28")]
+theorem hasIdealSupport_of_isUnit_two {P : RingPreordering R} (h : IsUnit (2 : R)) :
+    P.HasIdealSupport := by
   rw [hasIdealSupport_iff]
   intro x a _ _
   rcases h.exists_right_inv with ⟨half, h2⟩
@@ -192,43 +223,44 @@ theorem hasIdealSupport_of_isUnit_two (h : IsUnit (2 : R)) : P.HasIdealSupport :
   ring_nf
   aesop (add simp sub_eq_add_neg)
 
-instance [h : Fact (IsUnit (2 : R))] : P.HasIdealSupport := hasIdealSupport_of_isUnit_two h.out
+@[deprecated
+Subsemiring.IsPreordering.mul_mem_support_of_right +typeChanged (since := "2026-10-28")]
+instance (P : RingPreordering R) [h : Fact (IsUnit (2 : R))] : P.HasIdealSupport :=
+    hasIdealSupport_of_isUnit_two h.out
 
 section Field
 
-variable {F : Type*} [Field F] (P : RingPreordering F)
+variable {F : Type*} [Field F]
 
-variable {P} in
-@[aesop unsafe 70% apply]
-protected theorem eq_zero_of_mem_of_neg_mem {x} (h : x ∈ P) (h2 : -x ∈ P) : x = 0 := by
+set_option linter.deprecated false in
+@[deprecated Subsemiring.IsPreordering.isPointed +typeChanged (since := "2026-10-28"),
+  aesop unsafe 70% apply]
+protected theorem eq_zero_of_mem_of_neg_mem
+    {P : RingPreordering F} {x} (h : x ∈ P) (h2 : -x ∈ P) : x = 0 := by
   by_contra
   have mem : -x * x⁻¹ ∈ P := by aesop (erase simp neg_mul)
   field_simp at mem
   exact RingPreordering.neg_one_notMem P mem
 
-/--
-@isnad1 id=eq.0h2v.s5.0249fb4f3666 from=seed src=0 shape=5a396c83 vocab=598554e9
--/
-theorem supportAddSubgroup_eq_bot : P.supportAddSubgroup = ⊥ := by
+@[deprecated Subsemiring.IsPreordering.isPointed +typeChanged (since := "2026-10-28")]
+theorem supportAddSubgroup_eq_bot (P : RingPreordering F) : P.supportAddSubgroup = ⊥ := by
   ext; aesop (add simp mem_supportAddSubgroup)
 
-instance : P.HasIdealSupport where
+@[deprecated "no replacement" (since := "2026-10-28")]
+instance (P : RingPreordering F) : P.HasIdealSupport where
   smul_mem_support := by simp [supportAddSubgroup_eq_bot]
 
-/--
-@isnad1 id=eq.0h2v.s6.a3c23257d0e4 from=seed src=0 shape=5a396c83 vocab=98ed9568
--/
-@[simp] theorem support_eq_bot : P.support = ⊥ := by
-  simpa [← Submodule.toAddSubgroup_inj] using supportAddSubgroup_eq_bot P
+@[deprecated Subsemiring.IsPreordering.isPointed +typeChanged (since := "2026-10-28"), simp]
+theorem support_eq_bot (P : RingPreordering F) : P.support = ⊥ := by
+  exact Submodule.toAddSubgroup_eq_bot.mp (supportAddSubgroup_eq_bot P)
 
-instance : P.support.IsPrime := by simpa using Ideal.isPrime_bot
+@[deprecated "no replacement" (since := "2026-10-28")]
+instance (P : RingPreordering F) : P.support.IsPrime := by simpa using Ideal.isPrime_bot
 
 end Field
 
-/--
-@isnad1 id=iff.0h2v.s6.70e2f8881bd7 from=seed src=0 shape=bb38b9f3 vocab=6318f981
--/
-theorem isOrdering_iff :
+@[deprecated Subsemiring.IsPreordering.isOrdering_iff +typeChanged (since := "2026-10-28")]
+theorem isOrdering_iff {P : RingPreordering R} :
     P.IsOrdering ↔ ∀ a b : R, -(a * b) ∈ P → a ∈ P ∨ b ∈ P := by
   refine ⟨fun _ a b _ => ?_, fun h => ?_⟩
   · by_contra
@@ -244,4 +276,5 @@ theorem isOrdering_iff :
     have := h x y
     have := h x (-y)
     cases (by aesop : x ∈ P ∨ -x ∈ P) <;> simp_all [mem_support]
+
 end RingPreordering

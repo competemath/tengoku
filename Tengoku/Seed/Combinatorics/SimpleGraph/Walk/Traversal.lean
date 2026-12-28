@@ -2,7 +2,7 @@
 Copyright (c) 2021 Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller, Daniel Weber
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -24,6 +24,7 @@ Functions that help access different parts of a walk.
 * `SimpleGraph.Walk.lastDart`: The last dart of a non-empty walk
 
 ## Tags
+
 walks
 -/
 
@@ -172,7 +173,6 @@ lemma snd_eq_support_getElem_one {p : G.Walk u v} (hnil : ¬p.Nil) :
 /-- The penultimate vertex of a walk, or the only vertex in a nil walk. -/
 abbrev penultimate (p : G.Walk u v) : V := p.getVert (p.length - 1)
 
-@[simp]
 lemma penultimate_nil : (@nil _ G v).penultimate = v := rfl
 
 @[simp]

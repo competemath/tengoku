@@ -2,13 +2,12 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Ideal
 public import Tengoku.Seed.FieldTheory.Separable
-public import Tengoku.Seed.RingTheory.IntegralClosure.IsIntegralClosure.Basic
+public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Ideal
 
 import Tengoku.Seed.RingTheory.Finiteness.Quotient
 
@@ -24,7 +23,7 @@ variable (p : Ideal A) (q : Ideal B) [q.LiesOver p]
 section maximal
 
 variable [p.IsMaximal] [q.IsMaximal] [Algebra (Localization.AtPrime p) (Localization.AtPrime q)]
-  [Localization.AtPrime.IsLiesOverAlgebra p q]
+  [IsScalarTower A (Localization.AtPrime p) (Localization.AtPrime q)]
 
 attribute [local instance] Ideal.Quotient.field
 
@@ -62,10 +61,7 @@ end maximal
 section prime
 
 variable [p.IsPrime] [q.IsPrime] [Algebra (Localization.AtPrime p) (Localization.AtPrime q)]
-  [Localization.AtPrime.IsLiesOverAlgebra p q]
-
-instance : Algebra.IsAlgebraic (A ⧸ p) p.ResidueField :=
-  IsLocalization.isAlgebraic _ (nonZeroDivisors (A ⧸ p))
+  [IsScalarTower A (Localization.AtPrime p) (Localization.AtPrime q)]
 
 set_option backward.isDefEq.respectTransparency.types false in
 instance [Algebra.IsIntegral A B] :

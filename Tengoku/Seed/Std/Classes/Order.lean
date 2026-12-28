@@ -2,21 +2,29 @@
 Copyright (c) 2022 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Std.Tactic.Basic
-public import Tengoku.Seed.Std.Tactic.SeqFocus
+import Tengoku.Seed.Std.Tactic.Init
+import Tengoku.Seed.Std.Tactic.SeqFocus
 
-@[expose] public section
+public section
 
 theorem lexOrd_def [Ord α] [Ord β] :
     (lexOrd : Ord (α × β)).compare = compareLex (compareOn (·.1)) (compareOn (·.2)) := rfl
 
 /-- Pull back a comparator by a function `f`, by applying the comparator to both arguments. -/
-@[inline] def Ordering.byKey (f : α → β) (cmp : β → β → Ordering) (a b : α) : Ordering :=
+@[expose, inline] def Ordering.byKey (f : α → β) (cmp : β → β → Ordering) (a b : α) : Ordering :=
   cmp (f a) (f b)
+
+theorem Std.OrientedOrd.isGE_of_isLT [Ord α] [Std.OrientedOrd α] {a b : α}
+    (h : (compare b a).isLT) : (compare a b).isGE := by
+  rw [Std.OrientedOrd.eq_swap]
+  simp_all
+
+theorem Ord.compare_opposite [ord : Ord α] {x y : α} :
+    ord.opposite.compare x y = ord.compare y x := rfl
 
 namespace Batteries
 
@@ -111,6 +119,10 @@ abbrev LawfulBOrd (α) [LE α] [LT α] [BEq α] [Ord α] := LawfulBCmp (α := α
 
 /-- Class for types where the ordering function is compatible with the `LE`, `LT` and `Eq`. -/
 abbrev LawfulOrd (α) [LE α] [LT α] [Ord α] := LawfulCmp (α := α) compare
+
+instance : Std.TransCmp fun (_ _ : α) => Ordering.eq where
+  eq_swap := rfl
+  isLE_trans _ _ := rfl
 
 instance [inst : Std.OrientedCmp cmp] : Std.OrientedCmp (flip cmp) where
   eq_swap := inst.eq_swap
@@ -249,7 +261,7 @@ theorem LawfulLECmp.compareOfLessAndEq_of_irrefl_of_trans_of_not_lt_of_antisymm
       rw [this.gt_iff_lt, Batteries.compareOfLessAndEq_eq_lt] }
 
 theorem LawfulCmp.compareOfLessAndEq_of_irrefl_of_trans_of_not_lt_of_antisymm
-    [LT α] [LE α] [DecidableLT α] [DecidableLE α] [DecidableEq α]
+    [LT α] [LE α] [DecidableLT α] [DecidableEq α]
     (lt_irrefl : ∀ x : α, ¬x < x)
     (lt_trans : ∀ {x y z : α}, x < y → y < z → x < z)
     (not_lt : ∀ {x y : α}, ¬x < y ↔ y ≤ x)

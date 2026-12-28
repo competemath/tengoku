@@ -2,7 +2,7 @@
 Copyright (c) 2023 Andrea Laretto. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrea Laretto, Fernando Chu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,14 +15,15 @@ Dinatural transformations are special kinds of transformations between
 functors `F G : Cᵒᵖ ⥤ C ⥤ D` which depend both covariantly and contravariantly
 on the same category (also known as difunctors).
 
-A dinatural transformation is a family of morphisms given only on *the diagonal* of the two
+A dinatural transformation is a family of morphisms given only on _the diagonal_ of the two
 functors, and is such that a certain naturality hexagon commutes.
 Note that dinatural transformations cannot be composed with each other (since the outer
 hexagon does not commute in general), but can still be "pre/post-composed" with
 ordinary natural transformations.
 
 ## References
-* <https://ncatlab.org/nlab/show/dinatural+transformation>
+
+* {url}`https://ncatlab.org/nlab/show/dinatural+transformation`
 -/
 
 @[expose] public section

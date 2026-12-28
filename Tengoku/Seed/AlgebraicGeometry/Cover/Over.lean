@@ -2,7 +2,7 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.AlgebraicGeometry.Morphisms.UnderlyingMap
 public import Tengoku.Seed.CategoryTheory.Limits.MorphismProperty
 
 /-!
-
 # Covers of schemes over a base
 
 In this file we define the typeclass `Cover.Over`. For a cover `𝒰` of an `S`-scheme `X`,
@@ -18,7 +17,6 @@ the datum `𝒰.Over S` contains `S`-scheme structures on the components of `�
 that the component maps are morphisms of `S`-schemes.
 
 We provide instances of `𝒰.Over S` for standard constructions on covers.
-
 -/
 
 @[expose] public section
@@ -207,7 +205,6 @@ set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
 instance {X : Scheme.{u}} (𝒰 : X.Cover (precoverage P)) (𝒱 : ∀ x, (𝒰.X x).Cover (precoverage P))
     [X.Over S] [𝒰.Over S] [∀ x, (𝒱 x).Over S] : Cover.Over S (𝒰.bind 𝒱) where
-  over := fun ⟨i, j⟩ ↦ inferInstanceAs <| ((𝒱 i).X j).Over S
   isOver_map := fun ⟨i, j⟩ ↦ { comp_over := by simp; rfl }
 
 end AlgebraicGeometry.Scheme

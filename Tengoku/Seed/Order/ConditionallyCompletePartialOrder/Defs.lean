@@ -2,30 +2,31 @@
 Copyright (c) 2026 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Bounds.Defs
 public import Tengoku.Seed.Order.Directed
 public import Tengoku.Seed.Order.SetNotation
 
+import Tengoku.Seed.Order.Bounds.Defs
+
 /-! # Conditionally complete partial orders
 
-This file defines *conditionally complete partial orders* with suprema, infima or both. These are
+This file defines _conditionally complete partial orders_ with suprema, infima or both. These are
 partial orders where every nonempty, upwards (downwards) directed set which is
 bounded above (below) has a least upper bound (greatest lower bound). This class extends `SupSet`
 (`InfSet`) and the requirement is that `sSup` (`sInf`) must be the least upper bound.
 
 The three classes defined herein are:
 
-+ `ConditionallyCompletePartialOrderSup` for partial orders with suprema,
-+ `ConditionallyCompletePartialOrderInf` for partial orders with infima, and
-+ `ConditionallyCompletePartialOrder` for partial orders with both suprema and infima
+* `ConditionallyCompletePartialOrderSup` for partial orders with suprema,
+* `ConditionallyCompletePartialOrderInf` for partial orders with infima, and
+* `ConditionallyCompletePartialOrder` for partial orders with both suprema and infima
 
 One common use case for these classes is the order on a von Neumann algebra, or W⋆-algebra.
 This is the strongest order-theoretic structure satisfied by a von Neumann algebra;
-in particular it is *not* a conditionally complete *lattice*, and indeed it is a lattice if and only
+in particular it is _not_ a conditionally complete _lattice_, and indeed it is a lattice if and only
 if the algebra is commutative. In addition, `ℂ` can be made to satisfy this class (one must provide
 a suitable `SupSet` instance), with the order `w ≤ z ↔ w.re ≤ z.re ∧ w.im = z.im`, which is
 available in the `ComplexOrder` namespace.
@@ -38,7 +39,6 @@ has an antitone involution (e.g., if it is an ordered ring, then negation would 
 then any `ConditionallyCompletePartialOrder{Sup,Inf}` is automatically a
 `ConditionallyCompletePartialOrder`. Because of the `to_dual` attribute, the additional overhead
 required to add and maintain the infimum version is minimal.
-
 -/
 
 public section

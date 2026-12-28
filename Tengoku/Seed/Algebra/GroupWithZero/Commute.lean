@@ -2,17 +2,15 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.GroupWithZero.Semiconj
 public import Tengoku.Seed.Algebra.Group.Commute.Units
-public import Tengoku.Seed.Tactic.Nontriviality
+public import Tengoku.Seed.Algebra.GroupWithZero.Semiconj
 
 /-!
 # Lemmas about commuting elements in a `MonoidWithZero` or a `GroupWithZero`.
-
 -/
 
 public section

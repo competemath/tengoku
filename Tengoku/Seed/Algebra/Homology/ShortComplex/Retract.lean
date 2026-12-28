@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,6 @@ public import Tengoku.Seed.CategoryTheory.MorphismProperty.Retract
 
 /-!
 # Quasi-isomorphisms of short complexes are stable under retracts
-
 -/
 
 public section
@@ -27,7 +26,6 @@ variable {C : Type*} [Category* C] [HasZeroMorphisms C]
   [S₁.HasHomology] [T₁.HasHomology] [S₂.HasHomology] [T₂.HasHomology]
   {f₁ : S₁ ⟶ T₁} {f₂ : S₂ ⟶ T₂}
 
-set_option backward.defeqAttrib.useBackward true in
 lemma quasiIso_of_retract (h : RetractArrow f₁ f₂) [hf₂ : QuasiIso f₂] :
     QuasiIso f₁ := by
   rw [quasiIso_iff] at hf₂ ⊢

@@ -2,7 +2,7 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura, Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -34,7 +34,7 @@ namespace Finset
 variable {α R : Type*} {s t : Finset α} {a : α}
 variable [DecidableEq α] [AddGroupWithOne R]
 
-/-- $\#(s \setminus \{a\}) = \#s - 1$ if $a \in s$.
+/-- $`\#(s \setminus \{a\}) = \#s - 1` if $`a \in s`.
   This result is casted to any additive group with 1,
   so that we don't have to work with `ℕ`-subtraction. -/
 -- @[simp] -- removed because LHS is not in simp normal form

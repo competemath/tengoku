@@ -2,15 +2,13 @@
 Copyright (c) 2025 David Ledvinka. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Ledvinka
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.Measure.Decomposition.Lebesgue
+public import Tengoku.Seed.Probability.Notation
 
 import Tengoku.Seed.MeasureTheory.Measure.Decomposition.RadonNikodym
-import Tengoku.Seed.Probability.Notation
-public import Tengoku.Seed.Probability.Notation
 
 /-! # Conditional Lebesgue expectation
 
@@ -32,6 +30,7 @@ expectation `P⁻[X|mΩ]` of `X` is the `mΩ`-measurable function such that for 
 ## Notation
 
 For a measure `P : Measure[mΩ₀] Ω`, and another `mΩ : MeasurableSpace Ω`, we define the notation
+
 * `P⁻[X|mΩ] = condLExp mΩ P X`
 
 ## Design decisions
@@ -49,12 +48,13 @@ is just used to show existence. However for (potential) convenience the actual d
 
 * Prove the pullout property
 * Prove a dominated convergence theorem.
-
 -/
 
 public section
 
-open MeasureTheory ProbabilityTheory Measure
+open MeasureTheory Measure
+
+open scoped ProbabilityTheory
 
 open scoped ENNReal
 
@@ -63,13 +63,14 @@ namespace MeasureTheory
 variable {Ω : Type*} {mΩ₀ mΩ : MeasurableSpace Ω} {P : Measure[mΩ₀] Ω} {X Y : Ω → ℝ≥0∞}
 
 open scoped Classical in
-/-- Conditional (Lebesgue) expectation of a function, with notation `P⁻[X|mΩ]`.
+/--
+Conditional (Lebesgue) expectation of a function, with notation `P⁻[X|mΩ]`.
 
 It is defined as `0` if either `¬ mΩ ≤ mΩ₀` or `hm : mΩ ≤ mΩ₀` but `¬ SigmaFinite (P.trim hm)`.
 
 One should typically not use the definition directly.
 -/
-noncomputable irreducible_def condLExp (mΩ : MeasurableSpace Ω) (P : Measure[mΩ₀] Ω)
+noncomputable def condLExp (mΩ : MeasurableSpace Ω) (P : Measure[mΩ₀] Ω)
     (X : Ω → ℝ≥0∞) : Ω → ℝ≥0∞ :=
   if hm : mΩ ≤ mΩ₀ then
     if SigmaFinite (P.trim hm) then
@@ -138,7 +139,7 @@ theorem setLIntegral_condLExp (P : Measure[mΩ₀] Ω) [hσ : SigmaFinite (P.tri
   by_cases hX : Measurable[mΩ] X
   · simp [condLExp_eq_self hm _ hX]
   have h := AbsolutelyContinuous.trim (withDensity_absolutelyContinuous P X) hm
-  have : SFinite ((P.withDensity X).trim hm) := sFinite_of_absolutelyContinuous h
+  have : SFinite ((P.withDensity X).trim hm) := sfinite_of_absolutelyContinuous h
   rw [condLExp_of_not_sub_sigma_measurable hm _ hX, ← lintegral_indicator (hm s hs),
     ← lintegral_trim hm (by measurability), lintegral_indicator hs, setLIntegral_rnDeriv' h hs,
     trim_measurableSet_eq hm hs, withDensity_apply _ (hm s hs)]
@@ -337,11 +338,9 @@ theorem condLExp_tsum [Countable ι] {X : ι → Ω → ℝ≥0∞}
 theorem condLExp_finsetSum (s : Finset ι) {X : ι → Ω → ℝ≥0∞}
     (hX : ∀ i, AEMeasurable[mΩ₀] (X i) P) :
     P⁻[∑ i ∈ s, X i|mΩ] =ᵐ[P] ∑ i ∈ s, P⁻[X i|mΩ] := by
-  convert! condLExp_tsum mΩ (fun i : s ↦ hX i)
+  convert condLExp_tsum mΩ (fun i : s ↦ hX i)
   · simp [Finset.sum_attach]
   · simp [Finset.sum_attach _ (f := (P⁻[X ·|mΩ]))]
-
-@[deprecated (since := "2026-04-08")] alias condLExp_finset_sum := condLExp_finsetSum
 
 end Sum
 

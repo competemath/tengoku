@@ -2,13 +2,12 @@
 Copyright (c) 2025 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Wenrong Zou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.MvPolynomial.Expand
-public import Tengoku.Seed.RingTheory.MvPolynomial.Basic
-public import Tengoku.Seed.Algebra.CharP.Frobenius
+public import Tengoku.Seed.FieldTheory.Finite.Basic
 
 /-!
 # Results on `MvPolynomial.expand`
@@ -38,5 +37,14 @@ theorem map_iterateFrobenius_expand (f : MvPolynomial σ R) (n : ℕ) :
     conv_lhs => rw [pow_succ, pow_mul, ← n_ih]
     simp_rw [← map_frobenius_expand p, pow_succ', add_comm k, iterateFrobenius_add,
       ← map_map, ← map_expand, ← expand_mul, iterateFrobenius_one]
+
+theorem _root_.FiniteField.MvPolynomial.expand_card {K : Type*} [Field K] [Fintype K]
+    (f : MvPolynomial σ K) : expand (Fintype.card K) f = f ^ Fintype.card K := by
+  obtain ⟨p, hp⟩ := CharP.exists K
+  rcases FiniteField.card K p with ⟨⟨n, npos⟩, ⟨hp, hn⟩⟩
+  have : Fact p.Prime := ⟨hp⟩
+  dsimp at hn
+  rw [hn, ← map_iterateFrobenius_expand p, iterateFrobenius_eq_pow,
+    FiniteField.frobenius_pow hn, RingHom.one_def, map_id]
 
 end MvPolynomial

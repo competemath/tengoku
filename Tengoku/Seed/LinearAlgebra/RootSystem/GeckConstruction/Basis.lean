@@ -2,28 +2,31 @@
 Copyright (c) 2026 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Lie.Basis.Base
-public import Tengoku.Seed.Algebra.Lie.CartanCriterion
-public import Tengoku.Seed.LinearAlgebra.RootSystem.GeckConstruction.Semisimple
+public import Tengoku.Seed.Algebra.Lie.Weights.IsSimple
 public import Tengoku.Seed.LinearAlgebra.RootSystem.GeckConstruction.Relations
+public import Tengoku.Seed.LinearAlgebra.RootSystem.GeckConstruction.Semisimple
+
+import Tengoku.Seed.Algebra.Lie.CartanExists  -- shake: keep (used in `example` only)
 
 /-!
-# The basis obtained from Geck's construction of Lie algebras from root systems
+# Geck's construction is complete
 
 The Geck construction of a Lie algebra associated to a root system,
-`RootPairing.GeckConstruction.lieAlgebra`, yields a simple Lie algebra with distinguished basis
-which we construct here.
+`RootPairing.GeckConstruction.lieAlgebra`, yields a simple Lie algebra. In this file we show that
+this construction yields all finite-dimensional simple Lie algebras up to isomorphism.
 
 ## Main definitions / results:
 
 * `RootPairing.GeckConstruction.basis`: the Geck construction yields a basis.
 * `RootPairing.GeckConstruction.equivRootSystem`: up to equivalence,
   `LieAlgebra.IsKilling.rootSystem` is left inverse to `RootPairing.GeckConstruction.lieAlgebra`.
-
+* `RootPairing.GeckConstruction.equivLieAlgebra`: up to equivalence,
+  `LieAlgebra.IsKilling.rootSystem` is right inverse to `RootPairing.GeckConstruction.lieAlgebra`.
 -/
 
 @[expose] public section
@@ -34,7 +37,11 @@ open Set
 
 namespace RootPairing.GeckConstruction
 
-variable {ι K M N : Type*} [Fintype ι] [DecidableEq ι] [Field K] [CharZero K]
+variable {K : Type*} [Field K] [CharZero K]
+
+section LeftInverse
+
+variable {ι M N : Type*} [Fintype ι] [DecidableEq ι]
   [AddCommGroup M] [Module K M] [AddCommGroup N] [Module K N]
   {P : RootPairing ι K M N} [P.IsReduced] [P.IsCrystallographic] [P.IsIrreducible] [P.IsRootSystem]
   (b : P.Base)
@@ -90,11 +97,49 @@ def basis :
 
 instance : (cartanSubalgebra' b).IsCartanSubalgebra := (basis b).isCartanSubalgebra
 
-open LieAlgebra.IsKilling in
+variable [IsAlgClosed K]
+
+open LieAlgebra LieAlgebra.IsKilling
+
 /-- Up to equivalence, `LieAlgebra.IsKilling.rootSystem` is left inverse to
 `RootPairing.GeckConstruction.lieAlgebra`. -/
-def equivRootSystem [IsAlgClosed K] :
+def equivRootSystem :
     P.Equiv (rootSystem (cartanSubalgebra' b)) :=
   b.equivOfCartanMatrixEq _ (basis b).baseSupportEquiv <| by simp [(basis b).cartanMatrix_base_eq]
+
+instance : IsSimple K (lieAlgebra b) := by
+  rw [← isSimple_iff_isIrreducible (H := cartanSubalgebra' b)]
+  exact (equivRootSystem b).isIrreducible
+
+end LeftInverse
+
+section RightInverse
+
+open LieAlgebra LieAlgebra.IsKilling
+
+variable [IsAlgClosed K]
+  {L : Type*} [LieRing L] [LieAlgebra K L] [FiniteDimensional K L] [IsSimple K L]
+
+open scoped Classical in
+/-- `LieAlgebra.IsKilling.rootSystem` is right inverse to `RootPairing.GeckConstruction.lieAlgebra`.
+-/
+def equivLieAlgebra (H : LieSubalgebra K L) [H.IsCartanSubalgebra] (b : (rootSystem H).Base) :
+    L ≃ₗ⁅K⁆ lieAlgebra b :=
+  equivOfRootSystemEquiv <| equivRootSystem b
+
+open scoped Classical in
+/--
+Every finite-dimensional simple Lie algebra arises from a root system via Geck's construction.
+
+(Provided the coefficients are an algebraically-closed field of characteristic zero.)
+-/
+example :
+    ∃ (H : LieSubalgebra K L) (_ : H.IsCartanSubalgebra) (b : (rootSystem H).Base),
+      Nonempty (L ≃ₗ⁅K⁆ lieAlgebra b) := by
+  obtain ⟨x, hx⟩ := exists_isCartanSubalgebra_engel K L
+  obtain ⟨b⟩ := (rootSystem (LieSubalgebra.engel K x)).nonempty_base
+  exact ⟨_, hx, b, ⟨equivLieAlgebra (.engel K x) b⟩⟩
+
+end RightInverse
 
 end RootPairing.GeckConstruction

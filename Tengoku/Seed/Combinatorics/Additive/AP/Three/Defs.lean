@@ -2,15 +2,16 @@
 Copyright (c) 2021 Yaël Dillies, Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Interval.Finset.Basic
+public import Tengoku.Seed.Algebra.Group.Action.Defs
+public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Scalar
 public import Tengoku.Seed.Combinatorics.Additive.FreimanHom
 public import Tengoku.Seed.Order.Interval.Finset.Fin
-public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Scalar
-public import Tengoku.Seed.Algebra.Group.Action.Defs
+
+import Tengoku.Seed.Algebra.Order.Interval.Finset.Basic
 
 /-!
 # Sets without arithmetic progressions of length three and Roth numbers
@@ -40,7 +41,7 @@ the size of the biggest 3AP-free subset of `{0, ..., n - 1}`.
 
 ## References
 
-* [Wikipedia, *Salem-Spencer set*](https://en.wikipedia.org/wiki/Salem–Spencer_set)
+* [Wikipedia, _Salem-Spencer set_](https://en.wikipedia.org/wiki/Salem–Spencer_set)
 
 ## Tags
 
@@ -104,7 +105,7 @@ theorem ThreeGPFree.prod {t : Set β} (hs : ThreeGPFree s) (ht : ThreeGPFree t) 
 theorem threeGPFree_pi {ι : Type*} {α : ι → Type*} [∀ i, Monoid (α i)] {s : ∀ i, Set (α i)}
     (hs : ∀ i, ThreeGPFree (s i)) : ThreeGPFree ((univ : Set ι).pi s) :=
   fun _ ha _ hb _ hc h ↦
-  funext fun i => hs i (ha i trivial) (hb i trivial) (hc i trivial) <| congr_fun h i
+  funext fun i => hs i (ha i trivial) (hb i trivial) (hc i trivial) congr($h i)
 
 end Monoid
 
@@ -190,7 +191,7 @@ variable [CommMonoid α] [IsCancelMul α] {s : Set α} {a : α}
 @[to_additive]
 theorem ThreeGPFree.smul_set (hs : ThreeGPFree s) : ThreeGPFree (a • s) := by
   rintro _ ⟨b, hb, rfl⟩ _ ⟨c, hc, rfl⟩ _ ⟨d, hd, rfl⟩ h
-  exact congr_arg (a • ·) <| hs hb hc hd <| by simpa [mul_mul_mul_comm _ _ a] using h
+  congrm a • $(hs hb hc hd <| by simpa [mul_mul_mul_comm _ _ a] using h)
 
 @[to_additive] lemma threeGPFree_smul_set : ThreeGPFree (a • s) ↔ ThreeGPFree s where
   mp hs b hb c hc d hd h := mul_left_cancel
@@ -216,11 +217,11 @@ end OrderedCancelCommMonoid
 
 section CancelCommMonoidWithZero
 
-variable [CommMonoidWithZero α] [IsCancelMulZero α] [NoZeroDivisors α] {s : Set α} {a : α}
+variable [CommMonoidWithZero α] [IsCancelMulZero α] {s : Set α} {a : α}
 
 lemma ThreeGPFree.smul_set₀ (hs : ThreeGPFree s) (ha : a ≠ 0) : ThreeGPFree (a • s) := by
   rintro _ ⟨b, hb, rfl⟩ _ ⟨c, hc, rfl⟩ _ ⟨d, hd, rfl⟩ h
-  exact congr_arg (a • ·) <| hs hb hc hd <| by simpa [mul_mul_mul_comm _ _ a, ha] using h
+  congrm a • $(hs hb hc hd <| by simpa [mul_mul_mul_comm _ _ a, ha] using h)
 
 theorem threeGPFree_smul_set₀ (ha : a ≠ 0) : ThreeGPFree (a • s) ↔ ThreeGPFree s :=
   ⟨fun hs b hb c hc d hd h ↦
@@ -381,7 +382,7 @@ theorem mulRothNumber_map_mul_left :
     exact (threeGPFree_smul_set.1 hu).le_mulRothNumber hus
   · obtain ⟨u, hus, hcard, hu⟩ := mulRothNumber_spec s
     have h : ThreeGPFree (u.map <| mulLeftEmbedding a : Set α) := by rw [coe_map]; exact hu.smul_set
-    convert! h.le_mulRothNumber (map_subset_map.2 hus) using 1
+    convert h.le_mulRothNumber (map_subset_map.2 hus) using 1
     rw [card_map, hcard]
 
 @[to_additive (attr := simp)]

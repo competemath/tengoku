@@ -2,15 +2,16 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Kevin Buzzard, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Quotient.Defs
 public import Tengoku.Seed.SetTheory.Cardinal.Finite
-public import Tengoku.Seed.GroupTheory.Coset.Basic
 
-/-! Results about the cardinality of a quotient module. -/
+import Tengoku.Seed.GroupTheory.Coset.Basic
+
+/-! # Results about the cardinality of a quotient module -/
 
 public section
 

@@ -2,12 +2,13 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.CompleteLattice
 public import Tengoku.Seed.CategoryTheory.Sites.Hypercover.Zero
+
+import Tengoku.Seed.CategoryTheory.ObjectProperty.CompleteLattice
 
 /-!
 # Locality conditions on object properties
@@ -17,10 +18,10 @@ precoverage in a category `C` and `P` be an object property that is closed under
 
 We say that
 
-- `P` is local if for every `X : C`, `P` holds for `X` if and only if it holds for `Uᵢ` for a
+* `P` is local if for every `X : C`, `P` holds for `X` if and only if it holds for `Uᵢ` for a
   `K`-cover `{Uᵢ}` of `X`.
 
-## Implementation details
+## Implementation notes
 
 The covers appearing in the definitions have index type in the morphism universe of `C`.
 -/

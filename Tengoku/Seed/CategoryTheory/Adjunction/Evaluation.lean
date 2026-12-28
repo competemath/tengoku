@@ -2,22 +2,19 @@
 Copyright (c) 2021 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
 
 /-!
-
 # Adjunctions involving evaluation
 
 We show that evaluation of functors has adjoints, given the existence of (co)products.
-
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 

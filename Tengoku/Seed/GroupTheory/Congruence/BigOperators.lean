@@ -2,20 +2,16 @@
 Copyright (c) 2019 Amelia Livingston. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Amelia Livingston
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Group.Multiset.Basic
-public import Tengoku.Seed.Algebra.BigOperators.Group.List.Lemmas
-public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Defs
 public import Tengoku.Seed.Algebra.BigOperators.Finsupp.Basic
 public import Tengoku.Seed.Data.DFinsupp.BigOperators
 public import Tengoku.Seed.GroupTheory.Congruence.Hom
 
 /-!
 # Interactions between `∑, ∏` and `(Add)Con`
-
 -/
 
 public section
@@ -124,11 +120,5 @@ protected theorem _root_.AddCon.coe_dfinsuppSumAddHom {ι : Type*} {β : ι → 
   classical
   simp_rw [← AddCon.coe_mk', DFinsupp.sumAddHom_apply, map_dfinsuppSum]
   rfl
-
-@[deprecated (since := "2026-04-08")]
-protected alias _root_.AddCon.finset_sum := AddCon.finsetSum
-
-@[to_additive existing, deprecated (since := "2026-04-08")]
-protected alias finset_prod := Con.finsetProd
 
 end Con

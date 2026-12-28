@@ -2,7 +2,7 @@
 Copyright (c) 2021 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,21 +12,20 @@ public import Tengoku.Seed.Algebra.Group.Subgroup.Ker
 # Saturated subgroups
 
 ## Tags
-subgroup, subgroups
 
+subgroup, subgroups
 -/
 
 @[expose] public section
-
 
 namespace Submonoid
 
 variable {G : Type*} [Monoid G]
 
-/-- A submonoid `H` of `G` is *saturated* if for all `n : ℕ` and `g : G` with `g^n ∈ H` we have
+/-- A submonoid `H` of `G` is _saturated_ if for all `n : ℕ` and `g : G` with `g^n ∈ H` we have
 `n = 0` or `g ∈ H`. We use the name `PowSaturated` to distinguish from `Submonoid.MulSaturated`. -/
 @[to_additive
-/-- An additive submonoid `H` of `G` is *saturated* if for all `n : ℕ` and `g : G` with
+/-- An additive submonoid `H` of `G` is _saturated_ if for all `n : ℕ` and `g : G` with
 `n•g ∈ H` we have `n = 0` or `g ∈ H`. We use the name `NSMulSaturated` to distinguish from
 `Submonoid.MulSaturated`. -/]
 def PowSaturated (H : Submonoid G) : Prop :=
@@ -38,13 +37,6 @@ theorem powSaturated_iff_npow {H : Submonoid G} :
   Iff.rfl
 
 end Submonoid
-
-@[deprecated (since := "2026-03-03")] alias Subgroup.Saturated := Submonoid.PowSaturated
-@[deprecated (since := "2026-03-03")] alias AddSubgroup.Saturated := AddSubmonoid.NSMulSaturated
-@[deprecated (since := "2026-03-03")]
-alias Subgroup.saturated_iff_npow := Submonoid.powSaturated_iff_npow
-@[deprecated (since := "2026-03-03")]
-alias AddSubgroup.saturated_iff_nsmul := AddSubmonoid.nsmulSaturated_iff_nsmul
 
 namespace Subgroup
 
@@ -64,5 +56,3 @@ theorem ker_saturated {A₁ A₂ : Type*} [AddGroup A₁] [AddMonoid A₂] [IsAd
     (f : A₁ →+ A₂) : f.ker.NSMulSaturated := by simp [NSMulSaturated, or_comm]
 
 end AddSubmonoid
-
-@[deprecated (since := "2026-03-03")] alias AddSubgroup.ker_saturated := AddSubmonoid.ker_saturated

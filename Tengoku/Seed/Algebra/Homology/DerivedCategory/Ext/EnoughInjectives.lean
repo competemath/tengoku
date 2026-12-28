@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,7 +23,6 @@ to specify the universe explicitly almost everywhere, which would be an inconven
 Then, we must be very selective regarding `HasExt` instances.
 
 Note: this file dualizes the results in `HasEnoughProjectives.lean`.
-
 -/
 
 public section
@@ -38,8 +37,6 @@ namespace CochainComplex
 
 open HomologicalComplex
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 lemma isSplitMono_from_singleFunctor_obj_of_injective
     {I : C} [Injective I] {L : CochainComplex C ℤ} {i : ℤ}
     (ι : (CochainComplex.singleFunctor C i).obj I ⟶ L) [L.IsStrictlyGE i] [QuasiIsoAt ι i] :
@@ -50,7 +47,8 @@ lemma isSplitMono_from_singleFunctor_obj_of_injective
   have : ι.f i = (singleObjXSelf (ComplexShape.up ℤ) i I).hom ≫ α := by
     rw [← cancel_mono e.hom]
     dsimp [α, e]
-    rw [assoc, assoc, assoc, assoc, pOpcyclesIso_inv_hom_id, comp_id, homologyι_naturality]
+    rw [pOpcyclesIso_hom, assoc, assoc, assoc, assoc, pOpcyclesIso_inv_hom_id, comp_id,
+      homologyι_naturality]
     dsimp [singleFunctor, singleFunctors]
     rw [singleObjHomologySelfIso_inv_homologyι_assoc,
       ← pOpcycles_singleObjOpcyclesSelfIso_inv_assoc, Iso.inv_hom_id_assoc, p_opcyclesMap]

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Peter Nelson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Peter Nelson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,7 +12,7 @@ public import Tengoku.Seed.Combinatorics.Matroid.Minor.Contract
 # Matroid Minors
 
 A matroid `N = M ／ C ＼ D` obtained from a matroid `M` by a contraction then a delete,
-(or equivalently, by any number of contractions/deletions in any order) is a *minor* of `M`.
+(or equivalently, by any number of contractions/deletions in any order) is a _minor_ of `M`.
 This gives a partial order on `Matroid α` that is ubiquitous in matroid theory,
 and interacts nicely with duality and linear representations.
 
@@ -27,7 +27,6 @@ instead writing `N ≤m M` and `N <m M` for more convenient dot notation.
 * `Matroid.IsStrictMinor N M`, written `N <m M`, means that `N = M ／ C ＼ D`
   for some subsets `C` and `D` of `M.E` that are not both nonempty.
 * `Matroid.IsMinor.exists_eq_contract_delete_disjoint` : we can choose `C` and `D` disjoint.
-
 -/
 
 @[expose] public section
@@ -60,7 +59,7 @@ lemma IsMinor.exists_eq_contract_delete_disjoint (h : N ≤m M) :
   obtain ⟨C, D, rfl⟩ := h
   exact ⟨C ∩ M.E, (D ∩ M.E) \ C, inter_subset_right, sdiff_subset.trans inter_subset_right,
     disjoint_sdiff_right.mono_left inter_subset_left,
-    by simp [delete_eq_delete_iff, inter_assoc, inter_sdiff_assoc]⟩
+    by simp [delete_eq_delete_iff, inter_sdiff_assoc]⟩
 
 /-- `N` is a strict minor of `M` if `N` is a minor of `M` and `N ≠ M`.
 Equivalently, `N` is obtained from `M` by deleting/contracting subsets of the ground set

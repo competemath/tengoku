@@ -2,7 +2,7 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,11 +15,9 @@ public import Tengoku.Seed.Order.Interval.Set.Defs
 
 This file contains lemmas about integers, which require further imports than
 `Data.Int.Basic` or `Data.Int.Order`.
-
 -/
 
 public section
-
 
 open Nat
 
@@ -28,14 +26,12 @@ namespace Int
 theorem le_natCast_sub (m n : ℕ) : (m - n : ℤ) ≤ ↑(m - n : ℕ) := by
   lia
 
-/-! ### `succ` and `pred` -/
-
+/-! ## `succ` and `pred` -/
 
 theorem succ_natCast_pos (n : ℕ) : 0 < (n : ℤ) + 1 :=
   lt_add_one_iff.mpr (by simp)
 
-/-! ### `natAbs` -/
-
+/-! ## `natAbs` -/
 
 theorem natAbs_eq_iff_sq_eq {a b : ℤ} : a.natAbs = b.natAbs ↔ a ^ 2 = b ^ 2 := by
   rw [sq, sq]
@@ -100,7 +96,7 @@ theorem injOn_natAbs_Iic : InjOn natAbs (Iic 0) :=
 
 end Intervals
 
-/-! ### bitwise ops
+/-! ## bitwise ops
 
 This lemma is orphaned from `Data.Int.Bitwise` as it also requires material from `Data.Int.Order`.
 -/
@@ -108,10 +104,10 @@ This lemma is orphaned from `Data.Int.Bitwise` as it also requires material from
 @[simp]
 theorem div2_bit (b n) : div2 (bit b n) = n := by
   rw [bit_val, div2_val, add_comm, Int.add_mul_ediv_left, (_ : (_ / 2 : ℤ) = 0), zero_add]
-  cases b
-  · decide
-  · change ofNat _ = _
-    rw [Nat.div_eq_of_lt] <;> simp
+  · cases b
+    · decide
+    · change ofNat _ = _
+      rw [Nat.div_eq_of_lt] <;> simp
   · decide
 
 /-- Like `Int.ediv_emod_unique`, but permitting negative `b`. -/

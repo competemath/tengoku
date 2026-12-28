@@ -2,12 +2,14 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Asymptotics.Lemmas
 public import Tengoku.Seed.Analysis.Normed.Module.Basic
+
+import Tengoku.Seed.Analysis.Asymptotics.Prod
 
 /-!
 # Asymptotic equivalence up to a constant
@@ -18,13 +20,11 @@ given by `f =Θ[l] g ↔ f =O[l] g ∧ g =O[l] f`.
 
 public section
 
-
 open Filter
 
-open Topology
+open scoped Topology
 
 namespace Asymptotics
-
 
 variable {α : Type*} {β : Type*} {E : Type*} {F : Type*} {G : Type*} {E' : Type*}
   {F' : Type*} {G' : Type*} {E'' : Type*} {F'' : Type*}
@@ -284,7 +284,7 @@ theorem isTheta_of_div_tendsto_nhds_ne_zero {c : 𝕜} {f g : α → 𝕜}
     f =Θ[l] g := by
   refine ⟨isBigO_of_div_tendsto_nhds_of_ne_zero h hc,
     isBigO_of_div_tendsto_nhds_of_ne_zero ?_ (inv_ne_zero hc)⟩
-  convert! h.inv₀ hc using 1
+  convert h.inv₀ hc using 1
   ext
   simp
 
@@ -322,8 +322,8 @@ end Asymptotics
 
 namespace ContinuousOn
 
-variable {α E F : Type*} [NormedAddGroup E] [SeminormedAddGroup F] [TopologicalSpace α]
-  {s : Set α} {f : α → E} {c : F}
+variable {X E F : Type*} [NormedAddGroup E] [SeminormedAddGroup F] [TopologicalSpace X]
+  {s : Set X} {f : X → E} {c : F}
 
 protected theorem isTheta_principal
     (hf : ContinuousOn f s) (hs : IsCompact s) (hc : ‖c‖ ≠ 0) (hC : ∀ i ∈ s, f i ≠ 0) :

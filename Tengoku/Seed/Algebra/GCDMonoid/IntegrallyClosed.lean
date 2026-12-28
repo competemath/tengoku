@@ -2,22 +2,18 @@
 Copyright (c) 2022 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.GCDMonoid.Basic
 public import Tengoku.Seed.RingTheory.IntegralClosure.IntegrallyClosed
 public import Tengoku.Seed.RingTheory.Polynomial.Eisenstein.Basic
 
 /-!
-
 # GCD domains are integrally closed
-
 -/
 
 public section
-
 
 open scoped Polynomial
 
@@ -29,7 +25,7 @@ theorem IsLocalization.surj_of_gcd_domain [GCDMonoid R] (M : Submonoid R) [IsLoc
   obtain ⟨x', y', hx', hy', hu⟩ := extract_gcd x y
   use x', y', hu
   rw [mul_comm, IsLocalization.mul_mk'_eq_mk'_of_mul]
-  convert! IsLocalization.mk'_mul_cancel_left (M := M) (S := A) _ _ using 2
+  convert IsLocalization.mk'_mul_cancel_left (M := M) (S := A) _ _ using 2
   grind
 
 instance (priority := 100) GCDMonoid.toIsIntegrallyClosed
@@ -49,6 +45,6 @@ instance (priority := 100) GCDMonoid.toIsIntegrallyClosed
     rw [map_mul]
     have coe_map_inv :=
       Units.coe_map_inv ((algebraMap R (FractionRing R) : R →* FractionRing R)) this.unit
-    simp only [MonoidHom.coe_coe] at coe_map_inv
+    simp only [MonoidHom.coe_ofClass] at coe_map_inv
     rw [← coe_map_inv, eq_comm, Units.eq_mul_inv_iff_mul_eq]
     exact he

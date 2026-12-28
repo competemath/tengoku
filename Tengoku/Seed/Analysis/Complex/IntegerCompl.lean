@@ -2,7 +2,7 @@
 Copyright (c) 2024 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,7 +13,6 @@ public import Tengoku.Seed.Analysis.Complex.UpperHalfPlane.Basic
 
 We define the complement of the integers in the complex plane and give some basic lemmas about it.
 We also show that the upper half plane embeds into the integer complement.
-
 -/
 
 @[expose] public section
@@ -42,13 +41,13 @@ lemma add_intCast_mem_integerComplement {x : ℂ} (a : ℤ) : x + (a : ℂ) ∈ 
     (Exists.elim · fun n hn ↦ ⟨n + a, by simp [hn]⟩)⟩
 
 lemma integerComplement.ne_zero {x : ℂ} (hx : x ∈ ℂ_ℤ) : x ≠ 0 :=
-  fun hx' ↦ hx ⟨0, by exact_mod_cast hx'.symm⟩
+  fun hx' ↦ hx ⟨0, mod_cast hx'.symm⟩
 
 lemma integerComplement_add_ne_zero {x : ℂ} (hx : x ∈ ℂ_ℤ) (a : ℤ) : x + (a : ℂ) ≠ 0 :=
   integerComplement.ne_zero ((add_intCast_mem_integerComplement a).mpr hx)
 
 lemma integerComplement.ne_one {x : ℂ} (hx : x ∈ ℂ_ℤ) : x ≠ 1 :=
-  fun hx' ↦ hx ⟨1, by exact_mod_cast hx'.symm⟩
+  fun hx' ↦ hx ⟨1, mod_cast hx'.symm⟩
 
 lemma integerComplement_pow_two_ne_pow_two {x : ℂ} (hx : x ∈ ℂ_ℤ) (n : ℤ) : x ^ 2 ≠ n ^ 2 := by
   have := not_exists.mp hx n

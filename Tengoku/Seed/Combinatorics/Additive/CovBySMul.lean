@@ -2,15 +2,16 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Action.Pointwise.Set.Basic
 public import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Scalar
-public import Tengoku.Seed.Data.Real.Basic
-public import Tengoku.Seed.Tactic.Positivity.Basic
-public import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Basic
+public import Tengoku.Seed.Basic.Real.Basic
+
+import Tengoku.Seed.Algebra.Group.Action.Pointwise.Set.Basic
+import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Basic
+import Tengoku.Seed.Tactic.Positivity.Basic
 
 /-!
 # Relation of covering by cosets

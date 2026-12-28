@@ -2,14 +2,11 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne, Joël Riou, Ravi Vakil
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicGeometry.Gluing
 public import Tengoku.Seed.AlgebraicGeometry.Sites.BigZariski
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Multiequalizer
-public import Tengoku.Seed.CategoryTheory.Sites.Hypercover.One
 
 /-!
 # The 1-hypercover of a glue data
@@ -23,7 +20,6 @@ for sections over `D.glued` of a sheaf of types over the big Zariski site.
 
 This contribution was created as part of the AIM workshop
 "Formalizing algebraic geometry" in June 2024.
-
 -/
 
 @[expose] public section
@@ -74,9 +70,6 @@ noncomputable def sheafValGluedMk : F.obj.obj (op D.glued) :=
     { val := s
       property := fun _ ↦ h _ _ }
 
-/--
-@isnad1 id=eq.1h4v.s10.f97bd9a438e1 from=seed src=0 shape=0a324cbb vocab=ffd8e869
--/
 @[simp]
 lemma sheafValGluedMk_val (j : D.J) : F.obj.map (D.ι j).op (D.sheafValGluedMk s h) = s j :=
   Multifork.IsLimit.sectionsEquiv_apply_val (D.oneHypercover.isLimitMultifork F) _ _

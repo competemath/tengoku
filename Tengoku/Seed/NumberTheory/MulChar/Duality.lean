@@ -2,7 +2,7 @@
 Copyright (c) 2024 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,16 +19,12 @@ where `n` is the exponent of `M`. Then the main results of this file are as foll
 
 * `MulChar.exists_apply_ne_one_of_hasEnoughRootsOfUnity`: multiplicative characters
   `M → R` separate elements of `Mˣ`.
-
 * `MulChar.mulEquiv_units`: the group of multiplicative characters `M → R` is
   (noncanonically) isomorphic to `Mˣ`.
-
 * `MulChar.mulCharEquiv`: the `MulEquiv` between the double dual `MulChar (MulChar M R) R` of `M`
   and `Mˣ`.
-
 * `MulChar.subgroupOrderIsoSubgroupMulChar`: The order reversing bijection that sends a
   subgroup of `Mˣ` to its dual subgroup in `MulChar M R`.
-
 -/
 
 @[expose] public section
@@ -74,7 +70,6 @@ monoid `M` is the same as that of its unit group `Mˣ` when `R` is a ring that h
 of unity. -/
 lemma card_eq_card_units_of_hasEnoughRootsOfUnity : Nat.card (MulChar M R) = Nat.card Mˣ :=
   Nat.card_congr (mulEquiv_units M R).some.toEquiv
-
 
 /--
 Let `N` be a submonoid of `M` group and let `R` be a ring with enough roots of unity.

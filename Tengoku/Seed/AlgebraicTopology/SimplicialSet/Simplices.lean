@@ -2,11 +2,10 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Elements
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Op
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Subcomplex
 
@@ -26,14 +25,15 @@ not what is called "the category of simplices of `X`" in the literature
 * Extend the `S` structure to define the type of nondegenerate
   simplices of a simplicial set `X`, and also the type of nondegenerate
   simplices of a simplicial set `X` which do not belong to a given subcomplex.
-
 -/
 
 @[expose] public section
 
 universe u
 
-open CategoryTheory Simplicial
+open CategoryTheory
+
+open scoped Simplicial
 
 namespace SSet
 
@@ -63,7 +63,7 @@ def map {Y : SSet.{u}} (f : X ⟶ Y) (s : X.S) : Y.S :=
 
 lemma dim_eq_of_eq {s t : X.S} (h : s = t) :
     s.dim = t.dim :=
-  congr_arg dim h
+  congr(dim $h)
 
 lemma dim_eq_of_mk_eq {n m : ℕ} {x : X _⦋n⦌} {y : X _⦋m⦌}
     (h : S.mk x = S.mk y) : n = m :=
@@ -75,7 +75,7 @@ variable (s : X.S) {d : ℕ} (hd : s.dim = d)
 
 /-- When `s : X.S` is such that `s.dim = d`, this is a term
 that is equal to `s`, but whose dimension if definitionally equal to `d`. -/
-@[simps dim]
+@[implicit_reducible, simps dim]
 def cast : X.S where
   dim := d
   simplex := _root_.cast (by simp only [hd]) s.simplex
@@ -153,7 +153,7 @@ see `S.le_iff_nonempty_hom`.) -/
 @[simps!]
 def equivElements : X.S ≃ X.Elements where
   toFun s := X.elementsMk _ s.simplex
-  invFun := by rintro ⟨⟨⟨n⟩⟩, x⟩; exact S.mk x
+  invFun e := S.mk e.val
   left_inv _ := rfl
   right_inv _ := rfl
 

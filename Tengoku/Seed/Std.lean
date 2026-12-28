@@ -1,5 +1,5 @@
 /-
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module -- deprecated_module: ignore
 
@@ -7,8 +7,8 @@ public import Tengoku.Seed.Std.Classes.Cast
 public import Tengoku.Seed.Std.Classes.Order
 public import Tengoku.Seed.Std.Classes.RatCast
 public import Tengoku.Seed.Std.Classes.SatisfiesM
-public import Tengoku.Seed.Std.CodeAction
-public import Tengoku.Seed.Std.CodeAction.Attr
+public meta import Tengoku.Seed.Std.CodeAction
+public meta import Tengoku.Seed.Std.CodeAction.Attr
 public import Tengoku.Seed.Std.CodeAction.Basic
 public import Tengoku.Seed.Std.CodeAction.Deprecated
 public import Tengoku.Seed.Std.CodeAction.Match
@@ -31,6 +31,7 @@ public import Tengoku.Seed.Std.Data.ByteArray
 public import Tengoku.Seed.Std.Data.ByteSlice
 public import Tengoku.Seed.Std.Data.Char
 public import Tengoku.Seed.Std.Data.DList
+public import Tengoku.Seed.Std.Data.Except
 public import Tengoku.Seed.Std.Data.Fin
 public import Tengoku.Seed.Std.Data.Float
 public import Tengoku.Seed.Std.Data.FloatArray
@@ -40,6 +41,7 @@ public import Tengoku.Seed.Std.Data.List
 public import Tengoku.Seed.Std.Data.MLList
 public import Tengoku.Seed.Std.Data.NameSet
 public import Tengoku.Seed.Std.Data.Nat
+public import Tengoku.Seed.Std.Data.OrderedAssocList
 public import Tengoku.Seed.Std.Data.PairingHeap
 public import Tengoku.Seed.Std.Data.RBMap
 public import Tengoku.Seed.Std.Data.Random
@@ -51,55 +53,52 @@ public import Tengoku.Seed.Std.Data.String
 public import Tengoku.Seed.Std.Data.UInt
 public import Tengoku.Seed.Std.Data.UnionFind
 public import Tengoku.Seed.Std.Data.Vector
-public import Tengoku.Seed.Std.Lean.AttributeExtra
+public meta import Tengoku.Seed.Std.Lean.AttributeExtra
 public import Tengoku.Seed.Std.Lean.EStateM
-public import Tengoku.Seed.Std.Lean.Except
-public import Tengoku.Seed.Std.Lean.Expr
+public meta import Tengoku.Seed.Std.Lean.Except
+public meta import Tengoku.Seed.Std.Lean.Expr
 public import Tengoku.Seed.Std.Lean.Float
 public import Tengoku.Seed.Std.Lean.HashMap
 public import Tengoku.Seed.Std.Lean.HashSet
 public import Tengoku.Seed.Std.Lean.IO.Process
 public import Tengoku.Seed.Std.Lean.Json
-public import Tengoku.Seed.Std.Lean.LawfulMonad
-public import Tengoku.Seed.Std.Lean.LawfulMonadLift
-public import Tengoku.Seed.Std.Lean.Meta.Basic
-public import Tengoku.Seed.Std.Lean.Meta.DiscrTree
-public import Tengoku.Seed.Std.Lean.Meta.Expr
-public import Tengoku.Seed.Std.Lean.Meta.Inaccessible
-public import Tengoku.Seed.Std.Lean.Meta.InstantiateMVars
-public import Tengoku.Seed.Std.Lean.Meta.SavedState
-public import Tengoku.Seed.Std.Lean.Meta.Simp
-public import Tengoku.Seed.Std.Lean.Meta.UnusedNames
+public meta import Tengoku.Seed.Std.Lean.LawfulMonad
+public meta import Tengoku.Seed.Std.Lean.LawfulMonadLift
+public meta import Tengoku.Seed.Std.Lean.Meta.Basic
+public meta import Tengoku.Seed.Std.Lean.Meta.DiscrTree
+public meta import Tengoku.Seed.Std.Lean.Meta.Expr
+public meta import Tengoku.Seed.Std.Lean.Meta.Inaccessible
+public meta import Tengoku.Seed.Std.Lean.Meta.InstantiateMVars
+public meta import Tengoku.Seed.Std.Lean.Meta.SavedState
+public meta import Tengoku.Seed.Std.Lean.Meta.Simp
+public meta import Tengoku.Seed.Std.Lean.Meta.UnusedNames
 public import Tengoku.Seed.Std.Lean.MonadBacktrack
-public import Tengoku.Seed.Std.Lean.NameMapAttribute
+public meta import Tengoku.Seed.Std.Lean.NameMapAttribute
 public import Tengoku.Seed.Std.Lean.PersistentHashMap
 public import Tengoku.Seed.Std.Lean.PersistentHashSet
-public import Tengoku.Seed.Std.Lean.Position
-public import Tengoku.Seed.Std.Lean.SatisfiesM
-public import Tengoku.Seed.Std.Lean.Syntax
+public meta import Tengoku.Seed.Std.Lean.Position
+public meta import Tengoku.Seed.Std.Lean.SatisfiesM
+public meta import Tengoku.Seed.Std.Lean.Syntax
 public import Tengoku.Seed.Std.Lean.System.IO
-public import Tengoku.Seed.Std.Lean.TagAttribute
+public meta import Tengoku.Seed.Std.Lean.TagAttribute
 public import Tengoku.Seed.Std.Lean.Util.EnvSearch
 public import Tengoku.Seed.Std.Linter
+public import Tengoku.Seed.Std.Linter.Basic
+public import Tengoku.Seed.Std.Linter.Frontend
+public import Tengoku.Seed.Std.Linter.Misc
+public import Tengoku.Seed.Std.Linter.Simp
+public import Tengoku.Seed.Std.Linter.TypeClass
 public import Tengoku.Seed.Std.Linter.UnnecessarySeqFocus
 public import Tengoku.Seed.Std.Linter.UnreachableTactic
 public import Tengoku.Seed.Std.Logic
+public import Tengoku.Seed.Std.Logic.Equiv
 public import Tengoku.Seed.Std.Recycling.MonadSatisfying
-public import Tengoku.Seed.Std.Recycling.MonadSatisfying.Array
-public import Tengoku.Seed.Std.Recycling.MonadSatisfying.Basic
-public import Tengoku.Seed.Std.Recycling.MonadSatisfying.Lean
-public import Tengoku.Seed.Std.Recycling.MonadSatisfying.List
-public import Tengoku.Seed.Std.Recycling.MonadSatisfying.Vector
 public import Tengoku.Seed.Std.Recycling.RBTree
-public import Tengoku.Seed.Std.Recycling.RBTree.Alter
-public import Tengoku.Seed.Std.Recycling.RBTree.Basic
-public import Tengoku.Seed.Std.Recycling.RBTree.Depth
-public import Tengoku.Seed.Std.Recycling.RBTree.Lemmas
-public import Tengoku.Seed.Std.Recycling.RBTree.WF
 public import Tengoku.Seed.Std.Tactic.Alias
 public import Tengoku.Seed.Std.Tactic.Basic
 public import Tengoku.Seed.Std.Tactic.Case
 public import Tengoku.Seed.Std.Tactic.Congr
+public import Tengoku.Seed.Std.Tactic.DoCommand
 public import Tengoku.Seed.Std.Tactic.Exact
 public import Tengoku.Seed.Std.Tactic.GeneralizeProofs
 public import Tengoku.Seed.Std.Tactic.HelpCmd
@@ -123,9 +122,12 @@ public import Tengoku.Seed.Std.Tactic.ShowUnused
 public import Tengoku.Seed.Std.Tactic.SqueezeScope
 public import Tengoku.Seed.Std.Tactic.Trans
 public import Tengoku.Seed.Std.Tactic.Unreachable
-public import Tengoku.Seed.Std.Util.Cache
+public meta import Tengoku.Seed.Std.Util.Cache
+public import Tengoku.Seed.Std.Util.Eval
 public import Tengoku.Seed.Std.Util.ExtendedBinder
+public import Tengoku.Seed.Std.Util.HexFloat
+public import Tengoku.Seed.Std.Util.Incremental
 public import Tengoku.Seed.Std.Util.LibraryNote
 public import Tengoku.Seed.Std.Util.Panic
-public import Tengoku.Seed.Std.Util.Pickle
+public meta import Tengoku.Seed.Std.Util.Pickle
 public import Tengoku.Seed.Std.Util.ProofWanted

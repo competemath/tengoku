@@ -2,14 +2,12 @@
 Copyright (c) 2022 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Matrix.Defs
-public import Tengoku.Seed.Topology.Instances.Matrix
-public import Tengoku.Seed.Topology.UniformSpace.Pi
 public import Tengoku.Seed.Topology.Algebra.IsUniformGroup.Constructions
+public import Tengoku.Seed.Topology.Instances.Matrix
 
 /-!
 # Uniform space structure on matrices
@@ -17,8 +15,7 @@ public import Tengoku.Seed.Topology.Algebra.IsUniformGroup.Constructions
 
 public section
 
-
-open Uniformity
+open scoped Uniformity
 
 variable (m n 𝕜 : Type*) [UniformSpace 𝕜]
 
@@ -37,7 +34,7 @@ theorem uniformity :
   simp_rw [Pi.uniformity, Filter.comap_iInf, Filter.comap_comap]
   rfl
 
-theorem uniformContinuous {β : Type*} [UniformSpace β] {f : β → Matrix m n 𝕜} :
+theorem uniformContinuous {X : Type*} [UniformSpace X] {f : X → Matrix m n 𝕜} :
     UniformContinuous f ↔ ∀ i j, UniformContinuous fun x => f x i j := by
   simp only [UniformContinuous, Matrix.uniformity, Filter.tendsto_iInf, Filter.tendsto_comap_iff]
   apply Iff.intro <;> intro a <;> apply a

@@ -2,12 +2,10 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.RingHom.Flat
-public import Tengoku.Seed.RingTheory.Etale.Basic
 public import Tengoku.Seed.RingTheory.Smooth.Flat
 
 /-!
@@ -16,9 +14,9 @@ public import Tengoku.Seed.RingTheory.Smooth.Flat
 In this file we define weakly étale algebras. An `R`-algebra `S` is weakly étale if
 `S` is `R`-flat and the multiplication map `S ⊗[R] S → S` is flat.
 
-## TODOs
+## TODO
 
-- Show that a weakly étale algebra is formally unramified and in particular that
+* Show that a weakly étale algebra is formally unramified and in particular that
   a weakly étale algebra of finite presentation is étale (@chrisflav).
 -/
 
@@ -43,13 +41,15 @@ attribute [instance] WeaklyEtale.flat
 
 namespace WeaklyEtale
 
-set_option backward.isDefEq.respectTransparency.types false in
 attribute [local instance] ULift.algebra' in
 lemma ulift_iff : WeaklyEtale (ULift.{u₁} R) (ULift.{u₂} S) ↔ WeaklyEtale R S := by
   rw [weaklyEtale_iff, weaklyEtale_iff, Module.Flat.ulift_left_iff, Module.Flat.ulift_right_iff]
   congr!
   conv_rhs => rw [← RingHom.Flat.ulift_iff.{u₁, u₂}]
-  rw [TensorProduct.lmul'_ulift, AlgHom.toRingHom_eq_coe, AlgHom.comp_toRingHom]
+  rw [TensorProduct.lmul'_ulift, AlgHom.toRingHom_eq_coe]
+  /- `erw` is required because
+  `ULift.algebra'` causes instance diamonds in circumstances like this one. -/
+  erw [AlgHom.comp_toRingHom]
   exact RingHom.Flat.comp_iff_of_bijective_right (Equiv.bijective _)
 
 @[stacks 092N "(2)"]
@@ -83,16 +83,16 @@ lemma trans (R : Type u₁) (S : Type u₂) [CommRing R] [CommRing S] [Algebra R
     [WeaklyEtale R S] [WeaklyEtale S T] : WeaklyEtale R T := by
   rw [← ulift_iff.{max u₁ u₂ u₃, max u₁ u₂ u₃}] at *
   refine ⟨.trans _ (ULift.{max u₁ u₂ u₃} S) _, ?_⟩
-  · have heq : TensorProduct.lmul' (S := ULift.{max u₁ u₂ u₃} T) (ULift R) =
-        AlgHom.comp ((TensorProduct.lmul' (S := ULift.{max u₁ u₂ u₃} T)
-          (ULift.{max u₁ u₂ u₃} S)).restrictScalars (ULift.{max u₁ u₂ u₃} R))
-          (TensorProduct.mapOfCompatibleSMul ..) := by
-      ext <;> simp
-    rw [heq]
-    refine .comp ?_ ?_
-    · exact (flat_lmul' (ULift R) (ULift S)).mapOfCompatibleSMul
-        (ULift.{max u₁ u₂ u₃} T) (ULift.{max u₁ u₂ u₃} T)
-    · exact WeaklyEtale.flat_lmul' (ULift S) (ULift T)
+  have heq : TensorProduct.lmul' (S := ULift.{max u₁ u₂ u₃} T) (ULift R) =
+      AlgHom.comp ((TensorProduct.lmul' (S := ULift.{max u₁ u₂ u₃} T)
+        (ULift.{max u₁ u₂ u₃} S)).restrictScalars (ULift.{max u₁ u₂ u₃} R))
+        (TensorProduct.mapOfCompatibleSMul ..) := by
+    ext <;> simp
+  rw [heq]
+  refine .comp ?_ ?_
+  · exact (flat_lmul' (ULift R) (ULift S)).mapOfCompatibleSMul
+      (ULift.{max u₁ u₂ u₃} T) (ULift.{max u₁ u₂ u₃} T)
+  · exact WeaklyEtale.flat_lmul' (ULift S) (ULift T)
 
 end WeaklyEtale
 

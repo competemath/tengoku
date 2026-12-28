@@ -2,7 +2,7 @@
 Copyright (c) 2019 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Sébastien Gouëzel, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,21 +20,17 @@ the scalar restriction of a linear map.
 
 public section
 
-
 open Filter ContinuousLinearMap Set
-
-noncomputable section
 
 section RestrictScalars
 
 /-!
-### Restricting from `ℂ` to `ℝ`, or generally from `𝕜'` to `𝕜`
+## Restricting from `ℂ` to `ℝ`, or generally from `𝕜'` to `𝕜`
 
 If a function is differentiable over `ℂ`, then it is differentiable over `ℝ`. In this paragraph,
 we give variants of this statement, in the general situation where `ℂ` and `ℝ` are replaced
 respectively by `𝕜'` and `𝕜` where `𝕜'` is a normed algebra over `𝕜`.
 -/
-
 
 variable (𝕜 : Type*) [NontriviallyNormedField 𝕜]
 variable {𝕜' : Type*} [NontriviallyNormedField 𝕜'] [NormedAlgebra 𝕜 𝕜']
