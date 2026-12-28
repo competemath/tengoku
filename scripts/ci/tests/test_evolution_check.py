@@ -2519,8 +2519,11 @@ class TestEvolutionPromote(unittest.TestCase):
 
         with mock.patch.object(ir.subprocess, "run", side_effect=fake_run):
             ir._prefetch_blobs("HEAD", paths)
-        fetch_calls = [c for c in calls if c[0][:2] == ["git", "fetch"]]
+        fetch_calls = [c for c in calls if "fetch" in c[0]]
         self.assertEqual(len(fetch_calls), 1)
+        self.assertIn("--filter=blob:none", fetch_calls[0][0])
+        self.assertIn("--recurse-submodules=no", fetch_calls[0][0])
+        self.assertIn("fetch.negotiationAlgorithm=noop", fetch_calls[0][0])
         self.assertEqual(len((fetch_calls[0][1] or "").strip().splitlines()), len(paths))
         ls_calls = [c for c in calls if c[0][:3] == ["git", "ls-tree", "-r"]]
         self.assertEqual(ls_calls[0][0][4:6], ["--end-of-options", "a" * 40])
@@ -2529,7 +2532,7 @@ class TestEvolutionPromote(unittest.TestCase):
         calls.clear()
         with mock.patch.object(ir.subprocess, "run", side_effect=fake_run):
             ir._prefetch_blobs("--upload-pack=evil", paths)
-        self.assertFalse(any(c[0][:2] in (["git", "cat-file"], ["git", "ls-tree"], ["git", "fetch"]) for c in calls))
+        self.assertFalse(any(c[0][:2] in (["git", "cat-file"], ["git", "ls-tree"]) or "fetch" in c[0] for c in calls))
         with mock.patch.object(
             ir.subprocess,
             "run",

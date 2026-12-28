@@ -155,7 +155,19 @@ def _prefetch_blobs(rev: str, paths: list[str]) -> None:
         chunk = oids[i : i + PREFETCH_CHUNK]
         try:
             res = subprocess.run(
-                ["git", "fetch", "-q", "--no-tags", "--no-write-fetch-head", "--stdin", "origin"],
+                [
+                    "git",
+                    "-c",
+                    "fetch.negotiationAlgorithm=noop",
+                    "fetch",
+                    "-q",
+                    "--no-tags",
+                    "--no-write-fetch-head",
+                    "--recurse-submodules=no",
+                    "--filter=blob:none",
+                    "--stdin",
+                    "origin",
+                ],
                 cwd=ROOT,
                 input="\n".join(chunk) + "\n",
                 text=True,
