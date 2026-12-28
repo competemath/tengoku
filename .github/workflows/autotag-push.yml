@@ -33,8 +33,8 @@ jobs:
       - name: Main's scripts
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          for f in scripts/isnad.py scripts/isnad_tag.py scripts/ci/_git.py scripts/ci/allowlist.py scripts/ci/autotag.py scripts/ci/autotag_push.py scripts/ci/born_tagged.py \
-                   scripts/ci/bundle_tar.py scripts/ci/lean_lex.py scripts/ci/studied_check.py scripts/ci/tag_check.py; do
+          for f in scripts/isnad.py scripts/isnad_tag.py scripts/ci/_git.py scripts/ci/_memgate.py scripts/ci/allowlist.py scripts/ci/autotag.py scripts/ci/autotag_push.py scripts/ci/born_tagged.py \
+                   scripts/ci/bundle_tar.py scripts/ci/evolution_check.py scripts/ci/lean_lex.py scripts/ci/studied_check.py scripts/ci/tag_check.py; do
             mkdir -p "$(dirname "$f")"
             # a read that fails (GitHub's server errors are the case that happened) is tried again: 4 tries in all, 2 s then 4 s then 8 s apart; the fourth failure fails the step
             for try in 1 2 3 4; do

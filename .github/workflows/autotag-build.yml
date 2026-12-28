@@ -24,6 +24,7 @@ defaults:
 
 env:
   TENGOKU_REPO: ${{ github.repository }}  # scripts/cache.sh: where the caches are read from (a sandbox reads its own; the default is the production repository's)
+  TENGOKU_BRANCH_REF: ${{ format('refs/heads/{0}', github.event.pull_request.base.ref) }}  # branch-isolated cache channel (main vs evolution)
   BASE: ${{ github.event.pull_request.base.sha }}
   HEAD: ${{ github.event.pull_request.head.sha }}
   PR_REF: ${{ format('refs/pull/{0}/head', github.event.pull_request.number) }}

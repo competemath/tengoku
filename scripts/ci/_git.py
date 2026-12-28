@@ -175,9 +175,7 @@ def file_diff(base: str, head: str, path: str) -> str:
     return found if found is not None else run("diff", "-U0", *_range(base, head), "--", path)
 
 
-def added_lines(base: str, head: str, path: str) -> list[tuple[int, str]]:
-    """(new line number, text) for lines added in the diff of one file."""
-    diff = file_diff(base, head, path)
+def _parse_added(diff: str) -> list[tuple[int, str]]:
     out, new_no, in_hunk = [], 0, False
     for line in diff.splitlines():
         if line.startswith("@@"):
@@ -194,8 +192,7 @@ def added_lines(base: str, head: str, path: str) -> list[tuple[int, str]]:
     return out
 
 
-def removed_lines(base: str, head: str, path: str) -> list[tuple[int, str]]:
-    diff = file_diff(base, head, path)
+def _parse_removed(diff: str) -> list[tuple[int, str]]:
     out, old_no, in_hunk = [], 0, False
     for line in diff.splitlines():
         if line.startswith("@@"):
@@ -209,6 +206,177 @@ def removed_lines(base: str, head: str, path: str) -> list[tuple[int, str]]:
             continue  # an added line: the old file's line number does not advance
         elif not line.startswith(("diff", "index", "\\")):
             old_no += 1
+    return out
+
+
+def file_diff_single(base: str, head: str, path: str) -> str:
+    """Single-path `git diff -U0 --no-renames <range> -- <path>`, bypassing the whole-repo diff cache.
+
+    Use this on huge PRs (e.g. 49k-file evolution bumps) when only a handful of paths need line diffs, so a
+    blobless partial clone does not fetch tens of thousands of unrelated blobs.
+    """
+    return run("-c", "core.quotePath=false", "diff", "-U0", "--no-renames", *_range(base, head), "--", path)
+
+
+def added_lines(base: str, head: str, path: str) -> list[tuple[int, str]]:
+    """(new line number, text) for lines added in the diff of one file."""
+    return _parse_added(file_diff(base, head, path))
+
+
+def added_lines_for(base: str, head: str, path: str) -> list[tuple[int, str]]:
+    """Like `added_lines`, but diffs only `path` (never materializes a whole-repo diff)."""
+    return _parse_added(file_diff_single(base, head, path))
+
+
+def removed_lines(base: str, head: str, path: str) -> list[tuple[int, str]]:
+    return _parse_removed(file_diff(base, head, path))
+
+
+def removed_lines_for(base: str, head: str, path: str) -> list[tuple[int, str]]:
+    """Like `removed_lines`, but diffs only `path` (never materializes a whole-repo diff)."""
+    return _parse_removed(file_diff_single(base, head, path))
+
+
+PREFETCH_THRESHOLD = 100
+PREFETCH_CHUNK = 2000
+SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+REV_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z._/~^@-]*$")
+
+
+def resolve_tree_sha(rev: str, *, _run=subprocess.run) -> str | None:
+    """Resolve `rev` to a canonical 40-hex tree OID via stdin so caller-supplied revs never enter subprocess argv."""
+    if not REV_RE.fullmatch(rev):
+        return None
+    res = _run(
+        ["git", "cat-file", "--batch-check=%(objecttype) %(objectname)"],
+        cwd=ROOT,
+        input=f"{rev}^{{tree}}\n",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if res.returncode != 0:
+        return None
+    parts = res.stdout.strip().split()
+    if len(parts) != 2 or parts[0] != "tree" or not SHA_RE.fullmatch(parts[1]):
+        return None
+    return f"{int(parts[1], 16):040x}"
+
+
+def prefetch_blobs(
+    rev: str,
+    paths: list[str],
+    *,
+    roots: tuple[str, ...] = (),
+    label: str = "_git",
+    _run=subprocess.run,
+) -> None:
+    """In a blobless partial clone (`--filter=blob:none`), batch-fetch needed blob OIDs in chunks before
+    `git cat-file --batch` so reading 10k-50k files takes seconds instead of sequential HTTPS round-trips."""
+    if len(paths) <= PREFETCH_THRESHOLD or rev == "--staged":
+        return
+    prom = _run(
+        ["git", "config", "--get", "remote.origin.promisor"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if prom.returncode != 0 or prom.stdout.strip().lower() != "true":
+        return
+    tree_sha = resolve_tree_sha(rev, _run=_run)
+    if tree_sha is None:
+        return
+    want = set(paths)
+    ls_cmd = ["git", "ls-tree", "-r", "-z", "--end-of-options", tree_sha]
+    if roots:
+        ls_cmd.extend(["--", *roots])
+    ls_res = _run(
+        ls_cmd,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if ls_res.returncode != 0:
+        return
+    oids: list[str] = []
+    seen: set[str] = set()
+    for entry in ls_res.stdout.split("\0"):
+        if "\t" not in entry:
+            continue
+        meta, path = entry.split("\t", 1)
+        if path not in want:
+            continue
+        parts = meta.split()
+        if len(parts) == 3 and parts[1] == "blob" and SHA_RE.fullmatch(parts[2]) and parts[2] not in seen:
+            seen.add(parts[2])
+            oids.append(parts[2])
+    for idx, i in enumerate(range(0, len(oids), PREFETCH_CHUNK), 1):
+        chunk = oids[i : i + PREFETCH_CHUNK]
+        try:
+            res = _run(
+                [
+                    "git",
+                    "-c",
+                    "fetch.negotiationAlgorithm=noop",
+                    "fetch",
+                    "-q",
+                    "--no-tags",
+                    "--no-write-fetch-head",
+                    "--recurse-submodules=no",
+                    "--filter=blob:none",
+                    "--stdin",
+                    "origin",
+                ],
+                cwd=ROOT,
+                input="\n".join(chunk) + "\n",
+                text=True,
+                capture_output=True,
+                timeout=180,
+                check=False,
+            )
+            if res.returncode != 0:
+                print(
+                    f"::warning::{label} prefetch chunk {idx} ({len(chunk)} blobs) exited {res.returncode}: {res.stderr.strip()[:200]}",
+                    file=sys.stderr,
+                )
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            print(f"::warning::{label} prefetch chunk {idx} ({len(chunk)} blobs) failed: {exc}", file=sys.stderr)
+            continue
+
+
+def read_blobs_bytes(
+    rev: str,
+    paths: list[str],
+    *,
+    roots: tuple[str, ...] = (),
+    label: str = "_git",
+    prefetch: bool = True,
+    _run=subprocess.run,
+) -> dict[str, bytes]:
+    """Read raw bytes of `paths` at `rev` in one `git cat-file --batch` (prefetched in chunks on partial clones)."""
+    unique = list(dict.fromkeys(paths))
+    if not unique:
+        return {}
+    if prefetch:
+        prefetch_blobs(rev, unique, roots=roots, label=label, _run=_run)
+    out: dict[str, bytes] = {}
+    prefix = "" if rev == "--staged" else rev
+    with subprocess.Popen(["git", "cat-file", "--batch"], cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+        assert proc.stdin and proc.stdout
+        for p in unique:
+            proc.stdin.write(f"{prefix}:{p}\n".encode())
+            proc.stdin.flush()
+            head = proc.stdout.readline().split()
+            if len(head) != 3:  # `<rev>:<path> missing`
+                continue
+            data = proc.stdout.read(int(head[2]))
+            proc.stdout.read(1)  # trailing newline after blob content
+            out[p] = data
+        proc.stdin.close()
+        proc.stdout.close()
+        proc.wait()
     return out
 
 
