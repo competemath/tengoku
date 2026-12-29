@@ -64,7 +64,9 @@ private lemma iSup_inv_eq_inv_iInf {k : ℕ} [Nonempty (Fin k)] (f : Fin k → �
   · rw [heq]; exact le_ciSup bddA i₀
 
 /-- For an invertible real square matrix M, the L2 operator norm satisfies
-  ‖(toEuclideanCLM M)⁻¹‖ = 1 / √(⨅ i, (MᴴM).eigenvalues i)-/
+  ‖(toEuclideanCLM M)⁻¹‖ = 1 / √(⨅ i, (MᴴM).eigenvalues i)
+@isnad1 id=eq.0h2v.s12.23e22e25c0e8 from=translated src=- shape=79a11bb1 vocab=bca4a0ab
+-/
 lemma _root_.Tengoku.QrcpBoundedCoherence.norm_inv_eq_inv_sqrt_min_eigenvalue {k : ℕ} [DecidableEq (Fin k)] [Nonempty (Fin k)]
     (M : Matrix (Fin k) (Fin k) ℝ) [Invertible M] :
     ‖(Matrix.toEuclideanCLM.toFun M⁻¹)‖ =

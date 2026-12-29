@@ -26,10 +26,16 @@ variable (p : GlobalParams)
 -- Basic helpers
 -- -----------------------------------------------------------------------
 
+/--
+@isnad1 id=le.0h1v.s3.74a8d135755e from=translated src=- shape=a311c14d vocab=61117cf0
+-/
 lemma epsilon_le_one : p.epsilon ≤ 1 := by
   unfold epsilon; rw [Real.exp_le_one_iff]
   exact div_nonpos_of_nonpos_of_nonneg (by linarith [p.heta_pos]) (by positivity)
 
+/--
+@isnad1 id=lt.0h1v.s3.1d791e181804 from=translated src=- shape=a311c14d vocab=b2f2743c
+-/
 lemma epsilon_pos' : p.epsilon > 0 := Real.exp_pos _
 
 end Tengoku.QrcpBoundedCoherence.GlobalParams

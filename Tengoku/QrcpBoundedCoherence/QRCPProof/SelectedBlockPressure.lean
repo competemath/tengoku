@@ -183,7 +183,9 @@ omit [Fintype (Fin 1)] in
 
     For real matrices, `‖A^T‖ = ‖A‖`. This is because the conjugate transpose
     preserves the spectral norm, and for real matrices the conjugate transpose
-    equals the transpose.-/
+    equals the transpose.
+@isnad1 id=eq.0h2v.s5.db504c5200aa from=translated src=- shape=22edf4a6 vocab=12085be4
+-/
 theorem norm_transpose_eq_norm
     {n : Type} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℝ) :
@@ -195,7 +197,9 @@ omit [Fintype (Fin 1)] [DecidableEq (Fin (m + 1))] in
 /-- The inverse-norm of `M(Q) = R_+^T` equals the inverse-norm of `R_+`.
 
     Since `M(Q) = R_+^T`, we have `M(Q)^{-1} = (R_+^{-1})^T`.
-    Transpose preserves the operator norm, so `‖M(Q)^{-1}‖ = ‖R_+^{-1}‖`.-/
+    Transpose preserves the operator norm, so `‖M(Q)^{-1}‖ = ‖R_+^{-1}‖`.
+@isnad1 id=eq.0h5v.s8.7e5e576831e4 from=translated src=- shape=ce3a4841 vocab=3f36f5cd
+-/
 theorem selectedMatrix_inv_norm_eq
     (R_beta : Matrix (Fin m) (Fin m) ℝ)
     (z : Fin m → ℝ)

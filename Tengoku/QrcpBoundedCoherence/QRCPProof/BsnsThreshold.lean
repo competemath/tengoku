@@ -21,7 +21,9 @@ namespace Tengoku.QrcpBoundedCoherence end Tengoku.QrcpBoundedCoherence open Ten
 open Matrix
 
 /-- For any `c > 0` and `P ≥ 0`, `exp(c * √n) / n^P → ∞` along ℕ.
-    Follows from `Real.tendsto_exp_mul_div_rpow_atTop` via composition with √·.-/
+    Follows from `Real.tendsto_exp_mul_div_rpow_atTop` via composition with √·.
+@isnad1 id=tendsto.1h2v.s5.f3ede5ba1454 from=translated src=- shape=d31d8611 vocab=2388477b
+-/
 lemma _root_.Tengoku.QrcpBoundedCoherence.tendsto_exp_sqrt_div_rpow_nat (c : ℝ) (hc : c > 0) (P : ℝ) :
     Filter.Tendsto (fun n : ℕ => Real.exp (c * Real.sqrt n) / (n : ℝ) ^ P)
       Filter.atTop Filter.atTop := by

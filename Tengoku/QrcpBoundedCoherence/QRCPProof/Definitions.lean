@@ -178,7 +178,9 @@ Mathematical proof sketch:
     ‖M⁻¹‖ = 1 / σ_min(M)
   gives ‖M⁻¹‖² = 1 / λ_min(G), hence ‖M⁻¹‖ = 1 / √(λ_min(G)).
 
-  Proved via `norm_inv_eq_inv_sqrt_min_eigenvalue` from GammaAux.lean.-/
+  Proved via `norm_inv_eq_inv_sqrt_min_eigenvalue` from GammaAux.lean.
+@isnad1 id=eq.0h5v.s7.00baa646e000 from=translated src=- shape=24214508 vocab=b86618cb
+-/
 theorem _root_.Tengoku.QrcpBoundedCoherence.gamma_eq_inv_sqrt_min_eigenvalue
     (Q : Matrix (Fin n) (Fin k) ℝ) (pivots : Fin k → Fin n)
     [DecidableEq (Fin k)] [Nonempty (Fin k)] (hNonsingular : Invertible (selectedMatrix Q pivots)) :

@@ -32,6 +32,9 @@ The transpose Q = A^T ∈ ℝ^{n×k} has orthonormal columns (proven in Lemma 2)
 -- Helper lemmas
 -- ---------------------------------------------------------------------------
 namespace Tengoku.QrcpBoundedCoherence end Tengoku.QrcpBoundedCoherence open Tengoku.QrcpBoundedCoherence
+/--
+@isnad1 id=lt.1h1v.s4.79e80dc3617f from=translated src=- shape=a4e70fc9 vocab=1ae6d130
+-/
 lemma Nat.sub_one_lt_of_pos {n : ℕ} (hn : n > 0) : n - 1 < n := by
   cases n with
   | zero => linarith
