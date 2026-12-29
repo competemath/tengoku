@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "4ec3566397dc764c7e25469321cfb61f4c21a5cabf44a4162349a8f681c9d892",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "degiorgi",
+ "lint_mode": "proposed",
+ "modules": 22,
+ "part": 1,
+ "theorems": 11
+}
