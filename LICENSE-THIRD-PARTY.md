@@ -107,6 +107,8 @@ Only permissively licensed libraries are registered. Copyleft material (GPL, AGP
 cannot be compiled into one Apache-2.0 tree with everything else, so a source under such a licence is
 not accepted.
 
+| MIT | [rndmx/Integ-rare](https://github.com/rndmx/Integ-rare) | `integ-rare` | Copyright (c) 2026 Arnaud Mayeux | registered (pending intake) |
+
 ## 3. Changes made to upstream material
 
 As Apache-2.0 section 4(b) asks, the changes this repository makes to what it redistributes:
