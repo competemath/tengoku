@@ -35,6 +35,9 @@ section Odd_Even_Trick
 
 open Function
 
+/--
+@isnad1 id=iff.0h3v.s5.f17bfa2fbf10 from=translated src=- shape=34170747 vocab=ba1fc377
+-/
 theorem _root_.Tengoku.SpherePackingOrig.hasFourierSeries_iff_has2PiFourierSeries :
     Has2PiFourierSeries f c ↔ HasFourierSeries f (extend (fun n ↦ 2 * n) c 0) := by
   simp only [HasFourierSeries, Subtype.forall, Has2PiFourierSeries]

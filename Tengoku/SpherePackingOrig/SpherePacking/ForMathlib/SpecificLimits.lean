@@ -19,6 +19,9 @@ Auxiliary lemmas computing specific limits used elsewhere in the project.
 namespace Tengoku.SpherePackingOrig end Tengoku.SpherePackingOrig open Tengoku.SpherePackingOrig 
 open Filter
 
+/--
+@isnad1 id=summable.2h3v.s6.20703ccb11cf from=translated src=- shape=cf958449 vocab=d16efc3d
+-/
 theorem _root_.Tengoku.SpherePackingOrig.summable_real_norm_mul_geometric_of_norm_lt_one {k : ℕ} {r : ℂ}
     (hr : ‖r‖ < 1) {u : ℕ → ℂ} (hu : u =O[atTop] (fun n ↦ (↑(n ^ k) : ℝ))) :
     Summable fun n : ℕ ↦ ‖u n * r ^ n‖ := by

@@ -16,6 +16,9 @@ variable {E ι K : Type*} [NormedField K] [LinearOrder K] [IsStrictOrderedRing K
   [NormedAddCommGroup E] [NormedSpace K E]
   (b : Basis ι K E) [FloorRing K] [Fintype ι] (m : E)
 
+/--
+@isnad1 id=mem.0h5v.s8.6bc00ab9acb5 from=translated src=- shape=71e1d9c9 vocab=93e576da
+-/
 theorem ZSpan.ceil_sub_mem_fundamentalDomain (v) : ceil b v - v ∈ fundamentalDomain b := by
   rw [mem_fundamentalDomain]
   intro i
@@ -33,6 +36,9 @@ theorem ZSpan.ceil_sub_mem_fundamentalDomain (v) : ceil b v - v ∈ fundamentalD
       rw [this, sub_self]
       exact zero_lt_one
 
+/--
+@isnad1 id=iff.0h5v.s9.7fa1f77b36b6 from=translated src=- shape=c8932026 vocab=b5903042
+-/
 theorem ZSpan.floor_eq_zero (v : E) : v ∈ fundamentalDomain b ↔ floor b v = 0 := by
   simp_rw [mem_fundamentalDomain, ← Int.floor_eq_zero_iff]
   constructor <;> intro h

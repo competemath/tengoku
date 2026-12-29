@@ -23,7 +23,9 @@ open ModularForm MatrixGroups UpperHalfPlane
 -/
 
 /-- Slash action under -I₂ as a SL(2, ℤ) matrix. See `ModularForm.slash_neg_one` for the GL(n, ℝ)⁺
-version.-/
+version.
+@isnad1 id=eq.1h2v.s8.f07f95b9c077 from=translated src=- shape=f65fe986 vocab=754c0584
+-/
 theorem ModularForm.slash_neg_one' {k : ℤ} (f : ℍ → ℂ) (hk : Even k) :
     f ∣[k] (-1 : SL(2, ℤ)) = f ∣[k] (1 : SL(2, ℤ)) := by
   simp [SL_slash_def, denom, hk.neg_one_zpow]
