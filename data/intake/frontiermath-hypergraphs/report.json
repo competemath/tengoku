@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "68c293fa558200335cd47e186d0fefdcdf76b5af7eed93373cbb351a3355ce97",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "frontiermath-hypergraphs",
+ "lint_mode": "proposed",
+ "modules": 3,
+ "part": 1,
+ "theorems": 3
+}
