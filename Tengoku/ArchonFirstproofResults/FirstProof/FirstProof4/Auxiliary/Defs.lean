@@ -81,11 +81,15 @@ def eTransform (n : ℕ) (a : ℕ → ℝ) : ℝ[X] :=
 def polyTrunc (d : ℕ) (p : ℝ[X]) : ℝ[X] :=
   (Finset.range (d + 1)).sum fun k ↦ Polynomial.C (p.coeff k) * Polynomial.X ^ k
 
-/-- n! is nonzero as a real number.-/
+/-- n! is nonzero as a real number.
+@isnad1 id=ne.0h1v.s3.a724cf520763 from=translated src=- shape=562e4a6d vocab=dda9b03a
+-/
 lemma factorial_ne_zero_real (n : ℕ) : (n.factorial : ℝ) ≠ 0 := by
   exact_mod_cast (Nat.factorial_pos n).ne'
 
-/-- n.descFactorial k expressed as n!/(n-k)! over ℝ.-/
+/-- n.descFactorial k expressed as n!/(n-k)! over ℝ.
+@isnad1 id=eq.1h2v.s5.ee35cb9c8b85 from=translated src=- shape=c681e453 vocab=c329dc53
+-/
 lemma descFactorial_eq_div (n k : ℕ) (hk : k ≤ n) :
     (n.descFactorial k : ℝ) = (n.factorial : ℝ) / ((n - k).factorial : ℝ) := by
   rw [eq_div_iff (factorial_ne_zero_real _), mul_comm]
@@ -93,12 +97,16 @@ lemma descFactorial_eq_div (n k : ℕ) (hk : k ≤ n) :
 
 /-! ### Translation invariance: helper lemmas -/
 
-/-- n.descFactorial k is nonzero over ℝ when k ≤ n.-/
+/-- n.descFactorial k is nonzero over ℝ when k ≤ n.
+@isnad1 id=ne.1h2v.s4.5cde90fdb296 from=translated src=- shape=8425c428 vocab=83fff622
+-/
 lemma descFactorial_ne_zero_real (n k : ℕ) (hk : k ≤ n) :
     (n.descFactorial k : ℝ) ≠ 0 :=
   Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp (Nat.descFactorial_pos.mpr hk))
 
-/-- Splitting identity: n^{(k)} = n^{(k-s)} · (n-k+s)^{(s)} for s ≤ k ≤ n.-/
+/-- Splitting identity: n^{(k)} = n^{(k-s)} · (n-k+s)^{(s)} for s ≤ k ≤ n.
+@isnad1 id=eq.2h3v.s5.537b8560177a from=translated src=- shape=2c735b17 vocab=74e5be90
+-/
 lemma descFactorial_split (n k s : ℕ) (hk : k ≤ n) (hs : s ≤ k) :
     n.descFactorial k = n.descFactorial (k - s) * (n - k + s).descFactorial s := by
   have h_nk_pos : 0 < (n - k).factorial := Nat.factorial_pos _
@@ -123,7 +131,9 @@ lemma descFactorial_split (n k s : ℕ) (hk : k ≤ n) (hs : s ≤ k) :
   exact (mul_left_cancel_iff_of_pos h_nk_pos).mp (by linarith)
 
 /-- Key combinatorial identity: C(n-k+s, s) / n^{(k)} = 1/(s! · n^{(k-s)}).
-    This underlies the E-transform translation formula.-/
+    This underlies the E-transform translation formula.
+@isnad1 id=eq.2h3v.s6.57b35faa948e from=translated src=- shape=2c7bced2 vocab=3d82f94d
+-/
 lemma choose_div_descFactorial (n k s : ℕ) (hk : k ≤ n) (hs : s ≤ k) :
     ((n - k + s).choose s : ℝ) / (n.descFactorial k : ℝ) =
     1 / ((s.factorial : ℝ) * (n.descFactorial (k - s) : ℝ)) := by
@@ -145,7 +155,9 @@ def truncExp (n : ℕ) (a : ℝ) : ℝ[X] :=
   (Finset.range (n + 1)).sum fun k ↦
     Polynomial.C ((-a) ^ k / (k.factorial : ℝ)) * Polynomial.X ^ k
 
-/-- coeffsToPoly produces a polynomial of degree ≤ n.-/
+/-- coeffsToPoly produces a polynomial of degree ≤ n.
+@isnad1 id=le.0h2v.s4.708a7100d763 from=translated src=- shape=9bea7da9 vocab=3e774973
+-/
 lemma natDegree_coeffsToPoly_le (a : ℕ → ℝ) (n : ℕ) :
     (coeffsToPoly a n).natDegree ≤ n := by
   apply le_trans (Polynomial.natDegree_sum_le _ _)
@@ -154,13 +166,17 @@ lemma natDegree_coeffsToPoly_le (a : ℕ → ℝ) (n : ℕ) :
   exact le_trans (Polynomial.natDegree_C_mul_X_pow_le _ _)
     (by omega)
 
-/-- polyBoxPlus produces a polynomial of degree ≤ n.-/
+/-- polyBoxPlus produces a polynomial of degree ≤ n.
+@isnad1 id=le.0h3v.s4.5fe6a5cd17a9 from=translated src=- shape=e5162b1e vocab=12ebc5e7
+-/
 lemma natDegree_polyBoxPlus_le (n : ℕ) (p q : ℝ[X]) :
     (polyBoxPlus n p q).natDegree ≤ n := by
   unfold polyBoxPlus; exact natDegree_coeffsToPoly_le _ _
 
 /-- The box-plus coefficient formula is symmetric: swapping the two input sequences
-    yields the same result. This follows by reindexing `i ↦ k - i` in the defining sum.-/
+    yields the same result. This follows by reindexing `i ↦ k - i` in the defining sum.
+@isnad1 id=eq.0h4v.s4.c22be1e85515 from=translated src=- shape=5b6db3d7 vocab=ba12b065
+-/
 lemma boxPlusCoeff_comm (n : ℕ) (a b : ℕ → ℝ) (k : ℕ) :
     boxPlusCoeff n a b k = boxPlusCoeff n b a k := by
   simp only [boxPlusCoeff]
@@ -176,17 +192,23 @@ lemma boxPlusCoeff_comm (n : ℕ) (a b : ℕ → ℝ) (k : ℕ) :
   rw [show k - (k - i) = i from by omega]
   ring
 
-/-- boxPlusConv is symmetric: `boxPlusConv n a b = boxPlusConv n b a`.-/
+/-- boxPlusConv is symmetric: `boxPlusConv n a b = boxPlusConv n b a`.
+@isnad1 id=eq.0h3v.s4.c23805ddec74 from=translated src=- shape=af8d17b6 vocab=c41286bc
+-/
 lemma boxPlusConv_comm (n : ℕ) (a b : ℕ → ℝ) :
     boxPlusConv n a b = boxPlusConv n b a := by
   ext k; simp only [boxPlusConv]; split_ifs <;> [exact boxPlusCoeff_comm n a b k; rfl]
 
-/-- polyBoxPlus is commutative: `polyBoxPlus n p q = polyBoxPlus n q p`.-/
+/-- polyBoxPlus is commutative: `polyBoxPlus n p q = polyBoxPlus n q p`.
+@isnad1 id=eq.0h3v.s4.300b6264605c from=translated src=- shape=2fa2fc77 vocab=b90e7009
+-/
 lemma polyBoxPlus_comm (n : ℕ) (p q : ℝ[X]) :
     polyBoxPlus n p q = polyBoxPlus n q p := by
   simp only [polyBoxPlus, boxPlusConv_comm n (polyToCoeffs p n) (polyToCoeffs q n)]
 
-/-- natDegree of p.comp(X - C a) ≤ natDegree of p.-/
+/-- natDegree of p.comp(X - C a) ≤ natDegree of p.
+@isnad1 id=le.0h2v.s6.672afbcc0c8a from=translated src=- shape=5ac9f295 vocab=1188d7bd
+-/
 lemma natDegree_comp_X_sub_C_le (p : ℝ[X]) (a : ℝ) :
     (p.comp (Polynomial.X - Polynomial.C a)).natDegree ≤ p.natDegree := by
   exact le_trans (Polynomial.natDegree_comp_le) (by simp)
