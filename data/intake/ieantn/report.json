@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "bbc200ef47150840c4eb0d3afc02b6aa3af30710aafde650f63bf3c61491eb45",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "ieantn",
+ "lint_mode": "proposed",
+ "modules": 18,
+ "part": 1,
+ "theorems": 6
+}
