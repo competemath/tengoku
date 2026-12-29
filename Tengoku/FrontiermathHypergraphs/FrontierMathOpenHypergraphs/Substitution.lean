@@ -168,16 +168,25 @@ noncomputable def allNewVertices {t : ℕ}
     (F : Multiset (SupportPattern t)) : Finset (SubstVertex t F) :=
   (Finset.univ : Finset (Fin F.card)).image SubstVertex.new
 
+/--
+@isnad1 id=iff.0h4v.s5.ddf94550e422 from=translated src=- shape=c09d4fe0 vocab=a5ab51ae
+-/
 @[simp] lemma mem_supportVerticesOnBlock_iff {t : ℕ}
     {F : Multiset (SupportPattern t)} {i : Fin t} {s : SupportOcc F} :
     SubstVertex.new s ∈ supportVerticesOnBlock F i ↔ i ∈ supportSetAt F s := by
   simp [supportVerticesOnBlock]
 
+/--
+@isnad1 id=iff.0h5v.s6.be5b16a6a9c9 from=translated src=- shape=3b4301ea vocab=2242d5d2
+-/
 @[simp] lemma new_mem_liftBlockEdge_iff {t : ℕ}
     {F : Multiset (SupportPattern t)} {s : SupportOcc F} {i : Fin t} {e : Finset ℕ} :
     SubstVertex.new s ∈ liftBlockEdge F i e ↔ i ∈ supportSetAt F s := by
   simp [liftBlockEdge]
 
+/--
+@isnad1 id=iff.0h5v.s5.77dc84839aae from=translated src=- shape=d9af27c2 vocab=4624bd01
+-/
 @[simp] lemma mem_T_of_iff {t : ℕ}
     {F : Multiset (SupportPattern t)}
     {blocks : BlockFamily t}
@@ -185,6 +194,9 @@ noncomputable def allNewVertices {t : ℕ}
     i ∈ T_of F blocks P ↔ selectedBlockCount F blocks P i ≤ 1 := by
   simp [T_of]
 
+/--
+@isnad1 id=iff.0h5v.s5.98d70d01a500 from=translated src=- shape=d9af27c2 vocab=7a19f1be
+-/
 @[simp] lemma mem_I_of_iff {t : ℕ}
     {F : Multiset (SupportPattern t)}
     {blocks : BlockFamily t}
@@ -192,6 +204,9 @@ noncomputable def allNewVertices {t : ℕ}
     i ∈ I_of F blocks P ↔ selectedBlockCount F blocks P i = 1 := by
   simp [I_of]
 
+/--
+@isnad1 id=eq.0h5v.s6.091d9a8c72b0 from=translated src=- shape=b8f3fac3 vocab=53b1bf6a
+-/
 lemma card_inter_I_of_eq_sum_indicator {t : ℕ}
     (F : Multiset (SupportPattern t))
     (blocks : BlockFamily t)
@@ -205,6 +220,9 @@ lemma card_inter_I_of_eq_sum_indicator {t : ℕ}
       simp [I_of]]
   rw [Finset.card_eq_sum_ones, Finset.sum_filter]
 
+/--
+@isnad1 id=eq.1h5v.s6.5c804891ce7c from=translated src=- shape=4ca72c28 vocab=175ecf92
+-/
 lemma sum_selected_eq_card_inter_I_of {t : ℕ}
     (F : Multiset (SupportPattern t))
     (blocks : BlockFamily t)
@@ -219,6 +237,9 @@ lemma sum_selected_eq_card_inter_I_of {t : ℕ}
     exact (mem_T_of_iff.mp (hST hi))
   lia
 
+/--
+@isnad1 id=iff.0h5v.s6.5e597ea0cbf2 from=translated src=- shape=ca1c0f03 vocab=175ecf92
+-/
 lemma sum_selected_eq_one_iff {t : ℕ}
     (F : Multiset (SupportPattern t))
     (blocks : BlockFamily t)
