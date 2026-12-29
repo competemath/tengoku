@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "aad11aa8cdebb2c0634a364e8472fae585e448f8e8d06efa4bd9ab678746d995",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "archon-firstproof-results",
+ "lint_mode": "proposed",
+ "modules": 25,
+ "part": 1,
+ "theorems": 149
+}
