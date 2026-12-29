@@ -81,17 +81,23 @@ def eTransform (n : ℕ) (a : ℕ → ℝ) : ℝ[X] :=
 def polyTrunc (d : ℕ) (p : ℝ[X]) : ℝ[X] :=
   (Finset.range (d + 1)).sum fun k ↦ Polynomial.C (p.coeff k) * Polynomial.X ^ k
 
-/-- n! is nonzero as a real number.-/
+/-- n! is nonzero as a real number.
+@isnad1 id=ne.0h1v.s3.a724cf520763 from=translated src=- shape=562e4a6d vocab=dda9b03a
+-/
 lemma factorial_ne_zero_real (n : ℕ) : (n.factorial : ℝ) ≠ 0 := by
   exact_mod_cast (Nat.factorial_pos n).ne'
 
-/-- n.descFactorial k expressed as n!/(n-k)! over ℝ.-/
+/-- n.descFactorial k expressed as n!/(n-k)! over ℝ.
+@isnad1 id=eq.1h2v.s5.ee35cb9c8b85 from=translated src=- shape=c681e453 vocab=c329dc53
+-/
 lemma descFactorial_eq_div (n k : ℕ) (hk : k ≤ n) :
     (n.descFactorial k : ℝ) = (n.factorial : ℝ) / ((n - k).factorial : ℝ) := by
   rw [eq_div_iff (factorial_ne_zero_real _), mul_comm]
   exact_mod_cast Nat.factorial_mul_descFactorial hk
 
-/-- Coefficient extraction for eTransform.-/
+/-- Coefficient extraction for eTransform.
+@isnad1 id=eq.0h3v.s6.ba9424b53c35 from=translated src=- shape=9be84be7 vocab=cb6ab97b
+-/
 lemma coeff_eTransform (n : ℕ) (a : ℕ → ℝ) (k : ℕ) :
     (eTransform n a).coeff k =
     if k ≤ n then a k / (n.descFactorial k : ℝ) else 0 := by
@@ -110,7 +116,9 @@ lemma coeff_eTransform (n : ℕ) (a : ℕ → ℝ) (k : ℕ) :
     rw [Finset.mem_range] at hx
     exact ite_eq_right (fun heq ↦ by omega)
 
-/-- Coefficient extraction for polyTrunc.-/
+/-- Coefficient extraction for polyTrunc.
+@isnad1 id=eq.0h3v.s6.b17921510503 from=translated src=- shape=549a63df vocab=83918a94
+-/
 lemma coeff_polyTrunc (d : ℕ) (p : ℝ[X]) (k : ℕ) :
     (polyTrunc d p).coeff k = if k ≤ d then p.coeff k else 0 := by
   simp only [polyTrunc, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
@@ -129,7 +137,9 @@ lemma coeff_polyTrunc (d : ℕ) (p : ℝ[X]) (k : ℕ) :
     exact ite_eq_right (fun heq ↦ by omega)
 
 /-- Key property: E_n(p ⊞_n q) = (E_n(p) · E_n(q)) truncated to degree ≤ n.
-    This is equation (2.2) from the informal proof.-/
+    This is equation (2.2) from the informal proof.
+@isnad1 id=eq.0h3v.s5.c660e9cd458e from=translated src=- shape=bd4a916f vocab=effc8e76
+-/
 lemma eTransform_boxPlus (n : ℕ) (a b : ℕ → ℝ) :
     eTransform n (boxPlusConv n a b) =
     polyTrunc n (eTransform n a * eTransform n b) := by
@@ -155,12 +165,16 @@ lemma eTransform_boxPlus (n : ℕ) (a b : ℕ → ℝ) :
 
 /-! ### Translation invariance: helper lemmas -/
 
-/-- n.descFactorial k is nonzero over ℝ when k ≤ n.-/
+/-- n.descFactorial k is nonzero over ℝ when k ≤ n.
+@isnad1 id=ne.1h2v.s4.5cde90fdb296 from=translated src=- shape=8425c428 vocab=83fff622
+-/
 lemma descFactorial_ne_zero_real (n k : ℕ) (hk : k ≤ n) :
     (n.descFactorial k : ℝ) ≠ 0 :=
   Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp (Nat.descFactorial_pos.mpr hk))
 
-/-- Splitting identity: n^{(k)} = n^{(k-s)} · (n-k+s)^{(s)} for s ≤ k ≤ n.-/
+/-- Splitting identity: n^{(k)} = n^{(k-s)} · (n-k+s)^{(s)} for s ≤ k ≤ n.
+@isnad1 id=eq.2h3v.s5.537b8560177a from=translated src=- shape=2c735b17 vocab=74e5be90
+-/
 lemma descFactorial_split (n k s : ℕ) (hk : k ≤ n) (hs : s ≤ k) :
     n.descFactorial k = n.descFactorial (k - s) * (n - k + s).descFactorial s := by
   have h_nk_pos : 0 < (n - k).factorial := Nat.factorial_pos _
@@ -185,7 +199,9 @@ lemma descFactorial_split (n k s : ℕ) (hk : k ≤ n) (hs : s ≤ k) :
   exact (mul_left_cancel_iff_of_pos h_nk_pos).mp (by linarith)
 
 /-- Key combinatorial identity: C(n-k+s, s) / n^{(k)} = 1/(s! · n^{(k-s)}).
-    This underlies the E-transform translation formula.-/
+    This underlies the E-transform translation formula.
+@isnad1 id=eq.2h3v.s6.57b35faa948e from=translated src=- shape=2c7bced2 vocab=3d82f94d
+-/
 lemma choose_div_descFactorial (n k s : ℕ) (hk : k ≤ n) (hs : s ≤ k) :
     ((n - k + s).choose s : ℝ) / (n.descFactorial k : ℝ) =
     1 / ((s.factorial : ℝ) * (n.descFactorial (k - s) : ℝ)) := by
@@ -202,7 +218,9 @@ lemma choose_div_descFactorial (n k s : ℕ) (hk : k ≤ n) (hs : s ≤ k) :
     exact_mod_cast Nat.descFactorial_eq_factorial_mul_choose (n - k + s) s
   rw [h1, h2]; ring
 
-/-- Coefficient of p.comp (X - C a) via Taylor expansion.-/
+/-- Coefficient of p.comp (X - C a) via Taylor expansion.
+@isnad1 id=eq.1h4v.s7.e0d21b1b5b57 from=translated src=- shape=6bf9c5e3 vocab=cbfaf5df
+-/
 lemma coeff_comp_X_sub_C (p : ℝ[X]) (a : ℝ) (j : ℕ) (N : ℕ)
     (hN : p.natDegree < N) :
     (p.comp (Polynomial.X - Polynomial.C a)).coeff j =
@@ -222,7 +240,9 @@ def truncExp (n : ℕ) (a : ℝ) : ℝ[X] :=
   (Finset.range (n + 1)).sum fun k ↦
     Polynomial.C ((-a) ^ k / (k.factorial : ℝ)) * Polynomial.X ^ k
 
-/-- Coefficient extraction for truncExp.-/
+/-- Coefficient extraction for truncExp.
+@isnad1 id=eq.0h3v.s6.12f5dfc34943 from=translated src=- shape=97c34a57 vocab=e6b860b1
+-/
 lemma coeff_truncExp (n : ℕ) (a : ℝ) (k : ℕ) :
     (truncExp n a).coeff k =
     if k ≤ n then (-a) ^ k / (k.factorial : ℝ) else 0 := by
@@ -237,7 +257,9 @@ lemma coeff_truncExp (n : ℕ) (a : ℝ) (k : ℕ) :
     rw [Finset.mem_range] at hx; exact ite_eq_right (fun heq ↦ by omega)
 
 /-- Binomial theorem for truncated exponentials:
-    Σ_{s=0}^k (-a)^s/s! · (-b)^{k-s}/(k-s)! = (-(a+b))^k / k!-/
+    Σ_{s=0}^k (-a)^s/s! · (-b)^{k-s}/(k-s)! = (-(a+b))^k / k!
+@isnad1 id=eq.0h3v.s7.e68db66c79d1 from=translated src=- shape=7dffc48a vocab=4c08e587
+-/
 lemma exp_product_coeff (a b : ℝ) (k : ℕ) :
     ∑ s ∈ Finset.range (k + 1),
       (-a) ^ s / ↑(s.factorial) *
@@ -262,7 +284,9 @@ lemma exp_product_coeff (a b : ℝ) (k : ℕ) :
     ↑s.factorial * ↑(k - s).factorial) from by rw [h_choose]]
 
 /-- Product of truncated exponentials:
-    polyTrunc n (truncExp n a * truncExp n b) = truncExp n (a + b).-/
+    polyTrunc n (truncExp n a * truncExp n b) = truncExp n (a + b).
+@isnad1 id=eq.0h3v.s5.a850569f2d65 from=translated src=- shape=5d2c3247 vocab=7a4dfbd9
+-/
 lemma truncExp_mul (n : ℕ) (a b : ℝ) :
     polyTrunc n (truncExp n a * truncExp n b) =
     truncExp n (a + b) := by
@@ -289,7 +313,9 @@ lemma truncExp_mul (n : ℕ) (a b : ℝ) :
 /-- Key coefficient identity for E-transform translation:
     the Taylor expansion coefficients divided by descFactorial
     equal the Cauchy product of truncated exponential and
-    E-transform coefficients.-/
+    E-transform coefficients.
+@isnad1 id=eq.2h4v.s8.5112b1dd71d9 from=translated src=- shape=11239347 vocab=36547302
+-/
 lemma eTransform_translate_coeff (n m : ℕ) (p : ℝ[X]) (a : ℝ)
     (_hp : p.natDegree ≤ n) (hm : m ≤ n) :
     (∑ i ∈ Finset.range (n + 1),
@@ -340,7 +366,9 @@ lemma eTransform_translate_coeff (n m : ℕ) (p : ℝ[X]) (a : ℝ)
 -- Cauchy product + coefficient comparison for translation identity
 /-- E-transform of translated polynomial:
     E_n(polyToCoeffs(p(x-a), n)) = polyTrunc n (truncExp a * E_n(p)).
-    This is the formal version of E_n(p_a) = (e^{-at} E_n(p))_{≤n}.-/
+    This is the formal version of E_n(p_a) = (e^{-at} E_n(p))_{≤n}.
+@isnad1 id=eq.1h3v.s7.d33f102d8a7d from=translated src=- shape=4027d5a9 vocab=a75add00
+-/
 lemma eTransform_translate (n : ℕ) (p : ℝ[X]) (a : ℝ)
     (hp : p.natDegree ≤ n) :
     eTransform n (polyToCoeffs (p.comp
@@ -364,7 +392,9 @@ lemma eTransform_translate (n : ℕ) (p : ℝ[X]) (a : ℝ)
     simp [polyToCoeffs]
   · rw [ite_eq_right hm, ite_eq_right hm]
 
-/-- Coefficient extraction for coeffsToPoly.-/
+/-- Coefficient extraction for coeffsToPoly.
+@isnad1 id=eq.0h3v.s6.fc2a16f0ca6d from=translated src=- shape=989d6aba vocab=ca526342
+-/
 lemma coeff_coeffsToPoly (a : ℕ → ℝ) (n j : ℕ) :
     (coeffsToPoly a n).coeff j = if j ≤ n then a (n - j) else 0 := by
   simp only [coeffsToPoly, Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul,
@@ -379,7 +409,9 @@ lemma coeff_coeffsToPoly (a : ℕ → ℝ) (n j : ℕ) :
     simp only [mul_ite, mul_one, mul_zero]
     rw [Finset.mem_range] at hx; exact ite_eq_right (by omega)
 
-/-- Round-trip: polyToCoeffs ∘ coeffsToPoly = id for k ≤ n.-/
+/-- Round-trip: polyToCoeffs ∘ coeffsToPoly = id for k ≤ n.
+@isnad1 id=eq.1h3v.s4.1700ef883c86 from=translated src=- shape=e279691a vocab=09dac58a
+-/
 lemma polyToCoeffs_coeffsToPoly (a : ℕ → ℝ) (n k : ℕ)
     (hk : k ≤ n) :
     polyToCoeffs (coeffsToPoly a n) n k = a k := by
@@ -387,7 +419,9 @@ lemma polyToCoeffs_coeffsToPoly (a : ℕ → ℝ) (n k : ℕ)
   rw [ite_eq_left (by omega : n - k ≤ n)]
   congr 1; omega
 
-/-- Round-trip: coeffsToPoly ∘ polyToCoeffs = id for degree ≤ n.-/
+/-- Round-trip: coeffsToPoly ∘ polyToCoeffs = id for degree ≤ n.
+@isnad1 id=eq.1h2v.s4.1e5f58a43837 from=translated src=- shape=075477b9 vocab=5fbd7ec7
+-/
 lemma coeffsToPoly_polyToCoeffs (p : ℝ[X]) (n : ℕ)
     (hp : p.natDegree ≤ n) :
     coeffsToPoly (polyToCoeffs p n) n = p := by
@@ -398,7 +432,9 @@ lemma coeffsToPoly_polyToCoeffs (p : ℝ[X]) (n : ℕ)
     exact (Polynomial.coeff_eq_zero_of_natDegree_lt
       (by omega)).symm
 
-/-- coeffsToPoly produces a polynomial of degree ≤ n.-/
+/-- coeffsToPoly produces a polynomial of degree ≤ n.
+@isnad1 id=le.0h2v.s4.708a7100d763 from=translated src=- shape=9bea7da9 vocab=3e774973
+-/
 lemma natDegree_coeffsToPoly_le (a : ℕ → ℝ) (n : ℕ) :
     (coeffsToPoly a n).natDegree ≤ n := by
   apply le_trans (Polynomial.natDegree_sum_le _ _)
@@ -407,7 +443,9 @@ lemma natDegree_coeffsToPoly_le (a : ℕ → ℝ) (n : ℕ) :
   exact le_trans (Polynomial.natDegree_C_mul_X_pow_le _ _)
     (by omega)
 
-/-- coeffsToPoly depends only on values at indices ≤ n.-/
+/-- coeffsToPoly depends only on values at indices ≤ n.
+@isnad1 id=eq.1h3v.s5.eb0a056efefb from=translated src=- shape=7535e07b vocab=9d3c2325
+-/
 lemma coeffsToPoly_congr (f g : ℕ → ℝ) (n : ℕ)
     (h : ∀ k, k ≤ n → f k = g k) :
     coeffsToPoly f n = coeffsToPoly g n := by
@@ -416,12 +454,16 @@ lemma coeffsToPoly_congr (f g : ℕ → ℝ) (n : ℕ)
   rw [Finset.mem_range] at hk
   rw [h k (by omega)]
 
-/-- polyBoxPlus produces a polynomial of degree ≤ n.-/
+/-- polyBoxPlus produces a polynomial of degree ≤ n.
+@isnad1 id=le.0h3v.s4.5fe6a5cd17a9 from=translated src=- shape=e5162b1e vocab=12ebc5e7
+-/
 lemma natDegree_polyBoxPlus_le (n : ℕ) (p q : ℝ[X]) :
     (polyBoxPlus n p q).natDegree ≤ n := by
   unfold polyBoxPlus; exact natDegree_coeffsToPoly_le _ _
 
-/-- The top coefficient of `polyBoxPlus n p q` is 1 when both inputs are monic of degree n.-/
+/-- The top coefficient of `polyBoxPlus n p q` is 1 when both inputs are monic of degree n.
+@isnad1 id=eq.4h3v.s6.a2b5b3e7a978 from=translated src=- shape=512f5f78 vocab=0b2d4c87
+-/
 lemma polyBoxPlus_coeff_top (n : ℕ) (p q : ℝ[X])
     (hp_monic : p.Monic) (hq_monic : q.Monic)
     (hp_deg : p.natDegree = n) (hq_deg : q.natDegree = n) :
@@ -439,7 +481,9 @@ lemma polyBoxPlus_coeff_top (n : ℕ) (p q : ℝ[X])
   rw [ha0, hb0]; have hn_fac : (n.factorial : ℝ) ≠ 0 := factorial_ne_zero_real n
   field_simp
 
-/-- `polyBoxPlus n p q` has natDegree exactly n when both inputs are monic of degree n.-/
+/-- `polyBoxPlus n p q` has natDegree exactly n when both inputs are monic of degree n.
+@isnad1 id=eq.4h3v.s5.1d2f9a94ac34 from=translated src=- shape=c2bdec21 vocab=ffe83efb
+-/
 lemma polyBoxPlus_natDegree (n : ℕ) (p q : ℝ[X])
     (hp_monic : p.Monic) (hq_monic : q.Monic)
     (hp_deg : p.natDegree = n) (hq_deg : q.natDegree = n) :
@@ -448,7 +492,9 @@ lemma polyBoxPlus_natDegree (n : ℕ) (p q : ℝ[X])
     (Polynomial.le_natDegree_of_ne_zero (by
       rw [polyBoxPlus_coeff_top n p q hp_monic hq_monic hp_deg hq_deg]; exact one_ne_zero))
 
-/-- `polyBoxPlus n p q` is monic when both inputs are monic of degree n.-/
+/-- `polyBoxPlus n p q` is monic when both inputs are monic of degree n.
+@isnad1 id=monic.4h3v.s5.9cca3f926418 from=translated src=- shape=dfa7a9a7 vocab=ffe83efb
+-/
 lemma polyBoxPlus_monic (n : ℕ) (p q : ℝ[X])
     (hp_monic : p.Monic) (hq_monic : q.Monic)
     (hp_deg : p.natDegree = n) (hq_deg : q.natDegree = n) :
@@ -458,7 +504,9 @@ lemma polyBoxPlus_monic (n : ℕ) (p q : ℝ[X])
   exact polyBoxPlus_coeff_top n p q hp_monic hq_monic hp_deg hq_deg
 
 /-- The box-plus coefficient formula is symmetric: swapping the two input sequences
-    yields the same result. This follows by reindexing `i ↦ k - i` in the defining sum.-/
+    yields the same result. This follows by reindexing `i ↦ k - i` in the defining sum.
+@isnad1 id=eq.0h4v.s4.c22be1e85515 from=translated src=- shape=5b6db3d7 vocab=ba12b065
+-/
 lemma boxPlusCoeff_comm (n : ℕ) (a b : ℕ → ℝ) (k : ℕ) :
     boxPlusCoeff n a b k = boxPlusCoeff n b a k := by
   simp only [boxPlusCoeff]
@@ -474,17 +522,23 @@ lemma boxPlusCoeff_comm (n : ℕ) (a b : ℕ → ℝ) (k : ℕ) :
   rw [show k - (k - i) = i from by omega]
   ring
 
-/-- boxPlusConv is symmetric: `boxPlusConv n a b = boxPlusConv n b a`.-/
+/-- boxPlusConv is symmetric: `boxPlusConv n a b = boxPlusConv n b a`.
+@isnad1 id=eq.0h3v.s4.c23805ddec74 from=translated src=- shape=af8d17b6 vocab=c41286bc
+-/
 lemma boxPlusConv_comm (n : ℕ) (a b : ℕ → ℝ) :
     boxPlusConv n a b = boxPlusConv n b a := by
   ext k; simp only [boxPlusConv]; split_ifs <;> [exact boxPlusCoeff_comm n a b k; rfl]
 
-/-- polyBoxPlus is commutative: `polyBoxPlus n p q = polyBoxPlus n q p`.-/
+/-- polyBoxPlus is commutative: `polyBoxPlus n p q = polyBoxPlus n q p`.
+@isnad1 id=eq.0h3v.s4.300b6264605c from=translated src=- shape=2fa2fc77 vocab=b90e7009
+-/
 lemma polyBoxPlus_comm (n : ℕ) (p q : ℝ[X]) :
     polyBoxPlus n p q = polyBoxPlus n q p := by
   simp only [polyBoxPlus, boxPlusConv_comm n (polyToCoeffs p n) (polyToCoeffs q n)]
 
-/-- natDegree of p.comp(X - C a) ≤ natDegree of p.-/
+/-- natDegree of p.comp(X - C a) ≤ natDegree of p.
+@isnad1 id=le.0h2v.s6.672afbcc0c8a from=translated src=- shape=5ac9f295 vocab=1188d7bd
+-/
 lemma natDegree_comp_X_sub_C_le (p : ℝ[X]) (a : ℝ) :
     (p.comp (Polynomial.X - Polynomial.C a)).natDegree ≤ p.natDegree := by
   exact le_trans (Polynomial.natDegree_comp_le) (by simp)
@@ -492,7 +546,9 @@ lemma natDegree_comp_X_sub_C_le (p : ℝ[X]) (a : ℝ) :
 /-! ### Translation invariance -/
 
 /-- Uniform Lipschitz bound for polyBoxPlus: the constant C depends only on n and q,
-    not on the polynomials being compared or the perturbation size δ.-/
+    not on the polynomials being compared or the perturbation size δ.
+@isnad1 id=ex.0h2v.s7.6a65e14f2eba from=translated src=- shape=a822d8c0 vocab=36413d8a
+-/
 lemma coeff_polyBoxPlus_uniform (n : ℕ) (q : ℝ[X]) :
     ∃ C : ℝ, 0 < C ∧ ∀ (p₁ p₂ : ℝ[X]) (δ : ℝ), 0 < δ →
       (∀ k, |p₁.coeff k - p₂.coeff k| ≤ δ) →

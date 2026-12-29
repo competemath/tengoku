@@ -38,7 +38,9 @@ namespace Problem4
 
 /-- A monic polynomial of degree `m` with `m` distinct roots `μ : Fin m → ℝ` equals
     the product `∏ i, (X - C (μ i))`. This combines `monic_eq_nodal` with the
-    definitional unfolding of `Lagrange.nodal`.-/
+    definitional unfolding of `Lagrange.nodal`.
+@isnad1 id=eq.4h3v.s7.b5cdc2c6daa5 from=translated src=- shape=34f5a4f0 vocab=66459722
+-/
 lemma monic_eq_prod_roots (m : ℕ) (q : ℝ[X]) (μ : Fin m → ℝ)
     (hq_monic : q.Monic) (hq_deg : q.natDegree = m)
     (hq_roots : ∀ i, q.IsRoot (μ i)) (hμ_inj : Function.Injective μ) :
@@ -50,7 +52,9 @@ lemma monic_eq_prod_roots (m : ℕ) (q : ℝ[X]) (μ : Fin m → ℝ)
 /-! #### PhiN helper lemmas -/
 
 /-- PhiN is invariant under reindexing by an equivalence: `PhiN(roots ∘ σ) = PhiN(roots)`
-    for any `σ : Fin n ≃ Fin n`. This follows by reindexing both the outer and inner sums.-/
+    for any `σ : Fin n ≃ Fin n`. This follows by reindexing both the outer and inner sums.
+@isnad1 id=eq.1h3v.s5.dd4d7bef28cd from=translated src=- shape=c61ec03c vocab=848cdaaa
+-/
 lemma PhiN_comp_equiv {n : ℕ} (roots : Fin n → ℝ) (hInj : Function.Injective roots)
     (σ : Fin n ≃ Fin n) :
     PhiN n (roots ∘ σ) = PhiN n roots := by
@@ -72,7 +76,9 @@ lemma PhiN_comp_equiv {n : ℕ} (roots : Fin n → ℝ) (hInj : Function.Injecti
     fun j ↦ 1 / (roots i' - roots j) ^ 2)
 
 /-- PhiN is strictly positive for `n ≥ 2` with distinct roots, since every term
-    `1/(λᵢ - λⱼ)² > 0` in the sum-of-squares expansion.-/
+    `1/(λᵢ - λⱼ)² > 0` in the sum-of-squares expansion.
+@isnad1 id=lt.2h2v.s5.36d21ee73b1a from=translated src=- shape=73dffd0c vocab=a8f166cc
+-/
 lemma PhiN_pos (n : ℕ) (hn : 2 ≤ n) (roots : Fin n → ℝ)
     (hInj : Function.Injective roots) :
     0 < PhiN n roots := by
@@ -90,7 +96,9 @@ lemma PhiN_pos (n : ℕ) (hn : 2 ≤ n) (roots : Fin n → ℝ)
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
   exact div_pos one_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr (hInj.ne hj.symm)))
 
-/-- PhiN is nonneg (it is a sum of squares).-/
+/-- PhiN is nonneg (it is a sum of squares).
+@isnad1 id=le.0h2v.s4.3b0a3f2d4e4d from=translated src=- shape=42a2b5ba vocab=db449675
+-/
 lemma PhiN_nonneg (n : ℕ) (roots : Fin n → ℝ) :
     0 ≤ PhiN n roots := by
   unfold PhiN
@@ -99,7 +107,9 @@ lemma PhiN_nonneg (n : ℕ) (roots : Fin n → ℝ) :
 /-- If two injective root functions give roots of the same monic polynomial of
     matching degree, then PhiN gives the same value for both.
     Key idea: both root vectors enumerate the same finite root set, so one is a
-    permutation of the other. PhiN is permutation-invariant by `PhiN_comp_equiv`.-/
+    permutation of the other. PhiN is permutation-invariant by `PhiN_comp_equiv`.
+@isnad1 id=eq.6h4v.s6.5b83fe744674 from=translated src=- shape=4c141aa9 vocab=2e1ddf29
+-/
 lemma PhiN_eq_of_same_roots (n : ℕ) (p : ℝ[X])
     (roots₁ roots₂ : Fin n → ℝ)
     (hInj₁ : Function.Injective roots₁) (hInj₂ : Function.Injective roots₂)
@@ -159,7 +169,9 @@ noncomputable def invPhiN_poly (n : ℕ) (p : ℝ[X]) : ℝ :=
 
 open Classical in
 /-- `invPhiN_poly n p ≥ 0`. In the positive branch, `1/PhiN ≥ 0` since PhiN is a sum
-    of nonneg terms. In the else branch, `0 ≥ 0`.-/
+    of nonneg terms. In the else branch, `0 ≥ 0`.
+@isnad1 id=le.0h2v.s4.c10ea799b812 from=translated src=- shape=57bba878 vocab=a8f24ed1
+-/
 lemma invPhiN_poly_nonneg (n : ℕ) (p : ℝ[X]) : 0 ≤ invPhiN_poly n p := by
   unfold invPhiN_poly
   split_ifs with h
@@ -168,7 +180,9 @@ lemma invPhiN_poly_nonneg (n : ℕ) (p : ℝ[X]) : 0 ≤ invPhiN_poly n p := by
 
 open Classical in
 /-- `invPhiN_poly n p > 0` when `p` satisfies the conditions and `n ≥ 2`.
-    Uses `PhiN_pos` to get `PhiN > 0`, hence `1/PhiN > 0`.-/
+    Uses `PhiN_pos` to get `PhiN > 0`, hence `1/PhiN > 0`.
+@isnad1 id=lt.5h2v.s6.9b46021c84e3 from=translated src=- shape=c58b1bc9 vocab=f8e30e2d
+-/
 lemma invPhiN_poly_pos (n : ℕ) (hn : 2 ≤ n) (p : ℝ[X])
     (hp_monic : p.Monic) (hp_deg : p.natDegree = n)
     (hp_sqfree : Squarefree p)
@@ -181,7 +195,9 @@ lemma invPhiN_poly_pos (n : ℕ) (hn : 2 ≤ n) (p : ℝ[X])
   · exact absurd ⟨hp_monic, hp_deg, hp_sqfree, hp_real⟩ hc
 
 open Classical in
-/-- `invPhiN_poly n p = 0` when the conditions fail.-/
+/-- `invPhiN_poly n p = 0` when the conditions fail.
+@isnad1 id=eq.1h2v.s6.b8e3b849b1d9 from=translated src=- shape=b5fd5bcd vocab=8a18588d
+-/
 lemma invPhiN_poly_eq_zero_of_not (n : ℕ) (p : ℝ[X])
     (h : ¬(p.Monic ∧ p.natDegree = n ∧ Squarefree p ∧
       (∀ z : ℂ, (p.map (algebraMap ℝ ℂ)).IsRoot z → z.im = 0))) :
@@ -193,7 +209,9 @@ open Classical in
 /-- `invPhiN_poly n p = 1 / PhiN n roots` for any injective root vector of `p`.
     The key insight: `extract_ordered_real_roots` gives sorted roots, and any other
     injective root vector is a permutation of these. By `PhiN_comp_equiv`, PhiN is
-    permutation-invariant, so the value is the same regardless of root ordering.-/
+    permutation-invariant, so the value is the same regardless of root ordering.
+@isnad1 id=eq.6h3v.s7.8ada665cc2e3 from=translated src=- shape=8416d1fc vocab=34866020
+-/
 lemma invPhiN_poly_eq_inv_PhiN (n : ℕ) (p : ℝ[X]) (roots : Fin n → ℝ)
     (hInj : Function.Injective roots)
     (hp_monic : p.Monic) (hp_deg : p.natDegree = n)

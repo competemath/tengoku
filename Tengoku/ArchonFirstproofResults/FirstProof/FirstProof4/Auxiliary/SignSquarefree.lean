@@ -37,7 +37,9 @@ variable (n : ℕ) (hn : 2 ≤ n)
 
 /-- rPoly commutes with translation: rPoly n (p.comp(X - C a)) = (rPoly n p).comp(X - C a).
     This follows from the chain rule for polynomial derivatives:
-    (p.comp g)' = p'.comp(g) * g', and (X - C a)' = 1.-/
+    (p.comp g)' = p'.comp(g) * g', and (X - C a)' = 1.
+@isnad1 id=eq.0h3v.s7.0d563a4fedda from=translated src=- shape=552f2f5e vocab=5837595a
+-/
 lemma rPoly_comp_X_sub_C (n : ℕ) (p : ℝ[X]) (a : ℝ) :
     rPoly n (p.comp (Polynomial.X - Polynomial.C a)) =
     (rPoly n p).comp (Polynomial.X - Polynomial.C a) := by
@@ -52,7 +54,9 @@ lemma rPoly_comp_X_sub_C (n : ℕ) (p : ℝ[X]) (a : ℝ) :
     Proof: At a root μ of rPoly n f, the RPoly n evaluations agree:
     (RPoly n (f.comp(X-Cc))).eval(μ+c) = f.eval(μ) = (RPoly n f).eval(μ)
     And the rPoly derivatives agree by the chain rule:
-    (rPoly n (f.comp(X-Cc)))'.eval(μ+c) = (rPoly n f)'.eval(μ)-/
+    (rPoly n (f.comp(X-Cc)))'.eval(μ+c) = (rPoly n f)'.eval(μ)
+@isnad1 id=eq.1h4v.s6.31b7f7713a41 from=translated src=- shape=4aa38c1a vocab=6268ee4d
+-/
 lemma criticalValue_comp_X_sub_C_at_root (f : ℝ[X]) (n : ℕ) (c μ : ℝ)
     (hroot : (rPoly n f).IsRoot μ) :
     criticalValue (f.comp (Polynomial.X - Polynomial.C c)) n (μ + c) =
@@ -86,7 +90,9 @@ lemma criticalValue_comp_X_sub_C_at_root (f : ℝ[X]) (n : ℕ) (c μ : ℝ)
     with n roots and degree n.
     * For k = 0,...,j: x > αⱼ >= αₖ, so (x - αₖ) > 0  (j+1 positive factors)
     * For k = j+1,...,n-1: x < αⱼ₊₁ <= αₖ, so (x - αₖ) < 0  (n-1-j negative factors)
-    Product sign = (-1)^{n-1-j}, hence (-1)^{n-1-j} * f(x) > 0.-/
+    Product sign = (-1)^{n-1-j}, hence (-1)^{n-1-j} * f(x) > 0.
+@isnad1 id=lt.7h5v.s7.241462196ab7 from=translated src=- shape=e8038e3e vocab=3208fcc7
+-/
 lemma eval_sign_between_ordered_roots (f : ℝ[X])
     (hf_monic : f.Monic) (hf_deg : f.natDegree = n)
     (α : Fin n → ℝ) (hα_strict : StrictMono α)
@@ -165,7 +171,9 @@ lemma eval_sign_between_ordered_roots (f : ℝ[X])
     linarith
 
 /-- A product of distinct linear factors is squarefree. If `roots` is injective
-    (all roots are distinct), then ∏ᵢ (X - C(roots i)) has no repeated factors.-/
+    (all roots are distinct), then ∏ᵢ (X - C(roots i)) has no repeated factors.
+@isnad1 id=squarefr.1h2v.s7.a9441a145b4a from=translated src=- shape=1eef78d8 vocab=8230191a
+-/
 lemma squarefree_of_prod_distinct_linear (m : ℕ) (roots : Fin m → ℝ)
     (hInj : Function.Injective roots) :
     Squarefree (∏ i : Fin m, (X - C (roots i))) :=
@@ -173,7 +181,9 @@ lemma squarefree_of_prod_distinct_linear (m : ℕ) (roots : Fin m → ℝ)
 
 /-- A monic real-rooted polynomial with exactly deg(f) distinct
     roots is squarefree. Proof: f splits over ℝ (from
-    real-rootedness), has n distinct roots → Nodup → separable.-/
+    real-rootedness), has n distinct roots → Nodup → separable.
+@isnad1 id=squarefr.5h3v.s6.19622632f14a from=translated src=- shape=0eca86ac vocab=22072516
+-/
 lemma squarefree_of_card_roots_eq_deg (f : ℝ[X]) (m : ℕ)
     (hf_monic : f.Monic) (hf_deg : f.natDegree = m)
     (hf_real : ∀ z : ℂ, (f.map (algebraMap ℝ ℂ)).IsRoot z → z.im = 0)
@@ -223,7 +233,9 @@ lemma squarefree_of_card_roots_eq_deg (f : ℝ[X]) (m : ℕ)
 
 /-- **Extraction of ordered real roots**: If a monic separable polynomial of degree m
     has all complex roots with zero imaginary part, then it has m distinct ordered real roots.
-    Proof: separability gives card(roots) = m, all roots are real, sorting gives strict order.-/
+    Proof: separability gives card(roots) = m, all roots are real, sorting gives strict order.
+@isnad1 id=ex.4h2v.s6.2717fa9d24ba from=translated src=- shape=9797e029 vocab=22072516
+-/
 lemma extract_ordered_real_roots (f : ℝ[X]) (m : ℕ)
     (hf_monic : f.Monic) (hf_deg : f.natDegree = m)
     (hf_real : ∀ z : ℂ, (f.map (algebraMap ℝ ℂ)).IsRoot z → z.im = 0)
@@ -263,7 +275,9 @@ lemma extract_ordered_real_roots (f : ℝ[X]) (m : ℕ)
 /-- Squarefree is preserved under composition with (X - C a).
     If p is squarefree, then p.comp(X - C a) is squarefree.
     Proof: if d² ∣ p.comp(X-Ca), compose with (X+Ca) to get (d.comp(X+Ca))² ∣ p,
-    hence d.comp(X+Ca) is a unit, hence d is a unit.-/
+    hence d.comp(X+Ca) is a unit, hence d is a unit.
+@isnad1 id=squarefr.1h2v.s6.60a3095bbadc from=translated src=- shape=f25d2c45 vocab=35a99bbe
+-/
 lemma squarefree_comp_X_sub_C (p : ℝ[X]) (a : ℝ) (hp : Squarefree p) :
     Squarefree (p.comp (X - C a)) := by
   rw [Squarefree] at hp ⊢
