@@ -263,6 +263,19 @@ class Commands(unittest.TestCase):
         self.assertNotIn("FAIL Nat.add_comm", r.stdout)
         self.assertIn("the recipe or the toolchain changed", r.stdout)
 
+    def test_id_and_verify_refuse_non_lean_names_and_option_exe_paths(self):
+        rec = isnad.Record(ADD_COMM_LINE)
+        good = isnad.format_tag(rec, "seed")
+        for args in (
+            ("id", "--module=--ranges", "--exe", self.exe),
+            ("id", "--module", "Init.Data.Nat.Basic", "--name=-x", "--exe", self.exe),
+            ("verify", good, "--module=--ranges", "--name", "Nat.add_comm", "--exe", self.exe),
+            ("id", "--module", "Init.Data.Nat.Basic", "--exe=--bad"),
+        ):
+            r = self.run_cli(*args)
+            self.assertNotEqual(r.returncode, 0, args)
+            self.assertIn("not passed to", r.stderr)
+
 
 class ReadingTheProgram(unittest.TestCase):
     """How the output of `tengoku-isnad` is read, against a stand-in program behind a fake `lake`. 2026-12-07 (run 47828349201, the 400-module NavierStokesEuler
@@ -361,6 +374,23 @@ class ReadingTheProgram(unittest.TestCase):
             self.call(isnad.run_exe_lines, ["--module", "M"], exe)
         exe = self.program(f"out.write({ADD_COMM_LINE!r}.encode() + b'\\n'); sys.stderr.write('a module had errors'); sys.exit(1)")
         self.assertEqual([r.id for r in self.call(isnad.run_exe, ["--module", "M"], exe)], ["eq.0h2v.s4.05598c1b76c4"])
+
+    def test_extra_path_extends_lean_path_without_a_shell_and_exe_path_validates(self):
+        self.assertEqual(isnad.exe_path(None), isnad.EXE)
+        for bad in ("", "-x", "--flag", "a\nb", "a\0b"):
+            with self.assertRaises(SystemExit, msg=repr(bad)):
+                isnad.exe_path(bad)
+        exe = self.program("import os\nout.write((os.environ.get('LEAN_PATH', '') + '\\n').encode())")
+        extra = self.dir / "extra-oleans"
+        extra.mkdir()
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("LEAN_PATH", None)
+            self.assertEqual(self.call(isnad.run_exe_lines, [], exe, extra_path=extra), [str(extra)])
+        with mock.patch.dict(os.environ, {"LEAN_PATH": "/base/lean"}, clear=False):
+            self.assertEqual(
+                self.call(isnad.run_exe_lines, [], exe, extra_path=extra),
+                [f"{extra}{os.pathsep}/base/lean"],
+            )
 
 
 class CiJob(unittest.TestCase):

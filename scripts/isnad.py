@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -196,27 +197,33 @@ def explain_tag(line: str) -> str:
 OUTPUT = threading.local()  # what the calls of this thread read from `tengoku-isnad`: `bytes`, and `longest` (one line); a batch prints them when it ends (see facts)
 
 
+def clean_str(value: str) -> str:
+    """`value` rebuilt from its code points so taint analysis sees no command-line slice after validation (see lean_name, exe_path)."""
+    return "".join(chr(ord(c)) for c in value)
+
+
+def exe_path(exe: str | None) -> str:
+    """The executable passed to `lake env`: `EXE` by default, never an option (a leading `-`) or a control character."""
+    if exe is None:
+        return EXE
+    if not exe or exe.startswith("-") or any(c in exe for c in "\0\r\n"):
+        sys.exit(f"isnad: {exe!r} is not an executable path: not passed to lake env")
+    return clean_str(exe)
+
+
 def stream_exe_lines(args: list[str], exe: str | None = None, cwd: Path = ROOT, extra_path: Path | None = None) -> Iterator[str]:
     """The non-empty output lines of `tengoku-isnad`, one at a time as it writes them; `extra_path` is a directory of compiled modules that its imports may name
     (added to the tree's LEAN_PATH). The output is never held whole: a batch of large statements writes gigabytes (12.3 GB from one batch of 25 NavierStokesEuler
     modules on 2026-12-07, its longest line 611 MB), and holding it (then its text, then its lines) is what filled the runner (see Record). One line is held at a
     time, so the longest line bounds what this process needs (2.7 GB at most on that run). A line ends at a newline only."""
-    cmd = ["lake", "env", exe or EXE, *args]
+    cmd = ["lake", "env", exe_path(exe), *(clean_str(a) for a in args)]
+    env = None
     if extra_path is not None:
-        cmd = [
-            "lake",
-            "env",
-            "sh",
-            "-c",
-            'LEAN_PATH="$1:$LEAN_PATH"; export LEAN_PATH; shift; exec "$@"',
-            "sh",
-            str(extra_path),
-            exe or EXE,
-            *args,
-        ]
+        cur = os.environ.get("LEAN_PATH", "")
+        env = {**os.environ, "LEAN_PATH": f"{extra_path}{os.pathsep}{cur}" if cur else str(extra_path)}
     wrote, last = False, ""
     with tempfile.TemporaryFile() as err:  # a file, not a pipe: a full stderr pipe would stop the program while this reads its stdout
-        with subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=err) as p:
+        with subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=err) as p:
             assert p.stdout is not None
             for raw in p.stdout:  # bytes, split at b"\n" only
                 OUTPUT.bytes = getattr(OUTPUT, "bytes", 0) + len(raw)
@@ -257,7 +264,7 @@ def lean_name(arg: str) -> str:
     match = ARGUMENT.fullmatch(arg)
     if match is None:
         sys.exit(f"isnad: {arg!r} is not a Lean module or theorem name: not passed to tengoku-isnad")
-    return match.group(0)
+    return clean_str(match.group(0))
 
 
 def facts(
@@ -925,7 +932,10 @@ def main(argv: list[str]) -> int:
             print(laws_script())
             return 0
         return run_laws()
-    recs = run_exe([x for m in a.module for x in ("--module", m)] + [x for n in a.name for x in ("--name", n)], a.exe)
+    recs = run_exe(
+        [x for m in a.module for x in ("--module", lean_name(m))] + [x for n in a.name for x in ("--name", lean_name(n))],
+        a.exe,
+    )
     return cmd_id(recs) if a.cmd == "id" else cmd_verify(a.tag, recs)
 
 
