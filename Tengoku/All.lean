@@ -1,4 +1,8 @@
 -- Everything in the tree: the seeded root plus every library of verified additions.
+import Tengoku.Fagin
 import Tengoku
-import Tengoku.Algolean
+import Tengoku.QrcpBoundedCoherence
 import Tengoku.EquationalTheories
+import Tengoku.Algolean
+import Tengoku.FltRegular
+import Tengoku.LeanCharacteristicSet
