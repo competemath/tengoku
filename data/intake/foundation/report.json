@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "b273f804cb475f3755fc4edd6d2ecb3327c9f75a7c6f41589f5d4b660c7ad649",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "foundation",
+ "lint_mode": "proposed",
+ "modules": 20,
+ "part": 1,
+ "theorems": 110
+}
