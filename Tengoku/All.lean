@@ -7,3 +7,4 @@ import Tengoku.QrcpBoundedCoherence
 import Tengoku.EquationalTheories
 import Tengoku.FltRegular
 import Tengoku.LeanCharacteristicSet
+import Tengoku.Ieantn
