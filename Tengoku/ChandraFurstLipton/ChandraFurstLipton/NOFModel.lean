@@ -32,8 +32,14 @@ def broadcast (P : Protocol G d) (x : ZMod d → G) : ℕ → List Bool
   | 0 => []
   | t + 1 => P.nextBit t (forget (t : ZMod d) x) (broadcast P x t) :: broadcast P x t
 
+/--
+@isnad1 id=eq.0h4v.s4.64a5f1160a9d from=translated src=- shape=b8550dc2 vocab=9791fd1c
+-/
 @[simp] lemma broadcast_zero (P : Protocol G d) (x : ZMod d → G) : broadcast P x 0 = [] := rfl
 
+/--
+@isnad1 id=eq.0h5v.s6.914242ffc8c4 from=translated src=- shape=a0e825a5 vocab=9888c373
+-/
 lemma broadcast_succ (P : Protocol G d) (x : ZMod d → G) (t : ℕ) :
     broadcast P x (t + 1)
       = P.nextBit t (forget (t : ZMod d) x) (broadcast P x t) :: broadcast P x t := rfl
@@ -41,6 +47,9 @@ lemma broadcast_succ (P : Protocol G d) (x : ZMod d → G) (t : ℕ) :
 def IsValid (P : Protocol G d) (F : (ZMod d → G) → Bool) (t : ℕ) : Prop :=
   ∀ x i, P.guess i (forget i x) (broadcast P x t) = F x
 
+/--
+@isnad1 id=eq.0h5v.s4.f940c2d44cc5 from=translated src=- shape=b21ffb6c vocab=68c05ef8
+-/
 @[simp]
 lemma length_broadcast (P : Protocol G d) (x : ZMod d → G) : ∀ t, (broadcast P x t).length = t
   | 0 => rfl
@@ -50,6 +59,9 @@ noncomputable
 def complexity (P : Protocol G d) (F : (ZMod d → G) → Bool) : ENat :=
   ⨅ (t : ℕ) (_ : IsValid P F t), t
 
+/--
+@isnad1 id=iff.0h5v.s5.fc5e86dd4aa5 from=translated src=- shape=397966c7 vocab=24343c60
+-/
 @[simp] lemma le_complexity : t ≤ Protocol.complexity P F ↔ ∀ r : ℕ, P.IsValid F r → t ≤ r := by
   simp [complexity, ENat.natCast_le_natCast]
 
@@ -57,9 +69,15 @@ end Protocol
 
 noncomputable def funComplexity (F : (ZMod d → G) → Bool) := ⨅ P : Protocol G d, P.complexity F
 
+/--
+@isnad1 id=iff.0h4v.s5.489f90ce6621 from=translated src=- shape=0cbff80b vocab=23ca66aa
+-/
 @[simp] lemma le_funComplexity : t ≤ funComplexity F ↔ ∀ P : Protocol G d, t ≤ P.complexity F := by
   simp [funComplexity]
 
+/--
+@isnad1 id=eq.2h7v.s5.64961ad8b7d1 from=translated src=- shape=692a021e vocab=97bfc293
+-/
 lemma IsForbiddenPatternWithTip.broadcast_eq (hF : IsForbiddenPatternWithTip a v)
     (hB : ∀ i, P.broadcast (a i) t = B) : P.broadcast v t = B := by
   induction t generalizing B with

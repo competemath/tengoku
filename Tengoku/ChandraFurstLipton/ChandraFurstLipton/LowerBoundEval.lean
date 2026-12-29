@@ -21,10 +21,16 @@ variable {ι G : Type*} [AddCommGroup G] [DecidableEq G] {d : ℕ} [NeZero d]
 def eval (x : ι → G) : Bool :=
   ∑ i, x i == 0
 
+/--
+@isnad1 id=iff.0h3v.s5.06fbc739cef9 from=translated src=- shape=2395e35b vocab=0caac942
+-/
 @[simp] lemma eval_eq_true {x : ι → G} : eval x = true ↔ ∑ i, x i = 0 := by simp [eval]
 
 variable [DecidableEq ι]
 
+/--
+@isnad1 id=eq.4h8v.s6.bb82c55d3dec from=translated src=- shape=2db37d76 vocab=c82a3ecd
+-/
 lemma trivial_of_isForbiddenPattern_of_isValid_eval (ha : IsForbiddenPattern a)
     (hP : P.IsValid eval t) (hE : ∀ i, eval (a i) = true) (hB : ∀ i, P.broadcast (a i) t = B) :
     ∀ i j, a i = a j := by
