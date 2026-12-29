@@ -1,0 +1,69 @@
+module
+
+public import Tengoku
+
+import Tengoku.FltRegular.FltRegular.SmallNumbers.Cyclotomic
+import Tengoku.FltRegular.FltRegular.SmallNumbers.OrderOf
+
+/-!
+# The ring of integers of the seventh cyclotomic field
+
+This file computes the relevant Minkowski bound and proves that the ring of integers of a
+seventh-cyclotomic number field is a principal ideal domain.
+-/
+
+@[expose] public section
+namespace Tengoku.FltRegular end Tengoku.FltRegular open Tengoku.FltRegular 
+open NumberField Module NumberField.InfinitePlace Nat Real RingOfIntegers Finset Multiset
+  IsCyclotomicExtension.Rat Polynomial cyclotomic UniqueFactorizationMonoid
+
+variable {K : Type*} [Field K] [NumberField K]
+
+local notation "M " K:70 => (4 / π) ^ nrComplexPlaces K *
+  ((finrank ℚ K)! / (finrank ℚ K) ^ (finrank ℚ K) * √|discr K|)
+
+/-- The primality fact for `7`.
+@isnad1 id=fact.0h0v.s2.15e87fe6585e from=translated src=- shape=8d7dbbf6 vocab=c1c9ca6d
+-/
+instance Nat.fact_prime_seven : Fact (Nat.Prime 7) :=
+  ⟨prime_seven⟩
+
+/-- The explicit floor computation used in the Minkowski bound for the seventh cyclotomic field.
+@isnad1 id=eq.0h0v.s6.26539f3a2817 from=translated src=- shape=86fc15d4 vocab=60e1ded4
+-/
+lemma _root_.Tengoku.FltRegular.crazy7 : ⌊(4 / π) ^ 3 * (6! / 6 ^ 6 * √16807)⌋₊ = 4 := by
+  refine (floor_eq_iff (by positivity)).mpr ⟨?_, ?_⟩
+  · calc
+      (4 : ℝ) ≤ (4 / 3.15) ^ 3 * (6! / 6 ^ 6 * 129) := by norm_num
+      _ ≤ (4 / π) ^ 3 * (6! / 6 ^ 6 * √16807) := by
+        gcongr
+        · exact pi_lt_d2.le
+        · exact (le_sqrt (by norm_num) (by norm_num)).mpr (by norm_num)
+  · calc
+      (4 / π) ^ 3 * (6! / 6 ^ 6 * √16807) ≤ (4 / 3) ^ 3 * (6! / 6 ^ 6 * 130) := by
+        gcongr
+        · exact pi_gt_three.le
+        · exact (sqrt_le_left (by norm_num)).mpr (by norm_num)
+      _ < _ := by norm_num
+
+variable [IsCyclotomicExtension {7} ℚ K]
+
+/-- The Minkowski bound for a seventh-cyclotomic number field is `4`.
+@isnad1 id=eq.0h1v.s7.373256f90b81 from=translated src=- shape=5ba4c64f vocab=8cee5292
+-/
+theorem _root_.Tengoku.FltRegular.M7 : ⌊(M K)⌋₊ = 4 := by
+  rw [discr_prime 7 K, IsCyclotomicExtension.finrank (n := 7) K
+    (irreducible_rat (by norm_num)), nrComplexPlaces_eq_totient_div_two 7, totient_prime
+      Nat.prime_seven]
+  simp only [Nat.add_one_sub_one, reduceDiv, cast_ofNat, Int.reduceNeg, Int.reducePow,
+    reduceSub, neg_mul, one_mul, Int.cast_neg, Int.cast_ofNat, abs_neg, abs_ofNat]
+  exact crazy7
+
+/-- The explicit seventh cyclotomic polynomial over `ℤ`.
+@isnad1 id=eq.0h0v.s9.f5af4ff2d4e8 from=translated src=- shape=ad520b15 vocab=542087c8
+-/
+theorem _root_.Tengoku.FltRegular.cyclotomic_7 : cyclotomic 7 ℤ =
+    X ^ 6 + X ^ 5 + X ^ 4 + X ^ 3 + X ^ 2 + X + 1 := by
+  simp [cyclotomic_prime, sum_range_succ]
+  ring
+-- Tengoku: root names of this library moved to Tengoku.FltRegular so they do not collide with other libraries (generated)

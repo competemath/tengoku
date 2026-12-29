@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "f302c7b111c740befad096b1ecc802f19b84b28ba73aa6bf76e99cc90cb6ba25",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "lean-characteristic-set",
+ "lint_mode": "proposed",
+ "modules": 3,
+ "part": 1,
+ "theorems": 6
+}

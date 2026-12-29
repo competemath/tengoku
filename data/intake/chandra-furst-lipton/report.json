@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "ae0117465dc7b4d0182f8b426bf76bae022e37d8d8dfeee476ac3d3964226a74",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "chandra-furst-lipton",
+ "lint_mode": "proposed",
+ "modules": 4,
+ "part": 1,
+ "theorems": 10
+}
