@@ -29,6 +29,9 @@ def _root_.Tengoku.SpherePackingOrig.ModForm_mk (Γ : Subgroup SL(2, ℤ)) (k : 
   holo' := f.holo'
   bdd_at_cusps' := fun hc ↦ bdd_at_cusps f hc
 
+/--
+@isnad1 id=ne.1h3v.s10.b4fc48b1971d from=translated src=- shape=9eced3a6 vocab=6b7cfa73
+-/
 lemma _root_.Tengoku.SpherePackingOrig.ModForm_mk_inj (Γ : Subgroup SL(2, ℤ)) (k : ℤ) (f : CuspForm Γ k) (hf : f ≠ 0) :
   ModForm_mk _ _ f ≠ 0 := by
   rw [@DFunLike.ne_iff] at *
@@ -63,6 +66,9 @@ def _root_.Tengoku.SpherePackingOrig.CuspForm_iso_CuspFormSubmodule (Γ : Subgro
   have := congr_fun (congr_arg (fun x => x.toFun) hf) z
   simpa using this
 
+/--
+@isnad1 id=ex.1h3v.s12.c0830ee63344 from=translated src=- shape=42cb4380 vocab=ad3fbee5
+-/
 lemma _root_.Tengoku.SpherePackingOrig.mem_CuspFormSubmodule (Γ : Subgroup SL(2, ℤ)) (k : ℤ) (f : ModularForm Γ k)
     (hf : f ∈ CuspFormSubmodule Γ k) :
     ∃ g : CuspForm Γ k, f = CuspForm_to_ModularForm Γ k g := by

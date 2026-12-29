@@ -31,6 +31,9 @@ noncomputable def _root_.Tengoku.SpherePackingOrig.schwartzMap_multidimensional_
   simp only [norm_pow, norm_norm]
   nlinarith
 
+/--
+@isnad1 id=contdiff.0h1v.s5.808853fe5605 from=translated src=- shape=5c19b59a vocab=ad596e3f
+-/
 @[fun_prop]
 theorem _root_.Tengoku.SpherePackingOrig.contDiff_ofReal {n} : ContDiff ℝ n Complex.ofReal :=
   ContinuousLinearMap.contDiff Complex.ofRealCLM

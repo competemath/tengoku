@@ -14,6 +14,9 @@ open ENNReal Filter Topology
 
 -- `ENNReal.Tendsto.rpow` is now mathlib's `Filter.Tendsto.ennrpow_const`.
 
+/--
+@isnad1 id=eq.3h3v.s6.08b52635180a from=translated src=- shape=ce457400 vocab=b7dfa9dd
+-/
 theorem ENNReal.div_div_div_cancel_left {a b c : ENNReal} (ha : a ≠ 0) (ha' : a ≠ ⊤) (hc : c ≠ ⊤) :
     (a / b) / (a / c) = c / b := by
   by_cases hb : b = 0

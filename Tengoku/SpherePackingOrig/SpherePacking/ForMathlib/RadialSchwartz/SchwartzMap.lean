@@ -23,11 +23,17 @@ variable {E F : Type*}
 variable [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+/--
+@isnad1 id=eq.2h4v.s7.062d542761da from=translated src=- shape=63bce26c vocab=fae623ae
+-/
 @[simp]
 public lemma SchwartzMap.mk_apply {f : E → F} {smooth : ContDiff ℝ ∞ f}
     {decay : ∀ (k n : ℕ), ∃ C : ℝ, ∀ x : E, ‖x‖ ^ k * ‖iteratedFDeriv ℝ n f x‖ ≤ C} (x : E) :
   (⟨f, smooth, decay⟩ : 𝓢(E, F)) x = f x := rfl
 
+/--
+@isnad1 id=le.0h1v.s4.761521618c79 from=translated src=- shape=cc86371d vocab=fdc0aac7
+-/
 @[simp]
 public lemma _root_.Tengoku.SpherePackingOrig.natCast_le_coe_top {n : ℕ} : (n : WithTop ℕ∞) ≤ (⊤ : ℕ∞) :=
   WithTop.coe_le_coe.2 (by simp)

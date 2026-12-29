@@ -26,7 +26,13 @@ namespace Complex
 section aux
 
 -- WHY ARE THESE NOT JUST `exact?`????!!!!
+/--
+@isnad1 id=eq.0h2v.s4.13ee02b030a3 from=translated src=- shape=81313614 vocab=79e43fea
+-/
 theorem re_of_real_add_real_mul_I (x y : ℝ) : (x + y * I).re = x := by simp
+/--
+@isnad1 id=eq.0h2v.s4.7adda54dc3ff from=translated src=- shape=e23c1e51 vocab=6c9c1533
+-/
 theorem im_of_real_add_real_mul_I (x y : ℝ) : (x + y * I).im = y := by simp
 
 end aux
@@ -79,7 +85,9 @@ part `y`, and a horizontal line with imaginary part `m` is eventually equal to `
 
 By Cauchy-Goursat, it is immediate that this is true when `m ≥ y`. Indeed, the contents of this
 lemma are not particularly nontrivial. The point is to state this fact using `eventually` result so
-it will be compatible with `tendsto_congr'`, which is useful for applications.-/
+it will be compatible with `tendsto_congr'`, which is useful for applications.
+@isnad1 id=eventual.3h6v.s9.8d7f1fb31272 from=translated src=- shape=37369776 vocab=03be52ad
+-/
 lemma integral_boundary_rect_eq_zero_eventually_atTop_of_differentiable_on_off_countable
     (hcont : ContinuousOn f ([[x₁, x₂]] ×ℂ (Ici y))) (s : Set ℂ) (hs : s.Countable)
     (hdiff : ∀ x ∈ ((Ioo (min x₁ x₂) (max x₁ x₂)) ×ℂ (Ioi y)) \ s, DifferentiableAt ℂ f x) :
