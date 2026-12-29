@@ -3,4 +3,5 @@ import Tengoku.Fagin
 import Tengoku
 import Tengoku.QrcpBoundedCoherence
 import Tengoku.EquationalTheories
+import Tengoku.FltRegular
 import Tengoku.LeanCharacteristicSet
