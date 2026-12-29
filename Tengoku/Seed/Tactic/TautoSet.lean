@@ -2,12 +2,12 @@
 Copyright (c) 2025 Lenny Taelman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lenny Taelman
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.SymmDiff  -- shake: keep (Qq dependency)
 public meta import Tengoku.Seed.Tactic.ToDual
+public import Tengoku.Seed.Data.Set.SymmDiff  -- shake: keep (Qq dependency)
 
 /-!
 # The `tauto_set` tactic
@@ -24,10 +24,10 @@ open Lean Elab.Tactic
 /--
 `specialize_all x` runs `specialize h x` for all hypotheses `h` where this tactic succeeds.
 -/
-elab (name := specialize_all) "specialize_all" x:term : tactic => withMainContext do
+local elab (name := specialize_all) "specialize_all" x:term : tactic => withMainContext do
   for h in ← getLCtx do
-    evalTactic (← `(tactic|specialize $(mkIdent h.userName) $x)) <|> pure ()
-
+    unless h.isImplementationDetail do
+      evalTactic (← `(tactic|specialize $(mkIdent h.userName) $x)) <|> pure ()
 
 /--
 `tauto_set` proves tautologies involving hypotheses and goals of the form `X ⊆ Y`
@@ -38,7 +38,7 @@ In other words, this tactic proves propositional tautologies, expressed in the l
 This is a finishing tactic: it either closes the goal or raises an error.
 
 Examples:
-```lean
+```code lean
 example {α} (A B C D : Set α) (h1 : A ⊆ B) (h2 : C ⊆ D) : C \ B ⊆ D \ A := by
   tauto_set
 
@@ -56,6 +56,5 @@ macro "tauto_set" : tactic => `(tactic|
     try specialize_all x
     <;> tauto
 )
-
 
 end Mathlib.Tactic.TautoSet

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -30,7 +30,6 @@ The partition `memPartition f (n + 1)` is finer than `memPartition f n`.
 * `disjoint_memPartition`: the sets in `memPartition f n` are disjoint
 * `sUnion_memPartition`: the union of the sets in `memPartition f n` is `univ`
 * `finite_memPartition`: `memPartition f n` is finite
-
 -/
 
 @[expose] public section

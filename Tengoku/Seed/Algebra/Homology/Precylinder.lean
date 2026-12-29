@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ public import Tengoku.Seed.AlgebraicTopology.ModelCategory.PathObject
 In this file, we upgrade the definitions `HomologicalComplex.cylinder` and
 `HomologicalComplex.pathObject` to pre-cylinder objects and pre-path
 objects in the sense of homotopical algebra.
-
 -/
 
 @[expose] public section
@@ -31,7 +30,7 @@ variable {C : Type*} [Category* C] [Preadditive C]
 
 /-- The precylinder object of a homological complex that is given by
 `HomologicalComplex.cylinder`. -/
-@[simps]
+@[simps, implicit_reducible]
 noncomputable def precylinder [K.HasCylinder] : Precylinder K where
   I := K.cylinder
   i₀ := cylinder.ι₀ _
@@ -40,7 +39,7 @@ noncomputable def precylinder [K.HasCylinder] : Precylinder K where
 
 /-- The pre-path object of a homological complex that is given by
 `HomologicalComplex.pathObject`. -/
-@[simps]
+@[simps, implicit_reducible]
 noncomputable def prepathObject [K.HasPathObject] : PrepathObject K where
   P := K.pathObject
   p₀ := pathObject.π₀ _

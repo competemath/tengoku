@@ -2,13 +2,13 @@
 Copyright (c) 2024 Jack McKoen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jack McKoen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Limits
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Colimits
+public import Tengoku.Seed.CategoryTheory.Limits.Types.Limits
 
 /-!
 # Binary (co)products of type-valued functors
@@ -19,7 +19,6 @@ Also defines isomorphisms to the categorical product and coproduct, respectively
 -/
 
 @[expose] public section
-
 
 open CategoryTheory Limits ConcreteCategory
 

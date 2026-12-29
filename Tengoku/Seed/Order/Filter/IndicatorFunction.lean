@@ -2,7 +2,7 @@
 Copyright (c) 2020 Zhouhang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zhouhang Zhou, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,8 @@ public import Tengoku.Seed.Algebra.Group.Indicator
 public import Tengoku.Seed.Order.CompleteLattice.Finset
 public import Tengoku.Seed.Order.ConditionallyCompleteLattice.Basic
 public import Tengoku.Seed.Order.Filter.AtTopBot.Defs
-public import Tengoku.Seed.Order.Filter.Tendsto
+
+import Tengoku.Seed.Order.Filter.Tendsto
 
 /-!
 # Indicator function and filters
@@ -18,6 +19,7 @@ public import Tengoku.Seed.Order.Filter.Tendsto
 Properties of additive and multiplicative indicator functions involving `=ᶠ` and `≤ᶠ`.
 
 ## Tags
+
 indicator, characteristic, filter
 -/
 
@@ -34,7 +36,7 @@ variable [One M] {s t : Set α} {f g : α → M} {l : Filter α}
 @[to_additive]
 theorem mulIndicator_eventuallyEq (hf : f =ᶠ[l ⊓ 𝓟 s] g) (hs : s =ᶠ[l] t) :
     mulIndicator s f =ᶠ[l] mulIndicator t g :=
-  (eventually_inf_principal.1 hf).mp <| hs.mem_iff.mono fun x hst hfg =>
+  (eventually_inf_principal.1 hf).mp <| hs.mono fun x hst hfg =>
     by_cases
       (fun hxs : x ∈ s => by simp only [*, hst.1 hxs, mulIndicator_of_mem])
       (fun hxs => by simp only [mulIndicator_of_notMem, hxs, mt hst.2 hxs, not_false_eq_true])
@@ -110,7 +112,7 @@ protected theorem Filter.EventuallyEq.mulSupport [One β] {f g : α → β} {l :
 @[to_additive]
 protected theorem Filter.EventuallyEq.mulIndicator [One β] {l : Filter α} {f g : α → β} {s : Set α}
     (hfg : f =ᶠ[l] g) : s.mulIndicator f =ᶠ[l] s.mulIndicator g :=
-  mulIndicator_eventuallyEq (hfg.filter_mono inf_le_left) EventuallyEq.rfl
+  mulIndicator_eventuallyEq (hfg.filter_mono inf_le_left) .rfl
 
 @[to_additive]
 theorem Filter.EventuallyEq.mulIndicator_one [One β] {l : Filter α} {f : α → β} {s : Set α}
@@ -118,18 +120,24 @@ theorem Filter.EventuallyEq.mulIndicator_one [One β] {l : Filter α} {f : α �
   hf.mulIndicator.trans <| by rw [mulIndicator_one']
 
 @[to_additive]
-theorem Filter.EventuallyEq.of_mulIndicator [One β] {l : Filter α} {f : α → β}
+theorem Filter.EventuallyEqSet.of_mulIndicator [One β] {l : Filter α} {f : α → β}
     (hf : ∀ᶠ x in l, f x ≠ 1) {s t : Set α} (h : s.mulIndicator f =ᶠ[l] t.mulIndicator f) :
     s =ᶠ[l] t := by
   have : ∀ {s : Set α}, Function.mulSupport (s.mulIndicator f) =ᶠ[l] s := fun {s} ↦ by
     rw [mulSupport_mulIndicator]
-    exact (hf.mono fun x hx ↦ and_iff_left hx).set_eq
+    exact hf.mono fun x hx ↦ and_iff_left hx
   exact this.symm.trans <| h.mulSupport.trans this
 
+@[to_additive (attr := deprecated (since := "2026-08-14"))]
+alias Filter.EventuallyEq.of_mulIndicator := Filter.EventuallyEqSet.of_mulIndicator
+
 @[to_additive]
-theorem Filter.EventuallyEq.of_mulIndicator_const [One β] {l : Filter α} {c : β} (hc : c ≠ 1)
+theorem Filter.EventuallyEqSet.of_mulIndicator_const [One β] {l : Filter α} {c : β} (hc : c ≠ 1)
     {s t : Set α} (h : s.mulIndicator (fun _ ↦ c) =ᶠ[l] t.mulIndicator fun _ ↦ c) : s =ᶠ[l] t :=
   .of_mulIndicator (Eventually.of_forall fun _ ↦ hc) h
+
+@[to_additive (attr := deprecated (since := "2026-08-14"))]
+alias Filter.EventuallyEq.of_mulIndicator_const := Filter.EventuallyEqSet.of_mulIndicator_const
 
 @[to_additive]
 theorem Filter.mulIndicator_const_eventuallyEq [One β] {l : Filter α} {c : β} (hc : c ≠ 1)

@@ -2,7 +2,7 @@
 Copyright (c) 2018 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon, Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -117,6 +117,10 @@ is not present. -/
 /-- Non-dependent version of `Pi.vadd`. Lean gets confused by the dependent instance
 if this is not present. -/]
 instance hasSMul {α : Type*} [SMul M α] : SMul M (ι → α) := Pi.instSMul
+
+protected lemma smul_def {R E X : Type*} [SMul R E] (c : R) (f : X → E) :
+    (fun (_ : X) ↦ c) • f = c • f :=
+  rfl
 
 /-- Non-dependent version of `Pi.smulCommClass`. Lean gets confused by the dependent instance if
 this is not present. -/

@@ -2,16 +2,16 @@
 Copyright (c) 2022 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Convex.Cone.Extension
-public import Tengoku.Seed.Analysis.Convex.Gauge
-public import Tengoku.Seed.Analysis.Convex.Topology
 public import Tengoku.Seed.Analysis.RCLike.Extend
 public import Tengoku.Seed.Topology.Algebra.Module.FiniteDimension
-public import Tengoku.Seed.Topology.Algebra.Module.LocallyConvex
+
+import Tengoku.Seed.Analysis.Convex.Cone.Extension
+import Tengoku.Seed.Analysis.Convex.Gauge
+import Tengoku.Seed.Topology.Algebra.Module.LocallyConvex
 
 /-!
 # Separation Hahn-Banach theorem
@@ -21,6 +21,7 @@ exists a continuous linear functional separating them, geometrically meaning tha
 a plane between them.
 
 We provide many variations to stricten the result under more assumptions on the convex sets:
+
 * `geometric_hahn_banach_open`: One set is open. Weak separation.
 * `geometric_hahn_banach_open_point`, `geometric_hahn_banach_point_open`: One set is open, the
   other is a singleton. Weak separation.
@@ -68,8 +69,8 @@ theorem separate_convex_open_set [TopologicalSpace E] [AddCommGroup E] [IsTopolo
       (hφ₂ x).trans_lt (gauge_lt_one_of_mem_of_isOpen hs₂ hx)
     refine ⟨⟨φ, ?_⟩, hφ₃, hφ₄⟩
     refine
-      φ.continuous_of_nonzero_on_open _ (hs₂.vadd (-x₀)) (Nonempty.vadd_set ⟨0, hs₀⟩)
-        (vadd_set_subset_iff.mpr fun x hx => ?_)
+      φ.continuous_of_ne_zero_on_open _ (hs₂.vadd (-x₀)) (Nonempty.vadd_set ⟨0, hs₀⟩) ?_
+    rintro _ ⟨x, hx, rfl⟩
     change φ (-x₀ + x) ≠ 0
     rw [map_add, map_neg]
     specialize hφ₄ x hx

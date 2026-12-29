@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ public import Tengoku.Seed.Order.SuccPred.Limit
 If `J` is a linearly ordered type, `j : J`,
 and `m : Set.Ici j` is successor limit, then
 `↑m : J` is also successor limit.
-
 -/
 
 public section
@@ -26,19 +25,19 @@ namespace Set.Ici
 
 lemma isSuccLimit_coe {J : Type u} [LinearOrder J] {j : J}
     (m : Set.Ici j) (hm : Order.IsSuccLimit m) :
-    Order.IsSuccLimit m.1 :=
-  ⟨Set.not_isMin_coe _ hm.1, fun b ↦ by
+    Order.IsSuccLimit m.val :=
+  ⟨Set.not_isMin_coe _ hm.not_isMin, fun b ↦ by
     simp only [CovBy, not_lt, not_and, not_forall, not_le]
     intro hb
     by_cases hb' : j ≤ b
-    · have := hm.2 ⟨b, hb'⟩
+    · have := hm.isSuccPrelimit ⟨b, hb'⟩
       rw [not_covBy_iff (by exact hb)] at this
       obtain ⟨⟨x, h₁⟩, h₂, h₃⟩ := this
       refine ⟨x, h₂, h₃⟩
     · simp only [not_le] at hb'
       refine ⟨j, hb', ?_⟩
       by_contra!
-      apply hm.1
+      apply hm.not_isMin
       rintro ⟨k, hk⟩ _
       exact this.trans (by simpa using hk)⟩
 

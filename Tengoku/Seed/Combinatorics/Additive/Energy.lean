@@ -2,14 +2,12 @@
 Copyright (c) 2022 Yaël Dillies, Ella Yu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Ella Yu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.BigOperators.Ring.Finset
-public import Tengoku.Seed.Data.Finset.Prod
-public import Tengoku.Seed.Data.Fintype.Prod
 public import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Basic
+public import Tengoku.Seed.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # Additive energy
@@ -25,6 +23,7 @@ additive combinatorics.
 ## Notation
 
 The following notations are defined in the `Combinatorics.Additive` scope:
+
 * `E[s, t]` for `Finset.addEnergy s t`.
 * `Eₘ[s, t]` for `Finset.mulEnergy s t`.
 * `E[s]` for `E[s, s]`.

@@ -2,28 +2,33 @@
 Copyright (c) 2023 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser, Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Subsemigroup.MulOpposite
+public import Tengoku.Seed.Algebra.Group.Equiv.Opposite
 public import Tengoku.Seed.Algebra.Group.Submonoid.Basic
-public import Tengoku.Seed.Algebra.Group.Opposite
+public import Tengoku.Seed.Algebra.Group.Subsemigroup.MulOpposite
+
+import Tengoku.Seed.Algebra.Group.Opposite
 
 /-!
 # Submonoid of opposite monoids
 
 For every monoid `M`, we construct an equivalence between submonoids of `M` and that of `Mᵐᵒᵖ`.
-
 -/
 
 @[expose] public section
 
 assert_not_exists MonoidWithZero
 
-variable {ι : Sort*} {M : Type*} [MulOneClass M]
+variable {ι : Sort*} {M : Type*}
 
 namespace Submonoid
+
+section MulOneClass
+
+variable [MulOneClass M]
 
 /-- Pull a submonoid back to an opposite submonoid along `MulOpposite.unop` -/
 @[to_additive (attr := simps) /-- Pull an additive submonoid back to an opposite submonoid along
@@ -61,7 +66,7 @@ theorem unop_op (S : Submonoid M) : S.op.unop = S := rfl
 @[to_additive (attr := simp)]
 theorem op_unop (S : Submonoid Mᵐᵒᵖ) : S.unop.op = S := rfl
 
-/-! ### Lattice results -/
+/-! ## Lattice results -/
 
 @[to_additive]
 theorem op_le_iff {S₁ : Submonoid M} {S₂ : Submonoid Mᵐᵒᵖ} : S₁.op ≤ S₂ ↔ S₁ ≤ S₂.unop :=
@@ -184,5 +189,34 @@ theorem unop_closure (s : Set Mᵐᵒᵖ) : (closure s).unop = closure (MulOppos
 @[to_additive (attr := simps!) /-- Bijection between an additive submonoid `H` and its opposite. -/]
 def equivOp (H : Submonoid M) : H ≃ H.op :=
   MulOpposite.opEquiv.subtypeEquiv fun _ => Iff.rfl
+
+/-- Bijection between a submonoid `S` and `MulOpposite` of its opposite. -/
+@[to_additive (attr := simps!) addEquivOpAop
+  /-- Bijection between an additive submonoid and `AddOpposite` of its opposite. -/]
+def mulEquivOpMop (S : Submonoid M) : S ≃* (S.op)ᵐᵒᵖ where
+  toEquiv := S.equivOp.trans (MulOpposite.opEquiv : S.op ≃ (S.op)ᵐᵒᵖ)
+  map_mul' _ _ := rfl
+
+/-- Bijection between `MulOpposite` of a submonoid `S` and its opposite. -/
+@[to_additive (attr := simps!) aopAddEquivOp
+  /-- Bijection between `AddOpposite` of an additive submonoid and its opposite. -/]
+def mopMulEquivOp (S : Submonoid M) : Sᵐᵒᵖ ≃* S.op where
+  toEquiv := (MulOpposite.opEquiv : S ≃ Sᵐᵒᵖ).symm.trans S.equivOp
+  map_mul' _ _ := rfl
+
+end MulOneClass
+
+section CommMonoid
+
+variable [CommMonoid M]
+
+/-- Bijection between a submonoid `S` and its opposite as a monoid equivalence. -/
+@[to_additive (attr := simps!)
+  /-- Bijection between an additive submonoid and its opposite as an additive equivalence. -/]
+def mulEquivOp (S : Submonoid M) : S ≃* S.op where
+  toEquiv := S.equivOp
+  map_mul' x y := by ext; simp [MulOpposite.op_mul, mul_comm]
+
+end CommMonoid
 
 end Submonoid

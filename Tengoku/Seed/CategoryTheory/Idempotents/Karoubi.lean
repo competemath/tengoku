@@ -2,13 +2,12 @@
 Copyright (c) 2022 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Idempotents.Basic
 public import Tengoku.Seed.CategoryTheory.Preadditive.AdditiveFunctor
-public import Tengoku.Seed.CategoryTheory.Equivalence
 
 /-!
 # The Karoubi envelope of a category
@@ -17,11 +16,10 @@ In this file, we define the Karoubi envelope `Karoubi C` of a category `C`.
 
 ## Main constructions and definitions
 
-- `Karoubi C` is the Karoubi envelope of a category `C`: it is an idempotent
+* `Karoubi C` is the Karoubi envelope of a category `C`: it is an idempotent
   complete category. It is also preadditive when `C` is preadditive.
-- `toKaroubi C : C ⥤ Karoubi C` is a fully faithful functor, which is an equivalence
+* `toKaroubi C : C ⥤ Karoubi C` is a fully faithful functor, which is an equivalence
   (`toKaroubiIsEquivalence`) when `C` is idempotent complete.
-
 -/
 
 @[expose] public section
@@ -128,7 +126,7 @@ theorem coe_p (X : C) : (X : Karoubi C).p = 𝟙 X := rfl
 
 @[simp]
 theorem eqToHom_f {P Q : Karoubi C} (h : P = Q) :
-    Karoubi.Hom.f (eqToHom h) = P.p ≫ eqToHom (congr_arg Karoubi.X h) := by
+    Karoubi.Hom.f (eqToHom h) = P.p ≫ eqToHom congr(Karoubi.X $h) := by
   subst h
   simp only [eqToHom_refl, Karoubi.id_f, comp_id]
 
@@ -220,7 +218,6 @@ instance : IsIdempotentComplete (Karoubi C) := by
   use ⟨p.f, by rw [hp, p_comp p]⟩
   simp [hp]
 
-set_option backward.defeqAttrib.useBackward true in
 instance [IsIdempotentComplete C] : (toKaroubi C).EssSurj :=
   ⟨fun P => by
     rcases IsIdempotentComplete.idempotents_split P.X P.p P.idem with ⟨Y, i, e, ⟨h₁, h₂⟩⟩
@@ -284,7 +281,6 @@ theorem decompId_p_naturality {P Q : Karoubi C} (f : P ⟶ Q) :
 theorem zsmul_hom [Preadditive C] {P Q : Karoubi C} (n : ℤ) (f : P ⟶ Q) : (n • f).f = n • f.f :=
   map_zsmul (inclusionHom P Q) n f
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `X : Karoubi C`, then `X` is a retract of `((toKaroubi C).obj X.X)`. -/
 @[simps]
 def retract (X : Karoubi C) : Retract X ((toKaroubi C).obj X.X) where

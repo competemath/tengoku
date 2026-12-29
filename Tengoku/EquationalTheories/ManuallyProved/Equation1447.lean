@@ -1,7 +1,7 @@
 -- Tengoku.EquationalTheories.ManuallyProved.Equation1447: verified translations of equational_theories/ManuallyProved/Equation1447.lean (1 theorem)
 import Tengoku.Seed.Logic.Function.Defs
 import Tengoku.Seed.Data.Set.Basic
-import Tengoku.Seed.Data.Real.Sqrt
+import Tengoku.Seed.Analysis.Real.Sqrt
 import Tengoku.Seed.Topology.Instances.AddCircle.Real
 import Lean.Elab.Exception
 import Lean.Elab.Declaration

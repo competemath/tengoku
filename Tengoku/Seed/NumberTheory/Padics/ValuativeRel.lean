@@ -2,15 +2,20 @@
 Copyright (c) 2025 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.NumberTheory.Padics.PadicNumbers
-public import Tengoku.Seed.RingTheory.Valuation.RankOne
+public import Tengoku.Seed.NumberTheory.Padics.PadicIntegers
+public import Tengoku.Seed.Topology.Algebra.ValuativeRel.ValuativeTopology
+
+import Tengoku.Seed.RingTheory.Valuation.RankOne
 
 /-!
 # p-adic numbers with a valuative relation
+
+The instance `IsNonarchimedeanLocalField ℚ_[p]`, which builds on the instances constructed here,
+can be found in `Mathlib/NumberTheory/Padics/LocalField.lean`.
 
 ## Tags
 
@@ -22,7 +27,7 @@ public section
 variable {p : ℕ} [hp : Fact p.Prime] {Γ₀ : Type*} [LinearOrderedCommMonoidWithZero Γ₀]
     (v : Valuation ℚ_[p] Γ₀)
 
-open ValuativeRel WithZero
+open ValuativeRel WithZero Valuation MonoidWithZeroHom.ValueGroup₀
 
 namespace Padic
 
@@ -44,5 +49,49 @@ instance : IsNontrivial ℚ_[p] where
   condition := ⟨ValuativeRel.valuation _ p, valuation_p_ne_zero _, (valuation_p_lt_one _).ne⟩
 
 instance : IsRankLeOne ℚ_[p] := .of_compatible_mulArchimedean mulValuation
+
+instance : IsValuativeTopology ℚ_[p] := by
+  refine IsValuativeTopology.of_mem_nhds_zero_iff_vle (mulValuation (p := p)) fun {s} ↦ ?_
+  rw [Metric.mem_nhds_iff]
+  have h1p : (1 : ℝ) < p := mod_cast hp.out.one_lt
+  constructor
+  · -- A metric ball `‖·‖ < ε` contains the valuation ball of radius `v (p ^ n)` for large `n`.
+    intro ⟨ε, hε, hball⟩
+    obtain ⟨n, hn⟩ := exists_pow_lt_of_lt_one hε (inv_lt_one_of_one_lt₀ h1p)
+    have hnorm : ‖(p : ℚ_[p]) ^ n‖ < ε := by simpa [norm_pow, norm_p] using hn
+    refine ⟨Units.mk0 (mulValuation.restrict (p ^ n)) ?_,
+      fun z hz ↦ hball (mem_ball_zero_iff.mpr ?_)⟩
+    · exact (ne_zero_iff _).mpr (pow_ne_zero _ (Nat.cast_ne_zero.mpr hp.out.ne_zero))
+    simp only [Set.mem_ofPred_eq, Units.val_mk0, restrict_lt_iff] at hz
+    exact (norm_lt_norm_iff_mulValuation_lt.mpr hz).trans hnorm
+  · -- Conversely, a valuation ball `v · < γ` is the metric ball of radius `p ^ log γ`.
+    intro ⟨γ, hγ⟩
+    refine ⟨p ^ log (embedding γ.val), zpow_pos (by positivity) _, fun _ hz ↦ hγ ?_⟩
+    rw [mem_ball_zero_iff, norm_lt_zpow_iff_mulValuation_lt_exp, exp_log (by simp)] at hz
+    simpa [restrict_lt_iff_lt_embedding] using hz
+
+lemma vle_one_iff_norm_le_one {x : ℚ_[p]} : x ≤ᵥ 1 ↔ ‖x‖ ≤ 1 :=
+  (Valuation.vle_one_iff mulValuation).trans mulValuation_le_one_iff_norm_le_one
+
+lemma valuation_le_one_iff_norm_le_one {x : ℚ_[p]} :
+    ValuativeRel.valuation ℚ_[p] x ≤ 1 ↔ ‖x‖ ≤ 1 :=
+  (Valuation.vle_one_iff _).symm.trans vle_one_iff_norm_le_one
+
+lemma integers : Valuation.Integers (ValuativeRel.valuation ℚ_[p]) ℤ_[p] where
+  hom_inj _ _ := PadicInt.ext
+  map_le_one x := valuation_le_one_iff_norm_le_one.mpr x.property
+  exists_of_le_one {r} hr := ⟨⟨r, valuation_le_one_iff_norm_le_one.mp hr⟩, rfl⟩
+
+/-- The valuative relation on `ℤ_[p]`, pulled back from `ℚ_[p]` along the inclusion. -/
+noncomputable instance : ValuativeRel ℤ_[p] :=
+  .ofValuation (mulValuation.comap (algebraMap ℤ_[p] ℚ_[p]))
+
+instance : (mulValuation.comap (algebraMap ℤ_[p] ℚ_[p])).Compatible := .ofValuation _
+
+instance : ValuativeExtension ℤ_[p] ℚ_[p] where
+  vle_iff_vle := Iff.rfl
+
+instance : IsValuativeTopology ℤ_[p] :=
+  .of_integers integers Topology.IsInducing.subtypeVal
 
 end Padic

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -124,9 +124,8 @@ def liftEquiv : (𝒜 →ₐᵍ[R] (ℬ · |>.restrictScalars R)) ≃ ((𝒜 · 
       map_mem hx := by
         obtain ⟨x, rfl⟩ := toBaseChange_surjective' _ _ hx
         induction x with
-        | zero => simp
         | add => simp_all [add_mem]
-        | tmul r x => simpa using smul_mem _ _ <| by exact f.map_mem x.2 }
+        | tmul r x => simpa using smul_mem _ _ <| by exact f.map_mem x.property }
   invFun f :=
     { AlgHom.liftEquiv R S A B |>.symm f with
       map_mem hx := f.map_mem <| tmul_mem_baseChange_of_mem _ hx }
@@ -143,11 +142,13 @@ variable {𝒜 ℬ}
 
 variable (S 𝒜)
 
-/-- Graded version of  `Algebra.TensorProduct.includeRight`, i.e. the inclusion from a graded
+/--
+Graded version of  `Algebra.TensorProduct.includeRight`, i.e. the inclusion from a graded
 `R`-algebra `𝒜` to its base change to `S` and then restricted back to `R`. (The restriction does
 not change the actual sets).
 
-In categorical terms, this is the unit of the adjunction `GradedAlgHom.liftEquiv`. -/
+In categorical terms, this is the unit of the adjunction `GradedAlgHom.liftEquiv`.
+-/
 def includeRight : 𝒜 →ₐᵍ[R] (𝒜 · |>.baseChange S |>.restrictScalars R) where
   __ := Algebra.TensorProduct.includeRight
   map_mem hx := tmul_mem_baseChange_of_mem _ hx

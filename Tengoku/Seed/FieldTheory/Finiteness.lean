@@ -2,7 +2,7 @@
 Copyright (c) 2019 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,11 +11,9 @@ public import Tengoku.Seed.LinearAlgebra.Dimension.Finite
 
 /-!
 # A module over a division ring is Noetherian if and only if it is finite.
-
 -/
 
 @[expose] public section
-
 
 universe u v
 
@@ -25,12 +23,10 @@ namespace IsNoetherian
 
 variable {K : Type u} {V : Type v} [DivisionRing K] [AddCommGroup V] [Module K V]
 
-/-- A module over a division ring is Noetherian if and only if
-its dimension (as a cardinal) is strictly less than the first infinite cardinal `ℵ₀`.
--/
+/-- A module over a division ring is Noetherian if and only if it has finite dimension. -/
 theorem iff_rank_lt_aleph0 : IsNoetherian K V ↔ Module.rank K V < ℵ₀ := by
   let b := Basis.ofVectorSpace K V
-  rw [← b.mk_eq_rank'', lt_aleph0_iff_set_finite]
+  rw [← b.mk_eq_rank'', mk_set_lt_aleph0_iff]
   constructor
   · intro
     exact (Basis.ofVectorSpaceIndex.linearIndependent K V).set_finite_of_isNoetherian
@@ -42,9 +38,11 @@ theorem iff_rank_lt_aleph0 : IsNoetherian K V ↔ Module.rank K V < ℵ₀ := by
     rw [Set.Finite.coe_toFinset, ← b.span_eq, Basis.coe_ofVectorSpace, Subtype.range_coe]
 
 /-- In a Noetherian module over a division ring, all bases are indexed by a finite type. -/
+-- TODO: state in terms of `Finite`
 @[instance_reducible]
 noncomputable def fintypeBasisIndex {ι : Type*} [IsNoetherian K V] (b : Basis ι K V) : Fintype ι :=
-  b.fintypeIndexOfRankLtAleph0 (rank_lt_aleph0 K V)
+  have := b.finite_index_of_rank_lt_aleph0 (rank_lt_aleph0 K V)
+  Fintype.ofFinite ι
 
 /-- In a Noetherian module over a division ring,
 `Basis.ofVectorSpace` is indexed by a finite type. -/

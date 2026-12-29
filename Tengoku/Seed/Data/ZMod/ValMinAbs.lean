@@ -2,12 +2,13 @@
 Copyright (c) 2019 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.ZMod.Basic
-public import Tengoku.Seed.Tactic.Linarith
+
+import Tengoku.Seed.Tactic.Linarith
 
 /-!
 # Absolute value in `ZMod n`
@@ -158,7 +159,7 @@ lemma val_eq_ite_valMinAbs [NeZero n] (a : ZMod n) :
 lemma prime_ne_zero (p q : ℕ) [hp : Fact p.Prime] [hq : Fact q.Prime] (hpq : p ≠ q) :
     (q : ZMod p) ≠ 0 := by
   rwa [← Nat.cast_zero, Ne, natCast_eq_natCast_iff, Nat.modEq_zero_iff_dvd,
-    ← hp.1.coprime_iff_not_dvd, Nat.coprime_primes hp.1 hq.1]
+    ← hp.out.coprime_iff_not_dvd, Nat.coprime_primes hp.out hq.out]
 
 variable {n a : ℕ}
 

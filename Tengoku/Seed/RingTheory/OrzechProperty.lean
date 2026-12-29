@@ -2,47 +2,45 @@
 Copyright (c) 2024 Jz Pan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jz Pan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.TransferInstance
 public import Tengoku.Seed.RingTheory.Finiteness.Cardinality
 
 /-!
-
 # Orzech property of rings
 
 In this file we define the following property of rings:
 
-- `OrzechProperty R` is a type class stating that `R` satisfies the following property:
+* `OrzechProperty R` is a type class stating that `R` satisfies the following property:
   for any finitely generated `R`-module `M`, any surjective homomorphism `f : N → M`
   from a submodule `N` of `M` to `M` is injective.
-  It was introduced in papers by Orzech [orzech1971], Djoković [djokovic1973] and
-  Ribenboim [ribenboim1971], under the names `Π`-ring or `Π₁`-ring.
-  It implies the strong rank condition (that is, the existence of an injective linear map
-  `(Fin n → R) →ₗ[R] (Fin m → R)` implies `n ≤ m`)
+  It was introduced in papers by Orzech
+  ({cite "orzech1971"}[Orzech 1971]), Djoković
+  ({cite "djokovic1973"}[Djoković 1973]) and Ribenboim ({cite "ribenboim1971"}[Ribenboim 1971]),
+  under the names `Π`-ring or `Π₁`-ring. It implies the strong rank condition (that is, the
+  existence of an injective linear map `(Fin n → R) →ₗ[R] (Fin m → R)` implies `n ≤ m`)
   if the ring is nontrivial (see `Mathlib/LinearAlgebra/InvariantBasisNumber.lean`).
 
 It's proved in the above papers that
 
-- a left-Noetherian ring (not necessarily commutative) satisfies the `OrzechProperty`,
+* a left-Noetherian ring (not necessarily commutative) satisfies the `OrzechProperty`,
   which in particular includes the division ring case
   (see `Mathlib/RingTheory/Noetherian/Orzech.lean`);
-- a commutative ring satisfies the `OrzechProperty`
+* a commutative ring satisfies the `OrzechProperty`
   (see `Mathlib/RingTheory/FiniteType.lean`).
 
 ## References
 
-* [Orzech, Morris. *Onto endomorphisms are isomorphisms*][orzech1971]
-* [Djoković, D. Ž. *Epimorphisms of modules which must be isomorphisms*][djokovic1973]
-* [Ribenboim, Paulo.
-  *Épimorphismes de modules qui sont nécessairement des isomorphismes*][ribenboim1971]
+* {cite "orzech1971"}[M. Orzech, _Onto endomorphisms are isomorphisms_]
+* {cite "djokovic1973"}[D. Ž. Djoković, _Epimorphisms of modules which must be isomorphisms_]
+* {cite "ribenboim1971"}[P. Ribenboim,
+  _Épimorphismes de modules qui sont nécessairement des isomorphismes_]
 
 ## Tags
 
 free module, rank, Orzech property, (strong) rank condition, invariant basis number, IBN
-
 -/
 
 public section
@@ -53,13 +51,15 @@ open Function
 
 variable (R : Type u) [Semiring R]
 
-/-- A ring `R` satisfies the Orzech property, if for any finitely generated `R`-module `M`,
+/--
+A ring `R` satisfies the Orzech property, if for any finitely generated `R`-module `M`,
 any surjective homomorphism `f : N → M` from a submodule `N` of `M` to `M` is injective.
 
 NOTE: In the definition we need to assume that `M` has the same universe level as `R`, but it
 in fact implies the universe polymorphic versions
 `OrzechProperty.injective_of_surjective_of_injective`
-and `OrzechProperty.injective_of_surjective_of_submodule`. -/
+and `OrzechProperty.injective_of_surjective_of_submodule`.
+-/
 @[mk_iff]
 class OrzechProperty : Prop where
   injective_of_surjective_of_submodule' : ∀ {M : Type u} [AddCommMonoid M] [Module R M]

@@ -2,14 +2,13 @@
 Copyright (c) 2026 Robert Hawkins. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Hawkins
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.Bialgebra.Hom
 public import Tengoku.Seed.RingTheory.Coalgebra.Quotient
 public import Tengoku.Seed.RingTheory.Ideal.Quotient.Operations
-public import Tengoku.Seed.RingTheory.TensorProduct.Maps
 
 /-!
 # Bialgebra structure on quotients

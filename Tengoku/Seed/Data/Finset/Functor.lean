@@ -2,14 +2,14 @@
 Copyright (c) 2021 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Std.Control.AlternativeMonad
-public import Tengoku.Seed.Data.Finset.Lattice.Union
 public import Tengoku.Seed.Data.Finset.NAry
 public import Tengoku.Seed.Data.Multiset.Functor
+
+import Tengoku.Seed.Data.Finset.Lattice.Union
 
 /-!
 # Functoriality of `Finset`
@@ -24,7 +24,6 @@ then we could provide the instances for types with decidable equality.
 -/
 
 @[expose] public section
-
 
 universe u
 
@@ -54,7 +53,6 @@ end Functor
 
 /-! ### Pure -/
 
-
 protected instance pure : Pure Finset :=
   ⟨fun x => {x}⟩
 
@@ -62,7 +60,6 @@ protected instance pure : Pure Finset :=
 theorem pure_def {α} : (pure : α → Finset α) = singleton := rfl
 
 /-! ### Applicative functor -/
-
 
 section Applicative
 
@@ -145,7 +142,6 @@ end Applicative
 
 /-! ### Monad -/
 
-
 section Monad
 
 variable [∀ P, Decidable P]
@@ -168,7 +164,6 @@ end Monad
 
 /-! ### Alternative functor -/
 
-
 section Alternative
 
 variable [∀ P, Decidable P]
@@ -189,7 +184,6 @@ end Alternative
 
 /-! ### Traversable functor -/
 
-
 section Traversable
 
 variable {α β γ : Type u} {F G : Type u → Type u} [Applicative F] [Applicative G]
@@ -197,7 +191,7 @@ variable {α β γ : Type u} {F G : Type u → Type u} [Applicative F] [Applicat
 
 /-- Traverse function for `Finset`. -/
 def traverse [DecidableEq β] (f : α → F β) (s : Finset α) : F (Finset β) :=
-  Multiset.toFinset <$> Multiset.traverse f s.1
+  Multiset.toFinset <$> Multiset.traverse f s.val
 
 @[simp]
 theorem id_traverse [DecidableEq α] (s : Finset α) : traverse (pure : α → Id α) s = pure s := by
@@ -214,7 +208,7 @@ open scoped Classical in
 @[simp]
 theorem map_comp_coe_apply (h : α → β) (s : Multiset α) :
     s.toFinset.image h = (h <$> s).toFinset :=
-  congrFun (map_comp_coe h) s
+  congr($(map_comp_coe h) s)
 
 open scoped Classical in
 theorem map_traverse (g : α → G β) (h : β → γ) (s : Finset α) :

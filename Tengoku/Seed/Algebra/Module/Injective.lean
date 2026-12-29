@@ -2,18 +2,19 @@
 Copyright (c) 2022 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
-public import Tengoku.Seed.Algebra.Module.Shrink
-public import Tengoku.Seed.LinearAlgebra.LinearPMap
-public import Tengoku.Seed.LinearAlgebra.Pi
-public import Tengoku.Seed.Logic.Small.Basic
 public import Tengoku.Seed.LinearAlgebra.BilinearMap
+public import Tengoku.Seed.LinearAlgebra.LinearPMap
+public import Tengoku.Seed.Logic.Small.Basic
 public import Tengoku.Seed.RingTheory.Ideal.Defs
 public import Tengoku.Seed.Tactic.NormNum
+
+import Tengoku.Seed.Algebra.Module.Shrink
+import Tengoku.Seed.LinearAlgebra.Pi
 
 /-!
 # Injective modules
@@ -23,6 +24,7 @@ public import Tengoku.Seed.Tactic.NormNum
 * `Module.Injective`: an `R`-module `Q` is injective if and only if every injective `R`-linear
   map descends to a linear map to `Q`, i.e. in the following diagram, if `f` is injective then there
   is an `R`-linear map `h : Y ⟶ Q` such that `g = h ∘ f`
+
   ```
   X --- f ---> Y
   |
@@ -36,7 +38,6 @@ public import Tengoku.Seed.Tactic.NormNum
 ## Main statements
 
 * `Module.Baer.injective`: an `R`-module is injective if it is Baer.
-
 -/
 
 @[expose] public section
@@ -105,26 +106,27 @@ section Ext
 
 variable {i f}
 
-@[ext (iff := false)]
+@[ext (iff := false), deprecated_arg to_fun_eq toLinearPMap_eq (since := "2026-12-09")]
 theorem ExtensionOf.ext {a b : ExtensionOf i f} (domain_eq : a.domain = b.domain)
-    (to_fun_eq : ∀ ⦃x : N⦄ ⦃ha : x ∈ a.domain⦄ ⦃hb : x ∈ b.domain⦄,
+    (toLinearPMap_eq : ∀ ⦃x : N⦄ ⦃ha : x ∈ a.domain⦄ ⦃hb : x ∈ b.domain⦄,
       a.toLinearPMap ⟨x, ha⟩ = b.toLinearPMap ⟨x, hb⟩) :
     a = b := by
   rcases a with ⟨a, a_le, e1⟩
   congr
-  exact LinearPMap.ext domain_eq to_fun_eq
+  exact LinearPMap.ext domain_eq toLinearPMap_eq
 
 /-- A dependent version of `ExtensionOf.ext` -/
+@[deprecated_arg to_fun_eq toLinearPMap_eq (since := "2026-12-09")]
 theorem ExtensionOf.dExt {a b : ExtensionOf i f} (domain_eq : a.domain = b.domain)
-    (to_fun_eq :
+    (toLinearPMap_eq :
       ∀ ⦃x : a.domain⦄ ⦃y : b.domain⦄, (x : N) = y → a.toLinearPMap x = b.toLinearPMap y) :
     a = b :=
-  ext domain_eq fun _ _ _ ↦ to_fun_eq rfl
+  ext domain_eq fun _ _ _ ↦ toLinearPMap_eq rfl
 
 theorem ExtensionOf.dExt_iff {a b : ExtensionOf i f} :
     a = b ↔ ∃ _ : a.domain = b.domain, ∀ ⦃x : a.domain⦄ ⦃y : b.domain⦄,
     (x : N) = y → a.toLinearPMap x = b.toLinearPMap y :=
-  ⟨fun r => r ▸ ⟨rfl, fun _ _ h => congr_arg a.toFun <| mod_cast h⟩, fun ⟨h1, h2⟩ =>
+  ⟨fun r => r ▸ ⟨rfl, fun _ _ h => congr(a.toFun $(mod_cast h))⟩, fun ⟨h1, h2⟩ =>
     ExtensionOf.dExt h1 h2⟩
 
 theorem ExtensionOf.toLinearPMap_injective :
@@ -165,7 +167,7 @@ def ExtensionOf.max {c : Set (ExtensionOf i f)} (hchain : IsChain (· ≤ ·) c)
   { LinearPMap.sSup _
       (IsChain.directedOn <| chain_linearPMap_of_chain_extensionOf hchain) with
     le := by
-      refine le_trans hnonempty.some.le <|
+      refine le_trans hnonempty.some.le
         (LinearPMap.le_sSup _ <|
             (Set.mem_image _ _ _).mpr ⟨hnonempty.some, hnonempty.choose_spec, rfl⟩).1
     is_extension := fun m => by
@@ -188,15 +190,16 @@ instance ExtensionOf.inhabited : Inhabited (ExtensionOf i f) where
   default :=
     { domain := LinearMap.range i
       toFun :=
-        { toFun := fun x => f x.2.choose
+        { toFun := fun x => f x.property.choose
           map_add' := fun x y => by
-            have eq1 : _ + _ = (x + y).1 := congr_arg₂ (· + ·) x.2.choose_spec y.2.choose_spec
-            rw [← map_add, ← (x + y).2.choose_spec] at eq1
+            have eq1 : _ + _ = (x + y).val :=
+              congr($(x.property.choose_spec) + $(y.property.choose_spec))
+            rw [← map_add, ← (x + y).property.choose_spec] at eq1
             dsimp
             rw [← Fact.out (p := Function.Injective i) eq1, map_add]
           map_smul' := fun r x => by
-            have eq1 : r • _ = (r • x).1 := congr_arg (r • ·) x.2.choose_spec
-            rw [← map_smul, ← (r • x).2.choose_spec] at eq1
+            have eq1 : r • _ = (r • x).val := congr(r • $(x.property.choose_spec))
+            rw [← map_smul, ← (r • x).property.choose_spec] at eq1
             dsimp
             rw [← Fact.out (p := Function.Injective i) eq1, map_smul] }
       le := le_refl _
@@ -205,7 +208,7 @@ instance ExtensionOf.inhabited : Inhabited (ExtensionOf i f) where
         dsimp
         apply congrArg
         exact Fact.out (p := Function.Injective i)
-          (⟨i m, ⟨_, rfl⟩⟩ : LinearMap.range i).2.choose_spec.symm }
+          (⟨i m, ⟨_, rfl⟩⟩ : LinearMap.range i).property.choose_spec.symm }
 
 /-- Since every nonempty chain has a maximal element, by Zorn's lemma, there is a maximal
 `extension_of i f`. -/
@@ -227,8 +230,8 @@ variable {f}
 
 set_option backward.privateInPublic true in
 private theorem extensionOfMax_adjoin.aux1 {y : N} (x : supExtensionOfMaxSingleton i f y) :
-    ∃ (a : (extensionOfMax i f).domain) (b : R), x.1 = a.1 + b • y := by
-  have mem1 : x.1 ∈ (_ : Set _) := x.2
+    ∃ (a : (extensionOfMax i f).domain) (b : R), x.val = a.val + b • y := by
+  have mem1 : x.val ∈ (_ : Set _) := x.property
   rw [Submodule.coe_sup] at mem1
   rcases mem1 with ⟨a, a_mem, b, b_mem : b ∈ (Submodule.span R _ : Submodule R N), eq1⟩
   rw [Submodule.mem_span_singleton] at b_mem
@@ -295,7 +298,7 @@ theorem ExtensionOfMaxAdjoin.extendIdealTo_wd (h : Module.Baer R Q) {y : N} (r r
     (eq1 : r • y = r' • y) : ExtensionOfMaxAdjoin.extendIdealTo i f h y r =
     ExtensionOfMaxAdjoin.extendIdealTo i f h y r' := by
   rw [← sub_eq_zero, ← map_sub]
-  convert! ExtensionOfMaxAdjoin.extendIdealTo_wd' i f h (r - r') _
+  convert ExtensionOfMaxAdjoin.extendIdealTo_wd' i f h (r - r') _
   rw [sub_smul, sub_eq_zero, eq1]
 
 theorem ExtensionOfMaxAdjoin.extendIdealTo_eq (h : Module.Baer R Q) {y : N} (r : R)
@@ -324,7 +327,7 @@ theorem ExtensionOfMaxAdjoin.extensionToFun_wd (h : Module.Baer R Q) {y : N}
       at eq1
   have eq3 :=
     ExtensionOfMaxAdjoin.extendIdealTo_eq i f h (r - ExtensionOfMaxAdjoin.snd i x)
-      (by rw [← eq2]; exact Submodule.sub_mem _ (ExtensionOfMaxAdjoin.fst i x).2 ha)
+      (by rw [← eq2]; exact Submodule.sub_mem _ (ExtensionOfMaxAdjoin.fst i x).property ha)
   simp only [map_sub, sub_smul, sub_eq_iff_eq_add] at eq3
   unfold ExtensionOfMaxAdjoin.extensionToFun
   rw [eq3, ← add_assoc, ← (extensionOfMax i f).toLinearPMap.map_add, AddMemClass.mk_add_mk]
@@ -395,7 +398,7 @@ protected theorem extension_property (h : Module.Baer R Q)
 theorem extension_property_addMonoidHom (h : Module.Baer ℤ Q)
     (f : M →+ N) (hf : Function.Injective f) (g : M →+ Q) : ∃ h : N →+ Q, h.comp f = g :=
   have ⟨g', hg'⟩ := h.extension_property f.toIntLinearMap hf g.toIntLinearMap
-  ⟨g', congr(LinearMap.toAddMonoidHom $hg')⟩
+  ⟨g', congr($(hg').toAddMonoidHom)⟩
 
 /-- **Baer's criterion** for injective module : a Baer module is an injective module, i.e. if every
 linear map from an ideal can be extended, then the module is injective. -/
@@ -425,7 +428,7 @@ lemma Module.ulift_injective_of_injective [Small.{v} R]
     (inj : Module.Injective R M) :
     Module.Injective R (ULift.{v'} M) := Module.Baer.injective fun I g ↦
   have ⟨g', hg'⟩ := Module.Baer.iff_injective.mpr inj I (ULift.moduleEquiv.toLinearMap ∘ₗ g)
-  ⟨ULift.moduleEquiv.symm.toLinearMap ∘ₗ g', fun r hr ↦ ULift.ext _ _ <| hg' r hr⟩
+  ⟨ULift.moduleEquiv.symm.toLinearMap ∘ₗ g', fun r hr ↦ ULift.ext <| hg' r hr⟩
 
 lemma Module.injective_of_ulift_injective
     (inj : Module.Injective R (ULift.{v'} M)) :
@@ -436,7 +439,7 @@ lemma Module.injective_of_ulift_injective
       (by exact ULift.moduleEquiv.symm.injective.comp <| hf.comp eX.injective)
       (ULift.moduleEquiv.symm.toLinearMap ∘ₗ g ∘ₗ eX.toLinearMap)
     ⟨ULift.moduleEquiv.toLinearMap ∘ₗ g' ∘ₗ ULift.moduleEquiv.symm.toLinearMap,
-      fun x ↦ by exact congr(ULift.down $(hg' ⟨x⟩))⟩
+      fun x ↦ by congrm ULift.down $(hg' ⟨x⟩)⟩
 
 variable (M) [Small.{v} R]
 
@@ -463,7 +466,6 @@ lemma Module.Injective.extension_property
 
 end lifting_property
 
-
 universe w in
 instance Module.Injective.pi
     (R : Type u) [Ring R] {ι : Type w} (M : ι → Type v) [Small.{v} R]
@@ -474,7 +476,7 @@ instance Module.Injective.pi
     choose l hl using fun i ↦ extension_property R _ _ _ f hf ((LinearMap.proj i).comp g)
     refine ⟨LinearMap.pi l, fun x ↦ ?_⟩
     ext i
-    exact DFunLike.congr_fun (hl i) x⟩
+    congrm $(hl i) x⟩
 
 set_option backward.isDefEq.respectTransparency false in
 universe u' in

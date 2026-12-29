@@ -2,7 +2,7 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -38,19 +38,20 @@ instance Real.instCompleteSpace : CompleteSpace ℝ := by
 namespace NNReal
 
 /-!
-### Topology on `ℝ≥0`
+## Topology on `ℝ≥0`
 All the instances are inherited from the corresponding structures on the reals.
-
 -/
 
 instance : TopologicalSpace ℝ≥0 := inferInstance
 
 instance : CompleteSpace ℝ≥0 :=
-  isClosed_Ici.completeSpace_coe
+  (completeSpace_iff_isComplete_range Nonneg.isUniformInducing_val).2 <| by
+    rw [Nonneg.range_val]
+    exact isClosed_Ici.isComplete
 
 @[fun_prop]
 theorem continuous_coe : Continuous ((↑) : ℝ≥0 → ℝ) :=
-  continuous_subtype_val
+  Nonneg.continuous_val
 
 /-- Embedding of `ℝ≥0` to `ℝ` as a bundled continuous map. -/
 @[simps -fullyApplied]
@@ -62,6 +63,6 @@ lemma coeNNRealReal_zero : ContinuousMap.coeNNRealReal 0 = 0 := rfl
 
 instance ContinuousMap.canLift {X : Type*} [TopologicalSpace X] :
     CanLift C(X, ℝ) C(X, ℝ≥0) ContinuousMap.coeNNRealReal.comp fun f => ∀ x, 0 ≤ f x where
-  prf f hf := ⟨⟨fun x => .mk (f x) (hf x), f.2.subtype_mk _⟩, DFunLike.ext' rfl⟩
+  prf f hf := ⟨⟨fun x => .mk (f x) (hf x), f.continuous.nonnegMk _⟩, DFunLike.ext' rfl⟩
 
 end NNReal

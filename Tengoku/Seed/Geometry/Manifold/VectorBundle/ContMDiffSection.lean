@@ -2,16 +2,12 @@
 Copyright (c) 2023 Heather Macbeth. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Heather Macbeth, Floris van Doorn, Michael Rothgang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Geometry.Manifold.Algebra.SMul
 public import Tengoku.Seed.Geometry.Manifold.Algebra.LieGroup
-public import Tengoku.Seed.Geometry.Manifold.MFDeriv.Basic
-public import Tengoku.Seed.Topology.ContinuousMap.Basic
-public import Tengoku.Seed.Geometry.Manifold.VectorBundle.Basic
-public import Tengoku.Seed.Geometry.Manifold.Notation
+public import Tengoku.Seed.Geometry.Manifold.Algebra.SMul
 
 /-!
 # `C^n` sections
@@ -21,11 +17,9 @@ sections of a vector bundle over a manifold `M` and prove that it's a module ove
 
 In passing, we prove that binary and finite sums, differences and scalar products of `C^n`
 sections are `C^n`.
-
 -/
 
 @[expose] public section
-
 
 open Bundle Filter Function
 
@@ -54,15 +48,15 @@ variable {f : M → 𝕜} {a : 𝕜} {s t : Π x : M, V x} {u : Set M} {x₀ : M
 
 lemma ContMDiffWithinAt.add_section (hs : CMDiffAt[u] n (T% s) x₀) (ht : CMDiffAt[u] n (T% t) x₀) :
     CMDiffAt[u] n (T% (s + t)) x₀ := by
-  rw [contMDiffWithinAt_section] at hs ht ⊢
+  rw [contMDiffWithinAt_section_iff] at hs ht ⊢
   set e := trivializationAt F V x₀
   refine (hs.add ht).congr_of_eventuallyEq ?_ ?_
   · apply eventually_of_mem (U := e.baseSet)
-    · exact mem_nhdsWithin_of_mem_nhds <|
+    · exact mem_nhdsWithin_of_mem_nhds
         (e.open_baseSet.mem_nhds <| mem_baseSet_trivializationAt F V x₀)
     · intro x hx
-      apply (e.linear 𝕜 hx).1
-  · apply (e.linear 𝕜 (FiberBundle.mem_baseSet_trivializationAt' x₀)).1
+      apply (e.linear 𝕜 hx).map_add
+  · apply (e.linear 𝕜 (FiberBundle.mem_baseSet_trivializationAt' x₀)).map_add
 
 lemma ContMDiffAt.add_section (hs : CMDiffAt n (T% s) x₀) (ht : CMDiffAt n (T% t) x₀) :
     CMDiffAt n (T% (s + t)) x₀ := by
@@ -79,11 +73,11 @@ lemma ContMDiff.add_section (hs : CMDiff n (T% s)) (ht : CMDiff n (T% t)) :
 
 lemma ContMDiffWithinAt.neg_section
     (hs : CMDiffAt[u] n (T% s) x₀) : CMDiffAt[u] n (T% (-s)) x₀ := by
-  rw [contMDiffWithinAt_section] at hs ⊢
+  rw [contMDiffWithinAt_section_iff] at hs ⊢
   set e := trivializationAt F V x₀
   refine hs.neg.congr_of_eventuallyEq ?_ ?_
   · apply eventually_of_mem (U := e.baseSet)
-    · exact mem_nhdsWithin_of_mem_nhds <|
+    · exact mem_nhdsWithin_of_mem_nhds
         (e.open_baseSet.mem_nhds <| mem_baseSet_trivializationAt F V x₀)
     · intro x hx
       apply (e.linear 𝕜 hx).map_neg
@@ -118,15 +112,15 @@ lemma ContMDiff.sub_section (hs : CMDiff n (T% s)) (ht : CMDiff n (T% t)) : CMDi
 
 lemma ContMDiffWithinAt.smul_section (hf : CMDiffAt[u] n f x₀) (hs : CMDiffAt[u] n (T% s) x₀) :
     CMDiffAt[u] n (T% (f • s)) x₀ := by
-  rw [contMDiffWithinAt_section] at hs ⊢
+  rw [contMDiffWithinAt_section_iff] at hs ⊢
   set e := trivializationAt F V x₀
   refine (hf.smul hs).congr_of_eventuallyEq ?_ ?_
   · apply eventually_of_mem (U := e.baseSet)
-    · exact mem_nhdsWithin_of_mem_nhds <|
+    · exact mem_nhdsWithin_of_mem_nhds
         (e.open_baseSet.mem_nhds <| mem_baseSet_trivializationAt F V x₀)
     · intro x hx
-      apply (e.linear 𝕜 hx).2
-  · apply (e.linear 𝕜 (FiberBundle.mem_baseSet_trivializationAt' x₀)).2
+      apply (e.linear 𝕜 hx).map_smul
+  · apply (e.linear 𝕜 (FiberBundle.mem_baseSet_trivializationAt' x₀)).map_smul
 
 lemma ContMDiffAt.smul_section (hf : CMDiffAt n f x₀) (hs : CMDiffAt n (T% s) x₀) :
     CMDiffAt n (T% (f • s)) x₀ := by
@@ -182,10 +176,12 @@ lemma ContMDiff.sum_section {s : Finset ι} (hs : ∀ i ∈ s, CMDiff n (T% (t i
     CMDiff n (T% (fun x ↦ (∑ i ∈ s, (t i x)))) :=
   fun x₀ ↦ .sum_section fun i hi ↦ (hs i hi) x₀
 
-/-- The scalar product `ψ • s` of a `C^k` function `ψ : M → 𝕜` and a section `s` of a vector
+/--
+The scalar product `ψ • s` of a `C^k` function `ψ : M → 𝕜` and a section `s` of a vector
 bundle `V → M` is `C^k` once `s` is `C^k` on an open set containing `tsupport ψ`.
 
-This is a vector bundle analogue of `contMDiff_of_tsupport`. -/
+This is a vector bundle analogue of `contMDiff_of_tsupport`.
+-/
 lemma ContMDiffOn.smul_section_of_tsupport {s : Π (x : M), V x} {ψ : M → 𝕜} (hψ : CMDiff[u] n ψ)
     (ht : IsOpen u) (ht' : tsupport ψ ⊆ u) (hs : CMDiff[u] n (T% s)) :
     CMDiff n (T% (ψ • s)) := by
@@ -300,6 +296,7 @@ namespace ContMDiffSection
 
 variable {I} {n} {F} {V}
 
+@[macro_inline]
 instance : DFunLike Cₛ^n⟮I; F, V⟯ M V where
   coe := ContMDiffSection.toFun
   coe_injective := by rintro ⟨⟩ ⟨⟩ h; congr
@@ -372,7 +369,7 @@ theorem coe_zsmul (s : Cₛ^n⟮I; F, V⟯) (z : ℤ) : ⇑(z • s : Cₛ^n⟮I
   rcases z with n | n
   · refine (coe_nsmul s n).trans ?_
     simp only [Int.ofNat_eq_natCast, natCast_zsmul]
-  · refine (congr_arg Neg.neg (coe_nsmul s (n + 1))).trans ?_
+  · refine congr(-$(coe_nsmul s (n + 1))).trans ?_
     simp only [negSucc_zsmul]
 
 instance instAddCommGroup : AddCommGroup Cₛ^n⟮I; F, V⟯ :=

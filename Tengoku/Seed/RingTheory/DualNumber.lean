@@ -2,13 +2,14 @@
 Copyright (c) 2024 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.DualNumber
 public import Tengoku.Seed.RingTheory.LocalRing.MaximalIdeal.Basic
-public import Tengoku.Seed.RingTheory.PrincipalIdealDomain
+
+import Tengoku.Seed.RingTheory.PrincipalIdealDomain
 
 /-!
 # Algebraic properties of dual numbers
@@ -18,7 +19,6 @@ public import Tengoku.Seed.RingTheory.PrincipalIdealDomain
 * `DualNumber.instLocalRing`: The dual numbers over a field `K` form a local ring.
 * `DualNumber.instPrincipalIdealRing`: The dual numbers over a field `K` form a principal ideal
   ring.
-
 -/
 
 public section

@@ -2,12 +2,12 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.PiZero
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Homology.Basic
+public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.PiZero
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.SigmaConst
 
 /-!
@@ -16,14 +16,15 @@ public import Tengoku.Seed.CategoryTheory.Limits.Preserves.SigmaConst
 The main definition in this file is `SSet.homology₀Iso` which is
 an isomorphism `X.homology R 0 ≅ ∐ (fun (_ : π₀ X) ↦ R)` for any simplicial
 set `X`.
-
 -/
 
 @[expose] public section
 
 universe w v v' u u'
 
-open CategoryTheory Limits AlgebraicTopology Simplicial TypeCat
+open CategoryTheory Limits AlgebraicTopology TypeCat
+
+open scoped Simplicial
 
 variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Preadditive C]
 
@@ -38,18 +39,12 @@ noncomputable def π₀.fromChainComplexXZero :
     (X.chainComplex R).X 0 ⟶ ∐ (fun (_ : π₀ X) ↦ R) :=
   (sigmaConst.obj _).map (↾π₀.mk)
 
-/--
-@isnad1 id=eq.0h4v.s7.63294a6f385a from=seed src=0 shape=fa8dd439 vocab=20c3a907
--/
 @[reassoc (attr := simp)]
 lemma π₀.comp_fromChainComplexXZero (x : X _⦋0⦌) :
     X.ιChainComplex x ≫ π₀.fromChainComplexXZero X R =
     Sigma.ι (fun (_ : π₀ X) ↦ R) (π₀.mk x) := by
   simp [π₀.fromChainComplexXZero, ιChainComplex]
 
-/--
-@isnad1 id=eq.0h4v.s8.f47634db6b68 from=seed src=0 shape=20f656de vocab=0959cd1e
--/
 @[reassoc (attr := simp)]
 lemma π₀.d_fromChainComplexXZero (n : ℕ) :
     (X.chainComplex R).d n 0 ≫ π₀.fromChainComplexXZero X R = 0 := by
@@ -59,15 +54,14 @@ lemma π₀.d_fromChainComplexXZero (n : ℕ) :
     ext x
     simp [π₀.sound (Edge.mk' x)]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given a simplicial set `X`, the cokernel of the differential `d 1 0`
 of the chain complex of `X` with coefficients in `R` identifies
 to the coproduct of copies of `R` indexed by `π₀ X`. -/
 noncomputable def isColimitCokernelCoforkChainComplexDOneZero :
     IsColimit (CokernelCofork.ofπ _ (π₀.d_fromChainComplexXZero X R 1)) := by
-  refine (IsColimit.equivOfNatIsoOfIso ?_ _ _ ?_).1
+  refine (IsColimit.equivOfNatIsoOfIso ?_ _ _ ?_).toFun
     (Preadditive.isColimitCokernelCoforkOfCofork
-      ((isColimitMapCoconeCoforkEquiv _ _).1
+      ((isColimitMapCoconeCoforkEquiv _ _).toFun
         (isColimitOfPreserves (sigmaConst.obj R) X.isColimitCoforkπ₀)))
   · refine parallelPair.ext (-Iso.refl _) (Iso.refl _) ?_ (by simp)
     simp [chainComplex, SSet.chainComplexFunctor, sub_eq_neg_add]
@@ -85,25 +79,15 @@ noncomputable def homologyData₀ :
     (isColimitCokernelCoforkChainComplexDOneZero X R)
 
 set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h3v.s7.0bacf79e34cb from=seed src=0 shape=df375714 vocab=d8dac748
--/
 @[simp]
 lemma homologyData₀_left_π :
     dsimp% (X.homologyData₀ R).left.π = π₀.fromChainComplexXZero X R := rfl
 
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h3v.s7.eda313e2ea50 from=seed src=0 shape=cfed3c0c vocab=5c85d2f5
--/
 @[simp]
 lemma homologyData₀_left_i :
     dsimp% (X.homologyData₀ R).left.i = 𝟙 _ := rfl
 
 set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h5v.s7.ae2a80872ef7 from=seed src=0 shape=746de0a3 vocab=7dacb83e
--/
 @[simp]
 lemma homologyData₀_left_liftK {T : C} (f : T ⟶ (X.chainComplex R).X 0) :
     dsimp% (X.homologyData₀ R).left.liftK f (by cat_disch) = f :=
@@ -118,11 +102,7 @@ noncomputable def homology₀Iso :
   ShortComplex.homologyMapIso (HomologicalComplex.isoSc' _ 1 0 0 (by simp) (by simp)) ≪≫
     (X.homologyData₀ R).left.homologyIso
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h4v.s8.6ea5e95216a5 from=seed src=0 shape=0ecae5d6 vocab=5eb6bd4e
--/
 @[reassoc (attr := simp)]
 lemma liftCycles_ιChainComplex_homologyπ_homology₀Iso_hom (x : X _⦋0⦌) :
     (X.chainComplex R).liftCycles (k := X.ιChainComplex x) 0 (by simp) (by simp) ≫
@@ -135,9 +115,6 @@ lemma liftCycles_ιChainComplex_homologyπ_homology₀Iso_hom (x : X _⦋0⦌) :
 noncomputable def homology₀ε : X.homology R 0 ⟶ R :=
   (X.homology₀Iso R).hom ≫ Sigma.desc (fun _ ↦ 𝟙 R)
 
-/--
-@isnad1 id=eq.0h4v.s8.dcceab78ab6e from=seed src=0 shape=4ed259ad vocab=edbf6415
--/
 @[reassoc (attr := simp)]
 lemma liftCycles_ιChainComplex_homologyπ_homology₀ε (x : X _⦋0⦌) :
     (X.chainComplex R).liftCycles (X.ιChainComplex x) 0 (by simp) (by simp) ≫

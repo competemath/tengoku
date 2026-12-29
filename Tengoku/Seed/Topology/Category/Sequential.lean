@@ -2,16 +2,16 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Elementwise
-public import Tengoku.Seed.Topology.Sequences
-public import Tengoku.Seed.Topology.Instances.Discrete
 public import Tengoku.Seed.Topology.Category.TopCat.Basic
-/-!
+public import Tengoku.Seed.Topology.Sequences
 
+import Tengoku.Seed.Topology.Instances.Discrete
+
+/-!
 # The category of sequential topological spaces
 
 We define the category `Sequential` of sequential topological spaces. We follow the usual template
@@ -35,7 +35,7 @@ structure Sequential where
 namespace Sequential
 
 instance : Inhabited Sequential.{u} :=
-  ⟨{ toTop := TopCat.of (ULift (Fin 37)) }⟩
+  ⟨{ toTop := ↧(ULift (Fin 37)) }⟩
 
 instance : CoeSort Sequential Type* :=
   ⟨fun X => X.toTop⟩
@@ -52,8 +52,13 @@ variable (X : Type u) [TopologicalSpace X] [SequentialSpace X]
 
 /-- Constructor for objects of the category `Sequential`. -/
 abbrev of : Sequential.{u} where
-  toTop := TopCat.of X
+  toTop := ↧X
   is_sequential := ‹_›
+
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `Sequential.of X` as `↧X`. -/
+@[app_delab Sequential.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
 
 /-- The fully faithful embedding of `Sequential` in `TopCat`. -/
 @[simps!]

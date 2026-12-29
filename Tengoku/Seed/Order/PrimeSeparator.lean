@@ -2,19 +2,21 @@
 Copyright (c) 2024 Sam van Gool. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sam van Gool
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Order.PrimeIdeal
-public import Tengoku.Seed.Order.Zorn
+
+import Tengoku.Seed.Data.Set.Lattice.Disjoint
+import Tengoku.Seed.Order.Zorn
 
 /-!
 # Separating prime filters and ideals
 
-In a distributive lattice, if $F$ is a filter, $I$ is an ideal, and $F$ and $I$ are
-disjoint, then there exists a prime ideal $J$ containing $I$ with $J$ still disjoint from $F$.
-This theorem is a crucial ingredient to [Stone's][Sto1938] duality for bounded distributive
+In a distributive lattice, if `F` is a filter, `I` is an ideal, and `F` and `I` are
+disjoint, then there exists a prime ideal `J` containing `I` with `J` still disjoint from `F`.
+This theorem is a crucial ingredient to {cite "Stone1938"}[Stone's] duality for bounded distributive
 lattices. The construction of the separator relies on Zorn's lemma.
 
 ## Tags
@@ -23,8 +25,8 @@ ideal, filter, prime, distributive lattice
 
 ## References
 
-* [M. H. Stone, Topological representations of distributive lattices and Brouwerian logics
-  (1938)][Sto1938]
+* {cite "Stone1938"}[M. H. Stone,
+  _Topological representations of distributive lattices and Brouwerian logics_]
 -/
 
 public section

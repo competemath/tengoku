@@ -2,12 +2,12 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Comma
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.StrictInitial
+public import Tengoku.Seed.CategoryTheory.MorphismProperty.Comma
 
 /-!
 # `Over X` when `C` has strict initial objects
@@ -27,7 +27,6 @@ open Limits
 
 variable {C : Type*} [Category* C]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `C` has strict initial objects and `X` is an initial object, the category
 `Over X` is equivalent to a point. -/
 @[simps, pp_with_univ]
@@ -41,7 +40,6 @@ def overEquivOfIsInitial [HasStrictInitialObjects C] (X : C) (h : IsInitial X) :
     Over.isoMk (asIso A.hom)
   counitIso := Iso.refl _
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `C` has strict terminal objects and `X` is a terminal object, the category
 `Under X` is equivalent to a point. -/
 @[simps, pp_with_univ]
@@ -57,8 +55,6 @@ def underEquivOfIsTerminal [HasStrictTerminalObjects C] (X : C) (h : IsTerminal 
 
 variable (P Q : MorphismProperty C) [P.ContainsIdentities] [Q.IsMultiplicative] [Q.RespectsIso]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- If `C` has strict initial objects and `X` is an initial object, the category
 `P.Over Q X` is equivalent to a point. -/
 @[simps, pp_with_univ]
@@ -72,7 +68,6 @@ def MorphismProperty.overEquivOfIsInitial [HasStrictInitialObjects C] (X : C) (h
     Over.isoMk (asIso A.hom)
   counitIso := Iso.refl _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- If `C` has strict terminal objects and `X` is a terminal object, the category
 `P.Under Q X` is equivalent to a point. -/
 @[simps, pp_with_univ]

@@ -2,12 +2,13 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Homology.HomologicalComplexLimits
 public import Tengoku.Seed.Algebra.Homology.Additive
+
+import Tengoku.Seed.Algebra.Homology.HomologicalComplexLimits
 
 /-! # Binary biproducts of homological complexes
 
@@ -15,7 +16,6 @@ In this file, it is shown that if two homological complex `K` and `L` in
 a preadditive category are such that for all `i : ι`, the binary biproduct
 `K.X i ⊞ L.X i` exists, then `K ⊞ L` exists, and there is an isomorphism
 `biprodXIso K L i : (K ⊞ L).X i ≅ (K.X i) ⊞ (L.X i)`.
-
 -/
 
 @[expose] public section
@@ -47,25 +47,21 @@ instance (i : ι) : PreservesBinaryBiproduct K L (eval C c i) :=
 noncomputable def biprodXIso (i : ι) : (K ⊞ L).X i ≅ (K.X i) ⊞ (L.X i) :=
   (eval C c i).mapBiprod K L
 
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc (attr := simp)]
 lemma inl_biprodXIso_inv (i : ι) :
     biprod.inl ≫ (biprodXIso K L i).inv = (biprod.inl : K ⟶ K ⊞ L).f i := by
   simp [biprodXIso]
 
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc (attr := simp)]
 lemma inr_biprodXIso_inv (i : ι) :
     biprod.inr ≫ (biprodXIso K L i).inv = (biprod.inr : L ⟶ K ⊞ L).f i := by
   simp [biprodXIso]
 
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc (attr := simp)]
 lemma biprodXIso_hom_fst (i : ι) :
     (biprodXIso K L i).hom ≫ biprod.fst = (biprod.fst : K ⊞ L ⟶ K).f i := by
   simp [biprodXIso]
 
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc (attr := simp)]
 lemma biprodXIso_hom_snd (i : ι) :
     (biprodXIso K L i).hom ≫ biprod.snd = (biprod.snd : K ⊞ L ⟶ L).f i := by

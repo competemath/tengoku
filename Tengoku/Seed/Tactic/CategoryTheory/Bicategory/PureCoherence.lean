@@ -2,7 +2,7 @@
 Copyright (c) 2024 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ We provide a `bicategory_coherence` tactic,
 which proves that any two morphisms (with the same source and target)
 in a bicategory which are built out of associators and unitors
 are equal.
-
 -/
 
 public meta section
@@ -270,7 +269,7 @@ open Elab.Tactic
 
 /-- Close the goal of the form `η.hom = θ.hom`, where `η` and `θ` are 2-isomorphisms made up only of
 associators, unitors, and identities.
-```lean
+```code lean
 example {B : Type} [Bicategory B] {a : B} :
   (λ_ (𝟙 a)).hom = (ρ_ (𝟙 a)).hom := by
   bicategory_coherence

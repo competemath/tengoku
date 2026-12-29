@@ -2,11 +2,10 @@
 Copyright (c) 2022 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Subfunctor.Basic
 public import Tengoku.Seed.CategoryTheory.Sites.IsSheafFor
 
 /-!
@@ -15,7 +14,6 @@ public import Tengoku.Seed.CategoryTheory.Sites.IsSheafFor
 Given a subpresheaf `G` of a presheaf of types `F : Cᵒᵖ ⥤ Type w` and
 a section `s : F.obj U`, we define a sieve `G.sieveOfSection s : Sieve (unop U)`
 and the associated compatible family of elements with values in `G.toFunctor`.
-
 -/
 
 @[expose] public section
@@ -39,7 +37,7 @@ def sieveOfSection {U : Cᵒᵖ} (s : F.obj U) : Sieve (unop U) where
 /-- Given an `F`-section `s` on `U` and a subpresheaf `G`, we may define a family of elements in
 `G` consisting of the restrictions of `s` -/
 def familyOfElementsOfSection {U : Cᵒᵖ} (s : F.obj U) :
-    (G.sieveOfSection s).1.FamilyOfElements G.toFunctor := fun _ i hi => ⟨F.map i.op s, hi⟩
+    (G.sieveOfSection s).arrows.FamilyOfElements G.toFunctor := fun _ i hi => ⟨F.map i.op s, hi⟩
 
 theorem family_of_elements_compatible {U : Cᵒᵖ} (s : F.obj U) :
     (G.familyOfElementsOfSection s).Compatible := by

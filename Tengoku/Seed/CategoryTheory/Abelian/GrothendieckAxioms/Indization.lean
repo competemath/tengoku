@@ -2,16 +2,16 @@
 Copyright (c) 2025 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
-public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Types
-public import Tengoku.Seed.CategoryTheory.Abelian.Indization
-public import Tengoku.Seed.CategoryTheory.Limits.Indization.Category
-public import Tengoku.Seed.CategoryTheory.Generator.Indization
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.Basic
+public import Tengoku.Seed.CategoryTheory.Abelian.Indization
+
+import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
+import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Types
+import Tengoku.Seed.CategoryTheory.Generator.Indization
 
 /-!
 # AB axioms in the category of ind-objects

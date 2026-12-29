@@ -2,11 +2,10 @@
 Copyright (c) 2025 Ilmārs Cīrulis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ilmārs Cīrulis, Alex Meiburg, Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Module.Normalize
 public import Tengoku.Seed.Geometry.Euclidean.Angle.Unoriented.Affine
 
 import Tengoku.Seed.Geometry.Euclidean.Triangle
@@ -187,7 +186,6 @@ lemma angle_expression_of_angle_eq_angle_sum :
   rw [H8]; match_scalars <;> grind [Real.sin_add, angle_comm]
 
 end UnitVectorAngles
-
 
 /-- **Triangle inequality** for angles between vectors. -/
 public theorem angle_le_angle_add_angle (x y z : V) :

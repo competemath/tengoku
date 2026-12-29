@@ -2,16 +2,16 @@
 Copyright (c) 2026 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.FreeMonoid.Basic
 public import Tengoku.Seed.Algebra.Free
+public import Tengoku.Seed.Algebra.FreeMonoid.Basic
 public import Tengoku.Seed.Algebra.Group.WithOne.Basic
-public import Tengoku.Seed.Algebra.Group.Units.Basic
 public import Tengoku.Seed.Data.Set.Operations
 
+import Tengoku.Seed.Algebra.Group.Units.Basic
 import Tengoku.Seed.Data.Set.Insert
 
 /-!
@@ -20,6 +20,7 @@ import Tengoku.Seed.Data.Set.Insert
 We provide some constructions relating the free semigroup and the free monoid on the same type.
 
 ## Main definitions
+
 * `FreeSemigroup.toFreeMonoid`: the natural embedding of the free semigroup into the free monoid.
 * `FreeMonoid.equivWithOneFreeSemigroup`: the free monoid is isomorphic to the free semigroup
   with a `1` added.
@@ -45,15 +46,9 @@ image consists of all non-`0` elements of the free additive monoid
 def toFreeMonoid : FreeSemigroup α →ₙ* FreeMonoid α :=
   lift FreeMonoid.of
 
-/--
-@isnad1 id=eq.0h2v.s6.2dfcf47cfbed from=seed src=0 shape=0ddbd884 vocab=c28bf843
--/
 @[to_additive (attr := simp, grind =)]
 lemma toFreeMonoid_of (x : α) : toFreeMonoid (.of x) = .of x := rfl
 
-/--
-@isnad1 id=eq.0h3v.s6.3129c7269ce9 from=seed src=0 shape=6f5e8b9c vocab=84c7c4ee
--/
 @[to_additive]
 lemma toFreeMonoid_mk_eq_cons (x : α) (xs : List α) :
     toFreeMonoid ⟨x, xs⟩ = FreeMonoid.ofList (x :: xs) := by
@@ -61,18 +56,11 @@ lemma toFreeMonoid_mk_eq_cons (x : α) (xs : List α) :
     simpa [← List.foldl_map, lift_mk_eq_foldl, toFreeMonoid, lift] using this (FreeMonoid.of x)
   induction xs with grind [ofList_nil, ofList_cons]
 
-/--
-@isnad1 id=injectiv.0h1v.s6.621bfe765fb7 from=seed src=0 shape=bfe13a5f vocab=7ee0b631
--/
 @[to_additive (attr := grind .)]
 lemma toFreeMonoid_injective : Function.Injective (@toFreeMonoid α) := by
   rintro ⟨x, xs⟩ ⟨y, ys⟩ h
-  simp only [toFreeMonoid_mk_eq_cons, Equiv.apply_eq_iff_eq] at h
-  simpa using h
+  simpa [toFreeMonoid_mk_eq_cons, FreeMonoid.ext_iff] using h
 
-/--
-@isnad1 id=ne.0h2v.s6.60fb790c4fad from=seed src=0 shape=a74634b0 vocab=a6077981
--/
 @[to_additive (attr := simp, grind .)]
 lemma toFreeMonoid_ne_one (x : FreeSemigroup α) : toFreeMonoid x ≠ 1 := by
   induction x with simp
@@ -84,9 +72,6 @@ lemma eq_one_or_toFreeMonoid (x : FreeMonoid α) : x = 1 ∨ ∃ y, toFreeMonoid
     · exact Or.inr ⟨of b, by simp⟩
     · exact Or.inr ⟨of b * y, by simp⟩
 
-/--
-@isnad1 id=eq.0h1v.s6.fd210da4a9c0 from=seed src=0 shape=88e2048e vocab=f67cd9bf
--/
 @[to_additive (attr := simp)]
 lemma range_toFreeMonoid : Set.range (@toFreeMonoid α) = {1}ᶜ := by
   ext x; grind [eq_one_or_toFreeMonoid x]

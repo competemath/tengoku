@@ -2,7 +2,7 @@
 Copyright (c) 2026 Vasilii Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasilii Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,7 @@ public import Tengoku.Seed.Tactic.ComputeAsymptotics.Multiseries.Defs
 /-!
 # Trimming of multiseries
 
-A multiseries is *trimmed* when its leading coefficient (the head of its expansion) is itself
+A multiseries is _trimmed_ when its leading coefficient (the head of its expansion) is itself
 trimmed and non-zero. For a trimmed multiseries, the leading monomial captures the main
 asymptotic behavior of the approximated function.
 
@@ -25,7 +25,6 @@ asymptotic behavior of the approximated function.
 
 We also prove structural lemmas relating these predicates to `seq` and to the `cons`/`nil`
 constructors.
-
 -/
 
 @[expose] public section

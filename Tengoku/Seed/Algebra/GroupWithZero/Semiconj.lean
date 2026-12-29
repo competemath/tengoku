@@ -2,16 +2,16 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.GroupWithZero.Units.Basic
-public import Tengoku.Seed.Algebra.Group.Semiconj.Units
+
+import Tengoku.Seed.Algebra.Group.Semiconj.Units
 
 /-!
 # Lemmas about semiconjugate elements in a `GroupWithZero`.
-
 -/
 
 public section

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Calle Sönne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,6 +12,7 @@ public import Tengoku.Seed.CategoryTheory.Bicategory.Modification.Pseudo
 # The bicategory of pseudofunctors
 
 Given bicategories `B` and `C`, we define a bicategory structure on `Pseudofunctor B C` whose
+
 * objects are pseudofunctors,
 * 1-morphisms are strong natural transformations, and
 * 2-morphisms are modifications.
@@ -79,9 +80,11 @@ abbrev rightUnitor (η : F ⟶ G) : η ≫ 𝟙 G ≅ η :=
 variable (B C)
 
 set_option backward.isDefEq.respectTransparency.types false in
-/-- A bicategory structure on pseudofunctors, with strong transformations as 1-morphisms.
+/--
+A bicategory structure on pseudofunctors, with strong transformations as 1-morphisms.
 
-Note that this instance is scoped to the `Pseudofunctor.StrongTrans` namespace. -/
+Note that this instance is scoped to the `Pseudofunctor.StrongTrans` namespace.
+-/
 @[simps! whiskerLeft_as_app whiskerRight_as_app associator_hom_as_app associator_inv_as_app
 rightUnitor_hom_as_app rightUnitor_inv_as_app leftUnitor_hom_as_app leftUnitor_inv_as_app]
 scoped instance : Bicategory (Pseudofunctor B C) where

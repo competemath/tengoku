@@ -2,14 +2,15 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Filtered.Final
-public import Tengoku.Seed.CategoryTheory.Limits.Connected
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Limits
+public import Tengoku.Seed.Algebra.Homology.ShortComplex.Exact
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Basic
+public import Tengoku.Seed.CategoryTheory.MorphismProperty.Limits
+
+import Tengoku.Seed.CategoryTheory.Filtered.Final
 
 /-!
 # Exactness of colimits
@@ -22,7 +23,6 @@ given by the colimit API. We also show that when an inductive system
 involves only monomorphisms, then the "inclusion" morphism
 into the colimit is also a monomorphism (assuming `J`
 is filtered and `C` satisfies AB5).
-
 -/
 
 @[expose] public section
@@ -35,13 +35,10 @@ variable {C : Type u} [Category.{v} C] {J : Type u'} [Category.{v'} J]
 
 namespace Limits
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Assume that `colim : (J ⥤ C) ⥤ C` preserves monomorphisms, and
 `φ : X₁ ⟶ X₂` is a monomorphism in `J ⥤ C`, then if `f : c₁.pt ⟶ c₂.pt` is a morphism
 between the points of colimit cocones for `X₁` and `X₂` in such a way that `f`
-identifies to `colim.map φ`, then `f` is a monomorphism.
-@isnad1 id=mono.1h10v.s8.d9e5ba550eb1 from=seed src=0 shape=93b4386a vocab=2c133757
--/
+identifies to `colim.map φ`, then `f` is a monomorphism. -/
 lemma colim.map_mono' [HasColimitsOfShape J C]
     [(colim : (J ⥤ C) ⥤ C).PreservesMonomorphisms]
     {X₁ X₂ : J ⥤ C} (φ : X₁ ⟶ X₂) [Mono φ]
@@ -61,9 +58,7 @@ lemma colim.map_mono' [HasColimitsOfShape J C]
 /-- Assume that `φ : X₁ ⟶ X₂` is a natural transformation in `J ⥤ C` which
 consists of epimorphisms, then if `f : c₁.pt ⟶ c₂.pt` is a morphism
 between the points of cocones `c₁` and `c₂` for `X₁` and `X₂`, in such
-a way that `c₂` is colimit and `f` is compatible with `φ`, then `f` is an epimorphism.
-@isnad1 id=epi.1h9v.s8.a103200df213 from=seed src=0 shape=8414fafc vocab=5ff2e713
--/
+a way that `c₂` is colimit and `f` is compatible with `φ`, then `f` is an epimorphism. -/
 lemma colim.map_epi'
     {X₁ X₂ : J ⥤ C} (φ : X₁ ⟶ X₂) [∀ j, Epi (φ.app j)]
     (c₁ : Cocone X₁) {c₂ : Cocone X₂} (hc₂ : IsColimit c₂)
@@ -73,14 +68,10 @@ lemma colim.map_epi'
 
 attribute [local instance] IsFiltered.isConnected
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- Assume that a functor `X : J ⥤ C` maps any morphism to a monomorphism,
 that `J` is filtered. Then the "inclusion" map `c.ι.app j₀` of a colimit cocone for `X`
 is a monomorphism if `colim : (Under j₀ ⥤ C) ⥤ C` preserves monomorphisms
-(e.g. when `C` satisfies AB5).
-@isnad1 id=mono.0h6v.s7.abf47637aa22 from=seed src=0 shape=6cb8dd10 vocab=14d2fe8f
--/
+(e.g. when `C` satisfies AB5). -/
 lemma IsColimit.mono_ι_app_of_isFiltered
     {X : J ⥤ C} [∀ (j j' : J) (φ : j ⟶ j'), Mono (X.map φ)]
     {c : Cocone X} (hc : IsColimit c) [IsFiltered J] (j₀ : J)
@@ -106,7 +97,6 @@ variable [HasColimitsOfShape J C] [HasExactColimitsOfShape J C] [HasZeroMorphism
   (hf : ∀ j, c₁.ι.app j ≫ f = S.f.app j ≫ c₂.ι.app j)
   (hg : ∀ j, c₂.ι.app j ≫ g = S.g.app j ≫ c₃.ι.app j)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given `S : ShortComplex (J ⥤ C)` and (colimit) cocones for `S.X₁`, `S.X₂`,
 `S.X₃` equipped with suitable data, this is the induced
 short complex `c₁.pt ⟶ c₂.pt ⟶ c₃.pt`. -/
@@ -124,9 +114,7 @@ include hc₂ hc₃ hS in
 of the functor `colim : (J ⥤ C) ⥤ C` by saying that if `S : ShortComplex (J ⥤ C)`
 is exact, then the short complex obtained by taking the colimits is exact,
 where we allow the replacement of the chosen colimit cocones of the
-colimit API by arbitrary colimit cocones.
-@isnad1 id=exact.3h11v.s10.cd2b17795edd from=seed src=0 shape=f8873e2b vocab=08292af6
--/
+colimit API by arbitrary colimit cocones. -/
 lemma colim.exact_mapShortComplex :
     (mapShortComplex S hc₁ c₂ c₃ f g hf hg).Exact := by
   refine (ShortComplex.exact_iff_of_iso ?_).2 (hS.map colim)
@@ -155,9 +143,6 @@ open Limits
 open MorphismProperty
 
 variable (J C) in
-/--
-@isnad1 id=isstable.0h2v.s5.495d6b12f3ce from=seed src=0 shape=c5c273e9 vocab=21b2c71f
--/
 instance isStableUnderColimitsOfShape_monomorphisms
     [HasColimitsOfShape J C] [(colim : (J ⥤ C) ⥤ C).PreservesMonomorphisms] :
     (monomorphisms C).IsStableUnderColimitsOfShape J where

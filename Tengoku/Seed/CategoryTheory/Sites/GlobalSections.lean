@@ -2,7 +2,7 @@
 Copyright (c) 2025 Ben Eltschig. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ben Eltschig
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -42,7 +42,6 @@ on a terminal object and `Functor.sectionsFunctor`.
 * Generalise `Sheaf.ΓNatIsoSectionsFunctor` and `Sheaf.ΓNatIsoCoyoneda` from `Type max u v` to
   `Type max u v w`. This should hopefully be doable by relaxing the universe constraints of
   `instHasSheafifyOfHasFiniteLimits`.
-
 -/
 
 @[expose] public section
@@ -201,7 +200,7 @@ lemma Sheaf.ΓObjEquivSections_naturality_symm [HasWeakSheafify J (Type w)]
     [HasGlobalSectionsFunctor J (Type w)] {F G : Sheaf J (Type w)} (f : F ⟶ G)
     (x : F.obj.sections) : (ΓObjEquivSections J G).symm ((Functor.sectionsFunctor _).map f.hom x) =
       (Γ J _).map f ((ΓObjEquivSections J F).symm x) :=
-  ConcreteCategory.congr_hom (ΓHomEquiv_naturality_right (F.obj.sectionsEquivHom _ x) f) _
+  congr($(ΓHomEquiv_naturality_right (F.obj.sectionsEquivHom _ x) f) _)
 
 /-- For sheaves of types, the global sections functor is isomorphic to the sections functor
 on presheaves. -/
@@ -230,7 +229,7 @@ lemma Sheaf.ΓObjEquivHom_naturality_symm [HasWeakSheafify J (Type w)]
     [HasGlobalSectionsFunctor J (Type w)] {X : Type w} [Unique X]
     {F G : Sheaf J (Type w)} (f : F ⟶ G) (x : (constantSheaf J _).obj X ⟶ F) :
     (ΓObjEquivHom J G X).symm (x ≫ f) = (Γ J _).map f ((ΓObjEquivHom J F X).symm x) :=
-  ConcreteCategory.congr_hom ((constantSheafΓAdj J _).homEquiv_naturality_right x f) default
+  congr($((constantSheafΓAdj J _).homEquiv_naturality_right x f) default)
 
 /-- For sheaves of types, the global sections functor is isomorphic to the covariant hom
 functor of the terminal sheaf. -/

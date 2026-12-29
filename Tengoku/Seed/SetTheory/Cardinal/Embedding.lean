@@ -2,14 +2,14 @@
 Copyright (c) 2025 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Fin.Tuple.Embedding
-public import Tengoku.Seed.Data.Set.Card
 public import Tengoku.Seed.SetTheory.Cardinal.NatCard
-public import Tengoku.Seed.Data.Set.Finite.Range
+
+import Tengoku.Seed.Data.Set.Finite.Range
 
 /-! # Existence of embeddings from finite types
 
@@ -19,16 +19,13 @@ Let `s : Set α` be a finite set.
   If `s.ncard + n ≤ ENat.card α`,
   then there exists an embedding `Fin n ↪ α`
   whose range is disjoint from `s`.
-
 * `Fin.Embedding.exists_embedding_disjoint_range_of_add_le_Nat_card`
   If `α` is finite and `s.ncard + n ≤ Nat.card α`,
   then there exists an embedding `Fin n ↪ α`
   whose range is disjoint from `s`.
-
 * `Fin.Embedding.restrictSurjective_of_add_le_ENatCard`
   If `m + n ≤ ENat.card α`, then the restriction map
   from `Fin (m + n) ↪ α` to `Fin m ↪ α` is surjective.
-
 * `Fin.Embedding.restrictSurjective_of_add_le_natCard`
   If `α` is finite and `m + n ≤ Nat.card α`, then the restriction
   map from `Fin (m + n) ↪ α` to `Fin m ↪ α` is surjective.
@@ -60,11 +57,15 @@ theorem exists_embedding_disjoint_range_of_add_le_ENat_card
         ← ENat.card_eq_coe_natCard, ENat.natCast_add]
   · exact ⟨valEmbedding.trans s.toFinite.infinite_compl.to_subtype.natEmbedding⟩
 
-theorem exists_embedding_disjoint_range_of_add_le_Nat_card
+theorem exists_embedding_disjoint_range_of_add_le_natCard
     [Finite α] (hs : s.ncard + n ≤ Nat.card α) :
     ∃ y : Fin n ↪ α, Disjoint s (range y) := by
   apply exists_embedding_disjoint_range_of_add_le_ENat_card
   rwa [← ENat.natCast_add, ENat.card_eq_coe_natCard, ENat.natCast_le_natCast]
+
+@[deprecated (since := "2026-10-27")]
+alias exists_embedding_disjoint_range_of_add_le_Nat_card :=
+  exists_embedding_disjoint_range_of_add_le_natCard
 
 theorem restrictSurjective_of_add_le_ENatCard (hn : m + n ≤ ENat.card α) :
     Surjective (fun (x : Fin (m + n) ↪ α) ↦ (Fin.castAddEmb n).trans x) := by

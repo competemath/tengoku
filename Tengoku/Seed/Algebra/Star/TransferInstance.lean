@@ -2,12 +2,12 @@
 Copyright (c) 2026 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Star.Basic
 public import Tengoku.Seed.Algebra.Ring.TransferInstance
+public import Tengoku.Seed.Algebra.Star.Basic
 
 /-! # Transfer star (algebraic) structures across `Equiv`s
 
@@ -23,18 +23,18 @@ namespace Equiv
 variable (e : R ≃ S)
 
 -- See note [instance transfer via equivalence]
-/-- Transfer `Star` across an `Equiv`. See note [reducible non-instances].
+/-- Transfer `Star` across an `Equiv`. See {library_note}`reducible non-instances`.
 
 For `star : R → R` bundled as an `Equiv`, see `Equiv.Perm.star`. -/
 protected abbrev star [Star S] : Star R where
   star r := e.invFun (star (e.toFun r))
 
-/-- Transfer `InvolutiveStar` across an `Equiv`. See note [reducible non-instances]. -/
+/-- Transfer `InvolutiveStar` across an `Equiv`. See {library_note}`reducible non-instances`. -/
 protected abbrev involutiveStar [InvolutiveStar S] : InvolutiveStar R :=
   let _ := e.star
   e.injective.involutiveStar _ fun _ ↦ e.apply_symm_apply _
 
-/-- Transfer `StarMul` across an `Equiv`. See note [reducible non-instances]. -/
+/-- Transfer `StarMul` across an `Equiv`. See {library_note}`reducible non-instances`. -/
 protected abbrev starMul [Mul S] [StarMul S] :
     letI := e.mul
     StarMul R := by
@@ -42,7 +42,7 @@ protected abbrev starMul [Mul S] [StarMul S] :
   let := e.mul
   apply e.injective.starMul <;> (intros; exact e.apply_symm_apply _)
 
-/-- Transfer `StarAddMonoid` across an `Equiv`. See note [reducible non-instances]. -/
+/-- Transfer `StarAddMonoid` across an `Equiv`. See {library_note}`reducible non-instances`. -/
 protected abbrev starAddMonoid [AddMonoid S] [StarAddMonoid S] :
     letI := e.addMonoid
     StarAddMonoid R := by
@@ -50,7 +50,7 @@ protected abbrev starAddMonoid [AddMonoid S] [StarAddMonoid S] :
   let := e.addMonoid
   apply e.injective.starAddMonoid <;> (intros; exact e.apply_symm_apply _)
 
-/-- Transfer `StarRing` across an `Equiv`. See note [reducible non-instances]. -/
+/-- Transfer `StarRing` across an `Equiv`. See {library_note}`reducible non-instances`. -/
 protected abbrev starRing [NonUnitalNonAssocSemiring S] [StarRing S] :
     letI := e.nonUnitalNonAssocSemiring
     StarRing R := by
@@ -58,9 +58,7 @@ protected abbrev starRing [NonUnitalNonAssocSemiring S] [StarRing S] :
   let := e.nonUnitalNonAssocSemiring
   apply e.injective.starRing <;> (intros; exact e.apply_symm_apply _)
 
-/-- Transfer `StarModule` across an `Equiv`
-@isnad1 id=starmodu.0h4v.s5.26cd88d5b7a6 from=seed src=0 shape=c6e64b42 vocab=66beb508
--/
+/-- Transfer `StarModule` across an `Equiv` -/
 protected lemma starModule (𝕜 : Type*)
     [Star 𝕜] [Star S] [SMul 𝕜 S] [StarModule 𝕜 S] :
     letI := e.star

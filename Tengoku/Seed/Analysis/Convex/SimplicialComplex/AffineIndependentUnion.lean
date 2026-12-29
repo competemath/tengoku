@@ -2,14 +2,14 @@
 Copyright (c) 2025 Bolton Bailey. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bolton Bailey
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Convex.Combination
 public import Tengoku.Seed.Analysis.Convex.SimplicialComplex.Basic
-public import Tengoku.Seed.LinearAlgebra.Finsupp.VectorSpace
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Basic
+public import Tengoku.Seed.LinearAlgebra.Finsupp.VectorSpace
 
 /-!
 # Simplicial complexes from affinely independent points
@@ -48,7 +48,7 @@ def ofSimpleGraph {ι : Type*} [DecidableEq ι] (G : SimpleGraph ι) :
     rcases hs with ⟨v, rfl⟩ | ⟨e, he, rfl⟩
     · simp
     · constructor
-      · exact Finset.nonempty_iff_ne_empty.mpr (Sym2.toFinset_ne_empty e)
+      · exact e.toFinset_nonempty
       · intro b hb_sub hb_nonempty
         by_cases h : b.card = 1 <;>
           grind [Finset.card_eq_one, Finset.eq_of_subset_of_card_le hb_sub, Sym2.card_toFinset]

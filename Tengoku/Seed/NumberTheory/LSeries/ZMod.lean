@@ -2,13 +2,15 @@
 Copyright (c) 2024 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Fourier.ZMod
 public import Tengoku.Seed.Analysis.Normed.Module.Connected
 public import Tengoku.Seed.NumberTheory.LSeries.RiemannZeta
+
+import Tengoku.Seed.Analysis.Analytic.Uniqueness
 
 /-!
 # L-series of functions on `ZMod N`
@@ -26,7 +28,7 @@ for general functions; for the specific case of Dirichlet characters see
 ## Main definitions
 
 * `ZMod.LFunction Φ s`: the meromorphic continuation of the function `∑ n : ℕ, Φ n * n ^ (-s)`.
-* `ZMod.completedLFunction Φ s`: the completed L-function, which for *almost* all `s` is equal to
+* `ZMod.completedLFunction Φ s`: the completed L-function, which for _almost_ all `s` is equal to
   `LFunction Φ s` multiplied by an Archimedean Gamma-factor.
 
 Note that `ZMod.completedLFunction Φ s` is only mathematically well-defined if `Φ` is either even
@@ -59,7 +61,9 @@ Results for completed L-functions:
 
 @[expose] public section
 
-open HurwitzZeta Complex ZMod Finset Topology Filter Set
+open HurwitzZeta Complex ZMod Finset Filter Set
+
+open scoped Topology
 
 open scoped Real
 
@@ -110,7 +114,7 @@ lemma LFunction_eq_LSeries (Φ : ZMod N → ℂ) {s : ℂ} (hs : 1 < re s) :
     simp only [cpow_neg, ← one_div, ofReal_div, ofReal_natCast, add_comm, add_div, ofReal_add,
       ofReal_mul, mul_div_cancel_left₀ (m : ℂ) (Nat.cast_ne_zero.mpr (NeZero.ne N))]
   _ = Φ j / ((N : ℝ) * ((j.val + N * m) / N : ℝ)) ^ s := by -- this is the delicate step!
-    rw [one_div_mul_one_div, mul_one_div, mul_cpow_ofReal_nonneg] <;> positivity
+    rw [one_div_mul_one_div, mul_one_div, ofReal_mul_cpow]; positivity
   _ = Φ j / (N * (j.val + N * m) / N) ^ s := by
     simp only [ofReal_natCast, ofReal_div, ofReal_add, ofReal_mul, mul_div_assoc]
   _ = Φ j / (j.val + N * m) ^ s := by
@@ -323,7 +327,7 @@ zeta function.
 -/
 lemma completedLFunction_modOne_eq (Φ : ZMod 1 → ℂ) (s : ℂ) :
     completedLFunction Φ s = Φ 1 * completedRiemannZeta s := by
-  rw [completedLFunction_def_even (show Φ.Even from fun _ ↦ congr_arg Φ (Subsingleton.elim ..)),
+  rw [completedLFunction_def_even (show Φ.Even from fun _ ↦ congr(Φ $(Subsingleton.elim ..))),
     Nat.cast_one, one_cpow, one_mul, ← singleton_eq_univ 0, sum_singleton, map_zero,
     completedHurwitzZetaEven_zero, Subsingleton.elim 0 1]
 
@@ -418,7 +422,7 @@ private lemma completedLFunction_one_sub_of_one_lt_even (hΦ : Φ.Even) {s : ℂ
   suffices ∑ x, Φ x * cosZeta (toAddCircle x) s = LFunction (𝓕 Φ) s by
     simpa only [cosZeta, Function.update_of_ne hs₀, ← mul_div_assoc, ← sum_div,
       LFunction_eq_completed_div_gammaFactor_even (dft_even_iff.mpr hΦ) _ (.inl hs₀),
-      div_left_inj' (Gammaℝ_ne_zero_of_re_pos (zero_lt_one.trans hs))]
+      div_left_inj₀ (Gammaℝ_ne_zero_of_re_pos (zero_lt_one.trans hs))]
   -- expand out `LFunction (𝓕 Φ)` and use parity:
   simp only [cosZeta_eq, ← mul_div_assoc _ _ (2 : ℂ), mul_add, ← sum_div, sum_add_distrib,
     LFunction_dft Φ (.inr hs₁), map_neg, div_eq_iff (two_ne_zero' ℂ), mul_two, add_left_inj]
@@ -439,7 +443,7 @@ private lemma completedLFunction_one_sub_of_one_lt_odd (hΦ : Φ.Odd) {s : ℂ} 
   -- reduce to equality with un-completed L-functions:
   suffices ∑ x, Φ x * sinZeta (toAddCircle x) s = I * LFunction (𝓕 Φ) s by
     have hs' : 0 < re (s + 1) := by simp only [add_re, one_re]; linarith
-    simpa only [sinZeta, ← mul_div_assoc, ← sum_div, div_left_inj' (Gammaℝ_ne_zero_of_re_pos hs'),
+    simpa only [sinZeta, ← mul_div_assoc, ← sum_div, div_left_inj₀ (Gammaℝ_ne_zero_of_re_pos hs'),
       LFunction_eq_completed_div_gammaFactor_odd (dft_odd_iff.mpr hΦ)]
   -- now calculate:
   calc ∑ x, Φ x * sinZeta (toAddCircle x) s
@@ -479,7 +483,7 @@ theorem completedLFunction_one_sub_even (hΦ : Φ.Even) (s : ℂ)
       apply Countable.union <;>
       split_ifs <;>
       simp only [countable_singleton, countable_empty]
-    convert! (this.isConnected_compl_of_one_lt_rank ?_).isPreconnected using 1
+    convert (this.isConnected_compl_of_one_lt_rank ?_).isPreconnected using 1
     · ext x
       by_cases h : Φ 0 = 0 <;>
       by_cases h' : ∑ j, Φ j = 0 <;>
@@ -524,7 +528,7 @@ theorem completedLFunction_one_sub_odd (hΦ : Φ.Odd) (s : ℂ) :
     using completedLFunction_one_sub_of_one_lt_odd hΦ ht
   -- now apply the big hammer to finish
   rw [← analyticOnNhd_univ_iff_differentiable] at hF hG
-  exact congr_fun (hF.eq_of_eventuallyEq hG hFG) s
+  congrm $(hF.eq_of_eventuallyEq hG hFG) s
 
 end signed
 

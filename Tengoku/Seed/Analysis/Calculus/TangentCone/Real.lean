@@ -2,22 +2,23 @@
 Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.TangentCone.Basic
 public import Tengoku.Seed.Analysis.Convex.Topology
-public import Tengoku.Seed.Analysis.Normed.Field.Basic
+
+import Tengoku.Seed.Analysis.Normed.Field.Basic
 
 /-!
 # Unique differentiability property in real normed spaces
 
 In this file we prove that
 
-- `uniqueDiffOn_convex`: a convex set with nonempty interior in a real normed space
+* `uniqueDiffOn_convex`: a convex set with nonempty interior in a real normed space
   has the unique differentiability property;
-- `uniqueDiffOn_Ioc` etc: intervals on the real line have the unique differentiability property.
+* `uniqueDiffOn_Ioc` etc: intervals on the real line have the unique differentiability property.
 -/
 
 public section

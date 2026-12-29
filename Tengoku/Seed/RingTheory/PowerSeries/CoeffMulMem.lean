@@ -2,38 +2,37 @@
 Copyright (c) 2025 Jz Pan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jz Pan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Ideal.Operations
-public import Tengoku.Seed.RingTheory.Ideal.BigOperators
 public import Tengoku.Seed.RingTheory.PowerSeries.Basic
 
-/-!
+import Tengoku.Seed.RingTheory.Ideal.BigOperators
+import Tengoku.Seed.RingTheory.Ideal.Operations
 
+/-!
 # Some results on the coefficients of multiplication of two power series
 
 ## Main results
 
-- `PowerSeries.coeff_mul_mem_ideal_mul_ideal_of_coeff_mem_ideal`,
+* `PowerSeries.coeff_mul_mem_ideal_mul_ideal_of_coeff_mem_ideal`,
   `PowerSeries.coeff_mul_mem_ideal_mul_ideal_of_coeff_mem_ideal'`:
   if for all `i ≤ n` (resp. for all `i`), the `i`-th coefficients of power series `f` and `g` are
   in ideals `I` and `J`, respectively, then for all `i ≤ n` (resp. for all `i`), the `i`-th
   coefficients of `f * g` are in `I * J`.
 
-- `PowerSeries.coeff_mul_mem_ideal_of_coeff_right_mem_ideal`,
+* `PowerSeries.coeff_mul_mem_ideal_of_coeff_right_mem_ideal`,
   `PowerSeries.coeff_mul_mem_ideal_of_coeff_right_mem_ideal'`:
   if for all `i ≤ n` (resp. for all `i`), the `i`-th coefficients of power series `g` are
   in ideal `I`, then for all `i ≤ n` (resp. for all `i`), the `i`-th coefficients of `f * g` are
   in `I`.
 
-- `PowerSeries.coeff_mul_mem_ideal_of_coeff_left_mem_ideal`,
+* `PowerSeries.coeff_mul_mem_ideal_of_coeff_left_mem_ideal`,
   `PowerSeries.coeff_mul_mem_ideal_of_coeff_left_mem_ideal'`:
   if for all `i ≤ n` (resp. for all `i`), the `i`-th coefficients of power series `f` are
   in ideal `I`, then for all `i ≤ n` (resp. for all `i`), the `i`-th coefficients of `f * g` are
   in `I`.
-
 -/
 
 public section

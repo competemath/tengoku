@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,6 @@ public import Tengoku.Seed.Topology.Homotopy.TopCat.ZerothHomotopy
 The main definition in this file is `TopCat.singularHomology₀Iso` which is an
 isomorphism `((singularHomologyFunctor C 0).obj R).obj X ≅ ∐ (fun (_ : ZerothHomotopy X) ↦ R)`
 for any `X : TopCat`.
-
 -/
 
 @[expose] public section
@@ -45,9 +44,6 @@ noncomputable def singularHomology₀ε :
   SSet.homology₀ε _ _
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h3v.s7.98b0cf04104b from=seed src=0 shape=b709790f vocab=a8ae0234
--/
 @[reassoc (attr := simp)]
 lemma singularHomology₀Iso_sigma_desc_id :
     (singularHomology₀Iso X R).hom ≫ Sigma.desc (fun _ ↦ 𝟙 R) = singularHomology₀ε X R := by

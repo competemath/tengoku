@@ -2,7 +2,7 @@
 Copyright (c) 2019 Kim Morrison, Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,7 +23,6 @@ in each direction.
 -/
 
 @[expose] public section
-
 
 universe v₁ v₂ u₁ u₂
 

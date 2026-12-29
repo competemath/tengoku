@@ -2,14 +2,15 @@
 Copyright (c) 2021 Aaron Anderson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.ModelTheory.Ultraproducts
 public import Tengoku.Seed.ModelTheory.Bundled
-public import Tengoku.Seed.ModelTheory.Skolem
-public import Tengoku.Seed.Order.Filter.AtTopBot.Basic
+
+import Tengoku.Seed.ModelTheory.Skolem
+import Tengoku.Seed.ModelTheory.Ultraproducts
+import Tengoku.Seed.Order.Filter.AtTopBot.Basic
 
 /-!
 # First-Order Satisfiability
@@ -18,35 +19,33 @@ This file deals with the satisfiability of first-order theories, as well as equi
 
 ## Main Definitions
 
-- `FirstOrder.Language.Theory.IsSatisfiable`: `T.IsSatisfiable` indicates that `T` has a nonempty
+* `FirstOrder.Language.Theory.IsSatisfiable`: `T.IsSatisfiable` indicates that `T` has a nonempty
   model.
-- `FirstOrder.Language.Theory.IsFinitelySatisfiable`: `T.IsFinitelySatisfiable` indicates that
+* `FirstOrder.Language.Theory.IsFinitelySatisfiable`: `T.IsFinitelySatisfiable` indicates that
   every finite subset of `T` is satisfiable.
-- `FirstOrder.Language.Theory.IsComplete`: `T.IsComplete` indicates that `T` is satisfiable and
+* `FirstOrder.Language.Theory.IsComplete`: `T.IsComplete` indicates that `T` is satisfiable and
   models each sentence or its negation.
-- `Cardinal.Categorical`: A theory is `κ`-categorical if all models of size `κ` are isomorphic.
+* `Cardinal.Categorical`: A theory is `κ`-categorical if all models of size `κ` are isomorphic.
 
 ## Main Results
 
-- The Compactness Theorem, `FirstOrder.Language.Theory.isSatisfiable_iff_isFinitelySatisfiable`,
+* The Compactness Theorem, `FirstOrder.Language.Theory.isSatisfiable_iff_isFinitelySatisfiable`,
   shows that a theory is satisfiable iff it is finitely satisfiable.
-- `FirstOrder.Language.completeTheory.isComplete`: The complete theory of a structure is
+* `FirstOrder.Language.completeTheory.isComplete`: The complete theory of a structure is
   complete.
-- `FirstOrder.Language.Theory.exists_large_model_of_infinite_model` shows that any theory with an
+* `FirstOrder.Language.Theory.exists_large_model_of_infinite_model` shows that any theory with an
   infinite model has arbitrarily large models.
-- `FirstOrder.Language.Theory.exists_elementaryEmbedding_card_eq`: The Upward Löwenheim–Skolem
+* `FirstOrder.Language.Theory.exists_elementaryEmbedding_card_eq`: The Upward Löwenheim–Skolem
   Theorem: If `κ` is a cardinal greater than the cardinalities of `L` and an infinite `L`-structure
   `M`, then `M` has an elementary extension of cardinality `κ`.
 
-## Implementation Details
+## Implementation notes
 
-- Satisfiability of an `L.Theory` `T` is defined in the minimal universe containing all the symbols
+* Satisfiability of an `L.Theory` `T` is defined in the minimal universe containing all the symbols
   of `L`. By Löwenheim-Skolem, this is equivalent to satisfiability in any universe.
 -/
 
 @[expose] public section
-
-
 
 universe u v w w'
 
@@ -150,7 +149,7 @@ theorem isSatisfiable_union_distinctConstantsTheory_of_infinite (T : L.Theory) (
   rw [distinctConstantsTheory_eq_iUnion, Set.union_iUnion, isSatisfiable_directed_union_iff]
   · exact fun t =>
       isSatisfiable_union_distinctConstantsTheory_of_card_le T _ M
-        ((lift_le_aleph0.2 (finset_card_lt_aleph0 _).le).trans
+        ((lift_le_aleph0.2 (mk_finset_lt_aleph0 _).le).trans
           (aleph0_le_lift.2 (aleph0_le_mk M)))
   · apply Monotone.directed_le
     refine monotone_const.union (monotone_distinctConstantsTheory.comp ?_)
@@ -524,8 +523,8 @@ theorem Categorical.isComplete (h : κ.Categorical T) (h1 : ℵ₀ ≤ κ)
       ((MNT.realize_sentence φ).trans
         ((StrongHomClass.realize_sentence TF φ).trans (MNF.realize_sentence φ).symm)).1 hMT⟩
 
-theorem empty_theory_categorical (T : Language.empty.Theory) : κ.Categorical T := fun M N hM hN =>
-  by rw [empty.nonempty_equiv_iff, hM, hN]
+theorem empty_theory_categorical (T : Language.empty.Theory) : κ.Categorical T := fun M N hM hN ↦ by
+  rw [empty.nonempty_equiv_iff, hM, hN]
 
 theorem empty_infinite_Theory_isComplete : Language.empty.infiniteTheory.IsComplete :=
   (empty_theory_categorical.{0} ℵ₀ _).isComplete ℵ₀ _ le_rfl (by simp)

@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.Topology.Homotopy.Basic
 
 In this file, we define the type `TopCat.Homotopy` of homotopies
 between two morphisms in the category `TopCat`.
-
 -/
 
 @[expose] public section
@@ -37,7 +36,7 @@ variable {f₀ f₁ f₂ : X ⟶ Y} (F : Homotopy f₀ f₁) (G : Homotopy f₁ 
 
 /-- The morphism `X ⊗ I ⟶ Y` that is part of a homotopy between two morphisms in `TopCat`. -/
 def h (H : Homotopy f₀ f₁) : X ⊗ I ⟶ Y :=
-  (β_ _ _).hom ≫ ofHom (H.toContinuousMap.comp (ContinuousMap.prodMap I.homeomorph (.id _)))
+  (β_ _ _).hom ≫ ofHom (H.toContinuousMap.comp (I.homeomorph.toContinuousMap.prodMap (.id _)))
 
 -- simps generates the wrong apply lemma
 @[simp]

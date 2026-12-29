@@ -2,12 +2,13 @@
 Copyright (c) 2026 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finset.Max
 public import Tengoku.Seed.Data.Set.Finite.Basic
+
+import Tengoku.Seed.Data.Finset.Max
 
 /-!
 # Dense orders and finsets
@@ -36,7 +37,7 @@ theorem Finset.exists_between' (s t : Finset α) [NoMaxOrder α] [NoMinOrder α]
 theorem Set.Finite.exists_between {s t : Set α}
     (hsf : s.Finite) (hs : s.Nonempty) (htf : t.Finite) (ht : t.Nonempty)
     (H : ∀ x ∈ s, ∀ y ∈ t, x < y) : ∃ b, (∀ x ∈ s, x < b) ∧ (∀ y ∈ t, b < y) := by
-  convert!
+  convert
     Finset.exists_between (s := hsf.toFinset) (t := htf.toFinset) (by simpa) (by simpa)
       (by simpa) using
     1; simp
@@ -44,4 +45,4 @@ theorem Set.Finite.exists_between {s t : Set α}
 theorem Set.Finite.exists_between' [NoMaxOrder α] [NoMinOrder α] [Nonempty α]
     {s t : Set α} (hs : s.Finite) (ht : t.Finite)
     (H : ∀ x ∈ s, ∀ y ∈ t, x < y) : ∃ b, (∀ x ∈ s, x < b) ∧ (∀ y ∈ t, b < y) := by
-  convert! hs.toFinset.exists_between' ht.toFinset (by simpa) using 1; simp
+  convert hs.toFinset.exists_between' ht.toFinset (by simpa) using 1; simp

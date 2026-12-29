@@ -2,11 +2,10 @@
 Copyright (c) 2024 Emily Riehl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Emily Riehl, Joël Riou, Johan Commelin, Nick Ward
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Nerve
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Path
 
 /-!
@@ -23,14 +22,15 @@ the nerve of its homotopy category.
 
 `StrictSegal` simplicial sets have an important property of being 2-coskeletal which is proven
 in `Mathlib/AlgebraicTopology/SimplicialSet/Coskeletal.lean`.
-
 -/
 
 @[expose] public section
 
 universe v u
 
-open CategoryTheory Simplicial SimplexCategory
+open CategoryTheory SimplexCategory
+
+open scoped Simplicial
 
 namespace SSet
 namespace Truncated
@@ -110,12 +110,12 @@ section spineToSimplex
 @[simp]
 lemma spine_spineToSimplex_apply (m : ℕ) (h : m ≤ n + 1) (f : Path X m) :
     X.spine m h (sx.spineToSimplex m h f) = f :=
-  congr_fun (sx.spine_spineToSimplex m h) f
+  congr($(sx.spine_spineToSimplex m h) f)
 
 @[simp]
 lemma spineToSimplex_spine_apply (m : ℕ) (h : m ≤ n + 1) (Δ : X _⦋m⦌ₙ₊₁) :
     sx.spineToSimplex m h (X.spine m h Δ) = Δ :=
-  congr_fun (sx.spineToSimplex_spine m h) Δ
+  congr($(sx.spineToSimplex_spine m h) Δ)
 
 section autoParam
 
@@ -167,7 +167,7 @@ theorem spineToSimplex_interval (f : Path X m) (j l : ℕ) (hjl : j + l ≤ m) :
   apply sx.spineInjective l
   dsimp only [spineEquiv, Equiv.coe_fn_mk]
   rw [spine_spineToSimplex_apply]
-  convert! spine_map_subinterval X m h j l hjl <| sx.spineToSimplex m h f
+  convert spine_map_subinterval X m h j l hjl <| sx.spineToSimplex m h f
   exact sx.spine_spineToSimplex_apply m h f |>.symm
 
 theorem spineToSimplex_edge (f : Path X m) (j l : ℕ) (hjl : j + l ≤ m) :
@@ -302,12 +302,12 @@ instance [X.IsStrictSegal] (n : ℕ) :
 @[simp]
 lemma spine_spineToSimplex_apply {n : ℕ} (f : Path X n) :
     X.spine n (sx.spineToSimplex f) = f :=
-  congr_fun (sx.spine_spineToSimplex n) f
+  congr($(sx.spine_spineToSimplex n) f)
 
 @[simp]
 lemma spineToSimplex_spine_apply {n : ℕ} (Δ : X _⦋n⦌) :
     sx.spineToSimplex (X.spine n Δ) = Δ :=
-  congr_fun (sx.spineToSimplex_spine n) Δ
+  congr($(sx.spineToSimplex_spine n) Δ)
 
 /-- The fields of `StrictSegal` define an equivalence between `X _⦋n⦌`
 and `Path X n`. -/
@@ -527,8 +527,7 @@ def strictSegal : StrictSegal (nerve C) :=
       δ₀_concat f s h := rfl
       injective {f g} h h₀ :=
         ComposableArrows.ext_succ (Functor.congr_obj h 0) h₀
-          ((Arrow.mk_eq_mk_iff _ _).1
-            (DFunLike.congr_arg ComposableArrows.arrowEquiv h)).2.2 })
+          ((Arrow.mk_eq_mk_iff _ _).1 congr(ComposableArrows.arrowEquiv $h)).2.2 })
 
 instance isStrictSegal : IsStrictSegal (nerve C) :=
   strictSegal C |>.isStrictSegal

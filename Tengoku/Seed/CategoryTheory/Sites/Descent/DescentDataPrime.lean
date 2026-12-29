@@ -2,12 +2,12 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Descent.DescentData
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.ChosenPullback
+public import Tengoku.Seed.CategoryTheory.Sites.Descent.DescentData
 
 /-!
 # Descent data when we have pullbacks
@@ -18,7 +18,6 @@ and threefold wide pullbacks `sq₃` for these morphisms, we define a
 category `F.DescentData' sq sq₃` of objects over the `X i`
 equipped with a descent data relative to the morphisms `f i : X i ⟶ S`, where
 the data and compatibilities are expressed using the chosen pullbacks.
-
 -/
 
 @[expose] public section
@@ -117,7 +116,6 @@ lemma pullHom'_p₁_p₂ (i₁ i₂ : ι) :
     pullHom' hom (sq i₁ i₂).p (sq i₁ i₂).p₁ (sq i₁ i₂).p₂ (by simp) (by simp) = hom i₁ i₂ := by
   simp [pullHom'_eq_pullHom hom (sq i₁ i₂).p (sq i₁ i₂).p₁ (sq i₁ i₂).p₂ (𝟙 _)]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma pullHom'_self' (hom_self : ∀ i, pullHom' hom (f i) (𝟙 (X i)) (𝟙 (X i)) = 𝟙 _)
     ⦃Y : C⦄ (q : Y ⟶ S) ⦃i : ι⦄ (g : Y ⟶ X i) (hg : g ≫ f i = q := by cat_disch) :
     pullHom' hom q g g hg hg = 𝟙 _ := by
@@ -253,9 +251,9 @@ def isoMk {D₁ D₂ : F.DescentData' sq sq₃} (e : ∀ (i : ι), D₁.obj i �
   inv.hom i := (e i).inv
   inv.comm i₁ i₂ := by
     rw [← cancel_mono ((F.map _).toFunctor.map (e i₂).hom), Category.assoc,
-      Category.assoc, Iso.map_inv_hom_id, Category.comp_id,
+      Category.assoc, Iso.inv_hom_id_map, Category.comp_id,
       ← cancel_epi ((F.map _).toFunctor.map (e i₁).hom),
-      Iso.map_hom_inv_id_assoc, comm i₁ i₂]
+      Iso.hom_inv_id_map_assoc, comm i₁ i₂]
 
 /-- The functor `toDescentDataFunctor : F.DescentData' sq sq₃ ⥤ F.DescentData f`, on objects. -/
 @[simps]

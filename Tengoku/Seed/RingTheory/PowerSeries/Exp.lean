@@ -2,14 +2,15 @@
 Copyright (c) 2026 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno, Ralf Stephan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Algebra.Rat
-public import Tengoku.Seed.Data.Nat.Cast.Field
 public import Tengoku.Seed.RingTheory.PowerSeries.Derivative
 public import Tengoku.Seed.RingTheory.PowerSeries.Inverse
+
+import Tengoku.Seed.Algebra.Algebra.Rat
+import Tengoku.Seed.Data.Nat.Cast.Field
 
 /-!
 # Exponential Power Series
@@ -27,7 +28,7 @@ a uniqueness characterization, and the functional equation for multiplication.
 * `PowerSeries.coeff_exp`: The coefficient of `exp A` at `n` is `1/n!`.
 * `PowerSeries.constantCoeff_exp`: The constant term of `exp A` is `1`.
 * `PowerSeries.map_exp`: `exp` is preserved by ring homomorphisms between ℚ-algebras.
-* `PowerSeries.derivative_exp`: The derivative of exp equals exp: `d⁄dX A (exp A) = exp A`.
+* `PowerSeries.derivative_exp`: The derivative of exp equals exp: `d⁄dX (exp A) = exp A`.
 * `PowerSeries.exp_unique_of_derivative_eq_self`: A power series with derivative equal to itself
   and constant term `1` must be `exp`.
 * `PowerSeries.isUnit_exp`: `exp A` is a unit (invertible).
@@ -69,7 +70,7 @@ theorem map_exp : map (f : A →+* A') (exp A) = exp A' := by
 /-! ### Derivative of exp -/
 
 theorem derivative_exp (A : Type*) [CommRing A] [Algebra ℚ A] :
-    d⁄dX A (exp A) = exp A := by
+    d⁄dX (exp A) = exp A := by
   ext n
   rw [coeff_derivative, coeff_exp, coeff_exp]
   have key : (n + 1 : A) = algebraMap ℚ A (n + 1) := by
@@ -86,17 +87,17 @@ variable {A : Type*}
 
 The proof uses induction on coefficients: if `f' = f` and `f(0) = 1`, then
 `coeff (n+1) f * (n+1) = coeff n f`, which determines all coefficients uniquely. -/
-theorem exp_unique_of_derivative_eq_self [CommRing A] [Algebra ℚ A] [IsAddTorsionFree A]
-    {f : PowerSeries A} (hd : d⁄dX A f = f) (hc : constantCoeff f = 1) :
+theorem exp_unique_of_derivative_eq_self [CommRing A] [Algebra ℚ A] [HasUniqueDiv A]
+    {f : PowerSeries A} (hd : d⁄dX f = f) (hc : constantCoeff f = 1) :
     f = exp A := by
   ext n
   induction n with
   | zero =>
     rw [coeff_zero_eq_constantCoeff, hc, constantCoeff_exp]
   | succ n ih =>
-    have eq1 : coeff n (d⁄dX A f) = coeff n f := congrArg (coeff n) hd
+    have eq1 : coeff n (d⁄dX f) = coeff n f := congrArg (coeff n) hd
     rw [coeff_derivative] at eq1
-    have eq2 : coeff n (d⁄dX A (exp A)) = coeff n (exp A) := congrArg (coeff n) (derivative_exp A)
+    have eq2 : coeff n (d⁄dX (exp A)) = coeff n (exp A) := congrArg (coeff n) (derivative_exp A)
     rw [coeff_derivative] at eq2
     rw [ih] at eq1
     have h : coeff (n + 1) f * (n + 1) = coeff (n + 1) (exp A) * (n + 1) := by
@@ -113,14 +114,13 @@ theorem isUnit_exp (A : Type*) [Ring A] [Algebra ℚ A] : IsUnit (exp A) :=
 theorem order_exp (A : Type*) [Ring A] [Algebra ℚ A] [Nontrivial A] : (exp A).order = 0 :=
   order_zero_of_isUnit (isUnit_exp A)
 
-
 open RingHom
 
 open Finset Nat
 
 variable {A : Type*} [CommRing A]
 
-/-- Shows that $e^{aX} * e^{bX} = e^{(a + b)X}$ -/
+/-- Shows that $`e^{aX} * e^{bX} = e^{(a + b)X}` -/
 theorem exp_mul_exp_eq_exp_add [Algebra ℚ A] (a b : A) :
     rescale a (exp A) * rescale b (exp A) = rescale (a + b) (exp A) := by
   ext n
@@ -132,7 +132,7 @@ theorem exp_mul_exp_eq_exp_add [Algebra ℚ A] (a b : A) :
     a ^ x * b ^ (n - x) *
         (algebraMap ℚ A (1 / ↑x.factorial) * algebraMap ℚ A (1 / ↑(n - x).factorial)) =
       a ^ x * b ^ (n - x) * (↑(n.choose x) * (algebraMap ℚ A) (1 / ↑n.factorial))
-    by convert! this using 1 <;> ring
+    by convert this using 1 <;> ring
   congr 1
   rw [← map_natCast (algebraMap ℚ A) (n.choose x), ← map_mul, ← map_mul]
   refine RingHom.congr_arg _ ?_
@@ -147,11 +147,11 @@ theorem exp_mul_exp_eq_exp_add [Algebra ℚ A] (a b : A) :
     apply factorial_ne_zero n
     rw [cast_eq_zero.1 h]
 
-/-- Shows that $e^{x} * e^{-x} = 1$ -/
+/-- Shows that $`e^{x} * e^{-x} = 1` -/
 theorem exp_mul_exp_neg_eq_one [Algebra ℚ A] : exp A * evalNegHom (exp A) = 1 := by
   convert! exp_mul_exp_eq_exp_add (1 : A) (-1) <;> simp
 
-/-- Shows that $(e^{X})^k = e^{kX}$. -/
+/-- Shows that $`(e^{X})^k = e^{kX}`. -/
 theorem exp_pow_eq_rescale_exp [Algebra ℚ A] (k : ℕ) : exp A ^ k = rescale (k : A) (exp A) := by
   induction k with
   | zero =>
@@ -162,7 +162,7 @@ theorem exp_pow_eq_rescale_exp [Algebra ℚ A] (k : ℕ) : exp A ^ k = rescale (
       id_apply, rescale_one] using pow_succ (exp A) k
 
 /-- Shows that
-$\sum_{k = 0}^{n - 1} (e^{X})^k = \sum_{p = 0}^{\infty} \sum_{k = 0}^{n - 1} \frac{k^p}{p!}X^p$. -/
+$`\sum_{k = 0}^{n - 1} (e^{X})^k = \sum_{p = 0}^{\infty} \sum_{k = 0}^{n - 1} \frac{k^p}{p!}X^p`. -/
 theorem exp_pow_sum [Algebra ℚ A] (n : ℕ) :
     ((Finset.range n).sum fun k => exp A ^ k) =
       PowerSeries.mk fun p => (Finset.range n).sum

@@ -2,11 +2,10 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Equalizers
 public import Tengoku.Seed.CategoryTheory.Subfunctor.Image
 
 /-!
@@ -16,7 +15,6 @@ If `F₁` and `F₂` are type-valued functors, `A : Subfunctor F₁`, and
 `f` and `g` are two morphisms `A.toFunctor ⟶ F₂`, we introduce
 `Subcomplex.equalizer f g`, which is the subfunctor of `F₁` contained in `A`
 where `f` and `g` coincide.
-
 -/
 
 @[expose] public section
@@ -49,12 +47,10 @@ lemma equalizer_le : Subfunctor.equalizer f g ≤ A :=
 @[simp]
 lemma equalizer_self : Subfunctor.equalizer f f = A := by aesop
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma mem_equalizer_iff {i : C} (x : A.toFunctor.obj i) :
-    x.1 ∈ (Subfunctor.equalizer f g).obj i ↔ f.app i x = g.app i x := by
+    x.val ∈ (Subfunctor.equalizer f g).obj i ↔ f.app i x = g.app i x := by
   simp
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma range_le_equalizer_iff {G : C ⥤ Type w} (φ : G ⟶ A.toFunctor) :
     range (φ ≫ A.ι) ≤ Subfunctor.equalizer f g ↔ φ ≫ f = φ ≫ g := by
   rw [NatTrans.ext_iff]

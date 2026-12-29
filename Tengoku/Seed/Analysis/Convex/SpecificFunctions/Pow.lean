@@ -2,7 +2,7 @@
 Copyright (c) 2023 Frédéric Dupuis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Frédéric Dupuis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,7 +19,7 @@ require calculus, and as such this file has only moderate dependencies.
 
 * `NNReal.strictConcaveOn_rpow`, `Real.strictConcaveOn_rpow`: strict concavity of
   `fun x ↦ x ^ p` for p ∈ (0,1)
-* `NNReal.concaveOn_rpow`, `Real.concaveOn_rpow`: concavity of `fun x ↦ x ^ p` for p ∈ [0,1]
+* `NNReal.concaveOn_rpow`, `Real.concaveOn_rpow`: concavity of `fun x ↦ x ^ p` for `p ∈ [0,1]`
 
 Note that convexity for `p > 1` can be found in `Analysis.Convex.SpecificFunctions.Basic`, which
 requires slightly less imports.
@@ -35,9 +35,6 @@ open Set
 
 namespace NNReal
 
-/--
-@isnad1 id=strictco.2h1v.s6.748c78a33acc from=seed src=0 shape=ba6572b3 vocab=114aa401
--/
 lemma strictConcaveOn_rpow {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1) :
     StrictConcaveOn ℝ≥0 univ fun x : ℝ≥0 ↦ x ^ p := by
   have hp₀' : 0 < 1 / p := div_pos zero_lt_one hp₀
@@ -45,15 +42,13 @@ lemma strictConcaveOn_rpow {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1) :
   let f := NNReal.orderIsoRpow (1 / p) hp₀'
   have h₁ : StrictConvexOn ℝ≥0 univ f := by
     refine ⟨convex_univ, fun x _ y _ hxy a b ha hb hab => ?_⟩
-    exact (strictConvexOn_rpow hp₁').2 x.2 y.2 (by simp [hxy]) ha hb (by simp; norm_cast)
+    exact (strictConvexOn_rpow hp₁').2 x.val_nonneg y.val_nonneg (by simp [hxy]) ha hb
+      (by simp; norm_cast)
   have h₂ : ∀ x, f.symm x = x ^ p := by simp [f, NNReal.orderIsoRpow_symm_eq]
   refine ⟨convex_univ, fun x mx y my hxy a b ha hb hab => ?_⟩
   simp only [← h₂]
   exact (f.strictConcaveOn_symm h₁).2 mx my hxy ha hb hab
 
-/--
-@isnad1 id=concaveo.2h1v.s6.231d9315b53e from=seed src=0 shape=ba6572b3 vocab=c7996d51
--/
 lemma concaveOn_rpow {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
     ConcaveOn ℝ≥0 univ fun x : ℝ≥0 ↦ x ^ p := by
   rcases eq_or_lt_of_le hp₀ with (rfl | hp₀)
@@ -62,9 +57,6 @@ lemma concaveOn_rpow {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
   · simpa only [rpow_one] using! concaveOn_id convex_univ
   exact (strictConcaveOn_rpow hp₀ hp₁).concaveOn
 
-/--
-@isnad1 id=strictco.0h0v.s5.b10763052f78 from=seed src=0 shape=fc6a2cd2 vocab=4e23dde7
--/
 lemma strictConcaveOn_sqrt : StrictConcaveOn ℝ≥0 univ NNReal.sqrt := by
   have : NNReal.sqrt = fun x : ℝ≥0 ↦ x ^ (1 / (2 : ℝ)) := by
     ext x; exact mod_cast NNReal.sqrt_eq_rpow x
@@ -77,9 +69,6 @@ namespace Real
 
 open NNReal
 
-/--
-@isnad1 id=strictco.2h1v.s5.3fac5916fd04 from=seed src=0 shape=669136a4 vocab=0eb18129
--/
 lemma strictConcaveOn_rpow {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1) :
     StrictConcaveOn ℝ (Set.Ici 0) fun x : ℝ ↦ x ^ p := by
   refine ⟨convex_Ici _, fun x hx y hy hxy a b ha hb hab => ?_⟩
@@ -87,14 +76,11 @@ lemma strictConcaveOn_rpow {p : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1) :
   let y' : ℝ≥0 := .mk y hy
   let a' : ℝ≥0 := .mk a ha.le
   let b' : ℝ≥0 := .mk b hb.le
-  have hxy' : x' ≠ y' := Subtype.coe_ne_coe.1 hxy
+  have hxy' : x' ≠ y' := Nonneg.val_ne_val.1 hxy
   have hab' : a' + b' = 1 := by ext; simp [a', b', hab]
-  exact_mod_cast (NNReal.strictConcaveOn_rpow hp₀ hp₁).2 (Set.mem_univ x') (Set.mem_univ y')
+  exact mod_cast (NNReal.strictConcaveOn_rpow hp₀ hp₁).2 (Set.mem_univ x') (Set.mem_univ y')
     hxy' (mod_cast ha) (mod_cast hb) hab'
 
-/--
-@isnad1 id=concaveo.2h1v.s5.d13b7a927bde from=seed src=0 shape=669136a4 vocab=126822ba
--/
 lemma concaveOn_rpow {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
     ConcaveOn ℝ (Set.Ici 0) fun x : ℝ ↦ x ^ p := by
   rcases eq_or_lt_of_le hp₀ with (rfl | hp₀)
@@ -103,9 +89,6 @@ lemma concaveOn_rpow {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) :
   · simpa only [rpow_one] using! concaveOn_id (convex_Ici _)
   exact (strictConcaveOn_rpow hp₀ hp₁).concaveOn
 
-/--
-@isnad1 id=strictco.0h0v.s4.edf13d4c89b5 from=seed src=0 shape=52a65bdc vocab=ccb6d7dd
--/
 lemma strictConcaveOn_sqrt : StrictConcaveOn ℝ (Set.Ici 0) (√· : ℝ → ℝ) := by
   rw [funext Real.sqrt_eq_rpow]
   exact strictConcaveOn_rpow (by positivity) (by linarith)

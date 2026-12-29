@@ -90,7 +90,7 @@ variable (t : L.Term α) {sideVals : Fin (t.subst_definitions Fs).1 → M} (v : 
 set_option backward.isDefEq.respectTransparency false in
 
 theorem subst_definitions_eq
-    (hFs : ∀ {n} g, ((@Fs n g).Realize : Set (_ → M)) = Function.tupleGraph (g.term.realize ·))
+    (hFs : ∀ {n} g, {x : _ → M | (@Fs n g).Realize x} = Function.tupleGraph (g.term.realize ·))
     (hSideVals : ∀ s ∈ (t.subst_definitions Fs).2.2, s.Realize (Sum.elim v sideVals)) :
     (t.subst_definitions Fs).2.1.realize (Sum.elim v sideVals) = t.realize v
 := by
@@ -104,8 +104,8 @@ theorem subst_definitions_eq
     replace ⟨hOutput, hSideVals⟩ := hSideVals
     simp only [Formula.Realize, Fin.isValue, BoundedFormula.realize_subst] at hOutput
 
-    replace hFs := funext_iff.mp (hFs f)
-    simp only [Function.tupleGraph, realize_function_term] at hFs
+    replace hFs := fun x => Set.ext_iff.mp (hFs f) x
+    simp only [Set.mem_ofPred_eq, Function.tupleGraph, realize_function_term] at hFs
     rw [← Formula.Realize.eq_def, hFs] at hOutput; clear hFs
 
     change Structure.funMap f _ = _ at hOutput
@@ -142,7 +142,7 @@ def subst_definitions_extraVals (t : L.Term α) : Fin (t.subst_definitions Fs).1
 set_option backward.isDefEq.respectTransparency false in
 
 theorem subst_definitions_extraVals_spec
-    (hFs : ∀ {n} g, ((@Fs n g).Realize : Set (_ → M)) = Function.tupleGraph (g.term.realize ·))
+    (hFs : ∀ {n} g, {x : _ → M | (@Fs n g).Realize x} = Function.tupleGraph (g.term.realize ·))
     (v : α → M) :
     ∀ s ∈ (t.subst_definitions Fs).2.2, s.Realize (Sum.elim v (t.subst_definitions_extraVals Fs v))
 := by
@@ -154,8 +154,8 @@ theorem subst_definitions_extraVals_spec
         finSumFinEquiv_apply_left, List.mem_cons, List.mem_flatMap, List.mem_finRange,
         List.mem_map, true_and, forall_eq_or_imp, forall_exists_index, and_imp]
     constructor
-    · have hFs' := congrFun (hFs f)
-      simp only [Function.tupleGraph, realize_function_term, Formula.Realize] at hFs'
+    · have hFs' := fun x => Set.ext_iff.mp (hFs f) x
+      simp only [Set.mem_ofPred_eq, Function.tupleGraph, realize_function_term, Formula.Realize] at hFs'
       simp only [Formula.Realize, BoundedFormula.realize_subst, hFs']
       change Structure.funMap f _ = _
       simp only [Sum.elim_inr, realize_var, Fin.isValue, Option.elim_none]
@@ -180,7 +180,7 @@ theorem subst_definitions_extraVals_spec
         rw [Equiv.leftInverse_symm finSigmaFinEquiv]
 
 def subst_definitions_extraVals_X
-    (hFs : ∀ {n} g, ((@Fs n g).Realize : Set (_ → M)) = Function.tupleGraph (g.term.realize ·)) :
+    (hFs : ∀ {n} g, {x : _ → M | (@Fs n g).Realize x} = Function.tupleGraph (g.term.realize ·)) :
     { xs : Fin (t.subst_definitions Fs).1 → M //
       ∀ s ∈ (t.subst_definitions Fs).2.2, s.Realize (Sum.elim v xs)} :=
   ⟨t.subst_definitions_extraVals Fs v, t.subst_definitions_extraVals_spec hFs v⟩

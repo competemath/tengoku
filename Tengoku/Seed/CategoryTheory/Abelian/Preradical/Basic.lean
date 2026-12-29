@@ -2,12 +2,13 @@
 Copyright (c) 2026 Blake Farman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Blake Farman
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
+
 public import Tengoku.Seed.CategoryTheory.Abelian.Basic
-public import Tengoku.Seed.CategoryTheory.Subobject.MonoOver
 public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.EpiMono
+public import Tengoku.Seed.CategoryTheory.Subobject.MonoOver
 
 /-!
 # Preradicals
@@ -24,8 +25,8 @@ with codomain `𝟭 C`, i.e. an element of `MonoOver (𝟭 C)`.
 
 ## References
 
-* [Bo Stenström, *Rings and Modules of Quotients*][stenstrom1971]
-* [Bo Stenström, *Rings of Quotients*][stenstrom1975]
+* {cite "stenstrom1971"}[Bo Stenström, _Rings and Modules of Quotients_]
+* {cite "stenstrom1975"}[Bo Stenström, _Rings of Quotients_]
 
 ## Tags
 
@@ -54,9 +55,6 @@ abbrev r : C ⥤ C := Φ.obj.left
 /-- The structure morphism `Φ.r ⟶ 𝟭 C` of a preradical `Φ`. -/
 abbrev ι : Φ.r ⟶ 𝟭 C := Φ.obj.hom
 
-/--
-@isnad1 id=eq.0h3v.s7.bf2d8be7f173 from=seed src=0 shape=e0279f84 vocab=91acefab
--/
 @[simp]
 lemma r_map_ι_app (X : C) : Φ.r.map (Φ.ι.app X) = Φ.ι.app (Φ.r.obj X) := by
   rw [← cancel_mono (Φ.ι.app X)]
@@ -77,7 +75,6 @@ instance [Φ.IsIdempotent] (X : C) :
   rw [r_map_ι_app]
   infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 instance {D : Type*} [Category* D] (F : D ⥤ C) :
     Mono (Functor.whiskerLeft F Φ.ι) := by
   rw [NatTrans.mono_iff_mono_app]

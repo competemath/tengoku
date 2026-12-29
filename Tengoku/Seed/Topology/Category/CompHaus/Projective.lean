@@ -2,14 +2,13 @@
 Copyright (c) 2021 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Category.CompHaus.Basic
-public import Tengoku.Seed.Topology.Compactification.StoneCech
-public import Tengoku.Seed.CategoryTheory.Preadditive.Projective.Basic
 public import Tengoku.Seed.CategoryTheory.ConcreteCategory.EpiMono
+public import Tengoku.Seed.CategoryTheory.Preadditive.Projective.Basic
+public import Tengoku.Seed.Topology.Category.CompHaus.Basic
 
 /-!
 # CompHaus has enough projectives
@@ -24,14 +23,16 @@ Let `X` be a compact Hausdorff space.
 * `CompHaus.projectivePresentation`: the natural map `Ultrafilter X → X`
   is a projective presentation
 
-## Reference
+## References
 
-See [miraglia2006introduction] Chapter 21 for a proof that `CompHaus` has enough projectives.
+See {cite "miraglia2006introduction"}[Miraglia 2006], Chapter 21 for a proof that
+`CompHaus` has enough projectives.
 
+* {cite "miraglia2006introduction"}[F. Miraglia,
+  _An Introduction to Partially Ordered Structures and Sheaves_]
 -/
 
 @[expose] public section
-
 
 noncomputable section
 

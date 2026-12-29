@@ -2,10 +2,12 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.BinaryProducts.BinaryProducts
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Limits
 
 /-!
@@ -13,7 +15,6 @@ public import Tengoku.Seed.CategoryTheory.Limits.Types.Limits
 
 We describe arbitrary products in the category of types, as well as binary products,
 and the terminal object.
-
 -/
 
 @[expose] public section
@@ -27,10 +28,6 @@ namespace CategoryTheory.Limits.Types
 example : HasProducts.{v} (Type v) := inferInstance
 example [UnivLE.{v, u}] : HasProducts.{v} (Type u) := inferInstance
 
--- This shortcut instance is required in `Mathlib/CategoryTheory/Closed/Types.lean`,
--- although I don't understand why, and wish it wasn't.
-instance : HasProducts.{v} (Type v) := inferInstance
-
 /-- A restatement of `Types.Limit.lift_π_apply` that uses `Pi.π` and `Pi.lift`. -/
 -- The increased `@[simp]` priority here results in a minor speed up in
 -- `Mathlib/CategoryTheory/Sites/EqualizerSheafCondition.lean`.
@@ -38,7 +35,7 @@ instance : HasProducts.{v} (Type v) := inferInstance
 theorem pi_lift_π_apply {β : Type v} [Small.{u} β] (f : β → Type u) {P : Type u}
     (s : ∀ b, P ⟶ f b) (b : β) (x : P) :
     (Pi.π f b) (@Pi.lift β _ _ f _ P s x) = s b x :=
-  ConcreteCategory.congr_hom (limit.lift_π (Fan.mk P s) ⟨b⟩) x
+  congr($(limit.lift_π (Fan.mk P s) ⟨b⟩) x)
 
 /-- A restatement of `Types.Limit.lift_π_apply` that uses `Pi.π` and `Pi.lift`,
 with specialized universes. -/
@@ -68,9 +65,8 @@ def isTerminalPUnit : IsTerminal (PUnit : Type u) :=
 @[simp]
 lemma isTerminalPUnit_from_apply {X : Type u} (x : X) : isTerminalPUnit.from X x = .unit := rfl
 
-@[deprecated (since := "2026-02-08")] alias isTerminalPunit := isTerminalPUnit
-
 /-- The category of types has `PUnit` as a terminal object. -/
+@[implicit_reducible]
 def terminalLimitCone : Limits.LimitCone (Functor.empty (Type u)) := ⟨_, isTerminalPUnit⟩
 
 /-- The terminal object in `Type u` is `PUnit`. -/
@@ -97,7 +93,7 @@ open CategoryTheory.Limits.WalkingPair
 -- We manually generate the other projection lemmas since the simp-normal form for the legs is
 -- otherwise not created correctly.
 /-- The product type `X × Y` forms a cone for the binary product of `X` and `Y`. -/
-@[simps! pt]
+@[simps! pt, implicit_reducible]
 def binaryProductCone (X Y : Type u) : BinaryFan X Y :=
   BinaryFan.mk (↾_root_.Prod.fst) (↾_root_.Prod.snd)
 
@@ -119,12 +115,12 @@ def binaryProductLimit (X Y : Type u) : IsLimit (binaryProductCone X Y) where
   uniq _ _ w := by
     ext x
     apply Prod.ext
-    exacts [ConcreteCategory.congr_hom (w ⟨left⟩) x, ConcreteCategory.congr_hom (w ⟨right⟩) x]
+    exacts [congr($(w ⟨left⟩) x), congr($(w ⟨right⟩) x)]
 
 /-- The category of types has `X × Y`, the usual Cartesian product,
 as the binary product of `X` and `Y`.
 -/
-@[simps]
+@[simps, implicit_reducible]
 def binaryProductLimitCone (X Y : Type u) : Limits.LimitCone (pair X Y) :=
   ⟨_, binaryProductLimit X Y⟩
 
@@ -153,7 +149,7 @@ theorem binaryProductIso_inv_comp_snd (X Y : Type u) :
   limit.isoLimitCone_inv_π (binaryProductLimitCone X Y) ⟨WalkingPair.right⟩
 
 /-- The functor which sends `X, Y` to the product type `X × Y`. -/
-@[simps]
+@[simps, implicit_reducible]
 def binaryProductFunctor : Type u ⥤ Type u ⥤ Type u where
   obj X :=
     { obj := fun Y => X × Y
@@ -163,7 +159,6 @@ def binaryProductFunctor : Type u ⥤ Type u ⥤ Type u where
     { app := fun Y =>
       BinaryFan.IsLimit.lift (binaryProductLimit X₂ Y) (↾_root_.Prod.fst ≫ f) (↾_root_.Prod.snd) }
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The product functor given by the instance `HasBinaryProducts (Type u)` is isomorphic to the
 explicit binary product functor given by the product type.
 -/
@@ -179,6 +174,7 @@ noncomputable def binaryProductIsoProd :
 /--
 The category of types has `Π j, f j` as the product of a type family `f : J → Type max v u`.
 -/
+@[implicit_reducible]
 def productLimitCone {J : Type v} (F : J → Type (max v u)) :
     Limits.LimitCone (Discrete.functor F) where
   cone :=
@@ -188,7 +184,7 @@ def productLimitCone {J : Type v} (F : J → Type (max v u)) :
     { lift := fun s => ↾fun x j => s.π.app ⟨j⟩ x
       uniq := fun _ _ w => by
         ext x j
-        exact ConcreteCategory.congr_hom (w ⟨j⟩) x }
+        congrm $(w ⟨j⟩) x }
 
 /-- The categorical product in `Type max v u` is the type-theoretic product `Π j, F j`. -/
 noncomputable def productIso {J : Type v} (F : J → Type (max v u)) :
@@ -215,10 +211,10 @@ namespace Small
 
 variable {J : Type v} (F : J → Type u) [Small.{u} J]
 
-set_option backward.defeqAttrib.useBackward true in
 /--
 A variant of `productLimitCone` using a `Small` hypothesis rather than a function to `Type`.
 -/
+@[implicit_reducible]
 noncomputable def productLimitCone :
     Limits.LimitCone (Discrete.functor F) where
   cone :=
@@ -228,7 +224,7 @@ noncomputable def productLimitCone :
   isLimit :=
     { lift := fun s => ↾fun x => (equivShrink _) (fun j => s.π.app ⟨j⟩ x)
       uniq := fun s m w => ConcreteCategory.hom_ext _ _ fun x => Shrink.ext (funext fun j => by
-        simpa using! ConcreteCategory.congr_hom (w ⟨j⟩) x) }
+        simpa using! congr($(w ⟨j⟩) x)) }
 
 /-- The categorical product in `Type u` indexed in `Type v`
 is the type-theoretic product `Π j, F j`, after shrinking back to `Type u`. -/

@@ -2,7 +2,7 @@
 Copyright (c) 2023 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,11 +10,10 @@ public import Tengoku.Seed.Condensed.Functors
 public import Tengoku.Seed.Condensed.Limits
 
 /-!
-
 # Solid modules
 
 This file contains the definition of a solid `R`-module: `CondensedMod.isSolid R`. Solid modules
-groups were introduced in [scholze2019condensed], Definition 5.1.
+groups were introduced in {cite "scholze2019condensed"}[Scholze 2019], Definition 5.1.
 
 ## Main definition
 
@@ -23,6 +22,10 @@ groups were introduced in [scholze2019condensed], Definition 5.1.
 
 TODO (hard): prove that `((profiniteSolid ℤ).obj S).IsSolid` for `S : Profinite`.
 TODO (slightly easier): prove that `((profiniteSolid 𝔽ₚ).obj S).IsSolid` for `S : Profinite`.
+
+## References
+
+* {cite "scholze2019condensed"}[P. Scholze, _Lectures on Condensed Mathematics_]
 -/
 
 @[expose] public section

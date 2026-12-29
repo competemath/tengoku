@@ -2,16 +2,17 @@
 Copyright (c) 2025 Gaëtan Serré. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gaëtan Serré, Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Calculus.Deriv.Inv
 public import Tengoku.Seed.Analysis.InnerProductSpace.Basic
 public import Tengoku.Seed.Analysis.SpecialFunctions.ExpDeriv
-public import Tengoku.Seed.Analysis.SpecialFunctions.Log.Basic
 public import Tengoku.Seed.MeasureTheory.Constructions.Polish.EmbeddingReal
 public import Tengoku.Seed.Topology.Algebra.Module.ModuleTopology
+
+import Tengoku.Seed.Analysis.Calculus.Deriv.Inv
+import Tengoku.Seed.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Sigmoid function
@@ -27,6 +28,7 @@ that the composition of this embedding with the measurable embedding from a stan
 ## Main definitions and results
 
 ### Sigmoid as a function from `ℝ` to `ℝ`
+
 * `Real.sigmoid` : the sigmoid function from `ℝ` to `ℝ`.
 * `Real.sigmoid_strictMono` : the sigmoid function is strictly monotone.
 * `Real.continuous_sigmoid` : the sigmoid function is continuous.
@@ -36,6 +38,7 @@ that the composition of this embedding with the measurable embedding from a stan
 * `Real.analyticAt_sigmoid` : the sigmoid function is analytic at every point.
 
 ### Sigmoid as a function from `ℝ` to `I`
+
 * `unitInterval.sigmoid` : the sigmoid function from `ℝ` to `I`.
 * `unitInterval.sigmoid_strictMono` : the sigmoid function is strictly monotone.
 * `unitInterval.continuous_sigmoid` : the sigmoid function is continuous.
@@ -43,6 +46,7 @@ that the composition of this embedding with the measurable embedding from a stan
 * `unitInterval.tendsto_sigmoid_atBot` : the sigmoid function tends to `0` at `-∞`.
 
 ### Sigmoid as an `OrderEmbedding` from `ℝ` to `I`
+
 * `OrderEmbedding.sigmoid` : the sigmoid function as an `OrderEmbedding` from `ℝ` to `I`.
 * `Topology.isEmbedding_sigmoid` : the sigmoid function from `ℝ` to `I` is a topological
   embedding.
@@ -53,6 +57,7 @@ that the composition of this embedding with the measurable embedding from a stan
   space `α` to `ℝ` is a measurable embedding from `α` to `I`.
 
 ## Tags
+
 sigmoid, embedding, measurable embedding, topological embedding
 -/
 
@@ -124,11 +129,13 @@ lemma range_sigmoid : range Real.sigmoid = Ioo 0 1 := by
   · replace hx : 0 < x⁻¹ - 1 := by rwa [sub_pos, one_lt_inv_iff₀]
     exact ⟨-(log (x⁻¹ - 1)), by simp [sigmoid_def, exp_log hx]⟩
 
-open Topology Filter
+open Filter
+
+open scoped Topology
 
 lemma tendsto_sigmoid_atTop : Tendsto sigmoid atTop (𝓝 1) := by
   simpa using! Real.tendsto_exp_comp_nhds_zero.mpr tendsto_neg_atTop_atBot |>.const_add 1 |>.inv₀ <|
-    by norm_num
+    by simp
 
 lemma tendsto_sigmoid_atBot : Tendsto sigmoid atBot (𝓝 0) :=
   tendsto_const_nhds.add_atTop (tendsto_exp_comp_atTop.mpr tendsto_neg_atBot_atTop)
@@ -253,14 +260,15 @@ lemma sigmoid_neg (x : ℝ) : sigmoid (-x) = σ (sigmoid x) := by
   ext
   exact Real.sigmoid_neg x
 
-set_option backward.isDefEq.respectTransparency false in
 open Set in
 lemma range_sigmoid : range unitInterval.sigmoid = Ioo 0 1 := by
   rw [sigmoid, Subtype.range_coind, Real.range_sigmoid]
   ext
   simp
 
-open Topology Filter
+open Filter
+
+open scoped Topology
 
 lemma tendsto_sigmoid_atTop : Tendsto sigmoid atTop (𝓝 1) :=
   tendsto_subtype_rng.mpr Real.tendsto_sigmoid_atTop
@@ -280,7 +288,7 @@ noncomputable def OrderEmbedding.sigmoid : ℝ ↪o I :=
 
 lemma Topology.isEmbedding_sigmoid : IsEmbedding unitInterval.sigmoid :=
   OrderEmbedding.sigmoid.isEmbedding_of_ordConnected (ordConnected_of_Ioo <|
-    fun a _ b _ _ => unitInterval.range_sigmoid ▸ Ioo_subset_Ioo a.2.1 b.2.2)
+    fun a _ b _ _ => unitInterval.range_sigmoid ▸ Ioo_subset_Ioo a.property.1 b.property.2)
 
 lemma measurableEmbedding_sigmoid : MeasurableEmbedding unitInterval.sigmoid :=
   Topology.isEmbedding_sigmoid.measurableEmbedding <| unitInterval.range_sigmoid ▸ measurableSet_Ioo

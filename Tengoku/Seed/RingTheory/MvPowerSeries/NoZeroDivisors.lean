@@ -2,28 +2,27 @@
 Copyright (c) 2024 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finsupp.WellFounded
-public import Tengoku.Seed.RingTheory.MvPowerSeries.LexOrder
 public import Tengoku.Seed.RingTheory.MvPowerSeries.Order
+
+import Tengoku.Seed.Data.Finsupp.WellFounded
+import Tengoku.Seed.RingTheory.MvPowerSeries.LexOrder
 
 /-! # ZeroDivisors in a MvPowerSeries ring
 
-- `mem_nonZeroDivisors_of_constantCoeff` proves that
+* `mem_nonZeroDivisors_of_constantCoeff` proves that
   a multivariate power series whose constant coefficient is not a zero divisor
   is itself not a zero divisor
 
-
-- `MvPowerSeries.order_mul` : multiplicativity of `MvPowerSeries.order`
+* `MvPowerSeries.order_mul` : multiplicativity of `MvPowerSeries.order`
   if the semiring `R` has no zero divisors
 
 ## Instance
 
 If `R` has `NoZeroDivisors`, then so does `MvPowerSeries σ R`.
-
 
 ## TODO
 
@@ -33,7 +32,11 @@ If `R` has `NoZeroDivisors`, then so does `MvPowerSeries σ R`.
 
 The analogue of `Polynomial.notMem_nonZeroDivisors_iff`
 (McCoy theorem) holds for power series over a Noetherian ring,
-but not in general. See [Fields1971]
+but not in general. See {cite "Fields1971"}[Fields 1971]
+
+## References
+
+* {cite "Fields1971"}[D. E. Fields, _Zero divisors and nilpotent elements in power series rings_]
 -/
 
 public section
@@ -62,7 +65,7 @@ theorem mem_nonZeroDivisorsRight_of_constantCoeff {φ : MvPowerSeries σ R}
   intro e he
   rw [map_zero, ← mul_right_mem_nonZeroDivisorsRight_eq_zero_iff hφ,
     ← map_zero (f := coeff e), ← hx]
-  convert! (coeff_mul e x φ).symm
+  convert (coeff_mul e x φ).symm
   rw [Finset.sum_eq_single (e, 0), coeff_zero_eq_constantCoeff]
   · rintro ⟨u, _⟩ huv _
     suffices u < e by simp only [he u this, zero_mul, map_zero]
@@ -83,7 +86,7 @@ theorem mem_nonZeroDivisorsLeft_of_constantCoeff {φ : MvPowerSeries σ R}
   intro e he
   rw [map_zero, ← mul_left_mem_nonZeroDivisorsLeft_eq_zero_iff hφ,
     ← map_zero (f := coeff e), ← hx]
-  convert! (coeff_mul e φ x).symm
+  convert (coeff_mul e φ x).symm
   rw [Finset.sum_eq_single (0, e), coeff_zero_eq_constantCoeff]
   · rintro ⟨_, u⟩ huv _
     suffices u < e by simp only [he u this, mul_zero, map_zero]
@@ -101,39 +104,50 @@ theorem mem_nonZeroDivisors_of_constantCoeff {φ : MvPowerSeries σ R}
     φ ∈ (MvPowerSeries σ R)⁰ :=
   ⟨mem_nonZeroDivisorsLeft_of_constantCoeff hφ.1, mem_nonZeroDivisorsRight_of_constantCoeff hφ.2⟩
 
-lemma monomial_mem_nonzeroDivisorsLeft {n : σ →₀ ℕ} {r} :
+lemma monomial_mem_nonZeroDivisorsLeft {n : σ →₀ ℕ} {r} :
     monomial n r ∈ nonZeroDivisorsLeft (MvPowerSeries σ R) ↔ r ∈ nonZeroDivisorsLeft R := by
   constructor
   · intro H s hrs
     have := H (C s) (by rw [← monomial_zero_eq_C, monomial_mul_monomial]; ext; simp [hrs])
-    simpa using congr(coeff 0 $(this))
+    simpa using congr(coeff 0 $this)
   · intro H p hrp
     ext i
     have := congr(coeff (i + n) $hrp)
     rw [coeff_monomial_mul, ite_eq_left le_add_self, add_tsub_cancel_right] at this
     simpa using H _ this
 
+@[deprecated (since := "2026-09-28")]
+alias monomial_mem_nonzeroDivisorsLeft := monomial_mem_nonZeroDivisorsLeft
+
 -- TODO: reduce duplication
-lemma monomial_mem_nonzeroDivisorsRight {n : σ →₀ ℕ} {r} :
+lemma monomial_mem_nonZeroDivisorsRight {n : σ →₀ ℕ} {r} :
     monomial n r ∈ nonZeroDivisorsRight (MvPowerSeries σ R) ↔ r ∈ nonZeroDivisorsRight R := by
   constructor
   · intro H s hrs
     have := H (C s) (by rw [← monomial_zero_eq_C, monomial_mul_monomial]; ext; simp [hrs])
-    simpa using congr(coeff 0 $(this))
+    simpa using congr(coeff 0 $this)
   · intro H p hrp
     ext i
     have := congr(coeff (i + n) $hrp)
     rw [coeff_mul_monomial, ite_eq_left le_add_self, add_tsub_cancel_right] at this
     simpa using H _ this
 
-lemma monomial_mem_nonzeroDivisors {n : σ →₀ ℕ} {r} :
-    monomial n r ∈ (MvPowerSeries σ R)⁰ ↔ r ∈ R⁰ :=
-  monomial_mem_nonzeroDivisorsLeft.and monomial_mem_nonzeroDivisorsRight
+@[deprecated (since := "2026-09-28")]
+alias monomial_mem_nonzeroDivisorsRight := monomial_mem_nonZeroDivisorsRight
 
-lemma X_mem_nonzeroDivisors {i : σ} :
+lemma monomial_mem_nonZeroDivisors {n : σ →₀ ℕ} {r} :
+    monomial n r ∈ (MvPowerSeries σ R)⁰ ↔ r ∈ R⁰ :=
+  monomial_mem_nonZeroDivisorsLeft.and monomial_mem_nonZeroDivisorsRight
+
+@[deprecated (since := "2026-09-28")]
+alias monomial_mem_nonzeroDivisors := monomial_mem_nonZeroDivisors
+
+lemma X_mem_nonZeroDivisors {i : σ} :
     X i ∈ (MvPowerSeries σ R)⁰ := by
-  rw [X, monomial_mem_nonzeroDivisors]
+  rw [X, monomial_mem_nonZeroDivisors]
   exact Submonoid.one_mem R⁰
+
+@[deprecated (since := "2026-09-28")] alias X_mem_nonzeroDivisors := X_mem_nonZeroDivisors
 
 end Semiring
 
@@ -158,8 +172,9 @@ theorem weightedOrder_mul (w : σ → ℕ) (f g : MvPowerSeries σ R) :
       have : f.weightedHomogeneousComponent w p * g.weightedHomogeneousComponent w q ≠ 0 := by
         simp only [ne_eq, mul_eq_zero]
         intro H
-        rcases H with H | H <;>
-        · refine weightedHomogeneousComponent_of_weightedOrder ?_ H
+        rcases H with H | H
+        all_goals
+          refine weightedHomogeneousComponent_of_weightedOrder ?_ H
           simp only [ENat.natCast_toNat_eq_self, ne_eq, weightedOrder_eq_top_iff, p, q]
           rw [← ne_eq, ne_zero_iff_weightedOrder_finite w]
           exact ENat.natCast_toNat (ne_top_of_lt (by simpa))

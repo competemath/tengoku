@@ -2,22 +2,23 @@
 Copyright (c) 2023 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.EffectiveEpi.Comp
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.RegularMono
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Basic
-/-!
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.RegularMono
 
+/-!
 # Functors preserving effective epimorphisms
 
 This file concerns functors which preserve and/or reflect effective epimorphisms and effective
 epimorphic families.
 
 ## TODO
-- Find nice sufficient conditions in terms of preserving/reflecting (co)limits, to preserve/reflect
+
+* Find nice sufficient conditions in terms of preserving/reflecting (co)limits, to preserve/reflect
   effective epis, similar to `CategoryTheory.preserves_epi_of_preservesColimit`.
 -/
 
@@ -111,7 +112,6 @@ instance [IsRegularEpiCategory D] (F : C ⥤ D) [F.PreservesEpimorphisms] [Limit
     rw [← isRegularEpi_iff_effectiveEpi]
     apply IsRegularEpiCategory.regularEpiOfEpi
 
-set_option backward.defeqAttrib.useBackward true in
 /--
 Applying a functor which preserves pullbacks and effective epimorphisms to a regular epi diagram
 of the form `X ×_Y X ⇉ X → Y` gives a regular epi diagram.
@@ -179,18 +179,15 @@ section Composition
 
 variable {E : Type*} [Category* E]
 
-set_option backward.defeqAttrib.useBackward true in
 instance (F : C ⥤ D) (G : D ⥤ E) [PreservesEffectiveEpis F] [PreservesEffectiveEpis G] :
     PreservesEffectiveEpis (F ⋙ G) where
   preserves _ _ := by dsimp; infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 instance (F : C ⥤ D) (G : D ⥤ E) [PreservesFiniteEffectiveEpiFamilies F]
     [PreservesFiniteEffectiveEpiFamilies G] :
     PreservesFiniteEffectiveEpiFamilies (F ⋙ G) where
   preserves _ _ _ := by dsimp; infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 instance (F : C ⥤ D) (G : D ⥤ E) [PreservesEffectiveEpiFamilies.{u} F]
     [PreservesEffectiveEpiFamilies.{u} G] :
     PreservesEffectiveEpiFamilies.{u} (F ⋙ G) where
@@ -264,7 +261,6 @@ instance (F : C ⥤ D) [ReflectsFiniteEffectiveEpiFamilies F] : ReflectsEffectiv
     have := F.finite_effectiveEpiFamily_of_map _ _ h
     infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 instance (F : C ⥤ D) [IsEquivalence F] : F.ReflectsEffectiveEpiFamilies where
   reflects {α B} X π _ := by
     let i : (a : α) → X a ⟶ (inv F).obj (F.obj (X a)) := fun a ↦ (asEquivalence F).unit.app _

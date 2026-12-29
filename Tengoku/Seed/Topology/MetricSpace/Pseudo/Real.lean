@@ -2,12 +2,13 @@
 Copyright (c) 2015 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Robert Y. Lewis, Johannes Hölzl, Mario Carneiro, Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Group.Pointwise.Interval
 public import Tengoku.Seed.Topology.MetricSpace.Pseudo.Pi
+
+import Tengoku.Seed.Algebra.Order.Group.Pointwise.Interval
 
 /-!
 # Lemmas about distances between points in intervals in `ℝ`.

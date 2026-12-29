@@ -2,12 +2,12 @@
 Copyright (c) 2022 Antoine Labelle. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Labelle
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
 public import Tengoku.Seed.CategoryTheory.Functor.Currying
+public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
 public import Tengoku.Seed.CategoryTheory.Monoidal.FunctorCategory
 
 /-!
@@ -15,8 +15,6 @@ public import Tengoku.Seed.CategoryTheory.Monoidal.FunctorCategory
 
 (Using the pointwise monoidal structure on the functor category.)
 -/
-
-set_option backward.defeqAttrib.useBackward true
 
 @[expose] public section
 
@@ -70,6 +68,7 @@ def closedCounit (F : D ⥤ C) : closedIhom F ⋙ tensorLeft F ⟶ 𝟭 (D ⥤ C
       rw [tensorHom_def]
       simp }
 
+set_option backward.defeqAttrib.useBackward true in
 /-- If `C` is a monoidal closed category and `D` is a groupoid, then every functor `F : D ⥤ C` is
 closed in the functor category `F : D ⥤ C` with the pointwise monoidal structure. -/
 instance closed (F : D ⥤ C) : Closed F where

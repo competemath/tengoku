@@ -2,19 +2,17 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Localization
-public import Tengoku.Seed.CategoryTheory.Sites.Hypercover.IsSheaf
-public import Tengoku.Seed.CategoryTheory.Sites.PreservesSheafification
 public import Tengoku.Seed.CategoryTheory.Adjunction.Opposites
 public import Tengoku.Seed.CategoryTheory.Adjunction.Whiskering
-public import Tengoku.Seed.CategoryTheory.Subfunctor.Basic
-public import Tengoku.Seed.CategoryTheory.Functor.KanExtension.Adjunction
-public import Tengoku.Seed.CategoryTheory.Functor.KanExtension.Preserves
 public import Tengoku.Seed.CategoryTheory.Sites.Coverage
+public import Tengoku.Seed.CategoryTheory.Sites.Hypercover.IsSheaf
+public import Tengoku.Seed.CategoryTheory.Sites.PreservesSheafification
+
+import Tengoku.Seed.CategoryTheory.Functor.KanExtension.Preserves
 
 /-!
 # Continuous functors between sites.
@@ -39,14 +37,14 @@ category).
 
 ## Main result
 
-- `Functor.isContinuous_of_preservesOneHypercovers`: if the topology on `C` is generated
+* `Functor.isContinuous_of_preservesOneHypercovers`: if the topology on `C` is generated
   by 1-hypercovers of size `w` and that `F : C ⥤ D` preserves 1-hypercovers of size `w`,
   then `F` is continuous (for any auxiliary universe parameter `t`).
   This is an instance for `w = max u₁ v₁` when `C : Type u₁` and `[Category.{v₁} C]`
 
 ## References
-* https://stacks.math.columbia.edu/tag/00WU
 
+* https://stacks.math.columbia.edu/tag/00WU
 -/
 
 @[expose] public section
@@ -210,7 +208,6 @@ private lemma W_map_of_adjunction_of_isContinuous_aux (F : C ⥤ D)
   rw [isSheaf_iff_isSheaf_of_type]
   exact IsContinuous.op_comp_isSheaf_of_types (F := F) ⟨U, hU⟩
 
-set_option backward.defeqAttrib.useBackward true in
 /-- `Functor.IsContinuous` is preserved under enlarging the universe if the starting
 universe is large enough. SGA 4 III 1.5. -/
 private lemma isSheaf_of_isContinuous_aux (F : C ⥤ D) [Functor.IsContinuous F J K]
@@ -286,7 +283,7 @@ lemma isContinuous_of_iso {F₁ F₂ : C ⥤ D} (e : F₁ ≅ F₂)
       (F₁.op_comp_isSheaf_of_types J K G)
 
 instance isContinuous_id : Functor.IsContinuous (𝟭 C) J J where
-  op_comp_isSheaf_of_types G := (isSheaf_iff_isSheaf_of_type _ _).1 G.2
+  op_comp_isSheaf_of_types G := (isSheaf_iff_isSheaf_of_type _ _).1 G.property
 
 lemma isContinuous_comp (F₁ : C ⥤ D) (F₂ : D ⥤ E) (J : GrothendieckTopology C)
     (K : GrothendieckTopology D) (L : GrothendieckTopology E)
@@ -425,7 +422,7 @@ def sheafPushforwardContinuousComp'
     sheafPushforwardContinuous G A K L ⋙ sheafPushforwardContinuous F A J K ≅
     sheafPushforwardContinuous FG A J L :=
   letI := isContinuous_comp F G J K L
-  sheafPushforwardContinuousComp _ _ _ _ _ _ ≪≫ sheafPushforwardContinuousIso eFG _ _ _
+  sheafPushforwardContinuousComp .. ≪≫ sheafPushforwardContinuousIso eFG _ _ _
 
 end Functor
 

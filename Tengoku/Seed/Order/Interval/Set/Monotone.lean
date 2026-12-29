@@ -2,13 +2,14 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Set.Monotone
-public import Tengoku.Seed.Order.Interval.Set.Disjoint
 public import Tengoku.Seed.Order.SuccPred.Archimedean
+
+import Tengoku.Seed.Order.Interval.Set.Disjoint
 
 /-!
 # Monotonicity on intervals
@@ -18,7 +19,6 @@ about functions monotone on intervals in `SuccOrder`s.
 -/
 
 public section
-
 
 open Set
 
@@ -157,7 +157,7 @@ theorem iUnion_Ioo_of_mono_of_isGLB_of_isLUB (hf : Antitone f) (hg : Monotone g)
   calc
     ⋃ x, Ioo (f x) (g x) = (⋃ x, Ioi (f x)) ∩ ⋃ x, Iio (g x) :=
       iUnion_inter_of_monotone hf.Ioi hg.Iio
-    _ = Ioi a ∩ Iio b := congr_arg₂ (· ∩ ·) ha.iUnion_Ioi_eq hb.iUnion_Iio_eq
+    _ = Ioi a ∩ Iio b := congr($ha.iUnion_Ioi_eq ∩ $hb.iUnion_Iio_eq)
 
 end iUnion
 

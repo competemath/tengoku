@@ -2,12 +2,11 @@
 Copyright (c) 2025 Michael Rothgang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Rothgang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Geometry.Manifold.Immersion
-public import Tengoku.Seed.Geometry.Manifold.ContMDiff.Defs
 
 /-! # Smooth embeddings
 
@@ -38,19 +37,17 @@ This will be useful to define embedded submanifolds.
   https://math.stackexchange.com/a/3769328 for counterexamples.
 
 ## TODO
+
 * `IsSmoothEmbedding.comp`: the composition of smooth embeddings (between Banach manifolds)
   is a smooth embedding
 * `IsLocalDiffeomorph.isSmoothEmbedding`, `Diffeomorph.isSmoothEmbedding`:
   a local diffeomorphism (and in particular, a diffeomorphism) is a smooth embedding
-
 -/
 
 open scoped ContDiff
 open Topology
 
 public section
-
-noncomputable section
 
 namespace Manifold
 
@@ -87,7 +84,7 @@ theorem prodMap {f : M → N} {g : M' → N'}
     [IsManifold I n M] [IsManifold I' n M'] [IsManifold J n N] [IsManifold J' n N']
     (hf : IsSmoothEmbedding I J n f) (hg : IsSmoothEmbedding I' J' n g) :
     IsSmoothEmbedding (I.prod I') (J.prod J') n (Prod.map f g) :=
-  ⟨hf.1.prodMap hg.1, hf.2.prodMap hg.2⟩
+  ⟨hf.isImmersion.prodMap hg.isImmersion, hf.isEmbedding.prodMap hg.isEmbedding⟩
 
 /- The inclusion of an open subset `s` of a smooth manifold `M` is a smooth embedding. -/
 lemma of_opens [IsManifold I n M] (s : TopologicalSpace.Opens M) :

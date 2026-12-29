@@ -2,7 +2,7 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,10 +25,12 @@ universe u
 
 namespace Function
 
-/-- The type of `n`-ary functions `α → α → ... → β`.
+/--
+The type of `n`-ary functions `α → α → ... → β`.
 
 Note that this is not universe polymorphic, as this would require that when `n=0` we produce either
-`Unit → β` or `ULift β`. -/
+`Unit → β` or `ULift β`.
+-/
 abbrev OfArity (α β : Type u) (n : ℕ) : Type u := FromTypes (fun (_ : Fin n) => α) β
 
 @[simp]

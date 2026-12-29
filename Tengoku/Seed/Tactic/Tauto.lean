@@ -2,21 +2,20 @@
 Copyright (c) 2018 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon, David Renshaw
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Lean.Elab.ConfigEval
 public meta import Lean.Elab.Tactic.Classical
-public import Tengoku.Seed.Logic.Basic  -- shake: keep (dependency of tactic output)
 public meta import Tengoku.Seed.Lean.Meta
+public meta import Tengoku.Seed.Meta.Qq
+public import Tengoku.Seed.Basic.Logic.Basic  -- shake: keep (dependency of tactic output)
 public import Tengoku.Seed.Tactic.CasesM
 public import Tengoku.Seed.Tactic.Core
-public import Lean.Elab.ConfigEval
-public meta import Lean.Elab.ConfigEval
-public import Tengoku.Seed.Meta.Qq
 
 /-!
-The `tauto` tactic.
+# The `tauto` tactic
 -/
 
 public meta section

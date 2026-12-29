@@ -2,7 +2,7 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,8 @@ public import Tengoku.Seed.Data.ULift
 public import Tengoku.Seed.Tactic.CrossRefAttribute
 public import Tengoku.Seed.Tactic.PPWithUniv
 public import Tengoku.Seed.Util.Delaborators
-public import Tengoku.Seed.Logic.IsEmpty.Basic
+
+import Tengoku.Seed.Basic.IsEmpty.Basic
 
 /-!
 # Cardinal Numbers
@@ -44,7 +45,7 @@ We define cardinal numbers as a quotient of types under the equivalence relation
 
 ## References
 
-* <https://en.wikipedia.org/wiki/Cardinal_number>
+* {url}`https://en.wikipedia.org/wiki/Cardinal_number`
 
 ## Tags
 
@@ -155,22 +156,30 @@ def lift (c : Cardinal.{v}) : Cardinal.{max v u} :=
 theorem mk_uLift (α) : #(ULift.{v, u} α) = lift.{v} #α :=
   rfl
 
-/-- `lift.{max u v, u}` equals `lift.{v, u}`.
+/--
+`lift.{max u v, u}` equals `lift.{v, u}`.
 
-Unfortunately, the simp lemma doesn't work. -/
+Unfortunately, the simp lemma doesn't work.
+-/
 theorem lift_umax : lift.{max u v, u} = lift.{v, u} :=
   funext fun a => inductionOn a fun _ => (Equiv.ulift.trans Equiv.ulift.symm).cardinal_eq
 
-/-- A cardinal lifted to a lower or equal universe equals itself.
+/--
+A cardinal lifted to a lower or equal universe equals itself.
 
-Unfortunately, the simp lemma doesn't work. -/
+Unfortunately, the simp lemma doesn't work.
+-/
 theorem lift_id' (a : Cardinal.{max u v}) : lift.{u} a = a :=
   inductionOn a fun _ => mk_congr Equiv.ulift
 
 /-- A cardinal lifted to the same universe equals itself. -/
-@[simp]
 theorem lift_id (a : Cardinal) : lift.{u, u} a = a :=
   lift_id'.{u, u} a
+
+/-- The map lifting a cardinal to the same universe is equal to the identity. -/
+@[simp]
+theorem lift_eq_id : lift.{u, u} = id := by
+  funext; exact lift_id _
 
 /-- A cardinal lifted to the zero universe equals itself. -/
 @[simp]
@@ -486,6 +495,7 @@ recommended_spelling "aleph0" for "ℵ₀" in [aleph0, «termℵ₀»]
 theorem mk_nat : #ℕ = ℵ₀ :=
   (lift_id _).symm
 
+@[simp]
 theorem aleph0_ne_zero : ℵ₀ ≠ 0 :=
   mk_ne_zero _
 

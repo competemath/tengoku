@@ -2,7 +2,7 @@
 Copyright (c) 2024 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -52,14 +52,8 @@ instance : ObjectProperty.IsMonoidal (Presheaf.IsSheaf J (A := A)) where
 example : CartesianMonoidalCategory (Sheaf J A) :=
   inferInstance
 
-
-@[simp] lemma cartesianMonoidalCategoryFst_hom : (fst X Y).hom = fst X.obj Y.obj := rfl
-@[simp] lemma cartesianMonoidalCategorySnd_hom : (snd X Y).hom = snd X.obj Y.obj := rfl
-
-@[deprecated (since := "2026-03-05")]
-alias cartesianMonoidalCategoryFst_val := cartesianMonoidalCategoryFst_hom
-@[deprecated (since := "2026-03-05")]
-alias cartesianMonoidalCategorySnd_val := cartesianMonoidalCategorySnd_hom
+lemma cartesianMonoidalCategoryFst_hom : (fst X Y).hom = fst X.obj Y.obj := rfl
+lemma cartesianMonoidalCategorySnd_hom : (snd X Y).hom = snd X.obj Y.obj := rfl
 
 variable {X Y}
 variable {W : Sheaf J A} (f : W ⟶ X) (g : W ⟶ Y)
@@ -68,23 +62,16 @@ variable {W : Sheaf J A} (f : W ⟶ X) (g : W ⟶ Y)
 lemma cartesianMonoidalCategoryWhiskerLeft_hom : (X ◁ f).hom = X.obj ◁ f.hom := rfl
 lemma cartesianMonoidalCategoryWhiskerRight_hom : (f ▷ X).hom = f.hom ▷ X.obj := rfl
 
-@[deprecated (since := "2026-03-05")]
-alias cartesianMonoidalCategoryLift_val := cartesianMonoidalCategoryLift_hom
-@[deprecated (since := "2026-03-05")]
-alias cartesianMonoidalCategoryWhiskerLeft_val := cartesianMonoidalCategoryWhiskerLeft_hom
-@[deprecated (since := "2026-03-05")]
-alias cartesianMonoidalCategoryWhiskerRight_val := cartesianMonoidalCategoryWhiskerRight_hom
-
 end Sheaf
 
 open Functor.LaxMonoidal Functor.OplaxMonoidal
 
-@[simp] lemma sheafToPresheaf_ε : ε (sheafToPresheaf J A) = 𝟙 _ := rfl
+lemma sheafToPresheaf_ε : ε (sheafToPresheaf J A) = 𝟙 _ := rfl
 @[simp] lemma sheafToPresheaf_η : η (sheafToPresheaf J A) = 𝟙 _ := rfl
 
 variable {J}
 
-@[simp] lemma sheafToPresheaf_μ (X Y : Sheaf J A) : μ (sheafToPresheaf J A) X Y = 𝟙 _ := rfl
-@[simp] lemma sheafToPresheaf_δ (X Y : Sheaf J A) : δ (sheafToPresheaf J A) X Y = 𝟙 _ := rfl
+lemma sheafToPresheaf_μ (X Y : Sheaf J A) : μ (sheafToPresheaf J A) X Y = 𝟙 _ := rfl
+lemma sheafToPresheaf_δ (X Y : Sheaf J A) : δ (sheafToPresheaf J A) X Y = 𝟙 _ := rfl
 
 end CategoryTheory

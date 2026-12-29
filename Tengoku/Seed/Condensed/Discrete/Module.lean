@@ -2,7 +2,7 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,8 +10,8 @@ public import Tengoku.Seed.Condensed.Discrete.LocallyConstant
 public import Tengoku.Seed.Condensed.Light.Module
 public import Tengoku.Seed.Condensed.Module
 public import Tengoku.Seed.Topology.LocallyConstant.Algebra
-/-!
 
+/-!
 # Discrete condensed `R`-modules
 
 This file provides the necessary API to prove that a condensed `R`-module is discrete if and only
@@ -41,7 +41,7 @@ constant maps.
 @[simps]
 def functorToPresheaves : ModuleCat.{max u w} R ⥤ ((CompHausLike.{u} P)ᵒᵖ ⥤ ModuleCat R) where
   obj X := {
-    obj := fun ⟨S⟩ ↦ ModuleCat.of R (LocallyConstant S X)
+    obj := fun ⟨S⟩ ↦ ↧(LocallyConstant S X)
     map := fun f ↦ ModuleCat.ofHom (comapₗ R f.unop.hom.hom) }
   map f := { app := fun S ↦ ModuleCat.ofHom (mapₗ R f.hom) }
 
@@ -77,14 +77,14 @@ abbrev functor : ModuleCat R ⥤ CondensedMod.{u} R :=
 
 /-- Auxiliary definition for `functorIsoDiscrete`. -/
 noncomputable def functorIsoDiscreteAux₁ (M : ModuleCat.{u + 1} R) :
-    M ≅ (ModuleCat.of R (LocallyConstant (CompHaus.of PUnit.{u + 1}) M)) where
+    M ≅ ↧(LocallyConstant (CompHaus.of PUnit.{u + 1}) M) where
   hom := ModuleCat.ofHom (constₗ R)
-  inv := ModuleCat.ofHom (evalₗ R PUnit.unit)
+  inv := ModuleCat.ofHom (FunLike.evalLinearMap R (LocallyConstant _ _) PUnit.unit)
 
 /-- Auxiliary definition for `functorIsoDiscrete`. -/
 noncomputable def functorIsoDiscreteAux₂ (M : ModuleCat R) :
     (discrete _).obj M ≅ (discrete _).obj
-      (ModuleCat.of R (LocallyConstant (CompHaus.of PUnit.{u + 1}) M)) :=
+      ↧(LocallyConstant (CompHaus.of PUnit.{u + 1}) M) :=
   (discrete _).mapIso (functorIsoDiscreteAux₁ R M)
 
 set_option backward.isDefEq.respectTransparency false in
@@ -113,7 +113,6 @@ noncomputable def functorIsoDiscreteComponents (M : ModuleCat R) :
     isIso_of_reflects_iso _ (Condensed.forget R)
   functorIsoDiscreteAux₂ R M ≪≫ asIso ((discreteUnderlyingAdj _).counit.app ((functor R).obj M))
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /--
 `CondensedMod.LocallyConstant.functor` is naturally isomorphic to the constant sheaf functor from
@@ -188,14 +187,14 @@ abbrev functor : ModuleCat R ⥤ LightCondMod.{u} R :=
 
 /-- Auxiliary definition for `functorIsoDiscrete`. -/
 noncomputable def functorIsoDiscreteAux₁ (M : ModuleCat.{u} R) :
-    M ≅ (ModuleCat.of R (LocallyConstant (LightProfinite.of PUnit.{u + 1}) M)) where
+    M ≅ ↧(LocallyConstant (LightProfinite.of PUnit.{u + 1}) M) where
   hom := ModuleCat.ofHom (constₗ R)
-  inv := ModuleCat.ofHom (evalₗ R PUnit.unit)
+  inv := ModuleCat.ofHom (FunLike.evalLinearMap R (LocallyConstant _ _) PUnit.unit)
 
 /-- Auxiliary definition for `functorIsoDiscrete`. -/
 noncomputable def functorIsoDiscreteAux₂ (M : ModuleCat.{u} R) :
     (discrete _).obj M ≅ (discrete _).obj
-      (ModuleCat.of R (LocallyConstant (LightProfinite.of PUnit.{u + 1}) M)) :=
+      ↧(LocallyConstant (LightProfinite.of PUnit.{u + 1}) M) :=
   (discrete _).mapIso (functorIsoDiscreteAux₁ R M)
 
 -- Not stating this explicitly causes timeouts below.
@@ -230,7 +229,6 @@ noncomputable def functorIsoDiscreteComponents (M : ModuleCat R) :
     isIso_of_reflects_iso _ (LightCondensed.forget R)
   functorIsoDiscreteAux₂ R M ≪≫ asIso ((discreteUnderlyingAdj _).counit.app ((functor R).obj M))
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /--
 `LightCondMod.LocallyConstant.functor` is naturally isomorphic to the constant sheaf functor from

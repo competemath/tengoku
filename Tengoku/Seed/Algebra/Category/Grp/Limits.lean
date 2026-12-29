@@ -2,12 +2,11 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.Grp.ForgetCorepresentable
-public import Tengoku.Seed.Algebra.Category.Grp.Preadditive
 public import Tengoku.Seed.Algebra.Category.MonCat.ForgetCorepresentable
 public import Tengoku.Seed.Algebra.Category.MonCat.Limits
 public import Tengoku.Seed.Algebra.Group.Subgroup.Ker
@@ -19,7 +18,6 @@ public import Tengoku.Seed.CategoryTheory.Limits.ConcreteCategory.Basic
 
 Further, these limits are preserved by the forgetful functor --- that is,
 the underlying types are just the limits in the category of types.
-
 -/
 
 @[expose] public section
@@ -96,12 +94,11 @@ noncomputable instance Forget₂.createsLimit :
       have : Small.{u} (Functor.sections (F ⋙ forget GrpCat)) := inferInstanceAs <| Small.{u}
         (Functor.sections ((F ⋙ forget₂ GrpCat MonCat) ⋙ forget MonCat))
       { liftedCone :=
-          { pt := GrpCat.of (Types.Small.limitCone (F ⋙ forget GrpCat)).pt
+          { pt := ↧(Types.Small.limitCone (F ⋙ forget GrpCat)).pt
             π :=
               { app j := ofHom <| MonCat.limitπMonoidHom (F ⋙ forget₂ GrpCat MonCat) j
-                naturality i j h := hom_ext <| congr_arg MonCat.Hom.hom <|
-                  (MonCat.HasLimits.limitCone
-                        (F ⋙ forget₂ GrpCat MonCat.{u})).π.naturality h } }
+                naturality i j h := hom_ext congr($((MonCat.HasLimits.limitCone
+                        (F ⋙ forget₂ GrpCat MonCat.{u})).π.naturality h).hom) } }
         validLift := by apply IsLimit.uniqueUpToIso (MonCat.HasLimits.limitConeIsLimit.{v, u} _) t
         makesLimit :=
          IsLimit.ofFaithful (forget₂ GrpCat MonCat.{u}) (MonCat.HasLimits.limitConeIsLimit _)
@@ -256,7 +253,7 @@ noncomputable instance Forget₂.createsLimit :
     have : Small.{u} ((F ⋙ forget₂ CommGrpCat GrpCat) ⋙ forget GrpCat).sections := this
     exact
       { liftedCone :=
-          { pt := CommGrpCat.of (Types.Small.limitCone.{v, u} (F ⋙ forget CommGrpCat)).pt
+          { pt := ↧(Types.Small.limitCone.{v, u} (F ⋙ forget CommGrpCat)).pt
             π :=
               { app j := ofHom <| MonCat.limitπMonoidHom
                   (F ⋙ forget₂ CommGrpCat GrpCat.{u} ⋙ forget₂ GrpCat MonCat.{u}) j
@@ -407,11 +404,7 @@ types.) -/]
 instance forget_preservesLimitsOfSize :
     PreservesLimitsOfSize.{w, v} (forget CommGrpCat.{u}) := inferInstance
 
-noncomputable instance _root_.AddCommGrpCat.forget_preservesLimits :
-    PreservesLimits (forget AddCommGrpCat.{u}) :=
-  AddCommGrpCat.forget_preservesLimitsOfSize.{u, u}
-
-@[to_additive existing]
+@[to_additive]
 noncomputable instance forget_preservesLimits : PreservesLimits (forget CommGrpCat.{u}) :=
   CommGrpCat.forget_preservesLimitsOfSize.{u, u}
 
@@ -445,16 +438,16 @@ namespace AddCommGrpCat
 agrees with the usual group-theoretical kernel.
 -/
 def kernelIsoKer {G H : AddCommGrpCat.{u}} (f : G ⟶ H) :
-    kernel f ≅ AddCommGrpCat.of f.hom.ker where
+    kernel f ≅ ↧f.hom.ker where
   hom := ofHom
-    { toFun := fun g => ⟨kernel.ι f g, ConcreteCategory.congr_hom (kernel.condition f) g⟩
+    { toFun := fun g => ⟨kernel.ι f g, congr($(kernel.condition f) g)⟩
       map_zero' := by
         refine Subtype.ext ?_
         simp only [map_zero, ZeroMemClass.coe_zero]
       map_add' := fun g g' => by
         refine Subtype.ext ?_
         simp }
-  inv := kernel.lift f (ofHom (AddSubgroup.subtype f.hom.ker)) <| by ext x; exact x.2
+  inv := kernel.lift f (ofHom (AddSubgroup.subtype f.hom.ker)) <| by ext x; exact x.property
   hom_inv_id := by
     -- Porting note (https://github.com/leanprover-community/mathlib4/issues/11041): it would be nice to do the next two steps by a single `ext`,
     -- but this will require thinking carefully about the relative priorities of `@[ext]` lemmas.
@@ -480,7 +473,7 @@ theorem kernelIsoKer_inv_comp_ι {G H : AddCommGrpCat.{u}} (f : G ⟶ H) :
 agrees with the `AddSubgroup.subtype` map.
 -/
 def kernelIsoKerOver {G H : AddCommGrpCat.{u}} (f : G ⟶ H) :
-    Over.mk (kernel.ι f) ≅ @Over.mk _ _ G (AddCommGrpCat.of f.hom.ker)
+    Over.mk (kernel.ι f) ≅ @Over.mk _ _ G ↧f.hom.ker
       (ofHom (AddSubgroup.subtype f.hom.ker)) :=
   Over.isoMk (kernelIsoKer f)
 

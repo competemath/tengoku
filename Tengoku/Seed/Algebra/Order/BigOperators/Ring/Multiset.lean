@@ -2,7 +2,7 @@
 Copyright (c) 2021 Ruben Van de Velde. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ruben Van de Velde
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,7 +25,7 @@ lemma CanonicallyOrderedAdd.multiset_prod_pos {R : Type*}
     [CommSemiring R] [PartialOrder R] [CanonicallyOrderedAdd R] [NoZeroDivisors R] [Nontrivial R]
     {m : Multiset R} : 0 < m.prod ↔ ∀ x ∈ m, 0 < x := by
   rcases m with ⟨l⟩
-  rw [Multiset.quot_mk_to_coe'', Multiset.prod_coe]
+  rw [Multiset.quot_mk_to_coe', Multiset.prod_coe]
   exact CanonicallyOrderedAdd.list_prod_pos
 
 section OrderedCommSemiring

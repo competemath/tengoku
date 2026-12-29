@@ -2,18 +2,17 @@
 Copyright (c) 2024 Judith Ludwig, Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Judith Ludwig, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.FiveLemma
 public import Tengoku.Seed.LinearAlgebra.TensorProduct.Pi
-public import Tengoku.Seed.LinearAlgebra.TensorProduct.RightExactness
 public import Tengoku.Seed.RingTheory.AdicCompletion.Exactness
 public import Tengoku.Seed.RingTheory.Flat.Tensor
 
-/-!
+import Tengoku.Seed.Algebra.FiveLemma
 
+/-!
 # Adic completion as tensor product
 
 In this file we examine properties of the natural map
@@ -22,21 +21,20 @@ In this file we examine properties of the natural map
 
 We show (in the `AdicCompletion` namespace):
 
-- `ofTensorProduct_bijective_of_pi_of_fintype`: it is an isomorphism if `M = R^n`.
-- `ofTensorProduct_surjective_of_finite`: it is surjective, if `M` is a finite `R`-module.
-- `ofTensorProduct_bijective_of_finite_of_isNoetherian`: it is an isomorphism if `R` is Noetherian
+* `ofTensorProduct_bijective_of_pi_of_fintype`: it is an isomorphism if `M = R^n`.
+* `ofTensorProduct_surjective_of_finite`: it is surjective, if `M` is a finite `R`-module.
+* `ofTensorProduct_bijective_of_finite_of_isNoetherian`: it is an isomorphism if `R` is Noetherian
   and `M` is a finite `R`-module.
 
 As a corollary we obtain
 
-- `flat_of_isNoetherian`: the adic completion of a Noetherian ring `R` is `R`-flat.
+* `flat_of_isNoetherian`: the adic completion of a Noetherian ring `R` is `R`-flat.
 
 ## TODO
 
-- Show that `ofTensorProduct` is an isomorphism for any finite free `R`-module over an arbitrary
+* Show that `ofTensorProduct` is an isomorphism for any finite free `R`-module over an arbitrary
   ring. This is mostly composing with the isomorphism to `R^n` and checking that the diagram
   commutes.
-
 -/
 
 @[expose] public section
@@ -220,7 +218,6 @@ variable {R : Type u} [CommRing R] (I : Ideal R)
 variable (M : Type u) [AddCommGroup M] [Module R M]
 
 /-!
-
 ### Noetherian case
 
 Suppose `R` is Noetherian. Then we show that the canonical map
@@ -243,7 +240,6 @@ by the previous section the first vertical map is surjective.
 
 Moreover, both rows are exact by right-exactness of the tensor product and exactness of adic
 completions over Noetherian rings. Hence we conclude by the 5-lemma.
-
 -/
 
 open CategoryTheory
@@ -288,7 +284,7 @@ lemma ofTensorProduct_bijective_of_map_from_fin [Finite ι] [IsNoetherianRing R]
     (lTensorf I M f)
     (0 : AdicCompletion I R ⊗[R] M →ₗ[AdicCompletion I R] Unit)
     (0 : _ →ₗ[AdicCompletion I R] Unit)
-    (map I <| (LinearMap.ker f).subtype)
+    (map I (LinearMap.ker f).subtype)
     (map I f)
     (0 : _ →ₗ[AdicCompletion I R] Unit)
     (0 : _ →ₗ[AdicCompletion I R] Unit)
@@ -297,7 +293,7 @@ lemma ofTensorProduct_bijective_of_map_from_fin [Finite ι] [IsNoetherianRing R]
     (ofTensorProduct I M)
     0
     0
-    (ofTensorProduct_naturality I <| (LinearMap.ker f).subtype)
+    (ofTensorProduct_naturality I (LinearMap.ker f).subtype)
     (ofTensorProduct_naturality I f)
     rfl
     rfl
@@ -370,7 +366,7 @@ lemma tensor_map_id_left_injective_of_injective (hf : Function.Injective f) :
     Function.Injective (AlgebraTensorModule.map LinearMap.id f :
         AdicCompletion I R ⊗[R] M →ₗ[AdicCompletion I R] AdicCompletion I R ⊗[R] N) := by
   rw [tensor_map_id_left_eq_map I f]
-  simp only [LinearMap.coe_comp, LinearEquiv.coe_coe, EmbeddingLike.comp_injective,
+  simp only [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap, EmbeddingLike.comp_injective,
     EquivLike.injective_comp]
   exact map_injective I hf
 

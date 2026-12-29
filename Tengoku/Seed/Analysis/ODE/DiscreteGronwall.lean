@@ -2,17 +2,18 @@
 Copyright (c) 2026 Dennj Osele. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dennj Osele
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Algebra
-public import Tengoku.Seed.Algebra.Order.BigOperators.Expect
-public import Tengoku.Seed.Algebra.Order.Field.Power
-public import Tengoku.Seed.Analysis.Complex.Order
 public import Tengoku.Seed.Analysis.Complex.Trigonometric
-public import Tengoku.Seed.Data.EReal.Inv
-public import Tengoku.Seed.Tactic.Positivity
+
+import Tengoku.Seed.Algebra.Order.Algebra
+import Tengoku.Seed.Algebra.Order.BigOperators.Expect
+import Tengoku.Seed.Algebra.Order.Field.Power
+import Tengoku.Seed.Analysis.Complex.Order
+import Tengoku.Seed.Data.EReal.Inv
+import Tengoku.Seed.Tactic.Positivity
 
 /-!
 # Discrete Grönwall inequality
@@ -28,8 +29,8 @@ inequalities `u (n+1) ≤ c n * u n + b n` and `u (n+1) ≤ (1 + c n) * u n + b 
 
 ## References
 
-* [T. H. Grönwall, *Note on the derivatives with respect to a parameter of the solutions of a
-  system of differential equations*][Gronwall_1919]
+* {cite "Gronwall_1919"}[T. H. Grönwall, _Note on the derivatives with respect to a parameter of the
+  solutions of a system of differential equations_]
 
 ## See also
 
@@ -47,9 +48,7 @@ section General
 variable {R : Type*} [CommSemiring R] [PartialOrder R] [IsOrderedRing R] {u b c : ℕ → R}
 
 /-- Discrete Grönwall inequality, product form: if `u (n+1) ≤ c n * u n + b n` and `0 ≤ c n`
-then `u n ≤ u n₀ * ∏ c i + ∑ b k * ∏ c i` over the appropriate ranges.
-@isnad1 id=le.3h6v.s7.4016b5b5b3d9 from=seed src=0 shape=ac92e0db vocab=6dce6acb
--/
+then `u n ≤ u n₀ * ∏ c i + ∑ b k * ∏ c i` over the appropriate ranges. -/
 theorem discrete_gronwall_prod_general {n₀ : ℕ} (hu : ∀ n ≥ n₀, u (n + 1) ≤ c n * u n + b n)
     (hc : ∀ n ≥ n₀, 0 ≤ c n) ⦃n : ℕ⦄ (hn : n₀ ≤ n) :
     u n ≤ u n₀ * ∏ i ∈ Ico n₀ n, c i +
@@ -61,7 +60,7 @@ theorem discrete_gronwall_prod_general {n₀ : ℕ} (hu : ∀ n ≥ n₀, u (n +
     have heq : c k * ∑ j ∈ Ico n₀ k, b j * ∏ i ∈ Ico (j + 1) k, c i + b k =
         ∑ j ∈ Ico n₀ (k + 1), b j * ∏ i ∈ Ico (j + 1) (k + 1), c i := by
       rw [sum_Ico_succ_top hk, mul_sum, Ico_self, prod_empty, mul_one]
-      refine congr_arg (· + b k) (sum_congr rfl fun j hj ↦ ?_)
+      congrm $(sum_congr rfl fun j hj ↦ ?_) + b k
       rw [prod_Ico_succ_top (by have := mem_Ico.mp hj; omega)]; ring
     calc u (k + 1)
       _ ≤ c k * u k + b k := hu k hk
@@ -78,9 +77,7 @@ end General
 variable {u b c : ℕ → ℝ}
 
 /-- Discrete Grönwall inequality, exponential form: if `u (n+1) ≤ (1 + c n) * u n + b n` with
-`b`, `c`, and `u n₀` non-negative, then `u n ≤ (u n₀ + ∑ b k) * exp (∑ c i)`.
-@isnad1 id=le.5h5v.s7.161908f5b5eb from=seed src=0 shape=2ae58205 vocab=2d5c7f4e
--/
+`b`, `c`, and `u n₀` non-negative, then `u n ≤ (u n₀ + ∑ b k) * exp (∑ c i)`. -/
 theorem discrete_gronwall {n₀ : ℕ} (hun₀ : 0 ≤ u n₀)
     (hu : ∀ n ≥ n₀, u (n + 1) ≤ (1 + c n) * u n + b n) (hc : ∀ n ≥ n₀, 0 ≤ c n)
     (hb : ∀ n ≥ n₀, 0 ≤ b n) ⦃n : ℕ⦄ (hn : n₀ ≤ n) :
@@ -95,11 +92,10 @@ theorem discrete_gronwall {n₀ : ℕ} (hun₀ : 0 ≤ u n₀)
     _ = (u n₀ + ∑ k ∈ Ico n₀ n, b k) * ∏ i ∈ Ico n₀ n, (1 + c i) := by rw [add_mul, sum_mul]
     _ ≤ (u n₀ + ∑ k ∈ Ico n₀ n, b k) * exp (∑ i ∈ Ico n₀ n, c i) := by
         gcongr <;> try exact add_nonneg hun₀ <| sum_nonneg <| by grind
-        simpa [exp_sum] using prod_le_prod (by grind) (by grind [add_one_le_exp])
+        rw [exp_sum]
+        exact prod_le_prod₀ (by grind) (by grind [add_one_le_exp])
 
-/-- Discrete Grönwall inequality, uniform bound: a single bound holding for all `n ∈ [n₀, n₁)`.
-@isnad1 id=le.5h6v.s7.3c1bdc8dc7c0 from=seed src=0 shape=6eae4513 vocab=40d2b585
--/
+/-- Discrete Grönwall inequality, uniform bound: a single bound holding for all `n ∈ [n₀, n₁)`. -/
 theorem discrete_gronwall_Ico {n₀ n₁ : ℕ} (hun₀ : 0 ≤ u n₀)
     (hu : ∀ n ≥ n₀, u (n + 1) ≤ (1 + c n) * u n + b n)
     (hc : ∀ n ≥ n₀, 0 ≤ c n) (hb : ∀ n ≥ n₀, 0 ≤ b n) ⦃n : ℕ⦄ (hn : n ∈ Ico n₀ n₁) :

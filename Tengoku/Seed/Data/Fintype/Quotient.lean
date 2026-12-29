@@ -2,12 +2,12 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Yuyang Zhao
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.List.Pi
 public import Tengoku.Seed.Data.Fintype.Defs
+public import Tengoku.Seed.Data.List.Pi
 
 /-!
 # Quotients of families indexed by a finite type
@@ -25,7 +25,6 @@ by a finite type.
   setoid `S i` for each `i` can be lifted to a function on `Π i, Quotient (S i)`.
 * `Quotient.finRecOn`: Recursion principle for quotients indexed by a finite type. It is the
   dependent version of `Quotient.finLiftOn`.
-
 -/
 
 @[expose] public section
@@ -108,7 +107,7 @@ def finChoice (q : ∀ i, Quotient (S i)) :
   let e := Equiv.subtypeQuotientEquivQuotientSubtype (fun l : List ι ↦ ∀ i, i ∈ l)
     (fun s : Multiset ι ↦ ∀ i, i ∈ s) (fun i ↦ Iff.rfl) (fun _ _ ↦ Iff.rfl) ⟨_, Finset.mem_univ⟩
   refine e.liftOn
-    (fun l ↦ (listChoice fun i _ ↦ q i).map (fun a i ↦ a i (l.2 i)) ?_) ?_
+    (fun l ↦ (listChoice fun i _ ↦ q i).map (fun a i ↦ a i (l.property i)) ?_) ?_
   · exact fun _ _ h i ↦ h i _
   intro _ _ _
   refine ind_fintype_pi (fun a ↦ ?_) q

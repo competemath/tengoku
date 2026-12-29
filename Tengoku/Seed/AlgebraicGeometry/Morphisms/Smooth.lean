@@ -2,36 +2,33 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicGeometry.Morphisms.RingHomProperties
-public import Tengoku.Seed.AlgebraicGeometry.Morphisms.FinitePresentation
 public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Flat
-public import Tengoku.Seed.AlgebraicGeometry.FunctionField
 public import Tengoku.Seed.AlgebraicGeometry.Noetherian
 public import Tengoku.Seed.RingTheory.RingHom.LocallyStandardSmooth
-public import Tengoku.Seed.RingTheory.Smooth.Flat
 public import Tengoku.Seed.RingTheory.Smooth.Field
 
-/-!
+import Tengoku.Seed.AlgebraicGeometry.FunctionField
 
+/-!
 # Smooth morphisms
 
 In this file we define smooth morphisms. The main definitions are:
 
-- `AlgebraicGeometry.Smooth`: A morphism of schemes `f : X ⟶ Y` is smooth if for each affine `U ⊆ Y`
+* `AlgebraicGeometry.Smooth`: A morphism of schemes `f : X ⟶ Y` is smooth if for each affine `U ⊆ Y`
   and `V ⊆ f ⁻¹' U`, the induced map `Γ(Y, U) ⟶ Γ(X, V)` is smooth.
 
-- `AlgebraicGeometry.SmoothOfRelativeDimension`: A morphism of schemes `f : X ⟶ Y` is smooth of
+* `AlgebraicGeometry.SmoothOfRelativeDimension`: A morphism of schemes `f : X ⟶ Y` is smooth of
   relative dimension `n` if for each `x : X` there exists an affine open neighborhood `V` of `x`
   and an affine open neighborhood `U` of `f.base x` with `V ≤ f ⁻¹ᵁ U` such that the induced
   map `Γ(Y, U) ⟶ Γ(X, V)` is standard smooth (of relative dimension `n`).
 
 ## Main results
 
-- `AlgebraicGeometry.Smooth.iff_forall_exists_isStandardSmooth`: A morphism of schemes is smooth
+* `AlgebraicGeometry.Smooth.iff_forall_exists_isStandardSmooth`: A morphism of schemes is smooth
   if and only if for each `x : X` there exists an affine open neighborhood `V` of `x`
   and an affine open neighborhood `U` of `f.base x` with `V ≤ f ⁻¹ᵁ U` such that the induced
   map `Γ(Y, U) ⟶ Γ(X, V)` is standard smooth.
@@ -40,7 +37,6 @@ In this file we define smooth morphisms. The main definitions are:
 
 This contribution was created as part of the AIM workshop "Formalizing algebraic geometry" in
 June 2024.
-
 -/
 
 @[expose] public section
@@ -65,12 +61,7 @@ class Smooth (f : X ⟶ Y) : Prop where
     ∀ {U : Y.Opens} (_ : IsAffineOpen U) {V : X.Opens} (_ : IsAffineOpen V) (e : V ≤ f ⁻¹ᵁ U),
       (f.appLE U V e).hom.Smooth
 
-/--
-@isnad1 id=smooth.3h5v.s9.7c1ddebc4a68 from=seed src=0 shape=3953db45 vocab=f877ba3a
--/
 alias Scheme.Hom.smooth_appLE := Smooth.smooth_appLE
-
-@[deprecated (since := "2026-02-09")] alias IsSmooth := Smooth
 
 /-- The property of scheme morphisms `Smooth` is associated with the ring
 homomorphism property `Smooth`. -/
@@ -84,7 +75,6 @@ instance : HasRingHomProperty @Smooth RingHom.Smooth where
 A morphism of schemes is smooth if and only if for each `x : X` there exists an affine open
 neighborhood `V` of `x` and an affine open neighborhood `U` of `f.base x` with `V ≤ f ⁻¹ᵁ U`
 such that the induced map `Γ(Y, U) ⟶ Γ(X, V)` is standard smooth.
-@isnad1 id=iff.0h3v.s10.fdfcfa5d0914 from=seed src=0 shape=13877a1b vocab=cd927983
 -/
 lemma Smooth.iff_forall_exists_isStandardSmooth (f : X ⟶ Y) :
     Smooth f ↔
@@ -101,9 +91,6 @@ lemma Smooth.iff_forall_exists_isStandardSmooth (f : X ⟶ Y) :
   · exact isStandardSmooth_stableUnderCompositionWithLocalizationAway.left
   · exact isStandardSmooth_respectsIso
 
-/--
-@isnad1 id=ex.0h4v.s10.580c58781500 from=seed src=0 shape=31e53f42 vocab=cd927983
--/
 lemma Smooth.exists_isStandardSmooth (f : X ⟶ Y) [Smooth f] (x : X) :
     ∃ (U : Y.Opens) (_ : IsAffineOpen U) (V : X.Opens) (_ : IsAffineOpen V) (_ : x ∈ V)
         (e : V ≤ f ⁻¹ᵁ U), (f.appLE U V e).hom.IsStandardSmooth :=
@@ -113,9 +100,7 @@ lemma Smooth.exists_isStandardSmooth (f : X ⟶ Y) [Smooth f] (x : X) :
 instance : MorphismProperty.IsStableUnderComposition @Smooth :=
   HasRingHomProperty.stableUnderComposition Smooth.stableUnderComposition
 
-/-- The composition of smooth morphisms is smooth.
-@isnad1 id=smooth.0h5v.s5.328b7923ccfd from=seed src=0 shape=ee2632eb vocab=ca965540
--/
+/-- The composition of smooth morphisms is smooth. -/
 instance smooth_comp {Z : Scheme.{u}} (g : Y ⟶ Z) [Smooth f] [Smooth g] :
     Smooth (f ≫ g) :=
   MorphismProperty.comp_mem _ f g ‹Smooth f› ‹Smooth g›
@@ -123,9 +108,7 @@ instance smooth_comp {Z : Scheme.{u}} (g : Y ⟶ Z) [Smooth f] [Smooth g] :
 instance (priority := low) [Smooth f] : Flat f where
   flat_appLE {_} hU {_} hV e := (f.smooth_appLE hU hV e).flat
 
-/-- Smooth is stable under base change.
-@isnad1 id=isstable.0h0v.s2.6cb9e4bcef07 from=seed src=0 shape=25b03439 vocab=6c080638
--/
+/-- Smooth is stable under base change. -/
 instance smooth_isStableUnderBaseChange : MorphismProperty.IsStableUnderBaseChange @Smooth :=
   HasRingHomProperty.isStableUnderBaseChange Smooth.isStableUnderBaseChange
 
@@ -133,12 +116,6 @@ instance : MorphismProperty.Respects @Smooth @IsOpenImmersion :=
   HasRingHomProperty.respects_isOpenImmersion
     (RingHom.Smooth.stableUnderComposition.stableUnderCompositionWithLocalizationAway
       RingHom.Smooth.holdsForLocalizationAway).1
-
-/--
-@isnad1 id=isstable.0h0v.s2.6cb9e4bcef07 from=seed src=0 shape=25b03439 vocab=6c080638
--/
-@[deprecated (since := "2026-02-09")]
-alias isSmooth_isStableUnderBaseChange := smooth_isStableUnderBaseChange
 
 /--
 A morphism of schemes `f : X ⟶ Y` is smooth of relative dimension `n` if for each `x : X` there
@@ -152,22 +129,12 @@ class SmoothOfRelativeDimension : Prop where
     (V : X.Opens) (_ : IsAffineOpen V) (_ : x ∈ V) (e : V ≤ f ⁻¹ᵁ U),
     IsStandardSmoothOfRelativeDimension n (f.appLE U V e).hom
 
-@[deprecated (since := "2026-02-09")] alias IsSmoothOfRelativeDimension := SmoothOfRelativeDimension
-
-/-- If `f` is smooth of any relative dimension, it is smooth.
-@isnad1 id=smooth.0h4v.s4.0ae81cbf3680 from=seed src=0 shape=1c163f00 vocab=15f30c70
--/
+/-- If `f` is smooth of any relative dimension, it is smooth. -/
 lemma SmoothOfRelativeDimension.smooth [SmoothOfRelativeDimension n f] : Smooth f := by
   rw [Smooth.iff_forall_exists_isStandardSmooth]
   intro x
   obtain ⟨U, hU, V, hV, hx, e, hf⟩ := exists_isStandardSmoothOfRelativeDimension (n := n) (f := f) x
   exact ⟨U, hU, V, hV, hx, e, hf.isStandardSmooth⟩
-
-/--
-@isnad1 id=smooth.0h4v.s4.0ae81cbf3680 from=seed src=0 shape=1c163f00 vocab=15f30c70
--/
-@[deprecated (since := "2026-02-09")]
-alias IsSmoothOfRelativeDimension.isSmooth := SmoothOfRelativeDimension.smooth
 
 /-- The property of scheme morphisms `SmoothOfRelativeDimension n` is associated with the ring
 homomorphism property `Locally (IsStandardSmoothOfRelativeDimension n)`. -/
@@ -182,26 +149,29 @@ instance : HasRingHomProperty (@SmoothOfRelativeDimension n)
     simp [Subtype.exists]
     grind [Scheme.affineOpens]
 
-/-- Smooth of relative dimension `n` is stable under base change.
-@isnad1 id=isstable.0h1v.s2.56490d685be1 from=seed src=0 shape=1a6c1393 vocab=8a1f2766
--/
-lemma smoothOfRelativeDimension_isStableUnderBaseChange :
+/-- Smooth of relative dimension `n` is stable under base change. -/
+instance smoothOfRelativeDimension_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange (@SmoothOfRelativeDimension n) :=
   HasRingHomProperty.isStableUnderBaseChange <| locally_isStableUnderBaseChange
     isStandardSmoothOfRelativeDimension_respectsIso
     (isStandardSmoothOfRelativeDimension_isStableUnderBaseChange n)
 
-/--
-@isnad1 id=isstable.0h1v.s2.56490d685be1 from=seed src=0 shape=1a6c1393 vocab=8a1f2766
--/
-@[deprecated (since := "2026-02-09")]
-alias isSmoothOfRelativeDimension_isStableUnderBaseChange :=
-  smoothOfRelativeDimension_isStableUnderBaseChange
+set_option backward.isDefEq.respectTransparency.types false in
+instance {X Y S : Scheme} (f : X ⟶ S) (g : Y ⟶ S) [SmoothOfRelativeDimension n g] :
+    SmoothOfRelativeDimension n (pullback.fst f g) :=
+  have := smoothOfRelativeDimension_isStableUnderBaseChange n
+  MorphismProperty.pullback_fst f g inferInstance
+
+set_option backward.isDefEq.respectTransparency.types false in
+instance {X Y S : Scheme} (f : X ⟶ S) (g : Y ⟶ S) [SmoothOfRelativeDimension n f] :
+    SmoothOfRelativeDimension n (pullback.snd f g) :=
+  have := smoothOfRelativeDimension_isStableUnderBaseChange n
+  MorphismProperty.pullback_snd f g inferInstance
 
 /-- Open immersions are smooth of relative dimension `0`. -/
 instance (priority := 900) [IsOpenImmersion f] : SmoothOfRelativeDimension 0 f :=
   HasRingHomProperty.of_isOpenImmersion
-    (locally_holdsForLocalizationAway <|
+    (locally_holdsForLocalizationAway
       isStandardSmoothOfRelativeDimension_holdsForLocalizationAway).containsIdentities
 
 /-- Open immersions are smooth. -/
@@ -227,9 +197,7 @@ instance (f : X ⟶ Y) (U : X.Opens) (V : Y.Opens) (e) [Smooth f] :
   delta Scheme.Hom.resLE; infer_instance
 
 /-- If `f` is smooth of relative dimension `n` and `g` is smooth of relative dimension
-`m`, then `f ≫ g` is smooth of relative dimension `n + m`.
-@isnad1 id=smoothof.0h7v.s6.287290314d83 from=seed src=0 shape=5b401976 vocab=6ca45037
--/
+`m`, then `f ≫ g` is smooth of relative dimension `n + m`. -/
 instance smoothOfRelativeDimension_comp {Z : Scheme.{u}} (g : Y ⟶ Z)
     [hf : SmoothOfRelativeDimension n f] [hg : SmoothOfRelativeDimension m g] :
     SmoothOfRelativeDimension (n + m) (f ≫ g) where
@@ -270,9 +238,6 @@ instance (priority := 100) [hf : Smooth f] : LocallyOfFinitePresentation f := by
   rw [HasRingHomProperty.eq_affineLocally @Smooth] at hf
   exact affineLocally_le (fun hf ↦ hf.finitePresentation) f hf
 
-/--
-@isnad1 id=iff.4h6v.s11.c5cc6b88e520 from=seed src=0 shape=3befdc97 vocab=437ab21e
--/
 lemma formallySmooth_stalkMap_iff {f : X ⟶ Y} {x : X} (U : Y.Opens)
       (hU : IsAffineOpen U) (V : X.Opens) (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U)
       (hx : x ∈ V) :
@@ -283,7 +248,7 @@ lemma formallySmooth_stalkMap_iff {f : X ⟶ Y} {x : X} (U : Y.Opens)
   let p := (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal
   let q := (hV.primeIdealOf ⟨x, hx⟩).asIdeal
   have : q.LiesOver p :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).1).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).asIdeal).symm⟩
   let := Localization.AtPrime.algebraOfLiesOver p q
   trans Algebra.FormallySmooth (Localization.AtPrime p) (Localization.AtPrime q)
   · rw [← formallySmooth_algebraMap]
@@ -293,9 +258,6 @@ lemma formallySmooth_stalkMap_iff {f : X ⟶ Y} {x : X} (U : Y.Opens)
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=ex.1h4v.s10.dfe7b0d00dbe from=seed src=0 shape=4742d665 vocab=cad08501
--/
 lemma exists_smooth_of_formallySmooth_stalk
     (f : X ⟶ Y) [LocallyOfFinitePresentation f]
     (x : X) (H : (f.stalkMap x).hom.FormallySmooth) :
@@ -304,7 +266,7 @@ lemma exists_smooth_of_formallySmooth_stalk
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.2.preimage f.continuous)
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.is_open'.preimage f.continuous)
   have := f.finitePresentation_appLE hU hV hVU
   algebraize [(f.appLE U V hVU).hom]
   have : Algebra.IsSmoothAt _ _ := (formallySmooth_stalkMap_iff U hU V hV hVU hxV).mp H
@@ -316,7 +278,7 @@ lemma exists_smooth_of_formallySmooth_stalk
       IsAffineOpen.isoSpec_hom, IsAffineOpen.toSpecΓ_fromSpec] at hrx
   · have := hV.isLocalization_basicOpen r
     rw [← RingHom.smooth_algebraMap] at hr
-    convert!
+    convert
       RingHom.Smooth.propertyIsLocal.respectsIso.1 _
         (IsLocalization.algEquiv (.powers r) _ Γ(X, X.basicOpen r)).toRingEquiv hr
     ext
@@ -326,30 +288,21 @@ lemma exists_smooth_of_formallySmooth_stalk
     simp only [algebraMap_toAlgebra, RingHomCompTriple.comp_apply, ← ConcreteCategory.comp_apply,
       Scheme.Hom.appLE_map]
 
-/--
-@isnad1 id=isopen.0h3v.s9.a96913a53bb7 from=seed src=0 shape=c2e3fc93 vocab=2795fb62
--/
 lemma Scheme.Hom.isOpen_smoothLocus [LocallyOfFinitePresentation f] :
     IsOpen { x | (f.stalkMap x).hom.FormallySmooth } := by
   refine isOpen_iff_forall_mem_open.mpr fun x hx ↦ ?_
   obtain ⟨U, hU, V, hV, hVU, hxV, H⟩ := exists_smooth_of_formallySmooth_stalk f x hx
   algebraize [(f.appLE U V hVU).hom]
   exact ⟨V, fun y hy ↦ (formallySmooth_stalkMap_iff U hU V hV hVU hy).mpr
-    (inferInstanceAs (Algebra.IsSmoothAt _ _)), V.2, hxV⟩
+    (inferInstanceAs (Algebra.IsSmoothAt _ _)), V.is_open', hxV⟩
 
 /-- The set of points smooth over a base, as a `Scheme.Opens`. -/
 def Scheme.Hom.smoothLocus (f : X ⟶ Y) [LocallyOfFinitePresentation f] : X.Opens :=
   ⟨{ x | (f.stalkMap x).hom.FormallySmooth }, f.isOpen_smoothLocus⟩
 
-/--
-@isnad1 id=iff.0h4v.s9.7521592da6aa from=seed src=0 shape=4f608f61 vocab=c94f6d2c
--/
 lemma Scheme.Hom.mem_smoothLocus {f : X ⟶ Y} [LocallyOfFinitePresentation f] {x : X} :
     x ∈ f.smoothLocus ↔ (f.stalkMap x).hom.FormallySmooth := .rfl
 
-/--
-@isnad1 id=eq.0h3v.s6.1c454f4c81fe from=seed src=0 shape=d39b4bcf vocab=e321b461
--/
 lemma Scheme.Hom.smoothLocus_eq_top (f : X ⟶ Y) [Smooth f] :
     f.smoothLocus = ⊤ := by
   rw [← top_le_iff]
@@ -357,16 +310,13 @@ lemma Scheme.Hom.smoothLocus_eq_top (f : X ⟶ Y) [Smooth f] :
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.2.preimage f.continuous)
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.is_open'.preimage f.continuous)
   have := f.smooth_appLE hU hV hVU
   algebraize [(f.appLE U V hVU).hom]
   rw [Scheme.Hom.mem_smoothLocus, formallySmooth_stalkMap_iff U hU V hV hVU hxV]
   exact inferInstanceAs (Algebra.IsSmoothAt _ _)
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=iff.0h3v.s6.dc9cda8fc6ae from=seed src=0 shape=ec557cbf vocab=7b3e011d
--/
 lemma Scheme.Hom.smoothLocus_eq_top_iff {f : X ⟶ Y} [LocallyOfFinitePresentation f] :
     f.smoothLocus = ⊤ ↔ Smooth f := by
   refine ⟨fun H ↦ ?_, fun _ ↦ f.smoothLocus_eq_top⟩
@@ -380,9 +330,6 @@ lemma Scheme.Hom.smoothLocus_eq_top_iff {f : X ⟶ Y} [LocallyOfFinitePresentati
   exact (RingHom.Smooth.propertyIsLocal.respectsIso.arrow_mk_iso_iff
     (arrowResLEAppIso f U V hVU)).mpr H
 
-/--
-@isnad1 id=eq.0h5v.s7.415cedbe24f6 from=seed src=0 shape=5351e5c5 vocab=ca408760
--/
 lemma Scheme.Hom.preimage_smoothLocus_eq {U : Scheme.{u}}
     (f : U ⟶ X) (g : X ⟶ Y) [IsOpenImmersion f] [LocallyOfFinitePresentation g] :
     f ⁻¹ᵁ g.smoothLocus = (f ≫ g).smoothLocus := by
@@ -392,9 +339,6 @@ lemma Scheme.Hom.preimage_smoothLocus_eq {U : Scheme.{u}}
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=mem.0h3v.s6.be6fda0fe5ef from=seed src=0 shape=76af2ddc vocab=4c64a995
--/
 lemma Scheme.Hom.genericPoint_mem_smoothLocus_of_perfectField
     {K : Type u} [Field K] [PerfectField K] [IsIntegral X]
     (f : X ⟶ Spec (.of K)) [LocallyOfFinitePresentation f] : genericPoint X ∈ f.smoothLocus := by
@@ -414,9 +358,6 @@ lemma Scheme.Hom.genericPoint_mem_smoothLocus_of_perfectField
   exact Algebra.FormallySmooth.of_perfectField
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=dense.0h3v.s6.e808057bf15c from=seed src=0 shape=ddf46215 vocab=d47f9d0b
--/
 lemma Scheme.Hom.dense_smoothLocus_of_perfectField
     {K : Type u} [Field K] [PerfectField K] [IsReduced X]
     (f : X ⟶ Spec (.of K)) [LocallyOfFinitePresentation f] : Dense (f.smoothLocus : Set X) := by

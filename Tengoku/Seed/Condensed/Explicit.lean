@@ -2,23 +2,21 @@
 Copyright (c) 2023 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson, Riccardo Brasca, Filippo A. E. Nuccio
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Condensed.Module
 public import Tengoku.Seed.Condensed.Equivalence
-/-!
+public import Tengoku.Seed.Condensed.Module
 
+/-!
 # The explicit sheaf condition for condensed sets
 
 We give the following three explicit descriptions of condensed objects:
 
 * `Condensed.ofSheafStonean`: A finite-product-preserving presheaf on `Stonean`.
-
 * `Condensed.ofSheafProfinite`: A finite-product-preserving presheaf on `Profinite`, satisfying
   `EqualizerCondition`.
-
 * `Condensed.ofSheafCompHaus`: A finite-product-preserving presheaf on `CompHaus`, satisfying
   `EqualizerCondition`.
 

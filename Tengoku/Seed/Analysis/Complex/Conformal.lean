@@ -2,18 +2,18 @@
 Copyright (c) 2021 Yourong Zang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yourong Zang, Stefan Kebekus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.Conformal.NormedSpace
 public import Tengoku.Seed.Analysis.Calculus.Deriv.Basic
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.Equiv
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.RestrictScalars
 public import Tengoku.Seed.Analysis.Complex.Isometry
-public import Tengoku.Seed.Analysis.Normed.Module.FiniteDimension
 public import Tengoku.Seed.LinearAlgebra.Complex.FiniteDimensional
-public import Tengoku.Seed.LinearAlgebra.Complex.Module
+
+import Tengoku.Seed.Analysis.Calculus.FDeriv.Equiv
+import Tengoku.Seed.Analysis.Calculus.FDeriv.RestrictScalars
+import Tengoku.Seed.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Conformal maps between complex vector spaces
@@ -25,21 +25,16 @@ to be conformal.
 
 * `isConformalMap_complex_linear`: a nonzero complex linear map into an arbitrary complex normed
   space is conformal.
-
 * `isConformalMap_complex_linear_conj`: the composition of a nonzero complex linear map with `conj`
   is complex linear.
-
 * `isConformalMap_iff_is_complex_or_conj_linear`: a real linear map between the complex plane is
   conformal iff it's complex linear or the composition of some complex linear map and `conj`.
-
 * `DifferentiableAt.conformalAt` states that a real-differentiable function with a nonvanishing
   differential from the complex plane into an arbitrary complex-normed space is conformal at a point
   if it's holomorphic at that point. This is a version of Cauchy-Riemann equations.
-
 * `conformalAt_iff_differentiableAt_or_differentiableAt_comp_conj` proves that a real-differential
   function with a nonvanishing differential between the complex plane is conformal at a point if and
   only if it's holomorphic or antiholomorphic at that point.
-
 * `differentiableWithinAt_complex_iff_differentiableWithinAt_real` and
   `differentiableAt_complex_iff_differentiableAt_real` characterize complex differentiability in
   terms of the classic Cauchy-Riemann equation.
@@ -57,10 +52,11 @@ this file.
 
 @[expose] public section
 
-
 noncomputable section
 
-open Complex ContinuousLinearMap ComplexConjugate
+open Complex ContinuousLinearMap
+
+open scoped ComplexConjugate
 
 theorem isConformalMap_conj : IsConformalMap (conjLIE : ℂ →L[ℝ] ℂ) :=
   conjLIE.toLinearIsometry.isConformalMap

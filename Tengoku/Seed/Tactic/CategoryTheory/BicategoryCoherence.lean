@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -131,8 +131,6 @@ meta def bicategoryCoherence (g : MVarId) : TermElabM Unit := g.withContext do
     | exception g "congrArg failed in coherence"
   let [] ← g₂.applyConst ``Subsingleton.elim
     | exception g "This shouldn't happen; Subsingleton.elim does not create goals."
-
-@[deprecated (since := "2026-05-27")] alias bicategory_coherence := bicategoryCoherence
 
 open Lean.Parser.Tactic
 

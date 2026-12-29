@@ -2,13 +2,14 @@
 Copyright (c) 2015 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Robert Y. Lewis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Group.Unbundled.Basic
 public import Tengoku.Seed.Algebra.Order.Monoid.Defs
-public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.Pow
+
+import Tengoku.Seed.Algebra.Order.Group.Unbundled.Basic
+import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.Pow
 
 /-!
 # Lemmas about the interaction of power operations with order
@@ -105,7 +106,7 @@ theorem not_isCyclic_of_denselyOrdered [DenselyOrdered α] [Nontrivial α] : ¬I
   · rcases exists_between hlt with ⟨b, hab, hb⟩
     rcases ha b with ⟨k, rfl⟩
     suffices 0 < k ∧ k < 1 by lia
-    rw [← one_lt_inv'] at hlt
+    rw [← one_lt_inv] at hlt
     simp_rw [← zpow_lt_zpow_iff_right hlt]
     simp_all
   · rcases exists_ne (1 : α) with ⟨b, hb⟩

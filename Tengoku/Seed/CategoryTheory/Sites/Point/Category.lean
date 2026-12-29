@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,9 +16,9 @@ a morphism between `Φ₁ ⟶ Φ₂` between two points consists of a
 morphism `Φ₂.fiber ⟶ Φ₁.fiber` (SGA 4 IV 3.2).
 
 ## References
-* [Alexander Grothendieck and Jean-Louis Verdier, *Exposé IV : Topos*,
-  SGA 4 IV 3.2][sga-4-tome-1]
 
+* {cite "sga-4-tome-1"}[Alexander Grothendieck and Jean-Louis Verdier, _Exposé IV : Topos_,
+  SGA 4 IV 3.2]
 -/
 
 @[expose] public section
@@ -63,7 +63,6 @@ namespace Hom
 
 variable {Φ₁ Φ₂ Φ₃ : Point.{w} J} (f : Φ₁ ⟶ Φ₂) (g : Φ₂ ⟶ Φ₃)
 
-attribute [local simp] FunctorToTypes.naturality in
 /-- The natural transformation on fibers of presheaves that is induced
 by a morphism of points of a site. -/
 @[simps]

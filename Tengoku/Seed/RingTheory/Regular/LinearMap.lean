@@ -2,20 +2,20 @@
 Copyright (c) 2025 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan, Yi Song
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.FinitePresentation
-public import Tengoku.Seed.LinearAlgebra.Dual.Lemmas
-public import Tengoku.Seed.RingTheory.Ideal.AssociatedPrime.Finiteness
-public import Tengoku.Seed.RingTheory.Ideal.AssociatedPrime.Localization
-public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Ideal
-public import Tengoku.Seed.RingTheory.Regular.IsSMulRegular
 public import Tengoku.Seed.RingTheory.Support
 
-/-!
+import Tengoku.Seed.Algebra.Module.FinitePresentation
+import Tengoku.Seed.LinearAlgebra.Dual.Lemmas
+import Tengoku.Seed.RingTheory.Ideal.AssociatedPrime.Finiteness
+import Tengoku.Seed.RingTheory.Ideal.AssociatedPrime.Localization
+import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Ideal
+import Tengoku.Seed.RingTheory.Regular.IsSMulRegular
 
+/-!
 # Hom(N,M) is subsingleton iff there exists a smul regular element of M in ann(N)
 
 Let `M` and `N` be `R`-modules. In this section we prove that `Hom(N,M)` is subsingleton iff
@@ -26,7 +26,6 @@ This is the case if `Depth[I](M) = 0`.
 
 * `IsSMulRegular.subsingleton_linearMap_iff` : for `R` module `N M`, `Hom(N, M) = 0`
   iff there is a `M`-regular in `Module.annihilator R N`.
-
 -/
 
 public section

@@ -2,14 +2,14 @@
 Copyright (c) 2022 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Fin.Tuple.Sort
-public import Tengoku.Seed.Order.WellFounded
-public import Tengoku.Seed.Order.PiLex
-public import Tengoku.Seed.Data.Finite.Prod
+
+import Tengoku.Seed.Basic.Finite.Prod
+import Tengoku.Seed.Order.PiLex
 
 /-!
 # "Bubble sort" induction
@@ -30,10 +30,9 @@ with respect to the lexicographic ordering on the finite set of all permutations
 
 public section
 
-
 namespace Tuple
 
-/-- *Bubble sort induction*: Prove that the sorted version of `f` has some property `P`
+/-- _Bubble sort induction_: Prove that the sorted version of `f` has some property `P`
 if `f` satisfies `P` and `P` is preserved on permutations of `f` when swapping two
 antitone values. -/
 theorem bubble_sort_induction' {n : ℕ} {α : Type*} [LinearOrder α] {f : Fin n → α}
@@ -43,12 +42,12 @@ theorem bubble_sort_induction' {n : ℕ} {α : Type*} [LinearOrder α] {f : Fin 
     P (f ∘ sort f) := by
   let := @Preorder.lift _ (Lex (Fin n → α)) _ fun σ : Equiv.Perm (Fin n) => toLex (f ∘ σ)
   refine
-    @WellFounded.induction_bot' _ _ _ (IsWellFounded.wf : WellFounded (· < ·))
+    @WellFounded.induction_bot' _ _ _ (inferInstance : WellFoundedLT _)
       (Equiv.refl _) (sort f) P (fun σ => f ∘ σ) (fun σ hσ hfσ => ?_) hf
   obtain ⟨i, j, hij₁, hij₂⟩ := antitone_pair_of_not_sorted' hσ
   exact ⟨σ * Equiv.swap i j, Pi.lex_desc hij₁.le hij₂, h σ i j hij₁ hij₂ hfσ⟩
 
-/-- *Bubble sort induction*: Prove that the sorted version of `f` has some property `P`
+/-- _Bubble sort induction_: Prove that the sorted version of `f` has some property `P`
 if `f` satisfies `P` and `P` is preserved when swapping two antitone values. -/
 theorem bubble_sort_induction {n : ℕ} {α : Type*} [LinearOrder α] {f : Fin n → α}
     {P : (Fin n → α) → Prop} (hf : P f)

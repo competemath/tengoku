@@ -2,7 +2,7 @@
 Copyright (c) 2019 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,8 +19,6 @@ function with finite support, module, linear algebra
 
 public section
 
-noncomputable section
-
 open Set LinearMap Submodule
 
 namespace Finsupp
@@ -34,19 +32,19 @@ theorem ker_lsingle (a : α) : ker (lsingle a : M →ₗ[R] α →₀ M) = ⊥ :
 
 theorem lsingle_range_le_ker_lapply (s t : Set α) (h : Disjoint s t) :
     ⨆ a ∈ s, LinearMap.range (lsingle a : M →ₗ[R] α →₀ M) ≤
-      ⨅ a ∈ t, ker (lapply a : (α →₀ M) →ₗ[R] M) := by
+      ⨅ a ∈ t, ker (FunLike.evalLinearMap R (α →₀ M) a) := by
   refine iSup_le fun a₁ => iSup_le fun h₁ => range_le_iff_comap.2 ?_
-  simp only [(ker_comp _ _).symm, eq_top_iff, SetLike.le_def, mem_ker, comap_iInf, mem_iInf]
+  simp only [(ker_comp _ _).symm, eq_top_iff, le_iff_mem_imp_mem, mem_ker, comap_iInf, mem_iInf]
   intro b _ a₂ h₂
   have : a₂ ≠ a₁ := fun eq => h.le_bot ⟨h₁, eq.symm ▸ h₂⟩
   exact single_eq_of_ne this
 
-theorem iInf_ker_lapply_le_bot : ⨅ a, ker (lapply a : (α →₀ M) →ₗ[R] M) ≤ ⊥ := by
-  simp only [SetLike.le_def, mem_iInf, mem_ker, mem_bot, lapply_apply]
+theorem iInf_ker_lapply_le_bot : ⨅ a, ker (FunLike.evalLinearMap R (α →₀ M) a) ≤ ⊥ := by
+  simp only [le_iff_mem_imp_mem, mem_iInf, mem_ker, FunLike.evalLinearMap_apply, mem_bot]
   exact fun a h => Finsupp.ext h
 
 theorem iSup_lsingle_range : ⨆ a, LinearMap.range (lsingle a : M →ₗ[R] α →₀ M) = ⊤ := by
-  refine eq_top_iff.2 <| SetLike.le_def.2 fun f _ => ?_
+  refine eq_top_iff.2 <| le_iff_mem_imp_mem.2 fun f _ => ?_
   rw [← sum_single f]
   exact sum_mem fun a _ => Submodule.mem_iSup_of_mem a ⟨_, rfl⟩
 
@@ -107,9 +105,7 @@ variable [Semiring R] [AddCommMonoid M] [Module R M]
 
 theorem exists_finset_of_mem_iSup {ι : Sort _} (p : ι → Submodule R M) {m : M}
     (hm : m ∈ ⨆ i, p i) : ∃ s : Finset ι, m ∈ ⨆ i ∈ s, p i := by
-  have :=
-    CompleteLattice.IsCompactElement.exists_finset_of_le_iSup (Submodule R M)
-      (Submodule.singleton_span_isCompactElement m) p
+  have := (Submodule.singleton_span_isCompactElement m).exists_finset_of_le_iSup p
   simp only [Submodule.span_singleton_le_iff_mem] at this
   exact this hm
 

@@ -2,7 +2,7 @@
 Copyright (c) 2022 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,10 +26,8 @@ recursive ring-normalization in which `sin (x + y) + sin (y + x)` is normalized 
 * `Mathlib.Tactic.AtomM.RecurseM.run`: run a metaprogram (in `AtomM` or its slight extension
   `AtomM.RecurseM`), with atoms normalized according to a provided normalization operation (in
   `AtomM`), run recursively.
-
 * `Mathlib.Tactic.AtomM.recurse`: run a normalization operation (in `AtomM`) recursively on an
   expression.
-
 -/
 
 public meta section
@@ -84,7 +82,7 @@ def onSubexpressions (eval : Expr → AtomM Simp.Result) (parent : Expr)
         let r ← nctx.simp r'
         if ← withReducible <| isDefEq r.expr e then return .done { expr := r.expr }
         pure (.done r)
-      catch _ => pure <| .continue
+      catch _ => pure .continue
     let post := Simp.postDefault #[]
     (·.1) <$> Simp.main parent nctx.ctx (methods := { pre, post, wellBehavedDischarge })
 

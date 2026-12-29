@@ -2,15 +2,16 @@
 Copyright (c) 2024 Peter Nelson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Peter Nelson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Ring.List
-public import Tengoku.Seed.Algebra.Order.Group.Nat
-public import Tengoku.Seed.Algebra.Order.Sub.Basic
 public import Tengoku.Seed.Algebra.Ring.Nat
 public import Tengoku.Seed.Data.List.Sort
+
+import Tengoku.Seed.Algebra.BigOperators.Ring.List
+import Tengoku.Seed.Algebra.Order.Group.Nat
+import Tengoku.Seed.Algebra.Order.Sub.Basic
 
 /-!
 # Bit Indices
@@ -91,8 +92,6 @@ theorem bitIndices_bit_false (n : ℕ) :
     · simpa [hrw, List.sum_map_mul_left]
     simp [hrw, List.sum_map_mul_left, hs, add_comm (a := 1)]
 
-@[deprecated (since := "2026-05-15")] alias twoPowSum_bitIndices := sum_map_two_pow_bitIndices
-
 @[simp] theorem mem_bitIndices {i n : ℕ} : i ∈ n.bitIndices ↔ n.testBit i := by
   induction n using Nat.binaryRec generalizing i with
   | zero => simp
@@ -125,8 +124,6 @@ theorem bitIndices_sum_map_two_pow {L : List ℕ} (hL : List.SortedLT L) :
     bitIndices_sum_map_two_pow hL₀]
   simp [add_comm (a := 1), add_assoc]
 termination_by L.length
-
-@[deprecated (since := "2026-05-15")] alias bitIndices_twoPowsum := bitIndices_sum_map_two_pow
 
 theorem two_pow_le_of_mem_bitIndices (ha : a ∈ n.bitIndices) : 2 ^ a ≤ n :=
   ge_two_pow_of_testBit (by simpa using ha)

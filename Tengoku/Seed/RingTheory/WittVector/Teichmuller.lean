@@ -2,7 +2,7 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,20 +16,18 @@ This file defines `WittVector.teichmuller`, a monoid hom `R →* 𝕎 R`, which 
 
 ## Main declarations
 
-- `WittVector.teichmuller`: the Teichmuller map.
-- `WittVector.map_teichmuller`: `WittVector.teichmuller` is a natural transformation.
-- `WittVector.ghostComponent_teichmuller`:
+* `WittVector.teichmuller`: the Teichmuller map.
+* `WittVector.map_teichmuller`: `WittVector.teichmuller` is a natural transformation.
+* `WittVector.ghostComponent_teichmuller`:
   the `n`-th ghost component of `WittVector.teichmuller p r` is `r ^ p ^ n`.
 
 ## References
 
-* [Hazewinkel, *Witt Vectors*][Haze09]
-
-* [Commelin and Lewis, *Formalizing the Ring of Witt Vectors*][CL21]
+* {cite "Haze09"}[Hazewinkel, _Witt Vectors_]
+* {cite "CL21"}[Commelin and Lewis, _Formalizing the Ring of Witt Vectors_]
 -/
 
 @[expose] public section
-
 
 namespace WittVector
 
@@ -43,7 +41,7 @@ local notation "𝕎" => WittVector p -- type as `\bbW`
 The `0`-th coefficient of `teichmullerFun p r` is `r`, and all others are `0`.
 -/
 def teichmullerFun (r : R) : 𝕎 R :=
-  ⟨fun n => if n = 0 then r else 0⟩
+  mk p fun n => if n = 0 then r else 0
 
 /-!
 ## `teichmuller` is a monoid homomorphism
@@ -59,14 +57,13 @@ satisfy the ring axioms.
 3. and from that we can prove the result for arbitrary `R`.
 -/
 
-
 private theorem ghostComponent_teichmullerFun (r : R) (n : ℕ) :
     ghostComponent n (teichmullerFun p r) = r ^ p ^ n := by
   rw [ghostComponent_apply, aeval_wittPolynomial, Finset.sum_eq_single 0, pow_zero, one_mul,
     tsub_zero]
   · rfl
   · intro i _ h0
-    simp [teichmullerFun, h0, hp.1.ne_zero]
+    simp [teichmullerFun, h0, hp.out.ne_zero]
   · rw [Finset.mem_range]; intro h; exact (h (Nat.succ_pos n)).elim
 
 private theorem map_teichmullerFun (f : R →+* S) (r : R) :
@@ -113,7 +110,7 @@ theorem teichmuller_coeff_pos (r : R) : ∀ (n : ℕ) (_ : 0 < n), (teichmuller 
 
 @[simp]
 theorem teichmuller_zero : teichmuller p (0 : R) = 0 := by
-  ext ⟨⟩ <;> · rw [zero_coeff]; rfl
+  ext ⟨⟩ <;> rw [zero_coeff] <;> rfl
 
 /-- `teichmuller` is a natural transformation. -/
 @[simp]

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,6 +14,7 @@ public import Tengoku.Seed.CategoryTheory.NatIso
 In this file we define typeclass for bicategories.
 
 A bicategory `B` consists of
+
 * objects `a : B`,
 * 1-morphisms `f : a ⟶ b` between objects `a b : B`, and
 * 2-morphisms `η : f ⟶ g` between 1-morphisms `f g : a ⟶ b` between objects `a b : B`.
@@ -23,6 +24,7 @@ respectively.
 
 A typeclass for bicategories extends `CategoryTheory.CategoryStruct` typeclass. This means that
 we have
+
 * a composition `f ≫ g : a ⟶ c` for each 1-morphisms `f : a ⟶ b` and `g : b ⟶ c`, and
 * an identity `𝟙 a : a ⟶ a` for each object `a : B`.
 
@@ -50,7 +52,8 @@ open Category Iso
 
 -- intended to be used with explicit universe parameters
 set_option linter.checkUnivs false in
-/-- In a bicategory, we can compose the 1-morphisms `f : a ⟶ b` and `g : b ⟶ c` to obtain
+/--
+In a bicategory, we can compose the 1-morphisms `f : a ⟶ b` and `g : b ⟶ c` to obtain
 a 1-morphism `f ≫ g : a ⟶ c`. This composition does not need to be strictly associative,
 but there is a specified associator, `α_ f g h : (f ≫ g) ≫ h ≅ f ≫ (g ≫ h)`.
 There is an identity 1-morphism `𝟙 a : a ⟶ a`, with specified left and right unitor
@@ -138,7 +141,7 @@ namespace Bicategory
 @[inherit_doc] scoped notation "ρ_" => Bicategory.rightUnitor
 
 /-!
-### Simp-normal form for 2-morphisms
+## Simp-normal form for 2-morphisms
 
 Rewriting involving associators and unitors could be very complicated. We try to ease this
 complexity by putting carefully chosen simp lemmas that rewrite any 2-morphisms into simp-normal
@@ -173,7 +176,6 @@ the pentagon or the triangle identities, and more generally, (forthcoming) `cohe
 attribute [simp]
   whiskerLeft_id whiskerLeft_comp id_whiskerLeft comp_whiskerLeft id_whiskerRight comp_whiskerRight
   whiskerRight_id whiskerRight_comp whisker_assoc
-
 
 variable {B : Type u} [Bicategory.{w, v} B] {a b c d e : B}
 

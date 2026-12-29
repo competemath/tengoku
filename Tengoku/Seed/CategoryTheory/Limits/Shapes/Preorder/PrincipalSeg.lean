@@ -2,13 +2,13 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.InitialSeg
 public import Tengoku.Seed.CategoryTheory.Category.Preorder
 public import Tengoku.Seed.CategoryTheory.Limits.Cones
+public import Tengoku.Seed.Order.InitialSeg
 
 /-!
 # Cocones associated to principal segments
@@ -16,7 +16,6 @@ public import Tengoku.Seed.CategoryTheory.Limits.Cones
 If `f : α <i β` is a principal segment and `F : β ⥤ C`,
 there is a cocone for `f.monotone.functor ⋙ F : α ⥤ C`
 the point of which is `F.obj f.top`.
-
 -/
 
 @[expose] public section
@@ -25,7 +24,7 @@ open CategoryTheory Category Limits
 
 /-- When `f : α <i β` and a functor `F : β ⥤ C`, this is the cocone
 for `f.monotone.functor ⋙ F : α ⥤ C` whose point is `F.obj f.top`. -/
-@[simps]
+@[implicit_reducible, simps]
 def PrincipalSeg.cocone {α β : Type*} [PartialOrder α] [PartialOrder β]
     (f : α <i β) {C : Type*} [Category* C] (F : β ⥤ C) : Cocone (f.monotone.functor ⋙ F) where
   pt := F.obj f.top

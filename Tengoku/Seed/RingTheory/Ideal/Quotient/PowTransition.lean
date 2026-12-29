@@ -2,15 +2,13 @@
 Copyright (c) 2025 Jiedong Jiang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan, Jiedong Jiang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Quotient.Basic
-public import Tengoku.Seed.RingTheory.Ideal.Quotient.Defs
-public import Tengoku.Seed.Algebra.Algebra.Operations
-public import Tengoku.Seed.RingTheory.Ideal.Operations
 public import Tengoku.Seed.RingTheory.Ideal.Maps
+public import Tengoku.Seed.RingTheory.Ideal.Quotient.Defs
 
 /-!
 # The quotient map from `R ⧸ I ^ m` to `R ⧸ I ^ n` where `m ≥ n`
@@ -23,12 +21,11 @@ We also include results about the relation between quotients of submodules and q
 ideals here.
 
 ## Main definitions
-- `Submodule.factorPow`: the linear map from `M ⧸ I ^ m • ⊤` to `M ⧸ I ^ n • ⊤` induced by
-  the natural inclusion `I ^ n • ⊤ → I ^ m • ⊤`.
-- `Ideal.Quotient.factorPow`: the ring homomorphism from `R ⧸ I ^ m`
-  to `R ⧸ I ^ n` induced by the natural inclusion `I ^ n → I ^ m`.
 
-## Main results
+* `Submodule.factorPow`: the linear map from `M ⧸ I ^ m • ⊤` to `M ⧸ I ^ n • ⊤` induced by
+  the natural inclusion `I ^ n • ⊤ → I ^ m • ⊤`.
+* `Ideal.Quotient.factorPow`: the ring homomorphism from `R ⧸ I ^ m`
+  to `R ⧸ I ^ n` induced by the natural inclusion `I ^ n → I ^ m`.
 -/
 
 @[expose] public section

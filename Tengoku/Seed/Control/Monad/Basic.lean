@@ -2,13 +2,12 @@
 Copyright (c) 2019 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Std.Data.Except
 public import Tengoku.Seed.Logic.Equiv.Defs
-public import Tengoku.Seed.Std.Lean.Except
-
 
 /-!
 # Monad
@@ -19,7 +18,7 @@ public import Tengoku.Seed.Std.Lean.Except
 * `functor_norm`
 * `monad_norm`
 
-## Implementation Details
+## Implementation notes
 
 Set of rewrite rules and automation for monads in general and
 `ReaderT`, `StateT`, `ExceptT` and `OptionT` in particular.
@@ -36,7 +35,6 @@ and use regular `functor_norm` rules as well.
 ## Tags
 
 functor, applicative, monad, simp
-
 -/
 
 @[expose] public section

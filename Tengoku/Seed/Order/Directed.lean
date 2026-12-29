@@ -2,7 +2,7 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -28,11 +28,11 @@ Define connected orders (the transitive symmetric closure of `≤` is everything
 (co)directed orders are connected.
 
 ## References
-* [Gierz et al, *A Compendium of Continuous Lattices*][GierzEtAl1980]
+
+* {cite "GierzEtAl1980"}[Gierz et al, _A Compendium of Continuous Lattices_]
 -/
 
 @[expose] public section
-
 
 open Function
 
@@ -68,6 +68,28 @@ theorem directedOn_image {s : Set β} {f : β → α} :
     DirectedOn r (f '' s) ↔ DirectedOn (f ⁻¹'o r) s := by
   simp only [DirectedOn, Set.mem_image, exists_exists_and_eq_and, forall_exists_index, and_imp,
     forall_apply_eq_imp_iff₂, Order.Preimage]
+
+@[to_dual directedOn_ge_image]
+theorem Monotone.directedOn_le_image [LinearOrder α] [Preorder β] {f : α → β} (hf : Monotone f)
+    (s : Set α) : DirectedOn (· ≤ ·) (f '' s) := by
+  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
+  exact ⟨_, Set.mem_image_of_mem _ (max_rec' _ hx hy), hf (le_max_left x y), hf (le_max_right x y)⟩
+
+@[to_dual directedOn_ge_image]
+theorem Antitone.directedOn_le_image [LinearOrder α] [Preorder β] {f : α → β} (hf : Antitone f)
+    (s : Set α) : DirectedOn (· ≤ ·) (f '' s) := by
+  rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
+  exact ⟨_, Set.mem_image_of_mem _ (min_rec' _ hx hy), hf (min_le_left x y), hf (min_le_right x y)⟩
+
+@[to_dual directedOn_ge_range]
+theorem Monotone.directedOn_le_range [LinearOrder α] [Preorder β] {f : α → β} (hf : Monotone f) :
+    DirectedOn (· ≤ ·) (.range f) := by
+  simpa using hf.directedOn_le_image .univ
+
+@[to_dual directedOn_ge_range]
+theorem Antitone.directedOn_le_range [LinearOrder α] [Preorder β] {f : α → β} (hf : Antitone f) :
+    DirectedOn (· ≤ ·) (.range f) := by
+  simpa using hf.directedOn_le_image .univ
 
 theorem DirectedOn.mono' {s : Set α} (hs : DirectedOn r s)
     (h : ∀ ⦃a⦄, a ∈ s → ∀ ⦃b⦄, b ∈ s → r a b → r' a b) : DirectedOn r' s := fun _ hx _ hy =>
@@ -309,7 +331,7 @@ protected theorem IsMax.not_isMin [IsDirectedOrder β] {b : β} (hb : IsMax b) :
   intro hb'
   obtain ⟨a, c, hac⟩ := exists_lt_of_directed_le β
   have := hb.isTop a
-  obtain rfl := (hb' <| this).antisymm this
+  obtain rfl := (hb' this).antisymm this
   exact hb'.not_lt hac
 
 @[to_dual]

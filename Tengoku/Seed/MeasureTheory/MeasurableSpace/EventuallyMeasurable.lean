@@ -2,7 +2,7 @@
 Copyright (c) 2024 Felix Weilacher. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Felix Weilacher
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -30,7 +30,6 @@ TODO: Implement the latter.
   `eventuallyMeasurableSpace`.
 * `EventuallyMeasurable`: A `Prop` for functions which are measurable with respect to some
   `eventuallyMeasurableSpace` on the domain.
-
 -/
 
 @[expose] public section
@@ -44,7 +43,7 @@ on `α`, modulo a given σ-filter `l` on `α`. -/
 @[instance_reducible]
 def eventuallyMeasurableSpace (l : Filter α) [CountableInterFilter l] : MeasurableSpace α where
   MeasurableSet' s := ∃ t, MeasurableSet t ∧ s =ᶠ[l] t
-  measurableSet_empty := ⟨∅, MeasurableSet.empty, EventuallyEq.refl _ _ ⟩
+  measurableSet_empty := ⟨∅, MeasurableSet.empty, .rfl⟩
   measurableSet_compl := fun _ ⟨t, ht, hts⟩ => ⟨tᶜ, ht.compl, hts.compl⟩
   measurableSet_iUnion s hs := by
     choose t ht hts using hs
@@ -61,13 +60,13 @@ variable {m}
 
 theorem MeasurableSet.eventuallyMeasurableSet (hs : MeasurableSet s) :
     EventuallyMeasurableSet m l s :=
-  ⟨s, hs, EventuallyEq.refl _ _⟩
+  ⟨s, hs, .rfl⟩
 
 theorem le_eventuallyMeasurableSpace : m ≤ eventuallyMeasurableSpace m l :=
   fun _ hs => hs.eventuallyMeasurableSet
 
 theorem eventuallyMeasurableSet_of_mem_filter (hs : s ∈ l) : EventuallyMeasurableSet m l s :=
-  ⟨univ, MeasurableSet.univ, eventuallyEq_univ.mpr hs⟩
+  ⟨univ, MeasurableSet.univ, eventuallyEqSet_univ.mpr hs⟩
 
 /-- A set which is `EventuallyEq` to an `EventuallyMeasurableSet`
 is an `EventuallyMeasurableSet`. -/
@@ -95,7 +94,7 @@ variable (m l) {β γ : Type*} [MeasurableSpace β] [MeasurableSpace γ]
 `m`-measurable set modulo `l`.
 Warning: This is not always the same as being equal to some `m`-measurable function modulo `l`.
 In general it is weaker. See `Measurable.eventuallyMeasurable_of_eventuallyEq`.
-*TODO*: Add lemmas about when these are equivalent. -/
+_TODO_: Add lemmas about when these are equivalent. -/
 def EventuallyMeasurable (f : α → β) : Prop := @Measurable _ _ (eventuallyMeasurableSpace m l) _ f
 
 variable {m l} {f g : α → β} {h : β → γ}

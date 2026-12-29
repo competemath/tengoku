@@ -2,20 +2,20 @@
 Copyright (c) 2023 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public meta import Tengoku.Seed.Lean.Expr.Basic
-public import Tengoku.Seed.Logic.Equiv.Defs
 public meta import Tengoku.Seed.Tactic.Simps
+public import Tengoku.Seed.Logic.Equiv.Defs
 
 /-!
 # Associativity of products
 
 This file constructs a term elaborator for "obvious" equivalences between iterated products.
 For example,
-```lean
+```code lean
 (prod_assoc% : (α × β) × (γ × δ) ≃ α × (β × γ) × δ)
 ```
 gives the "obvious" equivalence between `(α × β) × (γ × δ)` and `α × (β × γ) × δ`.
@@ -57,7 +57,8 @@ partial def mkProdTree (e : Expr) : MetaM ProdTree :=
       let some u := (← whnfD <| ← inferType X).type? | throwError "Not a type{indentExpr X}"
       return .type X u
 
-/-- Given `P : ProdTree` representing an iterated product and `e : Expr` which
+/--
+Given `P : ProdTree` representing an iterated product and `e : Expr` which
 should correspond to a term of the iterated product, this will return
 a list, whose items correspond to the leaves of `P` (i.e. the types appearing in the product),
 where each item is the appropriate composition of `Prod.fst` and `Prod.snd` applied to `e`
@@ -147,7 +148,7 @@ For example, `(prod_assoc% : (α × β) × (γ × δ) ≃ α × (β × γ) × δ
 
 The elaborator can handle holes in the expected type,
 so long as they eventually get filled by unification.
-```lean
+```code lean
 example : (α × β) × (γ × δ) ≃ α × (β × γ) × δ :=
   (prod_assoc% : _ ≃ α × β × γ × δ).trans prod_assoc%
 ```

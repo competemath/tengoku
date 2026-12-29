@@ -2,13 +2,11 @@
 Copyright (c) 2025 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.GroupTheory.GroupAction.SubMulAction
 public import Tengoku.Seed.GroupTheory.Perm.MaximalSubgroups
-public import Tengoku.Seed.GroupTheory.SpecificGroups.Alternating
 
 /-! # Maximal subgroups of the alternating group
 
@@ -27,14 +25,13 @@ Compare with `Equiv.Perm.isCoatom_stabilizer` for the case of the permutation gr
     of `alternatingGroup α` on finite combinations of `α`.
 
   * Formalize the other cases of the classification.
-    The next one should be the *imprimitive case*.
+    The next one should be the _imprimitive case_.
 
 ## References
 
-The argument is taken from [M. Liebeck, C. Praeger, J. Saxl,
-*A classification of the maximal subgroups of the finite
-alternating and symmetric groups*, 1987][LiebeckPraegerSaxl-1987].
-
+The argument is taken from {cite "LiebeckPraegerSaxl-1987"}[M. Liebeck, C. Praeger, J. Saxl,
+_A classification of the maximal subgroups of the finite
+alternating and symmetric groups_, 1987].
 -/
 
 public section
@@ -83,7 +80,7 @@ namespace alternatingGroup
 theorem stabilizer.surjective_toPerm {s : Set α} (hs : sᶜ.Nontrivial) :
     Function.Surjective (toPerm : stabilizer (alternatingGroup α) s → Perm s) := by
   classical
-  have : ∃ k : Perm α, IsSwap k ∧ _root_.Disjoint s k.support := by
+  have : ∃ k : Perm α, IsSwap k ∧ _root_.Disjoint s k.supportFinset := by
     obtain ⟨a, ha, b, hb, hab⟩ := hs
     use Equiv.swap a b
     rw [swap_isSwap_iff]; aesop
@@ -93,8 +90,8 @@ theorem stabilizer.surjective_toPerm {s : Set α} (hs : sᶜ.Nontrivial) :
     intro _
     simp only [mem_smul_set]
     rintro ⟨x, hx, rfl⟩
-    convert! hx
-    rw [Perm.smul_def, ← Perm.notMem_support]
+    convert hx
+    rw [Perm.smul_def, ← Perm.notMem_supportFinset_iff]
     exact (Set.disjoint_left.mp hk_support) hx
   intro g
   rcases Int.units_eq_one_or (sign g) with hsg | hsg
@@ -109,7 +106,7 @@ theorem stabilizer.surjective_toPerm {s : Set α} (hs : sᶜ.Nontrivial) :
     · ext x
       suffices k x = x by simp [this]
       rw [Set.disjoint_left] at hk_support
-      rw [← notMem_support]
+      rw [← notMem_supportFinset_iff]
       exact hk_support x.prop
 
 /-- In the alternating group, the stabilizer of a set acts
@@ -176,8 +173,7 @@ theorem subgroup_eq_top_of_isPreprimitive (h4 : 4 < Nat.card α)
     (hG : stabilizer (alternatingGroup α) s ≤ G) :
     G = ⊤ := by
   obtain ⟨g, hg, hg3⟩ := exists_mem_stabilizer_isThreeCycle s h4
-  rw [eq_top_iff, ← Subgroup.map_subtype_le_map_subtype,
-    ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+  rw [eq_top_iff, ← Subgroup.map_subtype_le_map_subtype, Subgroup.map_top, Subgroup.range_subtype]
   -- By Jordan's theorem, it suffices to prove that G acts primitively
   apply alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem _ hg3
   · use ⟨g, hg3.mem_alternatingGroup⟩
@@ -289,10 +285,12 @@ theorem isCoatom_stabilizer_singleton (h3 : 3 ≤ Nat.card α)
     alternatingGroup.isPreprimitive_of_three_le_card α h3
   apply IsPreprimitive.isCoatom_stabilizer_of_isPreprimitive
 
-/-- `MulAction.stabilizer (alternatingGroup α) s` is a maximal subgroup of `alternatingGroup α`,
+/--
+`MulAction.stabilizer (alternatingGroup α) s` is a maximal subgroup of `alternatingGroup α`,
 provided `s ≠ ∅`, `sᶜ ≠ ∅` and `Nat.card α ≠ 2 * s.ncard`.
 
-This is the intransitive case of the O'Nan–Scott classification. -/
+This is the intransitive case of the O'Nan–Scott classification.
+-/
 theorem isCoatom_stabilizer {s : Set α}
     (h0 : s.Nonempty) (h1 : sᶜ.Nonempty) (hs : Nat.card α ≠ 2 * ncard s) :
     IsCoatom (stabilizer (alternatingGroup α) s) := by

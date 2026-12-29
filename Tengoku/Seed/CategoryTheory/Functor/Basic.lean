@@ -2,14 +2,14 @@
 Copyright (c) 2017 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tim Baumann, Stephen Morgan, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Tengoku.Seed.Tactic.ToDual
 public import Tengoku.Seed.CategoryTheory.Category.Basic
 public import Tengoku.Seed.Combinatorics.Quiver.Prefunctor
 public import Tengoku.Seed.Tactic.CategoryTheory.CategoryStar
-public meta import Tengoku.Seed.Tactic.ToDual
 
 /-!
 # Functors
@@ -31,12 +31,14 @@ namespace CategoryTheory
 -- declare the `v`'s first; see note [category theory universes].
 universe v v₁ v₂ v₃ u u₁ u₂ u₃
 
-/-- `Functor C D` represents a functor between categories `C` and `D`.
+/--
+`Functor C D` represents a functor between categories `C` and `D`.
 
 To apply a functor `F` to an object use `F.obj X`, and to a morphism use `F.map f`.
 
 The axiom `map_id` expresses preservation of identities, and
-`map_comp` expresses functoriality. -/
+`map_comp` expresses functoriality.
+-/
 @[stacks 001B, wikidata Q864475]
 structure Functor (C : Type u₁) [Category.{v₁} C] (D : Type u₂) [Category.{v₂} D] :
     Type max v₁ v₂ u₁ u₂ where
@@ -54,7 +56,7 @@ structure Functor (C : Type u₁) [Category.{v₁} C] (D : Type u₂) [Category.
 -- For example, `C × D ⥤ E` should parse as `(C × D) ⥤ E` not `C × (D ⥤ E)`.
 scoped[CategoryTheory] infixr:26 " ⥤ " => Functor -- type as \func
 
-attribute [simp] Functor.map_id Functor.map_comp
+attribute [simp, cat_nf] Functor.map_id Functor.map_comp
 attribute [grind =] Functor.map_id
 attribute [grind _=_] Functor.map_comp
 attribute [to_dual self] Functor.map Functor.map_comp
@@ -92,10 +94,10 @@ instance : Inhabited (C ⥤ C) :=
 
 variable {C}
 
-@[simp, grind =]
+@[simp, cat_nf, grind =]
 theorem id_obj (X : C) : (𝟭 C).obj X = X := rfl
 
-@[simp, grind =, to_dual self]
+@[simp, cat_nf, grind =, to_dual self]
 theorem id_map {X Y : C} (f : X ⟶ Y) : (𝟭 C).map f = f := rfl
 
 end
@@ -106,7 +108,7 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   {E : Type u₃} [Category.{v₃} E]
 
 /-- The prefunctor between the underlying quivers. -/
-@[simps]
+@[implicit_reducible, simps]
 def toPrefunctor (F : C ⥤ D) : Prefunctor C D := { F with }
 
 @[to_dual self]
@@ -116,7 +118,7 @@ theorem congr_map (F : C ⥤ D) {X Y : C} {f g : X ⟶ Y}
 
 /-- `F ⋙ G` is the composition of a functor `F` and a functor `G` (`F` first, then `G`).
 -/
-@[simps (attr := grind =) obj, implicit_reducible]
+@[simps (attr := grind =, cat_nf) obj, implicit_reducible]
 def comp (F : C ⥤ D) (G : D ⥤ E) : C ⥤ E where
   obj X := G.obj (F.obj X)
   map f := G.map (F.map f)
@@ -124,7 +126,7 @@ def comp (F : C ⥤ D) (G : D ⥤ E) : C ⥤ E where
 /-- Notation for composition of functors. -/
 scoped[CategoryTheory] infixr:80 " ⋙ " => Functor.comp
 
-@[simp, grind =, to_dual self]
+@[simp, grind =, cat_nf, to_dual self]
 theorem comp_map (F : C ⥤ D) (G : D ⥤ E) {X Y : C} (f : X ⟶ Y) :
     (F ⋙ G).map f = G.map (F.map f) := rfl
 
@@ -149,7 +151,7 @@ lemma toPrefunctor_injective {F G : C ⥤ D} (h : F.toPrefunctor = G.toPrefuncto
     F = G := by
   obtain ⟨obj, map, _, _⟩ := F
   obtain ⟨obj', map', _, _⟩ := G
-  obtain rfl : obj = obj' := congr_arg Prefunctor.obj h
+  obtain rfl : obj = obj' := congr(Prefunctor.obj $h)
   obtain rfl : @map = @map' := by simpa [Functor.toPrefunctor] using h
   rfl
 

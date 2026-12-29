@@ -2,18 +2,20 @@
 Copyright (c) 2023 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.MeasureTheory.MeasurableSpace.Defs
+
 /-!
 # σ-algebra of sets invariant under a self-map
 
 In this file we define `MeasurableSpace.invariants (f : α → α)`
 to be the σ-algebra of sets `s : Set α` such that
-- `s` is measurable w.r.t. the canonical σ-algebra on `α`;
-- and `f ⁻¹' s = s`.
+
+* `s` is measurable w.r.t. the canonical σ-algebra on `α`;
+* and `f ⁻¹' s = s`.
 -/
 
 @[expose] public section
@@ -25,11 +27,13 @@ namespace MeasurableSpace
 
 variable {α : Type*}
 
-/-- Given a self-map `f : α → α`,
+/--
+Given a self-map `f : α → α`,
 `invariants f` is the σ-algebra of measurable sets that are invariant under `f`.
 
 A set `s` is `(invariants f)`-measurable
-iff it is measurable w.r.t. the canonical σ-algebra on `α` and `f ⁻¹' s = s`. -/
+iff it is measurable w.r.t. the canonical σ-algebra on `α` and `f ⁻¹' s = s`.
+-/
 @[instance_reducible]
 def invariants [m : MeasurableSpace α] (f : α → α) : MeasurableSpace α :=
   { m ⊓ ⟨fun s ↦ f ⁻¹' s = s, by simp, by simp, fun f hf ↦ by simp [hf]⟩ with
@@ -57,7 +61,7 @@ theorem le_invariants_iterate (f : α → α) (n : ℕ) :
     invariants f ≤ invariants (f^[n]) := by
   induction n with
   | zero => simp [invariants_le]
-  | succ n ihn => exact le_trans (le_inf ihn le_rfl) (inf_le_invariants_comp _ _)
+  | succ n ihn => exact le_trans (le_inf le_rfl ihn) (inf_le_invariants_comp _ _)
 
 variable {β : Type*} [MeasurableSpace β]
 

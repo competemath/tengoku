@@ -2,7 +2,7 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,12 +21,12 @@ have infinite increasing sequences of subobjects.
 Note: In the file, `Mathlib/CategoryTheory/Subobject/ArtinianObject.lean`,
 it is shown that any nonzero Artinian object has a simple subobject.
 
-## Future work
+## TODO
+
 The Jordan-Hölder theorem, following https://stacks.math.columbia.edu/tag/0FCK.
 -/
 
 public section
-
 
 namespace CategoryTheory
 

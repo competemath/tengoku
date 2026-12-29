@@ -2,14 +2,15 @@
 Copyright (c) 2019 Zhouhang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zhouhang Zhou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Filter.AtTopBot.Field
-public import Tengoku.Seed.Tactic.Field
-public import Tengoku.Seed.Tactic.LinearCombination
 public import Tengoku.Seed.Tactic.Linarith.Frontend
+
+import Tengoku.Seed.Order.Filter.AtTopBot.Field
+import Tengoku.Seed.Tactic.Field
+import Tengoku.Seed.Tactic.LinearCombination
 
 /-!
 # Quadratic discriminants and roots of a quadratic
@@ -18,16 +19,16 @@ This file defines the discriminant of a quadratic and gives the solution to a qu
 
 ## Main definition
 
-- `discrim a b c`: the discriminant of a quadratic `a * (x * x) + b * x + c` is `b * b - 4 * a * c`.
+* `discrim a b c`: the discriminant of a quadratic `a * (x * x) + b * x + c` is `b * b - 4 * a * c`.
 
 ## Main statements
 
-- `quadratic_eq_zero_iff`: roots of a quadratic can be written as
+* `quadratic_eq_zero_iff`: roots of a quadratic can be written as
   `(-b + s) / (2 * a)` or `(-b - s) / (2 * a)`, where `s` is a square root of the discriminant.
-- `quadratic_ne_zero_of_discrim_ne_sq`: if the discriminant has no square root,
+* `quadratic_ne_zero_of_discrim_ne_sq`: if the discriminant has no square root,
   then the corresponding quadratic has no root.
-- `discrim_le_zero`: if a quadratic is always non-negative, then its discriminant is non-positive.
-- `discrim_le_zero_of_nonpos`, `discrim_lt_zero`, `discrim_lt_zero_of_neg`: versions of this
+* `discrim_le_zero`: if a quadratic is always non-negative, then its discriminant is non-positive.
+* `discrim_le_zero_of_nonpos`, `discrim_lt_zero`, `discrim_lt_zero_of_neg`: versions of this
   statement with other inequalities.
 
 ## Tags

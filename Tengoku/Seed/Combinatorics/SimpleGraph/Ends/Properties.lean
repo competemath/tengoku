@@ -2,22 +2,19 @@
 Copyright (c) 2022 Anand Rao, Rémi Bottinelli. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anand Rao, Rémi Bottinelli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Ends.Defs
-public import Tengoku.Seed.CategoryTheory.CofilteredSystem
 
 /-!
 # Properties of the ends of graphs
 
 This file is meant to contain results about the ends of (locally finite connected) graphs.
-
 -/
 
 public section
-
 
 variable {V : Type} (G : SimpleGraph V)
 

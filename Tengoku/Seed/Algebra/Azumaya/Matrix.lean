@@ -2,12 +2,14 @@
 Copyright (c) 2025 Yunzhou Xie. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yunzhou Xie, Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Azumaya.Defs
 public import Tengoku.Seed.LinearAlgebra.FreeModule.Finite.Basic
+
+import Tengoku.Seed.LinearAlgebra.TensorProduct.Basis
 
 /-!
 # Matrix algebra is an Azumaya algebra over R
@@ -17,8 +19,7 @@ is an Azumaya algebra where `R` is a commutative ring.
 
 ## Main Results
 
-- `IsAzumaya.Matrix`: Finite-dimensional matrix algebra over `R` is Azumaya.
-
+* `IsAzumaya.Matrix`: Finite-dimensional matrix algebra over `R` is Azumaya.
 -/
 
 public section
@@ -40,9 +41,6 @@ abbrev AlgHom.mulLeftRightMatrix_inv :
   map_add' f1 f2 := by simp [add_smul, Finset.sum_add_distrib]
   map_smul' r f := by simp [mul_smul, Finset.smul_sum]
 
-/--
-@isnad1 id=eq.0h2v.s11.0f05347aa2bf from=seed src=0 shape=3d4b7605 vocab=cd9cd78d
--/
 lemma AlgHom.mulLeftRightMatrix.inv_comp :
     (AlgHom.mulLeftRightMatrix_inv R n).comp
     (AlgHom.mulLeftRight R (Matrix n n R)).toLinearMap = .id :=
@@ -51,9 +49,6 @@ lemma AlgHom.mulLeftRightMatrix.inv_comp :
     simp [stdBasis_eq_single, ite_and, Fintype.sum_prod_type,
       mulLeftRight_apply, single, Matrix.mul_apply]
 
-/--
-@isnad1 id=eq.0h2v.s11.ad1ca35671c3 from=seed src=0 shape=626413ff vocab=cd9cd78d
--/
 lemma AlgHom.mulLeftRightMatrix.comp_inv :
     (AlgHom.mulLeftRight R (Matrix n n R)).toLinearMap.comp
     (AlgHom.mulLeftRightMatrix_inv R n) = .id := by
@@ -64,13 +59,11 @@ lemma AlgHom.mulLeftRightMatrix.comp_inv :
     map_smul, stdBasis_eq_single, LinearMap.coe_sum, Finset.sum_apply,
     LinearMap.smul_apply, LinearMap.id_coe, id_eq]
   ext k l
-  simp [sum_apply, Matrix.mul_apply, single, Fintype.sum_prod_type, ite_and]
+  simp [Matrix.sum_apply, Matrix.mul_apply, single, Fintype.sum_prod_type, ite_and]
 
 namespace IsAzumaya
 
-/-- A nontrivial matrix ring over `R` is an Azumaya algebra over `R`.
-@isnad1 id=isazumay.0h2v.s5.dd65a364e070 from=seed src=0 shape=52e54844 vocab=e2946f6a
--/
+/-- A nontrivial matrix ring over `R` is an Azumaya algebra over `R`. -/
 theorem matrix [Nonempty n] : IsAzumaya R (Matrix n n R) where
   eq_of_smul_eq_smul := by nontriviality R; exact eq_of_smul_eq_smul
   bij := Function.bijective_iff_has_inverse.mpr

@@ -2,12 +2,12 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.Presentation.DirectSum
 public import Tengoku.Seed.Algebra.Module.Presentation.Cokernel
+public import Tengoku.Seed.Algebra.Module.Presentation.DirectSum
 
 /-!
 # Presentation of the restriction of scalars of a module
@@ -17,9 +17,9 @@ of `M` as a `A`-module from a presentation of `M` as `B`-module,
 a presentation of `B` as a `A`-module (and some additional data).
 
 ## TODO
+
 * deduce that if `B` is a finitely presented as an `A`-module and `M` is
   finitely presented as an `B`-module, then `M` is finitely presented as an `A`-module
-
 -/
 
 @[expose] public section

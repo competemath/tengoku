@@ -2,16 +2,15 @@
 Copyright (c) 2024 Thomas Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Zhu, Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.Taylor
 public import Tengoku.Seed.MeasureTheory.Measure.CharacteristicFunction.Basic
+public import Tengoku.Seed.Probability.Notation
 
 import Tengoku.Seed.Analysis.Fourier.FourierTransformDeriv
-import Tengoku.Seed.Probability.Notation
-public import Tengoku.Seed.Probability.Notation
 
 /-!
 # Taylor expansion of the characteristic function
@@ -31,9 +30,9 @@ characteristic function, Taylor expansion
 
 public section
 
+open Complex Set VectorFourier
 
-open ProbabilityTheory Complex Set VectorFourier
-open scoped Nat RealInnerProductSpace Topology
+open scoped ProbabilityTheory Nat RealInnerProductSpace Topology
 
 namespace MeasureTheory
 
@@ -61,7 +60,7 @@ theorem contDiff_charFun' {n : ℕ∞} (hint : ∀ (k : ℕ), MemLp id k μ) :
   simp_rw [funext charFun_eq_fourierIntegral']
   refine (contDiff_fourierIntegral (L := innerSL ℝ) fun k hk ↦ ?_).comp (by fun_prop)
   simp only [Pi.one_apply, one_mem, CStarRing.norm_of_mem_unitary, mul_one]
-  refine MemLp.integrable_norm_pow' ((hint k).mono_exponent (by simp_all))
+  refine MemLp.integrable_norm_pow' ((hint k).mono_exponent (by simp))
 
 @[fun_prop]
 lemma continuous_charFun : Continuous (charFun μ) := by
@@ -128,8 +127,7 @@ lemma taylorWithinEval_charFun_two_zero (hX : AEMeasurable X P)
     (hint : MemLp id 2 (P.map X)) (t : ℝ) :
     taylorWithinEval (charFun (P.map X)) 2 univ 0 t =
       1 + (P[X] : ℝ) * t * I - (P[X ^ 2] : ℝ) * t ^ 2 / 2 := by
-  have : IsProbabilityMeasure (P.map X) := Measure.isProbabilityMeasure_map hX
-  convert! taylorWithinEval_charFun_zero hint t with x
+  convert taylorWithinEval_charFun_zero hint t with x
   simp only [Pi.pow_apply, Nat.reduceAdd, Finset.sum_range_succ, Finset.range_one,
     Finset.sum_singleton, Nat.factorial_zero, Nat.cast_one, inv_one, pow_zero, mul_one,
     integral_const, probReal_univ, smul_eq_mul, ofReal_one, Nat.factorial_one, pow_one, one_mul,

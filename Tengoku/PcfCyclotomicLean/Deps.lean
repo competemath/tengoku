@@ -1,1 +1,0 @@
--- PcfCyclotomicLean: a factory bundle (data/intake/pcf-cyclotomic-lean). This file only marks the library for Tengoku/All.lean.

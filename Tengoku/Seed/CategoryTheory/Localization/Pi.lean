@@ -2,13 +2,14 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Localization.Prod
 public import Tengoku.Seed.CategoryTheory.Localization.Equivalence
 public import Tengoku.Seed.Data.Fintype.Option
+
+import Tengoku.Seed.CategoryTheory.Localization.Prod
 
 /-!
 # Localization of product categories
@@ -20,7 +21,6 @@ functor `Functor.pi L : (∀ j, C j) ⥤ ∀ j, D j` is a localization
 functor for the product class of morphisms `MorphismProperty.pi W`.
 The proof proceeds by induction on the cardinal of `J` using the
 main result of the file `Mathlib/CategoryTheory/Localization/Prod.lean`.
-
 -/
 
 public section

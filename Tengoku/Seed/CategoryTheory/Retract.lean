@@ -2,18 +2,16 @@
 Copyright (c) 2024 Jack McKoen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jack McKoen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Comma.Arrow
 public import Tengoku.Seed.CategoryTheory.EpiMono
 
 /-!
 # Retracts
 
 Defines retracts of objects and morphisms.
-
 -/
 
 @[expose] public section
@@ -94,6 +92,18 @@ def ofIso (e : X ≅ Y) : Retract X Y where
   i := e.hom
   r := e.inv
 
+@[reassoc (attr := simp)]
+lemma retract_app {F G : C ⥤ D} (r : Retract F G) (X : C) :
+    r.i.app X ≫ r.r.app X = 𝟙 _ :=
+  congr($(r.retract).app X)
+
+/-- If a functor `F` is a retract of `G`, then for any object `X`,
+`F.obj X` is a retract of `G.obj X`. -/
+@[simps]
+def app {F G : C ⥤ D} (r : Retract F G) (X : C) : Retract (F.obj X) (G.obj X) where
+  i := r.i.app X
+  r := r.r.app X
+
 end Retract
 
 /--
@@ -128,13 +138,10 @@ lemma r_w : h.r.left ≫ f = g ≫ h.r.right := h.r.w
 #adaptation_note
 /-- `respectTransparency.types true` changes the auto-generated lemmas' signature -/
 set_option backward.isDefEq.respectTransparency.types false in
-set_option linter.translate.warnInvalid false in
 /-- The top of a retract diagram of morphisms determines a retract of objects. -/
 @[to_dual (attr := simps!)
 /-- The bottom of a retract diagram of morphisms determines a retract of objects. -/]
 def left : Retract X Z := h.map Arrow.leftFunc
-
-attribute [to_dual existing] left_i left_r
 
 @[to_dual (attr := reassoc (attr := simp))]
 lemma retract_left : h.i.left ≫ h.r.left = 𝟙 X := h.left.retract
@@ -153,7 +160,6 @@ def map (F : C ⥤ D) : RetractArrow (F.map f) (F.map g) :=
 
 attribute [to_dual existing] map_i_left map_i_right
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If a morphism `f` is a retract of `g`, then `f.op` is a retract of `g.op`. -/
 @[to_dual self, simps]
 def op : RetractArrow f.op g.op where
@@ -163,7 +169,6 @@ def op : RetractArrow f.op g.op where
 
 attribute [to_dual existing (reorder := X Y, Z W)] op_i
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If a morphism `f` in the opposite category is a retract of `g`,
 then `f.unop` is a retract of `g.unop`. -/
 @[to_dual self, simps]
@@ -189,7 +194,6 @@ attribute [to_dual existing] retract_i
 
 end Iso
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `X` is a retract of `Y`, then for any natural transformation `τ`,
 the natural transformation `τ.app X` is a retract of `τ.app Y`. -/
 @[to_dual self, simps]

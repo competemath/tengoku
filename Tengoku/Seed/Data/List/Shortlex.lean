@@ -2,18 +2,19 @@
 Copyright (c) 2024 Hannah Fechtner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Hannah Fechtner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.List.Lex
-public import Tengoku.Seed.Order.RelClasses
 public import Tengoku.Seed.Tactic.NormNum
+
+import Tengoku.Seed.Data.List.Lex
 
 /-!
 # Shortlex ordering of lists.
 
 Given a relation `r` on `α`, the shortlex order on `List α` is defined by `L < M` iff
+
 * `L.length < M.length`
 * `L.length = M.length` and `L < M` under the lexicographic ordering over `r` on lists
 
@@ -24,6 +25,7 @@ We show that if `r` is well-founded, so too is the shortlex order over `r`
 ## See also
 
 Related files are:
+
 * `Mathlib/Data/List/Lex.lean`: Lexicographic order on `List α`.
 * `Mathlib/Data/DFinsupp/WellFounded.lean`: Well-foundedness of lexicographic orders on `DFinsupp`
   and `Pi`.
@@ -52,12 +54,12 @@ theorem Shortlex.of_length_lt {s t : List α} (h : s.length < t.length) : Shortl
 over a relation `r`  when `s` is smaller than `t` under the lexicographic order over `r` -/
 theorem Shortlex.of_lex {s t : List α} (len_eq : s.length = t.length) (h_lex : List.Lex r s t) :
     Shortlex r s t := by
-  apply Prod.lex_def.mpr
+  apply Prod.lex_iff.mpr
   right
   exact ⟨len_eq, h_lex⟩
 
 theorem shortlex_def {s t : List α} :
-    Shortlex r s t ↔ s.length < t.length ∨ s.length = t.length ∧ Lex r s t := Prod.lex_def
+    Shortlex r s t ↔ s.length < t.length ∨ s.length = t.length ∧ Lex r s t := Prod.lex_iff
 
 /-- If two lists `s` and `t` have the same length, `s` is smaller than `t` under the shortlex order
 over a relation `r` exactly when `s` is smaller than `t` under the lexicographic order over `r`. -/

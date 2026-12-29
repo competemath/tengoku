@@ -2,7 +2,7 @@
 Copyright (c) 2024 Scott Carnahan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Scott Carnahan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,19 +17,21 @@ We introduce formal power series of the form `(1 + X) ^ r`, where `r` is an elem
 commutative binomial ring `R`.
 
 ## Main Definitions
+
 * `PowerSeries.binomialSeries`: A power series expansion of `(1 + X) ^ r`, where `r` is an element
   of a commutative binomial ring `R`.
 
 ## Main Results
+
 * `PowerSeries.binomial_add`: Adding exponents yields multiplication of series.
 * `PowerSeries.binomialSeries_nat`: when `r` is a natural number, we get `(1 + X) ^ r`.
 * `PowerSeries.rescale_neg_one_invOneSubPow`: The image of `(1 - X) ^ (-d)` under the map
   `X ↦ (-X)` is `(1 + X) ^ (-d)`
 
 ## TODO
+
 * When `A` is a commutative `R`-algebra, the exponentiation action makes the multiplicative group
   `1 + XA[[X]]` into an `R`-module.
-
 -/
 
 @[expose] public section

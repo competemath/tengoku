@@ -2,12 +2,12 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Shift.Adjunction
 public import Tengoku.Seed.CategoryTheory.Preadditive.Opposite
+public import Tengoku.Seed.CategoryTheory.Shift.Adjunction
 
 /-!
 # The (naive) shift on the opposite category
@@ -46,7 +46,6 @@ Given a `CommShift` structure on a functor `F`, we define a `CommShift` structur
 We also prove that, if an adjunction `F ⊣ G` is compatible with `CommShift` structures on
 `F` and `G`, then the opposite adjunction `G.op ⊣ F.op` is compatible with the opposite
 `CommShift` structures.
-
 -/
 
 @[expose] public section
@@ -61,9 +60,9 @@ variable (C : Type*) [Category* C] (A : Type*) [AddMonoid A] [HasShift C A]
 
 namespace HasShift
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Construction of the naive shift on the opposite category of a category `C`:
 the shiftfunctor by `n` is `(shiftFunctor C n).op`. -/
+@[implicit_reducible]
 def mkShiftCoreOp : ShiftMkCore Cᵒᵖ A where
   F n := (shiftFunctor C n).op
   zero := (NatIso.op (shiftFunctorZero C A)).symm
@@ -80,7 +79,7 @@ end HasShift
 
 /-- The category `OppositeShift C A` is the opposite category `Cᵒᵖ` equipped
 with the naive shift: `shiftFunctor (OppositeShift C A) n` is `(shiftFunctor C n).op`. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments, implicit_reducible]
 def OppositeShift (A : Type*) [AddMonoid A] [HasShift C A] := Cᵒᵖ
 
 instance : Category (OppositeShift C A) := inferInstanceAs (Category Cᵒᵖ)
@@ -88,7 +87,6 @@ instance : Category (OppositeShift C A) := inferInstanceAs (Category Cᵒᵖ)
 instance : HasShift (OppositeShift C A) A :=
   hasShiftMk Cᵒᵖ A (HasShift.mkShiftCoreOp C A)
 
-set_option backward.isDefEq.respectTransparency false in
 instance [HasZeroObject C] : HasZeroObject (OppositeShift C A) := by
   dsimp only [OppositeShift]
   infer_instance
@@ -105,7 +103,6 @@ lemma oppositeShiftFunctorZero_inv_app (X : OppositeShift C A) :
     (shiftFunctorZero (OppositeShift C A) A).inv.app X =
       ((shiftFunctorZero C A).hom.app X.unop).op := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 lemma oppositeShiftFunctorZero_hom_app (X : OppositeShift C A) :
     (shiftFunctorZero (OppositeShift C A) A).hom.app X =
       ((shiftFunctorZero C A).inv.app X.unop).op := by
@@ -121,7 +118,6 @@ lemma oppositeShiftFunctorAdd_inv_app :
     (shiftFunctorAdd (OppositeShift C A) a b).inv.app X =
       ((shiftFunctorAdd C a b).hom.app X.unop).op := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 lemma oppositeShiftFunctorAdd_hom_app :
     (shiftFunctorAdd (OppositeShift C A) a b).hom.app X =
       ((shiftFunctorAdd C a b).inv.app X.unop).op := by
@@ -130,14 +126,12 @@ lemma oppositeShiftFunctorAdd_hom_app :
     Iso.hom_inv_id_app, op_id]
   rfl
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma oppositeShiftFunctorAdd'_inv_app :
     (shiftFunctorAdd' (OppositeShift C A) a b c h).inv.app X =
       ((shiftFunctorAdd' C a b c h).hom.app X.unop).op := by
   subst h
   simp only [shiftFunctorAdd'_eq_shiftFunctorAdd, oppositeShiftFunctorAdd_inv_app]
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma oppositeShiftFunctorAdd'_hom_app :
     (shiftFunctorAdd' (OppositeShift C A) a b c h).hom.app X =
       ((shiftFunctorAdd' C a b c h).inv.app X.unop).op := by
@@ -169,7 +163,6 @@ def OppositeShift.natTrans {G : C ⥤ D} (τ : F ⟶ G) :
 namespace Functor
 
 set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /--
 Given a `CommShift` structure on `F`, this is the corresponding `CommShift` structure on
 `OppositeShift.functor F` (for the naive shifts on the opposite categories).
@@ -268,7 +261,6 @@ composition of `OppositeShift.functor F` and `OppositeShift.functor G`.
 def OppositeShift.natIsoComp : OppositeShift.functor A (F ⋙ G) ≅
     OppositeShift.functor A F ⋙ OppositeShift.functor A G := Iso.refl _
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 instance [F.CommShift A] [G.CommShift A] :
     NatTrans.CommShift (OppositeShift.natIsoComp A F G).hom A where
@@ -280,8 +272,6 @@ instance [F.CommShift A] [G.CommShift A] :
 
 end NatTrans
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /--
 The adjunction `adj`, seen as an adjunction between `OppositeShift.functor G`
 and `OppositeShift.functor F`.

@@ -2,15 +2,12 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Constructions.EpiMono
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Images
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.Concrete
-public import Tengoku.Seed.CategoryTheory.Types.Basic
 
 /-!
 # Epi and mono in concrete categories
@@ -21,7 +18,6 @@ strong epi mono factorizations and is such that `forget C` preserves
 both epi and mono, then any morphism in `C` can be factored in a
 functorial manner as a composition of a surjective morphism followed
 by an injective morphism.
-
 -/
 
 @[expose] public section

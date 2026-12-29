@@ -2,17 +2,18 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.AB
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
-public import Tengoku.Seed.CategoryTheory.Sites.Coherent.ExtensiveColimits
 public import Tengoku.Seed.Condensed.Equivalence
 public import Tengoku.Seed.Condensed.Limits
-/-!
 
+import Tengoku.Seed.CategoryTheory.Sites.Coherent.ExtensiveColimits
+
+/-!
 # AB axioms in condensed modules
 
 This file proves that the category of condensed modules over a ring satisfies Grothendieck's axioms

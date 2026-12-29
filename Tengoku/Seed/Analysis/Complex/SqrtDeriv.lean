@@ -2,7 +2,7 @@
 Copyright (c) 2026 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -28,8 +28,8 @@ public section
 namespace Complex
 
 lemma hasStrictDerivAt_sqrt {z : ℂ} (hz : z ∈ slitPlane) :
-    HasStrictDerivAt sqrt (z ^ (-1 / 2 : ℂ) / 2) z := by
-  exact (Complex.hasStrictDerivAt_cpow_const (c := 2⁻¹) hz).congr_deriv (by
+    HasStrictDerivAt sqrt (z ^ (-1 / 2 : ℂ) / 2) z :=
+  (Complex.hasStrictDerivAt_cpow_const (c := 2⁻¹) hz).congr_deriv (by
     rw [show (2 : ℂ)⁻¹ - 1 = -1 / 2 by norm_num, mul_comm, ← div_eq_mul_inv])
 
 lemma hasDerivAt_sqrt {z : ℂ} (hz : z ∈ slitPlane) : HasDerivAt sqrt (z ^ (-1 / 2 : ℂ) / 2) z :=
@@ -62,7 +62,7 @@ lemma derivWithin_sqrt {z : ℂ} (hz : z ∈ slitPlane) :
 /-- `Complex.sqrt` is continuous at `z` provided `0 ≤ z.re` or `z.im ≠ 0`. This is weaker than
 requiring `z ∈ slitPlane`, as it additionally includes the imaginary axis and `0`. -/
 lemma continuousAt_sqrt {z : ℂ} (hz : 0 ≤ z.re ∨ z.im ≠ 0) : ContinuousAt sqrt z :=
-  continuousAt_cpow_const_of_re_pos hz (by norm_num)
+  continuousAt_cpow_const_of_re_pos hz (by simp)
 
 lemma continuousOn_sqrt : ContinuousOn sqrt slitPlane :=
   fun _ hz => (continuousAt_sqrt (hz.imp le_of_lt id)).continuousWithinAt

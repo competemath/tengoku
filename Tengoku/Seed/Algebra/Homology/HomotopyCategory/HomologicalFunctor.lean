@@ -2,14 +2,15 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Homology.HomologicalComplexAbelian
 public import Tengoku.Seed.Algebra.Homology.HomotopyCategory.DegreewiseSplit
-public import Tengoku.Seed.Algebra.Homology.HomologySequence
 public import Tengoku.Seed.CategoryTheory.Triangulated.HomologicalFunctor
+
+import Tengoku.Seed.Algebra.Homology.HomologicalComplexAbelian
+import Tengoku.Seed.Algebra.Homology.HomologySequence
 
 /-! # The homological functor
 
@@ -19,7 +20,6 @@ then `homologyFunctor C (ComplexShape.up ℤ) n` is a homological functor
 in the homotopy category can be characterized in terms of degreewise split
 short exact sequences of cochain complexes, this follows from the homology
 sequence associated to a short exact sequence of homological complexes.
-
 -/
 
 public section

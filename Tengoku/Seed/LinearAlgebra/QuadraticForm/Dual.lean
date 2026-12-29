@@ -2,12 +2,11 @@
 Copyright (c) 2023 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Dual.Lemmas
-public import Tengoku.Seed.LinearAlgebra.QuadraticForm.IsometryEquiv
 public import Tengoku.Seed.LinearAlgebra.QuadraticForm.Prod
 
 /-!
@@ -22,6 +21,10 @@ public import Tengoku.Seed.LinearAlgebra.QuadraticForm.Prod
 * `QuadraticForm.toDualProd : (Q.prod <| -Q) →qᵢ QuadraticForm.dualProd R M` a form-preserving map
   from `(Q.prod <| -Q)` to `QuadraticForm.dualProd R M`.
 
+## References
+
+* {cite "hyman1973"}[H. Bass, _Unitary algebraic K-theory_]
+* {cite "serre1965"}[J.-P. Serre, _Complex semisimple Lie algebras_]
 -/
 
 @[expose] public section
@@ -106,7 +109,7 @@ variable {R M N}
 @[simps!]
 def dualProdIsometry (f : M ≃ₗ[R] N) : (dualProd R M).IsometryEquiv (dualProd R N) where
   toLinearEquiv := f.dualMap.symm.prodCongr f
-  map_app' x := DFunLike.congr_arg x.fst <| f.symm_apply_apply _
+  map_app' x := congr(x.fst $(f.symm_apply_apply _))
 
 /-- `QuadraticForm.dualProd` commutes (isometrically) with `QuadraticForm.prod`. -/
 @[simps!]
@@ -129,7 +132,8 @@ set_option backward.defeqAttrib.useBackward true in
 /-- The isometry sending `(Q.prod <| -Q)` to `(QuadraticForm.dualProd R M)`.
 
 This is `σ` from Proposition 4.8, page 84 of
-[*Hermitian K-Theory and Geometric Applications*][hyman1973]; though we swap the order of the pairs.
+{cite "hyman1973"}[_Hermitian K-Theory and Geometric Applications_]; though we swap the order of the
+pairs.
 -/
 @[simps!]
 def toDualProd (Q : QuadraticForm R M) [Invertible (2 : R)] :
@@ -161,7 +165,7 @@ end QuadraticForm
 /-- Vectors which subtend obtuse angles with each other and all lie in the same half-space are
 linearly independent.
 
-This is [serre1965](Ch. V, §9, Lemma 4). -/
+This is {cite "serre1965"}[Serre 1987], Ch. V, §9, Lemma 4. -/
 lemma LinearMap.BilinForm.linearIndependent_of_pairwise_le_zero {ι R M : Type*}
     [CommRing R] [LinearOrder R] [IsStrictOrderedRing R] [AddCommGroup M] [Module R M]
     (B : LinearMap.BilinForm R M) (hB : B.toQuadraticMap.PosDef)

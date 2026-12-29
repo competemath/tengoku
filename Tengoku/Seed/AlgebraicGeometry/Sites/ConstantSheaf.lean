@@ -2,12 +2,11 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicGeometry.Sites.Fpqc
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Shapes.Terminal
 
 /-!
 # Sheaf of continuous maps associated to topological space
@@ -18,13 +17,13 @@ When `T` is discrete, this is the constant sheaf associated to `T` (TODO).
 
 ## Main declarations
 
-- `AlgebraicGeometry.continuousMapPresheaf`: The sheaf `U ↦ C(U, T)` for a topological space `T`.
-- `AlgebraicGeometry.continuousMapPresheafAb`: For a topological abelian group `A`, this is
+* `AlgebraicGeometry.continuousMapPresheaf`: The sheaf `U ↦ C(U, T)` for a topological space `T`.
+* `AlgebraicGeometry.continuousMapPresheafAb`: For a topological abelian group `A`, this is
   `continuousMapPresheaf A` viewed as a sheaf of abelian groups.
 
-## TODOs
+## TODO
 
-- Show that `continuousMapPresheaf` is a sheaf for the fpqc topology (@chrisflav).
+* Show that `continuousMapPresheaf` is a sheaf for the fpqc topology (@chrisflav).
 -/
 
 @[expose] public section
@@ -50,16 +49,13 @@ def continuousMapPresheaf (T : Type v) [TopologicalSpace T] : Scheme.{u}ᵒᵖ �
 functor to `TopCat` and the yoneda embedding. -/
 def continuousMapPresheafIsoUlift :
     continuousMapPresheaf T ≅
-      Scheme.forgetToTop.op ⋙ TopCat.uliftFunctor.op ⋙ yoneda.obj (.of <| ULift T) :=
+      Scheme.forgetToTop.op ⋙ TopCat.uliftFunctor.op ⋙ yoneda.obj ↧(ULift T) :=
   NatIso.ofComponents fun U ↦ equivEquivIso <|
-    (ContinuousMap.uliftEquiv U.1 T).symm.trans
+    (ContinuousMap.uliftEquiv U.unop T).symm.trans
     (TopCat.Hom.equivContinuousMap
-      (TopCat.uliftFunctor.obj <| Scheme.forgetToTop.obj U.1)
-      (TopCat.uliftFunctor.obj (TopCat.of T))).symm
+      (TopCat.uliftFunctor.obj <| Scheme.forgetToTop.obj U.unop)
+      (TopCat.uliftFunctor.obj ↧T)).symm
 
-/--
-@isnad1 id=issheaf.0h1v.s3.30b927d7a20a from=seed src=0 shape=a504e262 vocab=bcccbbf6
--/
 lemma isSheaf_zariskiTopology_continuousMapPresheaf :
     Presheaf.IsSheaf Scheme.zariskiTopology (continuousMapPresheaf T) := by
   rw [Presheaf.isSheaf_of_iso_iff (continuousMapPresheafIsoUlift T)]
@@ -69,9 +65,6 @@ lemma isSheaf_zariskiTopology_continuousMapPresheaf :
   exact GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable _
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=issheaf.0h1v.s3.98be87884b0a from=seed src=0 shape=a504e262 vocab=f62c9654
--/
 lemma isSheaf_fpqcTopology_continuousMapPresheaf :
     Presheaf.IsSheaf Scheme.fpqcTopology (continuousMapPresheaf T) := by
   rw [isSheaf_iff_isSheaf_of_type, Scheme.fpqcTopology_eq_propQCTopology,
@@ -85,8 +78,8 @@ lemma isSheaf_fpqcTopology_continuousMapPresheaf :
     refine ⟨?_, ?_, ?_⟩
     · refine Topology.IsQuotientMap.lift this x fun a b hfab ↦ ?_
       obtain ⟨c, rfl, rfl⟩ := Scheme.Pullback.exists_preimage_pullback a b hfab
-      exact congr($(h (pullback.fst (Spec.map f) (Spec.map f))
-        (pullback.snd _ _) pullback.condition).1 c)
+      congrm $(h (pullback.fst (Spec.map f) (Spec.map f))
+       (pullback.snd _ _) pullback.condition).toFun c
     · apply Topology.IsQuotientMap.lift_comp
     · intro y hy
       rwa [← ContinuousMap.cancel_right (Spec.map f).surjective, Topology.IsQuotientMap.lift_comp]
@@ -108,7 +101,7 @@ group. -/
 def continuousMapPresheafAb (A : Type v) [TopologicalSpace A] [AddCommGroup A]
     [IsTopologicalAddGroup A] :
     Scheme.{u}ᵒᵖ ⥤ Ab.{max v u} where
-  obj U := AddCommGrpCat.of C(U.unop, A)
+  obj U := ↧C(U.unop, A)
   map {U V} f := AddCommGrpCat.ofHom (ContinuousMap.compAddMonoidHom' f.unop.base.hom)
 
 variable (A : Type v) [TopologicalSpace A] [AddCommGroup A] [IsTopologicalAddGroup A]
@@ -119,9 +112,6 @@ def continuousMapPresheafAbForgetIso :
     continuousMapPresheafAb A ⋙ CategoryTheory.forget Ab ≅ continuousMapPresheaf A :=
   Iso.refl _
 
-/--
-@isnad1 id=issheaf.0h1v.s4.73f6823386fd from=seed src=0 shape=2639e940 vocab=f277fc01
--/
 lemma isSheaf_fpqcTopology_continuousMapPresheafAb :
     Presheaf.IsSheaf Scheme.fpqcTopology (continuousMapPresheafAb A) := by
   apply Presheaf.isSheaf_of_isSheaf_comp _ _ (forget Ab)

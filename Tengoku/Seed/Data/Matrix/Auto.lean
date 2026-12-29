@@ -2,22 +2,21 @@
 Copyright (c) 2022 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finset.Attr
-public import Tengoku.Seed.Tactic.Bound.Init
-public import Tengoku.Seed.Tactic.Common
-public import Tengoku.Seed.Tactic.Finiteness.Attr
-public import Tengoku.Seed.Tactic.SetLike
-public import Tengoku.Seed.Util.CompileInductive
+import Tengoku.Seed.Tactic.Bound.Init
+import Tengoku.Seed.Tactic.Common
+import Tengoku.Seed.Tactic.Finiteness.Attr
+import Tengoku.Seed.Tactic.SetLike
+import Tengoku.Seed.Util.CompileInductive
 
 /-! # Automatically generated lemmas for working with concrete matrices
 
 In Mathlib3, this file contained "magic" lemmas which autogenerate to the correct size of matrix.
 For instance, `Matrix.of_mul_of_fin` could be used as:
-```lean
+```code lean
 example {α} [AddCommMonoid α] [Mul α] (a₁₁ a₁₂ a₂₁ a₂₂ b₁₁ b₁₂ b₂₁ b₂₂ : α) :
   !![a₁₁, a₁₂;
      a₂₁, a₂₂] * !![b₁₁, b₁₂;

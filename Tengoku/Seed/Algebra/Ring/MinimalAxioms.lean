@@ -2,13 +2,13 @@
 Copyright (c) 2023 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Ring.Defs
 public import Tengoku.Seed.Algebra.Group.Basic
 public import Tengoku.Seed.Algebra.Group.MinimalAxioms
+public import Tengoku.Seed.Algebra.Ring.Defs
 
 /-!
 # Minimal Axioms for a Ring
@@ -21,7 +21,6 @@ a minimum number of equalities.
 * `Ring.ofMinimalAxioms`: Define a `Ring` structure on a Type by proving a minimized set of axioms
 * `CommRing.ofMinimalAxioms`: Define a `CommRing` structure on a Type by proving a minimized set of
   axioms
-
 -/
 
 public section
@@ -30,7 +29,7 @@ universe u
 
 /-- Define a `Ring` structure on a Type by proving a minimized set of axioms.
 Note that this uses the default definitions for `npow`, `nsmul`, `zsmul` and `sub`
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev Ring.ofMinimalAxioms {R : Type u}
     [Add R] [Mul R] [Neg R] [Zero R] [One R]
     (add_assoc : ∀ a b c : R, a + b + c = a + (b + c))
@@ -74,7 +73,7 @@ abbrev Ring.ofMinimalAxioms {R : Type u}
 
 /-- Define a `CommRing` structure on a Type by proving a minimized set of axioms.
 Note that this uses the default definitions for `npow`, `nsmul`, `zsmul` and `sub`
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev CommRing.ofMinimalAxioms {R : Type u}
     [Add R] [Mul R] [Neg R] [Zero R] [One R]
     (add_assoc : ∀ a b c : R, a + b + c = a + (b + c))

@@ -2,12 +2,13 @@
 Copyright (c) 2026 Wrenna Robson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Wrenna Robson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
-public import Tengoku.Seed.Data.LawfulXor.Basic
+
 public import Tengoku.Seed.Algebra.Group.End
+public import Tengoku.Seed.Data.LawfulXor.Basic
 
 /-!
 # LawfulXor equivalences
@@ -40,6 +41,6 @@ theorem xor_involutive (a : α) : Function.Involutive (Equiv.xor a) := xor_right
 theorem isFixedPt_xor : Function.IsFixedPt (Equiv.xor a) b ↔ a = 0 := isFixedPt_xor_left_iff
 
 @[simp] theorem xor_trans_xor : (Equiv.xor b).trans (Equiv.xor a) = Equiv.xor (a ^^^ b) :=
-  Equiv.ext <| (.symm <| xor_assoc a b ·)
+  Equiv.ext (.symm <| xor_assoc a b ·)
 
 end Equiv

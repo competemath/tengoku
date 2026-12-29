@@ -2,13 +2,11 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.ShortExact
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Retract
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.LiftingProperty
 public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.LiftingProperties
 
 /-!
@@ -20,7 +18,6 @@ abelian category. We show that this property of morphisms is multiplicative.
 This shall be used in the file `Mathlib/Algebra/Homology/Factorizations/Basic.lean` in
 order to define morphisms of cochain complexes which satisfy this property
 degreewise.
-
 -/
 
 @[expose] public section
@@ -40,9 +37,7 @@ def epiWithInjectiveKernel : MorphismProperty C :=
 
 /-- A morphism `g : X ⟶ Y` is epi with an injective kernel iff there exists a morphism
 `f : I ⟶ X` with `I` injective such that `f ≫ g = 0` and
-the short complex `I ⟶ X ⟶ Y` has a splitting.
-@isnad1 id=iff.0h4v.s7.9a36f0321703 from=seed src=0 shape=534096dc vocab=836a2a30
--/
+the short complex `I ⟶ X ⟶ Y` has a splitting. -/
 lemma epiWithInjectiveKernel_iff {X Y : C} (g : X ⟶ Y) :
     epiWithInjectiveKernel g ↔ ∃ (I : C) (_ : Injective I) (f : I ⟶ X) (w : f ≫ g = 0),
       Nonempty (ShortComplex.mk f g w).Splitting := by
@@ -59,18 +54,12 @@ lemma epiWithInjectiveKernel_iff {X Y : C} (g : X ⟶ Y) :
       IsLimit.conePointUniqueUpToIso σ.shortExact.fIsKernel (limit.isLimit _)
     exact ⟨inferInstance, Injective.of_iso e inferInstance⟩
 
-/--
-@isnad1 id=epiwithi.0h4v.s5.3175b987a53a from=seed src=0 shape=869b36ab vocab=072df656
--/
 lemma epiWithInjectiveKernel_of_iso {X Y : C} (f : X ⟶ Y) [IsIso f] :
     epiWithInjectiveKernel f := by
   rw [epiWithInjectiveKernel_iff]
   exact ⟨0, inferInstance, 0, by simp,
     ⟨ShortComplex.Splitting.ofIsZeroOfIsIso _ (isZero_zero C) (by assumption)⟩⟩
 
-/--
-@isnad1 id=iff.1h4v.s5.a284578a29ef from=seed src=0 shape=3fba1d99 vocab=ea790621
--/
 lemma epiWithInjectiveKernel_iff_of_isZero {X Y : C} (f : X ⟶ Y) (hY : IsZero Y) :
     epiWithInjectiveKernel f ↔ Injective X := by
   simp only [epiWithInjectiveKernel, hY.epi f, true_and]
@@ -108,7 +97,6 @@ instance : (epiWithInjectiveKernel : MorphismProperty C).IsMultiplicative where
               BinaryBicone.inl_snd_assoc, BinaryBicone.inr_snd_assoc, zero_add]
             abel }
 
-set_option backward.defeqAttrib.useBackward true in
 instance : (epiWithInjectiveKernel (C := C)).IsStableUnderRetracts where
   of_retract := by
     rintro X' Y' X Y f' f r ⟨_, hf⟩
@@ -120,9 +108,6 @@ instance : (epiWithInjectiveKernel (C := C)).IsStableUnderRetracts where
         retract := by ext; simp }
     exact ⟨inferInstance, r'.injective⟩
 
-/--
-@isnad1 id=haslifti.0h8v.s5.371ef0b8c4ff from=seed src=0 shape=c6152922 vocab=192b41f2
--/
 lemma epiWithInjectiveKernel.hasLiftingProperty
     {X Y : C} {p : X ⟶ Y} (hp : epiWithInjectiveKernel p)
     {A B : C} (i : A ⟶ B) [Mono i] :

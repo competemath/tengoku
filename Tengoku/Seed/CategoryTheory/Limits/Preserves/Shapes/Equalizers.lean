@@ -2,13 +2,12 @@
 Copyright (c) 2020 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.SplitCoequalizer
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.SplitEqualizer
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Basic
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.SplitEqualizer
 
 /-!
 # Preserving (co)equalizers
@@ -21,7 +20,6 @@ the limit of the parallel pair `f,g`, as well as the dual result.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -39,7 +37,6 @@ section Equalizers
 
 variable {X Y Z : C} {f g : X ⟶ Y} {h : Z ⟶ X} (w : h ≫ f = h ≫ g)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The map of a fork is a limit iff the fork consisting of the mapped morphisms is a limit. This
 essentially lets us commute `Fork.ofι` with `Functor.mapCone`.
 -/

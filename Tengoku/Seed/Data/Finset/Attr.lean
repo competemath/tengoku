@@ -2,20 +2,13 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
-public import Tengoku.Seed.Tactic.Aesop.Frontend
-public import Tengoku.Seed.Tactic.Aesop.Frontend.Basic
+public meta import Tengoku.Seed.Tactic.Aesop.Frontend
 
-/-!
-# Aesop rule set for finsets
+meta import Tengoku.Seed.Tactic.Aesop.Frontend.Basic
+import Tengoku.Seed.Init
 
-This file defines `finsetNonempty`, an aesop rule set to prove that a given finset is nonempty.
--/
-
--- `finsetNonempty` rules try to prove that a given finset is nonempty,
--- for use in positivity extensions.
-declare_aesop_rule_sets [finsetNonempty] (default := true)
+deprecated_module "use `simp [*]` instead of `finsetNonempty`" (since := "2026-11-05")

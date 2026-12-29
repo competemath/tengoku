@@ -2,13 +2,15 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.Homology.HomologicalComplexAbelian
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.Basic
 public import Tengoku.Seed.CategoryTheory.Generator.HomologicalComplex
-public import Tengoku.Seed.Algebra.Homology.HomologicalComplexAbelian
+
+import Tengoku.Seed.CategoryTheory.Limits.Preserves.FunctorCategory
 
 /-!
 # Homological complexes in a Grothendieck abelian category
@@ -17,7 +19,6 @@ Let `c : ComplexShape ι` be a complex shape with no loop, and
 such that `Small.{w} ι`. Then, if `C` is a Grothendieck abelian
 category (with `IsGrothendieckAbelian.{w} C`), the category
 `HomologicalComplex C c` is Grothendieck abelian.
-
 -/
 
 public section
@@ -41,7 +42,7 @@ instance locallySmall [LocallySmall.{w} C] [Small.{w} ι] :
     have hemb : Function.Injective emb := fun f g h ↦ by
       ext i
       obtain ⟨i, rfl⟩ := (equivShrink.{w} _).symm.surjective i
-      simpa [emb] using congr_fun h i
+      simpa [emb] using congr($h i)
     apply small_of_injective hemb
 
 instance [HasFilteredColimitsOfSize.{w, w'} C] :
@@ -54,7 +55,7 @@ instance hasExactColimitsOfShape (J : Type w) [Category.{w'} J] [HasFiniteLimits
   preservesFiniteLimits :=
     ⟨fun K _ _ ↦ ⟨fun {F} ↦ ⟨fun hc ↦ ⟨isLimitOfEval _ _ (fun i ↦ by
       let e := preservesColimitNatIso (J := J) (eval C c i)
-      exact (IsLimit.postcomposeHomEquiv (Functor.isoWhiskerLeft F e) _).1
+      exact (IsLimit.postcomposeHomEquiv (Functor.isoWhiskerLeft F e) _).toFun
         (IsLimit.ofIsoLimit
           (isLimitOfPreserves ((Functor.whiskeringRight J _ _).obj (eval C c i) ⋙ colim) hc)
           (Cone.ext (e.symm.app _) (fun k ↦ (NatIso.naturality_2 e.symm _).symm))))⟩⟩⟩⟩

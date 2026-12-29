@@ -2,7 +2,7 @@
 Copyright (c) 2022 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,7 +23,6 @@ In the case in which `N` is an additive group, `Finsupp.neLocus f g` coincides w
 -/
 
 @[expose] public section
-
 
 variable {α M N P : Type*}
 
@@ -60,8 +59,8 @@ theorem neLocus_eq_empty {f g : α →₀ N} : f.neLocus g = ∅ ↔ f = g :=
     fun h => h ▸ by simp only [neLocus, Ne, not_true, Finset.filter_false]⟩
 
 @[simp]
-theorem nonempty_neLocus_iff {f g : α →₀ N} : (f.neLocus g).Nonempty ↔ f ≠ g :=
-  Finset.nonempty_iff_ne_empty.trans neLocus_eq_empty.not
+theorem nonempty_neLocus_iff {f g : α →₀ N} : (f.neLocus g).Nonempty ↔ f ≠ g := by
+  simp [← Finset.ne_empty_iff_nonempty]
 
 theorem neLocus_comm : f.neLocus g = g.neLocus f := by
   simp_rw [neLocus, Finset.union_comm, ne_comm]
@@ -69,7 +68,7 @@ theorem neLocus_comm : f.neLocus g = g.neLocus f := by
 @[simp]
 theorem neLocus_zero_right : f.neLocus 0 = f.support := by
   ext
-  rw [mem_neLocus, mem_support_iff, coe_zero, Pi.zero_apply]
+  rw [mem_neLocus, mem_support_iff, zero_apply]
 
 @[simp]
 theorem neLocus_zero_left : (0 : α →₀ N).neLocus f = f.support :=

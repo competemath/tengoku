@@ -2,7 +2,7 @@
 Copyright (c) 2026 Jun Kwon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Peter Nelson, Jun Kwon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,11 +15,11 @@ This file defines the deletion of edges and vertices from a graph.
 
 ## Main definitions
 
-- `restrict`: the subgraph of `G` restricted to the edges in `F` without
+* `restrict`: the subgraph of `G` restricted to the edges in `F` without
   removing vertices
-- `deleteEdges`: the subgraph of `G` with the edges in `F` deleted
-- `induce`: the subgraph of `G` induced by the set `X` of vertices
-- `deleteVerts` : the graph obtained from `G` by deleting the set `X` of vertices
+* `deleteEdges`: the subgraph of `G` with the edges in `F` deleted
+* `induce`: the subgraph of `G` induced by the set `X` of vertices
+* `deleteVerts` : the graph obtained from `G` by deleting the set `X` of vertices
 
 ## Tags
 

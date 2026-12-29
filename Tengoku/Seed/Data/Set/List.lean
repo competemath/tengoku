@@ -2,12 +2,12 @@
 Copyright (c) 2023 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Image
 public import Tengoku.Seed.Data.List.Defs
+public import Tengoku.Seed.Data.Set.Image
 
 /-!
 # Lemmas about `List`s and `Set.range`
@@ -16,7 +16,6 @@ In this file we prove lemmas about range of some operations on lists.
 -/
 
 public section
-
 
 open List
 
@@ -40,7 +39,7 @@ theorem range_list_map_coe (s : Set α) : range (map ((↑) : s → α)) = { l |
 @[simp]
 theorem range_list_get : range l.get = { x | x ∈ l } := by
   ext x
-  rw [mem_ofPred_eq, mem_iff_get, mem_range]
+  rw [mem_range, mem_ofPred_eq, mem_iff_get]
 
 theorem range_list_getElem? :
     range (l[·]? : ℕ → Option α) = insert none (some '' { x | x ∈ l }) := by

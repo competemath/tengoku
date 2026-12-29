@@ -2,7 +2,7 @@
 Copyright (c) 2022 Eric Rodriguez. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Rodriguez
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -31,7 +31,7 @@ instance [Finite α] : Finite (ConjClasses α) :=
   Quotient.finite _
 
 instance [DecidableEq α] [Fintype α] : DecidableRel (IsConj : α → α → Prop) := fun a b =>
-  inferInstanceAs (Decidable (∃ c : αˣ, c.1 * a = b * c.1))
+  inferInstanceAs (Decidable (∃ c : αˣ, c.val * a = b * c.val))
 
 instance conjugatesOf.fintype [Fintype α] [DecidableRel (IsConj : α → α → Prop)] {a : α} :
     Fintype (conjugatesOf a) :=

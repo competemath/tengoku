@@ -2,21 +2,20 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Piecewise
-public import Tengoku.Seed.Algebra.Order.BigOperators.Group.Finset
-public import Tengoku.Seed.Algebra.Order.Pi
-public import Tengoku.Seed.Algebra.Order.Ring.Nat
 public import Tengoku.Seed.Data.Finset.Sups
-public import Tengoku.Seed.Order.Birkhoff
-public import Tengoku.Seed.Order.Booleanisation
-public import Tengoku.Seed.Order.Sublattice
-public import Tengoku.Seed.Tactic.Positivity.Basic
 public import Tengoku.Seed.Tactic.Ring
-public import Tengoku.Seed.Tactic.GCongr
+
+import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Piecewise
+import Tengoku.Seed.Algebra.Order.BigOperators.Group.Finset
+import Tengoku.Seed.Algebra.Order.Pi
+import Tengoku.Seed.Order.Birkhoff
+import Tengoku.Seed.Order.Booleanisation
+import Tengoku.Seed.Order.Sublattice
+import Tengoku.Seed.Tactic.Positivity.Basic
 
 /-!
 # The four functions theorem and corollaries
@@ -33,10 +32,12 @@ Then it proves this new statement by induction on the size of `α`.
 ## Main declarations
 
 The two versions of the four functions theorem are
+
 * `Finset.four_functions_theorem` for finite powerset algebras.
 * `four_functions_theorem` for any finite distributive lattices.
 
 We deduce a number of corollaries:
+
 * `Finset.le_card_infs_mul_card_sups`: Daykin inequality. `|s| |t| ≤ |s ⊼ t| |s ⊻ t|`
 * `holley`: Holley inequality.
 * `fkg`: Fortuin-Kasteleyn-Ginibre inequality.
@@ -45,7 +46,7 @@ We deduce a number of corollaries:
 ## TODO
 
 Prove that lattices in which `Finset.le_card_infs_mul_card_sups` holds are distributive. See
-Daykin, *A lattice is distributive iff |A| |B| <= |A ∨ B| |A ∧ B|*
+Daykin, _A lattice is distributive iff |A| |B| <= |A ∨ B| |A ∧ B|_
 
 Prove the Fishburn-Shepp inequality.
 
@@ -54,7 +55,7 @@ earlier file and give it a proper API.
 
 ## References
 
-[*Applications of the FKG Inequality and Its Relatives*, Graham][Graham1983]
+{cite "Graham1983"}[_Applications of the FKG Inequality and Its Relatives_, Graham]
 -/
 
 public section
@@ -282,7 +283,8 @@ protected lemma Finset.four_functions_theorem (u : Finset α)
       (collapse_nonneg h₄) (collapse_modular hu h₁ h₂ h₃ h₄ h 𝒜 ℬ) Subset.rfl Subset.rfl
     have : 𝒜 ⊼ ℬ ⊆ powerset (insert a u) := by simpa using infs_subset h𝒜 hℬ
     have : 𝒜 ⊻ ℬ ⊆ powerset (insert a u) := by simpa using sups_subset h𝒜 hℬ
-    simpa only [powerset_sups_powerset_self, powerset_infs_powerset_self, sum_collapse,
+    simpa only [powerset_sups_powerset_self, infs_eq_inter, coe_powerset,
+      isLowerSet_preimage_coe_powerset, inter_self, sum_collapse,
       not_false_eq_true, *] using ih
 
 variable (f₁ f₂ f₃ f₄) [Finite α]
@@ -305,8 +307,8 @@ lemma four_functions_theorem [DecidableEq α] (h₁ : 0 ≤ f₁) (h₂ : 0 ≤ 
     (h : ∀ a b, f₁ a * f₂ b ≤ f₃ (a ⊓ b) * f₄ (a ⊔ b)) (s t : Finset α) :
     (∑ a ∈ s, f₁ a) * ∑ a ∈ t, f₂ a ≤ (∑ a ∈ s ⊼ t, f₃ a) * ∑ a ∈ s ⊻ t, f₄ a := by
   classical
-  set L : Sublattice α := ⟨latticeClosure (s ∪ t), isSublattice_latticeClosure.1,
-    isSublattice_latticeClosure.2⟩
+  set L : Sublattice α := ⟨latticeClosure (s ∪ t), isSublattice_latticeClosure.supClosed,
+    isSublattice_latticeClosure.infClosed⟩
   have : Finite L := (s.finite_toSet.union t.finite_toSet).latticeClosure.to_subtype
   set s' : Finset L := s.preimage (↑) Subtype.coe_injective.injOn
   set t' : Finset L := t.preimage (↑) Subtype.coe_injective.injOn
@@ -327,7 +329,7 @@ lemma four_functions_theorem [DecidableEq α] (h₁ : 0 ≤ f₁) (h₂ : 0 ≤ 
   rintro s t
   obtain ⟨a, rfl⟩ | hs := em (∃ a, g a = s)
   · obtain ⟨b, rfl⟩ | ht := em (∃ b, g b = t)
-    · simp_rw [← sup_eq_union, ← inf_eq_inter, ← map_sup, ← map_inf, hg.extend_apply]
+    · simp_rw [← map_sup, ← map_inf, hg.extend_apply]
       exact h _ _
     · simpa [extend_apply' _ _ _ ht] using! mul_nonneg
         (extend_nonneg (fun a : L ↦ h₃ a) le_rfl _) (extend_nonneg (fun a : L ↦ h₄ a) le_rfl _)

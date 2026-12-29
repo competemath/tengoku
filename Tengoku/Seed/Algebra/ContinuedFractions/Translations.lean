@@ -2,12 +2,11 @@
 Copyright (c) 2019 Kevin Kappelmann. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Kappelmann
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.ContinuedFractions.Basic
-public import Tengoku.Seed.Algebra.GroupWithZero.Basic
 public import Tengoku.Seed.Data.Seq.Basic
 
 /-!
@@ -21,7 +20,6 @@ Some simple translation lemmas between the different definitions of functions de
 
 public section
 
-
 namespace GenContFract
 
 section General
@@ -32,7 +30,6 @@ section General
 Here we give some basic translations that hold by definition between the various methods that allow
 us to access the numerators and denominators of a continued fraction.
 -/
-
 
 variable {α : Type*} {g : GenContFract α} {n : ℕ}
 
@@ -77,7 +74,6 @@ section WithDivisionRing
 Here we give some basic translations that hold by definition for the computational methods of a
 continued fraction.
 -/
-
 
 variable {K : Type*} {g : GenContFract K} {n : ℕ} [DivisionRing K]
 

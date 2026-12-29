@@ -2,12 +2,13 @@
 Copyright (c) 2026 Sihan Su. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sihan Su, Yongle Hu, Yi Song
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.FinitePresentation
-public import Tengoku.Seed.RingTheory.Localization.Finiteness
+
+import Tengoku.Seed.RingTheory.Localization.Finiteness
 
 /-!
 # `Module.FinitePresentation` is a local property
@@ -15,6 +16,7 @@ public import Tengoku.Seed.RingTheory.Localization.Finiteness
 In this file, we prove that `Module.FinitePresentation` is a local property.
 
 ## Main results
+
 * `Module.FinitePresentation.of_localizationSpan` : If there exists a set `{ r }` of `R` that
   generates the unit ideal and such that `Mᵣ` is a finitely presented `Rᵣ`-module for each `r`,
   then `M` is a finitely presented `R`-module.
@@ -38,15 +40,16 @@ theorem Module.FinitePresentation.of_localizationSpan' (hs : Ideal.span s = ⊤)
   rw [← Module.FinitePresentation.fg_ker_iff f fsurj]
   refine f.ker.of_localizationSpan' s hs (Rₚ := Rₚ)
     (fun g ↦ TensorProduct.mk R (Rₚ g) (Fin n → R) 1) (fun g ↦ ?_)
-  rw [LinearMap.localized'_ker_eq_ker_localizedMap (Rₚ g) (Submonoid.powers g.1) _ (ϕ g) f]
+  rw [LinearMap.localized'_ker_eq_ker_localizedMap (Rₚ g) (Submonoid.powers g.val) _ (ϕ g) f]
   apply Module.FinitePresentation.fg_ker
   rw [← LinearMap.range_eq_top] at fsurj ⊢
-  simp [← LinearMap.localized'_range_eq_range_localizedMap (Rₚ g) (Submonoid.powers g.1), fsurj]
+  simp [← LinearMap.localized'_range_eq_range_localizedMap (Rₚ g) (Submonoid.powers g.val), fsurj]
 
 /-- If there exists a set `{ r }` of `R` that generates the unit ideal and such that
   `Mᵣ` is a finitely presented `Rᵣ`-module for each `r`, then `M` is a finitely presented
   `R`-module. -/
 theorem Module.FinitePresentation.of_localizationSpan (hs : Ideal.span s = ⊤)
-    (h : ∀ g : s, Module.FinitePresentation (Localization.Away g.1) (LocalizedModule.Away g.1 M)) :
+    (h : ∀ g : s,
+      Module.FinitePresentation (Localization.Away g.val) (LocalizedModule.Away g.val M)) :
     Module.FinitePresentation R M :=
-  of_localizationSpan' s hs (fun g ↦ LocalizedModule.mkLinearMap (Submonoid.powers g.1) M) h
+  of_localizationSpan' s hs (fun g ↦ LocalizedModule.mkLinearMap (Submonoid.powers g.val) M) h

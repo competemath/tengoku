@@ -3,18 +3,18 @@ Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Abhimanyu Pallavi Sudhir, Jean Lo, Calle Sönne, Sébastien Gouëzel,
   Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.SpecialFunctions.Pow.Continuity
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.Extend
-public import Tengoku.Seed.Analysis.Calculus.Deriv.Prod
-public import Tengoku.Seed.Analysis.SpecialFunctions.Log.Deriv
 public import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Tengoku.Seed.RingTheory.Polynomial.Pochhammer
 
+import Tengoku.Seed.Analysis.Calculus.Deriv.Prod
+import Tengoku.Seed.Analysis.Calculus.FDeriv.Extend
 import Tengoku.Seed.Analysis.SpecialFunctions.Complex.LogDeriv
+import Tengoku.Seed.Analysis.SpecialFunctions.Log.Deriv
 import Tengoku.Seed.Topology.GDelta.MetrizableSpace
 
 /-!
@@ -24,9 +24,6 @@ We also prove differentiability and provide derivatives for the power functions 
 -/
 
 public section
-
-
-noncomputable section
 
 open scoped Real Topology NNReal ENNReal
 open Filter
@@ -245,7 +242,12 @@ theorem Complex.deriv_const_cpow (hf : DifferentiableAt ℂ f x) (c : ℂ) :
   rw [← derivWithin_univ, derivWithin_const_cpow, derivWithin_univ]
   rwa [differentiableWithinAt_univ]
 
-/-- Although `fun x => x ^ r` for fixed `r` is *not* complex-differentiable along the negative real
+@[simp]
+theorem Complex.deriv_const_cpow_id (c : ℂ) (x : ℂ) :
+    deriv (fun z ↦ c ^ z) x = log c * c ^ x := by
+  simpa using Complex.deriv_const_cpow (differentiableAt_id (x := x)) c
+
+/-- Although `fun x => x ^ r` for fixed `r` is _not_ complex-differentiable along the negative real
 line, it is still real-differentiable, and the derivative is what one would formally expect.
 See `hasDerivAt_ofReal_cpow_const` for an alternate formulation. -/
 theorem hasDerivAt_ofReal_cpow_const' {x : ℝ} (hx : x ≠ 0) {r : ℂ} (hr : r ≠ -1) :
@@ -254,9 +256,9 @@ theorem hasDerivAt_ofReal_cpow_const' {x : ℝ} (hx : x ≠ 0) {r : ℂ} (hr : r
   rcases lt_or_gt_of_ne hx.symm with (hx | hx)
   · -- easy case : `0 < x`
     apply HasDerivAt.comp_ofReal (e := fun y => (y : ℂ) ^ (r + 1) / (r + 1))
-    convert! HasDerivAt.div_const (𝕜 := ℂ) ?_ (r + 1) using 1
+    convert HasDerivAt.div_const (𝕜 := ℂ) ?_ (r + 1) using 1
     · exact (mul_div_cancel_right₀ _ hr).symm
-    · convert! HasDerivAt.cpow_const ?_ ?_ using 1
+    · convert HasDerivAt.cpow_const ?_ ?_ using 1
       · rw [add_sub_cancel_right, mul_comm]; exact (mul_one _).symm
       · exact hasDerivAt_id (x : ℂ)
       · simp [hx]
@@ -269,20 +271,20 @@ theorem hasDerivAt_ofReal_cpow_const' {x : ℝ} (hx : x ≠ 0) {r : ℂ} (hr : r
     rw [ofReal_cpow_of_nonpos (le_of_lt hx)]
     suffices HasDerivAt (fun y : ℝ => (-↑y) ^ (r + 1) * exp (↑π * I * (r + 1)))
         ((r + 1) * (-↑x) ^ r * exp (↑π * I * r)) x by
-      convert! this.div_const (r + 1) using 1
+      convert this.div_const (r + 1) using 1
       conv_rhs => rw [mul_assoc, mul_comm, mul_div_cancel_right₀ _ hr]
     rw [mul_add ((π : ℂ) * _), mul_one, exp_add, exp_pi_mul_I, mul_comm (_ : ℂ) (-1 : ℂ),
       neg_one_mul]
     simp_rw [mul_neg, ← neg_mul, ← ofReal_neg]
     suffices HasDerivAt (fun y : ℝ => (↑(-y) : ℂ) ^ (r + 1)) (-(r + 1) * ↑(-x) ^ r) x by
-      convert! this.neg.mul_const _ using 1; ring
+      convert this.neg.mul_const _ using 1; ring
     suffices HasDerivAt (fun y : ℝ => (y : ℂ) ^ (r + 1)) ((r + 1) * ↑(-x) ^ r) (-x) by
       convert! @HasDerivAt.scomp ℝ _ ℂ _ _ x ℝ _ _ _ _ _ _ _ _ this (hasDerivAt_neg x) using 1
       rw [real_smul, ofReal_neg 1, ofReal_one]; ring
     suffices HasDerivAt (fun y : ℂ => y ^ (r + 1)) ((r + 1) * ↑(-x) ^ r) ↑(-x) by
       exact this.comp_ofReal
     conv in ↑_ ^ _ => rw [(by ring : r = r + 1 - 1)]
-    convert! HasDerivAt.cpow_const ?_ ?_ using 1
+    convert HasDerivAt.cpow_const ?_ ?_ using 1
     · rw [add_sub_cancel_right, add_sub_cancel_right]; exact (mul_one _).symm
     · exact hasDerivAt_id ((-x : ℝ) : ℂ)
     · simp [hx]
@@ -294,20 +296,26 @@ theorem hasDerivAt_ofReal_cpow_const {x : ℝ} (hx : x ≠ 0) {r : ℂ} (hr : r 
     (by rwa [ne_eq, sub_eq_neg_self])
   simpa [sub_add_cancel, mul_div_cancel₀ _ hr] using this
 
+variable (c) in
 /-- A version of `DifferentiableAt.cpow_const` for a real function. -/
 theorem DifferentiableAt.ofReal_cpow_const {f : ℝ → ℝ} {x : ℝ} (hf : DifferentiableAt ℝ f x)
-    (h0 : f x ≠ 0) (h1 : c ≠ 0) :
-    DifferentiableAt ℝ (fun (y : ℝ) => (f y : ℂ) ^ c) x :=
-  (hasDerivAt_ofReal_cpow_const h0 h1).differentiableAt.comp x hf
+    (h0 : f x ≠ 0) :
+    DifferentiableAt ℝ (fun (y : ℝ) => (f y : ℂ) ^ c) x := by
+  rcases eq_or_ne c 0 with rfl | h1
+  · simp
+  exact (hasDerivAt_ofReal_cpow_const h0 h1).differentiableAt.comp x hf
 
 theorem Complex.deriv_cpow_const (hx : x ∈ Complex.slitPlane) :
     deriv (fun (x : ℂ) ↦ x ^ c) x = c * x ^ (c - 1) :=
   (hasStrictDerivAt_cpow_const hx).hasDerivAt.deriv
 
+variable (c) in
 /-- A version of `Complex.deriv_cpow_const` for a real variable. -/
-theorem Complex.deriv_ofReal_cpow_const {x : ℝ} (hx : x ≠ 0) (hc : c ≠ 0) :
-    deriv (fun x : ℝ ↦ (x : ℂ) ^ c) x = c * x ^ (c - 1) :=
-  (hasDerivAt_ofReal_cpow_const hx hc).deriv
+theorem Complex.deriv_ofReal_cpow_const {x : ℝ} (hx : x ≠ 0) :
+    deriv (fun x : ℝ ↦ (x : ℂ) ^ c) x = c * x ^ (c - 1) := by
+  rcases eq_or_ne c 0 with rfl | hc
+  · simp
+  exact (hasDerivAt_ofReal_cpow_const hx hc).deriv
 
 theorem deriv_cpow_const (hf : DifferentiableAt ℂ f x) (hx : f x ∈ Complex.slitPlane) :
     deriv (fun (x : ℂ) ↦ f x ^ c) x = c * f x ^ (c - 1) * deriv f x :=
@@ -317,7 +325,7 @@ theorem isTheta_deriv_ofReal_cpow_const_atTop {c : ℂ} (hc : c ≠ 0) :
     deriv (fun (x : ℝ) => (x : ℂ) ^ c) =Θ[atTop] fun x => x ^ (c.re - 1) := by
   calc
     _ =ᶠ[atTop] fun x : ℝ ↦ c * x ^ (c - 1) := by
-      filter_upwards [eventually_ne_atTop 0] with x hx using by rw [deriv_ofReal_cpow_const hx hc]
+      filter_upwards [eventually_ne_atTop 0] with x hx using by rw [deriv_ofReal_cpow_const c hx]
     _ =Θ[atTop] fun x : ℝ ↦ ‖(x : ℂ) ^ (c - 1)‖ :=
       (Asymptotics.IsTheta.of_norm_eventuallyEq EventuallyEq.rfl).const_mul_left hc
     _ =ᶠ[atTop] fun x ↦ x ^ (c.re - 1) := by
@@ -329,6 +337,18 @@ theorem isBigO_deriv_ofReal_cpow_const_atTop (c : ℂ) :
   obtain rfl | hc := eq_or_ne c 0
   · simp_rw [cpow_zero, deriv_const', Asymptotics.isBigO_zero]
   · exact (isTheta_deriv_ofReal_cpow_const_atTop hc).1
+
+@[simp]
+theorem Complex.logDeriv_const_cpow {a : ℂ} (ha : a ≠ 0) :
+    logDeriv (fun z : ℂ ↦ a ^ z) = fun _ ↦ a.log := by
+  ext
+  simp [logDeriv_apply, a.cpow_ne_zero_iff.mpr (Or.inl ha), field]
+
+@[simp]
+theorem Complex.logDeriv_const_cpow_neg {a : ℂ} (ha : a ≠ 0) :
+    logDeriv (fun z : ℂ ↦ a ^ (-z)) = fun _ ↦ -a.log := by
+  ext z
+  simpa [field] using congrFun (a.logDeriv_const_cpow ha) (-z)
 
 end deriv
 
@@ -498,7 +518,7 @@ theorem iter_deriv_rpow_const (r x : ℝ) (k : ℕ) :
 
 theorem hasStrictDerivAt_rpow_const {x p : ℝ} (hx : x ≠ 0 ∨ 1 ≤ p) :
     HasStrictDerivAt (fun x => x ^ p) (p * x ^ (p - 1)) x :=
-  ContDiffAt.hasStrictDerivAt' (contDiffAt_rpow_const (by rwa [← Nat.cast_one] at hx))
+  ContDiffAt.hasStrictDerivAt (contDiffAt_rpow_const (by rwa [← Nat.cast_one] at hx))
     (hasDerivAt_rpow_const hx) one_ne_zero
 
 end Real
@@ -665,7 +685,7 @@ variable {f g : ℝ → ℝ} {f' g' x y p : ℝ} {s : Set ℝ}
 theorem HasDerivWithinAt.rpow (hf : HasDerivWithinAt f f' s x) (hg : HasDerivWithinAt g g' s x)
     (h : 0 < f x) : HasDerivWithinAt (fun x => f x ^ g x)
       (f' * g x * f x ^ (g x - 1) + g' * f x ^ g x * Real.log (f x)) s x := by
-  convert! (hf.hasFDerivWithinAt.rpow hg.hasFDerivWithinAt h).hasDerivWithinAt using 1
+  convert (hf.hasFDerivWithinAt.rpow hg.hasFDerivWithinAt h).hasDerivWithinAt using 1
   simp; ring
 
 theorem HasDerivAt.rpow (hf : HasDerivAt f f' x) (hg : HasDerivAt g g' x) (h : 0 < f x) :
@@ -719,7 +739,7 @@ variable {a : ℝ}
 
 theorem HasDerivWithinAt.const_rpow (ha : 0 < a) (hf : HasDerivWithinAt f f' s x) :
     HasDerivWithinAt (a ^ f ·) (Real.log a * f' * a ^ f x) s x := by
-  convert! (hasDerivWithinAt_const x s a).rpow hf ha using 1
+  convert (hasDerivWithinAt_const x s a).rpow hf ha using 1
   ring
 
 theorem HasDerivAt.const_rpow (ha : 0 < a) (hf : HasDerivAt f f' x) :
@@ -744,6 +764,18 @@ theorem deriv_const_rpow (ha : 0 < a) (hf : DifferentiableAt ℝ f x) :
 theorem deriv_const_rpow_id (ha : 0 < a) :
     deriv (a ^ ·) x = Real.log a * a ^ x := by
   rw [deriv_const_rpow ha differentiableAt_fun_id, deriv_id'', mul_one]
+
+@[simp]
+theorem Real.logDeriv_const_rpow (ha : 0 < a) :
+    logDeriv (fun x : ℝ ↦ a ^ x) = fun _ ↦ a.log := by
+  ext
+  simp [logDeriv_apply, ha, field]
+
+@[simp]
+theorem Real.logDeriv_const_rpow_neg (ha : 0 < a) :
+    logDeriv (fun x : ℝ ↦ a ^ (-x)) = fun _ ↦ -a.log := by
+  ext x
+  simpa using congrFun (a.logDeriv_const_rpow ha) (-x)
 
 end deriv
 

@@ -2,12 +2,12 @@
 Copyright (c) 2026 Gaëtan Serré. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gaëtan Serré
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.MarkovCategory.Basic
 public import Tengoku.Seed.CategoryTheory.CopyDiscardCategory.Deterministic
+public import Tengoku.Seed.CategoryTheory.MarkovCategory.Basic
 
 /-!
 # Positive Categories
@@ -24,7 +24,6 @@ Markov categories where deletion is natural for all morphisms.
 * `copy_comp_natural` - Given morphisms `f : X ⟶ Y` and `g : Y ⟶ Z`, if their composition is
   deterministic, then process `f`, copy and then process `g` equals copy and process `f` and `g`
   independently.
-
 * All isomorphisms in a positive Markov category are deterministic.
 
 ## Implementation notes
@@ -38,9 +37,11 @@ deterministic process.
 
 ## References
 
-* [Fritz, *A synthetic approach to Markov kernels, conditional independence
-  and theorems on sufficient statistics*, Def. 11.22][fritz2020]
-* [Moss and Perrone, *A category-theoretic proof of the ergodic decomposition theorem*][moss2023]
+* {cite "fritz2020"}[T. Fritz,
+  _A synthetic approach to Markov kernels, conditional independence and theorems on sufficient
+  statistics_], Def. 11.22
+* {cite "moss2023"}[S. Moss, P. Perrone,
+  _A category-theoretic proof of the ergodic decomposition theorem_]
 -/
 
 public section

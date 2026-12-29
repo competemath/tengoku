@@ -2,17 +2,18 @@
 Copyright (c) 2025 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.SimpleModule.Basic
 public import Tengoku.Seed.Algebra.Module.Injective
 public import Tengoku.Seed.Algebra.Module.Projective
+public import Tengoku.Seed.RingTheory.SimpleModule.Basic
 
 /-!
-If `R` is a semisimple ring, then any `R`-module is both injective and projective.
+# Modules over semisimple rings are injective and projective
 
+If `R` is a semisimple ring, then any `R`-module is both injective and projective.
 -/
 
 public section

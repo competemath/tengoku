@@ -2,14 +2,16 @@
 Copyright (c) 2025 Fabrizio Barroero. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Fabrizio Barroero
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Fin
 public import Tengoku.Seed.Algebra.Polynomial.Degree.Lemmas
 public import Tengoku.Seed.Data.List.ToFinsupp
-public import Tengoku.Seed.LinearAlgebra.Pi
+
+import Tengoku.Seed.Algebra.BigOperators.Fin
+import Tengoku.Seed.LinearAlgebra.Pi
+
 /-!
 # `Polynomial.ofFn` and `Polynomial.toFn`
 
@@ -18,8 +20,8 @@ of its coefficients and vice versa. We prove some basic APIs for these functions
 
 ## Main definitions
 
-- `Polynomial.toFn n` associates to a polynomial the vector of its first `n` coefficients.
-- `Polynomial.ofFn n` associates to a vector of length `n` the polynomial that has the entries of
+* `Polynomial.toFn n` associates to a polynomial the vector of its first `n` coefficients.
+* `Polynomial.ofFn n` associates to a vector of length `n` the polynomial that has the entries of
   the vector as coefficients.
 -/
 
@@ -43,17 +45,9 @@ variable {R : Type*} [Semiring R] [DecidableEq R]
 
 /-- `ofFn n v` is the polynomial whose coefficients are the entries of the vector `v`. -/
 def ofFn (n : ℕ) : (Fin n → R) →ₗ[R] R[X] where
-  toFun v := ⟨.ofCoeff (List.ofFn v).toFinsupp⟩
-  map_add' x y := by
-    ext i
-    by_cases h : i < n
-    · simp [h]
-    · simp [h]
-  map_smul' x p := by
-    ext i
-    by_cases h : i < n
-    · simp [h]
-    · simp [h]
+  toFun v := .ofCoeff (List.ofFn v).toFinsupp
+  map_add' x y := by ext i; by_cases h : i < n <;> simp [h]
+  map_smul' x p := by ext i; by_cases h : i < n <;> simp [h]
 
 theorem ofFn_zero (n : ℕ) : ofFn n (0 : Fin n → R) = 0 := by simp
 

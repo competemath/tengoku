@@ -2,12 +2,12 @@
 Copyright (c) 2020 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot, Ben Eltschig
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Connected.PathConnected
 public import Tengoku.Seed.Topology.AlexandrovDiscrete
+public import Tengoku.Seed.Topology.Connected.PathConnected
 
 /-!
 # Locally path-connected spaces
@@ -59,6 +59,7 @@ section LocallyPathConnectedSpace
 
 /-- A topological space is locally path connected if, at every point, path connected
 neighborhoods form a neighborhood basis. -/
+@[pibase topology P000042]
 class LocallyPathConnectedSpace (X : Type*) [TopologicalSpace X] : Prop where
   /-- Each neighborhood filter has a basis of path-connected neighborhoods. -/
   path_connected_basis : ∀ x : X, (𝓝 x).HasBasis (fun s : Set X => s ∈ 𝓝 x ∧ IsPathConnected s) id

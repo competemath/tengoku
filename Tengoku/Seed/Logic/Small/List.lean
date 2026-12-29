@@ -2,12 +2,12 @@
 Copyright (c) 2021 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Logic.Small.Basic
 public import Tengoku.Seed.Data.Vector.Basic
+public import Tengoku.Seed.Logic.Small.Basic
 
 /-!
 # Instances for `Small (List α)` and `Small (Vector α)`.
@@ -17,7 +17,6 @@ and is used by category theory files which do not need everything imported by `D
 -/
 
 public section
-
 
 universe u v
 

@@ -2,19 +2,19 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.NonDegenerateSimplicesSubcomplex
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.AnodyneExtensions.IsUniquelyCodimOneFace
+public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.NonDegenerateSimplicesSubcomplex
 
 /-!
 # Pairings
 
 In this file, we introduce the definition of a pairing for a subcomplex `A`
 of a simplicial set `X`, following the ideas by Sean Moss,
-*Another approach to the Kan-Quillen model structure*, who gave a
+_Another approach to the Kan-Quillen model structure_, who gave a
 complete combinatorial characterization of strong (inner) anodyne extensions.
 Strong (inner) anodyne extensions are transfinite compositions of pushouts of coproducts
 of (inner) horn inclusions, i.e. this is similar to (inner) anodyne extensions but
@@ -28,18 +28,19 @@ inclusion, exactly two nondegenerate simplices are added: this simplex,
 and the unique face which is not in the image of the horn. The former shall be
 considered as of type (I) and the latter as type (II).
 
-We say that a pairing is *regular* (typeclass `Pairing.IsRegular`) when
-- it is proper (`Pairing.IsProper`), i.e. any type (II) simplex is uniquely
+We say that a pairing is _regular_ (typeclass `Pairing.IsRegular`) when
+
+* it is proper (`Pairing.IsProper`), i.e. any type (II) simplex is uniquely
   a face of the corresponding type (I) simplex.
-- a certain ancestrality relation is well founded.
+* a certain ancestrality relation is well founded.
 
 When these conditions are satisfied, the inclusion `A.ι : A ⟶ X` is
 a strong anodyne extension (TODO @joelriou), and the converse is also true
 (if `A.ι` is a strong anodyne extension, then there is a regular pairing for `A` (TODO)).
 
 ## References
-* [Sean Moss, *Another approach to the Kan-Quillen model structure*][moss-2020]
 
+* {cite "moss-2020"}[Sean Moss, _Another approach to the Kan-Quillen model structure_]
 -/
 
 @[expose] public section
@@ -74,65 +75,47 @@ is uniquely a `1`-codimensional face of the corresponding (I)
 simplex. -/
 class IsProper where
   isUniquelyCodimOneFace (x : P.II) :
-    S.IsUniquelyCodimOneFace x.1.toS (P.p x).1.toS
+    S.IsUniquelyCodimOneFace x.val.toS (P.p x).val.toS
 
-/--
-@isnad1 id=isunique.0h4v.s7.9e9bf2e73484 from=seed src=0 shape=51b0b1f7 vocab=ece91c7a
--/
 lemma isUniquelyCodimOneFace [P.IsProper] (x : P.II) :
-    S.IsUniquelyCodimOneFace x.1.toS (P.p x).1.toS :=
+    S.IsUniquelyCodimOneFace x.val.toS (P.p x).val.toS :=
   IsProper.isUniquelyCodimOneFace x
 
-/--
-@isnad1 id=eq.0h4v.s7.768d682aa717 from=seed src=0 shape=051d5b54 vocab=91011f58
--/
 @[simp]
 lemma dim_p [P.IsProper] (x : P.II) :
-    (P.p x).1.dim = x.1.dim + 1 :=
+    (P.p x).val.dim = x.val.dim + 1 :=
   (P.isUniquelyCodimOneFace x).dim_eq
 
 /-- The condition that a pairing only involves inner horns. -/
 class IsInner [P.IsProper] : Prop where
-  ne_zero (x : P.II) {d : ℕ} (hd : x.1.dim = d) :
+  ne_zero (x : P.II) {d : ℕ} (hd : x.val.dim = d) :
     (P.isUniquelyCodimOneFace x).index hd ≠ 0
-  ne_last (x : P.II) {d : ℕ} (hd : x.1.dim = d) :
+  ne_last (x : P.II) {d : ℕ} (hd : x.val.dim = d) :
     (P.isUniquelyCodimOneFace x).index hd ≠ Fin.last _
 
 /-- The ancestrality relation on type (II) simplices. -/
 def AncestralRel (x y : P.II) : Prop :=
-  x ≠ y ∧ x.1 < (P.p y).1
+  x ≠ y ∧ x.val < (P.p y).val
 
 variable {P} in
-/--
-@isnad1 id=le.1h5v.s6.6ac13c56cb49 from=seed src=0 shape=3fb23f41 vocab=1f4ff224
--/
 lemma AncestralRel.dim_le [P.IsProper] {x y : P.II} (hxy : P.AncestralRel x y) :
-    x.1.dim ≤ y.1.dim := by
+    x.val.dim ≤ y.val.dim := by
   simpa only [(P.isUniquelyCodimOneFace y).dim_eq, Nat.lt_succ_iff] using
     SSet.N.dim_lt_of_lt hxy.2
 
 /-- A proper pairing is regular when the ancestrality relation
 is well founded. -/
 class IsRegular extends P.IsProper where
-  wf : WellFounded P.AncestralRel
+  [wf : WellFounded P.AncestralRel]
 
 section
 
 variable [P.IsRegular]
 
-/--
-@isnad1 id=wellfoun.0h3v.s4.88bf15f83b6b from=seed src=0 shape=53825f73 vocab=7028254c
--/
 lemma wf : WellFounded P.AncestralRel := IsRegular.wf
-
-instance : IsWellFounded _ P.AncestralRel where
-  wf := P.wf
 
 end
 
-/--
-@isnad1 id=ex.0h4v.s7.79fbaa520f38 from=seed src=0 shape=93ca0520 vocab=9b31497b
--/
 lemma exists_or (x : A.N) :
     ∃ (y : P.II), x = y ∨ x = P.p y := by
   have := Set.mem_univ x
@@ -142,36 +125,27 @@ lemma exists_or (x : A.N) :
     exact ⟨y, Or.inr (by rw [hy])⟩
   · exact ⟨⟨_, h⟩, Or.inl rfl⟩
 
-/--
-@isnad1 id=ne.0h5v.s6.f51145e7d9eb from=seed src=0 shape=165c5779 vocab=a66a3e2e
--/
 lemma ne (x : P.I) (y : P.II) :
-    x.1 ≠ y.1 := by
+    x.val ≠ y.val := by
   obtain ⟨x, hx⟩ := x
   obtain ⟨y, hy⟩ := y
   rintro rfl
   have : x ∈ P.I ∩ P.II := ⟨hx, hy⟩
   simp [P.inter] at this
 
-/--
-@isnad1 id=le.0h4v.s7.86e801d63a07 from=seed src=0 shape=2a6369ed vocab=ce35cef8
--/
 lemma le [P.IsProper] (x : P.II) :
-    x.1 ≤ (P.p x).1 :=
+    x.val ≤ (P.p x).val :=
   (P.isUniquelyCodimOneFace x).le
 
-/--
-@isnad1 id=lt.0h4v.s7.ec63b33fb2ab from=seed src=0 shape=2a6369ed vocab=66386f07
--/
 lemma lt [P.IsProper] (x : P.II) :
-    x.1 < (P.p x).1 :=
+    x.val < (P.p x).val :=
   lt_of_le_of_ne' (P.le x) (P.ne _ _)
 
 variable {Y : SSet.{u}} {B : Y.Subcomplex} (e : Y ≅ X) (hA : A.preimage e.hom = B)
 
 /-- Given an isomorphism `Y ≅ X` of simplicial sets, a pairing `P` of a subcomplex
 `A` of `X`, this is a pairing for a subcomplex `B` of `Y` if `A.preimage e.hom = B`. -/
-@[simps I II]
+@[implicit_reducible, simps I II]
 def ofIso : B.Pairing where
   I := Subcomplex.N.orderIsoOfIso e hA ⁻¹' P.I
   II := Subcomplex.N.orderIsoOfIso e hA ⁻¹' P.II
@@ -190,10 +164,6 @@ unif_hint {X : SSet.{u}} {A : X.Subcomplex} (P : A.Pairing)
     {Y : SSet.{u}} {B : Y.Subcomplex} (e : Y ≅ X) (hA : A.preimage e.hom = B) where
   ⊢ (P.ofIso e hA).II ≟ (N.orderIsoOfIso e hA) ⁻¹' P.II
 
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.1h7v.s10.7966a5a8e872 from=seed src=0 shape=72389c3f vocab=11630652
--/
 @[simp]
 lemma ofIso_p (x : P.II) :
     dsimp% (P.ofIso e hA).p ⟨(Subcomplex.N.orderIsoOfIso e hA).symm x, by simp⟩ =
@@ -203,11 +173,6 @@ lemma ofIso_p (x : P.II) :
   change e'.symm (P.p ⟨e' (e'.symm x), _⟩) = e'.symm (P.p x)
   simp
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=iff.1h8v.s8.b7230801103f from=seed src=0 shape=9e4387aa vocab=1e9057d9
--/
 lemma ofIso_ancestralRel_iff (x y : P.II) :
     (P.ofIso e hA).AncestralRel
       ⟨(Subcomplex.N.orderIsoOfIso e hA).symm x, by simp⟩
@@ -215,7 +180,6 @@ lemma ofIso_ancestralRel_iff (x y : P.II) :
     P.AncestralRel x y :=
   and_congr (not_congr (by aesop)) (by simp)
 
-set_option backward.defeqAttrib.useBackward true in
 instance [P.IsProper] : (P.ofIso e hA).IsProper where
   isUniquelyCodimOneFace := by
     rintro ⟨x, hx⟩
@@ -230,15 +194,10 @@ instance [P.IsRegular] : (P.ofIso e hA).IsRegular where
     rw [wellFounded_iff_isEmpty_descending_chain] at hP ⊢
     by_contra!
     obtain ⟨f, hf⟩ := this
-    refine hP.false ⟨fun n ↦ ⟨_, (f n).2⟩, fun n ↦ ?_⟩
+    refine hP.false ⟨fun n ↦ ⟨_, (f n).property⟩, fun n ↦ ?_⟩
     simpa [← P.ofIso_ancestralRel_iff e hA] using hf n
 
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.2h8v.s9.ae4aa0f75e7e from=seed src=0 shape=8e187e9d vocab=6eb126f6
--/
-@[simp]
-lemma ofIso_index (x : P.II) {d : ℕ} (hd : x.1.dim = d) [P.IsProper] :
+lemma ofIso_index (x : P.II) {d : ℕ} (hd : x.val.dim = d) [P.IsProper] :
     ((P.ofIso e hA).isUniquelyCodimOneFace ⟨(N.orderIsoOfIso e hA).symm x, by simp⟩).index hd =
       (isUniquelyCodimOneFace P x).index hd := by
   rw [← (P.isUniquelyCodimOneFace x).index_of_iso e.symm hd]

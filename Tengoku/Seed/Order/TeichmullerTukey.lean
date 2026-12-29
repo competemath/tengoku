@@ -2,13 +2,13 @@
 Copyright (c) 2025 Ansar Azhdarov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ansar Azhdarov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Finite.Range
 public import Tengoku.Seed.Data.Set.Finite.Lattice
-public import Tengoku.Seed.Order.Zorn
+
+import Tengoku.Seed.Order.Zorn
 
 /-!
 # Teichmuller-Tukey
@@ -18,17 +18,17 @@ Teichmuller-Tukey lemma.
 
 ## Main definitions
 
-- `IsOfFiniteCharacter` : A family of sets $F$ is of finite character iff for every set $X$,
-  $X ∈ F$ iff every finite subset of $X$ is in $F$.
+* `IsOfFiniteCharacter` : A family of sets `F` is of finite character iff for every set `X`,
+  `X ∈ F` iff every finite subset of `X` is in `F`.
 
 ## Main results
 
-- `IsOfFiniteCharacter.exists_maximal` : Teichmuller-Tukey lemma, saying that every nonempty
+* `IsOfFiniteCharacter.exists_maximal` : Teichmuller-Tukey lemma, saying that every nonempty
   family of finite character has a maximal element.
 
 ## References
 
-- <https://en.wikipedia.org/wiki/Teichm%C3%BCller%E2%80%93Tukey_lemma>
+- {url}`https://en.wikipedia.org/wiki/Teichm%C3%BCller%E2%80%93Tukey_lemma`
 -/
 
 @[expose] public section
@@ -39,11 +39,11 @@ variable {α : Type*} (F : Set (Set α))
 
 namespace Order
 
-/-- A family of sets $F$ is of finite character iff for every set $X$, $X ∈ F$ iff every finite
-subset of $X$ is in $F$ -/
+/-- A family of sets `F` is of finite character iff for every set `X`, `X ∈ F` iff every finite
+subset of `X` is in `F` -/
 def IsOfFiniteCharacter := ∀ x, x ∈ F ↔ ∀ y ⊆ x, y.Finite → y ∈ F
 
-/-- **Teichmuller-Tukey lemma**. Every nonempty family of finite character has a maximal element. -/
+/-- *Teichmuller-Tukey lemma*. Every nonempty family of finite character has a maximal element. -/
 theorem IsOfFiniteCharacter.exists_maximal {F} (hF : IsOfFiniteCharacter F) {x : Set α}
     (xF : x ∈ F) : ∃ m, x ⊆ m ∧ Maximal (· ∈ F) m := by
   /- Apply Zorn's lemma. Take the union of the elements of a chain as its upper bound. -/

@@ -2,14 +2,14 @@
 Copyright (c) 2023 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Probability.Independence.Kernel.IndepFun
-public import Tengoku.Seed.Probability.Kernel.CompProdEqIff
-public import Tengoku.Seed.Probability.Kernel.Composition.Lemmas
 public import Tengoku.Seed.Probability.Kernel.Condexp
+
+import Tengoku.Seed.Probability.Kernel.CompProdEqIff
 
 /-!
 # Conditional Independence
@@ -28,6 +28,7 @@ We use this property as the definition of conditional independence.
 ## Main definitions
 
 We provide four definitions of conditional independence:
+
 * `iCondIndepSets`: conditional independence of a family of sets of sets `pi : ι → Set (Set Ω)`.
   This is meant to be used with π-systems.
 * `iCondIndep`: conditional independence of a family of measurable space structures
@@ -61,7 +62,6 @@ The definitions of conditional independence in this file are a particular case o
 respect to a kernel and a measure, as defined in the file
 `Mathlib/Probability/Independence/Kernel.lean`.
 The kernel used is `ProbabilityTheory.condExpKernel`.
-
 -/
 
 @[expose] public section
@@ -476,7 +476,6 @@ end CondIndep
 
 /-! ### Deducing `CondIndep` from `iCondIndep` -/
 
-
 section FromiCondIndepToCondIndep
 
 variable {m' : MeasurableSpace Ω}
@@ -507,7 +506,6 @@ end FromiCondIndepToCondIndep
 Conditional independence of measurable spaces is equivalent to conditional independence of
 generating π-systems.
 -/
-
 
 section FromMeasurableSpacesToSetsOfSets
 
@@ -621,7 +619,6 @@ end FromPiSystemsToMeasurableSpaces
 section CondIndepSet
 
 /-! ### Conditional independence of measurable sets
-
 -/
 
 variable {m' m₁ m₂ : MeasurableSpace Ω} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω]
@@ -650,7 +647,6 @@ end CondIndepSet
 section CondIndepFun
 
 /-! ### Conditional independence of random variables
-
 -/
 
 variable {β β' : Type*} {m' : MeasurableSpace Ω}
@@ -759,7 +755,8 @@ lemma condIndepFun_self_right {mβ : MeasurableSpace β} {mβ' : MeasurableSpace
     X ⟂ᵢ[Z, hZ; μ] Z :=
   condIndepFun_of_measurable_right hX (comap_measurable Z)
 
-/-- Two random variables are conditionally independent iff they satisfy the almost sure equality
+/--
+Two random variables are conditionally independent iff they satisfy the almost sure equality
 of conditional expectations `μ⟦f ⁻¹' s ∩ g ⁻¹' t | m'⟧ =ᵐ[μ] μ⟦f ⁻¹' s | m'⟧ * μ⟦g ⁻¹' t | m'⟧`
 for all measurable sets `s` and `t` (see `condIndepFun_iff_condExp_inter_preimage_eq_mul`).
 Here, this is phrased with Markov kernels associated to the conditional expectations, and the
@@ -768,7 +765,8 @@ equivalent to a.e. equality. See `condIndepFun_iff_map_prod_eq_prod_map_map` for
 version with kernels.
 
 For a random variable `f`, `(condExpKernel μ m').map f` is the law of the conditional expectation
-of `f` given `m'`: almost surely, `(condExpKernel μ m').map f ω s = μ⟦f ⁻¹' s | m'⟧ ω`. -/
+of `f` given `m'`: almost surely, `(condExpKernel μ m').map f ω s = μ⟦f ⁻¹' s | m'⟧ ω`.
+-/
 theorem condIndepFun_iff_compProd_map_prod_eq_compProd_prod_map_map
     {mβ : MeasurableSpace β} {mβ' : MeasurableSpace β'} (hf : Measurable f) (hg : Measurable g) :
     CondIndepFun m' hm' f g μ
@@ -776,13 +774,15 @@ theorem condIndepFun_iff_compProd_map_prod_eq_compProd_prod_map_map
         = (μ.trim hm') ⊗ₘ ((condExpKernel μ m').map f ×ₖ (condExpKernel μ m').map g) :=
   Kernel.indepFun_iff_compProd_map_prod_eq_compProd_prod_map_map hf hg
 
-/-- Two random variables are conditionally independent iff they satisfy the almost sure equality
+/--
+Two random variables are conditionally independent iff they satisfy the almost sure equality
 of conditional expectations `μ⟦f ⁻¹' s ∩ g ⁻¹' t | m'⟧ =ᵐ[μ] μ⟦f ⁻¹' s | m'⟧ * μ⟦g ⁻¹' t | m'⟧`
 for all measurable sets `s` and `t` (see `condIndepFun_iff_condExp_inter_preimage_eq_mul`).
 Here, this is phrased with Markov kernels associated to the conditional expectations.
 
 For a random variable `f`, `(condExpKernel μ m').map f` is the law of the conditional expectation
-of `f` given `m'`: almost surely, `(condExpKernel μ m').map f ω s = μ⟦f ⁻¹' s | m'⟧ ω`. -/
+of `f` given `m'`: almost surely, `(condExpKernel μ m').map f ω s = μ⟦f ⁻¹' s | m'⟧ ω`.
+-/
 theorem condIndepFun_iff_map_prod_eq_prod_map_map
     {mβ : MeasurableSpace β} {mβ' : MeasurableSpace β'} [CountableOrCountablyGenerated Ω (β × β')]
     (hf : Measurable f) (hg : Measurable g) :
@@ -791,12 +791,14 @@ theorem condIndepFun_iff_map_prod_eq_prod_map_map
         =ᵐ[μ.trim hm'] (condExpKernel μ m').map f ×ₖ (condExpKernel μ m').map g := by
   rw [condIndepFun_iff_compProd_map_prod_eq_compProd_prod_map_map hf hg, ← Kernel.compProd_eq_iff]
 
-/-- Two random variables are conditionally independent with respect to `m'` iff the law of
+/--
+Two random variables are conditionally independent with respect to `m'` iff the law of
 `(id, f, g)` under `μ`, in which the identity is to the space with σ-algebra `m'`, can be written
 as a product involving the conditional expectations of `f` and `g` given `m'`.
 
 For a random variable `f`, `(condExpKernel μ m').map f` is the law of the conditional expectation
-of `f` given `m'`: almost surely, `(condExpKernel μ m').map f ω s = μ⟦f ⁻¹' s | m'⟧ ω`. -/
+of `f` given `m'`: almost surely, `(condExpKernel μ m').map f ω s = μ⟦f ⁻¹' s | m'⟧ ω`.
+-/
 lemma condIndepFun_iff_map_prod_eq_prod_comp_trim
     {mβ : MeasurableSpace β} {mβ' : MeasurableSpace β'} (hf : Measurable f) (hg : Measurable g) :
     CondIndepFun m' hm' f g μ
@@ -851,11 +853,11 @@ theorem condIndepFun_iff_map_prod_eq_prod_condDistrib_prod_condDistrib
     rw [@Measure.dirac_apply' _ (mγ.comap k) _ _ (hk_meas hs)]
     congr
   refine ⟨fun h s t u hs ht hu ↦ ?_, fun h ↦ ?_⟩
-  · convert! h (hk_meas hs) ht hu
+  · convert h (hk_meas hs) ht hu
     · exact h_left hs ht hu
     · exact h_right hs ht hu
   · rintro - t u ⟨s, hs, rfl⟩ ht hu
-    convert! h hs ht hu
+    convert h hs ht hu
     · exact (h_left hs ht hu).symm
     · exact (h_right hs ht hu).symm
 
@@ -869,7 +871,7 @@ theorem condIndepFun_iff_condDistrib_prod_ae_eq_prodMkRight
     g ⟂ᵢ[k, hk; μ] f ↔
       condDistrib f (fun ω ↦ (k ω, g ω)) μ =ᵐ[μ.map (fun ω ↦ (k ω, g ω))]
         (condDistrib f k μ).prodMkRight _ := by
-  rw [condDistrib_ae_eq_iff_measure_eq_compProd (μ := μ) _ hf.aemeasurable,
+  rw [condDistrib_ae_eq_iff_measure_eq_compProd (μ := μ) (by fun_prop) hf.aemeasurable,
     condIndepFun_iff_map_prod_eq_prod_condDistrib_prod_condDistrib hg hf hk,
     Measure.compProd_eq_comp_prod]
   let e : γ × β' × β ≃ᵐ (γ × β') × β := MeasurableEquiv.prodAssoc.symm
@@ -884,7 +886,7 @@ theorem condIndepFun_iff_condDistrib_prod_ae_eq_prodMkRight
       rw [← Kernel.id] at h
       simpa using h.symm
     _ = (Kernel.id ×ₖ (condDistrib f k μ).prodMkRight _) ∘ₘ μ.map (fun a ↦ (k a, g a)) := by
-      rw [compProd_map_condDistrib hg.aemeasurable]
+      rw [compProd_map_condDistrib hk.aemeasurable hg.aemeasurable]
   rw [← h_eq]
   have h1 : μ.map (fun x ↦ ((k x, g x), f x)) = (μ.map (fun a ↦ (k a, g a, f a))).map e := by
     rw [Measure.map_map (by fun_prop) (by fun_prop)]
@@ -912,6 +914,15 @@ variable {β : ι → Type*} {m : ∀ i, MeasurableSpace (β i)} {f : ∀ i, Ω 
 @[nontriviality]
 lemma iCondIndepFun.of_subsingleton [Subsingleton ι] : iCondIndepFun m' hm' f μ :=
   Kernel.iIndepFun.of_subsingleton
+
+/-- If `f` is a family of mutually conditionally independent random variables
+(`iCondIndepFun m' hm' m f μ`) and `S, T` are two disjoint index sets, then the tuple formed
+by `f i` for `i ∈ S` is conditionally independent of the tuple `(f i)_i` for `i ∈ T`. -/
+theorem iCondIndepFun.condIndepFun_set {β : ι → Type*}
+    {m : ∀ i, MeasurableSpace (β i)} {f : ∀ i, Ω → β i} (S T : Set ι) (hST : Disjoint S T)
+    (hf_Indep : iCondIndepFun m' hm' f μ) (hf_meas : ∀ i, Measurable (f i)) :
+    CondIndepFun m' hm' (fun a (i : S) => f i a) (fun a (i : T) => f i a) μ :=
+  Kernel.iIndepFun.indepFun_set S T hST hf_Indep hf_meas
 
 /-- If `f` is a family of mutually conditionally independent random variables
 (`iCondIndepFun m' hm' m f μ`) and `S, T` are two disjoint finite index sets, then the tuple formed
@@ -998,14 +1009,6 @@ theorem iCondIndepFun.condIndepFun_finsetProd_of_notMem
     {s : Finset ι} {i : ι} (hi : i ∉ s) :
     CondIndepFun m' hm' (∏ j ∈ s, f j) (f i) μ :=
   Kernel.iIndepFun.indepFun_finsetProd_of_notMem hf_Indep hf_meas hi
-
-@[deprecated (since := "2026-04-08")]
-alias iCondIndepFun.condIndepFun_finset_sum_of_notMem :=
-  iCondIndepFun.condIndepFun_finsetSum_of_notMem
-
-@[to_additive existing, deprecated (since := "2026-04-08")]
-alias iCondIndepFun.condIndepFun_finset_prod_of_notMem :=
-  iCondIndepFun.condIndepFun_finsetProd_of_notMem
 
 @[to_additive]
 theorem iCondIndepFun.condIndepFun_prod_range_succ {f : ℕ → Ω → β}

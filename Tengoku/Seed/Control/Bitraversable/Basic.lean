@@ -2,7 +2,7 @@
 Copyright (c) 2018 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -33,7 +33,7 @@ and value respectively with `bitraverse f g : AList key val → IO (AList key' v
 ## References
 
 The concepts and laws are taken from
-<https://hackage.haskell.org/package/base-4.12.0.0/docs/Data-Bitraversable.html>
+{url}`https://hackage.haskell.org/package/base-4.12.0.0/docs/Data-Bitraversable.html`
 
 ## Tags
 
@@ -41,7 +41,6 @@ traversable bitraversable iterator functor bifunctor applicative
 -/
 
 @[expose] public section
-
 
 universe u
 

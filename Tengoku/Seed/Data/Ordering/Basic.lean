@@ -2,11 +2,11 @@
 Copyright (c) 2016 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
+import Tengoku.Seed.Init
 
 /-!
 # Helper definitions and instances for `Ordering`
@@ -32,13 +32,6 @@ def Compares [LT α] : Ordering → α → α → Prop
 @[simp] lemma compares_eq [LT α] (a b : α) : Compares eq a b = (a = b) := rfl
 
 @[simp] lemma compares_gt [LT α] (a b : α) : Compares gt a b = (a > b) := rfl
-
-/-- `o₁.dthen fun h => o₂(h)` is like `o₁.then o₂` but `o₂` is allowed to depend on
-`h : o₁ = .eq`. -/
-@[macro_inline] def dthen :
-    (o : Ordering) → (o = .eq → Ordering) → Ordering
-  | .eq, f => f rfl
-  | o, _ => o
 
 end Ordering
 

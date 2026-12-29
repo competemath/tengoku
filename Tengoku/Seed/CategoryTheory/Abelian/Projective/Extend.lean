@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,6 @@ Given a projective resolution `R` of an object `X` in an abelian category `C`,
 we define `R.cochainComplex : CochainComplex C ℤ`, which is the extension
 of `R.complex : ChainComplex C ℕ`, and the quasi-isomorphism
 `R.π' : R.cochainComplex ⟶ (CochainComplex.singleFunctor C 0).obj X`.
-
 -/
 
 @[expose] public section
@@ -47,9 +46,6 @@ noncomputable def cochainComplexXIso (n : ℤ) (k : ℕ) (h : -k = n := by lia) 
     R.cochainComplex.X n ≅ R.complex.X k :=
   HomologicalComplex.extendXIso _ _ h
 
-/--
-@isnad1 id=eq.0h9v.s9.b8fa8809dc65 from=seed src=0 shape=cc3fca12 vocab=089f4a5e
--/
 @[reassoc]
 lemma cochainComplex_d (n₁ n₂ : ℤ) (k₁ k₂ : ℕ) (h₁ : -k₁ = n₁ := by lia) (h₂ : -k₂ = n₂ := by lia) :
     R.cochainComplex.d n₁ n₂ = (cochainComplexXIso _ _ _).hom ≫
@@ -72,11 +68,7 @@ noncomputable def π' : R.cochainComplex ⟶ (CochainComplex.singleFunctor C 0).
     (ComplexShape.embeddingDownNat.extendFunctor C).map R.π ≫
       (HomologicalComplex.extendSingleIso _ _ _ _ (by simp)).hom
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h3v.s9.b4fc3471e3e7 from=seed src=0 shape=054d935c vocab=80586324
--/
 @[reassoc]
 lemma π'_f_zero :
     R.π'.f 0 = (R.cochainComplexXIso _ _).hom ≫ R.π.f 0 ≫
@@ -90,7 +82,6 @@ end
 
 variable [Abelian C] {X : C} (R : ProjectiveResolution X)
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 instance : QuasiIso R.π' := by dsimp [π']; infer_instance
 
@@ -108,11 +99,7 @@ a (heterogeneous) morphism of projective resolutions. -/
 noncomputable def hom' : R.cochainComplex ⟶ R'.cochainComplex :=
   HomologicalComplex.extendMap φ.hom _
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.1h9v.s9.4443d86ab635 from=seed src=0 shape=cfcf1ed6 vocab=cc5f714f
--/
 @[reassoc]
 lemma hom'_f (n : ℤ) (m : ℕ) (h : -m = n) :
     φ.hom'.f n =
@@ -121,16 +108,11 @@ lemma hom'_f (n : ℤ) (m : ℕ) (h : -m = n) :
     ComplexShape.embeddingDownNat (i := m) (i' := n) (by dsimp; lia),
     cochainComplexXIso]
 
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h7v.s9.e6b09f2ff63f from=seed src=0 shape=554c99d1 vocab=67600aed
--/
 @[reassoc (attr := simp)]
 lemma hom'_comp_π' :
     φ.hom' ≫ R'.π' = R.π' ≫ (CochainComplex.singleFunctor C 0).map f :=
   HomologicalComplex.to_single_hom_ext (by
     simp [hom'_f _ 0 0 rfl, π'_f_zero, CochainComplex.singleFunctor,
-      CochainComplex.singleFunctors,
       HomologicalComplex.single, HomologicalComplex.singleObjXSelf,
       HomologicalComplex.singleObjXIsoOfEq])
 

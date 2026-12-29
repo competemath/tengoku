@@ -2,13 +2,14 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finset.Max
-public import Tengoku.Seed.Data.Finset.Sigma
 public import Tengoku.Seed.Data.Fintype.Basic
+
+import Tengoku.Seed.Data.Finset.Max
+import Tengoku.Seed.Data.Finset.Sigma
 
 /-!
 # Induction principles for `∀ i, Finset (α i)`
@@ -25,11 +26,11 @@ finite type.
   `∀ y ∈ g i, y < x` and `∀ y ∈ g i, x < y` respectively in the induction step.
 
 ## Tags
+
 finite set, finite type, induction, function
 -/
 
 public section
-
 
 open Function
 
@@ -49,7 +50,7 @@ theorem induction_on_pi_of_choice (r : ∀ i, α i → Finset (α i) → Prop)
   induction hs : univ.sigma f using Finset.strongInductionOn generalizing f with | _ s ihs
   subst s
   rcases eq_empty_or_nonempty (univ.sigma f) with he | hne
-  · convert! h0 using 1
+  · convert h0 using 1
     simpa [funext_iff] using he
   · rcases sigma_nonempty.1 hne with ⟨i, -, hi⟩
     rcases H_ex i (f i) hi with ⟨x, x_mem, hr⟩
@@ -67,25 +68,29 @@ theorem induction_on_pi_of_choice (r : ∀ i, α i → Finset (α i) → Prop)
     exacts [⟨⟨i, x⟩, mem_sigma.2 ⟨mem_univ _, by simp⟩, by simp [hx']⟩,
       (@le_update_iff _ _ _ _ g g i _).2 ⟨subset_insert _ _, fun _ _ ↦ le_rfl⟩]
 
-/-- Given a predicate on functions `∀ i, Finset (α i)` defined on a finite type, it is true on all
+/--
+Given a predicate on functions `∀ i, Finset (α i)` defined on a finite type, it is true on all
 maps provided that it is true on `fun _ ↦ ∅` and for any function `g : ∀ i, Finset (α i)`, an index
 `i : ι`, and `x ∉ g i`, `p g` implies `p (update g i (insert x (g i)))`.
 
 See also `Finset.induction_on_pi_max` and `Finset.induction_on_pi_min` for specialized versions
-that require `∀ i, LinearOrder (α i)`. -/
+that require `∀ i, LinearOrder (α i)`.
+-/
 theorem induction_on_pi {p : (∀ i, Finset (α i)) → Prop} (f : ∀ i, Finset (α i)) (h0 : p fun _ ↦ ∅)
     (step : ∀ (g : ∀ i, Finset (α i)) (i : ι), ∀ x ∉ g i, p g → p (update g i (insert x (g i)))) :
     p f :=
   induction_on_pi_of_choice (fun _ x s ↦ x ∉ s) (fun _ s ⟨x, hx⟩ ↦ ⟨x, hx, notMem_erase x s⟩) f
     h0 step
 
-/-- Given a predicate on functions `∀ i, Finset (α i)` defined on a finite type, it is true on all
+/--
+Given a predicate on functions `∀ i, Finset (α i)` defined on a finite type, it is true on all
 maps provided that it is true on `fun _ ↦ ∅` and for any function `g : ∀ i, Finset (α i)`, an index
 `i : ι`, and an element `x : α i` that is strictly greater than all elements of `g i`, `p g` implies
 `p (update g i (insert x (g i)))`.
 
 This lemma requires `LinearOrder` instances on all `α i`. See also `Finset.induction_on_pi` for a
-version that needs `x ∉ g i` and does not need `∀ i, LinearOrder (α i)`. -/
+version that needs `x ∉ g i` and does not need `∀ i, LinearOrder (α i)`.
+-/
 theorem induction_on_pi_max [∀ i, LinearOrder (α i)] {p : (∀ i, Finset (α i)) → Prop}
     (f : ∀ i, Finset (α i)) (h0 : p fun _ ↦ ∅)
     (step :
@@ -95,13 +100,15 @@ theorem induction_on_pi_max [∀ i, LinearOrder (α i)] {p : (∀ i, Finset (α 
   induction_on_pi_of_choice (fun _ x s ↦ ∀ y ∈ s, y < x)
     (fun _ s hs ↦ ⟨s.max' hs, s.max'_mem hs, fun _ ↦ s.lt_max'_of_mem_erase_max' _⟩) f h0 step
 
-/-- Given a predicate on functions `∀ i, Finset (α i)` defined on a finite type, it is true on all
+/--
+Given a predicate on functions `∀ i, Finset (α i)` defined on a finite type, it is true on all
 maps provided that it is true on `fun _ ↦ ∅` and for any function `g : ∀ i, Finset (α i)`, an index
 `i : ι`, and an element `x : α i` that is strictly less than all elements of `g i`, `p g` implies
 `p (update g i (insert x (g i)))`.
 
 This lemma requires `LinearOrder` instances on all `α i`. See also `Finset.induction_on_pi` for a
-version that needs `x ∉ g i` and does not need `∀ i, LinearOrder (α i)`. -/
+version that needs `x ∉ g i` and does not need `∀ i, LinearOrder (α i)`.
+-/
 theorem induction_on_pi_min [∀ i, LinearOrder (α i)] {p : (∀ i, Finset (α i)) → Prop}
     (f : ∀ i, Finset (α i)) (h0 : p fun _ ↦ ∅)
     (step :

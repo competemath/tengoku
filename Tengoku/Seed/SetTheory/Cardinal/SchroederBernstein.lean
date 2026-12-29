@@ -2,13 +2,14 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Piecewise
 public import Tengoku.Seed.Order.FixedPoints
 public import Tengoku.Seed.Order.Zorn
+
+import Tengoku.Seed.Data.Set.Piecewise
 
 /-!
 # Schröder-Bernstein theorem, well-ordering of cardinals
@@ -19,6 +20,7 @@ cardinals (see `min_injective`) and the totality of their order (see `total`).
 ## Notes
 
 Cardinals are naturally ordered by `α ≤ β ↔ ∃ f : a → β, Injective f`:
+
 * `schroeder_bernstein` states that, given injections `α → β` and `β → α`, one can get a
   bijection `α → β`. This corresponds to the antisymmetry of the order.
 * The order is also well-founded: any nonempty set of cardinals has a minimal element.
@@ -29,7 +31,6 @@ Cardinals are defined and further developed in the folder `SetTheory.Cardinal`.
 -/
 
 public section
-
 
 open Set Function
 

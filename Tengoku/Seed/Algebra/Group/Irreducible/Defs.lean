@@ -2,12 +2,13 @@
 Copyright (c) 2018 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Jens Wagemaker, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Units.Defs
-public import Tengoku.Seed.Logic.Basic
+
+import Tengoku.Seed.Basic.Logic.Basic
 
 /-!
 # Irreducible elements in a monoid
@@ -37,10 +38,12 @@ structure AddIrreducible [AddMonoid M] (p : M) : Prop where
 section Monoid
 variable [Monoid M] {p a b : M}
 
-/-- `Irreducible p` states that `p` is non-unit and only factors into units.
+/--
+`Irreducible p` states that `p` is non-unit and only factors into units.
 
 We explicitly avoid stating that `p` is non-zero, this would require a semiring. Assuming only a
-monoid allows us to reuse irreducible for associated elements. -/
+monoid allows us to reuse irreducible for associated elements.
+-/
 @[to_additive (attr := wikidata Q2989575)]
 structure Irreducible (p : M) : Prop where
   /-- An irreducible element is not a unit. -/

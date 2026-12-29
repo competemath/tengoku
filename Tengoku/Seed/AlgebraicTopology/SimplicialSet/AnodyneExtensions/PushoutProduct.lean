@@ -2,18 +2,19 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Jack McKoen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.AnodyneExtensions.Basic
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.AnodyneExtensions.UnionProd
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.KanComplex
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.PushoutProduct
-public import Tengoku.Seed.CategoryTheory.LiftingProperties.ParametrizedAdjunction
 public import Tengoku.Seed.CategoryTheory.Monoidal.Braided.PushoutObjObj
-public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Braided
 public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.FunctorToTypes
+
+import Tengoku.Seed.AlgebraicTopology.SimplicialSet.AnodyneExtensions.UnionProd
+import Tengoku.Seed.AlgebraicTopology.SimplicialSet.PushoutProduct
+import Tengoku.Seed.CategoryTheory.LiftingProperties.ParametrizedAdjunction
+import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Braided
 
 /-!
 # Anodyne extensions and pushout-products, fibrations and pullbacks
@@ -30,23 +31,25 @@ and `X` is a Kan complex, then the internal hom `A ⟶[SSet] X` is also a Kan co
 
 Besides abstract arguments involving parametrized adjunctions and lifting properties,
 the proof relies on two facts:
-* the case `i : ∂Δ[n] ⟶ Δ[n]` and `j : Λ[m, k] ⟶ Δ[m]` which was obtained
-in the file `Mathlib/AlgebraicTopology/SimplicialSet/AnodyneExtensions/UnionProd.lean`
-* the fact that a morphism has the right lifting property with respect to
-all monomorphisms iff it has the right lifting property with respect
-to morphisms of the form `∂Δ[n] ⟶ Δ[n]` (see `SSet.rlp_monomorphisms`
-in the file `Mathlib/AlgebraicTopology/SimplicialSet/CategoryWithFibrations.lean`),
-which follows from the fact that any monomorphism is a relative cell complex with
-basic cells of the form `∂Δ[n] ⟶ Δ[n]`, see
-the file `Mathlib/AlgebraicTopology/SimplicialSet/Skeleton.lean`).
 
+* the case `i : ∂Δ[n] ⟶ Δ[n]` and `j : Λ[m, k] ⟶ Δ[m]` which was obtained
+  in the file `Mathlib/AlgebraicTopology/SimplicialSet/AnodyneExtensions/UnionProd.lean`
+* the fact that a morphism has the right lifting property with respect to
+  all monomorphisms iff it has the right lifting property with respect
+  to morphisms of the form `∂Δ[n] ⟶ Δ[n]` (see `SSet.rlp_monomorphisms`
+  in the file `Mathlib/AlgebraicTopology/SimplicialSet/CategoryWithFibrations.lean`),
+  which follows from the fact that any monomorphism is a relative cell complex with
+  basic cells of the form `∂Δ[n] ⟶ Δ[n]`, see
+  the file `Mathlib/AlgebraicTopology/SimplicialSet/Skeleton.lean`).
 -/
 
 public section
 
 universe u
 
-open CategoryTheory MonoidalCategory MonoidalClosed Simplicial HomotopicalAlgebra Limits
+open CategoryTheory MonoidalCategory MonoidalClosed HomotopicalAlgebra Limits
+
+open scoped Simplicial
 
 namespace SSet
 
@@ -54,16 +57,10 @@ open modelCategoryQuillen
 
 namespace prodStdSimplex
 
-/--
-@isnad1 id=strongan.0h3v.s8.d026c2ba920f from=seed src=0 shape=d7f4e3fd vocab=9dbd663c
--/
 lemma strongAnodyneExtensions_unionProd_ι {m : ℕ} (k : Fin (m + 2)) (n : ℕ) :
     strongAnodyneExtensions (Subcomplex.unionProd.{u} Λ[m + 1, k] ∂Δ[n]).ι :=
   (pairing k n).strongAnodyneExtensions
 
-/--
-@isnad1 id=anodynee.0h3v.s8.67784fb555e5 from=seed src=0 shape=d7f4e3fd vocab=dae64096
--/
 lemma anodyneExtensions_unionProd_ι {m : ℕ} (k : Fin (m + 2)) (n : ℕ) :
     anodyneExtensions (Subcomplex.unionProd.{u} Λ[m + 1, k] ∂Δ[n]).ι :=
   (pairing k n).anodyneExtensions
@@ -75,9 +72,6 @@ section
 variable {X₁ X₂ Y₁ Y₂ E B : SSet.{u}}
   {i : X₁ ⟶ Y₁} {j : X₂ ⟶ Y₂} {p : E ⟶ B}
 
-/--
-@isnad1 id=fibratio.0h7v.s8.10faa32fa078 from=seed src=0 shape=83e0bdbe vocab=4bc21ee3
--/
 lemma fibration_pullbackObjObjπ [Mono i] [Fibration p]
     (sq₁₃ : MonoidalClosed.internalHom.PullbackObjObj i p) :
     Fibration sq₁₃.π := by
@@ -103,9 +97,6 @@ lemma fibration_pullbackObjObjπ [Mono i] [Fibration p]
     Subcomplex.unionProd.pushoutObjObj_ι]
   exact prodStdSimplex.anodyneExtensions_unionProd_ι _ _ _ hp
 
-/--
-@isnad1 id=anodynee.0h8v.s8.e6888e07e463 from=seed src=0 shape=0d90a848 vocab=520e3588
--/
 lemma anodyneExtensions_pushoutObjObjι
     (sq₁₂ : (curriedTensor _).PushoutObjObj i j) [Mono i] (hj : anodyneExtensions j) :
     anodyneExtensions sq₁₂.ι := by
@@ -116,9 +107,6 @@ lemma anodyneExtensions_pushoutObjObjι
   rw [← HomotopicalAlgebra.fibration_iff] at hp ⊢
   exact fibration_pullbackObjObjπ sq₁₃
 
-/--
-@isnad1 id=anodynee.0h8v.s8.c95027ad5f93 from=seed src=0 shape=07473c19 vocab=520e3588
--/
 lemma anodyneExtensions_pushoutObjObjι'
     (sq₁₂ : (curriedTensor _).PushoutObjObj i j)
     [Mono j] (hi : anodyneExtensions i) :
@@ -129,36 +117,24 @@ lemma anodyneExtensions_pushoutObjObjι'
 
 end
 
-/--
-@isnad1 id=anodynee.0h5v.s6.ceb744aa9b37 from=seed src=0 shape=87c1ec2b vocab=e2a67357
--/
 lemma anodyneExtensions_unionProd_ι
     {X Y : SSet.{u}} (A : X.Subcomplex) (B : Y.Subcomplex)
     (hB : anodyneExtensions B.ι) :
     anodyneExtensions (A.unionProd B).ι :=
   anodyneExtensions_pushoutObjObjι (Subcomplex.unionProd.pushoutObjObj A B) hB
 
-/--
-@isnad1 id=anodynee.0h5v.s6.fbe6f7fbade8 from=seed src=0 shape=d199ade1 vocab=e2a67357
--/
 lemma anodyneExtensions_unionProd_ι'
     {X Y : SSet.{u}} (A : X.Subcomplex) (B : Y.Subcomplex)
     (hA : anodyneExtensions A.ι) :
     anodyneExtensions (A.unionProd B).ι :=
   anodyneExtensions_pushoutObjObjι' (Subcomplex.unionProd.pushoutObjObj A B) hA
 
-/--
-@isnad1 id=anodynee.0h5v.s6.0f2e93b05132 from=seed src=0 shape=69d1a85a vocab=d216d504
--/
 lemma anodyneExtensions.whiskerRight
     {X Y : SSet.{u}} {f : X ⟶ Y} (hf : anodyneExtensions f) (Z : SSet.{u}) :
     anodyneExtensions (f ▷ Z) :=
   anodyneExtensions_pushoutObjObjι'
     (.ofIsInitialRight (curriedTensor _) f (initial.to Z) initialIsInitial) hf
 
-/--
-@isnad1 id=anodynee.0h5v.s6.ecf598459a58 from=seed src=0 shape=74dc22d5 vocab=b79c5d6a
--/
 lemma anodyneExtensions.whiskerLeft
     {X Y : SSet.{u}} {f : X ⟶ Y} (hf : anodyneExtensions f) (Z : SSet.{u}) :
     anodyneExtensions (Z ◁ f) :=

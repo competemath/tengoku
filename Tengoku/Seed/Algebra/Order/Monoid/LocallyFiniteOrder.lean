@@ -2,35 +2,34 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Subgroup.Ker
-public import Tengoku.Seed.Algebra.Order.Group.Units
 public import Tengoku.Seed.Algebra.Order.Hom.MonoidWithZero
 public import Tengoku.Seed.Algebra.Order.Hom.TypeTags
 public import Tengoku.Seed.Algebra.Order.Ring.Int
 public import Tengoku.Seed.Data.Nat.Cast.Order.Ring
-public import Tengoku.Seed.Tactic.Abel
-public import Tengoku.Seed.Algebra.Group.Embedding
 public import Tengoku.Seed.Order.Interval.Finset.Basic
 
-/-!
+import Tengoku.Seed.Algebra.Group.Embedding
+import Tengoku.Seed.Algebra.Group.Subgroup.Ker
+import Tengoku.Seed.Tactic.Abel
 
+/-!
 # Locally Finite Linearly Ordered Abelian Groups
 
 ## Main results
-- `LocallyFiniteOrder.orderAddMonoidEquiv`:
+
+* `LocallyFiniteOrder.orderAddMonoidEquiv`:
   Any nontrivial linearly ordered additive abelian group that is locally finite is
   isomorphic to `ℤ`.
-- `LocallyFiniteOrder.orderMonoidEquiv`:
+* `LocallyFiniteOrder.orderMonoidEquiv`:
   Any nontrivial linearly ordered abelian group that is locally finite is isomorphic to
   `Multiplicative ℤ`.
-- `LocallyFiniteOrder.orderMonoidWithZeroEquiv`:
+* `LocallyFiniteOrder.orderMonoidWithZeroEquiv`:
   Any nontrivial linearly ordered abelian group with zero that is locally finite
   is isomorphic to `ℤᵐ⁰`.
-
 -/
 
 @[expose] public section
@@ -79,7 +78,7 @@ def LocallyFiniteOrder.addMonoidHom :
   map_zero' := by simp
   map_add' a b := by
     wlog hab : a ≤ b generalizing a b
-    · convert! this b a (le_of_not_ge hab) using 1 <;> simp only [add_comm]
+    · convert this b a (le_of_not_ge hab) using 1 <;> simp only [add_comm]
     obtain ha | ha := le_total 0 a <;> obtain hb | hb := le_total 0 b
     · have : -b ≤ a := by trans 0 <;> simp [ha, hb]
       simp [ha, hb, card_Ico_zero_add, this]
@@ -133,15 +132,15 @@ lemma LocallyFiniteOrder.orderAddMonoidHom_bijective [Nontrivial G] :
   have ⟨a, ha⟩ := exists_zero_lt (α := G)
   obtain ⟨b, hb⟩ := exists_covBy_of_wellFoundedLT (α := Icc 0 a) (a := ⟨0, by simpa using! ha.le⟩)
     (fun H ↦ ha.not_ge (@H ⟨a, by simpa using! ha.le⟩ ha.le))
-  use b.1
-  have : 0 ≤ b.1 := hb.1.le
-  suffices Ico 0 b.1 = {0} by simpa [orderAddMonoidHom, addMonoidHom, this]
+  use b.val
+  have : 0 ≤ b.val := hb.1.le
+  suffices Ico 0 b.val = {0} by simpa [orderAddMonoidHom, addMonoidHom, this]
   ext x
   simp only [mem_Ico, mem_singleton]
   constructor
   · rintro ⟨h₁, h₂⟩
     by_contra hx'
-    have := b.2
+    have := b.property
     simp only [Finset.mem_Icc] at this
     exact hb.2 (c := ⟨x, by simpa [h₁] using! h₂.le.trans this.2⟩)
       (lt_of_le_of_ne h₁ (by simpa using! Ne.symm hx')) h₂
@@ -179,7 +178,7 @@ def LocallyFiniteOrder.orderMonoidHom (G : Type*) [CommGroup G] [LinearOrder G]
     [IsOrderedMonoid G] [LocallyFiniteOrder G] :
     G →*o Multiplicative ℤ :=
   have : LocallyFiniteOrder (Additive G) := ‹LocallyFiniteOrder G›
-  ⟨(orderAddMonoidHom (Additive G)).toMultiplicative, (orderAddMonoidHom (Additive G)).2⟩
+  ⟨(orderAddMonoidHom (Additive G)).toMultiplicative, (orderAddMonoidHom (Additive G)).monotone'⟩
 
 lemma LocallyFiniteOrder.orderMonoidHom_strictMono {G : Type*} [CommGroup G] [LinearOrder G]
     [IsOrderedMonoid G] [LocallyFiniteOrder G] :

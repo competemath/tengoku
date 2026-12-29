@@ -2,7 +2,7 @@
 Copyright (c) 2026 Jack McKoen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jack McKoen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,12 +10,11 @@ public import Tengoku.Seed.CategoryTheory.Adhesive.Basic
 public import Tengoku.Seed.CategoryTheory.Subobject.Basic
 
 /-!
-
 # Subobjects in adhesive categories
 
 ## Main Results
-- Subobjects in adhesive categories have binary coproducts
 
+* Subobjects in adhesive categories have binary coproducts
 -/
 
 @[expose] public section
@@ -28,7 +27,6 @@ universe v u
 
 variable {C : Type u} [Category.{v} C] [Adhesive C] {X : C}
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Given an object `X` of an adhesive category `C`, the coproduct of two subobjects of `X` is their
   pushout in `C` over their pullback. -/
 noncomputable def isColimitBinaryCofan (a b : Subobject X) :

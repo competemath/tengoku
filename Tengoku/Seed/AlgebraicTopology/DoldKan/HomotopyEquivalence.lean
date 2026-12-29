@@ -2,27 +2,26 @@
 Copyright (c) 2022 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.DoldKan.Normalized
 
 /-!
-
 # The normalized Moore complex and the alternating face map complex are homotopy equivalent
 
 In this file, when the category `A` is abelian, we obtain the homotopy equivalence
 `homotopyEquivNormalizedMooreComplexAlternatingFaceMapComplex` between the
 normalized Moore complex and the alternating face map complex of a simplicial object in `A`.
-
 -/
 
 @[expose] public section
 
-
 open CategoryTheory CategoryTheory.Category CategoryTheory.Limits
-  CategoryTheory.Preadditive Simplicial DoldKan
+  CategoryTheory.Preadditive
+
+open scoped Simplicial DoldKan
 
 noncomputable section
 
@@ -49,9 +48,6 @@ def homotopyQToZero (q : ℕ) : Homotopy (Q q : K[X] ⟶ _) 0 :=
   Homotopy.equivSubZero.toFun (homotopyPToId X q).symm
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.1h4v.s8.2e0f70c90c2b from=seed src=0 shape=b2d88ab6 vocab=2f63303f
--/
 theorem homotopyPToId_eventually_constant {q n : ℕ} (hqn : n < q) :
     ((homotopyPToId X (q + 1)).hom n (n + 1) : X _⦋n⦌ ⟶ X _⦋n + 1⦌) =
       (homotopyPToId X q).hom n (n + 1) := by
@@ -75,7 +71,6 @@ def homotopyPInftyToId : Homotopy (PInfty : K[X] ⟶ _) (𝟙 _) where
           homotopyPToId_eventually_constant X (Nat.lt_add_one (Nat.succ n)),
           Homotopy.dNext_succ_chainComplex, Homotopy.prevD_chainComplex]
         using (homotopyPToId X (n + 2)).comm (n + 1)
-
 
 /-- The inclusion of the Moore complex in the alternating face map complex
 is a homotopy equivalence -/

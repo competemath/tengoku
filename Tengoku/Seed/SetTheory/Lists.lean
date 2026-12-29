@@ -2,7 +2,7 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,10 @@ public import Tengoku.Seed.Algebra.Order.Group.Nat
 public import Tengoku.Seed.Algebra.Order.Monoid.NatCast
 public import Tengoku.Seed.Algebra.Ring.Nat
 public import Tengoku.Seed.Data.Sigma.Basic
-public import Tengoku.Seed.Std.Tactic.Lint.TypeClass
+public import Tengoku.Seed.Util.CompileInductive
+
+import Tengoku.Seed.Std.Linter.TypeClass
+import Tengoku.Seed.Std.Tactic.SeqFocus
 
 /-!
 # A computable model of ZFA without infinity
@@ -18,19 +21,21 @@ public import Tengoku.Seed.Std.Tactic.Lint.TypeClass
 In this file we define finite hereditary lists. This is useful for calculations in naive set theory.
 
 We distinguish two kinds of ZFA lists:
+
 * Atoms. Directly correspond to an element of the original type.
 * Proper ZFA lists. Can be thought of (but are not implemented) as a list of ZFA lists (not
   necessarily proper).
 
 For example, `Lists ℕ` contains stuff like `23`, `[]`, `[37]`, `[1, [[2], 3], 4]`.
 
-## Implementation note
+## Implementation notes
 
 As we want to be able to append both atoms and proper ZFA lists to proper ZFA lists, it's handy that
 atoms and proper ZFA lists belong to the same type, even though atoms of `α` could be modelled as
 `α` directly. But we don't want to be able to append anything to atoms.
 
 This calls for a two-step definition of ZFA lists:
+
 * First, define ZFA prelists as atoms and proper ZFA prelists. Those proper ZFA prelists are defined
   by inductive appending of (not necessarily proper) ZFA lists.
 * Second, define ZFA lists by rubbing out the distinction between atoms and proper lists.
@@ -46,7 +51,6 @@ This calls for a two-step definition of ZFA lists:
 -/
 
 @[expose] public section
-
 
 variable {α : Type*}
 
@@ -229,7 +233,7 @@ theorem to_ofList (l : List (Lists α)) : toList (ofList l) = l := by simp [ofLi
 
 set_option backward.isDefEq.respectTransparency false in
 theorem of_toList : ∀ {l : Lists α}, IsList l → ofList (toList l) = l
-  | ⟨true, l⟩, _ => by simp_all [ofList, of']
+  | ⟨true, l⟩, _ => by simp [ofList, of']
 
 instance : Inhabited (Lists α) :=
   ⟨of' Lists'.nil⟩

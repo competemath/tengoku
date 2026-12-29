@@ -2,16 +2,17 @@
 Copyright (c) 2021 Alex J. Best. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alex J. Best, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Field.Defs
+public import Tengoku.Seed.Algebra.Group.Action.Defs
 public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Scalar
-public import Tengoku.Seed.Algebra.Order.GroupWithZero.OrderIso
 public import Tengoku.Seed.Algebra.Order.Ring.Defs
 public import Tengoku.Seed.Order.Interval.Set.OrderIso
-public import Tengoku.Seed.Algebra.Group.Action.Defs
+
+import Tengoku.Seed.Algebra.Order.GroupWithZero.OrderIso
 
 /-!
 # Pointwise operations on ordered algebraic objects

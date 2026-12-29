@@ -2,13 +2,14 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.Extension.Cotangent.Basis
-public import Tengoku.Seed.RingTheory.Extension.Cotangent.Free
 public import Tengoku.Seed.RingTheory.Smooth.Locus
+
+import Tengoku.Seed.RingTheory.Extension.Cotangent.Free
 
 /-!
 # Standard smooth of free Kaehler differentials
@@ -21,12 +22,12 @@ From this we deduce relations of standard smooth with other local properties.
 
 ## Main results
 
-- `IsStandardSmooth.iff_exists_basis_kaehlerDifferential`: An `R`-algebra `S` of finite
+* `IsStandardSmooth.iff_exists_basis_kaehlerDifferential`: An `R`-algebra `S` of finite
   presentation is standard smooth if and only if `H¹(S/R) = 0` and `Ω[S⁄R]` is free on
   `{d sᵢ}ᵢ` for some `sᵢ : S`.
-- `Etale.iff_isStandardSmoothOfRelativeDimension_zero`: An `R`-algebra `S` is
+* `Etale.iff_isStandardSmoothOfRelativeDimension_zero`: An `R`-algebra `S` is
   étale if and only if it is standard smooth of relative dimension zero.
-- `IsSmoothAt.exists_notMem_isStandardSmooth`: If `S` is `R`-smooth at a prime `p`,
+* `IsSmoothAt.exists_notMem_isStandardSmooth`: If `S` is `R`-smooth at a prime `p`,
   it is standard smooth on a standard open containing `p`.
 
 ## Notes

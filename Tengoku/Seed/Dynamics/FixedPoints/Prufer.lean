@@ -2,19 +2,19 @@
 Copyright (c) 2022 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Action.Pointwise.Set.Basic
-public import Tengoku.Seed.Dynamics.FixedPoints.Basic
+
+import Tengoku.Seed.Dynamics.FixedPoints.Basic
 
 /-!
 # Results about pointwise operations on sets with iteration.
 -/
 
 public section
-
 
 open scoped Pointwise
 

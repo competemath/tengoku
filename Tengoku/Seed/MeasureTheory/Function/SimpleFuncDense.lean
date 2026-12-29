@@ -2,12 +2,12 @@
 Copyright (c) 2019 Zhouhang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zhouhang Zhou, Yury Kudryashov, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.Function.SimpleFunc
 public import Tengoku.Seed.MeasureTheory.Constructions.BorelSpace.Metrizable
+public import Tengoku.Seed.MeasureTheory.Function.SimpleFunc
 
 /-!
 # Density of simple functions
@@ -50,7 +50,6 @@ local infixr:25 " →ₛ " => SimpleFunc
 namespace SimpleFunc
 
 /-! ### Pointwise approximation by simple functions -/
-
 
 variable [MeasurableSpace α] [PseudoEMetricSpace α] [OpensMeasurableSpace α]
 
@@ -161,7 +160,7 @@ theorem tendsto_approxOn {f : β → α} (hf : Measurable f) {s : Set α} {y₀ 
   refine tendsto_nearestPt (closure_minimal ?_ isClosed_closure hx)
   simp -iota only [Nat.range_casesOn, closure_union, range_comp]
   exact
-    Subset.trans (image_closure_subset_closure_image continuous_subtype_val)
+    Subset.trans (image_closure_subset_closure_image continuous_subtypeVal)
       subset_union_right
 
 theorem edist_approxOn_mono {f : β → α} (hf : Measurable f) {s : Set α} {y₀ : α} (h₀ : y₀ ∈ s)

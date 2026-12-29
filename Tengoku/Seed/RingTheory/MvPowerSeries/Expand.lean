@@ -2,23 +2,21 @@
 Copyright (c) 2025 Wenrong Zou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Wenrong Zou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.MvPowerSeries.Substitution
-public import Tengoku.Seed.Algebra.CharP.Frobenius
-public import Tengoku.Seed.Algebra.MvPolynomial.Expand
 public import Tengoku.Seed.RingTheory.MvPolynomial.Expand
+public import Tengoku.Seed.RingTheory.MvPowerSeries.Substitution
 
 /-!
-## Expand multivariate power series
+# Expand multivariate power series
 
 Given a multivariate power series `φ`, one may replace every occurrence of `X i` by `X i ^ n`,
 for some nonzero natural number `n`.
 This operation is called `MvPowerSeries.expand` and it is an algebra homomorphism.
 
-### Main declaration
+## Main declaration
 
 * `MvPowerSeries.expand`: expand a multi variate power series by a nonzero factor of p,
   so `∑ aₙ xⁿ` becomes `∑ aₙ xⁿᵖ`.
@@ -30,9 +28,11 @@ namespace MvPowerSeries
 
 variable {σ τ R S : Type*} [CommRing R] [CommRing S] (p : ℕ) (hp : p ≠ 0)
 
-/-- Expand the power series by a factor of p, so `∑ aₙ xⁿ` becomes `∑ aₙ xⁿᵖ`.
+/--
+Expand the power series by a factor of p, so `∑ aₙ xⁿ` becomes `∑ aₙ xⁿᵖ`.
 
-See also `PowerSeries.expand`. -/
+See also `PowerSeries.expand`.
+-/
 noncomputable def expand : MvPowerSeries σ R →ₐ[R] MvPowerSeries σ R :=
   substAlgHom (HasSubst.X_pow hp)
 
@@ -98,7 +98,7 @@ theorem expand_mul_eq_comp :
 
 theorem expand_mul (φ : MvPowerSeries σ R) : φ.expand (p * q) (p.mul_ne_zero hp hq) =
     (φ.expand q hq).expand p hp :=
-  DFunLike.congr_fun (expand_mul_eq_comp p hp q hq) φ
+  congr($(expand_mul_eq_comp p hp q hq) φ)
 
 @[simp]
 theorem coeff_expand_smul (φ : MvPowerSeries σ R) (m : σ →₀ ℕ) :
@@ -238,13 +238,13 @@ theorem map_frobenius_expand {f : MvPowerSeries σ R} :
   intro n
   use (p • n)
   refine ⟨le_self_nsmul zero_le hp, ?_⟩
-  · have : (((trunc' R (p • n) f).expand p).map (frobenius R p)).toMvPowerSeries =
-      MvPowerSeries.map (frobenius R p) ((trunc' R (p • n) f).expand p) := by
-      simp only [MvPolynomial.map_expand, ← expand_eq_expand p hp, map_expand]
-      congr
-    rw [trunc'_map, trunc'_expand, ← trunc'_trunc'_pow (Nat.one_le_iff_ne_zero.mpr
-      (expChar_ne_zero R p)), ← MvPolynomial.coe_pow p, ← MvPolynomial.map_frobenius_expand, this,
-        trunc'_map, trunc'_expand_trunc' p hp (le_self_nsmul zero_le hp)]
+  have : (((trunc' R (p • n) f).expand p).map (frobenius R p)).toMvPowerSeries =
+    MvPowerSeries.map (frobenius R p) ((trunc' R (p • n) f).expand p) := by
+    simp only [MvPolynomial.map_expand, ← expand_eq_expand p hp, map_expand]
+    congr
+  rw [trunc'_map, trunc'_expand, ← trunc'_trunc'_pow, ← MvPolynomial.coe_pow p,
+    ← MvPolynomial.map_frobenius_expand, this, trunc'_map,
+    trunc'_expand_trunc' p hp (le_self_nsmul zero_le hp)]
 
 theorem map_iterateFrobenius_expand (f : MvPowerSeries σ R) (n : ℕ) :
     map (iterateFrobenius R p n) (expand (p ^ n) (pow_ne_zero n hp) f) = f ^ p ^ n := by
@@ -255,6 +255,16 @@ theorem map_iterateFrobenius_expand (f : MvPowerSeries σ R) (n : ℕ) :
     conv_lhs => rw [pow_succ, pow_mul, ← n_ih]
     simp_rw [← map_frobenius_expand p hp, pow_succ', add_comm k, iterateFrobenius_add,
       ← map_map, ← map_expand, ← expand_mul, iterateFrobenius_one]
+
+theorem _root_.FiniteField.MvPowerSeries.expand_card {K : Type*} [Field K] [Fintype K]
+    (f : MvPowerSeries σ K) :
+    f.expand (Fintype.card K) Fintype.card_ne_zero = f ^ (Fintype.card K) := by
+  obtain ⟨p, hp⟩ := CharP.exists K
+  rcases FiniteField.card K p with ⟨⟨n, npos⟩, ⟨hp, hn⟩⟩
+  have : Fact p.Prime := ⟨hp⟩
+  simp_rw [hn]
+  rw [← MvPowerSeries.map_iterateFrobenius_expand _ (NeZero.ne' p).symm, iterateFrobenius_eq_pow,
+    FiniteField.frobenius_pow hn, RingHom.one_def, MvPowerSeries.map_id, RingHom.id_apply]
 
 end ExpChar
 

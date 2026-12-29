@@ -2,7 +2,7 @@
 Copyright (c) 2024 Scott Carnahan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Scott Carnahan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -32,7 +32,6 @@ positive semi-definite on weight space and positive-definite on the span of root
 * `RootPairing.coxeterWeight_nonneg`: All pairs of roots have non-negative Coxeter weight.
 * `RootPairing.coxeterWeight_zero_iff_isOrthogonal` : A Coxeter weight vanishes iff the roots are
   orthogonal.
-
 -/
 
 @[expose] public section

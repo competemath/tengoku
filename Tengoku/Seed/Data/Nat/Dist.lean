@@ -2,12 +2,13 @@
 Copyright (c) 2014 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn, Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Group.Nat
 public import Tengoku.Seed.Algebra.Order.Ring.Canonical
+
+import Tengoku.Seed.Algebra.Order.Group.Nat
 
 /-!
 # Distance function on ℕ
@@ -16,7 +17,6 @@ This file defines a simple distance function on naturals from truncated subtract
 -/
 
 @[expose] public section
-
 
 namespace Nat
 

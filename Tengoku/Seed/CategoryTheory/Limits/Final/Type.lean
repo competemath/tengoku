@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,7 +22,6 @@ initial functors, but we provide a more down to earth proof.
 We also obtain the dual result that if `F` is final,
 then `F.colimitTypePrecomp : (F ⋙ P).ColimitType → P.ColimitType`
 is a bijection.
-
 -/
 
 @[expose] public section
@@ -49,7 +48,7 @@ lemma bijective_sectionsPrecomp (F : C ⥤ D) (P : D ⥤ Type w) [F.Initial] :
   refine ⟨fun s₁ s₂ h ↦ ?_, fun t ↦ ?_⟩
   · ext Y
     let X : CostructuredArrow F Y := Classical.arbitrary _
-    have := congr_fun (congr_arg Subtype.val h) X.left
+    have := congr($(h).val X.left)
     have h₁ := s₁.property X.hom
     have h₂ := s₂.property X.hom
     dsimp at this h₁ h₂
@@ -69,6 +68,13 @@ lemma bijective_sectionsPrecomp (F : C ⥤ D) (P : D ⥤ Type w) [F.Initial] :
     · ext X : 2
       simpa using (hval (F.obj X) (CostructuredArrow.mk (𝟙 _))).symm
 
+/-- When `F : C ⥤ D` is an initial functor, sections of `P : D ⥤ Type w` are equivalent
+to sections of `F ⋙ P` via `Functor.sectionsPrecomp`. -/
+@[implicit_reducible, simps! apply]
+noncomputable def sectionsEquivOfInitial (F : C ⥤ D) (P : D ⥤ Type w) [F.Initial] :
+    P.sections ≃ (F ⋙ P).sections :=
+  Equiv.ofBijective _ (bijective_sectionsPrecomp F P)
+
 /-- Given `P : D ⥤ Type w` and `F : C ⥤ D`, this is the obvious map
 `(F ⋙ P).ColimitType → P.ColimitType`. -/
 def colimitTypePrecomp (F : C ⥤ D) (P : D ⥤ Type w) :
@@ -81,7 +87,6 @@ lemma colimitTypePrecomp_ιColimitType (F : C ⥤ D) {P : D ⥤ Type w}
     colimitTypePrecomp F P ((F ⋙ P).ιColimitType i x) = P.ιColimitType (F.obj i) x :=
   rfl
 
-set_option backward.defeqAttrib.useBackward true in
 lemma bijective_colimitTypePrecomp (F : C ⥤ D) (P : D ⥤ Type w) [F.Final] :
     Function.Bijective (F.colimitTypePrecomp (P := P)) := by
   refine ⟨?_, fun x ↦ ?_⟩

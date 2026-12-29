@@ -2,19 +2,19 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Preadditive.FunctorCategory
 public import Tengoku.Seed.CategoryTheory.Linear.Basic
+
+import Tengoku.Seed.CategoryTheory.Preadditive.FunctorCategory
 
 /-!
 # Linear structure on functor categories
 
 If `C` and `D` are categories and `D` is `R`-linear,
 then `C ⥤ D` is also `R`-linear.
-
 -/
 
 @[expose] public section

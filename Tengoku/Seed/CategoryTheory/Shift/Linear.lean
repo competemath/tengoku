@@ -2,12 +2,12 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Shift.CommShift
 public import Tengoku.Seed.CategoryTheory.Localization.Linear
+public import Tengoku.Seed.CategoryTheory.Shift.CommShift
 
 /-!
 # Localization of the linearity of the shift functors
@@ -16,7 +16,6 @@ If `L : C ⥤ D` is a localization functor with respect to `W : MorphismProperty
 and both `C` and `D` have been equipped with `R`-linear category structures
 such that `L` is `R`-linear and the shift functors on `C` are `R`-linear,
 then the shift functors on `D` are `R`-linear.
-
 -/
 
 public section

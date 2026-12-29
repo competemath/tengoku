@@ -2,13 +2,14 @@
 Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.TangentCone.Defs
 public import Tengoku.Seed.Topology.Algebra.Group.Basic
-public import Tengoku.Seed.LinearAlgebra.Span.Basic
+
+import Tengoku.Seed.LinearAlgebra.Span.Basic
 
 /-!
 # Basic properties of tangent cones and sets with unique differentiability property
@@ -127,7 +128,7 @@ theorem uniqueDiffWithinAt_congr (st : 𝓝[s] x = 𝓝[t] x) :
 
 theorem uniqueDiffWithinAt_inter (ht : t ∈ 𝓝 x) :
     UniqueDiffWithinAt 𝕜 (s ∩ t) x ↔ UniqueDiffWithinAt 𝕜 s x :=
-  uniqueDiffWithinAt_congr <| (nhdsWithin_restrict' _ ht).symm
+  uniqueDiffWithinAt_congr (nhdsWithin_restrict' _ ht).symm
 
 theorem UniqueDiffWithinAt.inter (hs : UniqueDiffWithinAt 𝕜 s x) (ht : t ∈ 𝓝 x) :
     UniqueDiffWithinAt 𝕜 (s ∩ t) x :=
@@ -138,7 +139,7 @@ theorem UniqueDiffOn.inter (hs : UniqueDiffOn 𝕜 s) (ht : IsOpen t) : UniqueDi
 
 theorem uniqueDiffWithinAt_inter' (ht : t ∈ 𝓝[s] x) :
     UniqueDiffWithinAt 𝕜 (s ∩ t) x ↔ UniqueDiffWithinAt 𝕜 s x :=
-  uniqueDiffWithinAt_congr <| (nhdsWithin_restrict'' _ ht).symm
+  uniqueDiffWithinAt_congr (nhdsWithin_restrict'' _ ht).symm
 
 theorem UniqueDiffWithinAt.inter' (hs : UniqueDiffWithinAt 𝕜 s x) (ht : t ∈ 𝓝[s] x) :
     UniqueDiffWithinAt 𝕜 (s ∩ t) x :=
@@ -178,9 +179,9 @@ theorem AccPt.of_mem_tangentConeAt_ne_zero [T2Space E] {y : E} (hy : y ∈ tange
 
 theorem UniqueDiffWithinAt.accPt [T2Space E] [Nontrivial E] (h : UniqueDiffWithinAt 𝕜 s x) :
     AccPt x (𝓟 s) := by
-  by_contra! h'
+  by_contra h'
   have : Dense (Submodule.span 𝕜 (0 : Set E) : Set E) :=
-    h.1.mono <| by gcongr; exact tangentConeAt_subset_zero h'
+    h.dense_tangentConeAt.mono <| by gcongr; exact tangentConeAt_subset_zero h'
   simp [dense_iff_closure_eq] at this
 
 end Module
@@ -203,7 +204,7 @@ variable [(𝓝[≠] (0 : 𝕜)).NeBot]
 
 @[simp]
 theorem tangentConeAt_univ : tangentConeAt 𝕜 univ x = univ := by
-  simp [tangentConeAt]
+  simp [tangentConeAt_def]
 
 theorem tangentConeAt_of_mem_nhds [ContinuousAdd E] (h : s ∈ 𝓝 x) : tangentConeAt 𝕜 s x = univ := by
   rw [← s.univ_inter, tangentConeAt_inter_nhds h, tangentConeAt_univ]
@@ -213,7 +214,7 @@ end TVS
 section UniqueDiff
 
 /-!
-### Properties of `UniqueDiffWithinAt` and `UniqueDiffOn`
+## Properties of `UniqueDiffWithinAt` and `UniqueDiffOn`
 
 This section is devoted to properties of the predicates `UniqueDiffWithinAt` and `UniqueDiffOn`. -/
 

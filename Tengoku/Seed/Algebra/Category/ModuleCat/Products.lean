@@ -2,14 +2,12 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Basic
-public import Tengoku.Seed.LinearAlgebra.Pi
 public import Tengoku.Seed.Algebra.DirectSum.Module
-public import Tengoku.Seed.Tactic.CategoryTheory.Elementwise
 
 /-!
 # The concrete products in the category of modules are products in the categorical sense.
@@ -30,7 +28,7 @@ section product
 
 /-- The product cone induced by the concrete product. -/
 def productCone : Fan Z :=
-  Fan.mk (ModuleCat.of R (∀ i : ι, Z i)) fun i =>
+  Fan.mk ↧(∀ i : ι, Z i) fun i =>
     ofHom (LinearMap.proj i : (∀ i : ι, Z i) →ₗ[R] Z i)
 
 /-- The concrete product cone is limiting. -/
@@ -39,7 +37,7 @@ def productConeIsLimit : IsLimit (productCone Z) where
   uniq s m w := by
     ext x
     funext i
-    exact DFunLike.congr_fun (congr_arg Hom.hom (w ⟨i⟩)) x
+    congrm $(w ⟨i⟩) x
 
 -- While we could use this to construct a `HasProducts (ModuleCat R)` instance,
 -- we already have `HasLimits (ModuleCat R)` in `Algebra.Category.ModuleCat.Limits`.
@@ -48,7 +46,7 @@ variable [HasProduct Z]
 /-- The categorical product of a family of objects in `ModuleCat`
 agrees with the usual module-theoretical product.
 -/
-noncomputable def piIsoPi : ∏ᶜ Z ≅ ModuleCat.of R (∀ i, Z i) :=
+noncomputable def piIsoPi : ∏ᶜ Z ≅ ↧(∀ i, Z i) :=
   limit.isoLimitCone ⟨_, productConeIsLimit Z⟩
 
 -- We now show this isomorphism commutes with the inclusion of the kernel into the source.
@@ -72,7 +70,7 @@ variable [DecidableEq ι]
 
 /-- The coproduct cone induced by the concrete coproduct. -/
 def coproductCocone : Cofan Z :=
-  Cofan.mk (ModuleCat.of R (⨁ i : ι, Z i)) fun i => ofHom (DirectSum.lof R ι (fun i ↦ Z i) i)
+  Cofan.mk ↧(⨁ i : ι, Z i) fun i => ofHom (DirectSum.lof R ι (fun i ↦ Z i) i)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The concrete coproduct cone is colimiting. -/
@@ -97,7 +95,7 @@ variable [HasCoproduct Z]
 /-- The categorical coproduct of a family of objects in `ModuleCat`
 agrees with direct sum.
 -/
-noncomputable def coprodIsoDirectSum : ∐ Z ≅ ModuleCat.of R (⨁ i, Z i) :=
+noncomputable def coprodIsoDirectSum : ∐ Z ≅ ↧(⨁ i, Z i) :=
   colimit.isoColimitCocone ⟨_, coproductCoconeIsColimit Z⟩
 
 @[simp, elementwise]

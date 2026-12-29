@@ -2,7 +2,7 @@
 Copyright (c) 2022 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang, Kevin Buzzard
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ An object `J` is injective iff every morphism into `J` can be obtained by extend
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -191,7 +190,6 @@ open CategoryTheory.Functor
 variable {D : Type u₂} [Category.{v₂} D]
 variable {L : C ⥤ D} {R : D ⥤ C} [PreservesMonomorphisms L]
 
-set_option backward.defeqAttrib.useBackward true in
 theorem injective_of_adjoint (adj : L ⊣ R) (J : D) [Injective J] : Injective <| R.obj J :=
   ⟨fun {A} {_} g f im =>
     ⟨adj.homEquiv _ _ (factorThru ((adj.homEquiv A J).symm g) (L.map f)),
@@ -367,6 +365,7 @@ lemma Retract.injective {X Y : C} (h : Retract X Y) [i : Injective Y] : Injectiv
   refine Injective.mk (fun {A B} f e _ ↦ ?_)
   rcases i.factors (f ≫ h.i) e with ⟨g, hg⟩
   use g ≫ h.r
-  simp [Category.assoc', hg]
+  rw [← Category.assoc, hg]
+  simp
 
 end CategoryTheory

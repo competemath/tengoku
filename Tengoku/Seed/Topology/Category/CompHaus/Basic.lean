@@ -2,15 +2,15 @@
 Copyright (c) 2020 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz, Bhavik Mehta, Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Monad.Limits
-public import Tengoku.Seed.Topology.Compactification.StoneCech
-public import Tengoku.Seed.Topology.UrysohnsLemma
 public import Tengoku.Seed.Topology.Category.CompHausLike.Basic
 public import Tengoku.Seed.Topology.Category.TopCat.Limits.Basic
+public import Tengoku.Seed.Topology.Compactification.StoneCech
+public import Tengoku.Seed.Topology.UrysohnsLemma
 
 /-!
 # The category of Compact Hausdorff Spaces
@@ -31,11 +31,9 @@ definitions are introduced.
 
 The category `CompHaus` is defined using the structure `CompHausLike`. See the file
 `CompHausLike.Basic` for more information.
-
 -/
 
 @[expose] public section
-
 
 universe v u
 
@@ -47,7 +45,7 @@ abbrev CompHaus := CompHausLike (fun _ ↦ True)
 namespace CompHaus
 
 instance : Inhabited CompHaus :=
-  ⟨{ toTop := TopCat.of PEmpty, prop := trivial}⟩
+  ⟨{ toTop := ↧PEmpty, prop := trivial}⟩
 
 instance : CoeSort CompHaus Type* :=
   ⟨fun X => X.toTop⟩
@@ -65,7 +63,12 @@ instance : HasProp (fun _ ↦ True) X := ⟨trivial⟩
 /-- A constructor for objects of the category `CompHaus`,
 taking a type, and bundling the compact Hausdorff topology
 found by typeclass inference. -/
-abbrev of : CompHaus := CompHausLike.of _ X
+abbrev of : CompHaus := ↧X
+
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `CompHaus.of X` as `↧X`. -/
+@[app_delab CompHaus.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
 
 end CompHaus
 
@@ -78,7 +81,7 @@ compact Hausdorff spaces.
 -/
 @[simps!]
 def stoneCechObj (X : TopCat) : CompHaus :=
-  CompHaus.of (StoneCech X)
+  ↧(StoneCech X)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- (Implementation) The bijection of homsets to establish the reflective adjunction of compact
@@ -88,22 +91,22 @@ noncomputable def stoneCechEquivalence (X : TopCat.{u}) (Y : CompHaus.{u}) :
     (stoneCechObj X ⟶ Y) ≃ (X ⟶ compHausToTop.obj Y) where
   toFun f := TopCat.ofHom
     { toFun := f ∘ stoneCechUnit
-      continuous_toFun := f.hom.hom.2.comp (@continuous_stoneCechUnit X _) }
+      continuous_toFun := Continuous.comp (by fun_prop) (@continuous_stoneCechUnit X _) }
   invFun f := CompHausLike.ofHom _
-    { toFun := stoneCechExtend f.hom.2
-      continuous_toFun := continuous_stoneCechExtend f.hom.2 }
+    { toFun := stoneCechExtend (by fun_prop)
+      continuous_toFun := continuous_stoneCechExtend (map_continuous f.hom) }
   left_inv := by
     rintro ⟨f, hf : Continuous f⟩
     ext x
     refine congr_fun ?_ x
     apply Continuous.ext_on denseRange_stoneCechUnit (continuous_stoneCechExtend _) hf
-    · rintro _ ⟨y, rfl⟩
-      apply congr_fun (stoneCechExtend_extends (hf.comp _)) y
-      apply continuous_stoneCechUnit
+    rintro _ ⟨y, rfl⟩
+    apply congr_fun (stoneCechExtend_extends (hf.comp _)) y
+    apply continuous_stoneCechUnit
   right_inv := by
     rintro ⟨f, hf : Continuous f⟩
     ext
-    exact congr_fun (stoneCechExtend_extends hf) _
+    congrm $(stoneCechExtend_extends hf) _
 
 /-- The Stone-Cech compactification functor from topological spaces to compact Hausdorff spaces,
 left adjoint to the inclusion functor.
@@ -205,7 +208,7 @@ theorem epi_iff_surjective {X Y : CompHaus.{u}} (f : X ⟶ Y) : Epi f ↔ Functi
       rw [← cancel_epi f]
       ext x : 4
       simp [g, h, Z, hφ0 (Set.mem_range_self x)]
-    apply_fun fun e => (e y).down.1 at H
+    apply_fun fun e => (e y).down.val at H
     dsimp [g, h, Z] at H
     simp only [hφ1 (Set.mem_singleton y), Pi.one_apply] at H
     exact zero_ne_one H

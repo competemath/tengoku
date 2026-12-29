@@ -2,11 +2,10 @@
 Copyright (c) 2021 Thomas Browning. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning, Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Center
 public import Tengoku.Seed.Algebra.Group.IsCommutative
 public import Tengoku.Seed.Algebra.Group.Subsemigroup.Basic
 public import Tengoku.Seed.GroupTheory.Subsemigroup.Center
@@ -82,26 +81,16 @@ lemma closure_le_centralizer_centralizer (s : Set M) :
 /-- If all the elements of a set `s` commute, then `closure s` is commutative. -/
 @[to_additive
 /-- If all the elements of a set `s` commute, then `closure s` is commutative. -/]
-theorem isMulCommutative_closure {s : Set M} (hcomm : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) :
+theorem isMulCommutative_closure {s : Set M} (hcomm : s.Pairwise Commute) :
     IsMulCommutative (closure s) :=
   have := closure_le_centralizer_centralizer s
   .of_setLike_mul_comm fun _ h₁ _ h₂ ↦
     Set.centralizer_centralizer_comm_of_comm hcomm _ (this h₁) _ (this h₂)
 
-open scoped IsMulCommutative in
-/-- If all the elements of a set `s` commute, then `closure s` is a commutative semigroup. -/
-@[to_additive (attr := deprecated isMulCommutative_closure (since := "2026-03-09"))
-/-- If all the elements of a set `s` commute, then `closure s` forms an additive
-commutative semigroup. -/]
-abbrev closureCommSemigroupOfComm {s : Set M} (hcomm : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) :
-    CommSemigroup (closure s) :=
-  haveI := isMulCommutative_closure M hcomm
-  inferInstance
-
 @[to_additive]
 instance instIsMulCommutative_closure {S : Type*} [SetLike S M] [MulMemClass S M] (s : S)
     [IsMulCommutative s] : IsMulCommutative (closure (s : Set M)) :=
-  isMulCommutative_closure _ fun _ h₁ _ h₂ => setLike_mul_comm h₁ h₂
+  isMulCommutative_closure _ fun _ h₁ _ h₂ _ => setLike_mul_comm h₁ h₂
 
 end
 

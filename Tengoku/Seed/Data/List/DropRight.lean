@@ -2,26 +2,26 @@
 Copyright (c) 2022 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.List.Induction
 public import Tengoku.Seed.Data.List.TakeWhile
 
-/-!
+import Tengoku.Seed.Data.List.Induction
 
+/-!
 # Dropping or taking from lists on the right
 
 Taking or removing element from the tail end of a list
 
 ## Main definitions
 
-- `rdrop n`: drop `n : ℕ` elements from the tail
-- `rtake n`: take `n : ℕ` elements from the tail
-- `rdropWhile p`: remove all the elements from the tail of a list until it finds the first element
+* `rdrop n`: drop `n : ℕ` elements from the tail
+* `rtake n`: take `n : ℕ` elements from the tail
+* `rdropWhile p`: remove all the elements from the tail of a list until it finds the first element
   for which `p : α → Bool` returns false. This element and everything before is returned.
-- `rtakeWhile p`:  Returns the longest terminal segment of a list for which `p : α → Bool` returns
+* `rtakeWhile p`:  Returns the longest terminal segment of a list for which `p : α → Bool` returns
   true.
 
 ## Implementation detail
@@ -31,7 +31,6 @@ The two predicate-based methods operate by performing the regular "from-left" op
 The other two rely on `List.length l` so they still traverse the list twice. One could construct
 another function that takes a `L : ℕ` and use `L - n`. Under a proof condition that
 `L = l.length`, the function would do the right thing.
-
 -/
 
 @[expose] public section

@@ -2,14 +2,14 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Localization.HasLocalization
-public import Tengoku.Seed.CategoryTheory.Center.Localization
 public import Tengoku.Seed.CategoryTheory.Center.Linear
+public import Tengoku.Seed.CategoryTheory.Center.Localization
 public import Tengoku.Seed.CategoryTheory.Linear.LinearFunctor
+public import Tengoku.Seed.CategoryTheory.Localization.HasLocalization
 
 /-!
 # Localization of linear categories
@@ -17,7 +17,6 @@ public import Tengoku.Seed.CategoryTheory.Linear.LinearFunctor
 If `L : C ⥤ D` is an additive localization functor between preadditive categories,
 and `C` is `R`-linear, we show that `D` can also be equipped with an `R`-linear
 structure such that `L` is an `R`-linear functor.
-
 -/
 
 @[expose] public section
@@ -75,7 +74,6 @@ variable {E : Type*} [Category* E]
   (R : Type*) [Ring R]
   [Linear R C] [Linear R D] [Linear R E] [L.Linear R]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma functor_linear_iff (F : C ⥤ E) (G : D ⥤ E) [Lifting L W F G] :
     F.Linear R ↔ G.Linear R := by
   constructor

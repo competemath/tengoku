@@ -2,14 +2,13 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Sites.LeftExact
 public import Tengoku.Seed.CategoryTheory.Sites.PreservesSheafification
 public import Tengoku.Seed.CategoryTheory.Sites.Subsheaf
-public import Tengoku.Seed.CategoryTheory.Sites.Whiskering
 
 /-!
 # Locally injective morphisms of (pre)sheaves
@@ -22,7 +21,6 @@ if `x` and `y` are two elements of some `F₁.obj U` such
 the images of `x` and `y` in `F₂.obj U` coincide, then
 the equality `x = y` must hold locally, i.e. after restriction
 by the maps of a covering sieve.
-
 -/
 
 @[expose] public section
@@ -81,7 +79,7 @@ lemma equalizerSieve_mem [IsLocallyInjective J φ]
 lemma isLocallyInjective_of_injective (hφ : ∀ (X : Cᵒᵖ), Function.Injective (φ.app X)) :
     IsLocallyInjective J φ where
   equalizerSieve_mem {X} x y h := by
-    convert! J.top_mem X.unop
+    convert J.top_mem X.unop
     ext Y f
     simp only [equalizerSieve_apply, op_unop, Sieve.top_apply, iff_true]
     apply hφ
@@ -112,11 +110,11 @@ lemma isLocallyInjective_iff_equalizerSieve_mem_imp :
     let S := equalizerSieve (φ.app _ x) (φ.app _ y)
     let T : ∀ ⦃Y : C⦄ ⦃f : Y ⟶ X.unop⦄ (_ : S f), Sieve Y := fun Y f _ =>
       equalizerSieve (F₁.map f.op x) ((F₁.map f.op y))
-    refine J.superset_covering ?_ (J.transitive h (Sieve.bind S.1 T) ?_)
+    refine J.superset_covering ?_ (J.transitive h (Sieve.bind S.arrows T) ?_)
     · rintro Y f ⟨Z, a, g, hg, ha, rfl⟩
       simpa using! ha
     · intro Y f hf
-      refine J.superset_covering (Sieve.le_pullback_bind S.1 T _ hf)
+      refine J.superset_covering (Sieve.le_pullback_bind S.arrows T _ hf)
         (equalizerSieve_mem J φ _ _ ?_)
       rw [NatTrans.naturality_apply, NatTrans.naturality_apply]
       exact hf
@@ -184,7 +182,7 @@ instance isLocallyInjective_toPlus (P : Cᵒᵖ ⥤ Type (max u v)) :
   equalizerSieve_mem {X} x y h := by
     rw [toPlus_eq_mk, toPlus_eq_mk, eq_mk_iff_exists] at h
     obtain ⟨W, h₁, h₂, eq⟩ := h
-    exact J.superset_covering (fun Y f hf => congr_fun (congr_arg Subtype.val eq) ⟨Y, f, hf⟩) W.2
+    exact J.superset_covering (fun Y f hf => congr($(eq).val ⟨Y, f, hf⟩)) W.property
 
 set_option backward.isDefEq.respectTransparency false in
 instance isLocallyInjective_toSheafify (P : Cᵒᵖ ⥤ Type (max u v)) :
@@ -227,20 +225,20 @@ instance isLocallyInjective_of_iso [IsIso φ] : IsLocallyInjective φ := by
 lemma mono_of_injective
     (hφ : ∀ (X : Cᵒᵖ), Function.Injective (φ.hom.app X)) : Mono φ :=
   have : ∀ X, Mono (φ.hom.app X) := fun X ↦ ConcreteCategory.mono_of_injective _ (hφ X)
-  (sheafToPresheaf _ _).mono_of_mono_map (NatTrans.mono_of_mono_app φ.1)
+  (sheafToPresheaf _ _).mono_of_mono_map (NatTrans.mono_of_mono_app φ.hom)
 
 variable [J.HasSheafCompose (forget D)]
 
 instance isLocallyInjective_forget [IsLocallyInjective φ] :
     IsLocallyInjective ((sheafCompose J (forget D)).map φ) :=
-  Presheaf.isLocallyInjective_forget J φ.1
+  Presheaf.isLocallyInjective_forget J φ.hom
 
 lemma isLocallyInjective_iff_injective :
     IsLocallyInjective φ ↔ ∀ (X : Cᵒᵖ), Function.Injective (φ.hom.app X) :=
   Presheaf.isLocallyInjective_iff_injective_of_separated _ _ (by
     apply Presieve.IsSheaf.isSeparated
     rw [← isSheaf_iff_isSheaf_of_type]
-    exact ((sheafCompose J (forget D)).obj F₁).2)
+    exact ((sheafCompose J (forget D)).obj F₁).property)
 
 lemma mono_of_isLocallyInjective [IsLocallyInjective φ] : Mono φ := by
   apply mono_of_injective

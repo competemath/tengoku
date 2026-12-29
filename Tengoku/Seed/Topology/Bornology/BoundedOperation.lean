@@ -2,12 +2,10 @@
 Copyright (c) 2024 Kalle Kytölä. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kalle Kytölä
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Group.Basic
-public import Tengoku.Seed.Topology.MetricSpace.ProperSpace.Real
 public import Tengoku.Seed.Analysis.Normed.Ring.Lemmas
 
 /-!
@@ -23,7 +21,6 @@ we can equip bounded continuous functions with the corresponding operations.
 * `BoundedAdd R`: a class guaranteeing boundedness of addition.
 * `BoundedSub R`: a class guaranteeing boundedness of subtraction.
 * `BoundedMul R`: a class guaranteeing boundedness of multiplication.
-
 -/
 
 public section
@@ -66,7 +63,7 @@ lemma boundedSub_of_lipschitzWith_sub [PseudoMetricSpace R] [Sub R] {K : NNReal}
     BoundedSub R where
   isBounded_sub {s t} s_bdd t_bdd := by
     have bdd : Bornology.IsBounded (s ×ˢ t) := Bornology.IsBounded.prod s_bdd t_bdd
-    convert! lip.isBounded_image bdd
+    convert lip.isBounded_image bdd
     simp
 
 end bounded_sub
@@ -109,7 +106,7 @@ lemma isBounded_pow {R : Type*} [Bornology R] [Monoid R] [BoundedMul R] {s : Set
   | zero =>
     by_cases s_empty : s = ∅
     · simp [s_empty]
-    simp_rw [← nonempty_iff_ne_empty] at s_empty
+    simp_rw [ne_empty_iff_nonempty] at s_empty
     simp [s_empty]
   | succ n hn =>
     have obs : ((fun x ↦ x ^ (n + 1)) '' s) ⊆ ((fun x ↦ x ^ n) '' s) * s := by
@@ -138,7 +135,7 @@ instance [PseudoMetricSpace R] [Monoid R] [LipschitzMul R] : BoundedMul R where
   isBounded_mul {s t} s_bdd t_bdd := by
     have bdd : Bornology.IsBounded (s ×ˢ t) := Bornology.IsBounded.prod s_bdd t_bdd
     obtain ⟨C, mul_lip⟩ := ‹LipschitzMul R›.lipschitz_mul
-    convert! mul_lip.isBounded_image bdd
+    convert mul_lip.isBounded_image bdd
     ext p
     simp only [Set.mem_image, Set.mem_prod, Prod.exists]
     constructor
@@ -158,7 +155,7 @@ variable {R : Type*} [SeminormedAddCommGroup R]
 
 lemma SeminormedAddCommGroup.lipschitzWith_sub :
     LipschitzWith 2 (fun (p : R × R) ↦ p.1 - p.2) := by
-  convert! LipschitzWith.prod_fst.sub LipschitzWith.prod_snd
+  convert LipschitzWith.prod_fst.sub LipschitzWith.prod_snd
   norm_num
 
 instance : BoundedSub R := boundedSub_of_lipschitzWith_sub SeminormedAddCommGroup.lipschitzWith_sub
@@ -167,6 +164,7 @@ open Filter Bornology
 
 /-
 TODO:
+
 * Generalize the following to bornologies and `BoundedFoo` classes.
 * Add `BoundedNeg`, `BoundedInv` and `BoundedDiv` in the process.
 -/
@@ -178,7 +176,7 @@ lemma tendsto_add_const_cobounded (x : R) :
   rw [mem_map]
   rw [← isCobounded_def, ← isBounded_compl_iff] at hs ⊢
   rw [← Set.preimage_compl]
-  convert! isBounded_sub hs (t := { x }) isBounded_singleton using 1
+  convert isBounded_sub hs (t := { x }) isBounded_singleton using 1
   ext y
   simp [sub_eq_iff_eq_add]
 
@@ -189,7 +187,7 @@ lemma tendsto_const_add_cobounded (x : R) :
   rw [mem_map]
   rw [← isCobounded_def, ← isBounded_compl_iff] at hs ⊢
   rw [← Set.preimage_compl]
-  convert! isBounded_add isBounded_singleton (s := {-x}) hs using 1
+  convert isBounded_add isBounded_singleton (s := {-x}) hs using 1
   ext y
   simp
 

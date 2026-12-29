@@ -2,7 +2,7 @@
 Copyright (c) 2024 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,18 +19,16 @@ This file deals with taking quotients of powers of principal ideals.
 
 * `Ideal.quotEquivPowQuotPowSucc`: for a principal ideal `I`, `R ⧸ I ≃ₗ[R] I ^ n ⧸ I ^ (n + 1)`
 
-## Implementation details
+## Implementation notes
 
 At site of usage, calling `LinearEquiv.toEquiv` can cause timeouts in the search for a complex
 synthesis like `Module 𝒪[K] 𝓀[k]`, so the plain equiv versions are provided.
 
 These equivs are defined here as opposed to in the quotients file since they cannot be
 formed as ring equivs.
-
 -/
 
 @[expose] public section
-
 
 namespace Ideal
 

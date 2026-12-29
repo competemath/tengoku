@@ -2,20 +2,19 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.HopkinsLevitzki
-public import Tengoku.Seed.RingTheory.Jacobson.Ring
 
 /-!
 # Artinian rings over Jacobson rings
 
 ## Main results
-- `Module.finite_iff_isArtinianRing`: If `A` is a finite type algebra over an Artinian ring `R`,
-  then `A` is finite over `R` if and only if `A` is an Artinian ring.
 
+* `Module.finite_iff_isArtinianRing`: If `A` is a finite type algebra over an Artinian ring `R`,
+  then `A` is finite over `R` if and only if `A` is an Artinian ring.
 -/
 
 public section

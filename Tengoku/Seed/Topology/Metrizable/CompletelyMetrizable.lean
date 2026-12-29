@@ -2,12 +2,13 @@
 Copyright (c) 2025 Etienne Marion. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.MetricSpace.Gluing
-public import Tengoku.Seed.Topology.Metrizable.Uniformity
+
+import Tengoku.Seed.Topology.Metrizable.Uniformity
 
 /-!
 # Completely (pseudo)metrizable spaces
@@ -26,13 +27,12 @@ hypothesis is not needed and the right assumption is then `IsCompletelyMetrizabl
   there exists a pseudometric space structure compatible with the topology which makes the space
   complete. To endow such a space with a compatible distance, use
   `letI := upgradeIsCompletelyPseudoMetrizable X`.
-
 * `IsCompletelyMetrizableSpace X`: A topological space is completely metrizable if
   there exists a metric space structure compatible with the topology which makes the space
   complete. To endow such a space with a compatible distance, use
   `letI := upgradeIsCompletelyMetrizable X`.
 
-## Implementation note
+## Implementation notes
 
 Given a `IsCompletely(Pseudo)MetrizableSpace X` instance, one may want to endow `X` with a complete
 (pseudo)metric. This can be done by writing `letI := upgradeIsCompletely(Pseudo)Metrizable X`,
@@ -56,9 +56,13 @@ class IsCompletelyPseudoMetrizableSpace (X : Type*) [t : TopologicalSpace X] : P
   complete : ∃ m : PseudoMetricSpace X, m.toUniformSpace.toTopologicalSpace = t ∧
     @CompleteSpace X m.toUniformSpace
 
-instance (priority := 100) _root_.PseudoMetricSpace.toIsCompletelPseudoMetrizableSpace
+instance (priority := 100) _root_.PseudoMetricSpace.toIsCompletelyPseudoMetrizableSpace
     [PseudoMetricSpace X] [CompleteSpace X] : IsCompletelyPseudoMetrizableSpace X :=
   ⟨⟨‹_›, rfl, ‹_›⟩⟩
+
+@[deprecated (since := "2026-09-17")]
+alias _root_.PseudoMetricSpace.toIsCompletelPseudoMetrizableSpace :=
+  _root_.PseudoMetricSpace.toIsCompletelyPseudoMetrizableSpace
 
 /-- A convenience class, for a completely pseudometrizable space endowed with a complete
 pseudometric. No instance of this class should be registered: It should be used as
@@ -83,7 +87,7 @@ noncomputable def completelyPseudoMetrizableMetric (X : Type*) [TopologicalSpace
 theorem complete_completelyPseudoMetrizableMetric (X : Type*) [ht : TopologicalSpace X]
     [h : IsCompletelyPseudoMetrizableSpace X] :
     @CompleteSpace X (completelyPseudoMetrizableMetric X).toUniformSpace := by
-  convert! h.complete.choose_spec.2
+  convert h.complete.choose_spec.2
   exact PseudoMetricSpace.replaceTopology_eq _ _
 
 /-- This definition endows a completely pseudometrizable space with a complete pseudometric.
@@ -152,6 +156,7 @@ end IsCompletelyPseudoMetrizableSpace
 compatible with the topology which makes the space complete.
 To endow such a space with a compatible distance, use
 `letI := upgradeIsCompletelyMetrizable X`. -/
+@[pibase topology P000055]
 class IsCompletelyMetrizableSpace (X : Type*) [t : TopologicalSpace X] : Prop where
   complete : ∃ m : MetricSpace X, m.toUniformSpace.toTopologicalSpace = t ∧
     @CompleteSpace X m.toUniformSpace
@@ -196,7 +201,7 @@ noncomputable def completelyMetrizableMetric (X : Type*) [TopologicalSpace X]
 theorem complete_completelyMetrizableMetric (X : Type*) [ht : TopologicalSpace X]
     [h : IsCompletelyMetrizableSpace X] :
     @CompleteSpace X (completelyMetrizableMetric X).toUniformSpace := by
-  convert! h.complete.choose_spec.2
+  convert h.complete.choose_spec.2
   exact MetricSpace.replaceTopology_eq _ _
 
 /-- This definition endows a completely metrizable space with a complete metric. Use it as:
@@ -272,9 +277,9 @@ instance (priority := 50) discrete [TopologicalSpace X] [DiscreteTopology X] :
         by_cases x = y <;> by_cases x = z <;> by_cases y = z <;> simp_all
       eq_of_dist_eq_zero := by simp }
   refine ⟨m, ?_, ?_⟩
-  · rw [DiscreteTopology.eq_bot (α := X)]
+  · rw [DiscreteTopology.eq_bot (X := X)]
     refine eq_bot_of_singletons_open fun x ↦ ?_
-    convert! @Metric.isOpen_ball _ _ x 1
+    convert @Metric.isOpen_ball _ _ x 1
     refine subset_antisymm (singleton_subset_iff.2 (Metric.mem_ball_self (by simp)))
       fun y hy ↦ ?_
     simp only [Metric.mem_ball, mem_singleton_iff] at *

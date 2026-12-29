@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies, Sara Rousta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Sara Rousta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -28,18 +28,18 @@ alias _root_.IsLowerSet.image_fibration := Fibration.isLowerSet_image
 
 lemma fibration_iff_isLowerSet_image_Iic [Preorder α] [LE β] :
     Fibration (· ≤ ·) (· ≤ ·) f ↔ ∀ x, IsLowerSet (f '' Iic x) :=
-  ⟨fun h x ↦ (isLowerSet_Iic x).image_fibration h, fun H x _ e ↦ H x e ⟨x, le_rfl, rfl⟩⟩
+  ⟨fun h x ↦ (IsLowerSet.Iic x).image_fibration h, fun H x _ e ↦ H x e ⟨x, le_rfl, rfl⟩⟩
 
 lemma fibration_iff_isLowerSet_image [Preorder α] [LE β] :
     Fibration (· ≤ ·) (· ≤ ·) f ↔ ∀ s, IsLowerSet s → IsLowerSet (f '' s) :=
   ⟨Fibration.isLowerSet_image,
-    fun H ↦ fibration_iff_isLowerSet_image_Iic.mpr (H _ <| isLowerSet_Iic ·)⟩
+    fun H ↦ fibration_iff_isLowerSet_image_Iic.mpr (H _ <| .Iic ·)⟩
 
 lemma fibration_iff_image_Iic [Preorder α] [Preorder β] (hf : Monotone f) :
     Fibration (· ≤ ·) (· ≤ ·) f ↔ ∀ x, f '' Iic x = Iic (f x) :=
   ⟨fun H x ↦ le_antisymm (fun _ ⟨_, hy, e⟩ ↦ e ▸ hf hy)
-    ((H.isLowerSet_image (isLowerSet_Iic x)).Iic_subset ⟨x, le_rfl, rfl⟩),
-    fun H ↦ fibration_iff_isLowerSet_image_Iic.mpr (fun x ↦ (H x).symm ▸ isLowerSet_Iic (f x))⟩
+    ((H.isLowerSet_image (.Iic x)).Iic_subset ⟨x, le_rfl, rfl⟩),
+    fun H ↦ fibration_iff_isLowerSet_image_Iic.mpr (fun x ↦ (H x).symm ▸ .Iic (f x))⟩
 
 lemma Fibration.isUpperSet_image [LE α] [LE β] (hf : Fibration (· ≥ ·) (· ≥ ·) f)
     {s : Set α} (hs : IsUpperSet s) : IsUpperSet (f '' s) :=

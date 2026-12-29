@@ -2,13 +2,13 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.Prod
 public import Tengoku.Seed.Analysis.Calculus.InverseFunctionTheorem.FDeriv
-public import Tengoku.Seed.LinearAlgebra.Dual.Defs
+
+import Tengoku.Seed.Analysis.Calculus.FDeriv.Prod
 
 /-!
 # Lagrange multipliers
@@ -27,11 +27,9 @@ Formalize Karush-Kuhn-Tucker theorem
 ## Tags
 
 lagrange multiplier, local extremum
-
 -/
 
 public section
-
 
 open Filter Set
 
@@ -72,15 +70,13 @@ theorem IsLocalExtrOn.exists_linear_map_of_hasStrictFDerivAt
       (LinearMap.coprodEquiv ℝ)
   rcases e.surjective Λ' with ⟨⟨Λ, Λ₀⟩, rfl⟩
   refine ⟨Λ, Λ₀, e.map_ne_zero_iff.1 h0, fun x => ?_⟩
-  convert! LinearMap.congr_fun (LinearMap.range_le_ker_iff.1 hΛ') x using 1
-    -- squeezed `simp [mul_comm]` to speed up elaboration
-
+  convert! congr($(LinearMap.range_le_ker_iff.1 hΛ') x) using 1
   -- squeezed `simp [mul_comm]` to speed up elaboration
-  simp only [e, smul_eq_mul, LinearEquiv.trans_apply, LinearEquiv.prodCongr_apply,
+  simp only [smul_eq_mul, LinearEquiv.trans_apply, LinearEquiv.prodCongr_apply,
     LinearEquiv.refl_apply, LinearMap.ringLmapEquivSelf_symm_apply, LinearMap.coprodEquiv_apply,
     ContinuousLinearMap.coe_prod, LinearMap.coprod_comp_prod, LinearMap.add_apply,
     LinearMap.coe_comp, ContinuousLinearMap.coe_coe, Function.comp_apply, LinearMap.coe_smulRight,
-    Module.End.one_apply, mul_comm]
+    one_apply_eq_self, mul_comm, e]
 
 /-- Lagrange multipliers theorem: if `φ : E → ℝ` has a local extremum on the set `{x | f x = f x₀}`
 at `x₀`, and both `f : E → ℝ` and `φ` are strictly differentiable at `x₀`, then there exist
@@ -100,14 +96,16 @@ theorem IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt_1d {f : E → ℝ}
     have H₂ : f' x * Λ 1 + Λ₀ * φ' x = 0 := by simpa only [smul_eq_mul, H₁] using hfΛ x
     simpa [mul_comm] using H₂
 
-/-- Lagrange multipliers theorem, 1d version. Let `f : ι → E → ℝ` be a finite family of functions.
+/--
+Lagrange multipliers theorem, 1d version. Let `f : ι → E → ℝ` be a finite family of functions.
 Suppose that `φ : E → ℝ` has a local extremum on the set `{x | ∀ i, f i x = f i x₀}` at `x₀`.
 Suppose that all functions `f i` as well as `φ` are strictly differentiable at `x₀`.
 Then the derivatives `f' i : E → L[ℝ] ℝ` and `φ' : StrongDual ℝ E` are linearly dependent:
 there exist `Λ : ι → ℝ` and `Λ₀ : ℝ`, `(Λ, Λ₀) ≠ 0`, such that `∑ i, Λ i • f' i + Λ₀ • φ' = 0`.
 
 See also `IsLocalExtrOn.linear_dependent_of_hasStrictFDerivAt` for a version that
-states `¬LinearIndependent ℝ _` instead of existence of `Λ` and `Λ₀`. -/
+states `¬LinearIndependent ℝ _` instead of existence of `Λ` and `Λ₀`.
+-/
 theorem IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt {ι : Type*} [Fintype ι]
     {f : ι → E → ℝ} {f' : ι → StrongDual ℝ E} (hextr : IsLocalExtrOn φ {x | ∀ i, f i x = f i x₀} x₀)
     (hf' : ∀ i, HasStrictFDerivAt (f i) (f' i) x₀) (hφ' : HasStrictFDerivAt φ φ' x₀) :
@@ -123,14 +121,16 @@ theorem IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt {ι : Type*} [Fint
   · simpa only [Ne, Prod.ext_iff, LinearEquiv.map_eq_zero_iff, Prod.fst_zero] using! h0
   · ext x; simpa [mul_comm] using hsum x
 
-/-- Lagrange multipliers theorem. Let `f : ι → E → ℝ` be a finite family of functions.
+/--
+Lagrange multipliers theorem. Let `f : ι → E → ℝ` be a finite family of functions.
 Suppose that `φ : E → ℝ` has a local extremum on the set `{x | ∀ i, f i x = f i x₀}` at `x₀`.
 Suppose that all functions `f i` as well as `φ` are strictly differentiable at `x₀`.
 Then the derivatives `f' i : E → L[ℝ] ℝ` and `φ' : StrongDual ℝ E` are linearly dependent.
 
-See also `IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt` for a version that
+See also `IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt` for a version
 that states existence of Lagrange multipliers `Λ` and `Λ₀` instead of using
-`¬LinearIndependent ℝ _` -/
+`¬LinearIndependent ℝ _`
+-/
 theorem IsLocalExtrOn.linear_dependent_of_hasStrictFDerivAt {ι : Type*} [Finite ι] {f : ι → E → ℝ}
     {f' : ι → StrongDual ℝ E} (hextr : IsLocalExtrOn φ {x | ∀ i, f i x = f i x₀} x₀)
     (hf' : ∀ i, HasStrictFDerivAt (f i) (f' i) x₀) (hφ' : HasStrictFDerivAt φ φ' x₀) :

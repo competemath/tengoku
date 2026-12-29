@@ -2,13 +2,13 @@
 Copyright (c) 2024 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.SimpleRing.Defs
-public import Tengoku.Seed.Algebra.Ring.Opposite
-public import Tengoku.Seed.RingTheory.TwoSidedIdeal.Kernel
+
+import Tengoku.Seed.RingTheory.TwoSidedIdeal.Kernel
 
 /-! # Basic Properties of Simple rings
 
@@ -16,12 +16,11 @@ A ring `R` is **simple** if it has only two two-sided ideals, namely `⊥` and `
 
 ## Main results
 
-- `IsSimpleRing.instNontrivial`: simple rings are non-trivial.
-- `DivisionRing.isSimpleRing`: division rings are simple.
-- `RingHom.injective`: every ring homomorphism from a simple ring to a nontrivial ring is injective.
-- `IsSimpleRing.iff_injective_ringHom`: a ring is simple iff every ring homomorphism to a nontrivial
+* `IsSimpleRing.instNontrivial`: simple rings are non-trivial.
+* `DivisionRing.isSimpleRing`: division rings are simple.
+* `RingHom.injective`: every ring homomorphism from a simple ring to a nontrivial ring is injective.
+* `IsSimpleRing.iff_injective_ringHom`: a ring is simple iff every ring homomorphism to a nontrivial
   ring is injective.
-
 -/
 
 public section
@@ -33,7 +32,7 @@ namespace IsSimpleRing
 variable {R}
 
 instance [IsSimpleRing R] : Nontrivial R := by
-  obtain ⟨x, _, hx⟩ := SetLike.exists_of_lt (bot_lt_top : (⊥ : TwoSidedIdeal R) < ⊤)
+  obtain ⟨x, _, hx⟩ := exists_mem_notMem_of_lt (bot_lt_top : (⊥ : TwoSidedIdeal R) < ⊤)
   use x, 0, hx
 
 attribute [instance 200] IsSimpleRing.instNontrivial
@@ -54,7 +53,7 @@ instance _root_.DivisionRing.isSimpleRing (A : Type*) [DivisionRing A] : IsSimpl
   .of_eq_bot_or_eq_top <| fun I ↦ by
     rw [or_iff_not_imp_left, ← I.one_mem_iff]
     intro H
-    obtain ⟨x, hx1, hx2 : x ≠ 0⟩ := SetLike.exists_of_lt (bot_lt_iff_ne_bot.mpr H : ⊥ < I)
+    obtain ⟨x, hx1, hx2 : x ≠ 0⟩ := exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr H : ⊥ < I)
     simpa [inv_mul_cancel₀ hx2] using I.mul_mem_left x⁻¹ _ hx1
 
 lemma injective_ringHom_or_subsingleton_codomain

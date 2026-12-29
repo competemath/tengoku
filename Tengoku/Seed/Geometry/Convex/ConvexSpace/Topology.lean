@@ -2,13 +2,13 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Geometry.Convex.ConvexSpace.Defs
 public import Tengoku.Seed.SetTheory.Cardinal.NatCard
 public import Tengoku.Seed.Topology.Algebra.Ring.Basic
-public import Tengoku.Seed.Geometry.Convex.ConvexSpace.Defs
 
 /-!
 # The topology on the standard simplex
@@ -18,7 +18,6 @@ When `M` is finite, this is the topology that is induced by the
 embedding `StdSimplex R M → (M → R)`. In general, we use the supremum of
 the coinduced topologies for the maps `StdSimplex.map f : StdSimplex R ι → StdSimplex R M`
 where `f : ι → M` is a map from a finite set `ι`.
-
 -/
 
 universe u v
@@ -30,7 +29,7 @@ variable (R : Type u) [PartialOrder R] [Ring R] [TopologicalSpace R]
 namespace Convexity.StdSimplex
 
 /-- The topology on `StdSimplex R ι` that is induced by the embedding
-`StdSimplex R ι → (ι → R)`. This is the correct topoplogy only when
+`StdSimplex R ι → (ι → R)`. This is the correct topology only when
 `ι` is finite, see `StdSimplex.isEmbedding_toFun_comp_weights`. -/
 abbrev topologicalSpaceInduced (ι : Type*) : TopologicalSpace (StdSimplex R ι) :=
   .induced (fun t ↦ t.weights : StdSimplex R ι → ι → R) inferInstance
@@ -59,7 +58,7 @@ lemma continuous_map_weights_apply
   have (t : StdSimplex R ι₁) :
       (map (R := R) f t).weights i₂ =
         ∑ i₁ with f i₁ = i₂, t.weights i₁ := by
-    rw [weights_map, Finsupp.mapDomain_fintype, Finsupp.coe_finsetSum, Finset.sum_apply,
+    rw [weights_map, Finsupp.mapDomain_fintype, sum_apply,
       ← Finset.sum_eq_of_subset (s₁ := { i₁ | f i₁ = i₂}) (by simp)
         _ (fun i₁ _ hi₁ ↦ Finsupp.single_eq_of_ne' (by simpa using hi₁))]
     refine Finset.sum_congr rfl (fun i₁ hi₁ ↦ ?_)

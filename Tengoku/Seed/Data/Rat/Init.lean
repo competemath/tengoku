@@ -2,12 +2,13 @@
 Copyright (c) 2019 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Nat.Notation
 public import Tengoku.Seed.Std.Classes.RatCast
+public import Tengoku.Seed.Algebra.Order.Nonneg.Defs
+public import Tengoku.Seed.Data.Nat.Notation
 
 /-!
 # Basic definitions around the rational numbers
@@ -22,12 +23,12 @@ This file is eligible to upstreaming to Batteries.
 @[inherit_doc] notation "ℚ" => Rat
 
 /-- Nonnegative rational numbers. -/
-def NNRat := {q : ℚ // 0 ≤ q}
+def NNRat := Nonneg ℚ
 
 @[inherit_doc] notation "ℚ≥0" => NNRat
 
 /-!
-### Cast from `NNRat`
+## Cast from `NNRat`
 
 This section sets up the typeclasses necessary to declare the canonical embedding `ℚ≥0` to any
 semifield.
@@ -58,9 +59,9 @@ instance NNRatCast.toCoeTail : CoeTail ℚ≥0 K where coe := NNRat.cast
 -- See note [coercion into rings]
 instance NNRatCast.toCoeHTCT : CoeHTCT ℚ≥0 K where coe := NNRat.cast
 
-instance Rat.instNNRatCast : NNRatCast ℚ := ⟨Subtype.val⟩
+instance Rat.instNNRatCast : NNRatCast ℚ := ⟨Nonneg.val⟩
 
-/-! ### Numerator and denominator of a nonnegative rational -/
+/-! ## Numerator and denominator of a nonnegative rational -/
 
 namespace NNRat
 

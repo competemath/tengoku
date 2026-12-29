@@ -2,7 +2,7 @@
 Copyright (c) 2024 Sven Manthe. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sven Manthe
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -118,7 +118,6 @@ lemma mem_pullSub_long (hl : x.length ≤ y.length) : y ∈ pullSub T x ↔ ∃ 
 
 @[simp] lemma mem_pullSub_self : x ∈ pullSub T x ↔ [] ∈ T := by
   simpa using mem_pullSub_append (y := [])
-
 
 variable (T x y)
 

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,11 +17,12 @@ This file contains theorems about the center and centralizer of a subalgebra.
 ## Main results
 
 Let `R` be a commutative ring and `A` and `B` two `R`-algebras.
-- `Subalgebra.centralizer_sup`: if `S` and `T` are subalgebras of `A`, then the centralizer of
+
+* `Subalgebra.centralizer_sup`: if `S` and `T` are subalgebras of `A`, then the centralizer of
   `S ⊔ T` is the intersection of the centralizer of `S` and the centralizer of `T`.
-- `Subalgebra.centralizer_range_includeLeft_eq_center_tensorProduct`: if `B` is free as a module,
+* `Subalgebra.centralizer_range_includeLeft_eq_center_tensorProduct`: if `B` is free as a module,
   then the centralizer of `A ⊗ 1` in `A ⊗ B` is `C(A) ⊗ B` where `C(A)` is the center of `A`.
-- `Subalgebra.centralizer_range_includeRight_eq_center_tensorProduct`: if `A` is free as a module,
+* `Subalgebra.centralizer_range_includeRight_eq_center_tensorProduct`: if `A` is free as a module,
   then the centralizer of `1 ⊗ B` in `A ⊗ B` is `A ⊗ C(B)` where `C(B)` is the center of `B`.
 -/
 
@@ -36,23 +37,14 @@ section CommSemiring
 variable {R : Type*} [CommSemiring R]
 variable {A : Type*} [Semiring A] [Algebra R A]
 
-/--
-@isnad1 id=iff.0h4v.s7.14d1dc3a5bb1 from=seed src=0 shape=cdaa1654 vocab=a21fd021
--/
 lemma le_centralizer_iff (S T : Subalgebra R A) : S ≤ centralizer R T ↔ T ≤ centralizer R S :=
   ⟨fun h t ht _ hs ↦ (h hs t ht).symm, fun h s hs _ ht ↦ (h ht s hs).symm⟩
 
-/--
-@isnad1 id=eq.0h4v.s7.3bf9813706f4 from=seed src=0 shape=f38be554 vocab=a28d891f
--/
 lemma centralizer_coe_sup (S T : Subalgebra R A) :
     centralizer R ((S ⊔ T : Subalgebra R A) : Set A) = centralizer R S ⊓ centralizer R T :=
   eq_of_forall_le_iff fun K ↦ by
     simp_rw [le_centralizer_iff, sup_le_iff, le_inf_iff, K.le_centralizer_iff]
 
-/--
-@isnad1 id=eq.0h4v.s7.4d612397b3d1 from=seed src=0 shape=aa5da834 vocab=8c202e01
--/
 lemma centralizer_coe_iSup {ι : Sort*} (S : ι → Subalgebra R A) :
     centralizer R ((⨆ i, S i : Subalgebra R A) : Set A) = ⨅ i, centralizer R (S i) :=
   eq_of_forall_le_iff fun K ↦ by
@@ -72,7 +64,6 @@ open Finsupp TensorProduct
 Let `R` be a commutative ring and `A, B` be `R`-algebras where `B` is free as `R`-module.
 For any subset `S ⊆ A`, the centralizer of `S ⊗ 1 ⊆ A ⊗ B` is `C_A(S) ⊗ B` where `C_A(S)` is the
 centralizer of `S` in `A`.
-@isnad1 id=eq.0h4v.s9.92caf342233d from=seed src=0 shape=cae59525 vocab=c3dfc9e0
 -/
 lemma centralizer_coe_image_includeLeft_eq_center_tensorProduct
     (S : Set A) [Module.Free R B] :
@@ -97,22 +88,19 @@ lemma centralizer_coe_image_includeLeft_eq_center_tensorProduct
     simp only [Finsupp.coe_lsum]
     rw [sum_of_support_subset (s := b.support) (hs := Finsupp.support_smul) (h := by simp),
       sum_of_support_subset (s := b.support) (hs := support_mapRange) (h := by simp)]
-    simpa only [Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, LinearMap.flip_apply,
-      TensorProduct.mk_apply, Finsupp.mapRange_apply] using hw
+    simpa
   · rintro ⟨w, rfl⟩
     rw [Subalgebra.mem_centralizer_iff]
     rintro _ ⟨x, hx, rfl⟩
-    induction w using TensorProduct.induction_on with
-    | zero => simp
+    induction w using TensorProduct.inductionOn with
     | tmul b c =>
-      simp [Subalgebra.mem_centralizer_iff _ |>.1 b.2 x hx]
+      simp [Subalgebra.mem_centralizer_iff _ |>.1 b.property x hx]
     | add y z hy hz => rw [map_add, mul_add, hy, hz, add_mul]
 
 /--
 Let `R` be a commutative ring and `A, B` be `R`-algebras where `B` is free as `R`-module.
 For any subset `S ⊆ B`, the centralizer of `1 ⊗ S ⊆ A ⊗ B` is `A ⊗ C_B(S)` where `C_B(S)` is the
 centralizer of `S` in `B`.
-@isnad1 id=eq.0h4v.s9.f4048786b7ae from=seed src=0 shape=e533bf24 vocab=a71a9d3f
 -/
 lemma centralizer_coe_image_includeRight_eq_center_tensorProduct
     (S : Set B) [Module.Free R A] :
@@ -122,7 +110,7 @@ lemma centralizer_coe_image_includeRight_eq_center_tensorProduct
       (Subalgebra.centralizer R (S : Set B)).val).range := by
   have eq1 := centralizer_coe_image_includeLeft_eq_center_tensorProduct R B A S
   apply_fun Subalgebra.comap (Algebra.TensorProduct.comm R A B).toAlgHom at eq1
-  convert! eq1
+  convert eq1
   · ext x
     simpa [mem_centralizer_iff] using
       ⟨fun h b hb ↦ (Algebra.TensorProduct.comm R A B).symm.injective <| by aesop, fun h b hb ↦
@@ -141,7 +129,6 @@ lemma centralizer_coe_image_includeRight_eq_center_tensorProduct
 Let `R` be a commutative ring and `A, B` be `R`-algebras where `B` is free as `R`-module.
 For any subalgebra `S` of `A`, the centralizer of `S ⊗ 1 ⊆ A ⊗ B` is `C_A(S) ⊗ B` where `C_A(S)` is
 the centralizer of `S` in `A`.
-@isnad1 id=eq.0h4v.s10.766ba645a921 from=seed src=0 shape=da053ea7 vocab=d56a3374
 -/
 lemma centralizer_coe_map_includeLeft_eq_center_tensorProduct
     (S : Subalgebra R A) [Module.Free R B] :
@@ -155,7 +142,6 @@ lemma centralizer_coe_map_includeLeft_eq_center_tensorProduct
 Let `R` be a commutative ring and `A, B` be `R`-algebras where `A` is free as `R`-module.
 For any subalgebra `S` of `B`, the centralizer of `1 ⊗ S ⊆ A ⊗ B` is `A ⊗ C_B(S)` where `C_B(S)` is
 the centralizer of `S` in `B`.
-@isnad1 id=eq.0h4v.s9.91e1076bede6 from=seed src=0 shape=1e2bc026 vocab=cd12fccc
 -/
 lemma centralizer_coe_map_includeRight_eq_center_tensorProduct
     (S : Subalgebra R B) [Module.Free R A] :
@@ -168,7 +154,6 @@ lemma centralizer_coe_map_includeRight_eq_center_tensorProduct
 /--
 Let `R` be a commutative ring and `A, B` be `R`-algebras where `B` is free as `R`-module.
 Then the centralizer of `A ⊗ 1 ⊆ A ⊗ B` is `C(A) ⊗ B` where `C(A)` is the center of `A`.
-@isnad1 id=eq.0h3v.s9.fed1fa11bc11 from=seed src=0 shape=36ea8316 vocab=dea10693
 -/
 lemma centralizer_coe_range_includeLeft_eq_center_tensorProduct [Module.Free R B] :
     Subalgebra.centralizer R
@@ -182,7 +167,6 @@ lemma centralizer_coe_range_includeLeft_eq_center_tensorProduct [Module.Free R B
 /--
 Let `R` be a commutative ring and `A, B` be `R`-algebras where `A` is free as `R`-module.
 Then the centralizer of `1 ⊗ B ⊆ A ⊗ B` is `A ⊗ C(B)` where `C(B)` is the center of `B`.
-@isnad1 id=eq.0h3v.s9.b2f3d0994869 from=seed src=0 shape=a4dea8ca vocab=a106267c
 -/
 lemma centralizer_range_includeRight_eq_center_tensorProduct [Module.Free R A] :
     Subalgebra.centralizer R
@@ -193,9 +177,6 @@ lemma centralizer_range_includeRight_eq_center_tensorProduct [Module.Free R A] :
   ext
   simp [includeRight]
 
-/--
-@isnad1 id=eq.0h3v.s9.938227e682b3 from=seed src=0 shape=dd6808b0 vocab=0f7fdd63
--/
 lemma centralizer_tensorProduct_eq_center_tensorProduct_left [Module.Free R B] :
     Subalgebra.centralizer R
       (Algebra.TensorProduct.map (AlgHom.id R A) (Algebra.ofId R B)).range =
@@ -203,9 +184,6 @@ lemma centralizer_tensorProduct_eq_center_tensorProduct_left [Module.Free R B] :
   rw [← centralizer_coe_range_includeLeft_eq_center_tensorProduct]
   simp [Algebra.TensorProduct.map_range]
 
-/--
-@isnad1 id=eq.0h3v.s9.31d716a214e6 from=seed src=0 shape=fdaaaf8e vocab=5de1f292
--/
 lemma centralizer_tensorProduct_eq_center_tensorProduct_right [Module.Free R A] :
     Subalgebra.centralizer R
       (Algebra.TensorProduct.map (Algebra.ofId R A) (AlgHom.id R B)).range =

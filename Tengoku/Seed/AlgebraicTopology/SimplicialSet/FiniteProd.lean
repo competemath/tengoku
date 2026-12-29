@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,30 +15,27 @@ If `X₁` and `X₂` are respectively of dimensions `≤ d₁` and `≤ d₂`,
 then `X₁ ⊗ X₂` has dimension `≤ d₁ + d₂`.
 
 We also show that if `X₁` and `X₂` are finite, then `X₁ ⊗ X₂` is also finite.
-
 -/
 
 public section
 
 universe u
 
-open CategoryTheory Limits MonoidalCategory Simplicial Opposite
+open CategoryTheory Limits MonoidalCategory Opposite
+
+open scoped Simplicial
 
 namespace SSet
 
 variable {X₁ X₂ X₃ X₄ : SSet.{u}}
 
-set_option backward.isDefEq.respectTransparency.types false in
 variable (X₁ X₂) in
-/--
-@isnad1 id=eq.0h2v.s9.8ef7fe86b2a2 from=seed src=0 shape=6ee28010 vocab=aa19ed29
--/
 lemma iSup_subcomplexOfSimplex_prod_eq_top :
     ⨆ (x₁ : X₁.N) (x₂ : X₂.N),
       (Subcomplex.ofSimplex x₁.simplex).prod (Subcomplex.ofSimplex x₂.simplex) = ⊤ := by
   ext m ⟨x₁, x₂⟩
   simp only [Subfunctor.iSup_obj, Subcomplex.prod_obj, Set.mem_iUnion, Subfunctor.top_obj,
-    Set.top_eq_univ, Set.mem_univ, iff_true]
+    Set.mem_univ, iff_true]
   have hx₁ : x₁ ∈ (⊤ : X₁.Subcomplex).obj _ := by simp
   have hx₂ : x₂ ∈ (⊤ : X₂.Subcomplex).obj _ := by simp
   simp only [← N.iSup_subcomplex_eq_top, Subfunctor.iSup_obj, Set.mem_iUnion] at hx₁ hx₂
@@ -46,18 +43,12 @@ lemma iSup_subcomplexOfSimplex_prod_eq_top :
   obtain ⟨s₂, hs₂⟩ := hx₂
   exact ⟨s₁, s₂, hs₁, hs₂⟩
 
-/--
-@isnad1 id=eq.0h6v.s9.31ac7db08520 from=seed src=0 shape=c60813cf vocab=92167626
--/
 lemma Subcomplex.ofSimplexProd_eq_range {p q : ℕ} (x₁ : X₁ _⦋p⦌) (x₂ : X₂ _⦋q⦌) :
     (Subcomplex.ofSimplex x₁).prod (Subcomplex.ofSimplex x₂) =
       Subcomplex.range (yonedaEquiv.symm x₁ ⊗ₘ yonedaEquiv.symm x₂) := by
   simp [Subcomplex.range_tensorHom, Subcomplex.range_eq_ofSimplex]
 
 variable (X₁ X₂) in
-/--
-@isnad1 id=hasdimen.0h6v.s6.881c1699d978 from=seed src=0 shape=b56b86b5 vocab=47e54391
--/
 lemma hasDimensionLT_prod
     (d₁ d₂ : ℕ) [X₁.HasDimensionLT d₁] [X₂.HasDimensionLT d₂]
     (n : ℕ) (hn : d₁ + d₂ ≤ n + 1 := by lia) :
@@ -71,9 +62,6 @@ lemma hasDimensionLT_prod
   infer_instance
 
 variable (X₁ X₂) in
-/--
-@isnad1 id=hasdimen.0h6v.s5.b894d1c754a3 from=seed src=0 shape=a2f74f9a vocab=117d9df3
--/
 lemma hasDimensionLE_prod
     (d₁ d₂ : ℕ) [X₁.HasDimensionLE d₁] [X₂.HasDimensionLE d₂]
     (n : ℕ) (hn : d₁ + d₂ ≤ n := by lia) :
@@ -94,9 +82,6 @@ instance [X₁.Finite] [X₂.Finite] : (X₁ ⊗ X₂).Finite := by
   exact finite_of_hasDimensionLT _ (d₁ + d₂) (fun _ _ ↦ inferInstance)
 
 open CartesianMonoidalCategory in
-/--
-@isnad1 id=finite.1h8v.s6.9e259ed38033 from=seed src=0 shape=b3c4d6d2 vocab=62463d9f
--/
 lemma finite_of_isPullback {t : X₁ ⟶ X₂} {l : X₁ ⟶ X₃} {r : X₂ ⟶ X₄} {b : X₃ ⟶ X₄}
     (sq : IsPullback t l r b) [X₂.Finite] [X₃.Finite] : X₁.Finite :=
   have : Mono (lift t l) :=

@@ -2,11 +2,10 @@
 Copyright (c) 2024 Christopher Hoskin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christopher Hoskin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Ring.Defs
 public import Tengoku.Seed.Algebra.Star.Basic
 
 /-!
@@ -38,7 +37,7 @@ open EquivLike
 
 /-! ### Non-unital star ring homomorphisms -/
 
-/-- A *non-unital ⋆-ring homomorphism* is a non-unital ring homomorphism between non-unital
+/-- A _non-unital ⋆-ring homomorphism_ is a non-unital ring homomorphism between non-unital
 non-associative semirings `A` and `B` equipped with a `star` operation, and this homomorphism is
 also `star`-preserving. -/
 structure NonUnitalStarRingHom (A B : Type*) [NonUnitalNonAssocSemiring A]
@@ -49,15 +48,18 @@ structure NonUnitalStarRingHom (A B : Type*) [NonUnitalNonAssocSemiring A]
 /-- `α →⋆ₙ+* β` denotes the type of non-unital ring homomorphisms from `α` to `β`. -/
 infixr:25 " →⋆ₙ+* " => NonUnitalStarRingHom
 
-/-- Reinterpret a non-unital star ring homomorphism as a non-unital ring homomorphism
+/--
+Reinterpret a non-unital star ring homomorphism as a non-unital ring homomorphism
 by forgetting the interaction with the star operation.
 
 Users should not make use of this, but instead utilize the coercion obtained through
-the `NonUnitalRingHomClass` instance. -/
+the `NonUnitalRingHomClass` instance.
+-/
 add_decl_doc NonUnitalStarRingHom.toNonUnitalRingHom
 
 /-- `NonUnitalStarRingHomClass F A B` states that `F` is a type of non-unital ⋆-ring homomorphisms.
 You should also extend this typeclass when you extend `NonUnitalStarRingHom`. -/
+@[deprecated StarHomClass +typeChanged (since := "2026-10-07")]
 class NonUnitalStarRingHomClass (F : Type*) (A B : outParam Type*)
     [NonUnitalNonAssocSemiring A] [Star A] [NonUnitalNonAssocSemiring B] [Star B]
     [FunLike F A B] [NonUnitalRingHomClass F A B] : Prop extends StarHomClass F A B
@@ -69,15 +71,13 @@ variable [NonUnitalNonAssocSemiring A] [Star A]
 variable [NonUnitalNonAssocSemiring B] [Star B]
 variable [FunLike F A B] [NonUnitalRingHomClass F A B]
 
-/-- Turn an element of a type `F` satisfying `NonUnitalStarRingHomClass F A B` into an actual
-`NonUnitalStarRingHom`. This is declared as the default coercion from `F` to `A →⋆ₙ+ B`. -/
-@[coe]
-def toNonUnitalStarRingHom [NonUnitalStarRingHomClass F A B] (f : F) : A →⋆ₙ+* B :=
+/-- Turn an element of a type `F` satisfying `NonUnitalRingHomClass F A B` and `StarHomClass F A B`
+into an actual `NonUnitalStarRingHom`. -/
+protected def _root_.NonUnitalStarRingHom.ofClass [StarHomClass F A B] (f : F) : A →⋆ₙ+* B :=
   { (f : A →ₙ+* B) with
     map_star' := map_star f }
 
-instance [NonUnitalStarRingHomClass F A B] : CoeHead F (A →⋆ₙ+* B) :=
-  ⟨toNonUnitalStarRingHom⟩
+@[deprecated (since := "2026-09-03")] alias toNonUnitalStarRingHom := NonUnitalStarRingHom.ofClass
 
 end NonUnitalStarRingHomClass
 
@@ -91,6 +91,7 @@ variable [NonUnitalNonAssocSemiring B] [Star B]
 variable [NonUnitalNonAssocSemiring C] [Star C]
 variable [NonUnitalNonAssocSemiring D] [Star D]
 
+@[macro_inline]
 instance : FunLike (A →⋆ₙ+* B) A B where
   coe f := f.toFun
   coe_injective := by rintro ⟨⟨⟨f, _⟩, _⟩, _⟩ ⟨⟨⟨g, _⟩, _⟩, _⟩ h; congr
@@ -100,18 +101,20 @@ instance : NonUnitalRingHomClass (A →⋆ₙ+* B) A B where
   map_add f := f.map_add'
   map_zero f := f.map_zero'
 
-instance : NonUnitalStarRingHomClass (A →⋆ₙ+* B) A B where
+instance : StarHomClass (A →⋆ₙ+* B) A B where
   map_star f := f.map_star'
 
-/-- See Note [custom simps projection] -/
+/-- See {library_note}`custom simps projection` -/
 def Simps.apply (f : A →⋆ₙ+* B) : A → B := f
 
 initialize_simps_projections NonUnitalStarRingHom (toFun → apply)
 
 @[simp]
-protected theorem coe_coe {F : Type*} [FunLike F A B] [NonUnitalRingHomClass F A B]
-    [NonUnitalStarRingHomClass F A B] (f : F) : ⇑(f : A →⋆ₙ+* B) = f :=
+protected theorem coe_ofClass {F : Type*} [FunLike F A B] [NonUnitalRingHomClass F A B]
+    [StarHomClass F A B] (f : F) : ⇑(NonUnitalStarRingHom.ofClass f) = f :=
   rfl
+
+@[deprecated (since := "2026-09-08")] alias coe_coe := NonUnitalStarRingHom.coe_ofClass
 
 @[simp]
 theorem coe_toNonUnitalRingHom (f : A →⋆ₙ+* B) : ⇑f.toNonUnitalRingHom = f :=
@@ -228,12 +231,11 @@ theorem zero_apply (a : A) : (0 : A →⋆ₙ+* B) a = 0 :=
 
 end Zero
 
-
 end NonUnitalStarRingHom
 
 /-! ### Star ring equivalences -/
 
-/-- A *⋆-ring* equivalence is an equivalence preserving addition, multiplication, and the star
+/-- A _⋆-ring_ equivalence is an equivalence preserving addition, multiplication, and the star
 operation, which allows for considering both unital and non-unital equivalences with a single
 structure. -/
 structure StarRingEquiv (A B : Type*) [Add A] [Add B] [Mul A] [Mul B] [Star A] [Star B]
@@ -264,24 +266,14 @@ instance (priority := 50) {F A B : Type*} [Add A] [Mul A] [Star A] [Add B] [Mul 
     StarHomClass F A B where
   __ := hF
 
--- See note [lower instance priority]
-instance (priority := 100) {F A B : Type*} [NonUnitalNonAssocSemiring A] [Star A]
-    [NonUnitalNonAssocSemiring B] [Star B] [EquivLike F A B] [StarRingEquivClass F A B] :
-    NonUnitalStarRingHomClass F A B where
-
 /-- Turn an element of a type `F` satisfying `StarRingEquivClass F A B` into an actual
-`StarRingEquiv`. This is declared as the default coercion from `F` to `A ≃⋆+* B`. -/
-@[coe]
-def toStarRingEquiv {F A B : Type*} [Add A] [Mul A] [Star A] [Add B] [Mul B] [Star B]
-    [EquivLike F A B] [StarRingEquivClass F A B] (f : F) : A ≃⋆+* B :=
-  { (RingEquivClass.toRingEquiv f : A ≃+* B) with
+`StarRingEquiv`. -/
+protected def _root_.StarRingEquiv.ofClass {F A B : Type*} [Add A] [Mul A] [Star A] [Add B] [Mul B]
+    [Star B] [EquivLike F A B] [StarRingEquivClass F A B] (f : F) : A ≃⋆+* B :=
+  { RingEquiv.ofClass f with
     map_star' := map_star f }
 
-/-- Any type satisfying `StarRingEquivClass` can be cast into `StarRingEquiv` via
-`StarRingEquivClass.toStarRingEquiv`. -/
-instance instCoeHead {F A B : Type*} [Add A] [Mul A] [Star A] [Add B] [Mul B] [Star B]
-    [EquivLike F A B] [StarRingEquivClass F A B] : CoeHead F (A ≃⋆+* B) :=
-  ⟨toStarRingEquiv⟩
+@[deprecated (since := "2026-09-03")] alias toStarRingEquiv := StarRingEquiv.ofClass
 
 end StarRingEquivClass
 
@@ -291,6 +283,7 @@ section Basic
 
 variable {A B C : Type*} [Add A] [Add B] [Mul A] [Mul B] [Star A] [Star B] [Add C] [Mul C] [Star C]
 
+@[macro_inline]
 instance : EquivLike (A ≃⋆+* B) A B where
   coe f := f.toFun
   inv f := f.invFun
@@ -309,15 +302,35 @@ instance : StarRingEquivClass (A ≃⋆+* B) A B where
   map_star := map_star'
 
 /-- Helper instance for cases where the inference via `EquivLike` is too hard. -/
+@[macro_inline]
 instance : FunLike (A ≃⋆+* B) A B where
   coe f := f.toFun
   coe_injective := DFunLike.coe_injective
 
-instance : CoeOut (A ≃⋆+* B) (A ≃+* B) where coe := toRingEquiv
+@[simp] lemma coe_toRingEquiv (f : A ≃⋆+* B) : ⇑f.toRingEquiv = f := rfl
 
-@[deprecated "Now a syntactic equality" (since := "2026-04-09"), nolint synTaut]
-theorem toRingEquiv_eq_coe (e : A ≃⋆+* B) : e.toRingEquiv = e :=
-  rfl
+section
+
+variable {A B : Type*} [NonUnitalSemiring A] [StarRing A] [NonUnitalSemiring B] [StarRing B]
+
+/-- A ⋆-ring equivalence is a non-unital ⋆-ring homomorphism. -/
+def toNonUnitalStarRingHom (f : A ≃⋆+* B) : A →⋆ₙ+* B where
+  toNonUnitalRingHom := f
+  map_star' := f.map_star'
+
+instance : CoeOut (A ≃⋆+* B) (A →⋆ₙ+* B) where coe := StarRingEquiv.toNonUnitalStarRingHom
+
+lemma toNonUnitalRingHom_toNonUnitalStarRingHom (f : A ≃⋆+* B) :
+    f.toNonUnitalStarRingHom.toNonUnitalRingHom = f.toRingEquiv.toNonUnitalRingHom := rfl
+
+@[simp]
+lemma coe_toNonUnitalStarRingHom {A B : Type*}
+    [NonUnitalSemiring A] [StarRing A] [NonUnitalSemiring B] [StarRing B] (f : A ≃⋆+* B) :
+    (f.toNonUnitalStarRingHom : A → B) = f := rfl
+
+end
+
+instance : CoeOut (A ≃⋆+* B) (A ≃+* B) where coe := toRingEquiv
 
 @[ext]
 theorem ext {f g : A ≃⋆+* B} (h : ∀ a, f a = g a) : f = g :=
@@ -342,12 +355,16 @@ nonrec def symm (e : A ≃⋆+* B) : B ≃⋆+* A :=
   { e.symm with
     map_star' := fun b => by
       simpa only [apply_inv_apply, inv_apply_apply] using!
-        congr_arg (inv e) (map_star e (inv e b)).symm }
+        congr(inv e $((map_star e (inv e b)).symm)) }
 
-/-- See Note [custom simps projection] -/
+@[simp]
+theorem toRingEquiv_symm (e : A ≃⋆+* B) :
+    e.symm.toRingEquiv = e.toRingEquiv.symm := rfl
+
+/-- See {library_note}`custom simps projection` -/
 def Simps.apply (e : A ≃⋆+* B) : A → B := e
 
-/-- See Note [custom simps projection] -/
+/-- See {library_note}`custom simps projection` -/
 def Simps.symm_apply (e : A ≃⋆+* B) : B → A :=
   e.symm
 
@@ -417,13 +434,12 @@ theorem rightInverse_symm (e : A ≃⋆+* B) : Function.RightInverse e.symm e :=
 
 end Basic
 
-
 section Bijective
 
 variable {F G A B : Type*}
 variable [NonUnitalNonAssocSemiring A] [Star A]
 variable [NonUnitalNonAssocSemiring B] [Star B]
-variable [FunLike F A B] [NonUnitalRingHomClass F A B] [NonUnitalStarRingHomClass F A B]
+variable [FunLike F A B] [NonUnitalRingHomClass F A B] [StarHomClass F A B]
 variable [FunLike G B A]
 
 /-- If a (unital or non-unital) star ring morphism has an inverse, it is an isomorphism of
@@ -440,9 +456,7 @@ def ofStarRingHom (f : F) (g : G) (h₁ : ∀ x, g (f x) = x) (h₂ : ∀ x, f (
 
 /-- Promote a bijective star ring homomorphism to a star ring equivalence. -/
 noncomputable def ofBijective (f : F) (hf : Function.Bijective f) : A ≃⋆+* B :=
-  { RingEquiv.ofBijective f (hf : Function.Bijective (f : A → B)) with
-    toFun := f
-    map_star' := map_star f }
+  { RingEquiv.ofBijective f hf with map_star' := map_star f }
 
 @[simp]
 theorem coe_ofBijective {f : F} (hf : Function.Bijective f) :
@@ -451,6 +465,12 @@ theorem coe_ofBijective {f : F} (hf : Function.Bijective f) :
 
 theorem ofBijective_apply {f : F} (hf : Function.Bijective f) (a : A) :
     (StarRingEquiv.ofBijective f hf) a = f a :=
+  rfl
+
+lemma ofBijective_coe (e : A ≃⋆+* B) : StarRingEquiv.ofBijective e e.bijective = e := by ext; rfl
+
+@[simp]
+lemma toRingEquiv_ofBijective (f : F) (hf) : (ofBijective f hf).toRingEquiv = .ofBijective f hf :=
   rfl
 
 end Bijective

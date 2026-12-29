@@ -2,12 +2,12 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Submonoid.Defs
 public import Tengoku.Seed.Algebra.Group.Action.Defs
+public import Tengoku.Seed.Algebra.Group.Submonoid.Defs
 
 /-!
 # Actions by `Submonoid`s
@@ -37,7 +37,7 @@ instance (priority := low) [SMul M' α] : SMul s α where
 
 @[to_additive]
 instance (priority := low) [SMul M' α] [IsLeftCancelSMul M' α] : IsLeftCancelSMul s α where
-  left_cancel' x _ _ := IsLeftCancelSMul.left_cancel x.1 _ _
+  left_cancel' x _ _ := IsLeftCancelSMul.left_cancel x.val _ _
 
 @[to_additive]
 instance (priority := low) [SMul M' α] [IsCancelSMul M' α] : IsCancelSMul s α where

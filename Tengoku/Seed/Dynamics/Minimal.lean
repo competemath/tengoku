@@ -2,7 +2,7 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,7 @@ public import Tengoku.Seed.Topology.Algebra.ConstMulAction
 /-!
 # Minimal action of a group
 
-In this file we define an action of a monoid `M` on a topological space `α` to be *minimal* if the
+In this file we define an action of a monoid `M` on a topological space `α` to be _minimal_ if the
 `M`-orbit of every point `x : α` is dense. We also provide an additive version of this definition
 and prove some basic facts about minimal actions.
 
@@ -26,16 +26,15 @@ group action, minimal
 
 public section
 
-
 open scoped Pointwise
 
-/-- An action of an additive monoid `M` on a topological space is called *minimal* if the `M`-orbit
+/-- An action of an additive monoid `M` on a topological space is called _minimal_ if the `M`-orbit
 of every point `x : α` is dense. -/
 class AddAction.IsMinimal (M α : Type*) [AddMonoid M] [TopologicalSpace α] [AddAction M α] :
     Prop where
   dense_orbit : ∀ x : α, Dense (AddAction.orbit M x)
 
-/-- An action of a monoid `M` on a topological space is called *minimal* if the `M`-orbit of every
+/-- An action of a monoid `M` on a topological space is called _minimal_ if the `M`-orbit of every
 point `x : α` is dense. -/
 @[to_additive]
 class MulAction.IsMinimal (M α : Type*) [Monoid M] [TopologicalSpace α] [MulAction M α] :

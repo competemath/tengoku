@@ -2,19 +2,18 @@
 Copyright (c) 2021 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Arthur Paulino, Aurélien Saue, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Tengoku.Seed.Std.Lean.Expr
 public meta import Lean.Elab.PreDefinition.Basic
 public meta import Lean.Elab.Tactic.ElabTerm
 public meta import Lean.Elab.Tactic.RCases
-public meta import Tengoku.Seed.Std.Lean.Expr
 public import Tengoku.Seed.Init
 
 /-!
 # Generally useful tactics.
-
 -/
 
 public meta section
@@ -82,33 +81,8 @@ def MVarId.rintroWithPats (g : MVarId) (patterns : List (TSyntax `rintroPat))
     return ([g], patterns)
   let (pats, remaining) := patterns.splitAt n
   let pats := pats.toArray
-  let pats := (n - pats.size).repeat (·.push (Unhygienic.run `(rintroPat| _))) pats
+  let pats := (n - pats.size).iterate (·.push (Unhygienic.run `(rintroPat| _))) pats
   return (← RCases.rintro pats none g |>.run', remaining)
-
-/-- Introduce variables, giving them names from a specified list. -/
-@[deprecated MVarId.rintroWithPats (since := "2026-04-17")]
-def MVarId.introsWithBinderIdents
-    (g : MVarId) (ids : List (TSyntax ``binderIdent)) (maxIntros? : Option Nat := none) :
-    MetaM (List (TSyntax ``binderIdent) × Array FVarId × MVarId) := do
-  let type ← g.getType
-  let type ← Lean.instantiateMVars type
-  let n := getIntrosSize type
-  let n := match maxIntros? with | none => n | some maxIntros => min n maxIntros
-  if n == 0 then
-    return (ids, #[], g)
-  let mut ids := ids
-  let mut names := #[]
-  for _ in [0:n] do
-    names := names.push (ids.headD (Unhygienic.run `(binderIdent| _)))
-    ids := ids.tail
-  let (xs, g) ← g.introN n <| names.toList.map fun stx =>
-    match stx.raw with
-    | `(binderIdent| $n:ident) => n.getId
-    | _ => `_
-  g.withContext do
-    for n in names, fvar in xs do
-      (Expr.fvar fvar).addLocalVarInfoForBinderIdent n
-  return (ids, xs, g)
 
 end Lean
 
@@ -165,13 +139,15 @@ def getFVarIdAt (goal : MVarId) (id : Syntax) : TacticM FVarId := withRef id do
   | Expr.fvar fvarId => return fvarId
   | _                => throwError "unexpected term '{e}'; expected single reference to variable"
 
-/-- Get the array of `FVarId`s in the local context of the given `goal`.
+/--
+Get the array of `FVarId`s in the local context of the given `goal`.
 
 If `ids` is specified, elaborate them in the local context of the given goal to obtain the array of
 `FVarId`s.
 
 If `includeImplementationDetails` is `false` (the default), we filter out implementation details
-(`implDecl`s and `auxDecl`s) from the resulting list of `FVarId`s. -/
+(`implDecl`s and `auxDecl`s) from the resulting list of `FVarId`s.
+-/
 def getFVarIdsAt (goal : MVarId) (ids : Option (Array Syntax) := none)
     (includeImplementationDetails : Bool := false) : TacticM (Array FVarId) :=
   goal.withContext do

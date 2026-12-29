@@ -2,13 +2,13 @@
 Copyright (c) 2025 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Algebra.Module.Spaces.ContinuousLinearMap
-public import Tengoku.Seed.Topology.Algebra.Module.Spaces.CompactConvergenceCLM
 public import Tengoku.Seed.Analysis.Normed.Module.FiniteDimension
+public import Tengoku.Seed.Topology.Algebra.Module.Spaces.CompactConvergenceCLM
+
 /-!
 # Montel spaces
 
@@ -22,11 +22,11 @@ space would be `[MontelSpace 𝕜 E] [BarrelledSpace 𝕜 E]`.
 * `ContinuousLinearEquiv.toCompactConvergenceCLM`: if `E` is a Montel space then topology of compact
   convergence and the strong topology on `E →SL[σ] F` coincide. We record this as a continuous
   linear equivalence between `E →SL[σ] F` and `E →SL_c[σ] F`. This is Proposition 34.5 in
-  [F. Trèves][treves1967].
+  {cite "treves1967"}[F. Trèves].
 
 ## References
-* [F. Trèves, *Topological vector spaces, distributions and kernels*][treves1967]
 
+* {cite "treves1967"}[F. Trèves, _Topological vector spaces, distributions and kernels_]
 -/
 
 @[expose] public section
@@ -39,11 +39,13 @@ variable {𝕜 E : Type*}
 variable [SeminormedRing 𝕜] [Zero E] [SMul 𝕜 E]
   [TopologicalSpace E]
 
-/-- A Montel space is a topological vector space that has the Heine-Borel property: every closed and
+/--
+A Montel space is a topological vector space that has the Heine-Borel property: every closed and
 (von Neumann) bounded set is compact.
 
 Note that we are not requiring that `E` is a barrelled space, so the usual definition of a Montel
-space would be `[MontelSpace 𝕜 E] [BarrelledSpace 𝕜 E]`. -/
+space would be `[MontelSpace 𝕜 E] [BarrelledSpace 𝕜 E]`.
+-/
 class MontelSpace (𝕜 E : Type*) [SeminormedRing 𝕜] [Zero E] [SMul 𝕜 E]
     [TopologicalSpace E] : Prop where
   heine_borel : ∀ s : Set E, IsClosed s → IsVonNBounded 𝕜 s → IsCompact s
@@ -51,9 +53,6 @@ class MontelSpace (𝕜 E : Type*) [SeminormedRing 𝕜] [Zero E] [SMul 𝕜 E]
 namespace MontelSpace
 
 variable (𝕜) in
-/--
-@isnad1 id=iscompac.2h3v.s5.170f175115d6 from=seed src=0 shape=888751f3 vocab=d54a137d
--/
 theorem isCompact_of_isClosed_of_isVonNBounded [hm : MontelSpace 𝕜 E] {s : Set E}
     (h_closed : IsClosed s) (h_bounded : IsVonNBounded 𝕜 s) : IsCompact s :=
   hm.heine_borel s h_closed h_bounded
@@ -70,9 +69,6 @@ variable {𝕜 E : Type*}
 variable [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace 𝕜]
   [hM : MontelSpace 𝕜 E]
 
-/--
-@isnad1 id=finitedi.0h2v.s7.5aa5234b18df from=seed src=0 shape=97ed17ac vocab=2d8e38a8
--/
 theorem finiteDimensional_of_normedSpace : FiniteDimensional 𝕜 E :=
   FiniteDimensional.of_isCompact_closedBall₀ 𝕜 zero_lt_one
     (isCompact_of_isClosed_of_isVonNBounded 𝕜 Metric.isClosed_closedBall
@@ -93,10 +89,12 @@ open CompactConvergenceCLM
 
 set_option backward.privateInPublic true in
 variable (σ E F) in
-/-- The linear equivalence that sends a continuous linear map to the type copy endowed with the
+/--
+The linear equivalence that sends a continuous linear map to the type copy endowed with the
 topology of compact convergence.
 
-This definition is only used to prove the continuous linear equivalence. -/
+This definition is only used to prove the continuous linear equivalence.
+-/
 private def _root_.LinearEquiv.toCompactConvergenceCLM :
     (E →SL[σ] F) ≃ₗ[𝕜₂] E →SL_c[σ] F :=
   LinearEquiv.refl 𝕜₂ _
@@ -104,15 +102,18 @@ private def _root_.LinearEquiv.toCompactConvergenceCLM :
 set_option backward.privateInPublic true in
 set_option backward.privateInPublic.warn false in
 variable (σ E F) in
-/-- If `E` is a Montel space, then the strong topology on `E →L[𝕜] F` coincides with the topology
+/--
+If `E` is a Montel space, then the strong topology on `E →L[𝕜] F` coincides with the topology
 of compact convergence.
 
-We realize this equality in terms of a continuous linear equivalence between the type synonyms. -/
+We realize this equality in terms of a continuous linear equivalence between the type synonyms.
+-/
 def _root_.ContinuousLinearEquiv.toCompactConvergenceCLM [T1Space E] [MontelSpace 𝕜₁ E] :
     (E →SL[σ] F) ≃L[𝕜₂] E →SL_c[σ] F where
   __ := LinearEquiv.toCompactConvergenceCLM σ E F
   continuous_toFun := by
-    simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_coe, continuous_def]
+    simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_toLinearMap,
+      continuous_def]
     intro s hs
     apply hs.mono
     apply UniformConvergenceCLM.topologicalSpace_mono

@@ -2,7 +2,7 @@
 Copyright (c) 2020 Robert Y. Lewis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Y. Lewis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -63,7 +63,7 @@ local instance {α β : Type*} {c : α → α → Ordering} [Add β] [Zero β] [
 
 namespace Mathlib.Tactic.Linarith
 
-/-! ### Parsing datatypes -/
+/-! ## Parsing datatypes -/
 
 /-- Variables (represented by natural numbers) map to their power. -/
 abbrev Monom : Type := TreeMap ℕ ℕ
@@ -122,8 +122,7 @@ def scalar (z : ℤ) : Sum :=
 def var (n : ℕ) : Sum :=
   TreeMap.empty.insert (TreeMap.empty.insert n 1) 1
 
-
-/-! ### Parsing algorithms -/
+/-! ## Parsing algorithms -/
 
 open Lean Elab Tactic Meta
 

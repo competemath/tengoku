@@ -2,21 +2,20 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.Defs
 public import Tengoku.Seed.Algebra.Module.Equiv.Basic
 public import Tengoku.Seed.Algebra.Module.Submodule.Ker
-public import Tengoku.Seed.Algebra.Module.Submodule.RestrictScalars
 public import Tengoku.Seed.Algebra.Module.ULift
 public import Tengoku.Seed.Algebra.Ring.CharZero
 public import Tengoku.Seed.Algebra.Ring.Subring.Basic
-public import Tengoku.Seed.Data.Nat.Cast.Order.Basic
-public import Tengoku.Seed.Data.Int.CharZero
 
 import Tengoku.Seed.Algebra.Ring.Hom.InjSurj
+import Tengoku.Seed.Data.Int.CharZero
+import Tengoku.Seed.Data.Nat.Cast.Order.Basic
 
 /-!
 # Further basic results about `Algebra`.
@@ -129,7 +128,7 @@ variable {S : Type*} [Semiring S] [Algebra R S]
 
 theorem mem_algebraMapSubmonoid_of_mem {M : Submonoid R}
     (x : M) : algebraMap R S x ∈ algebraMapSubmonoid S M :=
-  Set.mem_image_of_mem (algebraMap R S) x.2
+  Set.mem_image_of_mem (algebraMap R S) x.property
 
 @[simp]
 lemma algebraMapSubmonoid_self (M : Submonoid R) : Algebra.algebraMapSubmonoid R M = M :=
@@ -166,7 +165,7 @@ end CommSemiring
 section Ring
 
 /-- A `Semiring` that is an `Algebra` over a commutative ring carries a natural `Ring` structure.
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev semiringToRing (R : Type*) [CommRing R] [Semiring A] [Algebra R A] : Ring A :=
   { __ := (inferInstance : Semiring A)
     __ := Module.addCommMonoidToAddCommGroup R
@@ -188,7 +187,7 @@ instance {R : Type*} [Ring R] : Algebra (Subring.center R) R where
     map_mul' _ _ := rfl
     map_zero' := rfl
     map_add' _ _ := rfl }
-  commutes' r x := (Subring.mem_center_iff.1 r.2 x).symm
+  commutes' r x := (Subring.mem_center_iff.1 r.property x).symm
   smul_def' _ _ := rfl
 
 end Ring
@@ -314,6 +313,13 @@ instance int_algebra_subsingleton : Subsingleton (Algebra ℤ R) :=
 lemma algebraMap_comp_intCast (R A : Type*) [CommRing R] [Ring A] [Algebra R A] :
     algebraMap R A ∘ Int.cast = Int.cast := by
   ext; simp
+
+/-- If all prime numbers are not units in `R`, then the only natural number that is a unit in `R`
+is `1`. -/
+@[simp]
+theorem isUnit_natCast_iff_eq_one [IsLocalHom (algebraMap ℤ R)] {n : ℕ} :
+    IsUnit (n : R) ↔ n = 1 := by
+  rw [← map_natCast (algebraMap ℤ R), isUnit_map_iff, Int.ofNat_isUnit, Nat.isUnit_iff]
 
 end Int
 
@@ -541,12 +547,14 @@ theorem surjective_algebraMap_of_linearMap (hb : Surjective b) :
     ← smul_eq_mul, map_smul, hz, one_mul, ← map_smul, smul_eq_mul, mul_one, smul_smul,
     ← Algebra.algebraMap_eq_smul_one] at hy
 
-/-- If `E` is an `F`-algebra, and there exists a bijective `F`-linear map from `F` to `E`,
+/--
+If `E` is an `F`-algebra, and there exists a bijective `F`-linear map from `F` to `E`,
 then the algebra map from `F` to `E` is also bijective.
 
 NOTE: The same result can also be obtained if there are two `F`-linear maps from `F` to `E`,
 one is injective, the other one is surjective. In this case, use
-`injective_algebraMap_of_linearMap` and `surjective_algebraMap_of_linearMap` separately. -/
+`injective_algebraMap_of_linearMap` and `surjective_algebraMap_of_linearMap` separately.
+-/
 theorem bijective_algebraMap_of_linearMap (hb : Bijective b) :
     Bijective (algebraMap F E) :=
   ⟨injective_algebraMap_of_linearMap b hb.1, surjective_algebraMap_of_linearMap b hb.2⟩

@@ -2,15 +2,15 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Ext.ExactSequences
+public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Ext.Linear
 public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Ext.TStructure
 public import Tengoku.Seed.Algebra.Homology.DerivedCategory.KInjective
-public import Tengoku.Seed.Algebra.Homology.HomotopyCategory.HomComplexCohomology
 public import Tengoku.Seed.Algebra.Homology.HomotopyCategory.HomComplexSingle
-public import Tengoku.Seed.Algebra.Homology.HomotopyCategory.KInjective
 public import Tengoku.Seed.CategoryTheory.Abelian.Injective.Extend
 
 /-!
@@ -19,14 +19,13 @@ public import Tengoku.Seed.CategoryTheory.Abelian.Injective.Extend
 Given an injective resolution `R` of an object `Y` in an abelian category `C`,
 we provide an API in order to construct elements in `Ext X Y n` in terms
 of the complex `R.cocomplex` and to make computations in the `Ext`-group.
-
 -/
 
 @[expose] public section
 
 universe w v u
 
-open CategoryTheory CochainComplex HomComplex Abelian Localization
+open CategoryTheory Limits CochainComplex HomComplex Abelian Localization
 
 namespace CategoryTheory.InjectiveResolution
 
@@ -44,10 +43,6 @@ noncomputable def extEquivCohomologyClass :
       (by rw [HomologicalComplex.mem_quasiIso_iff]; infer_instance)).trans
     CochainComplex.HomComplex.CohomologyClass.equivOfIsKInjective.{w}.symm
 
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h6v.s13.fdd57e1acf38 from=seed src=0 shape=bc5fb967 vocab=b02dfaa2
--/
 lemma extEquivCohomologyClass_symm_mk_hom [HasDerivedCategory C]
     (x : Cocycle ((singleFunctor C 0).obj X) R.cochainComplex n) :
     (R.extEquivCohomologyClass.symm (.mk x)).hom =
@@ -63,10 +58,6 @@ lemma extEquivCohomologyClass_symm_mk_hom [HasDerivedCategory C]
   congr
   cat_disch
 
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h7v.s11.e0e6ccdf8d45 from=seed src=0 shape=aad16a2a vocab=1d93a669
--/
 @[simp]
 lemma extEquivCohomologyClass_symm_add
     (x y : CohomologyClass ((singleFunctor C 0).obj X) R.cochainComplex n) :
@@ -78,6 +69,17 @@ lemma extEquivCohomologyClass_symm_add
   ext
   simp [← CohomologyClass.mk_add, extEquivCohomologyClass_symm_mk_hom, ShiftedHom.map]
 
+@[simp]
+lemma extEquivCohomologyClass_symm_smul
+    {R₀ : Type*} [Ring R₀] [Linear R₀ C] (r : R₀)
+    (x : CohomologyClass ((singleFunctor C 0).obj X) R.cochainComplex n) :
+    R.extEquivCohomologyClass.symm (r • x) =
+      r • R.extEquivCohomologyClass.symm x := by
+  have := HasDerivedCategory.standard C
+  obtain ⟨x, rfl⟩ := x.mk_surjective
+  ext
+  simp [← CohomologyClass.mk_smul, extEquivCohomologyClass_symm_mk_hom, ShiftedHom.map]
+
 /-- If `R` is an injective resolution of `Y`, then `Ext X Y n` identifies
 to the group of cohomology classes of degree `n` from `(singleFunctor C 0).obj X`
 to `R.cochainComplex`. -/
@@ -88,9 +90,6 @@ noncomputable def extAddEquivCohomologyClass :
     { toEquiv := (R.extEquivCohomologyClass (X := X) (Y := Y) (n := n)).symm
       map_add' := by simp }
 
-/--
-@isnad1 id=eq.0h7v.s11.a5f9ac5f05ba from=seed src=0 shape=aad16a2a vocab=1fd98ca5
--/
 @[simp]
 lemma extEquivCohomologyClass_symm_sub
     (x y : CohomologyClass ((singleFunctor C 0).obj X) R.cochainComplex n) :
@@ -98,9 +97,6 @@ lemma extEquivCohomologyClass_symm_sub
       R.extEquivCohomologyClass.symm x - R.extEquivCohomologyClass.symm y :=
   R.extAddEquivCohomologyClass.symm.map_sub _ _
 
-/--
-@isnad1 id=eq.0h6v.s11.83c7710ca484 from=seed src=0 shape=9eaed2e5 vocab=04f98d39
--/
 @[simp]
 lemma extEquivCohomologyClass_symm_neg
     (x : CohomologyClass ((singleFunctor C 0).obj X) R.cochainComplex n) :
@@ -108,35 +104,23 @@ lemma extEquivCohomologyClass_symm_neg
       -R.extEquivCohomologyClass.symm x :=
   R.extAddEquivCohomologyClass.symm.map_neg _
 
-/--
-@isnad1 id=eq.0h5v.s10.0a969790c3d8 from=seed src=0 shape=4a1679ad vocab=29020d30
--/
 @[simp]
 lemma extEquivCohomologyClass_symm_zero :
     (R.extEquivCohomologyClass (X := X) (n := n)).symm 0 = 0 :=
   R.extAddEquivCohomologyClass.symm.map_zero
 
-/--
-@isnad1 id=eq.0h7v.s11.4708d27269ff from=seed src=0 shape=1ea6cc29 vocab=fc0aa3d0
--/
 @[simp]
 lemma extEquivCohomologyClass_add (x y : Ext X Y n) :
     R.extEquivCohomologyClass (x + y) =
       R.extEquivCohomologyClass x + R.extEquivCohomologyClass y :=
   R.extAddEquivCohomologyClass.map_add _ _
 
-/--
-@isnad1 id=eq.0h7v.s11.225cd79048e2 from=seed src=0 shape=1ea6cc29 vocab=c36bee2d
--/
 @[simp]
 lemma extEquivCohomologyClass_sub (x y : Ext X Y n) :
     R.extEquivCohomologyClass (x - y) =
       R.extEquivCohomologyClass x - R.extEquivCohomologyClass y :=
   R.extAddEquivCohomologyClass.map_sub _ _
 
-/--
-@isnad1 id=eq.0h6v.s10.cea8078742e6 from=seed src=0 shape=23a17c1f vocab=c98656f1
--/
 @[simp]
 lemma extEquivCohomologyClass_neg (x : Ext X Y n) :
     R.extEquivCohomologyClass (-x) =
@@ -144,9 +128,6 @@ lemma extEquivCohomologyClass_neg (x : Ext X Y n) :
   R.extAddEquivCohomologyClass.map_neg _
 
 variable (X n) in
-/--
-@isnad1 id=eq.0h5v.s10.1c4ca5ae4927 from=seed src=0 shape=74d59deb vocab=ebfecddd
--/
 @[simp]
 lemma extEquivCohomologyClass_zero :
     R.extEquivCohomologyClass (0 : Ext X Y n) = 0 :=
@@ -155,28 +136,22 @@ lemma extEquivCohomologyClass_zero :
 /-- Given an injective resolution `R` of an object `Y` of an abelian category,
 this is a constructor for elements in `Ext X Y n` which takes as an input
 a "cocycle" `f : X ⟶ R.cocomplex.X n`. -/
-noncomputable def extMk {n : ℕ} (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
+noncomputable def extMk (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
     (hf : f ≫ R.cocomplex.d n m = 0) :
     Ext X Y n :=
   R.extEquivCohomologyClass.symm
     (.mk (Cocycle.fromSingleMk (f ≫ (R.cochainComplexXIso n n rfl).inv) (zero_add _)
       m (by lia) (by simp [cochainComplex_d _ _ _ n m rfl rfl, reassoc_of% hf])))
 
-/--
-@isnad1 id=eq.2h7v.s10.6d8aeb9dfbb4 from=seed src=0 shape=7d8e48ff vocab=e6f71ddb
--/
 @[simp]
-lemma extEquivCohomologyClass_extMk {n : ℕ} (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
+lemma extEquivCohomologyClass_extMk (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
     (hf : f ≫ R.cocomplex.d n m = 0) :
     R.extEquivCohomologyClass (R.extMk f m hm hf) =
       (.mk (Cocycle.fromSingleMk (f ≫ (R.cochainComplexXIso n n rfl).inv) (zero_add _)
         m (by lia) (by simp [cochainComplex_d _ _ _ n m rfl rfl, reassoc_of% hf]))) := by
   simp [extMk]
 
-/--
-@isnad1 id=eq.3h8v.s10.787dcb63f539 from=seed src=0 shape=443ab539 vocab=a9017da3
--/
-lemma add_extMk {n : ℕ} (f g : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
+lemma add_extMk (f g : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
     (hf : f ≫ R.cocomplex.d n m = 0) (hg : g ≫ R.cocomplex.d n m = 0) :
     R.extMk f m hm hf + R.extMk g m hm hg =
       R.extMk (f + g) m hm (by simp [hf, hg]) := by
@@ -186,10 +161,7 @@ lemma add_extMk {n : ℕ} (f g : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = 
     (by simp [cochainComplex_d _ _ _ n m rfl rfl, reassoc_of% hg])]
   simp
 
-/--
-@isnad1 id=eq.3h8v.s10.392fc76d3e16 from=seed src=0 shape=779e5bbd vocab=eafdc780
--/
-lemma sub_extMk {n : ℕ} (f g : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
+lemma sub_extMk (f g : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
     (hf : f ≫ R.cocomplex.d n m = 0) (hg : g ≫ R.cocomplex.d n m = 0) :
     R.extMk f m hm hf - R.extMk g m hm hg =
       R.extMk (f - g) m hm (by simp [hf, hg]) := by
@@ -200,10 +172,7 @@ lemma sub_extMk {n : ℕ} (f g : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = 
     (by simp [cochainComplex_d _ _ _ n m rfl rfl, reassoc_of% hg])]
   simp
 
-/--
-@isnad1 id=eq.2h7v.s9.1afbfae4f7f0 from=seed src=0 shape=662ca37f vocab=3fdd1dae
--/
-lemma neg_extMk {n : ℕ} (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
+lemma neg_extMk (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
     (hf : f ≫ R.cocomplex.d n m = 0) :
     -R.extMk f m hm hf = R.extMk (-f) m hm (by simp [hf]) := by
   dsimp [extMk]
@@ -212,19 +181,21 @@ lemma neg_extMk {n : ℕ} (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
     (by simp [cochainComplex_d _ _ _ n m rfl rfl, reassoc_of% hf])]
   simp
 
-/--
-@isnad1 id=eq.1h6v.s8.c3d7d26f6014 from=seed src=0 shape=948070d7 vocab=99eae617
--/
 @[simp]
-lemma extMk_zero {n : ℕ} (m : ℕ) (hm : n + 1 = m) :
+lemma extMk_zero (m : ℕ) (hm : n + 1 = m) :
     R.extMk (0 : X ⟶ R.cocomplex.X n) m hm (by simp) = 0 := by
   simp [extMk]
 
-/--
-@isnad1 id=eq.2h7v.s13.6af372db5dda from=seed src=0 shape=762b53b4 vocab=0322e40e
--/
+lemma smul_extMk {R₀ : Type*} [Ring R₀] [Linear R₀ C]
+    (r : R₀) {n : ℕ} (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
+    (hf : f ≫ R.cocomplex.d n m = 0) :
+    r • R.extMk f m hm hf =
+      R.extMk (r • f) m hm (by simp [hf]) := by
+  simp only [extMk, Linear.smul_comp, ← extEquivCohomologyClass_symm_smul,
+    ← CohomologyClass.mk_smul, ← Cocycle.fromSingleMk_smul]
+
 lemma extMk_hom
-    [HasDerivedCategory C] {n : ℕ} (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
+    [HasDerivedCategory C] (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
     (hf : f ≫ R.cocomplex.d n m = 0) :
     (R.extMk f m hm hf).hom =
     (ShiftedHom.mk₀ _ rfl ((DerivedCategory.singleFunctorIsoCompQ C 0).hom.app X)).comp
@@ -236,9 +207,6 @@ lemma extMk_hom
                 (zero_add _)) (add_zero _) :=
   extEquivCohomologyClass_symm_mk_hom _ _
 
-/--
-@isnad1 id=iff.3h8v.s9.e96662d98540 from=seed src=0 shape=0e885e0b vocab=69a7ee3d
--/
 lemma extMk_eq_zero_iff (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
     (hf : f ≫ R.cocomplex.d n m = 0)
     (p : ℕ) (hp : p + 1 = n) :
@@ -253,9 +221,6 @@ lemma extMk_eq_zero_iff (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
       by simp only [← cancel_mono (R.cochainComplexXIso n n rfl).inv, Category.assoc, hg]⟩,
     fun ⟨g, hg⟩ ↦ ⟨g ≫ (R.cochainComplexXIso p p rfl).inv, by simp [← hg]⟩⟩
 
-/--
-@isnad1 id=ex.1h7v.s9.b9d8417c994e from=seed src=0 shape=29a1be0c vocab=69a7ee3d
--/
 lemma extMk_surjective (α : Ext X Y n) (m : ℕ) (hm : n + 1 = m) :
     ∃ (f : X ⟶ R.cocomplex.X n) (hf : f ≫ R.cocomplex.d n m = 0),
       R.extMk f m hm hf = α := by
@@ -266,10 +231,7 @@ lemma extMk_surjective (α : Ext X Y n) (m : ℕ) (hm : n + 1 = m) :
     by simpa [R.cochainComplex_d _ _ _ _ rfl rfl,
       ← cancel_mono (R.cochainComplexXIso m m rfl).inv] using hf, by simp [extMk]⟩
 
-/--
-@isnad1 id=eq.2h9v.s9.6196498adf0a from=seed src=0 shape=412f9af1 vocab=da2b8bbf
--/
-lemma mk₀_comp_extMk {n : ℕ} (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
+lemma mk₀_comp_extMk (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
     (hf : f ≫ R.cocomplex.d n m = 0) {X' : C} (g : X' ⟶ X) :
     (Ext.mk₀ g).comp (R.extMk f m hm hf) (zero_add _) =
       R.extMk (g ≫ f) m hm (by simp [hf]) := by
@@ -286,10 +248,7 @@ lemma mk₀_comp_extMk {n : ℕ} (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n +
   simp
 
 variable {R} in
-/--
-@isnad1 id=eq.2h11v.s9.8952ec0d0cb8 from=seed src=0 shape=11f43128 vocab=65d1c988
--/
-lemma extMk_comp_mk₀ {n : ℕ} (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
+lemma extMk_comp_mk₀ (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n + 1 = m)
     (hf : f ≫ R.cocomplex.d n m = 0)
     {Y' : C} {R' : InjectiveResolution Y'} {g : Y ⟶ Y'} (φ : Hom R R' g) :
     (R.extMk f m hm hf).comp (Ext.mk₀ g) (add_zero _) =
@@ -313,5 +272,102 @@ lemma extMk_comp_mk₀ {n : ℕ} (f : X ⟶ R.cocomplex.X n) (m : ℕ) (hm : n +
   congr 1
   simpa only [IsIso.eq_comp_inv, Category.assoc, IsIso.inv_comp_eq,
     Functor.map_comp] using! DerivedCategory.Q.congr_map φ.ι'_comp_hom'.symm
+
+open CochainComplex.HomComplex in
+lemma extClass_comp_extMk
+    {S : ShortComplex C} (hS : S.ShortExact) (f₁ : S.X₁ ⟶ R.cocomplex.X n)
+    (f₂ : S.X₂ ⟶ R.cocomplex.X n) (hf₂ : S.f ≫ f₂ = f₁)
+    (m : ℕ) (hm : n + 1 = m)
+    (f₃ : S.X₃ ⟶ R.cocomplex.X m) (hf₃ : Int.negOnePow m • S.g ≫ f₃ = f₂ ≫ R.cocomplex.d n m)
+    (m' : ℕ) (hm' : m + 1 = m') :
+    hS.extClass.comp (R.extMk f₁ m hm (by simp [← reassoc_of% hf₂, ← hf₃])) (by lia) =
+    R.extMk f₃ m' hm' (by
+      have := hS.epi_g
+      rw [← smul_left_cancel_iff (Int.negOnePow m), smul_smul,
+        Int.units_mul_self, one_smul] at hf₃
+      simp [← cancel_epi S.g, reassoc_of% hf₃]) := by
+  have := HasDerivedCategory.standard C
+  ext
+  simp only [Ext.comp_hom, ShortComplex.ShortExact.extClass_hom, extMk_hom,
+    DerivedCategory.singleFunctorIsoCompQ_hom_app, ShiftedHom.mk₀_id_comp]
+  rw [← ShiftedHom.comp_assoc (a₁₂ := (m : ℤ)) _ _ _ (by lia) (by lia) (by lia)]
+  congr 1
+  have := CochainComplex.mappingCone.quasiIso_descShortComplex
+    (hS.map_of_exact (HomologicalComplex.single C (.up ℤ) 0))
+  refine (ShiftedHom.precompIsoEquiv
+    (asIso (DerivedCategory.Q.map (CochainComplex.mappingCone.descShortComplex
+    ((S.map (HomologicalComplex.single C _ 0))))))).injective ?_
+  dsimp
+  rw [← ShiftedHom.comp_assoc _ _ _ (add_zero 1) (by lia) (by lia), ShiftedHom.mk₀_comp,
+    ShortComplex.ShortExact.descShortComplex_singleδ, ← ShiftedHom.map,
+    ← ShiftedHom.map_comp, ← ShiftedHom.map_mk₀, ← ShiftedHom.map_comp,
+    Cocycle.shiftedHomComp_equivHomShift_symm, Cocycle.shiftedHomComp_equivHomShift_symm,
+    ← CohomologyClass.toShiftedHom_mk, ← CohomologyClass.toShiftedHom_mk]
+  congr 1
+  symm
+  rw [← sub_eq_zero, ← CohomologyClass.mk_sub, CohomologyClass.mk_eq_zero_iff,
+    mem_coboundaries_iff _ n (by lia)]
+  refine ⟨Int.negOnePow m • (mappingCone.snd _).comp ((Cochain.fromSingleEquiv (zero_add _)).symm
+    (f₂ ≫ (R.cochainComplexXIso n n rfl).inv)) (zero_add _), ?_⟩
+  ext p q hpq
+  by_cases hp : p = 0 ∨ p = -1
+  · obtain rfl | rfl := hp
+    · obtain rfl : q = m := by lia
+      simp [mappingCone.ext_from_iff _ _ _ (zero_add 1),
+        δ_v n m (by lia) _ 0 m (by lia) n 1 (by lia) (by lia),
+        Cochain.fromSingleEquiv_symm_apply,
+        Cochain.fromSingleMk_v_eq_zero _ _ _ _ _ (show 1 ≠ 0 by lia),
+        Cochain.comp_v (n₁ := 1) (n₂ := n) (n₁₂ := m) _ _ (by lia) 0 1 m (by lia) (by lia),
+        Cocycle.equivHomShift_apply, R.cochainComplex_d n m n m rfl rfl,
+        Cochain.rightUnshift_v _ _ (zero_add 0) 0 0 (by lia) 0 (by lia),
+        ShiftedHom.mk₀, shiftFunctorZero'_eq_shiftFunctorZero, shiftFunctorZero_inv_app_f,
+        dsimp% mappingCone.inl_v_descShortComplex_f_assoc
+          (S.map (HomologicalComplex.single C (ComplexShape.up ℤ) 0)) 1 0 (by lia),
+        dsimp% mappingCone.inr_f_descShortComplex_f_assoc
+          (S.map (HomologicalComplex.single C (ComplexShape.up ℤ) 0)) 0,
+        HomologicalComplex.single_map_f_self_assoc, ← reassoc_of% hf₃, smul_smul]
+    · obtain rfl : q = n := by lia
+      simp [mappingCone.ext_from_iff _ _ _ (neg_add_cancel 1),
+        δ_v n m (by lia) _ (-1) n (by lia) (n - 1) 0 (by lia) (by lia),
+        Cochain.fromSingleEquiv_symm_apply,
+        Cocycle.equivHomShift_apply,
+        Cochain.fromSingleMk_v_eq_zero _ _ _ _ _ (show -1 ≠ 0 by lia),
+        Cochain.comp_v (n₁ := 1) (n₂ := n) (n₁₂ := m) _ _ (by lia) (-1) 0 n (by lia) (by lia),
+        Cochain.rightUnshift_v _ _ (zero_add 1) (-1) 0 (by lia) (-1) (by lia),
+        mappingCone.inl_v_d_assoc _ 0 (-1) 1 (by lia) (by lia),
+        HomologicalComplex.single_map_f_self_assoc, ← hf₂, smul_smul]
+  · apply IsZero.eq_of_src
+    rw [mappingCone.isZero_X_iff]
+    constructor
+    all_goals exact HomologicalComplex.isZero_single_obj_X _ _ _ _ (by lia)
+
+lemma δ_extMk
+    {S : ShortComplex C} (hS : S.ShortExact) (f₁ : S.X₁ ⟶ R.cocomplex.X n)
+    (m : ℕ) (hm : n + 1 = m)
+    (f₂ : S.X₂ ⟶ R.cocomplex.X n) (hf₂ : S.f ≫ f₂ = f₁)
+    (f₃ : S.X₃ ⟶ R.cocomplex.X m) (hf₃ : S.g ≫ f₃ = f₂ ≫ R.cocomplex.d n m)
+    (m' : ℕ) (hm' : m + 1 = m') :
+    Ext.δ hS n m hm (R.extMk f₁ m hm (by simp [← reassoc_of% hf₂, ← hf₃])) =
+    R.extMk f₃ m' hm' (by have := hS.epi_g; simp [← cancel_epi S.g, reassoc_of% hf₃]) := by
+  have hf₃' : f₃ ≫ R.cocomplex.d m m' = 0 := by
+    have := hS.epi_g; simp [← cancel_epi S.g, reassoc_of% hf₃]
+  rw [Ext.δ_apply,
+    R.extClass_comp_extMk hS f₁ f₂ hf₂ m hm (Int.negOnePow m • f₃) (by simpa [smul_smul]) m' hm']
+  obtain h | h := Int.units_eq_one_or (Int.negOnePow m) <;> simp [h, ← neg_extMk _ _ _ _ hf₃']
+section
+
+variable {R₀ : Type*} [Ring R₀] [Linear R₀ C]
+
+/-- If `R` is an injective resolution of `Y` in a `R₀`-linear category,
+then `Ext X Y n` identifies to the `R₀`-module of cohomology classes
+of degree `n` from `(singleFunctor C 0).obj X` to `R.cochainComplex`. -/
+@[simps!]
+noncomputable def extLinearEquivCohomologyClass :
+    Ext X Y n ≃ₗ[R₀] CohomologyClass ((singleFunctor C 0).obj X) R.cochainComplex n :=
+  LinearEquiv.symm
+    { toAddEquiv := R.extAddEquivCohomologyClass.symm
+      map_smul' r x := by simp }
+
+end
 
 end CategoryTheory.InjectiveResolution

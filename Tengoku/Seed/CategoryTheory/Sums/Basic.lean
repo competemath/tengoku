@@ -2,7 +2,7 @@
 Copyright (c) 2019 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,6 +14,7 @@ public import Tengoku.Seed.CategoryTheory.Equivalence
 We define the category instance on `C ⊕ D` when `C` and `D` are categories.
 
 We define:
+
 * `inl_`      : the functor `C ⥤ C ⊕ D`
 * `inr_`      : the functor `D ⥤ C ⊕ D`
 * `swap`      : the functor `C ⊕ D ⥤ D ⊕ C`
@@ -37,7 +38,6 @@ We further define sums of functors and natural transformations, written `F.sum G
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 

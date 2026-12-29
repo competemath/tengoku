@@ -2,12 +2,13 @@
 Copyright (c) 2014 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Floris van Doorn, Yury Kudryashov, Neil Strickland
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Semiconj.Defs
 public import Tengoku.Seed.Algebra.Ring.Defs
+
+import Tengoku.Seed.Algebra.Group.Semiconj.Defs
 
 /-!
 # Semirings and rings
@@ -18,11 +19,9 @@ the difference being that the former is about `+` and `*` separately, while
 the present file is about their interaction.
 
 For the definitions of semirings and rings see `Mathlib/Algebra/Ring/Defs.lean`.
-
 -/
 
 public section
-
 
 universe u
 

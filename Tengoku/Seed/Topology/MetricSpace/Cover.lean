@@ -2,11 +2,10 @@
 Copyright (c) 2025 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Rel.Cover
 public import Tengoku.Seed.Topology.MetricSpace.MetricSeparated
 public import Tengoku.Seed.Topology.MetricSpace.Thickening
 
@@ -23,7 +22,7 @@ In a proper metric space, sets admitting a finite cover are precisely the relati
 
 ## References
 
-[R. Vershynin, *High Dimensional Probability*][vershynin2018high], Section 4.2.
+{cite "vershynin2018high"}[R. Vershynin, _High Dimensional Probability_], Section 4.2.
 -/
 
 @[expose] public section
@@ -40,12 +39,12 @@ variable [PseudoEMetricSpace X] [PseudoEMetricSpace Y] {ε δ : ℝ≥0} {s t N 
 instance : SetRel.IsRefl {(x, y) : X × X | edist x y ≤ ε} where refl := by simp
 instance : SetRel.IsSymm {(x, y) : X × X | edist x y ≤ ε} where symm := by simp [edist_comm]
 
-/-- A set `N` is an *`ε`-cover* of a set `s` if every point of `s` lies at distance at most `ε` of
+/-- A set `N` is an _`ε`-cover_ of a set `s` if every point of `s` lies at distance at most `ε` of
 some point of `N`.
 
-This is also called an *`ε`-net* in the literature.
+This is also called an _`ε`-net_ in the literature.
 
-[R. Vershynin, *High Dimensional Probability*][vershynin2018high], 4.2.1. -/
+{cite "vershynin2018high"}[R. Vershynin, _High Dimensional Probability_], 4.2.1. -/
 def IsCover (ε : ℝ≥0) (s N : Set X) : Prop := SetRel.IsCover {(x, y) | edist x y ≤ ε} s N
 
 @[simp] protected nonrec lemma IsCover.empty : IsCover ε ∅ N := .empty
@@ -98,7 +97,7 @@ alias isCover_iff_subset_iUnion_emetricClosedBall :=
 
 /-- A maximal `ε`-separated subset of a set `s` is an `ε`-cover of `s`.
 
-[R. Vershynin, *High Dimensional Probability*][vershynin2018high], 4.2.6. -/
+{cite "vershynin2018high"}[R. Vershynin, _High Dimensional Probability_], 4.2.6. -/
 nonrec lemma IsCover.of_maximal_isSeparated (hN : Maximal (fun N ↦ N ⊆ s ∧ IsSeparated ε N) N) :
     IsCover ε s N :=
   .of_maximal_isSeparated <| by simpa [isSeparated_iff_setRelIsSeparated] using hN
@@ -110,10 +109,10 @@ lemma exists_finite_isCover_of_totallyBounded (hε : ε ≠ 0) (hs : TotallyBoun
   obtain ⟨N, hNA, hN_finite, hN⟩ := hs ε (by positivity)
   simp only [isCover_iff_subset_iUnion_closedEBall]
   refine ⟨N, by simpa, by simpa, ?_⟩
-  · refine hN.trans fun x hx ↦ ?_
-    simp only [Set.mem_iUnion, Metric.mem_eball, exists_prop, Metric.mem_closedEBall] at hx ⊢
-    obtain ⟨y, hyN, hy⟩ := hx
-    exact ⟨y, hyN, hy.le⟩
+  refine hN.trans fun x hx ↦ ?_
+  simp only [Set.mem_iUnion, Metric.mem_eball, exists_prop, Metric.mem_closedEBall] at hx ⊢
+  obtain ⟨y, hyN, hy⟩ := hx
+  exact ⟨y, hyN, hy.le⟩
 
 /-- A relatively compact set admits a finite cover. -/
 lemma exists_finite_isCover_of_isCompact_closure (hε : ε ≠ 0) (hs : IsCompact (closure s)) :
@@ -176,7 +175,7 @@ lemma IsCover.isCompact_closure (hsN : IsCover ε s N) (hN : IsCompact N) :
 
 /-- A set in a proper metric space admits a finite cover iff it is relatively compact.
 
-[R. Vershynin, *High Dimensional Probability*][vershynin2018high], 4.2.3. Note that the print
+{cite "vershynin2018high"}[R. Vershynin, _High Dimensional Probability_], 4.2.3. Note that the print
 edition incorrectly claims that this holds without the `ProperSpace X` assumption. -/
 lemma isCompact_closure_iff_exists_finite_isCover (hε : ε ≠ 0) :
     IsCompact (closure s) ↔ ∃ N ⊆ s, N.Finite ∧ IsCover ε s N where

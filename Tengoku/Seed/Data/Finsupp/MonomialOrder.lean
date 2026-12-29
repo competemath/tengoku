@@ -2,20 +2,18 @@
 Copyright (c) 2024 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finsupp.Lex
-public import Tengoku.Seed.Data.Finsupp.WellFounded
-public import Tengoku.Seed.Data.List.TFAE
 public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.WithTop
+public import Tengoku.Seed.Data.Finsupp.WellFounded
 
 /-! # Monomial orders
 
 ## Monomial orders
 
-A *monomial order* is well ordering relation on a type of the form `σ →₀ ℕ` which
+A _monomial order_ is a well ordering relation on a type of the form `σ →₀ ℕ` which
 is compatible with addition and for which `0` is the smallest element.
 Since several monomial orders may have to be used simultaneously, one cannot
 get them as instances.
@@ -47,14 +45,13 @@ and `MonomialOrder.lex_lt_iff` rewrite the ordering as comparisons in the type `
 
 ## References
 
-* [Cox, Little and O'Shea, *Ideals, varieties, and algorithms*][coxlittleoshea1997]
-* [Becker and Weispfenning, *Gröbner bases*][Becker-Weispfenning1993]
+* {cite "coxlittleoshea1997"}[D. Cox, J. Little, D. O'Shea, _Ideals, varieties, and algorithms_]
+* {cite "Becker-Weispfenning1993"}[T. Becker, V. Weispfenning, _Gröbner bases_]
 
 ## Note
 
 In algebraic geometry, when the finitely many variables are indexed by integers,
 it is customary to order them using the opposite order : `MvPolynomial.X 0 > MvPolynomial.X 1 > … `
-
 -/
 
 @[expose] public section
@@ -189,7 +186,7 @@ noncomputable instance {α N : Type*} [LinearOrder α]
   le_of_add_le_add_left a b c h := by simpa only [add_le_add_iff_left] using h
   add_le_add_left a b h c := by simpa using h
 
-/-- for the lexicographic ordering, X 0 * X 1 < X 0 ^ 2 -/
+/-- for the lexicographic ordering, `X 0 * X 1 < X 0 ^ 2` -/
 example : toLex (Finsupp.single 0 2) > toLex (Finsupp.single 0 1 + Finsupp.single 1 1) := by
   use 0; simp
 

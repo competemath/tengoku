@@ -2,7 +2,7 @@
 Copyright (c) 2024 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Buzzard, Jujian Zhang, Yunzhou Xie
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,9 +17,9 @@ In this file, we prove some basic results about central algebras over a commutat
 
 ## Main results
 
-- `Algebra.IsCentral.center_eq_bot`: the center of a central algebra over `K` is equal to `K`.
-- `Algebra.IsCentral.self`: a commutative ring is a central algebra over itself.
-- `Algebra.IsCentral.baseField_essentially_unique`: Let `D/K/k` be a tower of scalars where
+* `Algebra.IsCentral.center_eq_bot`: the center of a central algebra over `K` is equal to `K`.
+* `Algebra.IsCentral.self`: a commutative ring is a central algebra over itself.
+* `Algebra.IsCentral.baseField_essentially_unique`: Let `D/K/k` be a tower of scalars where
   `K` and `k` are fields. If `D` is a nontrivial central algebra over `k`, `K` is isomorphic to `k`.
 -/
 
@@ -62,7 +62,7 @@ lemma baseField_essentially_unique
 
 lemma of_algEquiv (e : D ≃ₐ[K] D') : IsCentral K D' where
   out x hx :=
-    have ⟨k, hk⟩ := h.1 ((MulEquivClass.apply_mem_center_iff e.symm).mpr hx)
+    have ⟨k, hk⟩ := h.out ((MulEquivClass.apply_mem_center_iff e.symm).mpr hx)
     ⟨k, by simpa [ofId] using congr(e $hk)⟩
 
 open MulOpposite in
@@ -72,7 +72,7 @@ open MulOpposite in
   `Mathlib/Algebra/BrauerGroup/Defs.lean`. -/
 instance : IsCentral K Dᵐᵒᵖ where
   out z hz :=
-    have ⟨k, hk⟩ := h.1 (MulOpposite.unop_mem_center_iff.mpr hz)
+    have ⟨k, hk⟩ := h.out (MulOpposite.unop_mem_center_iff.mpr hz)
     ⟨k, by simpa using congr(op $hk)⟩
 
 end Algebra.IsCentral

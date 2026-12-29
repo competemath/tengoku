@@ -2,16 +2,11 @@
 Copyright (c) 2025 Monica Omar. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Monica Omar
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.InnerProductSpace.Adjoint
 public import Tengoku.Seed.Analysis.InnerProductSpace.Positive
-public import Tengoku.Seed.Analysis.LocallyConvex.SeparatingDual
-public import Tengoku.Seed.Analysis.Normed.Operator.Banach
-public import Tengoku.Seed.Topology.Algebra.Algebra.Equiv
-
 
 /-!
 # Continuous (star-)algebra equivalences between continuous endomorphisms are (isometrically) inner
@@ -21,8 +16,9 @@ This file shows that continuous (star-)algebra equivalences between continuous e
 See `Mathlib/LinearAlgebra/GeneralLinearGroup/AlgEquiv.lean` for the non-continuous version.
 The proof follows the same idea as the non-continuous version.
 
-### TODO:
-- when `V = W`, we can state that the group homomorphism
+## TODO
+
+* when `V = W`, we can state that the group homomorphism
   `(V →L[𝕜] V)ˣ →* ((V →L[𝕜] V) ≃A[𝕜] (V →L[𝕜] V))` is surjective,
   see `Module.End.mulSemiringActionToAlgEquiv_conjAct_surjective` for the non-continuous
   version of this.
@@ -31,11 +27,11 @@ The proof follows the same idea as the non-continuous version.
 open ContinuousLinearMap ContinuousLinearEquiv
 
 section
-variable {𝕜 V W : Type*} [NontriviallyNormedField 𝕜] [SeminormedAddCommGroup V]
-  [SeminormedAddCommGroup W] [NormedSpace 𝕜 V] [NormedSpace 𝕜 W] [SeparatingDual 𝕜 V]
-  [SeparatingDual 𝕜 W]
+variable {𝕜 V W : Type*} [NontriviallyNormedField 𝕜] [AddCommGroup V] [AddCommGroup W]
+  [TopologicalSpace V] [IsTopologicalAddGroup V] [TopologicalSpace W] [IsTopologicalAddGroup W]
+  [Module 𝕜 V] [Module 𝕜 W] [SeparatingDual 𝕜 V] [SeparatingDual 𝕜 W]
+  [ContinuousSMul 𝕜 V] [ContinuousSMul 𝕜 W]
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- This is the continuous version of `AlgEquiv.eq_linearEquivConjAlgEquiv`. -/
 public theorem ContinuousAlgEquiv.eq_continuousLinearEquivConjContinuousAlgEquiv
     (f : (V →L[𝕜] V) ≃A[𝕜] (W →L[𝕜] W)) :
@@ -67,7 +63,8 @@ public theorem ContinuousAlgEquiv.eq_continuousLinearEquivConjContinuousAlgEquiv
       ContinuousLinearMap.ext_iff, not_forall, smulRight_apply, zero_apply,
       smul_eq_zero_iff_left hu]
     exact ⟨u, huv⟩
-  set T := apply' _ (.id 𝕜) z ∘L f.toContinuousAlgHom.toContinuousLinearMap ∘L smulRightL 𝕜 _ _ v
+  set T := applyₗ _ (.id 𝕜) z ∘L f.toContinuousAlgHom.toContinuousLinearMap ∘L
+    smulRightL 𝕜 _ _ _ _ v
   have hT x : T x = f (smulRight v x) z := rfl
   have this A x : T (A x) = f A (T x) := by
     simp only [hT, ← mul_apply_eq_comp, ← map_mul]
@@ -79,22 +76,19 @@ public theorem ContinuousAlgEquiv.eq_continuousLinearEquivConjContinuousAlgEquiv
       apply f.injective <| ContinuousLinearMap.ext fun z ↦ ?_
       obtain ⟨w, rfl⟩ := surj z
       simp [← this, hxy]
-    simpa [huv.isUnit.smul_left_cancel] using congr((fun f ↦ f u) $h_smul)
+    simpa [huv.isUnit.smul_left_cancel] using congr($h_smul u)
   set Tₗ : V ≃ₗ[𝕜] W := .ofBijective T.toLinearMap ⟨inj, surj⟩
-  set T' := apply' _ (.id 𝕜) u ∘L f.symm.toContinuousAlgHom.toContinuousLinearMap ∘L
-    smulRightL 𝕜 _ _ d
+  set T' := applyₗ _ (.id 𝕜) u ∘L f.symm.toContinuousAlgHom.toContinuousLinearMap ∘L
+    smulRightL 𝕜 _ _ _ _ d
   set TL : V ≃L[𝕜] W := { Tₗ with
     continuous_toFun := T.continuous
     continuous_invFun := by
       change Continuous Tₗ.symm.toLinearMap
       suffices T'.toLinearMap = Tₗ.symm from this ▸ T'.continuous
-      simp [LinearMap.ext_iff, ← Tₗ.injective.eq_iff, T', this, hT, hd, Tₗ] }
+      ext; simp [← Tₗ.injective.eq_iff, T', this, hT, hd, Tₗ, LinearEquiv.ofBijective] }
   exact ⟨TL, fun A ↦ (ContinuousLinearMap.ext <| this A).symm⟩
 
 variable (𝕜 V W) in
-/--
-@isnad1 id=surjecti.0h3v.s9.f881e62bd97e from=seed src=0 shape=77efd8e6 vocab=712766d4
--/
 public theorem ContinuousLinearEquiv.conjContinuousAlgEquiv_surjective :
     Function.Surjective (conjContinuousAlgEquiv (𝕜 := 𝕜) (G := V) (H := W)) :=
   fun f ↦ f.eq_continuousLinearEquivConjContinuousAlgEquiv.imp fun _ h ↦ h.symm
@@ -157,11 +151,13 @@ end auxiliaryDefs
 open ComplexOrder
 
 set_option backward.isDefEq.respectTransparency.types false in
-/-- The ⋆-algebra equivalence version of
+/--
+The ⋆-algebra equivalence version of
 `ContinuousAlgEquiv.eq_continuousLinearEquivConjContinuousAlgEquiv`.
 
 TODO: remove the hypothesis `Continuous f`, as star-algebra equivalences between endomorphisms are
-automatically continuous. -/
+automatically continuous.
+-/
 public theorem StarAlgEquiv.eq_linearIsometryEquivConjStarAlgEquiv
     (f : (V →L[𝕜] V) ≃⋆ₐ[𝕜] (W →L[𝕜] W)) (hf : Continuous f) :
     ∃ U : V ≃ₗᵢ[𝕜] W, f = U.conjStarAlgEquiv := by
@@ -235,11 +231,11 @@ public theorem StarAlgEquiv.eq_linearIsometryEquivConjStarAlgEquiv
 /- TODO: Remove instance when we have `StarOrderedRing (V →L[𝕜] V)` since
 this then becomes an instance from `StarRingEquivClass.instOrderIsoClass`. -/
 public instance (priority := 100) {F : Type*} [EquivLike F (V →L[𝕜] V) (W →L[𝕜] W)]
-    [NonUnitalAlgEquivClass F 𝕜 _ _] [StarHomClass F _ _] [ContinuousMapClass F _ _] :
+    [AlgEquivClass F 𝕜 _ _] [StarHomClass F _ _] [ContinuousMapClass F _ _] :
     OrderIsoClass F _ _ where
   map_le_map_iff f x y := by
     obtain ⟨U, hU⟩ := StarAlgEquiv.eq_linearIsometryEquivConjStarAlgEquiv
-      (StarAlgEquivClass.toStarAlgEquiv f : _ ≃⋆ₐ[𝕜] _) (map_continuous f)
+      (.ofClass f) (map_continuous f)
     have this a : f a = U.conjStarAlgEquiv a := by simpa using! congr($hU a)
     simp_rw [le_def, ← _root_.map_sub, ← isPositive_toLinearMap_iff, this]
     exact LinearMap.isPositive_linearIsometryEquiv_conj_iff U

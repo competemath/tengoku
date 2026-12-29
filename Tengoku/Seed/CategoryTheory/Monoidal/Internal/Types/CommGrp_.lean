@@ -2,12 +2,12 @@
 Copyright (c) 2025 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.Internal.Types.Grp
 public import Tengoku.Seed.CategoryTheory.Monoidal.CommGrp_
+public import Tengoku.Seed.CategoryTheory.Monoidal.Internal.Types.Grp
 
 /-!
 # `CommGrp (Type u) ≌ CommGrpCat.{u}`
@@ -35,7 +35,7 @@ instance commGrpCommGroup (A : Type u) [GrpObj A] [IsCommMonObj A] : CommGroup A
 
 /-- Converting a commutative group object in `Type u` into a group. -/
 noncomputable def functor : CommGrp (Type u) ⥤ CommGrpCat.{u} where
-  obj A := CommGrpCat.of A.X
+  obj A := ↧A.X
   map f := CommGrpCat.ofHom (GrpTypeEquivalenceGrp.functor.map f.hom).hom
 
 /-- Converting a group into a group object in `Type u`. -/

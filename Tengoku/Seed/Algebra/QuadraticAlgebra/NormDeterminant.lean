@@ -2,7 +2,7 @@
 Copyright (c) 2025 Snir Broshi. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Snir Broshi
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,9 +23,7 @@ namespace QuadraticAlgebra
 variable {R : Type*} [CommRing R] {a b : R}
 
 /-- The norm of an element in a quadratic algebra is the determinant of the endomorphism defined by
-left multiplication by that element.
-@isnad1 id=eq.0h4v.s10.6174b6f8ab06 from=seed src=0 shape=dfec172a vocab=2d9a43aa
--/
+left multiplication by that element. -/
 @[simp]
 theorem det_toLinearMap_eq_norm (z : QuadraticAlgebra R a b) :
     (DistribSMul.toLinearMap R (QuadraticAlgebra R a b) z).det = z.norm := by
@@ -33,7 +31,7 @@ theorem det_toLinearMap_eq_norm (z : QuadraticAlgebra R a b) :
   have : !![z.re, a * z.im; z.im, z.re + b * z.im].det = z.norm := by
     simp [norm]
     ring
-  convert! this
+  convert this
   apply LinearEquiv.eq_symm_apply _ |>.mp
   ext1 w
   apply basis .. |>.repr.injective

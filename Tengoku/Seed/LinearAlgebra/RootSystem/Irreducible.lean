@@ -2,26 +2,26 @@
 Copyright (c) 2025 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.RootSystem.RootPositive
 public import Tengoku.Seed.LinearAlgebra.RootSystem.WeylGroup
-public import Tengoku.Seed.RepresentationTheory.Submodule
+
+import Tengoku.Seed.RepresentationTheory.Submodule
 
 /-!
 # Irreducible root pairings
 
 This file contains basic definitions and results about irreducible root systems.
 
-## Main definitions / results:
+## Main definitions and statements
+
 * `RootPairing.isSimpleModule_weylGroupRootRep_iff`: a criterion for the representation of the Weyl
   group on root space to be irreducible.
 * `RootPairing.IsIrreducible`: a typeclass encoding the fact that a root pairing is irreducible.
 * `RootPairing.IsIrreducible.mk'`: an alternative constructor for irreducibility when the
   coefficients are a field.
-
 -/
 
 @[expose] public section
@@ -170,6 +170,36 @@ lemma not_isIrreducible_of_subsingleton [Subsingleton M] :
     ¬ P.IsIrreducible :=
   fun contra ↦ not_nontrivial _ contra.nontrivial
 
+variable {P} in
+lemma Equiv.isIrreducible {ι₂ M₂ N₂ : Type*}
+    [AddCommGroup M₂] [Module R M₂] [AddCommGroup N₂] [Module R N₂]
+    {P₂ : RootPairing ι₂ R M₂ N₂} (e : P.Equiv P₂) [P.IsIrreducible] :
+    P₂.IsIrreducible where
+  nontrivial := by
+    have := IsIrreducible.nontrivial P
+    exact e.weightEquiv.symm.nontrivial
+  nontrivial' := by
+    have := IsIrreducible.nontrivial' P
+    exact e.coweightEquiv.nontrivial
+  eq_top_of_invtSubmodule_reflection q h₁ h₂ := by
+    set q' := q.map e.weightEquiv.symm.toLinearMap with hq'
+    replace h₂ : q' ≠ ⊥ := by simpa [hq'] using h₂
+    suffices q' = ⊤ by rwa [eq_comm, this, Submodule.map_eq_top_iff] at hq'
+    suffices ∀ i, q' ∈ invtSubmodule (P.reflection i) from
+      IsIrreducible.eq_top_of_invtSubmodule_reflection q' this h₂
+    intro i
+    rw [hq', ← e.weightEquiv_symm_conj_reflection, LinearEquiv.map_mem_invtSubmodule_conj_iff]
+    exact h₁ (e.indexEquiv i)
+  eq_top_of_invtSubmodule_coreflection q h₁ h₂ := by
+    set q' := q.map e.coweightEquiv.toLinearMap with hq'
+    replace h₂ : q' ≠ ⊥ := by simpa [hq'] using h₂
+    suffices q' = ⊤ by rwa [eq_comm, this, Submodule.map_eq_top_iff] at hq'
+    suffices ∀ i, q' ∈ invtSubmodule (P.coreflection i) from
+      IsIrreducible.eq_top_of_invtSubmodule_coreflection q' this h₂
+    intro i
+    rw [hq', ← e.coweightEquiv_conj_coreflection, LinearEquiv.map_mem_invtSubmodule_conj_iff]
+    exact h₁ (e.indexEquiv i)
+
 /-- A nonempty irreducible root pairing is a root system. -/
 instance [Nonempty ι] [NeZero (2 : R)] [P.IsIrreducible] : P.IsRootSystem where
   span_root_eq_top := IsIrreducible.eq_top_of_invtSubmodule_reflection
@@ -252,13 +282,14 @@ lemma span_root_image_eq_top_of_forall_orthogonal (s : Set ι)
     by_cases hj : P.root j ∈ span R (P.root '' s)
     · exact Submodule.mem_invtSubmodule_reflection_of_mem _ _ hj
     · refine (Module.End.mem_invtSubmodule _).mpr fun x hx ↦ ?_
-      rwa [Submodule.mem_comap, LinearEquiv.coe_coe,
+      rwa [Submodule.mem_comap, LinearEquiv.coe_toLinearMap,
         (isFixedPt_reflection_of_isOrthogonal (h _ hj) hx).eq]
   apply IsIrreducible.eq_top_of_invtSubmodule_reflection _ hq
   simpa using ⟨hne.choose, hne.choose_spec, P.ne_zero _⟩
 
 /-
 Note that this actually holds for `RootPairing` provided we:
+
 * assume `RootPairing.IsBalanced`,
 * replace the assumption `q ≠ ⊥` with `¬ Disjoint P.rootSpan q`,
 * replace the conclusion `q = ⊤` with `P.rootSpan ≤ q`.

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -66,7 +66,7 @@ instance smulCommClass_right [Monoid N] [SMul M α] [SMul N α] [SMulCommClass M
 instance [Monoid M] [SMul M N] [SMul M α] [SMul N α] [IsScalarTower M N α] :
     IsScalarTower Mˣ N α where smul_assoc m n := smul_assoc (m : M) n
 
-/-! ### Action of a group `G` on units of `M` -/
+/-! ## Action of a group `G` on units of `M` -/
 
 /-- If an action `G` associates and commutes with multiplication on `M`, then it lifts to an
 action on `Mˣ`. Notably, this provides `MulAction Mˣ Nˣ` under suitable conditions. -/
@@ -89,14 +89,9 @@ example {M} [CommMonoid M] :
   ext
   rfl
 
-/-- This is not the usual `smul_eq_mul` because `mulAction'` creates a diamond.
-
-Discussed [on Zulip](https://leanprover.zulipchat.com/#narrow/channel/113488-general/topic/units.2Emul_action'.20diamond/near/246400399). -/
-@[simp]
-lemma smul_eq_mul {M} [CommMonoid M] (u₁ u₂ : Mˣ) :
-    u₁ • u₂ = u₁ * u₂ := by
-  ext
-  rfl
+@[deprecated smul_eq_mul +typeChanged (since := "2026-10-06")]
+protected lemma smul_eq_mul {M} [CommMonoid M] (u₁ u₂ : Mˣ) :
+    u₁ • u₂ = u₁ * u₂ := _root_.smul_eq_mul _ _
 
 @[to_additive (attr := simp)]
 lemma val_smul [Group G] [Monoid M] [MulAction G M] [SMulCommClass G M M] [IsScalarTower G M M]
@@ -134,10 +129,11 @@ example [Monoid M] [Monoid N] [MulAction M N] [SMulCommClass M N N] [IsScalarTow
 section MulDistribMulAction
 variable {M N : Type*} [Monoid M] [Monoid N] [MulDistribMulAction M N]
 
-/-- Note this has different defeqs than `Units.mulAction'`, but doesn't create a diamond
+/--
+Note this has different defeqs than `Units.mulAction'`, but doesn't create a diamond
 with it in non-degenerate situations. Indeed, to get a diamond on `MulDistribMulAction G Mˣ`,
 we would need both instances to fire. But `Units.mulAction'` assumes `SMulCommClass G M M`,
-i.e. `∀ (g : G) (m₁ m₂ : M), g • (m₁ * m₂) = m₁ * g • m₂`), while
+i.e. `∀ (g : G) (m₁ m₂ : M), g • (m₁ * m₂) = m₁ * g • m₂`, while
 `Units.instMulDistribMulActionRight` assumes `MulDistribMulAction G M`,
 i.e. `∀ (g : G) (m₁ m₂ : M), g • (m₁ * m₂) = g • m₁ * g • m₂`.
 In particular, if `M` is cancellative, then we obtain `∀ (g : G) (m : M), g • m = m`,
@@ -147,7 +143,8 @@ This however does create a (propeq) diamond for `MulDistribMulAction (ConjAct M�
 `ConjAct.unitsMulDistribMulAction` and `ConjAct.instMulDistribMulAction`. Indeed, if we go down
 one way then `u • v := ⟨ofConjAct u * v * ofConjAct u⁻¹, ofConjAct u * v⁻¹ * ofConjAct u⁻¹, _, _⟩`,
 while the other way is
-`u • v := ⟨ofConjAct u * v * ofConjAct u⁻¹, ofConjAct u * (v⁻¹ * ofConjAct u⁻¹), _, _⟩`. -/
+`u • v := ⟨ofConjAct u * v * ofConjAct u⁻¹, ofConjAct u * (v⁻¹ * ofConjAct u⁻¹), _, _⟩`.
+-/
 abbrev mulDistribMulActionRight : MulDistribMulAction M Nˣ where
   smul m u := ⟨m • u, m • u⁻¹, by simp [← smul_mul', smul_one], by simp [← smul_mul', smul_one]⟩
   one_smul u := Units.ext <| one_smul ..

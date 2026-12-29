@@ -2,20 +2,16 @@
 Copyright (c) 2024 Jz Pan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jz Pan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Submonoid.MulOpposite
 public import Tengoku.Seed.Algebra.Ring.Subsemiring.Basic
-public import Tengoku.Seed.Algebra.Ring.Opposite
 
 /-!
-
 # Subsemiring of opposite semirings
 
 For every semiring `R`, we construct an equivalence between subsemirings of `R` and that of `Rᵐᵒᵖ`.
-
 -/
 
 @[expose] public section
@@ -54,7 +50,7 @@ theorem unop_op (S : Subsemiring R) : S.op.unop = S := rfl
 @[simp]
 theorem op_unop (S : Subsemiring Rᵐᵒᵖ) : S.unop.op = S := rfl
 
-/-! ### Lattice results -/
+/-! ## Lattice results -/
 
 theorem op_le_iff {S₁ : Subsemiring R} {S₂ : Subsemiring Rᵐᵒᵖ} : S₁.op ≤ S₂ ↔ S₁ ≤ S₂.unop :=
   MulOpposite.op_surjective.forall
@@ -158,14 +154,12 @@ def addEquivOp (S : Subsemiring R) : S ≃+ S.op where
   toEquiv := S.toSubmonoid.equivOp
   map_add' _ _ := rfl
 
--- TODO: Add this for `[Add]Submonoid` and `[Add]Subgroup`
 /-- Bijection between a subsemiring `S` and `MulOpposite` of its opposite. -/
 @[simps!]
 def ringEquivOpMop (S : Subsemiring R) : S ≃+* (S.op)ᵐᵒᵖ where
   __ := S.addEquivOp.trans MulOpposite.opAddEquiv
   map_mul' _ _ := rfl
 
--- TODO: Add this for `[Add]Submonoid` and `[Add]Subgroup`
 /-- Bijection between `MulOpposite` of a subsemiring `S` and its opposite. -/
 @[simps!]
 def mopRingEquivOp (S : Subsemiring R) : Sᵐᵒᵖ ≃+* S.op where

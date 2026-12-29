@@ -2,23 +2,22 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Immersion
 
 /-!
-
 # Quasi-affine schemes
 
 ## Main results
-- `IsQuasiAffine`:
+
+* `IsQuasiAffine`:
   A scheme `X` is quasi-affine if it is quasi-compact and `X ⟶ Spec Γ(X, ⊤)` is an immersion.
   This actually implies that `X ⟶ Spec Γ(X, ⊤)` is an open immersion.
-- `IsQuasiAffine.of_isImmersion`:
+* `IsQuasiAffine.of_isImmersion`:
   Any quasi-compact locally closed subscheme of a quasi-affine scheme is quasi-affine.
-
 -/
 
 @[expose] public section
@@ -49,9 +48,7 @@ instance [X.IsQuasiAffine] : IsOpenImmersion X.toSpecΓ := by
   rw [← X.toSpecΓ.toImage_imageι]
   infer_instance
 
-/-- Any quasicompact locally closed subscheme of a quasi-affine scheme is quasi-affine.
-@isnad1 id=isquasia.0h3v.s5.b6d8e7eed078 from=seed src=0 shape=b21a3d4b vocab=174fadc8
--/
+/-- Any quasicompact locally closed subscheme of a quasi-affine scheme is quasi-affine. -/
 @[stacks 0BCK]
 lemma IsQuasiAffine.of_isImmersion
     [Y.IsQuasiAffine] [IsImmersion f] [CompactSpace X] : X.IsQuasiAffine := by
@@ -60,26 +57,22 @@ lemma IsQuasiAffine.of_isImmersion
   constructor
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=isbasis.0h1v.s9.632448b7da1d from=seed src=0 shape=cebfaa8f vocab=3bd16b4c
--/
 lemma IsQuasiAffine.isBasis_basicOpen (X : Scheme.{u}) [IsQuasiAffine X] :
     Opens.IsBasis { X.basicOpen r | (r : Γ(X, ⊤)) (_ : IsAffineOpen (X.basicOpen r)) } := by
   refine Opens.isBasis_iff_nbhd.mpr fun {U x} hxU ↦ ?_
   obtain ⟨_, ⟨_, ⟨r, rfl⟩, rfl⟩, hxr, hrU⟩ := (PrimeSpectrum.isBasis_basic_opens
-    (R := Γ(X, ⊤))).exists_subset_of_mem_open (Set.mem_image_of_mem _ hxU) (X.toSpecΓ ''ᵁ U).2
+    (R := Γ(X, ⊤))).exists_subset_of_mem_open (Set.mem_image_of_mem _ hxU)
+    (X.toSpecΓ ''ᵁ U).is_open'
   simp_rw [← toSpecΓ_preimage_basicOpen]
   refine ⟨_, ⟨r, ?_, rfl⟩, hxr, (Set.preimage_mono hrU).trans_eq
     (Set.preimage_image_eq _ X.toSpecΓ.isEmbedding.injective)⟩
   rw [← Hom.isAffineOpen_iff_of_isOpenImmersion X.toSpecΓ]
-  convert! IsAffineOpen.Spec_basicOpen r
+  convert IsAffineOpen.Spec_basicOpen r
   exact SetLike.coe_injective (Set.image_preimage_eq_of_subset
     (hrU.trans (Set.image_subset_range _ _)))
 
 /-- A quasi-compact scheme is quasi-affine if
-it can be covered by affine basic opens of global sections.
-@isnad1 id=isquasia.1h1v.s9.cfa3f2d0671e from=seed src=0 shape=35efbce9 vocab=9de12f40
--/
+it can be covered by affine basic opens of global sections. -/
 lemma IsQuasiAffine.of_forall_exists_mem_basicOpen (X : Scheme.{u}) [CompactSpace X]
     (H : ∀ x : X, ∃ r : Γ(X, ⊤), IsAffineOpen (X.basicOpen r) ∧ x ∈ X.basicOpen r) :
     IsQuasiAffine X := by
@@ -98,9 +91,6 @@ lemma IsQuasiAffine.of_forall_exists_mem_basicOpen (X : Scheme.{u}) [CompactSpac
   have := isLocalization_basicOpen_of_qcqs isCompact_univ isQuasiSeparated_univ r
   exact MorphismProperty.comp_mem _ hr.isoSpec.hom _ inferInstance (.of_isLocalization r)
 
-/--
-@isnad1 id=isquasia.0h3v.s4.45b6305088e8 from=seed src=0 shape=9715b773 vocab=247677e5
--/
 lemma IsQuasiAffine.of_isAffineHom [IsAffineHom f] [Y.IsQuasiAffine] : X.IsQuasiAffine := by
   have := QuasiCompact.compactSpace_of_compactSpace f
   refine .of_forall_exists_mem_basicOpen _ fun x ↦ ?_
@@ -114,7 +104,7 @@ lemma IsQuasiAffine.of_isAffineHom [IsAffineHom f] [Y.IsQuasiAffine] : X.IsQuasi
 @[simps! f] def openCoverBasicOpenTop (X : Scheme.{u}) [X.IsQuasiAffine] :
     X.OpenCover :=
   X.openCoverOfIsOpenCover (fun i : { r // IsAffineOpen (X.basicOpen (U := ⊤) r) } ↦
-    X.basicOpen i.1) <| top_le_iff.mp fun x _ ↦ by
+    X.basicOpen i.val) <| top_le_iff.mp fun x _ ↦ by
   obtain ⟨_, ⟨_, ⟨r, hr, rfl⟩, rfl⟩, hxr, -⟩ :=
     (IsQuasiAffine.isBasis_basicOpen X).exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   exact Opens.mem_iSup.mpr ⟨⟨r, hr⟩, hxr⟩
@@ -122,9 +112,7 @@ lemma IsQuasiAffine.of_isAffineHom [IsAffineHom f] [Y.IsQuasiAffine] : X.IsQuasi
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- If `f : X ⟶ Y` is an affine morphism between quasi-affine schemes, then it is the pullback of
-  `Spec Γ(X, ⊤) ⟶ Spec Γ(Y, ⊤)` along the open immersion `Y ⟶ Spec Γ(Y, ⊤)`.
-@isnad1 id=ispullba.0h3v.s9.cdd0bef6b040 from=seed src=0 shape=ffdd7d12 vocab=2cfc22a6
--/
+  `Spec Γ(X, ⊤) ⟶ Spec Γ(Y, ⊤)` along the open immersion `Y ⟶ Spec Γ(Y, ⊤)`. -/
 lemma isPullback_toSpecΓ_toSpecΓ (f : X ⟶ Y) [IsAffineHom f] [Y.IsQuasiAffine] :
     IsPullback f X.toSpecΓ Y.toSpecΓ (Spec.map f.appTop) := by
   have := QuasiCompact.compactSpace_of_compactSpace f
@@ -141,15 +129,15 @@ lemma isPullback_toSpecΓ_toSpecΓ (f : X ⟶ Y) [IsAffineHom f] [Y.IsQuasiAffin
       CommRingCat.Hom.hom (f.appTop ≫ X.presheaf.map _)
     rw [f.map_appLE, Scheme.Hom.appLE]
   refine isPullback_of_openCover _ _ _ _ Y.openCoverBasicOpenTop fun r ↦ ?_
-  let e : pullback f (Y.basicOpen r.1).ι ≅ Spec Γ(X, X.basicOpen (f.appTop r.1)) :=
-    pullbackRestrictIsoRestrict _ _ ≪≫ X.isoOfEq (Scheme.preimage_basicOpen_top f r.1) ≪≫
-    IsAffineOpen.isoSpec (by rw [← Scheme.preimage_basicOpen_top]; exact r.2.preimage f)
-  refine .of_iso ((this r.1).op.map Scheme.Spec) e.symm r.2.isoSpec.symm (.refl _) (.refl _)
-    ?_ ?_ (by simp) (by simp)
+  let e : pullback f (Y.basicOpen r.val).ι ≅ Spec Γ(X, X.basicOpen (f.appTop r.val)) :=
+    pullbackRestrictIsoRestrict _ _ ≪≫ X.isoOfEq (Scheme.preimage_basicOpen_top f r.val) ≪≫
+    IsAffineOpen.isoSpec (by rw [← Scheme.preimage_basicOpen_top]; exact r.property.preimage f)
+  refine .of_iso ((this r.val).op.map Scheme.Spec) e.symm r.property.isoSpec.symm (.refl _)
+    (.refl _) ?_ ?_ (by simp) (by simp)
   · simp only [Iso.symm_hom, Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq]
     dsimp [e, Scheme.Cover.pullbackHom, IsAffineOpen.isoSpec_hom, Scheme.Hom.appLE]
-    simp only [homOfLE_leOfHom, Spec.map_comp, Category.assoc,
-      Scheme.Opens.toSpecΓ_SpecMap_presheaf_map_assoc, Scheme.Opens.toSpecΓ_naturality]
+    simp only [Spec.map_comp, Category.assoc, Scheme.Opens.toSpecΓ_SpecMap_presheaf_map_assoc,
+      Scheme.Opens.toSpecΓ_naturality]
     simp_rw [← Category.assoc]
     congr 1
     rw [← cancel_mono (Scheme.Opens.ι _)]
@@ -157,9 +145,6 @@ lemma isPullback_toSpecΓ_toSpecΓ (f : X ⟶ Y) [IsAffineHom f] [Y.IsQuasiAffin
   · simp only [Iso.symm_hom, Iso.eq_inv_comp]
     simp [e, IsAffineOpen.isoSpec_hom]
 
-/--
-@isnad1 id=eq.0h3v.s12.3173ee3bb081 from=seed src=0 shape=1903a328 vocab=4a8ffd1b
--/
 lemma preimage_opensRange_toSpecΓ (f : X ⟶ Y) [IsAffineHom f] [X.IsQuasiAffine] [Y.IsQuasiAffine] :
     Spec.map f.appTop ⁻¹ᵁ Y.toSpecΓ.opensRange = X.toSpecΓ.opensRange := by
   simpa using (IsOpenImmersion.image_preimage_eq_preimage_image_of_isPullback

@@ -2,14 +2,14 @@
 Copyright (c) 2025 Violeta Hernández Palacios. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Violeta Hernández Palacios
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Prod.Lex
-public import Tengoku.Seed.Data.Sum.Order
 public import Tengoku.Seed.Order.Hom.Set
+public import Tengoku.Seed.Order.Prod.Lex.Basic
 public import Tengoku.Seed.Order.RelIso.Set
+public import Tengoku.Seed.Order.Sum.Order
 
 /-!
 # Lexicographic order and order isomorphisms
@@ -50,8 +50,8 @@ def sumLexComplLeft : Sum.Lex (Subrel r (r · x)) (Subrel r (¬ r · x)) ≃r r 
 theorem sumLexComplLeft_apply (a) : sumLexComplLeft r x a = Equiv.sumCompl (r · x) a :=
   rfl
 
-@[simp]
-theorem sumLexComplLeft_symm_apply (a) : sumLexComplLeft r x a = Equiv.sumCompl (r · x) a :=
+theorem sumLexComplLeft_symm_apply (a) :
+    (sumLexComplLeft r x).symm a = (Equiv.sumCompl (r · x)).symm a :=
   rfl
 
 variable (r x) in
@@ -70,8 +70,8 @@ def sumLexComplRight : Sum.Lex (Subrel r (¬ r x ·)) (Subrel r (r x)) ≃r r wh
 theorem sumLexComplRight_apply (a) : sumLexComplRight r x a = Equiv.sumCompl (r x) a.swap :=
   rfl
 
-@[simp]
-theorem sumLexComplRight_symm_apply (a) : sumLexComplRight r x a = Equiv.sumCompl (r x) a.swap :=
+theorem sumLexComplRight_symm_apply (a) :
+    (sumLexComplRight r x).symm a = ((Equiv.sumCompl (r x)).symm a).swap :=
   rfl
 
 end RelIso
@@ -86,7 +86,7 @@ variable (x) in
 /-- A linear order is isomorphic to the lexicographic sum of elements less than `x` and elements
 greater or equal to `x`. -/
 def sumLexIioIci : Iio x ⊕ₗ Ici x ≃o α :=
-  (sumLexCongr (refl _) (setCongr (Ici x) {y | ¬ y < x} (by ext; simp))).trans <|
+  (sumLexCongr (refl _) (Set.orderIsoOfEq (Ici x) {y | ¬ y < x} (by ext; simp))).trans <|
     ofRelIsoLT (RelIso.sumLexComplLeft (· < ·) x)
 
 @[simp]
@@ -107,17 +107,17 @@ theorem sumLexIioIci_symm_apply_of_ge {y : α} (h : x ≤ y) :
 
 @[simp]
 theorem sumLexIioIci_symm_apply_Iio (a : Iio x) : (sumLexIioIci x).symm a = toLex (Sum.inl a) :=
-  sumLexIioIci_symm_apply_of_lt a.2
+  sumLexIioIci_symm_apply_of_lt a.property
 
 @[simp]
 theorem sumLexIioIci_symm_apply_Ici (a : Ici x) : (sumLexIioIci x).symm a = toLex (Sum.inr a) :=
-  sumLexIioIci_symm_apply_of_ge a.2
+  sumLexIioIci_symm_apply_of_ge a.property
 
 variable (x) in
 /-- A linear order is isomorphic to the lexicographic sum of elements less or equal to `x` and
 elements greater than `x`. -/
 def sumLexIicIoi : Iic x ⊕ₗ Ioi x ≃o α :=
-  (sumLexCongr (setCongr (Iic x) {y | ¬ x < y} (by ext; simp)) (refl _)).trans <|
+  (sumLexCongr (Set.orderIsoOfEq (Iic x) {y | ¬ x < y} (by ext; simp)) (refl _)).trans <|
     ofRelIsoLT (RelIso.sumLexComplRight (· < ·) x)
 
 @[simp]
@@ -138,11 +138,11 @@ theorem sumLexIicIoi_symm_apply_of_lt {y : α} (h : x < y) :
 
 @[simp]
 theorem sumLexIicIoi_symm_apply_Iic (a : Iic x) : (sumLexIicIoi x).symm a = Sum.inl a :=
-  sumLexIicIoi_symm_apply_of_le a.2
+  sumLexIicIoi_symm_apply_of_le a.property
 
 @[simp]
 theorem sumLexIicIoi_symm_apply_Ioi (a : Ioi x) : (sumLexIicIoi x).symm a = Sum.inr a :=
-  sumLexIicIoi_symm_apply_of_lt a.2
+  sumLexIicIoi_symm_apply_of_lt a.property
 
 end OrderIso
 
@@ -185,16 +185,18 @@ theorem uniqueProd_apply [Preorder α] [Unique α] [LE β] (x : α ×ₗ β) :
 def prodLexAssoc (α β γ : Type*)
     [Preorder α] [Preorder β] [Preorder γ] : (α ×ₗ β) ×ₗ γ ≃o α ×ₗ β ×ₗ γ where
   toEquiv := .trans ofLex <| .trans (.prodCongr ofLex <| .refl _) <|
-      .trans (.prodAssoc α β γ) <| .trans (.prodCongr (.refl _) toLex) <| toLex
+      .trans (.prodAssoc α β γ) <| .trans (.prodCongr (.refl _) toLex) toLex
   map_rel_iff' := by
     simp only [Prod.Lex.le_iff, Prod.Lex.lt_iff, Equiv.trans_apply, Equiv.prodCongr_apply,
       Equiv.prodAssoc_apply]
     grind [EmbeddingLike.apply_eq_iff_eq, ofLex_toLex]
 
-/-- `Equiv.sumProdDistrib` promoted to an order isomorphism of lexicographic products.
+/--
+`Equiv.sumProdDistrib` promoted to an order isomorphism of lexicographic products.
 
 Right distributivity doesn't hold. A counterexample is `ℕ ×ₗ (Unit ⊕ₗ Unit) ≃o ℕ`
-which is not isomorphic to `ℕ ×ₗ Unit ⊕ₗ ℕ ×ₗ Unit ≃o ℕ ⊕ₗ ℕ`. -/
+which is not isomorphic to `ℕ ×ₗ Unit ⊕ₗ ℕ ×ₗ Unit ≃o ℕ ⊕ₗ ℕ`.
+-/
 @[simps!]
 def sumLexProdLexDistrib (α β γ : Type*)
     [Preorder α] [Preorder β] [Preorder γ] : (α ⊕ₗ β) ×ₗ γ ≃o α ×ₗ γ ⊕ₗ β ×ₗ γ where

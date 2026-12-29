@@ -2,7 +2,7 @@
 Copyright (c) 2026 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,20 +14,22 @@ public import Tengoku.Seed.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDomina
 # Geometrically Reduced Schemes
 
 ## Main results
-- `AlgebraicGeometry.GeometricallyReduced`:
+
+* `AlgebraicGeometry.GeometricallyReduced`:
   We say that morphism `f : X ⟶ Y` is geometrically reduced if for all `Spec K ⟶ Y` with `K`
   a field, `X ×[Y] Spec K` is reduced.
   We also provide the fact that this is stable under base change (by `infer_instance`)
-- `GeometricallyReduced.iff_geometricallyReduced_fiber`:
+* `GeometricallyReduced.iff_geometricallyReduced_fiber`:
   A scheme is geometrically reduced over `S` iff the fibers of all
   `s : S` are geometrically reduced.
-- `AlgebraicGeometry.GeometricallyReduced.isReduced_of_flat_of_isLocallyNoetherian`:
+* `AlgebraicGeometry.GeometricallyReduced.isReduced_of_flat_of_isLocallyNoetherian`:
   If `X` is geometrically reduced and flat over a reduced and locally noetherian scheme,
   then `X` is also reduced.
   In particular, the base change of a geometrically reduced and flat scheme to an
   reduced and locally noetherian scheme is reduced (by `infer_instance`).
 
 ## TODO
+
 Get rid of the noetherian assumption.
 -/
 
@@ -72,9 +74,6 @@ instance (s : S) [GeometricallyReduced f] : IsReduced (f.fiber s) :=
   GeometricallyReduced.geometrically_isReduced _ _ _ (.of_hasPullback _ _)
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=isreduce.0h3v.s5.2052e8c17104 from=seed src=0 shape=09128fc2 vocab=90e7e94a
--/
 lemma GeometricallyReduced.isReduced_of_flat_of_finite_irreducibleComponents
     (f : X ⟶ Y) [GeometricallyReduced f] [Flat f]
     [IsReduced Y] [Finite (irreducibleComponents Y)] : IsReduced X := by
@@ -95,7 +94,7 @@ lemma GeometricallyReduced.isReduced_of_flat_of_finite_irreducibleComponents
     let z : Z := Sigma.ι (fun Z ↦ Spec (pt Z)) ⟨_, irreducibleComponent_mem_irreducibleComponents y⟩
       (IsLocalRing.closedPoint _)
     have hz : g z ⤳ y := by
-      simp only [g, z, Z, ← Scheme.Hom.comp_apply, Sigma.ι_desc, pt,
+      simp only [g, z, Z, ← Scheme.Hom.comp_apply, Sigma.ι_comp_desc, pt,
         Scheme.fromSpecStalk_closedPoint]
       exact (IsIrreducible.isGenericPoint_genericPoint _
         isClosed_irreducibleComponent).specializes mem_irreducibleComponent
@@ -110,9 +109,6 @@ lemma GeometricallyReduced.isReduced_of_flat_of_finite_irreducibleComponents
   exact fun i ↦ GeometricallyReduced.geometrically_isReduced _ _ _ (.of_hasPullback _ _)
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=isreduce.0h3v.s5.d71627f96c2b from=seed src=0 shape=9ca563b3 vocab=32453e44
--/
 lemma GeometricallyReduced.isReduced_of_flat_of_isLocallyNoetherian
     (f : X ⟶ Y) [GeometricallyReduced f] [Flat f]
     [IsReduced Y] [IsLocallyNoetherian Y] : IsReduced X := by
@@ -124,10 +120,12 @@ lemma GeometricallyReduced.isReduced_of_flat_of_isLocallyNoetherian
     exact TopologicalSpace.NoetherianSpace.finite_irreducibleComponents
   exact isReduced_of_flat_of_finite_irreducibleComponents (pullback.snd _ _)
 
-/-- If `X` is geometrically reduced over `S`, and `Y` is both reduced and locally noetherian,
+/--
+If `X` is geometrically reduced over `S`, and `Y` is both reduced and locally noetherian,
 then `X ×ₛ Y` is also reduced.
 
-TODO: get rid of the noetherian hypothesis. -/
+TODO: get rid of the noetherian hypothesis.
+-/
 instance [GeometricallyReduced f] [Flat f] [IsReduced Y] [IsLocallyNoetherian Y] :
     IsReduced (pullback f g) :=
   GeometricallyReduced.isReduced_of_flat_of_isLocallyNoetherian (pullback.snd _ _)

@@ -2,12 +2,12 @@
 Copyright (c) 2026 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Quotient
 public import Tengoku.Seed.CategoryTheory.Preadditive.Comma
+public import Tengoku.Seed.CategoryTheory.Quotient
 
 /-!
 # Homotopies in the arrow category
@@ -19,7 +19,6 @@ TODO: Define the preadditive categories `LeftFreyd V` (resp. `RightFreyd V`) obt
 taking the quotient of `Arrow V` by the left (resp. right) homotopy relation. If `V`
 has binary biproducts, this will have all kernels (resp. cokernels) and will be the
 category obtained by freely adjoining kernels (resp. cokernels) to `V`.
-
 -/
 
 @[expose] public section

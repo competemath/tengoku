@@ -2,13 +2,15 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Ring.Pointwise.Set
-public import Tengoku.Seed.Algebra.Ring.InjSurj
 public import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Basic
+public import Tengoku.Seed.Algebra.Ring.InjSurj
+public import Tengoku.Seed.Algebra.Ring.Pointwise.Set
+
+set_option doc.verso.module false
 
 /-!
 # Pointwise operations of sets in a ring
@@ -54,15 +56,9 @@ lacks.
 ```
 -/
 
-/--
-@isnad1 id=le.0h4v.s6.2465f3687a8a from=seed src=0 shape=f35bed62 vocab=2ab61eed
--/
 lemma mul_add_subset : s * (t + u) ⊆ s * t + s * u :=
   image₂_distrib_subset_left mul_add
 
-/--
-@isnad1 id=le.0h4v.s6.9407d287b989 from=seed src=0 shape=dd8f53a9 vocab=2ab61eed
--/
 lemma add_mul_subset : (s + t) * u ⊆ s * u + t * u :=
   image₂_distrib_subset_right add_mul
 

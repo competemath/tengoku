@@ -2,19 +2,12 @@
 Copyright (c) 2024 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Matrix.Block
-public import Tengoku.Seed.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Tengoku.Seed.RingTheory.Norm.Defs
-public import Tengoku.Seed.RingTheory.PolynomialAlgebra
-public import Tengoku.Seed.FieldTheory.IntermediateField.Adjoin.Defs
-public import Tengoku.Seed.FieldTheory.IntermediateField.Algebraic
-public import Tengoku.Seed.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import Tengoku.Seed.RingTheory.Norm.Basic
 public import Tengoku.Seed.FieldTheory.Galois.Basic
+public import Tengoku.Seed.RingTheory.Norm.Basic
 
 /-!
 # Transitivity of algebra norm
@@ -25,8 +18,8 @@ about the roots of the minimal polynomial of `s` over `R`.
 
 ## References
 
-* [silvester2000] Silvester, *Determinants of Block Matrices*, The Mathematical Gazette (2000).
-
+* {cite "silvester2000"}[J. R. Silvester, _Determinants of Block Matrices_], The
+  Mathematical Gazette (2000).
 -/
 
 @[expose] public section
@@ -50,18 +43,19 @@ def auxMat : Matrix m m S :=
 /-- `aux M k` is lower triangular. -/
 lemma auxMat_blockTriangular : (auxMat M k).BlockTriangular (· ≠ k) :=
   fun i j lt ↦ by
+    let := Prop.linearOrder
     simp_rw [lt_iff_not_ge, le_Prop_eq, Classical.not_imp, not_not] at lt
     rw [auxMat, of_apply, ite_eq_left lt.2, ite_eq_right lt.1]
 
 lemma auxMat_toSquareBlock_ne : (auxMat M k).toSquareBlock (· ≠ k) True = M k k • 1 := by
   ext i j
-  simp [auxMat, toSquareBlock_def, ite_eq_right (of_eq_true i.2), ite_eq_right (of_eq_true j.2),
+  simp [auxMat, ite_eq_right (of_eq_true i.property), ite_eq_right (of_eq_true j.property),
     Matrix.one_apply, Subtype.ext_iff]
 
 lemma auxMat_toSquareBlock_eq : (auxMat M k).toSquareBlock (· ≠ k) False = 1 := by
   ext ⟨i, hi⟩ ⟨j, hj⟩
   rw [eq_iff_iff, iff_false, not_not] at hi hj
-  simp [auxMat, toSquareBlock_def, ite_eq_left hi, ite_eq_left hj, Matrix.one_apply,
+  simp [auxMat, ite_eq_left hi, ite_eq_left hj, Matrix.one_apply,
     ite_eq_left (hj ▸ hi)]
 
 variable [Fintype m]
@@ -69,6 +63,7 @@ variable [Fintype m]
 /-- `M * aux M k` is upper triangular. -/
 lemma mul_auxMat_blockTriangular : (M * auxMat M k).BlockTriangular (· = k) :=
   fun i j lt ↦ by
+    let := Prop.linearOrder
     simp_rw [lt_iff_not_ge, le_Prop_eq, Classical.not_imp] at lt
     simp_rw [Matrix.mul_apply, auxMat, of_apply, ite_eq_right lt.2, mul_ite, mul_neg, mul_zero]
     rw [Finset.sum_ite, Finset.filter_eq', ite_eq_left (Finset.mem_univ _), Finset.sum_singleton,
@@ -82,7 +77,7 @@ lemma mul_auxMat_toSquareBlock_eq :
     (M * auxMat M k).toSquareBlock (· = k) True = M k k • 1 := by
   ext ⟨i, hi⟩ ⟨j, hj⟩
   rw [eq_iff_iff, iff_true] at hi hj
-  simp [toSquareBlock_def, hi, hj, mul_auxMat_corner]
+  simp [hi, hj, mul_auxMat_corner]
 
 set_option quotPrecheck false in
 /-- The upper-left block of `M * aux M k`. -/
@@ -90,15 +85,14 @@ scoped notation "mulAuxMatBlock" => (M * auxMat M k).toSquareBlock (· = k) Fals
 
 lemma det_mul_corner_pow :
     M.det * M k k ^ (Fintype.card m - 1) = M k k * (mulAuxMatBlock).det := by
+  let := Prop.linearOrder
   trans (M * auxMat M k).det
-  · simp [det_mul, (auxMat_blockTriangular M k).det_fintype,
+  · rw [det_mul, (auxMat_blockTriangular M k).det_fintype, Fintype.prod_Prop,
       auxMat_toSquareBlock_ne, auxMat_toSquareBlock_eq]
-  rw [(mul_auxMat_blockTriangular M k).det_fintype, Fintype.prod_Prop, mul_auxMat_toSquareBlock_eq]
-  simp_rw [det_smul_of_tower, eq_iff_iff, iff_true, Fintype.card_unique,
-    pow_one, det_one, smul_eq_mul, mul_one]
-  -- `Decidable (P = Q)` diamond induced by `Prop.linearOrder`, which is classical, when `P` and `Q`
-  -- are themselves decidable.
-  convert! rfl
+    simp
+  · rw [(mul_auxMat_blockTriangular M k).det_fintype, Fintype.prod_Prop,
+      mul_auxMat_toSquareBlock_eq]
+    simp
 
 /-- A matrix with X added to the corner. -/
 noncomputable def cornerAddX : Matrix m m S[X] :=
@@ -120,16 +114,18 @@ lemma eval_zero_det_det : eval 0 (f.polyToMatrix (cornerAddX M k).det).det = (f 
 lemma eval_zero_comp_det :
     eval 0 (comp m m n n R[X] <| (cornerAddX M k).map f.polyToMatrix).det =
       (comp m m n n R <| M.map f).det := by
-  simp_rw [← coe_evalRingHom, RingHom.map_det, ← compRingEquiv_apply, ← RingEquiv.coe_toRingHom,
-    ← RingHom.mapMatrix_apply, ← RingHom.comp_apply, ← RingHom.comp_assoc,
-    evalRingHom_mapMatrix_comp_compRingEquiv, RingHom.comp_assoc, RingHom.mapMatrix_comp,
-    evalRingHom_mapMatrix_comp_polyToMatrix, ← RingHom.mapMatrix_comp, RingHom.comp_apply]
+  simp_rw [← coe_evalRingHom, RingHom.map_det, ← compRingEquiv_apply,
+    ← RingHom.coe_coe (compRingEquiv ..), ← RingHom.mapMatrix_apply, ← RingHom.comp_apply,
+    ← RingHom.comp_assoc, evalRingHom_mapMatrix_comp_compRingEquiv, RingHom.comp_assoc,
+    RingHom.mapMatrix_comp, evalRingHom_mapMatrix_comp_polyToMatrix, ← RingHom.mapMatrix_comp,
+    RingHom.comp_apply]
   congr with i j
   simp [cornerAddX, diagonal, apply_ite]
 
 theorem comp_det_mul_pow :
     ((M.map f).comp m m n n R).det * (f (M k k)).det ^ (Fintype.card m - 1) =
       (f (M k k)).det * (((mulAuxMatBlock).map f).comp _ _ n n R).det := by
+  let := Prop.linearOrder
   trans (((M * auxMat M k).map f).comp m m n n R).det
   · simp_rw [← f.mapMatrix_apply, ← compRingEquiv_apply, map_mul, det_mul, f.mapMatrix_apply,
       compRingEquiv_apply, ((auxMat_blockTriangular M k).map f).comp.det_fintype, Fintype.prod_Prop,
@@ -155,7 +151,7 @@ end Algebra.Norm.Transitivity
 
 open Algebra.Norm.Transitivity
 
-/-- The main result in Silvester's paper *Determinants of Block Matrices*: the determinant of
+/-- The main result in Silvester's paper _Determinants of Block Matrices_: the determinant of
 a block matrix with commuting, equal-sized, square blocks can be computed by taking determinants
 twice in a row: first take the determinant over the commutative ring generated by the
 blocks (`S` here), then take the determinant over the base ring. -/
@@ -175,7 +171,7 @@ theorem Matrix.det_det [Fintype m] [Fintype n] (f : S →+* Matrix n n R) :
           grind [Fintype.card_subtype_compl, Fintype.card_unique])
       rw [polyToMatrix_cornerAddX, ← charpoly]
       exact (Matrix.charpoly_monic _).mem_nonZeroDivisors
-    rw [← eval_zero_det_det, congr_arg (eval 0) this, eval_zero_comp_det]
+    rw [← eval_zero_det_det, congr(eval 0 $this), eval_zero_comp_det]
 
 variable [Algebra R S] [Module.Free R S]
 
@@ -200,7 +196,7 @@ theorem LinearMap.det_restrictScalars [AddCommGroup A] [Module R A] [Module S A]
     ← det_toMatrix (bS.smulTower' bA), restrictScalars_toMatrix, RingHom.coe_coe]
 
 /-- Let A/S/R be a tower of finite free tower of rings (with R and S commutative).
-Then $\text{Norm}_{A/R} = \text{Norm}_{A/S} \circ \text{Norm}_{S/R}$. -/
+Then $`\text{Norm}_{A/R} = \text{Norm}_{A/S} \circ \text{Norm}_{S/R}`. -/
 theorem Algebra.norm_norm {A} [Ring A] [Algebra R A] [Algebra S A]
     [IsScalarTower R S A] [Module.Free S A] {a : A} :
     norm R (norm S a) = norm R a := by

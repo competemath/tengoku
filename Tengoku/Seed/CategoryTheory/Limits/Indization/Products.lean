@@ -2,12 +2,13 @@
 Copyright (c) 2024 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.FilteredColimitCommutesProduct
 public import Tengoku.Seed.CategoryTheory.Limits.Indization.FilteredColimits
+
+import Tengoku.Seed.CategoryTheory.Limits.FilteredColimitCommutesProduct
 
 /-!
 # Ind-objects are closed under products
@@ -17,7 +18,8 @@ products in `Cᵒᵖ ⥤ Type v` indexed by `α`. This will imply that the funct
 creates products indexed by `α` and that the functor `C ⥤ Ind C` preserves them.
 
 ## References
-* [M. Kashiwara, P. Schapira, *Categories and Sheaves*][Kashiwara2006], Prop. 6.1.16(ii)
+
+* {cite "Kashiwara2006"}[M. Kashiwara, P. Schapira, _Categories and Sheaves_], Prop. 6.1.16(ii)
 -/
 
 public section

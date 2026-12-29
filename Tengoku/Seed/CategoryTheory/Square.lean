@@ -2,11 +2,10 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Comma.Arrow
 public import Tengoku.Seed.CategoryTheory.CommSq
 
 /-!
@@ -18,6 +17,7 @@ objects in a category `Square C`.
 
 The four objects in a commutative square are
 numbered as follows:
+
 ```
 X₁ --> X₂
 |      |
@@ -31,7 +31,6 @@ we consider a commutative square as a horizontal
 morphism between two vertical maps (`arrowArrowEquivalence`)
 or a vertical morphism between two horizontal
 maps (`arrowArrowEquivalence'`).
-
 -/
 
 @[expose] public section
@@ -179,7 +178,6 @@ def flipEquivalence : Square C ≌ Square C where
   unitIso := Iso.refl _
   counitIso := Iso.refl _
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The functor `Square C ⥤ Arrow (Arrow C)` which sends a
 commutative square `sq` to the obvious arrow from the left morphism of `sq`
 to the right morphism of `sq`. -/
@@ -217,7 +215,6 @@ def arrowArrowEquivalence : Square C ≌ Arrow (Arrow C) where
   unitIso := Iso.refl _
   counitIso := Iso.refl _
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The functor `Square C ⥤ Arrow (Arrow C)` which sends a
 commutative square `sq` to the obvious arrow from the top morphism of `sq`
 to the bottom morphism of `sq`. -/

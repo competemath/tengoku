@@ -2,13 +2,12 @@
 Copyright (c) 2025 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers, Chu Zheng
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Normed.Affine.Simplex
 public import Tengoku.Seed.Geometry.Euclidean.Angle.Unoriented.Affine
-public import Tengoku.Seed.LinearAlgebra.AffineSpace.Simplex.Centroid
 
 /-!
 # Simplices in Euclidean spaces.
@@ -18,11 +17,9 @@ This file defines properties of simplices in a Euclidean space.
 ## Main definitions
 
 * `Affine.Simplex.AcuteAngled`
-
 -/
 
 @[expose] public section
-
 
 namespace Affine
 
@@ -60,7 +57,7 @@ def AcuteAngled (s : Simplex ℝ P n) : Prop :=
 @[simp] lemma acuteAngled_reindex_iff {s : Simplex ℝ P m} (e : Fin (m + 1) ≃ Fin (n + 1)) :
     (s.reindex e).AcuteAngled ↔ s.AcuteAngled := by
   refine ⟨fun h {i₁ i₂ i₃} h₁₂ h₁₃ h₂₃ ↦ ?_, fun h {i₁ i₂ i₃} h₁₂ h₁₃ h₂₃ ↦ ?_⟩
-  · convert! h (i₁ := e i₁) (i₂ := e i₂) (i₃ := e i₃) ?_ ?_ ?_ using 1 <;> simp [*]
+  · convert h (i₁ := e i₁) (i₂ := e i₂) (i₃ := e i₃) ?_ ?_ ?_ using 1 <;> simp [*]
   · convert! h (i₁ := e.symm i₁) (i₂ := e.symm i₂) (i₃ := e.symm i₃) ?_ ?_ ?_ using 1 <;> simp [*]
 
 lemma Equilateral.acuteAngled {s : Simplex ℝ P n} (he : s.Equilateral) : s.AcuteAngled := by

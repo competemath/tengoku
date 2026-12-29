@@ -2,14 +2,13 @@
 Copyright (c) 2021 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Module.Defs
-public import Tengoku.Seed.Algebra.Field.Defs
-public import Tengoku.Seed.Tactic.Positivity.Core
 public import Tengoku.Seed.Algebra.NoZeroSMulDivisors.Basic
+public import Tengoku.Seed.Algebra.Order.Module.Defs
+public import Tengoku.Seed.Tactic.Positivity.Core
 
 /-!
 # Ordered vector spaces
@@ -108,7 +107,7 @@ meta def evalSMul : PositivityExt where eval {_u α} zα pα? (e : Q($α)) :=
   match pα? with | none => pure .none | some pα => do
   let .app (.app (.app (.app (.app (.app
         (.const ``HSMul.hSMul [u1, _, _]) (β : Q(Type u1))) _) _) _)
-          (a : Q($β))) (b : Q($α)) ← whnfR e | throwError "failed to match hSMul"
+          (a : Q($β))) (b : Q($α)) ← whnf e | throwError "failed to match hSMul"
   let zM : Q(Zero $β) ← synthInstanceQ q(Zero $β)
   let pM : Q(PartialOrder $β) ← synthInstanceQ q(PartialOrder $β)
   -- Using `q()` here would be impractical, as we would have to manually `synthInstanceQ` all the

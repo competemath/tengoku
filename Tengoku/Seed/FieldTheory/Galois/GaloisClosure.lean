@@ -2,28 +2,25 @@
 Copyright (c) 2024 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan, Yuyang Zhao
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.FieldTheory.Galois.Basic
 
 /-!
-
 # Main definitions and results
 
 In a field extension `K/k`
 
 * `FiniteGaloisIntermediateField` : The type of intermediate fields of `K/k`
   that are finite and Galois over `k`
-
 * `adjoin` : The finite Galois intermediate field obtained from the normal closure of adjoining a
   finite `s : Set K` to `k`.
 
 ## TODO
 
 * `FiniteGaloisIntermediateField` should be a `ConditionallyCompleteLattice` but isn't proved yet.
-
 -/
 
 @[expose] public section

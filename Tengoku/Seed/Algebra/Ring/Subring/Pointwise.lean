@@ -2,7 +2,7 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,11 +21,9 @@ This actions is available in the `Pointwise` locale.
 
 This file is almost identical to the file `Mathlib/Algebra/Ring/Subsemiring/Pointwise.lean`. Where
 possible, try to keep them in sync.
-
 -/
 
 @[expose] public section
-
 
 open Set
 
@@ -33,19 +31,31 @@ variable {M R : Type*}
 
 namespace Subring
 
+section NonAssocRing
+
+variable [NonAssocRing R]
+
+theorem coe_iSup_eq_iUnion_finset_coe_biSup {ι : Type*} (S : ι → Subring R) :
+    ((⨆ i, S i : Subring R) : Set R) = ⋃ s : Finset ι, (⨆ i ∈ s, S i : Subring R) := by
+  rw [iSup_eq_iSup_finset, coe_iSup_of_directed <| Monotone.directed_le fun _ _ ↦ biSup_mono]
+
+end NonAssocRing
+
 section Monoid
 
 variable [Monoid M] [Ring R] [MulSemiringAction M R]
 
-/-- The action on a subring corresponding to applying the action to every element.
+/--
+The action on a subring corresponding to applying the action to every element.
 
-This is available as an instance in the `Pointwise` locale. -/
+This is available as an instance in the `Pointwise` locale.
+-/
 @[instance_reducible]
 protected def pointwiseMulAction : MulAction M (Subring R) where
   smul a S := S.map (MulSemiringAction.toRingHom _ _ a)
-  one_smul S := (congr_arg (fun f => S.map f) (RingHom.ext <| one_smul M)).trans S.map_id
+  one_smul S := congr(S.map $(RingHom.ext <| one_smul M)).trans S.map_id
   mul_smul _ _ S :=
-    (congr_arg (fun f => S.map f) (RingHom.ext <| mul_smul _ _)).trans (S.map_map _ _).symm
+    congr(S.map $(RingHom.ext <| mul_smul _ _)).trans (S.map_map _ _).symm
 
 scoped[Pointwise] attribute [instance] Subring.pointwiseMulAction
 
@@ -123,7 +133,6 @@ theorem subset_pointwise_smul_iff {a : M} {S T : Subring R} : S ≤ a • T ↔ 
   subset_smul_set_iff
 
 /-! TODO: add `equivSMul` like we have for subgroup. -/
-
 
 end Group
 

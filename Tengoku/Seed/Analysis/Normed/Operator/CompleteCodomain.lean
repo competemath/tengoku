@@ -2,15 +2,14 @@
 Copyright (c) 2023 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Central.Defs
 public import Tengoku.Seed.Analysis.LocallyConvex.SeparatingDual
 public import Tengoku.Seed.Analysis.Normed.Module.Multilinear.Basic
-public import Tengoku.Seed.LinearAlgebra.Dual.Lemmas
-public import Tengoku.Seed.Analysis.Normed.Operator.NNNorm
+
+import Tengoku.Seed.LinearAlgebra.Dual.Lemmas
 
 /-! # Completeness of spaces of linear and multilinear maps
 
@@ -38,14 +37,14 @@ lemma completeSpace_of_completeSpace_continuousLinearMap [CompleteSpace (E →L[
   refine Metric.complete_of_cauchySeq_tendsto fun f hf => ?_
   obtain ⟨v, hv⟩ : ∃ (v : E), v ≠ 0 := exists_ne 0
   obtain ⟨φ, hφ⟩ : ∃ φ : StrongDual 𝕜 E, φ v = 1 := exists_eq_one hv
-  let g : ℕ → (E →L[𝕜] F) := fun n ↦ ContinuousLinearMap.smulRightL 𝕜 E F φ (f n)
-  have : CauchySeq g := (ContinuousLinearMap.smulRightL 𝕜 E F φ).lipschitzWith.cauchySeq_comp hf
+  let g : ℕ → (E →L[𝕜] F) := fun n ↦ StrongDual.smulRightL 𝕜 E F φ (f n)
+  have : CauchySeq g := (StrongDual.smulRightL 𝕜 E F φ).lipschitzWith.cauchySeq_comp hf
   obtain ⟨a, ha⟩ : ∃ a, Tendsto g atTop (𝓝 a) := cauchy_iff_exists_le_nhds.mp this
   refine ⟨a v, ?_⟩
   have : Tendsto (fun n ↦ g n v) atTop (𝓝 (a v)) := by
     have : Continuous (fun (i : E →L[𝕜] F) ↦ i v) := by fun_prop
     exact (this.tendsto _).comp ha
-  simpa [g, ContinuousLinearMap.smulRightL, hφ]
+  simpa [g, hφ]
 
 lemma completeSpace_continuousLinearMap_iff :
     CompleteSpace (E →L[𝕜] F) ↔ CompleteSpace F :=

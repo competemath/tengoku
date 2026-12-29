@@ -2,15 +2,15 @@
 Copyright (c) 2020 Alexander Bentkamp, Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alexander Bentkamp, Sébastien Gouëzel, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Algebra.Rat
 public import Tengoku.Seed.Analysis.Complex.Cardinality
 public import Tengoku.Seed.LinearAlgebra.Complex.Module
 public import Tengoku.Seed.LinearAlgebra.FiniteDimensional.Defs
-public import Tengoku.Seed.Order.Interval.Set.Infinite
+
+import Tengoku.Seed.Order.Interval.Set.Infinite
 
 /-!
 # Complex number as a finite-dimensional vector space over `ℝ`

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Etienne Marion. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -29,7 +29,7 @@ variable {ι : Type*} [Fintype ι] {E : ι → Type*} [∀ i, NormedAddCommGroup
     {f : X → Π i, E i}
 
 lemma memLp_pi_iff : MemLp f p μ ↔ ∀ i, MemLp (f · i) p μ where
-  mp hf i := (LipschitzWith.eval (α := E) i).comp_memLp rfl hf
+  mp hf i := (LipschitzWith.eval (X := E) i).comp_memLp rfl hf
   mpr hf := by
     classical
     have : f = ∑ i, (Pi.single i) ∘ (f · i) := by ext; simp

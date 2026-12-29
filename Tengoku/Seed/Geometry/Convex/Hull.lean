@@ -2,7 +2,7 @@
 Copyright (c) 2026 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -72,7 +72,7 @@ variable (R) in
   simp [← subset_empty_iff, IsConvexSet.empty.convexHull_subset_iff]
 
 @[simp] lemma convexHull_nonempty : (convexHull R s).Nonempty ↔ s.Nonempty := by
-  simp [nonempty_iff_ne_empty]
+  simp [← ne_empty_iff_nonempty]
 
 protected alias ⟨_, Set.Nonempty.convexHull'⟩ := convexHull_nonempty
 

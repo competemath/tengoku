@@ -2,16 +2,15 @@
 Copyright (c) 2022 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Ring.Nat
-public import Tengoku.Seed.Order.Nat
-public import Tengoku.Seed.Data.Nat.Prime.Basic
 public import Tengoku.Seed.Data.Nat.Log
 public import Tengoku.Seed.Data.Nat.Prime.Pow
-public import Tengoku.Seed.Tactic.CrossRefAttribute
+
+import Tengoku.Seed.Algebra.Order.Ring.Nat
+import Tengoku.Seed.Order.Nat
 
 /-!
 # Prime powers
@@ -95,10 +94,10 @@ theorem isPrimePow_nat_iff_bounded_log (n : ℕ) :
   constructor
   · rintro ⟨p, k, hp', hk', rfl⟩
     refine ⟨k, ?_, hk', ⟨p, Nat.le_pow hk', rfl, hp'⟩⟩
-    · calc
-        k = Nat.log 2 (2 ^ k) := by simp
-        _ ≤ Nat.log 2 (p ^ k) := Nat.log_mono Nat.one_lt_two Nat.AtLeastTwo.prop
-                                   (Nat.pow_le_pow_left (Nat.Prime.two_le hp') k)
+    calc
+      k = Nat.log 2 (2 ^ k) := by simp
+      _ ≤ Nat.log 2 (p ^ k) := Nat.log_mono Nat.one_lt_two Nat.AtLeastTwo.prop
+                                  (Nat.pow_le_pow_left (Nat.Prime.two_le hp') k)
   · rintro ⟨k, hk, hk', ⟨p, hp, rfl, hp'⟩⟩
     exact ⟨p, k, hp', hk', rfl⟩
 

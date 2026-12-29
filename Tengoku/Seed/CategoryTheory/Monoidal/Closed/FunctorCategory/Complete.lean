@@ -2,17 +2,17 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Adjunction.Lifting.Right
-public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.FunctorCategory.Groupoid
 public import Tengoku.Seed.CategoryTheory.Groupoid.Discrete
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.FunctorCategory
 public import Tengoku.Seed.CategoryTheory.Monad.Comonadicity
-/-!
+public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.FunctorCategory.Groupoid
 
+/-!
 # Functors into a complete monoidal closed category form a monoidal closed category.
 
 TODO (in progress by Joël Riou): make a more explicit construction of the internal hom in functor

@@ -2,18 +2,17 @@
 Copyright (c) 2025 Michael Rothgang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Heather Macbeth, Arend Mellendijk, Michael Rothgang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Tengoku.Seed.Util.Qq
 public import Tengoku.Seed.Algebra.BigOperators.Group.List.Basic
 public import Tengoku.Seed.Algebra.Field.Defs  -- shake: keep (Qq dependency)
 public import Tengoku.Seed.Algebra.Order.GroupWithZero.Basic
 public import Tengoku.Seed.Algebra.Ring.Int.Parity -- shake: keep (Qq dependency)
-public meta import Tengoku.Seed.Util.Qq
 
 /-! # Lemmas for the `field_simp` tactic
-
 -/
 
 public section
@@ -60,10 +59,8 @@ lemma zero_zpow' (n : ℤ) : zpow' (0 : α) n = 0 := by
   exact zero_zpow n hn
 
 lemma zpow'_eq_zero_iff (a : α) (n : ℤ) : zpow' a n = 0 ↔ a = 0 := by
-  obtain rfl | hn := eq_or_ne n 0
-  · simp [zpow']
-  · simp [zpow', zpow_eq_zero_iff hn]
-    tauto
+  simp [zpow']
+  tauto
 
 @[simp]
 lemma one_zpow' (n : ℤ) : zpow' (1 : α) n = 1 := by
@@ -92,7 +89,7 @@ lemma zpow'_mul (a : α) (m n : ℤ) : zpow' a (m * n) = zpow' (zpow' a m) n := 
   · simp [ha]
   by_cases hn : n = 0
   · rw [hn]
-    simp [zpow', ha, zpow_ne_zero ]
+    simp [zpow', ha]
   by_cases hm : m = 0
   · rw [hm]
     simp [zpow', ha]
@@ -101,7 +98,7 @@ lemma zpow'_mul (a : α) (m n : ℤ) : zpow' a (m * n) = zpow' (zpow' a m) n := 
 lemma zpow'_ofNat (a : α) {n : ℕ} (hn : n ≠ 0) : zpow' a n = a ^ n := by
   rw [zpow'_of_ne_zero_right]
   · simp
-  exact_mod_cast hn
+  exact mod_cast hn
 
 end
 
@@ -174,7 +171,7 @@ theorem lt_eq_cancel_lt {M : Type*} [MonoidWithZero M] [PartialOrder M] [PosMulS
   apply Iff.eq
   exact mul_lt_mul_iff_of_pos_left HL
 
-/-! ### Theory of lists of pairs (exponent, atom)
+/-! ## Theory of lists of pairs (exponent, atom)
 
 This section contains the lemmas which are orchestrated by the `field_simp` tactic
 to prove goals in fields.  The basic object which these lemmas concern is `NF M`, a type synonym
@@ -377,7 +374,7 @@ theorem eval_cons_eq_eval_of_eq_of_eq [CommGroupWithZero M] (r : ℤ) (x : M) {t
 end NF
 end
 
-/-! ### Negations of algebraic operations -/
+/-! ## Negations of algebraic operations -/
 
 @[expose] public meta section Sign
 open Lean Qq
@@ -501,7 +498,7 @@ def Sign.congr {y y' : Q($M)} (g : Sign M) (pf : Q($y = $y')) : Q($(g.expr y)= $
   | .plus => pf
   | .minus _ => q(congr_arg Neg.neg $pf)
 
-/-- If `a` = ± `b`, `b = C * d`, and `d = e`, construct a proof that `a` = `C` * ± `e`. -/
+/-- If `a = ± b`, `b = C * d`, and `d = e`, construct a proof that `a = C * ± e`. -/
 def Sign.mkEqMul (iM : Q(CommGroupWithZero $M)) {a b C d e : Q($M)} {g : Sign M}
       (pf₁ : Q($a = $(g.expr b))) (pf₂ : Q($b = $C * $d))
       (pf₃ : Q($d = $e)) : MetaM Q($a = $C * $(g.expr e)) := do

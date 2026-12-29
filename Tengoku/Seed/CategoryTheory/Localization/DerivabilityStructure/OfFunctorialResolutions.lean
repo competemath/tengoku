@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,7 +18,6 @@ functor `ρ : C₂ ⥤ C₁` with a natural transformation `i : 𝟭 C₂ ⟶ ρ
 such that `W₂ (i.app X₂)` for any `X₂ : C₂`. If we assume
 that `W₁` is induced by `W₂`, that `W₂` is multiplicative and has
 the two-out-of-three property, then `Φ` is a right derivability structure.
-
 -/
 
 @[expose] public section
@@ -78,8 +77,8 @@ noncomputable def ι : 𝟭 C₁ ⟶ Φ.functor ⋙ ρ :=
 @[simp]
 lemma Φ_functor_map_ι_app (X₁ : C₁) :
     Φ.functor.map ((ι i).app X₁) = i.app (Φ.functor.obj X₁) :=
-  NatTrans.congr_app (((whiskeringRight C₁ C₁ C₂).obj Φ.functor).map_preimage
-    (X := 𝟭 C₁) (Y := Φ.functor ⋙ ρ) (whiskerLeft Φ.functor i)) X₁
+  congr($(((whiskeringRight C₁ C₁ C₂).obj Φ.functor).map_preimage
+    (X := 𝟭 C₁) (Y := Φ.functor ⋙ ρ) (whiskerLeft Φ.functor i)).app X₁)
 
 include hW₁ hi in
 lemma W₁_ι_app (X₁ : C₁) : W₁ ((ι i).app X₁) := by

@@ -2,13 +2,12 @@
 Copyright (c) 2024 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.EvenFunction
-public import Tengoku.Seed.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import Tengoku.Seed.Analysis.Fourier.FourierTransform
+public import Tengoku.Seed.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import Tengoku.Seed.NumberTheory.DirichletCharacter.GaussSum
 
 /-!
@@ -17,7 +16,7 @@ public import Tengoku.Seed.NumberTheory.DirichletCharacter.GaussSum
 Basic definitions and properties of the discrete Fourier transform for functions on `ZMod N`
 (taking values in an arbitrary `ℂ`-vector space).
 
-### Main definitions and results
+## Main definitions and results
 
 * `ZMod.dft`: the Fourier transform, with respect to the standard additive character
   `ZMod.stdAddChar` (mapping `j mod N` to `exp (2 * π * I * j / N)`). The notation `𝓕`, scoped in

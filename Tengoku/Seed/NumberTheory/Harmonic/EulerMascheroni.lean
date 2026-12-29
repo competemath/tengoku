@@ -2,14 +2,14 @@
 Copyright (c) 2024 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Complex.ExponentialBounds
-public import Tengoku.Seed.Analysis.Normed.Order.Lattice
-public import Tengoku.Seed.Analysis.SpecialFunctions.Pow.Real
 public import Tengoku.Seed.NumberTheory.Harmonic.Defs
+
+import Tengoku.Seed.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # The Euler-Mascheroni constant `γ`
@@ -39,7 +39,9 @@ It follows that both sequences tend to a common limit `γ`, and we have the ineq
 
 @[expose] public section
 
-open Filter Topology
+open Filter
+
+open scoped Topology
 
 namespace Real
 
@@ -126,6 +128,7 @@ lemma eulerMascheroniSeq_lt_eulerMascheroniSeq' (m n : ℕ) :
 end UpperSequence
 
 /-- The Euler-Mascheroni constant `γ`. -/
+@[oeis A001620 "decimal expansion"]
 noncomputable def eulerMascheroniConstant : ℝ := limUnder atTop eulerMascheroniSeq
 
 lemma tendsto_eulerMascheroniSeq :

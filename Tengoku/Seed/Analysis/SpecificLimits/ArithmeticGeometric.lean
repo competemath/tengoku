@@ -2,7 +2,7 @@
 Copyright (c) 2025 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -28,12 +28,13 @@ An arithmetic-geometric sequence is a sequence defined by the recurrence relatio
   `b / (1 - a)` as `n` tends to `+∞`.
 * `arithGeom_strictMono`: if `1 < a` and `b / (1 - a) < u₀`, then `arithGeom a b u₀` is strictly
   monotone.
-
 -/
 
 @[expose] public section
 
-open Filter Topology
+open Filter
+
+open scoped Topology
 
 variable {R : Type*} {a b u₀ : R}
 

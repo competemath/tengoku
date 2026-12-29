@@ -2,7 +2,7 @@
 Copyright (c) 2026 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -29,7 +29,6 @@ Given two lax functors `F` and `G`, we define:
   between `F` and `G`, where composition is given by vertical composition. Note that this is a
   scoped instance in the `Lax.LaxTrans` namespace, so you need to run
   `open scoped Lax.LaxTrans` to access it.
-
 * `OplaxTrans.Modification η θ`: modifications between oplax transformations `η` and `θ`
   between `F` and `G`.
 * `OplaxTrans.homCategory F G`: the category structure on the oplax transformations
@@ -101,9 +100,11 @@ structure Hom where
   /-- The underlying modification of lax transformations. -/
   as : Modification η θ
 
-/-- Category structure on the lax natural transformations between lax functors.
+/--
+Category structure on the lax natural transformations between lax functors.
 
-Note that this is a scoped instance in the `Lax.LaxTrans` namespace. -/
+Note that this is a scoped instance in the `Lax.LaxTrans` namespace.
+-/
 @[simps!]
 scoped instance homCategory : Category (F ⟶ G) where
   Hom := Hom
@@ -188,9 +189,11 @@ structure Hom where
   /-- The underlying modification of oplax transformations. -/
   as : Modification η θ
 
-/-- Category structure on the oplax natural transformations between lax functors.
+/--
+Category structure on the oplax natural transformations between lax functors.
 
-Note that this is a scoped instance in the `Lax.OplaxTrans` namespace. -/
+Note that this is a scoped instance in the `Lax.OplaxTrans` namespace.
+-/
 @[simps!]
 scoped instance homCategory : Category (F ⟶ G) where
   Hom := Hom

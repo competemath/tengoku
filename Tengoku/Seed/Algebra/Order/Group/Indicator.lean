@@ -2,16 +2,17 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Indicator
-public import Tengoku.Seed.Algebra.Order.Group.Synonym
 public import Tengoku.Seed.Algebra.Order.Group.Unbundled.Abs
-public import Tengoku.Seed.Algebra.Order.Monoid.Canonical.Defs
 public import Tengoku.Seed.Order.ConditionallyCompleteLattice.Basic
-public import Tengoku.Seed.Order.ConditionallyCompletePartialOrder.Indexed
+
+import Tengoku.Seed.Algebra.Order.Group.Synonym
+import Tengoku.Seed.Algebra.Order.Monoid.Canonical.Defs
+import Tengoku.Seed.Order.ConditionallyCompletePartialOrder.Indexed
 
 /-!
 # Support of a function in an order
@@ -203,9 +204,9 @@ lemma iSup_mulIndicator {ι : Type*} [Preorder ι] [IsDirectedOrder ι] {f : ι 
 
 end CompleteLattice
 
-section CanonicallyOrderedMul
+section IsBotOneClass
 
-variable [Monoid M] [PartialOrder M] [CanonicallyOrderedMul M]
+variable [One M] [Preorder M] [IsBotOneClass M]
 
 @[to_additive]
 lemma mulIndicator_le_self (s : Set α) (f : α → M) : mulIndicator s f ≤ f :=
@@ -221,7 +222,7 @@ lemma mulIndicator_le {s : Set α} {f g : α → M} (hfg : ∀ a ∈ s, f a ≤ 
     mulIndicator s f ≤ g :=
   mulIndicator_le' hfg fun _ _ ↦ one_le
 
-end CanonicallyOrderedMul
+end IsBotOneClass
 
 section LatticeOrderedCommGroup
 variable [CommGroup M] [Lattice M]

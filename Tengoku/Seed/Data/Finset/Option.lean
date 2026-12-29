@@ -2,7 +2,7 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov, Mario Carneiro, Sean Leather
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -27,8 +27,9 @@ Then we prove some basic lemmas about these definitions.
 finset, option
 -/
 
-@[expose] public section
+open scoped Finset
 
+@[expose] public section
 
 variable {α β : Type*}
 
@@ -52,7 +53,7 @@ theorem toFinset_some {a : α} : (some a).toFinset = {a} :=
 theorem mem_toFinset {a : α} {o : Option α} : a ∈ o.toFinset ↔ a ∈ o := by
   cases o <;> simp [eq_comm]
 
-theorem card_toFinset (o : Option α) : o.toFinset.card = o.elim 0 1 := by cases o <;> rfl
+theorem card_toFinset (o : Option α) : #o.toFinset = o.elim 0 1 := by cases o <;> rfl
 
 end Option
 
@@ -76,11 +77,11 @@ theorem some_mem_insertNone {s : Finset α} {a : α} : some a ∈ insertNone s �
 
 lemma none_mem_insertNone {s : Finset α} : none ∈ insertNone s := by simp
 
-@[aesop safe apply (rule_sets := [finsetNonempty])]
+@[simp]
 lemma insertNone_nonempty {s : Finset α} : insertNone s |>.Nonempty := ⟨none, none_mem_insertNone⟩
 
 @[simp]
-theorem card_insertNone (s : Finset α) : s.insertNone.card = s.card + 1 := by simp [insertNone]
+theorem card_insertNone (s : Finset α) : #s.insertNone = #s + 1 := by simp [insertNone]
 
 /-- Given `s : Finset (Option α)`, `eraseNone s : Finset α` is the set of `x : α` such that
 `some x ∈ s`. -/
@@ -165,7 +166,9 @@ theorem card_eraseNone_le (s : Finset (Option α)) : #s.eraseNone ≤ #s := by
 theorem card_eraseNone_of_mem {s : Finset (Option α)} (h : none ∈ s) : #s.eraseNone = #s - 1 := by
   classical rw [card_eraseNone_eq_card_erase, card_erase_of_mem h]
 
-theorem card_eraseNone_of_not_mem {s : Finset (Option α)} (h : none ∉ s) : #s.eraseNone = #s := by
+theorem card_eraseNone_of_notMem {s : Finset (Option α)} (h : none ∉ s) : #s.eraseNone = #s := by
   classical rw [card_eraseNone_eq_card_erase, erase_eq_of_notMem h]
+
+@[deprecated (since := "2026-09-28")] alias card_eraseNone_of_not_mem := card_eraseNone_of_notMem
 
 end Finset

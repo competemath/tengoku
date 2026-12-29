@@ -2,7 +2,7 @@
 Copyright (c) 2022 Aaron Anderson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,22 +13,21 @@ public import Tengoku.Seed.ModelTheory.ElementarySubstructures
 
 ## Main Definitions
 
-- `FirstOrder.Language.skolem₁` is a language consisting of Skolem functions for another language.
+* `FirstOrder.Language.skolem₁` is a language consisting of Skolem functions for another language.
 
 ## Main Results
 
-- `FirstOrder.Language.exists_elementarySubstructure_card_eq` is the Downward Löwenheim–Skolem
+* `FirstOrder.Language.exists_elementarySubstructure_card_eq` is the Downward Löwenheim–Skolem
   theorem: If `s` is a set in an `L`-structure `M` and `κ` an infinite cardinal such that
   `max (#s, L.card) ≤ κ` and `κ ≤ # M`, then `M` has an elementary substructure containing `s` of
   cardinality `κ`.
 
 ## TODO
 
-- Use `skolem₁` recursively to construct an actual Skolemization of a language.
+* Use `skolem₁` recursively to construct an actual Skolemization of a language.
 -/
 
 @[expose] public section
-
 
 universe u v w w'
 
@@ -89,7 +88,7 @@ theorem skolem₁_reduct_isElementary (S : (L.sum L.skolem₁).Substructure M) :
   · exact Classical.epsilon_spec (p := fun a => BoundedFormula.Realize φ default
           (Fin.snoc (Subtype.val ∘ x) a)) ⟨a, h⟩
   · exact S.fun_mem (LHom.sumInr.onFunction φ) ((↑) ∘ x) (by
-      exact fun i => (x i).2)
+      exact fun i => (x i).property)
 
 /-- Any `L.sum L.skolem₁`-substructure is an elementary `L`-substructure. -/
 noncomputable def elementarySkolem₁Reduct (S : (L.sum L.skolem₁).Substructure M) :

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ public import Tengoku.Seed.CategoryTheory.Sums.Basic
 This file constructs a canonical functor `Join.fromSum` from `C ⊕ D` to `C ⋆ D` and gives
 its characterization in terms of the canonical inclusions.
 We also provide `Faithful` and `EssSurj` instances on this functor.
-
 -/
 
 @[expose] public section

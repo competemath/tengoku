@@ -2,14 +2,14 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Tengoku.Seed.Data.Multiset.Defs
+public meta import Tengoku.Seed.Util.Qq
 public import Tengoku.Seed.Data.List.Sort
 public import Tengoku.Seed.Data.Multiset.Range
-public meta import Tengoku.Seed.Util.Qq
-public meta import Tengoku.Seed.Data.Multiset.Defs
 
 /-!
 # Construct a sorted list from a multiset.
@@ -24,7 +24,6 @@ namespace Multiset
 open List
 
 section sort
-
 
 /-- `sort s` constructs a sorted list from the multiset `s`.
   (Uses merge sort algorithm.) -/
@@ -84,7 +83,7 @@ variable (r : α → α → Prop) [DecidableRel r] [IsTrans α r] [Std.Antisymm 
 theorem mem_sort : a ∈ sort s r ↔ a ∈ s := by rw [← mem_coe, sort_eq]
 
 @[simp]
-theorem length_sort : (sort s r).length = card s := Quot.inductionOn s <| length_mergeSort
+theorem length_sort : (sort s r).length = card s := Quot.inductionOn s length_mergeSort
 
 end
 

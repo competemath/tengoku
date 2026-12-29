@@ -2,12 +2,13 @@
 Copyright (c) 2026 Jack McKoen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jack McKoen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.LiftingProperties.ParametrizedAdjunction
 public import Tengoku.Seed.CategoryTheory.Monoidal.PushoutProduct
+
+import Tengoku.Seed.CategoryTheory.LiftingProperties.ParametrizedAdjunction
 
 /-!
 # Lifting properties and pushout-products / pullback-homs
@@ -20,7 +21,7 @@ Special cases are considered when any of `A = ∅`, `K = ∅`, or `Y = ⋆` are 
 
 ## References
 
-* [Charles Rezk, *Introduction to Quasi-categories*, Proposition 21.5][Rezk2022]
+* {cite "Rezk2022"}[Charles Rezk, _Introduction to Quasi-categories_, Proposition 21.5]
 -/
 
 public section

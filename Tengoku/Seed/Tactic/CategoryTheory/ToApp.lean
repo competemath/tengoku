@@ -2,13 +2,13 @@
 Copyright (c) 2024 Calle Sönne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Category.Cat
-public meta import Tengoku.Seed.Util.AddRelatedDecl
 public meta import Tengoku.Seed.Tactic.ToAdditive
+public meta import Tengoku.Seed.Util.AddRelatedDecl
+public import Tengoku.Seed.CategoryTheory.Category.Cat
 
 /-!
 # The `to_app` attribute
@@ -51,7 +51,8 @@ Given a term of type `∀ ..., η = θ`, where `η θ : f ⟶ g` are 2-morphisms
 `B`, which is bound by the `∀` binder, get the corresponding equation in the bicategory `Cat`.
 
 It is important here that the levels in the term are level metavariables, as otherwise these will
-not be reassignable to the corresponding levels of `Cat`. -/
+not be reassignable to the corresponding levels of `Cat`.
+-/
 def toCatExpr (e : Expr) : MetaM Expr := do
   let (args, binderInfos, conclusion) ← forallMetaTelescope (← inferType e)
   -- Find the expression corresponding to the bicategory, by analyzing `η = θ` (i.e. conclusion)

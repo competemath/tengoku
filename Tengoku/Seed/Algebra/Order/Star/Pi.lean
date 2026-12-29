@@ -2,13 +2,14 @@
 Copyright (c) 2025 Monica Omar. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Monica Omar
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Submonoid.Finite
 public import Tengoku.Seed.Algebra.Order.Star.Basic
 public import Tengoku.Seed.Algebra.Star.Pi
+
+import Tengoku.Seed.Algebra.Group.Submonoid.Finite
 
 /-!
 # Pi-types of star-ordered rings
@@ -28,13 +29,13 @@ instance Pi.instStarOrderedRing : StarOrderedRing (Π i, A i) where
       rw [← closure_pi fun _ => Set.mem_range.mpr ⟨0, by simp⟩]
       congr
       ext x
-      simp only [Set.mem_range, funext_iff, mul_apply, star_apply, Set.mem_pi,
+      simp only [Set.mem_range, funext_iff, Pi.mul_apply, star_apply, Set.mem_pi,
         Set.mem_univ, forall_const]
       exact ⟨fun ⟨y, hy⟩ i => ⟨y i, hy i⟩, fun h => ⟨fun i => h i |>.choose,
         fun i => h i |>.choose_spec⟩⟩
     simp only [this, Pi.le_def, StarOrderedRing.le_iff, mem_pi, Set.mem_univ, forall_const]
     refine ⟨fun h => ?_, ?_⟩
-    · simp only [funext_iff, add_apply]
+    · simp only [funext_iff, Pi.add_apply]
       exact ⟨fun i => h i |>.choose, fun i => h i |>.choose_spec.1, fun i => h i |>.choose_spec.2⟩
     · simp only [forall_exists_index, and_imp]
       intro x h rfl i

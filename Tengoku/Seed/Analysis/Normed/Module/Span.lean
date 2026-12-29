@@ -2,13 +2,13 @@
 Copyright (c) 2024 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Operator.LinearIsometry
-public import Tengoku.Seed.Analysis.Normed.Operator.ContinuousLinearMap
 public import Tengoku.Seed.Analysis.Normed.Module.Basic
+public import Tengoku.Seed.Analysis.Normed.Operator.ContinuousLinearMap
+public import Tengoku.Seed.Analysis.Normed.Operator.LinearIsometry
 
 /-!
 # The span of a single vector
@@ -22,7 +22,6 @@ isometry.
   `𝕜 • x` for `x ≠ 0`.
 * `LinearIsometryEquiv.toSpanUnitSingleton`: For `‖x‖ = 1` the continuous linear equivalence is a
   linear isometry equivalence.
-
 -/
 
 @[expose] public section

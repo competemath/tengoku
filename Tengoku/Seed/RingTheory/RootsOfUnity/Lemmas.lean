@@ -2,7 +2,7 @@
 Copyright (c) 2024 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,7 @@ public import Tengoku.Seed.FieldTheory.KummerExtension
 (We put these in a separate file because of the `KummerExtension` import.)
 
 Assume that `μ` is a primitive `n`th root of unity in an integral domain `R`. Then
-$$ \prod_{k=1}^{n-1} (1 - \mu^k) = n \,; $$
+$$`\prod_{k=1}^{n-1} (1 - \mu^k) = n \,;`
 see `IsPrimitiveRoot.prod_one_sub_pow_eq_order` and its variant
 `IsPrimitiveRoot.prod_pow_sub_one_eq_order` in terms of `∏ (μ^k - 1)`.
 

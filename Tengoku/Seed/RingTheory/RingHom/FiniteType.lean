@@ -2,17 +2,17 @@
 Copyright (c) 2021 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.FiniteStability
-public import Tengoku.Seed.RingTheory.Finiteness.FiniteTypeLocal
-public import Tengoku.Seed.RingTheory.Localization.InvSubmonoid
 public import Tengoku.Seed.RingTheory.LocalProperties.Basic
 
-/-!
+import Tengoku.Seed.RingTheory.FiniteStability
+import Tengoku.Seed.RingTheory.Finiteness.FiniteTypeLocal
+import Tengoku.Seed.RingTheory.Localization.InvSubmonoid
 
+/-!
 # The meta properties of finite-type ring homomorphisms.
 
 ## Main results
@@ -24,7 +24,6 @@ Let `R` be a commutative ring, `S` is an `R`-algebra, `M` be a submonoid of `R`.
 * `finiteType_ofLocalizationSpan` : `S` is a finite type `R`-algebra if there exists
   a set `{ r }` that spans `R` such that `Sᵣ` is a finite type `Rᵣ`-algebra.
 * `RingHom.finiteType_isLocal`: `RingHom.FiniteType` is a local property.
-
 -/
 
 public section
@@ -47,7 +46,7 @@ theorem finiteType_respectsIso : RingHom.RespectsIso @RingHom.FiniteType := by
   refine finiteType_stableUnderComposition.respectsIso (fun {R S} _ _ e ↦ ?_)
   algebraize [e.toRingHom]
   apply Algebra.FiniteType.equiv (inferInstanceAs <| Algebra.FiniteType R R) <|
-    .ofRingEquiv (congrFun rfl)
+    .ofCommutes (e := e) (congrFun rfl)
 
 theorem finiteType_isStableUnderBaseChange : IsStableUnderBaseChange @FiniteType := by
   apply IsStableUnderBaseChange.mk

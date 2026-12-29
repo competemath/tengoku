@@ -2,12 +2,13 @@
 Copyright (c) 2023 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.MeasureTheory.Function.AEEqFun
 public import Tengoku.Seed.MeasureTheory.Function.StronglyMeasurable.Lemmas
+
 /-!
 # Action of `DomMulAct` and `DomAddAct` on `α →ₘ[μ] β`
 
@@ -19,9 +20,6 @@ about it.
 
 In fact, it suffices to require that `(c • ·)` is only quasi-measure-preserving but we do not have a
 typeclass for quasi-measure-preserving actions yet.
-
-## Keywords
-
 -/
 
 public section

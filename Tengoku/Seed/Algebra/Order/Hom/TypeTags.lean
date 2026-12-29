@@ -2,7 +2,7 @@
 Copyright (c) 2024 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,15 +10,27 @@ public import Tengoku.Seed.Algebra.Group.Equiv.TypeTags
 public import Tengoku.Seed.Algebra.Order.Hom.Monoid
 public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.TypeTags
 
+import Tengoku.Seed.Order.Hom.Basic
+
 /-!
-
 # Order Monoid Isomorphisms on `Additive` and `Multiplicative`.
-
 -/
 
 @[expose] public section
 
 section TypeTags
+
+/-- `Multiplicative.ofAdd` as an order isomorphism. -/
+@[simps! toEquiv apply symm_apply]
+def Multiplicative.ofAddOrderIso (M : Type*) [LE M] : M ≃o Multiplicative M where
+  toEquiv := ofAdd
+  map_rel_iff' := .rfl
+
+/-- `Additive.ofMul` as an order isomorphism. -/
+@[simps! toEquiv apply symm_apply]
+def Additive.ofMulOrderIso (M : Type*) [LE M] : M ≃o Additive M where
+  toEquiv := ofMul
+  map_rel_iff' := .rfl
 
 /-- Reinterpret `G ≃*o H` as `Additive G ≃+o Additive H`. -/
 def OrderMonoidIso.toAdditive {G H : Type*}
@@ -85,9 +97,12 @@ instance Additive.instUniqueOrderAddMonoidIso {G H : Type*}
     Unique (Additive G ≃+o Additive H) :=
   OrderMonoidIso.toAdditive.symm.unique
 
-instance Multiplicative.instUniqueOrderdMonoidIso {G H : Type*}
-    [AddCommMonoid G] [PartialOrder G] [AddCommMonoid H] [PartialOrder H] [Unique (G ≃+o H)] :
-    Unique (Multiplicative G ≃*o Multiplicative H) :=
+instance {G H : Type*} [AddCommMonoid G] [PartialOrder G] [AddCommMonoid H] [PartialOrder H]
+    [Unique (G ≃+o H)] : Unique (Multiplicative G ≃*o Multiplicative H) :=
   OrderAddMonoidIso.toMultiplicative.symm.unique
+
+@[deprecated (since := "2026-09-17")]
+alias Multiplicative.instUniqueOrderdMonoidIso :=
+  instUniqueOrderMonoidIsoMultiplicativeOfOrderAddMonoidIso
 
 end TypeTags

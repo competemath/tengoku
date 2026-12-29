@@ -2,7 +2,7 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,11 +14,11 @@ public import Tengoku.Seed.CategoryTheory.Comma.Over.OverClass
 
 We define these as thin wrappers around `CategoryTheory/Comma/OverClass`.
 
-## Main definition
-- `AlgebraicGeometry.Scheme.Over`: `X.Over S` equips `X` with an `S`-scheme structure.
-  `X ↘ S : X ⟶ S` is the structure morphism.
-- `AlgebraicGeometry.Scheme.Hom.IsOver`: `f.IsOver S` asserts that `f` is an `S`-morphism.
+## Main definitions
 
+* `AlgebraicGeometry.Scheme.Over`: `X.Over S` equips `X` with an `S`-scheme structure.
+  `X ↘ S : X ⟶ S` is the structure morphism.
+* `AlgebraicGeometry.Scheme.Hom.IsOver`: `f.IsOver S` asserts that `f` is an `S`-morphism.
 -/
 
 public section
@@ -46,12 +46,9 @@ abbrev CanonicallyOver (X S : Scheme.{u}) := CanonicallyOverClass X S
 `f.IsOver S` is the typeclass asserting `f` commutes with the structure morphisms. -/
 abbrev Hom.IsOver (f : X.Hom Y) (S : Scheme.{u}) [X.Over S] [Y.Over S] := HomIsOver f S
 
-/--
-@isnad1 id=iff.0h4v.s6.b902ff20d47c from=seed src=0 shape=555caa2d vocab=2225fa0d
--/
 @[simp]
 lemma Hom.isOver_iff [X.Over S] [Y.Over S] {f : X ⟶ Y} : f.IsOver S ↔ f ≫ Y ↘ S = X ↘ S :=
-  ⟨fun H ↦ H.1, fun h ↦ ⟨h⟩⟩
+  ⟨fun H ↦ H.comp_over, fun h ↦ ⟨h⟩⟩
 
 /-! Also note the existence of `CategoryTheory.IsOverTower X Y S`. -/
 

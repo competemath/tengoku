@@ -2,7 +2,7 @@
 Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -24,23 +24,16 @@ open ContinuousLinearMap
 
 namespace Complex
 
-/-- The determinant of `conjLIE`, as a linear map.
-@isnad1 id=eq.0h0v.s10.bbb237f529f2 from=seed src=0 shape=f46a8b8c vocab=734f8afb
--/
+/-- The determinant of `conjLIE`, as a linear map. -/
 @[simp]
 theorem det_conjLIE : LinearMap.det (conjLIE.toLinearEquiv : ℂ →ₗ[ℝ] ℂ) = -1 :=
   det_conjAe
 
-/-- The determinant of `conjLIE`, as a linear equiv.
-@isnad1 id=eq.0h0v.s10.79dcb501daf1 from=seed src=0 shape=3163414c vocab=a5cabed6
--/
+/-- The determinant of `conjLIE`, as a linear equiv. -/
 @[simp]
 theorem linearEquiv_det_conjLIE : LinearEquiv.det conjLIE.toLinearEquiv = -1 :=
   linearEquiv_det_conjAe
 
-/--
-@isnad1 id=eq.0h0v.s7.f8815def2303 from=seed src=0 shape=1acad81b vocab=a5fadfde
--/
 @[simp]
 theorem reCLM_norm : ‖reCLM‖ = 1 :=
   le_antisymm (LinearMap.mkContinuous_norm_le _ zero_le_one _) <|
@@ -48,22 +41,17 @@ theorem reCLM_norm : ‖reCLM‖ = 1 :=
       1 = ‖reCLM 1‖ := by simp
       _ ≤ ‖reCLM‖ := unit_le_opNorm _ _ (by simp)
 
-/--
-@isnad1 id=eq.0h0v.s9.faa0df216459 from=seed src=0 shape=486bc665 vocab=abf49219
--/
 @[simp]
-theorem reCLM_enorm : ‖reCLM‖ₑ = 1 := by simp [← ofReal_norm]
+theorem reCLM_eNorm : ‖reCLM‖ₑ = 1 := by simp [← ofReal_norm]
 
-/--
-@isnad1 id=eq.0h0v.s8.d8a67451e52f from=seed src=0 shape=486bc665 vocab=7dd4d755
--/
+@[deprecated (since := "2026-11-06")] alias reCLM_enorm := reCLM_eNorm
+
 @[simp]
-theorem reCLM_nnnorm : ‖reCLM‖₊ = 1 :=
-  Subtype.ext reCLM_norm
+theorem reCLM_nnNorm : ‖reCLM‖₊ = 1 :=
+  Nonneg.ext reCLM_norm
 
-/--
-@isnad1 id=eq.0h0v.s7.4aed8719e165 from=seed src=0 shape=1acad81b vocab=1d43a097
--/
+@[deprecated (since := "2026-10-31")] alias reCLM_nnnorm := reCLM_nnNorm
+
 @[simp]
 theorem imCLM_norm : ‖imCLM‖ = 1 :=
   le_antisymm (LinearMap.mkContinuous_norm_le _ zero_le_one _) <|
@@ -71,57 +59,47 @@ theorem imCLM_norm : ‖imCLM‖ = 1 :=
       1 = ‖imCLM I‖ := by simp
       _ ≤ ‖imCLM‖ := unit_le_opNorm _ _ (by simp)
 
-/--
-@isnad1 id=eq.0h0v.s9.9ced0d4fc806 from=seed src=0 shape=486bc665 vocab=627ae9bd
--/
 @[simp]
-theorem imCLM_enorm : ‖imCLM‖ₑ = 1 := by simp [← ofReal_norm]
+theorem imCLM_eNorm : ‖imCLM‖ₑ = 1 := by simp [← ofReal_norm]
 
-/--
-@isnad1 id=eq.0h0v.s8.901acb35dae2 from=seed src=0 shape=486bc665 vocab=840aa672
--/
+@[deprecated (since := "2026-11-06")] alias imCLM_enorm := imCLM_eNorm
+
 @[simp]
-theorem imCLM_nnnorm : ‖imCLM‖₊ = 1 :=
-  Subtype.ext imCLM_norm
+theorem imCLM_nnNorm : ‖imCLM‖₊ = 1 :=
+  Nonneg.ext imCLM_norm
 
-/--
-@isnad1 id=eq.0h0v.s8.951e64e54859 from=seed src=0 shape=4b040ba8 vocab=444b085f
--/
+@[deprecated (since := "2026-10-31")] alias imCLM_nnnorm := imCLM_nnNorm
+
 @[simp]
 theorem conjCLE_norm : ‖(conjCLE : ℂ →L[ℝ] ℂ)‖ = 1 :=
   conjLIE.toLinearIsometry.norm_toContinuousLinearMap
 
-/--
-@isnad1 id=eq.0h0v.s10.227fd6a2b9bc from=seed src=0 shape=45f84a29 vocab=1d0e5cba
--/
 @[simp]
-theorem conjCLE_enorm : ‖(conjCLE : ℂ →L[ℝ] ℂ)‖ₑ = 1 := by simp [← ofReal_norm]
+theorem conjCLE_eNorm : ‖(conjCLE : ℂ →L[ℝ] ℂ)‖ₑ = 1 := by simp [← ofReal_norm]
 
-/--
-@isnad1 id=eq.0h0v.s8.49cc3d4e6f92 from=seed src=0 shape=45f84a29 vocab=cefb55b5
--/
+@[deprecated (since := "2026-11-06")] alias conjCLE_enorm := conjCLE_eNorm
+
 @[simp]
-theorem conjCLE_nnorm : ‖(conjCLE : ℂ →L[ℝ] ℂ)‖₊ = 1 :=
-  Subtype.ext conjCLE_norm
+theorem conjCLE_nnNorm : ‖(conjCLE : ℂ →L[ℝ] ℂ)‖₊ = 1 :=
+  Nonneg.ext conjCLE_norm
 
-/--
-@isnad1 id=eq.0h0v.s7.9c06f1beeaf5 from=seed src=0 shape=ed3d5df8 vocab=652b34fc
--/
+@[deprecated (since := "2026-10-31")] alias conjCLE_nnnorm := conjCLE_nnNorm
+
+@[deprecated (since := "2026-09-28")] alias conjCLE_nnorm := conjCLE_nnNorm
+
 @[simp]
 theorem ofRealCLM_norm : ‖ofRealCLM‖ = 1 :=
   ofRealLI.norm_toContinuousLinearMap
 
-/--
-@isnad1 id=eq.0h0v.s9.c99301c3af12 from=seed src=0 shape=144a2c8e vocab=e3f0cb65
--/
 @[simp]
-theorem ofRealCLM_enorm : ‖ofRealCLM‖ₑ = 1 := by simp [← ofReal_norm]
+theorem ofRealCLM_eNorm : ‖ofRealCLM‖ₑ = 1 := by simp [← ofReal_norm]
 
-/--
-@isnad1 id=eq.0h0v.s8.cc711396854d from=seed src=0 shape=144a2c8e vocab=b9ccd0e5
--/
+@[deprecated (since := "2026-11-06")] alias ofRealCLM_enorm := ofRealCLM_eNorm
+
 @[simp]
-theorem ofRealCLM_nnnorm : ‖ofRealCLM‖₊ = 1 :=
-  Subtype.ext <| ofRealCLM_norm
+theorem ofRealCLM_nnNorm : ‖ofRealCLM‖₊ = 1 :=
+  Nonneg.ext ofRealCLM_norm
+
+@[deprecated (since := "2026-10-31")] alias ofRealCLM_nnnorm := ofRealCLM_nnNorm
 
 end Complex

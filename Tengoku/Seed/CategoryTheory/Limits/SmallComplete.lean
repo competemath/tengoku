@@ -2,12 +2,13 @@
 Copyright (c) 2020 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
-public import Tengoku.Seed.SetTheory.Cardinal.Basic
+
+import Tengoku.Seed.SetTheory.Cardinal.Basic
 
 /-!
 # Any small complete category is a preorder
@@ -20,7 +21,7 @@ we instead show that the homsets are subsingleton.
 
 ## References
 
-* https://ncatlab.org/nlab/show/complete+small+category#in_classical_logic
+* {url}`https://ncatlab.org/nlab/show/complete+small+category#in_classical_logic`
 
 ## Tags
 
@@ -28,7 +29,6 @@ small complete, preorder, Freyd
 -/
 
 public section
-
 
 namespace CategoryTheory
 
@@ -40,7 +40,8 @@ universe u
 
 variable {C : Type u} [SmallCategory C] [HasProducts.{u} C]
 
-/-- A small category with products is a thin category.
+/--
+A small category with products is a thin category.
 
 in Lean, a preorder category is one where the morphisms are in Prop, which is weaker than the usual
 notion of a preorder/thin category which says that each homset is subsingleton; we show the latter

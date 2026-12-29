@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,6 +14,7 @@ public import Tengoku.Seed.Tactic.Linarith
 # Behaviour of the total complex with respect to shifts
 
 There are two ways to shift objects in `HomologicalComplex₂ C (up ℤ) (up ℤ)`:
+
 * by shifting the first indices (and changing signs of horizontal differentials),
   which corresponds to the shift by `ℤ` on `CochainComplex (CochainComplex C ℤ) ℤ`.
 * by shifting the second indices (and changing signs of vertical differentials).
@@ -34,7 +35,6 @@ Depending on the order of the "composition" of the two isomorphisms
 two ways to identify `((shiftFunctor₁ C x).obj ((shiftFunctor₂ C y).obj K)).total (up ℤ)`
 and `(K.total (up ℤ))⟦x + y⟧`. The lemma `totalShift₁Iso_trans_totalShift₂Iso` shows that
 these two compositions of isomorphisms differ by the sign `(x * y).negOnePow`.
-
 -/
 
 @[expose] public section
@@ -70,16 +70,10 @@ def shiftFunctor₁XXIso (a x a' : ℤ) (h : a' = a + x) (b : ℤ) :
 def shiftFunctor₂XXIso (a b y b' : ℤ) (h : b' = b + y) :
     (((shiftFunctor₂ C y).obj K).X a).X b ≅ (K.X a).X b' := eqToIso (by subst h; rfl)
 
-/--
-@isnad1 id=eq.0h5v.s9.383bf1c54903 from=seed src=0 shape=f8c741e4 vocab=8b1a7636
--/
 @[simp]
 lemma shiftFunctor₁XXIso_refl (a b x : ℤ) :
     K.shiftFunctor₁XXIso a x (a + x) rfl b = Iso.refl _ := rfl
 
-/--
-@isnad1 id=eq.0h5v.s9.04255e614b89 from=seed src=0 shape=f64cc124 vocab=fa2ce39e
--/
 @[simp]
 lemma shiftFunctor₂XXIso_refl (a b y : ℤ) :
     K.shiftFunctor₂XXIso a b y (b + y) rfl = Iso.refl _ := rfl
@@ -120,17 +114,14 @@ instance : ((shiftFunctor₂ C y).obj K).HasTotal (up ℤ) := fun n =>
       right_inv _ := by simp }
     (fun _ => Iso.refl _)
 
-set_option backward.defeqAttrib.useBackward true in
 instance : ((shiftFunctor₂ C y ⋙ shiftFunctor₁ C x).obj K).HasTotal (up ℤ) := by
   dsimp
   infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 instance : ((shiftFunctor₁ C x ⋙ shiftFunctor₂ C y).obj K).HasTotal (up ℤ) := by
   dsimp
   infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Auxiliary definition for `totalShift₁Iso`. -/
 noncomputable def totalShift₁XIso (n n' : ℤ) (h : n + x = n') :
     (((shiftFunctor₁ C x).obj K).total (up ℤ)).X n ≅ (K.total (up ℤ)).X n' where
@@ -149,11 +140,6 @@ noncomputable def totalShift₁XIso (n n' : ℤ) (h : n + x = n') :
     dsimp
     simp only [ι_totalDesc_assoc, Category.assoc, ι_totalDesc, XXIsoOfEq_inv_ιTotal, comp_id]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.2h7v.s12.85ba0f0c8137 from=seed src=0 shape=7df4362f vocab=3a528bba
--/
 @[reassoc]
 lemma D₁_totalShift₁XIso_hom (n₀ n₁ n₀' n₁' : ℤ) (h₀ : n₀ + x = n₀') (h₁ : n₁ + x = n₁') :
     ((shiftFunctor₁ C x).obj K).D₁ (up ℤ) n₀ n₁ ≫ (K.totalShift₁XIso x n₁ n₁' h₁).hom =
@@ -171,11 +157,6 @@ lemma D₁_totalShift₁XIso_hom (n₀ n₁ n₀' n₁' : ℤ) (h₀ : n₀ + x 
   · rw [D₁_shape _ _ _ _ h, zero_comp, D₁_shape, comp_zero, smul_zero]
     grind [up_Rel]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.2h7v.s12.7e91b2d24619 from=seed src=0 shape=7df4362f vocab=83f12d09
--/
 @[reassoc]
 lemma D₂_totalShift₁XIso_hom (n₀ n₁ n₀' n₁' : ℤ) (h₀ : n₀ + x = n₀') (h₁ : n₁ + x = n₁') :
     ((shiftFunctor₁ C x).obj K).D₂ (up ℤ) n₀ n₁ ≫ (K.totalShift₁XIso x n₁ n₁' h₁).hom =
@@ -207,11 +188,6 @@ noncomputable def totalShift₁Iso :
         Linear.comp_units_smul, K.D₁_totalShift₁XIso_hom x n n' _ _ rfl rfl,
         K.D₂_totalShift₁XIso_hom x n n' _ _ rfl rfl])
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.3h8v.s12.44467e48298e from=seed src=0 shape=9244bb0f vocab=9bc12af4
--/
 @[reassoc]
 lemma ι_totalShift₁Iso_hom_f (a b n : ℤ) (h : a + b = n) (a' : ℤ) (ha' : a' = a + x)
     (n' : ℤ) (hn' : n' = n + x) :
@@ -219,14 +195,8 @@ lemma ι_totalShift₁Iso_hom_f (a b n : ℤ) (h : a + b = n) (a' : ℤ) (ha' : 
       (K.shiftFunctor₁XXIso a x a' ha' b).hom ≫ K.ιTotal (up ℤ) a' b n' (by dsimp; lia) ≫
         (CochainComplex.shiftFunctorObjXIso (K.total (up ℤ)) x n n' hn').inv := by
   subst ha' hn'
-  dsimp [totalShift₁Iso, totalShift₁XIso]
-  simp only [ι_totalDesc, comp_id, id_comp]
+  simp [totalShift₁Iso, totalShift₁XIso]
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.3h8v.s12.8f2046c62b4b from=seed src=0 shape=b6cb52e7 vocab=59577283
--/
 @[reassoc]
 lemma ι_totalShift₁Iso_inv_f (a b n : ℤ) (h : a + b = n) (a' n' : ℤ)
     (ha' : a' + b = n') (hn' : n' = n + x) :
@@ -237,15 +207,9 @@ lemma ι_totalShift₁Iso_inv_f (a b n : ℤ) (h : a + b = n) (a' n' : ℤ)
         ((shiftFunctor₁ C x).obj K).ιTotal (up ℤ) a b n h := by
   subst hn'
   obtain rfl : a = a' - x := by lia
-  dsimp [totalShift₁Iso, totalShift₁XIso, shiftFunctor₁XXIso, XXIsoOfEq]
-  simp only [id_comp, ι_totalDesc]
+  simp [totalShift₁Iso, totalShift₁XIso, shiftFunctor₁XXIso, XXIsoOfEq]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 variable {K L} in
-/--
-@isnad1 id=eq.0h5v.s12.cb482673fc6d from=seed src=0 shape=88fb2677 vocab=c0ba7277
--/
 @[reassoc]
 lemma totalShift₁Iso_hom_naturality [L.HasTotal (up ℤ)] :
     total.map ((shiftFunctor₁ C x).map f) (up ℤ) ≫ (L.totalShift₁Iso x).hom =
@@ -257,7 +221,6 @@ lemma totalShift₁Iso_hom_naturality [L.HasTotal (up ℤ)] :
   dsimp
   rw [id_comp, id_comp, id_comp, comp_id, ιTotal_map]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Auxiliary definition for `totalShift₂Iso`. -/
 noncomputable def totalShift₂XIso (n n' : ℤ) (h : n + y = n') :
     (((shiftFunctor₂ C y).obj K).total (up ℤ)).X n ≅ (K.total (up ℤ)).X n' where
@@ -279,11 +242,6 @@ noncomputable def totalShift₂XIso (n n' : ℤ) (h : n + y = n') :
       Linear.comp_units_smul, XXIsoOfEq_inv_ιTotal, smul_smul, Int.units_mul_self, one_smul,
       comp_id]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.2h7v.s12.c83f1709d6fa from=seed src=0 shape=7df4362f vocab=47a57aea
--/
 @[reassoc]
 lemma D₁_totalShift₂XIso_hom (n₀ n₁ n₀' n₁' : ℤ) (h₀ : n₀ + y = n₀') (h₁ : n₁ + y = n₁') :
     ((shiftFunctor₂ C y).obj K).D₁ (up ℤ) n₀ n₁ ≫ (K.totalShift₂XIso y n₁ n₁' h₁).hom =
@@ -304,11 +262,6 @@ lemma D₁_totalShift₂XIso_hom (n₀ n₁ n₀' n₁' : ℤ) (h₀ : n₀ + y 
   · rw [D₁_shape _ _ _ _ h, zero_comp, D₁_shape, comp_zero, smul_zero]
     grind [up_Rel]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.2h7v.s12.20ab9a2891ea from=seed src=0 shape=7df4362f vocab=381d8be0
--/
 @[reassoc]
 lemma D₂_totalShift₂XIso_hom (n₀ n₁ n₀' n₁' : ℤ) (h₀ : n₀ + y = n₀') (h₁ : n₁ + y = n₁') :
     ((shiftFunctor₂ C y).obj K).D₂ (up ℤ) n₀ n₁ ≫ (K.totalShift₂XIso y n₁ n₁' h₁).hom =
@@ -345,11 +298,6 @@ noncomputable def totalShift₂Iso :
         Linear.comp_units_smul, K.D₁_totalShift₂XIso_hom y n n' _ _ rfl rfl,
         K.D₂_totalShift₂XIso_hom y n n' _ _ rfl rfl])
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.3h8v.s13.5b7bcb535fd8 from=seed src=0 shape=161b699b vocab=24c585a2
--/
 @[reassoc]
 lemma ι_totalShift₂Iso_hom_f (a b n : ℤ) (h : a + b = n) (b' : ℤ) (hb' : b' = b + y)
     (n' : ℤ) (hn' : n' = n + y) :
@@ -358,14 +306,8 @@ lemma ι_totalShift₂Iso_hom_f (a b n : ℤ) (h : a + b = n) (b' : ℤ) (hb' : 
         K.ιTotal (up ℤ) a b' n' (by dsimp; lia) ≫
           (CochainComplex.shiftFunctorObjXIso (K.total (up ℤ)) y n n' hn').inv := by
   subst hb' hn'
-  dsimp [totalShift₂Iso, totalShift₂XIso]
-  simp only [ι_totalDesc, comp_id, id_comp]
+  simp [totalShift₂Iso, totalShift₂XIso]
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.3h8v.s12.930ff8af71d6 from=seed src=0 shape=9c1291b1 vocab=4c139b87
--/
 @[reassoc]
 lemma ι_totalShift₂Iso_inv_f (a b n : ℤ) (h : a + b = n) (b' n' : ℤ)
     (hb' : a + b' = n') (hn' : n' = n + y) :
@@ -376,15 +318,9 @@ lemma ι_totalShift₂Iso_inv_f (a b n : ℤ) (h : a + b = n) (b' n' : ℤ)
         ((shiftFunctor₂ C y).obj K).ιTotal (up ℤ) a b n h := by
   subst hn'
   obtain rfl : b = b' - y := by lia
-  dsimp [totalShift₂Iso, totalShift₂XIso, shiftFunctor₂XXIso, XXIsoOfEq]
-  simp only [id_comp, ι_totalDesc]
+  simp [totalShift₂Iso, totalShift₂XIso, shiftFunctor₂XXIso, XXIsoOfEq]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 variable {K L} in
-/--
-@isnad1 id=eq.0h5v.s12.8160a1a9cb7e from=seed src=0 shape=88fb2677 vocab=fd1ec3ba
--/
 @[reassoc]
 lemma totalShift₂Iso_hom_naturality [L.HasTotal (up ℤ)] :
     total.map ((shiftFunctor₂ C y).map f) (up ℤ) ≫ (L.totalShift₂Iso y).hom =
@@ -404,12 +340,8 @@ def shiftFunctor₁₂CommIso (x y : ℤ) :
     shiftFunctor₂ C y ⋙ shiftFunctor₁ C x ≅ shiftFunctor₁ C x ⋙ shiftFunctor₂ C y :=
   Iso.refl _
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The compatibility isomorphisms of the total complex with the shifts
-in both variables "commute" only up to a sign `(x * y).negOnePow`.
-@isnad1 id=eq.0h4v.s13.38c05ee05e97 from=seed src=0 shape=6c45cbb0 vocab=795b6776
--/
+in both variables "commute" only up to a sign `(x * y).negOnePow`. -/
 lemma totalShift₁Iso_trans_totalShift₂Iso :
     ((shiftFunctor₂ C y).obj K).totalShift₁Iso x ≪≫
       (shiftFunctor (CochainComplex C ℤ) x).mapIso (K.totalShift₂Iso y) =
@@ -419,8 +351,9 @@ lemma totalShift₁Iso_trans_totalShift₂Iso :
       (shiftFunctorComm (CochainComplex C ℤ) x y).app _ := by
   ext n n₁ n₂ h
   dsimp at h ⊢
-  rw [Linear.comp_units_smul, ι_totalShift₁Iso_hom_f_assoc _ x n₁ n₂ n h _ rfl _ rfl,
-    ιTotal_map_assoc, ι_totalShift₂Iso_hom_f_assoc _ y n₁ n₂ n h _ rfl _ rfl,
+  rw [total.mapIso_hom, Iso.app_hom, Linear.comp_units_smul,
+    ι_totalShift₁Iso_hom_f_assoc _ x n₁ n₂ n h _ rfl _ rfl, ιTotal_map_assoc,
+    ι_totalShift₂Iso_hom_f_assoc _ y n₁ n₂ n h _ rfl _ rfl,
     Linear.units_smul_comp, Linear.comp_units_smul]
   dsimp [shiftFunctor₁₂CommIso]
   rw [id_comp, id_comp, id_comp, id_comp, comp_id,
@@ -434,9 +367,7 @@ lemma totalShift₁Iso_trans_totalShift₂Iso :
   rw [Iso.inv_hom_id, comp_id, id_comp]
 
 /-- The compatibility isomorphisms of the total complex with the shifts
-in both variables "commute" only up to a sign `(x * y).negOnePow`.
-@isnad1 id=eq.0h4v.s14.63625486d5b7 from=seed src=0 shape=f22956c4 vocab=d5be0553
--/
+in both variables "commute" only up to a sign `(x * y).negOnePow`. -/
 @[reassoc]
 lemma totalShift₁Iso_hom_totalShift₂Iso_hom :
     (((shiftFunctor₂ C y).obj K).totalShift₁Iso x).hom ≫ (K.totalShift₂Iso y).hom⟦x⟧' =
@@ -444,6 +375,6 @@ lemma totalShift₁Iso_hom_totalShift₂Iso_hom :
           (((shiftFunctor₁ C x).obj K).totalShift₂Iso y).hom ≫
           (K.totalShift₁Iso x).hom⟦y⟧' ≫
           (shiftFunctorComm (CochainComplex C ℤ) x y).hom.app _) :=
-  congr_arg Iso.hom (totalShift₁Iso_trans_totalShift₂Iso K x y)
+  congr($(totalShift₁Iso_trans_totalShift₂Iso K x y).hom)
 
 end HomologicalComplex₂

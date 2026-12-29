@@ -2,7 +2,7 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ public import Tengoku.Seed.RingTheory.Ideal.Operations
 * `exists_sub_one_mem_and_smul_eq_zero_of_fg_of_le_smul` is Nakayama's lemma, in the following form:
   if N is a finitely generated submodule of an ambient R-module M and I is an ideal of R
   such that N ⊆ IN, then there exists r ∈ 1 + I such that rN = 0.
-
 -/
 
 public section

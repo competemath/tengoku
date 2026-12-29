@@ -2,19 +2,19 @@
 Copyright (c) 2024 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang, Nailin Guan, Yuyang Zhao
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finite.Defs
 public import Tengoku.Seed.Algebra.Category.Grp.Basic
+public import Tengoku.Seed.Basic.Finite.Defs
 
 /-!
+# The category of finite groups
 
 ## Main definitions and results
 
 * `FiniteGrp` is the category of finite groups.
-
 -/
 
 @[expose] public section
@@ -63,7 +63,7 @@ instance (G : FiniteGrp) : Finite G := G.isFinite
 @[to_additive /-- Construct a term of `FiniteAddGrp` from a type endowed with the structure of a
 finite additive group. -/]
 def of (G : Type u) [Group G] [Finite G] : FiniteGrp where
-  toGrp := GrpCat.of G
+  toGrp := ↧G
   isFinite := ‹_›
 
 /-- The morphism in `FiniteGrp`, induced from a morphism of the category `GrpCat`. -/
@@ -78,3 +78,17 @@ lemma ofHom_apply {X Y : Type u} [Group X] [Finite X] [Group Y] [Finite Y] (f : 
   rfl
 
 end FiniteGrp
+
+section Notation
+
+open Lean.PrettyPrinter.Delaborator
+
+/-- This prints `FiniteAddGrp.of X` as `↧X`. -/
+@[app_delab FiniteAddGrp.of]
+meta def FiniteAddGrp.delabOf : Delab := CategoryTheory.delabOf
+
+/-- This prints `FiniteGrp.of X` as `↧X`. -/
+@[app_delab FiniteGrp.of]
+meta def FiniteGrp.delabOf : Delab := CategoryTheory.delabOf
+
+end Notation

@@ -2,13 +2,13 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Hypercover.Homotopy
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Diagonal
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Multiequalizer
+public import Tengoku.Seed.CategoryTheory.Sites.Hypercover.Homotopy
 
 /-!
 # Saturation of a `0`-hypercover
@@ -65,7 +65,7 @@ def sectionsSaturateEquiv {S : C} (E : PreZeroHypercover S) (F : Cᵒᵖ ⥤ Typ
 
 lemma isLimit_saturate_type_iff {S : C} (E : PreZeroHypercover S) (F : Cᵒᵖ ⥤ Type*) :
     Nonempty (IsLimit <| E.saturate.multifork F) ↔ E.presieve₀.IsSheafFor F := by
-  rw [Multifork.isLimit_types_iff, Presieve.isSheafFor_ofArrows_iff_bijective_toCompabible,
+  rw [Multifork.isLimit_types_iff, Presieve.isSheafFor_ofArrows_iff_bijective_toCompatible,
     ← Function.Bijective.of_comp_iff' (E.sectionsSaturateEquiv F).symm.bijective]
   rfl
 

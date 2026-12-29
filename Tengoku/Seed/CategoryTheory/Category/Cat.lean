@@ -2,12 +2,13 @@
 Copyright (c) 2019 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Bicategory.Strict.Basic
 public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Bundled
+public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Notation
 public import Tengoku.Seed.CategoryTheory.Types.Basic
 
 /-!
@@ -38,6 +39,8 @@ set_option linter.checkUnivs false in
 def Cat :=
   Bundled Category.{v, u}
 
+attribute [to_dual_dont_translate] Bundled.α
+
 namespace Cat
 
 instance : Inhabited Cat :=
@@ -54,6 +57,11 @@ instance str (C : Cat.{v, u}) : Category.{v, u} C :=
 @[implicit_reducible]
 def of (C : Type u) [Category.{v} C] : Cat.{v, u} :=
   Bundled.of C
+
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `CategoryTheory.Cat.of X` as `↧X`. -/
+@[app_delab CategoryTheory.Cat.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
 
 section
 
@@ -238,11 +246,9 @@ instance category : LargeCategory.{max v u} Cat.{v, u} :=
 @[simp, push_cast]
 lemma Hom.id_toFunctor {C : Cat.{v, u}} : (𝟙 C : C ⟶ C).toFunctor = 𝟭 C := rfl
 
-@[simp]
 theorem Hom.id_obj {C : Cat.{v, u}} (X : C) : (𝟙 C : C ⟶ C).toFunctor.obj X = X := by
   simp
 
-@[simp]
 theorem Hom.id_map {C : Cat.{v, u}} {X Y : C} (f : X ⟶ Y) : (𝟙 C : C ⟶ C).toFunctor.map f = f := by
   simp
 
@@ -254,17 +260,15 @@ theorem Hom.comp_obj {C D E : Cat.{v, u}} (F : C ⟶ D) (G : D ⟶ E) (X : C) :
     (F ≫ G).toFunctor.obj X = G.toFunctor.obj (F.toFunctor.obj X) := by
   simp
 
-@[simp]
 theorem Hom.comp_map {C D E : Cat.{v, u}} (F : C ⟶ D) (G : D ⟶ E) {X Y : C} (f : X ⟶ Y) :
     (F ≫ G).toFunctor.map f = G.toFunctor.map (F.toFunctor.map f) := by
   simp
 
-@[simp]
 theorem Hom₂.id_app {C D : Cat.{v, u}} (F : C ⟶ D) (X : C) :
     (𝟙 F : F ⟶ F).toNatTrans.app X = 𝟙 (F.toFunctor.obj X) := by
   simp
 
-@[simp, reassoc]
+@[reassoc]
 theorem Hom₂.comp_app {C D : Cat.{v, u}} {F G H : C ⟶ D} (α : F ⟶ G) (β : G ⟶ H) (X : C) :
     (α ≫ β).toNatTrans.app X = α.toNatTrans.app X ≫ β.toNatTrans.app X := rfl
 
@@ -353,7 +357,7 @@ theorem comp_eq_comp {X Y Z : Cat} (F : X ⟶ Y) (G : Y ⟶ Z) :
 
 @[simp] theorem of_α (C) [Category* C] : (of C).α = C := rfl
 
-@[simp] theorem coe_of (C : Cat.{v, u}) : Cat.of C = C := rfl
+@[simp] theorem coe_of (C : Cat.{v, u}) : ↧C = C := rfl
 
 /-- Functor that gets the set of objects of a category. It is not
 called `forget`, because it is not a faithful functor. -/
@@ -372,7 +376,7 @@ attribute [local simp] eqToHom_map
 def equivOfIso {C D : Cat} (γ : C ≅ D) : C ≌ D where
   functor := γ.hom.toFunctor
   inverse := γ.inv.toFunctor
-  unitIso := eqToIso <| congr($(γ.hom_inv_id).toFunctor).symm
+  unitIso := eqToIso congr($(γ.hom_inv_id).toFunctor).symm
   counitIso := eqToIso <| congr($(γ.inv_hom_id).toFunctor)
 
 /-- Under certain hypotheses, an equivalence of categories actually
@@ -400,7 +404,7 @@ This ought to be modelled as a 2-functor!
 -/
 @[simps]
 def typeToCat : Type u ⥤ Cat where
-  obj X := Cat.of (Discrete X)
+  obj X := ↧(Discrete X)
   map f := (Discrete.functor (Discrete.mk ∘ f)).toCatHom
   map_id X := by
     ext

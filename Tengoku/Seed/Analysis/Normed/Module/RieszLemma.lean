@@ -2,14 +2,11 @@
 Copyright (c) 2019 Jean Lo. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jean Lo, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Module.RCLike.Real
 public import Tengoku.Seed.Analysis.Normed.Module.RCLike.Basic
-public import Tengoku.Seed.Analysis.Normed.Module.Seminorm.Basic
-public import Tengoku.Seed.Topology.MetricSpace.HausdorffDistance
 
 /-!
 # Applications of the Hausdorff distance in normed spaces
@@ -24,12 +21,11 @@ guarantee `‖x‖ ≤ R` and `‖x - y‖ ≥ 1` for any `y` in `F`. This is `r
 For a normed space over an `RCLike` field, one can find an element of norm exactly `1` with the same
 property. This is `riesz_lemma_one`.
 
-A further lemma, `Metric.closedBall_infDist_compl_subset_closure`, finds a *closed* ball within
+A further lemma, `Metric.closedBall_infDist_compl_subset_closure`, finds a _closed_ ball within
 the closure of a set `s` of optimal distance from a point in `x` to the frontier of `s`.
 -/
 
 public section
-
 
 open Set Metric
 

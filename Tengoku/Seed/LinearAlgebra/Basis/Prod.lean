@@ -2,14 +2,13 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Alexander Bentkamp
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Prod
-public import Tengoku.Seed.LinearAlgebra.Basis.Defs
 public import Tengoku.Seed.LinearAlgebra.Finsupp.SumProd
 public import Tengoku.Seed.LinearAlgebra.FreeModule.Basic
+public import Tengoku.Seed.LinearAlgebra.Prod
 
 /-!
 # Bases for the product of modules
@@ -61,20 +60,12 @@ theorem prod_apply_inl_fst (i) : (b.prod b' (Sum.inl i)).1 = b i :=
 theorem prod_apply_inr_fst (i) : (b.prod b' (Sum.inr i)).1 = 0 :=
   b.repr.injective <| by
     ext i
-    simp only [Basis.prod, Basis.coe_ofRepr, LinearEquiv.symm_trans_apply,
-      LinearEquiv.prodCongr_symm, LinearEquiv.prodCongr_apply, b.repr.apply_symm_apply,
-      LinearEquiv.symm_symm, Finsupp.fst_sumFinsuppLEquivProdFinsupp,
-      map_zero, Finsupp.zero_apply]
-    apply Finsupp.single_eq_of_ne Sum.inl_ne_inr
+    simp [Basis.prod]
 
 theorem prod_apply_inl_snd (i) : (b.prod b' (Sum.inl i)).2 = 0 :=
   b'.repr.injective <| by
     ext j
-    simp only [Basis.prod, Basis.coe_ofRepr, LinearEquiv.symm_trans_apply,
-      LinearEquiv.prodCongr_symm, LinearEquiv.prodCongr_apply, b'.repr.apply_symm_apply,
-      LinearEquiv.symm_symm, Finsupp.snd_sumFinsuppLEquivProdFinsupp,
-      map_zero, Finsupp.zero_apply]
-    apply Finsupp.single_eq_of_ne Sum.inr_ne_inl
+    simp [Basis.prod]
 
 theorem prod_apply_inr_snd (i) : (b.prod b' (Sum.inr i)).2 = b' i :=
   b'.repr.injective <| by

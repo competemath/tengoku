@@ -2,23 +2,22 @@
 Copyright (c) 2019 Jan-David Salchow. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jan-David Salchow, Sébastien Gouëzel, Jean Lo
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Analysis.Asymptotics.Basic
 public import Tengoku.Seed.Analysis.Normed.Operator.Basic
-public import Tengoku.Seed.Analysis.Asymptotics.Defs
+
 /-!
 # Asymptotic statements about the operator norm
 
 This file contains lemmas about how operator norm on continuous linear maps interacts with `IsBigO`.
-
 -/
 
 public section
 
 open Asymptotics
-
 
 variable {𝕜 𝕜₂ 𝕜₃ E F G : Type*}
 variable [SeminormedAddCommGroup E] [SeminormedAddCommGroup F] [SeminormedAddCommGroup G]

@@ -2,12 +2,11 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Floor.Div
-public import Tengoku.Seed.Algebra.Order.Ring.Nat
 public import Tengoku.Seed.Data.Nat.Factorization.Defs
 
 /-!
@@ -39,7 +38,8 @@ open Finsupp
 namespace Nat
 variable {a b n : ℕ}
 
-/-- Flooring root of a natural number. This divides the valuation of every prime number rounding
+/--
+Flooring root of a natural number. This divides the valuation of every prime number rounding
 down.
 
 Eg if `n = 2`, `a = 2^3 * 3^2 * 5`, then `floorRoot n a = 2 * 3`.
@@ -49,6 +49,7 @@ is ordered by divisibility.
 
 To ensure that the adjunction (`Nat.pow_dvd_iff_dvd_floorRoot`) holds in as many cases as possible,
 we special-case the following values:
+
 * `floorRoot 0 a = 0`
 * `floorRoot n 0 = 0`
 -/
@@ -99,7 +100,8 @@ lemma pow_dvd_iff_dvd_floorRoot : a ^ n ∣ b ↔ a ∣ floorRoot n b := by
 
 lemma floorRoot_pow_dvd : floorRoot n a ^ n ∣ a := pow_dvd_iff_dvd_floorRoot.2 dvd_rfl
 
-/-- Ceiling root of a natural number. This divides the valuation of every prime number rounding up.
+/--
+Ceiling root of a natural number. This divides the valuation of every prime number rounding up.
 
 Eg if `n = 3`, `a = 2^4 * 3^2 * 5`, then `ceilRoot n a = 2^2 * 3 * 5`.
 
@@ -108,6 +110,7 @@ is ordered by divisibility.
 
 To ensure that the adjunction (`Nat.dvd_pow_iff_ceilRoot_dvd`) holds in as many cases as possible,
 we special-case the following values:
+
 * `ceilRoot 0 a = 0` (this one is not strictly necessary)
 * `ceilRoot n 0 = 0`
 -/
@@ -142,16 +145,18 @@ lemma ceilRoot_ne_zero : ceilRoot n a ≠ 0 ↔ n ≠ 0 ∧ a ≠ 0 := by
   rw [ceilRoot_def]
   split_ifs with h
   · obtain rfl | rfl := h <;> simp
-  refine prod_pow_factorization_eq_self fun p hp ↦ ?_
+  refine factorization_prod_pow_eq_self fun p hp ↦ ?_
   have : p.Prime ∧ p ∣ a ∧ ¬a = 0 := by simpa using support_ceilDiv_subset hp
   exact this.1
 
-/-- Galois connection between `ceilRoot n : ℕ → ℕ` and `a ↦ a ^ n : ℕ → ℕ` where `ℕ` is ordered
+/--
+Galois connection between `ceilRoot n : ℕ → ℕ` and `a ↦ a ^ n : ℕ → ℕ` where `ℕ` is ordered
 by divisibility.
 
 Note that this cannot possibly hold for `n = 0`, regardless of the value of `ceilRoot 0 a`, because
 the statement reduces to `a = 1 ↔ ceilRoot 0 a ∣ b`, which is false for e.g. `a = 0`,
-`b = ceilRoot 0 a`. -/
+`b = ceilRoot 0 a`.
+-/
 lemma dvd_pow_iff_ceilRoot_dvd (hn : n ≠ 0) : a ∣ b ^ n ↔ ceilRoot n a ∣ b := by
   obtain rfl | ha := eq_or_ne a 0
   · aesop

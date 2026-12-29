@@ -2,13 +2,14 @@
 Copyright (c) 2022 Yaël Dillies, Sara Rousta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Sara Rousta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Order.Interval.Set.OrdConnected
-public import Tengoku.Seed.Order.Minimal
 public import Tengoku.Seed.Order.UpperLower.Principal
+
+import Tengoku.Seed.Order.Minimal
 
 /-!
 # Upper and lower closures
@@ -64,7 +65,7 @@ protected theorem IsUpperSet.upperClosure (hs : IsUpperSet s) : ↑(upperClosure
 
 @[to_dual (attr := simp)]
 protected theorem UpperSet.upperClosure (s : UpperSet α) : upperClosure (s : Set α) = s :=
-  SetLike.coe_injective s.2.upperClosure
+  SetLike.coe_injective s.upper'.upperClosure
 
 @[to_dual (attr := simp)]
 theorem upperClosure_image (f : α ≃o β) :

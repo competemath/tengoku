@@ -2,12 +2,11 @@
 Copyright (c) 2024 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.GroupTheory.Goursat
-public import Tengoku.Seed.LinearAlgebra.Prod
 public import Tengoku.Seed.LinearAlgebra.Quotient.Basic
 
 /-!
@@ -33,19 +32,22 @@ variable {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N]
   (hL₁ : Surjective (Prod.fst ∘ L.subtype)) (hL₂ : Surjective (Prod.snd ∘ L.subtype))
 
 variable (L) in
-/-- For `L` a submodule of `M × N`, `L.goursatFst` is the kernel of the projection map `L → N`,
+/--
+For `L` a submodule of `M × N`, `L.goursatFst` is the kernel of the projection map `L → N`,
 considered as a submodule of `M`.
 
-This is the first submodule appearing in Goursat's lemma. See `Subgroup.goursat`. -/
+This is the first submodule appearing in Goursat's lemma. See `Subgroup.goursat`.
+-/
 def goursatFst : Submodule R M :=
   (LinearMap.ker <| (LinearMap.snd R M N).comp L.subtype).map ((LinearMap.fst R M N).comp L.subtype)
 
-
 variable (L) in
-/-- For `L` a subgroup of `M × N`, `L.goursatSnd` is the kernel of the projection map `L → M`,
+/--
+For `L` a subgroup of `M × N`, `L.goursatSnd` is the kernel of the projection map `L → M`,
 considered as a subgroup of `N`.
 
-This is the second subgroup appearing in Goursat's lemma. See `Subgroup.goursat`. -/
+This is the second subgroup appearing in Goursat's lemma. See `Subgroup.goursat`.
+-/
 def goursatSnd : Submodule R N :=
   (LinearMap.ker <| (LinearMap.fst R M N).comp L.subtype).map ((LinearMap.snd R M N).comp L.subtype)
 
@@ -111,11 +113,11 @@ lemma goursat : ∃ (M' : Submodule R M) (N' : Submodule R N) (M'' : Submodule R
   let L' : Submodule R (M' × N') := LinearMap.range (P.prod Q)
   have hL₁' : Surjective (Prod.fst ∘ L'.subtype) := by
     simp only [← coe_fst (R := R), ← coe_comp, ← range_eq_top, LinearMap.range_comp, range_subtype]
-    simpa only [L', ← LinearMap.range_comp, fst_prod, range_eq_top] using
+    simpa only [L', ← LinearMap.range_comp, LinearMap.fst_comp_prod, range_eq_top] using
       (LinearMap.fst ..).submoduleMap_surjective L
   have hL₂' : Surjective (Prod.snd ∘ L'.subtype) := by
     simp only [← coe_snd (R := R), ← coe_comp, ← range_eq_top, LinearMap.range_comp, range_subtype]
-    simpa only [L', ← LinearMap.range_comp, snd_prod, range_eq_top] using
+    simpa only [L', ← LinearMap.range_comp, LinearMap.snd_comp_prod, range_eq_top] using
       (LinearMap.snd ..).submoduleMap_surjective L
   obtain ⟨e, he⟩ := goursat_surjective hL₁' hL₂'
   use M', N', L'.goursatFst, L'.goursatSnd, e
@@ -132,7 +134,7 @@ lemma goursat : ∃ (M' : Submodule R M) (N' : Submodule R N) (M'' : Submodule R
       Subtype.exists, Prod.exists, LinearMap.prodMap_apply, subtype_apply, Prod.mk.injEq,
       snd_apply, fst_apply, Subtype.ext_iff, submoduleMap_coe_apply]
       grind
-  · convert! goursatFst_prod_goursatSnd_le (range <| P.prod Q)
+  · convert goursatFst_prod_goursatSnd_le (range <| P.prod Q)
     simp only [ker_prodMap, ker_mkQ, Submodule.ext_iff]
     grind
 

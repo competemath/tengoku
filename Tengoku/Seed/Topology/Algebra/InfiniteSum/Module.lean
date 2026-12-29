@@ -2,12 +2,12 @@
 Copyright (c) 2020 Heather Macbeth. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Heather Macbeth, Yury Kudryashov, Frédéric Dupuis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.Algebra.InfiniteSum.Constructions
-public import Tengoku.Seed.Topology.Algebra.Module.Equiv
+public import Tengoku.Seed.Topology.Algebra.Module.Equiv.Basic
 
 /-! # Infinite sums in topological vector spaces -/
 
@@ -56,8 +56,6 @@ lemma tsum_const_smul'' {γ : Type*} [DivisionSemiring γ] [Module γ α] [Conti
   · exact tsum_const_smul' (Units.mk0 g hg)
 
 end ConstSMul
-
-
 
 variable {ι κ R R₂ M M₂ : Type*}
 
@@ -166,7 +164,7 @@ theorem ContinuousLinearEquiv.tsum_eq_iff [T2Space M] [T2Space M₂]
     refine ⟨?_, fun H ↦ ?_⟩
     · rintro rfl
       simp
-    · simpa using congr_arg (fun z ↦ e z) H
+    · simpa using congr(e $H)
 
 protected theorem ContinuousLinearEquiv.map_tsum [T2Space M] [T2Space M₂]
     {f : ι → M} (e : M ≃SL[σ] M₂) : e (∑'[L] z, f z) = ∑'[L] z, e (f z) := by
@@ -174,8 +172,6 @@ protected theorem ContinuousLinearEquiv.map_tsum [T2Space M] [T2Space M₂]
   rw [e.symm_apply_apply _]
 
 end HasSum
-
-
 
 section automorphize
 
@@ -192,7 +188,7 @@ noncomputable def MulAction.automorphize [Group α] [MulAction α β] (f : β �
   refine @Quotient.lift _ _ (_) (fun b ↦ ∑' (a : α), f (a • b)) ?_
   intro b₁ b₂ ⟨a, (ha : a • b₂ = b₁)⟩
   rw [← ha]
-  convert! (Equiv.mulRight a).tsum_eq (fun a' ↦ f (a' • b₂)) using 1
+  convert (Equiv.mulRight a).tsum_eq (fun a' ↦ f (a' • b₂)) using 1
   simp only [Equiv.coe_mulRight]
   congr
   ext

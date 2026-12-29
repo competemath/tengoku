@@ -2,14 +2,12 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.EssentialFiniteness
-public import Tengoku.Seed.RingTheory.Localization.AtPrime.Basic
-public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Basic
 public import Tengoku.Seed.RingTheory.LocalProperties.Basic
+public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Basic
 
 /-!
 # Meta properties of essentially of finite type ring homomorphisms
@@ -57,6 +55,6 @@ lemma residueFieldMap {f : R →+* S} [IsLocalRing R] [IsLocalRing S] [IsLocalHo
     (IsLocalRing.ResidueField.map f).EssFiniteType := by
   refine .of_comp (IsLocalRing.residue R) ?_
   rw [IsLocalRing.ResidueField.map_comp_residue]
-  exact .comp hf (FiniteType.of_surjective _ <| IsLocalRing.residue_surjective).essFiniteType
+  exact .comp hf (FiniteType.of_surjective _ IsLocalRing.residue_surjective).essFiniteType
 
 end RingHom.EssFiniteType

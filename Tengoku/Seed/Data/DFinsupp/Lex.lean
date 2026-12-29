@@ -2,13 +2,13 @@
 Copyright (c) 2022 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa, Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Group.PiLex
-public import Tengoku.Seed.Data.DFinsupp.Order
 public import Tengoku.Seed.Data.DFinsupp.NeLocus
+public import Tengoku.Seed.Data.DFinsupp.Order
 public import Tengoku.Seed.Order.WellFoundedSet
 
 /-!
@@ -19,7 +19,6 @@ This file defines the lexicographic order on `DFinsupp`.
 
 @[expose] public section
 
-
 variable {ι : Type*} {α : ι → Type*}
 
 namespace DFinsupp
@@ -28,7 +27,8 @@ section Zero
 
 variable [∀ i, Zero (α i)]
 
-/-- `DFinsupp.Lex r s` is the lexicographic relation on `Π₀ i, α i`, where `ι` is ordered by `r`,
+/--
+`DFinsupp.Lex r s` is the lexicographic relation on `Π₀ i, α i`, where `ι` is ordered by `r`,
 and `α i` is ordered by `s i`.
 
 The type synonym `Lex (Π₀ i, α i)` has an order given by `DFinsupp.Lex (· < ·) (· < ·)`, whereas
@@ -212,15 +212,14 @@ section Covariants
 variable [LinearOrder ι] [∀ i, AddMonoid (α i)] [∀ i, LinearOrder (α i)]
 
 /-!  We are about to sneak in a hypothesis that might appear to be too strong.
-We assume `AddLeftStrictMono` (covariant with *strict* inequality `<`) also when proving the one
-with the *weak* inequality `≤`. This is actually necessary: addition on `Lex (Π₀ i, α i)` may fail
+We assume `AddLeftStrictMono` (covariant with _strict_ inequality `<`) also when proving the one
+with the _weak_ inequality `≤`. This is actually necessary: addition on `Lex (Π₀ i, α i)` may fail
 to be monotone, when it is "just" monotone on `α i`. -/
 
 section Left
 
 variable [∀ i, AddLeftStrictMono (α i)]
 
-set_option backward.defeqAttrib.useBackward true in
 instance Lex.addLeftStrictMono : AddLeftStrictMono (Lex (Π₀ i, α i)) :=
   ⟨fun _ _ _ ⟨a, lta, ha⟩ ↦ ⟨a, fun j ja ↦ congr_arg _ (lta j ja), by dsimp; gcongr⟩⟩
 
@@ -241,10 +240,9 @@ section Right
 
 variable [∀ i, AddRightStrictMono (α i)]
 
-set_option backward.defeqAttrib.useBackward true in
 instance Lex.addRightStrictMono : AddRightStrictMono (Lex (Π₀ i, α i)) :=
   ⟨fun f _ _ ⟨a, lta, ha⟩ ↦
-    ⟨a, fun j ja ↦ congr_arg (· + ofLex f j) (lta j ja), by dsimp; gcongr⟩⟩
+    ⟨a, fun j ja ↦ congr($(lta j ja) + ofLex f j), by dsimp; gcongr⟩⟩
 
 set_option backward.isDefEq.respectTransparency false in
 instance Colex.addRightStrictMono : AddRightStrictMono (Colex (Π₀ i, α i)) :=

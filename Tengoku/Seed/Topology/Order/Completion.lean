@@ -2,17 +2,17 @@
 Copyright (c) 2026 Violeta Hernández Palacios. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Violeta Hernández Palacios, Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Field.Rat
 public import Tengoku.Seed.Algebra.Order.Ring.Rat
-public import Tengoku.Seed.Data.Prod.Lex
+public import Tengoku.Seed.Order.Completion
+public import Tengoku.Seed.Order.Prod.Lex.Basic
 public import Tengoku.Seed.Order.SuccPred.Limit
 public import Tengoku.Seed.Topology.Order.Basic
-public import Tengoku.Seed.Order.Completion
 
+import Tengoku.Seed.Algebra.Field.Rat
 import Tengoku.Seed.Algebra.Order.Field.Basic
 
 /-!
@@ -81,7 +81,7 @@ instance : DenselyOrdered (Fill α) where
       Lex.forall, Prod.forall]
     rintro x q ⟨hx₁, hx₂⟩ y r ⟨hy₁, hy₂⟩ (h | ⟨rfl, h⟩)
     · by_cases hx : IsPredPrelimit x
-      · obtain ⟨z, hz, hz'⟩ := hx.lt_iff_exists_lt.1 h
+      · obtain ⟨z, hz, hz'⟩ := hx.nonempty_Ioo_of_lt h
         use some z
         simp [some, Prod.Lex.lt_iff, hz', hz]
       obtain ⟨s, hs⟩ := exists_gt (max 0 q)
@@ -121,11 +121,11 @@ universe u
 
 /-- Every linear order embeds continuously in a dense complete linear order. -/
 theorem exists_dense_continuous_completion
-    (α : Type u) [LinearOrder α] [TopologicalSpace α] [OrderTopology α] :
-    ∃ (β : Type u) (_ : CompleteLinearOrder β) (_ : DenselyOrdered β) (_ : TopologicalSpace β)
-      (_ : OrderTopology β) (ι : α ↪o β), Continuous ι :=
-  let : TopologicalSpace (DedekindCut (Fill α)) := Preorder.topology _
-  have : OrderTopology (DedekindCut (Fill α)) := ⟨rfl⟩
+    (X : Type u) [LinearOrder X] [TopologicalSpace X] [OrderTopology X] :
+    ∃ (Y : Type u) (_ : CompleteLinearOrder Y) (_ : DenselyOrdered Y) (_ : TopologicalSpace Y)
+      (_ : OrderTopology Y) (ι : X ↪o Y), Continuous ι :=
+  let : TopologicalSpace (DedekindCut (Fill X)) := Preorder.topology _
+  have : OrderTopology (DedekindCut (Fill X)) := ⟨rfl⟩
   ⟨_, inferInstance, inferInstance, inferInstance, inferInstance,
     Fill.some.trans DedekindCut.principalEmbedding,
     DedekindCut.continuous_principal.comp Fill.continuous_some⟩

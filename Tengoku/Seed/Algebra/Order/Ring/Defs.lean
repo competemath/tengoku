@@ -2,20 +2,15 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Mario Carneiro, Yaël Dillies, Yuyang Zhao
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Ring.Unbundled.Basic
 public import Tengoku.Seed.Algebra.CharZero.Defs
 public import Tengoku.Seed.Algebra.Order.Group.Defs
-public import Tengoku.Seed.Algebra.Order.GroupWithZero.Basic
-public import Tengoku.Seed.Algebra.Order.Monoid.NatCast
-public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.MinMax
-public import Tengoku.Seed.Algebra.Ring.Defs
+public import Tengoku.Seed.Algebra.Order.Ring.Unbundled.Basic
 public import Tengoku.Seed.Algebra.Ring.GrindInstances
 public import Tengoku.Seed.Tactic.Tauto
-public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.ExistsOfLE
 
 /-!
 # Ordered rings and semirings
@@ -23,11 +18,13 @@ public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.ExistsOfLE
 This file develops the basics of ordered (semi)rings.
 
 Each typeclass here comprises
+
 * an algebraic class (`Semiring`, `CommSemiring`, `Ring`, `CommRing`)
 * an order class (`PartialOrder`, `LinearOrder`)
 * assumptions on how both interact ((strict) monotonicity, canonicity)
 
 For short,
+
 * "`+` respects `≤`" means "monotonicity of addition"
 * "`+` respects `<`" means "strict monotonicity of addition"
 * "`*` respects `≤`" means "monotonicity of multiplication by a nonnegative number".
@@ -47,12 +44,12 @@ corresponding typeclass. Here's an attempt at demystifying it. For each typeclas
 immediate predecessors and what conditions are added to each of them.
 
 * `PartialOrder` + `Semiring` + `IsOrderedRing`
-  - `IsOrderedAddMonoid` & multiplication & `*` respects `≤`
+  * `IsOrderedAddMonoid` & multiplication & `*` respects `≤`
 * `PartialOrder` + `Semiring` + `IsStrictOrderedRing`
-  - `IsOrderedCancelAddMonoid` & multiplication & `*` respects `<` & nontriviality
+  * `IsOrderedCancelAddMonoid` & multiplication & `*` respects `<` & nontriviality
 * `LinearOrder` + `Ring` + `IsOrderedRing`
-  - `IsStrictOrderedRing` & totality of the order
-  - `IsDomain` & linear order structure
+  * `IsStrictOrderedRing` & totality of the order
+  * `IsDomain` & linear order structure
 -/
 
 public section

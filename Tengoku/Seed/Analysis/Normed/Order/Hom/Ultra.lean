@@ -2,7 +2,7 @@
 Copyright (c) 2024 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,7 @@ public import Tengoku.Seed.Topology.MetricSpace.Ultra.Basic
 This file defines constructions that upgrade `Add(Comm)Group` to `(Semi)NormedAdd(Comm)Group`
 using an `AddGroup(Semi)normClass` when the codomain is the reals and the hom is nonarchimedean.
 
-## Implementation details
+## Implementation notes
 
 The lemmas need to assume `[Dist α]` to be able to be stated, so they take an extra argument
 that shows that this distance instance is propositionally equal to the one that comes from the
@@ -28,9 +28,7 @@ public section
 variable {F α : Type*} [FunLike F α ℝ]
 
 /-- Proves that when a `SeminormedAddGroup` structure is constructed from an
-`AddGroupSeminormClass` that satisfies `IsNonarchimedean`, the group has an `IsUltrametricDist`.
-@isnad1 id=isultram.1h4v.s6.eec1e414d31f from=seed src=0 shape=7bcd8008 vocab=fd8a4d7c
--/
+`AddGroupSeminormClass` that satisfies `IsNonarchimedean`, the group has an `IsUltrametricDist`. -/
 lemma AddGroupSeminormClass.isUltrametricDist [AddGroup α] [AddGroupSeminormClass F α ℝ]
     [inst : Dist α] {f : F} (hna : IsNonarchimedean f)
     (hd : inst = (AddGroupSeminormClass.toSeminormedAddGroup f).toDist := by rfl) :
@@ -38,5 +36,5 @@ lemma AddGroupSeminormClass.isUltrametricDist [AddGroup α] [AddGroupSeminormCla
   ⟨fun x y z ↦ by
     simp +instances only [hd, dist_eq_norm_neg_add,
       AddGroupSeminormClass.toSeminormedAddGroup_norm_eq]
-    convert! hna (-x + y) (-y + z) using 2
+    convert hna (-x + y) (-y + z) using 2
     rw [add_assoc, ← add_assoc y, add_neg_cancel, zero_add]⟩

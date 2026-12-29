@@ -2,13 +2,13 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.CategoryTheory.MorphismProperty.Local
 public import Tengoku.Seed.CategoryTheory.Sites.Canonical
 public import Tengoku.Seed.CategoryTheory.Sites.Hypercover.SheafOfTypes
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Local
 
 /-!
 # Covers in subcanonical topologies
@@ -94,19 +94,23 @@ set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /--
 To show that
+
 ```
 P ---> X
 |      |
 v      v
 Y ---> Z
 ```
+
 is a pullback square, it suffices to check that
+
 ```
 P ×[X] Uᵢ ---> Uᵢ
    |           |
    v           v
    Y --------> Z
 ```
+
 is a pullback square for all `Uᵢ` in a cover of `X` for some subcanonical topology.
 -/
 lemma isPullback_of_forall_isPullback {P X Y Z : C} (fst : P ⟶ X) (snd : P ⟶ Y) (f : X ⟶ Z)

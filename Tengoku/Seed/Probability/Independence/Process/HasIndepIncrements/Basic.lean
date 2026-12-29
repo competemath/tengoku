@@ -2,7 +2,7 @@
 Copyright (c) 2025 Etienne Marion. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Etienne Marion, Joris van Winden
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -66,7 +66,8 @@ protected lemma HasIndepIncrements.nat
   obtain rfl | hs := s.eq_empty_or_nonempty
   · have := (hX 0 (fun _ ↦ t 0) (fun _ ↦ by grind)).isProbabilityMeasure
     exact iIndepFun.of_subsingleton
-  · let g (x : s) : Fin (s.max' hs + 1) := ⟨x.1, Nat.lt_add_one_of_le (s.le_max' x.1 x.2)⟩
+  · let g (x : s) : Fin (s.max' hs + 1) :=
+      ⟨x.val, Nat.lt_add_one_of_le (s.le_max' x.val x.property)⟩
     refine iIndepFun.precomp (g := g) ?_ (hX (s.max' hs + 1) (fun m ↦ t m) ?_)
     · simp [g, Function.Injective]
     · exact ht.comp Fin.val_strictMono.monotone

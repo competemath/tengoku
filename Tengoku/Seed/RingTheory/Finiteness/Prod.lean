@@ -2,16 +2,16 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Prod
 public import Tengoku.Seed.RingTheory.Finiteness.Defs
+
+import Tengoku.Seed.LinearAlgebra.Prod
 
 /-!
 # Finitely generated product (sub)modules
-
 -/
 
 public section
@@ -46,7 +46,7 @@ variable [Semiring R] [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R
 instance prod [hM : Module.Finite R M] [hN : Module.Finite R N] : Module.Finite R (M × N) :=
   ⟨by
     rw [← Submodule.prod_top]
-    exact hM.1.prod hN.1⟩
+    exact hM.fg_top.prod hN.fg_top⟩
 
 end Finite
 

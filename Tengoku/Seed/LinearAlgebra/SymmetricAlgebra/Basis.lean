@@ -2,12 +2,11 @@
 Copyright (c) 2025 Raphael Douglas Giles. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Raphael Douglas Giles, Zhixuan Dai, Zhenyan Fu, Yiming Fu, Jingting Wang, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.SymmetricAlgebra.Basic
-public import Tengoku.Seed.LinearAlgebra.Dimension.Basic
 public import Tengoku.Seed.RingTheory.MvPolynomial
 
 /-!
@@ -72,7 +71,7 @@ theorem IsSymmetricAlgebra.mvPolynomial (I : Type*) (b : Basis I R M) :
 @[simps! repr_apply]
 noncomputable def _root_.Module.Basis.symmetricAlgebra (b : Basis κ R M) :
     Basis (κ →₀ ℕ) R (SymmetricAlgebra R M) :=
-  (MvPolynomial.basisMonomials κ R).map <| (SymmetricAlgebra.equivMvPolynomial b).symm.toLinearEquiv
+  (MvPolynomial.basisMonomials κ R).map (SymmetricAlgebra.equivMvPolynomial b).symm.toLinearEquiv
 
 /-- `SymmetricAlgebra R M` is free when `M` is. -/
 instance instModuleFree [Module.Free R M] : Module.Free R (SymmetricAlgebra R M) :=

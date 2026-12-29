@@ -2,12 +2,11 @@
 Copyright (c) 2025 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Join.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.Final
 public import Tengoku.Seed.CategoryTheory.Limits.IsConnected
 
 /-!
@@ -15,7 +14,6 @@ public import Tengoku.Seed.CategoryTheory.Limits.IsConnected
 
 This file records the fact that `inclLeft C D : C ⥤ C ⋆ D` is initial if `C` is connected.
 Dually, `inclRight : C ⥤ C ⋆ D` is final if `D` is connected.
-
 -/
 
 @[expose] public section
@@ -24,7 +22,6 @@ namespace CategoryTheory.Join
 
 variable (C D : Type*) [Category* C] [Category* D]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The category of `Join.inclLeft C D`-costructured arrows with target `right d` is equivalent to
 `C`. -/
 def costructuredArrowEquiv (d : D) : CostructuredArrow (inclLeft C D) (right d) ≌ C where
@@ -35,7 +32,6 @@ def costructuredArrowEquiv (d : D) : CostructuredArrow (inclLeft C D) (right d) 
   unitIso := NatIso.ofComponents (fun _ ↦ CostructuredArrow.isoMk (Iso.refl _))
   counitIso := NatIso.ofComponents (fun _ ↦ Iso.refl _)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The category of `Join.inclRight C D`-structured arrows with source `left c` is equivalent to
 `D`. -/
 def structuredArrowEquiv (c : C) : StructuredArrow (left c) (inclRight C D) ≌ D where

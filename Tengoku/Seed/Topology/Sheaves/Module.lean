@@ -2,13 +2,12 @@
 Copyright (c) 2026 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 public import Tengoku.Seed.Topology.Sheaves.Over
-public import Tengoku.Seed.Topology.Sheaves.SheafCondition.Sites
 
 /-! # Specialized results for sheaves of modules over topological spaces -/
 
@@ -30,10 +29,12 @@ set_option backward.isDefEq.respectTransparency false in
 def sheafOfModulesEquivOver :
     SheafOfModules.{w} (R.over U) ≌ SheafOfModules.{w} (U.sheafRestrict.obj R) := by
   refine SheafOfModules.pushforwardPushforwardEquivalence (eqv := U.overEquivalence.symm)
-    (U.overPullbackSheafEquivOver.app _).inv (U.sheafRestrictSheafEquivOver.app _).inv rfl ?_
-  ext : 2
-  simp [overPullbackSheafEquivOver, sheafRestrictSheafEquivOver, eqToHom_map, overEquivalence,
-    IsOpenMap.functor]
+    (U.overPullbackSheafEquivOver.app _).inv (U.sheafRestrictSheafEquivOver.app _).inv ?_ ?_
+  · ext : 3
+    simp [overPullbackSheafEquivOver, sheafRestrictSheafEquivOver, overEquivalence,
+      IsOpenMap.functor]
+  · ext : 3
+    simp [overPullbackSheafEquivOver, sheafRestrictSheafEquivOver, eqToHom_map, overEquivalence]
 
 /-- `sheafOfModulesEquivOver` takes `R.over U` to `R |_ U`. -/
 def sheafOfModulesEquivOverUnit (R : X.Sheaf RingCat.{u}) :

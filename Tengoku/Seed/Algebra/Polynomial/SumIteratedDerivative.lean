@@ -2,22 +2,23 @@
 Copyright (c) 2022 Yuyang Zhao. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuyang Zhao
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Polynomial.AlgebraMap
-public import Tengoku.Seed.Algebra.Polynomial.BigOperators
-public import Tengoku.Seed.Algebra.Polynomial.Degree.Lemmas
 public import Tengoku.Seed.Algebra.Polynomial.Derivative
-public import Tengoku.Seed.Algebra.Polynomial.Eval.SMul
+
+import Tengoku.Seed.Algebra.Polynomial.BigOperators
+import Tengoku.Seed.Algebra.Polynomial.Degree.Lemmas
+import Tengoku.Seed.Algebra.Polynomial.Eval.SMul
 
 /-!
 # Sum of iterated derivatives
 
 This file introduces `Polynomial.sumIDeriv`, the sum of the iterated derivatives of a polynomial,
 as a linear map. This is used in particular in the proof of the Lindemann-Weierstrass theorem
-(see https://github.com/leanprover-community/mathlib4/pull/6718).
+(see {url}`https://github.com/leanprover-community/mathlib4/pull/6718`).
 
 ## Main results
 
@@ -35,7 +36,6 @@ as a linear map. This is used in particular in the proof of the Lindemann-Weiers
   `Polynomial.aeval_iterate_derivative_of_ge`: applying `Polynomial.aeval` to iterated derivatives
 * `Polynomial.aeval_sumIDeriv`, `Polynomial.aeval_sumIDeriv_of_pos`: applying `Polynomial.aeval` to
   `Polynomial.sumIDeriv`
-
 -/
 
 @[expose] public section
@@ -56,7 +56,7 @@ Sum of iterated derivatives of a polynomial, as a linear map
 
 This definition does not allow different weights for the derivatives. It is likely that it could be
 extended to allow them, but this was not needed for the initial use case (the integration by parts
-of the integral $I_i$ in the
+of the integral $`I_i` in the
 [Lindemann-Weierstrass](https://en.wikipedia.org/wiki/Lindemann%E2%80%93Weierstrass_theorem)
 theorem).
 -/
@@ -144,7 +144,7 @@ theorem aeval_iterate_derivative_self (p : R[X]) (q : ℕ) (r : A) {p' : A[X]}
   simp_rw [hp, iterate_derivative_mul, iterate_derivative_X_sub_pow, ← smul_mul_assoc, smul_smul]
   rw [sum_range_succ', Nat.choose_zero_right, one_mul, tsub_zero, Nat.descFactorial_self, tsub_self,
     pow_zero, smul_mul_assoc, one_mul, Function.iterate_zero_apply, eval_add, eval_smul]
-  convert! zero_add _
+  convert zero_add _
   rw [eval_finsetSum]
   apply sum_eq_zero
   intro x hx

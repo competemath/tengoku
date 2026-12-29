@@ -2,20 +2,19 @@
 Copyright (c) 2020 Bryan Gin-ge Chen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Lacker, Bryan Gin-ge Chen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Nat.Prime.Basic
-public import Tengoku.Seed.Algebra.Group.Int.Defs
-public import Tengoku.Seed.Data.Int.Basic
+
+import Tengoku.Seed.Data.Int.Basic
 
 /-!
 # Lemmas about `Nat.Prime` using `Int`s
 -/
 
 public section
-
 
 open Nat
 

@@ -2,12 +2,12 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Limits
 public import Tengoku.Seed.CategoryTheory.Localization.Bousfield
+public import Tengoku.Seed.CategoryTheory.MorphismProperty.Limits
 
 /-!
 # Local epimorphisms with respect to an object property
@@ -22,14 +22,15 @@ an epimorphism after sheafification.
 
 ## Main declarations
 
-- `CategoryTheory.ObjectProperty.localEpi`: The morphism property of local epimorphisms.
-- `CategoryTheory.ObjectProperty.localEpi_mem_range_iff_epi`: If `F ⊣ G` and `G`
+* `CategoryTheory.ObjectProperty.localEpi`: The morphism property of local epimorphisms.
+* `CategoryTheory.ObjectProperty.localEpi_mem_range_iff_epi`: If `F ⊣ G` and `G`
   is fully faithful, then `f : X ⟶ Y` is a local epimorphism if and only if `F.map f` is an
   epimorphism.
 
 ## References
 
-The terminology is from [M. Kashiwara, P. Schapira, *Categories and Sheaves*, 16.1][Kashiwara2006].
+The terminology is from {cite "Kashiwara2006"}[M. Kashiwara, P. Schapira, _Categories and Sheaves_],
+16.1.
 -/
 
 @[expose] public section

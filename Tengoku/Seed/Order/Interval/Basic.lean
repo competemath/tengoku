@@ -2,13 +2,12 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Interval.Set.Basic
+public import Tengoku.Seed.Basic.SetLike.Basic
 public import Tengoku.Seed.Data.Set.Lattice.Image
-public import Tengoku.Seed.Data.SetLike.Basic
 
 /-!
 # Order intervals
@@ -24,15 +23,16 @@ interval arithmetic.
 
 @[expose] public section
 
-
 open Function OrderDual Set
 
 variable {α β γ : Type*} {ι : Sort*} {κ : ι → Sort*}
 
-/-- The nonempty closed intervals in an order.
+/--
+The nonempty closed intervals in an order.
 
 We define intervals by the pair of endpoints `fst`, `snd`. To convert intervals to the set of
-elements between these endpoints, use the coercion `NonemptyInterval α → Set α`. -/
+elements between these endpoints, use the coercion `NonemptyInterval α → Set α`.
+-/
 @[ext (flat := false)]
 structure NonemptyInterval (α : Type*) [LE α] extends Prod α α where
   /-- The starting point of an interval is smaller than the endpoint. -/
@@ -279,11 +279,13 @@ end Lattice
 
 end NonemptyInterval
 
-/-- The closed intervals in an order.
+/--
+The closed intervals in an order.
 
 We represent intervals either as `⊥` or a nonempty interval given by its endpoints `fst`, `snd`.
 To convert intervals to the set of elements between these endpoints, use the coercion
-`Interval α → Set α`. -/
+`Interval α → Set α`.
+-/
 def Interval (α : Type*) [LE α] :=
   WithBot (NonemptyInterval α)
 deriving Inhabited, LE, OrderBot

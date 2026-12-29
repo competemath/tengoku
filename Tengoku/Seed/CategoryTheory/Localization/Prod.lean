@@ -2,13 +2,12 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Functor.Currying
 public import Tengoku.Seed.CategoryTheory.Localization.Predicate
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Composition
 
 /-!
 # Localization of product categories
@@ -25,7 +24,6 @@ the constructed localized categories: this is done by showing that the product
 functor `W₁.Q.prod W₂.Q : C₁ × C₂ ⥤ W₁.Localization × W₂.Localization` satisfies
 the strict universal property of the localization for `W₁.prod W₂`. The general
 case follows by transporting this result through equivalences of categories.
-
 -/
 
 @[expose] public section
@@ -84,6 +82,7 @@ noncomputable def prodLift :
   have : ∀ (X₁ : W₁.Localization),
       IsIso (((Functor.flip (prodLift₁ F hF)).map f₂).app X₁) := fun X₁ => by
     obtain ⟨X₁, rfl⟩ := (Construction.objEquiv W₁).surjective X₁
+    rw [Construction.objEquiv_apply]
     exact ((MorphismProperty.isomorphisms E).arrow_mk_iso_iff
       (((Functor.mapArrowFunctor _ _).mapIso
         (eqToIso (Functor.congr_obj (prod_fac₁ F hF) X₁))).app (Arrow.mk f₂))).2

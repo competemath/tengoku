@@ -2,12 +2,11 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Functor.Derived.LeftDerived
-public import Tengoku.Seed.CategoryTheory.Functor.KanExtension.Pointwise
 public import Tengoku.Seed.CategoryTheory.Localization.StructuredArrow
 
 /-!
@@ -22,7 +21,6 @@ then it has a pointwise left derived functor.
 Note: this file was obtained by dualizing the definitions in the file
 `Mathlib/CategoryTheory/Functor/Derived/PointwiseRightDerived.lean`. These two files should be
 kept in sync.
-
 -/
 
 @[expose] public section
@@ -109,7 +107,6 @@ section
 
 variable {F L}
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `L : C ⥤ D` is a localization functor for `W` and `e : F ≅ L ⋙ G` is an isomorphism,
 then `e.inv` makes `G` a pointwise right Kan extension of `F` along `L` at `L.obj Y`
 for any `Y : C`. -/

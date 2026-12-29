@@ -2,13 +2,12 @@
 Copyright (c) 2021 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Tengoku.Seed.Algebra.MonoidAlgebra.Module
-public import Tengoku.Seed.CategoryTheory.Linear.LinearFunctor
 public import Tengoku.Seed.CategoryTheory.Monoidal.Types.Basic
 public import Tengoku.Seed.LinearAlgebra.DirectSum.Finsupp
 
@@ -39,7 +38,7 @@ variable [Ring R]
 free `R`-module with generators `x : X`, implemented as the type `X →₀ R`.
 -/
 def free : Type u ⥤ ModuleCat R where
-  obj X := ModuleCat.of R (X →₀ R)
+  obj X := ↧(X →₀ R)
   map {_ _} f := ofHom <| Finsupp.lmapDomain _ _ (f : _ → _)
 
 /-- The free functor `Type u ⥤ ModuleCat R` sending a type `X` to the
@@ -47,7 +46,7 @@ free `R`-module with generators `x : X`, implemented as the monoid algebra `R[X]
 -/
 @[simps]
 def monoidAlgebraFree : Type u ⥤ ModuleCat.{u} R where
-  obj X := .of R R[X]
+  obj X := ↧R[X]
   map f := ofHom (MonoidAlgebra.mapDomainLinearMap R R f)
 
 variable {R}
@@ -120,15 +119,14 @@ set_option backward.isDefEq.respectTransparency.types false in
 monoidal structure on the functor `free R`.) -/
 def εIso : 𝟙_ (ModuleCat R) ≅ (free R).obj (𝟙_ (Type u)) where
   hom := ofHom <| Finsupp.lsingle PUnit.unit
-  inv := ofHom <| Finsupp.lapply PUnit.unit
+  inv := ofHom <| FunLike.evalLinearMap R (𝟙_ (Type u) →₀ R) PUnit.unit
   hom_inv_id := by
     ext
     simp [free]
   inv_hom_id := by
     ext ⟨⟩
     dsimp [freeMk]
-    erw [Finsupp.lapply_apply, Finsupp.lsingle_apply]
-    rw [Finsupp.single_eq_same]
+    erw [FunLike.evalLinearMap_apply, Finsupp.lsingle_apply, Finsupp.single_eq_same]
 
 @[simp]
 lemma εIso_hom_one : (εIso R).hom 1 = freeMk PUnit.unit := rfl
@@ -136,8 +134,7 @@ lemma εIso_hom_one : (εIso R).hom 1 = freeMk PUnit.unit := rfl
 @[simp]
 lemma εIso_inv_freeMk (x : PUnit) : (εIso R).inv (freeMk x) = 1 := by
   dsimp [εIso, freeMk]
-  erw [Finsupp.lapply_apply]
-  rw [Finsupp.single_eq_same]
+  erw [FunLike.evalLinearMap_apply, Finsupp.single_eq_same]
 
 /-- The canonical isomorphism `(free R).obj X ⊗ (free R).obj Y ≅ (free R).obj (X ⊗ Y)`
 for two types `X` and `Y`.
@@ -259,12 +256,12 @@ instance : Preadditive (Free R C) where
   homGroup _ _ := Finsupp.instAddCommGroup
   add_comp X Y Z f f' g := by
     dsimp +instances [CategoryTheory.categoryFree]
-    rw [Finsupp.sum_add_index'] <;> · simp [add_mul]
+    rw [Finsupp.sum_add_index'] <;> simp [add_mul]
   comp_add X Y Z f g g' := by
     dsimp +instances [CategoryTheory.categoryFree]
     rw [← Finsupp.sum_add]
     congr; ext r h
-    rw [Finsupp.sum_add_index'] <;> · simp [mul_add]
+    rw [Finsupp.sum_add_index'] <;> simp [mul_add]
 
 instance : Linear R (Free R C) where
   homModule _ _ := Finsupp.module _ R

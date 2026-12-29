@@ -2,7 +2,7 @@
 Copyright (c) 2025 Scott Carnahan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Scott Carnahan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,6 +16,7 @@ useful in the construction of central extensions, so we treat these easier cases
 general theory of Lie algebra cohomology.
 
 ## Main definitions
+
 * `LieAlgebra.oneCochain`: an abbreviation for a linear map.
 * `LieAlgebra.twoCochain`: a submodule of bilinear maps, giving 2-cochains.
 * `LieAlgebra.d₁₂`: The coboundary map taking 1-cochains to 2-cochains.
@@ -23,13 +24,14 @@ general theory of Lie algebra cohomology.
 * `LieAlgebra.twoCocycle`: The submodule of 2-cocycles.
 
 ## TODO
+
 * coboundaries, cohomology
 * comparison to the Chevalley-Eilenberg complex.
 * construction and classification of central extensions
 
 ## References
-* [H. Cartan, S. Eilenberg, *Homological Algebra*](cartan-eilenberg-1956)
 
+* {cite "cartan-eilenberg-1956"}[H. Cartan, S. Eilenberg, _Homological Algebra_]
 -/
 
 @[expose] public section
@@ -54,57 +56,39 @@ section
 
 variable {R L M}
 
+@[macro_inline]
 instance : FunLike (twoCochain R L M) L (L →ₗ[R] M) where
-  coe := fun a x ↦ a.1 x
+  coe := fun a x ↦ a.val x
   coe_injective _ _ h := by
     ext
-    exact congrFun (congrArg DFunLike.coe (congrFun h _)) _
+    congrm $h _ _
 
 instance : LinearMapClass (twoCochain R L M) R L (L →ₗ[R] M) where
-  map_add a := a.1.map_add
-  map_smulₛₗ a := a.1.map_smul
+  map_add a := a.val.map_add
+  map_smulₛₗ a := a.val.map_smul
 
-/--
-@isnad1 id=iff.0h4v.s11.7a94c68d12d2 from=seed src=0 shape=2e204ad2 vocab=3328b353
--/
 @[simp]
 lemma mem_twoCochain_iff {c : L →ₗ[R] L →ₗ[R] M} : c ∈ twoCochain R L M ↔ ∀ x, c x x = 0 := Iff.rfl
 
-/--
-@isnad1 id=eq.0h5v.s12.db09d311c7f7 from=seed src=0 shape=79e1a059 vocab=7bd09d16
--/
 @[simp]
 lemma twoCochain_alt (a : twoCochain R L M) (x : L) :
     a x x = 0 :=
-  a.2 x
+  a.property x
 
-/--
-@isnad1 id=eq.0h6v.s12.63cd6ca634ec from=seed src=0 shape=d3abb5a7 vocab=2e18b7cb
--/
 lemma twoCochain_skew (a : twoCochain R L M) (x y : L) : - a x y = a y x := by
   rw [neg_eq_iff_add_eq_zero, add_comm]
   simpa [map_add, twoCochain_alt a x, twoCochain_alt a y] using twoCochain_alt a (x + y)
 
-/--
-@isnad1 id=eq.0h5v.s12.0b24b09b07b4 from=seed src=0 shape=59bc30de vocab=2bf6d91c
--/
 @[simp]
 lemma twoCochain_val_apply (a : twoCochain R L M) (x : L) :
     a.val x = a x :=
   rfl
 
-/--
-@isnad1 id=eq.0h7v.s14.214cc90a2265 from=seed src=0 shape=15e781f2 vocab=1d748893
--/
 @[simp]
 lemma add_apply_apply (a b : twoCochain R L M) (x y : L) :
     (a + b) x y = a x y + b x y := by
   rfl
 
-
-/--
-@isnad1 id=eq.0h7v.s13.f4d0e014b244 from=seed src=0 shape=ab32d789 vocab=2534dd75
--/
 @[simp]
 lemma smul_apply_apply (r : R) (a : twoCochain R L M) (x y : L) :
     (r • a) x y = r • (a x y) := by
@@ -115,7 +99,6 @@ end
 variable [LieRingModule L M] [LieModule R L M]
 
 /-- The coboundary operator taking degree 1 cochains to degree 2 cochains. -/
-@[simps]
 def d₁₂ : oneCochain R L M →ₗ[R] twoCochain R L M where
   toFun f :=
     { val :=
@@ -129,16 +112,14 @@ def d₁₂ : oneCochain R L M →ₗ[R] twoCochain R L M where
   map_add' _ _ := by ext; simp; abel
   map_smul' _ _ := by ext; simp [smul_sub]
 
-/--
-@isnad1 id=eq.0h6v.s13.12f524790df3 from=seed src=0 shape=4d9fb65d vocab=d934a31d
--/
 @[simp]
 lemma d₁₂_apply_apply (f : oneCochain R L M) (x y : L) :
     d₁₂ R L M f x y = ⁅x, f y⁆ - ⁅y, f x⁆ - f ⁅x, y⁆ := rfl
 
-/--
-@isnad1 id=eq.0h6v.s13.a6114e2bd4cf from=seed src=0 shape=48cfdf36 vocab=9e309ba4
--/
+@[deprecated d₁₂_apply_apply +typeChanged (since := "2026-10-06")]
+lemma d₁₂_apply_coe_apply_apply (f : oneCochain R L M) (x y : L) :
+    (d₁₂ R L M f).val x y = ⁅x, f y⁆ - ⁅y, f x⁆ - f ⁅x, y⁆ := rfl
+
 lemma d₁₂_apply_apply_ofTrivial [LieModule.IsTrivial L M] (f : oneCochain R L M) (x y : L) :
     d₁₂ R L M f x y = - f ⁅x, y⁆ := by
   simp [trivial_lie_zero]
@@ -150,34 +131,27 @@ def d₂₃ : twoCochain R L M →ₗ[R] L →ₗ[R] L →ₗ[R] L →ₗ[R] M w
       toFun y := {
         toFun z := ⁅x, a y z⁆ - ⁅y, a x z⁆ + ⁅z, a x y⁆ - a ⁅x, y⁆ z + a ⁅x, z⁆ y - a ⁅y, z⁆ x
         map_add' _ _ := by simp; abel
-        map_smul' _ _ := by simp; abel_nf; simp }
+        map_smul' _ _ := by simp [smul_sub] }
       map_add' _ _ := by ext; simp; abel
-      map_smul' _ _ := by ext; simp; abel_nf; simp }
+      map_smul' _ _ := by ext; simp [smul_sub] }
     map_add' _ _ := by ext; simp; abel
-    map_smul' _ _ := by ext; simp; abel_nf; simp }
+    map_smul' _ _ := by ext; simp [smul_sub] }
   map_add' _ _ := by ext; simp; abel
-  map_smul' _ _ := by ext; simp; abel_nf; simp
+  map_smul' _ _ := by ext; simp [smul_sub]
 
-/--
-@isnad1 id=eq.0h7v.s15.036648731068 from=seed src=0 shape=b0f768e1 vocab=fb8f6f85
--/
 @[simp]
 lemma d₂₃_apply (a : twoCochain R L M) (x y z : L) :
     d₂₃ R L M a x y z =
       ⁅x, a y z⁆ - ⁅y, a x z⁆ + ⁅z, a x y⁆ - a ⁅x, y⁆ z + a ⁅x, z⁆ y - a ⁅y, z⁆ x :=
   rfl
 
-/--
-@isnad1 id=eq.0h3v.s13.df484e6865b4 from=seed src=0 shape=77bb7190 vocab=7146911c
--/
 lemma d₂₃_comp_d₁₂ : (d₂₃ R L M) ∘ₗ (d₁₂ R L M) = 0 := by
   ext a x y z
-  have (a : oneCochain R L M) (x : L) : d₁₂ R L M a x = (d₁₂ R L M a).val x := rfl
-  simp only [LinearMap.comp_apply, d₂₃_apply, LinearMap.zero_apply, this,
-    d₁₂_apply_coe_apply_apply R L M, lie_sub, lie_lie]
+  simp only [LinearMap.comp_apply, d₂₃_apply, LinearMap.zero_apply,
+    d₁₂_apply_apply R L M, lie_sub, lie_lie]
   rw [leibniz_lie y x, leibniz_lie z x, leibniz_lie z y]
   have : a ⁅y, ⁅z, x⁆⁆ = a ⁅x, ⁅z, y⁆⁆ + a ⁅z, ⁅y, x⁆⁆ := by
-    rw [congr_arg a (leibniz_lie y z x), ← lie_skew, ← lie_skew z y, lie_neg, map_add]
+    rw [congr(a $(leibniz_lie y z x)), ← lie_skew, ← lie_skew z y, lie_neg, map_add]
   simp only [lie_lie, sub_add_cancel, map_sub, ← lie_skew x y, ← lie_skew x z, ← lie_skew y z,
     lie_neg, map_neg, this]
   abel
@@ -185,15 +159,9 @@ lemma d₂₃_comp_d₁₂ : (d₂₃ R L M) ∘ₗ (d₁₂ R L M) = 0 := by
 /-- A Lie 2-cocycle is a 2-cochain that is annihilated by the coboundary map. -/
 def twoCocycle : Submodule R (twoCochain R L M) := LinearMap.ker (d₂₃ R L M)
 
-/--
-@isnad1 id=iff.0h4v.s15.4dd15f879d78 from=seed src=0 shape=b8d3ead6 vocab=a02a0055
--/
 lemma mem_twoCocycle_iff (a : twoCochain R L M) : a ∈ twoCocycle R L M ↔ d₂₃ R L M a = 0 := by
   simp [twoCocycle]
 
-/--
-@isnad1 id=iff.0h4v.s14.8f62be753ff7 from=seed src=0 shape=2863bf2b vocab=7d5545ab
--/
 lemma mem_twoCocycle_iff_of_trivial [LieModule.IsTrivial L M] (a : twoCochain R L M) :
     a ∈ twoCocycle R L M ↔
       ∀ (x y z : L), a x ⁅y, z⁆ = a ⁅x, y⁆ z + a y ⁅x, z⁆ := by

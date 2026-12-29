@@ -2,15 +2,15 @@
 Copyright (c) 2024 Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public meta import Lean.Meta.Tactic.TryThis
+public meta import Lean.Meta.TryThis
 -- Import this linter explicitly to ensure that
 -- this file has a valid copyright header and module docstring.
 public meta import Tengoku.Seed.Tactic.Linter.Header  -- shake: keep
-public import Lean.Meta.TryThis
 
 /-!
 # Adaptation notes
@@ -36,7 +36,8 @@ def reportAdaptationNote (f : Syntax → Meta.Tactic.TryThis.Suggestion) : MetaM
     logError "Adaptation notes must be followed by a /-- comment -/"
     let trailing := if let .original (trailing := s) .. := stx[0].getTailInfo then s else default
     let doc : Syntax :=
-      Syntax.node2 .none ``Parser.Command.docComment (mkAtom "/--") (mkAtom "comment -/")
+      Syntax.node2 .none ``Parser.Command.docComment (mkAtom "/--")
+        (Syntax.node2 .none ``Parser.Command.commentBody (mkAtom "comment ") (mkAtom "-/"))
     -- Optional: copy the original whitespace after the `#adaptation_note` token
     -- to after the docstring comment
     let doc := doc.updateTrailing trailing
@@ -69,7 +70,6 @@ def adaptationNoteTermElab : Elab.Term.TermElab
     reportAdaptationNote (fun s => (⟨s⟩ : Term))
     Elab.Term.elabTerm t expectedType?
   | _ => fun _ => Elab.throwUnsupportedSyntax
-
 
 #adaptation_note /-- This is a test -/
 

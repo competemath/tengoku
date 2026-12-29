@@ -2,7 +2,7 @@
 Copyright (c) 2023 Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,6 +19,7 @@ While `binop%` tries to solve for a single minimal type, `fbinop%` tries to solv
 the parameterized problem of solving for a single minimal "functor."
 
 The code is drawn from the Lean 4 core `binop%` elaborator. Two simplifications made were
+
 1. It is assumed that every `f` has a "homogeneous" instance
    (think `Set.prod : Set α → Set β → Set (α × β)`).
 2. It is assumed that there are no "non-homogeneous" default instances.

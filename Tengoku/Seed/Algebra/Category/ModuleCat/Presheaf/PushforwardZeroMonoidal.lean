@@ -2,12 +2,11 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf.Monoidal
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf.Pushforward
 
 /-!
 # The pushforward functor is monoidal
@@ -16,7 +15,6 @@ If `F : C ⥤ D` is a functor and `R : Dᵒᵖ ⥤ CommRingCat` is a presheaf
 of commutative rings, then the pushforward functor from the category
 of presheaves of modules on `R` to the category of presheaves of
 modules on `F.op ⋙ R` is monoidal.
-
 -/
 
 public section

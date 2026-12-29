@@ -2,14 +2,14 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Part
 public import Tengoku.Seed.Order.Hom.Basic
-public import Tengoku.Seed.Tactic.Common
 public import Tengoku.Seed.Tactic.Attr.Core
+public import Tengoku.Seed.Tactic.Common
 
 /-!
 # Monotonicity of monadic operations on `Part`
@@ -66,6 +66,6 @@ namespace OrderHom
 @[simps]
 def partBind (f : α →o Part β) (g : α →o β → Part γ) : α →o Part γ where
   toFun x := (f x).bind (g x)
-  monotone' := f.2.partBind g.2
+  monotone' := f.monotone'.partBind g.monotone'
 
 end OrderHom

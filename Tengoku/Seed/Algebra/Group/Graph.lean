@@ -2,7 +2,7 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -40,7 +40,7 @@ namespace MonoidHom
 /-- The graph of a monoid homomorphism as a submonoid.
 
 See also `MonoidHom.graph` for the graph as a subgroup. -/
-@[to_additive
+@[to_additive (attr := simps! coe)
 /-- The graph of a monoid homomorphism as a submonoid.
 
 See also `AddMonoidHom.graph` for the graph as a subgroup. -/]
@@ -48,11 +48,6 @@ def mgraph (f : G →* H) : Submonoid (G × H) where
   carrier := {x | f x.1 = x.2}
   one_mem' := map_one f
   mul_mem' {x y} := by simp +contextual
-
--- TODO: Can `to_additive` be smarter about `simps`?
-attribute [simps! coe] mgraph
-attribute [simps! coe] AddMonoidHom.mgraph
-attribute [to_additive existing] coe_mgraph
 
 @[to_additive (attr := simp)]
 lemma mem_mgraph {f : G →* H} {x : G × H} : x ∈ f.mgraph ↔ f x.1 = x.2 := .rfl
@@ -126,7 +121,7 @@ graph of some monoid homomorphism `f : H → I`. -/]
 lemma Submonoid.exists_eq_mgraph {G : Submonoid (H × I)} (hG₁ : Bijective (Prod.fst ∘ G.subtype)) :
     ∃ f : H →* I, G = f.mgraph := by
   simpa using MonoidHom.exists_mrange_eq_mgraph hG₁.surjective
-    fun a b h ↦ congr_arg (Prod.snd ∘ G.subtype) (hG₁.injective h)
+    fun a b h ↦ congr($(hG₁.injective h).val.snd)
 
 /-- **Goursat's lemma** for monoid isomorphisms.
 

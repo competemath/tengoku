@@ -2,12 +2,13 @@
 Copyright (c) 2021 Riccardo Brasca. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Riccardo Brasca
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
 public import Tengoku.Seed.LinearAlgebra.Dimension.Finite
+
+import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Finite and free modules using matrices
@@ -23,7 +24,6 @@ We provide some instances for finite and free modules involving matrices.
 -/
 
 public section
-
 
 universe u u' v w
 
@@ -83,7 +83,7 @@ instance Finite.algHom : Finite (M →ₐ[K] L) :=
 open Cardinal
 
 theorem cardinalMk_algHom_le_rank : #(M →ₐ[K] L) ≤ lift.{v} (Module.rank K M) := by
-  convert! (linearIndependent_algHom_toLinearMap K M L).cardinal_lift_le_rank
+  convert (linearIndependent_algHom_toLinearMap K M L).cardinal_lift_le_rank
   · rw [lift_id]
   · have := Module.nontrivial K L
     rw [lift_id, Module.rank_linearMap_self]

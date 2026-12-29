@@ -2,13 +2,13 @@
 Copyright (c) 2022 Yuyang Zhao. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuyang Zhao
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Std.Classes.Order
 
-@[expose] public section
+public section
 
 namespace Batteries.PairingHeapImp
 
@@ -296,7 +296,7 @@ With a `PairingHeap`, `insert` and `merge` are `O(1)`, `deleteMin` is amortized 
 Note that `deleteMin` may be `O(n)` in a single operation. So if you need an efficient
 persistent priority queue, you should use other data structures with better worst-case time.
 -/
-def PairingHeap (α : Type u) (le : α → α → Bool) :=
+@[expose] def PairingHeap (α : Type u) (le : α → α → Bool) :=
   { h : Heap α // h.WF le }
 
 /-- `O(1)`. Make a new empty pairing heap. -/

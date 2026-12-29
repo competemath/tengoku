@@ -2,13 +2,13 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.Grp.Basic
-public import Tengoku.Seed.CategoryTheory.ShrinkYoneda
 public import Tengoku.Seed.Algebra.Group.Shrink
+public import Tengoku.Seed.CategoryTheory.ShrinkYoneda
 
 /-!
 # Shrinking a functor to `GrpCat`
@@ -33,7 +33,7 @@ monoids are `w`-small. -/
 @[simps, pp_with_univ]
 noncomputable def GrpCat.shrinkFunctor (F : C ⥤ GrpCat.{w'}) [∀ X, Small.{w} (F.obj X)] :
     C ⥤ GrpCat.{w} where
-  obj X := GrpCat.of (Shrink.{w} (F.obj X))
+  obj X := ↧(Shrink.{w} (F.obj X))
   map {X Y} f := GrpCat.ofHom <|
     (Shrink.mulEquiv.symm.toMonoidHom.comp (F.map f).hom).comp Shrink.mulEquiv.toMonoidHom
 

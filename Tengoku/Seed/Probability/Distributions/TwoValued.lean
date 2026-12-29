@@ -2,13 +2,11 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.Integral.Bochner.Basic
 public import Tengoku.Seed.Probability.CondVar
-
 
 /-!
 # Distributions on two values
@@ -33,7 +31,7 @@ lemma integral_of_ae_eq_zero_or_one (hXmeas : AEMeasurable X μ) (hX : ∀ᵐ ω
   by_cases h : μ {ω | X ω = 1} = ⊤
   · simp [h, Measure.real, Set.preimage, integral_undef, Integrable, HasFiniteIntegral]
   rw [integral_add_measure ⟨by fun_prop, by simp [HasFiniteIntegral]⟩ <|
-    .smul_measure (by simp [integrable_dirac]) h]
+    .smul_measure (by simp [integrable_dirac]) (c := μ (X ⁻¹' {1})) h]
   simp [Measure.real, Set.preimage]
 
 /-- If a random variable is ae equal to `0` or `1`, then one minus its expectation is equal to the
@@ -47,7 +45,6 @@ lemma integral_one_sub_of_ae_eq_zero_or_one (hXmeas : AEMeasurable X μ)
     _ = μ.real {ω | X ω = 0} := by simp
 
 end MeasureTheory
-
 
 namespace ProbabilityTheory
 variable {Ω : Type*} {m : MeasurableSpace Ω} {X Y : Ω → ℝ} {μ : Measure ℝ}

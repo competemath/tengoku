@@ -2,19 +2,20 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Joey van Langen, Casper Putz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.CharP.Defs
 public import Tengoku.Seed.Algebra.Group.Fin.Basic
-public import Tengoku.Seed.Algebra.Ring.ULift
+public import Tengoku.Seed.Algebra.Ring.GrindInstances
 public import Tengoku.Seed.Algebra.Ring.Opposite
+public import Tengoku.Seed.Algebra.Ring.ULift
 public import Tengoku.Seed.Data.Int.ModEq
 public import Tengoku.Seed.Data.Nat.Cast.Prod
-public import Tengoku.Seed.Data.ULift
 public import Tengoku.Seed.Order.Interval.Set.Defs
-public import Tengoku.Seed.Algebra.Ring.GrindInstances
+
+import Tengoku.Seed.Data.ULift
 
 /-!
 # Characteristic of semirings
@@ -71,7 +72,7 @@ lemma intCast_eq_intCast : (a : R) = b ↔ a ≡ b [ZMOD p] := by
 lemma intCast_eq_intCast_mod : (a : R) = a % (p : ℤ) :=
   (CharP.intCast_eq_intCast R p).mpr (Int.mod_modEq a p).symm
 
-lemma intCast_injOn_Ico [IsRightCancelAdd R] : InjOn (Int.cast : ℤ → R) (Ico 0 p) := by
+lemma intCast_injOn_Ico : InjOn (Int.cast : ℤ → R) (Ico 0 p) := by
   rintro a ⟨ha₀, ha⟩ b ⟨hb₀, hb⟩ hab
   lift a to ℕ using ha₀
   lift b to ℕ using hb₀
@@ -126,11 +127,10 @@ lemma Ring.neg_one_ne_one_of_char_ne_two {R : Type*} [NonAssocRing R] [Nontrivia
 
 /-- Characteristic `≠ 2` in a domain implies that `-a = a` iff `a = 0`. -/
 lemma Ring.eq_self_iff_eq_zero_of_char_ne_two {R : Type*} [NonAssocRing R] [Nontrivial R]
-    [NoZeroDivisors R] (hR : ringChar R ≠ 2) {a : R} : -a = a ↔ a = 0 :=
-  ⟨fun h =>
-    (mul_eq_zero.mp <| (two_mul a).trans <| neg_eq_iff_add_eq_zero.mp h).resolve_left
-      (Ring.two_ne_zero hR),
-    fun h => ((congr_arg (fun x => -x) h).trans neg_zero).trans h.symm⟩
+    [NoZeroDivisors R] (hR : ringChar R ≠ 2) {a : R} : -a = a ↔ a = 0 where
+  mp h := (mul_eq_zero.mp <| (two_mul a).trans <| neg_eq_iff_add_eq_zero.mp h).resolve_left
+    (Ring.two_ne_zero hR)
+  mpr h := by simp [h]
 
 end
 
@@ -146,13 +146,13 @@ instance Nat.lcm.charP [CharP S q] : CharP (R × S) (Nat.lcm p q) where
 /-- The characteristic of the product of two rings of the same characteristic
   is the same as the characteristic of the rings -/
 instance Prod.charP [CharP S p] : CharP (R × S) p := by
-  convert! Nat.lcm.charP R S p p; simp
+  convert Nat.lcm.charP R S p p; simp
 
 instance Prod.charZero_of_left [CharZero R] : CharZero (R × S) where
-  cast_injective _ _ h := CharZero.cast_injective congr(Prod.fst $h)
+  cast_injective _ _ h := CharZero.cast_injective congr($(h).fst)
 
 instance Prod.charZero_of_right [CharZero S] : CharZero (R × S) where
-  cast_injective _ _ h := CharZero.cast_injective congr(Prod.snd $h)
+  cast_injective _ _ h := CharZero.cast_injective congr($(h).snd)
 
 end Prod
 

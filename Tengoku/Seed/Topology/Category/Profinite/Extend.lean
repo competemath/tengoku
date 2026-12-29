@@ -2,15 +2,15 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.CategoryTheory.Filtered.Final
 public import Tengoku.Seed.Topology.Category.Profinite.AsLimit
 public import Tengoku.Seed.Topology.Category.Profinite.CofilteredLimit
-public import Tengoku.Seed.CategoryTheory.Filtered.Final
-/-!
 
+/-!
 # Extending cones in `Profinite`
 
 Let `(Sᵢ)_{i : I}` be a family of finite sets indexed by a cofiltered category `I` and let `S` be
@@ -49,7 +49,7 @@ lemma exists_hom (hc : IsLimit c) {X : FintypeCat} (f : c.pt ⟶ toProfinite.obj
   obtain ⟨i, g, h⟩ := exists_locallyConstant.{_, u} c hc f'
   refine ⟨i, ⟨↾g⟩, ?_⟩
   ext x
-  exact LocallyConstant.congr_fun h x
+  congrm $h x
 
 namespace Extend
 
@@ -96,8 +96,7 @@ lemma functor_initial (hc : IsLimit c) [∀ i, Epi (c.π.app i)] : Initial (func
     exact ⟨⟨i⟩, ⟨StructuredArrow.homMk g h.symm⟩⟩
   · intro ⟨_, X, (f : c.pt ⟶ _)⟩ ⟨i⟩ ⟨_, (s : F.obj i ⟶ X), (w : f = c.π.app i ≫ _)⟩
       ⟨_, (s' : F.obj i ⟶ X), (w' : f = c.π.app i ≫ _)⟩
-    simp only [StructuredArrow.hom_eq_iff,
-      StructuredArrow.comp_right]
+    simp only [StructuredArrow.ext_iff, StructuredArrow.comp_right]
     refine ⟨⟨i⟩, 𝟙 _, ?_⟩
     simp only [CategoryTheory.Functor.map_id]
     rw [w] at w'
@@ -117,7 +116,6 @@ section Limit
 
 variable {C : Type*} [Category* C] (G : Profinite ⥤ C)
 
-set_option backward.defeqAttrib.useBackward true in
 /--
 Given a functor `G` from `Profinite` and `S : Profinite`, we obtain a cone on
 `(StructuredArrow.proj S toProfinite ⋙ toProfinite ⋙ G)` with cone point `G.obj S`.
@@ -149,7 +147,6 @@ section Colimit
 
 variable {C : Type*} [Category* C] (G : Profiniteᵒᵖ ⥤ C)
 
-set_option backward.defeqAttrib.useBackward true in
 /--
 Given a functor `G` from `Profiniteᵒᵖ` and `S : Profinite`, we obtain a cocone on
 `(CostructuredArrow.proj toProfinite.op ⟨S⟩ ⋙ toProfinite.op ⋙ G)` with cocone point `G.obj ⟨S⟩`.
@@ -165,8 +162,7 @@ def cocone (S : Profinite) :
     app := fun i ↦ G.map i.hom
     naturality := fun _ _ f ↦ (by
       have := f.w
-      simp only [op_obj, const_obj_obj, op_map, CostructuredArrow.right_eq_id, const_obj_map,
-        Category.comp_id] at this
+      simp only [op_obj, op_map] at this
       simp [← map_comp, this]) }
 
 example : G.mapCocone c.op = (cocone G c.pt).whisker (functorOp c) := rfl

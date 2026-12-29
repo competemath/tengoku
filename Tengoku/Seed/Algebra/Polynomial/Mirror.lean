@@ -2,11 +2,10 @@
 Copyright (c) 2020 Thomas Browning. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.NatAntidiagonal
 public import Tengoku.Seed.Algebra.Polynomial.Reverse
 
 /-!
@@ -18,17 +17,15 @@ divisible by `X`.
 
 ## Main definitions
 
-- `Polynomial.mirror`
+* `Polynomial.mirror`
 
 ## Main results
 
-- `Polynomial.mirror_mul_of_domain`: `mirror` preserves multiplication.
-- `Polynomial.irreducible_of_mirror`: an irreducibility criterion involving `mirror`
-
+* `Polynomial.mirror_mul_of_domain`: `mirror` preserves multiplication.
+* `Polynomial.irreducible_of_mirror`: an irreducibility criterion involving `mirror`
 -/
 
 @[expose] public section
-
 
 namespace Polynomial
 
@@ -57,7 +54,7 @@ theorem mirror_C (a : R) : (C a).mirror = C a :=
 theorem mirror_X : X.mirror = (X : R[X]) :=
   mirror_monomial 1 (1 : R)
 
-theorem mirror_natDegree : p.mirror.natDegree = p.natDegree := by
+@[simp] theorem mirror_natDegree : p.mirror.natDegree = p.natDegree := by
   by_cases hp : p = 0
   · rw [hp, mirror_zero]
   nontriviality R
@@ -65,6 +62,7 @@ theorem mirror_natDegree : p.mirror.natDegree = p.natDegree := by
     tsub_add_cancel_of_le p.natTrailingDegree_le_natDegree]
   rwa [leadingCoeff_X_pow, mul_one, reverse_leadingCoeff, Ne, trailingCoeff_eq_zero]
 
+@[simp]
 theorem mirror_natTrailingDegree : p.mirror.natTrailingDegree = p.natTrailingDegree := by
   by_cases hp : p = 0
   · rw [hp, mirror_zero]
@@ -110,9 +108,7 @@ theorem mirror_eval_one : p.mirror.eval 1 = p.eval 1 := by
       rwa [coeff_mirror, revAt_invol]
   · exact fun n _ _ => p.coeff_mirror n
 
-theorem mirror_mirror : p.mirror.mirror = p :=
-  Polynomial.ext fun n => by
-    rw [coeff_mirror, coeff_mirror, mirror_natDegree, mirror_natTrailingDegree, revAt_invol]
+theorem mirror_mirror : p.mirror.mirror = p := by ext; simp [coeff_mirror]
 
 variable {p q}
 

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,17 +18,16 @@ that `P` descends along `P'` from a codescent property of ring homomorphisms.
 
 ## Main results
 
-- `HasRingHomProperty.descendsAlong`: if `P` is a local property induced by `Q`, `P'` implies
+* `HasRingHomProperty.descendsAlong`: if `P` is a local property induced by `Q`, `P'` implies
   `Q'` on global sections of affines and `Q` codescends along `Q'`, then `P` descends along `P'`.
-- `HasAffineProperty.descendsAlong_of_affineAnd`: if `P` is given by `affineAnd Q`, `P'` implies
+* `HasAffineProperty.descendsAlong_of_affineAnd`: if `P` is given by `affineAnd Q`, `P'` implies
   `Q'` on global sections of affines and `Q` codescends along `Q'`, then `P` descends along `P'`
   (see TODOs).
 
 ## TODO
 
-- Show that affine morphisms descend along faithfully-flat morphisms. This will make
+* Show that affine morphisms descend along faithfully-flat morphisms. This will make
   `HasAffineProperty.descendsAlong_of_affineAnd` useful.
-
 -/
 
 public section
@@ -45,7 +44,6 @@ set_option backward.isDefEq.respectTransparency false in
 /--
 If `P` is local at the source, every quasi-compact scheme is dominated by an
 affine scheme via `p : Y ⟶ X` such that `p` satisfies `P`.
-@isnad1 id=ex.0h2v.s6.16af106a63f2 from=seed src=0 shape=91b94a91 vocab=4e39076b
 -/
 lemma Scheme.exists_hom_isAffine_of_isZariskiLocalAtSource (X : Scheme.{u}) [CompactSpace X]
     [IsZariskiLocalAtSource P] [P.ContainsIdentities] :
@@ -55,15 +53,12 @@ lemma Scheme.exists_hom_isAffine_of_isZariskiLocalAtSource (X : Scheme.{u}) [Com
   refine ⟨_, p, ⟨fun x ↦ ?_⟩, ?_, inferInstance⟩
   · obtain ⟨i, x, rfl⟩ := X.affineCover.finiteSubcover.exists_eq x
     use Sigma.ι X.affineCover.finiteSubcover.X i x
-    rw [← Scheme.Hom.comp_apply, Sigma.ι_desc]
+    rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
   · rw [IsZariskiLocalAtSource.iff_of_openCover (P := P) (sigmaOpenCover _)]
     exact fun i ↦ by simpa [p] using IsZariskiLocalAtSource.of_isOpenImmersion _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- If `P` is local at the target, to show `P` descends along `P'` we may assume
-the base to be affine.
-@isnad1 id=descends.0h3v.s6.d30cbb1bc1d6 from=seed src=0 shape=d964d096 vocab=1535981d
--/
+the base to be affine. -/
 lemma IsZariskiLocalAtTarget.descendsAlong [IsZariskiLocalAtTarget P] [P'.IsStableUnderBaseChange]
     (H : ∀ {R : CommRingCat.{u}} {X Y : Scheme.{u}} (f : X ⟶ Spec R) (g : Y ⟶ Spec R),
       P' f → P (pullback.fst f g) → P g) :
@@ -95,9 +90,6 @@ lemma IsZariskiLocalAtTarget.descendsAlong [IsZariskiLocalAtTarget P] [P'.IsStab
 variable (Q Q' : ∀ {R S : Type u} [CommRing R] [CommRing S], (R →+* S) → Prop)
 
 variable {Q Q'} in
-/--
-@isnad1 id=var.2h12v.s8.d3638270df68 from=seed src=0 shape=304afe56 vocab=9ab45373
--/
 lemma of_pullback_fst_Spec_of_codescendsAlong [P.RespectsIso]
     (hQQ' : RingHom.CodescendsAlong Q Q')
     (H₁ : ∀ {R S : CommRingCat.{u}} {f : R ⟶ S}, P' (Spec.map f) → Q' f.hom)
@@ -116,9 +108,7 @@ lemma of_pullback_fst_Spec_of_codescendsAlong [P.RespectsIso]
 
 /-- If `X` admits a morphism `p : T ⟶ X` from an affine scheme satisfying `P'`, to
 show a property descends along a morphism `f : X ⟶ Z` satisfying `P'`, `X` may assumed to
-be affine.
-@isnad1 id=var.0h13v.s7.01f6b2ebe466 from=seed src=0 shape=5a0189a1 vocab=4add7067
--/
+be affine. -/
 lemma IsStableUnderBaseChange.of_pullback_fst_of_isAffine [P'.RespectsIso]
     [P'.IsStableUnderComposition] [P.IsStableUnderBaseChange]
     (H : ∀ {R : CommRingCat.{u}} {S X : Scheme.{u}} (f : Spec R ⟶ S) (g : X ⟶ S),
@@ -140,9 +130,6 @@ variable
 
 set_option backward.isDefEq.respectTransparency.types false in
 include H₁ in
-/--
-@isnad1 id=descends.1h3v.s7.52868100c792 from=seed src=0 shape=b08aa829 vocab=82423267
--/
 lemma IsZariskiLocalAtTarget.descendsAlong_inf_quasiCompact [IsZariskiLocalAtTarget P]
     (H : ∀ {R S : CommRingCat.{u}} {Y : Scheme.{u}} (φ : R ⟶ S) (g : Y ⟶ Spec R),
       P' (Spec.map φ) → P (pullback.fst (Spec.map φ) g) → P g) :
@@ -165,14 +152,13 @@ include H₁ H₂ in
 /--
 Let `P` be the morphism property associated to the ring hom property `Q`. Suppose
 
-- `P'` implies `Q'` on global sections for affine schemes,
-- `P'` is satisfied for all surjective, local isomorphisms, and
-- `Q` codescend along `Q'`.
+* `P'` implies `Q'` on global sections for affine schemes,
+* `P'` is satisfied for all surjective, local isomorphisms, and
+* `Q` codescend along `Q'`.
 
 Then `P` descends along quasi-compact morphisms satisfying `P'`.
 
 Note: The second condition is in particular satisfied for faithfully flat morphisms.
-@isnad1 id=descends.2h5v.s8.5f7860b20d89 from=seed src=0 shape=9107efb1 vocab=bb49cf1c
 -/
 nonrec lemma HasRingHomProperty.descendsAlong [HasRingHomProperty P Q]
     (hQQ' : RingHom.CodescendsAlong Q Q') :
@@ -194,15 +180,14 @@ include H₁ H₂ in
 /--
 Let `P` be a morphism property associated with `affineAnd Q`. Suppose
 
-- `P'` implies `Q'` on global sections on affine schemes,
-- `P'` is satisfied for surjective, local isomorphisms,
-- affine morphisms descend along `P''`, and
-- `Q` codescends along `Q'`,
+* `P'` implies `Q'` on global sections on affine schemes,
+* `P'` is satisfied for surjective, local isomorphisms,
+* affine morphisms descend along `P''`, and
+* `Q` codescends along `Q'`,
 
 Then `P` descends along quasi-compact morphisms satisfying `P'`.
 
 Note: The second condition is in particular satisfied for faithfully flat morphisms.
-@isnad1 id=descends.4h5v.s8.a43b4e269ce3 from=seed src=0 shape=1203dd16 vocab=fd6b8aaf
 -/
 nonrec lemma HasAffineProperty.descendsAlong_of_affineAnd
     (hP : HasAffineProperty P (affineAnd Q)) [MorphismProperty.DescendsAlong @IsAffineHom P']
@@ -211,7 +196,7 @@ nonrec lemma HasAffineProperty.descendsAlong_of_affineAnd
   apply IsZariskiLocalAtTarget.descendsAlong_inf_quasiCompact _ _ H₁
   introv h hf
   have : IsAffine Y := by
-    convert! isAffine_of_isAffineHom g
+    convert isAffine_of_isAffineHom g
     exact MorphismProperty.of_pullback_fst_of_descendsAlong h <|
       AlgebraicGeometry.HasAffineProperty.affineAnd_le_isAffineHom P inferInstance _ hf
   wlog hY : ∃ S, Y = Spec S generalizing Y

@@ -2,7 +2,7 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,7 @@ public import Tengoku.Seed.RingTheory.Flat.Basic
 `M` is flat if `· ⊗ M` preserves finite limits (equivalently, pullbacks, or equalizers).
 If `R` is a ring, an `R`-module `M` is flat if and only if it is mono-flat, and to show
 a module is flat, it suffices to check inclusions of finitely generated ideals into `R`.
-See <https://stacks.math.columbia.edu/tag/00HD>.
+See {url}`https://stacks.math.columbia.edu/tag/00HD`.
 
 ## Main theorems
 
@@ -25,6 +25,11 @@ See <https://stacks.math.columbia.edu/tag/00HD>.
   `Module.Flat.iff_lTensor_injective'`, `Module.Flat.iff_rTensor_injective'`:
   A module `M` over a ring `R` is flat iff for all (finitely generated) ideals `I` of `R`, the
   tensor product of the inclusion `I → R` and the identity `M → M` is injective.
+
+## References
+
+* {cite "Lambek_1964"}[J. Lambek,
+  _A Module is Flat if and Only if its Character Module is Injective_]
 -/
 
 public section
@@ -51,7 +56,7 @@ lemma injective_characterModule_iff_rTensor_preserves_injective_linearMap :
   simp_rw [injective_iff, rTensor_injective_iff_lcomp_surjective, Surjective, DFunLike.ext_iff]; rfl
 
 /-- `CharacterModule M` is an injective module iff `M` is flat.
-See [Lambek_1964] for a self-contained proof. -/
+See {cite "Lambek_1964"}[Lambek 1964] for a self-contained proof. -/
 theorem iff_characterModule_injective [Small.{v} R] :
     Flat R M ↔ Module.Injective R (CharacterModule M) := by
   rw [injective_characterModule_iff_rTensor_preserves_injective_linearMap,

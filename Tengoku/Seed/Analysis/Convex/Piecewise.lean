@@ -2,7 +2,7 @@
 Copyright (c) 2025 Mitchell Horner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mitchell Horner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -31,7 +31,6 @@ This file proves convex and concave theorems for piecewise functions.
 
 public section
 
-
 variable {𝕜 E β : Type*} [Semiring 𝕜] [PartialOrder 𝕜]
   [AddCommMonoid E] [LinearOrder E] [IsOrderedAddMonoid E] [Module 𝕜 E]
   [PosSMulMono 𝕜 E] [AddCommGroup β] [PartialOrder β] [IsOrderedAddMonoid β]
@@ -39,9 +38,7 @@ variable {𝕜 E β : Type*} [Semiring 𝕜] [PartialOrder 𝕜]
 
 /-- The piecewise function `(Set.Iic e).piecewise f g` of a function `f` decreasing and convex on
 `Set.Iic e` and a function `g` increasing and convex on `Set.Ici e`, such that `f e = g e`, is
-convex on the universal set.
-@isnad1 id=convexon.5h6v.s9.4c2c127c97b7 from=seed src=0 shape=749f4365 vocab=422cbb74
--/
+convex on the universal set. -/
 theorem convexOn_univ_piecewise_Iic_of_antitoneOn_Iic_monotoneOn_Ici
     (hf : ConvexOn 𝕜 (Set.Iic e) f) (hg : ConvexOn 𝕜 (Set.Ici e) g)
     (h_anti : AntitoneOn f (Set.Iic e)) (h_mono : MonotoneOn g (Set.Ici e)) (h_eq : f e = g e) :
@@ -95,9 +92,7 @@ theorem convexOn_univ_piecewise_Iic_of_antitoneOn_Iic_monotoneOn_Ici
 
 /-- The piecewise function `(Set.Ici e).piecewise f g` of a function `f` increasing and convex on
 `Set.Ici e` and a function `g` decreasing and convex on `Set.Iic e`, such that `f e = g e`, is
-convex on the universal set.
-@isnad1 id=convexon.5h6v.s9.645aa169db53 from=seed src=0 shape=749f4365 vocab=422cbb74
--/
+convex on the universal set. -/
 theorem convexOn_univ_piecewise_Ici_of_monotoneOn_Ici_antitoneOn_Iic
     (hf : ConvexOn 𝕜 (Set.Ici e) f) (hg : ConvexOn 𝕜 (Set.Iic e) g)
     (h_mono : MonotoneOn f (Set.Ici e)) (h_anti : AntitoneOn g (Set.Iic e)) (h_eq : f e = g e) :
@@ -111,9 +106,7 @@ theorem convexOn_univ_piecewise_Ici_of_monotoneOn_Ici_antitoneOn_Iic
 
 /-- The piecewise function `(Set.Iic e).piecewise f g` of a function `f` increasing and concave on
 `Set.Iic e` and a function `g` decreasing and concave on `Set.Ici e`, such that `f e = g e`, is
-concave on the universal set.
-@isnad1 id=concaveo.5h6v.s9.5c4a668459ee from=seed src=0 shape=749f4365 vocab=ada5ab49
--/
+concave on the universal set. -/
 theorem concaveOn_univ_piecewise_Iic_of_monotoneOn_Iic_antitoneOn_Ici
     (hf : ConcaveOn 𝕜 (Set.Iic e) f) (hg : ConcaveOn 𝕜 (Set.Ici e) g)
     (h_mono : MonotoneOn f (Set.Iic e)) (h_anti : AntitoneOn g (Set.Ici e)) (h_eq : f e = g e) :
@@ -124,9 +117,7 @@ theorem concaveOn_univ_piecewise_Iic_of_monotoneOn_Iic_antitoneOn_Ici
 
 /-- The piecewise function `(Set.Ici e).piecewise f g` of a function `f` decreasing and concave on
 `Set.Ici e` and a function `g` increasing and concave on `Set.Iic e`, such that `f e = g e`, is
-concave on the universal set.
-@isnad1 id=concaveo.5h6v.s9.8290f287e6d0 from=seed src=0 shape=749f4365 vocab=ada5ab49
--/
+concave on the universal set. -/
 theorem concaveOn_univ_piecewise_Ici_of_antitoneOn_Ici_monotoneOn_Iic
     (hf : ConcaveOn 𝕜 (Set.Ici e) f) (hg : ConcaveOn 𝕜 (Set.Iic e) g)
     (h_anti : AntitoneOn f (Set.Ici e)) (h_mono : MonotoneOn g (Set.Iic e)) (h_eq : f e = g e) :

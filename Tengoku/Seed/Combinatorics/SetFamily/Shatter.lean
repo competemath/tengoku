@@ -2,14 +2,14 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Basic
 public import Tengoku.Seed.Combinatorics.SetFamily.Compression.Down
 public import Tengoku.Seed.Data.Fintype.Powerset
 public import Tengoku.Seed.Order.Interval.Finset.Nat
-public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Shattering families
@@ -37,7 +37,7 @@ variable {α : Type*} [DecidableEq α] {𝒜 ℬ : Finset (Finset α)} {s t : Fi
 
 /-- A set family `𝒜` shatters a set `s` if all subsets of `s` can be obtained as the intersection
 of `s` and some element of the set family, and we denote this `𝒜.Shatters s`. We also say that `s`
-is *traced* by `𝒜`. -/
+is _traced_ by `𝒜`. -/
 def Shatters (𝒜 : Finset (Finset α)) (s : Finset α) : Prop := ∀ ⦃t⦄, t ⊆ s → ∃ u ∈ 𝒜, s ∩ u = t
 
 instance : DecidablePred 𝒜.Shatters := fun _s ↦ decidableForallOfDecidableSubsets
@@ -171,9 +171,9 @@ lemma Shatters.of_compression (hs : (𝓓 a 𝒜).Shatters s) : 𝒜.Shatters s 
       rw [insert_eq_self.2 (mem_inter.1 ha).2] at hu
       exact hu.1 hu.2
     rw [insert_eq_self.2 <| inter_subset_right (s₁ := s) ?_] at hv
-    cases hv.1 hv.2
-    rw [hsv]
-    exact mem_insert_self _ _
+    · cases hv.1 hv.2
+    · rw [hsv]
+      exact mem_insert_self _ _
   · refine ⟨insert a u, hu.2, ?_⟩
     rw [inter_insert_of_notMem ha]
 

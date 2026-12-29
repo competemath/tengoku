@@ -2,12 +2,12 @@
 Copyright (c) 2025 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.ModuleEmbedding.Opposite
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Indization
+public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.ModuleEmbedding.Opposite
 
 /-!
 # The Freyd-Mitchell embedding theorem
@@ -73,7 +73,7 @@ small category, then this does not change anything.
 ## References
 
 * https://stacks.math.columbia.edu/tag/05PL
-* [M. Kashiwara, P. Schapira, *Categories and Sheaves*][Kashiwara2006], Section 9.6
+* {cite "Kashiwara2006"}[M. Kashiwara, P. Schapira, _Categories and Sheaves_], Section 9.6
 -/
 
 @[expose] public section
@@ -92,10 +92,12 @@ open ZeroObject in
 instance : Nonempty (AsSmall.{max u v} C) := ⟨0⟩
 
 variable (C) in
-/-- Given an abelian category `C`, this is a ring such that there is a full, faithful and exact
+/--
+Given an abelian category `C`, this is a ring such that there is a full, faithful and exact
 embedding `C ⥤ ModuleCat (EmbeddingRing C)`.
 
-It is probably not a good idea to unfold this. -/
+It is probably not a good idea to unfold this.
+-/
 def EmbeddingRing : Type (max u v) :=
   IsGrothendieckAbelian.OppositeModuleEmbedding.EmbeddingRing
     (Ind.yoneda (C := (AsSmall.{max u v} C)ᵒᵖ)).rightOp
@@ -124,10 +126,12 @@ private noncomputable def H :
 set_option backward.privateInPublic true in
 set_option backward.privateInPublic.warn false in
 variable (C) in
-/-- This is the full, faithful and exact embedding `C ⥤ ModuleCat (EmbeddingRing C)`. The fact that
+/--
+This is the full, faithful and exact embedding `C ⥤ ModuleCat (EmbeddingRing C)`. The fact that
 such a functor exists is called the Freyd-Mitchell embedding theorem.
 
-It is probably not a good idea to unfold this. -/
+It is probably not a good idea to unfold this.
+-/
 noncomputable def functor : C ⥤ ModuleCat.{max u v} (EmbeddingRing C) :=
   F C ⋙ G C ⋙ H C
 
@@ -164,9 +168,7 @@ instance : PreservesFiniteColimits (functor C) := by
 end FreydMitchell
 
 /-- The Freyd-Mitchell embedding theorem. See also `FreydMitchell.functor` for a functor which
-has the relevant instances.
-@isnad1 id=ex.0h1v.s6.65c261329df9 from=seed src=0 shape=5a5bdf8d vocab=6e3fd7a2
--/
+has the relevant instances. -/
 @[stacks 05PP]
 theorem freyd_mitchell (C : Type u) [Category.{v} C] [Abelian C] :
     ∃ (R : Type (max u v)) (_ : Ring R) (F : C ⥤ ModuleCat.{max u v} R),

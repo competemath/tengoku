@@ -2,16 +2,16 @@
 Copyright (c) 2020 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Control.Monad.Basic
 public import Tengoku.Seed.Control.Monad.Cont
-public import Tengoku.Seed.Control.Monad.Writer
 public import Tengoku.Seed.Logic.Equiv.Basic
 public import Tengoku.Seed.Logic.Equiv.Functor
-public import Tengoku.Seed.Control.Lawful
+
+import Tengoku.Seed.Control.Lawful
 
 /-!
 # Universe lifting for type families
@@ -27,18 +27,16 @@ to transport over to `Option.{v}`. `ULiftable` is an attempt at improving the si
 `Option.{u}` in a context that requires `Option.{v}`. It is often used in tandem with
 `ULift` but the two are purposefully decoupled.
 
-
 ## Main definitions
+
 * `ULiftable` class
 
 ## Tags
 
 universe polymorphism functor
-
 -/
 
 @[expose] public section
-
 
 universe v u₀ u₁ v₀ v₁ v₂ w w₀ w₁
 

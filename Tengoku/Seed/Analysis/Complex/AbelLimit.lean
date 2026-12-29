@@ -2,14 +2,15 @@
 Copyright (c) 2024 Jeremy Tan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Tan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Complex.Basic
-public import Tengoku.Seed.Analysis.SpecificLimits.Normed
-public import Tengoku.Seed.Tactic.Peel
-public import Tengoku.Seed.Tactic.Positivity
+
+import Tengoku.Seed.Analysis.SpecificLimits.Normed
+import Tengoku.Seed.Tactic.Peel
+import Tengoku.Seed.Tactic.Positivity
 
 /-!
 # Abel's limit theorem
@@ -27,12 +28,11 @@ left with angle less than `π`.
 
 ## References
 
-* https://planetmath.org/proofofabelslimittheorem
-* https://en.wikipedia.org/wiki/Abel%27s_theorem
+* {url}`https://planetmath.org/proofofabelslimittheorem`
+* {url}`https://en.wikipedia.org/wiki/Abel%27s_theorem`
 -/
 
 @[expose] public section
-
 
 open Filter Finset
 
@@ -51,9 +51,6 @@ def stolzSet (M : ℝ) : Set ℂ := {z | ‖z‖ < 1 ∧ ‖1 - z‖ < M * (1 - 
 /-- The cone to the left of `1` with angle `2θ` such that `tan θ = s`. -/
 def stolzCone (s : ℝ) : Set ℂ := {z | |z.im| < s * (1 - z.re)}
 
-/--
-@isnad1 id=eq.1h1v.s4.2526c4e773e7 from=seed src=0 shape=e64d07c6 vocab=11d56086
--/
 theorem stolzSet_empty {M : ℝ} (hM : M ≤ 1) : stolzSet M = ∅ := by
   ext z
   rw [stolzSet, Set.mem_ofPred, Set.mem_empty_iff_false, iff_false, not_and, not_lt, ← sub_pos]
@@ -63,9 +60,6 @@ theorem stolzSet_empty {M : ℝ} (hM : M ≤ 1) : stolzSet M = ∅ := by
     _ = ‖(1 : ℂ)‖ - ‖z‖ := by rw [one_mul, norm_one]
     _ ≤ _ := norm_sub_norm_le _ _
 
-/--
-@isnad1 id=le.1h1v.s6.276da3fd4a2d from=seed src=0 shape=b363b6b3 vocab=83f74369
--/
 theorem nhdsWithin_lt_le_nhdsWithin_stolzSet {M : ℝ} (hM : 1 < M) :
     (𝓝[<] 1).map ofReal ≤ 𝓝[stolzSet M] 1 := by
   rw [← tendsto_id']
@@ -75,7 +69,7 @@ theorem nhdsWithin_lt_le_nhdsWithin_stolzSet {M : ℝ} (hM : 1 < M) :
   refine ⟨Set.Ioo 0 2, isOpen_Ioo, by simp, fun x hx ↦ ?_⟩
   push _ ∈ _ at hx
   simp only [Set.mem_ofPred_eq, stolzSet, ← ofReal_one, ← ofReal_sub, norm_real,
-    norm_of_nonneg hx.1.1.le, norm_of_nonneg <| (sub_pos.mpr hx.2).le]
+    norm_of_nonneg hx.1.1.le, norm_of_nonneg (sub_pos.mpr hx.2).le]
   exact ⟨hx.2, lt_mul_left (sub_pos.mpr hx.2) hM⟩
 
 -- An ugly technical lemma
@@ -103,12 +97,9 @@ private lemma stolzCone_subset_stolzSet_aux' (s : ℝ) :
     _ < (2 * √(1 + s ^ 2) + 1) * (x / 2) := by gcongr; exact lt_add_one _
     _ ≤ _ := by gcongr; exact le_sub_comm.mpr H
 
-/--
-@isnad1 id=ex.1h1v.s6.fa51383fb129 from=seed src=0 shape=e4fc0260 vocab=1f315e3e
--/
 lemma stolzCone_subset_stolzSet_aux {s : ℝ} (hs : 0 < s) :
     ∃ M ε, 0 < M ∧ 0 < ε ∧ {z : ℂ | 1 - ε < z.re} ∩ stolzCone s ⊆ stolzSet M := by
-  peel stolzCone_subset_stolzSet_aux' s with M ε hM hε H
+  gconvert stolzCone_subset_stolzSet_aux' s with M ε hM hε H
   rintro z ⟨hzl, hzr⟩
   rw [Set.mem_ofPred_eq, sub_lt_comm, ← one_re, ← sub_re] at hzl
   rw [stolzCone, Set.mem_ofPred_eq, ← one_re, ← sub_re] at hzr
@@ -120,9 +111,6 @@ lemma stolzCone_subset_stolzSet_aux {s : ℝ} (hs : 0 < s) :
     ← norm_eq_sqrt_sq_add_sq] at H
   exact ⟨sub_pos.mp <| (mul_pos_iff_of_pos_left hM).mp <| (norm_nonneg _).trans_lt H, H⟩
 
-/--
-@isnad1 id=ex.1h1v.s6.50d74f25fa5b from=seed src=0 shape=4f5dbc6b vocab=84dd0d72
--/
 lemma nhdsWithin_stolzCone_le_nhdsWithin_stolzSet {s : ℝ} (hs : 0 < s) :
     ∃ M, 𝓝[stolzCone s] 1 ≤ 𝓝[stolzSet M] 1 := by
   obtain ⟨M, ε, _, hε, H⟩ := stolzCone_subset_stolzSet_aux hs
@@ -137,9 +125,7 @@ variable {f : ℕ → ℂ} {l : ℂ}
 
 /-- Auxiliary lemma for Abel's limit theorem. The difference between the sum `l` at 1 and the
 power series's value at a point `z` away from 1 can be rewritten as `1 - z` times a power series
-whose coefficients are tail sums of `l`.
-@isnad1 id=tendsto.2h3v.s7.23810e5c2739 from=seed src=0 shape=80db8fc9 vocab=866b708d
--/
+whose coefficients are tail sums of `l`. -/
 lemma abel_aux (h : Tendsto (fun n ↦ ∑ i ∈ range n, f i) atTop (𝓝 l)) {z : ℂ} (hz : ‖z‖ < 1) :
     Tendsto (fun n ↦ (1 - z) * ∑ i ∈ range n, (l - ∑ j ∈ range (i + 1), f j) * z ^ i)
       atTop (𝓝 (l - ∑' n, f n * z ^ n)) := by
@@ -172,9 +158,7 @@ lemma abel_aux (h : Tendsto (fun n ↦ ∑ i ∈ range n, f i) atTop (𝓝 l)) {
     simp only [zero_div, zero_add, tendsto_const_nhds_iff]
 
 /-- **Abel's limit theorem**. Given a power series converging at 1, the corresponding function
-is continuous at 1 when approaching 1 within a fixed Stolz set.
-@isnad1 id=tendsto.1h3v.s7.daf7859b42e2 from=seed src=0 shape=242fb90f vocab=8b827815
--/
+is continuous at 1 when approaching 1 within a fixed Stolz set. -/
 theorem tendsto_tsum_powerSeries_nhdsWithin_stolzSet
     (h : Tendsto (fun n ↦ ∑ i ∈ range n, f i) atTop (𝓝 l)) {M : ℝ} :
     Tendsto (fun z ↦ ∑' n, f n * z ^ n) (𝓝[stolzSet M] 1) (𝓝 l) := by
@@ -250,22 +234,17 @@ theorem tendsto_tsum_powerSeries_nhdsWithin_stolzSet
       _ = _ := by
         rw [← mul_rotate, mul_div_cancel_right₀ _ (by linarith only [zn]),
           div_mul_cancel₀ _ (by linarith only [hM])]
-  convert! add_lt_add S₁ S₂ using 1
+  convert add_lt_add S₁ S₂ using 1
   linarith only
 
 /-- **Abel's limit theorem**. Given a power series converging at 1, the corresponding function
-is continuous at 1 when approaching 1 within any fixed Stolz cone.
-@isnad1 id=tendsto.2h3v.s7.d9b7de01c1b8 from=seed src=0 shape=088c3349 vocab=4d57804c
--/
+is continuous at 1 when approaching 1 within any fixed Stolz cone. -/
 theorem tendsto_tsum_powerSeries_nhdsWithin_stolzCone
     (h : Tendsto (fun n ↦ ∑ i ∈ range n, f i) atTop (𝓝 l)) {s : ℝ} (hs : 0 < s) :
     Tendsto (fun z ↦ ∑' n, f n * z ^ n) (𝓝[stolzCone s] 1) (𝓝 l) :=
   (tendsto_tsum_powerSeries_nhdsWithin_stolzSet h).mono_left
     (nhdsWithin_stolzCone_le_nhdsWithin_stolzSet hs).choose_spec
 
-/--
-@isnad1 id=tendsto.1h2v.s7.23ea30949fb4 from=seed src=0 shape=cf9a1466 vocab=791098e0
--/
 theorem tendsto_tsum_powerSeries_nhdsWithin_lt
     (h : Tendsto (fun n ↦ ∑ i ∈ range n, f i) atTop (𝓝 l)) :
     Tendsto (fun z ↦ ∑' n, f n * z ^ n) ((𝓝[<] 1).map ofReal) (𝓝 l) :=
@@ -281,9 +260,7 @@ open Complex
 variable {f : ℕ → ℝ} {l : ℝ}
 
 /-- **Abel's limit theorem**. Given a real power series converging at 1, the corresponding function
-is continuous at 1 when approaching 1 from the left.
-@isnad1 id=tendsto.1h2v.s6.4c83e25f2979 from=seed src=0 shape=d7892936 vocab=1c7aab94
--/
+is continuous at 1 when approaching 1 from the left. -/
 theorem tendsto_tsum_powerSeries_nhdsWithin_lt
     (h : Tendsto (fun n ↦ ∑ i ∈ range n, f i) atTop (𝓝 l)) :
     Tendsto (fun x ↦ ∑' n, f n * x ^ n) (𝓝[<] 1) (𝓝 l) := by

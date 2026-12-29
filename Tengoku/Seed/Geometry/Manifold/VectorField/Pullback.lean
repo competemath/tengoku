@@ -2,15 +2,14 @@
 Copyright (c) 2024 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.VectorField
-public import Tengoku.Seed.Geometry.Manifold.ContMDiffMFDeriv
-public import Tengoku.Seed.Geometry.Manifold.MFDeriv.NormedSpace
 public import Tengoku.Seed.Geometry.Manifold.VectorBundle.MDifferentiable
-public import Tengoku.Seed.Geometry.Manifold.Notation
+
+import Tengoku.Seed.Geometry.Manifold.ContMDiffMFDeriv
 
 /-!
 # Vector fields in manifolds
@@ -88,7 +87,7 @@ namespace VectorField
 
 section Pullback
 
-/-! ### Pullback of vector fields in manifolds -/
+/-! ## Pullback of vector fields in manifolds -/
 
 open ContinuousLinearMap
 
@@ -243,8 +242,7 @@ lemma mpullbackWithin_comp_of_right
   rw [mfderivWithin_comp _ hg hf h hu, IsInvertible.inverse_comp_apply_of_right hf',
     Function.comp_apply]
 
-
-/-! ### Regularity of pullback of vector fields
+/-! ## Regularity of pullback of vector fields
 
 In this paragraph, we assume that the model space is complete, to ensure that the set of invertible
 linear maps is open and that inversion is a smooth map there. Otherwise, the pullback of vector
@@ -383,7 +381,6 @@ protected lemma _root_.MDifferentiable.mpullback_vectorField
 
 end MDifferentiability
 
-
 section ContMDiff
 
 variable [CompleteSpace E] [IsManifold I 1 M] [IsManifold I' 1 M']
@@ -513,7 +510,7 @@ protected lemma _root_.ContMDiffWithinAt.mpullbackWithin_vectorField' {u : Set M
     CMDiffAt[s] m (T% (mpullbackWithin I I' f V u)) x₀ := by
   have hn : 1 ≤ n := le_trans (by simp) hmn
   have hh : (mfderiv[s] f x₀).IsInvertible := by
-    convert! hf' using 1
+    convert hf' using 1
     exact (hf.mdifferentiableWithinAt <| by positivity).mfderivWithin_mono (hs _ hx₀) hu
   apply (hV.mpullbackWithin_vectorField_of_mem (hf.mono hu) hh hx₀ hs hmn
     hst).congr_of_eventuallyEq_of_mem _ hx₀

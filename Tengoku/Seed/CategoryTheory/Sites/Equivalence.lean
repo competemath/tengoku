@@ -2,13 +2,14 @@
 Copyright (c) 2023 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Sites.DenseSubsite.InducedTopology
 public import Tengoku.Seed.CategoryTheory.Sites.LocallyBijective
-public import Tengoku.Seed.CategoryTheory.Sites.PreservesLocallyBijective
+
+import Tengoku.Seed.CategoryTheory.Sites.PreservesLocallyBijective
 
 /-!
 # Equivalences of sheaf categories
@@ -24,19 +25,14 @@ sufficiently small limits in the sheaf category on the essentially small site.
 ## Main definitions
 
 * `CategoryTheory.Equivalence.sheafCongr` is the equivalence of sheaf categories.
-
 * `CategoryTheory.Equivalence.transportAndSheafify` is the functor which takes a presheaf on `C`,
   transports it over the equivalence to `D`, sheafifies there and then transports back to `C`.
-
 * `CategoryTheory.Equivalence.transportSheafificationAdjunction`: `transportAndSheafify` is
   left adjoint to the functor taking a sheaf to its underlying presheaf.
-
 * `CategoryTheory.smallSheafify` is the functor which takes a presheaf on an essentially small site
   `(C, J)`, transports to a small model, sheafifies there and then transports back to `C`.
-
 * `CategoryTheory.smallSheafificationAdjunction`: `smallSheafify` is left adjoint to the functor
   taking a sheaf to its underlying presheaf.
-
 -/
 
 @[expose] public section
@@ -56,7 +52,7 @@ namespace Equivalence
 instance (priority := 900) [G.IsEquivalence] : IsCoverDense G J where
   is_cover U := by
     let e := (asEquivalence G).symm
-    convert! J.top_mem U
+    convert J.top_mem U
     ext Y f
     simp only [Sieve.top_apply, iff_true]
     let g : e.inverse.obj _ ⟶ U := (e.unitInv.app Y) ≫ f
@@ -78,7 +74,6 @@ lemma eq_inducedTopology_of_isDenseSubsite [e.inverse.IsDenseSubsite K J] :
   rw [mem_inducedTopology_iff_of_isCoverDense]
   exact (e.inverse.functorPushforward_mem_iff K J).symm
 
-set_option backward.defeqAttrib.useBackward true in
 lemma isDenseSubsite_functor_of_isCocontinuous
     [e.functor.IsCocontinuous J K] [e.inverse.IsCocontinuous K J] :
     e.functor.IsDenseSubsite J K where

@@ -2,13 +2,13 @@
 Copyright (c) 2022 Kevin H. Wilson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin H. Wilson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.MeanValue
-public import Tengoku.Seed.Analysis.Normed.Module.RCLike.Basic
-public import Tengoku.Seed.Order.Filter.Curry
+
+import Tengoku.Seed.Analysis.Normed.Module.RCLike.Basic
 
 /-!
 # Swapping limits and derivatives via uniform convergence
@@ -24,12 +24,13 @@ _uniformly_. The formal statement appears as `hasFDerivAt_of_tendstoLocallyUnifo
        `f' : ℕ → E → (E →L[𝕜] G)` on a neighborhood of `x`,
     2. the functions `f` converge at `x`, and
     3. the derivatives `f'` form a Cauchy sequence uniformly on a neighborhood of `x`,
+
   then the `f` form a Cauchy sequence _uniformly_ on a neighborhood of `x`
 * `hasFDerivAt_of_tendstoUniformlyOnFilter` : Suppose (1), (2), and (3) above are true. Let
   `g` (resp. `g'`) be the limiting function of the `f` (resp. `g'`). Then `f'` is the derivative of
   `g` on a neighborhood of `x`
 * `hasFDerivAt_of_tendstoUniformlyOn`: An often-easier-to-use version of the above theorem when
-  *all* the derivatives exist and functions converge on a common open set and the derivatives
+  _all_ the derivatives exist and functions converge on a common open set and the derivatives
   converge uniformly there.
 
 Each of the above statements also has variations that support `deriv` instead of `fderiv`.
@@ -47,19 +48,16 @@ That is, we want to prove something like:
 
 To do so, we will need to introduce a pair of quantifiers
 
-```lean
-∀ ε > 0, ∃ N, ∀ n ≥ N, ∃ δ > 0, ∀ y ∈ B_δ(x), |y - x|⁻¹ * |(g y - g x) - g' x (y - x)| < ε.
-```
 
 So how do we write this in terms of filters? Well, the initial definition of the derivative is
 
-```lean
+```code lean
 tendsto (|y - x|⁻¹ * |(g y - g x) - g' x (y - x)|) (𝓝 x) (𝓝 0)
 ```
 
 There are two ways we might introduce `n`. We could do:
 
-```lean
+```code lean
 ∀ᶠ (n : ℕ) in atTop, Tendsto (|y - x|⁻¹ * |(g y - g x) - g' x (y - x)|) (𝓝 x) (𝓝 0)
 ```
 
@@ -67,7 +65,7 @@ but this is equivalent to the quantifier order `∃ N, ∀ n ≥ N, ∀ ε > 0, 
 which _implies_ our desired `∀ ∃ ∀ ∃ ∀` but is _not_ equivalent to it. On the other hand, we might
 try
 
-```lean
+```code lean
 Tendsto (|y - x|⁻¹ * |(g y - g x) - g' x (y - x)|) (atTop ×ˢ 𝓝 x) (𝓝 0)
 ```
 
@@ -77,7 +75,7 @@ again _implies_ our desired `∀ ∃ ∀ ∃ ∀` but is not equivalent to it.
 So to get the quantifier order we want, we need to introduce a new filter construction, which we
 call a "curried filter"
 
-```lean
+```code lean
 Tendsto (|y - x|⁻¹ * |(g y - g x) - g' x (y - x)|) (atTop.curry (𝓝 x)) (𝓝 0)
 ```
 
@@ -96,7 +94,6 @@ uniform convergence, limits of derivatives
 -/
 
 public section
-
 
 open Filter
 
@@ -167,7 +164,8 @@ theorem uniformCauchySeqOnFilter_of_fderiv (hf' : UniformCauchySeqOnFilter f' l 
           by simp,
           fun {n} hn {y} _ => by simpa [norm_sub_rev, dist_eq_norm] using ht' _ hn.1 _ hn.2⟩
 
-/-- A variant of the second fundamental theorem of calculus (FTC-2): If a sequence of functions
+/--
+A variant of the second fundamental theorem of calculus (FTC-2): If a sequence of functions
 between real or complex normed spaces are differentiable on a ball centered at `x`, they
 form a Cauchy sequence _at_ `x`, and their derivatives are Cauchy uniformly on the ball, then the
 functions form a uniform Cauchy sequence on the ball.
@@ -337,8 +335,7 @@ theorem hasFDerivAt_of_tendstoUniformlyOnFilter [NeBot l]
   --   * The `f' n` are the derivatives of the `f n`
   --   * The `f' n` converge to `g'` at `x`
   conv =>
-    congr
-    ext
+    enter [1, _]
     rw [← abs_norm, ← abs_inv, ← @RCLike.norm_ofReal 𝕜 _ _, RCLike.ofReal_inv, ← norm_smul]
   rw [← tendsto_zero_iff_norm_tendsto_zero]
   have :
@@ -361,8 +358,8 @@ theorem hasFDerivAt_of_tendstoUniformlyOnFilter [NeBot l]
     apply ((this ε hε).filter_mono curry_le_prod).mono
     intro n hn
     rw [dist_eq_norm] at hn ⊢
-    convert! hn using 2
-    module
+    module_nf at hn ⊢
+    exact hn
   · -- (Almost) the definition of the derivatives
     rw [Metric.tendsto_nhds]
     intro ε hε
@@ -444,7 +441,6 @@ section deriv
 In this section, we provide `deriv` equivalents of the `fderiv` lemmas in the previous section.
 -/
 
-
 variable {ι : Type*} {l : Filter ι} {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {G : Type*} [NormedAddCommGroup G]
   [NormedSpace 𝕜 G] {f : ι → 𝕜 → G} {g : 𝕜 → G} {f' : ι → 𝕜 → G} {g' : 𝕜 → G} {x : 𝕜}
@@ -454,7 +450,7 @@ theorem UniformCauchySeqOnFilter.one_smulRight {l' : Filter 𝕜}
     (hf' : UniformCauchySeqOnFilter f' l l') :
     UniformCauchySeqOnFilter (fun n => fun z => (1 : 𝕜 →L[𝕜] 𝕜).smulRight (f' n z)) l l' := by
   intro u hu
-  simpa using hf' _ ((ContinuousLinearMap.smulRightL 𝕜 𝕜 G 1).uniformContinuous hu)
+  simpa using hf' _ ((StrongDual.smulRightL 𝕜 𝕜 G 1).uniformContinuous hu)
 
 variable [IsRCLikeNormedField 𝕜]
 
@@ -471,7 +467,7 @@ theorem uniformCauchySeqOn_ball_of_deriv {r : ℝ} (hf' : UniformCauchySeqOn f' 
   have hf' :
     UniformCauchySeqOn (fun n => fun z => (1 : 𝕜 →L[𝕜] 𝕜).smulRight (f' n z)) l
       (Metric.ball x r) :=
-    (ContinuousLinearMap.smulRightL 𝕜 𝕜 G 1).uniformContinuous.comp_uniformCauchySeqOn hf'
+    (StrongDual.smulRightL 𝕜 𝕜 G 1).uniformContinuous.comp_uniformCauchySeqOn hf'
   exact uniformCauchySeqOn_ball_of_fderiv hf' hf hfg
 
 theorem hasDerivAt_of_tendstoUniformlyOnFilter [NeBot l]
@@ -484,7 +480,7 @@ theorem hasDerivAt_of_tendstoUniformlyOnFilter [NeBot l]
   let G' z := (1 : 𝕜 →L[𝕜] 𝕜).smulRight (g' z)
   simp_rw [hasDerivAt_iff_hasFDerivAt] at hf ⊢
   have hf' : TendstoUniformlyOnFilter F' G' l (𝓝 x) :=
-    (ContinuousLinearMap.smulRightL 𝕜 𝕜 G 1).uniformContinuous.comp_tendstoUniformlyOnFilter hf'
+    (StrongDual.smulRightL 𝕜 𝕜 G 1).uniformContinuous.comp_tendstoUniformlyOnFilter hf'
   exact hasFDerivAt_of_tendstoUniformlyOnFilter hf' hf hfg
 
 theorem hasDerivAt_of_tendstoLocallyUniformlyOn [NeBot l] {s : Set 𝕜} (hs : IsOpen s)

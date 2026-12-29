@@ -2,13 +2,14 @@
 Copyright (c) 2025 Yizheng Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yizheng Zhu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.Deriv.Slope
-public import Tengoku.Seed.MeasureTheory.Covering.OneDim
 public import Tengoku.Seed.MeasureTheory.Integral.IntervalIntegral.Basic
+
+import Tengoku.Seed.MeasureTheory.Covering.OneDim
 
 /-!
 # Lebesgue Differentiation Theorem (Interval Version)
@@ -19,7 +20,6 @@ versions in this file.
 * `LocallyIntegrable.ae_hasDerivAt_integral` is the global version. It states that if `f : ℝ → E`
   is locally integrable (`E` a Banach space), then for almost every `x`, for any `c : ℝ`, the
   derivative of `∫ (t : ℝ) in c..x, f t` at `x` is equal to `f x`.
-
 * `IntervalIntegrable.ae_hasDerivAt_integral` is the local version. It states that if `f : ℝ → E`
   is interval integrable on `a..b`, then for almost every `x ∈ uIcc a b`, for any `c ∈ uIcc a b`,
   the derivative of `∫ (t : ℝ) in c..x, f t` at `x` is equal to `f x`.
@@ -33,7 +33,7 @@ open scoped Topology
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
-/-- The (global) interval version of the *Lebesgue Differentiation Theorem*: if `f : ℝ → E` is
+/-- The (global) interval version of the _Lebesgue Differentiation Theorem_: if `f : ℝ → E` is
 locally integrable, then for almost every `x`, for any `c : ℝ`, the derivative of
 `∫ (t : ℝ) in c..x, f t` at `x` is equal to `f x`. -/
 theorem LocallyIntegrable.ae_hasDerivAt_integral {f : ℝ → E} (hf : LocallyIntegrable f volume) :
@@ -61,7 +61,7 @@ theorem LocallyIntegrable.ae_hasDerivAt_integral {f : ℝ → E} (hf : LocallyIn
     simp [slope, average, intervalIntegral.integral_interval_sub_left, hg,
         intervalIntegral.integral_of_le, hy, h]
 
-/-- The (local) interval version of the *Lebesgue Differentiation Theorem*: if `f : ℝ → E` is
+/-- The (local) interval version of the _Lebesgue Differentiation Theorem_: if `f : ℝ → E` is
 interval integrable on `a..b`, then for almost every `x ∈ uIcc a b`, for any `c ∈ uIcc a b`, the
 derivative of `∫ (t : ℝ) in c..x, f t` at `x` is equal to `f x`. -/
 theorem IntervalIntegrable.ae_hasDerivAt_integral {f : ℝ → E} {a b : ℝ}

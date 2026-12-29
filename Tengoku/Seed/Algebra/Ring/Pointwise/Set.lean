@@ -2,12 +2,12 @@
 Copyright (c) 2019 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Ring.Defs
 public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Basic
+public import Tengoku.Seed.Algebra.Ring.Defs
 
 /-!
 # Pointwise operations of sets in a ring
@@ -47,13 +47,7 @@ Note that `Set α` is not a `Distrib` because `s * t + s * u` has cross terms th
 lacks.
 -/
 
-/--
-@isnad1 id=le.0h4v.s6.5941c15baf5a from=seed src=0 shape=bacdd00d vocab=c35271db
--/
 lemma mul_add_subset : s * (t + u) ⊆ s * t + s * u := image2_distrib_subset_left mul_add
-/--
-@isnad1 id=le.0h4v.s6.074d6f34f3f3 from=seed src=0 shape=e1fbd8d1 vocab=c35271db
--/
 lemma add_mul_subset : (s + t) * u ⊆ s * u + t * u := image2_distrib_subset_right add_mul
 
 end Distrib

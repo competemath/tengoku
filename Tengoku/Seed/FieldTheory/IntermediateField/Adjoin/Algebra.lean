@@ -2,15 +2,16 @@
 Copyright (c) 2020 Thomas Browning, Patrick Lutz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning, Patrick Lutz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.FieldTheory.Finiteness
 public import Tengoku.Seed.FieldTheory.IntermediateField.Adjoin.Defs
 public import Tengoku.Seed.FieldTheory.IntermediateField.Algebraic
-public import Tengoku.Seed.RingTheory.Adjoin.Singleton
 public import Tengoku.Seed.RingTheory.EssentialFiniteness
+
+import Tengoku.Seed.RingTheory.Adjoin.Singleton
 
 /-!
 # Adjoining Elements to Fields
@@ -94,23 +95,23 @@ lemma fg_top_iff :
     (⊤ : IntermediateField F E).FG ↔ Algebra.EssFiniteType F E := by
   constructor
   · intro ⟨s, hs⟩
-    have : Algebra.FiniteType F (Algebra.adjoin F (s : Set E)) := .adjoin_of_finite s.finite_toSet
     have : Algebra.EssFiniteType (Algebra.adjoin F (s : Set E)) (adjoin F (s : Set E)) :=
       .of_isLocalization _ (nonZeroDivisors _)
     have : Algebra.EssFiniteType F (adjoin F (s : Set E)) :=
       .comp _ (Algebra.adjoin F (s : Set E)) _
     rw [hs] at this
-    exact .of_surjective IntermediateField.topEquiv.toAlgHom IntermediateField.topEquiv.surjective
+    exact .of_surjective (IntermediateField.topEquiv (F := F) (E := E)).toAlgHom
+      IntermediateField.topEquiv.surjective
   · intro _
     use Algebra.EssFiniteType.finset F E
     refine top_le_iff.mp fun x _ ↦ ?_
     obtain ⟨x, s, rfl⟩ := IsLocalization.exists_mk'_eq (Algebra.EssFiniteType.submonoid F E) x
-    have hs : s.1.1 ≠ 0 := (IsLocalization.map_units E s).ne_zero
+    have hs : s.val.val ≠ 0 := (IsLocalization.map_units E s).ne_zero
     have H : IsLocalization.mk' E x s = x / s := by
       simp [IsLocalization.mk'_eq_iff_eq_mul, hs]
     rw [H]
-    exact div_mem (IntermediateField.algebra_adjoin_le_adjoin _ _ x.2)
-      (IntermediateField.algebra_adjoin_le_adjoin _ _ s.1.2)
+    exact div_mem (IntermediateField.algebra_adjoin_le_adjoin _ _ x.property)
+      (IntermediateField.algebra_adjoin_le_adjoin _ _ s.val.property)
 
 variable (F E) in
 lemma fg_top [Algebra.EssFiniteType F E] : (⊤ : IntermediateField F E).FG := by
@@ -124,6 +125,9 @@ lemma essFiniteType_iff {K : IntermediateField F E} :
       ← (IntermediateField.map_injective K.val).eq_iff, ← IntermediateField.fg_top_iff,
       adjoin_map, ← Set.range_comp, Function.comp_def, ← AlgHom.fieldRange_eq_map] using! this
   exact ⟨fun ⟨s, _, hs⟩ ↦ ⟨s, hs⟩, fun ⟨s, hs⟩ ↦ ⟨s, hs ▸ subset_adjoin _ _, hs⟩⟩
+
+instance [Finite S] : Algebra.EssFiniteType F (adjoin F S) :=
+  essFiniteType_iff.mpr (fg_adjoin_of_finite S.toFinite)
 
 /-- A field is finitely generated if and only if it is essentially of finite type over its prime
 subfield. -/
@@ -162,8 +166,7 @@ theorem adjoin_toSubalgebra [Algebra.IsAlgebraic F E] (S : Set E) :
 theorem adjoin_eq_top_iff_of_isAlgebraic {S : Set E} (hS : ∀ x ∈ S, IsAlgebraic F x) :
     adjoin F S = ⊤ ↔ Algebra.adjoin F S = ⊤ := by
   rw [← IntermediateField.adjoin_toSubalgebra_of_isAlgebraic hS,
-      ← IntermediateField.toSubalgebra_inj,
-      IntermediateField.top_toSubalgebra]
+    IntermediateField.toSubalgebra_eq_top]
 
 alias ⟨_root_.Algebra.adjoin_eq_top_of_intermediateField, _⟩ := adjoin_eq_top_iff_of_isAlgebraic
 
@@ -299,11 +302,13 @@ theorem fg_of_fg_toSubalgebra (S : IntermediateField F E) (h : S.toSubalgebra.FG
 theorem fg_of_noetherian (S : IntermediateField F E) [IsNoetherian F E] : S.FG :=
   S.fg_of_fg_toSubalgebra S.toSubalgebra.fg_of_noetherian
 
-theorem induction_on_adjoin [FiniteDimensional F E] (P : IntermediateField F E → Prop)
-    (base : P ⊥) (ih : ∀ (K : IntermediateField F E) (x : E), P K → P (K⟮x⟯.restrictScalars F))
-    (K : IntermediateField F E) : P K :=
+theorem induction_on_adjoin [FiniteDimensional F E]
+    {motive : IntermediateField F E → Prop} (bot : motive ⊥)
+    (adjoin_simple : ∀ (K : IntermediateField F E) (x : E),
+      motive K → motive (K⟮x⟯.restrictScalars F))
+    (K : IntermediateField F E) : motive K :=
   letI : IsNoetherian F E := IsNoetherian.iff_fg.2 inferInstance
-  induction_on_adjoin_fg P base ih K K.fg_of_noetherian
+  induction_on_adjoin_fg bot adjoin_simple K K.fg_of_noetherian
 
 end Induction
 
@@ -323,7 +328,7 @@ theorem algHom_fieldRange_eq_of_comp_eq (h : RingHom.comp f (algebraMap A K) = (
     f.fieldRange = IntermediateField.adjoin F g.range := by
   apply IntermediateField.toSubfield_injective
   simp_rw [AlgHom.fieldRange_toSubfield, IntermediateField.adjoin_toSubfield]
-  convert! ringHom_fieldRange_eq_of_comp_eq h using 2
+  convert ringHom_fieldRange_eq_of_comp_eq h using 2
   exact Set.union_eq_self_of_subset_left fun _ ⟨x, hx⟩ ↦ ⟨algebraMap F A x, by simp [← hx]⟩
 
 /-- If `F` is a field, `A` is an `F`-algebra with fraction field `K`, `L` is a field,

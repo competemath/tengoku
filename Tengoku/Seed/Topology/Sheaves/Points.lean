@@ -2,14 +2,14 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Sites.Point.Conservative
-public import Tengoku.Seed.Topology.Sets.Opens
 public import Tengoku.Seed.CategoryTheory.Sites.Spaces
-public import Tengoku.Seed.Topology.Sheaves.Presheaf
+
+import Tengoku.Seed.Topology.Sheaves.Presheaf
 
 /-!
 # The standard conservative family of points for the site attached to a topological space
@@ -21,7 +21,6 @@ attached to `X`.
 
 * Redefine the stalks functors in `Mathlib/Topology/Sheaves/Stalks.lean`
   using `GrothendieckTopology.Point.presheafFiber`.
-
 -/
 
 @[expose] public section
@@ -40,11 +39,15 @@ def pointGrothendieckTopology : Point.{u} (grothendieckTopology X) where
   fiber.obj U := ULift.{u} (PLift (x ∈ U))
   fiber.map f := ↾fun h ↦ ⟨⟨leOfHom f h.down.down⟩⟩
   isCofiltered :=
-    { nonempty := ⟨⊤, ⟨⟨by simp⟩⟩⟩
-      cone_objs := by
-        rintro ⟨U, ⟨⟨hU⟩⟩⟩ ⟨V, ⟨⟨hV⟩⟩⟩
-        exact ⟨⟨U ⊓ V, ⟨⟨⟨hU, hV⟩⟩⟩⟩, ⟨homOfLE (by simp), rfl⟩,
-          ⟨homOfLE (by simp), rfl⟩, ⟨⟩⟩
+    { nonempty := ⟨.mk (obj := ⊤) ⟨⟨by simp⟩⟩⟩
+      cone_objs U V := by
+        induction U with | @mk U hU
+        induction V with | @mk V hV
+        obtain ⟨⟨hU⟩⟩ := hU
+        obtain ⟨⟨hV⟩⟩ := hV
+        exact ⟨.mk (obj := U ⊓ V) ⟨⟨hU, hV⟩⟩,
+          Functor.Elements.homMk (homOfLE (by simp)) rfl,
+          Functor.Elements.homMk (homOfLE (by simp)) rfl, by tauto⟩
       cone_maps _ _ _ _ := ⟨_, 𝟙 _, rfl⟩ }
   initiallySmall := initiallySmall_of_essentiallySmall _
   jointly_surjective := by
@@ -84,7 +87,7 @@ def pointGrothendieckTopologyHomEquiv {x y : X} :
     (pointGrothendieckTopology x ⟶ pointGrothendieckTopology y) ≃ x ⤳ y where
   toFun f := specializes_iff_forall_open.2 (fun U h₁ h₂ ↦ (f.hom.app ⟨U, h₁⟩ ⟨⟨h₂⟩⟩).down.down)
   invFun s := { hom.app U := ↾fun hU ↦
-    ⟨⟨specializes_iff_forall_open.1 s _ U.2 hU.down.down⟩⟩ }
+    ⟨⟨specializes_iff_forall_open.1 s _ U.is_open' hU.down.down⟩⟩ }
   left_inv _ := by subsingleton
   right_inv _ := rfl
 

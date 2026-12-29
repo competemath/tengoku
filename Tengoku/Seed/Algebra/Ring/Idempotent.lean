@@ -2,20 +2,22 @@
 Copyright (c) 2022 Christopher Hoskin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christopher Hoskin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.GroupWithZero.Idempotent
 public import Tengoku.Seed.Algebra.Ring.Defs
-public import Tengoku.Seed.Order.Notation
-public import Tengoku.Seed.Tactic.Convert
-public import Tengoku.Seed.Algebra.Group.Torsion
+
+import Tengoku.Seed.Algebra.Group.Torsion
+import Tengoku.Seed.Order.Notation
+import Tengoku.Seed.Tactic.Convert
 
 /-!
 # Idempotent elements of a ring
 
 This file proves result about idempotent elements of a ring, like:
+
 * `IsIdempotentElem.one_sub_iff`: In a (non-associative) ring, `a` is an idempotent if and only if
   `1 - a` is an idempotent.
 -/
@@ -112,7 +114,7 @@ lemma sub [NonUnitalNonAssocRing R] {a b : R} (ha : IsIdempotentElem a)
   simp_rw [IsIdempotentElem, sub_mul, mul_sub, hab, hba, ha.eq, hb.eq, sub_self, sub_zero]
 
 /-- If idempotent `a` and element `b` anti-commute, then their product is zero. -/
-theorem mul_eq_zero_of_anticommute {a b : R} [NonUnitalSemiring R] [IsAddTorsionFree R]
+theorem mul_eq_zero_of_anticommute {a b : R} [NonUnitalSemiring R] [HasUniqueDiv R]
     (ha : IsIdempotentElem a) (hab : a * b + b * a = 0) : a * b = 0 := by
   have h : a * b * a = 0 := by
     rw [← nsmul_right_inj ((Nat.zero_ne_add_one 1).symm), nsmul_zero]
@@ -124,13 +126,13 @@ theorem mul_eq_zero_of_anticommute {a b : R} [NonUnitalSemiring R] [IsAddTorsion
 
 /-- If idempotent `a` and element `b` anti-commute, then they commute.
 So anti-commutativity implies commutativity when one of them is idempotent. -/
-lemma commute_of_anticommute {a b : R} [NonUnitalSemiring R] [IsAddTorsionFree R]
+lemma commute_of_anticommute {a b : R} [NonUnitalSemiring R] [HasUniqueDiv R]
     (ha : IsIdempotentElem a) (hab : a * b + b * a = 0) : Commute a b := by
   have := mul_eq_zero_of_anticommute ha hab
   rw [this, zero_add] at hab
   rw [Commute, SemiconjBy, hab, this]
 
-theorem sub_iff [NonUnitalRing R] [IsAddTorsionFree R] {p q : R}
+theorem sub_iff [NonUnitalRing R] [HasUniqueDiv R] {p q : R}
     (hp : IsIdempotentElem p) (hq : IsIdempotentElem q) :
     IsIdempotentElem (q - p) ↔ p * q = p ∧ q * p = p := by
   refine ⟨fun hqp ↦ ?_, fun ⟨h1, h2⟩ => hp.sub hq h1 h2⟩

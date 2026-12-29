@@ -2,7 +2,7 @@
 Copyright (c) 2026 Paul Cadman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Paul Cadman
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,6 @@ public meta import Tengoku.Seed.Tactic.Ring
 public import Tengoku.Seed.Tactic.Determinant.Bird.Meta
 
 /-!
-
 # Certificate-chain evaluator for `BirdDet.birdDet`
 
 This file contains an evaluator that computes the ring tactic normal form of
@@ -65,12 +64,12 @@ improve performance.
 
 ## Main definitions
 
-- `certEntry` certifies `BirdDet.get`.
-- `certSumFromStop` and `certSumFromStep` certify `BirdDet.sumFrom_stop` and
+* `certEntry` certifies `BirdDet.get`.
+* `certSumFromStop` and `certSumFromStep` certify `BirdDet.sumFrom_stop` and
   `BirdDet.sumFrom_step`.
-- `certIterStepEntry` certifies entries of
+* `certIterStepEntry` certifies entries of
   `(BirdDet.stepEntry n A)^[t] (BirdDet.get n A)`.
-- `certBirdDet` certifies `BirdDet.birdDet_zero` and `BirdDet.birdDet_eq`.
+* `certBirdDet` certifies `BirdDet.birdDet_zero` and `BirdDet.birdDet_eq`.
 -/
 
 public meta section
@@ -135,7 +134,8 @@ def val (c : Cert rα) : CertVal rα c.norm :=
 def proof (c : Cert rα) : Q($c.subject = $c.norm) :=
   c.result.proof
 
-/-- Prepend an equality to an existing normalized certificate.
+/--
+Prepend an equality to an existing normalized certificate.
 
 Given `c.proof : s.subject = c.norm` and `h : lhs = s.subject` return a
 certificate with `proof : lhs = c.norm`.
@@ -245,7 +245,8 @@ def certEntry (i j : ℕ) : CertM rα (Cert rα) := do
   modify fun s => {s with entryCache := s.entryCache.insert (i, j) cert}
   return cert
 
-/-- Certify the stop branch of `BirdDet.sumFrom`.
+/--
+Certify the stop branch of `BirdDet.sumFrom`.
 
 This corresponds to the `else 0` branch of:
 
@@ -263,7 +264,8 @@ def certSumFromStop (lo : ℕ) (f : Q(ℕ → $α)) : CertM rα (Cert rα) := do
   let hNot : Q(¬ $lo < $dimLit) ← mkDecideProofQ q(¬ $lo < $dimLit)
   return zeroCertOfProof q(BirdDet.sumFrom_stop $dimLit $lo $f $hNot)
 
-/-- Certify the step branch of `BirdDet.sumFrom`.
+/--
+Certify the step branch of `BirdDet.sumFrom`.
 
 This corresponds to the `lo < n` branch of:
 
@@ -330,7 +332,6 @@ partial def certIterStepEntry (t i j : ℕ) : CertM rα (Cert rα) := do
     {s with iterStepEntryCache := s.iterStepEntryCache.insert (t, i, j) cert}
   return cert
 
-
 /-- Certify the diagonal tail sum in one `BirdDet.stepEntry` application:
 
 ```
@@ -357,7 +358,8 @@ partial def certDiag (t lo : ℕ) : CertM rα (Cert rα) := do
   modify fun s => {s with diagCache := s.diagCache.insert (t, lo) cert}
   return cert
 
-/-- Certify the upper-tail sum in one `BirdDet.stepEntry` application:
+/--
+Certify the upper-tail sum in one `BirdDet.stepEntry` application:
 
 ```
 sumFrom n (i + 1) fun k => (stepEntry n A)^[t] F i k * get n A k j

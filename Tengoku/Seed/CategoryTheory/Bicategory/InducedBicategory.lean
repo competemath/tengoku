@@ -2,14 +2,13 @@
 Copyright (c) 2025 Calle Sönne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
 
 /-!
-
 # Induced bicategories
 
 In this file we develop API for constructing a full sub-bicategory of a bicategory `C`, given a
@@ -52,20 +51,16 @@ of `B` with the induced bicategory structure. This is given a `CategoryStruct` i
 where the identity and composition is induced from `C`. -/
 @[ext]
 structure Hom (X Y : InducedBicategory C F) where
-  private mk ::
+  _mkInternal ::
   /-- The morphism in `C` underlying the morphism in `InducedBicategory C F`. -/
   hom : F X ⟶ F Y
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 @[simps id_hom comp_hom]
 instance categoryStruct : CategoryStruct (InducedBicategory C F) where
   Hom X Y := Hom X Y
   id X := ⟨𝟙 (F X)⟩
   comp u v := ⟨u.hom ≫ v.hom⟩
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 /-- Synonym for `Hom.mk` which makes unification easier. -/
 abbrev mkHom {X Y : InducedBicategory C F} (f : F X ⟶ F Y) : X ⟶ Y :=
   ⟨f⟩
@@ -74,10 +69,12 @@ abbrev mkHom {X Y : InducedBicategory C F} (f : F X ⟶ F Y) : X ⟶ Y :=
 lemma hom_ext {X Y : InducedBicategory C F} {f g : X ⟶ Y} (h : f.hom = g.hom) : f = g :=
   Hom.ext h
 
-/-- `InducedBicategory.Hom₂ f g` is a type-alias for 2-morphisms between `f g : X ⟶ Y`, where
+/--
+`InducedBicategory.Hom₂ f g` is a type-alias for 2-morphisms between `f g : X ⟶ Y`, where
 `f` and `g` are 1-morphisms for the induced bicategory structure on `B`.
 
-This is given a `Category` instance below, induced from the corresponding one in `C`. -/
+This is given a `Category` instance below, induced from the corresponding one in `C`.
+-/
 @[ext]
 structure Hom₂ {X Y : InducedBicategory C F} (f g : X ⟶ Y) where
   /-- The 2-morphism in `C` underlying the 2-morphism in `InducedBicategory C F`. -/

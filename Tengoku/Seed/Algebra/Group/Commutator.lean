@@ -2,12 +2,12 @@
 Copyright (c) 2022 Thomas Browning. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Defs
-public import Tengoku.Seed.Data.Bracket
+public import Tengoku.Seed.Algebra.Notation.Bracket
 
 /-!
 # The bracket on a group given by commutator.
@@ -15,7 +15,6 @@ public import Tengoku.Seed.Data.Bracket
 ## Notation
 
 After `open scoped commutatorElement`, `⁅g₁, g₂⁆` is syntax for `g₁ * g₂ * g₁⁻¹ * g₂⁻¹`.
-
 -/
 
 @[expose] public section

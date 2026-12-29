@@ -2,7 +2,7 @@
 Copyright (c) 2026 Jack McKoen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jack McKoen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,6 +18,7 @@ For numerous simp lemmas of the form `f ≫ g = h`, we add accompanying simp lem
 structure in `Mathlib.CategoryTheory.Monoidal.Arrow`.
 
 ## TODO
+
 An attribute should be developed to automatically generate lemmas of this form.
 -/
 

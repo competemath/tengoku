@@ -2,13 +2,13 @@
 Copyright (c) 2023 Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
-public meta import Lean.Meta.Tactic.TryThis
 public meta import Lean.Linter.UnusedVariables
+public meta import Lean.Meta.Tactic.TryThis
+public import Tengoku.Seed.Init
 
 /-!
 # The `variable?` command
@@ -19,7 +19,7 @@ arguments. For example, `variable? [Module R M]` is the same as
 arguments can be inferred from previous variables then they will be omitted.
 
 An inherent limitation with this command is that variables are recorded in the scope as
-*syntax*. This means that `variable?` needs to pretty print the expressions we get
+_syntax_. This means that `variable?` needs to pretty print the expressions we get
 from typeclass synthesis errors, and these might fail to round trip.
 -/
 
@@ -50,7 +50,7 @@ def bracketedBinderType : Syntax → Option Term
 /-- The `variable?` command has the same syntax as `variable`, but it will auto-insert
 missing instance arguments wherever they are needed.
 It does not add variables that can already be deduced from others in the current context.
-By default the command checks that variables aren't implied by earlier ones, but it does *not*
+By default the command checks that variables aren't implied by earlier ones, but it does _not_
 check that earlier variables aren't implied by later ones.
 Unlike `variable`, the `variable?` command does not support changing variable binder types.
 
@@ -69,7 +69,7 @@ process gives the "correct" list of binders.
 
 Structures tagged with the `variable_alias` attribute can serve as aliases for a collection
 of typeclasses. For example, given
-```lean
+```code lean
 @[variable_alias]
 structure VectorSpace (k V : Type*) [Field k] [AddCommGroup V] [Module k V]
 ```
@@ -87,7 +87,7 @@ syntax (name := «variable?»)
 
 /--
 Attribute to record aliases for the `variable?` command. Aliases are structures that have no
-fields, and additional typeclasses are recorded as *arguments* to the structure.
+fields, and additional typeclasses are recorded as _arguments_ to the structure.
 
 Example:
 ```
@@ -141,8 +141,8 @@ partial def getSubproblem
         let fvarIds' := (← mvarId.getDecl).lctx.getFVarIds.filter
                           (fun fvar => !(fvarIds.contains fvar))
         -- 2. Abstract the instance problem with respect to these fvars
-        let goal ← mvarId.withContext do instantiateMVars <|
-                    (← mkForallFVars (usedOnly := true) (fvarIds'.map .fvar) (← mvarId.getType))
+        let goal ← mvarId.withContext do instantiateMVars (
+                    ← mkForallFVars (usedOnly := true) (fvarIds'.map .fvar) (← mvarId.getType))
         -- Note: pretty printing is not guaranteed to round-trip, but it's what we can do.
         let ty' ← PrettyPrinter.delab goal
         let binder' ← withRef binder `(bracketedBinderF| [$ty'])
@@ -153,11 +153,13 @@ partial def getSubproblem
   | .ok v _ => return v
   | .error .. => Term.applyResult res
 
-/-- Tries elaborating binders, inserting new binders whenever typeclass inference fails.
+/--
+Tries elaborating binders, inserting new binders whenever typeclass inference fails.
 `i` is the index of the next binder that needs to be checked.
 
 The `toOmit` array keeps track of which binders should be removed at the end,
-in particular the `variable_alias` binders and any redundant binders. -/
+in particular the `variable_alias` binders and any redundant binders.
+-/
 partial def completeBinders' (maxSteps : Nat) (gas : Nat)
     (checkRedundant : Bool)
     (binders : TSyntaxArray ``bracketedBinder)
@@ -241,7 +243,7 @@ def cleanBinders (binders : TSyntaxArray ``bracketedBinder) :
     TSyntaxArray ``bracketedBinder := Id.run do
   let mut binders' := #[]
   for binder in binders do
-    binders' := binders'.push <| ⟨binder.raw.unsetTrailing⟩
+    binders' := binders'.push ⟨binder.raw.unsetTrailing⟩
   return binders'
 
 @[command_elab «variable?», inherit_doc «variable?»]

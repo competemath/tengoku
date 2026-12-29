@@ -2,12 +2,12 @@
 Copyright (c) 2024 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.TwoSidedIdeal.Lattice
 public import Tengoku.Seed.Order.Atoms
+public import Tengoku.Seed.RingTheory.TwoSidedIdeal.Lattice
 
 /-! # Simple rings
 
@@ -15,12 +15,10 @@ A ring `R` is **simple** if it has only two two-sided ideals, namely `⊥` and `
 
 ## Main definitions
 
-- `IsSimpleRing`: a predicate expressing that a ring is simple.
-
+* `IsSimpleRing`: a predicate expressing that a ring is simple.
 -/
 
 public section
-
 
 /--
 A ring `R` is **simple** if it has only two two-sided ideals, namely `⊥` and `⊤`.

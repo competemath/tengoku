@@ -2,26 +2,27 @@
 Copyright (c) 2025 Vasilii Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasilii Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.ENat.Monoid
 public meta import Tengoku.Seed.Tactic.ToAdditive
+public import Tengoku.Seed.Data.ENat.Monoid
 
 /-!
 # `enat_to_nat`
 
 This file implements the `enat_to_nat` tactic that shifts `ENat`s in the context to `Nat`.
 
-## Implementation details
+## Implementation notes
+
 The implementation follows these steps:
+
 1. Apply the `cases` tactic to each `ENat` variable, producing two goals: one where the variable
    is `⊤`, and one where it is a finite natural number.
 2. Simplify arithmetic expressions involving infinities, making (in)equalities either trivial
    or free of infinities. This step uses the `enat_to_nat_top` simp set.
 3. Translate the remaining goals from `ENat` to `Nat` using the `enat_to_nat_coe` simp set.
-
 -/
 
 public meta section

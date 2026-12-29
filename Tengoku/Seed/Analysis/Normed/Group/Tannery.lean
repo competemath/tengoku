@@ -2,22 +2,23 @@
 Copyright (c) 2024 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Group.InfiniteSum
-public import Tengoku.Seed.Algebra.Order.BigOperators.Expect
 public import Tengoku.Seed.Analysis.Normed.Ring.Basic
 public import Tengoku.Seed.Analysis.Real.Sqrt
-public import Tengoku.Seed.Tactic.ContinuousFunctionalCalculus
+
+import Tengoku.Seed.Algebra.Order.BigOperators.Expect
+import Tengoku.Seed.Analysis.Normed.Group.InfiniteSum
+import Tengoku.Seed.Tactic.ContinuousFunctionalCalculus
 
 /-!
 # Tannery's theorem
 
 Tannery's theorem gives a sufficient criterion for the limit of an infinite sum (with respect to
 an auxiliary parameter) to equal the sum of the pointwise limits. See
-https://en.wikipedia.org/wiki/Tannery%27s_theorem. It is a special case of the dominated convergence
+{url}`https://en.wikipedia.org/wiki/Tannery%27s_theorem`. It is a special case of the dominated convergence
 theorem (with the measure chosen to be the counting measure); but we give here a direct proof, in
 order to avoid some unnecessary hypotheses that appear when specialising the general
 measure-theoretic result.
@@ -25,7 +26,9 @@ measure-theoretic result.
 
 public section
 
-open Filter Topology
+open Filter
+
+open scoped Topology
 
 set_option linter.style.whitespace false in -- manual alignment is not recognised
 /-- **Tannery's theorem**: topological sums commute with termwise limits, when the norms of the
@@ -37,6 +40,7 @@ measure-theoretic result, e.g. `G` is not assumed to be an `ℝ`-vector space or
 and the limit is along an arbitrary filter rather than `atTop ℕ`.)
 
 See also:
+
 * `MeasureTheory.tendsto_integral_of_dominated_convergence` (for general integrals, but
   with more assumptions on `G`)
 * `continuous_tsum` (continuity of infinite sums in a parameter)

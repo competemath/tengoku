@@ -2,7 +2,7 @@
 Copyright (c) 2025 Michael Rothgang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Rothgang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,32 +13,31 @@ public import Tengoku.Seed.Topology.Homeomorph.Defs
 
 We show how to transport a topological space structure across an `Equiv` and prove that this
 make the equivalence a homeomorphism between the original space and the transported topology.
-
 -/
 
 @[expose] public section
 
-variable {α β : Type*}
+variable {α X : Type*}
 
 namespace Equiv
 
 -- See note [instance transfer via equivalence]
 /-- Transfer a `TopologicalSpace` across an `Equiv` -/
-protected abbrev topologicalSpace [TopologicalSpace β] (e : α ≃ β) :
+protected abbrev topologicalSpace [TopologicalSpace X] (e : α ≃ X) :
     TopologicalSpace α :=
   .induced e.toFun ‹_›
 
-/-- An equivalence `e : α ≃ β` gives a homeomorphism `α ≃ₜ β` where the topological space structure
-on `α` is the one obtained by transporting the topological space structure on `β` back along `e`. -/
-def homeomorph [TopologicalSpace β] (e : α ≃ β) :
+/-- An equivalence `e : α ≃ X` gives a homeomorphism `α ≃ₜ X` where the topological space structure
+on `α` is the one obtained by transporting the topological space structure on `X` back along `e`. -/
+def homeomorph [TopologicalSpace X] (e : α ≃ X) :
     letI := e.topologicalSpace
-    α ≃ₜ β :=
+    α ≃ₜ X :=
   letI := e.topologicalSpace
   { e with
     continuous_toFun := continuous_induced_dom
     continuous_invFun := by
       simp only [Equiv.invFun_as_coe]
-      convert! continuous_coinduced_rng
+      convert continuous_coinduced_rng
       rw [e.coinduced_symm]
       rfl }
 

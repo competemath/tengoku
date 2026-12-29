@@ -2,16 +2,14 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Presentable.Basic
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.Retract
 
 /-!
 # Presentable objects are stable under retracts
-
 -/
 
 public section
@@ -24,7 +22,6 @@ open Limits
 
 variable {C : Type u} [Category.{v} C]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma Retract.isCardinalPresentable
     {X Y : C} (h : Retract Y X) (κ : Cardinal.{w}) [Fact κ.IsRegular]
     [IsCardinalPresentable X κ] :

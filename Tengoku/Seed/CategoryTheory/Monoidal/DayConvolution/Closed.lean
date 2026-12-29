@@ -2,13 +2,13 @@
 Copyright (c) 2025 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.DayConvolution
-public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.End
+public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
+public import Tengoku.Seed.CategoryTheory.Monoidal.DayConvolution
 
 /-! # Internal homs for day convolution
 
@@ -20,8 +20,9 @@ day convolutions and the data of the canonical morphisms to the aforementioned
 ends can be organised as data that exhibit `F` as monoidal closed in `C ⥤ V` for
 the Day convolution monoidal structure.
 
-## TODOs
-* When `LawfulDayConvolutionMonoidalStruct` (https://github.com/leanprover-community/mathlib4/issues/26820) lands, transport the
+## TODO
+
+* Now that `LawfulDayConvolutionMonoidalStruct` is merged, transport the
   constructions here to produce actual `CategoryTheory.MonoidalClosed` instances.
 -/
 
@@ -58,8 +59,7 @@ def dayConvolutionInternalHomDiagramFunctor (F : C ⥤ V) :
       naturality {c c'} f := by
         ext j k
         dsimp
-        simpa [-NatTrans.naturality] using!
-          congr_arg (ihom <| F.obj <| unop j).map (η.naturality <| k ◁ f) }
+        simp }
 
 /-- `DayConvolutionInternalHom F G H` asserts that `H` is the value at `G` of
 an internal hom functor of `F` for the Day convolution monoidal structure.
@@ -148,7 +148,6 @@ section ev
 
 variable [DayConvolution F H] (ℌ : DayConvolutionInternalHom F G H)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given `ℌ : DayConvolutionInternalHom F H`, if we think of `H.obj G`
 as the internal hom `[F, G]`, then this is the transformation
 corresponding to the component at `G` of the "evaluation" natural morphism
@@ -169,7 +168,6 @@ def ev_app : F ⊛ H ⟶ G :=
         rw [reassoc_of% this]
         simp }
 
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc (attr := simp)]
 lemma unit_app_ev_app_app (x y : C) :
     ((DayConvolution.unit F H).app (x, y) ≫ (ℌ.ev_app).app (x ⊗ y)) =
@@ -179,7 +177,6 @@ lemma unit_app_ev_app_app (x y : C) :
   dsimp at this
   simp [this, ev_app]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma ev_naturality_app {G' H' : C ⥤ V} (ℌ' : DayConvolutionInternalHom F G' H')
     [DayConvolution F H'] (η : G ⟶ G') :
     DayConvolution.map (𝟙 F) (ℌ.map η ℌ') ≫ ℌ'.ev_app = ℌ.ev_app ≫ η := by
@@ -246,7 +243,6 @@ lemma coev_app_π (c j : C) :
       (H.obj c) (ℌ.π c) (ℌ.hπ c),
     Wedge.IsLimit.lift_ι]
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 lemma coev_naturality_app {G' H' : C ⥤ V} [DayConvolution F G'] (η : G ⟶ G')
     (ℌ' : DayConvolutionInternalHom F (F ⊛ G') H') :
@@ -266,7 +262,6 @@ lemma coev_naturality_app {G' H' : C ⥤ V} [DayConvolution F G'] (η : G ⟶ G'
 
 end coev
 
-set_option backward.defeqAttrib.useBackward true in
 theorem left_triangle_components (G : C ⥤ V) [DayConvolution F G]
     (ℌ : DayConvolutionInternalHom F (F ⊛ G) H) [DayConvolution F H] :
     DayConvolution.map (𝟙 F) ℌ.coev_app ≫ ℌ.ev_app = 𝟙 (F ⊛ G) := by
@@ -276,7 +271,6 @@ theorem left_triangle_components (G : C ⥤ V) [DayConvolution F G]
   apply MonoidalClosed.curry_injective
   simp [MonoidalClosed.curry_natural_left]
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 theorem right_triangle_components (G : C ⥤ V) [DayConvolution F H]
     (ℌ : DayConvolutionInternalHom F G H) {H' : C ⥤ V}

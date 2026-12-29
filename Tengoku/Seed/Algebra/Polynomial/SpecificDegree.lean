@@ -2,11 +2,10 @@
 Copyright (c) 2024 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen, Alex J. Best
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.Roots
 public import Tengoku.Seed.Algebra.Polynomial.FieldDivision
 
 /-!
@@ -23,19 +22,15 @@ section IsDomain
 
 variable {R : Type*} [CommRing R] [IsDomain R]
 
-/-- A polynomial of degree 2 or 3 is irreducible iff it doesn't have roots.
-@isnad1 id=iff.3h2v.s6.59d19c8327e7 from=seed src=0 shape=a2f0e9c2 vocab=b6ecc18b
--/
+/-- A polynomial of degree 2 or 3 is irreducible iff it doesn't have roots. -/
 theorem Monic.irreducible_iff_roots_eq_zero_of_degree_le_three {p : R[X]} (hp : p.Monic)
     (hp2 : 2 ≤ p.natDegree) (hp3 : p.natDegree ≤ 3) : Irreducible p ↔ p.roots = 0 := by
   have hp0 : p ≠ 0 := hp.ne_zero
-  have hp1 : p ≠ 1 := by rintro rfl; rw [natDegree_one] at hp2; cases hp2
+  have hp1 : p ≠ 1 := fun hc ↦ by simp [hc] at hp2
   rw [hp.irreducible_iff_lt_natDegree_lt hp1]
-  simp_rw [show p.natDegree / 2 = 1 from
-      (Nat.div_le_div_right hp3).antisymm
-        (by apply Nat.div_le_div_right (c := 2) hp2),
+  simp_rw [show p.natDegree / 2 = 1 by lia,
     show Finset.Ioc 0 1 = {1} from rfl,
-    Finset.mem_singleton, Multiset.eq_zero_iff_forall_notMem, mem_roots hp0, ← dvd_iff_isRoot]
+    Finset.mem_singleton, roots_eq_zero_iff_not_isRoot hp0, ← dvd_iff_isRoot]
   refine ⟨fun h r ↦ h _ (monic_X_sub_C r) (natDegree_X_sub_C r), fun h q hq hq1 ↦ ?_⟩
   rw [hq.eq_X_add_C hq1, ← sub_neg_eq_add, ← C_neg]
   apply h
@@ -46,13 +41,11 @@ section Field
 
 variable {K : Type*} [Field K] {p : K[X]}
 
-/-- A polynomial of degree 2 or 3 is irreducible iff it doesn't have roots.
-@isnad1 id=iff.2h2v.s6.cfd749101291 from=seed src=0 shape=1151b645 vocab=dd81fbda
--/
+/-- A polynomial of degree 2 or 3 is irreducible iff it doesn't have roots. -/
 theorem irreducible_iff_roots_eq_zero_of_degree_le_three
     (hp2 : 2 ≤ p.natDegree) (hp3 : p.natDegree ≤ 3) :
     Irreducible p ↔ p.roots = 0 := by
-  have hp0 : p ≠ 0 := by rintro rfl; rw [natDegree_zero] at hp2; cases hp2
+  have hp0 : p ≠ 0 := fun hc ↦ by simp [hc] at hp2
   rw [← irreducible_mul_leadingCoeff_inv,
       (monic_mul_leadingCoeff_inv hp0).irreducible_iff_roots_eq_zero_of_degree_le_three,
       mul_comm, roots_C_mul]
@@ -60,9 +53,6 @@ theorem irreducible_iff_roots_eq_zero_of_degree_le_three
   · rwa [natDegree_mul_leadingCoeff_inv _ hp0]
   · rwa [natDegree_mul_leadingCoeff_inv _ hp0]
 
-/--
-@isnad1 id=irreduci.2h2v.s6.9844834e8901 from=seed src=0 shape=0c36e7e8 vocab=e60d6ffe
--/
 lemma irreducible_of_degree_le_three_of_not_isRoot
     (hdeg : p.natDegree ∈ Finset.Icc 1 3) (hnot : ∀ x, ¬ IsRoot p x) :
     Irreducible p := by

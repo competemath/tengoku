@@ -2,7 +2,7 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,12 +19,11 @@ Transfer algebraic instances from `α` to `αᵒᵈ`, `Lex α`, and `Colex α`.
 
 public section
 
-
 open OrderDual
 
 variable {α β : Type*}
 
-/-! ### `OrderDual` -/
+/-! ## `OrderDual` -/
 
 namespace OrderDual
 
@@ -173,8 +172,7 @@ lemma isRegular_ofDual {a : αᵒᵈ} : IsRegular (ofDual a) ↔ IsRegular a := 
 
 end Monoid
 
-/-! ### Lexicographical order -/
-
+/-! ## Lexicographical order -/
 
 namespace Lex
 
@@ -331,28 +329,21 @@ lemma isRegular_ofLex {a : Lex α} : IsRegular (ofLex a) ↔ IsRegular a := .rfl
 
 end Monoid
 
-/-! ### Colexicographical order -/
-
+/-! ## Colexicographical order -/
 
 namespace Colex
 
-set_option backward.inferInstanceAs.wrap.instances false in
 @[to_additive] instance [One α] : One (Colex α) := inferInstanceAs <| One α
 
-set_option backward.inferInstanceAs.wrap.instances false in
 @[to_additive] instance [Mul α] : Mul (Colex α) := inferInstanceAs <| Mul α
 
-set_option backward.inferInstanceAs.wrap.instances false in
 @[to_additive] instance [Inv α] : Inv (Colex α) := inferInstanceAs <| Inv α
 
-set_option backward.inferInstanceAs.wrap.instances false in
 @[to_additive] instance [Div α] : Div (Colex α) := inferInstanceAs <| Div α
 
-set_option backward.inferInstanceAs.wrap.instances false in
 @[to_additive (attr := to_additive) (reorder := 1 2) instSMul]
 instance [Pow α β] : Pow (Colex α) β := inferInstanceAs <| Pow α β
 
-set_option backward.inferInstanceAs.wrap.instances false in
 @[to_additive (attr := to_additive) (reorder := 1 2) instSMul']
 instance [Pow α β] : Pow α (Colex β) := inferInstanceAs <| Pow α β
 

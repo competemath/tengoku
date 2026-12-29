@@ -2,10 +2,11 @@
 Copyright (c) 2024 Brendan Murphy. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Brendan Murphy
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.GroupWithZero.Action.Regular
 public import Tengoku.Seed.Algebra.Module.Torsion.Basic
 public import Tengoku.Seed.RingTheory.Flat.Basic
 public import Tengoku.Seed.RingTheory.Ideal.AssociatedPrime.Basic
@@ -15,7 +16,7 @@ public import Tengoku.Seed.RingTheory.QuotSMulTop
 # Lemmas about the `IsSMulRegular` Predicate
 
 For modules over a ring the proposition `IsSMulRegular r M` is equivalent to
-`r` being a *non-zero-divisor*, i.e. `r • x = 0` only if `x = 0` for `x ∈ M`.
+`r` being a _non-zero-divisor_, i.e. `r • x = 0` only if `x = 0` for `x ∈ M`.
 This specific result is `isSMulRegular_iff_smul_eq_zero_imp_eq_zero`.
 Lots of results starting from this, especially ones about quotients (which
 don't make sense without some algebraic assumptions), are in this file.
@@ -154,7 +155,7 @@ lemma IsSMulRegular.isSMulRegular_on_quot_iff_smul_top_inf_eq_smul :
     IsSMulRegular M r → (IsSMulRegular (M ⧸ N) r ↔ r • ⊤ ⊓ N ≤ r • N) := by
   intro (h : Function.Injective (DistribSMul.toLinearMap R M r))
   rw [isSMulRegular_on_quot_iff_lsmul_comap_le, ← map_le_map_iff_of_injective h,
-    ← LinearMap.lsmul_eq_distribSMultoLinearMap,
+    ← LinearMap.lsmul_eq_distribSMulToLinearMap,
     map_comap_eq, LinearMap.range_eq_map]; rfl
 
 lemma isSMulRegular_of_ker_lsmul_eq_bot

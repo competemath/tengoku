@@ -2,19 +2,18 @@
 Copyright (c) 2024 Daniel Weber. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Weber
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Perfect
 public import Tengoku.Seed.Tactic.Peel
+public import Tengoku.Seed.Topology.Perfect
 
 /-!
 # Derived set
 
 This file defines the derived set of a set, the set of all `AccPt`s of its principal filter,
 and proves some properties of it.
-
 -/
 
 @[expose] public section
@@ -23,8 +22,8 @@ open Filter
 
 variable {X : Type*} [TopologicalSpace X]
 
-theorem AccPt.map {β : Type*} [TopologicalSpace β] {F : Filter X} {x : X}
-    (h : AccPt x F) {f : X → β} (hf1 : ContinuousAt f x) (hf2 : Function.Injective f) :
+theorem AccPt.map {Y : Type*} [TopologicalSpace Y] {F : Filter X} {x : X}
+    (h : AccPt x F) {f : X → Y} (hf1 : ContinuousAt f x) (hf2 : Function.Injective f) :
     AccPt (f x) (map f F) := by
   apply map_neBot (m := f) (hf := h) |>.mono
   rw [Filter.map_inf hf2]
@@ -57,13 +56,13 @@ def relDerivedSet : Set X →o Set X where
 lemma relDerivedSet_subset {A : Set X} : relDerivedSet A ⊆ A :=
   Set.inter_subset_right
 
-theorem Continuous.image_derivedSet {β : Type*} [TopologicalSpace β] {A : Set X} {f : X → β}
+theorem Continuous.image_derivedSet {Y : Type*} [TopologicalSpace Y] {A : Set X} {f : X → Y}
     (hf1 : Continuous f) (hf2 : Function.Injective f) :
     f '' derivedSet A ⊆ derivedSet (f '' A) := by
   intro x hx
   simp only [Set.mem_image, mem_derivedSet] at hx
   obtain ⟨y, hy1, rfl⟩ := hx
-  convert! hy1.map hf1.continuousAt hf2
+  convert hy1.map hf1.continuousAt hf2
   simp
 
 lemma derivedSet_subset_closure (A : Set X) : derivedSet A ⊆ closure A :=
@@ -74,7 +73,7 @@ lemma isClosed_iff_derivedSet_subset (A : Set X) : IsClosed A ↔ derivedSet A �
   mpr h := by
     rw [isClosed_iff_clusterPt]
     intro a ha
-    by_contra! nh
+    by_contra nh
     have : A = A \ {a} := by simp [nh]
     rw [this, ← accPt_principal_iff_clusterPt] at ha
     exact nh (h ha)
@@ -87,17 +86,18 @@ lemma closure_eq_self_union_derivedSet (A : Set X) : closure A = A ∪ derivedSe
   ext
   simp [closure_eq_cluster_pts, clusterPt_principal]
 
-/-- In a `T1Space`, the `derivedSet` of the closure of a set is equal to the derived set of the
+/--
+In a `T1Space`, the `derivedSet` of the closure of a set is equal to the derived set of the
 set itself.
 
 Note: this doesn't hold in a space with the indiscrete topology. For example, if `X` is a type with
 two elements, `x` and `y`, and `A := {x}`, then `closure A = Set.univ` and `derivedSet A = {y}`,
-but `derivedSet Set.univ = Set.univ`. -/
+but `derivedSet Set.univ = Set.univ`.
+-/
 lemma derivedSet_closure [T1Space X] (A : Set X) : derivedSet (closure A) = derivedSet A := by
   refine le_antisymm (fun x hx => ?_) (derivedSet_mono _ _ subset_closure)
   rw [mem_derivedSet, AccPt, (nhdsWithin_basis_open x {x}ᶜ).inf_principal_neBot_iff] at hx ⊢
-  peel hx with u hu _
-  obtain ⟨-, hu_open⟩ := hu
+  gconvert hx using 2 with u ⟨-, hu_open⟩
   exact mem_closure_iff.mp this.some_mem.2 (u ∩ {x}ᶜ) (hu_open.inter isOpen_compl_singleton)
     this.some_mem.1
 

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,7 @@ public import Tengoku.Seed.LinearAlgebra.BilinearForm.Orthogonal
 In this file we prove that a finite-dimensional Lie algebra over a field is semisimple
 if it does not have non-trivial abelian ideals and it admits a
 non-degenerate reflexive invariant bilinear form.
-Here a form is *invariant* if it is invariant under the Lie bracket
+Here a form is _invariant_ if it is invariant under the Lie bracket
 in the sense that `⁅x, Φ⁆ = 0` for all `x` or equivalently, `Φ ⁅x, y⁆ z = Φ x ⁅y, z⁆`.
 
 ## Main results
@@ -30,7 +30,8 @@ in the sense that `⁅x, Φ⁆ = 0` for all `x` or equivalently, `Φ ⁅x, y⁆ 
 
 ## References
 
-We follow the short and excellent paper [dieudonne1953].
+We follow the short and excellent paper {cite "dieudonne1953"}[J. Dieudonné,
+_On semi-simple Lie algebras_].
 -/
 
 @[expose] public section
@@ -49,7 +50,7 @@ variable (Φ : LinearMap.BilinForm R M) (hΦ_nondeg : Φ.Nondegenerate)
 
 variable (L) in
 /--
-A bilinear form on a Lie module `M` of a Lie algebra `L` is *invariant* if
+A bilinear form on a Lie module `M` of a Lie algebra `L` is _invariant_ if
 for all `x : L` and `y z : M` the condition `Φ ⁅x, y⁆ z = -Φ y ⁅x, z⁆` holds.
 -/
 def _root_.LinearMap.BilinForm.lieInvariant : Prop :=
@@ -61,7 +62,7 @@ lemma _root_.LinearMap.BilinForm.lieInvariant_iff [LieAlgebra R L] [LieModule R 
   · ext y z
     rw [LieHom.lie_apply, LinearMap.sub_apply, Module.Dual.lie_apply, LinearMap.zero_apply,
       LinearMap.zero_apply, h, sub_self]
-  · replace h := LinearMap.congr_fun₂ (h x) y z
+  · replace h := congr($(h x) y z)
     simp only [LieHom.lie_apply, LinearMap.sub_apply, Module.Dual.lie_apply,
       LinearMap.zero_apply, sub_eq_zero] at h
     simp [← h]
@@ -111,8 +112,8 @@ lemma orthogonal_disjoint
   apply hΦ_nondeg.1
   intro z
   rw [hΦ_inv, neg_eq_zero]
-  have hyz : ⁅(x : L), z⁆ ∈ I := lie_mem_left _ _ _ _ _ x.2
-  exact contra hyz y y.2
+  have hyz : ⁅(x : L), z⁆ ∈ I := lie_mem_left _ _ _ _ _ x.property
+  exact contra hyz y y.property
 
 end ring
 
@@ -190,7 +191,7 @@ open LieSubmodule in
 A finite-dimensional Lie algebra over a field is semisimple
 if it does not have non-trivial abelian ideals and it admits a
 non-degenerate reflexive invariant bilinear form.
-Here a form is *invariant* if it is compatible with the Lie bracket: `Φ ⁅x, y⁆ z = Φ x ⁅y, z⁆`.
+Here a form is _invariant_ if it is compatible with the Lie bracket: `Φ ⁅x, y⁆ z = Φ x ⁅y, z⁆`.
 -/
 theorem isSemisimple_of_nondegenerate : IsSemisimple K L := by
   refine ⟨?_, ?_, hL⟩
@@ -208,7 +209,7 @@ theorem isSemisimple_of_nondegenerate : IsSemisimple K L := by
   suffices ⁅(x : L), z⁆ = 0 by simp only [this, map_zero, LinearMap.zero_apply]
   rw [← LieSubmodule.mem_bot (R := K) (L := L), ← (hJ.disjoint_of_ne hI hJI).eq_bot]
   apply lie_le_inf
-  exact lie_mem_lie x.2 hz
+  exact lie_mem_lie x.property hz
 
 end field
 

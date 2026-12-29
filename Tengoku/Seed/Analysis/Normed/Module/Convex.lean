@@ -2,7 +2,7 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alexander Bentkamp, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.Analysis.Convex.Jensen
 public import Tengoku.Seed.Analysis.Convex.PathConnected
 public import Tengoku.Seed.Analysis.Convex.Topology
 public import Tengoku.Seed.Analysis.Normed.Group.Pointwise
-public import Tengoku.Seed.Analysis.Normed.Module.Basic
 public import Tengoku.Seed.Analysis.Normed.Module.RCLike.Real
 
 /-!
@@ -100,10 +99,12 @@ theorem convex_closedEBall (a : E) (r : ENNReal) : Convex ℝ (closedEBall a r) 
 
 open scoped Pointwise in
 theorem convexHull_sphere_eq_closedBall {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    [Nontrivial F] (x : F) {r : ℝ} (hr : 0 ≤ r) :
+    [Nontrivial F] (x : F) (r : ℝ) :
     convexHull ℝ (sphere x r) = closedBall x r := by
+  rcases lt_or_ge r 0 with hr | hr
+  · simp [closedBall_eq_empty.2 hr, sphere_eq_empty_of_neg hr]
   suffices convexHull ℝ (sphere (0 : F) r) = closedBall 0 r by
-    rw [← add_zero x, ← vadd_eq_add, ← vadd_sphere, convexHull_vadd,
+    rw [← add_zero x, ← vadd_eq_add, ← Metric.vadd_sphere, convexHull_vadd,
       this, vadd_closedBall_zero, vadd_eq_add, add_zero]
   refine subset_antisymm (convexHull_min sphere_subset_closedBall (convex_closedBall 0 r))
     (fun x h ↦ mem_convexHull_iff.mpr fun U hU_sub hU ↦ ?_)
@@ -179,7 +180,7 @@ instance (priority := 100) NormedSpace.instPathConnectedSpace : PathConnectedSpa
 
 /-- The set of vectors in the same ray as `x` is connected. -/
 theorem isConnected_setOfPred_sameRay (x : E) : IsConnected { y | SameRay ℝ x y } := by
-  by_cases hx : x = 0; · simpa [hx] using isConnected_univ (α := E)
+  by_cases hx : x = 0; · simpa [hx] using isConnected_univ (X := E)
   simp_rw [← exists_nonneg_left_iff_sameRay hx]
   exact isConnected_Ici.image _ (by fun_prop)
 

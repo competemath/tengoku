@@ -2,7 +2,7 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,7 +21,6 @@ This file provides infrastructure to compute with filters.
 -/
 
 @[expose] public section
-
 
 open Set Filter
 
@@ -92,7 +91,7 @@ theorem mem_toFilter_sets (F : CFilter (Set α) σ) {a : Set α} : a ∈ F.toFil
 end CFilter
 
 -- TODO write doc strings
-/-- A realizer for filter `f` is a cfilter which generates `f`. -/
+/-- A realizer for filter `f` is a `CFilter` which generates `f`. -/
 structure Filter.Realizer (f : Filter α) where
   σ : Type*
   F : CFilter (Set α) σ
@@ -279,7 +278,8 @@ protected def bind {f : Filter α} {m : α → Filter β} (F : f.Realizer) (G : 
         ⟨fun ⟨s, f, h⟩ ↦
           ⟨F s, ⟨s, Subset.refl _⟩, fun i H ↦ (G i).mem_sets.2 ⟨f i H, fun _ h' ↦ h i H h'⟩⟩,
           fun ⟨_, ⟨s, h⟩, f⟩ ↦
-          let ⟨f', h'⟩ := Classical.axiom_of_choice fun i : F s ↦ (G i).mem_sets.1 (f i (h i.2))
+          let ⟨f', h'⟩ := Classical.axiom_of_choice fun i : F s ↦
+            (G i).mem_sets.1 (f i (h i.property))
           ⟨s, fun i h ↦ f' ⟨i, h⟩, fun _ H _ m ↦ h' ⟨_, H⟩ m⟩⟩⟩
 
 /-- Construct a realizer for indexed supremum -/

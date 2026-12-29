@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,10 +10,11 @@ public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Plus
 public import Tengoku.Seed.Algebra.Homology.FullSubcategory
 public import Tengoku.Seed.Algebra.Homology.ModelCategory.Injective
 public import Tengoku.Seed.AlgebraicTopology.ModelCategory.DerivabilityStructureFibrant
-public import Tengoku.Seed.CategoryTheory.GuitartExact.Quotient
 public import Tengoku.Seed.CategoryTheory.Localization.DerivabilityStructure.Derives
-public import Tengoku.Seed.CategoryTheory.Localization.DerivabilityStructure.OfLocalizedEquivalences
 public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.InjectiveObject
+
+import Tengoku.Seed.CategoryTheory.GuitartExact.Quotient
+import Tengoku.Seed.CategoryTheory.Localization.DerivabilityStructure.OfLocalizedEquivalences
 
 /-!
 # The injective derivability structure
@@ -35,7 +36,6 @@ The consequence is that any functor from the category `HomotopyCategory.Plus C`
 has a right derived functor, and we show that the unit natural transformation for
 such a derived functor is an isomorphism on objects coming from
 `HomotopyCategory.Plus (InjectiveObject C)`.
-
 -/
 
 @[expose] public section
@@ -50,7 +50,6 @@ instance (X : HomotopyCategory.Plus (InjectiveObject C)) (n : ℤ) :
     Injective (((InjectiveObject.ι C).mapHomotopyCategoryPlus.obj X).obj.as.X n) :=
   inferInstanceAs (Injective ((InjectiveObject.ι C).obj (X.obj.as.X n)))
 
-set_option backward.defeqAttrib.useBackward true in
 instance (K : CochainComplex.Plus (InjectiveObject C)) :
     CochainComplex.IsKInjective
       (((InjectiveObject.ι C).mapHomologicalComplex (.up ℤ)).obj K.obj) := by
@@ -59,9 +58,6 @@ instance (K : CochainComplex.Plus (InjectiveObject C)) :
   have (n : ℤ) : Injective (L.X n) := by dsimp [L]; infer_instance
   exact CochainComplex.isKInjective_of_injective L n
 
-/--
-@isnad1 id=ex.0h3v.s10.9323dfb58f27 from=seed src=0 shape=3b42e15e vocab=d2ec3776
--/
 lemma exists_quasiIso_injective [EnoughInjectives C]
     (K : CochainComplex.Plus C) (n : ℤ) [K.obj.IsStrictlyGE n] :
     ∃ (L : CochainComplex.Plus (InjectiveObject C)) (_ : L.obj.IsStrictlyGE n)
@@ -84,9 +80,7 @@ variable [HasDerivedCategory C]
 with enough injectives. Assume that `K` is cohomologically `≥ n`. Then, `K`
 admits an "injective resolution", in the sense that there exists a cochain
 complex `L` consisting of injective object and lying in degrees `≥ n`, such that `K`
-is isomorphic to the image of `L`.
-@isnad1 id=ex.0h3v.s9.f6965d40acdb from=seed src=0 shape=ba823b28 vocab=b9c7400c
--/
+is isomorphic to the image of `L`. -/
 lemma exists_injective_nonempty_iso [EnoughInjectives C] (K : DerivedCategory.Plus C)
     (n : ℤ) [K.IsGE n] :
     ∃ (L : CochainComplex.Plus (InjectiveObject C)) (_ : L.obj.IsStrictlyGE n),
@@ -108,7 +102,7 @@ variable (C) in
 /-- The localizer morphism (relative to quasi-isomorphisms) that is
 given by the "inclusion functor"
 `CochainComplex.Plus (InjectiveObject C) ⥤ CochainComplex.Plus C`. -/
-@[simps]
+@[implicit_reducible, simps]
 def localizerMorphism :
     LocalizerMorphism ((quasiIso C).inverseImage (InjectiveObject.ι C).mapCochainComplexPlus)
       (quasiIso C) where
@@ -132,9 +126,7 @@ instance (K : FibrantObject (Plus C)) (n : ℤ) :
   rw [fibrantObjects, modelCategoryQuillen.isFibrant_iff] at hK
   infer_instance
 
-set_option backward.isDefEq.respectTransparency.types false in
 variable (C) in
-set_option backward.defeqAttrib.useBackward true in
 /-- The equivalence between `CochainComplex.Plus (InjectiveObject C)`
 and the category of fibrant object in `CochainComplex.Plus C` for the
 Quillen model category structure. -/
@@ -168,14 +160,12 @@ abbrev fibrantObjectLocalizerMorphism :
 instance : (fibrantObjectLocalizerMorphism C).IsInduced where
   inverseImage_eq := rfl
 
-set_option backward.isDefEq.respectTransparency false in
 instance : (localizerMorphism C).IsRightDerivabilityStructure := by
   rw [LocalizerMorphism.isRightDerivabilityStructure_iff_of_equivalences
     (T := localizerMorphism C) (B := FibrantObject.localizerMorphism (Plus C))
     (R := .id _) (L := fibrantObjectLocalizerMorphism C) (Iso.refl _)]
   infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 instance : (localizerMorphism C).arrow.HasRightResolutions := by
   rw [LocalizerMorphism.hasRightResolutions_arrow_iff_of_equivalences
     (T := localizerMorphism C) (B := FibrantObject.localizerMorphism (Plus C))
@@ -202,11 +192,6 @@ abbrev localizerMorphism : LocalizerMorphism
     intro n
     infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=iff.0h4v.s10.e61c7a9d27b5 from=seed src=0 shape=cf8571d0 vocab=a8679564
--/
 lemma isIso_quotient_map_iff
     {K L : CochainComplex.Plus (InjectiveObject C)} (f : K ⟶ L) :
     IsIso ((quotient _).map f) ↔
@@ -218,12 +203,7 @@ lemma isIso_quotient_map_iff
     ← CochainComplex.IsKInjective.quasiIso_iff]
   rfl
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 open HomologicalComplex in
-/--
-@isnad1 id=eq.0h1v.s9.f4d4881d7f17 from=seed src=0 shape=45353082 vocab=381506b0
--/
 lemma inverseImage_quasiIso_mapCochainComplexPlus_injectiveObjectι :
     (CochainComplex.Plus.quasiIso C).inverseImage (InjectiveObject.ι C).mapCochainComplexPlus =
     (homotopyEquivalences (InjectiveObject C) (.up ℤ)).inverseImage
@@ -240,25 +220,6 @@ instance :
       (InjectiveObject.ι C).mapCochainComplexPlus) := by
   rw [inverseImage_quasiIso_mapCochainComplexPlus_injectiveObjectι]
   infer_instance
-
-set_option backward.isDefEq.respectTransparency false in
-open HomologicalComplex in
-instance (L : Plus C ⥤ H) [L.IsLocalization (quasiIso C)] :
-    (quotient C ⋙ L).IsLocalization (CochainComplex.Plus.quasiIso C) := by
-  refine Functor.IsLocalization.comp _ _
-    ((homotopyEquivalences C (.up ℤ)).inverseImage (CochainComplex.Plus.ι C))
-    (quasiIso C) _ ?_ ?_ ?_
-  · intro _ _ f hf
-    refine Localization.inverts L (quasiIso C) _ ?_
-    simpa [quasiIso, quotient_map_mem_quasiIso_iff]
-  · intro K L f hf
-    exact homotopyEquivalences_le_quasiIso _ _ _ hf
-  · rintro K L f hf
-    obtain ⟨K, rfl⟩ := Plus.quotient_obj_surjective K
-    obtain ⟨L, rfl⟩ := Plus.quotient_obj_surjective L
-    obtain ⟨f, rfl⟩ := (Plus.quotient C).map_surjective f
-    apply MorphismProperty.map_mem_map
-    simpa [quasiIso, quotient_map_mem_quasiIso_iff] using! hf
 
 namespace isRightDerivabilityStructure
 
@@ -277,10 +238,10 @@ CochainComplex.Plus (InjectiveObject C) ----------> CochainComplex.Plus C
 HomotopyCategory.Plus (InjectiveObject C) --------> HomotopyCategory.Plus C
                            HomotopyCategory.Plus.localizerMorphism C
 ```
+
 That the square is Guitart exact will follow from the lemma
 `TwoSquare.GuitartExact.quotient_of_nonempty_rightHomotopy`
 from the file `Mathlib/CategoryTheory/GuitartExact/Quotient.lean`.
-
 -/
 
 open MorphismProperty
@@ -297,7 +258,6 @@ private instance : (L C).IsInduced where
   inverseImage_eq := by ext; apply isIso_quotient_map_iff
 
 variable (C) in
-set_option backward.isDefEq.respectTransparency false in
 /-- The right localizer morphism in the Guitart exact square `iso`. -/
 private abbrev R : LocalizerMorphism (CochainComplex.Plus.quasiIso C) (quasiIso C) where
   functor := HomotopyCategory.Plus.quotient C
@@ -326,8 +286,6 @@ private def iso :
     (CochainComplex.Plus.localizerMorphism C).functor ⋙ (R C).functor ≅
     (L C).functor ⋙ (localizerMorphism C).functor := Iso.refl _
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 open HomologicalComplex CochainComplex in
 private instance : TwoSquare.GuitartExact (iso C).hom :=
   TwoSquare.GuitartExact.quotient_of_nonempty_rightHomotopy (iso C).symm (by
@@ -353,9 +311,6 @@ end isRightDerivabilityStructure
 
 variable [EnoughInjectives C]
 
-/--
-@isnad1 id=isrightd.0h1v.s8.8ef1effc6c71 from=seed src=0 shape=497507f0 vocab=072ccea7
--/
 instance isRightDerivabilityStructure : (localizerMorphism C).IsRightDerivabilityStructure :=
   LocalizerMorphism.isRightDerivabilityStructure_of_isLocalizedEquivalence
     (isRightDerivabilityStructure.iso C)
@@ -378,9 +333,6 @@ section
 variable (F : HomotopyCategory.Plus C ⥤ H)
 
 omit [EnoughInjectives C] in
-/--
-@isnad1 id=derives.0h3v.s8.bfe85ed5ad30 from=seed src=0 shape=8e768b0c vocab=ff827538
--/
 lemma localizerMorphism_derives : (localizerMorphism C).Derives F :=
   MorphismProperty.isInvertedBy_isomorphisms _
 

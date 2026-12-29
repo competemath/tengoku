@@ -2,14 +2,12 @@
 Copyright (c) 2026 Mitchell Horner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mitchell Horner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Floor.Semiring
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Bipartite
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Extremal.Basic
-public import Tengoku.Seed.Combinatorics.SimpleGraph.Maps
 
 import Tengoku.Seed.Algebra.Order.Archimedean.Real.Basic
 import Tengoku.Seed.Logic.Equiv.Fin.Basic
@@ -31,7 +29,7 @@ namespace SimpleGraph
 number of edges in a `completeBipartiteGraph (Fin s) (Fin t)`-free bipartite graph with parts of
 size `m` and `n`.
 
-This is the *extremal graph theory* version of the **Zarankiewicz function**. -/
+This is the _extremal graph theory_ version of the **Zarankiewicz function**. -/
 noncomputable def zarankiewicz (m n s t : ℕ) : ℕ :=
   open Classical in
   sup { G : SimpleGraph (Fin m ⊕ Fin n) | G ≤ completeBipartiteGraph (Fin m) (Fin n)
@@ -146,7 +144,7 @@ theorem two_mul_extremalNumber_le_zarankiewicz_symm
   apply Finset.le_sup_of_le (b := G.bipartiteDoubleCover)
   · simp_rw [mem_filter, mem_univ, true_and]
     refine ⟨bipartiteDoubleCover_le, ?_⟩
-    contrapose! h
+    contrapose h
     refine completeBipartiteGraph_isContained_bipartiteDoubleCover.mp <|
       h.trans' ⟨Iso.toCopy ?_⟩
     exact completeBipartiteGraphCongr

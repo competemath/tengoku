@@ -2,12 +2,13 @@
 Copyright (c) 2024 Yoh Tanimoto. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yoh Tanimoto
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Group.Continuity
 public import Tengoku.Seed.Analysis.Normed.MulAction
+
+import Tengoku.Seed.Analysis.Normed.Group.Continuity
 
 /-!
 # The null subgroup in a seminormed commutative group
@@ -26,7 +27,6 @@ If `E` is a vector space over `𝕜` with an appropriate continuous action, we a
 subspace as a submodule of `E`.
 
 * `nullSubmodule` : the subspace of elements `x` with `‖x‖ = 0`.
-
 -/
 
 @[expose] public section

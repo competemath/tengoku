@@ -2,14 +2,15 @@
 Copyright (c) 2025 Riccardo Brasca. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Riccardo Brasca
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.CharP.CharAndCard
-public import Tengoku.Seed.Data.ZMod.Units
-public import Tengoku.Seed.FieldTheory.Finite.GaloisField
 public import Tengoku.Seed.RingTheory.Polynomial.Cyclotomic.Roots
+
+import Tengoku.Seed.Algebra.CharP.CharAndCard
+import Tengoku.Seed.Data.ZMod.Units
+import Tengoku.Seed.FieldTheory.Finite.GaloisField
 
 /-!
 # Factorization of cyclotomic polynomials over finite fields
@@ -22,7 +23,6 @@ field of characteristic `p`, where `p` and `n` are coprime.
 * `Polynomial.natDegree_of_dvd_cyclotomic_of_irreducible` : Let `K` be a finite field of cardinality
   `p ^ f` and let `P` be an irreducible factor of the `n`-th cyclotomic polynomial over `K`, where
   `p` and `n` are coprime. Then the degree of `P` is the multiplicative order of `p ^ f` modulo `n`.
-
 -/
 
 public section
@@ -122,10 +122,10 @@ omit hK in
   irreducible. -/
 theorem _root_.ZMod.irreducible_of_dvd_cyclotomic_of_natDegree {P : (ZMod p)[X]} (hpn : ¬p ∣ n)
     (hP : P ∣ cyclotomic n (ZMod p))
-    (hPdeg : P.natDegree = orderOf (unitOfCoprime _ (hp.1.coprime_iff_not_dvd.mpr hpn))) :
+    (hPdeg : P.natDegree = orderOf (unitOfCoprime _ (hp.out.coprime_iff_not_dvd.mpr hpn))) :
     Irreducible P :=
   Polynomial.irreducible_of_dvd_cyclotomic_of_natDegree (f := 1) (p := p) (by simp)
-    (by simpa using hp.1.coprime_iff_not_dvd.mpr hpn) hP (by simpa)
+    (by simpa using hp.out.coprime_iff_not_dvd.mpr hpn) hP (by simpa)
 
 open UniqueFactorizationMonoid Nat
 

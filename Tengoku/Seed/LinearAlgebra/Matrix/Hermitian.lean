@@ -2,13 +2,14 @@
 Copyright (c) 2022 Alexander Bentkamp. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alexander Bentkamp
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Star.Pi
 public import Tengoku.Seed.LinearAlgebra.Matrix.Hadamard
 public import Tengoku.Seed.LinearAlgebra.Matrix.ZPow
+
+import Tengoku.Seed.Algebra.Star.Pi
 
 /-! # Hermitian matrices
 
@@ -23,7 +24,6 @@ See also `IsSelfAdjoint`, which generalizes this definition to other star rings.
 ## Tags
 
 self-adjoint matrix, hermitian matrix
-
 -/
 
 @[expose] public section
@@ -61,7 +61,7 @@ theorem IsHermitian.ext {A : Matrix n n α} : (∀ i j, star (A j i) = A i j) �
   intro h; ext i j; exact h i j
 
 theorem IsHermitian.apply {A : Matrix n n α} (h : A.IsHermitian) (i j : n) : star (A j i) = A i j :=
-  congr_fun (congr_fun h _) _
+  congr($h _ _)
 
 theorem IsHermitian.ext_iff {A : Matrix n n α} : A.IsHermitian ↔ ∀ i j, star (A j i) = A i j :=
   ⟨IsHermitian.apply, IsHermitian.ext⟩
@@ -69,6 +69,9 @@ theorem IsHermitian.ext_iff {A : Matrix n n α} : A.IsHermitian ↔ ∀ i j, sta
 @[simp] lemma isHermitian_iff_isSymm [TrivialStar α] {A : Matrix n n α} :
     A.IsHermitian ↔ A.IsSymm := by
   simp [IsHermitian.ext_iff, IsSymm.ext_iff]
+
+lemma IsHermitian.isSymm [TrivialStar α] {A : Matrix n n α} (hA : A.IsHermitian) : A.IsSymm :=
+  isHermitian_iff_isSymm.mp hA
 
 @[simp]
 theorem IsHermitian.map {A : Matrix n n α} (h : A.IsHermitian) (f : α → β)
@@ -86,7 +89,7 @@ theorem IsHermitian.of_subsingleton {A : Matrix n n α} [Subsingleton α] : A.Is
 
 theorem IsHermitian.transpose {A : Matrix n n α} (h : A.IsHermitian) : Aᵀ.IsHermitian := by
   rw [IsHermitian, conjTranspose, transpose_map]
-  exact congr_arg Matrix.transpose h
+  congrm $(h).transpose
 
 @[simp]
 theorem isHermitian_transpose_iff {A : Matrix n n α} : Aᵀ.IsHermitian ↔ A.IsHermitian :=
@@ -98,6 +101,14 @@ theorem IsHermitian.conjTranspose {A : Matrix n n α} (h : A.IsHermitian) : Aᴴ
 @[simp]
 theorem IsHermitian.submatrix {A : Matrix n n α} (h : A.IsHermitian) (f : m → n) :
     (A.submatrix f f).IsHermitian := (conjTranspose_submatrix _ _ _).trans (h.symm ▸ rfl)
+
+/-- A matrix `M : Matrix n n R` is Hermitian iff every finite principal submatrix is
+Hermitian. -/
+theorem isHermitian_iff_submatrix_finset {M : Matrix n n α} :
+    M.IsHermitian ↔ ∀ s : Finset n, (M.submatrix (↑) (↑) : Matrix s s α).IsHermitian := by
+  classical
+  refine ⟨fun hM s ↦ hM.submatrix _, fun h ↦ Matrix.ext fun i j ↦ ?_⟩
+  exact (h {i, j}).apply ⟨i, by simp⟩ ⟨j, by simp⟩
 
 @[simp]
 theorem isHermitian_submatrix_equiv {A : Matrix n n α} (e : m ≃ n) :
@@ -156,8 +167,7 @@ theorem isHermitian_fromBlocks_iff {A : Matrix m m α} {B : Matrix m n α} {C : 
     {D : Matrix n n α} :
     (A.fromBlocks B C D).IsHermitian ↔ A.IsHermitian ∧ Bᴴ = C ∧ Cᴴ = B ∧ D.IsHermitian :=
   ⟨fun h =>
-    ⟨congr_arg toBlocks₁₁ h, congr_arg toBlocks₂₁ h, congr_arg toBlocks₁₂ h,
-      congr_arg toBlocks₂₂ h⟩,
+    ⟨congr(toBlocks₁₁ $h), congr(toBlocks₂₁ $h), congr(toBlocks₁₂ $h), congr(toBlocks₂₂ $h)⟩,
     fun ⟨hA, hBC, _hCB, hD⟩ => IsHermitian.fromBlocks hA hBC hD⟩
 
 end InvolutiveStar
@@ -303,6 +313,11 @@ lemma IsHermitian.commute_iff [Fintype n] {A B : Matrix n n α}
     (hA : A.IsHermitian) (hB : B.IsHermitian) : Commute A B ↔ (A * B).IsHermitian :=
   hA.isSelfAdjoint.commute_iff hB.isSelfAdjoint
 
+lemma IsHermitian.star_dotProduct_mulVec_comm [Fintype n] {A : Matrix n n α}
+    (hA : A.IsHermitian) (x y : n → α) :
+    star (star x ⬝ᵥ A *ᵥ y) = star y ⬝ᵥ A *ᵥ x := by
+  rw [star_dotProduct, star_star, star_mulVec, hA.eq, ← dotProduct_mulVec]
+
 end NonUnitalSemiring
 
 section NonAssocSemiring
@@ -402,7 +417,7 @@ theorem fromBlocks₂₂ [Fintype n] [DecidableEq n] (A : Matrix m m α) (B : Ma
     (Matrix.fromBlocks A B Bᴴ D).IsHermitian ↔ (A - B * D⁻¹ * Bᴴ).IsHermitian := by
   rw [← isHermitian_submatrix_equiv (Equiv.sumComm n m), Equiv.sumComm_apply,
     fromBlocks_submatrix_sum_swap_sum_swap]
-  convert! IsHermitian.fromBlocks₁₁ _ _ hD <;> simp
+  convert IsHermitian.fromBlocks₁₁ _ _ hD <;> simp
 
 end IsHermitian
 

@@ -2,13 +2,13 @@
 Copyright (c) 2025 Henrik Böving, Yaël Dillies, Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Henrik Böving, Yaël Dillies, Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Tengoku.Seed.Lean.Expr.Basic
 public meta import Lean.Elab.Command
-public import Lean.Meta.Sorry
+public meta import Lean.Meta.Sorry
+public meta import Tengoku.Seed.Lean.Name
 
 /-!
 # Tracking uses of `sorry`
@@ -41,7 +41,7 @@ structure State where
   /-- The set of already visited declarations. -/
   visited : NameSet := {}
   /-- The set of `sorry` expressions that have been found.
-  Note that unlabeled sorries will only be reported in the *first* declaration that uses them,
+  Note that unlabeled sorries will only be reported in the _first_ declaration that uses them,
   even if a later definition independently has a direct use of `sorryAx`. -/
   sorries : Std.HashSet Expr := {}
   /-- The uses of `sorry` that were found. -/
@@ -117,9 +117,9 @@ def collectSorries (constNames : Array Name) : MetaM (Array MessageData) := do
   pure s.sorryMsgs
 
 /--
-- `#print sorries` prints all sorries that the current module depends on.
-- `#print sorries id1 id2 ... idn` prints all sorries that the provided declarations depend on.
-- `#print sorries in CMD` prints all the sorries in declarations added by the command.
+* `#print sorries` prints all sorries that the current module depends on.
+* `#print sorries id1 id2 ... idn` prints all sorries that the provided declarations depend on.
+* `#print sorries in CMD` prints all the sorries in declarations added by the command.
 
 Displayed sorries are hoverable and support "go to definition".
 -/

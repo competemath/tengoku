@@ -2,15 +2,15 @@
 Copyright (c) 2022 Dhruv Bhatia. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dhruv Bhatia, Eric Wieser, Mario Carneiro, Thomas Zhu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public meta import Lean.Elab.Tactic.Basic
-public import Tengoku.Seed.Init
+
+import Tengoku.Seed.Init
 
 /-!
-
 # polyrith Tactic
 
 The `polyrith` tactic relied on an external Sage server which has been shut down.
@@ -31,8 +31,6 @@ namespace Mathlib.Tactic.Polyrith
 The `polyrith` tactic is no longer supported in Mathlib,
 because it relied on a defunct external service.
 
----
-
 Attempts to prove polynomial equality goals through polynomial arithmetic
 on the hypotheses (and additional proof terms if the user specifies them).
 It proves the goal by generating an appropriate call to the tactic
@@ -45,8 +43,9 @@ is suggested to the user.
   `h1`, `h2`, `h3`, and proofs `t1`, `t2`, `t3`. It will ignore the rest of the local context.
 
 Notes:
+
 * This tactic only works with a working internet connection, since it calls Sage
-  using the SageCell web API at <https://sagecell.sagemath.org/>.
+  using the SageCell web API at {url}`https://sagecell.sagemath.org/`.
   Many thanks to the Sage team and organization for allowing this use.
 * This tactic assumes that the user has `curl` available on path.
 -/

@@ -2,7 +2,7 @@
 Copyright (c) 2020 Kevin Kappelmann. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Kappelmann
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,7 @@ public import Tengoku.Seed.Algebra.Order.Floor.Defs
 We formalise the standard computation of (regular) continued fractions for linear ordered floor
 fields. The algorithm is rather simple. Here is an outline of the procedure adapted from Wikipedia:
 
-Take a value `v`. We call `⌊v⌋` the *integer part* of `v` and `v - ⌊v⌋` the *fractional part* of
+Take a value `v`. We call `⌊v⌋` the _integer part_ of `v` and `v - ⌊v⌋` the _fractional part_ of
 `v`.  A continued fraction representation of `v` can then be given by `[⌊v⌋; b₀, b₁, b₂,...]`, where
 `[b₀; b₁, b₂,...]` recursively is the continued fraction representation of `1 / (v - ⌊v⌋)`.  This
 process stops when the fractional part hits 0.
@@ -31,12 +31,12 @@ For an example, refer to `IntFractPair.stream`.
 
 ## Main definitions
 
-- `GenContFract.IntFractPair.stream`: computes the stream of integer and fractional parts of a given
+* `GenContFract.IntFractPair.stream`: computes the stream of integer and fractional parts of a given
   value as described in the summary.
-- `GenContFract.of`: computes the generalised continued fraction of a value `v`.
+* `GenContFract.of`: computes the generalised continued fraction of a value `v`.
   In fact, it computes a regular continued fraction that terminates if and only if `v` is rational.
 
-## Implementation Notes
+## Implementation notes
 
 There is an intermediate definition `GenContFract.IntFractPair.seq1` between
 `GenContFract.IntFractPair.stream` and `GenContFract.of` to wire up things. Users should not
@@ -54,7 +54,7 @@ with a head term (`seq1`) is then transformed to a generalized continued fractio
 
 ## References
 
-- https://en.wikipedia.org/wiki/Continued_fraction
+* {url}`https://en.wikipedia.org/wiki/Continued_fraction`
 
 ## Tags
 
@@ -81,7 +81,6 @@ variable {K}
 
 /-! Interlude: define some expected coercions and instances. -/
 
-
 namespace IntFractPair
 
 /-- Make an `IntFractPair` printable. -/
@@ -99,7 +98,6 @@ def mapFr {β : Type*} (f : K → β) (gp : IntFractPair K) : IntFractPair β :=
 section coe
 
 /-! Interlude: define some expected coercions. -/
-
 
 -- Fix another type `β` which we will convert to.
 variable {β : Type*} [Coe K β]
@@ -129,16 +127,18 @@ protected def of (v : K) : IntFractPair K :=
 /-- Creates the stream of integer and fractional parts of a value `v` needed to obtain the continued
 fraction representation of `v` in `GenContFract.of`. More precisely, given a value `v : K`, it
 recursively computes a stream of option `ℤ × K` pairs as follows:
-- `stream v 0 = some ⟨⌊v⌋, v - ⌊v⌋⟩`
-- `stream v (n + 1) = some ⟨⌊frₙ⁻¹⌋, frₙ⁻¹ - ⌊frₙ⁻¹⌋⟩`,
+
+* `stream v 0 = some ⟨⌊v⌋, v - ⌊v⌋⟩`
+* `stream v (n + 1) = some ⟨⌊frₙ⁻¹⌋, frₙ⁻¹ - ⌊frₙ⁻¹⌋⟩`,
   if `stream v n = some ⟨_, frₙ⟩` and `frₙ ≠ 0`
-- `stream v (n + 1) = none`, otherwise
+* `stream v (n + 1) = none`, otherwise
 
 For example, let `(v : ℚ) := 3.4`. The process goes as follows:
-- `stream v 0 = some ⟨⌊v⌋, v - ⌊v⌋⟩ = some ⟨3, 0.4⟩`
-- `stream v 1 = some ⟨⌊0.4⁻¹⌋, 0.4⁻¹ - ⌊0.4⁻¹⌋⟩ = some ⟨⌊2.5⌋, 2.5 - ⌊2.5⌋⟩ = some ⟨2, 0.5⟩`
-- `stream v 2 = some ⟨⌊0.5⁻¹⌋, 0.5⁻¹ - ⌊0.5⁻¹⌋⟩ = some ⟨⌊2⌋, 2 - ⌊2⌋⟩ = some ⟨2, 0⟩`
-- `stream v n = none`, for `n ≥ 3`
+
+* `stream v 0 = some ⟨⌊v⌋, v - ⌊v⌋⟩ = some ⟨3, 0.4⟩`
+* `stream v 1 = some ⟨⌊0.4⁻¹⌋, 0.4⁻¹ - ⌊0.4⁻¹⌋⟩ = some ⟨⌊2.5⌋, 2.5 - ⌊2.5⌋⟩ = some ⟨2, 0.5⟩`
+* `stream v 2 = some ⟨⌊0.5⁻¹⌋, 0.5⁻¹ - ⌊0.5⁻¹⌋⟩ = some ⟨⌊2⌋, 2 - ⌊2⌋⟩ = some ⟨2, 0⟩`
+* `stream v n = none`, for `n ≥ 3`
 -/
 protected def stream (v : K) : Stream' <| Option (IntFractPair K)
   | 0 => some (IntFractPair.of v)
@@ -172,7 +172,8 @@ protected def seq1 (v : K) : Stream'.Seq1 <| IntFractPair K :=
 
 end IntFractPair
 
-/-- Returns the `GenContFract` of a value. In fact, the returned gcf is also a `ContFract` that
+/--
+Returns the `GenContFract` of a value. In fact, the returned gcf is also a `ContFract` that
 terminates if and only if `v` is rational
 (see `Mathlib/Algebra/ContinuedFractions/Computation/TerminatesIffRat.lean`).
 

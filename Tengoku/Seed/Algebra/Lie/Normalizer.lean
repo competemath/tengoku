@@ -2,12 +2,11 @@
 Copyright (c) 2022 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Lie.Abelian
-public import Tengoku.Seed.Algebra.Lie.IdealOperations
 public import Tengoku.Seed.Algebra.Lie.Quotient
 
 /-!
@@ -37,7 +36,6 @@ lie algebra, normalizer
 
 @[expose] public section
 
-
 variable {R L M M' : Type*}
 variable [CommRing R] [LieRing L] [LieAlgebra R L]
 variable [AddCommGroup M] [Module R M] [LieRingModule L M] [LieModule R L M]
@@ -47,9 +45,11 @@ namespace LieSubmodule
 
 variable (N : LieSubmodule R L M) {N₁ N₂ : LieSubmodule R L M}
 
-/-- The normalizer of a Lie submodule.
+/--
+The normalizer of a Lie submodule.
 
-See also `LieSubmodule.idealizer`. -/
+See also `LieSubmodule.idealizer`.
+-/
 def normalizer : LieSubmodule R L M where
   carrier := {m | ∀ x : L, ⁅x, m⁆ ∈ N}
   add_mem' hm₁ hm₂ x := by rw [lie_add]; exact N.add_mem' (hm₁ x) (hm₂ x)
@@ -95,9 +95,11 @@ theorem normalizer_bot_eq_maxTrivSubmodule :
     (⊥ : LieSubmodule R L M).normalizer = LieModule.maxTrivSubmodule R L M :=
   rfl
 
-/-- The idealizer of a Lie submodule.
+/--
+The idealizer of a Lie submodule.
 
-See also `LieSubmodule.normalizer`. -/
+See also `LieSubmodule.normalizer`.
+-/
 def idealizer : LieIdeal R L where
   carrier := {x : L | ∀ m : M, ⁅x, m⁆ ∈ N}
   add_mem' := fun {x} {y} hx hy m ↦ by rw [add_lie]; exact N.add_mem (hx m) (hy m)

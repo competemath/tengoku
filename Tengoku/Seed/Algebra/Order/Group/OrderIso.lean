@@ -2,7 +2,7 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Mario Carneiro, Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,7 +12,6 @@ public import Tengoku.Seed.Order.Hom.Basic
 
 /-!
 # Inverse and multiplication as order isomorphisms in ordered groups
-
 -/
 
 @[expose] public section
@@ -41,17 +40,24 @@ def OrderIso.inv : α ≃o αᵒᵈ where
 
 end
 
-@[to_additive neg_le]
-theorem inv_le' : a⁻¹ ≤ b ↔ b⁻¹ ≤ a :=
+@[to_additive]
+theorem inv_le : a⁻¹ ≤ b ↔ b⁻¹ ≤ a :=
   (OrderIso.inv α).symm_apply_le
 
-alias ⟨inv_le_of_inv_le', _⟩ := inv_le'
+@[deprecated (since := "2026-11-22"), to_additive existing neg_le] alias inv_le' := inv_le
 
-attribute [to_additive neg_le_of_neg_le] inv_le_of_inv_le'
+alias ⟨inv_le_of_inv_le, _⟩ := inv_le
 
-@[to_additive le_neg]
-theorem le_inv' : a ≤ b⁻¹ ↔ b ≤ a⁻¹ :=
+attribute [to_additive] inv_le_of_inv_le
+
+@[deprecated (since := "2026-11-22"), to_additive existing neg_le_of_neg_le]
+alias inv_le_of_inv_le' := inv_le_of_inv_le
+
+@[to_additive]
+theorem le_inv : a ≤ b⁻¹ ↔ b ≤ a⁻¹ :=
   (OrderIso.inv α).le_symm_apply
+
+@[deprecated (since := "2026-11-22"), to_additive existing le_neg] alias le_inv' := le_inv
 
 /-- `x ↦ a / x` as an order-reversing equivalence. -/
 @[to_additive (attr := simps!) /-- `x ↦ a - x` as an order-reversing equivalence. -/]
@@ -63,7 +69,7 @@ end TypeclassesLeftRightLE
 
 end Group
 
-alias ⟨le_inv_of_le_inv, _⟩ := le_inv'
+alias ⟨le_inv_of_le_inv, _⟩ := le_inv
 
 attribute [to_additive] le_inv_of_le_inv
 

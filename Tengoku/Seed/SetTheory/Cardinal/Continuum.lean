@@ -2,7 +2,7 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,11 +16,10 @@ We also prove some `simp` lemmas about cardinal arithmetic involving `𝔠`.
 
 ## Notation
 
-- `𝔠` : notation for `Cardinal.continuum` in scope `Cardinal`.
+* `𝔠` : notation for `Cardinal.continuum` in scope `Cardinal`.
 -/
 
 @[expose] public section
-
 
 namespace Cardinal
 
@@ -62,7 +61,6 @@ theorem lift_lt_continuum {c : Cardinal.{u}} : lift.{v} c < 𝔠 ↔ c < 𝔠 :=
 ### Inequalities
 -/
 
-
 theorem aleph0_lt_continuum : ℵ₀ < 𝔠 :=
   cantor ℵ₀
 
@@ -70,7 +68,7 @@ theorem aleph0_le_continuum : ℵ₀ ≤ 𝔠 :=
   aleph0_lt_continuum.le
 
 @[simp]
-theorem beth_one : ℶ_ 1 = 𝔠 := by simpa using beth_succ 0
+theorem beth_one : ℶ_ 1 = 𝔠 := by simpa using beth_add_one 0
 
 theorem nat_lt_continuum (n : ℕ) : ↑n < 𝔠 :=
   natCast_lt_aleph0.trans aleph0_lt_continuum
@@ -98,7 +96,6 @@ theorem continuum_toENat : toENat continuum = ⊤ :=
 /-!
 ### Addition
 -/
-
 
 @[simp]
 theorem aleph0_add_continuum : ℵ₀ + 𝔠 = 𝔠 :=
@@ -132,7 +129,6 @@ theorem continuum_add_ofNat {n : ℕ} [Nat.AtLeastTwo n] : 𝔠 + ofNat(n) = �
 ### Multiplication
 -/
 
-
 @[simp]
 theorem continuum_mul_self : 𝔠 * 𝔠 = 𝔠 :=
   mul_eq_left aleph0_le_continuum le_rfl continuum_ne_zero
@@ -164,7 +160,6 @@ theorem continuum_mul_ofNat {n : ℕ} [Nat.AtLeastTwo n] : 𝔠 * ofNat(n) = �
 /-!
 ### Power
 -/
-
 
 @[simp]
 theorem aleph0_power_aleph0 : ℵ₀ ^ ℵ₀ = 𝔠 :=

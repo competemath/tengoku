@@ -2,17 +2,18 @@
 Copyright (c) 2025 Alex Meiburg. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alex Meiburg, Snir Broshi
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Complex.IsIntegral
 public import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Tengoku.Seed.RingTheory.Polynomial.RationalRoot
 public import Tengoku.Seed.NumberTheory.Real.Irrational
-public import Tengoku.Seed.Tactic.Peel
-public import Tengoku.Seed.Tactic.Rify
-public import Tengoku.Seed.Tactic.Qify
+public import Tengoku.Seed.RingTheory.Polynomial.RationalRoot
+
+import Tengoku.Seed.Analysis.Complex.IsIntegral
+import Tengoku.Seed.Tactic.Peel
+import Tengoku.Seed.Tactic.Qify
+import Tengoku.Seed.Tactic.Rify
 
 /-! # Niven's Theorem
 
@@ -24,23 +25,6 @@ values `{-1, -1/2, 0, 1/2, 1}`.
 
 public section
 
-namespace IsIntegral
-
-variable {α : Type*} [DivisionRing α] [CharZero α] {q : ℚ} {x : α}
-
-@[simp]
-theorem ratCast_iff : IsIntegral ℤ (q : α) ↔ IsIntegral ℤ q :=
-  isIntegral_algebraMap_iff (A := ℚ)
-
-theorem exists_int_iff_exists_rat (h₁ : IsIntegral ℤ x) : (∃ q : ℚ, x = q) ↔ ∃ k : ℤ, x = k := by
-  refine ⟨?_, fun ⟨w, h⟩ ↦ ⟨w, by simp [h]⟩⟩
-  rintro ⟨q, rfl⟩
-  rw [ratCast_iff] at h₁
-  peel IsIntegrallyClosed.algebraMap_eq_of_integral h₁ with h
-  simp [← h]
-
-end IsIntegral
-
 variable {θ : ℝ}
 
 open Real
@@ -50,7 +34,7 @@ section IsIntegral
 namespace Complex
 
 lemma exp_rat_mul_pi_mul_I_pow_two_mul_den (q : ℚ) : exp (q * π * I) ^ (2 * q.den) = 1 := by
-  nth_rw 1 [← q.num_div_den, ← exp_nat_mul]
+  nth_rw 1 [← q.num_div_den, ← exp_natCast_mul]
   push_cast
   rw [show 2 * q.den * (q.num / q.den * π * I) = q.num * (2 * π * I) by field,
     exp_int_mul_two_pi_mul_I]
@@ -126,8 +110,8 @@ theorem niven (hθ : ∃ r : ℚ, θ = r * π) (hcos : ∃ q : ℚ, cos θ = q) 
   -- Since `2 cos θ ` is an algebraic integer and rational, it must be an integer.
   -- Hence, `2 cos θ ∈ {-2, -1, 0, 1, 2}`.
   obtain ⟨r, rfl⟩ := hθ
-  obtain ⟨k, hk⟩ : ∃ k : ℤ, 2 * cos (r * π) = k := by
-    rw [← (Real.isIntegral_two_mul_cos_rat_mul_pi r).exists_int_iff_exists_rat]
+  obtain ⟨k, hk⟩ : 2 * cos (r * π) ∈ Set.range Int.cast := by
+    rw [← (Real.isIntegral_two_mul_cos_rat_mul_pi r).mem_range_ratCast_iff]
     exact ⟨2 * hcos.choose, by push_cast; linarith [hcos.choose_spec]⟩
   -- Since k is an integer and `2 * cos (w * pi) = k`, we have $k ∈ {-2, -1, 0, 1, 2}$.
   have hk_values : k ∈ Finset.Icc (-2 : ℤ) 2 := by
@@ -140,7 +124,7 @@ theorem niven (hθ : ∃ r : ℚ, θ = r * π) (hcos : ∃ q : ℚ, cos θ = q) 
 /-- Niven's theorem, but stated for `sin` instead of `cos`. -/
 theorem niven_sin (hθ : ∃ r : ℚ, θ = r * π) (hcos : ∃ q : ℚ, sin θ = q) :
     sin θ ∈ ({-1, -1 / 2, 0, 1 / 2, 1} : Set ℝ) := by
-  convert! ← niven (θ := θ - π / 2) ?_ ?_ using 1
+  convert ← niven (θ := θ - π / 2) ?_ ?_ using 1
   · exact cos_sub_pi_div_two θ
   · exact hθ.imp' (· - 1 / 2) (by intros; push_cast; linarith)
   · simpa [cos_sub_pi_div_two]
@@ -181,6 +165,6 @@ theorem niven_fract_angle_div_pi_eq {r : ℚ} (hcos : ∃ q : ℚ, cos (r * π) 
 theorem irrational_cos_rat_mul_pi {r : ℚ} (hr : 3 < r.den) :
     Irrational (cos (r * π)) := by
   rw [← Rat.den_intFract] at hr
-  by_contra! hnz
+  by_contra hnz
   rcases niven_fract_angle_div_pi_eq (exists_rat_of_not_irrational hnz) with (hr' | hr' | hr' | hr')
   all_goals (try rw [Set.mem_singleton_iff] at hr'); rw [hr'] at hr; norm_num at hr

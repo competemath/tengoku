@@ -2,13 +2,14 @@
 Copyright (c) 2021 Anatole Dedecker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anatole Dedecker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Group.InfiniteSum
-public import Tengoku.Seed.Topology.Algebra.InfiniteSum.Real
 public import Tengoku.Seed.Analysis.Normed.Ring.Lemmas
+
+import Tengoku.Seed.Analysis.Normed.Group.InfiniteSum
+import Tengoku.Seed.Topology.Algebra.InfiniteSum.Real
 
 /-! # Multiplying two infinite sums in a normed ring
 
@@ -23,14 +24,13 @@ We first establish results about arbitrary index types, `ι` and `ι'`, and then
 
 public section
 
-
 variable {R : Type*} {ι : Type*} {ι' : Type*} [NormedRing R]
 
 open scoped Topology
 
 open Finset Filter
 
-/-! ### Arbitrary index types -/
+/-! ## Arbitrary index types -/
 
 theorem Summable.mul_of_nonneg {f : ι → ℝ} {g : ι' → ℝ} (hf : Summable f) (hg : Summable g)
     (hf' : 0 ≤ f) (hg' : 0 ≤ g) : Summable fun x : ι × ι' => f x.1 * g x.2 :=
@@ -66,7 +66,7 @@ theorem summable_mul_of_summable_norm' {f : ι → R} {g : ι' → R}
   simp [sum_product, ← mul_sum, ← sum_mul]
 
 /-- Product of two infinite sums indexed by arbitrary types.
-See also `tsum_mul_tsum` if `f` and `g` are *not* absolutely summable, and
+See also `tsum_mul_tsum` if `f` and `g` are _not_ absolutely summable, and
 `tsum_mul_tsum_of_summable_norm'` when the space is not complete. -/
 theorem tsum_mul_tsum_of_summable_norm [CompleteSpace R] {f : ι → R} {g : ι' → R}
     (hf : Summable fun x => ‖f x‖) (hg : Summable fun x => ‖g x‖) :
@@ -79,7 +79,7 @@ theorem tsum_mul_tsum_of_summable_norm' {f : ι → R} {g : ι' → R}
     ((∑' x, f x) * ∑' y, g y) = ∑' z : ι × ι', f z.1 * g z.2 :=
   h'f.tsum_mul_tsum h'g (summable_mul_of_summable_norm' hf h'f hg h'g)
 
-/-! ### `ℕ`-indexed families (Cauchy product)
+/-! ## `ℕ`-indexed families (Cauchy product)
 
 We prove two versions of the Cauchy product formula. The first one is
 `tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm`, where the `n`-th term is a sum over
@@ -87,7 +87,8 @@ We prove two versions of the Cauchy product formula. The first one is
 In order to avoid `Nat` subtraction, we also provide
 `tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm`,
 where the `n`-th term is a sum over all pairs `(k, l)` such that `k+l=n`, which corresponds to the
-`Finset` `Finset.antidiagonal n`. -/
+`Finset` `Finset.antidiagonal n`.
+-/
 
 section Nat
 
@@ -114,7 +115,7 @@ theorem summable_sum_mul_antidiagonal_of_summable_norm' {f g : ℕ → R}
 /-- The Cauchy product formula for the product of two infinite sums indexed by `ℕ`,
 expressed by summing on `Finset.antidiagonal`.
 See also `tsum_mul_tsum_eq_tsum_sum_antidiagonal` if `f` and `g` are
-*not* absolutely summable, and `tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm'`
+_not_ absolutely summable, and `tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm'`
 when the space is not complete. -/
 theorem tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm [CompleteSpace R] {f g : ℕ → R}
     (hf : Summable fun x => ‖f x‖) (hg : Summable fun x => ‖g x‖) :
@@ -153,7 +154,7 @@ theorem tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm [CompleteSpace R] {f g 
 theorem hasSum_sum_range_mul_of_summable_norm [CompleteSpace R] {f g : ℕ → R}
     (hf : Summable fun x => ‖f x‖) (hg : Summable fun x => ‖g x‖) :
     HasSum (fun n ↦ ∑ k ∈ range (n + 1), f k * g (n - k)) ((∑' n, f n) * ∑' n, g n) := by
-  convert! (summable_norm_sum_mul_range_of_summable_norm hf hg).of_norm.hasSum
+  convert (summable_norm_sum_mul_range_of_summable_norm hf hg).of_norm.hasSum
   exact tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm hf hg
 
 theorem tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm' {f g : ℕ → R}
@@ -167,7 +168,7 @@ theorem hasSum_sum_range_mul_of_summable_norm' {f g : ℕ → R}
     (hf : Summable fun x => ‖f x‖) (h'f : Summable f)
     (hg : Summable fun x => ‖g x‖) (h'g : Summable g) :
     HasSum (fun n ↦ ∑ k ∈ range (n + 1), f k * g (n - k)) ((∑' n, f n) * ∑' n, g n) := by
-  convert! (summable_sum_mul_range_of_summable_norm' hf h'f hg h'g).hasSum
+  convert (summable_sum_mul_range_of_summable_norm' hf h'f hg h'g).hasSum
   exact tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm' hf h'f hg h'g
 
 end Nat

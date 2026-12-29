@@ -2,7 +2,7 @@
 Copyright (c) 2022 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ Results specific to the additive circle over `ℝ`.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -84,7 +83,7 @@ lemma toAddCircle_injective : Function.Injective (toAddCircle : ZMod N → _) :=
   intro x y hxy
   have : (0 : ℝ) < N := Nat.cast_pos.mpr (NeZero.pos _)
   rwa [toAddCircle_apply, toAddCircle_apply, AddCircle.coe_eq_coe_iff_of_mem_Ico,
-    div_left_inj' this.ne', Nat.cast_inj, (val_injective N).eq_iff] at hxy <;>
+    div_left_inj₀ this.ne', Nat.cast_inj, (val_injective N).eq_iff] at hxy <;>
   exact ⟨by positivity, by simpa only [zero_add, div_lt_one this, Nat.cast_lt] using val_lt _⟩
 
 @[simp] lemma toAddCircle_inj {j k : ZMod N} : toAddCircle j = toAddCircle k ↔ j = k :=

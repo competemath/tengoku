@@ -2,7 +2,7 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -36,7 +36,6 @@ involve the localized category, but the proof does,
 it is no longer necessary to use a `HasLocalization`
 assumption, but one may use
 `HasLocalization.standard` in the proof instead.
-
 -/
 
 @[expose] public noncomputable section
@@ -65,12 +64,14 @@ variable [HasLocalization.{w} W]
 
 /-- The localized category for `W : MorphismProperty C`
 that is fixed by the `[HasLocalization W]` instance. -/
+@[implicit_reducible]
 def Localization' := HasLocalization.D W
 
 instance : Category W.Localization' := HasLocalization.hD
 
 /-- The localization functor `C ⥤ W.Localization'`
 that is fixed by the `[HasLocalization W]` instance. -/
+@[implicit_reducible]
 def Q' : C ⥤ W.Localization' := HasLocalization.L
 
 instance : W.Q'.IsLocalization W := HasLocalization.hL

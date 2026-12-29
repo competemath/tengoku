@@ -2,16 +2,14 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Mario Carneiro, Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.CharZero.Defs
-public import Tengoku.Seed.Algebra.Group.Hom.Defs
-public import Tengoku.Seed.Algebra.Order.Monoid.Canonical.Defs
 public import Tengoku.Seed.Algebra.Order.Monoid.WithTop
 public import Tengoku.Seed.Algebra.Regular.Basic
 
+import Tengoku.Seed.Tactic.Basify.Attr
 
 /-!
 # Linearly ordered commutative additive groups and monoids with a top element adjoined
@@ -55,11 +53,11 @@ class LinearOrderedAddCommGroupWithTop (α : Type*)
 section LinearOrderedAddCommMonoidWithTop
 variable [LinearOrderedAddCommMonoidWithTop α] {a b c : α}
 
-@[simp]
+@[simp, basify_simp]
 theorem top_add (a : α) : ⊤ + a = ⊤ :=
   LinearOrderedAddCommMonoidWithTop.top_add' a
 
-@[simp]
+@[simp, basify_simp]
 theorem add_top (a : α) : a + ⊤ = ⊤ :=
   Trans.trans (add_comm _ _) (top_add _)
 
@@ -67,10 +65,10 @@ theorem add_top (a : α) : a + ⊤ = ⊤ :=
   simpa using LinearOrderedAddCommMonoidWithTop.isAddLeftRegular_of_ne_top ha
 
 lemma add_left_injective_of_ne_top (b : α) (h : b ≠ ⊤) : Function.Injective (fun x ↦ x + b) :=
-  (IsAddRegular.of_ne_top h).2
+  (IsAddRegular.of_ne_top h).right
 
 lemma add_right_injective_of_ne_top (b : α) (h : b ≠ ⊤) : Function.Injective (fun x ↦ b + x) :=
-  (IsAddRegular.of_ne_top h).1
+  (IsAddRegular.of_ne_top h).left
 
 @[simp]
 lemma add_left_inj_of_ne_top (h : a ≠ ⊤) : b + a = c + a ↔ b = c :=
@@ -143,7 +141,7 @@ lemma neg_add_cancel_right_of_ne_top (hb : b ≠ ⊤) (a : α) : a + -b + b = a 
 
 instance : LinearOrderedAddCommMonoidWithTop α where
   top_add' := LinearOrderedAddCommGroupWithTop.top_add'
-  isAddLeftRegular_of_ne_top _a ha := (isAddUnit_iff.2 ha).isAddRegular.1
+  isAddLeftRegular_of_ne_top _a ha := (isAddUnit_iff.2 ha).isAddRegular.left
 
 lemma add_ne_top : a + b ≠ ⊤ ↔ a ≠ ⊤ ∧ b ≠ ⊤ := by simp [← isAddUnit_iff]
 

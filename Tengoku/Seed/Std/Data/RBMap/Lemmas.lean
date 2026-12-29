@@ -1,8 +1,5 @@
-/-
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
--/
-module
+module -- shake: keep-all
 
-public import Tengoku.Seed.Std.Recycling.RBTree.Lemmas
-
-deprecated_module "it is recommended to use Std.TreeMap instead" (since := "2026-05-14")
+deprecated_module
+  "This module has been moved to `leanprover-community/batteries-recycling`"
+  (since := "2026-10-05")

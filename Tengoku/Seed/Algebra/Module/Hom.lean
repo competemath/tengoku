@@ -2,15 +2,12 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Hom.Instances
 public import Tengoku.Seed.Algebra.GroupWithZero.Action.End
-public import Tengoku.Seed.Algebra.GroupWithZero.Action.Hom
 public import Tengoku.Seed.Algebra.Module.End
-public import Tengoku.Seed.Algebra.Ring.Opposite
 public import Tengoku.Seed.GroupTheory.GroupAction.DomAct.Basic
 
 /-!
@@ -38,7 +35,7 @@ instance instModule [Semiring R] [AddMonoid A] [AddCommMonoid B] [Module R B] :
 
 end ZeroHom
 
-/-! ### Instances for `AddMonoidHom` -/
+/-! ## Instances for `AddMonoidHom` -/
 
 namespace AddMonoidHom
 
@@ -52,7 +49,7 @@ instance instDomMulActModule
     {S M M₂ : Type*} [Semiring S] [AddCommMonoid M] [AddCommMonoid M₂] [Module S M] :
     Module Sᵈᵐᵃ (M →+ M₂) where
   add_smul s s' f := AddMonoidHom.ext fun m ↦ by
-    simp_rw [AddMonoidHom.add_apply, DomMulAct.smul_addMonoidHom_apply, ← map_add, ← add_smul]; rfl
+    simp_rw [add_apply, DomMulAct.smul_addMonoidHom_apply, ← map_add, ← add_smul]; rfl
   zero_smul _ := AddMonoidHom.ext fun _ ↦ by
     rw [DomMulAct.smul_addMonoidHom_apply]
     -- TODO there should be a simp lemma for `DomMulAct.mk.symm 0`
@@ -61,7 +58,7 @@ instance instDomMulActModule
 end AddMonoidHom
 
 /-!
-### Instances for `AddMonoid.End`
+## Instances for `AddMonoid.End`
 
 These are direct copies of the instances above.
 -/
@@ -109,7 +106,7 @@ instance applyModule [AddCommMonoid A] : Module (AddMonoid.End A) A where
 
 end AddMonoid.End
 
-/-! ### Miscellaneous morphisms -/
+/-! ## Miscellaneous morphisms -/
 
 namespace AddMonoidHom
 

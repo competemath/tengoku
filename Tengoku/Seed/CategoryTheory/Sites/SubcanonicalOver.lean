@@ -2,11 +2,10 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Canonical
 public import Tengoku.Seed.CategoryTheory.Sites.Over
 
 /-!
@@ -21,8 +20,6 @@ namespace CategoryTheory.GrothendieckTopology
 
 variable {C : Type*} [Category* C]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 instance subcanonical_over (J : GrothendieckTopology C) [J.Subcanonical] (X : C) :
     (J.over X).Subcanonical := by
   refine .of_isSheaf_yoneda_obj _ fun E Z R hR t ht ↦ ?_

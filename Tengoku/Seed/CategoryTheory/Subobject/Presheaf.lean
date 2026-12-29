@@ -2,18 +2,18 @@
 Copyright (c) 2025 Pablo Donato. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pablo Donato
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Subobject.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.HasPullback
 
 /-!
 # Subobjects presheaf
 
-Following Section I.3 of [Sheaves in Geometry and Logic][MM92], we define the subobjects presheaf
-`Subobject.presheaf C` mapping any object `X` to its type of subobjects `Subobject X`.
+Following Section I.3 of {cite "maclanemoerdijk1992"}[Sheaves in Geometry and Logic], we define the
+subobjects presheaf `Subobject.presheaf C` mapping any object `X` to its type of subobjects
+`Subobject X`.
 
 ## Main definitions
 
@@ -25,8 +25,8 @@ Let `C` refer to a category with pullbacks.
 
 ## References
 
-* [S. MacLane and I. Moerdijk, *Sheaves in geometry and logic: A first introduction to topos
-  theory*][MM92]
+* {cite "maclanemoerdijk1992"}[S. Mac Lane and I. Moerdijk, _Sheaves in geometry and logic:
+  A first introduction to topos theory_]
 
 ## Tags
 

@@ -2,13 +2,14 @@
 Copyright (c) 2025 Stefan Kebekus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stefan Kebekus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.InnerProductSpace.Harmonic.Basic
-public import Tengoku.Seed.Analysis.Calculus.ContDiff.RestrictScalars
-public import Tengoku.Seed.Analysis.SpecialFunctions.Complex.Analytic
+
+import Tengoku.Seed.Analysis.Calculus.ContDiff.RestrictScalars
+import Tengoku.Seed.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # Construction of Harmonic Functions
@@ -21,7 +22,9 @@ part, imaginary part, and complex conjugate. If `f` has no zero, then `log ‖f�
 
 public section
 
-open Complex ComplexConjugate InnerProductSpace Topology
+open Complex InnerProductSpace
+
+open scoped ComplexConjugate Topology
 
 variable
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]

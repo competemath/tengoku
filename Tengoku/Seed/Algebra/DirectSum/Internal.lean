@@ -2,7 +2,7 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser, Kevin Buzzard, Jujian Zhang, Fangming Li
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -38,6 +38,7 @@ mapping `⨁ i, A i →+ ⨆ i, A i` can be obtained as
 `DirectSum.toAddMonoid (fun i ↦ AddSubmonoid.inclusion <| le_iSup A i)`.
 
 This file also provides some extra structure on `A 0`, namely:
+
 * `SetLike.GradeZero.subsemiring`, which leads to
   * `SetLike.GradeZero.instSemiring`
   * `SetLike.GradeZero.instCommSemiring`
@@ -53,7 +54,6 @@ internally graded ring
 -/
 
 @[expose] public section
-
 
 open DirectSum
 
@@ -86,8 +86,7 @@ section DirectSum
 
 variable [DecidableEq ι]
 
-/-! #### From `AddSubmonoid`s and `AddSubgroup`s -/
-
+/-! ## From `AddSubmonoid`s and `AddSubgroup`s -/
 
 namespace SetLike
 
@@ -139,7 +138,7 @@ def coeRingHom [AddMonoid ι] [SetLike.GradedMonoid A] : (⨁ i, A i) →+* R :=
 @[simp]
 theorem coeRingHom_of [AddMonoid ι] [SetLike.GradedMonoid A] (i : ι) (x : A i) :
     (coeRingHom A : _ →+* R) (of (fun i => A i) i x) = x :=
-  DirectSum.toSemiring_of _ _ _ _ _
+  DirectSum.toSemiring_of ..
 
 theorem coe_mul_apply [AddMonoid ι] [SetLike.GradedMonoid A]
     [∀ (i : ι) (x : A i), Decidable (x ≠ 0)] (r r' : ⨁ i, A i) (n : ι) :
@@ -271,7 +270,7 @@ end CanonicallyOrderedAddCommMonoid
 
 end DirectSum
 
-/-! #### From `Submodule`s -/
+/-! ## From `Submodule`s -/
 
 namespace Submodule
 
@@ -280,7 +279,7 @@ instance galgebra [AddMonoid ι] [CommSemiring S] [Semiring R] [Algebra S R] (A 
     [SetLike.GradedMonoid A] : DirectSum.GAlgebra S fun i => A i where
   toFun :=
     ((Algebra.linearMap S R).codRestrict (A 0) <| SetLike.algebraMap_mem_graded A).toAddMonoidHom
-  map_one := Subtype.ext <| (algebraMap S R).map_one
+  map_one := Subtype.ext (algebraMap S R).map_one
   map_mul _x _y := Sigma.subtype_ext (add_zero 0).symm <| (algebraMap S R).map_mul _ _
   commutes := fun _r ⟨i, _xi⟩ =>
     Sigma.subtype_ext ((zero_add i).trans (add_zero i).symm) <| Algebra.commutes _ _
@@ -323,7 +322,7 @@ theorem DirectSum.coeAlgHom_of [AddMonoid ι] [CommSemiring S] [Semiring R] [Alg
 
 end DirectSum
 
-/-! ### Facts about grade zero -/
+/-! ## Facts about grade zero -/
 
 namespace SetLike.GradeZero
 
@@ -424,7 +423,7 @@ theorem SetLike.Homogeneous.smul [CommSemiring S] [Semiring R] [Algebra S R] {A 
 
 end HomogeneousElement
 
-/-! ### Gradings by canonically linearly ordered additive monoids -/
+/-! ## Gradings by canonically linearly ordered additive monoids -/
 
 section LinearOrderedAddCommMonoid
 

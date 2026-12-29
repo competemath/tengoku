@@ -2,12 +2,13 @@
 Copyright (c) 2023 Frédéric Dupuis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Frédéric Dupuis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Normed.Group.Uniform
-public import Tengoku.Seed.Analysis.SpecificLimits.Basic
+
+import Tengoku.Seed.Analysis.SpecificLimits.Basic
 
 /-!
 # Completeness of normed groups
@@ -22,9 +23,10 @@ series.
 
 ## References
 
-* [bergh_lofstrom_1976] `NormedAddCommGroup.completeSpace_of_summable_imp_tendsto` and
-  `NormedAddCommGroup.summable_imp_tendsto_of_complete` correspond to the two directions of
-  Lemma 2.2.1.
+* {cite "bergh_lofstrom_1976"}[J. Bergh, J. Löfström, _Interpolation Spaces_]:
+  `NormedAddCommGroup.completeSpace_of_summable_imp_tendsto` and
+  `NormedAddCommGroup.summable_imp_tendsto_of_complete` correspond to the two directions of Lemma
+  2.2.1.
 
 ## Tags
 
@@ -38,12 +40,9 @@ open Filter Finset
 
 section Metric
 
-variable {α : Type*} [PseudoMetricSpace α]
+variable {X : Type*} [PseudoMetricSpace X]
 
-/--
-@isnad1 id=ex.1h2v.s6.f6940c48af8c from=seed src=0 shape=d682ee05 vocab=c3588cdc
--/
-lemma Metric.exists_subseq_summable_dist_of_cauchySeq (u : ℕ → α) (hu : CauchySeq u) :
+lemma Metric.exists_subseq_summable_dist_of_cauchySeq (u : ℕ → X) (hu : CauchySeq u) :
     ∃ f : ℕ → ℕ, StrictMono f ∧ Summable fun i => dist (u (f (i + 1))) (u (f i)) := by
   obtain ⟨f, hf₁, hf₂⟩ := Metric.exists_subseq_bounded_of_cauchySeq u hu
     (fun n => (1 / (2 : ℝ)) ^ n) (fun n => by positivity)
@@ -58,9 +57,7 @@ section Normed
 variable {E : Type*} [NormedAddCommGroup E]
 
 /-- A normed additive group is complete if any absolutely convergent series converges in the
-space.
-@isnad1 id=complete.1h1v.s6.0f609fe851cc from=seed src=0 shape=97ce4dcf vocab=db7b53c3
--/
+space. -/
 lemma NormedAddCommGroup.completeSpace_of_summable_imp_tendsto
     (h : ∀ u : ℕ → E,
       Summable (‖u ·‖) → ∃ a, Tendsto (fun n => ∑ i ∈ range n, u i) atTop (𝓝 a)) :
@@ -82,18 +79,14 @@ lemma NormedAddCommGroup.completeSpace_of_summable_imp_tendsto
   simpa only [sub_add_cancel] using! h₁
 
 /-- In a complete normed additive group, every absolutely convergent series converges in the
-space.
-@isnad1 id=ex.1h2v.s6.58220d8c92b9 from=seed src=0 shape=7ef8daf4 vocab=db7b53c3
--/
+space. -/
 lemma NormedAddCommGroup.summable_imp_tendsto_of_complete [CompleteSpace E] (u : ℕ → E)
     (hu : Summable (‖u ·‖)) : ∃ a, Tendsto (fun n => ∑ i ∈ range n, u i) atTop (𝓝 a) := by
   refine cauchySeq_tendsto_of_complete <| cauchySeq_of_summable_dist ?_
   simp [dist_eq_norm, sum_range_succ, hu]
 
 /-- In a normed additive group, every absolutely convergent series converges in the
-space iff the space is complete.
-@isnad1 id=iff.0h1v.s6.edb6ed00f133 from=seed src=0 shape=d1edbf3c vocab=db7b53c3
--/
+space iff the space is complete. -/
 lemma NormedAddCommGroup.summable_imp_tendsto_iff_completeSpace :
     (∀ u : ℕ → E, Summable (‖u ·‖) → ∃ a, Tendsto (fun n => ∑ i ∈ range n, u i) atTop (𝓝 a))
      ↔ CompleteSpace E :=

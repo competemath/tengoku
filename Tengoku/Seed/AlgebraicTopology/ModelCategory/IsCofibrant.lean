@@ -2,12 +2,11 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.ModelCategory.Instances
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
 # Fibrant and cofibrant objects in a model category
@@ -16,7 +15,6 @@ Once a category `C` has been endowed with a `CategoryWithCofibrations C`
 instance, it is possible to define the property `IsCofibrant X` for
 any `X : C` as an abbreviation for `Cofibration (initial.to X : ⊥_ C ⟶ X)`.
 (Fibrant objects are defined similarly.)
-
 -/
 
 public section
@@ -37,7 +35,6 @@ abbrev IsCofibrant (X : C) : Prop := Cofibration (initial.to X)
 lemma isCofibrant_iff (X : C) :
     IsCofibrant X ↔ Cofibration (initial.to X) := Iff.rfl
 
-set_option backward.defeqAttrib.useBackward true in
 lemma isCofibrant_iff_of_isInitial [(cofibrations C).RespectsIso]
     {A X : C} (i : A ⟶ X) (hA : IsInitial A) :
     IsCofibrant X ↔ Cofibration i := by
@@ -85,7 +82,6 @@ abbrev IsFibrant (X : C) : Prop := Fibration (terminal.from X)
 lemma isFibrant_iff (X : C) :
     IsFibrant X ↔ Fibration (terminal.from X) := Iff.rfl
 
-set_option backward.defeqAttrib.useBackward true in
 lemma isFibrant_iff_of_isTerminal [(fibrations C).RespectsIso]
     {X Y : C} (p : X ⟶ Y) (hY : IsTerminal Y) :
     IsFibrant X ↔ Fibration p := by

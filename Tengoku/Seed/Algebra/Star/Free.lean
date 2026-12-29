@@ -2,45 +2,40 @@
 Copyright (c) 2020 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Star.Basic
 public import Tengoku.Seed.Algebra.FreeAlgebra
+public import Tengoku.Seed.Algebra.Star.Basic
 
 /-!
 # A \*-algebra structure on the free algebra.
 
 Reversing words gives a \*-structure on the free monoid or on the free algebra on a type.
 
-## Implementation note
+## Implementation notes
+
 We have this in a separate file, rather than in `Algebra.FreeMonoid` and `Algebra.FreeAlgebra`,
 to avoid importing `Algebra.Star.Basic` into the entire hierarchy.
 -/
 
 @[expose] public section
 
-
 namespace FreeMonoid
 
 variable {α : Type*}
 
 instance : StarMul (FreeMonoid α) where
-  star := List.reverse
-  star_involutive := List.reverse_reverse
-  star_mul := fun _ _ => List.reverse_append
+  star := ofList ∘ .reverse ∘ toList
+  star_involutive _ := by simp
+  star_mul _ _ := by simp
 
-/--
-@isnad1 id=eq.0h2v.s5.79def7e61abb from=seed src=0 shape=20dd851d vocab=c68d4fb6
--/
 @[simp]
 theorem star_of (x : α) : star (of x) = of x :=
   rfl
 
-/-- Note that `star_one` is already a global simp lemma, but this one works with dsimp too
-@isnad1 id=eq.0h1v.s6.dbc66a6b2e60 from=seed src=0 shape=cb239ae1 vocab=b1477cca
--/
+/-- Note that `star_one` is already a global simp lemma, but this one works with dsimp too -/
 @[simp]
 theorem star_one : star (1 : FreeMonoid α) = 1 :=
   rfl
@@ -69,21 +64,15 @@ instance : StarRing (FreeAlgebra R X) where
   star_mul a b := by simp only [Function.comp_apply, map_mul, MulOpposite.unop_mul]
   star_add a b := by simp only [Function.comp_apply, map_add, MulOpposite.unop_add]
 
-/--
-@isnad1 id=eq.0h3v.s6.53c9ab6b17bd from=seed src=0 shape=652b2505 vocab=6fa50b1c
--/
 @[simp]
 theorem star_ι (x : X) : star (ι R x) = ι R x := by simp [star, Star.star]
 
-/--
-@isnad1 id=eq.0h3v.s7.1f7b25b1ed52 from=seed src=0 shape=d6c6ca06 vocab=36cd7432
--/
 @[simp]
 theorem star_algebraMap (r : R) : star (algebraMap R (FreeAlgebra R X) r) = algebraMap R _ r := by
   simp [star, Star.star]
 
 /-- `star` as an `AlgEquiv` -/
 def starHom : FreeAlgebra R X ≃ₐ[R] (FreeAlgebra R X)ᵐᵒᵖ :=
-  { starRingEquiv with commutes' := fun r => by simp [star_algebraMap] }
+  .ofCommutes starRingEquiv fun r => by simp [star_algebraMap]
 
 end FreeAlgebra

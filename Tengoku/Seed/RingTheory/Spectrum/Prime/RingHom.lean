@@ -2,13 +2,12 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Filippo A. E. Nuccio, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Spectrum.Prime.Basic
 public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Ideal
-public import Tengoku.Seed.RingTheory.TensorProduct.Maps
+public import Tengoku.Seed.RingTheory.Spectrum.Prime.Basic
 
 /-!
 # Functoriality of the prime spectrum
@@ -19,7 +18,6 @@ In this file we define the induced map on prime spectra induced by a ring homomo
 
 * `PrimeSpectrum.comap`: The induced map on prime spectra by a ring homomorphism. The proof that
   it is continuous is in `Mathlib/RingTheory/Spectrum/Prime/Topology.lean`.
-
 -/
 
 @[expose] public section
@@ -76,7 +74,7 @@ theorem comap_injective_of_surjective (f : R →+* S) (hf : Function.Surjective 
     Function.Injective (comap f) := fun x y h =>
   PrimeSpectrum.ext
     (Ideal.comap_injective_of_surjective f hf
-      (congr_arg PrimeSpectrum.asIdeal h : (comap f x).asIdeal = (comap f y).asIdeal))
+      (congr(PrimeSpectrum.asIdeal $h) : (comap f x).asIdeal = (comap f y).asIdeal))
 
 instance [Algebra R S] (p : PrimeSpectrum S) :
     p.asIdeal.LiesOver (p.comap <| algebraMap R S).asIdeal where
@@ -117,15 +115,12 @@ lemma sigmaToPi_apply (i : ι) (p : PrimeSpectrum (R i)) :
     sigmaToPi R ⟨i, p⟩ = comap (Pi.evalRingHom R i) p :=
   rfl
 
-@[deprecated (since := "2026-04-17")]
-alias coe_sigmaToPi_asIdeal := sigmaToPi_apply
-
 theorem sigmaToPi_injective : (sigmaToPi R).Injective := fun ⟨i, p⟩ ⟨j, q⟩ eq ↦ by
   classical
   obtain rfl | ne := eq_or_ne i j
   · congr; ext x
-    simpa using congr_arg (Function.update (0 : ∀ i, R i) i x ∈ ·.asIdeal) eq
-  · refine (p.1.ne_top_iff_one.mp p.2.ne_top ?_).elim
+    simpa using congr(Function.update (0 : ∀ i, R i) i x ∈ $(eq).asIdeal)
+  · refine (p.asIdeal.ne_top_iff_one.mp p.isPrime.ne_top ?_).elim
     have : Function.update (1 : ∀ i, R i) j 0 ∈ (sigmaToPi R ⟨j, q⟩).asIdeal := by simp
     simpa [← eq, Function.update_of_ne ne]
 
@@ -150,11 +145,11 @@ theorem exists_maximal_notMem_range_sigmaToPi_of_infinite :
     -- take a maximal ideal I containing J
     rintro ⟨x, hx⟩
     have ⟨i, hi⟩ := x.support.exists_notMem
-    simpa [DFinsupp.coeFnAddMonoidHom, DFinsupp.notMem_support_iff.mp hi] using congr_fun hx i
+    simpa [DFinsupp.coeFnAddMonoidHom, DFinsupp.notMem_support_iff.mp hi] using congr($hx i)
   refine ⟨I, max, fun ⟨⟨i, p⟩, eq⟩ ↦ ?_⟩
   -- then I is not in the range of `sigmaToPi`
   have : ⇑(DFinsupp.single i 1) ∉ (sigmaToPi R ⟨i, p⟩).asIdeal := by
-    simpa using p.1.ne_top_iff_one.mp p.2.ne_top
+    simpa using p.asIdeal.ne_top_iff_one.mp p.isPrime.ne_top
   rw [eq] at this
   exact this (le ⟨.single i 1, rfl⟩)
 
@@ -178,7 +173,7 @@ lemma exists_comap_evalRingHom_eq
   let h₁ : Function.Surjective (Pi.evalRingHom R i) := RingHomSurjective.is_surjective
   have h₂ : RingHom.ker (Pi.evalRingHom R i) ≤ p.asIdeal := by
     intro x hx
-    convert! p.asIdeal.mul_mem_left x hi
+    convert p.asIdeal.mul_mem_left x hi
     ext j
     by_cases hj : i = j
     · subst hj; simpa [e]

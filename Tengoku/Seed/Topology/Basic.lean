@@ -2,13 +2,12 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Finite.Basic
 public import Tengoku.Seed.Data.Set.Finite.Range
-public import Tengoku.Seed.Data.Set.Lattice
+public import Tengoku.Seed.Data.Set.Lattice.Bounded
 public import Tengoku.Seed.Topology.Defs.Filter
 
 /-!
@@ -20,12 +19,12 @@ a topology.
 ## Implementation notes
 
 Topology in mathlib heavily uses filters (even more than in Bourbaki). See explanations in
-<https://leanprover-community.github.io/theories/topology.html>.
+{url}`https://leanprover-community.github.io/theories/topology.html`.
 
 ## References
 
-* [N. Bourbaki, *General Topology*][bourbaki1966]
-* [I. M. James, *Topologies and Uniformities*][james1999]
+* {cite "bourbaki1966"}[N. Bourbaki, _General Topology_]
+* {cite "james1999"}[I. M. James, _Topologies and Uniformities_]
 
 ## Tags
 
@@ -34,7 +33,9 @@ topological space
 
 @[expose] public section
 
-open Set Filter Topology
+open Set Filter
+
+open scoped Topology
 
 universe u v
 
@@ -106,6 +107,10 @@ theorem Set.Finite.isOpen_biInter {s : Set α} {f : α → Set X} (hs : s.Finite
 theorem isOpen_iInter_of_finite [Finite ι] {s : ι → Set X} (h : ∀ i, IsOpen (s i)) :
     IsOpen (⋂ i, s i) :=
   (finite_range _).isOpen_sInter (forall_mem_range.2 h)
+
+lemma IsOpen.iInter_of_finite_ne_univ {ι : Type*} {s : ι → Set X} (hs : ∀ i, IsOpen (s i))
+    (hs_ne_univ : {i | s i ≠ univ}.Finite) : IsOpen (⋂ i, s i) := by
+  simpa using hs_ne_univ.isOpen_biInter (f := s) fun _ _ ↦ hs _
 
 theorem isOpen_biInter_finset {s : Finset α} {f : α → Set X} (h : ∀ i ∈ s, IsOpen (f i)) :
     IsOpen (⋂ i ∈ s, f i) :=
@@ -184,6 +189,10 @@ theorem Set.Finite.isClosed_biUnion {s : Set α} {f : α → Set X} (hs : s.Fini
   simp only [← isOpen_compl_iff, compl_iUnion] at *
   exact hs.isOpen_biInter h
 
+lemma Set.Finite.isClosed_sUnion {s : Set (Set X)} (hs : s.Finite) (h : ∀ t ∈ s, IsClosed t) :
+    IsClosed (⋃₀ s) := by
+  rw [sUnion_eq_biUnion]; exact hs.isClosed_biUnion h
+
 lemma isClosed_biUnion_finset {s : Finset α} {f : α → Set X} (h : ∀ i ∈ s, IsClosed (f i)) :
     IsClosed (⋃ i ∈ s, f i) :=
   s.finite_toSet.isClosed_biUnion h
@@ -193,6 +202,10 @@ theorem isClosed_iUnion_of_finite [Finite ι] {s : ι → Set X} (h : ∀ i, IsC
     IsClosed (⋃ i, s i) := by
   simp only [← isOpen_compl_iff, compl_iUnion] at *
   exact isOpen_iInter_of_finite h
+
+lemma IsClosed.iUnion_of_finite_nonempty {ι : Type*} {s : ι → Set X} (hs : ∀ i, IsClosed (s i))
+    (hs_nonempty : {i | (s i).Nonempty}.Finite) : IsClosed (⋃ i, s i) := by
+  simpa using hs_nonempty.isClosed_biUnion (f := s) fun _ _ ↦ hs _
 
 @[closedness .]
 theorem isClosed_imp {p q : X → Prop} (hp : IsOpen { x | p x }) (hq : IsClosed { x | q x }) :

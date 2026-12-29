@@ -2,12 +2,10 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Ring.Int.Parity
-public import Tengoku.Seed.Algebra.Ring.Int.Units
 public import Tengoku.Seed.Data.ZMod.IntUnitsPower
 
 /-!
@@ -17,7 +15,6 @@ This file defines the map `negOnePow : ℤ → ℤˣ` which sends `n` to `(-1 : 
 
 The definition of `negOnePow` and some lemmas first appeared in contributions by
 Johan Commelin to the Liquid Tensor Experiment.
-
 -/
 
 @[expose] public section
@@ -28,6 +25,7 @@ assert_not_exists TwoSidedIdeal
 namespace Int
 
 /-- The map `ℤ → ℤˣ` which sends `n` to `(-1 : ℤˣ) ^ n`. -/
+@[implicit_reducible]
 def negOnePow (n : ℤ) : ℤˣ := (-1 : ℤˣ) ^ n
 
 lemma negOnePow_def (n : ℤ) : n.negOnePow = (-1 : ℤˣ) ^ n := rfl

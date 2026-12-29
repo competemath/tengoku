@@ -2,12 +2,11 @@
 Copyright (c) 2024 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.FieldTheory.AlgebraicClosure
-public import Tengoku.Seed.RingTheory.Algebraic.Integral
 public import Tengoku.Seed.RingTheory.AlgebraicIndependent.Transcendental
 
 /-!
@@ -18,7 +17,6 @@ public import Tengoku.Seed.RingTheory.AlgebraicIndependent.Transcendental
 * `AlgebraicIndependent.extendScalars`: if A/S/R is a tower of algebras with S/R algebraic,
   then a family of elements in A that are algebraically independent over R remains algebraically
   independent over S, provided that S has no zero divisors.
-
 * `AlgebraicIndependent.algebraicClosure`: an algebraically independent family remains
   algebraically independent over the algebraic closure.
 -/
@@ -55,8 +53,9 @@ theorem extendScalars [alg : Algebra.IsAlgebraic R S] : AlgebraicIndependent S x
     have := Algebra.IsAlgebraic.nontrivial R S
     have := hx.algebraMap_injective.nontrivial
     exact adjoin_induction (fun _ h ↦ isAlgebraic_algebraMap (⟨_, subset_adjoin h⟩ : Rt))
-      (fun z ↦ ((alg.1 z).algHom (IsScalarTower.toAlgHom R S A)).extendScalars fun _ _ eq ↦ by
-        exact hx.algebraMap_injective congr($eq.1)) (fun _ _ _ _ ↦ .add) (fun _ _ _ _ ↦ .mul) hy⟩
+      (fun z ↦ ((alg.isAlgebraic z).algHom (IsScalarTower.toAlgHom R S A)).extendScalars
+        fun _ _ eq ↦ by exact hx.algebraMap_injective congr($(eq).val))
+      (fun _ _ _ _ ↦ .add) (fun _ _ _ _ ↦ .mul) hy⟩
   change Transcendental St (x i)
   exact (hx.transcendental_adjoin hi).extendScalars _
 

@@ -12,7 +12,7 @@ import Tengoku.EquationalTheories.Deps.Magma
 import Tengoku.Seed.Data.List.NodupEquivFin
 import Tengoku.Seed.Data.Set.Defs
 import Lean
-import Tengoku.Seed.Logic.Basic
+import Tengoku.Seed.Basic.Logic.Basic
 import Tengoku.EquationalTheories.Deps.Equations
 open scoped EquationalTheories
 

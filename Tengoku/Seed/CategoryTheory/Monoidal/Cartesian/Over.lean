@@ -2,24 +2,22 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Adjunction.Limits
 public import Tengoku.Seed.CategoryTheory.Comma.Over.Pullback
 public import Tengoku.Seed.CategoryTheory.Limits.Constructions.Over.Products
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 public import Tengoku.Seed.CategoryTheory.Monoidal.CommMon_
 public import Tengoku.Seed.CategoryTheory.Monoidal.Grp
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
-
 # `CartesianMonoidalCategory` for `Over X`
 
 We provide a `CartesianMonoidalCategory (Over X)` instance via pullbacks, and provide simp lemmas
 for the induced `MonoidalCategory (Over X)` instance.
-
 -/
 
 public noncomputable section
@@ -206,7 +204,6 @@ lemma ε_pullback_left : (LaxMonoidal.ε (Over.pullback f)).left = inv (pullback
   apply IsIso.eq_inv_of_hom_inv_id
   rw [← η_pullback_left, ← Over.comp_left, Monoidal.η_ε, Over.id_left]
 
-set_option backward.isDefEq.respectTransparency false in
 lemma μ_pullback_left_fst_fst (R S : Over X) :
     (LaxMonoidal.μ (Over.pullback f) R S).left ≫
       pullback.fst _ _ ≫ pullback.fst _ _ = pullback.fst _ _ ≫ pullback.fst _ _ := by
@@ -215,7 +212,6 @@ lemma μ_pullback_left_fst_fst (R S : Over X) :
     Iso.hom_inv_id]
   simp [CartesianMonoidalCategory.prodComparison, fst]
 
-set_option backward.isDefEq.respectTransparency false in
 lemma μ_pullback_left_fst_snd (R S : Over X) :
     (LaxMonoidal.μ (Over.pullback f) R S).left ≫
       pullback.fst _ _ ≫ pullback.snd _ _ = pullback.snd _ _ ≫ pullback.fst _ _ := by
@@ -224,7 +220,6 @@ lemma μ_pullback_left_fst_snd (R S : Over X) :
     ← Over.comp_left_assoc, Iso.hom_inv_id]
   simp [CartesianMonoidalCategory.prodComparison, snd]
 
-set_option backward.isDefEq.respectTransparency false in
 lemma μ_pullback_left_snd (R S : Over X) :
     (LaxMonoidal.μ (Over.pullback f) R S).left ≫ pullback.snd _ _ =
       pullback.snd _ _ ≫ pullback.snd _ _ := by
@@ -259,7 +254,6 @@ lemma preservesTerminalIso_pullback (f : R ⟶ S) :
       Over.isoMk (asIso (pullback.snd (𝟙 _) f)) (by simp) := by
   ext1; exact toUnit_unique _ _
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma prodComparisonIso_pullback_inv_left_fst_fst (f : X ⟶ Y) (A B : Over Y) :
     (prodComparisonIso (Over.pullback f) A B).inv.left ≫
@@ -276,7 +270,6 @@ lemma prodComparisonIso_pullback_Spec_inv_left_fst_fst' (f : X ⟶ Y) (gA : A �
         pullback.fst (pullback.snd gA f) (pullback.snd gB f) ≫ pullback.fst _ _ :=
   prodComparisonIso_pullback_inv_left_fst_fst ..
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma prodComparisonIso_pullback_inv_left_fst_snd' (f : X ⟶ Y) (gA : A ⟶ Y) (gB : B ⟶ Y) :
     (prodComparisonIso (Over.pullback f) (.mk gA) (.mk gB)).inv.left ≫
@@ -286,7 +279,6 @@ lemma prodComparisonIso_pullback_inv_left_fst_snd' (f : X ⟶ Y) (gA : A ⟶ Y) 
     Over.hom_left_inv_left_assoc]
   simp [CartesianMonoidalCategory.prodComparison, snd]
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma prodComparisonIso_pullback_inv_left_snd' (f : X ⟶ Y) (gA : A ⟶ Y) (gB : B ⟶ Y) :
     (prodComparisonIso (Over.pullback f) (.mk gA) (.mk gB)).inv.left ≫
@@ -312,7 +304,6 @@ abbrev grpObjMkPullbackSnd [GrpObj (Over.mk f)] : GrpObj (Over.mk (pullback.snd 
   ((Over.pullback g).mapGrp.obj <| .mk <| .mk f).grp
 
 set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 attribute [local simp] monObjMkPullbackSnd_one in
 instance isMonHom_pullbackFst_id_right [MonObj (Over.mk f)] :
     IsMonHom <| Over.homMk (U := Over.mk <| pullback.snd f (𝟙 X)) (V := Over.mk f)

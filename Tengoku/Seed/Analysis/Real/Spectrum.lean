@@ -2,17 +2,17 @@
 Copyright (c) 2021 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.Spectrum.Quasispectrum
 public import Tengoku.Seed.Topology.Instances.NNReal.Lemmas
-public import Tengoku.Seed.Tactic.ContinuousFunctionalCalculus
+
+import Tengoku.Seed.Tactic.ContinuousFunctionalCalculus
 
 /-!
 # Some lemmas on the spectrum and quasispectrum of elements and positivity
-
 -/
 
 public section
@@ -85,12 +85,9 @@ lemma lt_nnreal_iff [Module ℝ A] [IsScalarTower ℝ A A] [SMulCommClass ℝ A 
 
 end QuasispectrumRestricts
 
-variable {A : Type*} [Ring A] [PartialOrder A]
-
-open scoped NNReal
-
-lemma coe_mem_spectrum_real_of_nonneg [Algebra ℝ A] [NonnegSpectrumClass ℝ A] {a : A} {x : ℝ≥0}
-    (ha : 0 ≤ a := by cfc_tac) :
-    (x : ℝ) ∈ spectrum ℝ a ↔ x ∈ spectrum ℝ≥0 a := by
-  simp [← (SpectrumRestricts.nnreal_of_nonneg ha).algebraMap_image, Set.mem_image,
-    NNReal.algebraMap_eq_coe]
+open scoped NNReal in
+@[deprecated spectrum.algebraMap_mem_iff +typeChanged (since := "2026-09-22")]
+lemma coe_mem_spectrum_real_of_nonneg {A : Type*} [Ring A] [PartialOrder A] [Algebra ℝ A]
+    {a : A} {x : ℝ≥0} (_ha : 0 ≤ a := by cfc_tac) :
+    (x : ℝ) ∈ spectrum ℝ a ↔ x ∈ spectrum ℝ≥0 a :=
+  spectrum.algebraMap_mem_iff ℝ (R := ℝ≥0)

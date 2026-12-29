@@ -2,14 +2,15 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Logic.Embedding.Set
 public import Tengoku.Seed.Order.Directed
 public import Tengoku.Seed.Order.RelIso.Basic
-public import Tengoku.Seed.Logic.Embedding.Set
-public import Tengoku.Seed.Logic.Equiv.Set
+
+import Tengoku.Seed.Logic.Equiv.Set
 
 /-!
 # Interactions between relation homomorphisms and sets
@@ -19,7 +20,6 @@ in files further down the import graph.
 -/
 
 @[expose] public section
-
 
 open Function
 
@@ -65,7 +65,7 @@ def Subrel (r : α → α → Prop) (p : α → Prop) : Subtype p → Subtype p 
   Subtype.val ⁻¹'o r
 
 @[simp]
-theorem subrel_val (r : α → α → Prop) (p : α → Prop) {a b} : Subrel r p a b ↔ r a.1 b.1 :=
+theorem subrel_val (r : α → α → Prop) (p : α → Prop) {a b} : Subrel r p a b ↔ r a.val b.val :=
   Iff.rfl
 
 namespace Subrel
@@ -75,7 +75,7 @@ protected def relEmbedding (r : α → α → Prop) (p : α → Prop) : Subrel r
   ⟨Embedding.subtype _, Iff.rfl⟩
 
 @[simp]
-theorem relEmbedding_apply (r : α → α → Prop) (p a) : Subrel.relEmbedding r p a = a.1 :=
+theorem relEmbedding_apply (r : α → α → Prop) (p a) : Subrel.relEmbedding r p a = a.val :=
   rfl
 
 /-- `Set.inclusion` as a relation embedding. -/
@@ -108,8 +108,8 @@ instance (r : α → α → Prop) [Std.Irrefl r] (p : α → Prop) : Std.Irrefl 
 instance (r : α → α → Prop) [Std.Trichotomous r] (p : α → Prop) : Std.Trichotomous (Subrel r p) :=
   ⟨fun x y => by rw [Subtype.ext_iff]; exact @Std.Trichotomous.trichotomous α r _ x y⟩
 
-instance (r : α → α → Prop) [IsWellFounded α r] (p : α → Prop) : IsWellFounded _ (Subrel r p) :=
-  (Subrel.relEmbedding r p).isWellFounded
+instance (r : α → α → Prop) [WellFounded r] (p : α → Prop) : WellFounded (Subrel r p) :=
+  (Subrel.relEmbedding r p).wellFounded'
 
 instance (r : α → α → Prop) [IsPreorder α r] (p : α → Prop) : IsPreorder _ (Subrel r p) where
 instance (r : α → α → Prop) [IsStrictOrder α r] (p : α → Prop) : IsStrictOrder _ (Subrel r p) where
@@ -144,8 +144,8 @@ theorem RelIso.preimage_eq_image_symm (e : r ≃r s) (t : Set β) : e ⁻¹' t =
 end image
 
 theorem Acc.of_subrel {r : α → α → Prop} [IsTrans α r] {b : α} (a : { a // r a b })
-    (h : Acc (Subrel r (r · b)) a) : Acc r a.1 :=
-  h.recOn fun a _ IH ↦ ⟨_, fun _ hb ↦ IH ⟨_, _root_.trans hb a.2⟩ hb⟩
+    (h : Acc (Subrel r (r · b)) a) : Acc r a.val :=
+  h.recOn fun a _ IH ↦ ⟨_, fun _ hb ↦ IH ⟨_, _root_.trans hb a.property⟩ hb⟩
 
 /-- A relation `r` is well-founded iff every downward-interval `{ a | r a b }` of it is
 well-founded. -/

@@ -2,13 +2,14 @@
 Copyright (c) 2025 Jeremy Tan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Tan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Piecewise
 public import Tengoku.Seed.Algebra.Order.BigOperators.Group.Finset
 public import Tengoku.Seed.Data.Int.Interval
+
+import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Piecewise
 
 /-!
 # Sharp bounds for sums of bounded finsets of integers
@@ -21,12 +22,9 @@ This file provides these sharp bounds, both in the upper-bounded and analogous l
 
 public section
 
-
 namespace Finset
 
-/-- Sharp upper bound for the sum of a finset of integers that is bounded above, `Ioc` version.
-@isnad1 id=le.1h2v.s6.8bf414e45258 from=seed src=0 shape=6e12507f vocab=cf60fc14
--/
+/-- Sharp upper bound for the sum of a finset of integers that is bounded above, `Ioc` version. -/
 lemma sum_le_sum_Ioc {s : Finset ℤ} {c : ℤ} (hs : ∀ x ∈ s, x ≤ c) :
     ∑ x ∈ s, x ≤ ∑ x ∈ Ioc (c - #s) c, x := by
   set r := Ioc (c - #s) c
@@ -45,12 +43,10 @@ lemma sum_le_sum_Ioc {s : Finset ℤ} {c : ℤ} (hs : ∀ x ∈ s, x ≤ c) :
       refine card_nsmul_le_sum _ _ _ fun x mx ↦ ?_
       rw [mem_sdiff, mem_Ioc] at mx; exact mx.1.1.le
 
-/-- Sharp upper bound for the sum of a finset of integers that is bounded above, `range` version.
-@isnad1 id=le.1h2v.s5.d94c916d614c from=seed src=0 shape=745b9749 vocab=b1cfebf7
--/
+/-- Sharp upper bound for the sum of a finset of integers that is bounded above, `range` version. -/
 lemma sum_le_sum_range {s : Finset ℤ} {c : ℤ} (hs : ∀ x ∈ s, x ≤ c) :
     ∑ x ∈ s, x ≤ ∑ n ∈ range #s, (c - n) := by
-  convert! sum_le_sum_Ioc hs
+  convert sum_le_sum_Ioc hs
   refine sum_nbij (c - ·) ?_ ?_ ?_ (fun _ _ ↦ rfl)
   · intro x mx; rw [mem_Ioc]; rw [mem_range] at mx; lia
   · intro x mx y my (h : c - x = c - y); lia
@@ -58,9 +54,7 @@ lemma sum_le_sum_range {s : Finset ℤ} {c : ℤ} (hs : ∀ x ∈ s, x ≤ c) :
     rw [mem_coe, mem_Ioc] at mx
     use (c - x).toNat; grind
 
-/-- Sharp lower bound for the sum of a finset of integers that is bounded below, `Ico` version.
-@isnad1 id=le.1h2v.s6.3b7e42992c0c from=seed src=0 shape=f4de0c49 vocab=08657cd3
--/
+/-- Sharp lower bound for the sum of a finset of integers that is bounded below, `Ico` version. -/
 lemma sum_Ico_le_sum {s : Finset ℤ} {c : ℤ} (hs : ∀ x ∈ s, c ≤ x) :
     ∑ x ∈ Ico c (c + #s), x ≤ ∑ x ∈ s, x := by
   set r := Ico c (c + #s)
@@ -75,12 +69,10 @@ lemma sum_Ico_le_sum {s : Finset ℤ} {c : ℤ} (hs : ∀ x ∈ s, c ≤ x) :
       grw [← sum_inter_add_sum_sdiff s r, card_nsmul_le_sum _ _ _ fun x mx ↦ ?_]
       grind
 
-/-- Sharp lower bound for the sum of a finset of integers that is bounded below, `range` version.
-@isnad1 id=le.1h2v.s5.532f50342247 from=seed src=0 shape=98921390 vocab=97897002
--/
+/-- Sharp lower bound for the sum of a finset of integers that is bounded below, `range` version. -/
 lemma sum_range_le_sum {s : Finset ℤ} {c : ℤ} (hs : ∀ x ∈ s, c ≤ x) :
     ∑ n ∈ range #s, (c + n) ≤ ∑ x ∈ s, x := by
-  convert! sum_Ico_le_sum hs
+  convert sum_Ico_le_sum hs
   refine sum_nbij (c + ·) ?_ ?_ ?_ (fun _ _ ↦ rfl)
   · intro x mx; rw [mem_Ico]; rw [mem_range] at mx; lia
   · intro x mx y my (h : c + x = c + y); lia

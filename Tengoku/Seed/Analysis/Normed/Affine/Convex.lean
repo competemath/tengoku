@@ -2,14 +2,14 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alexander Bentkamp, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Convex.Between
-public import Tengoku.Seed.Analysis.Normed.Affine.AddTorsor
 public import Tengoku.Seed.Analysis.Normed.Affine.AddTorsorBases
-public import Tengoku.Seed.Analysis.Normed.Module.Convex
+
+import Tengoku.Seed.Analysis.Normed.Affine.AddTorsor
 
 /-!
 # Simplices in normed affine spaces

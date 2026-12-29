@@ -2,14 +2,14 @@
 Copyright (c) 2025 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.GroupTheory.Commensurable
-public import Tengoku.Seed.Topology.Algebra.ContinuousMonoidHom
-public import Tengoku.Seed.Topology.Algebra.Group.ClosedSubgroup
-public import Tengoku.Seed.Topology.Algebra.IsUniformGroup.Basic
+public import Tengoku.Seed.Topology.Algebra.OpenSubgroup
+
+import Tengoku.Seed.Topology.Algebra.Group.ClosedSubgroup
 
 /-!
 # Discrete subgroups of topological groups
@@ -36,12 +36,13 @@ def Subgroup.subgroupOfContinuousMulEquivOfLe {H K : Subgroup G} (hHK : H ≤ K)
     simp only [subgroupOfEquivOfLe, Topology.IsInducing.subtypeVal.isOpen_iff,
       exists_exists_and_eq_and]
     simpa [Set.ext_iff] using fun s ↦ exists_congr
-      fun t ↦ and_congr_right fun _ ↦ ⟨fun aux g hgh ↦ aux g (hHK hgh) hgh, by grind⟩)
+      fun t ↦ and_congr_right fun _ ↦
+        ⟨fun aux g hgh ↦ aux g (hHK hgh) hgh, by grind [Subgroup.mem_subgroupOf]⟩)
 
 @[to_additive (attr := simp)]
 lemma Subgroup.subgroupOfContinuousMulEquivOfLe_symm_apply
     {H K : Subgroup G} (hHK : H ≤ K) (g : H) :
-    (subgroupOfContinuousMulEquivOfLe hHK).symm g = ⟨⟨g.1, hHK g.2⟩, g.2⟩ :=
+    (subgroupOfContinuousMulEquivOfLe hHK).symm g = ⟨⟨g.val, hHK g.property⟩, g.property⟩ :=
   rfl
 
 @[to_additive (attr := simp)]
@@ -53,14 +54,15 @@ variable [IsTopologicalGroup G] [T2Space G]
 
 /-- If `G` is a topological group and `H` a finite-index subgroup, then `G` is topologically
 discrete iff `H` is. -/
-@[to_additive]
+@[to_additive /-- If `G` is an additive topological group and `H` a finite-index additive subgroup,
+then `G` is topologically discrete iff `H` is. -/]
 lemma Subgroup.discreteTopology_iff_of_finiteIndex {H : Subgroup G} [H.FiniteIndex] :
     DiscreteTopology H ↔ DiscreteTopology G := by
   refine ⟨fun hH ↦ ?_, fun hG ↦ inferInstance⟩
   suffices IsOpen (H : Set G) by
     rw [discreteTopology_iff_isOpen_singleton_one, isOpen_singleton_iff_nhds_eq_pure,
         ← H.coe_one, ← this.isOpenEmbedding_subtypeVal.map_nhds_eq, nhds_discrete, map_pure]
-  exact H.isOpen_of_isClosed_of_finiteIndex Subgroup.isClosed_of_discrete
+  exact H.isOpen_of_isClosed_of_finiteIndex Subgroup.isClosed_of_discreteTopology
 
 @[to_additive]
 lemma Subgroup.discreteTopology_iff_of_isFiniteRelIndex {H K : Subgroup G} (hHK : H ≤ K)

@@ -2,16 +2,17 @@
 Copyright (c) 2020 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen, Kexing Ying, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.QuadraticForm.IsometryEquiv
-public import Tengoku.Seed.Data.Sign.Basic
 public import Tengoku.Seed.Algebra.CharP.Invertible
-public import Tengoku.Seed.Algebra.Order.BigOperators.Expect
-public import Tengoku.Seed.Analysis.Normed.Group.Basic
 public import Tengoku.Seed.Analysis.Real.Sqrt
+public import Tengoku.Seed.Basic.Sign.Basic
+public import Tengoku.Seed.LinearAlgebra.QuadraticForm.IsometryEquiv
+
+import Tengoku.Seed.Algebra.Order.BigOperators.Expect
+import Tengoku.Seed.Analysis.Normed.Group.Basic
 
 /-!
 # Real quadratic forms
@@ -22,7 +23,6 @@ sum of squares with the weights being ±1 or 0.
 
 When the real quadratic form is nondegenerate we can take the weights to be ±1,
 as in `QuadraticForm.equivalent_one_zero_neg_one_weighted_sum_squared`.
-
 -/
 
 @[expose] public section
@@ -45,7 +45,7 @@ noncomputable def isometryEquivSignWeightedSumSquares (w : ι → ℝ) :
     by_cases hi : w i = 0
     · simp [hi]
     · simp only [hi, ↓reduceDIte, Units.val_mk0, u]; field_simp; simp
-  convert!
+  convert
     QuadraticMap.isometryEquivBasisRepr (weightedSumSquares ℝ w)
       ((Pi.basisFun ℝ ι).unitsSMul fun i => .mk0 _ (hu i))
   ext1 v

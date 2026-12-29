@@ -2,7 +2,7 @@
 Copyright (c) 2025 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -37,7 +37,6 @@ of pairs can be obtained from measurability of each `X t`.
 
 * `IsKolmogorovProcess.mk_of_secondCountableTopology`: in a space with second-countable topology,
   a process is a Kolmogorov process if each `X t` is measurable and the Kolmogorov condition holds.
-
 -/
 
 @[expose] public section
@@ -83,7 +82,7 @@ lemma ae_eq_mk (h : IsAEKolmogorovProcess X P p q M) : ∀ t, X t =ᵐ[P] h.mk X
 
 lemma kolmogorovCondition (hX : IsAEKolmogorovProcess X P p q M) (s t : T) :
     ∫⁻ ω, edist (X s ω) (X t ω) ^ p ∂P ≤ M * edist s t ^ q := by
-  convert! hX.IsKolmogorovProcess_mk.kolmogorovCondition s t using 1
+  convert hX.IsKolmogorovProcess_mk.kolmogorovCondition s t using 1
   refine lintegral_congr_ae ?_
   filter_upwards [hX.ae_eq_mk s, hX.ae_eq_mk t] with ω hω₁ hω₂
   simp_rw [hω₁, hω₂]

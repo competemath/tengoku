@@ -2,18 +2,16 @@
 Copyright (c) 2025 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll, Zhouhang Zhou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Operator.Basic
 public import Tengoku.Seed.Analysis.Normed.Group.Completion
+public import Tengoku.Seed.Analysis.Normed.Operator.Basic
 public import Tengoku.Seed.LinearAlgebra.Isomorphisms
-public import Tengoku.Seed.Topology.Algebra.Module.ContinuousLinearMap.Extend
 public import Tengoku.Seed.Topology.Algebra.LinearMapCompletion
 
 /-!
-
 # Extension of continuous linear maps on Banach spaces
 
 In this file we provide several different ways to extend a continuous linear map defined on a dense
@@ -78,7 +76,6 @@ theorem opNorm_extend_le (h_dense : DenseRange e) (h_e : ∀ x, ‖x‖ ≤ N * 
       _ ≤ ‖f‖ * (N * ‖e x‖) := by gcongr; exact h_e x
       _ ≤ N * ‖f‖ * ‖e x‖ := by rw [mul_comm ↑N ‖f‖, mul_assoc]
 
-
 end NormedField
 
 end Extend
@@ -140,7 +137,7 @@ variable {f e}
 theorem extendOfNorm_eq (h_dense : DenseRange e) (h_norm : ∃ C, ∀ x, ‖f x‖ ≤ C * ‖e x‖)
     (x : E) : f.extendOfNorm e (e x) = f x := by
   have := (f.compLeftInverse e).extend_eq (e := (LinearMap.range e).subtypeL)
-    (by simpa using! h_dense) isUniformEmbedding_subtype_val.isUniformInducing
+    (by simpa using! h_dense) isUniformEmbedding_subtypeVal.isUniformInducing
   convert! this ⟨e x, LinearMap.mem_range_self e x⟩
   exact (compLeftInverse_apply_of_bdd _ _ h_norm _ _ rfl).symm
 
@@ -156,7 +153,7 @@ theorem extendOfNorm_unique (h_dense : DenseRange e) (C : ℝ) (h_norm : ∀ (x 
     (g : Eₗ →SL[σ₁₂] F) (H : g.toLinearMap.comp e = f) : extendOfNorm f e = g := by
   apply ContinuousLinearMap.extend_unique
   · simpa using! h_dense
-  · exact isUniformEmbedding_subtype_val.isUniformInducing
+  · exact isUniformEmbedding_subtypeVal.isUniformInducing
   ext ⟨y, x, hxy⟩
   rw [compLeftInverse_apply_of_bdd _ _ ⟨C, h_norm⟩ x y hxy]
   simp [← hxy, ← H]
@@ -314,7 +311,7 @@ def extendOfIsometry (h_dense₁ : DenseRange e₁) (h_dense₂ : DenseRange e�
       refine h_dense₁.induction ?_ (isClosed_eq (by
         simp only [ContinuousLinearEquiv.coe_toLinearEquiv]; fun_prop) continuous_norm)
       rintro x ⟨y, rfl⟩
-      convert! h_norm y
+      convert h_norm y
       apply LinearMap.extendOfNorm_eq h_dense₁ (by use 1; simp [h_norm]) }
 
 theorem extendOfIsometry_apply (h_dense₁ : DenseRange e₁) (h_dense₂ : DenseRange e₂)
@@ -350,7 +347,7 @@ namespace LinearIsometry
 open UniformSpace
 
 variable {R R₂ : Type*} [Semiring R] [Semiring R₂] [SeminormedAddCommGroup E] [Module R E]
-  [IsUniformAddGroup E] [UniformContinuousConstSMul R E] [NormedAddCommGroup F] [Module R₂ F]
+  [UniformContinuousConstSMul R E] [NormedAddCommGroup F] [Module R₂ F]
   {σ₁₂ : R →+* R₂} (f : E →ₛₗᵢ[σ₁₂] F)
 
 section fromCompletion

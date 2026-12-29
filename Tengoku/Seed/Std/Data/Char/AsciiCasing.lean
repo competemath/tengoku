@@ -2,14 +2,13 @@
 Copyright (c) 2025 François G. Dorais. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: François G. Dorais
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Std.Data.Char.Basic
-public import Tengoku.Seed.Std.Tactic.Basic
+import Tengoku.Seed.Std.Data.Char.Basic
 
-@[expose] public section
+public section
 
 /-! # Lemmas for ASCII-casing
 
@@ -65,7 +64,7 @@ theorem toUpper_eq_of_isLower {c : Char} (h : c.isLower) : c.toUpper = ofNat (c.
       isAlpha, Bool.true_or, iff_true]
     simp only [isUpper, ↓Char.isValue, Char.reduceVal, ge_iff_le, UInt32.le_iff_toNat_le,
       UInt32.reduceToNat, toNat_val, Bool.decide_and, Bool.and_eq_true, decide_eq_true_eq] at h
-    have : (c.toNat + 32).isValidChar := by omega
+    have : (c.toNat + 32).IsValidChar := by omega
     simp [toNat_ofNat, *]
   · simp [toLower_eq_of_not_isUpper, isAlpha, h]
 
@@ -77,7 +76,7 @@ theorem toUpper_eq_of_isLower {c : Char} (h : c.isLower) : c.toUpper = ofNat (c.
       decide_eq_true_eq, isAlpha, Bool.or_true, iff_true]
     simp only [isLower, ↓Char.isValue, Char.reduceVal, ge_iff_le, UInt32.le_iff_toNat_le,
       UInt32.reduceToNat, toNat_val, Bool.and_eq_true, decide_eq_true_eq] at h
-    have : (c.toNat - 32).isValidChar := by omega
+    have : (c.toNat - 32).IsValidChar := by omega
     have : 32 ≤ c.toNat := by omega
     simp [toNat_ofNat, Nat.le_sub_iff_add_le, *]
   · simp [toUpper_eq_of_not_isLower, isAlpha, h]
@@ -95,7 +94,7 @@ theorem toUpper_eq_of_isLower {c : Char} (h : c.isLower) : c.toUpper = ofNat (c.
   by_cases hl : c.isLower
   · have hu : ¬ c.isUpper := not_isUpper_of_isLower hl
     have hu' : c.toUpper.isUpper := by simp [isAlpha, hl]
-    have hv : (c.toNat - 32).isValidChar := by
+    have hv : (c.toNat - 32).IsValidChar := by
       simp only [isLower, isUpper, UInt32.le_iff_toNat_le, toNat_val] at hl hu
       grind
     have h : 32 ≤ c.toNat := by
@@ -114,7 +113,7 @@ theorem toUpper_eq_of_isLower {c : Char} (h : c.isLower) : c.toUpper = ofNat (c.
   by_cases hu : c.isUpper
   · have hl : ¬ c.isLower := not_isLower_of_isUpper hu
     have hl' : c.toLower.isLower := by simp [isAlpha, hu]
-    have hv : (c.toNat + 32).isValidChar := by
+    have hv : (c.toNat + 32).IsValidChar := by
       simp only [isUpper, ↓Char.isValue, Char.reduceVal, ge_iff_le, UInt32.le_iff_toNat_le,
         UInt32.reduceToNat, toNat_val, Bool.decide_and, Bool.and_eq_true, decide_eq_true_eq,
         isLower, not_and, Nat.not_le] at hu hl

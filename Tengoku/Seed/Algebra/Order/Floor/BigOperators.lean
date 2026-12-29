@@ -2,34 +2,32 @@
 Copyright (c) 2026 Seewoo Lee. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Seewoo Lee
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Floor.Ring
 public import Tengoku.Seed.Algebra.BigOperators.Ring.Finset
-public import Tengoku.Seed.Order.Interval.Finset.Nat
+public import Tengoku.Seed.Algebra.Order.Floor.Ring
+
+import Tengoku.Seed.Order.Interval.Finset.Nat
 
 /-!
 # Results about big operators with values in floor rings
 
 This file proves the classical Hermite identity for the floor function: for every
 element `x` of a linearly ordered floor field and every natural number `n`,
-$$ \sum_{i=0}^{n-1} \left\lfloor x + \frac{i}{n} \right\rfloor = \lfloor n x \rfloor. $$
+$$`\sum_{i=0}^{n-1} \left\lfloor x + \frac{i}{n} \right\rfloor = \lfloor n x \rfloor.`
 
 ## Main statements
 
 * `Int.sum_floor_add_div`: Hermite's identity, `∑ i ∈ Finset.range n, ⌊x + i / n⌋ = ⌊n * x⌋`.
-
 -/
 
 namespace Int
 
 /-- The discrete (integer) form of Hermite's identity: the sum of `(m + i) / n` over a
 complete block `0 ≤ i < n` of consecutive shifts equals `m`, where `/` is Euclidean
-(`Int.ediv`) division.
-@isnad1 id=eq.1h2v.s5.fcbde6f80091 from=seed src=0 shape=e054ed09 vocab=6a99b0f1
--/
+(`Int.ediv`) division. -/
 public theorem sum_range_add_ediv (m : ℤ) {n : ℕ} (hn : 0 < n) :
     ∑ i ∈ Finset.range n, (m + i) / n = m := by
   rw [← Int.natCast_pos] at hn
@@ -46,10 +44,8 @@ public theorem sum_range_add_ediv (m : ℤ) {n : ℕ} (hn : 0 < n) :
       have : m % n < n := Int.emod_lt_of_pos _ hn
       grind [Int.mul_ediv_add_emod, Nat.card_Ico]
 
-/-- **Hermite's identity** for the floor function: for every `x` in a linearly ordered
-floor field and every `n : ℕ`, `∑ i ∈ Finset.range n, ⌊x + i / n⌋ = ⌊n * x⌋`.
-@isnad1 id=eq.0h3v.s7.939e5a87d49a from=seed src=0 shape=6367b306 vocab=bed455d4
--/
+/-- *Hermite's identity* for the floor function: for every `x` in a linearly ordered
+floor field and every `n : ℕ`, `∑ i ∈ Finset.range n, ⌊x + i / n⌋ = ⌊n * x⌋`. -/
 public theorem sum_floor_add_div
     {α : Type*} [Field α] [LinearOrder α] [IsOrderedRing α] [FloorRing α] (x : α) (n : ℕ) :
     ∑ i ∈ Finset.range n, ⌊x + i / n⌋ = ⌊n * x⌋ := by

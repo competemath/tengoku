@@ -2,13 +2,12 @@
 Copyright (c) 2024 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Normed.Field.Lemmas
 public import Tengoku.Seed.Analysis.SpecificLimits.Basic
-public import Tengoku.Seed.Topology.MetricSpace.ProperSpace
 
 /-!
 # Proper nontrivially normed fields
@@ -19,7 +18,7 @@ Nontrivially normed fields are `ProperSpaces` when they are `WeaklyLocallyCompac
 
 * `ProperSpace.of_nontriviallyNormedField_of_weaklyLocallyCompactSpace`
 
-## Implementation details
+## Implementation notes
 
 This is a special case of `ProperSpace.of_locallyCompactSpace` from
 `Mathlib/Analysis/Normed/Module/FiniteDimension.lean`, specialized to be on the field itself
@@ -42,7 +41,7 @@ lemma ProperSpace.of_nontriviallyNormedField_of_weaklyLocallyCompactSpace
   rcases NormedField.exists_one_lt_norm 𝕜 with ⟨c, hc⟩
   have hC n : IsCompact (closedBall (0 : 𝕜) (‖c‖ ^ n * r)) := by
     have : c ^ n ≠ 0 := pow_ne_zero _ <| fun h ↦ by simp [h, zero_le_one.not_gt] at hc
-    convert! hr.smul (c ^ n)
+    convert hr.smul (c ^ n)
     ext
     simp only [mem_closedBall, dist_zero_right, Set.mem_smul_set_iff_inv_smul_mem₀ this,
       smul_eq_mul, norm_mul, norm_inv, norm_pow,

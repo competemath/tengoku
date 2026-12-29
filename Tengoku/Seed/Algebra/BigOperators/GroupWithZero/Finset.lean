@@ -2,14 +2,14 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Basic
 public import Tengoku.Seed.Algebra.GroupWithZero.Units.Basic
 public import Tengoku.Seed.Algebra.Notation.Indicator
-public import Tengoku.Seed.Data.Set.Lattice
+public import Tengoku.Seed.Data.Set.Lattice.Indexed
 
 /-!
 # Big operators on a finset in groups with zero
@@ -81,5 +81,5 @@ end Fintype
 set_option backward.isDefEq.respectTransparency false in
 lemma Units.mk0_prod [CommGroupWithZero G₀] (s : Finset ι) (f : ι → G₀) (h) :
     Units.mk0 (∏ i ∈ s, f i) h =
-      ∏ i ∈ s.attach, Units.mk0 (f i) fun hh ↦ h (Finset.prod_eq_zero i.2 hh) := by
+      ∏ i ∈ s.attach, Units.mk0 (f i) fun hh ↦ h (Finset.prod_eq_zero i.property hh) := by
   induction s using Finset.cons_induction_on <;> simp [*]

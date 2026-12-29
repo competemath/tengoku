@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,7 +12,6 @@ public import Tengoku.Seed.CategoryTheory.Presentable.LocallyPresentable
 
 The purpose of this file is to show that a category with a single
 object and a single morphism is locally presentable.
-
 -/
 
 @[expose] public section
@@ -51,6 +50,12 @@ protected instance (priority := low) isCardinalAccessible
     exact Functor.IsEventuallyConstantFrom.isColimitOfIsIso (i₀ := j)
       (fun _ _ ↦ by dsimp; infer_instance) _⟩⟩⟩
 
+protected instance (priority := low) isAccessible
+    {D : Type*} [Category* D] (F : C ⥤ D) :
+    Functor.IsAccessible.{w} F where
+  exists_cardinal :=
+    ⟨.aleph0, Cardinal.fact_isRegular_aleph0, inferInstance⟩
+
 instance (priority := low) (κ : Cardinal.{w}) [Fact κ.IsRegular]
     [Subsingleton C] [Nonempty C] :
     IsCardinalLocallyPresentable C κ where
@@ -68,6 +73,10 @@ instance (priority := low) (κ : Cardinal.{w}) [Fact κ.IsRegular]
       { diag := (Functor.const _).obj X
         ι := 𝟙 _
         isColimit.desc _ := eqToHom (by subsingleton) }, fun _ ↦ ⟨⟨⟩⟩⟩
+
+instance (priority := low) [Subsingleton C] [Nonempty C] :
+    IsLocallyPresentable.{w} C :=
+  ⟨.aleph0, Cardinal.fact_isRegular_aleph0, inferInstance⟩
 
 end IsDiscrete
 

@@ -2,28 +2,28 @@
 Copyright (c) 2021 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Filtered.Connected
+public import Tengoku.Seed.CategoryTheory.Functor.KanExtension.Adjunction
 public import Tengoku.Seed.CategoryTheory.Limits.ConcreteCategory.Basic
 public import Tengoku.Seed.CategoryTheory.Limits.ConeCategory
-public import Tengoku.Seed.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
+public import Tengoku.Seed.CategoryTheory.Limits.Final
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Filtered
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.FunctorCategory
-public import Tengoku.Seed.CategoryTheory.Limits.Bicones
-public import Tengoku.Seed.CategoryTheory.Limits.Comma
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Finite
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Opposites
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.FiniteLimits
+
+import Tengoku.Seed.CategoryTheory.Filtered.Connected
+import Tengoku.Seed.CategoryTheory.Limits.Bicones
+import Tengoku.Seed.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
+
 /-!
 # Representably flat functors
 
 We define representably flat functors as functors such that the category of structured arrows
-over `X` is cofiltered for each `X`. This concept is also known as flat functors as in [Elephant]
-Remark C2.3.7, and this name is suggested by Mike Shulman in
-https://golem.ph.utexas.edu/category/2011/06/flat_functors_and_morphisms_of.html to avoid
+over `X` is cofiltered for each `X`. This concept is also known as flat functors as in
+{cite "johnstone2002"}[Johnstone 2002], Remark C2.3.7, and this name is suggested by Mike Shulman in
+{url}`https://golem.ph.utexas.edu/category/2011/06/flat_functors_and_morphisms_of.html` to avoid
 confusion with other notions of flatness (e.g. see the notion of flat type-valued
 functor in the file `Mathlib/CategoryTheory/Functor/TypeValuedFlat.lean`).
 
@@ -45,10 +45,12 @@ This definition is equivalent to left exact functors (functors that preserves fi
   finite limits, then `F` preserves finite limits iff `Lan F.op : (Cᵒᵖ ⥤ Type*) ⥤ (Dᵒᵖ ⥤ Type*)`
   does.
 
+## References
+
+* {cite "johnstone2002"}[P. T. Johnstone, _Sketches of an Elephant_]
 -/
 
 @[expose] public section
-
 
 universe w v₁ v₂ v₃ u₁ u₂ u₃
 
@@ -90,7 +92,6 @@ theorem RepresentablyFlat.id : RepresentablyFlat (𝟭 C) := inferInstance
 
 theorem RepresentablyCoflat.id : RepresentablyCoflat (𝟭 C) := inferInstance
 
-set_option backward.defeqAttrib.useBackward true in
 instance RepresentablyFlat.comp (G : D ⥤ E) [RepresentablyFlat F]
     [RepresentablyFlat G] : RepresentablyFlat (F ⋙ G) := by
   refine ⟨fun X => IsCofiltered.of_cone_nonempty.{0} _ (fun {J} _ _ H => ?_)⟩
@@ -180,7 +181,6 @@ open StructuredArrow
 variable {J : Type v₁} [SmallCategory J] [FinCategory J] {K : J ⥤ C}
 variable (F : C ⥤ D) [RepresentablyFlat F] {c : Cone K} (hc : IsLimit c) (s : Cone (K ⋙ F))
 
-set_option backward.defeqAttrib.useBackward true in
 /-- (Implementation).
 Given a limit cone `c : cone K` and a cone `s : cone (K ⋙ F)` with `F` representably flat,
 `s` can factor through `F.mapCone c`.
@@ -195,12 +195,9 @@ noncomputable def lift : s.pt ⟶ F.obj c.pt :=
                 (s.toStructuredArrow ⋙ pre s.pt K F) ⋙ proj s.pt F ⟶ K)).obj <|
           (StructuredArrow.proj s.pt F).mapCone s')
 
-set_option backward.defeqAttrib.useBackward true in
 theorem fac (x : J) : lift F hc s ≫ (F.mapCone c).π.app x = s.π.app x := by
   simp [lift, ← Functor.map_comp]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 theorem uniq {K : J ⥤ C} {c : Cone K} (hc : IsLimit c) (s : Cone (K ⋙ F))
     (f₁ f₂ : s.pt ⟶ F.obj c.pt) (h₁ : ∀ j : J, f₁ ≫ (F.mapCone c).π.app j = s.π.app j)
     (h₂ : ∀ j : J, f₂ ≫ (F.mapCone c).π.app j = s.π.app j) : f₁ = f₂ := by
@@ -291,8 +288,6 @@ section SmallCategory
 
 variable {C D : Type u₁} [SmallCategory C] [SmallCategory D] (E : Type u₂) [Category.{u₁} E]
 
-
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- (Implementation)
 The evaluation of `F.lan` at `X` is the colimit over the costructured arrows over `X`.
@@ -404,7 +399,7 @@ instance (X : E) [RepresentablyFlat F] [IsCofiltered (StructuredArrow X G)] :
       StructuredArrow.homMk (IsCofiltered.eqHom f' g').right ?_, ?_⟩
     · simp [← Functor.map_comp, A', T]
     · ext
-      exact congr($(IsCofiltered.eq_condition f' g').right)
+      congrm $(IsCofiltered.eq_condition f' g').right
 
 instance (X : E) [RepresentablyCoflat F] [h : IsFiltered (CostructuredArrow G X)] :
     IsFiltered (CostructuredArrow (F ⋙ G) X) := by
@@ -415,9 +410,9 @@ instance (X : E) [RepresentablyCoflat F] [h : IsFiltered (CostructuredArrow G X)
 instance (G : D ⥤ Type*) [RepresentablyFlat F] [IsCofiltered G.Elements] :
     IsCofiltered (F ⋙ G).Elements := by
   suffices h : IsCofiltered (StructuredArrow PUnit (F ⋙ G)) from
-    .of_equivalence (CategoryOfElements.structuredArrowEquivalence _).symm
+    .of_equivalence (Functor.Elements.structuredArrowEquivalence _).symm
   have : IsCofiltered (StructuredArrow PUnit G) :=
-    .of_equivalence (CategoryOfElements.structuredArrowEquivalence _)
+    .of_equivalence (Functor.Elements.structuredArrowEquivalence _)
   infer_instance
 
 end

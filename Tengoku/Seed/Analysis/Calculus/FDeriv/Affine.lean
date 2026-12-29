@@ -2,15 +2,15 @@
 Copyright (c) 2025 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Analysis.Calculus.FDeriv.Basic
 public import Tengoku.Seed.Analysis.Normed.Group.AddTorsor
 public import Tengoku.Seed.Topology.Algebra.ContinuousAffineMap
-public import Tengoku.Seed.Algebra.Order.Field.Power
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.Basic
 
+import Tengoku.Seed.Algebra.Order.Field.Power
 
 /-!
 # The derivative of continuous affine maps
@@ -25,19 +25,23 @@ continuous affine maps.
 public section
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {E : Type*} [AddCommGroup E] [TopologicalSpace E] [Module 𝕜 E]
+  {F : Type*} [AddCommGroup F] [TopologicalSpace F] [Module 𝕜 F]
   (f : E →ᴬ[𝕜] F) {x : E} {s : Set E} {L : Filter (E × E)}
 
 namespace ContinuousAffineMap
 
 /-!
-### Continuous affine maps
+## Continuous affine maps
 -/
+
+section hasFDeriv
+
+variable [IsTopologicalAddTorsor E] [IsTopologicalAddTorsor F]
 
 protected theorem hasFDerivAtFilter : HasFDerivAtFilter f f.contLinear L := by
   refine .of_isLittleOTVS <| .congr_left (.zero _ _) ?_
-  simp [(vsub_eq_sub _ _).symm.trans (f.contLinear_map_vsub _ _).symm]
+  simp [(vsub_eq_sub _ _).symm.trans (f.contLinear_apply_vsub _ _).symm]
 
 @[fun_prop]
 protected theorem hasStrictFDerivAt {x : E} : HasStrictFDerivAt f f.contLinear x :=
@@ -59,6 +63,21 @@ protected theorem differentiableAt : DifferentiableAt 𝕜 f x :=
 protected theorem differentiableWithinAt : DifferentiableWithinAt 𝕜 f s x :=
   f.differentiableAt.differentiableWithinAt
 
+@[simp, fun_prop]
+protected theorem differentiable : Differentiable 𝕜 f := fun _ =>
+  f.differentiableAt
+
+@[fun_prop]
+protected theorem differentiableOn : DifferentiableOn 𝕜 f s :=
+  f.differentiable.differentiableOn
+
+end hasFDeriv
+
+section fderiv
+
+variable [IsTopologicalAddGroup E] [ContinuousSMul 𝕜 E]
+  [IsTopologicalAddGroup F] [ContinuousSMul 𝕜 F] [T2Space F]
+
 @[simp]
 protected theorem fderiv : fderiv 𝕜 f x = f.contLinear :=
   f.hasFDerivAt.fderiv
@@ -68,12 +87,6 @@ protected theorem fderivWithin (hxs : UniqueDiffWithinAt 𝕜 s x) :
   rw [DifferentiableAt.fderivWithin f.differentiableAt hxs]
   exact f.fderiv
 
-@[simp, fun_prop]
-protected theorem differentiable : Differentiable 𝕜 f := fun _ =>
-  f.differentiableAt
-
-@[fun_prop]
-protected theorem differentiableOn : DifferentiableOn 𝕜 f s :=
-  f.differentiable.differentiableOn
+end fderiv
 
 end ContinuousAffineMap

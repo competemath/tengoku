@@ -2,11 +2,10 @@
 Copyright (c) 2024 Yaël Dillies, Kin Yau James Wong. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Kin Yau James Wong, Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.Function.AEEqOfLIntegral
 public import Tengoku.Seed.Probability.Kernel.Composition.MeasureCompProd
 
 /-!
@@ -184,7 +183,6 @@ lemma IsCondKernel.isProbabilityMeasure_ae [IsFiniteKernel κ.fst] [κ.IsCondKer
     conv_rhs => rw [← one_mul (κ.fst a s)]
     gcongr
     finiteness
-
 
 /-! #### Existence of a disintegrating kernel in a countable space -/
 

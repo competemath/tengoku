@@ -2,21 +2,19 @@
 Copyright (c) 2025 Antoine Chambert-Loir, María Inés de Frutos-Fernández. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir, María Inés de Frutos-Fernández
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.Defs
 public import Tengoku.Seed.Algebra.CharP.Invertible
 public import Tengoku.Seed.Data.Finset.NatAntidiagonal
-public import Tengoku.Seed.Data.Nat.Choose.Basic
 
 /-!
 # Invertibility of factorials
 
 This file contains lemmas providing sufficient conditions for the cast of `n!` to a (semi)ring `A`
 to be a unit.
-
 -/
 
 public section

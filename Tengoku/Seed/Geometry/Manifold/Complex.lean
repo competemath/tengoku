@@ -2,16 +2,15 @@
 Copyright (c) 2022 Heather Macbeth. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Complex.AbsMax
-public import Tengoku.Seed.Analysis.LocallyConvex.WithSeminorms
-import Tengoku.Seed.Geometry.Manifold.Notation
-import Tengoku.Seed.Geometry.Manifold.MFDeriv.SpecificFunctions
-public import Tengoku.Seed.Topology.LocallyConstant.Basic
 public import Tengoku.Seed.Geometry.Manifold.MFDeriv.Defs
+
+import Tengoku.Seed.Geometry.Manifold.MFDeriv.SpecificFunctions
+import Tengoku.Seed.Geometry.Manifold.Notation
 
 /-! # Holomorphic functions on complex manifolds
 
@@ -30,6 +29,7 @@ now, this file contains just two (closely related) such results:
 
 There is a whole theory to develop here.  Maybe a next step would be to develop a theory of
 holomorphic vector/line bundles, including:
+
 * the finite-dimensionality of the space of sections of a holomorphic vector bundle
 * Siegel's theorem: for any `n + 1` formal ratios `g 0 / h 0`, `g 1 / h 1`, .... `g n / h n` of
   sections of a fixed line bundle `L` over a complex `n`-manifold, there exists a polynomial
@@ -38,7 +38,6 @@ holomorphic vector/line bundles, including:
 Another direction would be to develop the relationship with sheaf theory, building the sheaves of
 holomorphic and meromorphic functions on a complex manifold and proving algebraic results about the
 stalks, such as the Weierstrass preparation theorem.
-
 -/
 
 public section
@@ -75,7 +74,7 @@ theorem Complex.norm_eventually_eq_of_mdifferentiableAt_of_isLocalMax {f : M →
       e.right_inv hyt] at hy₂
     exact hy₂.2
   convert! norm_eventually_eq_of_isLocalMax hd _
-  · exact congr_arg f (extChartAt_to_inv _).symm
+  · congrm f $((extChartAt_to_inv _).symm)
   · simpa only [e, IsLocalMax, IsMaxFilter, ← H₂, (· ∘ ·), extChartAt_to_inv] using! hc
 
 /-!
@@ -90,7 +89,7 @@ that `‖f x‖` takes its maximum value on `U` at `c ∈ U`. Then `‖f x‖ = 
 theorem norm_eqOn_of_isPreconnected_of_isMaxOn {f : M → F} {U : Set M} {c : M}
     (hd : MDiff[U] f) (hc : IsPreconnected U) (ho : IsOpen U)
     (hcU : c ∈ U) (hm : IsMaxOn (norm ∘ f) U c) : EqOn (norm ∘ f) (const M ‖f c‖) U := by
-  set V := {z ∈ U | ‖f z‖ = ‖f c‖}
+  set V := U ∩ {z | ‖f z‖ = ‖f c‖}
   suffices U ⊆ V from fun x hx ↦ (this hx).2
   have hVo : IsOpen V := by
     refine isOpen_iff_mem_nhds.2 fun x hx ↦ inter_mem (ho.mem_nhds hx.1) ?_
@@ -130,7 +129,7 @@ theorem apply_eq_of_isPreconnected_isCompact_isOpen {f : M → F} {U : Set M} {a
   wlog hb₀ : f b = 0 generalizing f
   -- TODO: Add `MDifferentiableOn.sub` etc
   · have hd' : MDiff[U] (f · - f b) := fun x hx ↦
-      ⟨(hd x hx).1.sub continuousWithinAt_const, (hd x hx).2.sub_const _⟩
+      ⟨(hd x hx).continuousWithinAt.sub continuousWithinAt_const, (hd x hx).prop.sub_const _⟩
     simpa [sub_eq_zero] using this hd' (sub_self _)
   rcases hc.exists_isMaxOn ⟨a, ha⟩ hd.continuousOn.norm with ⟨c, hcU, hc⟩
   have : ∀ x ∈ U, ‖f x‖ = ‖f c‖ :=

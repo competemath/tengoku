@@ -2,23 +2,21 @@
 Copyright (c) 2017 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Adam Topaz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Forget
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Colimits
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Images
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Filtered
 public import Tengoku.Seed.CategoryTheory.Limits.Yoneda
+
+import Tengoku.Seed.CategoryTheory.Limits.Types.Images
 
 /-!
 # Facts about (co)limits of functors into concrete categories
 -/
 
 public section
-
 
 universe s t w v u r
 
@@ -149,7 +147,7 @@ theorem isColimit_rep_eq_of_exists {D : Cocone F} {i j : J} (x : ToType (F.obj i
   let h2 : (F ⋙ forget C).map g ≫ E.ι.app k = E.ι.app j := E.ι.naturality g
   change E.ι.app i x = E.ι.app j y
   rw [← h1, comp_apply, hfg]
-  exact ConcreteCategory.congr_hom h2 y
+  congrm $h2 y
 
 theorem colimit_rep_eq_of_exists [HasColimit F] {i j : J} (x : ToType (F.obj i))
     (y : ToType (F.obj j))
@@ -188,7 +186,6 @@ theorem colimit_rep_eq_iff_exists [HasColimit F] {i j : J} (x : ToType (F.obj i)
     colimit.ι F i x = colimit.ι F j y ↔ ∃ (k : _) (f : i ⟶ k) (g : j ⟶ k), F.map f x = F.map g y :=
   ⟨Concrete.colimit_exists_of_rep_eq.{s} _ _ _, Concrete.colimit_rep_eq_of_exists _ _ _⟩
 
-set_option backward.defeqAttrib.useBackward true in
 omit [IsFiltered J] in
 theorem exists_hom_ι_eq_of_isColimit [IsFilteredOrEmpty J] {D : Cocone F} (hD : IsColimit D)
     (x : ToType D.pt) (k : J) :

@@ -2,11 +2,10 @@
 Copyright (c) 2023 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.Transport
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Tengoku.Seed.LinearAlgebra.QuadraticForm.QuadraticModuleCat
 public import Tengoku.Seed.LinearAlgebra.QuadraticForm.TensorProduct.Isometries
@@ -58,7 +57,6 @@ end instMonoidalCategory
 
 open instMonoidalCategory
 
-
 instance : MonoidalCategoryStruct (QuadraticModuleCat.{u} R) where
   tensorObj := instMonoidalCategory.tensorObj
   whiskerLeft X _ _ f := tensorHom (𝟙 X) f
@@ -68,7 +66,6 @@ instance : MonoidalCategoryStruct (QuadraticModuleCat.{u} R) where
   associator X Y Z := ofIso (tensorAssoc X.form Y.form Z.form)
   leftUnitor X := ofIso (tensorLId X.form)
   rightUnitor X := ofIso (tensorRId X.form)
-
 
 theorem toIsometry_tensorHom {K L M N : QuadraticModuleCat.{u} R} (f : K ⟶ L) (g : M ⟶ N) :
     (f ⊗ₘ g).toIsometry = f.toIsometry.tmul g.toIsometry :=

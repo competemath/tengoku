@@ -2,16 +2,12 @@
 Copyright (c) 2021 Mark Lavrentyev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mark Lavrentyev
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.FundamentalGroupoid.Basic
 public import Tengoku.Seed.CategoryTheory.Conj
-public import Tengoku.Seed.CategoryTheory.Groupoid
-public import Tengoku.Seed.Topology.Category.TopCat.Basic
-public import Tengoku.Seed.Topology.Connected.PathConnected
-public import Tengoku.Seed.Topology.Homotopy.Path
 
 /-!
 # Fundamental group of a space
@@ -42,9 +38,9 @@ namespace FundamentalGroup
 
 variable {x : X} {p q : FundamentalGroup X x}
 
-theorem one_def : (1 : FundamentalGroup X x) = .refl x := rfl
-theorem mul_def : p * q = q.trans p := rfl
-theorem inv_def : p⁻¹ = p.symm := rfl
+theorem one_def : (1 : FundamentalGroup X x) = .of (.refl x) := rfl
+theorem mul_def : p * q = .of (q.asHom.trans p.asHom) := rfl
+theorem inv_def : p⁻¹ = .of p.asHom.symm := rfl
 
 /-- Get an isomorphism between the fundamental groups at two points given a path -/
 def fundamentalGroupMulEquivOfPath (p : Path x₀ x₁) :
@@ -61,7 +57,7 @@ def fundamentalGroupMulEquivOfPathConnected [PathConnectedSpace X] :
 /-- An element of the fundamental group as an arrow in the fundamental groupoid. -/
 abbrev toArrow {x : X} (p : FundamentalGroup X x) :
     FundamentalGroupoid.mk x ⟶ FundamentalGroupoid.mk x :=
-  p
+  p.asHom
 
 /-- An element of the fundamental group as a quotient of homotopic paths. -/
 abbrev toPath {x : X} (p : FundamentalGroup X x) : Path.Homotopic.Quotient x x :=
@@ -71,7 +67,7 @@ abbrev toPath {x : X} (p : FundamentalGroup X x) : Path.Homotopic.Quotient x x :
 abbrev fromArrow {x : X}
     (p : FundamentalGroupoid.mk x ⟶ FundamentalGroupoid.mk x) :
     FundamentalGroup X x :=
-  p
+  .of p
 
 /-- An element of the fundamental group, constructed from a quotient of homotopic paths. -/
 abbrev fromPath {x : X} (p : Path.Homotopic.Quotient x x) : FundamentalGroup X x :=
@@ -85,10 +81,11 @@ variable (f : C(X, Y)) {x : X} {y : Y} (h : f x = y)
 
 /-- The homomorphism from π₁(X, x) to π₁(Y, y) induced by a continuous map `f` with `f x = y`. -/
 def mapOfEq : FundamentalGroup X x →* FundamentalGroup Y y :=
-  (eqToIso <| congr_arg FundamentalGroupoid.mk h).conj.toMonoidHom.comp (map f x)
+  (eqToIso <| congr(FundamentalGroupoid.mk $h)).conj.toMonoidHom.comp (map f x)
 
 theorem mapOfEq_apply (p : FundamentalGroup X x) :
-    mapOfEq f h p = (Path.Homotopic.Quotient.map p f).cast h.symm h.symm :=
-  FundamentalGroupoid.conj_eqToHom ..
+    mapOfEq f h p = .of ((Path.Homotopic.Quotient.map p.asHom f).cast h.symm h.symm) := by
+  ext
+  apply FundamentalGroupoid.conj_eqToHom
 
 end FundamentalGroup

@@ -2,13 +2,10 @@
 Copyright (c) 2023 Michael Lee. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Lee
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Algebra.Subalgebra.Basic
-public import Tengoku.Seed.Algebra.MvPolynomial.Rename
-public import Tengoku.Seed.Data.Fintype.Basic
 public import Tengoku.Seed.RingTheory.MvPolynomial.Symmetric.Defs
 
 /-!
@@ -32,13 +29,12 @@ terms).
 
 * `MvPolynomial.mul_esymm_eq_sum`: a recurrence relation for the `k`th elementary
   symmetric polynomial in terms of lower-degree elementary symmetric polynomials and power sums.
-
 * `MvPolynomial.psum_eq_mul_esymm_sub_sum`: a recurrence relation for the degree-`k` power sum
   in terms of lower-degree elementary symmetric polynomials and power sums.
 
 ## References
 
-See [zeilberger1984] for the combinatorial proof of Newton's identities.
+* {cite "zeilberger1984"}[D. Zeilberger, _A combinatorial proof of Newton's identities_]
 -/
 
 public section

@@ -2,16 +2,17 @@
 Copyright (c) 2025 Madison Crim, Aaron Liu, Justus Springer, Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Madison Crim, Aaron Liu, Justus Springer, Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.PID
-public import Tengoku.Seed.Algebra.MvPolynomial.Funext
-public import Tengoku.Seed.FieldTheory.Finite.Basic
 public import Tengoku.Seed.FieldTheory.Galois.Basic
-public import Tengoku.Seed.LinearAlgebra.AnnihilatingPolynomial
-public import Tengoku.Seed.LinearAlgebra.Dual.Lemmas
+
+import Tengoku.Seed.Algebra.Module.PID
+import Tengoku.Seed.Algebra.MvPolynomial.Funext
+import Tengoku.Seed.FieldTheory.Finite.Basic
+import Tengoku.Seed.LinearAlgebra.AnnihilatingPolynomial
+import Tengoku.Seed.LinearAlgebra.Dual.Lemmas
 
 /-!
 # The normal basis theorem
@@ -19,15 +20,18 @@ public import Tengoku.Seed.LinearAlgebra.Dual.Lemmas
 We prove the normal basis theorem `IsGalois.normalBasis`:
 every finite Galois extension has a basis that is an orbit under the Galois group action.
 
-The proof follows [ConradLinearChar] Keith Conrad, *Linear Independence of Characters*.
+The proof follows {cite "conrad2013"}[Conrad 2013].
 
+## References
+
+* {cite "conrad2013"}[K. Conrad, _Linear Independence of Characters_]
 -/
 
 variable (K L : Type*) [Field K] [Field L] [Algebra K L]
 
 set_option backward.isDefEq.respectTransparency false in
 open Polynomial FiniteField Module Submodule LinearMap in
--- [ConradLinearChar] Theorem 3.7.
+-- [conrad2013] Theorem 3.7.
 theorem exists_linearIndependent_algEquiv_apply_of_finite [Finite L] :
     ∃ x : L, LinearIndependent K fun σ : Gal(L/K) ↦ σ x := by
   have := Finite.of_injective _ (algebraMap K L).injective
@@ -40,25 +44,25 @@ theorem exists_linearIndependent_algEquiv_apply_of_finite [Finite L] :
   obtain ⟨x, rfl⟩ := (AEval'.of _).surjective x
   use x
   rw [← span_minpoly_eq_annihilator, minpoly_frobeniusAlgHom, eq_comm] at hx
-  rw [← linearIndependent_equiv ((finCongr <| natDegree_X_pow_sub_C (R := K)).trans <|
+  rw [← linearIndependent_equiv ((finCongr <| natDegree_X_pow_sub_C (R := K) _).trans <|
     .ofBijective _ <| bijective_frobeniusAlgEquivOfAlgebraic_pow K L)]
   /- Therefore, `{Frⁱ | 0 ≤ i < [L : K]}` is linearly independent, which implies that
     `{Frⁱ(x) | 0 ≤ i < [L : K]}` is also linearly independent. -/
   convert!
     (AdjoinRoot.powerBasis (X_pow_sub_C_ne_zero Module.finrank_pos 1)).basis.linearIndependent
     |>.map' ((AEval'.of _).symm.toLinearMap ∘ₗ (liftQ _ _ hx.le).restrictScalars K) <| by
-    exact congr($(ker_liftQ_eq_bot' _ _ hx).restrictScalars K)
+    congrm $(ker_liftQ_eq_bot' _ _ hx).restrictScalars K
   ext i
   simp_rw [Equiv.coe_trans, Function.comp_apply, finCongr_apply, Equiv.ofBijective_apply,
     AlgEquiv.coe_pow, AdjoinRoot.powerBasis, AdjoinRoot.powerBasisAux, Basis.coe_mk,
-    coe_comp, LinearEquiv.coe_coe, LinearMap.coe_restrictScalars]
+    coe_comp, LinearEquiv.coe_toLinearMap, LinearMap.coe_restrictScalars]
   refine (LinearEquiv.eq_symm_apply _).mpr (.symm <| (liftQ_apply ..).trans ?_)
-  rw [toSpanSingleton_apply, AEval'.X_pow_smul_of, End.smul_def, End.coe_pow]
+  rw [toSpanSingleton_apply, AEval'.X_pow_smul_of, End.smul_def, FunLike.coe_pow_eq_iterate]
   rfl
 
 variable [FiniteDimensional K L]
 
--- [ConradLinearChar] Theorem 3.6.
+-- [conrad2013] Theorem 3.6.
 theorem exists_linearIndependent_algEquiv_apply_of_infinite [Infinite K] :
     ∃ x : L, LinearIndependent K fun σ : Gal(L/K) ↦ σ x := by
   classical
@@ -67,7 +71,7 @@ theorem exists_linearIndependent_algEquiv_apply_of_infinite [Infinite K] :
   have e := Module.Free.chooseBasis K L
   let M : Matrix Gal(L/K) Gal(L/K) (MvPolynomial _ L) :=
     .of fun i j ↦ ∑ k, i.symm (j (e k)) • .X k
-  /- By [ConradLinearChar] Lemma 3.4, there exists `{xₖ} ⊆ L` such that `∑ₖ j(eₖ)xₖ = 1`
+  /- By [conrad2013] Lemma 3.4, there exists `{xₖ} ⊆ L` such that `∑ₖ j(eₖ)xₖ = 1`
     if `j = 1` and `∑ₖ j(eₖ)xₖ = 0` otherwise. -/
   have hq : Submodule.span L (Set.range fun k (j : Gal(L/K)) ↦ j (e k)) = ⊤ := by
     apply span_flip_eq_top_iff_linearIndependent.mpr <|

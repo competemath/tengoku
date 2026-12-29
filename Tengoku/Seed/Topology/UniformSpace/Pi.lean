@@ -2,7 +2,7 @@
 Copyright (c) 2019 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.Topology.UniformSpace.UniformEmbedding
 
 public section
 
-
 noncomputable section
 
 open scoped Uniformity Topology
@@ -22,7 +21,7 @@ open Filter UniformSpace Function Set
 
 universe u
 
-variable {ι ι' β : Type*} (α : ι → Type u) [U : ∀ i, UniformSpace (α i)] [UniformSpace β]
+variable {ι ι' X : Type*} (α : ι → Type u) [U : ∀ i, UniformSpace (α i)] [UniformSpace X]
 
 instance Pi.uniformSpace : UniformSpace (∀ i, α i) :=
   UniformSpace.ofCoreEq (⨅ i, UniformSpace.comap (eval i) (U i)).toCore
@@ -44,7 +43,7 @@ instance [Countable ι] [∀ i, IsCountablyGenerated (𝓤 (α i))] :
   rw [Pi.uniformity]
   infer_instance
 
-theorem uniformContinuous_pi {β : Type*} [UniformSpace β] {f : β → ∀ i, α i} :
+theorem uniformContinuous_pi {X : Type*} [UniformSpace X] {f : X → ∀ i, α i} :
     UniformContinuous f ↔ ∀ i, UniformContinuous fun x => f x i := by
   simp only [UniformContinuous, Pi.uniformity, tendsto_iInf, tendsto_comap_iff, Function.comp_def]
 
@@ -58,16 +57,16 @@ theorem Pi.uniformContinuous_precomp' (φ : ι' → ι) :
   uniformContinuous_pi.mpr fun j ↦ uniformContinuous_proj α (φ j)
 
 theorem Pi.uniformContinuous_precomp (φ : ι' → ι) :
-    UniformContinuous (· ∘ φ : (ι → β) → (ι' → β)) :=
+    UniformContinuous (· ∘ φ : (ι → X) → (ι' → X)) :=
   Pi.uniformContinuous_precomp' _ φ
 
-theorem Pi.uniformContinuous_postcomp' {β : ι → Type*} [∀ i, UniformSpace (β i)]
-    {g : ∀ i, α i → β i} (hg : ∀ i, UniformContinuous (g i)) :
+theorem Pi.uniformContinuous_postcomp' {X : ι → Type*} [∀ i, UniformSpace (X i)]
+    {g : ∀ i, α i → X i} (hg : ∀ i, UniformContinuous (g i)) :
     UniformContinuous (fun (f : (∀ i, α i)) (i : ι) ↦ g i (f i)) :=
   uniformContinuous_pi.mpr fun i ↦ (hg i).comp <| uniformContinuous_proj α i
 
-theorem Pi.uniformContinuous_postcomp {α : Type*} [UniformSpace α] {g : α → β}
-    (hg : UniformContinuous g) : UniformContinuous (g ∘ · : (ι → α) → (ι → β)) :=
+theorem Pi.uniformContinuous_postcomp {Y : Type*} [UniformSpace Y] {g : Y → X}
+    (hg : UniformContinuous g) : UniformContinuous (g ∘ · : (ι → Y) → (ι → X)) :=
   Pi.uniformContinuous_postcomp' _ fun _ ↦ hg
 
 lemma Pi.uniformSpace_comap_precomp' (φ : ι' → ι) :
@@ -76,9 +75,9 @@ lemma Pi.uniformSpace_comap_precomp' (φ : ι' → ι) :
   simp [Pi.uniformSpace_eq, UniformSpace.comap_iInf, ← UniformSpace.comap_comap, comp_def]
 
 lemma Pi.uniformSpace_comap_precomp (φ : ι' → ι) :
-    UniformSpace.comap (· ∘ φ) (Pi.uniformSpace (fun _ ↦ β)) =
-    ⨅ i', UniformSpace.comap (eval (φ i')) ‹UniformSpace β› :=
-  uniformSpace_comap_precomp' (fun _ ↦ β) φ
+    UniformSpace.comap (· ∘ φ) (Pi.uniformSpace (fun _ ↦ X)) =
+    ⨅ i', UniformSpace.comap (eval (φ i')) ‹UniformSpace X› :=
+  uniformSpace_comap_precomp' (fun _ ↦ X) φ
 
 lemma Pi.uniformContinuous_restrict (S : Set ι) :
     UniformContinuous (S.domRestrict : (∀ i : ι, α i) → (∀ i : S, α i)) :=

@@ -2,14 +2,14 @@
 Copyright (c) 2025 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.SModEq.Basic
-public import Tengoku.Seed.LinearAlgebra.SModEq.Pow
 public import Tengoku.Seed.RingTheory.AdicCompletion.Basic
 public import Tengoku.Seed.RingTheory.Perfection
+
+import Tengoku.Seed.LinearAlgebra.SModEq.Pow
 
 /-! # Teichmüller map
 
@@ -18,7 +18,6 @@ Let `R` be an `I`-adically complete ring, and `p` be a prime number with `p ∈ 
 Then there is a canonical map `Perfection (R ⧸ I) p →*₀ R` that we shall call
 `Perfection.teichmuller`, such that it composed with the quotient map `R →+* R ⧸ I` is the
 "0-th coefficient" map `Perfection (R ⧸ I) p →+* R ⧸ I`.
-
 -/
 
 @[expose] public section
@@ -52,7 +51,7 @@ variable [IsPrecomplete I R]
 
 theorem exists_teichmullerFun (x : Perfection (R ⧸ I) p) :
     ∃ y : R, ∀ n, teichmullerAux x n ≡ y [SMOD I ^ n • (⊤ : Ideal R)] :=
-  IsPrecomplete.prec' _ (teichmullerCauchy x).2
+  IsPrecomplete.prec' _ (teichmullerCauchy x).property
 
 /-- Given an `I`-adically **pre**complete ring `R`, where `p ∈ I`, this is the underlying function
 of the Teichmüller map. It is defined as the limit of `p^n`-th powers of arbitrary lifts in `R` of
@@ -93,12 +92,14 @@ theorem teichmullerFun_spec {x : Perfection (R ⧸ I) p} {y : R}
   teichmullerFun_spec' ⟨0, fun n _ ↦ h n⟩
 
 variable (p I) in
-/-- Given an `I`-adically complete ring `R`, and a prime number `p` with `p ∈ I`, this is the
+/--
+Given an `I`-adically complete ring `R`, and a prime number `p` with `p ∈ I`, this is the
 multiplicative map from `Perfection (R ⧸ I) p` to `R` itself. Specifically, it is defined as the
 limit of `p^n`-th powers of arbitrary lifts in `R` of the `n`-th component from the perfection of
 `R ⧸ I`.
 
-The simp NF is `teichmuller₀`. -/
+The simp NF is `teichmuller₀`.
+-/
 noncomputable def teichmuller : Perfection (R ⧸ I) p →* R where
   toFun := teichmullerFun
   map_one' := teichmullerFun_spec fun _ ↦ ⟨1, by simp⟩
@@ -137,7 +138,7 @@ noncomputable def teichmuller₀ : Perfection (R ⧸ I) p →*₀ R where
 @[simp] lemma teichmuller_eq_teichmuller₀_toMonoidHom :
     teichmuller p I = (teichmuller₀ p I).toMonoidHom := rfl
 
-@[simp] lemma coe_teichmuller_eq_teichmuller₀ :
+lemma coe_teichmuller_eq_teichmuller₀ :
     ⇑(teichmuller p I) = teichmuller₀ p I := rfl
 
 @[simp] lemma teichmullerFun_eq_teichmuller₀ :
@@ -180,8 +181,7 @@ theorem mk_comp_teichmuller :
 
 variable (p I) in
 theorem mk_comp_teichmuller₀ :
-    (MonoidWithZeroHom.ofClass (Ideal.Quotient.mk I)).comp (teichmuller₀ p I) =
-      .ofClass (coeff (R ⧸ I) p 0) :=
+    ((Ideal.Quotient.mk I) : _ →*₀ _).comp (teichmuller₀ p I) = (coeff (R ⧸ I) p 0 : _ →*₀ R ⧸ I) :=
   MonoidWithZeroHom.ext mk_teichmuller
 
 variable (p I) in
@@ -189,11 +189,13 @@ theorem mk_comp_teichmuller' :
     Ideal.Quotient.mk I ∘ (teichmuller p I) = coeff (R ⧸ I) p 0 :=
   funext mk_teichmuller
 
-/-- If `R` is `I`-adically complete and `R ⧸ I` has characteristic `p`, then
+/--
+If `R` is `I`-adically complete and `R ⧸ I` has characteristic `p`, then
 `Perfection R p` and `Perfection (R ⧸ I) p` are isomorphic as monoids.
 
 Note that `Perfection R p` is generally not a ring, and the forward map is induced by
-the quotient map, and the backwards map is constructed using the Teichmüller map. -/
+the quotient map, and the backwards map is constructed using the Teichmüller map.
+-/
 noncomputable def quotientMulEquiv (p : ℕ) [Fact p.Prime]
     {R : Type*} [CommRing R] (I : Ideal R) [CharP (R ⧸ I) p] [IsAdicComplete I R] :
     Perfection R p ≃* Perfection (R ⧸ I) p := MonoidHom.toMulEquiv

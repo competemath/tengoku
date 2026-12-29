@@ -2,7 +2,7 @@
 Copyright (c) 2021 Jakob Scholbach. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jakob Scholbach
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,7 @@ public import Tengoku.Seed.Algebra.Algebra.Defs
 public import Tengoku.Seed.Algebra.CharP.Lemmas
 
 /-!
-### The Frobenius endomorphism
+# The Frobenius endomorphism
 
 ## Tags
 
@@ -34,7 +34,7 @@ lemma frobenius_def : frobenius R p x = x ^ p := rfl
 
 lemma iterateFrobenius_def : iterateFrobenius R p n x = x ^ p ^ n := rfl
 
-lemma iterate_frobenius : (frobenius R p)^[n] x = x ^ p ^ n := congr_fun (pow_iterate p n) x
+lemma iterate_frobenius : (frobenius R p)^[n] x = x ^ p ^ n := congr($(pow_iterate p n) x)
 
 variable (R)
 

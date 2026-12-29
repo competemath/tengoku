@@ -2,14 +2,13 @@
 Copyright (c) 2024 Yudai Yamazaki. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yudai Yamazaki
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.GroupTheory.GroupExtension.Defs
-public import Tengoku.Seed.GroupTheory.SemidirectProduct
-public import Tengoku.Seed.GroupTheory.QuotientGroup.Basic
-public import Tengoku.Seed.Tactic.Group
+
+import Tengoku.Seed.Tactic.Group
 
 /-!
 # Basic lemmas about group extensions
@@ -163,7 +162,7 @@ noncomputable def semidirectProductToGroupExtensionEquiv :
     rw [← MonoidHom.mem_range, S.range_inl_eq_ker_rightHom, MonoidHom.mem_ker, map_mul, map_inv,
       rightHom_splitting, mul_inv_cancel]
   map_mul' := fun ⟨n₁, g₁⟩ ⟨n₂, g₂⟩ ↦ by
-    simp only [conjAct, MonoidHom.comp_apply, map_mul, inl_conjAct_comm, MonoidHom.coe_coe]
+    simp only [conjAct, MonoidHom.comp_apply, map_mul, inl_conjAct_comm, MonoidHom.coe_ofClass]
     group
   inl_comm := by
     ext n

@@ -2,25 +2,22 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten, Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicGeometry.Fiber
 public import Tengoku.Seed.AlgebraicGeometry.Sites.AffineEtale
-public import Tengoku.Seed.CategoryTheory.Functor.TypeValuedFlat
-public import Tengoku.Seed.CategoryTheory.Limits.Elements
 public import Tengoku.Seed.CategoryTheory.Sites.Point.Conservative
-public import Tengoku.Seed.FieldTheory.SeparableClosure
+
+import Tengoku.Seed.CategoryTheory.Functor.TypeValuedFlat
 
 /-!
-
 # Points of the étale site
 
 In this file, we show that a morphism `Spec (.of Ω) ⟶ S` where `Ω` is
 a separably closed field defines a point on the small étale site of `S`.
 We show that these points form a conservative family.
-
 -/
 
 @[expose] public section
@@ -35,9 +32,6 @@ variable {S : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
   (s : Spec (.of Ω) ⟶ S)
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=ex.1h6v.s9.c27f648ec097 from=seed src=0 shape=ee2071ca vocab=bc1a799f
--/
 lemma exists_fac_of_etale_of_isSepClosed {X S : Scheme.{u}} (f : X ⟶ S) [Etale f]
     {Ω : Type u} [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S)
     (x : X) (hx : f x = s default) :
@@ -61,7 +55,6 @@ instance : IsCofiltered (Etale.forget S ⋙ coyoneda.obj (op (Over.mk s))).Eleme
   Functor.isCofiltered_elements _
 
 set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- A morphism `s : Spec (.of Ω) ⟶ S` where `Ω` is a separably closed field
 defines a point for the small étale site of `S`. -/
 @[simps]
@@ -70,8 +63,8 @@ noncomputable def pointSmallEtale : (smallEtaleTopology S).Point where
   initiallySmall :=
     initiallySmall_of_essentiallySmall_weakly_initial_objectProperty
       (Functor.Elements.precomp (AffineEtale.Spec S)
-        (Etale.forget S ⋙ coyoneda.obj (op (Over.mk s)))).essImage (by
-      rintro ⟨X, x⟩
+        (Etale.forget S ⋙ coyoneda.obj (op (Over.mk s)))).essImage (fun x ↦ by
+      induction x with | @mk X x
       cases X with | _ Y f
       obtain ⟨y, hy, rfl⟩ := Over.homMk_surjective x
       dsimp at y hy
@@ -114,9 +107,6 @@ instance {Y X : Scheme.{u}} (f : Y ⟶ X) [Etale f] (x : X) :
   dsimp [Hom.fiberToSpecResidueField]
   infer_instance
 
-/--
-@isnad1 id=surjecti.1h5v.s11.204c4b86bfe9 from=seed src=0 shape=956c210b vocab=aa8788df
--/
 lemma pointSmallEtaleFiberObjToPreimage_surjective (X : S.Etale) :
     Function.Surjective (pointSmallEtaleFiberObjToPreimage s hs₀ (X := X)) := by
   intro y
@@ -128,9 +118,6 @@ lemma pointSmallEtaleFiberObjToPreimage_surjective (X : S.Etale) :
   refine ⟨Over.homMk (l ≫ X.hom.fiberι t) ?_, rfl⟩
   simp [X.hom.fiber_fac, reassoc_of% hl]
 
-/--
-@isnad1 id=isconser.1h4v.s8.98b59b4d1ff8 from=seed src=0 shape=31b01b2c vocab=98336df5
--/
 lemma isConservative_pointSmallEtale
     {ι : Type*} {S : Scheme.{u}}
     {Ω : ι → Type u} [∀ i, Field (Ω i)] [∀ i, IsSepClosed (Ω i)]
@@ -153,14 +140,11 @@ lemma isConservative_pointSmallEtale
     simp only [Functor.id_obj, pointSmallEtaleFiberObjToPreimage_coe, Etale.forget_obj_left] at hx'
     subst hx'
     obtain ⟨W, g, ⟨Z, p, _, ⟨a⟩, rfl⟩, y, rfl⟩ := hR ⟨_, ⟨i⟩⟩ x'
-    exact ⟨a, (pointSmallEtaleFiberObjToPreimage (s i) hi (y ≫ p.hom)).1, rfl⟩)
+    exact ⟨a, (pointSmallEtaleFiberObjToPreimage (s i) hi (y ≫ p.hom)).val, rfl⟩)
 
-/--
-@isnad1 id=isconser.0h1v.s10.8d7fb36dbc4b from=seed src=0 shape=2eb93677 vocab=12988614
--/
 lemma isConservativeFamilyOfPoints_pointSmallEtale' (S : Scheme.{u}) :
     (ObjectProperty.ofObj (fun (s : S) ↦ pointSmallEtale
-      ((SpecToEquivOfField (SeparableClosure (S.residueField s)) _).2
+      ((SpecToEquivOfField (SeparableClosure (S.residueField s)) _).invFun
         ⟨s, CommRingCat.ofHom
           (algebraMap (S.residueField s) _)⟩))).IsConservativeFamilyOfPoints :=
   isConservative_pointSmallEtale _ (by

@@ -2,16 +2,17 @@
 Copyright (c) 2022 Bhavik Mehta, Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta, Alena Gusakov, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Field.Basic
 public import Tengoku.Seed.Algebra.Field.Rat
-public import Tengoku.Seed.Algebra.Order.Ring.NNRat
-public import Tengoku.Seed.Combinatorics.Enumerative.DoubleCounting
 public import Tengoku.Seed.Combinatorics.SetFamily.Shadow
-public import Tengoku.Seed.Data.Nat.Cast.Order.Ring
+
+import Tengoku.Seed.Algebra.Field.Basic
+import Tengoku.Seed.Algebra.Order.Ring.NNRat
+import Tengoku.Seed.Combinatorics.Enumerative.DoubleCounting
+import Tengoku.Seed.Data.Nat.Cast.Order.Ring
 
 /-!
 # Lubell-Yamamoto-Meshalkin inequality and Sperner's theorem
@@ -103,7 +104,7 @@ theorem local_lubell_yamamoto_meshalkin_inequality_div (hr : r ≠ 0)
     · exact (hr rfl).elim
     rw [tsub_add_eq_add_tsub hr', add_tsub_add_eq_tsub_right] at h𝒜
     apply le_of_mul_le_mul_right _ (pos_iff_ne_zero.2 hr)
-    convert! Nat.mul_le_mul_right ((Fintype.card α).choose r) h𝒜 using 1
+    convert Nat.mul_le_mul_right ((Fintype.card α).choose r) h𝒜 using 1
     · simpa [mul_assoc, Nat.choose_succ_right_eq] using Or.inl (mul_comm _ _)
     · simp only [mul_assoc, choose_succ_right_eq, mul_eq_mul_left_iff]
       exact Or.inl (mul_comm _ _)

@@ -2,18 +2,17 @@
 Copyright (c) 2024 Arend Mellendijk. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Arend Mellendijk
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.SpecialFunctions.Integrals.Basic
 public import Tengoku.Seed.Analysis.SumIntegralComparisons
 public import Tengoku.Seed.NumberTheory.Harmonic.Defs
 
+import Tengoku.Seed.Analysis.SpecialFunctions.Integrals.Basic
+
 /-!
-
-This file proves $\log(n + 1) \le H_n \le 1 + \log(n)$ for all natural numbers $n$.
-
+This file proves $`\log(n + 1) \le H_n \le 1 + \log(n)` for all natural numbers `n`.
 -/
 
 public section
@@ -49,10 +48,10 @@ theorem harmonic_le_one_add_log (n : ℕ) :
   · simp_rw [Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
   · exact @AntitoneOn.sum_le_integral_Ico 2 (n + 1) (fun x : ℝ ↦ (x - 1)⁻¹) (by linarith [hn]) <|
       sub_inv_antitoneOn_Icc_right (by simp)
-  · convert! intervalIntegral.integral_comp_sub_right _ 1
+  · convert intervalIntegral.integral_comp_sub_right _ 1
     · norm_num
     · simp only [Nat.cast_add, Nat.cast_one, add_sub_cancel_right]
-  · convert! integral_inv _
+  · convert integral_inv _
     · rw [div_one]
     · simp only [Nat.one_le_cast, hn, Set.uIcc_of_le, Set.mem_Icc, Nat.cast_nonneg,
         and_true, not_le, zero_lt_one]
@@ -73,5 +72,5 @@ theorem harmonic_floor_le_one_add_log (y : ℝ) (hy : 1 ≤ y) :
     harmonic ⌊y⌋₊ ≤ 1 + Real.log y := by
   refine (harmonic_le_one_add_log _).trans ?_
   gcongr
-  · exact_mod_cast Nat.floor_pos.mpr hy
+  · exact mod_cast Nat.floor_pos.mpr hy
   · exact Nat.floor_le <| zero_le_one.trans hy

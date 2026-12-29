@@ -2,12 +2,11 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Monoidal
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Subcomplex
 
 /-!
 # Relative morphisms of simplicial sets
@@ -19,14 +18,15 @@ these relative morphisms and introduce the quotient type of homotopy classes.
 This is used in the file `Mathlib/AlgebraicTopology/SimplicialSet/Homotopy.lean`
 in order to define homotopies (`SSet.Homotopy`) between morphisms in the
 category of simplicial sets.
-
 -/
 
 @[expose] public section
 
 universe u
 
-open CategoryTheory Simplicial MonoidalCategory CartesianMonoidalCategory
+open CategoryTheory MonoidalCategory CartesianMonoidalCategory
+
+open scoped Simplicial
 
 namespace SSet
 
@@ -65,14 +65,13 @@ variable {A B φ} (f g : RelativeMorphism A B φ)
 
 lemma map_eq_of_mem {n : SimplexCategoryᵒᵖ} (a : X.obj n) (ha : a ∈ A.obj n) :
     f.map.app n a = φ.app n ⟨a, ha⟩ :=
-  ConcreteCategory.congr_hom (congr_app f.comm n) ⟨a, ha⟩
+  congr($(f.comm).app n ⟨a, ha⟩)
 
 @[simp]
 lemma map_coe {n : SimplexCategoryᵒᵖ} (a : A.obj n) :
     f.map.app n a = φ.app n a :=
   map_eq_of_mem _ _ _
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma image_le : A.image f.map ≤ B := by
   rintro n _ ⟨a, ha, rfl⟩
   have := f.map_coe ⟨a, ha⟩

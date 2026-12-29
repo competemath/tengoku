@@ -2,15 +2,13 @@
 Copyright (c) 2022 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Constructors
 public import Tengoku.Seed.AlgebraicGeometry.Morphisms.QuasiCompact
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.Equalizer
-public import Tengoku.Seed.Topology.QuasiSeparated
-public import Tengoku.Seed.Topology.Sheaves.CommRingCat
+
+import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.Equalizer
 
 /-!
 # Quasi-separated morphisms
@@ -27,9 +25,9 @@ We also show that this property is local at the target,
 and is stable under compositions and base-changes.
 
 ## Main result
-- `AlgebraicGeometry.isLocalization_basicOpen_of_qcqs` (**Qcqs lemma**):
-  If `U` is qcqs, then `Γ(X, D(f)) ≃ Γ(X, U)_f` for every `f : Γ(X, U)`.
 
+* `AlgebraicGeometry.isLocalization_basicOpen_of_qcqs` (**Qcqs lemma**):
+  If `U` is qcqs, then `Γ(X, D(f)) ≃ Γ(X, U)_f` for every `f : Γ(X, U)`.
 -/
 
 public section
@@ -54,38 +52,32 @@ class QuasiSeparated (f : X ⟶ Y) : Prop where
 
 attribute [instance] QuasiSeparated.quasiCompact_diagonal
 
-/--
-@isnad1 id=iff.0h1v.s7.dfb22ce2d402 from=seed src=0 shape=c2e19dda vocab=aec10910
--/
 theorem quasiSeparatedSpace_iff_forall_affineOpens {X : Scheme} :
     QuasiSeparatedSpace X ↔ ∀ U V : X.affineOpens, IsCompact (U ∩ V : Set X) := by
   rw [quasiSeparatedSpace_iff]
   constructor
-  · intro H U V; exact H U V U.1.2 U.2.isCompact V.1.2 V.2.isCompact
+  · intro H U V; exact H U V U.val.is_open' U.property.isCompact V.val.is_open' V.property.isCompact
   · intro H
     suffices
-      ∀ (U : X.Opens) (_ : IsCompact U.1) (V : X.Opens) (_ : IsCompact V.1),
-        IsCompact (U ⊓ V).1
+      ∀ (U : X.Opens) (_ : IsCompact U.carrier) (V : X.Opens) (_ : IsCompact V.carrier),
+        IsCompact (U ⊓ V).carrier
       by intro U V hU hU' hV hV'; exact this ⟨U, hU⟩ hU' ⟨V, hV⟩ hV'
     intro U hU V hV
     refine compact_open_induction_on V hV ?_ ?_
     · simp
     · intro S _ V hV
-      change IsCompact (U.1 ∩ (S.1 ∪ V.1))
+      change IsCompact (U.carrier ∩ (S.carrier ∪ V.val))
       rw [Set.inter_union_distrib_left]
       apply hV.union
       clear hV
       refine compact_open_induction_on U hU ?_ ?_
       · simp
       · intro S _ W hW
-        change IsCompact ((S.1 ∪ W.1) ∩ V.1)
+        change IsCompact ((S.carrier ∪ W.val) ∩ V.val)
         rw [Set.union_inter_distrib_right]
         apply hW.union
         apply H
 
-/--
-@isnad1 id=iff.0h3v.s6.931b3cd158ad from=seed src=0 shape=4133fb75 vocab=8f652650
--/
 theorem quasiCompact_affineProperty_iff_quasiSeparatedSpace [IsAffine Y] (f : X ⟶ Y) :
     AffineTargetMorphismProperty.diagonal (fun X _ _ _ ↦ CompactSpace X) f ↔
       QuasiSeparatedSpace X := by
@@ -93,7 +85,7 @@ theorem quasiCompact_affineProperty_iff_quasiSeparatedSpace [IsAffine Y] (f : X 
   rw [quasiSeparatedSpace_iff_forall_affineOpens]
   constructor
   · intro H U V
-    let g : pullback U.1.ι V.1.ι ⟶ X := pullback.fst _ _ ≫ U.1.ι
+    let g : pullback U.val.ι V.val.ι ⟶ X := pullback.fst _ _ ≫ U.val.ι
     have e := g.isOpenEmbedding.isEmbedding.toHomeomorph
     rw [IsOpenImmersion.range_pullback_to_base_of_left, Scheme.Opens.range_ι, Scheme.Opens.range_ι]
       at e
@@ -107,9 +99,6 @@ theorem quasiCompact_affineProperty_iff_quasiSeparatedSpace [IsAffine Y] (f : X 
     exact @Homeomorph.compactSpace _ _ _ _
         (H ⟨_, isAffineOpen_opensRange f₁⟩ ⟨_, isAffineOpen_opensRange f₂⟩) e.symm
 
-/--
-@isnad1 id=eq.0h0v.s4.e6375abd5d84 from=seed src=0 shape=d9c52ade vocab=b16a44c8
--/
 theorem quasiSeparated_eq_diagonal_is_quasiCompact :
     @QuasiSeparated = MorphismProperty.diagonal @QuasiCompact := by ext; exact quasiSeparated_iff _
 
@@ -123,9 +112,6 @@ instance (priority := 900) (f : X ⟶ Y) [Mono f] :
     QuasiSeparated f where
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=isstable.0h0v.s2.b6fe3dbb66e1 from=seed src=0 shape=25b03439 vocab=d546d77a
--/
 instance quasiSeparated_isStableUnderComposition :
     MorphismProperty.IsStableUnderComposition @QuasiSeparated :=
   quasiSeparated_eq_diagonal_is_quasiCompact.symm ▸ inferInstance
@@ -134,24 +120,15 @@ instance : MorphismProperty.IsMultiplicative @QuasiSeparated where
   id_mem _ := inferInstance
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=isstable.0h0v.s2.490e25ce58ed from=seed src=0 shape=25b03439 vocab=0a965441
--/
 instance quasiSeparated_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange @QuasiSeparated :=
   quasiSeparated_eq_diagonal_is_quasiCompact.symm ▸ inferInstance
 
-/--
-@isnad1 id=quasisep.0h5v.s5.a12102985485 from=seed src=0 shape=73d4a103 vocab=dd3c512a
--/
 instance quasiSeparated_comp (f : X ⟶ Y) (g : Y ⟶ Z) [QuasiSeparated f]
     [QuasiSeparated g] : QuasiSeparated (f ≫ g) :=
   MorphismProperty.comp_mem _ f g inferInstance inferInstance
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=iff.0h1v.s4.cd5d56dd5fd4 from=seed src=0 shape=65aee5dd vocab=e515deba
--/
 theorem quasiSeparatedSpace_iff_quasiSeparated (X : Scheme) :
     QuasiSeparatedSpace X ↔ QuasiSeparated (terminal.from X) :=
   (HasAffineProperty.iff_of_isAffine (P := @QuasiSeparated)).symm
@@ -174,33 +151,21 @@ instance (f : X ⟶ Y) (U : X.Opens) (V : Y.Opens) (e) [QuasiSeparated f] :
     QuasiSeparated (f.resLE V U e) := by
   delta Scheme.Hom.resLE; infer_instance
 
-/--
-@isnad1 id=quasisep.0h3v.s5.a640bb3bfd9e from=seed src=0 shape=ae020dde vocab=eb76aa5a
--/
 theorem quasiSeparatedSpace_of_quasiSeparated (f : X ⟶ Y)
     [hY : QuasiSeparatedSpace Y] [QuasiSeparated f] : QuasiSeparatedSpace X := by
   rw [quasiSeparatedSpace_iff_quasiSeparated] at hY ⊢
   rw [← terminalIsTerminal.hom_ext (f ≫ terminal.from Y) (terminal.from X)]
   infer_instance
 
-/--
-@isnad1 id=isquasis.1h4v.s7.d64adf48f7f4 from=seed src=0 shape=0f432e47 vocab=620ee974
--/
 lemma Scheme.Hom.isQuasiSeparated_preimage [QuasiSeparated f] {U : Opens Y}
     (hU : IsQuasiSeparated (U : Set Y)) : IsQuasiSeparated (f ⁻¹ᵁ U : Set X) := by
-  have : QuasiSeparatedSpace U := (isQuasiSeparated_iff_quasiSeparatedSpace _ U.2).mp hU
-  exact (isQuasiSeparated_iff_quasiSeparatedSpace _ (f ⁻¹ᵁ U).2).mpr
+  have : QuasiSeparatedSpace U := (isQuasiSeparated_iff_quasiSeparatedSpace _ U.is_open').mp hU
+  exact (isQuasiSeparated_iff_quasiSeparatedSpace _ (f ⁻¹ᵁ U).is_open').mpr
     (quasiSeparatedSpace_of_quasiSeparated (f ∣_ U))
 
-/--
-@isnad1 id=quasisep.0h1v.s4.d4319a966c76 from=seed src=0 shape=7c9df8e0 vocab=d74767e6
--/
 instance quasiSeparatedSpace_of_isAffine (X : Scheme) [IsAffine X] : QuasiSeparatedSpace X :=
   (quasiSeparatedSpace_congr X.isoSpec.hom.homeomorph).2 PrimeSpectrum.instQuasiSeparatedSpace
 
-/--
-@isnad1 id=isquasis.1h2v.s5.7481621c3d17 from=seed src=0 shape=8d60bb96 vocab=9070bd43
--/
 theorem IsAffineOpen.isQuasiSeparated {U : X.Opens} (hU : IsAffineOpen U) :
     IsQuasiSeparated (U : Set X) := by
   rw [isQuasiSeparated_iff_quasiSeparatedSpace]
@@ -212,9 +177,6 @@ instance [QuasiSeparatedSpace X] : QuasiSeparated X.toSpecΓ :=
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=quasisep.3h3v.s7.c26a5eda8c0a from=seed src=0 shape=355933a6 vocab=83143f24
--/
 theorem Scheme.quasiSeparatedSpace_of_isOpenCover
     {I : Type*} (U : I → X.Opens) (hU : IsOpenCover U)
     (hU₁ : ∀ i, IsAffineOpen (U i)) (hU₂ : ∀ i j, IsCompact (X := X) (U i ∩ U j)) :
@@ -231,9 +193,6 @@ theorem Scheme.quasiSeparatedSpace_of_isOpenCover
   simpa using hU₂ i j
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=iff.0h1v.s5.913d1ba585d4 from=seed src=0 shape=32b9c5eb vocab=8b764578
--/
 lemma quasiSeparatedSpace_iff_quasiCompact_prod_lift :
     QuasiSeparatedSpace X ↔ QuasiCompact (prod.lift (𝟙 X) (𝟙 X)) := by
   rw [← MorphismProperty.cancel_right_of_respectsIso @QuasiCompact _ (prodIsoPullback X X).hom,
@@ -256,9 +215,6 @@ instance [CompactSpace X] [QuasiSeparatedSpace Y] (f g : X ⟶ Y) :
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=quasisep.0h5v.s5.9fcc7034029a from=seed src=0 shape=ed21faf9 vocab=dd3c512a
--/
 theorem QuasiSeparated.of_comp (f : X ⟶ Y) (g : Y ⟶ Z) [QuasiSeparated (f ≫ g)] :
     QuasiSeparated f := by
   let 𝒰 := (Z.affineCover.pullback₁ g).bind fun x => Scheme.affineCover _
@@ -273,18 +229,12 @@ theorem QuasiSeparated.of_comp (f : X ⟶ Y) (g : Y ⟶ Z) [QuasiSeparated (f �
   · exact inferInstance
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=quasisep.0h3v.s5.f934408a1e4f from=seed src=0 shape=7308da41 vocab=eb76aa5a
--/
 instance (priority := low) QuasiSeparated.of_quasiSeparatedSpace
     (f : X ⟶ Y) [QuasiSeparatedSpace X] : QuasiSeparated f :=
   have : QuasiSeparated (f ≫ Y.toSpecΓ) :=
     (HasAffineProperty.iff_of_isAffine (P := @QuasiSeparated)).mpr ‹_›
   .of_comp f Y.toSpecΓ
 
-/--
-@isnad1 id=iff.0h3v.s5.5dd02d422166 from=seed src=0 shape=8620c99e vocab=eb76aa5a
--/
 theorem quasiSeparated_iff_quasiSeparatedSpace (f : X ⟶ Y) [QuasiSeparatedSpace Y] :
     QuasiSeparated f ↔ QuasiSeparatedSpace X :=
   ⟨fun _ ↦ quasiSeparatedSpace_of_quasiSeparated f, fun _ ↦ inferInstance⟩
@@ -296,43 +246,28 @@ instance : MorphismProperty.HasOfPostcompProperty @QuasiCompact @QuasiSeparated 
   MorphismProperty.hasOfPostcompProperty_iff_le_diagonal.mpr
     (by rw [quasiSeparated_eq_diagonal_is_quasiCompact])
 
-/--
-@isnad1 id=quasicom.0h5v.s5.435d86cd22cd from=seed src=0 shape=77972de3 vocab=2a8d1b87
--/
 lemma QuasiCompact.of_comp (f : X ⟶ Y) (g : Y ⟶ Z) [QuasiCompact (f ≫ g)] [QuasiSeparated g] :
     QuasiCompact f :=
   MorphismProperty.of_postcomp _ _ g ‹_› ‹_›
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=quasicom.0h3v.s5.406b8916f1de from=seed src=0 shape=d03f2674 vocab=84c6a1c3
--/
 instance (priority := low) quasiCompact_of_compactSpace {X Y : Scheme} (f : X ⟶ Y)
     [CompactSpace X] [QuasiSeparatedSpace Y] : QuasiCompact f :=
   have : QuasiCompact (f ≫ Y.toSpecΓ) := HasAffineProperty.iff_of_isAffine.mpr ‹_›
   .of_comp f Y.toSpecΓ
 
-/--
-@isnad1 id=iff.0h3v.s6.b698dad63b92 from=seed src=0 shape=8f1125ce vocab=84c6a1c3
--/
 theorem quasiCompact_iff_compactSpace (f : X ⟶ Y) [QuasiSeparatedSpace Y] [CompactSpace Y] :
     QuasiCompact f ↔ CompactSpace X :=
   ⟨fun _ ↦ QuasiCompact.compactSpace_of_compactSpace f, fun _ ↦ inferInstance⟩
 
-/--
-@isnad1 id=ex.1h4v.s12.41a88aa32b11 from=seed src=0 shape=8b3f5b3c vocab=bae9b12e
--/
 theorem exists_eq_pow_mul_of_isAffineOpen (X : Scheme) (U : X.Opens) (hU : IsAffineOpen U)
     (f : Γ(X, U)) (x : Γ(X, X.basicOpen f)) :
     ∃ (n : ℕ) (y : Γ(X, U)), y |_ X.basicOpen f = (f |_ X.basicOpen f) ^ n * x := by
-  have := (hU.isLocalization_basicOpen f).1.2
+  have := (hU.isLocalization_basicOpen f).toIsLocalizationMap.surj
   obtain ⟨⟨y, _, n, rfl⟩, d⟩ := this x
   use n, y
   simpa [mul_comm x] using! d.symm
 
-/--
-@isnad1 id=eq.11h15v.s13.101dc02fb80d from=seed src=0 shape=b295402e vocab=770e4ae3
--/
 theorem exists_eq_pow_mul_of_is_compact_of_quasi_separated_space_aux_aux {X : TopCat.{u}}
     (F : X.Presheaf CommRingCat) {U₁ U₂ U₃ U₄ U₅ U₆ U₇ : Opens X} {n₁ n₂ : ℕ}
     {y₁ : F.obj (op U₁)} {y₂ : F.obj (op U₂)} {f : F.obj (op <| U₁ ⊔ U₂)}
@@ -348,24 +283,21 @@ theorem exists_eq_pow_mul_of_is_compact_of_quasi_separated_space_aux_aux {X : To
     at e₁ e₂ ⊢
   rw [e₁, e₂, mul_left_comm]
 
-/--
-@isnad1 id=ex.4h10v.s14.fa523db5a2cf from=seed src=0 shape=1c6210d6 vocab=c12b3586
--/
 theorem exists_eq_pow_mul_of_is_compact_of_quasi_separated_space_aux (X : Scheme)
     (S : X.affineOpens) (U₁ U₂ : X.Opens) {n₁ n₂ : ℕ} {y₁ : Γ(X, U₁)}
     {y₂ : Γ(X, U₂)} {f : Γ(X, U₁ ⊔ U₂)}
-    {x : Γ(X, X.basicOpen f)} (h₁ : S.1 ≤ U₁) (h₂ : S.1 ≤ U₂)
+    {x : Γ(X, X.basicOpen f)} (h₁ : S.val ≤ U₁) (h₂ : S.val ≤ U₂)
     (e₁ : y₁ |_ X.basicOpen (f |_ U₁) =
       ((f |_ U₁ |_ X.basicOpen _) ^ n₁) * x |_ X.basicOpen _)
     (e₂ : y₂ |_ X.basicOpen (f |_ U₂) =
       ((f |_ U₂ |_ X.basicOpen _) ^ n₂) * x |_ X.basicOpen _) :
     ∃ n : ℕ, ∀ m, n ≤ m →
-      ((f |_ U₁) ^ (m + n₂) * y₁) |_ S.1 = ((f |_ U₂) ^ (m + n₁) * y₂) |_ S.1 := by
+      ((f |_ U₁) ^ (m + n₂) * y₁) |_ S.val = ((f |_ U₂) ^ (m + n₁) * y₂) |_ S.val := by
   obtain ⟨⟨_, n, rfl⟩, e⟩ :=
     (@IsLocalization.eq_iff_exists _ _ _ _ _ _
-      (S.2.isLocalization_basicOpen (f |_ S.1))
-        (((f |_ U₁) ^ n₂ * y₁) |_ S.1)
-        (((f |_ U₂) ^ n₁ * y₂) |_ S.1)).mp <| by
+      (S.property.isLocalization_basicOpen (f |_ S.val))
+        (((f |_ U₁) ^ n₂ * y₁) |_ S.val)
+        (((f |_ U₂) ^ n₁ * y₂) |_ S.val)).mp <| by
     apply exists_eq_pow_mul_of_is_compact_of_quasi_separated_space_aux_aux (e₁ := e₁) (e₂ := e₂)
     · change X.basicOpen _ ≤ _
       simp only [TopCat.Presheaf.restrictOpenCommRingCat_apply, Scheme.basicOpen_res]
@@ -381,12 +313,9 @@ theorem exists_eq_pow_mul_of_is_compact_of_quasi_separated_space_aux (X : Scheme
     ← CommRingCat.comp_apply] at e ⊢
   rw [e]
 
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=ex.2h4v.s12.5e5603851daf from=seed src=0 shape=aa929fdd vocab=aeaf3b0d
--/
 theorem exists_eq_pow_mul_of_isCompact_of_isQuasiSeparated (X : Scheme.{u}) (U : X.Opens)
-    (hU : IsCompact U.1) (hU' : IsQuasiSeparated U.1) (f : Γ(X, U)) (x : Γ(X, X.basicOpen f)) :
+    (hU : IsCompact U.carrier) (hU' : IsQuasiSeparated U.carrier) (f : Γ(X, U))
+    (x : Γ(X, X.basicOpen f)) :
     ∃ (n : ℕ) (y : Γ(X, U)), y |_ X.basicOpen f = (f |_ X.basicOpen f) ^ n * x := by
   dsimp only [TopCat.Presheaf.restrictOpenCommRingCat_apply]
   revert hU' f x
@@ -407,40 +336,40 @@ theorem exists_eq_pow_mul_of_isCompact_of_isQuasiSeparated (X : Scheme.{u}) (U :
     -- · rw [X.basicOpen_res]; exact inf_le_right
     -- We know that such `y₂, n₂` exists on `U` since `U` is affine.
     obtain ⟨n₂, y₂, hy₂⟩ :=
-      exists_eq_pow_mul_of_isAffineOpen X _ U.2 (X.presheaf.map (homOfLE le_sup_right).op f)
+      exists_eq_pow_mul_of_isAffineOpen X _ U.property (X.presheaf.map (homOfLE le_sup_right).op f)
         (X.presheaf.map (homOfLE _).op x)
     dsimp only [TopCat.Presheaf.restrictOpenCommRingCat_apply] at hy₂
     -- swap; · rw [X.basicOpen_res]; exact inf_le_right
     -- Since `S ∪ U` is quasi-separated, `S ∩ U` can be covered by finite affine opens.
     obtain ⟨s, hs', hs⟩ :=
       isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
-        ⟨hSU _ _ Set.subset_union_left S.2 hS Set.subset_union_right U.1.2
-            U.2.isCompact,
-          (S ⊓ U.1).2⟩
+        ⟨hSU _ _ Set.subset_union_left S.is_open' hS Set.subset_union_right U.val.is_open'
+            U.property.isCompact,
+          (S ⊓ U.val).is_open'⟩
     have := hs'.to_subtype
     cases nonempty_fintype s
-    replace hs : S ⊓ U.1 = iSup fun i : s => (i : X.Opens) := by ext1; simpa using hs
-    have hs₁ (i : s) : i.1.1 ≤ S := by
-      refine le_trans ?_ (inf_le_left (b := U.1))
+    replace hs : S ⊓ U.val = iSup fun i : s => (i : X.Opens) := by ext1; simpa using hs
+    have hs₁ (i : s) : i.val.val ≤ S := by
+      refine le_trans ?_ (inf_le_left (b := U.val))
       rw [hs]
       exact le_iSup (fun (i : s) => (i : X.Opens)) i
-    have hs₂ (i : s) : i.1.1 ≤ U.1 := by
+    have hs₂ (i : s) : i.val.val ≤ U.val := by
       refine le_trans ?_ (inf_le_right (a := S))
       rw [hs]
       exact le_iSup (fun (i : s) => (i : X.Opens)) i
     -- On each affine open in the intersection, we have `f ^ (n + n₂) * y₁ = f ^ (n + n₁) * y₂`
     -- for some `n` since `f ^ n₂ * y₁ = f ^ (n₁ + n₂) * x = f ^ n₁ * y₂` on `X_f`.
     have := fun i ↦ exists_eq_pow_mul_of_is_compact_of_quasi_separated_space_aux
-      X i.1 S U (hs₁ i) (hs₂ i) hy₁ hy₂
+      X i.val S U (hs₁ i) (hs₂ i) hy₁ hy₂
     choose n hn using this
     -- We can thus choose a big enough `n` such that `f ^ (n + n₂) * y₁ = f ^ (n + n₁) * y₂`
     -- on `S ∩ U`.
     have :
-      X.presheaf.map (homOfLE <| inf_le_left).op
+      X.presheaf.map (homOfLE inf_le_left).op
           (X.presheaf.map (homOfLE le_sup_left).op f ^ (Finset.univ.sup n + n₂) * y₁) =
-        X.presheaf.map (homOfLE <| inf_le_right).op
+        X.presheaf.map (homOfLE inf_le_right).op
           (X.presheaf.map (homOfLE le_sup_right).op f ^ (Finset.univ.sup n + n₁) * y₂) := by
-      fapply X.sheaf.eq_of_locally_eq' fun i : s => i.1.1
+      fapply X.sheaf.eq_of_locally_eq' fun i : s => i.val.val
       · refine fun i => homOfLE ?_; rw [hs]
         exact le_iSup (fun (i : s) => (i : X.Opens)) i
       · exact le_of_eq hs
@@ -453,7 +382,7 @@ theorem exists_eq_pow_mul_of_isCompact_of_isQuasiSeparated (X : Scheme.{u}) (U :
     use Finset.univ.sup n + n₁ + n₂
     -- By the sheaf condition, since `f ^ (n + n₂) * y₁ = f ^ (n + n₁) * y₂`, it can be glued into
     -- the desired section on `S ∪ U`.
-    use (X.sheaf.objSupIsoProdEqLocus S U.1).inv ⟨⟨_ * _, _ * _⟩, this⟩
+    use (X.sheaf.objSupIsoProdEqLocus S U.val).inv ⟨⟨_ * _, _ * _⟩, this⟩
     refine (X.sheaf.objSupIsoProdEqLocus_inv_eq_iff _ _ _ (X.basicOpen_res _
       (homOfLE le_sup_left).op) (X.basicOpen_res _ (homOfLE le_sup_right).op)).mpr ⟨?_, ?_⟩
     · -- This unfolds `X.sheaf`
@@ -467,11 +396,9 @@ theorem exists_eq_pow_mul_of_isCompact_of_isQuasiSeparated (X : Scheme.{u}) (U :
         ← Functor.map_comp, ← op_comp, homOfLE_comp]
 
 /-- If `U` is qcqs, then `Γ(X, D(f)) ≃ Γ(X, U)_f` for every `f : Γ(X, U)`.
-This is known as the **Qcqs lemma** in [R. Vakil, *The rising sea*][RisingSea].
-@isnad1 id=away.2h3v.s9.b497f915de06 from=seed src=0 shape=e0717db8 vocab=7165dfb3
--/
-theorem isLocalization_basicOpen_of_qcqs {X : Scheme} {U : X.Opens} (hU : IsCompact U.1)
-    (hU' : IsQuasiSeparated U.1) (f : Γ(X, U)) :
+This is known as the **Qcqs lemma** in {cite "RisingSea"}[R. Vakil, _The rising sea_]. -/
+theorem isLocalization_basicOpen_of_qcqs {X : Scheme} {U : X.Opens} (hU : IsCompact U.carrier)
+    (hU' : IsQuasiSeparated U.carrier) (f : Γ(X, U)) :
     IsLocalization.Away f (Γ(X, X.basicOpen f)) := by
   constructor; constructor
   · rintro ⟨_, n, rfl⟩
@@ -490,9 +417,6 @@ theorem isLocalization_basicOpen_of_qcqs {X : Scheme} {U : X.Opens} (hU : IsComp
     refine ⟨⟨_, n, rfl⟩, ?_⟩
     simpa [mul_comm z] using! e
 
-/--
-@isnad1 id=ex.3h5v.s12.0f709bbf6998 from=seed src=0 shape=b844ccb0 vocab=e703b23b
--/
 lemma exists_of_res_eq_of_qcqs {X : Scheme.{u}} {U : TopologicalSpace.Opens X}
     (hU : IsCompact U.carrier) (hU' : IsQuasiSeparated U.carrier)
     {f g s : Γ(X, U)} (hfg : f |_ X.basicOpen s = g |_ X.basicOpen s) :
@@ -500,17 +424,11 @@ lemma exists_of_res_eq_of_qcqs {X : Scheme.{u}} {U : TopologicalSpace.Opens X}
   obtain ⟨n, hc⟩ := (isLocalization_basicOpen_of_qcqs hU hU' s).exists_of_eq s hfg
   use n
 
-/--
-@isnad1 id=ex.1h4v.s13.2c0b626a3e2c from=seed src=0 shape=b8824499 vocab=13c7c3a9
--/
 lemma exists_of_res_eq_of_qcqs_of_top {X : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X]
     {f g s : Γ(X, ⊤)} (hfg : f |_ X.basicOpen s = g |_ X.basicOpen s) :
     ∃ n, s ^ n * f = s ^ n * g :=
   exists_of_res_eq_of_qcqs (U := ⊤) CompactSpace.isCompact_univ isQuasiSeparated_univ hfg
 
-/--
-@isnad1 id=ex.3h4v.s12.309c0b3c10f7 from=seed src=0 shape=a047060c vocab=e703b23b
--/
 lemma exists_of_res_zero_of_qcqs {X : Scheme.{u}} {U : TopologicalSpace.Opens X}
     (hU : IsCompact U.carrier) (hU' : IsQuasiSeparated U.carrier)
     {f s : Γ(X, U)} (hf : f |_ X.basicOpen s = 0) :
@@ -520,9 +438,6 @@ lemma exists_of_res_zero_of_qcqs {X : Scheme.{u}} {U : TopologicalSpace.Opens X}
   apply exists_of_res_eq_of_qcqs hU hU'
   simpa
 
-/--
-@isnad1 id=ex.1h3v.s13.c1776ee6228f from=seed src=0 shape=cf4fad4c vocab=13c7c3a9
--/
 lemma exists_of_res_zero_of_qcqs_of_top {X : Scheme} [CompactSpace X] [QuasiSeparatedSpace X]
     {f s : Γ(X, ⊤)} (hf : f |_ X.basicOpen s = 0) :
     ∃ n, s ^ n * f = 0 :=
@@ -530,9 +445,7 @@ lemma exists_of_res_zero_of_qcqs_of_top {X : Scheme} [CompactSpace X] [QuasiSepa
 
 set_option backward.isDefEq.respectTransparency false in
 /-- If `U` is qcqs, then `Γ(X, D(f)) ≃ Γ(X, U)_f` for every `f : Γ(X, U)`.
-This is known as the **Qcqs lemma** in [R. Vakil, *The rising sea*][RisingSea].
-@isnad1 id=isiso.0h2v.s12.981c25d9e8b3 from=seed src=0 shape=f1cad3d7 vocab=5e187e79
--/
+This is known as the **Qcqs lemma** in {cite "RisingSea"}[R. Vakil, _The rising sea_]. -/
 instance isIso_ΓSpec_adjunction_unit_app_basicOpen
     [CompactSpace X] [QuasiSeparatedSpace X] (f : Γ(X, ⊤)) :
     IsIso (X.toSpecΓ.app (PrimeSpectrum.basicOpen f)) := by

@@ -2,18 +2,16 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Basic.Real.Basic
 public import Tengoku.Seed.Combinatorics.Additive.PluenneckeRuzsa
-public import Tengoku.Seed.Data.Fin.VecNotation
-public import Tengoku.Seed.Data.Real.Basic
-public import Tengoku.Seed.Tactic.FinCases
 public import Tengoku.Seed.Tactic.Linarith
-public import Tengoku.Seed.Tactic.NormNum
-public import Tengoku.Seed.Tactic.Positivity.Finset
-public import Tengoku.Seed.Tactic.Ring
+
+import Tengoku.Seed.Data.Fin.VecNotation
+import Tengoku.Seed.Tactic.FinCases
 
 /-!
 # Small tripling implies small powers

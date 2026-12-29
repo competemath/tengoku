@@ -2,25 +2,25 @@
 Copyright (c) 2024 Alvan Caleb Arulandu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alvan Caleb Arulandu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Probability.CDF
 public import Tengoku.Seed.Analysis.SpecialFunctions.ImproperIntegrals
+public import Tengoku.Seed.Probability.CDF
 
 /-! # Pareto distributions over ℝ
 
 Define the Pareto measure over the reals.
 
 ## Main definitions
+
 * `paretoPDFReal`: the function `t r x ↦ r * t ^ r * x ^ -(r + 1)`
   for `t ≤ x` or `0` else, which is the probability density function of a Pareto distribution with
   scale `t` and shape `r` (when `ht : 0 < t` and `hr : 0 < r`).
 * `paretoPDF`: `ℝ≥0∞`-valued pdf,
   `paretoPDF t r = ENNReal.ofReal (paretoPDFReal t r)`.
 * `paretoMeasure`: a Pareto measure on `ℝ`, parametrized by its scale `t` and shape `r`.
-
 -/
 
 @[expose] public section

@@ -2,14 +2,13 @@
 Copyright (c) 2025 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Star.Unitary
-public import Tengoku.Seed.Topology.Algebra.Group.Defs
-public import Tengoku.Seed.Topology.Algebra.Star
 public import Tengoku.Seed.Topology.Algebra.Monoid
+public import Tengoku.Seed.Topology.Algebra.Star
 
 /-! # Topological properties of the unitary (sub)group
 
@@ -22,7 +21,7 @@ public section
 variable {R : Type*} [Monoid R] [StarMul R] [TopologicalSpace R]
 
 instance [ContinuousStar R] : ContinuousStar (unitary R) where
-  continuous_star := continuous_induced_rng.mpr continuous_subtype_val.star
+  continuous_star := continuous_induced_rng.mpr continuous_subtypeVal.star
 
 instance [ContinuousStar R] : ContinuousInv (unitary R) where
   continuous_inv := continuous_star

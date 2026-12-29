@@ -2,7 +2,7 @@
 Copyright (c) 2024 Riccardo Brasca. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang, Riccardo Brasca
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,17 +10,16 @@ public import Tengoku.Seed.LinearAlgebra.Dimension.OrzechProperty
 public import Tengoku.Seed.LinearAlgebra.FreeModule.PID
 public import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
 public import Tengoku.Seed.RingTheory.Artinian.Ring
-public import Tengoku.Seed.RingTheory.Ideal.Over
 public import Tengoku.Seed.RingTheory.Ideal.Quotient.Index
 public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Defs
-public import Tengoku.Seed.RingTheory.LocalRing.RingHom.Basic
-public import Tengoku.Seed.RingTheory.Nakayama
 
+import Tengoku.Seed.RingTheory.LocalRing.RingHom.Basic
+import Tengoku.Seed.RingTheory.Nakayama
 
 /-!
+# Quotients of local rings
 
 We gather results about the quotients of local rings.
-
 -/
 
 @[expose] public section
@@ -39,13 +38,13 @@ theorem quotient_span_eq_top_iff_span_eq_top (s : Set S) :
   have H : (span (R ⧸ p) ((Ideal.Quotient.mk (I := pS)) '' s)).restrictScalars R =
       (span R s).map (IsScalarTower.toAlgHom R S (S ⧸ pS) : S →ₗ[R] S ⧸ pS) := by
     rw [map_span, ← restrictScalars_span R (R ⧸ p) Ideal.Quotient.mk_surjective,
-      LinearMap.coe_coe, IsScalarTower.coe_toAlgHom', Ideal.Quotient.algebraMap_eq]
+      LinearMap.coe_ofClass, IsScalarTower.coe_toAlgHom', Ideal.Quotient.algebraMap_eq]
   constructor
   · intro hs
     rw [← top_le_iff]
-    apply le_of_le_smul_of_le_jacobson_bot
+    apply le_of_le_smul_of_le_jacobson
     · exact Module.finite_def.mp ‹_›
-    · exact (jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge
+    · exact (ringJacobson_eq_maximalIdeal R).ge
     · rw [Ideal.smul_top_eq_map]
       rintro x -
       have : LinearMap.ker (IsScalarTower.toAlgHom R S (S ⧸ pS) : S →ₗ[R] S ⧸ pS) =
@@ -56,7 +55,7 @@ theorem quotient_span_eq_top_iff_span_eq_top (s : Set S) :
   · intro hs
     rwa [hs, Submodule.map_top, LinearMap.range_eq_top.mpr,
       restrictScalars_eq_top_iff] at H
-    rw [LinearMap.coe_coe, IsScalarTower.coe_toAlgHom', Ideal.Quotient.algebraMap_eq]
+    rw [LinearMap.coe_ofClass, IsScalarTower.coe_toAlgHom', Ideal.Quotient.algebraMap_eq]
     exact Ideal.Quotient.mk_surjective
 
 attribute [local instance] Ideal.Quotient.field
@@ -115,21 +114,23 @@ lemma exists_maximalIdeal_pow_le_of_isArtinianRing_quotient
   have : Nontrivial (R ⧸ I) := Ideal.Quotient.nontrivial_iff.mpr hI
   have := IsLocalRing.of_surjective' (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
   have := IsLocalHom.of_surjective (Ideal.Quotient.mk I) Ideal.Quotient.mk_surjective
-  obtain ⟨n, hn⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := R ⧸ I)
+  obtain ⟨n, hn⟩ := IsArtinianRing.isNilpotent_jacobson (R ⧸ I)
   have : (maximalIdeal R).map (Ideal.Quotient.mk I) = maximalIdeal (R ⧸ I) := by
     ext x
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective x
     simp [sup_eq_left.mpr (le_maximalIdeal hI)]
-  rw [jacobson_eq_maximalIdeal _ bot_ne_top, ← this, ← Ideal.map_pow, Ideal.zero_eq_bot,
+  rw [ringJacobson_eq_maximalIdeal, ← this, ← Ideal.map_pow, Ideal.zero_eq_bot,
     Ideal.map_eq_bot_iff_le_ker, Ideal.mk_ker] at hn
   exact ⟨n, hn⟩
 
+instance [IsNoetherianRing R] [Finite (ResidueField R)] (n : ℕ) :
+    Finite (R ⧸ maximalIdeal R ^ n) :=
+  have : Finite (R ⧸ maximalIdeal R) := ‹Finite (ResidueField R)›
+  Ideal.finite_quotient_pow (IsNoetherian.noetherian _) n
+
 lemma finite_quotient_iff [IsNoetherianRing R] [Finite (ResidueField R)] {I : Ideal R} :
-    Finite (R ⧸ I) ↔ ∃ n, (maximalIdeal R) ^ n ≤ I := by
-  refine ⟨fun _ ↦ exists_maximalIdeal_pow_le_of_isArtinianRing_quotient I, ?_⟩
-  rintro ⟨n, hn⟩
-  have : Finite (R ⧸ maximalIdeal R) := ‹_›
-  have := (Ideal.finite_quotient_pow (IsNoetherian.noetherian (maximalIdeal R)) n)
-  exact Finite.of_surjective _ (Ideal.Quotient.factor_surjective hn)
+    Finite (R ⧸ I) ↔ ∃ n, (maximalIdeal R) ^ n ≤ I :=
+  ⟨fun _ ↦ exists_maximalIdeal_pow_le_of_isArtinianRing_quotient I, fun ⟨_, hn⟩ ↦
+    .of_surjective _ (Ideal.Quotient.factor_surjective hn)⟩
 
 end IsLocalRing

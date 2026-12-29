@@ -1,1 +1,0 @@
--- Causalean: a factory bundle (data/intake/causalean). This file only marks the library for Tengoku/All.lean.

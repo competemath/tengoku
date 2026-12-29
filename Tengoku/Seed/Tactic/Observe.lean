@@ -2,14 +2,15 @@
 Copyright (c) 2023 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
-public meta import Lean.Meta.Tactic.TryThis
 public meta import Lean.Elab.Tactic.ElabTerm
 public meta import Lean.Meta.Tactic.LibrarySearch
+public meta import Lean.Meta.Tactic.TryThis
+
+import Tengoku.Seed.Init
 
 /-!
 # The `observe` tactic.
@@ -23,7 +24,8 @@ namespace Mathlib.Tactic.LibrarySearch
 
 open Lean Meta Elab Tactic Meta.Tactic.TryThis LibrarySearch
 
-/-- `observe hp : p` asserts the proposition `p` as a hypothesis named `hp`, and tries to prove it
+/--
+`observe hp : p` asserts the proposition `p` as a hypothesis named `hp`, and tries to prove it
 using `exact?`.
 If no proof is found, the tactic fails.
 In other words, this tactic is equivalent to `have hp : p := by exact?`.

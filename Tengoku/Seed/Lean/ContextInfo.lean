@@ -2,7 +2,7 @@
 Copyright (c) 2025 Lean FRO, LLC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,7 @@ This file contains helper functions for running `CoreM`, `MetaM` and tactic acti
 in the context of an infotree node.
 -/
 
-@[expose] public meta section
+public meta section
 
 open Lean Elab Term Command Linter
 
@@ -28,6 +28,7 @@ variable {α}
 /-- Embeds a `CoreM` action in `CommandElabM` by supplying the information stored in `info`.
 
 Copy of `ContextInfo.runCoreM` that makes use of the `CommandElabM` context for:
+
 * logging messages produced by the `CoreM` action,
 * metavariable generation,
 * auxiliary declaration generation.
@@ -57,6 +58,7 @@ def runCoreMWithMessages (info : ContextInfo) (x : CoreM α) : CommandElabM α :
 /-- Embeds a `MetaM` action in `CommandElabM` by supplying the information stored in `info`.
 
 Copy of `ContextInfo.runMetaM` that makes use of the `CommandElabM` context for:
+
 * message logging (messages produced by the `CoreM` action are migrated back),
 * metavariable generation,
 * auxiliary declaration generation,
@@ -82,16 +84,25 @@ def runTactic (ctx : ContextInfo) (i : TacticInfo) (goal : MVarId) (x : MVarId �
     let goal ← Meta.mkFreshExprSyntheticOpaqueMVar type
     x goal.mvarId!
 
-/-- Run tactic code, given by a piece of syntax, in the context of an infotree node.
-The optional `MetaM` argument `m` performs postprocessing on the goals produced. -/
+/--
+Run tactic code, given by a piece of syntax, in the context of an infotree node.
+The optional `MetaM` argument `m` performs postprocessing on the goals produced.
+
+Messages logged by `code` (for example `Try this` suggestions) are discarded:
+use `runTacticCodeCapturingInfoTree` to inspect them.
+-/
 def runTacticCode (ctx : ContextInfo) (i : TacticInfo) (goal : MVarId) (code : Syntax)
     (m : Σ α : Type, MVarId → MetaM α := ⟨MVarId, pure⟩) :
     CommandElabM (List m.1) := do
   let termCtx ← liftTermElabM read
   let termState ← liftTermElabM get
-  ctx.runTactic i goal fun goal => do
-    let newGoals ← Lean.Elab.runTactic' (ctx := termCtx) (s := termState) goal code
-    newGoals.mapM m.2
+  let messages := (← get).messages
+  try
+    ctx.runTactic i goal fun goal => do
+      let newGoals ← Lean.Elab.runTactic' (ctx := termCtx) (s := termState) goal code
+      newGoals.mapM m.2
+  finally
+    modify fun s => { s with messages }
 
 /-- Embeds a `CoreM` action in `CommandElabM`, returning both the result and the InfoTrees produced.
 
@@ -131,10 +142,12 @@ def runTacticCapturingInfoTree (ctx : ContextInfo) (i : TacticInfo) (goal : MVar
     let goal ← Meta.mkFreshExprSyntheticOpaqueMVar type
     x goal.mvarId!
 
-/-- Run tactic code in the context of an infotree node, capturing InfoTrees for suggestion extraction.
+/--
+Run tactic code in the context of an infotree node, capturing InfoTrees for suggestion extraction.
 
 Returns both the resulting goals and the InfoTrees produced during tactic execution.
-Use `collectTryThisSuggestions` from `Mathlib.Lean.Elab.InfoTree` to extract suggestions. -/
+Use `collectTryThisSuggestions` from `Mathlib.Lean.Elab.InfoTree` to extract suggestions.
+-/
 def runTacticCodeCapturingInfoTree (ctx : ContextInfo) (i : TacticInfo) (goal : MVarId)
     (code : Syntax) : CommandElabM (List MVarId × PersistentArray InfoTree) := do
   let termCtx ← liftTermElabM read

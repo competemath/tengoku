@@ -2,12 +2,12 @@
 Copyright (c) 2023 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.QuadraticForm.IsometryEquiv
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Basic
+public import Tengoku.Seed.LinearAlgebra.QuadraticForm.IsometryEquiv
 
 /-!
 # The category of quadratic modules
@@ -35,8 +35,8 @@ open QuadraticForm QuadraticMap
 instance : CoeSort (QuadraticModuleCat.{v} R) (Type v) :=
   ⟨(·.carrier)⟩
 
-@[simp] theorem moduleCat_of_toModuleCat (X : QuadraticModuleCat.{v} R) :
-    ModuleCat.of R X.toModuleCat = X.toModuleCat :=
+theorem moduleCat_of_toModuleCat (X : QuadraticModuleCat.{v} R) :
+    ↧X.toModuleCat = X.toModuleCat :=
   rfl
 
 /-- The object in the category of quadratic R-modules associated to a quadratic R-module. -/
@@ -91,12 +91,12 @@ lemma hom_ext {M N : QuadraticModuleCat.{v} R} (f g : M ⟶ N) (h : f.toIsometry
 
 instance hasForgetToModule : HasForget₂ (QuadraticModuleCat R) (ModuleCat R) where
   forget₂ :=
-    { obj := fun M => ModuleCat.of R M
+    { obj := fun M => ↧M
       map := fun f => ModuleCat.ofHom f.toIsometry.toLinearMap }
 
 @[simp]
 theorem forget₂_obj (X : QuadraticModuleCat R) :
-    (forget₂ (QuadraticModuleCat R) (ModuleCat R)).obj X = ModuleCat.of R X :=
+    (forget₂ (QuadraticModuleCat R) (ModuleCat R)).obj X = ↧X :=
   rfl
 
 @[simp]

@@ -2,7 +2,7 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -49,13 +49,11 @@ ordered map, ordered set, data structure, verified programming
 
 @[expose] public section
 
-
 variable {α : Type*}
 
 namespace Ordnode
 
 /-! ### delta and ratio -/
-
 
 theorem not_le_delta {s} (H : 1 ≤ s) : ¬s ≤ delta * 0 :=
   not_le_of_gt H
@@ -66,9 +64,7 @@ theorem delta_lt_false {a b : ℕ} (h₁ : delta * a < b) (h₂ : delta * b < a)
 
 /-! ### `singleton` -/
 
-
 /-! ### `size` and `empty` -/
-
 
 /-- O(n). Computes the actual number of elements in the set, ignoring the cached `size` field. -/
 def realSize : Ordnode α → ℕ
@@ -76,7 +72,6 @@ def realSize : Ordnode α → ℕ
   | node _ l _ r => realSize l + realSize r + 1
 
 /-! ### `Sized` -/
-
 
 /-- The `Sized` property asserts that all the `size` fields in nodes match the actual size of the
 respective subtrees. -/
@@ -117,7 +112,6 @@ theorem Sized.pos {s l x r} (h : Sized (@node α s l x r)) : 0 < s := by
 
 /-! `dual` -/
 
-
 theorem dual_dual : ∀ t : Ordnode α, dual (dual t) = t
   | nil => rfl
   | node s l x r => by rw [dual, dual, dual_dual l, dual_dual r]
@@ -126,7 +120,6 @@ theorem dual_dual : ∀ t : Ordnode α, dual (dual t) = t
 theorem size_dual (t : Ordnode α) : size (dual t) = size t := by cases t <;> rfl
 
 /-! `Balanced` -/
-
 
 /-- The `BalancedSz l r` asserts that a hypothetical tree with children of sizes `l` and `r` is
 balanced: either `l ≤ δ * r` and `r ≤ δ * r`, or the tree is trivial with a singleton on one side
@@ -178,7 +171,6 @@ theorem Balanced.dual : ∀ {t : Ordnode α}, Balanced t → Balanced (dual t)
   | node _ l _ r, ⟨b, bl, br⟩ => ⟨by rw [size_dual, size_dual]; exact b.symm, br.dual, bl.dual⟩
 
 /-! ### `rotate` and `balance` -/
-
 
 /-- Build a tree from three nodes, left associated (ignores the invariants). -/
 def node3L (l : Ordnode α) (x : α) (m : Ordnode α) (y : α) (r : Ordnode α) : Ordnode α :=
@@ -291,7 +283,7 @@ theorem dual_balanceL (l : Ordnode α) (x : α) (r : Ordnode α) :
   · obtain - | ⟨ls, ll, lx, lr⟩ := l; · rfl
     obtain - | ⟨lls, lll, llx, llr⟩ := ll <;> obtain - | ⟨lrs, lrl, lrx, lrr⟩ := lr <;>
       dsimp only [dual, id] <;> try rfl
-    split_ifs with h <;> repeat simp [add_comm]
+    split_ifs with h <;> simp [add_comm]
   · obtain - | ⟨ls, ll, lx, lr⟩ := l; · rfl
     dsimp only [dual, id]
     split_ifs; swap; · simp [add_comm]
@@ -371,7 +363,6 @@ theorem size_balance' {l x r} (hl : @Sized α l) (hr : Sized r) :
 
 /-! ## `All`, `Any`, `Emem`, `Amem` -/
 
-
 theorem All.imp {P Q : α → Prop} (H : ∀ a, P a → Q a) : ∀ {t}, All P t → All Q t
   | nil, _ => ⟨⟩
   | node _ _ _ _, ⟨h₁, h₂, h₃⟩ => ⟨h₁.imp H, H _ h₂, h₃.imp H⟩
@@ -434,7 +425,6 @@ theorem all_balance' {P l x r} : @All α P (balance' l x r) ↔ All P l ∧ P x 
 
 /-! ### `toList` -/
 
-
 theorem foldr_cons_eq_toList : ∀ (t : Ordnode α) (r : List α), t.foldr List.cons r = toList t ++ r
   | nil, _ => rfl
   | node _ l x r, r' => by
@@ -467,12 +457,10 @@ theorem equiv_iff {t₁ t₂ : Ordnode α} (h₁ : Sized t₁) (h₂ : Sized t�
 
 /-! ### `mem` -/
 
-
 theorem pos_size_of_mem [LE α] [DecidableLE α] {x : α} {t : Ordnode α} (h : Sized t)
     (h_mem : x ∈ t) : 0 < size t := by cases t; · { contradiction }; · { simp [h.1] }
 
 /-! ### `(find/erase/split)(Min/Max)` -/
-
 
 theorem findMin'_dual : ∀ (t) (x : α), findMin' (dual t) x = findMax' x t
   | nil, _ => rfl
@@ -483,7 +471,7 @@ theorem findMax'_dual (t) (x : α) : findMax' x (dual t) = findMin' t x := by
 
 theorem findMin_dual : ∀ t : Ordnode α, findMin (dual t) = findMax t
   | nil => rfl
-  | node _ _ _ _ => congr_arg some <| findMin'_dual _ _
+  | node _ _ _ _ => congr(some $(findMin'_dual ..))
 
 theorem findMax_dual (t : Ordnode α) : findMax (dual t) = findMin t := by
   rw [← findMin_dual, dual_dual]
@@ -519,9 +507,7 @@ theorem findMax'_all {P : α → Prop} : ∀ (x : α) (t), P x → All P t → P
 
 /-! ### `glue` -/
 
-
 /-! ### `merge` -/
-
 
 @[simp]
 theorem merge_nil_left (t : Ordnode α) : merge t nil = t := by cases t <;> rfl
@@ -540,7 +526,6 @@ theorem merge_node {ls ll lx lr rs rl rx rr} :
 
 /-! ### `insert` -/
 
-
 set_option backward.isDefEq.respectTransparency false in
 theorem dual_insert [LE α] [@Std.Total α (· ≤ ·)] [DecidableLE α] (x : α) :
     ∀ t : Ordnode α, dual (Ordnode.insert x t) = @Ordnode.insert αᵒᵈ _ _ x (dual t)
@@ -552,7 +537,6 @@ theorem dual_insert [LE α] [@Std.Total α (· ≤ ·)] [DecidableLE α] (x : α
       simp [Ordering.swap, dual_balanceL, dual_balanceR, dual_insert]
 
 /-! ### `balance` properties -/
-
 
 set_option backward.isDefEq.respectTransparency false in
 theorem balance_eq_balance' {l x r} (hl : Balanced l) (hr : Balanced r) (sl : Sized l)

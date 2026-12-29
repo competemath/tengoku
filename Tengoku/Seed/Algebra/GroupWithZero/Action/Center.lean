@@ -2,7 +2,7 @@
 Copyright (c) 2020 Kexing Ying. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kexing Ying
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,7 +26,7 @@ def Subgroup.centerUnitsEquivUnitsCenter (G₀ : Type*) [GroupWithZero G₀] :
         refine ⟨(u : G₀ˣ), Submonoid.mem_center_iff.mpr fun r ↦ ?_⟩
         obtain rfl | hr := eq_or_ne r 0
         · rw [mul_zero, zero_mul]
-        · exact congrArg Units.val <| (u.2.comm <| Units.mk0 r hr).symm
+        · exact congrArg Units.val (u.property.comm <| Units.mk0 r hr).symm
       map_one' := rfl
       map_mul' _ _ := rfl }
   invFun u := unitsCenterToCenterUnits G₀ u

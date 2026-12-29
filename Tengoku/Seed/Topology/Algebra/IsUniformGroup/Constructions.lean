@@ -2,13 +2,12 @@
 Copyright (c) 2025 Anatole Dedecker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anatole Dedecker, Patrick Massot, Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.Algebra.IsUniformGroup.Defs
 public import Tengoku.Seed.Topology.UniformSpace.Pi
-public import Tengoku.Seed.Topology.UniformSpace.UniformEmbedding
 
 /-!
 # Constructions of new uniform groups from old ones

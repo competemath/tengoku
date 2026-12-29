@@ -2,18 +2,18 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.AlgCat.Basic
-public import Tengoku.Seed.Algebra.Category.Ring.Colimits
 public import Tengoku.Seed.Algebra.Category.Ring.FilteredColimits
-public import Tengoku.Seed.CategoryTheory.Limits.ConcreteCategory.Basic
-public import Tengoku.Seed.CategoryTheory.ConcreteCategory.ReflectsIso
+
+import Tengoku.Seed.Algebra.Category.Ring.Colimits
+import Tengoku.Seed.CategoryTheory.ConcreteCategory.ReflectsIso
+import Tengoku.Seed.CategoryTheory.Limits.ConcreteCategory.Basic
 
 /-!
-
 # Filtered colimits in the category of `R`-algebras
 
 In this file we show that the forgetful functor from `R`-algebras to rings
@@ -33,7 +33,6 @@ section
 
 variable {c : Cocone (F ⋙ forget₂ _ RingCat)} [IsFilteredOrEmpty J]
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- (Implementation): The algebra instance on the cocone point of the underlying diagram of rings
 is induced from the `j`-th inclusion map. Any choice of `j` gives a propositionally equal algebra
@@ -44,13 +43,12 @@ private abbrev AlgCat.algebraOfIsFiltered (hc : IsColimit c) (j : J) : Algebra R
     obtain ⟨k, hjk, y, rfl⟩ := Concrete.exists_hom_ι_eq_of_isColimit _ hc x j
     simp [← dsimp% c.w hjk, ← dsimp% (c.ι.app k).hom.map_mul, Algebra.commutes']
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The cocone of the underlying diagram of rings lifted to `AlgCat R`. The algebra instance
 on the cocone point is induced from the `j`-th inclusion map. -/
 private def AlgCat.coconeOfIsFiltered (hc : IsColimit c) (j : J) : Cocone F where
   pt :=
     letI : Algebra R c.pt := algebraOfIsFiltered hc j
-    AlgCat.of R c.pt
+    ↧c.pt
   ι.app k := by
     letI : Algebra R c.pt := algebraOfIsFiltered hc j
     refine AlgCat.ofHom { __ := (c.ι.app k).hom, commutes' r := ?_ }
@@ -60,7 +58,6 @@ private def AlgCat.coconeOfIsFiltered (hc : IsColimit c) (j : J) : Cocone F wher
     ext
     exact c.ι.naturality_apply _ _
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The lifted cocone is colimiting. -/
 private def AlgCat.isColimitCoconeOfIsFiltered (hc : IsColimit c) (j : J) :
     IsColimit (AlgCat.coconeOfIsFiltered hc j) where
@@ -73,9 +70,9 @@ private def AlgCat.isColimitCoconeOfIsFiltered (hc : IsColimit c) (j : J) :
     apply elementwise_of% hc.fac
   uniq s m hm := by
     ext
-    refine congr($(hc.uniq (Functor.mapCocone _ s) ((forget₂ _ _).map m) fun j ↦ ?_) _)
+    congrm $(hc.uniq (Functor.mapCocone _ s) ((forget₂ _ _).map m) fun j ↦ ?_) _
     ext
-    exact congr($(hm _) _)
+    congrm $(hm _) _
 
 end
 

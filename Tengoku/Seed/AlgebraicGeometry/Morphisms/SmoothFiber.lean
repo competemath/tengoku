@@ -2,7 +2,7 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,9 +14,8 @@ public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Smooth
 
 ## Main results
 
-- `Smooth.of_smooth_fiberToSpecResidueField`: A flat morphism, locally of
+* `Smooth.of_smooth_fiberToSpecResidueField`: A flat morphism, locally of
   finite presentation and smooth fibers is smooth.
-
 -/
 
 public section
@@ -31,9 +30,7 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- If `f : X ⟶ Y` is locally of finite presentation, flat and has smooth fibers, then `f` is
-smooth.
-@isnad1 id=smooth.1h3v.s5.99b4b7f585c4 from=seed src=0 shape=3a0bc253 vocab=b7ed015d
--/
+smooth. -/
 lemma Smooth.of_smooth_fiberToSpecResidueField [LocallyOfFinitePresentation f] [Flat f]
     (h : ∀ y, Smooth (f.fiberToSpecResidueField y)) :
     Smooth f := by

@@ -2,13 +2,14 @@
 Copyright (c) 2023 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Calculus.Deriv.Add
 public import Tengoku.Seed.Analysis.Calculus.Deriv.Linear
-public import Tengoku.Seed.LinearAlgebra.AffineSpace.AffineMap
+
+import Tengoku.Seed.Analysis.Calculus.Deriv.Add
+
 /-!
 # Derivatives of affine maps
 
@@ -21,7 +22,7 @@ from dimension 1 to a domain in higher dimension.
 Add theorems about `deriv`s and `fderiv`s of `ContinuousAffineMap`s once they will be ported to
 Mathlib 4.
 
-## Keywords
+## Tags
 
 affine map, derivative, differentiability
 -/

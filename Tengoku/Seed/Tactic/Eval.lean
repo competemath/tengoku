@@ -2,12 +2,12 @@
 Copyright (c) 2024 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Tengoku.Seed.Meta.Qq.Macro
 public import Tengoku.Seed.Init
-public import Tengoku.Seed.Meta.Qq.Macro
 
 /-!
 # The `eval%` term elaborator
@@ -18,7 +18,6 @@ in the interpreter, and interpolates it into the expression.
 
 public meta section
 
-
 open Qq Lean Elab Term
 
 namespace Mathlib.Meta
@@ -27,7 +26,7 @@ namespace Mathlib.Meta
 `eval% x` evaluates the term `x : X` in the interpreter, and then injects the resulting expression.
 
 As an example:
-```lean
+```lean +warning
 example : 2^10 = eval% 2^10 := by
   -- goal is `2^10 = 1024`
   sorry

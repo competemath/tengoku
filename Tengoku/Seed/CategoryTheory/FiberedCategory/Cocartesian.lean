@@ -2,7 +2,7 @@
 Copyright (c) 2024 Calle Sönne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -33,7 +33,6 @@ intended to be used for constructing instances of this class. To use the univers
 generally recommended to use the lemma `IsStronglyCocartesian.universal_property` instead. The
 difference between the two is that the latter is more flexible with respect to non-definitional
 equalities.
-
 -/
 
 @[expose] public section
@@ -168,10 +167,12 @@ section
 
 variable {R S : 𝒮} {a b : 𝒳} (f : R ⟶ S) (φ : a ⟶ b) [IsStronglyCocartesian p f φ]
 
-/-- The universal property of a strongly co-Cartesian morphism.
+/--
+The universal property of a strongly co-Cartesian morphism.
 
 This lemma is more flexible with respect to non-definitional equalities than the field
-`universal_property'` of `IsStronglyCocartesian`. -/
+`universal_property'` of `IsStronglyCocartesian`.
+-/
 lemma universal_property {S' : 𝒮} {b' : 𝒳} (g : S ⟶ S') (f' : R ⟶ S') (hf' : f' = f ≫ g)
     (φ' : a ⟶ b') [IsHomLift p f' φ'] : ∃! χ : b ⟶ b', IsHomLift p g χ ∧ φ ≫ χ = φ' := by
   subst_hom_lift p f' φ'; clear a b R S
@@ -204,7 +205,6 @@ instance map_isHomLift : IsHomLift p g (map p f φ hf' φ') :=
 @[reassoc (attr := simp)]
 lemma fac : φ ≫ (map p f φ hf' φ') = φ' :=
   (Classical.choose_spec <| universal_property p f φ _ _ hf' φ').1.2
-
 
 /-- Given a diagram
 ```

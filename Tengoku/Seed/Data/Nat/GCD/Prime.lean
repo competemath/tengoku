@@ -2,12 +2,13 @@
 Copyright (c) 2025 Yongshun Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yongshun Ye
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Nat.GCD.Basic
 public import Tengoku.Seed.Data.Nat.Prime.Defs
+
+import Tengoku.Seed.Data.Nat.GCD.Basic
 
 /-!
 # Lemmas related to `Nat.Prime` and `lcm`
@@ -17,10 +18,9 @@ These lemmas are kept separate from `Mathlib/Data/Nat/GCD/Basic.lean` in order t
 
 ## Main results
 
-- `Nat.Prime.dvd_or_dvd_of_dvd_lcm`: If `p ∣ lcm a b`, then `p ∣ a ∨ p ∣ b`.
-- `Nat.Prime.dvd_lcm`: `p ∣ lcm a b ↔ p ∣ a ∨ p ∣ b`.
-- `Nat.Prime.not_dvd_lcm`: If `p ∤ a` and `p ∤ b`, then `p ∤ lcm a b`.
-
+* `Nat.Prime.dvd_or_dvd_of_dvd_lcm`: If `p ∣ lcm a b`, then `p ∣ a ∨ p ∣ b`.
+* `Nat.Prime.dvd_lcm`: `p ∣ lcm a b ↔ p ∣ a ∨ p ∣ b`.
+* `Nat.Prime.not_dvd_lcm`: If `p ∤ a` and `p ∤ b`, then `p ∤ lcm a b`.
 -/
 
 public section
@@ -42,5 +42,9 @@ theorem not_dvd_lcm (ha : ¬ p ∣ a) (hb : ¬ p ∣ b) : ¬ p ∣ lcm a b :=
   hp.dvd_lcm.not.mpr <| not_or.mpr ⟨ha, hb⟩
 
 end Prime
+
+/-- If a prime `p` is coprime to `n`, then `n ≠ 0`. -/
+theorem Coprime.ne_zero_of_prime {p n : ℕ} (h : p.Coprime n) (hp : p.Prime) : n ≠ 0 :=
+  h.ne_zero_of_ne_one hp.ne_one
 
 end Nat

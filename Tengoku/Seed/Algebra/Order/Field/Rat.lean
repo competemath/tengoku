@@ -2,13 +2,15 @@
 Copyright (c) 2019 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Field.Rat
 public import Tengoku.Seed.Algebra.Order.Nonneg.Field
-public import Tengoku.Seed.Algebra.Order.Ring.Rat
+public import Tengoku.Seed.Algebra.Order.Ring.NNRat
+
+import Tengoku.Seed.Data.Rat.Cast.CharZero
 
 /-!
 # The rational numbers form a linear ordered field
@@ -17,7 +19,7 @@ This file used to contain the linear ordered field instance on the rational numb
 
 TODO: rename this file to `Mathlib/Algebra/Order/GroupWithZero/NNRat.lean`
 
-See note [foundational algebra order theory].
+See {library_note}`foundational algebra order theory`.
 
 ## Tags
 
@@ -26,4 +28,12 @@ rat, rationals, field, ℚ, numerator, denominator, num, denom
 
 public section
 
+namespace NNRat
+variable {K : Type*} [DivisionRing K] [CharZero K]
+
 deriving instance LinearOrderedCommGroupWithZero for NNRat
+
+@[simp] lemma cast_sub {p q : ℚ≥0} (h : p ≤ q) : (↑(q - p) : K) = q - p := by
+  rw [eq_sub_iff_add_eq]; norm_cast; exact tsub_add_cancel_of_le h
+
+end NNRat

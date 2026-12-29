@@ -2,12 +2,13 @@
 Copyright (c) 2021 Gabriel Ebner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gabriel Ebner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.Eqns
 public import Tengoku.Seed.Util.TermReduce
+
+import Tengoku.Seed.Tactic.Eqns
 
 /-!
 # Irreducible definitions
@@ -27,7 +28,6 @@ irreducible_def frobnicate (a b : Nat) :=
 example : frobnicate a 0 = a := by
   simp [frobnicate_def]
 ```
-
 -/
 
 public meta section
@@ -46,7 +46,7 @@ local elab "eta_helper " t:term : term => do
     let lhs := (mkAppN lhs xs).headBeta
     mkForallFVars xs <|← mkEq lhs rhs
 
-/-- `val_proj x` elabs to the *primitive projection* `@x.val`. -/
+/-- `val_proj x` elabs to the _primitive projection_ `@x.val`. -/
 local elab "val_proj " e:term : term => do
   let e ← elabTerm (← `(($e : Subtype _))) none
   return mkProj ``Subtype 0 e
@@ -71,6 +71,7 @@ Introduces an irreducible definition.
 a constant `foo : Nat` as well as
 a theorem `foo_def : foo = 42`.
 -/
+@[deprecated "use `@[no_expose] def` instead" (since := "2026-11-23")]
 elab mods:declModifiers "irreducible_def" n_id:declId n_def:(irredDefLemma)?
     declSig:ppIndent(optDeclSig) val:declVal :
     command => do

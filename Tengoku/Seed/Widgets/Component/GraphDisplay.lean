@@ -1,5 +1,5 @@
 /-
-Changed for Tengoku: copied from ProofWidgets (leanprover-community/ProofWidgets4 at a8acbfd87375); import paths rewritten.
+Changed for Tengoku: copied from ProofWidgets (leanprover-community/ProofWidgets4 at 1e899575261f); import paths rewritten.
 -/
 module
 

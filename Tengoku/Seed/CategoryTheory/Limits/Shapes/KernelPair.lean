@@ -2,13 +2,12 @@
 Copyright (c) 2020 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Equalizers
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.RegularMono
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import Tengoku.Seed.CategoryTheory.Limits.Shapes.RegularMono
 
 /-!
 # Kernel pairs
@@ -28,13 +27,11 @@ is developed here.
 
 ## TODO
 
-- Internal equivalence relations (or congruences) and the fact that every kernel pair induces one,
+* Internal equivalence relations (or congruences) and the fact that every kernel pair induces one,
   and the converse in an effective regular category (WIP by b-mehta).
-
 -/
 
 @[expose] public section
-
 
 universe v u u₂
 
@@ -126,7 +123,6 @@ theorem cancel_right_of_mono {f₁ : X ⟶ Y} {f₂ : Y ⟶ Z} [Mono f₂]
     (big_k : IsKernelPair (f₁ ≫ f₂) a b) : IsKernelPair f₁ a b :=
   cancel_right (by rw [← cancel_mono f₂, assoc, assoc, big_k.w]) big_k
 
-set_option backward.isDefEq.respectTransparency false in
 /--
 If `(a,b)` is a kernel pair for `f₁` and `f₂` is mono, then `(a,b)` is a kernel pair for `f₁ ≫ f₂`.
 The converse of `cancel_right_of_mono`.
@@ -144,7 +140,6 @@ theorem comp_of_mono {f₁ : X ⟶ Y} {f₂ : Y ⟶ Z} [Mono f₂] (small_k : Is
       · exact (hm WalkingCospan.left).trans (by simp)
       · exact (hm WalkingCospan.right).trans (by simp)⟩ }
 
-set_option backward.isDefEq.respectTransparency false in
 /--
 If `(a,b)` is the kernel pair of `f`, and `f` is a coequalizer morphism for some parallel pair, then
 `f` is a coequalizer morphism of `a` and `b`.
@@ -170,14 +165,14 @@ noncomputable def toCoequalizer' (k : IsKernelPair f a b) [IsRegularEpi f] :
     IsColimit (Cofork.ofπ f k.w) :=
   toCoequalizer k <| IsRegularEpi.getStruct f
 
-set_option backward.isDefEq.respectTransparency false in
 /-- If `a₁ a₂ : A ⟶ Y` is a kernel pair for `g : Y ⟶ Z`, then `a₁ ×[Z] X` and `a₂ ×[Z] X`
 (`A ×[Z] X ⟶ Y ×[Z] X`) is a kernel pair for `Y ×[Z] X ⟶ X`. -/
 protected theorem pullback {X Y Z A : C} {g : Y ⟶ Z} {a₁ a₂ : A ⟶ Y} (h : IsKernelPair g a₁ a₂)
     (f : X ⟶ Z) [HasPullback f g] [HasPullback f (a₁ ≫ g)] :
     IsKernelPair (pullback.fst f g)
       (pullback.map f _ f _ (𝟙 X) a₁ (𝟙 Z) (by simp) <| Category.comp_id _)
-      (pullback.map _ _ _ _ (𝟙 X) a₂ (𝟙 Z) (by simp) <| (Category.comp_id _).trans h.1.1) := by
+      (pullback.map _ _ _ _ (𝟙 X) a₂ (𝟙 Z) (by simp) <|
+        (Category.comp_id _).trans h.toCommSq.w) := by
   refine ⟨⟨by rw [pullback.lift_fst, pullback.lift_fst]⟩, ⟨PullbackCone.isLimitAux _
     (fun s => pullback.lift (s.fst ≫ pullback.fst _ _)
       (h.lift (s.fst ≫ pullback.snd _ _) (s.snd ≫ pullback.snd _ _) ?_ ) ?_) (fun s => ?_)
@@ -194,7 +189,6 @@ protected theorem pullback {X Y Z A : C} {g : Y ⟶ Z} {a₁ a₂ : A ⟶ Y} (h 
       · simpa using hm WalkingCospan.left =≫ pullback.snd f g
       · simpa using hm WalkingCospan.right =≫ pullback.snd f g
 
-set_option backward.isDefEq.respectTransparency false in
 theorem mono_of_isIso_fst (h : IsKernelPair f a b) [IsIso a] : Mono f := by
   obtain ⟨l, h₁, h₂⟩ := Limits.PullbackCone.IsLimit.lift' h.isLimit (𝟙 _) (𝟙 _) (by simp)
   rw [IsPullback.cone_fst, ← IsIso.eq_comp_inv, Category.id_comp] at h₁
@@ -210,7 +204,6 @@ theorem mono_of_eq_fst_snd' (h : IsKernelPair f a a) : Mono f :=
 theorem mono_of_eq_fst_snd (h : IsKernelPair f a b) (e : a = b) : Mono f := by
   induction e; exact h.mono_of_eq_fst_snd'
 
-set_option backward.isDefEq.respectTransparency.types false in
 theorem isIso_of_mono (h : IsKernelPair f a b) [Mono f] : IsIso a := by
   rw [←
     show _ = a from
@@ -221,7 +214,7 @@ theorem isIso_of_mono (h : IsKernelPair f a b) [Mono f] : IsIso a := by
 
 theorem of_isIso_of_mono [IsIso a] [Mono f] : IsKernelPair f a a := by
   change IsPullback _ _ _ _
-  convert! (IsPullback.of_horiz_isIso ⟨(rfl : a ≫ 𝟙 X = _)⟩).paste_vert (IsKernelPair.id_of_mono f)
+  convert (IsPullback.of_horiz_isIso ⟨(rfl : a ≫ 𝟙 X = _)⟩).paste_vert (IsKernelPair.id_of_mono f)
   all_goals { simp }
 
 /-- The kernel pair provided by `HasPullback f f` fits into an `IsKernelPair`. -/

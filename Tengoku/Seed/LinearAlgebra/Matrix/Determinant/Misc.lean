@@ -2,12 +2,12 @@
 Copyright (c) 2024 Xavier Roblot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xavier Roblot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Basic
 public import Tengoku.Seed.Algebra.Ring.NegOnePow
+public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Basic
 
 /-!
 # Miscellaneous results about determinant
@@ -46,7 +46,7 @@ theorem submatrix_succAbove_det_eq_negOnePow_submatrix_succAbove_det {n : ℕ}
       simp_rw [neg_one_smul, updateRow_apply, Finset.sum_neg_distrib, Pi.neg_apply,
         Finset.sum_apply, submatrix_apply, id_eq]
       split_ifs with h
-      · replace hv := congr_fun hv b
+      · replace hv := congr($hv b)
         rw [Fin.sum_univ_succAbove _ i.succ, Pi.add_apply, Finset.sum_apply] at hv
         rwa [h, Fin.succAbove_castSucc_self, neg_eq_iff_add_eq_zero, add_comm]
       · obtain h | h := ne_iff_lt_or_gt.mp h

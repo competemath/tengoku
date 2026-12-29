@@ -2,19 +2,18 @@
 Copyright (c) 2022 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Tengoku.Seed.Lean.Expr.Rat
-public import Tengoku.Seed.Tactic.Hint
-public import Tengoku.Seed.Tactic.NormNum.Result
-public meta import Tengoku.Seed.Util.Qq
-public import Lean.Elab.Tactic.Try  -- shake: keep (`register_try?_tactic` command dependency)
+public meta import Lean.Elab.Tactic.Try  -- shake: keep (`register_try?_tactic` command dependency)
 public meta import Lean.Meta.Tactic.Try.Collect
+public meta import Tengoku.Seed.Lean.Expr.Rat
+public meta import Tengoku.Seed.Util.Qq
+public import Tengoku.Seed.Tactic.NormNum.Result
 
 /-!
-## `norm_num` core functionality
+# `norm_num` core functionality
 
 This file sets up the `norm_num` tactic and the `@[norm_num]` attribute,
 which allow for plugging in new normalization functionality around a simp-based driver.
@@ -35,7 +34,7 @@ subexpressions, for example `@[norm_num _ + _]` will match any addition.
 * `@[norm_num e1, e2, ...]` will match either `e1` or `e2` or ...
 
 Example:
-```lean
+```code lean
 @[norm_num -_] def evalNeg : NormNumExt where eval {u α} e := do
   let .app (f : Q($α → $α)) (a : Q($α)) ← whnfR e | failure
   let ra ← derive a
@@ -219,10 +218,10 @@ def tryNormNum (post := false) (e : Expr) : SimpM Simp.Step := do
     return .continue
 
 /-- A `Methods` implementation which calls `norm_num`. -/
-def methods (useSimp := true) : Simp.Methods :=
+def methods (simprocs : Simp.SimprocsArray := #[]) (useSimp := true) : Simp.Methods :=
   if useSimp then {
-    pre := Simp.preDefault #[] >> tryNormNum
-    post := Simp.postDefault #[] >> tryNormNum (post := true)
+    pre := Simp.preDefault simprocs >> tryNormNum
+    post := Simp.postDefault simprocs >> tryNormNum (post := true)
     discharge? := Simp.dischargeGround
   } else {
     pre := tryNormNum
@@ -231,28 +230,33 @@ def methods (useSimp := true) : Simp.Methods :=
   }
 
 /-- Traverses the given expression using simp and normalises any numbers it finds. -/
-def deriveSimp (ctx : Simp.Context) (useSimp := true) (e : Expr) : MetaM Simp.Result :=
-  (·.1) <$> Simp.main e ctx (methods := methods useSimp)
+def deriveSimp (ctx : Simp.Context) (simprocs : Simp.SimprocsArray := #[]) (useSimp := true)
+    (e : Expr) : MetaM Simp.Result :=
+  (·.1) <$> Simp.main e ctx (methods := methods simprocs useSimp)
 
 /-- A discharger which calls `norm_num`, for use in downstream tactics populating `Simp.Methods`. -/
-def discharge (useSimp := true) (e : Expr) : SimpM (Option Expr) := do
-  (← deriveSimp (← readThe Simp.Context) useSimp e).ofTrue
+def discharge (simprocs : Simp.SimprocsArray := #[]) (useSimp := true) (e : Expr) :
+    SimpM (Option Expr) := do
+  (← deriveSimp (← readThe Simp.Context) simprocs useSimp e).ofTrue
 
 open Tactic in
 /-- Constructs a simp context from the simp argument syntax. -/
-def getSimpContext (cfg args : Syntax) (simpOnly := false) : TacticM Simp.Context := do
+def getSimpContext (cfg args : Syntax) (simpOnly := false) :
+    TacticM (Simp.Context × Simp.SimprocsArray) := do
   let { config, userConfig } ← elabSimpConfigCore cfg
   let simpTheorems ←
     if simpOnly then simpOnlyBuiltins.foldlM (·.addConst ·) {} else getSimpTheorems
-  let { ctx, .. } ←
-    elabSimpArgs args[0] (eraseLocal := false) (kind := .simp) (simprocs := {})
+  let simprocs ← if simpOnly then pure {} else Simp.getSimprocs
+  let { ctx, simprocs, .. } ←
+    elabSimpArgs args[0] (eraseLocal := false) (kind := .simp) (simprocs := #[simprocs])
       (← Simp.mkContext config (simpTheorems := #[simpTheorems])
         (congrTheorems := ← getSimpCongrTheorems) (userConfig := userConfig))
-  return ctx
+  return (ctx, simprocs)
 
 open Elab Tactic in
 /--
 Elaborates a call to `norm_num only? [args]` or `norm_num1`.
+
 * `args`: the `(simpArgs)?` syntax for simp arguments
 * `loc`: the `(location)?` syntax for the optional location argument
 * `simpOnly`: true if `only` was used in `norm_num`
@@ -261,9 +265,9 @@ Elaborates a call to `norm_num only? [args]` or `norm_num1`.
 -/
 def elabNormNum (cfg args loc : Syntax) (simpOnly := false) (useSimp := true) :
     TacticM Unit := withMainContext do
-  let ctx ← getSimpContext cfg args (!useSimp || simpOnly)
+  let (ctx, simprocs) ← getSimpContext cfg args (!useSimp || simpOnly)
   let loc := expandOptLocation loc
-  transformAtNondepPropLocation (fun e ctx ↦ deriveSimp ctx useSimp e) "norm_num" loc
+  transformAtNondepPropLocation (fun e ctx ↦ deriveSimp ctx simprocs useSimp e) "norm_num" loc
     (ifUnchanged := .silent) (mayCloseGoalFromHyp := true) ctx
 
 end Meta.NormNum
@@ -294,7 +298,7 @@ attribute for further information on extending `norm_num`.
   further details).
 
 Examples:
-```lean
+```code lean
 example : 43 ≤ 74 + (33 : ℤ) := by norm_num
 example : ¬ (7-2)/(2*3) ≥ (1:ℝ) + 2/(3^2) := by norm_num
 ```
@@ -319,7 +323,7 @@ extending `norm_num1`.
 * `norm_num1 at l` normalizes at location(s) `l`.
 
 Examples:
-```lean
+```code lean
 example : 43 ≤ 74 + (33 : ℤ) := by norm_num1
 example : ¬ (7-2)/(2*3) ≥ (1:ℝ) + 2/(3^2) := by norm_num1
 ```
@@ -333,18 +337,21 @@ open Lean Elab Tactic
 
 /-- Elaborator for `norm_num1` conv tactic. -/
 @[tactic normNum1Conv] def elabNormNum1Conv : Tactic := fun _ ↦ withMainContext do
-  let ctx ← getSimpContext mkNullNode mkNullNode true
-  Conv.applySimpResult (← deriveSimp ctx (← instantiateMVars (← Conv.getLhs)) (useSimp := false))
+  let (ctx, simprocs) ← getSimpContext mkNullNode mkNullNode true
+  Conv.applySimpResult
+    (← deriveSimp ctx simprocs (useSimp := false) (← instantiateMVars (← Conv.getLhs)))
 
 @[inherit_doc normNum] syntax (name := normNumConv)
     "norm_num" optConfig &" only"? (simpArgs)? : conv
 
 /-- Elaborator for `norm_num` conv tactic. -/
 @[tactic normNumConv] def elabNormNumConv : Tactic := fun stx ↦ withMainContext do
-  let ctx ← getSimpContext stx[1] stx[3] !stx[2].isNone
-  Conv.applySimpResult (← deriveSimp ctx (← instantiateMVars (← Conv.getLhs)) (useSimp := true))
+  let (ctx, simprocs) ← getSimpContext stx[1] stx[3] !stx[2].isNone
+  Conv.applySimpResult
+    (← deriveSimp ctx simprocs (useSimp := true) (← instantiateMVars (← Conv.getLhs)))
 
-/-- `#norm_num e`, where `e` is an expression, will print the `norm_num` form of `e`.
+/--
+`#norm_num e`, where `e` is an expression, will print the `norm_num` form of `e`.
 Unlike `norm_num`, this command does not fail when no simplifications are made.
 `#norm_num` understands local variables, so you can use them to introduce parameters.
 

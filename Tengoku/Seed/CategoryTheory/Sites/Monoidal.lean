@@ -2,13 +2,12 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.FunctorCategory.Basic
 public import Tengoku.Seed.CategoryTheory.Localization.Monoidal.Braided
-public import Tengoku.Seed.CategoryTheory.Sites.Equivalence
+public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.FunctorCategory.Basic
 public import Tengoku.Seed.CategoryTheory.Sites.SheafHom
 
 /-!
@@ -28,7 +27,6 @@ chosen finite products.
   underlying presheaf is the internal hom in the category of presheaves.
   Note that a `MonoidalClosed` instance on sheaves can already be obtained
   abstractly using the material in `CategoryTheory.Monoidal.Braided.Reflection`.
-
 -/
 
 @[expose] public section
@@ -144,7 +142,6 @@ lemma whiskerLeft {G₁ G₂ : Cᵒᵖ ⥤ A} {g : G₁ ⟶ G₂} (hg : J.W g) (
   dsimp
   rw [curry_natural_left]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma whiskerRight [BraidedCategory A]
     {F₁ F₂ : Cᵒᵖ ⥤ A} {f : F₁ ⟶ F₂} (hf : J.W f) (G : Cᵒᵖ ⥤ A) :
     J.W (f ▷ G) :=

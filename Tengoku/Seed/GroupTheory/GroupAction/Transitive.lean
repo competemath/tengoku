@@ -2,7 +2,7 @@
 Copyright (c) 2022 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,21 +14,21 @@ public import Tengoku.Seed.GroupTheory.GroupAction.Hom
 When `f : X →ₑ[φ] Y` is an equivariant map with respect to a map
 of monoids `φ: M → N`,
 
-- `MulAction.IsPretransitive.of_surjective_map` shows that
+* `MulAction.IsPretransitive.of_surjective_map` shows that
   the action of `N` on `Y` is pretransitive
   if that of `M` on `X`  is pretransitive.
 
-- `MulAction.isPretransitive_congr` shows that when
+* `MulAction.isPretransitive_congr` shows that when
   `φ` is surjective, the action of `N` on `Y` is pretransitive
   iff that of `M` on `X`  is pretransitive.
 
 Given `MulAction G X` where `G` is a group,
-- `MulAction.isPretransitive_iff_base G a` shows that `IsPretransitive G X`
+
+* `MulAction.isPretransitive_iff_base G a` shows that `IsPretransitive G X`
   iff every element is translated from `a`
 
-- `MulAction.isPretransitive_iff_orbit_eq_univ G a` shows that `MulAction.IsPretransitive G X`
+* `MulAction.isPretransitive_iff_orbit_eq_univ G a` shows that `MulAction.IsPretransitive G X`
   iff `MulAction.orbit G a` is full.
-
 -/
 
 public section

@@ -2,12 +2,11 @@
 Copyright (c) 2020 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.CliffordAlgebra.Grading
-public import Tengoku.Seed.Algebra.Module.Opposite
 
 /-!
 # Conjugations
@@ -16,7 +15,7 @@ This file defines the grade reversal and grade involution functions on multivect
 `involute`.
 Together, these operations compose to form the "Clifford conjugate", hence the name of this file.
 
-https://en.wikipedia.org/wiki/Clifford_algebra#Antiautomorphisms
+{url}`https://en.wikipedia.org/wiki/Clifford_algebra#Antiautomorphisms`
 
 ## Main definitions
 
@@ -30,11 +29,9 @@ https://en.wikipedia.org/wiki/Clifford_algebra#Antiautomorphisms
 * `CliffordAlgebra.reverse_involute_commute`
 * `CliffordAlgebra.involute_mem_evenOdd_iff`
 * `CliffordAlgebra.reverse_mem_evenOdd_iff`
-
 -/
 
 @[expose] public section
-
 
 variable {R : Type*} [CommRing R]
 variable {M : Type*} [AddCommGroup M] [Module R M]
@@ -66,8 +63,8 @@ theorem involute_involute : ∀ a : CliffordAlgebra Q, involute (involute a) = a
 /-- `CliffordAlgebra.involute` as an `AlgEquiv`. -/
 @[simps!]
 def involuteEquiv : CliffordAlgebra Q ≃ₐ[R] CliffordAlgebra Q :=
-  AlgEquiv.ofAlgHom involute involute (AlgHom.ext <| involute_involute)
-    (AlgHom.ext <| involute_involute)
+  AlgEquiv.ofAlgHom involute involute (AlgHom.ext involute_involute)
+    (AlgHom.ext involute_involute)
 
 end Involute
 
@@ -95,7 +92,7 @@ theorem reverseOpEquiv_opComm :
     AlgEquiv.opComm (reverseOpEquiv (Q := Q)) = reverseOpEquiv.symm := rfl
 
 /-- Grade reversion, inverting the multiplication order of basis vectors.
-Also called *transpose* in some literature. -/
+Also called _transpose_ in some literature. -/
 def reverse : CliffordAlgebra Q →ₗ[R] CliffordAlgebra Q :=
   (opLinearEquiv R).symm.toLinearMap.comp reverseOp.toLinearMap
 
@@ -122,7 +119,7 @@ protected theorem reverse.map_mul (a b : CliffordAlgebra Q) :
 
 @[simp]
 theorem reverse_involutive : Function.Involutive (reverse (Q := Q)) :=
-  AlgHom.congr_fun reverseOpEquiv.symm_comp
+  AlgHom.congr_fun (reverseOpEquiv (R := R)).symm_comp
 
 @[simp]
 theorem reverse_comp_reverse :
@@ -161,21 +158,20 @@ theorem reverse_involute :
 end Reverse
 
 /-!
-### Statements about conjugations of products of lists
+## Statements about conjugations of products of lists
 -/
-
 
 section List
 
-/-- Taking the reverse of the product a list of $n$ vectors lifted via `ι` is equivalent to
+/-- Taking the reverse of the product a list of `n` vectors lifted via `ι` is equivalent to
 taking the product of the reverse of that list. -/
 theorem reverse_prod_map_ι :
     ∀ l : List M, reverse (l.map <| ι Q).prod = (l.map <| ι Q).reverse.prod
   | [] => by simp
   | x::xs => by simp [reverse_prod_map_ι xs]
 
-/-- Taking the involute of the product a list of $n$ vectors lifted via `ι` is equivalent to
-premultiplying by ${-1}^n$. -/
+/-- Taking the involute of the product a list of `n` vectors lifted via `ι` is equivalent to
+premultiplying by $`{-1}^n`. -/
 theorem involute_prod_map_ι :
     ∀ l : List M, involute (l.map <| ι Q).prod = (-1 : R) ^ l.length • (l.map <| ι Q).prod
   | [] => by simp
@@ -184,9 +180,8 @@ theorem involute_prod_map_ι :
 end List
 
 /-!
-### Statements about `Submodule.map` and `Submodule.comap`
+## Statements about `Submodule.map` and `Submodule.comap`
 -/
-
 
 section Submodule
 
@@ -197,7 +192,7 @@ section Involute
 theorem submodule_map_involute_eq_comap (p : Submodule R (CliffordAlgebra Q)) :
     p.map (involute : CliffordAlgebra Q →ₐ[R] CliffordAlgebra Q).toLinearMap =
       p.comap (involute : CliffordAlgebra Q →ₐ[R] CliffordAlgebra Q).toLinearMap :=
-  Submodule.map_equiv_eq_comap_symm involuteEquiv.toLinearEquiv _
+  Submodule.map_equiv_eq_comap_symm (involuteEquiv (R := R)).toLinearEquiv _
 
 @[simp]
 theorem ι_range_map_involute :
@@ -296,11 +291,10 @@ theorem reverse_mem_evenOdd_iff {x : CliffordAlgebra Q} {n : ZMod 2} :
 end Submodule
 
 /-!
-### Related properties of the even and odd submodules
+## Related properties of the even and odd submodules
 
 TODO: show that these are `iff`s when `Invertible (2 : R)`.
 -/
-
 
 theorem involute_eq_of_mem_even {x : CliffordAlgebra Q} (h : x ∈ evenOdd Q 0) : involute x = x := by
   induction x, h using even_induction with

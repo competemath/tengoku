@@ -2,12 +2,12 @@
 Copyright (c) 2024 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Joel Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Adjunctions
+public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf
 
 /-!
 # The free presheaf of modules on a presheaf of sets
@@ -23,7 +23,6 @@ adjoint to the forget functor.
 
 This contribution was created as part of the AIM workshop
 "Formalizing algebraic geometry" in June 2024.
-
 -/
 
 @[expose] public section
@@ -91,9 +90,6 @@ noncomputable def freeHomEquiv : (freeObj F ⟶ G) ≃ (F ⟶ G.presheaf ⋙ for
   left_inv ψ := by ext1 X; dsimp; ext x; simp [toPresheaf]
   right_inv φ := by ext; simp [toPresheaf]
 
-/--
-@isnad1 id=eq.1h6v.s10.986208936d32 from=seed src=0 shape=76aac325 vocab=c81ea1b8
--/
 lemma free_hom_ext {ψ ψ' : freeObj F ⟶ G}
     (h : freeAdjunctionUnit R F ≫ Functor.whiskerRight ((toPresheaf _).map ψ) _ =
       freeAdjunctionUnit R F ≫ Functor.whiskerRight ((toPresheaf _).map ψ') _) : ψ = ψ' :=
@@ -114,17 +110,11 @@ noncomputable def freeAdjunction :
 
 set_option backward.isDefEq.respectTransparency.types false in
 variable (F G) in
-/--
-@isnad1 id=eq.0h4v.s9.c34a4523a103 from=seed src=0 shape=6fae73a2 vocab=6f4a33a2
--/
 @[simp]
 lemma freeAdjunction_homEquiv : (freeAdjunction R).homEquiv F G = freeHomEquiv := by
   simp [freeAdjunction, Adjunction.mkOfHomEquiv_homEquiv]
 
 variable (R F) in
-/--
-@isnad1 id=eq.0h3v.s9.4d63b1cfe038 from=seed src=0 shape=ffc56e2d vocab=66a2c276
--/
 @[simp]
 lemma freeAdjunction_unit_app :
     (freeAdjunction R).unit.app F = freeAdjunctionUnit R F := rfl

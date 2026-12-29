@@ -2,12 +2,11 @@
 Copyright (c) 2025 Stefan Kebekus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stefan Kebekus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.MeasureTheory.Measure.Typeclasses.NullSingletonClass
-public import Tengoku.Seed.Topology.DiscreteSubset
 
 /-!
 # Theorems combining measure theory and topology
@@ -22,8 +21,8 @@ open Filter MeasureTheory
 /-- Under reasonable assumptions, sets that are codiscrete within `U` are contained in the "almost
 everywhere" filter of co-null sets. -/
 theorem ae_restrict_le_codiscreteWithin
-    {α : Type*} [MeasurableSpace α] [TopologicalSpace α] [SecondCountableTopology α]
-    {μ : Measure α} [NullSingletonClass μ] {U : Set α} (hU : MeasurableSet U) :
+    {X : Type*} [MeasurableSpace X] [TopologicalSpace X] [SecondCountableTopology X]
+    {μ : Measure X} [NullSingletonClass μ] {U : Set X} (hU : MeasurableSet U) :
     ae (μ.restrict U) ≤ codiscreteWithin U := by
   intro s hs
   have : DiscreteTopology ↑(sᶜ ∩ U) := isDiscrete_iff_discreteTopology.mp

@@ -2,13 +2,13 @@
 Copyright (c) 2024 Geoffrey Irving. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Geoffrey Irving
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.Aesop
+public meta import Tengoku.Seed.Tactic.Aesop
+public meta import Tengoku.Seed.Meta.Qq
 public import Tengoku.Seed.Tactic.Bound.Init
-public import Tengoku.Seed.Meta.Qq
 
 /-!
 # The `bound` attribute
@@ -135,11 +135,13 @@ initialize Lean.registerBuiltinAttribute {
     Aesop.Frontend.eraseGlobalRules Aesop.RuleSetNameFilter.all ruleFilter (checkExists := true)
 }
 
-/-- Attribute for `forward` rules for the `bound` tactic.
+/--
+Attribute for `forward` rules for the `bound` tactic.
 
 `@[bound_forward]` lemmas should produce inequalities given other hypotheses that might be in the
 context. A typical example is exposing an inequality field of a structure, such as
-`HasPowerSeriesOnBall.r_pos`. -/
+`HasPowerSeriesOnBall.r_pos`.
+-/
 macro "bound_forward" : attr =>
   `(attr|aesop safe forward (rule_sets := [$(Lean.mkIdent `Bound):ident]))
 

@@ -2,21 +2,22 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.FinitePresentation
-public import Tengoku.Seed.RingTheory.Localization.Finiteness
-public import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
 public import Tengoku.Seed.LinearAlgebra.Dimension.StrongRankCondition
+
+import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
+import Tengoku.Seed.RingTheory.Localization.Finiteness
 
 /-!
 # Free modules and localization
 
 ## Main result
 
-- `Module.FinitePresentation.exists_free_localizedModule_powers`:
+* `Module.FinitePresentation.exists_free_localizedModule_powers`:
   If `M` is a finitely presented `R`-module
   such that `Mₛ` is free over `Rₛ` for some `S : Submonoid R`,
   then `Mᵣ` is already free over `Rᵣ` for some `r ∈ S`.
@@ -46,7 +47,7 @@ lemma Module.FinitePresentation.exists_basis_localizedModule_powers
     ∃ (r : R) (hr : r ∈ S)
       (b' : Basis I (Localization (.powers r)) (LocalizedModule.Away r M)),
       ∀ i, (LocalizedModule.lift (.powers r) f fun s ↦ IsLocalizedModule.map_units f
-        ⟨s.1, SetLike.le_def.mp (Submonoid.powers_le.mpr hr) s.2⟩) (b' i) = b i := by
+        ⟨s.val, mem_of_le_of_mem (Submonoid.powers_le.mpr hr) s.property⟩) (b' i) = b i := by
   have : Module.FinitePresentation R (I →₀ R) := Module.finitePresentation_of_projective _ _
   obtain ⟨r, hr, e, he⟩ := Module.FinitePresentation.exists_lift_equiv_of_isLocalizedModule S f
     (Finsupp.mapRange.linearMap (Algebra.linearMap R Rₛ)) (b.repr.restrictScalars R)
@@ -63,8 +64,8 @@ lemma Module.FinitePresentation.exists_basis_localizedModule_powers
     simp only [Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single, Algebra.linearMap_apply,
       map_one, LocalizedModule.mkLinearMap_apply] at this
     change LocalizedModule.lift _ _ _ (e.symm (e'.symm _)) = _
-    replace he := LinearMap.congr_fun he (e.symm (e'.symm (Finsupp.single i 1)))
-    simp only [LinearMap.coe_comp, LinearMap.coe_restrictScalars, LinearEquiv.coe_coe,
+    replace he := congr($he (e.symm (e'.symm (.single i 1))))
+    simp only [LinearMap.coe_comp, LinearMap.coe_restrictScalars, LinearEquiv.coe_toLinearMap,
       Function.comp_apply, LinearEquiv.apply_symm_apply, LinearEquiv.restrictScalars_apply] at he
     apply b.repr.injective
     rw [← he, Basis.repr_self, this, LocalizedModule.lift_mk]

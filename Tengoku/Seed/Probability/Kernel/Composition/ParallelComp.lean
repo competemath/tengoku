@@ -2,16 +2,16 @@
 Copyright (c) 2024 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne, Lorenzo Luccioli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.MeasureTheory.Measure.Prod
 public import Tengoku.Seed.Probability.Kernel.Composition.MapComap
-public import Tengoku.Seed.Probability.Kernel.MeasurableLIntegral
+
+import Tengoku.Seed.Probability.Kernel.MeasurableLIntegral
 
 /-!
-
 # Parallel composition of kernels
 
 Two kernels `κ : Kernel α β` and `η : Kernel γ δ` can be applied in parallel to give a kernel
@@ -26,10 +26,9 @@ Two kernels `κ : Kernel α β` and `η : Kernel γ δ` can be applied in parall
 ## Notation
 
 * `κ ∥ₖ η = ProbabilityTheory.Kernel.parallelComp κ η`
-
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 
@@ -44,7 +43,7 @@ variable {α β γ δ : Type*} {mα : MeasurableSpace α} {mβ : MeasurableSpace
 open scoped Classical in
 /-- Parallel product of two kernels. -/
 noncomputable
-irreducible_def parallelComp (κ : Kernel α β) (η : Kernel γ δ) : Kernel (α × γ) (β × δ) :=
+def parallelComp (κ : Kernel α β) (η : Kernel γ δ) : Kernel (α × γ) (β × δ) :=
   if h : IsSFiniteKernel κ ∧ IsSFiniteKernel η then
   { toFun := fun x ↦ (κ x.1).prod (η x.2)
     measurable' := by

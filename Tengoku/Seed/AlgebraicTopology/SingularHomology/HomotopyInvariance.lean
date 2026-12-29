@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Fabian Odermatt
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -30,7 +30,6 @@ is the definition `TopCat.Homotopy.toSSet` which appeared in the file
 
 This result was first formalized in Lean 3 in 2022 by
 Brendan Seamus Murphy (with a different proof).
-
 -/
 
 @[expose] public section
@@ -55,9 +54,7 @@ noncomputable def singularChainComplexFunctorObjMap (H : TopCat.Homotopy f g) (R
 open HomologicalComplex in
 /-- Two homotopic morphisms in `TopCat` induce equal morphisms on the
 singular homology with coefficients in `R` (e.g. `R := ℤ` considered as
-an object of the category of abelian groups).
-@isnad1 id=eq.0h8v.s10.b385cefb71e5 from=seed src=0 shape=ff9026ac vocab=0bff9e0b
--/
+an object of the category of abelian groups). -/
 lemma congr_homologyMap_singularChainComplexFunctor [CategoryWithHomology C]
     (H : TopCat.Homotopy f g) (R : C) (n : ℕ) :
     homologyMap (((singularChainComplexFunctor C).obj R).map f) n =

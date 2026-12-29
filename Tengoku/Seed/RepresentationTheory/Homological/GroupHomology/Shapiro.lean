@@ -2,13 +2,12 @@
 Copyright (c) 2025 Amelia Livingston. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Amelia Livingston
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Preadditive.Projective.Resolution
-public import Tengoku.Seed.RepresentationTheory.Homological.GroupHomology.Basic
 public import Tengoku.Seed.RepresentationTheory.Coinduced
+public import Tengoku.Seed.RepresentationTheory.Homological.GroupHomology.Basic
 public import Tengoku.Seed.RepresentationTheory.Induced
 
 /-!
@@ -35,7 +34,6 @@ group homology, we conclude Shapiro's lemma: `Hₙ(G, Ind_S^G(A)) ≅ Hₙ(S, A)
 
 * `groupHomology.indIso A n`: Shapiro's lemma for group homology: an isomorphism
   `Hₙ(G, Ind_S^G(A)) ≅ Hₙ(S, A)`, given a subgroup `S ≤ G` and an `S`-representation `A`.
-
 -/
 
 @[expose] public section
@@ -64,7 +62,7 @@ noncomputable abbrev coinvariantsTensorResProjectiveResolutionIso
 -- three times as slow.
 /-- Shapiro's lemma: given a subgroup `S ≤ G` and an `S`-representation `A`, we have
 `Hₙ(G, Ind_S^G(A)) ≅ Hₙ(S, A).` -/
-noncomputable def indIso [DecidableEq G] (A : Rep.{u} k S) (n : ℕ) :
+noncomputable def indIso (A : Rep.{u} k S) (n : ℕ) :
     groupHomology (ind S.subtype A) n ≅ groupHomology A n :=
   (HomologicalComplex.homologyFunctor (ModuleCat k) (ComplexShape.down ℕ) n).mapIso
   (inhomogeneousChainsIso (ind S.subtype A :) ≪≫

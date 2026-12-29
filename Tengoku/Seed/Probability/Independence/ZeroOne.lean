@@ -2,7 +2,7 @@
 Copyright (c) 2021 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -111,6 +111,7 @@ variable {β : Type*} {p : Set ι → Prop} {f : Filter ι} {ns : β → Set ι}
 
 /-! We prove a version of Kolmogorov's 0-1 law for the σ-algebra `limsup s f` where `f` is a filter
 for which we can define the following two functions:
+
 * `p : Set ι → Prop` such that for a set `t`, `p t → tᶜ ∈ f`,
 * `ns : α → Set ι` a directed sequence of sets which all verify `p` and such that
   `⋃ a, ns a = Set.univ`.

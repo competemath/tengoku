@@ -2,16 +2,17 @@
 Copyright (c) 2021 Kalle Kytölä. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kalle Kytölä, Yury Kudryashov, Michał Świętek
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Module.Dual
-public import Tengoku.Seed.Analysis.Normed.Operator.Completeness
-public import Tengoku.Seed.Topology.Algebra.Module.Spaces.WeakDual
-public import Tengoku.Seed.Topology.MetricSpace.PiNat
-public import Tengoku.Seed.Analysis.Normed.Operator.BanachSteinhaus
 public import Tengoku.Seed.Analysis.LocallyConvex.WeakDual
+public import Tengoku.Seed.Analysis.Normed.Module.Dual
+public import Tengoku.Seed.Topology.Algebra.Module.Spaces.WeakDual
+
+import Tengoku.Seed.Analysis.Normed.Operator.BanachSteinhaus
+import Tengoku.Seed.Analysis.Normed.Operator.Completeness
+import Tengoku.Seed.Topology.MetricSpace.PiNat
 
 /-!
 # Weak dual of normed space
@@ -34,6 +35,7 @@ We establish the Banach-Alaoglu theorem about the compactness of closed balls in
 
 The first main result concerns the comparison of the operator norm topology on `StrongDual 𝕜 E` and
 the weak-\* topology on (its type synonym) `WeakDual 𝕜 E`:
+
 * `dual_norm_topology_le_weak_dual_topology`: The weak-\* topology on the dual of a normed space is
   coarser (not necessarily strictly) than the operator norm topology.
 * `WeakDual.isCompact_polar` (a version of the Banach-Alaoglu theorem): The polar set of a
@@ -60,6 +62,10 @@ the weak-\* topology on (its type synonym) `WeakDual 𝕜 E`:
 * `WeakDual.isBounded_iff_isVonNBounded`: Equivalence of norm and weak-\* boundedness for
   Banach spaces.
 
+### Metrizability of compact sets
+* `WeakDual.metrizable_of_isCompact`: A compact subset of the weak dual of a separable normed space
+  is metrizable.
+
 ### Compactness and Banach-Alaoglu
 * `WeakDual.isCompact_polar`: Polars of neighborhoods of the origin are weak-\* compact.
 * `WeakDual.isCompact_closedBall`: Closed balls are weak-\* compact.
@@ -67,42 +73,39 @@ the weak-\* topology on (its type synonym) `WeakDual 𝕜 E`:
 
 ## Implementation notes
 
-* **Topology synonym:** When `M` is a vector space, the duals `StrongDual 𝕜 M` and `WeakDual 𝕜 M`
+* *Topology synonym:* When `M` is a vector space, the duals `StrongDual 𝕜 M` and `WeakDual 𝕜 M`
   are type synonyms with different topology instances.
-* **Bornology choice:** The `Bornology` instance on `WeakDual 𝕜 E` is inherited from
+* *Bornology choice:* The `Bornology` instance on `WeakDual 𝕜 E` is inherited from
   `StrongDual 𝕜 E` via `inferInstanceAs` and corresponds to the operator-norm bornology.
   While the natural bornology for a weak topology is technically the von Neumann bornology
   (pointwise boundedness), we use the norm bornology for several pragmatic reasons:
-  1. **Practicality:** In the normed setting, "bounded" is almost universally synonymous with
+  1. *Practicality:* In the normed setting, "bounded" is almost universally synonymous with
      "norm-bounded". This allows `IsBounded` to be used directly in statements like Banach-Alaoglu.
-  2. **Clarity:** It preserves a clear distinction between norm-boundedness (`IsBounded`) and
+  2. *Clarity:* It preserves a clear distinction between norm-boundedness (`IsBounded`) and
      topological weak-\* boundedness (`IsVonNBounded`).
-  3. **Consistency:** By the Uniform Boundedness Principle, these notions coincide whenever
+  3. *Consistency:* By the Uniform Boundedness Principle, these notions coincide whenever
      `E` is a Banach space (`isBounded_iff_isVonNBounded`).
-* **Polar sets:** The polar set `polar 𝕜 s` of a subset `s` of `E` is originally defined as a
+* *Polar sets:* The polar set `polar 𝕜 s` of a subset `s` of `E` is originally defined as a
   subset of the dual `StrongDual 𝕜 E`. We care about properties of these w.r.t. weak-\* topology,
   and for this purpose give the definition `WeakDual.polar 𝕜 s` for the "same" subset viewed as a
   subset of `WeakDual 𝕜 E` (a type synonym of the dual but with a different topology instance).
-* **Banach-Alaoglu Proof:** The weak dual of `E` is embedded in the space of functions `E → 𝕜`
+* *Banach-Alaoglu Proof:* The weak dual of `E` is embedded in the space of functions `E → 𝕜`
   with the topology of pointwise convergence.
 
 ## TODO
+
 * Add that in finite dimensions, the weak-\* topology and the dual norm topology coincide.
 * Add that in infinite dimensions, the weak-\* topology is strictly coarser than the dual norm
   topology.
-* Add metrizability of the dual unit ball (more generally weak-star compact subsets) of
-  `WeakDual 𝕜 E` under the assumption of separability of `E`.
-* Add the sequential Banach-Alaoglu theorem: the dual unit ball of a separable normed space `E`
-  is sequentially compact in the weak-star topology. This would follow from the metrizability above.
 
 ## References
-* https://en.wikipedia.org/wiki/Weak_topology#Weak-*_topology
-* https://en.wikipedia.org/wiki/Banach%E2%80%93Alaoglu_theorem
+
+* {url}`https://en.wikipedia.org/wiki/Weak_topology#Weak-*_topology`
+* {url}`https://en.wikipedia.org/wiki/Banach%E2%80%93Alaoglu_theorem`
 
 ## Tags
 
 weak-star, weak dual
-
 -/
 
 @[expose] public section
@@ -120,7 +123,8 @@ namespace WeakDual
 
 section Bornology
 
-/-- The bornology on `WeakDual 𝕜 F` is the norm bornology inherited from `StrongDual 𝕜 F`.
+/--
+The bornology on `WeakDual 𝕜 F` is the norm bornology inherited from `StrongDual 𝕜 F`.
 
 Note: This is a pragmatic choice. To be precise, the bornology of a weak topology should be
 the von Neumann bornology (pointwise boundedness). However, in the normed setting,
@@ -129,19 +133,16 @@ Banach-Alaoglu concisely).
 
 Pointwise boundedness is instead captured by `Bornology.IsVonNBounded`.
 For Banach spaces, these notions coincide via `isBounded_iff_isVonNBounded`.
-See the module docstring for more details. -/
+See the module docstring for more details.
+-/
 instance instBornology : Bornology (WeakDual 𝕜 E) := inferInstanceAs (Bornology (StrongDual 𝕜 E))
 
-/-- A set in `WeakDual 𝕜 E` is bounded iff its image in `StrongDual 𝕜 E` is bounded.
-@isnad1 id=iff.0h3v.s11.317938bbfb20 from=seed src=0 shape=a5a21f1a vocab=af973fff
--/
+/-- A set in `WeakDual 𝕜 E` is bounded iff its image in `StrongDual 𝕜 E` is bounded. -/
 @[simp]
 theorem isBounded_toStrongDual_preimage_iff_isBounded {s : Set (StrongDual 𝕜 E)} :
     IsBounded (WeakDual.toStrongDual ⁻¹' s) ↔ IsBounded s := Iff.rfl
 
-/-- A set in `StrongDual 𝕜 E` is bounded iff its image in `WeakDual 𝕜 E` is bounded.
-@isnad1 id=iff.0h3v.s11.0fd1258bfd8d from=seed src=0 shape=a5a21f1a vocab=4308d10d
--/
+/-- A set in `StrongDual 𝕜 E` is bounded iff its image in `WeakDual 𝕜 E` is bounded. -/
 @[simp]
 theorem isBounded_toWeakDual_preimage_iff_isBounded {s : Set (WeakDual 𝕜 E)} :
     IsBounded (StrongDual.toWeakDual ⁻¹' s) ↔ IsBounded s := Iff.rfl
@@ -151,7 +152,7 @@ end Bornology
 end WeakDual
 
 /-!
-### Weak star topology on duals of normed spaces
+## Weak star topology on duals of normed spaces
 
 In this section, we prove properties about the weak-\* topology on duals of normed spaces.
 We prove in particular that the canonical mapping `StrongDual 𝕜 E → WeakDual 𝕜 E` is continuous,
@@ -163,9 +164,6 @@ namespace NormedSpace
 
 namespace Dual
 
-/--
-@isnad1 id=continuo.0h2v.s11.a5d3835f11d1 from=seed src=0 shape=bc0aafca vocab=3d0dcc1f
--/
 @[fun_prop]
 theorem toWeakDual_continuous : Continuous fun x' : StrongDual 𝕜 E => StrongDual.toWeakDual x' :=
   WeakBilin.continuous_of_continuous_eval _ fun z => (ContinuousLinearMap.apply 𝕜 𝕜 z).continuous
@@ -177,13 +175,11 @@ def continuousLinearMapToWeakDual : StrongDual 𝕜 E →L[𝕜] WeakDual 𝕜 E
   { StrongDual.toWeakDual with }
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The weak-star topology is coarser than the dual-norm topology.
-@isnad1 id=le.0h2v.s8.4bb47820906d from=seed src=0 shape=49b4c7e6 vocab=915979b1
--/
+/-- The weak-star topology is coarser than the dual-norm topology. -/
 theorem dual_norm_topology_le_weak_dual_topology :
     (UniformSpace.toTopologicalSpace : TopologicalSpace (StrongDual 𝕜 E)) ≤
       (instTopologicalSpaceWeakDual .. : TopologicalSpace (WeakDual 𝕜 E)) := by
-  convert! (@toWeakDual_continuous _ _ _ _ (by assumption)).le_induced
+  convert (@toWeakDual_continuous _ _ _ _ (by assumption)).le_induced
   exact induced_id.symm
 
 end Dual
@@ -195,38 +191,30 @@ namespace WeakDual
 open NormedSpace
 
 /-!
-### Bornology and pointwise bounds
+## Bornology and pointwise bounds
 
 This section relates the inherited norm bornology (`IsBounded`) to the intrinsic
 von Neumann bornology of the weak-\* topology (`IsVonNBounded`).
 
 The following results justify using the norm bornology as the default instance: by the
 Uniform Boundedness Principle, it coincides with the von Neumann bornology whenever
-$E$ is a Banach space.
+`E` is a Banach space.
 -/
 
 variable (𝕜 E) in
 /-- The family of seminorms on `WeakDual 𝕜 E` given by `fun x f ↦ ‖f x‖`, indexed by `E`.
-This is the seminorm family associated to the weak-\* topology via `topDualPairing`. -/
-def seminormFamily : SeminormFamily 𝕜 (WeakDual 𝕜 E) E := (topDualPairing 𝕜 E).toSeminormFamily
+This is the seminorm family associated to the weak-\* topology via `WeakDual.pairing`. -/
+def seminormFamily : SeminormFamily 𝕜 (WeakDual 𝕜 E) E := (pairing 𝕜 E).toSeminormFamily
 
-/--
-@isnad1 id=eq.0h4v.s11.7436557897cc from=seed src=0 shape=71665f57 vocab=08e31f06
--/
 @[simp]
 lemma seminormFamily_apply (x : E) (f : WeakDual 𝕜 E) : seminormFamily 𝕜 E x f = ‖f x‖ := rfl
 
 variable (𝕜 E) in
-/--
-@isnad1 id=withsemi.0h2v.s7.fd01b64314fe from=seed src=0 shape=58cf080f vocab=61893e9b
--/
 lemma withSeminorms : WithSeminorms (seminormFamily 𝕜 E) :=
-  (topDualPairing 𝕜 E).weakBilin_withSeminorms
+  LinearMap.IsWeak.withSeminorms (pairing 𝕜 E)
 
 /-- By the Uniform Boundedness Principle, norm-boundedness (the default bornology)
-and pointwise-boundedness (`IsVonNBounded`) coincide on the weak dual of a Banach space.
-@isnad1 id=iff.0h3v.s10.1eca5be93b15 from=seed src=0 shape=f6931e6a vocab=4428305d
--/
+and pointwise-boundedness (`IsVonNBounded`) coincide on the weak dual of a Banach space. -/
 theorem isBounded_iff_isVonNBounded [CompleteSpace E] {s : Set (WeakDual 𝕜 E)} :
     IsBounded s ↔ Bornology.IsVonNBounded 𝕜 s := by
   constructor
@@ -241,23 +229,19 @@ theorem isBounded_iff_isVonNBounded [CompleteSpace E] {s : Set (WeakDual 𝕜 E)
     exact ⟨C, fun f hf ↦ hC ⟨StrongDual.toWeakDual f, hf⟩⟩
 
 /-!
-### Compactness of bounded closed sets
+## Compactness of bounded closed sets
 
-While the coercion `↑ : WeakDual 𝕜 E → (E → 𝕜)` is not a closed map, it sends *bounded*
+While the coercion `↑ : WeakDual 𝕜 E → (E → 𝕜)` is not a closed map, it sends _bounded_
 closed sets to closed sets.
 -/
 
-/-- The coercion `↑ : WeakDual 𝕜 E → (E → 𝕜)` sends bounded closed sets to closed sets.
-@isnad1 id=isclosed.2h3v.s8.5cd9e330d349 from=seed src=0 shape=3507d11e vocab=3ff7b253
--/
+/-- The coercion `↑ : WeakDual 𝕜 E → (E → 𝕜)` sends bounded closed sets to closed sets. -/
 theorem isClosed_image_coe_of_bounded_of_closed {s : Set (WeakDual 𝕜 E)}
     (hb : IsBounded s) (hc : IsClosed s) :
     IsClosed (((↑) : WeakDual 𝕜 E → E → 𝕜) '' s) :=
   ContinuousLinearMap.isClosed_image_coe_of_bounded_of_weak_closed hb (isClosed_induced_iff'.1 hc)
 
-/-- Bounded closed sets in `WeakDual 𝕜 E` are compact when `𝕜` is a proper space.
-@isnad1 id=iscompac.2h3v.s8.ea41055a0c80 from=seed src=0 shape=140ded06 vocab=d91348d9
--/
+/-- Bounded closed sets in `WeakDual 𝕜 E` are compact when `𝕜` is a proper space. -/
 theorem isCompact_of_bounded_of_closed [ProperSpace 𝕜] {s : Set (WeakDual 𝕜 E)}
     (hb : IsBounded s) (hc : IsClosed s) : IsCompact s :=
   DFunLike.coe_injective.isEmbedding_induced.isCompact_iff.mpr <|
@@ -265,43 +249,35 @@ theorem isCompact_of_bounded_of_closed [ProperSpace 𝕜] {s : Set (WeakDual �
       isClosed_image_coe_of_bounded_of_closed hb hc
 
 /-!
-### Closed balls
+## Closed balls
 -/
 
-/-- Closed balls in `StrongDual 𝕜 E` pull back to closed sets in `WeakDual 𝕜 E`.
-@isnad1 id=isclosed.0h4v.s11.fccc5da42fce from=seed src=0 shape=63912823 vocab=1c5674d2
--/
+/-- Closed balls in `StrongDual 𝕜 E` pull back to closed sets in `WeakDual 𝕜 E`. -/
 theorem isClosed_closedBall (x' : StrongDual 𝕜 E) (r : ℝ) :
     IsClosed (toStrongDual ⁻¹' closedBall x' r) :=
   isClosed_induced_iff'.2 (ContinuousLinearMap.is_weak_closed_closedBall x' r)
 
-/-- Closed balls are bounded in the weak dual.
-@isnad1 id=isbounde.0h4v.s11.547c2f3f2853 from=seed src=0 shape=63912823 vocab=0de1924d
--/
+/-- Closed balls are bounded in the weak dual. -/
 theorem isBounded_closedBall (x' : StrongDual 𝕜 E) (r : ℝ) :
     IsBounded (toStrongDual ⁻¹' closedBall x' r) :=
   isBounded_toStrongDual_preimage_iff_isBounded.mpr Metric.isBounded_closedBall
 
 /-- The weak-\* closure of a norm-bounded set is norm-bounded, because norm-closed balls
-are weak-\* closed.
-@isnad1 id=isbounde.1h3v.s8.f42e59b6a732 from=seed src=0 shape=5043399a vocab=fdb27491
--/
+are weak-\* closed. -/
 theorem isBounded_closure {s : Set (WeakDual 𝕜 E)} (hb : IsBounded s) :
     IsBounded (closure s) := by
   obtain ⟨R, hR⟩ := (Metric.isBounded_iff_subset_closedBall (0 : StrongDual 𝕜 E)).mp hb
   exact (isBounded_closedBall 0 R).subset
     (closure_minimal (fun y hy ↦ hR (a := toStrongDual y) hy) (isClosed_closedBall 0 R))
 
-/-- The **Banach-Alaoglu theorem**: closed balls of the dual of a normed space `E` are compact in
-the weak-star topology.
-@isnad1 id=iscompac.0h4v.s11.3d816ca3b013 from=seed src=0 shape=c287c1af vocab=80e61493
--/
+/-- The *Banach-Alaoglu theorem*: closed balls of the dual of a normed space `E` are compact in
+the weak-star topology. -/
 theorem isCompact_closedBall [ProperSpace 𝕜] (x' : StrongDual 𝕜 E) (r : ℝ) :
     IsCompact (toStrongDual ⁻¹' closedBall x' r) :=
   isCompact_of_bounded_of_closed (isBounded_closedBall x' r) (isClosed_closedBall x' r)
 
 /-!
-### Polar sets in the weak dual space
+## Polar sets in the weak dual space
 -/
 
 section PolarSets
@@ -312,30 +288,21 @@ variable (𝕜)
 weak-star topology is `WeakDual.polar 𝕜 s`. -/
 def polar (s : Set M) : Set (WeakDual 𝕜 M) := toStrongDual ⁻¹' (StrongDual.polar 𝕜) s
 
-/--
-@isnad1 id=eq.0h3v.s7.595305ffc70e from=seed src=0 shape=7026316b vocab=1b11beae
--/
 theorem polar_def (s : Set M) : polar 𝕜 s = { f : WeakDual 𝕜 M | ∀ x ∈ s, ‖f x‖ ≤ 1 } := rfl
 
 /-- The polar `polar 𝕜 s` of a set `s : E` is a closed subset when the weak star topology
-is used.
-@isnad1 id=isclosed.0h3v.s6.9c2947797e73 from=seed src=0 shape=a3dab884 vocab=a1e22c24
--/
+is used. -/
 theorem isClosed_polar (s : Set M) : IsClosed (polar 𝕜 s) := by
   simp only [polar_def, ofPred_forall]
-  exact isClosed_biInter fun x hx => isClosed_Iic.preimage (WeakBilin.eval_continuous _ _).norm
+  exact isClosed_biInter fun x hx => isClosed_Iic.preimage (continuous_eval continuous_id x).norm
 
-/-- Polar sets of neighborhoods of the origin are bounded in the weak dual.
-@isnad1 id=isbounde.1h3v.s7.68f8b4ce02f6 from=seed src=0 shape=bcbf0087 vocab=055a4020
--/
+/-- Polar sets of neighborhoods of the origin are bounded in the weak dual. -/
 theorem isBounded_polar {s : Set E} (s_nhds : s ∈ 𝓝 (0 : E)) : IsBounded (polar 𝕜 s) :=
   isBounded_toStrongDual_preimage_iff_isBounded.mpr
   (NormedSpace.isBounded_polar_of_mem_nhds_zero 𝕜 s_nhds)
 
 /-- The image under `↑ : WeakDual 𝕜 E → (E → 𝕜)` of a polar `WeakDual.polar 𝕜 s` of a
-neighborhood `s` of the origin is a closed set.
-@isnad1 id=isclosed.1h3v.s8.004db4f79c89 from=seed src=0 shape=8f02ecaf vocab=d13bfa87
--/
+neighborhood `s` of the origin is a closed set. -/
 theorem isClosed_image_polar_of_mem_nhds {s : Set E} (s_nhds : s ∈ 𝓝 (0 : E)) :
     IsClosed (((↑) : WeakDual 𝕜 E → E → 𝕜) '' polar 𝕜 s) :=
   isClosed_image_coe_of_bounded_of_closed (isBounded_polar 𝕜 s_nhds) (isClosed_polar _ _)
@@ -347,10 +314,8 @@ theorem _root_.NormedSpace.Dual.isClosed_image_polar_of_mem_nhds {s : Set E}
     IsClosed (((↑) : StrongDual 𝕜 E → E → 𝕜) '' StrongDual.polar 𝕜 s) :=
   WeakDual.isClosed_image_polar_of_mem_nhds 𝕜 s_nhds
 
-/-- The **Banach-Alaoglu theorem**: the polar set of a neighborhood `s` of the origin in a
-normed space `E` is a compact subset of `WeakDual 𝕜 E`.
-@isnad1 id=iscompac.1h3v.s7.afb5e396325b from=seed src=0 shape=03a2f6dd vocab=eacadbd7
--/
+/-- The *Banach-Alaoglu theorem*: the polar set of a neighborhood `s` of the origin in a
+normed space `E` is a compact subset of `WeakDual 𝕜 E`. -/
 theorem isCompact_polar [ProperSpace 𝕜] {s : Set E} (s_nhds : s ∈ 𝓝 (0 : E)) :
     IsCompact (polar 𝕜 s) :=
   isCompact_of_bounded_of_closed (isBounded_polar 𝕜 s_nhds) (isClosed_polar _ _)
@@ -358,7 +323,7 @@ theorem isCompact_polar [ProperSpace 𝕜] {s : Set E} (s_nhds : s ∈ 𝓝 (0 :
 end PolarSets
 
 /-!
-### Sequential compactness
+## Sequential compactness
 -/
 
 open TopologicalSpace
@@ -366,34 +331,28 @@ open TopologicalSpace
 variable (𝕜 E) [TopologicalSpace.SeparableSpace E] (K : Set (WeakDual 𝕜 E))
 
 /-- In a separable normed space, there exists a sequence of continuous functions that
-separates points of the weak dual.
-@isnad1 id=ex.0h2v.s8.a940617c0955 from=seed src=0 shape=7b11c9e8 vocab=adade8bb
--/
+separates points of the weak dual. -/
 lemma exists_countable_separating : ∃ (gs : ℕ → (WeakDual 𝕜 E) → 𝕜),
     (∀ n, Continuous (gs n)) ∧ (∀ ⦃x y⦄, x ≠ y → ∃ n, gs n x ≠ gs n y) := by
   use (fun n φ ↦ φ (denseSeq E n))
   constructor
-  · exact fun _ ↦ eval_continuous _
+  · fun_prop
   · intro w y w_ne_y
     contrapose! w_ne_y
     exact DFunLike.ext'_iff.mpr <| (map_continuous w).ext_on
       (denseRange_denseSeq E) (map_continuous y) (Set.eqOn_range.mpr (funext w_ne_y))
 
-/-- A compact subset of the weak dual of a separable normed space is metrizable.
-@isnad1 id=metrizab.1h3v.s9.1a73ce7061e0 from=seed src=0 shape=8f8b8441 vocab=70976097
--/
+/-- A compact subset of the weak dual of a separable normed space is metrizable. -/
 lemma metrizable_of_isCompact (K_cpt : IsCompact K) : TopologicalSpace.MetrizableSpace K := by
   have : CompactSpace K := isCompact_iff_compactSpace.mp K_cpt
   obtain ⟨gs, gs_cont, gs_sep⟩ := exists_countable_separating 𝕜 E
   exact Metric.PiNatEmbed.TopologicalSpace.MetrizableSpace.of_countable_separating
-    (fun n k ↦ gs n k) (fun n ↦ (gs_cont n).comp continuous_subtype_val)
+    (fun n k ↦ gs n k) (fun n ↦ (gs_cont n).comp continuous_subtypeVal)
     fun x y hxy ↦ gs_sep <| Subtype.val_injective.ne hxy
 
 variable [ProperSpace 𝕜]
 
-/-- Bounded closed sets in the weak dual of a separable normed space are sequentially compact.
-@isnad1 id=isseqcom.2h3v.s8.122308673daf from=seed src=0 shape=b8d7fc33 vocab=6bd7acd5
--/
+/-- Bounded closed sets in the weak dual of a separable normed space are sequentially compact. -/
 theorem isSeqCompact_of_isBounded_of_isClosed {s : Set (WeakDual 𝕜 E)}
     (hb : IsBounded s) (hc : IsClosed s) :
     IsSeqCompact s := by
@@ -402,21 +361,17 @@ theorem isSeqCompact_of_isBounded_of_isClosed {s : Set (WeakDual 𝕜 E)}
   have b_isMetrizable : TopologicalSpace.MetrizableSpace s :=
     metrizable_of_isCompact 𝕜 E s <| isCompact_of_bounded_of_closed hb hc
   have seq_cont_phi : SeqContinuous (fun φ : s ↦ (φ : WeakDual 𝕜 E)) :=
-    continuous_iff_seqContinuous.mp continuous_subtype_val
+    continuous_iff_seqContinuous.mp continuous_subtypeVal
   simpa using IsSeqCompact.range seq_cont_phi
 
-/-- The **Sequential Banach-Alaoglu theorem**: the polar set of a neighborhood `s` of the origin in
-a separable normed space `V` is a sequentially compact subset of `WeakDual 𝕜 V`.
-@isnad1 id=isseqcom.1h3v.s7.6d77007a286e from=seed src=0 shape=e29596cb vocab=47978b34
--/
+/-- The *Sequential Banach-Alaoglu theorem*: the polar set of a neighborhood `s` of the origin in
+a separable normed space `V` is a sequentially compact subset of `WeakDual 𝕜 V`. -/
 theorem isSeqCompact_polar {s : Set E} (s_nhd : s ∈ 𝓝 (0 : E)) :
     IsSeqCompact (polar 𝕜 s) :=
   isSeqCompact_of_isBounded_of_isClosed 𝕜 _ (isBounded_polar 𝕜 s_nhd) (isClosed_polar _ _)
 
-/-- The **Sequential Banach-Alaoglu theorem**: closed balls of the dual of a separable
-normed space `V` are sequentially compact in the weak-\* topology.
-@isnad1 id=isseqcom.0h4v.s11.051b4e7aef0f from=seed src=0 shape=9a33f4e1 vocab=bc3d451b
--/
+/-- The *Sequential Banach-Alaoglu theorem*: closed balls of the dual of a separable
+normed space `V` are sequentially compact in the weak-\* topology. -/
 theorem isSeqCompact_closedBall (x' : StrongDual 𝕜 E) (r : ℝ) :
     IsSeqCompact (toStrongDual ⁻¹' Metric.closedBall x' r) :=
   isSeqCompact_of_isBounded_of_isClosed 𝕜 _ (isBounded_closedBall x' r) (isClosed_closedBall x' r)
@@ -431,14 +386,14 @@ open scoped NNReal Topology
 namespace WeakDual
 
 -- we shadow the variables for this section because they don't fit with the rest of the file.
-variable {α 𝕜 E F : Type*} [TopologicalSpace α] [RCLike 𝕜]
+variable {X 𝕜 E F : Type*} [TopologicalSpace X] [RCLike 𝕜]
   [AddCommGroup E] [Module 𝕜 E] [AddCommGroup F] [Module 𝕜 F]
 
 /-- A map into `WeakBilin (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜)` over `𝕜` (with `RCLike 𝕜`) is
 continuous if the real parts of all the evaluation maps `a ↦ B (g a) y` are
 continuous for each `y : F`. -/
 theorem _root_.WeakBilin.continuous_of_continuous_eval_re (B : E →ₗ[𝕜] F →ₗ[𝕜] 𝕜)
-    {g : α → WeakBilin B} (h : ∀ y, Continuous fun a ↦ re (B (g a) y)) :
+    {g : X → WeakBilin B} (h : ∀ y, Continuous fun a ↦ re (B (g a) y)) :
     Continuous g := by
   refine WeakBilin.continuous_of_continuous_eval _ fun x ↦ ?_
   suffices Continuous fun a ↦ (re (B (g a) x) : 𝕜) - re (B (g a) ((I : 𝕜) • x)) * I by simpa
@@ -447,10 +402,8 @@ theorem _root_.WeakBilin.continuous_of_continuous_eval_re (B : E →ₗ[𝕜] F 
 variable [TopologicalSpace F]
 
 /-- A map into `WeakDual 𝕜 F` over `𝕜` (with `RCLike 𝕜`) is continuous if the real parts of all
-the evaluation maps `a ↦ g a y` are continuous for each `y : F`.
-@isnad1 id=continuo.1h4v.s8.9b074dcddde0 from=seed src=0 shape=9aab768d vocab=9a7e61f2
--/
-theorem continuous_of_continuous_eval_re {g : α → WeakDual 𝕜 F}
+the evaluation maps `a ↦ g a y` are continuous for each `y : F`. -/
+theorem continuous_of_continuous_eval_re {g : X → WeakDual 𝕜 F}
     (h : ∀ x, Continuous fun a ↦ re (g a x)) :
     Continuous g :=
   WeakBilin.continuous_of_continuous_eval_re _ h
@@ -465,52 +418,34 @@ the weak duals. -/
 noncomputable def extendRCLikeL : WeakDual ℝ F ≃L[ℝ] WeakDual 𝕜 F where
   toLinearEquiv := toStrongDual ≪≫ₗ extendRCLikeₗ ≪≫ₗ toWeakDual.restrictScalars ℝ
   continuous_toFun := continuous_of_continuous_eval_re fun x ↦ by
-    simpa [extendRCLikeₗ_apply] using eval_continuous x
-  continuous_invFun :=
-    continuous_of_continuous_eval fun x ↦ RCLike.continuous_re.comp (eval_continuous x)
+    simpa [extendRCLikeₗ_apply] using continuous_eval continuous_id x
+  continuous_invFun := continuous_of_continuous_eval fun x ↦
+    RCLike.continuous_re.comp (continuous_eval continuous_id x)
 
-/--
-@isnad1 id=eq.0h2v.s11.fa2704f656bc from=seed src=0 shape=03c4b656 vocab=3d7c252b
--/
 @[simp]
 lemma toLinearEquiv_extendRCLikeL :
     (extendRCLikeL (𝕜 := 𝕜) (F := F)).toLinearEquiv =
       toStrongDual ≪≫ₗ extendRCLikeₗ ≪≫ₗ toWeakDual.restrictScalars ℝ := by
   rfl
 
-/--
-@isnad1 id=eq.0h4v.s10.f9b5bbd10f39 from=seed src=0 shape=6f07c68e vocab=c96cb2dd
--/
 lemma extendRCLikeL_apply_apply (f : WeakDual ℝ F) (x : F) :
     extendRCLikeL (𝕜 := 𝕜) f x = f x - (I : 𝕜) • f ((I : 𝕜) • x) := by
   rfl
 
-/--
-@isnad1 id=eq.0h4v.s10.425fc5e096f5 from=seed src=0 shape=57a83234 vocab=739c5ade
--/
 lemma extendRCLikeL_symm_apply_apply (f : WeakDual 𝕜 F) (x : F) :
     extendRCLikeL.symm f x = re (f x) :=
   rfl
 
-/--
-@isnad1 id=eq.0h4v.s10.53a2f24a7c31 from=seed src=0 shape=7b0e97a7 vocab=02492a7f
--/
 @[simp]
 lemma re_extendRCLikeL_apply_apply (f : WeakDual ℝ F) (x : F) :
     re (extendRCLikeL (𝕜 := 𝕜) f x) = f x := by
   simp [extendRCLikeL_apply_apply]
 
-/--
-@isnad1 id=eq.0h4v.s10.e6b4dc443c08 from=seed src=0 shape=760d0008 vocab=6e988acd
--/
 @[simp]
 lemma im_extendRCLikeL_apply_apply (f : WeakDual ℝ F) (x : F) :
     im (extendRCLikeL (𝕜 := 𝕜) f x) = - f ((I : 𝕜) • x) := by
   simp [extendRCLikeL_apply, extendRCLikeₗ_apply]
 
-/--
-@isnad1 id=eq.0h3v.s12.d4a8bfb614b6 from=seed src=0 shape=4298ed39 vocab=ed38bbca
--/
 @[simp high]
 lemma toStrongDual_extendRCLikeL_apply (f : WeakDual ℝ F) :
     (extendRCLikeL (𝕜 := 𝕜) f).toStrongDual = extendRCLikeₗ f :=

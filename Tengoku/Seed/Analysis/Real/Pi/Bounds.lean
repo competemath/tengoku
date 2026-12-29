@@ -2,11 +2,13 @@
 Copyright (c) 2019 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.Bounds
+
+set_option doc.verso.module false
 
 /-!
 # Pi
@@ -32,7 +34,7 @@ theorem pi_gt_sqrtTwoAddSeries (n : ℕ) : 2 ^ (n + 1) * √(2 - sqrtTwoAddSerie
     focus
       apply sin_lt
       apply div_pos pi_pos
-    all_goals apply pow_pos; norm_num
+    all_goals apply pow_pos; simp
   refine lt_of_le_of_lt (le_of_eq ?_) this
   rw [pow_succ' _ (n + 1), ← mul_assoc, div_mul_cancel₀, mul_comm]; simp
 
@@ -53,7 +55,7 @@ theorem pi_lt_sqrtTwoAddSeries (n : ℕ) :
   all_goals norm_num
 
 /-- From an upper bound on `sqrtTwoAddSeries 0 n = 2 cos (π / 2 ^ (n+1))` of the form
-`sqrtTwoAddSeries 0 n ≤ 2 - (a / 2 ^ (n + 1)) ^ 2)`, one can deduce the lower bound `a < π`
+`sqrtTwoAddSeries 0 n ≤ 2 - (a / 2 ^ (n + 1)) ^ 2`, one can deduce the lower bound `a < π`
 thanks to basic trigonometric inequalities as expressed in `pi_gt_sqrtTwoAddSeries`. -/
 theorem pi_lower_bound_start (n : ℕ) {a}
     (h : sqrtTwoAddSeries ((0 : ℕ) / (1 : ℕ)) n ≤ (2 : ℝ) - (a / (2 : ℝ) ^ (n + 1)) ^ 2) :
@@ -221,10 +223,10 @@ theorem pi_lt_d20 : π < 3.14159265358979323847 := by
     2-7/837332582865198088180]
 
 theorem floor_pi_eq_three : ⌊π⌋ = 3 :=
-  Int.floor_eq_iff.mpr ⟨pi_gt_three.le, by exact_mod_cast pi_lt_four⟩
+  Int.floor_eq_iff.mpr ⟨pi_gt_three.le, mod_cast pi_lt_four⟩
 
 theorem ceil_pi_eq_four : ⌈π⌉ = 4 :=
-  Int.ceil_eq_iff.mpr ⟨by exact_mod_cast pi_gt_three, pi_lt_four.le⟩
+  Int.ceil_eq_iff.mpr ⟨mod_cast pi_gt_three, pi_lt_four.le⟩
 
 theorem round_pi_eq_three : round π = 3 := by
   refine round_eq _ |>.trans <| Int.floor_eq_iff.mpr ⟨by grind [pi_gt_three], ?_⟩

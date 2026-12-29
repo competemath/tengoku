@@ -2,22 +2,21 @@
 Copyright (c) 2026 Thomas Browning. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
-public import Tengoku.Seed.RingTheory.Finiteness.Ideal
 public import Tengoku.Seed.RingTheory.Ideal.MinimalPrime.Noetherian
-public import Tengoku.Seed.RingTheory.Noetherian.Basic
+
+import Tengoku.Seed.RingTheory.Finiteness.Ideal
+import Tengoku.Seed.RingTheory.Noetherian.Basic
 
 /-!
-
 # Minimal primes over a colon ideal
 
 We prove that a minimal prime over an ideal of the form `N.colon {x}` in a Noetherian ring is
 itself an ideal of the form `N.colon {x'}`.
-
 -/
 
 public section
@@ -65,10 +64,10 @@ theorem exists_eq_colon_of_mem_minimalPrimes [IsNoetherianRing R]
   -- so it suffices to find a single `y ∈ K` with `colon N {y • x} ≤ I`
   suffices step2 : ∃ y : K, colon N {y • x} ≤ I by
     obtain ⟨y, hyI⟩ := step2
-    exact ⟨y • x, le_antisymm (step1 y y.2) hyI⟩
+    exact ⟨y • x, le_antisymm (step1 y y.property) hyI⟩
   -- if not, then for every `y ∈ K`, there exists an `f y ∈ colon N {y • x}` with `f y ∉ I`
   by_contra! h'
-  simp only [SetLike.not_le_iff_exists] at h'
+  simp only [not_le_iff_exists_mem_notMem] at h'
   choose f g h using h'
   -- let `s` be a finite generating set for `K`
   obtain ⟨s, hs⟩ : (⊤ : Submodule R K).FG := Module.Finite.fg_top

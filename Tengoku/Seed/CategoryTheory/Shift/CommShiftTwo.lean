@@ -2,14 +2,15 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Center.NegOnePow
-public import Tengoku.Seed.CategoryTheory.Linear.LinearFunctor
-public import Tengoku.Seed.CategoryTheory.Shift.Twist
 public import Tengoku.Seed.CategoryTheory.Shift.Pullback
+public import Tengoku.Seed.CategoryTheory.Shift.Twist
+
+import Tengoku.Seed.CategoryTheory.Linear.LinearFunctor
 
 /-!
 # Commutation with shifts of functors in two variables
@@ -26,11 +27,11 @@ are used. These elements are part of a `CommShift₂Setup` structure which exten
 a `TwistShiftData` structure (see the file `Mathlib.CategoryTheory.Shift.Twist`).
 
 ## TODO (@joelriou)
+
 * Show that `G : C₁ ⥤ C₂ ⥤ D` satisfies `Functor.CommShift₂Int` iff the uncurried
   functor `C₁ × C₂ ⥤ D` commutes with the shift by `ℤ × ℤ`, where `C₁ × C₂` is
   equipped with the obvious product shift, and `D` is equipped with
   the twisted shift.
-
 -/
 
 @[expose] public section
@@ -58,7 +59,6 @@ structure CommShift₂Setup (M : Type*) [AddCommMonoid M] [HasShift D M] extends
   ε (m n : M) : (CatCenter D)ˣ
   hε (m n : M) : ε m n = (z (0, n) (m, 0))⁻¹ * z (m, 0) (0, n) := by aesop
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The standard setup for the commutation of bifunctors with shifts by `ℤ`. -/
 @[simps]
 noncomputable def CommShift₂Setup.int [Preadditive D] [HasShift D ℤ]
@@ -70,7 +70,7 @@ noncomputable def CommShift₂Setup.int [Preadditive D] [HasShift D ℤ]
     rw [← zpow_add, ← zpow_add]
     #adaptation_note /-- After https://github.com/leanprover/lean4/pull/13593
     we need to re-enable model-based theory combination in `lia` for this to go through. -/
-    lia +mbtc
+    lia +mbtc -filterFacts
   commShift _ _ := ⟨by cat_disch⟩
   ε p q := (-1) ^ (p * q)
 
@@ -115,7 +115,6 @@ namespace CommShift₂
 attribute [instance_reducible] commShiftObj commShiftFlipObj
 attribute [instance] commShiftObj commShiftFlipObj commShift_map commShift_flip_map
 
-set_option backward.defeqAttrib.useBackward true in
 instance precomp₁ {M : Type*} [AddCommMonoid M] [HasShift C₁ M] [HasShift C₁' M]
     [HasShift C₂ M] [HasShift D M] (F : C₁' ⥤ C₁) [F.CommShift M]
     (G : C₁ ⥤ C₂ ⥤ D) (h : CommShift₂Setup D M) [G.CommShift₂ h] :
@@ -132,7 +131,6 @@ instance precomp₁ {M : Type*} [AddCommMonoid M] [HasShift C₁ M] [HasShift C�
     rw [NatTrans.shift_app (G.map ((F.commShiftIso m).hom.app X₁')) n X₂]
     simp [this]
 
-set_option backward.defeqAttrib.useBackward true in
 instance precomp₂ {M : Type*} [AddCommMonoid M] [HasShift C₁ M] [HasShift C₂' M]
     [HasShift C₂ M] [HasShift D M] (F : C₂' ⥤ C₂) [F.CommShift M]
     (G : C₁ ⥤ C₂ ⥤ D) (h : CommShift₂Setup D M) [G.CommShift₂ h] :
@@ -177,14 +175,12 @@ namespace CommShift₂
 
 attribute [instance] commShift_app commShift_flipApp
 
-set_option backward.defeqAttrib.useBackward true in
 instance : CommShift₂ (𝟙 G₁) h where
   commShift_app _ := by dsimp; infer_instance
   commShift_flipApp _ := by
     simp only [flipApp, flipFunctor_obj, Functor.map_id, id_app]
     infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 instance [CommShift₂ τ h] [CommShift₂ τ' h] : CommShift₂ (τ ≫ τ') h where
   commShift_app _ := by dsimp; infer_instance
   commShift_flipApp _ := by

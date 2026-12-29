@@ -2,12 +2,13 @@
 Copyright (c) 2026 Huanyu Zheng. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Huanyu Zheng
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.NumberTheory.LSeries.Nonvanishing
-public import Tengoku.Seed.Analysis.Analytic.Order
+
+import Tengoku.Seed.Analysis.Analytic.Order
 
 /-!
 # Discreteness of the zeros of the Riemann zeta function
@@ -22,9 +23,7 @@ so that in particular any compact subset of `ℂ` contains only finitely many ze
 ## Main results
 
 * `isClosed_riemannZetaZeros`: `riemannZetaZeros` is closed.
-
 * `isDiscrete_riemannZetaZeros`: `riemannZetaZeros` is discrete.
-
 * `IsCompact.inter_riemannZetaZeros_finite`: for any compact set `S : Set ℂ`, the intersection
   `S ∩ riemannZetaZeros` is finite.
 -/
@@ -51,7 +50,7 @@ private lemma compl_riemannZetaZeros_mem_codiscrete :
     riemannZetaZerosᶜ ∈ Filter.codiscrete ℂ := by
   have := riemannZetaZeros_codiscreteWithin_compl_one
   simp only [mem_codiscreteWithin, Set.mem_compl_iff, Set.mem_singleton_iff, sdiff_compl,
-    Set.inf_eq_inter, Filter.disjoint_principal_right, mem_codiscrete, compl_compl] at this ⊢
+    Filter.disjoint_principal_right, mem_codiscrete, compl_compl] at this ⊢
   intro x
   rcases eq_or_ne x 1 with rfl | hx
   · exact riemannZeta_eventually_ne_zero_nhds_one.filter_mono nhdsWithin_le_nhds

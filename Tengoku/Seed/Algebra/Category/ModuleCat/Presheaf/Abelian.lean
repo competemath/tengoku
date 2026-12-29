@@ -2,18 +2,18 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf.Colimits
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf.Limits
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Abelian
 public import Tengoku.Seed.CategoryTheory.Abelian.Basic
+
+import Tengoku.Seed.Algebra.Category.ModuleCat.Abelian
 
 /-!
 # The category of presheaves of modules is abelian
-
 -/
 
 public section

@@ -2,16 +2,16 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Judith Ludwig, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.AdicCompletion.AsTensorProduct
-public import Tengoku.Seed.RingTheory.Flat.Stability
-public import Tengoku.Seed.RingTheory.Smooth.AdicCompletion
-public import Tengoku.Seed.RingTheory.Smooth.NoetherianDescent
 public import Tengoku.Seed.RingTheory.RingHom.Flat
 public import Tengoku.Seed.RingTheory.RingHom.Smooth
+public import Tengoku.Seed.RingTheory.Smooth.NoetherianDescent
+
+import Tengoku.Seed.RingTheory.AdicCompletion.AsTensorProduct
+import Tengoku.Seed.RingTheory.Smooth.AdicCompletion
 
 /-!
 # Smooth algebras are flat
@@ -27,10 +27,9 @@ The proof proceeds in two steps:
 2. In the general case, we choose a model of `A` over a finitely generated
   `ℤ`-subalgebra of `R` and apply 1.
 
-
 ## References
 
-- [Conde-Lago, A short proof of smooth implies flat][condelago2016shortproofsmoothimplies]
+- {cite "condelago2016shortproofsmoothimplies"}[Conde-Lago, A short proof of smooth implies flat]
 -/
 
 public section
@@ -42,7 +41,7 @@ variable {R A S : Type*} [CommRing R] [CommRing A] [Algebra R A] [CommRing S] [A
 lemma FormallySmooth.flat_of_algHom_of_isNoetherianRing (f : S →ₐ[R] A) (hf : Function.Surjective f)
     [Module.Flat R S] [IsNoetherianRing S] [FormallySmooth R A] :
     Module.Flat R A := by
-  have : Module.Flat R (AdicCompletion (RingHom.ker f) S) := .trans _ S _
+  have : Module.Flat R (AdicCompletion (RingHom.ker (f : S →+* A)) S) := .trans _ S _
   obtain ⟨g, hg⟩ := exists_kerProj_comp_eq_id f hf
   exact .of_retract g.toLinearMap
     (AdicCompletion.kerProj hf).toLinearMap (LinearMap.ext fun x ↦ congr($hg x))

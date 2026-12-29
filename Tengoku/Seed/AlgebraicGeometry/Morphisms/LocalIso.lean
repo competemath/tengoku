@@ -2,7 +2,7 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -51,9 +51,7 @@ instance : IsStableUnderBaseChange @IsLocalIso := by
   rw [eq_sourceLocalClosure_isOpenImmersion]
   infer_instance
 
-/-- `IsLocalIso` is weaker than every source-Zariski-local property containing identities.
-@isnad1 id=le.0h1v.s6.afeab63b3c08 from=seed src=0 shape=ca257dfa vocab=fb0ea679
--/
+/-- `IsLocalIso` is weaker than every source-Zariski-local property containing identities. -/
 lemma le_of_isZariskiLocalAtSource (P : MorphismProperty Scheme.{u}) [P.ContainsIdentities]
     [IsZariskiLocalAtSource P] : @IsLocalIso ≤ P := by
   intro X Y f hf

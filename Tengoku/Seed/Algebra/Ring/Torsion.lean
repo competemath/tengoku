@@ -2,14 +2,14 @@
 Copyright (c) 2025 Lean FRO, LLC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.CharZero.Defs
-public import Tengoku.Seed.Algebra.Group.Torsion
-public import Tengoku.Seed.Algebra.GroupWithZero.Basic
 public import Tengoku.Seed.Algebra.Ring.Commute
+
+import Tengoku.Seed.Algebra.Group.Torsion
 
 /-!
 # Torsion-free rings
@@ -24,7 +24,7 @@ namespace IsDomain
 -- This instance is potentially expensive, and is known to slow down grind.
 -- Please keep it as a scoped instance.
 scoped instance (R : Type*) [Semiring R] [IsDomain R] [CharZero R] :
-    IsAddTorsionFree R where
+    HasUniqueDiv R where
   nsmul_right_injective n h a b w := by
     simp only [nsmul_eq_mul, mul_eq_mul_left_iff, Nat.cast_eq_zero] at w
     grind

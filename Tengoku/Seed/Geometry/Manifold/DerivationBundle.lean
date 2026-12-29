@@ -2,7 +2,7 @@
 Copyright (c) 2020 Nicolò Cavalleri. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nicolò Cavalleri
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.Geometry.Manifold.Algebra.SmoothFunctions
 public import Tengoku.Seed.RingTheory.Derivation.Basic
 
 /-!
-
 # Derivation bundle
 
 In this file we define the derivations at a point of a manifold on the algebra of smooth functions.
@@ -23,7 +22,6 @@ case of finite-dimensional `C^∞` real manifolds, but not in the general case.
 -/
 
 @[expose] public section
-
 
 variable (𝕜 : Type*) [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
   [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] (I : ModelWithCorners 𝕜 E H) (M : Type*)

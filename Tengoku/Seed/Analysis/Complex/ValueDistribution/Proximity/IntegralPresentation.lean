@@ -2,13 +2,14 @@
 Copyright (c) 2026 Stefan Kebekus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Matteo Cipollina, Stefan Kebekus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
 public import Tengoku.Seed.Analysis.Complex.ValueDistribution.Proximity.Basic
-public import Tengoku.Seed.Analysis.SpecialFunctions.Integrals.PosLogEqCircleAverage
+
+import Tengoku.Seed.Analysis.SpecialFunctions.Integrals.PosLog
 
 /-!
 # Integral Presentation of the Proximity Function
@@ -18,8 +19,11 @@ If `f : ℂ → ℂ` is meromorphic, this file establishes a presentation of the
 and logarithmic counting functions, and is one of the key ingredients in the proof of Cartan's
 classic formula for the characteristic function.
 
-See Section VI.2 of [Lang, *Introduction to Complex Hyperbolic Spaces*][MR886677] for a detailed
-discussion.
+See Section VI.2 of {cite "lang1987"}[Lang 1987] for a detailed discussion.
+
+## References
+
+* {cite "lang1987"}[S. Lang, _Introduction to Complex Hyperbolic Spaces_]
 -/
 
 public section
@@ -33,7 +37,7 @@ variable {f : ℂ → ℂ} {R : ℝ}
 namespace Cartan
 
 /-!
-### Integrability of the Cartan Kernel
+## Integrability of the Cartan Kernel
 
 The proof of the integral presentation of the proximity function relies on an extended computation,
 applying Fubini's theorem to the Cartan kernel of integration. This section defines the kernel and
@@ -50,17 +54,16 @@ noncomputable def cartanKernel (f : ℂ → ℂ) (R : ℝ) (α β : ℝ) : ℝ :
 /--
 For every function `f : ℂ → ℂ`, the Cartan kernel of integration `cartanKernel f R α β` is
 integrable as a function in `α`.
-@isnad1 id=integrab.0h3v.s6.4fe9522293a2 from=seed src=0 shape=c3421516 vocab=23a9afa4
 -/
 lemma integrableOn_cartanKernel_left (f : ℂ → ℂ) (R : ℝ) (β : ℝ) :
     IntegrableOn (cartanKernel f R · β) (Ioc 0 (2 * π)) := by
   apply (intervalIntegrable_iff_integrableOn_Ioc_of_le two_pi_pos.le).1
-  simpa [cartanKernel, norm_sub_rev, CircleIntegrable] using circleIntegrable_log_norm_sub_const 1
+  have : CircleIntegrable (log ‖f (circleMap 0 R β) - ·‖) 0 1 := by fun_prop
+  simpa [cartanKernel, CircleIntegrable] using this
 
 /--
 If `f : ℂ → ℂ` is measurable, then the Cartan kernel of integration is measurable as a function in
 the two variables `α` and `β`.
-@isnad1 id=measurab.1h2v.s5.f048c56262a5 from=seed src=0 shape=e8683677 vocab=6378ec6f
 -/
 @[fun_prop]
 theorem measurable_cartanKernel (hf : Measurable f) :
@@ -87,9 +90,6 @@ private lemma integral_norm_cartanKernel_eq (f : ℂ → ℂ) (R β : ℝ) :
 /-
 If `f : ℂ → ℂ` is meromorphic,, then the `L¹` norms of the angular slices of the Cartan kernel form
 an integrable family.
--/
-/--
-@isnad1 id=integrab.1h2v.s7.281a07a8fcfd from=seed src=0 shape=6c7e8aa2 vocab=24455b65
 -/
 lemma integrable_integral_norm_cartanKernel (h : Meromorphic f) :
     Integrable (∫ α, ‖cartanKernel f R α ·‖ ∂(volume.restrict (Ioc 0 (2 * π))))
@@ -129,7 +129,6 @@ lemma integrable_integral_norm_cartanKernel (h : Meromorphic f) :
 /--
 If `f : ℂ → ℂ` is meromorphic, then the Cartan kernel of integration is integrable as a function in
 the two variables `α` and `β`.
-@isnad1 id=integrab.1h2v.s7.3e66aa118bde from=seed src=0 shape=8f252452 vocab=8bb7c0a6
 -/
 theorem integrableOn_cartanKernel (h : Meromorphic f) :
     IntegrableOn (fun p ↦ cartanKernel f R p.1 p.2) (uIoc 0 (2 * π) ×ˢ uIoc 0 (2 * π)) := by
@@ -142,7 +141,6 @@ theorem integrableOn_cartanKernel (h : Meromorphic f) :
 /--
 Corollary of `integrableOn_cartanKernel`: If `f : ℂ → ℂ` is meromorphic, then the function
 `β ↦ ∫ α in 0..2 * π, Cartan.cartanKernel f R α β` is integrable.
-@isnad1 id=integrab.1h2v.s6.e8bd2cda8256 from=seed src=0 shape=63cd5b45 vocab=24af1294
 -/
 lemma integrableOn_intervalIntegral_cartanKernel_left (h : Meromorphic f) :
     IntegrableOn (∫ α in 0..2 * π, Cartan.cartanKernel f R α ·) (Ioc 0 (2 * π)) := by
@@ -155,7 +153,6 @@ lemma integrableOn_intervalIntegral_cartanKernel_left (h : Meromorphic f) :
 /--
 Corollary of `integrableOn_cartanKernel`: If `f : ℂ → ℂ` is meromorphic, then the function
 `α ↦ ∫ β in 0..2 * π, Cartan.cartanKernel f R α β` is integrable.
-@isnad1 id=integrab.1h2v.s6.2034fad8ba49 from=seed src=0 shape=863dec45 vocab=24af1294
 -/
 lemma integrableOn_intervalIntegral_cartanKernel_right (h : Meromorphic f) :
     IntegrableOn (∫ β in 0..2 * π, Cartan.cartanKernel f R · β) (Ioc 0 (2 * π)) := by
@@ -169,7 +166,6 @@ end Cartan
 
 /--
 Presentation of the proximity function as iterated circle averages.
-@isnad1 id=eq.1h1v.s6.ea2003b29d49 from=seed src=0 shape=d6d301fd vocab=6ab40956
 -/
 theorem circleAverage_circleAverage_eq_proximity_top (h : Meromorphic f) :
     (fun R ↦ circleAverage (fun a ↦ circleAverage (log ‖f · - a‖) 0 R) 0 1) = proximity f ⊤ := by
@@ -198,12 +194,12 @@ theorem circleAverage_circleAverage_eq_proximity_top (h : Meromorphic f) :
 /--
 Complementary statement to `proximity_top_eq_circleAverage_circleAverage`, providing circle
 integrability of the integrand.
-@isnad1 id=circlein.1h2v.s6.0da165efe807 from=seed src=0 shape=08de9969 vocab=5bd076e4
 -/
 theorem circleIntegrable_circleAverage_log_norm_sub (h : Meromorphic f) :
     CircleIntegrable (fun a ↦ circleAverage (log ‖f · - a‖) 0 R) 0 1 := by
   by_cases hR : R = 0
-  · simp [hR, circleAverage_zero, norm_sub_rev, circleIntegrable_log_norm_sub_const]
+  · simp only [hR, circleAverage_zero]
+    fun_prop
   rw [CircleIntegrable, intervalIntegrable_iff_integrableOn_Ioc_of_le two_pi_pos.le]
   apply IntegrableOn.congr_fun
     ((Cartan.integrableOn_intervalIntegral_cartanKernel_right (R := R) h).const_mul (2 * π)⁻¹)

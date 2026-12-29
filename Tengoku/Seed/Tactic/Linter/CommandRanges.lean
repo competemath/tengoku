@@ -2,7 +2,7 @@
 Copyright (c) 2025 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -30,6 +30,7 @@ namespace Mathlib.Linter
 /--
 The "commandRanges" linter logs the `getRange?` and the `getRangeWithTrailing?` for each command.
 The format is `[start, end, trailing]`, where
+
 * `start` is the start of the command,
 * `end` is the end of the command, not including trailing whitespace and comments,
 * `trailing` is the "syntactic end" of the command, so it contains all trailing whitespace and

@@ -2,13 +2,13 @@
 Copyright (c) 2021 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Arthur Paulino, Floris van Doorn, Jannis Limperg
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
-import Tengoku.Seed.Std.Tactic.Alias
+meta import Tengoku.Seed.Std.Tactic.Alias
 import Tengoku.Seed.Std.Data.UInt
 
-@[expose] public section
+public section
 
 /-!
 ## Definitions on Arrays
@@ -25,7 +25,7 @@ elements when disregarding order and duplicates. `O(n*m)`! If your element type
 has an `Ord` instance, it is asymptotically more efficient to sort the two
 arrays, remove duplicates and then compare them elementwise.
 -/
-def equalSet [BEq α] (xs ys : Array α) : Bool :=
+@[expose] def equalSet [BEq α] (xs ys : Array α) : Bool :=
   xs.all (ys.contains ·) && ys.all (xs.contains ·)
 
 /--
@@ -202,7 +202,7 @@ example [Monad m] (f : α → β → m α) :
     := by simp [scanlM, scanlM.loop]
 ```
 -/
-@[implemented_by scanlMFast]
+@[expose, implemented_by scanlMFast]
 def scanlM [Monad m] (f : β → α → m β) (init : β) (as : Array α) (start := 0)
     (stop := as.size) : m (Array β) :=
   loop f init as (min start as.size) (min stop as.size) (Nat.min_le_right _ _) #[]
@@ -328,7 +328,7 @@ example [Monad m] (f : α → β → m β) :
     := by simp [scanrM, scanrM.loop]
 ```
 -/
-@[implemented_by scanrMUnsafe]
+@[expose, implemented_by scanrMUnsafe]
 def scanrM [Monad m]
     (f : α → β → m β) (init : β) (as : Array α) (start := as.size) (stop := 0) : m (Array β) :=
   let start := min start as.size
@@ -353,7 +353,7 @@ Fold a function `f` over the array from the left, returning the array of partial
 scanl (· + ·) 0 #[1, 2, 3] = #[0, 1, 3, 6]
 ```
 -/
-@[inline]
+@[expose, inline]
 def scanl (f : β → α → β) (init : β) (as : Array α) (start := 0) (stop := as.size) : Array β :=
   Id.run <| as.scanlM (pure <| f · ·) init start stop
 
@@ -363,7 +363,7 @@ Fold a function `f` over the array from the right, returning the array of partia
 scanr (· + ·) 0 #[1, 2, 3] = #[6, 5, 3, 0]
 ```
 -/
-@[inline]
+@[expose, inline]
 def scanr (f : α → β → β) (init : β) (as : Array α) (start := as.size) (stop := 0) : Array β :=
   Id.run <| as.scanrM (pure <| f · ·) init start stop
 
@@ -374,30 +374,30 @@ namespace Subarray
 /--
 Fold a monadic function `f` over the subarray from the left, returning the list of partial results.
 -/
-@[inline]
+@[expose, inline]
 def scanlM [Monad m] (f : β → α → m β) (init : β) (as : Subarray α) : m (Array β) :=
   as.array.scanlM f init (start := as.start) (stop := as.stop)
 
 /--
 Fold a monadic function `f` over the subarray from the right, returning the list of partial results.
 -/
-@[inline]
+@[expose, inline]
 def scanrM [Monad m] (f : α → β → m β) (init : β) (as : Subarray α) : m (Array β) :=
-  as.array.scanrM f init (start := as.start) (stop := as.stop)
+  as.array.scanrM f init (start := as.stop) (stop := as.start)
 
 /--
 Fold a function `f` over the subarray from the left, returning the list of partial results.
 -/
-@[inline]
+@[expose, inline]
 def scanl (f : β → α → β) (init : β) (as : Subarray α) : Array β :=
   as.array.scanl f init (start := as.start) (stop := as.stop)
 
 /--
 Fold a function `f` over the subarray from the right, returning the list of partial results.
 -/
-@[inline]
+@[expose, inline]
 def scanr (f : α → β → β) (init : β) (as : Subarray α) : Array β :=
-  as.array.scanr f init (start := as.start) (stop := as.stop)
+  as.array.scanr f init (start := as.stop) (stop := as.start)
 
 /--
 Check whether a subarray is empty.

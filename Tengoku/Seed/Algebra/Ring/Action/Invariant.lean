@@ -2,19 +2,18 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.GroupTheory.GroupAction.Hom
 public import Tengoku.Seed.Algebra.Ring.Subring.Defs
+public import Tengoku.Seed.GroupTheory.GroupAction.Hom
 
 /-! # Subrings invariant under an action
 
 If a monoid acts on a ring via a `MulSemiringAction`, then `IsInvariantSubring` is
 a predicate on subrings asserting that the subring is fixed elementwise by the
 action.
-
 -/
 
 @[expose] public section
@@ -36,7 +35,7 @@ class IsInvariantSubring : Prop where
 
 instance IsInvariantSubring.toMulSemiringAction [IsInvariantSubring M S] :
     MulSemiringAction M S where
-  smul m x := ⟨m • ↑x, IsInvariantSubring.smul_mem m x.2⟩
+  smul m x := ⟨m • ↑x, IsInvariantSubring.smul_mem m x.property⟩
   one_smul s := Subtype.ext <| one_smul M (s : R)
   mul_smul m₁ m₂ s := Subtype.ext <| mul_smul m₁ m₂ (s : R)
   smul_add m s₁ s₂ := Subtype.ext <| smul_add m (s₁ : R) (s₂ : R)

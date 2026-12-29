@@ -2,16 +2,14 @@
 Copyright (c) 2020 Fox Thomson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Fox Thomson, Martin Dvorak, Rudy Peterson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Kleene
-public import Tengoku.Seed.Algebra.Ring.Hom.Defs
-public import Tengoku.Seed.Data.Set.Lattice
-public import Tengoku.Seed.Tactic.DeriveFintype
 public import Tengoku.Seed.Data.Fintype.Sum
 public import Tengoku.Seed.Data.Set.Lattice.Image
+public import Tengoku.Seed.Tactic.DeriveFintype
 
 /-!
 # Languages
@@ -50,13 +48,13 @@ with respect to other language operations.
 * `Language.self_eq_mul_add_iff`: Arden's lemma – if a language `l` satisfies the equation
   `l = m * l + n`, and `m` doesn't contain the empty string,
   then `l` is the language `m∗ * n`
-
 -/
 
 @[expose] public section
 
+open List Set
 
-open List Set Computability
+open scoped Computability
 
 universe v
 
@@ -307,7 +305,7 @@ theorem self_eq_mul_add_iff {l m n : Language α} (hm : [] ∉ m) : l = m * l + 
   mp h := by
     apply le_antisymm
     · intro x hx
-      induction hlen : x.length using Nat.strong_induction_on generalizing x with | _ _ ih
+      induction hlen : x.length using Nat.strong_induction_on generalizing x with | ind _ ih
       subst hlen
       rw [h] at hx
       obtain hx | hx := hx
@@ -409,14 +407,3 @@ lemma compl_compl (l : Language α) : lᶜᶜ = l :=
   _root_.compl_compl l
 
 end Language
-
-/-- Symbols for use by all kinds of grammars. -/
-inductive Symbol (T N : Type*)
-  /-- Terminal symbols (of the same type as the language) -/
-  | terminal (t : T) : Symbol T N
-  /-- Nonterminal symbols (must not be present when the word being generated is finalized) -/
-  | nonterminal (n : N) : Symbol T N
-deriving
-  DecidableEq, Repr, Fintype
-
-attribute [nolint docBlame] Symbol.proxyType Symbol.proxyTypeEquiv

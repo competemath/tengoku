@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,7 +20,6 @@ In the lemma `HomotopyCategory.quasiIso_eq_subcategoryAcyclic_W` we obtain
 that the class of quasiisomorphisms `HomotopyCategory.quasiIso C (ComplexShape.up ℤ)`
 consists of morphisms whose cone belongs to the triangulated subcategory
 `HomotopyCategory.subcategoryAcyclic C` of acyclic complexes.
-
 -/
 
 @[expose] public section
@@ -69,9 +68,6 @@ lemma quasiIso_eq_trW_subcategoryAcyclic :
     quasiIso C (ComplexShape.up ℤ) = (subcategoryAcyclic C).trW := by
   ext K L f
   exact ((homologyFunctor C (ComplexShape.up ℤ) 0).mem_homologicalKernel_trW_iff f).symm
-
-@[deprecated (since := "2026-05-06")] alias quasiIso_eq_subcategoryAcyclic_W :=
-  quasiIso_eq_trW_subcategoryAcyclic
 
 instance : (quasiIso C (ComplexShape.up ℤ)).IsCompatibleWithShift ℤ := by
   rw [quasiIso_eq_trW_subcategoryAcyclic]

@@ -2,17 +2,18 @@
 Copyright (c) 2019 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Nat.Choose.Basic
-public import Tengoku.Seed.Data.List.Perm.Basic
-public import Tengoku.Seed.Data.List.Lex
-public import Tengoku.Seed.Data.List.Induction
 public import Tengoku.Seed.Data.List.Nodup
-public import Tengoku.Seed.Data.Prod.Basic
-public import Tengoku.Seed.Tactic.Finiteness.Attr
+public import Tengoku.Seed.Data.Nat.Choose.Basic
+
+import Tengoku.Seed.Data.List.Induction
+import Tengoku.Seed.Data.List.Lex
+import Tengoku.Seed.Data.List.Perm.Basic
+import Tengoku.Seed.Data.Prod.Basic
+import Tengoku.Seed.Tactic.Finiteness.Attr
 
 /-! # sublists
 
@@ -31,7 +32,7 @@ open Nat
 
 namespace List
 
-/-! ### sublists -/
+/-! ## sublists -/
 
 @[simp]
 theorem sublists'_nil : sublists' (@nil α) = [[]] :=
@@ -58,7 +59,7 @@ theorem sublists'_eq_sublists'Aux (l : List α) :
     sublists' l = l.foldr (fun a r => sublists'Aux a r r) [[]] := by
   simp only [sublists', sublists'Aux_eq_array_foldl]
   rw [← List.foldr_hom Array.toList]
-  · intros; congr
+  intros; congr
 
 theorem sublists'Aux_eq_map (a : α) (r₁ : List (List α)) : ∀ (r₂ : List (List α)),
     sublists'Aux a r₁ r₂ = r₂ ++ map (cons a) r₁ :=
@@ -179,7 +180,7 @@ theorem map_pure_sublist_sublists (l : List α) : map pure l <+ sublists l := by
               singleton_sublist.2 <| mem_map.2 ⟨[], mem_sublists.2 (nil_sublist _), by rfl⟩).trans
           ((append_sublist_append_right _).2 ih)
 
-/-! ### sublistsLen -/
+/-! ## sublistsLen -/
 
 /-- Auxiliary function to construct the list of all sublists of a given length. Given an
 integer `n`, a list `l`, a function `f` and an auxiliary list `L`, it returns the list made of
@@ -265,7 +266,7 @@ theorem length_of_sublistsLen :
     rw [sublistsLen_succ_cons, mem_append, mem_map] at h
     rcases h with (h | ⟨l', h, rfl⟩)
     · exact length_of_sublistsLen h
-    · exact congr_arg (· + 1) (length_of_sublistsLen h)
+    · congrm $(length_of_sublistsLen h) + 1
 
 theorem mem_sublistsLen_self {l l' : List α} (h : l' <+ l) :
     l' ∈ sublistsLen (length l') l := by

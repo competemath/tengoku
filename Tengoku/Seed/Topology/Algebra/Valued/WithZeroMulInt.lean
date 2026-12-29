@@ -2,12 +2,13 @@
 Copyright (c) 2025 Salvatore Mercuri. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Salvatore Mercuri
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.GroupTheory.ArchimedeanDensely
 public import Tengoku.Seed.Topology.Algebra.Valued.ValuationTopology
+
+import Tengoku.Seed.GroupTheory.ArchimedeanDensely
 
 /-!
 # Topological results for integer-valued rings
@@ -34,12 +35,12 @@ lemma tendsto_zero_pow_of_v_lt_one [MulArchimedean Γ₀] [Valued R Γ₀] {x : 
   intro y
   let v : Valuation R Γ₀ := Valued.v
   obtain ⟨n, hn⟩ := exists_pow_lt₀ hx
-    (Units.map (MonoidWithZeroHom.ValueGroup₀.embedding (f := (.ofClass v))) y)
+    (Units.map (MonoidWithZeroHom.ValueGroup₀.embedding (f := (v : R →*₀ Γ₀))) y)
   refine ⟨n, fun m hm ↦ ?_⟩
   rw [← map_pow, Valuation.restrict_lt_iff_lt_embedding]
   refine hn.trans_le' ?_
   rw [map_pow]
-  exact pow_le_pow_right_of_le_one' hx.le hm
+  exact pow_le_pow_right_of_le_one hx.le hm
 
 /-- In a `ℤᵐ⁰`-valued ring, powers of `x` tend to zero if `v x ≤ exp (-1)`. -/
 lemma tendsto_zero_pow_of_le_exp_neg_one [Valued R ℤᵐ⁰] {x : R} (hx : v x ≤ exp (-1)) :

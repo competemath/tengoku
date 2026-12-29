@@ -2,15 +2,11 @@
 Copyright (c) 2025 Beibei Xiong. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Beibei Xiong, Yu Shao, Weijie Jiang, Zhengfeng Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Ring.Finset
-public import Tengoku.Seed.Data.Nat.Factorial.Basic
-public import Tengoku.Seed.Data.Nat.Choose.Basic
-public import Tengoku.Seed.Tactic.NormNum.Inv
-public import Tengoku.Seed.Tactic.NormNum.Pow
 
 /-!
 # Stirling Numbers
@@ -43,7 +39,7 @@ The Stirling numbers of the second kind, represent the number of ways to partiti
 
 ## References
 
-* [Knuth, *The Art of Computer Programming*, Volume 1, §1.2.6][knuth1997]
+* {cite "knuth1997"}[Knuth, _The Art of Computer Programming_, Volume 1, §1.2.6]
 -/
 
 @[expose] public section
@@ -56,6 +52,7 @@ namespace Nat
 `Nat.stirlingFirst n k` is the (unsigned) Stirling number of the first kind,
 counting the number of permutations of `n` elements with exactly `k` disjoint cycles.
 -/
+@[oeis A132393]
 def stirlingFirst : ℕ → ℕ → ℕ
   | 0, 0 => 1
   | 0, _ + 1 => 0
@@ -114,11 +111,11 @@ theorem stirlingFirst_one_right (n : ℕ) : stirlingFirst (n + 1) 1 = n.factoria
     rw [stirlingFirst_succ_succ, zero_add, hn, stirlingFirst_succ_zero]
     simp [Nat.factorial_succ]
 
-
 /--
 `Nat.stirlingSecond n k` is the Stirling number of the second kind,
 counting the number of ways to partition a set of `n` elements into `k` nonempty subsets.
 -/
+@[oeis A048993]
 def stirlingSecond : ℕ → ℕ → ℕ
   | 0, 0 => 1
   | 0, _ + 1 => 0

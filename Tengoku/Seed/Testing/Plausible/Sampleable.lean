@@ -2,20 +2,23 @@
 Copyright (c) 2022 Henrik Böving. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Henrik Böving, Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Int.Order.Basic
 public meta import Tengoku.Seed.Data.List.Monad
 public meta import Tengoku.Seed.Data.PNat.Defs
-public import Tengoku.Seed.Testing.Random.Sampleable
-public import Tengoku.Seed.Testing.Random.Arbitrary
-public import Tengoku.Seed.Testing.Random.Gen
-public import Tengoku.Seed.Testing.Random.Random
 public meta import Tengoku.Seed.Testing.Random.Sampleable
+public import Tengoku.Seed.Data.Int.Order.Basic
+public import Tengoku.Seed.Testing.Random.Sampleable
+
+import Tengoku.Seed.Testing.Random.Arbitrary
+import Tengoku.Seed.Testing.Random.Gen
+import Tengoku.Seed.Testing.Random.Random
 
 /-!
+# `Plausible`: `Shrinkable` and `SampleableExt` instances
+
 This module contains `Plausible.Shrinkable` and `Plausible.SampleableExt` instances for mathlib
 types.
 -/
@@ -49,7 +52,6 @@ meta instance Rat.Arbitrary : Arbitrary Rat where
     return Rat.divInt d n
 
 meta instance Rat.sampleableExt : SampleableExt Rat := by infer_instance
-
 
 meta instance PNat.Arbitrary : Arbitrary PNat where
   arbitrary := do

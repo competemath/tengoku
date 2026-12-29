@@ -2,11 +2,10 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.TransferInstance
 public import Tengoku.Seed.CategoryTheory.Localization.CalculusOfFractions.Fractions
 public import Tengoku.Seed.CategoryTheory.Localization.HasLocalization
 public import Tengoku.Seed.CategoryTheory.Preadditive.AdditiveFunctor
@@ -31,7 +30,6 @@ Preadditive category instances are defined on the categories `W.Localization`
 (It would be easy to deduce from the results in this file that if `W` has a right calculus
 of fractions, then the localized category can also be equipped with
 a preadditive structure, but only one of these two constructions can be made an instance!)
-
 -/
 
 @[expose] public section

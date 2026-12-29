@@ -2,13 +2,12 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Algebra.Module.Equiv
+public import Tengoku.Seed.Topology.Algebra.Module.Equiv.Basic
 public import Tengoku.Seed.Topology.Instances.Rat
-public import Tengoku.Seed.Algebra.Module.Rat
 
 /-!
 # Continuous additive maps are `ℝ`-linear
@@ -19,7 +18,6 @@ over `ℝ` is `ℝ`-linear
 
 @[expose] public section
 
-
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [ContinuousSMul ℝ E]
   {F : Type*} [AddCommGroup F] [Module ℝ F] [TopologicalSpace F] [ContinuousSMul ℝ F] [T2Space F]
 
@@ -27,7 +25,7 @@ variable {E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E] [Conti
 theorem map_real_smul {G} [FunLike G E F] [AddMonoidHomClass G E F] (f : G) (hf : Continuous f)
     (c : ℝ) (x : E) :
     f (c • x) = c • f x :=
-  suffices (fun c : ℝ => f (c • x)) = fun c : ℝ => c • f x from congr_fun this c
+  suffices (fun c : ℝ => f (c • x)) = fun c : ℝ => c • f x from congr($this c)
   Rat.isDenseEmbedding_coe_real.dense.equalizer (by fun_prop)
     (continuous_id.smul continuous_const) (funext fun r => map_ratCast_smul f ℝ ℝ r x)
 
@@ -46,7 +44,6 @@ theorem coe_toRealLinearMap (f : E →+ F) (hf : Continuous f) : ⇑(f.toRealLin
 
 end AddMonoidHom
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Reinterpret a continuous additive equivalence between two real vector spaces
 as a continuous real-linear map. -/
 def AddEquiv.toRealLinearEquiv (e : E ≃+ F) (h₁ : Continuous e) (h₂ : Continuous e.symm) :

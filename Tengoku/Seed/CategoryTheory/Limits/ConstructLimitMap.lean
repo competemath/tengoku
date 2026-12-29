@@ -2,12 +2,14 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Comma.Final
 public import Tengoku.Seed.CategoryTheory.Presentable.Basic
+
+import Tengoku.Seed.CategoryTheory.Comma.Final
+import Tengoku.Seed.CategoryTheory.Limits.ConeCategory
 
 /-!
 # Morphisms between (co)filtered (co)limits
@@ -39,7 +41,6 @@ private abbrev left (c : Cone D) : I ⥤ Under c.pt :=
 private abbrev right (c' : Cone D') (f : c.pt ⟶ c'.pt) : I' ⥤ Under c.pt :=
   (c'.toStructuredArrow ⋙ StructuredArrow.toUnder c'.pt D') ⋙ Under.map f
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The tautological natural transformation on the comma category of `f`-compatible squares,
 inducing `f` on limits (see `ConstructLimitMap.eq_isLimitMap`). -/
 @[simps]
@@ -51,7 +52,6 @@ variable [IsCofiltered I] [∀ i : I', PreservesColimit D.op (yoneda.obj (D'.obj
 
 include hc
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma isCofiltered_costructuredArrow (i' : I') :
     IsCofiltered (CostructuredArrow (left c) ((right c' f).obj i')) := by
   refine isCofiltered_costructuredArrow_of_isCofiltered_of_exists _ _ ?_ ?_
@@ -95,7 +95,6 @@ lemma Limits.exists_eq_isLimitMap_of_preservesColimit_yoneda
   rw [IsLimit.map_π]
   exact (Under.w A.hom).symm
 
-set_option backward.defeqAttrib.useBackward true in
 /-- A morphism `f` between filtered colimits, where every object of the source diagram is
 presentable relative to the target diagram, is finally induced by a natural transformation of
 diagrams.is induced by a natural transformation of diagrams. -/
@@ -117,9 +116,8 @@ lemma Limits.exists_eq_isColimitMap_of_preservesColimit_coyoneda
     exact preservesColimit_of_iso_diagram _ iso.symm
   obtain ⟨J, _, _, G, G', _, _, g, hg⟩ :=
     exists_eq_isLimitMap_of_preservesColimit_yoneda hc'.op hc.op f.op
-  have := NatTrans.leftOp g
   refine ⟨Jᵒᵖ, inferInstance, inferInstance, G'.leftOp, G.leftOp, inferInstance, inferInstance,
-    NatTrans.leftOp g, ?_⟩
+    (Functor.leftOpCompOp G' D).inv ≫ NatTrans.leftOp g ≫ (Functor.leftOpCompOp G D').hom, ?_⟩
   refine Quiver.Hom.op_inj ?_
   rw [hg]
   refine ((Functor.Initial.isLimitWhiskerEquiv G' c.op).symm hc.op).hom_ext fun k ↦ ?_

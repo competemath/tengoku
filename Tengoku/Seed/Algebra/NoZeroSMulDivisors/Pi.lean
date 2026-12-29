@@ -2,12 +2,12 @@
 Copyright (c) 2018 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.NoZeroSMulDivisors.Defs
 public import Tengoku.Seed.Algebra.Group.Action.Pi
+public import Tengoku.Seed.Algebra.NoZeroSMulDivisors.Defs
 
 /-!
 # Pi instances for NoZeroSMulDivisors
@@ -16,7 +16,6 @@ This file defines instances for NoZeroSMulDivisors on Pi types.
 -/
 
 public section
-
 
 universe u v
 
@@ -30,7 +29,7 @@ instance Pi.noZeroSMulDivisors (α) [Semiring α] [IsDomain α] [∀ i, AddCommG
     NoZeroSMulDivisors α (∀ i : I, f i) :=
   ⟨fun {_ _} h =>
     or_iff_not_imp_left.mpr fun hc =>
-      funext fun i => (smul_eq_zero.mp (congr_fun h i)).resolve_left hc⟩
+      funext fun i => (smul_eq_zero.mp congr($h i)).resolve_left hc⟩
 
 /-- A special case of `Pi.noZeroSMulDivisors` for non-dependent types. Lean struggles to
 synthesize this instance by itself elsewhere in the library. -/

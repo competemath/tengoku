@@ -2,21 +2,18 @@
 Copyright (c) 2021 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.LocallyConstant.Algebra
-public import Tengoku.Seed.Topology.ContinuousMap.Basic
 public import Tengoku.Seed.Topology.ContinuousMap.Algebra
+public import Tengoku.Seed.Topology.LocallyConstant.Algebra
 
 /-!
 # The algebra morphism from locally constant functions to continuous functions.
-
 -/
 
 @[expose] public section
-
 
 namespace LocallyConstant
 
@@ -59,7 +56,7 @@ def toContinuousMapAlgHom (R : Type*) [CommSemiring R] [Semiring Y] [Algebra R Y
   __ := toContinuousMapAddMonoidHom
   commutes' r := by
     ext x
-    simp [Algebra.smul_def]
+    simp
 
 @[simp] lemma toLinearMap_toContinuousMapAlgHom (R : Type*) [CommSemiring R] [Semiring Y]
     [Algebra R Y] [IsTopologicalSemiring Y] :

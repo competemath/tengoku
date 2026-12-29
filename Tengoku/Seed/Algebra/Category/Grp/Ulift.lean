@@ -2,14 +2,13 @@
 Copyright (c) 2024 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.Grp.LargeColimits
 public import Tengoku.Seed.Algebra.Category.Grp.Limits
 public import Tengoku.Seed.Algebra.Module.CharacterModule
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Ulift
 
 /-!
 # Properties of the universe lift functor for groups
@@ -39,7 +38,7 @@ that `uliftFunctor.mapCocone c` is also a colimit cocone, but we have no direct 
 to do this. The idea is to use that `AddCommGrpCat.{max v u}` has a small cogenerator,
 which is just the additive (rational) circle `ℚ / ℤ`, so any abelian group of
 any size can be recovered from its morphisms into `ℚ / ℤ`. More precisely, the functor
-sending an abelian group `A` to its dual `A →+ ℚ / ℤ` is fully faithful, *if* we consider
+sending an abelian group `A` to its dual `A →+ ℚ / ℤ` is fully faithful, _if_ we consider
 the dual as a (right) module over the endomorphism ring of `ℚ / ℤ`. So an abelian
 group `C` is totally determined by the restriction of the coyoneda
 functor `A ↦ (C →+ A)` to the category of abelian groups at a smaller universe level.
@@ -58,7 +57,7 @@ is contained in that of `lc.pt`, we use the compatibility with postcomposition a
 fact that we can detect elements of the image just by applying morphisms from
 `Π (_ : lc.pt →+ ℚ / ℤ), ℚ / ℤ` to `ℚ / ℤ`.
 
-Note that this does *not* work for noncommutative groups, because the existence of
+Note that this does _not_ work for noncommutative groups, because the existence of
 simple groups of arbitrary size implies that a general object `G` of `GrpCat` is not
 determined by the restriction of `coyoneda.obj G` to the category of groups at
 a smaller universe level. Indeed, the functor `GrpCat.uliftFunctor` does not commute
@@ -93,7 +92,6 @@ def uliftFunctorFullyFaithful : uliftFunctor.{u, v}.FullyFaithful where
 @[to_additive
   /-- The universe lift functor for additive groups is faithful. -/]
 instance : uliftFunctor.{u, v}.Faithful := uliftFunctorFullyFaithful.faithful
-
 
 /-- The universe lift functor for groups is full.
 -/

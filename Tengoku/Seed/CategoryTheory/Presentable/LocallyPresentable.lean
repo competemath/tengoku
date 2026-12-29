@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,8 +20,9 @@ cardinal `κ` is asserted in the typeclasses `IsLocallyPresentable` and
 accessible category, any object is presentable.
 
 ## References
-* [Adámek, J. and Rosický, J., *Locally presentable and accessible categories*][Adamek_Rosicky_1994]
 
+* {cite "Adamek_Rosicky_1994"}[J. Adámek, J. Rosický,
+  _Locally presentable and accessible categories_]
 -/
 
 public section
@@ -59,7 +60,6 @@ example (κ : Cardinal.{w}) [Fact κ.IsRegular] [IsCardinalAccessibleCategory C 
 section Finite
 
 open Cardinal
-attribute [local instance] fact_isRegular_aleph0
 
 /-- A category is locally finitely presentable if it is locally `ℵ₀`-presentable. -/
 abbrev IsLocallyFinitelyPresentable :=
@@ -91,6 +91,10 @@ class IsAccessibleCategory (C : Type u) [hC : Category.{v} C] : Prop where
 
 variable (C : Type u) [hC : Category.{v} C]
 
+instance [IsAccessibleCategory.{w} C] : LocallySmall.{w} C := by
+  obtain ⟨κ, hκ, h'⟩ := IsAccessibleCategory.exists_cardinal C
+  infer_instance
+
 instance [IsLocallyPresentable.{w} C] : IsAccessibleCategory.{w} C where
   exists_cardinal := by
     obtain ⟨κ, hκ, h'⟩ := IsLocallyPresentable.exists_cardinal C
@@ -102,6 +106,13 @@ instance [IsAccessibleCategory.{w} C] (X : C) : IsPresentable.{w} X := by
   apply h.presentable
 
 example [IsLocallyPresentable.{w} C] (X : C) : IsPresentable.{w} X := inferInstance
+
+instance [IsLocallyPresentable.{w} C] : HasColimitsOfSize.{w, w} C := by
+  obtain ⟨κ, _, _⟩ := IsLocallyPresentable.exists_cardinal.{w} C
+  infer_instance
+
+instance [IsLocallyPresentable.{w} C] : HasFiniteColimits C :=
+  hasFiniteColimits_of_hasColimitsOfSize.{w, w} _
 
 end
 

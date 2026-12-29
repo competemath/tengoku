@@ -2,7 +2,7 @@
 Copyright (c) 2022 Henrik Böving. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Henrik Böving
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -28,7 +28,6 @@ defining objects that can be created randomly.
 ## References
 
 * Similar library in Haskell: https://hackage.haskell.org/package/MonadRandom
-
 -/
 
 @[expose] public section
@@ -50,9 +49,11 @@ abbrev Rand := RandG StdGen
 instance [MonadLift m n] : MonadLiftT (RandGT g m) (RandGT g n) where
   monadLift x := fun s => x s
 
-/-- `Random m α` gives us machinery to generate values of type `α` in the monad `m`.
+/--
+`Random m α` gives us machinery to generate values of type `α` in the monad `m`.
 
-Note that `m` is a parameter as some types may only be sampleable with access to a certain monad. -/
+Note that `m` is a parameter as some types may only be sampleable with access to a certain monad.
+-/
 class Random (m) (α : Type u) where
   /-- Sample an element of this type from the provided generator. -/
   random [RandomGen g] : RandGT g m α
@@ -154,9 +155,10 @@ variable [Monad m] [MonadLiftT (ST RealWorld) m₀] [ULiftable m₀ m]
 Execute `RandT m α` using the global `stdGenRef` as RNG.
 
 Note that:
-- `stdGenRef` is not necessarily properly seeded on program startup
+
+* `stdGenRef` is not necessarily properly seeded on program startup
   as of now and will therefore be deterministic.
-- `stdGenRef` is not thread local, hence two threads accessing it
+* `stdGenRef` is not thread local, hence two threads accessing it
   at the same time will get the exact same generator.
 -/
 def runRand (cmd : RandT m α) : m α := do
@@ -167,6 +169,6 @@ def runRand (cmd : RandT m α) : m α := do
 
 /-- Execute `RandT m α` using the global `stdGenRef` as RNG and the given `seed`. -/
 def runRandWith (seed : Nat) (cmd : RandT m α) : m α := do
-  pure <| (← cmd.run (ULift.up <| mkStdGen seed)).1
+  pure (← cmd.run (ULift.up <| mkStdGen seed)).1
 
 end IO

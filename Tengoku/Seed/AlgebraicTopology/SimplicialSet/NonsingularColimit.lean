@@ -2,13 +2,13 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.SimplexCategory.SemiSimplexCategory
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Nonsingular
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.NonDegenerateSimplicesColimit
+public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Nonsingular
 
 /-!
 # Nonsingular simplicial sets, as colimits of standard simplices
@@ -20,14 +20,15 @@ of nondegenerate simplices) of its monogenous subcomplexes.
 In this file, we assume that `X` is nonsingular, in which case its monogenous subcomplexes
 identify to standard simplices. This allows to show that `X` is the colimit
 of `Δ[x.dim]` for `x : X.N`.
-
 -/
 
 @[expose] public section
 
 universe u
 
-open CategoryTheory Simplicial Limits
+open CategoryTheory Limits
+
+open scoped Simplicial
 
 namespace SSet
 
@@ -71,6 +72,6 @@ noncomputable def coconeN' : Cocone X.functorN' where
 for all nondegenerate simplices `x : X.N`. -/
 noncomputable def isColimitCoconeN' : IsColimit X.coconeN' :=
   (IsColimit.equivOfNatIsoOfIso
-    X.functorN'Iso.symm _ _ (Cocone.ext (Iso.refl _))).1 X.isColimitCoconeN
+    X.functorN'Iso.symm _ _ (Cocone.ext (Iso.refl _))).toFun X.isColimitCoconeN
 
 end SSet

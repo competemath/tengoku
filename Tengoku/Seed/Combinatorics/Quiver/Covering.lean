@@ -2,17 +2,17 @@
 Copyright (c) 2022 Antoine Labelle, Rémi Bottinelli. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Labelle, Rémi Bottinelli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Combinatorics.Quiver.Cast
 public import Tengoku.Seed.Combinatorics.Quiver.Symmetric
-public import Tengoku.Seed.Data.Sigma.Basic
-public import Tengoku.Seed.Data.Sum.Basic
 public import Tengoku.Seed.Logic.Equiv.Sum
 public import Tengoku.Seed.Tactic.Common
-public import Tengoku.Seed.Tactic.Attr.Core
+
+import Tengoku.Seed.Combinatorics.Quiver.Cast
+import Tengoku.Seed.Data.Sum.Basic
+import Tengoku.Seed.Tactic.Attr.Core
 
 /-!
 # Covering
@@ -46,7 +46,6 @@ Cover, covering, quiver, path, lift
 -/
 
 @[expose] public section
-
 
 open Function Quiver
 
@@ -258,7 +257,7 @@ namespace Prefunctor.IsCovering
 variable {φ}
 
 protected theorem pathStar_bijective (hφ : φ.IsCovering) (u : U) : Bijective (φ.pathStar u) :=
-  φ.pathStar_bijective hφ.1 u
+  φ.pathStar_bijective hφ.star_bijective u
 
 end Prefunctor.IsCovering
 

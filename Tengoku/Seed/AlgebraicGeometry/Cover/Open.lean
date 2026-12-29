@@ -2,7 +2,7 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,16 +13,16 @@ public import Tengoku.Seed.AlgebraicGeometry.Cover.MorphismProperty
 
 This file provides the basic API for open covers of schemes.
 
-## Main definition
-- `AlgebraicGeometry.Scheme.OpenCover`: The type of open covers of a scheme `X`,
+## Main definitions
+
+* `AlgebraicGeometry.Scheme.OpenCover`: The type of open covers of a scheme `X`,
   consisting of a family of open immersions into `X`,
   and for each `x : X` an open immersion (indexed by `f x`) that covers `x`.
-- `AlgebraicGeometry.Scheme.affineCover`: `X.affineCover` is a choice of an affine cover of `X`.
-- `AlgebraicGeometry.Scheme.AffineOpenCover`: The type of affine open covers of a scheme `X`.
+* `AlgebraicGeometry.Scheme.affineCover`: `X.affineCover` is a choice of an affine cover of `X`.
+* `AlgebraicGeometry.Scheme.AffineOpenCover`: The type of affine open covers of a scheme `X`.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -60,23 +60,18 @@ def affineCover (X : Scheme.{u}) : OpenCover X := by
     f x := ⟨(e x).inv ≫ X.toLocallyRingedSpace.ofRestrict _⟩
     mem₀ := by
       rw [presieve₀_mem_precoverage_iff]
-      refine ⟨fun x ↦ ⟨x, ⟨(e x).hom.base ⟨x, (U x).2⟩, ?_⟩⟩, inferInstance⟩
+      refine ⟨fun x ↦ ⟨x, ⟨(e x).hom.base ⟨x, (U x).property⟩, ?_⟩⟩, inferInstance⟩
       change ((((e x).hom ≫ (e x).inv).base ≫ (X.ofRestrict _).base)) ⟨x, _⟩ = x
       cat_disch }
 
 instance : Inhabited X.OpenCover :=
   ⟨X.affineCover⟩
 
-/--
-@isnad1 id=eq.0h2v.s7.8c5000ba3980 from=seed src=0 shape=b555258d vocab=8b7cba5b
--/
 theorem OpenCover.iSup_opensRange {X : Scheme.{u}} (𝒰 : Scheme.OpenCover.{v} X) :
     ⨆ i, (𝒰.f i).opensRange = ⊤ :=
   Opens.ext <| by rw [Opens.coe_iSup]; exact 𝒰.iUnion_range
 
-/-- The ranges of the maps in a scheme-theoretic open cover are a topological open cover.
-@isnad1 id=isopenco.0h2v.s6.d8d6dd0befa4 from=seed src=0 shape=1a291937 vocab=ee6f89b6
--/
+/-- The ranges of the maps in a scheme-theoretic open cover are a topological open cover. -/
 lemma OpenCover.isOpenCover_opensRange {X : Scheme.{u}} (𝒰 : OpenCover.{v} X) :
     IsOpenCover fun i ↦ (𝒰.f i).opensRange :=
   .mk 𝒰.iSup_opensRange
@@ -98,8 +93,8 @@ def OpenCover.finiteSubcover {X : Scheme.{u}} (𝒰 : OpenCover.{v} X) [H : Comp
     exact ⟨⟨y, hy⟩, hy'⟩
   exact
     { I₀ := t
-      X := fun x => 𝒰.X (𝒰.idx x.1)
-      f := fun x => 𝒰.f (𝒰.idx x.1)
+      X := fun x => 𝒰.X (𝒰.idx x.val)
+      f := fun x => 𝒰.f (𝒰.idx x.val)
       mem₀ := by
         rw [presieve₀_mem_precoverage_iff]
         exact ⟨h, inferInstance⟩ }
@@ -107,9 +102,6 @@ def OpenCover.finiteSubcover {X : Scheme.{u}} (𝒰 : OpenCover.{v} X) [H : Comp
 instance [H : CompactSpace X] : Fintype 𝒰.finiteSubcover.I₀ := by
   delta OpenCover.finiteSubcover; infer_instance
 
-/--
-@isnad1 id=compacts.0h2v.s6.3690ccc489f2 from=seed src=0 shape=a4d9288c vocab=7141b0d7
--/
 theorem OpenCover.compactSpace {X : Scheme.{u}} (𝒰 : X.OpenCover) [Finite 𝒰.I₀]
     [H : ∀ i, CompactSpace (𝒰.X i)] : CompactSpace X := by
   cases nonempty_fintype 𝒰.I₀
@@ -153,9 +145,6 @@ def affineOpenCover (X : Scheme.{u}) : X.AffineOpenCover where
   idx x := (X.affineCover.exists_eq x).choose
   covers x := (X.affineCover.exists_eq x).choose_spec
 
-/--
-@isnad1 id=eq.0h1v.s3.e8a20a409eaf from=seed src=0 shape=1863cfa8 vocab=ed96631f
--/
 @[simp]
 lemma openCover_affineOpenCover (X : Scheme.{u}) : X.affineOpenCover.openCover = X.affineCover :=
   rfl
@@ -183,9 +172,6 @@ def OpenCover.pullbackCoverAffineRefinementObjIso (f : X ⟶ Y) (𝒰 : Y.OpenCo
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h5v.s12.aa3ab278fd1f from=seed src=0 shape=0f603d9b vocab=5827417d
--/
 @[reassoc]
 lemma OpenCover.pullbackCoverAffineRefinementObjIso_inv_map (f : X ⟶ Y) (𝒰 : Y.OpenCover) (i) :
     (𝒰.pullbackCoverAffineRefinementObjIso f i).inv ≫
@@ -203,9 +189,6 @@ lemma OpenCover.pullbackCoverAffineRefinementObjIso_inv_map (f : X ⟶ Y) (𝒰 
   exact pullbackRightPullbackFstIso_hom_snd _ _ _
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h5v.s12.b084f8f598a1 from=seed src=0 shape=d5448e9d vocab=5827417d
--/
 @[reassoc]
 lemma OpenCover.pullbackCoverAffineRefinementObjIso_inv_pullbackHom
     (f : X ⟶ Y) (𝒰 : Y.OpenCover) (i) :
@@ -224,11 +207,12 @@ noncomputable
 def affineOpenCoverOfSpanRangeEqTop {R : CommRingCat} {ι : Type*} (s : ι → R)
     (hs : Ideal.span (Set.range s) = ⊤) : (Spec R).AffineOpenCover where
   I₀ := ι
-  X i := .of (Localization.Away (s i))
+  X i := ↧(Localization.Away (s i))
   f i := Spec.map (CommRingCat.ofHom (algebraMap R (Localization.Away (s i))))
   idx x := by
     have : ∃ i, s i ∉ x.asIdeal := by
-      by_contra! h; apply x.2.ne_top; rwa [← top_le_iff, ← hs, Ideal.span_le, Set.range_subset_iff]
+      by_contra! h; apply x.isPrime.ne_top; rwa [← top_le_iff, ← hs, Ideal.span_le,
+        Set.range_subset_iff]
     exact this.choose
   covers x := by
     generalize_proofs H
@@ -243,9 +227,7 @@ def OpenCover.fromAffineRefinement {X : Scheme.{u}} (𝓤 : X.OpenCover) :
   h₀ j := (𝓤.X j.fst).affineCover.f _
 
 /-- If two global sections agree after restriction to each member of an open cover, then
-they agree globally.
-@isnad1 id=eq.1h5v.s12.d2a66ebc90a5 from=seed src=0 shape=9d8ff087 vocab=2a6174e9
--/
+they agree globally. -/
 lemma OpenCover.ext_elem {X : Scheme.{u}} {U : X.Opens} (f g : Γ(X, U)) (𝒰 : X.OpenCover)
     (h : ∀ i : 𝒰.I₀, (𝒰.f i).app U f = (𝒰.f i).app U g) : f = g := by
   fapply TopCat.Sheaf.eq_of_locally_eq' X.sheaf
@@ -261,17 +243,13 @@ lemma OpenCover.ext_elem {X : Scheme.{u}} {U : X.Opens} (f g : Γ(X, U)) (𝒰 :
     exact (IsOpenImmersion.ΓIso (𝒰.f (𝒰.idx x)) U).commRingCatIsoToRingEquiv.symm.injective h
 
 /-- If the restriction of a global section to each member of an open cover is zero, then it is
-globally zero.
-@isnad1 id=eq.1h4v.s12.8eed6e7e6ae4 from=seed src=0 shape=817d917d vocab=2a6174e9
--/
+globally zero. -/
 lemma zero_of_zero_cover {X : Scheme.{u}} {U : X.Opens} (s : Γ(X, U)) (𝒰 : X.OpenCover)
     (h : ∀ i : 𝒰.I₀, (𝒰.f i).app U s = 0) : s = 0 :=
   𝒰.ext_elem s 0 (fun i ↦ by rw [map_zero]; exact h i)
 
 /-- If a global section is nilpotent on each member of a finite open cover, then `f` is
-nilpotent.
-@isnad1 id=isnilpot.1h4v.s13.5e3cb7203187 from=seed src=0 shape=69173c30 vocab=c705237b
--/
+nilpotent. -/
 lemma isNilpotent_of_isNilpotent_cover {X : Scheme.{u}} {U : X.Opens} (s : Γ(X, U))
     (𝒰 : X.OpenCover) [Finite 𝒰.I₀] (h : ∀ i : 𝒰.I₀, IsNilpotent ((𝒰.f i).app U s)) :
     IsNilpotent s := by
@@ -307,33 +285,24 @@ def affineBasisCover (X : Scheme.{u}) : OpenCover X :=
 
 /-- The coordinate ring of a component in the `affine_basis_cover`. -/
 def affineBasisCoverRing (X : Scheme.{u}) (i : X.affineBasisCover.I₀) : CommRingCat :=
-  CommRingCat.of <| @Localization.Away (X.local_affine i.1).choose_spec.choose _ i.2
+  ↧(@Localization.Away (X.local_affine i.1).choose_spec.choose _ i.2)
 
-/--
-@isnad1 id=eq.0h2v.s5.bbc5a9b0005b from=seed src=0 shape=eec237b2 vocab=de8dfba1
--/
 theorem affineBasisCover_obj (X : Scheme.{u}) (i : X.affineBasisCover.I₀) :
     X.affineBasisCover.X i = Spec (X.affineBasisCoverRing i) :=
   rfl
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h3v.s13.cff88ab6fe1d from=seed src=0 shape=9b5ba97a vocab=ddd20088
--/
 theorem affineBasisCover_map_range (X : Scheme.{u}) (x : X)
     (r : (X.local_affine x).choose_spec.choose) :
     Set.range (X.affineBasisCover.f ⟨x, r⟩) =
-      (X.affineCover.f x) '' (PrimeSpectrum.basicOpen r).1 := by
+      (X.affineCover.f x) '' (PrimeSpectrum.basicOpen r).carrier := by
   simp only [affineBasisCover, Precoverage.ZeroHypercover.bind_toPreZeroHypercover, Set.range_comp,
     PreZeroHypercover.bind_f, Hom.comp_base, TopCat.hom_comp, ContinuousMap.coe_comp]
   congr
   exact (PrimeSpectrum.localization_away_comap_range (Localization.Away r) r :)
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=istopolo.0h1v.s8.de27d9da25d8 from=seed src=0 shape=00823cfd vocab=7821e93c
--/
 theorem affineBasisCover_is_basis (X : Scheme.{u}) :
     TopologicalSpace.IsTopologicalBasis
       {x : Set X |

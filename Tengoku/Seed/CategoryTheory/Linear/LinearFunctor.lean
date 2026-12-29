@@ -2,30 +2,29 @@
 Copyright (c) 2021 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Preadditive.AdditiveFunctor
-public import Tengoku.Seed.CategoryTheory.Linear.Basic
 public import Tengoku.Seed.Algebra.Module.LinearMap.Rat
+public import Tengoku.Seed.CategoryTheory.Linear.Basic
+
+import Tengoku.Seed.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
 # Linear Functors
 
-An additive functor between two `R`-linear categories is called *linear*
+An additive functor between two `R`-linear categories is called _linear_
 if the induced map on hom types is a morphism of `R`-modules.
 
-## Implementation details
+## Implementation notes
 
 `Functor.Linear` is a `Prop`-valued class, defined by saying that
 for every two objects `X` and `Y`, the map
 `F.map : (X ⟶ Y) → (F.obj X ⟶ F.obj Y)` is a morphism of `R`-modules.
-
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 
@@ -137,7 +136,6 @@ end Functor
 
 namespace Equivalence
 
-set_option backward.defeqAttrib.useBackward true in
 instance inverseLinear (e : C ≌ D) [e.functor.Linear R] : e.inverse.Linear R where
   map_smul r f := by
     apply e.functor.map_injective

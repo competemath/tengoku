@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,7 +25,6 @@ that of `Ω` (see `SmallCategoryOfSet.exists_equivalence`).
 Given a cardinal `κ : Cardinal.{w}`, we also provide a small family of categories
 `SmallCategoryCardinalLT.categoryFamily κ` which represents (up to isomorphism)
 any category `C` such that `HasCardinalLT C κ` holds.
-
 -/
 
 @[expose] public section
@@ -133,8 +132,8 @@ noncomputable def arrowEquiv : Arrow h.smallCategoryOfSet.obj ≃ Arrow C :=
   Equiv.ofBijective h.functor.mapArrow.obj (by
     constructor
     · rintro ⟨x, y, f⟩ ⟨x', y', g⟩ hfg
-      obtain rfl : x = x' := by simpa using! congr_arg Arrow.leftFunc.obj hfg
-      obtain rfl : y = y' := by simpa using! congr_arg Arrow.rightFunc.obj hfg
+      obtain rfl : x = x' := by simpa using! congr(Arrow.leftFunc.obj $hfg)
+      obtain rfl : y = y' := by simpa using! congr(Arrow.rightFunc.obj $hfg)
       obtain rfl : f = g := by simpa [Arrow.mk_eq_mk_iff] using! hfg
       rfl
     · rintro ⟨X, Y, f⟩
@@ -175,10 +174,10 @@ variable (κ : Cardinal.{w})
 
 /-- Given a cardinal `κ`, this is a representative family of all categories `C`
 such that `HasCardinalLT C κ`. -/
-abbrev categoryFamily (S : SmallCategoryCardinalLT κ) : Type w := S.1.obj
+abbrev categoryFamily (S : SmallCategoryCardinalLT κ) : Type w := S.val.obj
 
 lemma hasCardinalLT (S : SmallCategoryCardinalLT κ) :
-    HasCardinalLT (Arrow (categoryFamily κ S)) κ := S.2
+    HasCardinalLT (Arrow (categoryFamily κ S)) κ := S.property
 
 lemma exists_equivalence (C : Type u) [Category.{v} C] (hC : HasCardinalLT (Arrow C) κ) :
     ∃ (S : SmallCategoryCardinalLT κ),
@@ -192,7 +191,7 @@ lemma exists_equivalence (C : Type u) [Category.{v} C] (hC : HasCardinalLT (Arro
     rw [Cardinal.lift_mk_le']
     refine ⟨Function.Embedding.trans { toFun X := Arrow.mk (𝟙 X), inj' := ?_ } ι⟩
     intro X Y h
-    exact congr_arg Arrow.leftFunc.obj h
+    congrm Arrow.leftFunc.obj $h
   have h₂ (X Y : C) : Cardinal.lift.{w} (Cardinal.mk (X ⟶ Y)) ≤
       Cardinal.lift.{v} (Cardinal.mk Ω) := by
     rw [Cardinal.lift_mk_le']

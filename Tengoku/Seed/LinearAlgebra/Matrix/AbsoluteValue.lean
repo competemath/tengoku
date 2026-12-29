@@ -2,13 +2,14 @@
 Copyright (c) 2021 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.BigOperators.Ring.Finset
-public import Tengoku.Seed.Data.Int.AbsoluteValue
+public import Tengoku.Seed.Algebra.Order.AbsoluteValue.Int
 public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Basic
+
+import Tengoku.Seed.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # Absolute values and matrices
@@ -28,7 +29,6 @@ This file proves some bounds on matrices involving absolute values.
 
 public section
 
-
 open Matrix
 open scoped Nat
 
@@ -43,7 +43,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 theorem det_le {A : Matrix n n R} {abv : AbsoluteValue R S} {x : S} (hx : ∀ i j, abv (A i j) ≤ x) :
     abv A.det ≤ (Fintype.card n)! • x ^ Fintype.card n :=
   calc
-    abv A.det = abv (∑ σ : Perm n, Perm.sign σ • ∏ i, A (σ i) i) := congr_arg abv (det_apply _)
+    abv A.det = abv (∑ σ : Perm n, Perm.sign σ • ∏ i, A (σ i) i) := congr(abv $(det_apply _))
     _ ≤ ∑ σ : Perm n, abv (Perm.sign σ • ∏ i, A (σ i) i) := abv.sum_le _ _
     _ = ∑ σ : Perm n, ∏ i, abv (A (σ i) i) :=
       sum_congr rfl fun σ _ => by rw [abv.map_units_int_smul, abv.map_prod]
@@ -55,7 +55,7 @@ theorem det_sum_le {ι : Type*} (s : Finset ι) {A : ι → Matrix n n R} {abv :
     abv (det (∑ k ∈ s, A k)) ≤ (Fintype.card n)! • (#s • x) ^ Fintype.card n :=
   det_le fun i j =>
     calc
-      abv ((∑ k ∈ s, A k) i j) = abv (∑ k ∈ s, A k i j) := by simp only [sum_apply]
+      abv ((∑ k ∈ s, A k) i j) = abv (∑ k ∈ s, A k i j) := by simp only [Matrix.sum_apply]
       _ ≤ ∑ k ∈ s, abv (A k i j) := abv.sum_le _ _
       _ ≤ ∑ _k ∈ s, x := by gcongr; apply hx
       _ = #s • x := sum_const _

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,8 +22,8 @@ object in a model category, then `LeftHomotopyRel` is an equivalence
 relation on `X ⟶ Y`.
 
 ## References
-* [Daniel G. Quillen, Homotopical algebra, section I.1][Quillen1967]
 
+* {cite "Quillen1967"}[Daniel G. Quillen, Homotopical algebra, section I.1]
 -/
 
 @[expose] public section
@@ -60,14 +60,12 @@ def refl (f : X ⟶ Y) : P.LeftHomotopy f f where
 
 variable {P}
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `f` and `g` are homotopic relative to a precylinder `P`, then `g` and `f`
 are homotopic relative to `P.symm` -/
 @[simps]
 def symm {f g : X ⟶ Y} (h : P.LeftHomotopy f g) : P.symm.LeftHomotopy g f where
   h := h.h
 
-set_option backward.isDefEq.respectTransparency false in
 /-- If `f₀` is homotopic to `f₁` relative to a precylinder `P`,
 and `f₁` is homotopic to `f₂` relative to `P'`, then
 `f₀` is homotopic to `f₂` relative to `P.trans P'`. -/
@@ -84,7 +82,6 @@ def postcomp {f g : X ⟶ Y} (h : P.LeftHomotopy f g) {Z : C} (p : Y ⟶ Z) :
     P.LeftHomotopy (f ≫ p) (g ≫ p) where
   h := h.h ≫ p
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Left homotopies in a full subcategory identify to left homotopies in the
 ambient category. -/
 noncomputable def fullSubcategoryEquiv {P : ObjectProperty C} {X Y : P.FullSubcategory}
@@ -170,7 +167,7 @@ lemma exists_good_cylinder {f g : X ⟶ Y} (h : P.LeftHomotopy f g) :
       i₁ := coprod.inr ≫ d.i
       π := d.p ≫ P.π }, ⟨by
         rw [cofibration_iff]
-        convert! d.hi
+        convert d.hi
         aesop⟩, ⟨{ h := d.p ≫ h.h }⟩⟩
 
 /-- The covering homotopy theorem: if `p : E ⟶ B` is a fibration,
@@ -268,7 +265,6 @@ lemma equivalence [ModelCategory C] (X Y : C) [IsCofibrant X] :
   symm h := h.symm
   trans h h' := h.trans h'
 
-set_option backward.isDefEq.respectTransparency false in
 lemma precomp [ModelCategory C] {f g : X ⟶ Y} [IsFibrant Y] (h : LeftHomotopyRel f g)
     {Z : C} (i : Z ⟶ X) : LeftHomotopyRel (i ≫ f) (i ≫ g) := by
   obtain ⟨P, _, ⟨h⟩⟩ := h.exists_very_good_cylinder

@@ -2,22 +2,19 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Abelian.Basic
-public import Tengoku.Seed.CategoryTheory.Preadditive.FunctorCategory
 public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Finite
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Shapes.Kernels
+public import Tengoku.Seed.CategoryTheory.Preadditive.FunctorCategory
 
 /-!
 # If `D` is abelian, then the functor category `C ⥤ D` is also abelian.
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -38,7 +35,6 @@ namespace FunctorCategory
 
 variable {F G : C ⥤ D} (α : F ⟶ G) (X : C)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The abelian coimage in a functor category can be calculated componentwise. -/
 @[simps!]
 def coimageObjIso : (Abelian.coimage α).obj X ≅ Abelian.coimage (α.app X) :=
@@ -49,7 +45,6 @@ def coimageObjIso : (Abelian.coimage α).obj X ≅ Abelian.coimage (α.app X) :=
         simp only [Category.comp_id, PreservesKernel.iso_hom]
         exact (kernelComparison_comp_ι _ ((evaluation C D).obj X)).symm)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The abelian image in a functor category can be calculated componentwise. -/
 @[simps!]
 def imageObjIso : (Abelian.image α).obj X ≅ Abelian.image (α.app X) :=

@@ -2,7 +2,7 @@
 Copyright (c) 2020 Kenji Nakagawa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenji Nakagawa, Anne Baanen, Filippo A. E. Nuccio, Yongle Hu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,9 +16,10 @@ This file defines an equivalent notion of a Dedekind domain (or Dedekind ring),
 namely a Noetherian integral domain where the localization at every nonzero prime ideal is a DVR.
 
 ## Main results
-- `IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain` shows that
+
+* `IsLocalization.AtPrime.isDiscreteValuationRing_of_dedekind_domain` shows that
   `IsDedekindDomain` implies the localization at each nonzero prime ideal is a DVR.
-- `isDedekindDomain_iff_isDiscreteValuationRing_atPrime` proves the equivalence of
+* `isDedekindDomain_iff_isDiscreteValuationRing_atPrime` proves the equivalence of
   the two notions of Dedekind domain
 
 ## Implementation notes
@@ -31,9 +32,9 @@ to add a `(h : ¬ IsField A)` assumption whenever this is explicitly needed.
 
 ## References
 
-* [D. Marcus, *Number Fields*][marcus1977number]
-* [J.W.S. Cassels, A. Fröhlich, *Algebraic Number Theory*][cassels1967algebraic]
-* [J. Neukirch, *Algebraic Number Theory*][Neukirch1992]
+* {cite "marcus1977number"}[D. Marcus, _Number Fields_]
+* {cite "cassels1967algebraic"}[J.W.S. Cassels, A. Fröhlich, _Algebraic Number Theory_]
+* {cite "Neukirch1992"}[J. Neukirch, _Algebraic Number Theory_]
 
 ## Tags
 
@@ -46,7 +47,8 @@ open scoped nonZeroDivisors Polynomial
 
 public section
 
-/-- Localizing a domain of Krull dimension `≤ 1` gives another ring of Krull dimension `≤ 1`.
+/--
+Localizing a domain of Krull dimension `≤ 1` gives another ring of Krull dimension `≤ 1`.
 
 Note that the same proof can/should be generalized to preserving any Krull dimension,
 once we have a suitable definition.
@@ -144,13 +146,13 @@ public theorem isDedekindDomain_iff_isDiscreteValuationRing_atPrime [IsDomain A]
       let Q := f ⟨q, hq.isPrime, Set.disjoint_left.mpr fun _ a => a⟩
       have hinj : Function.Injective (algebraMap A (Localization.AtPrime q)) :=
         IsLocalization.injective (Localization.AtPrime q) q.primeCompl_le_nonZeroDivisors
-      have hp1 : P.1 ≠ ⊥ := fun x => hp ((p.map_eq_bot_iff_of_injective hinj).mp x)
-      have hq1 : Q.1 ≠ ⊥ :=
+      have hp1 : P.val ≠ ⊥ := fun x => hp ((p.map_eq_bot_iff_of_injective hinj).mp x)
+      have hq1 : Q.val ≠ ⊥ :=
         fun x => (ne_bot_of_le_ne_bot hp hpq) ((q.map_eq_bot_iff_of_injective hinj).mp x)
       rcases (IsDiscreteValuationRing.iff_pid_with_one_nonzero_prime (Localization.AtPrime q)).mp
         (h q (ne_bot_of_le_ne_bot hp hpq) hq.isPrime) with ⟨_, huq⟩
       rw [show p = q from Subtype.val_inj.mpr <| f.injective <|
-        Subtype.val_inj.mp (huq.unique ⟨hp1, P.2⟩ ⟨hq1, Q.2⟩)]
+        Subtype.val_inj.mp (huq.unique ⟨hp1, P.property⟩ ⟨hq1, Q.property⟩)]
       exact hq
     have _i3 : IsIntegrallyClosed A :=
       IsIntegrallyClosed.of_localization_maximal <| fun p hp0 hpm ↦

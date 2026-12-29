@@ -2,16 +2,14 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicGeometry.AffineScheme
 public import Tengoku.Seed.AlgebraicGeometry.RelativeGluing
 public import Tengoku.Seed.CategoryTheory.Sites.DenseSubsite.InducedTopology
 
 /-!
-
 # The small affine Zariski site
 
 `X.AffineZariskiSite` is the small affine Zariski site of `X`, whose elements are affine open
@@ -27,7 +25,6 @@ which gives an equivalence of categories of sheaves (`sheafEquiv`).
 
 Note that this differs from the definition on stacks project where the arrows in the small affine
 Zariski site are arbitrary inclusions.
-
 -/
 
 @[expose] public section
@@ -54,7 +51,7 @@ def Scheme.AffineZariskiSite (X : Scheme.{u}) : Type u := { U : X.Opens // IsAff
 namespace Scheme.AffineZariskiSite
 
 /-- The inclusion from `X.AffineZariskiSite` to `X.Opens`. -/
-abbrev toOpens (U : X.AffineZariskiSite) : X.Opens := U.1
+abbrev toOpens (U : X.AffineZariskiSite) : X.Opens := U.val
 
 instance : Preorder X.AffineZariskiSite where
   le U V := ∃ f : Γ(X, V.toOpens), X.basicOpen f = U.toOpens
@@ -63,17 +60,11 @@ instance : Preorder X.AffineZariskiSite where
     rintro ⟨U, hU⟩ ⟨V, hV⟩ ⟨W, hW⟩ ⟨f, rfl⟩ ⟨g, rfl⟩
     exact hW.basicOpen_basicOpen_is_basicOpen g f
 
-/--
-@isnad1 id=monotone.0h1v.s4.1d02f823f946 from=seed src=0 shape=ca92e646 vocab=b44eacd8
--/
 lemma toOpens_mono :
     Monotone (toOpens (X := X)) := by
   rintro ⟨U, hU⟩ ⟨V, hV⟩ ⟨f, rfl⟩
   exact X.basicOpen_le _
 
-/--
-@isnad1 id=injectiv.0h1v.s3.81118fde4375 from=seed src=0 shape=ca92e646 vocab=eb822e6c
--/
 lemma toOpens_injective : Function.Injective (toOpens (X := X)) := Subtype.val_injective
 
 instance : PartialOrder X.AffineZariskiSite where
@@ -81,11 +72,8 @@ instance : PartialOrder X.AffineZariskiSite where
 
 /-- The basic open set of a section, as an element of `AffineZariskiSite`. -/
 @[simps] def basicOpen (U : X.AffineZariskiSite) (f : Γ(X, U.toOpens)) : X.AffineZariskiSite :=
-  ⟨X.basicOpen f, U.2.basicOpen f⟩
+  ⟨X.basicOpen f, U.property.basicOpen f⟩
 
-/--
-@isnad1 id=le.0h3v.s7.37231f1dfd08 from=seed src=0 shape=c502276d vocab=f41b28e0
--/
 lemma basicOpen_le (U : X.AffineZariskiSite) (f : Γ(X, U.toOpens)) : U.basicOpen f ≤ U :=
   ⟨f, rfl⟩
 
@@ -101,7 +89,7 @@ variable (X) in
 @[simps! hom_app inv_app]
 def restrictIsoSpec : toOpensFunctor X ⋙ X.restrictFunctor ⋙ Over.forget _ ≅
     toOpensFunctor X ⋙ X.presheaf.rightOp ⋙ Scheme.Spec :=
-  NatIso.ofComponents (fun U ↦ U.2.isoSpec)
+  NatIso.ofComponents (fun U ↦ U.property.isoSpec)
     fun _ ↦ (Scheme.Opens.toSpecΓ_SpecMap_presheaf_map ..).symm
 
 section GrothendieckTopology
@@ -109,7 +97,7 @@ section GrothendieckTopology
 instance : (toOpensFunctor X).IsLocallyFull (Opens.grothendieckTopology X) where
   functorPushforward_imageSieve_mem := by
     intro U V h x hx
-    obtain ⟨f, hfU, hxf⟩ := V.2.exists_basicOpen_le ⟨x, hx⟩ (h.le hx)
+    obtain ⟨f, hfU, hxf⟩ := V.property.exists_basicOpen_le ⟨x, hx⟩ (h.le hx)
     exact ⟨X.basicOpen f, homOfLE hfU, ⟨V.basicOpen f,
       ⟨_, (X.basicOpen_res f h.op).trans (inf_eq_right.mpr hfU)⟩, 𝟙 _,
       ⟨⟨f, rfl⟩, rfl⟩, rfl⟩, hxf⟩
@@ -117,7 +105,8 @@ instance : (toOpensFunctor X).IsLocallyFull (Opens.grothendieckTopology X) where
 instance : (toOpensFunctor X).IsCoverDense (Opens.grothendieckTopology X) where
   is_cover := by
     intro U x hx
-    obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
     exact ⟨V, homOfLE hVU, ⟨⟨V, hV⟩, 𝟙 _, homOfLE hVU, rfl⟩, hxV⟩
 
 variable (X) in
@@ -126,9 +115,6 @@ Also see `mem_grothendieckTopology_iff_sectionsOfPresieve`. -/
 def grothendieckTopology : GrothendieckTopology X.AffineZariskiSite :=
   (toOpensFunctor X).inducedTopology (Opens.grothendieckTopology X)
 
-/--
-@isnad1 id=iff.0h3v.s7.7c4c66880823 from=seed src=0 shape=25fc0da9 vocab=c9a571af
--/
 lemma mem_grothendieckTopology {U : X.AffineZariskiSite} {S : Sieve U} :
     S ∈ grothendieckTopology X U ↔
       ∀ x ∈ U.toOpens, ∃ (V : _) (f : V ⟶ U), S.arrows f ∧ x ∈ V.toOpens := by
@@ -152,9 +138,6 @@ def presieveOfSections (U : X.AffineZariskiSite) (s : Set Γ(X, U.toOpens)) : Pr
 def sectionsOfPresieve {U : X.AffineZariskiSite} (P : Presieve U) : Set Γ(X, U.toOpens) :=
   { f | P (homOfLE (U.basicOpen_le f)) }
 
-/--
-@isnad1 id=eq.0h3v.s5.fae015807e57 from=seed src=0 shape=433dbc36 vocab=6ddc9037
--/
 lemma presieveOfSections_sectionsOfPresieve {U : X.AffineZariskiSite} (P : Presieve U) :
     presieveOfSections U (sectionsOfPresieve P) = P := by
   refine funext₂ fun ⟨V, hV⟩ ⟨f, hf⟩ ↦ eq_iff_iff.mpr ⟨?_, ?_⟩
@@ -164,27 +147,18 @@ lemma presieveOfSections_sectionsOfPresieve {U : X.AffineZariskiSite} (P : Presi
     obtain rfl : _ = V := hf
     exact ⟨_, H, rfl⟩
 
-/--
-@isnad1 id=surjecti.0h2v.s7.10fe7bbb047b from=seed src=0 shape=d38562bd vocab=f8f54cd4
--/
 lemma presieveOfSections_surjective {U : X.AffineZariskiSite} :
     Function.Surjective (presieveOfSections U) :=
   fun _ ↦ ⟨_, presieveOfSections_sectionsOfPresieve _⟩
 
-/--
-@isnad1 id=eq.0h3v.s10.a33f6c1cc820 from=seed src=0 shape=eacb792b vocab=528f142d
--/
 lemma presieveOfSections_eq_ofArrows (U : X.AffineZariskiSite) (s : Set Γ(X, U.toOpens)) :
-    presieveOfSections U s = .ofArrows _ (fun i : s ↦ homOfLE (U.basicOpen_le i.1)) := by
+    presieveOfSections U s = .ofArrows _ (fun i : s ↦ homOfLE (U.basicOpen_le i.val)) := by
   refine funext₂ fun ⟨V, hV⟩ ⟨f, hf⟩ ↦ eq_iff_iff.mpr ⟨?_, ?_⟩
   · rintro ⟨f, hfs, rfl⟩
     exact .mk (ι := s) ⟨f, hfs⟩
   · rintro ⟨⟨f, hfs⟩⟩
     exact ⟨f, hfs, rfl⟩
 
-/--
-@isnad1 id=iff.0h5v.s11.1ce14fd09861 from=seed src=0 shape=c3a40c9d vocab=557763de
--/
 lemma generate_presieveOfSections
     {U V : X.AffineZariskiSite} {s : Set Γ(X, U.toOpens)} {f : V ⟶ U} :
     Sieve.generate (presieveOfSections U s) f ↔ ∃ f ∈ s, ∃ g, X.basicOpen (f * g) = V.toOpens := by
@@ -192,7 +166,7 @@ lemma generate_presieveOfSections
   constructor
   · rintro ⟨⟨W, hW⟩, ⟨f₁, hf₁⟩, -, ⟨f₂, hf₂s, rfl⟩, rfl⟩
     subst hf₁
-    obtain ⟨f₃, hf₃⟩ := U.2.basicOpen_basicOpen_is_basicOpen f₂ f₁
+    obtain ⟨f₃, hf₃⟩ := U.property.basicOpen_basicOpen_is_basicOpen f₂ f₁
     refine ⟨f₂, hf₂s, f₃, ?_⟩
     rw [X.basicOpen_mul, hf₃, inf_eq_right]
     exact X.basicOpen_le _
@@ -200,13 +174,10 @@ lemma generate_presieveOfSections
     refine ⟨U.basicOpen f₁, ⟨f₂ |_ _, ?_⟩, ⟨f₁, rfl⟩, ⟨f₁, hf₁s, rfl⟩, rfl⟩
     exact (X.basicOpen_res _ _).trans (X.basicOpen_mul _ _).symm
 
-/--
-@isnad1 id=iff.0h3v.s11.97a7eed4affb from=seed src=0 shape=c95a3ff9 vocab=9f702aff
--/
 lemma generate_presieveOfSections_mem_grothendieckTopology
     {U : X.AffineZariskiSite} {s : Set Γ(X, U.toOpens)} :
     Sieve.generate (presieveOfSections U s) ∈ grothendieckTopology X U ↔ Ideal.span s = ⊤ := by
-  rw [← U.2.self_le_iSup_basicOpen_iff, mem_grothendieckTopology, SetLike.le_def]
+  rw [← U.property.self_le_iSup_basicOpen_iff, mem_grothendieckTopology, le_iff_mem_imp_mem]
   refine forall₂_congr fun x hx ↦ ?_
   simp only [exists_and_left, TopologicalSpace.Opens.iSup_mk,
     TopologicalSpace.Opens.carrier_eq_coe, Set.iUnion_coe_set, TopologicalSpace.Opens.mem_mk,
@@ -218,12 +189,9 @@ lemma generate_presieveOfSections_mem_grothendieckTopology
   · rintro ⟨f, hfs, hxf⟩
     refine ⟨U.basicOpen _, ⟨f, hfs, 1, rfl⟩, ⟨_, rfl⟩, by simpa using hxf⟩
 
-/--
-@isnad1 id=iff.0h3v.s11.4e8f46318d01 from=seed src=0 shape=a23072df vocab=faa57e26
--/
 lemma mem_grothendieckTopology_iff_sectionsOfPresieve
     {U : X.AffineZariskiSite} {S : Sieve U} :
-    S ∈ grothendieckTopology X U ↔ Ideal.span (sectionsOfPresieve S.1) = ⊤ := by
+    S ∈ grothendieckTopology X U ↔ Ideal.span (sectionsOfPresieve S.arrows) = ⊤ := by
   rw [← generate_presieveOfSections_mem_grothendieckTopology, presieveOfSections_sectionsOfPresieve,
     Sieve.generate_sieve]
 
@@ -241,10 +209,10 @@ variable (X) in
 /-- The directed cover of a scheme indexed by `X.AffineZariskiSite`.
 Note the related `Scheme.directedAffineCover`, which has the same (defeq) cover but a different
 category instance on the indices. -/
-@[simps] abbrev directedCover : X.OpenCover where
+abbrev directedCover : X.OpenCover where
   I₀ := X.AffineZariskiSite
-  X U := U.1
-  f U := U.1.ι
+  X U := U.val
+  f U := U.val.ι
   mem₀ := by
     rw [presieve₀_mem_precoverage_iff]
     refine ⟨fun x ↦ ?_, inferInstance⟩
@@ -256,15 +224,16 @@ set_option backward.isDefEq.respectTransparency false in
 noncomputable instance : (Scheme.AffineZariskiSite.directedCover X).LocallyDirected where
   trans f := X.homOfLE (((Scheme.AffineZariskiSite.toOpensFunctor _).map f).le)
   directed {U V} x := by
-    let a := (pullback.fst _ _ ≫ U.1.ι) x
-    have haU : a ∈ U.1 := (pullback.fst U.1.ι V.1.ι x).2
-    have haV : a ∈ V.1 := by unfold a; rw [pullback.condition]; exact (pullback.snd U.1.ι V.1.ι x).2
-    obtain ⟨f, g, e, hxf⟩ := exists_basicOpen_le_affine_inter U.2 V.2 _ ⟨haU, haV⟩
+    let a := (pullback.fst _ _ ≫ U.val.ι) x
+    have haU : a ∈ U.val := (pullback.fst U.val.ι V.val.ι x).property
+    have haV : a ∈ V.val := by
+      unfold a; rw [pullback.condition]; exact (pullback.snd U.val.ι V.val.ι x).property
+    obtain ⟨f, g, e, hxf⟩ := exists_basicOpen_le_affine_inter U.property V.property _ ⟨haU, haV⟩
     refine ⟨U.basicOpen f, homOfLE (U.basicOpen_le f), eqToHom (Subtype.ext (by exact e)) ≫
       homOfLE (V.basicOpen_le g), ⟨a, hxf⟩, ?_⟩
-    apply (pullback.fst _ _ ≫ U.1.ι).isOpenEmbedding.injective
+    apply (pullback.fst _ _ ≫ U.val.ι).isOpenEmbedding.injective
     dsimp
-    change (pullback.lift _ _ _ ≫ pullback.fst _ _ ≫ U.1.ι) _ = _
+    change (pullback.lift _ _ _ ≫ pullback.fst _ _ ≫ U.val.ι) _ = _
     simp only [pullback.lift_fst_assoc, homOfLE_ι, Opens.ι_apply]
     rfl
 
@@ -293,20 +262,17 @@ variable (X) in
 @[simps] noncomputable def cocone :
     Limits.Cocone (toOpensFunctor X ⋙ X.presheaf.rightOp ⋙ Scheme.Spec) where
   pt := X
-  ι.app U := U.2.fromSpec
-  ι.naturality {U V} f := by dsimp; rw [V.2.map_fromSpec U.2]; simp
+  ι.app U := U.property.fromSpec
+  ι.naturality {U V} f := by dsimp; rw [V.property.map_fromSpec U.property]; simp
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=iff.0h3v.s10.a1a2c154fedf from=seed src=0 shape=58fb97b6 vocab=e1bedf53
--/
 lemma coequifibered_iff_forall_isLocalizationAway {F : X.AffineZariskiSiteᵒᵖ ⥤ CommRingCat}
     {α : (AffineZariskiSite.toOpensFunctor X).op ⋙ X.presheaf ⟶ F} :
-    α.Coequifibered ↔ ∀ (U : X.AffineZariskiSite) (f : Γ(X, U.1)),
+    α.Coequifibered ↔ ∀ (U : X.AffineZariskiSite) (f : Γ(X, U.val)),
       letI := (F.map (homOfLE (U.basicOpen_le f)).op).hom.toAlgebra
       IsLocalization.Away (α.app (.op U) f) (F.obj (.op (U.basicOpen f))) := by
-  trans ∀ (U : X.AffineZariskiSite) (f : Γ(X, U.1)),
+  trans ∀ (U : X.AffineZariskiSite) (f : Γ(X, U.val)),
     IsPushout (X.presheaf.map (homOfLE (X.basicOpen_le f)).op)
       (α.app _) (α.app (.op (U.basicOpen f))) (F.map (homOfLE (U.basicOpen_le f)).op)
   · refine ⟨fun H U f ↦ H (homOfLE (U.basicOpen_le f)).op, fun H ⟨V⟩ ⟨U⟩ ⟨f, hf⟩ ↦ ?_⟩
@@ -319,13 +285,11 @@ lemma coequifibered_iff_forall_isLocalizationAway {F : X.AffineZariskiSiteᵒᵖ
     (F.map (U.basicOpen_le f).hom.op).hom, (F.map (U.basicOpen_le f).hom.op).hom.comp αU.hom]
   have : IsScalarTower Γ(X, U.toOpens) Γ(X, X.basicOpen f) (F.obj (.op (U.basicOpen f))) :=
     .of_algebraMap_eq' congr($(α.naturality (U.basicOpen_le f).hom.op).hom).symm
-  have : IsLocalization.Away f Γ(X, X.basicOpen f) := U.2.isLocalization_basicOpen _
+  have : IsLocalization.Away f Γ(X, X.basicOpen f) := U.property.isLocalization_basicOpen _
   refine (CommRingCat.isPushout_iff_isPushout ..).trans ?_
   rw [Algebra.IsPushout.comm]
   refine (Algebra.isLocalization_iff_isPushout (.powers f) Γ(X, X.basicOpen f)).symm.trans ?_
   simp [RingHom.algebraMap_toAlgebra]
-
-@[deprecated (since := "2026-02-01")] alias PreservesLocalization := NatTrans.Coequifibered
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- The relative gluing data associated to a quasi-coherent `𝒪ₓ` algebra. -/
@@ -337,32 +301,9 @@ def relativeGluingData {F : X.AffineZariskiSiteᵒᵖ ⥤ CommRingCat}
   natTrans := Functor.whiskerRight α.rightOp Scheme.Spec ≫ (restrictIsoSpec X).inv
   equifibered := (H.rightOp.whiskerRight _).comp (.of_isIso _)
 
-/--
-@isnad1 id=islocall.0h4v.s8.97ec86c81b1b from=seed src=0 shape=39f2f381 vocab=da0d3421
--/
-@[deprecated "By `inferInstance`." (since := "2026-02-01")]
-lemma PreservesLocalization.isLocallyDirected (F : X.AffineZariskiSiteᵒᵖ ⥤ CommRingCat)
-    (α : (AffineZariskiSite.toOpensFunctor X).op ⋙ X.presheaf ⟶ F)
-    (H : α.Coequifibered) :
-    ((F.rightOp ⋙ Scheme.Spec) ⋙ Scheme.forget).IsLocallyDirected :=
-  (relativeGluingData H).instIsLocallyDirectedI₀CompFunctorForgetOfIsThin
-
-/--
-@isnad1 id=isopenim.0h7v.s8.eb6478d66a6e from=seed src=0 shape=d3d7a8d0 vocab=13756c8f
--/
-@[deprecated "By `inferInstance`." (since := "2026-02-01")]
-lemma PreservesLocalization.isOpenImmersion (F : X.AffineZariskiSiteᵒᵖ ⥤ CommRingCat)
-    (α : (AffineZariskiSite.toOpensFunctor X).op ⋙ X.presheaf ⟶ F)
-    (H : α.Coequifibered) :
-    ∀ ⦃U V⦄ (f : U ⟶ V), IsOpenImmersion ((F.rightOp ⋙ Scheme.Spec).map f) := by
-  exact fun U V ↦ (relativeGluingData H).instIsOpenImmersionMapI₀Functor
-
-/--
-@isnad1 id=eq.0h6v.s10.a6655e58c4ee from=seed src=0 shape=f150fb0e vocab=749429ba
--/
 lemma opensRange_relativeGluingData_map (F : X.AffineZariskiSiteᵒᵖ ⥤ CommRingCat)
     (α : (AffineZariskiSite.toOpensFunctor X).op ⋙ X.presheaf ⟶ F)
-    (H : α.Coequifibered) {U : X.AffineZariskiSite} (r : Γ(X, U.1)) :
+    (H : α.Coequifibered) {U : X.AffineZariskiSite} (r : Γ(X, U.val)) :
     ((relativeGluingData H).functor.map (homOfLE (U.basicOpen_le r))).opensRange =
       PrimeSpectrum.basicOpen (α.app (.op U) r) := by
   have := coequifibered_iff_forall_isLocalizationAway.mp H U r
@@ -370,27 +311,6 @@ lemma opensRange_relativeGluingData_map (F : X.AffineZariskiSiteᵒᵖ ⥤ CommR
   apply TopologicalSpace.Opens.coe_inj.mp ?_
   refine PrimeSpectrum.localization_away_comap_range (F.obj (.op <| U.basicOpen r))
     (α.app (.op U) r)
-
-/--
-@isnad1 id=eq.0h6v.s10.a6655e58c4ee from=seed src=0 shape=f150fb0e vocab=749429ba
--/
-@[deprecated (since := "2026-02-01")]
-alias PreservesLocalization.opensRange_map := opensRange_relativeGluingData_map
-
-set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=eq.0h5v.s10.004fc97c6305 from=seed src=0 shape=9220d45f vocab=deac9d9b
--/
-@[deprecated Cover.RelativeGluingData.toBase_preimage_eq_opensRange_ι (since := "2026-02-01")]
-lemma PreservesLocalization.colimitDesc_preimage (F : X.AffineZariskiSiteᵒᵖ ⥤ CommRingCat)
-    (α : (AffineZariskiSite.toOpensFunctor X).op ⋙ X.presheaf ⟶ F)
-    (H : α.Coequifibered) (U : X.AffineZariskiSite) :
-    (relativeGluingData H).toBase ⁻¹ᵁ U.1 = ((relativeGluingData H).cover.f U).opensRange := by
-  simpa using! (relativeGluingData H).toBase_preimage_eq_opensRange_ι U
-
-@[deprecated (since := "2026-02-01")]
-alias _root_.AlgebraicGeometry.Scheme.preservesLocalization_toOpensFunctor :=
-  NatTrans.Coequifibered.of_isIso
 
 set_option backward.isDefEq.respectTransparency false in
 variable (X) in
@@ -405,18 +325,18 @@ noncomputable def isColimitCocone : IsColimit (cocone X) :=
   haveI : IsIso ((colimit.isColimit F).desc (cocone X:)) := by
     refine (IsZariskiLocalAtTarget.iff_of_openCover (P := .isomorphisms _)
       (X.openCoverOfIsOpenCover _ (iSup_affineOpens_eq_top X))).mpr fun U ↦ ?_
-    change IsIso (pullback.snd (colimit.desc F (cocone X)) U.1.ι)
-    let e := IsOpenImmersion.isoOfRangeEq (pullback.fst (colimit.desc F (cocone X)) U.1.ι)
-      (U.2.isoSpec.hom ≫ colimit.ι F U) <| by
+    change IsIso (pullback.snd (colimit.desc F (cocone X)) U.val.ι)
+    let e := IsOpenImmersion.isoOfRangeEq (pullback.fst (colimit.desc F (cocone X)) U.val.ι)
+      (U.property.isoSpec.hom ≫ colimit.ι F U) <| by
       rw [Pullback.range_fst, Opens.range_ι, ← Hom.coe_opensRange, Hom.opensRange_comp_of_isIso,
         ← Scheme.Hom.coe_preimage]
-      convert! congr($(D.toBase_preimage_eq_opensRange_ι U).1)
+      convert! congr($(D.toBase_preimage_eq_opensRange_ι U).carrier)
       · delta cocone
         congr with U
         simp [D, relativeGluingData, restrictIsoSpec]
       · simp
-    convert! (inferInstance : IsIso e.hom)
-    rw [← cancel_mono U.1.ι, ← Iso.inv_comp_eq]
+    convert (inferInstance : IsIso e.hom)
+    rw [← cancel_mono U.val.ι, ← Iso.inv_comp_eq]
     simp [e, ← pullback.condition, IsAffineOpen.isoSpec_hom]
   .ofPointIso (colimit.isColimit F)
 

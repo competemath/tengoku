@@ -2,13 +2,14 @@
 Copyright (c) 2026 Yunzhou Xie. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Edison Xie
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.GroupTheory.GroupAction.Iwasawa
-public import Tengoku.Seed.GroupTheory.IsPerfect
 public import Tengoku.Seed.LinearAlgebra.Projectivization.PSL.Stabilizer
+
+import Tengoku.Seed.GroupTheory.IsPerfect
 
 /-!
 -/
@@ -84,7 +85,7 @@ noncomputable abbrev PSL2.Iwasawa : IwasawaStructure PSL(2, F) (ℙ F (Fin 2 →
   is_comm p := by
     have hSL : IsMulCommutative (lineStab (F := F) (ι := Fin 2) p.submodule) := by
       rw [← Projectivization.mk_rep p, Projectivization.submodule_mk]
-      exact lineStab_isMulCommutative_of_span p.rep p.rep_nonzero
+      exact lineStab_isMulCommutative_of_span p.rep
     exact Subgroup.map_isMulCommutative _ _
   is_conj g p := by
     obtain ⟨g_SL, rfl⟩ := QuotientGroup.mk_surjective g

@@ -2,12 +2,13 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Ext.Basic
-public import Tengoku.Seed.Algebra.Homology.DerivedCategory.TStructure
+
+import Tengoku.Seed.Algebra.Homology.DerivedCategory.TStructure
 
 /-!
 # Morphisms between bounded complexes are small
@@ -19,9 +20,9 @@ for any `n : ℤ`, which we phrase here by saying that
 `HasSmallLocalizedShiftedHom.{w} (HomologicalComplex.quasiIso _ _) ℤ K L` hold.
 
 ## TODO
+
 * When more definitions are introduced for t-structures (e.g. the heart),
   show that the conclusion holds when `K` and `L` are cohomologically bounded.
-
 -/
 
 public section
@@ -39,9 +40,6 @@ open Localization Limits ZeroObject DerivedCategory Pretriangulated
 namespace HasExt
 
 variable {C} in
-/--
-@isnad1 id=hassmall.0h5v.s7.4bb0c7c1cf00 from=seed src=0 shape=df4a932e vocab=fa601e0e
--/
 lemma hasSmallLocalizedShiftedHom_of_isLE_of_isGE
     [HasExt.{w} C] (K L : CochainComplex C ℤ)
     (a b : ℤ) [K.IsGE a] [K.IsLE a] [L.IsGE b] [L.IsLE b] :

@@ -2,7 +2,7 @@
 Copyright (c) 2023 Yaël Dillies, Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,6 +22,7 @@ example is `s = {0, ..., m}`, `t = {0, ..., n}` in the integers, which gives
 `s + t = {0, ..., m + n}` and `|s + t| = m + n + 1 = |s| + |t| - 1`.
 
 There are two kinds of proof of Cauchy-Davenport:
+
 * The first one works in linear orders by writing `a₁ < ... < aₖ` the elements of `s`,
   `b₁ < ... < bₗ` the elements of `t`, and arguing that `a₁ + b₁ < ... < aₖ + b₁ < ... < aₖ + bₗ`
   are distinct elements of `s + t`.
@@ -45,7 +46,7 @@ Version for `circle`.
 
 ## References
 
-* Matt DeVos, *On a generalization of the Cauchy-Davenport theorem*
+* {cite "devos2016"}[M. DeVos, _On a generalization of the Cauchy-Davenport theorem_]
 
 ## Tags
 

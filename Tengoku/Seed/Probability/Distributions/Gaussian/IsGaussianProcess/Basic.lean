@@ -2,7 +2,7 @@
 Copyright (c) 2025 Etienne Marion. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -49,8 +49,7 @@ lemma isProbabilityMeasure (hX : IsGaussianProcess X P) :
   hX.hasGaussianLaw Classical.ofNonempty |>.isProbabilityMeasure
 
 lemma aemeasurable (hX : IsGaussianProcess X P) (t : T) : AEMeasurable (X t) P :=
-  AEMeasurable.of_map_ne_zero
-    (hX.hasGaussianLaw {t}).isGaussian_map.toIsProbabilityMeasure.ne_zero |>.eval ⟨t, by simp⟩
+  (hX.hasGaussianLaw {t}).aemeasurable.eval ⟨t, by simp⟩
 
 /-- A modification of a Gaussian process is a Gaussian process. -/
 lemma congr (hX : IsGaussianProcess X P) (hXY : ∀ t, X t =ᵐ[P] Y t) :
@@ -80,27 +79,19 @@ lemma hasGaussianLaw_prodMk (hX : IsGaussianProcess X P) {s t : T} :
   classical
   exact (hX.hasGaussianLaw {s, t}).prodMk ⟨s, by simp⟩ ⟨t, by simp⟩
 
+@[to_fun hasGaussianLaw_fun_add]
 lemma hasGaussianLaw_add (hX : IsGaussianProcess X P) {s t : T} :
     HasGaussianLaw (X s + X t) P := hX.hasGaussianLaw_prodMk.add
 
-lemma hasGaussianLaw_fun_add (hX : IsGaussianProcess X P) {s t : T} :
-    HasGaussianLaw (fun ω ↦ X s ω + X t ω) P := hX.hasGaussianLaw_add
-
+@[to_fun hasGaussianLaw_fun_sub]
 lemma hasGaussianLaw_sub (hX : IsGaussianProcess X P) {s t : T} :
     HasGaussianLaw (X s - X t) P := hX.hasGaussianLaw_prodMk.sub
 
-lemma hasGaussianLaw_fun_sub (hX : IsGaussianProcess X P) {s t : T} :
-    HasGaussianLaw (fun ω ↦ X s ω - X t ω) P := hX.hasGaussianLaw_sub
-
+@[to_fun hasGaussianLaw_fun_sum]
 lemma hasGaussianLaw_sum (hX : IsGaussianProcess X P) {I : Finset T} :
     HasGaussianLaw (∑ i ∈ I, X i) P := by
-  convert! (hX.hasGaussianLaw I).sum
+  convert (hX.hasGaussianLaw I).sum
   simp [I.sum_attach X]
-
-lemma hasGaussianLaw_fun_sum (hX : IsGaussianProcess X P) {I : Finset T} :
-    HasGaussianLaw (fun ω ↦ ∑ i ∈ I, X i ω) P := by
-  convert! hX.hasGaussianLaw_sum (I := I)
-  simp
 
 /-- The increments of a Gaussian process are Gaussian. -/
 lemma hasGaussianLaw_increments (hX : IsGaussianProcess X P) {n : ℕ} {t : Fin (n + 1) → T} :
@@ -131,7 +122,7 @@ lemma of_isGaussianProcess (hX : IsGaussianProcess X P)
     choose J L hL using h
     classical
     let K : (I.biUnion J → E) →L[ℝ] I → F :=
-      { toFun x s := L s (fun t ↦ x ⟨t.1, mem_biUnion.2 ⟨s.1, s.2, t.2⟩⟩)
+      { toFun x s := L s (fun t ↦ x ⟨t.val, mem_biUnion.2 ⟨s.val, s.property, t.property⟩⟩)
         map_add' x y := by ext; simp [← Pi.add_def]
         map_smul' c x := by ext; simp [← Pi.smul_def] }
     have : (fun ω ↦ I.restrict (Y · ω)) = K ∘ (fun ω ↦ (I.biUnion J).restrict (X · ω)) := by

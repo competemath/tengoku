@@ -2,17 +2,18 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Adjunction.Restrict
+public import Tengoku.Seed.CategoryTheory.Monoidal.Braided.Opposite
 public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
-public import Tengoku.Seed.CategoryTheory.Monad.Adjunction
-public import Tengoku.Seed.CategoryTheory.Monoidal.Braided.Basic
 public import Tengoku.Seed.Tactic.TFAE
-/-!
 
+import Tengoku.Seed.CategoryTheory.Monad.Adjunction
+
+/-!
 # Day's reflection theorem
 
 Let `D` be a symmetric monoidal closed category and let `C` be a reflective subcategory. Day's
@@ -25,8 +26,9 @@ apply Day's reflection theorem to prove that `C` is also closed monoidal.
 
 ## References
 
-- We follow the proof on nLab, see https://ncatlab.org/nlab/show/Day%27s+reflection+theorem.
-- The original paper is [day1972] *A reflection theorem for closed categories*, by Day, 1972.
+* We follow the proof on nLab, see {url}`https://ncatlab.org/nlab/show/Day%27s+reflection+theorem`.
+* The original paper is {cite "day1972"}[B. Day, _A reflection theorem for closed categories_],
+  1972.
 -/
 
 @[expose] public section
@@ -73,7 +75,6 @@ private lemma adjRetraction_is_retraction (c : C) (d : D)
 
 attribute [local simp] Adjunction.homEquiv_unit Adjunction.homEquiv_counit
 
-set_option backward.defeqAttrib.useBackward true in
 /--
 Day's reflection theorem.
 
@@ -215,7 +216,6 @@ instance (c : C) (d : D) : IsIso (adj.unit.app ((ihom d).obj (R.obj c))) := by
   intro d d'
   infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Auxiliary definition for `monoidalClosed`. -/
 @[instance_reducible]
 noncomputable def closed (c : C) : Closed c where

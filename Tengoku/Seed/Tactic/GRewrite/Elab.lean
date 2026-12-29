@@ -2,27 +2,27 @@
 Copyright (c) 2025 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid, Sebastian Zimmer, Mario Carneiro, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Lean.Elab.Tactic.Rewrite
 public meta import Lean.Elab.ConfigEval
+public meta import Lean.Elab.Tactic.Rewrite
 public import Tengoku.Seed.Tactic.GRewrite.Core
-public import Lean.Elab.ConfigEval
+
 meta import Tengoku.Seed.Tactic.GRewrite.Core
+import Lean.Elab.ConfigEval
 
 /-!
-
 # The generalized rewriting tactic
 
 This file defines the tactics that use the backend defined in `Mathlib.Tactic.GRewrite.Core`:
-- `grewrite`
-- `grw`
-- `apply_rw`
-- `nth_grewrite`
-- `nth_grw`
 
+* `grewrite`
+* `grw`
+* `apply_rw`
+* `nth_grewrite`
+* `nth_grw`
 -/
 
 meta section
@@ -197,7 +197,7 @@ To rewrite only in the `n`-th position, use `nth_grw n`.
 
 Examples:
 
-```lean
+```code lean
 variable {a b c d n : ℤ}
 
 example (h₁ : a < b) (h₂ : b ≤ c) : a + d ≤ c + d := by

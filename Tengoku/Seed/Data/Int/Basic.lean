@@ -2,21 +2,22 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Int.Init
-public import Tengoku.Seed.Data.Nat.Basic
 public import Tengoku.Seed.Logic.Function.Basic
 public import Tengoku.Seed.Tactic.Conv
 public import Tengoku.Seed.Tactic.Convert
 public import Tengoku.Seed.Tactic.OfNat
 
+import Tengoku.Seed.Data.Nat.Basic
+
 /-!
 # Basic operations on the integers
 
-This file builds on `Data.Int.Init` by adding basic lemmas on integers.
+This file builds on `Data.Int.Init` by adding basic lemmas on integers
 depending on Mathlib definitions.
 -/
 
@@ -52,7 +53,7 @@ lemma strongRec_of_ge :
 
 end strongRec
 
-/-! ### nat abs -/
+/-! ## nat abs -/
 
 lemma natAbs_surjective : natAbs.Surjective := fun n => ⟨n, natAbs_natCast n⟩
 
@@ -61,7 +62,7 @@ lemma pow_right_injective (h : 1 < a.natAbs) : ((a ^ ·) : ℕ → ℤ).Injectiv
   convert! Nat.pow_right_injective h using 2
   rw [Function.comp_apply, natAbs_pow]
 
-/-! ### dvd -/
+/-! ## dvd -/
 
 @[norm_cast] theorem ofNat_dvd_natCast {x y : ℕ} : (ofNat(x) : ℤ) ∣ (y : ℤ) ↔ OfNat.ofNat x ∣ y :=
   natCast_dvd_natCast

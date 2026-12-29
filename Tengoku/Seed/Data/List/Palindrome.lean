@@ -2,23 +2,23 @@
 Copyright (c) 2020 Google LLC. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Wong
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.List.Induction
+import Tengoku.Seed.Data.List.Induction
 
 /-!
 # Palindromes
 
-This module defines *palindromes*, lists which are equal to their reverse.
+This module defines _palindromes_, lists which are equal to their reverse.
 
 The main result is the `Palindrome` inductive type, and its associated `Palindrome.rec` induction
 principle. Also provided are conversions to and from other equivalent definitions.
 
 ## References
 
-* [Pierre Castéran, *On palindromes*][casteran]
+* [Pierre Castéran, _On palindromes_][casteran]
 
 [casteran]: https://www.labri.fr/perso/casteran/CoqArt/inductive-prop-chap/palindrome.html
 
@@ -29,12 +29,12 @@ palindrome, reverse, induction
 
 public section
 
-
 variable {α β : Type*}
 
 namespace List
 
-/-- `Palindrome l` asserts that `l` is a palindrome. This is defined inductively:
+/--
+`Palindrome l` asserts that `l` is a palindrome. This is defined inductively:
 
 * The empty list is a palindrome;
 * A list with one element is a palindrome;

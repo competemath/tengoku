@@ -2,15 +2,14 @@
 Copyright (c) 2022 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.LiftingProperties.Basic
 public import Tengoku.Seed.CategoryTheory.Adjunction.Basic
+public import Tengoku.Seed.CategoryTheory.LiftingProperties.Basic
 
 /-!
-
 # Lifting properties and adjunction
 
 In this file, we obtain `Adjunction.HasLiftingProperty_iff`, which states
@@ -18,11 +17,9 @@ that when we have an adjunction `adj : G ⊣ F` between two functors `G : C ⥤ 
 and `F : D ⥤ C`, then a morphism of the form `G.map i` has the left lifting
 property in `D` with respect to a morphism `p` if and only the morphism `i`
 has the left lifting property in `C` with respect to `F.map p`.
-
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 

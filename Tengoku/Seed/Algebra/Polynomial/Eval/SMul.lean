@@ -2,20 +2,21 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Johannes Hölzl, Kim Morrison, Jens Wagemaker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.Degree.Support
 public import Tengoku.Seed.Algebra.Polynomial.Eval.Defs
+
+import Tengoku.Seed.Algebra.Polynomial.Degree.Support
 
 /-!
 # Evaluating polynomials and scalar multiplication
 
 ## Main results
+
 * `eval₂_smul`, `eval_smul`, `map_smul`, `comp_smul`: the functions preserve scalar multiplication
 * `Polynomial.leval`: `Polynomial.eval` as linear map
-
 -/
 
 @[expose] public section

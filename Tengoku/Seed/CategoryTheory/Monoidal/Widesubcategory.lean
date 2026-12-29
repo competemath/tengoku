@@ -2,15 +2,15 @@
 Copyright (c) 2026 Gaëtan Serré. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gaëtan Serré
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
 public import Tengoku.Seed.CategoryTheory.Localization.Monoidal.Basic
-public import Tengoku.Seed.CategoryTheory.Widesubcategory
 public import Tengoku.Seed.CategoryTheory.Monoidal.Mon
 public import Tengoku.Seed.CategoryTheory.Monoidal.Transport
+public import Tengoku.Seed.CategoryTheory.Widesubcategory
 
 /-!
 # Monoidal structures on wide subcategories
@@ -22,7 +22,6 @@ additional structures.
 We define stability classes under associators, unitors, and braidings, and use
 them to construct monoidal, braided, and symmetric structures on
 `WideSubcategory P`.
-
 -/
 
 public section
@@ -71,8 +70,8 @@ namespace WideSubcategory
 @[simps]
 instance [P.IsMonoidalStable] : MonoidalCategoryStruct (WideSubcategory P) where
   tensorObj c c' := ⟨c.obj ⊗ c'.obj⟩
-  whiskerLeft c _ _ f := ⟨c.obj ◁ f.1, P.whiskerLeft_mem _ _ f.2⟩
-  whiskerRight f c' := ⟨f.1 ▷ c'.obj, P.whiskerRight_mem _ f.2 _⟩
+  whiskerLeft c _ _ f := ⟨c.obj ◁ f.hom, P.whiskerLeft_mem _ _ f.property⟩
+  whiskerRight f c' := ⟨f.hom ▷ c'.obj, P.whiskerRight_mem _ f.property _⟩
   tensorUnit := ⟨𝟙_ C⟩
   associator _ _ _ :=
     isoMk (α_ _ _ _) (P.associator_hom_mem _ _ _) (P.associator_inv_mem _ _ _)
@@ -80,7 +79,7 @@ instance [P.IsMonoidalStable] : MonoidalCategoryStruct (WideSubcategory P) where
     isoMk (λ_ _) (P.leftUnitor_hom_mem _) (P.leftUnitor_inv_mem _)
   rightUnitor _ :=
     isoMk (ρ_ _) (P.rightUnitor_hom_mem _) (P.rightUnitor_inv_mem _)
-  tensorHom f g := ⟨f.1 ⊗ₘ g.1, P.tensorHom_mem _ _ f.2 g.2⟩
+  tensorHom f g := ⟨f.hom ⊗ₘ g.hom, P.tensorHom_mem _ _ f.property g.property⟩
 
 instance [P.IsMonoidalStable] : MonoidalCategory (WideSubcategory P) :=
   Monoidal.induced (wideSubcategoryInclusion P)

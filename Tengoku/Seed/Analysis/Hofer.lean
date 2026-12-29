@@ -2,7 +2,7 @@
 Copyright (c) 2020 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,23 +13,22 @@ public import Tengoku.Seed.Analysis.SpecificLimits.Basic
 
 This is an elementary lemma about complete metric spaces. It is motivated by an
 application to the bubbling-off analysis for holomorphic curves in symplectic topology.
-We are *very* far away from having these applications, but the proof here is a nice
+We are _very_ far away from having these applications, but the proof here is a nice
 example of a proof needing to construct a sequence by induction in the middle of the proof.
 
-## References:
+## References
 
-* H. Hofer and C. Viterbo, *The Weinstein conjecture in the presence of holomorphic spheres*
+* H. Hofer and C. Viterbo, _The Weinstein conjecture in the presence of holomorphic spheres_
 -/
 
 public section
 
-open Topology Filter Finset
+open Filter Finset
+
+open scoped Topology
 
 local notation "d" => dist
 
-/--
-@isnad1 id=ex.3h4v.s7.9455a603b66a from=seed src=0 shape=4f2e5ab0 vocab=bc4bfc84
--/
 theorem hofer {X : Type*} [MetricSpace X] [CompleteSpace X] (x : X) (ε : ℝ) (ε_pos : 0 < ε)
     {ϕ : X → ℝ} (cont : Continuous ϕ) (nonneg : ∀ y, 0 ≤ ϕ y) : ∃ ε' > 0, ∃ x' : X,
     ε' ≤ ε ∧ d x' x ≤ 2 * ε ∧ ε * ϕ x ≤ ε' * ϕ x' ∧ ∀ y, d x' y ≤ ε' → ϕ y ≤ 2 * ϕ x' := by
@@ -53,14 +52,14 @@ theorem hofer {X : Type*} [MetricSpace X] [CompleteSpace X] (x : X) (ε : ℝ) (
   have hu :
     ∀ n,
       d (u n) x ≤ 2 * ε ∧ 2 ^ n * ϕ x ≤ ϕ (u n) →
-        d (u n) (u <| n + 1) ≤ ε / 2 ^ n ∧ 2 * ϕ (u n) < ϕ (u <| n + 1) := by
-    exact fun n ↦ hF n (u n)
+        d (u n) (u <| n + 1) ≤ ε / 2 ^ n ∧ 2 * ϕ (u n) < ϕ (u <| n + 1) :=
+    fun n ↦ hF n (u n)
   -- Key properties of u, to be proven by induction
   have key : ∀ n, d (u n) (u (n + 1)) ≤ ε / 2 ^ n ∧ 2 * ϕ (u n) < ϕ (u (n + 1)) := by
     intro n
     induction n using Nat.case_strong_induction_on with
-    | hz => simpa [u, ε_pos.le] using! hu 0
-    | hi n IH =>
+    | zero => simpa [u, ε_pos.le] using! hu 0
+    | succ n IH =>
       have A : d (u (n + 1)) x ≤ 2 * ε := by
         rw [dist_comm]
         let r := range (n + 1) -- range (n+1) = {0, ..., n}
@@ -90,7 +89,7 @@ theorem hofer {X : Type*} [MetricSpace X] [CompleteSpace X] (x : X) (ε : ℝ) (
     suffices Tendsto v atTop atTop by rwa [tendsto_add_atTop_iff_nat] at this
     have hv₀ : 0 < v 0 := by
       calc
-        0 ≤ 2 * ϕ (u 0) := by specialize nonneg x; positivity
+        0 ≤ 2 * ϕ (u 0) := by specialize nonneg (u 0); positivity
         _ < ϕ (u (0 + 1)) := key₂ 0
     apply tendsto_atTop_of_geom_le hv₀ one_lt_two
     exact fun n => (key₂ (n + 1)).le

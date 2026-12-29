@@ -2,16 +2,18 @@
 Copyright (c) 2025 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Injective
-public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Connected
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.Coseparator
 public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.Preserves
-public import Tengoku.Seed.CategoryTheory.Preadditive.LiftToFinset
-public import Tengoku.Seed.CategoryTheory.Preadditive.Yoneda.Limits
+
+import Tengoku.Seed.Algebra.Category.ModuleCat.Injective
+import Tengoku.Seed.Algebra.Homology.ShortComplex.ExactFunctor
+import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Connected
+import Tengoku.Seed.CategoryTheory.Preadditive.LiftToFinset
+import Tengoku.Seed.CategoryTheory.Preadditive.Yoneda.Limits
 
 /-!
 # The Gabriel-Popescu theorem
@@ -22,7 +24,7 @@ We prove the following Gabriel-Popescu theorem: if `C` is a Grothendieck abelian
 
 We closely follow the elementary proof given by Barry Mitchell.
 
-## Future work
+## TODO
 
 The left adjoint `tensorObj G` actually exists as soon as `C` is cocomplete and additive, so the
 construction could be generalized.
@@ -31,7 +33,7 @@ The theorem as stated here implies that `C` is a Serre quotient of `ModuleCat (E
 
 ## References
 
-* [Barry Mitchell, *A quick proof of the Gabriel-Popesco theorem*][mitchell1981]
+* {cite "mitchell1981"}[B. Mitchell, _A quick proof of the Gabriel-Popesco theorem_]
 -/
 
 @[expose] public section
@@ -68,9 +70,6 @@ noncomputable def d {G A : C} {M : ModuleCat (End G)ᵐᵒᵖ}
     (g : M ⟶ ModuleCat.of (End G)ᵐᵒᵖ (G ⟶ A)) : ∐ (fun (_ : M) => G) ⟶ A :=
   Sigma.desc fun (m : M) => g m
 
-/--
-@isnad1 id=eq.0h6v.s10.ae1b7660e78e from=seed src=0 shape=1deb2943 vocab=c43f046f
--/
 @[reassoc]
 theorem ι_d {G A : C} {M : ModuleCat (End G)ᵐᵒᵖ} (g : M ⟶ ModuleCat.of (End G)ᵐᵒᵖ (G ⟶ A)) (m : M) :
     Sigma.ι _ m ≫ d g = g.hom m := by
@@ -79,9 +78,7 @@ theorem ι_d {G A : C} {M : ModuleCat (End G)ᵐᵒᵖ} (g : M ⟶ ModuleCat.of 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.defeqAttrib.useBackward true in
 attribute [local instance] IsFiltered.isConnected in
-/-- This is the "Lemma" in [mitchell1981].
-@isnad1 id=eq.2h7v.s9.ec2c000afc42 from=seed src=0 shape=639389e9 vocab=a449a527
--/
+/-- This is the "Lemma" in {cite "mitchell1981"}[Mitchell 1981]. -/
 theorem kernel_ι_d_comp_d {G : C} (hG : IsSeparator G) {A B : C} {M : ModuleCat (End G)ᵐᵒᵖ}
     (g : M ⟶ ModuleCat.of (End G)ᵐᵒᵖ (G ⟶ A)) (hg : Mono g)
     (f : M ⟶ ModuleCat.of (End G)ᵐᵒᵖ (G ⟶ B)) :
@@ -94,17 +91,14 @@ theorem kernel_ι_d_comp_d {G : C} (hG : IsSeparator G) {A B : C} {M : ModuleCat
   refine (Preadditive.isSeparator_iff G).1 hG _ (fun h => ?_)
   rw [Preadditive.comp_sum_assoc, Preadditive.comp_sum_assoc, Preadditive.sum_comp]
   simp only [Category.assoc, ι_d]
-  let r (x : F) : (End G)ᵐᵒᵖ := MulOpposite.op (h ≫ pullback.fst _ _ ≫ Sigma.π _ x)
-  suffices ∑ x ∈ F.attach, r x • f.hom x.1.as = 0 by simpa [End.smul_left, r] using this
+  let r (x : F) : (End G)ᵐᵒᵖ := MulOpposite.op (.of (h ≫ pullback.fst _ _ ≫ Sigma.π _ x))
+  suffices ∑ x ∈ F.attach, r x • f.hom x.val.as = 0 by simpa [End.smul_left, r] using this
   simp only [← map_smul, ← map_sum]
-  suffices ∑ x ∈ F.attach, r x • x.1.as = 0 by simp [this]
+  suffices ∑ x ∈ F.attach, r x • x.val.as = 0 by simp [this]
   simp only [← g.hom.map_eq_zero_iff ((ModuleCat.mono_iff_injective _).1 hg), map_sum, map_smul]
   simp only [← ι_d g, End.smul_left, MulOpposite.unop_op, Category.assoc, r]
   simp [← Preadditive.comp_sum, ← Preadditive.sum_comp', pullback.condition_assoc]
 
-/--
-@isnad1 id=ex.2h7v.s9.d005da28810f from=seed src=0 shape=883cf8be vocab=5e708ab6
--/
 theorem exists_d_comp_eq_d {G : C} (hG : IsSeparator G) {A} (B : C) [Injective B]
     {M : ModuleCat (End G)ᵐᵒᵖ} (g : M ⟶ ModuleCat.of (End G)ᵐᵒᵖ (G ⟶ A)) (hg : Mono g)
     (f : M ⟶ ModuleCat.of (End G)ᵐᵒᵖ (G ⟶ B)) : ∃ (l : A ⟶ B), d g ≫ l = d f := by
@@ -113,7 +107,7 @@ theorem exists_d_comp_eq_d {G : C} (hG : IsSeparator G) {A} (B : C) [Injective B
   let l₂ : A ⟶ B := Injective.factorThru l₁ (Limits.image.ι (d g))
   refine ⟨l₂, ?_⟩
   simp only [l₂, l₁]
-  conv_lhs => congr; rw [← Limits.image.fac (d g)]
+  conv_lhs => enter [1]; rw [← Limits.image.fac (d g)]
   simp [-Limits.image.fac]
 
 end GabrielPopescuAux
@@ -122,9 +116,7 @@ open GabrielPopescuAux
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Faithfulness follows because `G` is a separator, see
-`isSeparator_iff_faithful_preadditiveCoyonedaObj`.
-@isnad1 id=full.1h2v.s6.856b18272561 from=seed src=0 shape=202f08f1 vocab=1d543a18
--/
+`isSeparator_iff_faithful_preadditiveCoyonedaObj`. -/
 theorem GabrielPopescu.full (G : C) (hG : IsSeparator G) : (preadditiveCoyonedaObj G).Full where
   map_surjective {A B} f := by
     have := (isSeparator_iff_epi G).1 hG A
@@ -134,31 +126,28 @@ theorem GabrielPopescu.full (G : C) (hG : IsSeparator G) : (preadditiveCoyonedaO
     ext q
     simpa [-comp_epiDesc] using! Sigma.ι _ q ≫= comp_epiDesc _ _ h
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=preserve.1h2v.s6.b1701edc08da from=seed src=0 shape=202f08f1 vocab=c7996952
--/
 theorem GabrielPopescu.preservesInjectiveObjects (G : C) (hG : IsSeparator G) :
     (preadditiveCoyonedaObj G).PreservesInjectiveObjects where
   injective_obj {B} hB := by
     rw [← Module.injective_iff_injective_object]
-    simp only [preadditiveCoyonedaObj_obj_carrier]
     refine Module.Baer.injective (fun M g => ?_)
-    have h := exists_d_comp_eq_d hG B (ModuleCat.ofHom
-      ⟨⟨fun i => i.1.unop, by cat_disch⟩, by cat_disch⟩) ?_ (ModuleCat.ofHom g)
-    · obtain ⟨l, hl⟩ := h
-      refine ⟨((preadditiveCoyonedaObj G).map l).hom ∘ₗ
-        (Preadditive.homSelfLinearEquivEndMulOpposite G).symm.toLinearMap, ?_⟩
-      intro f hf
-      simpa [d] using! Sigma.ι _ ⟨f, hf⟩ ≫= hl
-    · rw [ModuleCat.mono_iff_injective]
-      cat_disch
+    let φ : M →ₗ[(End G)ᵐᵒᵖ] G ⟶ G :=
+      { toFun i := i.val.unop.asHom
+        map_add' := by simp
+        map_smul' := by cat_disch }
+    have : Mono (ModuleCat.ofHom φ) :=
+      (ModuleCat.mono_iff_injective _).2 (fun _ _ hf ↦ by
+        ext
+        apply MulOpposite.unop_injective
+        ext
+        exact hf)
+    obtain ⟨l, hl⟩ := exists_d_comp_eq_d hG B (ModuleCat.ofHom φ) inferInstance (ModuleCat.ofHom g)
+    exact ⟨((preadditiveCoyonedaObj G).map l).hom ∘ₗ
+      (Preadditive.homSelfLinearEquivEndMulOpposite G).symm.toLinearMap,
+      fun f hf ↦ by simpa [d] using! Sigma.ι _ ⟨f, hf⟩ ≫= hl⟩
 
 /-- `tensorObj G` is left exact: it is additive and preserves monomorphisms and cokernels,
-so it preserves homology and therefore finite limits.
-@isnad1 id=preserve.1h2v.s6.64e6dd393b00 from=seed src=0 shape=9deb8770 vocab=3fe6f8c1
--/
+so it preserves homology and therefore finite limits. -/
 theorem GabrielPopescu.preservesFiniteLimits (G : C) (hG : IsSeparator G) :
     PreservesFiniteLimits (tensorObj G) := by
   have := preservesInjectiveObjects G hG

@@ -2,7 +2,7 @@
 Copyright (c) 2022 Siddhartha Prasad, Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Siddhartha Prasad, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,8 @@ public import Tengoku.Seed.Algebra.Order.Monoid.Canonical.Defs
 public import Tengoku.Seed.Algebra.Ring.InjSurj
 public import Tengoku.Seed.Algebra.Ring.Pi
 public import Tengoku.Seed.Algebra.Ring.Prod
-public import Tengoku.Seed.Tactic.Monotonicity.Attr
+
+import Tengoku.Seed.Tactic.Monotonicity.Attr
 
 /-!
 # Kleene algebras
@@ -36,11 +37,11 @@ Kleene star, such that (informally) `a∗ = 1 + a + a * a + a * a * a + ...`
 
 ## References
 
-* [D. Kozen, *A completeness theorem for Kleene algebras and the algebra of regular events*]
-  [kozen1994]
-* https://planetmath.org/idempotentsemiring
-* https://encyclopediaofmath.org/wiki/Idempotent_semi-ring
-* https://planetmath.org/kleene_algebra
+* {cite "kozen1994"}[D. Kozen, _A completeness theorem for Kleene algebras and the algebra of
+  regular events_]
+* {url}`https://planetmath.org/idempotentsemiring`
+* {url}`https://encyclopediaofmath.org/wiki/Idempotent_semi-ring`
+* {url}`https://planetmath.org/kleene_algebra`
 
 ## TODO
 
@@ -73,7 +74,7 @@ class KStar (α : Type*) where
 
 @[inherit_doc] scoped[Computability] postfix:1024 "∗" => KStar.kstar
 
-open Computability
+open scoped Computability
 
 /-- A Kleene algebra is an idempotent semiring with an additional unary operator `kstar`
 (for Kleene star) that satisfies the following properties:
@@ -201,7 +202,7 @@ theorem le_kstar : a ≤ a∗ :=
 @[gcongr, mono]
 theorem kstar_mono : Monotone (KStar.kstar : α → α) :=
   fun _ _ h ↦
-    kstar_le_of_mul_le_left one_le_kstar <| kstar_mul_le (h.trans le_kstar) <| mul_kstar_le_kstar
+    kstar_le_of_mul_le_left one_le_kstar <| kstar_mul_le (h.trans le_kstar) mul_kstar_le_kstar
 
 @[simp]
 theorem kstar_eq_one : a∗ = 1 ↔ a ≤ 1 :=
@@ -216,7 +217,7 @@ theorem kstar_one : (1 : α)∗ = 1 :=
 
 @[simp]
 theorem kstar_mul_kstar (a : α) : a∗ * a∗ = a∗ :=
-  (mul_kstar_le le_rfl <| kstar_mul_le_kstar).antisymm <| le_mul_of_one_le_left' one_le_kstar
+  (mul_kstar_le le_rfl kstar_mul_le_kstar).antisymm <| le_mul_of_one_le_left' one_le_kstar
 
 @[simp]
 theorem kstar_eq_self : a∗ = a ↔ a * a = a ∧ 1 ≤ a :=

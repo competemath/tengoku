@@ -2,12 +2,11 @@
 Copyright (c) 2025 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.FGModuleCat.Basic
-public import Tengoku.Seed.RingTheory.Finiteness.Cardinality
 
 /-!
 # The category of finitely generated modules over a ring is essentially small
@@ -15,7 +14,6 @@ public import Tengoku.Seed.RingTheory.Finiteness.Cardinality
 This file proves that `FGModuleCat R`, the category of finitely generated modules over a ring `R`,
 is essentially small, by providing an explicit small model. However, for applications, it is
 recommended to use the standard `CategoryTheory.SmallModel (FGModuleCat R)` instead.
-
 -/
 
 @[expose] public section

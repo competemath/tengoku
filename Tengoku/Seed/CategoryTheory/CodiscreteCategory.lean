@@ -2,15 +2,12 @@
 Copyright (c) 2024 Alvaro Belmonte. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alvaro Belmonte, Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.EqToHom
-public import Tengoku.Seed.CategoryTheory.Pi.Basic
-public import Tengoku.Seed.Data.ULift
-public import Tengoku.Seed.CategoryTheory.Category.Cat
 public import Tengoku.Seed.CategoryTheory.Adjunction.Basic
+public import Tengoku.Seed.CategoryTheory.Category.Cat
 
 /-!
 # Codiscrete categories
@@ -131,7 +128,7 @@ def oppositeEquivalence (A : Type*) : (Codiscrete A)ᵒᵖ ≌ Codiscrete A wher
 
 /-- `Codiscrete.functorToCat` turns a type into a codiscrete category. -/
 def functorToCat : Type u ⥤ Cat.{0, u} where
-  obj A := Cat.of (Codiscrete A)
+  obj A := ↧(Codiscrete A)
   map f := (functorOfFun f).toCatHom
 
 open Adjunction Cat

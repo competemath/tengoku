@@ -2,15 +2,15 @@
 Copyright (c) 2022 Alex J. Best. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alex J. Best
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Squarefree.Basic
-public import Tengoku.Seed.Algebra.EuclideanDomain.Int
 public import Tengoku.Seed.Data.ZMod.Basic
 public import Tengoku.Seed.RingTheory.Nilpotent.Lemmas
-public import Tengoku.Seed.RingTheory.PrincipalIdealDomain
+
+import Tengoku.Seed.Algebra.EuclideanDomain.Int
+import Tengoku.Seed.RingTheory.PrincipalIdealDomain
 
 /-!
 # Ring-theoretic facts about `ZMod n`
@@ -49,4 +49,4 @@ theorem isReduced_zmod {n : ℕ} : IsReduced (ZMod n) ↔ Squarefree n ∨ n = 0
       Int.squarefree_natCast, Nat.cast_eq_zero]
 
 instance {n : ℕ} [Fact <| Squarefree n] : IsReduced (ZMod n) :=
-  isReduced_zmod.2 <| Or.inl <| Fact.out
+  isReduced_zmod.2 <| Or.inl Fact.out

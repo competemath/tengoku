@@ -2,23 +2,22 @@
 Copyright (c) 2026 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Basis.VectorSpace
-public import Tengoku.Seed.LinearAlgebra.TensorProduct.Basis
 public import Tengoku.Seed.Algebra.Algebra.Pi
-public import Tengoku.Seed.LinearAlgebra.TensorProduct.Pi
-public import Tengoku.Seed.RingTheory.Localization.Module
-public import Tengoku.Seed.Tactic.NormNum
+public import Tengoku.Seed.LinearAlgebra.Basis.VectorSpace
+
+import Tengoku.Seed.LinearAlgebra.TensorProduct.Basis
+import Tengoku.Seed.LinearAlgebra.TensorProduct.Pi
+import Tengoku.Seed.RingTheory.Localization.Module
+import Tengoku.Seed.Tactic.NormNum
 
 /-!
-
 # Base change for linear independence
 
 This file is a place to collect base change results for linear independence.
-
 -/
 
 public section

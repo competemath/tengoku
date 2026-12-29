@@ -2,15 +2,16 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.BoxIntegral.DivergenceTheorem
 public import Tengoku.Seed.Analysis.BoxIntegral.Integrability
 public import Tengoku.Seed.Analysis.Calculus.Deriv.Basic
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.Equiv
 public import Tengoku.Seed.MeasureTheory.Integral.Prod
+
+import Tengoku.Seed.Analysis.BoxIntegral.DivergenceTheorem
+import Tengoku.Seed.Analysis.Calculus.FDeriv.Equiv
 
 /-!
 # Divergence theorem for Bochner integral
@@ -53,7 +54,6 @@ divergence theorem, Bochner integral
 
 public section
 
-
 open Set Finset TopologicalSpace Function BoxIntegral MeasureTheory Filter
 
 open scoped Topology Interval
@@ -92,12 +92,10 @@ in several aspects.
 * We use Bochner integral instead of a Henstock-Kurzweil integral. This modification is done in
   `MeasureTheory.integral_divergence_of_hasFDerivWithinAt_off_countable_aux₁`. As a side effect
   of this change, we need to assume that the divergence is integrable.
-
 * We don't assume differentiability on the boundary of the box. This modification is done in
   `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable_aux₂`. To prove it, we
   choose an increasing sequence of smaller boxes that cover the interior of the original box, then
   apply the previous lemma to these smaller boxes and take the limit of both sides of the equation.
-
 * We assume `a ≤ b` instead of `∀ i, a i < b i`. This is the last step of the proof, and it is done
   in the main theorem `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`.
 -/
@@ -117,7 +115,7 @@ private theorem integral_divergence_of_hasFDerivWithinAt_off_countable_aux₁ (I
         ((∫ x in Box.Icc (I.face i), f (i.insertNth (I.upper i) x) i) -
           ∫ x in Box.Icc (I.face i), f (i.insertNth (I.lower i) x) i) := by
   wlog hE : CompleteSpace E generalizing
-  · simp [integral, hE]
+  · simp [integral_of_not_completeSpace hE]
   simp only [← setIntegral_congr_set (Box.coe_ae_eq_Icc _)]
   have A := (Hi.mono_set Box.coe_subset_Icc).hasBoxIntegral ⊥ rfl
   have B :=
@@ -126,7 +124,7 @@ private theorem integral_divergence_of_hasFDerivWithinAt_off_countable_aux₁ (I
       Hd _ ⟨hx.1, fun h => hx.2 ⟨h, hx.1⟩⟩
   rw [continuousOn_pi] at Hc
   refine (A.unique B).trans (sum_congr rfl fun i _ => ?_)
-  refine congr_arg₂ Sub.sub ?_ ?_
+  congrm ?_ - ?_
   · have := Box.continuousOn_face_Icc (Hc i) (Set.right_mem_Icc.2 (I.lower_le_upper i))
     have := (this.integrableOn_compact (μ := volume) (Box.isCompact_Icc _)).mono_set
       Box.coe_subset_Icc
@@ -263,7 +261,8 @@ We represent both faces `x i = a i` and `x i = b i` as the box
 `Fin.succAbove : Fin n ↪o Fin (n + 1)` is the order embedding with range `{i}ᶜ`. The restrictions
 of `f : ℝⁿ⁺¹ → Eⁿ⁺¹` to these faces are given by `f ∘ backFace i` and `f ∘ frontFace i`, where
 `backFace i = Fin.insertNth i (a i)` and `frontFace i = Fin.insertNth i (b i)` are embeddings
-`ℝⁿ → ℝⁿ⁺¹` that take `y : ℝⁿ` and insert `a i` (resp., `b i`) as `i`-th coordinate. -/
+`ℝⁿ → ℝⁿ⁺¹` that take `y : ℝⁿ` and insert `a i` (resp., `b i`) as `i`-th coordinate.
+-/
 theorem integral_divergence_of_hasFDerivAt_off_countable (hle : a ≤ b)
     (f : ℝⁿ⁺¹ → Eⁿ⁺¹) (f' : ℝⁿ⁺¹ → ℝⁿ⁺¹ →L[ℝ] Eⁿ⁺¹)
     (s : Set ℝⁿ⁺¹) (hs : s.Countable) (Hc : ContinuousOn f (Icc a b))
@@ -358,7 +357,6 @@ open scoped Interval
 
 open ContinuousLinearMap (smulRight)
 
-
 local macro:arg t:term:max noWs "¹" : term => `(Fin 1 → $t)
 local macro:arg t:term:max noWs "²" : term => `(Fin 2 → $t)
 
@@ -424,7 +422,8 @@ boundary.
 
 See also `MeasureTheory.integral2_divergence_prod_of_hasFDerivAt_off_countable` for a
 version that does not assume `a ≤ b` and uses iterated interval integral instead of the integral
-over `Icc a b`. -/
+over `Icc a b`.
+-/
 theorem integral_divergence_prod_Icc_of_hasFDerivAt_off_countable_of_le (f g : ℝ × ℝ → E)
     (f' g' : ℝ × ℝ → ℝ × ℝ →L[ℝ] E) (a b : ℝ × ℝ) (hle : a ≤ b) (s : Set (ℝ × ℝ)) (hs : s.Countable)
     (Hcf : ContinuousOn f (Icc a b)) (Hcg : ContinuousOn g (Icc a b))
@@ -479,7 +478,8 @@ version that does not assume `a ≤ b` and uses iterated interval integral inste
 over `Icc a b`.
 
 See also `integral_divergence_prod_Icc_of_hasFDerivAt_off_countable_of_le`
-for a version that assumes differentiability out of a countable set. -/
+for a version that assumes differentiability out of a countable set.
+-/
 theorem integral_divergence_prod_Icc_of_hasFDerivAt_of_le (f g : ℝ × ℝ → E)
     (f' g' : ℝ × ℝ → ℝ × ℝ →L[ℝ] E) (a b : ℝ × ℝ) (hle : a ≤ b)
     (Hcf : ContinuousOn f (Icc a b)) (Hcg : ContinuousOn g (Icc a b))
@@ -500,7 +500,8 @@ divergence of `F` inside the rectangle with vertices `(aᵢ, bⱼ)`, `i, j =1,2`
 the normal derivative of `F` along the boundary.
 
 See also `MeasureTheory.integral_divergence_prod_Icc_of_hasFDerivAt_off_countable_of_le`
-for a version that uses an integral over `Icc a b`, where `a b : ℝ × ℝ`, `a ≤ b`. -/
+for a version that uses an integral over `Icc a b`, where `a b : ℝ × ℝ`, `a ≤ b`.
+-/
 theorem integral2_divergence_prod_of_hasFDerivAt_off_countable (f g : ℝ × ℝ → E)
     (f' g' : ℝ × ℝ → ℝ × ℝ →L[ℝ] E) (a₁ a₂ b₁ b₂ : ℝ) (s : Set (ℝ × ℝ)) (hs : s.Countable)
     (Hcf : ContinuousOn f ([[a₁, b₁]] ×ˢ [[a₂, b₂]]))
@@ -517,12 +518,12 @@ theorem integral2_divergence_prod_of_hasFDerivAt_off_countable (f g : ℝ × ℝ
   · specialize this b₁ a₁
     rw [uIcc_comm b₁ a₁, min_comm b₁ a₁, max_comm b₁ a₁] at this
     simp only [intervalIntegral.integral_symm b₁ a₁]
-    refine (congr_arg Neg.neg (this Hcf Hcg Hdf Hdg Hi (le_of_not_ge h₁))).trans ?_; abel
+    refine congr(-$(this Hcf Hcg Hdf Hdg Hi (le_of_not_ge h₁))).trans ?_; abel
   wlog h₂ : a₂ ≤ b₂ generalizing a₂ b₂
   · specialize this b₂ a₂
     rw [uIcc_comm b₂ a₂, min_comm b₂ a₂, max_comm b₂ a₂] at this
     simp only [intervalIntegral.integral_symm b₂ a₂, intervalIntegral.integral_neg]
-    refine (congr_arg Neg.neg (this Hcf Hcg Hdf Hdg Hi (le_of_not_ge h₂))).trans ?_; abel
+    refine congr(-$(this Hcf Hcg Hdf Hdg Hi (le_of_not_ge h₂))).trans ?_; abel
   simp only [uIcc_of_le h₁, uIcc_of_le h₂, min_eq_left, max_eq_right, h₁, h₂] at Hcf Hcg Hdf Hdg Hi
   calc
     (∫ x in a₁..b₁, ∫ y in a₂..b₂, f' (x, y) (1, 0) + g' (x, y) (0, 1)) =
@@ -547,7 +548,8 @@ See also `MeasureTheory.integral_divergence_prod_Icc_of_hasFDerivAt_of_le`
 for a version that uses an integral over `Icc a b`, where `a b : ℝ × ℝ`, `a ≤ b`.
 
 See also `integral2_divergence_prod_of_hasFDerivAt_off_countable`
-for a version that assumes differentiability outside of a countable set. -/
+for a version that assumes differentiability outside of a countable set.
+-/
 theorem integral2_divergence_prod_of_hasFDerivAt (f g : ℝ × ℝ → E)
     (f' g' : ℝ × ℝ → ℝ × ℝ →L[ℝ] E) (a₁ a₂ b₁ b₂ : ℝ)
     (Hcf : ContinuousOn f ([[a₁, b₁]] ×ˢ [[a₂, b₂]]))

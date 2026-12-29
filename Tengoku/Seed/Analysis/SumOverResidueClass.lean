@@ -2,13 +2,14 @@
 Copyright (c) 2024 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Normed.Group.Real
 public import Tengoku.Seed.Data.ZMod.Basic
 public import Tengoku.Seed.Topology.Algebra.InfiniteSum.ENNReal
+
+import Tengoku.Seed.Analysis.Normed.Group.Real
 
 /-!
 # Sums over residue classes
@@ -21,7 +22,6 @@ mod `m ≠ 0` converges if and only if the sum over all of `ℕ` converges.
 -/
 
 public section
-
 
 lemma Finset.sum_indicator_mod {R : Type*} [AddCommMonoid R] (m : ℕ) [NeZero m] (f : ℕ → R) :
     f = ∑ a : ZMod m, {n : ℕ | (n : ZMod m) = a}.indicator f := by

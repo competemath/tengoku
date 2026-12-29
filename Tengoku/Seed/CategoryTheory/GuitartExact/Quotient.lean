@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,6 +14,7 @@ public import Tengoku.Seed.CategoryTheory.GuitartExact.Opposite
 
 Consider a commutative square of categories given by a natural isomorphism
 `e : T ⋙ R ≅ L ⋙ B`:
+
 ```
       T
  C₀ ----> H₀
@@ -34,7 +35,6 @@ between `f₀` and `f₁` for `P.map L`. The dual result is also obtained.
 This result shall be applied in the situation where `C₀` is a suitable
 full subcategory of a category `C` of homological complexes, and `H₀` and `H`
 are the corresponding homotopy categories (TODO @joelriou).
-
 -/
 
 public section
@@ -47,8 +47,6 @@ variable {C₀ C H₀ H : Type*} [Category* C₀] [Category* C] [Category* H₀]
   {T : C₀ ⥤ H₀} {L : C₀ ⥤ C} {R : H₀ ⥤ H} {B : C ⥤ H}
   [T.EssSurj] [T.Full] [B.Full]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 lemma quotient_of_nonempty_leftHomotopy (e : T ⋙ R ≅ L ⋙ B)
     (he : ∀ ⦃X₀ : C₀⦄ ⦃Y : C⦄ (f₀ f₁ : L.obj X₀ ⟶ Y) (_ : B.map f₀ = B.map f₁),
       ∃ (P : Precylinder X₀), T.map P.i₀ = T.map P.i₁ ∧
@@ -86,7 +84,6 @@ lemma quotient_of_nonempty_leftHomotopy (e : T ⋙ R ≅ L ⋙ B)
       CostructuredArrow.homMk (StructuredArrow.homMk P.i₁) (by simp [Z, Z', dsimp% h.h₁])
     Zigzag (Z s₁) A₁ := .of_hom f₁
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma quotient_of_nonempty_rightHomotopy (e : T ⋙ R ≅ L ⋙ B)
     (he : ∀ ⦃X : C⦄ ⦃Y₀ : C₀⦄ (f₀ f₁ : X ⟶ L.obj Y₀) (_ : B.map f₀ = B.map f₁),
       ∃ (P : PrepathObject Y₀), T.map P.p₀ = T.map P.p₁ ∧

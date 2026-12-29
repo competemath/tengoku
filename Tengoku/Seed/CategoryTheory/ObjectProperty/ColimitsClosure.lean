@@ -2,12 +2,12 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.LimitsClosure
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.ColimitsOfShape
+public import Tengoku.Seed.CategoryTheory.ObjectProperty.LimitsClosure
 
 /-!
 # Closure of a property of objects under colimits of certain shapes
@@ -19,7 +19,6 @@ and under certain smallness assumptions, we show that it is essentially small.
 
 (We deduce these results about the closure under colimits by dualising the
 results in the file `Mathlib/CategoryTheory/ObjectProperty/LimitsClosure.lean`.)
-
 -/
 
 public section

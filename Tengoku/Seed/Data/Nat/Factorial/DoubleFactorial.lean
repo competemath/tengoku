@@ -2,14 +2,13 @@
 Copyright (c) 2023 Jake Levinson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jake Levinson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Nat.Factorial.Basic
-public import Tengoku.Seed.Tactic.Ring
-public import Tengoku.Seed.Tactic.Positivity.Core
 public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Basic
+public import Tengoku.Seed.Tactic.Positivity.Core
+public import Tengoku.Seed.Tactic.Ring
 
 /-!
 # Double factorials
@@ -24,13 +23,12 @@ This file defines the double factorial,
 
 @[expose] public section
 
-
 open Nat
 
 namespace Nat
 
 /-- `Nat.doubleFactorial n` is the double factorial of `n`. -/
-@[simp]
+@[simp, oeis A006882]
 def doubleFactorial : ℕ → ℕ
   | 0 => 1
   | 1 => 1
@@ -88,12 +86,11 @@ open Lean Meta Qq
 
 /-- Extension for `Nat.doubleFactorial`. -/
 @[positivity Nat.doubleFactorial _]
-meta def evalDoubleFactorial : PositivityExt where eval {u α} _ pα? e :=
-  match pα? with | none => pure .none | some _ => do
+meta def evalDoubleFactorial : PositivityExt where eval {u α} _ _ e := do
   match u, α, e with
   | 0, ~q(ℕ), ~q(Nat.doubleFactorial $n) =>
     assumeInstancesCommute
-    return .positive q(Nat.doubleFactorial_pos $n)
+    return .nonzero q((Nat.doubleFactorial_pos $n).ne')
   | _, _ => throwError "not Nat.doubleFactorial"
 
 example (n : ℕ) : 0 < n‼ := by positivity

@@ -2,14 +2,14 @@
 Copyright (c) 2025 Emily Riehl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Emily Riehl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Bicategory.CatEnriched
 public import Tengoku.Seed.AlgebraicTopology.Quasicategory.Basic
 public import Tengoku.Seed.AlgebraicTopology.SimplicialCategory.SimplicialObject
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.HoFunctorMonoidal
+public import Tengoku.Seed.CategoryTheory.Bicategory.CatEnriched
 
 /-!
 # The strict bicategory of quasicategories
@@ -34,9 +34,8 @@ This strict bicategory serves as a setting to develop the formal category theory
 
 ## References
 
-* [Emily Riehl and Dominic Verity, Elements of ∞-Category Theory][RiehlVerity2022]
-* [Emily Riehl and Dominic Verity, The 2-category theory of quasi-categories][RiehlVerity2015]
-
+* {cite "RiehlVerity2022"}[E. Riehl, D. Verity, _Elements of ∞-Category Theory_]
+* {cite "RiehlVerity2015"}[E. Riehl, D. Verity, _The 2-category theory of quasi-categories_]
 -/
 
 @[expose] public section

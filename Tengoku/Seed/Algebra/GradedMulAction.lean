@@ -2,7 +2,7 @@
 Copyright (c) 2022 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -49,13 +49,11 @@ graded action
 
 public section
 
-
 variable {ιA ιB ιM : Type*}
 
 namespace GradedMonoid
 
 /-! ### Typeclasses -/
-
 
 section Defs
 
@@ -101,7 +99,6 @@ end GradedMonoid
 
 /-! ### Shorthands for creating instance of the above typeclasses for collections of subobjects -/
 
-
 section Subobjects
 
 variable {R : Type*}
@@ -115,12 +112,12 @@ class SetLike.GradedSMul {S R N M : Type*} [SetLike S R] [SetLike N M] [SMul R M
 instance SetLike.toGSMul {S R N M : Type*} [SetLike S R] [SetLike N M] [SMul R M] [VAdd ιA ιB]
     (A : ιA → S) (B : ιB → N) [SetLike.GradedSMul A B] :
     GradedMonoid.GSMul (fun i ↦ A i) fun i ↦ B i where
-  smul a b := ⟨a.1 • b.1, SetLike.GradedSMul.smul_mem a.2 b.2⟩
+  smul a b := ⟨a.val • b.val, SetLike.GradedSMul.smul_mem a.property b.property⟩
 
 @[simp]
 theorem SetLike.coe_GSMul {S R N M : Type*} [SetLike S R] [SetLike N M] [SMul R M] [VAdd ιA ιB]
     (A : ιA → S) (B : ιB → N) [SetLike.GradedSMul A B] {i : ιA} {j : ιB} (x : A i) (y : B j) :
-    (@GradedMonoid.GSMul.smul ιA ιB (fun i ↦ A i) (fun i ↦ B i) _ _ i j x y : M) = x.1 • y.1 :=
+    (@GradedMonoid.GSMul.smul ιA ιB (fun i ↦ A i) (fun i ↦ B i) _ _ i j x y : M) = x.val • y.val :=
   rfl
 
 /-- Internally graded version of `Mul.toSMul`. -/

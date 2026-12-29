@@ -2,29 +2,29 @@
 Copyright (c) 2019 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Fintype.EquivFin
-public import Tengoku.Seed.CategoryTheory.Discrete.Basic
-public import Tengoku.Seed.CategoryTheory.Opposites
 public import Tengoku.Seed.CategoryTheory.Category.ULift
+public import Tengoku.Seed.CategoryTheory.Discrete.Basic
+public import Tengoku.Seed.Data.Fintype.EquivFin
 
 /-!
 # Finite categories
 
 A category is finite in this sense if it has finitely many objects, and finitely many morphisms.
 
-## Implementation
-Prior to https://github.com/leanprover-community/mathlib4/pull/14046, `FinCategory` required a `DecidableEq` instance on the object and morphism types.
+## Implementation notes
+
+Prior to https://github.com/leanprover-community/mathlib4/pull/14046,
+`FinCategory` required a `DecidableEq` instance on the object and morphism types.
 This does not seem to have had any practical payoff (i.e. making some definition constructive)
 so we have removed these requirements to avoid
 having to supply instances or delay with non-defeq conflicts between instances.
 -/
 
 public section
-
 
 universe w v u
 
@@ -45,6 +45,8 @@ instance discreteHomFintype {α : Type*} (X Y : Discrete α) : Fintype (X ⟶ Y)
 class FinCategory (J : Type v) [SmallCategory J] where
   fintypeObj : Fintype J := by infer_instance
   fintypeHom : ∀ j j' : J, Fintype (j ⟶ j') := by infer_instance
+
+attribute [to_dual self] FinCategory.fintypeHom FinCategory.mk
 
 attribute [instance_reducible, instance] FinCategory.fintypeObj FinCategory.fintypeHom
 

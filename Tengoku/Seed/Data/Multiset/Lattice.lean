@@ -2,7 +2,7 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ via `to_dual`.
 -/
 
 @[expose] public section
-
 
 namespace Multiset
 
@@ -49,7 +48,7 @@ theorem sup_singleton {a : α} : ({a} : Multiset α).sup = a := sup_bot_eq _
 
 @[to_dual (attr := simp)]
 theorem sup_add (s₁ s₂ : Multiset α) : (s₁ + s₂).sup = s₁.sup ⊔ s₂.sup :=
-  Eq.trans (by simp [sup]) (fold_add _ _ _ _ _)
+  Eq.trans (by simp [sup]) (fold_add ..)
 
 @[to_dual (attr := simp) le_inf]
 theorem sup_le {s : Multiset α} {a : α} : s.sup ≤ a ↔ ∀ b ∈ s, b ≤ a :=

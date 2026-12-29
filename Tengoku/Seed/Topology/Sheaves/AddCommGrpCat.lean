@@ -2,18 +2,19 @@
 Copyright (c) 2026 Brian Nugent. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Brian Nugent
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
+public import Tengoku.Seed.Algebra.Category.Grp.FilteredColimits
+public import Tengoku.Seed.Algebra.Homology.ShortComplex.Ab
 public import Tengoku.Seed.Topology.Sheaves.Abelian
 
 /-!
 # Sheaves of abelian groups.
 
 Results for sheaves of abelian groups on topological spaces.
-
 -/
 
 public section
@@ -36,7 +37,7 @@ theorem Presheaf.sections_exact_of_exact
   exact (ShortComplex.ab_exact_iff (S.map F)).mp (((Functor.exact_tfae F).out 2 4 rfl rfl).mpr
     ⟨inferInstance, inferInstance⟩ S hS) _ h
 
-lemma Sheaf.sections_exact_of_left_exact {S : ShortComplex (TopCat.Sheaf AddCommGrpCat X)}
+lemma Sheaf.sections_exact_of_left_exact {S : ShortComplex (TopCat.Sheaf AddCommGrpCat.{u} X)}
     (hS : S.Exact) (hf : Mono S.f) (s : S.X₂.obj.obj (Opposite.op U))
     (h : S.g.hom.app (Opposite.op U) s = 0) :
     ∃ (t : S.X₁.obj.obj (Opposite.op U)), S.f.hom.app (Opposite.op U) t = s :=

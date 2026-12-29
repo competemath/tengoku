@@ -2,20 +2,22 @@
 Copyright (c) 2025 Yizheng Zhu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yizheng Zhu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Interval.Finset.Gaps
 public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Basic
+public import Tengoku.Seed.Order.Interval.Finset.Gaps
+
 /-!
 # Sum of gaps
 
 This file proves that given a function `g` on `[a, b]`, `g b - g a` can be split according to a
 given finite collection of pairwise disjoint closed subintervals of `[a, b]`. It is the sum of two
 terms:
-- the sum of `g y - g x` for `[x, y]` in the collection,
-- the sum of `g y - g x` for `[x, y]` in the complement (modulo endpoints) of the union of the
+
+* the sum of `g y - g x` for `[x, y]` in the collection,
+* the sum of `g y - g x` for `[x, y]` in the complement (modulo endpoints) of the union of the
   collection in `[a, b]`.
 
 We use `Finset.intervalGapsWithin` to encode the complement.
@@ -28,12 +30,14 @@ Technically, we don't require pairwise disjointness or endpoints to be within `[
 require that `a ≤ b`, but it makes the most sense if they are actually satisfied.
 -/
 
+open scoped Finset
+
 public section
 
 open Fin Fin.NatCast
 
 variable {α β : Type*} [LinearOrder α] [CommGroup β]
-  (F : Finset (α × α)) {k : ℕ} (h : F.card = k) {a b : α}
+  (F : Finset (α × α)) {k : ℕ} (h : #F = k) {a b : α}
   (g : α → β)
 
 @[to_additive]
