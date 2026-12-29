@@ -53,7 +53,9 @@ def _root_.Tengoku.AndersonConjecture.P_pre : Ideal (MvPowerSeries (Fin 3) ℂ) 
   Ideal.span {X 0, X 1}
 
 open MvPowerSeries in
-/-- conj_I ≤ P_pre: x²-yz ∈ (X₀, X₁) since x² ∈ (X₀) and yz ∈ (X₁).-/
+/-- conj_I ≤ P_pre: x²-yz ∈ (X₀, X₁) since x² ∈ (X₀) and yz ∈ (X₁).
+@isnad1 id=le.0h0v.s6.e4d5d308a5ce from=translated src=- shape=5a72cefd vocab=66081d61
+-/
 theorem _root_.Tengoku.AndersonConjecture.conj_I_le_P_pre : conj_I ≤ P_pre := by
   rw [conj_I, Ideal.span_le]
   intro f hf
@@ -71,7 +73,9 @@ def _root_.Tengoku.AndersonConjecture.divX (s : Fin 3) (f : MvPowerSeries (Fin 3
   fun m => f (m + Finsupp.single s 1)
 
 open MvPowerSeries in
-/-- f - X s * divX s f vanishes whenever m s ≥ 1, and equals f(m) when m s = 0.-/
+/-- f - X s * divX s f vanishes whenever m s ≥ 1, and equals f(m) when m s = 0.
+@isnad1 id=eq.0h3v.s9.f7965b7d7b94 from=translated src=- shape=976b3c38 vocab=9c8b26ba
+-/
 theorem _root_.Tengoku.AndersonConjecture.coeff_sub_X_mul_divX
     (s : Fin 3) (f : MvPowerSeries (Fin 3) ℂ) (m : Fin 3 →₀ ℕ) :
     MvPowerSeries.coeff m (f - X s * divX s f) =
@@ -101,7 +105,9 @@ theorem _root_.Tengoku.AndersonConjecture.coeff_sub_X_mul_divX
     · exact Nat.zero_le _
 
 open MvPowerSeries in
-/-- ker phiToPS = P_pre.-/
+/-- ker phiToPS = P_pre.
+@isnad1 id=eq.0h0v.s5.28fff0bdfe1f from=translated src=- shape=0ab75d60 vocab=3ce790f9
+-/
 theorem _root_.Tengoku.AndersonConjecture.ker_phiToPS_eq : RingHom.ker phiToPS = P_pre := by
   apply le_antisymm
   · intro f hf
@@ -172,17 +178,24 @@ theorem _root_.Tengoku.AndersonConjecture.ker_phiToPS_eq : RingHom.ker phiToPS =
       · rfl
 
 open MvPowerSeries in
-/-- P_pre is prime because ker phiToPS = P_pre and PowerSeries ℂ is a domain.-/
+/-- P_pre is prime because ker phiToPS = P_pre and PowerSeries ℂ is a domain.
+@isnad1 id=isprime.0h0v.s4.ae2108d96d09 from=translated src=- shape=6cb9e56d vocab=2fc86d25
+-/
 instance _root_.Tengoku.AndersonConjecture.P_pre_isPrime : P_pre.IsPrime := by
   rw [← ker_phiToPS_eq]
   exact RingHom.ker_isPrime phiToPS
 
 open MvPowerSeries in
-/-- Q = Ideal.map (mk conj_I) P_pre.-/
+/-- Q = Ideal.map (mk conj_I) P_pre.
+@isnad1 id=eq.0h0v.s7.d086fdd219a1 from=translated src=- shape=f5757cd1 vocab=59e6bc01
+-/
 theorem _root_.Tengoku.AndersonConjecture.Q_eq_map_P_pre :
     Q = Ideal.map (Ideal.Quotient.mk conj_I) P_pre := by
   simp only [Q, P_pre, Ideal.map_span, Set.image_insert_eq, Set.image_singleton]
 
+/--
+@isnad1 id=isprime.0h0v.s4.66dc77ed14e3 from=translated src=- shape=25b03439 vocab=e03faf00
+-/
 theorem _root_.Tengoku.AndersonConjecture.Q_isPrime : Q.IsPrime := by
   rw [Q_eq_map_P_pre]
   exact Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective
@@ -194,6 +207,9 @@ open MvPowerSeries in
 noncomputable def _root_.Tengoku.AndersonConjecture.negSubst_map : Fin 2 → MvPowerSeries (Fin 2) ℂ :=
   fun i => -(X i)
 
+/--
+@isnad1 id=hassubst.0h0v.s4.7d356f8aa082 from=translated src=- shape=434a9ff5 vocab=39309a77
+-/
 lemma _root_.Tengoku.AndersonConjecture.negSubst_hasSubst : MvPowerSeries.HasSubst negSubst_map := by
   apply MvPowerSeries.hasSubst_of_constantCoeff_zero
   intro s
@@ -204,12 +220,18 @@ noncomputable def _root_.Tengoku.AndersonConjecture.negSubst :
   MvPowerSeries.substAlgHom negSubst_hasSubst
 
 open MvPowerSeries in
+/--
+@isnad1 id=eq.0h1v.s8.c679dce096f0 from=translated src=- shape=a60fffee vocab=87340d20
+-/
 lemma _root_.Tengoku.AndersonConjecture.negSubst_X (i : Fin 2) : negSubst (X i) = -(X i) := by
   change MvPowerSeries.substAlgHom negSubst_hasSubst (X i) = -(X i)
   rw [MvPowerSeries.substAlgHom_X]
   rfl
 
 open MvPowerSeries in
+/--
+@isnad1 id=eq.0h1v.s7.691d7052f8c8 from=translated src=- shape=a2773449 vocab=b0ed9cbc
+-/
 lemma _root_.Tengoku.AndersonConjecture.negSubst_ψ_map (i : Fin 3) : negSubst (ψ_map i) = ψ_map i := by
   fin_cases i
   · change negSubst (X 0 * X 1) = X 0 * X 1
@@ -220,6 +242,9 @@ lemma _root_.Tengoku.AndersonConjecture.negSubst_ψ_map (i : Fin 3) : negSubst (
     rw [map_pow, negSubst_X, neg_sq]
 
 open MvPowerSeries in
+/--
+@isnad1 id=eq.0h1v.s8.319dd796e282 from=translated src=- shape=0a1ded2e vocab=072161bf
+-/
 lemma _root_.Tengoku.AndersonConjecture.negSubst_comp_ψ_hom (f : MvPowerSeries (Fin 3) ℂ) :
     negSubst (ψ_hom f) = ψ_hom f := by
   have h1 : negSubst (ψ_hom f) =
@@ -241,10 +266,16 @@ lemma _root_.Tengoku.AndersonConjecture.negSubst_comp_ψ_hom (f : MvPowerSeries 
     rw [ψ_hom, MvPowerSeries.coe_substAlgHom]]
 
 open MvPowerSeries in
+/--
+@isnad1 id=eq.0h1v.s6.364f517c574e from=translated src=- shape=bb42872d vocab=35826984
+-/
 lemma _root_.Tengoku.AndersonConjecture.negSubst_map_eq (s : Fin 2) :
     negSubst_map s = ((-1 : ℂ) • MvPowerSeries.X s : MvPowerSeries (Fin 2) ℂ) := by
   simp [negSubst_map]
 
+/--
+@isnad1 id=eq.1h2v.s7.584561a4a247 from=translated src=- shape=384e43f6 vocab=3ec44eda
+-/
 lemma Finsupp.sum_fin2
     (m : Fin 2 →₀ ℕ) (f : Fin 2 → ℕ → ℕ) (hf : ∀ i, f i 0 = 0) :
     m.sum f = f 0 (m 0) + f 1 (m 1) := by
@@ -258,6 +289,9 @@ lemma Finsupp.sum_fin2
   simp [Finset.univ_fin2]
 
 open MvPowerSeries in
+/--
+@isnad1 id=eq.0h2v.s9.87338228a337 from=translated src=- shape=eba3ca12 vocab=dde4ebd8
+-/
 lemma _root_.Tengoku.AndersonConjecture.coeff_negSubst (g : MvPowerSeries (Fin 2) ℂ) (m : Fin 2 →₀ ℕ) :
     MvPowerSeries.coeff m (negSubst g) = (-1) ^ (m 0 + m 1) * MvPowerSeries.coeff m g := by
   have hns : negSubst g = MvPowerSeries.subst negSubst_map g := by
@@ -285,10 +319,16 @@ lemma _root_.Tengoku.AndersonConjecture.coeff_negSubst (g : MvPowerSeries (Fin 2
     simp only [ite_eq_right (Ne.symm hd), mul_zero]
 
 open MvPowerSeries in
+/--
+@isnad1 id=le.0h0v.s7.29ce8082c4b3 from=translated src=- shape=228d301a vocab=342a2630
+-/
 lemma _root_.Tengoku.AndersonConjecture.Q_le_maximalIdeal : Q ≤ IsLocalRing.maximalIdeal T :=
   IsLocalRing.le_maximalIdeal Q_isPrime.ne_top
 
 open MvPowerSeries in
+/--
+@isnad1 id=not.0h0v.s9.6f08f6b45f1d from=translated src=- shape=d97f4295 vocab=2ded5d8e
+-/
 lemma _root_.Tengoku.AndersonConjecture.mk_X2_not_mem_Q :
     (Ideal.Quotient.mk conj_I (X (2 : Fin 3)) : T) ∉ Q := by
   rw [Q_eq_map_P_pre]

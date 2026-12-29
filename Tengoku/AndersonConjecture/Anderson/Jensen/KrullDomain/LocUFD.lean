@@ -23,7 +23,9 @@ section LocUFD
 variable {R₀ : Type*} [CommRing R₀] [IsDomain R₀] [UniqueFactorizationMonoid R₀]
 
 omit [UniqueFactorizationMonoid R₀] in
-/-- A prime element p that doesn't divide any power of y stays prime in R[y⁻¹].-/
+/-- A prime element p that doesn't divide any power of y stays prime in R[y⁻¹].
+@isnad1 id=prime.2h3v.s8.46255ac38b56 from=translated src=- shape=5ba104d7 vocab=6fa5b6c5
+-/
 lemma _root_.Tengoku.AndersonConjecture.prime_algebraMap_of_not_dvd_pow (y p : R₀) (hp : Prime p)
     (hpy : ∀ n : ℕ, ¬ p ∣ y ^ n) :
     Prime (algebraMap R₀ (Localization.Away y) p) := by
@@ -53,7 +55,9 @@ lemma _root_.Tengoku.AndersonConjecture.prime_algebraMap_of_not_dvd_pow (y p : R
       obtain ⟨n, rfl⟩ := (hxM : x ∈ Submonoid.powers y)
       exact hpy n hxI)
 
-/-- In a UFD, the localization away from a nonzero element is a UFD.-/
+/-- In a UFD, the localization away from a nonzero element is a UFD.
+@isnad1 id=uniquefa.1h2v.s5.0ad8fc7a84df from=translated src=- shape=dec64591 vocab=46bbc1e4
+-/
 theorem _root_.Tengoku.AndersonConjecture.localization_away_UFD (y : R₀) (hy : y ≠ 0) :
     UniqueFactorizationMonoid (Localization.Away y) := by
   open Classical in
@@ -135,7 +139,9 @@ theorem _root_.Tengoku.AndersonConjecture.localization_away_UFD (y : R₀) (hy :
 
 /-- In a UFD, the localization at any submonoid of non-zero-divisors
 is a UFD. Generalizes `localization_away_UFD` to an arbitrary
-submonoid `M`.-/
+submonoid `M`.
+@isnad1 id=uniquefa.1h3v.s6.3e82eba6f879 from=translated src=- shape=e3e630ac vocab=bf079896
+-/
 theorem _root_.Tengoku.AndersonConjecture.localization_submonoid_UFD {S : Type*} [CommRing S]
     [Algebra R₀ S] {M : Submonoid R₀} [IsLocalization M S]
     (hM : M ≤ nonZeroDivisors R₀) :

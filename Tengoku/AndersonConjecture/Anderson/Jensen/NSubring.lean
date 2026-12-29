@@ -90,7 +90,9 @@ In characteristic 0 over ℂ, this is essentially ℚ embedded in T.
 -/
 
 /-- The prime subring of T (image of ℤ → T), localized at its intersection with M,
-is an N-subring when T has depth ≥ 2 and no integer is a zero divisor.-/
+is an N-subring when T has depth ≥ 2 and no integer is a zero divisor.
+@isnad1 id=ex.1h1v.s7.aabf225506b1 from=translated src=- shape=5c174d17 vocab=bfedb1f0
+-/
 theorem _root_.Tengoku.AndersonConjecture.initial_NSubring
     [IsAdicComplete (IsLocalRing.maximalIdeal T) T]
     (hchar : ∀ (n : ℤ), n ≠ 0 → (algebraMap ℤ T n) ≠ 0) :
@@ -180,7 +182,9 @@ theorem _root_.Tengoku.AndersonConjecture.initial_NSubring
 def Tengoku.AndersonConjecture.NSubring.subtype (N : NSubring T) : N.carrier →+* T :=
   N.carrier.subtype
 
-/-- Two N-subrings are equal if their carriers are equal.-/
+/-- Two N-subrings are equal if their carriers are equal.
+@isnad1 id=eq.1h3v.s6.d4d4125d2ce9 from=translated src=- shape=296f7bd8 vocab=641225ac
+-/
 theorem Tengoku.AndersonConjecture.NSubring.ext {N₁ N₂ : NSubring T} (h : N₁.carrier = N₂.carrier) : N₁ = N₂ := by
   cases N₁
   cases N₂

@@ -28,6 +28,9 @@ For a Noetherian local domain R:
 Here R̂ = AdicCompletion (IsLocalRing.maximalIdeal R) R,
 and contraction = Ideal.comap (algebraMap R R̂).
 -/
+/--
+@isnad1 id=ismaxima.0h1v.s8.9a4a60eddded from=translated src=- shape=30750301 vocab=fbcb7ad3
+-/
 lemma _root_.Tengoku.AndersonConjecture.Mhat_isMaximal
     (R : Type*) [CommRing R] [IsLocalRing R] [IsNoetherianRing R] :
     (Ideal.map (algebraMap R (AdicCompletion (IsLocalRing.maximalIdeal R) R))
@@ -85,6 +88,9 @@ For a 1-dimensional Noetherian local domain:
 We state this as two implications + the general QC → WQC.
 -/
 
+/--
+@isnad1 id=iff.1h1v.s5.d96327b7a43c from=translated src=- shape=23fab471 vocab=1942b4cb
+-/
 theorem _root_.Tengoku.AndersonConjecture.dim1_qc_iff_wqc
     (R : Type*) [CommRing R] [IsLocalRing R] [IsNoetherianRing R] [IsDomain R]
     (hdim : ringKrullDim R = 1) :

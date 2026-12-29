@@ -27,7 +27,9 @@ section KernelEvalₐ
 
 variable (I : Ideal R)
 
-/-- `(map f I)ⁿ ⊆ ker(evalₐ I n)`: elements from I^n evaluate to zero.-/
+/-- `(map f I)ⁿ ⊆ ker(evalₐ I n)`: elements from I^n evaluate to zero.
+@isnad1 id=le.0h3v.s9.a43bc9a55816 from=translated src=- shape=b8df0317 vocab=e4828b68
+-/
 lemma _root_.Tengoku.AndersonConjecture.map_pow_le_ker_evalₐ (n : ℕ) :
     Ideal.map (algebraMap R (AdicCompletion I R)) (I ^ n) ≤
     RingHom.ker (AdicCompletion.evalₐ I n).toRingHom := by
@@ -38,7 +40,9 @@ lemma _root_.Tengoku.AndersonConjecture.map_pow_le_ker_evalₐ (n : ℕ) :
   rw [evalₐ_of]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr hr
 
-/-- `ker(evalₐ M n) = M̂ⁿ` for Noetherian local R.-/
+/-- `ker(evalₐ M n) = M̂ⁿ` for Noetherian local R.
+@isnad1 id=eq.0h2v.s10.a3343c07084d from=translated src=- shape=e0616c15 vocab=f8a5707f
+-/
 lemma _root_.Tengoku.AndersonConjecture.ker_evalₐ_eq [IsLocalRing R] [IsNoetherianRing R] (n : ℕ) :
     RingHom.ker (evalₐ (IsLocalRing.maximalIdeal R) n).toRingHom =
     Ideal.map (algebraMap R (AdicCompletion (IsLocalRing.maximalIdeal R) R))
@@ -50,7 +54,9 @@ lemma _root_.Tengoku.AndersonConjecture.ker_evalₐ_eq [IsLocalRing R] [IsNoethe
   · rw [← Ideal.map_pow]
     exact map_pow_le_ker_evalₐ (IsLocalRing.maximalIdeal R) n
 
-/-- Evaluations are stable along Cauchy sequences.-/
+/-- Evaluations are stable along Cauchy sequences.
+@isnad1 id=eq.2h5v.s11.859cec5d2259 from=translated src=- shape=0e24e663 vocab=e85eb6d9
+-/
 lemma _root_.Tengoku.AndersonConjecture.eval_cauchy_stable (f : ℕ → AdicCompletion I R)
     (hf : ∀ {m n : ℕ}, m ≤ n →
       SModEq (I ^ m • (⊤ : Submodule R (AdicCompletion I R))) (f m) (f n))
@@ -62,7 +68,9 @@ lemma _root_.Tengoku.AndersonConjecture.eval_cauchy_stable (f : ℕ → AdicComp
   rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, map_sub, sub_eq_zero] at this
   exact this.symm
 
-/-- `factorPow ∘ evalₐ n = evalₐ m` for m ≤ n.-/
+/-- `factorPow ∘ evalₐ n = evalₐ m` for m ≤ n.
+@isnad1 id=eq.1h5v.s11.b28f3d5ba92d from=translated src=- shape=576c93d7 vocab=a954745f
+-/
 lemma _root_.Tengoku.AndersonConjecture.factorPow_comp_evalₐ_noeth {m n : ℕ} (hmn : m ≤ n) (x : AdicCompletion I R) :
     Ideal.Quotient.factorPow I hmn (evalₐ I n x) = evalₐ I m x := by
   apply induction_on I R
@@ -128,7 +136,9 @@ noncomputable def _root_.Tengoku.AndersonConjecture.buildSeq {α : Type*} {P : �
   fun K => Nat.rec base (fun K prev => step K prev) K
 
 omit [IsLocalRing R] [IsNoetherianRing R] in
-/-- Auxiliary: lift elements of Mi^K • FN(n0) to I₀ with evalₐ compatibility.-/
+/-- Auxiliary: lift elements of Mi^K • FN(n0) to I₀ with evalₐ compatibility.
+@isnad1 id=ex.3h8v.s12.f50cc2261429 from=translated src=- shape=96469a2e vocab=9a10ac24
+-/
 lemma _root_.Tengoku.AndersonConjecture.smul_lift_of_filtration
     (Mi : Ideal R)
     (n0 K : ℕ)
@@ -174,7 +184,9 @@ lemma _root_.Tengoku.AndersonConjecture.smul_lift_of_filtration
     exact ⟨δa + δb, I₀.add_mem hδaI hδbI, by rw [map_add, hδaeq, hδbeq, map_add]⟩
 
 omit [IsLocalRing R] [IsNoetherianRing R] in
-/-- Auxiliary: per-generator coefficient decomposition for r' ∈ Mi^K • FN_n0.-/
+/-- Auxiliary: per-generator coefficient decomposition for r' ∈ Mi^K • FN_n0.
+@isnad1 id=ex.4h9v.s12.da4a0d99bea4 from=translated src=- shape=4f1c86db vocab=81acace4
+-/
 lemma _root_.Tengoku.AndersonConjecture.coeff_decomp_of_smul
     (Mi : Ideal R)
     (n0 K : ℕ)

@@ -16,6 +16,9 @@ open scoped Pointwise
 
 section Helpers
 variable {R : Type*} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
+/--
+@isnad1 id=eq.0h2v.s7.54af4bcaaa4a from=translated src=- shape=085757cf vocab=9a984251
+-/
 lemma _root_.Tengoku.AndersonConjecture.krull_intersection_sup (J : Ideal R) :
     ⨅ n, (J ⊔ (IsLocalRing.maximalIdeal R) ^ n) = J := by
   set M := IsLocalRing.maximalIdeal R
@@ -71,6 +74,9 @@ then R is quasi-complete.
 Proof idea: Uses Artin-Rees / topology of the M-adic completion.
 Given a descending chain {A_n}, pass to M/∩A_n. The M-adic topology
 on the Artinian quotient M/J^k M forces stabilization.
+-/
+/--
+@isnad1 id=isquasic.1h1v.s5.e7f1eed4134d from=translated src=- shape=403aa5a4 vocab=4255cc84
 -/
 theorem _root_.Tengoku.AndersonConjecture.anderson_complete_isQuasiComplete
     (R : Type*) [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
