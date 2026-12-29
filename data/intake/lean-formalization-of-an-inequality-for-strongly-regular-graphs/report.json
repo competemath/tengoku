@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "4f5d1003ac6d4551802df7ec7f424be2039ddb352aba3bc1d8ed1553f59d7475",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "lean-formalization-of-an-inequality-for-strongly-regular-graphs",
+ "lint_mode": "proposed",
+ "modules": 2,
+ "part": 1,
+ "theorems": 1
+}
