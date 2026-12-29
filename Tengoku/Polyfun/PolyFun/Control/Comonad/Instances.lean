@@ -136,6 +136,9 @@ def tails : NonEmptyList α → NonEmptyList (NonEmptyList α)
       List.filterMap NonEmptyList.fromList? (List.tails t)
     ⟨head_tail, rest_tails_list⟩ -- Construct the NonEmptyList directly
 
+/--
+@isnad1 id=eq.0h2v.s3.7fb4de2c0b9a from=translated src=- shape=340c1cd1 vocab=e5614fc8
+-/
 @[simp]
 theorem head_tails_eq (s : NonEmptyList α) : (tails s).head = s := by
   cases s; simp [tails] -- Use cases and simp
@@ -178,6 +181,9 @@ namespace Tengoku.Polyfun.NonEmptyList
 variable {α β γ : Type u}
 
 -- Helper theorem for LawfulFunctor
+/--
+@isnad1 id=eq.0h6v.s5.eb2c5121f7d9 from=translated src=- shape=22758407 vocab=bad7de3e
+-/
 theorem map_map (g : α → β) (h : β → γ) (nel : NonEmptyList α) :
     map h (map g nel) = map (h ∘ g) nel := by
   cases nel; simp [map, List.map_map]
@@ -202,6 +208,9 @@ instance : Comonad NonEmptyList where
 
 -- Lawfulness proofs for NonEmptyList
 
+/--
+@isnad1 id=eq.0h4v.s5.85d2ce57101b from=translated src=- shape=5805ed6f vocab=940c473a
+-/
 theorem filterMap_fromList?_tails_map_list (f : α → β) (l : List α) :
     List.filterMap NonEmptyList.fromList? (List.tails (List.map f l)) =
     List.map (map f) (List.filterMap NonEmptyList.fromList? (List.tails l)) := by
@@ -209,12 +218,18 @@ theorem filterMap_fromList?_tails_map_list (f : α → β) (l : List α) :
   | nil => rfl
   | cons h t ih => simp [List.tails, fromList?, map, ih]
 
+/--
+@isnad1 id=eq.0h4v.s5.7dd099d1d1a8 from=translated src=- shape=dccb516d vocab=114b489e
+-/
 theorem tails_map (f : α → β) (nel : NonEmptyList α) :
     tails (map f nel) = map (map f) (tails nel) := by
   obtain ⟨h, t⟩ := nel
   simp only [tails, map]; congr 1
   exact filterMap_fromList?_tails_map_list f t
 
+/--
+@isnad1 id=eq.0h2v.s5.e0e2cf9e8135 from=translated src=- shape=39ba93c9 vocab=929fd875
+-/
 theorem filterMap_fromList?_tails_tails (l : List α) :
     List.filterMap NonEmptyList.fromList? (List.tails
       (List.filterMap NonEmptyList.fromList? (List.tails l))) =
@@ -223,6 +238,9 @@ theorem filterMap_fromList?_tails_tails (l : List α) :
   | nil => rfl
   | cons h t ih => simp only [List.tails, List.filterMap, fromList?, List.map, tails, ih]
 
+/--
+@isnad1 id=eq.0h2v.s4.b1f5fca102c6 from=translated src=- shape=a7143c91 vocab=114b489e
+-/
 theorem tails_tails (nel : NonEmptyList α) : tails (tails nel) = map tails (tails nel) := by
   obtain ⟨h, t⟩ := nel
   simp only [tails, map]; congr 1
@@ -293,34 +311,52 @@ termination_by z => z.right.length
 def duplicate (z : Zipper α) : Zipper (Zipper α) :=
   ⟨iterateLeft z, z, iterateRight z⟩
 
+/--
+@isnad1 id=eq.0h6v.s5.d10e46f21b50 from=translated src=- shape=22758407 vocab=78e41071
+-/
 theorem map_comp (f : α → β) (g : β → γ) (z : Zipper α) :
     map g (map f z) = map (g ∘ f) z := by
   cases z; simp [map, List.map_map]
 
+/--
+@isnad1 id=eq.0h4v.s4.8b32bbc4e376 from=translated src=- shape=3272dde9 vocab=f4638129
+-/
 theorem iterateLeft_map_extract (ls : List α) (f : α) (rs : List α) :
     List.map Zipper.extract (iterateLeft ⟨ls, f, rs⟩) = ls := by
   induction ls generalizing f rs with
   | nil => simp [iterateLeft]
   | cons l ls' ih => simp [iterateLeft, extract, ih]
 
+/--
+@isnad1 id=eq.0h4v.s4.6d6eb58ac297 from=translated src=- shape=a87cb8cc vocab=0aedadba
+-/
 theorem iterateRight_map_extract (ls : List α) (f : α) (rs : List α) :
     List.map Zipper.extract (iterateRight ⟨ls, f, rs⟩) = rs := by
   induction rs generalizing ls f with
   | nil => simp [iterateRight]
   | cons r rs' ih => simp [iterateRight, extract, ih]
 
+/--
+@isnad1 id=eq.0h6v.s5.2910398d7ad0 from=translated src=- shape=36be83d6 vocab=aff349d9
+-/
 theorem iterateLeft_map (f : α → β) (ls : List α) (c : α) (rs : List α) :
     iterateLeft (map f ⟨ls, c, rs⟩) = List.map (map f) (iterateLeft ⟨ls, c, rs⟩) := by
   induction ls generalizing c rs with
   | nil => simp [iterateLeft]
   | cons l ls' ih => simp only [map, iterateLeft, List.map]; exact congrArg _ (ih l (c :: rs))
 
+/--
+@isnad1 id=eq.0h6v.s5.88d303b2fb07 from=translated src=- shape=36be83d6 vocab=40c5f51f
+-/
 theorem iterateRight_map (f : α → β) (ls : List α) (c : α) (rs : List α) :
     iterateRight (map f ⟨ls, c, rs⟩) = List.map (map f) (iterateRight ⟨ls, c, rs⟩) := by
   induction rs generalizing ls c with
   | nil => simp [iterateRight]
   | cons r rs' ih => simp only [map, iterateRight, List.map]; exact congrArg _ (ih (c :: ls) r)
 
+/--
+@isnad1 id=eq.0h6v.s5.5a36814acdf6 from=translated src=- shape=c7892ab9 vocab=f1257995
+-/
 theorem duplicate_map (f : α → β) (l : List α) (c : α) (r : List α) :
     duplicate (map f ⟨l, c, r⟩) = map (map f) (duplicate ⟨l, c, r⟩) := by
   simp only [duplicate, map]
@@ -328,6 +364,9 @@ theorem duplicate_map (f : α → β) (l : List α) (c : α) (r : List α) :
   · exact iterateLeft_map f l c r
   · exact iterateRight_map f l c r
 
+/--
+@isnad1 id=eq.0h4v.s5.c0032ae8364e from=translated src=- shape=a45d3a26 vocab=10f65d6e
+-/
 theorem iterateLeft_duplicate (ls : List α) (c : α) (rs : List α) :
     iterateLeft ⟨iterateLeft ⟨ls, c, rs⟩, ⟨ls, c, rs⟩, iterateRight ⟨ls, c, rs⟩⟩ =
     List.map duplicate (iterateLeft ⟨ls, c, rs⟩) := by
@@ -339,6 +378,9 @@ theorem iterateLeft_duplicate (ls : List α) (c : α) (rs : List α) :
     · simp [duplicate, iterateRight]
     · convert ih l (c :: rs) using 2; simp [iterateRight]
 
+/--
+@isnad1 id=eq.0h4v.s5.77192a1e0aa8 from=translated src=- shape=f9efa9c9 vocab=10f65d6e
+-/
 theorem iterateRight_duplicate (ls : List α) (c : α) (rs : List α) :
     iterateRight ⟨iterateLeft ⟨ls, c, rs⟩, ⟨ls, c, rs⟩, iterateRight ⟨ls, c, rs⟩⟩ =
     List.map duplicate (iterateRight ⟨ls, c, rs⟩) := by
@@ -350,6 +392,9 @@ theorem iterateRight_duplicate (ls : List α) (c : α) (rs : List α) :
     · simp [duplicate, iterateLeft]
     · convert ih (c :: ls) r using 2; simp [iterateLeft]
 
+/--
+@isnad1 id=eq.0h4v.s5.34ef2a465ada from=translated src=- shape=b2d009b9 vocab=f1257995
+-/
 theorem duplicate_duplicate (l : List α) (c : α) (r : List α) :
     duplicate (duplicate ⟨l, c, r⟩) = map duplicate (duplicate ⟨l, c, r⟩) := by
   simp only [duplicate, map]
@@ -357,10 +402,16 @@ theorem duplicate_duplicate (l : List α) (c : α) (r : List α) :
   · exact iterateLeft_duplicate l c r
   · exact iterateRight_duplicate l c r
 
+/--
+@isnad1 id=eq.0h4v.s5.df2fb2fe83c2 from=translated src=- shape=dccb516d vocab=00582b88
+-/
 theorem duplicate_map' (f : α → β) (z : Zipper α) :
     duplicate (map f z) = map (map f) (duplicate z) := by
   cases z; exact duplicate_map _ _ _ _
 
+/--
+@isnad1 id=eq.0h2v.s4.b53b1937eed2 from=translated src=- shape=a7143c91 vocab=00582b88
+-/
 theorem duplicate_duplicate' (z : Zipper α) :
     duplicate (duplicate z) = map duplicate (duplicate z) := by
   cases z; exact duplicate_duplicate _ _ _
@@ -532,6 +583,9 @@ instance instFunctor : Functor (Day f g) where
   map {a b : Type u₃} (k : a → b) (day : Day f g a) : Day f g b :=
     ⟨fun (x : day.α) (y : day.β) => k (day.map' x y), day.fa, day.gb⟩
 
+/--
+@isnad1 id=eq.0h10v.s6.a29ca4baf045 from=translated src=- shape=017fcab7 vocab=a9bfe689
+-/
 @[simp]
 theorem map_mk {α : Type u₁} {β : Type u₂} {a b : Type u₃}
     (k : a → b) (map' : α → β → a) (fa : f α) (gb : g β) :

@@ -92,17 +92,26 @@ def wp (x : m α) (post : α → l) : l :=
 def Triple (pre : l) (x : m α) (post : α → l) : Prop :=
   pre ≤ wp x post
 
+/--
+@isnad1 id=eq.1h6v.s6.8690223e9654 from=translated src=- shape=239df5ff vocab=c3dfca14
+-/
 theorem μ_bind (x : m α) (f g : α → m l) (h : ∀ a, MAlgOrdered.μ (f a) = MAlgOrdered.μ (g a)) :
     MAlgOrdered.μ (x >>= f) = MAlgOrdered.μ (x >>= g) := by
   apply le_antisymm
   · exact MAlgOrdered.μ_bind_mono f g (fun a => by simp [h a]) x
   · exact MAlgOrdered.μ_bind_mono g f (fun a => by simp [h a]) x
 
+/--
+@isnad1 id=eq.0h5v.s5.c1b145fa9495 from=translated src=- shape=ef941daf vocab=f67bc850
+-/
 @[simp]
 theorem wp_pure [LawfulMonad m] (x : α) (post : α → l) :
     wp (pure x : m α) post = post x := by
   simp [wp, MAlgOrdered.μ_pure]
 
+/--
+@isnad1 id=eq.0h7v.s6.63f7147118c5 from=translated src=- shape=9d4e74b2 vocab=c5ce89b7
+-/
 @[simp]
 theorem wp_bind [LawfulMonad m] (x : m α) (f : α → m β) (post : β → l) :
     wp (x >>= f) post = wp x (fun a => wp (f a) post) := by
@@ -117,6 +126,9 @@ theorem wp_bind [LawfulMonad m] (x : m α) (f : α → m β) (post : β → l) :
         (MAlgOrdered.μ_pure
           (m := m) (l := l) (x := MAlgOrdered.μ (f a >>= fun b => pure (post b)))).symm)
 
+/--
+@isnad1 id=le.1h6v.s6.73d510050a8f from=translated src=- shape=23c311c2 vocab=fee84753
+-/
 theorem wp_mono (x : m α) {post post' : α → l} (h : ∀ a, post a ≤ post' a) :
     wp x post ≤ wp x post' := by
   unfold wp
@@ -126,14 +138,18 @@ theorem wp_mono (x : m α) {post post' : α → l} (h : ∀ a, post a ≤ post' 
     (fun a => by simpa [MAlgOrdered.μ_pure] using h a)
     x
 
-/-- `wp` is functorial in the program return value.-/
+/-- `wp` is functorial in the program return value.
+@isnad1 id=eq.0h7v.s6.1a7c5dcf26fe from=translated src=- shape=9c32c41b vocab=2f5ef2ce
+-/
 @[simp]
 theorem wp_map [LawfulMonad m] (f : α → β) (x : m α) (post : β → l) :
     wp (f <$> x) post = wp x (fun a => post (f a)) := by
   simpa [Functor.map, bind_pure_comp] using
     (wp_bind (m := m) (l := l) x (fun a => pure (f a)) post)
 
-/-- `wp` preserves applicative sequencing.-/
+/-- `wp` preserves applicative sequencing.
+@isnad1 id=eq.0h7v.s6.b377fb33cdf0 from=translated src=- shape=4072747b vocab=69a17abd
+-/
 @[simp]
 theorem wp_seq [LawfulMonad m] (f : m (α → β)) (x : m α) (post : β → l) :
     wp (f <*> x) post = wp f (fun g => wp x (fun a => post (g a))) := by
@@ -142,36 +158,50 @@ theorem wp_seq [LawfulMonad m] (f : m (α → β)) (x : m α) (post : β → l) 
   funext g
   simp [wp_map]
 
+/--
+@isnad1 id=triple.3h8v.s6.a428d35d5429 from=translated src=- shape=cb5ff740 vocab=3eb8d10b
+-/
 theorem triple_conseq {pre pre' : l} {x : m α} {post post' : α → l}
     (hpre : pre' ≤ pre) (hpost : ∀ a, post a ≤ post' a) :
     Triple pre x post → Triple pre' x post' := by
   intro h
   exact le_trans hpre (le_trans h (wp_mono x hpost))
 
-/-- Rule for `pure` computations in `Triple`.-/
+/-- Rule for `pure` computations in `Triple`.
+@isnad1 id=triple.1h6v.s6.6ba21632bc2b from=translated src=- shape=78c867a1 vocab=ba2cb44e
+-/
 theorem triple_pure [LawfulMonad m] {pre : l} {x : α} {post : α → l}
     (h : pre ≤ post x) :
     Triple pre (pure x : m α) post := by
   simpa [Triple, wp_pure] using h
 
-/-- Rule for `map` in `Triple`.-/
+/-- Rule for `map` in `Triple`.
+@isnad1 id=triple.1h8v.s6.87ea56be175c from=translated src=- shape=c687c0d4 vocab=c67f24cb
+-/
 theorem triple_map [LawfulMonad m] {pre : l} {x : m α} {f : α → β} {post : β → l}
     (h : Triple pre x (fun a => post (f a))) :
     Triple pre (f <$> x) post := by
   simpa [Triple, wp_map] using h
 
-/-- Monotonicity of `Triple` in its postcondition.-/
+/-- Monotonicity of `Triple` in its postcondition.
+@isnad1 id=triple.2h7v.s6.523db4b1480d from=translated src=- shape=f1a6f2bf vocab=3eb8d10b
+-/
 theorem triple_mono_post {pre : l} {x : m α} {post post' : α → l}
     (h : Triple pre x post) (hpost : ∀ a, post a ≤ post' a) :
     Triple pre x post' :=
   triple_conseq (m := m) (l := l) (le_rfl : pre ≤ pre) hpost h
 
-/-- Monotonicity of `Triple` in its precondition.-/
+/-- Monotonicity of `Triple` in its precondition.
+@isnad1 id=triple.2h7v.s6.8ddc7035cbcd from=translated src=- shape=fb49ec02 vocab=3eb8d10b
+-/
 theorem triple_mono_pre {pre pre' : l} {x : m α} {post : α → l}
     (h : Triple pre x post) (hpre : pre' ≤ pre) :
     Triple pre' x post :=
   triple_conseq (m := m) (l := l) hpre (fun _ => le_rfl) h
 
+/--
+@isnad1 id=triple.2h9v.s6.d310cd10bde1 from=translated src=- shape=594fc6e6 vocab=7f3d4955
+-/
 theorem triple_bind [LawfulMonad m] {pre : l} {x : m α} {cut : α → l}
     {f : α → m β} {post : β → l}
     (hx : Triple pre x cut) (hf : ∀ a, Triple (cut a) (f a) post) :
@@ -384,13 +414,18 @@ private theorem wpExc_def (x : ExceptT ε m α) (postOk : α → l) (postErr : �
     wpExc x postOk postErr = MAlgOrdered.wp (m := m) x.run (excPost postOk postErr) :=
   rfl
 
+/--
+@isnad1 id=eq.0h7v.s6.b5307c7d70b9 from=translated src=- shape=626d0883 vocab=3e67db5b
+-/
 @[simp]
 theorem wpExc_pure (a : α) (postOk : α → l) (postErr : ε → l) :
     wpExc (pure a : ExceptT ε m α) postOk postErr = postOk a := by
   rw [wpExc_def, ExceptT.run_pure, wp_pure]
   rfl
 
-/-- `throw e` is `ExceptT.mk (pure (Except.error e))`.-/
+/-- `throw e` is `ExceptT.mk (pure (Except.error e))`.
+@isnad1 id=eq.0h7v.s6.a21aa9321800 from=translated src=- shape=12b22772 vocab=fb2084f8
+-/
 @[simp]
 theorem wpExc_throw (e : ε) (postOk : α → l) (postErr : ε → l) :
     wpExc (ExceptT.mk (pure (Except.error e)) : ExceptT ε m α) postOk postErr = postErr e := by
@@ -399,7 +434,9 @@ theorem wpExc_throw (e : ε) (postOk : α → l) (postErr : ε → l) :
   rfl
 
 /-- Bind law for `wpExc`: only the success branch threads through the post-bind
-continuation; the failure postcondition is preserved at every step.-/
+continuation; the failure postcondition is preserved at every step.
+@isnad1 id=eq.0h9v.s6.e676b85c8092 from=translated src=- shape=29b0768e vocab=feac9224
+-/
 theorem wpExc_bind (x : ExceptT ε m α) (f : α → ExceptT ε m β)
     (postOk : β → l) (postErr : ε → l) :
     wpExc (x >>= f) postOk postErr =
@@ -414,7 +451,9 @@ theorem wpExc_bind (x : ExceptT ε m α) (f : α → ExceptT ε m β)
       rfl
 
 /-- Catch law for `wpExc`: `tryCatch x h` exchanges its failure postcondition for the
-honest WP of the handler.-/
+honest WP of the handler.
+@isnad1 id=eq.0h8v.s6.85e077276374 from=translated src=- shape=e04ef0a0 vocab=c8c9336d
+-/
 theorem wpExc_tryCatch (x : ExceptT ε m α) (h : ε → ExceptT ε m α)
     (postOk : α → l) (postErr : ε → l) :
     wpExc (ExceptT.tryCatch x h) postOk postErr =
@@ -429,7 +468,9 @@ theorem wpExc_tryCatch (x : ExceptT ε m α) (h : ε → ExceptT ε m α)
   | error e => rfl
 
 omit [LawfulMonad m] in
-/-- `wpExc` is monotone in both postconditions.-/
+/-- `wpExc` is monotone in both postconditions.
+@isnad1 id=le.2h9v.s6.146570ac02f9 from=translated src=- shape=47846ad2 vocab=796ad0d0
+-/
 theorem wpExc_mono (x : ExceptT ε m α)
     {postOk postOk' : α → l} {postErr postErr' : ε → l}
     (hOk : ∀ a, postOk a ≤ postOk' a) (hErr : ∀ e, postErr e ≤ postErr' e) :
@@ -452,6 +493,9 @@ private theorem wpOpt_def (x : OptionT m α) (postSome : α → l) (postNone : l
     wpOpt x postSome postNone = MAlgOrdered.wp (m := m) x.run (optPost postSome postNone) :=
   rfl
 
+/--
+@isnad1 id=eq.0h6v.s5.413bbb2b6373 from=translated src=- shape=789ad79a vocab=53ab60dc
+-/
 @[simp]
 theorem wpOpt_pure (a : α) (postSome : α → l) (postNone : l) :
     wpOpt (pure a : OptionT m α) postSome postNone = postSome a := by
@@ -459,6 +503,9 @@ theorem wpOpt_pure (a : α) (postSome : α → l) (postNone : l) :
   rw [wp_pure]
   rfl
 
+/--
+@isnad1 id=eq.0h5v.s5.e75c86b193ab from=translated src=- shape=466c69b7 vocab=c0e2dd1e
+-/
 @[simp]
 theorem wpOpt_fail (postSome : α → l) (postNone : l) :
     wpOpt (OptionT.mk (pure none) : OptionT m α) postSome postNone = postNone := by
@@ -466,6 +513,9 @@ theorem wpOpt_fail (postSome : α → l) (postNone : l) :
   rw [wp_pure]
   rfl
 
+/--
+@isnad1 id=eq.0h8v.s6.791b8f99fbb3 from=translated src=- shape=06719b0c vocab=a14a7e8b
+-/
 theorem wpOpt_bind (x : OptionT m α) (f : α → OptionT m β)
     (postSome : β → l) (postNone : l) :
     wpOpt (x >>= f) postSome postNone =
@@ -484,6 +534,9 @@ theorem wpOpt_bind (x : OptionT m α) (f : α → OptionT m β)
       rfl
 
 omit [LawfulMonad m] in
+/--
+@isnad1 id=le.2h8v.s6.d49c616e5a18 from=translated src=- shape=cdda424b vocab=81acd288
+-/
 theorem wpOpt_mono (x : OptionT m α)
     {postSome postSome' : α → l} {postNone postNone' : l}
     (hSome : ∀ a, postSome a ≤ postSome' a) (hNone : postNone ≤ postNone') :

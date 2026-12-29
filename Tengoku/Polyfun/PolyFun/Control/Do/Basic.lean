@@ -115,6 +115,9 @@ variable {m : Type u → Type v} [Monad m] [LawfulMonad m] [MonadAttach m]
   [ExactMonadAttach m]
 
 omit [Monad m] [LawfulMonad m] [ExactMonadAttach m] in
+/--
+@isnad1 id=iff.0h5v.s6.6e04459c01ab from=translated src=- shape=aeca83ad vocab=0c01a41e
+-/
 theorem allOutputs_postCond_and {α : Type u} (x : m α)
     (Q₁ Q₂ : PostCond α .pure) :
     AllOutputs (fun a => ((Q₁.and Q₂).1 a).down) x ↔
@@ -152,6 +155,9 @@ computation's results with their reachability proofs, then re-tag those proofs
 with the postcondition, which the "always" judgment supplies pointwise. -/
 
 omit [MonadAttach m] [ExactMonadAttach m] in
+/--
+@isnad1 id=erasesto.1h5v.s5.e2c46ab2097b from=translated src=- shape=d5e62e2c vocab=619a5a70
+-/
 theorem erasesTo_of_map_eq {α : Type u} {P : α → Prop} {y : m (Subtype P)} {x : m α}
     (h : Subtype.val <$> y = x) : Std.Do.Internal.ErasesTo y x :=
   ⟨fun {_} k => by rw [← h, bind_map_left]⟩
@@ -162,7 +168,9 @@ omit [ExactMonadAttach m] in
 Stated at `WeaklyLawfulMonadAttach` rather than `ExactMonadAttach`: the witness is built
 from `attach` and its bind-faithfulness alone, and needs nothing about how possible
 outputs compose. That matters because `StateT`, `ReaderT`, and `EStateM` have the weak
-class but provably not the exact one.-/
+class but provably not the exact one.
+@isnad1 id=ensures.1h4v.s5.3729c4331276 from=translated src=- shape=ae5c9549 vocab=9a1e9a68
+-/
 theorem ensures_of_allOutputs {α : Type u} [WeaklyLawfulMonadAttach m] {x : m α}
     {P : α → Prop} (h : AllOutputs P x) : Std.Do.Internal.Ensures P x :=
   ⟨⟨(fun z : Subtype (CanReturn x) => (⟨z.1, h z.1 z.2⟩ : Subtype P)) <$> MonadAttach.attach x,
@@ -173,7 +181,9 @@ omit [ExactMonadAttach m] in
 
 Like `ensures_of_allOutputs` this needs only the weak class, so the *soundness* of the
 demonic reading is available for every monad core equips — including the stateful ones.
-What exactness buys is `toWPMonad`, i.e. the `wp_bind` law, not soundness.-/
+What exactness buys is `toWPMonad`, i.e. the `wp_bind` law, not soundness.
+@isnad1 id=wpsound.0h1v.s4.90bf4921987c from=translated src=- shape=7520de0e vocab=d935c800
+-/
 theorem toWPSound [WeaklyLawfulMonadAttach m] :
     letI := toWP (m := m); WPSound m .pure :=
   letI := toWP (m := m)
@@ -192,13 +202,17 @@ section OfWP
 variable {m : Type u → Type v} [Monad m] [LawfulMonad m] [MonadAttach m]
   [LawfulMonadAttach m] {ps : PostShape.{u}} [WP m ps] [WPSound m ps]
 
-/-- Any `WPSound` predicate-transformer semantics bounds the support.-/
+/-- Any `WPSound` predicate-transformer semantics bounds the support.
+@isnad1 id=le.1h5v.s6.85baaaff0fe2 from=translated src=- shape=8ec2bb1c vocab=4b5a749a
+-/
 theorem support_subset_of_wp {α : Type u} {x : m α} {P : α → Prop}
     (h : ⊢ₛ wp⟦x⟧ (⇓?a => ⌜P a⌝)) : support x ⊆ {a | P a} :=
   fun _ hcan => WPSound.of_wp_canReturn (P := P) hcan h
 
 /-- The "always" phrasing of `support_subset_of_wp`: a weakest-precondition proof
-discharges the almost-sure judgment.-/
+discharges the almost-sure judgment.
+@isnad1 id=alloutpu.1h5v.s6.55a96979d916 from=translated src=- shape=fc19bc07 vocab=ba4f9ad4
+-/
 theorem allOutputs_of_wp {α : Type u} {x : m α} {P : α → Prop}
     (h : ⊢ₛ wp⟦x⟧ (⇓?a => ⌜P a⌝)) : AllOutputs P x :=
   fun _ hcan => WPSound.of_wp_canReturn (P := P) hcan h

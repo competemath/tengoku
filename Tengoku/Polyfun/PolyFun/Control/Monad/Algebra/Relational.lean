@@ -96,33 +96,51 @@ abbrev RelWP (x : m₁ α) (y : m₂ β) (post : α → β → l) : l :=
 def Triple (pre : l) (x : m₁ α) (y : m₂ β) (post : α → β → l) : Prop :=
   pre ≤ RelWP x y post
 
+/--
+@isnad1 id=eq.0h8v.s6.336688ec4304 from=translated src=- shape=d49be341 vocab=58b034ed
+-/
 @[simp]
 theorem relWP_pure (a : α) (b : β) (post : α → β → l) :
     RelWP (pure a : m₁ α) (pure b : m₂ β) post = post a b :=
   MAlgRelOrdered.rwp_pure a b post
 
+/--
+@isnad1 id=le.1h9v.s6.f4c53e9d3e1d from=translated src=- shape=cc09c46b vocab=5c724020
+-/
 theorem relWP_mono (x : m₁ α) (y : m₂ β) {post post' : α → β → l}
     (hpost : ∀ a b, post a b ≤ post' a b) :
     RelWP x y post ≤ RelWP x y post' :=
   MAlgRelOrdered.rwp_mono hpost
 
+/--
+@isnad1 id=le.0h12v.s7.98d18286efb2 from=translated src=- shape=e189a718 vocab=9c345893
+-/
 theorem relWP_bind_le (x : m₁ α) (y : m₂ β) (f : α → m₁ γ) (g : β → m₂ δ)
     (post : γ → δ → l) :
     RelWP x y (fun a b => RelWP (f a) (g b) post) ≤ RelWP (x >>= f) (y >>= g) post :=
   MAlgRelOrdered.rwp_bind_le x y f g post
 
+/--
+@isnad1 id=triple.3h11v.s6.88f937cf6838 from=translated src=- shape=f79ce146 vocab=0c7ea484
+-/
 theorem triple_conseq {pre pre' : l} {x : m₁ α} {y : m₂ β} {post post' : α → β → l}
     (hpre : pre' ≤ pre) (hpost : ∀ a b, post a b ≤ post' a b) :
     Triple pre x y post → Triple pre' x y post' := by
   intro hxy
   exact le_trans hpre (le_trans hxy (relWP_mono x y hpost))
 
+/--
+@isnad1 id=triple.1h9v.s6.fd8cc0532eab from=translated src=- shape=ef35ab9d vocab=6394e529
+-/
 theorem triple_pure
     {pre : l} {a : α} {b : β} {post : α → β → l}
     (hpre : pre ≤ post a b) :
     Triple pre (pure a : m₁ α) (pure b : m₂ β) post := by
   simpa [Triple, relWP_pure] using hpre
 
+/--
+@isnad1 id=triple.2h14v.s7.249338223c41 from=translated src=- shape=60a87e8e vocab=b4bc72ac
+-/
 theorem triple_bind {pre : l} {x : m₁ α} {y : m₂ β}
     {f : α → m₁ γ} {g : β → m₂ δ}
     {cut : α → β → l} {post : γ → δ → l}
@@ -133,28 +151,36 @@ theorem triple_bind {pre : l} {x : m₁ α} {y : m₂ β}
     le_trans hxy (relWP_mono x y hfg)
   exact le_trans hcut (relWP_bind_le x y f g post)
 
-/-- Mapping on the left program is monotone for relational WP.-/
+/-- Mapping on the left program is monotone for relational WP.
+@isnad1 id=le.0h10v.s6.6e4f5ad00145 from=translated src=- shape=f5c6e2a1 vocab=3c8bd186
+-/
 theorem relWP_map_left [LawfulMonad m₁] [LawfulMonad m₂]
     (f : α → γ) (x : m₁ α) (y : m₂ β) (post : γ → β → l) :
     RelWP x y (fun a b => post (f a) b) ≤ RelWP (f <$> x) y post := by
   have hbind := relWP_bind_le x y (fun a => pure (f a)) (fun b => pure b) post
   simpa [Functor.map, bind_pure_comp, relWP_pure] using hbind
 
-/-- Mapping on the right program is monotone for relational WP.-/
+/-- Mapping on the right program is monotone for relational WP.
+@isnad1 id=le.0h10v.s6.3a452c095842 from=translated src=- shape=373246a5 vocab=3c8bd186
+-/
 theorem relWP_map_right [LawfulMonad m₁] [LawfulMonad m₂]
     (g : β → δ) (x : m₁ α) (y : m₂ β) (post : α → δ → l) :
     RelWP x y (fun a b => post a (g b)) ≤ RelWP x (g <$> y) post := by
   have hbind := relWP_bind_le x y (fun a => pure a) (fun b => pure (g b)) post
   simpa [Functor.map, bind_pure_comp, relWP_pure] using hbind
 
-/-- `Triple` form of `relWP_map_left`.-/
+/-- `Triple` form of `relWP_map_left`.
+@isnad1 id=triple.1h11v.s6.2cd261aaa82c from=translated src=- shape=ce622efa vocab=6e344317
+-/
 theorem triple_map_left [LawfulMonad m₁] [LawfulMonad m₂]
     (f : α → γ) {pre : l} {x : m₁ α} {y : m₂ β} {post : γ → β → l}
     (h : Triple pre x y (fun a b => post (f a) b)) :
     Triple pre (f <$> x) y post :=
   le_trans h (relWP_map_left f x y post)
 
-/-- `Triple` form of `relWP_map_right`.-/
+/-- `Triple` form of `relWP_map_right`.
+@isnad1 id=triple.1h11v.s6.8ea213517c7a from=translated src=- shape=0d11b8f3 vocab=6e344317
+-/
 theorem triple_map_right [LawfulMonad m₁] [LawfulMonad m₂]
     (g : β → δ) {pre : l} {x : m₁ α} {y : m₂ β} {post : α → δ → l}
     (h : Triple pre x y (fun a b => post a (g b))) :
@@ -171,14 +197,18 @@ to bind in lockstep, by absorbing the inactive side as a `pure`. Both are
 direct consequences of `relWP_bind_le` and lawful right-unit.
 -/
 
-/-- Asynchronous bind on the left: the right side performs no bind step.-/
+/-- Asynchronous bind on the left: the right side performs no bind step.
+@isnad1 id=le.0h10v.s6.ff842cdbba2b from=translated src=- shape=c121cbfc vocab=b5145240
+-/
 theorem relWP_bind_left_le [LawfulMonad m₂]
     (x : m₁ α) (f : α → m₁ γ) (y : m₂ β) (post : γ → β → l) :
     RelWP x y (fun a b => RelWP (f a) (pure b : m₂ β) post) ≤ RelWP (x >>= f) y post := by
   have h := relWP_bind_le (γ := γ) (δ := β) x y f (fun b : β => (pure b : m₂ β)) post
   simpa [bind_pure] using h
 
-/-- Asynchronous bind on the right: the left side performs no bind step.-/
+/-- Asynchronous bind on the right: the left side performs no bind step.
+@isnad1 id=le.0h10v.s6.a931b7e9030d from=translated src=- shape=3fd65ce3 vocab=b5145240
+-/
 theorem relWP_bind_right_le [LawfulMonad m₁]
     (x : m₁ α) (y : m₂ β) (g : β → m₂ δ) (post : α → δ → l) :
     RelWP x y (fun a b => RelWP (pure a : m₁ α) (g b) post) ≤ RelWP x (y >>= g) post := by
@@ -186,7 +216,9 @@ theorem relWP_bind_right_le [LawfulMonad m₁]
   simpa [bind_pure] using h
 
 /-- `Triple` form of `relWP_bind_left_le`: chain a left-side `bind` against
-a right-side that stays inert.-/
+a right-side that stays inert.
+@isnad1 id=triple.2h12v.s7.d59b87499b60 from=translated src=- shape=b7cc3d6b vocab=7b33d843
+-/
 theorem triple_bind_left [LawfulMonad m₂]
     {pre : l} {x : m₁ α} {y : m₂ β} {f : α → m₁ γ}
     {cut : α → β → l} {post : γ → β → l}
@@ -198,7 +230,9 @@ theorem triple_bind_left [LawfulMonad m₂]
   exact le_trans hcut (relWP_bind_left_le x f y post)
 
 /-- `Triple` form of `relWP_bind_right_le`: chain a right-side `bind` against
-a left-side that stays inert.-/
+a left-side that stays inert.
+@isnad1 id=triple.2h12v.s7.c8cf29d93a48 from=translated src=- shape=504c2db9 vocab=7b33d843
+-/
 theorem triple_bind_right [LawfulMonad m₁]
     {pre : l} {x : m₁ α} {y : m₂ β} {g : β → m₂ δ}
     {cut : α → β → l} {post : α → δ → l}
@@ -220,7 +254,9 @@ rules. The `nat_rect` analogue is intentionally omitted: Lean's
 `induction n` is the idiomatic substitute.
 -/
 
-/-- Boolean if-then-else with the same scrutinee on both sides.-/
+/-- Boolean if-then-else with the same scrutinee on both sides.
+@isnad1 id=triple.2h12v.s7.b3759ef53a60 from=translated src=- shape=84c8b735 vocab=17c7369b
+-/
 theorem triple_ite (b : Bool) {pre : l} {x x' : m₁ α} {y y' : m₂ β}
     {post : α → β → l}
     (h_t : b = true → Triple pre x y post)
@@ -230,7 +266,9 @@ theorem triple_ite (b : Bool) {pre : l} {x x' : m₁ α} {y y' : m₂ β}
   · simpa [hb] using h_f hb
   · simpa [hb] using h_t hb
 
-/-- Decidable propositional if-then-else with the same scrutinee on both sides.-/
+/-- Decidable propositional if-then-else with the same scrutinee on both sides.
+@isnad1 id=triple.2h12v.s6.9a8203d3971f from=translated src=- shape=5d58a28e vocab=1c288db3
+-/
 theorem triple_ite_prop {p : Prop} [Decidable p]
     {pre : l} {x x' : m₁ α} {y y' : m₂ β} {post : α → β → l}
     (h_t : p → Triple pre x y post)
@@ -240,7 +278,9 @@ theorem triple_ite_prop {p : Prop} [Decidable p]
   · simpa [hp] using h_t hp
   · simpa [hp] using h_f hp
 
-/-- Dependent if-then-else with the same scrutinee on both sides.-/
+/-- Dependent if-then-else with the same scrutinee on both sides.
+@isnad1 id=triple.2h12v.s7.0b68000b18a5 from=translated src=- shape=cddfaa4c vocab=8bbf526b
+-/
 theorem triple_dite {p : Prop} [Decidable p] {pre : l}
     {x : p → m₁ α} {x' : ¬ p → m₁ α}
     {y : p → m₂ β} {y' : ¬ p → m₂ β}
@@ -252,7 +292,9 @@ theorem triple_dite {p : Prop} [Decidable p] {pre : l}
   · simpa [hp] using h_t hp
   · simpa [hp] using h_f hp
 
-/-- `Option.elim` with the same scrutinee on both sides.-/
+/-- `Option.elim` with the same scrutinee on both sides.
+@isnad1 id=triple.2h13v.s7.582a55d96db8 from=translated src=- shape=9f77b01a vocab=f076c5cb
+-/
 theorem triple_option_elim {α' : Type u} (oa : Option α') {pre : l}
     {x : m₁ α} {x' : α' → m₁ α}
     {y : m₂ β} {y' : α' → m₂ β}
@@ -264,7 +306,9 @@ theorem triple_option_elim {α' : Type u} (oa : Option α') {pre : l}
   | none => simpa using h_none rfl
   | some a => simpa using h_some a rfl
 
-/-- `Sum.elim` with the same scrutinee on both sides.-/
+/-- `Sum.elim` with the same scrutinee on both sides.
+@isnad1 id=triple.2h14v.s7.2220e4c7d81e from=translated src=- shape=a07b78fb vocab=0377b8bf
+-/
 theorem triple_sum_elim {α' β' : Type u} (s : α' ⊕ β') {pre : l}
     {x : α' → m₁ α} {x' : β' → m₁ α}
     {y : α' → m₂ β} {y' : β' → m₂ β}
@@ -668,7 +712,9 @@ variable {α β γ δ : Type u}
 
 /-- Strict version of `relWP_bind_le`: under `StrictBind` the bind law is an
 equality, so the relational WP of a sequenced computation can be rewritten in
-either direction.-/
+either direction.
+@isnad1 id=eq.0h12v.s7.fb5d4ee443bf from=translated src=- shape=59b1a848 vocab=b137d942
+-/
 @[simp]
 theorem relWP_bind [StrictBind m₁ m₂ l]
     (x : m₁ α) (y : m₂ β) (f : α → m₁ γ) (g : β → m₂ δ) (post : γ → δ → l) :
@@ -687,7 +733,9 @@ variable [MAlgRelOrdered m₁ m₂ l]
 means a theorem installs as a `local instance` just as a definition would; install the
 matching named algebra and its witness together at each verification boundary. -/
 
-/-- Strictness lifts through the named left `StateT` algebra.-/
+/-- Strictness lifts through the named left `StateT` algebra.
+@isnad1 id=strictbi.0h4v.s6.00488917fd9e from=translated src=- shape=cbb7d02a vocab=e0fc69ac
+-/
 theorem strictBindStateTLeft [StrictBind m₁ m₂ l] (σ : Type u) :
     letI := stateTLeft (m₁ := m₁) (m₂ := m₂) (l := l) σ
     StrictBind (StateT σ m₁) m₂ (σ → l) := by
@@ -700,7 +748,9 @@ theorem strictBindStateTLeft [StrictBind m₁ m₂ l] (σ : Type u) :
     (post := fun zs d => post zs.1 d zs.2)
   convert h using 1 <;> rfl
 
-/-- Strictness lifts through the named right `StateT` algebra.-/
+/-- Strictness lifts through the named right `StateT` algebra.
+@isnad1 id=strictbi.0h4v.s6.6ba68abc35ef from=translated src=- shape=80dc0a22 vocab=e4c850f8
+-/
 theorem strictBindStateTRight [StrictBind m₁ m₂ l] (σ : Type u) :
     letI := stateTRight (m₁ := m₁) (m₂ := m₂) (l := l) σ
     StrictBind m₁ (StateT σ m₂) (σ → l) := by
@@ -713,7 +763,9 @@ theorem strictBindStateTRight [StrictBind m₁ m₂ l] (σ : Type u) :
     (post := fun c td => post c td.1 td.2)
   convert h using 1 <;> rfl
 
-/-- Strictness lifts through the named two-sided `StateT` algebra.-/
+/-- Strictness lifts through the named two-sided `StateT` algebra.
+@isnad1 id=strictbi.0h5v.s6.1da91baacdce from=translated src=- shape=ae4c8ac4 vocab=c7cff355
+-/
 theorem strictBindStateTBoth [StrictBind m₁ m₂ l] (σ₁ σ₂ : Type u) :
     letI := stateTBoth (m₁ := m₁) (m₂ := m₂) (l := l) σ₁ σ₂
     StrictBind (StateT σ₁ m₁) (StateT σ₂ m₂) (σ₁ → σ₂ → l) := by
@@ -727,7 +779,9 @@ theorem strictBindStateTBoth [StrictBind m₁ m₂ l] (σ₁ σ₂ : Type u) :
     (post := fun p₁ p₂ => post p₁.1 p₂.1 p₁.2 p₂.2)
   convert h using 1 <;> rfl
 
-/-- Strictness lifts through the named left `ReaderT` algebra.-/
+/-- Strictness lifts through the named left `ReaderT` algebra.
+@isnad1 id=strictbi.0h4v.s6.141143f96d33 from=translated src=- shape=cbb7d02a vocab=59f06dc0
+-/
 theorem strictBindReaderTLeft [StrictBind m₁ m₂ l] (ρ : Type u) :
     letI := readerTLeft (m₁ := m₁) (m₂ := m₂) (l := l) ρ
     StrictBind (ReaderT ρ m₁) m₂ (ρ → l) := by
@@ -740,7 +794,9 @@ theorem strictBindReaderTLeft [StrictBind m₁ m₂ l] (ρ : Type u) :
     (post := fun c d => post c d r)
   convert h using 1 <;> rfl
 
-/-- Strictness lifts through the named right `ReaderT` algebra.-/
+/-- Strictness lifts through the named right `ReaderT` algebra.
+@isnad1 id=strictbi.0h4v.s6.7b079e134d7c from=translated src=- shape=80dc0a22 vocab=eb62f121
+-/
 theorem strictBindReaderTRight [StrictBind m₁ m₂ l] (ρ : Type u) :
     letI := readerTRight (m₁ := m₁) (m₂ := m₂) (l := l) ρ
     StrictBind m₁ (ReaderT ρ m₂) (ρ → l) := by
@@ -753,7 +809,9 @@ theorem strictBindReaderTRight [StrictBind m₁ m₂ l] (ρ : Type u) :
     (post := fun c d => post c d r)
   convert h using 1 <;> rfl
 
-/-- Strictness lifts through the named two-sided `ReaderT` algebra.-/
+/-- Strictness lifts through the named two-sided `ReaderT` algebra.
+@isnad1 id=strictbi.0h5v.s6.857b8f3987eb from=translated src=- shape=ae4c8ac4 vocab=c4ea0077
+-/
 theorem strictBindReaderTBoth [StrictBind m₁ m₂ l] (ρ₁ ρ₂ : Type u) :
     letI := readerTBoth (m₁ := m₁) (m₂ := m₂) (l := l) ρ₁ ρ₂
     StrictBind (ReaderT ρ₁ m₁) (ReaderT ρ₂ m₂) (ρ₁ → ρ₂ → l) := by
@@ -847,12 +905,17 @@ def rwpExc (x : ExceptT ε₁ m₁ α) (y : ExceptT ε₂ m₂ β)
     (post : Except ε₁ α → Except ε₂ β → l) : l :=
   MAlgRelOrdered.rwp (m₁ := m₁) (m₂ := m₂) x.run y.run post
 
+/--
+@isnad1 id=eq.0h10v.s6.d0dc394abcf6 from=translated src=- shape=9cd173c7 vocab=470ac6d1
+-/
 theorem rwpExc_def (x : ExceptT ε₁ m₁ α) (y : ExceptT ε₂ m₂ β)
     (post : Except ε₁ α → Except ε₂ β → l) :
     rwpExc x y post = MAlgRelOrdered.rwp (m₁ := m₁) (m₂ := m₂) x.run y.run post :=
   rfl
 
-/-- Both sides succeed.-/
+/-- Both sides succeed.
+@isnad1 id=eq.0h10v.s6.7bc6d61b17bc from=translated src=- shape=cc7e9281 vocab=7c0c48fb
+-/
 @[simp] theorem rwpExc_pure_pure (a : α) (b : β)
     (post : Except ε₁ α → Except ε₂ β → l) :
     rwpExc (pure a : ExceptT ε₁ m₁ α) (pure b : ExceptT ε₂ m₂ β) post =
@@ -860,14 +923,18 @@ theorem rwpExc_def (x : ExceptT ε₁ m₁ α) (y : ExceptT ε₂ m₂ β)
   MAlgRelOrdered.rwp_pure _ _ _
 
 /-- The left side throws while the right succeeds: the failure branch is *recorded*,
-not collapsed.-/
+not collapsed.
+@isnad1 id=eq.0h10v.s6.e436aeaf2543 from=translated src=- shape=cf0ca8b2 vocab=e3fd53a1
+-/
 @[simp] theorem rwpExc_throw_pure (e : ε₁) (b : β)
     (post : Except ε₁ α → Except ε₂ β → l) :
     rwpExc (ExceptT.mk (pure (Except.error e)) : ExceptT ε₁ m₁ α)
       (pure b : ExceptT ε₂ m₂ β) post = post (Except.error e) (Except.ok b) :=
   MAlgRelOrdered.rwp_pure _ _ _
 
-/-- The right side throws while the left succeeds.-/
+/-- The right side throws while the left succeeds.
+@isnad1 id=eq.0h10v.s6.c04f8e428758 from=translated src=- shape=a82df990 vocab=e3fd53a1
+-/
 @[simp] theorem rwpExc_pure_throw (a : α) (e : ε₂)
     (post : Except ε₁ α → Except ε₂ β → l) :
     rwpExc (pure a : ExceptT ε₁ m₁ α)
@@ -875,7 +942,9 @@ not collapsed.-/
       post (Except.ok a) (Except.error e) :=
   MAlgRelOrdered.rwp_pure _ _ _
 
-/-- Both sides throw.-/
+/-- Both sides throw.
+@isnad1 id=eq.0h10v.s6.5e9c0fa9bc85 from=translated src=- shape=d1d96b04 vocab=3006d6e4
+-/
 @[simp] theorem rwpExc_throw_throw (e₁ : ε₁) (e₂ : ε₂)
     (post : Except ε₁ α → Except ε₂ β → l) :
     rwpExc (ExceptT.mk (pure (Except.error e₁)) : ExceptT ε₁ m₁ α)
@@ -883,7 +952,9 @@ not collapsed.-/
       post (Except.error e₁) (Except.error e₂) :=
   MAlgRelOrdered.rwp_pure _ _ _
 
-/-- Monotonicity in the four-branch postcondition.-/
+/-- Monotonicity in the four-branch postcondition.
+@isnad1 id=le.1h11v.s6.f1b51769fee3 from=translated src=- shape=c3c63e9e vocab=d35870fb
+-/
 theorem rwpExc_mono {x : ExceptT ε₁ m₁ α} {y : ExceptT ε₂ m₂ β}
     {post post' : Except ε₁ α → Except ε₂ β → l}
     (hpost : ∀ ea eb, post ea eb ≤ post' ea eb) :
@@ -892,7 +963,9 @@ theorem rwpExc_mono {x : ExceptT ε₁ m₁ α} {y : ExceptT ε₂ m₂ β}
 
 /-- Sequential composition for `ExceptT`, inherited from `rwp_bind_le`. The two
 continuations run only on successful results; an error on either side is propagated
-unchanged, exactly as it is by `ExceptT.bind`.-/
+unchanged, exactly as it is by `ExceptT.bind`.
+@isnad1 id=le.0h14v.s7.1c37218426ea from=translated src=- shape=eecadf69 vocab=f8ce1b7c
+-/
 theorem rwpExc_bind_le (x : ExceptT ε₁ m₁ α) (y : ExceptT ε₂ m₂ β)
     (f : α → ExceptT ε₁ m₁ γ) (g : β → ExceptT ε₂ m₂ δ)
     (post : Except ε₁ γ → Except ε₂ δ → l) :

@@ -144,7 +144,9 @@ variable {m : Type u → Type v} [Monad m] [LawfulMonad m] [MonadIter m]
   [LawfulMonadIter m]
 
 /-- The semantic relation supplied by a lawful iteration instance is an
-equivalence relation at every result type.-/
+equivalence relation at every result type.
+@isnad1 id=equivale.0h2v.s5.2887b567fd7a from=translated src=- shape=84dbc211 vocab=4ffa4da9
+-/
 theorem eqv_equivalence (α : Type u) : Equivalence (@Eqv m _ _ _ _ α) :=
   ⟨eqv_refl, fun {_ _} => eqv_symm, fun {_ _ _} => eqv_trans⟩
 

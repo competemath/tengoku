@@ -116,25 +116,45 @@ variable {m : Type u → Type v} [Monad m]
   {α β γ : Type u}
 
 /-- Extensionality for monad homomorphisms: two morphisms agreeing on every argument at every
-type are equal.-/
+type are equal.
+@isnad1 id=eq.1h4v.s7.23656df95bee from=translated src=- shape=8568c519 vocab=291849a2
+-/
 @[ext] protected theorem ext' {F G : m →ᵐ n}
     (h : ∀ α (x : m α), F x = G x) : F = G :=
   MonadHom.ext (funext fun α => funext fun x => h α x)
 
+/--
+@isnad1 id=eq.0h5v.s6.82ac6db528ab from=translated src=- shape=40e08b04 vocab=80666043
+-/
 @[grind =] lemma mmap_pure (F : m →ᵐ n) (x : α) : F (pure x) = pure x := by grind
 
+/--
+@isnad1 id=eq.0h7v.s7.649c9a6fca7c from=translated src=- shape=e89aafb8 vocab=89937b8a
+-/
 @[grind =] lemma mmap_bind (F : m →ᵐ n) (mx : m α) (my : α → m β) :
     F (mx >>= my) = F mx >>= fun x => F (my x) := by grind
 
+/--
+@isnad1 id=eq.0h7v.s7.8d7033be1c46 from=translated src=- shape=be57f12e vocab=a41c2730
+-/
 @[simp, grind =] lemma mmap_map [LawfulMonad m] [LawfulMonad n] (F : m →ᵐ n) (x : m α) (g : α → β) :
     F (g <$> x) = g <$> F x := by simp [monad_norm]
 
+/--
+@isnad1 id=eq.0h7v.s7.a732294c2f1f from=translated src=- shape=14a97253 vocab=8b1eb47f
+-/
 @[simp] lemma mmap_seq [LawfulMonad m] [LawfulMonad n] (F : m →ᵐ n) (x : m (α → β)) (y : m α) :
     F (x <*> y) = F x <*> F y := by simp [seq_eq_bind_map, F.mmap_bind, F.mmap_map]
 
+/--
+@isnad1 id=eq.0h7v.s7.b14bf11ee7ba from=translated src=- shape=a584b82a vocab=d5e24793
+-/
 @[simp] lemma mmap_seqLeft [LawfulMonad m] [LawfulMonad n] (F : m →ᵐ n) (x : m α) (y : m β) :
     F (x <* y) = F x <* F y := by simp [seqLeft_eq]
 
+/--
+@isnad1 id=eq.0h7v.s7.6e73ab781ffe from=translated src=- shape=a98dd7d9 vocab=4cb49fb6
+-/
 @[simp] lemma mmap_seqRight [LawfulMonad m] [LawfulMonad n] (F : m →ᵐ n) (x : m α) (y : m β) :
     F (x *> y) = F x *> F y := by simp [seqRight_eq]
 
@@ -145,6 +165,9 @@ def ofLift (m : Type u → Type v) (n : Type u → Type w) [Monad m] [Monad n]
   toFun_pure' := by simp
   toFun_bind' := by simp
 
+/--
+@isnad1 id=eq.0h4v.s6.db13e60acef0 from=translated src=- shape=878c90e6 vocab=8058f1d1
+-/
 @[simp, grind =] lemma ofLift_apply [MonadLiftT m n] [LawfulMonadLiftT m n] {α : Type u} (x : m α) :
     ofLift m n x = liftM x := rfl
 
@@ -154,6 +177,9 @@ def id (m : Type u → Type v) [Monad m] : m →ᵐ m where
   toFun_pure' _ := by simp
   toFun_bind' _ _ := by simp
 
+/--
+@isnad1 id=eq.0h3v.s5.e48349b74448 from=translated src=- shape=4880989a vocab=38c73e8e
+-/
 @[simp, grind =] lemma id_apply (mx : m α) : MonadHom.id m mx = mx := rfl
 
 /-- Compose two `MonadHom`s together by applying them in sequence.-/
@@ -165,13 +191,25 @@ protected def comp (G : n →ᵐ n') (F : m →ᵐ n) : m →ᵐ n' where
 /-- Infix notation for composition of monad homomorphisms, `G ∘ₘ F`.-/
 scoped infixr:90 " ∘ₘ "  => MonadHom.comp
 
+/--
+@isnad1 id=eq.0h7v.s7.605882f31300 from=translated src=- shape=095029c0 vocab=1152675a
+-/
 @[simp, grind =] lemma comp_apply (G : n →ᵐ n') (F : m →ᵐ n) (x : m α) :
     (G ∘ₘ F) x = G (F x) := rfl
 
+/--
+@isnad1 id=eq.0h3v.s6.cefb2ddcd4f6 from=translated src=- shape=50a1bc3a vocab=2f47b731
+-/
 @[simp, grind =] lemma comp_id (F : m →ᵐ n) : F.comp (MonadHom.id m) = F := rfl
 
+/--
+@isnad1 id=eq.0h3v.s6.5b214885584f from=translated src=- shape=622f9be2 vocab=2f47b731
+-/
 @[simp, grind =] lemma id_comp (F : m →ᵐ n) : (MonadHom.id n).comp F = F := rfl
 
+/--
+@isnad1 id=eq.0h7v.s7.ca5085687776 from=translated src=- shape=a0d241c0 vocab=8b22c806
+-/
 @[grind =] lemma comp_assoc (H : n' →ᵐ n'') (G : n →ᵐ n') (F : m →ᵐ n) :
     (H ∘ₘ G) ∘ₘ F = H ∘ₘ (G ∘ₘ F) := rfl
 
@@ -181,6 +219,9 @@ protected def pure (m) [Monad m] [LawfulMonad m] : Id →ᵐ m where
   toFun_pure' x := by simp
   toFun_bind' mx my := by simp
 
+/--
+@isnad1 id=eq.0h3v.s6.420aea0fda59 from=translated src=- shape=8854a9bf vocab=a8f10422
+-/
 @[simp, grind =] lemma pure_apply (m) [Monad m] [LawfulMonad m] (x : Id α) :
     MonadHom.pure m x = pure x.run := rfl
 
@@ -204,10 +245,16 @@ def mapHom (φ : m →ᵐ n) : StateT σ m →ᵐ StateT σ n where
   toFun_bind' x y := by ext s; simp
 
 omit [LawfulMonad m] [LawfulMonad n] in
+/--
+@isnad1 id=eq.0h7v.s7.c2ff59f52cb0 from=translated src=- shape=4f9822f5 vocab=2013c4a7
+-/
 @[simp] lemma run_mapHom (φ : m →ᵐ n) (x : StateT σ m α) (s : σ) :
     (StateT.mapHom φ x).run s = φ (x.run s) := rfl
 
 omit [LawfulMonad m] in
+/--
+@isnad1 id=eq.0h2v.s6.cb9d7cf15e9b from=translated src=- shape=7f0c59e6 vocab=e2b89632
+-/
 @[simp] theorem mapHom_id :
     StateT.mapHom (σ := σ) (MonadHom.id m) = MonadHom.id (StateT σ m) := by
   apply MonadHom.ext'
@@ -217,6 +264,9 @@ omit [LawfulMonad m] in
 variable {n' : Type u → Type x} [Monad n'] [LawfulMonad n']
 
 omit [LawfulMonad m] [LawfulMonad n] [LawfulMonad n'] in
+/--
+@isnad1 id=eq.0h6v.s7.cc4333bb68d8 from=translated src=- shape=da4f11c5 vocab=ec2fa2c8
+-/
 @[simp] theorem mapHom_comp (G : n →ᵐ n') (F : m →ᵐ n) :
     StateT.mapHom (σ := σ) (G ∘ₘ F) =
       StateT.mapHom (σ := σ) G ∘ₘ StateT.mapHom (σ := σ) F := by
@@ -238,10 +288,16 @@ def mapHom (φ : m →ᵐ n) : ReaderT ρ m →ᵐ ReaderT ρ n where
   toFun_bind' x y := by ext r; simp
 
 omit [LawfulMonad m] [LawfulMonad n] in
+/--
+@isnad1 id=eq.0h7v.s7.773cb9b44d6d from=translated src=- shape=999e3806 vocab=a37144d8
+-/
 @[simp] lemma run_mapHom (φ : m →ᵐ n) (x : ReaderT ρ m α) (r : ρ) :
     (ReaderT.mapHom φ x).run r = φ (x.run r) := rfl
 
 omit [LawfulMonad m] in
+/--
+@isnad1 id=eq.0h2v.s6.08add9ddb775 from=translated src=- shape=7f0c59e6 vocab=04e9e835
+-/
 @[simp] theorem mapHom_id :
     ReaderT.mapHom (ρ := ρ) (MonadHom.id m) = MonadHom.id (ReaderT ρ m) := by
   apply MonadHom.ext'
@@ -251,6 +307,9 @@ omit [LawfulMonad m] in
 variable {n' : Type u → Type x} [Monad n'] [LawfulMonad n']
 
 omit [LawfulMonad m] [LawfulMonad n] [LawfulMonad n'] in
+/--
+@isnad1 id=eq.0h6v.s7.ca6c3ec98afc from=translated src=- shape=da4f11c5 vocab=a3d3e580
+-/
 @[simp] theorem mapHom_comp (G : n →ᵐ n') (F : m →ᵐ n) :
     ReaderT.mapHom (ρ := ρ) (G ∘ₘ F) =
       ReaderT.mapHom (ρ := ρ) G ∘ₘ ReaderT.mapHom (ρ := ρ) F := by
@@ -281,10 +340,16 @@ def mapHom (φ : m →ᵐ n) : OptionT m →ᵐ OptionT n where
     rfl
 
 omit [LawfulMonad m] [LawfulMonad n] in
+/--
+@isnad1 id=eq.0h5v.s7.0a812805258b from=translated src=- shape=52c7a6a1 vocab=1c876d1d
+-/
 @[simp] lemma run_mapHom (φ : m →ᵐ n) (x : OptionT m α) :
     (OptionT.mapHom φ x).run = φ x.run := rfl
 
 omit [LawfulMonad m] in
+/--
+@isnad1 id=eq.0h1v.s5.c1399b9bf0ce from=translated src=- shape=f32de304 vocab=98744cf5
+-/
 @[simp] theorem mapHom_id :
     OptionT.mapHom (MonadHom.id m) = MonadHom.id (OptionT m) := by
   apply MonadHom.ext'
@@ -294,6 +359,9 @@ omit [LawfulMonad m] in
 variable {n' : Type u → Type x} [Monad n'] [LawfulMonad n']
 
 omit [LawfulMonad m] [LawfulMonad n] [LawfulMonad n'] in
+/--
+@isnad1 id=eq.0h5v.s7.e255e337f6c3 from=translated src=- shape=ab9ef47d vocab=8c88ecc4
+-/
 @[simp] theorem mapHom_comp (G : n →ᵐ n') (F : m →ᵐ n) :
     OptionT.mapHom (G ∘ₘ F) = OptionT.mapHom G ∘ₘ OptionT.mapHom F := by
   apply MonadHom.ext'
@@ -322,10 +390,16 @@ def mapHom (φ : m →ᵐ n) : ExceptT ε m →ᵐ ExceptT ε n where
       | ok b => rfl
 
 omit [LawfulMonad m] [LawfulMonad n] in
+/--
+@isnad1 id=eq.0h6v.s7.7699dbe0f581 from=translated src=- shape=e948664a vocab=c10822e4
+-/
 @[simp] lemma run_mapHom (φ : m →ᵐ n) (x : ExceptT ε m α) :
     (ExceptT.mapHom φ x).run = φ x.run := rfl
 
 omit [LawfulMonad m] in
+/--
+@isnad1 id=eq.0h2v.s6.e4cafdc77e07 from=translated src=- shape=7f0c59e6 vocab=0edebe5e
+-/
 @[simp] theorem mapHom_id :
     ExceptT.mapHom (ε := ε) (MonadHom.id m) = MonadHom.id (ExceptT ε m) := by
   apply MonadHom.ext'
@@ -335,6 +409,9 @@ omit [LawfulMonad m] in
 variable {n' : Type u → Type x} [Monad n'] [LawfulMonad n']
 
 omit [LawfulMonad m] [LawfulMonad n] [LawfulMonad n'] in
+/--
+@isnad1 id=eq.0h6v.s7.b3d005bcfde3 from=translated src=- shape=da4f11c5 vocab=13a6119c
+-/
 @[simp] theorem mapHom_comp (G : n →ᵐ n') (F : m →ᵐ n) :
     ExceptT.mapHom (ε := ε) (G ∘ₘ F) =
       ExceptT.mapHom (ε := ε) G ∘ₘ ExceptT.mapHom (ε := ε) F := by

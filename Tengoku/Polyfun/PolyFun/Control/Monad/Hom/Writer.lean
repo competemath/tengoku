@@ -41,9 +41,15 @@ def mapHom (φ : m →ᵐ n) : WriterT ω m →ᵐ WriterT ω n where
     exact bind_congr fun aw => by
       simp only [MonadHom.mmap_map]
 
+/--
+@isnad1 id=eq.0h6v.s7.0ce965dcaf47 from=translated src=- shape=373a2d1d vocab=87791371
+-/
 @[simp] lemma run_mapHom (φ : m →ᵐ n) (x : WriterT ω m α) :
     (WriterT.mapHom φ x).run = φ x.run := rfl
 
+/--
+@isnad1 id=eq.0h2v.s6.b775f29b84a2 from=translated src=- shape=7df7be6e vocab=9d885542
+-/
 @[simp] theorem mapHom_id :
     WriterT.mapHom (ω := ω) (MonadHom.id m) = MonadHom.id (WriterT ω m) := by
   apply MonadHom.ext'
@@ -52,6 +58,9 @@ def mapHom (φ : m →ᵐ n) : WriterT ω m →ᵐ WriterT ω n where
 
 variable {n' : Type u → Type x} [Monad n'] [LawfulMonad n']
 
+/--
+@isnad1 id=eq.0h6v.s7.e5612c18f35a from=translated src=- shape=26e4646d vocab=b5fa109e
+-/
 @[simp] theorem mapHom_comp (G : n →ᵐ n') (F : m →ᵐ n) :
     WriterT.mapHom (ω := ω) (G ∘ₘ F) =
       WriterT.mapHom (ω := ω) G ∘ₘ WriterT.mapHom (ω := ω) F := by

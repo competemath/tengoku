@@ -71,13 +71,17 @@ section Demonic
 
 attribute [local instance] mAlgRelOrderedPropDemonic mAlgOrderedPropDemonic
 
-/-- Support characterization of the demonic relational weakest precondition.-/
+/-- Support characterization of the demonic relational weakest precondition.
+@isnad1 id=iff.0h7v.s6.fc13cf7a18a5 from=translated src=- shape=7605bfd7 vocab=89866641
+-/
 theorem relWP_demonic_iff_forall_support {α β : Type} (x : m₁ α) (y : m₂ β)
     (post : α → β → Prop) :
     RelWP x y post ↔ ∀ a ∈ support x, ∀ b ∈ support y, post a b :=
   Iff.rfl
 
-/-- Exact support makes the demonic relational bind law an equality.-/
+/-- Exact support makes the demonic relational bind law an equality.
+@isnad1 id=strictbi.0h2v.s5.5ff0c26014b4 from=translated src=- shape=7ab5f4fb vocab=9c2ee920
+-/
 theorem strictBindPropDemonic : StrictBind m₁ m₂ Prop := by
   refine { rwp_bind := ?_ }
   intro α β γ δ x y f g post
@@ -97,13 +101,17 @@ section Angelic
 
 attribute [local instance] mAlgRelOrderedPropAngelic mAlgOrderedPropAngelic
 
-/-- Support characterization of the angelic relational weakest precondition.-/
+/-- Support characterization of the angelic relational weakest precondition.
+@isnad1 id=iff.0h7v.s6.b54b65e03b2b from=translated src=- shape=0ed03740 vocab=f0ccf69d
+-/
 theorem relWP_angelic_iff_exists_support {α β : Type} (x : m₁ α) (y : m₂ β)
     (post : α → β → Prop) :
     RelWP x y post ↔ ∃ a ∈ support x, ∃ b ∈ support y, post a b :=
   Iff.rfl
 
-/-- Exact support makes the angelic relational bind law an equality.-/
+/-- Exact support makes the angelic relational bind law an equality.
+@isnad1 id=strictbi.0h2v.s5.91667a7aa01a from=translated src=- shape=7ab5f4fb vocab=39da4c5b
+-/
 theorem strictBindPropAngelic : StrictBind m₁ m₂ Prop := by
   refine { rwp_bind := ?_ }
   intro α β γ δ x y f g post

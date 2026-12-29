@@ -79,6 +79,9 @@ instance : FunLike (Coalg.Hom F S₁ S₂) S₁ S₂ where
   coe := Coalg.Hom.toFun
   coe_injective f g h := by cases f; cases g; congr
 
+/--
+@isnad1 id=eq.1h5v.s6.3ff155234a32 from=translated src=- shape=90c74710 vocab=d79ff689
+-/
 @[ext]
 theorem ext {f g : Coalg.Hom F S₁ S₂} (h : ∀ x, f x = g x) : f = g :=
   DFunLike.ext f g h
@@ -100,9 +103,15 @@ def comp (g : Coalg.Hom F S₂ S₃) (f : Coalg.Hom F S₁ S₂) : Coalg.Hom F S
     simp only [Function.comp_apply] at hf hg ⊢
     rw [comp_map, hf, hg]
 
+/--
+@isnad1 id=eq.0h3v.s5.5749dc51093a from=translated src=- shape=c143ca3c vocab=7dc5acbe
+-/
 @[simp]
 theorem id_apply (x : S₁) : (Coalg.Hom.id : Coalg.Hom F S₁ S₁) x = x := rfl
 
+/--
+@isnad1 id=eq.0h7v.s6.b9338010b9f1 from=translated src=- shape=3ef7e664 vocab=244d5963
+-/
 @[simp]
 theorem comp_apply (g : Coalg.Hom F S₂ S₃) (f : Coalg.Hom F S₁ S₂) (x : S₁) :
     (Coalg.Hom.comp g f) x = g (f x) := rfl
@@ -112,12 +121,21 @@ laws in `PolyFun/Control/Monad/Hom.lean`: both hom types compose their carrier m
 pointwise and package the corresponding preservation laws, so their composition APIs
 should agree. -/
 
+/--
+@isnad1 id=eq.0h4v.s5.0fbaaf3ed6fb from=translated src=- shape=97cd1899 vocab=653adad0
+-/
 @[simp]
 theorem comp_id (f : Coalg.Hom F S₁ S₂) : f.comp Coalg.Hom.id = f := rfl
 
+/--
+@isnad1 id=eq.0h4v.s5.d0375cbea0dc from=translated src=- shape=a3bd321b vocab=653adad0
+-/
 @[simp]
 theorem id_comp (f : Coalg.Hom F S₁ S₂) : Coalg.Hom.id.comp f = f := rfl
 
+/--
+@isnad1 id=eq.0h8v.s6.46745cedb23b from=translated src=- shape=c627aee4 vocab=b7e3a8ba
+-/
 theorem comp_assoc {S₄ : Type u} [Coalg F S₄]
     (h : Coalg.Hom F S₃ S₄) (g : Coalg.Hom F S₂ S₃) (f : Coalg.Hom F S₁ S₂) :
     (h.comp g).comp f = h.comp (g.comp f) := rfl

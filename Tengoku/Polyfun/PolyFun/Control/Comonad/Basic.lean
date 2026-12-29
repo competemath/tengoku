@@ -144,13 +144,22 @@ export LawfulComonad (map_eq_extend_extract extend_extract extract_extend extend
 section LawfulnessProofs
 variable {w : Type u → Type v} [Comonad w] [LawfulComonad w]
 
+/--
+@isnad1 id=eq.0h3v.s5.9d44fd5a9f67 from=translated src=- shape=bd69cac0 vocab=7d1739bb
+-/
 theorem _root_.Tengoku.Polyfun.comonad_id_map {α : Type u} (wa : w α) : Functor.map id wa = wa :=
   id_map wa
 
+/--
+@isnad1 id=eq.0h7v.s6.76c6641713ba from=translated src=- shape=086d07bd vocab=8f32e7e2
+-/
 @[simp] theorem _root_.Tengoku.Polyfun.comonad_comp_map {α β γ : Type u} (f : β → γ) (g : α → β) (wa : w α) :
     Functor.map (f ∘ g) wa = Functor.map f (Functor.map g wa) :=
   comp_map g f wa
 
+/--
+@isnad1 id=eq.0h5v.s5.9c48e8b81f16 from=translated src=- shape=4278d538 vocab=6a422f1f
+-/
 @[simp] theorem _root_.Tengoku.Polyfun.extract_map {α β : Type u} (f : α → β) (wa : w α) :
     extract (Functor.map f wa) = f (extract wa) := by
   rw [map_eq_extend_extract, extract_extend, Function.comp_apply]
@@ -172,19 +181,31 @@ def _root_.Tengoku.Polyfun.duplicate {α : Type u} (wa : w α) : w (w α) :=
 variable [LawfulComonad w]
 variable {α : Type u} (wa : w α)
 
+/--
+@isnad1 id=eq.0h3v.s5.20690da8f294 from=translated src=- shape=062c1ca2 vocab=d45c6a7d
+-/
 theorem _root_.Tengoku.Polyfun.extract_duplicate_eq_id : extract (duplicate wa) = wa :=
   extract_extend wa id
 
+/--
+@isnad1 id=eq.0h3v.s5.53d094748e1c from=translated src=- shape=7d1b4b08 vocab=b150dffa
+-/
 theorem _root_.Tengoku.Polyfun.map_extract_duplicate_eq_id : Functor.map extract (duplicate wa) = wa := by
   rw [duplicate, map_eq_extend_extract, extend_assoc]
   simp only [Function.comp_apply, extract_extend, id_def]
   rw [extend_extract]
 
+/--
+@isnad1 id=eq.0h5v.s5.d1da79fcb447 from=translated src=- shape=01bbb692 vocab=a7c405d2
+-/
 theorem _root_.Tengoku.Polyfun.extend_eq_map_duplicate {β : Type u} (f : w α → β) :
     extend wa f = Functor.map f (duplicate wa) := by
   rw [duplicate, map_eq_extend_extract, extend_assoc]
   simp only [Function.comp_apply, extract_extend, id_def]
 
+/--
+@isnad1 id=eq.0h3v.s5.033e73c7f245 from=translated src=- shape=37531ff2 vocab=a2261692
+-/
 theorem _root_.Tengoku.Polyfun.duplicate_duplicate_eq_map_duplicate :
     duplicate (duplicate wa) = Functor.map duplicate (duplicate wa) := by
   have h_lhs : duplicate (duplicate wa) = extend wa duplicate := by

@@ -57,7 +57,9 @@ namespace Tengoku.Polyfun.FreeContT
 
 variable {f : Type z → Type y} {m : Type u → Type v} {α β : Type w}
 
-/-- Church-encoded computations are equal when all their eliminations agree.-/
+/-- Church-encoded computations are equal when all their eliminations agree.
+@isnad1 id=eq.1h5v.s6.95b42e0222f9 from=translated src=- shape=a6e9a58c vocab=ae64d58e
+-/
 @[ext]
 theorem ext {x y : FreeContT f m α}
     (h : ∀ (r : Type u) (handleEff : {x : Type z} → f x → ContT r m x)
@@ -114,18 +116,26 @@ instance instMonadLift [Bind m] : MonadLift m (FreeContT f m) where
   monadLift := lift
 
 /-- In a common result universe, `liftBind` is effect injection followed by
-monadic bind.-/
+monadic bind.
+@isnad1 id=eq.0h6v.s5.915bf93aa5ce from=translated src=- shape=9eca5625 vocab=d5b3b080
+-/
 @[simp]
 theorem liftBind_eq {ι β : Type z} (op : f ι) (next : ι → FreeContT f m β) :
     liftBind op next = bind (liftF op) next :=
   rfl
 
+/--
+@isnad1 id=eq.0h7v.s5.c460da2cfe4f from=translated src=- shape=c2cedd7e vocab=0fc6a5d0
+-/
 @[simp]
 theorem run_pure {r : Type u} (a : α)
     (handleEff : {x : Type z} → f x → ContT r m x) (handlePure : α → m r) :
     (pure a : FreeContT f m α).run handleEff handlePure = handlePure a :=
   rfl
 
+/--
+@isnad1 id=eq.0h9v.s6.edabae457b71 from=translated src=- shape=3e5aa05e vocab=ab56114c
+-/
 @[simp]
 theorem run_liftBind {r : Type u} {ι : Type z} (op : f ι)
     (next : ι → FreeContT f m α) (handleEff : {x : Type z} → f x → ContT r m x)
@@ -134,12 +144,18 @@ theorem run_liftBind {r : Type u} {ι : Type z} (op : f ι)
       handleEff op fun result => (next result).run handleEff handlePure :=
   rfl
 
+/--
+@isnad1 id=eq.0h7v.s5.d16695e2e636 from=translated src=- shape=67475434 vocab=6c597cc8
+-/
 @[simp]
 theorem run_liftF {r : Type u} {ι : Type z} (op : f ι)
     (handleEff : {x : Type z} → f x → ContT r m x) (handlePure : ι → m r) :
     (liftF op : FreeContT f m ι).run handleEff handlePure = handleEff op handlePure :=
   rfl
 
+/--
+@isnad1 id=eq.0h9v.s6.45dbbc95ae34 from=translated src=- shape=fd3b3194 vocab=c8a58be5
+-/
 @[simp]
 theorem run_bind {r : Type u} (x : FreeContT f m α) (g : α → FreeContT f m β)
     (handleEff : {x : Type z} → f x → ContT r m x) (handlePure : β → m r) :
@@ -147,6 +163,9 @@ theorem run_bind {r : Type u} (x : FreeContT f m α) (g : α → FreeContT f m �
       x.run handleEff fun a => (g a).run handleEff handlePure :=
   rfl
 
+/--
+@isnad1 id=eq.0h7v.s6.418cd1e27df0 from=translated src=- shape=14d4b6c7 vocab=d55af2a9
+-/
 @[simp]
 theorem run_lift [Bind m] {r α : Type u} (x : m α)
     (handleEff : {x : Type z} → f x → ContT r m x) (handlePure : α → m r) :

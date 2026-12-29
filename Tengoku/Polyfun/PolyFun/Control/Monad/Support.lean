@@ -94,7 +94,9 @@ def support [MonadAttach m] (x : m α) : Set α :=
 /-- Membership in `support` is `CanReturn`, definitionally.
 
 Stated as a simp lemma because `Set.ofPred` and `Set.Mem` are `implicit_reducible`: `rfl`
-and `exact` see through them, but `simp`'s reducible-transparency discharge does not.-/
+and `exact` see through them, but `simp`'s reducible-transparency discharge does not.
+@isnad1 id=iff.0h4v.s5.46228529e095 from=translated src=- shape=9b23ae1f vocab=cb65c3ed
+-/
 @[simp, grind =]
 theorem mem_support [MonadAttach m] {x : m α} {a : α} :
     a ∈ support x ↔ CanReturn x a :=
@@ -127,11 +129,17 @@ one re-supplies it locally, as `grind [allOutputs_iff_forall_support]`.
 These need no exactness: they are about the shape of the `Set`, not about how the
 monad's operations act on it. -/
 
+/--
+@isnad1 id=eq.0h5v.s5.5282aec2f79a from=translated src=- shape=5eecc79c vocab=3883b203
+-/
 @[simp]
 theorem support_ite [MonadAttach m] (c : Prop) [Decidable c] (x y : m α) :
     support (if c then x else y) = if c then support x else support y := by
   split <;> rfl
 
+/--
+@isnad1 id=eq.0h5v.s6.2e5b834c6f73 from=translated src=- shape=b5b83996 vocab=516be2c6
+-/
 @[simp]
 theorem support_dite [MonadAttach m] (c : Prop) [Decidable c] (x : c → m α) (y : ¬ c → m α) :
     support (if h : c then x h else y h) = if h : c then support (x h) else support (y h) := by
@@ -141,6 +149,9 @@ section Laws
 
 variable [Monad m] [LawfulMonad m] [MonadAttach m] [ExactMonadAttach m]
 
+/--
+@isnad1 id=eq.0h3v.s5.679caad4328e from=translated src=- shape=36f38ed5 vocab=887fd36f
+-/
 @[simp]
 theorem support_pure (b : α) : support (pure b : m α) = {b} := by
   ext c
@@ -149,6 +160,9 @@ theorem support_pure (b : α) : support (pure b : m α) = {b} := by
   subst h
   exact ExactMonadAttach.canReturn_pure c
 
+/--
+@isnad1 id=eq.0h5v.s6.2e0f62a1c9bd from=translated src=- shape=bfee49ef vocab=80dbf6a3
+-/
 @[simp]
 theorem support_bind (x : m α) (f : α → m β) :
     support (x >>= f) = ⋃ a ∈ support x, support (f a) := by
@@ -172,17 +186,26 @@ Their orientation matches the corresponding `mem_support_*` lemmas, so the two r
 through the simp set — unfold membership first, or rewrite the set first — converge on
 the same normal form instead of racing. -/
 
+/--
+@isnad1 id=iff.0h4v.s5.7de90e9405f4 from=translated src=- shape=ea347257 vocab=fdaf5d4d
+-/
 @[simp, grind =]
 theorem canReturn_pure_iff {a b : α} : CanReturn (pure b : m α) a ↔ a = b :=
   ⟨fun h => (LawfulMonadAttach.eq_of_canReturn_pure h).symm,
     fun h => by subst h; exact ExactMonadAttach.canReturn_pure _⟩
 
+/--
+@isnad1 id=iff.0h6v.s6.505377f0a307 from=translated src=- shape=f3e48a66 vocab=3e4a8ee0
+-/
 @[local simp, grind =]
 theorem canReturn_bind_iff {x : m α} {f : α → m β} {b : β} :
     CanReturn (x >>= f) b ↔ ∃ a, CanReturn x a ∧ CanReturn (f a) b :=
   ⟨LawfulMonadAttach.canReturn_bind_imp',
     fun ⟨_, ha, hb⟩ => ExactMonadAttach.canReturn_bind ha hb⟩
 
+/--
+@isnad1 id=iff.0h6v.s6.5c0982a3fa86 from=translated src=- shape=982312e1 vocab=7e865107
+-/
 @[local simp, grind =]
 theorem canReturn_map_iff {g : α → β} {x : m α} {b : β} :
     CanReturn (g <$> x) b ↔ ∃ a, CanReturn x a ∧ g a = b :=
@@ -191,16 +214,25 @@ theorem canReturn_map_iff {g : α → β} {x : m α} {b : β} :
       rw [← bind_pure_comp]
       exact ExactMonadAttach.canReturn_bind ha (ExactMonadAttach.canReturn_pure _)⟩
 
+/--
+@isnad1 id=iff.0h6v.s6.dc7ae5c5f85a from=translated src=- shape=3b41a5ca vocab=6b17ba30
+-/
 theorem mem_support_bind {x : m α} {f : α → m β} {b : β} :
     b ∈ support (x >>= f) ↔ ∃ a ∈ support x, b ∈ support (f a) := by
   simp
 
+/--
+@isnad1 id=eq.0h5v.s5.e3f7dbfaf794 from=translated src=- shape=36f94d06 vocab=3fbc5aaf
+-/
 @[local simp]
 theorem support_map (g : α → β) (x : m α) : support (g <$> x) = g '' support x := by
   rw [← bind_pure_comp, support_bind]
   ext b
   simp [eq_comm]
 
+/--
+@isnad1 id=eq.0h5v.s6.8073683b4675 from=translated src=- shape=f9fe3291 vocab=19c697b4
+-/
 @[simp]
 theorem support_seq (f : m (α → β)) (x : m α) :
     support (f <*> x) = ⋃ g ∈ support f, g '' support x := by
@@ -245,14 +277,23 @@ section Judgments
 
 variable [MonadAttach m]
 
+/--
+@isnad1 id=iff.0h4v.s5.0275662b6327 from=translated src=- shape=b9ecd728 vocab=0817664b
+-/
 theorem allOutputs_iff_forall_support (p : α → Prop) (x : m α) :
     AllOutputs p x ↔ ∀ a ∈ support x, p a :=
   Iff.rfl
 
+/--
+@isnad1 id=iff.0h4v.s5.2bd6b55901e4 from=translated src=- shape=2843cfe3 vocab=0a7fd841
+-/
 theorem allOutputs_iff_forall_canReturn (p : α → Prop) (x : m α) :
     AllOutputs p x ↔ ∀ a, CanReturn x a → p a :=
   Iff.rfl
 
+/--
+@isnad1 id=iff.0h5v.s5.83fcd2bdd4ad from=translated src=- shape=c159f114 vocab=b2ccf579
+-/
 theorem allOutputs_and (p q : α → Prop) (x : m α) :
     AllOutputs (fun a => p a ∧ q a) x ↔ AllOutputs p x ∧ AllOutputs q x :=
   ⟨fun h => ⟨fun a ha => (h a ha).1, fun a ha => (h a ha).2⟩,
@@ -269,10 +310,16 @@ at the negated predicate, and conversely. Only one direction was available befor
 directions: the demonic judgment distributes over `∧` and only absorbs `∨`, and the
 angelic one is the mirror image. -/
 
+/--
+@isnad1 id=alloutpu.0h3v.s4.8ffeda4d727f from=translated src=- shape=aace035f vocab=b2ccf579
+-/
 @[simp]
 theorem allOutputs_true (x : m α) : AllOutputs (fun _ => True) x :=
   fun _ _ => trivial
 
+/--
+@isnad1 id=iff.0h3v.s4.143ee573366e from=translated src=- shape=523258a6 vocab=caeb3908
+-/
 @[simp]
 theorem someOutput_false_iff (x : m α) : SomeOutput (fun _ => False) x ↔ False := by
   simp [SomeOutput]
@@ -283,11 +330,17 @@ section JudgmentLaws
 
 variable [Monad m] [LawfulMonad m] [MonadAttach m] [ExactMonadAttach m]
 
+/--
+@isnad1 id=iff.0h4v.s5.17846db6044f from=translated src=- shape=c3493cb0 vocab=7d16d39f
+-/
 @[simp]
 theorem allOutputs_pure (p : α → Prop) (a : α) :
     AllOutputs p (pure a : m α) ↔ p a := by
   simp [AllOutputs]
 
+/--
+@isnad1 id=iff.0h6v.s6.fb81c8f518ec from=translated src=- shape=0a60537e vocab=052db0c2
+-/
 @[simp]
 theorem allOutputs_bind (p : β → Prop) (x : m α) (f : α → m β) :
     AllOutputs p (x >>= f) ↔ ∀ a ∈ support x, AllOutputs p (f a) := by
@@ -298,11 +351,17 @@ theorem allOutputs_bind (p : β → Prop) (x : m α) (f : α → m β) :
     obtain ⟨a, ha, hb⟩ := mem_support_bind.mp hb
     exact h a ha b hb
 
+/--
+@isnad1 id=iff.0h4v.s5.810fd5738afb from=translated src=- shape=c3493cb0 vocab=f429dc57
+-/
 @[simp]
 theorem someOutput_pure (p : α → Prop) (a : α) :
     SomeOutput p (pure a : m α) ↔ p a := by
   simp [SomeOutput]
 
+/--
+@isnad1 id=iff.0h6v.s6.fc3ba4599d29 from=translated src=- shape=78a9047b vocab=d38bd237
+-/
 @[simp]
 theorem someOutput_bind (p : β → Prop) (x : m α) (f : α → m β) :
     SomeOutput p (x >>= f) ↔ ∃ a ∈ support x, SomeOutput p (f a) := by
@@ -313,11 +372,17 @@ theorem someOutput_bind (p : β → Prop) (x : m α) (f : α → m β) :
   · rintro ⟨a, ha, b, hb, hp⟩
     exact ⟨b, mem_support_bind.mpr ⟨a, ha, hb⟩, hp⟩
 
+/--
+@isnad1 id=iff.0h4v.s5.55a85a79ea39 from=translated src=- shape=09f54982 vocab=bee078c5
+-/
 @[simp]
 theorem noOutput_pure (p : α → Prop) (a : α) :
     NoOutput p (pure a : m α) ↔ ¬ p a := by
   simp [NoOutput]
 
+/--
+@isnad1 id=iff.0h6v.s6.295269da965a from=translated src=- shape=0a60537e vocab=2613fc80
+-/
 @[simp]
 theorem noOutput_bind (p : β → Prop) (x : m α) (f : α → m β) :
     NoOutput p (x >>= f) ↔ ∀ a ∈ support x, NoOutput p (f a) := by
@@ -466,43 +531,67 @@ section Unfoldings
 
 variable {α : Type u}
 
+/--
+@isnad1 id=iff.0h3v.s4.bdfb61dd37b0 from=translated src=- shape=440417ee vocab=aa86d3ef
+-/
 @[simp, grind =]
 theorem Id.canReturn_iff {x : Id α} {a : α} : CanReturn x a ↔ x.run = a :=
   Iff.rfl
 
+/--
+@isnad1 id=eq.0h2v.s4.32e7c3f7584e from=translated src=- shape=ab85a206 vocab=18761b31
+-/
 @[local simp]
 theorem Id.support_eq_singleton (x : Id α) : support x = {x.run} := by
   ext a
   rw [mem_support, Id.canReturn_iff, Set.mem_singleton_iff]
   exact eq_comm
 
+/--
+@isnad1 id=iff.0h3v.s4.cc0141312123 from=translated src=- shape=974f2a16 vocab=c0b6c0bf
+-/
 @[simp, grind =]
 theorem Option.canReturn_iff {x : Option α} {a : α} : CanReturn x a ↔ x = some a :=
   Iff.rfl
 
+/--
+@isnad1 id=eq.0h2v.s4.8e5bd488ec8c from=translated src=- shape=9dcdae1d vocab=4b8b7599
+-/
 @[local simp, grind =]
 theorem Option.support_some (a : α) : support (some a) = {a} := by
   ext b
   rw [mem_support, Option.canReturn_iff, Set.mem_singleton_iff]
   exact ⟨fun h => (Option.some.inj h).symm, fun h => by rw [h]⟩
 
+/--
+@isnad1 id=eq.0h1v.s4.32ad95fc0bee from=translated src=- shape=86fbe088 vocab=c278abbf
+-/
 @[simp, grind =]
 theorem Option.support_none : support (none : Option α) = ∅ := by
   ext b
   rw [mem_support, Option.canReturn_iff]
   simp
 
+/--
+@isnad1 id=iff.0h4v.s4.f5c999c17ae1 from=translated src=- shape=7cc928b4 vocab=aa29df3f
+-/
 @[simp, grind =]
 theorem Except.canReturn_iff {ε : Type u} {x : Except ε α} {a : α} :
     CanReturn x a ↔ x = Except.ok a :=
   Iff.rfl
 
+/--
+@isnad1 id=eq.0h3v.s4.3941b96c534f from=translated src=- shape=13c6e886 vocab=2cd2665e
+-/
 @[simp, grind =]
 theorem Except.support_ok {ε : Type u} (a : α) : support (Except.ok a : Except ε α) = {a} := by
   ext b
   rw [mem_support, Except.canReturn_iff, Set.mem_singleton_iff]
   exact ⟨fun h => (Except.ok.inj h).symm, fun h => by rw [h]⟩
 
+/--
+@isnad1 id=eq.0h3v.s4.227f66aeebf9 from=translated src=- shape=f4021c05 vocab=ffb105cb
+-/
 @[simp, grind =]
 theorem Except.support_error {ε : Type u} (e : ε) :
     support (Except.error e : Except ε α) = ∅ := by
@@ -510,21 +599,33 @@ theorem Except.support_error {ε : Type u} (e : ε) :
   rw [mem_support, Except.canReturn_iff]
   simp
 
+/--
+@isnad1 id=iff.0h3v.s4.3c4977534af6 from=translated src=- shape=33e4c789 vocab=3bc1ab19
+-/
 @[simp, grind =]
 theorem SetM.canReturn_iff {x : SetM α} {a : α} : CanReturn x a ↔ a ∈ SetM.run x :=
   Iff.rfl
 
+/--
+@isnad1 id=eq.0h2v.s4.9af548940669 from=translated src=- shape=897a6c68 vocab=d6d873e1
+-/
 @[simp]
 theorem SetM.support_eq_run (x : SetM α) : support x = SetM.run x :=
   Set.ext fun _ => Iff.rfl
 
 variable {m : Type u → Type v} [Monad m] [MonadAttach m]
 
+/--
+@isnad1 id=iff.0h4v.s5.9d75535ee449 from=translated src=- shape=26bde155 vocab=49b65ad9
+-/
 @[simp, grind =]
 theorem OptionT.canReturn_iff {x : OptionT m α} {a : α} :
     CanReturn x a ↔ some a ∈ support x.run :=
   Iff.rfl
 
+/--
+@isnad1 id=iff.0h5v.s5.71111705dad6 from=translated src=- shape=60d2f541 vocab=3952adb0
+-/
 @[local simp, grind =]
 theorem ExceptT.canReturn_iff {ε : Type u} {x : ExceptT ε m α} {a : α} :
     CanReturn x a ↔ Except.ok a ∈ support x.run :=
@@ -583,11 +684,17 @@ def StateT.supportFrom {σ : Type u} (s : σ) (x : StateT σ m α) : Set (α × 
 def ReaderT.supportAt {ρ : Type u} (r : ρ) (x : ReaderT ρ m α) : Set α :=
   support (x.run r)
 
+/--
+@isnad1 id=eq.0h5v.s6.dd72b9dc60e9 from=translated src=- shape=21c9d5ae vocab=91fe789e
+-/
 @[simp, grind =]
 theorem StateT.supportFrom_pure {σ : Type u} (s : σ) (a : α) :
     StateT.supportFrom s (pure a : StateT σ m α) = {(a, s)} := by
   rw [StateT.supportFrom, StateT.run_pure, support_pure]
 
+/--
+@isnad1 id=eq.0h5v.s5.3dd56f9e1873 from=translated src=- shape=6f2fd5c4 vocab=9e570c5b
+-/
 @[simp, grind =]
 theorem ReaderT.supportAt_pure {ρ : Type u} (r : ρ) (a : α) :
     ReaderT.supportAt r (pure a : ReaderT ρ m α) = {a} := by
@@ -597,7 +704,9 @@ theorem ReaderT.supportAt_pure {ρ : Type u} (r : ρ) (a : α) :
 continuation is run only from states the prefix actually produces, so no witness is
 chosen independently on the two sides. Needs only `[ExactMonadAttach m]` on the base
 monad — `StateT σ m` itself is deliberately not `ExactMonadAttach`, and does not need
-to be.-/
+to be.
+@isnad1 id=eq.0h7v.s7.9d36ebb461e3 from=translated src=- shape=835d0fda vocab=b4ac11cb
+-/
 @[simp]
 theorem StateT.supportFrom_bind {σ : Type u} (s : σ) (x : StateT σ m α)
     (f : α → StateT σ m β) :
@@ -606,7 +715,9 @@ theorem StateT.supportFrom_bind {σ : Type u} (s : σ) (x : StateT σ m α)
   rw [StateT.supportFrom, StateT.run_bind, support_bind]
   rfl
 
-/-- The environment version, where the same `r` is threaded to both sides.-/
+/-- The environment version, where the same `r` is threaded to both sides.
+@isnad1 id=eq.0h7v.s6.515ac5469030 from=translated src=- shape=52664224 vocab=eb712c53
+-/
 @[simp]
 theorem ReaderT.supportAt_bind {ρ : Type u} (r : ρ) (x : ReaderT ρ m α)
     (f : α → ReaderT ρ m β) :
@@ -615,6 +726,9 @@ theorem ReaderT.supportAt_bind {ρ : Type u} (r : ρ) (x : ReaderT ρ m α)
   rw [ReaderT.supportAt, ReaderT.run_bind, support_bind]
   rfl
 
+/--
+@isnad1 id=eq.0h7v.s6.c30dca962a12 from=translated src=- shape=048a8a66 vocab=d4e2f79a
+-/
 @[simp]
 theorem StateT.supportFrom_map {σ : Type u} (s : σ) (g : α → β) (x : StateT σ m α) :
     StateT.supportFrom s (g <$> x)
@@ -622,6 +736,9 @@ theorem StateT.supportFrom_map {σ : Type u} (s : σ) (g : α → β) (x : State
   rw [StateT.supportFrom, StateT.run_map, support_map]
   rfl
 
+/--
+@isnad1 id=eq.0h7v.s6.33c3f59deda7 from=translated src=- shape=48a08c9b vocab=69c0474f
+-/
 @[simp]
 theorem ReaderT.supportAt_map {ρ : Type u} (r : ρ) (g : α → β) (x : ReaderT ρ m α) :
     ReaderT.supportAt r (g <$> x) = g '' ReaderT.supportAt r x := by
@@ -657,18 +774,26 @@ scoped notation:50 x:51 " ⊨ₛ[" s "] " p:51 => MonadAttach.StateT.SomeOutputF
 @[inherit_doc StateT.NoOutputFrom]
 scoped notation:50 x:51 " ⊭[" s "] " p:51 => MonadAttach.StateT.NoOutputFrom s p x
 
+/--
+@isnad1 id=iff.0h6v.s5.f69c7094bb33 from=translated src=- shape=668fb06a vocab=25f7102d
+-/
 @[simp]
 theorem StateT.allOutputsFrom_pure {σ : Type u} (s : σ) (p : α → σ → Prop) (a : α) :
     StateT.AllOutputsFrom s p (pure a : StateT σ m α) ↔ p a s := by
   simp [StateT.AllOutputsFrom]
 
+/--
+@isnad1 id=iff.0h6v.s5.5503a815af7b from=translated src=- shape=668fb06a vocab=506bfc58
+-/
 @[simp]
 theorem StateT.someOutputFrom_pure {σ : Type u} (s : σ) (p : α → σ → Prop) (a : α) :
     StateT.SomeOutputFrom s p (pure a : StateT σ m α) ↔ p a s := by
   simp [StateT.SomeOutputFrom]
 
 /-- The indexed demonic bind rule. This is the judgment-level form of
-`StateT.supportFrom_bind`, and like it needs no exactness on the transformer.-/
+`StateT.supportFrom_bind`, and like it needs no exactness on the transformer.
+@isnad1 id=iff.0h8v.s6.9b2419888945 from=translated src=- shape=e6665498 vocab=c6a3c878
+-/
 @[simp]
 theorem StateT.allOutputsFrom_bind {σ : Type u} (s : σ) (p : β → σ → Prop)
     (x : StateT σ m α) (f : α → StateT σ m β) :
@@ -682,7 +807,9 @@ theorem StateT.allOutputsFrom_bind {σ : Type u} (s : σ) (p : β → σ → Pro
     obtain ⟨q, hq, ha'⟩ := Set.mem_iUnion₂.mp ha
     exact h q hq a ha'
 
-/-- The indexed angelic bind rule.-/
+/-- The indexed angelic bind rule.
+@isnad1 id=iff.0h8v.s6.03f88262dc77 from=translated src=- shape=7a585ce9 vocab=99e1985a
+-/
 @[simp]
 theorem StateT.someOutputFrom_bind {σ : Type u} (s : σ) (p : β → σ → Prop)
     (x : StateT σ m α) (f : α → StateT σ m β) :

@@ -57,26 +57,41 @@ def eval (length : ι → Nat → Nat) (inputSize : Nat) : SecondOrderPolynomial
   | .mul left right => left.eval length inputSize * right.eval length inputSize
   | .oracle interface argument => length interface (argument.eval length inputSize)
 
+/--
+@isnad1 id=eq.0h4v.s4.f703e51a2aa0 from=translated src=- shape=d8eca9f6 vocab=6b62d9e0
+-/
 @[simp] theorem eval_const (length : ι → Nat → Nat) (inputSize value : Nat) :
     (const value : SecondOrderPolynomial ι).eval length inputSize = value :=
   rfl
 
+/--
+@isnad1 id=eq.0h3v.s4.269bbf29faaf from=translated src=- shape=77f526af vocab=dd1b1678
+-/
 @[simp] theorem eval_input (length : ι → Nat → Nat) (inputSize : Nat) :
     (input : SecondOrderPolynomial ι).eval length inputSize = inputSize :=
   rfl
 
+/--
+@isnad1 id=eq.0h5v.s5.d3c8778bd910 from=translated src=- shape=8c2fc48d vocab=58da2790
+-/
 @[simp] theorem eval_add (length : ι → Nat → Nat) (inputSize : Nat)
     (left right : SecondOrderPolynomial ι) :
     (add left right).eval length inputSize =
       left.eval length inputSize + right.eval length inputSize :=
   rfl
 
+/--
+@isnad1 id=eq.0h5v.s5.fd1ec290effb from=translated src=- shape=8c2fc48d vocab=860537a1
+-/
 @[simp] theorem eval_mul (length : ι → Nat → Nat) (inputSize : Nat)
     (left right : SecondOrderPolynomial ι) :
     (mul left right).eval length inputSize =
       left.eval length inputSize * right.eval length inputSize :=
   rfl
 
+/--
+@isnad1 id=eq.0h5v.s5.8021a4efbff5 from=translated src=- shape=11c7a31f vocab=40b475e7
+-/
 @[simp] theorem eval_oracle (length : ι → Nat → Nat) (inputSize : Nat) (interface : ι)
     (argument : SecondOrderPolynomial ι) :
     (oracle interface argument).eval length inputSize =
@@ -92,6 +107,9 @@ def comp (outer inner : SecondOrderPolynomial ι) : SecondOrderPolynomial ι :=
   | .mul left right => .mul (left.comp inner) (right.comp inner)
   | .oracle interface argument => .oracle interface (argument.comp inner)
 
+/--
+@isnad1 id=eq.0h5v.s5.058208060c3e from=translated src=- shape=17284695 vocab=03656e3a
+-/
 @[simp]
 theorem eval_comp (outer inner : SecondOrderPolynomial ι) (length : ι → Nat → Nat)
     (inputSize : Nat) :
@@ -112,6 +130,9 @@ def reindex (map : ι → κ) : SecondOrderPolynomial ι → SecondOrderPolynomi
   | .mul left right => .mul (left.reindex map) (right.reindex map)
   | .oracle interface argument => .oracle (map interface) (argument.reindex map)
 
+/--
+@isnad1 id=eq.0h6v.s5.802cb4594448 from=translated src=- shape=bba2727e vocab=eea1e71c
+-/
 @[simp]
 theorem eval_reindex (polynomial : SecondOrderPolynomial ι) (map : ι → κ)
     (length : κ → Nat → Nat) (inputSize : Nat) :
@@ -134,6 +155,9 @@ def subst (replacement : ι → SecondOrderPolynomial κ) :
   | .oracle interface argument =>
       (replacement interface).comp (argument.subst replacement)
 
+/--
+@isnad1 id=eq.0h6v.s5.242546f90cdf from=translated src=- shape=9a2cdfac vocab=75ab7ba3
+-/
 @[simp]
 theorem eval_subst (polynomial : SecondOrderPolynomial ι)
     (replacement : ι → SecondOrderPolynomial κ) (length : κ → Nat → Nat)
@@ -152,7 +176,9 @@ theorem eval_subst (polynomial : SecondOrderPolynomial ι)
 def MonotoneLengths (length : ι → Nat → Nat) : Prop :=
   ∀ interface, Monotone (length interface)
 
-/-- Evaluation is monotone in the initial input length when all length functions are monotone.-/
+/-- Evaluation is monotone in the initial input length when all length functions are monotone.
+@isnad1 id=monotone.1h3v.s4.fd436d0d7c87 from=translated src=- shape=706b5bcc vocab=dcf754b9
+-/
 theorem eval_monotone (polynomial : SecondOrderPolynomial ι) {length : ι → Nat → Nat}
     (hLength : MonotoneLengths length) : Monotone (polynomial.eval length) := by
   intro left right hle
@@ -166,7 +192,9 @@ theorem eval_monotone (polynomial : SecondOrderPolynomial ι) {length : ι → N
   | oracle interface argument ih =>
       exact hLength interface ih
 
-/-- Evaluation is monotone under pointwise enlargement of monotone length functions.-/
+/-- Evaluation is monotone under pointwise enlargement of monotone length functions.
+@isnad1 id=le.2h5v.s5.22616152ff8a from=translated src=- shape=14231494 vocab=1d5be21c
+-/
 theorem eval_mono_lengths (polynomial : SecondOrderPolynomial ι)
     {smaller larger : ι → Nat → Nat} (hLarger : MonotoneLengths larger)
     (hle : ∀ interface size, smaller interface size ≤ larger interface size)
