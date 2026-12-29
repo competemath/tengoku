@@ -33,7 +33,9 @@ open ModularGroup UpperHalfPlane Matrix.SpecialLinearGroup MeasureTheory
 
 /-- The center of `SL(2, ℤ)` consists of `{I, -I}`. Every center element
 acts trivially on `ℍ` because it is a scalar matrix `ζI` with `ζ = ±1`,
-and `(ζτ + 0)/(0τ + ζ) = τ`.-/
+and `(ζτ + 0)/(0τ + ζ) = τ`.
+@isnad1 id=eq.1h2v.s8.6809a20bb7c8 from=translated src=- shape=5e07bfcb vocab=e0c12b04
+-/
 theorem _root_.Tengoku.Leanmodularforms.center_SL2Z_smul_eq (c : SL(2, ℤ)) (hc : c ∈ Subgroup.center SL(2, ℤ)) (τ : ℍ) :
     c • τ = τ := by
   rw [mem_center_iff] at hc
@@ -77,7 +79,9 @@ instance _root_.Tengoku.Leanmodularforms.instMulActionPSL : MulAction PSL(2, ℤ
     rw [← QuotientGroup.mk_mul, pslSmul_coe, pslSmul_coe, pslSmul_coe, mul_smul]
 
 /-- The `PSL(2, ℤ)` action is compatible with the `SL(2, ℤ)` action:
-`(↑g) • τ = g • τ` for `g : SL(2, ℤ)`.-/
+`(↑g) • τ = g • τ` for `g : SL(2, ℤ)`.
+@isnad1 id=eq.0h2v.s10.2b01a2af8f84 from=translated src=- shape=836134ee vocab=d612e3d9
+-/
 @[simp]
 theorem _root_.Tengoku.Leanmodularforms.PSL_smul_coe (g : SL(2, ℤ)) (τ : ℍ) :
     (↑g : PSL(2, ℤ)) • τ = g • τ := rfl
@@ -91,7 +95,9 @@ private lemma mapGL_det_abs_eq_one (g : SL(2, ℤ)) :
 
 /-- The density identity from [Miyake] (1.4.3)+(1.1.7): for `g ∈ SL₂(ℤ)` and `τ ∈ ℍ`,
 `Im(τ)⁻² = Im(gτ)⁻² · normSq(denom g τ)⁻²`. The `normSq` from `Im(gτ)⁻²` exactly cancels
-the Jacobian `normSq(denom)⁻²` of the Möbius transform.-/
+the Jacobian `normSq(denom)⁻²` of the Möbius transform.
+@isnad1 id=eq.0h2v.s9.47a52e3853a8 from=translated src=- shape=666fc31e vocab=3d99a0f7
+-/
 theorem _root_.Tengoku.Leanmodularforms.density_jacobian_identity (g : SL(2, ℤ)) (τ : ℍ) :
     τ.im ^ (-2 : ℤ) = (g • τ).im ^ (-2 : ℤ) *
       Complex.normSq (UpperHalfPlane.denom (mapGL ℝ g) τ) ^ (-2 : ℤ) := by
@@ -174,6 +180,9 @@ private lemma setLIntegral_comap_coe (t : Set ℍ) (ht : MeasurableSet t) (f : �
     Measure.restrict_restrict (me.measurableSet_image.mpr ht),
     Set.inter_eq_left.mpr (Set.image_subset_range _ _)]
 
+/--
+@isnad1 id=smulinva.0h0v.s7.be9e95a31899 from=translated src=- shape=0fdc8f9f vocab=4dbd1b8f
+-/
 instance _root_.Tengoku.Leanmodularforms.instSMulInvMeasure_SL : SMulInvariantMeasure SL(2, ℤ) ℍ μ_hyp where
   measure_preimage_smul g s hs := by
     have hs' : MeasurableSet ((g • ·) ⁻¹' s) := (measurable_const_smul g) hs
@@ -277,7 +286,9 @@ private lemma moebGL_image_eq (g : GL₂⁺) (s : Set ℍ) :
 
 /-- The density-Jacobian identity for GL₂⁺(ℝ):
 `Im(τ)⁻² = normSq(det(g)/(denom g τ)²) · Im(g•τ)⁻²`. The `|det|²` from the Jacobian
-cancels the `|det|²` in `Im(g•τ)⁻²`, leaving `Im(τ)⁻²`.-/
+cancels the `|det|²` in `Im(g•τ)⁻²`, leaving `Im(τ)⁻²`.
+@isnad1 id=eq.0h2v.s11.c815e244b60c from=translated src=- shape=5b1e7d83 vocab=c6ac85f4
+-/
 theorem _root_.Tengoku.Leanmodularforms.density_jacobian_identity_GLpos (g : GL₂⁺) (τ : ℍ) :
     τ.im ^ (-2 : ℤ) =
       Complex.normSq ((↑((↑g : GL (Fin 2) ℝ).det : ℝ) : ℂ) /
@@ -302,7 +313,9 @@ instance : MeasurableConstSMul GL(2, ℝ)⁺ ℍ where
   measurable_const_smul g := (continuous_const_smul (g : GL (Fin 2) ℝ)).measurable
 
 /-- The hyperbolic measure `μ_hyp` is invariant under the action of `GL(2,ℝ)⁺` on `ℍ`.
-This generalizes `instSMulInvMeasure_SL` from `SL(2,ℤ)` to the full group `GL(2,ℝ)⁺`.-/
+This generalizes `instSMulInvMeasure_SL` from `SL(2,ℤ)` to the full group `GL(2,ℝ)⁺`.
+@isnad1 id=smulinva.0h0v.s11.eaf3729a5220 from=translated src=- shape=8edcfb1a vocab=20ebf61d
+-/
 instance _root_.Tengoku.Leanmodularforms.instSMulInvMeasure_GLpos : SMulInvariantMeasure GL(2, ℝ)⁺ ℍ μ_hyp where
   measure_preimage_smul g s hs := by
     set g' := (g : GL (Fin 2) ℝ)
@@ -344,7 +357,9 @@ open UpperHalfPlane Matrix.SpecialLinearGroup MeasureTheory
 
 /-- The center of `SL(2, ℝ)` consists of `{I, -I}`. Every central element acts
 trivially on `ℍ` because it is a scalar matrix `ζI` with `ζ² = 1`, and the Möbius
-formula `(ζτ + 0)/(0τ + ζ) = τ` is invariant under the sign of `ζ`.-/
+formula `(ζτ + 0)/(0τ + ζ) = τ` is invariant under the sign of `ζ`.
+@isnad1 id=eq.1h2v.s8.6dd9e0899b80 from=translated src=- shape=5e07bfcb vocab=f8db12ad
+-/
 theorem _root_.Tengoku.Leanmodularforms.center_SL2R_smul_eq (c : SL(2, ℝ)) (hc : c ∈ Subgroup.center SL(2, ℝ)) (τ : ℍ) :
     c • τ = τ := by
   rw [mem_center_iff] at hc
@@ -395,7 +410,9 @@ instance _root_.Tengoku.Leanmodularforms.instMulActionPSL_R : MulAction PSL(2, �
     rw [← QuotientGroup.mk_mul, pslSmul_R_coe, pslSmul_R_coe, pslSmul_R_coe, mul_smul]
 
 /-- Compatibility: the `PSL(2, ℝ)` action of a representative coincides with
-the underlying `SL(2, ℝ)` action.  Mirror of `PSL_smul_coe` for `PSL(2, ℤ)`.-/
+the underlying `SL(2, ℝ)` action.  Mirror of `PSL_smul_coe` for `PSL(2, ℤ)`.
+@isnad1 id=eq.0h2v.s10.3b71af01f398 from=translated src=- shape=836134ee vocab=833b4bcd
+-/
 @[simp]
 theorem _root_.Tengoku.Leanmodularforms.PSL_R_smul_coe (g : SL(2, ℝ)) (τ : ℍ) :
     (↑g : PSL(2, ℝ)) • τ = g • τ := rfl
@@ -406,13 +423,18 @@ def _root_.Tengoku.Leanmodularforms.SL2Z_to_PSL2R : SL(2, ℤ) →* PSL(2, ℝ) 
   (QuotientGroup.mk' (Subgroup.center SL(2, ℝ))).comp
     (Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ))
 
+/--
+@isnad1 id=eq.0h1v.s10.3bd05c87ca68 from=translated src=- shape=fdfce7c9 vocab=4d8a40e0
+-/
 @[simp] theorem _root_.Tengoku.Leanmodularforms.SL2Z_to_PSL2R_apply (g : SL(2, ℤ)) :
     SL2Z_to_PSL2R g =
       (↑(Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ) g) : PSL(2, ℝ)) := rfl
 
 /-- Representative-action compatibility: the `PSL(2, ℝ)`-image of an integer `SL`
 element acts on `ℍ` exactly as the underlying `SL(2, ℤ)`-element does (under the
-`SL(2, ℤ) → SL(2, ℝ)` embedding via `Int.castRingHom`).-/
+`SL(2, ℤ) → SL(2, ℝ)` embedding via `Int.castRingHom`).
+@isnad1 id=eq.0h2v.s10.ba690a1a0782 from=translated src=- shape=5a76697a vocab=0b572484
+-/
 @[simp]
 theorem _root_.Tengoku.Leanmodularforms.SL2Z_to_PSL2R_smul (g : SL(2, ℤ)) (τ : ℍ) :
     SL2Z_to_PSL2R g • τ =
@@ -480,7 +502,9 @@ private lemma map_intCast_mem_center_of_g_mem_center (g : SL(2, ℤ))
     exact_mod_cast h_ij
 
 /-- The kernel of `SL2Z_to_PSL2R` is the center of `SL(2, ℤ)`: an integer matrix
-casts to a real scalar matrix iff it is itself a scalar matrix.-/
+casts to a real scalar matrix iff it is itself a scalar matrix.
+@isnad1 id=eq.0h0v.s8.a958c7761747 from=translated src=- shape=635de586 vocab=3f9a687e
+-/
 theorem _root_.Tengoku.Leanmodularforms.ker_SL2Z_to_PSL2R : SL2Z_to_PSL2R.ker = Subgroup.center SL(2, ℤ) := by
   ext g
   simp only [MonoidHom.mem_ker, SL2Z_to_PSL2R_apply, QuotientGroup.eq_one_iff]
@@ -493,20 +517,27 @@ def _root_.Tengoku.Leanmodularforms.PSL2Z_to_PSL2R : PSL(2, ℤ) →* PSL(2, ℝ
   QuotientGroup.lift (Subgroup.center SL(2, ℤ)) SL2Z_to_PSL2R fun x hx ↦ by
     rwa [ker_SL2Z_to_PSL2R]
 
+/--
+@isnad1 id=eq.0h1v.s10.a25f8ef23339 from=translated src=- shape=65d7615d vocab=95fc064c
+-/
 @[simp] theorem _root_.Tengoku.Leanmodularforms.PSL2Z_to_PSL2R_mk (g : SL(2, ℤ)) :
     PSL2Z_to_PSL2R (↑g : PSL(2, ℤ)) = SL2Z_to_PSL2R g :=
   QuotientGroup.lift_mk' _ _ g
 
 /-- Action compatibility for `PSL2Z_to_PSL2R` (representative form): the descended
 hom sends `[g] : PSL(2, ℤ)` to a `PSL(2, ℝ)`-element acting on `ℍ` exactly as the
-underlying `SL(2, ℤ)`-action does.-/
+underlying `SL(2, ℤ)`-action does.
+@isnad1 id=eq.0h2v.s10.b36db957b79b from=translated src=- shape=34f814f9 vocab=86bd0cf4
+-/
 @[simp]
 theorem _root_.Tengoku.Leanmodularforms.PSL2Z_to_PSL2R_smul (g : SL(2, ℤ)) (τ : ℍ) :
     PSL2Z_to_PSL2R (↑g : PSL(2, ℤ)) • τ = g • τ :=
   rfl
 
 /-- Action compatibility for `PSL2Z_to_PSL2R` (generic form): for any
-`p : PSL(2, ℤ)`, the descended hom's image acts on `ℍ` exactly as `p` does.-/
+`p : PSL(2, ℤ)`, the descended hom's image acts on `ℍ` exactly as `p` does.
+@isnad1 id=eq.0h2v.s10.543298e85296 from=translated src=- shape=f6e857e3 vocab=0d06e89e
+-/
 @[simp]
 theorem _root_.Tengoku.Leanmodularforms.PSL2Z_to_PSL2R_smul_eq (p : PSL(2, ℤ)) (τ : ℍ) :
     PSL2Z_to_PSL2R p • τ = p • τ := by
@@ -514,7 +545,9 @@ theorem _root_.Tengoku.Leanmodularforms.PSL2Z_to_PSL2R_smul_eq (p : PSL(2, ℤ))
   exact (PSL2Z_to_PSL2R_smul g τ).trans (PSL_smul_coe g τ).symm
 
 /-- `PSL2Z_to_PSL2R` is injective: its kernel is the image of
-`SL2Z_to_PSL2R.ker = center SL(2, ℤ)` under the `PSL(2, ℤ)`-projection, which is `⊥`.-/
+`SL2Z_to_PSL2R.ker = center SL(2, ℤ)` under the `PSL(2, ℤ)`-projection, which is `⊥`.
+@isnad1 id=injectiv.0h0v.s9.73afb4c3c5d0 from=translated src=- shape=18cf4cea vocab=f3bb463b
+-/
 theorem _root_.Tengoku.Leanmodularforms.PSL2Z_to_PSL2R_injective : Function.Injective PSL2Z_to_PSL2R := by
   rw [← MonoidHom.ker_eq_bot_iff]
   change (QuotientGroup.lift (Subgroup.center SL(2, ℤ)) SL2Z_to_PSL2R _).ker = ⊥
@@ -522,7 +555,9 @@ theorem _root_.Tengoku.Leanmodularforms.PSL2Z_to_PSL2R_injective : Function.Inje
 
 /-- Positive-scalar action invariance for `GL (Fin 2) ℝ`: if `h` has matrix obtained
 by scaling `g`'s matrix by a positive scalar `c`, and `g` has positive determinant,
-then `h` and `g` act identically on `ℍ`.-/
+then `h` and `g` act identically on `ℍ`.
+@isnad1 id=eq.3h4v.s10.de42eb21eb83 from=translated src=- shape=7403e6cf vocab=5bcfdcb1
+-/
 lemma _root_.Tengoku.Leanmodularforms.GL_smul_pos_eq
     {g h : GL (Fin 2) ℝ} {c : ℝ} (hc : 0 < c)
     (hg_det : 0 < g.det.val)

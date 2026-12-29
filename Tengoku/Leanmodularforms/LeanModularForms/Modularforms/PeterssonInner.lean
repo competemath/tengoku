@@ -50,6 +50,9 @@ variable {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ}
 instance innerProductCuspForm : Inner ℂ (CuspForm Γ k) where
   inner := pet
 
+/--
+@isnad1 id=eq.0h4v.s6.378aa7310b16 from=translated src=- shape=7b18dbaf vocab=698836b7
+-/
 @[simp]
 theorem inner_pet (f g : CuspForm Γ k) : @inner ℂ _ _ f g = pet f g := rfl
 

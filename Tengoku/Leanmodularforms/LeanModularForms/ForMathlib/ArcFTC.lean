@@ -26,7 +26,9 @@ open Complex Set
 noncomputable section
 
 /-- The derivative of the arc parametrization.
-`d/dt exp(i·θ(t)) = (5π/6) · i · exp(i·θ(t))`.-/
+`d/dt exp(i·θ(t)) = (5π/6) · i · exp(i·θ(t))`.
+@isnad1 id=eq.0h1v.s7.5077c2144fe1 from=translated src=- shape=44d7d9f7 vocab=cf8f429f
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundary_arc_deriv_eq (t : ℝ) :
     deriv (fun s => exp (↑(fdArcAngle s) * I)) t =
       ↑(5 * Real.pi / 6) * I * exp (↑(fdArcAngle t) * I) := by

@@ -56,7 +56,9 @@ def contourIntegral (f : ℂ → ℂ) (γ : PiecewiseC1Path x y) : ℂ :=
 def contourIntegrand (f : ℂ → ℂ) (γ : PiecewiseC1Path x y) (t : ℝ) : ℂ :=
   f (γ t) * deriv γ.toPath.extend t
 
-/-- Addition: `∮_γ (f + g) = ∮_γ f + ∮_γ g` when both integrands are integrable.-/
+/-- Addition: `∮_γ (f + g) = ∮_γ f + ∮_γ g` when both integrands are integrable.
+@isnad1 id=eq.2h5v.s7.be326f57321b from=translated src=- shape=ec523f00 vocab=75a17706
+-/
 theorem contourIntegral_add (f g : ℂ → ℂ) (γ : PiecewiseC1Path x y)
     (hf : IntervalIntegrable (contourIntegrand f γ) volume 0 1)
     (hg : IntervalIntegrable (contourIntegrand g γ) volume 0 1) :
@@ -65,20 +67,26 @@ theorem contourIntegral_add (f g : ℂ → ℂ) (γ : PiecewiseC1Path x y)
   simp only [contourIntegral, add_mul]
   exact intervalIntegral.integral_add hf hg
 
-/-- Scalar multiplication: `∮_γ (c • f) = c • ∮_γ f`.-/
+/-- Scalar multiplication: `∮_γ (c • f) = c • ∮_γ f`.
+@isnad1 id=eq.0h5v.s5.c23b9221abd7 from=translated src=- shape=c4c00f4a vocab=8c8c55ea
+-/
 theorem contourIntegral_smul (c : ℂ) (f : ℂ → ℂ) (γ : PiecewiseC1Path x y) :
     contourIntegral (fun z => c * f z) γ = c * contourIntegral f γ := by
   simp only [contourIntegral, mul_assoc]
   exact intervalIntegral.integral_const_mul c _
 
-/-- The contour integral of the zero function is zero.-/
+/-- The contour integral of the zero function is zero.
+@isnad1 id=eq.0h3v.s5.56620ea62436 from=translated src=- shape=277f4462 vocab=18b980ba
+-/
 theorem contourIntegral_zero (γ : PiecewiseC1Path x y) :
     contourIntegral (fun _ => 0) γ = 0 := by
   simp [contourIntegral]
 
 /-- **Finset sum linearity for contour integrals.** When each integrand
 `contourIntegrand (f i) γ` is interval-integrable on `[0, 1]`,
-`∮_γ (∑ i ∈ ι, f i z) = ∑ i ∈ ι, ∮_γ f i z`.-/
+`∮_γ (∑ i ∈ ι, f i z) = ∑ i ∈ ι, ∮_γ f i z`.
+@isnad1 id=eq.1h6v.s6.e3c619d13f2c from=translated src=- shape=9cd03dab vocab=50bcd0f3
+-/
 theorem contourIntegral_finset_sum {ι : Type*} (s : Finset ι)
     (f : ι → ℂ → ℂ) (γ : PiecewiseC1Path x y)
     (hf : ∀ i ∈ s, IntervalIntegrable (contourIntegrand (f i) γ) volume 0 1) :

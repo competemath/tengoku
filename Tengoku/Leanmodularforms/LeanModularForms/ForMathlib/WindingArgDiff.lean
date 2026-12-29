@@ -41,7 +41,9 @@ variable {x y : ℂ}
 /-- **Contour integral as a sum of segment logs.** For γ : PiecewiseC1Path with γ avoiding
 w (positive distance), choose any monotone partition `s : ℕ → ℝ` of `[0, 1]` such that
 each segment ratio lies in `slitPlane`. Then the contour integral telescopes through
-`Complex.log`.-/
+`Complex.log`.
+@isnad1 id=eq.7h6v.s9.faa959b37e48 from=translated src=- shape=c7ad0983 vocab=86a3a89a
+-/
 theorem contourIntegral_inv_eq_sum_log_segRatio
     (γ : PiecewiseC1Path x y) {w : ℂ}
     {N : ℕ} {s : ℕ → ℝ}
@@ -88,7 +90,9 @@ theorem contourIntegral_inv_eq_sum_log_segRatio
 
 /-- **Real-imaginary decomposition of contour integral.** Under the same fine-partition
 hypotheses, the contour integral splits as `↑(log‖γ 1 - w‖ - log‖γ 0 - w‖) + I · ↑(sum
-of imaginary parts of segment logs)`.-/
+of imaginary parts of segment logs)`.
+@isnad1 id=eq.7h6v.s10.8f1157b2e4b0 from=translated src=- shape=8de76609 vocab=1b088485
+-/
 theorem contourIntegral_inv_decomp
     (γ : PiecewiseC1Path x y) {w : ℂ}
     {N : ℕ} {s : ℕ → ℝ}
@@ -132,7 +136,9 @@ theorem contourIntegral_inv_decomp
     exact Complex.im_sum _ _
 
 /-- For a Lipschitz `γ` avoiding `w` with positive distance, the integrand
-`γ'(t)/(γ(t) − w)` is interval-integrable on `[0, 1]`.-/
+`γ'(t)/(γ(t) − w)` is interval-integrable on `[0, 1]`.
+@isnad1 id=interval.3h6v.s8.b2332ee91e0a from=translated src=- shape=4b37f76f vocab=fd1bee30
+-/
 theorem intervalIntegrable_div_lipschitz
     (γ : PiecewiseC1Path x y) {w : ℂ}
     {δ : ℝ} (hδ_pos : 0 < δ)

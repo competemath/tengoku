@@ -72,6 +72,9 @@ def toFun (γ : PiecewiseC1Curve) : ℝ → ℂ := γ.toPiecewiseC1PathOn.toFun
 
 instance : CoeFun PiecewiseC1Curve fun _ ↦ ℝ → ℂ where coe := toFun
 
+/--
+@isnad1 id=continuo.0h1v.s5.0410df4d531a from=translated src=- shape=21d96725 vocab=a8ed7286
+-/
 theorem continuous_toFun (γ : PiecewiseC1Curve) :
     ContinuousOn γ.toFun (Icc γ.a γ.b) := γ.toPiecewiseC1PathOn.continuous_toFun
 
@@ -79,7 +82,9 @@ private theorem notMem_innerPartition_of_notMem_partition (γ : PiecewiseC1Curve
     (htn : t ∉ γ.partition) : t ∉ γ.toPiecewiseC1PathOn.partition := fun h_in => htn <| by
   rw [γ.partition_eq]; exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem h_in)
 
-/-- Differentiability off the (Icc-style) partition.-/
+/-- Differentiability off the (Icc-style) partition.
+@isnad1 id=differen.2h2v.s6.463c74bbef2d from=translated src=- shape=44508a61 vocab=783f0bc2
+-/
 theorem smooth_off_partition (γ : PiecewiseC1Curve) :
     ∀ t ∈ Icc γ.a γ.b, t ∉ γ.partition → DifferentiableAt ℝ γ.toFun t := fun t ht htn => by
   have h_ne_a : t ≠ γ.a := fun h => htn (h ▸ γ.endpoints_in_partition.1)
@@ -88,6 +93,9 @@ theorem smooth_off_partition (γ : PiecewiseC1Curve) :
     ⟨lt_of_le_of_ne ht.1 (Ne.symm h_ne_a), lt_of_le_of_ne ht.2 h_ne_b⟩
     (γ.notMem_innerPartition_of_notMem_partition htn)
 
+/--
+@isnad1 id=continuo.2h2v.s6.e2bedebd7679 from=translated src=- shape=3860fe84 vocab=70fec001
+-/
 theorem deriv_continuous_off_partition (γ : PiecewiseC1Curve) :
     ∀ t ∈ Ioo γ.a γ.b, t ∉ γ.partition → ContinuousAt (deriv γ.toFun) t := fun t ht htn =>
   γ.toPiecewiseC1PathOn.deriv_continuous_off t ht
@@ -134,14 +142,23 @@ def ofIccPartition (toFun : ℝ → ℂ) (a b : ℝ) (hab : a < b) (partition : 
       endpoints_in_partition := endpoints_in_partition
       partition_eq := h_eq }
 
+/--
+@isnad1 id=eq.6h4v.s8.eda4c8be0e1e from=translated src=- shape=4c029a89 vocab=4ec8d159
+-/
 @[simp] theorem ofIccPartition_toFun (toFun : ℝ → ℂ) (a b : ℝ) (hab : a < b)
     (part : Finset ℝ) (h1 h2 h3 h4 h5) :
     (PiecewiseC1Curve.ofIccPartition toFun a b hab part h1 h2 h3 h4 h5).toFun = toFun := rfl
 
+/--
+@isnad1 id=eq.6h4v.s8.2c8344b77f78 from=translated src=- shape=d7f58ba0 vocab=3e689614
+-/
 @[simp] theorem ofIccPartition_a (toFun : ℝ → ℂ) (a b : ℝ) (hab : a < b)
     (part : Finset ℝ) (h1 h2 h3 h4 h5) :
     (PiecewiseC1Curve.ofIccPartition toFun a b hab part h1 h2 h3 h4 h5).a = a := rfl
 
+/--
+@isnad1 id=eq.6h4v.s8.099d72620335 from=translated src=- shape=ba6a1438 vocab=0bfef873
+-/
 @[simp] theorem ofIccPartition_b (toFun : ℝ → ℂ) (a b : ℝ) (hab : a < b)
     (part : Finset ℝ) (h1 h2 h3 h4 h5) :
     (PiecewiseC1Curve.ofIccPartition toFun a b hab part h1 h2 h3 h4 h5).b = b := rfl
@@ -186,13 +203,17 @@ def _root_.Tengoku.Leanmodularforms.CauchyPrincipalValueExists' (f : ℂ → ℂ
   ∃ L : ℂ, HasCauchyPV' f γ a b z₀ L
 
 /-- Bridge theorem: if `HasCauchyPV' f γ a b z₀ L`, then
-`cauchyPrincipalValue' f γ a b z₀ = L`.-/
+`cauchyPrincipalValue' f γ a b z₀ = L`.
+@isnad1 id=eq.1h6v.s5.dbfd75e42db5 from=translated src=- shape=cfe81e18 vocab=1b7da4f0
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPV'.cauchyPV_eq {f : ℂ → ℂ} {γ : ℝ → ℂ}
     {a b : ℝ} {z₀ : ℂ} {L : ℂ} (h : HasCauchyPV' f γ a b z₀ L) :
     cauchyPrincipalValue' f γ a b z₀ = L :=
   h.limUnder_eq
 
-/-- The limit in `HasCauchyPV'` is unique.-/
+/-- The limit in `HasCauchyPV'` is unique.
+@isnad1 id=eq.2h7v.s5.e9c06d243630 from=translated src=- shape=cd526d90 vocab=f3fd9181
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPV'.unique {f : ℂ → ℂ} {γ : ℝ → ℂ} {a b : ℝ} {z₀ : ℂ}
     {L₁ L₂ : ℂ} (h₁ : HasCauchyPV' f γ a b z₀ L₁) (h₂ : HasCauchyPV' f γ a b z₀ L₂) :
     L₁ = L₂ :=
@@ -204,7 +225,9 @@ These lemmas let downstream sites stop hand-rolling the `Tendsto` manipulation t
 arises whenever one CPV is built from another via an algebraic identity on the
 integrand. -/
 
-/-- The CPV integrand `if ε < ‖γ t - z₀‖ then f(γ t) * deriv γ t else 0` is congr in `f`.-/
+/-- The CPV integrand `if ε < ‖γ t - z₀‖ then f(γ t) * deriv γ t else 0` is congr in `f`.
+@isnad1 id=hascauch.2h7v.s5.6b68628a856f from=translated src=- shape=731396d0 vocab=f3fd9181
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPV'.congr_along_curve {f g : ℂ → ℂ} {γ : ℝ → ℂ} {a b : ℝ} {z₀ : ℂ} {L : ℂ}
     (h : HasCauchyPV' f γ a b z₀ L) (h_eq : ∀ t, f (γ t) = g (γ t)) :
     HasCauchyPV' g γ a b z₀ L := by
@@ -212,7 +235,9 @@ theorem Tengoku.Leanmodularforms.HasCauchyPV'.congr_along_curve {f g : ℂ → �
   refine Filter.Tendsto.congr (fun ε => intervalIntegral.integral_congr fun t _ => ?_) h
   split_ifs <;> simp [h_eq]
 
-/-- Scalar multiplication: if the CPV of `f` is `L`, then the CPV of `c * f` is `c * L`.-/
+/-- Scalar multiplication: if the CPV of `f` is `L`, then the CPV of `c * f` is `c * L`.
+@isnad1 id=hascauch.1h7v.s5.b740168fcd1b from=translated src=- shape=a583240e vocab=0306006e
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPV'.const_mul {f : ℂ → ℂ} {γ : ℝ → ℂ} {a b : ℝ} {z₀ : ℂ} {L : ℂ}
     (h : HasCauchyPV' f γ a b z₀ L) (c : ℂ) :
     HasCauchyPV' (fun z => c * f z) γ a b z₀ (c * L) := by
@@ -228,14 +253,18 @@ theorem Tengoku.Leanmodularforms.HasCauchyPV'.const_mul {f : ℂ → ℂ} {γ : 
   rw [h_eq]
   exact Filter.Tendsto.const_mul c h
 
-/-- Right-multiplication by a scalar: CPV of `f * c` is `L * c`.-/
+/-- Right-multiplication by a scalar: CPV of `f * c` is `L * c`.
+@isnad1 id=hascauch.1h7v.s5.d9412f239c9e from=translated src=- shape=22cdfc27 vocab=0306006e
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPV'.mul_const {f : ℂ → ℂ} {γ : ℝ → ℂ} {a b : ℝ} {z₀ : ℂ} {L : ℂ}
     (h : HasCauchyPV' f γ a b z₀ L) (c : ℂ) :
     HasCauchyPV' (fun z => f z * c) γ a b z₀ (L * c) := by
   simpa [mul_comm] using h.const_mul c
 
 /-- The shift `f z = g (z - c)` translates the CPV: if `HasCauchyPV' g (γ - c) … L`,
-then `HasCauchyPV' f γ … L` (when `f` agrees with `g (· - c)` on the curve).-/
+then `HasCauchyPV' f γ … L` (when `f` agrees with `g (· - c)` on the curve).
+@isnad1 id=hascauch.2h7v.s5.58f53c5e225d from=translated src=- shape=b5952611 vocab=f3fd9181
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPV'.of_eventuallyEq_along_curve
     {f g : ℂ → ℂ} {γ : ℝ → ℂ} {a b : ℝ} {z₀ : ℂ} {L : ℂ}
     (h : HasCauchyPV' g γ a b z₀ L) (h_eq : ∀ t, g (γ t) = f (γ t)) :
@@ -243,7 +272,9 @@ theorem Tengoku.Leanmodularforms.HasCauchyPV'.of_eventuallyEq_along_curve
   h.congr_along_curve h_eq
 
 /-- Avoidance: if `γ` stays away from `z₀` on `[a, b]`, then the CPV equals the
-ordinary integral; in particular it exists.-/
+ordinary integral; in particular it exists.
+@isnad1 id=hascauch.3h5v.s7.bab777a5384d from=translated src=- shape=99209ce4 vocab=f9e81f23
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPV'.of_avoidance {f : ℂ → ℂ} {γ : ℝ → ℂ} {a b : ℝ} {z₀ : ℂ}
     (h_cont : ContinuousOn γ (Icc a b)) (hab : a ≤ b)
     (h_avoid : ∀ t ∈ Icc a b, γ t ≠ z₀) :
@@ -258,7 +289,9 @@ theorem Tengoku.Leanmodularforms.HasCauchyPV'.of_avoidance {f : ℂ → ℂ} {γ
     rw [uIcc_of_le hab] at ht
     exact (ite_eq_left (lt_of_lt_of_le hε.2 (ht₀_min ht))).symm
 
-/-- Concatenation: CPV on adjacent intervals `[a, b]` and `[b, c]` glues to `[a, c]`.-/
+/-- Concatenation: CPV on adjacent intervals `[a, b]` and `[b, c]` glues to `[a, c]`.
+@isnad1 id=hascauch.5h8v.s7.cc126f5f2882 from=translated src=- shape=26152bef vocab=ad8c2bc0
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPV'.concat {f : ℂ → ℂ} {γ : ℝ → ℂ} {a b c : ℝ} {z₀ : ℂ}
     {L₁ L₂ : ℂ}
     (h_ab : HasCauchyPV' f γ a b z₀ L₁) (h_bc : HasCauchyPV' f γ b c z₀ L₂)
@@ -275,14 +308,18 @@ theorem Tengoku.Leanmodularforms.HasCauchyPV'.concat {f : ℂ → ℂ} {γ : ℝ
     (hII.mono_set <| by rw [uIcc_of_le hab, uIcc_of_le hac]; exact Icc_subset_Icc_right hbc)
     (hII.mono_set <| by rw [uIcc_of_le hbc, uIcc_of_le hac]; exact Icc_subset_Icc_left hab)
 
-/-- Existence version of avoidance.-/
+/-- Existence version of avoidance.
+@isnad1 id=cauchypr.3h5v.s6.081d18a9c86a from=translated src=- shape=e3ea94e6 vocab=271c2f57
+-/
 theorem _root_.Tengoku.Leanmodularforms.cauchyPrincipalValueExists'_of_avoidance {f : ℂ → ℂ} {γ : ℝ → ℂ} {a b : ℝ}
     {z₀ : ℂ} (h_cont : ContinuousOn γ (Icc a b)) (hab : a ≤ b)
     (h_avoid : ∀ t ∈ Icc a b, γ t ≠ z₀) :
     CauchyPrincipalValueExists' f γ a b z₀ :=
   ⟨_, HasCauchyPV'.of_avoidance h_cont hab h_avoid⟩
 
-/-- Existence version of concatenation.-/
+/-- Existence version of concatenation.
+@isnad1 id=cauchypr.5h6v.s7.0a72780be17f from=translated src=- shape=6a886021 vocab=d84fc735
+-/
 theorem Tengoku.Leanmodularforms.CauchyPrincipalValueExists'.concat {f : ℂ → ℂ} {γ : ℝ → ℂ} {a b c : ℝ}
     {z₀ : ℂ} (h_ab : CauchyPrincipalValueExists' f γ a b z₀)
     (h_bc : CauchyPrincipalValueExists' f γ b c z₀) (hab : a ≤ b) (hbc : b ≤ c)

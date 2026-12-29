@@ -46,7 +46,9 @@ def _root_.Tengoku.Leanmodularforms.angleAtCrossing (γ : PwC1Immersion x y) (t�
     arg L_right - arg (-L_left)
   else Real.pi
 
-/-- At a smooth point (not in the partition), the crossing angle is `π`.-/
+/-- At a smooth point (not in the partition), the crossing angle is `π`.
+@isnad1 id=eq.2h4v.s6.f3c588e8637a from=translated src=- shape=5df087ea vocab=20633cad
+-/
 theorem _root_.Tengoku.Leanmodularforms.angleAtCrossing_smooth (γ : PwC1Immersion x y) (t₀ : ℝ) (ht₀ : t₀ ∈ Ioo (0 : ℝ) 1)
     (hsmooth : t₀ ∉ γ.toPiecewiseC1Path.partition) :
     angleAtCrossing γ t₀ ht₀ = Real.pi := by

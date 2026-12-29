@@ -63,7 +63,9 @@ structure _root_.Tengoku.Leanmodularforms.IsNullHomologous (γ : PwC1Immersion x
 /-! ### Basic properties -/
 
 /-- Monotonicity: if `gamma` is null-homologous in `U` and `U ⊆ V`, then `gamma` is
-null-homologous in `V`.-/
+null-homologous in `V`.
+@isnad1 id=isnullho.2h4v.s5.c96568c64095 from=translated src=- shape=c551f4bc vocab=4a8b44d7
+-/
 theorem Tengoku.Leanmodularforms.IsNullHomologous.mono {γ : PwC1Immersion x x} {U V : Set ℂ}
     (h : IsNullHomologous γ U) (hUV : U ⊆ V) : IsNullHomologous γ V where
   image_subset t ht := hUV (h.image_subset t ht)
@@ -71,7 +73,9 @@ theorem Tengoku.Leanmodularforms.IsNullHomologous.mono {γ : PwC1Immersion x x} 
 
 /-! ### Auxiliary lemmas -/
 
-/-- If a piecewise C^1 path avoids a point, there is a positive distance lower bound.-/
+/-- If a piecewise C^1 path avoids a point, there is a positive distance lower bound.
+@isnad1 id=ex.1h3v.s7.d4c94f5e0d8f from=translated src=- shape=b630f07b vocab=c436f237
+-/
 theorem _root_.Tengoku.Leanmodularforms.avoids_delta_bound (γ : PiecewiseC1Path x x) (z₀ : ℂ)
     (h_avoids : ∀ t ∈ Icc (0 : ℝ) 1, γ t ≠ z₀) :
     ∃ δ > 0, ∀ t ∈ Icc (0 : ℝ) 1, δ ≤ ‖γ t - z₀‖ := by
@@ -91,7 +95,9 @@ theorem _root_.Tengoku.Leanmodularforms.avoids_delta_bound (γ : PiecewiseC1Path
 /-! ### Lipschitz implies bounded image -/
 
 /-- Lipschitz `γ.toPath.extend` on `[0, 1]` has norm bounded by
-`‖γ(0)‖ + K`.-/
+`‖γ(0)‖ + K`.
+@isnad1 id=le.2h4v.s8.794aa956d786 from=translated src=- shape=14e4b2a4 vocab=2df5267e
+-/
 lemma _root_.Tengoku.Leanmodularforms.lipschitzWith_norm_bound_on_Icc01
     {x : ℂ} {γ : PwC1Immersion x x} {K : NNReal}
     (hLip : LipschitzWith K γ.toPath.extend) (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :

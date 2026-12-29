@@ -95,7 +95,9 @@ private theorem strip_lintegral_lt_top {c : ℝ} (hc : 0 < c) :
         fun y _ ↦ Real.ofReal_le_eNorm _)
         (integrableOn_zpow_neg_two_Ioi hc).hasFiniteIntegral
 
-/-- The hyperbolic measure of the standard fundamental domain is finite.-/
+/-- The hyperbolic measure of the standard fundamental domain is finite.
+@isnad1 id=lt.0h0v.s4.741177451ed5 from=translated src=- shape=0a800550 vocab=8037f013
+-/
 theorem hyperbolicMeasure_fd_lt_top : μ_hyp fd < ⊤ := by
   have hfd : MeasurableSet (fd : Set ℍ) :=
     ((isClosed_le continuous_const (continuous_normSq.comp continuous_coe)).inter
@@ -142,32 +144,44 @@ The integrand is `conj(f(τ)) · g(τ) · (Im τ)^k`, which equals
 def peterssonInner (k : ℤ) (D : Set ℍ) (f g : ℍ → ℂ) : ℂ :=
   ∫ τ in D, petersson k f g τ ∂μ_hyp
 
-/-- Hermitian symmetry: `conj ⟨g, f⟩ = ⟨f, g⟩`.-/
+/-- Hermitian symmetry: `conj ⟨g, f⟩ = ⟨f, g⟩`.
+@isnad1 id=eq.0h4v.s5.b4f382408697 from=translated src=- shape=9b094c46 vocab=cfdcb51f
+-/
 theorem peterssonInner_conj_symm (k : ℤ) (D : Set ℍ) (f g : ℍ → ℂ) :
     conj (peterssonInner k D g f) = peterssonInner k D f g := by
   simp only [peterssonInner, ← integral_conj, petersson_symm k g f]
 
-/-- The pairing with zero on the right vanishes.-/
+/-- The pairing with zero on the right vanishes.
+@isnad1 id=eq.0h3v.s5.518ca0fa97a6 from=translated src=- shape=e3326664 vocab=3ac1dddb
+-/
 theorem peterssonInner_zero_right (k : ℤ) (D : Set ℍ) (f : ℍ → ℂ) :
     peterssonInner k D f 0 = 0 := by
   simp [peterssonInner, petersson]
 
-/-- The pairing with zero on the left vanishes.-/
+/-- The pairing with zero on the left vanishes.
+@isnad1 id=eq.0h3v.s5.e7c5bde6e50c from=translated src=- shape=b05d3fa3 vocab=3ac1dddb
+-/
 theorem peterssonInner_zero_left (k : ℤ) (D : Set ℍ) (g : ℍ → ℂ) :
     peterssonInner k D 0 g = 0 := by
   simp [peterssonInner, petersson]
 
-/-- Negation in the right argument.-/
+/-- Negation in the right argument.
+@isnad1 id=eq.0h4v.s5.e2ec2f5a29f2 from=translated src=- shape=072a462f vocab=759331e4
+-/
 theorem peterssonInner_neg_right (k : ℤ) (D : Set ℍ) (f g : ℍ → ℂ) :
     peterssonInner k D f (-g) = -peterssonInner k D f g := by
   simp only [peterssonInner, petersson, Pi.neg_apply, mul_neg, neg_mul, integral_neg]
 
-/-- Negation in the left argument.-/
+/-- Negation in the left argument.
+@isnad1 id=eq.0h4v.s5.2ef45f60cbb1 from=translated src=- shape=bda53505 vocab=759331e4
+-/
 theorem peterssonInner_neg_left (k : ℤ) (D : Set ℍ) (f g : ℍ → ℂ) :
     peterssonInner k D (-f) g = -peterssonInner k D f g := by
   simp only [peterssonInner, petersson, Pi.neg_apply, map_neg, neg_mul, integral_neg]
 
-/-- Additivity in the second argument.-/
+/-- Additivity in the second argument.
+@isnad1 id=eq.2h5v.s7.31364e1b7321 from=translated src=- shape=b855a054 vocab=befcf6e4
+-/
 theorem peterssonInner_add_right (k : ℤ) (D : Set ℍ) (f g₁ g₂ : ℍ → ℂ)
     (hg₁ : IntegrableOn (fun τ ↦ petersson k f g₁ τ) D μ_hyp)
     (hg₂ : IntegrableOn (fun τ ↦ petersson k f g₂ τ) D μ_hyp) :
@@ -177,7 +191,9 @@ theorem peterssonInner_add_right (k : ℤ) (D : Set ℍ) (f g₁ g₂ : ℍ → 
     simp only [peterssonInner, petersson, Pi.add_apply]; congr 1; ext τ; ring]
   exact integral_add hg₁ hg₂
 
-/-- Scalar multiplication in the second argument.-/
+/-- Scalar multiplication in the second argument.
+@isnad1 id=eq.0h5v.s5.7b6ac5850cd8 from=translated src=- shape=e54211fe vocab=350887e2
+-/
 theorem peterssonInner_smul_right (k : ℤ) (D : Set ℍ) (c : ℂ) (f g : ℍ → ℂ) :
     peterssonInner k D f (c • g) = c * peterssonInner k D f g := by
   rw [show peterssonInner k D f (c • g) = ∫ τ in D, c * petersson k f g τ ∂μ_hyp from by
@@ -185,7 +201,9 @@ theorem peterssonInner_smul_right (k : ℤ) (D : Set ℍ) (c : ℂ) (f g : ℍ �
     congr 1; ext τ; ring]
   exact integral_const_mul c _
 
-/-- Conjugate-scalar multiplication in the left argument.-/
+/-- Conjugate-scalar multiplication in the left argument.
+@isnad1 id=eq.0h5v.s6.2c4405091f91 from=translated src=- shape=cd6c94b5 vocab=42d29e31
+-/
 theorem peterssonInner_conj_smul_left (k : ℤ) (D : Set ℍ) (c : ℂ) (f g : ℍ → ℂ) :
     peterssonInner k D (c • f) g = conj c * peterssonInner k D f g := by
   rw [show peterssonInner k D (c • f) g = ∫ τ in D, conj c * petersson k f g τ ∂μ_hyp from by
@@ -193,12 +211,16 @@ theorem peterssonInner_conj_smul_left (k : ℤ) (D : Set ℍ) (c : ℂ) (f g : �
     congr 1; ext τ; ring]
   exact integral_const_mul (conj c) _
 
-/-- `𝒟ᵒ ⊆ 𝒟`.-/
+/-- `𝒟ᵒ ⊆ 𝒟`.
+@isnad1 id=le.0h0v.s2.77845fbaa391 from=translated src=- shape=836e6cbb vocab=1a1d09c3
+-/
 theorem fdo_subset_fd : (fdo : Set ℍ) ⊆ fd :=
   fun _ ⟨h1, h2⟩ ↦ ⟨le_of_lt h1, le_of_lt h2⟩
 
 /-- `𝒟 ⊆ closure 𝒟ᵒ`: every point of the closed fundamental domain is a limit of
-points in the open fundamental domain.-/
+points in the open fundamental domain.
+@isnad1 id=le.0h0v.s3.46359ba289f1 from=translated src=- shape=0ab70a54 vocab=a4bff680
+-/
 theorem fd_subset_closure_fdo : (fd : Set ℍ) ⊆ closure fdo := by
   intro z hz
   rw [isOpenEmbedding_coe.isInducing.closure_eq_preimage_closure_image fdo,
@@ -232,7 +254,9 @@ theorem fd_subset_closure_fdo : (fd : Set ℍ) ⊆ closure fdo := by
       _ ≤ (ε / 3) * (3 / 2) := by linarith [min_le_left (ε / 3) (1 / 2 : ℝ)]
       _ < ε := by linarith
 
-/-- A vertical line `{z : ℂ | z.re = c}` has zero Lebesgue measure in `ℂ`.-/
+/-- A vertical line `{z : ℂ | z.re = c}` has zero Lebesgue measure in `ℂ`.
+@isnad1 id=eq.0h1v.s5.80badf53c6ca from=translated src=- shape=1ce78f50 vocab=85c84c3e
+-/
 theorem volume_complex_re_eq (c : ℝ) : volume {z : ℂ | z.re = c} = 0 := by
   rw [show {z : ℂ | z.re = c} = measurableEquivRealProd ⁻¹' ({c} ×ˢ univ) from by
     ext z; simp [measurableEquivRealProd]]

@@ -195,7 +195,9 @@ def _root_.Tengoku.Leanmodularforms.fdBoundaryPC1Path (H : ℝ) (_hH : H > Real.
   differentiable_off := fdBoundaryPath_differentiableAt_off H
   deriv_continuous_off := fdBoundaryPath_deriv_continuousAt_off H
 
-/-- The `PiecewiseC1Path` agrees with `fdBoundaryFun` on `[0, 1]`.-/
+/-- The `PiecewiseC1Path` agrees with `fdBoundaryFun` on `[0, 1]`.
+@isnad1 id=eq.2h2v.s7.db808afe2c60 from=translated src=- shape=4c9e87f0 vocab=06757bba
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryPC1Path_eq (H : ℝ) (hH : H > Real.sqrt 3 / 2) (t : ℝ)
     (ht : t ∈ Icc (0 : ℝ) 1) :
     (fdBoundaryPC1Path H hH).toPath.extend t = fdBoundaryFun H t :=

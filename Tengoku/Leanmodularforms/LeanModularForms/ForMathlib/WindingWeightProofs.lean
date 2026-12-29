@@ -58,12 +58,21 @@ the boundary traces `exp(i * fdArcAngle t)` along the unit circle from
 angle `pi/3` (at `t = 1/5`) through `pi/2` (at `t = 2/5`) to `2pi/3` (at `t = 3/5`).-/
 def _root_.Tengoku.Leanmodularforms.fdArcAngle (t : ℝ) : ℝ := Real.pi / 3 + (5 * t - 1) * (Real.pi / 6)
 
+/--
+@isnad1 id=eq.0h0v.s5.1e3605a123c5 from=translated src=- shape=c0e42d06 vocab=4b20691c
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdArcAngle_at_one_fifth : fdArcAngle (1/5) = Real.pi / 3 := by
   unfold fdArcAngle; ring
 
+/--
+@isnad1 id=eq.0h0v.s5.41e8075aa593 from=translated src=- shape=7644342d vocab=22d3d504
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdArcAngle_at_three_fifths : fdArcAngle (3/5) = 2 * Real.pi / 3 := by
   unfold fdArcAngle; ring
 
+/--
+@isnad1 id=continuo.0h0v.s3.f65e4b3d86d8 from=translated src=- shape=e3d48bcb vocab=89c8651f
+-/
 @[fun_prop]
 theorem _root_.Tengoku.Leanmodularforms.fdArcAngle_continuous : Continuous fdArcAngle := by
   unfold fdArcAngle; fun_prop
@@ -79,7 +88,9 @@ private theorem cos_sin_sub_sq_eq_half_angle_sq (θ φ : ℝ) :
 /-- Distance between two points on the unit circle:
 `norm(exp(i*theta) - exp(i*phi)) = 2|sin((theta-phi)/2)|`.
 
-Proved by expanding to `cos + i*sin` form and using the half-angle identity.-/
+Proved by expanding to `cos + i*sin` form and using the half-angle identity.
+@isnad1 id=eq.0h2v.s6.4457844f9834 from=translated src=- shape=824fcaae vocab=c7dda867
+-/
 theorem _root_.Tengoku.Leanmodularforms.norm_exp_sub_exp (θ φ : ℝ) :
     ‖exp (↑θ * I) - exp (↑φ * I)‖ = 2 * |Real.sin ((θ - φ) / 2)| := by
   rw [exp_mul_I, exp_mul_I, ← ofReal_cos, ← ofReal_sin, ← ofReal_cos, ← ofReal_sin,
@@ -88,7 +99,9 @@ theorem _root_.Tengoku.Leanmodularforms.norm_exp_sub_exp (θ φ : ℝ) :
     norm_add_mul_I, cos_sin_sub_sq_eq_half_angle_sq]
   exact Real.sqrt_sq (by positivity)
 
-/-- On segments 2-3 (`t` in `(1/5, 3/5]`), the FD boundary is `exp(i * fdArcAngle t)`.-/
+/-- On segments 2-3 (`t` in `(1/5, 3/5]`), the FD boundary is `exp(i * fdArcAngle t)`.
+@isnad1 id=eq.2h2v.s6.4fc2f8bed4a5 from=translated src=- shape=422d6d04 vocab=07f85642
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_arc_eq_exp (H : ℝ) (t : ℝ) (ht1 : 1/5 < t) (ht2 : t ≤ 3/5) :
     fdBoundaryFun H t = exp (↑(fdArcAngle t) * I) := by
   have hh : ¬ t ≤ 1/5 := by linarith
@@ -100,7 +113,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_arc_eq_exp (H : ℝ) (t : 
     congr 1; push_cast; ring
 
 /-- The arc distance to `I`:
-`norm(fdBoundaryFun H t - I) = 2|sin((fdArcAngle t - pi/2)/2)|` for `t` in `(1/5, 3/5]`.-/
+`norm(fdBoundaryFun H t - I) = 2|sin((fdArcAngle t - pi/2)/2)|` for `t` in `(1/5, 3/5]`.
+@isnad1 id=eq.2h2v.s7.c347f4f898c2 from=translated src=- shape=a6828b36 vocab=3d3e667a
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_arc_dist_I (H : ℝ) (t : ℝ) (ht1 : 1/5 < t) (ht2 : t ≤ 3/5) :
     ‖fdBoundaryFun H t - I‖ = 2 * |Real.sin ((fdArcAngle t - Real.pi / 2) / 2)| := by
   set θ := fdArcAngle t
@@ -113,7 +128,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_arc_dist_I (H : ℝ) (t : 
   exact Real.sqrt_sq (by positivity)
 
 /-- The arc distance to `rho`:
-`norm(fdBoundaryFun H t - rho) = 2|sin((fdArcAngle t - 2pi/3)/2)|` for `t` in `(1/5, 3/5]`.-/
+`norm(fdBoundaryFun H t - rho) = 2|sin((fdArcAngle t - 2pi/3)/2)|` for `t` in `(1/5, 3/5]`.
+@isnad1 id=eq.2h2v.s7.e456135a62d1 from=translated src=- shape=058a2279 vocab=ecb0e188
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_arc_dist_rho (H : ℝ) (t : ℝ) (ht1 : 1/5 < t) (ht2 : t ≤ 3/5) :
     ‖fdBoundaryFun H t - ellipticPointRho‖ =
       2 * |Real.sin ((fdArcAngle t - 2 * Real.pi / 3) / 2)| := by
@@ -130,7 +147,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_arc_dist_rho (H : ℝ) (t 
   exact Real.sqrt_sq (by positivity)
 
 /-- The arc distance to `rho+1`:
-`norm(fdBoundaryFun H t - (rho+1)) = 2|sin((fdArcAngle t - pi/3)/2)|` for `t` in `(1/5, 3/5]`.-/
+`norm(fdBoundaryFun H t - (rho+1)) = 2|sin((fdArcAngle t - pi/3)/2)|` for `t` in `(1/5, 3/5]`.
+@isnad1 id=eq.2h2v.s7.2a5b8287175a from=translated src=- shape=a6828b36 vocab=ae68f642
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_arc_dist_rhoPlusOne (H : ℝ) (t : ℝ)
     (ht1 : 1/5 < t) (ht2 : t ≤ 3/5) :
     ‖fdBoundaryFun H t - ellipticPointRhoPlusOne‖ =
@@ -150,14 +169,18 @@ section DistanceBounds
 
 variable (H : ℝ)
 
-/-- On segment 1 (right vertical, `re = 1/2`), distance to `I` is at least `1/2`.-/
+/-- On segment 1 (right vertical, `re = 1/2`), distance to `I` is at least `1/2`.
+@isnad1 id=le.1h2v.s6.73a3d2b71710 from=translated src=- shape=bb35bbae vocab=a9835833
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg1_dist_I_lower (t : ℝ) (ht : t ≤ 1/5) :
     (1 : ℝ) / 2 ≤ ‖fdBoundaryFun H t - I‖ := by
   have h1 : (fdBoundaryFun H t - I).re = 1/2 := by
     simp [fdBoundaryFun_seg1_re H t ht]
   simpa [h1, abs_of_pos] using Complex.abs_re_le_norm (fdBoundaryFun H t - I)
 
-/-- On segment 4 (left vertical, `re = -1/2`), distance to `I` is at least `1/2`.-/
+/-- On segment 4 (left vertical, `re = -1/2`), distance to `I` is at least `1/2`.
+@isnad1 id=le.2h2v.s6.b6f1d9066831 from=translated src=- shape=c453703f vocab=ade96473
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg4_dist_I_lower (t : ℝ) (ht3 : 3/5 < t) (ht4 : t ≤ 4/5) :
     (1 : ℝ) / 2 ≤ ‖fdBoundaryFun H t - I‖ := by
   have h1 : (fdBoundaryFun H t - I).re = -1/2 := by
@@ -165,7 +188,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg4_dist_I_lower (t : ℝ
   simpa [h1, show |(-1/2 : ℝ)| = 1/2 by norm_num] using
     Complex.abs_re_le_norm (fdBoundaryFun H t - I)
 
-/-- On segment 5 (horizontal at height `H`), distance to `I` is at least `H - 1`.-/
+/-- On segment 5 (horizontal at height `H`), distance to `I` is at least `H - 1`.
+@isnad1 id=le.2h2v.s6.8b283f2f0bf3 from=translated src=- shape=9a60295a vocab=ade96473
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg5_dist_I_lower (hH : 1 < H) (t : ℝ) (ht : 4/5 < t) :
     H - 1 ≤ ‖fdBoundaryFun H t - I‖ := by
   have h1 : (fdBoundaryFun H t - I).im = H - 1 := by
@@ -173,7 +198,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg5_dist_I_lower (hH : 1 
   simpa [h1, abs_of_pos (by linarith : (0 : ℝ) < H - 1)] using
     Complex.abs_im_le_norm (fdBoundaryFun H t - I)
 
-/-- On segment 1 (`re = 1/2`), distance to `rho` (`re = -1/2`) is at least 1.-/
+/-- On segment 1 (`re = 1/2`), distance to `rho` (`re = -1/2`) is at least 1.
+@isnad1 id=le.1h2v.s5.632f02c6b464 from=translated src=- shape=15841922 vocab=14284c8b
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg1_dist_rho_lower (t : ℝ) (ht : t ≤ 1/5) :
     (1 : ℝ) ≤ ‖fdBoundaryFun H t - ellipticPointRho‖ := by
   have h1 : (fdBoundaryFun H t - ellipticPointRho).re = 1 := by
@@ -181,7 +208,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg1_dist_rho_lower (t : �
     norm_num
   simpa [h1] using Complex.abs_re_le_norm (fdBoundaryFun H t - ellipticPointRho)
 
-/-- On segment 5, distance to `rho` is at least `H - sqrt(3)/2`.-/
+/-- On segment 5, distance to `rho` is at least `H - sqrt(3)/2`.
+@isnad1 id=le.2h2v.s6.75aa66e91b28 from=translated src=- shape=78575766 vocab=a9eb18d0
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg5_dist_rho_lower (hH : fdHeightValid H) (t : ℝ) (ht : 4/5 < t) :
     H - Real.sqrt 3 / 2 ≤ ‖fdBoundaryFun H t - ellipticPointRho‖ := by
   have h1 : (fdBoundaryFun H t - ellipticPointRho).im = H - Real.sqrt 3 / 2 := by
@@ -190,7 +219,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg5_dist_rho_lower (hH : 
   simpa [h1, abs_of_pos (by linarith : (0 : ℝ) < H - Real.sqrt 3 / 2)] using
     Complex.abs_im_le_norm (fdBoundaryFun H t - ellipticPointRho)
 
-/-- On segment 4 (`re = -1/2`), distance to `rho+1` (`re = 1/2`) is at least 1.-/
+/-- On segment 4 (`re = -1/2`), distance to `rho+1` (`re = 1/2`) is at least 1.
+@isnad1 id=le.2h2v.s6.e424942c302c from=translated src=- shape=95ca21ae vocab=5c947f46
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg4_dist_rhoPlusOne_lower (t : ℝ) (ht3 : 3/5 < t) (ht4 : t ≤ 4/5) :
     (1 : ℝ) ≤ ‖fdBoundaryFun H t - ellipticPointRhoPlusOne‖ := by
   have h1 : (fdBoundaryFun H t - ellipticPointRhoPlusOne).re = -1 := by
@@ -200,7 +231,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg4_dist_rhoPlusOne_lower
   simpa [h1, show |(-1 : ℝ)| = 1 by norm_num] using
     Complex.abs_re_le_norm (fdBoundaryFun H t - ellipticPointRhoPlusOne)
 
-/-- On segment 5, distance to `rho+1` is at least `H - sqrt(3)/2`.-/
+/-- On segment 5, distance to `rho+1` is at least `H - sqrt(3)/2`.
+@isnad1 id=le.2h2v.s6.6ef076cde8f8 from=translated src=- shape=78575766 vocab=66125cec
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_seg5_dist_rhoPlusOne_lower (hH : fdHeightValid H) (t : ℝ)
     (ht : 4/5 < t) :
     H - Real.sqrt 3 / 2 ≤ ‖fdBoundaryFun H t - ellipticPointRhoPlusOne‖ := by

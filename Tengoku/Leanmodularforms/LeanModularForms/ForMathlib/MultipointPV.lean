@@ -49,14 +49,18 @@ noncomputable section
 
 variable {x y : ℂ}
 
-/-- The multi-point CPV integrand distributes over subtraction pointwise.-/
+/-- The multi-point CPV integrand distributes over subtraction pointwise.
+@isnad1 id=eq.0h6v.s5.3ae2ca0aa6a7 from=translated src=- shape=03b2f40b vocab=aa98b4fe
+-/
 theorem _root_.Tengoku.Leanmodularforms.cpvIntegrandOn_sub (S : Finset ℂ) (f g : ℂ → ℂ) (γ : ℝ → ℂ) (ε : ℝ) (t : ℝ) :
     cpvIntegrandOn S (fun z => f z - g z) γ ε t =
       cpvIntegrandOn S f γ ε t - cpvIntegrandOn S g γ ε t := by
   simp only [cpvIntegrandOn]
   split_ifs <;> ring
 
-/-- The multi-point CPV integrand distributes over addition pointwise.-/
+/-- The multi-point CPV integrand distributes over addition pointwise.
+@isnad1 id=eq.0h6v.s5.69a34fc787ef from=translated src=- shape=03b2f40b vocab=5c19e814
+-/
 theorem _root_.Tengoku.Leanmodularforms.cpvIntegrandOn_add (S : Finset ℂ) (f g : ℂ → ℂ) (γ : ℝ → ℂ) (ε : ℝ) (t : ℝ) :
     cpvIntegrandOn S (fun z => f z + g z) γ ε t =
       cpvIntegrandOn S f γ ε t + cpvIntegrandOn S g γ ε t := by
@@ -67,7 +71,9 @@ theorem _root_.Tengoku.Leanmodularforms.cpvIntegrandOn_add (S : Finset ℂ) (f g
 `HasCauchyPVOn S g γ L₂`, then `HasCauchyPVOn S (f - g) γ (L₁ - L₂)`.
 
 The integrability hypotheses are needed to split the integral of the difference
-into a difference of integrals.-/
+into a difference of integrals.
+@isnad1 id=hascauch.4h8v.s8.0c79b614a91f from=translated src=- shape=5cdda31b vocab=fffb6678
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPVOn.sub {S : Finset ℂ} {f g : ℂ → ℂ}
     {γ : PiecewiseC1Path x y} {L₁ L₂ : ℂ}
     (hf : HasCauchyPVOn S f γ L₁) (hg : HasCauchyPVOn S g γ L₂)
@@ -88,7 +94,9 @@ theorem Tengoku.Leanmodularforms.HasCauchyPVOn.sub {S : Finset ℂ} {f g : ℂ �
   exact (hf.sub hg).congr' heq.symm
 
 /-- Addition of multi-point CPV limits: if `HasCauchyPVOn S f γ L₁` and
-`HasCauchyPVOn S g γ L₂`, then `HasCauchyPVOn S (f + g) γ (L₁ + L₂)`.-/
+`HasCauchyPVOn S g γ L₂`, then `HasCauchyPVOn S (f + g) γ (L₁ + L₂)`.
+@isnad1 id=hascauch.4h8v.s8.366e0d7c5937 from=translated src=- shape=5cdda31b vocab=bf71816c
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPVOn.add {S : Finset ℂ} {f g : ℂ → ℂ}
     {γ : PiecewiseC1Path x y} {L₁ L₂ : ℂ}
     (hf : HasCauchyPVOn S f γ L₁) (hg : HasCauchyPVOn S g γ L₂)
@@ -108,7 +116,9 @@ theorem Tengoku.Leanmodularforms.HasCauchyPVOn.add {S : Finset ℂ} {f g : ℂ �
       (fun t _ => cpvIntegrandOn_add S f g γ.toPath.extend ε t)
   exact (hf.add hg).congr' heq.symm
 
-/-- A `HasCauchyPVOn` for a singleton set implies `HasCauchyPV` at that point.-/
+/-- A `HasCauchyPVOn` for a singleton set implies `HasCauchyPV` at that point.
+@isnad1 id=hascauch.1h6v.s5.410d487d7b2c from=translated src=- shape=ce7a0c29 vocab=a3076304
+-/
 theorem _root_.Tengoku.Leanmodularforms.hasCauchyPV_of_hasCauchyPVOn_singleton {f : ℂ → ℂ}
     {γ : PiecewiseC1Path x y} {z₀ : ℂ} {L : ℂ}
     (h : HasCauchyPVOn {z₀} f γ L) : HasCauchyPV f γ z₀ L := by
@@ -116,7 +126,9 @@ theorem _root_.Tengoku.Leanmodularforms.hasCauchyPV_of_hasCauchyPVOn_singleton {
   exact h.congr fun ε => intervalIntegral.integral_congr fun t _ =>
     cpvIntegrand_eq_cpvIntegrandOn_singleton.symm
 
-/-- The multi-point CPV of the zero function is zero.-/
+/-- The multi-point CPV of the zero function is zero.
+@isnad1 id=hascauch.0h4v.s5.2a3588cb8dab from=translated src=- shape=a3d9e2af vocab=c52af60f
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPVOn.zero_fun {S : Finset ℂ} {γ : PiecewiseC1Path x y} :
     HasCauchyPVOn S (fun _ => (0 : ℂ)) γ 0 := by
   simp only [HasCauchyPVOn]
@@ -127,7 +139,9 @@ theorem Tengoku.Leanmodularforms.HasCauchyPVOn.zero_fun {S : Finset ℂ} {γ : P
   split_ifs <;> simp
 
 /-- Finite sum of `HasCauchyPVOn`: if each `f i` has multi-point CPV `L i` along `γ`
-on `S` (with cutoff integrability), the sum `∑ i ∈ T, f i` has CPV `∑ i ∈ T, L i`.-/
+on `S` (with cutoff integrability), the sum `∑ i ∈ T, f i` has CPV `∑ i ∈ T, L i`.
+@isnad1 id=hascauch.2h8v.s7.a0aa9d362edf from=translated src=- shape=3902a072 vocab=1f8d55b2
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPVOn.finset_sum {ι : Type*} [DecidableEq ι] (T : Finset ι)
     {S : Finset ℂ} {γ : PiecewiseC1Path x y} {f : ι → ℂ → ℂ} {L : ι → ℂ}
     (hf : ∀ i ∈ T, HasCauchyPVOn S (f i) γ (L i))
