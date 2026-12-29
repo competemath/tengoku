@@ -2,13 +2,14 @@
 Copyright (c) 2024 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Normed.Field.Basic
 public import Tengoku.Seed.Analysis.Normed.Ring.Ultra
-public import Tengoku.Seed.Data.Nat.Choose.Sum
+
+import Tengoku.Seed.Data.Nat.Choose.Sum
 
 /-!
 # Conditions to have an ultrametric norm on a division ring
@@ -20,11 +21,10 @@ facts about the existing norm.
 
 * `isUltrametricDist_of_forall_norm_natCast_le_one`: a norm in a division ring is ultrametric
   if the norm of the image of a natural is less than or equal to one
-
 * `isUltrametricDist_iff_forall_norm_natCast_le_one`: a norm in a division ring is ultrametric
   if and only if the norm of the image of a natural is less than or equal to one
 
-## Implementation details
+## Implementation notes
 
 The proof relies on a bounded-from-above argument. The main result has a longer proof
 to be able to be applied in noncommutative division rings.
@@ -141,3 +141,11 @@ theorem isUltrametricDist_iff_forall_norm_natCast_le_one {R : Type*}
     [NormedDivisionRing R] : IsUltrametricDist R ↔ ∀ n : ℕ, ‖(n : R)‖ ≤ 1 :=
   ⟨fun _ => IsUltrametricDist.norm_natCast_le_one R,
       IsUltrametricDist.isUltrametricDist_of_forall_norm_natCast_le_one⟩
+
+/-- A real absolute value on a field is nonarchimedean if and only if it is bounded by `1` on
+the natural numbers. -/
+theorem AbsoluteValue.isNonarchimedean_iff_forall_natCast_le_one {K : Type*} [Field K]
+    {v : AbsoluteValue K ℝ} : IsNonarchimedean v ↔ ∀ n : ℕ, v n ≤ 1 :=
+  let := v.toNormedField
+  IsUltrametricDist.isUltrametricDist_iff_isNonarchimedean_norm.symm.trans
+    isUltrametricDist_iff_forall_norm_natCast_le_one

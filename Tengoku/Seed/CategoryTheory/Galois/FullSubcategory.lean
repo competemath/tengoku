@@ -2,20 +2,21 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Galois.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.FullSubcategory
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.EpiMono
+
+import Tengoku.Seed.CategoryTheory.Limits.FullSubcategory
+import Tengoku.Seed.CategoryTheory.ObjectProperty.FiniteLimits
 
 /-!
 # Full subcategories of Galois categories
 
 Given a Galois category `C`, we introduce a typeclass `P.IsGaloisSubcategory`
 which allows to show that `P.FullSubcategory` is also a Galois category.
-
 -/
 
 universe w v u
@@ -40,14 +41,21 @@ class IsGaloisSubcategory (P : ObjectProperty C) : Prop where
   /-- `P` is stable under pullbacks. -/
   isClosedUnderLimitsOfShape_walkingCospan :
     P.IsClosedUnderLimitsOfShape WalkingCospan := by infer_instance
-  /-- `P` is stable under finite coproducs. -/
+  /-- `P` is stable under finite coproducts. -/
   isClosedUnderColimitsOfShape_discrete (ι : Type) [Finite ι] :
-    P.IsClosedUnderColimitsOfShape (Discrete ι) := by infer_instance
+    P.IsClosedUnderColimitsOfShape (Discrete ι) := by intros; infer_instance
   /-- `P` is stable under quotients by finite groups. -/
   isClosedUnderColimitsOfShape_singleObj (G : Type v) [Group G] [Finite G] :
-    P.IsClosedUnderColimitsOfShape (SingleObj G) := by infer_instance
+    P.IsClosedUnderColimitsOfShape (SingleObj G) := by intros; infer_instance
   isClosedUnderSubobjects : P.IsClosedUnderSubobjects := by infer_instance
   preservesEpimorphisms : P.ι.PreservesEpimorphisms := by infer_instance
+
+instance (P : ObjectProperty C) [P.IsClosedUnderFiniteColimits]
+    (G : Type w) [Group G] [Finite G] :
+    P.IsClosedUnderColimitsOfShape (SingleObj G) := by
+  obtain ⟨G', _, _, ⟨e⟩⟩ := Finite.exists_type_univ_nonempty_mulEquiv G
+  rw [isClosedUnderColimitsOfShape_iff_of_equivalence _ e.toSingleObjEquiv]
+  infer_instance
 
 namespace IsGaloisSubcategory
 
@@ -70,7 +78,7 @@ instance [PreGaloisCategory C] [MonoCoprod C]
     have : Mono i.hom := inferInstanceAs (Mono (P.ι.map i))
     obtain ⟨Z, u, ⟨h⟩⟩ := monoInducesIsoOnDirectSummand i.hom
     refine ⟨⟨Z, ?_⟩, ObjectProperty.homMk u,
-      ⟨isColimitOfReflects P.ι ((isColimitMapCoconeBinaryCofanEquiv ..).2 h)⟩⟩
+      ⟨isColimitOfReflects P.ι ((isColimitMapCoconeBinaryCofanEquiv ..).invFun h)⟩⟩
     have : Mono u := MonoCoprod.binaryCofan_inr _ h
     exact P.prop_of_mono u Y.property
   hasFiniteCoproducts := ⟨inferInstance⟩

@@ -2,12 +2,12 @@
 Copyright (c) 2024 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.MvPowerSeries.Basic
 public import Tengoku.Seed.Data.Finsupp.WellFounded
+public import Tengoku.Seed.RingTheory.MvPowerSeries.Basic
 
 /-! # LexOrder of multivariate power series
 
@@ -15,7 +15,6 @@ Given an ordering of `σ` such that `WellFoundedGT σ`,
 the lexicographic order on `σ →₀ ℕ` is a well ordering,
 which can be used to define a natural valuation `lexOrder` on the ring `MvPowerSeries σ R`:
 the smallest exponent in the support.
-
 -/
 
 @[expose] public section

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,7 +22,6 @@ at the (algebraic) source.
 
 Typical examples of this are affine morphisms (where `Q` is trivial), finite morphisms
 (where `Q` is module finite) or closed immersions (where `Q` is being surjective).
-
 -/
 
 @[expose] public section
@@ -42,9 +41,6 @@ the induced map of rings on global sections satisfies `P`. -/
 def affineAnd : AffineTargetMorphismProperty :=
   fun X _ f ↦ IsAffine X ∧ Q (f.appTop).hom
 
-/--
-@isnad1 id=iff.0h4v.s10.82f03a9d0000 from=seed src=0 shape=92d45b15 vocab=5be6ea2c
--/
 @[simp]
 lemma affineAnd_apply {X Y : Scheme.{u}} (f : X ⟶ Y) [IsAffine Y] :
     affineAnd Q f ↔ IsAffine X ∧ Q (f.appTop).hom :=
@@ -55,9 +51,7 @@ attribute [local simp] AffineTargetMorphismProperty.toProperty_apply
 variable {Q}
 
 set_option backward.isDefEq.respectTransparency false in
-/-- If `P` respects isos, also `affineAnd P` respects isomorphisms.
-@isnad1 id=respects.1h1v.s6.3ff55154bdd3 from=seed src=0 shape=80cb0a4d vocab=e8944b56
--/
+/-- If `P` respects isos, also `affineAnd P` respects isomorphisms. -/
 lemma affineAnd_respectsIso (hP : RingHom.RespectsIso Q) :
     (affineAnd Q).toProperty.RespectsIso := by
   refine RespectsIso.mk _ ?_ ?_
@@ -67,9 +61,7 @@ lemma affineAnd_respectsIso (hP : RingHom.RespectsIso Q) :
     simpa [AffineTargetMorphismProperty.toProperty, IsAffine.of_isIso e.inv, hP.cancel_left_isIso]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- `affineAnd P` is local if `P` is local on the (algebraic) source.
-@isnad1 id=islocal.3h1v.s6.3e894a759dfa from=seed src=0 shape=bb6590b2 vocab=6ffdcff0
--/
+/-- `affineAnd P` is local if `P` is local on the (algebraic) source. -/
 lemma affineAnd_isLocal (hPi : RingHom.RespectsIso Q) (hQl : RingHom.LocalizationAwayPreserves Q)
     (hQs : RingHom.OfLocalizationSpan Q) : (affineAnd Q).IsLocal where
   respectsIso := affineAnd_respectsIso hPi
@@ -104,21 +96,16 @@ lemma affineAnd_isLocal (hPi : RingHom.RespectsIso Q) (hQl : RingHom.Localizatio
     · obtain ⟨_, hf⟩ := hf a
       rw [morphismRestrict_appTop, CommRingCat.hom_comp, hPi.cancel_right_isIso] at hf
       -- Not sure why the `show` fixes the following `rw` complaining about "motive is incorrect"
-      have hf : Q (Scheme.Hom.app f ((Y.basicOpen a.1).ι ''ᵁ ⊤)).hom := hf
+      have hf : Q (Scheme.Hom.app f ((Y.basicOpen a.val).ι ''ᵁ ⊤)).hom := hf
       rw [Scheme.Opens.ι_image_top] at hf
       rw [(isAffineOpen_top Y).app_basicOpen_eq_away_map _ (isAffineOpen_top X)] at hf
       rwa [CommRingCat.hom_comp, hPi.cancel_right_isIso] at hf
 
-/--
-@isnad1 id=islocal.1h1v.s6.d7956a099418 from=seed src=0 shape=9f4eeb07 vocab=51d61b1d
--/
 lemma affineAnd_isLocal_of_propertyIsLocal
     (hPi : RingHom.PropertyIsLocal Q) : (affineAnd Q).IsLocal :=
   affineAnd_isLocal hPi.respectsIso hPi.localizationAwayPreserves hPi.ofLocalizationSpan
 
-/-- If `P` is stable under base change, so is `affineAnd P`.
-@isnad1 id=isstable.2h1v.s6.ab5e4883631c from=seed src=0 shape=811d5ad7 vocab=0b5e6509
--/
+/-- If `P` is stable under base change, so is `affineAnd P`. -/
 lemma affineAnd_isStableUnderBaseChange (hQi : RingHom.RespectsIso Q)
     (hQb : RingHom.IsStableUnderBaseChange Q) :
     (affineAnd Q).IsStableUnderBaseChange := by
@@ -128,9 +115,6 @@ lemma affineAnd_isStableUnderBaseChange (hQi : RingHom.RespectsIso Q)
   exact ⟨inferInstance, hQb.pullback_fst_appTop _ hQi f _ hg⟩
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=iff.1h4v.s10.4f177dbdec61 from=seed src=0 shape=c337730e vocab=3e089937
--/
 lemma targetAffineLocally_affineAnd_iff (hQi : RingHom.RespectsIso Q)
     {X Y : Scheme.{u}} (f : X ⟶ Y) :
     targetAffineLocally (affineAnd Q) f ↔ ∀ U : Y.Opens, IsAffineOpen U →
@@ -142,14 +126,12 @@ lemma targetAffineLocally_affineAnd_iff (hQi : RingHom.RespectsIso Q)
     use hfU
     have hf : Q (Scheme.Hom.app f (((⟨U, hU⟩ : Y.affineOpens) : Y.Opens).ι ''ᵁ ⊤)).hom := hf
     rwa [Scheme.Opens.ι_image_top] at hf
-  · refine ⟨(h U U.2).1, ?_⟩
+  · refine ⟨(h U U.property).1, ?_⟩
     change Q (Scheme.Hom.app f ((U : Y.Opens).ι ''ᵁ ⊤)).hom
     rw [Scheme.Opens.ι_image_top]
-    exact (h U U.2).2
+    exact (h U U.property).2
 
-/-- Variant of `targetAffineLocally_affineAnd_iff` where `IsAffineHom` is bundled.
-@isnad1 id=iff.1h4v.s10.51762f67d8cf from=seed src=0 shape=43707c51 vocab=fbf8fb23
--/
+/-- Variant of `targetAffineLocally_affineAnd_iff` where `IsAffineHom` is bundled. -/
 lemma targetAffineLocally_affineAnd_iff' (hQi : RingHom.RespectsIso Q)
     {X Y : Scheme.{u}} (f : X ⟶ Y) :
     targetAffineLocally (affineAnd Q) f ↔
@@ -158,9 +140,6 @@ lemma targetAffineLocally_affineAnd_iff' (hQi : RingHom.RespectsIso Q)
   aesop
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=iff.1h4v.s6.9cdbae1b11e9 from=seed src=0 shape=2c3ba5ea vocab=8a81f80f
--/
 lemma targetAffineLocally_affineAnd_iff_affineLocally (hQ : RingHom.PropertyIsLocal Q)
     {X Y : Scheme.{u}} (f : X ⟶ Y) :
     targetAffineLocally (affineAnd Q) f ↔ IsAffineHom f ∧ affineLocally Q f := by
@@ -174,12 +153,12 @@ lemma targetAffineLocally_affineAnd_iff_affineLocally (hQ : RingHom.PropertyIsLo
       rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := affineLocally Q)
         _ (iSup_affineOpens_eq_top _)]
       intro U
-      have : IsAffine (f ⁻¹ᵁ U) := hf.isAffine_preimage U U.2
+      have : IsAffine (f ⁻¹ᵁ U) := hf.isAffine_preimage U U.property
       rw [HasRingHomProperty.iff_of_isAffine (P := affineLocally Q),
         morphismRestrict_appTop, CommRingCat.hom_comp, hQ.respectsIso.cancel_right_isIso]
       apply h
       rw [Scheme.Opens.ι_image_top]
-      exact U.2
+      exact U.property
     intro h
     have : IsAffine X := isAffine_of_isAffineHom f
     rw [HasRingHomProperty.iff_of_isAffine (P := affineLocally Q)]
@@ -189,9 +168,6 @@ lemma targetAffineLocally_affineAnd_iff_affineLocally (hQ : RingHom.PropertyIsLo
     rw [f.app_eq_appLE]
     exact h ⟨U, hU⟩ ⟨f ⁻¹ᵁ U, hf.isAffine_preimage U hU⟩ (by simp)
 
-/--
-@isnad1 id=eq.1h1v.s7.2153b7e4e3d9 from=seed src=0 shape=6968bd08 vocab=aaed1022
--/
 lemma targetAffineLocally_affineAnd_eq_affineLocally (hQ : RingHom.PropertyIsLocal Q) :
     targetAffineLocally (affineAnd Q) =
       (@IsAffineHom ⊓ @affineLocally Q : MorphismProperty Scheme.{u}) := by
@@ -200,9 +176,6 @@ lemma targetAffineLocally_affineAnd_eq_affineLocally (hQ : RingHom.PropertyIsLoc
 
 variable {W : ∀ {R S : Type u} [CommRing R] [CommRing S], (R →+* S) → Prop}
 
-/--
-@isnad1 id=le.0h3v.s7.10fab49a3635 from=seed src=0 shape=91da9518 vocab=f810ca76
--/
 lemma targetAffineLocally_affineAnd_le
     (hQW : ∀ {R S : Type u} [CommRing R] [CommRing S] {f : R →+* S}, Q f → W f) :
     targetAffineLocally (affineAnd Q) ≤ targetAffineLocally (affineAnd W) := by
@@ -216,9 +189,7 @@ section
 variable {Q : ∀ {R S : Type u} [CommRing R] [CommRing S], (R →+* S) → Prop}
 
 /-- If `P` is a morphism property affine locally defined by `affineAnd Q`, `P` is stable under
-composition if `Q` is.
-@isnad1 id=isstable.2h2v.s6.89cdcd2e8195 from=seed src=0 shape=3d83eac2 vocab=0a82cdb8
--/
+composition if `Q` is. -/
 lemma HasAffineProperty.affineAnd_isStableUnderComposition {P : MorphismProperty Scheme.{u}}
     (hA : HasAffineProperty P (affineAnd Q)) (hQ : RingHom.StableUnderComposition Q) :
     P.IsStableUnderComposition where
@@ -228,7 +199,7 @@ lemma HasAffineProperty.affineAnd_isStableUnderComposition {P : MorphismProperty
       intro U
       rw [morphismRestrict_comp]
       exact this hA hQ _ _ (IsZariskiLocalAtTarget.restrict hf _)
-        (IsZariskiLocalAtTarget.restrict hg _) U.2
+        (IsZariskiLocalAtTarget.restrict hg _) U.property
     rw [HasAffineProperty.iff_of_isAffine (P := P) (Q := (affineAnd Q))] at hg
     obtain ⟨hY, hg⟩ := hg
     rw [HasAffineProperty.iff_of_isAffine (P := P) (Q := (affineAnd Q))] at hf
@@ -237,9 +208,7 @@ lemma HasAffineProperty.affineAnd_isStableUnderComposition {P : MorphismProperty
     exact ⟨hX, hQ _ _ hg hf⟩
 
 /-- If `P` is a morphism property affine locally defined by `affineAnd Q`, `P` is stable under
-base change if `Q` is.
-@isnad1 id=isstable.3h2v.s6.a00a57af92d1 from=seed src=0 shape=366ba63a vocab=a2ade55f
--/
+base change if `Q` is. -/
 lemma HasAffineProperty.affineAnd_isStableUnderBaseChange {P : MorphismProperty Scheme.{u}}
     (_ : HasAffineProperty P (affineAnd Q)) (hQi : RingHom.RespectsIso Q)
     (hQb : RingHom.IsStableUnderBaseChange Q) :
@@ -248,9 +217,7 @@ lemma HasAffineProperty.affineAnd_isStableUnderBaseChange {P : MorphismProperty 
     (AlgebraicGeometry.affineAnd_isStableUnderBaseChange hQi hQb)
 
 /-- If `Q` contains identities and respects isomorphisms (i.e. is satisfied by isomorphisms),
-and `P` is affine locally defined by `affineAnd Q`, then `P` contains identities.
-@isnad1 id=contains.3h2v.s6.3f109aca1a4d from=seed src=0 shape=366ba63a vocab=2ff12c50
--/
+and `P` is affine locally defined by `affineAnd Q`, then `P` contains identities. -/
 lemma HasAffineProperty.affineAnd_containsIdentities {P : MorphismProperty Scheme.{u}}
     (hA : HasAffineProperty P (affineAnd Q)) (hQi : RingHom.RespectsIso Q)
     (hQ : RingHom.ContainsIdentities Q) :
@@ -261,9 +228,7 @@ lemma HasAffineProperty.affineAnd_containsIdentities {P : MorphismProperty Schem
     exact ⟨hU, hQ _⟩
 
 /-- A convenience constructor for `HasAffineProperty P (affineAnd Q)`. The `IsAffineHom` is bundled,
-since this goes well with defining morphism properties via `extends IsAffineHom`.
-@isnad1 id=iff.3h2v.s10.22192223a770 from=seed src=0 shape=02b5431b vocab=a87c6622
--/
+since this goes well with defining morphism properties via `extends IsAffineHom`. -/
 lemma HasAffineProperty.affineAnd_iff (P : MorphismProperty Scheme.{u})
     (hQi : RingHom.RespectsIso Q) (hQl : RingHom.LocalizationAwayPreserves Q)
     (hQs : RingHom.OfLocalizationSpan Q) :
@@ -273,29 +238,23 @@ lemma HasAffineProperty.affineAnd_iff (P : MorphismProperty Scheme.{u})
   simp_rw [isAffineHom_iff]
   refine ⟨fun h X Y f ↦ ?_, fun h ↦ ⟨affineAnd_isLocal hQi hQl hQs, ?_⟩⟩
   · rw [eq_targetAffineLocally P, targetAffineLocally_affineAnd_iff hQi]
-    lia
+    lia -filterFacts
   · ext X Y f
     rw [targetAffineLocally_affineAnd_iff hQi, h f]
     aesop
 
 set_option backward.isDefEq.respectTransparency.types false in
-/--
-@isnad1 id=le.1h2v.s6.440cd7bdf95f from=seed src=0 shape=c80949ab vocab=561bfcc1
--/
 lemma HasAffineProperty.affineAnd_le_isAffineHom (P : MorphismProperty Scheme.{u})
     (hA : HasAffineProperty P (affineAnd Q)) : P ≤ @IsAffineHom := by
   intro X Y f hf
   wlog hY : IsAffine Y
   · rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @IsAffineHom) _ (iSup_affineOpens_eq_top _)]
     intro U
-    exact this P hA _ (IsZariskiLocalAtTarget.restrict hf _) U.2
+    exact this P hA _ (IsZariskiLocalAtTarget.restrict hf _) U.property
   rw [HasAffineProperty.iff_of_isAffine (P := P) (Q := (affineAnd Q))] at hf
   rw [HasAffineProperty.iff_of_isAffine (P := @IsAffineHom)]
   exact hf.1
 
-/--
-@isnad1 id=eq.1h3v.s7.f44981d39910 from=seed src=0 shape=fffea311 vocab=ba81c23d
--/
 lemma HasAffineProperty.affineAnd_eq_of_propertyIsLocal {P P' : MorphismProperty Scheme.{u}}
     (hP : HasAffineProperty P (affineAnd Q)) [HasRingHomProperty P' Q] :
     P = (@IsAffineHom ⊓ P' : MorphismProperty Scheme.{u}) := by
@@ -304,9 +263,6 @@ lemma HasAffineProperty.affineAnd_eq_of_propertyIsLocal {P P' : MorphismProperty
     HasRingHomProperty.eq_affineLocally (P := P')]
   exact HasRingHomProperty.isLocal_ringHomProperty P'
 
-/--
-@isnad1 id=iff.2h5v.s6.129382aba17b from=seed src=0 shape=ea11ce69 vocab=6f7db165
--/
 lemma HasAffineProperty.SpecMap_iff_of_affineAnd {P : MorphismProperty Scheme.{u}}
     (hP : HasAffineProperty P (affineAnd Q)) (hQi : RingHom.RespectsIso Q)
     {R S : CommRingCat.{u}} (f : R ⟶ S) : P (Spec.map f) ↔ Q f.hom := by
@@ -316,9 +272,6 @@ lemma HasAffineProperty.SpecMap_iff_of_affineAnd {P : MorphismProperty Scheme.{u
     (arrowIsoΓSpecOfIsAffine f).symm, inferInstance]
 variable {Q' : ∀ {R S : Type u} [CommRing R] [CommRing S], (R →+* S) → Prop}
 
-/--
-@isnad1 id=le.2h5v.s7.15791b5bd107 from=seed src=0 shape=91b185ed vocab=0eb407a0
--/
 lemma HasAffineProperty.affineAnd_le_affineAnd {P P' : MorphismProperty Scheme.{u}}
     (hP : HasAffineProperty P (affineAnd Q)) (hP' : HasAffineProperty P' (affineAnd Q'))
     (hQQ' : ∀ {R S : Type u} [CommRing R] [CommRing S] {f : R →+* S}, Q f → Q' f) :
@@ -327,10 +280,6 @@ lemma HasAffineProperty.affineAnd_le_affineAnd {P P' : MorphismProperty Scheme.{
     HasAffineProperty.eq_targetAffineLocally (P := P')]
   exact targetAffineLocally_affineAnd_le hQQ'
 
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=var.2h10v.s7.837aede7098c from=seed src=0 shape=5d49f12d vocab=6cc1cd7f
--/
 lemma HasAffineProperty.coprodDesc_affineAnd {P : MorphismProperty Scheme.{u}}
     (hP : HasAffineProperty P (affineAnd Q)) (hQi : RingHom.RespectsIso Q)
     (hQ : ∀ {R S T : Type u} [CommRing R] [CommRing S] [CommRing T] (f : R →+* S) (g : R →+* T),
@@ -355,12 +304,12 @@ lemma HasAffineProperty.coprodDesc_affineAnd {P : MorphismProperty Scheme.{u}}
   refine this _ ?_ ?_
   · have : (Limits.coprod.desc f g).app W ≫ e.hom ≫ Limits.prod.fst = f.app W := by
       simp [e, Scheme.Hom.app_eq_appLE, Scheme.Hom.appLE_comp_appLE]
-    convert! (hf W hW).2
-    exact congr(($this).1)
+    convert (hf W hW).2
+    congrm ($this).hom'
   · have : (Limits.coprod.desc f g).app W ≫ e.hom ≫ Limits.prod.snd = g.app W := by
       simp [e, Scheme.Hom.app_eq_appLE, Scheme.Hom.appLE_comp_appLE]
-    convert! (hg W hW).2
-    exact congr(($this).1)
+    convert (hg W hW).2
+    congrm ($this).hom'
 
 end
 

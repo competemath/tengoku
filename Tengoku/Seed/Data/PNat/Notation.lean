@@ -2,7 +2,7 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Simon Hudon, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -28,4 +28,4 @@ instance coePNatNat : Coe ℕ+ ℕ :=
   ⟨PNat.val⟩
 
 instance : Repr ℕ+ :=
-  ⟨fun n n' => reprPrec n.1 n'⟩
+  ⟨fun n n' => reprPrec n.val n'⟩

@@ -2,13 +2,13 @@
 Copyright (c) 2024 François G. Dorais. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: François G. Dorais
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Std.Tactic.Basic
+import Tengoku.Seed.Std.Tactic.Init
 
-@[expose] public section
+public section
 
 namespace Nat
 

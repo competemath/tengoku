@@ -2,13 +2,12 @@
 Copyright (c) 2024 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.NumberTheory.ModularForms.SlashInvariantForms
-public import Tengoku.Seed.NumberTheory.ModularForms.CongruenceSubgroups
 public import Tengoku.Seed.NumberTheory.ModularForms.Cusps
+public import Tengoku.Seed.NumberTheory.ModularForms.SlashInvariantForms
 
 /-!
 # Identities of ModularForms and SlashInvariantForms
@@ -18,8 +17,6 @@ Collection of useful identities of modular forms.
 
 public section
 
-noncomputable section
-
 open ModularForm UpperHalfPlane Matrix CongruenceSubgroup Matrix.SpecialLinearGroup MatrixGroups
 
 namespace SlashInvariantForm
@@ -28,7 +25,7 @@ theorem vAdd_apply_of_mem_strictPeriods {Γ : Subgroup (GL (Fin 2) ℝ)} {k : �
     {F : Type*} [FunLike F ℍ ℂ] [SlashInvariantFormClass F Γ k]
     (f : F) (τ : ℍ) {h : ℝ} (hH : h ∈ Γ.strictPeriods) :
     f (h +ᵥ τ) = f τ := by
-  rw [← congr_fun (slash_action_eqn f _ <| Γ.mem_strictPeriods_iff.mp hH) τ]
+  rw [← congr($(slash_action_eqn f _ <| Γ.mem_strictPeriods_iff.mp hH) τ)]
   suffices GeneralLinearGroup.upperRightHom h • τ = h +ᵥ τ by
     simp_rw [slash_def, this]
     simp [σ, denom, GeneralLinearGroup.val_det_apply, denom]
@@ -45,11 +42,10 @@ theorem T_zpow_width_invariant (N : ℕ) (k n : ℤ) (f : SlashInvariantForm (Ga
   rw [modular_T_zpow_smul z (N * n)]
   simpa only [Int.cast_mul, Int.cast_natCast] using vAdd_width_periodic N k n f z
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma slash_S_apply (f : ℍ → ℂ) (k : ℤ) (z : ℍ) :
     (f ∣[k] ModularGroup.S) z = f (.mk _ z.im_inv_neg_coe_pos) * z ^ (-k) := by
   rw [SL_slash_apply, modular_S_smul]
-  simp [ModularGroup.S, denom]
+  simp [denom]
 
 section Generators
 

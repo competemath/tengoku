@@ -2,13 +2,14 @@
 Copyright (c) 2024 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Subgroup.ZPowers.Basic
-public import Tengoku.Seed.Order.Filter.AtTopBot.Group
-public import Tengoku.Seed.Topology.Algebra.Group.Basic
+public import Tengoku.Seed.Topology.Algebra.Group.Subgroup
+
+import Tengoku.Seed.Algebra.Order.Group.Int
+import Tengoku.Seed.Order.Filter.AtTopBot.Group
 
 /-!
 # Topological closure of the submonoid closure
@@ -64,8 +65,7 @@ theorem mapClusterPt_atTop_pow_tfae (x y : G) :
       MapClusterPt x atTop (y ^ · : ℕ → G),
       MapClusterPt x atTop (y ^ · : ℤ → G),
       x ∈ closure (range (y ^ · : ℕ → G)),
-      x ∈ closure (range (y ^ · : ℤ → G)),
-    ] := by
+      x ∈ closure (range (y ^ · : ℤ → G))] := by
   tfae_have 2 ↔ 1 := mapClusterPt_atTop_zpow_iff_pow
   tfae_have 3 → 4 := by
     refine fun h ↦ closure_mono (range_subset_iff.2 fun n ↦ ?_) h

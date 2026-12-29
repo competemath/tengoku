@@ -2,14 +2,12 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.ClosedUnderIsomorphisms
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.Opposite
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.FullSubcategory
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Shapes.Zero
+public import Tengoku.Seed.CategoryTheory.ObjectProperty.Opposite
 
 /-!
 # Properties of objects which hold for a zero object
@@ -18,7 +16,6 @@ Given a category `C` and `P : ObjectProperty C`, we define a type class `P.Conta
 expressing that there exists a zero object for which `P` holds. (We do not require
 that `P` holds for all zero objects, as in some applications (e.g. triangulated categories),
 `P` may not necessarily be closed under isomorphisms.)
-
 -/
 
 public section

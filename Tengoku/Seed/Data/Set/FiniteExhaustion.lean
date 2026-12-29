@@ -2,12 +2,13 @@
 Copyright (c) 2025 David Ledvinka. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Ledvinka
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Basic.Finite.Prod
 public import Tengoku.Seed.Data.Set.Countable
-public import Tengoku.Seed.Data.Finite.Prod
+public import Tengoku.Seed.Data.Set.Lattice.Order
 
 /-!
 # Finite Exhaustions
@@ -35,6 +36,7 @@ structure Set.FiniteExhaustion {α : Type*} (s : Set α) where
 
 namespace Set.FiniteExhaustion
 
+@[macro_inline]
 instance {α : Type*} {s : Set α} : FunLike (FiniteExhaustion s) ℕ (Set α) where
   coe := toFun
   coe_injective | ⟨_, _, _, _⟩, ⟨_, _, _, _⟩, rfl => rfl
@@ -80,10 +82,6 @@ lemma _root_.Set.nonempty_finiteExhaustion_iff {s : Set α} :
   refine ⟨fun ⟨K⟩ ↦ ?_, fun h ↦ ⟨h.finiteExhaustion⟩⟩
   rw [← K.iUnion_eq]
   exact countable_iUnion <| fun i ↦ (K.finite i).countable
-
-set_option linter.dupNamespace false in
-@[deprecated (since := "2026-05-24")]
-alias Set.nonempty_finiteExhaustion_iff := Set.nonempty_finiteExhaustion_iff
 
 section prod
 

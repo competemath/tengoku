@@ -2,14 +2,15 @@
 Copyright (c) 2020 Zhouhang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zhouhang Zhou, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Pi.Basic
 public import Tengoku.Seed.Algebra.Group.Support
 public import Tengoku.Seed.Algebra.GroupWithZero.Basic
 public import Tengoku.Seed.Algebra.Notation.Indicator
+
+import Tengoku.Seed.Algebra.Group.Pi.Basic
 
 /-!
 # Indicator functions and support of a function in groups with zero

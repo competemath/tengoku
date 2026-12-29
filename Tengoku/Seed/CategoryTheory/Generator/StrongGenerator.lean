@@ -2,13 +2,12 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.ExtremalEpi
 public import Tengoku.Seed.CategoryTheory.Generator.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.Presentation
 
 /-!
 # Strong generators
@@ -28,8 +27,9 @@ We also show that if any object in `C` is a colimit of objects in `S`,
 then `S` is a strong generator.
 
 ## References
-* [Adámek, J. and Rosický, J., *Locally presentable and accessible categories*][Adamek_Rosicky_1994]
 
+* {cite "Adamek_Rosicky_1994"}[J. Adámek, J. Rosický,
+  _Locally presentable and accessible categories_]
 -/
 
 @[expose] public section
@@ -39,7 +39,6 @@ universe w' w v u
 namespace CategoryTheory
 
 open Limits
-
 
 namespace ObjectProperty
 
@@ -134,12 +133,11 @@ lemma isStrongGenerator_iff_exists_extremalEpi
   have := hasCoproductsOfShape_of_small.{w} C (CostructuredArrow P.ι X)
   have := (coproductIsCoproduct (P.coproductFromFamily X)).whiskerEquivalence
     (Discrete.equivalence (equivShrink.{w} _)).symm
-  refine ⟨_, fun j ↦ ((equivShrink.{w} (CostructuredArrow P.ι X)).symm j).left.1,
-    fun j ↦ ((equivShrink.{w} _).symm j).1.2, _,
+  refine ⟨_, fun j ↦ ((equivShrink.{w} (CostructuredArrow P.ι X)).symm j).left.obj,
+    fun j ↦ ((equivShrink.{w} _).symm j).left.property, _,
     (coproductIsCoproduct (P.coproductFromFamily X)).whiskerEquivalence
     (Discrete.equivalence (equivShrink.{w} _)).symm, _, hP.extremalEpi_coproductFrom X⟩
 
-set_option backward.defeqAttrib.useBackward true in
 lemma IsStrongGenerator.mk_of_exists_colimitsOfShape
     (hP : ∀ (X : C), ∃ (J : Type w) (_ : Category.{w'} J), P.colimitsOfShape J X) :
     P.IsStrongGenerator := by

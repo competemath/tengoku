@@ -2,12 +2,14 @@
 Copyright (c) 2019 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Simon Hudon, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Control.Bifunctor
 public import Tengoku.Seed.Logic.Equiv.Defs
+
+set_option doc.verso.module false
 
 /-!
 # Functor and bifunctors can be applied to `Equiv`s.
@@ -25,7 +27,6 @@ def Bifunctor.mapEquiv (F : Type u → Type v → Type w) [Bifunctor F] [LawfulB
 -/
 
 @[expose] public section
-
 
 universe u v w
 

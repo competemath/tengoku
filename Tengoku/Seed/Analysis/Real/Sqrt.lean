@@ -2,12 +2,11 @@
 Copyright (c) 2020 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Floris van Doorn, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.Instances.NNReal.Lemmas
-public import Tengoku.Seed.Topology.Order.MonotoneContinuity
 
 /-!
 # Square root of a real number
@@ -107,9 +106,11 @@ end NNReal
 
 namespace Real
 
-/-- The square root of a real number. This returns 0 for negative inputs.
+/--
+The square root of a real number. This returns 0 for negative inputs.
 
-This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`. -/
+This has notation `√x`. Note that `√x⁻¹` is parsed as `√(x⁻¹)`.
+-/
 @[irreducible] noncomputable def sqrt (x : ℝ) : ℝ :=
   NNReal.sqrt (Real.toNNReal x)
 
@@ -446,7 +447,7 @@ theorem sqrt_one_add_le (h : -1 ≤ x) : √(1 + x) ≤ 1 + x / 2 := by
 
 theorem sqrt_prod {ι : Type*} (s : Finset ι) {x : ι → ℝ} (hx : ∀ i ∈ s, 0 ≤ x i) :
     √(∏ i ∈ s, x i) = ∏ i ∈ s, √(x i) := by
-  convert! congr_arg NNReal.toReal <| map_prod NNReal.sqrtHom (Real.toNNReal ∘ x) s <;>
+  convert! congr($(map_prod NNReal.sqrtHom (Real.toNNReal ∘ x) s).toReal) <;>
     simp +contextual [-map_prod, NNReal.sqrtHom, hx]
 
 end Real

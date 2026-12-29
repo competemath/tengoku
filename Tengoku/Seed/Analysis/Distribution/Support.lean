@@ -2,38 +2,39 @@
 Copyright (c) 2026 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll, Anatole Dedecker
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Distribution.TemperedDistribution
 public import Tengoku.Seed.Analysis.Distribution.Distribution
+public import Tengoku.Seed.Analysis.Distribution.TemperedDistribution
 
 /-! # Support of distributions
 
 We define the support of a distribution, `dsupport u`, as the intersection of all closed sets for
 which `u` vanishes on the complement.
 For this we also define a predicate `IsVanishingOn` that asserts that a map `f : F → V` vanishes on
-`s : Set α` if for all `u : F` with `tsupport u ⊆ s` it follows that `f u = 0`.
+`s : Set X` if for all `u : F` with `tsupport u ⊆ s` it follows that `f u = 0`.
 
 These definitions work independently of a specific class of distributions (classical, tempered, or
 compactly supported) and all basic properties are proved in an abstract setting using `FunLike`.
 
 ## Main definitions
+
 * `IsVanishingOn`: A distribution vanishes on a set if it acts trivially on all test functions
   supported in that subset.
 * `dsupport`: The support of a distribution is the intersection of all closed sets for which that
   distribution vanishes on the complement of the set.
 
 ## Main statements
+
 * `dsupport_delta`: The support of the delta distribution is a single point. Available for tempered
   and classical distributions.
-
 -/
 
 @[expose] public noncomputable section
 
-variable {ι α β E F V : Type*}
+variable {ι X β E F V : Type*}
 
 open scoped Topology
 
@@ -41,9 +42,9 @@ namespace Distribution
 
 section IsVanishingOn
 
-variable [FunLike F α β] [TopologicalSpace α] [Zero β]
+variable [FunLike F X β] [TopologicalSpace X] [Zero β]
 
-variable {f : F → V} {s s₁ s₂ : Set α}
+variable {f : F → V} {s s₁ s₂ : Set X}
 
 /-! ### Vanishing of distributions -/
 
@@ -57,27 +58,18 @@ variable [Zero V]
 To make this definition work for all types of distributions, we define it for any function from
 a `FunLike` type to a type with zero. -/
 @[fun_prop]
-def IsVanishingOn (f : F → V) (s : Set α) : Prop :=
+def IsVanishingOn (f : F → V) (s : Set X) : Prop :=
     ∀ (u : F), tsupport u ⊆ s → f u = 0
 
-/--
-@isnad1 id=isvanish.2h7v.s5.4e9cdbf85997 from=seed src=0 shape=d7c22b3e vocab=e3b15bfd
--/
 @[gcongr]
-theorem IsVanishingOn.mono ⦃s₁ s₂ : Set α⦄ (hs : s₂ ⊆ s₁) (hf : IsVanishingOn f s₁) :
+theorem IsVanishingOn.mono ⦃s₁ s₂ : Set X⦄ (hs : s₂ ⊆ s₁) (hf : IsVanishingOn f s₁) :
     IsVanishingOn f s₂ :=
   (hf · <| ·.trans hs)
 
-/--
-@isnad1 id=not.2h7v.s6.d6862163bcfe from=seed src=0 shape=8504906c vocab=e3b15bfd
--/
-theorem not_isVanishingOn_mono ⦃s₁ s₂ : Set α⦄ (hs : s₁ ⊆ s₂) (hf : ¬ IsVanishingOn f s₁) :
+theorem not_isVanishingOn_mono ⦃s₁ s₂ : Set X⦄ (hs : s₁ ⊆ s₂) (hf : ¬ IsVanishingOn f s₁) :
     ¬ IsVanishingOn f s₂ :=
   (hf <| ·.mono hs)
 
-/--
-@isnad1 id=iff.0h6v.s6.951c61c98d50 from=seed src=0 shape=bba22625 vocab=39875216
--/
 theorem not_isVanishingOn_iff :
     ¬ IsVanishingOn f s ↔ ∃ u : F, tsupport u ⊆ s ∧ f u ≠ 0 := by
   simp [IsVanishingOn]
@@ -92,101 +84,78 @@ section dsupport
 
 section Zero
 
-variable [FunLike F α β] [TopologicalSpace α] [Zero β] [Zero V]
+variable [FunLike F X β] [TopologicalSpace X] [Zero β] [Zero V]
 
-variable {f g : F → V} {s : Set α}
+variable {f g : F → V} {s : Set X}
 
-/-- The distributional support of `f` is the intersection of all closed sets `s` such that `f`
+/--
+The distributional support of `f` is the intersection of all closed sets `s` such that `f`
 vanishes on the complement of `s`.
 
 To make this definition work for all types of distributions, we define it for any function from
-a `FunLike` type to a type with zero. -/
-def dsupport (f : F → V) : Set α := ⋂₀ { s | IsVanishingOn f sᶜ ∧ IsClosed s}
-
-/--
-@isnad1 id=iff.0h6v.s6.fd8d43889a35 from=seed src=0 shape=51fd6410 vocab=a433caef
+a `FunLike` type to a type with zero.
 -/
-theorem mem_dsupport_iff (x : α) :
-    x ∈ dsupport f ↔ ∀ (s : Set α), IsVanishingOn f sᶜ → IsClosed s → x ∈ s := by
+def dsupport (f : F → V) : Set X := ⋂₀ { s | IsVanishingOn f sᶜ ∧ IsClosed s}
+
+theorem mem_dsupport_iff (x : X) :
+    x ∈ dsupport f ↔ ∀ (s : Set X), IsVanishingOn f sᶜ → IsClosed s → x ∈ s := by
   simp [dsupport]
 
-/-- The complement of the support is the largest open set on which `f` vanishes.
-@isnad1 id=eq.0h5v.s6.bc5d2efa49be from=seed src=0 shape=d254291d vocab=cf284387
--/
+/-- The complement of the support is the largest open set on which `f` vanishes. -/
 theorem dsupport_compl_eq : (dsupport f)ᶜ = ⋃₀ { a | IsVanishingOn f a ∧ IsOpen a } := by
   simp [dsupport, Set.compl_sInter, Set.compl_image_ofPred]
 
-/--
-@isnad1 id=iff.0h6v.s6.8126be4e75e2 from=seed src=0 shape=f649c601 vocab=51d536ec
--/
 @[simp high]
-theorem notMem_dsupport_iff (x : α) :
-    x ∉ (dsupport f) ↔ ∃ (s : Set α), IsVanishingOn f s ∧ IsOpen s ∧ x ∈ s := by
+theorem notMem_dsupport_iff (x : X) :
+    x ∉ (dsupport f) ↔ ∃ (s : Set X), IsVanishingOn f s ∧ IsOpen s ∧ x ∈ s := by
   simp [← Set.mem_compl_iff, dsupport_compl_eq, Set.mem_sUnion, and_assoc]
 
-/--
-@isnad1 id=iff.0h6v.s6.2aa8fc442a1b from=seed src=0 shape=9ea64aac vocab=51d536ec
--/
-theorem mem_dsupport_iff_not_isVanishingOn (x : α) :
+theorem mem_dsupport_iff_not_isVanishingOn (x : X) :
     x ∈ dsupport f ↔ ∀ s, x ∈ s → IsOpen s → ¬ IsVanishingOn f s := by
   grind only [notMem_dsupport_iff]
 
-/--
-@isnad1 id=iff.0h6v.s6.b1fbd1bb1491 from=seed src=0 shape=9fd74cc9 vocab=d2d8c40a
--/
-theorem mem_dsupport_iff_forall_exists_ne (x : α) :
+theorem mem_dsupport_iff_forall_exists_ne (x : X) :
     x ∈ dsupport f ↔ ∀ s, x ∈ s → IsOpen s → ∃ u : F, tsupport u ⊆ s ∧ f u ≠ 0 := by
   simp_rw [mem_dsupport_iff_not_isVanishingOn, not_isVanishingOn_iff]
 
-/--
-@isnad1 id=iff.0h6v.s6.7be0d96dda2b from=seed src=0 shape=1e44896b vocab=90f5dc8e
--/
-theorem mem_dsupport_iff_frequently {x : α} :
+theorem mem_dsupport_iff_frequently {x : X} :
     x ∈ dsupport f ↔ ∃ᶠ u in (𝓝 x).smallSets, ¬ IsVanishingOn f u := by
   rw [nhds_basis_opens x |>.frequently_smallSets not_isVanishingOn_mono]
   simpa using mem_dsupport_iff_not_isVanishingOn x
 
 theorem _root_.Filter.HasBasis.mem_dsupport {ι : Sort*} {p : ι → Prop}
-    {s : ι → Set α} {x : α} (hl : (𝓝 x).HasBasis p s) :
+    {s : ι → Set X} {x : X} (hl : (𝓝 x).HasBasis p s) :
     x ∈ dsupport f ↔ ∀ (i : ι), p i → ¬ IsVanishingOn f (s i) := by
   rw [mem_dsupport_iff_frequently]
   exact hl.frequently_smallSets not_isVanishingOn_mono
 
-/--
-@isnad1 id=iff.0h6v.s6.3b0d5ade2a2b from=seed src=0 shape=1ef3b917 vocab=a099c9e9
--/
-theorem notMem_dsupport_iff_eventually {x : α} :
+theorem notMem_dsupport_iff_eventually {x : X} :
     x ∉ dsupport f ↔ ∀ᶠ u in (𝓝 x).smallSets, IsVanishingOn f u := by
   simp [mem_dsupport_iff_frequently]
 
 theorem _root_.Filter.HasBasis.notMem_dsupport {ι : Sort*} {p : ι → Prop}
-    {s : ι → Set α} {x : α} (hl : (𝓝 x).HasBasis p s) :
+    {s : ι → Set X} {x : X} (hl : (𝓝 x).HasBasis p s) :
     x ∉ dsupport f ↔ ∃ i, p i ∧ IsVanishingOn f (s i) := by
   simp [hl.mem_dsupport]
 
-/--
-@isnad1 id=le.1h6v.s6.13b86f8cd047 from=seed src=0 shape=5dae03f7 vocab=80ac368e
--/
 @[gcongr only]
 theorem dsupport_subset_dsupport
-    (h : ∀ (s : Set α) (_ : IsOpen s), IsVanishingOn g s → IsVanishingOn f s) :
+    (h : ∀ (s : Set X) (_ : IsOpen s), IsVanishingOn g s → IsVanishingOn f s) :
     dsupport f ⊆ dsupport g :=
   Set.sInter_mono fun s ⟨g_van, s_cl⟩ ↦ ⟨h sᶜ s_cl.isOpen_compl g_van, s_cl⟩
 
-/--
-@isnad1 id=isclosed.0h5v.s5.76a92f80a23d from=seed src=0 shape=a4fe2ebf vocab=209b3b6b
--/
 @[grind .]
 theorem isClosed_dsupport : IsClosed (dsupport f) := by
   grind [dsupport, isClosed_sInter]
 
-/--
-@isnad1 id=disjoint.2h6v.s6.97d1e4bacde9 from=seed src=0 shape=7627845f vocab=434a8732
--/
 theorem IsVanishingOn.disjoint_dsupport (h : IsVanishingOn f s) (s_open : IsOpen s) :
     Disjoint s (dsupport f) := by
   rw [← Set.subset_compl_iff_disjoint_right, dsupport_compl_eq]
   exact Set.subset_sUnion_of_mem ⟨h, s_open⟩
+
+theorem IsVanishingOn.dsupport_subset (h : IsVanishingOn f sᶜ) (hs : IsClosed s) :
+    dsupport f ⊆ s :=
+  Set.sInter_subset_of_mem ⟨h, hs⟩
 
 end Zero
 
@@ -194,13 +163,11 @@ end dsupport
 
 section normed
 
-variable [FunLike F α β] [PseudoMetricSpace α] [Zero β] [Zero V]
+variable [FunLike F X β] [PseudoMetricSpace X] [Zero β] [Zero V]
 
 variable {f : F → V}
 
-/-- The complement of the support is given by all *bounded* open sets on which `f` vanishes.
-@isnad1 id=eq.0h5v.s6.eec19dbb2f16 from=seed src=0 shape=f00b9d18 vocab=c21fd25c
--/
+/-- The complement of the support is given by all _bounded_ open sets on which `f` vanishes. -/
 theorem compl_dsupport_eq_sUnion_isBounded :
     (dsupport f)ᶜ = ⋃₀ { a | IsVanishingOn f a ∧ IsOpen a ∧ Bornology.IsBounded a } := by
   ext x
@@ -222,25 +189,16 @@ namespace IsVanishingOn
 
 open scoped Topology
 
-/--
-@isnad1 id=isvanish.2h5v.s11.cd7841c49c0f from=seed src=0 shape=f51d3499 vocab=7980009a
--/
 @[fun_prop]
 theorem smulLeftCLM (hf : IsVanishingOn f s) {g : E → ℂ} (hg : g.HasTemperateGrowth) :
-    IsVanishingOn (smulLeftCLM F g f) s := by
+    IsVanishingOn (TemperedDistribution.smulLeftCLM F g f) s := by
   intro u hu
   apply hf ((SchwartzMap.smulLeftCLM ℂ g) u)
   rw [SchwartzMap.smulLeftCLM_apply hg]
   exact (tsupport_smul_subset_right g u).trans hu
 
-@[deprecated (since := "2026-07-01")] alias _root_.Distribution.IsVanishingOn.smulLeftCLM :=
-  Distribution.TemperedDistribution.IsVanishingOn.smulLeftCLM
-
 open LineDeriv
 
-/--
-@isnad1 id=isvanish.1h5v.s9.fcec35f62771 from=seed src=0 shape=02b57677 vocab=400e8508
--/
 @[fun_prop]
 theorem lineDerivOp (hf : IsVanishingOn f s) (m : E) :
     IsVanishingOn (∂_{m} f : 𝓢'(E, F)) s := by
@@ -248,9 +206,6 @@ theorem lineDerivOp (hf : IsVanishingOn f s) (m : E) :
   simp only [TemperedDistribution.lineDerivOp_apply_apply, map_neg, neg_eq_zero]
   exact hf (∂_{m} u) <| (tsupport_fderiv_apply_subset ℝ m).trans hu
 
-/--
-@isnad1 id=isvanish.1h6v.s9.4011e7a37032 from=seed src=0 shape=0de7efe7 vocab=b94dc528
--/
 @[fun_prop]
 theorem iteratedLineDerivOp {n : ℕ} (hf : IsVanishingOn f s) (m : Fin n → E) :
     IsVanishingOn (∂^{m} f : 𝓢'(E, F)) s := by
@@ -271,34 +226,19 @@ end IsVanishingOn
 
 section Support
 
-/--
-@isnad1 id=le.1h4v.s11.e42bf80c025c from=seed src=0 shape=14fbb683 vocab=51856bd1
--/
 theorem dsupport_smulLeftCLM_subset {g : E → ℂ} (hg : g.HasTemperateGrowth) :
-    dsupport (smulLeftCLM F g f) ⊆ dsupport f := by
+    dsupport (TemperedDistribution.smulLeftCLM F g f) ⊆ dsupport f := by
   gcongr; fun_prop
-
-@[deprecated (since := "2026-07-01")] alias _root_.Distribution.dsupport_smulLeftCLM_subset :=
-  Distribution.TemperedDistribution.dsupport_smulLeftCLM_subset
 
 open LineDeriv
 
-/--
-@isnad1 id=le.0h4v.s9.64bd0463bda4 from=seed src=0 shape=2db1bb48 vocab=80fda49b
--/
 theorem dsupport_lineDerivOp_subset (m : E) : dsupport (∂_{m} f : 𝓢'(E, F)) ⊆ dsupport f := by
   gcongr; fun_prop
 
-/--
-@isnad1 id=le.0h5v.s9.ec71fb11c904 from=seed src=0 shape=1e6e2a90 vocab=fabc83aa
--/
 theorem dsupport_iteratedLineDerivOp_subset {n : ℕ} (m : Fin n → E) :
     dsupport (∂^{m} f : 𝓢'(E, F)) ⊆ dsupport f := by
   gcongr; fun_prop
 
-/--
-@isnad1 id=eq.0h2v.s8.bf7a953d2fa9 from=seed src=0 shape=62b907d5 vocab=e644f126
--/
 theorem dsupport_delta [FiniteDimensional ℝ E] (x : E) :
     dsupport (TemperedDistribution.delta x) = {x} := by
   apply subset_antisymm
@@ -321,7 +261,9 @@ end TemperedDistribution
 
 /-! ## Classical distributions -/
 
-open TopologicalSpace Distributions
+open TopologicalSpace
+
+open scoped Distributions
 
 variable
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Ω : Opens E}
@@ -329,17 +271,21 @@ variable
   [IsTopologicalAddGroup F] [ContinuousSMul ℝ F]
   {n : ℕ∞}
 
-variable {f : 𝓓'(Ω, F)} {s : Set E}
+variable {f : 𝓓'(Ω, F)} {T : 𝓓'^{n}(Ω, F)} {s : Set E}
 
 namespace IsVanishingOn
 
 open scoped Topology
 
+@[fun_prop]
+theorem smulLeftCLM (hT : IsVanishingOn T s) (g : E → ℝ) :
+    IsVanishingOn (Distribution.smulLeftCLM Ω F n g T) s := by
+  intro u hu
+  apply hT (TestFunction.smulLeftCLM Ω ℝ n g u)
+  exact (TestFunction.tsupport_smulLeftCLM_subset_right g u).trans hu
+
 open LineDeriv
 
-/--
-@isnad1 id=isvanish.1h6v.s9.9f318ed61ab6 from=seed src=0 shape=6e527914 vocab=0d56bc13
--/
 @[fun_prop]
 theorem lineDerivOp (hf : IsVanishingOn f s) (m : E) :
     IsVanishingOn (∂_{m} f : 𝓓'(Ω, F)) s := by
@@ -347,9 +293,6 @@ theorem lineDerivOp (hf : IsVanishingOn f s) (m : E) :
   simp only [Distribution.lineDerivOp_apply_apply, map_neg, neg_eq_zero]
   exact hf (∂_{m} u) <| (tsupport_fderiv_apply_subset ℝ m).trans hu
 
-/--
-@isnad1 id=isvanish.1h7v.s9.851088ff02f8 from=seed src=0 shape=9bfafe66 vocab=1054eef7
--/
 @[fun_prop]
 theorem iteratedLineDerivOp {n : ℕ} (hf : IsVanishingOn f s) (m : Fin n → E) :
     IsVanishingOn (∂^{m} f : 𝓓'(Ω, F)) s := by
@@ -370,24 +313,30 @@ end IsVanishingOn
 
 section Support
 
+open Set
+
+theorem dsupport_smulLeftCLM_subset_left (T : 𝓓'^{n}(Ω, F)) (g : E → ℝ) :
+    dsupport (Distribution.smulLeftCLM Ω F n g T) ⊆ tsupport g := by
+  refine IsVanishingOn.dsupport_subset ?_ (isClosed_tsupport g)
+  intro u hu
+  suffices u.smulLeftCLM Ω ℝ n g = 0 by simp [this]
+  rw [← FunLike.coe_zero_iff, ← tsupport_eq_empty_iff]
+  apply Set.eq_empty_of_subset (subset_inter (u.tsupport_smulLeftCLM_subset_left g)
+    ((u.tsupport_smulLeftCLM_subset_right g).trans hu)) <| inter_compl_self (tsupport g)
+
+theorem dsupport_smulLeftCLM_subset_right (T : 𝓓'^{n}(Ω, F)) (g : E → ℝ) :
+    dsupport (Distribution.smulLeftCLM Ω F n g T) ⊆ dsupport T := by
+  gcongr; fun_prop
+
 open LineDeriv
 
-/--
-@isnad1 id=le.0h5v.s9.761fb46d145c from=seed src=0 shape=0851b558 vocab=56551f78
--/
 theorem dsupport_lineDerivOp_subset (m : E) : dsupport (∂_{m} f : 𝓓'(Ω, F)) ⊆ dsupport f := by
   gcongr; fun_prop
 
-/--
-@isnad1 id=le.0h6v.s9.5ab72b04c3dc from=seed src=0 shape=d71a7d9a vocab=08b0ac1d
--/
 theorem dsupport_iteratedLineDerivOp_subset {n : ℕ} (m : Fin n → E) :
     dsupport (∂^{m} f : 𝓓'(Ω, F)) ⊆ dsupport f := by
   gcongr; fun_prop
 
-/--
-@isnad1 id=eq.1h4v.s8.fe84415287a4 from=seed src=0 shape=647edbc7 vocab=bede9e34
--/
 theorem dsupport_delta [FiniteDimensional ℝ E] (x : E) (hx : x ∈ Ω) :
     dsupport (Distribution.delta x : 𝓓'^{n}(Ω, ℝ)) = {x} := by
   apply subset_antisymm

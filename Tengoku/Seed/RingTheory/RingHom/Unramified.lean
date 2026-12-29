@@ -2,17 +2,14 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.Unramified.Locus
-public import Tengoku.Seed.RingTheory.LocalProperties.Basic
 
 /-!
-
 # The meta properties of unramified ring homomorphisms.
-
 -/
 
 @[expose] public section
@@ -102,7 +99,7 @@ lemma ofLocalizationSpanTarget :
     simpa using (PrimeSpectrum.iSup_basicOpen_eq_top_iff'.mpr hs).ge
       (TopologicalSpace.Opens.mem_top x)
   refine Algebra.basicOpen_subset_unramifiedLocus_iff.mpr ?_ hrx
-  convert! H ⟨r, hr⟩
+  convert H ⟨r, hr⟩
   dsimp
   rw [← algebraMap_toAlgebra f, ← IsScalarTower.algebraMap_eq,
     formallyUnramified_algebraMap]

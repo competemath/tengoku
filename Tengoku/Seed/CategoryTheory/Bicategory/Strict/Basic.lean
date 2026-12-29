@@ -2,12 +2,12 @@
 Copyright (c) 2022 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.EqToHom
 public import Tengoku.Seed.CategoryTheory.Bicategory.Basic
+public import Tengoku.Seed.CategoryTheory.EqToHom
 
 /-!
 # Strict bicategories
@@ -25,7 +25,6 @@ identities.
 -/
 
 public section
-
 
 namespace CategoryTheory
 
@@ -68,13 +67,13 @@ variable {B}
 
 @[simp]
 theorem whiskerLeft_eqToHom {a b c : B} (f : a ⟶ b) {g h : b ⟶ c} (η : g = h) :
-    f ◁ eqToHom η = eqToHom (congr_arg₂ (· ≫ ·) rfl η) := by
+    f ◁ eqToHom η = eqToHom congr(_ ≫ $η) := by
   cases η
   simp only [whiskerLeft_id, eqToHom_refl]
 
 @[simp]
 theorem eqToHom_whiskerRight {a b c : B} {f g : a ⟶ b} (η : f = g) (h : b ⟶ c) :
-    eqToHom η ▷ h = eqToHom (congr_arg₂ (· ≫ ·) η rfl) := by
+    eqToHom η ▷ h = eqToHom congr($η ≫ _) := by
   cases η
   simp only [id_whiskerRight, eqToHom_refl]
 

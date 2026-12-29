@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,8 +19,9 @@ Let `C` be an abelian category. In this file, we show that
 the bounded below derived category `DerivedCategory.Plus C` (defined
 as a full subcategory of `DerivedCategory C`) is the localization
 of the bounded below homotopy category `HomotopyCategory.Plus C`
-with respect to quasi-isomorphisms.
-
+with respect to quasi-isomorphisms. We also show that it is the
+localization of the category `CochainComplex.Plus C` of bounded
+below cochain complexes with respect to quasi-isomorphisms.
 -/
 
 @[expose] public section
@@ -39,10 +40,6 @@ abbrev subcategoryAcyclic :
     ObjectProperty (HomotopyCategory.Plus C) :=
   (HomotopyCategory.subcategoryAcyclic C).inverseImage (HomotopyCategory.Plus.ι C)
 
-set_option backward.defeqAttrib.useBackward true in
-/--
-@isnad1 id=eq.0h1v.s8.c7bdab2a4d01 from=seed src=0 shape=72d40f9f vocab=777c6733
--/
 lemma quasiIso_eq_subcategoryAcyclic_trW :
     HomotopyCategory.Plus.quasiIso C = (subcategoryAcyclic C).trW := by
   ext K L f
@@ -63,6 +60,7 @@ variable [HasDerivedCategory C]
 namespace Plus
 
 /-- The localization functor `HomotopyCategory.Plus C ⥤ DerivedCategory.Plus C`. -/
+@[implicit_reducible]
 noncomputable def Qh : HomotopyCategory.Plus C ⥤ Plus C :=
   t.plus.lift (HomotopyCategory.Plus.ι _ ⋙ DerivedCategory.Qh) (by
     rintro ⟨K, hK⟩
@@ -70,21 +68,16 @@ noncomputable def Qh : HomotopyCategory.Plus C ⥤ Plus C :=
     obtain ⟨n, _⟩ := (HomotopyCategory.plus_quotient_obj_iff _).mp hK
     exact ⟨n, t.isGE_of_iso ((quotientCompQhIso C).symm.app K) n⟩)
 
-noncomputable instance : (Qh : _ ⥤ Plus C).CommShift ℤ := by
-  dsimp only [Qh]
-  infer_instance
+noncomputable instance : (Qh : _ ⥤ Plus C).CommShift ℤ :=
+  ObjectProperty.commShiftLift ..
 
 instance : (Qh : _ ⥤ Plus C).IsTriangulated := by
   dsimp only [Qh]
   infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=bijectiv.1h3v.s9.ec191213dbc2 from=seed src=0 shape=7b2b6580 vocab=daa19388
--/
 lemma Qh_map_bijective_of_isKInjective (K L : HomotopyCategory.Plus C)
-    (_ : CochainComplex.IsKInjective L.1.as) : Function.Bijective (Qh.map : (K ⟶ L) → _) := by
-  have := CochainComplex.IsKInjective.Qh_map_bijective K.1 L.1.as
+    (_ : CochainComplex.IsKInjective L.obj.as) : Function.Bijective (Qh.map : (K ⟶ L) → _) := by
+  have := CochainComplex.IsKInjective.Qh_map_bijective K.obj L.obj.as
   rw [← Function.Bijective.of_comp_iff _
     ((HomotopyCategory.Plus.fullyFaithfulι C).map_bijective _ _)] at this
   rwa [← Function.Bijective.of_comp_iff' (t.plus.fullyFaithfulι.map_bijective _ _)]
@@ -111,8 +104,12 @@ variable (C)
 
 /-- The functor `DerivedCategory.Plus.Qh : HomotopyCategory.Plus C ⥤ DerivedCategory.Plus C`
 is induced by `DerivedCategory.Qh : HomotopyCategory C (.up ℤ) ⥤ DerivedCategory C`. -/
+@[simps! -isSimp]
 noncomputable def QhCompιIsoιCompQh :
     Qh ⋙ Plus.ι ≅ HomotopyCategory.Plus.ι C ⋙ DerivedCategory.Qh := Iso.refl _
+
+instance : NatTrans.CommShift (QhCompιIsoιCompQh C).hom ℤ :=
+  ObjectProperty.commShift_liftCompιIso_hom ..
 
 instance : (Qh (C := C)).EssSurj where
   mem_essImage := by
@@ -176,21 +173,15 @@ abbrev IsGE (X : Plus C) (n : ℤ) : Prop := Plus.TStructure.t.IsGE X n
 that `X` is `≤ n` for the canonical t-structure. -/
 abbrev IsLE (X : Plus C) (n : ℤ) : Prop := Plus.TStructure.t.IsLE X n
 
-/--
-@isnad1 id=iff.0h3v.s6.710921d265f1 from=seed src=0 shape=907eda5b vocab=927851e6
--/
 lemma isGE_ι_obj_iff (X : Plus C) (n : ℤ) :
     (ι.obj X).IsGE n ↔ X.IsGE n := by
   constructor
-  all_goals exact fun h ↦ ⟨h.1⟩
+  all_goals exact fun h ↦ ⟨h.ge⟩
 
-/--
-@isnad1 id=iff.0h3v.s6.838d8e101c2b from=seed src=0 shape=907eda5b vocab=75bd033e
--/
 lemma isLE_ι_obj_iff (X : Plus C) (n : ℤ) :
     (ι.obj X).IsLE n ↔ X.IsLE n := by
   constructor
-  all_goals exact fun h ↦ ⟨h.1⟩
+  all_goals exact fun h ↦ ⟨h.le⟩
 
 instance (X : Plus C) (n : ℤ) [X.IsGE n] : (ι.obj X).IsGE n := by
   rw [isGE_ι_obj_iff]
@@ -213,25 +204,16 @@ instance (X : C) (n : ℤ) : ((singleFunctor C n).obj X).IsLE n := by
   change DerivedCategory.TStructure.t.IsLE ((DerivedCategory.singleFunctor C n).obj X) n
   infer_instance
 
-/--
-@isnad1 id=iszero.1h4v.s6.3902b802d30b from=seed src=0 shape=8300137f vocab=120b81cf
--/
 lemma isZero_homology_of_isGE
     (X : Plus C) (n : ℤ) [X.IsGE n] (i : ℤ) (hi : i < n) :
     IsZero ((homologyFunctor C i).obj X) :=
   (ι.obj X).isZero_of_isGE n i hi
 
-/--
-@isnad1 id=iszero.1h4v.s6.8165de8a525f from=seed src=0 shape=82f66f36 vocab=121f3d4d
--/
 lemma isZero_homology_of_isLE
     (X : Plus C) (n : ℤ) [X.IsLE n] (i : ℤ) (hi : n < i) :
     IsZero ((homologyFunctor C i).obj X) :=
   (ι.obj X).isZero_of_isLE n i hi
 
-/--
-@isnad1 id=iff.0h4v.s8.911b0884a25a from=seed src=0 shape=cdeecf53 vocab=1cecc376
--/
 lemma isIso_iff {X Y : Plus C} (f : X ⟶ Y) :
     IsIso f ↔ ∀ (n : ℤ), IsIso ((homologyFunctor C n).map f) := by
   refine ⟨fun _ _ ↦ inferInstance, fun _ ↦ ?_⟩
@@ -239,10 +221,63 @@ lemma isIso_iff {X Y : Plus C} (f : X ⟶ Y) :
   exact isIso_of_fully_faithful ι _
 
 /-- The localization functor `CochainComplex.Plus C ⥤ DerivedCategory.Plus C`. -/
+@[implicit_reducible]
 noncomputable def Q : CochainComplex.Plus C ⥤ DerivedCategory.Plus C :=
-  HomotopyCategory.Plus.quotient C ⋙ Qh
+  ObjectProperty.lift _ (CochainComplex.Plus.ι C ⋙ DerivedCategory.Q)
+    (fun ⟨K, n, hn⟩ ↦ ⟨n, by dsimp; infer_instance⟩)
 
--- TODO: show that `Q` is indeed a localization functor with respect to quasi-isomorphisms
+noncomputable instance : (Q (C := C)).CommShift ℤ := ObjectProperty.commShiftLift ..
+
+variable (C) in
+/-- The localization functor `CochainComplex.Plus C ⥤ DerivedCategory.Plus C` is
+induced by `DerivedCategory.Q : CochainComplex C ℤ ⥤ DerivedCategory C`. -/
+@[simps!]
+noncomputable def QCompιIso :
+    DerivedCategory.Plus.Q ⋙ Plus.ι ≅ CochainComplex.Plus.ι C ⋙ DerivedCategory.Q :=
+  ObjectProperty.liftCompιIso ..
+
+instance : (Q (C := C)).Additive :=
+  have := Functor.additive_of_iso (QCompιIso C).symm
+  Functor.additive_of_comp_faithful _ Plus.ι
+
+instance : NatTrans.CommShift (QCompιIso C).hom ℤ :=
+  ObjectProperty.commShift_liftCompιIso_hom ..
+
+variable (C) in
+/-- The natural isomorphism `HomotopyCategory.Plus.quotient C ⋙ Qh ≅ Q`. -/
+@[simps!]
+noncomputable def quotientCompQhIso : HomotopyCategory.Plus.quotient C ⋙ Qh ≅ Q :=
+  NatIso.ofComponents (fun X ↦
+    ObjectProperty.isoMk _ ((DerivedCategory.quotientCompQhIso C).app X.obj)) (fun _ ↦ by
+      ext
+      apply (DerivedCategory.quotientCompQhIso C).hom.naturality)
+
+open Functor in
+@[reassoc]
+lemma whiskerRight_quotientCompQhIso_hom_ι :
+    whiskerRight (quotientCompQhIso C).hom ι =
+    (associator _ _ _).hom ≫ whiskerLeft _ (QhCompιIsoιCompQh C).hom ≫
+    (associator _ _ _).inv ≫
+    whiskerRight (HomotopyCategory.Plus.quotientCompιIso C).hom _ ≫ (associator _ _ _).hom ≫
+    whiskerLeft _ (DerivedCategory.quotientCompQhIso C).hom ≫ (QCompιIso C).inv := by
+  ext K
+  dsimp
+  simp [QCompιIso_inv_app, comp_id, id_comp,
+    QhCompιIsoιCompQh_hom_app, HomotopyCategory.Plus.quotientCompιIso_hom_app,
+    DerivedCategory.Qh.map_id ((HomotopyCategory.quotient _ (.up ℤ)).obj K.obj),
+    dsimp% Category.id_comp ((DerivedCategory.quotientCompQhIso C).hom.app K.obj)]
+
+instance : NatTrans.CommShift (quotientCompQhIso C).hom ℤ :=
+  NatTrans.CommShift.of_comp_faithful ι (by
+    rw [whiskerRight_quotientCompQhIso_hom_ι]
+    infer_instance)
+
+example : (HomotopyCategory.Plus.quotient C ⋙ Qh).IsLocalization
+    (CochainComplex.Plus.quasiIso C) := by
+  infer_instance
+
+instance : Q.IsLocalization (CochainComplex.Plus.quasiIso C) :=
+  Functor.IsLocalization.of_iso _ (quotientCompQhIso C)
 
 end Plus
 

@@ -2,12 +2,11 @@
 Copyright (c) 2021 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Normed.Group.Uniform
-public import Tengoku.Seed.Topology.Algebra.GroupCompletion
 public import Tengoku.Seed.Topology.MetricSpace.Completion
 
 /-!
@@ -21,7 +20,6 @@ normed group, completion
 -/
 
 public section
-
 
 noncomputable section
 
@@ -47,12 +45,16 @@ instance [SeminormedAddCommGroup E] : NormedAddCommGroup (Completion E) where
         dist_eq_norm_neg_add]
 
 @[simp]
-theorem nnnorm_coe {E} [SeminormedAddCommGroup E] (x : E) : ‖(x : Completion E)‖₊ = ‖x‖₊ := by
-  simp [nnnorm]
+theorem nnNorm_coe {E} [SeminormedAddCommGroup E] (x : E) : ‖(x : Completion E)‖₊ = ‖x‖₊ := by
+  simp [nnNorm]
+
+@[deprecated (since := "2026-10-31")] alias nnnorm_coe := nnNorm_coe
 
 @[simp]
-lemma enorm_coe {E} [SeminormedAddCommGroup E] (x : E) : ‖(x : Completion E)‖ₑ = ‖x‖ₑ := by
-  simp [enorm]
+lemma eNorm_coe {E} [SeminormedAddCommGroup E] (x : E) : ‖(x : Completion E)‖ₑ = ‖x‖ₑ := by
+  simp [eNorm]
+
+@[deprecated (since := "2026-11-06")] alias enorm_coe := eNorm_coe
 
 end Completion
 

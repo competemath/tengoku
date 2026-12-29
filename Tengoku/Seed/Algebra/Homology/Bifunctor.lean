@@ -2,12 +2,11 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.TotalComplex
-public import Tengoku.Seed.CategoryTheory.GradedObject.Bifunctor
 
 /-!
 # The action of a bifunctor on homological complexes
@@ -21,7 +20,6 @@ Then, when `K₁ : HomologicalComplex C₁ c₁`, `K₂ : HomologicalComplex C�
 a typeclass `HasMapBifunctor K₁ K₂ F c` which allows to define
 `mapBifunctor K₁ K₂ F c : HomologicalComplex D c` as the total complex of the
 bicomplex `(((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂)`.
-
 -/
 
 @[expose] public section
@@ -40,48 +38,28 @@ variable [HasZeroMorphisms C₁] [HasZeroMorphisms C₂] [HasZeroMorphisms D]
   (F : C₁ ⥤ C₂ ⥤ D) {I₁ I₂ : Type*} (c₁ : ComplexShape I₁) (c₂ : ComplexShape I₂)
   [F.PreservesZeroMorphisms] [∀ X₁, (F.obj X₁).PreservesZeroMorphisms]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 variable {c₁} in
 /-- Auxiliary definition for `mapBifunctorHomologicalComplex`. -/
-@[simps!]
+@[simps!, implicit_reducible]
 def mapBifunctorHomologicalComplexObj (K₁ : HomologicalComplex C₁ c₁) :
     HomologicalComplex C₂ c₂ ⥤ HomologicalComplex₂ D c₁ c₂ where
   obj K₂ := HomologicalComplex₂.ofGradedObject c₁ c₂
       (((GradedObject.mapBifunctor F I₁ I₂).obj K₁.X).obj K₂.X)
       (fun i₁ i₁' i₂ => (F.map (K₁.d i₁ i₁')).app (K₂.X i₂))
       (fun i₁ i₂ i₂' => (F.obj (K₁.X i₁)).map (K₂.d i₂ i₂'))
-      (fun i₁ i₁' h₁ i₂ => by
-        dsimp
-        rw [K₁.shape _ _ h₁, Functor.map_zero, zero_app])
-      (fun i₁ i₂ i₂' h₂ => by
-        dsimp
-        rw [K₂.shape _ _ h₂, Functor.map_zero])
-      (fun i₁ i₁' i₁'' i₂ => by
-        dsimp
-        rw [← NatTrans.comp_app, ← Functor.map_comp, HomologicalComplex.d_comp_d,
-          Functor.map_zero, zero_app])
-      (fun i₁ i₂ i₂' i₂'' => by
-        dsimp
-        rw [← Functor.map_comp, HomologicalComplex.d_comp_d, Functor.map_zero])
-      (fun i₁ i₁' i₂ i₂' => by
-        dsimp
-        rw [NatTrans.naturality])
+      (fun i₁ i₁' h₁ i₂ => by simp [K₁.shape _ _ h₁])
+      (fun i₁ i₂ i₂' h₂ => by simp [K₂.shape _ _ h₂])
+      (fun i₁ i₁' i₁'' i₂ => by simp [← NatTrans.comp_app, ← Functor.map_comp])
+      (fun i₁ i₂ i₂' i₂'' => by simp [← Functor.map_comp])
+      (fun i₁ i₁' i₂ i₂' => by simp)
   map {K₂ K₂' φ} := HomologicalComplex₂.homMk
-      (((GradedObject.mapBifunctor F I₁ I₂).obj K₁.X).map φ.f)
-        (by dsimp; intros; rw [NatTrans.naturality]) (by
-          dsimp
-          intros
-          simp only [← Functor.map_comp, φ.comm])
-  map_id K₂ := by dsimp; ext; dsimp; rw [Functor.map_id]
-  map_comp f g := by dsimp; ext; dsimp; rw [Functor.map_comp]
+      (((GradedObject.mapBifunctor F I₁ I₂).obj K₁.X).map φ.f) (by simp)
+        (by simp [← Functor.map_comp])
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- Given a functor `F : C₁ ⥤ C₂ ⥤ D`, this is the bifunctor which sends
 `K₁ : HomologicalComplex C₁ c₁` and `K₂ : HomologicalComplex C₂ c₂` to the bicomplex
 which is degree `(i₁, i₂)` consists of `(F.obj (K₁.X i₁)).obj (K₂.X i₂)`. -/
-@[simps! obj_obj_X_X obj_obj_X_d obj_obj_d_f obj_map_f_f map_app_f_f]
+@[simps! obj_obj_X_X obj_obj_X_d obj_obj_d_f obj_map_f_f map_app_f_f, implicit_reducible]
 def mapBifunctorHomologicalComplex :
     HomologicalComplex C₁ c₁ ⥤ HomologicalComplex C₂ c₂ ⥤ HomologicalComplex₂ D c₁ c₂ where
   obj := mapBifunctorHomologicalComplexObj F c₂
@@ -94,9 +72,6 @@ def mapBifunctorHomologicalComplex :
 
 variable {c₁ c₂}
 
-/--
-@isnad1 id=eq.0h10v.s8.748c6a338652 from=seed src=0 shape=4c2eec50 vocab=6e894ac6
--/
 @[simp]
 lemma mapBifunctorHomologicalComplex_obj_obj_toGradedObject
     (K₁ : HomologicalComplex C₁ c₁) (K₂ : HomologicalComplex C₂ c₂) :
@@ -118,7 +93,8 @@ variable {I₁ I₂ J : Type*} {c₁ : ComplexShape I₁} {c₂ : ComplexShape I
 
 /-- The condition that `((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂` has
 a total complex. -/
-abbrev HasMapBifunctor := (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂).HasTotal c
+@[reducible]
+def HasMapBifunctor := (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂).HasTotal c
 
 variable [HasMapBifunctor K₁ K₂ F c] [HasMapBifunctor L₁ L₂ F c] [DecidableEq J]
 
@@ -126,7 +102,8 @@ variable [HasMapBifunctor K₁ K₂ F c] [HasMapBifunctor L₁ L₂ F c] [Decida
 a bifunctor `F : C₁ ⥤ C₂ ⥤ D` and a complex shape `ComplexShape J` such that we have
 `[TotalComplexShape c₁ c₂ c]`, this `mapBifunctor K₁ K₂ F c : HomologicalComplex D c`
 is the total complex of the bicomplex obtained by applying `F` to `K₁` and `K₂`. -/
-noncomputable abbrev mapBifunctor : HomologicalComplex D c :=
+@[reducible]
+noncomputable def mapBifunctor : HomologicalComplex D c :=
   (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂).total c
 
 /-- The inclusion of a summand of `(mapBifunctor K₁ K₂ F c).X j`. -/
@@ -140,16 +117,10 @@ noncomputable abbrev ιMapBifunctorOrZero (i₁ : I₁) (i₂ : I₂) (j : J) :
     (F.obj (K₁.X i₁)).obj (K₂.X i₂) ⟶ (mapBifunctor K₁ K₂ F c).X j :=
   (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂).ιTotalOrZero c i₁ i₂ j
 
-/--
-@isnad1 id=eq.1h15v.s8.4c290d65f434 from=seed src=0 shape=a80f39dc vocab=d2d3ac05
--/
 lemma ιMapBifunctorOrZero_eq (i₁ : I₁) (i₂ : I₂) (j : J)
     (h : ComplexShape.π c₁ c₂ c (i₁, i₂) = j) :
     ιMapBifunctorOrZero K₁ K₂ F c i₁ i₂ j = ιMapBifunctor K₁ K₂ F c i₁ i₂ j h := dite_eq_left h
 
-/--
-@isnad1 id=eq.1h15v.s9.ab9ca837294b from=seed src=0 shape=ec9b5f3e vocab=8aca4c32
--/
 lemma ιMapBifunctorOrZero_eq_zero (i₁ : I₁) (i₂ : I₂) (j : J)
     (h : ComplexShape.π c₁ c₂ c (i₁, i₂) ≠ j) :
     ιMapBifunctorOrZero K₁ K₂ F c i₁ i₂ j = 0 := dite_eq_right h
@@ -165,9 +136,6 @@ variable {A : D} {j : J}
 noncomputable def mapBifunctorDesc : (mapBifunctor K₁ K₂ F c).X j ⟶ A :=
   HomologicalComplex₂.totalDesc _ f
 
-/--
-@isnad1 id=eq.1h17v.s8.2900da78785c from=seed src=0 shape=3ea8f71d vocab=11e58bed
--/
 @[reassoc (attr := simp)]
 lemma ι_mapBifunctorDesc (i₁ : I₁) (i₂ : I₂) (h : ComplexShape.π c₁ c₂ c ⟨i₁, i₂⟩ = j) :
     ιMapBifunctor K₁ K₂ F c i₁ i₂ j h ≫ mapBifunctorDesc f = f i₁ i₂ h := by
@@ -178,9 +146,6 @@ end
 namespace mapBifunctor
 
 variable {K₁ K₂ F c} in
-/--
-@isnad1 id=eq.1h16v.s9.916896ca3959 from=seed src=0 shape=f32bc76f vocab=bf1e735e
--/
 @[ext]
 lemma hom_ext {Y : D} {j : J} {f g : (mapBifunctor K₁ K₂ F c).X j ⟶ Y}
     (h : ∀ (i₁ : I₁) (i₂ : I₂) (h : ComplexShape.π c₁ c₂ c ⟨i₁, i₂⟩ = j),
@@ -202,9 +167,6 @@ noncomputable def D₂ :
     (mapBifunctor K₁ K₂ F c).X j ⟶ (mapBifunctor K₁ K₂ F c).X j' :=
   (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂).D₂ c j j'
 
-/--
-@isnad1 id=eq.0h14v.s9.14a459d7608a from=seed src=0 shape=07a688ec vocab=72d9c953
--/
 lemma d_eq :
     (mapBifunctor K₁ K₂ F c).d j j' = D₁ K₁ K₂ F c j j' + D₂ K₁ K₂ F c j j' := rfl
 
@@ -224,64 +186,40 @@ noncomputable def d₂ :
     (F.obj (K₁.X i₁)).obj (K₂.X i₂) ⟶ (mapBifunctor K₁ K₂ F c).X j :=
   (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂).d₂ c i₁ i₂ j
 
-/--
-@isnad1 id=eq.1h15v.s8.b9d0db90b878 from=seed src=0 shape=441e21c9 vocab=3be2b401
--/
 lemma d₁_eq_zero (h : ¬ c₁.Rel i₁ (c₁.next i₁)) :
     d₁ K₁ K₂ F c i₁ i₂ j = 0 :=
   HomologicalComplex₂.d₁_eq_zero _ _ _ _ _ h
 
-/--
-@isnad1 id=eq.1h15v.s8.c25534bfee9c from=seed src=0 shape=54793b9c vocab=8e5d23e3
--/
 lemma d₂_eq_zero (h : ¬ c₂.Rel i₂ (c₂.next i₂)) :
     d₂ K₁ K₂ F c i₁ i₂ j = 0 :=
   HomologicalComplex₂.d₂_eq_zero _ _ _ _ _ h
 
-/--
-@isnad1 id=eq.2h16v.s9.1c4bf52453cb from=seed src=0 shape=98a84b6c vocab=da218c94
--/
 lemma d₁_eq_zero' {i₁ i₁' : I₁} (h : c₁.Rel i₁ i₁') (i₂ : I₂) (j : J)
     (h' : ComplexShape.π c₁ c₂ c ⟨i₁', i₂⟩ ≠ j) :
     d₁ K₁ K₂ F c i₁ i₂ j = 0 :=
   HomologicalComplex₂.d₁_eq_zero' _ _ h _ _ h'
 
-/--
-@isnad1 id=eq.2h16v.s9.48a9e30a4c9e from=seed src=0 shape=afbe63cc vocab=0bfccec8
--/
 lemma d₂_eq_zero' (i₁ : I₁) {i₂ i₂' : I₂} (h : c₂.Rel i₂ i₂') (j : J)
     (h' : ComplexShape.π c₁ c₂ c ⟨i₁, i₂'⟩ ≠ j) :
     d₂ K₁ K₂ F c i₁ i₂ j = 0 :=
   HomologicalComplex₂.d₂_eq_zero' _ _ _ h _ h'
 
-/--
-@isnad1 id=eq.1h16v.s10.91098a533ce7 from=seed src=0 shape=003c7310 vocab=3b39136a
--/
 lemma d₁_eq' {i₁ i₁' : I₁} (h : c₁.Rel i₁ i₁') (i₂ : I₂) (j : J) :
     d₁ K₁ K₂ F c i₁ i₂ j = ComplexShape.ε₁ c₁ c₂ c ⟨i₁, i₂⟩ •
       ((F.map (K₁.d i₁ i₁')).app (K₂.X i₂) ≫ ιMapBifunctorOrZero K₁ K₂ F c i₁' i₂ j) :=
   HomologicalComplex₂.d₁_eq' _ _ h _ _
 
-/--
-@isnad1 id=eq.1h16v.s10.8d7e35af0b90 from=seed src=0 shape=609321fa vocab=f7f86557
--/
 lemma d₂_eq' (i₁ : I₁) {i₂ i₂' : I₂} (h : c₂.Rel i₂ i₂') (j : J) :
     d₂ K₁ K₂ F c i₁ i₂ j = ComplexShape.ε₂ c₁ c₂ c ⟨i₁, i₂⟩ •
       ((F.obj (K₁.X i₁)).map (K₂.d i₂ i₂') ≫ ιMapBifunctorOrZero K₁ K₂ F c i₁ i₂' j) :=
   HomologicalComplex₂.d₂_eq' _ _ _ h _
 
-/--
-@isnad1 id=eq.2h16v.s10.204a229ab681 from=seed src=0 shape=270404f9 vocab=f6748f87
--/
 lemma d₁_eq {i₁ i₁' : I₁} (h : c₁.Rel i₁ i₁') (i₂ : I₂) (j : J)
     (h' : ComplexShape.π c₁ c₂ c ⟨i₁', i₂⟩ = j) :
     d₁ K₁ K₂ F c i₁ i₂ j = ComplexShape.ε₁ c₁ c₂ c ⟨i₁, i₂⟩ •
       ((F.map (K₁.d i₁ i₁')).app (K₂.X i₂) ≫ ιMapBifunctor K₁ K₂ F c i₁' i₂ j h') :=
   HomologicalComplex₂.d₁_eq _ _ h _ _ h'
 
-/--
-@isnad1 id=eq.2h16v.s10.550695d6a0e4 from=seed src=0 shape=4d233f61 vocab=f08c6eef
--/
 lemma d₂_eq (i₁ : I₁) {i₂ i₂' : I₂} (h : c₂.Rel i₂ i₂') (j : J)
     (h' : ComplexShape.π c₁ c₂ c ⟨i₁, i₂'⟩ = j) :
     d₂ K₁ K₂ F c i₁ i₂ j = ComplexShape.ε₂ c₁ c₂ c ⟨i₁, i₂⟩ •
@@ -294,17 +232,11 @@ section
 
 variable (j j' : J) (i₁ : I₁) (i₂ : I₂) (h : ComplexShape.π c₁ c₂ c (i₁, i₂) = j)
 
-/--
-@isnad1 id=eq.1h16v.s8.b0daae490830 from=seed src=0 shape=8e980a7b vocab=ed902000
--/
 @[reassoc (attr := simp)]
 lemma ι_D₁ :
     ιMapBifunctor K₁ K₂ F c i₁ i₂ j h ≫ D₁ K₁ K₂ F c j j' = d₁ K₁ K₂ F c i₁ i₂ j' := by
   apply HomologicalComplex₂.ι_D₁
 
-/--
-@isnad1 id=eq.1h16v.s8.912ea849689a from=seed src=0 shape=8e980a7b vocab=6bae0349
--/
 @[reassoc (attr := simp)]
 lemma ι_D₂ :
     ιMapBifunctor K₁ K₂ F c i₁ i₂ j h ≫ D₂ K₁ K₂ F c j j' = d₂ K₁ K₂ F c i₁ i₂ j' := by
@@ -324,10 +256,6 @@ noncomputable def mapBifunctorMap : mapBifunctor K₁ K₂ F c ⟶ mapBifunctor 
   HomologicalComplex₂.total.map (((F.mapBifunctorHomologicalComplex c₁ c₂).map f₁).app K₂ ≫
     ((F.mapBifunctorHomologicalComplex c₁ c₂).obj L₁).map f₂) c
 
-set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.1h19v.s9.0a32d8e9bd7e from=seed src=0 shape=a1b442d8 vocab=9886ef6f
--/
 @[reassoc (attr := simp)]
 lemma ι_mapBifunctorMap (i₁ : I₁) (i₂ : I₂) (j : J)
     (h : ComplexShape.π c₁ c₂ c (i₁, i₂) = j) :
@@ -350,7 +278,7 @@ variable [HasZeroMorphisms C₁] [HasZeroMorphisms C₂] [Preadditive D]
 open HomologicalComplex
 
 /-- The bifunctor on homological complexes that is induced by a bifunctor. -/
-@[simps]
+@[simps, implicit_reducible]
 noncomputable def map₂HomologicalComplex
     [∀ (K₁ : HomologicalComplex C₁ c₁) (K₂ : HomologicalComplex C₂ c₂),
       HasMapBifunctor K₁ K₂ F c] :

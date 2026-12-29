@@ -2,14 +2,15 @@
 Copyright (c) 2025 Bjørn Solheim. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bjørn Solheim
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Convex.Cone.Dual
 public import Tengoku.Seed.Geometry.Convex.Cone.Simplicial
 public import Tengoku.Seed.Geometry.Convex.Cone.TensorProduct
-public import Tengoku.Seed.Topology.Algebra.Module.TopDualPairing
+
+import Tengoku.Seed.Topology.Algebra.Module.TopDualPairing
 
 /-!
 # Tensor Products of Pointed Cones
@@ -31,8 +32,9 @@ The proof relies on the following result:
 * **Bipolar theorem** (`ProperCone.dual_dual_flip`): The double dual of a proper cone is itself.
 
 This requires:
-- Local convexity and Hausdorff separation (for Hahn-Banach)
-- A continuous perfect pairing between the module and its dual.
+
+* Local convexity and Hausdorff separation (for Hahn-Banach)
+* A continuous perfect pairing between the module and its dual.
 
 ## Main results
 
@@ -46,7 +48,7 @@ This requires:
 
 ## References
 
-* [Aubrun et al. *Entangleability of cones*][aubrunEntangleabilityCones2021]
+* {cite "aubrunEntangleabilityCones2021"}[Aubrun et al. _Entangleability of cones_]
 -/
 
 public section
@@ -63,9 +65,7 @@ variable [AddCommGroup M] [Module R M]
 open Module
 
 /-- If a pointed cone `C` is contained in the conic hull of a basis `b`, then the coordinate
-functionals of `b` lie in the dual cone of `C`.
-@isnad1 id=mem.1h6v.s9.772c0a470826 from=seed src=0 shape=4de01142 vocab=fa2ce6e8
--/
+functionals of `b` lie in the dual cone of `C`. -/
 lemma basis_coord_mem_dual {ι : Type*} (b : Basis ι R M) (C : PointedCone R M)
     (hC : (C : Set M) ⊆ (hull R (Set.range b) : Set M)) (i : ι) :
     b.coord i ∈ dual (Dual.eval R M) (C : Set M) := by
@@ -86,9 +86,7 @@ open TensorProduct Module
 
 set_option backward.isDefEq.respectTransparency false in
 /-- If `C₁` is a simplicial and generating cone and `C₂` is a proper cone, then their minimal
-and maximal tensor products are equal.
-@isnad1 id=eq.2h4v.s8.4645c5ac13ff from=seed src=0 shape=89ea1f47 vocab=e89bde76
--/
+and maximal tensor products are equal. -/
 theorem minTensorProduct_eq_max_of_simplicial_generating_left (C₁ : PointedCone ℝ E)
     (C₂ : ProperCone ℝ F) (h₁_simp : C₁.IsSimplicial) (h₁_gen : Submodule.span ℝ (C₁ : Set E) = ⊤) :
     minTensorProduct C₁ C₂.toPointedCone = maxTensorProduct C₁ C₂.toPointedCone := by
@@ -126,12 +124,10 @@ theorem minTensorProduct_eq_max_of_simplicial_generating_left (C₁ : PointedCon
     have h_eq : dualDistrib ℝ E F ((b.coord i) ⊗ₜ[ℝ] (f : F →ₗ[ℝ] ℝ)) =
         (f : F →ₗ[ℝ] ℝ) ∘ₗ (TensorProduct.lid ℝ F) ∘ₗ (b.coord i).rTensor F := by
       ext; simp [mul_comm]
-    simpa only [h_eq, LinearMap.comp_apply, LinearEquiv.coe_coe] using! h_nonneg
+    simpa only [h_eq, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap] using! h_nonneg
 
 /-- If `C₁` is a proper cone and `C₂` is a simplicial and generating cone, then their minimal
-and maximal tensor products are equal.
-@isnad1 id=eq.2h4v.s8.ce81293b7282 from=seed src=0 shape=fd391bec vocab=e89bde76
--/
+and maximal tensor products are equal. -/
 theorem minTensorProduct_eq_max_of_simplicial_generating_right (C₁ : ProperCone ℝ F)
     (C₂ : PointedCone ℝ E) (h₂_simp : C₂.IsSimplicial)
     (h₂_gen : Submodule.span ℝ (C₂ : Set E) = ⊤) :

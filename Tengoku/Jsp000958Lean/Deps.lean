@@ -1,1 +1,0 @@
--- Jsp000958Lean: a factory bundle (data/intake/jsp000958-lean). This file only marks the library for Tengoku/All.lean.

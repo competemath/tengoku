@@ -2,12 +2,11 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.Homology
-public import Tengoku.Seed.CategoryTheory.Preadditive.AdditiveFunctor
 public import Tengoku.Seed.CategoryTheory.Preadditive.Opposite
 
 /-!
@@ -15,7 +14,6 @@ public import Tengoku.Seed.CategoryTheory.Preadditive.Opposite
 
 In this file, it is shown that if `C` is a preadditive category, then
 `ShortComplex C` is a preadditive category.
-
 -/
 
 @[expose] public section
@@ -178,7 +176,6 @@ instance leftHomologyFunctor_additive [HasKernels C] [HasCokernels C] :
 instance cyclesFunctor_additive [HasKernels C] [HasCokernels C] : (cyclesFunctor C).Additive where
 
 end LeftHomology
-
 
 section RightHomology
 
@@ -494,8 +491,6 @@ def comp (h : Homotopy φ₁ φ₂) {ψ₁ ψ₂ : S₂ ⟶ S₃} (h' : Homotopy
     Homotopy (φ₁ ≫ ψ₁) (φ₂ ≫ ψ₂) :=
   (h.compRight ψ₁).trans (h'.compLeft φ₂)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The homotopy between morphisms in `ShortComplex Cᵒᵖ` that is induced by a homotopy
 between morphisms in `ShortComplex C`. -/
 @[simps]
@@ -510,8 +505,6 @@ def op (h : Homotopy φ₁ φ₂) : Homotopy (opMap φ₁) (opMap φ₂) where
   comm₂ := Quiver.Hom.unop_inj (by dsimp; rw [h.comm₂]; abel)
   comm₃ := Quiver.Hom.unop_inj (by dsimp; rw [h.comm₁]; abel)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The homotopy between morphisms in `ShortComplex C` that is induced by a homotopy
 between morphisms in `ShortComplex Cᵒᵖ`. -/
 @[simps]
@@ -541,13 +534,12 @@ def equivSubZero : Homotopy φ₁ φ₂ ≃ Homotopy (φ₁ - φ₂) 0 where
 
 variable {φ₁ φ₂}
 
-set_option backward.defeqAttrib.useBackward true in
 lemma eq_add_nullHomotopic (h : Homotopy φ₁ φ₂) :
     φ₁ = φ₂ + nullHomotopic _ _ h.h₀ h.h₀_f h.h₁ h.h₂ h.h₃ h.g_h₃ := by
   ext
-  · dsimp; rw [h.comm₁]; abel
-  · dsimp; rw [h.comm₂]; abel
-  · dsimp; rw [h.comm₃]; abel
+  · simp [h.comm₁]; abel
+  · simp [h.comm₂]; abel
+  · simp [h.comm₃]; abel
 
 variable (S₁ S₂)
 

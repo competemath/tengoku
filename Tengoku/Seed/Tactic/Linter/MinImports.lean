@@ -2,12 +2,12 @@
 Copyright (c) 2024 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Tengoku.Seed.Meta.ImportGraph.Imports.ImportGraph
 public meta import Tengoku.Seed.Meta.ImportGraph.Graph.TransitiveClosure
+public meta import Tengoku.Seed.Meta.ImportGraph.Imports.ImportGraph
 public import Tengoku.Seed.Tactic.MinImports
 
 /-! # The `minImports` linter
@@ -27,7 +27,7 @@ meta section
 open Lean Elab Command Linter
 
 /-!
-### The "minImports" linter
+## The "minImports" linter
 
 The "minImports" linter tracks information about minimal imports over several commands.
 -/
@@ -36,6 +36,7 @@ namespace Mathlib.Linter
 
 /--
 `ImportState` is the structure keeping track of the data that the `minImports` linter uses.
+
 * `transClosure` is the import graph of the current file.
 * `minImports` is the `NameSet` of minimal imports to build the file up to the current command.
 * `importSize` is the number of transitive imports to build the file up to the current command.
@@ -68,9 +69,9 @@ information.
 It also works incrementally, providing information that is better suited, for instance, to split
 files.
 
-Another important difference is that the `minImports` *linter* starts counting imports from
-where the option is set to `true` *downwards*, whereas the `#min_imports` *command* looks at the
-imports needed from the command *upwards*.
+Another important difference is that the `minImports` _linter_ starts counting imports from
+where the option is set to `true` _downwards_, whereas the `#min_imports` _command_ looks at the
+imports needed from the command _upwards_.
 -/
 public register_option linter.minImports : Bool := {
   defValue := false

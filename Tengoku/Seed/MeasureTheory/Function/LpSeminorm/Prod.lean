@@ -2,7 +2,7 @@
 Copyright (c) 2025 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.MeasureTheory.Function.LpSeminorm.Basic
 
 /-!
 # ℒp spaces and products
-
 -/
 
 public section
@@ -29,7 +28,7 @@ lemma MemLp.comp_fst {f : α → ε} (hf : MemLp f p μ) (ν : Measure β) [IsFi
   change MemLp (f ∘ Prod.fst) p (μ.prod ν)
   rw [← memLp_map_measure_iff ?_ (by fun_prop)]
   · simpa using hf'
-  · simpa using hf'.1
+  · simpa using hf'.aestronglyMeasurable
 
 lemma MemLp.comp_snd {f : β → ε} (hf : MemLp f p ν) (μ : Measure α) [IsFiniteMeasure μ]
     [SFinite ν] :
@@ -38,6 +37,6 @@ lemma MemLp.comp_snd {f : β → ε} (hf : MemLp f p ν) (μ : Measure α) [IsFi
   change MemLp (f ∘ Prod.snd) p (μ.prod ν)
   rw [← memLp_map_measure_iff ?_ (by fun_prop)]
   · simpa using hf'
-  · simpa using hf'.1
+  · simpa using hf'.aestronglyMeasurable
 
 end MeasureTheory

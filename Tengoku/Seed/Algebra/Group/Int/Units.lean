@@ -2,14 +2,15 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.Tauto
 public import Tengoku.Seed.Algebra.Group.Int.Defs
-public import Tengoku.Seed.Algebra.Group.Basic
 public import Tengoku.Seed.Algebra.Group.Nat.Units
+public import Tengoku.Seed.Tactic.Tauto
+
+import Tengoku.Seed.Algebra.Group.Basic
 
 /-!
 # Units in the integers
@@ -17,12 +18,11 @@ public import Tengoku.Seed.Algebra.Group.Nat.Units
 
 public section
 
-
 open Nat
 
 namespace Int
 
-/-! #### Units -/
+/-! ## Units -/
 
 variable {u v : ℤ}
 

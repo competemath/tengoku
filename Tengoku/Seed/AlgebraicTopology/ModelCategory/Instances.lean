@@ -2,23 +2,21 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.WeakFactorizationSystem
 public import Tengoku.Seed.AlgebraicTopology.ModelCategory.CategoryWithCofibrations
+public import Tengoku.Seed.CategoryTheory.MorphismProperty.WeakFactorizationSystem
 
 /-!
 # Consequences of model category axioms
 
 In this file, we deduce basic properties of fibrations, cofibrations,
 and weak equivalences from the axioms of model categories.
-
 -/
 
 public section
-
 
 universe w v u
 
@@ -174,7 +172,6 @@ instance : (cofibrations C).IsMultiplicative := by
 instance : (trivialFibrations C).IsMultiplicative := by
   rw [← cofibrations_rlp]
   infer_instance
-
 
 variable (J : Type w)
 

@@ -2,7 +2,7 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,9 +21,13 @@ variable {R : Type*}
 
 namespace MulOpposite
 
-instance instDistrib [Distrib R] : Distrib Rᵐᵒᵖ where
-  left_distrib _ _ _ := unop_injective <| add_mul _ _ _
+instance instRightDistribClass [Mul R] [Add R] [LeftDistribClass R] : RightDistribClass Rᵐᵒᵖ where
   right_distrib _ _ _ := unop_injective <| mul_add _ _ _
+
+instance instLeftDistribClass [Mul R] [Add R] [RightDistribClass R] : LeftDistribClass Rᵐᵒᵖ where
+  left_distrib _ _ _ := unop_injective <| add_mul _ _ _
+
+instance instDistrib [Distrib R] : Distrib Rᵐᵒᵖ where
 
 @[to_additive] instance instNatCast [NatCast R] : NatCast Rᵐᵒᵖ where natCast n := op n
 @[to_additive] instance instIntCast [IntCast R] : IntCast Rᵐᵒᵖ where intCast n := op n
@@ -96,9 +100,18 @@ instance instSemiring [Semiring R] : Semiring Rᵐᵒᵖ where
   __ := instNonAssocSemiring
   __ := instMonoidWithZero
 
+instance instNonUnitalNonAssocCommSemiring [NonUnitalNonAssocCommSemiring R] :
+    NonUnitalNonAssocCommSemiring Rᵐᵒᵖ where
+  __ := instNonUnitalNonAssocSemiring
+  __ := instCommMagma
+
 instance instNonUnitalCommSemiring [NonUnitalCommSemiring R] : NonUnitalCommSemiring Rᵐᵒᵖ where
   __ := instNonUnitalSemiring
   __ := instCommSemigroup
+
+instance instNonAssocCommSemiring [NonAssocCommSemiring R] : NonAssocCommSemiring Rᵐᵒᵖ where
+  __ := instNonAssocSemiring
+  __ := instCommMagma
 
 instance instCommSemiring [CommSemiring R] : CommSemiring Rᵐᵒᵖ where
   __ := instSemiring
@@ -121,20 +134,34 @@ instance instRing [Ring R] : Ring Rᵐᵒᵖ where
   __ := instSemiring
   __ := instAddCommGroupWithOne
 
+instance instNonUnitalNonAssocCommRing [NonUnitalNonAssocCommRing R] :
+    NonUnitalNonAssocCommRing Rᵐᵒᵖ where
+  __ := instNonUnitalNonAssocRing
+  __ := instCommMagma
+
 instance instNonUnitalCommRing [NonUnitalCommRing R] : NonUnitalCommRing Rᵐᵒᵖ where
   __ := instNonUnitalRing
   __ := instNonUnitalCommSemiring
+
+instance instNonAssocCommRing [NonAssocCommRing R] : NonAssocCommRing Rᵐᵒᵖ where
+  __ := instNonAssocRing
+  __ := instCommMagma
 
 instance instCommRing [CommRing R] : CommRing Rᵐᵒᵖ where
   __ := instRing
   __ := instCommMonoid
 
-instance instIsDomain [Ring R] [IsDomain R] : IsDomain Rᵐᵒᵖ :=
-  NoZeroDivisors.to_isDomain _
+instance instIsDomain [Semiring R] [IsDomain R] : IsDomain Rᵐᵒᵖ where
 
 end MulOpposite
 
 namespace AddOpposite
+
+instance instLeftDistribClass [Mul R] [Add R] [LeftDistribClass R] : LeftDistribClass Rᵃᵒᵖ where
+  left_distrib _ _ _ := unop_injective <| mul_add _ _ _
+
+instance instRightDistribClass [Mul R] [Add R] [RightDistribClass R] : RightDistribClass Rᵃᵒᵖ where
+  right_distrib _ _ _ := unop_injective <| add_mul _ _ _
 
 instance instDistrib [Distrib R] : Distrib Rᵃᵒᵖ where
   left_distrib _ _ _ := unop_injective <| mul_add _ _ _
@@ -175,9 +202,18 @@ instance instSemiring [Semiring R] : Semiring Rᵃᵒᵖ where
   __ := instNonAssocSemiring
   __ := instMonoidWithZero
 
+instance instNonUnitalNonAssocCommSemiring [NonUnitalNonAssocCommSemiring R] :
+    NonUnitalNonAssocCommSemiring Rᵃᵒᵖ where
+  __ := instNonUnitalNonAssocSemiring
+  __ := instCommMagma
+
 instance instNonUnitalCommSemiring [NonUnitalCommSemiring R] : NonUnitalCommSemiring Rᵃᵒᵖ where
   __ := instNonUnitalSemiring
   __ := instCommSemigroup
+
+instance instNonAssocCommSemiring [NonAssocCommSemiring R] : NonAssocCommSemiring Rᵃᵒᵖ where
+  __ := instNonAssocSemiring
+  __ := instCommMagma
 
 instance instCommSemiring [CommSemiring R] : CommSemiring Rᵃᵒᵖ where
   __ := instSemiring
@@ -200,16 +236,24 @@ instance instRing [Ring R] : Ring Rᵃᵒᵖ where
   __ := instSemiring
   __ := instAddCommGroupWithOne
 
+instance instNonUnitalNonAssocCommRing [NonUnitalNonAssocCommRing R] :
+    NonUnitalNonAssocCommRing Rᵃᵒᵖ where
+  __ := instNonUnitalNonAssocRing
+  __ := instCommMagma
+
 instance instNonUnitalCommRing [NonUnitalCommRing R] : NonUnitalCommRing Rᵃᵒᵖ where
   __ := instNonUnitalRing
   __ := instNonUnitalCommSemiring
+
+instance instNonAssocCommRing [NonAssocCommRing R] : NonAssocCommRing Rᵃᵒᵖ where
+  __ := instNonAssocRing
+  __ := instCommMagma
 
 instance instCommRing [CommRing R] : CommRing Rᵃᵒᵖ where
   __ := instRing
   __ := instCommMonoid
 
-instance instIsDomain [Ring R] [IsDomain R] : IsDomain Rᵃᵒᵖ :=
-  NoZeroDivisors.to_isDomain _
+instance instIsDomain [Semiring R] [IsDomain R] : IsDomain Rᵃᵒᵖ where
 
 end AddOpposite
 

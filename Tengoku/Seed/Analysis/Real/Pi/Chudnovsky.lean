@@ -2,14 +2,15 @@
 Copyright (c) 2025 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-meta import Tengoku.Seed.Std.Data.Float.Rat  -- shake: keep (for `#eval` sanity check)
-public import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.Arctan
 public import Tengoku.Seed.MeasureTheory.Integral.Bochner.Basic
 public import Tengoku.Seed.Tactic.Positivity
+
+meta import Tengoku.Seed.Std.Data.Float.Rat  -- shake: keep (for `#eval` sanity check)
+import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 /-!
 # Chudnovsky's formula for π
@@ -22,7 +23,7 @@ but at present we are a long way off.
 
 * `chudnovskySum`: The infinite sum in Chudnovsky's formula
 
-## Future work
+## TODO
 
 * Use this formula to give approximations for `π`.
 * Prove the sum equals `π⁻¹`, as stated using `proof_wanted` in
@@ -33,9 +34,9 @@ but at present we are a long way off.
   Eisenstein series.
 
 ## References
-* [Milla, *A detailed proof of the Chudnovsky formula*][Milla_2018]
-* [Chen and Glebov, *On Chudnovsky--Ramanujan type formulae*][Chen_Glebov_2018]
 
+* {cite "Milla_2018"}[Milla, _A detailed proof of the Chudnovsky formula_]
+* {cite "Chen_Glebov_2018"}[Chen and Glebov, _On Chudnovsky--Ramanujan type formulae_]
 -/
 
 @[expose] public section
@@ -54,12 +55,6 @@ def chudnovskyDenom (n : ℕ) : ℕ :=
 /-- The term at index `n` in Chudnovsky's series for `π⁻¹` -/
 def chudnovskyTerm (n : ℕ) : ℚ :=
   chudnovskyNum n / chudnovskyDenom n
-
--- Sanity check that when calculated in `Float` we get the right answer:
-/-- info: 3.141593 -/
-#guard_msgs in
-#eval 1 / (12 / (640320 : Float) ^ (3 / 2) *
-  (List.ofFn fun n : Fin 37 => (chudnovskyTerm n).toFloat).sum)
 
 /-- The infinite sum in Chudnovsky's formula for `π⁻¹` -/
 noncomputable def chudnovskySum : ℝ :=

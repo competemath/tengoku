@@ -2,13 +2,14 @@
 Copyright (c) 2025 Dion Leijnse. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dion Leijnse
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.FieldTheory.IsAlgClosed.AlgebraicClosure
-public import Tengoku.Seed.RingTheory.Flat.Basic
 public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Ideal
+
+import Tengoku.Seed.RingTheory.Flat.Basic
 
 /-!
 # Geometrically reduced algebras
@@ -21,22 +22,23 @@ In the case of `R = k` a field, this is equivalent to `AlgebraicClosure k ⊗[k]
 
 ## Main results
 
-- `Algebra.isGeometricallyReduced_field_iff` : for a field `k` and a commutative `k`-algebra `A`,
+* `Algebra.isGeometricallyReduced_field_iff` : for a field `k` and a commutative `k`-algebra `A`,
   `A` is geometrically reduced iff `AlgebraicClosure k ⊗[k] A` is reduced.
 
-- `IsGeometricallyReduced.of_forall_fg`: for a field `k` and a commutative `k`-algebra `A`, if all
+* `IsGeometricallyReduced.of_forall_fg`: for a field `k` and a commutative `k`-algebra `A`, if all
   finitely generated subalgebras `B` of `A` are geometrically reduced, then `A` is geometrically
   reduced.
 
 ## References
-- See [https://stacks.math.columbia.edu/tag/05DS] for some theory of geometrically reduced algebras.
-  Note that their definition differs from the one here, we still need a proof that these are
-  equivalent (see TODO).
+
+- See {url}`https://stacks.math.columbia.edu/tag/05DS` for some theory of geometrically reduced
+  algebras. Note that their definition differs from the one here, we still need a proof that these
+  are equivalent (see TODO).
 
 ## TODO
-- Prove that if `A` is a geometrically reduced `R`-algebra, then for every `R`-algebra `K` that is
-  a field, the tensor product `K ⊗[R] A` is reduced. (@Thmoas-Guan)
 
+* Prove that if `A` is a geometrically reduced `R`-algebra, then for every `R`-algebra `K` that is
+  a field, the tensor product `K ⊗[R] A` is reduced. (@Thmoas-Guan)
 -/
 
 public section
@@ -49,7 +51,7 @@ namespace Algebra
 
 variable {k A : Type*} [Field k] [Ring A] [Algebra k A]
 
-/-- An `R`-algebra `A` is geometrically reduced iff for every prime ideal `p` of R`
+/-- An `R`-algebra `A` is geometrically reduced iff for every prime ideal `p` of `R`
   the base change to `AlgebraicClosure p.ResidueField` is reduced. -/
 @[mk_iff]
 class IsGeometricallyReduced (R A : Type*) [CommRing R] [Ring A] [Algebra R A] : Prop where

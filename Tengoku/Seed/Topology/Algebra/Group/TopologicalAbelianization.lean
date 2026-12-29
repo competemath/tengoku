@@ -2,13 +2,14 @@
 Copyright (c) 2023 María Inés de Frutos-Fernández. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.GroupTheory.Commutator.Basic
-public import Tengoku.Seed.Tactic.Group
-public import Tengoku.Seed.Topology.Algebra.Group.Basic
+public import Tengoku.Seed.Topology.Algebra.Group.Subgroup
+
+import Tengoku.Seed.Tactic.Group
 
 /-!
 # The topological abelianization of a group.
@@ -18,15 +19,16 @@ This file defines the topological abelianization of a topological group.
 ## Main definitions
 
 * `TopologicalAbelianization`: defines the topological abelianization of a group `G` as the quotient
-  of `G` by the topological closure of its commutator subgroup..
+  of `G` by the topological closure of its commutator subgroup.
 
 ## Main results
-- `instNormalCommutatorClosure` : the topological closure of the commutator of a topological group
+
+* `instNormalCommutatorClosure` : the topological closure of the commutator of a topological group
   `G` is a normal subgroup.
 
 ## Tags
-group, topological abelianization
 
+group, topological abelianization
 -/
 
 public section
@@ -48,7 +50,7 @@ namespace TopologicalAbelianization
 
 instance commGroup : CommGroup (G_ab G) where
   mul_comm := fun x y =>
-    Quotient.inductionOn₂' x y fun a b =>
+    Quotient.inductionOn₂ x y fun a b =>
       Quotient.sound' <|
         QuotientGroup.leftRel_apply.mpr <| by
           have h : (a * b)⁻¹ * (b * a) = ⁅b⁻¹, a⁻¹⁆ := by group

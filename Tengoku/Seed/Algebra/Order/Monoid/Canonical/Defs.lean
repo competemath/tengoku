@@ -2,14 +2,13 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Mario Carneiro, Johannes Hölzl, Yuyang Zhao
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Units.Basic
 public import Tengoku.Seed.Algebra.Order.Monoid.Defs
 public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.ExistsOfLE
-public import Tengoku.Seed.Order.BoundedOrder.Basic
 
 /-!
 # Canonically ordered monoids
@@ -192,7 +191,7 @@ variable [Monoid α]
 section PartialOrder
 variable [PartialOrder α] [CanonicallyOrderedMul α] {a : α}
 
-@[to_additive] instance CanonicallyOrderedCommMonoid.toUniqueUnits : Unique αˣ where
+@[to_additive] instance CanonicallyOrderedMul.toUniqueUnits : Unique αˣ where
   uniq a := Units.ext <| le_one_iff_eq_one.mp (le_of_mul_le_left a.mul_inv.le)
 
 end PartialOrder

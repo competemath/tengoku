@@ -2,12 +2,12 @@
 Copyright (c) 2024 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damien Thomine, Pietro Monticone, Rémy Degenne, Lorenzo Luccioli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.SpecialFunctions.Log.ERealExp
 public import Tengoku.Seed.Analysis.SpecialFunctions.Log.ENNRealLog
+public import Tengoku.Seed.Analysis.SpecialFunctions.Log.ERealExp
 public import Tengoku.Seed.MeasureTheory.Constructions.BorelSpace.Basic
 public import Tengoku.Seed.Topology.MetricSpace.Polish
 
@@ -17,20 +17,23 @@ public import Tengoku.Seed.Topology.MetricSpace.Polish
 We prove that `log` and `exp` define order isomorphisms between `ℝ≥0∞` and `EReal`.
 
 ## Main Definitions
-- `ENNReal.logOrderIso`: The order isomorphism between `ℝ≥0∞` and `EReal` defined by `log`
+
+* `ENNReal.logOrderIso`: The order isomorphism between `ℝ≥0∞` and `EReal` defined by `log`
   and `exp`.
-- `EReal.expOrderIso`: The order isomorphism between `EReal` and `ℝ≥0∞` defined by `exp`
+* `EReal.expOrderIso`: The order isomorphism between `EReal` and `ℝ≥0∞` defined by `exp`
   and `log`.
-- `ENNReal.logHomeomorph`: `log` as a homeomorphism.
-- `EReal.expHomeomorph`: `exp` as a homeomorphism.
+* `ENNReal.logHomeomorph`: `log` as a homeomorphism.
+* `EReal.expHomeomorph`: `exp` as a homeomorphism.
 
 ## Main Results
-- `EReal.log_exp`, `ENNReal.exp_log`: `log` and `exp` are inverses of each other.
-- `EReal.exp_nmul`, `EReal.exp_mul`: `exp` satisfies the identities `exp (n * x) = (exp x) ^ n`
+
+* `EReal.log_exp`, `ENNReal.exp_log`: `log` and `exp` are inverses of each other.
+* `EReal.exp_nmul`, `EReal.exp_mul`: `exp` satisfies the identities `exp (n * x) = (exp x) ^ n`
   and `exp (x * y) = (exp x) ^ y`.
-- `EReal` is a Polish space.
+* `EReal` is a Polish space.
 
 ## Tags
+
 ENNReal, EReal, logarithm, exponential
 -/
 
@@ -127,7 +130,7 @@ lemma _root_.EReal.tendsto_exp_nhds_top_nhds_top : Filter.Tendsto exp (𝓝 ⊤)
   continuous_exp.tendsto ⊤
 
 lemma _root_.EReal.tendsto_exp_nhds_zero_nhds_one : Filter.Tendsto exp (𝓝 0) (𝓝 1) := by
-  convert! continuous_exp.tendsto 0
+  convert continuous_exp.tendsto 0
   simp
 
 lemma _root_.EReal.tendsto_exp_nhds_bot_nhds_zero : Filter.Tendsto exp (𝓝 ⊥) (𝓝 0) :=
@@ -137,7 +140,7 @@ lemma tendsto_rpow_atTop_of_one_lt_base {b : ℝ≥0∞} (hb : 1 < b) :
     Filter.Tendsto (b ^ · : ℝ → ℝ≥0∞) Filter.atTop (𝓝 ⊤) := by
   simp_rw [ENNReal.rpow_eq_exp_mul_log]
   refine EReal.tendsto_exp_nhds_top_nhds_top.comp ?_
-  convert! EReal.Tendsto.mul_const tendsto_coe_atTop _ _
+  convert EReal.Tendsto.mul_const tendsto_coe_atTop _ _
   · rw [EReal.top_mul_of_pos (zero_lt_log_iff.2 hb)]
   all_goals simp
 
@@ -145,7 +148,7 @@ lemma tendsto_rpow_atTop_of_base_lt_one {b : ℝ≥0∞} (hb : b < 1) :
     Filter.Tendsto (b ^ · : ℝ → ℝ≥0∞) Filter.atTop (𝓝 0) := by
   simp_rw [ENNReal.rpow_eq_exp_mul_log]
   refine EReal.tendsto_exp_nhds_bot_nhds_zero.comp ?_
-  convert! EReal.Tendsto.mul_const tendsto_coe_atTop _ _
+  convert EReal.Tendsto.mul_const tendsto_coe_atTop _ _
   · rw [EReal.top_mul_of_neg (log_lt_zero_iff.2 hb)]
   all_goals simp
 
@@ -153,7 +156,7 @@ lemma tendsto_rpow_atBot_of_one_lt_base {b : ℝ≥0∞} (hb : 1 < b) :
     Filter.Tendsto (b ^ · : ℝ → ℝ≥0∞) Filter.atBot (𝓝 0) := by
   simp_rw [ENNReal.rpow_eq_exp_mul_log]
   refine EReal.tendsto_exp_nhds_bot_nhds_zero.comp ?_
-  convert! EReal.Tendsto.mul_const tendsto_coe_atBot _ _
+  convert EReal.Tendsto.mul_const tendsto_coe_atBot _ _
   · rw [EReal.bot_mul_of_pos (zero_lt_log_iff.2 hb)]
   all_goals simp
 
@@ -161,7 +164,7 @@ lemma tendsto_rpow_atBot_of_base_lt_one {b : ℝ≥0∞} (hb : b < 1) :
     Filter.Tendsto (b ^ · : ℝ → ℝ≥0∞) Filter.atBot (𝓝 ⊤) := by
   simp_rw [ENNReal.rpow_eq_exp_mul_log]
   refine EReal.tendsto_exp_nhds_top_nhds_top.comp ?_
-  convert! EReal.Tendsto.mul_const tendsto_coe_atBot _ _
+  convert EReal.Tendsto.mul_const tendsto_coe_atBot _ _
   · rw [EReal.bot_mul_of_neg (log_lt_zero_iff.2 hb)]
   all_goals simp
 

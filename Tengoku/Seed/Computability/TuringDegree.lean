@@ -2,12 +2,11 @@
 Copyright (c) 2025 Tanner Duve. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tanner Duve, Elan Roth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Computability.RecursiveIn
-public import Tengoku.Seed.Order.Antisymmetrization
 
 /-!
 # Turing degrees
@@ -17,21 +16,20 @@ equivalence relation, and defines Turing degrees as the quotient under this rela
 
 ## Main definitions
 
-- `TuringReducible`: A relation defining Turing reducibility between partial functions.
-- `TuringEquivalent`: An equivalence relation defining Turing equivalence between partial functions.
-- `TuringDegree`: The type of Turing degrees, defined as the quotient of partial functions under
+* `TuringReducible`: A relation defining Turing reducibility between partial functions.
+* `TuringEquivalent`: An equivalence relation defining Turing equivalence between partial functions.
+* `TuringDegree`: The type of Turing degrees, defined as the quotient of partial functions under
   `TuringEquivalent`.
 
 ## Notation
 
-- `f ≤ᵀ g` : `f` is Turing reducible to `g`.
-- `f ≡ᵀ g` : `f` is Turing equivalent to `g`.
+* `f ≤ᵀ g` : `f` is Turing reducible to `g`.
+* `f ≡ᵀ g` : `f` is Turing equivalent to `g`.
 
 ## References
 
-* [Odifreddi1989] Odifreddi, Piergiorgio.
-  *Classical Recursion Theory: The Theory of Functions and Sets of Natural Numbers,
-  Vol. I*. Springer-Verlag, 1989.
+* {cite "odifreddi1989"}[P. Odifreddi,
+  _Classical Recursion Theory: The Theory of Functions and Sets of Natural Numbers_]
 
 ## Tags
 

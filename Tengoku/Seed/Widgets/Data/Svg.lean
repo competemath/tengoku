@@ -1,5 +1,5 @@
 /-
-Changed for Tengoku: copied from ProofWidgets (leanprover-community/ProofWidgets4 at a8acbfd87375); import paths rewritten.
+Changed for Tengoku: copied from ProofWidgets (leanprover-community/ProofWidgets4 at 1e899575261f); import paths rewritten.
 -/
 module
 
@@ -149,7 +149,7 @@ def Element.setId {f} (elem : Element f) (id : String) :=
 def Element.setData {α : Type} {f} (elem : Element f) (a : α) [ToJson α] :=
   { elem with data := some (toJson a) }
 
-def Element.toHtml {f : Frame} (e : Element f) : Html := Id.run do
+def Element.toHtml {f : Frame} (e : Element f) : ProofWidgets.Html := Id.run do
   let mut (tag, args) := e.shape.toHtmlData
   let mut children := #[]
 
@@ -203,13 +203,11 @@ structure Svg (f : Svg.Frame) where
 
 namespace Svg
 
-open scoped ProofWidgets.Jsx
-
-def toHtml {f : Frame} (svg : Svg f) : Html :=
-  <svg xmlns="http://www.w3.org/2000/svg" version="1.1"
+def toHtml {f : Frame} (svg : Svg f) : ProofWidgets.Html :=
+  jsx%{<svg xmlns="http://www.w3.org/2000/svg" version="1.1"
        width={f.width} height={f.height}>
     {... svg.elements.map (·.toHtml)}
-  </svg>
+  </svg>}
 
 def idToDataList {f} (svg : Svg f) : List (String × Json) :=
   svg.elements.foldr (init := []) (λ e l =>

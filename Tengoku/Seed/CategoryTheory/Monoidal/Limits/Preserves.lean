@@ -2,12 +2,12 @@
 Copyright (c) 2025 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.Braided.Basic
 public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Basic
+public import Tengoku.Seed.CategoryTheory.Monoidal.Braided.Basic
 
 /-!
 # Miscellany about preservation of (co)limits in monoidal categories
@@ -40,10 +40,13 @@ lemma preservesColimit_of_braided_and_preservesColimit_tensor_right
     PreservesColimit F (tensorLeft c) :=
   preservesColimit_of_natIso F (BraidedCategory.tensorLeftIsoTensorRight c).symm
 
-lemma preservesCoLimit_curriedTensor [h : ∀ c : C, PreservesColimit F (tensorRight c)] :
+lemma preservesColimit_curriedTensor [h : ∀ c : C, PreservesColimit F (tensorRight c)] :
     PreservesColimit F (curriedTensor C) :=
   preservesColimit_of_evaluation _ _
     (fun c ↦ inferInstanceAs (PreservesColimit F (tensorRight c)))
+
+@[deprecated (since := "2026-09-17")]
+alias preservesCoLimit_curriedTensor := preservesColimit_curriedTensor
 
 end Colimits
 

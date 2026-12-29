@@ -2,12 +2,11 @@
 Copyright (c) 2020 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.LocallyConvex.HahnBanach
-public import Tengoku.Seed.Analysis.Normed.Module.Span
 
 /-!
 # Hahn-Banach extension theorem
@@ -18,6 +17,7 @@ its norm. For Hahn-Banach theorems for locally convex spaces, see
 `Mathlib.Analysis.LocallyConvex.HahnBanach`.
 
 We prove
+
 * `exists_extension_norm_eq`: Hahn-Banach theorem for continuous linear functionals on normed spaces
   over `ℝ` or `ℂ`.
 
@@ -30,7 +30,6 @@ of `𝕜`).
 -/
 
 public section
-
 
 universe u v
 

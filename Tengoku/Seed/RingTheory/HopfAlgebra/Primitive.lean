@@ -2,7 +2,7 @@
 Copyright (c) 2026 Robert Hawkins. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Hawkins
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,7 +22,7 @@ Facts about primitive elements in a Hopf algebra.
 
 ## References
 
-* [D. Grinberg, V. Reiner, *Hopf algebras in combinatorics*][GrinbergReiner2020]
+* {cite "GrinbergReiner2020"}[D. Grinberg, V. Reiner, _Hopf algebras in combinatorics_]
 -/
 
 public section
@@ -33,7 +33,7 @@ variable {R A : Type*} [CommSemiring R] [Ring A] [HopfAlgebra R A] {a : A}
 
 namespace Bialgebra.IsPrimitiveElem
 
-/-- See Proposition 1.4.17 in [GrinbergReiner2020]. -/
+/-- See Proposition 1.4.17 in {cite "GrinbergReiner2020"}[Grinberg–Reiner 2020]. -/
 @[simp] theorem antipode_eq_neg (ha : IsPrimitiveElem R a) : antipode R a = -a :=
   eq_neg_of_add_eq_zero_right <| by
     simpa [ha.comul_eq_tmul_add_tmul, ha.counit_eq_zero]

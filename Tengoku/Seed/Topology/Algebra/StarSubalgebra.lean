@@ -2,7 +2,7 @@
 Copyright (c) 2022 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -78,6 +78,13 @@ theorem topologicalClosure_coe (s : StarSubalgebra R A) :
     (s.topologicalClosure : Set A) = closure (s : Set A) :=
   rfl
 
+/-- A star subalgebra of a topological star algebra is dense if and only if its topological closure
+is the entire algebra. -/
+theorem dense_iff_topologicalClosure_eq_top {s : StarSubalgebra R A} :
+    Dense (s : Set A) ↔ s.topologicalClosure = ⊤ := by
+  rw [← SetLike.coe_set_eq, dense_iff_closure_eq]
+  simp
+
 theorem le_topologicalClosure (s : StarSubalgebra R A) : s ≤ s.topologicalClosure :=
   subset_closure
 
@@ -133,8 +140,8 @@ instance isMulCommutative_topologicalClosure [T2Space A] (s : StarSubalgebra R A
 
 open scoped IsMulCommutative in
 /-- If a star subalgebra of a topological star algebra is commutative, then so is its topological
-closure. See note [reducible non-instances]. -/
-@[deprecated isMulCommutative_topologicalClosure (since := "2026-07-29")]
+closure. See {library_note}`reducible non-instances`. -/
+@[deprecated isMulCommutative_topologicalClosure +typeChanged (since := "2026-07-29")]
 abbrev commSemiringTopologicalClosure [T2Space A] (s : StarSubalgebra R A)
     (hs : ∀ x y : s, x * y = y * x) : CommSemiring s.topologicalClosure :=
   fast_instance%
@@ -143,8 +150,8 @@ abbrev commSemiringTopologicalClosure [T2Space A] (s : StarSubalgebra R A)
 
 open scoped IsMulCommutative in
 /-- If a star subalgebra of a topological star algebra is commutative, then so is its topological
-closure. See note [reducible non-instances]. -/
-@[deprecated isMulCommutative_topologicalClosure (since := "2026-07-29")]
+closure. See {library_note}`reducible non-instances`. -/
+@[deprecated isMulCommutative_topologicalClosure +typeChanged (since := "2026-07-29")]
 abbrev commRingTopologicalClosure {R A} [CommRing R] [StarRing R] [TopologicalSpace A] [Ring A]
     [Algebra R A] [StarRing A] [StarModule R A] [IsSemitopologicalRing A] [ContinuousStar A]
     [T2Space A] (s : StarSubalgebra R A) (hs : ∀ x y : s, x * y = y * x) :
@@ -165,7 +172,7 @@ theorem _root_.StarAlgHom.ext_topologicalClosure [T2Space B] {S : StarSubalgebra
   have : DenseRange (Set.inclusion (le_topologicalClosure S)) := by simp [-SetLike.coe_sort_coe]
   refine Continuous.ext_on this hφ hψ ?_
   rintro _ ⟨x, rfl⟩
-  simpa only using! DFunLike.congr_fun h x
+  simpa only using! congr($h x)
 
 theorem _root_.StarAlgHomClass.ext_topologicalClosure [T2Space B] {F : Type*}
     {S : StarSubalgebra R A} [FunLike F S.topologicalClosure B]
@@ -173,10 +180,10 @@ theorem _root_.StarAlgHomClass.ext_topologicalClosure [T2Space B] {F : Type*}
     (hφ : Continuous φ) (hψ : Continuous ψ) (h : ∀ x : S,
         φ (inclusion (le_topologicalClosure S) x) = ψ ((inclusion (le_topologicalClosure S)) x)) :
     φ = ψ := by
-  have : (φ : S.topologicalClosure →⋆ₐ[R] B) = (ψ : S.topologicalClosure →⋆ₐ[R] B) := by
+  have : .ofClass φ = (.ofClass ψ : S.topologicalClosure →⋆ₐ[R] B) := by
     refine StarAlgHom.ext_topologicalClosure (R := R) (A := A) (B := B) hφ hψ (StarAlgHom.ext ?_)
-    simpa only [StarAlgHom.coe_comp, StarAlgHom.coe_coe] using! h
-  rw [DFunLike.ext'_iff, ← StarAlgHom.coe_coe]
+    simpa only [StarAlgHom.coe_comp, StarAlgHom.coe_ofClass] using! h
+  rw [DFunLike.ext'_iff, ← StarAlgHom.coe_ofClass]
   apply congrArg _ this
 
 end TopologicalStarAlgebra
@@ -200,11 +207,11 @@ def elemental (x : A) : StarSubalgebra R A :=
 
 namespace elemental
 
-@[simp, aesop safe (rule_sets := [SetLike])]
+@[simp, aesop safe (rule_sets := [SetLike]), membership .]
 theorem self_mem (x : A) : x ∈ elemental R x :=
   le_topologicalClosure _ (self_mem_adjoin_singleton R x)
 
-@[simp, aesop safe (rule_sets := [SetLike])]
+@[simp, aesop safe (rule_sets := [SetLike]), membership .]
 theorem star_self_mem (x : A) : star x ∈ elemental R x :=
   star_mem <| self_mem R x
 

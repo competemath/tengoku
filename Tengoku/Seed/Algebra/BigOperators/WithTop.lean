@@ -2,7 +2,7 @@
 Copyright (c) 2024 Zhouhang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zhouhang Zhou, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -64,7 +64,7 @@ lemma prod_eq_top (hi : i ∈ s) (hi' : f i = ⊤) (h : ∀ j ∈ s, f j ≠ 0) 
   simp_all only [ne_eq, mem_erase, not_false_eq_true]
 
 lemma prod_eq_top_ne_zero (hi : i ∈ s) (h : ∏ j ∈ s, f j = ⊤) : f i ≠ 0 := by
-  by_contra! h0
+  by_contra h0
   apply WithTop.top_ne_zero (α := M₀)
   calc
     ⊤ = ∏ j ∈ s, f j := Eq.symm h

@@ -2,13 +2,13 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.InnerProductSpace.Calculus
-public import Tengoku.Seed.Analysis.InnerProductSpace.PiL2
-public import Tengoku.Seed.Topology.MetricSpace.ProperSpace.Lemmas
+
+import Tengoku.Seed.Topology.MetricSpace.ProperSpace.Lemmas
 
 /-!
 # Euclidean distance on a finite-dimensional space
@@ -23,7 +23,6 @@ distance. This way we hide the usage of `toEuclidean` behind an API.
 -/
 
 @[expose] public section
-
 
 open scoped Topology
 

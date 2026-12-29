@@ -2,15 +2,16 @@
 Copyright (c) 2022 Thomas Browning. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Fin
-public import Tengoku.Seed.GroupTheory.Abelianization.Finite
 public import Tengoku.Seed.GroupTheory.SpecificGroups.Dihedral
-public import Tengoku.Seed.Tactic.FieldSimp
-public import Tengoku.Seed.Tactic.Qify
+
+import Tengoku.Seed.Algebra.BigOperators.Fin
+import Tengoku.Seed.GroupTheory.Abelianization.Finite
+import Tengoku.Seed.Tactic.FieldSimp
+import Tengoku.Seed.Tactic.Qify
 
 /-!
 # Commuting Probability
@@ -18,9 +19,11 @@ public import Tengoku.Seed.Tactic.Qify
 This file introduces the commuting probability of finite groups.
 
 ## Main definitions
+
 * `commProb`: The commuting probability of a finite type with a multiplication operation.
 
 ## TODO
+
 * Neumann's theorem.
 -/
 
@@ -46,16 +49,19 @@ theorem commProb_prod (M' : Type*) [Mul M'] : commProb (M × M') = commProb M * 
   simp_rw [commProb_def, div_mul_div_comm, Nat.card_prod, Nat.cast_mul, mul_pow, ← Nat.cast_mul,
     ← Nat.card_prod, Commute, SemiconjBy, Prod.ext_iff]
   congr 2
-  exact Nat.card_congr ⟨fun x => ⟨⟨⟨x.1.1.1, x.1.2.1⟩, x.2.1⟩, ⟨⟨x.1.1.2, x.1.2.2⟩, x.2.2⟩⟩,
-    fun x => ⟨⟨⟨x.1.1.1, x.2.1.1⟩, ⟨x.1.1.2, x.2.1.2⟩⟩, ⟨x.1.2, x.2.2⟩⟩, fun x => rfl, fun x => rfl⟩
+  exact Nat.card_congr ⟨fun x => ⟨⟨⟨x.val.1.1, x.val.2.1⟩, x.property.1⟩,
+      ⟨⟨x.val.1.2, x.val.2.2⟩, x.property.2⟩⟩,
+    fun x => ⟨⟨⟨x.1.val.1, x.2.val.1⟩, ⟨x.1.val.2, x.2.val.2⟩⟩, ⟨x.1.property, x.2.property⟩⟩,
+    fun x => rfl, fun x => rfl⟩
 
 theorem commProb_pi {α : Type*} (i : α → Type*) [Fintype α] [∀ a, Mul (i a)] :
     commProb (∀ a, i a) = ∏ a, commProb (i a) := by
   simp_rw [commProb_def, Finset.prod_div_distrib, Finset.prod_pow, ← Nat.cast_prod,
     ← Nat.card_pi, Commute, SemiconjBy, funext_iff]
   congr 2
-  exact Nat.card_congr ⟨fun x a => ⟨⟨x.1.1 a, x.1.2 a⟩, x.2 a⟩, fun x => ⟨⟨fun a => (x a).1.1,
-    fun a => (x a).1.2⟩, fun a => (x a).2⟩, fun x => rfl, fun x => rfl⟩
+  exact Nat.card_congr ⟨fun x a => ⟨⟨x.val.1 a, x.val.2 a⟩, x.property a⟩,
+    fun x => ⟨⟨fun a => (x a).val.1, fun a => (x a).val.2⟩, fun a => (x a).property⟩,
+    fun x => rfl, fun x => rfl⟩
 
 theorem commProb_function {α β : Type*} [Fintype α] [Mul β] :
     commProb (α → β) = (commProb β) ^ Fintype.card α := by
@@ -89,6 +95,9 @@ theorem commProb_eq_one_iff [h : Nonempty M] : commProb M = 1 ↔ IsMulCommutati
   · exact ⟨fun h ↦ ⟨⟨fun x y ↦ h (x, y)⟩⟩, fun h x ↦ mul_comm' ..⟩
   · exact pow_ne_zero 2 (Nat.cast_ne_zero.mpr card_ne_zero)
 
+theorem commProb_eq_one [Nonempty M] [IsMulCommutative M] : commProb M = 1 :=
+  commProb_eq_one_iff.mpr ‹_›
+
 variable (G : Type*) [Group G]
 
 theorem commProb_def' : commProb G = Nat.card (ConjClasses G) / Nat.card G := by
@@ -105,7 +114,8 @@ theorem Subgroup.commProb_subgroup_le : commProb H ≤ commProb G * (H.index : �
       commuting pairs as `H`. -/
   rw [commProb_def, commProb_def, div_le_iff₀, mul_assoc, ← mul_pow, ← Nat.cast_mul,
     mul_comm H.index, H.card_mul_index, div_mul_cancel₀, Nat.cast_le]
-  · refine Nat.card_le_card_of_injective (fun p ↦ ⟨⟨p.1.1, p.1.2⟩, Subtype.ext_iff.mp p.2⟩) ?_
+  · refine Nat.card_le_card_of_injective
+      (fun p ↦ ⟨⟨p.val.1, p.val.2⟩, Subtype.ext_iff.mp p.property⟩) ?_
     exact fun p q h ↦ by simpa only [Subtype.ext_iff, Prod.ext_iff] using h
   · exact pow_ne_zero 2 (Nat.cast_ne_zero.mpr Finite.card_pos.ne')
   · exact pow_pos (Nat.cast_pos.mpr Finite.card_pos) 2
@@ -124,8 +134,7 @@ variable (G)
 
 theorem inv_card_commutator_le_commProb : (↑(Nat.card (commutator G)))⁻¹ ≤ commProb G :=
   (inv_le_iff_one_le_mul₀ (Nat.cast_pos.mpr Finite.card_pos)).mpr
-    (le_trans (ge_of_eq (commProb_eq_one_iff.mpr (Abelianization.commGroup G).to_isCommutative))
-      (commutator G).commProb_quotient_le)
+    (commProb_eq_one.ge.trans (commutator G).commProb_quotient_le)
 
 -- Construction of group with commuting probability 1/n
 namespace DihedralGroup
@@ -157,14 +166,14 @@ lemma reciprocalFactors_even {n : ℕ} (h0 : n ≠ 0) (h2 : Even n) :
     reciprocalFactors n = 3 :: reciprocalFactors (n / 2) := by
   have h1 : n ≠ 1 := by
     rintro rfl
-    norm_num at h2
+    simp at h2
   rw [reciprocalFactors, dite_eq_right h0, dite_eq_right h1, ite_eq_left h2]
 
 lemma reciprocalFactors_odd {n : ℕ} (h1 : n ≠ 1) (h2 : Odd n) :
     reciprocalFactors n = n % 4 * n :: reciprocalFactors (n / 4 + 1) := by
   have h0 : n ≠ 0 := by
     rintro rfl
-    norm_num [← Nat.not_even_iff_odd] at h2
+    simp [← Nat.not_even_iff_odd] at h2
   rw [reciprocalFactors, dite_eq_right h0, dite_eq_right h1,
     ite_eq_right (Nat.not_even_iff_odd.2 h2)]
 

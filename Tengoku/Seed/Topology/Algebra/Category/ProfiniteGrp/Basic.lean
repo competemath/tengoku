@@ -2,17 +2,16 @@
 Copyright (c) 2024 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang, Nailin Guan, Yuyang Zhao
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.Grp.FiniteGrp
 public import Tengoku.Seed.Topology.Algebra.Group.ClosedSubgroup
-public import Tengoku.Seed.Topology.Algebra.ContinuousMonoidHom
 public import Tengoku.Seed.Topology.Category.Profinite.Basic
 public import Tengoku.Seed.Topology.Separation.Connected
-/-!
 
+/-!
 # Category of Profinite Groups
 
 We say `G` is a profinite group if it is a topological group which is compact and totally
@@ -21,14 +20,10 @@ disconnected.
 ## Main definitions and results
 
 * `ProfiniteGrp` is the category of profinite groups.
-
-* `ProfiniteGrp.pi` : The pi-type of profinite groups is also a profinite group.
-
+* `ProfiniteGrp.pi` : An arbitrary product of profinite groups is also a profinite group.
 * `ofFiniteGrp` : A `FiniteGrp` when given the discrete topology can be considered as a
   profinite group.
-
 * `ofClosedSubgroup` : A closed subgroup of a profinite group is profinite.
-
 -/
 
 @[expose] public section
@@ -48,7 +43,7 @@ structure ProfiniteGrp where
   /-- The group structure. -/
   [group : Group toProfinite]
   /-- The above data together form a topological group. -/
-  [topologicalGroup : IsTopologicalGroup toProfinite]
+  [isTopologicalGroup : IsTopologicalGroup toProfinite]
 
 /--
 The category of profinite additive groups. A term of this type consists of a profinite
@@ -69,7 +64,7 @@ attribute [to_additive] ProfiniteGrp
 instance : CoeSort ProfiniteGrp (Type u) where
   coe G := G.toProfinite
 
-attribute [instance] ProfiniteGrp.group ProfiniteGrp.topologicalGroup
+attribute [instance] ProfiniteGrp.group ProfiniteGrp.isTopologicalGroup
     ProfiniteAddGrp.addGroup ProfiniteAddGrp.topologicalAddGroup
 
 /-- Construct a term of `ProfiniteGrp` from a type endowed with the structure of a
@@ -82,9 +77,9 @@ compact and totally disconnected topological additive group.
 `{0}` is a closed set, thus implying Hausdorff in a topological additive group.) -/]
 abbrev ProfiniteGrp.of (G : Type u) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [TotallyDisconnectedSpace G] : ProfiniteGrp.{u} where
-  toProfinite := .of G
+  toProfinite := ↧G
   group := ‹_›
-  topologicalGroup := ‹_›
+  isTopologicalGroup := ‹_›
 
 @[to_additive]
 lemma ProfiniteGrp.coe_of (G : Type u) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
@@ -94,27 +89,23 @@ lemma ProfiniteGrp.coe_of (G : Type u) [Group G] [TopologicalSpace G] [IsTopolog
 /-- The type of morphisms in `ProfiniteAddGrp`. -/
 @[ext]
 structure ProfiniteAddGrp.Hom (A B : ProfiniteAddGrp.{u}) where
-  private mk ::
+  _mkInternal ::
   /-- The underlying `ContinuousAddMonoidHom`. -/
   hom' : A →ₜ+ B
 
 /-- The type of morphisms in `ProfiniteGrp`. -/
 @[to_additive existing (attr := ext)]
 structure ProfiniteGrp.Hom (A B : ProfiniteGrp.{u}) where
-  private mk ::
+  _mkInternal ::
   /-- The underlying `ContinuousMonoidHom`. -/
   hom' : A →ₜ* B
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 @[to_additive]
 instance : Category ProfiniteGrp where
   Hom A B := ProfiniteGrp.Hom A B
   id A := ⟨ContinuousMonoidHom.id A⟩
   comp f g := ⟨g.hom'.comp f.hom'⟩
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 @[to_additive]
 instance : ConcreteCategory ProfiniteGrp (fun X Y => X →ₜ* Y) where
   hom f := f.hom'
@@ -193,11 +184,11 @@ lemma inv_hom_apply {A B : ProfiniteGrp.{u}} (e : A ≅ B) (x : A) : e.inv (e.ho
 lemma hom_inv_apply {A B : ProfiniteGrp.{u}} (e : A ≅ B) (x : B) : e.hom (e.inv x) = x := by
   simp
 
-@[to_additive (attr := simp)]
+@[to_additive]
 theorem coe_id (X : ProfiniteGrp) : (𝟙 X : X → X) = id :=
   rfl
 
-@[to_additive (attr := simp)]
+@[to_additive]
 theorem coe_comp {X Y Z : ProfiniteGrp} (f : X ⟶ Y) (g : Y ⟶ Z) :
     (f ≫ g : X → Z) = g ∘ f :=
   rfl
@@ -216,7 +207,7 @@ def pi {α : Type u} (β : α → ProfiniteGrp) : ProfiniteGrp :=
   let pitype := Profinite.pi fun (a : α) => (β a).toProfinite
   letI (a : α) : Group (β a).toProfinite := (β a).group
   letI : Group pitype := Pi.group
-  letI : IsTopologicalGroup pitype := Pi.topologicalGroup
+  letI : IsTopologicalGroup pitype := Pi.isTopologicalGroup
   ofProfinite pitype
 
 /-- A `FiniteGrp` when given the discrete topology can be considered as a profinite group. -/
@@ -242,14 +233,14 @@ instance : HasForget₂ FiniteGrp ProfiniteGrp where
 
 @[to_additive]
 instance : HasForget₂ ProfiniteGrp GrpCat where
-  forget₂.obj P := GrpCat.of P
+  forget₂.obj P := ↧P
   forget₂.map f := GrpCat.ofHom f.hom.toMonoidHom
 
 /-- A closed subgroup of a profinite group is profinite. -/
 @[to_additive /-- A closed additive subgroup of a profinite additive group is profinite. -/]
 def ofClosedSubgroup {G : ProfiniteGrp} (H : ClosedSubgroup G) : ProfiniteGrp :=
   letI : CompactSpace H := inferInstance
-  of H.1
+  of H.toSubgroup
 
 /-- A topological group that has a `ContinuousMulEquiv` to a profinite group is profinite. -/
 @[to_additive /-- A topological additive group that has a `ContinuousAddEquiv` to a
@@ -258,18 +249,19 @@ def ofContinuousMulEquiv {G : ProfiniteGrp.{u}} {H : Type v} [TopologicalSpace H
     [Group H] [IsTopologicalGroup H] (e : G ≃ₜ* H) : ProfiniteGrp.{v} :=
   let _ : CompactSpace H := Homeomorph.compactSpace e.toHomeomorph
   let _ : TotallyDisconnectedSpace H := Homeomorph.totallyDisconnectedSpace e.toHomeomorph
-  .of H
+  ↧H
 
 /-- Build an isomorphism in the category `ProfiniteGrp` from
 a `ContinuousMulEquiv` between `ProfiniteGrp`s. -/
 @[to_additive /-- Build an isomorphism in the category `ProfiniteAddGrp` from
 a `ContinuousAddEquiv` between `ProfiniteAddGrp`s. -/]
 def ContinuousMulEquiv.toProfiniteGrpIso {X Y : ProfiniteGrp} (e : X ≃ₜ* Y) : X ≅ Y where
-  hom := ofHom e
-  inv := ofHom e.symm
+  hom := ofHom e.toContinuousMonoidHom
+  inv := ofHom e.symm.toContinuousMonoidHom
 
 /-- The functor mapping a profinite group to its underlying profinite space. -/
-@[to_additive]
+@[to_additive /-- The functor mapping a profinite additive group to its underlying profinite
+space. -/]
 instance : HasForget₂ ProfiniteGrp Profinite where
   forget₂ := {
     obj G := G.toProfinite
@@ -301,9 +293,7 @@ end ProfiniteGrp
 In this section, we construct limits in the category of profinite groups.
 
 * `ProfiniteGrp.limitCone` : The explicit limit cone in `ProfiniteGrp`.
-
 * `ProfiniteGrp.limitConeIsLimit`: `ProfiniteGrp.limitCone` is a limit cone.
-
 -/
 
 section Limits
@@ -329,25 +319,22 @@ instance : Group (Profinite.limitCone (F ⋙ (forget₂ ProfiniteGrp Profinite))
 instance : IsTopologicalGroup (Profinite.limitCone (F ⋙ (forget₂ ProfiniteGrp Profinite))).pt :=
   inferInstanceAs (IsTopologicalGroup (limitConePtAux F))
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 /-- The explicit limit cone in `ProfiniteGrp`. -/
 @[to_additive /-- The explicit limit cone in `ProfiniteAddGrp`. -/]
 abbrev limitCone : Limits.Cone F where
   pt := ofProfinite (Profinite.limitCone (F ⋙ (forget₂ ProfiniteGrp Profinite))).pt
   π :=
   { app := fun j => ⟨{
-      toFun := fun x => x.1 j
+      toFun := fun x => x.val j
       map_one' := rfl
       map_mul' := fun x y => rfl
-      continuous_toFun := by
-        exact (continuous_apply j).comp (continuous_iff_le_induced.mpr fun U a => a) }⟩
+      continuous_toFun :=
+        (continuous_apply j).comp (continuous_iff_le_induced.mpr fun U a => a) }⟩
     naturality := fun i j f => by
       simp only [Functor.const_obj_obj, Functor.comp_obj,
         Functor.const_obj_map, Category.id_comp, Functor.comp_map]
       congr
-      exact funext fun x => (x.2 f).symm }
+      exact funext fun x => (x.property f).symm }
 
 /-- `ProfiniteGrp.limitCone` is a limit cone. -/
 @[to_additive /-- `ProfiniteAddGrp.limitCone` is a limit cone. -/]
@@ -383,7 +370,7 @@ instance : CompactSpace (limitConePtAux F) :=
 
 /-- The abbreviation for the limit of `ProfiniteGrp`s. -/
 @[to_additive /-- The abbreviation for the limit of `ProfiniteAddGrp`s. -/]
-abbrev limit : ProfiniteGrp := ProfiniteGrp.of (ProfiniteGrp.limitConePtAux F)
+abbrev limit : ProfiniteGrp := ↧(ProfiniteGrp.limitConePtAux F)
 
 @[to_additive (attr := ext)]
 lemma limit_ext (x y : limit F) (hxy : ∀ j, x.val j = y.val j) : x = y :=
@@ -393,10 +380,30 @@ lemma limit_ext (x y : limit F) (hxy : ∀ j, x.val j = y.val j) : x = y :=
 lemma limit_one_val (j : J) : (1 : limit F).val j = 1 :=
   rfl
 
-@[to_additive (attr := simp)]
+@[to_additive]
 lemma limit_mul_val (x y : limit F) (j : J) : (x * y).val j = x.val j * y.val j :=
   rfl
 
 end ProfiniteGrp
 
 end Limits
+
+section Notation
+
+open Lean.PrettyPrinter.Delaborator
+
+/-- This prints `ProfiniteGrp.of X` as `↧X`. -/
+@[app_delab ProfiniteGrp.of]
+meta def ProfiniteGrp.delabOf : Delab := CategoryTheory.delabOf
+
+end Notation
+
+section Notation
+
+open Lean.PrettyPrinter.Delaborator
+
+/-- This prints `ProfiniteAddGrp.of X` as `↧X`. -/
+@[app_delab ProfiniteAddGrp.of]
+meta def ProfiniteAddGrp.delabOf : Delab := CategoryTheory.delabOf
+
+end Notation

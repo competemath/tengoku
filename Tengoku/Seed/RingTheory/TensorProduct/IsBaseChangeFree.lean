@@ -2,20 +2,17 @@
 Copyright (c) 2025 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.TensorProduct.IsBaseChangePi
 public import Tengoku.Seed.LinearAlgebra.FreeModule.Basic
-public import Tengoku.Seed.LinearAlgebra.DirectSum.Finsupp
+public import Tengoku.Seed.RingTheory.TensorProduct.IsBaseChangePi
 
 /-! # Base change of a free module
 
 * `IsBaseChange.basis` : the natural basis of the base change of a module with a basis
-
 * `IsBaseChange.free` : a base change of a free module is free.
-
 -/
 
 @[expose] public section
@@ -119,7 +116,7 @@ theorem of_fintype_basis [Fintype ι] :
         Module.Basis.span_eq, b.linearIndependent]
   · intro x
     -- simp? [Fintype.linearCombination_apply] says:
-    simp only [LinearEquiv.ofBijective_apply, LinearMap.coe_comp, LinearEquiv.coe_coe,
+    simp only [LinearEquiv.ofBijective_apply, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap,
       Function.comp_apply, Fintype.linearCombination_apply]
     congr
     ext i

@@ -2,12 +2,12 @@
 Copyright (c) 2020 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen, Kexing Ying, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.QuadraticForm.IsometryEquiv
 public import Tengoku.Seed.FieldTheory.IsAlgClosed.Basic
+public import Tengoku.Seed.LinearAlgebra.QuadraticForm.IsometryEquiv
 
 /-!
 # Quadratic forms over an algebraically closed field
@@ -20,7 +20,6 @@ TODO: generalize `QuadraticForm.isometryEquivSumSquares` to quadratically closed
 
 public section
 
-
 open QuadraticMap
 namespace QuadraticForm
 
@@ -32,12 +31,12 @@ noncomputable def isometryEquivSumSquares [DecidableEq K] (w : ι → K) :
     IsometryEquiv (weightedSumSquares K w)
       (weightedSumSquares K (fun i => if w i = 0 then 0 else 1 : ι → K)) := by
   refine isometryEquivWeightedSumSquaresWeightedSumSquares (fun i => if h : w i = 0 then 1 else
-    Units.mk0 (IsAlgClosed.exists_eq_mul_self (w i)).choose (by
-      rw [← mul_self_eq_zero.ne, ← (IsAlgClosed.exists_eq_mul_self (w i)).choose_spec]
+    Units.mk0 (IsAlgClosed.isSquare (w i)).choose (by
+      rw [← mul_self_eq_zero.ne, ← (IsAlgClosed.isSquare (w i)).choose_spec]
       simpa using h)) ?_
   intro i
   split_ifs with h <;>
-    simp [h, pow_two, ← (IsAlgClosed.exists_eq_mul_self (w i : K)).choose_spec]
+    simp [h, pow_two, ← (IsAlgClosed.isSquare (w i : K)).choose_spec]
 
 /-- The isometry between a weighted sum of squares on an algebraically closed field and the
 sum of squares, i.e. `weightedSumSquares` with weight `fun (i : ι) => 1`. -/

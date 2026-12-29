@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,7 +19,6 @@ are equipped with shifts by an additive group `A`, that `L` and `F` commute with
 and that `W` is compatible with the shift. Under these assumptions, we show that
 `RF` commutes with shifts, and that for this structure, the natural
 transformation `α` is compatible with the shifts.
-
 -/
 
 @[expose] public section
@@ -115,7 +114,6 @@ noncomputable def commShift : RF.CommShift A where
       ← NatTrans.naturality]
     dsimp
 
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc (attr := simp)]
 lemma comp_map_commShiftIso_hom_app (a : A) (X : C) :
     letI := commShift RF α W A
@@ -125,7 +123,6 @@ lemma comp_map_commShiftIso_hom_app (a : A) (X : C) :
   simpa using! (rightDerivedNatTrans_app _ _ (precomposeShiftNatTrans RF α a)
       (postcomposeShiftNatTrans RF α _) W (F.commShiftIso _).hom X)
 
-set_option backward.defeqAttrib.useBackward true in
 attribute [local simp] commShiftIso_comp_hom_app in
 instance natTrans_commShift :
     letI := commShift RF α W A
@@ -143,5 +140,45 @@ example [HasRightDerivedFunctor F W] :
 end IsRightDerivedFunctor
 
 end Functor
+
+namespace NatTrans
+
+variable {C D H : Type*} [Category* C] [Category* D] [Category* H]
+  {RF₁ RF₂ : H ⥤ D} {F₁ F₂ : C ⥤ D} {L : C ⥤ H}
+  (α₁ : F₁ ⟶ L ⋙ RF₁) (α₂ : F₂ ⟶ L ⋙ RF₂)
+  (τ : F₁ ⟶ F₂)
+  (W : MorphismProperty C) [L.IsLocalization W]
+  [RF₁.IsRightDerivedFunctor α₁ W]
+  {A : Type*} [AddGroup A] [HasShift C A] [HasShift D A] [HasShift H A]
+  [W.IsCompatibleWithShift A] [L.CommShift A] [F₁.CommShift A] [F₂.CommShift A]
+  [RF₁.CommShift A] [RF₂.CommShift A]
+  [NatTrans.CommShift α₁ A] [NatTrans.CommShift α₂ A]
+
+include W in
+open Functor.IsRightDerivedFunctor in
+lemma CommShift.of_isRightDerivedFunctor [τ.CommShift A] {τ' : RF₁ ⟶ RF₂}
+    (h : α₁ ≫ Functor.whiskerLeft _ τ' = τ ≫ α₂ := by cat_disch) :
+    τ'.CommShift A where
+  shift_comm a :=
+    Functor.rightDerived_ext _ (precomposeShiftNatTrans RF₁ α₁ _) W _ _ _ (by
+      ext X
+      replace h := NatTrans.congr_app h
+      dsimp at h ⊢
+      simp only [precomposeShiftNatTrans_app, Category.assoc, naturality_assoc]
+      calc
+        _ = (F₁.commShiftIso a).hom.app X ≫ (τ.app X)⟦a⟧' ≫ (α₂.app X)⟦a⟧' := by
+          simp [NatTrans.app_shift_assoc α₁, h,
+            Functor.commShiftIso_comp_inv_app, ← Functor.map_comp_assoc, ← Functor.map_comp]
+        _ = τ.app (X⟦a⟧) ≫ (F₂.commShiftIso a).hom.app X ≫ (α₂.app X)⟦a⟧' := by
+          simp [τ.shift_app a]
+        _ = _ := by
+          simp [reassoc_of% h, NatTrans.app_shift_assoc α₂, Functor.commShiftIso_comp_inv_app,
+            ← Functor.map_comp_assoc])
+
+instance CommShift.rightDerivedNatTrans [τ.CommShift A] :
+    (Functor.rightDerivedNatTrans RF₁ RF₂ α₁ α₂ W τ).CommShift A :=
+  CommShift.of_isRightDerivedFunctor α₁ α₂ τ W (by simp)
+
+end NatTrans
 
 end CategoryTheory

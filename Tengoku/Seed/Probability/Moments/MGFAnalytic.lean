@@ -2,13 +2,14 @@
 Copyright (c) 2025 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Probability.Moments.ComplexMGF
-public import Tengoku.Seed.Analysis.SpecialFunctions.Complex.Analytic
-public import Tengoku.Seed.Analysis.Calculus.Taylor
+
+import Tengoku.Seed.Analysis.Calculus.Taylor
+import Tengoku.Seed.Analysis.SpecialFunctions.Complex.Analytic
 
 /-!
 # The moment-generating function is analytic
@@ -21,14 +22,11 @@ is analytic on the interior of `integrableExpSet X μ`, the interval on which it
 * `analyticOn_mgf`: the moment-generating function is analytic on the interior of the interval
   on which it is defined.
 * `iteratedDeriv_mgf`: the n-th derivative of the mgf at `t` is `μ[X ^ n * exp (t * X)]`.
-
 * `analyticOn_cgf`: the cumulant-generating function is analytic on the interior of the interval
   `integrableExpSet X μ`.
-
 -/
 
 public section
-
 
 open MeasureTheory Filter Real
 
@@ -141,7 +139,7 @@ lemma continuousOn_mgf : ContinuousOn (mgf X μ) (interior (integrableExpSet X �
 lemma continuous_mgf (h : ∀ t, Integrable (fun ω ↦ exp (t * X ω)) μ) :
     Continuous (mgf X μ) := by
   rw [← continuousOn_univ]
-  convert! continuousOn_mgf
+  convert continuousOn_mgf
   symm
   rw [interior_eq_univ]
   ext t
@@ -234,7 +232,7 @@ lemma iteratedDeriv_two_cgf (h : v ∈ interior (integrableExpSet X μ)) :
       ring
   _ = (∫ ω, (X ω) ^ 2 * exp (v * X ω) ∂μ) / mgf X μ v - deriv (cgf X μ) v ^ 2 := by
     congr
-    convert! (hasDerivAt_integral_pow_mul_exp_real h 1).deriv using 1
+    convert (hasDerivAt_integral_pow_mul_exp_real h 1).deriv using 1
     simp
 
 lemma iteratedDeriv_two_cgf_eq_integral (h : v ∈ interior (integrableExpSet X μ)) :
@@ -285,7 +283,7 @@ lemma exists_cgf_eq_iteratedDeriv_two_cgf_mul [IsZeroOrProbabilityMeasure μ] (h
   rw [← Set.uIoo_of_lt ht]
   convert! taylor_mean_remainder_lagrange_iteratedDeriv ht.ne ?_
   · have hd : derivWithin (cgf X μ) (Set.Icc 0 t) 0 = 0 := by
-      convert! (analyticAt_cgf (hs ⟨le_refl 0, le_of_lt ht⟩)).differentiableAt.derivWithin _
+      convert (analyticAt_cgf (hs ⟨le_refl 0, le_of_lt ht⟩)).differentiableAt.derivWithin _
       · simpa [hc] using (deriv_cgf_zero (hs ⟨le_refl 0, le_of_lt ht⟩)).symm
       · exact hu 0 ⟨le_refl 0, le_of_lt ht⟩
     simp [hd, Set.uIcc_of_lt ht]

@@ -2,12 +2,12 @@
 Copyright (c) 2024 Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public meta import Lean.Meta.Tactic.Refl
-public import Tengoku.Seed.Logic.Basic
+public import Tengoku.Seed.Basic.Logic.Basic
 
 /-!
 # `subsingleton` tactic
@@ -38,7 +38,7 @@ def Lean.Meta.synthSubsingletonInst (ty : Expr)
     -- have universe parameters, which we need to let `synthInstance` assign to.
     let (insts', uss) ← Array.unzip <$> insts.mapM fun inst => do
       let us ← inst.2.paramNames.mapM fun _ => mkFreshLevelMVar
-      pure <| (inst.2.expr.instantiateLevelParamsArray inst.2.paramNames us, us)
+      pure (inst.2.expr.instantiateLevelParamsArray inst.2.paramNames us, us)
     withLocalDeclsD (insts'.map fun e => (`inst, fun _ => inferType e)) fun fvars => do
       withNewLocalInstances fvars 0 do
         let res ← instantiateMVars <| ← synthInstance <| ← mkSubsingleton ty
@@ -110,15 +110,18 @@ namespace Mathlib.Tactic
 
 /--
 `subsingleton` proves the main goal of the form `∀ a ... b, x = y` or `∀ a ... b, x ≍ y` using the
-fact that the type(s) of `x` and `y` are *subsingletons* (a type with exactly zero or one elements).
+fact that the type(s) of `x` and `y` are _subsingletons_ (a type with exactly zero or one elements).
 If `subsingleton` cannot close the goal, it fails.
 
 Techniques the `subsingleton` tactic can apply:
-- proof irrelevance
-- heterogeneous proof irrelevance (via `proof_irrel_heq`)
-- using `Subsingleton` (via `Subsingleton.elim`)
-- proving instances of the type `BEq α` are equal if they are both lawful
+
+* proof irrelevance
+* heterogeneous proof irrelevance (via `proof_irrel_heq`)
+* using `Subsingleton` (via `Subsingleton.elim`)
+* proving instances of the type `BEq α` are equal if they are both lawful
   (via `lawful_beq_subsingleton`)
+
+In addition:
 
 * `subsingleton [inst1, inst2, ...]` can be used to add additional `Subsingleton` instances
   to the local context. This can be more flexible than

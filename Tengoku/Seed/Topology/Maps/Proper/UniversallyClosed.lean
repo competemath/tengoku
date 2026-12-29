@@ -2,7 +2,7 @@
 Copyright (c) 2023 Anatole Dedecker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anatole Dedecker, Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -95,7 +95,7 @@ that `Z` lives in the same universe as `X` here, but `IsProperMap.universally_cl
 have this restriction.
 
 This is taken as the definition of properness in
-[N. Bourbaki, *General Topology*][bourbaki1966]. -/
+{cite "bourbaki1966"}[N. Bourbaki, _General Topology_]. -/
 theorem isProperMap_iff_universally_closed {X : Type u} {Y : Type v} [TopologicalSpace X]
     [TopologicalSpace Y] {f : X → Y} :
     IsProperMap f ↔ Continuous f ∧ ∀ (Z : Type u) [TopologicalSpace Z],

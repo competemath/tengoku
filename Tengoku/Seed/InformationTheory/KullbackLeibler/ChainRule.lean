@@ -2,12 +2,11 @@
 Copyright (c) 2026 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne, Lorenzo Luccioli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.InformationTheory.KullbackLeibler.Basic
-public import Tengoku.Seed.Probability.Kernel.Composition.MeasureCompProd
 public import Tengoku.Seed.Probability.Notation
 
 import Tengoku.Seed.Probability.Kernel.Composition.IntegralCompProd
@@ -62,6 +61,7 @@ Finally, we prove the equality in the case in which both absolute continuity and
 In that case, `klDiv μ ν = ∫ x, llr μ ν x ∂μ + ν.real univ - μ.real univ` and similarly for
 the other terms. It is easy to see that it suffices to prove the equality of the integrals parts.
 Finally, the computation for the integral of the log-likelihood ratio is as follows:
+
 ```
 ∫ p, llr (μ ⊗ₘ κ) (ν ⊗ₘ η) p ∂(μ ⊗ₘ κ)
 _ = ∫ p, ((∂μ ⊗ₘ κ/∂ν ⊗ₘ η) p).toReal * log ((∂μ ⊗ₘ κ/∂ν ⊗ₘ η) p).toReal ∂(ν ⊗ₘ η)
@@ -74,9 +74,8 @@ _ = ∫ a, llr μ ν a ∂μ + ∫ p, llr (μ ⊗ₘ κ) (μ ⊗ₘ η) p ∂(μ
 
 ## TODO
 
-Add a version of the chain rule for the integral form of the contional KL divergence, i.e.
+Add a version of the chain rule for the integral form of the conditional KL divergence, i.e.
 `μ[fun x ↦ klDiv (κ x) (η x)]`.
-
 -/
 
 public section
@@ -123,7 +122,7 @@ lemma integrable_llr_compProd_iff (h_ac : μ ⊗ₘ κ ≪ ν ⊗ₘ η) :
   have h_iff_κ : Integrable (llr μ ν) μ ↔ Integrable (fun x ↦ llr μ ν x.1) (μ ⊗ₘ κ) := by
     rw [Measure.integrable_compProd_iff]
     swap; · exact StronglyMeasurable.aestronglyMeasurable (by fun_prop)
-    simp only [ne_eq, enorm_ne_top, not_false_eq_true, integrable_const_enorm,
+    simp only [ne_eq, eNorm_ne_top, not_false_eq_true, integrable_const_eNorm,
       Filter.eventually_true, integral_const, probReal_univ, smul_eq_mul, one_mul, true_and]
     rw [← integrable_norm_iff (by fun_prop)]
   rw [h_iff_κ]
@@ -157,7 +156,7 @@ lemma integral_llr_compProd_eq_add (h_ac : μ ⊗ₘ κ ≪ ν ⊗ₘ η)
   have ⟨h_int_μν, h_int_κη⟩ := (integrable_llr_compProd_iff h_ac).mp h_int
   have h_int1 : Integrable (fun p ↦ log ((∂μ/∂ν) p.1).toReal) (μ ⊗ₘ κ) := by
     rw [Measure.integrable_compProd_iff]
-    · simp only [ne_eq, enorm_ne_top, not_false_eq_true, integrable_const_enorm,
+    · simp only [ne_eq, eNorm_ne_top, not_false_eq_true, integrable_const_eNorm,
       Filter.eventually_true, integral_const, probReal_univ, smul_eq_mul, one_mul, true_and]
       rwa [← integrable_norm_iff (by fun_prop)] at h_int_μν
     · exact StronglyMeasurable.aestronglyMeasurable (by fun_prop)

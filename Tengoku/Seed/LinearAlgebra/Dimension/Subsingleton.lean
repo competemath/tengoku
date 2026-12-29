@@ -2,7 +2,7 @@
 Copyright (c) 2025 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Kim Morrison, Eric Wieser, Junyan Xu, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,8 +22,8 @@ variable [Nontrivial R]
 
 /-- See `rank_subsingleton` that assumes `Subsingleton R` instead. -/
 @[simp, nontriviality] theorem rank_subsingleton' [Subsingleton M] : Module.rank R M = 0 := by
-  rw [Module.rank, ← bot_eq_zero, eq_bot_iff]
-  exact ciSup_le fun s ↦ by simp [(linearIndependent_subsingleton_iff _).mp s.2]
+  rw [Module.rank_def, ← bot_eq_zero, eq_bot_iff]
+  exact ciSup_le fun s ↦ by simp [(linearIndependent_subsingleton_iff _).mp s.property]
 
 theorem rank_punit : Module.rank R PUnit = 0 := rank_subsingleton' _ _
 

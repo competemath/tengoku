@@ -2,11 +2,10 @@
 Copyright (c) 2023 María Inés de Frutos-Fernández. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: María Inés de Frutos-Fernández
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Tengoku.Seed.FieldTheory.KrullTopology
 public import Tengoku.Seed.Topology.Algebra.Group.TopologicalAbelianization
 
@@ -16,19 +15,21 @@ public import Tengoku.Seed.Topology.Algebra.Group.TopologicalAbelianization
 We define the absolute Galois group of a field `K` and its topological abelianization.
 
 ## Main definitions
-- `Field.absoluteGaloisGroup` : The Galois group of the field extension `K^al/K`, where `K^al` is an
+
+* `Field.absoluteGaloisGroup` : The Galois group of the field extension `K^al/K`, where `K^al` is an
   algebraic closure of `K`.
-- `Field.absoluteGaloisGroupAbelianization` : The topological abelianization of
+* `Field.absoluteGaloisGroupAbelianization` : The topological abelianization of
   `Field.absoluteGaloisGroup K`, that is, the quotient of `Field.absoluteGaloisGroup K` by the
   topological closure of its commutator subgroup.
 
 ## Main results
-- `Field.absoluteGaloisGroup.commutator_closure_isNormal` : the topological closure of the
+
+* `Field.absoluteGaloisGroup.commutator_closure_isNormal` : the topological closure of the
   commutator of `absoluteGaloisGroup` is a normal subgroup.
 
 ## Tags
-field, algebraic closure, galois group, abelianization
 
+field, algebraic closure, galois group, abelianization
 -/
 
 @[expose] public noncomputable section
@@ -78,7 +79,7 @@ noncomputable def absoluteGaloisGroup.mapOfAlgebra : G_K L →ₜ* G_K K :=
         use s.image f
         rw [adjoin_map, adjoin_adjoin_right, Finset.coe_image]
       · exact f.injective <| ((σ.restrictScalarsHom K).restrictNormal_commutes
-          (AlgebraicClosure K) x).trans <| hσ ⟨f x, subset_adjoin _ _ ⟨_, x.2, rfl⟩⟩ }
+          (AlgebraicClosure K) x).trans <| hσ ⟨f x, subset_adjoin _ _ ⟨_, x.property, rfl⟩⟩ }
 
 end
 

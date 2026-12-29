@@ -2,7 +2,7 @@
 Copyright (c) 2025 Daniel Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ public import Tengoku.Seed.LinearAlgebra.Multilinear.DFinsupp
 
 * `freeFinsuppEquiv` is an equivalence of multilinear maps over free modules with finitely
   supported maps.
-
 -/
 
 @[expose] public section
@@ -37,7 +36,7 @@ the domain and `ι'` on the codomain and the finitely supported maps from
 This is the `Finsupp` version of `MultilinearMap.freeDFinsuppEquiv`.
 -/
 noncomputable def freeFinsuppEquiv :
-    (((Π i, κ i) × ι') →₀ R) ≃ₗ[R] MultilinearMap R (fun i => (κ i →₀ R)) (ι' →₀ R) :=
+    (((Π i, κ i) × ι') →₀ R) ≃ₗ[R] (Π i, (κ i →₀ R)) →ₘₗ[R] ι' →₀ R :=
   (finsuppLequivDFinsupp R) ≪≫ₗ freeDFinsuppEquiv ≪≫ₗ
   ((finsuppLequivDFinsupp R).multilinearMapCongrRight R).symm ≪≫ₗ
   LinearEquiv.multilinearMapCongrLeft (fun _ => finsuppLequivDFinsupp R)

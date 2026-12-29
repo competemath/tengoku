@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -33,10 +33,10 @@ variable {α β γ : Type*} (s : Finset α) (t : Finset β)
 
 /-- Disjoint sum of finsets. -/
 def disjSum : Finset (α ⊕ β) :=
-  ⟨s.1.disjSum t.1, s.2.disjSum t.2⟩
+  ⟨s.val.disjSum t.val, s.nodup.disjSum t.nodup⟩
 
 @[simp]
-theorem val_disjSum : (s.disjSum t).1 = s.1.disjSum t.1 :=
+theorem val_disjSum : (s.disjSum t).val = s.val.disjSum t.val :=
   rfl
 
 @[simp]

@@ -2,19 +2,19 @@
 Copyright (c) 2021 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.Grp.ZModuleEquivalence
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Subobject
+
+import Tengoku.Seed.Algebra.Category.Grp.ZModuleEquivalence
 
 /-!
 # The category of abelian groups is well-powered
 -/
 
 public section
-
 
 open CategoryTheory
 

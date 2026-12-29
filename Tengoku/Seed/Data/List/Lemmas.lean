@@ -2,12 +2,12 @@
 Copyright (c) 2021 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Image
 public import Tengoku.Seed.Data.List.Basic
+public import Tengoku.Seed.Data.Set.Image
 
 /-! # Some lemmas about lists involving sets
 
@@ -76,10 +76,8 @@ theorem foldl_range_eq_of_range_eq {f : α → β → α} {g : α → γ → α}
   (foldl_range_subset_of_range_subset hfg.le a).antisymm
     (foldl_range_subset_of_range_subset hfg.ge a)
 
-
-
 /-!
-  ### MapAccumr and Foldr
+  ## MapAccumr and Foldr
   Some lemmas relation `mapAccumr` and `foldr`
 -/
 section MapAccumr

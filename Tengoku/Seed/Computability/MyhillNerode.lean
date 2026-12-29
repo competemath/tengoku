@@ -2,26 +2,27 @@
 Copyright (c) 2024 Google. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Wong
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Computability.DFA
-public import Tengoku.Seed.Data.Set.Finite.Basic
+
+import Tengoku.Seed.Data.Set.Finite.Basic
 
 /-!
 # Myhill–Nerode theorem
 
 This file proves the Myhill–Nerode theorem using left quotients.
 
-Given a language `L` and a word `x`, the *left quotient* of `L` by `x` is the set of suffixes `y`
-such that `x ++ y` is in `L`. The *Myhill–Nerode theorem* shows that each left quotient, in fact,
+Given a language `L` and a word `x`, the _left quotient_ of `L` by `x` is the set of suffixes `y`
+such that `x ++ y` is in `L`. The _Myhill–Nerode theorem_ shows that each left quotient, in fact,
 corresponds to the state of an automaton that matches `L`, and that `L` is regular if and only if
 there are finitely many such states.
 
 ## References
 
-* <https://en.wikipedia.org/wiki/Syntactic_monoid#Myhill%E2%80%93Nerode_theorem>
+* {url}`https://en.wikipedia.org/wiki/Syntactic_monoid#Myhill%E2%80%93Nerode_theorem`
 -/
 
 @[expose] public section
@@ -32,7 +33,7 @@ variable {α : Type u} {σ : Type v} {L : Language α}
 namespace Language
 
 variable (L) in
-/-- The *left quotient* of `x` is the set of suffixes `y` such that `x ++ y` is in `L`. -/
+/-- The _left quotient_ of `x` is the set of suffixes `y` such that `x ++ y` is in `L`. -/
 def leftQuotient (x : List α) : Language α := { y | x ++ y ∈ L }
 
 variable (L) in

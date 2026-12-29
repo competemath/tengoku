@@ -2,7 +2,7 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,11 +20,9 @@ public import Tengoku.Seed.Data.Fintype.Quotient
   `Sigma` type. Inverse of `DFinsupp.sigmaCurry`.
 * `DFinsupp.sigmaCurryEquiv`: `DFinsupp.sigmaCurry` and `DFinsupp.sigmaUncurry` bundled into a
   bijection.
-
 -/
 
 @[expose] public section
-
 
 universe u u₁ u₂ v v₁ v₂ v₃ w x y l
 
@@ -152,9 +150,11 @@ theorem sigmaUncurry_single [∀ i j, Zero (δ i j)] [∀ i, DecidableEq (α i)]
       simpa using hj
   · simp [hi]
 
-/-- The natural bijection between `Π₀ (i : Σ i, α i), δ i.1 i.2` and `Π₀ i (j : α i), δ i j`.
+/--
+The natural bijection between `Π₀ (i : Σ i, α i), δ i.1 i.2` and `Π₀ i (j : α i), δ i j`.
 
-This is the dfinsupp version of `Equiv.piCurry`. -/
+This is the dfinsupp version of `Equiv.piCurry`.
+-/
 def sigmaCurryEquiv [∀ i j, Zero (δ i j)] : (Π₀ i : Σ _, _, δ i.1 i.2) ≃ Π₀ (i) (j), δ i j where
   toFun := sigmaCurry
   invFun := sigmaUncurry

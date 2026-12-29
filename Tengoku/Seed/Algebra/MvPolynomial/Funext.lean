@@ -2,26 +2,26 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.RingDivision
-public import Tengoku.Seed.Algebra.Polynomial.Roots
-public import Tengoku.Seed.Algebra.MvPolynomial.Polynomial
 public import Tengoku.Seed.Algebra.MvPolynomial.Rename
 
+import Tengoku.Seed.Algebra.MvPolynomial.Polynomial
+import Tengoku.Seed.Algebra.Polynomial.RingDivision
+import Tengoku.Seed.Algebra.Polynomial.Roots
+
 /-!
-## Function extensionality for multivariate polynomials
+# Function extensionality for multivariate polynomials
 
 In this file we show that two multivariate polynomials over an infinite integral domain are equal
 if they are equal upon evaluating them on an arbitrary assignment of the variables.
 
-# Main declaration
+## Main declaration
 
 * `MvPolynomial.funext`: two polynomials `φ ψ : MvPolynomial σ R`
   over an infinite integral domain `R` are equal if `eval x φ = eval x ψ` for all `x : σ → R`.
-
 -/
 
 public section
@@ -36,7 +36,7 @@ private theorem funext_fin {n : ℕ} {p : MvPolynomial (Fin n) R}
   induction n with
   | zero =>
     apply (MvPolynomial.isEmptyRingEquiv R (Fin 0)).injective
-    simpa [constantCoeff, coeff] using h 0 finZeroElim
+    simpa [constantCoeff] using h 0 finZeroElim
   | succ n ih =>
     apply (finSuccEquiv R n).injective
     rw [map_zero]
@@ -65,7 +65,7 @@ theorem funext_set (h : ∀ x ∈ Set.pi .univ s, eval x p = eval x q) :
   suffices p = 0 by rw [this, map_zero]
   refine funext_fin (s ∘ f) (fun _ ↦ hs _) fun x hx ↦ ?_
   choose g hg using fun i ↦ (hs i).nonempty
-  convert! h (Function.extend f x g) fun i _ ↦ ?_
+  convert h (Function.extend f x g) fun i _ ↦ ?_
   · simp only [eval, eval₂Hom_rename, Function.extend_comp hf]
   obtain ⟨i, rfl⟩ | nex := em (∃ x, f x = i)
   · rw [hf.extend_apply]; exact hx _ ⟨⟩

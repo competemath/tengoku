@@ -2,12 +2,14 @@
 Copyright (c) 2025 Ilmārs Cīrulis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ilmārs Cīrulis, Alex Meiburg
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.RCLike.Basic
-public import Tengoku.Seed.Data.Sign.Defs
+public import Tengoku.Seed.Analysis.Normed.Module.Ray
+public import Tengoku.Seed.Basic.Sign.Defs
+
+import Tengoku.Seed.Analysis.Normed.Module.Basic
 
 /-!
 # Normalized vector
@@ -72,5 +74,18 @@ theorem normalize_smul (r : ℝ) (x : V) :
   · simp [normalize_smul_of_pos, h_pos]
   · simp
   · simp [normalize_smul_of_neg, h_neg]
+
+theorem sameRay_iff_normalize_eq_of_ne {x y : V} (hx : x ≠ 0) (hy : y ≠ 0) :
+    SameRay ℝ x y ↔ normalize x = normalize y :=
+  sameRay_iff_inv_norm_smul_eq_of_ne hx hy
+
+alias ⟨_root_.SameRay.normalize_eq, _⟩ := sameRay_iff_normalize_eq_of_ne
+
+theorem sameRay_iff_normalize_eq {x y : V} :
+    SameRay ℝ x y ↔ x = 0 ∨ y = 0 ∨ normalize x = normalize y :=
+  sameRay_iff_inv_norm_smul_eq
+
+lemma SameRay.of_normalize_eq {x y : V} (h : normalize x = normalize y) : SameRay ℝ x y :=
+  sameRay_iff_normalize_eq.mpr (.inr (.inr h))
 
 end NormedSpace

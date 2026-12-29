@@ -2,12 +2,12 @@
 Copyright (c) 2022 Yaël Dillies, Sara Rousta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Sara Rousta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Basic.SetLike.Basic
 public import Tengoku.Seed.Data.Set.Lattice.Image
-public import Tengoku.Seed.Data.SetLike.Basic
 public import Tengoku.Seed.Order.UpperLower.Basic
 
 /-!
@@ -39,8 +39,8 @@ instance : SetLike (UpperSet α) α where
   coe := UpperSet.carrier
   coe_injective s t h := by cases s; cases t; congr
 
-/-- See Note [custom simps projection]. -/
-@[to_dual /-- See Note [custom simps projection]. -/]
+/-- See {library_note}`custom simps projection`. -/
+@[to_dual /-- See {library_note}`custom simps projection`. -/]
 def Simps.coe (s : UpperSet α) : Set α := s
 
 initialize_simps_projections UpperSet (carrier → coe, as_prefix coe)
@@ -126,6 +126,12 @@ theorem coe_subset_coe : (s : Set α) ⊆ t ↔ t ≤ s :=
 @[to_dual (attr := simp 1100, norm_cast)]
 lemma coe_ssubset_coe : (s : Set α) ⊂ t ↔ t < s := Iff.rfl
 
+@[to_dual (attr := simp)]
+lemma mk_le_mk {s t : Set α} (hs ht) : mk s hs ≤ mk t ht ↔ t ≤ s := Iff.rfl
+
+@[to_dual (attr := simp)]
+lemma mk_lt_mk {s t : Set α} (hs ht) : mk s hs < mk t ht ↔ t < s := Iff.rfl
+
 @[to_dual (attr := simp, norm_cast)]
 theorem coe_top : ((⊤ : UpperSet α) : Set α) = ∅ :=
   rfl
@@ -141,8 +147,8 @@ theorem coe_eq_univ : (s : Set α) = univ ↔ s = ⊥ := by simp [SetLike.ext'_i
 theorem coe_eq_empty : (s : Set α) = ∅ ↔ s = ⊤ := by simp [SetLike.ext'_iff]
 
 @[to_dual (attr := simp, norm_cast)]
-lemma coe_nonempty : (s : Set α).Nonempty ↔ s ≠ ⊤ :=
-  nonempty_iff_ne_empty.trans coe_eq_empty.not
+lemma coe_nonempty : (s : Set α).Nonempty ↔ s ≠ ⊤ := by
+  simp [← ne_empty_iff_nonempty]
 
 @[to_dual (attr := simp, norm_cast)]
 theorem coe_sup (s t : UpperSet α) : (↑(s ⊔ t) : Set α) = (s : Set α) ∩ t :=
@@ -371,7 +377,6 @@ theorem coe_map : (map f s : Set β) = f '' s :=
 @[to_dual (attr := simp)]
 theorem compl_map : (map f s).compl = LowerSet.map f s.compl :=
   SetLike.coe_injective (Set.image_compl_eq f.bijective).symm
-
 
 end Map
 

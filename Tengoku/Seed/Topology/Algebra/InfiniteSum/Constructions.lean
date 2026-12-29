@@ -2,10 +2,11 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.Star.SelfAdjoint
 public import Tengoku.Seed.Order.Filter.AtTopBot.Finset
 public import Tengoku.Seed.Topology.Algebra.InfiniteSum.Group
 public import Tengoku.Seed.Topology.Algebra.Star
@@ -15,19 +16,15 @@ public import Tengoku.Seed.Topology.Algebra.Star
 
 Lemmas on the interaction of `tprod`, `tsum`, `HasProd`, `HasSum` etc. with products, Sigma and Pi
 types, `MulOpposite`, etc.
-
 -/
 
 public section
-
-noncomputable section
 
 open Filter Finset Function
 
 open scoped Topology
 
 variable {α β γ : Type*} {L : SummationFilter β}
-
 
 /-! ## Product, Sigma and Pi types -/
 
@@ -91,8 +88,10 @@ lemma HasProd.sum {α β M : Type*} [CommMonoid M] [TopologicalSpace M] [Continu
     simp
   simpa [Tendsto, ← Filter.map_map] using! this
 
+/-- For the statement that `tprod` commutes with `Finset.prod`,
+see `Multipliable.tprod_finsetProd`. -/
 @[to_additive /-- For the statement that `tsum` commutes with `Finset.sum`,
-  see `Summable.tsum_finsetSum`. -/]
+see `Summable.tsum_finsetSum`. -/]
 protected lemma Multipliable.tprod_sum {α β M : Type*} [CommMonoid M] [TopologicalSpace M]
     [ContinuousMul M] [T2Space M] {f : α ⊕ β → M} (h₁ : Multipliable (f ∘ .inl))
     (h₂ : Multipliable (f ∘ .inr)) : ∏' i, f i = (∏' i, f (.inl i)) * (∏' i, f (.inr i)) :=
@@ -271,23 +270,25 @@ section Pi
 variable {ι : Type*} {X : α → Type*} [∀ x, CommMonoid (X x)] [∀ x, TopologicalSpace (X x)]
   {L : SummationFilter ι}
 
-@[to_additive]
+/-- See also `hasProd_apply` for `FunLike` types. -/
+@[to_additive /-- See also `hasSum_apply` for `FunLike` types. -/]
 theorem Pi.hasProd {f : ι → ∀ x, X x} {g : ∀ x, X x} :
     HasProd f g L ↔ ∀ x, HasProd (fun i ↦ f i x) (g x) L := by
   simp only [HasProd, tendsto_pi_nhds, Finset.prod_apply]
 
-@[to_additive]
+/-- See also `multipliable_apply` for `FunLike` types. -/
+@[to_additive /-- See also `summable_apply` for `FunLike` types. -/]
 theorem Pi.multipliable {f : ι → ∀ x, X x} :
     Multipliable f L ↔ ∀ x, Multipliable (fun i ↦ f i x) L := by
   simp only [Multipliable, Pi.hasProd, Classical.skolem]
 
-@[to_additive]
-theorem tprod_apply [L.NeBot] [∀ x, T2Space (X x)] {f : ι → ∀ x, X x} {x : α}
+/-- See also `tprod_apply` for `FunLike` types. -/
+@[to_additive /-- See also `tsum_apply` for `FunLike` types. -/]
+theorem Pi.tprod_apply [L.NeBot] [∀ x, T2Space (X x)] {f : ι → ∀ x, X x} {x : α}
     (hf : Multipliable f L) : (∏'[L] i, f i) x = ∏'[L] i, f i x :=
   (Pi.hasProd.mp hf.hasProd x).tprod_eq.symm
 
 end Pi
-
 
 /-! ## Multiplicative opposite -/
 
@@ -360,5 +361,16 @@ theorem summable_star_iff' : Summable (star f) L ↔ Summable f L :=
 
 theorem tsum_star [T2Space α] : star (∑'[L] b, f b) = ∑'[L] b, star (f b) :=
   Function.LeftInverse.map_tsum (g := starAddEquiv) f continuous_star continuous_star star_star
+
+theorem isClosed_setOfPred_isSelfAdjoint [T2Space α] : IsClosed {a : α | IsSelfAdjoint a} :=
+  isClosed_eq continuous_star continuous_id
+
+theorem HasSum.isSelfAdjoint [T2Space α] [L.NeBot] (hf : HasSum f a L)
+    (h : ∀ b, IsSelfAdjoint (f b)) : IsSelfAdjoint a :=
+  hf.mem (s := selfAdjoint.addSubmonoid α) (L := L) isClosed_setOfPred_isSelfAdjoint h
+
+theorem IsSelfAdjoint.tsum [T2Space α] (h : ∀ b, IsSelfAdjoint (f b)) :
+    IsSelfAdjoint (∑'[L] b, f b) :=
+  tsum_mem (s := selfAdjoint.addSubmonoid α) (L := L) isClosed_setOfPred_isSelfAdjoint h
 
 end ContinuousStar

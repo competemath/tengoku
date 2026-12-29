@@ -2,13 +2,11 @@
 Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Set.Piecewise
-public import Tengoku.Seed.Logic.Equiv.Defs
-public import Tengoku.Seed.Tactic.Core
 public import Tengoku.Seed.Tactic.Attr.Core
 
 /-!
@@ -40,12 +38,14 @@ As for equivs, we register a coercion to functions and use it in our simp normal
 ## Implementation notes
 
 There are at least three possible implementations of partial equivalences:
+
 * equivs on subtypes
 * pairs of functions taking values in `Option α` and `Option β`, equal to none where the partial
   equivalence is not defined
 * pairs of functions defined everywhere, keeping the source and target as additional data
 
 Each of these implementations has pros and cons.
+
 * When dealing with subtypes, one still need to define additional API for composition and
   restriction of domains. Checking that one always belongs to the right subtype makes things very
   tedious, and leads quickly to DTT hell (as the subtype `u ∩ v` is not the "same" as `v ∩ u`, for
@@ -67,13 +67,13 @@ Each of these implementations has pros and cons.
 
 If a lemma deals with the intersection of a set with either source or target of a `PartialEquiv`,
 then it should use `e.source ∩ s` or `e.target ∩ t`, not `s ∩ e.source` or `t ∩ e.target`.
-
 -/
 
 @[expose] public section
 open Lean Meta Elab Tactic
 
-/-! Implementation of the `mfld_set_tac` tactic for working with the domains of partially-defined
+/-!
+Implementation of the `mfld_set_tac` tactic for working with the domains of partially-defined
 functions (`PartialEquiv`, `OpenPartialHomeomorph`, etc).
 
 This is in a separate file from `Mathlib/Tactic/Attr/Register.lean` because attributes need a
@@ -158,7 +158,7 @@ protected def symm : PartialEquiv β α where
 instance : CoeFun (PartialEquiv α β) fun _ => α → β :=
   ⟨PartialEquiv.toFun⟩
 
-/-- See Note [custom simps projection] -/
+/-- See {library_note}`custom simps projection` -/
 def Simps.symm_apply (e : PartialEquiv α β) : β → α :=
   e.symm
 
@@ -213,8 +213,6 @@ protected theorem mapsTo : MapsTo e e.source e.target := fun _ => e.map_source
 
 theorem mapsTo_symm : MapsTo e.symm e.target e.source :=
   e.symm.mapsTo
-
-@[deprecated (since := "2026-05-18")] alias symm_mapsTo := mapsTo_symm
 
 protected theorem leftInvOn : LeftInvOn e.symm e e.source := fun _ => e.left_inv
 
@@ -317,7 +315,8 @@ theorem forall_mem_target {p : β → Prop} : (∀ y ∈ e.target, p y) ↔ ∀ 
 theorem exists_mem_target {p : β → Prop} : (∃ y ∈ e.target, p y) ↔ ∃ x ∈ e.source, p (e x) := by
   rw [← image_source_eq_target, exists_mem_image]
 
-/-- We say that `t : Set β` is an image of `s : Set α` under a partial equivalence if
+/--
+We say that `t : Set β` is an image of `s : Set α` under a partial equivalence if
 any of the following equivalent conditions hold:
 
 * `e '' (e.source ∩ s) = e.target ∩ t`;

@@ -2,15 +2,15 @@
 Copyright (c) 2026 Jiedong Jiang, Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiedong Jiang, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Etale
-public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Immersion
+
+import Tengoku.Seed.AlgebraicGeometry.Morphisms.Immersion
 
 /-!
-
 # Weakly étale morphisms
 
 A morphism of schemes is weakly étale if it is flat and its diagonal is flat. As
@@ -19,14 +19,13 @@ morphism of finite presentation is étale.
 
 ## Main definitions
 
-- `AlgebraicGeometry.WeaklyEtale`: The class of weakly étale morphisms.
+* `AlgebraicGeometry.WeaklyEtale`: The class of weakly étale morphisms.
 
-## TODOs
+## TODO
 
-- When weakly étale ring homomorphisms are in mathlib, show
+* When weakly étale ring homomorphisms are in mathlib, show
   `HasRingHomProperty WeaklyEtale RingHom.WeaklyEtale` (@chrisflav).
-- Deduce from this that weakly étale morphisms of finite presentation are étale (@chrisflav).
-
+* Deduce from this that weakly étale morphisms of finite presentation are étale (@chrisflav).
 -/
 
 public section
@@ -51,9 +50,6 @@ namespace WeaklyEtale
 
 attribute [instance] flat flat_diagonal
 
-/--
-@isnad1 id=eq.0h0v.s6.ea7ffdf0ddb2 from=seed src=0 shape=b27ccebf vocab=f823db73
--/
 theorem weaklyEtale_eq_flat_inf_diagonal_flat :
     @WeaklyEtale = (@Flat ⊓ MorphismProperty.diagonal @Flat : MorphismProperty Scheme.{u}) := by
   ext
@@ -119,17 +115,11 @@ instance : MorphismProperty.HasOfPostcompProperty @WeaklyEtale @WeaklyEtale := b
   intro X Y f hf
   exact inferInstanceAs <| WeaklyEtale (pullback.diagonal f)
 
-/--
-@isnad1 id=weaklyet.0h5v.s5.e940f319a00a from=seed src=0 shape=4e019368 vocab=7f1609c3
--/
 lemma of_comp (f : X ⟶ Y) (g : Y ⟶ Z) [WeaklyEtale (f ≫ g)] [WeaklyEtale g] : WeaklyEtale f :=
   MorphismProperty.of_postcomp _ _ g ‹_› ‹_›
 
 end WeaklyEtale
 
-/--
-@isnad1 id=le.0h0v.s6.7835da2a39cf from=seed src=0 shape=c86659a9 vocab=82de9f72
--/
 lemma etale_le_weaklyEtale : @Etale ≤ @WeaklyEtale :=
   fun _ _ _ _ ↦ inferInstance
 

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,7 +19,6 @@ In this file, we deduce that `SimplicialObject D` is enriched over `SSet.{v} D`
 (when `D : Type u` and `[Category.{v} D]`) and that `SimplicialObject D`
 is actually a simplicial category. In particular, the category of simplicial
 sets is a simplicial category.
-
 -/
 
 public section

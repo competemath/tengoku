@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.CategoryTheory.MorphismProperty.Composition
 We introduce typeclasses `CategoryWithFibrations`, `CategoryWithCofibrations` and
 `CategoryWithWeakEquivalences` to express that a category `C` is equipped with
 classes of morphisms named "fibrations", "cofibrations" or "weak equivalences".
-
 -/
 
 @[expose] public section
@@ -52,6 +51,7 @@ section Fib
 variable [CategoryWithFibrations C]
 
 /-- The class of fibrations in a category with fibrations. -/
+@[implicit_reducible]
 def fibrations : MorphismProperty C := CategoryWithFibrations.fibrations
 
 variable {C}
@@ -70,6 +70,7 @@ section Cof
 variable [CategoryWithCofibrations C]
 
 /-- The class of cofibrations in a category with cofibrations. -/
+@[implicit_reducible]
 def cofibrations : MorphismProperty C := CategoryWithCofibrations.cofibrations
 
 variable {C}
@@ -88,6 +89,7 @@ section W
 variable [CategoryWithWeakEquivalences C]
 
 /-- The class of weak equivalences in a category with weak equivalences. -/
+@[implicit_reducible]
 def weakEquivalences : MorphismProperty C := CategoryWithWeakEquivalences.weakEquivalences
 
 variable {C}
@@ -139,7 +141,6 @@ lemma trivialCofibrations_sub_cofibrations : trivialCofibrations C ≤ cofibrati
 
 lemma trivialCofibrations_sub_weakEquivalences : trivialCofibrations C ≤ weakEquivalences C :=
   fun _ _ _ hf ↦ hf.2
-
 
 variable {C}
 

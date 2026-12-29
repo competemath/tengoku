@@ -2,22 +2,20 @@
 Copyright (c) 2025 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.GroupWithZero.Range
-public import Tengoku.Seed.GroupTheory.ArchimedeanDensely
 public import Tengoku.Seed.RingTheory.Valuation.RankOne
 
-/-!
+import Tengoku.Seed.GroupTheory.ArchimedeanDensely
 
+/-!
 # Discrete Valuative Relations
 
 Discrete valuative relations have a maximal element less than one in the value group.
 
 In the rank-one case, this is equivalent to the value group being isomorphic to `ℤᵐ⁰`.
-
 -/
 
 public section
@@ -28,7 +26,7 @@ variable {R : Type*}
 
 open WithZero
 
-lemma nonempty_orderIso_withZeroMul_int_iff [Semiring R] [ValuativeRel R] :
+lemma ValueGroupWithZero.nonempty_orderMonoidIso_withZeroMulInt_iff [Semiring R] [ValuativeRel R] :
     Nonempty (ValueGroupWithZero R ≃*o ℤᵐ⁰) ↔
       IsDiscrete R ∧ IsNontrivial R ∧ MulArchimedean (ValueGroupWithZero R) := by
   constructor
@@ -52,6 +50,9 @@ lemma nonempty_orderIso_withZeroMul_int_iff [Semiring R] [ValuativeRel R] :
     obtain ⟨y, hy, hy'⟩ := exists_between hx
     exact hy.not_ge (hx' y hy')
 
+@[deprecated (since := "2026-09-08")] alias nonempty_orderIso_withZeroMul_int_iff :=
+  ValueGroupWithZero.nonempty_orderMonoidIso_withZeroMulInt_iff
+
 lemma IsDiscrete.of_compatible_withZeroMulInt [Ring R] [ValuativeRel R]
     (v : Valuation R ℤᵐ⁰) [v.Compatible] : IsDiscrete R := by
   have : IsRankLeOne R := .of_compatible_mulArchimedean v
@@ -65,7 +66,7 @@ lemma IsDiscrete.of_compatible_withZeroMulInt [Ring R] [ValuativeRel R]
       exact (ValueGroupWithZero.embed_strictMono v).denselyOrdered_range
     · rw [isNontrivial_iff_nontrivial_units] at h
       rw [← LinearOrderedCommGroupWithZero.discrete_iff_not_denselyOrdered] at H
-      rw [nonempty_orderIso_withZeroMul_int_iff] at H
+      rw [ValueGroupWithZero.nonempty_orderMonoidIso_withZeroMulInt_iff] at H
       exact H.left
   · rw [isNontrivial_iff_nontrivial_units] at h; push Not at h
     refine ⟨⟨0, zero_lt_one, fun y hy ↦ ?_⟩⟩

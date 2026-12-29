@@ -2,12 +2,12 @@
 Copyright (c) 2022 Ian Benway. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ian Benway
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public meta import Lean.Elab.Tactic.ElabTerm
+public import Tengoku.Seed.Init
 
 /-!
 # The `set` tactic
@@ -35,7 +35,7 @@ the local context and replaces `t` with `a` everywhere it can.
 
 `set! a := t with h` does not do any replacing.
 
-```lean
+```code lean
 example (x : Nat) (h : x + x - x = 3) : x + x - x = 3 := by
   set y := x with ← h2
   sorry

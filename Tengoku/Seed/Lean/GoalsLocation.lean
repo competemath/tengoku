@@ -2,17 +2,22 @@
 Copyright (c) 2023 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public import Lean.Meta.Tactic.Util
 public import Lean.SubExpr
 
-/-! This file defines some functions for dealing with `SubExpr.GoalsLocation`. -/
+import Tengoku.Seed.Init
 
-@[expose] public section
+/-!
+# Utilities for `SubExpr.GoalsLocation`
+
+This file defines some functions for dealing with `SubExpr.GoalsLocation`.
+-/
+
+public section
 
 namespace Lean.SubExpr.GoalsLocation
 /-- The root expression of the position specified by the `GoalsLocation`. -/

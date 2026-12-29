@@ -2,11 +2,10 @@
 Copyright (c) 2024 Yoh Tanimoto. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yoh Tanimoto
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Algebra.ContinuousMonoidHom
 public import Tengoku.Seed.Topology.Algebra.SeparationQuotient.Basic
 
 /-!
@@ -33,7 +32,7 @@ noncomputable def liftContinuousMonoidHom [CommMonoid M] [ContinuousMul M] [Comm
   toFun := SeparationQuotient.lift f hf
   map_one' := map_one f
   map_mul' := Quotient.ind₂ <| map_mul f
-  continuous_toFun := continuous_lift f.2
+  continuous_toFun := by fun_prop
 
 @[to_additive (attr := simp)]
 theorem liftContinuousCommMonoidHom_mk [CommMonoid M] [ContinuousMul M] [CommMonoid N]

@@ -2,27 +2,27 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.DerivedCategory.SmallShiftedHom
 public import Tengoku.Seed.Algebra.Homology.HomotopyCategory.KProjective
-public import Tengoku.Seed.Algebra.Homology.Embedding.ExtendHomotopy
+
+import Tengoku.Seed.Algebra.Homology.Embedding.ExtendHomotopy
 
 /-!
 # Morphisms from K-projective complexes in the derived category
 
 In this file, we show that if `K : CochainComplex C ℤ` is K-projective,
 then for any `L : HomotopyCategory C (.up ℤ)`, the functor `DerivedCategory.Qh`
-induces a bijection from the type of morphisms `(HomotopyCategory.quotient _ _).obj K) ⟶ L`
+induces a bijection from the type of morphisms `(HomotopyCategory.quotient _ _).obj K ⟶ L`
 (i.e. homotopy classes of morphisms of cochain complexes) to the type of
 morphisms in the derived category.
 We obtain that a morphism between `K`-projective cochain complexes is a quasi-isomorphism
 iff it is a homotopy equivalence. In particular, a morphism between chain complexes
 indexed by `ℕ` which consist of projective objects is a quasi-isomorphism iff
 it is a homotopy equivalence.
-
 -/
 
 @[expose] public section
@@ -41,9 +41,6 @@ namespace IsKProjective
 
 open HomologicalComplex
 
-/--
-@isnad1 id=bijectiv.0h3v.s9.34d4ab886a3a from=seed src=0 shape=e9bd2b08 vocab=e37b4352
--/
 lemma Qh_map_bijective [HasDerivedCategory C]
     (K : CochainComplex C ℤ) (L : HomotopyCategory C (.up ℤ))
     [K.IsKProjective] :
@@ -52,9 +49,6 @@ lemma Qh_map_bijective [HasDerivedCategory C]
   (CochainComplex.IsKProjective.leftOrthogonal K).map_bijective_of_isTriangulated _ _
 
 attribute [local instance] HasDerivedCategory.standard in
-/--
-@isnad1 id=iff.0h4v.s7.48f931bfb6aa from=seed src=0 shape=c1ad23b4 vocab=b67cd04e
--/
 lemma quasiIso_iff {K L : CochainComplex C ℤ} [K.IsKProjective] [L.IsKProjective] (f : K ⟶ L) :
     QuasiIso f ↔ homotopyEquivalences C (.up ℤ) f := by
   refine ⟨fun _ ↦ ?_, fun hf ↦ homotopyEquivalences_le_quasiIso _ _ _ hf⟩
@@ -73,9 +67,6 @@ namespace HomComplex.CohomologyClass
 variable (K L : CochainComplex C ℤ) (n : ℤ)
   [HasSmallLocalizedShiftedHom.{w} (HomologicalComplex.quasiIso C (.up ℤ)) ℤ K L]
 
-/--
-@isnad1 id=bijectiv.0h4v.s7.8417a1fa8219 from=seed src=0 shape=ab3c4204 vocab=38671827
--/
 lemma bijective_toSmallShiftedHom_of_isKProjective [K.IsKProjective] :
     Function.Bijective (toSmallShiftedHom.{w} (K := K) (L := L) (n := n)) := by
   let := HasDerivedCategory.standard C
@@ -106,9 +97,6 @@ namespace ChainComplex
 
 open HomologicalComplex
 
-/--
-@isnad1 id=iff.0h4v.s8.e3ddbe4bf7f7 from=seed src=0 shape=04294bf2 vocab=a1641aa8
--/
 lemma quasiIso_iff_of_projective {K L : ChainComplex C ℕ}
     [∀ n, Projective (K.X n)] [∀ n, Projective (L.X n)]
     (f : K ⟶ L) :

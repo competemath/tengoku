@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,7 +16,6 @@ This defines `BoolAlg`, the category of Boolean algebras.
 -/
 
 @[expose] public section
-
 
 open OrderDual Opposite Set
 
@@ -38,6 +37,11 @@ initialize_simps_projections BoolAlg (carrier → coe, -str)
 
 namespace BoolAlg
 
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `BoolAlg.of X` as `↧X`. -/
+@[app_delab BoolAlg.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
+
 instance : CoeSort BoolAlg (Type _) :=
   ⟨BoolAlg.carrier⟩
 
@@ -46,22 +50,18 @@ attribute [coe] BoolAlg.carrier
 /-- The type of morphisms in `BoolAlg R`. -/
 @[ext]
 structure Hom (X Y : BoolAlg.{u}) where
-  private mk ::
+  _mkInternal ::
   /-- The underlying `BoundedLatticeHom`. -/
   hom' : BoundedLatticeHom X Y
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 instance : Category BoolAlg.{u} where
   Hom X Y := Hom X Y
   id X := ⟨BoundedLatticeHom.id X⟩
   comp f g := ⟨g.hom'.comp f.hom'⟩
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 instance : ConcreteCategory BoolAlg (BoundedLatticeHom · ·) where
   hom := Hom.hom'
-  ofHom := Hom.mk
+  ofHom := Hom._mkInternal
 
 /-- Turn a morphism in `BoolAlg` back into a `BoundedLatticeHom`. -/
 abbrev Hom.hom {X Y : BoolAlg.{u}} (f : Hom X Y) :=
@@ -83,13 +83,10 @@ initialize_simps_projections Hom (hom' → hom)
 The results below duplicate the `ConcreteCategory` simp lemmas, but we can keep them for `dsimp`.
 -/
 
-@[simp]
 lemma coe_id {X : BoolAlg} : (𝟙 X : X → X) = id := rfl
 
-@[simp]
 lemma coe_comp {X Y Z : BoolAlg} {f : X ⟶ Y} {g : Y ⟶ Z} : (f ≫ g : X → Z) = g ∘ f := rfl
 
-@[simp]
 lemma forget_map {X Y : BoolAlg} (f : X ⟶ Y) :
     (forget BoolAlg).map f = (f : _ → _) := rfl
 
@@ -152,32 +149,30 @@ instance : Inhabited BoolAlg :=
 
 /-- Turn a `BoolAlg` into a `BddDistLat` by forgetting its complement operation. -/
 def toBddDistLat (X : BoolAlg) : BddDistLat :=
-  .of X
+  ↧X
 
 @[simp]
 theorem coe_toBddDistLat (X : BoolAlg) : ↥X.toBddDistLat = ↥X :=
   rfl
 
 instance hasForgetToBddDistLat : HasForget₂ BoolAlg BddDistLat where
-  forget₂.obj X := .of X
+  forget₂.obj X := ↧X
   forget₂.map f := BddDistLat.ofHom f.hom
 
 section
 
-attribute [local instance] BoundedLatticeHomClass.toBiheytingHomClass
-
 @[simps]
 instance hasForgetToHeytAlg : HasForget₂ BoolAlg HeytAlg where
-  forget₂.obj X := .of X
-  forget₂.map {X Y} f := HeytAlg.ofHom f.hom
+  forget₂.obj X := ↧X
+  forget₂.map {X Y} f := HeytAlg.ofHom f.hom.toHeytingHom
 
 end
 
 /-- Constructs an equivalence between Boolean algebras from an order isomorphism between them. -/
 @[simps]
 def Iso.mk {α β : BoolAlg.{u}} (e : α ≃o β) : α ≅ β where
-  hom := ofHom e
-  inv := ofHom e.symm
+  hom := ofHom e.toBoundedLatticeHom
+  inv := ofHom e.symm.toBoundedLatticeHom
 
 /-- `OrderDual` as a functor. -/
 @[simps map]
@@ -203,5 +198,6 @@ theorem boolAlg_dual_comp_forget_to_bddDistLat :
 /-- The powerset functor. `Set` as a contravariant functor. -/
 @[simps]
 def typeToBoolAlgOp : Type u ⥤ BoolAlgᵒᵖ where
-  obj X := op <| .of (Set X)
-  map {X Y} f := Quiver.Hom.op (BoolAlg.ofHom (CompleteLatticeHom.setPreimage f))
+  obj X := op ↧(Set X)
+  map {X Y} f := Quiver.Hom.op
+    (BoolAlg.ofHom (CompleteLatticeHom.setPreimage f).toBoundedLatticeHom)

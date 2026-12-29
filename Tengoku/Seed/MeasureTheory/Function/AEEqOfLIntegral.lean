@@ -2,12 +2,13 @@
 Copyright (c) 2021 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.Function.StronglyMeasurable.ENNReal
 public import Tengoku.Seed.MeasureTheory.Measure.WithDensity
+
+import Tengoku.Seed.MeasureTheory.Function.StronglyMeasurable.ENNReal
 
 /-! # From equality of integrals to equality of functions
 
@@ -23,14 +24,13 @@ This file is about Lebesgue integrals. See the file `AEEqOfIntegral` for Bochner
 The results listed below apply to two functions `f, g`, under the hypothesis that
 for all measurable sets `s` with finite measure, `∫⁻ x in s, f x ∂μ = ∫⁻ x in s, g x ∂μ`.
 The conclusion is then `f =ᵐ[μ] g`. The main lemmas are:
+
 * `ae_eq_of_forall_setLIntegral_eq_of_sigmaFinite`: case of a sigma-finite measure.
 * `AEMeasurable.ae_eq_of_forall_setLIntegral_eq`: for functions which are `AEMeasurable` and
   have finite integral.
-
 -/
 
 public section
-
 
 open Filter
 

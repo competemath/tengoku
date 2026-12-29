@@ -2,15 +2,12 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Presentable.LocallyPresentable
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.ColimitsCardinalClosure
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.Equivalence
-public import Tengoku.Seed.CategoryTheory.Functor.KanExtension.Dense
-public import Tengoku.Seed.CategoryTheory.Comma.StructuredArrow.Small
+public import Tengoku.Seed.CategoryTheory.Presentable.LocallyPresentable
 
 /-!
 # Locally presentable categories and strong generators
@@ -23,8 +20,9 @@ In particular, if a category is locally `κ`-presentable, it is also
 locally `κ'`-presentable for any regular cardinal `κ'` such that `κ ≤ κ'`.
 
 ## References
-* [Adámek, J. and Rosický, J., *Locally presentable and accessible categories*][Adamek_Rosicky_1994]
 
+* {cite "Adamek_Rosicky_1994"}[J. Adámek, J. Rosický,
+  _Locally presentable and accessible categories_]
 -/
 
 public section
@@ -85,7 +83,6 @@ instance ObjectProperty.isFiltered_costructuredArrow_colimitsCardinalClosure_ι
 
 variable {κ : Cardinal.{w}} [Fact κ.IsRegular]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma ObjectProperty.IsStrongGenerator.isDense_colimitsCardinalClosure_ι
     [HasColimitsOfSize.{w, w} C] [LocallySmall.{w} C]
     {P : ObjectProperty C} [ObjectProperty.Small.{w} P] (hS₁ : P.IsStrongGenerator)
@@ -122,7 +119,7 @@ lemma ObjectProperty.IsStrongGenerator.isDense_colimitsCardinalClosure_ι
           apply ObjectProperty.prop_colimit
           rintro (_ | _)
           · exact P.le_colimitsCardinalClosure _ _ hG
-          · exact j.left.2⟩
+          · exact j.left.property⟩
       let a : (P.colimitsCardinalClosure κ).ι.obj obj ⟶ X :=
         coequalizer.desc ((E.coconeAt X).ι.app j) (by simpa using h)
       let ψ : j ⟶ CostructuredArrow.mk a :=
@@ -155,7 +152,7 @@ lemma IsStrongGenerator.colimitsCardinalClosure_eq_isCardinalPresentable
   rw [← (P.colimitsCardinalClosure κ).retractClosure_eq_self]
   obtain ⟨j, φ, hφ⟩ := IsCardinalPresentable.exists_hom_of_isColimit κ
     ((P.colimitsCardinalClosure κ).ι.denseAt X) (𝟙 X)
-  exact ⟨_, j.left.2, ⟨{ i := _, r := _, retract := hφ }⟩⟩
+  exact ⟨_, j.left.property, ⟨{ i := _, r := _, retract := hφ }⟩⟩
 
 namespace IsCardinalLocallyPresentable
 

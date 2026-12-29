@@ -2,14 +2,13 @@
 Copyright (c) 2026 Vasilii Nesterov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Vasilii Nesterov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Real.Basic
+public import Tengoku.Seed.Basic.Real.Basic
 
 /-!
-
 # Predicates on monomials
 
 In this file we define `UnitMonomial`: type to represent monomials without coefficient as a list of
@@ -17,6 +16,7 @@ its exponents.  `[e₁, e₂, ..., eₙ]` corresponds to `basis[0] ^ e₁ * ... 
 `basis` is the basis of functions.
 
 Then we define some predicates for these lists:
+
 1. `FirstNonzeroIsPos li` means that the first non-zero element of the list `li` is positive.
 2. `FirstNonzeroIsNeg li` means that the first non-zero element of the list `li` is negative.
 3. `AllZero li` means that all elements in `li` are zero.

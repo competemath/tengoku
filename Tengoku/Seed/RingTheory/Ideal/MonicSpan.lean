@@ -2,19 +2,18 @@
 Copyright (c) 2025 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.FieldDivision
-public import Tengoku.Seed.Algebra.Polynomial.Lifts
-public import Tengoku.Seed.RingTheory.Ideal.Quotient.Operations
 public import Tengoku.Seed.RingTheory.Polynomial.Basic
 
+import Tengoku.Seed.Algebra.Polynomial.FieldDivision
+import Tengoku.Seed.Algebra.Polynomial.Lifts
+import Tengoku.Seed.RingTheory.Ideal.Quotient.Operations
+
 /-!
-
 # Lemmas for ideal in polynomial span by monic polynomial
-
 -/
 
 public section

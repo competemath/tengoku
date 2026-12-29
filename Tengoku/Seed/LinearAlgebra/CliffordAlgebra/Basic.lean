@@ -2,15 +2,12 @@
 Copyright (c) 2020 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser, Utensil Song
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Congruence.Hom
-public import Tengoku.Seed.LinearAlgebra.TensorAlgebra.Basic
-public import Tengoku.Seed.LinearAlgebra.QuadraticForm.Isometry
 public import Tengoku.Seed.LinearAlgebra.QuadraticForm.IsometryEquiv
-public import Tengoku.Seed.Tactic.CrossRefAttribute
+public import Tengoku.Seed.LinearAlgebra.TensorAlgebra.Basic
 
 /-!
 # Clifford Algebras
@@ -33,12 +30,14 @@ The canonical linear map `M → CliffordAlgebra Q` is denoted `CliffordAlgebra.�
 
 The main theorems proved ensure that `CliffordAlgebra Q` satisfies the universal property
 of the Clifford algebra.
+
 1. `ι_comp_lift` is the fact that the composition of `ι Q` with `lift Q f cond` agrees with `f`.
 2. `lift_unique` ensures the uniqueness of `lift Q f cond` with respect to 1.
 
-## Implementation details
+## Implementation notes
 
 The Clifford algebra of `M` is constructed as a quotient of the tensor algebra, as follows.
+
 1. We define a relation `CliffordAlgebra.Rel Q` on `TensorAlgebra R M`.
    This is the smallest relation which identifies squares of elements of `M` with `Q m`.
 2. The Clifford algebra is the quotient of the tensor algebra by this relation.
@@ -48,7 +47,6 @@ This file is almost identical to `Mathlib/LinearAlgebra/ExteriorAlgebra/Basic.le
 
 @[expose] public section
 
-
 variable {R : Type*} [CommRing R]
 variable {M : Type*} [AddCommGroup M] [Module R M]
 variable (Q : QuadraticForm R M)
@@ -57,7 +55,8 @@ namespace CliffordAlgebra
 
 open TensorAlgebra
 
-/-- `Rel` relates each `ι m * ι m`, for `m : M`, with `Q m`.
+/--
+`Rel` relates each `ι m * ι m`, for `m : M`, with `Q m`.
 
 The Clifford algebra of `M` is defined as the quotient modulo this relation.
 -/
@@ -173,15 +172,15 @@ theorem lift_ι_apply (f : M →ₗ[R] A) (cond : ∀ m, f m * f m = algebraMap 
 @[simp]
 theorem lift_unique (f : M →ₗ[R] A) (cond : ∀ m : M, f m * f m = algebraMap _ _ (Q m))
     (g : CliffordAlgebra Q →ₐ[R] A) : g.toLinearMap.comp (ι Q) = f ↔ g = lift Q ⟨f, cond⟩ := by
-  convert! (lift Q : _ ≃ (CliffordAlgebra Q →ₐ[R] A)).symm_apply_eq
+  convert (lift Q : _ ≃ (CliffordAlgebra Q →ₐ[R] A)).symm_apply_eq
   rw [lift_symm_apply, Subtype.mk_eq_mk]
 
 @[simp]
 theorem lift_comp_ι (g : CliffordAlgebra Q →ₐ[R] A) :
-    lift Q ⟨g.toLinearMap.comp (ι Q), comp_ι_sq_scalar _⟩ = g := by
-  exact (lift Q : _ ≃ (CliffordAlgebra Q →ₐ[R] A)).apply_symm_apply g
+    lift Q ⟨g.toLinearMap.comp (ι Q), comp_ι_sq_scalar _⟩ = g :=
+  (lift Q : _ ≃ (CliffordAlgebra Q →ₐ[R] A)).apply_symm_apply g
 
-/-- See note [partially-applied ext lemmas]. -/
+/-- See {library_note}`partially-applied ext lemmas`. -/
 @[ext high]
 theorem hom_ext {A : Type*} [Semiring A] [Algebra R A] {f g : CliffordAlgebra Q →ₐ[R] A} :
     f.toLinearMap.comp (ι Q) = g.toLinearMap.comp (ι Q) → f = g := by
@@ -191,7 +190,8 @@ theorem hom_ext {A : Type*} [Semiring A] [Algebra R A] {f g : CliffordAlgebra Q 
   simp only [h]
 
 -- This proof closely follows `TensorAlgebra.induction`
-/-- If `C` holds for the `algebraMap` of `r : R` into `CliffordAlgebra Q`, the `ι` of `x : M`,
+/--
+If `C` holds for the `algebraMap` of `r : R` into `CliffordAlgebra Q`, the `ι` of `x : M`,
 and is preserved under addition and multiplication, then it holds for all of `CliffordAlgebra Q`.
 
 See also the stronger `CliffordAlgebra.left_induction` and `CliffordAlgebra.right_induction`.
@@ -248,10 +248,12 @@ theorem mul_add_swap_eq_polar_of_forall_mul_self_eq {A : Type*} [Ring A] [Algebr
     _ = algebraMap R _ (Q (a + b) - Q a - Q b) := by rw [← map_sub, ← map_sub]
     _ = algebraMap R _ (QuadraticMap.polar Q a b) := rfl
 
-/-- An alternative way to provide the argument to `CliffordAlgebra.lift` when `2` is invertible.
+/--
+An alternative way to provide the argument to `CliffordAlgebra.lift` when `2` is invertible.
 
 To show a function squares to the quadratic form, it suffices to show that
-`f x * f y + f y * f x = algebraMap _ _ (polar Q x y)` -/
+`f x * f y + f y * f x = algebraMap _ _ (polar Q x y)`
+-/
 theorem forall_mul_self_eq_iff {A : Type*} [Ring A] [Algebra R A] (h2 : IsUnit (2 : A))
     (f : M →ₗ[R] A) :
     (∀ x, f x * f x = algebraMap _ _ (Q x)) ↔
@@ -323,9 +325,11 @@ variable [AddCommGroup M₁] [AddCommGroup M₂] [AddCommGroup M₃]
 variable [Module R M₁] [Module R M₂] [Module R M₃]
 variable {Q₁ : QuadraticForm R M₁} {Q₂ : QuadraticForm R M₂} {Q₃ : QuadraticForm R M₃}
 
-/-- Any linear map that preserves the quadratic form lifts to an `AlgHom` between algebras.
+/--
+Any linear map that preserves the quadratic form lifts to an `AlgHom` between algebras.
 
-See `CliffordAlgebra.equivOfIsometry` for the case when `f` is a `QuadraticForm.IsometryEquiv`. -/
+See `CliffordAlgebra.equivOfIsometry` for the case when `f` is a `QuadraticForm.IsometryEquiv`.
+-/
 def map (f : Q₁ →qᵢ Q₂) :
     CliffordAlgebra Q₁ →ₐ[R] CliffordAlgebra Q₂ :=
   CliffordAlgebra.lift Q₁
@@ -383,11 +387,11 @@ equivalent. -/
 def equivOfIsometry (e : Q₁.IsometryEquiv Q₂) : CliffordAlgebra Q₁ ≃ₐ[R] CliffordAlgebra Q₂ :=
   AlgEquiv.ofAlgHom (map e.toIsometry) (map e.symm.toIsometry)
     ((map_comp_map _ _).trans <| by
-      convert! map_id Q₂ using 2
+      convert map_id Q₂ using 2
       ext m
       exact e.toLinearEquiv.apply_symm_apply m)
     ((map_comp_map _ _).trans <| by
-      convert! map_id Q₁ using 2
+      convert map_id Q₁ using 2
       ext m
       exact e.toLinearEquiv.symm_apply_apply m)
 

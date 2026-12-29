@@ -2,16 +2,17 @@
 Copyright (c) 2024 F. Nuccio, H. Zheng, W. He, S. Wu, Y. Yuan, W. Jiao. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Filippo A. E. Nuccio, Huanyu Zheng, Sihan Wu, Wanyi He, Weichen Jiao, Yi Yuan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Central.Defs
-public import Tengoku.Seed.Algebra.CharP.LinearMaps
-public import Tengoku.Seed.Algebra.CharP.Subring
-public import Tengoku.Seed.Algebra.GroupWithZero.Conj
 public import Tengoku.Seed.Algebra.Lie.OfAssociative
 public import Tengoku.Seed.FieldTheory.PurelyInseparable.Basic
+
+import Tengoku.Seed.Algebra.CharP.LinearMaps
+import Tengoku.Seed.Algebra.CharP.Subring
+import Tengoku.Seed.Algebra.GroupWithZero.Conj
 
 /-!
 # The Jacobson-Noether theorem
@@ -22,21 +23,21 @@ the noncommutative division algebra `D` with center `k`.
 
 ## Main Results
 
-- `exists_separable_and_not_isCentral` : (Jacobson-Noether theorem) For a
+* `exists_separable_and_not_isCentral` : (Jacobson-Noether theorem) For a
   non-commutative algebraic division algebra `D` (with base ring
   being its center `k`), then there exist an element `x` of
   `D \ k` that is separable over its center.
-- `exists_separable_and_not_isCentral'` : (Jacobson-Noether theorem) For a
+* `exists_separable_and_not_isCentral'` : (Jacobson-Noether theorem) For a
   non-commutative algebraic division algebra `D` (with base ring
   being a field `L`), if the center of `D` over `L` is `L`,
   then there exist an element `x` of `D \ L` that is separable over `L`.
 
 ## Notation
 
-- `D` is a noncommutative division algebra
-- `k` is the center of `D`
+* `D` is a noncommutative division algebra
+* `k` is the center of `D`
 
-## Implementation Notes
+## Implementation notes
 
 Mathematically, `exists_separable_and_not_isCentral` and `exists_separable_and_not_isCentral'`
 are equivalent.
@@ -45,8 +46,9 @@ The difference however, is that the former takes `D` as the only variable
 and fixing `D` would forces `k`. Whereas the later takes `D` and `L` as
 separate variables constrained by certain relations.
 
-## Reference
-* <https://ysharifi.wordpress.com/2011/09/30/the-jacobson-noether-theorem/>
+## References
+
+* {url}`https://ysharifi.wordpress.com/2011/09/30/the-jacobson-noether-theorem/`
 -/
 
 public section
@@ -64,12 +66,11 @@ open LinearMap LieAlgebra
   such that `a ^ (p ^ n)` is contained in `k`. -/
 lemma exists_pow_mem_center_of_inseparable (p : ℕ) [hchar : ExpChar D p] (a : D)
     (hinsep : ∀ x : D, IsSeparable k x → x ∈ k) : ∃ n, a ^ (p ^ n) ∈ k := by
-  have := (@isPurelyInseparable_iff_pow_mem k D _ _ _ _ p (ExpChar.expChar_center_iff.2 hchar)).1
-  have pure : IsPurelyInseparable k D := ⟨Algebra.IsAlgebraic.isIntegral, fun x hx ↦ by
+  have insep : IsPurelyInseparable k D := ⟨Algebra.IsAlgebraic.isIntegral, fun x hx ↦ by
     rw [RingHom.mem_range, Subtype.exists]
     exact ⟨x, ⟨hinsep x hx, rfl⟩⟩⟩
-  obtain ⟨n, ⟨m, hm⟩⟩ := this pure a
-  have := Subalgebra.range_subset (R := k) ⟨(k).toSubsemiring, fun r ↦ r.2⟩
+  obtain ⟨n, ⟨m, hm⟩⟩ := (isPurelyInseparable_iff_pow_mem k p).1 insep a
+  have := Subalgebra.range_subset (R := k) ⟨(k).toSubsemiring, fun r ↦ r.property⟩
   exact ⟨n, Set.mem_of_subset_of_mem this <| Set.mem_range.2 ⟨m, hm⟩⟩
 
 /-- If `D` is a purely inseparable extension of `k` with characteristic `p`,
@@ -97,7 +98,7 @@ lemma exist_pow_eq_zero_of_le (p : ℕ) [hchar : ExpChar D p]
   refine ⟨m, ⟨hm.1, fun n hn ↦ ?_⟩⟩
   have inter : (ad k D a)^[p ^ m] = 0 := by
     ext x
-    rw [ad_eq_lmul_left_sub_lmul_right, ← Module.End.pow_apply, Pi.sub_apply,
+    rw [ad_eq_lmul_left_sub_lmul_right, ← pow_apply_eq_iterate, Pi.sub_apply,
       sub_pow_expChar_pow_of_commute p m (commute_mulLeft_right a a), LinearMap.sub_apply,
       pow_mulLeft, mulLeft_apply, pow_mulRight, mulRight_apply, Pi.zero_apply,
       Subring.mem_center_iff.1 hm.2 x]
@@ -133,7 +134,7 @@ theorem exists_separable_and_not_isCentral (H : k ≠ (⊤ : Subring D)) :
     refine ⟨Nat.find h_exist, ⟨(Nat.find_spec h_exist).1, ?_, (Nat.find_spec h_exist).2⟩⟩
     set t := (Nat.find h_exist - 1 : ℕ) with ht
     by_cases! h_pos : 0 < t
-    · convert! (ne_eq _ _) ▸ not_and.mp (Nat.find_min h_exist (m := t) (by lia)) h_pos
+    · convert (ne_eq _ _) ▸ not_and.mp (Nat.find_min h_exist (m := t) (by lia)) h_pos
       lia
     · suffices h_find : Nat.find h_exist = 1 by
         rwa [h_find]

@@ -2,17 +2,16 @@
 Copyright (c) 2022 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicTopology.DoldKan.FunctorN
 public import Tengoku.Seed.AlgebraicTopology.DoldKan.Decomposition
+public import Tengoku.Seed.AlgebraicTopology.DoldKan.FunctorN
 public import Tengoku.Seed.CategoryTheory.Idempotents.HomologicalComplex
 public import Tengoku.Seed.CategoryTheory.Idempotents.KaroubiKaroubi
 
 /-!
-
 # N₁ and N₂ reflect isomorphisms
 
 In this file, it is shown that the functors
@@ -21,13 +20,13 @@ In this file, it is shown that the functors
 reflect isomorphisms for any preadditive category `C`.
 
 (See `Equivalence.lean` for the general strategy of proof of the Dold-Kan equivalence.)
-
 -/
 
 public section
 
+open CategoryTheory CategoryTheory.Category CategoryTheory.Idempotents Opposite
 
-open CategoryTheory CategoryTheory.Category CategoryTheory.Idempotents Opposite Simplicial
+open scoped Simplicial
 
 namespace AlgebraicTopology
 
@@ -37,7 +36,6 @@ variable {C : Type*} [Category* C] [Preadditive C]
 
 open MorphComponents
 
-set_option backward.defeqAttrib.useBackward true in
 instance : (N₁ : SimplicialObject C ⥤ Karoubi (ChainComplex C ℕ)).ReflectsIsomorphisms :=
   ⟨fun {X Y} f => by
     intro
@@ -72,9 +70,6 @@ instance : (N₁ : SimplicialObject C ⥤ Karoubi (ChainComplex C ℕ)).Reflects
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=eq.0h1v.s10.357a1ae1d7e3 from=seed src=0 shape=f890090f vocab=4b6aa581
--/
 theorem compatibility_N₂_N₁_karoubi :
     N₂ ⋙ (karoubiChainComplexEquivalence C ℕ).functor =
       karoubiFunctorCategoryEmbedding SimplexCategoryᵒᵖ C ⋙

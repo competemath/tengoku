@@ -2,12 +2,11 @@
 Copyright (c) 2020 Nicolò Cavalleri. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nicolò Cavalleri
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Geometry.Manifold.Algebra.LieGroup
-public import Tengoku.Seed.Geometry.Manifold.Notation
 
 /-!
 # `C^n` structures
@@ -57,7 +56,7 @@ instance (priority := 100) instFieldContMDiffRing
     contMDiff_mul := by
       rw [contMDiff_iff]
       refine ⟨continuous_mul, fun x y => ?_⟩
-      simp only [mfld_simps, chartAt_self_eq]
+      simp only [mfld_simps]
       rw [contDiffOn_univ]
       exact contDiff_mul }
 
@@ -66,7 +65,7 @@ variable {𝕜 R E H : Type*} [TopologicalSpace R] [TopologicalSpace H] [Nontriv
   (n : ℕ∞ω)
 
 /-- A `C^n` (semi)ring is a topological (semi)ring. This is not an instance for technical reasons,
-see note [Design choices about smooth algebraic structures]. -/
+see {library_note}`Design choices about smooth algebraic structures`. -/
 theorem topologicalSemiring_of_contMDiffRing [Semiring R] [ContMDiffRing I n R] :
     IsTopologicalSemiring R :=
   { continuousMul_of_contMDiffMul I n, continuousAdd_of_contMDiffAdd I n with }

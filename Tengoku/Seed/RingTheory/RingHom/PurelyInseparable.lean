@@ -2,7 +2,7 @@
 Copyright (c) 2026 Justus Springer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Justus Springer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ In this file we define purely inseparable ring homomorphisms and show their meta
 Since purely inseparable is mainly used for fields, we cannot prove many
 general ring hom properties. E.g. we can't prove `StableUnderComposition IsPurelyInseparable`,
 since `IsPurelyInseparable.trans` requires the involved rings to be fields.
-
 -/
 
 @[expose] public section

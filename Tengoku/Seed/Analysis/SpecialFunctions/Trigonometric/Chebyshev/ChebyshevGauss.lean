@@ -2,14 +2,14 @@
 Copyright (c) 2026 Yuval Filmus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuval Filmus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
-public import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 public import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
-public import Tengoku.Seed.Analysis.Complex.Trigonometric
+
+import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 import Tengoku.Seed.Topology.Algebra.Polynomial
 
 /-!
@@ -21,9 +21,9 @@ over appropriate evaluations of the polynomial.
 
 ## Main statements
 
-* integral_eq_sumZeroes: The integral of a polynomial of degree `< 2 * n` with respect to the weight
-  function `√(1 - x ^ 2)⁻¹` supported on `[-1, 1]` is equal to `π` times the average of its values
-  on the points `cos ((2 * i + 1) / (2 * n) * π)` for `0 ≤ i < n`.
+* `integral_eq_sumZeroes`: The integral of a polynomial of degree `< 2 * n` with respect to the
+  weight function `√(1 - x ^ 2)⁻¹` supported on `[-1, 1]` is equal to `π` times the average of its
+  values on the points `cos ((2 * i + 1) / (2 * n) * π)` for `0 ≤ i < n`.
 
 ## Implementation
 
@@ -55,53 +55,41 @@ private theorem sum_exp {n : ℕ} {k : ℤ} (hn : n ≠ 0) (hk : ¬ (2 * n : ℤ
     have hf {s a b t : ℂ} (h : s * a⁻¹ * b = t) (ha : a ≠ 0) (hb : b ≠ 0) : s = a / b * t := by
       linear_combination (norm := field) h * a / b
     apply hf this (Complex.exp_ne_zero _) (by grind [exp_sub_one_ne_zero])
-  convert! geom_sum_mul (exp (k / n * π * I)) n using 1
+  convert geom_sum_mul (exp (k / n * π * I)) n using 1
   · simp_rw [sum_mul]
     congr! 1 with i hi
-    rw [← Complex.exp_nat_mul, ← Complex.exp_add]
+    rw [← Complex.exp_natCast_mul, ← Complex.exp_add]
     grind
-  · rw [← Complex.exp_nat_mul,
+  · rw [← Complex.exp_natCast_mul,
       show (n * (k / n * π * I)) = k * (π * I) by field [show (n : ℂ) ≠ 0 by aesop],
-      Complex.exp_int_mul, Complex.exp_pi_mul_I]
+      Complex.exp_intCast_mul, Complex.exp_pi_mul_I]
 
 /-- Weighted sum of `P (x)` where `x` goes over `cos ((2 * i + 1) / (2 * n) * π)` for
   `0 ≤ i < n`. -/
 noncomputable def sumZeroes (n : ℕ) (P : ℝ[X]) : ℝ :=
     (π / n) * ∑ i ∈ range n, P.eval (cos ((2 * i + 1) / (2 * n) * π))
 
-/--
-@isnad1 id=eq.0h4v.s5.08aaa5977238 from=seed src=0 shape=7d39438a vocab=4c370b78
--/
 @[simp]
 theorem sumZeroes_sum (n : ℕ) {ι : Type*} (s : Finset ι) (P : ι → ℝ[X]) :
     sumZeroes n (∑ i ∈ s, P i) = ∑ i ∈ s, sumZeroes n (P i) := by
   simp_rw [sumZeroes, eval_finsetSum]
   rw [sum_comm, mul_sum]
 
-/--
-@isnad1 id=eq.0h3v.s5.270393ea9494 from=seed src=0 shape=98979493 vocab=dddcafd2
--/
 @[simp]
 theorem sumZeroes_smul (n : ℕ) (c : ℝ) (P : ℝ[X]) :
     sumZeroes n (c • P) = c * sumZeroes n P := by
   simp_rw [sumZeroes, eval_smul, ← smul_sum, smul_eq_mul]; ring
 
-/--
-@isnad1 id=eq.1h1v.s4.86493e7b78ce from=seed src=0 shape=0344cd68 vocab=7ceb7d23
--/
 theorem sumZeroes_T_zero {n : ℕ} (hn : n ≠ 0) : sumZeroes n (T ℝ 0) = π := by
   simp [sumZeroes, show π / n * n = π by field]
 
-/--
-@isnad1 id=eq.1h2v.s5.f17f6c84a4d7 from=seed src=0 shape=e6fed357 vocab=707a72be
--/
 theorem sumZeroes_T_of_not_dvd {n : ℕ} {k : ℤ} (hk : ¬ (2 * n : ℤ) ∣ k) :
     sumZeroes n (T ℝ k) = 0 := by
   rcases eq_or_ne n 0 with rfl | hn
   · simp [sumZeroes]
   suffices ∑ i ∈ range n, 2 * cos (k * ((2 * i + 1) / (2 * n) * π)) = 0 by
     rw [sumZeroes, mul_eq_zero_iff_left (by aesop)]
-    rw [← mul_sum, mul_eq_zero_iff_left (by norm_num)] at this
+    rw [← mul_sum, mul_eq_zero_iff_left (by simp)] at this
     simpa [T_real_cos]
   suffices (∑ i ∈ range n, 2 * cos (k * ((2 * i + 1) / (2 * n) * π)) : ℂ) = 0 by norm_cast at this ⊢
   suffices ∑ i ∈ range n, 2 * Complex.cos (k * ((2 * i + 1) / (2 * n) * π)) = 0 by aesop
@@ -111,20 +99,18 @@ theorem sumZeroes_T_of_not_dvd {n : ℕ} {k : ℤ} (hk : ¬ (2 * n : ℤ) ∣ k)
     Int.cast_neg, neg_div, neg_mul, neg_mul, Complex.exp_neg,
     neg_div, neg_mul, neg_mul, Complex.exp_neg, this, ← add_mul, mul_eq_zero_of_left]
   set z := exp (k / (2 * n) * π * I) with hz
-  have hz₂ : exp (k / n * π * I) = z ^ 2 := by rw [hz, ← Complex.exp_nat_mul]; grind
+  have hz₂ : exp (k / n * π * I) = z ^ 2 := by rw [hz, ← Complex.exp_natCast_mul]; grind
   rw [hz₂, ← inv_pow z 2]
   field [show z ≠ 0 by grind [Complex.exp_ne_zero],
     show (z ^ 2 - 1 ≠ 0) ∧ (1 - z ^ 2 ≠ 0) by grind [exp_sub_one_ne_zero]]
 
 /-- The integral of a polynomial of degree `< 2 * n` with respect to the weight function
   `√(1 - x ^ 2)⁻¹` supported on `[-1, 1]` is equal to `π` times the average of its values
-  on the points `cos ((2 * i + 1) / (2 * n) * π)` for `0 ≤ i < n`.
-@isnad1 id=eq.2h2v.s6.3d432d05c5b2 from=seed src=0 shape=9fb9a7dc vocab=8eb82d05
--/
+  on the points `cos ((2 * i + 1) / (2 * n) * π)` for `0 ≤ i < n`. -/
 theorem integral_eq_sumZeroes {n : ℕ} {P : ℝ[X]} (hn : n ≠ 0) (hP : P.degree < 2 * n) :
     ∫ x, P.eval x ∂measureT = sumZeroes n P := by
   have hmem : P ∈ degreeLT ℝ (2 * n) := by rwa [mem_degreeLT]
-  rw [← Sequence.span_degreeLT (chebyshevTsequence ℝ) (by simp),
+  rw [← Sequence.span_degreeLT (chebyshevTSequence ℝ) (by simp),
     show Set.Iio (2 * n) = Finset.range (2 * n) by simp,
     Submodule.mem_span_image_finset_iff_exists_fun'] at hmem
   obtain ⟨c, rfl⟩ := hmem
@@ -132,7 +118,7 @@ theorem integral_eq_sumZeroes {n : ℕ} {P : ℝ[X]} (hn : n ≠ 0) (hP : P.degr
   rw [MeasureTheory.integral_finsetSum, sumZeroes_sum]
   · simp_rw [sumZeroes_smul, smul_eq_mul, MeasureTheory.integral_const_mul]
     congr! with i hrange
-    simp_rw [chebyshevTsequence]
+    simp_rw [chebyshevTSequence]
     by_cases i = 0
     case pos hi => rw [hi, Nat.cast_zero, integral_eval_T_real_measureT_zero, sumZeroes_T_zero hn]
     case neg hi =>

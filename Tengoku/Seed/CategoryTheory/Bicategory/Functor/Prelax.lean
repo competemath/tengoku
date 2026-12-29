@@ -2,7 +2,7 @@
 Copyright (c) 2024 Calle Sönne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno, Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.CategoryTheory.Bicategory.Basic
 public import Tengoku.Seed.CategoryTheory.EqToHom
 
 /-!
-
 # Prelax functors
 
 This file defines lax prefunctors and prelax functors between bicategories. The point of these
@@ -23,6 +22,7 @@ oplax functors.
 
 A PrelaxFunctorStruct `F` between quivers `B` and `C`, such that both have been equipped with quiver
 structures on the hom-types, consists of
+
 * a function between objects `F.obj : B → C`,
 * a family of functions between 1-morphisms `F.map : (a ⟶ b) → (F.obj a ⟶ F.obj b)`,
 * a family of functions between 2-morphisms `F.map₂ : (f ⟶ g) → (F.map f ⟶ F.map g)`,
@@ -32,12 +32,12 @@ structures on the hom-types, consists of
 A prelax functor `F` between bicategories `B` and `C` is a `PrelaxFunctorStruct` such that the
 associated prefunctors between the hom types are all functors. In other words, it is a
 `PrelaxFunctorStruct` that satisfies
+
 * `F.map₂ (𝟙 f) = 𝟙 (F.map f)`,
 * `F.map₂ (η ≫ θ) = F.map₂ η ≫ F.map₂ θ`.
 
 `mkOfHomFunctor`: constructs a `PrelaxFunctor` from a map on objects and functors between the
 corresponding hom types.
-
 -/
 
 @[expose] public section

@@ -2,7 +2,7 @@
 Copyright (c) 2026 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -74,7 +74,7 @@ lemma mulHeight_ne_zero (x : Projectivization K (ι → K)) : mulHeight x ≠ 0 
 
 lemma logHeight_nonneg (x : Projectivization K (ι → K)) : 0 ≤ logHeight x := by
   rw [logHeight_eq_log_mulHeight]
-  exact log_nonneg <| x.one_le_mulHeight
+  exact log_nonneg x.one_le_mulHeight
 
 end Projectivization
 

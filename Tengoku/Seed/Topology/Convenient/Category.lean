@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -29,9 +29,9 @@ shall allow a very nice construction of a cartesian monoidal closed
 structure on `GeneratedByTopCat X` under suitable assumptions (TODO @joelriou).
 
 ## References
-* [Martín Escardó, Jimmie Lawson and Alex Simpson, *Comparing Cartesian closed
-  categories of (core) compactly generated spaces*][escardo-lawson-simpson-2004]
 
+* {cite "escardo-lawson-simpson-2004"}[M. Escardó, J. Lawson, A. Simpson,
+  _Comparing Cartesian closed categories of (core) compactly generated spaces_]
 -/
 
 @[expose] public section
@@ -69,8 +69,13 @@ variable {X} in
 /-- Constructor for objects in the category of `X`-generated spaces. -/
 abbrev of (Y : Type v) [TopologicalSpace Y] [IsGeneratedBy X Y] :
     GeneratedByTopCat.{v} X where
-  obj := TopCat.of Y
+  obj := ↧Y
   property := by assumption
+
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `GeneratedByTopCat.of X` as `↧X`. -/
+@[app_delab GeneratedByTopCat.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
 
 instance : CoeSort (GeneratedByTopCat.{v} X) (Type v) where
   coe Y := (Y.obj : Type v)
@@ -81,6 +86,7 @@ end GeneratedByTopCat
 
 /-- Let `X i` be a family of topological spaces. This is the type of objects
 in a category ` ContinuousGeneratedByCat X` where:
+
 * objects are topological spaces;
 * morphisms are `X`-continuous maps. -/
 structure ContinuousGeneratedByCat (X : ι → Type u) [∀ i, TopologicalSpace (X i)] where
@@ -135,7 +141,7 @@ a topological space `Y` to the same type `Y`, with the same topology, but
 considered as an object of `ContinuousGeneratedByCat X`. -/
 @[simps! +dsimpLhs forget₂_obj forget₂_map_hom_apply]
 instance : HasForget₂ TopCat.{v} (ContinuousGeneratedByCat.{v} X) where
-  forget₂.obj Y := .of Y
+  forget₂.obj Y := ↧Y
   forget₂.map f := ContinuousGeneratedByCat.homMk f (f.hom.continuous.continuousGeneratedBy)
 
 end ContinuousGeneratedByCat
@@ -155,7 +161,7 @@ topological space `Y` in the category `ContinuousGeneratedByCat X` to
 the topological space `WithGeneratedByTopology X Y`. -/
 @[simps obj]
 def toTopCat : ContinuousGeneratedByCat.{v} X ⥤ TopCat where
-  obj Y := TopCat.of (WithGeneratedByTopology X Y)
+  obj Y := ↧(WithGeneratedByTopology X Y)
   map f := TopCat.ofHom (f.hom.prop.continuousMap)
 
 variable {X} in
@@ -205,7 +211,7 @@ instance : (toTopCat.{v} X).IsLeftAdjoint := adj.isLeftAdjoint
 instance : (TopCat.toContinuousGeneratedByCat.{v} X).IsRightAdjoint := adj.isRightAdjoint
 
 instance : (TopCat.toContinuousGeneratedByCat.{v} X).Faithful where
-  map_injective h := by ext x; exact ConcreteCategory.congr_hom h x
+  map_injective h := by ext x; congrm $h x
 
 instance : IsIso (adj.{v} (X := X)).unit := inferInstanceAs (IsIso adjUnitIso.hom)
 
@@ -215,7 +221,7 @@ an `X`-generated topological space `Y` to the topological space `Y`, considered 
 an object of `ContinuousGeneratedByCat X`. -/
 @[simps +dsimpLhs obj map_hom_apply]
 def fromGeneratedByTopCat : GeneratedByTopCat.{v} X ⥤ ContinuousGeneratedByCat.{v} X where
-  obj Y := .of Y.obj
+  obj Y := ↧Y.obj
   map f := ⟨f, f.hom.hom.continuous.continuousGeneratedBy⟩
 
 /-- The isomorphism between
@@ -312,7 +318,7 @@ instance (Z : TopCat.{v}) :
     (ContinuousGeneratedByCat.adj.counit.app Z)))
 
 instance : (TopCat.toGeneratedByTopCat.{v} (X := X)).Faithful where
-  map_injective h := by ext x; exact ConcreteCategory.congr_hom h x
+  map_injective h := by ext x; congrm $h x
 
 /-- The category of `X`-generated spaces is coreflective in the category of topological spaces. -/
 instance : Coreflective (toTopCat.{v} (X := X)) where
@@ -329,3 +335,13 @@ instance : HasColimits (GeneratedByTopCat X) :=
   hasColimits_of_hasColimits_createsColimits toTopCat
 
 end GeneratedByTopCat
+
+section Notation
+
+open Lean.PrettyPrinter.Delaborator
+
+/-- This prints `ContinuousGeneratedByCat.of X` as `↧X`. -/
+@[app_delab ContinuousGeneratedByCat.of]
+meta def ContinuousGeneratedByCat.delabOf : Delab := CategoryTheory.delabOf
+
+end Notation

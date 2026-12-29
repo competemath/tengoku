@@ -2,17 +2,17 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Complex.UpperHalfPlane.MoebiusAction
-public import Tengoku.Seed.Analysis.Convex.Contractible
-public import Tengoku.Seed.Analysis.LocallyConvex.WithSeminorms
 public import Tengoku.Seed.Analysis.Complex.Convex
-public import Tengoku.Seed.Analysis.Complex.ReImTopology
+public import Tengoku.Seed.Analysis.Complex.UpperHalfPlane.MoebiusAction
+public import Tengoku.Seed.Analysis.LocallyConvex.WithSeminorms
 public import Tengoku.Seed.Topology.Homotopy.Contractible
 public import Tengoku.Seed.Topology.OpenPartialHomeomorph.Basic
+
+import Tengoku.Seed.Analysis.Convex.Contractible
 
 /-!
 # Topology on the upper half plane
@@ -182,6 +182,19 @@ lemma comp_ofComplex_of_im_le_zero (f : ℍ → ℂ) (z z' : ℂ) (hz : z.im ≤
     (↑ₕf) z = (↑ₕf) z' := by
   simp [ofComplex_apply_of_im_nonpos, hz, hz']
 
+theorem periodic_comp_ofComplex {f : ℍ → ℂ} {h : ℝ} (hf : ∀ τ : ℍ, f (h +ᵥ τ) = f τ) :
+    Periodic (f ∘ ofComplex) h := by
+  intro w
+  by_cases hw : 0 < w.im
+  · have hwh : 0 < (w + h).im := by simp [hw]
+    simp only [comp_apply, ofComplex_apply_of_im_pos hwh, ofComplex_apply_of_im_pos hw]
+    convert hf ⟨w, hw⟩ using 2
+    ext
+    simp [add_comm]
+  · have : (w + h).im ≤ 0 := by simpa using not_lt.mp hw
+    simp [comp_apply, ofComplex_apply_of_im_nonpos this,
+      ofComplex_apply_of_im_nonpos (not_lt.mp hw)]
+
 lemma eventuallyEq_coe_comp_ofComplex {z : ℂ} (hz : 0 < z.im) :
     UpperHalfPlane.coe ∘ ofComplex =ᶠ[𝓝 z] id := by
   filter_upwards [isOpen_upperHalfPlaneSet.mem_nhds hz] with x hx
@@ -193,7 +206,7 @@ lemma continuousOn_ofComplex_I_mul :
   simp only [ofComplex_apply_eq_ite, continuousOn_iff_continuous_domRestrict,
     continuous_induced_rng]
   have : Continuous (fun t : ℝ ↦ Complex.I * t) := by fun_prop
-  exact (this.comp continuous_subtype_val).congr (by simp +contextual)
+  exact (this.comp continuous_subtypeVal).congr (by simp +contextual)
 
 lemma J_smul (τ : ℍ) : J • τ = ofComplex (-(conj ↑τ)) := by
   ext

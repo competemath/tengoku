@@ -2,13 +2,14 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Adjunction.Opposites
-public import Tengoku.Seed.CategoryTheory.Adjunction.FullyFaithful
 public import Tengoku.Seed.CategoryTheory.Localization.CalculusOfFractions
+
+import Tengoku.Seed.CategoryTheory.Adjunction.FullyFaithful
+import Tengoku.Seed.CategoryTheory.Adjunction.Opposites
 
 /-!
 # The calculus of fractions deduced from an adjunction
@@ -23,7 +24,6 @@ holds in particular if `W` is the inverse image of
 the class of isomorphisms by `G`.
 
 (The dual statement is also obtained.)
-
 -/
 
 public section

@@ -2,13 +2,11 @@
 Copyright (c) 2022 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.IsPrimePow
 public import Tengoku.Seed.Data.Nat.Factorization.Basic
-public import Tengoku.Seed.Data.Nat.Prime.Pow
 public import Tengoku.Seed.NumberTheory.Divisors
 
 /-!
@@ -17,8 +15,9 @@ public import Tengoku.Seed.NumberTheory.Divisors
 This file deals with factorizations of prime powers.
 -/
 
-@[expose] public section
+open scoped Finset
 
+@[expose] public section
 
 theorem IsPrimePow.minFac_pow_factorization_eq {n : ℕ} (hn : IsPrimePow n) :
     n.minFac ^ n.factorization n.minFac = n := by
@@ -31,8 +30,7 @@ theorem isPrimePow_of_minFac_pow_factorization_eq {n : ℕ}
   rcases eq_or_ne n 0 with (rfl | hn')
   · simp_all
   refine ⟨_, _, (Nat.minFac_prime hn).prime, ?_, h⟩
-  simp [pos_iff_ne_zero, ← Finsupp.mem_support_iff, Nat.support_factorization, hn',
-    Nat.minFac_prime hn, Nat.minFac_dvd]
+  simpa [pos_iff_ne_zero, ← Finsupp.mem_support_iff, hn', Nat.minFac_dvd]
 
 theorem isPrimePow_iff_minFac_pow_factorization_eq {n : ℕ} (hn : n ≠ 1) :
     IsPrimePow n ↔ n.minFac ^ n.factorization n.minFac = n :=
@@ -54,7 +52,7 @@ theorem isPrimePow_iff_factorization_eq_single {n : ℕ} :
       Finsupp.mem_support_iff.2 (by simp [hn, hk.ne'] : n.factorization p ≠ 0), hk, rfl⟩
 
 theorem isPrimePow_iff_card_primeFactors_eq_one {n : ℕ} :
-    IsPrimePow n ↔ n.primeFactors.card = 1 := by
+    IsPrimePow n ↔ #n.primeFactors = 1 := by
   simp_rw [isPrimePow_iff_factorization_eq_single, ← Nat.support_factorization,
     Finsupp.card_support_eq_one', pos_iff_ne_zero]
 
@@ -106,7 +104,7 @@ theorem isPrimePow_iff_unique_prime_dvd {n : ℕ} : IsPrimePow n ↔ ∃! p : �
   intro q hq'
   rw [Nat.mem_primeFactorsList hn₀] at hq'
   cases hq _ hq'.1 hq'.2
-  simp
+  simp [Nat.primeFactorsList_count_eq]
 
 theorem isPrimePow_pow_iff {n k : ℕ} (hk : k ≠ 0) : IsPrimePow (n ^ k) ↔ IsPrimePow n := by
   simp only [isPrimePow_iff_unique_prime_dvd]
@@ -125,8 +123,7 @@ theorem Nat.Coprime.isPrimePow_dvd_mul {n a b : ℕ} (hab : Nat.Coprime a b) (hn
           fun i => i.trans ((@dvd_mul_left a b b hab.symm).mpr (dvd_refl b))⟩
   obtain ⟨p, k, hp, _, rfl⟩ := (isPrimePow_nat_iff _).1 hn
   simp only [hp.pow_dvd_iff_le_factorization (mul_ne_zero ha hb), Nat.factorization_mul ha hb,
-    hp.pow_dvd_iff_le_factorization ha, hp.pow_dvd_iff_le_factorization hb, Pi.add_apply,
-    Finsupp.coe_add]
+    add_apply, hp.pow_dvd_iff_le_factorization ha, hp.pow_dvd_iff_le_factorization hb]
   have : a.factorization p = 0 ∨ b.factorization p = 0 := by
     rw [← Finsupp.notMem_support_iff, ← Finsupp.notMem_support_iff, ← not_and_or, ←
       Finset.mem_inter]
@@ -155,10 +152,7 @@ def Nat.Primes.prodNatEquiv : Nat.Primes × ℕ ≃ {n : ℕ // IsPrimePow n} wh
     ⟨pk.1 ^ (pk.2 + 1), ⟨pk.1, pk.2 + 1, prime_iff.mp pk.1.prop, pk.2.add_one_pos, rfl⟩⟩
   invFun n :=
     (⟨n.val.minFac, minFac_prime n.prop.ne_one⟩, n.val.factorization n.val.minFac - 1)
-  left_inv := fun (p, k) ↦ by
-    simp only [p.prop.pow_minFac k.add_one_ne_zero, Subtype.coe_eta, factorization_pow, p.prop,
-      Prime.factorization, Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.single_add,
-      Finsupp.coe_add, Pi.add_apply, Finsupp.single_eq_same, add_tsub_cancel_right]
+  left_inv := fun (p, k) ↦ by simp [p.prop.pow_minFac k.add_one_ne_zero, p.prop]
   right_inv n := by
     ext1
     dsimp only

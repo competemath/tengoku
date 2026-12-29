@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky, Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,11 +13,9 @@ public import Tengoku.Seed.Data.PNat.Basic
 # Explicit least witnesses to existentials on positive natural numbers
 
 Implemented via calling out to `Nat.find`.
-
 -/
 
 @[expose] public section
-
 
 namespace PNat
 
@@ -42,7 +40,8 @@ protected def findX : { n // p n ∧ ∀ m : ℕ+, m < n → ¬p m } := by
     simpa [hn', Subtype.coe_eta] using! pn'
   · exact n.prop.2 m hm ⟨m, rfl, pm⟩
 
-/-- If `p` is a (decidable) predicate on `ℕ+` and `hp : ∃ (n : ℕ+), p n` is a proof that
+/--
+If `p` is a (decidable) predicate on `ℕ+` and `hp : ∃ (n : ℕ+), p n` is a proof that
 there exists some positive natural number satisfying `p`, then `PNat.find hp` is the
 smallest positive natural number satisfying `p`. Note that `PNat.find` is protected,
 meaning that you can't just write `find`, even if the `PNat` namespace is open.

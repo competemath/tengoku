@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,6 +21,7 @@ l|      |r
  X₃ --> X₄
     b
 ```
+
 * If this is a pullback square, then the induced map `kernel t ⟶ kernel b`
   is an isomorphism.
 * If this is a pushout square, then the induced map `cokernel t ⟶ cokernel b`
@@ -28,7 +29,6 @@ l|      |r
 
 (Similar results for the (co)kernels of the vertical maps can be obtained
 by applying these results to the flipped square.)
-
 -/
 
 public section
@@ -48,7 +48,7 @@ lemma isIso_kernel_map_of_isPullback [HasKernel t] [HasKernel b]
 
 lemma isIso_cokernel_map_of_isPushout [HasCokernel t] [HasCokernel b]
     (sq : IsPushout t l r b) :
-    IsIso (cokernel.map _ _ _ _ sq.w) :=
+    IsIso (cokernel.map _ _ _ _ sq.w.symm) :=
   ⟨cokernel.desc _ (sq.desc (cokernel.π t) 0 (by simp)) (by simp),
     by cat_disch, by ext; exact sq.hom_ext (by cat_disch) (by cat_disch)⟩
 

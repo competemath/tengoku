@@ -2,22 +2,22 @@
 Copyright (c) 2023 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz, Nikolas Kuhn, Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.CategoryTheory.Sites.Coherent.SheafComparison
+public import Tengoku.Seed.Condensed.Basic
 public import Tengoku.Seed.Topology.Category.Profinite.EffectiveEpi
 public import Tengoku.Seed.Topology.Category.Stonean.EffectiveEpi
-public import Tengoku.Seed.Condensed.Basic
-public import Tengoku.Seed.CategoryTheory.Sites.Coherent.SheafComparison
-/-!
 
+/-!
 # Sheaves on CompHaus are equivalent to sheaves on Stonean
 
 The forgetful functor from extremally disconnected spaces `Stonean` to compact
 Hausdorff spaces `CompHaus` has the marvellous property that it induces an equivalence of categories
 between sheaves on these two sites. With the terminology of nLab, `Stonean` is a
-*dense subsite* of `CompHaus`: see https://ncatlab.org/nlab/show/dense+sub-site
+_dense subsite_ of `CompHaus`: see https://ncatlab.org/nlab/show/dense+sub-site
 
 Since Stonean spaces are the projective objects in `CompHaus`, which has enough projectives,
 and the notions of effective epimorphism, epimorphism and surjective continuous map are equivalent

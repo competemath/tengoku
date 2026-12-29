@@ -2,7 +2,7 @@
 Copyright (c) 2023 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,7 +13,6 @@ public import Tengoku.Seed.GroupTheory.Perm.Cycle.Concrete
 * For `m : Multiset ℕ`, `Equiv.Perm.exists_with_cycleType_iff m`
   proves that there are permutations with cycleType `m` if and only if
   its sum is at most `Fintype.card α` and its members are at least 2.
-
 -/
 
 public section
@@ -84,7 +83,7 @@ theorem Equiv.Perm.exists_with_cycleType_iff {m : Multiset ℕ} :
     obtain ⟨g, hg⟩ := h
     constructor
     · rw [← hg, Equiv.Perm.sum_cycleType]
-      exact (Equiv.Perm.support g).card_le_univ
+      exact (Equiv.Perm.supportFinset g).card_le_univ
     · intro a
       rw [← hg]
       exact Equiv.Perm.two_le_of_mem_cycleType
@@ -106,7 +105,7 @@ theorem Equiv.Perm.exists_with_cycleType_iff {m : Multiset ℕ} :
       rw [List.map_map]; rw [← hp_length]
       apply List.map_congr_left
       intro x hx; simp only [Function.comp_apply]
-      rw [List.support_formPerm_of_nodup x (hp_nodup x hx)]
+      rw [List.supportFinset_formPerm_of_nodup x (hp_nodup x hx)]
       · -- length
         rw [List.toFinset_card_of_nodup (hp_nodup x hx)]
       · -- length >= 1

@@ -2,16 +2,16 @@
 Copyright (c) 2025 Fabrizio Barroero. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Fabrizio Barroero
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.DedekindDomain.AdicValuation
+public import Tengoku.Seed.RingTheory.DedekindDomain.AdicValuation.Valuation
 public import Tengoku.Seed.RingTheory.Polynomial.ContentIdeal
 public import Tengoku.Seed.RingTheory.Polynomial.GaussNorm
 
 /-!
-## Gauss's Lemma for Dedekind Domains
+# Gauss's Lemma for Dedekind Domains
 
 This file contains Gauss's Lemma for Dedekind Domains, which states that the content ideal of a
 polynomial is the whole ring if and only if the `v`-adic Gauss norms of the polynomial are equal to

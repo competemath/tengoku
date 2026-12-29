@@ -2,12 +2,12 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Homology.HomotopyCategory.KInjective
 public import Tengoku.Seed.Algebra.Homology.CochainComplexOpposite
+public import Tengoku.Seed.Algebra.Homology.HomotopyCategory.KInjective
 
 /-!
 # K-projective cochain complexes
@@ -16,11 +16,12 @@ We define the notion of K-projective cochain complex in an abelian category,
 and show that bounded above complexes of projective objects are K-projective.
 
 ## TODO (@joelriou)
+
 * Provide an API for computing `Ext`-groups using a projective resolution
 
 ## References
-* [N. Spaltenstein, *Resolutions of unbounded complexes*][spaltenstein1998]
 
+* {cite "spaltenstein1988"}[N. Spaltenstein, _Resolutions of unbounded complexes_]
 -/
 
 @[expose] public section
@@ -46,7 +47,8 @@ class IsKProjective (K : CochainComplex C ℤ) : Prop where
 
 /-- A choice of homotopy to zero for a morphism from a
 K-projective cochain complex to an acyclic cochain complex. -/
-noncomputable irreducible_def IsKProjective.homotopyZero
+@[no_expose]
+noncomputable def IsKProjective.homotopyZero
     {K L : CochainComplex C ℤ} (f : K ⟶ L)
     (hL : L.Acyclic) [K.IsKProjective] :
     Homotopy f 0 :=
@@ -60,24 +62,15 @@ lemma _root_.HomotopyEquiv.isKProjective {K₁ K₂ : CochainComplex C ℤ}
       ((e.homotopyInvHomId.symm.compRight f).trans (.ofEq (by simp))))
         (((IsKProjective.homotopyZero (e.hom ≫ f) hL).compLeft e.inv).trans (.ofEq (by simp)))⟩
 
-/--
-@isnad1 id=iskproje.0h4v.s7.b616d0c8ea61 from=seed src=0 shape=e030ae96 vocab=13e664fd
--/
 lemma isKProjective_of_iso {K₁ K₂ : CochainComplex C ℤ} (e : K₁ ≅ K₂)
     [K₁.IsKProjective] :
     K₂.IsKProjective :=
   (HomotopyEquiv.ofIso e).isKProjective
 
-/--
-@isnad1 id=iff.0h4v.s7.9e0fdb6f6fea from=seed src=0 shape=c4e3914e vocab=13e664fd
--/
 lemma isKProjective_iff_of_iso {K₁ K₂ : CochainComplex C ℤ} (e : K₁ ≅ K₂) :
     K₁.IsKProjective ↔ K₂.IsKProjective :=
   ⟨fun _ ↦ isKProjective_of_iso e, fun _ ↦ isKProjective_of_iso e.symm⟩
 
-/--
-@isnad1 id=iff.0h2v.s7.ac94de926788 from=seed src=0 shape=fc552400 vocab=efdf3912
--/
 lemma isKProjective_iff_leftOrthogonal (K : CochainComplex C ℤ) :
     K.IsKProjective ↔
       (HomotopyCategory.subcategoryAcyclic C).leftOrthogonal
@@ -91,9 +84,6 @@ lemma isKProjective_iff_leftOrthogonal (K : CochainComplex C ℤ) :
   · rw [← HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic] at hL
     rw [hK ((HomotopyCategory.quotient _ _).map f) hL, Functor.map_zero]
 
-/--
-@isnad1 id=leftorth.0h2v.s7.3aacffce2a12 from=seed src=0 shape=e3cffc10 vocab=efdf3912
--/
 lemma IsKProjective.leftOrthogonal (K : CochainComplex C ℤ) [K.IsKProjective] :
     (HomotopyCategory.subcategoryAcyclic C).leftOrthogonal
         ((HomotopyCategory.quotient _ _).obj K) := by
@@ -106,17 +96,11 @@ instance (K : CochainComplex C ℤ) [hK : K.IsKProjective] (n : ℤ) :
     (((HomotopyCategory.quotient C (.up ℤ)).commShiftIso n).symm.app K)
     ((HomotopyCategory.subcategoryAcyclic C).leftOrthogonal.le_shift n _ hK)
 
-/--
-@isnad1 id=iff.0h3v.s7.0725b10512dd from=seed src=0 shape=42586b63 vocab=9347c108
--/
 lemma isKProjective_shift_iff (K : CochainComplex C ℤ) (n : ℤ) :
     (K⟦n⟧).IsKProjective ↔ K.IsKProjective :=
   ⟨fun _ ↦ isKProjective_of_iso (show K⟦n⟧⟦-n⟧ ≅ K from (shiftEquiv _ n).unitIso.symm.app K),
     fun _ ↦ inferInstance⟩
 
-/--
-@isnad1 id=iskproje.1h2v.s8.9098e5b46e6a from=seed src=0 shape=3b39e62d vocab=39a032ad
--/
 lemma isKProjective_of_op {K : CochainComplex C ℤ}
     (hK : IsKInjective ((opEquivalence C).functor.obj (op K))) :
     K.IsKProjective where
@@ -125,13 +109,8 @@ lemma isKProjective_of_op {K : CochainComplex C ℤ}
       ((opEquivalence C).functor.map f.op) (acyclic_op hL)).trans
         (.ofEq (by simp)))⟩
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 attribute [local simp] opEquivalence ChainComplex.cochainComplexEquivalence in
 open Cochain.InductionUp in
-/--
-@isnad1 id=iskproje.0h3v.s6.b6a22f4c7594 from=seed src=0 shape=9785c443 vocab=0b8ac723
--/
 lemma isKProjective_of_projective (K : CochainComplex C ℤ) (d : ℤ)
     [K.IsStrictlyLE d] [∀ (n : ℤ), Projective (K.X n)] :
     K.IsKProjective := by

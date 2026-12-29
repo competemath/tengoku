@@ -2,7 +2,7 @@
 Copyright (c) 2026 Scott Carnahan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Scott Carnahan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -31,6 +31,7 @@ We implement the basic theory using `AddMonoidAlgebra` instead of `LaurentPolyno
 flexibility. The classical loop algebra is then written `loopAlgebra R ℤ L`.
 
 ## Main definitions
+
 * `LieAlgebra.loopAlgebra`: The tensor product of a Lie algebra with an `AddMonoidAlgebra`.
 * `LieAlgebra.loopAlgebra.toFinsupp`: A linear equivalence from the loop algebra to the space of
   finitely supported functions.
@@ -40,11 +41,13 @@ flexibility. The classical loop algebra is then written `loopAlgebra R ℤ L`.
   coefficients attached to a symmetric invariant bilinear form on the base Lie algebra.
 
 ## TODO
+
 * Evaluation representations
 * Construction of central extensions from invariant forms.
 * Positive energy representations induced from a fixed central character
 
 ## Tags
+
 lie ring, lie algebra, base change, Laurent polynomial
 -/
 
@@ -81,12 +84,10 @@ noncomputable instance [DecidableEq A] [AddCommMonoid A] :
     rw [decomposeTensor_apply] at hi hj ⊢
     obtain ⟨xi, rfl⟩ := hi
     obtain ⟨xj, rfl⟩ := hj
-    induction xi using TensorProduct.induction_on with
-    | zero => simp
+    induction xi using TensorProduct.inductionOn with
     | tmul x y =>
       simp only [LinearMap.rTensor_tmul, Submodule.subtype_apply]
-      induction xj using TensorProduct.induction_on with
-      | zero => simp
+      induction xj using TensorProduct.inductionOn with
       | tmul u v =>
         obtain ⟨x, hx⟩ := x
         obtain ⟨u, hu⟩ := u
@@ -113,17 +114,11 @@ open scoped Classical in
 def toFinsupp : loopAlgebra R A L ≃ₗ[R] A →₀ L :=
   TensorProduct.equivFinsuppOfBasisLeft (AddMonoidAlgebra.basis A R)
 
-/--
-@isnad1 id=eq.0h5v.s9.10ae503ceca0 from=seed src=0 shape=99a65dba vocab=2317864d
--/
 @[simp]
 lemma toFinsupp_symm_single (c : A) (z : L) :
     (toFinsupp R A L).symm (Finsupp.single c z) = AddMonoidAlgebra.single c 1 ⊗ₜ[R] z := by
   simp [toFinsupp]
 
-/--
-@isnad1 id=eq.0h5v.s9.1e17ace267d7 from=seed src=0 shape=8d040d7b vocab=217039e3
--/
 @[simp]
 lemma toFinsupp_single_tmul (c : A) (z : L) :
     (toFinsupp R A L (AddMonoidAlgebra.single c 1 ⊗ₜ[R] z)) = Finsupp.single c z := by
@@ -159,7 +154,7 @@ def residuePairing [AddCommGroup A] [DistribSMul A R] [SMulCommClass A R R]
 open LieModule in
 /-- A 2-cochain on a loop algebra given by an invariant bilinear form. When `A = ℤ`, the alternating
 condition amounts to the fact that Res f df = 0. -/
-def twoCochainOfBilinear [CommRing A] [IsAddTorsionFree R] [Algebra A R]
+def twoCochainOfBilinear [CommRing A] [HasUniqueDiv R] [Algebra A R]
     (Φ : LinearMap.BilinForm R L) (hΦ : Φ.IsSymm) :
     Cohomology.twoCochain R (loopAlgebra R A L) (TrivialLieModule R (loopAlgebra R A L) R) where
   val := (residuePairing R A L Φ).compr₂ (TrivialLieModule.equiv R (loopAlgebra R A L) R).symm
@@ -179,11 +174,8 @@ def twoCochainOfBilinear [CommRing A] [IsAddTorsionFree R] [Algebra A R]
     · exact Or.inr <| Finset.mem_image.mpr ⟨-x, by simp [h]⟩
     · exact Or.inl <| by simpa using h
 
-/--
-@isnad1 id=eq.1h6v.s14.4462049541a0 from=seed src=0 shape=54458baa vocab=af4655fa
--/
 @[simp]
-lemma twoCochainOfBilinear_apply_apply [CommRing A] [IsAddTorsionFree R] [Algebra A R]
+lemma twoCochainOfBilinear_apply_apply [CommRing A] [HasUniqueDiv R] [Algebra A R]
     (Φ : LinearMap.BilinForm R L) (hΦ : Φ.IsSymm) (x y : loopAlgebra R A L) :
     twoCochainOfBilinear R A L Φ hΦ x y =
       (TrivialLieModule.equiv R (loopAlgebra R A L) R).symm (residuePairing R A L Φ x y) :=
@@ -192,7 +184,7 @@ lemma twoCochainOfBilinear_apply_apply [CommRing A] [IsAddTorsionFree R] [Algebr
 open LieModule in
 /-- A 2-cocycle on a loop algebra given by an invariant bilinear form. -/
 @[simps]
-def twoCocycleOfBilinear [CommRing A] [IsAddTorsionFree R] [Algebra A R]
+def twoCocycleOfBilinear [CommRing A] [HasUniqueDiv R] [Algebra A R]
     (Φ : LinearMap.BilinForm R L) (hΦ : Φ.lieInvariant L) (hΦs : Φ.IsSymm) :
     Cohomology.twoCocycle R (loopAlgebra R A L) (TrivialLieModule R (loopAlgebra R A L) R) where
   val := twoCochainOfBilinear R A L Φ hΦs

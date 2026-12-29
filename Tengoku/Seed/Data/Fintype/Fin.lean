@@ -2,12 +2,12 @@
 Copyright (c) 2021 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Interval.Finset.Fin
 public import Tengoku.Seed.Data.Vector.Basic
+public import Tengoku.Seed.Order.Interval.Finset.Fin
 
 /-!
 # The structure of `Fintype (Fin n)`
@@ -54,13 +54,20 @@ theorem card_filter_univ_succ' (p : Fin (n + 1) → Prop) [DecidablePred p] :
     #{x | p x} = ite (p 0) 1 0 + #{x | p (.succ x)} := by
   rw [card_filter_univ_succ]; split_ifs <;> simp [add_comm]
 
-theorem card_filter_univ_eq_vector_get_eq_count [DecidableEq α] (a : α) (v : List.Vector α n) :
-    #{i | v.get i = a} = v.toList.count a := by
+theorem _root_.List.Vector.countP_toList (p : α → Bool) (v : List.Vector α n) :
+    v.toList.countP p = #{i | p (v.get i)} := by
   induction v with
   | nil => simp
   | @cons n x xs hxs =>
     simp_rw [card_filter_univ_succ', Vector.get_cons_zero, Vector.toList_cons, Vector.get_cons_succ,
-      hxs, List.count_cons, add_comm (ite (x = a) 1 0), beq_iff_eq]
+      ← hxs, List.countP_cons, add_comm (ite (p x = true) 1 0)]
+
+theorem _root_.List.Vector.count_toList [DecidableEq α] (a : α) (v : List.Vector α n) :
+    v.toList.count a = #{i | v.get i = a} := by
+  simp [List.count_eq_countP, List.Vector.countP_toList]
+
+@[deprecated List.Vector.count_toList (since := "2026-10-19")]
+alias card_filter_univ_eq_vector_get_eq_count := List.Vector.count_toList
 
 /--
 Given a "downward-closed" predicate `p` on `Fin n` (which could be spelt `Antitone p`),
@@ -91,3 +98,19 @@ lemma _root_.Finset.sup_fin_univ [SemilatticeSup α] [OrderBot α] {n : ℕ} (f 
   rw [← image_fin_univ, sup_image, Function.comp_def]
 
 end Fin
+
+namespace List
+
+variable {α : Type*} {n : ℕ}
+
+@[simp]
+theorem countP_ofFn (f : Fin n → α) (p : α → Bool) :
+    (ofFn f).countP p = #{i | p (f i)} := by
+  simp [← Vector.toList_ofFn, Vector.countP_toList]
+
+@[simp]
+theorem count_ofFn [DecidableEq α] (f : Fin n → α) (a : α) :
+    (ofFn f).count a = #{i | f i = a} := by
+  simp [← Vector.toList_ofFn, Vector.count_toList]
+
+end List

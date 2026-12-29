@@ -2,17 +2,21 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.Projective
-public import Tengoku.Seed.LinearAlgebra.Matrix.ToLin
-public import Tengoku.Seed.LinearAlgebra.Matrix.SemiringInverse
 public import Tengoku.Seed.LinearAlgebra.InvariantBasisNumber
+public import Tengoku.Seed.LinearAlgebra.Matrix.ToLin
+
+import Tengoku.Seed.LinearAlgebra.Matrix.SemiringInverse
 
 /-!
 # Invertible matrices over a ring with invariant basis number are square.
+
+## References
+
+* {cite "lam1999"}[T. Y. Lam, _Lectures on Modules and Rings_]
 -/
 
 public section
@@ -55,7 +59,7 @@ theorem invariantBasisNumber_iff_matrix : InvariantBasisNumber R ↔ ∀ n m
     (toMatrixRight' e.symm) (by simp [← toMatrixRight'_comp]) (by simp [← toMatrixRight'_comp])
 
 /-- The rank condition is left-right symmetric. Note that the strong rank condition
-is not left-right symmetric, see Remark (1.32) in §1.1D of [lam_1999]. -/
+is not left-right symmetric, see Remark (1.32) in §1.1D of {cite "lam1999"}[Lam 1999]. -/
 protected theorem MulOpposite.rankCondition_iff : RankCondition Rᵐᵒᵖ ↔ RankCondition R := by
   simp_rw [rankCondition_iff_matrix, ← opEquiv.mapMatrix.forall_congr_right,
     ← opEquiv.mapMatrix.symm.injective.eq_iff]
@@ -64,7 +68,7 @@ protected theorem MulOpposite.rankCondition_iff : RankCondition Rᵐᵒᵖ ↔ R
   refine fun f ↦ .trans (forall_congr' fun g ↦ ?_) (transposeAddEquiv ..).forall_congr_right
   rw [← (transposeAddEquiv ..).injective.eq_iff]
   congrm (?_ = ?_ → _)
-  · ext; simp [map, mul_apply]
+  · ext; simp [map, Matrix.mul_apply]
   · simp
 
 /-- Invariant basis number is left-right symmetric. -/
@@ -77,7 +81,9 @@ protected theorem MulOpposite.invariantBasisNumber_iff :
   refine fun f ↦ .trans (forall_congr' fun g ↦ ?_) (transposeAddEquiv ..).forall_congr_right
   rw [← (transposeAddEquiv ..).injective.eq_iff, ← (transposeAddEquiv (Fin m) ..).injective.eq_iff]
   congrm (?_ = ?_ → ?_ = ?_ → _)
-  iterate 2 ext; simp [map, mul_apply]; simp
+  iterate 2
+  · ext; simp [map, Matrix.mul_apply]
+  · simp
 
 instance [RankCondition R] : RankCondition Rᵐᵒᵖ := MulOpposite.rankCondition_iff.mpr ‹_›
 
@@ -94,9 +100,11 @@ theorem Matrix.square_of_invertible (M : Matrix n m R) (N : Matrix m n R) (h : M
   card_eq_of_linearEquiv R (Matrix.toLinearEquivRight'OfInv h' h)
 
 open Function in
-/-- Nontrivial commutative semirings `R` satisfy the rank condition.
+/--
+Nontrivial commutative semirings `R` satisfy the rank condition.
 
 If `R` is moreover a ring, then it satisfies the strong rank condition, see
-`commRing_strongRankCondition`. It is unclear whether this generalizes to semirings. -/
+`commRing_strongRankCondition`. It is unclear whether this generalizes to semirings.
+-/
 instance (priority := 100) rankCondition_of_nontrivial_of_commSemiring {R : Type*}
     [CommSemiring R] [Nontrivial R] : RankCondition R := inferInstance

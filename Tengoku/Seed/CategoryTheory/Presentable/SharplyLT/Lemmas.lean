@@ -2,12 +2,11 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Presentable.SharplyLT.Basic
-public import Tengoku.Seed.SetTheory.Cardinal.Arithmetic
 
 /-!
 # Lemmas about sharply smaller regular cardinals
@@ -20,8 +19,9 @@ any small family of regular cardinals, there exists a regular cardinal
 that is sharply greater than all the cardinals in the family.
 
 ## References
-* [Adámek, J. and Rosický, J., *Locally presentable and accessible categories*][Adamek_Rosicky_1994]
 
+* {cite "Adamek_Rosicky_1994"}[J. Adámek, J. Rosický,
+  _Locally presentable and accessible categories_]
 -/
 
 @[expose] public section
@@ -69,7 +69,7 @@ lemma of_pow_lt {κ₁ κ₂ : Cardinal.{u}} [Fact κ₁.IsRegular] [Fact κ₂.
     rw [hasCardinalLT_iff_of_equiv (Equiv.Set.univ _)]
     refine HasCardinalLT.of_surjective ?_ _ (SetCardinalLT.fromSigma_surjective _ _)
     refine hasCardinalLT_sigma _ _ ?_ (fun ⟨α, hα⟩ ↦ ?_)
-    · refine lt_of_le_of_lt (le_trans ?_ (Cardinal.mk_iio_le_lift κ₁)) (by simpa)
+    · refine lt_of_le_of_lt (le_trans ?_ (Cardinal.mk_Iio_le_lift κ₁)) (by simpa)
       rw [lift_id'.{u, u + 1}]
     · simpa [hasCardinalLT_iff_cardinal_mk_lt] using
         h _ _ hα (by rwa [hasCardinalLT_iff_cardinal_mk_lt] at hX))

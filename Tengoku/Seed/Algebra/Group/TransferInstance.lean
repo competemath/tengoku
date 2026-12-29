@@ -2,7 +2,7 @@
 Copyright (c) 2018 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,10 +16,10 @@ public import Tengoku.Seed.Data.Fintype.Basic
 In this file we prove lemmas of the following form: if `β` has a group structure and `α ≃ β`
 then `α` has a group structure, and similarly for monoids, semigroups and so on.
 
-### Implementation details
+## Implementation notes
 
 When adding new definitions that transfer type-classes across an equivalence, please use
-`abbrev`. See note [reducible non-instances].
+`abbrev`. See {library_note}`reducible non-instances`.
 -/
 
 @[expose] public section
@@ -206,6 +206,6 @@ lemma exists_type_univ_nonempty_mulEquiv.{u, v} (G : Type u) [Group G] [Finite G
   let f : Fin n ≃ ULift (Fin n) := Equiv.ulift.symm
   let e : G ≃ ULift (Fin n) := e.trans f
   let groupH : Group (ULift (Fin n)) := e.symm.group
-  exact ⟨ULift (Fin n), groupH, inferInstance, ⟨MulEquiv.symm <| e.symm.mulEquiv⟩⟩
+  exact ⟨ULift (Fin n), groupH, inferInstance, ⟨MulEquiv.symm e.symm.mulEquiv⟩⟩
 
 end Finite

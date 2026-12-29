@@ -2,18 +2,17 @@
 Copyright (c) 2026 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.KrullDimension.Field
 public import Tengoku.Seed.RingTheory.LocalRing.MaximalIdeal.Basic
-public import Tengoku.Seed.RingTheory.Nakayama
+
+import Tengoku.Seed.RingTheory.Nakayama
 
 /-!
-
 # Lemmas about square of maximal ideal of local ring
-
 -/
 
 public section
@@ -35,9 +34,3 @@ the square of the maximal ideal is strictly contained in the maximal ideal. -/
 lemma IsLocalRing.maximalIdeal_sq_lt_of_ringKrullDim_ne_zero (h : ringKrullDim R ≠ 0) :
     (maximalIdeal R) ^ 2 < maximalIdeal R :=
   (maximalIdeal_sq_lt_maximalIdeal R).mpr (ringKrullDim_eq_zero_of_isField.mt h)
-
-@[deprecated "Use `IsLocalRing.maximalIdeal_sq_lt_of_ringKrullDim_ne_zero` instead"
-  (since := "2026-05-13")]
-lemma IsLocalRing.maximalIdeal_sq_lt (h : 0 < ringKrullDim R) :
-    (maximalIdeal R) ^ 2 < maximalIdeal R :=
-  IsLocalRing.maximalIdeal_sq_lt_of_ringKrullDim_ne_zero h.ne.symm

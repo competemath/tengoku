@@ -2,14 +2,13 @@
 Copyright (c) 2024 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.AlgebraicGeometry.Morphisms.FiniteType
 public import Tengoku.Seed.AlgebraicGeometry.Noetherian
-public import Tengoku.Seed.AlgebraicGeometry.Stalk
 public import Tengoku.Seed.AlgebraicGeometry.Properties
+public import Tengoku.Seed.AlgebraicGeometry.Stalk
 
 /-!
 # Spreading out morphisms
@@ -18,8 +17,10 @@ Under certain conditions, a morphism on stalks `Spec 𝒪_{X, x} ⟶ Spec 𝒪_{
 out into a neighborhood of `x`.
 
 ## Main result
+
 Given `S`-schemes `X Y` and points `x : X` `y : Y` over `s : S`.
 Suppose we have the following diagram of `S`-schemes
+
 ```
 Spec 𝒪_{X, x} ⟶ X
     |
@@ -27,7 +28,9 @@ Spec 𝒪_{X, x} ⟶ X
     ↓
 Spec 𝒪_{Y, y} ⟶ Y
 ```
+
 We would like to spread `Spec(φ)` out to an `S`-morphism on an open subscheme `U ⊆ X`
+
 ```
 Spec 𝒪_{X, x} ⟶ U ⊆ X
     |             |
@@ -35,15 +38,14 @@ Spec 𝒪_{X, x} ⟶ U ⊆ X
     ↓             ↓
 Spec 𝒪_{Y, y} ⟶ Y
 ```
-- `AlgebraicGeometry.spread_out_unique_of_isGermInjective`:
+* `AlgebraicGeometry.spread_out_unique_of_isGermInjective`:
   The lift is "unique" if the germ map is injective at `x`.
-- `AlgebraicGeometry.spread_out_of_isGermInjective`:
+* `AlgebraicGeometry.spread_out_of_isGermInjective`:
   The lift exists if `Y` is locally of finite type and the germ map is injective at `x`.
 
 ## TODO
 
 Show that certain morphism properties can also be spread out.
-
 -/
 
 public section
@@ -61,9 +63,6 @@ variable {X Y S : Scheme.{u}} (f : X ⟶ Y) (sX : X ⟶ S) (sY : Y ⟶ S) {R A :
 class Scheme.IsGermInjectiveAt (X : Scheme.{u}) (x : X) : Prop where
   cond : ∃ (U : X.Opens) (hx : x ∈ U), IsAffineOpen U ∧ Function.Injective (X.presheaf.germ U x hx)
 
-/--
-@isnad1 id=injectiv.4h4v.s11.a15645ba1cdc from=seed src=0 shape=5a66536b vocab=37fd7651
--/
 lemma injective_germ_basicOpen (U : X.Opens) (hU : IsAffineOpen U)
     (x : X) (hx : x ∈ U) (f : Γ(X, U))
     (hf : x ∈ X.basicOpen f)
@@ -78,17 +77,11 @@ lemma injective_germ_basicOpen (U : X.Opens) (hU : IsAffineOpen U)
   swap; · exact @isUnit_of_invertible _ _ _ (@IsLocalization.invertible_mk'_one ..)
   rw [H _ ht, IsLocalization.mk'_zero]
 
-/--
-@isnad1 id=ex.0h2v.s10.f8f8cf81d882 from=seed src=0 shape=05a62697 vocab=71c61fd4
--/
 lemma Scheme.exists_germ_injective (X : Scheme.{u}) (x : X) [X.IsGermInjectiveAt x] :
     ∃ (U : X.Opens) (hx : x ∈ U),
       IsAffineOpen U ∧ Function.Injective (X.presheaf.germ U x hx) :=
   Scheme.IsGermInjectiveAt.cond
 
-/--
-@isnad1 id=ex.1h3v.s10.456e73404b95 from=seed src=0 shape=9a4b7964 vocab=d9c5acaa
--/
 lemma Scheme.exists_le_and_germ_injective (X : Scheme.{u}) (x : X) [X.IsGermInjectiveAt x]
     (V : X.Opens) (hxV : x ∈ V) :
     ∃ (U : X.Opens) (hx : x ∈ U),
@@ -110,9 +103,6 @@ instance (x : X) [X.IsGermInjectiveAt x] [IsOpenImmersion f] :
 
 set_option backward.isDefEq.respectTransparency.types false in
 variable {f} in
-/--
-@isnad1 id=iff.0h4v.s7.cbd71dd4419e from=seed src=0 shape=5d68a02d vocab=fc97dcb9
--/
 lemma isGermInjectiveAt_iff_of_isOpenImmersion {x : X} [IsOpenImmersion f] :
     Y.IsGermInjectiveAt (f x) ↔ X.IsGermInjectiveAt x := by
   refine ⟨fun H ↦ ?_, fun _ ↦ inferInstance⟩
@@ -122,7 +112,7 @@ lemma isGermInjectiveAt_iff_of_isOpenImmersion {x : X} [IsOpenImmersion f] :
   obtain rfl : f ''ᵁ V = U := Subtype.ext_iff.mp (Subtype.ext_iff.mp hV)
   obtain ⟨y, hy, e : f y = f x⟩ := hxU
   obtain rfl := f.isOpenEmbedding.injective e
-  refine ⟨V, hy, V.2, ?_⟩
+  refine ⟨V, hy, V.property, ?_⟩
   replace H := ((MorphismProperty.injective CommRingCat).cancel_right_of_respectsIso _
     (f.stalkMap y)).mpr H
   replace H := ((MorphismProperty.injective CommRingCat).cancel_left_of_respectsIso
@@ -137,9 +127,6 @@ This is typically satisfied when `X` is integral or locally Noetherian.
 -/
 abbrev Scheme.IsGermInjective (X : Scheme.{u}) := ∀ x : X, X.IsGermInjectiveAt x
 
-/--
-@isnad1 id=isgermin.0h2v.s5.bf75b65cd7bb from=seed src=0 shape=8a1f4c4f vocab=128280c2
--/
 lemma Scheme.IsGermInjective.of_openCover
     {X : Scheme.{u}} (𝒰 : X.OpenCover) [∀ i, (𝒰.X i).IsGermInjective] : X.IsGermInjective := by
   intro x
@@ -147,16 +134,13 @@ lemma Scheme.IsGermInjective.of_openCover
   infer_instance
 
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=isgermin.1h1v.s8.c9d60255d4e2 from=seed src=0 shape=edf5fb1c vocab=95af24b9
--/
 protected
 lemma Scheme.IsGermInjective.Spec
     (H : ∀ I : Ideal R, I.IsPrime →
       ∃ f : R, f ∉ I ∧ ∀ (x y : R), y * x = 0 → y ∉ I → ∃ n, f ^ n * x = 0) :
     (Spec R).IsGermInjective := by
   refine fun p ↦ ⟨?_⟩
-  obtain ⟨f, hf, H⟩ := H p.asIdeal p.2
+  obtain ⟨f, hf, H⟩ := H p.asIdeal p.isPrime
   refine ⟨PrimeSpectrum.basicOpen f, hf, ?_, ?_⟩
   · rw [← basicOpen_eq_of_affine]
     exact (isAffineOpen_top (Spec R)).basicOpen _
@@ -198,9 +182,9 @@ instance (priority := 100) [IsLocallyNoetherian X] : X.IsGermInjective := by
   choose f hf using fun x ↦ (hJ x).mp
   obtain ⟨s, hs⟩ := (isNoetherianRing_iff_ideal_fg R).mp ‹_› J
   have hs' : (s : Set R) ⊆ J := hs ▸ Ideal.subset_span
-  refine ⟨_, (s.attach.prod fun x ↦ f x (hs' x.2)).2, fun x y e hy ↦ ⟨1, ?_⟩⟩
+  refine ⟨_, (s.attach.prod fun x ↦ f x (hs' x.property)).property, fun x y e hy ↦ ⟨1, ?_⟩⟩
   rw [pow_one, mul_comm, ← smul_eq_mul, ← Submodule.mem_annihilator_span_singleton]
-  refine SetLike.le_def.mp ?_ ((hJ x).mpr ⟨⟨y, hy⟩, e⟩)
+  refine mem_of_le_of_mem ?_ ((hJ x).mpr ⟨⟨y, hy⟩, e⟩)
   rw [← hs, Ideal.span_le]
   intro i hi
   rw [SetLike.mem_coe, Submodule.mem_annihilator_span_singleton, smul_eq_mul,
@@ -216,7 +200,6 @@ If `f` and `g` agree on the stalk of `x`, then they agree on an open neighborhoo
 provided `X` is "germ-injective" at `x` (e.g. when it's integral or locally Noetherian).
 
 TODO: The condition on `X` is unnecessary when `Y` is locally of finite type.
-@isnad1 id=ex.2h5v.s10.07b006291432 from=seed src=0 shape=477e9369 vocab=2159601e
 -/
 @[stacks 0BX6]
 lemma spread_out_unique_of_isGermInjective {x : X} [X.IsGermInjectiveAt x]
@@ -251,7 +234,6 @@ set_option backward.isDefEq.respectTransparency.types false in
 /--
 A variant of `spread_out_unique_of_isGermInjective`
 whose condition is an equality of scheme morphisms instead of ring homomorphisms.
-@isnad1 id=ex.1h5v.s7.1db145b55e64 from=seed src=0 shape=e9a4749c vocab=943f70b4
 -/
 lemma spread_out_unique_of_isGermInjective' {x : X} [X.IsGermInjectiveAt x]
     (f g : X ⟶ Y)
@@ -263,9 +245,6 @@ lemma spread_out_unique_of_isGermInjective' {x : X} [X.IsGermInjectiveAt x]
     rw [← cancel_mono (Y.fromSpecStalk _)]
     simpa [Scheme.SpecMap_stalkSpecializes_fromSpecStalk]
 
-/--
-@isnad1 id=ex.3h8v.s11.63aa816ed118 from=seed src=0 shape=b2dba553 vocab=7f98d11e
--/
 lemma exists_lift_of_germInjective_aux {U : X.Opens} {x : X} (hxU)
     (φ : A ⟶ X.presheaf.stalk x) (φRA : R ⟶ A) (φRX : R ⟶ Γ(X, U))
     (hφRA : RingHom.FiniteType φRA.hom)
@@ -283,7 +262,7 @@ lemma exists_lift_of_germInjective_aux {U : X.Opens} {x : X} (hxU)
   let := (φRX ≫ X.presheaf.germ U x hxU).hom.toAlgebra
   let := (φRX ≫ X.presheaf.map (homOfLE (inf_le_right (a := s.inf W))).op).hom.toAlgebra
   let φ' : A →ₐ[R] X.presheaf.stalk x :=
-    { φ.hom with commutes' := DFunLike.congr_fun (congr_arg CommRingCat.Hom.hom e) }
+    { φ.hom with commutes' := DFunLike.congr_fun congr($(e).hom) }
   let ψ : Γ(X, s.inf W ⊓ U) →ₐ[R] X.presheaf.stalk x :=
     { (X.presheaf.germ _ x H).hom with commutes' := fun x ↦ X.presheaf.germ_res_apply _ _ _ _ }
   change AlgHom.range φ' ≤ AlgHom.range ψ
@@ -296,13 +275,14 @@ lemma exists_lift_of_germInjective_aux {U : X.Opens} {x : X} (hxU)
 Suppose `X` is a scheme, `x : X` such that the germ map at `x` is (locally) injective,
 and `U` is a neighborhood of `x`.
 Given a commutative diagram of `CommRingCat`
+
 ```
 R ⟶ Γ(X, U)
 ↓    ↓
 A ⟶ 𝒪_{X, x}
 ```
+
 such that `R` is of finite type over `A`, we may lift `A ⟶ 𝒪_{X, x}` to some `A ⟶ Γ(X, V)`.
-@isnad1 id=ex.3h8v.s10.dc64fb42f10b from=seed src=0 shape=5b4ecb0b vocab=620a5c0a
 -/
 lemma exists_lift_of_germInjective {x : X} [X.IsGermInjectiveAt x] {U : X.Opens} (hxU : x ∈ U)
     (φ : A ⟶ X.presheaf.stalk x) (φRA : R ⟶ A) (φRX : R ⟶ Γ(X, U))
@@ -320,7 +300,7 @@ lemma exists_lift_of_germInjective {x : X} [X.IsGermInjectiveAt x] {U : X.Opens}
   refine ⟨V', hxV', CommRingCat.ofHom (e.symm.toRingHom.comp
     (φ.hom.codRestrict _ (fun x ↦ hf' (hV ⟨x, rfl⟩)))), iV'V.trans iVU, hV', ?_, ?_⟩
   · ext a
-    change φ a = (e (e.symm _)).1
+    change φ a = (e (e.symm _)).val
     simp only [RingEquiv.apply_symm_apply]
     rfl
   · ext a
@@ -336,6 +316,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 /--
 Given `S`-schemes `X Y` and points `x : X` `y : Y` over `s : S`.
 Suppose we have the following diagram of `S`-schemes
+
 ```
 Spec 𝒪_{X, x} ⟶ X
     |
@@ -343,7 +324,9 @@ Spec 𝒪_{X, x} ⟶ X
     ↓
 Spec 𝒪_{Y, y} ⟶ Y
 ```
+
 Then the map `Spec(φ)` spreads out to an `S`-morphism on an open subscheme `U ⊆ X`,
+
 ```
 Spec 𝒪_{X, x} ⟶ U ⊆ X
     |             |
@@ -351,11 +334,11 @@ Spec 𝒪_{X, x} ⟶ U ⊆ X
     ↓             ↓
 Spec 𝒪_{Y, y} ⟶ Y
 ```
+
 provided that `Y` is locally of finite type over `S` and
 `X` is "germ-injective" at `x` (e.g. when it's integral or locally Noetherian).
 
 TODO: The condition on `X` is unnecessary when `Y` is locally of finite presentation.
-@isnad1 id=ex.2h8v.s11.8a96a0dfd61d from=seed src=0 shape=94006dd1 vocab=b817a5e2
 -/
 @[stacks 0BX6]
 lemma spread_out_of_isGermInjective [LocallyOfFiniteType sY] {x : X} [X.IsGermInjectiveAt x] {y : Y}
@@ -369,7 +352,7 @@ lemma spread_out_of_isGermInjective [LocallyOfFiniteType sY] {x : X} [X.IsGermIn
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (sX x)) isOpen_univ
   have hyU : sY y ∈ U := e ▸ hxU
   obtain ⟨_, ⟨V : Y.Opens, hV, rfl⟩, hyV, iVU⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hyU (sY ⁻¹ᵁ U).2
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hyU (sY ⁻¹ᵁ U).is_open'
   have : sY.appLE U V iVU ≫ Y.presheaf.germ V y hyV ≫ φ =
       sX.app U ≫ X.presheaf.germ (sX ⁻¹ᵁ U) x hxU := by
     rw [Scheme.Hom.appLE, Category.assoc, Y.presheaf.germ_res_assoc,
@@ -396,7 +379,6 @@ provided that `Y` is locally of finite type over `S` and
 `X` is "germ-injective" at `x` (e.g. when it's integral or locally Noetherian).
 
 TODO: The condition on `X` is unnecessary when `Y` is locally of finite presentation.
-@isnad1 id=ex.1h7v.s8.0f1c67689304 from=seed src=0 shape=149830e8 vocab=5d9769b8
 -/
 lemma spread_out_of_isGermInjective' [LocallyOfFiniteType sY] {x : X} [X.IsGermInjectiveAt x]
     (φ : Spec (X.presheaf.stalk x) ⟶ Y)

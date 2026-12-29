@@ -2,19 +2,19 @@
 Copyright (c) 2025 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck, David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Order.Filter.AtTopBot.Archimedean
-public import Tengoku.Seed.Order.Filter.Prod
 public import Tengoku.Seed.Order.Interval.Finset.Defs
+
+import Tengoku.Seed.Order.Filter.Prod
 
 /-!
 # Limits of intervals along filters
 
 This file contains some lemmas about how filters `Ixx` behave as the endpoints tend to `±∞`.
-
 -/
 
 public section

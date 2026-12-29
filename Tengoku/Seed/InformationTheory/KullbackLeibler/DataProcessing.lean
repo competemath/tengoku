@@ -2,20 +2,19 @@
 Copyright (c) 2026 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne, Lorenzo Luccioli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Tengoku.Seed.InformationTheory.KullbackLeibler.Basic
 public import Tengoku.Seed.Probability.Kernel.Composition.MeasureComp
+public import Tengoku.Seed.Probability.Notation
 
 import Tengoku.Seed.Analysis.Convex.Approximation
 import Tengoku.Seed.Analysis.Convex.Deriv
 import Tengoku.Seed.InformationTheory.KullbackLeibler.ChainRule
 import Tengoku.Seed.MeasureTheory.Function.ConditionalExpectation.CondJensen
 import Tengoku.Seed.MeasureTheory.Function.ConditionalExpectation.RadonNikodym
-public import Tengoku.Seed.Probability.Notation
 
 /-!
 # Data processing inequality for the Kullback-Leibler divergence
@@ -33,7 +32,6 @@ Let `μ, ν` be finite measures on `𝓧`, with sigma-algebra `m𝓧`.
 * `klDiv_trim_le`: `klDiv (μ.trim hm) (ν.trim hm) ≤ klDiv μ ν` for a sub-sigma-algebra `m` of `m𝓧`
   (with `hm : m ≤ m𝓧`).
 * `klDiv_comp_right_le`: `klDiv (κ ∘ₘ μ) (κ ∘ₘ ν) ≤ klDiv μ ν` for a Markov kernel `κ`.
-
 -/
 
 public section

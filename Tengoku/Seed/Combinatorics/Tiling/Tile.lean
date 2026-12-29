@@ -2,12 +2,12 @@
 Copyright (c) 2026 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Action.Pointwise.Set.Finite
 public import Tengoku.Seed.Algebra.Group.Action.Pointwise.Set.Basic
+public import Tengoku.Seed.Algebra.Group.Action.Pointwise.Set.Finite
 public import Tengoku.Seed.Algebra.Group.Subgroup.Ker
 public import Tengoku.Seed.GroupTheory.Coset.Defs
 
@@ -50,19 +50,16 @@ be used with the theory here.
 
 * `Prototile G X`: A prototile in `X` as acted on by `G`, carrying the information of a subgroup of
   the stabilizer that says when two copies of the prototile are considered the same.
-
 * `Protoset G X ιₚ`: An indexed family of prototiles.
-
 * `PlacedTile ps`: An image of a tile in the protoset `ps`.
 
 ## References
 
-* [Branko Grünbaum and G. C. Shephard, *Tilings and Patterns*][GrunbaumShephard1987]
-* [Chaim Goodman-Strauss, *Open Questions in Tiling*][GoodmanStrauss2000]
-* [Rachel Greenfeld and Terence Tao, *A counterexample to the periodic tiling
-  conjecture*][GreenfeldTao2024]
+* {cite "GrunbaumShephard1987"}[B. Grünbaum, G. C. Shephard, _Tilings and Patterns_]
+* {cite "GoodmanStrauss2000"}[C. Goodman-Strauss, _Open Questions in Tiling_]
+* {cite "GreenfeldTao2024"}[R. Greenfeld, T. Tao,
+  _A counterexample to the periodic tiling conjecture_]
 -/
-
 
 @[expose] public section
 
@@ -199,7 +196,7 @@ directly. -/
     fun a b r ↦ by
       rw [QuotientGroup.leftRel_eq] at r
       rw [eq_comm, ← inv_smul_eq_iff, smul_smul, ← MulAction.mem_stabilizer_iff]
-      exact SetLike.le_def.1 (Subgroup.map_subtype_le _) r
+      exact mem_of_le_of_mem (Subgroup.map_subtype_le _) r
 
 instance : CoeOut (PlacedTile ps) (Set X) where
   coe := coeSet
@@ -244,7 +241,7 @@ instance : SMul G (PlacedTile ps) where
 
 @[simp] lemma smul_mk_mk (g h : G) (i : ιₚ) : g • (⟨i, ⟦h⟧⟩ : PlacedTile ps) = ⟨i, g * h⟩ := rfl
 
-@[simp] lemma smul_mk_coe (g h : G) (i : ιₚ) : g • (⟨i, h⟩ : PlacedTile ps) = ⟨i, g * h⟩ := rfl
+lemma smul_mk_coe (g h : G) (i : ιₚ) : g • (⟨i, h⟩ : PlacedTile ps) = ⟨i, g * h⟩ := rfl
 
 @[simp] lemma smul_index (g : G) (pt : PlacedTile ps) : (g • pt).index = pt.index := by
   induction pt using PlacedTile.induction_on

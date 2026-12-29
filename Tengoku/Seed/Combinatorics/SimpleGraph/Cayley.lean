@@ -2,7 +2,7 @@
 Copyright (c) 2026 Edward van de Meent. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Edward van de Meent
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,7 @@ public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Basic
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Basic
 
 /-!
-### Definition of Cayley graphs
+# Definition of Cayley graphs
 
 This file defines and proves several fact about Cayley graphs.
 A Cayley graph over type `M` with generators `s : Set M` is a graph in which two vertices `u ≠ v`
@@ -22,10 +22,10 @@ The elements of `s` are called generators.
 * `SimpleGraph.mulCayley s`: the Cayley graph over `M` induced by `[Mul M]` with generators `s`.
 * `SimpleGraph.addCayley s`: the Cayley graph over `M` induced by `[Add M]` with generators `s`.
 
-## TODOS
+## TODO
+
 * Add API describing behaviour w/r/t `MulOpposite`.
 * Add lemma showing this graph is the same as `SimpleGraph.circulantGraph` in appropriate settings.
-
 -/
 
 @[expose] public section
@@ -128,6 +128,7 @@ lemma mulCayley_adj (u v : M) :
   simp [mulCayley_adj', ← eq_inv_mul_iff_mul_eq (b := u), ← inv_mul_eq_iff_eq_mul (a := v),
     and_or_left, exists_or]
 
+open scoped Pointwise in
 @[to_additive (attr := simp)]
 theorem mulCayley_inv : mulCayley s⁻¹ = mulCayley s := by
   ext u v

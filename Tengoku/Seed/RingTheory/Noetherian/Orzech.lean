@@ -2,14 +2,14 @@
 Copyright (c) 2018 Mario Carneiro, Kevin Buzzard. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Kevin Buzzard
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.Submodule.IterateMapComap
-public import Tengoku.Seed.Order.PartialSups
 public import Tengoku.Seed.RingTheory.Noetherian.Basic
 public import Tengoku.Seed.RingTheory.OrzechProperty
+
+import Tengoku.Seed.Algebra.Module.Submodule.IterateMapComap
 
 /-!
 # Noetherian rings have the Orzech property
@@ -20,6 +20,11 @@ public import Tengoku.Seed.RingTheory.OrzechProperty
   (not necessarily commutative), `M` is Noetherian, `i : N →ₗ[R] M` is injective,
   `f : N →ₗ[R] M` is surjective, then `f` is also injective.
 * `IsNoetherianRing.orzechProperty`: Any Noetherian ring satisfies the Orzech property.
+
+## References
+
+* {cite "djokovic1973"}[D. Ž. Djoković, _Epimorphisms of modules which must be isomorphisms_]
+* {cite "orzech1971"}[M. Orzech, _Onto endomorphisms are isomorphisms_]
 -/
 
 @[expose] public section
@@ -33,12 +38,12 @@ universe w
 variable {R M : Type*} {N : Type w} [Ring R] [AddCommGroup M] [Module R M] [AddCommGroup N]
   [Module R N] [IsNoetherian R M]
 
-/-- **Orzech's theorem** for Noetherian modules: if `R` is a ring (not necessarily commutative),
+/-- *Orzech's theorem* for Noetherian modules: if `R` is a ring (not necessarily commutative),
 `M` and `N` are `R`-modules, `M` is Noetherian, `i : N →ₗ[R] M` is injective,
 `f : N →ₗ[R] M` is surjective, then `f` is also injective. The proof here is adapted from
-Djoković's paper *Epimorphisms of modules which must be isomorphisms* [djokovic1973],
-utilizing `LinearMap.iterateMapComap`.
-See also Orzech's original paper: *Onto endomorphisms are isomorphisms* [orzech1971]. -/
+{cite "djokovic1973"}[D. Ž. Djoković, _Epimorphisms of modules which must be isomorphisms_],
+utilizing `LinearMap.iterateMapComap`. See also Orzech's original paper:
+{cite "orzech1971"}[_Onto endomorphisms are isomorphisms_]. -/
 theorem IsNoetherian.injective_of_surjective_of_injective (i f : N →ₗ[R] M)
     (hi : Injective i) (hf : Surjective f) : Injective f := by
   have := isNoetherian_of_injective i hi
@@ -47,7 +52,7 @@ theorem IsNoetherian.injective_of_surjective_of_injective (i f : N →ₗ[R] M)
   exact LinearMap.ker_eq_bot.1 <| bot_unique <|
     f.ker_le_of_iterateMapComap_eq_succ i ⊥ n (H _ (Nat.le_succ _)) hf hi
 
-/-- **Orzech's theorem** for Noetherian modules: if `R` is a ring (not necessarily commutative),
+/-- *Orzech's theorem* for Noetherian modules: if `R` is a ring (not necessarily commutative),
 `M` is a Noetherian `R`-module, `N` is a submodule, `f : N →ₗ[R] M` is surjective, then `f` is also
 injective. -/
 theorem IsNoetherian.injective_of_surjective_of_submodule

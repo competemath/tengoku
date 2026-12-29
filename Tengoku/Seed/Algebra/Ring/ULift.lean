@@ -2,14 +2,13 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.ULift
+public import Tengoku.Seed.Algebra.GroupWithZero.ULift
 public import Tengoku.Seed.Algebra.Ring.Equiv
 public import Tengoku.Seed.Data.Int.Cast.Basic
-public import Tengoku.Seed.Tactic.PPWithUniv
 
 /-!
 # `ULift` instances for ring
@@ -23,19 +22,24 @@ We also provide `ULift.ringEquiv : ULift R ≃+* R`.
 
 @[expose] public section
 
-
 universe u u₁ u₂
 
 variable {R : Type u}
 namespace ULift
 
-instance mulZeroClass {M₀ : Type*} [MulZeroClass M₀] : MulZeroClass (ULift M₀) where
-  zero_mul _ := (Equiv.ulift).injective (by simp)
-  mul_zero _ := (Equiv.ulift).injective (by simp)
+instance instLeftDistribClass
+    [Mul R] [Add R] [LeftDistribClass R] : LeftDistribClass (ULift R) where
+  left_distrib _ _ _ := (Equiv.ulift).injective (by simp [left_distrib])
+
+instance instRightDistribClass
+    [Mul R] [Add R] [RightDistribClass R] : RightDistribClass (ULift R) where
+  right_distrib _ _ _ := (Equiv.ulift).injective (by simp [right_distrib])
 
 instance distrib [Distrib R] : Distrib (ULift R) where
-  left_distrib _ _ _ := (Equiv.ulift).injective (by simp [left_distrib])
-  right_distrib _ _ _ := (Equiv.ulift).injective (by simp [right_distrib])
+
+instance hasDistribNeg [Mul R] [HasDistribNeg R] : HasDistribNeg (ULift R) where
+  neg_mul _ _ := Equiv.ulift.injective (by simp)
+  mul_neg _ _ := Equiv.ulift.injective (by simp)
 
 instance instNatCast [NatCast R] : NatCast (ULift R) := ⟨(up ·)⟩
 instance instIntCast [IntCast R] : IntCast (ULift R) := ⟨(up ·)⟩
@@ -96,7 +100,12 @@ def ringEquiv [NonUnitalNonAssocSemiring R] : ULift R ≃+* R where
   left_inv _ := rfl
   right_inv _ := rfl
 
+instance nonUnitalNonAssocCommSemiring [NonUnitalNonAssocCommSemiring R] :
+    NonUnitalNonAssocCommSemiring (ULift R) where
+
 instance nonUnitalCommSemiring [NonUnitalCommSemiring R] : NonUnitalCommSemiring (ULift R) where
+
+instance nonAssocCommSemiring [NonAssocCommSemiring R] : NonAssocCommSemiring (ULift R) where
 
 instance commSemiring [CommSemiring R] : CommSemiring (ULift R) where
 
@@ -108,15 +117,22 @@ instance nonAssocRing [NonAssocRing R] : NonAssocRing (ULift R) where
 
 instance ring [Ring R] : Ring (ULift R) where
 
+instance nonUnitalNonAssocCommRing [NonUnitalNonAssocCommRing R] :
+    NonUnitalNonAssocCommRing (ULift R) where
+
 instance nonUnitalCommRing [NonUnitalCommRing R] : NonUnitalCommRing (ULift R) where
 
+instance nonAssocCommRing [NonAssocCommRing R] : NonAssocCommRing (ULift R) where
+
 instance commRing [CommRing R] : CommRing (ULift R) where
+
+instance isDomain [Semiring R] [IsDomain R] : IsDomain (ULift R) where
 
 end ULift
 
 section RingHom
 
-variable {R S : Type*} [CommRing R] [CommRing S]
+variable {R S : Type*} [NonAssocSemiring R] [NonAssocSemiring S]
 
 /-- `ULift` is functorial for ring homomorphisms. -/
 @[pp_with_univ]

@@ -2,13 +2,12 @@
 Copyright (c) 2020 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Thomas Browning, Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Commutator  -- shake: keep (tactic dependency)
 public import Tengoku.Seed.Algebra.Order.Sub.Basic  -- shake: keep (tactic dependency)
-public import Tengoku.Seed.Tactic.FailIfNoProgress
 public import Tengoku.Seed.Tactic.Ring
 
 /-!
@@ -23,8 +22,8 @@ some `ring_nf` invocations.
 
 ## TODO
 
-- Surface non-progress-related errors from `repeat`.
-- Allow `group`s `ifUnchanged` behavior to be configurable.
+* Surface non-progress-related errors from `repeat`.
+* Allow `group`s `ifUnchanged` behavior to be configurable.
 
 ## Tags
 
@@ -61,7 +60,7 @@ For additive commutative groups, use the `abel` tactic instead.
 * `group at l1 l2 ...` normalizes at the given locations.
 
 Example:
-```lean
+```code lean
 example {G : Type} [Group G] (a b c d : G) (h : c = (a*b^2)*((b*b)⁻¹*a⁻¹)*d) : a*c*d⁻¹ = a := by
   group at h -- normalizes `h` which becomes `h : c = d`
   rw [h]     -- the goal is now `a*d*d⁻¹ = a`

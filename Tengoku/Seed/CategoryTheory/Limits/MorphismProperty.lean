@@ -2,16 +2,17 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Constructions.Over.Basic
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.OverAdjunction
 
+import Tengoku.Seed.CategoryTheory.Limits.Comma
+
 /-!
 # (Co)limits in subcategories of comma categories defined by morphism properties
-
 -/
 
 @[expose] public section
@@ -107,7 +108,6 @@ instance CostructuredArrow.closedUnderLimitsOfShape_discrete_empty [L.Faithful] 
     simpa [MorphismProperty.costructuredArrowObj_iff,
       P.costructuredArrow_iso_iff e] using P.id_mem (L.obj Y)
 
-set_option backward.defeqAttrib.useBackward true in
 lemma CostructuredArrow.isClosedUnderColimitsOfShape {J : Type*} [Category* J]
     {P : MorphismProperty T} [P.RespectsIso] [PreservesColimitsOfShape J L] [HasColimitsOfShape J A]
     (c : ∀ (D : J ⥤ T) [HasColimit D], Cocone D)
@@ -127,8 +127,7 @@ lemma CostructuredArrow.isClosedUnderColimitsOfShape {J : Type*} [Category* J]
       P.cancel_left_of_respectsIso]
     exact H _ _ d.prop_diag_obj
 
-set_option backward.defeqAttrib.useBackward true in
-lemma CostructuredArrow.closedUnderLimitsOfShape_walkingCospan [HasPullbacks A] [HasPullbacks T]
+lemma CostructuredArrow.closedUnderLimitsOfShape_walkingCospan [HasPullbacks A]
     [PreservesLimitsOfShape WalkingCospan L] (X : T)
     [P.IsStableUnderComposition] [P.IsStableUnderBaseChange]
     [P.HasOfPostcompProperty P] :
@@ -188,7 +187,6 @@ instance StructuredArrow.closedUnderColimitsOfShape_discrete_empty [L.Faithful] 
     simpa [MorphismProperty.structuredArrowObj_iff,
       P.structuredArrow_iso_iff e] using P.id_mem (L.obj Y)
 
-set_option backward.defeqAttrib.useBackward true in
 lemma StructuredArrow.isClosedUnderLimitsOfShape {J : Type*} [Category* J]
     {P : MorphismProperty T} [P.RespectsIso] [PreservesLimitsOfShape J L] [HasLimitsOfShape J A]
     (c : ∀ (D : J ⥤ T) [HasLimit D], Cone D)
@@ -218,12 +216,13 @@ instance Over.closedUnderLimitsOfShape_discrete_empty [P.ContainsIdentities] [P.
     (P.overObj (X := X)).IsClosedUnderLimitsOfShape (Discrete PEmpty.{1}) :=
   CostructuredArrow.closedUnderLimitsOfShape_discrete_empty P
 
-set_option backward.defeqAttrib.useBackward true in
-/-- Let `P` be stable under composition and base change. If `P` satisfies cancellation on the right,
+/--
+Let `P` be stable under composition and base change. If `P` satisfies cancellation on the right,
 the subcategory of `Over X` defined by `P` is closed under pullbacks.
 
 Without the cancellation property, this does not in general. Consider for example
-`P = Function.Surjective` on `Type`. -/
+`P = Function.Surjective` on `Type`.
+-/
 instance Over.closedUnderLimitsOfShape_pullback [HasPullbacks T]
     [P.IsStableUnderComposition] [P.IsStableUnderBaseChange] [P.HasOfPostcompProperty P] :
     (P.overObj (X := X)).IsClosedUnderLimitsOfShape WalkingCospan :=
@@ -262,17 +261,15 @@ noncomputable instance [P.ContainsIdentities] [P.RespectsIso] :
   · exact inferInstanceAs (HasLimitsOfShape _ (Over X))
   · apply Over.closedUnderLimitsOfShape_discrete_empty _
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 variable {X} in
 instance [P.ContainsIdentities] (Y : P.Over ⊤ X) :
     Unique (Y ⟶ Over.mk ⊤ (𝟙 X) (P.id_mem X)) where
   default := Over.homMk Y.hom
   uniq a := by
     ext
-    · simp only [mk_left, homMk_hom, Over.homMk_left]
-      rw [← Over.w a]
-      simp only [mk_left, Functor.const_obj_obj, mk_hom, Category.comp_id]
+    simp only [mk_left, homMk_hom, Over.homMk_left]
+    rw [← Over.w a]
+    simp only [mk_left, Functor.const_obj_obj, mk_hom, Category.comp_id]
 
 /-- `X ⟶ X` is the terminal object of `P.Over ⊤ X`. -/
 def mkIdTerminal [P.ContainsIdentities] :
@@ -332,8 +329,6 @@ noncomputable instance [P.ContainsIdentities] [P.RespectsIso] :
   · exact inferInstanceAs (HasColimitsOfShape _ (Under X))
   · apply Under.closedUnderColimitsOfShape_discrete_empty _
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 variable {X} in
 instance [P.ContainsIdentities] (Y : P.Under ⊤ X) :
     Unique (Under.mk ⊤ (𝟙 X) (P.id_mem X) ⟶ Y) where

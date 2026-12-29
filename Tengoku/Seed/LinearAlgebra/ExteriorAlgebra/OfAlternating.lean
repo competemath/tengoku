@@ -2,7 +2,7 @@
 Copyright (c) 2022 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,11 +22,9 @@ public import Tengoku.Seed.LinearAlgebra.ExteriorAlgebra.Basic
 
 * `ExteriorAlgebra.lhom_ext`: linear maps from the exterior algebra agree if they agree on the
   exterior powers.
-
 -/
 
 @[expose] public section
-
 
 variable {R M N N' : Type*}
 variable [CommRing R] [AddCommGroup M] [AddCommGroup N] [AddCommGroup N']
@@ -150,7 +148,7 @@ def liftAlternatingEquiv : (∀ i, M [⋀^Fin i]→ₗ[R] N) ≃ₗ[R] ExteriorA
 /-- To show that two linear maps from the exterior algebra agree, it suffices to show they agree on
 the exterior powers.
 
-See note [partially-applied ext lemmas] -/
+See {library_note}`partially-applied ext lemmas` -/
 @[ext]
 theorem lhom_ext ⦃f g : ExteriorAlgebra R M →ₗ[R] N⦄
     (h : ∀ i, f.compAlternatingMap (ιMulti R i) = g.compAlternatingMap (ιMulti R i)) : f = g :=

@@ -2,18 +2,15 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.DerivedCategory.Basic
-public import Tengoku.Seed.Algebra.Homology.Linear
-public import Tengoku.Seed.CategoryTheory.Localization.Linear
 public import Tengoku.Seed.CategoryTheory.Shift.Linear
 
 /-!
 # The derived category of a linear abelian category is linear
-
 -/
 
 public section
@@ -41,6 +38,6 @@ instance (n : ℤ) : (shiftFunctor (DerivedCategory C) n).Linear R :=
   Shift.linear_of_localization R Qh (HomotopyCategory.subcategoryAcyclic C).trW _
 
 instance (n : ℤ) : Functor.Linear R (DerivedCategory.singleFunctor C n) :=
-  inferInstanceAs (Functor.Linear R (HomotopyCategory.singleFunctor C n ⋙ Qh))
+  Functor.linear_of_iso _ (singleFunctorIsoCompQh C n).symm
 
 end DerivedCategory

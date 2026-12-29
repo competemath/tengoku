@@ -2,7 +2,7 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Chris Hughes, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.Algebra.Module.Submodule.Defs
 public import Tengoku.Seed.Tactic.Abel
 
 /-!
-
 # Ideals over a ring
 
 This file defines `Ideal R`, the type of (left) ideals over a ring `R`.
@@ -26,7 +25,6 @@ Support right ideals, and two-sided ideals over non-commutative rings.
 -/
 
 @[expose] public section
-
 
 universe u v w
 
@@ -161,6 +159,11 @@ theorem mem_inertia {σ : G} : σ ∈ I.inertia G ↔ ∀ x, σ • x - x ∈ I 
 variable {I G} in
 theorem coe_mem_inertia {H : Subgroup G} {σ : H} : ↑σ ∈ I.inertia G ↔ σ ∈ I.inertia H :=
   I.toAddSubgroup.coe_mem_inertia
+
+variable {I G} in
+@[simp]
+theorem inertia_eq_top_iff {H : Subgroup G} : I.inertia H = ⊤ ↔ H ≤ I.inertia G := by
+  simp [← Subgroup.map_subtype_inj, ← MonoidHom.range_eq_map]
 
 end inertia
 

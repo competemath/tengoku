@@ -2,14 +2,14 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Simon Hudon, Sébastien Gouëzel, Kim Morrison, Thomas Murrills
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public meta import Lean.Elab.Eval
 public meta import Lean.Elab.Tactic.BuiltinTactic
-public import Tengoku.Seed.Init
 public meta import Lean.Meta.Tactic.TryThis
+public import Tengoku.Seed.Init
 
 /-!
 # Success If Fail With Message

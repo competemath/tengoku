@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -39,8 +39,7 @@ case, it would be a particular case of Čech cohomology (TODO).
 
 ## References
 
-* [J. Frenkel, *Cohomologie non abélienne et espaces fibrés*][frenkel1957]
-
+* {cite "frenkel1957"}[J. Frenkel, _Cohomologie non abélienne et espaces fibrés_]
 -/
 
 @[expose] public section

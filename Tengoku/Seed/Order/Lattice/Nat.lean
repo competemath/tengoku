@@ -2,7 +2,7 @@
 Copyright (c) 2018 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Floris van Doorn, Gabriel Ebner, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -127,13 +127,14 @@ open scoped Classical in
 noncomputable instance : ConditionallyCompleteLinearOrderBot ℕ :=
   { (inferInstance : OrderBot ℕ), (LinearOrder.toLattice : Lattice ℕ),
     (inferInstance : LinearOrder ℕ) with
-    isLUB_csSup _ hn hb := sSup_def hb ▸ Nat.isLeast_find hb
-    isGLB_csInf _ hn hb := sInf_def hn ▸ (Nat.isLeast_find hn).isGLB
-    csSup_empty := by
-      simp only [sSup_def, Set.mem_empty_iff_false, forall_const, forall_prop_of_false,
-        not_false_iff, exists_const]
-      apply bot_unique (Nat.find_min' _ _)
-      trivial
+    isLUB_sSup_of_isLUB s _ h := by
+      rw [sSup_def h.bddAbove]
+      exact Nat.isLeast_find _
+    isGLB_sInf_of_isGLB s _ h := by
+      rw [sInf_def h.nonempty]
+      exact (Nat.isLeast_find h.nonempty).isGLB
+    exists_isLUB_of_nonempty_bddAbove s hn hb := ⟨_, Nat.isLeast_find hb⟩
+    exists_isGLB_of_nonempty_bddBelow s hn hb := ⟨_, (Nat.isLeast_find hn).isGLB⟩
     csSup_of_not_bddAbove := by
       intro s hs
       simp only [sSup,

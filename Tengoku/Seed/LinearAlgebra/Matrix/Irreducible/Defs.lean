@@ -2,13 +2,14 @@
 Copyright (c) 2025 Matteo Cipollina. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Matteo Cipollina
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Combinatorics.Quiver.ConnectedComponent
-public import Tengoku.Seed.Combinatorics.Quiver.Path.Vertices
 public import Tengoku.Seed.Data.Matrix.Mul
+
+import Tengoku.Seed.Combinatorics.Quiver.Path.Vertices
 
 /-!
 # Irreducibility and primitivity of nonnegative matrices
@@ -58,7 +59,7 @@ is paths in digraphs.
 
 ## References
 
-* [E. Seneta, *Non-negative Matrices and Markov Chains*][seneta2006]
+* {cite "seneta2006"}[E. Seneta, _Non-negative Matrices and Markov Chains_]
 
 ## Tags
 
@@ -127,7 +128,7 @@ theorem pow_apply_pos_iff_nonempty_path
       · simp_all
     · simp [Quiver.Path.eq_of_length_zero p hp]
   | succ m ih =>
-    rw [pow_succ, mul_apply]
+    rw [pow_succ, Matrix.mul_apply]
     constructor
     · intro h_pos
       obtain ⟨l, hl_mem, hl_pos⟩ :
@@ -164,7 +165,7 @@ theorem isIrreducible_iff_exists_pow_pos
   let : Quiver n := toQuiver A
   constructor
   · intro h_irr i j
-    obtain ⟨p, hp_len⟩ := h_irr.2 i j
+    obtain ⟨p, hp_len⟩ := h_irr.connected i j
     refine ⟨p.length, hp_len, ?_⟩
     have : Nonempty {q : Path i j // q.length = p.length} := ⟨⟨p, rfl⟩⟩
     have hpos :=

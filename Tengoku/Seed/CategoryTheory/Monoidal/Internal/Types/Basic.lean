@@ -2,7 +2,7 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -39,7 +39,7 @@ instance monMonoid (A : Type u) [MonObj A] : Monoid A where
 /-- Converting a monoid object in `Type` to a bundled monoid.
 -/
 noncomputable def functor : Mon (Type u) ⥤ MonCat.{u} where
-  obj A := MonCat.of A.X
+  obj A := ↧A.X
   map f := MonCat.ofHom
     { toFun := f.hom
       map_one' := congr_hom (IsMonHom.one_hom f.hom) PUnit.unit
@@ -59,13 +59,13 @@ noncomputable def inverse : MonCat.{u} ⥤ Mon (Type u) where
           mul_assoc := by ext ⟨⟨x, y⟩, z⟩; simp [_root_.mul_assoc] } }
   map f := .mk' (↾f)
     (one_f := by
-      #adaptation_note /-- Prior to https://github.com/leanprover/lean4/pull/12244
-      this argument was provided by the auto_param. -/
+      #adaptation_note /-- Prior to {url}`https://github.com/leanprover/lean4/pull/12244`
+      this argument was provided by the `auto_param`. -/
       simp +instances only
       cat_disch)
     (mul_f := by
-      #adaptation_note /-- Prior to https://github.com/leanprover/lean4/pull/12244
-      this argument was provided by the auto_param. -/
+      #adaptation_note /-- Prior to {url}`https://github.com/leanprover/lean4/pull/12244`
+      this argument was provided by the `auto_param`. -/
       simp +instances only
       cat_disch)
 
@@ -91,9 +91,6 @@ noncomputable def monTypeEquivalenceMonForget :
     MonTypeEquivalenceMon.functor ⋙ forget MonCat ≅ Mon.forget (Type u) :=
   NatIso.ofComponents (fun _ => Iso.refl _) (by cat_disch)
 
-noncomputable instance monTypeInhabited : Inhabited (Mon (Type u)) :=
-  ⟨MonTypeEquivalenceMon.inverse.obj (MonCat.of PUnit)⟩
-
 namespace CommMonTypeEquivalenceCommMon
 
 instance commMonCommMonoid (A : Type u) [MonObj A] [IsCommMonObj A] : CommMonoid A :=
@@ -104,7 +101,7 @@ instance commMonCommMonoid (A : Type u) [MonObj A] [IsCommMonObj A] : CommMonoid
 /-- Converting a commutative monoid object in `Type` to a bundled commutative monoid.
 -/
 noncomputable def functor : CommMon (Type u) ⥤ CommMonCat.{u} where
-  obj A := CommMonCat.of A.X
+  obj A := ↧A.X
   map f := CommMonCat.ofHom (MonTypeEquivalenceMon.functor.map f.hom).hom
 
 /-- Converting a bundled commutative monoid to a commutative monoid object in `Type`.

@@ -2,24 +2,23 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.Finiteness.FiniteTypeLocal
 public import Tengoku.Seed.RingTheory.Localization.Away.AdjoinRoot
 
-/-!
+import Tengoku.Seed.RingTheory.Finiteness.FiniteTypeLocal
 
+/-!
 # `Algebra.FinitePresentation` is local
 
 In this file we show that being a finitely presented algebra is local.
 
 ## Main results
 
-- `Algebra.FinitePresentation.of_span_eq_top_target`: finite presentation is local on the
+* `Algebra.FinitePresentation.of_span_eq_top_target`: finite presentation is local on the
   (algebraic) target
-
 -/
 
 public section
@@ -114,7 +113,7 @@ lemma of_span_eq_top_target (s : Set S) (hs : Ideal.span (s : Set S) = ⊤)
   have Ht (g : t) : Algebra.FinitePresentation R (Localization.Away (f' g)) := by
     have : ∃ (a : S) (hb : a ∈ s), (Ideal.Quotient.mk I) (g' ⟨a, hb⟩) = g.val := by
       obtain ⟨g, hg⟩ := g
-      convert! hg
+      convert hg
       simp [A, t]
     obtain ⟨r, hr, hrr⟩ := this
     simp only [f']

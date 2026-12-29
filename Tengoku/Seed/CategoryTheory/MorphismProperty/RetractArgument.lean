@@ -2,11 +2,10 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Factorization
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.LiftingProperty
 
 /-!
@@ -20,9 +19,9 @@ If `W₁` has the left lifting property with respect to `W₂`
 then `W₂.llp = W₁` if `W₁` is stable under retracts,
 and `W₁.rlp = W₂` if `W₂` is.
 
-## Reference
-- https://ncatlab.org/nlab/show/weak+factorization+system#retract_argument
+## References
 
+* {url}`https://ncatlab.org/nlab/show/weak+factorization+system#retract_argument`
 -/
 
 @[expose] public section
@@ -31,7 +30,6 @@ namespace CategoryTheory
 
 variable {C : Type*} [Category* C]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `i ≫ p = f`, and `f` has the left lifting property with respect to `p`,
 then `f` is a retract of `i`. -/
 noncomputable def RetractArrow.ofLeftLiftingProperty
@@ -41,7 +39,6 @@ noncomputable def RetractArrow.ofLeftLiftingProperty
   { i := Arrow.homMk (𝟙 X) sq.lift
     r := Arrow.homMk (𝟙 X) p }
 
-set_option backward.defeqAttrib.useBackward true in
 /-- If `i ≫ p = f`, and `f` has the right lifting property with respect to `i`,
 then `f` is a retract of `p`. -/
 noncomputable def RetractArrow.ofRightLiftingProperty

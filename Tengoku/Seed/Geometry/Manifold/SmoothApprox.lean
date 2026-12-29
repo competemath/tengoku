@@ -2,11 +2,10 @@
 Copyright (c) 2025 Anatole Dedecker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anatole Dedecker, Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Geometry.Manifold.Notation
 public import Tengoku.Seed.Geometry.Manifold.PartitionOfUnity
 
 /-!
@@ -17,6 +16,7 @@ from a real σ-compact finite dimensional manifold `M` to a real normed space `F
 approximated uniformly by smooth functions.
 
 More precisely, we strengthen this result in three ways :
+
 * instead of a single number `ε > 0`, one may prescribe the precision of the approximation using
   an arbitrary continuous positive function `ε : M → ℝ`. This allows, for example, a control
   on the asymptotic behaviour of the approximation (e.g, choosing a precision `ε` which vanishes
@@ -45,8 +45,9 @@ More precisely, we strengthen this result in three ways :
 ## Implementation notes
 
 With minor work, we could strengthen the statements in the following ways:
-- the precision function `ε : M → ℝ` may be assumed `LowerSemicontinuous` instead of `Continuous`,
-- the condition `support g ⊆ support f`, which translates to `∀ x, f x = 0 → g x = 0`,
+
+* the precision function `ε : M → ℝ` may be assumed `LowerSemicontinuous` instead of `Continuous`,
+* the condition `support g ⊆ support f`, which translates to `∀ x, f x = 0 → g x = 0`,
   may be strengthened to `∀ x, f x = h x → g x = h x` for some arbitrary smooth `h : M → F`.
 
 This file depends on the manifold library, which may be annoying if you only need the normed space
@@ -56,19 +57,16 @@ about the need for a non-manifold version of `SmoothPartitionOfUnity`.
 
 ## TODO
 
-- More generally, all results should apply to approximating continuous sections of a smooth
+* More generally, all results should apply to approximating continuous sections of a smooth
   vector bundle by smooth sections.
-- If needed, specialize to `M = U` an open subset of a normed space `E`
+* If needed, specialize to `M = U` an open subset of a normed space `E`
   (we currently do `M = E` only).
-
 -/
 
 public section
 
 open Set Function
 open scoped Topology ContDiff Manifold
-
-noncomputable section
 
 section Manifold
 

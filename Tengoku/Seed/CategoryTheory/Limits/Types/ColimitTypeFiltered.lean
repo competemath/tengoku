@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,7 +20,6 @@ Given `c : CoconeTypes F`, we deduce a lemma
 a concrete condition under which the map
 `F.descColimitType c : F.ColimitType → c.pt` is injective, which is an
 important step when proving `c.IsColimit`.
-
 -/
 
 public section

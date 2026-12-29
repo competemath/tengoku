@@ -2,7 +2,7 @@
 Copyright (c) 2025 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,13 +10,11 @@ public import Tengoku.Seed.RingTheory.KrullDimension.NonZeroDivisors
 public import Tengoku.Seed.RingTheory.Spectrum.Prime.Module
 
 /-!
-
 # Krull Dimension of Module
 
 In this file we define `Module.supportDim R M` for an `R`-module `M` as
 the krull dimension of its support. It is equal to the krull dimension of `R / Ann M` when
 `M` is finitely generated.
-
 -/
 
 @[expose] public section
@@ -69,12 +67,12 @@ lemma supportDim_quotient_eq_ringKrullDim (I : Ideal R) :
 
 lemma supportDim_le_of_injective (f : M →ₗ[R] N) (h : Function.Injective f) :
     supportDim R M ≤ supportDim R N :=
-  krullDim_le_of_strictMono (fun a ↦ ⟨a.1, Module.support_subset_of_injective f h a.2⟩)
+  krullDim_le_of_strictMono (fun a ↦ ⟨a.val, Module.support_subset_of_injective f h a.property⟩)
     (fun {_ _} lt ↦ lt)
 
 lemma supportDim_le_of_surjective (f : M →ₗ[R] N) (h : Function.Surjective f) :
     supportDim R N ≤ supportDim R M :=
-  krullDim_le_of_strictMono (fun a ↦ ⟨a.1, Module.support_subset_of_surjective f h a.2⟩)
+  krullDim_le_of_strictMono (fun a ↦ ⟨a.val, Module.support_subset_of_surjective f h a.property⟩)
     (fun {_ _} lt ↦ lt)
 
 lemma supportDim_eq_of_equiv (e : M ≃ₗ[R] N) :

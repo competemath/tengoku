@@ -2,12 +2,11 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.Grp.Abelian
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Images
 
 /-!
 # The category of commutative additive groups has images.
@@ -34,8 +33,7 @@ section
 
 -- implementation details of `IsImage` for `AddCommGrpCat`; use the API, not these
 /-- the image of a morphism in `AddCommGrpCat` is just the bundling of `AddMonoidHom.range f` -/
-def image : AddCommGrpCat :=
-  AddCommGrpCat.of (AddMonoidHom.range f.hom)
+def image : AddCommGrpCat := ↧f.hom.range
 
 /-- the inclusion of `image f` into the target -/
 def image.ι : image f ⟶ H :=
@@ -48,9 +46,6 @@ instance : Mono (image.ι f) :=
 def factorThruImage : G ⟶ image f :=
   ofHom f.hom.rangeRestrict
 
-/--
-@isnad1 id=eq.0h3v.s5.1d324e668509 from=seed src=0 shape=587e4121 vocab=7f80cd8e
--/
 theorem image.fac : factorThruImage f ≫ image.ι f = f := by
   ext
   rfl
@@ -63,13 +58,13 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- the universal property for the image factorisation -/
 noncomputable def image.lift (F' : MonoFactorisation f) : image f ⟶ F'.I :=
   ofHom
-  { toFun := (fun x => F'.e (Classical.indefiniteDescription _ x.2).1 : image f → F'.I)
+  { toFun := (fun x => F'.e (Classical.indefiniteDescription _ x.property).val : image f → F'.I)
     map_zero' := by
       have := F'.m_mono
       apply injective_of_mono F'.m
       change (F'.e ≫ F'.m) _ = _
       rw [F'.fac, map_zero]
-      exact (Classical.indefiniteDescription (fun y => f y = 0) _).2
+      exact (Classical.indefiniteDescription (fun y => f y = 0) _).property
     map_add' := by
       intro x y
       have := F'.m_mono
@@ -77,18 +72,15 @@ noncomputable def image.lift (F' : MonoFactorisation f) : image f ⟶ F'.I :=
       rw [map_add]
       change (F'.e ≫ F'.m) _ = (F'.e ≫ F'.m) _ + (F'.e ≫ F'.m) _
       rw [F'.fac]
-      rw [(Classical.indefiniteDescription (fun z => f z = _) _).2]
-      rw [(Classical.indefiniteDescription (fun z => f z = _) _).2]
-      rw [(Classical.indefiniteDescription (fun z => f z = _) _).2]
+      rw [(Classical.indefiniteDescription (fun z => f z = _) _).property]
+      rw [(Classical.indefiniteDescription (fun z => f z = _) _).property]
+      rw [(Classical.indefiniteDescription (fun z => f z = _) _).property]
       rfl }
 
-/--
-@isnad1 id=eq.0h4v.s6.a701b758aa5d from=seed src=0 shape=4e0bb9b6 vocab=cfa6a4d0
--/
 theorem image.lift_fac (F' : MonoFactorisation f) : image.lift F' ≫ F'.m = image.ι f := by
   ext x
   change (F'.e ≫ F'.m) _ = _
-  rw [F'.fac, (Classical.indefiniteDescription _ x.2).2]
+  rw [F'.fac, (Classical.indefiniteDescription _ x.property).property]
   rfl
 
 end
@@ -109,7 +101,7 @@ noncomputable def isImage : IsImage (monoFactorisation f) where
 agrees with the usual group-theoretical range.
 -/
 noncomputable def imageIsoRange {G H : AddCommGrpCat.{0}} (f : G ⟶ H) :
-    Limits.image f ≅ AddCommGrpCat.of f.hom.range :=
+    Limits.image f ≅ ↧f.hom.range :=
   IsImage.isoExt (Image.isImage f) (isImage f)
 
 end AddCommGrpCat

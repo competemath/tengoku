@@ -2,13 +2,13 @@
 Copyright (c) 2021 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.Ring.Basic
-public import Tengoku.Seed.RingTheory.Localization.Away.Basic
 public import Tengoku.Seed.RingTheory.LocalRing.RingHom.Basic
+public import Tengoku.Seed.RingTheory.Localization.Away.Basic
 
 /-!
 # Ring-theoretic results in terms of categorical language
@@ -49,7 +49,7 @@ theorem CommRingCat.isLocalHom_comp {R S T : CommRingCat} (f : R ⟶ S) (g : S �
 
 theorem isLocalHom_of_iso {R S : CommRingCat} (f : R ≅ S) : IsLocalHom f.hom.hom :=
   { map_nonunit := fun a ha => by
-      convert! f.inv.hom.isUnit_map ha
+      convert f.inv.hom.isUnit_map ha
       simp }
 
 -- see Note [lower instance priority]

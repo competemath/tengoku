@@ -2,7 +2,7 @@
 Copyright (c) 2019 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -29,7 +29,7 @@ instance isOrderedCancelMonoid [∀ i, CommMonoid (α i)] [∀ i, PartialOrder (
     IsOrderedCancelMonoid (Lex (∀ i, α i)) where
   mul_le_mul_left _ _ hxy z :=
     hxy.elim (fun hxyz => hxyz ▸ le_rfl) fun ⟨i, hi⟩ =>
-      Or.inr ⟨i, fun j hji => congr_arg (· * z j) (hi.1 j hji), mul_lt_mul_left hi.2 _⟩
+      Or.inr ⟨i, fun j hji => congr($(hi.1 j hji) * z j), mul_lt_mul_left hi.2 _⟩
   le_of_mul_le_mul_left _ _ _ hxyz :=
     hxyz.elim (fun h => (mul_left_cancel h).le) fun ⟨i, hi⟩ =>
       Or.inr ⟨i, fun j hj => (mul_left_cancel <| hi.1 j hj), lt_of_mul_lt_mul_left' hi.2⟩

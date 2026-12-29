@@ -2,12 +2,10 @@
 Copyright (c) 2024 Ben Eltschig. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ben Eltschig, Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monad.Limits
-public import Tengoku.Seed.Topology.Category.TopCat.Limits.Basic
 public import Tengoku.Seed.Topology.Compactness.DeltaGeneratedSpace
 public import Tengoku.Seed.Topology.Convenient.Category
 
@@ -21,11 +19,12 @@ This is a particular case of the construction in the file
 for all `n : ℕ`.
 
 ## TODO
+
 * `DeltaGenerated` is Cartesian closed (@joelriou).
 
 ## References
-* https://ncatlab.org/nlab/show/Delta-generated+topological+space
 
+* https://ncatlab.org/nlab/show/Delta-generated+topological+space
 -/
 
 @[expose] public section
@@ -46,7 +45,12 @@ namespace DeltaGenerated
 
 /-- Constructor for objects of the category `DeltaGenerated` -/
 abbrev of (X : Type u) [TopologicalSpace X] [DeltaGeneratedSpace X] : DeltaGenerated.{u} :=
-  GeneratedByTopCat.of X
+  ↧X
+
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `DeltaGenerated.of X` as `↧X`. -/
+@[app_delab DeltaGenerated.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
 
 /-- The forgetful functor `DeltaGenerated ⥤ TopCat` -/
 abbrev deltaGeneratedToTop : DeltaGenerated.{u} ⥤ TopCat.{u} :=
@@ -55,8 +59,6 @@ abbrev deltaGeneratedToTop : DeltaGenerated.{u} ⥤ TopCat.{u} :=
 /-- `deltaGeneratedToTop` is fully faithful. -/
 abbrev fullyFaithfulDeltaGeneratedToTop : deltaGeneratedToTop.{u}.FullyFaithful :=
   GeneratedByTopCat.fullyFaithfulToTopCat _
-
-@[deprecated (since := "2026-04-23")] alias topToDeltaGenerated := TopCat.toDeltaGenerated
 
 /-- The adjunction between the forgetful functor `DeltaGenerated ⥤ TopCat` and its coreflector. -/
 abbrev coreflectorAdjunction : deltaGeneratedToTop ⊣ TopCat.toDeltaGenerated :=

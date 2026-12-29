@@ -2,13 +2,14 @@
 Copyright (c) 2022 Anand Rao, Rémi Bottinelli. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anand Rao, Rémi Bottinelli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.CofilteredSystem
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Tengoku.Seed.Data.Finite.Set
+
+import Tengoku.Seed.Basic.Finite.Set
 
 /-!
 # Ends
@@ -18,7 +19,6 @@ assigning, to each finite set of vertices, the connected components of its compl
 -/
 
 @[expose] public section
-
 
 universe u
 
@@ -55,7 +55,7 @@ instance ComponentCompl.setLike : SetLike (G.ComponentCompl K) V where
   coe := ComponentCompl.supp
   coe_injective _ _ := ComponentCompl.supp_inj.mp
 
-instance : PartialOrder (G.ComponentCompl K) := .ofSetLike (G.ComponentCompl K) V
+instance : PartialOrder (G.ComponentCompl K) := .ofSetLike (G.ComponentCompl K)
 
 @[simp]
 theorem ComponentCompl.mem_supp_iff {v : V} {C : ComponentCompl G K} :

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -40,36 +40,22 @@ variable (X : DifferentialObject ℤ (GradedObjectWithShift b V))
 is used to aid the simplifier. -/
 abbrev objEqToHom {i j : β} (h : i = j) :
     X.obj i ⟶ X.obj j :=
-  eqToHom (congr_arg X.obj h)
+  eqToHom congr(X.obj $h)
 
-/--
-@isnad1 id=eq.0h5v.s7.a13dc8e1b95a from=seed src=0 shape=78dc352f vocab=68fdbd8f
--/
-@[simp]
 theorem objEqToHom_refl (i : β) : X.objEqToHom (refl i) = 𝟙 _ :=
   rfl
 
 -- Removing `@[simp]`, because it is in the opposite direction of `eqToHom_naturality`.
 -- Having both causes an infinite loop in the simpNF linter.
-set_option backward.isDefEq.respectTransparency false in -- Needed in dgoToHomologicalComplex
-/--
-@isnad1 id=eq.1h6v.s9.767bbad153b1 from=seed src=0 shape=a1c087d1 vocab=ef9c77e2
--/
 @[reassoc]
 theorem objEqToHom_d {x y : β} (h : x = y) :
     X.objEqToHom h ≫ X.d y = X.d x ≫ X.objEqToHom (by cases h; rfl) := by cases h; simp
 
-/--
-@isnad1 id=eq.0h5v.s10.69038788a426 from=seed src=0 shape=1d125e19 vocab=2a3f6422
--/
 @[reassoc (attr := simp)]
-theorem d_squared_apply {x : β} : X.d x ≫ X.d _ = 0 := congr_fun X.d_squared _
+theorem d_squared_apply {x : β} : X.d x ≫ X.d _ = 0 := congr($X.d_squared _)
 
 -- Removing `@[simp]`, because it is in the opposite direction of `eqToHom_naturality`.
 -- Having both causes an infinite loop in the simpNF linter.
-/--
-@isnad1 id=eq.1h8v.s9.72795b794580 from=seed src=0 shape=00f47b56 vocab=59318881
--/
 @[reassoc]
 theorem eqToHom_f' {X Y : DifferentialObject ℤ (GradedObjectWithShift b V)} (f : X ⟶ Y) {x y : β}
     (h : x = y) : X.objEqToHom h ≫ f.f y = f.f x ≫ Y.objEqToHom h := by cases h; simp
@@ -83,18 +69,14 @@ namespace HomologicalComplex
 variable {β : Type*} [AddCommGroup β] (b : β)
 variable (V : Type*) [Category* V] [HasZeroMorphisms V]
 
-/--
-@isnad1 id=eq.1h7v.s7.952779928167 from=seed src=0 shape=df5865e9 vocab=596162d0
--/
 @[reassoc]
 theorem d_eqToHom (X : HomologicalComplex V (ComplexShape.up' b)) {x y z : β} (h : y = z) :
-    X.d x y ≫ eqToHom (congr_arg X.X h) = X.d x z := by cases h; simp
+    X.d x y ≫ eqToHom congr(X.X $h) = X.d x z := by cases h; simp
 
-set_option backward.defeqAttrib.useBackward true in
 open scoped Classical in
 /-- The functor from differential graded objects to homological complexes.
 -/
-@[simps]
+@[simps, implicit_reducible]
 def dgoToHomologicalComplex :
     DifferentialObject ℤ (GradedObjectWithShift b V) ⥤
       HomologicalComplex V (ComplexShape.up' b) where
@@ -102,7 +84,7 @@ def dgoToHomologicalComplex :
     { X := fun i => X.obj i
       d := fun i j =>
         if h : i + b = j then X.d i ≫ X.objEqToHom (show i + (1 : ℤ) • b = j by simp [h]) else 0
-      shape := fun i j w => by dsimp at w; convert! dite_eq_right w
+      shape := fun i j w => by dsimp at w; convert dite_eq_right w
       d_comp_d' := fun i j k hij hjk => by
         dsimp at hij hjk; subst hij hjk
         simp [objEqToHom_d_assoc] }
@@ -111,12 +93,12 @@ def dgoToHomologicalComplex :
       comm' := fun i j h => by
         dsimp at h ⊢
         subst h
-        have : f.f i ≫ Y.d i = X.d i ≫ f.f _ := (congr_fun f.comm i).symm
+        have : f.f i ≫ Y.d i = X.d i ≫ f.f _ := congr($f.comm i).symm
         simp only [dite_true, Category.assoc, eqToHom_f', reassoc_of% this] }
 
 /-- The functor from homological complexes to differential graded objects.
 -/
-@[simps]
+@[simps, implicit_reducible]
 def homologicalComplexToDGO :
     HomologicalComplex V (ComplexShape.up' b) ⥤
       DifferentialObject ℤ (GradedObjectWithShift b V) where
@@ -125,8 +107,6 @@ def homologicalComplexToDGO :
       d := fun i => X.d i _ }
   map {X Y} f := { f := f.f }
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- The unit isomorphism for `dgoEquivHomologicalComplex`.
 -/
 @[simps!]
@@ -137,8 +117,6 @@ def dgoEquivHomologicalComplexUnitIso :
     { hom := { f := fun i => 𝟙 (X.obj i) }
       inv := { f := fun i => 𝟙 (X.obj i) } })
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The counit isomorphism for `dgoEquivHomologicalComplex`.
 -/
 @[simps!]
@@ -149,7 +127,6 @@ def dgoEquivHomologicalComplexCounitIso :
     { hom := { f := fun i => 𝟙 (X.X i) }
       inv := { f := fun i => 𝟙 (X.X i) } })
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The category of differential graded objects in `V` is equivalent
 to the category of homological complexes in `V`.
 -/

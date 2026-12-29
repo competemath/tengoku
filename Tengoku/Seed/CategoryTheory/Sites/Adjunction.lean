@@ -2,7 +2,7 @@
 Copyright (c) 2021 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz, Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,11 +15,9 @@ public import Tengoku.Seed.CategoryTheory.Sites.PreservesSheafification
 
 In this file, we show that an adjunction `G ⊣ F` induces an adjunction between
 categories of sheaves. We also show that `G` preserves sheafification.
-
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 
@@ -51,8 +49,6 @@ def adjunction [HasWeakSheafify J D] [HasSheafCompose J F] (adj : G ⊣ F) :
   Adjunction.restrictFullyFaithful ((adj.whiskerRight Cᵒᵖ).comp (sheafificationAdjunction J D))
     (fullyFaithfulSheafToPresheaf J E) (Functor.FullyFaithful.id _) (Iso.refl _) (Iso.refl _)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma adjunction_unit_app_hom [HasWeakSheafify J D] [HasSheafCompose J F] (adj : G ⊣ F)
     (X : Sheaf J E) : ((adjunction J adj).unit.app X).hom =
@@ -64,10 +60,6 @@ lemma adjunction_unit_app_hom [HasWeakSheafify J D] [HasSheafCompose J F] (adj :
     Functor.comp_map, Functor.map_id, whiskerRight_id', Category.comp_id]
   rfl
 
-@[deprecated (since := "2026-03-05")]
-alias adjunction_unit_app_val := adjunction_unit_app_hom
-
-set_option backward.defeqAttrib.useBackward true in
 @[simp]
 lemma adjunction_counit_app_hom [HasWeakSheafify J D] [HasSheafCompose J F] (adj : G ⊣ F)
     (Y : Sheaf J D) : ((adjunction J adj).counit.app Y).hom =
@@ -76,9 +68,6 @@ lemma adjunction_counit_app_hom [HasWeakSheafify J D] [HasSheafCompose J F] (adj
     (Adjunction.map_restrictFullyFaithful_counit_app _ _ (Functor.FullyFaithful.id _)
       (L := composeAndSheafify J G) (R := sheafCompose J F) _ _ Y)).trans (by cat_disch)
 
-@[deprecated (since := "2026-03-05")]
-alias adjunction_counit_app_val := adjunction_counit_app_hom
-
 instance [HasWeakSheafify J D] [F.IsRightAdjoint] : (sheafCompose J F).IsRightAdjoint :=
   (adjunction J (Adjunction.ofIsRightAdjoint F)).isRightAdjoint
 
@@ -86,7 +75,6 @@ instance [HasWeakSheafify J D] [G.IsLeftAdjoint] : (composeAndSheafify J G).IsLe
   (adjunction J (Adjunction.ofIsLeftAdjoint G)).isLeftAdjoint
 
 set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 lemma preservesSheafification_of_adjunction (adj : G ⊣ F) :
     J.PreservesSheafification G where
   le P Q f hf := by

@@ -2,15 +2,16 @@
 Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Polynomial.AlgebraMap
 public import Tengoku.Seed.Algebra.Polynomial.Derivative
-public import Tengoku.Seed.Analysis.Calculus.Deriv.Mul
 public import Tengoku.Seed.Analysis.Calculus.Deriv.Pow
-public import Tengoku.Seed.Analysis.Calculus.Deriv.Add
+
+import Tengoku.Seed.Analysis.Calculus.Deriv.Add
+import Tengoku.Seed.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Derivatives of polynomials
@@ -26,13 +27,12 @@ For a more detailed overview of one-dimensional derivatives in mathlib, see the 
 * Add results about multivariable polynomials.
 * Generalize some (most?) results to an algebra over the base field.
 
-## Keywords
+## Tags
 
 derivative, polynomial
 -/
 
 public section
-
 
 universe u
 
@@ -45,7 +45,6 @@ variable {𝕜 : Type u} [NontriviallyNormedField 𝕜] {x : 𝕜} {s : Set 𝕜
 namespace Polynomial
 
 /-! ### Derivative of a polynomial -/
-
 
 variable {R : Type*} [CommSemiring R] [Algebra R 𝕜]
 variable (p : 𝕜[X]) (q : R[X])

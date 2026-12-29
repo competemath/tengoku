@@ -2,14 +2,13 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.LocalizedModule.Basic
 
 /-!
-
 # Integer elements of a localized module
 
 This is a mirror of the corresponding notion for localizations of rings.
@@ -18,15 +17,13 @@ This is a mirror of the corresponding notion for localizations of rings.
 
 * `IsLocalizedModule.IsInteger` is a predicate stating that `m : M'` is in the image of `M`
 
-## Implementation details
+## Implementation notes
 
 After `IsLocalizedModule` and `IsLocalization` are unified, the two `IsInteger` predicates
 can be unified.
-
 -/
 
 @[expose] public section
-
 
 variable {R : Type*} [CommSemiring R] {S : Submonoid R} {M : Type*} [AddCommMonoid M]
   [Module R M] {M' : Type*} [AddCommMonoid M'] [Module R M'] (f : M →ₗ[R] M')
@@ -133,10 +130,10 @@ theorem smul_mem_finsetIntegerMultiple_span [DecidableEq M] (x : M) (s : Finset 
   obtain ⟨x', hx', hx''⟩ := hx
   obtain ⟨a, ha⟩ := (IsLocalizedModule.eq_iff_exists S f).mp hx''
   use a * y
-  convert!
+  convert
     (Submodule.span R (IsLocalizedModule.finsetIntegerMultiple S f s : Set M)).smul_mem a hx'
       using 1
-  convert! ha.symm using 1
+  convert ha.symm using 1
   simp only [Submonoid.smul_def, ← smul_smul]
 
 end IsLocalizedModule

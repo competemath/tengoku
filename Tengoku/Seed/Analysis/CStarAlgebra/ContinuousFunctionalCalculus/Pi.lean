@@ -2,13 +2,13 @@
 Copyright (c) 2025 Frédéric Dupuis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Frédéric Dupuis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unique
-public import Tengoku.Seed.Algebra.Algebra.Spectrum.Pi
-public import Tengoku.Seed.Algebra.Star.StarAlgHom
+
+import Tengoku.Seed.Algebra.Algebra.Spectrum.Pi
 
 /-! # The continuous functional calculus on product types
 
@@ -16,9 +16,9 @@ This file contains results about the continuous functional calculus on (indexed)
 
 ## Main theorems
 
-+ `cfc_map_pi` and `cfcₙ_map_pi`: given `a : ∀ i, A i`, then `cfc f a = fun i => cfc f (a i)`
+* `cfc_map_pi` and `cfcₙ_map_pi`: given `a : ∀ i, A i`, then `cfc f a = fun i => cfc f (a i)`
   (and likewise for the non-unital version)
-+ `cfc_map_prod` and `cfcₙ_map_prod`: given `a : A` and `b : B`, then
+* `cfc_map_prod` and `cfcₙ_map_prod`: given `a : A` and `b : B`, then
   `cfc f (a, b) = (cfc f a, cfc f b)` (and likewise for the non-unital version)
 -/
 
@@ -90,7 +90,6 @@ section unital_pi
 variable {ι R S : Type*} {A : ι → Type*} [CommSemiring R] [StarRing R] [MetricSpace R]
   [IsTopologicalSemiring R] [ContinuousStar R] [CommRing S] [Algebra R S]
   [∀ i, Ring (A i)] [∀ i, Algebra S (A i)] [∀ i, Algebra R (A i)] [∀ i, IsScalarTower R S (A i)]
-  [hinst : IsScalarTower R S (∀ i, A i)]
   [∀ i, StarRing (A i)] [∀ i, TopologicalSpace (A i)] {p : (∀ i, A i) → Prop}
   {q : (i : ι) → A i → Prop}
   [ContinuousFunctionalCalculus R (∀ i, A i) p]

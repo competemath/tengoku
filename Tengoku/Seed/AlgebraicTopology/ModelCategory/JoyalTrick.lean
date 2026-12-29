@@ -2,13 +2,12 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.ModelCategory.CategoryWithCofibrations
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.Limits
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Factorization
 
 /-!
 # A trick by Joyal
@@ -21,8 +20,8 @@ namely that cofibrations are stable under composition and cobase change.
 (The dual result is also formalized.)
 
 ## References
-* [John F. Jardine, Simplicial presheaves][jardine-1987]
 
+* {cite "jardine-1987"}[John F. Jardine, Simplicial presheaves]
 -/
 
 public section
@@ -37,13 +36,10 @@ variable {C : Type*} [Category* C]
   [CategoryWithCofibrations C] [CategoryWithFibrations C] [CategoryWithWeakEquivalences C]
   [(weakEquivalences C).HasTwoOutOfThreeProperty]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Joyal's trick: that cofibrations have the left lifting property
 with respect to trivial fibrations follows from the left lifting property
 of trivial cofibrations with respect to fibrations and a few other
-consequences of the model categories axioms.
-@isnad1 id=haslifti.1h7v.s7.dbd84fdd7f21 from=seed src=0 shape=061dceeb vocab=c082035c
--/
+consequences of the model categories axioms. -/
 lemma hasLiftingProperty_of_joyalTrick
     [HasFactorization (cofibrations C) (trivialFibrations C)] [HasPushouts C]
     [(cofibrations C).IsStableUnderComposition] [(cofibrations C).IsStableUnderCobaseChange]
@@ -68,13 +64,10 @@ lemma hasLiftingProperty_of_joyalTrick
                 simpa only [assoc, comp_id, pushout.condition_assoc] using
                   f ≫= sq'.fac_left }⟩⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Joyal's trick (dual): that trivial cofibrations have the left lifting
 property with respect to fibrations follows from the left lifting property
 of cofibrations with respect to trivial fibrations and a few other
-consequences of the model categories axioms.
-@isnad1 id=haslifti.1h7v.s7.47f077738c9e from=seed src=0 shape=8826c7a2 vocab=6d3bf0e7
--/
+consequences of the model categories axioms. -/
 lemma hasLiftingProperty_of_joyalTrickDual
     [HasFactorization (trivialCofibrations C) (fibrations C)] [HasPullbacks C]
     [(fibrations C).IsStableUnderComposition] [(fibrations C).IsStableUnderBaseChange]

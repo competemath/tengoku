@@ -2,18 +2,16 @@
 Copyright (c) 2023 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash, Deepro Choudhury
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.Module.Equiv.Basic
 public import Tengoku.Seed.GroupTheory.OrderOfElement
 public import Tengoku.Seed.LinearAlgebra.Span.Defs
-public import Tengoku.Seed.Algebra.Module.Equiv.Basic
 
 /-!
-
 # Additional results about finite spanning sets in linear algebra
-
 -/
 
 public section
@@ -33,10 +31,10 @@ lemma LinearEquiv.isOfFinOrder_of_finite_of_span_eq_top_of_mapsTo
   refine ⟨k, hk₀, ?_⟩
   ext m
   have hm : m ∈ span R Φ := hΦ₂ ▸ Submodule.mem_top
-  simp only [mul_left_iterate, mul_one, LinearEquiv.coe_one, id_eq]
+  simp only [mul_left_iterate, mul_one, FunLike.coe_one_eq_id]
   refine Submodule.span_induction (fun x hx ↦ ?_) (by simp)
     (fun x y _ _ hx hy ↦ by simp [map_add, hx, hy]) (fun t x _ hx ↦ by simp [hx]) hm
-  rw [LinearEquiv.pow_apply, ← he.1.coe_iterate_restrict ⟨x, hx⟩ k]
+  rw [pow_apply_eq_iterate, ← he.1.coe_iterate_restrict ⟨x, hx⟩ k]
   replace hk : (e') ^ k = 1 := by simpa [IsPeriodicPt, IsFixedPt] using hk
-  replace hk := Equiv.congr_fun hk ⟨x, hx⟩
+  replace hk := congr($hk ⟨x, hx⟩)
   rwa [Equiv.Perm.coe_one, id_eq, Subtype.ext_iff, Equiv.Perm.coe_pow] at hk

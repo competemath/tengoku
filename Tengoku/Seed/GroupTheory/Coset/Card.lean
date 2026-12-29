@@ -2,7 +2,7 @@
 Copyright (c) 2018 Mitchell Rowett. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mitchell Rowett, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.SetTheory.Cardinal.Finite
 
 * `Subgroup.card_subgroup_dvd_card`: Lagrange's theorem (for multiplicative groups);
   there is an analogous version for additive groups
-
 -/
 
 public section
@@ -34,6 +33,10 @@ instance fintype [Fintype α] (s : Subgroup α) [DecidableRel (leftRel s).r] : F
 @[to_additive]
 instance (priority := 100) finite [Finite α] : Finite (α ⧸ s) :=
   Quotient.finite _
+
+@[to_additive]
+instance countable [Countable α] : Countable (α ⧸ s) :=
+  Quotient.countable
 
 @[to_additive]
 instance fintypeQuotientRightRel [Fintype (α ⧸ s)] :
@@ -61,7 +64,7 @@ lemma card_mul_eq_card_subgroup_mul_card_quotient (s : Subgroup α) (t : Set α)
   rw [← Nat.card_prod, Nat.card_congr]
   apply Equiv.trans _ (QuotientGroup.preimageMkEquivSubgroupProdSet _ _)
   rw [QuotientGroup.preimage_image_mk]
-  convert! Equiv.refl ↑(t * s)
+  convert Equiv.refl ↑(t * s)
   aesop (add simp [Set.mem_mul])
 
 /-- **Lagrange's Theorem**: The order of a subgroup divides the order of its ambient group. -/

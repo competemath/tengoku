@@ -2,12 +2,12 @@
 Copyright (c) 2021 Gabriel Ebner. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Gabriel Ebner
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public meta import Lean.Elab.Binders
+public import Tengoku.Seed.Init
 
 /-!
 # Macro for spread syntax (`__ := instSomething`) in structures.
@@ -65,7 +65,7 @@ macro_rules
     let mut newFields := #[]
 
     for field in fields do
-      match field.1 with
+      match field.raw with
         | `(structInstField| $name:ident := $arg) =>
           if name.getId.eraseMacroScopes == `__ then do
             spreads := spreads.push arg

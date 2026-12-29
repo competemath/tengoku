@@ -2,16 +2,15 @@
 Copyright (c) 2014 Parikshit Khanna. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Parikshit Khanna, Jeremy Avigad, Leonardo de Moura, Floris van Doorn, Mario Carneiro
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Std.Data.List.Basic
-public import Tengoku.Seed.Std.Data.List.Lemmas
 import Tengoku.Seed.Std.Util.ProofWanted
-meta import Tengoku.Seed.Std.Tactic.Init
+import Tengoku.Seed.Std.Tactic.Init
 
-@[expose] public section
+public section
 
 /-!
 # List scan

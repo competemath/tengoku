@@ -2,7 +2,7 @@
 Copyright (c) 2015 Nathaniel Thomas. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nathaniel Thomas, Jeremy Avigad, Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -87,7 +87,7 @@ end AddCommGroup
 variable (R) in
 /-- An `AddCommMonoid` that is a `Module` over a `Ring` carries a natural `AddCommGroup`
 structure.
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev Module.addCommMonoidToAddCommGroup
     [Ring R] [AddCommMonoid M] [Module R M] : AddCommGroup M where
   neg := fun a => (-1 : R) • a
@@ -134,7 +134,7 @@ should normally have exactly one `ℕ`-module structure by design. -/
 @[instance_reducible]
 def AddCommMonoid.uniqueNatModule : Unique (Module ℕ M) where
   default := inferInstance
-  uniq P := (Module.ext' P _) fun n => by convert! nat_smul_eq_nsmul P n
+  uniq P := (Module.ext' P _) fun n => by convert nat_smul_eq_nsmul P n
 
 /-- All `ℕ`-module structures are equal. See also `AddCommMonoid.uniqueNatModule`. -/
 instance AddCommMonoid.subsingletonNatModule : Subsingleton (Module ℕ M) :=
@@ -186,7 +186,7 @@ should normally have exactly one `ℤ`-module structure by design. -/
 @[instance_reducible]
 def AddCommGroup.uniqueIntModule : Unique (Module ℤ M) where
   default := inferInstance
-  uniq P := (Module.ext' P _) fun n => by convert! int_smul_eq_zsmul P n
+  uniq P := (Module.ext' P _) fun n => by convert int_smul_eq_zsmul P n
 
 end AddCommGroup
 
@@ -207,6 +207,18 @@ instance AddCommGroup.intIsScalarTower {R : Type u} {M : Type v} [Ring R] [AddCo
     cases n with
     | ofNat => simp [mul_smul, Nat.cast_smul_eq_nsmul]
     | negSucc => simp [mul_smul, add_smul, Nat.cast_smul_eq_nsmul]
+
+variable (R M) in
+/-- Only a ring of characteristic zero can have a non-trivial module without additive or
+scalar torsion. -/
+lemma CharZero.of_hasUniqueDiv [Semiring R] [AddCancelCommMonoid M] [Module R M]
+    [Nontrivial M] [HasUniqueDiv M] : CharZero R := by
+  refine ⟨fun {n m h} ↦ ?_⟩
+  obtain ⟨x, hx⟩ := exists_ne (0 : M)
+  replace h : n • x = m • x := by simp [← Nat.cast_smul_eq_nsmul R, h]
+  exact IsAddTorsionFree.nsmul_left_injective hx h
+
+@[deprecated (since := "2026-09-29")] alias CharZero.of_isAddTorsionFree := CharZero.of_hasUniqueDiv
 
 variable (M) in
 /-- If `M` is an `R`-module with one and `M` has characteristic zero, then `R` has characteristic

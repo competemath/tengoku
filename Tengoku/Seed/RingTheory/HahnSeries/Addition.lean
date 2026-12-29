@@ -2,18 +2,13 @@
 Copyright (c) 2021 Aaron Anderson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Basic
-public import Tengoku.Seed.Algebra.Group.Pi.Lemmas
-public import Tengoku.Seed.Algebra.Group.Support
-public import Tengoku.Seed.Algebra.Module.Basic
 public import Tengoku.Seed.Algebra.Module.LinearMap.Defs
 public import Tengoku.Seed.Data.Finsupp.SMul
 public import Tengoku.Seed.RingTheory.HahnSeries.Basic
-public import Tengoku.Seed.Tactic.FastInstance
 
 /-!
 # Additive properties of Hahn series
@@ -24,14 +19,15 @@ further structure on `R⟦Γ⟧`.  When `R` has an addition operation, `R⟦Γ�
 coefficients.
 
 ## Main Definitions
+
 * If `R` is a (commutative) additive monoid or group, then so is `R⟦Γ⟧`.
 
 ## References
-- [J. van der Hoeven, *Operators on Generalized Power Series*][van_der_hoeven]
+
+- {cite "van_der_hoeven"}[J. van der Hoeven, _Operators on Generalized Power Series_]
 -/
 
 @[expose] public section
-
 
 open Finset Function
 
@@ -137,8 +133,8 @@ and the additive opposite of Hahn series over `Γ` with coefficients `R`.
 -/
 @[simps -isSimp]
 def addOppositeEquiv : Rᵃᵒᵖ⟦Γ⟧ ≃+ R⟦Γ⟧ᵃᵒᵖ where
-  toFun x := .op ⟨fun a ↦ (x.coeff a).unop, by convert! x.isPWO_support; ext; simp⟩
-  invFun x := ⟨fun a ↦ .op (x.unop.coeff a), by convert! x.unop.isPWO_support; ext; simp⟩
+  toFun x := .op ⟨fun a ↦ (x.coeff a).unop, by convert x.isPWO_support; ext; simp⟩
+  invFun x := ⟨fun a ↦ .op (x.unop.coeff a), by convert x.unop.isPWO_support; ext; simp⟩
   left_inv x := by simp
   right_inv x := by
     apply AddOpposite.unop_injective

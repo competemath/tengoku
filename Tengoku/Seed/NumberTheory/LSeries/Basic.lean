@@ -2,12 +2,12 @@
 Copyright (c) 2021 Aaron Anderson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson, Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.PSeries
 public import Tengoku.Seed.Analysis.Normed.Module.FiniteDimension
+public import Tengoku.Seed.Analysis.PSeries
 public import Tengoku.Seed.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
@@ -19,13 +19,10 @@ Given a sequence `f: ℕ → ℂ`, we define the corresponding L-series.
 
 * `LSeries.term f s n` is the `n`th term of the L-series of the sequence `f` at `s : ℂ`.
   We define it to be zero when `n = 0`.
-
 * `LSeries f` is the L-series with a given sequence `f` as its coefficients. This is not the
   analytic continuation (which does not necessarily exist), just the sum of the infinite series if
   it exists and zero otherwise.
-
 * `LSeriesSummable f s` indicates that the L-series of `f` converges at `s : ℂ`.
-
 * `LSeriesHasSum f s a` expresses that the L-series of `f` converges (absolutely) at `s : ℂ` to
   `a : ℂ`.
 
@@ -33,7 +30,6 @@ Given a sequence `f: ℕ → ℂ`, we define the corresponding L-series.
 
 * `LSeriesSummable_of_isBigO_rpow`: the `LSeries` of a sequence `f` such that `f = O(n^(x-1))`
   converges at `s` when `x < s.re`.
-
 * `LSeriesSummable.isBigO_rpow`: if the `LSeries` of `f` is summable at `s`, then `f = O(n^(re s))`.
 
 ## Notation
@@ -43,7 +39,7 @@ both scoped to `LSeries.notation`. The latter makes it convenient to use arithme
 or Dirichlet characters (or anything that coerces to a function `N → R`, where `ℕ` coerces
 to `N` and `R` coerces to `ℂ`) as arguments to `LSeries` etc.
 
-## Reference
+## References
 
 For some background on the design decisions made when implementing L-series in Mathlib
 (and applications motivating the development), see the paper
@@ -193,7 +189,7 @@ lemma LSeriesSummable.congr' {f g : ℕ → ℂ} (s : ℂ) (h : f =ᶠ[atTop] g)
   have : term f s =ᶠ[cofinite] term g s := by
     rw [eventuallyEq_iff_exists_mem] at h ⊢
     obtain ⟨S, hS, hS'⟩ := h
-    refine ⟨S \ {0}, sdiff_mem hS <| (Set.finite_singleton 0).compl_mem_cofinite, fun n hn ↦ ?_⟩
+    refine ⟨S \ {0}, sdiff_mem hS (Set.finite_singleton 0).compl_mem_cofinite, fun n hn ↦ ?_⟩
     rw [Set.mem_sdiff, Set.mem_singleton_iff] at hn
     simp [hn.2, hS' hn.1]
   exact this.symm.mono fun n hn ↦ by simp [hn]
@@ -314,7 +310,6 @@ lemma LSeries_delta : LSeries δ = 1 := by
 
 end delta
 
-
 /-!
 ### Criteria for and consequences of summability of L-series
 
@@ -339,7 +334,7 @@ lemma LSeriesSummable.isBigO_rpow {f : ℕ → ℂ} {s : ℂ} (h : LSeriesSummab
     f =O[atTop] fun n ↦ (n : ℝ) ^ s.re := by
   obtain ⟨C, hC⟩ := h.le_const_mul_rpow
   refine Asymptotics.IsBigO.of_bound C <| eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩
-  convert! hC n (Nat.pos_iff_ne_zero.mp hn) using 2
+  convert hC n (Nat.pos_iff_ne_zero.mp hn) using 2
   rw [Real.norm_eq_abs, Real.abs_rpow_of_nonneg n.cast_nonneg, abs_of_nonneg n.cast_nonneg]
 
 /-- If `f n` is bounded in absolute value by a constant times `n^(x-1)` and `re s > x`,

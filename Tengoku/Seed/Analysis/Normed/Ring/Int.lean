@@ -2,7 +2,7 @@
 Copyright (c) 2021 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,47 +21,37 @@ The resulting nonnegative real number is denoted by `‖n‖₊`.
 
 public section
 
-
 namespace Int
 
-/--
-@isnad1 id=eq.0h1v.s4.4673b1e5052e from=seed src=0 shape=48d08930 vocab=f6aef7b0
--/
-theorem nnnorm_coe_units (e : ℤˣ) : ‖(e : ℤ)‖₊ = 1 := by
+theorem nnNorm_coe_units (e : ℤˣ) : ‖(e : ℤ)‖₊ = 1 := by
   obtain rfl | rfl := units_eq_one_or e <;>
-    simp only [Units.coe_neg_one, Units.val_one, nnnorm_neg, nnnorm_one]
+    simp only [Units.coe_neg_one, Units.val_one, nnNorm_neg, nnNorm_one]
 
-/--
-@isnad1 id=eq.0h1v.s4.847e3ad0bf27 from=seed src=0 shape=48d08930 vocab=98b7ebea
--/
+@[deprecated (since := "2026-10-31")] alias nnnorm_coe_units := nnNorm_coe_units
+
 theorem norm_coe_units (e : ℤˣ) : ‖(e : ℤ)‖ = 1 := by
-  rw [← coe_nnnorm, nnnorm_coe_units, NNReal.coe_one]
+  rw [← coe_nnNorm, nnNorm_coe_units, NNReal.coe_one]
 
-/--
-@isnad1 id=eq.0h1v.s5.337efc7711e5 from=seed src=0 shape=fc7e9921 vocab=efead00f
--/
 @[simp]
-theorem nnnorm_natCast (n : ℕ) : ‖(n : ℤ)‖₊ = n :=
-  Real.nnnorm_natCast _
+theorem nnNorm_natCast (n : ℕ) : ‖(n : ℤ)‖₊ = n :=
+  Real.nnNorm_natCast _
 
-/--
-@isnad1 id=eq.0h1v.s5.8fe4f1211165 from=seed src=0 shape=fc7e9921 vocab=9c097486
--/
-@[simp] lemma enorm_natCast (n : ℕ) : ‖(n : ℤ)‖ₑ = n := Real.enorm_natCast _
+@[deprecated (since := "2026-10-31")] alias nnnorm_natCast := nnNorm_natCast
 
-/--
-@isnad1 id=eq.0h1v.s5.99617a476c74 from=seed src=0 shape=0b907f95 vocab=082d043f
--/
+@[simp] lemma eNorm_natCast (n : ℕ) : ‖(n : ℤ)‖ₑ = n := Real.eNorm_natCast _
+
+@[deprecated (since := "2026-11-06")] alias enorm_natCast := eNorm_natCast
+
 @[simp]
-theorem toNat_add_toNat_neg_eq_nnnorm (n : ℤ) : ↑n.toNat + ↑(-n).toNat = ‖n‖₊ := by
+theorem toNat_add_toNat_neg_eq_nnNorm (n : ℤ) : ↑n.toNat + ↑(-n).toNat = ‖n‖₊ := by
   rw [← Nat.cast_add, toNat_add_toNat_neg_eq_natAbs, NNReal.natCast_natAbs]
 
-/--
-@isnad1 id=eq.0h1v.s5.556ba67386d4 from=seed src=0 shape=0b907f95 vocab=48807394
--/
+@[deprecated (since := "2026-10-31")]
+alias toNat_add_toNat_neg_eq_nnnorm := toNat_add_toNat_neg_eq_nnNorm
+
 @[simp]
 theorem toNat_add_toNat_neg_eq_norm (n : ℤ) : ↑n.toNat + ↑(-n).toNat = ‖n‖ := by
   simpa only [NNReal.coe_natCast, NNReal.coe_add] using!
-    congrArg NNReal.toReal (toNat_add_toNat_neg_eq_nnnorm n)
+    congrArg NNReal.toReal (toNat_add_toNat_neg_eq_nnNorm n)
 
 end Int

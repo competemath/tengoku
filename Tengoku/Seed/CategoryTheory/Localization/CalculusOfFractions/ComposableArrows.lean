@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,10 +12,9 @@ public import Tengoku.Seed.CategoryTheory.Localization.CalculusOfFractions
 /-! # Essential surjectivity of the functor induced on composable arrows
 
 Assuming that `L : C ⥤ D` is a localization functor for a class of morphisms `W`
-that has a calculus of left *or* right fractions, we show in this file
+that has a calculus of left _or_ right fractions, we show in this file
 that the functor `L.mapComposableArrows n : ComposableArrows C n ⥤ ComposableArrows D n`
 is essentially surjective for any `n : ℕ`.
-
 -/
 
 public section
@@ -29,8 +28,7 @@ variable {C D : Type*} [Category* C] [Category* D] (L : C ⥤ D) (W : MorphismPr
 
 open ComposableArrows
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
+attribute [local implicit_reducible] Nat.mod in
 lemma essSurj_mapComposableArrows_of_hasRightCalculusOfFractions
     [W.HasRightCalculusOfFractions] (n : ℕ) :
     (L.mapComposableArrows n).EssSurj where
@@ -47,7 +45,8 @@ lemma essSurj_mapComposableArrows_of_hasRightCalculusOfFractions
         ((L.objObjPreimageIso Z).hom ≫ f ≫ (e.app 0).inv)
       refine ⟨Y'.precomp f'.f,
         ⟨isoMkSucc (isoOfHom L W _ f'.hs ≪≫ L.objObjPreimageIso Z) e ?_⟩⟩
-      dsimp at hf' ⊢
+      rw [Iso.app_inv] at hf'
+      dsimp
       simp [← cancel_mono (e.inv.app 0), hf']
 
 lemma essSurj_mapComposableArrows [W.HasLeftCalculusOfFractions] (n : ℕ) :

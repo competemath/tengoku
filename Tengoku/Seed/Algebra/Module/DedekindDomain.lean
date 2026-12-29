@@ -2,7 +2,7 @@
 Copyright (c) 2022 Pierre-Alexandre Bazin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pierre-Alexandre Bazin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,7 +19,6 @@ direct sum of its `p i ^ e i`-torsion submodules for some prime ideals `p i` and
 -/
 
 public section
-
 
 universe u v
 
@@ -41,7 +40,7 @@ theorem isInternal_prime_power_torsion_of_is_torsion_by_ideal
   have prime_of_mem := fun p (hp : p ∈ P.toFinset) =>
     prime_of_factor p (Multiset.mem_toFinset.mp hp)
   apply torsionBySet_isInternal (p := fun p => p ^ P.count p) _
-  · convert! hM
+  · convert hM
     rw [← Finset.inf_eq_iInf, IsDedekindDomain.inf_pow_eq_prod_of_prime,
       ← Finset.prod_multiset_count, ← associated_iff_eq]
     · exact factors_prod hI
@@ -74,8 +73,8 @@ theorem isInternal_prime_power_torsion [Module.Finite R M]
 `p i ^ e i`-torsion submodules for some prime ideals `p i` and numbers `e i`. -/
 theorem exists_isInternal_prime_power_torsion [Module.Finite R M] (hM : Module.IsTorsion R M) :
     ∃ (P : Finset <| Ideal R) (_ : DecidableEq P) (_ : ∀ p ∈ P, Prime p) (e : P → ℕ),
-      DirectSum.IsInternal fun p : P => torsionBySet R M (p ^ e p : Ideal R) := by
-  exact ⟨_, _, fun p hp => prime_of_factor p (Multiset.mem_toFinset.mp hp), _,
+      DirectSum.IsInternal fun p : P => torsionBySet R M (p ^ e p : Ideal R) :=
+  ⟨_, _, fun p hp => prime_of_factor p (Multiset.mem_toFinset.mp hp), _,
     isInternal_prime_power_torsion hM⟩
 
 end Submodule

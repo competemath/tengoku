@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,14 +19,15 @@ chain complex of `R₁`-modules of `X` with coefficients in `M₁`. In this file
 we obtain a formulation of this result where the extension of scalars
 functor `ModuleCat R₁ ⥤ ModuleCat R₂` is replaced by an arbitrary functor
 `F : C ⥤ D` which commutes with coproducts.
-
 -/
 
 @[expose] public section
 
 universe w v v' u u'
 
-open CategoryTheory Limits AlgebraicTopology Simplicial
+open CategoryTheory Limits AlgebraicTopology
+
+open scoped Simplicial
 
 namespace SSet
 
@@ -59,9 +60,6 @@ noncomputable def chainComplexFunctorObjCompMapIso :
       isoWhiskerRight ((whiskering ..).mapIso (sigmaConstObjCompIso F R)) _
 
 variable {R} in
-/--
-@isnad1 id=eq.0h7v.s10.6790a919edd3 from=seed src=0 shape=fac9b255 vocab=1a38e164
--/
 @[reassoc (attr := simp)]
 lemma map_ιChainComplex_chainComplexFunctorObjCompMapIso_hom_app_f
     {n : ℕ} (x : X _⦋n⦌) :

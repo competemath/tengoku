@@ -2,13 +2,11 @@
 Copyright (c) 2025 Jacob Reinhold. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jacob Reinhold
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Monoidal.Comon_
-public import Tengoku.Seed.CategoryTheory.Monoidal.Braided.Basic
-public import Tengoku.Seed.CategoryTheory.Monoidal.CoherenceLemmas
 
 /-!
 # The category of commutative comonoids in a braided monoidal category.

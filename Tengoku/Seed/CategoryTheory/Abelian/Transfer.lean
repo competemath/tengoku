@@ -2,7 +2,7 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,22 +23,27 @@ then `C` is also abelian.
 A particular example is the transfer of `Abelian` instances from a category `C` to `ShrinkHoms C`;
 see `ShrinkHoms.abelian`. In this case, we also transfer the `Preadditive` structure.
 
-See <https://stacks.math.columbia.edu/tag/03A3>
+See {url}`https://stacks.math.columbia.edu/tag/03A3`
 
-## Notes
+## Implementation notes
+
 The hypotheses, following the statement from the Stacks project,
 may appear surprising: we don't ask that the counit of the adjunction is an isomorphism,
 but just that we have some potentially unrelated isomorphism `i : F ⋙ G ≅ 𝟭 C`.
 
-However Lemma A1.1.1 from [Elephant] shows that in this situation the counit itself
-must be an isomorphism, and thus that `C` is a reflective subcategory of `D`.
+However Lemma A1.1.1 from {cite "johnstone2002"}[Johnstone 2002] shows that in this
+situation the counit itself must be an isomorphism, and thus that `C` is a reflective subcategory of
+`D`.
 
 Someone may like to formalize that lemma, and restate this theorem in terms of `Reflective`.
 (That lemma has a nice string diagrammatic proof that holds in any bicategory.)
+
+## References
+
+* {cite "johnstone2002"}[P. T. Johnstone, _Sketches of an Elephant_]
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -148,7 +153,6 @@ noncomputable instance abelian [Abelian C] :
     Abelian.{w} (ShrinkHoms C) := abelianOfEquivalence (inverse C)
 
 end ShrinkHoms
-
 
 namespace AsSmall
 

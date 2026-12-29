@@ -2,13 +2,14 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten, Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.FieldTheory.PurelyInseparable.Basic
-public import Tengoku.Seed.RingTheory.Flat.Basic
 public import Tengoku.Seed.RingTheory.Spectrum.Prime.Topology
+
+import Tengoku.Seed.RingTheory.Flat.Basic
 
 /-!
 # Purely inseparable extensions are universal homeomorphisms
@@ -18,10 +19,10 @@ homeomorphism, i.e. it stays a homeomorphism after arbitrary base change.
 
 ## Main results
 
-- `PrimeSpectrum.isHomeomorph_comap`: if `f : R →+* S` is a ring map with locally nilpotent kernel
+* `PrimeSpectrum.isHomeomorph_comap`: if `f : R →+* S` is a ring map with locally nilpotent kernel
   such that for every `x : S`, there exists `n > 0` such that `x ^ n` is in the image of `f`,
   `Spec f` is a homeomorphism.
-- `PrimeSpectrum.isHomeomorph_comap_of_isPurelyInseparable`: `Spec K ⟶ Spec k` is a universal
+* `PrimeSpectrum.isHomeomorph_comap_of_isPurelyInseparable`: `Spec K ⟶ Spec k` is a universal
   homeomorphism for a purely inseparable field extension `K` over `k`.
 -/
 
@@ -43,7 +44,7 @@ lemma PrimeSpectrum.isHomeomorph_comap (f : R →+* S) (H : ∀ (x : S), ∃ n >
     intro q q' hqq'
     ext x
     obtain ⟨n, hn, y, hy⟩ := H x
-    rw [← q.2.pow_mem_iff_mem _ hn, ← q'.2.pow_mem_iff_mem _ hn, ← hy]
+    rw [← q.isPrime.pow_mem_iff_mem _ hn, ← q'.isPrime.pow_mem_iff_mem _ hn, ← hy]
     rw [PrimeSpectrum.ext_iff, SetLike.ext_iff] at hqq'
     apply hqq'
   have hint : f.kerLift.IsIntegral := fun x ↦
@@ -67,7 +68,7 @@ lemma PrimeSpectrum.isHomeomorph_comap_of_isPurelyInseparable [IsPurelyInseparab
     IsHomeomorph (comap <| algebraMap R (R ⊗[k] K)) := by
   let q := ringExpChar k
   refine isHomeomorph_comap _ (IsPurelyInseparable.exists_pow_mem_range_tensorProduct) ?_
-  convert! bot_le
+  convert bot_le
   rw [← RingHom.injective_iff_ker_eq_bot]
   exact Algebra.TensorProduct.includeLeft_injective (S := R) (algebraMap k K).injective
 

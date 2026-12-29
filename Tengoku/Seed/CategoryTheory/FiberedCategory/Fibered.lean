@@ -2,24 +2,23 @@
 Copyright (c) 2024 Paul Lezeau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Paul Lezeau, Calle Sönne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.FiberedCategory.Cartesian
 
 /-!
-
 # Fibered categories
 
 This file defines what it means for a functor `p : 𝒳 ⥤ 𝒮` to be (pre)fibered.
 
 ## Main definitions
 
-- `IsPreFibered p` expresses `𝒳` is fibered over `𝒮` via a functor `p : 𝒳 ⥤ 𝒮`, as in SGA VI.6.1.
+* `IsPreFibered p` expresses `𝒳` is fibered over `𝒮` via a functor `p : 𝒳 ⥤ 𝒮`, as in SGA VI.6.1.
   This means that any morphism in the base `𝒮` can be lifted to a Cartesian morphism in `𝒳`.
 
-- `IsFibered p` expresses `𝒳` is fibered over `𝒮` via a functor `p : 𝒳 ⥤ 𝒮`, as in SGA VI.6.1.
+* `IsFibered p` expresses `𝒳` is fibered over `𝒮` via a functor `p : 𝒳 ⥤ 𝒮`, as in SGA VI.6.1.
   This means that it is prefibered, and that the composition of any two Cartesian morphisms is
   Cartesian.
 
@@ -36,8 +35,8 @@ when wanting to apply this condition, it is recommended to instead use the lemma
 equalities.
 
 ## References
-* [A. Grothendieck, M. Raynaud, *SGA 1*](https://arxiv.org/abs/math/0206203)
 
+* [A. Grothendieck, M. Raynaud, _SGA 1_](https://arxiv.org/abs/math/0206203)
 -/
 
 @[expose] public section
@@ -50,9 +49,11 @@ open CategoryTheory.Functor Category IsHomLift
 
 variable {𝒮 : Type u₁} {𝒳 : Type u₂} [Category.{v₁} 𝒮] [Category.{v₂} 𝒳]
 
-/-- Definition of a prefibered category.
+/--
+Definition of a prefibered category.
 
-See SGA 1 VI.6.1. -/
+See SGA 1 VI.6.1.
+-/
 class Functor.IsPreFibered (p : 𝒳 ⥤ 𝒮) : Prop where
   exists_isCartesian' {a : 𝒳} {R : 𝒮} (f : R ⟶ p.obj a) : ∃ (b : 𝒳) (φ : b ⟶ a), IsCartesian p f φ
 
@@ -60,9 +61,11 @@ protected lemma IsPreFibered.exists_isCartesian (p : 𝒳 ⥤ 𝒮) [p.IsPreFibe
     (ha : p.obj a = S) (f : R ⟶ S) : ∃ (b : 𝒳) (φ : b ⟶ a), IsCartesian p f φ := by
   subst ha; exact IsPreFibered.exists_isCartesian' f
 
-/-- Definition of a fibered category.
+/--
+Definition of a fibered category.
 
-See SGA 1 VI.6.1. -/
+See SGA 1 VI.6.1.
+-/
 class Functor.IsFibered (p : 𝒳 ⥤ 𝒮) : Prop extends IsPreFibered p where
   comp {R S T : 𝒮} (f : R ⟶ S) (g : S ⟶ T) {a b c : 𝒳} (φ : a ⟶ b) (ψ : b ⟶ c)
     [IsCartesian p f φ] [IsCartesian p g ψ] : IsCartesian p (f ≫ g) (φ ≫ ψ)

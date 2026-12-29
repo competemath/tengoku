@@ -2,19 +2,20 @@
 Copyright (c) 2024 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Calculus.IteratedDeriv.WithinZpow
-public import Tengoku.Seed.Analysis.Complex.UpperHalfPlane.Exp
 public import Tengoku.Seed.Analysis.Complex.IntegerCompl
-public import Tengoku.Seed.Analysis.Complex.LocallyUniformLimit
-public import Tengoku.Seed.Analysis.PSeries
-public import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
 public import Tengoku.Seed.Analysis.Normed.Module.MultipliableUniformlyOn
-public import Tengoku.Seed.NumberTheory.ModularForms.EisensteinSeries.Summable
 public import Tengoku.Seed.Topology.Algebra.InfiniteSum.TsumUniformlyOn
+
+import Tengoku.Seed.Analysis.Calculus.IteratedDeriv.WithinZpow
+import Tengoku.Seed.Analysis.Complex.LocallyUniformLimit
+import Tengoku.Seed.Analysis.Complex.UpperHalfPlane.Exp
+import Tengoku.Seed.Analysis.PSeries
+import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.EulerSineProd
+import Tengoku.Seed.NumberTheory.ModularForms.EisensteinSeries.Summable
 
 /-!
 # Cotangent
@@ -97,11 +98,11 @@ lemma multipliable_sineTerm (x : ℂ) : Multipliable fun i ↦ (1 + sineTerm x i
   have := summable_pow_div_add (x ^ 2) 2 1 Nat.one_lt_two
   simpa [sineTerm] using this
 
-lemma euler_sineTerm_tprod (hx : x ∈ ℂ_ℤ) :
+lemma euler_sineTerm_tprod (hx : x ≠ 0) :
     ∏' i : ℕ, (1 + sineTerm x i) = Complex.sin (π * x) / (π * x) := by
   rw [← Multipliable.hasProd_iff (multipliable_sineTerm x),
     Multipliable.hasProd_iff_tendsto_nat (multipliable_sineTerm x)]
-  exact tendsto_euler_sin_prod' (integerComplement.ne_zero hx)
+  exact tendsto_euler_sin_prod' hx
 
 private lemma sineTerm_bound_aux (hZ : IsCompact Z) :
     ∃ u : ℕ → ℝ, Summable u ∧ ∀ j z, z ∈ Z → ‖sineTerm z j‖ ≤ u j := by
@@ -123,7 +124,7 @@ lemma multipliableUniformlyOn_euler_sin_prod_on_compact (hZC : IsCompact Z) :
   · filter_upwards with n z hz using hu2 n z hz
   · fun_prop
 
-lemma HasProdUniformlyOn_sineTerm_prod_on_compact (hZ2 : Z ⊆ ℂ_ℤ)
+lemma HasProdUniformlyOn_sineTerm_prod_on_compact (hZ2 : 0 ∉ Z)
     (hZC : IsCompact Z) :
     HasProdUniformlyOn (fun n : ℕ => fun z : ℂ => (1 + sineTerm z n))
     (fun x => (Complex.sin (↑π * x) / (↑π * x))) Z := by
@@ -132,9 +133,9 @@ lemma HasProdUniformlyOn_sineTerm_prod_on_compact (hZ2 : Z ⊆ ℂ_ℤ)
 
 lemma HasProdLocallyUniformlyOn_euler_sin_prod :
     HasProdLocallyUniformlyOn (fun n : ℕ => fun z : ℂ => (1 + sineTerm z n))
-    (fun x => (Complex.sin (π * x) / (π * x))) ℂ_ℤ := by
-  apply hasProdLocallyUniformlyOn_of_forall_compact Complex.isOpen_compl_range_intCast
-  exact fun _ hZ hZC => HasProdUniformlyOn_sineTerm_prod_on_compact hZ hZC
+    (fun x => (Complex.sin (π * x) / (π * x))) {0}ᶜ := by
+  apply hasProdLocallyUniformlyOn_of_forall_compact isOpen_compl_singleton
+  exact fun _ hZ hZC => HasProdUniformlyOn_sineTerm_prod_on_compact (by simpa using hZ) hZC
 
 /-- `sin π z` is non vanishing on the complement of the integers in `ℂ`. -/
 theorem sin_pi_mul_ne_zero (hx : x ∈ ℂ_ℤ) : Complex.sin (π * x) ≠ 0 := by
@@ -151,7 +152,7 @@ lemma cot_pi_mul_contDiffWithinAt (k : ℕ∞) (hx : x ∈ ℂ_ℤ) :
 lemma tendsto_logDeriv_euler_sin_div (hx : x ∈ ℂ_ℤ) :
     Tendsto (fun n : ℕ ↦ logDeriv (fun z ↦ ∏ j ∈ Finset.range n, (1 + sineTerm z j)) x)
         atTop (𝓝 <| logDeriv (fun t ↦ (Complex.sin (π * t) / (π * t))) x) := by
-  refine logDeriv_tendsto isOpen_compl_range_intCast hx
+  refine logDeriv_tendsto isOpen_compl_singleton (integerComplement.ne_zero hx)
       HasProdLocallyUniformlyOn_euler_sin_prod.tendstoLocallyUniformlyOn_finsetRange ?_ ?_
   · filter_upwards with n using by fun_prop
   · simp only [ne_eq, div_eq_zero_iff, mul_eq_zero, ofReal_eq_zero, not_or]

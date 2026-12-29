@@ -2,13 +2,12 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.DirectSum.Finsupp
 public import Tengoku.Seed.LinearAlgebra.Finsupp.Pi
-public import Tengoku.Seed.LinearAlgebra.FreeModule.Basic
 public import Tengoku.Seed.LinearAlgebra.Matrix.ToLin
 
 /-!
@@ -19,10 +18,9 @@ and deduce that `Module.Free` is stable under base change.
 
 ## Main declarations
 
-- `Algebra.TensorProduct.basis`: given a basis of a module `M` over a commutative semiring `R`,
+* `Algebra.TensorProduct.basis`: given a basis of a module `M` over a commutative semiring `R`,
   and an `R`-algebra `A`, this provides a basis for `A ⊗[R] M` over `A`.
-- `Algebra.TensorProduct.instFree`: if `M` is free, then so is `A ⊗[R] M`.
-
+* `Algebra.TensorProduct.instFree`: if `M` is free, then so is `A ⊗[R] M`.
 -/
 
 @[expose] public section
@@ -59,7 +57,7 @@ theorem basisAux_tmul (a : A) (m : M) :
   simp [basisAux, ← Algebra.commutes, Algebra.smul_def]
 
 theorem basisAux_map_smul (a : A) (x : A ⊗[R] M) : basisAux A b (a • x) = a • basisAux A b x :=
-  TensorProduct.induction_on x (by simp)
+  TensorProduct.inductionOn x
     (fun x y => by simp only [TensorProduct.smul_tmul', basisAux_tmul, smul_assoc])
     fun x y hx hy => by simp [hx, hy]
 

@@ -2,7 +2,7 @@
 Copyright (c) 2024 Jz Pan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jz Pan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,15 +10,13 @@ public import Tengoku.Seed.AlgebraicGeometry.EllipticCurve.NormalForms
 public import Tengoku.Seed.FieldTheory.IsSepClosed
 
 /-!
-
 # Elliptic curves with same j-invariants are isomorphic
 
 ## Main results
 
-- `WeierstrassCurve.exists_variableChange_of_j_eq`: if `E` and `E'` are elliptic curves with the
+* `WeierstrassCurve.exists_variableChange_of_j_eq`: if `E` and `E'` are elliptic curves with the
   same `j`-invariants defined over a separably closed field, then there exists a change of variables
   over that field which change `E` into `E'`.
-
 -/
 
 public section
@@ -328,9 +326,7 @@ end CharNeTwoOrThree
 
 /-- If there are two elliptic curves with the same `j`-invariants defined over a
 separably closed field, then there exists a change of variables over that field which change
-one curve into another.
-@isnad1 id=ex.1h3v.s6.44a3cc317ec5 from=seed src=0 shape=4fcd55c4 vocab=2509203e
--/
+one curve into another. -/
 theorem exists_variableChange_of_j_eq (heq : E.j = E'.j) : ∃ C : VariableChange F, C • E = E' := by
   obtain ⟨p, _⟩ := CharP.exists F
   by_cases hchar2 : p = 2

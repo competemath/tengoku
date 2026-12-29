@@ -2,17 +2,15 @@
 Copyright (c) 2019 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Kenny Lau, María Inés de Frutos-Fernández, Filippo A. E. Nuccio
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Polynomial.FieldDivision
 public import Tengoku.Seed.RingTheory.DiscreteValuationRing.Basic
+public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Defs
 public import Tengoku.Seed.RingTheory.MvPowerSeries.Inverse
 public import Tengoku.Seed.RingTheory.PowerSeries.NoZeroDivisors
-public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Defs
-public import Tengoku.Seed.RingTheory.UniqueFactorizationDomain.Multiplicity
-public import Tengoku.Seed.Data.ENat.Lattice
 
 /-! # Formal power series - Inverses
 
@@ -26,11 +24,9 @@ Formal (univariate) power series over a local ring form a local ring.
 Formal (univariate) power series over a field form a discrete valuation ring, and a normalization
 monoid. The definition `residueFieldOfPowerSeries` provides the isomorphism between the residue
 field of `k⟦X⟧` and `k`, when `k` is a field.
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -43,7 +39,6 @@ namespace PowerSeries
 open Finsupp (single)
 
 variable {R : Type*}
-
 
 section Ring
 
@@ -61,25 +56,8 @@ theorem coeff_inv_aux (n : ℕ) (a : R) (φ : R⟦X⟧) :
           ∑ x ∈ antidiagonal n,
             if x.2 < n then coeff x.1 φ * coeff x.2 (inv.aux a φ) else 0 := by
   rw [coeff, inv.aux, MvPowerSeries.coeff_inv_aux]
-  simp only [Finsupp.single_eq_zero]
-  split_ifs; · rfl
-  congr 1
-  symm
-  apply Finset.sum_nbij' (fun (a, b) ↦ (single () a, single () b))
-    fun (f, g) ↦ (f (), g ())
-  · aesop
-  · aesop
-  · aesop
-  · aesop
-  · rintro ⟨i, j⟩ _hij
-    obtain H | H := le_or_gt n j
-    · aesop
-    rw [ite_eq_left H, ite_eq_left]
-    · rfl
-    refine ⟨?_, fun hh ↦ H.not_ge ?_⟩
-    · rintro ⟨⟩
-      simpa [Finsupp.single_eq_same] using le_of_lt H
-    · simpa [Finsupp.single_eq_same] using hh ()
+  simp_rw [lt_iff_le_not_ge]
+  simp
 
 /-- A formal power series is invertible if the constant coefficient is invertible. -/
 def invOfUnit (φ : R⟦X⟧) (u : Rˣ) : R⟦X⟧ :=
@@ -102,7 +80,7 @@ theorem constantCoeff_invOfUnit (φ : R⟦X⟧) (u : Rˣ) :
 @[simp]
 theorem mul_invOfUnit (φ : R⟦X⟧) (u : Rˣ) (h : constantCoeff φ = u) :
     φ * invOfUnit φ u = 1 :=
-  MvPowerSeries.mul_invOfUnit φ u <| h
+  MvPowerSeries.mul_invOfUnit φ u h
 
 @[simp]
 theorem invOfUnit_mul (φ : R⟦X⟧) (u : Rˣ) (h : constantCoeff φ = u) :
@@ -186,6 +164,9 @@ theorem inv_eq_iff_mul_eq_one {φ ψ : k⟦X⟧} (h : constantCoeff ψ ≠ 0) :
 
 protected theorem mul_inv_rev (φ ψ : k⟦X⟧) : (φ * ψ)⁻¹ = ψ⁻¹ * φ⁻¹ :=
   MvPowerSeries.mul_inv_rev _ _
+
+protected theorem inv_pow (φ : k⟦X⟧) : ∀ n : ℕ, φ⁻¹ ^ n = (φ ^ n)⁻¹ :=
+  MvPowerSeries.inv_pow _
 
 @[simp]
 theorem C_inv (r : k) : (C r)⁻¹ = C r⁻¹ :=
@@ -273,15 +254,9 @@ variable {k : Type*} [Field k]
 
 open IsDiscreteValuationRing
 
-theorem hasUnitMulPowIrreducibleFactorization :
-    HasUnitMulPowIrreducibleFactorization k⟦X⟧ :=
-  ⟨X, And.intro X_irreducible
-      (by
-        intro f hf
-        use f.order.toNat
-        use Unit_of_divided_by_X_pow_order f
-        simp only [Unit_of_divided_by_X_pow_order_nonzero hf]
-        exact X_pow_order_mul_divXPowOrder)⟩
+theorem hasUnitMulPowIrreducibleFactorization : HasUnitMulPowIrreducibleFactorization k⟦X⟧ := by
+  refine ⟨X, irreducible_X, fun {f} hf ↦ ⟨f.order.toNat, Unit_of_divided_by_X_pow_order f, ?_⟩⟩
+  rw [Unit_of_divided_by_X_pow_order_nonzero hf, X_pow_order_mul_divXPowOrder]
 
 instance : UniqueFactorizationMonoid k⟦X⟧ :=
   hasUnitMulPowIrreducibleFactorization.toUniqueFactorizationMonoid
@@ -297,7 +272,7 @@ theorem maximalIdeal_eq_span_X : IsLocalRing.maximalIdeal (k⟦X⟧) = Ideal.spa
     rw [Ideal.isMaximal_iff]
     constructor
     · rw [Ideal.mem_span_singleton]
-      exact Prime.not_dvd_one X_prime
+      exact prime_X.not_dvd_one
     · intro I f hI hfX hfI
       rw [Ideal.mem_span_singleton, X_dvd_iff] at hfX
       have hfI0 : C (f 0) ∈ I := by
@@ -321,7 +296,7 @@ instance : StrongNormalizationMonoid k⟦X⟧ where
       Unit_of_divided_by_X_pow_order_nonzero hf, Unit_of_divided_by_X_pow_order_nonzero hg,
       Units.ext_iff, Units.val_mul, ← divXPowOrder_mul]
   normUnit_coe_units u := by
-    set u₀ := u.1 with hu
+    set u₀ := u.val with hu
     have h₀ : IsUnit u₀ := ⟨u, hu.symm⟩
     rw [inv_inj, Units.ext_iff, ← hu, Unit_of_divided_by_X_pow_order_nonzero h₀.ne_zero]
     exact ((eq_divided_by_X_pow_order_Iff_Unit h₀.ne_zero).mpr h₀).symm
@@ -335,13 +310,15 @@ theorem X_eq_normalizeX : (X : k⟦X⟧) = normalize X := by
 open UniqueFactorizationMonoid
 
 open scoped Classical in
-theorem normalized_count_X_eq_of_coe {P : k[X]} (hP : P ≠ 0) :
+theorem normalized_count_X_eq_of_coe (P : k[X]) :
     Multiset.count PowerSeries.X (normalizedFactors (P : k⟦X⟧)) =
       Multiset.count Polynomial.X (normalizedFactors P) := by
+  rcases eq_or_ne P 0 with rfl | hP
+  · simp
   apply eq_of_forall_le_iff
   simp only [← Nat.cast_le (α := ℕ∞)]
   rw [X_eq_normalize, PowerSeries.X_eq_normalizeX, ← emultiplicity_eq_count_normalizedFactors
-    irreducible_X hP, ← emultiplicity_eq_count_normalizedFactors X_irreducible] <;>
+    Polynomial.irreducible_X hP, ← emultiplicity_eq_count_normalizedFactors irreducible_X] <;>
   simp only [← pow_dvd_iff_le_emultiplicity, Polynomial.X_pow_dvd_iff,
     PowerSeries.X_pow_dvd_iff, Polynomial.coeff_coe P, implies_true, ne_eq, coe_eq_zero_iff, hP,
     not_false_eq_true]
@@ -359,7 +336,6 @@ def residueFieldOfPowerSeries : ResidueField k⟦X⟧ ≃+* k :=
     (RingHom.quotientKerEquivOfSurjective constantCoeff_surj)
 
 end IsDiscreteValuationRing
-
 
 end PowerSeries
 

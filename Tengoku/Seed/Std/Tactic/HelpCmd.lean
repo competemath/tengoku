@@ -2,13 +2,14 @@
 Copyright (c) 2024 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Edward van de Meent
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
-public meta import Lean.Elab.Syntax
+public meta import Lean.Elab.Syntax -- shake: keep
 public meta import Lean.DocString
 public meta import Tengoku.Seed.Std.Util.LibraryNote
+import Lean.Exception
 
 public meta section
 

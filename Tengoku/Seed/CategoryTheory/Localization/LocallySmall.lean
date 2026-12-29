@@ -2,12 +2,12 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Localization.HasLocalization
 public import Tengoku.Seed.CategoryTheory.EssentiallySmall
+public import Tengoku.Seed.CategoryTheory.Localization.HasLocalization
 
 /-!
 # Locally small localizations
@@ -16,7 +16,6 @@ In this file, given `W : MorphismProperty C` and a universe `w`, we show
 that there exists a term in `HasLocalization.{w} W` if and only if
 there exists (or for all) localization functors `L : C ⥤ D` for `W`,
 the category `D` is locally `w`-small.
-
 -/
 
 @[expose] public section
@@ -49,7 +48,8 @@ set_option warn.classDefReducibility false in
 a `HasLocalization.{w} W` instance. This should be used only in the
 unlikely situation where the types of objects of `C` and `D` are in
 different universes. Otherwise, use `hasLocalizationOfLocallySmall`. -/
-noncomputable irreducible_def hasLocalizationOfLocallySmall'
+@[no_expose]
+noncomputable def hasLocalizationOfLocallySmall'
     {D : Type u₂} [Category.{v₂} D] [LocallySmall.{w} D]
     (L : C ⥤ D) [L.IsLocalization W] :
     HasLocalization.{w} W := by

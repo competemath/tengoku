@@ -2,15 +2,17 @@
 Copyright (c) 2026 Brian Nugent. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Brian Nugent
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.Grp.AB
+public import Tengoku.Seed.Algebra.Homology.ShortComplex.ExactFunctor
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
-public import Tengoku.Seed.CategoryTheory.Functor.ReflectsIso.Balanced
 public import Tengoku.Seed.Topology.Sheaves.Limits
 public import Tengoku.Seed.Topology.Sheaves.Skyscraper
+
+import Tengoku.Seed.Algebra.Category.Grp.AB
+import Tengoku.Seed.CategoryTheory.Functor.ReflectsIso.Balanced
 
 /-!
 # Sheaves over Abelian categories
@@ -21,7 +23,6 @@ We provide instances for categories of sheaves over Abelian categories.
 
 * `TopCat.Sheaf.exact_iff_stalkFunctor_map_exact`: A complex of sheaves over a concrete abelian
   category is exact if and only if it is exact on stalks.
-
 -/
 
 public section
@@ -42,14 +43,7 @@ noncomputable instance : Abelian (Presheaf C X) := inferInstanceAs (Abelian (_ �
 
 namespace Sheaf
 
-noncomputable instance : Abelian (Sheaf C X) :=
-  inferInstanceAs (Abelian (CategoryTheory.Sheaf _ _))
-
 instance : (Sheaf.forget C X).Additive where
-
-instance {D : Type*} [Category.{u} D] [Abelian D] [IsGrothendieckAbelian.{u} D]
-    [HasSheafify (Opens.grothendieckTopology X) D] : IsGrothendieckAbelian.{u} (Sheaf D X) :=
-  inferInstanceAs (IsGrothendieckAbelian (CategoryTheory.Sheaf _ _))
 
 end Sheaf
 
@@ -79,7 +73,7 @@ instance : Limits.PreservesFiniteLimits (forget C X ⋙ stalkFunctor C p₀) :=
     have := ((forget C X ⋙ stalkFunctor C p₀).preservesFiniteColimits_tfae.out 4 1).mp
       (inferInstance : (PreservesFiniteColimits _))
     refine ShortComplex.ShortExact.mk' (this S h).left ?_ (this S h).right
-    have := h.2
+    have := h.mono_f
     exact Functor.map_mono (forget C X ⋙ stalkFunctor C p₀) _
   (forget C X ⋙ stalkFunctor C p₀).preservesFiniteLimits_of_preservesHomology
 

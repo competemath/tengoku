@@ -2,7 +2,7 @@
 Copyright (c) 2026 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -47,13 +47,18 @@ theorem toSubgroup_injective : Function.Injective
   dsimp at h
   rw [h]
 
+@[to_additive (attr := simp)]
+theorem toSubgroup_inj {H K : FiniteIndexNormalSubgroup G} :
+    H.toSubgroup = K.toSubgroup ↔ H = K :=
+  toSubgroup_injective.eq_iff
+
 @[to_additive]
 instance : SetLike (FiniteIndexNormalSubgroup G) G where
-  coe U := U.1
+  coe U := U.toSubgroup
   coe_injective _ _ h := toSubgroup_injective <| SetLike.ext' h
 
 @[to_additive]
-instance : PartialOrder (FiniteIndexNormalSubgroup G) := .ofSetLike (FiniteIndexNormalSubgroup G) G
+instance : PartialOrder (FiniteIndexNormalSubgroup G) := .ofSetLike (FiniteIndexNormalSubgroup G)
 
 @[to_additive]
 instance : SubgroupClass (FiniteIndexNormalSubgroup G) G where

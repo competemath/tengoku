@@ -2,13 +2,13 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.Homology.CommSq
 public import Tengoku.Seed.CategoryTheory.Abelian.Refinements
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.Limits
-public import Tengoku.Seed.Algebra.Homology.CommSq
 
 /-!
 # The exact sequence attached to a pushout square
@@ -26,7 +26,6 @@ l|    |r
 
 We study the associated exact sequence `X₁ ⟶ X₂ ⊞ X₃ ⟶ X₄ ⟶ 0`.
 We also show that the induced morphism `kernel t ⟶ kernel b` is an epimorphism.
-
 -/
 
 public section
@@ -53,15 +52,10 @@ variable {X₁ X₂ X₃ X₄ : C} {t : X₁ ⟶ X₂} {l : X₁ ⟶ X₃} {r : 
 
 namespace IsPushout
 
-/--
-@isnad1 id=exact.1h9v.s6.72b54eaa8462 from=seed src=0 shape=02b0e2cf vocab=096bb86d
--/
 lemma exact_shortComplex (h : IsPushout t l r b) : h.shortComplex.Exact :=
   h.shortComplex.exact_of_g_is_cokernel
     h.isColimitCokernelCofork
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- Given a pushout square in an abelian category
 ```
 X₁ ⟶ X₂
@@ -72,9 +66,7 @@ X₃ ⟶ X₄
 the morphism `X₂ ⊞ X₃ ⟶ X₄` is an epimorphism. This lemma translates this
 as the existence of liftings up to refinements: a morphism `z : T ⟶ X₄`
 can be written as a sum of a morphism to `X₂` and a morphism to `X₃`,
-at least if we allow a precomposition with an epimorphism `π : T' ⟶ T`.
-@isnad1 id=ex.1h11v.s8.c04e9b95a01e from=seed src=0 shape=e21620c6 vocab=b5819f86
--/
+at least if we allow a precomposition with an epimorphism `π : T' ⟶ T`. -/
 lemma hom_eq_add_up_to_refinements (h : IsPushout t l r b) {T : C} (x₄ : T ⟶ X₄) :
     ∃ (T' : C) (π : T' ⟶ T) (_ : Epi π) (x₂ : T' ⟶ X₂) (x₃ : T' ⟶ X₃),
       π ≫ x₄ = x₂ ≫ r + x₃ ≫ b := by
@@ -87,6 +79,7 @@ lemma hom_eq_add_up_to_refinements (h : IsPushout t l r b) {T : C} (x₄ : T ⟶
 
 /--
 Given a commutative diagram in an abelian category
+
 ```
 X₁ ⟶ X₂
 |    |  \
@@ -96,11 +89,11 @@ X₃ ⟶ X₄   \
   \     \> X₅
    \_____>
 ```
+
 where the top/left square is a pushout square,
 the outer square involving `X₁`, `X₂`, `X₃` and `X₅`
 is a pullback square, and `X₂ ⟶ X₅` is mono,
 then `X₄ ⟶ X₅` is a mono.
-@isnad1 id=mono.4h13v.s7.d58f0371cc9e from=seed src=0 shape=5cef52c7 vocab=a07a8776
 -/
 lemma mono_of_isPullback_of_mono
     (h₁ : IsPushout t l r b) {X₅ : C} {r' : X₂ ⟶ X₅} {b' : X₃ ⟶ X₅}
@@ -123,9 +116,6 @@ end IsPushout
 
 namespace IsPullback
 
-/--
-@isnad1 id=exact.1h9v.s6.c4df49027e7f from=seed src=0 shape=02b0e2cf vocab=f7ce6c21
--/
 lemma exact_shortComplex' (h : IsPullback t l r b) : h.shortComplex'.Exact :=
   h.shortComplex'.exact_of_f_is_kernel
     h.isLimitKernelFork
@@ -144,11 +134,8 @@ namespace Abelian
 
 variable {X₁ X₂ X₃ X₄ : C} {t : X₁ ⟶ X₂} {l : X₁ ⟶ X₃} {r : X₂ ⟶ X₄} {b : X₃ ⟶ X₄}
 
-/--
-@isnad1 id=mono.1h9v.s6.62a43c392502 from=seed src=0 shape=06b46c7f vocab=f614a50e
--/
 lemma mono_cokernel_map_of_isPullback (sq : IsPullback t l r b) :
-    Mono (cokernel.map _ _ _ _ sq.w) := by
+    Mono (cokernel.map _ _ _ _ sq.w.symm) := by
   rw [Preadditive.mono_iff_cancel_zero]
   intro A₀ z hz
   obtain ⟨A₁, π₁, _, x₂, hx₂⟩ :=
@@ -156,13 +143,10 @@ lemma mono_cokernel_map_of_isPullback (sq : IsPullback t l r b) :
   have : (ShortComplex.mk _ _ (cokernel.condition b)).Exact :=
     ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel b)
   obtain ⟨A₂, π₂, _, x₃, hx₃⟩ := this.exact_up_to_refinements (x₂ ≫ r) (by
-    simpa [hz] using hx₂.symm =≫ cokernel.map _ _ _ _ sq.w)
+    simpa [hz] using hx₂.symm =≫ cokernel.map _ _ _ _ sq.w.symm)
   obtain ⟨x₁, hx₁, rfl⟩ := sq.exists_lift (π₂ ≫ x₂) x₃ (by simpa)
   simp [← cancel_epi π₁, ← cancel_epi π₂, hx₂, ← reassoc_of% hx₁]
 
-/--
-@isnad1 id=epi.1h9v.s6.e131a8bddd77 from=seed src=0 shape=06b46c7f vocab=fd5d3128
--/
 lemma epi_kernel_map_of_isPushout (sq : IsPushout t l r b) :
     Epi (kernel.map _ _ _ _ sq.w) := by
   rw [epi_iff_surjective_up_to_refinements]

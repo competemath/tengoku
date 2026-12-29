@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,7 +25,6 @@ define sheaves of modules of finite type.
 ## References
 
 * https://stacks.math.columbia.edu/tag/01B4
-
 -/
 
 @[expose] public section
@@ -69,21 +68,12 @@ def ofEpi (σ : M.GeneratingSections) (p : M ⟶ N) [Epi p] :
     rw [← freeHomEquiv_symm_comp]
     apply epi_comp
 
-/--
-@isnad1 id=eq.0h5v.s7.9e9f49023052 from=seed src=0 shape=53a04483 vocab=171658e1
--/
 lemma opEpi_id (σ : M.GeneratingSections) :
     σ.ofEpi (𝟙 M) = σ := rfl
 
-/--
-@isnad1 id=eq.0h9v.s8.68836a5f1438 from=seed src=0 shape=4bdbf465 vocab=b9741ebb
--/
 lemma opEpi_comp (σ : M.GeneratingSections) (p : M ⟶ N) (q : N ⟶ P) [Epi p] [Epi q] :
     σ.ofEpi (p ≫ q) = (σ.ofEpi p).ofEpi q := rfl
 
-/--
-@isnad1 id=eq.0h7v.s8.1db41d06cde2 from=seed src=0 shape=07dc01cc vocab=95b15aca
--/
 @[simp]
 lemma ofEpi_π (σ : M.GeneratingSections) (p : M ⟶ N) [Epi p] :
     (σ.ofEpi p).π = σ.π ≫ p := by
@@ -134,12 +124,12 @@ noncomputable
 def LocalGeneratorsData.shrink {M : SheafOfModules.{u} R} (q : M.LocalGeneratorsData) :
     LocalGeneratorsData.{u'} M where
   I := Set.range q.X
-  X i := q.X i.2.choose
+  X i := q.X i.property.choose
   coversTop X := by
     refine J.superset_covering (fun Y hY H ↦ ?_) (q.coversTop X)
     obtain ⟨i, ⟨hi⟩⟩ := (Sieve.mem_ofObjects_iff ..).mp H
     exact ⟨⟨_, i, rfl⟩, ⟨hi ≫ eqToHom (by grind)⟩⟩
-  generators i := q.generators i.2.choose
+  generators i := q.generators i.property.choose
 
 variable {M} in
 /-- The data of local generators of a sheaf of modules is finite type if
@@ -188,9 +178,6 @@ def GeneratingSections.map : (F.obj M).GeneratingSections where
 instance [G.IsFiniteType] : (G.map F η).IsFiniteType where
   finite := inferInstanceAs (Finite G.I)
 
-/--
-@isnad1 id=eq.0h10v.s9.1ef9dadf2162 from=seed src=0 shape=be5e48df vocab=c208c2fa
--/
 lemma GeneratingSections.map_π_eq : (G.map F η).π = (mapFreeIso F G.I η).hom ≫ F.map G.π :=
   (F.obj M).freeHomEquiv.symm_apply_eq.mpr rfl
 

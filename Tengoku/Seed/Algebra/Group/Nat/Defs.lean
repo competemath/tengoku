@@ -2,18 +2,19 @@
 Copyright (c) 2014 Floris van Doorn (c) 2016 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn, Leonardo de Moura, Jeremy Avigad, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Monoid
+public import Tengoku.Seed.Data.Nat.FoundationalLibraryNote
 
 /-!
 # The natural numbers form a monoid
 
 This file contains the additive and multiplicative monoid instances on the natural numbers.
 
-See note [foundational algebra order theory].
+See {library_note}`foundational algebra order theory`.
 -/
 
 public section
@@ -22,7 +23,7 @@ assert_not_exists MonoidWithZero DenselyOrdered
 
 namespace Nat
 
-/-! ### Instances -/
+/-! ## Instances -/
 
 instance instMulOneClass : MulOneClass ℕ where
   one_mul := Nat.one_mul
@@ -55,14 +56,14 @@ instance instCommMonoid : CommMonoid ℕ where
 -- typeclass search, but it is better practice to not rely on algebraic order theory to prove
 -- purely algebraic results on concrete types. Eg the results can be made available earlier.
 
-instance instIsMulTorsionFree : IsMulTorsionFree ℕ where
+instance : HasUniqueRoots ℕ where
   pow_left_injective _ h _ _ := (Nat.pow_left_inj h).mp
 
-instance instIsAddTorsionFree : IsAddTorsionFree ℕ where
+instance : HasUniqueDiv ℕ where
   nsmul_right_injective _n hn _x _y hxy := Nat.mul_left_cancel (Nat.pos_of_ne_zero hn) hxy
 
 /-!
-### Extra instances to short-circuit type class resolution
+## Extra instances to short-circuit type class resolution
 
 These also prevent non-computable instances being used to construct these instances non-computably.
 -/
@@ -80,9 +81,9 @@ instance instOne              : One ℕ              := inferInstance
 
 set_option linter.style.whitespace true
 
-/-! ### Miscellaneous lemmas -/
+/-! ## Miscellaneous lemmas -/
 
--- We set the simp priority slightly lower than default; later more general lemmas will replace it.
-@[simp 900] protected lemma nsmul_eq_mul (m n : ℕ) : m • n = m * n := rfl
+-- See note [specialised high priority simp lemma]
+@[simp high] protected lemma nsmul_eq_mul (m n : ℕ) : m • n = m * n := rfl
 
 end Nat

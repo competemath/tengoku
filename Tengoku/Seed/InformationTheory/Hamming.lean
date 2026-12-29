@@ -2,7 +2,7 @@
 Copyright (c) 2022 Wrenna Robson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Wrenna Robson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,6 +20,7 @@ in coding theory, in which it is fundamental for defining the minimum distance o
 code.
 
 ## Main definitions
+
 * `hammingDist x y`: the Hamming distance between `x` and `y`, the number of entries which differ.
 * `hammingNorm x`: the Hamming norm of `x`, the number of non-zero entries.
 * `Hamming β`: a type synonym for `Π i, β i` with `dist` and `norm` provided by the above.
@@ -29,7 +30,6 @@ code.
 -/
 
 @[expose] public section
-
 
 section HammingDistNorm
 
@@ -265,7 +265,6 @@ instance (α) [Semiring α] (β : ι → Type*) [∀ i, AddCommMonoid (β i)] [�
 
 /-! API to/from the type synonym. -/
 
-
 /-- `Hamming.toHamming` is the identity function to the `Hamming` of a type. -/
 @[match_pattern]
 def toHamming : (∀ i, β i) ≃ Hamming β :=
@@ -384,9 +383,11 @@ instance : PseudoMetricSpace (Hamming β) where
     exact mod_cast hammingDist_le_card_fintype
 
 @[simp, push_cast]
-theorem nndist_eq_hammingDist (x y : Hamming β) :
-    nndist x y = hammingDist (ofHamming x) (ofHamming y) :=
+theorem nnDist_eq_hammingDist (x y : Hamming β) :
+    nnDist x y = hammingDist (ofHamming x) (ofHamming y) :=
   rfl
+
+@[deprecated (since := "2026-11-07")] alias nndist_eq_hammingDist := nnDist_eq_hammingDist
 
 instance : DiscreteTopology (Hamming β) := ⟨rfl⟩
 
@@ -406,8 +407,10 @@ instance [∀ i, AddCommGroup (β i)] : NormedAddCommGroup (Hamming β) where
   dist_eq := fun x y => NormedAddGroup.dist_eq x y
 
 @[simp, push_cast]
-theorem nnnorm_eq_hammingNorm [∀ i, AddGroup (β i)] (x : Hamming β) :
+theorem nnNorm_eq_hammingNorm [∀ i, AddGroup (β i)] (x : Hamming β) :
     ‖x‖₊ = hammingNorm (ofHamming x) := rfl
+
+@[deprecated (since := "2026-10-31")] alias nnnorm_eq_hammingNorm := nnNorm_eq_hammingNorm
 
 end
 

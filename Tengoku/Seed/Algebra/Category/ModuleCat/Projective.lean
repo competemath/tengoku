@@ -2,12 +2,11 @@
 Copyright (c) 2020 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.EpiMono
-public import Tengoku.Seed.Algebra.Group.Shrink
 public import Tengoku.Seed.Algebra.Module.Projective
 public import Tengoku.Seed.CategoryTheory.Preadditive.Projective.Basic
 
@@ -59,7 +58,7 @@ theorem projective_of_free {ι : Type w} (b : Basis ι R M) : Projective M :=
 instance enoughProjectives [Small.{v} R] : EnoughProjectives (ModuleCat.{v} R) where
   presentation M :=
     let e : Basis M R (M →₀ Shrink.{v} R) := ⟨Finsupp.mapRange.linearEquiv (Shrink.linearEquiv R R)⟩
-    ⟨{p := ModuleCat.of R (M →₀ Shrink.{v} R)
+    ⟨{p := ↧(M →₀ Shrink.{v} R)
       projective := projective_of_free e
       f := ofHom <| e.constr ℕ _root_.id
       epi := by

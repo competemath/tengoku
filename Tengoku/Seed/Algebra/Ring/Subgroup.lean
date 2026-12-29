@@ -2,13 +2,12 @@
 Copyright (c) 2024 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.GroupWithZero.Subgroup
 public import Tengoku.Seed.Algebra.Ring.Submonoid.Pointwise
-public import Tengoku.Seed.Algebra.Module.Defs
 
 /-!
 # Additive subgroups of rings
@@ -32,13 +31,10 @@ protected def mul : Mul (AddSubgroup R) where
   { __ := M.toAddSubmonoid * N.toAddSubmonoid
     neg_mem' := fun h ↦ AddSubmonoid.mul_induction_on h
       (fun m hm n hn ↦ by rw [← neg_mul]; exact AddSubmonoid.mul_mem_mul (M.neg_mem hm) hn)
-      fun r₁ r₂ h₁ h₂ ↦ by rw [neg_add]; exact (M.1 * N.1).add_mem h₁ h₂ }
+      fun r₁ r₂ h₁ h₂ ↦ by rw [neg_add]; exact (M.toAddSubmonoid * N.toAddSubmonoid).add_mem h₁ h₂ }
 
 scoped[Pointwise] attribute [instance] AddSubgroup.mul
 
-/--
-@isnad1 id=eq.0h3v.s7.ba1d8e986893 from=seed src=0 shape=e69ef69b vocab=774c46a6
--/
 lemma mul_toAddSubmonoid (M N : AddSubgroup R) :
     (M * N).toAddSubmonoid = M.toAddSubmonoid * N.toAddSubmonoid := rfl
 
@@ -47,9 +43,6 @@ end NonUnitalNonAssocRing
 section Semiring
 variable [Semiring R] [AddCommGroup M] [Module R M]
 
-/--
-@isnad1 id=eq.0h3v.s6.9ab1dcd260fb from=seed src=0 shape=05d7c22b vocab=56527c92
--/
 @[simp] protected lemma zero_smul (s : AddSubgroup M) : (0 : R) • s = ⊥ := by
   simp [eq_bot_iff_forall, pointwise_smul_def]
 

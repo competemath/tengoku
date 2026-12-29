@@ -2,15 +2,13 @@
 Copyright (c) 2014 Parikshit Khanna. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Parikshit Khanna, Jeremy Avigad, Leonardo de Moura, Floris van Doorn, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.Attr.Core
-public import Tengoku.Seed.Tactic.Common
-public import Tengoku.Seed.Util.CompileInductive
+public import Tengoku.Seed.Init
 
-/-! ### Induction principles for lists -/
+/-! # Induction principles for lists -/
 
 @[expose] public section
 
@@ -77,7 +75,6 @@ theorem bidirectionalRec_nil {motive : List α → Sort*}
     (nil : motive []) (singleton : ∀ a : α, motive [a])
     (cons_append : ∀ (a : α) (l : List α) (b : α), motive l → motive (a :: (l ++ [b]))) :
     bidirectionalRec nil singleton cons_append [] = nil := by grind [bidirectionalRec]
-
 
 @[simp]
 theorem bidirectionalRec_singleton {motive : List α → Sort*}

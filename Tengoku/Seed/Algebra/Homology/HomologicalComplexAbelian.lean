@@ -2,7 +2,7 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ category for any complex shape `c : ComplexShape ι`.
 
 We also obtain that a short complex in `HomologicalComplex C c`
 is exact (resp. short exact) iff degreewise it is so.
-
 -/
 
 public section

@@ -2,16 +2,17 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.BumpFunction.FiniteDimension
-public import Tengoku.Seed.Geometry.Manifold.Algebra.SMul
-public import Tengoku.Seed.Geometry.Manifold.ContMDiff.Atlas
 public import Tengoku.Seed.Geometry.Manifold.ContMDiff.NormedSpace
-public import Tengoku.Seed.Geometry.Manifold.Notation
-public import Tengoku.Seed.Topology.MetricSpace.ProperSpace.Lemmas
+
+import Tengoku.Seed.Geometry.Manifold.Algebra.SMul
+import Tengoku.Seed.Geometry.Manifold.ContMDiff.Atlas
+import Tengoku.Seed.Geometry.Manifold.Notation
+import Tengoku.Seed.Topology.MetricSpace.ProperSpace.Lemmas
 
 /-!
 # Smooth bump functions on a smooth manifold
@@ -65,7 +66,8 @@ variable (I) in
 The structure contains data required to construct a function with these properties. The function is
 available as `⇑f` or `f x`. Formal statements of the properties listed above involve some
 (pre)images under `extChartAt I f.c` and are given as lemmas in the `SmoothBumpFunction`
-namespace. -/
+namespace.
+-/
 structure SmoothBumpFunction (c : M) extends ContDiffBump (extChartAt I c c) where
   closedBall_subset : closedBall (extChartAt I c c) rOut ∩ range I ⊆ (extChartAt I c).target
 

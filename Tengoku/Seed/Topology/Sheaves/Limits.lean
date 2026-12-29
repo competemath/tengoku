@@ -2,20 +2,18 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Sheaves.Sheaf
 public import Tengoku.Seed.CategoryTheory.Sites.Limits
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Basic
+public import Tengoku.Seed.Topology.Sheaves.Sheaf
 
 /-!
 # Presheaves in `C` have limits and colimits when `C` does.
 -/
 
 public section
-
 
 noncomputable section
 
@@ -58,7 +56,7 @@ theorem isSheaf_of_isLimit [HasLimitsOfShape J C] {X : TopCat.{v}} (F : J ⥤ Pr
   let e : F' ⋙ Sheaf.forget C X ≅ F := NatIso.ofComponents fun _ => Iso.refl _
   exact Presheaf.isSheaf_of_iso
     ((isLimitOfPreserves (Sheaf.forget C X) (limit.isLimit F')).conePointsIsoOfNatIso hc e)
-    (limit F').2
+    (limit F').property
 
 theorem limit_isSheaf [HasLimitsOfShape J C] {X : TopCat.{v}} (F : J ⥤ Presheaf.{v} C X)
     (H : ∀ j, (F.obj j).IsSheaf) : (limit F).IsSheaf :=

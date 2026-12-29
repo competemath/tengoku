@@ -2,23 +2,21 @@
 Copyright (c) 2022 Julian Kuelshammer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Julian Kuelshammer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Defs
 public import Tengoku.Seed.Combinatorics.Enumerative.Catalan.Basic
-public import Tengoku.Seed.Data.Finset.NatAntidiagonal
-public import Tengoku.Seed.Data.Nat.Choose.Central
 
 import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Basic
 
-
 /-!
+# Counting binary trees with Catalan numbers
+
 ## Main results
+
 * `treesOfNumNodesEq_card_eq_catalan`: The number of binary trees with `n` internal nodes
   is `catalan n`
-
 -/
 
 @[expose] public section
@@ -39,10 +37,10 @@ def treesOfNumNodesEq : ℕ → Finset (BinaryTree Unit)
   | 0 => {nil}
   | n + 1 =>
     (antidiagonal n).attach.biUnion fun ijh =>
-      pairwiseNode (treesOfNumNodesEq ijh.1.1) (treesOfNumNodesEq ijh.1.2)
+      pairwiseNode (treesOfNumNodesEq ijh.val.1) (treesOfNumNodesEq ijh.val.2)
   decreasing_by
-    · simp_wf; have := fst_le ijh.2; lia
-    · simp_wf; have := snd_le ijh.2; lia
+    · simp_wf; have := fst_le ijh.property; lia
+    · simp_wf; have := snd_le ijh.property; lia
 
 /-- **Alias** of `BinaryTree.treesOfNumNodesEq`. -/
 @[deprecated BinaryTree.treesOfNumNodesEq (since := "2026-06-07")]
@@ -77,8 +75,8 @@ theorem coe_treesOfNumNodesEq (n : ℕ) :
 
 theorem treesOfNumNodesEq_card_eq_catalan (n : ℕ) : #(treesOfNumNodesEq n) = catalan n := by
   induction n using Nat.case_strong_induction_on with
-  | hz => simp
-  | hi n ih =>
+  | zero => simp
+  | succ n ih =>
     rw [treesOfNumNodesEq_succ, card_biUnion, catalan_succ']
     · apply sum_congr rfl
       rintro ⟨i, j⟩ H

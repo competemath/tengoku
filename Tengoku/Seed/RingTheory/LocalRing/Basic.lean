@@ -2,19 +2,19 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Chris Hughes, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.LocalRing.Defs
 public import Tengoku.Seed.RingTheory.Ideal.Nonunits
+public import Tengoku.Seed.RingTheory.LocalRing.Defs
+
+import Tengoku.Seed.Algebra.Group.Units.Opposite
 
 /-!
-
 # Local rings
 
 We prove basic properties of local rings.
-
 -/
 
 public section
@@ -58,6 +58,10 @@ theorem exists_of_isUnit_sum {ι : Type*} {s : Finset ι} {f : ι → R}
     (h : IsUnit (∑ i ∈ s, f i)) : ∃ i ∈ s, IsUnit (f i) := by
   contrapose! h; exact (nonunitsAddSubmonoid R).sum_mem h
 
+instance : IsLocalRing Rᵐᵒᵖ where
+  isUnit_or_isUnit_of_add_one h := by
+    simpa using isUnit_or_isUnit_of_add_one <| (MulOpposite.op_eq_one_iff _).mp h
+
 end Semiring
 
 section CommSemiring
@@ -69,14 +73,14 @@ theorem of_unique_max_ideal (h : ∃! I : Ideal R, I.IsMaximal) : IsLocalRing R 
   @of_nonunits_add _ _
     (nontrivial_of_ne (0 : R) 1 <|
       let ⟨I, Imax, _⟩ := h
-      fun H : 0 = 1 => Imax.1.1 <| I.eq_top_iff_one.2 <| H ▸ I.zero_mem)
+      fun H : 0 = 1 => Imax.out.1 <| I.eq_top_iff_one.2 <| H ▸ I.zero_mem)
     fun x y hx hy H =>
     let ⟨I, Imax, Iuniq⟩ := h
     let ⟨Ix, Ixmax, Hx⟩ := exists_max_ideal_of_mem_nonunits hx
     let ⟨Iy, Iymax, Hy⟩ := exists_max_ideal_of_mem_nonunits hy
     have xmemI : x ∈ I := Iuniq Ix Ixmax ▸ Hx
     have ymemI : y ∈ I := Iuniq Iy Iymax ▸ Hy
-    Imax.1.1 <| I.eq_top_of_isUnit_mem (I.add_mem xmemI ymemI) H
+    Imax.out.1 <| I.eq_top_of_isUnit_mem (I.add_mem xmemI ymemI) H
 
 theorem of_unique_nonzero_prime (h : ∃! P : Ideal R, P ≠ ⊥ ∧ Ideal.IsPrime P) : IsLocalRing R :=
   of_unique_max_ideal
@@ -86,7 +90,7 @@ theorem of_unique_nonzero_prime (h : ∃! P : Ideal R, P ≠ ⊥ ∧ Ideal.IsPri
       · refine Ideal.maximal_of_no_maximal fun M hPM hM => ne_of_lt hPM ?_
         exact (hPunique _ ⟨ne_bot_of_gt hPM, Ideal.IsMaximal.isPrime hM⟩).symm
       · rintro rfl
-        exact hPnot_top (hM.1.2 P (bot_lt_iff_ne_bot.2 hPnonzero)))
+        exact hPnot_top (hM.out.2 P (bot_lt_iff_ne_bot.2 hPnonzero)))
 
 end CommSemiring
 

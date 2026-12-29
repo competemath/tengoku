@@ -2,13 +2,12 @@
 Copyright (c) 2024 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.PiTensorProduct.Basic
-public import Tengoku.Seed.LinearAlgebra.DFinsupp
 public import Tengoku.Seed.LinearAlgebra.Multilinear.DFinsupp
+public import Tengoku.Seed.LinearAlgebra.PiTensorProduct.Basic
 
 /-!
 # Tensor products of finitely supported functions
@@ -35,7 +34,7 @@ variable {R ι : Type*} {κ : ι → Type*} {M : (i : ι) → κ i → Type*}
 def ofDFinsuppEquiv :
     (⨂[R] i, (Π₀ j : κ i, M i j)) ≃ₗ[R] Π₀ p : Π i, κ i, ⨂[R] i, M i (p i) :=
   LinearEquiv.ofLinearMap
-    (lift <| MultilinearMap.fromDFinsuppEquiv κ R
+    (lift <| MultilinearMap.fromDFinsuppEquiv κ _
       fun p ↦ (DFinsupp.lsingle p).compMultilinearMap (tprod R))
     (DFinsupp.lsum R fun p ↦ lift <|
       (PiTensorProduct.map fun i ↦ DFinsupp.lsingle (p i)).compMultilinearMap (tprod R))

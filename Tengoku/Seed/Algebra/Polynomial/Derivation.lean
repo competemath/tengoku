@@ -2,15 +2,15 @@
 Copyright (c) 2023 Kevin Buzzard. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Buzzard, Richard M. Hill
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.AlgebraMap
-public import Tengoku.Seed.Algebra.Polynomial.Derivative
 public import Tengoku.Seed.Algebra.Polynomial.Module.AEval
-public import Tengoku.Seed.RingTheory.Adjoin.Polynomial.Basic
 public import Tengoku.Seed.RingTheory.Derivation.Basic
+
+import Tengoku.Seed.RingTheory.Adjoin.Polynomial.Basic
+
 /-!
 # Derivations of univariate polynomials
 
@@ -82,7 +82,7 @@ lemma mkDerivation_one_eq_derivative (f : R[X]) : mkDerivation R (1 : R[X]) f = 
 
 /-- `Polynomial.mkDerivation` as a linear equivalence. -/
 def mkDerivationEquiv : A ≃ₗ[R] Derivation R R[X] A :=
-  LinearEquiv.symm <|
+  LinearEquiv.symm
     { invFun := mkDerivation R
       toFun := fun D => D X
       map_add' := fun _ _ => rfl
@@ -131,7 +131,7 @@ def compAEval : Derivation R R[X] <| AEval R M a where
 /--
 A form of the chain rule: if `f` is a polynomial over `R`
 and `d : A → M` is an `R`-derivation then for all `a : A` we have
-$$ d(f(a)) = f' (a) d a. $$
+$$`d(f(a)) = f' (a) d a.`
 The equation is in the `R[X]`-module `Module.AEval R M a`.
 For the same equation in `M`, see `Derivation.compAEval_eq`.
 -/
@@ -142,7 +142,7 @@ theorem compAEval_eq (d : Derivation R A M) (f : R[X]) :
 /--
 A form of the chain rule: if `f` is a polynomial over `R`
 and `d : A → M` is an `R`-derivation then for all `a : A` we have
-$$ d(f(a)) = f' (a) d a. $$
+$$`d(f(a)) = f' (a) d a.`
 The equation is in `M`. For the same equation in `Module.AEval R M a`,
 see `Derivation.compAEval_eq`.
 -/

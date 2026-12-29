@@ -3,14 +3,15 @@ Copyright (c) 2014 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Floris van Doorn, Amelia Livingston, Yury Kudryashov,
 Neil Strickland, Aaron Anderson, Re'em Melamed-Katz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Opposite
-public import Tengoku.Seed.Tactic.Common
-public import Tengoku.Seed.Std.Tactic.SeqFocus
 public import Tengoku.Seed.Tactic.Attr.Core
+public import Tengoku.Seed.Tactic.Common
+
+import Tengoku.Seed.Std.Tactic.SeqFocus
 
 /-!
 # Divisibility
@@ -34,7 +35,6 @@ divisibility, divides
 -/
 
 @[expose] public section
-
 
 variable {α : Type*}
 
@@ -146,11 +146,23 @@ theorem RightDvd.mul_const (a : α) (h : b ∣ᵣ c) : b * a ∣ᵣ c * a := by
 theorem IsRightRegular.rightDvd_cancel_right (h : IsRightRegular a) :
     b * a ∣ᵣ c * a ↔ b ∣ᵣ c :=
   ⟨fun dvd ↦ have ⟨d, eq⟩ := dvd
-    ⟨d, h (eq.trans <| (mul_assoc ..).symm)⟩, RightDvd.mul_const a⟩
+    ⟨d, h (eq.trans (mul_assoc ..).symm)⟩, RightDvd.mul_const a⟩
 
+open MulOpposite in
+/-- Left divisibility in the opposite semigroup is equivalent to right divisibility. -/
+@[simp]
+lemma op_dvd_op_iff : op a ∣ op b ↔ a ∣ᵣ b :=
+  ⟨fun ⟨c, hc⟩ ↦ ⟨unop c, op_injective hc⟩, fun ⟨c, hc⟩ ↦ ⟨op c, congrArg op hc⟩⟩
+
+open MulOpposite in
+/-- Right divisibility in the opposite semigroup is equivalent to left divisibility. -/
+@[simp]
+lemma op_rightDvd_op_iff : op a ∣ᵣ op b ↔ a ∣ b :=
+  ⟨fun ⟨c, hc⟩ ↦ ⟨unop c, op_injective hc⟩, fun ⟨c, hc⟩ ↦ ⟨op c, congrArg op hc⟩⟩
+
+@[deprecated op_dvd_op_iff +typeChanged (since := "2026-09-30")]
 theorem rightDvd_iff_op_dvd_op : a ∣ᵣ b ↔ MulOpposite.op a ∣ MulOpposite.op b :=
-  ⟨fun ⟨c, hc⟩ => ⟨MulOpposite.op c, by simp [hc]⟩,
-   fun ⟨c, hc⟩ => ⟨MulOpposite.unop c, by simpa using congrArg MulOpposite.unop hc⟩⟩
+  op_dvd_op_iff.symm
 
 end Semigroup
 
@@ -173,8 +185,8 @@ theorem dvd_refl (a : α) : a ∣ a :=
 
 theorem dvd_rfl : ∀ {a : α}, a ∣ a := fun {a} => dvd_refl a
 
-instance : @Std.Refl α (· ∣ ·) :=
-  ⟨dvd_refl⟩
+instance : IsPreorder α (· ∣ ·) where
+  refl := dvd_refl
 
 theorem one_dvd (a : α) : 1 ∣ a :=
   Dvd.intro a (one_mul a)

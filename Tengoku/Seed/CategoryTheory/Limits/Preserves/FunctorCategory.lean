@@ -2,16 +2,13 @@
 Copyright (c) 2020 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Finite
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Ulift
-public import Tengoku.Seed.CategoryTheory.Limits.Presheaf
-public import Tengoku.Seed.CategoryTheory.Limits.Yoneda
+public import Tengoku.Seed.CategoryTheory.Functor.KanExtension.Yoneda
+
+import Tengoku.Seed.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 
 /-!
 # Preservation of (co)limits in the functor category
@@ -27,12 +24,10 @@ public import Tengoku.Seed.CategoryTheory.Limits.Yoneda
 
 ## References
 
-https://ncatlab.org/nlab/show/commutativity+of+limits+and+colimits#preservation_by_functor_categories_and_localizations
-
+{url}`https://ncatlab.org/nlab/show/commutativity+of+limits+and+colimits#preservation_by_functor_categories_and_localizations`
 -/
 
 @[expose] public section
-
 
 universe w w' v v₁ v₂ v₃ u u₁ u₂ u₃
 
@@ -47,7 +42,8 @@ section
 variable {C : Type u} [Category.{v₁} C]
 variable {D : Type u₂} [Category.{u} D]
 
-/-- If `X × -` preserves colimits in `D` for any `X : D`, then the product functor `F ⨯ -` for
+/--
+If `X × -` preserves colimits in `D` for any `X : D`, then the product functor `F ⨯ -` for
 `F : C ⥤ D` also preserves colimits.
 
 Note this is (mathematically) a special case of the statement that
@@ -216,13 +212,13 @@ instance whiskeringRightPreservesColimits {C : Type*} [Category* C] {D : Type*} 
     PreservesColimitsOfSize.{w, w'} ((whiskeringRight C D E).obj F) :=
   ⟨inferInstance⟩
 
-/-- If `Lan F.op : (Cᵒᵖ ⥤ Type*) ⥤ (Dᵒᵖ ⥤ Type*)` preserves limits of shape `J`, so will `F`. -/
+/-- If `F.op.lan : (Cᵒᵖ ⥤ Type*) ⥤ (Dᵒᵖ ⥤ Type*)` preserves limits of shape `J`, so will `F`. -/
 lemma preservesLimit_of_lan_preservesLimit {C D : Type u} [SmallCategory C]
     [SmallCategory D] (F : C ⥤ D) (J : Type u) [SmallCategory J]
     [PreservesLimitsOfShape J (F.op.lan : _ ⥤ Dᵒᵖ ⥤ Type u)] : PreservesLimitsOfShape J F :=
-  letI := preservesLimitsOfShape_of_natIso (J := J)
-    (Presheaf.compULiftYonedaIsoULiftYonedaCompLan.{u} F).symm
-  preservesLimitsOfShape_of_reflects_of_preserves F uliftYoneda.{u}
+  have := preservesLimitsOfShape_of_natIso (J := J)
+    (Presheaf.compShrinkYonedaIsoShrinkYonedaCompLan.{u} F).symm
+  preservesLimitsOfShape_of_reflects_of_preserves F shrinkYoneda.{u}
 
 /-- `F : C ⥤ D ⥤ E` preserves finite limits if it does for each `d : D`. -/
 lemma preservesFiniteLimits_of_evaluation {D : Type*} [Category* D] {E : Type*} [Category* E]

@@ -2,14 +2,14 @@
 Copyright (c) 2025 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
-public import Tengoku.Seed.Analysis.Calculus.ContDiff.Basic
-public import Tengoku.Seed.Analysis.Calculus.Deriv.Pow
 public import Tengoku.Seed.Analysis.Calculus.ContDiff.Comp
+public import Tengoku.Seed.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+
+import Tengoku.Seed.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Taylor's formula with an integral remainder in higher dimensions
@@ -19,7 +19,6 @@ In this file we prove Taylor's formula with the remainder term in integral form.
 * `map_add_eq_sum_add_integral_iteratedFDeriv`: version for higher dimensions with `iteratedFDeriv`
 
 TODO: add a version that assumes `ContDiffOn f (closedBall x (‖y‖))`
-
 -/
 
 public section
@@ -35,9 +34,6 @@ variable [NontriviallyNormedField 𝕜] [NormedSpace 𝕜 E] [NormedSpace 𝕜 F
 
 variable {f : E → F} {x y : E} {t : 𝕜} {n : ℕ}
 
-/--
-@isnad1 id=eq.1h7v.s9.d3c52fc7fbd9 from=seed src=0 shape=12210d27 vocab=a205d688
--/
 theorem DifferentiableAt.deriv_comp_add_smul (hf : DifferentiableAt 𝕜 f (x + t • y)) :
     deriv (fun (s : 𝕜) ↦ f (x + s • y)) t = fderiv 𝕜 f (x + t • y) y := by
   have hg : Differentiable 𝕜 (fun (s : 𝕜) ↦ (x + s • y)) := by fun_prop
@@ -45,9 +41,6 @@ theorem DifferentiableAt.deriv_comp_add_smul (hf : DifferentiableAt 𝕜 f (x + 
   · simp
   · simpa using (deriv_smul_const (x := t) differentiableAt_id y).symm
 
-/--
-@isnad1 id=eq.1h8v.s9.550e7acdfab5 from=seed src=0 shape=63acc38d vocab=6a307584
--/
 theorem ContDiffAt.deriv_fderiv_add_smul (hf : ContDiffAt 𝕜 (n + 1) f (x + t • y)) :
     deriv (fun (s : 𝕜) ↦ iteratedFDeriv 𝕜 n f (x + s • y) (fun _ ↦ y)) t =
     iteratedFDeriv 𝕜 (n + 1) f (x + t • y) (fun _ ↦ y) := by
@@ -66,15 +59,13 @@ variable {f : E → F} {x y : E} {n : ℕ}
 
 variable [CompleteSpace F]
 
-/-- *Taylor's theorem with remainder in integral form*. If `f` is `n + 1` times continuously
+/-- _Taylor's theorem with remainder in integral form_. If `f` is `n + 1` times continuously
 differentiable, then `f (x + y)` is given by
 `∑ k in 0..n, D^k f(x; y,..,y) / k! + 1/n! ∫ t in 0..1, (1 - t) ^ n • D^{n+1}f (x + t • y; y,..,y)`,
 where `D^k f` denotes the iterated derivative of `f`.
 
 In the case that `n = 1`, this is a reformulation of the fundamental theorem of calculus, namely
-`f (x + y) = f x + ∫ t in 0..1, D f(x + t • y; y)`.
-@isnad1 id=eq.1h6v.s10.0e4323bd558d from=seed src=0 shape=014497f3 vocab=3a0c079d
--/
+`f (x + y) = f x + ∫ t in 0..1, D f(x + t • y; y)`. -/
 theorem map_add_eq_sum_add_integral_iteratedFDeriv (hf : ∀ (t : ℝ) (_ht : t ∈ Set.Icc 0 1),
     ContDiffAt ℝ (n + 1) f (x + t • y)) :
     f (x + y) = ∑ k ∈ Finset.range (n + 1), (k ! : ℝ)⁻¹ • (iteratedFDeriv ℝ k f x (fun _ ↦ y)) +

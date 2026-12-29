@@ -2,15 +2,12 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Minimal
-public import Tengoku.Seed.Order.Zorn
-public import Tengoku.Seed.Topology.ContinuousOn
 public import Tengoku.Seed.Topology.DiscreteSubset
-public import Tengoku.Seed.Tactic.CrossRefAttribute
+
 import Tengoku.Seed.Topology.WithTopology
 
 /-!
@@ -29,10 +26,9 @@ In informal mathematics, irreducible spaces are assumed to be nonempty.
 We formalise the predicate without that assumption as `IsPreirreducible`.
 In other words, the only difference is whether the empty space counts as irreducible.
 There are good reasons to consider the empty space to be “too simple to be simple”
-See also https://ncatlab.org/nlab/show/too+simple+to+be+simple,
+See also {url}`https://ncatlab.org/nlab/show/too+simple+to+be+simple`,
 and in particular
-https://ncatlab.org/nlab/show/too+simple+to+be+simple#relationship_to_biased_definitions.
-
+{url}`https://ncatlab.org/nlab/show/too+simple+to+be+simple#relationship_to_biased_definitions`.
 -/
 
 @[expose] public section
@@ -164,7 +160,7 @@ theorem isClosed_irreducibleComponent {x : X} : IsClosed (irreducibleComponent x
   isClosed_of_mem_irreducibleComponents _ (irreducibleComponent_mem_irreducibleComponents x)
 
 /-- A preirreducible space is one where there is no non-trivial pair of disjoint opens. -/
-@[mk_iff]
+@[mk_iff, pibase topology P000039]
 class PreirreducibleSpace (X : Type*) [TopologicalSpace X] : Prop where
   /-- In a preirreducible space, `Set.univ` is a preirreducible set. -/
   isPreirreducible_univ : IsPreirreducible (univ : Set X)
@@ -221,8 +217,7 @@ theorem IsPreirreducible.image (H : IsPreirreducible s) (f : X → Y) (hf : Cont
   refine ⟨f x, mem_image_of_mem f hxs, ?_, ?_⟩
   all_goals
     rw [← mem_preimage]
-    apply mem_of_mem_inter_left
-    show x ∈ _ ∩ s
+    apply mem_of_mem_inter_left (b := s)
     simp [*]
 
 @[stacks 0379]
@@ -244,10 +239,10 @@ theorem Subtype.irreducibleSpace (h : IsIrreducible s) : IrreducibleSpace s wher
 lemma IsPreirreducible.of_subtype [PreirreducibleSpace s] : IsPreirreducible s := by
   rw [← Subtype.range_coe (s := s), ← Set.image_univ]
   refine PreirreducibleSpace.isPreirreducible_univ.image Subtype.val ?_
-  exact continuous_subtype_val.continuousOn
+  exact continuous_subtypeVal.continuousOn
 
-lemma IsIrreducible.of_subtype [IrreducibleSpace s] : IsIrreducible s := by
-  exact ⟨.of_subtype, .of_subtype⟩
+lemma IsIrreducible.of_subtype [IrreducibleSpace s] : IsIrreducible s :=
+  ⟨.of_subtype, .of_subtype⟩
 
 theorem isPreirreducible_iff_preirreducibleSpace :
     IsPreirreducible s ↔ PreirreducibleSpace s :=
@@ -314,8 +309,8 @@ theorem isIrreducible_iff_sUnion_isClosed :
     IsIrreducible s ↔
       ∀ t : Finset (Set X), (∀ z ∈ t, IsClosed z) → (s ⊆ ⋃₀ ↑t) → ∃ z ∈ t, s ⊆ z := by
   simp only [isIrreducible_iff_sInter]
-  refine (Equiv.Finset.congr ((@compl_involutive (Set X) _).toPerm _)).forall_congr fun {t} => ?_
-  simp_rw [Equiv.Finset.congr_apply, Finset.forall_mem_map, Finset.mem_map, Finset.coe_map,
+  refine ((@compl_involutive (Set X) _).toPerm _).finsetCongr.forall_congr fun {t} => ?_
+  simp_rw [Equiv.finsetCongr_apply, Finset.forall_mem_map, Finset.mem_map, Finset.coe_map,
     sUnion_image, Equiv.coe_toEmbedding, Function.Involutive.coe_toPerm, isClosed_compl_iff,
     exists_exists_and_eq_and]
   refine forall_congr' fun _ => Iff.trans ?_ not_imp_not
@@ -505,15 +500,17 @@ bijection between irreducible components -/
 @[stacks 037A]
 def irreducibleComponentsEquivOfIsPreirreducibleFiber :
     irreducibleComponents Y ≃o irreducibleComponents X where
-  invFun W := ⟨f '' W.1,
-    image_mem_irreducibleComponents_of_isPreirreducible_fiber f hf₁ hf₂ hf₃ hf₄ W.2⟩
-  toFun W := ⟨f ⁻¹' W.1,
-    preimage_mem_irreducibleComponents_of_isPreirreducible_fiber W.2 hf₁ hf₂ hf₃
-      (by simp [hf₄.range_eq, W.2.1.1])⟩
+  invFun W := ⟨f '' W.val,
+    image_mem_irreducibleComponents_of_isPreirreducible_fiber f hf₁ hf₂ hf₃ hf₄ W.property⟩
+  toFun W := ⟨f ⁻¹' W.val,
+    preimage_mem_irreducibleComponents_of_isPreirreducible_fiber W.property hf₁ hf₂ hf₃
+      (by simp [hf₄.range_eq, W.property.1.1])⟩
   right_inv W := Subtype.ext <| by
-    refine (Set.subset_preimage_image _ _).antisymm' (W.2.2 ?_ (Set.subset_preimage_image _ _))
-    refine ⟨?_, (W.2.1.image _ hf₁.continuousOn).2.preimage_of_isPreirreducible_fiber _ hf₂ hf₃⟩
-    obtain ⟨x, hx⟩ := W.2.1.1
+    refine (Set.subset_preimage_image _ _).antisymm'
+      (W.property.2 ?_ (Set.subset_preimage_image _ _))
+    refine ⟨?_,
+      (W.property.1.image _ hf₁.continuousOn).2.preimage_of_isPreirreducible_fiber _ hf₂ hf₃⟩
+    obtain ⟨x, hx⟩ := W.property.1.1
     exact ⟨_, x, hx, rfl⟩
   left_inv _ := Subtype.ext <| Set.image_preimage_eq _ hf₄
   map_rel_iff' {W Z} := by

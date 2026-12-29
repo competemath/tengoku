@@ -2,7 +2,7 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura, Jeremy Avigad, Minchao Wu, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,7 +19,6 @@ public import Tengoku.Seed.Data.Multiset.Filter
 ## Tags
 
 finite sets, finset
-
 -/
 
 @[expose] public section
@@ -48,18 +47,18 @@ variable [DecidableEq α] {s t : Finset α} {a b : α}
 /-- `erase s a` is the set `s - {a}`, that is, the elements of `s` which are
   not equal to `a`. -/
 def erase (s : Finset α) (a : α) : Finset α :=
-  ⟨_, s.2.erase a⟩
+  ⟨_, s.nodup.erase a⟩
 
 @[simp]
-theorem erase_val (s : Finset α) (a : α) : (erase s a).1 = s.1.erase a :=
+theorem erase_val (s : Finset α) (a : α) : (erase s a).val = s.val.erase a :=
   rfl
 
 @[simp, grind =]
 theorem mem_erase {a b : α} {s : Finset α} : a ∈ erase s b ↔ a ≠ b ∧ a ∈ s :=
-  s.2.mem_erase_iff
+  s.nodup.mem_erase_iff
 
 theorem notMem_erase (a : α) (s : Finset α) : a ∉ erase s a :=
-  s.2.notMem_erase
+  s.nodup.notMem_erase
 
 theorem ne_of_mem_erase : b ∈ erase s a → b ≠ a := fun h => (mem_erase.1 h).1
 

@@ -2,7 +2,7 @@
 Copyright (c) 2019 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,7 @@ public import Tengoku.Seed.Tactic.Positivity.Basic
 # Some exiled lemmas about casting
 
 These lemmas have been removed from `Mathlib/Data/Rat/Cast/Defs.lean`
-to avoiding needing to import `Mathlib/Algebra/Field/Basic.lean` there.
+to avoid needing to import `Mathlib/Algebra/Field/Basic.lean` there.
 
 In fact, these lemmas don't appear to be used anywhere in Mathlib,
 so perhaps this file can simply be deleted.
@@ -89,6 +89,6 @@ theorem cast_mk {K} [DivisionRing K] (q : ℚ) (h : 0 ≤ q) :
 open OfScientific in
 theorem Nonneg.coe_ofScientific {K} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
     (m : ℕ) (s : Bool) (e : ℕ) :
-    (ofScientific m s e : {x : K // 0 ≤ x}).val = ofScientific m s e := rfl
+    (ofScientific m s e : Nonneg K).val = ofScientific m s e := rfl
 
 end NNRat

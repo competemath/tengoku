@@ -2,7 +2,7 @@
 Copyright (c) 2019 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,6 +16,7 @@ We do this construction knowing nothing about monoids.
 In particular, I want to claim that this file could be produced by a python script
 that just looks at what Lean 3's `#print monoid` printed a long time ago (it no longer looks like
 this due to the addition of `npow` fields):
+
 ```
 structure monoid : Type u → Type u
 fields:
@@ -33,6 +34,7 @@ A slightly bolder claim is that we could do this with tactics, as well.
 
 Note: `Monoid` and `CommRing` are no longer flat structures in Mathlib4, and so `#print Monoid`
 gives the less clear
+
 ```
 inductive Monoid.{u} : Type u → Type u
 number of parameters: 1
@@ -64,7 +66,6 @@ free monoid on the disjoint union of all the monoids in the diagram,
 then taking the quotient by the monoid laws within each monoid,
 and the identifications given by the morphisms in the diagram.
 -/
-
 
 variable {J : Type v} [Category.{u} J] (F : J ⥤ MonCat.{v})
 
@@ -127,16 +128,10 @@ instance monoidColimitType : Monoid (ColimitType F) where
   mul_assoc := Quotient.ind fun _ => Quotient.ind₂ fun _ _ =>
     Quotient.sound <| Relation.mul_assoc _ _ _
 
-/--
-@isnad1 id=eq.0h2v.s6.8cdb5629a3ed from=seed src=0 shape=93e6c3fd vocab=5cd1bffb
--/
 @[simp]
 theorem quot_one : Quot.mk Setoid.r one = (1 : ColimitType F) :=
   rfl
 
-/--
-@isnad1 id=eq.0h4v.s6.3eec697d06a1 from=seed src=0 shape=ef78691e vocab=6ce63d14
--/
 @[simp]
 theorem quot_mul (x y : Prequotient F) : Quot.mk Setoid.r (mul x y) =
     @HMul.hMul (ColimitType F) (ColimitType F) (ColimitType F) _
@@ -158,9 +153,6 @@ def coconeMorphism (j : J) : F.obj j ⟶ colimit F :=
     map_one' := Quot.sound (Relation.one _)
     map_mul' _ _ := Quot.sound (Relation.mul _ _ _) }
 
-/--
-@isnad1 id=eq.0h5v.s6.fde75378c20d from=seed src=0 shape=73e7b3e5 vocab=8c8f4bb4
--/
 @[simp]
 theorem cocone_naturality {j j' : J} (f : j ⟶ j') :
     F.map f ≫ coconeMorphism F j' = coconeMorphism F j := by
@@ -168,16 +160,12 @@ theorem cocone_naturality {j j' : J} (f : j ⟶ j') :
   apply Quot.sound
   apply Relation.map
 
-/--
-@isnad1 id=eq.0h6v.s9.1638c6ee0e55 from=seed src=0 shape=8636ce4d vocab=e7b02a8e
--/
 @[simp]
 theorem cocone_naturality_components (j j' : J) (f : j ⟶ j') (x : F.obj j) :
     (coconeMorphism F j') (F.map f x) = (coconeMorphism F j) x := by
   rw [← cocone_naturality F f]
   rfl
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The cocone over the proposed colimit monoid. -/
 def colimitCocone : Cocone F where
   pt := colimit F
@@ -202,8 +190,8 @@ def descFun (s : Cocone F) : ColimitType F → s.pt := by
     | map j j' f x => exact s.w_apply f x
     | mul j x y => exact map_mul (s.ι.app j).hom x y
     | one j => exact map_one (s.ι.app j).hom
-    | mul_1 x x' y _ h => exact congr_arg (· * _) h
-    | mul_2 x y y' _ h => exact congr_arg (_ * ·) h
+    | mul_1 x x' y _ h => congrm $h * _
+    | mul_2 x y y' _ h => congrm _ * $h
     | mul_assoc x y z => exact mul_assoc _ _ _
     | one_mul x => exact one_mul _
     | mul_one x => exact mul_one _
@@ -237,9 +225,6 @@ def colimitIsColimit : IsColimit (colimitCocone F) where
       rw [quot_mul, map_mul, hx, hy]
       solve_by_elim
 
-/--
-@isnad1 id=hascolim.0h0v.s1.291f49b37f12 from=seed src=0 shape=49959d42 vocab=7189fd8e
--/
 instance hasColimits_monCat : HasColimits MonCat where
   has_colimits_of_shape _ _ :=
     { has_colimit := fun F =>

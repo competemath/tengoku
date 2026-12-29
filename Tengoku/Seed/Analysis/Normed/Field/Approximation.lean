@@ -2,13 +2,14 @@
 Copyright (c) 2026 Jiedong Jiang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiedong Jiang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Polynomial.Splits
 public import Tengoku.Seed.Analysis.Normed.Unbundled.RingSeminorm
-public import Tengoku.Seed.RingTheory.LocalRing.Basic
+
+import Tengoku.Seed.RingTheory.LocalRing.Basic
 
 /-!
 # Approximate roots and polynomials in a normed field
@@ -16,22 +17,25 @@ public import Tengoku.Seed.RingTheory.LocalRing.Basic
 In this file, we prove several approximation lemmas on a normed field.
 
 ## Main results
-- `Polynomial.exists_roots_norm_sub_lt_of_norm_coeff_sub_lt` :  **Continuity of Roots.**
-Let `f` and `g` be two monic polynomials such that `g` splits. If the coefficients of two
-polynomials `f` and `g` are sufficiently close, then every root of `f` has a corresponding root
-of `g` nearby.
 
-- `Polynomial.exists_monic_and_natDegree_eq_and_norm_map_algebraMap_coeff_sub_lt` : Let `K` be a
-dense subfield of a normed field `L`. Every monic polynomial in `L` can be approximated by
-a monic polynomial in `K` of the same degree.
+* `Polynomial.exists_roots_norm_sub_lt_of_norm_coeff_sub_lt` :  **Continuity of Roots.**
+  Let `f` and `g` be two monic polynomials such that `g` splits. If the coefficients of two
+  polynomials `f` and `g` are sufficiently close, then every root of `f` has a corresponding root
+  of `g` nearby.
+
+* `Polynomial.exists_monic_and_natDegree_eq_and_norm_map_algebraMap_coeff_sub_lt` : Let `K` be a
+  dense subfield of a normed field `L`. Every monic polynomial in `L` can be approximated by
+  a monic polynomial in `K` of the same degree.
 
 ## TODO
+
 Use the fact that `f.discr` is polynomial of the coefficients of `f` to show that
-every polynomial `f` can be approximated by a *separable* polynomial. This result can be used
+every polynomial `f` can be approximated by a _separable_ polynomial. This result can be used
 to show that the completion a separably closed field is algebraically closed, upgrading the
 current theorem `IsAlgClosed.of_denseRange`.
 
 ## Tags
+
 Approximation, polynomial, normed field, continuity of roots
 -/
 
@@ -79,7 +83,7 @@ theorem exists_roots_norm_sub_lt_of_norm_coeff_sub_lt (hε : 0 < ε) {a : K} (ha
     congr
     rw [hg.eval_eq_prod_roots_of_monic hgm]
   _ ≤ ‖g.eval a - f.eval a‖ + ‖f.eval a‖ := by
-    convert! norm_add_le (g.eval a - f.eval a) (f.eval a)
+    convert norm_add_le (g.eval a - f.eval a) (f.eval a)
     simp
   _ = ‖(∑ i ∈ Finset.range (g.natDegree + 1), C (g.coeff i - f.coeff i) * X ^ i).eval a‖ := by
     rw [← eval_sub]
@@ -97,7 +101,7 @@ theorem exists_roots_norm_sub_lt_of_norm_coeff_sub_lt (hε : 0 < ε) {a : K} (ha
     --     (fun i ↦ (C (g.coeff i - f.coeff i) * X ^ i).eval a)
   _ < _ := by
     rw [hdeg]
-    convert!
+    convert
       Finset.sum_lt_sum_of_nonempty (g := fun i ↦ ε * (‖a‖ ⊔ 1) ^ ↑f.natDegree)
         (Finset.nonempty_range_add_one) ?_
     · simp [mul_assoc]

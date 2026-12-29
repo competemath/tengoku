@@ -3,39 +3,38 @@ Copyright (c) 2024 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nathaniel Thomas, Jeremy Avigad, Johannes Hölzl, Mario Carneiro, Anne Baanen,
   Frédéric Dupuis, Heather Macbeth, Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Scalar
-public import Tengoku.Seed.Data.Set.Function
 public import Tengoku.Seed.GroupTheory.GroupAction.Hom
-public import Tengoku.Seed.Algebra.Group.Units.Hom
+
+import Tengoku.Seed.Algebra.Group.Units.Hom
+import Tengoku.Seed.Data.Set.Function
 
 /-!
 # Pointwise actions of equivariant maps
 
-- `image_smul_setₛₗ` : under a `σ`-equivariant map,
+* `image_smul_setₛₗ` : under a `σ`-equivariant map,
   one has `f '' (c • s) = (σ c) • f '' s`.
 
-- `preimage_smul_setₛₗ'` is a general version of the equality
+* `preimage_smul_setₛₗ'` is a general version of the equality
   `f ⁻¹' (σ c • s) = c • f⁻¹' s`.
   It requires that `c` acts surjectively and `σ c` acts injectively and
   is provided with specific versions:
-  - `preimage_smul_setₛₗ_of_isUnit_isUnit` when `c` and `σ c` are units
-  - `IsUnit.preimage_smul_setₛₗ` when `σ` belongs to a `MonoidHomClass` and `c` is a unit
-  - `MonoidHom.preimage_smul_setₛₗ` when `σ` is a `MonoidHom` and `c` is a unit
-  - `Group.preimage_smul_setₛₗ` : when the types of `c` and `σ c` are groups.
+  * `preimage_smul_setₛₗ_of_isUnit_isUnit` when `c` and `σ c` are units
+  * `IsUnit.preimage_smul_setₛₗ` when `σ` belongs to a `MonoidHomClass` and `c` is a unit
+  * `MonoidHom.preimage_smul_setₛₗ` when `σ` is a `MonoidHom` and `c` is a unit
+  * `Group.preimage_smul_setₛₗ` : when the types of `c` and `σ c` are groups.
 
-- `image_smul_set`, `preimage_smul_set` and `Group.preimage_smul_set` are
+* `image_smul_set`, `preimage_smul_set` and `Group.preimage_smul_set` are
   the variants when `σ` is the identity.
-
 -/
 
 public section
 
 open Function Set Pointwise
-
 
 section MulActionSemiHomClass
 

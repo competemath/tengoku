@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,7 +18,6 @@ category of `ℤ`-indexed cochain complexes `C` that is indexed
 by the category `CochainComplex C ℤ`.
 (It follows that to any functor `ι ⥤ CochainComplex C ℤ` (e.g. a filtered
 complex), there is an associated spectral object indexed by `ι`.)
-
 -/
 
 @[expose] public section
@@ -32,16 +31,14 @@ variable (C : Type*) [Category* C] [Preadditive C]
 
 /-- The functor `ComposableArrows (CochainComplex C ℤ) 1 ⥤ CochainComplex C ℤ` which
 sends a morphism of cochain complexes to its mapping cone. -/
-@[simps]
+@[simps, implicit_reducible]
 noncomputable def composableArrowsFunctor :
     ComposableArrows (CochainComplex C ℤ) 1 ⥤ CochainComplex C ℤ where
   obj f := CochainComplex.mappingCone (f.map' 0 1)
   map φ := map _ _ (φ.app 0) (φ.app 1) (ComposableArrows.naturality' φ 0 1)
   map_id _ := map_id _
-  map_comp _ _ := map_comp _ _ _ _ _ _ _ _ _
+  map_comp _ _ := map_comp ..
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The spectral object with values in `(HomotopyCategory C (.up ℤ)` that
 is indexed by `CochainComplex C ℤ`. -/
 @[simps]

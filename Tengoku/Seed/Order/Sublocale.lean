@@ -2,7 +2,7 @@
 Copyright (c) 2025 Christian Krause. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chriara Cimino, Christian Krause
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -22,7 +22,7 @@ Create separate definitions for `sInf_mem` and `HImpClosed` (also useful for `Co
 
 ## References
 
-* [J. Picada A. Pultr, *Frames and Locales*][picado2012]
+* {cite "picado2012"}[J. Picada A. Pultr, _Frames and Locales_]
 * https://ncatlab.org/nlab/show/sublocale
 * https://ncatlab.org/nlab/show/nucleus
 -/
@@ -32,21 +32,27 @@ Create separate definitions for `sInf_mem` and `HImpClosed` (also useful for `Co
 variable {X : Type*} [Order.Frame X]
 open Set
 
-/-- A sublocale of a locale `X` is a set `S` which is closed under all meets and such that
+/--
+A sublocale of a locale `X` is a set `S` which is closed under all meets and such that
 `x ⇨ s ∈ S` for all `x : X` and `s ∈ S`.
 
 Note that locales are the same thing as frames, but with reverse morphisms, which is why we assume
-`Frame X`. We only need to define locales categorically. See `Locale`. -/
+`Frame X`. We only need to define locales categorically. See `Locale`.
+-/
 structure Sublocale (X : Type*) [Order.Frame X] where
   /-- The set corresponding to the sublocale. -/
   carrier : Set X
-  /-- A sublocale is closed under all meets.
+  /--
+  A sublocale is closed under all meets.
 
-  Do NOT use directly. Use `Sublocale.sInf_mem` instead. -/
+  Do NOT use directly. Use `Sublocale.sInf_mem` instead.
+  -/
   sInf_mem' : ∀ s ⊆ carrier, sInf s ∈ carrier
-  /-- A sublocale is closed under heyting implication.
+  /--
+  A sublocale is closed under heyting implication.
 
-  Do NOT use directly. Use `Sublocale.himp_mem` instead. -/
+  Do NOT use directly. Use `Sublocale.himp_mem` instead.
+  -/
   himp_mem' : ∀ a b, b ∈ carrier → a ⇨ b ∈ carrier
 
 namespace Sublocale
@@ -57,7 +63,7 @@ instance instSetLike : SetLike (Sublocale X) X where
   coe x := x.carrier
   coe_injective s1 s2 h := by cases s1; congr
 
-instance : PartialOrder (Sublocale X) := .ofSetLike (Sublocale X) X
+instance : PartialOrder (Sublocale X) := .ofSetLike (Sublocale X)
 
 @[simp] lemma mem_carrier : a ∈ S.carrier ↔ a ∈ S := .rfl
 
@@ -89,7 +95,7 @@ instance carrier.instSemilatticeInf : SemilatticeInf S := Subtype.semilatticeInf
 
 instance carrier.instOrderTop : OrderTop S := Subtype.orderTop top_mem
 
-instance carrier.instHImp : HImp S where himp a b := ⟨a ⇨ b, S.himp_mem b.2⟩
+instance carrier.instHImp : HImp S where himp a b := ⟨a ⇨ b, S.himp_mem b.property⟩
 
 instance carrier.instInfSet : InfSet S where
   sInf x := ⟨sInf (Subtype.val '' x), S.sInf_mem' _

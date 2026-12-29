@@ -2,15 +2,15 @@
 Copyright (c) 2018 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public meta import Lean.Elab.Match
 public meta import Lean.Elab.Deriving.Basic
+public meta import Lean.Elab.Match
 public meta import Lean.Elab.PreDefinition.Main
-public import Tengoku.Seed.Control.Traversable.Lemmas
 public meta import Tengoku.Seed.Tactic.ToAdditive
+public import Tengoku.Seed.Control.Traversable.Lemmas
 
 /-!
 # Deriving handler for `Traversable` instances
@@ -26,11 +26,13 @@ namespace Mathlib.Deriving.Traversable
 
 open Lean Meta Elab Term Command Tactic Match List Monad Functor
 
-/-- `nestedMap f α (List (Array (List α)))` synthesizes the expression
+/--
+`nestedMap f α (List (Array (List α)))` synthesizes the expression
 `Functor.map (Functor.map (Functor.map f))`. `nestedMap` assumes that `α` appears in
 `(List (Array (List α)))`.
 
-(Similar to `nestedTraverse` but for `Functor`.) -/
+(Similar to `nestedTraverse` but for `Functor`.)
+-/
 partial def nestedMap (f v t : Expr) : TermElabM Expr := do
   let t ← instantiateMVars t
   if ← withNewMCtxDepth <| isDefEq t v then
@@ -83,7 +85,7 @@ def mapConstructor (c n : Name) (f α β : Expr) (args₀ : List Expr)
   mkAppOptM c ((args₀ ++ args').map some).toArray >>= m.assign
 
 /-- Makes a `match` expression corresponding to the application of `casesOn` like:
-```lean
+```code lean
 match (motive := motive) indices₁, indices₂, .., (val : type.{univs} params₁ params₂ ..) with
 | _, _, .., ctor₁ fields₁₁ fields₁₂ .. => rhss ctor₁ [fields₁₁, fields₁₂, ..]
 | _, _, .., ctor₂ fields₂₁ fields₂₂ .. => rhss ctor₂ [fields₂₁, fields₂₂, ..]
@@ -454,7 +456,7 @@ def simpFunctorGoal (m : MVarId) (s : Simp.Context) (simprocs : Simp.SimprocsArr
     fvarIdsToSimp stats
 /--
 Run the following tactic:
-```lean
+```code lean
 intro _ .. x
 dsimp only [Traversable.traverse, Functor.map]
 induction x <;> (the simp tactic corresponding to s) <;> (tac)

@@ -2,13 +2,13 @@
 Copyright (c) 2024 Jakob von Raumer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jakob von Raumer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.IsConnected
 public import Tengoku.Seed.CategoryTheory.Filtered.Final
-public import Tengoku.Seed.CategoryTheory.Comma.StructuredArrow.CommaMap
+
+import Tengoku.Seed.CategoryTheory.Comma.StructuredArrow.CommaMap
 
 /-!
 # Finality of Projections in Comma Categories
@@ -25,7 +25,7 @@ and `A` and `B` are filtered.
 
 ## References
 
-* [M. Kashiwara, P. Schapira, *Categories and Sheaves*][Kashiwara2006], Lemma 3.4.3 -- 3.4.5
+* {cite "Kashiwara2006"}[M. Kashiwara, P. Schapira, _Categories and Sheaves_], Lemma 3.4.3 -- 3.4.5
 -/
 
 public section
@@ -137,8 +137,8 @@ connected. -/
 instance isConnected_comma_of_initial [IsConnected B] [L.Initial] : IsConnected (Comma L R) := by
   rwa [isConnected_iff_of_initial (snd L R)]
 
-set_option backward.defeqAttrib.useBackward true in
-/-- Let the following diagram commute up to isomorphism:
+/--
+Let the following diagram commute up to isomorphism:
 
 ```
       L       R
@@ -151,7 +151,8 @@ set_option backward.defeqAttrib.useBackward true in
 ```
 
 Let `F`, `G`, `R` and `R'` be final and `B` be filtered. Then, the induced functor between the comma
-categories of the first and second row of the diagram is final. -/
+categories of the first and second row of the diagram is final.
+-/
 lemma map_final {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B] {T : Type u₃}
     [Category.{v₃} T] {L : A ⥤ T} {R : B ⥤ T} {A' : Type u₄} [Category.{v₄} A'] {B' : Type u₅}
     [Category.{v₅} B'] {T' : Type u₆} [Category.{v₆} T'] {L' : A' ⥤ T'} {R' : B' ⥤ T'} {F : A ⥤ A'}

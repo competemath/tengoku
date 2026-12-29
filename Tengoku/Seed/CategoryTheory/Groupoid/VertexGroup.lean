@@ -2,20 +2,18 @@
 Copyright (c) 2022 Rémi Bottinelli. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémi Bottinelli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Basic
 public import Tengoku.Seed.Algebra.Group.Equiv.Defs
-public import Tengoku.Seed.CategoryTheory.Groupoid
 public import Tengoku.Seed.CategoryTheory.PathCategory.Basic
-public import Tengoku.Seed.Combinatorics.Quiver.Path
 
 /-!
 # Vertex group
 
-This file defines the vertex group (*aka* isotropy group) of a groupoid at a vertex.
+This file defines the vertex group (_aka_ isotropy group) of a groupoid at a vertex.
 
 ## Implementation notes
 
@@ -30,7 +28,6 @@ isotropy, vertex group, groupoid
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 
@@ -83,14 +80,6 @@ def _root_.CategoryTheory.Functor.mapVertexGroup {D : Type v} [Groupoid D] (φ :
   toFun := φ.map
   map_one' := φ.map_id c
   map_mul' := φ.map_comp
-
-set_option linter.dupNamespace false in
-@[deprecated (since := "2026-05-24")]
-alias CategoryTheory.Functor.mapVertexGroup := CategoryTheory.Functor.mapVertexGroup
-
-set_option linter.dupNamespace false in
-@[deprecated (since := "2026-05-24")]
-alias CategoryTheory.Functor.mapVertexGroup_apply := CategoryTheory.Functor.mapVertexGroup_apply
 
 end Groupoid
 

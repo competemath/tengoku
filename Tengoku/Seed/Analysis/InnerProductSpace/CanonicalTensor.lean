@@ -2,7 +2,7 @@
 Copyright (c) 2025 Stefan Kebekus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stefan Kebekus
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ Given an `InnerProductSpace ℝ E`, this file defines two canonical tensors.
 
 * `InnerProductSpace.canonicalContravariantTensor E : E ⊗[ℝ] E →ₗ[ℝ] ℝ`. This is the element
   corresponding to the inner product.
-
 * If `E` is finite-dimensional, then `E ⊗[ℝ] E` is canonically isomorphic to its dual. Accordingly,
   there exists an element `InnerProductSpace.canonicalCovariantTensor E : E ⊗[ℝ] E` that
   corresponds to `InnerProductSpace.canonicalContravariantTensor E` under this identification.

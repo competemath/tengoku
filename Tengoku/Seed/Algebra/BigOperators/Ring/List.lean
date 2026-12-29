@@ -2,16 +2,16 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Floris van Doorn, Sébastien Gouëzel, Alex J. Best
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.GroupWithZero.Commute
-public import Tengoku.Seed.Algebra.GroupWithZero.Divisibility
-public import Tengoku.Seed.Algebra.Ring.Basic
-public import Tengoku.Seed.Algebra.Ring.Divisibility.Basic
-public import Tengoku.Seed.Algebra.Ring.Commute
 public import Tengoku.Seed.Algebra.BigOperators.Group.List.Basic
+public import Tengoku.Seed.Algebra.GroupWithZero.Divisibility
+public import Tengoku.Seed.Algebra.Ring.Commute
+public import Tengoku.Seed.Algebra.Ring.Divisibility.Basic
+
+import Tengoku.Seed.Algebra.GroupWithZero.Commute
 
 /-!
 # Big operators on a list in rings
@@ -47,7 +47,7 @@ variable [Monoid M] [HasDistribNeg M]
 @[simp]
 lemma prod_map_neg (l : List M) :
     (l.map Neg.neg).prod = (-1) ^ l.length * l.prod := by
-  induction l <;> simp [*, pow_succ, ((Commute.neg_one_left _).pow_left _).left_comm]
+  induction l <;> simp [*, pow_succ, Commute.left_comm]
 
 end HasDistribNeg
 

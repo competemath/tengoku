@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Kevin Buzzard
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,6 +25,7 @@ variable (ι) in
 abbrev WithBotTop := WithBot (WithTop ι)
 
 /-- The canonical inclusion `ι → WithBotTop ι`. Registered as a coercion. -/
+@[implicit_reducible]
 def WithBotTop.coe : ι → WithBotTop ι :=
   WithBot.some ∘ WithTop.some
 
@@ -44,7 +45,7 @@ variable {motive : (WithBotTop ι) → Sort*}
   (bot : motive ⊥) (coe : ∀ a : ι, motive a) (top : motive ⊤)
 
 /-- A recursor for `WithBotTop` in terms of the coercion. -/
-@[elab_as_elim]
+@[elab_as_elim, implicit_reducible]
 protected def rec : ∀ a, motive a
   | ⊥ => bot
   | (a : ι) => coe a

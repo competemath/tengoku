@@ -2,7 +2,7 @@
 Copyright (c) 2024 Colva Roney-Dougal. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Colva Roney-Dougal, Inna Capdeboscq, Susanna Fishel, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,6 +13,7 @@ public import Tengoku.Seed.Order.Radical
 # The Frattini subgroup
 
 We give the definition of the Frattini subgroup of a group, and three elementary results:
+
 * The Frattini subgroup is characteristic.
 * If every subgroup of a group is contained in a maximal subgroup, then
   the Frattini subgroup consists of the non-generating elements of the group.

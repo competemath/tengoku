@@ -2,11 +2,10 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.Opposite
 public import Tengoku.Seed.CategoryTheory.Triangulated.Opposite.Pretriangulated
 
 /-!
@@ -15,7 +14,6 @@ public import Tengoku.Seed.CategoryTheory.Triangulated.Opposite.Pretriangulated
 In this file, we show that if `P : ObjectProperty C` is a triangulated
 subcategory of a pretriangulated category `C`, then `P.op` is a
 triangulated subcategory of `Cᵒᵖ`.
-
 -/
 
 public section

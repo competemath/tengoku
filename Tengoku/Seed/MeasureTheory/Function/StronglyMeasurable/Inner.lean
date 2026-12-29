@@ -2,7 +2,7 @@
 Copyright (c) 2021 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne, Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,6 @@ public import Tengoku.Seed.MeasureTheory.Function.StronglyMeasurable.AEStronglyM
 
 /-!
 # Inner products of strongly measurable functions are strongly measurable.
-
 -/
 
 public section
@@ -21,7 +20,6 @@ variable {α 𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductS
 namespace MeasureTheory
 
 /-! ## Strongly measurable functions -/
-
 
 local notation "⟪" x ", " y "⟫" => inner 𝕜 x y
 

@@ -2,12 +2,12 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.PUnit
 public import Tengoku.Seed.CategoryTheory.Limits.HasLimits
+public import Tengoku.Seed.CategoryTheory.PUnit
 
 /-!
 # `Discrete PUnit` has limits and colimits
@@ -18,7 +18,6 @@ are (co)limit (co)cones. We also show that such (co)cones exist, and that `Discr
 -/
 
 @[expose] public section
-
 
 universe v' v
 

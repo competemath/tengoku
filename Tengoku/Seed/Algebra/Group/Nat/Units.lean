@@ -2,13 +2,13 @@
 Copyright (c) 2014 Floris van Doorn (c) 2016 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn, Leonardo de Moura, Jeremy Avigad, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Nat.Defs
 public import Tengoku.Seed.Algebra.Group.Units.Defs
-public import Tengoku.Seed.Logic.Unique
+public import Tengoku.Seed.Basic.Unique
 
 /-!
 # The unit of the natural numbers
@@ -20,12 +20,12 @@ assert_not_exists MonoidWithZero DenselyOrdered
 
 namespace Nat
 
-/-! #### Units -/
+/-! ## Units -/
 
 lemma units_eq_one (u : ℕˣ) : u = 1 := Units.ext <| Nat.eq_one_of_dvd_one ⟨u.inv, u.val_inv.symm⟩
 
 lemma addUnits_eq_zero (u : AddUnits ℕ) : u = 0 :=
-  AddUnits.ext <| (Nat.eq_zero_of_add_eq_zero u.val_neg).1
+  AddUnits.ext (Nat.eq_zero_of_add_eq_zero u.val_neg).1
 
 instance unique_units : Unique ℕˣ where
   default := 1

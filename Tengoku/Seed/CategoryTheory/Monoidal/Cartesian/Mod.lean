@@ -2,7 +2,7 @@
 Copyright (c) 2025 Paul Lezeau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Paul Lezeau, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -42,9 +42,6 @@ attribute [local instance] ModObj.trivialAction in
 @[simps]
 def Mod.trivialAction (M : Mon C) (X : C) : Mod C M.X where
   X := X
-
-@[deprecated (since := "2026-04-21")]
-alias Mod_.trivialAction := Mod.trivialAction
 
 variable {M : C} [MonObj M] {X : C} [ModObj M X]
 

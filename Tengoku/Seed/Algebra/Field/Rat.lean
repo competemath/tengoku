@@ -2,7 +2,7 @@
 Copyright (c) 2019 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,7 @@ public import Tengoku.Seed.Data.NNRat.Defs
 
 This file contains the field instance on the rational numbers.
 
-See note [foundational algebra order theory].
+See {library_note}`foundational algebra order theory`.
 
 ## Tags
 
@@ -56,13 +56,13 @@ end Rat
 namespace NNRat
 
 instance instInv : Inv ℚ≥0 where
-  inv x := ⟨x⁻¹, Rat.inv_nonneg x.2⟩
+  inv x := ⟨x⁻¹, Rat.inv_nonneg x.val_nonneg⟩
 
 instance instDiv : Div ℚ≥0 where
-  div x y := ⟨x / y, Rat.div_nonneg x.2 y.2⟩
+  div x y := ⟨x / y, Rat.div_nonneg x.val_nonneg y.val_nonneg⟩
 
 instance instZPow : Pow ℚ≥0 ℤ where
-  pow x n := ⟨x ^ n, Rat.zpow_nonneg x.2⟩
+  pow x n := ⟨x ^ n, Rat.zpow_nonneg x.val_nonneg⟩
 
 @[simp, norm_cast] lemma coe_inv (q : ℚ≥0) : ((q⁻¹ : ℚ≥0) : ℚ) = (q : ℚ)⁻¹ := rfl
 @[simp, norm_cast] lemma coe_div (p q : ℚ≥0) : ((p / q : ℚ≥0) : ℚ) = p / q := rfl
@@ -112,8 +112,8 @@ theorem NNRatCast.ofScientific_eq_ite {K} [NNRatCast K] (m : ℕ) (b : Bool) (d 
   rw [NNRatCast.toOfScientific_def]
   split_ifs
   · congr 2
-    rw [← Rat.ofScientific_eq_ofScientific, Rat.ofScientific_def, ite_eq_left ‹_›]
+    rw [← Rat.ofScientific_ofNat_ofNat, Rat.ofScientific_def, ite_eq_left ‹_›]
     congr
   · congr 2
-    rw [← Rat.ofScientific_eq_ofScientific, Rat.ofScientific_def, ite_eq_right ‹_›]
+    rw [← Rat.ofScientific_ofNat_ofNat, Rat.ofScientific_def, ite_eq_right ‹_›]
     congr

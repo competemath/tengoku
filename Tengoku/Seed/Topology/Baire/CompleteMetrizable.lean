@@ -2,13 +2,13 @@
 Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.SpecificLimits.Basic
-public import Tengoku.Seed.Tactic.Finiteness
 public import Tengoku.Seed.Topology.Metrizable.CompletelyMetrizable
+
+import Tengoku.Seed.Analysis.SpecificLimits.Basic
 
 /-!
 # First Baire theorem
@@ -24,6 +24,7 @@ open scoped Uniformity ENNReal
 variable {X : Type*} [TopologicalSpace X] [IsCompletelyPseudoMetrizableSpace X]
 
 /-- **First Baire theorem**: a completely pseudometrizable topological space has Baire property. -/
+@[wikidata Q1052678]
 instance (priority := 100) BaireSpace.of_completelyPseudoMetrizable : BaireSpace X := by
   let _ := upgradeIsCompletelyPseudoMetrizable X
   refine ⟨fun f ho hd => ?_⟩

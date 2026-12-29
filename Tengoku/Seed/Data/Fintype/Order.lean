@@ -2,7 +2,7 @@
 Copyright (c) 2021 Peter Nelson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Peter Nelson, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,7 @@ public import Tengoku.Seed.Data.Finset.Order
 public import Tengoku.Seed.Data.Set.Finite.Basic  -- shake: keep (IsAtomic α), cf. lean#13417
 public import Tengoku.Seed.Order.Atoms
 
-import Tengoku.Seed.Data.Finite.Prod
+import Tengoku.Seed.Basic.Finite.Prod
 import Tengoku.Seed.Order.ConditionallyCompleteLattice.Finset
 
 /-!
@@ -22,11 +22,12 @@ This file provides order instances on fintypes.
 ## Computable instances
 
 On a `Fintype`, we can construct
+
 * an `OrderBot` from `SemilatticeInf`.
 * an `OrderTop` from `SemilatticeSup`.
 * a `BoundedOrder` from `Lattice`.
 
-Those are marked as `def` to avoid defeqness issues.
+Those are marked as `def` to avoid issues with defeq.
 
 ## Completion instances
 
@@ -34,6 +35,7 @@ Those instances are noncomputable because the definitions of `sSup` and `sInf` u
 and set membership is undecidable in general.
 
 On a `Fintype`, we can promote:
+
 * a `Lattice` to a `CompleteLattice`.
 * a `DistribLattice` to a `CompleteDistribLattice`.
 * a `LinearOrder` to a `CompleteLinearOrder`.
@@ -44,6 +46,7 @@ Those are marked as `def` to avoid typeclass loops.
 ## Concrete instances
 
 We provide a few instances for concrete types:
+
 * `Fin.completeLinearOrder`
 * `Bool.completeLinearOrder`
 * `Bool.completeBooleanAlgebra`
@@ -101,12 +104,12 @@ attribute [local instance] toCompleteLattice in
 noncomputable abbrev toCompleteDistribLatticeMinimalAxioms [DistribLattice α] [BoundedOrder α] :
     CompleteDistribLattice.MinimalAxioms α where
   iInf_sup_le_sup_sInf := fun a s => by
-    convert! (Finset.inf_sup_distrib_left s.toFinset id a).ge using 1
+    convert (Finset.inf_sup_distrib_left s.toFinset id a).ge using 1
     rw [Finset.inf_eq_iInf]
     simp_rw [Set.mem_toFinset]
     rfl
   inf_sSup_le_iSup_inf := fun a s => by
-    convert! (Finset.sup_inf_distrib_left s.toFinset id a).le using 1
+    convert (Finset.sup_inf_distrib_left s.toFinset id a).le using 1
     rw [Finset.sup_eq_iSup]
     simp_rw [Set.mem_toFinset]
     rfl
@@ -118,11 +121,13 @@ noncomputable abbrev toCompleteDistribLattice [DistribLattice α] [BoundedOrder 
     CompleteDistribLattice α := .ofMinimalAxioms (toCompleteDistribLatticeMinimalAxioms _)
 
 -- See note [reducible non-instances]
-/-- A finite bounded linear order is complete.
+/--
+A finite bounded linear order is complete.
 
 If the `α` is already a `BiheytingAlgebra`, then prefer to construct this instance manually using
 `Fintype.toCompleteLattice` instead, to avoid creating a diamond with
-`LinearOrder.toBiheytingAlgebra`. -/
+`LinearOrder.toBiheytingAlgebra`.
+-/
 noncomputable abbrev toCompleteLinearOrder
     [LinearOrder α] [BoundedOrder α] : CompleteLinearOrder α :=
   { toCompleteLattice α, ‹LinearOrder α›, LinearOrder.toBiheytingAlgebra _ with }

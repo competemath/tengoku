@@ -2,12 +2,12 @@
 Copyright (c) 2025 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.Grp
 public import Tengoku.Seed.CategoryTheory.Monoidal.CommMon_
+public import Tengoku.Seed.CategoryTheory.Monoidal.Grp
 
 /-!
 # The category of commutative groups in a Cartesian monoidal category
@@ -226,9 +226,11 @@ theorem mapCommGrp_id_one (A : CommGrp C) :
   rfl
 
 @[simp]
-theorem mapCommpGrp_id_mul (A : CommGrp C) :
+theorem mapCommGrp_id_mul (A : CommGrp C) :
     μ[((𝟭 C).mapCommGrp.obj A).X] = 𝟙 _ ≫ μ[A.X] :=
   rfl
+
+@[deprecated (since := "2026-09-17")] alias mapCommpGrp_id_mul := mapCommGrp_id_mul
 
 @[simp]
 theorem comp_mapCommGrp_one (A : CommGrp C) :
@@ -270,7 +272,7 @@ attribute [local instance] Functor.Braided.ofChosenFiniteProducts in
 /-- `mapCommGrp` is functorial in the left-exact functor. -/
 @[simps]
 noncomputable def mapCommGrpFunctor : (C ⥤ₗ D) ⥤ CommGrp C ⥤ CommGrp D where
-  obj F := F.1.mapCommGrp
+  obj F := F.obj.mapCommGrp
   map α := mapCommGrpNatTrans α.hom
 
 end Functor

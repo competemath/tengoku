@@ -2,13 +2,14 @@
 Copyright (c) 2024 Yaël Dillies, Patrick Luo, Eric Rodriguez. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Patrick Luo, Eric Rodriguez
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Action.Pointwise.Finset
 public import Tengoku.Seed.Algebra.Group.Subgroup.Pointwise
-public import Tengoku.Seed.Data.Nat.SuccPred
+
+import Tengoku.Seed.Order.SuccPred.Nat
 
 /-!
 # Linear lower bound on the growth of a generating set

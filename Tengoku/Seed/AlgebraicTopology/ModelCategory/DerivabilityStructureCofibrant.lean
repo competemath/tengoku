@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,12 +14,11 @@ public import Tengoku.Seed.CategoryTheory.Localization.DerivabilityStructure.Con
 
 We show that the inclusion of the full subcategory of cofibrant objects
 in a model category is a left derivability structure. This is the dual to
-Corollaire 10.10 in [the paper by Kahn and Maltsiniotis][KahnMaltsiniotis2008].
+Corollaire 10.10 in {cite "KahnMaltsiniotis2008"}[the paper by Kahn and Maltsiniotis].
 
 ## References
 
-* [Bruno Kahn and Georges Maltsiniotis, *Structures de dérivabilité*][KahnMaltsiniotis2008]
-
+* {cite "KahnMaltsiniotis2008"}[Bruno Kahn and Georges Maltsiniotis, _Structures de dérivabilité_]
 -/
 
 universe v u

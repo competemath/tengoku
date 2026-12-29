@@ -2,13 +2,14 @@
 Copyright (c) 2025 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.NumberTheory.Padics.MahlerBasis
-public import Tengoku.Seed.Topology.Algebra.Monoid.AddChar
 public import Tengoku.Seed.Analysis.SpecificLimits.Normed
+public import Tengoku.Seed.NumberTheory.Padics.MahlerBasis
+
+import Tengoku.Seed.Topology.Algebra.Monoid.AddChar
 
 /-!
 # Additive characters of `ℤ_[p]`
@@ -33,15 +34,16 @@ equivalent if `NormMulClass R` holds.
   sub-multiplicative), then `addChar_of_value_at_one` is a bijection between continuous additive
   characters `ℤ_[p] → R` and elements of `R` with `‖r‖ < 1`.
 
-## TODO:
+## TODO
 
 * Show that the above equivalences are homeomorphisms, for appropriate choices of the topology.
 -/
 
 @[expose] public section
 
-open scoped fwdDiff
-open Filter Topology
+open Filter
+
+open scoped fwdDiff Topology
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -72,9 +74,9 @@ noncomputable def addChar_of_value_at_one (r : R) (hr : Tendsto (r ^ ·) atTop (
       rw [mahlerSeries_apply_nat hr le_rfl, (Commute.one_right _).add_pow]
       refine Finset.sum_congr rfl fun i hi ↦ ?_
       rw [one_pow, mul_one, nsmul_eq_mul, Nat.cast_comm]
-    refine congr_fun ((denseRange_natCast.prodMap denseRange_natCast).equalizer
-      ((map_continuous F).comp continuous_add)
-      (continuous_mul.comp (map_continuous <| F.prodMap F)) (funext fun ⟨m, n⟩ ↦ ?_)) (a, b)
+    congrm $((denseRange_natCast.prodMap denseRange_natCast).equalizer
+     ((map_continuous F).comp continuous_add)
+     (continuous_mul.comp (map_continuous <| F.prodMap F)) (funext fun ⟨m, n⟩ ↦ ?_)) (a, b)
     simp [← Nat.cast_add, hF, ContinuousMap.prodMap_apply, pow_add]
 
 @[fun_prop]

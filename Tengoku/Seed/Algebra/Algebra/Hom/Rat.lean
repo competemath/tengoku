@@ -2,17 +2,15 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.Equiv
-public import Tengoku.Seed.Algebra.Algebra.Hom
 public import Tengoku.Seed.Algebra.Algebra.Rat
 
 /-!
 # Homomorphisms of `ℚ`-algebras
-
 -/
 
 @[expose] public section

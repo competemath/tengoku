@@ -2,11 +2,10 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.ZeroMorphisms
 public import Tengoku.Seed.CategoryTheory.Limits.Constructions.BinaryProducts
 
 /-!
@@ -17,7 +16,6 @@ and pullbacks/pushouts over a zero object are products/coproducts.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -97,7 +95,6 @@ instance hasBinaryCoproduct_zero_left (X : C) : HasBinaryCoproduct (0 : C) X :=
 def zeroCoprodIso (X : C) : (0 : C) ⨿ X ≅ X :=
   colimit.isoColimitCocone ⟨_, binaryCofanZeroLeftIsColimit X⟩
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem inr_zeroCoprodIso_hom (X : C) : coprod.inr ≫ (zeroCoprodIso X).hom = 𝟙 X := by
   dsimp [zeroCoprodIso, binaryCofanZeroLeft]
@@ -123,7 +120,6 @@ instance hasBinaryCoproduct_zero_right (X : C) : HasBinaryCoproduct X (0 : C) :=
 def coprodZeroIso (X : C) : X ⨿ (0 : C) ≅ X :=
   colimit.isoColimitCocone ⟨_, binaryCofanZeroRightIsColimit X⟩
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem inr_coprodZeroIso_hom (X : C) : coprod.inl ≫ (coprodZeroIso X).hom = 𝟙 X := by
   dsimp [coprodZeroIso, binaryCofanZeroRight]
@@ -144,14 +140,12 @@ def pullbackZeroZeroIso (X Y : C) [HasBinaryProduct X Y] :
   limit.isoLimitCone
     ⟨_, isPullbackOfIsTerminalIsProduct _ _ _ _ HasZeroObject.zeroIsTerminal (prodIsProd X Y)⟩
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem pullbackZeroZeroIso_inv_fst (X Y : C) [HasBinaryProduct X Y] :
     (pullbackZeroZeroIso X Y).inv ≫ pullback.fst 0 0 = prod.fst := by
   dsimp [pullbackZeroZeroIso]
   simp
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem pullbackZeroZeroIso_inv_snd (X Y : C) [HasBinaryProduct X Y] :
     (pullbackZeroZeroIso X Y).inv ≫ pullback.snd 0 0 = prod.snd := by
@@ -177,14 +171,12 @@ def pushoutZeroZeroIso (X Y : C) [HasBinaryCoproduct X Y] :
   colimit.isoColimitCocone
     ⟨_, isPushoutOfIsInitialIsCoproduct _ _ _ _ HasZeroObject.zeroIsInitial (coprodIsCoprod X Y)⟩
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem inl_pushoutZeroZeroIso_hom (X Y : C) [HasBinaryCoproduct X Y] :
     pushout.inl _ _ ≫ (pushoutZeroZeroIso X Y).hom = coprod.inl := by
   dsimp [pushoutZeroZeroIso]
   simp
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem inr_pushoutZeroZeroIso_hom (X Y : C) [HasBinaryCoproduct X Y] :
     pushout.inr _ _ ≫ (pushoutZeroZeroIso X Y).hom = coprod.inr := by

@@ -2,15 +2,16 @@
 Copyright (c) 2024 Colin Jones. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Colin Jones
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Field.Basic
-public import Tengoku.Seed.Algebra.Ring.GeomSum
 public import Tengoku.Seed.NumberTheory.Divisors
-public import Tengoku.Seed.Tactic.NormNum.Prime
 public import Tengoku.Seed.Tactic.NormNum
+
+import Tengoku.Seed.Algebra.Order.Field.Basic
+import Tengoku.Seed.Algebra.Order.Ring.GeomSum
+import Tengoku.Seed.Tactic.NormNum.Prime
 
 /-!
 # Factorisation properties of natural numbers
@@ -36,12 +37,14 @@ relations with prime and perfect numbers.
 * `Nat.infinite_deficient`: There are infinitely many deficient numbers.
 * `Nat.Prime.deficient_pow`: Any natural number power of a prime is deficient.
 
-## Implementation Notes
+## Implementation notes
+
 * Zero is not included in any of the definitions and these definitions only apply to natural
   numbers greater than zero.
 
 ## References
-* [R. W. Prielipp, *PERFECT NUMBERS, ABUNDANT NUMBERS, AND DEFICIENT NUMBERS*][Prielipp1970]
+
+* {cite "Prielipp1970"}[R. W. Prielipp, _PERFECT NUMBERS, ABUNDANT NUMBERS, AND DEFICIENT NUMBERS_]
 
 ## Tags
 
@@ -57,20 +60,24 @@ namespace Nat
 variable {n m p : ℕ}
 
 /-- `n : ℕ` is _abundant_ if the sum of the proper divisors of `n` is greater than `n`. -/
+@[oeis A005101]
 def Abundant (n : ℕ) : Prop := n < ∑ i ∈ properDivisors n, i
 deriving Decidable
 
 /-- `n : ℕ` is _deficient_ if the sum of the proper divisors of `n` is less than `n`. -/
+@[oeis A005100]
 def Deficient (n : ℕ) : Prop := ∑ i ∈ properDivisors n, i < n
 deriving Decidable
 
 /-- A positive natural number `n` is _pseudoperfect_ if there exists a subset of the proper
   divisors of `n` such that the sum of that subset is equal to `n`. -/
+@[oeis A005835]
 def Pseudoperfect (n : ℕ) : Prop :=
   0 < n ∧ ∃ s ⊆ properDivisors n, ∑ i ∈ s, i = n
 deriving Decidable
 
 /-- `n : ℕ` is a _weird_ number if and only if it is abundant but not pseudoperfect. -/
+@[oeis A006037]
 def Weird (n : ℕ) : Prop := Abundant n ∧ ¬ Pseudoperfect n
 deriving Decidable
 
@@ -151,15 +158,8 @@ theorem Prime.not_perfect (h : Prime p) : ¬ Perfect p :=
 
 /-- Any natural number power of a prime is deficient -/
 theorem Prime.deficient_pow (h : Prime n) : Deficient (n ^ m) := by
-  rcases Nat.eq_zero_or_pos m with (rfl | _)
-  · simpa using deficient_one
-  · rw [Deficient, properDivisors_prime_pow h]
-    calc
-      ∑ x ∈ Finset.map ⟨(n ^ ·), Nat.pow_right_injective h.two_le⟩ (range m), x
-        = ∑ i ∈ range m, n ^ i := by simp
-      _ = (n ^ m - 1) / (n - 1) := (Nat.geomSum_eq (Prime.two_le h) _)
-      _ ≤ (n ^ m - 1) := Nat.div_le_self (n ^ m - 1) (n - 1)
-      _ < n ^ m := sub_lt (pow_pos (Prime.pos h) m) (Nat.one_pos)
+  rw [Deficient, properDivisors_prime_pow h, sum_map]
+  exact Nat.geomSum_lt h.two_le fun _ ↦ mem_range.1
 
 theorem _root_.IsPrimePow.deficient (h : IsPrimePow n) : Deficient n := by
   obtain ⟨p, k, hp, -, rfl⟩ := h

@@ -2,15 +2,15 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Colimits
 public import Tengoku.Seed.CategoryTheory.Limits.Types.Limits
 public import Tengoku.Seed.CategoryTheory.SingleObj
-public import Tengoku.Seed.Data.Setoid.Basic
 public import Tengoku.Seed.GroupTheory.GroupAction.Defs
+public import Tengoku.Seed.Order.Setoid.Basic
 
 /-!
 # (Co)limits of functors out of `SingleObj M`
@@ -21,10 +21,8 @@ We characterise (co)limits of shape `SingleObj M`. Currently only in the categor
 
 * `SingleObj.Types.limitEquivFixedPoints`: The limit of `J : SingleObj G ⥤ Type u` is the fixed
   points of `J.obj (SingleObj.star G)` under the induced action.
-
 * `SingleObj.Types.colimitEquivQuotient`: The colimit of `J : SingleObj G ⥤ Type u` is the
   quotient of `J.obj (SingleObj.star G)` by the induced action.
-
 -/
 
 @[expose] public section

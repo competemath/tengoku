@@ -2,7 +2,7 @@
 Copyright (c) 2022 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ We show that the support of `x ↦ f (c⁻¹ • x)` is equal to `c • support 
 
 public section
 
-
 open scoped Pointwise
 
 open Function Set
@@ -28,15 +27,13 @@ variable {α β γ : Type*} [Group α] [MulAction α β]
 
 theorem mulSupport_comp_inv_smul [One γ] (c : α) (f : β → γ) :
     (mulSupport fun x ↦ f (c⁻¹ • x)) = c • mulSupport f := by
-  ext x
-  simp only [mem_smul_set_iff_inv_smul_mem, mem_mulSupport]
+  grind [mem_smul_set_iff_inv_smul_mem]
 
-/-- Note: to_additive also automatically translates `SMul` to `VAdd`, so we give the additive
+/-- Note: `to_additive` also automatically translates `SMul` to `VAdd`, so we give the additive
 version manually. -/
 theorem support_comp_inv_smul [Zero γ] (c : α) (f : β → γ) :
     (support fun x ↦ f (c⁻¹ • x)) = c • support f := by
-  ext x
-  simp only [mem_smul_set_iff_inv_smul_mem, mem_support]
+  grind [mem_smul_set_iff_inv_smul_mem]
 
 end Group
 
@@ -46,14 +43,12 @@ variable {α β γ : Type*} [GroupWithZero α] [MulAction α β]
 
 theorem mulSupport_comp_inv_smul₀ [One γ] {c : α} (hc : c ≠ 0) (f : β → γ) :
     (mulSupport fun x ↦ f (c⁻¹ • x)) = c • mulSupport f := by
-  ext x
-  simp only [mem_smul_set_iff_inv_smul_mem₀ hc, mem_mulSupport]
+  grind [mem_smul_set_iff_inv_smul_mem₀]
 
-/-- Note: to_additive also automatically translates `SMul` to `VAdd`, so we give the additive
+/-- Note: `to_additive` also automatically translates `SMul` to `VAdd`, so we give the additive
 version manually. -/
 theorem support_comp_inv_smul₀ [Zero γ] {c : α} (hc : c ≠ 0) (f : β → γ) :
     (support fun x ↦ f (c⁻¹ • x)) = c • support f := by
-  ext x
-  simp only [mem_smul_set_iff_inv_smul_mem₀ hc, mem_support]
+  grind [mem_smul_set_iff_inv_smul_mem₀]
 
 end GroupWithZero

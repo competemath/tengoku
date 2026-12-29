@@ -2,11 +2,12 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Abhimanyu Pallavi Sudhir, Jean Lo, Calle Sönne, Benjamin Davidson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.SpecialFunctions.Trigonometric.Complex
+
 import Tengoku.Seed.Topology.Order.AtTopBotIxx
 
 /-!
@@ -23,7 +24,6 @@ The result of `arctan x + arctan y` is given by `arctan_add`, `arctan_add_eq_add
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -111,7 +111,7 @@ theorem image_tan_Ioo : tan '' Ioo (-(π / 2)) (π / 2) = univ :=
 /-- `Real.tan` as an `OrderIso` between `(-(π / 2), π / 2)` and `ℝ`. -/
 def tanOrderIso : Ioo (-(π / 2)) (π / 2) ≃o ℝ :=
   (strictMonoOn_tan.orderIso _ _).trans <|
-    (OrderIso.setCongr _ _ image_tan_Ioo).trans OrderIso.Set.univ
+    (Set.orderIsoOfEq _ _ image_tan_Ioo).trans OrderIso.Set.univ
 
 /-- Inverse of the `tan` function, returns values in the range `-π / 2 < arctan x` and
 `arctan x < π / 2` -/
@@ -204,14 +204,14 @@ theorem arctan_one : arctan 1 = π / 4 :=
 theorem arctan_sqrt_three : arctan (√3) = π / 3 := by
   rw [← tan_pi_div_three, arctan_tan]
   all_goals
-  · field_simp
+    field_simp
     norm_num
 
 @[simp]
 theorem arctan_inv_sqrt_three : arctan (√3)⁻¹ = π / 6 := by
   rw [inv_eq_one_div, ← tan_pi_div_six, arctan_tan]
   all_goals
-  · field_simp
+    field_simp
     norm_num
 
 @[simp]
@@ -365,7 +365,7 @@ theorem sin_arctan_le_zero : sin (arctan x) ≤ 0 ↔ x ≤ 0 := by
 
 @[continuity, fun_prop]
 theorem continuous_arctan : Continuous arctan :=
-  continuous_subtype_val.comp tanOrderIso.toHomeomorph.continuous_invFun
+  continuous_subtypeVal.comp tanOrderIso.toHomeomorph.continuous_invFun
 
 theorem continuousAt_arctan : ContinuousAt arctan x :=
   continuous_arctan.continuousAt

@@ -2,13 +2,12 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Order.Category.Lat
 public import Tengoku.Seed.Order.Hom.CompleteLattice
-public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Bundled
 
 /-!
 # The category of frames
@@ -17,11 +16,10 @@ This file defines `Frm`, the category of frames.
 
 ## References
 
-* [nLab, *Frm*](https://ncatlab.org/nlab/show/Frm)
+* [nLab, _Frm_](https://ncatlab.org/nlab/show/Frm)
 -/
 
 @[expose] public section
-
 
 universe u
 
@@ -41,6 +39,11 @@ initialize_simps_projections Frm (carrier → coe, -str)
 
 namespace Frm
 
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `Frm.of X` as `↧X`. -/
+@[app_delab Frm.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
+
 instance : CoeSort Frm (Type _) :=
   ⟨Frm.carrier⟩
 
@@ -49,22 +52,18 @@ attribute [coe] Frm.carrier
 /-- The type of morphisms in `Frm R`. -/
 @[ext]
 structure Hom (X Y : Frm.{u}) where
-  private mk ::
+  _mkInternal ::
   /-- The underlying `FrameHom`. -/
   hom' : FrameHom X Y
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 instance : Category Frm.{u} where
   Hom X Y := Hom X Y
   id X := ⟨FrameHom.id X⟩
   comp f g := ⟨g.hom'.comp f.hom'⟩
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 instance : ConcreteCategory Frm (FrameHom · ·) where
   hom := Hom.hom'
-  ofHom := Hom.mk
+  ofHom := Hom._mkInternal
 
 /-- Turn a morphism in `Frm` back into a `FrameHom`. -/
 abbrev Hom.hom {X Y : Frm.{u}} (f : Hom X Y) :=
@@ -85,13 +84,10 @@ initialize_simps_projections Hom (hom' → hom)
 The results below duplicate the `ConcreteCategory` simp lemmas, but we can keep them for `dsimp`.
 -/
 
-@[simp]
 lemma coe_id {X : Frm} : (𝟙 X : X → X) = id := rfl
 
-@[simp]
 lemma coe_comp {X Y Z : Frm} {f : X ⟶ Y} {g : Y ⟶ Z} : (f ≫ g : X → Z) = g ∘ f := rfl
 
-@[simp]
 lemma forget_map {X Y : Frm} (f : X ⟶ Y) :
     (forget Frm).map f = (f : _ → _) := rfl
 
@@ -150,13 +146,13 @@ instance : Inhabited Frm :=
   ⟨of PUnit⟩
 
 instance hasForgetToLat : HasForget₂ Frm Lat where
-  forget₂.obj X := .of X
-  forget₂.map f := Lat.ofHom f.hom
+  forget₂.obj X := ↧X
+  forget₂.map f := Lat.ofHom f.hom.toLatticeHom
 
 /-- Constructs an isomorphism of frames from an order isomorphism between them. -/
 @[simps]
 def Iso.mk {α β : Frm.{u}} (e : α ≃o β) : α ≅ β where
-  hom := ofHom e
-  inv := ofHom e.symm
+  hom := ofHom e.toFrameHom
+  inv := ofHom e.symm.toFrameHom
 
 end Frm

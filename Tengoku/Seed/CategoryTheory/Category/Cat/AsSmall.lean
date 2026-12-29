@@ -2,7 +2,7 @@
 Copyright (c) 2024 Jakob von Raumer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jakob von Raumer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -31,7 +31,7 @@ namespace Cat
 /-- Assigning to each category `C` the small category `AsSmall C` induces a functor `Cat ⥤ Cat`. -/
 @[simps]
 def asSmallFunctor : Cat.{v, u} ⥤ Cat.{max w v u, max w v u} where
-  obj C := .of <| AsSmall C
+  obj C := ↧(AsSmall C)
   map F := (AsSmall.down ⋙ F.toFunctor ⋙ AsSmall.up).toCatHom
 
 end Cat

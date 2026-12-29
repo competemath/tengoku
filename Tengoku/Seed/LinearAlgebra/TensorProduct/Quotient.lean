@@ -2,7 +2,7 @@
 Copyright (c) 2024 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir, Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,7 +12,6 @@ public import Tengoku.Seed.RingTheory.Ideal.Maps
 public import Tengoku.Seed.RingTheory.Ideal.Quotient.Defs
 
 /-!
-
 # Interaction between Quotients and Tensor Products
 
 This file contains constructions that relate quotients and tensor products. This file is also a home
@@ -21,6 +20,7 @@ Let `M, N` be `R`-modules, `m ≤ M` and `n ≤ N` be an `R`-submodules and `I �
 the following isomorphisms:
 
 ## Main results
+
 - `TensorProduct.quotientTensorQuotientEquiv`:
   `(M ⧸ m) ⊗[R] (N ⧸ n) ≃ₗ[R] (M ⊗[R] N) ⧸ (m ⊗ N ⊔ M ⊗ n)`
 - `TensorProduct.quotientTensorEquiv`:
@@ -35,7 +35,6 @@ the following isomorphisms:
 ## Tags
 
 Quotient, Tensor Product
-
 -/
 
 @[expose] public section
@@ -79,9 +78,9 @@ noncomputable def quotientTensorQuotientEquiv (m : Submodule R M) (n : Submodule
       set g := (map m.mkQ n.mkQ) ∘ₗ (map LinearMap.id n.subtype)
       have eq : LinearMap.coprod f g = 0 := by
         ext x y
-        · simp [f, Submodule.Quotient.mk_eq_zero _ |>.2 x.2]
-        · simp [g, Submodule.Quotient.mk_eq_zero _ |>.2 y.2]
-      exact congr($eq (a, b)))
+        · simp [f, Submodule.Quotient.mk_eq_zero _ |>.2 x.property]
+        · simp [g, Submodule.Quotient.mk_eq_zero _ |>.2 y.property]
+      congrm $eq (a, b))
     (by ext; simp) (by ext; simp)
 
 @[simp]
@@ -235,13 +234,16 @@ variable (S : Type*) [CommRing S] [Algebra R S]
 
 /-- Let `R` be a commutative ring, `S` be an `R`-algebra, `I` is be ideal of `R`, then `S ⧸ IS` is
   isomorphic to `S ⊗[R] (R ⧸ I)` as `S` modules. -/
-noncomputable def _root_.Ideal.qoutMapEquivTensorQout {I : Ideal R} :
+noncomputable def _root_.Ideal.quotMapEquivTensorQuot {I : Ideal R} :
     (S ⧸ I.map (algebraMap R S)) ≃ₗ[S] S ⊗[R] (R ⧸ I) where
   __ := LinearEquiv.symm <| tensorQuotEquivQuotSMul S I ≪≫ₗ Submodule.quotEquivOfEq _ _ (by simp)
     ≪≫ₗ Submodule.Quotient.restrictScalarsEquiv R _
   map_smul' := by
     rintro _ ⟨_⟩
     congr
+
+@[deprecated (since := "2026-09-17")]
+alias _root_.Ideal.qoutMapEquivTensorQout := _root_.Ideal.quotMapEquivTensorQuot
 
 variable (M) in
 /-- Let `R` be a commutative ring, `S` be an `R`-algebra, `I` is be ideal of `R`,
@@ -251,7 +253,7 @@ noncomputable def tensorQuotMapSMulEquivTensorQuot (I : Ideal R) :
     S ⊗[R] (M ⧸ (I • (⊤ : Submodule R M))) :=
   (tensorQuotEquivQuotSMul (S ⊗[R] M) (I.map (algebraMap R S))).symm ≪≫ₗ
     TensorProduct.comm S (S ⊗[R] M) _ ≪≫ₗ AlgebraTensorModule.cancelBaseChange R S S _ M ≪≫ₗ
-      AlgebraTensorModule.congr (I.qoutMapEquivTensorQout S) (LinearEquiv.refl R M) ≪≫ₗ
+      AlgebraTensorModule.congr (I.quotMapEquivTensorQuot S) (LinearEquiv.refl R M) ≪≫ₗ
         AlgebraTensorModule.assoc R R S S _ M ≪≫ₗ (TensorProduct.comm R _ M).baseChange R S _ _ ≪≫ₗ
           (tensorQuotEquivQuotSMul M I).baseChange R S _ _
 
@@ -273,9 +275,8 @@ noncomputable def tensorQuotientEquiv (n : Submodule B N) :
       (M ⊗[R] N) ⧸ LinearMap.range (lTensor A M (n.subtype.restrictScalars R)) where
   __ := TensorProduct.tensorQuotientEquiv M (n.restrictScalars R)
   map_smul' m x := by
-    simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_coe]
+    simp only [AddHom.toFun_eq_coe, LinearMap.coe_toAddHom, LinearEquiv.coe_toLinearMap]
     induction x with
-    | zero => simp
     | add x y hx hy => simp [hx, hy]
     | tmul x y =>
       obtain ⟨y, rfl⟩ := Submodule.Quotient.mk_surjective _ y
@@ -293,7 +294,6 @@ lemma tensorQuotientEquiv_symm_apply_mk_tmul (n : Submodule B N) (x : M) (y : N)
     (tensorQuotientEquiv A B M n).symm (Submodule.Quotient.mk (x ⊗ₜ[R] y)) =
       x ⊗ₜ[R] Submodule.Quotient.mk y :=
   rfl
-
 
 variable [Module A N] [IsScalarTower R A N]
 

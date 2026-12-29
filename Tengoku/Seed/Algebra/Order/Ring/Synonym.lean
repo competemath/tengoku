@@ -2,7 +2,7 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,10 +17,9 @@ Transfer algebraic instances from `R` to `Rᵒᵈ` and `Lex R`.
 
 public section
 
-
 variable {R : Type*}
 
-/-! ### Order dual -/
+/-! ## Order dual -/
 
 namespace OrderDual
 
@@ -103,7 +102,7 @@ theorem ofDual_ofNat [NatCast R] (n : ℕ) [n.AtLeastTwo] :
 
 @[simp] lemma ofDual_intCast [IntCast R] (n : ℤ) : (ofDual n : R) = n := rfl
 
-/-! ### Lexicographical order -/
+/-! ## Lexicographical order -/
 
 namespace Lex
 

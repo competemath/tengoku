@@ -2,11 +2,12 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Hom.Defs
+
 import Tengoku.Seed.Algebra.Group.Torsion
 import Tengoku.Seed.Tactic.TermCongr
 import Tengoku.Seed.Tactic.Use
@@ -30,8 +31,8 @@ and it is given with the use case of natural numbers in mind.
 
 ## TODO
 
-- Delete `Nat.ModEq` and `Int.ModEq` in favour of `AddCommGroup.ModEq`.
-- Relate to `SModEq`.
+* Delete `Nat.ModEq` and `Int.ModEq` in favour of `AddCommGroup.ModEq`.
+* Relate to `SModEq`.
 -/
 
 public section
@@ -43,7 +44,8 @@ namespace AddCommGroup
 section AddCommMonoid
 variable {M : Type*} [AddCommMonoid M] {a b c d p : M}
 
-/-- `a ≡ b [PMOD p]` means that `b` is congruent to `a` modulo `p`.
+/--
+`a ≡ b [PMOD p]` means that `b` is congruent to `a` modulo `p`.
 
 If `a`, `b` are elements of an additive group,
 then `a ≡ b [PMOD p]` iff `m • p = b - a` for some `m : ℤ`, see `modEq_iff_zsmul` below.
@@ -51,7 +53,8 @@ For additive commutative monoid, the definition is given by `modEq_iff_nsmul`.
 
 Equivalently (as shown in `Algebra.Order.ToIntervalMod`), `b` does not lie in the open interval
 `(a, a + p)` modulo `p`, or `toIcoMod hp a` disagrees with `toIocMod hp a` at `b`, or
-`toIcoDiv hp a` disagrees with `toIocDiv hp a` at `b`. -/
+`toIcoDiv hp a` disagrees with `toIocDiv hp a` at `b`.
+-/
 def ModEq (p a b : M) : Prop :=
   ∃ m n : ℕ, m • p + a = n • p + b
 
@@ -149,7 +152,7 @@ theorem map_modEq_iff {N F : Type*} [AddCommMonoid N] [FunLike F M N] [AddMonoid
   simp only [modEq_iff_nsmul, ← map_nsmul, ← map_add, hf.eq_iff]
 
 @[simp]
-theorem nsmul_modEq_nsmul [IsAddTorsionFree M] {n : ℕ} (hn : n ≠ 0) :
+theorem nsmul_modEq_nsmul [HasUniqueDiv M] {n : ℕ} (hn : n ≠ 0) :
     n • a ≡ n • b [PMOD n • p] ↔ a ≡ b [PMOD p] := by
   simp only [modEq_iff_nsmul, ← mul_nsmul _ n, mul_nsmul' _ n, ← nsmul_add, nsmul_right_inj hn]
 
@@ -265,7 +268,7 @@ protected theorem zsmul (h : a ≡ b [PMOD p]) : z • a ≡ z • b [PMOD z •
 end ModEq
 
 @[simp]
-theorem zsmul_modEq_zsmul [IsAddTorsionFree G] (hn : z ≠ 0) :
+theorem zsmul_modEq_zsmul [HasUniqueDiv G] (hn : z ≠ 0) :
     z • a ≡ z • b [PMOD z • p] ↔ a ≡ b [PMOD p] := by
   simp [modEq_iff_zsmul, ← zsmul_sub, zsmul_comm, zsmul_right_inj hn]
 

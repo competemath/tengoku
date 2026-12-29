@@ -2,13 +2,12 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.FullSubcategory
 public import Tengoku.Seed.CategoryTheory.Equivalence
-public import Tengoku.Seed.Order.BooleanAlgebra.Defs
+public import Tengoku.Seed.CategoryTheory.ObjectProperty.CompleteLattice
 
 /-!
 # Equivalence of full subcategories
@@ -16,20 +15,30 @@ public import Tengoku.Seed.Order.BooleanAlgebra.Defs
 The inclusion functor `P.FullSubcategory ⥤ Q.FullSubcategory` induced
 by an inequality `P ≤ Q` in `ObjectProperty C` is an equivalence iff
 `Q ≤ P.isoClosure`.
-
 -/
 
 @[expose] public section
 
-universe v v' u u'
+namespace CategoryTheory
 
-namespace CategoryTheory.ObjectProperty
+variable {C D : Type*} [Category* C] [Category* D]
 
-variable {C : Type u} [Category.{v} C] {P Q : ObjectProperty C} (h : P ≤ Q)
+lemma Functor.isEquivalence_iff_essImage_of_full_of_faithful
+    {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
+    [F.Full] [F.Faithful] :
+    F.IsEquivalence ↔ F.essImage = ⊤ := by
+  refine ⟨fun _ ↦ ?_, fun _ ↦ ?_⟩
+  · rw [← F.essSurj_iff_essImage_eq_top]
+    infer_instance
+  · exact { essSurj := by rwa [F.essSurj_iff_essImage_eq_top] }
+
+namespace ObjectProperty
+
+variable {P Q : ObjectProperty C} (h : P ≤ Q)
 
 lemma essSurj_ιOfLE_iff : (ιOfLE h).EssSurj ↔ Q ≤ P.isoClosure := by
   refine ⟨fun _ X hX ↦ ?_, fun hPQ ↦ ⟨fun ⟨Y, hY⟩ ↦ ?_⟩⟩
-  · exact ⟨_, ((ιOfLE h).objPreimage ⟨X, hX⟩).2,
+  · exact ⟨_, ((ιOfLE h).objPreimage ⟨X, hX⟩).property,
       ⟨Q.ι.mapIso ((ιOfLE h).objObjPreimageIso ⟨X, hX⟩).symm⟩⟩
   · obtain ⟨X, hX, ⟨e⟩⟩ := hPQ _ hY
     exact ⟨⟨X, hX⟩, ⟨Q.ι.preimageIso e.symm⟩⟩
@@ -40,7 +49,6 @@ lemma isEquivalence_ιOfLE_iff : (ιOfLE h).IsEquivalence ↔ Q ≤ P.isoClosure
 
 instance : (ιOfLE P.le_isoClosure).IsEquivalence := by rw [isEquivalence_ιOfLE_iff]
 
-set_option backward.defeqAttrib.useBackward true in
 variable (C) in
 /-- The equivalence between the full subcategory `⊤` of a category `C` and `C` itself. -/
 @[simps]
@@ -55,12 +63,23 @@ lemma isEquivalence_ι (h : P = ⊤) : P.ι.IsEquivalence := by
   rw [h]
   exact (topEquivalence C).isEquivalence_functor
 
-end CategoryTheory.ObjectProperty
+lemma isEquivalence_lift_iff {D : Type*} [Category* D] (P : ObjectProperty D)
+    (F : C ⥤ D) [F.Full] [F.Faithful] (hF : ∀ (X : C), P (F.obj X)) :
+    (P.lift F hF).IsEquivalence ↔ F.essImage = P.isoClosure := by
+  suffices H : F.essImage.inverseImage P.ι = ⊤ ↔ (F.essImage = P.isoClosure) by
+    rwa [Functor.isEquivalence_iff_essImage_of_full_of_faithful, essImage_lift]
+  simp only [← map_eq_map_iff_of_isClosedUnderIsomorphisms P.ι,
+    map_inverseImage, ObjectProperty.map_top,
+    essImage_ι, le_antisymm_iff, inf_le_right, le_inf_iff,
+    le_refl, and_true, true_and, iff_and_self]
+  rintro hx X ⟨Y, ⟨e⟩⟩
+  exact prop_isoClosure (hF Y) e.hom
 
-namespace CategoryTheory.Equivalence
+end ObjectProperty
 
-variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
-  {P : ObjectProperty C} {Q : ObjectProperty D} (e : C ≌ D)
+namespace Equivalence
+
+variable {P : ObjectProperty C} {Q : ObjectProperty D} (e : C ≌ D)
 
 /-- The equivalence of categories between two fullsubcategories `P` and `Q`
 of categories `C` and `D` that is induced by an equivalence `e : C ≌ D`
@@ -79,4 +98,6 @@ def congrFullSubcategory [Q.IsClosedUnderIsomorphisms] (h : Q.inverseImage e.fun
   functor_unitIso_comp X :=
     ObjectProperty.hom_ext _ (e.functor_unit_comp X.obj)
 
-end CategoryTheory.Equivalence
+end Equivalence
+
+end CategoryTheory

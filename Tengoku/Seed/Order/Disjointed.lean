@@ -2,21 +2,22 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Yaël Dillies, David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.PartialSups
 public import Tengoku.Seed.Order.Interval.Finset.Fin
+public import Tengoku.Seed.Order.PartialSups
 public import Tengoku.Seed.Order.SuccPred.LinearLocallyFinite
-public import Tengoku.Seed.Order.Interval.Finset.SuccPred
-public import Tengoku.Seed.Data.Finset.Lattice.Union
+
+import Tengoku.Seed.Data.Finset.Lattice.Union
+import Tengoku.Seed.Order.Interval.Finset.SuccPred
 
 /-!
 # Making a sequence disjoint
 
 This file defines the way to make a sequence of sets - or, more generally, a map from a partially
-ordered type `ι` into a (generalized) Boolean algebra `α` - into a *pairwise disjoint* sequence with
+ordered type `ι` into a (generalized) Boolean algebra `α` - into a _pairwise disjoint_ sequence with
 the same partial sups.
 
 For a sequence `f : ℕ → α`, this new sequence will be `f 0`, `f 1 \ f 0`, `f 2 \ (f 0 ⊔ f 1) ⋯`.
@@ -85,7 +86,7 @@ theorem disjoint_disjointed_of_lt (f : ι → α) {i j : ι} (h : i < j) :
 lemma disjointed_eq_self {f : ι → α} {i : ι} (hf : ∀ j < i, Disjoint (f j) (f i)) :
     disjointed f i = f i := by
   rw [disjointed_apply, sdiff_eq_left, disjoint_iff, sup_inf_distrib_left,
-    sup_congr rfl <| fun j hj ↦ disjoint_iff.mp <| (hf _ (mem_Iio.mp hj)).symm]
+    sup_congr rfl <| fun j hj ↦ disjoint_iff.mp (hf _ (mem_Iio.mp hj)).symm]
   exact sup_bot _
 
 /- NB: The original statement for `ι = ℕ` was a `def` and worked for `p : α → Sort*`. I couldn't
@@ -329,6 +330,12 @@ theorem disjointed_eq_inter_compl [Preorder ι] [LocallyFiniteOrderBot ι] (f : 
 theorem preimage_find_eq_disjointed (s : ℕ → Set α) (H : ∀ x, ∃ n, x ∈ s n)
     [∀ x n, Decidable (x ∈ s n)] (n : ℕ) : (fun x => Nat.find (H x)) ⁻¹' {n} = disjointed s n := by
   ext x
+  simp [Nat.find_eq_iff, disjointed_eq_inter_compl]
+
+theorem preimage_find_eq_disjointed_setOf {p : α → ℕ → Prop} (H : ∀ (x : α), ∃ n, p x n)
+    [inst : (x : α) → (n : ℕ) → Decidable (p x n)] (n : ℕ) :
+    (fun x => Nat.find (H x)) ⁻¹' {n} = disjointed (fun k ↦ {x | p x k}) n := by
+  ext
   simp [Nat.find_eq_iff, disjointed_eq_inter_compl]
 
 end Set

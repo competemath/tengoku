@@ -2,7 +2,7 @@
 Copyright (c) 2021 Riccardo Brasca. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Riccardo Brasca
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.FieldTheory.Minpoly.Field
 public import Tengoku.Seed.LinearAlgebra.Determinant
 
 /-!
-
 # Characteristic polynomial
 
 We define the characteristic polynomial of `f : M →ₗ[R] M`, where `M` is a finite and
@@ -20,11 +19,9 @@ in any basis is in `LinearAlgebra/Charpoly/ToMatrix`.
 ## Main definition
 
 * `LinearMap.charpoly f` : the characteristic polynomial of `f : M →ₗ[R] M`.
-
 -/
 
 @[expose] public section
-
 
 universe u v w
 
@@ -76,7 +73,6 @@ theorem charpoly_monic : f.charpoly.Monic :=
 open Module in
 lemma charpoly_natDegree [StrongRankCondition R] :
     natDegree (charpoly f) = finrank R M := by
-  have := nontrivial_of_invariantBasisNumber
   rw [charpoly, Matrix.charpoly_natDegree_eq_dim, finrank_eq_card_chooseBasisIndex]
 
 end Coeff
@@ -127,7 +123,7 @@ theorem minpoly_coeff_zero_of_injective [Nontrivial R] (hf : Function.Injective 
     exact minpoly.monic (isIntegral f)
   have hzero : aeval f (minpoly R f) = 0 := minpoly.aeval _ _
   simp only [hP, Module.End.mul_eq_comp, LinearMap.ext_iff, hf, aeval_X, map_eq_zero_iff, coe_comp,
-    map_mul, zero_apply, Function.comp_apply] at hzero
+    map_mul, LinearMap.zero_apply, Function.comp_apply] at hzero
   exact not_le.2 hdegP (minpoly.min _ _ hPmonic (LinearMap.ext hzero))
 
 end CayleyHamilton

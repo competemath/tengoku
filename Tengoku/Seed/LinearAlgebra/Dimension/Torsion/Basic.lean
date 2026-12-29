@@ -2,22 +2,21 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.Torsion.Basic
 public import Tengoku.Seed.LinearAlgebra.Dimension.Constructions
-public import Tengoku.Seed.LinearAlgebra.Dimension.Subsingleton
 
 /-!
 # Rank and torsion
 
 ## Main statements
 
-- `rank_quotient_eq_of_le_torsion` : `rank M/N = rank M` if `N ≤ torsion M`.
-- `finrank_quotient_eq_of_le_torsion` : `finrank M/N = finrank M` if `N ≤ torsion M`.
-- `finrank_quotient_torsion_eq` : `finrank ℤ (M / torsion M) = finrank ℤ M` for an additive
+* `rank_quotient_eq_of_le_torsion` : `rank M/N = rank M` if `N ≤ torsion M`.
+* `finrank_quotient_eq_of_le_torsion` : `finrank M/N = finrank M` if `N ≤ torsion M`.
+* `finrank_quotient_torsion_eq` : `finrank ℤ (M / torsion M) = finrank ℤ M` for an additive
   commutative group `M`.
 -/
 
@@ -29,7 +28,7 @@ theorem rank_quotient_eq_of_le_torsion {R M : Type*} [CommRing R] [AddCommGroup 
     {M' : Submodule R M} (hN : M' ≤ torsion R M) : Module.rank R (M ⧸ M') = Module.rank R M :=
   (rank_quotient_le M').antisymm <| by
     nontriviality R
-    rw [Module.rank]
+    rw [Module.rank_def]
     refine ciSup_le fun ⟨s, hs⟩ ↦ LinearIndependent.cardinal_le_rank (v := (M'.mkQ ·)) ?_
     rw [LinearIndepOn, linearIndependent_iff'] at hs
     simp_rw [linearIndependent_iff', ← map_smul, ← map_sum, mkQ_apply, Quotient.mk_eq_zero]
@@ -41,7 +40,7 @@ theorem rank_quotient_eq_of_le_torsion {R M : Type*} [CommRing R] [AddCommGroup 
 theorem finrank_quotient_eq_of_le_torsion {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {M' : Submodule R M} (hN : M' ≤ torsion R M) :
     Module.finrank R (M ⧸ M') = Module.finrank R M :=
-  congr_arg Cardinal.toNat (rank_quotient_eq_of_le_torsion hN)
+  congr($(rank_quotient_eq_of_le_torsion hN).toNat)
 
 /-- Quotienting an additive commutative group by its torsion subgroup does not change its
 `ℤ`-`finrank`. -/

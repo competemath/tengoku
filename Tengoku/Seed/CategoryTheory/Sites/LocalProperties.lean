@@ -2,12 +2,12 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Over
 public import Tengoku.Seed.CategoryTheory.Sites.CoversTop.Basic
+public import Tengoku.Seed.CategoryTheory.Sites.Over
 
 /-!
 # Local properties of sheaves
@@ -16,7 +16,7 @@ In this file we study properties of sheaves that can be checked on a covering fa
 
 ## Main results
 
-- `CategoryTheory.Sheaf.isIso_iff_of_coversTop`: A morphism of sheaves is an isomorphism if it
+* `CategoryTheory.Sheaf.isIso_iff_of_coversTop`: A morphism of sheaves is an isomorphism if it
   is one on a cover.
 -/
 public section

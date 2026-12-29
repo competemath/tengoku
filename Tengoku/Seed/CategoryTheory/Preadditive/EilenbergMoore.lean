@@ -2,11 +2,10 @@
 Copyright (c) 2022 Julian Kuelshammer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Julian Kuelshammer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Preadditive.Basic
 public import Tengoku.Seed.CategoryTheory.Monad.Algebra
 public import Tengoku.Seed.CategoryTheory.Preadditive.AdditiveFunctor
 
@@ -15,11 +14,9 @@ public import Tengoku.Seed.CategoryTheory.Preadditive.AdditiveFunctor
 
 If `C` is a preadditive category and `T` is an additive monad on `C` then `Algebra T` is also
 preadditive. Dually, if `U` is an additive comonad on `C` then `Coalgebra U` is preadditive as well.
-
 -/
 
 public section
-
 
 universe v₁ u₁
 
@@ -63,8 +60,8 @@ instance Monad.algebraPreadditive : Preadditive (Monad.Algebra T) where
       zsmul_neg' _ _ := Algebra.Hom.ext <| SubNegMonoid.zsmul_neg' _ _
       neg_add_cancel _ := Algebra.Hom.ext <| neg_add_cancel _
       add_comm _ _ := Algebra.Hom.ext <| add_comm _ _ }
-  add_comp _ _ _ _ _ _ := Algebra.Hom.ext <| add_comp _ _ _ _ _ _
-  comp_add _ _ _ _ _ _ := Algebra.Hom.ext <| comp_add _ _ _ _ _ _
+  add_comp _ _ _ _ _ _ := Algebra.Hom.ext <| add_comp ..
+  comp_add _ _ _ _ _ _ := Algebra.Hom.ext <| comp_add ..
 
 instance Monad.forget_additive : (Monad.forget T).Additive where
 
@@ -103,8 +100,8 @@ instance Comonad.coalgebraPreadditive : Preadditive (Comonad.Coalgebra U) where
       zsmul_neg' _ _ := Coalgebra.Hom.ext <| SubNegMonoid.zsmul_neg' _ _
       neg_add_cancel _ := Coalgebra.Hom.ext <| neg_add_cancel _
       add_comm _ _ := Coalgebra.Hom.ext <| add_comm _ _ }
-  add_comp _ _ _ _ _ _ := Coalgebra.Hom.ext <| add_comp _ _ _ _ _ _
-  comp_add _ _ _ _ _ _ := Coalgebra.Hom.ext <| comp_add _ _ _ _ _ _
+  add_comp _ _ _ _ _ _ := Coalgebra.Hom.ext <| add_comp ..
+  comp_add _ _ _ _ _ _ := Coalgebra.Hom.ext <| comp_add ..
 
 instance Comonad.forget_additive : (Comonad.forget U).Additive where
 

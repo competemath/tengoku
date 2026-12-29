@@ -2,12 +2,13 @@
 Copyright (c) 2026 Justus Springer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Justus Springer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.FiniteProducts
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.Kernels
+
+import Tengoku.Seed.CategoryTheory.ObjectProperty.FiniteProducts
 
 /-!
 # Subcategories of abelian categories
@@ -15,7 +16,6 @@ public import Tengoku.Seed.CategoryTheory.ObjectProperty.Kernels
 Let `C` be an abelian category. Given `P : ObjectProperty C` which contains
 zero, is closed under kernels, cokernels and finite products, we show that the
 full subcategory defined by `P` is abelian.
-
 -/
 
 public section
@@ -26,9 +26,6 @@ open Limits
 
 variable {C : Type*} [Category* C] (P : ObjectProperty C)
 
-/--
-@isnad1 id=preserve.0h2v.s6.80e6498f07ed from=seed src=0 shape=cd346315 vocab=2bf31cf4
--/
 lemma preservesMonomorphisms_ι_of_isNormalEpiCategory [HasZeroMorphisms C] [HasFiniteCoproducts C]
     [HasKernels C] [HasCokernels C] [IsNormalEpiCategory C] [HasZeroObject C] [P.ContainsZero]
     [P.IsClosedUnderKernels] : P.ι.PreservesMonomorphisms :=
@@ -45,9 +42,6 @@ instance [Abelian C] [P.ContainsZero] [P.IsClosedUnderKernels] [P.IsClosedUnderC
       isLimit := isLimitOfReflects P.ι ((KernelFork.isLimitMapConeEquiv _ _).symm
         (Abelian.monoIsKernelOfCokernel _ (cokernelIsCokernel (P.ι.map f)) :))}⟩
 
-/--
-@isnad1 id=preserve.0h2v.s6.0bd5d77df49f from=seed src=0 shape=cd346315 vocab=3f2221fd
--/
 lemma preservesEpimorphisms_ι_of_isNormalMonoCategory [HasZeroMorphisms C] [HasFiniteProducts C]
     [HasKernels C] [HasCokernels C] [IsNormalMonoCategory C] [HasZeroObject C] [P.ContainsZero]
     [P.IsClosedUnderCokernels] : P.ι.PreservesEpimorphisms :=

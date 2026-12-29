@@ -2,7 +2,7 @@
 Copyright (c) 2023 Sebastian Zimmer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sebastian Zimmer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ Extensions for `norm_num` that compute `Nat.factorial`, `Nat.ascFactorial` and `
 
 This is done by reducing each of these to `ascFactorial`, which is computed using a divide and
 conquer strategy that improves performance and avoids exceeding the recursion depth.
-
 -/
 
 public meta section
@@ -56,7 +55,7 @@ partial def proveAscFactorial (n l : ℕ) (en el : Q(ℕ)) :
     let ⟨b, eb, b_prf⟩ := proveAscFactorial (n + m) r enm er
     have eab : Q(ℕ) := mkRawNatLit (a * b)
     have : $eab =Q $ea * $eb := ⟨⟩
-    ⟨a * b, eab, q(by convert! asc_factorial_aux «$en» «$em» «$er» «$ea» «$eb» «$a_prf» «$b_prf»)⟩
+    ⟨a * b, eab, q(by convert asc_factorial_aux «$en» «$em» «$er» «$ea» «$eb» «$a_prf» «$b_prf»)⟩
 
 lemma isNat_factorial {n x : ℕ} (h₁ : IsNat n x) (a : ℕ) (h₂ : (1).ascFactorial x = a) :
     IsNat (n !) a := by

@@ -2,17 +2,16 @@
 Copyright (c) 2025 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.FieldDivision
-public import Tengoku.Seed.RingTheory.Ideal.MonicSpan
-public import Tengoku.Seed.RingTheory.KrullDimension.Polynomial
 public import Tengoku.Seed.RingTheory.RegularLocalRing.Defs
 
-/-!
+import Tengoku.Seed.RingTheory.Ideal.MonicSpan
+import Tengoku.Seed.RingTheory.KrullDimension.Polynomial
 
+/-!
 # Polynomial over Regular Ring
 
 In this file we prove that the polynomial ring over a regular ring is regular.
@@ -21,10 +20,8 @@ In this file we prove that the polynomial ring over a regular ring is regular.
 
 * `Polynomial.isRegularRing_of_isRegularRing` : the polynomial ring over a regular ring is
   a regular ring.
-
 * `MvPolynomial.isRegularRing_of_isRegularRing` : the multivariate polynomial ring with finite
   variates over a regular ring is a regular ring.
-
 -/
 
 public section
@@ -61,7 +58,7 @@ lemma Polynomial.isRegularLocalRing_localization_atPrime_of_comap_eq_maximalIdea
     have : (comap C p).IsMaximal := by simpa [max] using maximalIdeal.isMaximal R
     obtain ⟨y, _, hy⟩ := Polynomial.exists_monic_span_sup_map_eq R p this (by simpa [max])
     have peq : p = Ideal.span (((algebraMap R R[X]) '' (maximalIdeal R).generators) ∪ {y}) := by
-      simp only [Set.union_comm, Ideal.span_union, ← Ideal.map_span, algebraMap_eq, sup_comm]
+      simp only [Ideal.span_union, ← Ideal.map_span, algebraMap_eq]
       nth_rw 1 [hy, max, ← (maximalIdeal R).span_generators]
     simp only [← Localization.AtPrime.map_eq_maximalIdeal, peq, Ideal.map_span]
     rw [← maximalIdeal_height_eq_ringKrullDim, ← IsLocalization.height_under p.primeCompl,

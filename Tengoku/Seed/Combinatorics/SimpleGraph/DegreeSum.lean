@@ -2,12 +2,11 @@
 Copyright (c) 2020 Kyle Miller. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Ring.Finset
-public import Tengoku.Seed.Combinatorics.SimpleGraph.Dart
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Finite
 public import Tengoku.Seed.Data.ZMod.Basic
 
@@ -20,11 +19,11 @@ a corollary, is that the number of odd-degree vertices is even.
 
 ## Main definitions
 
-- `SimpleGraph.sum_degrees_eq_twice_card_edges` is the degree-sum formula.
-- `SimpleGraph.even_card_odd_degree_vertices` is the handshaking lemma.
-- `SimpleGraph.odd_card_odd_degree_vertices_ne` is that the number of odd-degree
+* `SimpleGraph.sum_degrees_eq_twice_card_edges` is the degree-sum formula.
+* `SimpleGraph.even_card_odd_degree_vertices` is the handshaking lemma.
+* `SimpleGraph.odd_card_odd_degree_vertices_ne` is that the number of odd-degree
   vertices different from a given odd-degree vertex is odd.
-- `SimpleGraph.exists_ne_odd_degree_of_exists_odd_degree` is that the existence of an
+* `SimpleGraph.exists_ne_odd_degree_of_exists_odd_degree` is that the existence of an
   odd-degree vertex implies the existence of another one.
 
 ## Implementation notes
@@ -83,7 +82,7 @@ theorem dart_edge_fiber_card [DecidableEq V] (e : Sym2 V) (h : e ∈ G.edgeSet) 
     #{d : G.Dart | d.edge = e} = 2 := by
   obtain ⟨v, w⟩ := e
   let d : G.Dart := ⟨(v, w), h⟩
-  convert! congr_arg card d.edge_fiber
+  convert! congr(card $d.edge_fiber)
   rw [card_insert_of_notMem, card_singleton]
   rw [mem_singleton]
   exact d.symm_ne.symm
@@ -108,9 +107,11 @@ lemma two_mul_card_edgeFinset : 2 * #G.edgeFinset = #(univ.filter fun (x, y) ↦
   refine card_bij' (fun d _ ↦ (d.fst, d.snd)) (fun xy h ↦ ⟨xy, (mem_filter.1 h).2⟩) ?_ ?_ ?_ ?_
     <;> simp
 
-/-- The degree-sum formula only counting over the vertices that form edges.
+/--
+The degree-sum formula only counting over the vertices that form edges.
 
-See `SimpleGraph.sum_degrees_eq_twice_card_edges` for the general version. -/
+See `SimpleGraph.sum_degrees_eq_twice_card_edges` for the general version.
+-/
 theorem sum_degrees_support_eq_twice_card_edges :
     ∑ v ∈ G.support, G.degree v = 2 * #G.edgeFinset := by
   classical
@@ -126,7 +127,7 @@ end DegreeSum
 /-- The handshaking lemma.  See also `SimpleGraph.sum_degrees_eq_twice_card_edges`. -/
 theorem even_card_odd_degree_vertices [Fintype V] [DecidableRel G.Adj] :
     Even #{v | Odd (G.degree v)} := by
-  have h := congr_arg (fun n => ↑n : ℕ → ZMod 2) G.sum_degrees_eq_twice_card_edges
+  have h := congr(($G.sum_degrees_eq_twice_card_edges : ZMod 2))
   simp only [ZMod.natCast_self, zero_mul, Nat.cast_mul] at h
   rw [Nat.cast_sum, ← sum_filter_ne_zero] at h
   rw [sum_congr (g := fun _v ↦ (1 : ZMod 2)) rfl] at h

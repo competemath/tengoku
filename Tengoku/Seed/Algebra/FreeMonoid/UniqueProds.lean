@@ -2,13 +2,14 @@
 Copyright (c) 2022 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.FreeMonoid.Basic
 public import Tengoku.Seed.Algebra.Group.UniqueProds.Basic
-public import Tengoku.Seed.Algebra.Order.Group.Nat
+
+import Tengoku.Seed.Algebra.Order.Group.Nat
 
 /-!
 # Free monoids have unique products
@@ -22,9 +23,12 @@ open Finset
 
 /-- Any `FreeMonoid` has the `TwoUniqueProds` property. -/
 instance FreeMonoid.instTwoUniqueProds {κ : Type*} : TwoUniqueProds (FreeMonoid κ) :=
-  .of_mulHom ⟨Multiplicative.ofAdd ∘ List.length, fun _ _ ↦ congr_arg _ List.length_append⟩
-    (fun _ _ _ _ h h' ↦ List.append_inj h <| Equiv.injective Multiplicative.ofAdd h'.1)
+  .of_mulHom ⟨Multiplicative.ofAdd ∘ (·.toList.length), by simp⟩ (fun _ _ _ _ h h' ↦ by
+    simp only [FreeMonoid.ext_iff] at h ⊢
+    exact List.append_inj h h'.1)
 
 /-- Any `FreeAddMonoid` has the `TwoUniqueSums` property. -/
 instance FreeAddMonoid.instTwoUniqueSums {κ : Type*} : TwoUniqueSums (FreeAddMonoid κ) :=
-  .of_addHom ⟨_, fun _ _ => List.length_append⟩ (fun _ _ _ _ h h' ↦ List.append_inj h h'.1)
+  .of_addHom ⟨(·.toList.length), by simp⟩ (fun _ _ _ _ h h' ↦ by
+    simp only [FreeAddMonoid.ext_iff] at h ⊢
+    exact List.append_inj h h'.1)

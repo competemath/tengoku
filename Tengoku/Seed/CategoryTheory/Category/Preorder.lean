@@ -2,16 +2,16 @@
 Copyright (c) 2017 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stephen Morgan, Kim Morrison, Johannes Hölzl, Reid Barton
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.EqToHom
 public import Tengoku.Seed.Order.Hom.Basic
-public import Tengoku.Seed.Data.ULift
+
+import Tengoku.Seed.Data.ULift
 
 /-!
-
 # Preorders as categories
 
 We install a category instance on any preorder. This is not to be confused with the category _of_
@@ -25,11 +25,9 @@ categories.
 * `homOfLE` and `leOfHom` provide translations between inequalities in the preorder, and
   morphisms in the associated category.
 * `Monotone.functor` is the functor associated to a monotone function.
-
 -/
 
 @[expose] public section
-
 
 universe u v
 
@@ -43,15 +41,17 @@ The category structure coming from a preorder. There is a morphism `X ⟶ Y` if 
 
 Because we don't allow morphisms to live in `Prop`,
 we have to define `X ⟶ Y` as `ULift (PLift (X ≤ Y))`.
-See `CategoryTheory.homOfLE` and `CategoryTheory.leOfHom`. -/
+See `CategoryTheory.homOfLE` and `CategoryTheory.leOfHom`.
+-/
 @[stacks 00D3]
 instance (priority := 100) smallCategory (α : Type u) [Preorder α] : SmallCategory α where
   Hom U V := ULift (PLift (U ≤ V))
   id X := ⟨⟨le_refl X⟩⟩
   comp f g := ⟨⟨le_trans f.down.down g.down.down⟩⟩
 
+@[to_dual self]
 instance subsingleton_hom {α : Type u} [Preorder α] (U V : α) : Subsingleton (U ⟶ V) :=
-  ⟨fun _ _ => ULift.ext _ _ (Subsingleton.elim _ _ )⟩
+  ⟨fun _ _ => ULift.ext (Subsingleton.elim _ _ )⟩
 
 end Preorder
 
@@ -79,12 +79,12 @@ theorem homOfLE_comp {x y z : X} (h : x ≤ y) (k : y ≤ z) :
   rfl
 
 /-- Extract the underlying inequality from a morphism in a preorder category. -/
+@[to_dual self]
 theorem leOfHom {x y : X} (h : x ⟶ y) : x ≤ y :=
   h.down.down
 
 alias _root_.Quiver.Hom.le := leOfHom
 
-@[simp]
 theorem homOfLE_leOfHom {x y : X} (h : x ⟶ y) : h.le.hom = h :=
   rfl
 
@@ -160,6 +160,11 @@ def Monotone.functor {f : X → Y} (h : Monotone f) : X ⥤ Y where
 
 @[simp]
 theorem Monotone.functor_obj {f : X → Y} (h : Monotone f) : h.functor.obj = f :=
+  rfl
+
+@[simp]
+lemma Monotone.functor_map_homOfLE {f : X → Y} (hf : Monotone f) {a b : X} (h : a ≤ b) :
+    hf.functor.map (homOfLE h) = homOfLE (hf h) :=
   rfl
 
 -- Faithfulness is automatic because preorder categories are thin

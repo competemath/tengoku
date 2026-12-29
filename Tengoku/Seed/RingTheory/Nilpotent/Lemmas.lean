@@ -2,14 +2,13 @@
 Copyright (c) 2021 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Matrix.ToLin
-public import Tengoku.Seed.LinearAlgebra.Quotient.Basic
 public import Tengoku.Seed.RingTheory.Ideal.Maps
-public import Tengoku.Seed.RingTheory.Nilpotent.Defs
+public import Tengoku.Seed.RingTheory.Radical.Basic
 
 /-!
 # Nilpotent elements
@@ -27,9 +26,9 @@ open Function Module Set
 
 variable {R S : Type*} {x y : R}
 
-theorem RingHom.ker_isRadical_iff_reduced_of_surjective {S F} [CommSemiring R] [Semiring S]
-    [FunLike F R S] [RingHomClass F R S] {f : F} (hf : Function.Surjective f) :
-    (RingHom.ker f).IsRadical ↔ IsReduced S := by
+theorem RingHom.ker_isRadical_iff_reduced_of_surjective {S} [CommSemiring R] [Semiring S]
+    {f : R →+* S} (hf : Function.Surjective f) :
+    f.ker.IsRadical ↔ IsReduced S := by
   simp_rw [isReduced_iff, hf.forall, IsNilpotent, ← map_pow, ← RingHom.mem_ker]
   rfl
 
@@ -38,12 +37,12 @@ theorem isRadical_iff_span_singleton [CommSemiring R] :
   simp_rw [IsRadical, ← Ideal.mem_span_singleton]
   exact forall_comm.trans (forall_congr' fun r => exists_imp.symm)
 
-theorem isNilpotent_iff_zero_mem_powers [Monoid R] [Zero R] {x : R} :
+theorem isNilpotent_iff_zero_mem_powers [Monoid R] [Zero R] :
     IsNilpotent x ↔ 0 ∈ Submonoid.powers x := Iff.rfl
 
 section CommSemiring
 
-variable [CommSemiring R] {x : R}
+variable [CommSemiring R]
 
 /-- The nilradical of a commutative semiring is the ideal of nilpotent elements. -/
 def nilradical (R : Type*) [CommSemiring R] : Ideal R :=
@@ -67,8 +66,21 @@ theorem nilradical_le_prime (J : Ideal R) [H : J.IsPrime] : nilradical R ≤ J :
 theorem nilradical_eq_zero (R : Type*) [CommSemiring R] [IsReduced R] : nilradical R = 0 :=
   Ideal.ext fun _ => isNilpotent_iff_eq_zero
 
-theorem nilradical_eq_bot_iff {R : Type*} [CommSemiring R] : nilradical R = ⊥ ↔ IsReduced R := by
-  simp_rw [eq_bot_iff, SetLike.le_def, Submodule.mem_bot, mem_nilradical, isReduced_iff]
+theorem nilradical_eq_bot_iff : nilradical R = ⊥ ↔ IsReduced R := by
+  simp_rw [eq_bot_iff, le_iff_mem_imp_mem, Submodule.mem_bot, mem_nilradical, isReduced_iff]
+
+open UniqueFactorizationMonoid in
+lemma Ideal.radical_span_singleton_eq_span_radical [UniqueFactorizationMonoid R]
+    [NormalizationMonoid R] (h : x ≠ 0) :
+    (span {x}).radical = span {UniqueFactorizationMonoid.radical x} := by
+  apply le_antisymm
+  · rw [Ideal.IsRadical.radical_le_iff]
+    · rw [Ideal.span_singleton_le_span_singleton]
+      exact radical_dvd_self
+    · rw [← isRadical_iff_span_singleton]
+      exact isRadical_radical
+  · simp_rw [span_singleton_le_iff_mem, mem_radical_iff, mem_span_singleton]
+    exact exists_dvd_radical_self_pow h
 
 end CommSemiring
 
@@ -101,12 +113,17 @@ lemma isNilpotent_toMatrix_iff (b : Basis ι R M) (f : M →ₗ[R] M) :
 end LinearMap
 
 @[simp]
-lemma Matrix.isNilpotent_toLin'_iff {ι : Type*} [DecidableEq ι] [Fintype ι] [CommSemiring R]
+lemma Matrix.isNilpotent_mulVecLin_iff {ι : Type*} [DecidableEq ι] [Fintype ι] [CommSemiring R]
     (A : Matrix ι ι R) :
-    IsNilpotent A.toLin' ↔ IsNilpotent A := by
-  have : A.toLin'.toMatrix (Pi.basisFun R ι) (Pi.basisFun R ι) = A := LinearMap.toMatrix'_toLin' A
+    IsNilpotent A.mulVecLin ↔ IsNilpotent A := by
+  have : A.mulVecLin.toMatrix (Pi.basisFun R ι) (Pi.basisFun R ι) = A := A.toMatrix'_mulVecLin
   conv_rhs => rw [← this]
   rw [LinearMap.isNilpotent_toMatrix_iff]
+
+@[deprecated Matrix.isNilpotent_mulVecLin_iff +typeChanged (since := "2026-11-25")]
+lemma Matrix.isNilpotent_toLin'_iff {ι : Type*} [DecidableEq ι] [Fintype ι] [CommSemiring R]
+    (A : Matrix ι ι R) : IsNilpotent A.toLin' ↔ IsNilpotent A :=
+  A.isNilpotent_mulVecLin_iff
 
 namespace Module.End
 
@@ -121,11 +138,11 @@ lemma isNilpotent_restrict_of_le {f : End R M} {p q : Submodule R M}
   obtain ⟨n, hn⟩ := hf
   use n
   ext ⟨x, hx⟩
-  replace hn := DFunLike.congr_fun hn ⟨x, h hx⟩
+  replace hn := congr($hn ⟨x, h hx⟩)
   simp_rw [LinearMap.zero_apply, ZeroMemClass.coe_zero, ZeroMemClass.coe_eq_zero] at hn ⊢
   rw [Module.End.pow_restrict, LinearMap.restrict_apply] at hn ⊢
   ext
-  exact (congr_arg Subtype.val hn :)
+  congrm $(hn).val
 
 set_option backward.isDefEq.respectTransparency false in
 lemma isNilpotent.restrict

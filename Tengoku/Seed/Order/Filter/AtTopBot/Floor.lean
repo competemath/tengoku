@@ -2,14 +2,15 @@
 Copyright (c) 2022 Yuyang Zhao. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuyang Zhao
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Floor.Semiring
-public import Tengoku.Seed.Algebra.Order.Ring.Abs
 public import Tengoku.Seed.Order.Filter.AtTopBot.Finite
-public import Tengoku.Seed.Tactic.Positivity.Basic
+
+import Tengoku.Seed.Algebra.Order.Ring.Abs
+import Tengoku.Seed.Tactic.Positivity.Basic
 
 /-!
 # `a * c ^ n < (n - d)!` holds true for sufficiently large `n`.
@@ -31,5 +32,5 @@ theorem FloorSemiring.eventually_mul_pow_lt_factorial_sub (a c : K) (d : ℕ) :
     _ = ↑(⌈|a|⌉₊ * ⌈|c|⌉₊ ^ n) := ?_
     _ < (n - d)! := Nat.cast_lt.mpr h
   · rw [abs_mul, abs_pow]
-    gcongr <;> try first | positivity | apply Nat.le_ceil
+    gcongr <;> apply Nat.le_ceil
   · simp_rw [Nat.cast_mul, Nat.cast_pow]

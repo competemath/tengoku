@@ -2,14 +2,13 @@
 Copyright (c) 2020 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.FieldTheory.IntermediateField.Basic
 public import Tengoku.Seed.FieldTheory.Minpoly.Basic
 public import Tengoku.Seed.FieldTheory.Tower
-public import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
 public import Tengoku.Seed.RingTheory.Algebraic.Integral
 
 /-!
@@ -53,11 +52,9 @@ variable (F E : IntermediateField K L)
 instance finiteDimensional_left [FiniteDimensional K L] : FiniteDimensional K F := .left K F L
 instance finiteDimensional_right [FiniteDimensional K L] : FiniteDimensional F L := .right K F L
 
-@[simp]
 theorem rank_eq_rank_subalgebra : Module.rank K F.toSubalgebra = Module.rank K F :=
   rfl
 
-@[simp]
 theorem finrank_eq_finrank_subalgebra : finrank K F.toSubalgebra = finrank K F :=
   rfl
 

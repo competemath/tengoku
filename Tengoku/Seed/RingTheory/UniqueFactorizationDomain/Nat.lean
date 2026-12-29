@@ -2,14 +2,15 @@
 Copyright (c) 2018 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Jens Wagemaker, Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.ENat.Basic
 public import Tengoku.Seed.Data.Nat.Factors
 public import Tengoku.Seed.RingTheory.UniqueFactorizationDomain.NormalizedFactors
-public import Tengoku.Seed.Data.ENat.Monoid
+
+import Tengoku.Seed.Data.ENat.Basic
+import Tengoku.Seed.Data.ENat.Monoid
 
 /-!
 # Unique factorization of natural numbers
@@ -25,21 +26,20 @@ assert_not_exists Field
 
 namespace Nat
 
-instance instWfDvdMonoid : WfDvdMonoid ℕ where
-  wf := by
-    refine RelHomClass.wellFounded
-      (⟨fun x : ℕ => if x = 0 then (⊤ : ℕ∞) else x, ?_⟩ : DvdNotUnit →r (· < ·)) wellFounded_lt
-    intro a b h
-    rcases a with - | a
-    · exfalso
-      revert h
-      simp [DvdNotUnit]
-    cases b
-    · simp
-    obtain ⟨h1, h2⟩ := dvd_and_not_dvd_iff.2 h
-    simp only [succ_ne_zero, ENat.natCast_lt_natCast, ite_false]
-    refine lt_of_le_of_ne (Nat.le_of_dvd (Nat.succ_pos _) h1) fun con => h2 ?_
-    rw [con]
+instance instWfDvdMonoid : WfDvdMonoid ℕ := by
+  refine RelHomClass.wellFounded
+    (⟨fun x : ℕ => if x = 0 then (⊤ : ℕ∞) else x, ?_⟩ : DvdNotUnit →r (· < ·)) wellFounded_lt
+  intro a b h
+  rcases a with - | a
+  · exfalso
+    revert h
+    simp [DvdNotUnit]
+  cases b
+  · simp
+  obtain ⟨h1, h2⟩ := dvd_and_not_dvd_iff.2 h
+  simp only [succ_ne_zero, ENat.natCast_lt_natCast, ite_false]
+  refine lt_of_le_of_ne (Nat.le_of_dvd (Nat.succ_pos _) h1) fun con => h2 ?_
+  rw [con]
 
 instance instUniqueFactorizationMonoid : UniqueFactorizationMonoid ℕ where
   irreducible_iff_prime := Nat.irreducible_iff_prime

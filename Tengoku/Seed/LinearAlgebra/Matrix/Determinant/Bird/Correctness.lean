@@ -2,12 +2,14 @@
 Copyright (c) 2026 Paul Cadman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Paul Cadman
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.LinearAlgebra.Matrix.Array
 public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Basic
 public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Bird.Defs
+
 import Tengoku.Seed.Algebra.Order.BigOperators.Group.LocallyFinite
 import Tengoku.Seed.Data.Fintype.Order
 import Tengoku.Seed.Order.Preorder.Finite
@@ -19,7 +21,7 @@ This file contains a proof that Bird's division-free algorithm computes
 `Matrix.det`, in both its matrix form `BirdDet.Spec.birdDet`
 (`birdDetSpec_eq_det`) and its flat-array form `BirdDet.birdDet`
 (`det_eq_birdDet`), formalizing the combinatorial argument of
-[Richard S. Bird, *A simple division-free algorithm for computing determinants*][bird2011].
+{cite "bird2011"}[Richard S. Bird, _A simple division-free algorithm for computing determinants_].
 
 ## Correspondence with the paper
 
@@ -37,8 +39,8 @@ The theorem names `paper_eq1`, ..., `paper_eq5` follow Bird's numbering.
 
 ## Main results
 
-- `BirdDet.birdDetSpec_eq_det`: `Matrix.det` computes the same determinant as `BirdDet.Spec.birdDet`
-- `BirdDet.det_eq_birdDet`: `Matrix.det` computes the same determinant as `BirdDet.birdDet`
+* `BirdDet.birdDetSpec_eq_det`: `Matrix.det` computes the same determinant as `BirdDet.Spec.birdDet`
+* `BirdDet.det_eq_birdDet`: `Matrix.det` computes the same determinant as `BirdDet.birdDet`
 -/
 
 namespace BirdDet
@@ -224,8 +226,8 @@ theorem paper_eq5 (i j : Fin n) :
       ∑ α ∈ S (p + 1) i, pminor A α * A i j -
       ∑ α ∈ S (p + 1) i, ∑ t : Fin (p + 1), bminor A i (α t) (t.removeNth α) * A (α t) j := calc
   _ = ∑ α ∈ S (p + 1) i, (pminor A α * A i j -
-        ∑ t : Fin (p + 1), bminor A i (α t) (t.removeNth α) * A (α t) j) := by
-      exact Finset.sum_congr rfl <| by simp [det_bordered_expand]
+        ∑ t : Fin (p + 1), bminor A i (α t) (t.removeNth α) * A (α t) j) :=
+      Finset.sum_congr rfl <| by simp [det_bordered_expand]
   _ = ∑ α ∈ S (p + 1) i, pminor A α * A i j -
         ∑ α ∈ S (p + 1) i, ∑ t : Fin (p + 1), bminor A i (α t) (t.removeNth α) * A (α t) j := by
     rw [Finset.sum_sub_distrib]
@@ -249,7 +251,7 @@ theorem paper_eq3_eq5_off_diag (i j : Fin n) :
       and_true, Finset.mem_coe, Prod.mk.injEq, and_imp, Prod.forall, mem_S_iff, Fin.strictMono_cons]
     intros α k hi hiα α' k' hj hiα' hremove hvalue
     suffices hrange : Set.range α = Set.range α' by
-      rw [hiα.range_inj hiα'] at hrange
+      rw [hiα.range_inj_of_wellFoundedLT hiα'] at hrange
       subst α'
       exact ⟨rfl, hiα.injective hvalue⟩
     calc

@@ -2,11 +2,12 @@
 Copyright (c) 2025 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Probability.IdentDistrib
+
 import Tengoku.Seed.Probability.Independence.InfinitePi
 
 /-!
@@ -21,7 +22,6 @@ import Tengoku.Seed.Probability.Independence.InfinitePi
 * `IdentDistrib.pi`: if `(X i)` and `(Y i)` are families of independent random variables indexed by
   a countable type `ι`, such that for each `i`, `X i` and `Y i` are identically distributed, then
   the products `X` and `Y` are identically distributed.
-
 -/
 
 public section
@@ -59,8 +59,8 @@ lemma IdentDistrib.pi [Countable ι] {E : ι → Type*} {mE : ∀ i, MeasurableS
     {X : (i : ι) → Ω → E i} {Y : (i : ι) → Ω' → E i}
     (h : ∀ i, IdentDistrib (X i) (Y i) μ ν) (hX_ind : iIndepFun X μ) (hY_ind : iIndepFun Y ν) :
     IdentDistrib (fun ω ↦ (X · ω)) (fun ω ↦ (Y · ω)) μ ν where
-  aemeasurable_fst := aemeasurable_pi_lambda _ fun i ↦ (h i).aemeasurable_fst
-  aemeasurable_snd := aemeasurable_pi_lambda _ fun i ↦ (h i).aemeasurable_snd
+  aemeasurable_fst := .of_eval fun i ↦ (h i).aemeasurable_fst
+  aemeasurable_snd := .of_eval fun i ↦ (h i).aemeasurable_snd
   map_eq := by
     have : IsProbabilityMeasure μ := hX_ind.isProbabilityMeasure
     have : IsProbabilityMeasure ν := hY_ind.isProbabilityMeasure

@@ -2,14 +2,15 @@
 Copyright (c) 2019 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finsupp.Encodable
-public import Tengoku.Seed.Data.Set.Countable
-public import Tengoku.Seed.LinearAlgebra.Finsupp.LinearCombination
 public import Tengoku.Seed.RingTheory.Finiteness.Defs
+
+import Tengoku.Seed.Data.Finsupp.Encodable
+import Tengoku.Seed.Data.Set.Countable
+import Tengoku.Seed.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
 # Countable modules
@@ -18,8 +19,6 @@ public import Tengoku.Seed.RingTheory.Finiteness.Defs
 public section
 
 noncomputable section
-
-namespace Finsupp
 
 variable {M : Type*} {R : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 
@@ -41,4 +40,8 @@ theorem Uncountable.of_moduleFinite [hM : Uncountable M] [Module.Finite R M] : U
   by_contra!
   exact (uncountable_iff_not_countable _).mp hM <| Countable.of_moduleFinite (R := R)
 
-end Finsupp
+@[deprecated (since := "2026-10-24")]
+alias Finsupp.Countable.of_moduleFinite := Countable.of_moduleFinite
+
+@[deprecated (since := "2026-10-24")]
+alias Finsupp.Uncountable.of_moduleFinite := Uncountable.of_moduleFinite

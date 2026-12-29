@@ -2,7 +2,7 @@
 Copyright (c) 2021 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,12 +18,12 @@ the class group of its ring of integers. It also proves some elementary results
 on the class number.
 
 ## Main definitions
-- `FunctionField.classNumber`: the class number of a function field is the (finite)
+
+* `FunctionField.classNumber`: the class number of a function field is the (finite)
   cardinality of the class group of its ring of integers
 -/
 
 @[expose] public section
-
 
 namespace FunctionField
 

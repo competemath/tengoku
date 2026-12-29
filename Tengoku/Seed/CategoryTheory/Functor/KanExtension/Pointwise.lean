@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,8 +26,8 @@ and if this holds for all `Y : D`, we construct a functor
 A dual API for pointwise right Kan extension is also formalized.
 
 ## References
-* https://ncatlab.org/nlab/show/Kan+extension
 
+* https://ncatlab.org/nlab/show/Kan+extension
 -/
 
 @[expose] public section
@@ -161,7 +161,6 @@ lemma hasPointwiseRightKanExtensionAt_iff_of_equivalence
         isoWhiskerLeft L E.unitIso.symm ≪≫ L.rightUnitor) Y' Y
       (E.inverse.mapIso e.symm ≪≫ E.unitIso.symm.app Y)
 
-set_option backward.defeqAttrib.useBackward true in
 lemma HasPointwiseLeftKanExtensionAt.of_natIso {L L' : C ⥤ D} {F F' : C ⥤ H} (Y : D)
     [L.HasPointwiseLeftKanExtensionAt F Y] (e₁ : L ≅ L') (e₂ : F ≅ F') :
     L'.HasPointwiseLeftKanExtensionAt F' Y := by
@@ -178,7 +177,6 @@ lemma hasPointwiseLeftKanExtensionAt_iff_of_natIso {L L' : C ⥤ D} {F F' : C �
     L.HasPointwiseLeftKanExtensionAt F Y ↔ L'.HasPointwiseLeftKanExtensionAt F' Y :=
   ⟨fun _ ↦ .of_natIso Y e₁ e₂, fun _ ↦ .of_natIso Y e₁.symm e₂.symm⟩
 
-set_option backward.defeqAttrib.useBackward true in
 lemma HasPointwiseRightKanExtensionAt.of_natIso {L L' : C ⥤ D} {F F' : C ⥤ H} (Y : D)
     [L.HasPointwiseRightKanExtensionAt F Y] (e₁ : L ≅ L') (e₂ : F ≅ F') :
     L'.HasPointwiseRightKanExtensionAt F' Y := by
@@ -220,7 +218,6 @@ namespace LeftExtension
 variable {F L}
 variable (E : LeftExtension L F)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The cocone for `CostructuredArrow.proj L Y ⋙ F` attached to `E : LeftExtension L F`.
 The point of this cocone is `E.right.obj Y` -/
 @[implicit_reducible, simps]
@@ -234,7 +231,6 @@ def coconeAt (Y : D) : Cocone (CostructuredArrow.proj L Y ⋙ F) where
         simp only [NatTrans.naturality_assoc, Functor.comp_map,
           Functor.map_comp, comp_id] }
 
-set_option backward.defeqAttrib.useBackward true in
 variable (L F) in
 /-- The cocones for `CostructuredArrow.proj L Y ⋙ F`, as a functor from `LeftExtension L F`. -/
 @[implicit_reducible, simps]
@@ -258,13 +254,11 @@ lemma IsPointwiseLeftKanExtensionAt.hasPointwiseLeftKanExtensionAt
     {Y : D} (h : E.IsPointwiseLeftKanExtensionAt Y) :
     HasPointwiseLeftKanExtensionAt L F Y := ⟨_, h⟩
 
-set_option backward.defeqAttrib.useBackward true in
 lemma IsPointwiseLeftKanExtensionAt.isIso_hom_app
     {X : C} (h : E.IsPointwiseLeftKanExtensionAt (L.obj X)) [L.Full] [L.Faithful] :
     IsIso (E.hom.app X) := by
   simpa using h.isIso_ι_app_of_isTerminal _ CostructuredArrow.mkIdTerminal
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The condition of being a pointwise left Kan extension at an object `Y` is
 unchanged by replacing `Y` by an isomorphic object `Y'`. -/
 def isPointwiseLeftKanExtensionAtOfIso'
@@ -286,14 +280,12 @@ namespace IsPointwiseLeftKanExtensionAt
 
 variable {E} {Y : D} (h : E.IsPointwiseLeftKanExtensionAt Y)
 
-set_option backward.defeqAttrib.useBackward true in
 include h in
 lemma hom_ext' {T : H} {f g : E.right.obj Y ⟶ T}
     (hfg : ∀ ⦃X : C⦄ (φ : L.obj X ⟶ Y),
       E.hom.app X ≫ E.right.map φ ≫ f = E.hom.app X ≫ E.right.map φ ≫ g) : f = g :=
   h.hom_ext (fun j ↦ by simpa using hfg j.hom)
 
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc]
 lemma comp_homEquiv_symm {Z : H}
     (φ : CostructuredArrow.proj L Y ⋙ F ⟶ (Functor.const _).obj Z)
@@ -314,7 +306,6 @@ lemma ι_isoColimit_inv (g : CostructuredArrow L Y) :
     colimit.ι _ g ≫ h.isoColimit.inv = E.hom.app g.left ≫ E.right.map g.hom :=
   IsColimit.comp_coconePointUniqueUpToIso_inv _ _ _
 
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc (attr := simp)]
 lemma ι_isoColimit_hom (g : CostructuredArrow L Y) :
     E.hom.app g.left ≫ E.right.map g.hom ≫ h.isoColimit.hom =
@@ -359,7 +350,6 @@ lemma IsPointwiseLeftKanExtension.hasPointwiseLeftKanExtension :
     HasPointwiseLeftKanExtension L F :=
   fun Y => (h Y).hasPointwiseLeftKanExtensionAt
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The (unique) morphism from a pointwise left Kan extension. -/
 def IsPointwiseLeftKanExtension.homFrom (G : LeftExtension L F) : E ⟶ G :=
   StructuredArrow.homMk
@@ -371,7 +361,6 @@ def IsPointwiseLeftKanExtension.homFrom (G : LeftExtension L F) : E ⟶ G :=
       ext X
       simpa using (h (L.obj X)).fac (LeftExtension.coconeAt G _) (CostructuredArrow.mk (𝟙 _)))
 
-set_option backward.defeqAttrib.useBackward true in
 lemma IsPointwiseLeftKanExtension.hom_ext
     {G : LeftExtension L F} {f₁ f₂ : E ⟶ G} : f₁ = f₂ := by
   ext Y
@@ -408,7 +397,6 @@ namespace RightExtension
 variable {F L}
 variable (E E' : RightExtension L F)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The cone for `StructuredArrow.proj Y L ⋙ F` attached to `E : RightExtension L F`.
 The point of this cone is `E.left.obj Y` -/
 @[implicit_reducible, simps]
@@ -422,7 +410,6 @@ def coneAt (Y : D) : Cone (StructuredArrow.proj Y L ⋙ F) where
         congr 1
         apply E.hom.naturality }
 
-set_option backward.defeqAttrib.useBackward true in
 variable (L F) in
 /-- The cones for `StructuredArrow.proj Y L ⋙ F`, as a functor from `RightExtension L F`. -/
 @[implicit_reducible, simps]
@@ -446,13 +433,11 @@ lemma IsPointwiseRightKanExtensionAt.hasPointwiseRightKanExtensionAt
     {Y : D} (h : E.IsPointwiseRightKanExtensionAt Y) :
     HasPointwiseRightKanExtensionAt L F Y := ⟨_, h⟩
 
-set_option backward.defeqAttrib.useBackward true in
 lemma IsPointwiseRightKanExtensionAt.isIso_hom_app
     {X : C} (h : E.IsPointwiseRightKanExtensionAt (L.obj X)) [L.Full] [L.Faithful] :
     IsIso (E.hom.app X) := by
   simpa using h.isIso_π_app_of_isInitial _ StructuredArrow.mkIdInitial
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The condition of being a pointwise right Kan extension at an object `Y` is
 unchanged by replacing `Y` by an isomorphic object `Y'`. -/
 def isPointwiseRightKanExtensionAtOfIso'
@@ -537,7 +522,6 @@ lemma IsPointwiseRightKanExtension.hasPointwiseRightKanExtension :
     HasPointwiseRightKanExtension L F :=
   fun Y => (h Y).hasPointwiseRightKanExtensionAt
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The (unique) morphism to a pointwise right Kan extension. -/
 def IsPointwiseRightKanExtension.homTo (G : RightExtension L F) : G ⟶ E :=
   CostructuredArrow.homMk
@@ -549,7 +533,6 @@ def IsPointwiseRightKanExtension.homTo (G : RightExtension L F) : G ⟶ E :=
       ext X
       simpa using (h (L.obj X)).fac (RightExtension.coneAt G _) (StructuredArrow.mk (𝟙 _)))
 
-set_option backward.defeqAttrib.useBackward true in
 lemma IsPointwiseRightKanExtension.hom_ext
     {G : RightExtension L F} {f₁ f₂ : G ⟶ E} : f₁ = f₂ := by
   ext Y
@@ -584,7 +567,6 @@ section
 
 variable [HasPointwiseLeftKanExtension L F]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The constructed pointwise left Kan extension when `HasPointwiseLeftKanExtension L F` holds. -/
 @[simps]
 noncomputable def pointwiseLeftKanExtension : D ⥤ H where
@@ -646,7 +628,6 @@ instance : (pointwiseLeftKanExtension L F).IsLeftKanExtension
 instance : HasLeftKanExtension L F :=
   HasLeftKanExtension.mk _ (pointwiseLeftKanExtensionUnit L F)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- An auxiliary cocone used in the lemma `pointwiseLeftKanExtension_desc_app` -/
 @[simps]
 def costructuredArrowMapCocone (G : D ⥤ H) (α : F ⟶ L ⋙ G) (Y : D) :
@@ -668,7 +649,7 @@ lemma pointwiseLeftKanExtension_desc_app (G : D ⥤ H) (α : F ⟶ L ⋙ G) (Y :
       (pointwiseLeftKanExtensionUnit L F) G α = β := by
     apply hom_ext_of_isLeftKanExtension (α := pointwiseLeftKanExtensionUnit L F)
     aesop
-  exact NatTrans.congr_app h Y
+  congrm $(h).app Y
 
 variable {F L}
 
@@ -688,7 +669,6 @@ section
 
 variable [HasPointwiseRightKanExtension L F]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The constructed pointwise right Kan extension
 when `HasPointwiseRightKanExtension L F` holds. -/
 @[simps]
@@ -751,7 +731,6 @@ instance : (pointwiseRightKanExtension L F).IsRightKanExtension
 instance : HasRightKanExtension L F :=
   HasRightKanExtension.mk _ (pointwiseRightKanExtensionCounit L F)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- An auxiliary cocone used in the lemma `pointwiseRightKanExtension_lift_app` -/
 @[simps]
 def structuredArrowMapCone (G : D ⥤ H) (α : L ⋙ G ⟶ F) (Y : D) :
@@ -774,7 +753,7 @@ lemma pointwiseRightKanExtension_lift_app (G : D ⥤ H) (α : L ⋙ G ⟶ F) (Y 
       (pointwiseRightKanExtensionCounit L F) G α = β := by
     apply hom_ext_of_isRightKanExtension (α := pointwiseRightKanExtensionCounit L F)
     aesop
-  exact NatTrans.congr_app h Y
+  congrm $(h).app Y
 
 variable {F L}
 

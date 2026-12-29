@@ -2,15 +2,14 @@
 Copyright (c) 2023 Christopher Hoskin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christopher Hoskin, Violeta Hernández Palacios
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Antisymmetrization
 public import Tengoku.Seed.Order.CompleteLattice.Defs
 public import Tengoku.Seed.Order.UpperLower.Basic
 
-import Tengoku.Seed.Data.Set.Lattice
+import Tengoku.Seed.Data.Set.Lattice.Bounded
 
 /-!
 # Sets closed under directed suprema
@@ -22,8 +21,8 @@ nonempty directed set `t` is contained in `s`, then `t` and `s` must have nonemp
 
 ## Main definitions
 
-- `DirSupClosed`: sets closed under directed suprema.
-- `DirSupInacc`: sets inaccessible by directed suprema.
+* `DirSupClosed`: sets closed under directed suprema.
+* `DirSupInacc`: sets inaccessible by directed suprema.
 -/
 
 @[expose] public section
@@ -250,21 +249,41 @@ theorem DirSupInacc.mem_iff_of_antisymmRel (hs : DirSupInacc s) {a b : α}
     (h : AntisymmRel (· ≤ ·) a b) : a ∈ s ↔ b ∈ s := by
   simpa [not_iff_not] using hs.compl.mem_iff_of_antisymmRel h
 
-lemma dirSupClosed_Iic (a : α) : DirSupClosed (Iic a) :=
+protected theorem DirSupClosed.Iic (a : α) : DirSupClosed (Iic a) :=
   fun _d h _ _ _a ha ↦ (isLUB_le_iff ha).2 h
 
-lemma dirSupClosedOn_Iic (a : α) : DirSupClosedOn D (Iic a) :=
-  (dirSupClosed_Iic a).dirSupClosedOn
+@[deprecated (since := "2026-10-16")] alias dirSupClosed_Iic := DirSupClosed.Iic
 
-lemma dirSupInacc_Iic (a : α) : DirSupInacc (Iic a) :=
-  (isLowerSet_Iic a).dirSupInacc
+protected theorem DirSupClosedOn.Iic (a : α) : DirSupClosedOn D (Iic a) :=
+  (DirSupClosed.Iic a).dirSupClosedOn
 
-lemma dirSupInaccOn_Iic (a : α) : DirSupInaccOn D (Iic a) :=
-  (isLowerSet_Iic a).dirSupInaccOn
+@[deprecated (since := "2026-10-16")] alias dirSupClosedOn_Iic := DirSupClosedOn.Iic
+
+protected theorem DirSupInacc.Iic (a : α) : DirSupInacc (Iic a) :=
+  (IsLowerSet.Iic a).dirSupInacc
+
+@[deprecated (since := "2026-10-16")] alias dirSupInacc_Iic := DirSupInacc.Iic
+
+protected theorem DirSupInaccOn.Iic (a : α) : DirSupInaccOn D (Iic a) :=
+  (IsLowerSet.Iic a).dirSupInaccOn
+
+@[deprecated (since := "2026-10-16")] alias dirSupInaccOn_Iic := DirSupInaccOn.Iic
+
+protected lemma DirSupClosed.Ioi (a : α) : DirSupClosed (Ioi a) :=
+  IsUpperSet.Ioi a |>.dirSupClosed
+
+protected lemma DirSupClosedOn.Ioi (a : α) : DirSupClosedOn D (Ioi a) :=
+  DirSupClosed.Ioi a |>.dirSupClosedOn
+
+protected lemma DirSupClosed.Ici (a : α) : DirSupClosed (Ici a) :=
+  IsUpperSet.Ici a |>.dirSupClosed
+
+protected lemma DirSupClosedOn.Ici (a : α) : DirSupClosedOn D (Ici a) :=
+  (DirSupClosed.Ici a).dirSupClosedOn
 
 end Preorder
 
-namespace PartialOrder
+section PartialOrder
 variable [PartialOrder α]
 
 theorem dirSupClosed_singleton (a : α) : DirSupClosed {a} := by
@@ -297,6 +316,12 @@ theorem dirSupInaccOn_iff_of_linearOrder :
 theorem dirSupInacc_iff_of_linearOrder :
     DirSupInacc s ↔ ∀ ⦃d⦄, d.Nonempty → ∀ ⦃a⦄, IsLUB d a → a ∈ s → (d ∩ s).Nonempty := by
   simp [DirSupInacc]
+
+protected lemma DirSupInacc.Ioi (a : α) : DirSupInacc (Ioi a) := by
+  simpa using (DirSupClosed.Iic a).compl
+
+protected lemma DirSupInaccOn.Ioi (a : α) : DirSupInaccOn D (Ioi a) :=
+  DirSupInacc.Ioi a |>.dirSupInaccOn
 
 end LinearOrder
 

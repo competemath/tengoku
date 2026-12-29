@@ -2,7 +2,7 @@
 Copyright (c) 2024 Sina Hazratpour. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sina Hazratpour
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,6 @@ public import Tengoku.Seed.CategoryTheory.Limits.MonoCoprod
 public import Tengoku.Seed.CategoryTheory.Monoidal.Cartesian.Basic
 
 /-!
-
 # Distributive categories
 
 ## Main definitions
@@ -20,27 +19,26 @@ A category `C` with finite products and binary coproducts is called distributive
 canonical distributivity morphism `(X ⨯ Y) ⨿ (X ⨯ Z) ⟶ X ⨯ (Y ⨿ Z)` is an isomorphism
 for all objects `X`, `Y`, and `Z` in `C`.
 
-## Implementation Details
+## Implementation notes
 
 A Cartesian distributive category is defined as a Cartesian monoidal category which is
 monoidal distributive.
 
 ## Main results
 
-- The coproduct coprojections are monic in a Cartesian distributive category.
-
+* The coproduct coprojections are monic in a Cartesian distributive category.
 
 ## TODO
 
-- Every Cartesian distributive category is finitary distributive, meaning that
+* Every Cartesian distributive category is finitary distributive, meaning that
   the left tensor product functor `X ⊗ -` preserves all finite coproducts.
 
-- Show that any extensive distributive category can be embedded into a topos.
+* Show that any extensive distributive category can be embedded into a topos.
 
 ## References
 
-- [J.R.B.Cockett, Introduction to distributive categories, 1993][cockett1993]
-- [Carboni et al, Introduction to extensive and distributive categories][CARBONI1993145]
+- {cite "cockett1993"}[J.R.B.Cockett, Introduction to distributive categories, 1993]
+- {cite "CARBONI1993145"}[Carboni et al, Introduction to extensive and distributive categories]
 -/
 
 public section
@@ -68,7 +66,6 @@ lemma of_isMonoidalLeftDistrib [IsMonoidalLeftDistrib C] : IsCartesianDistributi
   letI : BraidedCategory C := Nonempty.some inferInstance
   SymmetricCategory.isMonoidalDistrib_of_isMonoidalLeftDistrib
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The coproduct coprojections are monic in a Cartesian distributive category. -/
 instance monoCoprod [IsCartesianDistributive C] : MonoCoprod C :=
   MonoCoprod.mk' fun A B =>

@@ -2,16 +2,16 @@
 Copyright (c) 2024 Shreyas Srinivas. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shreyas Srinivas, François G. Dorais, Eric Wieser, Chad Sharp
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
+Changed for Tengoku: copied from Batteries (leanprover-community/batteries at 208461cbfb24); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Std.Data.Array.Basic
-public import Tengoku.Seed.Std.Data.Array.Scan
-public import Tengoku.Seed.Std.Data.List.Scan
 public import Tengoku.Seed.Std.Data.Vector.Basic
+import Tengoku.Seed.Std.Data.Array.Lemmas
+import Tengoku.Seed.Std.Data.Array.Scan
 
-@[expose] public section
+public section
 
 namespace Vector
 
@@ -28,6 +28,11 @@ theorem toArray_injective : ∀ {v w : Vector α n}, v.toArray = w.toArray → v
 
 @[simp] theorem uget_mk (a : Array α) (h : a.size = n) (i) (hi : i.toNat < n) :
     (Vector.mk a h).uget i hi = a.uget i (by simp [h, hi]) := rfl
+
+/-! ### back lemmas -/
+
+@[simp] theorem back_push {xs : Vector α n} {x : α} : (xs.push x).back = x := by
+  simp [back_eq_getElem]
 
 /-! ### tail lemmas -/
 
@@ -67,6 +72,23 @@ theorem getElem_tail {v : Vector α n} {i : Nat} (hi : i < n - 1) :
 /-! ### get lemmas -/
 
 theorem get_eq_getElem (v : Vector α n) (i : Fin n) : v.get i = v[(i : Nat)] := rfl
+
+@[simp]
+theorem swap_same {v : Vector α n} {i : Nat} (hi : i < n) : v.swap i i hi hi = v := by
+  ext k hk
+  simp_all [getElem_swap]
+
+theorem last_cons_pop_perm {v : Vector α (n+1)} : (v[n] :: v.pop.toList).Perm v.toList := by
+  have hne : v.toList ≠ [] := by simp
+  have := (List.perm_append_singleton v[n] v.pop.toList).symm
+  grind [List.dropLast_concat_getLast]
+
+theorem swap_last_pop_perm {v : Vector α (n+1)} {i : Fin (n+1)} (hi : i.val < n) :
+    (v[i] :: (v.swap i n (by omega) (by omega) |>.pop).toList).Perm v.toList := by
+  simp only [Fin.getElem_fin]
+  rw [← getElem_swap_right]
+  apply last_cons_pop_perm.trans
+  exact swap_perm (by omega) (by omega) |>.toList
 
 @[simp] theorem get_push_last (v : Vector α n) (a : α) :
     (v.push a).get (Fin.last n) = a :=

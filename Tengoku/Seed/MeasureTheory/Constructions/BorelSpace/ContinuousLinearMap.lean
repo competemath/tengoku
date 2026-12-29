@@ -2,7 +2,7 @@
 Copyright (c) 2020 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,11 +12,9 @@ public import Tengoku.Seed.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Measurable functions in normed spaces
-
 -/
 
 public section
-
 
 open MeasureTheory
 
@@ -58,11 +56,11 @@ theorem measurable_apply [MeasurableSpace F] [BorelSpace F] (x : E) :
 
 theorem measurable_apply' [MeasurableSpace E] [OpensMeasurableSpace E] [MeasurableSpace F]
     [BorelSpace F] : Measurable fun (x : E) (f : E →L[𝕜] F) => f x :=
-  measurable_pi_lambda _ fun f => f.measurable
+  .of_eval fun f => f.measurable
 
 theorem measurable_coe [MeasurableSpace F] [BorelSpace F] :
     Measurable fun (f : E →L[𝕜] F) (x : E) => f x :=
-  measurable_pi_lambda _ measurable_apply
+  .of_eval measurable_apply
 
 end ContinuousLinearMap
 

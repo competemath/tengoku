@@ -2,7 +2,7 @@
 Copyright (c) 2025 Christian Merten, Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -29,7 +29,7 @@ variable (R : Type u) [CommRing R]
 abbrev FGAlgCat := ObjectProperty.FullSubcategory
   fun A : CommAlgCat.{v, u} R ↦ Algebra.FiniteType R A
 
-instance (A : FGAlgCat R) : Algebra.FiniteType R A.1 := A.2
+instance (A : FGAlgCat R) : Algebra.FiniteType R A.obj := A.property
 
 /-- (Implementation detail): A small skeleton of `FGAlgCat`. -/
 structure FGAlgCatSkeleton : Type u where
@@ -40,20 +40,15 @@ structure FGAlgCatSkeleton : Type u where
 
 /-- (Implementation detail): Realisation of a `FGAlgCatSkeleton`. -/
 noncomputable def FGAlgCatSkeleton.eval (A : FGAlgCatSkeleton R) : FGAlgCat.{u} R :=
-  ⟨CommAlgCat.of R (MvPolynomial (Fin A.n) R ⧸ A.I), inferInstanceAs <| Algebra.FiniteType _ _⟩
+  ⟨↧(MvPolynomial (Fin A.n) R ⧸ A.I), inferInstanceAs <| Algebra.FiniteType _ _⟩
 
-/--
-@isnad1 id=ex.0h2v.s8.2b795f0f54d8 from=seed src=0 shape=10c08818 vocab=c9ce18a6
--/
 lemma Algebra.FiniteType.exists_fgAlgCatSkeleton (A : Type v) [CommRing A] [Algebra R A]
     [h : Algebra.FiniteType R A] :
     ∃ (P : FGAlgCatSkeleton R), Nonempty (A ≃ₐ[R] P.eval.obj) := by
   obtain ⟨n, f, hf⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.mp h
-  exact ⟨⟨n, RingHom.ker f⟩, ⟨(Ideal.quotientKerAlgEquivOfSurjective hf).symm⟩⟩
+  exact ⟨⟨n, RingHom.ker (RingHomClass.toRingHom f)⟩,
+    ⟨(Ideal.quotientKerAlgEquivOfSurjective hf).symm⟩⟩
 
-/--
-@isnad1 id=ex.1h3v.s10.b475b804ee0c from=seed src=0 shape=59322679 vocab=00a965be
--/
 lemma RingHom.FiniteType.exists_smallRepr {S : Type v} [CommRing S] {f : R →+* S}
     (hf : f.FiniteType) :
     ∃ (T : FGAlgCatSkeleton R) (e : T.eval.obj ≃+* S), f = e.toRingHom.comp (algebraMap _ _) := by
@@ -63,7 +58,7 @@ lemma RingHom.FiniteType.exists_smallRepr {S : Type v} [CommRing S] {f : R →+*
 
 /-- Universe lift functor for finitely generated algebras. -/
 def FGAlgCat.uliftFunctor : FGAlgCat.{v} R ⥤ FGAlgCat.{max v w} R where
-  obj A := ⟨.of R <| ULift A.1, .equiv inferInstance ULift.algEquiv.symm⟩
+  obj A := ⟨.of R <| ULift A.obj, .equiv inferInstance ULift.algEquiv.symm⟩
   map {A B} f := ConcreteCategory.ofHom <|
     ULift.algEquiv.symm.toAlgHom.comp <| f.hom.hom.comp ULift.algEquiv.toAlgHom
 
@@ -98,7 +93,7 @@ instance : EssentiallySmall.{u} (FGAlgCat.{v} R) := by
     refine small_of_injective (f := f) fun u v h ↦ ?_
     ext a
     obtain ⟨a, rfl⟩ := eA.symm.surjective a
-    exact eB.injective (congr_fun h a)
+    exact eB.injective congr($h a)
 
 section Under
 
@@ -109,19 +104,16 @@ finite type ring homomorphisms from `R`. -/
 def FGAlgCat.equivUnder (R : CommRingCat.{u}) :
     FGAlgCat R ≌ MorphismProperty.Under (toMorphismProperty FiniteType) ⊤ R where
   functor.obj A := ⟨(commAlgCatEquivUnder R).functor.obj A.obj,
-    (RingHom.finiteType_algebraMap (A := R) (B := A.obj)).mpr A.2⟩
+    (RingHom.finiteType_algebraMap (A := R) (B := A.obj)).mpr A.property⟩
   functor.map {A B} f := ⟨(commAlgCatEquivUnder R).functor.map f.hom, trivial, trivial⟩
-  inverse.obj A := ⟨(commAlgCatEquivUnder R).inverse.obj A.1, A.2⟩
+  inverse.obj A := ⟨(commAlgCatEquivUnder R).inverse.obj A.toComma, A.prop⟩
   inverse.map {A B} f := ObjectProperty.homMk ((commAlgCatEquivUnder R).inverse.map f.hom)
   unitIso := NatIso.ofComponents fun A ↦
-    ObjectProperty.isoMk _ (CommAlgCat.isoMk { toRingEquiv := .refl A.1, commutes' _ := rfl })
+    ObjectProperty.isoMk _ (CommAlgCat.isoMk (.ofCommutes (.refl A.obj) fun _ ↦ rfl))
   counitIso := .refl _
 
 variable {Q : MorphismProperty CommRingCat.{u}}
 
-/--
-@isnad1 id=essentia.1h2v.s7.deee5f1326a8 from=seed src=0 shape=24f59b5a vocab=7e5af316
--/
 lemma essentiallySmall_of_le (hQ : Q ≤ toMorphismProperty FiniteType) (R : CommRingCat.{u}) :
     EssentiallySmall.{u} (MorphismProperty.Under Q ⊤ R) :=
   essentiallySmall_of_fully_faithful

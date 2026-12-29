@@ -2,13 +2,14 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Finite.Prod
 public import Tengoku.Seed.Data.Set.Finite.Lattice
 public import Tengoku.Seed.Data.Set.Functor
+
+import Tengoku.Seed.Basic.Finite.Prod
 
 /-!
 # Finiteness of the Set monad operations
@@ -80,7 +81,6 @@ Some set instances do not appear here since they are consequences of others, for
 `Subtype.Finite` for subsets of a finite type.
 -/
 
-
 namespace Finite.Set
 
 theorem finite_pure (a : α) : (pure a : Set α).Finite :=
@@ -102,7 +102,6 @@ Every constructor here should have a corresponding `Fintype` instance in the pre
 The implementation of these constructors ideally should be no more than `Set.toFinite`,
 after possibly setting up some `Fintype` and classical `Decidable` instances.
 -/
-
 
 section SetFiniteConstructors
 

@@ -2,7 +2,7 @@
 Copyright (c) 2022 Aaron Anderson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,14 +16,13 @@ This file defines prestructures and quotients of first-order structures.
 
 ## Main Definitions
 
-- If `s` is a setoid (equivalence relation) on `M`, a `FirstOrder.Language.Prestructure s` is the
+* If `s` is a setoid (equivalence relation) on `M`, a `FirstOrder.Language.Prestructure s` is the
   data for a first-order structure on `M` that will still be a structure when modded out by `s`.
-- The structure `FirstOrder.Language.quotientStructure s` is the resulting structure on
+* The structure `FirstOrder.Language.quotientStructure s` is the resulting structure on
   `Quotient s`.
 -/
 
 public section
-
 
 namespace FirstOrder
 

@@ -2,20 +2,18 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Control.EquivFunctor
 public import Tengoku.Seed.Data.Option.Basic
-public import Tengoku.Seed.Data.Subtype
-public import Tengoku.Seed.Logic.Equiv.Defs
 
 /-!
 # Equivalences for `Option α`
 
-
 We define
+
 * `Equiv.optionCongr`: the `Option α ≃ Option β` constructed from `e : α ≃ β` by sending `none` to
   `none`, and applying `e` elsewhere.
 * `Equiv.removeNone`: the `α ≃ β` constructed from `Option α ≃ Option β` by removing `none` from
@@ -214,16 +212,16 @@ theorem optionSubtype_apply_symm_apply
   simp
 
 @[simp]
-theorem optionSubtype_symm_apply_apply_coe [DecidableEq β] (x : β) (e : α ≃ { y : β // y ≠ x })
-    (a : α) : ((optionSubtype x).symm e : Option α ≃ β) a = e a :=
-  rfl
-
-@[simp]
 theorem optionSubtype_symm_apply_apply_some
     [DecidableEq β]
     (x : β)
     (e : α ≃ { y : β // y ≠ x })
     (a : α) : ((optionSubtype x).symm e : Option α ≃ β) (some a) = e a :=
+  rfl
+
+@[deprecated optionSubtype_symm_apply_apply_some (since := "2026-11-26")]
+theorem optionSubtype_symm_apply_apply_coe [DecidableEq β] (x : β) (e : α ≃ { y : β // y ≠ x })
+    (a : α) : ((optionSubtype x).symm e : Option α ≃ β) a = e a :=
   rfl
 
 @[simp]
@@ -243,7 +241,7 @@ variable [DecidableEq α] {a b : α}
 /-- Any type with a distinguished element is equivalent to an `Option` type on the subtype excluding
 that element. -/
 @[simps!]
-def optionSubtypeNe (a : α) : Option {b // b ≠ a} ≃ α := optionSubtype a |>.symm (.refl _) |>.1
+def optionSubtypeNe (a : α) : Option {b // b ≠ a} ≃ α := optionSubtype a |>.symm (.refl _) |>.val
 
 lemma optionSubtypeNe_symm_self (a : α) : (optionSubtypeNe a).symm a = none := by simp
 lemma optionSubtypeNe_symm_of_ne (hba : b ≠ a) : (optionSubtypeNe a).symm b = some ⟨b, hba⟩ := by
@@ -268,7 +266,6 @@ theorem optionEquivSumPUnit_none {α} : optionEquivSumPUnit α none = Sum.inr PU
 theorem optionEquivSumPUnit_some {α} (a) : optionEquivSumPUnit α (some a) = Sum.inl a :=
   rfl
 
-@[simp]
 theorem optionEquivSumPUnit_coe {α} (a : α) : optionEquivSumPUnit α a = Sum.inl a :=
   rfl
 
@@ -283,7 +280,7 @@ theorem optionEquivSumPUnit_symm_inr {α} (a) : (optionEquivSumPUnit α).symm (S
 /-- The set of `x : Option α` such that `isSome x` is equivalent to `α`. -/
 @[simps]
 def optionIsSomeEquiv (α) : { x : Option α // x.isSome } ≃ α where
-  toFun o := Option.get _ o.2
+  toFun o := Option.get _ o.property
   invFun x := ⟨some x, rfl⟩
   left_inv _ := Subtype.ext <| Option.some_get _
   right_inv _ := Option.get_some _ _

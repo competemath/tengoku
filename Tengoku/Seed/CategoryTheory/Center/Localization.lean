@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ Given a localization functor `L : C ⥤ D` with respect to `W : MorphismProperty
 we define a localization map `CatCenter C → CatCenter D` for the centers
 of these categories. In case `L` is an additive functor between preadditive
 categories, we promote this to a ring morphism `CatCenter C →+* CatCenter D`.
-
 -/
 
 @[expose] public section
@@ -35,20 +34,18 @@ namespace CatCenter
 to `W : MorphismProperty D`, this is the induced element in `CatCenter D`
 obtained by localization. -/
 noncomputable def localization : CatCenter D :=
-  Localization.liftNatTrans L W L L (𝟭 D) (𝟭 D) (Functor.whiskerRight r L)
+  .of (Localization.liftNatTrans L W L L (𝟭 D) (𝟭 D) (Functor.whiskerRight r.asHom L))
 
 @[simp]
 lemma localization_app (X : C) :
     (r.localization L W).app (L.obj X) = L.map (r.app X) := by
-  dsimp [localization]
-  simp only [Localization.liftNatTrans_app, Functor.id_obj, Functor.whiskerRight_app,
-    NatTrans.naturality, Functor.comp_map, Functor.id_map, Iso.hom_inv_id_app_assoc]
+  simp [localization, app]
 
 include W
 
 lemma ext_of_localization (r s : CatCenter D)
     (h : ∀ (X : C), r.app (L.obj X) = s.app (L.obj X)) : r = s :=
-  Localization.natTrans_ext L W h
+  End.ext (Localization.natTrans_ext L W h)
 
 lemma localization_one :
     (1 : CatCenter C).localization L W = 1 :=
@@ -56,7 +53,7 @@ lemma localization_one :
 
 lemma localization_mul :
     (r * s).localization L W = r.localization L W * s.localization L W :=
-  ext_of_localization L W _ _ (fun X => by simp)
+  ext_of_localization L W _ _ (fun X => by simp [mul_app])
 
 section Preadditive
 

@@ -2,23 +2,21 @@
 Copyright (c) 2025 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.ModuleCat.Basic
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.ModuleCat
-public import Tengoku.Seed.Algebra.Module.LocalizedModule.Exact
 public import Tengoku.Seed.RingTheory.Localization.Module
 
-/-!
+import Tengoku.Seed.Algebra.Module.LocalizedModule.Exact
 
+/-!
 # Localized Module in ModuleCat
 
 For a ring `R` satisfying `[Small.{v} R]` and a submonoid `S` of `R`,
 this file defines an exact functor `ModuleCat.{v} R ⥤ ModuleCat.{v} (Localization S)`,
 see `ModuleCat.localizedModuleFunctor`.
-
 -/
 
 @[expose] public section

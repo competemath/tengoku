@@ -2,31 +2,28 @@
 Copyright (c) 2022 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 public import Tengoku.Seed.NumberTheory.GaussSum
+public import Tengoku.Seed.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 
 /-!
 # Quadratic characters of finite fields
 
 Further facts relying on Gauss sums.
-
 -/
 
 public section
 
-
 /-!
-### Basic properties of the quadratic character
+## Basic properties of the quadratic character
 
 We prove some properties of the quadratic character.
 We work with a finite field `F` here.
 The interesting case is when the characteristic of `F` is odd.
 -/
-
 
 section SpecialValues
 

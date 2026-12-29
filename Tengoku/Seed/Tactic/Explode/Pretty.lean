@@ -2,7 +2,7 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Evgenia Karunus, Kyle Miller
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,7 +25,7 @@ namespace Mathlib.Explode
 Given a list of `MessageData`s, make them of equal length.
 We need this in order to form columns in our Fitch table.
 
-```lean
+```code lean
 padRight ["hi", "hello"] = ["hi   ", "hello"]
 ```
 -/

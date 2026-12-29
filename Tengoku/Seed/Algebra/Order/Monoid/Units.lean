@@ -2,12 +2,12 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Mario Carneiro, Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Hom.Basic
 public import Tengoku.Seed.Algebra.Group.Units.Defs
+public import Tengoku.Seed.Order.Hom.Basic
 
 /-!
 # Units in ordered monoids
@@ -42,7 +42,6 @@ instance [Monoid α] [LinearOrder α] : Max αˣ where
 @[to_additive]
 instance [Monoid α] [LinearOrder α] : Min αˣ where
   min a b := if a ≤ b then a else b
-
 
 @[to_additive (attr := simp, norm_cast)]
 theorem max_val [Monoid α] [LinearOrder α] (a b : αˣ) : (max a b).val = max a.val b.val := by

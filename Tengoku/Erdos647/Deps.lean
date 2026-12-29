@@ -1,1 +1,0 @@
--- Erdos647: a factory bundle (data/intake/erdos647). This file only marks the library for Tengoku/All.lean.

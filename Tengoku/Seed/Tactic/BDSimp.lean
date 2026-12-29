@@ -2,7 +2,7 @@
 Copyright (c) 2026 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -27,7 +27,7 @@ reflexivity, while `dsimp` requires the proof to hold at `.instances` transparen
 This tactic is a temporary workaround.
 `bdsimp` also rewrites in depended-on positions, which means the result can fail to typecheck at
 the expected `.instances` transparency level. For example:
-```lean
+```code lean
 @[expose] def two := 2
 @[defeq] lemma two_eq : two = 2 := by rfl
 instance : NeZero two := inferInstanceAs (NeZero 2)

@@ -2,14 +2,12 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Filtered
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Filtered
-public import Tengoku.Seed.CategoryTheory.Limits.Types.Filtered
-public import Tengoku.Seed.CategoryTheory.MorphismProperty.Basic
 public import Tengoku.Seed.CategoryTheory.Presentable.Basic
 
 /-!
@@ -17,11 +15,9 @@ public import Tengoku.Seed.CategoryTheory.Presentable.Basic
 
 We define finitely presentable objects as a synonym for `ℵ₀`-presentable objects,
 and link this definition with the preservation of filtered colimits.
-
 -/
 
 @[expose] public section
-
 
 universe w v' v u' u
 
@@ -30,8 +26,6 @@ namespace CategoryTheory
 open Limits Opposite Cardinal
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
-
-attribute [local instance] fact_isRegular_aleph0
 
 /-- A functor `F : C ⥤ D` is finitely accessible if it is `ℵ₀`-accessible.
 Equivalently, it preserves all filtered colimits.

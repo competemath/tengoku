@@ -2,12 +2,11 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Tengoku.Seed.Algebra.Homology.ShortComplex.Abelian
 public import Tengoku.Seed.Algebra.Homology.SpectralSequence.ComplexShape
 
 /-!
@@ -20,7 +19,6 @@ for the objects on each page (e.g. `κ := ℤ × ℤ` or `κ := ℕ × ℕ`).
 A spectral sequence is defined as the data of a sequence of homological complexes
 (the pages) and a sequence of isomorphisms between the homology of a page and the
 next page.
-
 -/
 
 @[expose] public section
@@ -75,9 +73,6 @@ instance : Category (SpectralSequence C c r₀) where
       comm r r' hrr' pq hr := by
         simp [HomologicalComplex.homologyMap_comp, assoc, g.comm r r', f.comm_assoc r r'] }
 
-/--
-@isnad1 id=eq.1h8v.s7.74c1accafe3c from=seed src=0 shape=ccad5375 vocab=23f662c5
--/
 @[ext]
 lemma hom_ext {E E' : SpectralSequence C c r₀} {f f' : E ⟶ E'}
     (h : ∀ (r : ℤ) (hr : r₀ ≤ r), f.hom r = f'.hom r) :
@@ -91,13 +86,12 @@ variable (C c r₀)
 
 /-- The functor `SpectralSequence C c r₀ ⥤ HomologicalComplex C (c r)` which
 sends a spectral sequence to its `r`th page. -/
-@[simps]
+@[simps, implicit_reducible]
 def pageFunctor (r : ℤ) (hr : r₀ ≤ r := by lia) :
     SpectralSequence C c r₀ ⥤ HomologicalComplex C (c r) where
   obj E := E.page r
   map f := f.hom r
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The natural isomorphism between the homology of a spectral sequence on the
 object `pq : κ` of the `r`th page and the corresponding object on the next page. -/
 @[simps!]

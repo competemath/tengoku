@@ -2,13 +2,13 @@
 Copyright (c) 2021 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash, Jonathan Reich
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Lie.Free
 public import Tengoku.Seed.Algebra.Lie.Quotient
-public import Tengoku.Seed.LinearAlgebra.Matrix.Cartan
+public import Tengoku.Seed.LinearAlgebra.Matrix.Cartan.Basic
 
 /-!
 # Serre construction of Lie algebras from Cartan matrices
@@ -16,7 +16,7 @@ public import Tengoku.Seed.LinearAlgebra.Matrix.Cartan
 This file provides the Serre construction of Lie algebras from Cartan matrices.
 Given a Cartan matrix `A`, we construct a Lie algebra as a quotient of the free Lie algebra
 on generators `{H_i, E_i, F_i}` by the Serre relations:
-$$
+$$`
 \begin{align}
   [H_i, H_j] &= 0\\
   [E_i, F_i] &= H_i\\
@@ -26,7 +26,7 @@ $$
   ad(E_i)^{1 - A_{ij}}(E_j) &= 0 \quad\text{if $i \ne j$}\\
   ad(F_i)^{1 - A_{ij}}(F_j) &= 0 \quad\text{if $i \ne j$}\\
 \end{align}
-$$
+`
 
 ## Main definitions
 
@@ -48,9 +48,10 @@ However the difference is illusory since the construction stays inside the Lie s
 
 ## References
 
-* [N. Bourbaki, *Lie Groups and Lie Algebras, Chapters 4--6*](bourbaki1968)
-* [N. Bourbaki, *Lie Groups and Lie Algebras, Chapters 7--9*](bourbaki1975b) chapter VIII, §4.3
-* [J.P. Serre, *Complex Semisimple Lie Algebras*](serre1965) chapter VI, appendix
+* {cite "bourbaki1968"}[N. Bourbaki, _Lie Groups and Lie Algebras, Chapters 4--6_]
+* {cite "bourbaki1975b"}[N. Bourbaki, _Lie Groups and Lie Algebras, Chapters 7--9_],
+  chapter VIII, §4.3
+* {cite "serre1965"}[J.-P. Serre, _Complex Semisimple Lie Algebras_], chapter VI, appendix
 
 ## Tags
 
@@ -139,10 +140,12 @@ end CartanMatrix
 
 variable [DecidableEq B]
 
-/-- The Lie algebra corresponding to a Cartan matrix.
+/--
+The Lie algebra corresponding to a Cartan matrix.
 
 Note that it is defined for any matrix of integers. Its value for non-Cartan matrices should be
-regarded as junk. -/
+regarded as junk.
+-/
 def Matrix.ToLieAlgebra :=
   FreeLieAlgebra R _ ⧸ CartanMatrix.Relations.toIdeal R CM
 deriving LieRing, Inhabited, LieAlgebra R

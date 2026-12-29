@@ -2,27 +2,23 @@
 Copyright (c) 2021 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Polynomial.Coeff
-public import Tengoku.Seed.Data.Nat.Choose.Basic
 
 /-!
-
 # Vandermonde's identity
 
 In this file we prove Vandermonde's identity (`Nat.add_choose_eq`):
 `(m + n).choose k = ∑ (i, j) ∈ antidiagonal k, m.choose i * n.choose j`
 
 We follow the algebraic proof from
-https://en.wikipedia.org/wiki/Vandermonde%27s_identity#Algebraic_proof .
-
+{url}`https://en.wikipedia.org/wiki/Vandermonde%27s_identity#Algebraic_proof` .
 -/
 
 public section
-
 
 open Polynomial Finset Finset.Nat
 

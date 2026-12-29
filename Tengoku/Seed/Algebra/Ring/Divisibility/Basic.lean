@@ -2,13 +2,14 @@
 Copyright (c) 2014 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Floris van Doorn, Yury Kudryashov, Neil Strickland
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Divisibility.Hom
-public import Tengoku.Seed.Algebra.Group.Equiv.Basic
 public import Tengoku.Seed.Algebra.Ring.Defs
+
+import Tengoku.Seed.Algebra.Group.Equiv.Basic
 
 /-!
 # Lemmas about divisibility in rings
@@ -20,21 +21,11 @@ imports. Further results about divisibility in rings may be found in
 
 @[expose] public section
 
-
 variable {α β : Type*}
 
 section Semigroup
 
 variable [Semigroup α] [Semigroup β] {F : Type*} [EquivLike F α β] [MulEquivClass F α β]
-
-theorem map_dvd_iff (f : F) {a b} : f a ∣ f b ↔ a ∣ b :=
-  let f := MulEquivClass.toMulEquiv f
-  ⟨fun h ↦ by rw [← f.left_inv a, ← f.left_inv b]; exact map_dvd f.symm h, map_dvd f⟩
-
-theorem map_dvd_iff_dvd_symm (f : F) {a : α} {b : β} :
-    f a ∣ b ↔ a ∣ (MulEquivClass.toMulEquiv f).symm b := by
-  obtain ⟨c, rfl⟩ : ∃ c, f c = b := EquivLike.surjective f b
-  simp [map_dvd_iff]
 
 theorem MulEquiv.decompositionMonoid (f : F) [DecompositionMonoid β] : DecompositionMonoid α where
   primal a b c h := by

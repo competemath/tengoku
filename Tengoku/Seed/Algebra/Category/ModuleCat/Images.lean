@@ -2,12 +2,11 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Abelian
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Images
 
 /-!
 # The category of R-modules has images.
@@ -33,8 +32,7 @@ section
 
 -- implementation details of `HasImage` for ModuleCat; use the API, not these
 /-- The image of a morphism in `ModuleCat R` is just the bundling of `LinearMap.range f` -/
-def image : ModuleCat R :=
-  ModuleCat.of R (LinearMap.range f.hom)
+def image : ModuleCat R := ↧f.hom.range
 
 /-- The inclusion of `image f` into the target -/
 def image.ι : image f ⟶ H :=
@@ -47,9 +45,6 @@ instance : Mono (image.ι f) :=
 def factorThruImage : G ⟶ image f :=
   ofHom f.hom.rangeRestrict
 
-/--
-@isnad1 id=eq.0h4v.s6.0fd008ef72e7 from=seed src=0 shape=3e6f5928 vocab=4a2c99fa
--/
 theorem image.fac : factorThruImage f ≫ image.ι f = f :=
   rfl
 
@@ -61,29 +56,26 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- The universal property for the image factorisation -/
 noncomputable def image.lift (F' : MonoFactorisation f) : image f ⟶ F'.I :=
   ofHom
-  { toFun := (fun x => F'.e (Classical.indefiniteDescription _ x.2).1 : image f → F'.I)
+  { toFun := (fun x => F'.e (Classical.indefiniteDescription _ x.property).val : image f → F'.I)
     map_add' := fun x y => by
       apply (mono_iff_injective F'.m).1
       · infer_instance
       rw [map_add]
       change (F'.e ≫ F'.m) _ = (F'.e ≫ F'.m) _ + (F'.e ≫ F'.m) _
-      simp_rw [F'.fac, (Classical.indefiniteDescription (fun z => f z = _) _).2]
+      simp_rw [F'.fac, (Classical.indefiniteDescription (fun z => f z = _) _).property]
       rfl
     map_smul' := fun c x => by
       apply (mono_iff_injective F'.m).1
       · infer_instance
       rw [map_smul]
       change (F'.e ≫ F'.m) _ = _ • (F'.e ≫ F'.m) _
-      simp_rw [F'.fac, (Classical.indefiniteDescription (fun z => f z = _) _).2]
+      simp_rw [F'.fac, (Classical.indefiniteDescription (fun z => f z = _) _).property]
       rfl }
 
-/--
-@isnad1 id=eq.0h5v.s6.ecd5a713f0ec from=seed src=0 shape=f7339aef vocab=84ff54bf
--/
 theorem image.lift_fac (F' : MonoFactorisation f) : image.lift F' ≫ F'.m = image.ι f := by
   ext x
   change (F'.e ≫ F'.m) _ = _
-  rw [F'.fac, (Classical.indefiniteDescription _ x.2).2]
+  rw [F'.fac, (Classical.indefiniteDescription _ x.property).property]
   rfl
 
 end
@@ -102,20 +94,14 @@ noncomputable def isImage : IsImage (monoFactorisation f) where
 
 /-- The categorical image of a morphism in `ModuleCat R` agrees with the linear algebraic range. -/
 noncomputable def imageIsoRange {G H : ModuleCat.{v} R} (f : G ⟶ H) :
-    Limits.image f ≅ ModuleCat.of R (LinearMap.range f.hom) :=
+    Limits.image f ≅ ↧f.hom.range :=
   IsImage.isoExt (Image.isImage f) (isImage f)
 
-/--
-@isnad1 id=eq.0h4v.s10.e14f7268fe6e from=seed src=0 shape=d3c4ce13 vocab=12968ce0
--/
 @[simp, reassoc, elementwise]
 theorem imageIsoRange_inv_image_ι {G H : ModuleCat.{v} R} (f : G ⟶ H) :
     (imageIsoRange f).inv ≫ Limits.image.ι f = ModuleCat.ofHom (LinearMap.range f.hom).subtype :=
   IsImage.isoExt_inv_m _ _
 
-/--
-@isnad1 id=eq.0h4v.s10.8924d88f0532 from=seed src=0 shape=1d0e7f67 vocab=57a3a5d9
--/
 @[simp, reassoc, elementwise]
 theorem imageIsoRange_hom_subtype {G H : ModuleCat.{v} R} (f : G ⟶ H) :
     (imageIsoRange f).hom ≫ ModuleCat.ofHom (LinearMap.range f.hom).subtype = Limits.image.ι f := by

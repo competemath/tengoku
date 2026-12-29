@@ -2,12 +2,12 @@
 Copyright (c) 2022 Praneeth Kolichala. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Praneeth Kolichala
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.PUnit
 public import Tengoku.Seed.AlgebraicTopology.FundamentalGroupoid.Basic
+public import Tengoku.Seed.CategoryTheory.PUnit
 
 /-!
 # Fundamental groupoid of punit
@@ -16,7 +16,6 @@ The fundamental groupoid of punit is naturally isomorphic to `CategoryTheory.Dis
 -/
 
 @[expose] public section
-
 
 noncomputable section
 

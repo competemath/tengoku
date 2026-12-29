@@ -2,11 +2,10 @@
 Copyright (c) 2022 Yaël Dillies, Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies, Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Prod.Lex
 public import Tengoku.Seed.SetTheory.Ordinal.Rank
 
 /-!
@@ -18,14 +17,15 @@ well-founded order.
 ## Proof idea
 
 We can map our order into two well-orders:
-* the first map respects the order but isn't necessarily injective. Namely, this is the *rank*
-  function `IsWellFounded.rank : α → Ordinal`.
+
+* the first map respects the order but isn't necessarily injective. Namely, this is the _rank_
+  function `WellFounded.rank : α → Ordinal`.
 * the second map is injective but doesn't necessarily respect the order. This is an arbitrary
   embedding into `Cardinal` given by `embeddingToCardinal`.
 
 Then their lexicographic product is a well-founded linear order which our original order injects in.
 
-## Implementation note
+## Implementation notes
 
 The definition in `mathlib` 3 used an auxiliary well-founded order on `α` lifted from `Cardinal`,
 instead of using `Cardinal` directly. The new definition is definitionally equal
@@ -38,18 +38,18 @@ well-founded relation, well order, extension
 
 @[expose] public section
 
-
 universe u
 
 variable {α : Type u} {r : α → α → Prop}
 
-namespace IsWellFounded
+namespace WellFounded
 
-variable {α : Type u} (r : α → α → Prop) [IsWellFounded α r]
+variable {α : Type u} (r : α → α → Prop) [WellFounded r]
 
-/-- An arbitrary well order on `α` that extends `r`.
+/--
+An arbitrary well order on `α` that extends `r`.
 
-The construction maps `r` into two well-orders: the first map is `IsWellFounded.rank`, which is not
+The construction maps `r` into two well-orders: the first map is `WellFounded.rank`, which is not
 necessarily injective but respects the order `r`; the other map is the identity (with an arbitrarily
 chosen well-order on `α`), which is injective but doesn't respect `r`.
 
@@ -60,11 +60,11 @@ arbitrary well-order to serve as a tiebreak between two elements of same rank.
 @[instance_reducible]
 noncomputable def wellOrderExtension : LinearOrder α :=
   @LinearOrder.lift' α (Ordinal ×ₗ Cardinal) _ (fun a : α => (rank r a, embeddingToCardinal a))
-    fun _ _ h => embeddingToCardinal.injective <| congr_arg Prod.snd h
+    fun _ _ h => embeddingToCardinal.injective congr($(h).snd)
 
-instance wellOrderExtension.isWellFounded_lt : IsWellFounded α (wellOrderExtension r).lt :=
-  ⟨InvImage.wf (fun a : α => (rank r a, embeddingToCardinal a)) <|
-    Ordinal.lt_wf.prod_lex Cardinal.lt_wf⟩
+instance wellOrderExtension.wellFounded_lt : WellFounded (wellOrderExtension r).lt :=
+  InvImage.wf (fun a : α => (rank r a, embeddingToCardinal a)) <|
+    Ordinal.lt_wf.prod_lex Cardinal.lt_wf
 
 instance wellOrderExtension.isWellOrder_lt : IsWellOrder α (wellOrderExtension r).lt where
 
@@ -72,7 +72,7 @@ instance wellOrderExtension.isWellOrder_lt : IsWellOrder α (wellOrderExtension 
 theorem exists_well_order_ge : ∃ s, r ≤ s ∧ IsWellOrder α s :=
   ⟨(wellOrderExtension r).lt, fun _ _ h => Prod.Lex.left _ _ (rank_lt_of_rel h), ⟨⟩⟩
 
-end IsWellFounded
+end WellFounded
 
 /-- A type alias for `α`, intended to extend a well-founded order on `α` to a well-order. -/
 def WellOrderExtension (α : Type*) : Type _ := α
@@ -86,10 +86,6 @@ def toWellOrderExtension : α ≃ WellOrderExtension α :=
 noncomputable instance [LT α] [h : WellFoundedLT α] : LinearOrder (WellOrderExtension α) :=
   fast_instance% h.wellOrderExtension
 
-instance WellOrderExtension.wellFoundedLT [LT α] [WellFoundedLT α] :
-    WellFoundedLT (WellOrderExtension α) :=
-  IsWellFounded.wellOrderExtension.isWellFounded_lt (α := α) (· < ·)
-
 theorem toWellOrderExtension_strictMono [Preorder α] [WellFoundedLT α] :
     StrictMono (toWellOrderExtension : α → WellOrderExtension α) := fun _ _ h =>
-  Prod.Lex.left _ _ <| IsWellFounded.rank_lt_of_rel h
+  Prod.Lex.left _ _ <| WellFounded.rank_lt_of_rel h

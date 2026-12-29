@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Filtered
 In this file, we show that if `C` is a filtered finally small category
 that is locally small, there exists a final functor `D ⥤ C` from
 a small filtered category. The dual result is also obtained.
-
 -/
 
 @[expose] public section

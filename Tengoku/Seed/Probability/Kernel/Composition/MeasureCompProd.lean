@@ -2,12 +2,11 @@
 Copyright (c) 2023 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.MeasureTheory.Measure.Decomposition.Lebesgue
-public import Tengoku.Seed.MeasureTheory.Measure.Prod
 public import Tengoku.Seed.Probability.Kernel.Composition.CompProd
 
 /-!
@@ -196,14 +195,30 @@ lemma setLIntegral_compProd [SFinite μ] [IsSFiniteKernel κ]
 
 end Integral
 
-lemma dirac_compProd_apply [MeasurableSingletonClass α] {a : α} [IsSFiniteKernel κ]
-    {s : Set (α × β)} (hs : MeasurableSet s) :
+/-- The composition-product as a `bind`. -/
+lemma compProd_eq_bind_prodMk (μ : Measure α) [SFinite μ] (κ : Kernel α β) [IsSFiniteKernel κ] :
+    μ ⊗ₘ κ = μ.bind fun a ↦ (κ a).map (Prod.mk a) := by
+  ext s hs
+  rw [compProd_apply hs, Measure.bind_apply hs Kernel.measurable_map_prodMk_left.aemeasurable]
+  simp [Measure.map_apply measurable_prodMk_left hs]
+
+lemma dirac_compProd (a : α) [IsSFiniteKernel κ] :
+    Measure.dirac a ⊗ₘ κ = (κ a).map (Prod.mk a) := by
+  rw [compProd_eq_bind_prodMk, Measure.dirac_bind Kernel.measurable_map_prodMk_left]
+
+lemma dirac_compProd_apply₀ {a : α} [IsSFiniteKernel κ] {s : Set (α × β)}
+    (hs : NullMeasurableSet s (Measure.dirac a ⊗ₘ κ)) :
     (Measure.dirac a ⊗ₘ κ) s = κ a (Prod.mk a ⁻¹' s) := by
-  rw [compProd_apply hs, lintegral_dirac]
+  rw [dirac_compProd] at hs ⊢
+  exact map_apply₀ measurable_prodMk_left.aemeasurable hs
+
+lemma dirac_compProd_apply [MeasurableSingletonClass α] {a : α} [IsSFiniteKernel κ]
+    (s : Set (α × β)) : (Measure.dirac a ⊗ₘ κ) s = κ a (Prod.mk a ⁻¹' s) := by
+  rw [dirac_compProd, (measurableEmbedding_prodMk_left a).map_apply]
 
 lemma dirac_unit_compProd (κ : Kernel Unit β) [IsSFiniteKernel κ] :
-    Measure.dirac () ⊗ₘ κ = (κ ()).map (Prod.mk ()) := by
-  ext s hs; rw [dirac_compProd_apply hs, Measure.map_apply measurable_prodMk_left hs]
+    Measure.dirac () ⊗ₘ κ = (κ ()).map (Prod.mk ()) :=
+  dirac_compProd ()
 
 lemma dirac_unit_compProd_const (μ : Measure β) [SFinite μ] :
     Measure.dirac () ⊗ₘ Kernel.const Unit μ = μ.map (Prod.mk ()) := by
@@ -257,7 +272,7 @@ section AbsolutelyContinuous
 lemma AbsolutelyContinuous.compProd_left [SFinite ν] (hμν : μ ≪ ν) (κ : Kernel α β) :
     μ ⊗ₘ κ ≪ ν ⊗ₘ κ := by
   by_cases hκ : IsSFiniteKernel κ
-  · have : SFinite μ := sFinite_of_absolutelyContinuous hμν
+  · have : SFinite μ := sfinite_of_absolutelyContinuous hμν
     refine Measure.AbsolutelyContinuous.mk fun s hs hs_zero ↦ ?_
     rw [Measure.compProd_apply hs, lintegral_eq_zero_iff (Kernel.measurable_kernel_prodMk_left hs)]
       at hs_zero ⊢
@@ -277,7 +292,7 @@ lemma AbsolutelyContinuous.compProd_right [SFinite μ] [IsSFiniteKernel η]
 lemma AbsolutelyContinuous.compProd [SFinite ν] [IsSFiniteKernel η]
     (hμν : μ ≪ ν) (hκη : ∀ᵐ a ∂μ, κ a ≪ η a) :
     μ ⊗ₘ κ ≪ ν ⊗ₘ η :=
-  have : SFinite μ := sFinite_of_absolutelyContinuous hμν
+  have : SFinite μ := sfinite_of_absolutelyContinuous hμν
   (Measure.AbsolutelyContinuous.compProd_right hκη).trans (hμν.compProd_left _)
 
 lemma absolutelyContinuous_of_compProd [SFinite μ] [IsSFiniteKernel κ] [h_zero : ∀ a, NeZero (κ a)]

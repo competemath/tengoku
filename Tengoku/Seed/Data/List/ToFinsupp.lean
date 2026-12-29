@@ -2,32 +2,30 @@
 Copyright (c) 2022 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Embedding
 public import Tengoku.Seed.Algebra.Group.Finsupp
-public import Tengoku.Seed.Algebra.Group.Nat.Defs
 public import Tengoku.Seed.Data.List.GetD
 
 /-!
-
 # Lists as finsupp
 
 ## Main definitions
 
-- `List.toFinsupp`: Interpret a list as a finitely supported function, where the indexing type is
+* `List.toFinsupp`: Interpret a list as a finitely supported function, where the indexing type is
   `ℕ`, and the values are either the elements of the list (accessing by indexing) or `0` outside of
   the list.
 
 ## Main theorems
 
-- `List.toFinsupp_eq_sum_map_enum_single`: A `l : List M` over `M` an `AddMonoid`, when interpreted
+* `List.toFinsupp_eq_sum_map_enum_single`: A `l : List M` over `M` an `AddMonoid`, when interpreted
   as a finitely supported function, is equal to the sum of `Finsupp.single` produced by mapping over
   `List.enum l`.
 
-## Implementation details
+## Implementation notes
 
 The functions defined here rely on a decidability predicate that each element in the list
 can be decidably determined to be not equal to zero or that one can decide one is out of the
@@ -42,7 +40,8 @@ namespace List
 
 variable {M : Type*} [Zero M] (l : List M) [DecidablePred (getD l · 0 ≠ 0)] (n : ℕ)
 
-/-- Indexing into a `l : List M`, as a finitely-supported function,
+/--
+Indexing into a `l : List M`, as a finitely-supported function,
 where the support are all the indices within the length of the list
 that index to a non-zero value. Indices beyond the end of the list are sent to 0.
 
@@ -97,7 +96,7 @@ theorem toFinsupp_append {R : Type*} [AddZeroClass R] (l₁ l₂ : List R)
     toFinsupp (l₁ ++ l₂) =
       toFinsupp l₁ + (toFinsupp l₂).embDomain (addLeftEmbedding l₁.length) := by
   ext n
-  simp only [toFinsupp_apply, Finsupp.add_apply]
+  simp only [toFinsupp_apply, add_apply]
   cases lt_or_ge n l₁.length with
   | inl h =>
     rw [getD_append _ _ _ _ h, Finsupp.embDomain_of_notMem_range, add_zero]
@@ -123,7 +122,6 @@ theorem toFinsupp_concat_eq_toFinsupp_add_single {R : Type*} [AddZeroClass R] (x
     toFinsupp (xs ++ [x]) = toFinsupp xs + Finsupp.single xs.length x := by
   classical rw [toFinsupp_append, toFinsupp_singleton, Finsupp.embDomain_single,
     addLeftEmbedding_apply, add_zero]
-
 
 theorem toFinsupp_eq_sum_mapIdx_single {R : Type*} [AddMonoid R] (l : List R)
     [DecidablePred (getD l · 0 ≠ 0)] :

@@ -2,11 +2,10 @@
 Copyright (c) 2025 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Complex.UpperHalfPlane.Topology
 public import Tengoku.Seed.NumberTheory.ModularForms.QExpansion
 
 /-!
@@ -20,7 +19,6 @@ We show this function is (weight 0) invariant under `Γ` if `f, f'` are (weight 
 -/
 
 @[expose] public section
-
 
 open UpperHalfPlane Asymptotics Filter
 
@@ -59,9 +57,7 @@ lemma petersson_slash (k : ℤ) (f f' : ℍ → ℂ) (g : GL (Fin 2) ℝ) (τ : 
 
 lemma petersson_slash_SL (k : ℤ) (f f' : ℍ → ℂ) (g : SL(2, ℤ)) (τ : ℍ) :
     petersson k (f ∣[k] g) (f' ∣[k] g) τ = petersson k f f' (g • τ) := by
-  -- need to disable a simp lemma as it works against `Matrix.SpecialLinearGroup.det_coe`
-  simp [σ, ModularForm.SL_slash, petersson_slash,
-    -Matrix.SpecialLinearGroup.map_apply_coe]
+  simp [σ, ModularForm.SL_slash, petersson_slash]
 
 lemma petersson_symm (k : ℤ) (f f' : ℍ → ℂ) (τ : ℍ) :
     petersson k f' f τ = conj (petersson k f f' τ) := by

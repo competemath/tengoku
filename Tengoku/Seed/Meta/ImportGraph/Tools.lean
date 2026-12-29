@@ -2,14 +2,16 @@
 Copyright (c) 2023 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Paul Lezeau
-Changed for Tengoku: copied from import-graph (leanprover-community/import-graph at d8823026ac7e); import paths rewritten.
+Changed for Tengoku: copied from import-graph (leanprover-community/import-graph at f056aa77bfb9); import paths rewritten.
 -/
 module
 
 public meta import Tengoku.Seed.Meta.ImportGraph.Tools.FindHome
 public meta import Tengoku.Seed.Meta.ImportGraph.Tools.ImportDiff
 public meta import Tengoku.Seed.Meta.ImportGraph.Tools.MinImports
+public meta import Tengoku.Seed.Meta.ImportGraph.Tools.NormImports
 public meta import Tengoku.Seed.Meta.ImportGraph.Tools.RedundantImports
+public meta import Tengoku.Seed.Meta.ImportGraph.Tools.ShowImports
 
 /-!
 # Tools for analyzing imports.

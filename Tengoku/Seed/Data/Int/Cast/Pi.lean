@@ -2,12 +2,13 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Int.Notation
-public import Tengoku.Seed.Tactic.Push.Attr
+
+import Tengoku.Seed.Tactic.Push.Attr
 
 /-!
 # Cast of integers to function types
@@ -30,7 +31,7 @@ variable {ι : Type*} {π : ι → Type*} [∀ i, IntCast (π i)]
 instance instIntCast : IntCast (∀ i, π i) where intCast n _ := n
 
 @[simp]
-theorem intCast_apply (n : ℤ) (i : ι) : (n : ∀ i, π i) i = n :=
+protected theorem intCast_apply (n : ℤ) (i : ι) : (n : ∀ i, π i) i = n :=
   rfl
 
 @[push ←]

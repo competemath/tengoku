@@ -2,23 +2,20 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.Grp.Abelian
-public import Tengoku.Seed.Algebra.Category.Grp.EpiMono
-public import Tengoku.Seed.Algebra.Category.Grp.Zero
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.Ab
 public import Tengoku.Seed.CategoryTheory.Abelian.SerreClass.Basic
-public import Tengoku.Seed.Data.Finite.Prod
+
+import Tengoku.Seed.Algebra.Category.Grp.Zero
 
 /-!
 # The Serre class of finite abelian groups
 
 In this file, we define `isFinite : ObjectProperty AddCommGrpCat` and show
 that it is a Serre class.
-
 -/
 
 @[expose] public section
@@ -34,14 +31,11 @@ in the category of abelian groups. -/
 def isFinite : ObjectProperty AddCommGrpCat.{u} :=
   fun M ↦ Finite M
 
-/--
-@isnad1 id=iff.0h1v.s3.04c7993002ac from=seed src=0 shape=56a69fcb vocab=fcb52b01
--/
 @[simp]
 lemma prop_isFinite_iff (M : AddCommGrpCat.{u}) : isFinite M ↔ Finite M := Iff.rfl
 
 instance : isFinite.{u}.IsSerreClass where
-  exists_zero := ⟨.of PUnit, isZero_of_subsingleton _,
+  exists_zero := ⟨↧PUnit, isZero_of_subsingleton _,
     by rw [prop_isFinite_iff]; infer_instance⟩
   prop_of_mono {M N} f hf hN := by
     rw [AddCommGrpCat.mono_iff_injective] at hf

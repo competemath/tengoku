@@ -2,15 +2,16 @@
 Copyright (c) 2021 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Eric Rodriguez
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Finprod
 public import Tengoku.Seed.Algebra.Group.ConjFinite
-public import Tengoku.Seed.Algebra.Group.Subgroup.Finite
 public import Tengoku.Seed.Data.Set.Card
 public import Tengoku.Seed.GroupTheory.Subgroup.Center
+
+import Tengoku.Seed.Algebra.Group.Subgroup.Finite
 
 /-!
 # Class Equation
@@ -22,7 +23,6 @@ This file establishes the class equation for finite groups.
 * `Group.card_center_add_sum_card_noncenter_eq_card`: The **class equation** for finite groups.
   The cardinality of a group is equal to the size of its center plus the sum of the size of all its
   nontrivial conjugacy classes. Also `Group.nat_card_center_add_sum_card_noncenter_eq_card`.
-
 -/
 
 public section
@@ -57,7 +57,7 @@ theorem Group.nat_card_center_add_sum_card_noncenter_eq_card [Finite G] :
   simp only [Nat.card_eq_fintype_card, Set.toFinset_card]
   congr 1
   swap
-  · convert! finsum_cond_eq_sum_of_cond_iff _ _
+  · convert finsum_cond_eq_sum_of_cond_iff _ _
     simp [Set.mem_toFinset]
   calc
     Fintype.card (Subgroup.center G) = Fintype.card ((noncenter G)ᶜ : Set _) :=
@@ -77,7 +77,7 @@ theorem Group.card_center_add_sum_card_noncenter_eq_card (G) [Group G]
     [∀ x : ConjClasses G, Fintype x.carrier] [Fintype G] [Fintype <| Subgroup.center G]
     [Fintype <| noncenter G] : Fintype.card (Subgroup.center G) +
     ∑ x ∈ (noncenter G).toFinset, x.carrier.toFinset.card = Fintype.card G := by
-  convert! Group.nat_card_center_add_sum_card_noncenter_eq_card G using 2
+  convert Group.nat_card_center_add_sum_card_noncenter_eq_card G using 2
   · simp
   · rw [← finsum_set_coe_eq_finsum_mem (noncenter G), finsum_eq_sum_of_fintype,
       ← Finset.sum_set_coe]

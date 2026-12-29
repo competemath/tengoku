@@ -3,7 +3,7 @@ Copyright (c) 2023 Antoine Chambert-Loir and María Inés de Frutos-Fernández. 
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir, María Inés de Frutos-Fernández, Eric Wieser, Bhavik Mehta,
   Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,7 +26,6 @@ We define it using `Finset.piAntidiag s n`, the corresponding antidiagonal in `�
 
 * `Finset.finsuppAntidiag s n`: Finset of all finitely supported functions `f : ι →₀ μ` with support
   contained in `s` and such that the sum of its values equals `n : μ`.
-
 -/
 
 @[expose] public section
@@ -44,8 +43,8 @@ variable [DecidableEq ι] [AddCommMonoid μ] [HasAntidiagonal μ] [DecidableEq �
 
 /-- The finset of functions `ι →₀ μ` with support contained in `s` and sum equal to `n`. -/
 def finsuppAntidiag (s : Finset ι) (n : μ) : Finset (ι →₀ μ) :=
-  (piAntidiag s n).attach.map ⟨fun f ↦ ⟨s.filter (f.1 · ≠ 0), f.1, by
-    simpa using (mem_piAntidiag.1 f.2).2⟩, fun _ _ hfg ↦ Subtype.ext (congr_arg (⇑) hfg)⟩
+  (piAntidiag s n).attach.map ⟨fun f ↦ ⟨s.filter (f.val · ≠ 0), f.val, by
+    simpa using (mem_piAntidiag.1 f.property).2⟩, fun _ _ hfg ↦ Subtype.ext (congr_arg (⇑) hfg)⟩
 
 @[simp] lemma mem_finsuppAntidiag : f ∈ finsuppAntidiag s n ↔ s.sum f = n ∧ f.support ⊆ s := by
   simp [finsuppAntidiag, ← DFunLike.coe_fn_eq, subset_iff]
@@ -144,9 +143,9 @@ lemma mapRange_finsuppAntidiag_eq {e : μ ≃+ μ'} {s : Finset ι} {n : μ} :
     rw [mem_map_equiv, this]
     apply mapRange_finsuppAntidiag_subset
     rw [← mem_map_equiv]
-    convert! hf
+    convert hf
     rw [map_map, hh]
-    convert! map_refl
+    convert map_refl
     apply Function.Embedding.equiv_symm_toEmbedding_trans_toEmbedding
 
 end AddCommMonoid

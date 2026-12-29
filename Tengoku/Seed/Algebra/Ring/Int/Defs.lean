@@ -2,13 +2,13 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.CharZero.Defs
-public import Tengoku.Seed.Algebra.Ring.Defs
 public import Tengoku.Seed.Algebra.Group.Int.Defs
+public import Tengoku.Seed.Algebra.Ring.Defs
 public import Tengoku.Seed.Data.Int.Basic
 public import Tengoku.Seed.Data.Int.Cast.Basic
 
@@ -17,7 +17,7 @@ public import Tengoku.Seed.Data.Int.Cast.Basic
 
 This file contains the commutative ring instance on `ℤ`.
 
-See note [foundational algebra order theory].
+See {library_note}`foundational algebra order theory`.
 -/
 
 public section
@@ -76,7 +76,7 @@ lemma cast_mul_eq_zsmul_cast {α : Type*} [AddGroupWithOne α] :
   induction m <;> simp [_root_.pow_succ, *]
 
 /-!
-### Extra instances to short-circuit type class resolution
+## Extra instances to short-circuit type class resolution
 
 These also prevent non-computable instances like `Int.normedCommRing` being used to construct
 these instances non-computably.

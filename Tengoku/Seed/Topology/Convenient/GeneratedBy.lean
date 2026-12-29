@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Dagur Asgeirsson, Ben Eltschig
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,6 +20,7 @@ all continuous maps `X i → Y`. When the bijection
 we say that `Y` is `X`-generated (typeclass `IsGeneratedBy X Y`).
 
 ## TODO (@joelriou)
+
 * Redefine compactly generated spaces and delta generated spaces using
   these definitions
 * Define the category of `X`-generated spaces and show that it is coreflective in `TopCat`
@@ -27,11 +28,10 @@ we say that `Y` is `X`-generated (typeclass `IsGeneratedBy X Y`).
   spaces is a closed cartesian monoidal category.
 
 ## References
-* [Rainer M. Vogt, *Convenient categories of topological spaces
-  for homotopy theory*][vogt-1971]
-* [Martín Escardó, Jimmie Lawson and Alex Simpson, *Comparing Cartesian closed
-  categories of (core) compactly generated spaces*][escardo-lawson-simpson-2004]
 
+* {cite "vogt-1971"}[R. M. Vogt, _Convenient categories of topological spaces for homotopy theory_]
+* {cite "escardo-lawson-simpson-2004"}[M. Escardó, J. Lawson, A. Simpson,
+  _Comparing Cartesian closed categories of (core) compactly generated spaces_]
 -/
 
 @[expose] public section
@@ -121,7 +121,7 @@ lemma TopologicalSpace.generatedBy_le : generatedBy X ≤ tY :=
 omit tY in
 lemma TopologicalSpace.generatedBy_mono {t₁ t₂ : TopologicalSpace Y} (h : t₁ ≤ t₂) :
     t₁.generatedBy X ≤ t₂.generatedBy X :=
-  iSup₂_le fun i f ↦ le_iSup₂_of_le i ⟨f, continuous_le_rng h @f.2⟩ le_rfl
+  iSup₂_le fun i f ↦ le_iSup₂_of_le i ⟨f, continuous_le_rng h (by fun_prop)⟩ le_rfl
 
 namespace Topology
 

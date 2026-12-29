@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,7 +21,6 @@ Finish the equivalence with `BoolAlg`.
 -/
 
 @[expose] public section
-
 
 universe u
 
@@ -46,9 +45,6 @@ attribute [coe] carrier
 
 attribute [instance] booleanRing
 
-/--
-@isnad1 id=eq.0h1v.s3.f983d66e79ad from=seed src=0 shape=62728698 vocab=b46679c4
--/
 theorem coe_of (α : Type*) [BooleanRing α] : ↥(of α) = α :=
   rfl
 
@@ -59,19 +55,15 @@ variable {R} in
 /-- The type of morphisms in `BoolRing`. -/
 @[ext]
 structure Hom (R S : BoolRing) where
-  private mk ::
+  _mkInternal ::
   /-- The underlying ring hom. -/
   hom' : R →+* S
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 instance : Category BoolRing where
   Hom R S := Hom R S
   id R := ⟨RingHom.id R⟩
   comp f g := ⟨g.hom'.comp f.hom'⟩
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 instance : ConcreteCategory BoolRing (· →+* ·) where
   hom f := f.hom'
   ofHom f := ⟨f⟩
@@ -84,20 +76,15 @@ abbrev Hom.hom {X Y : BoolRing} (f : Hom X Y) :=
 abbrev ofHom {R S : Type u} [BooleanRing R] [BooleanRing S] (f : R →+* S) : of R ⟶ of S :=
   ConcreteCategory.ofHom f
 
-/--
-@isnad1 id=eq.1h4v.s6.6910f9a2b66e from=seed src=0 shape=bce286ca vocab=391cd789
--/
 @[ext]
 lemma hom_ext {R S : BoolRing} {f g : R ⟶ S} (hf : f.hom = g.hom) : f = g :=
   Hom.ext hf
 
 instance hasForgetToCommRing : HasForget₂ BoolRing CommRingCat where
   forget₂ :=
-    { obj := fun R ↦ CommRingCat.of R
+    { obj := fun R ↦ ↧R
       map := fun f ↦ CommRingCat.ofHom f.hom }
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 /-- Constructs an isomorphism of Boolean rings from a ring isomorphism between them. -/
 @[simps]
 def Iso.mk {α β : BoolRing.{u}} (e : α ≃+* β) : α ≅ β where
@@ -122,12 +109,12 @@ instance {R : Type u} [BooleanRing R] :
 
 @[simps]
 instance BoolRing.hasForgetToBoolAlg : HasForget₂ BoolRing BoolAlg where
-  forget₂.obj X := .of (AsBoolAlg X)
+  forget₂.obj X := ↧(AsBoolAlg X)
   forget₂.map f := BoolAlg.ofHom f.hom.asBoolAlg
 
 @[simps]
 instance BoolAlg.hasForgetToBoolRing : HasForget₂ BoolAlg BoolRing where
-  forget₂.obj X := .of (AsBoolRing X)
+  forget₂.obj X := ↧(AsBoolRing X)
   forget₂.map f := BoolRing.ofHom <| BoundedLatticeHom.asBoolRing f.hom
 
 /-- The equivalence between Boolean rings and Boolean algebras. This is actually an isomorphism. -/
@@ -135,7 +122,17 @@ instance BoolAlg.hasForgetToBoolRing : HasForget₂ BoolAlg BoolRing where
 def boolRingCatEquivBoolAlg : BoolRing ≌ BoolAlg where
   functor := forget₂ BoolRing BoolAlg
   inverse := forget₂ BoolAlg BoolRing
-  unitIso := NatIso.ofComponents (fun X => BoolRing.Iso.mk <|
+  unitIso := NatIso.ofComponents (fun X => BoolRing.Iso.mk
     (RingEquiv.asBoolRingAsBoolAlg X).symm) fun {_ _} _ => rfl
   counitIso := NatIso.ofComponents (fun X => BoolAlg.Iso.mk <|
     OrderIso.asBoolAlgAsBoolRing X) fun {_ _} _ => rfl
+
+section Notation
+
+open Lean.PrettyPrinter.Delaborator
+
+/-- This prints `BoolRing.of X` as `↧X`. -/
+@[app_delab BoolRing.of]
+meta def BoolRing.delabOf : Delab := CategoryTheory.delabOf
+
+end Notation

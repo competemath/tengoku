@@ -2,14 +2,16 @@
 Copyright (c) 2024 Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Divisibility.Prod
-public import Tengoku.Seed.Algebra.Polynomial.FieldDivision
+public import Tengoku.Seed.Algebra.Polynomial.Basic
 public import Tengoku.Seed.LinearAlgebra.InvariantBasisNumber
 public import Tengoku.Seed.RingTheory.Artinian.Module
+
+import Tengoku.Seed.Algebra.Divisibility.Prod
+import Tengoku.Seed.Algebra.Polynomial.FieldDivision
 
 /-!
 # Instances related to Artinian rings
@@ -39,6 +41,6 @@ instance : DecompositionMonoid R := MulEquiv.decompositionMonoid (equivPi R)
 
 instance : DecompositionMonoid (Polynomial R) :=
   MulEquiv.decompositionMonoid <|
-    (Polynomial.mapEquiv <| (equivPi R).toRingEquiv).trans (Polynomial.piEquiv _)
+    (Polynomial.mapEquiv (equivPi R).toRingEquiv).trans (Polynomial.piEquiv _)
 
 end IsArtinianRing

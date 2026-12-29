@@ -2,15 +2,13 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Shing Tak Lam, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.NormNum
-public import Tengoku.Seed.Tactic.Ring
 public import Tengoku.Seed.Tactic.Linarith
-public import Tengoku.Seed.Algebra.Order.Group.Nat
-public import Tengoku.Seed.Algebra.Ring.Defs
+public import Tengoku.Seed.Tactic.Ring
+
 import all Init.Data.Repr  -- for exposing `toDigitsCore`
 
 /-!
@@ -67,6 +65,7 @@ theorem digitsAux_def (b : ℕ) (h : 2 ≤ b) (n : ℕ) (w : 0 < n) :
 of a natural number `n` in a specified base `b`.
 
 In any base, we have `ofDigits b L = L.foldr (fun x y ↦ x + b * y) 0`.
+
 * For any `2 ≤ b`, we have `l < b` for any `l ∈ digits b n`,
   and the last digit is not zero.
   This uniquely specifies the behaviour of `digits b`.
@@ -228,7 +227,7 @@ theorem digits_ofDigits (b : ℕ) (h : 1 < b) (L : List ℕ) (w₁ : ∀ l ∈ L
         exact List.mem_cons_of_mem _ m
       · intro h
         rw [List.getLast_cons h] at w₂
-        convert! w₂
+        convert w₂
     · exact w₁ d List.mem_cons_self
     · by_cases h' : L = []
       · rcases h' with rfl
@@ -270,7 +269,6 @@ theorem ofDigits_one (L : List ℕ) : ofDigits 1 L = L.sum := by
 
 This section contains various lemmas of properties relating to `digits` and `ofDigits`.
 -/
-
 
 theorem digits_eq_nil_iff_eq_zero {b n : ℕ} : digits b n = [] ↔ n = 0 := by
   constructor
@@ -384,7 +382,7 @@ theorem ofDigits_lt_base_pow_length {b : ℕ} {l : List ℕ} (hb : 1 < b) (hl : 
 
 /-- Any number m is less than (b+2)^(number of digits in the base b + 2 representation of m) -/
 theorem lt_base_pow_length_digits' {b m : ℕ} : m < (b + 2) ^ (digits (b + 2) m).length := by
-  convert! @ofDigits_lt_base_pow_length' b (digits (b + 2) m) fun _ => digits_lt_base'
+  convert @ofDigits_lt_base_pow_length' b (digits (b + 2) m) fun _ => digits_lt_base'
   rw [ofDigits_digits (b + 2) m]
 
 /-- Any number m is less than b^(number of digits in the base b representation of m) -/
@@ -456,7 +454,7 @@ lemma ofDigits_div_pow_eq_ofDigits_drop
 -/
 lemma self_div_pow_eq_ofDigits_drop {p : ℕ} (i n : ℕ) (h : 2 ≤ p) :
     n / p ^ i = ofDigits p ((p.digits n).drop i) := by
-  convert!
+  convert
     ofDigits_div_pow_eq_ofDigits_drop i (zero_lt_of_lt h) (p.digits n)
       (fun l hl ↦ digits_lt_base h hl)
   exact (ofDigits_digits p n).symm
@@ -486,7 +484,7 @@ lemma ofDigits_mod_pow_eq_ofDigits_take
 -/
 lemma self_mod_pow_eq_ofDigits_take {p : ℕ} (i n : ℕ) (h : 2 ≤ p) :
     n % p ^ i = ofDigits p ((p.digits n).take i) := by
-  convert!
+  convert
     ofDigits_mod_pow_eq_ofDigits_take i (zero_lt_of_lt h) (p.digits n)
       (fun l hl ↦ digits_lt_base h hl)
   exact (ofDigits_digits p n).symm

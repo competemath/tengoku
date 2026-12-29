@@ -2,7 +2,7 @@
 Copyright (c) 2024 Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damiano Testa
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -41,6 +41,7 @@ The main intent is to convert `s` to a reasonable candidate for a desirable sour
 The function first replaces consecutive whitespace sequences into a single space (` `), in an
 attempt to side-step line-break differences.
 After that, it applies some pre-emptive changes:
+
 * doc-module beginnings tend to have some whitespace following them, so we add a space back in;
 * name quotations such as ``` ``Nat``` get pretty-printed as ``` `` Nat```, so we remove a space
   after double back-ticks, but take care of adding one more for triple (or more) back-ticks;
@@ -96,9 +97,9 @@ at most `p`, trimming down also the relevant substrings. -/
 def capSourceInfo (s : SourceInfo) (p : Nat) : SourceInfo :=
   match s with
     | .original leading pos trailing endPos =>
-      .original leading pos {trailing with stopPos := ⟨min endPos.1 p⟩} ⟨min endPos.1 p⟩
+      .original leading pos {trailing with stopPos := ⟨min endPos.byteIdx p⟩} ⟨min endPos.byteIdx p⟩
     | .synthetic pos endPos canonical =>
-      .synthetic pos ⟨min endPos.1 p⟩ canonical
+      .synthetic pos ⟨min endPos.byteIdx p⟩ canonical
     | .none => s
 
 /-- `capSyntax stx p` applies `capSourceInfo · s` to all `SourceInfo`s in all
@@ -112,7 +113,8 @@ def capSyntax (stx : Syntax) (p : Nat) : Syntax :=
   match stx with
     | .node si k args => .node (capSourceInfo si p) k (args.map (capSyntax · p))
     | .atom si val => .atom (capSourceInfo si p) (val.take p).copy
-    | .ident si r v pr => .ident (capSourceInfo si p) { r with stopPos := ⟨min r.stopPos.1 p⟩ } v pr
+    | .ident si r v pr =>
+      .ident (capSourceInfo si p) { r with stopPos := ⟨min r.stopPos.byteIdx p⟩ } v pr
     | s => s
 
 namespace PPRoundtrip
@@ -123,7 +125,7 @@ def ppRoundtrip : Linter where run := withSetOptionIn fun stx ↦ do
       return
     if (← MonadState.get).messages.hasErrors then
       return
-    let stx := capSyntax stx (stx.getTailPos?.getD default).1
+    let stx := capSyntax stx (stx.getTailPos?.getD default).byteIdx
     let origSubstring := stx.getSubstring?.getD default
     let (real, lths) := polishSource origSubstring.toString
     let fmt ← (liftCoreM do PrettyPrinter.ppCategory `command stx <|> (do
@@ -135,11 +137,11 @@ def ppRoundtrip : Linter where run := withSetOptionIn fun stx ↦ do
     let st := polishPP fmt.pretty
     if st != real then
       let diff := real.firstDiffPos st
-      let pos := posToShiftedPos lths diff.1 + origSubstring.startPos.1
+      let pos := posToShiftedPos lths diff.byteIdx + origSubstring.startPos.byteIdx
       let f := origSubstring.str.drop (pos)
       let extraLth := (f.takeWhile (· != diff.get st)).copy.length
-      let srcCtxt := zoomString real diff.1 5
-      let ppCtxt  := zoomString st diff.1 5
+      let srcCtxt := zoomString real diff.byteIdx 5
+      let ppCtxt  := zoomString st diff.byteIdx 5
       Linter.logLint linter.ppRoundtrip (.ofRange ⟨⟨pos⟩, ⟨pos + extraLth + 1⟩⟩)
         m!"source context\n'{srcCtxt}'\n'{ppCtxt}'\npretty-printed context"
 

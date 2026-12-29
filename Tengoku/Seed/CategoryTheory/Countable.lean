@@ -2,19 +2,18 @@
 Copyright (c) 2023 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Basic.Countable.Small
 public import Tengoku.Seed.CategoryTheory.EssentiallySmall
 public import Tengoku.Seed.CategoryTheory.FinCategory.Basic
-public import Tengoku.Seed.Data.Countable.Small
 
 /-!
 # Countable categories
 
 A category is countable in this sense if it has countably many objects and countably many morphisms.
-
 -/
 
 @[expose] public section
@@ -62,7 +61,7 @@ instance : CountableCategory (ObjAsType α) where
 noncomputable def objAsTypeEquiv : ObjAsType α ≌ α :=
   (inducedFunctor (equivShrink.{0} α).symm).asEquivalence
 
-/-- A countable category `α` is equivalent to a *small* category with objects in `Type`. -/
+/-- A countable category `α` is equivalent to a _small_ category with objects in `Type`. -/
 def HomAsType := ShrinkHoms (ObjAsType α)
 
 instance : LocallySmall.{0} (ObjAsType α) where

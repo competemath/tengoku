@@ -2,19 +2,22 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Action.End
 public import Tengoku.Seed.Algebra.Group.Action.Pointwise.Set.Basic
 public import Tengoku.Seed.Algebra.Group.Action.Prod
-public import Tengoku.Seed.Algebra.Group.Subgroup.Map
 public import Tengoku.Seed.Algebra.Module.Torsion.Free
-public import Tengoku.Seed.Data.Finite.Sigma
+public import Tengoku.Seed.Algebra.Order.Group.Action
+public import Tengoku.Seed.Basic.Finite.Sigma
 public import Tengoku.Seed.Data.Set.Finite.Range
-public import Tengoku.Seed.Data.Setoid.Basic
 public import Tengoku.Seed.GroupTheory.GroupAction.Defs
+public import Tengoku.Seed.GroupTheory.Subgroup.Centralizer
+public import Tengoku.Seed.Order.Setoid.Basic
+
+import Tengoku.Seed.Algebra.Group.Action.End
+import Tengoku.Seed.Algebra.Group.Subgroup.Map
 
 /-!
 # Basic properties of group actions
@@ -29,11 +32,9 @@ of `•` belong elsewhere.
 * `MulAction.fixedPoints`
 * `MulAction.fixedBy`
 * `MulAction.stabilizer`
-
 -/
 
 @[expose] public section
-
 
 universe u v
 
@@ -200,7 +201,7 @@ set_option backward.isDefEq.respectTransparency false in
 @[to_additive]
 instance (x : orbitRel.Quotient G α) : IsPretransitive G x.orbit where
   exists_smul_eq := by
-    induction x using Quotient.inductionOn'
+    induction x using Quotient.inductionOn
     rintro ⟨y, yh⟩ ⟨z, zh⟩
     rw [orbitRel.Quotient.mem_orbit, Quotient.eq''] at yh zh
     rcases yh with ⟨g, rfl⟩
@@ -218,7 +219,7 @@ lemma _root_.Finite.of_finite_mulAction_orbitRel_quotient [Finite G] [Finite Ω]
   rw [(selfEquivSigmaOrbits' G _).finite_iff]
   have : ∀ g : Ω, Finite g.orbit := by
     intro g
-    induction g using Quotient.inductionOn'
+    induction g using Quotient.inductionOn
     simpa [Set.finite_coe_iff] using Finite.finite_mulAction_orbit _
   exact Finite.instSigma
 
@@ -247,6 +248,17 @@ lemma _root_.IsCancelSMul.stabilizer_eq_bot [IsCancelSMul G α] (a : α) :
 lemma _root_.isCancelSMul_iff_stabilizer_eq_bot :
     IsCancelSMul G α ↔ (∀ a : α, stabilizer G a = ⊥) := by
   simp [isCancelSMul_iff_eq_one_of_smul_eq, Subgroup.eq_bot_iff_forall, forall_comm (α := G)]
+
+section Order
+variable [PartialOrder α] [CovariantClass G α HSMul.hSMul LE.le]
+
+@[simp]
+lemma stabilizer_bot [OrderBot α] : stabilizer G (⊥ : α) = ⊤ := by ext; simp
+
+@[simp]
+lemma stabilizer_top [OrderTop α] : stabilizer G (⊤ : α) = ⊤ := by ext; simp
+
+end Order
 
 /-- If the stabilizer of `a` is `S`, then the stabilizer of `g • a` is `gSg⁻¹`. -/
 @[to_additive /-- If the stabilizer of `a` is `S`, then the stabilizer of `g +ᵥ a` is `g+S-g`. -/]
@@ -309,13 +321,6 @@ end Stabilizer
 
 end MulAction
 
-namespace AddAction
-
-@[deprecated (since := "2026-05-26")] alias stabilizer_vadd_eq_stabilizer_map_conj :=
-  stabilizer_vadd_eq_stabilizer_map_addConj
-
-end AddAction
-
 theorem Equiv.swap_mem_stabilizer {α : Type*} [DecidableEq α] {S : Set α} {a b : α} :
     Equiv.swap a b ∈ MulAction.stabilizer (Equiv.Perm α) S ↔ (a ∈ S ↔ b ∈ S) := by
   rw [MulAction.mem_stabilizer_iff, Set.ext_iff, ← swap_inv]
@@ -326,9 +331,9 @@ namespace MulAction
 
 variable {G : Type*} [Group G] {α : Type*} [MulAction G α]
 
-/-- To prove inclusion of a *subgroup* in a stabilizer, it is enough to prove inclusions. -/
+/-- To prove inclusion of a _subgroup_ in a stabilizer, it is enough to prove inclusions. -/
 @[to_additive
-  /-- To prove inclusion of a *subgroup* in a stabilizer, it is enough to prove inclusions. -/]
+  /-- To prove inclusion of a _subgroup_ in a stabilizer, it is enough to prove inclusions. -/]
 theorem le_stabilizer_iff_smul_le (s : Set α) (H : Subgroup G) :
     H ≤ stabilizer G s ↔ ∀ g ∈ H, g • s ⊆ s := by
   constructor
@@ -345,6 +350,22 @@ theorem le_stabilizer_iff_smul_le (s : Set α) (H : Subgroup G) :
     · apply hyp g⁻¹ (inv_mem hg)
       simp only [Set.smul_mem_smul_set_iff, hx]
     · simp only [smul_inv_smul]
+
+@[to_additive (attr := simp)]
+theorem stabilizer_subgroupOf (H : Subgroup G) (a : α) :
+    (stabilizer G a).subgroupOf H = stabilizer H a := by
+  simp [Subgroup.ext_iff, Subgroup.mem_subgroupOf, subgroup_smul_def]
+
+@[to_additive (attr := simp)]
+theorem stabilizer_comap_conj_eq_centralizer_singleton (g : G) :
+    (stabilizer (MulAut G) g).comap MulAut.conj = Subgroup.centralizer {g} := by
+  simp [Subgroup.ext_iff, Subgroup.mem_centralizer_singleton_iff, mul_inv_eq_iff_eq_mul,
+    commute_iff_eq]
+
+@[to_additive]
+theorem orbit_range_conj_eq_conjugatesOf (g : G) :
+    orbit (MulAut.conj (G := G)).range g = conjugatesOf g := by
+  simp [Set.ext_iff, conjugatesOf, mem_orbit_iff, subgroup_smul_def]
 
 end MulAction
 

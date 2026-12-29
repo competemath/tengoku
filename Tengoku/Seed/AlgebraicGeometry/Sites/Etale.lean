@@ -2,7 +2,7 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,12 +13,10 @@ public import Tengoku.Seed.CategoryTheory.Limits.Elements
 public import Tengoku.Seed.CategoryTheory.Sites.Point.Basic
 
 /-!
-
 # The étale site
 
 In this file we define the big étale site, i.e. the étale topology as a Grothendieck topology
 on the category of schemes.
-
 -/
 
 @[expose] public section
@@ -41,9 +39,6 @@ def etalePretopology : Pretopology Scheme.{u} :=
 abbrev etaleTopology : GrothendieckTopology Scheme.{u} :=
   grothendieckTopology @Etale
 
-/--
-@isnad1 id=le.0h0v.s3.e6cd47c75325 from=seed src=0 shape=836e6cbb vocab=bd32a6a6
--/
 lemma zariskiTopology_le_etaleTopology : zariskiTopology ≤ etaleTopology := by
   apply grothendieckTopology_monotone
   intro X Y f hf
@@ -61,9 +56,6 @@ def smallEtalePretopology (X : Scheme.{u}) : Pretopology X.Etale :=
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
-/--
-@isnad1 id=iff.0h5v.s11.b33f18ac6009 from=seed src=0 shape=742dd1fe vocab=3a55f0db
--/
 lemma ofArrows_mem_smallEtaleTopology_iff
     {X : Scheme.{u}} {W : X.Etale} {ι : Type*}
     {Z : ι → X.Etale} (f : ∀ i, Z i ⟶ W) :

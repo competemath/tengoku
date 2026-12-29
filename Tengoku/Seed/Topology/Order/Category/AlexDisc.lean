@@ -2,7 +2,7 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -46,25 +46,29 @@ instance forgetToTop_full : (forget₂ AlexDisc TopCat).Full where
 instance forgetToTop_faithful : (forget₂ AlexDisc TopCat).Faithful where
   map_injective {X Y f g} h := by
     ext x
-    exact ConcreteCategory.congr_hom h x
-
+    congrm $h x
 
 /-- Construct a bundled `AlexDisc` from the underlying topological space. -/
 abbrev of (X : Type*) [TopologicalSpace X] [AlexandrovDiscrete X] : AlexDisc where
-  toTopCat := TopCat.of X
+  toTopCat := ↧X
 
-lemma coe_of (α : Type*) [TopologicalSpace α] [AlexandrovDiscrete α] : ↥(of α) = α := rfl
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `AlexDisc.of X` as `↧X`. -/
+@[app_delab AlexDisc.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
 
-@[simp] lemma forgetToTop_of (α : Type*) [TopologicalSpace α] [AlexandrovDiscrete α] :
-    (forget₂ AlexDisc TopCat).obj (of α) = TopCat.of α := rfl
+lemma coe_of (X : Type*) [TopologicalSpace X] [AlexandrovDiscrete X] : ↥(of X) = X := rfl
+
+@[simp] lemma forgetToTop_of (X : Type*) [TopologicalSpace X] [AlexandrovDiscrete X] :
+    (forget₂ AlexDisc TopCat).obj (of X) = ↧X := rfl
 
 @[simp] lemma coe_forgetToTop (X : AlexDisc) : ↥((forget₂ _ TopCat).obj X) = X := rfl
 
 /-- Constructs an equivalence between preorders from an order isomorphism between them. -/
 @[simps]
 def Iso.mk {α β : AlexDisc} (e : α ≃ₜ β) : α ≅ β where
-  hom := ConcreteCategory.ofHom (e : ContinuousMap α β)
-  inv := ConcreteCategory.ofHom (e.symm : ContinuousMap β α)
+  hom := ConcreteCategory.ofHom e.toContinuousMap
+  inv := ConcreteCategory.ofHom e.symm.toContinuousMap
   hom_inv_id := by ext; apply e.symm_apply_apply
   inv_hom_id := by ext; apply e.apply_symm_apply
 
@@ -74,7 +78,7 @@ end AlexDisc
 @[simps]
 def alexDiscEquivPreord : AlexDisc ≌ Preord where
   functor := forget₂ _ _ ⋙ topToPreord
-  inverse.obj X := AlexDisc.of (WithUpperSet X)
+  inverse.obj X := ↧(WithUpperSet X)
   inverse.map f := ConcreteCategory.ofHom (WithUpperSet.map f.hom)
   unitIso := NatIso.ofComponents fun X ↦ AlexDisc.Iso.mk <| by
     dsimp; exact homeoWithUpperSetTopologyorderIso X

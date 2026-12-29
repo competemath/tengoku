@@ -2,15 +2,14 @@
 Copyright (c) 2024 Judith Ludwig, Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Judith Ludwig, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.TensorProduct.Tower
 public import Tengoku.Seed.LinearAlgebra.Pi
+public import Tengoku.Seed.LinearAlgebra.TensorProduct.Tower
 
 /-!
-
 # Tensor product and products
 
 In this file we examine the behaviour of the tensor product with arbitrary and finite products.
@@ -26,7 +25,6 @@ and it is packaged as `TensorProduct.piRight`. Also a special case for when `Máµ
 ## Notes
 
 See `Mathlib/LinearAlgebra/TensorProduct/Prod.lean` for binary products.
-
 -/
 
 @[expose] public section

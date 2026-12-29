@@ -2,7 +2,7 @@
 Copyright (c) 2022 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz, Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,11 +17,9 @@ Let `C, D` be categories and `J` be a Grothendieck topology on `C`, when `D` is 
 sheafification is possible in `C`, `Sheaf J D` is abelian as well (`sheafIsAbelian`).
 
 Hence, `presheafToSheaf` is an additive functor (`presheafToSheaf_additive`).
-
 -/
 
 public section
-
 
 noncomputable section
 

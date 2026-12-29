@@ -2,15 +2,15 @@
 Copyright (c) 2021 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.Category.Profinite.Basic
-public import Tengoku.Seed.Topology.LocallyConstant.Basic
-public import Tengoku.Seed.Topology.DiscreteQuotient
-public import Tengoku.Seed.Topology.Category.TopCat.Limits.Cofiltered
 public import Tengoku.Seed.Topology.Category.TopCat.Limits.Konig
+
+import Tengoku.Seed.Topology.Category.TopCat.Limits.Cofiltered
+import Tengoku.Seed.Topology.DiscreteQuotient
 
 /-!
 # Cofiltered limits of profinite sets.
@@ -19,9 +19,9 @@ This file contains some theorems about cofiltered limits of profinite sets.
 
 ## Main Results
 
-- `exists_isClopen_of_cofiltered` shows that any clopen set in a cofiltered limit of profinite
+* `exists_isClopen_of_cofiltered` shows that any clopen set in a cofiltered limit of profinite
   sets is the pullback of a clopen set from one of the factors in the limit.
-- `exists_locally_constant` shows that any locally constant function from a cofiltered limit
+* `exists_locally_constant` shows that any locally constant function from a cofiltered limit
   of profinite sets factors through one of the components.
 -/
 
@@ -55,10 +55,10 @@ theorem exists_isClopen_of_cofiltered {U : Set C.pt} (hC : IsLimit C) (hU : IsCl
   -- are preimages of clopens from the factors in the limit.
   obtain ⟨S, hS, h⟩ := hB.open_eq_sUnion hU.2
   clear hB
-  let j : S → J := fun s => (hS s.2).choose
-  let V : ∀ s : S, Set (F.obj (j s)) := fun s => (hS s.2).choose_spec.choose
-  have hV : ∀ s : S, IsClopen (V s) ∧ s.1 = C.π.app (j s) ⁻¹' V s := fun s =>
-    (hS s.2).choose_spec.choose_spec
+  let j : S → J := fun s => (hS s.property).choose
+  let V : ∀ s : S, Set (F.obj (j s)) := fun s => (hS s.property).choose_spec.choose
+  have hV : ∀ s : S, IsClopen (V s) ∧ s.val = C.π.app (j s) ⁻¹' V s := fun s =>
+    (hS s.property).choose_spec.choose_spec
   -- Since `U` is also closed, hence compact, it is covered by finitely many of the
   -- clopens constructed in the previous step.
   have hUo : ∀ (i : ↑S), IsOpen ((fun s ↦ (C.π.app (j s)) ⁻¹' V s) i) := by
@@ -101,7 +101,7 @@ theorem exists_isClopen_of_cofiltered {U : Set C.pt} (hC : IsLimit C) (hU : IsCl
       simp_rw [W, Set.preimage_iUnion, Set.mem_iUnion] at hx
       obtain ⟨s, hs, hx⟩ := hx
       rw [h]
-      refine ⟨s.1, s.2, ?_⟩
+      refine ⟨s.val, s.property, ?_⟩
       rw [(hV s).2]
       rwa [dite_eq_left hs, ← Set.preimage_comp, ← CompHausLike.coe_comp, C.w] at hx
 
@@ -117,7 +117,6 @@ theorem exists_locallyConstant_fin_two (hC : IsLimit C) (f : LocallyConstant C.p
     LocallyConstant.ofIsClopen_fiber_zero]
   exact h
 
-set_option backward.defeqAttrib.useBackward true in
 open scoped Classical in
 theorem exists_locallyConstant_finite_aux {α : Type*} [Finite α] (hC : IsLimit C)
     (f : LocallyConstant C.pt α) : ∃ (j : J) (g : LocallyConstant (F.obj j) (α → Fin 2)),
@@ -175,7 +174,7 @@ theorem exists_locallyConstant_finite_nonempty {α : Type*} [Finite α] [Nonempt
   · rw [h2.choose_spec]
     exact h1
   · intro a b hh
-    have hhh := congr_fun hh a
+    have hhh := congr($hh a)
     dsimp [ι] at hhh
     rw [ite_eq_left rfl] at hhh
     split_ifs at hhh with hh1
@@ -192,7 +191,7 @@ theorem exists_locallyConstant {α : Type*} (hC : IsLimit C) (f : LocallyConstan
   · suffices ∃ j, IsEmpty (F.obj j) by
       refine this.imp fun j hj => ?_
       refine ⟨⟨hj.elim, fun A => ?_⟩, ?_⟩
-      · convert! isOpen_empty
+      · convert isOpen_empty
         ext x
         exact hj.elim x
       · ext x

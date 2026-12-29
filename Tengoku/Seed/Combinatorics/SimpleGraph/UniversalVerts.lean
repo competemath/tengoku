@@ -2,11 +2,10 @@
 Copyright (c) 2024 Pim Otte. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pim Otte
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Combinatorics.SimpleGraph.Clique
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Connectivity.Represents
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Matching
 
@@ -54,7 +53,8 @@ lemma Subgraph.IsMatching.exists_of_universalVerts [Finite V] {s : Set V}
   obtain ⟨f⟩ : Nonempty (s ≃ t) := by
     rw [← Cardinal.eq, ← t.cast_ncard t.toFinite, ← s.cast_ncard s.toFinite, ht.2]
   let hd := Set.disjoint_of_subset_left ht.1 h
-  have hadj (v : s) : G.Adj v (f v) := ht.1 (f v).2 (hd.ne_of_mem (f v).2 v.2) |>.symm
+  have hadj (v : s) : G.Adj v (f v) :=
+    ht.1 (f v).property (hd.ne_of_mem (f v).property v.property) |>.symm
   exact Subgraph.IsMatching.exists_of_disjoint_sets_of_equiv hd.symm f hadj
 
 lemma disjoint_image_val_universalVerts (s : Set G.deleteUniversalVerts.verts) :
@@ -62,11 +62,13 @@ lemma disjoint_image_val_universalVerts (s : Set G.deleteUniversalVerts.verts) :
   simpa [← Set.disjoint_compl_right_iff_subset, Set.compl_eq_univ_sdiff] using
     Subtype.coe_image_subset _ s
 
-/-- A component of the graph with universal vertices is even if we remove a set of representatives
+/--
+A component of the graph with universal vertices is even if we remove a set of representatives
 of odd components and a subset of universal vertices.
 
 This is because the number of vertices in the even components is not affected, and from odd
-components exactly one vertex is removed. -/
+components exactly one vertex is removed.
+-/
 lemma even_ncard_image_val_supp_sdiff_image_val_rep_union {t : Set V}
     {s : Set G.deleteUniversalVerts.verts} (K : G.deleteUniversalVerts.coe.ConnectedComponent)
     (h : t ⊆ G.universalVerts)
@@ -75,7 +77,6 @@ lemma even_ncard_image_val_supp_sdiff_image_val_rep_union {t : Set V}
   simp [-deleteUniversalVerts_verts, ← Set.sdiff_inter_sdiff,
     ← Set.image_sdiff Subtype.val_injective,
     sdiff_eq_left.mpr <| Set.disjoint_of_subset_right h (disjoint_image_val_universalVerts _),
-    Set.inter_sdiff_distrib_right, ← Set.image_inter Subtype.val_injective,
     Set.ncard_image_of_injective _ Subtype.val_injective, K.even_ncard_supp_sdiff_rep hrep]
 
 end SimpleGraph

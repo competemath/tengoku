@@ -2,13 +2,11 @@
 Copyright (c) 2021 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Basic
 public import Tengoku.Seed.Algebra.Order.Monoid.Unbundled.Basic
-public import Tengoku.Seed.Order.Lattice
 
 /-!
 # Ordered Subtraction
@@ -19,7 +17,7 @@ This file proves lemmas relating (truncated) subtraction with an order. We provi
 The subtraction discussed here could both be normal subtraction in an additive group or truncated
 subtraction on a canonically ordered monoid (`ℕ`, `Multiset`, `ENNReal`, ...)
 
-## Implementation details
+## Implementation notes
 
 `OrderedSub` is a mixin type-class, so that we can use the results in this file even in cases
 where we don't have a `CanonicallyOrderedAdd` instance
@@ -45,10 +43,10 @@ TODO: generalize `Nat.le_of_le_of_sub_le_sub_right`, `Nat.sub_le_sub_right_iff`,
 
 public section
 
-
 variable {α : Type*}
 
-/-- `OrderedSub α` means that `α` has a subtraction characterized by `a - b ≤ c ↔ a ≤ c + b`.
+/--
+`OrderedSub α` means that `α` has a subtraction characterized by `a - b ≤ c ↔ a ≤ c + b`.
 In other words, `a - b` is the least `c` such that `a ≤ b + c`.
 
 This is satisfied both by the subtraction in additive ordered groups and by truncated subtraction
@@ -77,7 +75,6 @@ theorem le_tsub_add : b ≤ b - a + a :=
 end Add
 
 /-! ### Preorder -/
-
 
 section OrderedAddCommSemigroup
 
@@ -168,7 +165,6 @@ end Cov
 
 /-! #### Lemmas that assume that an element is `AddLECancellable` -/
 
-
 namespace AddLECancellable
 
 protected theorem le_add_tsub_swap (hb : AddLECancellable b) : a ≤ b + a - b :=
@@ -187,7 +183,6 @@ protected theorem le_tsub_of_add_le_right (hb : AddLECancellable b) (h : a + b �
 end AddLECancellable
 
 /-! ### Lemmas where addition is order-reflecting -/
-
 
 section Contra
 
@@ -219,7 +214,6 @@ end Preorder
 
 /-! ### Partial order -/
 
-
 variable [PartialOrder α] [AddCommSemigroup α] [Sub α] [OrderedSub α] {a b c d : α}
 
 theorem tsub_tsub (b a c : α) : b - a - c = b - (a + c) := by
@@ -238,7 +232,6 @@ theorem tsub_right_comm : a - b - c = a - c - b := by
   rw [← tsub_add_eq_tsub_tsub, tsub_add_eq_tsub_tsub_swap]
 
 /-! ### Lemmas that assume that an element is `AddLECancellable`. -/
-
 
 namespace AddLECancellable
 
@@ -308,7 +301,6 @@ end AddLECancellable
 
 /-! #### Lemmas where addition is order-reflecting. -/
 
-
 section Contra
 
 variable [AddLeftReflectLE α]
@@ -370,7 +362,6 @@ end Both
 end OrderedAddCommSemigroup
 
 /-! ### Lemmas in a linearly ordered monoid. -/
-
 
 section LinearOrder
 

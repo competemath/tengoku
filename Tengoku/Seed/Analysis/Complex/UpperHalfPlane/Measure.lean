@@ -2,19 +2,15 @@
 Copyright (c) 2026 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
 
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.RestrictScalars
-public import Tengoku.Seed.Analysis.Complex.UpperHalfPlane.Topology
 public import Tengoku.Seed.Analysis.Complex.UpperHalfPlane.Manifold
 public import Tengoku.Seed.LinearAlgebra.Complex.FiniteDimensional
-public import Tengoku.Seed.MeasureTheory.Constructions.BorelSpace.Complex
-public import Tengoku.Seed.MeasureTheory.Measure.Haar.OfBasis
-public import Tengoku.Seed.MeasureTheory.Measure.WithDensity
-public import Tengoku.Seed.MeasureTheory.Function.Jacobian
+
+import Tengoku.Seed.MeasureTheory.Function.Jacobian
 
 /-!
 # Invariant measure on the upper half-plane
@@ -35,15 +31,9 @@ instance : MeasurableSpace ℍ := .comap UpperHalfPlane.coe inferInstance
 
 instance : BorelSpace ℍ := ⟨borel_comap.symm⟩
 
-/--
-@isnad1 id=measurab.0h0v.s2.d60d01d29ee0 from=seed src=0 shape=54c8eceb vocab=4f688f4e
--/
 lemma measurableEmbedding_coe : MeasurableEmbedding UpperHalfPlane.coe :=
   isOpenEmbedding_coe.measurableEmbedding
 
-/--
-@isnad1 id=measurab.0h0v.s2.ef34478a5491 from=seed src=0 shape=54c8eceb vocab=499490d8
--/
 @[fun_prop]
 lemma measurable_coe : Measurable UpperHalfPlane.coe :=
   measurableEmbedding_coe.measurable
@@ -53,9 +43,6 @@ instance : MeasureSpace ℍ :=
   ⟨(volume.comap UpperHalfPlane.coe).withDensity
     fun z ↦ ↑((1 / NNReal.mk z.im z.im_pos.le : ℝ≥0) ^ 2)⟩
 
-/--
-@isnad1 id=eq.0h0v.s6.d9688627b770 from=seed src=0 shape=692bb904 vocab=c437d053
--/
 theorem volume_def :
     (volume : Measure ℍ) = (volume.comap UpperHalfPlane.coe).withDensity fun z ↦
       ↑((1 / NNReal.mk z.im z.im_pos.le : ℝ≥0) ^ 2) :=
@@ -73,7 +60,7 @@ instance : SFinite (volume.comap UpperHalfPlane.coe) := inferInstance
 instance : IsLocallyFiniteMeasure (volume : Measure ℍ) := by
   refine .withDensity_coe ?_
   refine .pow (.div₀ continuous_const ?_ ?_) _
-  · exact continuous_im.subtype_mk _
+  · exact continuous_im.nonnegMk _
   · exact fun x ↦ NNReal.ne_iff.mp x.im_ne_zero
 
 instance : IsFiniteMeasureOnCompacts (volume : Measure ℍ) := inferInstance
@@ -83,9 +70,7 @@ instance : SigmaFinite (volume : Measure ℍ) := inferInstance
 instance : SFinite (volume : Measure ℍ) := inferInstance
 
 /-- Express the volume of a measurable set as a Lebesgue integral
-over the corresponding subset of `ℂ`.
-@isnad1 id=eq.0h1v.s6.5084c7b6994c from=seed src=0 shape=6de5cc69 vocab=c3e4daac
--/
+over the corresponding subset of `ℂ`. -/
 lemma volume_eq_lintegral (s : Set ℍ) :
     volume s = ∫⁻ z : ℂ in (↑) '' s, ↑((1 / ‖z.im‖₊) ^ 2 : NNReal) := by
   have : MeasurePreserving UpperHalfPlane.coe (volume.comap UpperHalfPlane.coe)
@@ -94,7 +79,7 @@ lemma volume_eq_lintegral (s : Set ℍ) :
   rw [volume_def, withDensity_apply',
     ← Set.inter_eq_self_of_subset_left (Set.image_subset_range _ _),
     ← Measure.restrict_restrict', ← this.setLIntegral_comp_emb measurableEmbedding_coe]
-  · simp [Real.nnnorm_of_nonneg (im_pos _).le]
+  · simp [Real.nnNorm_of_nonneg (im_pos _).le]
   · exact measurableEmbedding_coe.measurableSet_range
 
 /-- The measure on the upper half-plane is invariant under `GL(2, ℝ)`. -/
@@ -112,11 +97,11 @@ instance : SMulInvariantMeasure (GL (Fin 2) ℝ) ℍ volume := by
         (hasStrictFDerivAt_smul g _).hasFDerivAt.hasFDerivWithinAt)
       hinj
       (fun z ↦ ↑((1 / ‖z.im‖₊) ^ 2 : NNReal))
-  convert! main using 1
+  convert main using 1
   · simp [Set.image_image]
   · apply setLIntegral_congr_fun (measurableEmbedding_coe.measurableSet_image.mpr hs)
     rintro _ ⟨τ, -, rfl⟩
-    simp only [← Real.enorm_eq_ofReal_abs, enorm_eq_nnnorm]
+    simp only [← Real.eNorm_eq_ofReal_abs, eNorm_eq_nnNorm]
     have : ‖(SignType.sign g.val.det : ℝ)‖₊ = 1 := by
       rcases g.det_ne_zero.lt_or_gt with h | h <;> simp [h]
     have := g.det_ne_zero

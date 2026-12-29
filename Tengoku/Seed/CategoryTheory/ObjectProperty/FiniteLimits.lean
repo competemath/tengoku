@@ -2,12 +2,14 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Finite
-public import Tengoku.Seed.CategoryTheory.Limits.FullSubcategory
+public import Tengoku.Seed.CategoryTheory.ObjectProperty.FiniteProducts
+
+import Tengoku.Seed.CategoryTheory.Limits.FullSubcategory
 
 /-!
 # Properties of objects that are closed under finite limits
@@ -16,7 +18,6 @@ In this file, we introduce a typeclass `IsClosedUnderFiniteLimits`
 saying that a property of objects `P : ObjectProperty C` of a category `C`
 is closed under finite limits. The dual definition `IsClosedUnderFiniteLimits`
 is also introduced.
-
 -/
 
 @[expose] public section
@@ -36,7 +37,14 @@ namespace IsClosedUnderFiniteLimits
 
 attribute [instance] isClosedUnderLimitsOfShape
 
-variable [HasFiniteLimits C] [P.IsClosedUnderFiniteLimits]
+variable [P.IsClosedUnderFiniteLimits]
+
+instance : P.IsClosedUnderFiniteProducts where
+  isClosedUnderLimitsOfShape X _ := by
+    have := Fintype.ofFinite X
+    infer_instance
+
+variable [HasFiniteLimits C]
 
 instance : HasFiniteLimits P.FullSubcategory where
   out _ _ _ := inferInstance
@@ -55,7 +63,14 @@ namespace IsClosedUnderFiniteColimits
 
 attribute [instance] isClosedUnderColimitsOfShape
 
-variable [HasFiniteColimits C] [P.IsClosedUnderFiniteColimits]
+variable [P.IsClosedUnderFiniteColimits]
+
+instance : P.IsClosedUnderFiniteCoproducts where
+  isClosedUnderColimitsOfShape X _ := by
+    have := Fintype.ofFinite X
+    infer_instance
+
+variable [HasFiniteColimits C]
 
 instance : HasFiniteColimits P.FullSubcategory where
   out _ _ _ := inferInstance

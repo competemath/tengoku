@@ -2,11 +2,10 @@
 Copyright (c) 2019 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.SetTheory.Cardinal.ToNat
 public import Tengoku.Seed.LinearAlgebra.Dimension.Basic
 
 /-!
@@ -35,7 +34,6 @@ You should not assume that there has been any effort to state lemmas as generall
 
 @[expose] public section
 
-
 universe u v w
 
 open Cardinal Submodule Module Function
@@ -47,7 +45,8 @@ namespace Module
 
 section Semiring
 
-/-- The rank of a module as a natural number.
+/--
+The rank of a module as a natural number.
 
 For a finite-dimensional vector space `V` over a field `k`, `Module.finrank k V` is equal to
 the dimension of `V` over `k`.
@@ -59,7 +58,8 @@ cardinal-valued version where infinite rank modules have rank an infinite cardin
 
 Note that if `R` is not a field then there can exist modules `M` with `¬(Module.Finite R M)` but
 `finrank R M ≠ 0`. For example `ℚ` has `finrank` equal to `1` over `ℤ`, because the nonempty
-`ℤ`-linearly independent subsets of `ℚ` are precisely the nonzero singletons. -/
+`ℤ`-linearly independent subsets of `ℚ` are precisely the nonzero singletons.
+-/
 noncomputable def finrank (R M : Type*) [Semiring R] [AddCommMonoid M] [Module R M] : ℕ :=
   Cardinal.toNat (Module.rank R M)
 
@@ -150,6 +150,6 @@ theorem finrank_eq_of_equiv_equiv {R₀ S₀ : Type*} [CommSemiring R₀] [Semir
     {R₁ S₁ : Type*} [CommSemiring R₁] [Semiring S₁] [Algebra R₁ S₁] (i : R₀ ≃+* R₁) (j : S₀ ≃+* S₁)
     (hc : (algebraMap R₁ S₁).comp i.toRingHom = j.toRingHom.comp (algebraMap R₀ S₀)) :
     Module.finrank R₀ S₀ = Module.finrank R₁ S₁ := by
-  simpa using! (congr_arg Cardinal.toNat (lift_rank_eq_of_equiv_equiv i j hc))
+  simpa using! congr($(lift_rank_eq_of_equiv_equiv i j hc).toNat)
 
 end Algebra

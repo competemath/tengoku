@@ -2,12 +2,13 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.GuitartExact.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
+
+import Tengoku.Seed.CategoryTheory.Limits.Preserves.Shapes.BinaryProducts
 
 /-!
 # Guitart exact squares involving `Over` categories
@@ -25,7 +26,6 @@ Over X ⥤ Over (F.obj X)
 
 We show that this square is Guitart exact if for all `Y : C`, the binary product `X ⨯ Y`
 exists and `F` commutes with it.
-
 -/
 
 public section
@@ -53,8 +53,6 @@ abbrev TwoSquare.overPost :
     TwoSquare (Over.post F) (Over.forget X) (Over.forget (F.obj X)) F :=
   TwoSquare.mk _ _ _ _ (𝟙 _)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 instance [∀ (Y : C), HasBinaryProduct X Y] [∀ (Y : C), PreservesLimit (pair X Y) F] :
     (TwoSquare.overPost F X).GuitartExact where
   isConnected_rightwards {W Z} g := by

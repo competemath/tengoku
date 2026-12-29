@@ -2,13 +2,13 @@
 Copyright (c) 2022 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
-public meta import Lean.Elab.Exception
 public meta import Tengoku.Seed.Std.Lean.NameMapAttribute
+public meta import Lean.Elab.Exception
+public import Tengoku.Seed.Init
 
 /-!
 # `@[notation_class]` attribute for `@[simps]`
@@ -101,7 +101,7 @@ structure AutomaticProjectionData where
   findArgs : Name := `Simps.defaultfindArgs
 deriving Inhabited
 
-/-- `@[notation_class]` attribute. Note: this is *not* a `NameMapAttribute` because we key on the
+/-- `@[notation_class]` attribute. Note: this is _not_ a `NameMapAttribute` because we key on the
 argument of the attribute, not the declaration name. -/
 initialize notationClassAttr : NameMapExtension AutomaticProjectionData ← do
   let ext ← registerNameMapExtension AutomaticProjectionData

@@ -2,15 +2,16 @@
 Copyright (c) 2025 Pim Otte. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pim Otte
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Finprod
-public import Tengoku.Seed.Data.Set.Card
-public import Tengoku.Seed.SetTheory.Cardinal.Arithmetic
 public import Tengoku.Seed.Algebra.Order.BigOperators.Group.Finset
-public import Tengoku.Seed.Data.Set.Finite.Lattice
+public import Tengoku.Seed.Data.Set.Card
+
+import Tengoku.Seed.Data.Set.Finite.Lattice
+import Tengoku.Seed.SetTheory.Cardinal.Arithmetic
 
 /-!
 # Results using cardinal arithmetic
@@ -20,9 +21,9 @@ It has been separated out to not burden `Mathlib/Data/Set/Card.lean` with extra 
 
 ## Main results
 
-- `exists_union_disjoint_ncard_eq_of_even`: Given a set `s` with an even cardinality, there exist
+* `exists_union_disjoint_ncard_eq_of_even`: Given a set `s` with an even cardinality, there exist
   disjoint sets `t` and `u` such that `t ∪ u = s` and `t.ncard = u.ncard`.
-- `exists_union_disjoint_cardinal_eq_iff` is the same, except using cardinal notation.
+* `exists_union_disjoint_cardinal_eq_iff` is the same, except using cardinal notation.
 -/
 
 public section

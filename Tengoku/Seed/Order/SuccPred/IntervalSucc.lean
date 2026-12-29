@@ -2,13 +2,13 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Pairwise.Basic
-public import Tengoku.Seed.Data.Set.Lattice
 public import Tengoku.Seed.Order.SuccPred.Archimedean
+
+import Tengoku.Seed.Data.Set.Lattice.Bounded
 
 /-!
 # Intervals `Ixx (f x) (f (Order.succ x))`
@@ -18,7 +18,6 @@ In this file we prove
 * `Monotone.biUnion_Ico_Ioc_map_succ`: if `α` is a linear archimedean succ order and `β` is a linear
   order, then for any monotone function `f` and `m n : α`, the union of intervals
   `Set.Ioc (f i) (f (Order.succ i))`, `m ≤ i < n`, is equal to `Set.Ioc (f m) (f n)`;
-
 * `Monotone.pairwise_disjoint_on_Ioc_succ`: if `α` is a linear succ order, `β` is a preorder, and
   `f : α → β` is a monotone function, then the intervals `Set.Ioc (f n) (f (Order.succ n))` are
   pairwise disjoint.
@@ -27,7 +26,6 @@ For the latter lemma, we also prove various order dual versions.
 -/
 
 public section
-
 
 open Set Order
 

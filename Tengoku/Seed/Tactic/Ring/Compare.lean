@@ -2,11 +2,10 @@
 Copyright (c) 2024 Heather Macbeth. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-import all Tengoku.Seed.Tactic.NormNum.Ineq
 public import Tengoku.Seed.Tactic.NormNum.Ineq
 public import Tengoku.Seed.Tactic.Ring.Basic
 
@@ -44,14 +43,16 @@ namespace Mathlib.Tactic.Ring
 
 open Lean Qq Meta
 
-/-! Rather than having the metaprograms `Mathlib.Tactic.Ring.evalLE.lean` and
+/-!
+Rather than having the metaprograms `Mathlib.Tactic.Ring.evalLE.lean` and
 `Mathlib.Tactic.Ring.evalLT.lean` perform all type class inference at the point of use, we record in
 advance, as `abbrev`s, a few type class deductions which will certainly be necessary.  They add no
 new information (they can already be proved by `inferInstance`).
 
 This helps in speeding up the metaprograms in this file substantially -- about a 50% reduction in
 heartbeat count in representative test cases -- since otherwise a substantial fraction of their
-runtime is devoted to type class inference. -/
+runtime is devoted to type class inference.
+-/
 
 section Typeclass
 
@@ -65,13 +66,10 @@ abbrev leOfPartialOrder (α : Type*) [PartialOrder α] : LE α := inferInstance
 /-- `PartialOrder` implies `LT`. -/
 abbrev ltOfPartialOrder (α : Type*) [PartialOrder α] : LT α := inferInstance
 
-@[deprecated (since := "2026-05-27")] alias amwo_of_cs := addMonoidWithOneOfCommSemiring
-@[deprecated (since := "2026-05-27")] alias le_of_po := leOfPartialOrder
-@[deprecated (since := "2026-05-27")] alias lt_of_po := ltOfPartialOrder
-
 end Typeclass
 
-/-! The lemmas like `add_le_add_right` in the root namespace are stated under minimal type classes,
+/-!
+The lemmas like `add_le_add_right` in the root namespace are stated under minimal type classes,
 typically just `[AddRightMono α]` or similar.  Here we restate these
 lemmas under stronger type class assumptions (`[OrderedCommSemiring α]` or similar), which helps in
 speeding up the metaprograms in this file (`Mathlib.Tactic.Ring.proveLT.lean` and
@@ -82,7 +80,8 @@ type class inference.
 These metaprograms at least require `CommSemiring`, `LE`/`LT`, and all
 `CovariantClass`/`ContravariantClass` permutations for addition, and in their main use case (in
 `linear_combination`) the `Preorder` type class is also required, so it is rather little loss of
-generality simply to require `OrderedCommSemiring`/`StrictOrderedCommSemiring`. -/
+generality simply to require `OrderedCommSemiring`/`StrictOrderedCommSemiring`.
+-/
 
 section Lemma
 

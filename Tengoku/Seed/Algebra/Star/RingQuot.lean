@@ -2,7 +2,7 @@
 Copyright (c) 2020 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,9 +26,6 @@ section StarRing
 variable [StarRing R]
 
 set_option linter.style.whitespace false in -- manual alignment is not recognised
-/--
-@isnad1 id=rel.1h5v.s7.7342096a74a3 from=seed src=0 shape=698b3df4 vocab=f6751e62
--/
 theorem Rel.star (hr : ∀ a b, r a b → r (star a) (star b))
     ⦃a b : R⦄ (h : Rel r a b) : Rel r (star a) (star b) := by
   induction h with

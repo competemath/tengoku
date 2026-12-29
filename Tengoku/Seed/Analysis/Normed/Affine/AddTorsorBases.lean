@@ -2,19 +2,20 @@
 Copyright (c) 2021 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Normed.Module.FiniteDimension
-public import Tengoku.Seed.LinearAlgebra.AffineSpace.FiniteDimensional
+
+import Tengoku.Seed.LinearAlgebra.AffineSpace.FiniteDimensional
 
 /-!
 # Bases in normed affine spaces.
 
 This file contains results about bases in normed affine spaces.
 
-## Main definitions:
+## Main definitions
 
 * `continuous_barycentric_coord`
 * `isOpenMap_barycentric_coord`
@@ -49,12 +50,14 @@ end Barycentric
 
 open Set
 
-/-- Given a finite-dimensional normed real vector space, the interior of the convex hull of an
+/--
+Given a finite-dimensional normed real vector space, the interior of the convex hull of an
 affine basis is the set of points whose barycentric coordinates are strictly positive with respect
 to this basis.
 
 TODO Restate this result for affine spaces (instead of vector spaces) once the definition of
-convexity is generalised to this setting. -/
+convexity is generalised to this setting.
+-/
 theorem AffineBasis.interior_convexHull {ι E : Type*} [Finite ι] [NormedAddCommGroup E]
     [NormedSpace ℝ E] (b : AffineBasis ι ℝ E) :
     interior (convexHull ℝ (range b)) = {x | ∀ i, 0 < b.coord i x} := by
@@ -138,7 +141,7 @@ theorem interior_convexHull_nonempty_iff_affineSpan_eq_top [FiniteDimensional �
   suffices (interior (convexHull ℝ (range b))).Nonempty by
     rw [hb, Subtype.range_coe_subtype, ofPred_mem_eq] at this
     refine this.mono (by gcongr)
-  lift t to Finset V using b.finite_set
+  lift t to Finset V using b.setFinite
   exact ⟨_, b.centroid_mem_interior_convexHull⟩
 
 theorem Convex.interior_nonempty_iff_affineSpan_eq_top [FiniteDimensional ℝ V] {s : Set V}

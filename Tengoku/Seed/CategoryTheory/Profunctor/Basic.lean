@@ -2,14 +2,13 @@
 Copyright (c) 2026 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson, Adam Topaz, Adrian Marti
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Yoneda
 
 /-!
-
 # Profunctors
 
 A profunctor from a category `C` to a category `D` is a functor from `C` to a category of
@@ -21,10 +20,9 @@ as the Yoneda bifunctor, the opposite of a profunctor, the `ulift` of a profunct
 of a profunctor with functors, and the profunctors in both directions corresponding to a functor
 `C ⥤ D` (see `Functor.toProfunctor` and `Functor.toProfunctorFlip`).
 
-## Future work
+## TODO
 
-- Define composition of profunctors.
-- Define the bicategory of categories where the 1-morphisms are profunctors.
+* Use profunctor composition to define the bicategory of categories and profunctors.
 -/
 
 @[expose] public section

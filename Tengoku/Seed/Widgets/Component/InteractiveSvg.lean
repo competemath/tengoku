@@ -1,5 +1,5 @@
 /-
-Changed for Tengoku: copied from ProofWidgets (leanprover-community/ProofWidgets4 at a8acbfd87375); import paths rewritten.
+Changed for Tengoku: copied from ProofWidgets (leanprover-community/ProofWidgets4 at 1e899575261f); import paths rewritten.
 -/
 module
 
@@ -50,7 +50,7 @@ structure UpdateParams (State : Type) where
   deriving ToJson, FromJson
 
 structure UpdateResult (State : Type) where
-  html : Html
+  html : ProofWidgets.Html
   state : SvgState State
   /-- Approximate number of milliseconds to wait before calling again. -/
   callbackTime : Option Float := some 33
@@ -66,7 +66,7 @@ structure InteractiveSvg (State : Type) where
          : State → State
   render (time_ms : Float) (mouseStart mouseEnd : Option (Svg.Point frame)) : State → Svg frame
 
-open Server RequestM Jsx in
+open Server RequestM in
 def InteractiveSvg.serverRpcMethod {State : Type} (isvg : InteractiveSvg State) (params : UpdateParams State)
   : RequestM (RequestTask (UpdateResult State)) := do
 
@@ -123,9 +123,7 @@ def InteractiveSvg.serverRpcMethod {State : Type} (isvg : InteractiveSvg State) 
 
 
   return RequestTask.pure {
-    html := <div>
-        {svg.toHtml}
-      </div>,
+    html := jsx%{<div>{svg.toHtml}</div>},
     state := svgState,
     callbackTime := some 33,
   }

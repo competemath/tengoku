@@ -2,15 +2,14 @@
 Copyright (c) 2023 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.Linear
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.Comp
-public import Tengoku.Seed.Analysis.Calculus.FDeriv.Equiv
 public import Tengoku.Seed.Analysis.CStarAlgebra.Basic
-public import Tengoku.Seed.Topology.Algebra.Module.Star
+public import Tengoku.Seed.Analysis.Calculus.FDeriv.Equiv
+
+import Tengoku.Seed.Analysis.Calculus.FDeriv.Comp
 
 /-!
 # Star operations on derivatives
@@ -26,7 +25,6 @@ differentiable when `f` is (and giving a formula for its derivative).
 -/
 
 public section
-
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [StarRing 𝕜]
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]

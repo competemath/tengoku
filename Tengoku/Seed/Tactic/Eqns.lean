@@ -2,22 +2,22 @@
 Copyright (c) 2023 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
-public meta import Lean.Meta.Eqns
 public meta import Tengoku.Seed.Std.Lean.NameMapAttribute
 public meta import Lean.Elab.Exception
 public meta import Lean.Elab.InfoTree.Main
+public meta import Lean.Meta.Eqns
+public import Tengoku.Seed.Init
 
 /-! # The `@[eqns]` attribute
 
 This file provides the `eqns` attribute as a way of overriding the default equation lemmas. For
 example
 
-```lean4
+```code lean
 def transpose {m n} (A : m → n → ℕ) : n → m → ℕ
   | i, j => A j i
 

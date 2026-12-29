@@ -2,15 +2,16 @@
 Copyright (c) 2024 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.NumberTheory.Padics.Measure.Basic
-public import Tengoku.Seed.Analysis.Real.Sqrt
-public import Tengoku.Seed.Data.EReal.Inv
-public import Tengoku.Seed.Tactic.ContinuousFunctionalCalculus
 public import Tengoku.Seed.Topology.Algebra.Module.Spaces.ContinuousLinearMap
+
+import Tengoku.Seed.Analysis.Real.Sqrt
+import Tengoku.Seed.Data.EReal.Inv
+import Tengoku.Seed.Tactic.ContinuousFunctionalCalculus
 
 /-!
 # Topologies on spaces of measures

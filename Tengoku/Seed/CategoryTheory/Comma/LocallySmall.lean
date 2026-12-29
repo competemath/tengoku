@@ -2,11 +2,10 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Comma.StructuredArrow.Basic
 public import Tengoku.Seed.CategoryTheory.Comma.Over.Basic
 public import Tengoku.Seed.CategoryTheory.EssentiallySmall
 
@@ -16,7 +15,6 @@ public import Tengoku.Seed.CategoryTheory.EssentiallySmall
 We introduce instances showing that the various comma categories
 are locally small when the relevant categories that are
 involved are locally small.
-
 -/
 
 public section

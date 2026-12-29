@@ -2,15 +2,19 @@
 Copyright (c) 2026 David Ledvinka. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Ledvinka
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Calculus.ParametricIntegral
+public import Tengoku.Seed.Analysis.Analytic.Basic
+public import Tengoku.Seed.Analysis.Calculus.Deriv.Basic
+public import Tengoku.Seed.Analysis.InnerProductSpace.Basic
+public import Tengoku.Seed.MeasureTheory.Integral.Bochner.Basic
 public import Tengoku.Seed.MeasureTheory.Measure.Support
 
-import Tengoku.Seed.Analysis.Normed.Algebra.GelfandFormula
 import Tengoku.Seed.Analysis.Complex.CauchyIntegral
+import Tengoku.Seed.Analysis.Normed.Algebra.GelfandFormula
+import Tengoku.Seed.Tactic.Positivity
 
 /-!
 # Resolvent Transform of a Measure
@@ -68,7 +72,7 @@ theorem measurable_resolvent {a : A} [OpensMeasurableSpace 𝕜] [NormedRing A] 
     rw [continuousOn_iff_continuous_domRestrict]
     convert continuous_const (y := (0 : A)) with x
     simp
-  have h3 : MeasurableSet (resolventSet 𝕜 a) := (isOpen_resolventSet a).measurableSet
+  have h3 : MeasurableSet (resolventSet 𝕜 a) := (isOpen_resolventSet 𝕜 a).measurableSet
   simpa using h1.measurable_piecewise h2 h3
 
 variable [CompleteSpace 𝕜] [NormedDivisionRing A] [NormedAlgebra 𝕜 A]
@@ -165,7 +169,7 @@ theorem hasDerivAt_resolventTransform [RCLike A] [NormedAlgebra 𝕜 A] {μ : Me
     filter_upwards [support_mem_ae] with x hx w hw
     apply hasDerivAt_resolvent_const_right
     replace hw := hs_μ hw
-    contrapose! hw
+    contrapose hw
     rw [Set.notMem_compl_iff]
     use x, hx
     simpa [resolventSet, sub_eq_zero] using hw

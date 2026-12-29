@@ -2,24 +2,25 @@
 Copyright (c) 2025 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Lie.Matrix
-public import Tengoku.Seed.Algebra.Lie.OfAssociative
 public import Tengoku.Seed.Algebra.Lie.Weights.Basic
-public import Tengoku.Seed.LinearAlgebra.Eigenspace.Matrix
-public import Tengoku.Seed.LinearAlgebra.LinearIndependent.BaseChange
 public import Tengoku.Seed.LinearAlgebra.RootSystem.CartanMatrix
+
+import Tengoku.Seed.LinearAlgebra.Eigenspace.Matrix
+import Tengoku.Seed.LinearAlgebra.LinearIndependent.BaseChange
 
 /-!
 # Geck's construction of a Lie algebra associated to a root system
 
 This file contains an implementation of Geck's construction of a semisimple Lie algebra from a
-reduced crystallographic root system. It follows [Geck](Geck2017) quite closely.
+reduced crystallographic root system. It follows {cite "Geck2017"}[Geck] quite closely.
 
-## Main definitions:
+## Main definitions and statements
+
 * `RootPairing.GeckConstruction.lieAlgebra`: the Geck construction of the Lie algebra associated to
   a root system with distinguished base.
 * `RootPairing.GeckConstruction.cartanSubalgebra`: a distinguished subalgebra corresponding to a
@@ -48,7 +49,6 @@ We comment on these as follows:
 
 There seems to be no known construction of a Lie algebra from a root system without first choosing
 a base: https://mathoverflow.net/questions/495434/
-
 -/
 
 @[expose] public section
@@ -168,18 +168,22 @@ def ω :
 
 attribute [local instance 100] LieRing.ofAssociativeRing
 
-/-- Geck's construction of the Lie algebra associated to a root system with distinguished base.
+/--
+Geck's construction of the Lie algebra associated to a root system with distinguished base.
 
 Note that it is convenient to include `range h` in the Lie span, to make it elementary that it
 contains `RootPairing.GeckConstruction.cartanSubalgebra`, and not depend on
-`RootPairing.GeckConstruction.lie_e_f_same`. -/
+`RootPairing.GeckConstruction.lie_e_f_same`.
+-/
 def lieAlgebra [Fintype ι] [DecidableEq ι] :
     LieSubalgebra R (Matrix (b.support ⊕ ι) (b.support ⊕ ι) R) :=
   LieSubalgebra.lieSpan R _ (range h ∪ range e ∪ range f)
 
-/-- A distinguished subalgebra corresponding to a Cartan subalgebra of the Geck construction.
+/--
+A distinguished subalgebra corresponding to a Cartan subalgebra of the Geck construction.
 
-See also `RootPairing.GeckConstruction.cartanSubalgebra'`. -/
+See also `RootPairing.GeckConstruction.cartanSubalgebra'`.
+-/
 def cartanSubalgebra [Fintype ι] [DecidableEq ι] :
     LieSubalgebra R (Matrix (b.support ⊕ ι) (b.support ⊕ ι) R) where
   __ := Submodule.span R (range h)
@@ -278,7 +282,7 @@ lemma ω_mul_e [Fintype ι] (i : b.support) :
 lemma ω_mul_f [Fintype ι] (i : b.support) :
     ω b * f i = e i * ω b := by
   classical
-  have := congr_arg (· * ω b) (congr_arg (ω b * ·) (ω_mul_e i))
+  have := congr((ω b * $(ω_mul_e i)) * ω b)
   simp only [← mul_assoc, ω_mul_ω] at this
   simpa [mul_assoc, ω_mul_ω] using this.symm
 
@@ -416,7 +420,7 @@ variable (N : LieSubmodule R (lieAlgebra b) (b.support ⊕ ι → R))
 /-- The equivalence `x ↦ ωxω` as an operation on Lie submodules of the Geck construction. -/
 def ωConjLieSubmodule :
     LieSubmodule R (lieAlgebra b) (b.support ⊕ ι → R) where
-  __ := N.toSubmodule.comap (ω b).toLin'
+  __ := N.toSubmodule.comap (ω b).mulVecLin
   lie_mem A {x} hx := by
     let A' : lieAlgebra b := ⟨ωConj b _, ωConj_mem_of_mem A.property⟩
     suffices ⁅A', ω b *ᵥ x⁆ ∈ N by simpa [A', mul_assoc] using this
@@ -429,7 +433,7 @@ def ωConjLieSubmodule :
 @[simp] lemma ωConjLieSubmodule_eq_top_iff : ωConjLieSubmodule N = ⊤ ↔ N = ⊤ := by
   rw [← LieSubmodule.toSubmodule_eq_top]
   let e : Submodule R (b.support ⊕ ι → R) ≃o Submodule R (b.support ⊕ ι → R) :=
-    Submodule.orderIsoMapComapOfBijective (ω b).toLin' (Involutive.bijective fun x ↦ by simp)
+    Submodule.orderIsoMapComapOfBijective (ω b).mulVecLin (Involutive.bijective fun x ↦ by simp)
   change e.symm N = ⊤ ↔ _
   simp
 

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,9 +25,10 @@ open MulOpposite
       /-- The additive units of the additive opposites are equivalent to the additive opposites
       of the additive units. -/]
 def Units.opEquiv {M} [Monoid M] : Mᵐᵒᵖˣ ≃* Mˣᵐᵒᵖ where
-  toFun u := op ⟨unop u, unop ↑u⁻¹, op_injective u.4, op_injective u.3⟩
-  invFun := MulOpposite.rec' fun u => ⟨op ↑u, op ↑u⁻¹, unop_injective <| u.4, unop_injective u.3⟩
-  map_mul' _ _ := unop_injective <| Units.ext <| rfl
+  toFun u := op ⟨unop u, unop ↑u⁻¹, op_injective u.inv_val, op_injective u.val_inv⟩
+  invFun := MulOpposite.rec' fun u =>
+    ⟨op ↑u, op ↑u⁻¹, unop_injective u.inv_val, unop_injective u.val_inv⟩
+  map_mul' _ _ := unop_injective <| Units.ext rfl
 
 @[to_additive (attr := simp)]
 theorem Units.coe_unop_opEquiv {M} [Monoid M] (u : Mᵐᵒᵖˣ) :

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -20,11 +20,9 @@ The skeleton of a monoidal category is a monoid.
 
 * `Skeleton.instMonoid`, for monoidal categories.
 * `Skeleton.instCommMonoid`, for braided monoidal categories.
-
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 
@@ -35,7 +33,7 @@ universe v u
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 
 /-- If `C` is monoidal and skeletal, it is a monoid.
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev monoidOfSkeletalMonoidal (hC : Skeletal C) : Monoid C where
   mul X Y := X ⊗ Y
   one := 𝟙_ C

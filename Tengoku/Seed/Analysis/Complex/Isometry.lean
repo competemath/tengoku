@@ -2,13 +2,14 @@
 Copyright (c) 2021 François Sunatori. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: François Sunatori
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Complex.Circle
 public import Tengoku.Seed.LinearAlgebra.Determinant
 public import Tengoku.Seed.LinearAlgebra.Matrix.GeneralLinearGroup.Basic
+
 import Tengoku.Seed.Tactic.SuppressCompilation
 
 /-!
@@ -23,7 +24,7 @@ The proof involves:
 The proof of `linear_isometry_complex_aux` is separated in the following parts:
 1. show that the real parts match up: `LinearIsometry.re_apply_eq_re`
 2. show that I maps to either I or -I
-3. every z is a linear combination of a + b * I
+3. every z is a linear combination of `a + b * I`
 
 ## References
 
@@ -32,7 +33,6 @@ The proof of `linear_isometry_complex_aux` is separated in the following parts:
 
 @[expose] public section
 
-
 noncomputable section
 suppress_compilation -- needed to avoid a panic!
 
@@ -40,7 +40,7 @@ open Complex
 
 open CharZero
 
-open ComplexConjugate
+open scoped ComplexConjugate
 
 local notation "|" x "|" => Complex.abs x
 
@@ -70,8 +70,8 @@ theorem rotation_trans (a b : Circle) : (rotation a).trans (rotation b) = rotati
 
 theorem rotation_ne_conjLIE (a : Circle) : rotation a ≠ conjLIE := by
   intro h
-  have h1 : rotation a 1 = conj 1 := LinearIsometryEquiv.congr_fun h 1
-  have hI : rotation a I = conj I := LinearIsometryEquiv.congr_fun h I
+  have h1 : rotation a 1 = conj 1 := congr($h 1)
+  have hI : rotation a I = conj I := congr($h I)
   rw [rotation_apply, map_one, mul_one] at h1
   rw [rotation_apply, conj_I, ← neg_one_mul, mul_left_inj' I_ne_zero, h1, eq_neg_self_iff] at hI
   exact one_ne_zero hI
@@ -82,7 +82,6 @@ unit circle. -/
 def rotationOf (e : ℂ ≃ₗᵢ[ℝ] ℂ) : Circle :=
   ⟨e 1 / ‖e 1‖, by simp [Submonoid.unitSphere]⟩
 
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 theorem rotationOf_rotation (a : Circle) : rotationOf (rotation a) = a :=
   Subtype.ext <| by simp
@@ -122,11 +121,12 @@ theorem linear_isometry_complex_aux {f : ℂ ≃ₗᵢ[ℝ] ℂ} (h : f 1 = 1) :
     · apply @LinearIsometry.im_apply_eq_im_or_neg_of_re_apply_eq_re f.toLinearIsometry
       intro z
       rw [@LinearIsometry.re_apply_eq_re f.toLinearIsometry h]
-  refine h0.imp (fun h' : f I = I => ?_) fun h' : f I = -I => ?_ <;>
-    · apply LinearIsometryEquiv.toLinearEquiv_injective
-      apply Complex.basisOneI.ext'
-      intro i
-      fin_cases i <;> simp [h, h']
+  refine h0.imp (fun h' : f I = I => ?_) fun h' : f I = -I => ?_
+  all_goals
+    apply LinearIsometryEquiv.toLinearEquiv_injective
+    apply Complex.basisOneI.ext'
+    intro i
+    fin_cases i <;> simp [h, h']
 
 set_option backward.isDefEq.respectTransparency false in
 theorem linear_isometry_complex (f : ℂ ≃ₗᵢ[ℝ] ℂ) :
@@ -144,7 +144,7 @@ theorem toMatrix_rotation (a : Circle) :
     LinearMap.toMatrix basisOneI basisOneI (rotation a).toLinearEquiv =
       Matrix.planeConformalMatrix (re a) (im a) (by simp [pow_two, ← normSq_apply]) := by
   ext i j
-  simp only [LinearMap.toMatrix_apply, coe_basisOneI, LinearEquiv.coe_coe,
+  simp only [LinearMap.toMatrix_apply, coe_basisOneI, LinearEquiv.coe_toLinearMap,
     LinearIsometryEquiv.coe_toLinearEquiv, rotation_apply, coe_basisOneI_repr, mul_re, mul_im,
     Matrix.val_planeConformalMatrix, Matrix.of_apply, Matrix.cons_val', Matrix.empty_val',
     Matrix.cons_val_fin_one]

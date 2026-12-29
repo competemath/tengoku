@@ -2,13 +2,14 @@
 Copyright (c) 2015 Nathaniel Thomas. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nathaniel Thomas, Jeremy Avigad, Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.Basic
-public import Tengoku.Seed.Algebra.Module.End
 public import Tengoku.Seed.Algebra.Field.Rat
+public import Tengoku.Seed.Algebra.Module.Basic
+
+import Tengoku.Seed.Algebra.Module.End
 
 /-!
 # Basic results about modules over the rationals.
@@ -110,17 +111,27 @@ instance SMulCommClass.rat' [AddCommGroup M] [DistribSMul α M] [Module ℚ M] :
 end
 
 variable (M) in
-/-- A `ℚ≥0`-module is torsion-free as a group.
+/--
+A `ℚ≥0`-module has unique divisibility.
 
-This instance will fire for any monoid `M`, so is local unless needed elsewhere. -/
-lemma IsAddTorsionFree.of_module_nnrat [AddCommMonoid M] [Module ℚ≥0 M] : IsAddTorsionFree M where
+This instance will fire for any monoid `M`, so is local unless needed elsewhere.
+-/
+lemma HasUniqueDiv.of_module_nnrat [AddCommMonoid M] [Module ℚ≥0 M] : HasUniqueDiv M where
   nsmul_right_injective n hn x y hxy := by
     simpa [← Nat.cast_smul_eq_nsmul ℚ≥0 n, *] using congr((n⁻¹ : ℚ≥0) • $hxy)
 
-variable (M) in
-/-- A `ℚ≥0`-module is torsion-free as a group.
+@[deprecated (since := "2026-09-29")] alias IsAddTorsionFree.of_module_nnrat :=
+  HasUniqueDiv.of_module_nnrat
 
-This instance will fire for any monoid `M`, so is local unless needed elsewhere. -/
-lemma IsAddTorsionFree.of_module_rat [AddCommGroup M] [Module ℚ M] : IsAddTorsionFree M where
+variable (M) in
+/--
+A `ℚ`-module has unique divisibility.
+
+This instance will fire for any monoid `M`, so is local unless needed elsewhere.
+-/
+lemma HasUniqueDiv.of_module_rat [AddCommGroup M] [Module ℚ M] : HasUniqueDiv M where
   nsmul_right_injective n hn x y hxy := by
     simpa [← Nat.cast_smul_eq_nsmul ℚ n, *] using congr((n⁻¹ : ℚ) • $hxy)
+
+@[deprecated (since := "2026-09-29")] alias IsAddTorsionFree.of_module_rat :=
+  HasUniqueDiv.of_module_rat

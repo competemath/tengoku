@@ -2,13 +2,11 @@
 Copyright (c) 2024 Emily Riehl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Emily Riehl, Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.SimplicialObject.Basic
-public import Tengoku.Seed.CategoryTheory.Functor.KanExtension.Adjunction
-public import Tengoku.Seed.CategoryTheory.Functor.KanExtension.Basic
 
 /-!
 # Coskeletal simplicial objects
@@ -16,7 +14,7 @@ public import Tengoku.Seed.CategoryTheory.Functor.KanExtension.Basic
 The identity natural transformation exhibits a simplicial object `X` as a right extension of its
 restriction along `(Truncated.inclusion n).op` recorded by `rightExtensionInclusion X n`.
 
-The simplicial object `X` is *n-coskeletal* if `rightExtensionInclusion X n` is a right Kan
+The simplicial object `X` is _n-coskeletal_ if `rightExtensionInclusion X n` is a right Kan
 extension.
 
 When the ambient category admits right Kan extensions along `(Truncated.inclusion n).op`,

@@ -2,7 +2,7 @@
 Copyright (c) 2018 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau, Chris Hughes, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,10 +11,8 @@ public import Tengoku.Seed.Data.Fin.VecNotation
 public import Tengoku.Seed.Data.Nat.Choose.Sum
 public import Tengoku.Seed.LinearAlgebra.Finsupp.LinearCombination
 public import Tengoku.Seed.RingTheory.Ideal.Maximal
-public import Tengoku.Seed.Tactic.FinCases
 
 /-!
-
 # Ideals over a ring
 
 This file contains an assortment of definitions and results for `Ideal R`,
@@ -31,7 +29,6 @@ Support right ideals, and two-sided ideals over non-commutative rings.
 -/
 
 @[expose] public section
-
 
 variable {ι α β : Type*}
 
@@ -157,7 +154,7 @@ theorem sum_pow_mem_span_pow {ι} (s : Finset ι) (f : ι → α) (n : ℕ) :
     (∑ i ∈ s, f i) ^ (s.card * n + 1) ∈ span ((fun i => f i ^ (n + 1)) '' s) := by
   classical
   simpa only [Multiset.card_map, Multiset.map_map, comp_apply, Multiset.toFinset_map,
-    Finset.coe_image, Finset.val_toFinset] using! pow_multiset_sum_mem_span_pow (s.1.map f) n
+    Finset.coe_image, Finset.val_toFinset] using! pow_multiset_sum_mem_span_pow (s.val.map f) n
 
 theorem span_pow_eq_top (s : Set α) (hs : span s = ⊤) (n : ℕ) :
     span ((fun (x : α) => x ^ n) '' s) = ⊤ := by
@@ -185,10 +182,10 @@ theorem span_pow_eq_top (s : Set α) (hs : span s = ⊤) (n : ℕ) :
   exact ⟨f x ^ (n + 1), mul_comm _ _⟩
 
 theorem span_range_pow_eq_top (s : Set α) (hs : span s = ⊤) (n : s → ℕ) :
-    span (Set.range fun x ↦ x.1 ^ n x) = ⊤ := by
+    span (Set.range fun x ↦ x.val ^ n x) = ⊤ := by
   have ⟨t, hts, mem⟩ := Submodule.mem_span_finite_of_mem_span ((eq_top_iff_one _).mp hs)
   refine top_unique ((span_pow_eq_top _ ((eq_top_iff_one _).mpr mem) <|
-    t.attach.sup fun x ↦ n ⟨x, hts x.2⟩).ge.trans <| span_le.mpr ?_)
+    t.attach.sup fun x ↦ n ⟨x, hts x.property⟩).ge.trans <| span_le.mpr ?_)
   rintro _ ⟨x, hxt, rfl⟩
   rw [← Nat.sub_add_cancel (Finset.le_sup <| t.mem_attach ⟨x, hxt⟩)]
   simp_rw [pow_add]
@@ -269,9 +266,10 @@ theorem exists_maximal_of_not_isField [Nontrivial R] (h : ¬ IsField R) :
   simp only [← bot_lt_iff_ne_bot] at h
   refine isField_iff_maximal_bot.mpr ⟨⟨bot_ne_top, Ideal.maximal_of_no_maximal h⟩⟩
 
-theorem not_isField_of_ne_of_ne [Nontrivial R] {I : Ideal R} (h_bot : I ≠ ⊥) (h_top : I ≠ ⊤) :
+theorem not_isField_of_ne_of_ne {I : Ideal R} (h_bot : I ≠ ⊥) (h_top : I ≠ ⊤) :
     ¬ IsField R := by
   contrapose h_bot
+  have := h_bot.nontrivial
   exact ((isField_iff_maximal_bot.mp h_bot).eq_of_le h_top bot_le).symm
 
 theorem not_isField_iff_exists_ideal_bot_lt_and_lt_top [Nontrivial R] :
@@ -286,10 +284,12 @@ theorem not_isField_iff_exists_prime [Nontrivial R] :
   obtain ⟨I, hI, hIm⟩ := exists_maximal_of_not_isField h
   exact ⟨I, hI, hIm.isPrime⟩
 
-/-- Also see `Ideal.isSimpleOrder` for the forward direction as an instance when `R` is a
+/--
+Also see `Ideal.isSimpleOrder` for the forward direction as an instance when `R` is a
 division (semi)ring.
 
-This result actually holds for all division semirings, but we lack the predicate to state it. -/
+This result actually holds for all division semirings, but we lack the predicate to state it.
+-/
 theorem isField_iff_isSimpleOrder_ideal : IsField R ↔ IsSimpleOrder (Ideal R) := by
   cases subsingleton_or_nontrivial R
   · exact
@@ -298,7 +298,7 @@ theorem isField_iff_isSimpleOrder_ideal : IsField R ↔ IsSimpleOrder (Ideal R) 
   rw [← not_iff_not, Ring.not_isField_iff_exists_ideal_bot_lt_and_lt_top]
   contrapose! +distrib
   simp_rw [not_lt_top_iff, not_bot_lt_iff]
-  exact ⟨fun h => ⟨h⟩, fun h => h.2⟩
+  exact ⟨fun h => ⟨h⟩, fun h => h.eq_bot_or_eq_top⟩
 
 /-- When a ring is not a field, the maximal ideals are nontrivial. -/
 theorem ne_bot_of_isMaximal_of_not_isField [Nontrivial R] {M : Ideal R} (max : M.IsMaximal)

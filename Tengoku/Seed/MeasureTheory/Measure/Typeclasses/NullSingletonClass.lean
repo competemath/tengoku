@@ -2,22 +2,19 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.Measure.Interval
 public import Tengoku.Seed.MeasureTheory.Measure.Restrict
-public import Tengoku.Seed.Topology.DiscreteSubset
+
+import Tengoku.Seed.MeasureTheory.Measure.Interval
 
 /-!
 # Measures having value zero on singletons
 
-## TODO
-
-Add a `NoAtoms` class defined as
-`∀ s, MeasurableSet s → 0 < μ s → ∃ t ⊆ s, MeasurableSet t ∧ 0 < μ t ∧ μ t < μ s`.
-This implies `NullSingletonClass` but the converse is not true.
+See `Mathlib/MeasureTheory/Measure/Typeclasses/NoAtoms.lean` for the stronger notion of a measure
+without atoms, `MeasureTheory.NoAtoms`.
 -/
 
 public section
@@ -31,9 +28,6 @@ variable {α : Type*} {m0 : MeasurableSpace α} {μ : Measure α} {s : Set α}
 /-- Measure `μ` has value zero on singletons. -/
 class NullSingletonClass {m0 : MeasurableSpace α} (μ : Measure α) : Prop where
   measure_singleton : ∀ x, μ {x} = 0
-
-@[deprecated (since := "2026-06-09")]
-alias NoAtoms := NullSingletonClass
 
 export MeasureTheory.NullSingletonClass (measure_singleton)
 
@@ -156,7 +150,7 @@ theorem restrict_Ico_eq_restrict_Ioc : μ.restrict (Ico a b) = μ.restrict (Ioc 
 
 end
 
-open Interval
+open scoped Interval
 
 open scoped Interval in
 theorem uIoc_ae_eq_interval [LinearOrder α] {a b : α} : Ι a b =ᵐ[μ] [[a, b]] :=

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Sven Manthe. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sven Manthe
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,6 @@ public import Tengoku.Seed.Algebra.Opposites
 
 For every semigroup `M`, we construct an equivalence between subsemigroups of `M` and that of
 `Mᵐᵒᵖ`.
-
 -/
 
 @[expose] public section
@@ -51,7 +50,7 @@ theorem unop_op (S : Subsemigroup M) : S.op.unop = S := rfl
 @[to_additive (attr := simp)]
 theorem op_unop (S : Subsemigroup Mᵐᵒᵖ) : S.unop.op = S := rfl
 
-/-! ### Lattice results -/
+/-! ## Lattice results -/
 
 @[to_additive]
 theorem op_le_iff {S₁ : Subsemigroup M} {S₂ : Subsemigroup Mᵐᵒᵖ} : S₁.op ≤ S₂ ↔ S₁ ≤ S₂.unop :=

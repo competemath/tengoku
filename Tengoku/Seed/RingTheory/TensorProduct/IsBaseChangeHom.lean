@@ -2,16 +2,14 @@
 Copyright (c) 2025 Antoine Chambert-Loir. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Antoine Chambert-Loir
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.TensorProduct.Pi
-public import Tengoku.Seed.LinearAlgebra.TensorProduct.Prod
-public import Tengoku.Seed.RingTheory.Localization.BaseChange
-public import Tengoku.Seed.LinearAlgebra.FreeModule.Finite.Basic
-public import Tengoku.Seed.RingTheory.TensorProduct.IsBaseChangeFree
 public import Tengoku.Seed.LinearAlgebra.Determinant
+public import Tengoku.Seed.RingTheory.TensorProduct.IsBaseChangeFree
+
+import Tengoku.Seed.LinearAlgebra.TensorProduct.Prod
 
 /-! # Base change properties for modules of linear maps
 
@@ -27,7 +25,6 @@ public import Tengoku.Seed.LinearAlgebra.Determinant
 * `IsBaseChange.end`:
   If `M` is finite free and `P` is a base change of `M` to `S`,
   then `P →ₗ[S] P` is a base change of `M →ₗ[R] M` to `S`.
-
 -/
 
 @[expose] public section
@@ -55,8 +52,7 @@ def linearMapRightBaseChangeHom (ε : N →ₗ[R] P) :
     map_smul' r s := by simp }).toAddHom
   map_smul' s x := by
     simp only [AddHom.toFun_eq_coe, coe_toAddHom, RingHom.id_apply]
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | add x y hx hy => simp [smul_add, hx, hy]
     | tmul t f => simp [TensorProduct.smul_tmul', mul_smul]
 
@@ -176,7 +172,6 @@ theorem endHom_one {α : M →ₗ[R] P} (j : IsBaseChange S α) :
     j.endHom 1 = 1 := by
   ext p
   induction p using j.inductionOn with
-  | zero => simp
   | add x y hx hy => simp [hx, hy]
   | smul _ _ h => simp [h]
   | tmul m => simp [endHom_comp_apply]
@@ -215,7 +210,6 @@ theorem endHom_toMatrix (f : M →ₗ[R] M) :
   ext i j
   simp only [toMatrix_apply, Matrix.map_apply]
   simp only [basis_apply, endHom_comp_apply, basis_repr_comp_apply]
-
 
 end Matrix
 

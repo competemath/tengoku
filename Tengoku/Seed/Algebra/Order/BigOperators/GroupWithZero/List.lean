@@ -2,13 +2,13 @@
 Copyright (c) 2021 Stuart Presnell. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Stuart Presnell, Daniel Weber
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Group.List.Defs
 public import Tengoku.Seed.Algebra.Order.GroupWithZero.Basic
-public import Tengoku.Seed.Data.FunLike.Basic
+public import Tengoku.Seed.Basic.FunLike.Basic
 
 /-!
 # Big operators on a list in ordered groups with zeros
@@ -29,7 +29,6 @@ lemma prod_nonneg {s : List R} (h : ∀ a ∈ s, 0 ≤ a) : 0 ≤ s.prod := by
     simp only [prod_cons]
     simp only [mem_cons, forall_eq_or_imp] at h
     exact mul_nonneg h.1 (hind h.2)
-
 
 lemma one_le_prod {s : List R} (h : ∀ a ∈ s, 1 ≤ a) : 1 ≤ s.prod := by
   induction s with
@@ -57,7 +56,7 @@ theorem prod_map_le_prod_map₀ {ι : Type*} {s : List ι} (f : ι → R) (g : �
 theorem prod_map_le_pow_length₀ {F L : Type*} [FunLike F L R] {f : F} {r : R} {t : List L}
     (hf0 : ∀ x ∈ t, 0 ≤ f x) (hf : ∀ x ∈ t, f x ≤ r) :
     (map f t).prod ≤ r ^ length t := by
-  convert! prod_map_le_prod_map₀ f (Function.const L r) hf0 hf
+  convert prod_map_le_prod_map₀ f (Function.const L r) hf0 hf
   simp [map_const, prod_replicate]
 
 omit [PosMulMono R]

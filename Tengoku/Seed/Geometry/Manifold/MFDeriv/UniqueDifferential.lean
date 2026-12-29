@@ -2,17 +2,17 @@
 Copyright (c) 2020 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel, Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Geometry.Manifold.MFDeriv.Atlas
-public import Tengoku.Seed.Geometry.Manifold.VectorBundle.Basic
 
 /-!
 # Unique derivative sets in manifolds
 
 In this file, we prove various properties of unique derivative sets in manifolds.
+
 * `image_denseRange`: suppose `f` is differentiable on `s` and its derivative at every point of `s`
   has dense range. If `s` has the unique differential property, then so does `f '' s`.
 * `uniqueMDiffOn_preimage`: the unique differential property is preserved by local diffeomorphisms
@@ -24,12 +24,10 @@ In this file, we prove various properties of unique derivative sets in manifolds
 
 public section
 
-noncomputable section
-
 open scoped Manifold
 open Set
 
-/-! ### Unique derivative sets in manifolds -/
+/-! ## Unique derivative sets in manifolds -/
 
 section UniqueMDiff
 
@@ -142,7 +140,7 @@ private lemma UniqueMDiffWithinAt.bundle_preimage_aux {p : TotalSpace F Z}
   suffices ((extChartAt I p.proj).symm ⁻¹' s ∩ range I) ×ˢ univ ⊆
       (extChartAt (I.prod 𝓘(𝕜, F)) p).symm ⁻¹' (TotalSpace.proj ⁻¹' s) ∩ range (I.prod 𝓘(𝕜, F)) by
     let w := (extChartAt (I.prod 𝓘(𝕜, F)) p p).2
-    have A : extChartAt (I.prod 𝓘(𝕜, F)) p p = (extChartAt I p.1 p.1, w) := by
+    have A : extChartAt (I.prod 𝓘(𝕜, F)) p p = (extChartAt I p.proj p.proj, w) := by
       ext
       · simp [FiberBundle.chartedSpace_chartAt]
       · rfl
@@ -160,7 +158,7 @@ private lemma UniqueMDiffWithinAt.bundle_preimage_aux {p : TotalSpace F Z}
       ModelWithCorners.toPartialEquiv_coe_symm, PartialEquiv.refl_coe,
       OpenPartialHomeomorph.prod_symm, OpenPartialHomeomorph.refl_symm,
       OpenPartialHomeomorph.prod_apply, OpenPartialHomeomorph.refl_apply]
-    convert! hz.1
+    convert hz.1
     apply Trivialization.proj_symm_apply'
     exact h's hz.1
   · rcases hz.2 with ⟨u, rfl⟩

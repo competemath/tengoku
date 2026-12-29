@@ -2,13 +2,13 @@
 Copyright (c) 2024 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Set.Functor
-public import Tengoku.Seed.Order.Sublattice
 public import Tengoku.Seed.Order.Hom.CompleteLattice
+public import Tengoku.Seed.Order.Sublattice
 
 /-!
 # Complete Sublattices
@@ -17,14 +17,14 @@ This file defines complete sublattices. These are subsets of complete lattices w
 under arbitrary suprema and infima. As a standard example one could take the complete sublattice of
 invariant submodules of some module with respect to a linear map.
 
-## Main definitions:
+## Main definitions
+
 * `CompleteSublattice`: the definition of a complete sublattice
 * `CompleteSublattice.mk'`: an alternate constructor for a complete sublattice, demanding fewer
   hypotheses
 * `CompleteSublattice.instCompleteLattice`: a complete sublattice is a complete lattice
 * `CompleteSublattice.map`: complete sublattices push forward under complete lattice morphisms.
 * `CompleteSublattice.comap`: complete sublattices pull back under complete lattice morphisms.
-
 -/
 
 @[expose] public section
@@ -65,7 +65,7 @@ instance instSetLike : SetLike (CompleteSublattice α) α where
   coe L := L.carrier
   coe_injective L M h := by cases L; cases M; congr; exact SetLike.coe_injective h
 
-instance : PartialOrder (CompleteSublattice α) := .ofSetLike (CompleteSublattice α) α
+instance : PartialOrder (CompleteSublattice α) := .ofSetLike (CompleteSublattice α)
 
 theorem top_mem : ⊤ ∈ L := by simpa using! L.sInfClosed' <| empty_subset _
 
@@ -122,7 +122,7 @@ def subtype (L : CompleteSublattice α) : CompleteLatticeHom L α where
   map_sSup' _ := rfl
 
 @[simp, norm_cast] lemma coe_subtype (L : CompleteSublattice α) : L.subtype = ((↑) : L → α) := rfl
-lemma subtype_apply (L : Sublattice α) (a : L) : L.subtype a = a := rfl
+lemma subtype_apply (L : CompleteSublattice α) (a : L) : L.subtype a = a := rfl
 
 lemma subtype_injective (L : CompleteSublattice α) :
     Injective <| subtype L := Subtype.coe_injective
@@ -198,7 +198,7 @@ namespace CompleteLatticeHom
 
 /-- The range of a `CompleteLatticeHom` is a `CompleteSublattice`.
 
-See Note [range copy pattern]. -/
+See {library_note}`range copy pattern`. -/
 protected def range : CompleteSublattice β :=
   (CompleteSublattice.map f ⊤).copy (range f) image_univ.symm
 

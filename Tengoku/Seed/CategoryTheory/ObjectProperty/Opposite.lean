@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,6 @@ public import Tengoku.Seed.Order.CompleteLattice.Basic
 
 /-!
 # The opposite of a property of objects
-
 -/
 
 @[expose] public section
@@ -29,10 +28,12 @@ section
 variable [CategoryStruct.{v} C]
 
 /-- The property of objects of `Cᵒᵖ` corresponding to `P : ObjectProperty C`. -/
+@[implicit_reducible]
 protected def op (P : ObjectProperty C) : ObjectProperty Cᵒᵖ :=
   fun X ↦ P X.unop
 
 /-- The property of objects of `C` corresponding to `P : ObjectProperty Cᵒᵖ`. -/
+@[implicit_reducible]
 protected def unop (P : ObjectProperty Cᵒᵖ) : ObjectProperty C :=
   fun X ↦ P (op X)
 
@@ -87,8 +88,8 @@ lemma unop_monotone_iff {P Q : ObjectProperty Cᵒᵖ} : P.unop ≤ Q.unop ↔ P
 /-- The bijection `Subtype P.op ≃ Subtype P` for `P : ObjectProperty C`. -/
 def subtypeOpEquiv (P : ObjectProperty C) :
     Subtype P.op ≃ Subtype P where
-  toFun x := ⟨x.1.unop, x.2⟩
-  invFun x := ⟨op x.1, x.2⟩
+  toFun x := ⟨x.val.unop, x.property⟩
+  invFun x := ⟨op x.val, x.property⟩
 
 @[simp]
 lemma op_ofObj {ι : Type*} (X : ι → C) : (ofObj X).op = ofObj (fun i ↦ op (X i)) := by
@@ -138,7 +139,6 @@ lemma unop_isoClosure (P : ObjectProperty Cᵒᵖ) :
     P.isoClosure.unop = P.unop.isoClosure := by
   rw [← op_injective_iff, P.unop.op_isoClosure, op_unop, op_unop]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Given `P : ObjectProperty C`, this is the equivalence between `P.op.FullSubcategory`
 and `P.FullSubcategoryᵒᵖ`. -/
 @[simps]

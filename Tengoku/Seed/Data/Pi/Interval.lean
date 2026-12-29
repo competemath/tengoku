@@ -2,12 +2,12 @@
 Copyright (c) 2021 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Interval.Finset.Basic
 public import Tengoku.Seed.Data.Fintype.BigOperators
+public import Tengoku.Seed.Order.Interval.Finset.Basic
 
 /-!
 # Intervals in a pi type
@@ -17,7 +17,6 @@ order are locally finite and calculates the cardinality of their intervals.
 -/
 
 public section
-
 
 open Finset Fintype
 

@@ -2,22 +2,22 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Finset.Sum
 public import Tengoku.Seed.Data.Fintype.EquivFin
-public import Tengoku.Seed.Logic.Embedding.Set
+
+import Tengoku.Seed.Logic.Embedding.Set
 
 /-!
-## Instances
+# Fintypes and sum types
 
 We provide the `Fintype` instance for the sum of two fintypes.
 -/
 
 @[expose] public section
-
 
 universe u v
 
@@ -76,7 +76,7 @@ theorem image_subtype_ne_univ_eq_image_erase [Fintype α] [DecidableEq β] (k : 
   apply subset_antisymm
   · rw [image_subset_iff]
     intro i _
-    apply mem_erase_of_ne_of_mem i.2 (mem_image_of_mem _ (mem_univ _))
+    apply mem_erase_of_ne_of_mem i.property (mem_image_of_mem _ (mem_univ _))
   · intro i hi
     rw [mem_image]
     rcases mem_image.1 (erase_subset _ _ hi) with ⟨a, _, ha⟩
@@ -133,14 +133,14 @@ theorem Fintype.card_subtype_or (p q : α → Prop) [Fintype { x // p x }] [Fint
     [Fintype { x // p x ∨ q x }] :
     Fintype.card { x // p x ∨ q x } ≤ Fintype.card { x // p x } + Fintype.card { x // q x } := by
   classical
-    convert! Fintype.card_le_of_embedding (subtypeOrLeftEmbedding p q)
+    convert Fintype.card_le_of_embedding (subtypeOrLeftEmbedding p q)
     rw [Fintype.card_sum]
 
 theorem Fintype.card_subtype_or_disjoint (p q : α → Prop) (h : Disjoint p q) [Fintype { x // p x }]
     [Fintype { x // q x }] [Fintype { x // p x ∨ q x }] :
     Fintype.card { x // p x ∨ q x } = Fintype.card { x // p x } + Fintype.card { x // q x } := by
   classical
-    convert! Fintype.card_congr (subtypeOrEquiv p q h)
+    convert Fintype.card_congr (subtypeOrEquiv p q h)
     simp
 
 theorem Fintype.card_subtype_eq_or_eq_of_ne {α : Type*} [Fintype α] [DecidableEq α] {a b : α}

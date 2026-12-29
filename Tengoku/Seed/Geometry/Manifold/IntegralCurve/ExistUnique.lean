@@ -2,15 +2,16 @@
 Copyright (c) 2023 Winston Yin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Winston Yin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.ODE.ExistUnique
-public import Tengoku.Seed.Analysis.ODE.Gronwall
 public import Tengoku.Seed.Analysis.ODE.PicardLindelof
 public import Tengoku.Seed.Geometry.Manifold.IntegralCurve.Transform
 public import Tengoku.Seed.Geometry.Manifold.IsManifold.InteriorBoundary
+
+import Tengoku.Seed.Analysis.ODE.ExistUnique
+import Tengoku.Seed.Analysis.ODE.Gronwall
 
 /-!
 # Existence and uniqueness of integral curves
@@ -37,9 +38,9 @@ We state simpler versions of the theorem for boundaryless manifolds as corollari
 * The case where the integral curve may venture to the boundary of the manifold. See Theorem 9.34,
   Lee. May require submanifolds.
 
-## Reference
+## References
 
-* [Lee, J. M. (2012). _Introduction to Smooth Manifolds_. Springer New York.][lee2012]
+* {cite "lee2012"}[Lee, J. M. (2012). _Introduction to Smooth Manifolds_. Springer New York.]
 
 ## Tags
 
@@ -50,7 +51,9 @@ public section
 
 open scoped Topology
 
-open Function Manifold Set
+open Function Set
+
+open scoped Manifold
 
 variable
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -202,17 +205,17 @@ theorem isMIntegralCurveOn_Ioo_eqOn_of_contMDiff (ht₀ : t₀ ∈ Ioo a b)
     rw [hs, inter_comm, ← Subtype.image_preimage_val, inter_comm, ← Subtype.image_preimage_val,
       image_subset_image_iff Subtype.val_injective, preimage_ofPred_eq]
     intro t ht
-    rw [mem_preimage, ← closure_subtype] at ht
+    rw [mem_ofPred_eq, Set.mem_eq_mem, ← closure_subtype] at ht
     revert ht t
     apply IsClosed.closure_subset (isClosed_eq _ _)
     · rw [continuous_iff_continuousAt]
       rintro ⟨_, ht⟩
-      apply ContinuousAt.comp _ continuousAt_subtype_val
+      apply ContinuousAt.comp _ continuousAt_subtypeVal
       rw [Subtype.coe_mk]
       exact hγ.continuousWithinAt ht |>.continuousAt (Ioo_mem_nhds ht.1 ht.2)
     · rw [continuous_iff_continuousAt]
       rintro ⟨_, ht⟩
-      apply ContinuousAt.comp _ continuousAt_subtype_val
+      apply ContinuousAt.comp _ continuousAt_subtypeVal
       rw [Subtype.coe_mk]
       exact hγ'.continuousWithinAt ht |>.continuousAt (Ioo_mem_nhds ht.1 ht.2)
   · rw [isOpen_iff_mem_nhds]
@@ -231,10 +234,12 @@ theorem isMIntegralCurveOn_Ioo_eqOn_of_contMDiff_boundaryless [BoundarylessManif
   isMIntegralCurveOn_Ioo_eqOn_of_contMDiff
     ht₀ (fun _ _ ↦ BoundarylessManifold.isInteriorPoint) hv hγ hγ' h
 
-/-- Global integral curves are unique.
+/--
+Global integral curves are unique.
 
 If a continuously differentiable vector field `v` admits two global integral curves
-`γ γ' : ℝ → M`, and `γ t₀ = γ' t₀` for some `t₀`, then `γ` and `γ'` are equal. -/
+`γ γ' : ℝ → M`, and `γ t₀ = γ' t₀` for some `t₀`, then `γ` and `γ'` are equal.
+-/
 theorem isMIntegralCurve_eq_of_contMDiff (hγt : ∀ t, I.IsInteriorPoint (γ t))
     (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M)))
     (hγ : IsMIntegralCurve γ v) (hγ' : IsMIntegralCurve γ' v) (h : γ t₀ = γ' t₀) : γ = γ' := by

@@ -2,23 +2,22 @@
 Copyright (c) 2024 Jz Pan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jz Pan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.MvPolynomial.Cardinal
-public import Tengoku.Seed.RingTheory.Algebraic.LinearIndependent
-public import Tengoku.Seed.RingTheory.Algebraic.MvPolynomial
 public import Tengoku.Seed.RingTheory.Localization.Cardinality
 public import Tengoku.Seed.RingTheory.MvPolynomial
+
+import Tengoku.Seed.RingTheory.Algebraic.LinearIndependent
+import Tengoku.Seed.RingTheory.Algebraic.MvPolynomial
 
 /-!
 # Rank of multivariate rational function field
 -/
 
 public section
-
-noncomputable section
 
 universe u v
 

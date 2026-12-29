@@ -2,12 +2,14 @@
 Copyright (c) 2026 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.ClickSuggestions.SectionState
 public meta import Tengoku.Seed.Tactic.ClickSuggestions.Util
+public import Tengoku.Seed.Tactic.ClickSuggestions.SectionState
+
+import all Lean.Meta.Tactic.Apply
 
 /-!
 # Support for `apply` suggestions in `#click_suggestions`
@@ -17,7 +19,7 @@ public meta section
 
 namespace Mathlib.Tactic.ClickSuggestions
 
-open Lean Meta ProofWidgets Jsx
+open Lean Meta ProofWidgets
 
 /-- The structure for `apply` lemmas stored in the `RefinedDiscrTree`. -/
 structure ApplyLemma where
@@ -40,10 +42,10 @@ deriving Inhabited
 
 instance : Ord ApplyKey where
   compare a b :=
-    (compare a.1 b.1).then <|
-    (compare a.2 b.2).then <|
-    (compare a.3 b.3).then <|
-    (compare a.4 b.4)
+    (compare a.numGoals b.numGoals).then <|
+    (compare a.nameLength b.nameLength).then <|
+    (compare a.replacementSize b.replacementSize).then
+    (compare a.name b.name)
 
 /-- Whether the two suggestions are duplicates of each other. -/
 def ApplyKey.isDuplicate (a b : ApplyKey) : MetaM Bool :=
@@ -53,18 +55,18 @@ def ApplyKey.isDuplicate (a b : ApplyKey) : MetaM Bool :=
       <&&> isExplicitEq a.newGoals[i]!.expr b.newGoals[i]!.expr
 
 /-- Return the `apply` tactic that performs the application. -/
-private def tacticSyntax (lemmaName : Premise) (proof : Expr) (isClosing justLemmaName : Bool) :
+private def tacticSyntax (lemmaName : Premise) (proof : Expr) (solves justLemmaName : Bool) :
     MetaM (TSyntax `tactic) := do
   if justLemmaName then
     let id := mkIdent (← lemmaName.unresolveName)
     -- We can only use `exact` instead of `apply` if the proof has no explicit arguments.
-    if ← pure isClosing <&&> hasOnlyImplicitArgs proof then
+    if ← pure solves <&&> hasOnlyImplicitArgs proof then
       `(tactic| exact $id)
     else
       `(tactic| apply $id)
   else
     let proof ← withOptions (pp.mvars.set · false) (PrettyPrinter.delab proof)
-    if isClosing then
+    if solves then
       `(tactic| exact $proof)
     else
       `(tactic| refine $proof)
@@ -74,23 +76,27 @@ where
     return !info.paramInfo.any (·.binderInfo.isExplicit)
 
 /-- Generate the suggestion for applying `lem`. -/
-def ApplyLemma.try (lem : ApplyLemma) : ClickSuggestionsM (Result ApplyKey) :=
-  withNewMCtxDepth do
+def ApplyLemma.try (lem : ApplyLemma) (assignableMVars : Array Expr) :
+    ClickSuggestionsM (Result ApplyKey) := do
   let (proof, mvars, binderInfos, e) ← lem.name.forallMetaTelescopeReducing
   let target ← (← read).goal.getType
   unless ← isDefEq e target do throwError "{e} does not unify with {target}"
   synthAppInstances `click_suggestions default mvars binderInfos false false
+  let mvars ← mvars.filterM (not <$> ·.mvarId!.isAssigned)
+  -- Reorder the goals as `apply` would.
+  let mvars ← reorderGoals mvars .nonDependentFirst
   let mut newGoals := #[]
   let mut justLemmaName := true
-  for mvar in mvars do
-    unless ← mvar.mvarId!.isAssigned do
-      if ← isProof mvar <&&> mvar.mvarId!.assumptionCore then
+  for mvarId in mvars do
+    let type ← instantiateMVars <| ← mvarId.getType
+    if ← isProp type then
+      if let some fvarId ← withNewMCtxDepth <| findLocalDeclWithType? type then
+        mvarId.assign (.fvar fvarId)
         justLemmaName := false
-      else
-        newGoals := newGoals.push (← instantiateMVars (← inferType mvar))
-  let isClosing := newGoals.isEmpty
-  let makesNewMVars := newGoals.any fun goal =>
-    (goal.findMVar? (mvars.contains <| .mvar ·)).isSome
+        continue
+    newGoals := newGoals.push type
+  let solves := newGoals.isEmpty
+  let unhelpfulMVars ← hasUnhelpfulMVars mvars.toArray assignableMVars newGoals
   let proof ← instantiateMVars proof
   let key := {
     numGoals := newGoals.size
@@ -100,20 +106,22 @@ def ApplyLemma.try (lem : ApplyLemma) : ClickSuggestionsM (Result ApplyKey) :=
     name := lem.name.toString
     newGoals := ← newGoals.mapM (abstractMVars ·)
   }
-  let tactic ← tacticSyntax lem.name proof (isClosing := isClosing) (justLemmaName := justLemmaName)
+  let tactic ← tacticSyntax lem.name proof (solves := solves) (justLemmaName := justLemmaName)
   let mut htmls := #[]
   for goal in newGoals do
-    htmls := htmls.push <div> <strong className="goal-vdash">⊢ </strong> {← exprToHtml goal} </div>
-  if isClosing then
-    htmls := #[.text "Goal accomplished! 🎉️"]
-    addSolvedSuggestion tactic
+    htmls := htmls.push
+      jsx%{<div><strong className="goal-vdash">⊢ </strong>{← exprToHtml goal}</div>}
+  if solves then
+    htmls := #[.text "Goal accomplished!"]
+    addSolvingSuggestion tactic
+  let button := if solves then "exact" else "apply"
   let filtered ←
-    if !makesNewMVars then
-      some <$> mkSuggestion tactic (.element "div" #[] htmls) (isClosing := isClosing)
-    else
+    if unhelpfulMVars then
       pure none
-  htmls := htmls.push <div> {← lem.name.toHtml} </div>
-  let unfiltered ← mkSuggestion tactic (.element "div" #[] htmls) (isClosing := isClosing)
+    else
+      some <$> mkSuggestion tactic button (.element "div" #[] htmls) (solves := solves)
+  htmls := htmls.push jsx%{<div>{← lem.name.toHtml}</div>}
+  let unfiltered ← mkSuggestion tactic button (.element "div" #[] htmls) (solves := solves)
   let pattern ← do
     let (_, _, e) ← forallMetaTelescopeReducing (← lem.name.getType)
     exprToHtml e

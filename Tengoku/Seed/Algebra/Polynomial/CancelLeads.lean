@@ -2,11 +2,10 @@
 Copyright (c) 2020 Aaron Anderson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.Degree.Lemmas
 public import Tengoku.Seed.Tactic.ComputeDegree
 
 /-!
@@ -18,12 +17,12 @@ public import Tengoku.Seed.Tactic.ComputeDegree
   have the same leading term, and then subtracting.
 
 ## Main Results
+
 The degree of `cancelLeads` is less than that of the larger of the two polynomials being cancelled.
 Thus it is useful for induction or minimal-degree arguments.
 -/
 
 @[expose] public section
-
 
 namespace Polynomial
 
@@ -54,7 +53,7 @@ theorem natDegree_cancelLeads_lt_of_natDegree_le_natDegree_of_comm
     (h : p.natDegree ≤ q.natDegree) (hq : 0 < q.natDegree) :
     (p.cancelLeads q).natDegree < q.natDegree := by
   by_cases hp : p = 0
-  · convert! hq
+  · convert hq
     simp [hp, cancelLeads]
   rw [cancelLeads, sub_eq_add_neg, tsub_eq_zero_iff_le.mpr h, pow_zero, mul_one]
   by_cases h0 :

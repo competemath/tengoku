@@ -2,12 +2,12 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Preadditive.Projective.Basic
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.LiftingProperty
+public import Tengoku.Seed.CategoryTheory.Preadditive.Projective.Basic
 
 /-!
 # Characterization of projective objects in terms of lifting properties
@@ -15,7 +15,6 @@ public import Tengoku.Seed.CategoryTheory.MorphismProperty.LiftingProperty
 An object `P` is projective iff the morphism `0 ⟶ P` has the
 left lifting property with respect to epimorphisms,
 `projective_iff_llp_epimorphisms_zero`.
-
 -/
 
 public section

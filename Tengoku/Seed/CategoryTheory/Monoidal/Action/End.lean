@@ -2,7 +2,7 @@
 Copyright (c) 2025 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,7 +23,6 @@ action of `C` on `D`, composing
 `CategoryTheory.MonoidalCategory.MonoidalOpposite.mopFunctor (D ⥤ D)` is
 monoidal, and conversely one can define a left action of `C` on `D` from a monoidal
 functor `C ⥤ (D ⥤ D)ᴹᵒᵖ`.
-
 -/
 
 @[expose] public section
@@ -68,10 +67,10 @@ open MonoidalOpposite in
 composition monoidal structure. -/
 @[simps!]
 instance curriedActionMopMonoidal : (curriedActionMop C D).Monoidal where
-  ε := .mop <| (actionUnitNatIso C D).inv
-  μ _ _ := .mop <| { app _ := αₗ _ _ _ |>.inv }
-  δ _ _ := .mop <| { app _ := αₗ _ _ _ |>.hom }
-  η := .mop <| (actionUnitNatIso C D).hom
+  ε := .mop (actionUnitNatIso C D).inv
+  μ _ _ := .mop { app _ := αₗ _ _ _ |>.inv }
+  δ _ _ := .mop { app _ := αₗ _ _ _ |>.hom }
+  η := .mop (actionUnitNatIso C D).hom
   associativity c₁ c₂ c₃ := by
     apply (mopEquiv (D ⥤ D)).fullyFaithfulInverse.map_injective
     ext d
@@ -212,12 +211,13 @@ def curriedActionActionOfMonoidalFunctorToEndofunctorIso
 end MonoidalRightAction
 
 namespace endofunctorMonoidalCategory
-/-- Functor evaluation gives a right action of `C ⥤ C`.
+/--
+Functor evaluation gives a right action of `C ⥤ C`.
 
 Note that in the literature, this is defined as a left action, but mathlib's
 monoidal structure on `C ⥤ C` is the monoidal opposite of the one usually
 considered in the literature. -/
-@[simps! actionObj actionHomLeft actionHomRight actionAssocIso actionUnitIso]
+@[simps! actionAssocIso actionUnitIso]
 scoped instance evaluationRightAction : MonoidalRightAction (C ⥤ C) C :=
   MonoidalRightAction.actionOfMonoidalFunctorToEndofunctor (𝟭 (C ⥤ C))
 

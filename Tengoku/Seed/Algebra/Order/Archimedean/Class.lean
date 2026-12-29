@@ -2,20 +2,18 @@
 Copyright (c) 2025 Weiyi Wang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Weiyi Wang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Basic
 public import Tengoku.Seed.Algebra.Group.Subgroup.Lattice
+public import Tengoku.Seed.Algebra.Order.Archimedean.Defs
 public import Tengoku.Seed.Algebra.Order.Hom.Monoid
 public import Tengoku.Seed.Data.Finset.Max
-public import Tengoku.Seed.Order.Antisymmetrization
-public import Tengoku.Seed.Order.Hom.WithTopBot
-public import Tengoku.Seed.Order.UpperLower.CompleteLattice
-public import Tengoku.Seed.Order.UpperLower.Principal
-public import Tengoku.Seed.Algebra.Order.Archimedean.Defs
 public import Tengoku.Seed.Data.Rat.Floor
+public import Tengoku.Seed.Order.Hom.WithTopBot
+public import Tengoku.Seed.Order.UpperLower.Principal
 
 /-!
 # Archimedean classes of a linearly ordered group
@@ -44,19 +42,19 @@ elements.
 
 The following theorems state that an ordered commutative group is (mul-)archimedean if and only if
 all non-identity elements belong to the same (`Mul`-)`ArchimedeanClass`:
+
 * `ArchimedeanClass.archimedean_of_mk_eq_mk` / `MulArchimedeanClass.mulArchimedean_of_mk_eq_mk`
 * `ArchimedeanClass.mk_eq_mk_of_archimedean` / `MulArchimedeanClass.mk_eq_mk_of_mulArchimedean`
 
 ## Implementation notes
 
 Archimedean classes are equipped with a linear order, where elements with smaller absolute value
-are placed in a *higher* classes by convention. Ordering backwards this way simplifies
+are placed in a _higher_ classes by convention. Ordering backwards this way simplifies
 formalization of theorems such as the Hahn embedding theorem.
 
 To naturally derive this order, we first define it on the underlying group via the type
 synonym (`Mul`-)`ArchimedeanOrder`, and define (`Mul`-)`ArchimedeanClass` as `Antisymmetrization` of
 the order.
-
 -/
 
 @[expose] public section
@@ -135,8 +133,7 @@ instance : Preorder (MulArchimedeanOrder M) where
   le_trans a b c := by
     intro ⟨m, hm⟩ ⟨n, hn⟩
     use m * n
-    rw [pow_mul]
-    exact hn.trans (pow_le_pow_left' hm n)
+    grw [pow_mul, hn, hm]
   lt_iff_le_not_ge a b := by
     rw [lt_def, le_def, le_def]
     suffices (∀ (n : ℕ), |b.val|ₘ ^ n < |a.val|ₘ) → ∃ n, |b.val|ₘ ≤ |a.val|ₘ ^ n by
@@ -187,6 +184,11 @@ namespace MulArchimedeanClass
 @[to_additive /-- The archimedean class of a given element. -/]
 def mk (a : M) : MulArchimedeanClass M := toAntisymmetrization _ (MulArchimedeanOrder.of a)
 
+@[to_additive]
+theorem mk_eq_mk' {a b : M} : mk a = mk b ↔ MulArchimedeanOrder.of a ≤ MulArchimedeanOrder.of b ∧
+    MulArchimedeanOrder.of b ≤ MulArchimedeanOrder.of a :=
+  toAntisymmetrization_eq (· ≤ ·) (MulArchimedeanOrder.of a) (MulArchimedeanOrder.of b)
+
 /-- An induction principle for `MulArchimedeanClass`. -/
 @[to_additive (attr := elab_as_elim, induction_eliminator)
 /-- An induction principle for `ArchimedeanClass` -/]
@@ -204,12 +206,9 @@ variable (M) in
 @[to_additive (attr := simp)]
 theorem range_mk : Set.range (mk (M := M)) = Set.univ := Set.range_eq_univ.mpr (mk_surjective M)
 
-set_option backward.isDefEq.respectTransparency false in
 @[to_additive]
 theorem mk_eq_mk {a b : M} : mk a = mk b ↔ (∃ m, |b|ₘ ≤ |a|ₘ ^ m) ∧ (∃ n, |a|ₘ ≤ |b|ₘ ^ n) := by
-  unfold mk toAntisymmetrization
-  rw [Quotient.eq]
-  rfl
+  simp [mk_eq_mk', MulArchimedeanOrder.le_def]
 
 /-- Lift a `M → α` function to `MulArchimedeanClass M → α`. -/
 @[to_additive /-- Lift a `M → α` function to `ArchimedeanClass M → α`. -/]
@@ -260,6 +259,11 @@ theorem mk_mabs (a : M) : mk |a|ₘ = mk a :=
 @[to_additive]
 instance [Subsingleton M] : Subsingleton (MulArchimedeanClass M) :=
   inferInstanceAs (Subsingleton (Antisymmetrization ..))
+
+-- Shortcut instance for computability
+@[to_additive]
+instance : PartialOrder (MulArchimedeanClass M) :=
+  inferInstanceAs <| PartialOrder (Antisymmetrization (MulArchimedeanOrder M) (· ≤ ·))
 
 @[to_additive]
 noncomputable
@@ -419,11 +423,11 @@ theorem mk_div_lt_mk_right_iff : mk (a / b) < mk b ↔ mk a < mk b :=
 theorem mk_mul_eq_mk_left (h : mk a < mk b) : mk (a * b) = mk a := by
   refine le_antisymm (mk_le_mk.mpr ⟨2, ?_⟩) (mk_left_le_mk_mul h.le)
   rw [mk_lt_mk] at h
-  apply (mabs_mul' _ b).trans
+  apply (mabs_mul _ b).trans
   rw [mul_comm b a, pow_two, mul_le_mul_iff_right]
   apply le_of_mul_le_mul_left' (a := |b|ₘ)
   rw [mul_comm a b]
-  exact (pow_two |b|ₘ ▸ (h 2).le).trans (mabs_mul' a b)
+  exact (pow_two |b|ₘ ▸ (h 2).le).trans (mabs_mul a b)
 
 @[to_additive]
 theorem mk_mul_eq_mk_right (h : mk b < mk a) : mk (a * b) = mk b :=
@@ -679,7 +683,7 @@ theorem mem_closedBallSubgroup_iff {a : M} {c : MulArchimedeanClass M} :
 variable (M) in
 @[to_additive (attr := simp)]
 theorem ballSubgroup_top : ballSubgroup (M := M) ⊤ = ⊥ := by
-  convert! subgroup_eq_bot M
+  convert subgroup_eq_bot M
   simp
 
 variable (M) in
@@ -847,8 +851,15 @@ noncomputable def toUpperSetMulArchimedeanClass :
     { carrier := {a | ∀ h : a ≠ ⊤, ⟨a, h⟩ ∈ s}
       upper' _ _ le mem ne := s.upper le (mem <| ne_top_of_le_ne_top ne le) })
   fun s t lt ↦ by
-    simp_rw [lt_iff_le_not_ge] at lt ⊢
-    exact ⟨fun _ mem ne ↦ lt.1 (mem _), fun hst ↦ lt.2 fun x mem ↦ hst (fun _ ↦ mem) x.2⟩
+    simp only [lt_iff_le_not_ge, ne_eq, ← SetLike.mem_coe, ← UpperSet.coe_subset_coe,
+      UpperSet.coe_mk, Set.subset_def] at lt ⊢
+    exact ⟨fun a ha1 ha2 ↦ lt.1 _ (ha1 ha2),
+      fun hst ↦ (lt.2 fun ⟨x, hx⟩ mem ↦ hst x (fun _ ↦ mem) _)⟩
+
+@[to_additive (attr := simp)]
+theorem mem_toUpperSetMulArchimedeanClass {s : UpperSet (FiniteMulArchimedeanClass M)}
+    {a : MulArchimedeanClass M} :
+    a ∈ toUpperSetMulArchimedeanClass s ↔ ∀ h : a ≠ ⊤, ⟨a, h⟩ ∈ s := Iff.rfl
 
 /-- The `MulArchimedeanClass.subsemigroup` associated to an upper set in
 `FiniteMulArchimedeanClass M` is a subgroup. -/
@@ -866,11 +877,10 @@ theorem subsemigroup_eq_subgroup :
     MulArchimedeanClass.subsemigroup (toUpperSetMulArchimedeanClass s) = (subgroup s : Set M) :=
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 variable (M) in
 @[to_additive (attr := simp)]
 theorem subgroup_eq_bot : subgroup (M := M) ⊤ = ⊥ := by
-  ext; simp [subgroup, MulArchimedeanClass.subsemigroup, toUpperSetMulArchimedeanClass]
+  ext; simp [subgroup, MulArchimedeanClass.subsemigroup]
 
 @[to_additive (attr := simp)]
 theorem mem_subgroup_iff : a ∈ subgroup s ↔ ∀ h : a ≠ 1, mk a h ∈ s := by

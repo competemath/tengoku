@@ -2,14 +2,13 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.Ab
 public import Tengoku.Seed.CategoryTheory.Preadditive.Yoneda.Basic
 public import Tengoku.Seed.CategoryTheory.Shift.ShiftedHomOpposite
-public import Tengoku.Seed.CategoryTheory.Triangulated.HomologicalFunctor
 public import Tengoku.Seed.CategoryTheory.Triangulated.Opposite.Pretriangulated
 
 /-!
@@ -18,7 +17,6 @@ public import Tengoku.Seed.CategoryTheory.Triangulated.Opposite.Pretriangulated
 Let `C` be a pretriangulated category. In this file, we show that the
 functors `preadditiveCoyoneda.obj A : C ⥤ AddCommGrpCat` for `A : Cᵒᵖ` and
 `preadditiveYoneda.obj B : Cᵒᵖ ⥤ AddCommGrpCat` for `B : C` are homological functors.
-
 -/
 
 public section
@@ -95,12 +93,11 @@ lemma preadditiveYoneda_shiftMap_apply (B : C) {X Y : Cᵒᵖ} (n : ℤ) (f : X 
   symm
   apply ShiftedHom.opEquiv_symm_apply_comp
 
-set_option backward.isDefEq.respectTransparency.types false in
 lemma preadditiveYoneda_homologySequenceδ_apply
     (T : Triangle C) (n₀ n₁ : ℤ) (h : n₀ + 1 = n₁) {B : C} (x : T.obj₁ ⟶ B⟦n₀⟧) :
     (preadditiveYoneda.obj B).homologySequenceδ
       ((triangleOpEquivalence _).functor.obj (op T)) n₀ n₁ h x =
-      T.mor₃ ≫ x⟦(1 : ℤ)⟧' ≫ (shiftFunctorAdd' C n₀ 1 n₁ h).inv.app B := by
+      T.mor₃ ≫ x⟦1⟧' ≫ (shiftFunctorAdd' C n₀ 1 n₁ h).inv.app B := by
   simp only [Functor.homologySequenceδ, preadditiveYoneda_shiftMap_apply,
     ShiftedHom.comp, ← Category.assoc]
   congr 2

@@ -2,20 +2,20 @@
 Copyright (c) 2026 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicGeometry.AlgClosed.Basic
-public import Tengoku.Seed.AlgebraicGeometry.Morphisms.LocalFlatDescent
 public import Tengoku.Seed.AlgebraicGeometry.Geometrically.Reduced
-public import Tengoku.Seed.CategoryTheory.Monoidal.Grp
+public import Tengoku.Seed.AlgebraicGeometry.Morphisms.LocalFlatDescent
 
 /-!
 # Smoothness of group schemes
 
 ## Main results
-- `AlgebraicGeometry.smooth_of_grpObj`:
+
+* `AlgebraicGeometry.smooth_of_grpObj`:
   If `G` is a group scheme over a field `k` that is geometrically reduced and locally
   of finite type, then `G` is smooth over `k`.
 -/
@@ -31,7 +31,6 @@ universe u
 variable {K : Type u} [Field K] {G : Scheme} (f : G ⟶ Spec (.of K))
     [LocallyOfFiniteType f] [GrpObj (Over.mk f)]
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 open MonObj MonoidalCategory CartesianMonoidalCategory in
 /--
@@ -40,16 +39,16 @@ of finite type, then `G` is smooth over `k`.
 -/
 private lemma smooth_of_grpObj_of_isAlgClosed [IsReduced G] [IsAlgClosed K] : Smooth f := by
   have := LocallyOfFiniteType.jacobsonSpace f
-  have : Nonempty G := ⟨η[Over.mk f].1 (IsLocalRing.closedPoint _)⟩
+  have : Nonempty G := ⟨η[Over.mk f].left (IsLocalRing.closedPoint _)⟩
   rw [← Scheme.Hom.smoothLocus_eq_top_iff, ← TopologicalSpace.Opens.coe_eq_univ,
     ← not_ne_iff, ← Set.nonempty_compl]
   intro H
   obtain ⟨x, hx, hxc⟩ :=
-    nonempty_inter_closedPoints H f.smoothLocus.2.isClosed_compl.isLocallyClosed
+    nonempty_inter_closedPoints H f.smoothLocus.is_open'.isClosed_compl.isLocallyClosed
   obtain ⟨y, hy : y ∈ f.smoothLocus, hyc⟩ := nonempty_inter_closedPoints
-    f.dense_smoothLocus_of_perfectField.nonempty f.smoothLocus.2.isLocallyClosed
-  let x' : 𝟙_ _ ⟶ Over.mk f := Over.homMk _ ((pointEquivClosedPoint f).symm ⟨x, hxc⟩).2
-  let y' : 𝟙_ _ ⟶ Over.mk f := Over.homMk _ ((pointEquivClosedPoint f).symm ⟨y, hyc⟩).2
+    f.dense_smoothLocus_of_perfectField.nonempty f.smoothLocus.is_open'.isLocallyClosed
+  let x' : 𝟙_ _ ⟶ Over.mk f := Over.homMk _ ((pointEquivClosedPoint f).symm ⟨x, hxc⟩).property
+  let y' : 𝟙_ _ ⟶ Over.mk f := Over.homMk _ ((pointEquivClosedPoint f).symm ⟨y, hyc⟩).property
   let α := (GrpObj.mulRight (A := Over.mk f) x').symm ≪≫
     (GrpObj.mulRight (A := Over.mk f) y')
   have hα : x' ≫ α.hom = y' := by
@@ -62,9 +61,6 @@ private lemma smooth_of_grpObj_of_isAlgClosed [IsReduced G] [IsAlgClosed K] : Sm
     show α.hom.left ≫ f = f from α.hom.w] at hy
   exact hx hy
 
-/--
-@isnad1 id=smooth.0h3v.s6.f1d8124d1625 from=seed src=0 shape=5a87286b vocab=75932cd2
--/
 lemma smooth_of_grpObj [GeometricallyReduced f] : Smooth f := by
   let Ω : Type u := AlgebraicClosure K
   let g : Spec (.of Ω) ⟶ Spec (.of K) := Spec.map (CommRingCat.ofHom <| algebraMap K Ω)

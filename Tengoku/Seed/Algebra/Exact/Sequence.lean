@@ -2,13 +2,10 @@
 Copyright (c) 2026 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash, Jon Bannon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Fin
-public import Tengoku.Seed.Algebra.Exact.Basic
-public import Tengoku.Seed.LinearAlgebra.Dimension.Constructions
 public import Tengoku.Seed.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-! # Exactness of sequences
@@ -25,7 +22,6 @@ In this file we provide some API for handling exact sequences.
 Write a simproc to generate unrolled, universe-polymorphic versions of
 `Module.sum_neg_one_pow_finrank_eq_zero_of_exact` on the fly and so obviate the need for
 `Module.sum_neg_one_pow_finrank_eq_zero_of_exact_six`.
-
 -/
 
 universe u₀ u₁ u₂ u₃ u₄ u₅
@@ -36,9 +32,7 @@ open Function
 
 variable {k : Type*} [DivisionRing k]
 
-/-- The Euler characteristic of a finite exact sequence is zero.
-@isnad1 id=eq.3h4v.s11.673303e98118 from=seed src=0 shape=3a3ae859 vocab=6b9efcf6
--/
+/-- The Euler characteristic of a finite exact sequence is zero. -/
 public lemma sum_neg_one_pow_finrank_eq_zero_of_exact {n : ℕ} (V : Fin (n + 2) → Type*)
     [∀ i, AddCommGroup (V i)] [∀ i, Module k (V i)] [∀ i, FiniteDimensional k (V i)]
     (f : (i : Fin (n + 1)) → V i.castSucc →ₗ[k] V i.succ)
@@ -61,7 +55,7 @@ public lemma sum_neg_one_pow_finrank_eq_zero_of_exact {n : ℕ} (V : Fin (n + 2)
         finrank k ↥(LinearMap.range (f i.castSucc)) :=
       congrArg (fun S : Submodule k (V i.succ.castSucc) => finrank k ↥S)
         (h_exact i).linearMap_ker_eq
-    omega
+    lia
   · #adaptation_note /-- Prior to v4.31.0-rc1, this proof was
       ```
       grind [finrank_top]
@@ -99,13 +93,13 @@ private lemma sum_neg_one_pow_finrank_eq_zero_of_exact_six_aux {V₀ V₁ V₂ V
   simpa [Fin.sum_univ_six] using! Module.sum_neg_one_pow_finrank_eq_zero_of_exact Vs fs inj
     (fun i ↦ by fin_cases i; exacts [exact₁, exact₂, exact₃, exact₄]) surj
 
-/-- This is an unrolled, universe-polymorphic version of
+/--
+This is an unrolled, universe-polymorphic version of
 `Module.sum_neg_one_pow_finrank_eq_zero_of_exact`. This special case exists because of the role that
 this lemma plays in the proof of `LinearMap.index_comp`.
 
 In theory one could write a `simproc` which conjured up this lemma for a sequence of any length and
 then one would not need to have this special-case lemma at all.
-@isnad1 id=eq.6h12v.s10.02d1967a2615 from=seed src=0 shape=9154d50a vocab=4b3dc6ed
 -/
 public lemma sum_neg_one_pow_finrank_eq_zero_of_exact_six
     {V₀ : Type u₀} [AddCommGroup V₀] [Module k V₀] [FiniteDimensional k V₀]

@@ -2,7 +2,7 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,6 @@ public import Tengoku.Seed.Data.Multiset.ZeroCons
 
 /-!
 # Counting multiplicity in a multiset
-
 -/
 
 @[expose] public section
@@ -31,9 +30,7 @@ section
 
 variable (p : α → Prop) [DecidablePred p]
 
-
-/-! ### countP -/
-
+/-! ## countP -/
 
 /-- `countP p s` counts the number of elements of `s` (with multiplicity) that
   satisfy `p`. -/
@@ -74,12 +71,14 @@ theorem countP_le_of_le {s t} (h : s ≤ t) : countP p s ≤ countP p t :=
   leInductionOn h fun s => s.countP_le
 
 @[simp]
-theorem countP_True {s : Multiset α} : countP (fun _ => True) s = card s :=
-  Quot.inductionOn s fun _l => congrFun List.countP_true _
+theorem countP_true {s : Multiset α} : countP (fun _ => True) s = card s :=
+  Quot.inductionOn s fun _l => congr($List.countP_true _)
+
+@[deprecated (since := "2026-10-27")] alias countP_True := countP_true
 
 @[simp]
 theorem countP_False {s : Multiset α} : countP (fun _ => False) s = 0 :=
-  Quot.inductionOn s fun _l => congrFun List.countP_false _
+  Quot.inductionOn s fun _l => congr($List.countP_false _)
 
 lemma countP_attach (s : Multiset α) : s.attach.countP (fun a : {a // a ∈ s} ↦ p a) = s.countP p :=
   Quotient.inductionOn s fun l => by
@@ -107,14 +106,13 @@ theorem countP_congr {s s' : Multiset α} (hs : s = s')
   revert hs hp
   exact Quot.induction_on₂ s s'
     (fun l l' hs hp => by
-      simp only [quot_mk_to_coe'', coe_eq_coe] at hs
+      simp only [quot_mk_to_coe', coe_eq_coe] at hs
       apply hs.countP_congr
       simpa using hp)
 
 end
 
-/-! ### Multiplicity of an element -/
-
+/-! ## Multiplicity of an element -/
 
 section
 
@@ -135,11 +133,11 @@ theorem count_zero (a : α) : count a 0 = 0 :=
 
 @[simp]
 theorem count_cons_self (a : α) (s : Multiset α) : count a (a ::ₘ s) = count a s + 1 :=
-  countP_cons_of_pos _ <| rfl
+  countP_cons_of_pos _ rfl
 
 @[simp]
 theorem count_cons_of_ne {a b : α} (h : a ≠ b) (s : Multiset α) : count a (b ::ₘ s) = count a s :=
-  countP_cons_of_neg _ <| h
+  countP_cons_of_neg _ h
 
 theorem count_le_card (a : α) (s) : count a s ≤ card s :=
   countP_le_card _ _
@@ -198,7 +196,7 @@ theorem le_iff_count {s t : Multiset α} : s ≤ t ↔ ∀ a, count a s ≤ coun
 
 end
 
-/-! ### Lift a relation to `Multiset`s -/
+/-! ## Lift a relation to `Multiset`s -/
 
 section Rel
 
@@ -222,7 +220,7 @@ variable {s : Multiset α} {a : α}
 
 theorem nodup_iff_count_le_one [DecidableEq α] {s : Multiset α} : Nodup s ↔ ∀ a, count a s ≤ 1 :=
   Quot.induction_on s fun _l => by
-    simp only [quot_mk_to_coe'', coe_nodup, coe_count]
+    simp only [quot_mk_to_coe', coe_nodup, coe_count]
     exact List.nodup_iff_count_le_one
 
 theorem nodup_iff_count_eq_one [DecidableEq α] : Nodup s ↔ ∀ a ∈ s, count a s = 1 :=

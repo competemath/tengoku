@@ -2,26 +2,21 @@
 Copyright (c) 2019 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Category.KleisliCat
-public import Tengoku.Seed.CategoryTheory.Monad.Basic
 public import Tengoku.Seed.CategoryTheory.Monad.Kleisli
-public import Tengoku.Seed.CategoryTheory.Types.Basic
 public import Tengoku.Seed.Control.Basic
 
 /-!
-
 # Convert from `Monad` (i.e. Lean's `Type`-based monads) to `CategoryTheory.Monad`
 
 This allows us to use these monads in category theory.
-
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 
@@ -72,8 +67,6 @@ def kleisliCatEquivKleisli : KleisliCat m ≌ Kleisli (ofTypeMonad m) where
     change f >=> pure = pure >=> f
     simp [functor_norm]
   counitIso := NatIso.ofComponents fun X => Iso.refl X
-
-@[deprecated (since := "2026-04-16")] alias eq := kleisliCatEquivKleisli
 
 end
 

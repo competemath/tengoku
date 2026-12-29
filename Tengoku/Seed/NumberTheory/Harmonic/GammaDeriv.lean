@@ -2,14 +2,14 @@
 Copyright (c) 2024 David Loeffler. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: David Loeffler
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Convex.Deriv
 public import Tengoku.Seed.Analysis.SpecialFunctions.Gamma.Deligne
-public import Tengoku.Seed.Data.Nat.Factorial.Basic
 public import Tengoku.Seed.NumberTheory.Harmonic.EulerMascheroni
+
+import Tengoku.Seed.Analysis.Convex.Deriv
 
 /-!
 # Derivative of Γ at positive integers
@@ -17,7 +17,6 @@ public import Tengoku.Seed.NumberTheory.Harmonic.EulerMascheroni
 We prove the formula for the derivative of `Real.Gamma` at a positive integer:
 
 `deriv Real.Gamma (n + 1) = Nat.factorial n * (-Real.eulerMascheroniConstant + harmonic n)`
-
 -/
 
 public section
@@ -84,7 +83,6 @@ lemma deriv_Gamma_nat (n : ℕ) :
     rw [sub_le_iff_le_add', ← sub_eq_add_neg, le_sub_iff_add_le', ← hder_nat]
     exact derivUB n
 
-
 lemma hasDerivAt_Gamma_nat (n : ℕ) :
     HasDerivAt Gamma (n ! * (-γ + harmonic n)) (n + 1) :=
   (deriv_Gamma_nat n).symm ▸
@@ -93,6 +91,16 @@ lemma hasDerivAt_Gamma_nat (n : ℕ) :
 lemma eulerMascheroniConstant_eq_neg_deriv : γ = -deriv Gamma 1 := by
   rw [show (1 : ℝ) = ↑(0 : ℕ) + 1 by simp, deriv_Gamma_nat 0]
   simp
+
+/-- The Euler–Mascheroni constant as an integral: `γ = -∫₀^∞ log t · e^{-t} dt`. -/
+lemma eulerMascheroniConstant_eq_neg_integral_log :
+    γ = -∫ t in Ioi 0, log t * exp (-t) := by
+  rw [eulerMascheroniConstant_eq_neg_deriv, deriv_Gamma_one_eq_integral_log]
+
+/-- An integral representation of the Euler–Mascheroni constant, valid for any `s > 1`. -/
+lemma eulerMascheroniConstant_eq_neg_integral_log_log {s : ℝ} (hs : 1 < s) :
+    γ = -log (s - 1) + -((s - 1) * ∫ (t : ℝ) in Ioi 1, log (log t) * t ^ (-s)) := by
+  rw [eulerMascheroniConstant_eq_neg_deriv, deriv_Gamma_one_eq_integral_log_log hs, neg_add_rev]
 
 lemma hasDerivAt_Gamma_one : HasDerivAt Gamma (-γ) 1 := by
   simpa only [factorial_zero, cast_one, harmonic_zero, Rat.cast_zero, add_zero, mul_neg, one_mul,
@@ -195,7 +203,7 @@ lemma hasDerivAt_Gammaℂ_one : HasDerivAt Gammaℂ (-(γ + log (2 * π)) / π) 
   let f (s : ℂ) : ℂ := 2 * (2 * π) ^ (-s)
   have : HasDerivAt (fun s : ℂ ↦ 2 * (2 * π : ℂ) ^ (-s)) (-log (2 * π) / π) 1 := by
     have := (hasDerivAt_neg' (1 : ℂ)).const_cpow (c := 2 * π)
-      (Or.inl (by exact_mod_cast Real.two_pi_pos.ne'))
+      (Or.inl (mod_cast Real.two_pi_pos.ne'))
     refine (this.const_mul 2).congr_deriv ?_
     rw [mul_neg_one, mul_neg, cpow_neg_one, ← div_eq_inv_mul, ← mul_div_assoc,
       mul_div_mul_left _ _ two_ne_zero, neg_div]

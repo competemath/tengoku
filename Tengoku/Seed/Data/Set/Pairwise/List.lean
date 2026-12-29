@@ -2,12 +2,13 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.List.Nodup
 public import Tengoku.Seed.Data.Set.Pairwise.Basic
+
+import Tengoku.Seed.Data.List.Nodup
 
 /-!
 # Translating pairwise relations on sets to lists
@@ -16,7 +17,6 @@ On a list with no duplicates, the condition of `Set.Pairwise` and `List.Pairwise
 -/
 
 public section
-
 
 variable {α : Type*} {r : α → α → Prop}
 

@@ -2,7 +2,7 @@
 Copyright (c) 2019 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -23,7 +23,6 @@ well as version of these two results for `ℤ` (and a ring `R`) and `ℚ` (and a
 
 public section
 
-
 variable {α R : Type*}
 
 open Filter Set Function
@@ -39,8 +38,8 @@ theorem tendsto_natCast_atTop_iff [Semiring R] [PartialOrder R] [IsStrictOrdered
   tendsto_atTop_embedding (fun _ _ => Nat.cast_le) exists_nat_ge
 
 theorem PNat.tendsto_comp_val_iff {β : Type*} {f : ℕ → β} {l : Filter β} :
-    Tendsto (fun x : ℕ+ => f x) atTop l ↔ Tendsto f atTop l := by
-  exact tendsto_comp_val_Ioi_atTop
+    Tendsto (fun x : ℕ+ => f x) atTop l ↔ Tendsto f atTop l :=
+  tendsto_comp_val_Ioi_atTop
 
 theorem tendsto_natCast_atTop_atTop [Semiring R] [PartialOrder R] [IsOrderedRing R]
     [Archimedean R] :
@@ -134,7 +133,7 @@ theorem atTop_hasAntitoneBasis_of_archimedean [Semiring R] [PartialOrder R] [IsO
 theorem atTop_hasCountableBasis_of_archimedean [Semiring R] [PartialOrder R] [IsOrderedRing R]
     [Archimedean R] :
     (atTop : Filter R).HasCountableBasis (fun _ : ℕ => True) fun n => Ici n :=
-  ⟨atTop_hasAntitoneBasis_of_archimedean.1, to_countable _⟩
+  ⟨atTop_hasAntitoneBasis_of_archimedean.toHasBasis, to_countable _⟩
 
 theorem atBot_hasCountableBasis_of_archimedean [Ring R] [PartialOrder R] [IsOrderedRing R]
     [Archimedean R] :

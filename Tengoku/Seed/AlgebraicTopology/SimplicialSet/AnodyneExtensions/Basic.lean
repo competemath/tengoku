@@ -2,15 +2,16 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.AnodyneExtensions.RankNat
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.AnodyneExtensions.RelativeCellComplex
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
-public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Presentable
 public import Tengoku.Seed.CategoryTheory.SmallObject.Basic
+
+import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Presentable
 
 /-!
 # Anodyne extensions
@@ -37,6 +38,7 @@ in terms of such regular pairings, and using the main result of the file
 we show that a strong anodyne extension is an anodyne extension.
 
 ## TODO
+
 * introduce inner variants of these definitions
 * show that strong anodyne extensions are indeed stable under coproducts,
   transfinite compositions and pushouts (the proof should reduce to the
@@ -47,16 +49,19 @@ we show that a strong anodyne extension is an anodyne extension.
 * show that anodyne extensions are stable under the subdivision functor (@joelriou)
 
 ## References
-* [P. Gabriel, M. Zisman, *Calculus of fractions and homotopy theory*, IV.2][gabriel-zisman-1967]
-* [Sean Moss, *Another approach to the Kan-Quillen model structure*][moss-2020]
 
+* {cite "gabriel-zisman-1967"}[P. Gabriel, M. Zisman,
+  _Calculus of fractions and homotopy theory_], IV.2
+* {cite "moss-2020"}[S. Moss, _Another approach to the Kan-Quillen model structure_]
 -/
 
 @[expose] public section
 
 universe u
 
-open CategoryTheory HomotopicalAlgebra Simplicial
+open CategoryTheory HomotopicalAlgebra
+
+open scoped Simplicial
 
 namespace SSet
 
@@ -75,30 +80,20 @@ deriving IsMultiplicative, RespectsIso, IsStableUnderCobaseChange,
   IsStableUnderRetracts, IsStableUnderTransfiniteComposition,
   IsStableUnderCoproducts
 
-/--
-@isnad1 id=anodynee.0h3v.s5.1cad190ff8b3 from=seed src=0 shape=31ca8f87 vocab=163f50af
--/
 lemma anodyneExtensions.of_isIso {X Y : SSet.{u}} (f : X ⟶ Y) [IsIso f] :
     anodyneExtensions f :=
   MorphismProperty.of_isIso anodyneExtensions f
 
-/--
-@isnad1 id=eq.0h0v.s5.d30987a53179 from=seed src=0 shape=e82b111c vocab=e4f02202
--/
 lemma anodyneExtensions_eq_llp_rlp :
     anodyneExtensions.{u} = modelCategoryQuillen.J.rlp.llp :=
   rfl
 
-/--
-@isnad1 id=anodynee.0h2v.s6.19f9a0376238 from=seed src=0 shape=0647724a vocab=52a615cd
--/
 lemma anodyneExtensions.horn_ι {n : ℕ} [NeZero n] (i : Fin (n + 1)) :
     anodyneExtensions.{u} Λ[n, i].ι := by
   rw [anodyneExtensions_eq_llp_rlp]
   exact le_llp_rlp _ _ (modelCategoryQuillen.horn_ι_mem_J n i)
 
-attribute [local instance] Cardinal.fact_isRegular_aleph0
-  Cardinal.orderBotAleph0OrdToType
+attribute [local instance] Cardinal.orderBotAleph0OrdToType
 
 instance (n : ℕ) : MorphismProperty.IsSmall.{u}
     (MorphismProperty.ofHoms.{u} (fun (i : Fin (n + 2)) ↦ Λ[n + 1, i].ι)) :=
@@ -118,17 +113,11 @@ instance : IsCardinalForSmallObjectArgument modelCategoryQuillen.J.{u} Cardinal.
 instance : HasSmallObjectArgument.{u} modelCategoryQuillen.J.{u} :=
   ⟨.aleph0, inferInstance, inferInstance, inferInstance⟩
 
-/--
-@isnad1 id=eq.0h0v.s5.3af94b30fc22 from=seed src=0 shape=a3ba6194 vocab=0d6c5fd8
--/
 lemma anodyneExtensions_eq_retracts_transfiniteCompositions :
     anodyneExtensions = (transfiniteCompositions.{u}
       (coproducts.{u} modelCategoryQuillen.J.{u}).pushouts).retracts := by
   rw [anodyneExtensions_eq_llp_rlp, llp_rlp_of_hasSmallObjectArgument]
 
-/--
-@isnad1 id=eq.0h0v.s5.6e339f4e74f3 from=seed src=0 shape=46760855 vocab=cfb40a89
--/
 lemma anodyneExtensions_eq_retracts_transfiniteCompositionsOfShape :
     anodyneExtensions = (transfiniteCompositionsOfShape
       (coproducts.{u} modelCategoryQuillen.J.{u}).pushouts ℕ).retracts := by
@@ -144,15 +133,9 @@ and there exists a regular pairing (in the sense of Moss) for the subcomplex
 def strongAnodyneExtensions : MorphismProperty SSet.{u} :=
   fun _ _ f ↦ Mono f ∧ ∃ (P : (Subcomplex.range f).Pairing), P.IsRegular
 
-/--
-@isnad1 id=mono.0h4v.s5.3b88006d575b from=seed src=0 shape=d03ea59f vocab=4d91f383
--/
 lemma strongAnodyneExtensions.mono {X Y : SSet.{u}} {f : X ⟶ Y}
     (hf : strongAnodyneExtensions f) : Mono f := hf.1
 
-/--
-@isnad1 id=strongan.0h3v.s4.a3a9b28d62aa from=seed src=0 shape=f5bd1cf9 vocab=b073008e
--/
 lemma Subcomplex.Pairing.strongAnodyneExtensions {X : SSet.{u}} {A : X.Subcomplex}
     (P : A.Pairing) [P.IsRegular] :
     strongAnodyneExtensions A.ι :=
@@ -161,9 +144,6 @@ lemma Subcomplex.Pairing.strongAnodyneExtensions {X : SSet.{u}} {A : X.Subcomple
     obtain rfl : B = A := by simpa using h.symm
     exact ⟨P, inferInstance⟩⟩
 
-/--
-@isnad1 id=iff.0h2v.s4.06efcd1b989f from=seed src=0 shape=4cffade3 vocab=b073008e
--/
 lemma strongAnodyneExtensions_ι_iff {X : SSet.{u}} (A : X.Subcomplex) :
     strongAnodyneExtensions A.ι ↔ ∃ (P : A.Pairing), P.IsRegular :=
   ⟨fun hA ↦ by
@@ -174,9 +154,6 @@ lemma strongAnodyneExtensions_ι_iff {X : SSet.{u}} (A : X.Subcomplex) :
     exact ⟨P, inferInstance⟩,
   fun ⟨P, _⟩ ↦ P.strongAnodyneExtensions⟩
 
-/--
-@isnad1 id=anodynee.0h3v.s4.3ffab7cc516f from=seed src=0 shape=f5bd1cf9 vocab=095f8471
--/
 lemma Subcomplex.Pairing.anodyneExtensions {X : SSet.{u}} {A : X.Subcomplex}
     (P : A.Pairing) [P.IsRegular] :
     anodyneExtensions A.ι :=
@@ -199,9 +176,6 @@ instance : strongAnodyneExtensions.{u}.RespectsIso where
     refine ⟨inferInstance, P.ofIso (asIso e).symm ?_, inferInstance⟩
     simp [Subcomplex.preimage_inv, Subcomplex.range_comp]
 
-/--
-@isnad1 id=le.0h0v.s6.b41567aab375 from=seed src=0 shape=836e6cbb vocab=69819f58
--/
 lemma strongAnodyneExtensions_le_anodyneExtensions :
     strongAnodyneExtensions.{u} ≤ anodyneExtensions := by
   rintro X Y f ⟨_, P, _⟩

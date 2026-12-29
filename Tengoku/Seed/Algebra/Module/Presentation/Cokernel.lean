@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -24,7 +24,6 @@ generators of `M₂`. Then, we obtain a presentation
 
 More generally, if we have an exact sequence `M₁ → M₂ → M₃ → 0`,
 we obtain a presentation of `M₃`, see `Presentation.ofExact`.
-
 -/
 
 @[expose] public section
@@ -61,9 +60,6 @@ def CokernelData.ofSection (s : M₂ → (pres₂.G →₀ A))
   lift i := s (f (g₁ i))
   π_lift i := by simp [hs]
 
-/--
-@isnad1 id=nonempty.0h7v.s6.f3be6ea1f9e7 from=seed src=0 shape=33592796 vocab=f65c69ba
--/
 instance nonempty_cokernelData :
     Nonempty (pres₂.CokernelData f g₁) := by
   obtain ⟨s, hs⟩ := pres₂.surjective_π.hasRightInverse
@@ -125,9 +121,6 @@ noncomputable def isPresentationCore :
     exact Relations.Solution.congr_var h g
 
 include hg₁ in
-/--
-@isnad1 id=ispresen.1h8v.s8.ba20572afebf from=seed src=0 shape=3d44a846 vocab=094d98cb
--/
 lemma isPresentation : (pres₂.cokernelSolution data).IsPresentation :=
   (isPresentationCore pres₂ data hg₁).isPresentation
 

@@ -2,16 +2,17 @@
 Copyright (c) 2024 Damien Thomine. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Damien Thomine
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Indicator
 public import Tengoku.Seed.Algebra.Order.Archimedean.Basic
-public import Tengoku.Seed.Algebra.Order.BigOperators.Group.Finset
 public import Tengoku.Seed.Algebra.Order.Group.Indicator
 public import Tengoku.Seed.Order.LiminfLimsup
 public import Tengoku.Seed.SetTheory.Cardinal.Finite
+
+import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Indicator
+import Tengoku.Seed.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Cardinality and limit of sum of indicators
@@ -20,6 +21,7 @@ This file contains results relating the cardinality of subsets of ℕ and limits
 limsups of sums of indicators.
 
 ## Tags
+
 finite, indicator, limsup, tendsto
 -/
 

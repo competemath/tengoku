@@ -2,14 +2,14 @@
 Copyright (c) 2023 Patrick Massot. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll, Mario Carneiro, Robert Y. Lewis, Patrick Massot
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Basic.Real.Basic
 public import Tengoku.Seed.Data.Rat.Cast.Order
-public import Tengoku.Seed.Data.Real.Basic
-public import Tengoku.Seed.Tactic.Zify
 public import Tengoku.Seed.Tactic.Qify -- shake: keep (for `@[qify_simps]`)
+public import Tengoku.Seed.Tactic.Zify
 
 /-!
 # `rify` tactic
@@ -22,6 +22,7 @@ goal or context already involves real numbers.
 In the example below, assumption `hn` is about natural numbers, `hk` is about integers
 and involves casting a natural number to `ℤ`, and the conclusion is about real numbers.
 The proof uses `rify` to lift both assumptions to `ℝ` before calling `linarith`.
+
 ```
 import Tengoku.Seed.Tactic.Linarith
 import Tengoku.Seed.Tactic.Rify
@@ -64,6 +65,7 @@ variable.
   type `· ≤ ·` or `· ∣ ·` will allow `push_cast` to do more work.
 
 Examples:
+
 ```
 /--
 import Tengoku
@@ -113,7 +115,7 @@ def rifyProof (proof : Expr) (prop : Expr) : MetaM (Expr × Expr) := do
 @[rify_simps] lemma ratCast_lt (a b : ℚ) : a < b ↔ (a : ℝ) < (b : ℝ) := by simp
 @[rify_simps] lemma ratCast_ne (a b : ℚ) : a ≠ b ↔ (a : ℝ) ≠ (b : ℝ) := by simp
 
-/- The following lemmas are included in `Mathlib.Data.NNReal.Basic` (so that they
+/- The following lemmas are included in `Mathlib.Basic.NNReal.Basic` (so that they
 don't need to be imported when using this tactic for `ℕ, ℤ`, or `ℚ`)
 
 `@[rify_simps] lemma toReal_eq (a b : ℝ≥0) : a = b ↔ (a : ℝ) = (b : ℝ) := by simp`

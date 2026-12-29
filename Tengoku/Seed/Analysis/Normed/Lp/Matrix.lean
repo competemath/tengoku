@@ -2,7 +2,7 @@
 Copyright (c) 2026 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
@@ -35,11 +35,11 @@ def toLpLin : Matrix m n R ≃ₗ[R] WithLp p (n → R) →ₗ[R] WithLp q (m �
 
 @[simp]
 lemma toLpLin_toLp (A : Matrix m n R) (x : n → R) :
-    toLpLin p q A (toLp _ x) = toLp _ (Matrix.toLin' A x) := rfl
+    toLpLin p q A (toLp _ x) = toLp _ (A *ᵥ x) := rfl
 
 @[simp]
 theorem ofLp_toLpLin (A : Matrix m n R) (x : WithLp p (n → R)) :
-    ofLp (toLpLin p q A x) = Matrix.toLin' A (ofLp x) :=
+    ofLp (toLpLin p q A x) = A *ᵥ ofLp x :=
   rfl
 
 theorem toLpLin_apply (M : Matrix m n R) (v : WithLp p (n → R)) :
@@ -62,7 +62,7 @@ have the same norm. -/
 @[simp]
 theorem toLpLin_mul_same [Fintype o] [DecidableEq o] (A : Matrix m n R) (B : Matrix n o R) :
     toLpLin p p (A * B) = toLpLin p p A ∘ₗ toLpLin p p B :=
-  toLpLin_mul _ _ _ _ _
+  toLpLin_mul ..
 
 @[simp]
 theorem toLpLin_symm_id : (toLpLin p p).symm .id = (1 : Matrix n n R) :=
@@ -77,7 +77,7 @@ theorem toLpLin_symm_comp [Fintype o] [DecidableEq o]
 /-- `Matrix.toLinAlgEquiv'` adapted for `PiLp R _`. -/
 @[simps!]
 def toLpLinAlgEquiv : Matrix n n R ≃ₐ[R] Module.End R (WithLp p (n → R)) :=
-  .ofLinearEquiv (toLpLin p p) (toLpLin_one p) (toLpLin_mul p p p)
+  .ofLinearEquiv (toLpLin p p) (toLpLin_mul p p p)
 
 @[simp]
 theorem toLpLin_pow (A : Matrix n n R) (k : ℕ) : toLpLin p p (A ^ k) = toLpLin p p A ^ k :=

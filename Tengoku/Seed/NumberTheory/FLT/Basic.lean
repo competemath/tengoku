@@ -2,15 +2,14 @@
 Copyright (c) 2023 Kevin Buzzard. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kevin Buzzard, Yaël Dillies, Jineon Baek
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.EuclideanDomain.Int
-public import Tengoku.Seed.Algebra.GCDMonoid.Finset
-public import Tengoku.Seed.Algebra.GCDMonoid.Nat
-public import Tengoku.Seed.Algebra.Order.Ring.Abs
 public import Tengoku.Seed.RingTheory.PrincipalIdealDomain
+
+import Tengoku.Seed.Algebra.EuclideanDomain.Int
+import Tengoku.Seed.Algebra.Order.Ring.Abs
 
 /-!
 # Statement of Fermat's Last Theorem
@@ -38,11 +37,10 @@ specific exponent, along with the usual statement over the naturals.
 
 Fermat's Last Theorem was an open problem in number theory for hundreds of years, until it was
 finally solved by Andrew Wiles, assisted by Richard Taylor, in 1994 (see
-[A. Wiles, *Modular elliptic curves and Fermat's last theorem*][Wiles-FLT] and
-[R. Taylor and A. Wiles, *Ring-theoretic properties of certain Hecke algebras*][Taylor-Wiles-FLT]).
-An ongoing Lean formalisation of the proof, using mathlib as a dependency, is taking place at
-https://github.com/ImperialCollegeLondon/FLT .
-
+{cite "Wiles-FLT"}[A. Wiles, _Modular elliptic curves and Fermat's last theorem_] and
+{cite "Taylor-Wiles-FLT"}[R. Taylor and A. Wiles, _Ring-theoretic properties of certain Hecke
+algebras_]). An ongoing Lean formalisation of the proof, using mathlib as a dependency, is taking
+place at {url}`https://github.com/ImperialCollegeLondon/FLT` .
 -/
 
 @[expose] public section
@@ -56,12 +54,14 @@ def FermatLastTheoremWith (R : Type*) [Semiring R] (n : ℕ) : Prop :=
 /-- Statement of Fermat's Last Theorem over the naturals for a given exponent. -/
 def FermatLastTheoremFor (n : ℕ) : Prop := FermatLastTheoremWith ℕ n
 
-/-- Statement of Fermat's Last Theorem: `a ^ n + b ^ n = c ^ n` has no nontrivial natural solution
+/--
+Statement of Fermat's Last Theorem: `a ^ n + b ^ n = c ^ n` has no nontrivial natural solution
 when `n ≥ 3`.
 
 This is now a theorem of Wiles and Taylor--Wiles; see
-https://github.com/ImperialCollegeLondon/FLT for an ongoing Lean formalisation of
-a proof. -/
+{url}`https://github.com/ImperialCollegeLondon/FLT` for an ongoing Lean formalisation of
+a proof.
+-/
 def FermatLastTheorem : Prop := ∀ n ≥ 3, FermatLastTheoremFor n
 
 lemma fermatLastTheoremFor_zero : FermatLastTheoremFor 0 :=
@@ -83,8 +83,8 @@ lemma FermatLastTheoremWith.mono (hmn : m ∣ n) (hm : FermatLastTheoremWith R m
   refine hm _ _ _ ?_ ?_ ?_ <;> exact pow_ne_zero _ ‹_›
 
 lemma FermatLastTheoremFor.mono (hmn : m ∣ n) (hm : FermatLastTheoremFor m) :
-    FermatLastTheoremFor n := by
-  exact FermatLastTheoremWith.mono hmn hm
+    FermatLastTheoremFor n :=
+  FermatLastTheoremWith.mono hmn hm
 
 lemma fermatLastTheoremWith_nat_int_rat_tfae (n : ℕ) :
     TFAE [FermatLastTheoremWith ℕ n, FermatLastTheoremWith ℤ n, FermatLastTheoremWith ℚ n] := by
@@ -134,7 +134,7 @@ lemma fermatLastTheoremWith_nat_int_rat_tfae (n : ℕ) :
     refine h (a.num * b.den * c.den) (a.den * b.num * c.den) (a.den * b.den * c.num)
       (by positivity) (by positivity) (by positivity) ?_
     have : (a.den * b.den * c.den : ℚ) ^ n ≠ 0 := by positivity
-    refine Int.cast_injective <| (div_left_inj' this).1 ?_
+    refine Int.cast_injective <| (div_left_inj₀ this).1 ?_
     push_cast
     simp only [add_div, ← div_pow, mul_div_mul_comm, div_self (by positivity : (a.den : ℚ) ≠ 0),
       div_self (by positivity : (b.den : ℚ) ≠ 0), div_self (by positivity : (c.den : ℚ) ≠ 0),
@@ -217,7 +217,7 @@ open Finset in
 /-- To prove Fermat Last Theorem in any semiring that is a `NormalizedGCDMonoid` one can assume
 that the `gcd` of `{a, b, c}` is `1`. -/
 lemma fermatLastTheoremWith_of_fermatLastTheoremWith_coprime {n : ℕ} {R : Type*} [CommSemiring R]
-    [IsDomain R] [DecidableEq R] [NormalizedGCDMonoid R]
+    [DecidableEq R] [NormalizedGCDMonoid R]
     (hn : ∀ a b c : R, a ≠ 0 → b ≠ 0 → c ≠ 0 → ({a, b, c} : Finset R).gcd id = 1 →
       a ^ n + b ^ n ≠ c ^ n) :
     FermatLastTheoremWith R n := by
@@ -246,7 +246,7 @@ lemma isCoprime_of_gcd_eq_one_of_FLT {n : ℕ} {a b c : ℤ} (Hgcd : Finset.gcd 
     (HF : a ^ n + b ^ n + c ^ n = 0) : IsCoprime a b := by
   rcases eq_or_ne n 0 with rfl | hn
   · simp only [pow_zero, Int.reduceAdd, OfNat.ofNat_ne_zero] at HF
-  refine isCoprime_of_prime_dvd ?_ <| (fun p hp hpa hpb ↦ hp.not_dvd_one ?_)
+  refine isCoprime_of_prime_dvd ?_ (fun p hp hpa hpb ↦ hp.not_dvd_one ?_)
   · rintro ⟨rfl, rfl⟩
     simp only [ne_eq, hn, not_false_eq_true, zero_pow, add_zero, zero_add, pow_eq_zero_iff]
       at HF

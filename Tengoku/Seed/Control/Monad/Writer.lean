@@ -2,7 +2,7 @@
 Copyright (c) 2019 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon, Edward Ayers, Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,9 +17,9 @@ Common applications are logging monads where the monad logs messages as the
 computation progresses.
 
 ## References
-- https://hackage.haskell.org/package/mtl-2.2.1/docs/Control-Monad-Writer-Class.html
-- [Original Mark P Jones article introducing `Writer`](https://web.cecs.pdx.edu/~mpj/pubs/springschool.html)
 
+* https://hackage.haskell.org/package/mtl-2.2.1/docs/Control-Monad-Writer-Class.html
+* [Original Mark P Jones article introducing `Writer`](https://web.cecs.pdx.edu/~mpj/pubs/springschool.html)
 -/
 
 @[expose] public section
@@ -74,7 +74,8 @@ protected theorem ext {ω : Type u} (x x' : WriterT ω M α) (h : x.run = x'.run
 
 variable [Monad M]
 
-/-- Creates an instance of `Monad`, with explicitly given `empty` and `append` operations.
+/--
+Creates an instance of `Monad`, with explicitly given `empty` and `append` operations.
 
 Previously, this would have used an instance of `[Monoid ω]` as input.
 In practice, however, `WriterT` is used for logging and creating lists so restricting to
@@ -194,7 +195,7 @@ export MonadWriterAdapter (adaptWriter)
 variable {m : Type u → Type*}
 /-- Transitivity.
 
-see Note [lower instance priority] -/
+see {library_note}`lower instance priority` -/
 instance (priority := 100) monadWriterAdapterTrans {n : Type u → Type v}
     [MonadWriterAdapter ω m] [MonadFunctor m n] : MonadWriterAdapter ω n where
   adaptWriter f := monadMap (fun {α} ↦ (adaptWriter f : m α → m α))

@@ -2,14 +2,16 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.EvenFunction
 public import Tengoku.Seed.Logic.Encodable.Lattice
-public import Tengoku.Seed.Order.Filter.AtTopBot.Finset
 public import Tengoku.Seed.Topology.Algebra.InfiniteSum.Group
+
+import Tengoku.Seed.Algebra.Order.Group.Abs
+import Tengoku.Seed.Order.Filter.AtTopBot.Finset
 
 /-!
 # Infinite sums and products over `ℕ` and `ℤ`
@@ -21,8 +23,6 @@ several results relating sums and products on `ℕ` to sums and products on `ℤ
 -/
 
 public section
-
-noncomputable section
 
 open Filter Finset Function Encodable
 
@@ -174,7 +174,7 @@ theorem rel_iSup_prod [CompleteLattice α] (m : α → M) (m0 : m ⊥ = 1) (R : 
 theorem rel_sup_mul [CompleteLattice α] (m : α → M) (m0 : m ⊥ = 1) (R : M → M → Prop)
     (m_iSup : ∀ s : ℕ → α, R (m (⨆ i, s i)) (∏' i, m (s i))) (s₁ s₂ : α) :
     R (m (s₁ ⊔ s₂)) (m s₁ * m s₂) := by
-  convert! rel_iSup_tprod m m0 R m_iSup fun b ↦ cond b s₁ s₂
+  convert rel_iSup_tprod m m0 R m_iSup fun b ↦ cond b s₁ s₂
   · simp only [iSup_bool_eq, cond]
   · rw [tprod_fintype, Fintype.prod_bool, cond, cond]
 
@@ -360,7 +360,6 @@ lemma HasProd.of_nat_of_neg_add_one {f : ℤ → M}
       rintro (i | j) <;> simp
   exact (Nat.cast_injective.hasProd_range_iff.mpr hf₁).mul_isCompl
     this (hi₂.hasProd_range_iff.mpr hf₂)
-
 
 @[to_additive Summable.of_nat_of_neg_add_one]
 lemma Multipliable.of_nat_of_neg_add_one {f : ℤ → M}

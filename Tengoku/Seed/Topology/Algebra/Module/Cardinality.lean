@@ -2,15 +2,16 @@
 Copyright (c) 2023 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.Card
 public import Tengoku.Seed.Analysis.SpecificLimits.Normed
 public import Tengoku.Seed.SetTheory.Cardinal.Continuum
-public import Tengoku.Seed.SetTheory.Cardinal.CountableCover
-public import Tengoku.Seed.Topology.MetricSpace.Perfect
+
+import Tengoku.Seed.Algebra.Module.Card
+import Tengoku.Seed.SetTheory.Cardinal.CountableCover
+import Tengoku.Seed.Topology.MetricSpace.Perfect
 
 /-!
 # Cardinality of open subsets of vector spaces
@@ -90,8 +91,9 @@ lemma cardinal_eq_of_mem_nhds_zero
   have B : ∀ n, #(c ^ n • s :) = #s := by
     intro n
     have : (c ^ n • s :) ≃ s :=
-    { toFun := fun x ↦ ⟨(c ^ n)⁻¹ • x.1, (mem_smul_set_iff_inv_smul_mem₀ (cn_ne n) _ _).1 x.2⟩
-      invFun := fun x ↦ ⟨(c^n) • x.1, smul_mem_smul_set x.2⟩
+    { toFun := fun x ↦ ⟨(c ^ n)⁻¹ • x.val,
+        (mem_smul_set_iff_inv_smul_mem₀ (cn_ne n) _ _).1 x.property⟩
+      invFun := fun x ↦ ⟨(c^n) • x.val, smul_mem_smul_set x.property⟩
       left_inv := fun x ↦ by simp [smul_smul, mul_inv_cancel₀ (cn_ne n)]
       right_inv := fun x ↦ by simp [smul_smul, inv_mul_cancel₀ (cn_ne n)] }
     exact Cardinal.mk_congr this

@@ -2,15 +2,15 @@
 Copyright (c) 2025 Etienne Marion. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Probability.Distributions.Gaussian.Basic
 public import Tengoku.Seed.Probability.Moments.CovarianceBilin
 
+import Tengoku.Seed.Analysis.CStarAlgebra.Classes
 import Tengoku.Seed.Probability.Distributions.Gaussian.Fernique
-public import Tengoku.Seed.Analysis.CStarAlgebra.Classes
 
 /-!
 # Facts about Gaussian characteristic function
@@ -40,7 +40,6 @@ Gaussian measure, characteristic function
 -/
 
 public section
-
 
 open Complex MeasureTheory ContinuousLinearMap
 
@@ -105,7 +104,7 @@ lemma gaussian_charFunDual_congr [IsFiniteMeasure μ] {m : E}
     simp [h]
   simp only [id_eq, this, Int.cast_zero, zero_mul, add_zero, Complex.ext_iff, sub_re, mul_re,
     ofReal_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self, div_ofNat_re, zero_sub, neg_inj,
-    ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, div_left_inj', sub_im, mul_im, div_ofNat_im,
+    ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, div_left_inj₀, sub_im, mul_im, div_ofNat_im,
     zero_div, sub_zero] at hn
   constructor
   · rw [SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)]

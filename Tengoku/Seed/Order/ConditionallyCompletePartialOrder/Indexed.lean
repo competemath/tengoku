@@ -2,19 +2,19 @@
 Copyright (c) 2026 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Order.ConditionallyCompletePartialOrder.Basic
-public import Tengoku.Seed.Order.GaloisConnection.Basic
+
+import Tengoku.Seed.Order.GaloisConnection.Basic
 
 /-!
 # Indexed sup / inf in conditionally complete lattices
 
 This file proves lemmas about `iSup` and `iInf` for functions valued in a conditionally complete
 partial order, as opposed to a conditionally complete lattice.
-
 -/
 
 public section
@@ -150,7 +150,7 @@ theorem Monotone.ciSup_mem_iInter_Icc_of_antitone [Preorder β] [IsDirectedOrder
   have : Nonempty β := ⟨n⟩
   have h₁ : ∀ m, f m ≤ g n := fun m => hf.forall_le_of_antitone hg h m n
   have h₂ : Directed (· ≤ ·) f := hf.directed_le
-  exact ⟨h₂.le_ciSup ⟨g <| n, forall_mem_range.2 h₁⟩ _, h₂.ciSup_le h₁⟩
+  exact ⟨h₂.le_ciSup ⟨g n, forall_mem_range.2 h₁⟩ _, h₂.ciSup_le h₁⟩
 
 /-- Nested intervals lemma: if `[f n, g n]` is an antitone sequence of nonempty
 closed intervals, then `⨆ n, f n` belongs to all the intervals `[f n, g n]`. -/
@@ -170,7 +170,8 @@ lemma Directed.Ici_ciSup [Nonempty ι] {f : ι → α} (hd : Directed (· ≤ ·
 @[to_dual]
 theorem ciSup_Iic [Preorder β] {f : β → α} (a : β) (hf : Monotone f) :
     ⨆ x : Iic a, f x = f a := by
-  have hd : Directed (· ≤ ·) (fun x : Iic a ↦ f x) := fun x y ↦ ⟨⟨a, le_refl a⟩, ⟨hf x.2, hf y.2⟩⟩
+  have hd : Directed (· ≤ ·) (fun x : Iic a ↦ f x) := fun x y ↦
+    ⟨⟨a, le_refl a⟩, ⟨hf x.property, hf y.property⟩⟩
   have H : BddAbove (range fun x : Iic a ↦ f x) := ⟨f a, fun _ ↦ by aesop⟩
   apply (hd.le_ciSup H (⟨a, le_refl a⟩ : Iic a)).antisymm'
   rw [hd.ciSup_le_iff H]

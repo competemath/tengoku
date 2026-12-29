@@ -2,7 +2,7 @@
 Copyright (c) 2020 Zhouhang Zhou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Zhouhang Zhou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,9 +10,9 @@ public import Tengoku.Seed.Data.Set.Order
 public import Tengoku.Seed.Order.Bounds.Basic
 public import Tengoku.Seed.Order.Interval.Set.Image
 public import Tengoku.Seed.Order.Interval.Set.LinearOrder
-public import Tengoku.Seed.Tactic.Common
 public import Tengoku.Seed.Order.MinMax
 public import Tengoku.Seed.Tactic.Attr.Core
+public import Tengoku.Seed.Tactic.Common
 
 /-!
 # Intervals without endpoints ordering
@@ -37,11 +37,9 @@ subcube containing both `a` and `b`.
 
 We use the localized notation `[[a, b]]` for `uIcc a b`. One can open the scope `Interval` to
 make the notation available.
-
 -/
 
 @[expose] public section
-
 
 open Function
 
@@ -63,7 +61,7 @@ def uIcc (a b : α) : Set α := Icc (a ⊓ b) (a ⊔ b)
 /-- `[[a, b]]` denotes the set of elements lying between `a` and `b`, inclusive. -/
 scoped[Interval] notation "[[" a ", " b "]]" => Set.uIcc a b
 
-open Interval
+open scoped Interval
 
 @[simp]
 lemma uIcc_toDual (a b : α) : [[toDual a, toDual b]] = ofDual ⁻¹' [[a, b]] :=
@@ -139,7 +137,7 @@ end Prod
 
 end Lattice
 
-open Interval
+open scoped Interval
 
 section DistribLattice
 
@@ -236,7 +234,7 @@ lemma monotone_or_antitone_iff_uIcc :
 
 lemma monotoneOn_or_antitoneOn_iff_uIcc :
     MonotoneOn f s ∨ AntitoneOn f s ↔
-      ∀ᵉ (a ∈ s) (b ∈ s) (c ∈ s), c ∈ [[a, b]] → f c ∈ [[f a, f b]] := by
+      ∀ a ∈ s, ∀ b ∈ s, ∀ c ∈ s, c ∈ [[a, b]] → f c ∈ [[f a, f b]] := by
   simp [monotoneOn_iff_monotone, antitoneOn_iff_antitone, monotone_or_antitone_iff_uIcc,
     mem_uIcc]
 

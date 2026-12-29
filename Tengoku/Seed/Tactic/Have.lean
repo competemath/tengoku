@@ -2,14 +2,14 @@
 Copyright (c) 2022 Arthur Paulino. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Arthur Paulino, Edward Ayers, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public meta import Lean.Elab.Binders
 public meta import Lean.Elab.SyntheticMVars
 public meta import Lean.Meta.Tactic.Assert
+public import Tengoku.Seed.Init
 
 /-!
 # Extending `have`, `let` and `suffices`
@@ -39,13 +39,13 @@ def optBinderIdent.name (id : TSyntax ``optBinderIdent) : Name :=
 /--
 Uses `checkColGt` to prevent
 
-```lean
+```code lean
 have h
 exact Nat
 ```
 
 From being interpreted as
-```lean
+```code lean
 have h
   exact Nat
 ```

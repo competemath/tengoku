@@ -2,15 +2,16 @@
 Copyright (c) 2021 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Fintype.BigOperators
+public import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Basic
 public import Tengoku.Seed.Data.DFinsupp.BigOperators
 public import Tengoku.Seed.Data.DFinsupp.Order
 public import Tengoku.Seed.Order.Interval.Finset.Basic
-public import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Basic
+
+import Tengoku.Seed.Data.Fintype.BigOperators
 
 /-!
 # Finite intervals of finitely supported functions
@@ -20,7 +21,6 @@ finite and calculates the cardinality of its finite intervals.
 -/
 
 @[expose] public section
-
 
 open DFinsupp Finset
 
@@ -35,10 +35,10 @@ variable [DecidableEq ι] [∀ i, Zero (α i)] {s : Finset ι} {f : Π₀ i, α 
 /-- Finitely supported product of finsets. -/
 def dfinsupp (s : Finset ι) (t : ∀ i, Finset (α i)) : Finset (Π₀ i, α i) :=
   (s.pi t).map
-    ⟨fun f => DFinsupp.mk s fun i => f i i.2, by
+    ⟨fun f => DFinsupp.mk s fun i => f i i.property, by
       refine (mk_injective _).comp fun f g h => ?_
       ext i hi
-      convert! congr_fun h ⟨i, hi⟩⟩
+      convert! congr($h ⟨i, hi⟩)⟩
 
 @[simp]
 theorem card_dfinsupp (s : Finset ι) (t : ∀ i, Finset (α i)) : #(s.dfinsupp t) = ∏ i ∈ s, #(t i) :=
@@ -51,7 +51,7 @@ theorem mem_dfinsupp_iff : f ∈ s.dfinsupp t ↔ f.support ⊆ s ∧ ∀ i ∈ 
   · rintro ⟨f, hf, rfl⟩
     rw [Function.Embedding.coeFn_mk]
     refine ⟨support_mk_subset, fun i hi => ?_⟩
-    convert! mem_pi.1 hf i hi
+    convert mem_pi.1 hf i hi
     exact mk_of_mem hi
   · refine fun h => ⟨fun i _ => f i, mem_pi.2 h.2, ?_⟩
     ext i
@@ -83,7 +83,7 @@ variable [∀ i, Zero (α i)] {f : Π₀ i, α i} {i : ι} {a : α i}
 /-- Pointwise `Finset.singleton` bundled as a `DFinsupp`. -/
 def singleton (f : Π₀ i, α i) : Π₀ i, Finset (α i) where
   toFun i := {f i}
-  support' := f.support'.map fun s => ⟨s.1, fun i => (s.prop i).imp id (congr_arg _)⟩
+  support' := f.support'.map fun s => ⟨s.val, fun i => (s.prop i).imp id (congr_arg _)⟩
 
 theorem mem_singleton_apply_iff : a ∈ f.singleton i ↔ a = f i :=
   mem_singleton
@@ -99,7 +99,7 @@ variable [∀ i, Zero (α i)] [∀ i, PartialOrder (α i)] [∀ i, LocallyFinite
 def rangeIcc (f g : Π₀ i, α i) : Π₀ i, Finset (α i) where
   toFun i := Icc (f i) (g i)
   support' := f.support'.bind fun fs => g.support'.map fun gs =>
-    ⟨ fs.1 + gs.1,
+    ⟨ fs.val + gs.val,
       fun i => or_iff_not_imp_left.2 fun h => by
         have hf : f i = 0 := (fs.prop i).resolve_left
             (Multiset.notMem_mono (Multiset.Le.subset <| Multiset.le_add_right _ _) h)
@@ -152,7 +152,7 @@ instance instLocallyFiniteOrder : LocallyFiniteOrder (Π₀ i, α i) :=
   LocallyFiniteOrder.ofIcc (Π₀ i, α i)
     (fun f g => (f.support ∪ g.support).dfinsupp <| f.rangeIcc g)
     (fun f g x => by
-      refine (mem_dfinsupp_iff_of_support_subset <| support_rangeIcc_subset).trans ?_
+      refine (mem_dfinsupp_iff_of_support_subset support_rangeIcc_subset).trans ?_
       simp_rw [mem_rangeIcc_apply_iff, forall_and]
       rfl)
 

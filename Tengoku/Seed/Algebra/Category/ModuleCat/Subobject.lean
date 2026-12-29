@@ -2,13 +2,11 @@
 Copyright (c) 2021 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.ModuleCat.EpiMono
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Kernels
-public import Tengoku.Seed.CategoryTheory.Subobject.WellPowered
 public import Tengoku.Seed.CategoryTheory.Subobject.Limits
 
 /-!
@@ -16,7 +14,6 @@ public import Tengoku.Seed.CategoryTheory.Subobject.Limits
 
 We construct an explicit order isomorphism between the categorical subobjects of an `R`-module `M`
 and its submodules. This immediately implies that the category of `R`-modules is well-powered.
-
 -/
 
 @[expose] public section
@@ -39,16 +36,15 @@ noncomputable def subobjectModule : Subobject M ≃o Submodule R M :=
         fapply eq_mk_of_comm
         · apply LinearEquiv.toModuleIso
           apply LinearEquiv.ofBijective (LinearMap.codRestrict
-            (LinearMap.range S.arrow.hom) S.arrow.hom _)
+            (LinearMap.range S.arrow.hom) S.arrow.hom (LinearMap.mem_range_self _))
           constructor
           · simp [← LinearMap.ker_eq_bot, ker_eq_bot_of_mono]
           · rw [← LinearMap.range_eq_top, LinearMap.range_codRestrict,
               Submodule.comap_subtype_self]
-            exact LinearMap.mem_range_self _
         · ext x
           rfl)
       left_inv := fun N => by
-        convert!
+        convert
           congr_arg LinearMap.range
             (ModuleCat.hom_ext_iff.mp (underlyingIso_arrow (ofHom N.subtype))) using 1
         · have :
@@ -60,7 +56,7 @@ noncomputable def subobjectModule : Subobject M ≃o Submodule R M :=
         · exact (Submodule.range_subtype _).symm
       map_rel_iff' := fun {S T} => by
         refine ⟨fun h => ?_, fun h => mk_le_mk_of_comm (↟(Submodule.inclusion h)) rfl⟩
-        convert! LinearMap.range_comp_le_range (ofMkLEMk _ _ h).hom (ofHom T.subtype).hom
+        convert LinearMap.range_comp_le_range (ofMkLEMk _ _ h).hom (ofHom T.subtype).hom
         · rw [← hom_comp, ofMkLEMk_comp]
           exact (Submodule.range_subtype _).symm
         · exact (Submodule.range_subtype _).symm }
@@ -77,11 +73,12 @@ noncomputable def toKernelSubobject {M N : ModuleCat.{v} R} {f : M ⟶ N} :
 
 @[simp]
 theorem toKernelSubobject_arrow {M N : ModuleCat R} {f : M ⟶ N} (x : LinearMap.ker f.hom) :
-    (kernelSubobject f).arrow (toKernelSubobject x) = x.1 := by
+    (kernelSubobject f).arrow (toKernelSubobject x) = x.val := by
   -- Porting note (https://github.com/leanprover-community/mathlib4/issues/10959): the whole proof was just `simp [toKernelSubobject]`.
   simp [toKernelSubobject, -hom_comp, ← CategoryTheory.comp_apply]
 
-/-- An extensionality lemma showing that two elements of a cokernel by an image
+/--
+An extensionality lemma showing that two elements of a cokernel by an image
 are equal if they differ by an element of the image.
 
 The application is for homology:

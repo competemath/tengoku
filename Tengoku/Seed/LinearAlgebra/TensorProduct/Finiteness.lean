@@ -2,33 +2,32 @@
 Copyright (c) 2024 Jz Pan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jz Pan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.DFinsupp
-public import Tengoku.Seed.RingTheory.Finiteness.Basic
 public import Tengoku.Seed.LinearAlgebra.TensorProduct.Map
+public import Tengoku.Seed.RingTheory.Finiteness.Basic
 
 /-!
-
 # Some finiteness results of tensor product
 
 This file contains some finiteness results of tensor product.
 
-- `TensorProduct.exists_multiset`, `TensorProduct.exists_finsupp_left`,
+* `TensorProduct.exists_multiset`, `TensorProduct.exists_finsupp_left`,
   `TensorProduct.exists_finsupp_right`, `TensorProduct.exists_finset`:
   any element of `M ⊗[R] N` can be written as a finite sum of pure tensors.
   See also `TensorProduct.span_tmul_eq_top`.
 
-- `TensorProduct.exists_finite_submodule_left_of_setFinite`,
+* `TensorProduct.exists_finite_submodule_left_of_setFinite`,
   `TensorProduct.exists_finite_submodule_right_of_setFinite`,
   `TensorProduct.exists_finite_submodule_of_setFinite`:
   any finite subset of `M ⊗[R] N` is contained in `M' ⊗[R] N`,
   resp. `M ⊗[R] N'`, resp. `M' ⊗[R] N'`,
   for some finitely generated submodules `M'` and `N'` of `M` and `N`, respectively.
 
-- `TensorProduct.exists_finite_submodule_left_of_setFinite'`,
+* `TensorProduct.exists_finite_submodule_left_of_setFinite'`,
   `TensorProduct.exists_finite_submodule_right_of_setFinite'`,
   `TensorProduct.exists_finite_submodule_of_setFinite'`:
   variation of the above results where `M` and `N` are already submodules.
@@ -36,7 +35,6 @@ This file contains some finiteness results of tensor product.
 ## Tags
 
 tensor product, finitely generated
-
 -/
 
 public section
@@ -58,7 +56,6 @@ of `M × N`, such that `x` is equal to the sum of `m_i ⊗ₜ[R] n_i`. -/
 theorem exists_multiset (x : M ⊗[R] N) :
     ∃ S : Multiset (M × N), x = (S.map fun i ↦ i.1 ⊗ₜ[R] i.2).sum := by
   induction x with
-  | zero => exact ⟨0, by simp⟩
   | tmul x y => exact ⟨{(x, y)}, by simp⟩
   | add x y hx hy =>
     obtain ⟨Sx, hx⟩ := hx
@@ -71,7 +68,6 @@ such that `x` is equal to the sum of `m_i ⊗ₜ[R] n_i`. -/
 theorem exists_finsupp_left (x : M ⊗[R] N) :
     ∃ S : M →₀ N, x = S.sum fun m n ↦ m ⊗ₜ[R] n := by
   induction x with
-  | zero => exact ⟨0, by simp⟩
   | tmul x y => exact ⟨Finsupp.single x y, by simp⟩
   | add x y hx hy =>
     obtain ⟨Sx, hx⟩ := hx
@@ -98,12 +94,14 @@ theorem exists_finset (x : M ⊗[R] N) :
   rw [h, Finsupp.sum]
   apply Finset.sum_nbij' (fun m ↦ ⟨m, S m⟩) Prod.fst <;> simp
 
-/-- For a finite subset `s` of `M ⊗[R] N`, there are finitely generated
+/--
+For a finite subset `s` of `M ⊗[R] N`, there are finitely generated
 submodules `M'` and `N'` of `M` and `N`, respectively, such that `s` is contained in the image
 of `M' ⊗[R] N'` in `M ⊗[R] N`.
 
 In particular, every element of a tensor product lies in the tensor product of some finite
-submodules. -/
+submodules.
+-/
 theorem exists_finite_submodule_of_setFinite (s : Set (M ⊗[R] N)) (hs : s.Finite) :
     ∃ (M' : Submodule R M) (N' : Submodule R N), Module.Finite R M' ∧ Module.Finite R N' ∧
       s ⊆ LinearMap.range (mapIncl M' N') := by
@@ -112,8 +110,7 @@ theorem exists_finite_submodule_of_setFinite (s : Set (M ⊗[R] N)) (hs : s.Fini
   | empty => exact ⟨_, _, fg_bot, fg_bot, Set.empty_subset _⟩
   | @insert a s _ _ ih =>
   obtain ⟨M', N', hM', hN', h⟩ := ih
-  refine TensorProduct.induction_on a ?_ (fun x y ↦ ?_) fun x y hx hy ↦ ?_
-  · exact ⟨M', N', hM', hN', Set.insert_subset (zero_mem _) h⟩
+  refine TensorProduct.inductionOn a (fun x y ↦ ?_) fun x y hx hy ↦ ?_
   · refine ⟨_, _, hM'.sup (fg_span_singleton x),
       hN'.sup (fg_span_singleton y), Set.insert_subset ?_ fun z hz ↦ ?_⟩
     · exact ⟨⟨x, mem_sup_right (mem_span_singleton_self x)⟩ ⊗ₜ
@@ -186,7 +183,6 @@ theorem exists_finite_submodule_right_of_setFinite' (s : Set (M₁ ⊗[R] N₁))
 lemma exists_sum_tmul_eq (x : M ⊗[R] N) :
     ∃ (k : ℕ) (m : Fin k → M) (n : Fin k → N), x = ∑ j, m j ⊗ₜ n j := by
   induction x with
-  | zero => exact ⟨0, IsEmpty.elim inferInstance, IsEmpty.elim inferInstance, by simp⟩
   | tmul x y => exact ⟨1, fun _ ↦ x, fun _ ↦ y, by simp⟩
   | add x y hx hy =>
     obtain ⟨kx, mx, nx, rfl⟩ := hx

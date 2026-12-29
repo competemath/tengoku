@@ -2,18 +2,18 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Fin
+public import Tengoku.Seed.CategoryTheory.Action.Concrete
+public import Tengoku.Seed.CategoryTheory.Action.Limits
 public import Tengoku.Seed.CategoryTheory.Monoidal.Linear
 public import Tengoku.Seed.CategoryTheory.Monoidal.Rigid.FunctorCategory
 public import Tengoku.Seed.CategoryTheory.Monoidal.Rigid.OfEquivalence
 public import Tengoku.Seed.CategoryTheory.Monoidal.Transport
 public import Tengoku.Seed.CategoryTheory.Monoidal.Types.Basic
-public import Tengoku.Seed.CategoryTheory.Action.Concrete
-public import Tengoku.Seed.CategoryTheory.Action.Limits
 
 /-!
 # Induced monoidal structure on `Action V G`
@@ -49,13 +49,11 @@ instance instMonoidalCategory : MonoidalCategory (Action V G) where
   __ := Monoidal.transport (Action.functorCategoryEquivalence _ _).symm
 
 @[simp]
-theorem tensorUnit_ρ {g : G} :
-    @DFunLike.coe (G →* End (𝟙_ V)) _ _ _ (𝟙_ (Action V G)).ρ g = 𝟙 (𝟙_ V) :=
-  rfl
+theorem tensorUnit_ρ {g : G} : dsimp% (𝟙_ (Action V G)).ρ g = 1 := rfl
 
 @[simp]
 theorem tensor_ρ {X Y : Action V G} {g : G} :
-    @DFunLike.coe (G →* End (X.V ⊗ Y.V)) _ _ _ (X ⊗ Y).ρ g = X.ρ g ⊗ₘ Y.ρ g :=
+    dsimp% ((X ⊗ Y).ρ g).asHom = (X.ρ g).asHom ⊗ₘ (Y.ρ g).asHom := by
   rfl
 
 /-- Given an object `X` isomorphic to the tensor unit of `V`, `X` equipped with the trivial action
@@ -65,7 +63,6 @@ def tensorUnitIso {X : V} (f : 𝟙_ V ≅ X) : 𝟙_ (Action V G) ≅ Action.mk
 
 variable (V G)
 
-set_option backward.defeqAttrib.useBackward true in
 instance : (Action.forget V G).Monoidal :=
   Functor.CoreMonoidal.toMonoidal
     { εIso := Iso.refl _
@@ -87,7 +84,6 @@ section
 
 variable [BraidedCategory V]
 
-set_option backward.defeqAttrib.useBackward true in
 instance : BraidedCategory (Action V G) :=
   .ofFaithful (Action.forget V G) fun X Y ↦ mkIso (β_ _ _) fun g ↦ by simp
 
@@ -97,7 +93,6 @@ theorem β_hom_hom {X Y : Action V G} : (β_ X Y).hom.hom = (β_ X.V Y.V).hom :=
 @[simp]
 theorem β_inv_hom {X Y : Action V G} : (β_ X Y).inv.hom = (β_ X.V Y.V).inv := rfl
 
-set_option backward.defeqAttrib.useBackward true in
 /-- When `V` is braided the forgetful functor `Action V G` to `V` is braided. -/
 instance : (Action.forget V G).Braided where
 
@@ -158,7 +153,6 @@ lemma FunctorCategoryEquivalence.functor_μ (A B : Action V G) :
 lemma FunctorCategoryEquivalence.functor_δ (A B : Action V G) :
     δ FunctorCategoryEquivalence.functor A B = 𝟙 _ := rfl
 
-
 variable (H : Type*) [Group H]
 
 instance [RightRigidCategory V] : RightRigidCategory (SingleObj H ⥤ V) := by
@@ -194,10 +188,10 @@ theorem rightDual_v [RightRigidCategory V] : Xᘁ.V = X.Vᘁ :=
 theorem leftDual_v [LeftRigidCategory V] : (ᘁX).V = ᘁX.V :=
   rfl
 
-theorem rightDual_ρ [RightRigidCategory V] (h : H) : Xᘁ.ρ h = (X.ρ (h⁻¹ : H))ᘁ := by
+theorem rightDual_ρ [RightRigidCategory V] (h : H) : (Xᘁ.ρ h).asHom = (X.ρ (h⁻¹ : H)).asHomᘁ := by
   rw [← SingleObj.inv_as_inv]; rfl
 
-theorem leftDual_ρ [LeftRigidCategory V] (h : H) : (ᘁX).ρ h = ᘁX.ρ (h⁻¹ : H) := by
+theorem leftDual_ρ [LeftRigidCategory V] (h : H) : ((ᘁX).ρ h).asHom = ᘁ(X.ρ (h⁻¹ : H)).asHom := by
   rw [← SingleObj.inv_as_inv]; rfl
 
 end
@@ -236,7 +230,6 @@ noncomputable def leftRegularTensorIso (X : Action (Type u) G) :
       simp only [tensorObj_V, tensor_ρ]
       simp [types_tensorObj_def]
       rfl
-
 
 /-- An isomorphism of `G`-sets `Gⁿ⁺¹ ≅ G × Gⁿ`, where `G` acts by left multiplication on `Gⁿ⁺¹` and
 `G` but trivially on `Gⁿ`. The map sends `(g₀, ..., gₙ) ↦ (g₀, (g₀⁻¹g₁, g₁⁻¹g₂, ..., gₙ₋₁⁻¹gₙ))`,
@@ -285,7 +278,7 @@ theorem diagonalSuccIsoTensorTrivial_inv_hom_apply {n : ℕ} (g : G) (f : Fin n 
     | zero => simp; rfl
     | succ i =>
       simpa [diagonalSuccIsoTensorTrivial, types_tensorObj_def, mul_assoc, Fin.partialProd_succ',
-        ofMulAction_V] using! congrFun (hn (g * f 0) (Fin.tail f)) i
+        ofMulAction_V] using! congr($(hn (g * f 0) (Fin.tail f)) i)
 
 end
 
@@ -300,24 +293,18 @@ variable {W : Type*} [Category* W] [MonoidalCategory V] [MonoidalCategory W]
 
 open Functor.LaxMonoidal Functor.OplaxMonoidal Functor.Monoidal
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- A lax monoidal functor induces a lax monoidal functor between
 the categories of `G`-actions within those categories. -/
 instance [F.LaxMonoidal] : (F.mapAction G).LaxMonoidal where
   ε :=
     { hom := ε F
-      comm := fun g => by
-        dsimp [FunctorCategoryEquivalence.inverse, Functor.mapAction]
-        rw [Category.id_comp, F.map_id, Category.comp_id] }
+      comm := by simp [F.mapAction_obj_ρ_apply_asHom] }
   μ X Y :=
     { hom := μ F X.V Y.V
-      comm := fun g => μ_natural F (X.ρ g) (Y.ρ g) }
-  μ_natural_left _ _ := by ext; simp
-  μ_natural_right _ _ := by ext; simp
-  associativity _ _ _ := by ext; simp
-  left_unitality _ := by ext; simp
-  right_unitality _ := by ext; simp
+      comm g := by
+        dsimp
+        rw [tensor_ρ]
+        simp [F.mapAction_obj_ρ_apply_asHom] }
 
 @[simp]
 lemma mapAction_ε_hom [F.LaxMonoidal] : (ε (F.mapAction G)).hom = ε F := rfl
@@ -326,21 +313,18 @@ lemma mapAction_ε_hom [F.LaxMonoidal] : (ε (F.mapAction G)).hom = ε F := rfl
 lemma mapAction_μ_hom [F.LaxMonoidal] (X Y : Action V G) :
     (μ (F.mapAction G) X Y).hom = μ F X.V Y.V := rfl
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- An oplax monoidal functor induces an oplax monoidal functor between
 the categories of `G`-actions within those categories. -/
 instance [F.OplaxMonoidal] : (F.mapAction G).OplaxMonoidal where
   η :=
     { hom := η F
-      comm := fun g => by
-        dsimp [FunctorCategoryEquivalence.inverse, Functor.mapAction]
-        rw [map_id, Category.id_comp, Category.comp_id] }
+      comm _ := by simp [F.mapAction_obj_ρ_apply_asHom] }
   δ X Y :=
     { hom := δ F X.V Y.V
-      comm := fun g => (δ_natural F (X.ρ g) (Y.ρ g)).symm }
-  δ_natural_left _ _ := by ext; simp
-  δ_natural_right _ _ := by ext; simp
+      comm _ := by
+        dsimp
+        rw [tensor_ρ]
+        simp [F.mapAction_obj_ρ_apply_asHom] }
   oplax_associativity _ _ _ := by ext; simp
   oplax_left_unitality _ := by ext; simp
   oplax_right_unitality _ := by ext; simp
@@ -352,13 +336,8 @@ lemma mapAction_η_hom [F.OplaxMonoidal] : (η (F.mapAction G)).hom = η F := rf
 lemma mapAction_δ_hom [F.OplaxMonoidal] (X Y : Action V G) :
     (δ (F.mapAction G) X Y).hom = δ F X.V Y.V := rfl
 
-set_option backward.defeqAttrib.useBackward true in
 /-- A monoidal functor induces a monoidal functor between
 the categories of `G`-actions within those categories. -/
 instance [F.Monoidal] : (F.mapAction G).Monoidal where
-  η_ε := by ext; dsimp; rw [η_ε]
-  ε_η := by ext; dsimp; rw [ε_η]
-  μ_δ _ _ := by ext; dsimp; rw [μ_δ]
-  δ_μ _ _ := by ext; dsimp; rw [δ_μ]
 
 end CategoryTheory.Functor

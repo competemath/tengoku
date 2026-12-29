@@ -2,14 +2,14 @@
 Copyright (c) 2025 Jiedong Jiang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiedong Jiang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.WittVector.Domain
-public import Tengoku.Seed.RingTheory.WittVector.Truncated
-public import Tengoku.Seed.RingTheory.WittVector.Teichmuller
 public import Tengoku.Seed.RingTheory.AdicCompletion.Basic
+public import Tengoku.Seed.RingTheory.WittVector.Domain
+public import Tengoku.Seed.RingTheory.WittVector.Teichmuller
+public import Tengoku.Seed.RingTheory.WittVector.Truncated
 
 /-!
 # The ring of Witt vectors is p-torsion free and p-adically complete

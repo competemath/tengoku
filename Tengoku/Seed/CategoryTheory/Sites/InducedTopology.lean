@@ -2,7 +2,7 @@
 Copyright (c) 2026 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,19 +15,19 @@ public import Tengoku.Seed.CategoryTheory.Sites.CoverPreserving
 In this file we study various topologies induced by a functor. Let `F : C ⥤ D` be a functor,
 `J` a Grothendieck topology on `C` and `K` a Grothendieck topology on `D`.
 
-- `CategoryTheory.Functor.inducedTopology F K`: The finest topology on `C` making `F` continuous.
-- `CategoryTheory.Functor.restrictedTopology F K`: The coarsest topology on `C` containing
+* `CategoryTheory.Functor.inducedTopology F K`: The finest topology on `C` making `F` continuous.
+* `CategoryTheory.Functor.restrictedTopology F K`: The coarsest topology on `C` containing
   all sieves whose image generate a covering sieve of `K`. In general, this does not make `F` cover
   preserving.
 
-## TODOs
+## TODO
 
-- Define the finest topology on the codomain making a functor cocontinuous
+* Define the finest topology on the codomain making a functor cocontinuous
   (@chrisflav).
 
 ## References
 
-- [SGA4, III, 3][sga-4-tome-1]
+- {cite "sga-4-tome-1"}[SGA4, III, 3]
 -/
 
 @[expose] public section
@@ -46,7 +46,7 @@ namespace Functor
 /--
 The induced topology by a topology on `D` along a functor `F : C ⥤ D` is the finest
 topology on `C` making `F` continuous.
-[SGA4, III, 3.1][sga-4-tome-1]
+{cite "sga-4-tome-1"}[SGA4, III, 3.1]
 -/
 def inducedTopology (F : C ⥤ D) (K : GrothendieckTopology D) :
     GrothendieckTopology C :=
@@ -67,7 +67,7 @@ lemma le_inducedTopology_iff {J : GrothendieckTopology C} :
     rintro _ ⟨P, rfl⟩
     exact Functor.op_comp_isSheaf_of_types F J K P
 
-/-- [SGA4, III, Proposition 3.2][sga-4-tome-1] -/
+/-- {cite "sga-4-tome-1"}[SGA4, III, Proposition 3.2] -/
 lemma mem_inducedTopology_iff [LocallySmall.{max u₁ v₁ u₂ v₂} C] (X : C) (S : Sieve X)
     (G : (Cᵒᵖ ⥤ Type max u₁ v₁ u₂ v₂) ⥤ (Dᵒᵖ ⥤ Type max u₁ v₁ u₂ v₂))
     (adj : G ⊣ (Functor.whiskeringLeft _ _ _).obj F.op) :

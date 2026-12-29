@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,7 +12,6 @@ public import Tengoku.Seed.CategoryTheory.Preadditive.Injective.Basic
 
 /-!
 # The full subcategory of injective objects
-
 -/
 
 public section
@@ -55,9 +54,9 @@ instance [HasZeroMorphisms C] [HasZeroObject C] : (isInjective C).ContainsZero w
 injective objects in `C`. -/
 abbrev ι : InjectiveObject C ⥤ C := ObjectProperty.ι _
 
-instance (X : InjectiveObject C) : Injective ((ι C).obj X) := X.2
+instance (X : InjectiveObject C) : Injective ((ι C).obj X) := X.property
 
-instance (X : InjectiveObject C) : Injective X.obj := X.2
+instance (X : InjectiveObject C) : Injective X.obj := X.property
 
 end InjectiveObject
 

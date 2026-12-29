@@ -2,7 +2,7 @@
 Copyright (c) 2021 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky, Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,14 +15,12 @@ public import Tengoku.Seed.Data.List.Nodup
 
 * `List.Duplicate x l : Prop` is an inductive property that holds when `x` is a duplicate in `l`
 
-## Implementation details
+## Implementation notes
 
 In this file, `x ∈+ l` notation is shorthand for `List.Duplicate x l`.
-
 -/
 
 public section
-
 
 variable {α : Type*}
 

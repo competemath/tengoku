@@ -2,14 +2,15 @@
 Copyright (c) 2024 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.NumberTheory.ModularForms.EisensteinSeries.UniformConvergence
 public import Tengoku.Seed.Analysis.Complex.UpperHalfPlane.Manifold
-public import Tengoku.Seed.Analysis.Complex.LocallyUniformLimit
-public import Tengoku.Seed.Geometry.Manifold.MFDeriv.FDeriv
+public import Tengoku.Seed.NumberTheory.ModularForms.EisensteinSeries.UniformConvergence
+
+import Tengoku.Seed.Analysis.Complex.LocallyUniformLimit
+import Tengoku.Seed.Geometry.Manifold.MFDeriv.FDeriv
 
 /-!
 # Holomorphicity of Eisenstein series
@@ -21,9 +22,9 @@ MDifferentiable.
 
 public section
 
-noncomputable section
+open UpperHalfPlane Filter Function Complex CongruenceSubgroup
 
-open UpperHalfPlane Filter Function Complex Manifold CongruenceSubgroup
+open scoped Manifold
 
 namespace EisensteinSeries
 
@@ -53,16 +54,13 @@ lemma eisSummand_extension_differentiableOn (k : ℤ) (a : Fin 2 → ℤ) :
 theorem eisensteinSeriesSIF_mdifferentiable {k : ℤ} {N : ℕ} (hk : 3 ≤ k) (a : Fin 2 → ZMod N) :
     MDiff (eisensteinSeriesSIF a k) := by
   intro τ
-  suffices DifferentiableAt ℂ (↑ₕeisensteinSeriesSIF a k) τ.1 by
-    convert!
+  suffices DifferentiableAt ℂ (↑ₕeisensteinSeriesSIF a k) τ.coe by
+    convert
       MDifferentiableAt.comp τ (DifferentiableAt.mdifferentiableAt this) τ.mdifferentiable_coe
     exact funext fun z ↦ (comp_ofComplex (eisensteinSeriesSIF a k) z).symm
-  refine DifferentiableOn.differentiableAt ?_ (isOpen_upperHalfPlaneSet.mem_nhds τ.2)
+  refine DifferentiableOn.differentiableAt ?_ (isOpen_upperHalfPlaneSet.mem_nhds τ.coe_im_pos)
   exact (eisensteinSeries_tendstoLocallyUniformlyOn hk a).differentiableOn
     (Eventually.of_forall fun s ↦ DifferentiableOn.fun_sum
     fun _ _ ↦ eisSummand_extension_differentiableOn _ _) isOpen_upperHalfPlaneSet
-
-@[deprecated (since := "2026-02-09")]
-alias eisensteinSeries_SIF_MDifferentiable := eisensteinSeriesSIF_mdifferentiable
 
 end EisensteinSeries

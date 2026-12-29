@@ -2,14 +2,15 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public meta import Lean.Elab.Tactic.Basic
-public import Tengoku.Seed.Meta.Qq
-public import Tengoku.Seed.Meta.Qq.Typ
+public meta import Tengoku.Seed.Meta.Qq
+
+meta import Tengoku.Seed.Meta.Qq.Typ
+import Tengoku.Seed.Init
 
 /-!
 # `SynthesizeUsing`
@@ -54,7 +55,7 @@ def synthesizeUsing' {u : Level} (type : Q(Sort u)) (tac : TacticM Unit) : MetaM
 given tactic syntax.
 
 Example:
-```lean
+```code lean
 let (gs, e) ← synthesizeUsingTactic ty (← `(tactic| congr!))
 ```
 
@@ -70,7 +71,7 @@ def synthesizeUsingTactic {u : Level} (type : Q(Sort u)) (tac : Syntax) :
 given tactic syntax.
 
 Example:
-```lean
+```code lean
 let e ← synthesizeUsingTactic' ty (← `(tactic| norm_num))
 ```
 

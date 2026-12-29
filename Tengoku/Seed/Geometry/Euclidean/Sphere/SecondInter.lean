@@ -2,13 +2,14 @@
 Copyright (c) 2022 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Convex.Side
-public import Tengoku.Seed.Analysis.Convex.StrictCombination
 public import Tengoku.Seed.Geometry.Euclidean.Sphere.Basic
+
+import Tengoku.Seed.Analysis.Convex.StrictCombination
 
 /-!
 # Second intersection of a sphere and a line
@@ -20,15 +21,13 @@ through a point on that sphere.
 
 * `EuclideanGeometry.Sphere.secondInter` is the second intersection of a sphere with a line
   through a point on that sphere.
-
 -/
 
 @[expose] public section
 
-
 noncomputable section
 
-open RealInnerProductSpace
+open scoped RealInnerProductSpace
 
 namespace EuclideanGeometry
 
@@ -111,8 +110,8 @@ theorem Sphere.eq_or_eq_secondInter_of_mem_mk'_span_singleton_iff_mem {s : Spher
 lemma Sphere.eq_or_eq_secondInter_iff_mem_of_mem_affineSpan_pair {s : Sphere P} {p q : P}
     (hp : p ∈ s) {p' : P} (hp' : p' ∈ line[ℝ, p, q]) :
     p' = p ∨ p' = s.secondInter p (q -ᵥ p) ↔ p' ∈ s := by
-  convert! s.eq_or_eq_secondInter_of_mem_mk'_span_singleton_iff_mem hp ?_
-  convert! hp'
+  convert s.eq_or_eq_secondInter_of_mem_mk'_span_singleton_iff_mem hp ?_
+  convert hp'
   rw [AffineSubspace.eq_iff_direction_eq_of_mem (AffineSubspace.self_mem_mk' p _)
     (left_mem_affineSpan_pair _ _ _)]
   simp [direction_affineSpan, vectorSpan_pair_rev]
@@ -141,8 +140,8 @@ theorem Sphere.secondInter_secondInter (s : Sphere P) (p : P) (v : V) :
   simp only [Sphere.secondInter, vadd_vsub_assoc, vadd_vadd, inner_add_right, inner_smul_right,
     div_mul_cancel₀ _ hv']
   rw [← @vsub_eq_zero_iff_eq V, vadd_vsub, ← add_smul, ← add_div]
-  convert! zero_smul ℝ _
-  convert! zero_div (G₀ := ℝ) _
+  convert zero_smul ℝ _
+  convert zero_div (G₀ := ℝ) _
   ring
 
 /-- The difference between the second intersections of two spheres along a common

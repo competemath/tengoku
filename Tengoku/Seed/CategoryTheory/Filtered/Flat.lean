@@ -2,12 +2,13 @@
 Copyright (c) 2025 Jakob von Raumer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jakob von Raumer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Filtered.CostructuredArrow
 public import Tengoku.Seed.CategoryTheory.Functor.Flat
+
+import Tengoku.Seed.CategoryTheory.Filtered.CostructuredArrow
 
 /-!
 # Pulling back filteredness along representably flat functors
@@ -16,7 +17,7 @@ We show that if `F : C ⥤ D` is a representably coflat functor between two cate
 filteredness of `D` implies filteredness of `C`. Dually, if `F` is representably flat,
 cofilteredness of `D` implies cofilteredness of `C`.
 
-Transferring (co)filteredness *along* representably (co)flat functors is given by
+Transferring (co)filteredness _along_ representably (co)flat functors is given by
 `IsFiltered.of_final` and its dual, since every representably flat functor is final and every
 representably coflat functor is initial.
 -/

@@ -2,23 +2,22 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.Ring.Under.Basic
 public import Tengoku.Seed.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 public import Tengoku.Seed.CategoryTheory.Limits.Over
-public import Tengoku.Seed.RingTheory.TensorProduct.Pi
-public import Tengoku.Seed.RingTheory.RingHom.Flat
 public import Tengoku.Seed.RingTheory.Flat.Equalizer
+public import Tengoku.Seed.RingTheory.RingHom.Flat
+public import Tengoku.Seed.RingTheory.TensorProduct.Pi
 
 /-!
 # Limits in `Under R` for a commutative ring `R`
 
 We show that `Under.pushout f` is left-exact, i.e. preserves finite limits, if `f : R ⟶ S` is
 flat.
-
 -/
 
 @[expose] public section
@@ -65,7 +64,6 @@ def tensorProductFan' : Fan (fun i ↦ mkUnder S (S ⊗[R] (P i).right)) :=
   Fan.mk (mkUnder S <| ∀ i, S ⊗[R] (P i).right)
     (fun i ↦ AlgHom.toUnder <| Pi.evalAlgHom S _ i)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The two fans on `i ↦ S ⊗[R] P i` agree if `ι` is finite. -/
 def tensorProductFanIso [Fintype ι] [DecidableEq ι] :
     tensorProductFan S P ≅ tensorProductFan' S P :=
@@ -74,7 +72,6 @@ def tensorProductFanIso [Fintype ι] [DecidableEq ι] :
     apply CommRingCat.mkUnder_ext
     intro c
     induction c
-    · simp only [map_zero, Under.comp_right]
     · simp only [AlgHom.toUnder_right, Algebra.TensorProduct.map_tmul, AlgHom.coe_id, id_eq,
         Pi.evalAlgHom_apply, Under.comp_right, comp_apply, AlgEquiv.toUnder_hom_right_apply,
         Algebra.TensorProduct.piRight_tmul]
@@ -108,9 +105,6 @@ end Pi
 
 section Equalizer
 
-/--
-@isnad1 id=eq.0h5v.s11.ed68b456ae9b from=seed src=0 shape=5d42c46d vocab=25300e41
--/
 lemma equalizer_comp {A B : Under R} (f g : A ⟶ B) :
     (AlgHom.equalizer (toAlgHom f) (toAlgHom g)).val.toUnder ≫ f =
     (AlgHom.equalizer (toAlgHom f) (toAlgHom g)).val.toUnder ≫ g := by
@@ -123,9 +117,6 @@ def equalizerFork {A B : Under R} (f g : A ⟶ B) :
   Fork.ofι ((AlgHom.equalizer (toAlgHom f) (toAlgHom g)).val.toUnder)
     (by rw [equalizer_comp])
 
-/--
-@isnad1 id=eq.0h5v.s9.c0eccbf63161 from=seed src=0 shape=ae9e4d82 vocab=a7257d8c
--/
 @[simp]
 lemma equalizerFork_ι {A B : Under R} (f g : A ⟶ B) :
     (Under.equalizerFork f g).ι = (AlgHom.equalizer (toAlgHom f) (toAlgHom g)).val.toUnder := rfl
@@ -137,9 +128,6 @@ def equalizerFork' {A B : Type u} [CommRing A] [CommRing B] [Algebra R A] [Algeb
     Fork f.toUnder g.toUnder :=
   Fork.ofι ((AlgHom.equalizer f g).val.toUnder) <| by ext a; exact a.property
 
-/--
-@isnad1 id=eq.0h5v.s8.21b4dc3072c1 from=seed src=0 shape=1521ec80 vocab=453d976f
--/
 @[simp]
 lemma equalizerFork'_ι {A B : Type u} [CommRing A] [CommRing B] [Algebra R A] [Algebra R B]
     (f g : A →ₐ[R] B) :
@@ -166,9 +154,6 @@ def tensorProdEqualizer {A B : Under R} (f g : A ⟶ B) :
     ((tensorProd R S).map ((AlgHom.equalizer (toAlgHom f) (toAlgHom g)).val.toUnder)) <| by
     rw [← Functor.map_comp, equalizer_comp, Functor.map_comp]
 
-/--
-@isnad1 id=eq.0h6v.s10.df4cd13e610f from=seed src=0 shape=951d910e vocab=bcf4ee6d
--/
 @[simp]
 lemma tensorProdEqualizer_ι {A B : Under R} (f g : A ⟶ B) :
     (tensorProdEqualizer f g).ι = (tensorProd R S).map
@@ -220,9 +205,7 @@ instance : PreservesFiniteProducts (Under.pushout f) where
     letI : Algebra R S := f.hom.toAlgebra
     preservesLimitsOfShape_of_natIso (tensorProdIsoPushout R S)
 
-/-- `Under.pushout f` preserves finite limits if `f` is flat.
-@isnad1 id=preserve.1h3v.s6.7c15184ec75a from=seed src=0 shape=d5f58177 vocab=1fdea9ae
--/
+/-- `Under.pushout f` preserves finite limits if `f` is flat. -/
 lemma preservesFiniteLimits_of_flat (hf : RingHom.Flat f.hom) :
     PreservesFiniteLimits (Under.pushout f) where
   preservesFiniteLimits _ :=

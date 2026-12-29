@@ -2,7 +2,7 @@
 Copyright (c) 2020 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -47,19 +47,19 @@ Please try to keep them in sync.
 
 ## TODO
 
-- Dualise to lift right adjoints through monads (by reversing 2-cells).
-- Investigate whether it is possible to give a more explicit description of the lifted adjoint,
+* Dualise to lift right adjoints through monads (by reversing 2-cells).
+* Investigate whether it is possible to give a more explicit description of the lifted adjoint,
   especially in the case when the isomorphism `comm` is `Iso.refl _`
 
 ## References
-* https://ncatlab.org/nlab/show/adjoint+triangle+theorem
-* https://ncatlab.org/nlab/show/adjoint+lifting+theorem
-* Adjoint Lifting Theorems for Categories of Algebras (PT Johnstone, 1975)
-* A unified approach to the lifting of adjoints (AJ Power, 1988)
+
+* {url}`https://ncatlab.org/nlab/show/adjoint+triangle+theorem`
+* {url}`https://ncatlab.org/nlab/show/adjoint+lifting+theorem`
+* {cite "johnstone1975"}[P. T. Johnstone, _Adjoint lifting theorems for categories of algebras_]
+* {cite "power1988"}[A. J. Power, _A unified approach to the lifting of adjoints_]
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 
@@ -79,22 +79,29 @@ variable (adj₁ : F ⊣ U) (adj₂ : F' ⊣ R ⋙ U)
 /-- To show that `ε_X` is a coequalizer for `(FUε_X, ε_FUX)`, it suffices to assume it's always a
 coequalizer of something (i.e. a regular epi).
 -/
-def counitCoequalises (h : ∀ X : B, RegularEpi (adj₁.counit.app X)) (X : B) :
+def counitCoequalizes (h : ∀ X : B, RegularEpi (adj₁.counit.app X)) (X : B) :
     IsColimit (Cofork.ofπ (adj₁.counit.app X) (adj₁.counit_naturality _)) :=
   Cofork.IsColimit.mk' _ fun s => by
     have := fun Y ↦ h Y |>.epi
-    refine ⟨((h X).desc' s.π ?_).1, ?_, ?_⟩
+    refine ⟨((h X).desc' s.π ?_).val, ?_, ?_⟩
     · rw [← cancel_epi (adj₁.counit.app (h X).W)]
       rw [← adj₁.counit_naturality_assoc (h X).left]
       dsimp
       rw [← dsimp% s.condition, ← F.map_comp_assoc, ← U.map_comp, RegularEpi.w, U.map_comp,
         F.map_comp_assoc, s.condition, ← adj₁.counit_naturality_assoc (h X).right]
-    · apply ((h X).desc' s.π _).2
+    · apply ((h X).desc' s.π _).property
     · intro m hm
       rw [← cancel_epi (adj₁.counit.app X)]
-      apply hm.trans ((h _).desc' s.π _).2.symm
+      apply hm.trans ((h _).desc' s.π _).property.symm
 
-/-- (Implementation)
+/-- Deprecated alias for `counitCoequalizes`. -/
+@[deprecated counitCoequalizes (since := "2026-10-05")]
+abbrev counitCoequalises (h : ∀ X : B, RegularEpi (adj₁.counit.app X)) (X : B) :
+    IsColimit (Cofork.ofπ (adj₁.counit.app X) (adj₁.counit_naturality _)) :=
+  counitCoequalizes adj₁ h X
+
+/--
+(Implementation)
 To construct the left adjoint, we use the coequalizer of `F' U ε_Y` with the composite
 
 `F' U F U X ⟶ F' U F U R F' U X ⟶ F' U R F' U X ⟶ F' U X`
@@ -106,7 +113,6 @@ We will show that this coequalizer exists and that it forms the object map for a
 def otherMap (X) : F'.obj (U.obj (F.obj (U.obj X))) ⟶ F'.obj (U.obj X) :=
   F'.map (U.map (F.map (adj₂.unit.app _) ≫ adj₁.counit.app _)) ≫ adj₂.counit.app _
 
-set_option backward.defeqAttrib.useBackward true in
 /-- `(F'Uε_X, otherMap X)` is a reflexive pair: in particular if `A` has reflexive coequalizers then
 this pair has a coequalizer.
 -/
@@ -151,7 +157,7 @@ noncomputable def constructLeftAdjointEquiv (h : ∀ X : B, RegularEpi (adj₁.c
         comp_id, Functor.comp_map, ← U.map_comp, assoc]
       dsimp
       rw [← adj₁.counit_naturality]
-      simp [dsimp% adj₂.homEquiv_unit _ _ f ]
+      simp [dsimp% adj₂.homEquiv_unit _ _ f]
     _ ≃ { z : F.obj (U.obj X) ⟶ R.obj Y // _ } := by
       apply (adj₁.homEquiv _ _).symm.subtypeEquiv
       intro g
@@ -159,11 +165,10 @@ noncomputable def constructLeftAdjointEquiv (h : ∀ X : B, RegularEpi (adj₁.c
         adj₁.homEquiv_counit, adj₁.homEquiv_counit, F.map_comp, assoc, U.map_comp, F.map_comp,
         assoc, adj₁.counit_naturality, adj₁.counit_naturality_assoc]
       apply eq_comm
-    _ ≃ (X ⟶ R.obj Y) := (Cofork.IsColimit.homIso (counitCoequalises adj₁ h X) _).symm
+    _ ≃ (X ⟶ R.obj Y) := (Cofork.IsColimit.homIso (counitCoequalizes adj₁ h X) _).symm
 
 attribute [local simp] Adjunction.homEquiv_counit
 
-set_option backward.defeqAttrib.useBackward true in
 /-- Construct the left adjoint to `R`, with object map `constructLeftAdjointObj`. -/
 noncomputable def constructLeftAdjoint (h : ∀ X : B, RegularEpi (adj₁.counit.app X)) : B ⥤ A := by
   refine Adjunction.leftAdjointOfEquiv (fun X Y => constructLeftAdjointEquiv R _ adj₁ adj₂ h Y X) ?_
@@ -180,13 +185,13 @@ noncomputable def constructLeftAdjoint (h : ∀ X : B, RegularEpi (adj₁.counit
 
 end LiftLeftAdjoint
 
-/-- The adjoint triangle theorem: Suppose `U : B ⥤ C` has a left adjoint `F` such that each counit
+/--
+The adjoint triangle theorem: Suppose `U : B ⥤ C` has a left adjoint `F` such that each counit
 `ε_X : FUX ⟶ X` is a regular epimorphism. Then if a category `A` has coequalizers of reflexive
 pairs, then a functor `R : A ⥤ B` has a left adjoint if the composite `R ⋙ U` does.
 
 Note the converse is true (with weaker assumptions), by `Adjunction.comp`.
-See https://ncatlab.org/nlab/show/adjoint+triangle+theorem
-@isnad1 id=isrighta.0h8v.s6.79899a5af13c from=seed src=0 shape=f8757dca vocab=833a13bf
+See {url}`https://ncatlab.org/nlab/show/adjoint+triangle+theorem`
 -/
 lemma isRightAdjoint_triangle_lift {U : B ⥤ C} {F : C ⥤ B} (R : A ⥤ B) (adj₁ : F ⊣ U)
     (h : ∀ X : B, RegularEpi (adj₁.counit.app X)) [HasReflexiveCoequalizers A]
@@ -198,7 +203,6 @@ lemma isRightAdjoint_triangle_lift {U : B ⥤ C} {F : C ⥤ B} (R : A ⥤ B) (ad
 /-- If `R ⋙ U` has a left adjoint, the domain of `R` has reflexive coequalizers and `U` is a monadic
 functor, then `R` has a left adjoint.
 This is a special case of `isRightAdjoint_triangle_lift` which is often more useful in practice.
-@isnad1 id=isrighta.0h5v.s5.90404eba4c41 from=seed src=0 shape=93a9d0f2 vocab=1b0a087c
 -/
 lemma isRightAdjoint_triangle_lift_monadic (U : B ⥤ C) [MonadicRightAdjoint U] {R : A ⥤ B}
     [HasReflexiveCoequalizers A] [(R ⋙ U).IsRightAdjoint] : R.IsRightAdjoint := by
@@ -221,7 +225,8 @@ lemma isRightAdjoint_triangle_lift_monadic (U : B ⥤ C) [MonadicRightAdjoint U]
 variable {D : Type u₄}
 variable [Category.{v₄} D]
 
-/-- Suppose we have a commutative square of functors
+/--
+Suppose we have a commutative square of functors
 
 ```
       Q
@@ -235,8 +240,7 @@ where `U` has a left adjoint, `A` has reflexive coequalizers and `V` has a left 
 each component of the counit is a regular epi.
 Then `Q` has a left adjoint if `R` has a left adjoint.
 
-See https://ncatlab.org/nlab/show/adjoint+lifting+theorem
-@isnad1 id=isrighta.0h10v.s7.a91d72d1f7cf from=seed src=0 shape=8df574df vocab=2f09288d
+See {url}`https://ncatlab.org/nlab/show/adjoint+lifting+theorem`
 -/
 lemma isRightAdjoint_square_lift (Q : A ⥤ B) (V : B ⥤ D) (U : A ⥤ C) (R : C ⥤ D)
     (comm : U ⋙ R ≅ Q ⋙ V) [U.IsRightAdjoint] [V.IsRightAdjoint] [R.IsRightAdjoint]
@@ -246,7 +250,8 @@ lemma isRightAdjoint_square_lift (Q : A ⥤ B) (V : B ⥤ D) (U : A ⥤ C) (R : 
   have := ((Adjunction.ofIsRightAdjoint (U ⋙ R)).ofNatIsoRight comm).isRightAdjoint
   isRightAdjoint_triangle_lift Q (Adjunction.ofIsRightAdjoint V) h
 
-/-- Suppose we have a commutative square of functors
+/--
+Suppose we have a commutative square of functors
 
 ```
       Q
@@ -259,8 +264,7 @@ lemma isRightAdjoint_square_lift (Q : A ⥤ B) (V : B ⥤ D) (U : A ⥤ C) (R : 
 where `U` has a left adjoint, `A` has reflexive coequalizers and `V` is monadic.
 Then `Q` has a left adjoint if `R` has a left adjoint.
 
-See https://ncatlab.org/nlab/show/adjoint+lifting+theorem
-@isnad1 id=isrighta.0h9v.s6.c95a0bb52689 from=seed src=0 shape=efeb9d30 vocab=144328b8
+See {url}`https://ncatlab.org/nlab/show/adjoint+lifting+theorem`
 -/
 lemma isRightAdjoint_square_lift_monadic (Q : A ⥤ B) (V : B ⥤ D) (U : A ⥤ C) (R : C ⥤ D)
     (comm : U ⋙ R ≅ Q ⋙ V) [U.IsRightAdjoint] [MonadicRightAdjoint V] [R.IsRightAdjoint]

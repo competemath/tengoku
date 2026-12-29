@@ -2,12 +2,13 @@
 Copyright (c) 2025 Nikolas Tapia. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nikolas Tapia
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.Opposite
 public import Tengoku.Seed.Algebra.Ring.Associator
+
 /-!
 # Pre-Lie rings and algebras
 
@@ -22,6 +23,7 @@ Everything holds for the algebra versions where `L` is also an `R`-Module over a
 `R`.
 
 ## Main definitions
+
   All are a defined as a `NonUnitalNonAssocRing` whose `associator` satisfies an identity.
   * `LeftPreLieRing`
   * `RightPreLieRing`
@@ -29,17 +31,22 @@ Everything holds for the algebra versions where `L` is also an `R`-Module over a
   * `RightPreLieAlgebra`
 
 ## Main results
+
   * Every `LeftPreLieRing` is a `RightPreLieRing` with the opposite multiplication.
 
 ## Implementation notes
+
 There are left and right versions of the structures, equivalent via `ᵐᵒᵖ`.
 Perhaps one could be favored but there is no real reason to.
 
 ## References
-[F. Chapoton, M. Livernet, *Pre-Lie algebras and the rooted trees operad*][chapoton_livernet_2001]
-[D. Manchon, *A short survey on pre-Lie algebras*][manchon_2011]
-[J.-M. Oudom, D. Guin, *On the Lie enveloping algebra of a pre-Lie algebra*][oudom_guin_2008]
-<https://ncatlab.org/nlab/show/pre-Lie+algebra>
+
+* {cite "chapoton_livernet_2001"}[F. Chapoton, M. Livernet,
+  _Pre-Lie algebras and the rooted trees operad_]
+* {cite "manchon_2011"}[D. Manchon, _A short survey on pre-Lie algebras_]
+* {cite "oudom_guin_2008"}[J.-M. Oudom, D. Guin,
+  _On the Lie enveloping algebra of a pre-Lie algebra_]
+* {url}`https://ncatlab.org/nlab/show/pre-Lie+algebra`
 -/
 
 public section
@@ -80,9 +87,6 @@ namespace LeftPreLieRing
 
 variable [LeftPreLieRing L]
 
-/--
-@isnad1 id=eq.0h4v.s4.d481d0d4b08d from=seed src=0 shape=0038dec3 vocab=0a874f6f
--/
 theorem assoc_symm (x y z : L) :
     associator x y z = associator y x z := LeftPreLieRing.assoc_symm' x y z
 
@@ -106,9 +110,6 @@ namespace RightPreLieRing
 
 variable [RightPreLieRing L]
 
-/--
-@isnad1 id=eq.0h4v.s4.b4d7f87c9935 from=seed src=0 shape=aa7b4247 vocab=b7272c3b
--/
 theorem assoc_symm (x y z : L) :
     associator x y z = associator x z y := RightPreLieRing.assoc_symm' x y z
 

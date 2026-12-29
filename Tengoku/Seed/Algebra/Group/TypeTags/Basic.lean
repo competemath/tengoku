@@ -2,14 +2,12 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Torsion
 public import Tengoku.Seed.Algebra.Notation.Pi.Basic
-public import Tengoku.Seed.Data.FunLike.Basic
-public import Tengoku.Seed.Logic.Function.Iterate
 public import Tengoku.Seed.Logic.Equiv.Defs
 
 /-!
@@ -27,7 +25,6 @@ We also define instances `Additive.*` and `Multiplicative.*` that actually trans
 ## See also
 
 This file is similar to `Mathlib/Order/Synonym.lean`.
-
 -/
 
 @[expose] public section
@@ -479,12 +476,25 @@ instance Multiplicative.commGroup [AddCommGroup α] : CommGroup (Multiplicative 
   { Multiplicative.group, Multiplicative.commMonoid with }
 
 instance [Monoid α] [IsMulTorsionFree α] : IsAddTorsionFree (Additive α) where
-  nsmul_right_injective _ := pow_left_injective (M := α)
+  eq_of_nsmul_eq_nsmul_of_addCommute := eq_of_pow_eq_pow_of_commute (M := α)
 
 instance [AddMonoid α] [IsAddTorsionFree α] : IsMulTorsionFree (Multiplicative α) where
-  pow_left_injective _ := nsmul_right_injective (M := α)
+  eq_of_pow_eq_pow_of_commute := eq_of_nsmul_eq_nsmul_of_addCommute (M := α)
 
-/-- If `α` has some multiplicative structure and coerces to a function,
+instance [Monoid α] [HasUniqueRoots α] : HasUniqueDiv (Additive α) where
+  nsmul_right_injective := pow_left_injective (M := α)
+
+instance [AddMonoid α] [HasUniqueDiv α] : HasUniqueRoots (Multiplicative α) where
+  pow_left_injective := nsmul_right_injective (M := α)
+
+instance [Mul α] [IsMulCommutative α] : IsAddCommutative (Additive α) where
+  is_comm := ⟨fun a b ↦ congrArg Additive.ofMul (mul_comm' a.toMul b.toMul)⟩
+
+instance [Add α] [IsAddCommutative α] : IsMulCommutative (Multiplicative α) where
+  is_comm := ⟨fun a b ↦ congrArg Multiplicative.ofAdd (add_comm' a.toAdd b.toAdd)⟩
+
+/--
+If `α` has some multiplicative structure and coerces to a function,
 then `Additive α` should also coerce to the same function.
 
 This allows `Additive` to be used on bundled function types with a multiplicative structure, which
@@ -494,7 +504,8 @@ instance Additive.coeToFun {α : Type*} {β : α → Sort*} [CoeFun α β] :
     CoeFun (Additive α) fun a => β a.toMul :=
   ⟨fun a => CoeFun.coe a.toMul⟩
 
-/-- If `α` has some additive structure and coerces to a function,
+/--
+If `α` has some additive structure and coerces to a function,
 then `Multiplicative α` should also coerce to the same function.
 
 This allows `Multiplicative` to be used on bundled function types with an additive structure, which
@@ -509,13 +520,11 @@ lemma Pi.mulSingle_multiplicativeOfAdd_eq {ι : Type*} [DecidableEq ι] {M : ι 
     Pi.mulSingle (M := fun i ↦ Multiplicative (M i)) i (.ofAdd a) j = .ofAdd (Pi.single i a j) := by
   rcases eq_or_ne j i with rfl | h
   · simp only [mulSingle_eq_same, single_eq_same]
-  · simp only [mulSingle, ne_eq, h, not_false_eq_true, Function.update_of_ne, one_apply, single,
-      zero_apply, ofAdd_zero]
+  · simp [h]
 
 lemma Pi.single_additiveOfMul_eq {ι : Type*} [DecidableEq ι] {M : ι → Type*}
     [(i : ι) → Monoid (M i)] (i : ι) (a : M i) (j : ι) :
     Pi.single (M := fun i ↦ Additive (M i)) i (.ofMul a) j = .ofMul (Pi.mulSingle i a j) := by
   rcases eq_or_ne j i with rfl | h
   · simp only [mulSingle_eq_same, single_eq_same]
-  · simp only [single, ne_eq, h, not_false_eq_true, Function.update_of_ne, zero_apply, mulSingle,
-      one_apply, ofMul_one]
+  · simp [h]

@@ -2,12 +2,12 @@
 Copyright (c) 2022 Aaron Anderson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.ModelTheory.Satisfiability
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Basic
+public import Tengoku.Seed.ModelTheory.Satisfiability
 
 /-!
 # First-Order Structures in Graph Theory
@@ -16,11 +16,11 @@ This file defines first-order languages, structures, and theories in graph theor
 
 ## Main Definitions
 
-- `FirstOrder.Language.graph` is the language consisting of a single relation representing
+* `FirstOrder.Language.graph` is the language consisting of a single relation representing
   adjacency.
-- `SimpleGraph.structure` is the first-order structure corresponding to a given simple graph.
-- `FirstOrder.Language.Theory.simpleGraph` is the theory of simple graphs.
-- `FirstOrder.Language.simpleGraphOfStructure` gives the simple graph corresponding to a model
+* `SimpleGraph.structure` is the first-order structure corresponding to a given simple graph.
+* `FirstOrder.Language.Theory.simpleGraph` is the theory of simple graphs.
+* `FirstOrder.Language.simpleGraphOfStructure` gives the simple graph corresponding to a model
   of the theory of simple graphs.
 -/
 

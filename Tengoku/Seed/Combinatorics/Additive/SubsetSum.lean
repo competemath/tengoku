@@ -2,19 +2,19 @@
 Copyright (c) 2025 Aviv Bar Natan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aviv Bar Natan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Defs
 public import Tengoku.Seed.Algebra.Group.Action.Defs
 public import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Scalar
 public import Tengoku.Seed.Algebra.Order.Monoid.Defs
 public import Tengoku.Seed.Data.Finset.Powerset
 
-import Tengoku.Seed.Algebra.Order.Group.Nat
 import Tengoku.Seed.Algebra.Order.BigOperators.Group.Finset
-public import Tengoku.Seed.Algebra.BigOperators.Group.Finset.Defs
-public import Tengoku.Seed.Data.Finset.Max
+import Tengoku.Seed.Algebra.Order.Group.Nat
+import Tengoku.Seed.Data.Finset.Max
 
 /-!
 # Subset sums
@@ -23,7 +23,7 @@ This file defines the subset sum of a finite subset of a commutative monoid.
 
 ## References
 
-* [Melvyn B. Nathanson, *Inverse theorems for subset sums*][Nathanson1995]
+* {cite "Nathanson1995"}[Melvyn B. Nathanson, _Inverse theorems for subset sums_]
 -/
 
 public section
@@ -107,7 +107,7 @@ theorem card_succ_choose_two_lt_card_subsetSum_of_pos (A_pos : ∀ x ∈ A, 0 < 
 theorem card_choose_two_lt_card_subsetSum_of_nonneg (A_pos : ∀ x ∈ A, 0 ≤ x) :
     (#A).choose 2 < #A.subsetSum := by
   calc (#A).choose 2
-    _ ≤ (#(A.erase 0) + 1).choose 2 := by grw [tsub_le_iff_right.1 <| pred_card_le_card_erase]
+    _ ≤ (#(A.erase 0) + 1).choose 2 := by grw [tsub_le_iff_right.1 card_sub_one_le_card_erase]
     _ < #(A.erase 0).subsetSum :=
         card_succ_choose_two_lt_card_subsetSum_of_pos fun x hx =>
           (A_pos x (mem_of_mem_erase hx)).lt_of_ne (ne_of_mem_erase hx).symm

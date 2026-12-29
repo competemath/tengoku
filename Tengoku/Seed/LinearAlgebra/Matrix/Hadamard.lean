@@ -2,12 +2,11 @@
 Copyright (c) 2021 Lu-Ming Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Lu-Ming Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Matrix.Trace
-public import Tengoku.Seed.Data.Matrix.Basic
 
 /-!
 # Hadamard product of matrices
@@ -17,7 +16,7 @@ and contains basic properties about them.
 
 ## Main definition
 
-- `Matrix.hadamard`: defines the Hadamard product,
+* `Matrix.hadamard`: defines the Hadamard product,
   which is the pointwise product of two matrices of the same size.
 
 ## Notation
@@ -26,7 +25,7 @@ and contains basic properties about them.
 
 ## References
 
-* <https://en.wikipedia.org/wiki/hadamard_product_(matrices)>
+* {url}`https://en.wikipedia.org/wiki/hadamard_product_(matrices)`
 
 ## Tags
 
@@ -34,7 +33,6 @@ hadamard product, hadamard
 -/
 
 @[expose] public section
-
 
 variable {α m n R : Type*}
 

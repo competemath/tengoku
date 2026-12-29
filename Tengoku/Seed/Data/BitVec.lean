@@ -2,14 +2,13 @@
 Copyright (c) 2020 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon, Harun Khan, Alex Keizer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Ring.InjSurj
 public import Tengoku.Seed.Algebra.Ring.Equiv
-public import Tengoku.Seed.Data.ZMod.Defs
 public import Tengoku.Seed.Data.Int.Cast.Lemmas
+public import Tengoku.Seed.Data.ZMod.Defs
 
 /-!
 # Basic Theorems About Bitvectors
@@ -72,18 +71,18 @@ lemma toFin_zsmul (z : ℤ) (x : BitVec w) : toFin (z • x) = z • x.toFin :=
     open scoped Fin.CommRing in
     simp only [zsmul_eq_mul, toFin_intCast]
 
-set_option backward.isDefEq.respectTransparency false in
 lemma toFin_pow (x : BitVec w) (n : ℕ) : toFin (x ^ n) = x.toFin ^ n := by
   induction n with
   | zero => simp
-  | succ n ih => simp [ih, BitVec.pow_succ]
+  | succ n ih => simp [ih, BitVec.pow_succ, pow_succ]
 
 /-!
 ## Ring
 -/
 
 -- Verify that the `HPow` instance from Lean agrees definitionally with the instance via `Monoid`.
-example : @instHPow (Fin (2 ^ w)) ℕ NPow.toPow = Lean.Grind.Fin.instHPowFinNatOfNeZero := rfl
+example : @instHPow (Fin (2 ^ w)) ℕ NPow.toPow =
+    @instHPow (Fin (2 ^ w)) ℕ (@_root_.instPowNat _ Fin.instNatPow) := rfl
 
 instance : CommSemiring (BitVec w) :=
   open Fin.CommRing in

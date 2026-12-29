@@ -2,15 +2,16 @@
 Copyright (c) 2024 Yakov Pechersky. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yakov Pechersky
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.MetricSpace.Pseudo.Lemmas
-public import Tengoku.Seed.Topology.Clopen
+
+import Tengoku.Seed.Topology.Clopen
 
 /-!
-## Ultrametric spaces
+# Ultrametric spaces
 
 This file defines ultrametric spaces, implemented as a mixin on the `Dist`,
 so that it can apply on pseudometric spaces as well.
@@ -20,7 +21,7 @@ so that it can apply on pseudometric spaces as well.
 * `IsUltrametricDist X`: Annotates `dist : X → X → ℝ` as respecting the ultrametric inequality
   of `dist(x, z) ≤ max {dist(x,y), dist(y,z)}`
 
-## Implementation details
+## Implementation notes
 
 The mixin could have been defined as a hypothesis to be carried around, instead of relying on
 typeclass synthesis. However, since we declare a (pseudo)metric space on a type using

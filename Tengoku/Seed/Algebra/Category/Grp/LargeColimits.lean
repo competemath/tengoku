@@ -2,13 +2,13 @@
 Copyright (c) 2025 Sophie Morel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sophie Morel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.Grp.Colimits
-public import Tengoku.Seed.Algebra.Module.CharacterModule
-public import Tengoku.Seed.Algebra.Group.Equiv.Basic
+
+import Tengoku.Seed.Algebra.Module.CharacterModule
 
 /-!
 # Existence of "big" colimits in the category of additive commutative groups
@@ -16,7 +16,6 @@ public import Tengoku.Seed.Algebra.Group.Equiv.Basic
 If `F : J ⥤ AddCommGrpCat.{w}` is a functor, we show that `F` admits a colimit if and only
 if `Colimits.Quot F` (the quotient of the direct sum of the commutative groups `F.obj j`
 by the relations given by the morphisms in the diagram) is `w`-small.
-
 -/
 
 public section
@@ -36,7 +35,6 @@ set_option backward.isDefEq.respectTransparency false in
 /--
 If `c` is a cocone of `F` such that `Quot.desc F c` is bijective, then `c` is a colimit
 cocone of `F`.
-@isnad1 id=iff.0h3v.s8.f1f8959df268 from=seed src=0 shape=f9e75d8f vocab=2aa510ca
 -/
 lemma isColimit_iff_bijective_desc [DecidableEq J] :
      Nonempty (IsColimit c) ↔ Function.Bijective (Quot.desc F c) := by
@@ -49,9 +47,9 @@ lemma isColimit_iff_bijective_desc [DecidableEq J] :
     refine hc.hom_ext (fun j ↦ ?_)
     ext x
     erw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ← Quot.ι_desc _ c j x]
-    exact DFunLike.congr_fun eq (Quot.ι F j x)
+    congrm $eq (Quot.ι F j x)
   · set c' : Cocone F :=
-      { pt := AddCommGrpCat.of (ULift (AddCircle (1 : ℚ)))
+      { pt := ↧(ULift (AddCircle (1 : ℚ)))
         ι :=
           { app j := AddCommGrpCat.ofHom (((@AddEquiv.ulift _ _).symm.toAddMonoidHom.comp χ).comp
                        (Quot.ι F j))
@@ -71,7 +69,6 @@ lemma isColimit_iff_bijective_desc [DecidableEq J] :
 /--
 A functor `F : J ⥤ AddCommGrpCat.{w}` has a colimit if and only if `Colimits.Quot F` is
 `w`-small.
-@isnad1 id=iff.0h2v.s4.7fb088a8aa21 from=seed src=0 shape=a2dfe82d vocab=1bcada0a
 -/
 lemma hasColimit_iff_small_quot [DecidableEq J] : HasColimit F ↔ Small.{w} (Quot F) :=
   ⟨fun _ ↦ Small.mk ⟨_, ⟨(Equiv.ofBijective _ ((isColimit_iff_bijective_desc (colimit.cocone F)).mp

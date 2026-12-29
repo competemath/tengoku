@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,7 +13,6 @@ public import Tengoku.Seed.LinearAlgebra.TensorProduct.Basic
 # Presentation of the tensor product of two modules
 
 Given presentations of two `A`-modules `M₁` and `M₂`, we obtain a presentation of `M₁ ⊗[A] M₂`.
-
 -/
 
 @[expose] public section
@@ -85,7 +84,7 @@ noncomputable def isPresentationCoreTensor :
         erw [Finsupp.apply_linearCombination A (LinearMap.applyₗ (solution₂.var g₂))]
         have := s.linearCombination_var_relation (.inl ⟨r₁, g₂⟩)
         erw [Finsupp.linearCombination_embDomain] at this
-        convert! this
+        convert this
         ext g₁
         simp) })
   postcomp_desc _ := by aesop
@@ -96,9 +95,6 @@ noncomputable def isPresentationCoreTensor :
     exact congr_var h ⟨g₁, g₂⟩))
 
 include h₁ h₂ in
-/--
-@isnad1 id=ispresen.2h7v.s7.332a367d76ba from=seed src=0 shape=e1248fe0 vocab=f6ed0b3e
--/
 lemma IsPresentation.tensor : (solution₁.tensor solution₂).IsPresentation :=
   (isPresentationCoreTensor h₁ h₂).isPresentation
 

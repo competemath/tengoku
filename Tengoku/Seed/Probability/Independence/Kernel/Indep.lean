@@ -2,13 +2,13 @@
 Copyright (c) 2023 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Probability.Kernel.Basic
-public import Tengoku.Seed.Tactic.Peel
-public import Tengoku.Seed.Analysis.Normed.Group.Basic
+
+import Tengoku.Seed.Tactic.Peel
 
 /-!
 # Independence of families of sets with respect to a kernel and a measure
@@ -134,17 +134,21 @@ variable {β : ι → Type*} {mβ : ∀ i, MeasurableSpace (β i)}
   simp [IndepSet]
 
 lemma iIndepSets_congr (h : κ =ᵐ[μ] η) : iIndepSets π κ μ ↔ iIndepSets π η μ := by
-  peel 3
-  refine ⟨fun h' ↦ ?_, fun h' ↦ ?_⟩ <;>
-  · filter_upwards [h, h'] with a ha h'a
+  unfold iIndepSets
+  congr! 3
+  refine ⟨fun h' ↦ ?_, fun h' ↦ ?_⟩
+  all_goals
+    filter_upwards [h, h'] with a ha h'a
     simpa [ha] using h'a
 
 alias ⟨iIndepSets.congr, _⟩ := iIndepSets_congr
 
 lemma indepSets_congr (h : κ =ᵐ[μ] η) : IndepSets s1 s2 κ μ ↔ IndepSets s1 s2 η μ := by
-  peel 4
-  refine ⟨fun h' ↦ ?_, fun h' ↦ ?_⟩ <;>
-  · filter_upwards [h, h'] with a ha h'a
+  unfold IndepSets
+  congr! 4
+  refine ⟨fun h' ↦ ?_, fun h' ↦ ?_⟩
+  all_goals
+    filter_upwards [h, h'] with a ha h'a
     simpa [ha] using h'a
 
 alias ⟨IndepSets.congr, _⟩ := indepSets_congr
@@ -225,7 +229,7 @@ lemma iIndepSets.precomp (hg : Function.Injective g) (h : iIndepSets π κ μ) :
 lemma iIndepSets.of_precomp (hg : Function.Surjective g) (h : iIndepSets (π ∘ g) κ μ) :
     iIndepSets π κ μ := by
   obtain ⟨g', hg'⟩ := hg.hasRightInverse
-  convert! h.precomp hg'.injective
+  convert h.precomp hg'.injective
   rw [Function.comp_assoc, hg'.comp_eq_id, Function.comp_id]
 
 lemma iIndepSets_precomp_of_bijective (hg : Function.Bijective g) :
@@ -409,7 +413,6 @@ end Indep
 
 /-! ### Deducing `Indep` from `iIndep` -/
 
-
 section FromiIndepToIndep
 
 variable {_mα : MeasurableSpace α}
@@ -442,7 +445,6 @@ end FromiIndepToIndep
 
 Independence of measurable spaces is equivalent to independence of generating π-systems.
 -/
-
 
 section FromMeasurableSpacesToSetsOfSets
 
@@ -627,7 +629,7 @@ theorem indep_iSup_of_directed_le {Ω} {m : ι → MeasurableSpace Ω} {m' m0 : 
   have hp : ∀ n, IsPiSystem (p n) := fun n => @isPiSystem_measurableSet Ω (m n)
   have h_gen_n : ∀ n, m n = generateFrom (p n) := fun n =>
     (@generateFrom_measurableSet Ω (m n)).symm
-  have hp_supr_pi : IsPiSystem (⋃ n, p n) := isPiSystem_iUnion_of_directed_le p hp hm
+  have hp_iSup_pi : IsPiSystem (⋃ n, p n) := isPiSystem_iUnion_of_directed_le p hp hm
   let p' := { t : Set Ω | MeasurableSet[m'] t }
   have hp'_pi : IsPiSystem p' := @isPiSystem_measurableSet Ω m'
   have h_gen' : m' = generateFrom p' := (@generateFrom_measurableSet Ω m').symm
@@ -639,7 +641,7 @@ theorem indep_iSup_of_directed_le {Ω} {m : ι → MeasurableSpace Ω} {m' m0 : 
       rw [h_gen_n i, h_gen']
     exact fun n => (h_indep n).indepSets
   -- now go from π-systems to σ-algebras
-  refine IndepSets.indep (iSup_le h_le) h_le' hp_supr_pi hp'_pi ?_ h_gen' h_pi_system_indep
+  refine IndepSets.indep (iSup_le h_le) h_le' hp_iSup_pi hp'_pi ?_ h_gen' h_pi_system_indep
   exact (generateFrom_iUnion_measurableSet _).symm
 
 theorem iIndepSet.indep_generateFrom_lt [Preorder ι] {s : ι → Set Ω}
@@ -751,6 +753,7 @@ section IndepSet
 /-! ### Independence of measurable sets
 
 We prove the following equivalences on `IndepSet`, for measurable sets `s, t`.
+
 * `IndepSet s t κ μ ↔ ∀ᵐ a ∂μ, κ a (s ∩ t) = κ a s * κ a t`,
 * `IndepSet s t κ μ ↔ IndepSets {s} {t} κ μ`.
 -/

@@ -2,13 +2,14 @@
 Copyright (c) 2022 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.ContDiff.Comp
-public import Tengoku.Seed.Analysis.Calculus.ParametricIntegral
 public import Tengoku.Seed.Analysis.Convolution
+
+import Tengoku.Seed.Analysis.Calculus.ParametricIntegral
 
 /-!
 # Differentiability of a convolution of functions
@@ -23,7 +24,6 @@ Criteria for a convolution of functions to be differentiable.
 * `HasCompactSupport.contDiff_convolution_right` and
   `HasCompactSupport.contDiff_convolution_left`: the convolution is `𝒞ⁿ` if one of the functions
   is `𝒞ⁿ` with compact support and the other function in locally integrable.
-
 -/
 
 public section

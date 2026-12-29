@@ -2,7 +2,7 @@
 Copyright (c) 2024 Tom Kranz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Tom Kranz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,6 +16,7 @@ Provides a recursor for FinEnum types like `Fintype.truncRecEmptyOption`, but ca
 non-truncated data.
 
 ## TODO
+
 * recreate rest of `Mathlib/Data/Fintype/Option.lean`
 -/
 
@@ -36,7 +37,8 @@ instance instFinEnumOptionLast (α : Type u) [FinEnum α] : FinEnum (Option α) 
   insertNone α (Fin.last _)
 
 open Fin.NatCast in -- TODO: refactor the proof to avoid needing this.
-/-- A recursor principle for finite-and-enumerable types, analogous to `Nat.rec`.
+/--
+A recursor principle for finite-and-enumerable types, analogous to `Nat.rec`.
 It effectively says that every `FinEnum` is either `Empty` or `Option α`, up to an `Equiv` mediated
 by `Fin`s of equal cardinality.
 In contrast to the `Fintype` case, data can be transported along such an `Equiv`.

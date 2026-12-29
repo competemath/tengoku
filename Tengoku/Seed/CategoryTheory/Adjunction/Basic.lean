@@ -2,7 +2,7 @@
 Copyright (c) 2019 Reid Barton. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Reid Barton, Johan Commelin, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,6 +15,7 @@ public import Tengoku.Seed.CategoryTheory.Yoneda
 `F : C ⥤ D` and `G : D ⥤ C`. `F` is the left adjoint and `G` is the right adjoint.
 
 We provide various useful constructors:
+
 * `mkOfHomEquiv`
 * `mk'`: construct an adjunction from the data of a hom set equivalence, unit and counit natural
   transformations together with proofs of the equalities `homEquiv_unit` and `homEquiv_counit`
@@ -49,6 +50,7 @@ Conversely `Equivalence.toAdjunction` recovers the underlying adjunction from an
   and counit.
 * The file `Limits` proves that left adjoints preserve colimits and right adjoints preserve limits.
 * The file `Mates` establishes the bijection between the 2-cells
+
   ```
           L₁                  R₁
         C --→ D             C ←-- D
@@ -56,6 +58,7 @@ Conversely `Equivalence.toAdjunction` recovers the underlying adjunction from an
         E --→ F             E ←-- F
           L₂                  R₂
   ```
+
   where `L₁ ⊣ R₁` and `L₂ ⊣ R₂`. Specializing to a pair of adjoints `L₁ L₂ : C ⥤ D`,
   `R₁ R₂ : D ⥤ C`, it provides equivalences `(L₂ ⟶ L₁) ≃ (R₁ ⟶ R₂)` and `(L₂ ≅ L₁) ≃ (R₁ ≅ R₂)`.
 * The file `Opposites` contains constructions to relate adjunctions of functors to adjunctions of
@@ -92,7 +95,8 @@ universe w v₁ v₂ v₃ u₁ u₂ u₃
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 
 set_option linter.translate.warnInvalid false in
-/-- `F ⊣ G` represents the data of an adjunction between two functors
+/--
+`F ⊣ G` represents the data of an adjunction between two functors
 `F : C ⥤ D` and `G : D ⥤ C`. `F` is the left adjoint and `G` is the right adjoint.
 
 We use the unit-counit definition of an adjunction. There is a constructor `Adjunction.mk'`
@@ -104,7 +108,8 @@ There is also a constructor `Adjunction.mkOfHomEquiv` which constructs an adjunc
 hom set equivalence.
 
 To construct adjoints to a given functor, there are constructors `leftAdjointOfEquiv` and
-`adjunctionOfEquivLeft` (as well as their duals). -/
+`adjunctionOfEquivLeft` (as well as their duals).
+-/
 @[stacks 0037, to_dual self (reorder := C D, 2 4, F G)]
 structure Adjunction (F : C ⥤ D) (G : D ⥤ C) where
   /-- The unit of an adjunction -/
@@ -120,7 +125,6 @@ structure Adjunction (F : C ⥤ D) (G : D ⥤ C) where
 
 to_dual_name_hint Left Right
 
-attribute [to_dual existing] Adjunction.unit Adjunction.left_triangle_components
 attribute [to_dual self (reorder := C D, 2 4, F G,
   unit counit, left_triangle_components right_triangle_components)] Adjunction.mk
 attribute [to_dual self (reorder := C D, 2 4, F G,
@@ -212,7 +216,6 @@ instance (R : D ⥤ C) [R.IsRightAdjoint] : R.leftAdjoint.IsLeftAdjoint :=
 
 variable {X' X : C} {Y Y' : D}
 
-set_option backward.defeqAttrib.useBackward true in
 @[to_dual none]
 theorem homEquiv_id (X : C) : adj.homEquiv X _ (𝟙 _) = adj.unit.app X := by simp
 
@@ -234,7 +237,6 @@ theorem homEquiv_naturality_left (f : X' ⟶ X) (g : F.obj X ⟶ Y) :
   rw [← Equiv.eq_symm_apply]
   simp only [Equiv.symm_apply_apply, homEquiv_naturality_left_symm]
 
-set_option backward.defeqAttrib.useBackward true in
 @[to_dual none]
 theorem homEquiv_naturality_right (f : F.obj X ⟶ Y) (g : Y ⟶ Y') :
     (adj.homEquiv X Y') (f ≫ g) = (adj.homEquiv X Y) f ≫ G.map g := by
@@ -491,7 +493,6 @@ def equivHomsetLeftOfNatIso {F F' : C ⥤ D} (iso : F ≅ F') {X : C} {Y : D} :
   left_inv f := by simp
   right_inv g := by simp
 
-set_option linter.translate.warnInvalid false in
 /-- Transport an adjunction along a natural isomorphism on the left. -/
 @[to_dual (attr := simps)
 /-- Transport an adjunction along a natural isomorphism on the right. -/]
@@ -503,8 +504,6 @@ def ofNatIsoLeft {F G : C ⥤ D} {H : D ⥤ C} (adj : F ⊣ H) (iso : F ≅ G) :
       Functor.map_comp, Functor.whiskerLeft_app, Category.assoc, NatTrans.naturality_assoc]
     simp [← Functor.comp_map]
   right_triangle_components := by simp [← Functor.map_comp]
-
-attribute [to_dual existing] ofNatIsoLeft_unit ofNatIsoLeft_counit
 
 @[to_dual none]
 lemma homEquiv_ofNatIsoLeft_apply {F G : C ⥤ D} {H : D ⥤ C} (adj : F ⊣ H) (iso : F ≅ G)
@@ -547,7 +546,6 @@ def compCoyonedaIso {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Categor
     F.op ⋙ coyoneda ≅ coyoneda ⋙ (whiskeringLeft _ _ _).obj G :=
   NatIso.ofComponents fun X => NatIso.ofComponents fun Y => (adj.homEquiv X.unop Y).toIso
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The isomorphism which an adjunction `F ⊣ G` induces on `F.op ⋙ uliftCoyoneda`.
 This states that `Adjunction.homEquiv` is natural in both arguments. -/
 @[simps!]

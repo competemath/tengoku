@@ -2,13 +2,14 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Scalar
 public import Tengoku.Seed.RingTheory.Finiteness.Finsupp
 public import Tengoku.Seed.RingTheory.Ideal.Maps
+
+import Tengoku.Seed.Algebra.Group.Pointwise.Finset.Scalar
 
 /-!
 # Finitely generated ideals
@@ -22,9 +23,11 @@ namespace Ideal
 
 variable {R : Type*} {M : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
 
-/-- The image of a finitely generated ideal is finitely generated.
+/--
+The image of a finitely generated ideal is finitely generated.
 
-This is the `Ideal` version of `Submodule.FG.map`. -/
+This is the `Ideal` version of `Submodule.FG.map`.
+-/
 theorem FG.map {R S : Type*} [Semiring R] [Semiring S] {I : Ideal R} (h : I.FG) (f : R →+* S) :
     (I.map f).FG := by
   classical

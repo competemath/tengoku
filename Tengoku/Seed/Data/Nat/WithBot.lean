@@ -2,13 +2,14 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Nat.Cast.WithTop
-public import Tengoku.Seed.Order.Nat
 public import Tengoku.Seed.Algebra.Ring.Nat
+public import Tengoku.Seed.Data.Nat.Cast.WithTop
+
+import Tengoku.Seed.Order.Nat
 
 /-!
 # `WithBot ℕ`
@@ -18,14 +19,11 @@ Lemmas about the type of natural numbers with a bottom element adjoined.
 
 public section
 
-
 namespace Nat
 
 namespace WithBot
 
-instance : WellFoundedRelation (WithBot ℕ) where
-  rel := (· < ·)
-  wf := IsWellFounded.wf
+instance : WellFoundedRelation (WithBot ℕ) := WellFoundedLT.toWellFoundedRelation
 
 theorem add_eq_zero_iff {n m : WithBot ℕ} : n + m = 0 ↔ n = 0 ∧ m = 0 := by
   cases n

@@ -2,14 +2,15 @@
 Copyright (c) 2023 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.Ab
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.ExactFunctor
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.SnakeLemma
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.ConcreteCategory
+
+import Tengoku.Seed.CategoryTheory.Limits.Shapes.ConcreteCategory
 
 /-!
 # Exactness of short complexes in concrete abelian categories
@@ -17,7 +18,6 @@ public import Tengoku.Seed.CategoryTheory.Limits.Shapes.ConcreteCategory
 If an additive concrete category `C` has an additive forgetful functor to `Ab`
 which preserves homology, then a short complex `S` in `C` is exact
 if and only if it is so after applying the functor `forget₂ C Ab`.
-
 -/
 
 @[expose] public section
@@ -113,8 +113,6 @@ noncomputable def cyclesMk [S.HasHomology] (x₂ : (forget₂ C Ab).obj S.X₂)
     (forget₂ C Ab).obj S.cycles :=
   (S.mapCyclesIso (forget₂ C Ab)).hom ((ShortComplex.abCyclesIso _).inv ⟨x₂, hx₂⟩)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 @[simp]
 lemma i_cyclesMk [S.HasHomology] (x₂ : (forget₂ C Ab).obj S.X₂)
     (hx₂ : ((forget₂ C Ab).map S.g) x₂ = 0) :
@@ -144,7 +142,6 @@ namespace SnakeInput
 
 variable (D : SnakeInput C)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- This lemma allows the computation of the connecting homomorphism
 `D.δ` when `D : SnakeInput C` and `C` is a concrete category. -/
 lemma δ_apply (x₃ : ToType (D.L₀.X₃)) (x₂ : ToType (D.L₁.X₂)) (x₁ : ToType (D.L₂.X₁))
@@ -176,13 +173,13 @@ lemma δ_apply' (x₃ : (forget₂ C Ab).obj D.L₀.X₃)
     (forget₂ C Ab).map D.δ x₃ = (forget₂ C Ab).map D.v₂₃.τ₁ x₁ := by
   have e : forget₂ C Ab ⋙ forget Ab ≅ forget C := eqToIso (HasForget₂.forget_comp)
   apply (ofHom_mono_iff_injective (e.hom.app _)).1 inferInstance
-  refine ((ConcreteCategory.congr_hom (e.hom.naturality D.δ) x₃).trans ?_).trans
-    (ConcreteCategory.congr_hom (e.hom.naturality D.v₂₃.τ₁).symm x₁)
+  refine (congr($(e.hom.naturality D.δ) x₃).trans ?_).trans
+    congr($((e.hom.naturality D.v₂₃.τ₁).symm) x₁)
   exact D.δ_apply _ _ _
-    (((ConcreteCategory.congr_hom (e.hom.naturality D.L₁.g) x₂).symm.trans (by simp_all)).trans
-      (ConcreteCategory.congr_hom (e.hom.naturality D.v₀₁.τ₃) x₃))
-    (((ConcreteCategory.congr_hom (e.hom.naturality D.L₂.f) x₁).symm.trans (by simp_all)).trans
-      (ConcreteCategory.congr_hom (e.hom.naturality D.v₁₂.τ₂) x₂))
+    ((congr($(e.hom.naturality D.L₁.g) x₂).symm.trans (by simp_all)).trans
+      congr($(e.hom.naturality D.v₀₁.τ₃) x₃))
+    ((congr($(e.hom.naturality D.L₂.f) x₁).symm.trans (by simp_all)).trans
+      congr($(e.hom.naturality D.v₁₂.τ₂) x₂))
 
 end SnakeInput
 

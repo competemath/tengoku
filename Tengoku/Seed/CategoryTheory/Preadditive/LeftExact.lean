@@ -2,13 +2,14 @@
 Copyright (c) 2022 Jakob von Raumer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel, Jakob von Raumer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Shapes.Kernels
 public import Tengoku.Seed.CategoryTheory.Preadditive.AdditiveFunctor
+
+import Tengoku.Seed.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 
 /-!
 # Left exactness of functors between preadditive categories
@@ -22,11 +23,9 @@ preserves kernels. The dual result holds for right exact functors and cokernels.
   `preservesBinaryProducts_of_preservesKernels`,
 * then show the preservation of equalizers in `preservesEqualizer_of_preservesKernels`,
 * and then derive the preservation of all finite limits with the usual construction.
-
 -/
 
 @[expose] public section
-
 
 universe v₁ v₂ u₁ u₂
 

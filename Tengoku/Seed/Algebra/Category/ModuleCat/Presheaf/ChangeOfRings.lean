@@ -2,11 +2,10 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Category.ModuleCat.ChangeOfRings
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf
 
 /-!
@@ -15,7 +14,6 @@ public import Tengoku.Seed.Algebra.Category.ModuleCat.Presheaf
 In this file, we define the restriction of scalars functor
 `restrictScalars α : PresheafOfModules.{v} R' ⥤ PresheafOfModules.{v} R`
 attached to a morphism of presheaves of rings `α : R ⟶ R'`.
-
 -/
 
 @[expose] public section
@@ -42,7 +40,7 @@ noncomputable def restrictScalarsObj (M' : PresheafOfModules.{v} R') (α : R ⟶
     { toFun := M'.map f
       map_add' := map_add _
       map_smul' := fun r x ↦ (M'.map_smul f (α.app _ r) x).trans (by
-        have eq := RingHom.congr_fun (congrArg RingCat.Hom.hom <| α.naturality f) r
+        have eq := congr($(α.naturality f).hom r)
         dsimp at eq
         rw [← eq]
         rfl) }

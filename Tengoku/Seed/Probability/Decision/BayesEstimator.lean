@@ -2,7 +2,7 @@
 Copyright (c) 2025 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne, Lorenzo Luccioli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -46,7 +46,6 @@ the argmin in a measurable way.
 
 Once Mathlib has measurable selection theorems, we will be able to prove `HasArgminEstimator` under
 general conditions on the measurable spaces `𝓧` and/or `𝓨`.
-
 -/
 
 @[expose] public section

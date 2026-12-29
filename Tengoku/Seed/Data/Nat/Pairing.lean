@@ -2,13 +2,15 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Notation.Prod
-public import Tengoku.Seed.Data.Nat.Sqrt
 public import Tengoku.Seed.Data.Set.Lattice.Image
+
+import Tengoku.Seed.Data.Nat.Sqrt
+
+set_option doc.verso.module false
 
 /-!
 # Naturals pairing function

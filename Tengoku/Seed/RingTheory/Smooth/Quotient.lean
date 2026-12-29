@@ -2,7 +2,7 @@
 Copyright (c) 2026 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,12 +10,11 @@ public import Tengoku.Seed.RingTheory.RingHom.Flat
 public import Tengoku.Seed.RingTheory.RingHom.Smooth
 
 /-!
-
 # Some lemmas about formally smooth under quotient
 
-In this file, we formalize the result [Stacks 031L] : For flat ring homomorphism `f : R →+* S`,
-`I` an ideal of `R` which is square zero, if `R ⧸ I →+* S ⧸ IS` is formally smooth, so is `f`.
-
+In this file, we formalize the result [Stacks 031L](https://stacks.math.columbia.edu/tag/031L) : For
+flat ring homomorphism `f : R →+* S`, `I` an ideal of `R` which is square zero, if
+`R ⧸ I →+* S ⧸ IS` is formally smooth, so is `f`.
 -/
 
 public section
@@ -162,7 +161,7 @@ lemma Algebra.FormallySmooth.of_surjective_of_ker_eq_map_of_flat [Module.Flat R 
     ext x
     rcases Ideal.toCotangent_surjective _ x with ⟨y, rfl⟩
     have : (KaehlerDifferential.kerToTensor R' P'.Ring S')
-      ⟨(algebraMap P.Ring P'.Ring) y.1, Jle y.2⟩ =
+      ⟨(algebraMap P.Ring P'.Ring) y.val, Jle y.property⟩ =
       mapTen ((KaehlerDifferential.kerToTensor R P.Ring S) y) := by
       simp [KaehlerDifferential.kerToTensor, mapTen]
     simpa [mapcot] using! this

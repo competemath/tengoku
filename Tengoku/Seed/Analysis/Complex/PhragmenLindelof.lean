@@ -2,12 +2,14 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Complex.AbsMax
 public import Tengoku.Seed.Analysis.Asymptotics.SuperpolynomialDecay
+public import Tengoku.Seed.Analysis.Complex.AbsMax
+
+import Tengoku.Seed.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Phragmen-Lindelöf principle
@@ -19,23 +21,17 @@ modulus principle for an unbounded domain.
 
 * `PhragmenLindelof.horizontal_strip`: the Phragmen-Lindelöf principle in a horizontal strip
   `{z : ℂ | a < complex.im z < b}`;
-
 * `PhragmenLindelof.eq_zero_on_horizontal_strip`, `PhragmenLindelof.eqOn_horizontal_strip`:
   extensionality lemmas based on the Phragmen-Lindelöf principle in a horizontal strip;
-
 * `PhragmenLindelof.vertical_strip`: the Phragmen-Lindelöf principle in a vertical strip
   `{z : ℂ | a < complex.re z < b}`;
-
 * `PhragmenLindelof.eq_zero_on_vertical_strip`, `PhragmenLindelof.eqOn_vertical_strip`:
   extensionality lemmas based on the Phragmen-Lindelöf principle in a vertical strip;
-
 * `PhragmenLindelof.quadrant_I`, `PhragmenLindelof.quadrant_II`, `PhragmenLindelof.quadrant_III`,
   `PhragmenLindelof.quadrant_IV`: the Phragmen-Lindelöf principle in the coordinate quadrants;
-
 * `PhragmenLindelof.right_half_plane_of_tendsto_zero_on_real`,
   `PhragmenLindelof.right_half_plane_of_bounded_on_real`: two versions of the Phragmen-Lindelöf
   principle in the right half-plane;
-
 * `PhragmenLindelof.eq_zero_on_right_half_plane_of_superexponential_decay`,
   `PhragmenLindelof.eqOn_right_half_plane_of_superexponential_decay`: extensionality lemmas based
   on the Phragmen-Lindelöf principle in the right half-plane.
@@ -58,13 +54,10 @@ namespace PhragmenLindelof
 ### Auxiliary lemmas
 -/
 
-
 variable {E : Type*} [NormedAddCommGroup E]
 
 /-- An auxiliary lemma that combines two double exponential estimates into a similar estimate
-on the difference of the functions.
-@isnad1 id=ex.2h6v.s7.bbda57f5c02c from=seed src=0 shape=04aea17a vocab=a00b673f
--/
+on the difference of the functions. -/
 theorem isBigO_sub_exp_exp {a : ℝ} {f g : ℂ → E} {l : Filter ℂ} {u : ℂ → ℝ}
     (hBf : ∃ c < a, ∃ B, f =O[l] fun z => expR (B * expR (c * |u z|)))
     (hBg : ∃ c < a, ∃ B, g =O[l] fun z => expR (B * expR (c * |u z|))) :
@@ -79,9 +72,7 @@ theorem isBigO_sub_exp_exp {a : ℝ} {f g : ℂ → E} {l : Filter ℂ} {u : ℂ
     le_max_right _ _, le_max_left _ _, (le_max_right _ _).trans (le_max_right _ _)]
 
 /-- An auxiliary lemma that combines two “exponential of a power” estimates into a similar estimate
-on the difference of the functions.
-@isnad1 id=ex.2h5v.s7.7ea2ba03d811 from=seed src=0 shape=afd93151 vocab=5ee75b5c
--/
+on the difference of the functions. -/
 theorem isBigO_sub_exp_rpow {a : ℝ} {f g : ℂ → E} {l : Filter ℂ}
     (hBf : ∃ c < a, ∃ B, f =O[cobounded ℂ ⊓ l] fun z => expR (B * ‖z‖ ^ c))
     (hBg : ∃ c < a, ∃ B, g =O[cobounded ℂ ⊓ l] fun z => expR (B * ‖z‖ ^ c)) :
@@ -114,7 +105,6 @@ Let `f : ℂ → E` be a function such that
 Then `‖f z‖` is bounded by the same constant on the closed strip
 `{z : ℂ | a ≤ im z ≤ b}`. Moreover, it suffices to verify the second assumption
 only for sufficiently large values of `|re z|`.
-@isnad1 id=le.6h6v.s7.bcd469b39412 from=seed src=0 shape=99155af0 vocab=6fd212a2
 -/
 theorem horizontal_strip (hfd : DiffContOnCl ℂ f (im ⁻¹' Ioo a b))
     (hB : ∃ c < π / (b - a), ∃ B, f =O[comap (_root_.abs ∘ re) atTop ⊓ 𝓟 (im ⁻¹' Ioo a b)]
@@ -210,7 +200,7 @@ theorem horizontal_strip (hfd : DiffContOnCl ℂ f (im ⁻¹' Ioo a b))
             ((differentiable_id.sub_const _).const_mul _).neg.cexp).const_mul _).cexp
   replace hd : DiffContOnCl ℂ (fun w => g ε w • f w) (Ioo (-R) R ×ℂ Ioo (a - b) (a + b)) :=
     (hgd.diffContOnCl.smul hfd).mono inter_subset_right
-  convert!
+  convert
     norm_le_of_forall_mem_frontier_norm_le ((isBounded_Ioo _ _).reProdIm (isBounded_Ioo _ _)) hd
       (fun w hw => _) _
   · rw [frontier_reProdIm, closure_Ioo (neg_lt_self hR₀).ne, frontier_Ioo hab, closure_Ioo hab.ne,
@@ -251,7 +241,6 @@ Let `f g : ℂ → E` be functions such that
 * `f z = g z` on the boundary of `U`.
 
 Then `f` is equal to `g` on the closed strip `{z : ℂ | a ≤ im z ≤ b}`.
-@isnad1 id=eqon.6h5v.s8.5a795d5ffdf1 from=seed src=0 shape=838c3891 vocab=d6ffa5a0
 -/
 theorem eqOn_horizontal_strip {g : ℂ → E} (hdf : DiffContOnCl ℂ f (im ⁻¹' Ioo a b))
     (hBf : ∃ c < π / (b - a), ∃ B, f =O[comap (_root_.abs ∘ re) atTop ⊓ 𝓟 (im ⁻¹' Ioo a b)]
@@ -278,7 +267,6 @@ Let `f : ℂ → E` be a function such that
 Then `‖f z‖` is bounded by the same constant on the closed strip
 `{z : ℂ | a ≤ re z ≤ b}`. Moreover, it suffices to verify the second assumption
 only for sufficiently large values of `|im z|`.
-@isnad1 id=le.6h6v.s7.73dd9ad31eb8 from=seed src=0 shape=99155af0 vocab=6fd212a2
 -/
 theorem vertical_strip (hfd : DiffContOnCl ℂ f (re ⁻¹' Ioo a b))
     (hB : ∃ c < π / (b - a), ∃ B, f =O[comap (_root_.abs ∘ im) atTop ⊓ 𝓟 (re ⁻¹' Ioo a b)]
@@ -325,7 +313,6 @@ Let `f g : ℂ → E` be functions such that
 * `f z = g z` on the boundary of `U`.
 
 Then `f` is equal to `g` on the closed strip `{z : ℂ | a ≤ re z ≤ b}`.
-@isnad1 id=eqon.6h5v.s8.dd2074756e2e from=seed src=0 shape=838c3891 vocab=d6ffa5a0
 -/
 theorem eqOn_vertical_strip {g : ℂ → E} (hdf : DiffContOnCl ℂ f (re ⁻¹' Ioo a b))
     (hBf : ∃ c < π / (b - a), ∃ B, f =O[comap (_root_.abs ∘ im) atTop ⊓ 𝓟 (re ⁻¹' Ioo a b)]
@@ -349,9 +336,7 @@ theorem eqOn_vertical_strip {g : ℂ → E} (hdf : DiffContOnCl ℂ f (re ⁻¹'
   for some `c < 2`;
 * `‖f z‖` is bounded from above by a constant `C` on the boundary of the first quadrant.
 
-Then `‖f z‖` is bounded from above by the same constant on the closed first quadrant.
-@isnad1 id=le.6h4v.s7.cd81ced200fa from=seed src=0 shape=751831de vocab=4e7f0ed5
--/
+Then `‖f z‖` is bounded from above by the same constant on the closed first quadrant. -/
 nonrec theorem quadrant_I (hd : DiffContOnCl ℂ f (Ioi 0 ×ℂ Ioi 0))
     (hB : ∃ c < (2 : ℝ), ∃ B,
       f =O[cobounded ℂ ⊓ 𝓟 (Ioi 0 ×ℂ Ioi 0)] fun z => expR (B * ‖z‖ ^ c))
@@ -433,9 +418,7 @@ theorem eq_zero_on_quadrant_I (hd : DiffContOnCl ℂ f (Ioi 0 ×ℂ Ioi 0))
   quadrant for some `A`, `B`, and `c < 2`;
 * `f` is equal to `g` on the boundary of the first quadrant.
 
-Then `f` is equal to `g` on the closed first quadrant.
-@isnad1 id=eqon.6h3v.s8.e3e8e546e916 from=seed src=0 shape=53f4c675 vocab=7e6ca8d6
--/
+Then `f` is equal to `g` on the closed first quadrant. -/
 theorem eqOn_quadrant_I (hdf : DiffContOnCl ℂ f (Ioi 0 ×ℂ Ioi 0))
     (hBf : ∃ c < (2 : ℝ), ∃ B,
       f =O[cobounded ℂ ⊓ 𝓟 (Ioi 0 ×ℂ Ioi 0)] fun z => expR (B * ‖z‖ ^ c))
@@ -455,9 +438,7 @@ theorem eqOn_quadrant_I (hdf : DiffContOnCl ℂ f (Ioi 0 ×ℂ Ioi 0))
   for some `c < 2`;
 * `‖f z‖` is bounded from above by a constant `C` on the boundary of the second quadrant.
 
-Then `‖f z‖` is bounded from above by the same constant on the closed second quadrant.
-@isnad1 id=le.6h4v.s7.da314677d10c from=seed src=0 shape=05f5be19 vocab=2b498a74
--/
+Then `‖f z‖` is bounded from above by the same constant on the closed second quadrant. -/
 theorem quadrant_II (hd : DiffContOnCl ℂ f (Iio 0 ×ℂ Ioi 0))
     (hB : ∃ c < (2 : ℝ), ∃ B,
       f =O[cobounded ℂ ⊓ 𝓟 (Iio 0 ×ℂ Ioi 0)] fun z => expR (B * ‖z‖ ^ c))
@@ -500,9 +481,7 @@ theorem eq_zero_on_quadrant_II (hd : DiffContOnCl ℂ f (Iio 0 ×ℂ Ioi 0))
   quadrant for some `A`, `B`, and `c < 2`;
 * `f` is equal to `g` on the boundary of the second quadrant.
 
-Then `f` is equal to `g` on the closed second quadrant.
-@isnad1 id=eqon.6h3v.s8.5837712fb1c5 from=seed src=0 shape=58182ddd vocab=32541554
--/
+Then `f` is equal to `g` on the closed second quadrant. -/
 theorem eqOn_quadrant_II (hdf : DiffContOnCl ℂ f (Iio 0 ×ℂ Ioi 0))
     (hBf : ∃ c < (2 : ℝ), ∃ B,
       f =O[cobounded ℂ ⊓ 𝓟 (Iio 0 ×ℂ Ioi 0)] fun z => expR (B * ‖z‖ ^ c))
@@ -521,9 +500,7 @@ theorem eqOn_quadrant_II (hdf : DiffContOnCl ℂ f (Iio 0 ×ℂ Ioi 0))
   for some `c < 2`;
 * `‖f z‖` is bounded from above by a constant `C` on the boundary of the third quadrant.
 
-Then `‖f z‖` is bounded from above by the same constant on the closed third quadrant.
-@isnad1 id=le.6h4v.s7.7242056a6ef0 from=seed src=0 shape=7ac3b437 vocab=4fc764f7
--/
+Then `‖f z‖` is bounded from above by the same constant on the closed third quadrant. -/
 theorem quadrant_III (hd : DiffContOnCl ℂ f (Iio 0 ×ℂ Iio 0))
     (hB : ∃ c < (2 : ℝ), ∃ B,
       f =O[cobounded ℂ ⊓ 𝓟 (Iio 0 ×ℂ Iio 0)] fun z => expR (B * ‖z‖ ^ c))
@@ -570,9 +547,7 @@ theorem eq_zero_on_quadrant_III (hd : DiffContOnCl ℂ f (Iio 0 ×ℂ Iio 0))
   quadrant for some `A`, `B`, and `c < 2`;
 * `f` is equal to `g` on the boundary of the third quadrant.
 
-Then `f` is equal to `g` on the closed third quadrant.
-@isnad1 id=eqon.6h3v.s8.4e26d6bcbc8d from=seed src=0 shape=4f0fd15c vocab=c1693c00
--/
+Then `f` is equal to `g` on the closed third quadrant. -/
 theorem eqOn_quadrant_III (hdf : DiffContOnCl ℂ f (Iio 0 ×ℂ Iio 0))
     (hBf : ∃ c < (2 : ℝ), ∃ B,
       f =O[cobounded ℂ ⊓ 𝓟 (Iio 0 ×ℂ Iio 0)] fun z => expR (B * ‖z‖ ^ c))
@@ -591,9 +566,7 @@ theorem eqOn_quadrant_III (hdf : DiffContOnCl ℂ f (Iio 0 ×ℂ Iio 0))
   for some `c < 2`;
 * `‖f z‖` is bounded from above by a constant `C` on the boundary of the fourth quadrant.
 
-Then `‖f z‖` is bounded from above by the same constant on the closed fourth quadrant.
-@isnad1 id=le.6h4v.s7.81d8834c747f from=seed src=0 shape=d6400024 vocab=2b498a74
--/
+Then `‖f z‖` is bounded from above by the same constant on the closed fourth quadrant. -/
 theorem quadrant_IV (hd : DiffContOnCl ℂ f (Ioi 0 ×ℂ Iio 0))
     (hB : ∃ c < (2 : ℝ), ∃ B,
       f =O[cobounded ℂ ⊓ 𝓟 (Ioi 0 ×ℂ Iio 0)] fun z => expR (B * ‖z‖ ^ c))
@@ -639,9 +612,7 @@ theorem eq_zero_on_quadrant_IV (hd : DiffContOnCl ℂ f (Ioi 0 ×ℂ Iio 0))
   quadrant for some `A`, `B`, and `c < 2`;
 * `f` is equal to `g` on the boundary of the fourth quadrant.
 
-Then `f` is equal to `g` on the closed fourth quadrant.
-@isnad1 id=eqon.6h3v.s8.46ed207b27a0 from=seed src=0 shape=27b1b619 vocab=32541554
--/
+Then `f` is equal to `g` on the closed fourth quadrant. -/
 theorem eqOn_quadrant_IV (hdf : DiffContOnCl ℂ f (Ioi 0 ×ℂ Iio 0))
     (hBf : ∃ c < (2 : ℝ), ∃ B,
       f =O[cobounded ℂ ⊓ 𝓟 (Ioi 0 ×ℂ Iio 0)] fun z => expR (B * ‖z‖ ^ c))
@@ -657,7 +628,6 @@ theorem eqOn_quadrant_IV (hdf : DiffContOnCl ℂ f (Ioi 0 ×ℂ Iio 0))
 ### Phragmen-Lindelöf principle in the right half-plane
 -/
 
-
 /-- **Phragmen-Lindelöf principle** in the right half-plane. Let `f : ℂ → E` be a function such that
 
 * `f` is differentiable in the open right half-plane and is continuous on its closure;
@@ -668,7 +638,6 @@ theorem eqOn_quadrant_IV (hdf : DiffContOnCl ℂ f (Ioi 0 ×ℂ Iio 0))
 
 Then `‖f z‖` is bounded from above by the same constant on the closed right half-plane.
 See also `PhragmenLindelof.right_half_plane_of_bounded_on_real` for a stronger version.
-@isnad1 id=le.5h4v.s7.70a68fb60f23 from=seed src=0 shape=9833797f vocab=54a0fb30
 -/
 theorem right_half_plane_of_tendsto_zero_on_real (hd : DiffContOnCl ℂ f {z | 0 < z.re})
     (hexp : ∃ c < (2 : ℝ), ∃ B,
@@ -741,7 +710,6 @@ theorem right_half_plane_of_tendsto_zero_on_real (hd : DiffContOnCl ℂ f {z | 0
 
 Then `‖f z‖` is bounded from above by `C` on the closed right half-plane.
 See also `PhragmenLindelof.right_half_plane_of_tendsto_zero_on_real` for a weaker version.
-@isnad1 id=le.5h4v.s7.df3d99c5df89 from=seed src=0 shape=08ba50c5 vocab=d115734c
 -/
 theorem right_half_plane_of_bounded_on_real (hd : DiffContOnCl ℂ f {z | 0 < z.re})
     (hexp : ∃ c < (2 : ℝ), ∃ B,
@@ -784,7 +752,8 @@ theorem right_half_plane_of_bounded_on_real (hd : DiffContOnCl ℂ f {z | 0 < z.
 * `f x`, `x : ℝ`, tends to zero superexponentially fast as `x → ∞`:
   for any natural `n`, `exp (n * x) * ‖f x‖` tends to zero as `x → ∞`.
 
-Then `f` is equal to zero on the closed right half-plane. -/
+Then `f` is equal to zero on the closed right half-plane.
+-/
 theorem eq_zero_on_right_half_plane_of_superexponential_decay (hd : DiffContOnCl ℂ f {z | 0 < z.re})
     (hexp : ∃ c < (2 : ℝ), ∃ B,
       f =O[cobounded ℂ ⊓ 𝓟 {z | 0 < z.re}] fun z => expR (B * ‖z‖ ^ c))
@@ -793,8 +762,9 @@ theorem eq_zero_on_right_half_plane_of_superexponential_decay (hd : DiffContOnCl
   rcases him with ⟨C, hC⟩
   -- Due to continuity, it suffices to prove the equality on the open right half-plane.
   suffices ∀ z : ℂ, 0 < z.re → f z = 0 by
-    simpa only [closure_setOfPred_lt_re] using!
-      EqOn.of_subset_closure this hd.continuousOn continuousOn_const subset_closure Subset.rfl
+    simpa only [closure_setOfPred_lt_re, Pi.zero_def] using
+      EqOn.of_subset_closure (fun z hz ↦ this z hz) hd.continuousOn continuousOn_const
+        subset_closure .rfl
   -- Consider $g_n(z)=e^{nz}f(z)$.
   set g : ℕ → ℂ → E := fun (n : ℕ) (z : ℂ) => exp z ^ n • f z
   have hg : ∀ n z, ‖g n z‖ = expR z.re ^ n * ‖f z‖ := fun n z ↦ by
@@ -815,7 +785,7 @@ theorem eq_zero_on_right_half_plane_of_superexponential_decay (hd : DiffContOnCl
     simp only [hg]
     refine ((isBigO_refl (fun z : ℂ => expR z.re ^ n) _).mul hO.norm_left).trans (.of_bound' ?_)
     filter_upwards [(eventually_cobounded_le_norm 1).filter_mono inf_le_left] with z hz
-    simp only [← Real.exp_nat_mul, ← Real.exp_add, Real.norm_eq_abs, Real.abs_exp, add_mul]
+    simp only [← Real.exp_natCast_mul, ← Real.exp_add, Real.norm_eq_abs, Real.abs_exp, add_mul]
     gcongr
     · calc
         z.re ≤ ‖z‖ := re_le_norm _
@@ -838,7 +808,6 @@ that
   for any natural `n`, `exp (n * x) * ‖f x - g x‖` tends to zero as `x → ∞`.
 
 Then `f` is equal to `g` on the closed right half-plane.
-@isnad1 id=eqon.7h3v.s8.cbbd50c256ad from=seed src=0 shape=57e1696f vocab=21093d9f
 -/
 theorem eqOn_right_half_plane_of_superexponential_decay {g : ℂ → E}
     (hfd : DiffContOnCl ℂ f {z | 0 < z.re}) (hgd : DiffContOnCl ℂ g {z | 0 < z.re})

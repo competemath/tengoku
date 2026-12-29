@@ -2,13 +2,14 @@
 Copyright (c) 2025 Nikolas Tapia. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nikolas Tapia
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.Defs
 public import Tengoku.Seed.Algebra.Lie.Basic
 public import Tengoku.Seed.Algebra.NonAssoc.PreLie.Basic
+
 /-!
 # Lie admissible rings and algebras
 
@@ -19,25 +20,26 @@ associator x y z + associator z x y + associator y z x =
   associator y x z + associator z y x + associator x z y
 ```
 
-## Main definitions:
-  * `LieAdmissibleRing`
-  * `LieAdmissibleAlgebra`
+## Main definitions and results
 
-## Main results
-  * `LieAdmissibleRing.instLieRing`: a Lie-admissible ring as a Lie ring
-  * `LeftPreLieRing.instLieAdmissibleRing`: a left pre-Lie ring as a Lie admissible ring
-  * `RightPreLieRing.instLieAdmissibleRing`: a right pre-Lie ring as a Lie admissible ring
-  * `LieAdmissibleAlgebra.instLieAlgebra`: a Lie-admissible algebra as a Lie algebra
-  * `LeftPreLieAlgebra.instLieAdmissibleAlgebra`: a left pre-Lie ring as a Lie admissible algebra
-  * `RightPreLieAlgebra.instLieAdmissibleAlgebra`: a right pre-Lie ring as a Lie admissible algebra
+* `LieAdmissibleRing`
+* `LieAdmissibleAlgebra`
+* `LieAdmissibleRing.instLieRing`: a Lie-admissible ring as a Lie ring
+* `LeftPreLieRing.instLieAdmissibleRing`: a left pre-Lie ring as a Lie admissible ring
+* `RightPreLieRing.instLieAdmissibleRing`: a right pre-Lie ring as a Lie admissible ring
+* `LieAdmissibleAlgebra.instLieAlgebra`: a Lie-admissible algebra as a Lie algebra
+* `LeftPreLieAlgebra.instLieAdmissibleAlgebra`: a left pre-Lie ring as a Lie admissible algebra
+* `RightPreLieAlgebra.instLieAdmissibleAlgebra`: a right pre-Lie ring as a Lie admissible algebra
 
-## Implementation Notes
+## Implementation notes
+
 Algebras are implemented as extending `Module`, `IsScalarTower` and `SMulCommClass` following the
 documentation of `Algebra`.
 
 ## References
-[Munthe-Kaas, H.Z., Lundervold, A. **On Post-Lie Algebras, Lie–Butcher Series and Moving
-Frames.**][munthe-kaas_lundervold_2013]
+
+* {cite "munthe-kaas_lundervold_2013"}[H. Z. Munthe-Kaas, A. Lundervold,
+  _On Post-Lie Algebras, Lie–Butcher Series and Moving Frames_]
 -/
 
 public section
@@ -137,7 +139,7 @@ namespace Ring
 variable [Ring L]
 
 /-- Every ring is Lie-admissible.
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev instLieAdmissibleRing : LieAdmissibleRing L where
   assoc_def := by
     suffices ∀ a b c : L, associator a b c = 0 by simp
@@ -151,7 +153,7 @@ variable [Ring L] [Algebra R L]
 attribute [local instance] Ring.instLieAdmissibleRing
 
 /-- Every algebra is Lie-admissible.
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 abbrev instLieAdmissibleAlgebra : LieAdmissibleAlgebra R L where
   smul_comm := by simp
 

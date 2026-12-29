@@ -2,7 +2,7 @@
 Copyright (c) 2026 Felix Pernegger. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Felix Pernegger
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,7 +12,7 @@ public import Tengoku.Seed.Topology.EMetricSpace.Defs
 /-!
 # Extended metric spaces on multiplicative opposites
 
-This file proves that if `α` is some (weak) pseudo extended metric space, so is `αᵐᵒᵖ`.
+This file proves that if `X` is some (weak) pseudo extended metric space, so is `Xᵐᵒᵖ`.
 We do this in this file instead of `Mathlib/Topology/EMetricSpace/Defs.lean` to avoid imports.
 -/
 
@@ -22,26 +22,26 @@ open Filter Set Topology Set.Notation
 
 namespace MulOpposite
 
-variable {α : Type*} [TopologicalSpace α] [WeakPseudoEMetricSpace α]
+variable {X : Type*} [TopologicalSpace X] [WeakPseudoEMetricSpace X]
 
 /-- weak pseudoemetric space instance on the multiplicative opposite of a
 weak pseudoemetric space. -/
 @[to_additive
 /-- Weak pseudoemetric space instance on the additive opposite of a weak pseudoemetric space. -/]
-instance {α : Type*} [TopologicalSpace α] [WeakPseudoEMetricSpace α] :
-    WeakPseudoEMetricSpace αᵐᵒᵖ :=
-  WeakPseudoEMetricSpace.IsInducing MulOpposite.opHomeomorph.symm.isInducing ‹_›
+instance {X : Type*} [TopologicalSpace X] [WeakPseudoEMetricSpace X] :
+    WeakPseudoEMetricSpace Xᵐᵒᵖ :=
+  WeakPseudoEMetricSpace.IsInducing (f := unop) MulOpposite.opHomeomorph.symm.isInducing ‹_›
 
 /-- Pseudoemetric space instance on the multiplicative opposite of a pseudoemetric space. -/
 @[to_additive
 /-- Pseudoemetric space instance on the additive opposite of a pseudoemetric space. -/]
-instance {α : Type*} [PseudoEMetricSpace α] : PseudoEMetricSpace αᵐᵒᵖ :=
+instance {X : Type*} [PseudoEMetricSpace X] : PseudoEMetricSpace Xᵐᵒᵖ :=
   PseudoEMetricSpace.induced unop ‹_›
 
 @[to_additive]
-theorem edist_unop (x y : αᵐᵒᵖ) : edist (unop x) (unop y) = edist x y := rfl
+theorem edist_unop (x y : Xᵐᵒᵖ) : edist (unop x) (unop y) = edist x y := rfl
 
 @[to_additive]
-theorem edist_op (x y : α) : edist (op x) (op y) = edist x y := rfl
+theorem edist_op (x y : X) : edist (op x) (op y) = edist x y := rfl
 
 end MulOpposite

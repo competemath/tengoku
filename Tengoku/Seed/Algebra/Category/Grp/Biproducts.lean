@@ -2,15 +2,12 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Pi.Lemmas
-public import Tengoku.Seed.Algebra.Category.Grp.Preadditive
-public import Tengoku.Seed.CategoryTheory.Preadditive.Biproducts
 public import Tengoku.Seed.Algebra.Category.Grp.Limits
-public import Tengoku.Seed.Tactic.CategoryTheory.Elementwise
+public import Tengoku.Seed.CategoryTheory.Preadditive.Biproducts
 
 /-!
 # The category of abelian groups has finite biproducts
@@ -56,7 +53,7 @@ theorem binaryProductLimitCone_cone_π_app_right (G H : AddCommGrpCat.{u}) :
 the Cartesian product of the underlying types:
 -/
 noncomputable def biprodIsoProd (G H : AddCommGrpCat.{u}) :
-    (G ⊞ H : AddCommGrpCat) ≅ AddCommGrpCat.of (G × H) :=
+    (G ⊞ H : AddCommGrpCat) ≅ ↧(G × H) :=
   IsLimit.conePointUniqueUpToIso (BinaryBiproduct.isLimit G H) (binaryProductLimitCone G H).isLimit
 
 @[simp, elementwise]
@@ -79,12 +76,11 @@ namespace HasLimit
 
 variable {J : Type w} (f : J → AddCommGrpCat.{max w u})
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The map from an arbitrary cone over an indexed family of abelian groups
 to the Cartesian product of those groups.
 -/
 @[simps!]
-def lift (s : Fan f) : s.pt ⟶ AddCommGrpCat.of (∀ j, f j) :=
+def lift (s : Fan f) : s.pt ⟶ ↧(∀ j, f j) :=
   ofHom
   { toFun x j := s.π.app ⟨j⟩ x
     map_zero' := by
@@ -100,14 +96,14 @@ def lift (s : Fan f) : s.pt ⟶ AddCommGrpCat.of (∀ j, f j) :=
 @[simps]
 def productLimitCone : Limits.LimitCone (Discrete.functor f) where
   cone :=
-    { pt := AddCommGrpCat.of (∀ j, f j)
+    { pt := ↧(∀ j, f j)
       π := Discrete.natTrans fun j => ofHom <| Pi.evalAddMonoidHom (fun j => f j) j.as }
   isLimit :=
     { lift := lift.{_, u} f
       fac := fun _ _ => rfl
       uniq := fun s m w => by
         ext x j
-        exact CategoryTheory.congr_fun (w ⟨j⟩) x }
+        congrm $(w ⟨j⟩) x }
 
 end HasLimit
 
@@ -119,7 +115,7 @@ variable {J : Type} [Finite J]
 on the dependent function type.
 -/
 noncomputable def biproductIsoPi (f : J → AddCommGrpCat.{u}) :
-    (⨁ f : AddCommGrpCat) ≅ AddCommGrpCat.of (∀ j, f j) :=
+    (⨁ f : AddCommGrpCat) ≅ ↧(∀ j, f j) :=
   IsLimit.conePointUniqueUpToIso (biproduct.isLimit f) (productLimitCone f).isLimit
 
 @[simp, elementwise]

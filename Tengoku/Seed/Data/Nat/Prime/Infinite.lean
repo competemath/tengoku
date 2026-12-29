@@ -2,21 +2,23 @@
 Copyright (c) 2015 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura, Jeremy Avigad, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Nat.Factorial.Basic
 public import Tengoku.Seed.Data.Nat.Prime.Defs
 public import Tengoku.Seed.Order.Bounds.Basic
 
-/-!
-## Notable Theorems
+import Tengoku.Seed.Data.Nat.Factorial.Basic
 
-- `Nat.exists_infinite_primes`: Euclid's theorem that there exist infinitely many prime numbers.
+/-!
+# Infinitude of the primes
+
+## Main statements
+
+* `Nat.exists_infinite_primes`: Euclid's theorem that there exist infinitely many prime numbers.
   This also appears as `Nat.not_bddAbove_setOfPred_prime` and `Nat.infinite_setOfPred_prime`
   (the latter in `Data.Nat.PrimeFin`).
-
 -/
 
 public section

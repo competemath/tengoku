@@ -2,14 +2,13 @@
 Copyright (c) 2023 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov, Joseph Myers
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.InnerProductSpace.Orthogonal
-public import Tengoku.Seed.Analysis.Normed.Group.AddTorsor
 public import Tengoku.Seed.Analysis.Convex.Between
 public import Tengoku.Seed.Analysis.InnerProductSpace.Affine
+public import Tengoku.Seed.Analysis.InnerProductSpace.Orthogonal
 
 /-!
 # Perpendicular bisector of a segment
@@ -19,7 +18,7 @@ We define `AffineSubspace.perpBisector p₁ p₂` to be the perpendicular bisect
 bisector if and only if it is equidistant from `p₁` and `p₂`, as well as a few linear equations that
 define this subspace.
 
-## Keywords
+## Tags
 
 euclidean geometry, perpendicular, perpendicular bisector, line segment bisector, equidistant
 -/
@@ -72,6 +71,8 @@ theorem midpoint_mem_perpBisector (p₁ p₂ : P) :
 
 theorem perpBisector_nonempty : (perpBisector p₁ p₂ : Set P).Nonempty :=
   ⟨_, midpoint_mem_perpBisector _ _⟩
+
+instance : Nonempty (perpBisector p₁ p₂) := perpBisector_nonempty.to_subtype
 
 @[simp]
 theorem direction_perpBisector (p₁ p₂ : P) :

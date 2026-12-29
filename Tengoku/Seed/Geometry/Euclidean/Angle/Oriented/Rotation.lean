@@ -2,7 +2,7 @@
 Copyright (c) 2022 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,11 +17,9 @@ This file defines rotations by oriented angles in real inner product spaces.
 ## Main definitions
 
 * `Orientation.rotation` is the rotation by an oriented angle with respect to an orientation.
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -48,7 +46,7 @@ def rotationAux (θ : Real.Angle) : V →ₗᵢ[ℝ] V :=
     (by
       intro x y
       simp only [RCLike.conj_to_real, id, LinearMap.smul_apply, LinearMap.add_apply,
-        LinearMap.id_coe, LinearEquiv.coe_coe, LinearIsometryEquiv.coe_toLinearEquiv,
+        LinearMap.id_coe, LinearEquiv.coe_toLinearMap, LinearIsometryEquiv.coe_toLinearEquiv,
         Orientation.areaForm_rightAngleRotation_left, Orientation.inner_rightAngleRotation_left,
         Orientation.inner_rightAngleRotation_right, inner_add_left, inner_smul_left,
         inner_add_right, inner_smul_right]
@@ -66,18 +64,18 @@ def rotation (θ : Real.Angle) : V ≃ₗᵢ[ℝ] V :=
       Real.Angle.sin θ • (LinearIsometryEquiv.toLinearEquiv J).toLinearMap)
     (by
       ext x
-      convert! congr_arg (fun t : ℝ => t • x) θ.cos_sq_add_sin_sq using 1
+      convert! congr($θ.cos_sq_add_sin_sq • x) using 1
       · simp only [o.rightAngleRotation_rightAngleRotation, o.rotationAux_apply,
-          Function.comp_apply, id, LinearEquiv.coe_coe, LinearIsometry.coe_toLinearMap,
+          Function.comp_apply, id, LinearEquiv.coe_toLinearMap, LinearIsometry.coe_toLinearMap,
           LinearIsometryEquiv.coe_toLinearEquiv, map_smul, map_sub, LinearMap.coe_comp,
           LinearMap.id_coe, LinearMap.smul_apply, LinearMap.sub_apply]
         module
       · simp)
     (by
       ext x
-      convert! congr_arg (fun t : ℝ => t • x) θ.cos_sq_add_sin_sq using 1
+      convert! congr($θ.cos_sq_add_sin_sq • x) using 1
       · simp only [o.rightAngleRotation_rightAngleRotation, o.rotationAux_apply,
-          Function.comp_apply, id, LinearEquiv.coe_coe, LinearIsometry.coe_toLinearMap,
+          Function.comp_apply, id, LinearEquiv.coe_toLinearMap, LinearIsometry.coe_toLinearMap,
           LinearIsometryEquiv.coe_toLinearEquiv, map_add, map_smul, LinearMap.coe_comp,
           LinearMap.id_coe, LinearMap.smul_apply, LinearMap.sub_apply]
         module

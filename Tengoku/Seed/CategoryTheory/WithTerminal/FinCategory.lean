@@ -2,7 +2,7 @@
 Copyright (c) 2025 Moisés Herradón Cueto. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moisés Herradón Cueto
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,16 +11,13 @@ public import Tengoku.Seed.CategoryTheory.WithTerminal.Basic
 public import Tengoku.Seed.Data.Fintype.Option
 
 /-!
-
 # `WithTerminal C` and `WithInitial C` are finite whenever `C` is
 
 If `C` has finitely many objects, then so do `WithTerminal C` and `WithInitial C`,
 and likewise if `C` has finitely many morphisms as well.
-
 -/
 
 @[expose] public section
-
 
 universe v u
 

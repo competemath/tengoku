@@ -2,11 +2,11 @@
 Copyright (c) 2014 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Leonardo de Moura, Jeremy Avigad
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Logic.Basic
+public import Tengoku.Seed.Basic.Logic.Basic
 public import Tengoku.Seed.Order.Defs.LinearOrder
 
 /-!
@@ -16,8 +16,8 @@ This file proves various trivial lemmas about Booleans and their
 relation to decidable propositions.
 
 ## Tags
-bool, boolean, Bool, De Morgan
 
+bool, boolean, Bool, De Morgan
 -/
 
 @[expose] public section

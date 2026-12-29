@@ -2,15 +2,16 @@
 Copyright (c) 2020 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Torsor.Defs
-public import Tengoku.Seed.Algebra.Group.Action.Basic
 public import Tengoku.Seed.Algebra.Group.Action.Pi
 public import Tengoku.Seed.Algebra.Group.End
 public import Tengoku.Seed.Algebra.Group.Pointwise.Set.Scalar
+public import Tengoku.Seed.Algebra.Torsor.Defs
+
+import Tengoku.Seed.Algebra.Group.Action.Basic
 
 /-!
 # Torsors of group actions
@@ -22,7 +23,6 @@ increasing imports there.
 @[expose] public section
 
 open scoped Pointwise
-
 
 section General
 

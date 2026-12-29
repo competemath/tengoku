@@ -2,7 +2,7 @@
 Copyright (c) 2025 Robin Carlier. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.CategoryTheory.Monoidal.Action.Basic
 public import Tengoku.Seed.CategoryTheory.Monoidal.Opposite
 
 /-!
-
 # Actions from the monoidal opposite of a category.
 
 In this file, given a monoidal category `C` and a category `D`,
@@ -24,7 +23,6 @@ on `Dᵒᵖ` from left/right-actions of `C` on `D`, and vice-versa.
 
 These constructions are not made instances in order to avoid instance loops,
 you should bring them as local instances if you intend to use them.
-
 -/
 
 @[expose] public section
@@ -38,7 +36,6 @@ variable [Category* C] [MonoidalCategory C] [Category* D]
 namespace MonoidalLeftAction
 open scoped MonoidalLeftAction MonoidalRightAction
 open MonoidalOpposite
-
 
 /-- Define a left action of `C` on `D` from a right action of `Cᴹᵒᵖ` on `D` via
 the formula `c ⊙ₗ d := d ⊙ᵣ (mop c)`. -/
@@ -126,8 +123,8 @@ def oppositeLeftAction [MonoidalLeftAction C D] :
   actionHomLeft f d := (f.unop ⊵ₗ unop d).op
   actionHomRight c _ _ f := (unop c ⊴ₗ f.unop).op
   actionHom f g := (f.unop ⊙ₗₘ g.unop).op
-  actionAssocIso _ _ _ := Iso.op <| (αₗ _ _ _).symm
-  actionUnitIso _ := Iso.op <| (λₗ _).symm
+  actionAssocIso _ _ _ := Iso.op (αₗ _ _ _).symm
+  actionUnitIso _ := Iso.op (λₗ _).symm
   actionHom_def
     | op f, op g => by
         apply Quiver.Hom.unop_inj
@@ -168,8 +165,8 @@ def leftActionOfOppositeLeftAction [MonoidalLeftAction Cᵒᵖ Dᵒᵖ] :
   actionHomLeft {c c'} f d := (f.op ⊵ₗ op d).unop
   actionHomRight c {d d'} f := (op c ⊴ₗ f.op).unop
   actionHom {c c'} {d d} f g := (f.op ⊙ₗₘ g.op).unop
-  actionAssocIso _ _ _ := Iso.unop <| (αₗ _ _ _).symm
-  actionUnitIso _ := Iso.unop <| (λₗ _).symm
+  actionAssocIso _ _ _ := Iso.unop (αₗ _ _ _).symm
+  actionUnitIso _ := Iso.unop (λₗ _).symm
   actionHom_def f g := by
     apply Quiver.Hom.op_inj
     simpa [MonoidalLeftAction.action_exchange] using
@@ -338,8 +335,8 @@ def oppositeRightAction [MonoidalRightAction C D] :
   actionHomLeft {c c'} f d := (f.unop ⊵ᵣ unop d).op
   actionHomRight c {d d'} f := (unop c ⊴ᵣ f.unop).op
   actionHom {c c'} {d d'} f g := (f.unop ⊙ᵣₘ g.unop).op
-  actionAssocIso _ _ _ := Iso.op <| (αᵣ _ _ _).symm
-  actionUnitIso _ := Iso.op <| (ρᵣ _).symm
+  actionAssocIso _ _ _ := Iso.op (αᵣ _ _ _).symm
+  actionUnitIso _ := Iso.op (ρᵣ _).symm
   actionHom_def
     | op f, op g => by
         apply Quiver.Hom.unop_inj
@@ -380,8 +377,8 @@ def rightActionOfOppositeRightAction [MonoidalRightAction Cᵒᵖ Dᵒᵖ] :
   actionHomLeft {c c'} f d := (f.op ⊵ᵣ op d).unop
   actionHomRight c {d d'} f := (op c ⊴ᵣ f.op).unop
   actionHom {c c'} {d d} f g := (f.op ⊙ᵣₘ g.op).unop
-  actionAssocIso _ _ _ := Iso.unop <| (αᵣ _ _ _).symm
-  actionUnitIso _ := Iso.unop <| (ρᵣ _).symm
+  actionAssocIso _ _ _ := Iso.unop (αᵣ _ _ _).symm
+  actionUnitIso _ := Iso.unop (ρᵣ _).symm
   actionHom_def f g := by
     apply Quiver.Hom.op_inj
     simpa [MonoidalRightAction.action_exchange] using

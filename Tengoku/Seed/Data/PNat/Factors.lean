@@ -2,15 +2,15 @@
 Copyright (c) 2019 Neil Strickland. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Neil Strickland
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Group.Multiset.Basic
-public import Tengoku.Seed.Data.PNat.Prime
-public import Tengoku.Seed.Data.Nat.Factors
-public import Tengoku.Seed.Data.Multiset.OrderedMonoid
+public import Tengoku.Seed.Algebra.Order.Monoid.Multiset
 public import Tengoku.Seed.Data.Multiset.Sort
+public import Tengoku.Seed.Data.Nat.Factors
+public import Tengoku.Seed.Data.PNat.Prime
 
 /-!
 # Prime factors of nonzero naturals
@@ -203,8 +203,8 @@ theorem prod_ofPNatList (l : List ℕ+) (h) : (ofPNatList l h).prod = l.prod := 
 /-- The product map gives a homomorphism from the additive monoid
 of multisets to the multiplicative monoid ℕ+. -/
 @[simp]
-theorem prod_zero : (0 : PrimeMultiset).prod = 1 := by
-  exact Multiset.prod_zero
+theorem prod_zero : (0 : PrimeMultiset).prod = 1 :=
+  Multiset.prod_zero
 
 @[simp]
 theorem prod_add (u v : PrimeMultiset) : (u + v).prod = u.prod * v.prod := by

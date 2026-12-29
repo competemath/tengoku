@@ -2,17 +2,17 @@
 Copyright (c) 2023 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public import Lean.HeadIndex
-public import Lean.Meta.ExprLens
 public import Lean.Meta.Check
+public import Lean.Meta.ExprLens
+
+import Tengoku.Seed.Init
 
 /-!
-
 # Find the positions of a pattern in an expression
 
 This file defines some tools for dealing with subexpressions and occurrence numbers.
@@ -24,10 +24,9 @@ the subexpression using `kabstract` (which is what `rw` uses to find the positio
 
 `rw` can fail if the motive is not type correct. `kabstractIsTypeCorrect` checks
 whether this is the case.
-
 -/
 
-@[expose] public section
+public section
 
 namespace Lean.Meta
 
@@ -78,7 +77,8 @@ def viewKAbstractSubExpr (e : Expr) (pos : SubExpr.Pos) : MetaM (Option (Expr ×
   let some n := positions.idxOf? pos | unreachable!
   return some (subExpr, if positions.size == 1 then none else some (n + 1))
 
-/-- Determine whether the result of abstracting `subExpr` from `e` at position `pos` results
+/--
+Determine whether the result of abstracting `subExpr` from `e` at position `pos` results
 in a well-typed expression. This is important if you want to rewrite at this position.
 
 Here is an example of what goes wrong with an ill-typed kabstract result:

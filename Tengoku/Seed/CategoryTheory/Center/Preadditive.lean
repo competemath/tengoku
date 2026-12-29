@@ -2,16 +2,15 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Preadditive.FunctorCategory
 public import Tengoku.Seed.CategoryTheory.Center.Basic
+public import Tengoku.Seed.CategoryTheory.Preadditive.FunctorCategory
 
 /-!
 # The center of an additive category
-
 -/
 
 public section
@@ -23,6 +22,10 @@ namespace CategoryTheory
 namespace CatCenter
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
+
+@[simp]
+lemma app_zero (X : C) :
+    (0 : CatCenter C).app X = 0 := rfl
 
 @[simp]
 lemma app_add (z₁ z₂ : CatCenter C) (X : C) :

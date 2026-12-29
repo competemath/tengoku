@@ -2,23 +2,20 @@
 Copyright (c) 2022 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Localization.Equivalence
 
 /-!
-
 # Localization of the opposite category
 
 If a functor `L : C ⥤ D` is a localization functor for `W : MorphismProperty C`, it
 is shown in this file that `L.op : Cᵒᵖ ⥤ Dᵒᵖ` is also a localization functor.
-
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -38,11 +35,11 @@ def StrictUniversalPropertyFixedTarget.op {E : Type*} [Category* E]
   inverts := h.inverts.op
   lift F hF := (h.lift F.rightOp hF.rightOp).leftOp
   fac F hF := by
-    convert! congr_arg Functor.leftOp (h.fac F.rightOp hF.rightOp)
+    convert! congr($(h.fac F.rightOp hF.rightOp).leftOp)
   uniq F₁ F₂ eq := by
     suffices F₁.rightOp = F₂.rightOp by
       rw [← F₁.rightOp_leftOp_eq, ← F₂.rightOp_leftOp_eq, this]
-    have eq' := congr_arg Functor.rightOp eq
+    have eq' := congr($(eq).rightOp)
     exact h.uniq _ _ eq'
 
 instance isLocalization_op : W.Q.op.IsLocalization W.op :=
@@ -60,7 +57,6 @@ instance IsLocalization.op : L.op.IsLocalization W.op :=
   IsLocalization.of_equivalence_target W.Q.op W.op L.op (Localization.equivalenceFromModel L W).op
     (NatIso.op (Localization.qCompEquivalenceFromModelFunctorIso L W).symm)
 
-set_option backward.defeqAttrib.useBackward true in
 instance IsLocalization.unop (L : Cᵒᵖ ⥤ Dᵒᵖ) (W : MorphismProperty Cᵒᵖ)
     [L.IsLocalization W] : L.unop.IsLocalization W.unop :=
   have : CatCommSq (opOpEquivalence C).functor L.op L.unop
@@ -88,7 +84,7 @@ lemma isoOfHom_unop {X Y : Cᵒᵖ} (w : X ⟶ Y) (hw : W.op w) :
 
 lemma isoOfHom_op_inv {X Y : Cᵒᵖ} (w : X ⟶ Y) (hw : W.op w) :
     (isoOfHom L.op W.op w hw).inv = (isoOfHom L W w.unop hw).inv.op :=
-  congr_arg Quiver.Hom.op (congr_arg Iso.inv (isoOfHom_unop L W w hw))
+  congr($(isoOfHom_unop L W w hw).inv.op)
 
 end Localization
 

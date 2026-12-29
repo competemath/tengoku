@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,7 +18,6 @@ shifts, `F` and `L` are triangulated, and for any morphism `f` in `H`,
 there exists a distinguished triangle `T` in `C` such that
 `Arrow.mk (L.map T.mor₁) ≅ Arrow.mk f`, and `α.app T.obj₁`, `α.app T.obj₂`,
 and `α.app T.obj₃` are isomorphisms.
-
 -/
 
 namespace CategoryTheory.Functor
@@ -37,8 +36,6 @@ variable {C D H : Type*} [Category* C] [Category* D] [Category* H]
   [F.CommShift ℤ] [L.CommShift ℤ] [F'.CommShift ℤ]
   [F.IsTriangulated] [L.IsTriangulated]
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 public lemma isTriangulated_of_leftExtension
     (α : F ⟶ L ⋙ F') [NatTrans.CommShift α ℤ]
     (h : ∀ ⦃X Y : H⦄ (f : X ⟶ Y), ∃ (T : Triangle C) (_ : T ∈ distTriang C)

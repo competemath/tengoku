@@ -2,18 +2,18 @@
 Copyright (c) 2022 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Algebra.Ring.Hom.InjSurj
 public import Tengoku.Seed.RingTheory.Bezout
 public import Tengoku.Seed.RingTheory.LocalRing.Basic
 public import Tengoku.Seed.RingTheory.Localization.FractionRing
 public import Tengoku.Seed.RingTheory.Localization.Integer
 public import Tengoku.Seed.RingTheory.Valuation.Integers
-public import Tengoku.Seed.Tactic.LinearCombination
 public import Tengoku.Seed.Tactic.FieldSimp
-public import Tengoku.Seed.Algebra.Ring.Hom.InjSurj
+public import Tengoku.Seed.Tactic.LinearCombination
 
 /-!
 # Valuation Rings
@@ -28,6 +28,7 @@ there is a natural valuation `Valuation A K` on `K` with values in `value_group 
 the image of `A` under `algebraMap A K` agrees with `(Valuation A K).integer`.
 
 We also provide the equivalence of the following notions for a domain `R` in `ValuationRing.TFAE`.
+
 1. `R` is a valuation ring.
 2. For each `x : FractionRing K`, either `x` or `x⁻¹` is in `R`.
 3. "divides" is a total relation on the elements of `R`.
@@ -37,13 +38,12 @@ We also provide the equivalence of the following notions for a domain `R` in `Va
 We also show that, given a valuation `v` on a field `K`, the ring of valuation integers is a
 valuation ring and `K` is the fraction field of this ring.
 
-## Implementation details
+## Implementation notes
 
 The Mathlib definition of a valuation ring requires `IsDomain A` even though the condition
 does not mention zero divisors. Thus, there is a technical `PreValuationRing A` that
 is defined in further generality that can be used in places where the ring cannot be a domain.
 The `ValuationRing` class is kept to be in sync with the literature.
-
 -/
 
 @[expose] public section
@@ -146,13 +146,12 @@ protected theorem le_total (a b : ValueGroup A K) : a ≤ b ∨ b ≤ a := by
     field_simp
     simp only [← map_mul]; congr 1; linear_combination h
 
-set_option backward.isDefEq.respectTransparency false in
 noncomputable instance linearOrder : LinearOrder (ValueGroup A K) where
   le_refl := by rintro ⟨⟩; use 1; rw [one_smul]
   le_trans := by rintro ⟨a⟩ ⟨b⟩ ⟨c⟩ ⟨e, rfl⟩ ⟨f, rfl⟩; use e * f; rw [mul_smul]
   le_antisymm := by
     rintro ⟨a⟩ ⟨b⟩ ⟨e, rfl⟩ ⟨f, hf⟩
-    by_cases hb : b = 0; · simp [hb]
+    by_cases hb : b = 0; · rw [hb, smul_zero]
     have : IsUnit e := by
       apply isUnit_of_dvd_one
       use f
@@ -258,6 +257,11 @@ theorem coe_equivInteger_apply (a : A) : (equivInteger A K a : K) = algebraMap A
 
 theorem range_algebraMap_eq : (valuation A K).integer = (algebraMap A K).range := by
   ext; exact mem_integer_iff _ _ _
+
+theorem integers : (valuation A K).Integers A where
+  hom_inj := IsFractionRing.injective A K
+  map_le_one a := (mem_integer_iff _ _ _).mpr ⟨a, rfl⟩
+  exists_of_le_one _ h := (mem_integer_iff _ _ _).mp h
 
 end
 
@@ -396,14 +400,14 @@ instance (priority := 100) [IsLocalRing R] [IsBezout R] : ValuationRing R := by
   rcases eq_or_ne g 0 with h | h
   · simp [h]
   have : x * a + y * b = 1 := by
-    apply mul_left_injective₀ h; convert! e' using 1 <;> ring
+    apply mul_left_injective₀ h; convert e' using 1 <;> ring
   rcases IsLocalRing.isUnit_or_isUnit_of_add_one this with h' | h' <;> [left; right]
   all_goals exact mul_dvd_mul_right (isUnit_iff_forall_dvd.mp (isUnit_of_mul_isUnit_right h') _) _
 
 theorem iff_local_bezout_domain : ValuationRing R ↔ IsLocalRing R ∧ IsBezout R :=
   ⟨fun _ ↦ ⟨inferInstance, inferInstance⟩, fun ⟨_, _⟩ ↦ inferInstance⟩
 
-protected theorem TFAE (R : Type u) [CommRing R] [IsDomain R] :
+theorem tfae (R : Type u) [CommRing R] [IsDomain R] :
     List.TFAE
       [ValuationRing R,
         ∀ x : FractionRing R, IsLocalization.IsInteger R x ∨ IsLocalization.IsInteger R x⁻¹,
@@ -414,6 +418,8 @@ protected theorem TFAE (R : Type u) [CommRing R] [IsDomain R] :
   tfae_have 1 ↔ 5 := iff_local_bezout_domain
   tfae_finish
 
+@[deprecated (since := "2026-10-27")] protected alias TFAE := tfae
+
 end
 
 theorem _root_.Function.Surjective.preValuationRing {R S : Type*} [Mul R] [PreValuationRing R]
@@ -422,7 +428,7 @@ theorem _root_.Function.Surjective.preValuationRing {R S : Type*} [Mul R] [PreVa
   ⟨fun a b => by
     obtain ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩ := hf a, hf b
     obtain ⟨c, rfl | rfl⟩ := PreValuationRing.cond a b
-    exacts [⟨f c, Or.inl <| (map_mul _ _ _).symm⟩, ⟨f c, Or.inr <| (map_mul _ _ _).symm⟩]⟩
+    exacts [⟨f c, Or.inl (map_mul _ _ _).symm⟩, ⟨f c, Or.inr (map_mul _ _ _).symm⟩]⟩
 
 theorem _root_.Function.Surjective.valuationRing {R S : Type*} [NonAssocSemiring R]
     [PreValuationRing R] [CommRing S] [IsDomain S] (f : R →+* S) (hf : Function.Surjective f) :

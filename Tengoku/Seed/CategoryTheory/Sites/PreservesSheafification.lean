@@ -2,14 +2,12 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Localization
 public import Tengoku.Seed.CategoryTheory.Sites.CompatibleSheafification
-public import Tengoku.Seed.CategoryTheory.Sites.Whiskering
-public import Tengoku.Seed.CategoryTheory.Sites.Sheafification
+public import Tengoku.Seed.CategoryTheory.Sites.Localization
 
 /-! # Functors which preserve sheafification
 
@@ -38,8 +36,8 @@ functors between such concrete categories which commute both with
 suitable limits and colimits.
 
 ## TODO
-* construct an isomorphism `Sheaf.composeAndSheafify J F ≅ sheafCompose J F`
 
+* construct an isomorphism `Sheaf.composeAndSheafify J F ≅ sheafCompose J F`
 -/
 
 @[expose] public section
@@ -71,7 +69,6 @@ lemma W_of_preservesSheafification
 
 variable [HasWeakSheafify J B]
 
-set_option backward.defeqAttrib.useBackward true in
 lemma W_isInvertedBy_whiskeringRight_presheafToSheaf :
     J.W.IsInvertedBy (((whiskeringRight Cᵒᵖ A B).obj F) ⋙ presheafToSheaf J B) := by
   intro P₁ P₂ f hf
@@ -131,7 +128,6 @@ section
 variable {G₁ : (Cᵒᵖ ⥤ A) ⥤ Sheaf J A} (adj₁ : G₁ ⊣ sheafToPresheaf J A)
   {G₂ : (Cᵒᵖ ⥤ B) ⥤ Sheaf J B}
 
-set_option backward.defeqAttrib.useBackward true in
 lemma GrothendieckTopology.preservesSheafification_iff_of_adjunctions
     (adj₂ : G₂ ⊣ sheafToPresheaf J B) :
     J.PreservesSheafification F ↔ ∀ (P : Cᵒᵖ ⥤ A),
@@ -157,7 +153,6 @@ section HasSheafCompose
 
 variable (adj₂ : G₂ ⊣ sheafToPresheaf J B) [J.HasSheafCompose F]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The canonical natural transformation
 `(whiskeringRight Cᵒᵖ A B).obj F ⋙ G₂ ⟶ G₁ ⋙ sheafCompose J F`
 when `F : A ⥤ B` is such that `J.HasSheafCompose F`, and that `G₁` and `G₂` are
@@ -171,11 +166,10 @@ def sheafComposeNatTrans :
       ← adj₂.homEquiv_naturality_right_symm]
     congr 1
     ext X
-    have := NatTrans.congr_app (adj₁.unit.naturality f) X
+    have := congr($(adj₁.unit.naturality f).app X)
     dsimp at this ⊢
     grind
 
-set_option backward.isDefEq.respectTransparency false in
 lemma sheafComposeNatTrans_fac (P : Cᵒᵖ ⥤ A) :
     adj₂.unit.app (P ⋙ F) ≫
       (sheafToPresheaf J B).map ((sheafComposeNatTrans J F adj₁ adj₂).app P) =
@@ -194,7 +188,6 @@ lemma sheafComposeNatTrans_app_uniq (P : Cᵒᵖ ⥤ A)
   rw [← hα]
   apply adj₂.homEquiv_unit
 
-set_option backward.isDefEq.respectTransparency false in
 lemma GrothendieckTopology.preservesSheafification_iff_of_adjunctions_of_hasSheafCompose :
     J.PreservesSheafification F ↔ IsIso (sheafComposeNatTrans J F adj₁ adj₂) := by
   rw [J.preservesSheafification_iff_of_adjunctions F adj₁ adj₂,

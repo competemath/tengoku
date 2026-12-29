@@ -2,14 +2,12 @@
 Copyright (c) 2024 Eric Wieser. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Wieser
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.LinearMap.End
-public import Tengoku.Seed.Data.Matrix.Mul
-public import Tengoku.Seed.Data.Matrix.Basis
 public import Tengoku.Seed.Algebra.Algebra.Bilinear
+public import Tengoku.Seed.Data.Matrix.Basis
 
 /-!
 # Bundled versions of multiplication for matrices
@@ -145,7 +143,7 @@ theorem mulLeftLinearMap_eq_zero_iff [Nonempty n] (a : Matrix l m A) :
   · inhabit n
     ext i j
     classical
-    replace h := DFunLike.congr_fun h (Matrix.single j (default : n) 1)
+    replace h := congr($h (Matrix.single j (default : n) 1))
     simpa using Matrix.ext_iff.2 h i default
   · rw [h]
     exact mulLeftLinearMap_zero_eq_zero _ _
@@ -178,7 +176,7 @@ theorem mulRightLinearMap_eq_zero_iff (a : Matrix m n A) [Nonempty l] :
   · inhabit l
     ext i j
     classical
-    replace h := DFunLike.congr_fun h (Matrix.single (default : l) i 1)
+    replace h := congr($h (Matrix.single (default : l) i 1))
     simpa using Matrix.ext_iff.2 h default j
   · rw [h]
     exact mulRightLinearMap_zero_eq_zero _ _

@@ -2,7 +2,7 @@
 Copyright (c) 2023 Jujian Zhang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,11 +16,10 @@ Given a family of `R`-modules `Gᵢ` with a family of compatible `R`-linear maps
 every `i ≤ j` and another `R`-module `M`, we have `(limᵢ Gᵢ) ⊗ M` and `lim (Gᵢ ⊗ M)` are isomorphic
 as `R`-modules.
 
-## Main definitions:
+## Main definitions
 
 * `TensorProduct.directLimitLeft : DirectLimit G f ⊗[R] M ≃ₗ[R] DirectLimit (G · ⊗[R] M) (f ▷ M)`
 * `TensorProduct.directLimitRight : M ⊗[R] DirectLimit G f ≃ₗ[R] DirectLimit (M ⊗[R] G ·) (M ◁ f)`
-
 -/
 
 @[expose] public section
@@ -48,7 +47,7 @@ given by `gᵢ ⊗ m ↦ [gᵢ] ⊗ m`.
 noncomputable def fromDirectLimit :
     DirectLimit (G · ⊗[R] M) (f ▷ M) →ₗ[R] DirectLimit G f ⊗[R] M :=
   Module.DirectLimit.lift _ _ _ _ (fun _ ↦ (of _ _ _ _ _).rTensor M)
-    fun _ _ _ x ↦ by refine x.induction_on ?_ ?_ ?_ <;> aesop
+    fun _ _ _ x ↦ by refine x.inductionOn ?_ ?_ <;> aesop
 
 variable {M} in
 @[simp] lemma fromDirectLimit_of_tmul {i : ι} (g : G i) (m : M) :
@@ -90,7 +89,7 @@ noncomputable def directLimitLeft :
 
 lemma directLimitLeft_rTensor_of {i : ι} (x : G i ⊗[R] M) :
     directLimitLeft f M (LinearMap.rTensor M (of ..) x) = of _ _ _ (f ▷ M) _ x :=
-  x.induction_on (by simp) (by simp +contextual) (by simp +contextual)
+  x.inductionOn (by simp +contextual) (by simp +contextual)
 
 /--
 `M ⊗ (limᵢ Gᵢ)` and `limᵢ (M ⊗ Gᵢ)` are isomorphic as modules
@@ -113,14 +112,14 @@ variable [DirectedSystem G (f · · ·)]
 
 instance : DirectedSystem (G · ⊗[R] M) (f ▷ M) where
   map_self i x := by
-    convert! LinearMap.rTensor_id_apply M (G i) x; ext; apply DirectedSystem.map_self'
+    convert LinearMap.rTensor_id_apply M (G i) x; ext; apply DirectedSystem.map_self'
   map_map _ _ _ _ _ x := by
-    convert! ← (LinearMap.rTensor_comp_apply M _ _ x).symm; ext; apply DirectedSystem.map_map' f
+    convert ← (LinearMap.rTensor_comp_apply M _ _ x).symm; ext; apply DirectedSystem.map_map' f
 
 instance : DirectedSystem (M ⊗[R] G ·) (M ◁ f) where
   map_self i x := by
-    convert! LinearMap.lTensor_id_apply M _ x; ext; apply DirectedSystem.map_self'
+    convert LinearMap.lTensor_id_apply M _ x; ext; apply DirectedSystem.map_self'
   map_map _ _ _ h₁ h₂ x := by
-    convert! ← (LinearMap.lTensor_comp_apply M _ _ x).symm; ext; apply DirectedSystem.map_map' f
+    convert ← (LinearMap.lTensor_comp_apply M _ _ x).symm; ext; apply DirectedSystem.map_map' f
 
 end TensorProduct

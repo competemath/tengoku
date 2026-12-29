@@ -2,7 +2,7 @@
 Copyright (c) 2018 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,7 +19,6 @@ they guarantee that occurrences of `α` are positive.
 -/
 
 @[expose] public section
-
 
 universe u v
 
@@ -113,8 +112,8 @@ end Const
 
 /-- Functor composition on polynomial functors -/
 def comp (P : MvPFunctor.{u} n) (Q : Fin2 n → MvPFunctor.{u} m) : MvPFunctor m where
-  A := Σ a₂ : P.1, ∀ i, P.2 a₂ i → (Q i).1
-  B a i := Σ (j : _) (b : P.2 a.1 j), (Q j).2 (a.snd j b) i
+  A := Σ a₂ : P.A, ∀ i, P.B a₂ i → (Q i).A
+  B a i := Σ (j : _) (b : P.B a.1 j), (Q j).B (a.snd j b) i
 
 variable {P} {Q : Fin2 n → MvPFunctor.{u} m} {α β : TypeVec.{u} m}
 

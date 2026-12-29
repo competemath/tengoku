@@ -2,18 +2,17 @@
 Copyright (c) 2024 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Expect
-public import Tengoku.Seed.Algebra.Module.Rat
 public import Tengoku.Seed.Algebra.Order.BigOperators.Ring.Finset
-public import Tengoku.Seed.Algebra.Order.Module.Field
 public import Tengoku.Seed.Algebra.Order.Module.Rat
-public import Tengoku.Seed.Tactic.GCongr
 
+import Tengoku.Seed.Algebra.Module.Rat
 import Tengoku.Seed.Algebra.Module.Torsion.Field
+import Tengoku.Seed.Algebra.Order.Module.Field
 
 /-!
 # Order properties of the average over a finset
@@ -155,13 +154,11 @@ end LinearOrderedAddCommMonoid
 
 section LinearOrderedCancelAddMonoid
 variable [AddCommMonoid α] [LinearOrder α] [IsOrderedCancelAddMonoid α] [Module ℚ≥0 α]
-  [PosSMulStrictMono ℚ≥0 α] {a : α} {s : Finset ι} {f g : ι → α}
+  {a : α} {s : Finset ι} {f g : ι → α}
 
 lemma exists_le_of_expect_le_expect (hs : s.Nonempty) (h : 𝔼 i ∈ s, g i ≤ 𝔼 i ∈ s, f i) :
-    ∃ x ∈ s, g x ≤ f x := by
-  obtain ⟨_, hx⟩ := hs
-  contrapose! h
-  exact expect_lt_expect (fun _ hx ↦ le_of_lt (h _ hx)) ⟨_, ⟨hx, h _ hx⟩⟩
+    ∃ x ∈ s, g x ≤ f x :=
+  exists_le_of_sum_le hs <| by rw [← card_smul_expect, ← card_smul_expect]; gcongr
 
 lemma exists_le_of_le_expect (hs : s.Nonempty) (h : a ≤ 𝔼 i ∈ s, f i) : ∃ x ∈ s, a ≤ f x :=
   exists_le_of_expect_le_expect hs (by rwa [expect_const hs _])

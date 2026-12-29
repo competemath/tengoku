@@ -2,14 +2,15 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.Instances.Irrational
-public import Tengoku.Seed.Topology.Instances.Rat
 public import Tengoku.Seed.Topology.Compactification.OnePoint.Basic
-public import Tengoku.Seed.Topology.Metrizable.Uniformity
+public import Tengoku.Seed.Topology.Instances.Rat
+
+import Tengoku.Seed.Topology.Instances.Irrational
+import Tengoku.Seed.Topology.Metrizable.Uniformity
 
 /-!
 # Additional lemmas about the topology on rational numbers
@@ -20,22 +21,23 @@ compactification.
 
 ## Main statements
 
-- `Rat.TotallyDisconnectedSpace`: `ℚ` is a totally disconnected space;
+* `Rat.TotallyDisconnectedSpace`: `ℚ` is a totally disconnected space;
 
-- `Rat.not_countably_generated_nhds_infty_opc`: the filter of neighbourhoods of infinity in
+* `Rat.not_countably_generated_nhds_infty_opc`: the filter of neighbourhoods of infinity in
   `OnePoint ℚ` is not countably generated.
 
 ## Notation
 
-- `ℚ∞` is used as a local notation for `OnePoint ℚ`
+* `ℚ∞` is used as a local notation for `OnePoint ℚ`
 -/
 
 public section
 
-
 open Set Filter TopologicalSpace
 
-open Topology OnePoint
+open OnePoint
+
+open scoped Topology
 
 local notation "ℚ∞" => OnePoint ℚ
 

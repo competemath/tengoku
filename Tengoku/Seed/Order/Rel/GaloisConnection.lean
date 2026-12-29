@@ -2,11 +2,11 @@
 Copyright (c) 2024 Lagrange Mathematics and Computing Research Center. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anthony Bordg
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Rel
+public import Tengoku.Seed.Basic.Rel
 
 /-!
 # The Galois Connection Induced by a Relation

@@ -2,18 +2,17 @@
 Copyright (c) 2025 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Tengoku.Seed.CategoryTheory.Monoidal.Braided.Reflection
+public import Tengoku.Seed.CategoryTheory.Sites.CartesianMonoidal
 public import Tengoku.Seed.CategoryTheory.Sites.Monoidal
 public import Tengoku.Seed.Condensed.Light.Module
-public import Tengoku.Seed.CategoryTheory.Sites.CartesianMonoidal
 
 /-!
-
 # Closed symmetric monoidal structure on light condensed modules
 
 We define a symmetric monoidal structure on light condensed modules by localizing the symmetric

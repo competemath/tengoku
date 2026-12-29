@@ -2,12 +2,11 @@
 Copyright (c) 2021 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Lie.Nilpotent
-public import Tengoku.Seed.Algebra.Lie.Normalizer
 
 /-!
 # Cartan subalgebras
@@ -28,26 +27,29 @@ lie subalgebra, normalizer, idealizer, cartan subalgebra
 
 @[expose] public section
 
-
 universe u v w w₁ w₂
 
 variable {R : Type u} {L : Type v}
 variable [CommRing R] [LieRing L] [LieAlgebra R L] (H : LieSubalgebra R L)
 
-/-- Given a Lie module `M` of a Lie algebra `L`, `LieSubmodule.IsUcsLimit` is the proposition
+/--
+Given a Lie module `M` of a Lie algebra `L`, `LieSubmodule.IsUcsLimit` is the proposition
 that a Lie submodule `N ⊆ M` is the limiting value for the upper central series.
 
 This is a characteristic property of Cartan subalgebras with the roles of `L`, `M`, `N` played by
-`H`, `L`, `H`, respectively. See `LieSubalgebra.isCartanSubalgebra_iff_isUcsLimit`. -/
+`H`, `L`, `H`, respectively. See `LieSubalgebra.isCartanSubalgebra_iff_isUcsLimit`.
+-/
 def LieSubmodule.IsUcsLimit {M : Type*} [AddCommGroup M] [Module R M] [LieRingModule L M]
     [LieModule R L M] (N : LieSubmodule R L M) : Prop :=
   ∃ k, ∀ l, k ≤ l → (⊥ : LieSubmodule R L M).ucs l = N
 
 namespace LieSubalgebra
 
-/-- A Cartan subalgebra is a nilpotent, self-normalizing subalgebra.
+/--
+A Cartan subalgebra is a nilpotent, self-normalizing subalgebra.
 
-A _splitting_ Cartan subalgebra can be defined by mixing in `LieModule.IsTriangularizable R H L`. -/
+A _splitting_ Cartan subalgebra can be defined by mixing in `LieModule.IsTriangularizable R H L`.
+-/
 class IsCartanSubalgebra : Prop where
   nilpotent : LieRing.IsNilpotent H
   self_normalizing : H.normalizer = H
@@ -107,7 +109,7 @@ instance (priority := 500) [Nontrivial L] (H : LieSubalgebra R L) [H.IsCartanSub
   refine (subsingleton_or_nontrivial H).elim (fun inst ↦ False.elim ?_) id
   apply ne_bot_of_isCartanSubalgebra H
   rw [eq_bot_iff]
-  exact fun x hx ↦ congr_arg Subtype.val (Subsingleton.elim (⟨x, hx⟩ : H) 0)
+  exact fun x hx ↦ congr($(Subsingleton.elim (⟨x, hx⟩ : H) 0).val)
 
 end LieSubalgebra
 

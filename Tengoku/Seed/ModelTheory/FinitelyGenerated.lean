@@ -2,13 +2,14 @@
 Copyright (c) 2022 Aaron Anderson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Aaron Anderson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Finite.Lemmas
 public import Tengoku.Seed.ModelTheory.Substructures
-public import Tengoku.Seed.Data.Set.Finite.Range
+
+import Tengoku.Seed.Data.Set.Finite.Lemmas
+import Tengoku.Seed.Data.Set.Finite.Range
 
 /-!
 # Finitely Generated First-Order Structures
@@ -18,17 +19,15 @@ generated, similarly to other finitely-generated objects in the algebra library.
 
 ## Main Definitions
 
-- `FirstOrder.Language.Substructure.FG` indicates that a substructure is finitely generated.
-- `FirstOrder.Language.Structure.FG` indicates that a structure is finitely generated.
-- `FirstOrder.Language.Substructure.CG` indicates that a substructure is countably generated.
-- `FirstOrder.Language.Structure.CG` indicates that a structure is countably generated.
-
+* `FirstOrder.Language.Substructure.FG` indicates that a substructure is finitely generated.
+* `FirstOrder.Language.Structure.FG` indicates that a structure is finitely generated.
+* `FirstOrder.Language.Substructure.CG` indicates that a substructure is countably generated.
+* `FirstOrder.Language.Structure.CG` indicates that a structure is countably generated.
 
 ## TODO
 
 Develop a more unified definition of finite generation using the theory of closure operators, or use
 this definition of finite generation to define the others.
-
 -/
 
 @[expose] public section
@@ -205,7 +204,7 @@ class CG : Prop where
 variable {L M}
 
 theorem fg_def : FG L M ↔ (⊤ : L.Substructure M).FG :=
-  ⟨fun h => h.1, fun h => ⟨h⟩⟩
+  ⟨fun h => h.out, fun h => ⟨h⟩⟩
 
 /-- An equivalent expression of `Structure.FG` in terms of `Set.Finite` instead of `Finset`. -/
 theorem fg_iff : FG L M ↔ ∃ S : Set M, S.Finite ∧ closure L S = (⊤ : L.Substructure M) := by
@@ -230,7 +229,7 @@ theorem FG.countable_hom (N : Type*) [L.Structure N] [Countable N] (h : FG L M) 
     intro f f' h
     apply Hom.eq_of_eqOn_dense closure_S
     intro x x_in_S
-    exact congr_fun h ⟨x, x_in_S⟩
+    congrm $h ⟨x, x_in_S⟩
   have : Finite ↑S := (S.finite_coe_iff).2 finite_S
   exact Function.Embedding.countable ⟨g, g_inj⟩
 
@@ -256,7 +255,7 @@ theorem fg_iff_finite [L.IsRelational] : FG L M ↔ Finite M :=
   ⟨FG.finite, fun _ => FG.of_finite⟩
 
 theorem cg_def : CG L M ↔ (⊤ : L.Substructure M).CG :=
-  ⟨fun h => h.1, fun h => ⟨h⟩⟩
+  ⟨fun h => h.out, fun h => ⟨h⟩⟩
 
 /-- An equivalent expression of `Structure.cg`. -/
 theorem cg_iff : CG L M ↔ ∃ S : Set M, S.Countable ∧ closure L S = (⊤ : L.Substructure M) := by
@@ -322,7 +321,7 @@ theorem Substructure.countable_fg_substructures_of_countable [Countable M] :
     intro S S' h
     apply Subtype.ext
     rw [(Exists.choose_spec S.prop).symm, (Exists.choose_spec S'.prop).symm]
-    exact congr_arg (closure L ∘ SetLike.coe) h
+    congrm closure L $h
   exact Function.Embedding.countable ⟨g, g_inj⟩
 
 instance Substructure.instCountable_fg_substructures_of_countable [Countable M] :

@@ -2,13 +2,13 @@
 Copyright (c) 2018 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Action.End
-public import Tengoku.Seed.Algebra.GroupWithZero.Action.Defs
 public import Tengoku.Seed.Algebra.Group.Action.Prod
+public import Tengoku.Seed.Algebra.GroupWithZero.Action.Defs
 public import Tengoku.Seed.Algebra.GroupWithZero.Prod
 
 /-!
@@ -34,10 +34,10 @@ interaction of different group actions,
 
 ## Notation
 
-- `a • b` is used as notation for `SMul.smul a b`.
-- `a +ᵥ b` is used as notation for `VAdd.vadd a b`.
+* `a • b` is used as notation for `SMul.smul a b`.
+* `a +ᵥ b` is used as notation for `VAdd.vadd a b`.
 
-## Implementation details
+## Implementation notes
 
 This file should avoid depending on other parts of `GroupTheory`, to avoid import cycles.
 More sophisticated lemmas belong in `GroupTheory.GroupAction`.
@@ -73,9 +73,11 @@ section DistribMulAction
 variable [Group G] [AddMonoid A]
 variable (A)
 
-/-- Each element of the group defines an additive monoid isomorphism.
+/--
+Each element of the group defines an additive monoid isomorphism.
 
-This is a stronger version of `MulAction.toPerm`. -/
+This is a stronger version of `MulAction.toPerm`.
+-/
 @[simps +simpRhs]
 def DistribMulAction.toAddEquiv [DistribMulAction G A] (x : G) : A ≃+ A where
   __ := DistribSMul.toAddMonoidHom A x
@@ -83,9 +85,11 @@ def DistribMulAction.toAddEquiv [DistribMulAction G A] (x : G) : A ≃+ A where
 
 variable (G)
 
-/-- Each element of the group defines an additive monoid isomorphism.
+/--
+Each element of the group defines an additive monoid isomorphism.
 
-This is a stronger version of `MulAction.toPermHom`. -/
+This is a stronger version of `MulAction.toPermHom`.
+-/
 @[simps]
 def DistribMulAction.toAddAut [DistribMulAction G A] : G →* Multiplicative (AddAut A) where
   toFun := toAddEquiv _

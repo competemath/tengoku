@@ -48,7 +48,7 @@ theorem exists_greedy_chain {α β : Type*} [Preorder α] [Countable β]
     specialize hF i; simp only [G] at hF
     revert hF; obtain ⟨a', c, ac, hc, hl⟩ := F i; simp [hi]
     refine let ⟨a, ha, eq⟩ := Exists.classicalRecOn_eq _ _; eq ▸ ?_
-    obtain ⟨h1, h2⟩ := ha; simp; intro hF
+    obtain ⟨h1, h2⟩ := ha; intro hF
     refine ⟨a, ⟨i+1, ?_⟩, h2⟩
     rw [hF]; simp
 

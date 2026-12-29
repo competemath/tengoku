@@ -2,7 +2,7 @@
 Copyright (c) 2025 Weiyi Wang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Weiyi Wang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -60,3 +60,20 @@ lemma sup_eq_half_smul_add_add_abs_sub' (x y : M) : x ⊔ y = (2⁻¹ : 𝕜) �
   let := invertibleOfNonzero (two_ne_zero' 𝕜); sup_eq_half_smul_add_add_abs_sub 𝕜 x y
 
 end DivisionSemiring
+
+section
+
+variable {R M : Type*} [Preorder R] [PartialOrder M] [IsDiscreteOrder M]
+
+instance (priority := low) IsDiscreteOrder.toPosSMulMono
+    [Zero R] [SMul R M] : PosSMulMono R M where
+  smul_le_smul_of_nonneg_left _ _ _ _ hb := by rw [eq_of_le hb]
+
+instance (priority := low) IsDiscreteOrder.toSMulPosMono
+    [Monoid R] [AddMonoid M] [DistribMulAction R M] : SMulPosMono R M where
+  smul_le_smul_of_nonneg_right _ hb _ _ _ := by rw [← eq_of_le hb, smul_zero, smul_zero]
+
+instance (priority := low) IsDiscreteOrder.toIsOrderedModule [Zero R] [Monoid R]
+    [AddMonoid M] [DistribMulAction R M] : IsOrderedModule R M where
+
+end

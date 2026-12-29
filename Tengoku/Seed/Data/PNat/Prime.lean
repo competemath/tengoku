@@ -2,7 +2,7 @@
 Copyright (c) 2017 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Neil Strickland
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ This file extends the theory of `ℕ+` with `gcd`, `lcm` and `Prime` functions, 
 -/
 
 @[expose] public section
-
 
 namespace Nat.Primes
 
@@ -95,8 +94,7 @@ theorem eq_one_of_lt_two {n : ℕ+} : n < 2 → n = 1 := by
 
 section Prime
 
-/-! ### Prime numbers -/
-
+/-! ## Prime numbers -/
 
 /-- Primality predicate for `ℕ+`, defined in terms of `Nat.Prime`. -/
 def Prime (p : ℕ+) : Prop :=
@@ -153,8 +151,7 @@ end Prime
 
 section Coprime
 
-/-! ### Coprime numbers and gcd -/
-
+/-! ## Coprime numbers and gcd -/
 
 /-- Two pnats are coprime if their gcd is 1. -/
 def Coprime (m n : ℕ+) : Prop :=

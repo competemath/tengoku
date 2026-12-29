@@ -2,17 +2,16 @@
 Copyright (c) 2021 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Set.Operations
 public import Tengoku.Seed.Order.Lattice
 
 /-!
 # Monovariance of functions
 
-Two functions *vary together* if a strict change in the first implies a change in the second.
+Two functions _vary together_ if a strict change in the first implies a change in the second.
 
 This is in some sense a way to say that two functions `f : ι → α`, `g : ι → β` are "monotone
 together", without actually having an order on `ι`.
@@ -28,7 +27,6 @@ This condition comes up in the rearrangement inequality. See `Algebra.Order.Rear
 -/
 
 @[expose] public section
-
 
 open Function Set
 

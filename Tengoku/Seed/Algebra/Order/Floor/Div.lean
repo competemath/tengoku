@@ -2,7 +2,7 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -38,6 +38,7 @@ In order theory terms, those operations are respectively the right and left adjo
 * `CeilDiv`: Typeclass for the existence of a ceiling division, denoted `b ⌈/⌉ a`.
 
 Note in both cases we only allow dividing by positive inputs. We enforce the following junk values:
+
 * `b ⌊/⌋ a = b ⌈/⌉ a = 0` if `a ≤ 0`
 * `0 ⌊/⌋ a = 0 ⌈/⌉ a = 0`
 
@@ -244,7 +245,7 @@ variable [FloorDiv α β] {f : ι →₀ β} {a : α}
 noncomputable instance instFloorDiv : FloorDiv α (ι →₀ β) where
   floorDiv f a := f.mapRange (· ⌊/⌋ a) <| zero_floorDiv _
   floorDiv_gc _a ha f _g := forall_congr' fun i ↦ by
-    simpa only [coe_smul, Pi.smul_apply, mapRange_apply] using gc_floorDiv_smul ha (f i) _
+    simpa using gc_floorDiv_smul ha (f i) _
   floorDiv_nonpos a ha f := by ext i; exact floorDiv_of_nonpos ha _
   zero_floorDiv a := by ext; exact zero_floorDiv _
 
@@ -264,7 +265,7 @@ variable [CeilDiv α β] {f : ι →₀ β} {a : α}
 noncomputable instance instCeilDiv : CeilDiv α (ι →₀ β) where
   ceilDiv f a := f.mapRange (· ⌈/⌉ a) <| zero_ceilDiv _
   ceilDiv_gc _a ha f _g := forall_congr' fun i ↦ by
-    simpa only [coe_smul, Pi.smul_apply, mapRange_apply] using gc_smul_ceilDiv ha (f i) _
+    simpa using gc_smul_ceilDiv ha (f i) _
   ceilDiv_nonpos a ha f := by ext i; exact ceilDiv_of_nonpos ha _
   zero_ceilDiv a := by ext; exact zero_ceilDiv _
 

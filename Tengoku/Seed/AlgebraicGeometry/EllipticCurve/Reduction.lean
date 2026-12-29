@@ -2,15 +2,14 @@
 Copyright (c) 2025 Bryan Wang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bryan Wang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicGeometry.EllipticCurve.VariableChange
-public import Tengoku.Seed.RingTheory.DiscreteValuationRing.Basic
-public import Tengoku.Seed.RingTheory.LocalRing.ResidueField.Basic
 public import Tengoku.Seed.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
-public import Tengoku.Seed.GroupTheory.ArchimedeanDensely
+
+import Tengoku.Seed.GroupTheory.ArchimedeanDensely
 
 /-!
 # Reduction of Weierstrass curves over local fields
@@ -38,7 +37,7 @@ fraction fields of discrete valuation rings.
 
 ## References
 
-* [J Silverman, *The Arithmetic of Elliptic Curves*][silverman2009]
+* {cite "silverman2009"}[J Silverman, _The Arithmetic of Elliptic Curves_]
 
 ## Tags
 
@@ -67,16 +66,10 @@ noncomputable def integralModel (W : WeierstrassCurve K) [hW : IsIntegral R W] :
 
 variable (W : WeierstrassCurve K) [hW : IsIntegral R W]
 
-/--
-@isnad1 id=eq.0h3v.s5.9e02b23b7227 from=seed src=0 shape=dabf6e2c vocab=c8f365a2
--/
 lemma baseChange_integralModel_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     (integralModel R W)⁄K = W :=
   hW.integral.choose_spec.symm
 
-/--
-@isnad1 id=isintegr.5h3v.s8.b49bd5eb689a from=seed src=0 shape=0d916337 vocab=fc8b5491
--/
 lemma isIntegral_of_exists_lift {W : WeierstrassCurve K}
     (h₁ : ∃ r₁, (algebraMap R K) r₁ = W.a₁)
     (h₂ : ∃ r₂, (algebraMap R K) r₂ = W.a₂)
@@ -93,9 +86,6 @@ lemma isIntegral_of_exists_lift {W : WeierstrassCurve K}
   · apply h₄.choose_spec.symm
   · apply h₆.choose_spec.symm
 
-/--
-@isnad1 id=ex.0h3v.s6.59d9c9f51139 from=seed src=0 shape=de519a0c vocab=80292d87
--/
 lemma Δ_integral_of_isIntegral (W : WeierstrassCurve K) [IsIntegral R W] :
     ∃ r : R, algebraMap R K r = W.Δ := by
   obtain ⟨W_int, hW_int⟩ : ∃ W_int : WeierstrassCurve R, W = W_int⁄K :=
@@ -103,97 +93,61 @@ lemma Δ_integral_of_isIntegral (W : WeierstrassCurve K) [IsIntegral R W] :
   use W_int.Δ
   rw [hW_int, baseChange, map_Δ]
 
-/--
-@isnad1 id=eq.0h3v.s6.6e3e9cd0b0b9 from=seed src=0 shape=8a8ec63b vocab=826e44a2
--/
 lemma integralModel_a₁_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).a₁ = W.a₁ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
   simp [baseChange]
 
-/--
-@isnad1 id=eq.0h3v.s6.4791298b5690 from=seed src=0 shape=8a8ec63b vocab=a14867fa
--/
 lemma integralModel_a₂_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).a₂ = W.a₂ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
   simp [baseChange]
 
-/--
-@isnad1 id=eq.0h3v.s6.b53c5ae43ea3 from=seed src=0 shape=8a8ec63b vocab=1bb70fc9
--/
 lemma integralModel_a₃_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).a₃ = W.a₃ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
   simp [baseChange]
 
-/--
-@isnad1 id=eq.0h3v.s6.64f8863b1702 from=seed src=0 shape=8a8ec63b vocab=5078ecd0
--/
 lemma integralModel_a₄_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).a₄ = W.a₄ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
   simp [baseChange]
 
-/--
-@isnad1 id=eq.0h3v.s6.a649608767e9 from=seed src=0 shape=8a8ec63b vocab=7db49ce1
--/
 lemma integralModel_a₆_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).a₆ = W.a₆ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
   simp [baseChange]
 
-/--
-@isnad1 id=eq.0h3v.s6.bfb84b8b9d18 from=seed src=0 shape=8a8ec63b vocab=fdea424d
--/
 lemma integralModel_b₂_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).b₂ = W.b₂ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
   simp [baseChange]
 
-/--
-@isnad1 id=eq.0h3v.s6.24cf53a7d9c5 from=seed src=0 shape=8a8ec63b vocab=2956f1b3
--/
 lemma integralModel_b₄_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).b₄ = W.b₄ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
   simp [baseChange]
 
-/--
-@isnad1 id=eq.0h3v.s6.28dbcb09565a from=seed src=0 shape=8a8ec63b vocab=6a100293
--/
 lemma integralModel_b₆_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).b₆ = W.b₆ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
   simp [baseChange]
 
-/--
-@isnad1 id=eq.0h3v.s6.2a68cd46f0dc from=seed src=0 shape=8a8ec63b vocab=9188e689
--/
 lemma integralModel_b₈_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).b₈ = W.b₈ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
   simp [baseChange]
 
-/--
-@isnad1 id=eq.0h3v.s6.7518f3055de8 from=seed src=0 shape=8a8ec63b vocab=5b9b9b21
--/
 lemma integralModel_c₄_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).c₄ = W.c₄ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
   simp [baseChange]
 
-/--
-@isnad1 id=eq.0h3v.s6.9159b4bd3bcf from=seed src=0 shape=8a8ec63b vocab=4cbc7ada
--/
 lemma integralModel_c₆_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).c₆ = W.c₆ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
   simp [baseChange]
 
-/--
-@isnad1 id=eq.0h3v.s6.adbc2a5e26f5 from=seed src=0 shape=8a8ec63b vocab=3ee5df0d
--/
 lemma integralModel_Δ_eq (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     algebraMap R K (integralModel R W).Δ = W.Δ := by
   conv_rhs => rw [← baseChange_integralModel_eq R W]
@@ -203,9 +157,6 @@ variable [IsDomain R] [ValuationRing R] [IsFractionRing R K]
 
 open ValuationRing
 
-/--
-@isnad1 id=ex.0h3v.s6.1e6f134dc617 from=seed src=0 shape=aa1ac8bb vocab=98a1c693
--/
 theorem exists_isIntegral (W : WeierstrassCurve K) :
     ∃ C : VariableChange K, IsIntegral R (C • W) := by
   let l₀ := [W.a₁, W.a₂, W.a₃, W.a₄, W.a₆]
@@ -249,6 +200,51 @@ theorem exists_isIntegral (W : WeierstrassCurve K) :
 
 end Integral
 
+section UIntegral
+
+open Polynomial
+
+variable {R : Type*} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] {K : Type*} [Field K]
+  [Algebra R K] [IsFractionRing R K] {W W' : WeierstrassCurve K} [IsIntegral R W] [IsIntegral R W']
+  {CK : VariableChange K} (hCK : CK • W = W') {u : Rˣ} (hu : algebraMap R K u = CK.u)
+
+include hCK hu
+
+lemma r_integral_of_u_integral : ∃ r : R, algebraMap R K r = CK.r := by
+  refine IsIntegrallyClosed.isIntegral_iff.mp ⟨X ^ 4 - C (integralModel R W).b₄ * X ^ 2 -
+    C (u ^ 6 * (integralModel R W').b₆ + 2 * (integralModel R W).b₆) * X -
+    C ((integralModel R W).b₈ - u ^ 8 * (integralModel R W').b₈), by monicity!, ?_⟩
+  simp [map_ofNat, hu, ← hCK, integralModel_b₄_eq, integralModel_b₆_eq,
+    integralModel_b₈_eq, variableChange_b₆, variableChange_b₈]
+  ring1
+
+lemma s_integral_of_u_integral : ∃ s : R, algebraMap R K s = CK.s := by
+  rcases r_integral_of_u_integral hCK hu with ⟨r, hr⟩
+  refine IsIntegrallyClosed.isIntegral_iff.mp ⟨X ^ 2 + C (integralModel R W).a₁ * X +
+    C (u ^ 2 * (integralModel R W').a₂ - (integralModel R W).a₂ - 3 * r), by monicity!, ?_⟩
+  simp [map_ofNat, hu, hr, ← hCK, integralModel_a₁_eq, integralModel_a₂_eq,
+    variableChange_a₂]
+  ring1
+
+lemma t_integral_of_u_integral : ∃ t : R, algebraMap R K t = CK.t := by
+  rcases r_integral_of_u_integral hCK hu with ⟨r, hr⟩
+  refine IsIntegrallyClosed.isIntegral_iff.mp ⟨X ^ 2 +
+    C ((integralModel R W).a₃ + r * (integralModel R W).a₁) * X +
+    C (u ^ 6 * (integralModel R W').a₆ - (integralModel R W).a₆ - r * (integralModel R W).a₄
+      - r ^ 2 * (integralModel R W).a₂ - r ^ 3), by monicity!, ?_⟩
+  simp [hu, hr, ← hCK, integralModel_a₁_eq, integralModel_a₂_eq, integralModel_a₃_eq,
+    integralModel_a₄_eq, integralModel_a₆_eq, variableChange_a₆]
+  ring1
+
+/-- A variable change over the fraction field between integral Weierstrass equations descends to the
+base ring if its `u` coefficient descends to a unit of the base ring. -/
+theorem variableChange_integral_of_u_integral : ∃ CR : VariableChange R, CR.baseChange K = CK := by
+  rcases r_integral_of_u_integral hCK hu, s_integral_of_u_integral hCK hu,
+    t_integral_of_u_integral hCK hu with ⟨⟨r, hr⟩, ⟨s, hs⟩, ⟨t, ht⟩⟩
+  exact ⟨⟨u, r, s, t⟩, by ext <;> simpa⟩
+
+end UIntegral
+
 section Minimal
 
 variable (R : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
@@ -269,9 +265,6 @@ noncomputable def valuation_Δ_aux (W : WeierstrassCurve K) :
       exact valuation_le_one (maximalIdeal R) r⟩
   else ⟨⊥, bot_le⟩
 
-/--
-@isnad1 id=eq.0h3v.s7.f01f3e8e330a from=seed src=0 shape=2e94d338 vocab=8ac05756
--/
 lemma valuation_Δ_aux_eq_of_isIntegral (W : WeierstrassCurve K) [hW : IsIntegral R W] :
     valuation_Δ_aux R W = valuation K (maximalIdeal R) W.Δ := by
   simp [valuation_Δ_aux, hW]
@@ -291,9 +284,6 @@ omit [IsFractionRing R K] in
 instance {W : WeierstrassCurve K} [IsMinimal R W] :
     IsIntegral R W := by simpa using IsMinimal.val_Δ_maximal.1
 
-/--
-@isnad1 id=ex.0h3v.s6.41ae6872f2f7 from=seed src=0 shape=f0a53478 vocab=3c0363cd
--/
 theorem exists_isMinimal (W : WeierstrassCurve K) :
     ∃ C : VariableChange K, IsMinimal R (C • W) := by
   obtain ⟨C, hC⟩ := exists_maximalFor_of_wellFoundedGT
@@ -303,7 +293,7 @@ theorem exists_isMinimal (W : WeierstrassCurve K) :
   refine ⟨C, ⟨⟨by simp only [one_smul, hC.1], ?_⟩⟩⟩
   intro j hj; rw [← smul_assoc] at hj
   let h := hC.2 hj
-  simp_all only [one_smul]
+  simp only [one_smul]
   rw [← smul_assoc]
   exact h
 
@@ -335,11 +325,6 @@ the valuation of its discriminant is 1. -/
 class HasGoodReduction (W : WeierstrassCurve K) : Prop extends IsMinimal R W where
   goodReduction : valuation K (maximalIdeal R) W.Δ = 1
 
-@[deprecated (since := "2026-03-04")] alias IsGoodReduction := HasGoodReduction
-
-/--
-@isnad1 id=iff.0h3v.s6.6f0e369eef5a from=seed src=0 shape=bd8d8a22 vocab=82107e2a
--/
 lemma hasGoodReduction_iff_isElliptic_reduction {W : WeierstrassCurve K} [hW : IsMinimal R W] :
     HasGoodReduction R W ↔ (W.reduction R).IsElliptic := by
   refine Iff.trans ?_ (W.reduction R).isElliptic_iff.symm
@@ -351,21 +336,15 @@ lemma hasGoodReduction_iff_isElliptic_reduction {W : WeierstrassCurve K} [hW : I
   refine ((integralModel_Δ_eq R W ▸ hasGoodReduction_iff _ _).trans ?_).trans h
   simpa [hW] using (valuation_le_one (R := R) (K := K) _ _).ge_iff_eq.symm
 
-/--
-@isnad1 id=iff.0h3v.s6.6f0e369eef5a from=seed src=0 shape=bd8d8a22 vocab=82107e2a
--/
-@[deprecated (since := "2026-03-04")] alias isGoodReduction_iff_isElliptic_reduction :=
-  hasGoodReduction_iff_isElliptic_reduction
-
 /-- A minimal Weierstrass equation has multiplicative reduction if and only if
-the valuation of its discriminant is less than 1 and the valuation of `a₄` equals 1. -/
+the valuation of its discriminant is less than 1 and the valuation of `c₄` equals 1. -/
 @[mk_iff]
 class HasMultiplicativeReduction (W : WeierstrassCurve K) : Prop extends IsMinimal R W where
   badReduction : valuation K (maximalIdeal R) W.Δ < 1
   multiplicativeReduction : valuation K (maximalIdeal R) W.c₄ = 1
 
 /-- A minimal Weierstrass equation has additive reduction if and only if
-the valuation of its discriminant is less than 1 and the valuation of `a₄` is less than 1. -/
+the valuation of its discriminant is less than 1 and the valuation of `c₄` is less than 1. -/
 @[mk_iff]
 class HasAdditiveReduction (W : WeierstrassCurve K) : Prop extends IsMinimal R W where
   badReduction : valuation K (maximalIdeal R) W.Δ < 1
@@ -373,11 +352,13 @@ class HasAdditiveReduction (W : WeierstrassCurve K) : Prop extends IsMinimal R W
 
 -- TODO: add characterization in terms of the discriminant when the characteristic is not 2
 open Polynomial in
-/-- A minimal Weierstrass equation has split multiplicative reduction if and only if
+/--
+A minimal Weierstrass equation has split multiplicative reduction if and only if
 the polynomial `c₄ T ^ 2 + a₁ c₄ T - (54 b₆ - 3 b₂ b₄ + a₂ c₄)` splits in the residue field.
 
 To see how this expression arises, note that the node `(x₀, y₀)` has second order Taylor expansion
-`(Y - y₀)^2 + a_1(X - x₀)(Y - y₀) - (3x₀ + a_2)(X - x₀)^2` where `x₀ = (18 b₆ - b₂ b₄) / c₄`. -/
+`(Y - y₀)^2 + a_1(X - x₀)(Y - y₀) - (3x₀ + a_2)(X - x₀)^2` where `x₀ = (18 b₆ - b₂ b₄) / c₄`.
+-/
 @[mk_iff]
 class HasSplitMultiplicativeReduction (W : WeierstrassCurve K) : Prop
     extends W.HasMultiplicativeReduction R where
@@ -387,53 +368,32 @@ class HasSplitMultiplicativeReduction (W : WeierstrassCurve K) : Prop
 
 variable {W : WeierstrassCurve K}
 
-/--
-@isnad1 id=or.0h3v.s6.828625cccc50 from=seed src=0 shape=2a3373ae vocab=fece6537
--/
 theorem hasGoodReduction_or_hasMultiplicativeReduction_or_hasAdditiveReduction [IsMinimal R W] :
     W.HasGoodReduction R ∨ W.HasMultiplicativeReduction R ∨ W.HasAdditiveReduction R := by
   rw [hasGoodReduction_iff, hasMultiplicativeReduction_iff, hasAdditiveReduction_iff,
     ← integralModel_Δ_eq R W, ← integralModel_c₄_eq R W]
   grind [valuation_le_one]
 
-/--
-@isnad1 id=not.1h3v.s6.237b1478c12b from=seed src=0 shape=0a691b6e vocab=fd254de5
--/
 theorem HasGoodReduction.not_hasMultiplicativeReduction (hW : W.HasGoodReduction R) :
     ¬ W.HasMultiplicativeReduction R :=
   fun h ↦ h.badReduction.ne hW.goodReduction
 
-/--
-@isnad1 id=not.1h3v.s6.8e5d8ca902e5 from=seed src=0 shape=0a691b6e vocab=2622ea84
--/
 theorem HasGoodReduction.not_hasAdditiveReduction (hW : W.HasGoodReduction R) :
     ¬ W.HasAdditiveReduction R :=
   fun h ↦ h.badReduction.ne hW.goodReduction
 
-/--
-@isnad1 id=not.1h3v.s6.44b5f9abfdd4 from=seed src=0 shape=0a691b6e vocab=fd254de5
--/
 theorem HasMultiplicativeReduction.not_hasGoodReduction (hW : W.HasMultiplicativeReduction R) :
     ¬ W.HasGoodReduction R :=
   fun h ↦ hW.badReduction.ne h.goodReduction
 
-/--
-@isnad1 id=not.1h3v.s6.48d7230f5a56 from=seed src=0 shape=0a691b6e vocab=2622ea84
--/
 theorem HasAdditiveReduction.not_hasGoodReduction (hW : W.HasAdditiveReduction R) :
     ¬ W.HasGoodReduction R :=
   fun h ↦ hW.badReduction.ne h.goodReduction
 
-/--
-@isnad1 id=not.1h3v.s6.89c5c4a3a46e from=seed src=0 shape=0a691b6e vocab=26741f9b
--/
 theorem HasMultiplicativeReduction.not_hasAdditiveReduction (hW : W.HasMultiplicativeReduction R) :
     ¬ W.HasAdditiveReduction R :=
   fun h ↦ h.additiveReduction.ne hW.multiplicativeReduction
 
-/--
-@isnad1 id=not.1h3v.s6.2ba99ff85503 from=seed src=0 shape=0a691b6e vocab=26741f9b
--/
 theorem HasAdditiveReduction.not_hasMultiplicativeReduction (hW : W.HasAdditiveReduction R) :
     ¬ W.HasMultiplicativeReduction R :=
   fun h ↦ hW.additiveReduction.ne h.multiplicativeReduction

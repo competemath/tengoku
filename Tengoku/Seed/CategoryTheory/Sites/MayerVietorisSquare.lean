@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,11 +10,10 @@ public import Tengoku.Seed.Algebra.Category.Grp.Abelian
 public import Tengoku.Seed.Algebra.Category.Grp.Adjunctions
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.ShortExact
 public import Tengoku.Seed.Algebra.Homology.Square
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.EpiMono
 public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Shapes.Square
 public import Tengoku.Seed.CategoryTheory.Sites.Abelian
-public import Tengoku.Seed.CategoryTheory.Sites.Adjunction
-public import Tengoku.Seed.CategoryTheory.Sites.Sheafification
+
+import Tengoku.Seed.CategoryTheory.Sites.Adjunction
 
 /-!
 # Mayer-Vietoris squares
@@ -49,8 +48,8 @@ we introduce a sheaf condition `S.SheafCondition P` and show
 that it is indeed satisfied by sheaves.
 
 ## References
-* https://stacks.math.columbia.edu/tag/08GL
 
+* https://stacks.math.columbia.edu/tag/08GL
 -/
 
 @[expose] public section
@@ -126,7 +125,7 @@ noncomputable def mk_of_isPullback (sq : Square C) [Mono sq.f₂₄] [Mono sq.f�
   mk' sq (fun F ↦ by
     apply Square.IsPullback.mk
     refine PullbackCone.IsLimit.mk _
-      (fun s ↦ F.2.amalgamateOfArrows _ h₂
+      (fun s ↦ F.property.amalgamateOfArrows _ h₂
         (fun j ↦ WalkingPair.casesOn j s.fst s.snd)
         (fun W ↦ by
           rintro (_ | _) (_ | _) a b fac
@@ -138,13 +137,13 @@ noncomputable def mk_of_isPullback (sq : Square C) [Mono sq.f₂₄] [Mono sq.f�
             simpa using s.condition.symm =≫ F.obj.map φ.op
           · obtain rfl : a = b := by simpa only [← cancel_mono sq.f₃₄] using fac
             rfl)) (fun _ ↦ ?_) (fun _ ↦ ?_) (fun s m hm₁ hm₂ ↦ ?_)
-    · exact F.2.amalgamateOfArrows_map _ _ _ _ WalkingPair.left
-    · exact F.2.amalgamateOfArrows_map _ _ _ _ WalkingPair.right
-    · apply F.2.hom_ext_ofArrows _ h₂
+    · exact F.property.amalgamateOfArrows_map _ _ _ _ WalkingPair.left
+    · exact F.property.amalgamateOfArrows_map _ _ _ _ WalkingPair.right
+    · apply F.property.hom_ext_ofArrows _ h₂
       rintro (_ | _)
-      · rw [F.2.amalgamateOfArrows_map _ _ _ _ WalkingPair.left]
+      · rw [F.property.amalgamateOfArrows_map _ _ _ _ WalkingPair.left]
         exact hm₁
-      · rw [F.2.amalgamateOfArrows_map _ _ _ _ WalkingPair.right]
+      · rw [F.property.amalgamateOfArrows_map _ _ _ _ WalkingPair.right]
         exact hm₂)
 
 variable (S : J.MayerVietorisSquare)

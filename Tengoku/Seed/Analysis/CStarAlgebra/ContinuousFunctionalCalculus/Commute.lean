@@ -2,7 +2,7 @@
 Copyright (c) 2025 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,7 +26,6 @@ The proof of `Commute.cfcHom` and `Commute.cfcₙHom` could be made simpler by a
 facts about double commutants, but doing so would require extra type class assumptions so that we
 can talk about topological star algebras. Instead, we avoid this to minimize the work Lean must do
 to call these lemmas, and give a straightforward proof by induction.
-
 -/
 
 public section
@@ -70,10 +69,12 @@ protected theorem IsSelfAdjoint.commute_cfcHom {a b : A} (ha : p a)
     Commute (cfcHom ha f) b :=
   hb.cfcHom ha (ha'.star_eq.symm ▸ hb) f
 
-/-- An element commutes with `cfc f a` if it commutes with both `a` and `star a`.
+/--
+An element commutes with `cfc f a` if it commutes with both `a` and `star a`.
 
 If the base ring is `ℝ` or `ℝ≥0`, see `Commute.cfc_real` or `Commute.cfc_nnreal` which don't require
-the `Commute (star a) b` hypothesis. -/
+the `Commute (star a) b` hypothesis.
+-/
 @[grind ←]
 protected theorem Commute.cfc {a b : A} (hb₁ : Commute a b)
     (hb₂ : Commute (star a) b) (f : 𝕜 → 𝕜) :
@@ -81,10 +82,12 @@ protected theorem Commute.cfc {a b : A} (hb₁ : Commute a b)
   cfc_cases (fun x ↦ Commute x b) a f (Commute.zero_left _)
     fun hf ha ↦ hb₁.cfcHom ha hb₂ ⟨_, hf.domRestrict⟩
 
-/-- For `a` selfadjoint, an element commutes with `cfc f a` if it commutes with `a`.
+/--
+For `a` selfadjoint, an element commutes with `cfc f a` if it commutes with `a`.
 
 If the base ring is `ℝ` or `ℝ≥0`, see `Commute.cfc_real` or `Commute.cfc_nnreal` which don't require
-the `IsSelfAdjoint` hypothesis on `a` (due to the junk value `cfc f a = 0`). -/
+the `IsSelfAdjoint` hypothesis on `a` (due to the junk value `cfc f a = 0`).
+-/
 protected theorem IsSelfAdjoint.commute_cfc {a b : A}
     (ha : IsSelfAdjoint a) (hb₁ : Commute a b) (f : 𝕜 → 𝕜) :
     Commute (cfc f a) b :=
@@ -106,7 +109,7 @@ protected theorem Commute.cfc_real {a b : A} (hb : Commute a b) (f : ℝ → ℝ
     rw [← cfc_apply ..]
     exact hb.cfc (ha.star_eq.symm ▸ hb) _
 
-variable [PartialOrder A] [NonnegSpectrumClass ℝ A] [StarOrderedRing A]
+variable [PartialOrder A] [StarOrderedRing A]
 
 /-- A version of `Commute.cfc` or `IsSelfAdjoint.commute_cfc` which does not require any interaction
 with `star` when the base ring is `ℝ≥0`. -/
@@ -155,10 +158,12 @@ protected theorem IsSelfAdjoint.commute_cfcₙHom {a b : A} (ha : p a)
     Commute (cfcₙHom ha f) b :=
   hb.cfcₙHom ha (ha'.star_eq.symm ▸ hb) f
 
-/-- An element commutes with `cfcₙ f a` if it commutes with both `a` and `star a`.
+/--
+An element commutes with `cfcₙ f a` if it commutes with both `a` and `star a`.
 
 If the base ring is `ℝ` or `ℝ≥0`, see `Commute.cfcₙ_real` or `Commute.cfcₙ_nnreal` which don't
-require the `Commute (star a) b` hypothesis. -/
+require the `Commute (star a) b` hypothesis.
+-/
 @[grind ←]
 protected theorem Commute.cfcₙ {a b : A} (hb₁ : Commute a b)
     (hb₂ : Commute (star a) b) (f : 𝕜 → 𝕜) :
@@ -166,10 +171,12 @@ protected theorem Commute.cfcₙ {a b : A} (hb₁ : Commute a b)
   cfcₙ_cases (fun x ↦ Commute x b) a f (Commute.zero_left _)
     fun hf hf₀ ha ↦ hb₁.cfcₙHom ha hb₂ ⟨⟨_, hf.domRestrict⟩, hf₀⟩
 
-/-- For `a` selfadjoint, an element commutes with `cfcₙ f a` if it commutes with `a`.
+/--
+For `a` selfadjoint, an element commutes with `cfcₙ f a` if it commutes with `a`.
 
 If the base ring is `ℝ` or `ℝ≥0`, see `Commute.cfcₙ_real` or `Commute.cfcₙ_nnreal` which don't
-require the `IsSelfAdjoint` hypothesis on `a` (due to the junk value `cfcₙ f a = 0`). -/
+require the `IsSelfAdjoint` hypothesis on `a` (due to the junk value `cfcₙ f a = 0`).
+-/
 protected theorem IsSelfAdjoint.commute_cfcₙ {a b : A}
     (ha : IsSelfAdjoint a) (hb₁ : Commute a b) (f : 𝕜 → 𝕜) :
     Commute (cfcₙ f a) b :=
@@ -193,7 +200,7 @@ protected theorem Commute.cfcₙ_real {a b : A} (hb : Commute a b) (f : ℝ → 
       rw [← cfcₙ_apply ..]
       exact hb.cfcₙ (ha.star_eq.symm ▸ hb) _
 
-variable [PartialOrder A] [NonnegSpectrumClass ℝ A] [StarOrderedRing A]
+variable [PartialOrder A] [StarOrderedRing A]
 
 /-- A version of `Commute.cfcₙ` or `IsSelfAdjoint.commute_cfcₙ` which does not require any
 interaction with `star` when the base ring is `ℝ≥0`. -/

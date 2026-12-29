@@ -2,7 +2,7 @@
 Copyright (c) 2018 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Chris Hughes, Kevin Buzzard
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -119,6 +119,14 @@ theorem coeHom_apply (x : Mˣ) : coeHom M x = ↑x := rfl
 
 @[to_additive]
 theorem coeHom_injective : Function.Injective (coeHom M) := Units.val_injective
+
+@[to_additive]
+instance [IsMulTorsionFree M] : IsMulTorsionFree Mˣ :=
+  coeHom_injective.isMulTorsionFree _
+
+@[to_additive]
+instance [HasUniqueRoots M] : HasUniqueRoots Mˣ :=
+  coeHom_injective.hasUniqueRoots _
 
 section DivisionMonoid
 
@@ -264,8 +272,8 @@ variable {G R S T F : Type*}
 
 variable [Monoid R] [Monoid S] [Monoid T] [FunLike F R S]
 
-/-- A map `f` between monoids is *local* if any `a` in the domain is a unit
-  whenever `f a` is a unit. See `IsLocalRing.local_hom_TFAE` for other equivalent
+/-- A map `f` between monoids is _local_ if any `a` in the domain is a unit
+  whenever `f a` is a unit. See `IsLocalRing.local_hom_tfae` for other equivalent
   definitions in the local ring case - from where this concept originates, but it is useful in
   other contexts, so we allow this generalisation in mathlib. -/
 class IsLocalHom (f : F) : Prop where

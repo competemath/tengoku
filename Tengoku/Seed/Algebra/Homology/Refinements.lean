@@ -2,12 +2,13 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Abelian.Refinements
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.HomologicalComplex
+
+import Tengoku.Seed.CategoryTheory.Abelian.Refinements
 
 /-!
 # Refinements
@@ -16,7 +17,6 @@ This file contains lemmas about "refinements" that are specific to
 the study of the homology of `HomologicalComplex`. General
 lemmas about refinements and the case of `ShortComplex` appear
 in the file `Mathlib/CategoryTheory/Abelian/Refinements.lean`.
-
 -/
 
 public section

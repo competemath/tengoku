@@ -2,13 +2,11 @@
 Copyright (c) 2024 Robert Maxton. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Robert Maxton
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.DirectSum.Basic
 public import Tengoku.Seed.LinearAlgebra.TensorAlgebra.ToTensorPower
-public import Tengoku.Seed.RingTheory.Congruence.Hom
 
 /-!
 # The free product of $R$-algebras
@@ -42,8 +40,8 @@ general $R$-algebras.
 * `FreeProduct` is the coproduct in the category of `R`-algebras.
 
 ## TODO
-- Induction principle for `FreeProduct`
 
+* Induction principle for `FreeProduct`
 -/
 
 @[expose] public section
@@ -116,7 +114,6 @@ def ringCon' : RingCon (PowerAlgebra R A) := ringConGen (rel' R A)
 
 theorem rel_id (i : I) : rel R A (ι R <| lof R I A i 1) 1 := rel.id
 
-
 /-- The free product of the collection of `R`-algebras `A i`, as a quotient of
 `FreeTensorAlgebra R A` -/
 @[reducible] def _root_.LinearAlgebra.FreeProduct := FreeProduct.ringCon R A |>.Quotient
@@ -129,8 +126,7 @@ as a quotient of `PowerAlgebra R A` -/
 noncomputable def asPowersEquiv : asPowers R A ≃ₐ[R] FreeProduct R A :=
   RingCon.congrₐ _
     (powerAlgebraEquivFreeTensorAlgebra R A |>.symm) (by
-      rw [ringCon', ringCon, rel']
-      erw [RingCon.comap_ringConGen_ringEquiv]
+      rw [ringCon', ringCon, rel', RingCon.comap_ringConGen_equiv]
       congr
       ext i x
       simp [Function.onFun])
@@ -168,7 +164,7 @@ theorem mul_injections (a₁ a₂ : A i) :
       = ι' R A (DirectSum.lof R I A i (a₁ * a₂)) := by
   rw [← ι_apply, ← ι_apply, ← RingCon.coe_mul]
   refine Quotient.sound <| RingCon.le_ringConGen _ _ <| ?_
-  convert! rel.prod
+  convert rel.prod
   simp
 
 /-- The `i`th canonical injection, from `A i` to the free product, as
@@ -181,12 +177,12 @@ theorem lof_map_one (i : I) : lof R A i 1 = 1 := by
   rw [lof]; dsimp [mkAlgHom]; exact identify_one R A i
 
 /-- The `i`th canonical injection, from `A i` to the free product -/
-irreducible_def ι (i : I) : A i →ₐ[R] FreeProduct R A :=
+@[no_expose] def ι (i : I) : A i →ₐ[R] FreeProduct R A :=
   AlgHom.ofLinearMap (ι' R A ∘ₗ DirectSum.lof R I A i)
     (lof_map_one R A i) (mul_injections R A · · |>.symm)
 
 /-- The family of canonical injection maps, with `i` left implicit -/
-irreducible_def of {i : I} : A i →ₐ[R] FreeProduct R A := ι R A i
+@[no_expose] def of {i : I} : A i →ₐ[R] FreeProduct R A := ι R A i
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Universal property of the free product of algebras:
@@ -195,7 +191,7 @@ to a unique arrow `π` from `FreeProduct R A` such that  `π ∘ ι i = maps i`.
 @[simps] def lift : ({i : I} → A i →ₐ[R] B) ≃ (FreeProduct R A →ₐ[R] B) where
   toFun maps :=
     RingCon.liftₐ _
-      (TensorAlgebra.lift R <| DirectSum.toModule R I B <| (@maps · |>.toLinearMap))
+      (TensorAlgebra.lift R <| DirectSum.toModule R I B (@maps · |>.toLinearMap))
         <| RingCon.ringConGen_le.2 fun x y r ↦ by
           cases r with
           | id => simp

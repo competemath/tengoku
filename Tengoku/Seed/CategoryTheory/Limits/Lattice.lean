@@ -2,11 +2,10 @@
 Copyright (c) 2019 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Justus Springer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Category.Preorder
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.FiniteLimits
 public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Products
 public import Tengoku.Seed.Data.Finset.Lattice.Fold
@@ -16,7 +15,6 @@ public import Tengoku.Seed.Data.Finset.Lattice.Fold
 -/
 
 @[expose] public section
-
 
 universe w w' u
 
@@ -28,7 +26,7 @@ variable {α : Type u} {J : Type w} [SmallCategory J] [FinCategory J]
 
 /-- The limit cone over any functor from a finite diagram into a `SemilatticeInf` with `OrderTop`.
 -/
-@[simps]
+@[simps, implicit_reducible]
 def finiteLimitCone [SemilatticeInf α] [OrderTop α] (F : J ⥤ α) : LimitCone F where
   cone :=
     { pt := Finset.univ.inf F.obj
@@ -38,7 +36,7 @@ def finiteLimitCone [SemilatticeInf α] [OrderTop α] (F : J ⥤ α) : LimitCone
 /--
 The colimit cocone over any functor from a finite diagram into a `SemilatticeSup` with `OrderBot`.
 -/
-@[simps]
+@[simps, implicit_reducible]
 def finiteColimitCocone [SemilatticeSup α] [OrderBot α] (F : J ⥤ α) : ColimitCocone F where
   cocone :=
     { pt := Finset.univ.sup F.obj
@@ -167,7 +165,7 @@ variable {α : Type u} [CompleteLattice α] {J : Type w} [Category.{w'} J]
 
 /-- The limit cone over any functor into a complete lattice.
 -/
-@[simps]
+@[simps, implicit_reducible]
 def limitCone (F : J ⥤ α) : LimitCone F where
   cone :=
     { pt := iInf F.obj
@@ -178,7 +176,7 @@ def limitCone (F : J ⥤ α) : LimitCone F where
 
 /-- The colimit cocone over any functor into a complete lattice.
 -/
-@[simps]
+@[simps, implicit_reducible]
 def colimitCocone (F : J ⥤ α) : ColimitCocone F where
   cocone :=
     { pt := iSup F.obj

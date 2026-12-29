@@ -2,15 +2,15 @@
 Copyright (c) 2020 Alexander Bentkamp. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alexander Bentkamp
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Polynomial.Roots
-public import Tengoku.Seed.Algebra.Module.Torsion.Field
 public import Tengoku.Seed.FieldTheory.Minpoly.Basic
 public import Tengoku.Seed.LinearAlgebra.Eigenspace.Basic
-public import Tengoku.Seed.RingTheory.IntegralClosure.Algebra.Basic
+
+import Tengoku.Seed.Algebra.Polynomial.Roots
+import Tengoku.Seed.RingTheory.IntegralClosure.Algebra.Basic
 
 /-!
 # Eigenvalues are the roots of the minimal polynomial.
@@ -21,7 +21,6 @@ eigenvalue, minimal polynomial
 -/
 
 public section
-
 
 universe u v w
 
@@ -40,7 +39,7 @@ variable {R : Type v} {M : Type w} [CommSemiring R] [AddCommMonoid M] [Module R 
 theorem ker_aeval_ring_hom'_unit_polynomial (f : End R M) (c : R[X]ˣ) :
     LinearMap.ker (aeval f (c : R[X])) = ⊥ :=
   LinearMap.ker_eq_bot'.mpr fun m hm ↦ by
-    simpa [← mul_apply, ← aeval_mul] using congr(c⁻¹.1.aeval f $hm)
+    simpa [← mul_apply_eq_comp, ← aeval_mul] using congr(c⁻¹.val.aeval f $hm)
 
 end CommSemiring
 
@@ -55,7 +54,7 @@ theorem aeval_apply_of_hasEigenvector (h : f.HasEigenvector μ x) :
   · intro a; simp [Module.algebraMap_end_apply]
   · intro p q hp hq; simp [hp, hq, add_smul]
   · intro n a hna
-    rw [mul_comm, pow_succ', mul_assoc, map_mul, Module.End.mul_apply, mul_comm, hna]
+    rw [mul_comm, pow_succ', mul_assoc, map_mul, mul_apply_eq_comp, mul_comm, hna]
     simp only [mem_eigenspace_iff.1 h.1, smul_smul, aeval_X, eval_mul, eval_C, eval_pow, eval_X,
       map_smulₛₗ, RingHom.id_apply, mul_comm]
 
@@ -139,7 +138,7 @@ section FiniteSpectrum
 theorem Module.End.finite_spectrum {K : Type v} {V : Type w} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] (f : Module.End K V) :
     Set.Finite (spectrum K f) := by
-  convert! f.finite_hasEigenvalue using 1
+  convert f.finite_hasEigenvalue using 1
   ext x
   exact Module.End.hasEigenvalue_iff_mem_spectrum.symm
 

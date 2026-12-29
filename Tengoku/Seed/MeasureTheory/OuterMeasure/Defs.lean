@@ -2,7 +2,7 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,6 +18,7 @@ to be the type of outer measures on `α`.
 An outer measure is a function `μ : Set α → ℝ≥0∞`,
 from the powerset of a type to the extended nonnegative real numbers
 that satisfies the following conditions:
+
 1. `μ ∅ = 0`;
 2. `μ` is monotone;
 3. `μ` is countably subadditive. This means that the outer measure of a countable union
@@ -29,7 +30,7 @@ We also define a typeclass `MeasureTheory.OuterMeasureClass`.
 
 ## References
 
-<https://en.wikipedia.org/wiki/Outer_measure>
+{url}`https://en.wikipedia.org/wiki/Outer_measure`
 
 ## Tags
 
@@ -59,9 +60,11 @@ structure OuterMeasure (α : Type*) where
 
 attribute [gcongr] OuterMeasure.mono
 
-/-- A mixin class saying that elements `μ : F` are outer measures on `α`.
+/--
+A mixin class saying that elements `μ : F` are outer measures on `α`.
 
-This typeclass is used to unify some API for outer measures and measures. -/
+This typeclass is used to unify some API for outer measures and measures.
+-/
 class OuterMeasureClass (F : Type*) (α : outParam Type*) [FunLike F (Set α) ℝ≥0∞] : Prop where
   protected measure_empty (f : F) : f ∅ = 0
   protected measure_mono (f : F) {s t} : s ⊆ t → f s ≤ f t
@@ -72,6 +75,7 @@ attribute [gcongr] OuterMeasureClass.measure_mono
 
 namespace OuterMeasure
 
+@[macro_inline]
 instance : FunLike (OuterMeasure α) (Set α) ℝ≥0∞ where
   coe m := m.measureOf
   coe_injective | ⟨_, _, _, _⟩, ⟨_, _, _, _⟩, rfl => rfl

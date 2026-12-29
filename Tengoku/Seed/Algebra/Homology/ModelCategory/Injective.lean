@@ -2,18 +2,19 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Homology.CochainComplexPlus
 public import Tengoku.Seed.Algebra.Homology.Factorizations.CM5a
-public import Tengoku.Seed.Algebra.Homology.HomologySequenceLemmas
-public import Tengoku.Seed.Algebra.Homology.HomotopyCategory.KInjective
-public import Tengoku.Seed.Algebra.Homology.ModelCategory.Lifting
 public import Tengoku.Seed.AlgebraicTopology.ModelCategory.Basic
 public import Tengoku.Seed.AlgebraicTopology.ModelCategory.IsCofibrant
-public import Tengoku.Seed.CategoryTheory.Abelian.Exact
+
+import Tengoku.Seed.Algebra.Homology.HomologySequenceLemmas
+import Tengoku.Seed.Algebra.Homology.HomotopyCategory.KInjective
+import Tengoku.Seed.Algebra.Homology.ModelCategory.Lifting
+import Tengoku.Seed.CategoryTheory.Abelian.Exact
 
 /-!
 # The model category structure on bounded below complexes
@@ -28,8 +29,8 @@ The `ModelCategory` instance is scoped in the namespace
 `CochainComplex.Plus.modelCategoryQuillen`.
 
 ## References
-* [Daniel G. Quillen, Homotopical algebra, §I.1, Example B][Quillen1967]
 
+* {cite "Quillen1967"}[Daniel G. Quillen, Homotopical algebra, §I.1, Example B]
 -/
 
 public section
@@ -68,32 +69,20 @@ instance : (cofibrations (Plus C)).IsStableUnderRetracts :=
 instance : (fibrations (Plus C)).IsStableUnderRetracts :=
   inferInstanceAs (degreewiseEpiWithInjectiveKernel.inverseImage (ι C)).IsStableUnderRetracts
 
-/--
-@isnad1 id=iff.0h4v.s8.a4272a797da8 from=seed src=0 shape=ce6a38fb vocab=fd63d047
--/
 lemma cofibration_iff {X Y : Plus C} (f : X ⟶ Y) :
     Cofibration f ↔ Mono f :=
   HomotopicalAlgebra.cofibration_iff _
 
-/--
-@isnad1 id=iff.0h4v.s9.e768772b078c from=seed src=0 shape=c1db0c52 vocab=aa75c9b7
--/
 lemma fibration_iff {X Y : Plus C} (f : X ⟶ Y) :
     Fibration f ↔ degreewiseEpiWithInjectiveKernel f.hom :=
   HomotopicalAlgebra.fibration_iff _
 
-/--
-@isnad1 id=iff.0h2v.s7.85aacdc417e3 from=seed src=0 shape=7080c5d4 vocab=5cd2d88a
--/
 lemma isFibrant_iff (X : Plus C) :
     IsFibrant X ↔ ∀ (n : ℤ), Injective (X.obj.X n) := by
   rw [HomotopicalAlgebra.isFibrant_iff, fibration_iff,
     degreewiseEpiWithInjectiveKernel_iff_of_isZero]
   exact Functor.map_isZero (Plus.ι C) (IsZero.of_mono_zero _ X)
 
-/--
-@isnad1 id=iff.0h4v.s9.1898e794af46 from=seed src=0 shape=8aed2f08 vocab=ea6ef515
--/
 lemma weakEquivalence_iff {X Y : Plus C} (f : X ⟶ Y) :
     WeakEquivalence f ↔ QuasiIso f.hom :=
   HomotopicalAlgebra.weakEquivalence_iff _
@@ -102,7 +91,6 @@ instance {A B : CochainComplex.Plus C} (i : A ⟶ B) [Cofibration i] :
     Mono i := by
   rwa [← cofibration_iff]
 
-set_option backward.defeqAttrib.useBackward true in
 open HomComplex in
 /-- Let `sq` be a commutative square in the category of bounded below cochain complexes
 in an abelian category. We assume that the left morphism `i` is a monomorphism,
@@ -158,7 +146,7 @@ private lemma lifting {A B X Y : CochainComplex.Plus C} (i : A ⟶ B) (p : X ⟶
         apply (X.isZero_of_isStrictlyGE d i).eq_of_tgt
       exact isKInjective_of_injective _ d
     /- The cocycle `β` is a coboundary when `i` or `p` is a quasi-isomorphism. -/
-    obtain ⟨α, hα⟩ : ∃ (α : Cochain (cokernel i) (kernel p) 0), δ 0 1 α = β.1 := by
+    obtain ⟨α, hα⟩ : ∃ (α : Cochain (cokernel i) (kernel p) 0), δ 0 1 α = β.val := by
       cases hip
       · refine IsKInjective.eq_δ_of_cocycle β ?_ 0 (by simp)
         have : (ShortComplex.mk _ _ (cokernel.condition i)).ShortExact :=

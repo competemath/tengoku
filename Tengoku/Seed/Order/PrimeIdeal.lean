@@ -2,11 +2,10 @@
 Copyright (c) 2021 Noam Atar. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noam Atar
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Order.Ideal
 public import Tengoku.Seed.Order.PFilter
 
 /-!
@@ -17,24 +16,22 @@ public import Tengoku.Seed.Order.PFilter
 Throughout this file, `P` is at least a preorder, but some sections require more
 structure, such as a bottom element, a top element, or a join-semilattice structure.
 
-- `Order.Ideal.PrimePair`: A pair of an `Order.Ideal` and an `Order.PFilter` which form a partition
+* `Order.Ideal.PrimePair`: A pair of an `Order.Ideal` and an `Order.PFilter` which form a partition
   of `P`.  This is useful as giving the data of a prime ideal is the same as giving the data of a
   prime filter.
-- `Order.Ideal.IsPrime`: a predicate for prime ideals. Dual to the notion of a prime filter.
-- `Order.PFilter.IsPrime`: a predicate for prime filters. Dual to the notion of a prime ideal.
+* `Order.Ideal.IsPrime`: a predicate for prime ideals. Dual to the notion of a prime filter.
+* `Order.PFilter.IsPrime`: a predicate for prime filters. Dual to the notion of a prime ideal.
 
 ## References
 
-- <https://en.wikipedia.org/wiki/Ideal_(order_theory)>
+- {url}`https://en.wikipedia.org/wiki/Ideal_(order_theory)`
 
 ## Tags
 
 ideal, prime
-
 -/
 
 @[expose] public section
-
 
 open Order.PFilter
 

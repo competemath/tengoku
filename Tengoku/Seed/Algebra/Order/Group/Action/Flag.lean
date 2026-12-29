@@ -2,7 +2,7 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -27,9 +27,6 @@ variable [Preorder α]
 
 instance : SMul (α ≃o α) (Flag α) where smul e := map e
 
-/--
-@isnad1 id=eq.0h3v.s7.fe3dc68414ef from=seed src=0 shape=1e81feee vocab=b46442c6
--/
 @[simp, norm_cast]
 lemma coe_smul (e : α ≃o α) (s : Flag α) : (↑(e • s) : Set α) = e • s := rfl
 

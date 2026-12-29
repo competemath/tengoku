@@ -1,1 +1,0 @@
--- TuzaLean: a factory bundle (data/intake/tuza-lean). This file only marks the library for Tengoku/All.lean.

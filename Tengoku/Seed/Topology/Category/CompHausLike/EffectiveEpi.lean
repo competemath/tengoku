@@ -2,14 +2,14 @@
 Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz, Dagur Asgeirsson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Sites.Coherent.Comparison
 public import Tengoku.Seed.Topology.Category.CompHausLike.Limits
-/-!
 
+/-!
 # Effective epimorphisms in `CompHausLike`
 
 In any category of compact Hausdorff spaces, continuous surjections are effective epimorphisms.
@@ -39,22 +39,18 @@ def effectiveEpiStruct {B X : CompHausLike P} (π : X ⟶ B) (hπ : Function.Sur
   desc e h :=
     ofHom _ ((IsQuotientMap.of_surjective_continuous hπ π.hom.hom.continuous).lift e.hom.hom
       fun a b hab ↦
-        CategoryTheory.congr_fun (h
-          (ofHom _ ⟨fun _ ↦ a, continuous_const⟩)
+        congr($(h (ofHom _ ⟨fun _ ↦ a, continuous_const⟩)
           (ofHom _ ⟨fun _ ↦ b, continuous_const⟩)
-        (by ext; exact hab)) a)
+        (by ext; exact hab)) a))
   fac e h :=
     InducedCategory.hom_ext (TopCat.hom_ext
       ((IsQuotientMap.of_surjective_continuous hπ π.hom.hom.continuous).lift_comp _ _))
   uniq e h g hm := by
     suffices g = ofHom _
         ((IsQuotientMap.of_surjective_continuous hπ π.hom.hom.continuous).liftEquiv ⟨e.hom.hom,
-      fun a b hab ↦ CategoryTheory.congr_fun
-        (h
-          (ofHom _ ⟨fun _ ↦ a, continuous_const⟩)
+      fun a b hab ↦ congr($(h (ofHom _ ⟨fun _ ↦ a, continuous_const⟩)
           (ofHom _ ⟨fun _ ↦ b, continuous_const⟩)
-          (by ext; exact hab))
-        a⟩) by assumption
+          (by ext; exact hab)) a)⟩) by assumption
     apply ConcreteCategory.ext
     rw [hom_ofHom, ← Equiv.symm_apply_eq
       (IsQuotientMap.of_surjective_continuous hπ π.hom.hom.continuous).liftEquiv]

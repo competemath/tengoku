@@ -2,7 +2,7 @@
 Copyright (c) 2021 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -21,11 +21,9 @@ by left-deriving in the first factor, instead.
 For now we define `Tor'` by left-deriving in the first factor,
 but showing `Tor C n ≅ Tor' C n` will require a bit more theory!
 Possibly it's best to axiomatize delta functors, and obtain a unique characterisation?
-
 -/
 
 @[expose] public section
-
 
 assert_not_exists ModuleCat.abelian
 

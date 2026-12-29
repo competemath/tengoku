@@ -2,13 +2,14 @@
 Copyright (c) 2014 Floris van Doorn (c) 2016 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn, Leonardo de Moura, Jeremy Avigad, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Nat.Find
 public import Tengoku.Seed.Data.Set.Basic
-public import Tengoku.Seed.Tactic.ByContra
+
+import Tengoku.Seed.Tactic.ByContra
 
 /-!
 # Further lemmas about the natural numbers
@@ -24,12 +25,11 @@ assert_not_exists RelIso
 
 namespace Nat
 
-/-! ### Sets -/
-
+/-! ## Sets -/
 
 instance Subtype.orderBot (s : Set ℕ) [DecidablePred (· ∈ s)] [h : Nonempty s] : OrderBot s where
   bot := ⟨Nat.find (nonempty_subtype.1 h), Nat.find_spec (nonempty_subtype.1 h)⟩
-  bot_le x := Nat.find_min' _ x.2
+  bot_le x := Nat.find_min' _ x.property
 
 instance Subtype.semilatticeSup (p : ℕ → Prop) : SemilatticeSup (Subtype p) :=
   { Subtype.instLinearOrder p, LinearOrder.toLattice with }

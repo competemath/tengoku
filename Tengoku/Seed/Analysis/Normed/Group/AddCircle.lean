@@ -2,7 +2,7 @@
 Copyright (c) 2022 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,18 +16,16 @@ public import Tengoku.Seed.Topology.Instances.AddCircle.Real  -- shake: keep (us
 We define the normed group structure on `AddCircle p`, for `p : ℝ`. For example if `p = 1` then:
 `‖(x : AddCircle 1)‖ = |x - round x|` for any `x : ℝ` (see `UnitAddCircle.norm_eq`).
 
-## Main definitions:
+## Main definitions
 
 * `AddCircle.norm_eq`: a characterisation of the norm on `AddCircle p`
 
 ## TODO
 
 * The fact `InnerProductGeometry.angle (Real.cos θ) (Real.sin θ) = ‖(θ : Real.Angle)‖`
-
 -/
 
 public section
-
 
 noncomputable section
 
@@ -48,7 +46,7 @@ theorem norm_coe_mul (x : ℝ) (t : ℝ) :
     ‖(↑(t * x) : AddCircle (t * p))‖ = |t| * ‖(x : AddCircle p)‖ := by
   obtain rfl | ht := eq_or_ne t 0
   · simp
-  simp only [norm_eq_infDist, ← Real.norm_eq_abs, ← infDist_smul₀ ht, smul_zero]
+  simp only [norm_eq_infDist, ← Real.norm_eq_abs, ← infDist_smul₀, smul_zero]
   congr 1 with m
   simp_rw [zmultiples, eq_iff_sub_mem, zsmul_eq_mul, mul_left_comm, ← smul_eq_mul, Set.range_smul]
   simp [mem_smul_set_iff_inv_smul_mem₀ ht, mul_sub, ht]
@@ -88,7 +86,7 @@ theorem norm_eq {x : ℝ} : ‖(x : AddCircle p)‖ = |x - round (p⁻¹ * x) * 
 
 theorem norm_eq' (hp : 0 < p) {x : ℝ} : ‖(x : AddCircle p)‖ = p * |p⁻¹ * x - round (p⁻¹ * x)| := by
   conv_rhs =>
-    congr
+    enter [1]
     rw [← abs_eq_self.mpr hp.le]
   rw [← abs_mul, mul_sub, mul_inv_cancel_left₀ hp.ne.symm, norm_eq, mul_comm p]
 

@@ -2,14 +2,14 @@
 Copyright (c) 2023 Shogo Saito. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shogo Saito. Adapted for mathlib by Hunter Monroe
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Ring.List
-public import Tengoku.Seed.Data.Nat.ModEq
-public import Tengoku.Seed.Data.Nat.GCD.BigOperators
 public import Tengoku.Seed.Algebra.Ring.Nat
+public import Tengoku.Seed.Data.Nat.GCD.BigOperators
+public import Tengoku.Seed.Data.Nat.ModEq
 
 /-!
 # Chinese Remainder Theorem
@@ -19,7 +19,7 @@ Gödel's Beta function, which is used in proving Gödel's incompleteness theorem
 
 ## Main result
 
-- `chineseRemainderOfList`: Definition of the Chinese remainder of a list
+* `chineseRemainderOfList`: Definition of the Chinese remainder of a list
 
 ## Tags
 

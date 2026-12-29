@@ -2,7 +2,7 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -126,15 +126,11 @@ theorem «exists» {p : ULift α → Prop} : (∃ x, p x) ↔ ∃ x : α, p (ULi
 @[simp] lemma map_bijective : Bijective (ULift.map f : ULift.{u'} α → ULift.{v'} β) ↔ Bijective f :=
   (down_bijective.of_comp_iff _).trans <| Bijective.of_comp_iff' up_bijective _
 
-@[ext]
-theorem ext (x y : ULift α) (h : x.down = y.down) : x = y :=
-  congrArg up h
-
 @[simp]
 lemma rec_update {β : ULift α → Type*} [DecidableEq α]
     (f : ∀ a, β (.up a)) (a : α) (x : β (.up a)) :
     ULift.rec (update f a x) = update (ULift.rec f) (.up a) x :=
-  Function.rec_update up_injective (ULift.rec ·) (fun _ _ => rfl) (fun
+  Function.rec_update (ULift.rec ·) (fun _ _ => rfl) (fun
     | _, _, .up _, h => (h _ rfl).elim) _ _ _
 
 end ULift

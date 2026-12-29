@@ -2,13 +2,14 @@
 Copyright (c) 2022 Eric Rodriguez. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Eric Rodriguez
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.Localization.FractionRing
-public import Tengoku.Seed.GroupTheory.MonoidLocalization.Cardinality
 public import Tengoku.Seed.RingTheory.OreLocalization.Cardinality
+
+import Tengoku.Seed.GroupTheory.MonoidLocalization.Cardinality
 
 /-!
 # Cardinality of localizations
@@ -23,11 +24,9 @@ submonoid, then your localization is trivial (see `IsLocalization.uniqueOfZeroMe
 * `IsLocalization.cardinalMk_le`: A localization has cardinality no larger than the base ring.
 * `IsLocalization.cardinalMk`: If you don't localize at zero-divisors, the localization of a ring
   has cardinality equal to its base ring.
-
 -/
 
 public section
-
 
 open Cardinal nonZeroDivisors
 

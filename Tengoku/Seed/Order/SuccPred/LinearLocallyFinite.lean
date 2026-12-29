@@ -2,22 +2,24 @@
 Copyright (c) 2022 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Rémy Degenne
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Group.Nat
-public import Tengoku.Seed.Data.Countable.Basic
-public import Tengoku.Seed.Data.Finset.Max
+public import Tengoku.Seed.Basic.Countable.Basic
 public import Tengoku.Seed.Data.Fintype.Pigeonhole
-public import Tengoku.Seed.Logic.Encodable.Basic
 public import Tengoku.Seed.Order.Interval.Finset.Defs
 public import Tengoku.Seed.Order.SuccPred.Archimedean
+
+import Tengoku.Seed.Data.Finset.Max
+import Tengoku.Seed.Logic.Encodable.Basic
 
 /-!
 # Linear locally finite orders
 
 We prove that a `LinearOrder` which is a `LocallyFiniteOrder` also verifies
+
 * `SuccOrder`
 * `PredOrder`
 * `IsSuccArchimedean`
@@ -35,6 +37,7 @@ Furthermore, we show that there is an `OrderIso` between such an order and a sub
 ## Main results
 
 Results about linear locally finite orders:
+
 * `LinearLocallyFiniteOrder.SuccOrder`: a linear locally finite order has a successor function.
 * `LinearLocallyFiniteOrder.PredOrder`: a linear locally finite order has a predecessor
   function.
@@ -45,6 +48,7 @@ Results about linear locally finite orders:
 * `countable_of_linear_succ_pred_arch` : a succ-archimedean linear order is countable.
 
 About `toZ`:
+
 * `orderIsoRangeToZOfLinearSuccPredArch`: `toZ` defines an `OrderIso` between `ι` and its
   range.
 * `orderIsoNatOfLinearSuccPredArch`: if the order has a bot but no top, `toZ` defines an
@@ -53,7 +57,6 @@ About `toZ`:
   `OrderIso` between `ι` and `ℤ`.
 * `orderIsoRangeOfLinearSuccPredArch`: if the order has both a bot and a top, `toZ` gives an
   `OrderIso` between `ι` and `Finset.range ((toZ ⊥ ⊤).toNat + 1)`.
-
 -/
 
 public section
@@ -311,18 +314,9 @@ theorem injective_toZ : Function.Injective (toZ i0) :=
 theorem toZ_le_toZ {i j : ι} : toZ i0 i ≤ toZ i0 j ↔ i ≤ j :=
   toZ_strictMono.le_iff_le
 
-@[deprecated (since := "2026-05-07")]
-alias toZ_le_iff := toZ_le_toZ
-
-@[deprecated toZ_le_toZ (since := "2026-05-06")]
-alias ⟨le_of_toZ_le, toZ_mono⟩ := toZ_le_toZ
-
 @[simp]
 theorem toZ_lt_toZ {i j : ι} : toZ i0 i < toZ i0 j ↔ i < j :=
   toZ_strictMono.lt_iff_lt
-
-@[deprecated (since := "2026-05-07")]
-alias toZ_lt_iff := toZ_lt_toZ
 
 @[simp]
 theorem toZ_inj {i j : ι} : toZ i0 i = toZ i0 j ↔ i = j :=

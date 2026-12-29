@@ -2,7 +2,7 @@
 Copyright (c) 2018 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,7 +13,6 @@ public import Tengoku.Seed.Logic.Equiv.List
 -/
 
 @[expose] public section
-
 
 namespace Equiv
 
@@ -28,8 +27,8 @@ end Equiv
 `LawfulTraversable (Array α)`. These would
 
 1. be implemented directly in terms of `Array` functionality for efficiency, rather than being the
-traversal of some other type transported along an equivalence to `Array α` (as the traversable
-instance for `array` was)
+   traversal of some other type transported along an equivalence to `Array α` (as the traversable
+   instance for `array` was)
 
 2. belong in `Mathlib/Control/Traversable/Instances.lean` instead of this file. -/
 

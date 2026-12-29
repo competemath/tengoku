@@ -2,7 +2,7 @@
 Copyright (c) 2020 Johan Commelin, Damiano Testa. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin, Damiano Testa, Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -42,7 +42,6 @@ assert_not_exists OrderDual
 variable {α : Type*}
 
 /-! ### Lexicographic order -/
-
 
 /-- A type synonym to equip a type with its lexicographic order. -/
 def Lex (α : Type*) :=
@@ -100,7 +99,6 @@ protected def Lex.rec {β : Lex α → Sort*} (h : ∀ a, β (toLex a)) : ∀ a,
 @[simp] lemma Lex.exists {p : Lex α → Prop} : (∃ a, p a) ↔ ∃ a, p (toLex a) := Iff.rfl
 
 /-! ### Colexicographic order -/
-
 
 /-- A type synonym to equip a type with its lexicographic order. -/
 def Colex (α : Type*) :=

@@ -2,13 +2,14 @@
 Copyright (c) 2024 Jakob Stiefel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jakob Stiefel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.RCLike.BoundedContinuous
 public import Tengoku.Seed.Analysis.SpecialFunctions.MulExpNegMulSqIntegral
 public import Tengoku.Seed.MeasureTheory.Measure.HasOuterApproxClosed
+
+import Tengoku.Seed.Analysis.RCLike.BoundedContinuous
 
 /-!
 # Extensionality of finite measures
@@ -41,7 +42,7 @@ theorem ext_of_forall_mem_subalgebra_integral_eq_of_pseudoEMetric_complete_count
     (heq : ∀ g ∈ A, ∫ x, (g : E → 𝕜) x ∂P = ∫ x, (g : E → 𝕜) x ∂P') : P = P' := by
   --consider the real subalgebra of the purely real-valued elements of A
   let A_toReal := (A.restrictScalars ℝ).comap
-    (ofRealAm.compLeftContinuousBounded ℝ lipschitzWith_ofReal)
+    (ofRealAm.compLeftContinuousBounded ℝ lipschitzWith_one_ofReal)
   --the real subalgebra separates points
   have hA_toReal : (A_toReal.map (toContinuousMapₐ ℝ)).SeparatesPoints := by
     rw [RCLike.restrict_toContinuousMap_eq_toContinuousMapStar_restrict]

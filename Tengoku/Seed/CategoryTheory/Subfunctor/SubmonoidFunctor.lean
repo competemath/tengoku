@@ -2,14 +2,15 @@
 Copyright (c) 2026 John Rozmarynowycz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: John Rozmarynowycz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.MonCat.Basic
 public import Tengoku.Seed.Algebra.Group.Submonoid.Operations
-public import Tengoku.Seed.CategoryTheory.ConcreteCategory.EpiMono
 public import Tengoku.Seed.CategoryTheory.Subfunctor.Basic
+
+import Tengoku.Seed.CategoryTheory.ConcreteCategory.EpiMono
 
 /-!
 # Functors of submonoids
@@ -21,7 +22,7 @@ We provide the complete lattice structure and the basic functoriality properties
 
 ## TODO
 
-- Show the Galois connection between `SubmonoidFunctor.image` and `SubmonoidFunctor.comap`
+* Show the Galois connection between `SubmonoidFunctor.image` and `SubmonoidFunctor.comap`
   and provide the related API.
 -/
 
@@ -55,7 +56,7 @@ lemma map_le {U V : C} (f : U ⟶ V) : (S.obj U).map (M.map f).hom ≤ S.obj V :
 /-- The functor of monoids associated to a functor of submonoids. -/
 @[simps obj map]
 def toFunctor : C ⥤ MonCat.{w} where
-  obj _ := MonCat.of (S.obj _)
+  obj _ := ↧(S.obj _)
   map i :=
     MonCat.ofHom <| ((M.map i).hom.submonoidComap (S.obj _)).comp <| Submonoid.inclusion (S.map i)
 

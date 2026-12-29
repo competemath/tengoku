@@ -2,12 +2,11 @@
 Copyright (c) 2021 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.SpecialFunctions.Bernstein
-public import Tengoku.Seed.Topology.Algebra.Algebra
 public import Tengoku.Seed.Topology.ContinuousMap.Compact
 
 /-!
@@ -24,7 +23,6 @@ and then, by precomposing with suitable affine functions,
 -/
 
 public section
-
 
 open ContinuousMap Filter
 
@@ -58,7 +56,7 @@ theorem polynomialFunctions_closure_eq_top (a b : ℝ) :
   · -- We can pullback continuous functions on `[a,b]` to continuous functions on `[0,1]`,
     -- by precomposing with an affine map.
     let W : C(Set.Icc a b, ℝ) →ₐ[ℝ] C(I, ℝ) :=
-      compRightAlgHom ℝ ℝ (iccHomeoI a b h).symm
+      compRightAlgHom ℝ ℝ (iccHomeoI a b h).symm.toContinuousMap
     -- This operation is itself a homeomorphism
     -- (with respect to the norm topologies on continuous functions).
     let W' : C(Set.Icc a b, ℝ) ≃ₜ C(I, ℝ) := (iccHomeoI a b h).arrowCongr (.refl _)

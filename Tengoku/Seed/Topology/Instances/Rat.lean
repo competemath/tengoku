@@ -2,16 +2,17 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.Rat
 public import Tengoku.Seed.Algebra.Module.Rat
-public import Tengoku.Seed.Algebra.Order.Ring.NNRat
 public import Tengoku.Seed.Topology.Algebra.Order.Archimedean
 public import Tengoku.Seed.Topology.Algebra.Ring.Real
 public import Tengoku.Seed.Topology.Instances.Nat
+
+import Tengoku.Seed.Algebra.Order.Ring.NNRat
 
 /-!
 # Topology on the rational numbers
@@ -110,7 +111,7 @@ end Rat
 namespace NNRat
 
 instance : MetricSpace ℚ≥0 :=
-  inferInstanceAs <| MetricSpace (Subtype _)
+  inferInstanceAs <| MetricSpace (Nonneg ℚ)
 
 set_option linter.style.whitespace false in -- linter false positive
 @[simp ←, push_cast]
@@ -118,15 +119,20 @@ lemma dist_eq (p q : ℚ≥0) : dist p q = dist (p : ℚ) (q : ℚ) := rfl
 
 set_option linter.style.whitespace false in -- linter false positive
 @[simp ←, push_cast]
-lemma nndist_eq (p q : ℚ≥0) : nndist p q = nndist (p : ℚ) (q : ℚ) := rfl
+lemma nnDist_eq (p q : ℚ≥0) : nnDist p q = nnDist (p : ℚ) (q : ℚ) := rfl
+
+@[deprecated (since := "2026-11-07")] alias nndist_eq := nnDist_eq
 
 instance : IsTopologicalSemiring ℚ≥0 where
   toContinuousAdd := continuousAdd_induced Nonneg.coeRingHom
   toContinuousMul := continuousMul_induced Nonneg.coeRingHom
 
-instance : ContinuousSub ℚ≥0 := ⟨Continuous.subtype_mk (by fun_prop) _⟩
+instance : ContinuousSub ℚ≥0 := ⟨Continuous.nonnegMk (by fun_prop) _⟩
 
-instance : OrderTopology ℚ≥0 := orderTopology_of_ordConnected (t := Set.Ici 0)
+instance : OrderTopology ℚ≥0 :=
+  ⟨Nonneg.strictMono_val.induced_topology_eq_preorder <| by
+    rw [Nonneg.range_val]; exact Set.ordConnected_Ici⟩
+
 instance : ContinuousInv₀ ℚ≥0 := inferInstance
 
 -- Special case of `IsBoundedSMul.continuousSMul` but this shortcut instance reduces dependencies
@@ -140,6 +146,6 @@ instance {R : Type*} [TopologicalSpace R] [MulAction ℚ R] [MulAction ℚ≥0 R
     fun_prop
 
 instance : ContinuousSMul ℚ≥0 NNReal where
-  continuous_smul := Continuous.subtype_mk (by fun_prop) _
+  continuous_smul := Continuous.nonnegMk (by fun_prop) _
 
 end NNRat

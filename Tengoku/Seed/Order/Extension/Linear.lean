@@ -2,7 +2,7 @@
 Copyright (c) 2021 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ lemma.
 
 @[expose] public section
 
-
 universe u
 
 open Set
@@ -28,7 +27,7 @@ theorem extend_partialOrder {α : Type u} (r : α → α → Prop) [IsPartialOrd
   let S := { s | IsPartialOrder α s }
   have hS : ∀ c, c ⊆ S → IsChain (· ≤ ·) c → ∀ y ∈ c, ∃ ub ∈ S, ∀ z ∈ c, z ≤ ub := by
     rintro c hc₁ hc₂ s hs
-    have := (hc₁ hs).1
+    have := (hc₁ hs).toIsPreorder
     refine ⟨sSup c, ?_, fun z hz => le_sSup hz⟩
     refine
         { refl := ?_
@@ -79,10 +78,13 @@ def LinearExtension (α : Type u) : Type u :=
 
 noncomputable instance {α : Type u} [PartialOrder α] : LinearOrder (LinearExtension α) where
   le := (extend_partialOrder ((· ≤ ·) : α → α → Prop)).choose
-  le_refl := (extend_partialOrder ((· ≤ ·) : α → α → Prop)).choose_spec.1.1.1.1.1
-  le_trans := (extend_partialOrder ((· ≤ ·) : α → α → Prop)).choose_spec.1.1.1.2.1
-  le_antisymm := (extend_partialOrder ((· ≤ ·) : α → α → Prop)).choose_spec.1.1.2.1
-  le_total := (extend_partialOrder ((· ≤ ·) : α → α → Prop)).choose_spec.1.2.1
+  le_refl := extend_partialOrder ((· ≤ ·) : α → α → Prop)
+    |>.choose_spec.1.toIsPartialOrder.toIsPreorder.toRefl.refl
+  le_trans := extend_partialOrder ((· ≤ ·) : α → α → Prop)
+    |>.choose_spec.1.toIsPartialOrder.toIsPreorder.toIsTrans.trans
+  le_antisymm := extend_partialOrder ((· ≤ ·) : α → α → Prop)
+    |>.choose_spec.1.toIsPartialOrder.toAntisymm.antisymm
+  le_total := (extend_partialOrder ((· ≤ ·) : α → α → Prop)).choose_spec.1.toTotal.total
   toDecidableLE := Classical.decRel _
 
 /-- The embedding of `α` into `LinearExtension α` as an order homomorphism. -/

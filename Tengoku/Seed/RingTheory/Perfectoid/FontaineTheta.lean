@@ -2,14 +2,15 @@
 Copyright (c) 2025 Jiedong Jiang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jiedong Jiang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.RingTheory.AdicCompletion.Functoriality
 public import Tengoku.Seed.RingTheory.AdicCompletion.RingHom
 public import Tengoku.Seed.RingTheory.Perfectoid.Untilt
 public import Tengoku.Seed.RingTheory.WittVector.TeichmullerSeries
+
+import Tengoku.Seed.RingTheory.AdicCompletion.Functoriality
 
 /-!
 # Fontaine's θ map
@@ -19,28 +20,32 @@ homomorphism from the Witt vector `𝕎 R♭` of the tilt of a perfectoid ring `
 to `R` itself. Our definition of `θ` does not require that `R` is perfectoid in the first place.
 We only need `R` to be `p`-adically complete.
 
-## Main Definitions
+## Main definitions
+
 * `fontaineTheta` : Fontaine's θ map, which is a ring homomorphism from `𝕎 R♭` to `R`.
 
-## Main Theorems
+## Main results
+
 * `fontaineTheta_teichmuller` : `θ([x])` is the untilt of `x`.
 * `fontaineTheta_surjective` : Fontaine's θ map is surjective.
 
 ## TODO
+
 Establish that our definition (explicit construction of `θ mod p ^ n`) agrees with the
 deformation-theoretic approach via the cotangent complex, as in
-[Bhatt, *Lecture notes for a class on perfectoid spaces*.
+[Bhatt, _Lecture notes for a class on perfectoid spaces_.
 Remark 6.1.7](https://www.math.ias.edu/~bhatt/teaching/mat679w17/lectures.pdf).
 
 ## Tags
+
 Fontaine's theta map, perfectoid theory, p-adic Hodge theory
 
-## Reference
+## References
 
-* [Fontaine, *Sur Certains Types de Représentations p-Adiques du Groupe de Galois d'un Corps Local;
-  Construction d'un Anneau de Barsotti-Tate*][fontaine1982certains]
-* [Fontaine, *Le corps des périodes p-adiques*][fontaine1994corps]
-
+* {cite "fontaine1982certains"}[J.-M. Fontaine,
+  _Sur Certains Types de Représentations p-Adiques du Groupe de Galois d'un Corps Local;
+  Construction d'un Anneau de Barsotti-Tate_]
+* {cite "fontaine1994corps"}[J.-M. Fontaine, _Le corps des périodes p-adiques_]
 -/
 
 @[expose] public section

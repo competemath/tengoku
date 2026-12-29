@@ -2,13 +2,14 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Basic.Finite.Prod
 public import Tengoku.Seed.Data.Finset.Lattice.Prod
-public import Tengoku.Seed.Data.Finite.Prod
-public import Tengoku.Seed.Data.Set.Lattice.Image
+
+import Tengoku.Seed.Data.Set.Lattice.Image
 
 /-!
 # N-ary images of finsets
@@ -110,7 +111,6 @@ theorem image₂_nonempty_iff : (image₂ f s t).Nonempty ↔ s.Nonempty ∧ t.N
   rw [← coe_nonempty, coe_image₂]
   exact image2_nonempty_iff
 
-@[aesop safe apply (rule_sets := [finsetNonempty])]
 theorem Nonempty.image₂ (hs : s.Nonempty) (ht : t.Nonempty) : (image₂ f s t).Nonempty :=
   image₂_nonempty_iff.2 ⟨hs, ht⟩
 

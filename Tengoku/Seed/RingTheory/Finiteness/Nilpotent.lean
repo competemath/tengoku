@@ -2,7 +2,7 @@
 Copyright (c) 2020 Johan Commelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johan Commelin
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,7 +13,6 @@ import Tengoku.Seed.Data.Fintype.Order
 
 /-!
 # Nilpotent maps on finite modules
-
 -/
 
 public section
@@ -47,8 +46,8 @@ theorem isNilpotent_transpose_iff :
 
 theorem isNilpotent_iff :
     IsNilpotent A ↔ ∀ v, ∃ n : ℕ, A ^ n *ᵥ v = 0 := by
-  simp_rw [← isNilpotent_toLin'_iff, Module.End.isNilpotent_iff_of_finite, ← toLin'_pow,
-    toLin'_apply]
+  simp_rw [← isNilpotent_mulVecLin_iff, Module.End.isNilpotent_iff_of_finite, ← mulVecLin_pow,
+    mulVecLin_apply]
 
 theorem isNilpotent_iff_forall_row :
     IsNilpotent A ↔ ∀ i, ∃ n : ℕ, (A ^ n).row i = 0 := by

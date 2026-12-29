@@ -2,14 +2,14 @@
 Copyright (c) 2020 Frédéric Dupuis. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Frédéric Dupuis
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Convex.Function
 public import Tengoku.Seed.Topology.Algebra.Affine
-public import Tengoku.Seed.Topology.Order.LocalExtr
 public import Tengoku.Seed.Topology.MetricSpace.Pseudo.Lemmas
+public import Tengoku.Seed.Topology.Order.LocalExtr
 
 /-!
 # Minima and maxima of convex functions
@@ -20,17 +20,17 @@ a global minimum, and likewise for concave functions.
 
 public section
 
-
 variable {E β : Type*} [AddCommGroup E] [TopologicalSpace E] [Module ℝ E] [IsTopologicalAddGroup E]
   [ContinuousSMul ℝ E] [AddCommGroup β] [PartialOrder β] [IsOrderedAddMonoid β]
   [Module ℝ β] [IsOrderedModule ℝ β] [PosSMulReflectLE ℝ β] {s : Set E}
 
-open Set Filter Function Topology
+open Set Filter Function
 
-/-- Helper lemma for the more general case: `IsMinOn.of_isLocalMinOn_of_convexOn`.
-@isnad1 id=isminon.3h4v.s8.265e88e8cbe5 from=seed src=0 shape=26c301de vocab=754a1809
--/
-theorem IsMinOn.of_isLocalMinOn_of_convexOn_Icc {f : ℝ → β} {a b : ℝ} (a_lt_b : a < b)
+open scoped Topology
+
+/-- Helper lemma for the more general case: `IsMinOn.of_isLocalMinOn_of_convexOn`. -/
+@[to_dual]
+private theorem IsMinOn.of_isLocalMinOn_of_convexOn_Icc {f : ℝ → β} {a b : ℝ} (a_lt_b : a < b)
     (h_local_min : IsLocalMinOn f (Icc a b) a) (h_conv : ConvexOn ℝ (Icc a b) f) :
     IsMinOn f (Icc a b) a := by
   rintro c hc
@@ -50,9 +50,9 @@ theorem IsMinOn.of_isLocalMinOn_of_convexOn_Icc {f : ℝ → β} {a b : ℝ} (a_
     _ ≤ f (ya * a + yc * c) := hfy
     _ ≤ ya • f a + yc • f c := h_conv.2 (left_mem_Icc.2 a_lt_b.le) hc ya₀ yc₀.le yac
 
-/-- A local minimum of a convex function is a global minimum, restricted to a set `s`.
-@isnad1 id=isminon.3h5v.s8.401d78c5c233 from=seed src=0 shape=906515b9 vocab=8470cb84
--/
+/-- A local minimum of a convex function is a global minimum, restricted to a set `s`. -/
+@[to_dual
+/-- A local maximum of a concave function is a global maximum, restricted to a set `s`. -/]
 theorem IsMinOn.of_isLocalMinOn_of_convexOn {f : E → β} {a : E} (a_in_s : a ∈ s)
     (h_localmin : IsLocalMinOn f s a) (h_conv : ConvexOn ℝ s f) : IsMinOn f s a := by
   intro x x_in_s
@@ -71,23 +71,9 @@ theorem IsMinOn.of_isLocalMinOn_of_convexOn {f : E → β} {a : E} (a_in_s : a �
     exact (h_conv.comp_affineMap g).subset h_maps (convex_Icc 0 1)
   simpa only [hg0, hg1, comp_apply, mem_ofPred_eq] using fg_min_on (right_mem_Icc.2 zero_le_one)
 
-/-- A local maximum of a concave function is a global maximum, restricted to a set `s`.
-@isnad1 id=ismaxon.3h5v.s8.85d9e5287fd7 from=seed src=0 shape=906515b9 vocab=c43f100e
--/
-theorem IsMaxOn.of_isLocalMaxOn_of_concaveOn {f : E → β} {a : E} (a_in_s : a ∈ s)
-    (h_localmax : IsLocalMaxOn f s a) (h_conc : ConcaveOn ℝ s f) : IsMaxOn f s a :=
-  IsMinOn.of_isLocalMinOn_of_convexOn (β := βᵒᵈ) a_in_s h_localmax h_conc
-
-/-- A local minimum of a convex function is a global minimum.
-@isnad1 id=le.2h5v.s8.1e0ab8aa0c7c from=seed src=0 shape=44bd8ade vocab=c6bcfcab
--/
+/-- A local minimum of a convex function is a global minimum. -/
+@[to_dual /-- A local maximum of a concave function is a global maximum. -/]
 theorem IsMinOn.of_isLocalMin_of_convex_univ {f : E → β} {a : E} (h_local_min : IsLocalMin f a)
     (h_conv : ConvexOn ℝ univ f) : ∀ x, f a ≤ f x := fun x =>
-  (IsMinOn.of_isLocalMinOn_of_convexOn (mem_univ a) (h_local_min.on univ) h_conv) (mem_univ x)
-
-/-- A local maximum of a concave function is a global maximum.
-@isnad1 id=le.2h5v.s8.0b18cf91557e from=seed src=0 shape=5bd941e6 vocab=37683f1b
--/
-theorem IsMaxOn.of_isLocalMax_of_convex_univ {f : E → β} {a : E} (h_local_max : IsLocalMax f a)
-    (h_conc : ConcaveOn ℝ univ f) : ∀ x, f x ≤ f a :=
-  IsMinOn.of_isLocalMin_of_convex_univ (β := βᵒᵈ) h_local_max h_conc
+  (IsMinOn.of_isLocalMinOn_of_convexOn (mem_univ a) (h_local_min.isLocalMinOn univ) h_conv)
+    (mem_univ x)

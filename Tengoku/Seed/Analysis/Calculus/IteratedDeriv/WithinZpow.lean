@@ -2,19 +2,20 @@
 Copyright (c) 2025 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Calculus.IteratedDeriv.Defs
-public import Tengoku.Seed.Analysis.Calculus.Deriv.ZPow
+
+import Tengoku.Seed.Analysis.Calculus.Deriv.ZPow
 
 /-!
 # Derivatives of `x ^ m`, `m : ℤ` within an open set
 
 In this file we prove theorems about iterated derivatives of `x ^ m`, `m : ℤ` within an open set.
 
-## Keywords
+## Tags
 
 iterated, derivative, power, open set
 -/

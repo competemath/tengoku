@@ -2,14 +2,13 @@
 Copyright (c) 2020 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Cartesian
-public import Tengoku.Seed.CategoryTheory.Limits.Presheaf
+public import Tengoku.Seed.CategoryTheory.Functor.KanExtension.RestrictedYoneda
 public import Tengoku.Seed.CategoryTheory.Monoidal.Cartesian.FunctorCategory
-public import Tengoku.Seed.CategoryTheory.Monoidal.Types.Basic
+public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Cartesian
 
 /-!
 # Cartesian closure of Type
@@ -20,7 +19,6 @@ Note this implies that the category of presheaves on a small category `C` is Car
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 
@@ -47,38 +45,32 @@ instance (X : Type v₁) : (tensorLeft X).IsLeftAdjoint :=
 instance : MonoidalClosed (Type v₁) := MonoidalClosed.mk
   fun X => Closed.mk _ (Types.tensorProductAdjunction X)
 
-instance {C : Type v₁} [SmallCategory C] : MonoidalClosed (C ⥤ Type v₁) :=
+/-- The category of functors from a small category to types is monoidal closed.
+Use the instance in `Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes` instead. -/
+@[deprecated "Use the instance in `Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes` instead"
+  (since := "2026-09-25"),
+instance_reducible]
+def cartesianClosedFunctorToTypesSmall {C : Type v₁} [SmallCategory C] :
+    MonoidalClosed (C ⥤ Type v₁) :=
   MonoidalClosed.mk fun F => by
-    haveI : ∀ X : Type v₁, PreservesColimits (tensorLeft X) := by infer_instance
     letI : PreservesColimits (tensorLeft F) := ⟨by infer_instance⟩
     have := Presheaf.isLeftAdjoint_of_preservesColimits.{v₁} (tensorLeft F)
     exact Closed.mk _ (Adjunction.ofIsLeftAdjoint (tensorLeft F))
 
 -- TODO: once we have `MonoidalClosed` instances for functor categories into general monoidal
 -- closed categories, replace this with that, as it will be a more explicit construction.
-attribute [local instance] uliftCategory in
+attribute [local instance] uliftCategory cartesianClosedFunctorToTypesSmall in
 /-- This is not a good instance because of the universe levels. Below is the instance where the
 target category is `Type (max u₁ v₁)`. -/
-@[instance_reducible]
+@[deprecated "Use the instance in `Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes` instead"
+  (since := "2026-09-25"),
+instance_reducible]
 def cartesianClosedFunctorToTypes {C : Type u₁} [Category.{v₁} C] :
     MonoidalClosed (C ⥤ Type (max u₁ v₁ u₂)) :=
   let e : (ULiftHom.{max u₁ v₁ u₂} (ULift.{max u₁ v₁ u₂} C)) ⥤ Type (max u₁ v₁ u₂) ≌
       C ⥤ Type (max u₁ v₁ u₂) :=
       Functor.asEquivalence ((Functor.whiskeringLeft _ _ _).obj
         (ULift.equivalence.trans ULiftHom.equiv).functor)
-  cartesianClosedOfEquiv e
-
--- TODO: once we have `MonoidalClosed` instances for functor categories into general monoidal
--- closed categories, replace this with that, as it will be a more explicit construction.
-instance {C : Type u₁} [Category.{v₁} C] : MonoidalClosed (C ⥤ Type (max u₁ v₁)) :=
-  cartesianClosedFunctorToTypes
-
--- TODO: once we have `MonoidalClosed` instances for functor categories into general monoidal
--- closed categories, replace this with that, as it will be a more explicit construction.
-instance {C : Type u₁} [Category.{v₁} C] [EssentiallySmall.{v₁} C] :
-    MonoidalClosed (C ⥤ Type v₁) :=
-  let e : (SmallModel C) ⥤ Type v₁ ≌ C ⥤ Type v₁ :=
-    Functor.asEquivalence ((Functor.whiskeringLeft _ _ _).obj (equivSmallModel _).functor)
   cartesianClosedOfEquiv e
 
 end MonoidalClosed

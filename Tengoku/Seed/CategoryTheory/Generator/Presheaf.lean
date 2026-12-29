@@ -2,12 +2,11 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Generator.Basic
-public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Basic
 
 /-!
 # Generators in the category of presheaves
@@ -15,7 +14,6 @@ public import Tengoku.Seed.CategoryTheory.Limits.FunctorCategory.Basic
 In this file, we show that if `A` is a category with zero morphisms that
 has a separator (and suitable coproducts), then the category of
 presheaves `Cᵒᵖ ⥤ A` also has a separator.
-
 -/
 
 @[expose] public section

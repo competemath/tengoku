@@ -1,5 +1,5 @@
 /-
-Changed for Tengoku: copied from ProofWidgets (leanprover-community/ProofWidgets4 at a8acbfd87375); import paths rewritten.
+Changed for Tengoku: copied from ProofWidgets (leanprover-community/ProofWidgets4 at 1e899575261f); import paths rewritten.
 -/
 module
 
@@ -13,11 +13,11 @@ open Lean
 /-- Props for the `FilterDetails` component. -/
 structure FilterDetailsProps where
   /-- Contents of the `<summary>`. -/
-  summary : Html
+  summary : ProofWidgets.Html
   /-- What is shown in the filtered state. -/
-  filtered : Html
+  filtered : ProofWidgets.Html
   /-- What is shown in the non-filtered state. -/
-  all : Html
+  all : ProofWidgets.Html
   /-- Whether to start in the filtered state. -/
   initiallyFiltered : Bool := true
   deriving Server.RpcEncodable

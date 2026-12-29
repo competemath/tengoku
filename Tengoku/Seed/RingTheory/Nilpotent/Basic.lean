@@ -2,18 +2,16 @@
 Copyright (c) 2021 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Finprod
-public import Tengoku.Seed.Algebra.FiniteSupport.Defs
-public import Tengoku.Seed.Algebra.GroupWithZero.Action.Defs
 public import Tengoku.Seed.Algebra.GroupWithZero.NonZeroDivisors
-public import Tengoku.Seed.Algebra.Ring.GeomSum
 public import Tengoku.Seed.Data.Nat.Choose.Sum
-public import Tengoku.Seed.Order.Lattice.Nat
 public import Tengoku.Seed.RingTheory.Nilpotent.Defs
+
+import Tengoku.Seed.Algebra.Ring.GeomSum
 
 /-!
 # Nilpotent elements
@@ -23,13 +21,11 @@ nilpotent elements are closed under many operations.
 
 For the definition of `nilradical`, see `Mathlib/RingTheory/Nilpotent/Lemmas.lean`.
 
-
 ## Main definitions
 
   * `isNilpotent_neg_iff`
   * `Commute.isNilpotent_add`
   * `Commute.isNilpotent_sub`
-
 -/
 
 public section
@@ -121,6 +117,9 @@ theorem Prime.isRadical [CommMonoidWithZero R] {y : R} (hy : Prime y) : IsRadica
 theorem zero_isRadical_iff [MonoidWithZero R] : IsRadical (0 : R) ↔ IsReduced R := by
   simp_rw [isReduced_iff, IsNilpotent, exists_imp, ← zero_dvd_iff]
   exact forall_comm
+
+lemma isRadical_zero [MonoidWithZero R] [IsReduced R] : _root_.IsRadical (0 : R) := by
+  simpa [zero_isRadical_iff]
 
 theorem isReduced_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
     IsReduced R ↔ ∀ x : R, x ^ k = 0 → x = 0 := by

@@ -2,12 +2,13 @@
 Copyright (c) 2025 Xavier Généreux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Xavier Généreux, María Inés de Frutos Fernández
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.Adjoin.Polynomial.Basic
 public import Tengoku.Seed.RingTheory.Polynomial.Tower
+
 /-!
 # Adjoin one single element
 
@@ -16,7 +17,6 @@ This file contains basic results on `Algebra.adjoin`, specifically on adjoining 
 ## Tags
 
 adjoin, algebra, ringhom
-
 -/
 
 @[expose] public section
@@ -40,17 +40,11 @@ def RingHom.adjoinAlgebraMap :
 theorem RingHom.adjoinAlgebraMap_apply (x : A[b]) :
     (RingHom.adjoinAlgebraMap b x (C := C) : C) = algebraMap B C x := rfl
 
-@[deprecated (since := "2026-02-27")]
-alias RingHom.adjoin_algebraMap_apply := RingHom.adjoinAlgebraMap_apply
-
 theorem RingHom.adjoinAlgebraMap_surjective :
     Function.Surjective (RingHom.adjoinAlgebraMap (A := A) b (C := C)) := by
   intro c
   obtain ⟨p, hp⟩ := adjoin_eq_exists_aeval A (algebraMap B C b) c
   aesop (add safe ((aeval_algebraMap_apply C b p).symm))
-
-@[deprecated (since := "2026-02-27")]
-alias RingHom.adjoin_algebraMap_surjective := RingHom.adjoinAlgebraMap_surjective
 
 instance : Algebra A[b] A[(algebraMap B C) b] :=
   RingHom.toAlgebra (RingHom.adjoinAlgebraMap b)
@@ -58,7 +52,7 @@ instance : Algebra A[b] A[(algebraMap B C) b] :=
 instance : IsScalarTower A[b] A[(algebraMap B C) b] C :=
   IsScalarTower.of_algebraMap_eq' rfl
 
-/-- If the `algebraMap` injective then we have a Ring isomorphism between A[b] and A[↑b]. -/
+/-- If the `algebraMap` injective then we have a Ring isomorphism between `A[b]` and `A[↑b]`. -/
 noncomputable def RingHom.adjoinAlgebraMapEquiv [FaithfulSMul B C] :
     A[b] ≃+* A[(algebraMap B C) b] := by
   apply RingEquiv.ofBijective (RingHom.adjoinAlgebraMap b)

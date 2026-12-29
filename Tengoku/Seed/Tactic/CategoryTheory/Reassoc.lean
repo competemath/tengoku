@@ -2,12 +2,11 @@
 Copyright (c) 2022 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Robin Carlier
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Functor.Basic
-public import Tengoku.Seed.Util.AddRelatedDecl
 
 /-!
 # The `reassoc` attribute
@@ -111,7 +110,7 @@ and returns a proof of the reassociation lemma.
 Handlers are considered in order of registration.
 They are applied directly to the equation in the body of the forall.
 -/
-def registerReassocExpr (f : Expr → MetaM (Expr × Array MVarId)) : IO Unit := do
+def registerReassocExpr (f : Expr → MetaM (Expr × Array MVarId)) : BaseIO Unit := do
   reassocImplRef.modify (·.push f)
 
 /--

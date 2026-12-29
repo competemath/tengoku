@@ -2,12 +2,13 @@
 Copyright (c) 2026 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.SpecialFunctions.Log.Summable
 public import Tengoku.Seed.Analysis.Normed.Group.Tannery
+
+import Tengoku.Seed.Analysis.SpecialFunctions.Log.Summable
 
 /-!
 # Infinite products in normed rings
@@ -23,7 +24,9 @@ This file proves a dominated convergence theorem for infinite products of terms 
   `∏' k, (1 + f n k) → ∏' k, (1 + g k)`.
 -/
 
-open Topology Filter
+open Filter
+
+open scoped Topology
 
 variable {α R β : Type*} [NormedCommRing R] [NormOneClass R] [CompleteSpace R] {g : β → R}
   {bound : β → ℝ}
@@ -47,7 +50,7 @@ public theorem tendsto_tprod_one_add_of_dominated_convergence {𝓕 : Filter α}
       (fun i ↦ (norm_nonneg (g i)).trans (h_bound_g i)) h_sum)
       (tendsto_finsetProd · fun i _ ↦ hab i)
       (h_bound.mono fun n hn s ↦ (Finset.norm_prod_le s (f n)).trans
-      (Finset.prod_le_prod (by grind) (by grind)))
+      (Finset.prod_le_prod₀ (by grind) (by grind)))
   apply this.congr' (h_bound.mono fun n hn ↦ ?_)
   rw [tprod_one_add]
   exact summable_finsetProd_of_summable_norm <| h_sum.of_nonneg_of_le (by grind) hn

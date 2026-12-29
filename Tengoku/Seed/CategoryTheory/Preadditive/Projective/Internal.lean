@@ -2,7 +2,7 @@
 Copyright (c) 2025 Dagur Asgeirsson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson, Jonas van der Schaaf
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -10,7 +10,6 @@ public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.Retract
 
 /-!
-
 # Internal projectivity
 
 This file defines internal projectivity of objects `P` in a category `C` as a class
@@ -20,7 +19,7 @@ is internally projective (see `InternallyProjective.ofRetract`).
 
 This property is important in the setting of light condensed abelian groups, when establishing
 the solid theory (see the lecture series on analytic stacks:
-https://www.youtube.com/playlist?list=PLx5f8IelFRgGmu6gmL-Kf_Rl_6Mm7juZO).
+{url}`https://www.youtube.com/playlist?list=PLx5f8IelFRgGmu6gmL-Kf_Rl_6Mm7juZO`).
 -/
 
 @[expose] public section
@@ -36,13 +35,13 @@ namespace CategoryTheory
 variable {C : Type*} [Category* C] [MonoidalCategory C] [MonoidalClosed C]
 
 /--
-An object `P : C` is *internally projective* if the functor `P ⟶[C] -` taking internal homs
+An object `P : C` is _internally projective_ if the functor `P ⟶[C] -` taking internal homs
 out of `P` preserves epimorphisms.
 -/
 def isInternallyProjective : ObjectProperty C := fun P ↦ (ihom P).PreservesEpimorphisms
 
 /--
-An object `P : C` is *internally projective* if the functor `P ⟶[C] -` taking internal homs
+An object `P : C` is _internally projective_ if the functor `P ⟶[C] -` taking internal homs
 out of `P` preserves epimorphisms.
 -/
 abbrev InternallyProjective (P : C) := isInternallyProjective.Is P

@@ -2,7 +2,7 @@
 Copyright (c) 2026 Jack McKoen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jack McKoen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -32,9 +32,7 @@ variable {C₁ : Type u₁} {C₂ : Type u₂} {C₃ : Type u₃}
   {f₁ : X₁ ⟶ Y₁} {f₂ : X₂ ⟶ Y₂}
 
 /-- The induced pushout map (Leibniz pushout) of an `F.PushoutObjObj` is a monomorphism if its
-naturality square is a pullback and the morphisms being pulled back are monomorphisms.
-@isnad1 id=mono.1h11v.s9.08673c34c8aa from=seed src=0 shape=bc03704e vocab=d76f49f9
--/
+naturality square is a pullback and the morphisms being pulled back are monomorphisms. -/
 theorem mono_ι_of_isPullback [Adhesive C₃] (sq : F.PushoutObjObj f₁ f₂)
     (h : IsPullback ((F.map f₁).app X₂) ((F.obj X₁).map f₂) ((F.obj Y₁).map f₂) ((F.map f₁).app Y₂))
     [Mono ((F.obj Y₁).map f₂)] [Mono ((F.map f₁).app Y₂)] : Mono sq.ι := by

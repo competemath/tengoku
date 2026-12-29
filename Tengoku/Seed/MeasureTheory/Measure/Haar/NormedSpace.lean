@@ -2,16 +2,15 @@
 Copyright (c) 2020 Floris van Doorn. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Floris van Doorn, Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Tengoku.Seed.MeasureTheory.Integral.Bochner.Set
+public import Tengoku.Seed.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
 # Basic properties of Haar measures on real vector spaces
-
 -/
 
 public section
@@ -93,7 +92,7 @@ thanks to the convention that a non-integrable function has integral zero. -/
 theorem integral_comp_smul (f : E → F) (R : ℝ) :
     ∫ x, f (R • x) ∂μ = |(R ^ finrank ℝ E)⁻¹| • ∫ x, f x ∂μ := by
   by_cases hF : CompleteSpace F; swap
-  · simp [integral, hF]
+  · simp [integral_of_not_completeSpace, hF]
   rcases eq_or_ne R 0 with (rfl | hR)
   · simp only [zero_smul, integral_const]
     rcases Nat.eq_zero_or_pos (finrank ℝ E) with (hE | hE)

@@ -2,7 +2,7 @@
 Copyright (c) 2022 Yuma Mizuno. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yuma Mizuno
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,6 +12,7 @@ public import Tengoku.Seed.CategoryTheory.Bicategory.Modification.Oplax
 # Bicategories of oplax functors
 
 Given bicategories `B` and `C`, we give bicategory structures on `B ⥤ᵒᵖᴸ C` whose
+
 * objects are oplax functors,
 * 1-morphisms are lax or oplax natural transformations, and
 * 2-morphisms are modifications.
@@ -75,8 +76,8 @@ def whiskerRight {η θ : F ⟶ G} (Γ : η ⟶ θ) (ι : G ⟶ H) : η ≫ ι �
 set_option backward.defeqAttrib.useBackward true in
 /-- Associator for the vertical composition of lax natural transformations. -/
 @[simps!]
-def associator (η : F ⟶ G) (θ : G ⟶ H) (ι : H ⟶ I) : (η ≫ θ) ≫ ι ≅ η ≫ θ ≫ ι := by
-  exact isoMk (fun a ↦ α_ (η.app a) (θ.app a) (ι.app a)) <| by
+def associator (η : F ⟶ G) (θ : G ⟶ H) (ι : H ⟶ I) : (η ≫ θ) ≫ ι ≅ η ≫ θ ≫ ι :=
+  isoMk (fun a ↦ α_ (η.app a) (θ.app a) (ι.app a)) <| by
     intro a b f
     dsimp only [comp_app, comp_naturality]
     bicategory

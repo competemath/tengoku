@@ -2,7 +2,7 @@
 Copyright (c) 2022 Jake Levinson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jake Levinson
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,7 @@ strictly-increasing top-to-bottom along columns (i.e. for fixed `j`).
 
 An example of an SSYT of shape `μ = [4, 2, 1]` is:
 
-```text
+```code text
 0 0 0 2
 1 1
 2
@@ -25,7 +25,6 @@ An example of an SSYT of shape `μ = [4, 2, 1]` is:
 
 We represent a semistandard Young tableau as a function `ℕ → ℕ → ℕ`, which is required to be zero
 for all pairs `(i, j) ∉ μ` and to satisfy the row-weak and column-strict conditions on `μ`.
-
 
 ## Main definitions
 
@@ -41,19 +40,18 @@ Semistandard Young tableau
 
 ## References
 
-<https://en.wikipedia.org/wiki/Young_tableau>
-
+{url}`https://en.wikipedia.org/wiki/Young_tableau`
 -/
 
 @[expose] public section
-
 
 /-- A semistandard Young tableau is a filling of the cells of a Young diagram by natural
 numbers, such that the entries in each row are weakly increasing (left to right), and the entries
 in each column are strictly increasing (top to bottom).
 
 Here, a semistandard Young tableau is represented as an unrestricted function `ℕ → ℕ → ℕ` that, for
-reasons of extensionality, is required to vanish outside `μ`. -/
+reasons of extensionality, is required to vanish outside `μ`.
+-/
 structure SemistandardYoungTableau (μ : YoungDiagram) where
   /-- `entry i j` is value of the `(i, j)` entry of the SSYT `μ`. -/
   entry : ℕ → ℕ → ℕ
@@ -66,6 +64,7 @@ structure SemistandardYoungTableau (μ : YoungDiagram) where
 
 namespace SemistandardYoungTableau
 
+@[macro_inline]
 instance instFunLike {μ : YoungDiagram} : FunLike (SemistandardYoungTableau μ) ℕ (ℕ → ℕ) where
   coe := SemistandardYoungTableau.entry
   coe_injective T T' h := by
@@ -74,9 +73,11 @@ instance instFunLike {μ : YoungDiagram} : FunLike (SemistandardYoungTableau μ)
     congr
 
 @[simp]
-theorem to_fun_eq_coe {μ : YoungDiagram} {T : SemistandardYoungTableau μ} :
+theorem entry_eq_coe {μ : YoungDiagram} {T : SemistandardYoungTableau μ} :
     T.entry = (T : ℕ → ℕ → ℕ) :=
   rfl
+
+@[deprecated (since := "2026-12-09")] alias to_fun_eq_coe := entry_eq_coe
 
 @[ext]
 theorem ext {μ : YoungDiagram} {T T' : SemistandardYoungTableau μ} (h : ∀ i j, T i j = T' i j) :

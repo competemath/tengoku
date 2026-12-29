@@ -2,22 +2,23 @@
 Copyright (c) 2026 Yongle Hu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yongle Hu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.GroupTheory.MonoidLocalization.UniqueFactorization
 public import Tengoku.Seed.RingTheory.Ideal.KrullsHeightTheorem
-public import Tengoku.Seed.RingTheory.Localization.Away.Lemmas
-public import Tengoku.Seed.RingTheory.UniqueFactorizationDomain.Kaplansky
+
+import Tengoku.Seed.GroupTheory.MonoidLocalization.UniqueFactorization
+import Tengoku.Seed.RingTheory.Localization.Away.Lemmas
+import Tengoku.Seed.RingTheory.UniqueFactorizationDomain.Kaplansky
 
 /-!
 # UFD criteria via height `1` prime ideals and localization
 
 ## Main results
+
 * `UniqueFactorizationMonoid.iff_forall_isPrincipal_of_height_eq_one` : Let `R` be a
   Noetherian domain. Then `R` is a UFD if and only if every height `1` prime ideal is principal.
-
 * `UniqueFactorizationMonoid.iff_localizationAway_of_prime` : Let `R` be a Noetherian domain,
   `x ∈ R` be a prime element. Then `R` is a UFD if and only if `Rₓ` is a UFD.
 -/

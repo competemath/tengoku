@@ -2,13 +2,14 @@
 Copyright (c) 2022 Michael Stoll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michael Stoll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Int.Range
 public import Tengoku.Seed.Data.ZMod.Basic
 public import Tengoku.Seed.NumberTheory.MulChar.Basic
+
+import Tengoku.Seed.Data.Int.Range
 
 /-!
 # Quadratic characters on ℤ/nℤ
@@ -24,14 +25,12 @@ quadratic character, zmod
 
 @[expose] public section
 
-
 /-!
 ### Quadratic characters mod 4 and 8
 
 We define the primitive quadratic characters `χ₄` on `ZMod 4`
 and `χ₈`, `χ₈'` on `ZMod 8`.
 -/
-
 
 namespace ZMod
 

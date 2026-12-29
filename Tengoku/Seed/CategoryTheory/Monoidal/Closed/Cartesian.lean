@@ -2,12 +2,12 @@
 Copyright (c) 2020 Bhavik Mehta, Edward Ayers, Thomas Read. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta, Edward Ayers, Thomas Read
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
 public import Tengoku.Seed.CategoryTheory.Monoidal.Cartesian.Basic
+public import Tengoku.Seed.CategoryTheory.Monoidal.Closed.Basic
 
 /-!
 # Cartesian closed categories
@@ -17,7 +17,6 @@ instances. There used to be a separate definition `CartesianClosed`, with its ow
 this ended up as a duplicate of the former. Now, `CartesianClosed` and the surrounding API has been
 deprecated, and the API for `MonoidalClosed` should be used instead. This file now contains a few
 basic constructions for cartesian closed categories.
-
 -/
 
 @[expose] public section
@@ -130,7 +129,8 @@ section Functor
 
 variable [CartesianMonoidalCategory D]
 
-/-- Transport the property of being Cartesian closed across an equivalence of categories.
+/--
+Transport the property of being Cartesian closed across an equivalence of categories.
 
 Note we didn't require any coherence between the choice of finite products here, since we transport
 along the `prodComparison` isomorphism.

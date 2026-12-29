@@ -2,7 +2,7 @@
 Copyright (c) 2026 Daniel Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Daniel Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,6 +12,8 @@ public import Tengoku.Seed.LinearAlgebra.ExteriorPower.Basis
 /-!
 # Basis for `ExteriorAlgebra`
 -/
+
+open scoped Finset
 
 @[expose] public section
 
@@ -34,10 +36,10 @@ noncomputable def _root_.Module.Basis.ExteriorAlgebra : Basis (Finset I) R (Exte
     Set.powersetCard.prodEquiv
 
 lemma basis_apply (s : Finset I) :
-    b.ExteriorAlgebra s = ιMulti_family R s.card b (prodEquiv.symm s).2 := by
+    b.ExteriorAlgebra s = ιMulti_family R #s b (prodEquiv.symm s).2 := by
   simp [Basis.ExteriorAlgebra]
 
-lemma basis_apply_ofCard {s : Finset I} (s_card : s.card = n) :
+lemma basis_apply_ofCard {s : Finset I} (s_card : #s = n) :
     b.ExteriorAlgebra s = ιMulti_family R n b (ofCard s_card) := by
   subst s_card
   simp [basis_apply]

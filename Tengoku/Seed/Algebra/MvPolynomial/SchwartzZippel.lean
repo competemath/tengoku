@@ -2,19 +2,19 @@
 Copyright (c) 2023 Bolton Bailey. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bolton Bailey, Yaël Dillies, Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Field
-public import Tengoku.Seed.Algebra.MvPolynomial.Equiv
 public import Tengoku.Seed.Algebra.MvPolynomial.Variables
-public import Tengoku.Seed.Algebra.Order.GroupWithZero.Finset
-public import Tengoku.Seed.Algebra.Order.Ring.Finset
-public import Tengoku.Seed.Algebra.Polynomial.Roots
-public import Tengoku.Seed.Data.Fin.Tuple.Finset
-public import Tengoku.Seed.Tactic.Positivity.Finset
-public import Tengoku.Seed.Tactic.GCongr
+
+import Tengoku.Seed.Algebra.BigOperators.Field
+import Tengoku.Seed.Algebra.MvPolynomial.Equiv
+import Tengoku.Seed.Algebra.Order.GroupWithZero.Finset
+import Tengoku.Seed.Algebra.Order.Ring.Finset
+import Tengoku.Seed.Algebra.Polynomial.Roots
+import Tengoku.Seed.Data.Fin.Tuple.Finset
+import Tengoku.Seed.Tactic.Positivity.Finset
 
 /-!
 # The Schwartz-Zippel lemma
@@ -30,13 +30,13 @@ of the field. This lemma is useful as a probabilistic polynomial identity test.
 
 ## Main results
 
-- `MvPolynomial.schwartz_zippel_sup_sum`:
+* `MvPolynomial.schwartz_zippel_sup_sum`:
   Sharper version of Schwartz-Zippel for a dependent product of sets `S i`, with the RHS being
   the supremum of `∑ i, degᵢ s / #(S i)` ranging over monomials `s` of the polynomial.
-- `MvPolynomial.schwartz_zippel_sum_degreeOf`:
+* `MvPolynomial.schwartz_zippel_sum_degreeOf`:
   Schwartz-Zippel for a dependent product of sets `S i`,
   with the RHS being the sum of `degᵢ p / #(S i)`.
-- `MvPolynomial.schwartz_zippel_totalDegree`:
+* `MvPolynomial.schwartz_zippel_totalDegree`:
   Nondependent version of `schwartz_zippel_sup_sum`, with the RHS being `p.totalDegree / #S`.
 
 ## TODO
@@ -48,9 +48,11 @@ of the field. This lemma is useful as a probabilistic polynomial identity test.
 
 ## References
 
-* [demillo_lipton_1978]
-* [schwartz_1980]
-* [zippel_1979]
+* {cite "demillo_lipton_1978"}[R. A. DeMillo, R. J. Lipton,
+  _A probabilistic remark on algebraic program testing_]
+* {cite "schwartz_1980"}[J. T. Schwartz,
+  _Fast probabilistic algorithms for verification of polynomial identities_]
+* {cite "zippel_1979"}[R. Zippel, _Probabilistic algorithms for sparse polynomials_]
 -/
 
 public section
@@ -65,13 +67,11 @@ variable {R : Type*} [CommRing R] [IsDomain R] [DecidableEq R]
 -- A user should be able to provide `hp` as a named argument
 -- regardless of whether one has used pattern-matching or induction to prove the lemma.
 set_option linter.unusedVariables false in
-/-- The **Schwartz-Zippel lemma**
+/-- The *Schwartz-Zippel lemma*
 
 For a nonzero multivariable polynomial `p` over an integral domain, the probability that `p`
 evaluates to zero at points drawn at random from a product of finite subsets `S i` of the integral
-domain is bounded by the supremum of `∑ i, degᵢ s / #(S i)` ranging over monomials `s` of `p`.
-@isnad1 id=le.1h4v.s9.3de3206b5398 from=seed src=0 shape=5f84c814 vocab=28e6de10
--/
+domain is bounded by the supremum of `∑ i, degᵢ s / #(S i)` ranging over monomials `s` of `p`. -/
 lemma schwartz_zippel_sup_sum :
     ∀ {n} {p : MvPolynomial (Fin n) R} (hp : p ≠ 0) (S : Fin n → Finset R),
       #{x ∈ S ^^ n | eval x p = 0} / ∏ i, (#(S i) : ℚ≥0) ≤
@@ -174,13 +174,11 @@ lemma schwartz_zippel_sup_sum :
       gcongr
       simp [natDegree_finSuccEquiv, p']
 
-/-- The **Schwartz-Zippel lemma**
+/-- The *Schwartz-Zippel lemma*
 
 For a nonzero multivariable polynomial `p` over an integral domain, the probability that `p`
 evaluates to zero at points drawn at random from a product of finite subsets `S i` of the integral
-domain is bounded by the sum of `degᵢ p / #(S i)`.
-@isnad1 id=le.1h4v.s8.bc3ef815fff0 from=seed src=0 shape=4ba679f8 vocab=d0808336
--/
+domain is bounded by the sum of `degᵢ p / #(S i)`. -/
 lemma schwartz_zippel_sum_degreeOf {n} {p : MvPolynomial (Fin n) R} (hp : p ≠ 0)
     (S : Fin n → Finset R) :
     #{x ∈ S ^^ n | eval x p = 0} / ∏ i, (#(S i) : ℚ≥0) ≤ ∑ i, (p.degreeOf i / #(S i) : ℚ≥0) := by
@@ -189,13 +187,11 @@ lemma schwartz_zippel_sum_degreeOf {n} {p : MvPolynomial (Fin n) R} (hp : p ≠ 
     _ ≤ ∑ i, (p.degreeOf i / #(S i) : ℚ≥0) := Finset.sup_le fun s hs ↦ by
       gcongr with i; exact monomial_le_degreeOf i hs
 
-/-- The **Schwartz-Zippel lemma**
+/-- The *Schwartz-Zippel lemma*
 
 For a nonzero multivariable polynomial `p` over an integral domain, the probability that `p`
 evaluates to zero at points drawn at random from some finite subset `S` of the integral domain is
-bounded by the degree of `p` over `#S`. This version presents this lemma in terms of `Finset`.
-@isnad1 id=le.1h4v.s8.2ffbc9700306 from=seed src=0 shape=940379ab vocab=392846e2
--/
+bounded by the degree of `p` over `#S`. This version presents this lemma in terms of `Finset`. -/
 lemma schwartz_zippel_totalDegree {n} {p : MvPolynomial (Fin n) R} (hp : p ≠ 0) (S : Finset R) :
     #{f ∈ piFinset fun _ ↦ S | eval f p = 0} / (#S ^ n : ℚ≥0) ≤ p.totalDegree / #S :=
   calc

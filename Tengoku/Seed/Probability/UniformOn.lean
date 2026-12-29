@@ -2,14 +2,12 @@
 Copyright (c) 2022 Kexing Ying. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kexing Ying, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Probability.ConditionalProbability
-public import Tengoku.Seed.MeasureTheory.Measure.Count
 public import Tengoku.Seed.MeasureTheory.Constructions.Pi
-
+public import Tengoku.Seed.Probability.ConditionalProbability
 
 /-!
 # Classical probability
@@ -39,7 +37,6 @@ predicates.
 -/
 
 @[expose] public section
-
 
 noncomputable section
 
@@ -161,8 +158,8 @@ theorem uniformOn_of_univ (hs : s.Finite) (hs' : s.Nonempty) : uniformOn s Set.u
 theorem uniformOn_inter (hs : s.Finite) :
     uniformOn s (t ∩ u) = uniformOn (s ∩ t) u * uniformOn s t := by
   by_cases hst : s ∩ t = ∅
-  · rw [hst, uniformOn_empty_meas, Measure.coe_zero, Pi.zero_apply, zero_mul,
-      uniformOn_eq_zero_iff hs, ← Set.inter_assoc, hst, Set.empty_inter]
+  · rw [hst, uniformOn_empty_meas, zero_apply, zero_mul, uniformOn_eq_zero_iff hs,
+      ← Set.inter_assoc, hst, Set.empty_inter]
   rw [uniformOn, uniformOn, cond_apply hs.measurableSet, cond_apply hs.measurableSet,
     cond_apply (hs.inter_of_left _).measurableSet, mul_comm _ (Measure.count (s ∩ t)),
     ← mul_assoc, mul_comm _ (Measure.count (s ∩ t)), ← mul_assoc, ENNReal.mul_inv_cancel, one_mul,

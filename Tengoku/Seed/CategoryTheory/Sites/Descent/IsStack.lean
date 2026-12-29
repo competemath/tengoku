@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou, Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -25,9 +25,9 @@ constructor `IsStack.of_isStackFor` which assumes that these functors are
 equivalences of categories.
 
 ## References
-* [Jean Giraud, *Cohomologie non abélienne*][giraud1971]
-* [Gérard Laumon and Laurent Moret-Bailly, *Champs algébriques*][laumon-morel-bailly-2000]
 
+* {cite "giraud1971"}[Jean Giraud, _Cohomologie non abélienne_]
+* {cite "laumon-morel-bailly-2000"}[Gérard Laumon and Laurent Moret-Bailly, _Champs algébriques_]
 -/
 
 public section

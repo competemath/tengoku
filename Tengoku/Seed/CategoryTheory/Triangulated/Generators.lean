@@ -2,12 +2,14 @@
 Copyright (c) 2026 Justus Springer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Justus Springer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.ObjectProperty.ClosureShift
+public import Tengoku.Seed.CategoryTheory.ObjectProperty.BinaryProductsClosure
 public import Tengoku.Seed.CategoryTheory.Triangulated.Subcategory
+
+import Tengoku.Seed.CategoryTheory.ObjectProperty.ClosureShift
 
 /-!
 # Generators in triangulated categories
@@ -18,22 +20,22 @@ This is not to be confused with `ObjectProperty.IsStrongGenerator` defined in
 
 ## Main definitions
 
-- `ObjectProperty.triangEnvelopeIter P n`: The object property of all objects reachable from `P`
+* `ObjectProperty.triangEnvelopeIter P n`: The object property of all objects reachable from `P`
   by shifts, binary products, retracts and at most `n` extensions.
-- `ObjectProperty.triangEnvelope P`: The triangulated envelope of `P`, i.e., the object property
+* `ObjectProperty.triangEnvelope P`: The triangulated envelope of `P`, i.e., the object property
   of all objects reachable from `P` by shifts, binary products, retracts and extensions. This is
   the smallest triangulated object property closed under retracts that contains `P`, see
   `ObjectProperty.triangEnvelope_le_iff`.
-- `ObjectProperty.IsStrongTriangulatedGenerator P`: `P` is a strong triangulated generator if
+* `ObjectProperty.IsStrongTriangulatedGenerator P`: `P` is a strong triangulated generator if
   there exists `n` such that every object is in `P.triangEnvelopeIter n`.
-- `ObjectProperty.IsClassicalTriangulatedGenerator P`: `P` is a classical triangulated generator
+* `ObjectProperty.IsClassicalTriangulatedGenerator P`: `P` is a classical triangulated generator
   if every object is in `P.triangEnvelope`.
 
 ## Main results
 
-- `ObjectProperty.triangEnvelope_le_iff`: The universal property of `P.triangEnvelope`: it is
+* `ObjectProperty.triangEnvelope_le_iff`: The universal property of `P.triangEnvelope`: it is
   the smallest triangulated object property closed under retracts that contains `P`.
-- `ObjectProperty.IsStrongTriangulatedGenerator.isClassicalTriangulatedGenerator`: A strong
+* `ObjectProperty.IsStrongTriangulatedGenerator.isClassicalTriangulatedGenerator`: A strong
   triangulated generator is a classical triangulated generator.
 
 ## TODO
@@ -43,10 +45,9 @@ This is not to be confused with `ObjectProperty.IsStrongGenerator` defined in
 
 ## References
 
-* [Bondal and Van den Bergh, *Generators and representability of functors in commutative and
-  noncommutative geometry*][bondal_vandenbergh_2003]
+* {cite "bondal_vandenbergh_2003"}[A. I. Bondal, M. Van den Bergh,
+  _Generators and representability of functors in commutative and noncommutative geometry_]
 * [Stacks 09SJ](https://stacks.math.columbia.edu/tag/09SJ)
-
 -/
 
 @[expose] public section

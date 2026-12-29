@@ -2,23 +2,23 @@
 Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Leonardo de Moura, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Group.Abs
 public import Tengoku.Seed.Algebra.Order.Ring.Basic
 public import Tengoku.Seed.Algebra.Order.Ring.Int
-public import Tengoku.Seed.Algebra.Ring.Divisibility.Basic
 public import Tengoku.Seed.Algebra.Ring.Int.Units
 public import Tengoku.Seed.Data.Nat.Cast.Order.Ring
+
+import Tengoku.Seed.Algebra.Ring.Divisibility.Basic
 
 /-!
 # Absolute values in linear ordered rings.
 -/
 
 @[expose] public section
-
 
 variable {α : Type*}
 
@@ -93,7 +93,7 @@ section LinearStrictOrderedRing
 variable [Ring α] [LinearOrder α] [IsStrictOrderedRing α] {n : ℕ} {a b : α}
 
 lemma abs_pow_eq_one (a : α) (h : n ≠ 0) : |a ^ n| = 1 ↔ |a| = 1 := by
-  convert! pow_left_inj₀ (abs_nonneg a) zero_le_one h
+  convert pow_left_inj₀ (abs_nonneg a) zero_le_one h
   exacts [(pow_abs _ _).symm, (one_pow _).symm]
 
 lemma abs_eq_iff_mul_self_eq : |a| = |b| ↔ a * a = b * b := by

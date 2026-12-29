@@ -2,12 +2,12 @@
 Copyright (c) 2026 Arnoud van der Leer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Arnoud van der Leer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.CodiscreteCategory
 public import Tengoku.Seed.AlgebraicTopology.SimplicialSet.Nerve
+public import Tengoku.Seed.CategoryTheory.CodiscreteCategory
 
 /-!
 # The Nerve of a Codiscrete Category
@@ -24,7 +24,7 @@ universe u
 
 namespace CategoryTheory.Codiscrete
 
-open Simplicial
+open scoped Simplicial
 
 variable {X : Type u} {n : ℕ}
 

@@ -2,21 +2,20 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Floris van Doorn, Sébastien Gouëzel, Alex J. Best
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.BigOperators.Group.List.Basic
 public import Tengoku.Seed.Algebra.Divisibility.Basic
 public import Tengoku.Seed.Algebra.Group.Int.Units
-public import Tengoku.Seed.Data.List.Dedup
-public import Tengoku.Seed.Data.List.Flatten
 public import Tengoku.Seed.Data.List.Pairwise
-public import Tengoku.Seed.Data.List.Perm.Basic
+public import Tengoku.Seed.Data.List.ProdSigma
 public import Tengoku.Seed.Data.List.Range
 public import Tengoku.Seed.Data.List.Rotate
-public import Tengoku.Seed.Data.List.ProdSigma
-public import Tengoku.Seed.Algebra.Group.Opposite
+
+import Tengoku.Seed.Data.List.Dedup
+import Tengoku.Seed.Data.List.Flatten
 
 /-!
 # Sums and products from lists
@@ -62,6 +61,16 @@ lemma Perm.prod_eq' (h : l₁ ~ l₂) (hc : l₁.Pairwise Commute) : l₁.prod =
   have : Std.Symm fun x y ↦ ∀ z : M, y * (x * z) = x * (y * z) := { symm x y h z := h z |>.symm }
   refine h.foldr_eq' (Pairwise.forall_of_forall (fun _ _ _ ↦ rfl) <| hc.imp fun {a b} h z ↦ ?_) 1
   rw [← mul_assoc, ← mul_assoc, h]
+
+@[to_additive (attr := simp)]
+theorem prod_rotate {M : Type*} [CommMonoid M] (l : List M) (n : ℕ) :
+    (l.rotate n).prod = l.prod :=
+  l.rotate_perm n |>.prod_eq
+
+@[to_additive]
+theorem prod_rotate_of_pairwise_commute {l : List M} (n : ℕ) (hc : l.Pairwise Commute) :
+    (l.rotate n).prod = l.prod :=
+  l.rotate_perm n |>.symm |>.prod_eq' hc |>.symm
 
 end Monoid
 
@@ -141,7 +150,6 @@ lemma drop_take_succ_flatten_eq_getElem (L : List (List α)) (i : Nat) (h : i < 
     drop_take_succ_eq_cons_getElem, h, flatten_nil, flatten_cons, append_nil]
 
 end List
-
 
 namespace List
 

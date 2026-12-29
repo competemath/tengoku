@@ -2,13 +2,13 @@
 Copyright (c) 2022 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Heather Macbeth
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public meta import Tengoku.Seed.Std.Lean.Expr
 public import Tengoku.Seed.Data.Int.ModEq
 public import Tengoku.Seed.Tactic.HaveI
-public import Tengoku.Seed.Std.Lean.Expr
 
 /-! # `mod_cases` tactic
 
@@ -120,7 +120,6 @@ The actual mathematical content of the proof is here.
     refine ⟨Nat.zero_le _, ?_, ?_⟩
     · exact Nat.mod_lt _ (Nat.le_of_ble_eq_true hn)
     · rw [Nat.ModEq, Nat.mod_mod]
-
 
 /--
 The end point is that once we have reduced to `∃ m, n ≤ m < n ∧ a ≡ m (mod n)`

@@ -2,7 +2,7 @@
 Copyright (c) 2021 Julian Kuelshammer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Julian Kuelshammer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,10 +17,4 @@ that it is a semigroup.
 
 public section
 
-
-universe u
-
-@[to_additive]
-instance SemigroupPEmpty : Semigroup PEmpty.{u + 1} where
-  mul x _ := by cases x
-  mul_assoc x y z := by cases x
+deprecated_module (since := "2026-10-26")

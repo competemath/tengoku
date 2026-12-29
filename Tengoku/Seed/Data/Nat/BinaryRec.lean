@@ -2,11 +2,11 @@
 Copyright (c) 2017 Microsoft Corporation. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Praneeth Kolichala, Yuyang Zhao
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
+import Tengoku.Seed.Init
 
 /-!
 # Binary recursion on `Nat`
@@ -14,6 +14,7 @@ public import Tengoku.Seed.Init
 This file defines binary recursion on `Nat`.
 
 ## Main results
+
 * `Nat.binaryRec`: A recursion principle for `bit` representations of natural numbers.
 * `Nat.binaryRec'`: The same as `binaryRec`, but the induction step can assume that if `n=0`,
   the bit being appended is `true`.

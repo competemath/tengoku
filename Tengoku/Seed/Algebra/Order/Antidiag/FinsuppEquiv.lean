@@ -2,17 +2,16 @@
 Copyright (c) 2026 Weiyi Wang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Weiyi Wang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Antidiag.Finsupp
-public import Tengoku.Seed.Data.Finsupp.Basic
 public import Tengoku.Seed.Data.Finsupp.Multiset
+
 import Tengoku.Seed.Data.Sym.Card
 
 /-!
-
 # Equivalence between `Finset.finsuppAntidiag` and `Sym`
 
 This file collects further results about equivalence and cardinality related to
@@ -20,6 +19,7 @@ This file collects further results about equivalence and cardinality related to
 reduce imports.
 
 ## Main declarations
+
 * `Finset.finsuppAntidiagEquivSubtype`: `Finset.finsuppAntidiag s n` is equivalent to subtype of
   `s →₀ μ` whose sum is `n`.
 * `Finset.finsuppAntidiagEquiv`: `Finset.finsuppAntidiag s n` is equivalent to `Sym s n` for
@@ -45,11 +45,11 @@ variable (s n) in
 noncomputable def finsuppAntidiagEquivSubtype :
     s.finsuppAntidiag n ≃ { P : s →₀ μ // (P.sum fun (_ : s) ↦ id) = n } where
   toFun f := ⟨subtypeDomain (· ∈ s) f.val, by
-    have hf := f.2
+    have hf := f.property
     rw [mem_finsuppAntidiag'] at hf
     simpa [sum, filter_mem_eq_inter, inter_eq_left.mpr hf.2] using hf.1⟩
   invFun f := ⟨extendDomain f.val, mem_finsuppAntidiag'.mpr
-    ⟨by simpa [sum] using f.2, by simp [map_eq_image, image_subset_iff]⟩⟩
+    ⟨by simpa [sum] using f.property, by simp [map_eq_image, image_subset_iff]⟩⟩
   left_inv f := by
     obtain ⟨hsum, hs⟩ := mem_finsuppAntidiag.mp f.prop
     ext1
@@ -61,32 +61,20 @@ variable (s) in
 noncomputable def finsuppAntidiagEquiv (n : ℕ) : s.finsuppAntidiag n ≃ Sym s n :=
   (finsuppAntidiagEquivSubtype s n).trans (Sym.equivNatSum s n).symm
 
-/--
-@isnad1 id=eq.0h5v.s10.2b591e0041c8 from=seed src=0 shape=574f6240 vocab=5232a270
--/
 @[simp]
 theorem finsuppAntidiagEquiv_symm_apply_apply (n : ℕ) (f : Sym s n) (a : s) :
     ((finsuppAntidiagEquiv s n).symm f).val a.val = f.toMultiset.count a := by
   simp [finsuppAntidiagEquiv]
 
-/--
-@isnad1 id=eq.0h5v.s10.6072f860750e from=seed src=0 shape=5623581e vocab=dda9e483
--/
 @[simp]
 theorem count_coe_finsuppAntidiagEquiv_apply (n : ℕ) (f : s.finsuppAntidiag n) (a : s) :
     (finsuppAntidiagEquiv s n f).toMultiset.count a = f.val a := by
   simp [finsuppAntidiagEquiv]
 
-/--
-@isnad1 id=eq.0h3v.s5.31530052be0c from=seed src=0 shape=42566a4a vocab=c0520f61
--/
 theorem card_finsuppAntidiag_nat_eq_choose (n : ℕ) :
     #(s.finsuppAntidiag n) = (#s + n - 1).choose n := by
   simp [card_eq_of_equiv_fintype (finsuppAntidiagEquiv s n), Sym.card_sym_eq_choose]
 
-/--
-@isnad1 id=eq.0h3v.s5.aac87c15c808 from=seed src=0 shape=5eb93181 vocab=fd33befb
--/
 theorem card_finsuppAntidiag_nat_eq_multichoose (n : ℕ) :
     #(s.finsuppAntidiag n) = (#s).multichoose n := by
   simp [card_eq_of_equiv_fintype (finsuppAntidiagEquiv s n), Sym.card_sym_eq_multichoose]

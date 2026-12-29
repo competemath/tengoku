@@ -2,16 +2,16 @@
 Copyright (c) 2021 Chris Hughes. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Hughes
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.FieldTheory.IntermediateField.Adjoin.Basic
-public import Tengoku.Seed.FieldTheory.MvRatFunc.Rank
-public import Tengoku.Seed.RingTheory.Algebraic.Cardinality
-public import Tengoku.Seed.RingTheory.AlgebraicIndependent.Adjoin
-public import Tengoku.Seed.RingTheory.AlgebraicIndependent.Transcendental
 public import Tengoku.Seed.RingTheory.AlgebraicIndependent.TranscendenceBasis
+
+import Tengoku.Seed.FieldTheory.IntermediateField.Adjoin.Basic
+import Tengoku.Seed.FieldTheory.MvRatFunc.Rank
+import Tengoku.Seed.RingTheory.Algebraic.Cardinality
+import Tengoku.Seed.RingTheory.AlgebraicIndependent.Adjoin
 
 /-!
 # Cardinality of a transcendence basis
@@ -23,13 +23,11 @@ This file concerns the cardinality of a transcendence basis.
 * [Stacks: Transcendence](https://stacks.math.columbia.edu/tag/030D)
 
 ## Tags
-transcendence basis, transcendence degree, transcendence
 
+transcendence basis, transcendence degree, transcendence
 -/
 
 public section
-
-noncomputable section
 
 open Function Set Subalgebra MvPolynomial Algebra
 
@@ -83,11 +81,6 @@ theorem IntermediateField.rank_sup_le
   have := Algebra.Transcendental.infinite F B
   simp_rw [Algebra.Transcendental.rank_eq_cardinalMk]
   rw [sup_def, mul_mk_eq_max, ← Cardinal.lift_le.{u}]
-  refine (lift_cardinalMk_adjoin_le _ _).trans ?_
-  calc
-    _ ≤ Cardinal.lift.{v} #F ⊔ Cardinal.lift.{u} (#A ⊔ #B) ⊔ ℵ₀ := by
-      gcongr
-      rw [Cardinal.lift_le]
-      exact (mk_union_le _ _).trans_eq (by simp)
-    _ = _ := by
-      simp [lift_mk_le_lift_mk_of_injective (algebraMap F A).injective]
+  grw [lift_cardinalMk_adjoin_le, mk_union_le,
+    lift_mk_le_lift_mk_of_injective (algebraMap F A).injective]
+  simp

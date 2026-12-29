@@ -2,7 +2,7 @@
 Copyright (c) 2022 Jireh Loreaux. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jireh Loreaux
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,7 +18,6 @@ implication or an iff. It also avoids creating a double negation if there alread
 * `contrapose h` first reverts the local assumption `h`, and then uses `contrapose` and `intro h`
 * `contrapose! h` first reverts the local assumption `h`, and then uses `contrapose!` and `intro h`
 * `contrapose h with new_h` uses the name `new_h` for the introduced hypothesis
-
 -/
 
 public meta section
@@ -61,8 +60,8 @@ turns it into `⊢ ¬ P ↔ ¬ Q`.
   * `contrapose! +distrib` rewrites `¬ (p ∧ q)` into `¬ p ∨ ¬ q` instead of `p → ¬ q`.
 
 Examples:
-```lean4
-variables (P Q R : Prop)
+```code lean
+variable (P Q R : Prop)
 
 example (H : ¬ Q → ¬ P) : P → Q := by
   contrapose
@@ -126,12 +125,12 @@ elab_rules : tactic
 syntax (name := contrapose!)
   "contrapose!" optConfig (ppSpace colGt ident (" with " ident)?)? : tactic
 
-local elab "try_push_neg" cfg:optConfig : tactic => do
+local elab "try_push_not" cfg:optConfig : tactic => do
   Push.push (← Push.elabPushConfig cfg) none (.const ``Not) (.targets #[] true)
-    (ifUnchanged := .silent)
+    (ifUnchanged := .warning)
 
 macro_rules
-  | `(tactic| contrapose! $cfg) => `(tactic| (contrapose; try_push_neg $cfg))
+  | `(tactic| contrapose! $cfg) => `(tactic| (contrapose; try_push_not $cfg))
   | `(tactic| contrapose! $cfg:optConfig $e) =>
     `(tactic| (revert $e:ident; contrapose! $cfg; intro $e:ident))
   | `(tactic| contrapose! $cfg:optConfig $e with $e') =>

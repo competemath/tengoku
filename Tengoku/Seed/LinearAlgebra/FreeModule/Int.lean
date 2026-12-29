@@ -2,24 +2,23 @@
 Copyright (c) 2024 Joseph Myers. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joseph Myers
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.EuclideanDomain.Int
-public import Tengoku.Seed.Data.ZMod.QuotientGroup
 public import Tengoku.Seed.GroupTheory.Index
 public import Tengoku.Seed.LinearAlgebra.FreeModule.PID
+
+import Tengoku.Seed.Algebra.EuclideanDomain.Int
+import Tengoku.Seed.Data.ZMod.QuotientGroup
 
 /-! # Index of submodules of free ℤ-modules (considered as an `AddSubgroup`).
 
 This file provides lemmas about when a submodule of a free ℤ-module is a subgroup of finite
 index.
-
 -/
 
 public section
-
 
 variable {ι R M : Type*} {n : ℕ} [CommRing R] [AddCommGroup M]
 
@@ -43,7 +42,7 @@ lemma toAddSubgroup_index_eq_pow_mul_prod [Module R M] {N : Submodule R M}
     intro i
     simp only [map_apply, bN']
     rw [LinearEquiv.submoduleMap_apply]
-    simp only [equivFun_apply, snf, map_smul, repr_self, Finsupp.single_eq_pi_single]
+    simp only [equivFun_apply, snf, map_smul, repr_self, Finsupp.coe_single]
     ext j
     simp [Pi.single_apply]
   have hNN' : N.toAddSubgroup.index = N'.toAddSubgroup.index := by
@@ -65,7 +64,7 @@ lemma toAddSubgroup_index_eq_pow_mul_prod [Module R M] {N : Submodule R M}
       intro i
       simp only [Finset.sum_apply, Pi.smul_apply, Pi.single_apply]
       split_ifs with h
-      · convert! dvd_mul_left (a h.choose) (c h.choose)
+      · convert dvd_mul_left (a h.choose) (c h.choose)
         calc ∑ x : Fin n, _ = c h.choose * if i = f h.choose then a h.choose else 0 := by
               refine Finset.sum_eq_single h.choose ?_ (by simp)
               rintro j - hj
@@ -73,7 +72,7 @@ lemma toAddSubgroup_index_eq_pow_mul_prod [Module R M] {N : Submodule R M}
               rw [h.choose_spec] at hinj
               simp [hinj.symm]
           _ = c h.choose * a h.choose := by simp [h.choose_spec]
-      · convert! dvd_refl (0 : R)
+      · convert dvd_refl (0 : R)
         convert! Finset.sum_const_zero with j
         rw [not_exists] at h
         specialize h j
@@ -108,16 +107,16 @@ lemma toAddSubgroup_index_eq_pow_mul_prod [Module R M] {N : Submodule R M}
           rw [ne_comm] at hj
           simp [hj]
         · rw [← zero_dvd_iff]
-          convert! h i
+          convert h i
           simp [hj]
   simp only [hN', AddSubgroup.index_pi, apply_dite, Finset.prod_dite, Set.singleton_zero,
     Ideal.span_zero, Submodule.bot_toAddSubgroup, AddSubgroup.index_pi, AddSubgroup.index_bot,
     Finset.prod_const, Finset.univ_eq_attach, Finset.card_attach]
   rw [mul_comm]
   congr
-  · convert! Finset.card_compl {x | ∃ j, f j = x} using 2
+  · convert Finset.card_compl {x | ∃ j, f j = x} using 2
     · exact (Finset.compl_filter _).symm
-    · convert! (Finset.card_image_of_injective Finset.univ f.injective).symm <;> simp
+    · convert (Finset.card_image_of_injective Finset.univ f.injective).symm <;> simp
   · rw [Finset.attach_eq_univ]
     let f' : Fin n → { x // x ∈ Finset.filter (fun x ↦ ∃ j, f j = x) Finset.univ } :=
       fun i ↦ ⟨f i, by simp⟩

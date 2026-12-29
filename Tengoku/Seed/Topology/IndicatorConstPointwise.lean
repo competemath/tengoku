@@ -2,7 +2,7 @@
 Copyright (c) 2023 Kalle Kytölä. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kalle Kytölä
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -27,15 +27,16 @@ equivalent:
 (c) `Tendsto As _ <| Filter.pi (pure <| · ∈ A)`.
 
 The results stating these in the case when the indicators take values in a Fréchet space are:
+
 * `tendsto_indicator_const_iff_forall_eventually` is the equivalence (a) ↔ (b);
 * `tendsto_indicator_const_iff_tendsto_pi_pure` is the equivalence (a) ↔ (c).
-
 -/
 
 public section
 
+open Filter
 
-open Filter Topology
+open scoped Topology
 
 variable {α : Type*} {A : Set α}
 variable {β : Type*} [Zero β] [TopologicalSpace β]

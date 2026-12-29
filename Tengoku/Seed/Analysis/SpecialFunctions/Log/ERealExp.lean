@@ -2,12 +2,11 @@
 Copyright (c) 2024 Rémy Degenne. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pietro Monticone, Rémy Degenne, Lorenzo Luccioli
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Analysis.Complex.Exponential
-public import Tengoku.Seed.Data.EReal.Basic
 
 /-!
 # Extended Nonnegative Real Exponential
@@ -17,14 +16,17 @@ to the extended reals `EReal`. The function takes values
 in the extended nonnegative reals `ℝ≥0∞`, with `exp ⊥ = 0` and `exp ⊤ = ⊤`.
 
 ## Main Definitions
-- `EReal.exp`: The extension of the real exponential to `EReal`.
+
+* `EReal.exp`: The extension of the real exponential to `EReal`.
 
 ## Main Results
-- `EReal.exp_strictMono`: `exp` is increasing;
-- `EReal.exp_neg`, `EReal.exp_add`: `exp` satisfies
+
+* `EReal.exp_strictMono`: `exp` is increasing;
+* `EReal.exp_neg`, `EReal.exp_add`: `exp` satisfies
   the identities `exp (-x) = (exp x)⁻¹` and `exp (x + y) = exp x * exp y`.
 
 ## Tags
+
 ENNReal, EReal, exponential
 -/
 

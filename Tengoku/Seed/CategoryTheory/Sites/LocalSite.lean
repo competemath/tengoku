@@ -2,11 +2,12 @@
 Copyright (c) 2025 Ben Eltschig. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ben Eltschig
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Adjunction.Triple
+public import Tengoku.Seed.CategoryTheory.Limits.Elements
 public import Tengoku.Seed.CategoryTheory.Sites.GlobalSections
 public import Tengoku.Seed.CategoryTheory.Sites.Point.Skyscraper
 
@@ -85,14 +86,16 @@ noncomputable def point [LocallySmall.{w} C] [J.IsLocalSite] : Point.{w} J where
 
 variable [LocallySmall.{w} C] [J.IsLocalSite] (A : Type u') [Category.{v'} A]
 
-/-- The right adjoint to the global sections functor that exists over any local site. This is
+/--
+The right adjoint to the global sections functor that exists over any local site. This is
 implemented as the skyscraper functor associated to `point.{w} J`, but can be thought of
 as taking any object `X : A` to the sheaf that sends each `Y : C` to the product over copies of `A`
 indexed by the points `⊤_ C ⟶ Y` of `Y`.
 
 Note this takes in an extra universe parameter `w` that does not appear in the output type
 `A ⥤ Sheaf J A` but is required for the construction; it should always be given explicitly when
-referring to this functor, as in e.g. `coconstantSheaf.{w} J A`. -/
+referring to this functor, as in e.g. `coconstantSheaf.{w} J A`.
+-/
 noncomputable def coconstantSheaf [HasProducts.{w} A] : A ⥤ Sheaf J A :=
   (point.{w} J).skyscraperSheafFunctor
 
@@ -110,7 +113,6 @@ noncomputable def pointPresheafFiberIso (P : Cᵒᵖ ⥤ A) :
 
 variable {A} in
 set_option backward.isDefEq.respectTransparency false in
-set_option backward.defeqAttrib.useBackward true in
 @[reassoc (attr := simp)]
 lemma toPresheafFiber_pointPresheafFiberIso_hom {P : Cᵒᵖ ⥤ A} (X : C) (x : (point J).fiber.obj X) :
     (point J).toPresheafFiber  _ x _ ≫ (pointPresheafFiberIso J P).hom =

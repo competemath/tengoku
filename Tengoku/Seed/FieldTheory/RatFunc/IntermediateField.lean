@@ -2,7 +2,7 @@
 Copyright (c) 2025 Miriam Philipp, Justus Springer and Junyan Xu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Miriam Philipp, Justus Springer, Junyan Xu
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -141,7 +141,7 @@ theorem irreducible_minpolyX' (hf : ¬∃ c, f = C c) : Irreducible (f.minpolyX 
     rw [mul_comm]
     rfl
   rw [this, MulEquiv.irreducible_iff]
-  convert!
+  convert
     irreducible_C_mul_X_add_C (neg_ne_zero.mpr f.denom_ne_zero)
       ((IsCoprime.neg_right_iff _ _).mpr f.isCoprime_num_denom).symm.isRelPrime using 1
   rw [add_comm, X_mul_C, map_neg, neg_mul]
@@ -176,7 +176,7 @@ theorem finrank_eq_max_natDegree :
 
 theorem IntermediateField.isAlgebraic_X {E : IntermediateField K K⟮X⟯} (hE : E ≠ ⊥) :
     IsAlgebraic E (X : K⟮X⟯) := by
-  rw [ne_eq, ← le_bot_iff, SetLike.not_le_iff_exists] at hE
+  rw [ne_eq, ← le_bot_iff, not_le_iff_exists_mem_notMem] at hE
   obtain ⟨f, hf₁, hf₂⟩ := hE
   exact IsAlgebraic.tower_top_of_subalgebra_le (adjoin_simple_le_iff.mpr hf₁) <|
     f.isAlgebraic_adjoin_simple_X (by rintro ⟨c, rfl⟩; exact hf₂ ⟨c, rfl⟩)

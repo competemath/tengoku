@@ -1,8 +1,5 @@
-/-
-Changed for Tengoku: copied from Batteries (leanprover-community/batteries at d54dddc581e0); import paths rewritten.
--/
-module
+module -- shake: keep-all
 
-public import Tengoku.Seed.Std.Recycling.MonadSatisfying.Lean
-
-deprecated_module "it is recommended to use Std.Do.Triple instead" (since := "2026-05-10")
+deprecated_module
+  "This module has been moved to `leanprover-community/batteries-recycling`"
+  (since := "2026-10-05")

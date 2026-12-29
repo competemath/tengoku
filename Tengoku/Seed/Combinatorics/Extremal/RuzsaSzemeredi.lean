@@ -2,14 +2,14 @@
 Copyright (c) 2022 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Combinatorics.Additive.AP.Three.Behrend
 public import Tengoku.Seed.Combinatorics.SimpleGraph.Triangle.Tripartite
-public import Tengoku.Seed.Tactic.Rify
-public import Tengoku.Seed.Tactic.Qify
+
+import Tengoku.Seed.Tactic.Qify
 
 /-!
 # The Ruzsa-Szemerédi problem
@@ -103,13 +103,13 @@ lemma ruzsaSzemerediNumberNat_le : ruzsaSzemerediNumberNat n ≤ n.choose 3 :=
   ruzsaSzemerediNumber_le.trans_eq <| by rw [Fintype.card_fin]
 
 @[simp] lemma ruzsaSzemerediNumberNat_zero : ruzsaSzemerediNumberNat 0 = 0 :=
-  le_zero_iff.1 ruzsaSzemerediNumberNat_le
+  ruzsaSzemerediNumberNat_le.eq_zero
 
 @[simp] lemma ruzsaSzemerediNumberNat_one : ruzsaSzemerediNumberNat 1 = 0 :=
-  le_zero_iff.1 ruzsaSzemerediNumberNat_le
+  ruzsaSzemerediNumberNat_le.eq_zero
 
 @[simp] lemma ruzsaSzemerediNumberNat_two : ruzsaSzemerediNumberNat 2 = 0 :=
-  le_zero_iff.1 ruzsaSzemerediNumberNat_le
+  ruzsaSzemerediNumberNat_le.eq_zero
 
 end ruzsaSzemerediNumber
 
@@ -258,9 +258,9 @@ theorem ruzsaSzemerediNumberNat_asymptotic_lower_bound :
       refine IsLittleO.right_isBigO_sub ?_
       simpa [div_eq_inv_mul, Function.comp_def] using
         .atTop_of_const_mul₀ zero_lt_three (by simp [tendsto_natCast_atTop_atTop])
-    · rw [IsBigO_def]
+    · rw [isBigO_iff]
       refine ⟨12, ?_⟩
-      simp only [IsBigOWith, norm_natCast, eventually_atTop]
+      simp only [norm_natCast, eventually_atTop]
       exact ⟨15, fun x hx ↦ by norm_cast; lia⟩
     · rw [isBigO_exp_comp_exp_comp]
       refine ⟨0, ?_⟩

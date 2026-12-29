@@ -2,13 +2,13 @@
 Copyright (c) 2020 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Part
 public import Tengoku.Seed.Data.Nat.Find
 public import Tengoku.Seed.Data.Nat.Upto
+public import Tengoku.Seed.Data.Part
 public import Tengoku.Seed.Data.Stream.Defs
 
 /-!
@@ -25,7 +25,6 @@ An instance is defined for `Part`.
 -/
 
 @[expose] public section
-
 
 universe u v
 

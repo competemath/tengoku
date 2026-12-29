@@ -2,17 +2,15 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Filtered.Final
-public import Tengoku.Seed.CategoryTheory.Limits.Final
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.Multiequalizer
 public import Tengoku.Seed.CategoryTheory.MorphismProperty.HasCardinalLT
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.HasCardinalLT
 public import Tengoku.Seed.CategoryTheory.Presentable.IsCardinalFiltered
-public import Tengoku.Seed.CategoryTheory.Products.Unitor
+
+import Tengoku.Seed.CategoryTheory.Limits.Shapes.Multiequalizer
 
 /-!
 # `κ`-filtered categories and `κ`-directed poset
@@ -27,14 +25,14 @@ Note: the argument by Deligne is reproduced (without reference) in the book
 by Adámek and Rosický (theorem 1.5), but with a mistake:
 the construction by Deligne involves considering diagrams
 (see `CategoryTheory.IsCardinalFiltered.exists_cardinal_directed.DiagramWithUniqueTerminal`)
-which are not necessarily *subcategories* (the class of morphisms `W` does not
+which are not necessarily _subcategories_ (the class of morphisms `W` does not
 have to be multiplicative.)
 
 ## References
-* [Alexander Grothendieck and Jean-Louis Verdier, *Exposé I : Préfaisceaux*,
-  SGA 4 I 8.1.6][sga-4-tome-1]
-* [Adámek, J. and Rosický, J., *Locally presentable and accessible categories*][Adamek_Rosicky_1994]
 
+* {cite "sga-4-tome-1"}[A. Grothendieck, J.-L. Verdier, _Exposé I: Préfaisceaux_], SGA 4 I 8.1.6
+* {cite "Adamek_Rosicky_1994"}[J. Adámek, J. Rosický,
+  _Locally presentable and accessible categories_]
 -/
 
 @[expose] public section
@@ -287,10 +285,10 @@ lemma isCardinalFiltered_aux
       fst _ := ⟨⟩
       snd _ := ⟨⟩ }
   let index : MultispanIndex shape J :=
-    { left x := x.1.2.2
+    { left x := x.val.2.2
       right _ := m₁
-      fst x := (D x.1.1).isTerminal.lift x.2.1 ≫ u x.1.1
-      snd x := (D x.1.2.1).isTerminal.lift x.2.2 ≫ u x.1.2.1 }
+      fst x := (D x.val.1).isTerminal.lift x.property.1 ≫ u x.val.1
+      snd x := (D x.val.2.1).isTerminal.lift x.property.2 ≫ u x.val.2.1 }
   have hκ : Cardinal.aleph0 ≤ κ := Cardinal.IsRegular.aleph0_le Fact.out
   have hL : HasCardinalLT shape.L κ := by
     have : HasCardinalLT (ι × (Σ (i : ι), Subtype (D i).P)) κ :=
@@ -330,7 +328,7 @@ def D₁ : Diagram J κ :=
 @[simps!]
 def D₂ : Diagram J κ where
   W := (D₁ D hι m).W ⊔ MorphismProperty.ofHoms
-    fun (x : (Σ (i : ι), (Subtype (D i).P))) ↦ (D x.1).isTerminal.lift x.2.2 ≫ u x.1
+    fun (x : (Σ (i : ι), (Subtype (D i).P))) ↦ (D x.1).isTerminal.lift x.2.property ≫ u x.1
   P := (D₁ D hι m).P
   src := by
     simp only [D₁_W, D₁_P]
@@ -363,7 +361,7 @@ lemma eq_id_of_D₂_W (hD : ∀ {i : ι}, ¬ (D i).P m) {f : m ⟶ m} (hf : (D�
   · rfl
   · rw [MorphismProperty.ofHoms_iff] at hf
     obtain ⟨⟨i, j, hj⟩, hi⟩ := hf
-    obtain rfl : m = j := congr_arg Arrow.leftFunc.obj hi
+    obtain rfl : m = j := congr(Arrow.leftFunc.obj $hi)
     exact (hD hj).elim
 
 end
@@ -374,8 +372,8 @@ lemma isCardinalFiltered : IsCardinalFiltered (DiagramWithUniqueTerminal J κ) �
   isCardinalFiltered_preorder _ _ (fun ι D hι ↦ by
     rw [← hasCardinalLT_iff_cardinal_mk_lt] at hι
     obtain ⟨m, u, hm₀, hm⟩ := isCardinalFiltered_aux J κ hJ D hι
-    let φ (x : (Σ (i : ι), (Subtype (D i).P))) : x.2.1 ⟶ m :=
-      (D x.1).isTerminal.lift x.2.2 ≫ u x.1
+    let φ (x : (Σ (i : ι), (Subtype (D i).P))) : x.2.val ⟶ m :=
+      (D x.1).isTerminal.lift x.2.property ≫ u x.1
     have hD {i : ι} : ¬ (D i).P m := fun hi ↦ (hm₀ i).false ((D i).isTerminal.lift hi)
     let he : (D₂ D hι u).IsTerminal m := by
       have H {i : ι} {j : J} (hj : (D i).P j) {f : j ⟶ m} (hf : (D₂ D hι u).W f) :
@@ -463,7 +461,7 @@ lemma final_functor : (functor J κ).Final := by
     ⟨_, IsFiltered.coeqHom (f₁ ≫ t) (f₂ ≫ t),
       by simpa using IsFiltered.coeq_condition (f₁ ≫ t) (f₂ ≫ t)⟩
   have h₁ : ¬ (D.P m₁) := fun h₁ ↦ hm₀.false (u ≫ D.isTerminal.lift h₁)
-  let φ (x : Subtype D.P) : x.1 ⟶ m₁ := D.isTerminal.lift x.2 ≫ t ≫ u
+  let φ (x : Subtype D.P) : x.val ⟶ m₁ := D.isTerminal.lift x.property ≫ t ≫ u
   have h₂ {j : J} (hj : D.P j) {f : j ⟶ m₁} (hf : (D₄ D φ).W f) :
       f = φ ⟨_, hj⟩ := by
     obtain ((hf | ⟨⟨⟩⟩) | ⟨⟨⟩⟩) := hf
@@ -476,7 +474,7 @@ lemma final_functor : (functor J κ).Final := by
     · rfl
     · rw [MorphismProperty.ofHoms_iff] at hf
       obtain ⟨⟨j, hj⟩, hf⟩ := hf
-      obtain rfl : m₁ = j := congr_arg Arrow.leftFunc.obj hf
+      obtain rfl : m₁ = j := congr(Arrow.leftFunc.obj $hf)
       exact (h₁ hj).elim
   let hm₁ : (D₄ D φ).IsTerminal m₁ :=
     .ofExistsUnique (Or.inl (Or.inr ⟨⟨⟩⟩)) (by
@@ -541,7 +539,6 @@ lemma exists_cardinal_directed (J : Type w) [SmallCategory J] (κ : Cardinal.{w}
 
 end IsCardinalFiltered
 
-attribute [local instance] Cardinal.fact_isRegular_aleph0 in
 @[stacks 0032]
 lemma IsFiltered.exists_directed
     (J : Type w) [SmallCategory J] [IsFiltered J] :

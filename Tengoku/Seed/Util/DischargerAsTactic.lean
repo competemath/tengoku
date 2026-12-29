@@ -2,16 +2,17 @@
 Copyright (c) 2023 Alex J. Best. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alex J. Best
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Init
 public import Tengoku.Seed.Std.Tactic.Exact
-public import Lean.Meta.Tactic.Simp
+public import Tengoku.Seed.Init
+
+meta import Lean.Meta.Tactic.Simp
 
 /-!
-## Dischargers for `simp` to tactics
+# Dischargers for `simp` to tactics
 
 This file defines a wrapper for `Simp.Discharger`s as regular tactics, that allows them to be
 used via the tactic frontend of `simp` via `simp (discharger := wrapSimpDischarger my_discharger)`.

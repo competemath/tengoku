@@ -2,16 +2,14 @@
 Copyright (c) 2022 Kexing Ying. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kexing Ying
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Probability.Notation
 public import Tengoku.Seed.Probability.Independence.Basic
-public import Tengoku.Seed.MeasureTheory.Function.ConditionalExpectation.Basic
+public import Tengoku.Seed.Probability.Notation
 
 /-!
-
 # Probabilistic properties of the conditional expectation
 
 This file contains some properties about the conditional expectation which does not belong in
@@ -21,11 +19,9 @@ the main conditional expectation file.
 
 * `MeasureTheory.condExp_indep_eq`: If `m₁, m₂` are independent σ-algebras and `f` is an
   `m₁`-measurable function, then `𝔼[f | m₂] = 𝔼[f]` almost everywhere.
-
 -/
 
 public section
-
 
 open TopologicalSpace Filter
 

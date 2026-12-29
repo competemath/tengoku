@@ -2,16 +2,17 @@
 Copyright (c) 2017 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Group.Unbundled.Int
+public import Tengoku.Seed.Algebra.CharZero.Defs
 public import Tengoku.Seed.Algebra.Group.ModEq
+public import Tengoku.Seed.Algebra.Order.Group.Unbundled.Int
 public import Tengoku.Seed.Data.Int.GCD
 public import Tengoku.Seed.Data.Nat.GCD.Basic
+
 import Tengoku.Seed.Data.Nat.Cast.Basic
-public import Tengoku.Seed.Algebra.CharZero.Defs
 
 /-!
 # Congruences modulo a natural number
@@ -82,9 +83,6 @@ protected theorem refl (a : ℕ) : a ≡ a [MOD n] := rfl
 protected theorem rfl : a ≡ a [MOD n] :=
   ModEq.refl _
 
-instance : Std.Refl (ModEq n) :=
-  ⟨ModEq.refl⟩
-
 @[symm]
 protected theorem symm : a ≡ b [MOD n] → b ≡ a [MOD n] :=
   Eq.symm
@@ -93,8 +91,10 @@ protected theorem symm : a ≡ b [MOD n] → b ≡ a [MOD n] :=
 protected theorem trans : a ≡ b [MOD n] → b ≡ c [MOD n] → a ≡ c [MOD n] :=
   Eq.trans
 
-instance : Trans (ModEq n) (ModEq n) (ModEq n) where
-  trans := Nat.ModEq.trans
+instance : IsEquiv ℕ (ModEq n) where
+  refl := .refl
+  symm _ _ := .symm
+  trans _ _ _ := .trans
 
 protected theorem comm : a ≡ b [MOD n] ↔ b ≡ a [MOD n] :=
   ⟨ModEq.symm, ModEq.symm⟩
@@ -110,7 +110,7 @@ theorem _root_.Dvd.dvd.zero_modEq_nat (h : n ∣ a) : 0 ≡ a [MOD n] :=
   h.modEq_zero_nat.symm
 
 theorem modEq_iff_dvd : a ≡ b [MOD n] ↔ (n : ℤ) ∣ b - a := by
-  rw [ModEq, eq_comm, ← Int.natCast_inj, Int.natCast_mod, Int.natCast_mod,
+  rw [ModEq, eq_comm, ← Int.natCast_inj, Int.natCast_emod, Int.natCast_emod,
     Int.emod_eq_emod_iff_emod_sub_eq_zero, Int.dvd_iff_emod_eq_zero]
 
 alias ⟨ModEq.dvd, modEq_of_dvd⟩ := modEq_iff_dvd
@@ -177,7 +177,7 @@ protected theorem add_left_cancel (h₁ : a ≡ b [MOD n]) (h₂ : a + c ≡ b +
     c ≡ d [MOD n] := by
   simp only [modEq_iff_dvd, Int.natCast_add] at *
   rw [add_sub_add_comm] at h₂
-  convert! Int.dvd_sub h₂ h₁ using 1
+  convert Int.dvd_sub h₂ h₁ using 1
   rw [add_sub_cancel_left]
 
 protected theorem add_left_cancel' (c : ℕ) (h : c + a ≡ c + b [MOD n]) : a ≡ b [MOD n] :=
@@ -224,9 +224,11 @@ protected lemma sub_left (hba : b ≤ a) (hca : c ≤ a) (hbc : b ≡ c [MOD n])
 protected lemma sub_right (hab : a ≤ b) (hac : a ≤ c) (hbc : b ≡ c [MOD n]) :
     b - a ≡ c - a [MOD n] := .sub hab hac hbc .rfl
 
-/-- Cancel left multiplication on both sides of the `≡` and in the modulus.
+/--
+Cancel left multiplication on both sides of the `≡` and in the modulus.
 
-For cancelling left multiplication in the modulus, see `Nat.ModEq.of_mul_left`. -/
+For cancelling left multiplication in the modulus, see `Nat.ModEq.of_mul_left`.
+-/
 protected theorem mul_left_cancel' {a b c m : ℕ} (hc : c ≠ 0) :
     c * a ≡ c * b [MOD c * m] → a ≡ b [MOD m] := by
   simp only [modEq_iff_dvd, Int.natCast_mul, ← Int.mul_sub]
@@ -236,9 +238,11 @@ protected theorem mul_left_cancel_iff' {a b c m : ℕ} (hc : c ≠ 0) :
     c * a ≡ c * b [MOD c * m] ↔ a ≡ b [MOD m] :=
   ⟨ModEq.mul_left_cancel' hc, ModEq.mul_left' _⟩
 
-/-- Cancel right multiplication on both sides of the `≡` and in the modulus.
+/--
+Cancel right multiplication on both sides of the `≡` and in the modulus.
 
-For cancelling right multiplication in the modulus, see `Nat.ModEq.of_mul_right`. -/
+For cancelling right multiplication in the modulus, see `Nat.ModEq.of_mul_right`.
+-/
 protected theorem mul_right_cancel' {a b c m : ℕ} (hc : c ≠ 0) :
     a * c ≡ b * c [MOD m * c] → a ≡ b [MOD m] := by
   simp only [modEq_iff_dvd, Int.natCast_mul, ← Int.sub_mul]
@@ -248,20 +252,24 @@ protected theorem mul_right_cancel_iff' {a b c m : ℕ} (hc : c ≠ 0) :
     a * c ≡ b * c [MOD m * c] ↔ a ≡ b [MOD m] :=
   ⟨ModEq.mul_right_cancel' hc, ModEq.mul_right' _⟩
 
-/-- Cancel left multiplication in the modulus.
+/--
+Cancel left multiplication in the modulus.
 
-For cancelling left multiplication on both sides of the `≡`, see `nat.modeq.mul_left_cancel'`. -/
+For cancelling left multiplication on both sides of the `≡`, see `nat.modeq.mul_left_cancel'`.
+-/
 lemma of_mul_left (m : ℕ) (h : a ≡ b [MOD m * n]) : a ≡ b [MOD n] := by
   rw [modEq_iff_dvd] at *
   exact (dvd_mul_left (n : ℤ) (m : ℤ)).trans h
 
-/-- Cancel right multiplication in the modulus.
+/--
+Cancel right multiplication in the modulus.
 
-For cancelling right multiplication on both sides of the `≡`, see `nat.modeq.mul_right_cancel'`. -/
+For cancelling right multiplication on both sides of the `≡`, see `nat.modeq.mul_right_cancel'`.
+-/
 lemma of_mul_right (m : ℕ) : a ≡ b [MOD n * m] → a ≡ b [MOD n] := mul_comm m n ▸ of_mul_left _
 
 theorem of_div (h : a / c ≡ b / c [MOD m / c]) (ha : c ∣ a) (ha : c ∣ b) (ha : c ∣ m) :
-    a ≡ b [MOD m] := by convert! h.mul_left' c <;> rwa [Nat.mul_div_cancel']
+    a ≡ b [MOD m] := by convert h.mul_left' c <;> rwa [Nat.mul_div_cancel']
 
 end ModEq
 
@@ -472,7 +480,7 @@ def chineseRemainder' (h : a ≡ b [MOD gcd n m]) : { k // k ≡ a [MOD n] ∧ k
 
 /-- The natural number less than `n*m` congruent to `a` mod `n` and `b` mod `m` -/
 def chineseRemainder (co : n.Coprime m) (a b : ℕ) : { k // k ≡ a [MOD n] ∧ k ≡ b [MOD m] } :=
-  chineseRemainder' (by convert! @modEq_one a b)
+  chineseRemainder' (by convert @modEq_one a b)
 
 theorem chineseRemainder'_lt_lcm (h : a ≡ b [MOD gcd n m]) (hn : n ≠ 0) (hm : m ≠ 0) :
     ↑(chineseRemainder' h) < lcm n m := by
@@ -494,14 +502,14 @@ theorem chineseRemainder_modEq_unique (co : n.Coprime m) {a b z}
     mod_lcm (hzan.trans ((chineseRemainder co a b).prop.1).symm)
       (hzbm.trans ((chineseRemainder co a b).prop.2).symm)
 
+theorem modEq_and_modEq_iff_modEq_lcm {a b m n : ℕ} :
+    a ≡ b [MOD m] ∧ a ≡ b [MOD n] ↔ a ≡ b [MOD lcm m n] :=
+  ⟨fun ⟨hm, hn⟩ ↦ mod_lcm hm hn,
+    fun h ↦ ⟨h.of_dvd (dvd_lcm_left m n), h.of_dvd (dvd_lcm_right m n)⟩⟩
+
 theorem modEq_and_modEq_iff_modEq_mul {a b m n : ℕ} (hmn : m.Coprime n) :
-    a ≡ b [MOD m] ∧ a ≡ b [MOD n] ↔ a ≡ b [MOD m * n] :=
-  ⟨fun h => by
-    rw [Nat.modEq_iff_dvd, Nat.modEq_iff_dvd, ← Int.dvd_natAbs, Int.natCast_dvd_natCast,
-      ← Int.dvd_natAbs, Int.natCast_dvd_natCast] at h
-    rw [Nat.modEq_iff_dvd, ← Int.dvd_natAbs, Int.natCast_dvd_natCast]
-    exact hmn.mul_dvd_of_dvd_of_dvd h.1 h.2,
-   fun h => ⟨h.of_mul_right _, h.of_mul_left _⟩⟩
+    a ≡ b [MOD m] ∧ a ≡ b [MOD n] ↔ a ≡ b [MOD m * n] := by
+  rw [modEq_and_modEq_iff_modEq_lcm, hmn.lcm_eq_mul]
 
 theorem coprime_of_mul_modEq_one (b : ℕ) {a n : ℕ} (h : a * b ≡ 1 [MOD n]) : a.Coprime n := by
   obtain ⟨g, hh⟩ := Nat.gcd_dvd_right a n

@@ -2,7 +2,7 @@
 Copyright (c) 2014 Mario Carneiro. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mario Carneiro, Yaël Dillies, Patrick Stevens
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,7 +19,6 @@ This file concerns the canonical homomorphism `ℕ → F`, where `F` is a `Linea
 -/
 
 public section
-
 
 namespace Nat
 
@@ -70,11 +69,11 @@ section LinearOrderedField
 
 variable {α : Type*} [Field α] [LinearOrder α] [IsStrictOrderedRing α]
 
-theorem one_sub_one_div_cast_nonneg [AddRightMono α] (n : ℕ) : 0 ≤ 1 - 1 / (n : α) := by
+theorem one_sub_one_div_cast_nonneg (n : ℕ) : 0 ≤ 1 - 1 / (n : α) := by
   rw [sub_nonneg, one_div]
   exact cast_inv_le_one n
 
-theorem one_sub_one_div_cast_le_one [AddLeftMono α] (n : ℕ) : 1 - 1 / (n : α) ≤ 1 := by
+theorem one_sub_one_div_cast_le_one (n : ℕ) : 1 - 1 / (n : α) ≤ 1 := by
   rw [sub_le_self_iff]
   exact one_div_cast_nonneg n
 

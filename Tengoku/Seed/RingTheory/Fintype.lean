@@ -2,19 +2,19 @@
 Copyright (c) 2020 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.ZMod.Basic
-public import Tengoku.Seed.Tactic.NormNum
+
+import Tengoku.Seed.Tactic.NormNum
 
 /-!
 # Some facts about finite rings
 -/
 
 public section
-
 
 open Finset ZMod
 
@@ -49,7 +49,7 @@ lemma Finset.univ_of_card_le_three (h : Fintype.card R ≤ 3) :
       simp only [map_ofNat, map_zero] at H
       replace H : ((2 : ℕ) : ZMod 3) = 0 := H
       rw [natCast_eq_zero_iff] at H
-      norm_num at H
+      simp at H
     · simp
 
 end Ring

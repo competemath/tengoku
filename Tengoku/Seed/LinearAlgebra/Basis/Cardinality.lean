@@ -2,14 +2,15 @@
 Copyright (c) 2017 Johannes Hölzl. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Johannes Hölzl, Mario Carneiro, Alexander Bentkamp, Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Basis.Defs
 public import Tengoku.Seed.LinearAlgebra.LinearIndependent.Defs
-public import Tengoku.Seed.LinearAlgebra.Span.Basic
 public import Tengoku.Seed.SetTheory.Cardinal.Pigeonhole
+
+import Tengoku.Seed.LinearAlgebra.Span.Basic
 
 /-!
 # Results relating bases and cardinality.
@@ -105,7 +106,7 @@ theorem union_support_maximal_linearIndependent_eq_range_basis {ι : Type w} (b 
       obtain rfl | ne := eq_or_ne i j
       · simp_rw [repr_eq_zero]
       simpa [single_apply, ne] using congr(b.repr $z j)
-    exact DFunLike.congr_fun l₁ a
+    congrm $l₁ a
   exact r'' (m (range v') i' r)
 
 /-- Over any ring `R`, if `b` is an infinite basis for a module `M`,

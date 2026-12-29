@@ -2,18 +2,18 @@
 Copyright (c) 2023 Shogo Saito. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Shogo Saito. Adapted for mathlib by Hunter Monroe
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Nat.ModEq
 public import Tengoku.Seed.Data.Nat.ChineseRemainder
-public import Tengoku.Seed.Data.Nat.Prime.Defs
 public import Tengoku.Seed.Data.Nat.Pairing
-public import Tengoku.Seed.Order.Fin.Basic
-public import Tengoku.Seed.Data.Finset.Lattice.Fold
-public import Tengoku.Seed.Data.Fintype.Basic
-public import Tengoku.Seed.Data.Nat.Factorial.Basic
+
+import Tengoku.Seed.Data.Finset.Lattice.Fold
+import Tengoku.Seed.Data.Fintype.Basic
+import Tengoku.Seed.Data.Nat.Factorial.Basic
+import Tengoku.Seed.Data.Nat.Prime.Defs
+import Tengoku.Seed.Order.Fin.Basic
 
 /-!
 # Gödel's Beta Function Lemma
@@ -29,17 +29,17 @@ definability is needed for the proof of the First Incompleteness Theorem.
 
 ## Main result
 
-- `beta_unbeta_coe`: Gödel's Beta Function Lemma.
+* `beta_unbeta_coe`: Gödel's Beta Function Lemma.
 
-## Implementation note
+## Implementation notes
 
 This code is a step towards eventually including a proof of Gödel's First Incompleteness Theorem
-and other key results from the repository https://github.com/iehality/lean4-logic.
+and other key results from the repository {url}`https://github.com/iehality/lean4-logic`.
 
 ## References
 
-* [R. Kaye, *Models of Peano arithmetic*][kaye1991]
-* <https://en.wikipedia.org/wiki/G%C3%B6del%27s_%CE%B2_function>
+* {cite "kaye1991"}[R. Kaye, _Models of Peano arithmetic_]
+* {url}`https://en.wikipedia.org/wiki/G%C3%B6del%27s_%CE%B2_function`
 
 ## Tags
 
@@ -64,15 +64,11 @@ lemma coprime_mul_succ {n m a} (ha : m - n ∣ a) : Coprime (n * a + 1) (m * a +
 
 variable {m : ℕ}
 
-set_option backward.privateInPublic true in
 private def supOfSeq (a : Fin m → ℕ) : ℕ := max m (Finset.sup .univ a) + 1
 
-set_option backward.privateInPublic true in
 private def coprimes (a : Fin m → ℕ) : Fin m → ℕ := fun i => (i + 1) * (supOfSeq a)! + 1
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
-lemma coprimes_lt (a : Fin m → ℕ) (i) : a i < coprimes a i := by
+private lemma coprimes_lt (a : Fin m → ℕ) (i) : a i < coprimes a i := by
   have h₁ : a i < supOfSeq a :=
     Nat.lt_add_one_iff.mpr (le_max_of_le_right <| Finset.le_sup (by simp))
   have h₂ : supOfSeq a ≤ (i + 1) * (supOfSeq a)! + 1 :=
@@ -95,17 +91,15 @@ private lemma pairwise_coprime_coprimes (a : Fin m → ℕ) : Pairwise (Coprime 
 prove that it is arithmetically definable. -/
 def beta (n i : ℕ) : ℕ := n.unpair.1 % ((i + 1) * n.unpair.2 + 1)
 
-set_option backward.privateInPublic true in
-set_option backward.privateInPublic.warn false in
 /-- Inverse of Gödel's Beta Function. This is similar to `Encodable.encodeList`, but it is easier
 to prove that it is arithmetically definable. -/
-def unbeta (l : List ℕ) : ℕ :=
+@[no_expose] def unbeta (l : List ℕ) : ℕ :=
   (chineseRemainderOfFinset (ι := Fin l.length) (l[·]) (coprimes (l[·])) Finset.univ
     (by simp [coprimes])
     (by simpa using Set.pairwise_univ.mpr (pairwise_coprime_coprimes _)) : ℕ).pair
   (supOfSeq (m := l.length) (l[·]))!
 
-/-- **Gödel's Beta Function Lemma** -/
+/-- *Gödel's Beta Function Lemma* -/
 lemma beta_unbeta_coe (l : List ℕ) (i : Fin l.length) : beta (unbeta l) i = l[i] := by
   simpa [beta, unbeta, coprimes] using mod_eq_of_modEq
     ((chineseRemainderOfFinset (l[·]) (coprimes (l[·])) Finset.univ

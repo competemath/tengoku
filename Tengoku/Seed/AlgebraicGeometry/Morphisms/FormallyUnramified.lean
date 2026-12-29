@@ -2,14 +2,15 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.AlgebraicGeometry.Morphisms.Proper
-public import Tengoku.Seed.RingTheory.Ideal.IdempotentFG
 public import Tengoku.Seed.RingTheory.RingHom.Unramified
 public import Tengoku.Seed.RingTheory.Unramified.LocalRing
+
+import Tengoku.Seed.RingTheory.Ideal.IdempotentFG
 
 /-!
 # Formally unramified morphisms
@@ -18,11 +19,9 @@ A morphism of schemes `f : X ⟶ Y` is formally unramified if for each affine `U
 `V ⊆ f ⁻¹' U`, the induced map `Γ(Y, U) ⟶ Γ(X, V)` is formally unramified.
 
 We show that these properties are local, and are stable under compositions and base change.
-
 -/
 
 public section
-
 
 noncomputable section
 
@@ -33,9 +32,7 @@ universe v u
 open AlgebraicGeometry
 
 /-- If `S` is a formally unramified `R`-algebra, essentially of finite type, the diagonal is an
-open immersion.
-@isnad1 id=isopenim.0h2v.s8.08e5f0c1a719 from=seed src=0 shape=6e6c886f vocab=6f6ecb5a
--/
+open immersion. -/
 instance Algebra.FormallyUnramified.isOpenImmersion_SpecMap_lmul {R S : Type u} [CommRing R]
     [CommRing S] [Algebra R S] [Algebra.FormallyUnramified R S] [Algebra.EssFiniteType R S] :
     IsOpenImmersion (Spec.map (CommRingCat.ofHom (TensorProduct.lmul' R (S := S)).toRingHom)) := by
@@ -48,20 +45,19 @@ namespace AlgebraicGeometry
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-/-- A morphism of schemes `f : X ⟶ Y` is formally unramified if for each affine `U ⊆ Y` and
+/--
+A morphism of schemes `f : X ⟶ Y` is formally unramified if for each affine `U ⊆ Y` and
 `V ⊆ f ⁻¹' U`, The induced map `Γ(Y, U) ⟶ Γ(X, V)` is formally unramified.
 
 See `FormallyUnramified.hom_ext` and `FormallyUnramified.of_hom_ext`
-for the infinitesimal lifting criterion. -/
+for the infinitesimal lifting criterion.
+-/
 @[mk_iff]
 class FormallyUnramified (f : X ⟶ Y) : Prop where
   formallyUnramified_appLE (f) :
     ∀ {U : Y.Opens} (_ : IsAffineOpen U) {V : X.Opens} (_ : IsAffineOpen V) (e : V ≤ f ⁻¹ᵁ U),
       (f.appLE U V e).hom.FormallyUnramified
 
-/--
-@isnad1 id=formally.3h5v.s9.4bfc0f0b1a81 from=seed src=0 shape=3953db45 vocab=d983518d
--/
 alias Scheme.Hom.formallyUnramified_appLE := FormallyUnramified.formallyUnramified_appLE
 
 namespace FormallyUnramified
@@ -111,9 +107,6 @@ instance (priority := 900) [IsOpenImmersion (pullback.diagonal f)] : FormallyUnr
   rw [pow_two, Subtype.coe_mk, ← he, mul_assoc]
   exact Ideal.mul_mem_mul (he'.ge (Ideal.mem_span_singleton_self e)) hx
 
-/--
-@isnad1 id=formally.0h5v.s5.35b343b3551f from=seed src=0 shape=ed21faf9 vocab=3bb3bcfc
--/
 theorem of_comp {X Y Z : Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
     [FormallyUnramified (f ≫ g)] : FormallyUnramified f :=
   HasRingHomProperty.of_comp (fun {R S T _ _ _} f g H ↦ by
@@ -128,9 +121,7 @@ instance : MorphismProperty.IsStableUnderBaseChange @FormallyUnramified :=
 
 set_option backward.isDefEq.respectTransparency.types false in
 open MorphismProperty in
-/-- The diagonal of a formally unramified morphism of finite type is an open immersion.
-@isnad1 id=isopenim.0h3v.s5.00c894d2143b from=seed src=0 shape=891075fb vocab=7253cf78
--/
+/-- The diagonal of a formally unramified morphism of finite type is an open immersion. -/
 instance isOpenImmersion_diagonal [FormallyUnramified f] [LocallyOfFiniteType f] :
     IsOpenImmersion (pullback.diagonal f) := by
   wlog hX : (∃ S, X = Spec S) ∧ ∃ R, Y = Spec R
@@ -156,9 +147,6 @@ instance isOpenImmersion_diagonal [FormallyUnramified f] [LocallyOfFiniteType f]
     cancel_right_of_respectsIso (P := @IsOpenImmersion)]
   infer_instance
 
-/--
-@isnad1 id=formally.0h4v.s9.42d883631344 from=seed src=0 shape=f861e1e1 vocab=b7480cda
--/
 lemma stalkMap [FormallyUnramified f] (x : X) : (f.stalkMap x).hom.FormallyUnramified :=
   HasRingHomProperty.stalkMap
     (fun f hf p q ↦
@@ -191,15 +179,16 @@ instance [FormallyUnramified f] [LocallyOfFiniteType f] (x : X) :
 set_option backward.isDefEq.respectTransparency.types false in
 /--
 Given any commuting diagram
+
 ```
 Z' --→ X
 |      |
 ↓      ↓
 Z  --→ Y
 ```
+
 With `X ⟶ Y` formally unramified and `Z' ⟶ Z` an infinitesimal thickening, there exists at most
 one arrow `Z ⟶ X` making the diagram commute.
-@isnad1 id=eq.3h8v.s7.c58f667d378b from=seed src=0 shape=b0d38794 vocab=ddb1b450
 -/
 @[stacks 04F1]
 protected lemma hom_ext {Z' Z : Scheme} (i : Z' ⟶ Z) (hi : IsNilpotent i.ker) [IsClosedImmersion i]
@@ -215,19 +204,21 @@ protected lemma hom_ext {Z' Z : Scheme} (i : Z' ⟶ Z) (hi : IsNilpotent i.ker) 
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f (g₁ x))) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU : V ≤ f ⁻¹ᵁ U⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open hxU (f ⁻¹ᵁ U).isOpen
-  have : g₁.base = g₂.base := by ext x; obtain ⟨x, rfl⟩ := i.surjective x; exact congr($hig x)
+  have : g₁.base = g₂.base := by ext x; obtain ⟨x, rfl⟩ := i.surjective x; congrm $hig x
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV : W ≤ _⟩ := Z.isBasis_affineOpens.exists_subset_of_mem_open
     (And.intro hxV (by simpa [← this])) (g₁ ⁻¹ᵁ V ⊓ g₂ ⁻¹ᵁ V).isOpen
   refine ⟨W, hxW, ?_⟩
   have := f.formallyUnramified_appLE hU hV hVU
   algebraize [(f.appLE U V hVU).hom,
     ((g₁ ≫ f).appLE U W (by grw [hWV, inf_le_left, hVU]; rfl)).hom]
-  let ψ₁ : Γ(X, V) →ₐ[Γ(Y, U)] Γ(Z, W) := ⟨(g₁.appLE _ _ (hWV.trans inf_le_left)).hom, fun r ↦ by
-    simp [RingHom.algebraMap_toAlgebra, ← CategoryTheory.comp_apply, -CommRingCat.hom_comp,
-      Scheme.Hom.appLE_comp_appLE]⟩
-  let ψ₂ : Γ(X, V) →ₐ[Γ(Y, U)] Γ(Z, W) := ⟨(g₂.appLE _ _ (hWV.trans inf_le_right)).hom, fun r ↦ by
-    simp [RingHom.algebraMap_toAlgebra, ← CategoryTheory.comp_apply, -CommRingCat.hom_comp,
-      Scheme.Hom.appLE_comp_appLE, hgf, -Scheme.Hom.comp_appLE]⟩
+  let ψ₁ : Γ(X, V) →ₐ[Γ(Y, U)] Γ(Z, W) := { (g₁.appLE _ _ (hWV.trans inf_le_left)).hom with
+    commutes' r := by
+      simp [RingHom.algebraMap_toAlgebra, ← CategoryTheory.comp_apply, -CommRingCat.hom_comp,
+        Scheme.Hom.appLE_comp_appLE] }
+  let ψ₂ : Γ(X, V) →ₐ[Γ(Y, U)] Γ(Z, W) := { (g₂.appLE _ _ (hWV.trans inf_le_right)).hom with
+    commutes' r := by
+      simp [RingHom.algebraMap_toAlgebra, ← CategoryTheory.comp_apply, -CommRingCat.hom_comp,
+        Scheme.Hom.appLE_comp_appLE, hgf, -Scheme.Hom.comp_appLE] }
   suffices ψ₁ = ψ₂ by
     simpa [ψ₁, ψ₂, -Iso.cancel_iso_hom_left, IsAffineOpen.isoSpec_hom] using
       congr(hW.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom ($this).toRingHom) ≫ hV.fromSpec)
@@ -240,15 +231,16 @@ protected lemma hom_ext {Z' Z : Scheme} (i : Z' ⟶ Z) (hi : IsNilpotent i.ker) 
 /--
 To show that `f : X ⟶ Y` is formally unramified,
 it suffices to check for that every following commuting diagram
+
 ```
 Spec R --→ X
   |        |
   ↓        ↓
 Spec S --→ Y
 ```
+
 with `S = R/I` for some `I² = 0`, there exists at most one arrow `Spec S ⟶ X` making
 the diagram commute.
-@isnad1 id=formally.1h3v.s9.4cdf8868def3 from=seed src=0 shape=a0bf1254 vocab=922e6a2c
 -/
 protected lemma of_hom_ext (f : X ⟶ Y)
     (H : ∀ (R S : CommRingCat) (φ : R ⟶ S) (_ : Function.Surjective φ)

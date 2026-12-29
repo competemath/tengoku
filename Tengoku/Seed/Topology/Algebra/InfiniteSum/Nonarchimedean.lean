@@ -2,14 +2,15 @@
 Copyright (c) 2024 Mitchell Lee. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mitchell Lee
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Group.Subgroup.Finite
-public import Tengoku.Seed.Topology.Algebra.InfiniteSum.GroupCompletion
 public import Tengoku.Seed.Topology.Algebra.InfiniteSum.Ring
 public import Tengoku.Seed.Topology.Algebra.Nonarchimedean.Completion
+
+import Tengoku.Seed.Algebra.Group.Subgroup.Finite
+import Tengoku.Seed.Topology.Algebra.InfiniteSum.GroupCompletion
 
 /-!
 # Infinite sums and products in nonarchimedean abelian groups
@@ -23,12 +24,13 @@ We also prove that multiplication distributes over arbitrarily indexed sums in a
 ring. That is, let `R` be a nonarchimedean ring, let `f : α → R` be a function that sums to `a : R`,
 and let `g : β → R` be a function that sums to `b : R`. Then `fun (i : α × β) ↦ (f i.1) * (g i.2)`
 sums to `a * b` (`HasSum.mul_of_nonarchimedean`).
-
 -/
 
 public section
 
-open Filter Topology
+open Filter
+
+open scoped Topology
 
 namespace NonarchimedeanGroup
 

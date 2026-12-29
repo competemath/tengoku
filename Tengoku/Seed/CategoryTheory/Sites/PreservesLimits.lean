@@ -2,17 +2,13 @@
 Copyright (c) 2026 Jonas van der Schaaf. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Dagur Asgeirsson, Jonas van der Schaaf
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Canonical
 public import Tengoku.Seed.CategoryTheory.Sites.Subcanonical
-public import Tengoku.Seed.CategoryTheory.Sites.Sheafification
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Finite
 
 /-!
-
 # Preservation of (co)limits by the sheaf Yoneda functor
 -/
 
@@ -24,21 +20,6 @@ universe v' v u
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} [Subcanonical J]
   {K : Type*} [Category* K]
-
-instance {F : K ⥤ C} [∀ X : Sheaf J (Type v), PreservesLimit F.op X.obj] :
-    PreservesColimit F J.yoneda where
-  preserves {c} hc := ⟨by
-    suffices IsLimit (coyoneda.mapCone (J.yoneda.mapCocone c).op) from
-      isColimitOfOp (isLimitOfReflects _ this)
-    apply evaluationJointlyReflectsLimits
-    intro X
-    suffices IsLimit ((X.obj ⋙ uliftFunctor).mapCone c.op) from IsLimit.mapConeEquiv
-      (isoWhiskerRight (J.yonedaOpCompCoyoneda) ((evaluation _ _ ).obj X)).symm this
-    exact isLimitOfPreserves _ hc.op⟩
-
-instance [∀ X : Sheaf J (Type v), PreservesLimitsOfShape Kᵒᵖ X.obj] :
-    PreservesColimitsOfShape K J.yoneda where
-  preservesColimit := inferInstance
 
 instance {F : K ⥤ C} [∀ X : Sheaf J (Type max v v'), PreservesLimit F.op X.obj] :
     PreservesColimit F (uliftYoneda.{v'} J) where
@@ -72,6 +53,10 @@ instance : PreservesLimitsOfShape K (uliftYoneda.{v'} J) where
 instance {F : K ⥤ C} [∀ X : Sheaf J (Type v), PreservesLimit F.op X.obj] :
     PreservesColimit F J.yoneda :=
   preservesColimit_of_natIso _ J.uliftYonedaIsoYoneda
+
+instance [∀ X : Sheaf J (Type v), PreservesLimitsOfShape Kᵒᵖ X.obj] :
+    PreservesColimitsOfShape K J.yoneda where
+  preservesColimit := inferInstance
 
 instance [∀ X : Sheaf J (Type v), PreservesFiniteProducts X.obj] :
     PreservesFiniteCoproducts J.yoneda where

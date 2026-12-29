@@ -2,7 +2,7 @@
 Copyright (c) 2025 Etienne Marion. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Etienne Marion
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -31,4 +31,7 @@ open MeasureTheory
 public structure ProbabilityTheory.HasGaussianLaw {Ω E : Type*} {mΩ : MeasurableSpace Ω}
     [TopologicalSpace E] [AddCommMonoid E] [Module ℝ E] [mE : MeasurableSpace E]
     (X : Ω → E) (P : Measure Ω) : Prop where
+  protected aemeasurable : AEMeasurable X P := by fun_prop
   protected isGaussian_map : IsGaussian (P.map X)
+
+attribute [fun_prop] ProbabilityTheory.HasGaussianLaw.aemeasurable

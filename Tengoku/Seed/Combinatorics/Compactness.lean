@@ -2,15 +2,15 @@
 Copyright (c) 2025 Bhavik Mehta. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-import Tengoku.Seed.Topology.Compactness.Compact
-public import Tengoku.Seed.Data.Finite.Defs
-public import Tengoku.Seed.Data.Finset.Attr
+public import Tengoku.Seed.Basic.Finite.Defs
 public import Tengoku.Seed.Data.Finset.Defs
 public import Tengoku.Seed.Tactic.ToAdditive
+
+import Tengoku.Seed.Topology.Compactness.Compact
 
 /-!
 # Combinatorial compactness and the Rado selection lemma
@@ -32,11 +32,8 @@ subtypes are easier to prove and often easier to apply, so they are provided too
   `χ` and `g t` agree on `s`.
   In fact, we can more generally allow each `g s` to be a dependent function, as `(a : α) → β a`, so
   the type of `g` will be `Finset α → (a : α) → β a`.
-
 * `Finset.rado_selection_subtype`: A variant where `g` takes elements in the subtype.
-
 * `Set.Finite.rado_selection`: A variant using `Set.Finite`.
-
 * `Set.Finite.rado_selection`: A variant using `Set.Finite` and where `g` takes elements in the
   subtype.
 
@@ -48,10 +45,9 @@ have the finite intersection property, so their intersection is nonempty.
 
 ## References
 
-* de Bruijn, N. G.; Erdős, P. (1951). "A colour problem for infinite graphs and a problem
-  in the theory of relations".
-* Rado, R. (1949). "Axiomatic treatment of rank in infinite sets".
-
+* {cite "debruijnerdos1951"}[N. G. de Bruijn, P. Erdős, _A colour problem for infinite graphs and a
+  problem in the theory of relations_]
+* {cite "rado1949"}[R. Rado, _Axiomatic treatment of rank in infinite sets_]
 -/
 
 public section

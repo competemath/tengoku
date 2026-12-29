@@ -2,12 +2,12 @@
 Copyright (c) 2024 Scott Carnahan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Scott Carnahan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.RootSystem.Hom
 public import Tengoku.Seed.CategoryTheory.Category.Basic
+public import Tengoku.Seed.LinearAlgebra.RootSystem.Hom
 
 /-!
 # The category of root pairings
@@ -15,7 +15,8 @@ public import Tengoku.Seed.CategoryTheory.Category.Basic
 This file defines the category of root pairings, following the definition of category of root data
 given in SGA III Exp. 21 Section 6.
 
-## Main definitions:
+## Main definitions
+
 * `RootPairingCat`: Objects are root pairings.
 
 ## TODO
@@ -23,10 +24,9 @@ given in SGA III Exp. 21 Section 6.
 * Forgetful functors
 * Functions passing between module maps and root pairing homs
 
-## Implementation details
+## Implementation notes
 
 This is mostly copied from `ModuleCat`.
-
 -/
 
 public section

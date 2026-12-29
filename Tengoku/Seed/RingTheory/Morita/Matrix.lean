@@ -2,28 +2,30 @@
 Copyright (c) 2025 Yunzhou Xie. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yunzhou Xie, Jujian Zhang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Matrix.Module
 public import Tengoku.Seed.RingTheory.Morita.Basic
+
 /-!
 # Morita Equivalence between `R` and `Mₙ(R)`
 
 ## Main definitions
-- `ModuleCat.toMatrixModCat`: The functor from `Mod-R` to `Mod-Mₙ(R)` induced by
+
+* `ModuleCat.toMatrixModCat`: The functor from `Mod-R` to `Mod-Mₙ(R)` induced by
   `LinearMap.mapMatrixModule` and `Matrix.Module.matrixModule`.
-- `MatrixModCat.toModuleCat`: The functor from `Mod-Mₙ(R)` to `Mod-R` induced by sending `M` to
+* `MatrixModCat.toModuleCat`: The functor from `Mod-Mₙ(R)` to `Mod-R` induced by sending `M` to
   the image of `Eᵢᵢ • ·` where `Eᵢᵢ` is the elementary matrix.
-- `ModuleCat.matrixEquivalence`: An equivalence of categories composed by
+* `ModuleCat.matrixEquivalence`: An equivalence of categories composed by
   `ModuleCat.toMatrixModCat R ι`.
   and `MatrixModCat.toModuleCat R i`.
-- `moritaEquivalentToMatrix`: `moritaEquivalentToMatrix` is a `MoritaEquivalence`.
+* `moritaEquivalentToMatrix`: `moritaEquivalentToMatrix` is a `MoritaEquivalence`.
 
 ## Main results
-- `IsMoritaEquivalent.matrix`: `R` and `Mₙ(R)` are Morita equivalent.
 
+* `IsMoritaEquivalent.matrix`: `R` and `Mₙ(R)` are Morita equivalent.
 -/
 
 set_option backward.defeqAttrib.useBackward true
@@ -40,9 +42,9 @@ open CategoryTheory Matrix.Module
   `Matrix.matrixModule`. -/
 @[simps]
 def ModuleCat.toMatrixModCat : ModuleCat R ⥤ ModuleCat (Matrix ι ι R) where
-  obj M := ModuleCat.of (Matrix ι ι R) (ι → M)
+  obj M := ↧(ι → M)
   map f := ModuleCat.ofHom <| f.hom.mapMatrixModule ι
-  map_id _ := ModuleCat.hom_ext <| LinearMap.mapMatrixModule_id
+  map_id _ := ModuleCat.hom_ext LinearMap.mapMatrixModule_id
   map_comp f g := ModuleCat.hom_ext (LinearMap.mapMatrixModule_comp f.hom g.hom)
 
 variable {ι}
@@ -54,11 +56,10 @@ open Matrix
 variable {M : Type*} [AddCommGroup M] [Module (Matrix ι ι R) M] [Module R M]
   [IsScalarTower R (Matrix ι ι R) M]
 
-set_option backward.defeqAttrib.useBackward true in
 variable (M) in
 /-- The image of `Eᵢᵢ` (the elementary matrix) acting on all elements in `M`. -/
 def toModuleCatObj (i : ι) : Submodule R M :=
-  LinearMap.range (τ₁₂ := .id _) <|
+  LinearMap.range (τ₁₂ := .id _)
     { __ := DistribSMul.toAddMonoidHom M (single i i 1 : Matrix ι ι R)
       map_smul' r x := by
         dsimp
@@ -102,7 +103,7 @@ lemma MatrixModCat.isScalarTower_toModuleCat (M : ModuleCat (Matrix ι ι R)) :
 def MatrixModCat.toModuleCat (i : ι) : ModuleCat (Matrix ι ι R) ⥤ ModuleCat R :=
   letI (M : ModuleCat (Matrix ι ι R)) := Module.compHom M (Matrix.scalar (α := R) ι)
   haveI := MatrixModCat.isScalarTower_toModuleCat
-  { obj M := ModuleCat.of R (MatrixModCat.toModuleCatObj R M i)
+  { obj M := ↧(MatrixModCat.toModuleCatObj R M i)
     map f := ModuleCat.ofHom <| fromMatrixLinear i f.hom
     map_id _ := rfl
     map_comp _ _ := rfl }
@@ -112,7 +113,7 @@ open MatrixModCat Matrix
 /-- The linear equiv induced by the equality `toModuleCat (toMatrixModCat M) = Eᵢᵢ • Mⁿ`. -/
 def fromModuleCatToModuleCatLinearEquivtoModuleCatObj
     (M : Type*) [AddCommGroup M] [Module R M] (i : ι) :
-    (ModuleCat.toMatrixModCat R ι ⋙ MatrixModCat.toModuleCat R i).obj (.of R M) ≃ₗ[R]
+    (ModuleCat.toMatrixModCat R ι ⋙ MatrixModCat.toModuleCat R i).obj ↧M ≃ₗ[R]
     MatrixModCat.toModuleCatObj R (ι → M) i where
   __ := AddEquiv.refl _
   map_smul' _ _ := Subtype.ext <| scalar_smul _ _
@@ -121,7 +122,7 @@ def fromModuleCatToModuleCatLinearEquivtoModuleCatObj
 @[simps]
 def fromModuleCatToModuleCatLinearEquiv (M : Type*) [AddCommGroup M] [Module R M] (i : ι) :
     MatrixModCat.toModuleCatObj R (ι → M) i ≃ₗ[R] M where
-  toFun x := ∑ i : ι, x.1 i
+  toFun x := ∑ i : ι, x.val i
   map_add' := by simp [Finset.sum_add_distrib]
   map_smul' r := fun ⟨x, hx⟩ ↦ by simp [Finset.smul_sum]
   invFun x := ⟨Pi.single i x, Function.const ι x, by simp⟩
@@ -156,7 +157,7 @@ def toModuleCatFromModuleCatLinearEquiv (M : ModuleCat (Matrix ι ι R)) (j : ι
       AddSubmonoidClass.coe_finsetSum, SetLike.val_smul, ← smul_assoc, ← Finset.sum_smul]
     congr
     ext i1 j1
-    simp only [mul_apply, smul_single, smul_eq_mul, mul_one, sum_apply]
+    simp only [Matrix.mul_apply, smul_single, smul_eq_mul, mul_one, Matrix.sum_apply]
     rw [Finset.sum_eq_single_of_mem (a := i) (by simp) (fun b _ hb ↦ by simp [single, Ne.symm hb])]
     simp only [single_apply, and_true, ite_mul, one_mul, zero_mul]
     split_ifs with h <;> simp [h]
@@ -168,7 +169,7 @@ def toModuleCatFromModuleCatLinearEquiv (M : ModuleCat (Matrix ι ι R)) (j : ι
     simp only [Finset.smul_sum]
     rw [Finset.sum_eq_single i (fun b _ hb ↦ by
       simp [← mul_smul, single_mul_single_of_ne _ _ _ _ hb.symm]) (by simp)]
-    obtain ⟨y, hy⟩ := by simpa [-SetLike.coe_mem] using (v i).2
+    obtain ⟨y, hy⟩ := by simpa [-SetLike.coe_mem] using (v i).property
     simp [← mul_smul, ← hy]
 
 set_option backward.isDefEq.respectTransparency false in

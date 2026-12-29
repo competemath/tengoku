@@ -2,7 +2,7 @@
 Copyright (c) 2025 Yunzhou Xie. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yunzhou Xie
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,14 +14,15 @@ public import Tengoku.Seed.Data.Matrix.Basis
 
 ## Main Results
 
-- `Matrix.Module.matrixModule`: This instance shows `ι → M` is a module over `Matrix ι ι R`, and
+* `Matrix.Module.matrixModule`: This instance shows `ι → M` is a module over `Matrix ι ι R`, and
   the action of it is a generalization of `Matrix.mulVec`, this is only available in the
   `Matrix.Module` namespace.
-- `LinearMap.mapMatrixModule`: This defines a linear map from `ι → M` to `ι → N` over
+* `LinearMap.mapMatrixModule`: This defines a linear map from `ι → M` to `ι → N` over
   `Matrix ι ι R` induced by a linear map from `M` to `N` and together with `Matrix.matrixModule`
   it gives a functor from the category of `R`-modules to the category of `Matrix ι ι R`-modules.
 
 ## Tags
+
 matrix, module
 -/
 
@@ -36,9 +37,9 @@ namespace Matrix.Module
   `M` is `R`. -/
 scoped instance matrixModule : Module (Matrix ι ι R) (ι → M) where
   smul N v i := ∑ j : ι, N i j • v j
-  one_smul v := funext fun i ↦ show ∑ _, _ = _ by simp [one_apply]
+  one_smul v := funext fun i ↦ show ∑ _, _ = _ by simp [Matrix.one_apply]
   mul_smul N₁ N₂ v := funext fun i ↦ show ∑ _, _ = ∑ _, _ • (∑ _, _) by
-    simp_rw [mul_apply, Finset.smul_sum, Finset.sum_smul, mul_smul]
+    simp_rw [Matrix.mul_apply, Finset.smul_sum, Finset.sum_smul, mul_smul]
     rw [Finset.sum_comm]
   smul_zero v := funext fun i ↦ show ∑ _, _ = _ by simp
   smul_add N v₁ v₂ := funext fun i ↦ show ∑ j : ι, N i j • (v₁ + v₂) j = (∑ _, _) + (∑ _, _) by

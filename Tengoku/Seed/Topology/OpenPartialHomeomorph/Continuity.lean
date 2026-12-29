@@ -2,11 +2,12 @@
 Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Topology.OpenPartialHomeomorph.Basic
+
 /-!
 # Partial homeomorphisms and continuity
 
@@ -22,7 +23,9 @@ public import Tengoku.Seed.Topology.OpenPartialHomeomorph.Basic
 
 public section
 
-open Function Set Filter Topology
+open Function Set Filter
+
+open scoped Topology
 
 variable {X : Type*} {Y : Type*} {Z : Type*}
   [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
@@ -84,7 +87,7 @@ theorem map_nhdsWithin_eq {x} (hx : x ∈ e.source) (s : Set X) :
     map e (𝓝[s] x) = 𝓝[e '' (e.source ∩ s)] e x :=
   calc
     map e (𝓝[s] x) = map e (𝓝[e.source ∩ s] x) :=
-      congr_arg (map e) (e.nhdsWithin_source_inter hx _).symm
+      congr(map e $((e.nhdsWithin_source_inter hx _).symm))
     _ = 𝓝[e '' (e.source ∩ s)] e x :=
       (e.leftInvOn.mono inter_subset_left).map_nhdsWithin_eq (e.left_inv hx)
         (e.continuousAt_symm (e.map_source hx)).continuousWithinAt
@@ -120,16 +123,20 @@ theorem eventually_nhdsWithin' {x : X} (p : X → Prop) {s : Set X}
 /-- This lemma is useful in the manifold library in the case that `e` is a chart. It states that
   locally around `e x` the set `e.symm ⁻¹' s` is the same as the set intersected with the target
   of `e` and some other neighborhood of `f x` (which will be the source of a chart on `Z`). -/
-theorem preimage_eventuallyEq_target_inter_preimage_inter {e : OpenPartialHomeomorph X Y}
+theorem preimage_eventuallyEqSet_target_inter_preimage_inter {e : OpenPartialHomeomorph X Y}
     {s : Set X} {t : Set Z} {x : X} {f : X → Z} (hf : ContinuousWithinAt f s x) (hxe : x ∈ e.source)
     (ht : t ∈ 𝓝 (f x)) :
-    e.symm ⁻¹' s =ᶠ[𝓝 (e x)] (e.target ∩ e.symm ⁻¹' (s ∩ f ⁻¹' t) : Set Y) := by
-  rw [eventuallyEq_set, e.eventually_nhds _ hxe]
+    e.symm ⁻¹' s =ᶠ[𝓝 (e x)] e.target ∩ e.symm ⁻¹' (s ∩ f ⁻¹' t) := by
+  rw [eventuallyEqSet_iff, e.eventually_nhds _ hxe]
   filter_upwards [e.open_source.mem_nhds hxe,
     mem_nhdsWithin_iff_eventually.mp (hf.preimage_mem_nhdsWithin ht)]
   intro y hy hyu
   simp_rw [mem_inter_iff, mem_preimage, mem_inter_iff, e.mapsTo hy, true_and, iff_self_and,
     e.left_inv hy, iff_true_intro hyu]
+
+@[deprecated (since := "2026-08-14")]
+alias preimage_eventuallyEq_target_inter_preimage_inter :=
+  preimage_eventuallyEqSet_target_inter_preimage_inter
 
 section Continuity
 

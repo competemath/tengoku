@@ -2,14 +2,13 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Tengoku.Seed.CategoryTheory.Abelian.GrothendieckCategory.Basic
 public import Tengoku.Seed.CategoryTheory.Presentable.IsCardinalFiltered
-public import Tengoku.Seed.CategoryTheory.Subobject.Lattice
 
 /-!
 # Subobjects in Grothendieck abelian categories
@@ -20,7 +19,6 @@ for a functor `F : J ⥤ MonoOver X` from a filtered category,
 we relate the colimit of `F` (computed in `C`) and the
 supremum of the subobjects corresponding to the objects
 in the image of `F`.
-
 -/
 
 @[expose] public section
@@ -45,28 +43,20 @@ variable [IsFiltered J] {c : Cocone (F ⋙ MonoOver.forget _ ⋙ Over.forget _)}
 
 include hc hf
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- If `C` is a Grothendieck abelian category, `X : C`, if `F : J ⥤ MonoOver X` is a
 functor from a filtered category `J`, `c` is a colimit cocone for the corresponding
 functor `J ⥤ C`, and `f : c.pt ⟶ X` is induced by the inclusions,
-then `f` is a monomorphism.
-@isnad1 id=mono.1h7v.s9.a1520476f016 from=seed src=0 shape=b718458f vocab=e3018335
--/
+then `f` is a monomorphism. -/
 lemma mono_of_isColimit_monoOver : Mono f := by
   let α : F ⋙ MonoOver.forget _ ⋙ Over.forget _ ⟶ (Functor.const _).obj X :=
     { app j := (F.obj j).obj.hom }
   have := NatTrans.mono_of_mono_app α
   exact colim.map_mono' α hc (isColimitConstCocone J X) f (by simpa using hf)
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- If `C` is a Grothendieck abelian category, `X : C`, if `F : J ⥤ MonoOver X` is a
 functor from a filtered category `J`, the colimit of `F` (computed in `C`) gives
 a subobject of `F` which is a supremum of the subobjects corresponding to
-the objects in the image of the functor `F`.
-@isnad1 id=eq.1h7v.s9.044598c32443 from=seed src=0 shape=7b19132f vocab=42e24ffe
--/
+the objects in the image of the functor `F`. -/
 lemma subobjectMk_of_isColimit_eq_iSup :
     haveI := mono_of_isColimit_monoOver F hc f hf
     Subobject.mk f = ⨆ j, Subobject.mk (F.obj j).obj.hom := by
@@ -90,7 +80,6 @@ lemma subobjectMk_of_isColimit_eq_iSup :
 end
 
 set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- Let `X : C` be an object in a Grothendieck abelian category,
 `F : J ⥤ MonoOver X` a functor from a filtered category, `c` a cocone for
 the composition `F ⋙ MonoOver.forget _ : J ⥤ Over X`. We assume
@@ -120,9 +109,7 @@ noncomputable def isColimitMapCoconeOfSubobjectMkEqISup
 functor from a `κ`-filtered category `J` with `κ` a regular cardinal such
 that `HasCardinalLT (Subobject X) κ`, and if the colimit of `F` (computed in `C`)
 maps epimorphically onto `X`, then there exists `j : J` such that `(F.obj j).obj.hom`
-is an isomorphism.
-@isnad1 id=ex.3h8v.s9.81532e0ac019 from=seed src=0 shape=a9032e38 vocab=54d4a67e
--/
+is an isomorphism. -/
 lemma exists_isIso_of_functor_from_monoOver
     {κ : Cardinal.{w}} [hκ : Fact κ.IsRegular] [IsCardinalFiltered J κ]
     (hXκ : HasCardinalLT (Subobject X) κ)

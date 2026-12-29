@@ -2,15 +2,15 @@
 Copyright (c) 2021 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov, Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Topology.OpenPartialHomeomorph.Composition
 public import Tengoku.Seed.Analysis.Normed.Group.AddTorsor
 public import Tengoku.Seed.Analysis.Normed.Module.Ball.Pointwise
 public import Tengoku.Seed.Analysis.Real.Sqrt
 public import Tengoku.Seed.Tactic.Module
+public import Tengoku.Seed.Topology.OpenPartialHomeomorph.Composition
 
 /-!
 # (Local) homeomorphism between a normed space and a ball
@@ -19,8 +19,8 @@ In this file we show that a real (semi)normed vector space is homeomorphic to th
 
 We formalize it in two ways:
 
-- as a `Homeomorph`, see `Homeomorph.unitBall`;
-- as an `OpenPartialHomeomorph` with `source = Set.univ` and `target = Metric.ball (0 : E) 1`.
+* as a `Homeomorph`, see `Homeomorph.unitBall`;
+* as an `OpenPartialHomeomorph` with `source = Set.univ` and `target = Metric.ball (0 : E) 1`.
 
 While the former approach is more natural, the latter approach provides us
 with a globally defined inverse function which makes it easier to say
@@ -87,14 +87,16 @@ theorem OpenPartialHomeomorph.univUnitBall_apply_zero : univUnitBall (0 : E) = 0
 theorem OpenPartialHomeomorph.univUnitBall_symm_apply_zero : univUnitBall.symm (0 : E) = 0 := by
   simp [OpenPartialHomeomorph.univUnitBall_symm_apply]
 
-/-- A (semi) normed real vector space is homeomorphic to the unit ball in the same space.
+/--
+A (semi) normed real vector space is homeomorphic to the unit ball in the same space.
 This homeomorphism sends `x : E` to `(1 + ‖x‖²)^(- ½) • x`.
 
 In many cases the actual implementation is not important, so we don't mark the projection lemmas
 `Homeomorph.unitBall_apply_coe` and `Homeomorph.unitBall_symm_apply` as `@[simp]`.
 
 See also `Homeomorph.contDiff_unitBall` and `OpenPartialHomeomorph.contDiffOn_unitBall_symm`
-for smoothness properties that hold when `E` is an inner-product space. -/
+for smoothness properties that hold when `E` is an inner-product space.
+-/
 @[simps! -isSimp]
 def Homeomorph.unitBall : E ≃ₜ ball (0 : E) 1 :=
   (Homeomorph.Set.univ _).symm.trans OpenPartialHomeomorph.univUnitBall.toHomeomorphSourceTarget

@@ -2,16 +2,15 @@
 Copyright (c) 2026 Yunzhou Xie. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Edison Xie, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.LinearAlgebra.Projectivization.Subspace
-public import Tengoku.Seed.LinearAlgebra.Projectivization.Independence
-public import Tengoku.Seed.LinearAlgebra.FiniteDimensional.Basic
+
+import Tengoku.Seed.LinearAlgebra.Projectivization.Independence
 
 /-!
-
 # Collinearity in Projective Space
 
 This file defines collinearity of points in projective space and proves
@@ -25,8 +24,8 @@ the uniqueness of the line through two distinct points.
   line (submodule of dimension 2) containing both points.
 
 ## Tags
-Projective space, collinearity, projective geometry
 
+Projective space, collinearity, projective geometry
 -/
 
 @[expose] public section
@@ -51,7 +50,7 @@ lemma IsCollinear_iff_rank :
   rw [IsCollinear_iff]
   refine ⟨fun ⟨M, hM1, hM2, hM3⟩ ↦ ⟨M, ?_, hM3⟩, fun ⟨M, hM1, hM2⟩ ↦ ⟨M, ?_, ?_, hM2⟩⟩
   · exact FiniteDimensional.finrank_le_iff_rank_le (K := K) (V := M.submodule) (n := 2)|>.1 hM2
-  · exact Module.rank_lt_aleph0_iff.1 (hM1.trans_lt (by norm_num))
+  · exact Module.rank_lt_aleph0_iff.1 (hM1.trans_lt (by simp))
   · exact Module.finrank_le_of_rank_le hM1
 
 @[simp]

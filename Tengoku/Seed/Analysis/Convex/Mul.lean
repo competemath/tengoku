@@ -2,14 +2,12 @@
 Copyright (c) 2023 Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yaël Dillies
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Order.Monovary
-public import Tengoku.Seed.Algebra.Order.Ring.Basic
 public import Tengoku.Seed.Analysis.Convex.Function
-public import Tengoku.Seed.Tactic.FieldSimp
 
 /-!
 # Product of convex functions
@@ -17,9 +15,10 @@ public import Tengoku.Seed.Tactic.FieldSimp
 This file proves that the product of convex functions is convex, provided they monovary.
 
 As corollaries, we also prove that `x ↦ x ^ n` is convex
+
 * `Even.convexOn_pow`: for even `n : ℕ`.
-* `convexOn_pow`: over $[0, +∞)$ for `n : ℕ`.
-* `convexOn_zpow`: over $(0, +∞)$ For `n : ℤ`.
+* `convexOn_pow`: over `[0, +∞)` for `n : ℕ`.
+* `convexOn_zpow`: over `(0, +∞)` For `n : ℤ`.
 -/
 
 public section
@@ -112,7 +111,7 @@ lemma ConcaveOn.smul_convexOn' (hf : ConcaveOn 𝕜 s f) (hg : ConvexOn 𝕜 s g
   rw [← neg_convexOn_iff, ← smul_neg]
   exact hf.smul'' hg.neg hf₀ (fun x hx ↦ neg_nonpos.2 <| hg₀ hx) hfg.neg_right
 
-variable [IsOrderedModule 𝕜 E] [IsScalarTower 𝕜 E E] [SMulCommClass 𝕜 E E] {f g : G → E}
+variable [IsOrderedModule 𝕜 E] [IsScalarTower 𝕜 E E] {f g : G → E}
 
 lemma ConvexOn.mul (hf : ConvexOn 𝕜 s f) (hg : ConvexOn 𝕜 s g) (hf₀ : ∀ ⦃x⦄, x ∈ s → 0 ≤ f x)
     (hg₀ : ∀ ⦃x⦄, x ∈ s → 0 ≤ g x) (hfg : MonovaryOn f g s) :

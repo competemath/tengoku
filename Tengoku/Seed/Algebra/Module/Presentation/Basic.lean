@@ -2,13 +2,11 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Exact.Basic
-public import Tengoku.Seed.Algebra.Module.ULift
-public import Tengoku.Seed.LinearAlgebra.Quotient.Basic
 public import Tengoku.Seed.LinearAlgebra.Finsupp.LinearCombination
 
 /-!
@@ -34,9 +32,9 @@ contains all the data and properties involved in a presentation of `M` by
 generators and relations.
 
 ## TODO
+
 * Relate this to `Module.FinitePresentation`
 * Behaviour of presentations with respect to the extension of scalars and the restriction of scalars
-
 -/
 
 @[expose] public noncomputable section
@@ -49,7 +47,6 @@ namespace Module
 
 variable (A : Type u) [Ring A]
 
-set_option linter.checkUnivs false in
 /-- Given a ring `A`, this structure involves a family of elements (indexed by a type `R`)
 in a free module `G →₀ A`. This allows to define an `A`-module by generators and relations,
 see `Relations.Quotient`. -/
@@ -119,7 +116,7 @@ lemma toQuotient_map : relations.toQuotient.comp relations.map = 0 := by aesop
 @[simp]
 lemma toQuotient_map_apply (x : relations.R →₀ A) :
     relations.toQuotient (relations.map x) = 0 :=
-  DFunLike.congr_fun relations.toQuotient_map x
+  congr($relations.toQuotient_map x)
 
 variable (M : Type v) [AddCommGroup M] [Module A M]
 
@@ -238,7 +235,7 @@ of a composition of linear maps. -/
 @[simps! -isSimp]
 def ofπ' : relations.Solution M :=
   ofπ π (fun r ↦ by
-    simpa using DFunLike.congr_fun hπ (Finsupp.single r 1))
+    simpa using congr($hπ (.single r 1)))
 
 @[simp]
 lemma ofπ'_π : (ofπ' π hπ).π = π := by simp [ofπ']
@@ -334,7 +331,7 @@ lemma desc_comp_π (s : relations.Solution N) : (h.desc s).comp solution.π = s.
 @[simp]
 lemma π_desc_apply (s : relations.Solution N) (x : relations.G →₀ A) :
     h.desc s (solution.π x) = s.π x :=
-  DFunLike.congr_fun (h.desc_comp_π s) x
+  congr($(h.desc_comp_π s) x)
 
 @[simp]
 lemma postcomp_desc (s : relations.Solution N) :
@@ -345,7 +342,7 @@ lemma postcomp_injective {f f' : M →ₗ[A] N}
   suffices f.comp solution.fromQuotient = f'.comp solution.fromQuotient by
     ext x
     obtain ⟨y, rfl⟩ := h.bijective.2 x
-    exact DFunLike.congr_fun this y
+    congrm $this y
   ext g
   simpa using congr_var h' g
 
@@ -392,7 +389,7 @@ lemma of_linearEquiv (e : M ≃ₗ[A] N) : (solution.postcomp e.toLinearMap).IsP
   bijective := by
     have : (solution.postcomp e.toLinearMap).fromQuotient =
       e.toLinearMap.comp (solution.fromQuotient) := by aesop
-    rw [this, LinearMap.coe_comp, LinearEquiv.coe_coe]
+    rw [this, LinearMap.coe_comp, LinearEquiv.coe_toLinearMap]
     exact Function.Bijective.comp e.bijective h.bijective
 
 end IsPresentation
@@ -453,7 +450,7 @@ def down (h : IsPresentationCore.{max w' w''} solution) :
     ext x
     have := congr_postcomp h' ULift.moduleEquiv.{_, _, w'}.symm.toLinearMap
     simp only [← postcomp_comp] at this
-    simpa using! DFunLike.congr_fun (h.postcomp_injective this) x
+    simpa using! congr($(h.postcomp_injective this) x)
 
 lemma isPresentation {solution : relations.Solution M}
     (h : IsPresentationCore.{max u v w₀} solution) :
@@ -474,7 +471,7 @@ lemma isPresentation_iff :
       Submodule.span A (Set.range solution.var) = ⊤ ∧
       LinearMap.ker solution.π = Submodule.span A (Set.range relations.relation) := by
   rw [← injective_fromQuotient_iff_ker_π_eq_span,
-    ← surjective_π_iff_span_eq_top, ← surjective_fromQuotient_iff_surjective_π, ]
+    ← surjective_π_iff_span_eq_top, ← surjective_fromQuotient_iff_surjective_π]
   exact ⟨fun h ↦ ⟨h.bijective.2, h.bijective.1⟩, fun h ↦ ⟨⟨h.2, h.1⟩⟩⟩
 
 lemma isPresentation_mk
@@ -489,7 +486,6 @@ end Relations
 
 variable (M : Type v) [AddCommGroup M] [Module A M]
 
-set_option linter.checkUnivs false in
 /-- Given an `A`-module `M`, a term in this type is a presentation by `M` by
 generators and relations. -/
 structure Presentation extends Relations.{w₀, w₁} A,

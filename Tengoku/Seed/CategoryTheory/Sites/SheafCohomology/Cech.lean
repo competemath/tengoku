@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,7 +18,6 @@ we define a Cech complex functor
 `P : Cᵒᵖ ⥤ A` in a preadditive category (where products exist) to the cochain
 complex which in degree `n` consists of the product, indexed by `i : Fin (n + 1) → ι`,
 of the value of `P` on the product of the objects `U (i a)` for `a : Fin (n + 1)`.
-
 -/
 
 @[expose] public section

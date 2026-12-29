@@ -2,13 +2,14 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Group.Action.Defs
-public import Tengoku.Seed.Data.ENat.SuccOrder
+public import Tengoku.Seed.Order.ConditionallyCompleteLattice.WithTop
 public import Tengoku.Seed.Order.Lattice.Nat
+public import Tengoku.Seed.Order.SuccPred.ENat
 
 /-!
 # Extended natural numbers form a complete linear order
@@ -17,7 +18,6 @@ This instance is not in `Data.ENat.Basic` to avoid dependency on `Finset`s.
 
 We also restate some lemmas about `WithTop` for `ENat` to have versions that use `Nat.cast` instead
 of `WithTop.some`.
-
 -/
 
 public section
@@ -56,7 +56,7 @@ lemma natCast_sSup : BddAbove s → ↑(sSup s) = ⨆ a ∈ s, (a : ℕ∞) := W
 @[deprecated (since := "2026-07-17")] alias coe_sSup := natCast_sSup
 
 lemma natCast_sInf (hs : s.Nonempty) : ↑(sInf s) = ⨅ a ∈ s, (a : ℕ∞) :=
-  WithTop.coe_sInf hs (OrderBot.bddBelow s)
+  WithTop.coe_sInf hs
 
 @[deprecated (since := "2026-07-17")] alias coe_sInf := natCast_sInf
 
@@ -275,7 +275,7 @@ lemma sub_iSup [Nonempty ι] (ha : a ≠ ⊤) : a - ⨆ i, f i = ⨅ i, a - f i 
   exact tsub_le_tsub_left (iInf_le (a - f ·) i) _
 
 lemma iInf_add : iInf f + a = ⨅ i, f i + a :=
-  le_antisymm (le_iInf fun _ ↦ add_le_add (iInf_le _ _) le_rfl) <|
+  le_antisymm (le_iInf fun _ ↦ add_le_add (iInf_le _ _) le_rfl)
     (tsub_le_iff_right.1 <| le_iInf fun _ ↦ tsub_le_iff_right.2 <| iInf_le _ _)
 
 theorem sub_iInf : (a - ⨅ i, f i) = ⨆ i, a - f i := by

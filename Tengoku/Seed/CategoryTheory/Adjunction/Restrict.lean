@@ -2,14 +2,14 @@
 Copyright (c) 2019 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.CategoryTheory.Adjunction.Basic
 public import Tengoku.Seed.CategoryTheory.HomCongr
-/-!
 
+/-!
 # Restricting adjunctions
 
 `Adjunction.restrictFullyFaithful` shows that an adjunction can be restricted along fully faithful
@@ -59,14 +59,12 @@ noncomputable def restrictFullyFaithful : L ⊣ R :=
           simp [Trans.trans, this]
         apply comm2.hom.naturality g }
 
-set_option backward.defeqAttrib.useBackward true in
 @[simp, reassoc]
 lemma map_restrictFullyFaithful_unit_app (X : C) :
     iC.map ((adj.restrictFullyFaithful hiC hiD comm1 comm2).unit.app X) =
     adj.unit.app (iC.obj X) ≫ R'.map (comm1.hom.app X) ≫ comm2.hom.app (L.obj X) := by
   simp [restrictFullyFaithful]
 
-set_option backward.defeqAttrib.useBackward true in
 @[simp, reassoc]
 lemma map_restrictFullyFaithful_counit_app (X : D) :
     iD.map ((adj.restrictFullyFaithful hiC hiD comm1 comm2).counit.app X) =

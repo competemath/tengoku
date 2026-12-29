@@ -2,13 +2,13 @@
 Copyright (c) 2025 Blake Farman. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Blake Farman
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.IdealFilter.Basic
-public import Tengoku.Seed.Topology.Algebra.LinearTopology
 public import Tengoku.Seed.Topology.Algebra.FilterBasis
+public import Tengoku.Seed.Topology.Algebra.LinearTopology
 
 /-!
 # Topologies associated to ideal filters
@@ -17,6 +17,7 @@ This file constructs topological structures on a ring from an `IdealFilter` and 
 uniform ideal filters in terms of ring filter bases.
 
 ## Main definitions
+
 * `WithIdealFilter`: Type synonym for a ring that depends on a choice of ideal filter. This can be
   used to assign and infer instances on a ring that depend on an ideal filter.
 * `IdealFilter.addGroupFilterBasis`: the `AddGroupFilterBasis` with sets the ideals of `F`.

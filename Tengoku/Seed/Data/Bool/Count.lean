@@ -2,27 +2,27 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Order.Group.Nat
-public import Tengoku.Seed.Algebra.Order.Monoid.NatCast
-public import Tengoku.Seed.Data.List.Chain
 public import Tengoku.Seed.Algebra.Group.Nat.Even
-public import Tengoku.Seed.Algebra.Ring.Nat
+public import Tengoku.Seed.Data.List.Chain
+
+import Tengoku.Seed.Algebra.Order.Group.Nat
+import Tengoku.Seed.Algebra.Order.Monoid.NatCast
+import Tengoku.Seed.Algebra.Ring.Nat
 
 /-!
 # List of Booleans
 
 In this file we prove lemmas about the number of `false`s and `true`s in a list of Booleans. First
-we prove that the number of `false`s plus the number of `true` equals the length of the list. Then
+we prove that the number of `false`s plus the number of `true`s equals the length of the list. Then
 we prove that in a list with alternating `true`s and `false`s, the number of `true`s differs from
 the number of `false`s by at most one. We provide several versions of these statements.
 -/
 
 public section
-
 
 namespace List
 

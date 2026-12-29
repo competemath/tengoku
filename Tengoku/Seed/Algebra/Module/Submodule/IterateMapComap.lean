@@ -2,14 +2,13 @@
 Copyright (c) 2024 Jz Pan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jz Pan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Module.Submodule.Ker
 
 /-!
-
 # Iterate maps and comaps of submodules
 
 Some preliminary work for establishing the strong rank condition for Noetherian rings.
@@ -28,9 +27,8 @@ As a special case, if one can take `K` to be zero,
 then `f` is injective. This is the key result for establishing the strong rank condition
 for Noetherian rings.
 
-The construction here is adapted from the proof in Djoković's paper
-*Epimorphisms of modules which must be isomorphisms* [djokovic1973].
-
+The construction here is adapted from the proof in
+{cite "djokovic1973"}[D. Ž. Djoković, _Epimorphisms of modules which must be isomorphisms_].
 -/
 
 @[expose] public section

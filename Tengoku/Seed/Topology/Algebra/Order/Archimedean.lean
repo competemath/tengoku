@@ -2,27 +2,27 @@
 Copyright (c) 2022 Yury Kudryashov. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Yury Kudryashov
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.GroupTheory.Archimedean
 public import Tengoku.Seed.Topology.Algebra.Order.Group
-public import Tengoku.Seed.Algebra.Group.Subgroup.ZPowers.Basic
-public import Tengoku.Seed.Topology.Order.Basic
+
+import Tengoku.Seed.Algebra.Group.Subgroup.ZPowers.Basic
 
 /-!
 # Topology on archimedean groups and fields
 
 In this file we prove the following theorems:
 
-- `Rat.denseRange_cast`: the coercion from `ℚ` to a linear ordered archimedean field has dense
+* `Rat.denseRange_cast`: the coercion from `ℚ` to a linear ordered archimedean field has dense
   range;
 
-- `AddSubgroup.dense_of_not_isolated_zero`, `AddSubgroup.dense_of_no_min`: two sufficient conditions
+* `AddSubgroup.dense_of_not_isolated_zero`, `AddSubgroup.dense_of_no_min`: two sufficient conditions
   for a subgroup of an archimedean linear ordered additive commutative group to be dense;
 
-- `AddSubgroup.dense_or_cyclic`: an additive subgroup of an archimedean linear ordered additive
+* `AddSubgroup.dense_or_cyclic`: an additive subgroup of an archimedean linear ordered additive
   commutative group `G` with order topology either is dense in `G` or is a cyclic subgroup.
 -/
 
@@ -72,46 +72,5 @@ theorem dense_of_no_min (S : Subgroup G) (hbot : S ≠ ⊥)
   refine S.dense_of_not_isolated_one fun ε ε1 => ?_
   contrapose! H
   exact exists_isLeast_one_lt hbot ε1 (disjoint_left.2 H)
-
-/-- A subgroup of an archimedean linear ordered multiplicative commutative group `G` with order
-topology either is dense in `G` or is a cyclic subgroup. -/
-@[to_additive dense_or_cyclic
-/-- An additive subgroup of an archimedean linear ordered additive commutative group `G`
-with order topology either is dense in `G` or is a cyclic subgroup. -/]
-theorem dense_or_cyclic (S : Subgroup G) : Dense (S : Set G) ∨ ∃ a : G, S = closure {a} := by
-  refine (em _).imp (dense_of_not_isolated_one S) fun h => ?_
-  push Not at h
-  rcases h with ⟨ε, ε1, hε⟩
-  exact cyclic_of_isolated_one ε1 (disjoint_left.2 hε)
-
-variable [Nontrivial G] [DenselyOrdered G]
-
-/-- In a nontrivial densely linear ordered archimedean topological multiplicative group,
-a subgroup is either dense or is cyclic, but not both.
-
-For a non-exclusive `Or` version with weaker assumptions, see `Subgroup.dense_or_cyclic` above. -/
-@[to_additive dense_xor_cyclic
-/-- In a nontrivial densely linear ordered archimedean topological additive group,
-a subgroup is either dense or is cyclic, but not both.
-
-For a non-exclusive `Or` version with weaker assumptions, see `AddSubgroup.dense_or_cyclic` above.
--/]
-theorem dense_xor_cyclic (s : Subgroup G) :
-    Xor (Dense (s : Set G)) (∃ a, s = .zpowers a) := by
-  if hd : Dense (s : Set G) then
-    simp only [hd, xor_true]
-    rintro ⟨a, rfl⟩
-    exact not_denseRange_zpow hd
-  else
-    simp only [hd, xor_false, id, zpowers_eq_closure]
-    exact s.dense_or_cyclic.resolve_left hd
-
-@[to_additive (attr := deprecated dense_xor_cyclic (since := "2026-04-27"))]
-alias dense_xor'_cyclic := dense_xor_cyclic
-
-@[to_additive]
-theorem dense_iff_ne_zpowers {s : Subgroup G} :
-    Dense (s : Set G) ↔ ∀ a, s ≠ .zpowers a := by
-  simp [xor_iff_iff_not.1 s.dense_xor_cyclic]
 
 end Subgroup

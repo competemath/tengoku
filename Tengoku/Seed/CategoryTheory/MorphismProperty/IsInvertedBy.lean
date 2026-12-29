@@ -2,7 +2,7 @@
 Copyright (c) 2022 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,6 @@ that the morphisms satisfying `P : MorphismProperty C` are mapped to
 isomorphisms by a functor `F : C ⥤ D`.
 
 This is used in the localization of categories API (folder `CategoryTheory.Localization`).
-
 -/
 
 @[expose] public section
@@ -42,7 +41,6 @@ lemma of_le (P Q : MorphismProperty C) (F : C ⥤ D) (hQ : Q.IsInvertedBy F) (h 
     P.IsInvertedBy F :=
   fun _ _ _ hf => hQ _ (h _ hf)
 
-set_option backward.defeqAttrib.useBackward true in
 theorem of_comp {C₁ C₂ C₃ : Type*} [Category* C₁] [Category* C₂] [Category* C₃]
     (W : MorphismProperty C₁) (F : C₁ ⥤ C₂) (hF : W.IsInvertedBy F) (G : C₂ ⥤ C₃) :
     W.IsInvertedBy (F ⋙ G) := fun X Y f hf => by
@@ -50,28 +48,32 @@ theorem of_comp {C₁ C₂ C₃ : Type*} [Category* C₁] [Category* C₂] [Cate
   dsimp
   infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
+lemma of_comp_of_reflectsIsomorphisms
+    {W : MorphismProperty C} {F : C ⥤ D} {E : Type*} [Category* E]
+    (G : D ⥤ E) [G.ReflectsIsomorphisms] (h : W.IsInvertedBy (F ⋙ G)) :
+    W.IsInvertedBy F :=
+  fun _ _ f hf ↦ by
+    rw [← isIso_iff_of_reflects_iso _ G]
+    exact h _ hf
+
 theorem op {W : MorphismProperty C} {L : C ⥤ D} (h : W.IsInvertedBy L) : W.op.IsInvertedBy L.op :=
   fun X Y f hf => by
   have := h f.unop hf
   dsimp
   infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 theorem rightOp {W : MorphismProperty C} {L : Cᵒᵖ ⥤ D} (h : W.op.IsInvertedBy L) :
     W.IsInvertedBy L.rightOp := fun X Y f hf => by
   have := h f.op hf
   dsimp
   infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 theorem leftOp {W : MorphismProperty C} {L : C ⥤ Dᵒᵖ} (h : W.IsInvertedBy L) :
     W.op.IsInvertedBy L.leftOp := fun X Y f hf => by
   have := h f.unop hf
   dsimp
   infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 theorem unop {W : MorphismProperty C} {L : Cᵒᵖ ⥤ Dᵒᵖ} (h : W.op.IsInvertedBy L) :
     W.IsInvertedBy L.unop := fun X Y f hf => by
   have := h f.op hf
@@ -99,7 +101,7 @@ lemma pi {J : Type w} {C : J → Type u} {D : J → Type u'}
 end IsInvertedBy
 
 /-- The full subcategory of `C ⥤ D` consisting of functors inverting morphisms in `W` -/
-def FunctorsInverting (W : MorphismProperty C) (D : Type*) [Category* D] :=
+abbrev FunctorsInverting (W : MorphismProperty C) (D : Type*) [Category* D] :=
   ObjectProperty.FullSubcategory fun F : C ⥤ D => W.IsInvertedBy F
 
 @[ext]

@@ -2,15 +2,18 @@
 Copyright (c) 2020 Kenny Lau. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kenny Lau
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.FiniteDimensional.Basic
 public import Tengoku.Seed.LinearAlgebra.Dimension.FreeAndStrongRankCondition
 public import Tengoku.Seed.LinearAlgebra.FreeModule.StrongRankCondition
 
+import Tengoku.Seed.LinearAlgebra.FiniteDimensional.Basic
+
 /-!
+# Subalgebras of an algebra of prime dimension
+
 If `A` is a domain, and a finite-dimensional algebra over a field `F`, with prime dimension,
 then there are no non-trivial `F`-subalgebras.
 -/

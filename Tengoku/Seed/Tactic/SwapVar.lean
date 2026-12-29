@@ -2,7 +2,7 @@
 Copyright (c) 2022 Arthur Paulino. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Arthur Paulino
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -13,6 +13,8 @@ public import Tengoku.Seed.Init
 
 Swap the names of two hypotheses.
 -/
+
+deprecated_module "`swap_var` is deprecated: consider using `wlog` instead" (since := "2026-12-03")
 
 public meta section
 
@@ -29,7 +31,7 @@ syntax swapRule := ident " ↔"? ppSpace ident
 A `swap_rule` is of the form `x y` or `x ↔ y`, and "applying it" means swapping the variable name
 `x` by `y` and vice-versa on all hypotheses and the goal.
 
-```lean
+```code lean
 example {P Q : Prop} (q : P) (p : Q) : P ∧ Q := by
   swap_var p ↔ q
   exact ⟨p, q⟩

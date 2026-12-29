@@ -2,7 +2,7 @@
 Copyright (c) 2021 Oliver Nash. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oliver Nash
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -16,6 +16,7 @@ The definition of Lie algebras uses the `Bracket` typeclass for multiplication w
 separate `Mul` typeclass used for general algebras.
 
 It is useful to have a special typeclass for Lie algebras because:
+
 * it enables us to use the traditional notation `⁅x, y⁆` for the Lie multiplication,
 * associative algebras carry a natural Lie algebra structure via the ring commutator and so we
   need them to carry both `Mul` and `Bracket` simultaneously,
@@ -37,15 +38,16 @@ lie algebra, non-unital, non-associative
 
 @[expose] public section
 
-
 universe u v w
 
 variable (R : Type u) (L : Type v) [CommRing R] [LieRing L] [LieAlgebra R L]
 
-/-- Type synonym for turning a `LieRing` into a `NonUnitalNonAssocRing`.
+/--
+Type synonym for turning a `LieRing` into a `NonUnitalNonAssocRing`.
 
 A `LieRing` can be regarded as a `NonUnitalNonAssocRing` by turning its
-`Bracket` (denoted `⁅, ⁆`) into a `Mul` (denoted `*`). -/
+`Bracket` (denoted `⁅, ⁆`) into a `Mul` (denoted `*`).
+-/
 def CommutatorRing (L : Type v) : Type v := L
 
 instance : NonUnitalNonAssocRing (CommutatorRing L) :=

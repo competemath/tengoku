@@ -2,12 +2,14 @@
 Copyright (c) 2024 Moritz Firsching. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Firsching
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.Fintype.Perm
+public import Tengoku.Seed.LinearAlgebra.Matrix.Determinant.Basic
 public import Tengoku.Seed.LinearAlgebra.Matrix.RowCol
+
 /-!
 # Permanent of a matrix
 
@@ -16,7 +18,6 @@ This file defines the permanent of a matrix, `Matrix.permanent`, and some of its
 ## Main definitions
 
 * `Matrix.permanent`: the permanent of a square matrix, as a sum over permutations
-
 -/
 
 @[expose] public section
@@ -62,7 +63,7 @@ theorem permanent_unique {n : Type*} [Unique n] [DecidableEq n] [Fintype n] (A :
 theorem permanent_eq_elem_of_subsingleton [Subsingleton n] (A : Matrix n n R) (k : n) :
     permanent A = A k k := by
   have := uniqueOfSubsingleton k
-  convert! permanent_unique A
+  convert permanent_unique A
 
 theorem permanent_eq_elem_of_card_eq_one {A : Matrix n n R} (h : card n = 1) (k : n) :
     permanent A = A k k :=
@@ -90,7 +91,7 @@ theorem permanent_permute_rows (σ : Perm n) (M : Matrix n n R) :
 @[simp]
 theorem permanent_smul (M : Matrix n n R) (c : R) :
     permanent (c • M) = c ^ Fintype.card n * permanent M := by
-  simp only [permanent, smul_apply, smul_eq_mul, Finset.mul_sum]
+  simp only [permanent, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
   congr
   ext
   rw [mul_comm]
@@ -111,5 +112,18 @@ theorem permanent_updateRow_smul (M : Matrix n n R) (j : n) (c : R) (u : n → R
     permanent (updateRow M j <| c • u) = c * permanent (updateRow M j u) := by
   rw [← permanent_transpose, ← updateCol_transpose, permanent_updateCol_smul,
     updateCol_transpose, permanent_transpose]
+
+theorem map_permanent {S F : Type*} [CommSemiring S] [FunLike F R S] [RingHomClass F R S]
+    (f : F) (M : Matrix n n R) : f M.permanent = (M.map f).permanent := by
+  simp [permanent]
+
+/-- The determinant and the permanent of a matrix are congruent modulo `2`. -/
+theorem two_dvd_det_sub_permanent {R : Type*} [CommRing R] (M : Matrix n n R) :
+    2 ∣ M.det - M.permanent := by
+  rw [det_apply, permanent, ← Finset.sum_sub_distrib]
+  refine Finset.dvd_sum fun σ _ ↦ ?_
+  obtain h | h := Int.units_eq_one_or (Equiv.Perm.sign σ)
+  · simp [h]
+  · simp [h, sub_eq_add_neg, ← two_mul]
 
 end Matrix

@@ -2,20 +2,18 @@
 Copyright (c) 2022 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Subobject.Limits
 public import Tengoku.Seed.CategoryTheory.Abelian.Basic
+public import Tengoku.Seed.CategoryTheory.Subobject.Limits
 
 /-!
 # Equivalence between subobjects and quotients in an abelian category
-
 -/
 
 @[expose] public section
-
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
@@ -69,5 +67,11 @@ instance wellPowered_opposite [Abelian C] [LocallySmall.{w} C] [WellPowered.{w} 
     WellPowered.{w} Cᵒᵖ where
   subobject_small X :=
     (small_congr (subobjectIsoSubobjectOp (unop X)).toEquiv).1 inferInstance
+
+/-- In an abelian category, the projection `Subobject.pullbackπ f B` from the pullback of a
+subobject `B` along an epimorphism `f` is an epimorphism. -/
+instance [Abelian C] {X Y : C} (f : X ⟶ Y) [Epi f] (B : Subobject Y) :
+    Epi (Subobject.pullbackπ f B) :=
+  epi_fst_of_isLimit _ _ (Subobject.isPullback f B).isLimit
 
 end CategoryTheory.Abelian

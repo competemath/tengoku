@@ -2,12 +2,12 @@
 Copyright (c) 2025 Arend Mellendijk. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Arend Mellendijk
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Tactic.Algebra.Basic
 public meta import Tengoku.Seed.Tactic.Algebra.Basic
+public import Tengoku.Seed.Tactic.Algebra.Basic
 
 /-! # The `algebra_nf` tactic
 
@@ -23,8 +23,8 @@ open Lean Meta Qq Mathlib.Tactic.Ring
 namespace Mathlib.Tactic.Algebra
 
 /-- Clean up the normal form into a more human-friendly format. This does everything
-  `RingNF.cleanup` does and also pulls the scalar multiplication from the end of of each term to
-  the start. i.e. x * y * (r • 1) → r • (x * y)
+  `RingNF.cleanup` does and also pulls the scalar multiplication from the end of each term to
+  the start, i.e. `x * y * (r • 1) → r • (x * y)`.
   Used by `cleanup`. -/
 def cleanupSMul (cfg : RingNF.Config) (r : Simp.Result) : MetaM Simp.Result := do
   let thms : SimpTheorems := {}
@@ -39,7 +39,8 @@ def cleanupSMul (cfg : RingNF.Config) (r : Simp.Result) : MetaM Simp.Result := d
   pure <| ←
     r.mkEqTrans (← Simp.main r.expr ctx (methods := Lean.Meta.Simp.mkDefaultMethodsCore {})).1
 
-/-- Turn scalar multiplication by an explicit constant in `R` into multiplication in `A`.
+/--
+Turn scalar multiplication by an explicit constant in `R` into multiplication in `A`.
 
 e.g. `(4 : ℚ) • x` becomes `4 * x` but `↑n • x` stays `↑n • x`.
 -/

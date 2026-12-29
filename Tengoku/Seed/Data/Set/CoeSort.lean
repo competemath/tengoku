@@ -3,7 +3,7 @@ Copyright (c) 2016 Jeremy Avigad. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jeremy Avigad, Johannes Hölzl, Reid Barton, Kim Morrison, Patrick Massot, Kyle Miller,
 Minchao Wu, Yury Kudryashov, Floris van Doorn
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,7 +17,7 @@ More advanced theorems about these definitions are located in other files in `Ma
 
 ## Main definitions
 
-- `Set.Elem`: coercion of a set to a type; it is reducibly equal to `{x // x ∈ s}`;
+* `Set.Elem`: coercion of a set to a type; it is reducibly equal to `{x // x ∈ s}`;
 -/
 
 @[expose] public section
@@ -28,7 +28,8 @@ universe u v w
 
 variable {α : Type u}
 
-/-- Given the set `s`, `Elem s` is the `Type` of element of `s`.
+/--
+Given the set `s`, `Elem s` is the `Type` of element of `s`.
 
 It is currently an abbreviation so that instance coming from `Subtype` are available.
 If you're interested in making it a `def`, as it probably should be,

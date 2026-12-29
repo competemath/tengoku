@@ -2,13 +2,10 @@
 Copyright (c) 2025 Moritz Doll. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Moritz Doll
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.Module.Equiv.Defs
-public import Tengoku.Seed.Data.Fin.Tuple.Basic
-public import Tengoku.Seed.Topology.Algebra.Module.ContinuousLinearMap.Basic
 public import Tengoku.Seed.Analysis.InnerProductSpace.CanonicalTensor
 
 /-! # Type classes for derivatives and the Laplacian
@@ -20,10 +17,6 @@ Moreover, we provide type-classes that encode the linear structure.
 We also define the iterated line derivative and prove elementary properties.
 We define a Laplacian based on the sum of second derivatives formula and prove that the Laplacian
 thus defined is independent of the choice of basis.
-
-Currently, this type class is only used by Schwartz functions. Future uses include derivatives on
-test functions, distributions, tempered distributions, and Sobolev spaces (and other generalized
-function spaces).
 -/
 
 @[expose] public noncomputable section
@@ -295,18 +288,22 @@ variable [CommRing R] [AddCommGroup E] [Module R E]
 open TensorProduct
 
 variable (R) in
-/-- The second derivative in terms `lineDerivOp` as a bilinear map.
+/--
+The second derivative in terms `lineDerivOp` as a bilinear map.
 
-Mainly used to give an abstract definition of the Laplacian. -/
+Mainly used to give an abstract definition of the Laplacian.
+-/
 def bilinearLineDerivTwo (f : V₁) : E →ₗ[R] E →ₗ[R] V₃ :=
   LinearMap.mk₂ R (∂_{·} <| ∂_{·} f) (by simp [lineDerivOp_left_add])
     (by simp [lineDerivOp_left_smul]) (by simp [lineDerivOp_left_add, lineDerivOp_add])
     (by simp [lineDerivOp_left_smul, lineDerivOp_smul])
 
 variable (R) in
-/-- The second derivative in terms `lineDerivOp` as a linear map from the tensor product.
+/--
+The second derivative in terms `lineDerivOp` as a linear map from the tensor product.
 
-Mainly used to give an abstract definition of the Laplacian. -/
+Mainly used to give an abstract definition of the Laplacian.
+-/
 def tensorLineDerivTwo (f : V₁) : E ⊗[R] E →ₗ[R] V₃ :=
   lift (bilinearLineDerivTwo R f)
 

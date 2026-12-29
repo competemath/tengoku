@@ -2,14 +2,15 @@
 Copyright (c) 2024 Joachim Breitner, Yaël Dillies. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joachim Breitner, Yaël Dillies, Bhavik Mehta
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Algebra.BigOperators.Ring.Finset
-public import Tengoku.Seed.Algebra.BigOperators.WithTop
 public import Tengoku.Seed.Algebra.Order.BigOperators.Group.Finset
 public import Tengoku.Seed.Data.ENat.Lattice
+
+import Tengoku.Seed.Algebra.BigOperators.Ring.Finset
+import Tengoku.Seed.Algebra.BigOperators.WithTop
 
 /-!
 # Sum of suprema in `ENat`

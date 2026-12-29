@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -18,7 +18,6 @@ The names are justified by the fact that `ComposableArrow.mk₂ f g`
 can be thought of as a `2`-simplex in the simplicial set `nerve C`,
 and its faces (numbered from `0` to `2`) are respectively `mk₁ g`,
 `mk₁ fg` and `mk₁ f`.
-
 -/
 
 @[expose] public section
@@ -32,42 +31,34 @@ section
 variable {C : Type*} [Category* C]
   {i j k : C} (f : i ⟶ j) (g : j ⟶ k) (fg : i ⟶ k)
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The morphism `mk₁ f ⟶ mk₁ fg` when `f ≫ g = fg` for some morphism `g`. -/
-def twoδ₂Toδ₁ (h : f ≫ g = fg := by cat_disch) :
+abbrev twoδ₂Toδ₁ (h : f ≫ g = fg := by cat_disch) :
     mk₁ f ⟶ mk₁ fg :=
   homMk₁ (𝟙 _) g
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The morphism `mk₁ fg ⟶ mk₁ g` when `f ≫ g = fg` for some morphism `f`. -/
-def twoδ₁Toδ₀ (h : f ≫ g = fg := by cat_disch) :
+abbrev twoδ₁Toδ₀ (h : f ≫ g = fg := by cat_disch) :
     mk₁ fg ⟶ mk₁ g :=
   homMk₁ f (𝟙 _)
 
 variable (h : f ≫ g = fg)
 
-@[simp]
 lemma twoδ₂Toδ₁_app_zero :
     (twoδ₂Toδ₁ f g fg h).app 0 = 𝟙 _ := rfl
 
-@[simp]
 lemma twoδ₂Toδ₁_app_one :
     (twoδ₂Toδ₁ f g fg h).app 1 = g := rfl
 
-@[simp]
 lemma twoδ₁Toδ₀_app_zero :
     (twoδ₁Toδ₀ f g fg h).app 0 = f := rfl
 
-@[simp]
 lemma twoδ₁Toδ₀_app_one :
     (twoδ₁Toδ₀ f g fg h).app 1 = 𝟙 _ := rfl
 
-set_option backward.defeqAttrib.useBackward true in
 instance [IsIso g] : IsIso (twoδ₂Toδ₁ f g fg h) := by
   rw [isIso_iff₁]
   constructor <;> dsimp <;> infer_instance
 
-set_option backward.defeqAttrib.useBackward true in
 instance [IsIso f] : IsIso (twoδ₁Toδ₀ f g fg h) := by
   rw [isIso_iff₁]
   constructor <;> dsimp <;> infer_instance

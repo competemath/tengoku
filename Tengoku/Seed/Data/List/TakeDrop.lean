@@ -2,14 +2,14 @@
 Copyright (c) 2014 Parikshit Khanna. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Parikshit Khanna, Jeremy Avigad, Leonardo de Moura, Floris van Doorn, Mario Carneiro
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Data.List.Defs
-public import Tengoku.Seed.Tactic.Common
 public import Tengoku.Seed.Logic.Function.Iterate
 public import Tengoku.Seed.Tactic.Attr.Core
+public import Tengoku.Seed.Tactic.Common
 
 /-!
 # `Take` and `Drop` lemmas for lists
@@ -33,7 +33,7 @@ universe u v w
 
 variable {α : Type u} {l₁ l₂ : List α}
 
-/-! ### take, drop -/
+/-! ## take, drop -/
 
 theorem take_one_drop_eq_of_lt_length {l : List α} {n : ℕ} (h : n < l.length) :
     (l.drop n).take 1 = [l.get ⟨n, h⟩] := by
@@ -70,8 +70,8 @@ theorem cons_getElem_drop_succ {l : List α} {n : Nat} {h : n < l.length} :
   (drop_eq_getElem_cons h).symm
 
 theorem cons_get_drop_succ {l : List α} {n} :
-    l.get n :: l.drop (n.1 + 1) = l.drop n.1 :=
-  (drop_eq_getElem_cons n.2).symm
+    l.get n :: l.drop (n.val + 1) = l.drop n.val :=
+  (drop_eq_getElem_cons n.isLt).symm
 
 lemma drop_length_sub_one {l : List α} (h : l ≠ []) : l.drop (l.length - 1) = [l.getLast h] := by
   induction l with
@@ -117,16 +117,16 @@ variable [Inhabited α]
 @[simp]
 theorem takeI_length : ∀ n l, length (@takeI α _ n l) = n
   | 0, _ => rfl
-  | _ + 1, _ => congr_arg succ (takeI_length _ _)
+  | _ + 1, _ => congr(succ $(takeI_length ..))
 
 @[simp]
 theorem takeI_nil : ∀ n, takeI n (@nil α) = replicate n default
   | 0 => rfl
-  | _ + 1 => congr_arg (cons _) (takeI_nil _)
+  | _ + 1 => congr(cons _ $(takeI_nil _))
 
 theorem takeI_eq_take : ∀ {n} {l : List α}, n ≤ length l → takeI n l = take n l
   | 0, _, _ => rfl
-  | _ + 1, _ :: _, h => congr_arg (cons _) <| takeI_eq_take <| le_of_succ_le_succ h
+  | _ + 1, _ :: _, h => congr(cons _ $(takeI_eq_take <| le_of_succ_le_succ h))
 
 @[simp]
 theorem takeI_left (l₁ l₂ : List α) : takeI (length l₁) (l₁ ++ l₂) = l₁ :=
@@ -143,13 +143,13 @@ section TakeD
 @[simp]
 theorem takeD_length : ∀ n l a, length (@takeD α n l a) = n
   | 0, _, _ => rfl
-  | _ + 1, _, _ => congr_arg succ (takeD_length _ _ _)
+  | _ + 1, _, _ => congr(succ $(takeD_length ..))
 
 -- `takeD_nil` is already in batteries
 
 theorem takeD_eq_take : ∀ {n} {l : List α} a, n ≤ length l → takeD n l a = take n l
   | 0, _, _, _ => rfl
-  | _ + 1, _ :: _, a, h => congr_arg (cons _) <| takeD_eq_take a <| le_of_succ_le_succ h
+  | _ + 1, _ :: _, a, h => congr(cons _ $(takeD_eq_take a <| le_of_succ_le_succ h))
 
 @[simp]
 theorem takeD_left (l₁ l₂ : List α) (a : α) : takeD (length l₁) (l₁ ++ l₂) a = l₁ :=
@@ -160,7 +160,7 @@ theorem takeD_left' {l₁ l₂ : List α} {n} {a} (h : length l₁ = n) : takeD 
 
 end TakeD
 
-/-! ### filter -/
+/-! ## filter -/
 
 section Filter
 
@@ -180,7 +180,7 @@ theorem span_eq_takeWhile_dropWhile (l : List α) : span p l = (takeWhile p l, d
 
 end Filter
 
-/-! ### Miscellaneous lemmas -/
+/-! ## Miscellaneous lemmas -/
 
 theorem dropSlice_eq (xs : List α) (n m : ℕ) : dropSlice n m xs = xs.take n ++ xs.drop (n + m) := by
   induction n generalizing xs with cases xs with grind [dropSlice]

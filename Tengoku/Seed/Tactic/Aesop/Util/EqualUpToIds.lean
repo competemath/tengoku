@@ -2,11 +2,13 @@
 Copyright (c) 2023 Jannis Limperg. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jannis Limperg
-Changed for Tengoku: copied from Aesop (leanprover-community/aesop at 18889deb9e83); import paths rewritten.
+Changed for Tengoku: copied from Aesop (leanprover-community/aesop at f87ccd51e281); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Std.Lean.Meta.Basic
+public import Lean.Meta.Tactic.Intro
+public import Tengoku.Seed.Std.Control.AlternativeMonad
+import Lean.Meta.SynthInstance
 
 public section
 
@@ -99,7 +101,7 @@ def equalCommonMVars? (mvarId₁ mvarId₂ : MVarId) :
   match ← readCommonMCtx? with
   | none => return none
   | some mctx =>
-    if mctx.isExprMVarDeclared mvarId₁ || mctx.isExprMVarDeclared mvarId₂ then
+    if mctx.decls.contains mvarId₁ || mctx.decls.contains mvarId₂ then
       return some $ mvarId₁ == mvarId₂
     else
       return none

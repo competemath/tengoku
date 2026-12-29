@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -15,7 +15,6 @@ public import Tengoku.Seed.CategoryTheory.Subobject.Basic
 Given a type-valued functor `F : C ⥤ Type w`, we define an equivalence
 of categories `Subfunctor.equivalenceMonoOver F : Subfunctor F ≌ MonoOver F`
 and an order isomorphism `Subfunctor.orderIsoSubject F : Subfunctor F ≃o Subobject F`.
-
 -/
 
 @[expose] public section
@@ -28,7 +27,6 @@ variable {C : Type u} [Category.{v} C] (F : C ⥤ Type w)
 
 namespace Subfunctor
 
-set_option backward.defeqAttrib.useBackward true in
 /-- The equivalence of categories `Subfunctor F ≌ MonoOver F`. -/
 @[simps]
 noncomputable def equivalenceMonoOver : Subfunctor F ≌ MonoOver F where

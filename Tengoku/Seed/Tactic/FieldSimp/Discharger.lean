@@ -2,13 +2,14 @@
 Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Sébastien Gouëzel, David Renshaw
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-import all Lean.Meta.Tactic.Simp.Rewrite -- for `Simp.dischargeUsingAssumption?`
 public import Tengoku.Seed.Tactic.Positivity.Core
 public import Tengoku.Seed.Util.DischargerAsTactic
+
+import all Lean.Meta.Tactic.Simp.Rewrite -- for `Simp.dischargeUsingAssumption?`
 
 /-!
 # Discharger for `field_simp` tactic
@@ -18,6 +19,7 @@ expressions. In order to do this, the denominators need to be certified as nonze
 contains the discharger which carries out these checks.
 
 Currently the discharger tries four strategies:
+
 1. `assumption`
 2. `positivity`
 3. `norm_num`
@@ -30,12 +32,10 @@ get (a cheap approximation of) `positivity` on fields without a partial order.
 The refactor of `positivity` to avoid a partial order assumption would be large but not
 fundamentally difficult.
 
-### Main declarations
+## Main declarations
 
 * `Mathlib.Tactic.FieldSimp.discharge`: the discharger, of type `Expr → SimpM (Option Expr)`
-
 * `field_simp_discharge`: tactic syntax for the discharger (most useful for testing/debugging)
-
 -/
 
 public meta section

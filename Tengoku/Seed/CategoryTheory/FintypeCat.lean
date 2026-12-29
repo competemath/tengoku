@@ -2,14 +2,14 @@
 Copyright (c) 2020 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Bhavik Mehta, Adam Topaz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Tengoku.Seed.Basic.Finite.Prod
 public import Tengoku.Seed.CategoryTheory.ConcreteCategory.Forget
 public import Tengoku.Seed.CategoryTheory.Endomorphism
 public import Tengoku.Seed.CategoryTheory.Skeletal
-public import Tengoku.Seed.Data.Finite.Prod
 
 /-!
 # The category of finite types.
@@ -37,6 +37,11 @@ namespace FintypeCat
 abbrev of (X : Type*) [Finite X] : FintypeCat :=
   ⟨X, inferInstance⟩
 
+open Lean.PrettyPrinter.Delaborator in
+/-- This prints `FintypeCat.of X` as `↧X`. -/
+@[app_delab FintypeCat.of]
+meta def delabOf : Delab := CategoryTheory.delabOf
+
 instance instCoeSort : CoeSort FintypeCat Type* :=
   ⟨fun X ↦ X.obj⟩
 
@@ -53,7 +58,6 @@ noncomputable def fintype {X : FintypeCat} : Fintype X :=
   Fintype.ofFinite X.obj
 
 /-- The fully faithful embedding of `FintypeCat` into the category of types. -/
-@[simps!]
 abbrev incl : FintypeCat ⥤ Type* := ObjectProperty.ι _
 
 instance : incl.Full := ObjectProperty.full_ι _
@@ -80,11 +84,11 @@ lemma hom_apply {X Y : FintypeCat} (f : X ⟶ Y) (x : X) :
 
 -- Isn't `@[simp]` because `simp` can prove it after importing `Mathlib.CategoryTheory.Elementwise`.
 lemma hom_inv_id_apply {X Y : FintypeCat} (f : X ≅ Y) (x : X) : f.inv (f.hom x) = x :=
-  ConcreteCategory.congr_hom f.hom_inv_id x
+  congr($f.hom_inv_id x)
 
 -- Isn't `@[simp]` because `simp` can prove it after importing `Mathlib.CategoryTheory.Elementwise`.
 lemma inv_hom_id_apply {X Y : FintypeCat} (f : X ≅ Y) (y : Y) : f.hom (f.inv y) = y :=
-  ConcreteCategory.congr_hom f.inv_hom_id y
+  congr($f.inv_hom_id y)
 
 @[ext]
 lemma hom_ext {X Y : FintypeCat} (f g : X ⟶ Y) (h : ∀ x, f x = g x) : f = g :=
@@ -111,7 +115,7 @@ lemma homMk_eq_id_iff {X : FintypeCat} (f : X → X) :
   constructor
   · intro h
     ext x
-    exact ConcreteCategory.congr_hom h x
+    congrm $h x
   · rintro rfl
     rfl
 
@@ -121,7 +125,7 @@ lemma homMk_eq_comp_iff {X Y Z : FintypeCat} (f : X → Y) (g : Y → Z) (h : X 
   constructor
   · intro h
     ext x
-    exact ConcreteCategory.congr_hom h x
+    congrm $h x
   · rintro rfl
     rfl
 
@@ -148,7 +152,7 @@ instance (X Y : FintypeCat) : Finite (X ≅ Y) :=
   Finite.of_injective _ (fun _ _ h ↦ Iso.ext h)
 
 instance (X : FintypeCat) : Finite (Aut X) :=
-  inferInstanceAs <| Finite (X ≅ X)
+  Finite.of_equiv _ (Aut.isoEquiv (X := X)).symm
 
 universe u
 
@@ -177,7 +181,7 @@ def len : Skeleton → ℕ :=
 
 @[ext]
 theorem ext (X Y : Skeleton) : X.len = Y.len → X = Y :=
-  ULift.ext _ _
+  ULift.ext
 
 instance : SmallCategory Skeleton.{u} where
   Hom X Y := ULift.{u} (Fin X.len) → ULift.{u} (Fin Y.len)
@@ -187,7 +191,7 @@ instance : SmallCategory Skeleton.{u} where
 theorem is_skeletal : Skeletal Skeleton.{u} := fun X Y ⟨h⟩ =>
   ext _ _ <|
     Fin.equiv_iff_eq.mp <|
-      Nonempty.intro <|
+      Nonempty.intro
         { toFun := fun x => (h.hom ⟨x⟩).down
           invFun := fun x => (h.inv ⟨x⟩).down
           left_inv := by
@@ -207,7 +211,7 @@ theorem is_skeletal : Skeletal Skeleton.{u} := fun X Y ⟨h⟩ =>
 
 /-- The canonical fully faithful embedding of `FintypeCat.Skeleton` into `FintypeCat`. -/
 def incl : Skeleton.{u} ⥤ FintypeCat.{u} where
-  obj X := FintypeCat.of (ULift (Fin X.len))
+  obj X := ↧(ULift (Fin X.len))
   map f := homMk f
 
 instance : incl.Full where map_surjective _ := ⟨_, rfl⟩
@@ -236,7 +240,7 @@ attribute [local instance] FintypeCat.fintype in
 @[simp]
 theorem incl_mk_nat_card (n : ℕ) :
     Fintype.card (incl.obj (mk n)) = n := by
-  convert! Finset.card_fin n
+  convert Finset.card_fin n
   dsimp [incl, mk, len]
   convert! (Fintype.ofEquiv_card Equiv.ulift).symm
 
@@ -256,7 +260,7 @@ attribute [local instance] FintypeCat.fintype in
 `uSwitch.{u, v} : FintypeCat.{u} ⥤ FintypeCat.{v}` by sending
 `X : FintypeCat.{u}` to `ULift.{v} (Fin (Fintype.card X))`. -/
 noncomputable def uSwitch : FintypeCat.{u} ⥤ FintypeCat.{v} where
-  obj X := FintypeCat.of <| ULift.{v} (Fin (Fintype.card X))
+  obj X := ↧(ULift.{v} (Fin (Fintype.card X)))
   map {X Y} f :=
     homMk (ULift.up ∘ Fintype.equivFin Y ∘ f.hom ∘ (Fintype.equivFin X).symm ∘ ULift.down)
 
@@ -286,7 +290,6 @@ lemma uSwitch_map_uSwitch_map {X Y : FintypeCat.{u}} (f : X ⟶ Y) :
       f ≫ (equivEquivIso ((uSwitch.obj Y).uSwitchEquiv.trans
       Y.uSwitchEquiv)).inv := rfl
 
-set_option backward.defeqAttrib.useBackward true in
 attribute [local simp] uSwitch_map_uSwitch_map in
 /-- `uSwitch.{u, v}` is an equivalence of categories with quasi-inverse `uSwitch.{v, u}`. -/
 noncomputable def uSwitchEquivalence : FintypeCat.{u} ≌ FintypeCat.{v} where

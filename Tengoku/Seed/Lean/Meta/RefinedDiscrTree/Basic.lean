@@ -2,16 +2,18 @@
 Copyright (c) 2024 Jovan Gerbscheid. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Jovan Gerbscheid
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
+public import Lean.Meta.Basic
 public import Tengoku.Seed.Init
 
 /-!
 # Basic Definitions for `RefinedDiscrTree`
 
 We define
+
 * `Key`, the discrimination tree key
 * `LazyEntry`, the partial, lazy computation of a sequence of `Key`s
 * `Trie`, a node of the discrimination tree, which is indexed with `Key`s
@@ -19,10 +21,9 @@ We define
 * `RefinedDiscrTree`, the discrimination tree itself.
 -/
 
-@[expose] public section
+public section
 
 namespace Lean.Meta.RefinedDiscrTree
-
 
 /-- Discrimination tree key. -/
 inductive Key where
@@ -51,7 +52,8 @@ inductive Key where
   | proj (typeName : Name) (idx nargs : Nat)
   deriving Inhabited, BEq
 
-/-- Compute the hash of a `RefinedDiscrTree.Key`.
+/--
+Compute the hash of a `RefinedDiscrTree.Key`.
 
 Note: at the root, `.const` is the most common key, and it is very uncommon
 to get the same constant name with a different arity.
@@ -81,6 +83,7 @@ def Key.format : Key → Format
   | .fvar fvarId nargs      => f!"⟨{fvarId.name}, {nargs}⟩"
   | .lit (Literal.natVal n) => f!"{n}"
   | .lit (Literal.strVal s) => f!"{s.quote}"
+  | .lit (Literal.byteArrayVal b) => repr b
   | .sort                   => "Sort"
   | .bvar i nargs           => f!"⟨#{i}, {nargs}⟩"
   | .lam                    => "λ"
@@ -251,9 +254,11 @@ abbrev TrieIndex := Nat
 Discrimination tree trie. See `RefinedDiscrTree`.
 
 A `Trie` will normally have exactly one of the following
-- nonempty `values`
-- nonempty `stars`, `labelledStars` and/or `children`
-- nonempty `pending`
+
+* nonempty `values`
+* nonempty `stars`, `labelledStars` and/or `children`
+* nonempty `pending`
+
 But defining it as a structure that can have all at the same time turns out to be easier.
 -/
 structure Trie (α : Type) where
@@ -294,9 +299,9 @@ namespace RefinedDiscrTree
 variable {α : Type}
 
 /-- Format a `RefinedDiscrTree` as a flowchart.
-- Non-terminal nodes are of the form `{key} =>`, followed by all of the following nodes,
+* Non-terminal nodes are of the form `{key} =>`, followed by all of the following nodes,
   indented with 2 more spaces.
-- Terminal nodes have either "entries", containing the return values,
+* Terminal nodes have either "entries", containing the return values,
   or "pending entries", for nodes that have not been evaluated/expanded.
 
 For example:

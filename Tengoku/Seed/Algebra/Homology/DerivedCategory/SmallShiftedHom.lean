@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -19,7 +19,6 @@ element in the type
 `SmallShiftedHom (HomologicalComplex.quasiIso C (.up ℤ)) K L n`, and
 compute its image as a morphism `Q.obj K ⟶ (Q.obj L)⟦n⟧` in the
 derived category when `x` is given as the class of a cocycle.
-
 -/
 
 @[expose] public section
@@ -28,42 +27,65 @@ universe w v u
 
 open CategoryTheory Localization
 
-namespace CochainComplex.HomComplex.CohomologyClass
+namespace CochainComplex.HomComplex
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
   {K L : CochainComplex C ℤ} {n : ℤ}
-  [HasSmallLocalizedShiftedHom.{w} (HomologicalComplex.quasiIso C (.up ℤ)) ℤ K L]
 
-/-- Given `x : CohomologyClass K L n`, this is the element in the type
-`SmallShiftedHom` relatively to quasi-isomorphisms that is associated
-to the `x`. -/
-noncomputable def toSmallShiftedHom (x : CohomologyClass K L n) :
-    SmallShiftedHom.{w} (HomologicalComplex.quasiIso C (.up ℤ)) K L n :=
-  Quotient.lift (fun y ↦ SmallShiftedHom.mk _ (Cocycle.equivHomShift.symm y)) (by
-    let := HasDerivedCategory.standard C
-    intro y₁ y₂ h
-    refine (SmallShiftedHom.equiv _ DerivedCategory.Q).injective ?_
-    simp only [SmallShiftedHom.equiv_mk, ShiftedHom.map]
-    rw [cancel_mono, DerivedCategory.Q_map_eq_of_homotopy]
-    apply HomotopyCategory.homotopyOfEq
-    rw [← toHom_mk, ← toHom_mk]
+namespace CohomologyClass
+
+section
+
+open DerivedCategory
+
+variable [HasDerivedCategory C]
+
+/-- This is the morphism `Q.obj K ⟶ (Q.obj L)⟦n⟧` in the derived category that is
+attached to a class in `CohomologyClass K L n`. -/
+noncomputable def toShiftedHom (x : CohomologyClass K L n) : Q.obj K ⟶ (Q.obj L)⟦n⟧ :=
+  Quotient.lift (fun y ↦ ShiftedHom.map (Cocycle.equivHomShift.symm y) Q) (fun y₁ y₂ h ↦ by
+    dsimp [ShiftedHom.map]
+    rw [cancel_mono]
+    refine DerivedCategory.Q_map_eq_of_homotopy _
+      (HomotopyCategory.homotopyOfEq _ _ ?_)
+    simp only [← toHom_mk]
     congr 1
     exact Quotient.sound h) x
 
-/--
-@isnad1 id=eq.0h5v.s11.38506b2b689a from=seed src=0 shape=4ac60074 vocab=07133776
--/
+@[simp]
+lemma toShiftedHom_mk (y : Cocycle K L n) :
+    toShiftedHom (mk y) = ShiftedHom.map (Cocycle.equivHomShift.symm y) Q := rfl
+
+end
+
+section
+
+variable [HasSmallLocalizedShiftedHom.{w} (HomologicalComplex.quasiIso C (.up ℤ)) ℤ K L]
+
+/-- Given `x : CohomologyClass K L n`, this is the element in the type
+`SmallShiftedHom` relatively to quasi-isomorphisms that is associated to `x`. -/
+noncomputable def toSmallShiftedHom (x : CohomologyClass K L n) :
+    SmallShiftedHom.{w} (HomologicalComplex.quasiIso C (.up ℤ)) K L n :=
+  Quotient.lift (fun y ↦ SmallShiftedHom.mk _ (Cocycle.equivHomShift.symm y)) (fun y₁ y₂ h ↦ by
+    let := HasDerivedCategory.standard C
+    refine (SmallShiftedHom.equiv _ DerivedCategory.Q).injective ?_
+    simp only [SmallShiftedHom.equiv_mk]
+    change toShiftedHom (mk y₁) = toShiftedHom (mk y₂)
+    congr 1
+    exact Quotient.sound h) x
+
 lemma toSmallShiftedHom_mk (x : Cocycle K L n) :
     (mk x).toSmallShiftedHom =
       SmallShiftedHom.mk _ (Cocycle.equivHomShift.symm x) := rfl
 
-/--
-@isnad1 id=eq.0h5v.s12.a2d308da242d from=seed src=0 shape=ec0efe03 vocab=a2e5ff6d
--/
 @[simp]
 lemma equiv_toSmallShiftedHom_mk [HasDerivedCategory C] (x : Cocycle K L n) :
     SmallShiftedHom.equiv _ DerivedCategory.Q (mk x).toSmallShiftedHom =
       ShiftedHom.map (Cocycle.equivHomShift.symm x) DerivedCategory.Q := by
   simp [toSmallShiftedHom_mk]
 
-end CochainComplex.HomComplex.CohomologyClass
+end
+
+end CohomologyClass
+
+end CochainComplex.HomComplex

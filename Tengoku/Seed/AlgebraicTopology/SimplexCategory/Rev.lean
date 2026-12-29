@@ -2,7 +2,7 @@
 Copyright (c) 2025 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,8 +14,7 @@ public import Tengoku.Seed.AlgebraicTopology.SimplexCategory.Basic
 In this file, we introduce the functor `rev : SimplexCategory ⥤ SimplexCategory`
 which, via the equivalence between the simplex category and the
 category of nonempty finite linearly ordered types, corresponds to
-the *covariant* functor which sends a type `α` to `αᵒᵈ`.
-
+the _covariant_ functor which sends a type `α` to `αᵒᵈ`.
 -/
 
 @[expose] public section
@@ -28,7 +27,7 @@ set_option backward.isDefEq.respectTransparency.types false in
 /-- The covariant involution `rev : SimplexCategory ⥤ SimplexCategory` which,
 via the equivalence between the simplex category and the
 category of nonempty finite linearly ordered types, corresponds to
-the *covariant* functor which sends a type `α` to `αᵒᵈ`.
+the _covariant_ functor which sends a type `α` to `αᵒᵈ`.
 This functor sends the object `⦋n⦌` to `⦋n⦌` and a map `f : ⦋n⦌ ⟶ ⦋m⦌`
 is sent to the monotone map `(i : Fin (n + 1)) ↦ (f i.rev).rev`. -/
 @[simps obj, simps -isSimp map, implicit_reducible]

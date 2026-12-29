@@ -2,7 +2,7 @@
 Copyright (c) 2026 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,7 +12,7 @@ public import Tengoku.Seed.CategoryTheory.Triangulated.TStructure.Basic
 # The heart of a t-structure
 
 Let `t` be a t-structure on a triangulated category `C`. We define
-the heart of `t` as a property `t.heart : ObjectProperty C`. As the
+the heart of `t` as a property `t.heart : ObjectProperty C`. As
 the heart is usually identified to a particular category in the applications
 (e.g. the heart of the canonical t-structure on the derived category of
 an abelian category `A` identifies to `A`), instead of working
@@ -21,11 +21,12 @@ with the full subcategory defined by `t.heart`, we introduce a typeclass
 the full subcategory `t.heart`.
 
 ## TODO (@joelriou)
+
 * Show that the heart is an abelian category.
 
 ## References
-* [Beilinson, Bernstein, Deligne, Gabber, *Faisceaux pervers*][bbd-1982]
 
+* {cite "bbd-1982"}[Beilinson, Bernstein, Deligne, Gabber, _Faisceaux pervers_]
 -/
 
 @[expose] public section

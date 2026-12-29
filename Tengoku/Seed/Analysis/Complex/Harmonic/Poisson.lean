@@ -2,12 +2,12 @@
 Copyright (c) 2026 Stefan Kebekus. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Mihai Iancu, Stefan Kebekus, Sebastian Schleissinger
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Analysis.Complex.Poisson
 public import Tengoku.Seed.Analysis.Complex.Harmonic.Analytic
+public import Tengoku.Seed.Analysis.Complex.Poisson
 public import Tengoku.Seed.Analysis.InnerProductSpace.Harmonic.HarmonicContOnCl
 
 /-!
@@ -29,7 +29,7 @@ variable
 
 namespace InnerProductSpace
 
-private lemma continuousOn_herglotz_riesz (_ : w ∈ ball c R) :
+private lemma continuousOn_herglotz_riesz :
     ContinuousOn (fun x ↦ ((x - c + (w - c)) / (x - c - (w - c))).re)
       {z | ‖z - c‖ ∈ Set.Ioc ‖w - c‖ R} := by
   have : ∀ x ∈ {z | ‖z - c‖ ∈ Set.Ioc ‖w - c‖ R}, x - c - (w - c) ≠ 0 := by
@@ -39,7 +39,6 @@ private lemma continuousOn_herglotz_riesz (_ : w ∈ ball c R) :
 /--
 **Poisson integral formula** for harmonic functions on arbitrary disks in the complex plane,
 formulated with the real part of the Herglotz–Riesz kernel of integration.
-@isnad1 id=eq.2h4v.s6.fbb3f3c1822a from=seed src=0 shape=2f3aef08 vocab=8c44e2cd
 -/
 theorem HarmonicOnNhd.circleAverage_re_herglotzRieszKernel_smul
     (hf : HarmonicOnNhd f (closedBall c R)) (hw : w ∈ ball c R) :
@@ -64,7 +63,7 @@ theorem HarmonicOnNhd.circleAverage_re_herglotzRieszKernel_smul
     grind [mem_ball]
   -- CircleIntegrable (fun z ↦ ((z - c + (w - c)) / (z - c - (w - c))).re • F z) c R
   apply (ContinuousOn.fun_smul _ _).circleIntegrable'
-  · apply (continuousOn_herglotz_riesz hw).mono
+  · apply (continuousOn_herglotz_riesz (R := R)).mono
     grind [mem_ball, dist_eq_norm, mem_sphere_iff_norm, (pos_of_mem_ball hw)]
   · apply (h₁F.mono _).continuousOn (𝕜 := ℂ)
     grind [mem_sphere, mem_ball, (pos_of_mem_ball hw)]
@@ -72,7 +71,6 @@ theorem HarmonicOnNhd.circleAverage_re_herglotzRieszKernel_smul
 /--
 **Poisson integral formula** for harmonic functions on arbitrary disks in the complex plane,
 formulated with the real part of the Herglotz–Riesz kernel of integration.
-@isnad1 id=eq.2h4v.s6.100099c2dd85 from=seed src=0 shape=4e2ca1cb vocab=32af95cf
 -/
 theorem HarmonicContOnCl.circleAverage_re_herglotzRieszKernel_smul
     (hf : HarmonicContOnCl f (ball c R)) (hw : w ∈ ball c R) :
@@ -80,18 +78,17 @@ theorem HarmonicContOnCl.circleAverage_re_herglotzRieszKernel_smul
   apply ContinuousOn.eq_of_eqOn_Ioo (r := ‖w - c‖)
   · apply ContinuousOn.circleAverage
     · rw [herglotzRieszKernel_fun_def]
-      apply (continuousOn_herglotz_riesz hw).smul (hf.2.mono _)
+      apply continuousOn_herglotz_riesz.smul (hf.continuousOn.mono _)
       grind [closure_ball c (pos_of_mem_ball hw).ne', mem_closedBall_iff_norm]
     · grind [norm_nonneg (w - c)]
   · grind [mem_ball_iff_norm]
   · intro r hr
-    rw [HarmonicOnNhd.circleAverage_re_herglotzRieszKernel_smul
-      (hf.1.mono (closedBall_subset_ball hr.2)) (by grind [mem_ball_iff_norm])]
+    grw [← hr.2] at hf
+    rw [hf.harmonicOnNhd.circleAverage_re_herglotzRieszKernel_smul (by grind [mem_ball_iff_norm])]
 
 /--
 **Poisson integral formula** for harmonic functions on arbitrary disks in the complex plane,
 formulated with the Poisson kernel of integration.
-@isnad1 id=eq.2h4v.s6.88f843d7e8b2 from=seed src=0 shape=a7f4bf63 vocab=f35744c8
 -/
 theorem HarmonicOnNhd.circleAverage_poissonKernel_smul
     (hf : HarmonicOnNhd f (closedBall c R)) (hw : w ∈ ball c R) :
@@ -103,7 +100,6 @@ theorem HarmonicOnNhd.circleAverage_poissonKernel_smul
 /--
 **Poisson integral formula** for harmonic functions on arbitrary disks in the complex plane,
 formulated with the Poisson kernel of integration.
-@isnad1 id=eq.2h4v.s6.7451615b947c from=seed src=0 shape=a3c9a299 vocab=7d74acc1
 -/
 theorem HarmonicContOnCl.circleAverage_poissonKernel_smul
     (hf : HarmonicContOnCl f (ball c R)) (hw : w ∈ ball c R) :

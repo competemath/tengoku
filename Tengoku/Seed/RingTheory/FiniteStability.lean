@@ -2,21 +2,20 @@
 Copyright (c) 2024 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.TensorProduct.RightExactness
 public import Tengoku.Seed.RingTheory.FinitePresentation
 public import Tengoku.Seed.RingTheory.TensorProduct.MvPolynomial
 
-/-!
+import Tengoku.Seed.LinearAlgebra.TensorProduct.RightExactness
 
+/-!
 # Stability of finiteness conditions in commutative algebra
 
 In this file we show that `Algebra.FiniteType` and `Algebra.FinitePresentation` are
 stable under base change.
-
 -/
 
 public section
@@ -58,17 +57,19 @@ instance baseChange [FinitePresentation R A] : FinitePresentation B (B ⊗[R] A)
   let g : B ⊗[R] MvPolynomial (Fin n) R →ₐ[B] B ⊗[R] A :=
     Algebra.TensorProduct.map (AlgHom.id B B) f
   have hgsurj : Function.Surjective g := Algebra.FiniteType.baseChangeAux_surj B hsurj
-  have hker_eq : RingHom.ker g = Ideal.map Algebra.TensorProduct.includeRight (RingHom.ker f) :=
+  have hker_eq : RingHom.ker (RingHomClass.toRingHom g) =
+      Ideal.map TensorProduct.includeRightRingHom (RingHom.ker (RingHomClass.toRingHom f)) :=
     Algebra.TensorProduct.lTensor_ker f hsurj
-  have hfgg : Ideal.FG (RingHom.ker g) := by
+  have hfgg : Ideal.FG (RingHom.ker (RingHomClass.toRingHom g)) := by
     rw [hker_eq]
     exact Ideal.FG.map hfg _
   let g' : MvPolynomial (Fin n) B →ₐ[B] B ⊗[R] A :=
     AlgHom.comp g (MvPolynomial.algebraTensorAlgEquiv R B).symm.toAlgHom
   refine ⟨n, g', ?_, Ideal.fg_ker_comp _ _ ?_ hfgg ?_⟩
   · simp_all [g, g']
-  · change Ideal.FG (RingHom.ker (AlgEquiv.symm (MvPolynomial.algebraTensorAlgEquiv R B)))
-    simp only [RingHom.ker_equiv]
+  · change Ideal.FG (RingHom.ker (RingHomClass.toRingHom <|
+      AlgEquiv.symm (MvPolynomial.algebraTensorAlgEquiv R B)))
+    simp only [AlgHom.ker_coe_equiv]
     exact Submodule.fg_bot
   · simpa using EquivLike.surjective _
 

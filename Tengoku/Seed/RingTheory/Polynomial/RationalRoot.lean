@@ -2,13 +2,12 @@
 Copyright (c) 2020 Anne Baanen. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Anne Baanen
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.RingTheory.IntegralClosure.IntegrallyClosed
 public import Tengoku.Seed.RingTheory.Localization.NumDen
-public import Tengoku.Seed.RingTheory.Polynomial.ScaleRoots
 
 /-!
 # Rational root theorem and integral root theorem
@@ -25,11 +24,10 @@ Finally, we use this to show unique factorization domains are integrally closed.
 
 ## References
 
-* https://en.wikipedia.org/wiki/Rational_root_theorem
+* {url}`https://en.wikipedia.org/wiki/Rational_root_theorem`
 -/
 
 public section
-
 
 open scoped Polynomial
 
@@ -77,11 +75,11 @@ theorem num_dvd_of_is_root {p : A[X]} {r : K} (hr : aeval r p = 0) : num A r ∣
       intro q dvd_num dvd_denom_pow hq
       apply hq.not_isUnit
       exact num_den_reduced A r dvd_num (hq.dvd_of_dvd_pow dvd_denom_pow)
-  convert! dvd_term_of_isRoot_of_dvd_terms 0 (num_isRoot_scaleRoots_of_aeval_eq_zero hr) _
+  convert dvd_term_of_isRoot_of_dvd_terms 0 (num_isRoot_scaleRoots_of_aeval_eq_zero hr) _
   · rw [pow_zero, mul_one]
   intro j hj
   apply dvd_mul_of_dvd_right
-  convert! pow_dvd_pow (num A r) (Nat.succ_le_of_lt (bot_lt_iff_ne_bot.mpr hj))
+  convert pow_dvd_pow (num A r) (Nat.succ_le_of_lt (bot_lt_iff_ne_bot.mpr hj))
   exact (pow_one _).symm
 
 /-- Rational root theorem part 2:
@@ -90,9 +88,8 @@ then the denominator of `r` divides the leading coefficient -/
 theorem den_dvd_of_is_root {p : A[X]} {r : K} (hr : aeval r p = 0) :
     (den A r : A) ∣ p.leadingCoeff := by
   suffices (den A r : A) ∣ p.leadingCoeff * num A r ^ p.natDegree by
-    refine
-      dvd_of_dvd_mul_left_of_no_prime_factors (mem_nonZeroDivisors_iff_ne_zero.mp (den A r).2) ?_
-        this
+    refine dvd_of_dvd_mul_left_of_no_prime_factors
+      (mem_nonZeroDivisors_iff_ne_zero.mp (den A r).property) ?_ this
     intro q dvd_den dvd_num_pow hq
     apply hq.not_isUnit
     exact num_den_reduced A r (hq.dvd_of_dvd_pow dvd_num_pow) dvd_den
@@ -102,7 +99,7 @@ theorem den_dvd_of_is_root {p : A[X]} {r : K} (hr : aeval r p = 0) :
   by_cases! h : j < p.natDegree
   · rw [coeff_scaleRoots]
     refine (dvd_mul_of_dvd_right ?_ _).mul_right _
-    convert! pow_dvd_pow (den A r : A) (Nat.succ_le_iff.mpr (lt_tsub_iff_left.mpr _))
+    convert pow_dvd_pow (den A r : A) (Nat.succ_le_iff.mpr (lt_tsub_iff_left.mpr _))
     · exact (pow_one _).symm
     simpa using h
   rw [← natDegree_scaleRoots p (den A r)] at *
@@ -143,3 +140,17 @@ instance (priority := 100) instIsIntegrallyClosed : IsIntegrallyClosed A :=
 end UniqueFactorizationMonoid
 
 end RationalRootTheorem
+
+theorem IsIntegral.mem_range_ratCast_iff {α : Type*} [DivisionRing α] [CharZero α]
+    {x : α} (h : IsIntegral ℤ x) : x ∈ Set.range Rat.cast ↔ x ∈ Set.range Int.cast :=
+  IsIntegralClosure.mem_range_algebraMap ℤ h
+
+@[deprecated (since := "2026-07-17")]
+alias IsIntegral.exists_int_iff_exists_rat := IsIntegral.mem_range_ratCast_iff
+
+/-- Let `S` be an integral extension of `ℤ` of characteristic zero. Then `a` divides `b` in `ℤ` if
+and only if it does in `S`. -/
+@[simp, norm_cast]
+theorem Int.cast_dvd_cast_iff {S : Type*} [CommRing S] [CharZero S] [Algebra.IsIntegral ℤ S]
+    {a b : ℤ} : (a : S) ∣ (b : S) ↔ a ∣ b := by
+  simpa using IsIntegrallyClosed.algebraMap_dvd_iff (S := S) (a := a) (b := b)

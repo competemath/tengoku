@@ -2,20 +2,20 @@
 Copyright (c) 2026 Justus Springer. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Justus Springer
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Adjunction.Limits
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.LimitsClosure
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.Retract
 public import Tengoku.Seed.CategoryTheory.ObjectProperty.Shift
+
+import Tengoku.Seed.CategoryTheory.Adjunction.Limits
 
 /-! # Closure operators and shifts
 
 In this file, we collect facts relating being stable under shifts with
 closure properties of object properties.
-
 -/
 
 public section

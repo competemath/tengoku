@@ -2,14 +2,14 @@
 Copyright (c) 2018 Simon Hudon. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Simon Hudon
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.Data.Option.Defs
-public import Tengoku.Seed.Control.Functor
 public import Tengoku.Seed.Std.Data.List.Basic
 public import Tengoku.Seed.Control.Basic
+public import Tengoku.Seed.Control.Functor
+public import Tengoku.Seed.Data.Option.Defs
 
 import Tengoku.Seed.Tactic.Attr.Register
 
@@ -17,7 +17,7 @@ import Tengoku.Seed.Tactic.Attr.Register
 # Traversable type class
 
 Type classes for traversing collections. The concepts and laws are taken from
-<http://hackage.haskell.org/package/base-4.11.1.0/docs/Data-Traversable.html>
+{url}`http://hackage.haskell.org/package/base-4.11.1.0/docs/Data-Traversable.html`
 
 Traversable collections are a generalization of functors. Whereas
 functors (such as `List`) allow us to apply a function to every
@@ -34,9 +34,10 @@ all the resulting effects. In the example, the effect is encoded in the
 monad `IO` but any applicative functor is accepted by `traverse`.
 
 For more on how to use traversable, consider the Haskell tutorial:
-<https://en.wikibooks.org/wiki/Haskell/Traversable>
+{url}`https://en.wikibooks.org/wiki/Haskell/Traversable`
 
 ## Main definitions
+
 * `Traversable` type class - exposes the `traverse` function
 * `sequence` - based on `traverse`,
   turns a collection of effects into an effect returning a collection
@@ -51,13 +52,13 @@ traversable iterator functor applicative
 
 * "Applicative Programming with Effects", by Conor McBride and Ross Paterson,
   Journal of Functional Programming 18:1 (2008) 1-13, online at
-  <http://www.soi.city.ac.uk/~ross/papers/Applicative.html>
+  {url}`http://www.soi.city.ac.uk/~ross/papers/Applicative.html`
 * "The Essence of the Iterator Pattern", by Jeremy Gibbons and Bruno Oliveira,
   in Mathematically-Structured Functional Programming, 2006, online at
-  <http://web.comlab.ox.ac.uk/oucl/work/jeremy.gibbons/publications/#iterator>
+  {url}`http://web.comlab.ox.ac.uk/oucl/work/jeremy.gibbons/publications/#iterator`
 * "An Investigation of the Laws of Traversals", by Mauro Jaskelioff and Ondrej Rypacek,
   in Mathematically-Structured Functional Programming, 2012,
-  online at <http://arxiv.org/pdf/1202.2919>
+  online at {url}`http://arxiv.org/pdf/1202.2919`
 -/
 
 @[expose] public section

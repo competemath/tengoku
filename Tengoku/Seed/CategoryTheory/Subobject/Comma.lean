@@ -2,15 +2,13 @@
 Copyright (c) 2022 Markus Himmel. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Markus Himmel
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Subobject.WellPowered
 public import Tengoku.Seed.CategoryTheory.Comma.LocallySmall
-public import Tengoku.Seed.CategoryTheory.Limits.Preserves.Finite
-public import Tengoku.Seed.CategoryTheory.Limits.Shapes.FiniteLimits
 public import Tengoku.Seed.CategoryTheory.Limits.Comma
+public import Tengoku.Seed.CategoryTheory.Subobject.WellPowered
 
 /-!
 # Subobjects in the category of structured arrows
@@ -20,17 +18,18 @@ and `S : D` as a subtype of the subobjects of `A.right`. We deduce that `Structu
 well-powered if `C` is.
 
 ## Main declarations
+
 * `StructuredArrow.subobjectEquiv`: the order-equivalence between `Subobject A` and a subtype of
   `Subobject A.right`.
 
 ## Implementation notes
+
 Our computation requires that `C` has all limits and `T` preserves all limits. Furthermore, we
 require that the morphisms of `C` and `D` are in the same universe. It is possible that both of
 these requirements can be relaxed by refining the results about limits in comma categories.
 
 We also provide the dual results. As usual, we use `Subobject (op A)` for the quotient objects of
 `A`.
-
 -/
 
 @[expose] public section
@@ -56,7 +55,7 @@ def projectSubobject [HasFiniteLimits C] [PreservesFiniteLimits T] {A : Structur
   refine Subobject.lift (fun P f hf => Subobject.mk f.right) ?_
   intro P Q f g hf hg i hi
   refine Subobject.mk_eq_mk_of_comm _ _ ((proj S T).mapIso i) ?_
-  exact congr_arg CommaMorphism.right hi
+  congrm $(hi).right
 
 @[simp]
 theorem projectSubobject_mk [HasFiniteLimits C] [PreservesFiniteLimits T]
@@ -114,7 +113,7 @@ def subobjectEquiv [HasFiniteLimits C] [PreservesFiniteLimits T] (A : Structured
         ((cancel_mono (T.map g.right)).1 (by simp [← T.map_comp]))
     · simp
     · refine Subobject.mk_le_mk_of_comm (Subobject.ofMkLEMk _ _ h).right ?_
-      exact congr_arg CommaMorphism.right (Subobject.ofMkLEMk_comp h)
+      congrm $(Subobject.ofMkLEMk_comp h).right
 
 /-- If `C` is well-powered and complete and `T` preserves limits, then `StructuredArrow S T` is
     well-powered. -/
@@ -136,8 +135,8 @@ def projectQuotient [HasFiniteColimits C] [PreservesFiniteColimits S] {A : Costr
   refine Subobject.lift (fun P f hf => Subobject.mk f.unop.left.op) ?_
   intro P Q f g hf hg i hi
   refine Subobject.mk_eq_mk_of_comm _ _ ((proj S T).mapIso i.unop).op (Quiver.Hom.unop_inj ?_)
-  have := congr_arg Quiver.Hom.unop hi
-  simpa using! congr_arg CommaMorphism.left this
+  have := congr($(hi).unop)
+  simpa using! congr($(this).left)
 
 @[simp]
 theorem projectQuotient_mk [HasFiniteColimits C] [PreservesFiniteColimits S]
@@ -172,11 +171,10 @@ theorem unop_left_comp_underlyingIso_hom_unop {A : CostructuredArrow S T}
     f.unop.left ≫ (Subobject.underlyingIso f.unop.left.op).hom.unop =
       (Subobject.mk f.unop.left.op).arrow.unop := by
   conv_lhs =>
-    congr
+    enter [1]
     rw [← Quiver.Hom.unop_op f.unop.left]
   rw [← unop_comp, Subobject.underlyingIso_hom_comp_eq_mk]
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- Projecting and then lifting a quotient recovers the original quotient, because there is at most
     one morphism making the projected quotient into a costructured arrow. -/
@@ -200,7 +198,7 @@ theorem unop_left_comp_ofMkLEMk_unop {A : CostructuredArrow S T} {P Q : (Costruc
     (h : Subobject.mk f.unop.left.op ≤ Subobject.mk g.unop.left.op) :
     g.unop.left ≫ (Subobject.ofMkLEMk f.unop.left.op g.unop.left.op h).unop = f.unop.left := by
   conv_lhs =>
-    congr
+    enter [1]
     rw [← Quiver.Hom.unop_op g.unop.left]
   rw [← unop_comp]
   simp only [Subobject.ofMkLEMk_comp, Quiver.Hom.unop_op]
@@ -229,10 +227,9 @@ def quotientEquiv [HasFiniteColimits C] [PreservesFiniteColimits S] (A : Costruc
       exact unop_left_comp_ofMkLEMk_unop _
     · refine Subobject.mk_le_mk_of_comm (Subobject.ofMkLEMk _ _ h).unop.left.op ?_
       refine Quiver.Hom.unop_inj ?_
-      have := congr_arg Quiver.Hom.unop (Subobject.ofMkLEMk_comp h)
+      have := congr($(Subobject.ofMkLEMk_comp h).unop)
       simpa only [unop_op, Functor.id_obj, Functor.const_obj_obj, MonoOver.mk_obj, Over.mk_left,
-        MonoOver.mk_arrow, unop_comp, Quiver.Hom.unop_op, comp_left]
-          using congr_arg CommaMorphism.left this
+        MonoOver.mk_arrow, unop_comp, Quiver.Hom.unop_op, comp_left] using congr($(this).left)
 
 /-- If `C` is well-copowered and cocomplete and `S` preserves colimits, then
     `CostructuredArrow S T` is well-copowered. -/

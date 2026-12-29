@@ -2,13 +2,14 @@
 Copyright (c) 2025 Christian Merten. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Christian Merten
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.LinearAlgebra.Basis.Exact
 public import Tengoku.Seed.RingTheory.Extension.Cotangent.Basic
 public import Tengoku.Seed.RingTheory.Extension.Presentation.Submersive
+
+import Tengoku.Seed.LinearAlgebra.Basis.Exact
 
 /-!
 # Computation of Jacobian of presentations from basis of Cotangent
@@ -22,7 +23,7 @@ smooth algebras (TODO @chrisflav).
 
 ## Main results
 
-- `PreSubmersivePresentation.isUnit_jacobian_of_cotangentRestrict_bijective`:
+* `PreSubmersivePresentation.isUnit_jacobian_of_cotangentRestrict_bijective`:
   If the `fᵢ` form a basis of `I/I²` and the restricted cotangent complex
   `I/I² → S ⊗[R] (Ω[R[Xᵢ]⁄R]) = ⊕ᵢ S → ⊕ⱼ S` is bijective, `P` is submersive.
 -/

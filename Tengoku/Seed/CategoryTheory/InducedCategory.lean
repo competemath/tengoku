@@ -2,7 +2,7 @@
 Copyright (c) 2017 Kim Morrison. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Kim Morrison, Reid Barton, Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -14,7 +14,7 @@ public import Tengoku.Seed.CategoryTheory.Functor.FullyFaithful
 Given a category `D` and a function `F : C → D` from a type `C` to the
 objects of `D`, there is an essentially unique way to give `C` a
 category structure such that `F` becomes a fully faithful functor,
-namely by taking $ Hom_C(X, Y) = Hom_D(FX, FY) $. We call this the
+namely by taking $`Hom_C(X, Y) = Hom_D(FX, FY)`. We call this the
 category induced from `D` along `F`.
 
 ## Implementation notes
@@ -23,11 +23,9 @@ The type of morphisms between `X` and `Y` in `InducedCategory D F` is
 not definitionally equal to `F X ⟶ F Y`. Instead, this type is made
 a `1`-field structure. Use `InducedCategory.homMk` to construct
 morphisms in induced categories.
-
 -/
 
 @[expose] public section
-
 
 namespace CategoryTheory
 

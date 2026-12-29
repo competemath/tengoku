@@ -2,7 +2,7 @@
 Copyright (c) 2026 Chris Birkbeck. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Chris Birkbeck
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 
 module
@@ -19,9 +19,9 @@ the Dedekind eta function.
 
 public section
 
-open UpperHalfPlane hiding I
-open Real Complex EisensteinSeries ModularForm Manifold
+open UpperHalfPlane Real Complex EisensteinSeries ModularForm
 
+open scoped Manifold
 
 --This proof was provided by Gauss to the sphere packing project.
 /-- The weight 2 Eisenstein series `E2` is MDifferentiable -/

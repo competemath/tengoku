@@ -2,7 +2,7 @@
 Copyright (c) 2024 Joël Riou. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Joël Riou
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -26,7 +26,6 @@ in terms of properties of the other two in the same or neighboring degrees.
 
 So far, we state only four lemmas for `φ.τ₃`. Eight more similar lemmas
 for `φ.τ₁` and `φ.τ₂` shall also be obtained (TODO).
-
 -/
 
 @[expose] public section
@@ -41,8 +40,6 @@ namespace HomologicalComplex
 
 namespace HomologySequence
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- The morphism `snakeInput hS₁ i j hij ⟶ snakeInput hS₂ i j hij` induced by
 a morphism `φ : S₁ ⟶ S₂` of short complexes of homological complexes, that
 are short exact (`hS₁ : S₁.ShortExact` and `hS₂ : S₁.ShortExact`). -/
@@ -86,8 +83,6 @@ lemma composableArrows₅_exact (i j : ι) (hij : c.Rel i j) :
       (exact_of_δ₀ (hS₁.homology_exact₁ i j hij).exact_toComposableArrows
         (hS₁.homology_exact₂ j).exact_toComposableArrows))
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The map between the exact sequences `S₁.X₁.homology i ⟶ S₁.X₂.homology i ⟶ S₁.X₃.homology i`
 and `S₂.X₁.homology i ⟶ S₂.X₂.homology i ⟶ S₂.X₃.homology i` that is induced by `φ : S₁ ⟶ S₂`. -/
 @[simp]
@@ -134,7 +129,6 @@ lemma mono_homologyMap_τ₃ (i : ι)
     apply epi_homologyMap_of_epi_of_not_rel
     simpa using hi
 
-set_option backward.defeqAttrib.useBackward true in
 lemma epi_homologyMap_τ₃ (i : ι)
     (h₁ : Epi (homologyMap φ.τ₂ i))
     (h₂ : ∀ j, c.Rel i j → Epi (homologyMap φ.τ₁ j))

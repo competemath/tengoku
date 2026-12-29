@@ -2,14 +2,14 @@
 Copyright (c) 2021 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
-public import Tengoku.Seed.CategoryTheory.Sites.Limits
-public import Tengoku.Seed.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
 public import Tengoku.Seed.CategoryTheory.Adhesive.Basic
+public import Tengoku.Seed.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
 public import Tengoku.Seed.CategoryTheory.Sites.ConcreteSheafification
+public import Tengoku.Seed.CategoryTheory.Sites.Limits
 
 /-!
 # Left exactness of sheafification
@@ -18,7 +18,6 @@ In this file we show that sheafification commutes with finite limits.
 -/
 
 @[expose] public section
-
 
 open CategoryTheory Limits Opposite
 
@@ -176,7 +175,7 @@ theorem liftToPlusObjLimitObj_fac {K : Type s} [SmallCategory K] [FinCategory K]
   rw [Category.assoc, Category.assoc, ← Iso.eq_inv_comp, Iso.inv_comp_eq, Iso.inv_comp_eq]
   refine colimit.hom_ext (fun j => ?_)
   dsimp [plusMap]
-  simp only [HasColimit.isoOfNatIso_ι_hom_assoc, ι_colimMap]
+  simp only [HasColimit.ι_isoOfNatIso_hom_assoc, ι_colimMap]
   dsimp [IsLimit.conePointUniqueUpToIso, HasLimit.isoOfNatIso, IsLimit.map]
   rw [limit.lift_π]
   dsimp
@@ -217,7 +216,7 @@ instance preservesLimitsOfShape_plusFunctor
     rw [← Category.assoc, ← NatTrans.comp_app, limit.lift_π]
     rfl
 
-instance preserveFiniteLimits_plusFunctor
+instance preservesFiniteLimits_plusFunctor
     [HasFiniteLimits D] [PreservesFiniteLimits (forget D)] [(forget D).ReflectsIsomorphisms] :
     PreservesFiniteLimits (J.plusFunctor D) := by
   apply preservesFiniteLimits_of_preservesFiniteLimitsOfSize.{t}

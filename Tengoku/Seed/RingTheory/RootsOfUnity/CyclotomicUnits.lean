@@ -2,7 +2,7 @@
 Copyright (c) 2021 Alex J. Best. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Alex J. Best, Riccardo Brasca
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -12,8 +12,7 @@ public import Tengoku.Seed.RingTheory.RootsOfUnity.PrimitiveRoots
 # Cyclotomic units.
 
 We gather miscellaneous results about units given by sums of powers of roots of unit, the so-called
-*cyclotomic units*.
-
+_cyclotomic units_.
 
 ## Main results
 
@@ -25,7 +24,10 @@ We gather miscellaneous results about units given by sums of powers of roots of 
   where `2 ≤ n`, we have that `ζ - 1` and `ζ ^ (i + j) - ζ ^ i` are associated for all and `j`
   coprime with `n` and all `i`.
 
-## Implementation details
+See `IsPrimitiveRoot.isUnit_sub_one_iff` in `Mathlib.RingTheory.Polynomial.Cyclotomic.Eval` for a
+characterisation of when `ζ - 1` is a unit.
+
+## Implementation notes
 
 We sometimes state series of results of the form `a = u * b`, `IsUnit u` and `Associated a b`.
 Often, `Associated a b` is everything one needs, and it is more convenient to use, we include the
@@ -101,7 +103,7 @@ theorem associated_map_sub_one_map_sub_one {n : ℕ} [NeZero n] (hζ : IsPrimiti
 theorem geom_sum_isUnit (hζ : IsPrimitiveRoot ζ n) (hn : 2 ≤ n) (hj : j.Coprime n) :
     IsUnit (∑ i ∈ range j, ζ ^ i) := by
   obtain ⟨u, hu⟩ := hζ.associated_pow_sub_one_pow_of_coprime hj (coprime_one_left n)
-  convert! u.isUnit
+  convert u.isUnit
   apply mul_right_injective₀ (show 1 - ζ ≠ 0 by grind [sub_one_ne_zero])
   grind [mul_neg_geom_sum]
 

@@ -2,12 +2,13 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Algebra.Equiv
-public import Lean.PrettyPrinter.Delaborator.Basic
+
+meta import Lean.PrettyPrinter.Delaborator.Basic
 
 /-!
 # Notation for Galois group
@@ -43,12 +44,12 @@ meta def delabGal : Delab := whenNotPPOption getPPExplicit <| whenPPOption getPP
   -- TODO: remove this once the behavior changes.
   -- See [Zulip](https://leanprover.zulipchat.com/#narrow/channel/270676-lean4/topic/Bug.3F.20Local.20instances.20not.20populated.20during.20delaboration/with/544850819).
   Meta.withLocalInstances (← getLCtx).decls.toList.reduceOption do
-  guard <| (← getExpr).isAppOfArity ``AlgEquiv 8
+  guard <| (← getExpr).isAppOfArity ``AlgEquiv 9
   let [u, v, _] := (← getExpr).getAppFn'.constLevels! | failure
-  let #[R, A, B, _, _, _, _, _] := (← getExpr).getAppArgs | failure
+  let #[R, A, B, _, _, _, _, _, _] := (← getExpr).getAppArgs | failure
   guard (A == B) -- We require that A = B syntactically, not merely defeq.
   let some _ ← Meta.synthInstance? (.app (.const ``Field [u]) R) | failure
   let some _ ← Meta.synthInstance? (.app (.const ``Field [v]) A) | failure
-  `(Gal($(← withNaryArg 1 <| delab)/$(← withNaryArg 0 <| delab)))
+  `(Gal($(← withNaryArg 1 delab)/$(← withNaryArg 0 delab)))
 
 end Notation

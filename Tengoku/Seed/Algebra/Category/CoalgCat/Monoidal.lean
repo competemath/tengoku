@@ -2,13 +2,12 @@
 Copyright (c) 2024 Amelia Livingston. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Amelia Livingston
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.CoalgCat.Basic
 public import Tengoku.Seed.Algebra.Category.ModuleCat.Monoidal.Basic
-public import Tengoku.Seed.CategoryTheory.Monoidal.Transport
 public import Tengoku.Seed.RingTheory.Coalgebra.TensorProduct
 
 /-!
@@ -22,7 +21,6 @@ In this file, we declare a `MonoidalCategory` instance on the category of coalge
 fields given by the definitions in `Mathlib/RingTheory/Coalgebra/TensorProduct.lean`, and Prop
 fields proved by pulling back the `MonoidalCategory` instance on the category of modules,
 using `Monoidal.induced`.
-
 -/
 
 @[expose] public section
@@ -39,10 +37,10 @@ open scoped TensorProduct MonoidalCategory
 noncomputable instance instMonoidalCategoryStruct :
     MonoidalCategoryStruct.{u} (CoalgCat R) where
   tensorObj X Y := of R (X ⊗[R] Y)
-  whiskerLeft X _ _ f := ofHom (f.1.lTensor X)
-  whiskerRight f X := ofHom (f.1.rTensor X)
-  tensorHom f g := ofHom (Coalgebra.TensorProduct.map f.1 g.1)
-  tensorUnit := CoalgCat.of R R
+  whiskerLeft X _ _ f := ofHom (f.toCoalgHom'.lTensor X)
+  whiskerRight f X := ofHom (f.toCoalgHom'.rTensor X)
+  tensorHom f g := ofHom (Coalgebra.TensorProduct.map f.toCoalgHom' g.toCoalgHom')
+  tensorUnit := ↧R
   associator X Y Z := (Coalgebra.TensorProduct.assoc R R X Y Z).toCoalgIso
   leftUnitor X := (Coalgebra.TensorProduct.lid R X).toCoalgIso
   rightUnitor X := (Coalgebra.TensorProduct.rid R R X).toCoalgIso

@@ -2,7 +2,7 @@
 Copyright (c) 2025 Ben Eltschig. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Ben Eltschig
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -17,6 +17,7 @@ We bundle the adjunctions in a structure `Quadruple L F G R` and make the two tr
 and `Triple F G R` accessible as `Quadruple.leftTriple` and `Quadruple.rightTriple`.
 
 Currently the only two results are the following:
+
 * When `F` and `R` are fully faithful, the components of the induced natural transformation `G ⟶ L`
   are epimorphisms iff the components of the natural transformation `F ⟶ R` are monomorphisms.
 * When `L` and `G` are fully faithful, the components of the induced natural transformation `L ⟶ G`
@@ -75,15 +76,9 @@ protected def op : Quadruple R.op G.op F.op L.op where
   adj₂ := q.adj₂.op
   adj₃ := q.adj₁.op
 
-/--
-@isnad1 id=eq.0h7v.s7.cfff2e19f60a from=seed src=0 shape=3f356243 vocab=8c26efc0
--/
 @[simp]
 lemma op_leftTriple : q.op.leftTriple = q.rightTriple.op := rfl
 
-/--
-@isnad1 id=eq.0h7v.s7.d9d65d3fff6e from=seed src=0 shape=7dc33401 vocab=8c26efc0
--/
 @[simp]
 lemma op_rightTriple : q.op.rightTriple = q.leftTriple.op := rfl
 
@@ -91,13 +86,9 @@ section RightFullyFaithful
 
 variable [F.Full] [F.Faithful]
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- For an adjoint quadruple `L ⊣ F ⊣ G ⊣ R` where `F` (and hence also `R`) is fully faithful, all
 components of the natural transformation `G ⟶ L` are epimorphisms iff all components of the natural
-transformation `F ⟶ R` are monomorphisms.
-@isnad1 id=iff.0h7v.s7.e0a332af922b from=seed src=0 shape=69210099 vocab=4cf019a9
--/
+transformation `F ⟶ R` are monomorphisms. -/
 lemma epi_leftTriple_rightToLeft_app_iff_mono_rightTriple_leftToRight_app :
     (∀ X, Epi (q.leftTriple.rightToLeft.app X)) ↔ ∀ X, Mono (q.rightTriple.leftToRight.app X) := by
   simp_rw [mono_leftToRight_app_iff_mono_adj₂_unit_app, rightToLeft_eq_counits]
@@ -116,9 +107,7 @@ lemma epi_leftTriple_rightToLeft_app_iff_mono_rightTriple_leftToRight_app :
 
 /-- For an adjoint quadruple `L ⊣ F ⊣ G ⊣ R` where `F` (and hence also `R`) is fully faithful and
 its domain / codomain has all pushouts resp. pullbacks, the natural transformation `G ⟶ L` is an
-epimorphism iff the natural transformation `F ⟶ R` is a monomorphism.
-@isnad1 id=iff.0h7v.s7.e159b1f6035b from=seed src=0 shape=f641864d vocab=4d375f3f
--/
+epimorphism iff the natural transformation `F ⟶ R` is a monomorphism. -/
 lemma epi_leftTriple_rightToLeft_iff_mono_rightTriple_leftToRight [HasPullbacks C] [HasPushouts D] :
     Epi q.leftTriple.rightToLeft ↔ Mono q.rightTriple.leftToRight := by
   rw [NatTrans.epi_iff_epi_app, NatTrans.mono_iff_mono_app]
@@ -130,12 +119,9 @@ section LeftFullyFaithful
 
 variable [L.Full] [L.Faithful] [G.Full] [G.Faithful]
 
-set_option backward.defeqAttrib.useBackward true in
 /-- For an adjoint quadruple `L ⊣ F ⊣ G ⊣ R` where `L` and `G` are fully faithful, all components
 of the natural transformation `L ⟶ G` are epimorphisms iff all components of the natural
-transformation `R ⟶ F` are monomorphisms.
-@isnad1 id=iff.0h7v.s7.ea2d605fae90 from=seed src=0 shape=2d782d19 vocab=4cf019a9
--/
+transformation `R ⟶ F` are monomorphisms. -/
 lemma epi_leftTriple_leftToRight_app_iff_mono_rightTriple_rightToLeft_app :
     (∀ X, Epi (q.leftTriple.leftToRight.app X)) ↔ ∀ X, Mono (q.rightTriple.rightToLeft.app X) := by
   have h := q.op.epi_leftTriple_rightToLeft_app_iff_mono_rightTriple_leftToRight_app
@@ -145,9 +131,7 @@ lemma epi_leftTriple_leftToRight_app_iff_mono_rightTriple_rightToLeft_app :
 
 /-- For an adjoint quadruple `L ⊣ F ⊣ G ⊣ R` where `L` and `G` are fully faithful and their domain
 and codomain have all pullbacks resp. pushouts, the natural transformation `L ⟶ G` is an
-epimorphism iff the natural transformation `R ⟶ F` is a monomorphism.
-@isnad1 id=iff.0h7v.s7.4cff6db452fc from=seed src=0 shape=16e46607 vocab=4d375f3f
--/
+epimorphism iff the natural transformation `R ⟶ F` is a monomorphism. -/
 lemma epi_leftTriple_leftToRight_iff_mono_rightTriple_rightToLeft [HasPullbacks C] [HasPushouts D] :
     Epi q.leftTriple.leftToRight ↔ Mono q.rightTriple.rightToLeft := by
   rw [NatTrans.epi_iff_epi_app, NatTrans.mono_iff_mono_app]

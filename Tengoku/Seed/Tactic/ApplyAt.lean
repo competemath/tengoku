@@ -2,7 +2,7 @@
 Copyright (c) 2023 Adam Topaz. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Adam Topaz
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -29,6 +29,7 @@ metavariables/goals for any terms of `αⱼ` for `j = 1, …, i-1`,
 then replaces the type of `i` with `αᵢ₊₁ → ⋯ → αₙ` by applying those metavariables and the
 original `i`.
 -/
+@[nolint tacticAlt]
 elab "apply " t:term " at " i:ident : tactic => withSynthesize <| withMainContext do
   let f ← elabTermForApply t
   let some ldecl := (← getLCtx).findFromUserName? i.getId

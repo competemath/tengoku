@@ -2,16 +2,14 @@
 Copyright (c) 2025 Nailin Guan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Nailin Guan
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
 public import Tengoku.Seed.Algebra.Category.ModuleCat.ChangeOfRings
-public import Tengoku.Seed.Algebra.Homology.ShortComplex.ExactFunctor
 public import Tengoku.Seed.Algebra.Homology.ShortComplex.ModuleCat
 
 /-!
-
 # Exactness of functors for change of rings.
 
 In this file we provide exactness of restrictScalars for general universe level using it preserves
@@ -19,14 +17,13 @@ short exact sequences.
 Note : previously exactness of `ModuleCat.restrictScalars` is synthesized via being adjoint functor,
 however this needs the universe level to be some `max u v`, where `u` is the universe level
 of the ring.
-
 -/
 
 public section
 
 universe v u u'
 
-variable {R : Type u} [CommRing R] {R' : Type u'} [CommRing R']
+variable {R : Type u} [Ring R] {R' : Type u'} [Ring R']
 
 open CategoryTheory
 
@@ -34,9 +31,6 @@ section
 
 variable (f : R →+* R')
 
-/--
-@isnad1 id=exact.1h4v.s7.66301a6551c7 from=seed src=0 shape=988e6b04 vocab=331b430a
--/
 lemma ModuleCat.restrictScalars_map_exact (S : ShortComplex (ModuleCat.{v} R')) (h : S.Exact) :
     (S.map (ModuleCat.restrictScalars.{v} f)).Exact := by
   rw [CategoryTheory.ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at h ⊢

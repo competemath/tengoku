@@ -2,7 +2,7 @@
 Copyright (c) 2021 Riccardo Brasca. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Riccardo Brasca
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -11,7 +11,8 @@ public import Tengoku.Seed.Algebra.Module.Shrink
 public import Tengoku.Seed.Algebra.Module.ULift
 public import Tengoku.Seed.Data.Finsupp.Fintype
 public import Tengoku.Seed.LinearAlgebra.Basis.Basic
-public import Tengoku.Seed.Logic.Small.Basic
+
+import Tengoku.Seed.Logic.Small.Basic
 
 /-!
 # Free modules
@@ -50,11 +51,13 @@ lemma Free.exists_set [Free R M] : ∃ S : Set M, Nonempty (Basis S R M) :=
 theorem free_iff_set : Free R M ↔ ∃ S : Set M, Nonempty (Basis S R M) :=
   ⟨fun _ ↦ Free.exists_set .., fun ⟨S, hS⟩ ↦ ⟨nonempty_sigma.2 ⟨S, hS⟩⟩⟩
 
-/-- If `M` fits in universe `w`, then freeness is equivalent to existence of a basis in that
+/--
+If `M` fits in universe `w`, then freeness is equivalent to existence of a basis in that
 universe.
 
 Note that if `M` does not fit in `w`, the reverse direction of this implication is still true as
-`Module.Free.of_basis`. -/
+`Module.Free.of_basis`.
+-/
 theorem free_def [Small.{w, v} M] : Free R M ↔ ∃ I : Type w, Nonempty (Basis I R M) where
   mp h :=
     ⟨Shrink (Set.range h.exists_basis.some.2),
@@ -96,7 +99,7 @@ This definition is parameterized over an extra `Semiring S`,
 such that `SMulCommClass R S M'` holds.
 If `R` is commutative, you can set `S := R`; if `R` is not commutative,
 you can recover an `AddEquiv` by setting `S := ℕ`.
-See library note [bundled maps over different rings]. -/
+See {library_note}`bundled maps over different rings`. -/
 noncomputable def constr {S : Type z} [Semiring S] [Module S N] [SMulCommClass R S N] :
     (ChooseBasisIndex R M → N) ≃ₗ[S] M →ₗ[R] N :=
   Basis.constr (chooseBasis R M) S
@@ -108,6 +111,8 @@ instance (priority := 100) instIsTorsionFree : IsTorsionFree R M :=
 instance [Nontrivial M] : Nonempty (Module.Free.ChooseBasisIndex R M) :=
   (Module.Free.chooseBasis R M).index_nonempty
 
+/-- A nontrivial free module over an infinite ring is infinite. See
+`Module.infinite_of_rank_pos` for a version that does not assume the module to be free. -/
 theorem infinite [Infinite R] [Nontrivial M] : Infinite M :=
   (Equiv.infinite_iff (chooseBasis R M).repr.toEquiv).mpr Finsupp.infinite_of_right
 
@@ -144,14 +149,8 @@ lemma iff_of_equiv {R R' M M'} [Semiring R] [AddCommMonoid M] [Module R M]
     Module.Free R M ↔ Module.Free R' M' :=
   ⟨fun _ ↦ of_equiv e₂, fun _ ↦ of_equiv e₂.symm⟩
 
-@[deprecated (since := "2026-02-14")] alias of_ringEquiv := of_equiv
-@[deprecated (since := "2026-02-14")] alias iff_of_ringEquiv := iff_of_equiv
-
 instance shrink [Small.{w} M] : Module.Free R (Shrink.{w} M) :=
   Module.Free.of_equiv (Shrink.linearEquiv R M).symm
-
-set_option linter.dupNamespace false in
-@[deprecated (since := "2026-04-18")] alias Module.free_shrink := shrink
 
 variable (R M N)
 
@@ -192,7 +191,7 @@ variable {R M : Type*} [Semiring R] [AddCommMonoid M] [Module R M] [Free R M]
 
 theorem mem_center_iff {f : End R M} :
     f ∈ Set.center (End R M) ↔ ∃ (α : R) (hα : α ∈ Set.center R), f = smulLeft α hα := by
-  simp only [Semigroup.mem_center_iff, LinearMap.ext_iff, mul_apply]
+  simp only [Semigroup.mem_center_iff, LinearMap.ext_iff, mul_apply_eq_comp]
   refine ⟨fun h ↦ ?_, by simp_all⟩
   by_cases! Subsingleton M
   · exact ⟨0, by simp, fun _ ↦ Subsingleton.allEq _ _⟩

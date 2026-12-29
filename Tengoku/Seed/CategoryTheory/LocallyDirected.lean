@@ -2,7 +2,7 @@
 Copyright (c) 2025 Andrew Yang. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Andrew Yang
-Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 85e3a25e006c); import paths rewritten.
+Changed for Tengoku: copied from Mathlib (leanprover-community/mathlib4 at 3b556f815b81); import paths rewritten.
 -/
 module
 
@@ -31,17 +31,21 @@ variable {J : Type*} [Category* J]
 We say that a functor `F` to `Type*` is locally directed if for every `x ∈ F.obj k`, the
 set of `F.obj` containing `x` is (co)directed.
 That is, for each diagram
+
 ```
       x ∈ Fₖ
     ↗       ↖
 xᵢ ∈ Fᵢ    xⱼ ∈ Fⱼ
 ```
+
 there exists
+
 ```
 xᵢ ∈ Fᵢ    xⱼ ∈ Fⱼ
     ↖       ↗
       xₗ ∈ Fₗ
 ```
+
 that commutes with it.
 -/
 class Functor.IsLocallyDirected (F : J ⥤ Type*) : Prop where
