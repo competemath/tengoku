@@ -22,13 +22,22 @@ def extend : Program Γ σ → Program Γ (σ × τ)
 def store (s : Store Γ σ) (extra : τ) : Store Γ (σ × τ) :=
   ⟨(s.state, extra), s.stk⟩
 
+/--
+@isnad1 id=eq.0h8v.s5.82573eab920d from=translated src=- shape=0624faa7 vocab=5eacf5bd
+-/
 theorem store_ioStore (port : K) (initial : σ) (w : List (Γ port)) (extra : τ) :
     store (ioStore port initial w) extra = ioStore port (initial, extra) w := rfl
 
+/--
+@isnad1 id=eq.0h7v.s6.8a8dd73c2331 from=translated src=- shape=428f5cc9 vocab=c1488f82
+-/
 theorem extendOp_apply (o : Op Γ σ) (s : Store Γ σ) (extra : τ) :
     (extendOp o).apply (store s extra) = store (o.apply s) extra := by
   cases o <;> rfl
 
+/--
+@isnad1 id=executes.1h9v.s6.83992ba4c249 from=translated src=- shape=10efed57 vocab=a1119047
+-/
 theorem executes_extend {p : Program Γ σ} {s t : Store Γ σ} {d : Nat}
     (h : Executes p s t d) (extra : τ) :
     Executes (extend p) (store s extra) (store t extra) d := by
@@ -54,10 +63,16 @@ def map (e : σ ≃ τ) : Program Γ σ → Program Γ τ
 
 def mapStore (e : σ ≃ τ) (s : Store Γ σ) : Store Γ τ := ⟨e s.state, s.stk⟩
 
+/--
+@isnad1 id=eq.0h7v.s6.2dd503e15c44 from=translated src=- shape=4ed7cd7b vocab=e8a4af37
+-/
 theorem mapOp_apply (e : σ ≃ τ) (o : Op Γ σ) (s : Store Γ σ) :
     (mapOp e o).apply (mapStore e s) = mapStore e (o.apply s) := by
   cases o <;> simp [mapOp, mapStore, Op.apply, Function.comp_def]
 
+/--
+@isnad1 id=executes.1h9v.s6.67cb01af0a26 from=translated src=- shape=fb5616eb vocab=c090e42b
+-/
 theorem executes_map (e : σ ≃ τ) {p : Program Γ σ} {s t : Store Γ σ} {d : Nat}
     (h : Executes p s t d) : Executes (map e p) (mapStore e s) (mapStore e t) d := by
   induction h with
@@ -71,6 +86,9 @@ theorem executes_map (e : σ ≃ τ) {p : Program Γ σ} {s t : Store Γ σ} {d 
 def right (p : Program Γ σ) : Program Γ (τ × σ) :=
   map (Equiv.prodComm σ τ) (extend p)
 
+/--
+@isnad1 id=executes.1h9v.s6.3f20a3e58283 from=translated src=- shape=2a5e180d vocab=f8b1a343
+-/
 theorem executes_right {p : Program Γ σ} {s t : Store Γ σ} {d : Nat}
     (h : Executes p s t d) (extra : τ) :
     Executes (right p) ⟨(extra, s.state), s.stk⟩ ⟨(extra, t.state), t.stk⟩ d :=

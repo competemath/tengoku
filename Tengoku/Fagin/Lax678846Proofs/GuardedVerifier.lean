@@ -26,6 +26,9 @@ noncomputable def program (h : TM2ComputableInPolyTime ea (fun b => [b]) V) :
     Program h.tm.Γ ((h.tm.σ × Option h.tm.Λ) × Bool) :=
   .seq (readFlag h) (.seq (StackControl.extend (TMComputable.program h.tm)) (finish h))
 
+/--
+@isnad1 id=executes.0h6v.s10.4f6ff407048f from=translated src=- shape=9e59d71b vocab=ec529a6f
+-/
 theorem readFlag_executes (h : TM2ComputableInPolyTime ea (fun b => [b]) V) (a : α) (flag : Bool) :
     Executes (readFlag h) (ioStore h.tm.k₀ (initial h) ((encode ea (flag,a)).map h.inputAlphabet.symm))
       (ioStore h.tm.k₀ (TMComputable.initial h.tm, flag) ((ea a).map h.inputAlphabet.symm)) 1 := by
@@ -42,6 +45,9 @@ theorem readFlag_executes (h : TM2ComputableInPolyTime ea (fun b => [b]) V) (a :
   rw [← he]
   exact Executes.atom _ _
 
+/--
+@isnad1 id=executes.0h6v.s10.f479c6dcf905 from=translated src=- shape=20bfc6ac vocab=62163e2e
+-/
 theorem finish_executes (h : TM2ComputableInPolyTime ea (fun b => [b]) V) (flag answer : Bool) :
     Executes (finish h)
       (ioStore h.tm.k₁ (TMComputable.initial h.tm, flag) [h.outputAlphabet.symm answer])

@@ -16,6 +16,9 @@ def dispatchCost (code : Λ → Turing.TM2.Stmt Γ Λ σ) : List Λ → Nat
   | [] => 1
   | l :: labels => TMStatements.weight (code l) + dispatchCost code labels + 1
 
+/--
+@isnad1 id=ex.1h9v.s6.9010f307cf1a from=translated src=- shape=b909ec0d vocab=90acdd6c
+-/
 theorem dispatch_executes (code : Λ → Turing.TM2.Stmt Γ Λ σ) (labels : List Λ)
     (l : Λ) (hl : l ∈ labels) (v : σ) (s : ∀ k, List (Γ k)) :
     ∃ d, d ≤ dispatchCost code labels ∧ Executes (dispatch code labels) ⟨(v,some l),s⟩
@@ -40,6 +43,9 @@ used for preprocessing. Its counter is part of finite control.-/
 def run (code : Λ → Turing.TM2.Stmt Γ Λ σ) (labels : List Λ) : Program Γ (σ × Option Λ) :=
   .loop (fun s => s.2.isSome) (dispatch code labels)
 
+/--
+@isnad1 id=eq.0h6v.s6.fd1aa57b7302 from=translated src=- shape=45031ac5 vocab=8cd34fc8
+-/
 theorem iterate_none (code : Λ → Turing.TM2.Stmt Γ Λ σ) (n : Nat) :
     (fun c : Option (Turing.TM2.Cfg Γ Λ σ) => c.bind (Turing.TM2.step code))^[n] none = none := by
   induction n with
@@ -47,7 +53,9 @@ theorem iterate_none (code : Λ → Turing.TM2.Stmt Γ Λ σ) (n : Nat) :
   | succ n ih => simpa only [Function.iterate_succ_apply, Option.bind_none] using ih
 
 /-- The interpreter has only constant overhead per original machine step.
-The constant depends on the finite code, never on the input or its length.-/
+The constant depends on the finite code, never on the input or its length.
+@isnad1 id=ex.3h9v.s7.cd06340c5383 from=translated src=- shape=cc99c0fc vocab=da054762
+-/
 theorem run_executes (code : Λ → Turing.TM2.Stmt Γ Λ σ) (labels : List Λ)
     (hall : ∀ l, l ∈ labels) (n : Nat) (c t : Turing.TM2.Cfg Γ Λ σ) (ht : t.l = none)
     (h : (fun c : Option (Turing.TM2.Cfg Γ Λ σ) => c.bind (Turing.TM2.step code))^[n]

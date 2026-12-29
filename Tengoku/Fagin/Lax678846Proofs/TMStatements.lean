@@ -25,7 +25,9 @@ def weight : Turing.TM2.Stmt Γ Λ σ → Nat
 def view (c : Turing.TM2.Cfg Γ Λ σ) : Store Γ (σ × Option Λ) := ⟨(c.var, c.l), c.stk⟩
 
 /-- Every machine statement is implemented with a constant cost depending
-only on its finite syntax. The stack operations have their original meaning.-/
+only on its finite syntax. The stack operations have their original meaning.
+@isnad1 id=ex.0h8v.s6.7a4e22e557b7 from=translated src=- shape=d415d0e7 vocab=f99a5535
+-/
 theorem compile_executes [DecidableEq K] (q : Turing.TM2.Stmt Γ Λ σ)
     (v : σ) (pc : Option Λ) (s : ∀ k, List (Γ k)) :
     ∃ d, d ≤ weight q ∧ Executes (compile q) ⟨(v,pc),s⟩ (view (Turing.TM2.stepAux q v s)) d := by

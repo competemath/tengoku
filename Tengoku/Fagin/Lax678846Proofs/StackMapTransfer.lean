@@ -28,6 +28,9 @@ def working (base : ∀ k, List (Γ k)) (src dst : K)
     Store Γ (Aux × Option (Γ src)) :=
   ⟨(a, scratch), Function.update (Function.update base src xs) dst ys⟩
 
+/--
+@isnad1 id=eq.1h10v.s7.17c7a34e997b from=translated src=- shape=31184abb vocab=9d5fcc8b
+-/
 theorem pop_working (base : ∀ k, List (Γ k)) (src dst : K)
     (hne : src ≠ dst) (xs : List (Γ src)) (ys : List (Γ dst))
     (a : Aux) (scratch : Option (Γ src)) :
@@ -43,6 +46,9 @@ theorem pop_working (base : ∀ k, List (Γ k)) (src dst : K)
       · subst k; simp [Op.apply, working, Ne.symm hne]
       · simp [Op.apply, working, hs, hd, hne]
 
+/--
+@isnad1 id=eq.0h12v.s7.cac79abcc5fe from=translated src=- shape=743e09b5 vocab=a97caec0
+-/
 theorem push_working (base : ∀ k, List (Γ k)) (src dst : K)
     (f : Γ src → Γ dst) (zero : Γ dst)
     (xs : List (Γ src)) (ys : List (Γ dst)) (a : Aux) (b : Γ src) :

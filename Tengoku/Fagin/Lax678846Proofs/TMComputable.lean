@@ -8,6 +8,9 @@ noncomputable def labels (tm : FinTM2) : List tm.Λ := by
   letI := tm.ΛFin
   exact Finset.univ.toList
 
+/--
+@isnad1 id=mem.0h2v.s4.b34c289ccb71 from=translated src=- shape=d5a9ac66 vocab=cc50085b
+-/
 theorem mem_labels (tm : FinTM2) (l : tm.Λ) : l ∈ labels tm := by
   letI := tm.ΛFin
   simp [labels]
@@ -22,6 +25,9 @@ noncomputable def program (tm : FinTM2) : Program tm.Γ (tm.σ × Option tm.Λ) 
 
 noncomputable def factor (tm : FinTM2) : Nat := TMInterpreter.dispatchCost tm.m (labels tm) + 1
 
+/--
+@isnad1 id=ex.0h5v.s6.e59362268233 from=translated src=- shape=70d33a90 vocab=3efbf9dc
+-/
 theorem executes (tm : FinTM2) (xs : List (tm.Γ tm.k₀)) (ys : List (tm.Γ tm.k₁)) (time : Nat)
     (h : TM2OutputsInTime tm xs (some ys) time) :
     ∃ d, d ≤ factor tm * time + 2 ∧

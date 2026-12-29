@@ -19,6 +19,9 @@ structure Store where
   state : σ
   stk : (k : K) → List (Γ k)
 
+/--
+@isnad1 id=eq.2h5v.s5.2a835a9c3b83 from=translated src=- shape=4fead3cd vocab=550144ab
+-/
 theorem Store.ext {s t : Store Γ σ} (hs : s.state = t.state) (hk : s.stk = t.stk) :
     s = t := by
   cases s
