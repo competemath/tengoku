@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "4dead7b5ffb6dfa60f8feec466030c766c441d2c3987fc2256498ff86ab96114",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "leancamcombi",
+ "lint_mode": "proposed",
+ "modules": 11,
+ "part": 1,
+ "theorems": 34
+}
