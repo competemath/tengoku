@@ -1,4 +1,5 @@
 -- Everything in the tree: the seeded root plus every library of verified additions.
+import Tengoku.AndersonConjecture
 import Tengoku.Leancamcombi
 import Tengoku.LeanFormalizationOfAnInequalityForStronglyRegularGraphs
 import Tengoku.Fagin

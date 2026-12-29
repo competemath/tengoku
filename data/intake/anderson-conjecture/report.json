@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "9dd3bdb0bb9d8dac50a9722a590b74742e46d64c4922f3f873e1d9c5cc3842ac",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "anderson-conjecture",
+ "lint_mode": "proposed",
+ "modules": 21,
+ "part": 1,
+ "theorems": 66
+}
