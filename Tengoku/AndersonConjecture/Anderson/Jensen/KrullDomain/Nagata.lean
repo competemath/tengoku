@@ -22,12 +22,17 @@ section Nagata
 
 variable {R₀ : Type*} [CommRing R₀] [IsDomain R₀]
 
+/--
+@isnad1 id=le.1h2v.s6.ba690f884d77 from=translated src=- shape=b2c33d8d vocab=10e20316
+-/
 theorem _root_.Tengoku.AndersonConjecture.nagata_powers_le_nonZeroDivisors (p : R₀) (hp : Prime p) :
     Submonoid.powers p ≤ nonZeroDivisors R₀ :=
   powers_le_nonZeroDivisors_of_noZeroDivisors hp.ne_zero
 
 /-- Key cancellation lemma: if `p` is prime, `p ∤ q`, and `q ∣ a * p ^ n`,
-    then `q ∣ a`. We peel off factors of `p` one at a time.-/
+    then `q ∣ a`. We peel off factors of `p` one at a time.
+@isnad1 id=dvd.3h5v.s6.83e8469f1af4 from=translated src=- shape=5b909aa4 vocab=0d7be69c
+-/
 theorem _root_.Tengoku.AndersonConjecture.dvd_of_dvd_mul_prime_pow {p q a : R₀} (hp : Prime p) (hpq : ¬p ∣ q) :
     ∀ n : ℕ, q ∣ a * p ^ n → q ∣ a := by
   intro n

@@ -44,7 +44,9 @@ maximal-ideal-adic completion is a domain.-/
 def _root_.Tengoku.AndersonConjecture.IsAnalyticallyIrreducible [IsNoetherianRing R] : Prop :=
   IsDomain (AdicCompletion (IsLocalRing.maximalIdeal R) R)
 
-/-- Quasi-completeness implies weak quasi-completeness.-/
+/-- Quasi-completeness implies weak quasi-completeness.
+@isnad1 id=isweakly.1h1v.s4.f63aeb8c977d from=translated src=- shape=affebb5f vocab=4bcdf9b7
+-/
 theorem Tengoku.AndersonConjecture.IsQuasiComplete.isWeaklyQuasiComplete
     (h : IsQuasiComplete R) : IsWeaklyQuasiComplete R := by
   intro A hA hInt k

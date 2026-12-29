@@ -22,6 +22,9 @@ def _root_.Tengoku.AndersonConjecture.conj_I : Ideal (MvPowerSeries (Fin 3) ℂ)
 abbrev _root_.Tengoku.AndersonConjecture.T := MvPowerSeries (Fin 3) ℂ ⧸ conj_I
 
 open MvPowerSeries in
+/--
+@isnad1 id=ne.0h0v.s6.fcb377cff051 from=translated src=- shape=169e5754 vocab=009fe216
+-/
 theorem _root_.Tengoku.AndersonConjecture.conj_I_ne_top : conj_I ≠ ⊤ := by
   apply Ideal.span_singleton_ne_top
   rw [MvPowerSeries.isUnit_iff_constantCoeff]
@@ -42,6 +45,9 @@ noncomputable def _root_.Tengoku.AndersonConjecture.ψ_map : Fin 3 → MvPowerSe
   | 1 => (X 0) ^ 2
   | 2 => (X 1) ^ 2
 
+/--
+@isnad1 id=hassubst.0h0v.s4.54af03d3c387 from=translated src=- shape=434a9ff5 vocab=66969e1e
+-/
 lemma _root_.Tengoku.AndersonConjecture.ψ_hasSubst : HasSubst (a := ψ_map) := by
   apply hasSubst_of_constantCoeff_zero
   intro s
@@ -59,6 +65,9 @@ def _root_.Tengoku.AndersonConjecture.mkFin3 (a b c : ℕ) : Fin 3 →₀ ℕ :=
 @[simp] private lemma mkFin3_one : mkFin3 a b c 1 = b := rfl
 @[simp] private lemma mkFin3_two : mkFin3 a b c 2 = c := rfl
 
+/--
+@isnad1 id=eq.0h1v.s7.0a1a6ab68d03 from=translated src=- shape=46f37a07 vocab=aa767715
+-/
 lemma _root_.Tengoku.AndersonConjecture.mkFin3_ext (n : Fin 3 →₀ ℕ) : n = mkFin3 (n 0) (n 1) (n 2) := by
   ext i
   fin_cases i <;> rfl
@@ -76,6 +85,9 @@ def _root_.Tengoku.AndersonConjecture.divQ (f : MvPowerSeries (Fin 3) ℂ) : MvP
   fun n => ∑ k ∈ Finset.range (min (n 1) (n 2) + 1),
     f (mkFin3 (n 0 + 2 + 2 * k) (n 1 - k) (n 2 - k))
 
+/--
+@isnad1 id=iff.0h4v.s5.20a3610323a1 from=translated src=- shape=71ada6db vocab=f413125d
+-/
 lemma _root_.Tengoku.AndersonConjecture.mkFin2_inj {a b c d : ℕ} : mkFin2 a b = mkFin2 c d ↔ a = c ∧ b = d := by
   constructor
   · intro h
@@ -83,6 +95,9 @@ lemma _root_.Tengoku.AndersonConjecture.mkFin2_inj {a b c d : ℕ} : mkFin2 a b 
   · rintro ⟨rfl, rfl⟩
     rfl
 
+/--
+@isnad1 id=iff.0h6v.s5.4afd13c2b8bf from=translated src=- shape=6fe97741 vocab=f8f9be6a
+-/
 lemma _root_.Tengoku.AndersonConjecture.mkFin3_inj {a b c d e f : ℕ} :
     mkFin3 a b c = mkFin3 d e f ↔ a = d ∧ b = e ∧ c = f := by
   constructor

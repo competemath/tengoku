@@ -97,7 +97,9 @@ In characteristic 0 over ℂ, this is essentially ℚ embedded in T.
 def Tengoku.AndersonConjecture.NSubring.subtype (N : NSubring T) : N.carrier →+* T :=
   N.carrier.subtype
 
-/-- Two N-subrings are equal if their carriers are equal.-/
+/-- Two N-subrings are equal if their carriers are equal.
+@isnad1 id=eq.1h3v.s6.d4d4125d2ce9 from=translated src=- shape=296f7bd8 vocab=641225ac
+-/
 theorem Tengoku.AndersonConjecture.NSubring.ext {N₁ N₂ : NSubring T} (h : N₁.carrier = N₂.carrier) : N₁ = N₂ := by
   cases N₁
   cases N₂

@@ -15,10 +15,16 @@ whose residue field has the cardinality of C.
 noncomputable section
 namespace Tengoku.AndersonConjecture end Tengoku.AndersonConjecture open Tengoku.AndersonConjecture 
 -- T is local since it's a quotient of a local ring by a proper ideal
+/--
+@isnad1 id=islocalr.0h0v.s4.28bce9f555da from=translated src=- shape=49959d42 vocab=06f56e44
+-/
 instance _root_.Tengoku.AndersonConjecture.T_isLocalRing : IsLocalRing T := by
   have : Nontrivial T := Ideal.Quotient.nontrivial_iff.mpr conj_I_ne_top
   exact IsLocalRing.of_surjective' (Ideal.Quotient.mk conj_I) Ideal.Quotient.mk_surjective
 
+/--
+@isnad1 id=eq.0h5v.s7.ddbdbaf821e1 from=translated src=- shape=1e8f36c0 vocab=9d0060d2
+-/
 lemma Finsupp.cons_add' {n : ℕ} {a b : ℕ} {s t : Fin n →₀ ℕ} :
     Finsupp.cons (a + b) (s + t) = Finsupp.cons a s + Finsupp.cons b t := by
   ext i
@@ -26,11 +32,17 @@ lemma Finsupp.cons_add' {n : ℕ} {a b : ℕ} {s t : Fin n →₀ ℕ} :
   · simp [Finsupp.cons_zero]
   · simp [Finsupp.cons_succ]
 
+/--
+@isnad1 id=eq.0h3v.s7.8d95734f863d from=translated src=- shape=bfc62b12 vocab=80f80689
+-/
 lemma Finsupp.tail_add' {n : ℕ} (s t : Fin (n + 1) →₀ ℕ) :
     Finsupp.tail (s + t) = Finsupp.tail s + Finsupp.tail t := by
   ext i
   simp [Finsupp.tail_apply, add_apply]
 
+/--
+@isnad1 id=eq.0h3v.s8.fed38b6a56c1 from=translated src=- shape=2e5265d7 vocab=9410ee70
+-/
 lemma Finsupp.add_cons_zero {n : ℕ} (s t : Fin (n + 1) →₀ ℕ) :
     (s + t) 0 = s 0 + t 0 := by simp [add_apply]
 
@@ -51,6 +63,9 @@ section MvPowerSeriesFinSuccEquiv
 
 variable {n : ℕ} {R : Type*} [CommSemiring R]
 
+/--
+@isnad1 id=eq.0h1v.s6.1531574c752c from=translated src=- shape=71137cf4 vocab=14fe0282
+-/
 lemma _root_.Tengoku.AndersonConjecture.fin1_finsupp_eq {u : Fin 1 →₀ ℕ} : u = Finsupp.single 0 (u 0) := by
   refine Finsupp.ext_iff.mpr (fun i => ?_)
   have : i = (0 : Fin 1) := Subsingleton.elim i 0
@@ -67,10 +82,16 @@ abbrev _root_.Tengoku.AndersonConjecture.M_PS := IsLocalRing.maximalIdeal (MvPow
 
 abbrev _root_.Tengoku.AndersonConjecture.tdeg (d : Fin 3 →₀ ℕ) : ℕ := d.sum fun _ k => k
 
+/--
+@isnad1 id=eq.0h2v.s6.8dcd0e2a8f60 from=translated src=- shape=158f9c2c vocab=b4e2015e
+-/
 lemma _root_.Tengoku.AndersonConjecture.tdeg_add (a b : Fin 3 →₀ ℕ) :
     tdeg (a + b) = tdeg a + tdeg b := by
   simp [tdeg, Finsupp.sum_add_index']
 
+/--
+@isnad1 id=eq.1h1v.s8.62a2666cdb76 from=translated src=- shape=4463e0dc vocab=060aa998
+-/
 lemma _root_.Tengoku.AndersonConjecture.constantCoeff_eq_zero_of_mem_M_PS
     {m : MvPowerSeries (Fin 3) ℂ}
     (hm : m ∈ M_PS) :
@@ -84,6 +105,9 @@ lemma _root_.Tengoku.AndersonConjecture.constantCoeff_eq_zero_of_mem_M_PS
 end AdicComplete
 
 open MvPowerSeries in
+/--
+@isnad1 id=mem.0h0v.s8.edf52fcf6978 from=translated src=- shape=836d57db vocab=628161df
+-/
 lemma _root_.Tengoku.AndersonConjecture.gen_mem_maximalIdeal :
     (X 0 : MvPowerSeries (Fin 3) ℂ) ^ 2 - X 1 * X 2 ∈
     IsLocalRing.maximalIdeal (MvPowerSeries (Fin 3) ℂ) := by
@@ -93,6 +117,9 @@ lemma _root_.Tengoku.AndersonConjecture.gen_mem_maximalIdeal :
 
 -- Injectivity of ℂ → MvPowerSeries → T: gen has zero constant term
 open MvPowerSeries in
+/--
+@isnad1 id=injectiv.0h0v.s9.a88568168a64 from=translated src=- shape=7e8d9449 vocab=b2bbaca0
+-/
 lemma _root_.Tengoku.AndersonConjecture.cToT_injective : Function.Injective
     ((Ideal.Quotient.mk conj_I).comp (MvPowerSeries.C (σ := Fin 3) (R := ℂ))) := by
   intro a b hab
@@ -107,6 +134,9 @@ lemma _root_.Tengoku.AndersonConjecture.cToT_injective : Function.Injective
   exact sub_eq_zero.mp h1
 
 -- |Fin 3 →₀ ℕ| = ℵ₀ and |ℂ| = continuum, so |(Fin 3 →₀ ℕ) → ℂ| = |ℂ|
+/--
+@isnad1 id=eq.0h0v.s3.479944f46ddf from=translated src=- shape=72b4a015 vocab=33ea5066
+-/
 lemma _root_.Tengoku.AndersonConjecture.mvPS_card_eq : Cardinal.mk (MvPowerSeries (Fin 3) ℂ) = Cardinal.mk ℂ := by
   change Cardinal.mk ((Fin 3 →₀ ℕ) → ℂ) = Cardinal.mk ℂ
   rw [Cardinal.mk_arrow]
@@ -116,13 +146,18 @@ lemma _root_.Tengoku.AndersonConjecture.mvPS_card_eq : Cardinal.mk (MvPowerSerie
     (fun n => Finsupp.single (0 : Fin 3) n) (Finsupp.single_injective _)))]
   exact Cardinal.continuum_power_aleph0
 
-/-- |T| = |ℂ| (a power series ring over ℂ in finitely many vars has cardinality |ℂ|).-/
+/-- |T| = |ℂ| (a power series ring over ℂ in finitely many vars has cardinality |ℂ|).
+@isnad1 id=eq.0h0v.s2.f5ae0a985cf8 from=translated src=- shape=7bded134 vocab=644beed0
+-/
 theorem _root_.Tengoku.AndersonConjecture.T_card_eq : Cardinal.mk T = Cardinal.mk ℂ :=
   le_antisymm
     ((Cardinal.mk_le_of_surjective Ideal.Quotient.mk_surjective).trans mvPS_card_eq.le)
     (Cardinal.mk_le_of_injective cToT_injective)
 
 -- If mk(g) is a unit in T, then constantCoeff g is a unit in ℂ
+/--
+@isnad1 id=isunit.1h1v.s9.99f35082472b from=translated src=- shape=6926cc6f vocab=09a4864d
+-/
 lemma _root_.Tengoku.AndersonConjecture.unit_of_mk_unit_T (g : MvPowerSeries (Fin 3) ℂ)
     (h : IsUnit (Ideal.Quotient.mk conj_I g)) : IsUnit (MvPowerSeries.constantCoeff g) := by
   obtain ⟨⟨u, v, huv, hvu⟩, hu⟩ := h
@@ -140,6 +175,9 @@ lemma _root_.Tengoku.AndersonConjecture.unit_of_mk_unit_T (g : MvPowerSeries (Fi
   exact IsUnit.of_mul_eq_one (MvPowerSeries.constantCoeff f₁) (sub_eq_zero.mp hcc)
 
 open MvPowerSeries in
+/--
+@isnad1 id=mem.0h1v.s9.1e2c0960f8c9 from=translated src=- shape=126b3f02 vocab=b3f9e680
+-/
 lemma _root_.Tengoku.AndersonConjecture.mk_sub_C_mem_maxIdeal_T (f : MvPowerSeries (Fin 3) ℂ) :
     Ideal.Quotient.mk conj_I (f - MvPowerSeries.C (σ := Fin 3) (constantCoeff f)) ∈
     IsLocalRing.maximalIdeal T := by
@@ -158,6 +196,9 @@ noncomputable def _root_.Tengoku.AndersonConjecture.cToResT : ℂ →+* IsLocalR
 
 -- Surjectivity: every class in T/M has a constant representative
 open MvPowerSeries in
+/--
+@isnad1 id=surjecti.0h0v.s8.c3bda1a08cea from=translated src=- shape=7baa3d34 vocab=0f2a7ed2
+-/
 lemma _root_.Tengoku.AndersonConjecture.cToResT_surjective : Function.Surjective cToResT := by
   intro x
   obtain ⟨t, rfl⟩ := Ideal.Quotient.mk_surjective x
@@ -174,6 +215,9 @@ lemma _root_.Tengoku.AndersonConjecture.cToResT_surjective : Function.Surjective
 
 -- Injectivity: distinct constants map to distinct residue classes
 open MvPowerSeries in
+/--
+@isnad1 id=injectiv.0h0v.s8.36e17c701934 from=translated src=- shape=7baa3d34 vocab=1ca70111
+-/
 lemma _root_.Tengoku.AndersonConjecture.cToResT_injective : Function.Injective cToResT := by
   intro a b hab
   by_contra h
@@ -188,7 +232,9 @@ lemma _root_.Tengoku.AndersonConjecture.cToResT_injective : Function.Injective c
   rw [MvPowerSeries.isUnit_iff_constantCoeff, MvPowerSeries.constantCoeff_C]
   exact IsUnit.mk0 _ (sub_ne_zero.mpr h)
 
-/-- |T/M| = |ℂ| (the residue field is ℂ).-/
+/-- |T/M| = |ℂ| (the residue field is ℂ).
+@isnad1 id=eq.0h0v.s4.559f66b87ebb from=translated src=- shape=d0cae5e2 vocab=631a6bb2
+-/
 theorem _root_.Tengoku.AndersonConjecture.T_residueField_card :
     Cardinal.mk (IsLocalRing.ResidueField T) = Cardinal.mk ℂ :=
   le_antisymm
