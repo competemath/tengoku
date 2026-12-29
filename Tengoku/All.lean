@@ -6,6 +6,7 @@ import Tengoku.Fagin
 import Tengoku
 import Tengoku.ChandraFurstLipton
 import Tengoku.Polyfun
+import Tengoku.SpherePackingOrig
 import Tengoku.ArchonFirstproofResults
 import Tengoku.QrcpBoundedCoherence
 import Tengoku.EquationalTheories
