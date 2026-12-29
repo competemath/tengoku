@@ -3,6 +3,7 @@ import Tengoku.LeanFormalizationOfAnInequalityForStronglyRegularGraphs
 import Tengoku.Fagin
 import Tengoku
 import Tengoku.ChandraFurstLipton
+import Tengoku.Polyfun
 import Tengoku.QrcpBoundedCoherence
 import Tengoku.EquationalTheories
 import Tengoku.Algolean
