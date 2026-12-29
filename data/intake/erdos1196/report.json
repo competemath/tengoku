@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "d61ab1c920703b8869c66d4d4d243f01dcce344d5018a9afe82ebe3c0d9e336a",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "erdos1196",
+ "lint_mode": "proposed",
+ "modules": 4,
+ "part": 1,
+ "theorems": 4
+}
