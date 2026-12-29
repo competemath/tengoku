@@ -13,4 +13,5 @@ import Tengoku.Erdos1196
 import Tengoku.Algolean
 import Tengoku.FltRegular
 import Tengoku.LeanCharacteristicSet
+import Tengoku.FrontiermathHypergraphs
 import Tengoku.Ieantn
