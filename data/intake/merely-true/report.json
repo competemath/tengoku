@@ -1,0 +1,13 @@
+{
+ "bundle_sha256": "1d4b2692804180c24d908363fca25f529e9decb00e9f4ab40620ba6e9c6d58a9",
+ "factory_changes": {
+  "inert lines removed": 10,
+  "modules changed": 2
+ },
+ "gate2_unjudged": [],
+ "library": "merely-true",
+ "lint_mode": "proposed",
+ "modules": 22,
+ "part": 1,
+ "theorems": 106
+}
