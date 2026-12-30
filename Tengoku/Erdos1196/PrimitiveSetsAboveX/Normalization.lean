@@ -22,7 +22,9 @@ namespace PrimitiveSetsAboveX
 
 /--
 If every first-entry row is summable, then the corresponding contribution to `B_x` is exactly the
-finite parent-state sum appearing in the first-entry decomposition.-/
+finite parent-state sum appearing in the first-entry decomposition.
+@isnad1 id=hassum.2h2v.s7.d33b1e4e3f5c from=translated src=- shape=90e7e5e9 vocab=7e39169c
+-/
 lemma hasSum_normalizationFirstEntryPart {x Y : ℕ} (hx : 1 ≤ x)
     (hsummable :
       ∀ {m : ℕ}, 1 ≤ m → m < x →
@@ -100,7 +102,9 @@ lemma hasSum_normalizationFirstEntryPart {x Y : ℕ} (hx : 1 ≤ x)
 
 /--
 For fixed `Y ≥ 2`, the first-entry contribution to `B_x` is summable and equals
-`1 + O(1 / log x)` as `x → ∞`.-/
+`1 + O(1 / log x)` as `x → ∞`.
+@isnad1 id=ex.1h1v.s6.923934b0ea59 from=translated src=- shape=dacfec3b vocab=c4f3ad0a
+-/
 lemma normalizationFirstEntryPart_estimate {Y : ℕ} (hY : 2 ≤ Y) :
     ∃ C : ℝ, 0 < C ∧ ∃ x₀ : ℕ,
       ∀ ⦃x : ℕ⦄, x₀ ≤ x →

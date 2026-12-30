@@ -224,7 +224,9 @@ private lemma summable_transitionWeight (Y m : ℕ) (hm : 1 ≤ m) :
 
 /--
 The real row-sum bound `∑_{q ≥ Y} p(m, mq) ≤ 1` transfers directly to the `ENNReal` kernel
-`transitionKernel`, which is the form needed in the first-hit mass argument.-/
+`transitionKernel`, which is the form needed in the first-hit mass argument.
+@isnad1 id=le.1h4v.s5.bf70659c5c9f from=translated src=- shape=1c04e506 vocab=442d4983
+-/
 theorem MarkovLayer.kernelRowBound {x Y : ℕ} (chain : MarkovLayer x Y) :
     ∀ ⦃m : ℕ⦄, x ≤ m → (∑' n : ℕ, transitionKernel x Y m n) ≤ 1 := by
   intro m hm
@@ -244,7 +246,9 @@ theorem MarkovLayer.kernelRowBound {x Y : ℕ} (chain : MarkovLayer x Y) :
       ← ENNReal.ofReal_tsum_of_nonneg (transitionWeight_nonneg Y m) hs]
     exact_mod_cast chain.transitionSubMarkov hm
 
-/-- Once `B_x > 0`, the restricted initial mass has total mass exactly `1`.-/
+/-- Once `B_x > 0`, the restricted initial mass has total mass exactly `1`.
+@isnad1 id=eq.1h2v.s5.d94cfdfbef74 from=translated src=- shape=b4a1fd3a vocab=3236e772
+-/
 lemma tsum_initialMass_eq_one {x Y : ℕ} (hB : 0 < normalizationConstant x Y) :
     (∑' n : ℕ, initialMass x Y n) = 1 := by
   let f : ℕ → ℝ := fun n => if x ≤ n then entryWeight x Y n else 0
@@ -556,7 +560,9 @@ private theorem PrimitiveSet.tsum_indicator_ofReal_visitProbability_eq_visitMass
 
 /--
 If the first-hit mass budget of a primitive set `A` is at most `1`, then the real indicator
-series of visit probabilities is summable and its total mass is at most `1`.-/
+series of visit probabilities is summable and its total mass is at most `1`.
+@isnad1 id=and.6h4v.s6.9a0547d922ca from=translated src=- shape=af1b6d2f vocab=aef7e767
+-/
 theorem PrimitiveSet.summable_indicator_visitProbability_and_tsum_le_one_of_visitMass_le_one
     {x Y : ℕ} (chain : MarkovLayer x Y) {A : Set ℕ} (hA : PrimitiveSet A) (hAx : A ⊆ Set.Ici x)
     (hx : 2 ≤ x) (hY : 2 ≤ Y) (hB : 0 < normalizationConstant x Y)
@@ -663,7 +669,9 @@ private lemma sum_firstHitMassAtStep_add_tsum_survivingArrivalMass_le_initialMas
           chain A hx hY hkernel N)
 
 /-- If the initial mass is at most `1` and every kernel row is sub-Markov, then the total
-first-hit mass is at most `1`.-/
+first-hit mass is at most `1`.
+@isnad1 id=le.4h4v.s6.ae77148c6fb7 from=translated src=- shape=e1fcbc43 vocab=5af954ea
+-/
 lemma visitMass_le_of_bounds {x Y : ℕ} (chain : MarkovLayer x Y) (A : Set ℕ)
     (hx : 0 < x) (hY : 1 ≤ Y)
     (hinit : (∑' n : ℕ, initialMass x Y n) ≤ 1)

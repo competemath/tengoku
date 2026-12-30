@@ -47,7 +47,9 @@ private lemma exists_eventual_subMarkov_cutoff :
 /--
 Formal solution of Erdős Problem `#1196`: there exist constants `C` and `x₀` such that for every
 cutoff `x ≥ x₀` and every primitive set `A ⊆ Ici x`, the logarithmic series
-`∑_{a ∈ A} 1 / (a log a)` is summable and bounded above by `1 + C / log x`.-/
+`∑_{a ∈ A} 1 / (a log a)` is summable and bounded above by `1 + C / log x`.
+@isnad1 id=ex.0h0v.s7.2f7b95f03c92 from=translated src=- shape=95700188 vocab=7729cdc6
+-/
 theorem mainTheorem :
     ∃ C : ℝ, ∃ x₀ : ℕ,
       ∀ ⦃x : ℕ⦄, x₀ ≤ x →

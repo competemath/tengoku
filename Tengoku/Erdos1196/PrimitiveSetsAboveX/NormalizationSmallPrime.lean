@@ -164,7 +164,9 @@ private lemma sum_range_smallPrimeTail_eq_head_add {q M N : ℕ} (hMN : M < N) :
 
 /--
 Every finite prefix of the small-prime tail is bounded by `2 / log x` once `x ≥ 3`. This is the
-monotone integral comparison specialized to the exact cutoff `x ⌈/⌉ q`.-/
+monotone integral comparison specialized to the exact cutoff `x ⌈/⌉ q`.
+@isnad1 id=le.2h3v.s6.5d0215090d01 from=translated src=- shape=c89d3bd8 vocab=c12c2269
+-/
 lemma sum_range_smallPrimeTail_le_two_inv_log {x q N : ℕ} (hx : 3 ≤ x) (hq : 0 < q) :
     ∑ m ∈ Finset.range N, (if x ⌈/⌉ q ≤ m then smallPrimeTailTerm q m else 0) ≤
       2 / Real.log (x : ℝ) := by
@@ -294,7 +296,9 @@ private lemma sum_range_smallPrimeRow_le {x q N Y : ℕ} (hx : 3 ≤ x) :
 
 /--
 For `x ≥ 3`, the small-prime contribution to `B_x` is summable, and its total mass is bounded by
-an explicit `O(1 / log x)` term depending only on the fixed cutoff `Y`.-/
+an explicit `O(1 / log x)` term depending only on the fixed cutoff `Y`.
+@isnad1 id=and.1h2v.s6.d7d0c44a670e from=translated src=- shape=5d1c6f7f vocab=0b6f70a4
+-/
 lemma summable_normalizationSmallPrimePart_and_tsum_le {x Y : ℕ} (hx : 3 ≤ x) :
     Summable (fun n : ℕ => normalizationSmallPrimePart x Y n) ∧
       ∑' n : ℕ, normalizationSmallPrimePart x Y n ≤

@@ -23,7 +23,9 @@ namespace PrimitiveSetsAboveX
 
 /-- If the visit-probability series on `A` is summable and has total mass at most `1`, then the
 logarithmic series on `A` is summable as well, and the normalization estimate converts this into
-the final upper bound for `∑_{n ∈ A} 1 / (n log n)`.-/
+the final upper bound for `∑_{n ∈ A} 1 / (n log n)`.
+@isnad1 id=and.6h5v.s8.345d06a3a312 from=translated src=- shape=149514ef vocab=996995a9
+-/
 theorem summable_indicatorLogSeries_and_tsum_le_of_hitMass
     {x Y : ℕ} (chain : MarkovLayer x Y) (hx : 2 ≤ x) {A : Set ℕ} (hA : A ⊆ Set.Ici x)
     (hB : 0 < normalizationConstant x Y)

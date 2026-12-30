@@ -62,7 +62,9 @@ private lemma tsum_subtype_eq_indicator_logSeries (A : Set ℕ) :
 /--
 This is the `formal-conjectures`-style formulation of Erdős Problem `#1196`.
 It is deduced from `PrimitiveSetsAboveX.mainTheorem` by converting the local quantitative bound
-`1 + C / log x` into an `o(1)` error term.-/
+`1 + C / log x` into an `o(1)` error term.
+@isnad1 id=ex.0h0v.s7.ad1bf63f5f28 from=translated src=- shape=06553ef2 vocab=9bd781f1
+-/
 theorem erdos_1196 :
     ∃ o : ℕ → ℝ, o =o[Filter.atTop] (1 : ℕ → ℝ) ∧
       ∀ x > (0 : ℕ), ∀ A ⊆ Set.Ici x, IsPrimitive A →
