@@ -2,4 +2,3 @@
 import Tengoku
 import Tengoku.QrcpBoundedCoherence
 import Tengoku.EquationalTheories
-import Tengoku.Ieantn
