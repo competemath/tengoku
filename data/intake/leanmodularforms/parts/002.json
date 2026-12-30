@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "a562be5e846025dc7e7935cb68f13af08b3d00d9fcf93e62570da6a993242cc9",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "leanmodularforms",
+ "lint_mode": "proposed",
+ "modules": 7,
+ "part": 2,
+ "theorems": 9
+}
