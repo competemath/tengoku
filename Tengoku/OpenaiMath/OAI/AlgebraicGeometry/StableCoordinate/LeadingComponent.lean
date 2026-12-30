@@ -22,16 +22,28 @@ variable (𝒜 : ℤ → Submodule k A) [GradedAlgebra 𝒜]
 /-- Projection to one homogeneous component, regarded as an endomorphism.-/
 abbrev proj (i : ℤ) : A →ₗ[k] A := GradedAlgebra.proj 𝒜 i
 
+/--
+@isnad1 id=mem.0h5v.s8.d1178f82cda4 from=translated src=- shape=9c537b6f vocab=1ba8114e
+-/
 @[simp] theorem proj_mem (i : ℤ) (x : A) : proj 𝒜 i x ∈ 𝒜 i :=
   (DirectSum.decompose 𝒜 x i).property
 
+/--
+@isnad1 id=eq.1h5v.s8.f81510dc8f9a from=translated src=- shape=903820f0 vocab=1ba8114e
+-/
 theorem proj_of_mem {x : A} {i : ℤ} (hx : x ∈ 𝒜 i) : proj 𝒜 i x = x :=
   DirectSum.decompose_of_mem_same 𝒜 hx
 
+/--
+@isnad1 id=eq.2h6v.s8.3a58edac8de9 from=translated src=- shape=d6097304 vocab=1ba8114e
+-/
 theorem proj_of_mem_ne {x : A} {i j : ℤ} (hx : x ∈ 𝒜 i) (hij : i ≠ j) :
     proj 𝒜 j x = 0 :=
   DirectSum.decompose_of_mem_ne 𝒜 hx hij
 
+/--
+@isnad1 id=eq.1h7v.s8.a59e65552793 from=translated src=- shape=c31260e2 vocab=0729036a
+-/
 theorem proj_mul_left {x y : A} {i j : ℤ} (hx : x ∈ 𝒜 i) :
     proj 𝒜 (i + j) (x * y) = x * proj 𝒜 j y :=
   DirectSum.coe_decompose_mul_add_of_left_mem 𝒜 hx
@@ -42,6 +54,9 @@ def componentLinear (D : A →ₗ[k] A) (m : ℤ) : A →ₗ[k] A :=
     (proj 𝒜 (i + m)).comp (D.comp (𝒜 i).subtype)).comp
       (DirectSum.decomposeLinearEquiv 𝒜).toLinearMap
 
+/--
+@isnad1 id=eq.1h7v.s9.2175dec8b7a1 from=translated src=- shape=2ff38cb6 vocab=77b021d5
+-/
 theorem componentLinear_of_mem (D : A →ₗ[k] A) (m : ℤ)
     {i : ℤ} {x : A} (hx : x ∈ 𝒜 i) :
     componentLinear 𝒜 D m x = proj 𝒜 (i + m) (D x) := by
@@ -52,18 +67,27 @@ theorem componentLinear_of_mem (D : A →ₗ[k] A) (m : ℤ)
     Submodule.subtype_apply]
   rfl
 
+/--
+@isnad1 id=mem.1h7v.s8.19fa0e74a02b from=translated src=- shape=c9f28ec6 vocab=e93b955b
+-/
 theorem componentLinear_mem (D : A →ₗ[k] A) (m : ℤ)
     {i : ℤ} {x : A} (hx : x ∈ 𝒜 i) :
     componentLinear 𝒜 D m x ∈ 𝒜 (i + m) := by
   rw [componentLinear_of_mem 𝒜 D m hx]
   exact proj_mem 𝒜 _ _
 
+/--
+@isnad1 id=eq.0h5v.s8.966ad51d3ca0 from=translated src=- shape=22f9c445 vocab=8bcfdc72
+-/
 theorem componentLinear_one (D : Derivation k A A) (m : ℤ) :
     componentLinear 𝒜 D.toLinearMap m 1 = 0 := by
   rw [componentLinear_of_mem 𝒜 _ m (SetLike.GradedOne.one_mem (A := 𝒜))]
   change proj 𝒜 (0 + m) (D 1) = 0
   rw [Derivation.map_one_eq_zero, map_zero]
 
+/--
+@isnad1 id=eq.0h7v.s9.fc582d6deabe from=translated src=- shape=53edcafe vocab=abce079b
+-/
 theorem componentLinear_mul (D : Derivation k A A) (m : ℤ) (x y : A) :
     componentLinear 𝒜 D.toLinearMap m (x * y) =
       x * componentLinear 𝒜 D.toLinearMap m y +
@@ -100,14 +124,23 @@ def component (D : Derivation k A A) (m : ℤ) : Derivation k A A where
   leibniz' x y := by
     simpa only [smul_eq_mul] using componentLinear_mul 𝒜 D m x y
 
+/--
+@isnad1 id=eq.0h6v.s8.c60cb0e96614 from=translated src=- shape=b29caafe vocab=7a820e6f
+-/
 @[simp] theorem component_apply (D : Derivation k A A) (m : ℤ) (x : A) :
     component 𝒜 D m x = componentLinear 𝒜 D.toLinearMap m x := rfl
 
+/--
+@isnad1 id=eq.1h7v.s9.c984229da1f0 from=translated src=- shape=0a45c296 vocab=3da4ab95
+-/
 theorem component_of_mem (D : Derivation k A A) (m : ℤ)
     {i : ℤ} {x : A} (hx : x ∈ 𝒜 i) :
     component 𝒜 D m x = proj 𝒜 (i + m) (D x) :=
   componentLinear_of_mem 𝒜 D.toLinearMap m hx
 
+/--
+@isnad1 id=mem.1h7v.s8.b0ac5e4cf884 from=translated src=- shape=5b1826d8 vocab=57bed6a2
+-/
 theorem component_mem (D : Derivation k A A) (m : ℤ)
     {i : ℤ} {x : A} (hx : x ∈ 𝒜 i) :
     component 𝒜 D m x ∈ 𝒜 (i + m) :=
@@ -117,15 +150,24 @@ theorem component_mem (D : Derivation k A A) (m : ℤ)
 def DegreeLE (d : ℤ) (x : A) : Prop :=
   ∀ j : ℤ, d < j → proj 𝒜 j x = 0
 
+/--
+@isnad1 id=degreele.1h5v.s7.8f81346975fd from=translated src=- shape=a069a77e vocab=7c7c4b73
+-/
 theorem degreeLE_of_mem {i : ℤ} {x : A} (hx : x ∈ 𝒜 i) :
     DegreeLE 𝒜 i x := by
   intro j hj
   exact proj_of_mem_ne 𝒜 hx (ne_of_lt hj)
 
+/--
+@isnad1 id=degreele.0h4v.s6.2670d21c0647 from=translated src=- shape=f8e50c0e vocab=92bf977c
+-/
 theorem degreeLE_zero (i : ℤ) : DegreeLE 𝒜 i (0 : A) := by
   intro j _
   exact map_zero _
 
+/--
+@isnad1 id=le.2h6v.s7.9660496f2214 from=translated src=- shape=faf72036 vocab=c0811b11
+-/
 theorem le_of_proj_ne_zero_of_degreeLE {d : ℤ} {x : A}
     (hx : DegreeLE 𝒜 d x) {i : ℤ}
     (hi : proj 𝒜 i x ≠ 0) : i ≤ d := by
@@ -137,6 +179,9 @@ lower bounds and therefore applies to the source's integer gradings.-/
 def HasShiftLE (D : A →ₗ[k] A) (m : ℤ) : Prop :=
   ∀ (i : ℤ) (x : A), x ∈ 𝒜 i → DegreeLE 𝒜 (i + m) (D x)
 
+/--
+@isnad1 id=degreele.2h7v.s8.ae78b852cca0 from=translated src=- shape=8823446d vocab=639a25ef
+-/
 theorem degreeLE_map (D : A →ₗ[k] A) {m d : ℤ}
     (hD : HasShiftLE 𝒜 D m) {x : A} (hx : DegreeLE 𝒜 d x) :
     DegreeLE 𝒜 (d + m) (D x) := by
@@ -151,7 +196,9 @@ theorem degreeLE_map (D : A →ₗ[k] A) {m d : ℤ}
   exact hD i (proj 𝒜 i x) (proj_mem 𝒜 i x) j (by omega)
 
 /-- At the degree bound, only the top input component can contribute to
-the top output component.-/
+the top output component.
+@isnad1 id=eq.2h7v.s9.ab69ba1e1974 from=translated src=- shape=515d155b vocab=7eba26da
+-/
 theorem top_projection_map (D : A →ₗ[k] A) {m d : ℤ}
     (hD : HasShiftLE 𝒜 D m) {x : A} (hx : DegreeLE 𝒜 d x) :
     proj 𝒜 (d + m) (D x) = componentLinear 𝒜 D m (proj 𝒜 d x) := by
@@ -170,6 +217,9 @@ theorem top_projection_map (D : A →ₗ[k] A) {m d : ℤ}
       exact hd ((GradedAlgebra.mem_support_iff 𝒜 x d).mpr hne)
     simp only [hzero, map_zero]
 
+/--
+@isnad1 id=degreele.2h8v.s8.9eef3ce191cc from=translated src=- shape=a8a1e9c0 vocab=9406d331
+-/
 theorem degreeLE_iterate (D : A →ₗ[k] A) {m i : ℤ}
     (hD : HasShiftLE 𝒜 D m) {x : A} (hx : x ∈ 𝒜 i) (n : ℕ) :
     DegreeLE 𝒜 (i + (n : ℤ) * m) ((D : A → A)^[n] x) := by
@@ -182,7 +232,9 @@ theorem degreeLE_iterate (D : A →ₗ[k] A) {m i : ℤ}
     ring
 
 /-- The highest possible homogeneous component of every iterate equals
-the corresponding iterate of the leading component.-/
+the corresponding iterate of the leading component.
+@isnad1 id=eq.2h8v.s9.d0b22e20a708 from=translated src=- shape=9d7fdb25 vocab=17a5802a
+-/
 theorem top_projection_iterate (D : A →ₗ[k] A) {m i : ℤ}
     (hD : HasShiftLE 𝒜 D m) {x : A} (hx : x ∈ 𝒜 i) (n : ℕ) :
     proj 𝒜 (i + (n : ℤ) * m) ((D : A → A)^[n] x) =
@@ -196,15 +248,24 @@ theorem top_projection_iterate (D : A →ₗ[k] A) {m i : ℤ}
       ring
     rw [hindex, top_projection_map 𝒜 D hD (degreeLE_iterate 𝒜 D hD hx n), hn]
 
+/--
+@isnad1 id=eq.0h4v.s7.1dffa74b4c5c from=translated src=- shape=3c0d53cf vocab=67c2ab50
+-/
 theorem iterate_linear_zero (D : A →ₗ[k] A) (n : ℕ) :
     (D : A → A)^[n] 0 = 0 := by
   rw [← pow_apply_eq_iterate]
   exact map_zero _
 
+/--
+@isnad1 id=eq.0h6v.s9.de5dd4db0fbb from=translated src=- shape=6e13d26a vocab=466b8e62
+-/
 theorem iterate_linear_add (D : A →ₗ[k] A) (n : ℕ) (x y : A) :
     (D : A → A)^[n] (x + y) = (D : A → A)^[n] x + (D : A → A)^[n] y := by
   simp only [← pow_apply_eq_iterate, map_add]
 
+/--
+@isnad1 id=ex.2h5v.s9.093ad1749164 from=translated src=- shape=139f3dd2 vocab=466b8e62
+-/
 theorem eventually_zero_add (D : A →ₗ[k] A) {x y : A}
     (hx : ∃ n : ℕ, (D : A → A)^[n] x = 0)
     (hy : ∃ n : ℕ, (D : A → A)^[n] y = 0) :
@@ -221,7 +282,9 @@ theorem eventually_zero_add (D : A →ₗ[k] A) {x y : A}
 
 /-- Taking the highest allowed shift preserves local nilpotence.  No
 sign assumption on `m`, no field hypothesis, and no characteristic
-hypothesis are needed for this linear-algebra fact.-/
+hypothesis are needed for this linear-algebra fact.
+@isnad1 id=ex.2h6v.s8.86bd5c1e34af from=translated src=- shape=79d165f7 vocab=13bfbab3
+-/
 theorem locallyNilpotent_componentLinear (D : A →ₗ[k] A) {m : ℤ}
     (hD : HasShiftLE 𝒜 D m)
     (hln : ∀ x : A, ∃ n : ℕ, (D : A → A)^[n] x = 0) :
@@ -237,7 +300,9 @@ theorem locallyNilpotent_componentLinear (D : A →ₗ[k] A) {m : ℤ}
     exact eventually_zero_add (componentLinear 𝒜 D m) hx hy
 
 /-- The leading homogeneous component of a locally nilpotent derivation
-is locally nilpotent, provided no component has larger degree shift.-/
+is locally nilpotent, provided no component has larger degree shift.
+@isnad1 id=ex.2h6v.s8.299b08240936 from=translated src=- shape=492b0272 vocab=b8ba707d
+-/
 theorem locallyNilpotent_component (D : Derivation k A A) {m : ℤ}
     (hD : HasShiftLE 𝒜 D.toLinearMap m)
     (hln : ∀ x : A, ∃ n : ℕ, (D : A → A)^[n] x = 0) :
@@ -245,7 +310,9 @@ theorem locallyNilpotent_component (D : Derivation k A A) {m : ℤ}
   locallyNilpotent_componentLinear 𝒜 D.toLinearMap hD hln
 
 /-- A component is nonzero as soon as its value is nonzero on one
-homogeneous element.-/
+homogeneous element.
+@isnad1 id=ne.2h7v.s9.f1df6fe634cb from=translated src=- shape=9a8f195d vocab=3da4ab95
+-/
 theorem component_ne_zero (D : Derivation k A A) (m : ℤ)
     {i : ℤ} {x : A} (hx : x ∈ 𝒜 i) (hDx : proj 𝒜 (i + m) (D x) ≠ 0) :
     component 𝒜 D m ≠ 0 := by
@@ -255,7 +322,9 @@ theorem component_ne_zero (D : Derivation k A A) (m : ℤ)
   exact hDx heq
 
 /-- Every component annihilates any homogeneous element annihilated by
-the original derivation.-/
+the original derivation.
+@isnad1 id=eq.2h7v.s8.4e5b2da6b3ca from=translated src=- shape=3f1ed7cc vocab=9987750e
+-/
 theorem component_eq_zero_of_eq_zero (D : Derivation k A A) (m : ℤ)
     {i : ℤ} {x : A} (hx : x ∈ 𝒜 i) (hDx : D x = 0) :
     component 𝒜 D m x = 0 := by
@@ -263,7 +332,9 @@ theorem component_eq_zero_of_eq_zero (D : Derivation k A A) (m : ℤ)
 
 /-- If a derivation kills a sum with two distinct homogeneous degrees,
 its leading component kills the higher-degree summand.  This is used with
-`a³*b` of degree `-1` and `a²*u²-d²` of degree `2`.-/
+`a³*b` of degree `-1` and `a²*u²-d²` of degree `2`.
+@isnad1 id=eq.5h9v.s9.2a0c870f8250 from=translated src=- shape=d93d24ca vocab=6c2a9261
+-/
 theorem component_high_term_eq_zero (D : Derivation k A A) {m : ℤ}
     (hD : HasShiftLE 𝒜 D.toLinearMap m)
     {i j : ℤ} {x y : A} (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j)
@@ -275,6 +346,9 @@ theorem component_high_term_eq_zero (D : Derivation k A A) {m : ℤ}
   rw [component_of_mem 𝒜 D m hy]
   exact heq
 
+/--
+@isnad1 id=eq.0h6v.s11.7c79014df9de from=translated src=- shape=4a6bef20 vocab=35626df8
+-/
 theorem componentLinear_eq_sum [DecidableEq A] (D : A →ₗ[k] A) (m : ℤ) (x : A) :
     componentLinear 𝒜 D m x =
       ∑ i ∈ (DirectSum.decompose 𝒜 x).support, proj 𝒜 (i + m) (D (proj 𝒜 i x)) := by
@@ -287,7 +361,9 @@ theorem componentLinear_eq_sum [DecidableEq A] (D : A →ₗ[k] A) (m : ℤ) (x 
   exact componentLinear_of_mem 𝒜 D m (proj_mem 𝒜 i x)
 
 /-- A homogeneous component preserves any submodule that is preserved
-by the original map and by all grading projections.-/
+by the original map and by all grading projections.
+@isnad1 id=mem.3h7v.s10.cb314a54d744 from=translated src=- shape=526731ed vocab=606072a8
+-/
 theorem componentLinear_preserves (D : A →ₗ[k] A) (m : ℤ) (S : Submodule k A)
     (hS : ∀ (i : ℤ) (x : A), x ∈ S → proj 𝒜 i x ∈ S)
     (hD : ∀ x : A, x ∈ S → D x ∈ S) {x : A} (hx : x ∈ S) :
@@ -298,7 +374,9 @@ theorem componentLinear_preserves (D : A →ₗ[k] A) (m : ℤ) (S : Submodule k
   intro i _
   exact hS (i + m) _ (hD _ (hS i x hx))
 
-/-- Commuting gradings preserve one another's homogeneous submodules.-/
+/-- Commuting gradings preserve one another's homogeneous submodules.
+@isnad1 id=mem.2h7v.s9.e66c9c55ec71 from=translated src=- shape=8ab0494e vocab=1ba8114e
+-/
 theorem projection_preserves_of_commute
     (ℬ : ℤ → Submodule k A) [GradedAlgebra ℬ]
     (hcomm : ∀ (i j : ℤ) (x : A),
@@ -308,7 +386,9 @@ theorem projection_preserves_of_commute
   exact proj_mem ℬ j _
 
 /-- Taking an auxiliary-degree component preserves a compatible second
-grading whenever the original derivation preserves that grading.-/
+grading whenever the original derivation preserves that grading.
+@isnad1 id=mem.3h8v.s10.fc0413b03642 from=translated src=- shape=56db6006 vocab=711bc15c
+-/
 theorem component_preserves_compatible_grading
     (ℬ : ℤ → Submodule k A) [GradedAlgebra ℬ]
     (hcomm : ∀ (i j : ℤ) (x : A),

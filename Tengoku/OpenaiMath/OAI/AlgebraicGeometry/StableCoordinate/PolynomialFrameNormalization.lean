@@ -16,7 +16,9 @@ namespace StableCoordinate.FrameLift
 
 variable {R S : Type*} [CommRing R] [CommRing S]
 
-/-- Units of an ordinary polynomial ring over a reduced ring are constant.-/
+/-- Units of an ordinary polynomial ring over a reduced ring are constant.
+@isnad1 id=eq.1h2v.s7.31520f6dfc26 from=translated src=- shape=a75a1fcf vocab=dbe18ae8
+-/
 theorem univariate_unit_eq_C_constantCoeff [IsReduced R]
     {p : Polynomial R} (hp : IsUnit p) :
     p = Polynomial.C (Polynomial.constantCoeff p) := by
@@ -31,13 +33,17 @@ noncomputable def normalizePolynomialFrame (F : Frame (Polynomial R)) (G : Frame
     (h : SameBase (F.map Polynomial.constantCoeff) G) : Frame (Polynomial R) :=
   F.scale (Units.map Polynomial.C.toMonoidHom (comparisonUnit h))
 
-/-- Ordinary-polynomial normalization does not change the base-coordinate family.-/
+/-- Ordinary-polynomial normalization does not change the base-coordinate family.
+@isnad1 id=samebase.1h3v.s6.e747a3cd0f50 from=translated src=- shape=e5abf126 vocab=d57204d1
+-/
 theorem normalizePolynomialFrame_sameBase (F : Frame (Polynomial R)) (G : Frame R)
     (h : SameBase (F.map Polynomial.constantCoeff) G) :
     SameBase (normalizePolynomialFrame F G h) F :=
   F.scale_sameBase _
 
-/-- The normalized ordinary-polynomial frame starts at exactly the chosen frame.-/
+/-- The normalized ordinary-polynomial frame starts at exactly the chosen frame.
+@isnad1 id=eq.1h3v.s6.4cf4e550298d from=translated src=- shape=93ce1040 vocab=d57204d1
+-/
 @[simp]
 theorem normalizePolynomialFrame_at_zero (F : Frame (Polynomial R)) (G : Frame R)
     (h : SameBase (F.map Polynomial.constantCoeff) G) :
@@ -50,13 +56,17 @@ theorem normalizePolynomialFrame_at_zero (F : Frame (Polynomial R)) (G : Frame R
     simp
   rw [hu, scale_comparison h]
 
-/-- Ordinary-polynomial coefficient specialization commutes with a ring map.-/
+/-- Ordinary-polynomial coefficient specialization commutes with a ring map.
+@isnad1 id=eq.0h4v.s7.01fdb3ae58bb from=translated src=- shape=e5a4ff5c vocab=08963e8c
+-/
 theorem Frame.specializePolynomial_map (F : Frame (Polynomial R)) (θ : R →+* S) :
     (F.map (Polynomial.mapRingHom θ)).map Polynomial.constantCoeff =
       (F.map Polynomial.constantCoeff).map θ := by
   apply Frame.ext <;> simp [Frame.map]
 
-/-- Ordinary-polynomial covariance under a normalized fiber scaling.-/
+/-- Ordinary-polynomial covariance under a normalized fiber scaling.
+@isnad1 id=eq.3h5v.s9.775169e5fbad from=translated src=- shape=cf67a140 vocab=47a246ae
+-/
 theorem normalized_univariate_lift_scaling_equivariance [IsReduced R]
     (F : Frame (Polynomial R)) (F₀ : Frame R)
     (hzero : F.map Polynomial.constantCoeff = F₀)

@@ -38,12 +38,18 @@ def forward : Four K →ₐ[K] Three K :=
     4 * X 0 ^ 2 * X 1 + (1 + 2 * X 0 * (X 0 ^ 2 - X 1 ^ 2)) * X 2,
     -(1 - 2 * X 0 * (X 0 ^ 2 - X 1 ^ 2)) * X 1 + (X 0 ^ 2 - X 1 ^ 2) ^ 2 * X 2]
 
+/--
+@isnad1 id=eq.0h1v.s8.f3c63244695a from=translated src=- shape=b964b7ec vocab=abca2e73
+-/
 lemma forward_relation : forward K (relation K) = 0 := by
   simp only [forward, relation, squareDifference, map_sub, map_add, map_mul, map_pow,
     map_ofNat, aeval_X, map_one]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
   ring
 
+/--
+@isnad1 id=eq.1h2v.s9.f52502630b26 from=translated src=- shape=3a1be143 vocab=211408e1
+-/
 lemma forward_vanishes : ∀ a ∈ relationIdeal K, forward K a = 0 := by
   intro a ha
   have h : relationIdeal K ≤ RingHom.ker (forward K).toRingHom := by
@@ -56,21 +62,33 @@ lemma forward_vanishes : ∀ a ∈ relationIdeal K, forward K a = 0 := by
 def toThree : Ring K →ₐ[K] Three K :=
   Ideal.Quotient.liftₐ _ (forward K) (forward_vanishes K)
 
+/--
+@isnad1 id=eq.0h2v.s10.0684a9640a78 from=translated src=- shape=c6fa4967 vocab=8b34af26
+-/
 @[simp] lemma toThree_qmk (a : Four K) : toThree K (qmk K a) = forward K a := rfl
 
 def backward : Three K →ₐ[K] Ring K :=
   aeval ![qmk K (X 0), qmk K (X 1),
     qmk K ((1 - 2 * X 0 * squareDifference K) * X 2 + 4 * X 0 ^ 2 * X 3)]
 
+/--
+@isnad1 id=eq.0h1v.s8.d88e56eb011d from=translated src=- shape=33a116f8 vocab=a45d633c
+-/
 lemma forward_backward : (toThree K).comp (backward K) = AlgHom.id K (Three K) := by
   ext i : 1
   fin_cases i <;> simp [backward, forward, squareDifference, map_ofNat]
   ring
 
+/--
+@isnad1 id=eq.0h1v.s8.6c768c9e77a9 from=translated src=- shape=b964b7ec vocab=053471c4
+-/
 lemma qmk_relation : qmk K (relation K) = 0 := by
   apply Ideal.Quotient.eq_zero_iff_mem.mpr
   exact Ideal.subset_span (Set.mem_singleton _)
 
+/--
+@isnad1 id=eq.0h1v.s9.90e7ea31f3bc from=translated src=- shape=33a116f8 vocab=a45d633c
+-/
 lemma backward_forward : (backward K).comp (toThree K) = AlgHom.id K (Ring K) := by
   apply Ideal.Quotient.algHom_ext
   ext i : 1

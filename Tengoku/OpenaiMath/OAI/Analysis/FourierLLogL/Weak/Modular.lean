@@ -17,9 +17,18 @@ namespace Weak
 open Real
 open scoped Classical
 
+/--
+@isnad1 id=le.1h1v.s4.530d51802aa4 from=translated src=- shape=35bd48ee vocab=7f9cdb1c
+-/
 lemma p_nonneg (x : ℝ) (hx : 0 ≤ x) : 0 ≤ priceΦ x :=
     mul_nonneg hx (log_nonneg (by linarith))
+/--
+@isnad1 id=eq.0h0v.s3.2882245e5578 from=translated src=- shape=3c26ae4f vocab=4acd343e
+-/
 lemma p_zero : priceΦ 0=0 := by simp [priceΦ]
+/--
+@isnad1 id=le.2h2v.s4.6d2ca8d7726e from=translated src=- shape=994278ac vocab=7f9cdb1c
+-/
 lemma p_mono {x y : ℝ} (hx : 0 ≤ x) (he : x ≤ y) :
     priceΦ x ≤ priceΦ y := mul_le_mul he (log_le_log (by linarith) (by linarith))
       (log_nonneg (by linarith)) (hx.trans he)
@@ -42,7 +51,9 @@ private lemma p_support (x y : ℝ) (hx : 0 ≤ x) (hy : 0 ≤ y) :
   change y*log b + (log b + y/b)*(x-y) ≤ x*log a
   nlinarith
 
-/-- Average of finitely many entries.-/
+/-- Average of finitely many entries.
+@isnad1 id=other.0h2v.s6.049b27001f55 from=translated src=- shape=ffc7f7dc vocab=4c39956d
+-/
 lemma price_convex {ι : Type*} [Fintype ι] [Nonempty ι] (f : ι → ℂ) :
     let a : ℝ := Fintype.card ι
     priceΦ ‖(a⁻¹:ℝ) • (∑ i, f i)‖ ≤ a⁻¹ * ∑ i,priceΦ ‖f i‖ := by
@@ -64,7 +75,9 @@ lemma price_convex {ι : Type*} [Fintype ι] [Nonempty ι] (f : ι → ℂ) :
   apply (mul_le_mul_of_nonneg_left (norm_sum_le _ _) (inv_nonneg.mpr ha.le)).trans
   exact (div_eq_inv_mul _ _).ge
 
-/-- Scalar comparison under every finite dilation.-/
+/-- Scalar comparison under every finite dilation.
+@isnad1 id=ex.1h1v.s6.38b631dd32d7 from=translated src=- shape=b9cf2a8d vocab=e05bed4b
+-/
 lemma scale_admit (a : ℝ) (ha : 0 ≤ a) :
     ∃ c : ℝ, 0 ≤ c ∧ ∀ x, 0 ≤ x → priceΦ (a*x) ≤ c*priceΦ x := by
   rcases le_total a 1 with h|h
@@ -83,12 +96,18 @@ lemma scale_admit (a : ℝ) (ha : 0 ≤ a) :
 def Young (f : Torus → ℂ) (x : Torus) := priceΦ ‖f x‖
 def inside (f : Torus → ℂ) := MemLLogL f ∧ modBill f 1 ≤ 1
 
+/--
+@isnad1 id=aestrong.1h1v.s7.9b34246a19bd from=translated src=- shape=2a7d969e vocab=9a8cb9e6
+-/
 lemma young_meas {f : Torus → ℂ} (h : AEStronglyMeasurable f circleMeasure) :
     AEStronglyMeasurable (Young f) circleMeasure := by
   have hp := h.norm
   unfold Young priceΦ
   exact hp.mul ((aemeasurable_const.add hp.aemeasurable).log).aestronglyMeasurable
 
+/--
+@isnad1 id=memllogl.1h2v.s4.c80f02386f48 from=translated src=- shape=c3b556a0 vocab=401e5f11
+-/
 lemma mem_dilate (c : ℂ) {f : Torus → ℂ} (hp : MemLLogL f) :
     MemLLogL (fun x => c*f x) := by
   let g (x : Torus) := c*f x
@@ -103,9 +122,15 @@ lemma mem_dilate (c : ℂ) {f : Torus → ℂ} (hp : MemLLogL f) :
   rw [Real.norm_eq_abs,abs_of_nonneg (show 0 ≤ Young g x from p_nonneg _ (norm_nonneg _))]
   unfold Young g; rw [norm_mul]; apply ht; exact norm_nonneg _
 
+/--
+@isnad1 id=eq.0h1v.s5.80060bafda41 from=translated src=- shape=88e14c19 vocab=e7952f5f
+-/
 lemma mod_unit (f : Torus → ℂ) :
     modBill f 1 = ∫ x, Young f x ∂circleMeasure := by simp only [modBill,div_one]; rfl
 
+/--
+@isnad1 id=other.1h2v.s6.a9ca6cf5f7e1 from=translated src=- shape=93b729b4 vocab=80a9c600
+-/
 lemma sum_inside {ι : Type*} [Fintype ι] [Nonempty ι]
     (f : ι → Torus → ℂ) (h : ∀ i, inside (f i)) :
     let a : ℝ := Fintype.card ι

@@ -12,13 +12,22 @@ open scoped Classical
 
 def renorm (f : Torus → ℂ) (b : ℝ) := fun x => ((b⁻¹:ℝ):ℂ)*f x
 
+/--
+@isnad1 id=eq.1h2v.s5.02f54b84270f from=translated src=- shape=c4a40bdf vocab=472120cc
+-/
 lemma young_renorm (f : Torus → ℂ) (b : ℝ) (hh : 0 < b) :
     Young (renorm f b)=fun x => priceΦ (‖f x‖/b) := by
   funext x; unfold Young renorm
   rw [norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (inv_pos.2 hh),←div_eq_inv_mul]
+/--
+@isnad1 id=eq.1h2v.s5.a31a469af612 from=translated src=- shape=9205ea28 vocab=67bd596b
+-/
 lemma bill_renorm (f : Torus → ℂ) (b : ℝ) (hh : 0 < b) :
     modBill (renorm f b) 1= modBill f b := by
   rw [mod_unit,show (fun x => Young (renorm f b) x)=_ from young_renorm _ _ hh]; rfl
+/--
+@isnad1 id=nonempty.1h1v.s3.5794f7e196d1 from=translated src=- shape=5b60c458 vocab=dc0d9880
+-/
 lemma lux_exists {f : Torus → ℂ} (h : MemLLogL f) : (luxSet f).Nonempty := by
   let T := modBill f 1; let b := max T 1
   have hb : 1 ≤ b := le_max_right _ _

@@ -15,7 +15,13 @@ def piece (f : Torus→ℂ) : ℕ → Torus → ℂ
 | 0 => boundedPart f
 | j+1 => heightLayer f j
 def grit (j : ℕ) : ℝ := (1/4:ℝ)^j
+/--
+@isnad1 id=lt.0h1v.s3.7718d1999943 from=translated src=- shape=b9369acb vocab=af07e2bd
+-/
 lemma grit_pos (j : ℕ) : 0 < grit j := by unfold grit; positivity
+/--
+@isnad1 id=summable.0h0v.s5.7aa4f8246d07 from=translated src=- shape=7d9aaacc vocab=f0b37d96
+-/
 lemma grits : Summable (fun j => (2:ℝ)^(j+1) * grit j) := by
   simp only [grit,pow_succ]
   apply Summable.congr ( (summable_geometric_of_norm_lt_one (by norm_num : ‖(2:ℝ)*(1/4)‖ < 1)).mul_right 2)
@@ -42,6 +48,9 @@ private lemma grit_height (j : ℕ) :
 def allowance (f : Torus → ℂ) : ℕ → ℝ
 | 0 => exp 2
 | j+1 => heightLayerMass f j + grit j
+/--
+@isnad1 id=other.1h2v.s7.35e11440adc6 from=translated src=- shape=da75347a vocab=8fcc5b06
+-/
 lemma taxpayer (h : inside f) (j : ℕ) :
     let w := allowance f j; let F := piece f j
     0<w ∧ Integrable F circleMeasure ∧ (∫ x,‖F x‖ ∂circleMeasure) ≤ w ∧

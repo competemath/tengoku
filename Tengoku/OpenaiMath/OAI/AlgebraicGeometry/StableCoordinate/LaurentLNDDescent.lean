@@ -20,7 +20,9 @@ open scoped LaurentPolynomial
 
 variable {k A : Type*} [CommRing k] [CommRing A] [Algebra k A]
 
-/-- Vanishing of a derivation on `T` implies vanishing on every integral power.-/
+/-- Vanishing of a derivation on `T` implies vanishing on every integral power.
+@isnad1 id=eq.1h4v.s9.ab461f479168 from=translated src=- shape=0441eaf2 vocab=e2c54de4
+-/
 theorem derivation_T_eq_zero (D : Derivation k A[T;T⁻¹] A[T;T⁻¹])
     (hT : D (T 1) = 0) (n : ℤ) : D (T n) = 0 := by
   have hneg : D (T (-1)) = 0 := by
@@ -47,7 +49,9 @@ def coefficientLinear (D : Derivation k A[T;T⁻¹] A[T;T⁻¹]) (q : ℤ) : A �
 def HomogeneousOnConstants (D : Derivation k A[T;T⁻¹] A[T;T⁻¹]) (q : ℤ) : Prop :=
   ∀ a : A, D (C a) = C ((D (C a)).coeff q) * T q
 
-/-- A derivation on the Laurent ring is determined by constants and `T`.-/
+/-- A derivation on the Laurent ring is determined by constants and `T`.
+@isnad1 id=eq.2h3v.s10.51b5530932d7 from=translated src=- shape=3fe75c91 vocab=c53656f1
+-/
 theorem derivation_eq_zero_of_constants (D : Derivation k A[T;T⁻¹] A[T;T⁻¹])
     (hC : ∀ a : A, D (C a) = 0) (hT : D (T 1) = 0) : D = 0 := by
   apply Derivation.ext

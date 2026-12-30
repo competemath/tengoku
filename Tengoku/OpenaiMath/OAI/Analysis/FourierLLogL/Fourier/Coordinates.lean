@@ -18,15 +18,24 @@ noncomputable def μ₁ : Measure ℝ := volume.restrict unitInt
 
 def circle (x : ℝ) : Torus := ((2 * π) * x : ℝ)
 
+/--
+@isnad1 id=measurab.0h0v.s2.14a2862c93cc from=translated src=- shape=25b03439 vocab=017ba320
+-/
 lemma measurable_unitInt : MeasurableSet unitInt := measurableSet_Ico
 
 instance : IsProbabilityMeasure μ₁ := by
   constructor
   simp [μ₁, unitInt]
 
+/--
+@isnad1 id=measurab.0h0v.s5.00c4be594b43 from=translated src=- shape=54c8eceb vocab=d4ba6d7b
+-/
 theorem measurable_circle : Measurable circle :=
   AddCircle.measurable_mk'.comp (measurable_const.mul measurable_id)
 
+/--
+@isnad1 id=eq.0h0v.s6.ccab636f28ba from=translated src=- shape=7fe1477c vocab=b5847b53
+-/
 lemma map_circle_volume : Measure.map circle μ₁ = circleMeasure := by
   let t : ℝ := 2*π
   have ht : 0 < t := Real.two_pi_pos
@@ -50,6 +59,9 @@ lemma map_circle_volume : Measure.map circle μ₁ = circleMeasure := by
     | rfl
     | exact AddCircle.measurable_mk'.aemeasurable
 
+/--
+@isnad1 id=periodic.0h0v.s3.8569893d23a9 from=translated src=- shape=ddfd6e86 vocab=7b5df9e8
+-/
 lemma periodic_circle : Function.Periodic circle 1 := by
   intro x
   simp only [circle, mul_add, mul_one, AddCircle.coe_add_period]
@@ -57,9 +69,15 @@ lemma periodic_circle : Function.Periodic circle 1 := by
 def coord (x : Torus) : ℝ :=
   ((AddCircle.measurableEquivIco (2*π) 0 x).val) / (2*π)
 
+/--
+@isnad1 id=measurab.0h0v.s5.27253d812967 from=translated src=- shape=54c8eceb vocab=0f223117
+-/
 theorem measurable_coord : Measurable coord :=
   (measurable_subtypeVal.comp (AddCircle.measurableEquivIco (2*π) 0).measurable).div_const _
 
+/--
+@isnad1 id=eq.1h1v.s4.c15085829f79 from=translated src=- shape=079d6835 vocab=610df332
+-/
 lemma coord_circle_eq {x : ℝ} (hx : x ∈ unitInt) : coord (circle x) = x := by
   let t := (2 * π)
   have ht : (0:ℝ) < t := Real.two_pi_pos
@@ -75,14 +93,26 @@ lemma coord_circle_eq {x : ℝ} (hx : x ∈ unitInt) : coord (circle x) = x := b
 def phase (u x : ℝ) : ℂ :=
   Complex.exp (Complex.I * ↑(u*((2*π) * x)))
 
+/--
+@isnad1 id=continuo.0h1v.s4.9d5f6b36586c from=translated src=- shape=9bb0b988 vocab=ccc5e3b2
+-/
 lemma phase_cont (u) : Continuous (phase u) := by unfold phase; fun_prop
+/--
+@isnad1 id=eq.0h2v.s4.14c42adbc858 from=translated src=- shape=18e50d40 vocab=ad5ebad2
+-/
 lemma phase_unimod (u x) : ‖phase u x‖ = 1 := by
   simp [phase, Complex.norm_exp]
 
+/--
+@isnad1 id=eq.0h2v.s7.4911d2ff2e06 from=translated src=- shape=7fad7a6b vocab=0364aecc
+-/
 lemma fourier_circle (n : ℤ) (x : ℝ) : AddCircle.fourier n (circle x) = phase n x := by
   simp only [circle, fourier_of_real, phase, Complex.ofReal_mul, Complex.ofReal_intCast,
     mul_assoc]
 
+/--
+@isnad1 id=periodic.0h1v.s4.1adb2b224982 from=translated src=- shape=f77edcfe vocab=0b133405
+-/
 lemma phase_periodic (n : ℤ) : Function.Periodic (phase n) 1 :=
   fun x => by rw [← fourier_circle, ← fourier_circle, periodic_circle x]
 
@@ -111,6 +141,9 @@ namespace Period
 
 end Period
 
+/--
+@isnad1 id=hasmaxco.6h5v.s7.5f9409c1af22 from=translated src=- shape=0ccc6c62 vocab=d797f60c
+-/
 lemma HasMaxCost.add {f g : Torus → ℂ} {C D : ℝ} {j : ℕ}
     (hF : HasMaxCost f j C) (hG : HasMaxCost g j D)
     (hf : Integrable f circleMeasure) (hg : Integrable g circleMeasure)
@@ -136,6 +169,9 @@ lemma HasMaxCost.add {f g : Torus → ℂ} {C D : ℝ} {j : ℕ}
     exact add_le_add ((lintegral_mono_set inter_subset_left).trans hFi)
       ((lintegral_mono_set inter_subset_right).trans hGi)
 
+/--
+@isnad1 id=hasmaxco.2h4v.s5.4456e7e8a9dc from=translated src=- shape=223a328c vocab=f5e4c16e
+-/
 lemma HasMaxCost.rot {f j C} (h : HasMaxCost f j C)
     (c : ℂ) (hc : ‖c‖ = 1) : HasMaxCost (fun x => c * f x) j C := by
   simpa [HasMaxCost, symmetricMaximal_mul, hc] using h

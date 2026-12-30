@@ -21,12 +21,18 @@ def readBlock (X : Ω → Letters n α) (j l : ℕ) (h : j+l ≤ n) :=
 def prefixB (X : Ω → Letters n α) (l : ℕ) (h : l ≤ n) := readBlock X 0 l (by omega)
 def readLetter (X : Ω → Letters n α) (j : ℕ) (h : j<n) := fun x => X x ⟨j,h⟩
 
+/--
+@isnad1 id=injectiv.1h3v.s4.66adf7294f20 from=translated src=- shape=582c7236 vocab=e5c8a247
+-/
 lemma offset_injective (j l : ℕ) (h : j+l ≤ n) : Injective (offset j l h) := by
   intro a b hab
   have H := congrArg Fin.val hab
   simp only [offset,Nat.add_left_cancel_iff] at H
   exact Fin.ext H
 
+/--
+@isnad1 id=iff.1h8v.s6.750ffc71db11 from=translated src=- shape=eb3503e0 vocab=913d8125
+-/
 lemma prefix_partition (X : Ω → Letters n α) (l k : ℕ) (h : l+k ≤ n) (x y : Ω) :
     prefixB X (l+k) h x = prefixB X (l+k) h y ↔
       prefixB X l (by omega) x = prefixB X l (by omega) y ∧ readBlock X l k h x = readBlock X l k h y := by
@@ -45,6 +51,9 @@ lemma prefix_partition (X : Ω → Letters n α) (l k : ℕ) (h : l+k ≤ n) (x 
       simpa only [prefixB,readBlock,keep,offset,zero_add, Nat.add_sub_of_le (le_of_not_gt hp)]
         using h1
 
+/--
+@isnad1 id=iff.1h7v.s6.f8880efca007 from=translated src=- shape=6e8969b8 vocab=bb852914
+-/
 lemma prefix_last_partition (X : Ω → Letters n α) (l : ℕ) (h : l<n) (x y : Ω) :
     prefixB X (l+1) h x = prefixB X (l+1) h y ↔
       readLetter X l h x = readLetter X l h y ∧
@@ -54,17 +63,29 @@ lemma prefix_last_partition (X : Ω → Letters n α) (l : ℕ) (h : l<n) (x y :
     ⟨fun e => congrFun e (0:Fin 1),fun e => by funext i; rw [Subsingleton.elim i 0]; exact e⟩
   rw [HH,and_comm]
 
+/--
+@isnad1 id=eq.0h4v.s5.ba5ad9ebe589 from=translated src=- shape=d956d687 vocab=95ef946a
+-/
 lemma prefix_zero (X : Ω → Letters n α) : prefixB X 0 (by omega) = fun _ => Fin.elim0 :=
   funext fun _ => Subsingleton.elim _ _
 
+/--
+@isnad1 id=eq.0h4v.s4.81e441d1265e from=translated src=- shape=8b67084b vocab=42f37b0d
+-/
 lemma prefix_all (X : Ω → Letters n α) : prefixB X n le_rfl = X := by
   funext a ⟨i,hi⟩
   simp only [prefixB,readBlock,keep,offset,zero_add]
 
+/--
+@isnad1 id=eq.2h7v.s6.e310afafd0c3 from=translated src=- shape=51e70d49 vocab=6ab7dfa6
+-/
 lemma block_cut (X : Ω → Letters n α) (j m l : ℕ) (h : j+m ≤ n) (hl : l ≤ m) :
     readBlock X j l (by omega) = prefixB (readBlock X j m h) l hl := by
   funext a ⟨i,hi⟩; simp only [prefixB,readBlock,keep,offset,zero_add]
 
+/--
+@isnad1 id=eq.2h7v.s6.e7dfff916df5 from=translated src=- shape=d9d313fb vocab=1074c20e
+-/
 lemma block_in_prefix (X : Ω → Letters n α) (j k l : ℕ) (hk : j+k ≤ l) (hl : l ≤ n) :
     readBlock X j k (hk.trans hl) = readBlock (prefixB X l hl) j k hk := by
   funext a ⟨i,hi⟩; simp only [prefixB,readBlock,keep,offset,zero_add]
@@ -72,12 +93,18 @@ lemma block_in_prefix (X : Ω → Letters n α) (j k l : ℕ) (hk : j+k ≤ l) (
 def splitIx {n : ℕ} (l m : ℕ) (h : l+m=n) : (Fin m ⊕ Fin l) ≃ Fin n :=
   ((Equiv.sumComm _ _).trans finSumFinEquiv).trans (finCongr h)
 
+/--
+@isnad1 id=eq.1h4v.s6.8b3112413130 from=translated src=- shape=0731b333 vocab=d74535f9
+-/
 lemma splitIx_left (l m : ℕ) (h : l+m=n) (i : Fin m) :
     splitIx l m h (.inl i) = offset l m h.le i := by
   apply Fin.ext
   simp only [splitIx,Equiv.trans_apply,finCongr_apply_coe]
   rfl
 
+/--
+@isnad1 id=eq.1h4v.s6.69f28edfcc9e from=translated src=- shape=af3b3f03 vocab=3cf166bf
+-/
 lemma splitIx_right (l m : ℕ) (h : l+m=n) (i : Fin l) :
     splitIx l m h (.inr i) = offset 0 l (by omega : 0+l≤n) i := by
   apply Fin.ext
@@ -89,6 +116,9 @@ variable {I J K : Type} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
   [Fintype K] [DecidableEq K]
 
 omit [Fintype I] [Fintype J] [DecidableEq J] [DecidableEq I] in
+/--
+@isnad1 id=ex.1h4v.s6.61fb6f51c264 from=translated src=- shape=ebd375c2 vocab=b7d14121
+-/
 lemma lift_perm (g : J → I) (hg : Injective g) (e : Equiv.Perm J) :
     ∃ f : Equiv.Perm I, (∀ i, f (g i) = g (e i)) ∧ ∀ x, x ∉ range g → f x = x := by
   classical
@@ -104,6 +134,9 @@ variable [Fintype α] [Fintype G]
 def subSample (g : J → I) (p : Sample I α G) : Sample J α G :=
   ((fun j => p.1 (g j)), p.2)
 
+/--
+@isnad1 id=exch.2h6v.s6.a7cc8ee83bc5 from=translated src=- shape=5c178a39 vocab=42af71e3
+-/
 lemma exch_subSample {P : Law (Sample I α G)} (hx : exch P)
     (g : J → I) (hg : Injective g) : exch (P.send (subSample g)) := by
   intro e
@@ -113,6 +146,9 @@ lemma exch_subSample {P : Law (Sample I α G)} (hx : exch P)
   rw [send_send] at HH
   simpa [subSample,appPerm,hf] using HH
 
+/--
+@isnad1 id=other.3h9v.s7.6660b47b2a77 from=translated src=- shape=70114507 vocab=c63b3717
+-/
 lemma exch_subSample_cond {P : Law (Sample I α G)} (hx : exch P)
     (g : J → I) (hg : Injective g) (u : K → I) (hu : ∀ i, u i ∉ range g)
     (w : K → α) :
@@ -136,6 +172,9 @@ end reindex
 
 section billsplit
 variable [Fintype α] [Fintype Ω] [Fintype G] [AddCommGroup G]
+/--
+@isnad1 id=other.2h12v.s7.2fa46cd21d2d from=translated src=- shape=aeb1a0dd vocab=b824392e
+-/
 lemma prefix_bill (tag : α → G) (c : G → ℝ) (q : Law α)
     (P : Law Ω) (X : Ω → Letters n α) (U : Ω → G) (h : covered P X q)
     (j m : ℕ) (hh : j+m ≤ n) :

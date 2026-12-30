@@ -21,7 +21,9 @@ variable (𝒜 : ℤ → Submodule k A) [GradedAlgebra 𝒜]
 
 /-- Every nonzero locally nilpotent derivation of a finitely generated
 integer-graded algebra with homogeneous generators has a nonzero leading
-homogeneous locally nilpotent component.-/
+homogeneous locally nilpotent component.
+@isnad1 id=ex.4h7v.s10.09349546186f from=translated src=- shape=93caafd3 vocab=b686d50b
+-/
 theorem exists_nonzero_locallyNilpotent_component
     (g : ι → A) (d : ι → ℤ)
     (hg : Algebra.adjoin k (Set.range g) = ⊤)
@@ -38,7 +40,9 @@ theorem exists_nonzero_locallyNilpotent_component
 
 /-- The source's auxiliary-grading reduction: if a locally nilpotent
 derivation annihilates a sum of two distinct homogeneous degrees, its
-nonzero leading locally nilpotent component annihilates the higher part.-/
+nonzero leading locally nilpotent component annihilates the higher part.
+@isnad1 id=ex.8h11v.s10.f685d5a6e179 from=translated src=- shape=5dad1203 vocab=b94efd87
+-/
 theorem exists_nonzero_locallyNilpotent_component_annihilating_top
     (g : ι → A) (d : ι → ℤ)
     (hg : Algebra.adjoin k (Set.range g) = ⊤)
@@ -56,7 +60,9 @@ theorem exists_nonzero_locallyNilpotent_component_annihilating_top
 
 /-- The leading component also preserves a compatible second grading.
 This packages the full leading-component step of the source's rigidity
-proof, including preservation of the fiber weights.-/
+proof, including preservation of the fiber weights.
+@isnad1 id=ex.10h12v.s11.8a8a4852e677 from=translated src=- shape=98f25112 vocab=b02b3e0e
+-/
 theorem exists_nonzero_locallyNilpotent_component_compatible
     (ℬ : ℤ → Submodule k A) [GradedAlgebra ℬ]
     (hcomm : ∀ (i j : ℤ) (x : A),

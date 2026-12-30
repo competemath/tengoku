@@ -17,7 +17,9 @@ namespace StableCoordinate.AssociatedGradedPresentation
 
 open MvPolynomial Obstruction WeightedInitial Filtration GradedPresentationMap
 
-/-- The two source-weight APIs describe precisely the same integer weight.-/
+/-- The two source-weight APIs describe precisely the same integer weight.
+@isnad1 id=eq.0h0v.s5.aa181c9ac495 from=translated src=- shape=7a00f581 vocab=f118d923
+-/
 theorem monomialWeight_eq_weight :
     Filtration.monomialWeight = Finsupp.weight presentationWeight := by
   apply Finsupp.addHom_ext

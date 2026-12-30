@@ -38,12 +38,17 @@ def ambientAffineSpaceIso :
 /-- The coordinate hyperplane's defining ideal.-/
 def hyperplaneIdeal : Ideal (R 4) := Ideal.span {X 0}
 
+/--
+@isnad1 id=isprime.0h0v.s5.14fdf58bf26f from=translated src=- shape=06f63001 vocab=dbc36c75
+-/
 theorem hyperplaneIdeal_isPrime : hyperplaneIdeal.IsPrime := by
   apply (Ideal.span_singleton_prime (X_ne_zero (0 : Fin 4))).mpr
   exact prime_X
 
 /-- The fiber algebra condition proves its defining ideal is prime; this is not
-an additional hypothesis about the source polynomial.-/
+an additional hypothesis about the source polynomial.
+@isnad1 id=isprime.1h1v.s5.dce83748d045 from=translated src=- shape=70f620e0 vocab=c8a9e13f
+-/
 theorem fiberIdeal_isPrime_of_affineFiber (t : ℂ) (h : IsAffineThreeSpaceFiber t) :
     (fiberIdeal t).IsPrime := by
   obtain ⟨e⟩ := h
@@ -60,7 +65,9 @@ def IsSchemeRectifiableFiber (t : ℂ) : Prop :=
       PrimeSpectrum.zeroLocus (hyperplaneIdeal : Set (R 4))
 
 /-- The fiber condition produces an isomorphism with affine three-space in the
-category of schemes **over** `Spec ℂ`, not only an equivalence of sets.-/
+category of schemes **over** `Spec ℂ`, not only an equivalence of sets.
+@isnad1 id=nonempty.1h1v.s7.6de664f97aca from=translated src=- shape=adfc2f31 vocab=7301d380
+-/
 theorem affineFiber_gives_schemeIso (t : ℂ) (h : IsAffineThreeSpaceFiber t) :
     Nonempty (AffineGeometry.algebraSpec ℂ (FiberRing t) ≅
       Over.mk (AffineSpace (Fin 3) (Spec (CommRingCat.of ℂ)) ↘

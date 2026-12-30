@@ -34,15 +34,23 @@ def addParameterHom (β : R →+* R[X]) : R →+* R[X][X] :=
 def CoassociativeAt (β : R →+* R[X]) (r : R) : Prop :=
   (β r).map β = taylor (X : R[X]) ((β r).map (C : R →+* R[X]))
 
+/--
+@isnad1 id=eq.0h3v.s8.8983fc93262f from=translated src=- shape=ab35e194 vocab=c7cc3a1b
+-/
 @[simp]
 theorem iterateHom_apply (β : R →+* R[X]) (r : R) :
     iterateHom β r = (β r).map β := rfl
 
+/--
+@isnad1 id=eq.0h3v.s9.e53fae74dc37 from=translated src=- shape=0bd8a096 vocab=937cf631
+-/
 @[simp]
 theorem addParameterHom_apply (β : R →+* R[X]) (r : R) :
     addParameterHom β r = taylor (X : R[X]) ((β r).map (C : R →+* R[X])) := rfl
 
-/-- The two-parameter substitutions agree at outer parameter zero.-/
+/-- The two-parameter substitutions agree at outer parameter zero.
+@isnad1 id=eq.1h3v.s9.32693fe73ec6 from=translated src=- shape=c094c063 vocab=1c32b1a6
+-/
 theorem outer_constantCoeff_agrees (β : R →+* R[X])
     (hβ : ∀ r, (β r).coeff 0 = r) (r : R) :
     Polynomial.constantCoeff (iterateHom β r) =
@@ -53,7 +61,9 @@ theorem outer_constantCoeff_agrees (β : R →+* R[X])
   simp
 
 /-- Group law on the base coordinates gives equality of the two iterated
-frames by normalized polynomial-frame uniqueness.-/
+frames by normalized polynomial-frame uniqueness.
+@isnad1 id=eq.2h3v.s8.729abb2bc10c from=translated src=- shape=cf2f2f23 vocab=032fa1da
+-/
 theorem coassociative_frame [IsReduced R]
     (β : R →+* R[X]) (hβ : ∀ r, (β r).coeff 0 = r)
     (F : Frame R)
@@ -75,7 +85,9 @@ theorem coassociative_frame [IsReduced R]
       map_mul, Polynomial.map_mul, Polynomial.taylor_mul] using hbase
   · apply Frame.ext <;> exact outer_constantCoeff_agrees β hβ _
 
-/-- Coassociativity therefore holds on each of the four frame entries.-/
+/-- Coassociativity therefore holds on each of the four frame entries.
+@isnad1 id=and.2h3v.s8.484b87dbedb6 from=translated src=- shape=7d32f133 vocab=b2d8ae29
+-/
 theorem coassociative_on_frame_entries [IsReduced R]
     (β : R →+* R[X]) (hβ : ∀ r, (β r).coeff 0 = r)
     (F : Frame R)

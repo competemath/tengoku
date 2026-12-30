@@ -20,19 +20,25 @@ open MvPolynomial
 
 variable {K A : Type*} [CommRing K] [CommRing A] [Algebra K A]
 
-/-- The image of each monomial lies in its assigned integer filtration layer.-/
+/-- The image of each monomial lies in its assigned integer filtration layer.
+@isnad1 id=mem.0h5v.s9.f58682f7e96d from=translated src=- shape=1791d412 vocab=11d246eb
+-/
 theorem image_monomial_mem (φ : MvPolynomial (Fin 5) K →ₐ[K] A)
     (s : Fin 5 →₀ ℕ) (c : K) :
     φ (monomial s c) ∈ imagePiece φ (monomialWeight s) :=
   ⟨monomial s c, monomial_mem_piece K le_rfl c, rfl⟩
 
-/-- The weight of a pure power is its exponent times the variable weight.-/
+/-- The weight of a pure power is its exponent times the variable weight.
+@isnad1 id=eq.0h2v.s8.00b7fea6be6e from=translated src=- shape=9289179e vocab=1550ee57
+-/
 theorem monomialWeight_single (i : Fin 5) (n : ℕ) :
     monomialWeight (Finsupp.single i n) =
       n • monomialWeight (Finsupp.single i 1) := by
   fin_cases i <;> simp [monomialWeight]
 
-/-- The product rule propagates a common filtration shift through multiplication.-/
+/-- The product rule propagates a common filtration shift through multiplication.
+@isnad1 id=mem.4h9v.s9.79bb1daf56f0 from=translated src=- shape=69470991 vocab=51425d87
+-/
 theorem derivation_mul_mem_imagePiece
     (φ : MvPolynomial (Fin 5) K →ₐ[K] A) (D : Derivation K A A)
     {a b : A} {d e m : ℤ}
@@ -47,7 +53,9 @@ theorem derivation_mul_mem_imagePiece
     congr 1
     omega
 
-/-- The product rule propagates a common filtration shift through every power.-/
+/-- The product rule propagates a common filtration shift through every power.
+@isnad1 id=mem.2h8v.s9.434cf534c540 from=translated src=- shape=12fd4def vocab=0aa45e58
+-/
 theorem derivation_pow_mem_imagePiece
     (φ : MvPolynomial (Fin 5) K →ₐ[K] A) (D : Derivation K A A)
     {a : A} {d m : ℤ}
@@ -61,7 +69,9 @@ theorem derivation_pow_mem_imagePiece
     congr 1
     simp only [succ_nsmul]
 
-/-- A bound on generator derivatives gives the exact monomial-weight bound.-/
+/-- A bound on generator derivatives gives the exact monomial-weight bound.
+@isnad1 id=mem.1h7v.s10.19f25abf78d6 from=translated src=- shape=c3eca0c0 vocab=eda77727
+-/
 theorem derivation_monomial_mem_imagePiece
     (φ : MvPolynomial (Fin 5) K →ₐ[K] A) (D : Derivation K A A) (m : ℤ)
     (hD : ∀ i : Fin 5, D (φ (X i)) ∈
@@ -90,7 +100,9 @@ theorem derivation_monomial_mem_imagePiece
   rw [hmono, map_smul, Derivation.map_smul]
   exact hsmul
 
-/-- Generator bounds extend to every element of a source filtration piece.-/
+/-- Generator bounds extend to every element of a source filtration piece.
+@isnad1 id=mem.2h7v.s10.421efd0d9222 from=translated src=- shape=eb4dd666 vocab=b59e8016
+-/
 theorem derivation_source_piece_mem_imagePiece
     (φ : MvPolynomial (Fin 5) K →ₐ[K] A) (D : Derivation K A A) (m : ℤ)
     (hD : ∀ i : Fin 5, D (φ (X i)) ∈
@@ -109,7 +121,9 @@ theorem derivation_source_piece_mem_imagePiece
   | smul c q hq ihq =>
     simpa only [map_smul, Derivation.map_smul] using (imagePiece φ _).smul_mem c ihq
 
-/-- The source's bounded-shift assertion, for every integer filtration degree.-/
+/-- The source's bounded-shift assertion, for every integer filtration degree.
+@isnad1 id=le.1h6v.s9.cffbeea111dc from=translated src=- shape=92568189 vocab=9eb88dad
+-/
 theorem derivation_imagePiece_le
     (φ : MvPolynomial (Fin 5) K →ₐ[K] A) (D : Derivation K A A) (m : ℤ)
     (hD : ∀ i : Fin 5, D (φ (X i)) ∈
@@ -119,7 +133,9 @@ theorem derivation_imagePiece_le
   rintro a ⟨q, hq, rfl⟩
   exact derivation_source_piece_mem_imagePiece φ D m hD hq
 
-/-- A derivation vanishing on all presentation generators is zero.-/
+/-- A derivation vanishing on all presentation generators is zero.
+@isnad1 id=eq.2h4v.s9.ef4adca0c21e from=translated src=- shape=b8e7ced5 vocab=bf930062
+-/
 theorem derivation_eq_zero_of_generator_values
     (φ : MvPolynomial (Fin 5) K →ₐ[K] A) (hφ : Function.Surjective φ)
     (D : Derivation K A A) (hD : ∀ i : Fin 5, D (φ (X i)) = 0) : D = 0 := by
@@ -131,7 +147,9 @@ theorem derivation_eq_zero_of_generator_values
   | add q r ihq ihr => simp [ihq, ihr]
   | mul_X q i ihq => simp [D.leibniz, ihq, hD]
 
-/-- A nonzero derivation has a nonzero value on a presentation generator.-/
+/-- A nonzero derivation has a nonzero value on a presentation generator.
+@isnad1 id=ex.2h4v.s9.593c5a1f1c8f from=translated src=- shape=2346d27b vocab=bf930062
+-/
 theorem exists_ne_zero_generator_value
     (φ : MvPolynomial (Fin 5) K →ₐ[K] A) (hφ : Function.Surjective φ)
     (D : Derivation K A A) (hD : D ≠ 0) :
@@ -141,7 +159,9 @@ theorem exists_ne_zero_generator_value
   exact hD (derivation_eq_zero_of_generator_values φ hφ D h)
 
 /-- Exhaustiveness and the finite set of presentation generators supply a
-uniform integer shift for every derivation.-/
+uniform integer shift for every derivation.
+@isnad1 id=ex.1h4v.s9.bc4a12516519 from=translated src=- shape=654ad4c0 vocab=feabe41e
+-/
 theorem exists_derivation_imagePiece_shift
     (φ : MvPolynomial (Fin 5) K →ₐ[K] A) (hφ : Function.Surjective φ)
     (D : Derivation K A A) :
@@ -162,7 +182,9 @@ theorem exists_derivation_imagePiece_shift
 
 /-- Separation makes the maximal generator shift sharp.  Some nonzero
 generator image lands in degree `weight + m`, but not the preceding layer.
-This is exactly the nonvanishing criterion for the source's leading derivation.-/
+This is exactly the nonvanishing criterion for the source's leading derivation.
+@isnad1 id=ex.3h4v.s11.55b3e7b4074c from=translated src=- shape=0727139a vocab=fc0a2d84
+-/
 theorem exists_attained_derivation_imagePiece_shift
     (φ : MvPolynomial (Fin 5) K →ₐ[K] A) (hφ : Function.Surjective φ)
     (hsep : (⨅ d : ℤ, imagePiece φ d) = ⊥)
@@ -209,7 +231,9 @@ theorem exists_attained_derivation_imagePiece_shift
 
 /-- For the attained maximal shift, both the source generator and its derivative
 have nonzero initial classes.  No separate exact-degree theorem for the source
-generators is needed to obtain this conclusion.-/
+generators is needed to obtain this conclusion.
+@isnad1 id=ex.3h4v.s11.02171866a5ec from=translated src=- shape=f17ed7fd vocab=fc0a2d84
+-/
 theorem exists_attained_derivation_shift_with_initial_generator
     (φ : MvPolynomial (Fin 5) K →ₐ[K] A) (hφ : Function.Surjective φ)
     (hsep : (⨅ d : ℤ, imagePiece φ d) = ⊥)
@@ -233,7 +257,9 @@ theorem exists_attained_derivation_shift_with_initial_generator
   omega
 
 /-- Specialization of the attained-shift theorem to the noetherian-domain
-source setting, where the image of the negative-weight variable is a nonunit.-/
+source setting, where the image of the negative-weight variable is a nonunit.
+@isnad1 id=ex.3h4v.s11.ce76742ab280 from=translated src=- shape=c85185a2 vocab=8c7acd6c
+-/
 theorem exists_attained_derivation_shift_of_nonunit
     [IsNoetherianRing A] [IsDomain A]
     (φ : MvPolynomial (Fin 5) K →ₐ[K] A) (hφ : Function.Surjective φ)

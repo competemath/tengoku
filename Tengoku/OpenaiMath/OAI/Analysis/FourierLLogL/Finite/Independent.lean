@@ -18,9 +18,15 @@ def pack (P : ι → Law α) : Law (ι → α) :=
     rw [← Fintype.prod_sum (fun i x => P i x)]
     simp [Law.total]⟩
 
+/--
+@isnad1 id=eq.0h4v.s6.a3e470249e5b from=translated src=- shape=f51167ba vocab=2e4d76ee
+-/
 lemma pack_apply (P : ι → Law α) (x : ι → α) :
     pack P x = ∏ i, P i (x i) := rfl
 
+/--
+@isnad1 id=iff.0h4v.s6.65c1028a410e from=translated src=- shape=d2781727 vocab=f8a9352c
+-/
 lemma pack_pos (P : ι → Law α) (x : ι → α) :
     0 < pack P x ↔ ∀ i, 0 < P i (x i) := by
   rw [pack_apply]
@@ -32,11 +38,17 @@ lemma pack_pos (P : ι → Law α) (x : ι → α) :
     · exact hx
   · exact fun h => Finset.prod_pos fun i _ => h i
 
+/--
+@isnad1 id=eq.0h4v.s6.7a03cba7c91a from=translated src=- shape=91b42c89 vocab=9c61a2a8
+-/
 lemma pack_Ex_prod (P : ι → Law α) (f : ι → α → ℝ) :
     (pack P).Ex (fun x => ∏ i, f i (x i)) = ∏ i, (P i).Ex (f i) := by
   simp_rw [Ex, pack_apply, ← Finset.prod_mul_distrib]
   exact (Fintype.prod_sum (fun i x => P i x * f i x)).symm
 
+/--
+@isnad1 id=eq.1h4v.s7.e6b0dc8cb680 from=translated src=- shape=24990718 vocab=a8d27e7a
+-/
 lemma ext_by_products {P Q : Law (ι → α)}
     (h : ∀ f : ι → α → ℝ, P.Ex (fun x => ∏ i, f i (x i)) = Q.Ex fun x => ∏ i, f i (x i)) :
     P = Q := by
@@ -54,6 +66,9 @@ lemma ext_by_products {P Q : Law (ι → α)}
   simp_rw [heq] at HH
   simpa [Ex, mul_ite] using HH
 
+/--
+@isnad1 id=eq.0h5v.s6.d9c6a77c2986 from=translated src=- shape=164e16c2 vocab=adfee3a2
+-/
 lemma sendPack (P : ι → Law α) (X : ι → α → β) :
     (pack P).send (fun x i => X i (x i)) = pack (fun i => (P i).send (X i)) := by
   apply ext_by_products; intro f
@@ -62,6 +77,9 @@ lemma sendPack (P : ι → Law α) (X : ι → α → β) :
   simp_rw [Ex_send]
   exact h
 
+/--
+@isnad1 id=eq.0h4v.s5.8d7ebcc0f49f from=translated src=- shape=82187469 vocab=adfee3a2
+-/
 lemma marginalPack (P : ι → Law α) (i : ι) :
     (pack P).send (fun x => x i) = P i := by
   apply ext_of_Ex; intro f
@@ -73,10 +91,16 @@ lemma marginalPack (P : ι → Law α) (i : ι) :
     rw [Finset.prod_eq_single i] <;> intros <;> simp_all [F, Ex_const]
   rw [Ex_send]; simp_rw [h1,h2] at h; exact h
 
+/--
+@isnad1 id=eq.0h5v.s6.c54d91c9ef3c from=translated src=- shape=b345aaa8 vocab=d36b8256
+-/
 lemma Ex_pack_proj (P : ι → Law α) (i : ι) (f : α → ℝ) :
     (pack P).Ex (fun x => f (x i)) = (P i).Ex f := by
   rw [← Ex_send (pack P) (fun x => x i), marginalPack]
 
+/--
+@isnad1 id=eq.1h5v.s6.a449ce6b0a7c from=translated src=- shape=2fa8a688 vocab=dd7d66d8
+-/
 lemma sendPack_embedding (P : ι → Law α) (s : τ → ι) (hs : Injective s) :
     (pack P).send (fun x i => x (s i)) = pack (fun i => P (s i)) := by
   classical
@@ -99,6 +123,9 @@ lemma sendPack_embedding (P : ι → Law α) (s : τ → ι) (hs : Injective s) 
   have h := pack_Ex_prod P F
   rw [Ex_send,pack_Ex_prod]; simp_rw [h3,h4] at h; exact h
 
+/--
+@isnad1 id=eq.1h4v.s7.84bb3bd51c0b from=translated src=- shape=153615be vocab=b0a30c78
+-/
 lemma crossE_pack {P : Law (ι → α)} {Q : ι → Law α}
     (h : P.dominated (pack Q)) :
     P.crossE (pack Q) = ∑ i, (P.send (fun x => x i)).crossE (Q i) := by
@@ -112,6 +139,9 @@ lemma crossE_pack {P : Law (ι → α)} {Q : ι → Law α}
   rw [hi, Ex_finset_sum]
   simp_rw [Ex_send]
 
+/--
+@isnad1 id=eq.1h4v.s6.2df364decd2b from=translated src=- shape=471a010f vocab=bfe8d0fe
+-/
 lemma pack_kl {P Q : ι → Law α} (h : ∀ i, (P i).dominated (Q i)) :
     (pack P).kl (pack Q) = ∑ i, (P i).kl (Q i) := by
   have h1 : (pack P).dominated (pack Q) := fun x hx =>
@@ -119,10 +149,16 @@ lemma pack_kl {P Q : ι → Law α} (h : ∀ i, (P i).dominated (Q i)) :
   simp only [kl,entropy,crossE_pack h1,crossE_pack (dominated_refl (pack P)),marginalPack]
   rw [Finset.sum_sub_distrib]
 
+/--
+@isnad1 id=eq.0h3v.s5.b0941ae6df9a from=translated src=- shape=627f9506 vocab=408f690c
+-/
 lemma entropy_pack (P : ι → Law α) : (pack P).entropy = ∑ i, (P i).entropy := by
   rw [entropy,crossE_pack (dominated_refl (pack P))]
   simp only [marginalPack, entropy]
 
+/--
+@isnad1 id=le.0h3v.s6.c73640d20bc0 from=translated src=- shape=84f013be vocab=75124205
+-/
 lemma entropy_coord_bound (P : Law (ι → α)) :
     P.entropy ≤ ∑ i, P.H (fun x => x i) := by
   let Q i := P.send (fun x => x i)
@@ -131,21 +167,33 @@ lemma entropy_coord_bound (P : Law (ι → α)) :
   rw [crossE_pack hh]
   exact le_refl _
 
+/--
+@isnad1 id=le.0h5v.s6.d16a4e82ca3b from=translated src=- shape=3e68f30b vocab=6b739f9f
+-/
 lemma H_vec_le (P : Law α) (X : α → ι → β) :
     P.H X ≤ ∑ i, P.H (fun x => X x i) := by
   have h := entropy_coord_bound (P.send X)
   simp only [H_send] at h; exact h
 
+/--
+@isnad1 id=le.0h7v.s6.44e1d1cf2248 from=translated src=- shape=aa76575e vocab=b26164bb
+-/
 lemma Hcond_vec_le (P : Law α) (X : α → ι → β) (W : α → γ) :
     P.Hcond X W ≤ ∑ i, P.Hcond (fun x => X x i) W := by
   simp_rw [Hcond_after, ← Ex_finset_sum]
   exact Ex_mono _ fun _ => H_vec_le _ _
 
+/--
+@isnad1 id=eq.0h5v.s6.f23b8f907551 from=translated src=- shape=c161a5ce vocab=c32b8d45
+-/
 lemma H_vec_pack (P : ι → Law α) (X : ι → α → β) :
     (pack P).H (fun x i => X i (x i)) = ∑ i, (P i).H (X i) := by
   unfold H
   rw [sendPack P X, entropy_pack]
 
+/--
+@isnad1 id=eq.0h7v.s7.f307cf82bd95 from=translated src=- shape=c34f8ded vocab=3c7b6b6c
+-/
 lemma Hcond_vec_pack (P : ι → Law α) (X : ι → α → β) (W : ι → α → γ) :
     (pack P).Hcond (fun x i => X i (x i)) (fun x i => W i (x i)) =
       ∑ i, (P i).Hcond (X i) (W i) := by
@@ -159,7 +207,9 @@ lemma Hcond_vec_pack (P : ι → Law α) (X : ι → α → β) (W : ι → α �
   rw [Heq,H_vec_pack P Y,H_vec_pack P W,Finset.sum_sub_distrib]
 
 /-- Attach an independent new observation per row. When the rows of
-the initial law are independent, the refined rows remain independent.-/
+the initial law are independent, the refined rows remain independent.
+@isnad1 id=eq.0h5v.s7.db8d520605e4 from=translated src=- shape=e7d5abb9 vocab=04a972d3
+-/
 lemma pack_withNext (P : ι → Law α) (Q : ι → α → Law β) :
     ((pack P).withNext (fun v => pack (fun i => Q i (v i)))).send
       (fun (z : (ι→α)×(ι→β)) i => (z.1 i,z.2 i)) =

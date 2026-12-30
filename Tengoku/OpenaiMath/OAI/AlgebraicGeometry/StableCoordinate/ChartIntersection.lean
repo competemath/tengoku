@@ -41,7 +41,9 @@ variable {R A S : Type*} [CommRing R] [IsDomain R]
   {a : R} [IsLocalization.Away a S]
 
 omit [IsDomain S] in
-/-- The canonical map to a localization away from a nonzero element is injective.-/
+/-- The canonical map to a localization away from a nonzero element is injective.
+@isnad1 id=injectiv.1h3v.s6.da57eadc9608 from=translated src=- shape=15b44a50 vocab=39d92623
+-/
 theorem away_algebraMap_injective (ha : a ≠ 0) :
     Function.Injective (algebraMap R S) := by
   apply IsLocalization.injective (M := Submonoid.powers a) S
@@ -50,7 +52,9 @@ theorem away_algebraMap_injective (ha : a ≠ 0) :
 
 omit [IsDomain R] [IsDomain S] in
 /-- An injective polynomial chart whose value is constant supplies a power
-of the localized element as a denominator in the original algebra.-/
+of the localized element as a denominator in the original algebra.
+@isnad1 id=ex.2h7v.s9.2544ea97a114 from=translated src=- shape=1501c181 vocab=f98c8440
+-/
 theorem has_power_denominator_of_chart_constant
     (e : A →ₐ[R] Polynomial S) (he : Function.Injective e)
     {q : A} {v : S} (hconst : e q = C v) :
@@ -63,7 +67,9 @@ theorem has_power_denominator_of_chart_constant
 
 /-- If an element of an algebra is a fraction over the coefficient ring, an
 injective polynomial chart over `R[a⁻¹]` gives an `a`-power denominator.
-This is the precise content of "there are no b terms" in Section 5.-/
+This is the precise content of "there are no b terms" in Section 5.
+@isnad1 id=ex.4h8v.s9.1c52a37d4bb1 from=translated src=- shape=66f7a781 vocab=5721a06c
+-/
 theorem has_power_denominator_of_chart
     (ha : a ≠ 0) (e : A →ₐ[R] Polynomial S) (he : Function.Injective e)
     {q : A} {r s : R} (hr : r ≠ 0)
@@ -91,7 +97,9 @@ omit [IsDomain S] [IsDomain T] in
 /-- A constant in both polynomial charts lies in the base ring.  This
 version is suited to locally nilpotent derivations of the two chart rings,
 which directly show that both chart images of the rigidity coefficient are
-constant; no common fraction field needs to be constructed.-/
+constant; no common fraction field needs to be constructed.
+@isnad1 id=mem.6h11v.s9.a7a1ef839730 from=translated src=- shape=a0d0a8e4 vocab=0043ff44
+-/
 theorem mem_range_of_two_constant_charts
     (ha : a ≠ 0) (had : IsRelPrime a d)
     (e : A →ₐ[R] Polynomial S) (he : Function.Injective e)
@@ -110,7 +118,9 @@ theorem mem_range_of_two_constant_charts
 /-- Two injective polynomial charts at relatively prime coefficient variables
 force the intersection with the coefficient fraction field to be the original
 coefficient ring.  The fraction-field condition is encoded without an overfield
-as the equation `q*r=s` with `r ≠ 0`.-/
+as the equation `q*r=s` with `r ≠ 0`.
+@isnad1 id=mem.7h11v.s9.0d6aa7c14350 from=translated src=- shape=3d7fdf02 vocab=8c32999a
+-/
 theorem mem_range_of_fraction_eq_of_two_charts
     (ha : a ≠ 0) (hd : d ≠ 0) (had : IsRelPrime a d)
     (e : A →ₐ[R] Polynomial S) (he : Function.Injective e)
@@ -138,7 +148,9 @@ variable {R A S T : Type*} [CommRing R] [IsDomain R] [DecompositionMonoid R]
 
 /-- Ring-homomorphism interface for actual quotient charts.  The commuting
 squares are explicit, so callers do not have to install an algebra structure
-on the hypersurface over its polynomial coefficient subring.-/
+on the hypersurface over its polynomial coefficient subring.
+@isnad1 id=ex.8h12v.s10.09e18fdb4bdc from=translated src=- shape=4671c9b2 vocab=d38581db
+-/
 theorem exists_base_of_two_ring_charts
     (ι : R →+* A) (ha : a ≠ 0) (had : IsRelPrime a d)
     (e : A →+* Polynomial S) (he : Function.Injective e)

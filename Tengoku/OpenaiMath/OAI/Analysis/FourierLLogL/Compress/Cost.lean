@@ -25,11 +25,17 @@ def bill (tag : α → G) (c : G → ℝ) (q : Law α)
     (P : Law Ω) (X : Ω → ι → α) (U : Ω → G) :=
   (∑ i, P.Ex fun a => -log (q (X a i))) - P.Hcond X (ans tag X U) + P.Ex (fun a => c (U a))
 
+/--
+@isnad1 id=eq.0h12v.s6.064b8fb498e1 from=translated src=- shape=54b22b67 vocab=55c5cc08
+-/
 lemma bill_send (tag : α → G) (c : G → ℝ) (q : Law α)
     (P : Law Ω) (X : Ω' → ι → α) (U : Ω' → G) (W : Ω → Ω') :
     bill tag c q (P.send W) X U = bill tag c q P (fun x => X (W x)) (fun x => U (W x)) := by
   unfold bill; simp_rw [Hcond_send,Ex_send]; rfl
 
+/--
+@isnad1 id=le.2h12v.s7.9300ee7bbb31 from=translated src=- shape=1ef96bf5 vocab=5c9865ea
+-/
 lemma bill_mixture_le (tag : α → G) (c : G → ℝ) (q : Law α)
     (P Q : Law Ω) (X : Ω → ι → α) (U : Ω → G) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) :
     bill tag c q (mixture P Q t h0 h1) X U ≤
@@ -39,12 +45,18 @@ lemma bill_mixture_le (tag : α → G) (c : G → ℝ) (q : Law α)
   have H := Hcond_mixture_ge P Q t h0 h1 X (ans tag X U)
   linarith
 
+/--
+@isnad1 id=continuo.0h9v.s6.a2c57907cd3b from=translated src=- shape=22a1d387 vocab=9ecf7366
+-/
 lemma bill_cont (tag : α → G) (c : G → ℝ) (q : Law α)
     (X : Ω → ι → α) (U : Ω → G) :
     Continuous (fun P : Law Ω => bill tag c q P X U) :=
   ((continuous_finsetSum _ fun _ _ => continuous_Ex _).sub (continuous_Hcond _ _)).add
     (continuous_Ex _)
 
+/--
+@isnad1 id=le.0h12v.s6.19b337b073e2 from=translated src=- shape=de19edff vocab=4c68cff5
+-/
 lemma bill_through_le (tag : α → G) (c : G → ℝ) (q : Law α)
     (P : Law Ω) (X : Ω' → ι → α) (U : Ω' → G) (Q : Ω → Law Ω') :
     bill tag c q (P.through Q) X U ≤ P.Ex (fun a => bill tag c q (Q a) X U) := by
@@ -56,17 +68,26 @@ lemma bill_through_le (tag : α → G) (c : G → ℝ) (q : Law α)
 def covered (P : Law Ω) (X : Ω → ι → α) (q : Law α) : Prop :=
   ∀ x, 0 < P x → ∀ i, 0 < q (X x i)
 
+/--
+@isnad1 id=dominate.1h6v.s6.741b27529188 from=translated src=- shape=cd3bbada vocab=5def55f6
+-/
 lemma covered_pack {P : Law Ω} {X : Ω → ι → α} {q : Law α} (h : covered P X q) :
     (P.send X).dominated (pack (fun _ => q)) := by
   intro x hx
   obtain ⟨a,rfl,ha⟩ := (send_pos_iff _ _ _).mp hx
   exact (pack_pos _ _).mpr (h a ha)
 
+/--
+@isnad1 id=eq.1h6v.s7.dcd496d4c736 from=translated src=- shape=2b9a0a5f vocab=d8e6c2ff
+-/
 lemma sum_crosspack {P : Law Ω} {X : Ω → ι → α} {q : Law α} (h : covered P X q) :
     (P.send X).crossE (pack (fun _ => q)) = ∑ i, P.Ex fun a => -log (q (X a i)) := by
   rw [crossE_pack (covered_pack h)]
   simp_rw [crossE,Ex_send]
 
+/--
+@isnad1 id=le.2h10v.s7.96e94581c1bd from=translated src=- shape=3e0b6504 vocab=e09b7c55
+-/
 lemma kl_le_bill {P : Law Ω} {X : Ω → ι → α} {q : Law α} (h : covered P X q)
     (tag : α → G) (c : G → ℝ) (_hc : ∀ x, 0 ≤ c x) (U : Ω → G) :
     (P.send X).kl (pack (fun _ => q)) + P.Ex (fun a => c (U a)) ≤ bill tag c q P X U := by
@@ -74,12 +95,18 @@ lemma kl_le_bill {P : Law Ω} {X : Ω → ι → α} {q : Law α} (h : covered P
   rw [sum_crosspack h]
   exact add_le_add_left (sub_le_sub_left (Hcond_le_H P X _) _) _
 
+/--
+@isnad1 id=le.2h10v.s6.bb48aa78033c from=translated src=- shape=265ad7b6 vocab=9808d4fe
+-/
 lemma bill_nonneg {P : Law Ω} {X : Ω → ι → α} {q : Law α} (h : covered P X q)
     (tag : α → G) (c : G → ℝ) (hc : ∀ x, 0 ≤ c x) (U : Ω → G) :
     0 ≤ bill tag c q P X U := le_trans
       (add_nonneg (kl_nonneg (covered_pack h)) (P.Ex_nonneg fun a => hc (U a)))
       (kl_le_bill h tag c hc U)
 
+/--
+@isnad1 id=eq.1h10v.s7.2c398bbee088 from=translated src=- shape=ab11cf45 vocab=88db6ca7
+-/
 lemma bill_with_entropy {P : Law Ω} {X : Ω → ι → α} {q : Law α} (h : covered P X q)
     (tag : α → G) (c : G → ℝ) (U : Ω → G) :
     bill tag c q P X U =
@@ -97,6 +124,9 @@ lemma bill_with_entropy {P : Law Ω} {X : Ω → ι → α} {q : Law α} (h : co
   change _ - P.Hcond X Z + _ = (_ - P.H X) + (P.H Z- P.Hcond U X)+_
   unfold Hcond; rw [h1]; ring
 
+/--
+@isnad1 id=le.2h11v.s6.dc97f183487d from=translated src=- shape=68f56b2a vocab=ac67549c
+-/
 lemma bill_change {P : Law Ω} {X : Ω → ι → α} {q : Law α} (h : covered P X q)
     (tag : α → G) (c : G → ℝ) (U : Ω → G) (p : Law α)
     (hp : ∀ i, P.send (fun x => X x i) = p) :
@@ -115,6 +145,9 @@ lemma bill_change {P : Law Ω} {X : Ω → ι → α} {q : Law α} (h : covered 
   rw [show x = _ from rfl, hp i]
   exact sub_nonneg.mp (kl_nonneg h1)
 
+/--
+@isnad1 id=le.0h12v.s7.1c36b01883c9 from=translated src=- shape=4a42c0a3 vocab=4fb307a3
+-/
 lemma bill_condition (tag : α → G) (c : G → ℝ) (q : Law α)
     (P : Law Ω) (X : Ω → ι → α) (U : Ω → G) (W : Ω → A) :
     (P.send W).Ex (fun w => bill tag c q (P.after W w) X U) ≤
@@ -138,6 +171,9 @@ lemma bill_condition (tag : α → G) (c : G → ℝ) (q : Law α)
   linarith
 
 omit [DecidableEq ι] [DecidableEq τ] [DecidableEq κ] in
+/--
+@isnad1 id=eq.0h6v.s7.2781aa0e7b5a from=translated src=- shape=36fe978f vocab=01368932
+-/
 lemma sum_split' (e : τ ⊕ κ ≃ ι) {M : Type*} [AddCommMonoid M] (f : ι → M) :
     ∑ i, f i = ∑ i, f (e (.inl i)) + ∑ i, f (e (.inr i)) :=
   calc
@@ -147,6 +183,9 @@ lemma sum_split' (e : τ ⊕ κ ≃ ι) {M : Type*} [AddCommMonoid M] (f : ι �
 
 def keep (X : Ω → ι → α) (s : τ → ι) := fun a i => X a (s i)
 
+/--
+@isnad1 id=other.1h13v.s8.f6c8689aedeb from=translated src=- shape=bdfdcef9 vocab=6581bca7
+-/
 lemma bill_split (tag : α → G) (c : G → ℝ) (q : Law α)
     (P : Law Ω) (X : Ω → ι → α) (U : Ω → G) (h : covered P X q) (e : τ ⊕ κ ≃ ι) :
     let V := keep X (fun i => e (.inl i))
@@ -199,6 +238,9 @@ lemma bill_split (tag : α → G) (c : G → ℝ) (q : Law α)
     ((∑ i, P.Ex fun x => -log (q (V x i))) + (∑ i, P.Ex fun x => -log (q (W x i))) - _) + _
   linarith
 
+/--
+@isnad1 id=le.2h12v.s6.29073cb5c3a7 from=translated src=- shape=43411e4e vocab=aec4a64a
+-/
 lemma bill_subfamily (tag : α → G) (c : G → ℝ) (q : Law α)
     (P : Law Ω) (X : Ω → ι → α) (U : Ω → G) (h : covered P X q)
     (g : τ → ι) (hg : Injective g) :
@@ -218,10 +260,16 @@ lemma bill_subfamily (tag : α → G) (c : G → ℝ) (q : Law α)
   rwa [heq] at H
 
 omit [Fintype ι] [DecidableEq ι] [Fintype τ] [DecidableEq τ] in
+/--
+@isnad1 id=covered.1h8v.s5.4fe0df01e4d4 from=translated src=- shape=e18b8622 vocab=81b15d43
+-/
 lemma covered_subfamily {P : Law Ω} {X : Ω → ι → α} {q : Law α} (h : covered P X q)
     (g : τ → ι) : covered P (keep X g) q := fun x hx _ => h x hx _
 
 omit [Fintype ι] [DecidableEq ι] in
+/--
+@isnad1 id=covered.2h9v.s6.378fd83fc007 from=translated src=- shape=67dbe9fc vocab=e9fdc7b0
+-/
 lemma covered_after {P : Law Ω} {X : Ω → ι → α} {q : Law α} (h : covered P X q)
     (W : Ω → A) (w : A) (hw : 0 < P.send W w) : covered (P.after W w) X q :=
   fun x hx i => h x ((after_mem hw).mp hx).2 i

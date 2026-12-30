@@ -24,7 +24,9 @@ section Partial
 variable {k σ : Type*} [CommSemiring k]
 
 /-- A coefficient vanishes once the number of differentiations exceeds the
-available exponent in the chosen variable.-/
+available exponent in the chosen variable.
+@isnad1 id=eq.1h6v.s8.7aac1e0beeb0 from=translated src=- shape=d2b20066 vocab=6bb050e2
+-/
 theorem coeff_iterate_pderiv_eq_zero (i : σ) (p : MvPolynomial σ k)
     (n : ℕ) (m : σ →₀ ℕ) (h : p.degreeOf i < m i + n) :
     (((pderiv i : Derivation k (MvPolynomial σ k)
@@ -43,7 +45,9 @@ theorem coeff_iterate_pderiv_eq_zero (i : σ) (p : MvPolynomial σ k)
       rw [ih _ hm, zero_mul]
 
 /-- Multivariate partial derivatives are pointwise locally nilpotent, over an
-arbitrary commutative coefficient semiring.-/
+arbitrary commutative coefficient semiring.
+@isnad1 id=ex.0h4v.s8.37bb41473344 from=translated src=- shape=ade53a28 vocab=7adf76e4
+-/
 theorem pderiv_locallyNilpotent (i : σ) (p : MvPolynomial σ k) :
     ∃ n : ℕ, (((pderiv i : Derivation k (MvPolynomial σ k)
       (MvPolynomial σ k)) : MvPolynomial σ k → MvPolynomial σ k)^[n]) p = 0 := by
@@ -69,9 +73,15 @@ def transport (e : A ≃ₐ[k] B) (D : Derivation k A A) : Derivation k B B wher
       Derivation.coeFn_coe, Derivation.leibniz, smul_eq_mul, map_add,
       AlgEquiv.apply_symm_apply]
 
+/--
+@isnad1 id=eq.0h6v.s8.6187977ef8ae from=translated src=- shape=f18f58ca vocab=b1872acf
+-/
 @[simp] theorem transport_apply (e : A ≃ₐ[k] B) (D : Derivation k A A) (b : B) :
     transport e D b = e (D (e.symm b)) := rfl
 
+/--
+@isnad1 id=eq.0h6v.s8.45d87848b181 from=translated src=- shape=d43c5451 vocab=57af9eba
+-/
 @[simp] theorem transport_apply_image (e : A ≃ₐ[k] B) (D : Derivation k A A) (a : A) :
     transport e D (e a) = e (D a) := by simp
 
@@ -86,10 +96,16 @@ system, expressed intrinsically on the target algebra.-/
 def coordinatePartial (e : MvPolynomial σ k ≃ₐ[k] A) (i : σ) : Derivation k A A :=
   transport e (pderiv i)
 
+/--
+@isnad1 id=eq.0h5v.s8.0bb38417dde7 from=translated src=- shape=cfefc498 vocab=e8565fdd
+-/
 @[simp] theorem coordinatePartial_self (e : MvPolynomial σ k ≃ₐ[k] A) (i : σ) :
     coordinatePartial e i (e (X i)) = 1 := by
   simp [coordinatePartial]
 
+/--
+@isnad1 id=eq.1h6v.s8.91d74cf09302 from=translated src=- shape=1b65b0bc vocab=e8565fdd
+-/
 @[simp] theorem coordinatePartial_other (e : MvPolynomial σ k ≃ₐ[k] A)
     {i j : σ} (h : j ≠ i) : coordinatePartial e i (e (X j)) = 0 := by
   simp [coordinatePartial, pderiv_X_of_ne h]

@@ -21,7 +21,9 @@ variable {A K : Type*} [CommRing A] [IsDomain A] [DecompositionMonoid A]
   [CommRing K] [IsDomain K] [Algebra A K]
 
 /-- Clearing two relatively prime power denominators forces an element of an
-overring into the original ring.  The overring need not be a field.-/
+overring into the original ring.  The overring need not be a field.
+@isnad1 id=ex.5h9v.s8.187f600f9536 from=translated src=- shape=4c161706 vocab=5dcad266
+-/
 theorem exists_algebraMap_eq_of_two_power_denominators
     (hinj : Function.Injective (algebraMap A K))
     {a d : A} (ha : a ≠ 0) (had : IsRelPrime a d)
@@ -49,7 +51,9 @@ section FractionField
 variable {A : Type*} [CommRing A] [IsDomain A]
 variable (K : Type*) [Field K] [Algebra A K] [IsFractionRing A K]
 
-/-- Powers of a nonzero element are legitimate fraction-field denominators.-/
+/-- Powers of a nonzero element are legitimate fraction-field denominators.
+@isnad1 id=le.1h2v.s6.adfc66554e56 from=translated src=- shape=8110a586 vocab=505ed186
+-/
 theorem powers_le_nonZeroDivisors {a : A} (ha : a ≠ 0) :
     Submonoid.powers a ≤ nonZeroDivisors A := by
   rintro s ⟨n, rfl⟩
@@ -60,7 +64,9 @@ noncomputable def awayInFractionField (a : A) (ha : a ≠ 0) : Subalgebra A K :=
   Localization.subalgebra.ofField K (Submonoid.powers a) (powers_le_nonZeroDivisors ha)
 
 /-- Membership in a one-element localization can be expressed by clearing a
-power denominator.-/
+power denominator.
+@isnad1 id=iff.1h4v.s8.2de5e2ef98aa from=translated src=- shape=f88d4fe0 vocab=33735793
+-/
 theorem mem_awayInFractionField_iff (a : A) (ha : a ≠ 0) (z : K) :
     z ∈ awayInFractionField K a ha ↔
       ∃ (n : ℕ) (r : A), z * algebraMap A K (a ^ n) = algebraMap A K r := by
@@ -81,7 +87,9 @@ theorem mem_awayInFractionField_iff (a : A) (ha : a ≠ 0) (z : K) :
 variable [DecompositionMonoid A]
 
 /-- The two principal localizations at relatively prime elements intersect
-in the base ring, as subalgebras of its fraction field.-/
+in the base ring, as subalgebras of its fraction field.
+@isnad1 id=eq.3h4v.s8.5dea1b6ad129 from=translated src=- shape=b44598cd vocab=2e7c3512
+-/
 theorem awayInFractionField_inf_eq_bot {a d : A} (ha : a ≠ 0) (hd : d ≠ 0)
     (had : IsRelPrime a d) :
     awayInFractionField K a ha ⊓ awayInFractionField K d hd = ⊥ := by
@@ -100,14 +108,18 @@ section PolynomialVariables
 variable {k σ : Type*} [Field k]
 
 /-- Distinct independent polynomial variables are relatively prime in the
-common-divisor sense required by the intersection argument.-/
+common-divisor sense required by the intersection argument.
+@isnad1 id=isrelpri.1h4v.s6.7d5e0ed12a64 from=translated src=- shape=6f54adf6 vocab=2fb1217f
+-/
 theorem isRelPrime_X_of_ne {i j : σ} (hij : i ≠ j) :
     IsRelPrime (MvPolynomial.X i : MvPolynomial σ k) (MvPolynomial.X j) := by
   apply MvPolynomial.prime_X.irreducible.isRelPrime_iff_not_dvd.mpr
   simpa only [MvPolynomial.X_dvd_X] using hij
 
 /-- Specialization of the two-chart intersection result to distinct variables
-of a polynomial ring over a field.-/
+of a polynomial ring over a field.
+@isnad1 id=eq.1h5v.s9.d59aea3aad34 from=translated src=- shape=91ffbfbb vocab=f71b1970
+-/
 theorem polynomial_variable_localizations_inf_eq_bot
     (K : Type*) [Field K] [Algebra (MvPolynomial σ k) K]
     [IsFractionRing (MvPolynomial σ k) K] {i j : σ} (hij : i ≠ j) :

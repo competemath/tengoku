@@ -15,15 +15,24 @@ open scoped Classical
 def privateH (P : Law α) (k : α → Law β) :=
     (P.withNext k).Hcond Prod.fst Prod.snd
 
+/--
+@isnad1 id=le.0h4v.s5.1f9097b8c746 from=translated src=- shape=6503242e vocab=06d07b24
+-/
 lemma privateH_le (P : Law α) (k : α → Law β) : P.privateH k ≤ P.entropy := by
   have H := (P.withNext k).Hcond_le_H Prod.fst Prod.snd
   exact (show _ ≤ _ from H).trans (le_of_eq (by
     unfold Law.H; rw [send_fst_withNext]))
 
+/--
+@isnad1 id=eq.0h4v.s5.94c9ada329be from=translated src=- shape=777e35b5 vocab=e3be911b
+-/
 lemma signal_cost (P : Law α) (k : α → Law β) :
     (P.withNext k).Hcond Prod.snd Prod.fst = P.Ex fun x => (k x).entropy := by
   unfold Hcond; rw [H_pair_rev]; simp_rw [Prod.mk.eta,H_self,entropy_withNext,H,send_fst_withNext]; ring
 
+/--
+@isnad1 id=eq.0h4v.s5.8d286148efbf from=translated src=- shape=d23f32fc vocab=27a6dca8
+-/
 lemma privateH_const (P : Law α) (Q : Law β) :
     P.privateH (fun _ => Q) = P.entropy := by
   unfold privateH Hcond
@@ -32,6 +41,9 @@ lemma privateH_const (P : Law α) (Q : Law β) :
   unfold H
   rw [show P.withNext (fun _ => Q) = P.tensorP Q from rfl,send_snd_tensorP]; ring
 
+/--
+@isnad1 id=le.1h7v.s7.ab22c0f1dd04 from=translated src=- shape=df9c060f vocab=104f6d6f
+-/
 lemma Hcond_compare (P : Law α) (Y : α → β) (X : α → γ) (q : γ → Law β)
     (hq : ∀ i, 0 < P i → 0 < q (X i) (Y i)) :
     P.Hcond Y X ≤ P.Ex fun i => -log (q (X i) (Y i)) := by
@@ -45,6 +57,9 @@ lemma Hcond_compare (P : Law α) (Y : α → β) (X : α → γ) (q : γ → Law
   obtain ⟨rfl,H⟩ := (after_mem hx).mp hii
   exact hq i H
 
+/--
+@isnad1 id=eq.0h8v.s6.0e5d0a0fad51 from=translated src=- shape=309a433f vocab=b0231883
+-/
 lemma Hcond_pair_comm (P : Law α) (X : α → β) (Y : α → γ) (Z : α → η) :
     P.Hcond (fun x => (X x,Y x)) Z = P.Hcond (fun x => (Y x,X x)) Z := by
   unfold Hcond; congr 1; apply P.H_partition; simp [and_comm]
@@ -52,7 +67,9 @@ lemma Hcond_pair_comm (P : Law α) (X : α → β) (Y : α → γ) (Z : α → �
 def triple (P : Law α) (k : α → Law β) (v : α × β → Law γ) :=
     (P.withNext k).withNext v
 
-/-- Increment cost when jointly revealing two signals; the second may depend on x and first.-/
+/-- Increment cost when jointly revealing two signals; the second may depend on x and first.
+@isnad1 id=other.1h7v.s7.38452fdb3db1 from=translated src=- shape=3c37c3d0 vocab=09564637
+-/
 theorem refine_signal (P : Law α) (k : α → Law β) (v : α × β → Law γ)
     (q : β → Law γ) (hq : ∀ x i, 0 < q x i) :
     let R := triple P k v
@@ -81,7 +98,9 @@ theorem refine_signal (P : Law α) (k : α → Law β) (v : α × β → Law γ)
   rw [Hcond_pair_comm] at h2
   linarith
 
-/-- When retaining the new signal only, the cost increment is smaller.-/
+/-- When retaining the new signal only, the cost increment is smaller.
+@isnad1 id=le.1h7v.s6.a14c879cdb4d from=translated src=- shape=7f2382c4 vocab=c91ac15c
+-/
 theorem replace_signal (P : Law α) (k : α → Law β) (v : α → Law γ)
     (q : β → Law γ) (hq : ∀ x i, 0 < q x i) :
     P.privateH k - P.privateH v ≤
@@ -103,7 +122,9 @@ theorem replace_signal (P : Law α) (k : α → Law β) (v : α → Law γ)
       sub_le_sub_left hu _
     _ ≤ _ := H
 
-/-- Restriction on a deterministic bit or observation w/o revealing labels-/
+/-- Restriction on a deterministic bit or observation w/o revealing labels
+@isnad1 id=eq.1h7v.s6.2b44abb14c17 from=translated src=- shape=c7a1ea44 vocab=3de11285
+-/
 lemma after_channel (P : Law α) (f : α → β) (k : α → Law γ)
     {b : β} (h : 0 < P.send f b) :
     (P.withNext k).after (fun x => f x.1) b = (P.after f b).withNext k := by
@@ -117,6 +138,9 @@ lemma after_channel (P : Law α) (f : α → β) (k : α → Law γ)
   rw [send_mul_after,withNext_apply,withNext_apply,← mul_assoc,send_mul_after]
   simp only [ite_mul,zero_mul]
 
+/--
+@isnad1 id=other.0h6v.s6.2e5c259b0343 from=translated src=- shape=b2391386 vocab=edb963ff
+-/
 lemma det_channel (P : Law α) (f : α → β) (k : α → Law γ) :
     let R := P.withNext k
     let W : α × γ → β := fun i => f i.1

@@ -12,6 +12,9 @@ noncomputable section
 def kappa (t : ℝ) : ℝ :=
   ∫ v, haarG v * haarH (v-t)
 
+/--
+@isnad1 id=eq.0h1v.s5.4ed39708d672 from=translated src=- shape=b8baffc4 vocab=d32c53f4
+-/
 lemma kappa_eq_mean (t : ℝ) : kappa t =
     ∫ v, haarG v * haarH (v-t) ∂μ₁ := by
   apply Eq.symm
@@ -84,6 +87,9 @@ private lemma integral_pair (t : ℝ) (n m) : (∫ x, P n x * P m (x-t)) =
   rw [abs_eq_max_neg]
   grind
 
+/--
+@isnad1 id=eq.0h1v.s7.172f382f33c7 from=translated src=- shape=7b343e62 vocab=b6280e0a
+-/
 lemma kappa_eq (t : ℝ) :
     kappa t = hatK (t-3/4) - hatK (t+3/4) + 3*hatK (t+1/4) - 3*hatK (t-1/4) := by
   let F (n : ℕ) (x : ℝ) := P n x * haarH (x-t)
@@ -113,28 +119,52 @@ lemma kappa_eq (t : ℝ) :
   push_cast
   ring_nf
 
+/--
+@isnad1 id=continuo.0h0v.s3.ab68623aefa2 from=translated src=- shape=e3d48bcb vocab=43b88a5d
+-/
 lemma hatK_cont : Continuous hatK := by unfold hatK; fun_prop
+/--
+@isnad1 id=eq.0h1v.s3.4bb184d11f14 from=translated src=- shape=cd419dad vocab=2a0224d1
+-/
 lemma hatK_neg (x) : hatK (-x) = hatK x := by simp [hatK]
+/--
+@isnad1 id=le.0h1v.s5.339aba792912 from=translated src=- shape=e2474f27 vocab=34491c1b
+-/
 lemma hatK_bound (x) : |hatK x| ≤ 1/4 := by unfold hatK; grind
+/--
+@isnad1 id=eq.1h1v.s5.797069134b6b from=translated src=- shape=f3a39d87 vocab=34491c1b
+-/
 lemma hatK_zero {x : ℝ} (hx : (1/4:ℝ) ≤ |x|) : hatK x = 0 := max_eq_left (by linarith)
 
+/--
+@isnad1 id=continuo.0h0v.s3.43ae39203388 from=translated src=- shape=e3d48bcb vocab=04b5e385
+-/
 lemma kappa_cont : Continuous kappa := by
   have heq := funext kappa_eq
   rw [heq]
   have hh := hatK_cont
   fun_prop
 
+/--
+@isnad1 id=eq.0h1v.s3.9590e74aa219 from=translated src=- shape=c7188113 vocab=ca980d1c
+-/
 lemma kappa_neg (t) : kappa (-t) = - kappa t := by
   rw [kappa_eq, kappa_eq]
   simp only [show ∀ a : ℝ, -t+a = -(t-a) by intro a; ring,
     show ∀ a : ℝ, -t-a = -(t+a) by intro a; ring, hatK_neg]
   ring
 
+/--
+@isnad1 id=eq.1h1v.s4.878d13b7dbfa from=translated src=- shape=7a8068be vocab=53cc6f26
+-/
 lemma kappa_outside (t : ℝ) (ht : 1 ≤ |t|) : kappa t = 0 := by
   rw [kappa_eq]
   rw [hatK_zero (by grind), hatK_zero (by grind), hatK_zero (by grind), hatK_zero (by grind)]
   norm_num
 
+/--
+@isnad1 id=le.0h1v.s4.e3e0c97af4ea from=translated src=- shape=38becc55 vocab=4655a206
+-/
 lemma kappa_bound (t : ℝ) : |kappa t| ≤ 2 := by
   rw [kappa_eq]
   have a := hatK_bound (t-3/4)
@@ -143,6 +173,9 @@ lemma kappa_bound (t : ℝ) : |kappa t| ≤ 2 := by
   have d := hatK_bound (t-1/4)
   grind
 
+/--
+@isnad1 id=eq.0h1v.s7.cfa2283338ea from=translated src=- shape=c9d4c5b5 vocab=897af7f8
+-/
 lemma hatK_integral (a : ℝ) : (∫ t in Ico (a-1/4) (a+1/4), hatK (t-a)) = 1/16 := by
   have hc : Continuous fun t => hatK (t-a) := hatK_cont.comp (continuous_id.sub continuous_const)
   rw [seg_eq_interval _ (by linarith),
@@ -166,6 +199,9 @@ lemma hatK_integral (a : ℝ) : (∫ t in Ico (a-1/4) (a+1/4), hatK (t-a)) = 1/1
     ring
   all_goals apply Continuous.intervalIntegrable; fun_prop
 
+/--
+@isnad1 id=eq.2h1v.s7.ac8a6fd91f36 from=translated src=- shape=4c8407ec vocab=26e117ae
+-/
 lemma hatK_inside {a : ℝ} (ha : 1/4 ≤ a) (ha' : a ≤ 3/4) :
     (∫ t in Ico (0:ℝ) 1, hatK (t-a)) = 1/16 := by
   have hh (t) (ht : t ∉ Ico (a-1/4) (a+1/4)) : hatK (t-a) = 0 :=
@@ -174,6 +210,9 @@ lemma hatK_inside {a : ℝ} (ha : 1/4 ≤ a) (ha' : a ≤ 3/4) :
     setIntegral_eq_integral_of_forall_compl_eq_zero hh]
   intro t ht; apply hh; grind
 
+/--
+@isnad1 id=eq.1h1v.s6.359fcf794207 from=translated src=- shape=e2ceb4a1 vocab=ad868023
+-/
 lemma hatK_outside {a : ℝ} (ha : 1/4 ≤ a) :
     (∫ t in Ico (0:ℝ) 1, hatK (t+a)) = 0 := by
   refine setIntegral_eq_zero_of_forall_eq_zero ?_
@@ -182,6 +221,9 @@ lemma hatK_outside {a : ℝ} (ha : 1/4 ≤ a) :
 
 def constK : ℝ := -1/8
 
+/--
+@isnad1 id=eq.0h0v.s5.02fa6a5b5087 from=translated src=- shape=de492aa9 vocab=d1771792
+-/
 lemma kappa_integral : (∫ t in Ico (0:ℝ) 1, kappa t) = constK := by
   simp_rw [kappa_eq]
   have hL (a : ℝ) : IntegrableOn (fun t => hatK (t-a)) (Ico (0:ℝ) 1) := by

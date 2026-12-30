@@ -28,6 +28,9 @@ def presentation : P k 5 →ₐ[k] A k := Ideal.Quotient.mkₐ k (idealA k)
 /-- A line of points on `H = 0`, varying only the coordinate `F`.-/
 def testPoint (t : k) : Fin 5 → k := ![0, 0, 0, t, 0]
 
+/--
+@isnad1 id=eq.0h2v.s7.dadae87b4647 from=translated src=- shape=31ff9975 vocab=88c057df
+-/
 @[simp] theorem aeval_H_testPoint (t : k) : aeval (testPoint k t) (H k) = 0 := by
   simp [H, Hstar, xP, testPoint]
 
@@ -40,15 +43,23 @@ def testEval (t : k) : A k →ₐ[k] k :=
     rcases Set.mem_singleton_iff.mp hq with rfl
     exact aeval_H_testPoint k t)
 
+/--
+@isnad1 id=eq.0h3v.s9.28344dde9315 from=translated src=- shape=4403e1a7 vocab=27c0d489
+-/
 @[simp] theorem testEval_presentation (t : k) (q : P k 5) :
     testEval k t (presentation k q) = aeval (testPoint k t) q := rfl
 
+/--
+@isnad1 id=eq.0h3v.s8.d72732049e5c from=translated src=- shape=7d5e02fc vocab=e5e07417
+-/
 @[simp] theorem testEval_aX (t : k) (i : Fin 5) :
     testEval k t (aX k i) = testPoint k t i := by
   change aeval (testPoint k t) (X i) = _
   simp
 
-/-- Weight-zero bound removes dependence on `F` after setting `p=0`.-/
+/-- Weight-zero bound removes dependence on `F` after setting `p=0`.
+@isnad1 id=eq.1h4v.s10.1d6b169c1504 from=translated src=- shape=454fc66b vocab=63cd7c17
+-/
 theorem testPoint_monomial_eq (t : k) (e : Fin 5 →₀ ℕ)
     (he : monomialWeight e ≤ 0) (c : k) :
     aeval (testPoint k t) (monomial e c) =
@@ -65,7 +76,9 @@ theorem testPoint_monomial_eq (t : k) (e : Fin 5 →₀ ℕ)
     simp [Fin.prod_univ_succ, testPoint, h3]
   · simp [Fin.prod_univ_succ, testPoint, zero_pow h0]
 
-/-- All evaluations along the test line agree on the zeroth polynomial layer.-/
+/-- All evaluations along the test line agree on the zeroth polynomial layer.
+@isnad1 id=eq.1h3v.s9.9cd9056b16e0 from=translated src=- shape=7cac5686 vocab=1fdb9443
+-/
 theorem testPoint_eq_of_mem_piece_zero (t : k) {q : P k 5} (hq : q ∈ piece k 0) :
     aeval (testPoint k t) q = aeval (testPoint k 0) q := by
   induction hq using Submodule.span_induction with
@@ -76,25 +89,33 @@ theorem testPoint_eq_of_mem_piece_zero (t : k) {q : P k 5} (hq : q ∈ piece k 0
   | add q r hq hr ihq ihr => simp only [map_add, ihq, ihr]
   | smul c q hq ihq => simp only [map_smul, ihq]
 
-/-- The same constancy holds on the zeroth layer of the quotient filtration.-/
+/-- The same constancy holds on the zeroth layer of the quotient filtration.
+@isnad1 id=eq.1h3v.s10.36953ec53a48 from=translated src=- shape=afaed635 vocab=5a9b9bd7
+-/
 theorem testEval_eq_of_mem_zero_layer (t : k) {a : A k}
     (ha : a ∈ imagePiece (presentation k) 0) : testEval k t a = testEval k 0 a := by
   obtain ⟨q, hq, rfl⟩ := ha
   exact testPoint_eq_of_mem_piece_zero k t hq
 
-/-- The class `F` is genuinely not in the zeroth layer of the source algebra.-/
+/-- The class `F` is genuinely not in the zeroth layer of the source algebra.
+@isnad1 id=not.0h1v.s9.0dee5839462b from=translated src=- shape=035b03f8 vocab=22265c59
+-/
 theorem F_not_mem_zero_layer [Nontrivial k] :
     aX k 3 ∉ imagePiece (presentation k) 0 := by
   intro h
   have he := testEval_eq_of_mem_zero_layer k 1 h
   simp [testPoint] at he
 
-/-- The class `F` belongs to the first layer of the source filtration.-/
+/-- The class `F` belongs to the first layer of the source filtration.
+@isnad1 id=mem.0h1v.s9.3ac09266ae6d from=translated src=- shape=cad12911 vocab=fde8253f
+-/
 theorem F_mem_one_layer : aX k 3 ∈ imagePiece (presentation k) 1 := by
   refine ⟨X 3, ?_, rfl⟩
   simpa [monomialWeight] using (X_mem_piece (K := k) 3)
 
-/-- Its least integer filtration index is exactly one.-/
+/-- Its least integer filtration index is exactly one.
+@isnad1 id=eq.0h1v.s9.82a5c5b9ead0 from=translated src=- shape=12134bcc vocab=65464856
+-/
 theorem degree_F [Nontrivial k] :
     IntegerFiltration.degree (fun d => (imagePiece (presentation k) d : Set (A k)))
       (aX k 3) = 1 := by
@@ -120,17 +141,24 @@ def zeroLayerSubalgebra : Subalgebra k (A k) where
     simpa only [Algebra.smul_def, mul_one] using
       (imagePiece (presentation k) 0).smul_mem r h1
 
+/--
+@isnad1 id=iff.0h2v.s10.595362ac361d from=translated src=- shape=4fac1461 vocab=3e25b637
+-/
 @[simp] theorem mem_zeroLayerSubalgebra (a : A k) :
     a ∈ zeroLayerSubalgebra k ↔ a ∈ imagePiece (presentation k) 0 := Iff.rfl
 
-/-- The distinguished element `p` is in the zeroth-layer subalgebra.-/
+/-- The distinguished element `p` is in the zeroth-layer subalgebra.
+@isnad1 id=mem.0h1v.s8.66770cedf770 from=translated src=- shape=b7332e59 vocab=53a45363
+-/
 theorem p_mem_zeroLayerSubalgebra : aX k 0 ∈ zeroLayerSubalgebra k := by
   change aX k 0 ∈ imagePiece (presentation k) 0
   exact imagePiece_mono (presentation k) (by omega : (-1 : ℤ) ≤ 0)
     (image_X_zero_mem_neg_one (presentation k))
 
 /-- The proper-subalgebra premise in the coordinate-derivation argument is
-proved for the actual source filtration, not added as an external assumption.-/
+proved for the actual source filtration, not added as an external assumption.
+@isnad1 id=ne.0h1v.s11.baac5280b409 from=translated src=- shape=4b16358e vocab=e83bcb97
+-/
 theorem zeroLayerSubalgebra_ne_top [Nontrivial k] : zeroLayerSubalgebra k ≠ ⊤ := by
   intro h
   apply F_not_mem_zero_layer k

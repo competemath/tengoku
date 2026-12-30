@@ -36,12 +36,17 @@ noncomputable def specialize (ρ : PolynomialAdditiveAction k A) (t : k) : A →
   (Polynomial.eval₂AlgHom (AlgHom.id k A) (algebraMap k A t)
     (fun _ => Commute.all _ _)).comp ρ.toAlgHom
 
+/--
+@isnad1 id=eq.0h5v.s7.e553cfb30c0a from=translated src=- shape=2b101b56 vocab=31f94ac1
+-/
 @[simp] theorem specialize_apply (ρ : PolynomialAdditiveAction k A) (t : k) (a : A) :
     ρ.specialize t a = (ρ.toAlgHom a).eval (algebraMap k A t) := by
   simp [specialize, Polynomial.eval₂AlgHom_apply]
 
 /-- Applying a scalar specialization to coefficients translates the action
-parameter by that scalar.-/
+parameter by that scalar.
+@isnad1 id=eq.0h5v.s9.f72152a00e91 from=translated src=- shape=ce6df6a0 vocab=1c115290
+-/
 theorem map_specialize (ρ : PolynomialAdditiveAction k A) (t : k) (a : A) :
     (ρ.toAlgHom a).map (ρ.specialize t).toRingHom =
       taylor (algebraMap k A t) (ρ.toAlgHom a) := by
@@ -57,12 +62,17 @@ theorem map_specialize (ρ : PolynomialAdditiveAction k A) (t : k) (a : A) :
     (ρ.coassoc a)
   simpa only [map_map, he, map_taylor, coe_evalRingHom, eval_X, hc, map_id] using h
 
+/--
+@isnad1 id=eq.0h4v.s6.607089a98290 from=translated src=- shape=9043f204 vocab=9ce170f3
+-/
 @[simp] theorem specialize_zero (ρ : PolynomialAdditiveAction k A) (a : A) :
     ρ.specialize 0 a = a := by
   simp [specialize_apply, ← coeff_zero_eq_eval_zero, ρ.identity]
 
 /-- The two-parameter polynomial group law specializes to the group law on
-algebra automorphisms.-/
+algebra automorphisms.
+@isnad1 id=eq.0h6v.s7.bae1f26bc966 from=translated src=- shape=94937d4c vocab=1c79922c
+-/
 theorem specialize_add (ρ : PolynomialAdditiveAction k A) (s t : k) (a : A) :
     ρ.specialize s (ρ.specialize t a) = ρ.specialize (s + t) a := by
   have h := Polynomial.eval_map_apply (ρ.specialize s).toRingHom
@@ -84,6 +94,9 @@ noncomputable def specializeEquiv (ρ : PolynomialAdditiveAction k A) (t : k) : 
       change ρ.specialize (-t) (ρ.specialize t a) = a
       rw [ρ.specialize_add, neg_add_cancel, ρ.specialize_zero])
 
+/--
+@isnad1 id=eq.0h5v.s7.daf8fa60d727 from=translated src=- shape=0ed7b16c vocab=a8023a76
+-/
 @[simp] theorem specializeEquiv_apply (ρ : PolynomialAdditiveAction k A) (t : k) (a : A) :
     ρ.specializeEquiv t a = ρ.specialize t a := rfl
 

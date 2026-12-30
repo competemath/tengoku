@@ -11,17 +11,26 @@ noncomputable section
 section segment
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/--
+@isnad1 id=eq.1h4v.s6.47fdc903d932 from=translated src=- shape=eed865a4 vocab=8339971a
+-/
 lemma seg_eq_interval (f : ℝ → E) {a b : ℝ} (hab : a ≤ b) :
     (∫ x in Ico a b, f x) = ∫ x in a..b, f x := by
   rw [intervalIntegral.integral_of_le hab]
   apply setIntegral_congr_set
   exact Ico_ae_eq_Ioc
 
+/--
+@isnad1 id=eq.2h6v.s7.5c63aa49fbb2 from=translated src=- shape=12788b72 vocab=808f1f7e
+-/
 lemma seg_translate_scale (f : ℝ → E) (d : ℝ) {a b c : ℝ} (hab : a ≤ b) (hc : 0 < c) :
     (∫ x in Ico a b, f (d + c*x)) = c⁻¹ • ∫ x in Ico (d+c*a) (d+c*b), f x := by
   rw [seg_eq_interval _ hab, intervalIntegral.integral_comp_add_mul f hc.ne',
     seg_eq_interval _ (by gcongr)]
 
+/--
+@isnad1 id=eq.2h6v.s7.317541458775 from=translated src=- shape=9cfc8e57 vocab=90022862
+-/
 lemma seg_translate_scale_rev (f : ℝ → E) (d : ℝ) {a b c : ℝ} (hab : a ≤ b) (hc : 0 < c) :
     (∫ x in Ico a b, f (d - c*x)) = c⁻¹ • ∫ x in Ico (d-c*b) (d-c*a), f x := by
   simp only [sub_eq_add_neg, ← neg_mul]
@@ -30,17 +39,26 @@ lemma seg_translate_scale_rev (f : ℝ → E) (d : ℝ) {a b c : ℝ} (hab : a �
     intervalIntegral.integral_symm, inv_neg]
   simp
 
+/--
+@isnad1 id=eq.1h4v.s7.6d9e6f5879ba from=translated src=- shape=4c2d0cc7 vocab=96d3f99a
+-/
 lemma mean_translate_scale (f : ℝ → E) (d : ℝ) {c : ℝ} (hc : 0 < c) :
     (∫ x, f (d + c*x) ∂μ₁) = c⁻¹ • ∫ x in Ico d (d+c), f x := by
   simpa [μ₁, unitInt] using
     seg_translate_scale f d (by norm_num : (0:ℝ) ≤ 1) hc
 
+/--
+@isnad1 id=eq.1h3v.s6.9e64427775f2 from=translated src=- shape=57ac95c6 vocab=de54873c
+-/
 lemma seg_period_unit (f : ℝ → E) (hf : Periodic f 1) (a : ℝ) :
     (∫ x in Ico a (a+1), f x) = ∫ x, f x ∂μ₁ := by
   rw [seg_eq_interval _ (by linarith), hf.intervalIntegral_add_eq a 0,
     μ₁, unitInt, seg_eq_interval _ (by linarith)]
   simp
 
+/--
+@isnad1 id=eq.2h4v.s7.1673c4665e6a from=translated src=- shape=aa143b10 vocab=d5100762
+-/
 lemma seg_period_int (f : ℝ → E) (hf : Periodic f 1)
     (hfi : ∀ a b, IntervalIntegrable f volume a b) (a : ℝ) (k : ℕ) :
     (∫ x in Ico a (a+k), f x) = k • ∫ x, f x ∂μ₁ := by
@@ -51,6 +69,9 @@ lemma seg_period_int (f : ℝ → E) (hf : Periodic f 1)
 variable [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
 
 omit [NormedSpace ℝ E] in
+/--
+@isnad1 id=integrab.2h5v.s6.712a63cf7ebb from=translated src=- shape=fa3ce59c vocab=b9669e7a
+-/
 lemma seg_integrable (f : ℝ → E) (h : Measurable f) (B : ℝ) (a b : ℝ)
     (hB : ∀ x ∈ Ico a b, ‖f x‖ ≤ B) :
     IntegrableOn f (Ico a b) := by
@@ -58,6 +79,9 @@ lemma seg_integrable (f : ℝ → E) (h : Measurable f) (B : ℝ) (a b : ℝ)
     ((ae_restrict_mem measurableSet_Ico).mono hB)
 
 omit [NormedSpace ℝ E] in
+/--
+@isnad1 id=interval.2h5v.s6.8c7d4e3d7653 from=translated src=- shape=1537bc85 vocab=9aa37c3e
+-/
 lemma interval_integrable (f : ℝ → E) (h : Measurable f) (B : ℝ) (hB : ∀ x, ‖f x‖ ≤ B)
     (a b : ℝ) : IntervalIntegrable f volume a b :=
   ⟨Integrable.of_bound h.aestronglyMeasurable B (ae_of_all _ hB),
@@ -65,6 +89,9 @@ lemma interval_integrable (f : ℝ → E) (h : Measurable f) (B : ℝ) (hB : ∀
 
 end segment
 
+/--
+@isnad1 id=le.6h4v.s7.e4d2c26ff6ff from=translated src=- shape=ce386ec5 vocab=aecb12e6
+-/
 lemma density_short (ρ : ℝ → ℝ) (hρ : Measurable ρ) (hp : Periodic ρ 1)
     (h0 : ∀ x, 0 ≤ ρ x) (B : ℝ) (hb : ∀ x, ρ x ≤ B)
     (hm : (∫ x, ρ x ∂μ₁) ≤ 1) (a s : ℝ) (hs : s ≤ 1) :
@@ -76,7 +103,9 @@ lemma density_short (ρ : ℝ → ℝ) (hρ : Measurable ρ) (hp : Periodic ρ 1
       (ae_of_all _ h0) (ae_of_all _ (fun _ hx => hsub hx))
   · rwa [seg_period_unit _ hp]
 
-/-- One good set works for *all* offsets and dilations of the grids.-/
+/-- One good set works for *all* offsets and dilations of the grids.
+@isnad1 id=ex.6h3v.s8.e5b38d20a736 from=translated src=- shape=fbbac977 vocab=c84e4030
+-/
 theorem density_good_set (ρ : ℝ → ℝ) (hρ : Measurable ρ) (hp : Periodic ρ 1)
     (h0 : ∀ x, 0 ≤ ρ x) (B : ℝ) (hb : ∀ x, ρ x ≤ B)
     (hm : (∫ x, ρ x ∂μ₁) ≤ 1) (D : ℝ) (hD : 0 < D) :

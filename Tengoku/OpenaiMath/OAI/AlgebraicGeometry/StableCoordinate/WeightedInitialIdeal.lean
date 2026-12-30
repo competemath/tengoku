@@ -24,18 +24,30 @@ variable {w : σ → ℤ} {p q : MvPolynomial σ R} {d e : ℤ}
 def IsTopDegree (w : σ → ℤ) (p : MvPolynomial σ R) (d : ℤ) : Prop :=
   Bounded w p d ∧ weightedHomogeneousComponent w d p ≠ 0
 
+/--
+@isnad1 id=bounded.1h5v.s5.b46af5ad9b52 from=translated src=- shape=fddd7e89 vocab=107ed6b3
+-/
 lemma homogeneous_bounded (hp : p.IsWeightedHomogeneous w d) : Bounded w p d :=
   fun _ hm => le_of_eq (hp hm)
 
+/--
+@isnad1 id=ne.1h5v.s6.39d6e15091be from=translated src=- shape=aba32ca9 vocab=a1641299
+-/
 lemma IsTopDegree.ne_zero (hp : IsTopDegree w p d) : p ≠ 0 := by
   intro h
   exact hp.2 (by rw [h, map_zero])
 
+/--
+@isnad1 id=istopdeg.2h5v.s6.a880a4d8f452 from=translated src=- shape=c68bc5af vocab=b8c03f26
+-/
 lemma IsTopDegree.of_homogeneous (hp : p.IsWeightedHomogeneous w d) (hne : p ≠ 0) :
     IsTopDegree w p d := by
   refine ⟨homogeneous_bounded hp, ?_⟩
   rwa [hp.weightedHomogeneousComponent_same]
 
+/--
+@isnad1 id=eq.2h6v.s5.74e869428ecc from=translated src=- shape=3a429663 vocab=c2d7db9b
+-/
 lemma IsTopDegree.unique (hp : IsTopDegree w p d) (hq : IsTopDegree w p e) : d = e := by
   apply le_antisymm
   · by_contra h

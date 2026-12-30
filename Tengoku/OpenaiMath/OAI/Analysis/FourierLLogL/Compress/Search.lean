@@ -43,15 +43,24 @@ structure Arena (S : Type u) where
 namespace Arena
 variable (d : Arena S)
 
+/--
+@isnad1 id=le.2h5v.s5.dccb451656d5 from=translated src=- shape=37cb1dc3 vocab=e0afdb48
+-/
 lemma H_index (s) {i j} (hi : i ≤ j) (hj : j<d.N) : d.H j s ≤ d.H i s := by
   obtain rfl|h := eq_or_lt_of_le hi
   · exact le_rfl
   · exact (d.BC s h hj).trans (d.LH s _ (by omega))
+/--
+@isnad1 id=le.2h5v.s5.016d28e13426 from=translated src=- shape=37cb1dc3 vocab=f25e3d0a
+-/
 lemma L_index (s) {i j} (hi : i ≤ j) (hj : j<d.N) : d.L j s ≤ d.L i s := by
   obtain rfl|h := eq_or_lt_of_le hi
   · exact le_rfl
   · exact (d.LH s _ hj).trans (d.BC s h hj)
 
+/--
+@isnad1 id=ex.5h8v.s7.db45f9524608 from=translated src=- shape=1c26751d vocab=5c96e482
+-/
 lemma budget_index (s : S) {i : ℕ} (hi : i < d.N)
     (u a δ η : ℝ) (hu : 0 < u) (ha : 0 < a) (hδ : 0 < δ)
     (hη : δ*exp (2*u/a) ≤ η) :
@@ -131,7 +140,9 @@ lemma budget_index (s : S) {i : ℕ} (hi : i < d.N)
   nlinarith [mul_le_mul_of_nonneg_left H1 (mul_pos ha hδ).le,
     mul_le_mul_of_nonneg_left hη ha.le]
 
-/-- Forward search through adjacent blocks [o+i*m,o+(i+1)m). Fully failed blocks consume width.-/
+/-- Forward search through adjacent blocks [o+i*m,o+(i+1)m). Fully failed blocks consume width.
+@isnad1 id=ex.6h10v.s8.8baa208ca444 from=translated src=- shape=72d99ae7 vocab=d781dd54
+-/
 lemma budget_ascending (s : S) (G : S → Prop)
     (o n m : ℕ) (hm : 0 < m) (hn : 0 < n) (hb : o+n*m ≤ d.N)
     (a b δ : ℝ) (ha : 0 < a) (hδ : 1 < n*δ)
@@ -186,6 +197,9 @@ lemma budget_ascending (s : S) (G : S → Prop)
   push_cast at hδ
   nlinarith
 
+/--
+@isnad1 id=ex.7h9v.s8.43a1d0dce80f from=translated src=- shape=49cbb812 vocab=d55ce8a2
+-/
 lemma budget_sub (s : S) (o n : ℕ) (hn : 0<n) (hb : o+n ≤ d.N)
     (u a δ η : ℝ) (hu : 0 < u) (ha : 0 < a) (hδ : 0 < δ)
     (hη : δ*exp (2*u/a) ≤ η)
@@ -216,7 +230,9 @@ lemma budget_sub (s : S) (o n : ℕ) (hn : 0<n) (hb : o+n ≤ d.N)
   simpa only [G,mul_one] using Hstep (by simpa [← add_assoc] using step)
 
 /-- The macro-scale scan goes from right to left through small blocks.
-Skip if lower-to-upper width is too large, unless goal encountered.-/
+Skip if lower-to-upper width is too large, unless goal encountered.
+@isnad1 id=ex.13h12v.s8.bac4dcc25982 from=translated src=- shape=ac9d7f57 vocab=95c056d0
+-/
 lemma budget_macro (s : S) (o q n : ℕ) (hn : 0 < n) (hq : 0 < q)
     (hb : o+q*n ≤ d.N)
     (u a δ η α ε : ℝ) (hu : 0 < u) (ha : 0 < a) (hδ : 0 < δ)
@@ -319,6 +335,9 @@ lemma budget_macro (s : S) (o q n : ℕ) (hn : 0 < n) (hq : 0 < q)
   · exfalso
     linarith [h.2.1]
 
+/--
+@isnad1 id=ex.15h12v.s8.2416a58b2315 from=translated src=- shape=50f7f2b3 vocab=3839b207
+-/
 lemma complete_search (s : S) (N q n : ℕ) (hn : 0<n) (hq : 0<q)
     (hN : 0<N) (hb : N*(q*n) ≤ d.N)
     (u a δ η α ε : ℝ) (hu : 0 < u) (ha : 0 < a) (hδ : 0 < δ)

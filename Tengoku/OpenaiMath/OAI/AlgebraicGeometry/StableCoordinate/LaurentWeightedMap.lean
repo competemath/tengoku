@@ -24,11 +24,16 @@ variable {k B σ : Type*} [CommRing k] [CommRing B] [Algebra k B]
 def evaluate (w : σ → ℤ) (c : σ → B) : MvPolynomial σ k →ₐ[k] B[T;T⁻¹] :=
   MvPolynomial.aeval (fun i => C (c i) * T (-w i))
 
+/--
+@isnad1 id=eq.0h6v.s8.3da1a8a73076 from=translated src=- shape=22814a46 vocab=801c0945
+-/
 @[simp] theorem evaluate_X (w : σ → ℤ) (c : σ → B) (i : σ) :
     evaluate w c (MvPolynomial.X i : MvPolynomial σ k) = C (c i) * T (-w i) := by
   simp [evaluate]
 
-/-- The exact Laurent exponent of an evaluated monomial.-/
+/-- The exact Laurent exponent of an evaluated monomial.
+@isnad1 id=eq.0h7v.s9.37b897a4d823 from=translated src=- shape=097dc7e0 vocab=d94101cb
+-/
 theorem evaluate_monomial (w : σ → ℤ) (c : σ → B) (d : σ →₀ ℕ) (r : k) :
     evaluate w c (MvPolynomial.monomial d r) =
       C (MvPolynomial.aeval c (MvPolynomial.monomial d r)) * T (-Finsupp.weight w d) := by
@@ -39,7 +44,9 @@ theorem evaluate_monomial (w : σ → ℤ) (c : σ → B) (d : σ →₀ ℕ) (r
   simp [Finsupp.weight_apply, Finsupp.sum, Finset.sum_neg_distrib, mul_assoc]
 
 /-- Every polynomial homogeneous for the integer weights maps to a single
-Laurent exponent.  The coefficient is its ordinary evaluation.-/
+Laurent exponent.  The coefficient is its ordinary evaluation.
+@isnad1 id=eq.1h7v.s9.bb4b9b7c9d97 from=translated src=- shape=f92e44d2 vocab=a7a7b666
+-/
 theorem evaluate_homogeneous (w : σ → ℤ) (c : σ → B)
     {p : MvPolynomial σ k} {m : ℤ} (hp : p.IsWeightedHomogeneous w m) :
     evaluate w c p = C (MvPolynomial.aeval c p) * T (-m) := by
@@ -55,7 +62,9 @@ theorem evaluate_homogeneous (w : σ → ℤ) (c : σ → B)
       rw [← Finset.sum_mul, ← map_sum, ← map_sum, ← p.as_sum]
 
 /-- The graded compatibility is true for any polynomial map with these
-generator images, not merely for the displayed evaluation map.-/
+generator images, not merely for the displayed evaluation map.
+@isnad1 id=eq.2h8v.s9.e0a632a26ce9 from=translated src=- shape=9d63c612 vocab=6ff2c0ae
+-/
 theorem map_homogeneous (w : σ → ℤ) (c : σ → B)
     (φ : MvPolynomial σ k →ₐ[k] B[T;T⁻¹])
     (hφ : ∀ i : σ, φ (MvPolynomial.X i) = C (c i) * T (-w i))

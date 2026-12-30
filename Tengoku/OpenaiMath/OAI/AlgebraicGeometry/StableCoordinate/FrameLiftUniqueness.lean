@@ -27,6 +27,9 @@ structure Frame (R : Type*) [CommRing R] where
 
 variable {R S : Type*} [CommRing R] [CommRing S]
 
+/--
+@isnad1 id=eq.4h3v.s5.83d80d9700ac from=translated src=- shape=8245301e vocab=9cb571a8
+-/
 @[ext]
 theorem Frame.ext {F G : Frame R}
     (ha : F.a = G.a) (hd : F.d = G.d) (hb : F.b = G.b) (hc : F.c = G.c) :
@@ -47,30 +50,47 @@ def SameBase (F G : Frame R) : Prop :=
 /-- Concrete scalar comparing two frames over the same base.-/
 def comparison (F G : Frame R) : R := F.c * G.a - F.b * G.d
 
+/--
+@isnad1 id=samebase.1h3v.s4.ba2ecc7ac0b9 from=translated src=- shape=1a0a78f4 vocab=b212c638
+-/
 theorem sameBase_symm {F G : Frame R} (h : SameBase F G) : SameBase G F :=
   ⟨h.1.symm, h.2.1.symm, h.2.2.symm⟩
 
+/--
+@isnad1 id=eq.1h3v.s5.058bc5e17ca6 from=translated src=- shape=e442adf5 vocab=a6cb1c23
+-/
 theorem comparison_a {F G : Frame R} (h : SameBase F G) :
     comparison F G * F.a = G.a := by
   dsimp [comparison]
   linear_combination G.a * F.determinant + G.a * h.2.2 - G.d * h.1
 
+/--
+@isnad1 id=eq.1h3v.s5.aa08ccbe65fb from=translated src=- shape=e442adf5 vocab=35a62d13
+-/
 theorem comparison_d {F G : Frame R} (h : SameBase F G) :
     comparison F G * F.d = G.d := by
   dsimp [comparison]
   linear_combination G.a * h.2.1 + G.d * G.determinant - G.d * h.2.2
 
+/--
+@isnad1 id=eq.1h3v.s5.d0a40d4f1598 from=translated src=- shape=cc725d7b vocab=276fccc2
+-/
 theorem comparison_b {F G : Frame R} (h : SameBase F G) :
     comparison G F * F.b = G.b := by
   dsimp [comparison]
   linear_combination G.c * h.1 + G.b * G.determinant - G.b * h.2.2
 
+/--
+@isnad1 id=eq.1h3v.s5.67cb4481db48 from=translated src=- shape=cc725d7b vocab=bcceba65
+-/
 theorem comparison_c {F G : Frame R} (h : SameBase F G) :
     comparison G F * F.c = G.c := by
   dsimp [comparison]
   linear_combination G.c * F.determinant + G.c * h.2.2 - G.b * h.2.1
 
-/-- The two comparison scalars are inverse units, without any domain hypothesis.-/
+/-- The two comparison scalars are inverse units, without any domain hypothesis.
+@isnad1 id=eq.1h3v.s5.1bf0aa115c0c from=translated src=- shape=93b58c82 vocab=1458830f
+-/
 theorem comparison_mul_reverse {F G : Frame R} (h : SameBase F G) :
     comparison F G * comparison G F = 1 := by
   calc
@@ -89,16 +109,24 @@ def comparisonUnit {F G : Frame R} (h : SameBase F G) : Rˣ where
   val_inv := comparison_mul_reverse h
   inv_val := comparison_mul_reverse (sameBase_symm h)
 
+/--
+@isnad1 id=eq.0h2v.s4.fc8e74ebc5c8 from=translated src=- shape=4d4d6def vocab=ccebb6d1
+-/
 @[simp]
 theorem comparison_self (F : Frame R) : comparison F F = 1 := by
   simpa only [comparison, mul_comm F.c F.a] using F.determinant
 
+/--
+@isnad1 id=eq.0h5v.s6.1523c9c58965 from=translated src=- shape=39db2a8d vocab=12d19c9f
+-/
 @[simp]
 theorem comparison_map (f : R →+* S) (F G : Frame R) :
     comparison (F.map f) (G.map f) = f (comparison F G) := by
   simp only [comparison, Frame.map, map_sub, map_mul]
 
-/-- The scalar is determined by its action on the two positive-weight coordinates.-/
+/-- The scalar is determined by its action on the two positive-weight coordinates.
+@isnad1 id=eq.2h4v.s6.62f42e421de3 from=translated src=- shape=1dd3bd47 vocab=f4257bd1
+-/
 theorem comparison_unique (F G : Frame R) {q : R}
     (ha : q * F.a = G.a) (hd : q * F.d = G.d) : q = comparison F G := by
   dsimp [comparison]
@@ -119,7 +147,9 @@ theorem eq_of_comparison_eq_one {F G : Frame R} (h : SameBase F G)
 if they have the same base coordinates and agree at the zero parameter.
 
 In particular this proves the group law for a normalized polynomial-family lift:
-compare the iterated lift over two parameters with the lift at their sum.-/
+compare the iterated lift over two parameters with the lift at their sum.
+@isnad1 id=eq.2h4v.s7.9f08257c0ed5 from=translated src=- shape=7d0ca9a8 vocab=4e8e3e2a
+-/
 theorem normalized_polynomial_unique {σ : Type*} [IsReduced R]
     {F G : Frame (MvPolynomial σ R)} (h : SameBase F G)
     (hzero : F.map MvPolynomial.constantCoeff = G.map MvPolynomial.constantCoeff) :

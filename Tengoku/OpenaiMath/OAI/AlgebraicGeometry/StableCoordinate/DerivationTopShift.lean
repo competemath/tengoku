@@ -21,7 +21,9 @@ variable {k A ι : Type*} [CommRing k] [CommRing A] [Algebra k A]
 variable (𝒜 : ℤ → Submodule k A) [GradedAlgebra 𝒜]
 
 /-- A nonzero element of an internally graded algebra has a nonzero
-homogeneous projection.-/
+homogeneous projection.
+@isnad1 id=ex.1h4v.s8.64eb601cefee from=translated src=- shape=7a26f467 vocab=25bf6b8a
+-/
 theorem exists_proj_ne_zero {a : A} (ha : a ≠ 0) :
     ∃ j : ℤ, proj 𝒜 j a ≠ 0 := by
   classical
@@ -31,7 +33,9 @@ theorem exists_proj_ne_zero {a : A} (ha : a ≠ 0) :
   ext j
   simpa using h j
 
-/-- A nonzero derivation cannot vanish on all algebra generators.-/
+/-- A nonzero derivation cannot vanish on all algebra generators.
+@isnad1 id=ex.2h5v.s9.944d9e14b2a0 from=translated src=- shape=f90421ba vocab=be68af6b
+-/
 theorem exists_generator_ne_zero (g : ι → A)
     (hg : Algebra.adjoin k (Set.range g) = ⊤)
     (D : Derivation k A A) (hD : D ≠ 0) :
@@ -47,7 +51,9 @@ variable [Fintype ι]
 
 /-- Finitely many generator images admit a maximal degree shift, and for a
 nonzero derivation the maximum is attained.  No sign restriction is imposed
-on generator degrees or on the resulting shift.-/
+on generator degrees or on the resulting shift.
+@isnad1 id=ex.2h7v.s10.5c05cfb326f1 from=translated src=- shape=51cc9faf vocab=3e275be8
+-/
 theorem exists_maximal_generator_shift (g : ι → A) (d : ι → ℤ)
     (hg : Algebra.adjoin k (Set.range g) = ⊤)
     (D : Derivation k A A) (hD : D ≠ 0) :
@@ -80,7 +86,9 @@ theorem exists_maximal_generator_shift (g : ι → A) (d : ι → ℤ)
     exact (GradedAlgebra.mem_support_iff 𝒜 _ _).mp hj
 
 /-- For a family of homogeneous component derivations, vanishing outside the
-finite shift support can be tested solely on algebra generators.-/
+finite shift support can be tested solely on algebra generators.
+@isnad1 id=ex.3h8v.s10.de99691aada2 from=translated src=- shape=43a36f80 vocab=3e275be8
+-/
 theorem exists_maximal_component (g : ι → A) (d : ι → ℤ)
     (hg : Algebra.adjoin k (Set.range g) = ⊤)
     (D : Derivation k A A) (hD : D ≠ 0)
@@ -103,7 +111,9 @@ theorem exists_maximal_component (g : ι → A) (d : ι → ℤ)
 /-- Once homogeneous components are constructed, finite algebra generation
 provides a single upper degree-shift bound on every homogeneous input, with
 an attained nonzero top derivation.  This is the hypothesis needed for the
-leading-component local-nilpotence argument.-/
+leading-component local-nilpotence argument.
+@isnad1 id=ex.4h8v.s10.1a1563e73a51 from=translated src=- shape=ff6481f3 vocab=c148a41d
+-/
 theorem exists_top_component_and_global_bound
     (g : ι → A) (d : ι → ℤ)
     (hg : Algebra.adjoin k (Set.range g) = ⊤)

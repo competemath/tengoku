@@ -31,15 +31,23 @@ def sumParameterMap (β : A →ₐ[k] A[X]) : A →ₐ[k] A[X][X] :=
   ((Polynomial.taylorAlgHom (X : A[X])).restrictScalars k).comp
     ((Polynomial.mapAlgHom (Polynomial.CAlgHom : A →ₐ[k] A[X])).comp β)
 
+/--
+@isnad1 id=eq.0h4v.s8.6e00b929e1ad from=translated src=- shape=4440814d vocab=d0e22362
+-/
 @[simp] theorem iterateMap_apply (β : A →ₐ[k] A[X]) (r : A) :
     iterateMap β r = (β r).map β.toRingHom := rfl
 
+/--
+@isnad1 id=eq.0h4v.s9.c9277e0221ac from=translated src=- shape=74227bc4 vocab=a925091d
+-/
 @[simp] theorem sumParameterMap_apply (β : A →ₐ[k] A[X]) (r : A) :
     sumParameterMap β r =
       taylor (X : A[X]) ((β r).map (C : A →+* A[X])) := rfl
 
 /-- Equality of the two action-law maps can be tested on the five actual
-quotient generators, and not merely on their values at complex points.-/
+quotient generators, and not merely on their values at complex points.
+@isnad1 id=eq.1h3v.s13.53d5cb2f81e1 from=translated src=- shape=b90d63a2 vocab=6ae04159
+-/
 theorem coassoc_of_generators
     (β : Obstruction.C k →ₐ[k] (Obstruction.C k)[X])
     (h : ∀ i : Fin 5,
@@ -58,7 +66,9 @@ theorem coassoc_of_generators
   exact AlgHom.congr_fun heq r
 
 /-- A normalized family on the actual determinant quotient extending a base
-additive action automatically satisfies the complete bivariate action law.-/
+additive action automatically satisfies the complete bivariate action law.
+@isnad1 id=eq.2h4v.s13.d2c2f6a2d1bb from=translated src=- shape=3c932508 vocab=1ee4ecfc
+-/
 theorem coassoc_of_normalized_extension
     [IsReduced (Obstruction.C k)]
     (α : PolynomialAdditiveAction k (Obstruction.B k))
@@ -125,6 +135,9 @@ def actionOfNormalizedExtension
   identity := hidentity
   coassoc := coassoc_of_normalized_extension α β hidentity hbase
 
+/--
+@isnad1 id=eq.2h3v.s12.57d74e2200d3 from=translated src=- shape=3d115e2e vocab=afb0120f
+-/
 @[simp] theorem actionOfNormalizedExtension_toAlgHom
     [IsReduced (Obstruction.C k)]
     (α : PolynomialAdditiveAction k (Obstruction.B k))

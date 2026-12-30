@@ -58,6 +58,9 @@ def extendedRees (I : Ideal R) : Subalgebra R R[T;T⁻¹] where
       simp
     · exact Ideal.zero_mem _
 
+/--
+@isnad1 id=iff.0h3v.s8.4df8be86ffd8 from=translated src=- shape=8a468e8e vocab=f85c96bf
+-/
 @[simp]
 theorem mem_extendedRees_iff (I : Ideal R) (p : R[T;T⁻¹]) :
     p ∈ extendedRees I ↔ ∀ n : ℤ, p.coeff n ∈ I ^ (-n).toNat :=
@@ -68,14 +71,23 @@ def modification (I : Ideal R) : Subalgebra R R[T;T⁻¹] :=
   Algebra.adjoin R
     (insert (T 1) ((fun r : R => C r * T (-1)) '' (I : Set R)))
 
+/--
+@isnad1 id=mem.0h2v.s7.24de865811fa from=translated src=- shape=46081d05 vocab=5df7cda4
+-/
 theorem T_one_mem_modification (I : Ideal R) :
     (T 1 : R[T;T⁻¹]) ∈ modification I :=
   Algebra.subset_adjoin (Set.mem_insert _ _)
 
+/--
+@isnad1 id=mem.1h3v.s8.445b0bcc1f89 from=translated src=- shape=fb0ec8fb vocab=2235f642
+-/
 theorem numerator_mem_modification {I : Ideal R} {r : R} (hr : r ∈ I) :
     C r * T (-1) ∈ modification I :=
   Algebra.subset_adjoin (Set.mem_insert_of_mem _ ⟨r, hr, rfl⟩)
 
+/--
+@isnad1 id=mem.1h4v.s8.dd0d95cfc2a8 from=translated src=- shape=fb9b70a8 vocab=4759b9af
+-/
 theorem negative_single_mem_modification {I : Ideal R} {n : ℕ} {r : R}
     (hr : r ∈ I ^ n) :
     AddMonoidAlgebra.single (-(n : ℤ)) r ∈ modification I := by
@@ -97,6 +109,9 @@ theorem negative_single_mem_modification {I : Ideal R} {n : ℕ} {r : R}
         simpa only [AddMonoidAlgebra.single_add] using
           (modification I).add_mem ha hb
 
+/--
+@isnad1 id=mem.1h4v.s7.28ed5728beea from=translated src=- shape=97d0a576 vocab=90076ed9
+-/
 theorem nonnegative_single_mem_modification (I : Ideal R) (n : ℤ) (hn : 0 ≤ n)
     (r : R) :
     AddMonoidAlgebra.single n r ∈ modification I := by
@@ -105,6 +120,9 @@ theorem nonnegative_single_mem_modification (I : Ideal R) (n : ℤ) (hn : 0 ≤ 
   rw [single_eq_C_mul_T]
   exact (modification I).mul_mem ((modification I).algebraMap_mem r) hT
 
+/--
+@isnad1 id=mem.1h4v.s8.6e935aaa3bf4 from=translated src=- shape=433f687a vocab=38effcf0
+-/
 theorem single_mem_modification_of_mem_power {I : Ideal R} (n : ℤ) {r : R}
     (hr : r ∈ I ^ (-n).toNat) :
     AddMonoidAlgebra.single n r ∈ modification I := by
@@ -131,7 +149,9 @@ def generatedModification (s : Set R) : Subalgebra R R[T;T⁻¹] :=
   Algebra.adjoin R (insert (T 1) ((fun r : R => C r * T (-1)) '' s))
 
 /-- Passing from ideal generators to every numerator in the ideal does not change
-the generated Laurent subalgebra.-/
+the generated Laurent subalgebra.
+@isnad1 id=eq.0h2v.s5.ceaab8b2fdef from=translated src=- shape=ac3b49f1 vocab=f920a7b7
+-/
 theorem modification_span_eq (s : Set R) :
     modification (Ideal.span s) = generatedModification s := by
   apply le_antisymm
@@ -149,7 +169,9 @@ theorem modification_span_eq (s : Set R) :
     · exact numerator_mem_modification (Ideal.subset_span hr)
 
 /-- The exact two-generator presentation used for the distinguished ideal
-`I=(f₀,g₀)`.-/
+`I=(f₀,g₀)`.
+@isnad1 id=eq.0h3v.s8.f476ce44527b from=translated src=- shape=1d257994 vocab=6fe42ce4
+-/
 theorem modification_pair_eq (f g : R) :
     modification (Ideal.span ({f, g} : Set R)) =
       Algebra.adjoin R ({T 1, C f * T (-1), C g * T (-1)} : Set R[T;T⁻¹]) := by
@@ -182,17 +204,26 @@ theorem eq_single_of_homogeneous {ℓ : ℤ} {p : R[T;T⁻¹]}
       | (all_goals decide; done)
       | (all_goals tauto; done)
 
+/--
+@isnad1 id=homogene.0h2v.s5.1482ab8d6a14 from=translated src=- shape=f5c52bc8 vocab=909d916b
+-/
 theorem homogeneous_zero (ℓ : ℤ) : Homogeneous ℓ (0 : R[T;T⁻¹]) := by
   intro n hn
   simp
 
 namespace Homogeneous
 
+/--
+@isnad1 id=homogene.2h4v.s6.28788762904e from=translated src=- shape=83515136 vocab=7034eb73
+-/
 theorem add {d : ℤ} {p q : R[T;T⁻¹]} (hp : Homogeneous d p) (hq : Homogeneous d q) :
     Homogeneous d (p + q) := by
   intro n hn
   simp only [AddMonoidAlgebra.coeff_add, add_apply, hp n hn, hq n hn, add_zero]
 
+/--
+@isnad1 id=homogene.1h5v.s6.54144ba2dedc from=translated src=- shape=0b94b47f vocab=dd61e909
+-/
 theorem sum {ι : Type*} (s : Finset ι) (p : ι → R[T;T⁻¹]) (d : ℤ)
     (hp : ∀ i ∈ s, Homogeneous d (p i)) : Homogeneous d (∑ i ∈ s, p i) := by
   classical

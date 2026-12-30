@@ -18,7 +18,9 @@ namespace StableCoordinate.DeterminantRing
 variable (k : Type*) [CommRing k]
 
 /-- The actual weight obstruction annihilates every vertical derivation whose
-coefficient is polynomial in the base variables.-/
+coefficient is polynomial in the base variables.
+@isnad1 id=eq.5h2v.s13.8886a87bcab4 from=translated src=- shape=67ad0454 vocab=e48b67ce
+-/
 theorem derivation_eq_zero_of_fixed_base_and_coefficient_mem
     (D : Derivation k (C k) (C k))
     (ha : D (a k) = 0) (hd : D (d k) = 0) (hu : D (u k) = 0)

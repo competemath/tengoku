@@ -27,7 +27,9 @@ variable {k A : Type*} [CommRing k] [CommRing A] [Algebra k A]
 def nonnegativePart : Subalgebra k A[T;T⁻¹] :=
   (Polynomial.toLaurentAlg (R := A)).range.restrictScalars k
 
-/-- A single nonnegative Laurent monomial is an ordinary polynomial.-/
+/-- A single nonnegative Laurent monomial is an ordinary polynomial.
+@isnad1 id=mem.1h4v.s7.3e8e84a31afa from=translated src=- shape=8aa394f5 vocab=85d693c3
+-/
 theorem single_mem_nonnegativePart (n : ℤ) (hn : 0 ≤ n) (a : A) :
     AddMonoidAlgebra.single n a ∈ nonnegativePart (k := k) (A := A) := by
   lift n to ℕ using hn
@@ -57,7 +59,9 @@ theorem eq_zero_of_single_mem_nonnegativePart {n : ℤ} (hn : n < 0) {a : A}
 
 /-- If every element of a generating set has nonnegative weights under an
 algebra homomorphism to Laurent polynomials, then its generated subalgebra
-does too.-/
+does too.
+@isnad1 id=mem.2h5v.s9.d787c2f387eb from=translated src=- shape=babb620e vocab=4a2258e2
+-/
 theorem adjoin_mem_nonnegativePart
     (ρ : A →ₐ[k] A[T;T⁻¹]) {s : Set A}
     (hs : ∀ a ∈ s, ρ a ∈ nonnegativePart (k := k) (A := A))
@@ -85,7 +89,9 @@ def weightedEval {σ : Type*} (w : σ → ℤ) (f : σ → A) :
   MvPolynomial.aeval fun i => AddMonoidAlgebra.single (w i) (f i)
 
 /-- A homogeneous polynomial evaluates to one Laurent monomial under the
-weighted evaluation homomorphism.-/
+weighted evaluation homomorphism.
+@isnad1 id=eq.1h7v.s8.e868c9de6924 from=translated src=- shape=54fa2311 vocab=3ad5101d
+-/
 theorem weightedEval_of_homogeneous {σ : Type*} (w : σ → ℤ) (f : σ → A)
     {p : MvPolynomial σ k} {n : ℤ} (hp : p.IsWeightedHomogeneous w n) :
     weightedEval w f p = AddMonoidAlgebra.single n (MvPolynomial.aeval f p) := by
@@ -101,7 +107,9 @@ theorem weightedEval_of_homogeneous {σ : Type*} (w : σ → ℤ) (f : σ → A)
       rw [← Finsupp.weight_apply, hw]
 
 /-- Coefficient extraction from weighted evaluation is evaluation of the
-corresponding weighted homogeneous component.-/
+corresponding weighted homogeneous component.
+@isnad1 id=eq.0h7v.s9.f4b5a174d9c7 from=translated src=- shape=10274680 vocab=bc31bb2d
+-/
 theorem coeff_weightedEval {σ : Type*} (w : σ → ℤ) (f : σ → A)
     (p : MvPolynomial σ k) (n : ℤ) :
     (weightedEval w f p).coeff n =

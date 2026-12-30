@@ -13,18 +13,27 @@ universe u v w w'
 variable {α : Type u} {β : Type v} {γ : Type w} {η : Type w'}
   [Fintype α] [Fintype β] [Fintype γ] [Fintype η]
 
+/--
+@isnad1 id=eq.0h6v.s6.1377aa208b9c from=translated src=- shape=10b080f5 vocab=df501419
+-/
 lemma send_withNext (P : Law α) (Q : α → Law β) (X : α → β → γ) :
     (P.withNext Q).send (fun (z : α × β) => (z.1, X z.1 z.2)) =
       P.withNext (fun i => (Q i).send (X i)) := by
   apply ext_of_Ex; intro f
   simp_rw [Ex_withNext,Ex_send,Ex_withNext]
 
+/--
+@isnad1 id=eq.0h6v.s6.3b7937243ab8 from=translated src=- shape=6489a576 vocab=ca75ba3f
+-/
 lemma H_withNext (P : Law α) (Q : α → Law β) (X : α → β → γ) :
     (P.withNext Q).H (fun (z : α × β) => (z.1, X z.1 z.2)) =
       P.entropy + P.Ex (fun i => (Q i).H (X i)) := by
   unfold H
   rw [send_withNext, entropy_withNext]
 
+/--
+@isnad1 id=eq.0h8v.s6.dcda9e1bba54 from=translated src=- shape=96cb79a4 vocab=887fa0e4
+-/
 lemma Hcond_withNext (P : Law α) (Q : α → Law β) (X : α → β → γ) (W : α → β → η) :
     (P.withNext Q).Hcond (fun z => X z.1 z.2) (fun z => (z.1,W z.1 z.2)) =
       P.Ex fun i => (Q i).Hcond (X i) (W i) := by
@@ -39,6 +48,9 @@ lemma Hcond_withNext (P : Law α) (Q : α → Law β) (X : α → β → γ) (W 
   rw [H_withNext P Q (fun i x => (X i x,W i x)), H_withNext P Q W,
     Ex_sub]; ring
 
+/--
+@isnad1 id=eq.0h6v.s6.3278199114b8 from=translated src=- shape=6abc1d3f vocab=12ea9af5
+-/
 lemma Hcond_withNext' (P : Law α) (Q : α → Law β) (X : α → β → γ) :
     (P.withNext Q).Hcond (fun z => X z.1 z.2) Prod.fst =
       P.Ex fun i => (Q i).H (X i) := by
@@ -46,18 +58,27 @@ lemma Hcond_withNext' (P : Law α) (Q : α → Law β) (X : α → β → γ) :
   rw [Hcond_right_partition _ _ (Z:=Prod.fst) (by simp)] at h
   simpa only [Hcond_constant] using h
 
+/--
+@isnad1 id=le.0h8v.s6.da1865e547a3 from=translated src=- shape=57ae5b8c vocab=99b039c3
+-/
 lemma Hcond_through (P : Law α) (Q : α → Law β) (X : β → γ) (W : β → η) :
     P.Ex (fun a => (Q a).Hcond X W) ≤ (P.through Q).Hcond X W := by
   rw [← send_snd_withNext, Hcond_send,
     ← Hcond_withNext P Q (fun _ => X) (fun _ => W)]
   exact Hcond_refine _ _ Prod.fst _
 
+/--
+@isnad1 id=le.0h6v.s5.c34d1120ae12 from=translated src=- shape=167b0c6b vocab=93ad2620
+-/
 lemma H_through_ge (P : Law α) (Q : α → Law β) (X : β → γ) :
     P.Ex (fun a => (Q a).H X) ≤ (P.through Q).H X := by
   rw [← send_snd_withNext, H_send,
     ← Hcond_withNext' P Q (fun _ => X)]
   exact Hcond_le_H _ _ _
 
+/--
+@isnad1 id=le.0h6v.s6.c5b4ec08a599 from=translated src=- shape=c10b599e vocab=c0f8cee9
+-/
 lemma H_through_le (P : Law α) (Q : α → Law β) (X : β → γ) :
     (P.through Q).H X ≤ P.entropy + P.Ex (fun a => (Q a).H X) := by
   rw [← H_withNext P Q (fun _ => X), ← send_snd_withNext, H_send]
@@ -66,25 +87,40 @@ lemma H_through_le (P : Law α) (Q : α → Law β) (X : β → γ) :
 def coinP (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) : Law Bool :=
   mixture (point true) (point false) t h0 h1
 
+/--
+@isnad1 id=eq.2h2v.s6.2c82284a1594 from=translated src=- shape=62885085 vocab=b655c3c4
+-/
 lemma coinP_Ex (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) (f : Bool → ℝ) :
     (coinP t h0 h1).Ex f = t*f true+(1-t)*f false := by
   rw [coinP, mixture_Ex, Ex_point, Ex_point]
 
+/--
+@isnad1 id=le.2h1v.s5.df4f7e474443 from=translated src=- shape=99013aff vocab=2c9d5565
+-/
 lemma coinP_entropy (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) :
     (coinP t h0 h1).entropy ≤ log 2 := by simpa using entropy_le_log_card (coinP t h0 h1)
 
+/--
+@isnad1 id=eq.2h4v.s6.a2332e7a43c1 from=translated src=- shape=552cfb88 vocab=00e91c23
+-/
 lemma mixture_eq_through (P Q : Law α) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) :
     mixture P Q t h0 h1 = (coinP t h0 h1).through (fun b => if b then P else Q) := by
   apply ext_of_Ex; intro f
   rw [Ex_through,mixture_Ex,coinP_Ex]
   rfl
 
+/--
+@isnad1 id=le.2h6v.s6.7ee5fbcc4277 from=translated src=- shape=48f90521 vocab=aeeb37ee
+-/
 lemma H_mixture_ge (P Q : Law α) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) (X : α → β) :
     t*(P.H X)+(1-t)*(Q.H X) ≤ (mixture P Q t h0 h1).H X := by
   rw [mixture_eq_through]
   have h := H_through_ge (coinP t h0 h1) (fun b => if b then P else Q) X
   rwa [coinP_Ex] at h
 
+/--
+@isnad1 id=le.2h8v.s7.7eeefef557bd from=translated src=- shape=084dfadf vocab=54669c4b
+-/
 lemma Hcond_mixture_ge (P Q : Law α) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1)
     (X : α → β) (W : α → γ) :
     t*(P.Hcond X W)+(1-t)*(Q.Hcond X W) ≤ (mixture P Q t h0 h1).Hcond X W := by
@@ -92,6 +128,9 @@ lemma Hcond_mixture_ge (P Q : Law α) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1)
   have h := Hcond_through (coinP t h0 h1) (fun b => if b then P else Q) X W
   rwa [coinP_Ex] at h
 
+/--
+@isnad1 id=le.2h4v.s6.4fbb4c8df6d1 from=translated src=- shape=30a3decd vocab=0e04b229
+-/
 lemma entropy_mixture_le (P Q : Law α) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) :
     (mixture P Q t h0 h1).entropy ≤ log 2 + (t*P.entropy+(1-t)*Q.entropy) := by
   rw [mixture_eq_through, ← H_self]
@@ -103,11 +142,16 @@ lemma entropy_mixture_le (P Q : Law α) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) 
   simp only [f, H_self]; norm_num
   exact coinP_entropy _ _ _
 
+/--
+@isnad1 id=le.2h4v.s6.0b0a97364485 from=translated src=- shape=083d5b9f vocab=eb87f777
+-/
 lemma entropy_mixture_ge (P Q : Law α) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) :
     t*P.entropy+(1-t)*Q.entropy ≤ (mixture P Q t h0 h1).entropy := by
   simpa only [H_self] using H_mixture_ge P Q t h0 h1 (fun x => x)
 
-/-- Support version of the entropy bound.-/
+/-- Support version of the entropy bound.
+@isnad1 id=le.1h3v.s6.56084258dbda from=translated src=- shape=a67eb5a9 vocab=f054edd9
+-/
 lemma entropy_le_log_size (P : Law α) (s : Finset α)
     (h : ∀ x, 0 < P x → x ∈ s) : P.entropy ≤ log (s.card : ℝ) := by
   classical
@@ -130,7 +174,9 @@ lemma entropy_le_log_size (P : Law α) (s : Finset α)
       simp only [q, ite_eq_left (h x hx), log_inv, neg_neg]
     _ = _ := P.Ex_const _
 
-/-- Entropy modulus sufficient for the replacement by independent letters.-/
+/-- Entropy modulus sufficient for the replacement by independent letters.
+@isnad1 id=le.1h4v.s6.70f7786e1687 from=translated src=- shape=dee345d1 vocab=290d5a27
+-/
 theorem entropy_le_of_tv (P Q : Law α) (s : Finset α)
     (h : ∀ x, 0 < P x → x ∈ s) :
     P.entropy ≤ Q.entropy + (log 2 + P.tv Q * log (s.card:ℝ)) := by
