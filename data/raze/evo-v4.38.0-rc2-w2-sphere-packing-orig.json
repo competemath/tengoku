@@ -1,0 +1,5 @@
+{
+  "library": "sphere-packing-orig",
+  "all": true,
+  "reason": "Whole-library raze of sphere-packing-orig on evolution to re-intake cleanly from current main factory commit with full theorem preservation and tool-equivalent SLSA provenance."
+}
