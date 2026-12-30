@@ -1,1 +1,0 @@
--- Leanmodularforms: a factory bundle (data/intake/leanmodularforms). This file only marks the library for Tengoku/All.lean.
