@@ -7,6 +7,5 @@ import Tengoku.SpherePackingOrig
 import Tengoku.QrcpBoundedCoherence
 import Tengoku.EquationalTheories
 import Tengoku.Algolean
-import Tengoku.FltRegular
 import Tengoku.LeanCharacteristicSet
 import Tengoku.Ieantn
