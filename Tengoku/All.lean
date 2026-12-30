@@ -7,7 +7,6 @@ import Tengoku.OpenaiMath
 import Tengoku.SpherePackingOrig
 import Tengoku.QrcpBoundedCoherence
 import Tengoku.EquationalTheories
-import Tengoku.Nlalib
 import Tengoku.Algolean
 import Tengoku.LeanCharacteristicSet
 import Tengoku.Ieantn
