@@ -55,9 +55,15 @@ def tilde.pullbackSpecIso (M : ModuleCat.{u} R) :
       tilde ((ModuleCat.extendScalars φ.hom).obj M) :=
   (tilde.functorCompPullbackSpecIso φ).app M
 
+/--
+@isnad1 id=eq.0h4v.s8.08685c44f3ea from=translated src=- shape=513c3983 vocab=5e39bae4
+-/
 @[simp] theorem tilde.functorCompPullbackSpecIso_app (M : ModuleCat.{u} R) :
     (tilde.functorCompPullbackSpecIso φ).app M = tilde.pullbackSpecIso φ M := rfl
 
+/--
+@isnad1 id=eq.0h6v.s9.5a7d2d0170b8 from=translated src=- shape=eab6aec9 vocab=fd79fdc7
+-/
 theorem tilde.pullbackSpecIso_hom_naturality {M M' : ModuleCat.{u} R} (f : M ⟶ M') :
     (Scheme.Modules.pullback (Spec.map φ)).map ((tilde.functor R).map f) ≫
         (tilde.pullbackSpecIso φ M').hom =

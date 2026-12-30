@@ -36,27 +36,45 @@ def adelicMaximalCompact : Subgroup (AdelicGL2 (𝓞 K) K) where
 
 variable {K}
 
+/--
+@isnad1 id=iff.0h2v.s12.fc29fcbf376b from=translated src=- shape=fe3213a4 vocab=bed7ef2c
+-/
 theorem mem_adelicMaximalCompact_iff {k : AdelicGL2 (𝓞 K) K} :
     k ∈ adelicMaximalCompact K ↔
       glFin (𝓞 K) K k ∈ finiteIntegralGL2 (𝓞 K) K ∧
         ∀ w : InfinitePlace K, IsRowIsometry (archComponent K w (glArch (𝓞 K) K k)) :=
   Iff.rfl
 
+/--
+@isnad1 id=iff.0h2v.s12.a6299f85111f from=translated src=- shape=4a4ab4d8 vocab=52d0b02c
+-/
 theorem mem_adelicMaximalCompact_iff' {k : AdelicGL2 (𝓞 K) K} :
     k ∈ adelicMaximalCompact K ↔
       glFin (𝓞 K) K k ∈ finiteIntegralGL2 (𝓞 K) K ∧
         ∀ w : InfinitePlace K, archComponent K w (glArch (𝓞 K) K k) ∈ rowIsometrySubgroup w.Completion :=
   Iff.rfl
 
+/--
+@isnad1 id=mem.1h2v.s11.ec6d87a26a55 from=translated src=- shape=4509cc5d vocab=e380b686
+-/
 theorem glFin_mem_finiteIntegralGL2 {k : AdelicGL2 (𝓞 K) K} (hk : k ∈ adelicMaximalCompact K) :
     glFin (𝓞 K) K k ∈ finiteIntegralGL2 (𝓞 K) K := hk.1
 
+/--
+@isnad1 id=isrowiso.1h3v.s11.0613e142f6fb from=translated src=- shape=5f45b2ae vocab=19088556
+-/
 theorem isRowIsometry_archComponent {k : AdelicGL2 (𝓞 K) K} (hk : k ∈ adelicMaximalCompact K)
     (w : InfinitePlace K) : IsRowIsometry (archComponent K w (glArch (𝓞 K) K k)) := hk.2 w
 
+/--
+@isnad1 id=mem.1h3v.s11.b003c7066802 from=translated src=- shape=603bd8c9 vocab=1f43e386
+-/
 theorem archComponent_mem_rowIsometrySubgroup {k : AdelicGL2 (𝓞 K) K} (hk : k ∈ adelicMaximalCompact K)
     (w : InfinitePlace K) : archComponent K w (glArch (𝓞 K) K k) ∈ rowIsometrySubgroup w.Completion := hk.2 w
 
+/--
+@isnad1 id=and.1h5v.s12.4323e26dd960 from=translated src=- shape=bd8df52b vocab=18961a4e
+-/
 theorem valued_finComponent_apply_le_one {k : AdelicGL2 (𝓞 K) K} (hk : k ∈ adelicMaximalCompact K)
     (v : HeightOneSpectrum (𝓞 K)) (i j : Fin 2) :
     Valued.v ((finComponent (𝓞 K) K v (glFin (𝓞 K) K k) : Matrix (Fin 2) (Fin 2) (v.adicCompletion K)) i j) ≤ 1 ∧
@@ -67,6 +85,9 @@ theorem valued_finComponent_apply_le_one {k : AdelicGL2 (𝓞 K) K} (hk : k ∈ 
   · rw [finComponent_apply]; exact valued_apply_le_one (h.1 i j) v
   · rw [← map_inv, finComponent_apply]; exact valued_apply_le_one (h.2 i j) v
 
+/--
+@isnad1 id=eq.1h3v.s11.25b2de9e32f4 from=translated src=- shape=d40ec4ac vocab=7d2bfd7b
+-/
 theorem valued_det_finComponent_eq_one {k : AdelicGL2 (𝓞 K) K} (hk : k ∈ adelicMaximalCompact K)
     (v : HeightOneSpectrum (𝓞 K)) :
     Valued.v (finComponent (𝓞 K) K v (glFin (𝓞 K) K k) : Matrix (Fin 2) (Fin 2) (v.adicCompletion K)).det = 1 := by
@@ -95,6 +116,9 @@ theorem valued_det_finComponent_eq_one {k : AdelicGL2 (𝓞 K) K} (hk : k ∈ ad
 
 variable (K)
 
+/--
+@isnad1 id=isclosed.0h1v.s7.eb01b78a1dff from=translated src=- shape=a3b3e591 vocab=3e4103ef
+-/
 theorem isClosed_setOf_isRowIsometry (L : Type*) [NormedField L] :
     IsClosed {k : GL (Fin 2) L | IsRowIsometry k} := by
   have hval : Continuous fun k : GL (Fin 2) L => (k : Matrix (Fin 2) (Fin 2) L) :=
@@ -113,6 +137,9 @@ theorem isClosed_setOf_isRowIsometry (L : Type*) [NormedField L] :
     fun_prop
   simpa only [IsRowIsometry, Set.ofPred_and] using h1.inter h2
 
+/--
+@isnad1 id=isclosed.0h1v.s9.e2be2b901c3a from=translated src=- shape=0cc2a23f vocab=4887d8db
+-/
 theorem isClosed_adelicMaximalCompact :
     IsClosed (adelicMaximalCompact K : Set (AdelicGL2 (𝓞 K) K)) := by
   have h : (adelicMaximalCompact K : Set (AdelicGL2 (𝓞 K) K)) =
@@ -129,6 +156,9 @@ theorem isClosed_adelicMaximalCompact :
 
 variable {K} in
 
+/--
+@isnad1 id=le.1h4v.s7.e75ea65f049c from=translated src=- shape=425d5400 vocab=69e5da6e
+-/
 theorem WindowedSiegel.IsRowIsometry.norm_apply_le_one {L : Type*} [NormedField L]
     {k : GL (Fin 2) L} (hk : IsRowIsometry k) (i j : Fin 2) :
     ‖(k : Matrix (Fin 2) (Fin 2) L) i j‖ ≤ 1 := by
@@ -144,6 +174,9 @@ theorem WindowedSiegel.IsRowIsometry.norm_apply_le_one {L : Type*} [NormedField 
 
 omit [NumberField K] in
 
+/--
+@isnad1 id=iscompac.0h2v.s7.33480d89b8b0 from=translated src=- shape=11ad09ef vocab=837620d4
+-/
 theorem isCompact_setOf_norm_le_one_completion (w : InfinitePlace K) :
     IsCompact {x : w.Completion | ‖x‖ ≤ 1} := by
   have hiso := NumberField.InfinitePlace.Completion.isometry_extensionEmbedding w
@@ -159,6 +192,9 @@ theorem isCompact_setOf_norm_le_one_completion (w : InfinitePlace K) :
   rw [heq]
   exact hce.isCompact_preimage (isCompact_closedBall 0 1)
 
+/--
+@isnad1 id=measurab.0h1v.s11.f7170685f15b from=translated src=- shape=70aa7325 vocab=f67a0665
+-/
 theorem measurable_subtype_val_adelicMaximalCompact :
     @Measurable (adelicMaximalCompact K) (AdelicGL2 (𝓞 K) K) _ (NumberField.AdelicHaar.glBorel (Fin 2) (𝓞 K) K)
       (fun k => (k : AdelicGL2 (𝓞 K) K)) := by
@@ -179,6 +215,9 @@ def maximalCompactAway : Subgroup (AdelicGL2 (𝓞 K) K) :=
     ⨅ v ∈ (↑S : Set (HeightOneSpectrum (𝓞 K))), ((finComponent (𝓞 K) K v).comp (glFin (𝓞 K) K)).ker
 
 variable {K S} in
+/--
+@isnad1 id=iff.0h3v.s12.9c178073229b from=translated src=- shape=f495289b vocab=b0d5e223
+-/
 theorem mem_maximalCompactAt_iff {k : AdelicGL2 (𝓞 K) K} :
     k ∈ maximalCompactAt K S ↔
       k ∈ adelicMaximalCompact K ∧
@@ -187,6 +226,9 @@ theorem mem_maximalCompactAt_iff {k : AdelicGL2 (𝓞 K) K} :
     MonoidHom.coe_comp, Function.comp_apply, Set.mem_compl_iff, Finset.mem_coe]
 
 variable {K S} in
+/--
+@isnad1 id=iff.0h3v.s12.5b7da15a2d0e from=translated src=- shape=8c7d95e3 vocab=694989f3
+-/
 theorem mem_maximalCompactAway_iff {k : AdelicGL2 (𝓞 K) K} :
     k ∈ maximalCompactAway K S ↔
       k ∈ adelicMaximalCompact K ∧ glArch (𝓞 K) K k = 1 ∧
@@ -194,8 +236,14 @@ theorem mem_maximalCompactAway_iff {k : AdelicGL2 (𝓞 K) K} :
   simp only [maximalCompactAway, Subgroup.mem_inf, Subgroup.mem_iInf, MonoidHom.mem_ker,
     MonoidHom.coe_comp, Function.comp_apply, Finset.mem_coe, and_assoc]
 
+/--
+@isnad1 id=le.0h2v.s9.c34013a488d6 from=translated src=- shape=79c3f686 vocab=9d2a90dc
+-/
 theorem maximalCompactAt_le : maximalCompactAt K S ≤ adelicMaximalCompact K := inf_le_left
 
+/--
+@isnad1 id=le.0h2v.s9.e1aa7352e0fe from=translated src=- shape=79c3f686 vocab=9af4e483
+-/
 theorem maximalCompactAway_le : maximalCompactAway K S ≤ adelicMaximalCompact K :=
   inf_le_left.trans inf_le_left
 
@@ -209,6 +257,9 @@ private theorem isClosed_ker_finComponent_comp_glFin (v : HeightOneSpectrum (�
   exact (isClosed_singleton).preimage
     ((continuous_finComponent (𝓞 K) K v).comp (continuous_glFin (𝓞 K) K))
 
+/--
+@isnad1 id=isclosed.0h2v.s9.207c3891783f from=translated src=- shape=5a79469f vocab=b91d4cbd
+-/
 theorem isClosed_maximalCompactAt : IsClosed (maximalCompactAt K S : Set (AdelicGL2 (𝓞 K) K)) := by
   have h : (maximalCompactAt K S : Set (AdelicGL2 (𝓞 K) K)) =
       (adelicMaximalCompact K : Set (AdelicGL2 (𝓞 K) K)) ∩
@@ -220,6 +271,9 @@ theorem isClosed_maximalCompactAt : IsClosed (maximalCompactAt K S : Set (Adelic
   exact (isClosed_adelicMaximalCompact K).inter
     (isClosed_biInter fun v _ => isClosed_ker_finComponent_comp_glFin K v)
 
+/--
+@isnad1 id=isclosed.0h2v.s9.3dbc7819277f from=translated src=- shape=5a79469f vocab=32f71b53
+-/
 theorem isClosed_maximalCompactAway :
     IsClosed (maximalCompactAway K S : Set (AdelicGL2 (𝓞 K) K)) := by
   have hker : IsClosed (((glArch (𝓞 K) K).ker : Subgroup (AdelicGL2 (𝓞 K) K)) : Set (AdelicGL2 (𝓞 K) K)) := by

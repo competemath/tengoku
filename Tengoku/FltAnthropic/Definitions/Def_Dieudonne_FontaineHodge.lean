@@ -18,8 +18,14 @@ namespace WittGhost
 variable {p : ℕ} [hp : Fact p.Prime] {ℛ : Type u} [CommRing ℛ]
 
 omit hp in
+/--
+@isnad1 id=le.1h2v.s5.ed7b6973a8ec from=translated src=- shape=a1311e94 vocab=cc49959f
+-/
 theorem succ_le_prime_pow (hp1 : 1 < p) (k : ℕ) : k + 1 ≤ p ^ k := Nat.lt_pow_self hp1
 
+/--
+@isnad1 id=mem.2h5v.s8.18da8eddf1fb from=translated src=- shape=2fe8fc75 vocab=dead3ac1
+-/
 theorem pow_mul_pow_mem_span_pow {x : ℛ} (hx : x ∈ Ideal.span {(p : ℛ)}) {i n : ℕ} (hi : i ≤ n) :
     (p : ℛ) ^ i * x ^ p ^ (n - i) ∈ Ideal.span {(p : ℛ) ^ (n + 1)} := by
   obtain ⟨b, hb⟩ := Ideal.mem_span_singleton'.1 hx
@@ -32,6 +38,9 @@ theorem pow_mul_pow_mem_span_pow {x : ℛ} (hx : x ∈ Ideal.span {(p : ℛ)}) {
     _ ∣ (p : ℛ) ^ i * (b ^ p ^ (n - i) * (p : ℛ) ^ p ^ (n - i)) :=
         mul_dvd_mul_left _ (dvd_mul_left _ _)
 
+/--
+@isnad1 id=mem.1h4v.s9.1199556331e0 from=translated src=- shape=8185c872 vocab=92d05f46
+-/
 theorem ghostComponent_verschiebung_mem_span_pow {n : ℕ} {X : WittVector p ℛ}
     (hX : WittVector.ghostComponent (n - 1) X ∈ Ideal.span {(p : ℛ) ^ n}) :
     WittVector.ghostComponent n (WittVector.verschiebung X) ∈ Ideal.span {(p : ℛ) ^ (n + 1)} := by
@@ -63,11 +72,17 @@ noncomputable def fontaineKer : AddSubgroup (TruncatedWittVector p n A) where
 
 variable {p n π}
 
+/--
+@isnad1 id=eq.0h6v.s10.ecdda4200caa from=translated src=- shape=901b8077 vocab=7f403bf8
+-/
 theorem truncate_map_verschiebung (X : WittVector p ℛ) :
     WittVector.truncate (n + 1) (WittVector.map π (WittVector.verschiebung X)) =
       shift (WittVector.truncate n (WittVector.map π X)) := by
   rw [WittVector.map_verschiebung, shift_truncate]
 
+/--
+@isnad1 id=mem.1h6v.s9.2202c050f1f7 from=translated src=- shape=18364ec7 vocab=74b9fab1
+-/
 theorem shift_mem_fontaineKer {a : TruncatedWittVector p n A} (ha : a ∈ fontaineKer p n π) :
     shift a ∈ fontaineKer p (n + 1) π := by
   obtain ⟨X, rfl, hX⟩ := ha
@@ -75,6 +90,9 @@ theorem shift_mem_fontaineKer {a : TruncatedWittVector p n A} (ha : a ∈ fontai
   rw [Nat.add_sub_cancel]
   exact WittGhost.ghostComponent_verschiebung_mem_span_pow hX
 
+/--
+@isnad1 id=mem.2h7v.s9.68f36f1484c5 from=translated src=- shape=4bdcff1e vocab=960538a6
+-/
 theorem shiftLE_mem_fontaineKer {m : ℕ} (h : n ≤ m) {a : TruncatedWittVector p n A}
     (ha : a ∈ fontaineKer p n π) : shiftLE h a ∈ fontaineKer p m π := by
   induction h with
@@ -133,8 +151,14 @@ variable (𝓞 k ℛ) in
 noncomputable abbrev reduction : ℛ →+* k ⊗[𝓞] ℛ :=
   (Algebra.TensorProduct.includeRight : ℛ →ₐ[𝓞] k ⊗[𝓞] ℛ).toRingHom
 
+/--
+@isnad1 id=eq.0h4v.s8.843227627000 from=translated src=- shape=70d24eb3 vocab=ef914745
+-/
 theorem reduction_apply (r : ℛ) : reduction 𝓞 k ℛ r = (1 : k) ⊗ₜ[𝓞] r := rfl
 
+/--
+@isnad1 id=surjecti.1h3v.s8.bcc1c73b6330 from=translated src=- shape=2cb9a2f1 vocab=b66e935a
+-/
 theorem reduction_surjective (hk : Surjective (algebraMap 𝓞 k)) :
     Surjective (reduction 𝓞 k ℛ) := by
   intro z
@@ -148,6 +172,9 @@ theorem reduction_surjective (hk : Surjective (algebraMap 𝓞 k)) :
     obtain ⟨s, rfl⟩ := hy
     exact ⟨r + s, map_add _ _ _⟩
 
+/--
+@isnad1 id=eq.1h3v.s7.59874f748b06 from=translated src=- shape=64c88b30 vocab=fe4217c4
+-/
 theorem ker_reduction (hk : Surjective (algebraMap 𝓞 k)) :
     RingHom.ker (reduction 𝓞 k ℛ) = (RingHom.ker (algebraMap 𝓞 k)).map (algebraMap 𝓞 ℛ) := by
   set I := RingHom.ker (algebraMap 𝓞 k) with hI
@@ -179,11 +206,17 @@ theorem ker_reduction (hk : Surjective (algebraMap 𝓞 k)) :
       TensorProduct.tmul_smul, TensorProduct.smul_tmul', ← Algebra.algebraMap_eq_smul_one, ho,
       TensorProduct.zero_tmul]
 
+/--
+@isnad1 id=eq.2h4v.s8.09be6fb1e2ec from=translated src=- shape=295ced49 vocab=98b1a056
+-/
 theorem ker_reduction_eq_span (hk : Surjective (algebraMap 𝓞 k)) {p : ℕ}
     (hker : RingHom.ker (algebraMap 𝓞 k) = Ideal.span {(p : 𝓞)}) :
     RingHom.ker (reduction 𝓞 k ℛ) = Ideal.span {(p : ℛ)} := by
   rw [ker_reduction hk, hker, Ideal.map_span, Set.image_singleton, map_natCast]
 
+/--
+@isnad1 id=eq.2h4v.s9.f3a013d4b104 from=translated src=- shape=fce039bb vocab=4745febf
+-/
 theorem natCast_eq_zero (hk : Surjective (algebraMap 𝓞 k)) {p : ℕ}
     (hker : RingHom.ker (algebraMap 𝓞 k) = Ideal.span {(p : 𝓞)}) : (p : k ⊗[𝓞] ℛ) = 0 := by
   have : (p : ℛ) ∈ RingHom.ker (reduction 𝓞 k ℛ) := by

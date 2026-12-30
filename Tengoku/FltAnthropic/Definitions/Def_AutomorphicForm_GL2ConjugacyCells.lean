@@ -37,18 +37,30 @@ def hyperbolicCell (K : Type*) [Field K] : Set (GL (Fin 2) K) :=
 def ellipticCell (K : Type*) [Field K] : Set (GL (Fin 2) K) :=
   {γ | IsEllipticType ((γ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)}
 
+/--
+@isnad1 id=iff.0h2v.s7.d20013183157 from=translated src=- shape=ad2f5934 vocab=2a1d2c04
+-/
 theorem mem_centralCell_iff {γ : GL (Fin 2) K} :
     γ ∈ centralCell K ↔ IsCentralType ((γ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) :=
   Iff.rfl
 
+/--
+@isnad1 id=iff.0h2v.s7.4fed0e5e5a6d from=translated src=- shape=ad2f5934 vocab=cf0e464c
+-/
 theorem mem_unipotentCell_iff {γ : GL (Fin 2) K} :
     γ ∈ unipotentCell K ↔ IsUnipotentType ((γ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) :=
   Iff.rfl
 
+/--
+@isnad1 id=iff.0h2v.s7.fbbd91b74811 from=translated src=- shape=ad2f5934 vocab=956747fb
+-/
 theorem mem_hyperbolicCell_iff {γ : GL (Fin 2) K} :
     γ ∈ hyperbolicCell K ↔ IsHyperbolicType ((γ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) :=
   Iff.rfl
 
+/--
+@isnad1 id=iff.0h2v.s7.0cffa0c5ce7c from=translated src=- shape=ad2f5934 vocab=b9c6d9ce
+-/
 theorem mem_ellipticCell_iff {γ : GL (Fin 2) K} :
     γ ∈ ellipticCell K ↔ IsEllipticType ((γ : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) :=
   Iff.rfl

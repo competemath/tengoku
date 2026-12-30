@@ -12,6 +12,9 @@ open NumberField NumberField.InfinitePlace.Completion Matrix Complex
 
 variable {F : Type} [Field F] [NumberField F]
 
+/--
+@isnad1 id=eq.0h1v.s8.a94ffeb4d01f from=translated src=- shape=0190e490 vocab=a8b4cb04
+-/
 theorem splitTorusGL2Complex_coe (z : ℂ) :
     (splitTorusGL2Complex z : Matrix (Fin 2) (Fin 2) ℂ) = !![Complex.exp z, 0; 0, Complex.exp (-z)] :=
   rfl
@@ -24,16 +27,25 @@ def archDirMatrixComplex : ArchDirComplex → Matrix (Fin 2) (Fin 2) ℂ
   | .iE => !![0, I; 0, 0]
   | .iFm => !![0, 0; I, 0]
 
+/--
+@isnad1 id=hasderiv.0h2v.s6.df2a3964ce88 from=translated src=- shape=6e0b42a2 vocab=7f0edd17
+-/
 theorem hasDerivAt_ofReal_mul_const (c : ℂ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => (s : ℂ) * c) c t := by
   simpa using (Complex.ofRealCLM.hasDerivAt (x := t)).mul_const c
 
+/--
+@isnad1 id=hasderiv.0h1v.s6.6d9c64bc2870 from=translated src=- shape=2c443d48 vocab=a4119832
+-/
 theorem hasDerivAt_cexp_ofReal_mul_const (c : ℂ) :
     HasDerivAt (fun s : ℝ => Complex.exp ((s : ℂ) * c)) c 0 := by
   have h := (Complex.hasDerivAt_exp ((0 : ℝ) * c)).comp (0 : ℝ) (hasDerivAt_ofReal_mul_const c 0)
   simp at h
   exact h
 
+/--
+@isnad1 id=hasderiv.0h1v.s6.d77fee80665e from=translated src=- shape=2cd38068 vocab=8a998b00
+-/
 theorem hasDerivAt_cexp_neg_ofReal_mul_const (c : ℂ) :
     HasDerivAt (fun s : ℝ => Complex.exp (-((s : ℂ) * c))) (-c) 0 := by
   have h0 : HasDerivAt (fun s : ℝ => -((s : ℂ) * c)) (-c) 0 := (hasDerivAt_ofReal_mul_const c 0).neg
@@ -43,6 +55,9 @@ theorem hasDerivAt_cexp_neg_ofReal_mul_const (c : ℂ) :
 
 set_option maxHeartbeats 1600000 in
 set_option synthInstance.maxHeartbeats 1600000 in
+/--
+@isnad1 id=hasderiv.0h3v.s7.63142616e890 from=translated src=- shape=14a2dc4c vocab=57c0a78f
+-/
 theorem hasDerivAt_archFlowMatrixComplex_apply (d : ArchDirComplex) (i j : Fin 2) :
     HasDerivAt (fun t : ℝ => (archFlowMatrixComplex d t : Matrix (Fin 2) (Fin 2) ℂ) i j)
       (archDirMatrixComplex d i j) 0 := by
@@ -62,6 +77,9 @@ theorem hasDerivAt_archFlowMatrixComplex_apply (d : ArchDirComplex) (i j : Fin 2
       | exact hasDerivAt_const _ _
       | exact e1 | exact e2 | exact e3 | exact e4 | exact e5 | exact e6
 
+/--
+@isnad1 id=eq.2h4v.s10.4b55a7356f9c from=translated src=- shape=10ade2f5 vocab=86cf642f
+-/
 theorem archComplexLiftAt_mul_archComplexGLAt {w : InfinitePlace F} (hw : w.IsComplex) {e : Fin 2 → Fin 2 → ℂ}
     (h : (Matrix.of e).det ≠ 0) (m : GL (Fin 2) ℂ) :
     archComplexLiftAt hw e * archComplexGLAt hw m =
@@ -76,6 +94,9 @@ theorem archComplexLiftAt_mul_archComplexGLAt {w : InfinitePlace F} (hw : w.IsCo
   ext i j
   simp [GeneralLinearGroup.mkOfDetNeZero]
 
+/--
+@isnad1 id=hasderiv.0h2v.s10.ca7fae59cabe from=translated src=- shape=a41c3521 vocab=14c5bc53
+-/
 theorem hasDerivAt_of_symm_mul_archFlowMatrixComplex (e : Fin 2 → Fin 2 → ℂ) (d : ArchDirComplex) :
     HasDerivAt
       (fun t : ℝ => (Matrix.of.symm (Matrix.of e * (archFlowMatrixComplex d t : Matrix (Fin 2) (Fin 2) ℂ)) :
@@ -88,10 +109,16 @@ theorem hasDerivAt_of_symm_mul_archFlowMatrixComplex (e : Fin 2 → Fin 2 → �
   simp only [Matrix.of_symm_apply, Matrix.mul_apply, Matrix.of_apply]
   exact HasDerivAt.fun_sum fun k _ => (hasDerivAt_archFlowMatrixComplex_apply d k j).const_mul (e i k)
 
+/--
+@isnad1 id=eq.0h2v.s9.813205feea52 from=translated src=- shape=92744cc2 vocab=c1fea0da
+-/
 theorem of_symm_mul_archFlowMatrixComplex_zero (e : Fin 2 → Fin 2 → ℂ) (d : ArchDirComplex) :
     (Matrix.of.symm (Matrix.of e * (archFlowMatrixComplex d 0 : Matrix (Fin 2) (Fin 2) ℂ)) : Fin 2 → Fin 2 → ℂ) = e := by
   rw [archFlowMatrixComplex_zero, Units.val_one, mul_one, Equiv.symm_apply_apply]
 
+/--
+@isnad1 id=eq.1h2v.s8.e20660d450bf from=translated src=- shape=0f7a0381 vocab=d58df6da
+-/
 theorem archComplexLiftAt_of_symm_one {w : InfinitePlace F} (hw : w.IsComplex) :
     archComplexLiftAt hw (Matrix.of.symm (1 : Matrix (Fin 2) (Fin 2) ℂ)) = 1 := by
   have hdet : (Matrix.of (Matrix.of.symm (1 : Matrix (Fin 2) (Fin 2) ℂ))).det ≠ 0 := by
@@ -102,6 +129,9 @@ theorem archComplexLiftAt_of_symm_one {w : InfinitePlace F} (hw : w.IsComplex) :
   ext i j
   simp [GeneralLinearGroup.mkOfDetNeZero]
 
+/--
+@isnad1 id=differen.2h5v.s8.f71587ca6f00 from=translated src=- shape=4bc33a1d vocab=03bd5e8e
+-/
 theorem IsArchSmoothAtComplex.differentiableAt_flow {w : InfinitePlace F} {hw : w.IsComplex}
     {φ : AdelicGL2 (𝓞 F) F → ℂ} (hφ : IsArchSmoothAtComplex hw φ) (d : ArchDirComplex) (g : AdelicGL2 (𝓞 F) F) :
     DifferentiableAt ℝ (fun t : ℝ => φ (g * archFlowAtComplex hw d t)) 0 := by
@@ -124,6 +154,9 @@ theorem IsArchSmoothAtComplex.differentiableAt_flow {w : InfinitePlace F} {hw : 
   simpa only [Function.comp_def] using
     (hdiff.hasFDerivAt.comp_hasDerivAt (0 : ℝ) (hasDerivAt_of_symm_mul_archFlowMatrixComplex _ d)).differentiableAt
 
+/--
+@isnad1 id=eq.3h5v.s8.44604c18b513 from=translated src=- shape=fde0201f vocab=8dcb5f76
+-/
 theorem archDerivAtComplex_add {w : InfinitePlace F} {hw : w.IsComplex} {φ ψ : AdelicGL2 (𝓞 F) F → ℂ}
     (hφ : IsArchSmoothAtComplex hw φ) (hψ : IsArchSmoothAtComplex hw ψ) (d : ArchDirComplex) :
     archDerivAtComplex hw d (φ + ψ) = archDerivAtComplex hw d φ + archDerivAtComplex hw d ψ := by
@@ -133,6 +166,9 @@ theorem archDerivAtComplex_add {w : InfinitePlace F} {hw : w.IsComplex} {φ ψ :
   simp only [Pi.add_apply]
   exact deriv_fun_add (hφ.differentiableAt_flow d g) (hψ.differentiableAt_flow d g)
 
+/--
+@isnad1 id=eq.1h5v.s7.c9fc948299db from=translated src=- shape=7c0209de vocab=a0c39d8b
+-/
 theorem archDerivAtComplex_smul {w : InfinitePlace F} (hw : w.IsComplex) (d : ArchDirComplex) (c : ℂ)
     (φ : AdelicGL2 (𝓞 F) F → ℂ) : archDerivAtComplex hw d (c • φ) = c • archDerivAtComplex hw d φ := by
   funext g
@@ -141,28 +177,43 @@ theorem archDerivAtComplex_smul {w : InfinitePlace F} (hw : w.IsComplex) (d : Ar
   simp only [Pi.smul_apply, smul_eq_mul]
   exact deriv_const_mul_field c
 
+/--
+@isnad1 id=isarchsm.3h4v.s7.9ba3f0912dc9 from=translated src=- shape=6c80c9c8 vocab=f3b0d35d
+-/
 theorem IsArchSmoothAtComplex.add {w : InfinitePlace F} {hw : w.IsComplex} {φ ψ : AdelicGL2 (𝓞 F) F → ℂ}
     (hφ : IsArchSmoothAtComplex hw φ) (hψ : IsArchSmoothAtComplex hw ψ) : IsArchSmoothAtComplex hw (φ + ψ) := by
   intro g
   show ContDiffOn ℝ (⊤ : ℕ∞) (fun e => φ (g * archComplexLiftAt hw e) + ψ (g * archComplexLiftAt hw e)) _
   exact (hφ g).add (hψ g)
 
+/--
+@isnad1 id=isarchsm.2h4v.s6.b732337af4fb from=translated src=- shape=94d9e948 vocab=2de7eb83
+-/
 theorem IsArchSmoothAtComplex.smul {w : InfinitePlace F} {hw : w.IsComplex} {φ : AdelicGL2 (𝓞 F) F → ℂ}
     (hφ : IsArchSmoothAtComplex hw φ) (c : ℂ) : IsArchSmoothAtComplex hw (c • φ) := by
   intro g
   show ContDiffOn ℝ (⊤ : ℕ∞) (fun e => c * φ (g * archComplexLiftAt hw e)) _
   exact contDiffOn_const.mul (hφ g)
 
+/--
+@isnad1 id=isarchsm.2h3v.s6.5d3946f4758c from=translated src=- shape=f0e9f4cd vocab=17b8c96b
+-/
 theorem IsArchSmoothAtComplex.neg {w : InfinitePlace F} {hw : w.IsComplex} {φ : AdelicGL2 (𝓞 F) F → ℂ}
     (hφ : IsArchSmoothAtComplex hw φ) : IsArchSmoothAtComplex hw (-φ) := by
   rw [← neg_one_smul ℂ φ]
   exact hφ.smul (-1)
 
+/--
+@isnad1 id=isarchsm.3h4v.s7.e3ad33cec1e9 from=translated src=- shape=6c80c9c8 vocab=4ab20361
+-/
 theorem IsArchSmoothAtComplex.sub {w : InfinitePlace F} {hw : w.IsComplex} {φ ψ : AdelicGL2 (𝓞 F) F → ℂ}
     (hφ : IsArchSmoothAtComplex hw φ) (hψ : IsArchSmoothAtComplex hw ψ) : IsArchSmoothAtComplex hw (φ - ψ) := by
   rw [sub_eq_add_neg]
   exact hφ.add hψ.neg
 
+/--
+@isnad1 id=eq.2h4v.s11.d15bb2543833 from=translated src=- shape=c456b241 vocab=0aff05c0
+-/
 theorem archComplexGLAt_mul_comm_of_glArch_eq_one {w : InfinitePlace F} (hw : w.IsComplex) (m : GL (Fin 2) ℂ)
     {k : AdelicGL2 (𝓞 F) F} (hk : AdelicLevel.glArch (𝓞 F) F k = 1) :
     archComplexGLAt hw m * k = k * archComplexGLAt hw m := by
@@ -171,6 +222,9 @@ theorem archComplexGLAt_mul_comm_of_glArch_eq_one {w : InfinitePlace F} (hw : w.
   · rw [map_mul, map_mul, hk, mul_one, one_mul]
   · rw [map_mul, map_mul, hfin, mul_one, one_mul]
 
+/--
+@isnad1 id=eq.2h4v.s10.6fc5d5a5e4ae from=translated src=- shape=30bd4fe3 vocab=2177c4ab
+-/
 theorem archComplexLiftAt_mul_comm_of_glArch_eq_one {w : InfinitePlace F} (hw : w.IsComplex) (e : Fin 2 → Fin 2 → ℂ)
     {k : AdelicGL2 (𝓞 F) F} (hk : AdelicLevel.glArch (𝓞 F) F k = 1) :
     archComplexLiftAt hw e * k = k * archComplexLiftAt hw e := by
@@ -179,11 +233,17 @@ theorem archComplexLiftAt_mul_comm_of_glArch_eq_one {w : InfinitePlace F} (hw : 
   · exact archComplexGLAt_mul_comm_of_glArch_eq_one hw _ hk
   · rw [one_mul, mul_one]
 
+/--
+@isnad1 id=eq.2h5v.s10.df60d5b479ee from=translated src=- shape=8057e597 vocab=110974e6
+-/
 theorem archFlowAtComplex_mul_comm_of_glArch_eq_one {w : InfinitePlace F} (hw : w.IsComplex) (d : ArchDirComplex)
     (t : ℝ) {k : AdelicGL2 (𝓞 F) F} (hk : AdelicLevel.glArch (𝓞 F) F k = 1) :
     archFlowAtComplex hw d t * k = k * archFlowAtComplex hw d t :=
   archComplexGLAt_mul_comm_of_glArch_eq_one hw _ hk
 
+/--
+@isnad1 id=isarchsm.3h4v.s10.f53f90ee4e9d from=translated src=- shape=989b2c8c vocab=d078b533
+-/
 theorem IsArchSmoothAtComplex.comp_mul_right {w : InfinitePlace F} {hw : w.IsComplex} {φ : AdelicGL2 (𝓞 F) F → ℂ}
     (hφ : IsArchSmoothAtComplex hw φ) {k : AdelicGL2 (𝓞 F) F} (hk : AdelicLevel.glArch (𝓞 F) F k = 1) :
     IsArchSmoothAtComplex hw fun g => φ (g * k) := by
@@ -196,6 +256,9 @@ theorem IsArchSmoothAtComplex.comp_mul_right {w : InfinitePlace F} {hw : w.IsCom
   rw [hfun]
   exact hφ (g * k)
 
+/--
+@isnad1 id=eq.2h5v.s10.5a3aeb69fe88 from=translated src=- shape=8c829493 vocab=1e937f71
+-/
 theorem archDerivAtComplex_comp_mul_right {w : InfinitePlace F} (hw : w.IsComplex) (d : ArchDirComplex)
     (φ : AdelicGL2 (𝓞 F) F → ℂ) {k : AdelicGL2 (𝓞 F) F} (hk : AdelicLevel.glArch (𝓞 F) F k = 1) :
     archDerivAtComplex hw d (fun g => φ (g * k)) = fun g => archDerivAtComplex hw d φ (g * k) := by
@@ -206,6 +269,9 @@ theorem archDerivAtComplex_comp_mul_right {w : InfinitePlace F} (hw : w.IsComple
   funext t
   rw [mul_assoc, archFlowAtComplex_mul_comm_of_glArch_eq_one hw d t hk, ← mul_assoc]
 
+/--
+@isnad1 id=eq.2h5v.s10.2d2bbb1b078f from=translated src=- shape=8c829493 vocab=6d5588d7
+-/
 theorem archDelAt_comp_mul_right {w : InfinitePlace F} (hw : w.IsComplex) (d : ArchDir)
     (φ : AdelicGL2 (𝓞 F) F → ℂ) {k : AdelicGL2 (𝓞 F) F} (hk : AdelicLevel.glArch (𝓞 F) F k = 1) :
     archDelAt hw d (fun g => φ (g * k)) = fun g => archDelAt hw d φ (g * k) := by
@@ -214,6 +280,9 @@ theorem archDelAt_comp_mul_right {w : InfinitePlace F} (hw : w.IsComplex) (d : A
   funext g
   simp only [Pi.smul_apply, Pi.sub_apply]
 
+/--
+@isnad1 id=eq.2h5v.s10.1737b3e6e3b4 from=translated src=- shape=8c829493 vocab=6ebae5f5
+-/
 theorem archDelBarAt_comp_mul_right {w : InfinitePlace F} (hw : w.IsComplex) (d : ArchDir)
     (φ : AdelicGL2 (𝓞 F) F → ℂ) {k : AdelicGL2 (𝓞 F) F} (hk : AdelicLevel.glArch (𝓞 F) F k = 1) :
     archDelBarAt hw d (fun g => φ (g * k)) = fun g => archDelBarAt hw d φ (g * k) := by
@@ -222,6 +291,9 @@ theorem archDelBarAt_comp_mul_right {w : InfinitePlace F} (hw : w.IsComplex) (d 
   funext g
   simp only [Pi.smul_apply, Pi.add_apply]
 
+/--
+@isnad1 id=eq.2h4v.s10.3722ae62845f from=translated src=- shape=1e15cf08 vocab=2d6f4411
+-/
 theorem archCasimirAtComplex_comp_mul_right {w : InfinitePlace F} (hw : w.IsComplex) (φ : AdelicGL2 (𝓞 F) F → ℂ)
     {k : AdelicGL2 (𝓞 F) F} (hk : AdelicLevel.glArch (𝓞 F) F k = 1) :
     archCasimirAtComplex hw (fun g => φ (g * k)) = fun g => archCasimirAtComplex hw φ (g * k) := by
@@ -231,6 +303,9 @@ theorem archCasimirAtComplex_comp_mul_right {w : InfinitePlace F} (hw : w.IsComp
   funext g
   simp only [Pi.neg_apply, Pi.add_apply, Pi.sub_apply, Pi.smul_apply]
 
+/--
+@isnad1 id=eq.2h4v.s10.fb8739d3aa30 from=translated src=- shape=1e15cf08 vocab=e9d5fd57
+-/
 theorem archCasimirBarAtComplex_comp_mul_right {w : InfinitePlace F} (hw : w.IsComplex)
     (φ : AdelicGL2 (𝓞 F) F → ℂ) {k : AdelicGL2 (𝓞 F) F} (hk : AdelicLevel.glArch (𝓞 F) F k = 1) :
     archCasimirBarAtComplex hw (fun g => φ (g * k)) = fun g => archCasimirBarAtComplex hw φ (g * k) := by
@@ -240,6 +315,9 @@ theorem archCasimirBarAtComplex_comp_mul_right {w : InfinitePlace F} (hw : w.IsC
   funext g
   simp only [Pi.neg_apply, Pi.add_apply, Pi.sub_apply, Pi.smul_apply]
 
+/--
+@isnad1 id=isarchsm.2h4v.s8.b04fa11e1e0e from=translated src=- shape=84ccfe17 vocab=9b14a1c8
+-/
 theorem IsArchSmoothAtComplex.comp_mul_left {w : InfinitePlace F} {hw : w.IsComplex} {φ : AdelicGL2 (𝓞 F) F → ℂ}
     (hφ : IsArchSmoothAtComplex hw φ) (h : AdelicGL2 (𝓞 F) F) : IsArchSmoothAtComplex hw fun g => φ (h * g) := by
   intro g
@@ -247,6 +325,9 @@ theorem IsArchSmoothAtComplex.comp_mul_left {w : InfinitePlace F} {hw : w.IsComp
   simp only [← mul_assoc]
   exact hφ (h * g)
 
+/--
+@isnad1 id=eq.1h5v.s8.d6938f72a13f from=translated src=- shape=e9f9c3ee vocab=2b836ada
+-/
 theorem archDerivAtComplex_comp_mul_left {w : InfinitePlace F} (hw : w.IsComplex) (d : ArchDirComplex)
     (φ : AdelicGL2 (𝓞 F) F → ℂ) (h : AdelicGL2 (𝓞 F) F) :
     archDerivAtComplex hw d (fun g => φ (h * g)) = fun g => archDerivAtComplex hw d φ (h * g) := by
@@ -255,6 +336,9 @@ theorem archDerivAtComplex_comp_mul_left {w : InfinitePlace F} (hw : w.IsComplex
     deriv (fun t : ℝ => φ (h * g * archFlowAtComplex hw d t)) 0
   simp only [mul_assoc]
 
+/--
+@isnad1 id=eq.1h3v.s11.99d696592f0f from=translated src=- shape=5a22bcf2 vocab=41a78eb6
+-/
 theorem archComplexGLAt_glEquivOfRingEquiv {w : InfinitePlace F} (hw : w.IsComplex) (k : GL (Fin 2) w.Completion) :
     archComplexGLAt hw (glEquivOfRingEquiv (ringEquivComplexOfIsComplex hw) k) = adelicArchGLInclAt F w k := by
   show adelicArchGLInclAt F w
@@ -269,6 +353,9 @@ def archComplexProjAt {w : InfinitePlace F} (hw : w.IsComplex) : AdelicGL2 (𝓞
   (glEquivOfRingEquiv (ringEquivComplexOfIsComplex hw)).toMonoidHom.comp
     ((AdelicLevel.archComponent F w).comp (AdelicLevel.glArch (𝓞 F) F))
 
+/--
+@isnad1 id=eq.1h3v.s10.a48afa22b651 from=translated src=- shape=11a9ae22 vocab=85629e20
+-/
 theorem archComplexProjAt_archComplexGLAt {w : InfinitePlace F} (hw : w.IsComplex) (m : GL (Fin 2) ℂ) :
     archComplexProjAt hw (archComplexGLAt hw m) = m := by
   have h1 : AdelicLevel.glArch (𝓞 F) F (archComplexGLAt hw m) =
@@ -284,28 +371,49 @@ theorem archComplexProjAt_archComplexGLAt {w : InfinitePlace F} (hw : w.IsComple
   rw [glEquivOfRingEquiv_apply_entry, glEquivOfRingEquiv_apply_entry]
   exact (ringEquivComplexOfIsComplex hw).apply_symm_apply _
 
+/--
+@isnad1 id=eq.0h1v.s8.883421dfde2c from=translated src=- shape=fc496862 vocab=27222edd
+-/
 theorem circleGL2_coe (ζ : ℂˣ) : (circleGL2 ζ : Matrix (Fin 2) (Fin 2) ℂ) = !![(ζ : ℂ), 0; 0, ((ζ⁻¹ : ℂˣ) : ℂ)] :=
   rfl
 
+/--
+@isnad1 id=eq.0h0v.s7.c10b1cbe2bf7 from=translated src=- shape=5051ddc3 vocab=9bbaa76e
+-/
 theorem circleGL2_one : circleGL2 1 = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [circleGL2]
 
+/--
+@isnad1 id=eq.0h2v.s7.ecc460e0777e from=translated src=- shape=240adfc6 vocab=bd907898
+-/
 theorem circleGL2_mul (ζ ζ' : ℂˣ) : circleGL2 (ζ * ζ') = circleGL2 ζ * circleGL2 ζ' := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [circleGL2, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
 
+/--
+@isnad1 id=eq.1h2v.s7.30b9af76cfeb from=translated src=- shape=52fb6574 vocab=68f8f8b6
+-/
 theorem archCircleAt_one {w : InfinitePlace F} (hw : w.IsComplex) : archCircleAt hw 1 = 1 := by
   rw [archCircleAt, circleGL2_one, map_one]
 
+/--
+@isnad1 id=eq.1h4v.s8.4615788bc6e0 from=translated src=- shape=734ebd50 vocab=622196bf
+-/
 theorem archCircleAt_mul {w : InfinitePlace F} (hw : w.IsComplex) (ζ ζ' : ℂˣ) :
     archCircleAt hw (ζ * ζ') = archCircleAt hw ζ * archCircleAt hw ζ' := by
   rw [archCircleAt, circleGL2_mul, map_mul]; rfl
 
+/--
+@isnad1 id=eq.2h4v.s10.38b86d71421d from=translated src=- shape=5af902b8 vocab=d072dfe4
+-/
 theorem archCircleAt_mul_comm_of_glArch_eq_one {w : InfinitePlace F} (hw : w.IsComplex) (ζ : ℂˣ)
     {k : AdelicGL2 (𝓞 F) F} (hk : AdelicLevel.glArch (𝓞 F) F k = 1) :
     archCircleAt hw ζ * k = k * archCircleAt hw ζ :=
   archComplexGLAt_mul_comm_of_glArch_eq_one hw _ hk
 
+/--
+@isnad1 id=hascircl.3h5v.s10.38688032f042 from=translated src=- shape=a4a588e0 vocab=1a48ea7e
+-/
 theorem HasCircleWeightAt.comp_mul_right {w : InfinitePlace F} {hw : w.IsComplex} {m : ℤ}
     {φ : AdelicGL2 (𝓞 F) F → ℂ} (hφ : HasCircleWeightAt hw m φ)
     {k : AdelicGL2 (𝓞 F) F} (hk : AdelicLevel.glArch (𝓞 F) F k = 1) :
@@ -315,11 +423,17 @@ theorem HasCircleWeightAt.comp_mul_right {w : InfinitePlace F} {hw : w.IsComplex
   rw [mul_assoc, archCircleAt_mul_comm_of_glArch_eq_one hw ζ hk, ← mul_assoc]
   exact hφ ζ hζ (g * k)
 
+/--
+@isnad1 id=hascircl.3h5v.s7.225ed36b1e69 from=translated src=- shape=8880a792 vocab=5ef47ce0
+-/
 theorem HasCircleWeightAt.add {w : InfinitePlace F} {hw : w.IsComplex} {m : ℤ} {φ ψ : AdelicGL2 (𝓞 F) F → ℂ}
     (hφ : HasCircleWeightAt hw m φ) (hψ : HasCircleWeightAt hw m ψ) : HasCircleWeightAt hw m (φ + ψ) := by
   intro ζ hζ g
   simp only [Pi.add_apply, hφ ζ hζ g, hψ ζ hζ g, mul_add]
 
+/--
+@isnad1 id=hascircl.2h5v.s7.a4356f1c39df from=translated src=- shape=20cc2a72 vocab=c5b46a62
+-/
 theorem HasCircleWeightAt.smul {w : InfinitePlace F} {hw : w.IsComplex} {m : ℤ} {φ : AdelicGL2 (𝓞 F) F → ℂ}
     (hφ : HasCircleWeightAt hw m φ) (c : ℂ) : HasCircleWeightAt hw m (c • φ) := by
   intro ζ hζ g

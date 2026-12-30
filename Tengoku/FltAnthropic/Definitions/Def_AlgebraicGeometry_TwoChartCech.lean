@@ -76,11 +76,17 @@ variable {R : Type u} [CommRing R] {𝒰 : Cover.{u, v} R} (S : Sections.{u, v, 
 
 def cechDiff : S.M0 × S.M1 →ₗ[R] S.M01 := (-S.r0).coprod S.r1
 
+/--
+@isnad1 id=eq.0h4v.s9.1bd2ebd7530d from=translated src=- shape=ed16a228 vocab=d1c705f1
+-/
 theorem cechDiff_apply (s : S.M0 × S.M1) : S.cechDiff s = S.r1 s.2 - S.r0 s.1 := by
   simp [cechDiff, LinearMap.coprod_apply, sub_eq_neg_add]
 
 abbrev H0 : Submodule R (S.M0 × S.M1) := LinearMap.ker S.cechDiff
 
+/--
+@isnad1 id=iff.0h4v.s9.4d1cfaf1b537 from=translated src=- shape=f4e59f17 vocab=c104402b
+-/
 theorem mem_H0_iff (s : S.M0 × S.M1) : s ∈ S.H0 ↔ S.r0 s.1 = S.r1 s.2 := by
   rw [LinearMap.mem_ker, cechDiff_apply, sub_eq_zero, eq_comm]
 
@@ -101,7 +107,13 @@ variable {R : Type u} [CommRing R] (𝒰 : Cover.{u, v} R)
   r0_smul a m := by simp
   r1_smul a m := by simp [mul_left_comm]
 
+/--
+@isnad1 id=eq.0h4v.s8.377738fb5e89 from=translated src=- shape=ed5077ac vocab=8e9368f0
+-/
 @[simp] theorem lineBundle_r0_apply (t : 𝒰.A01ˣ) (p : 𝒰.A0) : (𝒰.lineBundle t).r0 p = 𝒰.ρ0 p := rfl
+/--
+@isnad1 id=eq.0h4v.s8.9014bb159390 from=translated src=- shape=319c7fcf vocab=187770b4
+-/
 @[simp] theorem lineBundle_r1_apply (t : 𝒰.A01ˣ) (p : 𝒰.A1) :
     (𝒰.lineBundle t).r1 p = (t : 𝒰.A01) * 𝒰.ρ1 p := rfl
 

@@ -14,6 +14,9 @@ variable {G : Type w} [CommRing G] [Algebra R G]
 
 instance : IsScalarTower R F (F ⊗[R] G) := IsScalarTower.of_algebraMap_eq fun _ => rfl
 
+/--
+@isnad1 id=eq.0h5v.s9.3fb660ddd600 from=translated src=- shape=754b7d68 vocab=357f762f
+-/
 lemma _root_.Tengoku.FltAnthropic.one_tmul_smul (r : R) (g : G) :
     (1 : F) ⊗ₜ[R] (r • g) = (algebraMap R F r) • ((1 : F) ⊗ₜ[R] g) := by
   rw [TensorProduct.tmul_smul, algebraMap_smul]
@@ -44,25 +47,43 @@ def _root_.Tengoku.FltAnthropic.flatClosure (B : Subalgebra F (F ⊗[R] G)) : Su
     rw [h1, ← Algebra.TensorProduct.algebraMap_apply]
     exact B.algebraMap_mem _
 
+/--
+@isnad1 id=iff.0h5v.s9.be6b2121df96 from=translated src=- shape=fcc44cd4 vocab=71b53503
+-/
 @[simp]
 lemma _root_.Tengoku.FltAnthropic.mem_flatClosure_iff {B : Subalgebra F (F ⊗[R] G)} {g : G} :
     g ∈ flatClosure B ↔ (1 : F) ⊗ₜ[R] g ∈ B := Iff.rfl
 
+/--
+@isnad1 id=le.1h5v.s9.94bcfdb91a04 from=translated src=- shape=ae58c8eb vocab=87f52be9
+-/
 lemma _root_.Tengoku.FltAnthropic.flatClosure_mono {B B' : Subalgebra F (F ⊗[R] G)} (h : B ≤ B') :
     flatClosure B ≤ flatClosure B' := fun _ hg => h hg
 
+/--
+@isnad1 id=iff.0h5v.s9.8e06de44aaae from=translated src=- shape=85cccc6d vocab=4ac0fefe
+-/
 lemma _root_.Tengoku.FltAnthropic.le_flatClosure_iff {B : Subalgebra F (F ⊗[R] G)} {S : Subalgebra R G} :
     S ≤ flatClosure B ↔ ∀ g ∈ S, (1 : F) ⊗ₜ[R] g ∈ B := Iff.rfl
 
+/--
+@isnad1 id=finite.0h4v.s8.93582e1aaa0c from=translated src=- shape=db0ab7e1 vocab=6c3f9b9d
+-/
 theorem _root_.Tengoku.FltAnthropic.flatClosure_finite [IsNoetherianRing R] [Module.Finite R G]
     (B : Subalgebra F (F ⊗[R] G)) : Module.Finite R (flatClosure B) := by
   haveI : IsNoetherian R G := isNoetherian_of_isNoetherianRing_of_finite R G
   exact Module.Finite.iff_fg.mpr (IsNoetherian.noetherian (Subalgebra.toSubmodule (flatClosure B)))
 
+/--
+@isnad1 id=istorsio.0h4v.s8.0323962784d5 from=translated src=- shape=b9d6d8ac vocab=fb2793c7
+-/
 theorem _root_.Tengoku.FltAnthropic.flatClosure_isTorsionFree [Module.IsTorsionFree R G]
     (B : Subalgebra F (F ⊗[R] G)) : Module.IsTorsionFree R (flatClosure B) :=
   Function.Injective.moduleIsTorsionFree _ Subtype.coe_injective (fun _ _ => rfl)
 
+/--
+@isnad1 id=free.0h4v.s8.9235f72d6aaa from=translated src=- shape=35a66fd2 vocab=d53a11dd
+-/
 theorem _root_.Tengoku.FltAnthropic.flatClosure_free [IsDomain R] [IsPrincipalIdealRing R] [IsNoetherianRing R]
     [Module.Finite R G] [Module.IsTorsionFree R G]
     (B : Subalgebra F (F ⊗[R] G)) : Module.Free R (flatClosure B) := by
@@ -70,12 +91,18 @@ theorem _root_.Tengoku.FltAnthropic.flatClosure_free [IsDomain R] [IsPrincipalId
   haveI := flatClosure_isTorsionFree (R := R) (F := F) (G := G) B
   exact Module.free_of_finite_type_torsion_free'
 
+/--
+@isnad1 id=flat.0h4v.s8.d9066de7622b from=translated src=- shape=35a66fd2 vocab=4db42bdb
+-/
 theorem _root_.Tengoku.FltAnthropic.flatClosure_flat [IsDomain R] [IsPrincipalIdealRing R] [IsNoetherianRing R]
     [Module.Finite R G] [Module.IsTorsionFree R G]
     (B : Subalgebra F (F ⊗[R] G)) : Module.Flat R (flatClosure B) := by
   haveI := flatClosure_free (R := R) (F := F) (G := G) B
   exact Module.Flat.of_free
 
+/--
+@isnad1 id=ex.0h4v.s9.e2c3062975f5 from=translated src=- shape=2e486c0c vocab=b5bda6dd
+-/
 theorem _root_.Tengoku.FltAnthropic.exists_nonzero_smul_eq_one_tmul [IsDomain R] [IsFractionRing R F] (x : F ⊗[R] G) :
     ∃ (r : R) (g : G), r ≠ 0 ∧ (algebraMap R F r) • x = (1 : F) ⊗ₜ[R] g := by
   induction x with
@@ -94,6 +121,9 @@ theorem _root_.Tengoku.FltAnthropic.exists_nonzero_smul_eq_one_tmul [IsDomain R]
         rw [map_mul, mul_smul, e₂, ← one_tmul_smul]
       rw [smul_add, hx', hy', ← TensorProduct.tmul_add]
 
+/--
+@isnad1 id=ex.1h5v.s10.dd7014a87cc7 from=translated src=- shape=98d8ce73 vocab=7d3f5266
+-/
 theorem _root_.Tengoku.FltAnthropic.exists_nonzero_smul_mem_flatClosure [IsDomain R] [IsFractionRing R F]
     {B : Subalgebra F (F ⊗[R] G)} {x : F ⊗[R] G} (hx : x ∈ B) :
     ∃ (r : R) (g : G), r ≠ 0 ∧ g ∈ flatClosure B ∧
@@ -103,6 +133,9 @@ theorem _root_.Tengoku.FltAnthropic.exists_nonzero_smul_mem_flatClosure [IsDomai
   rw [mem_flatClosure_iff, ← e, Algebra.smul_def]
   exact mul_mem (B.algebraMap_mem _) hx
 
+/--
+@isnad1 id=eq.0h4v.s11.c1ea9c799597 from=translated src=- shape=3e129180 vocab=3104e67d
+-/
 theorem _root_.Tengoku.FltAnthropic.span_image_flatClosure [IsDomain R] [IsFractionRing R F]
     (B : Subalgebra F (F ⊗[R] G)) :
     Submodule.span F ((fun g : G => (1 : F) ⊗ₜ[R] g) '' (flatClosure B : Set G))
@@ -120,6 +153,9 @@ theorem _root_.Tengoku.FltAnthropic.span_image_flatClosure [IsDomain R] [IsFract
     rw [hxe]
     exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨g, hg, rfl⟩)
 
+/--
+@isnad1 id=istorsio.0h4v.s10.271a42243985 from=translated src=- shape=a62404c6 vocab=9ff25789
+-/
 theorem _root_.Tengoku.FltAnthropic.quotient_flatClosure_isTorsionFree [IsDomain R] [IsFractionRing R F]
     (B : Subalgebra F (F ⊗[R] G)) :
     Module.IsTorsionFree R (G ⧸ Subalgebra.toSubmodule (flatClosure B)) := by
@@ -139,11 +175,17 @@ theorem _root_.Tengoku.FltAnthropic.quotient_flatClosure_isTorsionFree [IsDomain
     exact mul_mem (B.algebraMap_mem _) hm
   rwa [smul_smul, inv_mul_cancel₀ hru, one_smul] at h2
 
+/--
+@isnad1 id=finite.0h4v.s10.72abb997ea2c from=translated src=- shape=3ccead7f vocab=b2c4b23f
+-/
 theorem _root_.Tengoku.FltAnthropic.quotient_flatClosure_finite [Module.Finite R G] (B : Subalgebra F (F ⊗[R] G)) :
     Module.Finite R (G ⧸ Subalgebra.toSubmodule (flatClosure B)) :=
   Module.Finite.of_surjective (Subalgebra.toSubmodule (flatClosure B)).mkQ
     (Submodule.Quotient.mk_surjective _)
 
+/--
+@isnad1 id=free.0h4v.s10.5b0890ef6ab3 from=translated src=- shape=345c5f74 vocab=2c695aa9
+-/
 theorem _root_.Tengoku.FltAnthropic.quotient_flatClosure_free [IsDomain R] [IsPrincipalIdealRing R] [IsFractionRing R F]
     [Module.Finite R G] (B : Subalgebra F (F ⊗[R] G)) :
     Module.Free R (G ⧸ Subalgebra.toSubmodule (flatClosure B)) := by
@@ -151,6 +193,9 @@ theorem _root_.Tengoku.FltAnthropic.quotient_flatClosure_free [IsDomain R] [IsPr
   haveI := quotient_flatClosure_finite (R := R) (F := F) (G := G) B
   exact Module.free_of_finite_type_torsion_free'
 
+/--
+@isnad1 id=ex.0h4v.s9.70b3f7920f95 from=translated src=- shape=61ca6030 vocab=858f4f51
+-/
 theorem _root_.Tengoku.FltAnthropic.exists_isCompl_flatClosure [IsDomain R] [IsPrincipalIdealRing R] [IsFractionRing R F]
     [Module.Finite R G] (B : Subalgebra F (F ⊗[R] G)) :
     ∃ C : Submodule R G, IsCompl (Subalgebra.toSubmodule (flatClosure B)) C := by

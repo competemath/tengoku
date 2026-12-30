@@ -24,6 +24,9 @@ def matrixSize {L : Type*} [NormedField L] (k : GL (Fin 3) L) : ℝ :=
   ∑ i : Fin 3, ∑ j : Fin 3,
     (‖(k : Matrix (Fin 3) (Fin 3) L) i j‖ + ‖((k⁻¹ : GL (Fin 3) L) : Matrix (Fin 3) (Fin 3) L) i j‖)
 
+/--
+@isnad1 id=le.0h2v.s5.01a5e05759f7 from=translated src=- shape=0ac22ba1 vocab=c5e6323d
+-/
 theorem matrixSize_nonneg {L : Type*} [NormedField L] (k : GL (Fin 3) L) : 0 ≤ matrixSize k :=
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => add_nonneg (norm_nonneg _) (norm_nonneg _)
 
@@ -43,6 +46,9 @@ def finGauge3 (g : AdelicGL 3 (𝓞 F) F) : ℝ :=
 def gauge3 (g : AdelicGL 3 (𝓞 F) F) : ℝ :=
   max 1 (archGauge3 F g * finGauge3 F g)
 
+/--
+@isnad1 id=le.0h2v.s5.e900dfcb9939 from=translated src=- shape=409726db vocab=25dc36c5
+-/
 theorem one_le_archGauge3 (g : AdelicGL 3 (𝓞 F) F) : 1 ≤ archGauge3 F g := by
   unfold archGauge3
   have h : 0 ≤ ∑ w : InfinitePlace F, matrixSize (archPlaceComponent3 F w g) :=

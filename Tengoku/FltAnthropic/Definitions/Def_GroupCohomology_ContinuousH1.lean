@@ -24,16 +24,25 @@ variable (M : Rep k G)
 def levelCocycles₁ : Submodule k (cocycles₁ M) :=
   (levelCochains₁ r M).comap (cocycles₁ M).subtype
 
+/--
+@isnad1 id=iff.0h5v.s12.44b7e215c662 from=translated src=- shape=eb9f3b7c vocab=9da4f559
+-/
 lemma mem_levelCocycles₁_iff (c : cocycles₁ M) : c ∈ levelCocycles₁ r M ↔ IsLevelConstant₁ r c :=
   Iff.rfl
 
 def continuousH1 : Submodule k (H1 M) :=
   (levelCocycles₁ r M).map (H1π M).hom
 
+/--
+@isnad1 id=iff.0h5v.s13.847f06e8b10f from=translated src=- shape=b2ffa133 vocab=123c3d9b
+-/
 lemma mem_continuousH1_iff (x : H1 M) :
     x ∈ continuousH1 r M ↔ ∃ c : cocycles₁ M, IsLevelConstant₁ r c ∧ (H1π M).hom c = x := by
   simp only [continuousH1, Submodule.mem_map, mem_levelCocycles₁_iff]
 
+/--
+@isnad1 id=mem.1h5v.s13.eb414075f686 from=translated src=- shape=c5c372f8 vocab=123c3d9b
+-/
 lemma H1π_mem_continuousH1 {c : cocycles₁ M} (hc : IsLevelConstant₁ r c) :
     (H1π M).hom c ∈ continuousH1 r M :=
   (mem_continuousH1_iff r M _).2 ⟨c, hc, rfl⟩
@@ -62,9 +71,15 @@ open Classical in
 def preimageFun (b : B) : A :=
   if h : ∃ a : A, φ.hom a = b then h.choose else 0
 
+/--
+@isnad1 id=eq.1h6v.s9.8fe1e9c309f3 from=translated src=- shape=1919d496 vocab=3803d4ab
+-/
 lemma apply_preimageFun {b : B} (h : ∃ a : A, φ.hom a = b) : φ.hom (preimageFun φ b) = b := by
   rw [preimageFun, dite_eq_left h]; exact h.choose_spec
 
+/--
+@isnad1 id=eq.1h6v.s9.9e9948838c70 from=translated src=- shape=c8e78d26 vocab=492d9ef8
+-/
 lemma preimageFun_apply (hφ : Function.Injective φ.hom) (a : A) : preimageFun φ (φ.hom a) = a :=
   hφ (apply_preimageFun φ ⟨a, rfl⟩)
 

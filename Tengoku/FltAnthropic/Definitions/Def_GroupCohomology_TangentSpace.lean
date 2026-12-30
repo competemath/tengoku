@@ -18,11 +18,17 @@ def adjointAux (u : Aˣ) : A →ₗ[k] A where
   map_smul' c a := by
     rw [RingHom.id_apply, Algebra.mul_smul_comm, Algebra.smul_mul_assoc]
 
+/--
+@isnad1 id=eq.0h2v.s7.44ffdc84e529 from=translated src=- shape=1d14cb5c vocab=b7e59e96
+-/
 @[simp]
 lemma adjointAux_one : adjointAux k (1 : Aˣ) = LinearMap.id := by
   ext a
   simp
 
+/--
+@isnad1 id=eq.0h4v.s7.38a5065a60c9 from=translated src=- shape=311f5a28 vocab=2fe42283
+-/
 lemma adjointAux_mul (u v : Aˣ) :
     adjointAux k (u * v) = (adjointAux k u).comp (adjointAux k v) := by
   ext a
@@ -37,6 +43,9 @@ def adjoint (ρ₀ : G →* Aˣ) : Representation k G A where
     ext a
     simp only [map_mul, adjointAux_mul, LinearMap.comp_apply, mul_apply_eq_comp]
 
+/--
+@isnad1 id=eq.0h6v.s9.05610a7852f3 from=translated src=- shape=62a004e5 vocab=e8789828
+-/
 @[simp]
 lemma adjoint_apply (ρ₀ : G →* Aˣ) (g : G) (a : A) :
     adjoint k ρ₀ g a = ↑(ρ₀ g) * a * ↑(ρ₀ g)⁻¹ := rfl
@@ -64,21 +73,39 @@ def dualUnit (u : Aˣ) (m : A) : (A[ε])ˣ where
         ← mul_assoc]
       exact add_neg_cancel _
 
+/--
+@isnad1 id=eq.0h3v.s6.75442cdb1308 from=translated src=- shape=6aa22b00 vocab=fd8599d6
+-/
 @[simp] lemma dualUnit_val_fst (u : Aˣ) (m : A) : (dualUnit u m : A[ε]).fst = ↑u := rfl
 
+/--
+@isnad1 id=eq.0h3v.s6.994f4f5fcf8e from=translated src=- shape=db4f60a6 vocab=a4f57b95
+-/
 @[simp] lemma dualUnit_val_snd (u : Aˣ) (m : A) : (dualUnit u m : A[ε]).snd = m * ↑u := rfl
 
+/--
+@isnad1 id=eq.0h3v.s7.baa61d69dc35 from=translated src=- shape=61a0c0d1 vocab=3f6f2e42
+-/
 @[simp] lemma dualUnit_inv_val_fst (u : Aˣ) (m : A) :
     (((dualUnit u m)⁻¹ : (A[ε])ˣ) : A[ε]).fst = ↑u⁻¹ := rfl
 
+/--
+@isnad1 id=eq.0h3v.s7.7f1fe96bdfe1 from=translated src=- shape=1b79a27c vocab=e5c361fa
+-/
 @[simp] lemma dualUnit_inv_val_snd (u : Aˣ) (m : A) :
     (((dualUnit u m)⁻¹ : (A[ε])ˣ) : A[ε]).snd = -(↑u⁻¹ * m) := rfl
 
+/--
+@isnad1 id=eq.0h1v.s8.f26f507eecc7 from=translated src=- shape=ae314d8c vocab=b3437d5a
+-/
 @[simp]
 lemma dualUnit_one_zero : dualUnit (1 : Aˣ) (0 : A) = 1 := by
   apply Units.ext
   exact TrivSqZeroExt.ext (by simp) (by simp)
 
+/--
+@isnad1 id=eq.0h5v.s8.19244c34d8e6 from=translated src=- shape=4e65743c vocab=8182971d
+-/
 lemma dualUnit_mul_dualUnit (u v : Aˣ) (m n : A) :
     dualUnit u m * dualUnit v n = dualUnit (u * v) (↑u * n * ↑u⁻¹ + m) := by
   apply Units.ext
@@ -106,6 +133,9 @@ noncomputable abbrev adjointRep (k : Type u) [CommRing k] [Algebra k A] (ρ₀ :
     Rep k G :=
   Rep.of (Representation.adjoint k ρ₀)
 
+/--
+@isnad1 id=eq.0h6v.s11.3cab72750614 from=translated src=- shape=2120186e vocab=e38cef4b
+-/
 @[simp]
 lemma adjointRep_ρ_apply (ρ₀ : G →* Aˣ) (g : G) (a : A) :
     (adjointRep k ρ₀).ρ g a = ↑(ρ₀ g) * a * ↑(ρ₀ g)⁻¹ := rfl
@@ -116,6 +146,9 @@ def IsDualLift (ρ₀ : G →* Aˣ) (ρ : G →* (A[ε])ˣ) : Prop :=
 def dualLiftToCochain (ρ₀ : G →* Aˣ) (ρ : G →* (A[ε])ˣ) (g : G) : A :=
   ((ρ g : A[ε])).snd * ↑(ρ₀ g)⁻¹
 
+/--
+@isnad1 id=eq.3h5v.s9.b2e8f02f8626 from=translated src=- shape=2d659340 vocab=a7a6db1e
+-/
 lemma dualLift_ext {ρ₀ : G →* Aˣ} {ρ ρ' : G →* (A[ε])ˣ}
     (hρ : IsDualLift ρ₀ ρ) (hρ' : IsDualLift ρ₀ ρ')
     (h : dualLiftToCochain ρ₀ ρ = dualLiftToCochain ρ₀ ρ') : ρ = ρ' := by
@@ -123,6 +156,9 @@ lemma dualLift_ext {ρ₀ : G →* Aˣ} {ρ ρ' : G →* (A[ε])ˣ}
   rw [eq_dualUnit_of_fst_eq (hρ g), eq_dualUnit_of_fst_eq (hρ' g)]
   exact congrArg _ (congrFun h g)
 
+/--
+@isnad1 id=mem.1h5v.s9.40d362964892 from=translated src=- shape=61a6d56d vocab=92dfec1a
+-/
 lemma dualLiftToCochain_mem_cocycles₁ {ρ₀ : G →* Aˣ} {ρ : G →* (A[ε])ˣ}
     (hρ : IsDualLift ρ₀ ρ) :
     dualLiftToCochain ρ₀ ρ ∈ cocycles₁ (adjointRep k ρ₀) := by
@@ -139,6 +175,9 @@ noncomputable def dualLiftToCocycle (k : Type u) [CommRing k] [Algebra k A]
     cocycles₁ (adjointRep k ρ₀) :=
   ⟨dualLiftToCochain ρ₀ ρ, dualLiftToCochain_mem_cocycles₁ hρ⟩
 
+/--
+@isnad1 id=eq.1h5v.s10.cbf4580942cc from=translated src=- shape=1764ed57 vocab=c94a2b4b
+-/
 @[simp]
 lemma dualLiftToCocycle_coe {ρ₀ : G →* Aˣ} {ρ : G →* (A[ε])ˣ} (hρ : IsDualLift ρ₀ ρ) :
     ((dualLiftToCocycle k hρ : cocycles₁ (adjointRep k ρ₀)) : G → A)
@@ -155,10 +194,16 @@ noncomputable def cocycleToDualLift (ρ₀ : G →* Aˣ) (c : cocycles₁ (adjoi
     congr 1
     exact (mem_cocycles₁_iff (A := adjointRep k ρ₀) (c : G → A)).mp c.2 g h
 
+/--
+@isnad1 id=eq.0h6v.s11.57909ffff73f from=translated src=- shape=23f83453 vocab=5c3eabd4
+-/
 @[simp]
 lemma cocycleToDualLift_apply (ρ₀ : G →* Aˣ) (c : cocycles₁ (adjointRep k ρ₀)) (g : G) :
     cocycleToDualLift ρ₀ c g = dualUnit (ρ₀ g) (c g) := rfl
 
+/--
+@isnad1 id=isdualli.0h5v.s9.61a01204b7b0 from=translated src=- shape=644768a1 vocab=6d83e086
+-/
 lemma isDualLift_cocycleToDualLift (ρ₀ : G →* Aˣ) (c : cocycles₁ (adjointRep k ρ₀)) :
     IsDualLift ρ₀ (cocycleToDualLift ρ₀ c) := fun _ => rfl
 
@@ -180,10 +225,16 @@ noncomputable def dualLiftEquivCocycles₁ (k : Type u) [CommRing k] [Algebra k 
     rw [dualUnit_val_snd]
     exact Units.mul_inv_cancel_right _ _
 
+/--
+@isnad1 id=eq.0h5v.s12.dca3d7ca09c1 from=translated src=- shape=b1e60408 vocab=c01c62bc
+-/
 @[simp]
 lemma dualLiftEquivCocycles₁_apply (ρ₀ : G →* Aˣ) (ρ : {ρ : G →* (A[ε])ˣ // IsDualLift ρ₀ ρ}) :
     dualLiftEquivCocycles₁ k ρ₀ ρ = dualLiftToCocycle k ρ.2 := rfl
 
+/--
+@isnad1 id=eq.0h5v.s13.d0f05056ac78 from=translated src=- shape=37c10066 vocab=1e1d11ca
+-/
 @[simp]
 lemma dualLiftEquivCocycles₁_symm_apply (ρ₀ : G →* Aˣ) (c : cocycles₁ (adjointRep k ρ₀)) :
     ((dualLiftEquivCocycles₁ k ρ₀).symm c : G →* (A[ε])ˣ) = cocycleToDualLift ρ₀ c := rfl

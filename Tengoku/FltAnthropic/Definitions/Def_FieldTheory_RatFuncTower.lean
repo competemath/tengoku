@@ -17,6 +17,9 @@ scoped instance algebraRatPoly : Algebra (Polynomial ℚ) K0 :=
   ((algebraMap (Polynomial (AlgebraicClosure ℚ)) K0).comp
     (Polynomial.mapRingHom (algebraMap ℚ (AlgebraicClosure ℚ)))).toAlgebra
 
+/--
+@isnad1 id=eq.0h1v.s11.f18cf854778b from=translated src=- shape=52b3e9f2 vocab=e0813163
+-/
 theorem algebraMap_ratPoly_apply (p : Polynomial ℚ) :
     algebraMap (Polynomial ℚ) K0 p =
       algebraMap (Polynomial (AlgebraicClosure ℚ)) K0

@@ -15,16 +15,25 @@ def hahnTwistFun (χ : Multiplicative ℚ →* Rˣ) (x : HahnSeries ℚ R) : Hah
     simp only [Function.mem_support] at ha ⊢
     exact fun h => ha (by rw [h, mul_zero])
 
+/--
+@isnad1 id=eq.0h4v.s7.4b1cfb765d88 from=translated src=- shape=7111beed vocab=353886f0
+-/
 theorem coeff_hahnTwistFun (χ : Multiplicative ℚ →* Rˣ) (x : HahnSeries ℚ R) (a : ℚ) :
     (hahnTwistFun χ x).coeff a = χ (Multiplicative.ofAdd a) * x.coeff a :=
   rfl
 
+/--
+@isnad1 id=eq.0h3v.s6.f420c359a617 from=translated src=- shape=d7d8499a vocab=070ee43c
+-/
 theorem support_hahnTwistFun (χ : Multiplicative ℚ →* Rˣ) (x : HahnSeries ℚ R) :
     (hahnTwistFun χ x).support = x.support := by
   ext a
   rw [mem_support, mem_support, coeff_hahnTwistFun]
   exact not_congr (Units.mul_right_eq_zero _)
 
+/--
+@isnad1 id=eq.0h4v.s8.57d5fc42459d from=translated src=- shape=c2a97135 vocab=60fae013
+-/
 theorem hahnTwistFun_single (χ : Multiplicative ℚ →* Rˣ) (a : ℚ) (r : R) :
     hahnTwistFun χ (single a r) = single a (χ (Multiplicative.ofAdd a) * r) := by
   ext b
@@ -39,6 +48,9 @@ variable (R) in
 def MonoChar : Subgroup (Multiplicative ℚ →* Rˣ) :=
   (MonoidHom.eval (Multiplicative.ofAdd (1 : ℚ))).ker
 
+/--
+@isnad1 id=iff.0h2v.s9.2f59fe6bdf71 from=translated src=- shape=657c35de vocab=15d0e8d5
+-/
 theorem mem_monoChar_iff {χ : Multiplicative ℚ →* Rˣ} :
     χ ∈ MonoChar R ↔ χ (Multiplicative.ofAdd (1 : ℚ)) = 1 :=
   Iff.rfl
@@ -51,6 +63,9 @@ open WeierstrassCurve
 
 variable {k K : Type*} [Field k] [Field K] [Algebra k K]
 
+/--
+@isnad1 id=nonsingu.2h6v.s9.98ac0ac10905 from=translated src=- shape=37a7c0f2 vocab=d79706ea
+-/
 theorem nonsingular_of_fixed (σ : K ≃ₐ[k] K) (E : WeierstrassCurve K)
     (hE : E.map (σ : K →+* K) = E) {x y : K} (h : E.toAffine.Nonsingular x y) :
     E.toAffine.Nonsingular (σ x) (σ y) := by

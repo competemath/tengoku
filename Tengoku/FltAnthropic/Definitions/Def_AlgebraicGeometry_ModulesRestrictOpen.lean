@@ -47,12 +47,18 @@ noncomputable def restrictPresheaf₀ : X.PresheafOfModules ⥤ (U : Scheme.{u})
 
 noncomputable def restrictPresheafIsoRestrictPresheaf₀ : restrictPresheaf U ≅ restrictPresheaf₀ U := Iso.refl _
 
+/--
+@isnad1 id=eq.0h4v.s12.03d746b107e9 from=translated src=- shape=a0ecd63c vocab=2a241a51
+-/
 lemma restrictPresheaf_obj_obj (P : X.PresheafOfModules) (V : (U : Scheme.{u}).Opensᵒᵖ) :
     (((restrictPresheaf U).obj P).obj V : Type u) = P.obj (Opposite.op (U.ι ''ᵁ V.unop)) := rfl
 
 noncomputable def restrictOpen : X.Modules ⥤ (U : Scheme.{u}).Modules :=
   SheafOfModules.pushforward.{u} (F := U.ι.opensFunctor) ⟨restrictPresheafRingHom U⟩
 
+/--
+@isnad1 id=eq.0h3v.s10.2914d701a020 from=translated src=- shape=1bf72ddb vocab=7c18624c
+-/
 lemma restrictOpen_obj_val (M : X.Modules) :
     ((restrictOpen U).obj M).val = (restrictPresheaf U).obj M.val := rfl
 

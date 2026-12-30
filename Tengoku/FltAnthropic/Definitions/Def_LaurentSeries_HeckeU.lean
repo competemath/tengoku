@@ -7,6 +7,9 @@ set_option autoImplicit false
 
 namespace LaurentSeries
 
+/--
+@isnad1 id=bddbelow.1h3v.s5.33f4f7a2a58e from=translated src=- shape=70889d82 vocab=b058e6ab
+-/
 theorem bddBelow_support_coeff_mul {R : Type*} [Zero R] (f : LaurentSeries R) (ℓ : ℕ) (hℓ : 0 < ℓ) :
     BddBelow (Function.support fun n : ℤ => f.coeff (ℓ * n)) := by
   by_cases hS : (Function.support f.coeff).Nonempty
@@ -31,6 +34,9 @@ noncomputable def heckeU (R : Type*) [CommRing R] (ℓ : ℕ) (hℓ : 0 < ℓ) :
     ext n
     simp [HahnSeries.ofSuppBddBelow_coeff]
 
+/--
+@isnad1 id=eq.1h4v.s8.808ec969946d from=translated src=- shape=6f7811c3 vocab=c166188d
+-/
 @[simp]
 theorem coeff_heckeU (R : Type*) [CommRing R] (ℓ : ℕ) (hℓ : 0 < ℓ) (f : LaurentSeries R) (n : ℤ) :
     (heckeU R ℓ hℓ f).coeff n = f.coeff (ℓ * n) :=

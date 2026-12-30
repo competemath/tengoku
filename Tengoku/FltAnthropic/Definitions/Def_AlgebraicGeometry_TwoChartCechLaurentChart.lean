@@ -13,10 +13,16 @@ namespace LaurentSeries
 
 variable (R : Type*) [CommRing R]
 
+/--
+@isnad1 id=eq.0h3v.s8.8daf2ff7f585 from=translated src=- shape=3d5da688 vocab=c7461f9f
+-/
 theorem derivative_coeff (x : LaurentSeries R) (n : ℤ) :
     (derivative R x).coeff n = (n + 1) • x.coeff (n + 1) := by
   simp only [derivative_apply, hasseDeriv_coeff, Nat.cast_one, Ring.choose_one_right]
 
+/--
+@isnad1 id=eq.0h3v.s10.9bacdaae6f62 from=translated src=- shape=b673eb58 vocab=a59ee8cf
+-/
 theorem derivative_single_one_mul (n : ℤ) (x : LaurentSeries R) :
     derivative R (HahnSeries.single n (1 : R) * x) =
       HahnSeries.single (n - 1) (n : R) * x + HahnSeries.single n (1 : R) * derivative R x := by
@@ -26,6 +32,9 @@ theorem derivative_single_one_mul (n : ℤ) (x : LaurentSeries R) :
   push_cast
   ring
 
+/--
+@isnad1 id=eq.1h3v.s7.530a21d88e35 from=translated src=- shape=8a4291ab vocab=6ca2f719
+-/
 theorem coeff_ofPowerSeries_of_neg (p : PowerSeries R) {m : ℤ} (hm : m < 0) :
     (HahnSeries.ofPowerSeries ℤ R p).coeff m = 0 := by
   rw [HahnSeries.ofPowerSeries_apply]
@@ -36,21 +45,36 @@ theorem coeff_ofPowerSeries_of_neg (p : PowerSeries R) {m : ℤ} (hm : m < 0) :
 
 def residue : LaurentSeries R →ₗ[R] R := HahnSeries.coeff.linearMap (-1)
 
+/--
+@isnad1 id=eq.0h2v.s7.f02fe74951dc from=translated src=- shape=9b3e63db vocab=b6bceba1
+-/
 @[simp] theorem residue_apply (x : LaurentSeries R) : residue R x = x.coeff (-1) := rfl
 
+/--
+@isnad1 id=eq.0h2v.s8.7723864a8e09 from=translated src=- shape=397bd32b vocab=7d653954
+-/
 theorem residue_ofPowerSeries (p : PowerSeries R) : residue R (HahnSeries.ofPowerSeries ℤ R p) = 0 :=
   coeff_ofPowerSeries_of_neg R p (by norm_num)
 
+/--
+@isnad1 id=eq.0h1v.s9.e4495c66cdad from=translated src=- shape=f8a4e116 vocab=3c1a056d
+-/
 theorem residue_single_neg_one_mul_derivative_single_one :
     residue R (HahnSeries.single (-1) (1 : R) * derivative R (HahnSeries.single 1 (1 : R))) = 1 := by
   rw [residue_apply, HahnSeries.coeff_single_mul, one_mul, derivative_coeff, HahnSeries.coeff_single]
   norm_num
 
+/--
+@isnad1 id=eq.0h4v.s9.5cefc6125d90 from=translated src=- shape=9b9fb79a vocab=bc8f5a83
+-/
 theorem map_derivative {S : Type*} [CommRing S] (τ : R →+* S) (x : LaurentSeries R) :
     (derivative R x).map τ = derivative S (x.map τ) := by
   ext n
   rw [HahnSeries.map_coeff, derivative_coeff, derivative_coeff, HahnSeries.map_coeff, map_zsmul]
 
+/--
+@isnad1 id=eq.0h4v.s9.a5d89925a9a9 from=translated src=- shape=af1f76b6 vocab=18bb0ae8
+-/
 theorem residue_map {S : Type*} [CommRing S] (τ : R →+* S) (x : LaurentSeries R) :
     residue S (x.map τ) = τ (residue R x) := by
   rw [residue_apply, residue_apply, HahnSeries.map_coeff]
@@ -73,9 +97,15 @@ variable {𝒰 : Cover.{u, v} R} (Λ : 𝒰.LaurentChart)
 
 abbrev expandModule : Module 𝒰.A01 (LaurentSeries R) := Module.compHom (LaurentSeries R) Λ.expand
 
+/--
+@isnad1 id=eq.0h5v.s8.b285bc6fddef from=translated src=- shape=aadb09d4 vocab=97ec7ba2
+-/
 theorem expand_smul (r : R) (a : 𝒰.A01) : Λ.expand (r • a) = r • Λ.expand a := by
   rw [Algebra.smul_def, map_mul, expand_algebraMap, HahnSeries.C_mul_eq_smul]
 
+/--
+@isnad1 id=isscalar.0h3v.s8.0970e11ed939 from=translated src=- shape=d62d06f3 vocab=3a08b4bf
+-/
 theorem isScalarTower_expandModule :
     letI := Λ.expandModule
     IsScalarTower R 𝒰.A01 (LaurentSeries R) :=
@@ -89,11 +119,17 @@ def expandLinear : 𝒰.A01 →ₗ[R] LaurentSeries R where
   map_add' := map_add _
   map_smul' := Λ.expand_smul
 
+/--
+@isnad1 id=eq.0h4v.s8.2473f7d6bd11 from=translated src=- shape=3dfa7774 vocab=5e6f4785
+-/
 @[simp] theorem expandLinear_apply (a : 𝒰.A01) : Λ.expandLinear a = Λ.expand a := rfl
 
 def IsRegular {B : Type*} [CommRing B] [Algebra R B] (ρ : B →ₐ[R] 𝒰.A01) : Prop :=
   ∀ b : B, Λ.expand (ρ b) ∈ (HahnSeries.ofPowerSeries ℤ R).range
 
+/--
+@isnad1 id=ex.1h6v.s8.d65b1ed674e0 from=translated src=- shape=72021324 vocab=49bd5cb6
+-/
 theorem IsRegular.exists_eq_ofPowerSeries {B : Type*} [CommRing B] [Algebra R B] {ρ : B →ₐ[R] 𝒰.A01}
     (h : Λ.IsRegular ρ) (b : B) : ∃ p : PowerSeries R, HahnSeries.ofPowerSeries ℤ R p = Λ.expand (ρ b) :=
   h b

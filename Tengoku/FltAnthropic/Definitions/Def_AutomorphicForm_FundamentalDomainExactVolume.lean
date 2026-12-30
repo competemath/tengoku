@@ -20,6 +20,9 @@ private lemma density_eq_ofReal_rpow {y : ℝ} (hy : 0 < y) :
     show (-2 : ℝ) = -((2 : ℕ) : ℝ) by norm_num, Real.rpow_neg hy.le, Real.rpow_natCast,
     one_div, inv_pow]
 
+/--
+@isnad1 id=eq.1h1v.s6.aeb297359491 from=translated src=- shape=c59cf1d0 vocab=1dd4f94f
+-/
 theorem setLIntegral_Ici_density {c : ℝ} (hc : 0 < c) :
     ∫⁻ y in Set.Ici c, (((1 / ‖y‖₊) ^ 2 : ℝ≥0) : ℝ≥0∞) = ENNReal.ofReal c⁻¹ := by
 
@@ -54,6 +57,9 @@ private lemma continuousOn_inv_sqrt :
     have hpos : (0 : ℝ) < 1 - x ^ 2 := by nlinarith
     exact ne_of_gt (Real.sqrt_pos.mpr hpos)
 
+/--
+@isnad1 id=eq.0h0v.s6.8f826e797404 from=translated src=- shape=c4e8b4fa vocab=cf38d3f3
+-/
 theorem integral_inv_sqrt_one_sub_sq :
     ∫ x in (-(1 / 2) : ℝ)..(1 / 2), (Real.sqrt (1 - x ^ 2))⁻¹ = Real.pi / 3 := by
   have hderiv : ∀ x ∈ Set.uIcc (-(1 / 2) : ℝ) (1 / 2),
@@ -70,6 +76,9 @@ theorem integral_inv_sqrt_one_sub_sq :
 
 def lowerArc (x : ℝ) : ℝ := Real.sqrt (1 - x ^ 2)
 
+/--
+@isnad1 id=lt.1h1v.s6.6be07602470a from=translated src=- shape=1b0e00c4 vocab=0c60ca31
+-/
 lemma lowerArc_pos {x : ℝ} (hx : x ∈ Set.Icc (-(1 / 2) : ℝ) (1 / 2)) : 0 < lowerArc x := by
   have hx2 : x ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by
     apply sq_le_sq'
@@ -81,6 +90,9 @@ lemma lowerArc_pos {x : ℝ} (hx : x ∈ Set.Icc (-(1 / 2) : ℝ) (1 / 2)) : 0 <
 def regionD : Set (ℝ × ℝ) :=
   {p : ℝ × ℝ | p.1 ∈ Set.Icc (-(1 / 2) : ℝ) (1 / 2) ∧ lowerArc p.1 ≤ p.2}
 
+/--
+@isnad1 id=eq.0h0v.s5.ce7bb010b133 from=translated src=- shape=dbb05052 vocab=12b97eb9
+-/
 lemma image_image_fd :
     Complex.measurableEquivRealProd '' (UpperHalfPlane.coe '' 𝒟) = regionD := by
   ext p

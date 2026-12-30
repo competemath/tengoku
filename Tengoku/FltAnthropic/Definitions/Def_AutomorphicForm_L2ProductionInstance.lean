@@ -17,24 +17,42 @@ namespace FLT.L2ProductionInstance
 
 open FLT.Gamma0FundamentalSet FLT.L2Carrier
 
+/--
+@isnad1 id=isclosed.0h1v.s7.e9c845c33b7d from=translated src=- shape=eb1a4cad vocab=451b2c3f
+-/
 theorem isClosed_smul_fd (γ : SL(2, ℤ)) : IsClosed (γ • 𝒟) :=
   ModularGroup.isClosed_fd.smul γ
 
+/--
+@isnad1 id=measurab.0h1v.s7.815cb8178bab from=translated src=- shape=eb1a4cad vocab=c25f5608
+-/
 theorem measurableSet_smul_fd (γ : SL(2, ℤ)) : MeasurableSet (γ • 𝒟) :=
   (isClosed_smul_fd γ).measurableSet
 
+/--
+@isnad1 id=countabl.0h0v.s4.cfea584b0f54 from=translated src=- shape=b781e9e2 vocab=cea6f078
+-/
 instance countable_SL2Z : Countable SL(2, ℤ) :=
   haveI : Countable (Matrix (Fin 2) (Fin 2) ℤ) :=
     inferInstanceAs (Countable (Fin 2 → Fin 2 → ℤ))
   inferInstanceAs (Countable { A : Matrix (Fin 2) (Fin 2) ℤ // A.det = 1 })
 
+/--
+@isnad1 id=countabl.0h1v.s7.7f6136c0794a from=translated src=- shape=23105b54 vocab=e26447e7
+-/
 instance countable_quotient (Γ : Subgroup SL(2, ℤ)) : Countable (SL(2, ℤ) ⧸ Γ) :=
   Quotient.countable
 
+/--
+@isnad1 id=measurab.0h1v.s5.42609c2780e4 from=translated src=- shape=edb20c5f vocab=72f828f5
+-/
 theorem measurableSet_gammaFundamentalSet (Γ : Subgroup SL(2, ℤ)) :
     MeasurableSet (gammaFundamentalSet Γ) :=
   MeasurableSet.iUnion fun q => measurableSet_smul_fd (Quotient.out q)⁻¹
 
+/--
+@isnad1 id=measurab.0h1v.s3.6afce92892e2 from=translated src=- shape=757122a2 vocab=1ace661a
+-/
 theorem measurableSet_gamma0 (N : ℕ) : MeasurableSet (gammaFundamentalSet (Gamma0 N)) :=
   measurableSet_gammaFundamentalSet (Gamma0 N)
 
@@ -45,6 +63,9 @@ noncomputable def boundedToGamma0L2 (N : ℕ) [NeZero N] (f : ℍ → ℂ) (hf :
     (C : ℝ) (hC : ∀ z ∈ gammaFundamentalSet (Gamma0 N), ‖f z‖ ≤ C) : Gamma0L2 N :=
   boundedToL2 (volume_gamma0_lt_top N) (measurableSet_gamma0 N) f hf C hC
 
+/--
+@isnad1 id=eventual.2h3v.s8.79f24472b54c from=translated src=- shape=a4ff3e46 vocab=e8ebe06b
+-/
 theorem boundedToGamma0L2_coeFn (N : ℕ) [NeZero N] (f : ℍ → ℂ) (hf : Continuous f)
     (C : ℝ) (hC : ∀ z ∈ gammaFundamentalSet (Gamma0 N), ‖f z‖ ≤ C) :
     (boundedToGamma0L2 N f hf C hC : ℍ → ℂ)
@@ -54,6 +75,9 @@ theorem boundedToGamma0L2_coeFn (N : ℕ) [NeZero N] (f : ℍ → ℂ) (hf : Con
 noncomputable def gamma0L2Const (N : ℕ) [NeZero N] : Gamma0L2 N :=
   boundedToGamma0L2 N (fun _ => (1 : ℂ)) continuous_const 1 (fun _ _ => by simp)
 
+/--
+@isnad1 id=ne.0h1v.s6.8cb401c4527c from=translated src=- shape=2ca71cb7 vocab=633be884
+-/
 theorem gamma0L2Const_ne_zero (N : ℕ) [NeZero N] : gamma0L2Const N ≠ 0 := by
   intro h
 
@@ -73,6 +97,9 @@ theorem gamma0L2Const_ne_zero (N : ℕ) [NeZero N] : gamma0L2Const N ≠ 0 := by
   rw [Measure.restrict_apply_univ] at hnull
   exact absurd hnull (volume_gammaFundamentalSet_pos (Gamma0 N)).ne'
 
+/--
+@isnad1 id=le.0h0v.s5.2683a306d177 from=translated src=- shape=2df370ab vocab=d080dd22
+-/
 theorem gate_level_one_volume :
     volume (gammaFundamentalSet (Gamma0 1)) ≤ volume 𝒟 := by
 

@@ -52,6 +52,9 @@ private theorem mul_mem_invertibleEntries {e e' : Fin 3 → Fin 3 → ℝ} (he :
   rw [Matrix.det_mul]
   exact mul_ne_zero he he'
 
+/--
+@isnad1 id=eq.2h2v.s10.b9a314737fd1 from=translated src=- shape=beefac27 vocab=ffbd8a28
+-/
 theorem archRealLift3_mul {e e' : Fin 3 → Fin 3 → ℝ} (he : (Matrix.of e).det ≠ 0) (he' : (Matrix.of e').det ≠ 0) :
     WhittakerBlock.archRealLift3 e * WhittakerBlock.archRealLift3 e' =
       WhittakerBlock.archRealLift3 (fun a b => (Matrix.of e * Matrix.of e') a b) := by
@@ -73,6 +76,9 @@ def smoothFunctions3 : Submodule ℂ (AdelicGL 3 (𝓞 ℚ) ℚ → ℂ) where
     intro c φ hφ g
     exact (hφ g).const_smul c
 
+/--
+@isnad1 id=iff.0h1v.s8.765791cb0f9c from=translated src=- shape=d0ac5f47 vocab=e2f6d929
+-/
 theorem mem_smoothFunctions3 {φ : AdelicGL 3 (𝓞 ℚ) ℚ → ℂ} :
     φ ∈ smoothFunctions3 ↔ WhittakerBlock.IsArchSmooth3 φ :=
   Iff.rfl

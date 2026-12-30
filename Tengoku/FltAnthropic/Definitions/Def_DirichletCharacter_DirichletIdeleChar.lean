@@ -22,15 +22,24 @@ def unitPadicAt (p : ℕ) [hp : Fact p.Prime] (x : (𝔸ℚ)ˣ) : ℤ_[p] :=
   (PadicInt.adicCompletionIntegersEquiv (𝓞 ℚ) ⟨p, hp.out⟩).symm.toAlgEquiv.toRingEquiv
     (unitIntAt ((primesEquiv (R := 𝓞 ℚ)).symm ⟨p, hp.out⟩) x)
 
+/--
+@isnad1 id=eq.0h3v.s9.b8bb4b90aebd from=translated src=- shape=994bf138 vocab=ad03e9c3
+-/
 theorem unitPadicAt_mul (p : ℕ) [Fact p.Prime] (x y : (𝔸ℚ)ˣ) :
     unitPadicAt p (x * y) = unitPadicAt p x * unitPadicAt p y := by
   unfold unitPadicAt
   rw [unitIntAt_mul, map_mul]
 
+/--
+@isnad1 id=eq.0h1v.s8.38377dd5b520 from=translated src=- shape=8a8596d3 vocab=8be16204
+-/
 theorem unitPadicAt_one (p : ℕ) [Fact p.Prime] : unitPadicAt p 1 = 1 := by
   unfold unitPadicAt
   rw [unitIntAt_one, map_one]
 
+/--
+@isnad1 id=eq.1h3v.s11.176a3cc540f1 from=translated src=- shape=ebcdedd9 vocab=a417bacb
+-/
 theorem natCast_mul_unitPadicAt_eq_one (p : ℕ) [hp : Fact p.Prime] {x : (𝔸ℚ)ˣ} {n : ℕ}
     (h : ((n : ℕ) : ((primesEquiv (R := 𝓞 ℚ)).symm ⟨p, hp.out⟩).adicCompletion ℚ)
       * unitAt ((primesEquiv (R := 𝓞 ℚ)).symm ⟨p, hp.out⟩) x = 1) :
@@ -39,12 +48,18 @@ theorem natCast_mul_unitPadicAt_eq_one (p : ℕ) [hp : Fact p.Prime] {x : (𝔸�
   rw [← map_natCast (PadicInt.adicCompletionIntegersEquiv (𝓞 ℚ) ⟨p, hp.out⟩).symm.toAlgEquiv.toRingEquiv n,
     ← map_mul, natCast_mul_unitIntAt_eq_one h, map_one]
 
+/--
+@isnad1 id=eq.1h2v.s10.de6d080b612f from=translated src=- shape=de0dd7c7 vocab=491f109e
+-/
 theorem unitPadicAt_eq_neg_one (p : ℕ) [hp : Fact p.Prime] {x : (𝔸ℚ)ˣ}
     (h : unitAt ((primesEquiv (R := 𝓞 ℚ)).symm ⟨p, hp.out⟩) x = -1) : unitPadicAt p x = -1 := by
   unfold unitPadicAt
   rw [show unitIntAt ((primesEquiv (R := 𝓞 ℚ)).symm ⟨p, hp.out⟩) x = -1 from
     Subtype.ext (by rw [coe_unitIntAt, h, NegMemClass.coe_neg, OneMemClass.coe_one]), map_neg, map_one]
 
+/--
+@isnad1 id=fact.0h2v.s5.dded3832e4d2 from=translated src=- shape=4fad9eb6 vocab=25115d78
+-/
 theorem fact_prime_of_mem_primeFactors {N : ℕ} (p : N.primeFactors) : Fact (p : ℕ).Prime :=
   ⟨Nat.prime_of_mem_primeFactors p.2⟩
 
@@ -55,6 +70,9 @@ variable (N : ℕ)
 def unitResidues (x : (𝔸ℚ)ˣ) : (p : N.primeFactors) → ZMod ((p : ℕ) ^ N.factorization p) :=
   fun p => PadicInt.toZModPow (N.factorization p) (unitPadicAt p x)
 
+/--
+@isnad1 id=eq.0h3v.s10.17c11a46c1a8 from=translated src=- shape=08485f61 vocab=7d2e804d
+-/
 theorem unitResidues_mul (x y : (𝔸ℚ)ˣ) : unitResidues N (x * y) = unitResidues N x * unitResidues N y := by
   funext p
   show PadicInt.toZModPow (N.factorization p) (unitPadicAt p (x * y))
@@ -62,6 +80,9 @@ theorem unitResidues_mul (x y : (𝔸ℚ)ˣ) : unitResidues N (x * y) = unitResi
       * PadicInt.toZModPow (N.factorization p) (unitPadicAt p y)
   rw [unitPadicAt_mul, map_mul]
 
+/--
+@isnad1 id=eq.0h1v.s9.15ecf8d66cae from=translated src=- shape=6c842718 vocab=99a7b959
+-/
 theorem unitResidues_one : unitResidues N 1 = 1 := by
   funext p
   show PadicInt.toZModPow (N.factorization p) (unitPadicAt p 1) = 1
@@ -74,12 +95,21 @@ def unitResidue : (𝔸ℚ)ˣ →* ZMod N where
   map_one' := by rw [unitResidues_one, map_one]
   map_mul' x y := by rw [unitResidues_mul, map_mul]
 
+/--
+@isnad1 id=eq.0h2v.s12.2db8aca65232 from=translated src=- shape=cdcb586b vocab=cd24917a
+-/
 theorem unitResidue_apply (x : (𝔸ℚ)ˣ) : unitResidue N x = (ZMod.equivPi N (NeZero.ne N)).symm (unitResidues N x) := rfl
 
+/--
+@isnad1 id=eq.0h2v.s12.a16bcd30a487 from=translated src=- shape=fa838b4f vocab=876c35b2
+-/
 theorem equivPi_unitResidue (x : (𝔸ℚ)ˣ) : ZMod.equivPi N (NeZero.ne N) (unitResidue N x) = unitResidues N x := by
   rw [unitResidue_apply, RingEquiv.apply_symm_apply]
 
 set_option backward.isDefEq.respectTransparency false in
+/--
+@isnad1 id=eq.1h3v.s10.2d726cfd79c1 from=translated src=- shape=9f516c98 vocab=5f33b356
+-/
 theorem natCast_mul_unitResidue_eq_one {x : (𝔸ℚ)ˣ} {n : ℕ}
     (h : ∀ w : HeightOneSpectrum (𝓞 ℚ), natGenerator w ∣ N → ((n : ℕ) : w.adicCompletion ℚ) * unitAt w x = 1) :
     (n : ZMod N) * unitResidue N x = 1 := by
@@ -93,12 +123,18 @@ theorem natCast_mul_unitResidue_eq_one {x : (𝔸ℚ)ˣ} {n : ℕ}
   rw [natGenerator_primesEquiv_symm]
   exact Nat.dvd_of_mem_primeFactors p.2
 
+/--
+@isnad1 id=eq.1h2v.s9.4bcf17c72a55 from=translated src=- shape=e1d48360 vocab=4959d4bf
+-/
 theorem unitResidue_eq_one {x : (𝔸ℚ)ˣ} (h : ∀ w : HeightOneSpectrum (𝓞 ℚ), natGenerator w ∣ N → unitAt w x = 1) :
     unitResidue N x = 1 := by
   have := natCast_mul_unitResidue_eq_one N (n := 1) (x := x) fun w hw => by rw [Nat.cast_one, one_mul, h w hw]
   rwa [Nat.cast_one, one_mul] at this
 
 set_option backward.isDefEq.respectTransparency false in
+/--
+@isnad1 id=eq.1h2v.s10.b05e5d0513e0 from=translated src=- shape=247e3a51 vocab=10a07e08
+-/
 theorem unitResidue_eq_neg_one {x : (𝔸ℚ)ˣ} (h : ∀ w : HeightOneSpectrum (𝓞 ℚ), natGenerator w ∣ N → unitAt w x = -1) :
     unitResidue N x = -1 := by
   apply (ZMod.equivPi N (NeZero.ne N)).injective
@@ -110,6 +146,9 @@ theorem unitResidue_eq_neg_one {x : (𝔸ℚ)ˣ} (h : ∀ w : HeightOneSpectrum 
   rw [natGenerator_primesEquiv_symm]
   exact Nat.dvd_of_mem_primeFactors p.2
 
+/--
+@isnad1 id=eq.0h2v.s10.f625b9a1c7df from=translated src=- shape=5fd27f67 vocab=245bf3c4
+-/
 theorem unitResidue_principal (q : ℚˣ) : unitResidue N (Units.map (algebraMap ℚ 𝔸ℚ : ℚ →* 𝔸ℚ) q) = 1 :=
   unitResidue_eq_one N fun w _ => unitAt_principal w q
 
@@ -129,23 +168,38 @@ variable {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
 def dirichletIdeleChar : (𝔸ℚ)ˣ →* ℂˣ :=
   (χ.toUnitHom.comp (unitResidue N).toHomUnits)⁻¹
 
+/--
+@isnad1 id=eq.0h3v.s10.6ebdbc04634b from=translated src=- shape=f34d76ff vocab=1a326ffc
+-/
 theorem coe_dirichletIdeleChar_apply (x : (𝔸ℚ)ˣ) :
     ((dirichletIdeleChar χ x : ℂˣ) : ℂ) = (χ (unitResidue N x))⁻¹ := by
   rw [dirichletIdeleChar, inv_apply, Units.val_inv_eq_inv_val, MonoidHom.comp_apply, MulChar.coe_toUnitHom,
     MonoidHom.coe_toHomUnits]
 
+/--
+@isnad1 id=eq.1h3v.s10.94d86505d2f2 from=translated src=- shape=d915af49 vocab=a885716a
+-/
 theorem dirichletIdeleChar_eq_one_of_unitResidue_eq_one {x : (𝔸ℚ)ˣ} (h : unitResidue N x = 1) :
     dirichletIdeleChar χ x = 1 := by
   refine Units.ext ?_
   rw [coe_dirichletIdeleChar_apply, h, map_one, inv_one, Units.val_one]
 
+/--
+@isnad1 id=eq.0h3v.s10.1cfc45a081ae from=translated src=- shape=c93fc21c vocab=d2a3b496
+-/
 theorem dirichletIdeleChar_principal (q : ℚˣ) : dirichletIdeleChar χ (Units.map (algebraMap ℚ 𝔸ℚ : ℚ →* 𝔸ℚ) q) = 1 :=
   dirichletIdeleChar_eq_one_of_unitResidue_eq_one χ (unitResidue_principal N q)
 
+/--
+@isnad1 id=eq.0h3v.s9.9455ebdf522e from=translated src=- shape=9e71db5f vocab=14deabd2
+-/
 theorem norm_coe_dirichletIdeleChar_apply (x : (𝔸ℚ)ˣ) : ‖((dirichletIdeleChar χ x : ℂˣ) : ℂ)‖ = 1 := by
   rw [coe_dirichletIdeleChar_apply, norm_inv, ← MonoidHom.coe_toHomUnits (unitResidue N) x, χ.unit_norm_eq_one,
     inv_one]
 
+/--
+@isnad1 id=eq.2h4v.s11.6b3171eab210 from=translated src=- shape=1206d9e3 vocab=7d270070
+-/
 theorem dirichletIdeleChar_finIncl_localUnit_of_valued_one {v : HeightOneSpectrum (𝓞 ℚ)} (hv : ¬ natGenerator v ∣ N)
     (t : (v.adicCompletion ℚ)ˣ) (ht : Valued.v (t : v.adicCompletion ℚ) = 1) :
     dirichletIdeleChar χ (Units.map (finIncl (𝓞 ℚ) ℚ) (localUnit (𝓞 ℚ) ℚ v t)) = 1 := by
@@ -155,6 +209,9 @@ theorem dirichletIdeleChar_finIncl_localUnit_of_valued_one {v : HeightOneSpectru
   rw [ρ_finIncl_localUnit_of_valued_one v t ht, map_one, inv_one, mul_one, Units.coe_map, finIncl_apply_snd,
     localUnit_apply_of_ne (𝓞 ℚ) ℚ v t hwv]
 
+/--
+@isnad1 id=eq.2h4v.s11.4f36bae1f4a0 from=translated src=- shape=37389837 vocab=0d18e471
+-/
 theorem coe_dirichletIdeleChar_finIncl_localUnit_of_valued_exp_neg_one {v : HeightOneSpectrum (𝓞 ℚ)}
     (hv : ¬ natGenerator v ∣ N) (t : (v.adicCompletion ℚ)ˣ) (ht : Valued.v (t : v.adicCompletion ℚ) = exp (-1 : ℤ)) :
     ((dirichletIdeleChar χ (Units.map (finIncl (𝓞 ℚ) ℚ) (localUnit (𝓞 ℚ) ℚ v t)) : ℂˣ) : ℂ) = χ (natGenerator v) := by
@@ -169,12 +226,18 @@ theorem coe_dirichletIdeleChar_finIncl_localUnit_of_valued_exp_neg_one {v : Heig
   rw [coe_dirichletIdeleChar_apply]
   exact (eq_inv_of_mul_eq_one_left hχ).symm
 
+/--
+@isnad1 id=eq.2h3v.s10.6d106356713f from=translated src=- shape=a32b21fb vocab=07241c6d
+-/
 theorem dirichletIdeleChar_eq_one_of_snd_eq_one_of_pos {x : (𝔸ℚ)ˣ}
     (hx : ∀ w : HeightOneSpectrum (𝓞 ℚ), (x : 𝔸ℚ).2 w = 1) (hpos : 0 < archCoord x) : dirichletIdeleChar χ x = 1 := by
   refine dirichletIdeleChar_eq_one_of_unitResidue_eq_one χ (unitResidue_eq_one N fun w _ => ?_)
   unfold unitAt
   rw [ρ_eq_archSign_of_snd_eq_one hx, archSign, ite_eq_left hpos, hx w, map_one, inv_one, mul_one]
 
+/--
+@isnad1 id=eq.2h3v.s10.57d0776bcd7f from=translated src=- shape=2b200281 vocab=715fd23b
+-/
 theorem coe_dirichletIdeleChar_of_snd_eq_one_of_neg {x : (𝔸ℚ)ˣ}
     (hx : ∀ w : HeightOneSpectrum (𝓞 ℚ), (x : 𝔸ℚ).2 w = 1) (hneg : archCoord x < 0) :
     ((dirichletIdeleChar χ x : ℂˣ) : ℂ) = χ (-1) := by

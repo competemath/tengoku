@@ -17,6 +17,9 @@ variable {R : Type r} {S : Type s} {K : Type v} [CommRing R] [CommRing S] [Field
   [DecidableEq K] {W' : Affine R} [Algebra R S] [Algebra R K] [Algebra S K]
   [IsScalarTower R S K]
 
+/--
+@isnad1 id=smulcomm.0h5v.s12.69033331d7a7 from=translated src=- shape=5eca1a03 vocab=2a4f959d
+-/
 instance instSMulCommClassAlgEquivZModTorsionBy (n : ℕ) :
     SMulCommClass (K ≃ₐ[S] K) (ZMod n) (Submodule.torsionBy ℤ (W'⁄K).Point n) where
   smul_comm σ c x :=
@@ -28,6 +31,9 @@ def galoisRepModuleEnd (W' : Affine R) (n : ℕ) :
     (K ≃ₐ[S] K) →* Module.End (ZMod n) (Submodule.torsionBy ℤ (W'⁄K).Point n) :=
   DistribMulAction.toModuleEnd (ZMod n) (Submodule.torsionBy ℤ (W'⁄K).Point n)
 
+/--
+@isnad1 id=eq.0h7v.s13.a35f366c83bd from=translated src=- shape=21277981 vocab=720628fc
+-/
 @[simp] lemma galoisRepModuleEnd_apply (W' : Affine R) (n : ℕ) (σ : K ≃ₐ[S] K)
     (x : Submodule.torsionBy ℤ (W'⁄K).Point n) :
     galoisRepModuleEnd S W' n σ x = σ • x :=
@@ -38,6 +44,9 @@ variable (S) in
 def galoisTrace (W' : Affine R) (n : ℕ) (σ : K ≃ₐ[S] K) : ZMod n :=
   LinearMap.trace (ZMod n) (Submodule.torsionBy ℤ (W'⁄K).Point n) (galoisRepModuleEnd S W' n σ)
 
+/--
+@isnad1 id=eq.0h6v.s14.8a07352761d9 from=translated src=- shape=35aaae9d vocab=cc4a2fa0
+-/
 lemma galoisTrace_def (W' : Affine R) (n : ℕ) (σ : K ≃ₐ[S] K) :
     galoisTrace S W' n σ =
       LinearMap.trace (ZMod n) (Submodule.torsionBy ℤ (W'⁄K).Point n)

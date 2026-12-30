@@ -7,11 +7,17 @@ open scoped Real ComplexConjugate
 
 noncomputable section
 
+/--
+@isnad1 id=eq.2h1v.s5.eb9a44723d70 from=translated src=- shape=03693c10 vocab=d81b2980
+-/
 theorem _root_.Tengoku.FltAnthropic.completedRiemannZeta_eq_mul_Gammaℝ {s : ℂ} (hs0 : s ≠ 0)
     (hΓ : Complex.Gammaℝ s ≠ 0) :
     completedRiemannZeta s = riemannZeta s * Complex.Gammaℝ s := by
   rw [riemannZeta_def_of_ne_zero hs0, div_mul_cancel₀ _ hΓ]
 
+/--
+@isnad1 id=ne.1h1v.s4.44398e394d95 from=translated src=- shape=555d9df8 vocab=54aa39c7
+-/
 theorem _root_.Tengoku.FltAnthropic.completedRiemannZeta_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) :
     completedRiemannZeta s ≠ 0 := by
   have hs0 : s ≠ 0 := by
@@ -22,6 +28,9 @@ theorem _root_.Tengoku.FltAnthropic.completedRiemannZeta_ne_zero_of_one_le_re {s
   rw [completedRiemannZeta_eq_mul_Gammaℝ hs0 hΓ]
   exact mul_ne_zero (riemannZeta_ne_zero_of_one_le_re hs) hΓ
 
+/--
+@isnad1 id=ne.1h1v.s4.3c0e7c203767 from=translated src=- shape=7cc8a206 vocab=54aa39c7
+-/
 theorem _root_.Tengoku.FltAnthropic.completedRiemannZeta_ne_zero_of_re_nonpos {s : ℂ} (hs : s.re ≤ 0) :
     completedRiemannZeta s ≠ 0 := by
   rw [← completedRiemannZeta_one_sub s]
@@ -29,6 +38,9 @@ theorem _root_.Tengoku.FltAnthropic.completedRiemannZeta_ne_zero_of_re_nonpos {s
   rw [Complex.sub_re, Complex.one_re]
   linarith
 
+/--
+@isnad1 id=eq.0h0v.s4.431db292b650 from=translated src=- shape=27dc4851 vocab=d6f7a2b1
+-/
 theorem _root_.Tengoku.FltAnthropic.completedRiemannZeta_two : completedRiemannZeta 2 = (Real.pi : ℂ) / 6 := by
   have hΓne : Complex.Gammaℝ 2 ≠ 0 := Complex.Gammaℝ_ne_zero_of_re_pos (by norm_num)
   have hΓ : Complex.Gammaℝ 2 = ((Real.pi : ℂ))⁻¹ := by
@@ -41,10 +53,16 @@ theorem _root_.Tengoku.FltAnthropic.completedRiemannZeta_two : completedRiemannZ
 def _root_.Tengoku.FltAnthropic.eisensteinScattering (s : ℂ) : ℂ :=
   completedRiemannZeta (2 * s - 1) / completedRiemannZeta (2 * s)
 
+/--
+@isnad1 id=eq.0h1v.s5.7c062e4b99c8 from=translated src=- shape=f0cd4f74 vocab=367c63c1
+-/
 theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_def (s : ℂ) :
     eisensteinScattering s =
       completedRiemannZeta (2 * s - 1) / completedRiemannZeta (2 * s) := rfl
 
+/--
+@isnad1 id=differen.5h1v.s7.e5551f97f599 from=translated src=- shape=7d8d6194 vocab=7a07bcdf
+-/
 theorem _root_.Tengoku.FltAnthropic.differentiableAt_eisensteinScattering {s : ℂ}
     (h1 : 2 * s - 1 ≠ 0) (h2 : 2 * s - 1 ≠ 1) (h3 : 2 * s ≠ 0) (h4 : 2 * s ≠ 1)
     (h5 : completedRiemannZeta (2 * s) ≠ 0) :
@@ -60,6 +78,9 @@ theorem _root_.Tengoku.FltAnthropic.differentiableAt_eisensteinScattering {s : �
     simpa [Function.comp_def] using this
   exact hnum.div hden h5
 
+/--
+@isnad1 id=differen.2h1v.s6.09cd1c8d11b2 from=translated src=- shape=eb927e34 vocab=bb99c3d4
+-/
 theorem _root_.Tengoku.FltAnthropic.differentiableAt_eisensteinScattering_of_half_lt_re {s : ℂ}
     (hs : 1 / 2 < s.re) (hs1 : s ≠ 1) :
     DifferentiableAt ℂ eisensteinScattering s := by
@@ -86,6 +107,9 @@ theorem _root_.Tengoku.FltAnthropic.differentiableAt_eisensteinScattering_of_hal
     linarith
   · exact completedRiemannZeta_ne_zero_of_one_le_re (by rw [hre2]; linarith)
 
+/--
+@isnad1 id=ne.1h1v.s4.fe62aea0d138 from=translated src=- shape=555d9df8 vocab=d71730cd
+-/
 theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) :
     eisensteinScattering s ≠ 0 := by
   have hre2 : (2 * s).re = 2 * s.re := by simp [Complex.mul_re]
@@ -94,6 +118,9 @@ theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_ne_zero_of_one_le_re {s
     (completedRiemannZeta_ne_zero_of_one_le_re (by rw [hre21]; linarith))
     (completedRiemannZeta_ne_zero_of_one_le_re (by rw [hre2]; linarith))
 
+/--
+@isnad1 id=eq.2h1v.s6.88af67948574 from=translated src=- shape=435f9718 vocab=d3450a2f
+-/
 theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_mul_one_sub (s : ℂ)
     (h1 : completedRiemannZeta (2 * s - 1) ≠ 0)
     (h2 : completedRiemannZeta (2 * s) ≠ 0) :
@@ -105,6 +132,9 @@ theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_mul_one_sub (s : ℂ)
     div_mul_div_comm, mul_comm (completedRiemannZeta (2 * s - 1)) (completedRiemannZeta (2 * s)),
     div_self (mul_ne_zero h2 h1)]
 
+/--
+@isnad1 id=eq.1h1v.s5.daba8ae1839b from=translated src=- shape=b2623e89 vocab=add5efa1
+-/
 theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_mul_one_sub_of_re_eq_half {s : ℂ} (hs : s.re = 1 / 2) :
     eisensteinScattering s * eisensteinScattering (1 - s) = 1 := by
   have hre2 : (2 * s).re = 2 * s.re := by simp [Complex.mul_re]
@@ -113,6 +143,9 @@ theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_mul_one_sub_of_re_eq_ha
     (completedRiemannZeta_ne_zero_of_re_nonpos (by rw [hre21, hs]; norm_num))
     (completedRiemannZeta_ne_zero_of_one_le_re (by rw [hre2, hs]; norm_num))
 
+/--
+@isnad1 id=tendsto.0h0v.s6.381c698b33eb from=translated src=- shape=e6c650a5 vocab=96e41553
+-/
 theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_residue_one :
     Tendsto (fun s : ℂ => (s - 1) * eisensteinScattering s) (𝓝[≠] 1)
       (𝓝 (3 / (Real.pi : ℂ))) := by
@@ -171,6 +204,9 @@ theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_residue_one :
 def _root_.Tengoku.FltAnthropic.CompletedZetaConjSymm : Prop :=
   ∀ s : ℂ, completedRiemannZeta (conj s) = conj (completedRiemannZeta s)
 
+/--
+@isnad1 id=not.2h2v.s7.cd3260089fb8 from=translated src=- shape=6e30429b vocab=7e17e5ed
+-/
 theorem _root_.Tengoku.FltAnthropic.not_integrableOn_norm_cpow_sq_div_sq {s : ℂ} (hs : s.re = 1 / 2) {T : ℝ}
     (hT : 0 < T) :
     ¬ MeasureTheory.IntegrableOn (fun y : ℝ => ‖(y : ℂ) ^ s‖ ^ 2 / y ^ 2) (Set.Ioi T) := by
@@ -188,6 +224,9 @@ theorem _root_.Tengoku.FltAnthropic.not_integrableOn_norm_cpow_sq_div_sq {s : �
   rw [integrableOn_Ioi_rpow_iff hT] at this
   linarith
 
+/--
+@isnad1 id=eq.0h0v.s5.f1263cd52534 from=translated src=- shape=7ed1bc26 vocab=59434bf6
+-/
 theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_one_half : eisensteinScattering (1 / 2) = 1 := by
   have h0 : (2 : ℂ) * (1 / 2) - 1 = 1 - 1 := by ring
   have h1 : (2 : ℂ) * (1 / 2) = 1 := by ring
@@ -195,15 +234,24 @@ theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_one_half : eisensteinSc
     completedRiemannZeta_ne_zero_of_one_le_re (by rw [Complex.one_re])
   rw [eisensteinScattering_def, h0, h1, completedRiemannZeta_one_sub 1, div_self hΛ1]
 
+/--
+@isnad1 id=ne.0h0v.s4.bb077ea5978c from=translated src=- shape=3a8c3826 vocab=1669148a
+-/
 theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_residue_ne_zero : (3 : ℂ) / (Real.pi : ℂ) ≠ 0 := by
   have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   simp [div_eq_zero_iff, hπ]
 
+/--
+@isnad1 id=eq.0h0v.s5.be21c4ff0665 from=translated src=- shape=4ce6cf17 vocab=8ea2e141
+-/
 theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_residue_mul_volume :
     (3 / (Real.pi : ℂ)) * ((Real.pi : ℂ) / 3) = 1 := by
   have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   field_simp
 
+/--
+@isnad1 id=eq.0h0v.s6.4b1d1458ed3f from=translated src=- shape=3cd2eac4 vocab=6b4a6cfc
+-/
 theorem _root_.Tengoku.FltAnthropic.eisensteinScattering_mul_one_sub_one_half :
     eisensteinScattering (1 / 2) * eisensteinScattering (1 - 1 / 2) = 1 := by
   norm_num [eisensteinScattering_one_half]

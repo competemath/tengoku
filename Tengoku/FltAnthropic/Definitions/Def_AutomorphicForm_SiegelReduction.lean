@@ -15,11 +15,17 @@ open AutomorphicForm.WindowedSiegel AutomorphicForm.SiegelCoordinates NumberFiel
 
 variable (F : Type) [Field F] [NumberField F]
 
+/--
+@isnad1 id=eq.0h4v.s11.b6b21b9dcc5e from=translated src=- shape=b4ff59a4 vocab=0247b599
+-/
 theorem glFin_globalPoints_apply (γ : GL (Fin 2) F) (i j : Fin 2) :
     ((glFin (𝓞 F) F (globalPoints (𝓞 F) F γ) : GL (Fin 2) (FiniteAdeleRing (𝓞 F) F)) :
         Matrix (Fin 2) (Fin 2) (FiniteAdeleRing (𝓞 F) F)) i j
       = algebraMap F (FiniteAdeleRing (𝓞 F) F) ((γ : Matrix (Fin 2) (Fin 2) F) i j) := rfl
 
+/--
+@isnad1 id=mem.1h2v.s8.b630ffdf2ca5 from=translated src=- shape=2255861e vocab=dc98aee5
+-/
 theorem mem_range_of_coe_mem_integralFiniteAdeles {x : F}
     (hx : algebraMap F (FiniteAdeleRing (𝓞 F) F) x ∈ integralFiniteAdeles (𝓞 F) F) :
     x ∈ (algebraMap (𝓞 F) F).range := by
@@ -27,6 +33,9 @@ theorem mem_range_of_coe_mem_integralFiniteAdeles {x : F}
   rw [← HeightOneSpectrum.valuedAdicCompletion_eq_valuation']
   exact valued_apply_le_one hx v
 
+/--
+@isnad1 id=and.1h4v.s11.731d9a94e36f from=translated src=- shape=4e1ef516 vocab=82ac00cd
+-/
 theorem mem_range_of_glFin_globalPoints_mem {γ : GL (Fin 2) F}
     (hγ : glFin (𝓞 F) F (globalPoints (𝓞 F) F γ) ∈ finiteIntegralGL2 (𝓞 F) F) (i j : Fin 2) :
     (γ : Matrix (Fin 2) (Fin 2) F) i j ∈ (algebraMap (𝓞 F) F).range ∧
@@ -39,6 +48,9 @@ theorem mem_range_of_glFin_globalPoints_mem {γ : GL (Fin 2) F}
   · rw [← glFin_globalPoints_apply, map_inv, map_inv]
     exact hγ.2 i j
 
+/--
+@isnad1 id=eq.3h2v.s8.89464ad14bfa from=translated src=- shape=1277097f vocab=63e327d9
+-/
 theorem abs_norm_eq_one_of_mem_range {x : F} (hx : x ∈ (algebraMap (𝓞 F) F).range)
     (hx' : x⁻¹ ∈ (algebraMap (𝓞 F) F).range) (hx0 : x ≠ 0) : |Algebra.norm ℚ x| = 1 := by
   obtain ⟨a, rfl⟩ := hx
@@ -51,6 +63,9 @@ theorem abs_norm_eq_one_of_mem_range {x : F} (hx : x ∈ (algebraMap (𝓞 F) F)
   rw [NumberField.RingOfIntegers.coe_norm] at h1
   exact h1
 
+/--
+@isnad1 id=le.2h2v.s7.95aa603c3722 from=translated src=- shape=bfd0b91e vocab=ed9e24eb
+-/
 theorem one_le_abs_norm_of_mem_range {x : F} (hx : x ∈ (algebraMap (𝓞 F) F).range) (hx0 : x ≠ 0) :
     (1 : ℝ) ≤ |(Algebra.norm ℚ x : ℝ)| := by
   obtain ⟨a, rfl⟩ := hx

@@ -28,6 +28,9 @@ def Ideal.mapNonZero (g : R ≃+* R') (P : (Ideal R)⁰) : (Ideal R')⁰ :=
     rw [Ideal.zero_eq_bot] at hbot ⊢
     exact (Ideal.map_eq_bot_iff_of_injective hinj).mp hbot⟩
 
+/--
+@isnad1 id=eq.0h4v.s9.3f36121b4c28 from=translated src=- shape=9fffbfbd vocab=e1f81e02
+-/
 @[simp] lemma Ideal.coe_mapNonZero (g : R ≃+* R') (P : (Ideal R)⁰) :
     (Ideal.mapNonZero g P : Ideal R') = (P : Ideal R).map (g : R →+* R') := rfl
 
@@ -43,6 +46,9 @@ def _root_.Tengoku.FltAnthropic.algAutToRingAut (A B : Type*) [CommSemiring A] [
   map_one' := RingEquiv.ext fun _ => rfl
   map_mul' _ _ := RingEquiv.ext fun _ => rfl
 
+/--
+@isnad1 id=eq.0h4v.s9.f336693f3f67 from=translated src=- shape=cd4dea90 vocab=64db345a
+-/
 @[simp] lemma _root_.Tengoku.FltAnthropic.algAutToRingAut_apply {A B : Type*} [CommSemiring A] [Semiring B] [Algebra A B]
     (e : B ≃ₐ[A] B) (x : B) : algAutToRingAut A B e x = e x := rfl
 
@@ -54,6 +60,9 @@ variable (A K L B : Type*) [CommRing A] [CommRing B] [Algebra A B]
 noncomputable def _root_.Tengoku.FltAnthropic.galRestrictionDatum : (L ≃ₐ[K] L) →* (B ≃+* B) :=
   (algAutToRingAut A B).comp (galRestrict A K L B).toMonoidHom
 
+/--
+@isnad1 id=eq.0h6v.s12.53795ef24e09 from=translated src=- shape=507043cd vocab=1719c8db
+-/
 @[simp] lemma _root_.Tengoku.FltAnthropic.galRestrictionDatum_apply (g : L ≃ₐ[K] L) (x : B) :
     galRestrictionDatum A K L B g x = galRestrict A K L B g x := rfl
 

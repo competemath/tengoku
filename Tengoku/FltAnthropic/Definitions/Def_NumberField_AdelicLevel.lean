@@ -22,24 +22,39 @@ section IdealBound
 
 variable {R}
 
+/--
+@isnad1 id=eq.0h2v.s6.6113b7bc56c5 from=translated src=- shape=dc56cebf vocab=365229ab
+-/
 theorem idealBound_bot (v : HeightOneSpectrum R) : idealBound R ⊥ v = 0 := ite_eq_left rfl
 
+/--
+@isnad1 id=eq.1h3v.s7.35d40d36a686 from=translated src=- shape=a8bef6be vocab=1c0f6c66
+-/
 theorem idealBound_of_ne_bot {N : Ideal R} (hN : N ≠ ⊥) (v : HeightOneSpectrum R) :
     idealBound R N v
       = WithZero.exp (-((Associates.mk v.asIdeal).count (Associates.mk N).factors : ℤ)) := by
   classical
   exact ite_eq_right hN
 
+/--
+@isnad1 id=ne.1h3v.s6.de3239571088 from=translated src=- shape=c7edcbbc vocab=365229ab
+-/
 theorem idealBound_ne_zero {N : Ideal R} (hN : N ≠ ⊥) (v : HeightOneSpectrum R) :
     idealBound R N v ≠ 0 := by
   rw [idealBound_of_ne_bot hN]; exact WithZero.exp_ne_zero
 
+/--
+@isnad1 id=le.0h3v.s5.1ba6cf1bd7f6 from=translated src=- shape=149b2c92 vocab=94ae5ed1
+-/
 theorem idealBound_le_one (N : Ideal R) (v : HeightOneSpectrum R) : idealBound R N v ≤ 1 := by
   by_cases hN : N = ⊥
   · rw [hN, idealBound_bot]; exact zero_le
   · rw [idealBound_of_ne_bot hN, ← WithZero.exp_zero, WithZero.exp_le_exp]
     omega
 
+/--
+@isnad1 id=eq.2h3v.s7.a8c894a0a451 from=translated src=- shape=a8ee29f7 vocab=d0d00d88
+-/
 theorem idealBound_eq_one_of_not_dvd {N : Ideal R} (hN : N ≠ ⊥) {v : HeightOneSpectrum R}
     (hv : ¬ v.asIdeal ∣ N) : idealBound R N v = 1 := by
   classical
@@ -49,10 +64,16 @@ theorem idealBound_eq_one_of_not_dvd {N : Ideal R} (hN : N ≠ ⊥) {v : HeightO
     exact hv ((Associates.count_ne_zero_iff_dvd (show N ≠ 0 from hN) v.irreducible).mp h)
   rw [h0]; simp
 
+/--
+@isnad1 id=eq.0h2v.s6.0f75e14f89b2 from=translated src=- shape=dc56cebf vocab=b2e7eb21
+-/
 theorem idealBound_top (v : HeightOneSpectrum R) : idealBound R (⊤ : Ideal R) v = 1 :=
   idealBound_eq_one_of_not_dvd top_ne_bot fun h =>
     v.isPrime.ne_top ((Ideal.dvd_iff_le.mp h).antisymm le_top |>.symm ▸ rfl)
 
+/--
+@isnad1 id=finite.1h2v.s6.fbf482543dcf from=translated src=- shape=17b3754a vocab=01f322ec
+-/
 theorem finite_setOf_idealBound_ne_one {N : Ideal R} (hN : N ≠ ⊥) :
     {v : HeightOneSpectrum R | idealBound R N v ≠ 1}.Finite :=
   (Ideal.finite_factors hN).subset fun _ hv => by
@@ -65,6 +86,9 @@ section Local
 
 variable {R K} (v : HeightOneSpectrum R)
 
+/--
+@isnad1 id=mem.0h4v.s8.1b12656a9d59 from=translated src=- shape=a952829b vocab=dcbaddea
+-/
 theorem algebraMap_mem_adicCompletionIntegers (r : R) :
     algebraMap K (v.adicCompletion K) (algebraMap R K r) ∈ v.adicCompletionIntegers K := by
   rw [HeightOneSpectrum.mem_adicCompletionIntegers,
@@ -73,12 +97,18 @@ theorem algebraMap_mem_adicCompletionIntegers (r : R) :
     HeightOneSpectrum.valuedAdicCompletion_eq_valuation']
   exact v.valuation_le_one r
 
+/--
+@isnad1 id=eq.0h4v.s9.3a89818b93f0 from=translated src=- shape=df1a2a68 vocab=62dad0cd
+-/
 theorem valued_algebraMap (r : R) :
     Valued.v (algebraMap K (v.adicCompletion K) (algebraMap R K r)) = v.intValuation r := by
   rw [show algebraMap K (v.adicCompletion K) (algebraMap R K r) =
       ((algebraMap R K r : K) : v.adicCompletion K) from rfl,
     HeightOneSpectrum.valuedAdicCompletion_eq_valuation', HeightOneSpectrum.valuation_of_algebraMap]
 
+/--
+@isnad1 id=eq.1h4v.s9.c4bbb1ecabe3 from=translated src=- shape=d47fa21e vocab=efa9471a
+-/
 theorem setOf_valued_le_eq_preimage (t : v.adicCompletion K) (ht : t ≠ 0) :
     {y : v.adicCompletion K | Valued.v y ≤ Valued.v t}
       = (fun y => y * t⁻¹) ⁻¹' (v.adicCompletionIntegers K : Set (v.adicCompletion K)) := by
@@ -87,20 +117,32 @@ theorem setOf_valued_le_eq_preimage (t : v.adicCompletion K) (ht : t ≠ 0) :
     HeightOneSpectrum.mem_adicCompletionIntegers, map_mul, map_inv₀]
   rw [mul_inv_le_iff₀ (pos_iff_ne_zero.mpr ((Valuation.ne_zero_iff _).mpr ht)), one_mul]
 
+/--
+@isnad1 id=isopen.1h4v.s9.23d64b3875ed from=translated src=- shape=f2009ef7 vocab=8f99f924
+-/
 theorem isOpen_setOf_valued_le (t : v.adicCompletion K) (ht : t ≠ 0) :
     IsOpen {y : v.adicCompletion K | Valued.v y ≤ Valued.v t} := by
   rw [setOf_valued_le_eq_preimage v t ht]
   exact (continuous_id.mul continuous_const).isOpen_preimage _ (Valued.isOpen_valuationSubring _)
 
+/--
+@isnad1 id=isclosed.0h3v.s7.2d4266660d4f from=translated src=- shape=f3f00d90 vocab=a477cc15
+-/
 theorem isClosed_adicCompletionIntegers :
     IsClosed (v.adicCompletionIntegers K : Set (v.adicCompletion K)) :=
   Valued.isClosed_valuationSubring _
 
+/--
+@isnad1 id=isclosed.1h4v.s9.17c910462925 from=translated src=- shape=f2009ef7 vocab=f866e1c2
+-/
 theorem isClosed_setOf_valued_le (t : v.adicCompletion K) (ht : t ≠ 0) :
     IsClosed {y : v.adicCompletion K | Valued.v y ≤ Valued.v t} := by
   rw [setOf_valued_le_eq_preimage v t ht]
   exact (isClosed_adicCompletionIntegers v).preimage (continuous_id.mul continuous_const)
 
+/--
+@isnad1 id=ex.0h4v.s8.051d810ed09c from=translated src=- shape=76a45725 vocab=d61aa4c3
+-/
 theorem exists_valued_eq_exp_neg (n : ℕ) :
     ∃ t : v.adicCompletion K, t ≠ 0 ∧ Valued.v t = WithZero.exp (-(n : ℤ)) := by
   obtain ⟨π, hπ⟩ := v.intValuation_exists_uniformizer
@@ -114,6 +156,9 @@ theorem exists_valued_eq_exp_neg (n : ℕ) :
     | zero => simp
     | succ n ih => rw [pow_succ, ih, ← WithZero.exp_add]; congr 1; push_cast; ring
 
+/--
+@isnad1 id=isopen.1h4v.s8.0834ee018122 from=translated src=- shape=e3f8cdac vocab=79b966d8
+-/
 theorem isOpen_setOf_valued_le_idealBound {N : Ideal R} (hN : N ≠ ⊥) :
     IsOpen {y : v.adicCompletion K | Valued.v y ≤ idealBound R N v} := by
   obtain ⟨t, ht, hvt⟩ := exists_valued_eq_exp_neg (K := K) v
@@ -121,6 +166,9 @@ theorem isOpen_setOf_valued_le_idealBound {N : Ideal R} (hN : N ≠ ⊥) :
   rw [idealBound_of_ne_bot hN, ← hvt]
   exact isOpen_setOf_valued_le v t ht
 
+/--
+@isnad1 id=isclosed.0h4v.s8.d245373b9e0f from=translated src=- shape=6d1912e9 vocab=8cceb5b5
+-/
 theorem isClosed_setOf_valued_le_idealBound (N : Ideal R) :
     IsClosed {y : v.adicCompletion K | Valued.v y ≤ idealBound R N v} := by
   by_cases hN : N = ⊥
@@ -164,22 +212,46 @@ def adeleFin : AdeleRing R K →+* FiniteAdeleRing R K where
   map_zero' := rfl
   map_add' _ _ := rfl
 
+/--
+@isnad1 id=eq.0h3v.s8.b3f34f8383f3 from=translated src=- shape=69ffa2cf vocab=3beefeb8
+-/
 theorem archEval_apply (w : InfinitePlace K) (a : InfiniteAdeleRing K) : archEval K w a = a w := rfl
+/--
+@isnad1 id=eq.0h4v.s8.b8e7c6628406 from=translated src=- shape=79ded227 vocab=f0cc672f
+-/
 theorem finAdeleEval_apply (v : HeightOneSpectrum R) (a : FiniteAdeleRing R K) :
     finAdeleEval R K v a = a v := rfl
+/--
+@isnad1 id=eq.0h3v.s7.49b33067f0fd from=translated src=- shape=e7163be9 vocab=0243a7e3
+-/
 theorem adeleArch_apply (a : AdeleRing R K) : adeleArch R K a = a.1 := rfl
+/--
+@isnad1 id=eq.0h3v.s8.35450bbf9955 from=translated src=- shape=207bf988 vocab=3f453abe
+-/
 theorem adeleFin_apply (a : AdeleRing R K) : adeleFin R K a = a.2 := rfl
 
+/--
+@isnad1 id=continuo.0h2v.s8.a96d493cfee5 from=translated src=- shape=47d524f1 vocab=4a73323b
+-/
 theorem continuous_archEval (w : InfinitePlace K) : Continuous (archEval K w) :=
   (continuous_apply w : Continuous fun a : (∀ w : InfinitePlace K, w.Completion) => a w)
 
+/--
+@isnad1 id=continuo.0h3v.s8.07322dd2fb0b from=translated src=- shape=7d2c1ffe vocab=3083ceea
+-/
 theorem continuous_finAdeleEval (v : HeightOneSpectrum R) : Continuous (finAdeleEval R K v) :=
   (RestrictedProduct.continuous_eval v :
     Continuous fun x : Πʳ w : HeightOneSpectrum R, [w.adicCompletion K, w.adicCompletionIntegers K] => x v)
 
+/--
+@isnad1 id=continuo.0h2v.s7.3f88ec62341d from=translated src=- shape=8d9d9608 vocab=7b2bc327
+-/
 theorem continuous_adeleArch : Continuous (adeleArch R K) :=
   (continuous_fst : Continuous fun x : AdeleRing R K => x.1)
 
+/--
+@isnad1 id=continuo.0h2v.s8.e79ece30c095 from=translated src=- shape=334c9b61 vocab=7f0ddaef
+-/
 theorem continuous_adeleFin : Continuous (adeleFin R K) :=
   (continuous_snd : Continuous fun x : AdeleRing R K => x.2)
 
@@ -196,15 +268,27 @@ def glArch : GL (Fin 2) (AdeleRing R K) →* GL (Fin 2) (InfiniteAdeleRing K) :=
 def glFin : GL (Fin 2) (AdeleRing R K) →* GL (Fin 2) (FiniteAdeleRing R K) :=
   Matrix.GeneralLinearGroup.map (adeleFin R K)
 
+/--
+@isnad1 id=eq.0h5v.s10.1a225c5300bc from=translated src=- shape=75caa438 vocab=14076744
+-/
 theorem archComponent_apply (w : InfinitePlace K) (g : GL (Fin 2) (InfiniteAdeleRing K)) (i j : Fin 2) :
     (archComponent K w g : Matrix (Fin 2) (Fin 2) w.Completion) i j
       = (g : Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing K)) i j w := rfl
+/--
+@isnad1 id=eq.0h6v.s10.a12f6ad86296 from=translated src=- shape=3ada945f vocab=654e0123
+-/
 theorem finComponent_apply (v : HeightOneSpectrum R) (g : GL (Fin 2) (FiniteAdeleRing R K))
     (i j : Fin 2) : (finComponent R K v g : Matrix (Fin 2) (Fin 2) (v.adicCompletion K)) i j
       = (g : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) i j v := rfl
+/--
+@isnad1 id=eq.0h5v.s10.9659959ffb5c from=translated src=- shape=e6aae420 vocab=6b57f525
+-/
 theorem glArch_apply (g : GL (Fin 2) (AdeleRing R K)) (i j : Fin 2) :
     (glArch R K g : Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing K)) i j
       = ((g : Matrix (Fin 2) (Fin 2) (AdeleRing R K)) i j).1 := rfl
+/--
+@isnad1 id=eq.0h5v.s10.9c110bb258b4 from=translated src=- shape=178da064 vocab=8294acce
+-/
 theorem glFin_apply (g : GL (Fin 2) (AdeleRing R K)) (i j : Fin 2) :
     (glFin R K g : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) i j
       = ((g : Matrix (Fin 2) (Fin 2) (AdeleRing R K)) i j).2 := rfl
@@ -215,11 +299,23 @@ private theorem continuous_glMap {A B : Type*} [CommRing A] [CommRing B] [Topolo
   Continuous.units_map _ ((continuous_id.matrix_map hf) :
     Continuous fun m : Matrix (Fin 2) (Fin 2) A => m.map f)
 
+/--
+@isnad1 id=continuo.0h2v.s10.88a3b4253aad from=translated src=- shape=0024d22d vocab=96852218
+-/
 theorem continuous_archComponent (w : InfinitePlace K) : Continuous (archComponent K w) :=
   continuous_glMap _ (continuous_archEval K w)
+/--
+@isnad1 id=continuo.0h3v.s10.08a7897a4819 from=translated src=- shape=69a3c357 vocab=6c507537
+-/
 theorem continuous_finComponent (v : HeightOneSpectrum R) : Continuous (finComponent R K v) :=
   continuous_glMap _ (continuous_finAdeleEval R K v)
+/--
+@isnad1 id=continuo.0h2v.s10.61ab82ec1aad from=translated src=- shape=fc012b35 vocab=49f9bf05
+-/
 theorem continuous_glArch : Continuous (glArch R K) := continuous_glMap _ (continuous_adeleArch R K)
+/--
+@isnad1 id=continuo.0h2v.s10.92b2edafe321 from=translated src=- shape=ddbfbcde vocab=8ad95a85
+-/
 theorem continuous_glFin : Continuous (glFin R K) := continuous_glMap _ (continuous_adeleFin R K)
 
 end Projections
@@ -236,29 +332,59 @@ variable {R K}
 
 section Coe
 variable (x y : FiniteAdeleRing R K) (v : HeightOneSpectrum R)
+/--
+@isnad1 id=eq.0h3v.s7.b3815171935b from=translated src=- shape=b5939b3b vocab=120983fe
+-/
 theorem coe_zero_apply : (0 : FiniteAdeleRing R K) v = 0 := rfl
+/--
+@isnad1 id=eq.0h3v.s7.ec063b775c9c from=translated src=- shape=b5939b3b vocab=120983fe
+-/
 theorem coe_one_apply : (1 : FiniteAdeleRing R K) v = 1 := rfl
+/--
+@isnad1 id=eq.0h5v.s8.0067074f8e32 from=translated src=- shape=a4a483da vocab=844643e1
+-/
 theorem coe_add_apply : (x + y) v = x v + y v := rfl
+/--
+@isnad1 id=eq.0h5v.s8.9554c855dd81 from=translated src=- shape=a4a483da vocab=ae3acdbd
+-/
 theorem coe_mul_apply : (x * y) v = x v * y v := rfl
+/--
+@isnad1 id=eq.0h5v.s8.15eba57973bc from=translated src=- shape=a4a483da vocab=59f5a2b0
+-/
 theorem coe_sub_apply : (x - y) v = x v - y v := rfl
+/--
+@isnad1 id=eq.0h4v.s8.51edcd938b6b from=translated src=- shape=42734bb0 vocab=20ac1c27
+-/
 theorem coe_neg_apply : (-x) v = -x v := rfl
 end Coe
 
+/--
+@isnad1 id=le.0h3v.s6.1101d7bef0d0 from=translated src=- shape=7ce747f9 vocab=4120a81b
+-/
 theorem idealBall_subset_integralFiniteAdeles (N : Ideal R) :
     idealBall R K N ⊆ integralFiniteAdeles R K := fun _ hx v =>
   (HeightOneSpectrum.mem_adicCompletionIntegers _ _ _).mpr ((hx v).trans (idealBound_le_one N v))
 
+/--
+@isnad1 id=mem.0h3v.s7.1262e56ba228 from=translated src=- shape=0009d71a vocab=465a913b
+-/
 theorem zero_mem_idealBall (N : Ideal R) : (0 : FiniteAdeleRing R K) ∈ idealBall R K N :=
   fun v => by rw [coe_zero_apply, map_zero]; exact zero_le
 
 variable (R K)
 
+/--
+@isnad1 id=isopen.0h2v.s6.fe6115da8494 from=translated src=- shape=1bb14ae2 vocab=20460cca
+-/
 theorem isOpen_integralFiniteAdeles : IsOpen (integralFiniteAdeles R K) :=
   RestrictedProduct.isOpen_forall_mem
     (R := fun v : HeightOneSpectrum R => v.adicCompletion K)
     (A := fun v : HeightOneSpectrum R => (v.adicCompletionIntegers K : Set (v.adicCompletion K)))
     Fact.out
 
+/--
+@isnad1 id=isclosed.0h2v.s6.6941582f42e7 from=translated src=- shape=1bb14ae2 vocab=6b2dd9c1
+-/
 theorem isClosed_integralFiniteAdeles : IsClosed (integralFiniteAdeles R K) := by
   have : integralFiniteAdeles R K = ⋂ v : HeightOneSpectrum R,
       (fun x : FiniteAdeleRing R K => x v) ⁻¹' (v.adicCompletionIntegers K : Set (v.adicCompletion K)) := by
@@ -266,6 +392,9 @@ theorem isClosed_integralFiniteAdeles : IsClosed (integralFiniteAdeles R K) := b
   rw [this]
   exact isClosed_iInter fun v => (isClosed_adicCompletionIntegers v).preimage (continuous_finAdeleEval R K v)
 
+/--
+@isnad1 id=isclosed.0h3v.s6.4b685a8b95ff from=translated src=- shape=71739909 vocab=b5bddb45
+-/
 theorem isClosed_idealBall (N : Ideal R) : IsClosed (idealBall R K N) := by
   have : idealBall R K N = ⋂ v : HeightOneSpectrum R,
       (fun x : FiniteAdeleRing R K => x v) ⁻¹' {y | Valued.v y ≤ idealBound R N v} := by
@@ -274,6 +403,9 @@ theorem isClosed_idealBall (N : Ideal R) : IsClosed (idealBall R K N) := by
   exact isClosed_iInter fun v =>
     (isClosed_setOf_valued_le_idealBound v N).preimage (continuous_finAdeleEval R K v)
 
+/--
+@isnad1 id=isopen.1h3v.s6.226e050872a1 from=translated src=- shape=33cb2224 vocab=f4f83981
+-/
 theorem isOpen_idealBall {N : Ideal R} (hN : N ≠ ⊥) : IsOpen (idealBall R K N) := by
   have hfin := finite_setOf_idealBound_ne_one hN
   have : idealBall R K N = integralFiniteAdeles R K ∩
@@ -308,32 +440,56 @@ structure IsLevelOneMatrix (N : Ideal R) (m : Matrix (Fin 2) (Fin 2) (FiniteAdel
 variable {R K}
 variable {N : Ideal R}
 
+/--
+@isnad1 id=mem.0h2v.s7.802985010ade from=translated src=- shape=c45fa467 vocab=c1e3ba6f
+-/
 theorem one_mem_integralFiniteAdeles : (1 : FiniteAdeleRing R K) ∈ integralFiniteAdeles R K :=
   fun _ => one_mem _
 
+/--
+@isnad1 id=mem.0h2v.s7.0afd45547d78 from=translated src=- shape=c45fa467 vocab=c1e3ba6f
+-/
 theorem zero_mem_integralFiniteAdeles : (0 : FiniteAdeleRing R K) ∈ integralFiniteAdeles R K :=
   fun _ => zero_mem _
 
+/--
+@isnad1 id=mem.2h4v.s7.13195abaf07d from=translated src=- shape=96d63a69 vocab=117e581f
+-/
 theorem add_mem_integralFiniteAdeles {x y : FiniteAdeleRing R K} (hx : x ∈ integralFiniteAdeles R K)
     (hy : y ∈ integralFiniteAdeles R K) : x + y ∈ integralFiniteAdeles R K :=
   fun v => add_mem (hx v) (hy v)
 
+/--
+@isnad1 id=mem.2h4v.s7.120b3eee283e from=translated src=- shape=96d63a69 vocab=90f9507d
+-/
 theorem mul_mem_integralFiniteAdeles {x y : FiniteAdeleRing R K} (hx : x ∈ integralFiniteAdeles R K)
     (hy : y ∈ integralFiniteAdeles R K) : x * y ∈ integralFiniteAdeles R K :=
   fun v => mul_mem (hx v) (hy v)
 
+/--
+@isnad1 id=mem.2h4v.s8.0208f93bbe07 from=translated src=- shape=96d63a69 vocab=1b46541b
+-/
 theorem sub_mem_integralFiniteAdeles {x y : FiniteAdeleRing R K} (hx : x ∈ integralFiniteAdeles R K)
     (hy : y ∈ integralFiniteAdeles R K) : x - y ∈ integralFiniteAdeles R K :=
   fun v => sub_mem (hx v) (hy v)
 
+/--
+@isnad1 id=le.1h4v.s8.51e8c8841d15 from=translated src=- shape=17ed635b vocab=49a4f546
+-/
 theorem valued_apply_le_one {x : FiniteAdeleRing R K} (hx : x ∈ integralFiniteAdeles R K)
     (v : HeightOneSpectrum R) : Valued.v (x v) ≤ 1 :=
   (HeightOneSpectrum.mem_adicCompletionIntegers _ _ _).mp (hx v)
 
+/--
+@isnad1 id=mem.2h5v.s8.7e9a9d0ca3aa from=translated src=- shape=576973de vocab=8dada635
+-/
 theorem add_mem_idealBall {x y : FiniteAdeleRing R K} (hx : x ∈ idealBall R K N)
     (hy : y ∈ idealBall R K N) : x + y ∈ idealBall R K N := fun v =>
   (Valuation.map_add _ _ _).trans (max_le (hx v) (hy v))
 
+/--
+@isnad1 id=mem.2h5v.s8.86670e198060 from=translated src=- shape=239bfaa9 vocab=fac91f0f
+-/
 theorem mul_mem_idealBall_left {x y : FiniteAdeleRing R K} (hx : x ∈ integralFiniteAdeles R K)
     (hy : y ∈ idealBall R K N) : x * y ∈ idealBall R K N := fun v => by
   rw [coe_mul_apply, map_mul]
@@ -341,12 +497,18 @@ theorem mul_mem_idealBall_left {x y : FiniteAdeleRing R K} (hx : x ∈ integralF
         mul_le_mul' (valued_apply_le_one hx v) (hy v)
     _ = idealBound R N v := one_mul _
 
+/--
+@isnad1 id=mem.2h5v.s8.c6daffaaaa8b from=translated src=- shape=2286d977 vocab=fac91f0f
+-/
 theorem mul_mem_idealBall_right {x y : FiniteAdeleRing R K} (hx : x ∈ idealBall R K N)
     (hy : y ∈ integralFiniteAdeles R K) : x * y ∈ idealBall R K N := by
   rw [mul_comm]; exact mul_mem_idealBall_left hy hx
 
 namespace IsLevelZeroMatrix
 
+/--
+@isnad1 id=islevelz.0h3v.s7.1a3ba7cb667c from=translated src=- shape=820107e3 vocab=d59c0aab
+-/
 protected theorem one : IsLevelZeroMatrix R K N 1 where
   integral i j := by
     rw [Matrix.one_apply]
@@ -359,6 +521,9 @@ protected theorem one : IsLevelZeroMatrix R K N 1 where
 
 variable {m m' : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)}
 
+/--
+@isnad1 id=islevelz.2h5v.s8.6e6bbb50a0db from=translated src=- shape=ef13128f vocab=ddfcb1dd
+-/
 protected theorem mul (hm : IsLevelZeroMatrix R K N m) (hm' : IsLevelZeroMatrix R K N m') :
     IsLevelZeroMatrix R K N (m * m') where
   integral i j := by
@@ -375,6 +540,9 @@ end IsLevelZeroMatrix
 
 namespace IsLevelOneMatrix
 
+/--
+@isnad1 id=islevelo.0h3v.s7.6fd5cdf6042d from=translated src=- shape=820107e3 vocab=df019347
+-/
 protected theorem one : IsLevelOneMatrix R K N 1 where
   toIsLevelZeroMatrix := .one
   lowerRight := by
@@ -383,6 +551,9 @@ protected theorem one : IsLevelOneMatrix R K N 1 where
 
 variable {m m' : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)}
 
+/--
+@isnad1 id=islevelo.2h5v.s8.b38168240db9 from=translated src=- shape=ef13128f vocab=7b21f529
+-/
 protected theorem mul (hm : IsLevelOneMatrix R K N m) (hm' : IsLevelOneMatrix R K N m') :
     IsLevelOneMatrix R K N (m * m') where
   toIsLevelZeroMatrix := hm.toIsLevelZeroMatrix.mul hm'.toIsLevelZeroMatrix
@@ -416,11 +587,17 @@ def finiteLevelOne : Subgroup (GL (Fin 2) (FiniteAdeleRing R K)) where
 
 variable {R K N}
 
+/--
+@isnad1 id=iff.0h4v.s10.8cb8fffe3dbf from=translated src=- shape=ad13ab75 vocab=6084ef69
+-/
 theorem mem_finiteLevelZero_iff {g : GL (Fin 2) (FiniteAdeleRing R K)} :
     g ∈ finiteLevelZero R K N ↔ IsLevelZeroMatrix R K N (g : Matrix _ _ _) ∧
       IsLevelZeroMatrix R K N ((g⁻¹ : GL (Fin 2) (FiniteAdeleRing R K)) : Matrix _ _ _) :=
   Iff.rfl
 
+/--
+@isnad1 id=iff.0h4v.s10.2d398231cdfe from=translated src=- shape=ad13ab75 vocab=c0433589
+-/
 theorem mem_finiteLevelOne_iff {g : GL (Fin 2) (FiniteAdeleRing R K)} :
     g ∈ finiteLevelOne R K N ↔ IsLevelOneMatrix R K N (g : Matrix _ _ _) ∧
       IsLevelOneMatrix R K N ((g⁻¹ : GL (Fin 2) (FiniteAdeleRing R K)) : Matrix _ _ _) :=
@@ -428,12 +605,18 @@ theorem mem_finiteLevelOne_iff {g : GL (Fin 2) (FiniteAdeleRing R K)} :
 
 variable (R K N)
 
+/--
+@isnad1 id=le.0h3v.s9.a1620ab277ea from=translated src=- shape=edd0f222 vocab=6f338156
+-/
 theorem finiteLevelOne_le_finiteLevelZero : finiteLevelOne R K N ≤ finiteLevelZero R K N :=
   fun _ hg => ⟨hg.1.toIsLevelZeroMatrix, hg.2.toIsLevelZeroMatrix⟩
 
 abbrev finiteIntegralGL2 : Subgroup (GL (Fin 2) (FiniteAdeleRing R K)) := finiteLevelZero R K ⊤
 
 variable {R K} in
+/--
+@isnad1 id=iff.0h3v.s10.2402af50b0f4 from=translated src=- shape=b1a1b764 vocab=9005da3e
+-/
 theorem mem_finiteIntegralGL2_iff {g : GL (Fin 2) (FiniteAdeleRing R K)} :
     g ∈ finiteIntegralGL2 R K ↔
       (∀ i j, (g : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) i j ∈ integralFiniteAdeles R K) ∧
@@ -443,6 +626,9 @@ theorem mem_finiteIntegralGL2_iff {g : GL (Fin 2) (FiniteAdeleRing R K)} :
     ⟨⟨h.1, fun v => (idealBound_top v).symm ▸ valued_apply_le_one (h.1 1 0) v⟩,
      ⟨h.2, fun v => (idealBound_top v).symm ▸ valued_apply_le_one (h.2 1 0) v⟩⟩⟩
 
+/--
+@isnad1 id=isclosed.0h3v.s7.073ae4103e5a from=translated src=- shape=d08a720f vocab=531215be
+-/
 theorem isClosed_setOf_isLevelZeroMatrix :
     IsClosed {m : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K) | IsLevelZeroMatrix R K N m} := by
   have : {m : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K) | IsLevelZeroMatrix R K N m}
@@ -456,6 +642,9 @@ theorem isClosed_setOf_isLevelZeroMatrix :
       (isClosed_integralFiniteAdeles R K).preimage (continuous_id.matrix_elem i j)).inter
     ((isClosed_idealBall R K N).preimage (continuous_id.matrix_elem 1 0))
 
+/--
+@isnad1 id=isclosed.0h3v.s7.94cb76afdafb from=translated src=- shape=d08a720f vocab=067454b8
+-/
 theorem isClosed_setOf_isLevelOneMatrix :
     IsClosed {m : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K) | IsLevelOneMatrix R K N m} := by
   have : {m : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K) | IsLevelOneMatrix R K N m}
@@ -468,6 +657,9 @@ theorem isClosed_setOf_isLevelOneMatrix :
     ((isClosed_idealBall R K N).preimage ((continuous_id.matrix_elem 1 1).sub continuous_const))
 
 variable {N} in
+/--
+@isnad1 id=isopen.1h3v.s7.f904b079d6f9 from=translated src=- shape=251dab5a vocab=df51d5d6
+-/
 theorem isOpen_setOf_isLevelZeroMatrix (hN : N ≠ ⊥) :
     IsOpen {m : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K) | IsLevelZeroMatrix R K N m} := by
   have : {m : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K) | IsLevelZeroMatrix R K N m}
@@ -482,6 +674,9 @@ theorem isOpen_setOf_isLevelZeroMatrix (hN : N ≠ ⊥) :
     ((isOpen_idealBall R K hN).preimage (continuous_id.matrix_elem 1 0))
 
 variable {N} in
+/--
+@isnad1 id=isopen.1h3v.s7.3f4140955408 from=translated src=- shape=251dab5a vocab=73304047
+-/
 theorem isOpen_setOf_isLevelOneMatrix (hN : N ≠ ⊥) :
     IsOpen {m : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K) | IsLevelOneMatrix R K N m} := by
   have : {m : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K) | IsLevelOneMatrix R K N m}
@@ -495,6 +690,9 @@ theorem isOpen_setOf_isLevelOneMatrix (hN : N ≠ ⊥) :
 
 variable {N} in
 
+/--
+@isnad1 id=isopen.1h3v.s9.20dac617a5cd from=translated src=- shape=5f42edb2 vocab=b9ec4bc7
+-/
 theorem isOpen_finiteLevelZero (hN : N ≠ ⊥) :
     IsOpen (finiteLevelZero R K N : Set (GL (Fin 2) (FiniteAdeleRing R K))) :=
   ((isOpen_setOf_isLevelZeroMatrix R K hN).preimage Units.continuous_val).inter
@@ -502,16 +700,25 @@ theorem isOpen_finiteLevelZero (hN : N ≠ ⊥) :
 
 variable {N} in
 
+/--
+@isnad1 id=isopen.1h3v.s9.2f3f4b4cf979 from=translated src=- shape=5f42edb2 vocab=0e98e955
+-/
 theorem isOpen_finiteLevelOne (hN : N ≠ ⊥) :
     IsOpen (finiteLevelOne R K N : Set (GL (Fin 2) (FiniteAdeleRing R K))) :=
   ((isOpen_setOf_isLevelOneMatrix R K hN).preimage Units.continuous_val).inter
     ((isOpen_setOf_isLevelOneMatrix R K hN).preimage Units.continuous_coe_inv)
 
+/--
+@isnad1 id=isclosed.0h3v.s9.a6e954fa4ed1 from=translated src=- shape=0c2f4706 vocab=a4169954
+-/
 theorem isClosed_finiteLevelZero :
     IsClosed (finiteLevelZero R K N : Set (GL (Fin 2) (FiniteAdeleRing R K))) :=
   ((isClosed_setOf_isLevelZeroMatrix R K N).preimage Units.continuous_val).inter
     ((isClosed_setOf_isLevelZeroMatrix R K N).preimage Units.continuous_coe_inv)
 
+/--
+@isnad1 id=isclosed.0h3v.s9.f239924c1a93 from=translated src=- shape=0c2f4706 vocab=a24e07d4
+-/
 theorem isClosed_finiteLevelOne :
     IsClosed (finiteLevelOne R K N : Set (GL (Fin 2) (FiniteAdeleRing R K))) :=
   ((isClosed_setOf_isLevelOneMatrix R K N).preimage Units.continuous_val).inter
@@ -535,30 +742,51 @@ def levelOne : Subgroup (GL (Fin 2) (AdeleRing R K)) := (finiteLevelOne R K N).c
 
 variable {R K N}
 
+/--
+@isnad1 id=iff.0h4v.s11.0030c1679aa8 from=translated src=- shape=02790547 vocab=0d36d48d
+-/
 theorem mem_levelZero_iff {g : GL (Fin 2) (AdeleRing R K)} :
     g ∈ levelZero R K N ↔ glFin R K g ∈ finiteLevelZero R K N := Iff.rfl
 
+/--
+@isnad1 id=iff.0h4v.s11.d8414abd44a3 from=translated src=- shape=02790547 vocab=08d2c591
+-/
 theorem mem_levelOne_iff {g : GL (Fin 2) (AdeleRing R K)} :
     g ∈ levelOne R K N ↔ glFin R K g ∈ finiteLevelOne R K N := Iff.rfl
 
 variable (R K N)
 
+/--
+@isnad1 id=le.0h3v.s9.6fd6b184cea5 from=translated src=- shape=edd0f222 vocab=716c798d
+-/
 theorem levelOne_le_levelZero : levelOne R K N ≤ levelZero R K N :=
   Subgroup.comap_mono (finiteLevelOne_le_finiteLevelZero R K N)
 
 variable {N} in
 
+/--
+@isnad1 id=isopen.1h3v.s9.83dcf49278c5 from=translated src=- shape=5f42edb2 vocab=f1567dc9
+-/
 theorem isOpen_levelZero (hN : N ≠ ⊥) : IsOpen (levelZero R K N : Set (GL (Fin 2) (AdeleRing R K))) :=
   (isOpen_finiteLevelZero R K hN).preimage (continuous_glFin R K)
 
 variable {N} in
 
+/--
+@isnad1 id=isopen.1h3v.s9.002172d1e9d0 from=translated src=- shape=5f42edb2 vocab=7f8a3ef5
+-/
 theorem isOpen_levelOne (hN : N ≠ ⊥) : IsOpen (levelOne R K N : Set (GL (Fin 2) (AdeleRing R K))) :=
   (isOpen_finiteLevelOne R K hN).preimage (continuous_glFin R K)
 
+/--
+@isnad1 id=isclosed.0h3v.s9.396bcd43bdb3 from=translated src=- shape=0c2f4706 vocab=973719f7
+-/
 theorem isClosed_levelZero : IsClosed (levelZero R K N : Set (GL (Fin 2) (AdeleRing R K))) :=
   (isClosed_finiteLevelZero R K N).preimage (continuous_glFin R K)
 
+/--
+@isnad1 id=isclosed.0h3v.s9.921c172c8c76 from=translated src=- shape=0c2f4706 vocab=73138a72
+-/
 theorem isClosed_levelOne : IsClosed (levelOne R K N : Set (GL (Fin 2) (AdeleRing R K))) :=
   (isClosed_finiteLevelOne R K N).preimage (continuous_glFin R K)
 
@@ -575,6 +803,9 @@ def diagOne {A : Type*} [CommRing A] : Aˣ →* GL (Fin 2) A where
   map_one' := by ext i j; fin_cases i <;> fin_cases j <;> simp
   map_mul' a b := by ext i j; fin_cases i <;> fin_cases j <;> simp
 
+/--
+@isnad1 id=eq.0h4v.s8.21ce10586ad2 from=translated src=- shape=527edda9 vocab=e23e5e63
+-/
 theorem diagOne_coe_apply {A : Type*} [CommRing A] (a : Aˣ) (i j : Fin 2) :
     (diagOne a : Matrix (Fin 2) (Fin 2) A) i j = Matrix.diagonal ![(a : A), 1] i j := rfl
 
@@ -583,7 +814,13 @@ def finIncl : FiniteAdeleRing R K →* AdeleRing R K where
   map_one' := rfl
   map_mul' _ _ := Prod.ext (one_mul _).symm rfl
 
+/--
+@isnad1 id=eq.0h3v.s8.3d16f2d606cc from=translated src=- shape=4d05daa2 vocab=a63a872d
+-/
 theorem finIncl_apply_fst (x : FiniteAdeleRing R K) : (finIncl R K x).1 = 1 := rfl
+/--
+@isnad1 id=eq.0h3v.s8.c894a27d52e8 from=translated src=- shape=af88b6ea vocab=62f38e15
+-/
 theorem finIncl_apply_snd (x : FiniteAdeleRing R K) : (finIncl R K x).2 = x := rfl
 
 variable (v : HeightOneSpectrum R)
@@ -637,6 +874,9 @@ def localUnit : (v.adicCompletion K)ˣ →* (FiniteAdeleRing R K)ˣ where
     · simp [Function.update_of_ne hw]
 
 open scoped Classical in
+/--
+@isnad1 id=eq.0h4v.s10.2f649ad03e54 from=translated src=- shape=c4dea8c0 vocab=9afaafe4
+-/
 theorem localUnit_apply_self (t : (v.adicCompletion K)ˣ) :
     ((localUnit R K v t : (FiniteAdeleRing R K)ˣ) : FiniteAdeleRing R K) v = t := by
   show Function.update (1 : ∀ w : HeightOneSpectrum R, w.adicCompletion K) v
@@ -644,6 +884,9 @@ theorem localUnit_apply_self (t : (v.adicCompletion K)ˣ) :
   simp
 
 open scoped Classical in
+/--
+@isnad1 id=eq.1h5v.s10.10985cc133b7 from=translated src=- shape=a9fcc6c3 vocab=9afaafe4
+-/
 theorem localUnit_apply_of_ne (t : (v.adicCompletion K)ˣ) {w : HeightOneSpectrum R} (hw : w ≠ v) :
     ((localUnit R K v t : (FiniteAdeleRing R K)ˣ) : FiniteAdeleRing R K) w = 1 := by
   show Function.update (1 : ∀ w : HeightOneSpectrum R, w.adicCompletion K) v
@@ -655,11 +898,17 @@ def heckeGenAt : (v.adicCompletion K)ˣ →* GL (Fin 2) (AdeleRing R K) :=
 
 variable {R K v}
 
+/--
+@isnad1 id=eq.0h6v.s10.e6c32f43a67f from=translated src=- shape=908aa912 vocab=3ee230fc
+-/
 theorem heckeGenAt_fst (t : (v.adicCompletion K)ˣ) (i j : Fin 2) :
     ((heckeGenAt R K v t : Matrix (Fin 2) (Fin 2) (AdeleRing R K)) i j).1
       = (1 : Matrix (Fin 2) (Fin 2) (InfiniteAdeleRing K)) i j := by
   fin_cases i <;> fin_cases j <;> rfl
 
+/--
+@isnad1 id=eq.1h7v.s10.9ecbdca9aac6 from=translated src=- shape=d91c85eb vocab=5bc585fd
+-/
 theorem heckeGenAt_snd_apply_of_ne (t : (v.adicCompletion K)ˣ) {w : HeightOneSpectrum R}
     (hw : w ≠ v) (i j : Fin 2) :
     ((heckeGenAt R K v t : Matrix (Fin 2) (Fin 2) (AdeleRing R K)) i j).2 w
@@ -671,6 +920,9 @@ theorem heckeGenAt_snd_apply_of_ne (t : (v.adicCompletion K)ˣ) {w : HeightOneSp
   · rfl
   · rfl
 
+/--
+@isnad1 id=eq.0h6v.s10.7109fa100d4b from=translated src=- shape=a2b2b17b vocab=cb14b377
+-/
 theorem heckeGenAt_snd_apply_self (t : (v.adicCompletion K)ˣ) (i j : Fin 2) :
     ((heckeGenAt R K v t : Matrix (Fin 2) (Fin 2) (AdeleRing R K)) i j).2 v
       = Matrix.diagonal ![(t : v.adicCompletion K), 1] i j := by
@@ -681,6 +933,9 @@ theorem heckeGenAt_snd_apply_self (t : (v.adicCompletion K)ˣ) (i j : Fin 2) :
   · rfl
   · rfl
 
+/--
+@isnad1 id=mem.1h6v.s11.c91289636065 from=translated src=- shape=d11aea92 vocab=e3fb7fe4
+-/
 theorem heckeGenAt_inv_mul_heckeGenAt_mem_levelOne (t t' : (v.adicCompletion K)ˣ)
     (h : Valued.v (t : v.adicCompletion K) = Valued.v (t' : v.adicCompletion K)) (N : Ideal R) :
     (heckeGenAt R K v t)⁻¹ * heckeGenAt R K v t' ∈ levelOne R K N := by
@@ -722,9 +977,15 @@ variable (K v)
 
 def uniformizer : R := Classical.choose v.intValuation_exists_uniformizer
 
+/--
+@isnad1 id=eq.0h2v.s6.e559a72127fd from=translated src=- shape=a16d9664 vocab=c5e0bdbb
+-/
 theorem intValuation_uniformizer : v.intValuation (uniformizer v) = WithZero.exp (-1 : ℤ) :=
   Classical.choose_spec v.intValuation_exists_uniformizer
 
+/--
+@isnad1 id=eq.0h3v.s9.10eea6d9adfa from=translated src=- shape=fea40a43 vocab=22d66cf6
+-/
 theorem valued_uniformizer :
     Valued.v (algebraMap K (v.adicCompletion K) (algebraMap R K (uniformizer v)))
       = WithZero.exp (-1 : ℤ) := by
@@ -736,6 +997,9 @@ def uniformizerUnit : (v.adicCompletion K)ˣ :=
     rw [h, map_zero] at this
     exact WithZero.exp_ne_zero this.symm
 
+/--
+@isnad1 id=eq.0h3v.s8.f572ff59177c from=translated src=- shape=2f43c1bb vocab=de22c63f
+-/
 theorem valued_uniformizerUnit :
     Valued.v (uniformizerUnit K v : v.adicCompletion K) = WithZero.exp (-1 : ℤ) :=
   valued_uniformizer K v
@@ -746,6 +1010,9 @@ def heckeGen : GL (Fin 2) (AdeleRing R K) := heckeGenAt R K v (uniformizerUnit K
 
 variable {R K v}
 
+/--
+@isnad1 id=mem.1h5v.s11.4951cc1fe7d0 from=translated src=- shape=177347bd vocab=3d6b05e0
+-/
 theorem heckeGen_inv_mul_heckeGenAt_mem_levelOne (t : (v.adicCompletion K)ˣ)
     (ht : Valued.v (t : v.adicCompletion K) = WithZero.exp (-1 : ℤ)) (N : Ideal R) :
     (heckeGen R K v)⁻¹ * heckeGenAt R K v t ∈ levelOne R K N :=

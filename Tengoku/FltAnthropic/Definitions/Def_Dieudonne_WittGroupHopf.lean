@@ -39,10 +39,16 @@ noncomputable def lift {A : Type w} [CommSemiring A] [Algebra R A] (f : J → Fi
     Coord R p n J →ₐ[R] A :=
   (MvPolynomial.aeval fun ji : J × Fin n => f ji.1 ji.2 : MvPolynomial (J × Fin n) R →ₐ[R] A)
 
+/--
+@isnad1 id=eq.0h8v.s7.7f7a46a470ba from=translated src=- shape=ecfd8106 vocab=66b71f9d
+-/
 @[simp] theorem lift_X {A : Type w} [CommSemiring A] [Algebra R A] (f : J → Fin n → A) (j : J)
     (i : Fin n) : lift f (X j i : Coord R p n J) = f j i :=
   MvPolynomial.aeval_X _ (j, i)
 
+/--
+@isnad1 id=eq.1h7v.s8.9a0b8ca2b661 from=translated src=- shape=99973879 vocab=127ffbcb
+-/
 theorem algHom_ext {A : Type w} [Semiring A] [Algebra R A] {f g : Coord R p n J →ₐ[R] A}
     (h : ∀ j i, f (X j i) = g (X j i)) : f = g :=
   MvPolynomial.algHom_ext (fun ji : J × Fin n => h ji.1 ji.2)
@@ -53,11 +59,17 @@ section MapMk
 
 variable {S : Type*} {T : Type*} [CommRing S] [CommRing T]
 
+/--
+@isnad1 id=eq.0h6v.s8.91870022490e from=translated src=- shape=1382a045 vocab=d9dbbc16
+-/
 theorem map_mk (g : S →+* T) (f : Fin n → S) :
     TruncWitt.map (p := p) g (TruncatedWittVector.mk p f) = TruncatedWittVector.mk p fun i => g (f i) :=
   TruncatedWittVector.ext fun i => by
     rw [TruncWitt.coeff_map, TruncatedWittVector.coeff_mk, TruncatedWittVector.coeff_mk]
 
+/--
+@isnad1 id=eq.0h3v.s6.5cbd1d0c42c5 from=translated src=- shape=f09f7fdf vocab=12606a32
+-/
 theorem mk_zero_eq : (TruncatedWittVector.mk p fun _ : Fin n => (0 : S)) = 0 :=
   TruncatedWittVector.ext fun i => by
     rw [TruncatedWittVector.coeff_mk, TruncatedWittVector.coeff_zero]
@@ -75,6 +87,9 @@ def rehom (g : S → B) (h1 : g 1 = 1) (hm : ∀ x y, g (x * y) = g x * g y) (h0
   ⟨⟨⟨g, h1⟩, hm⟩, h0, ha⟩
 
 omit hp in
+/--
+@isnad1 id=eq.4h4v.s7.dadb9ba90174 from=translated src=- shape=22d6de78 vocab=3ec2769b
+-/
 @[simp] theorem rehom_apply (g : S → B) (h1 : g 1 = 1) (hm : ∀ x y, g (x * y) = g x * g y)
     (h0 : g 0 = 0) (ha : ∀ x y, g (x + y) = g x + g y) (x : S) : rehom g h1 hm h0 ha x = g x := rfl
 
@@ -96,14 +111,23 @@ noncomputable def counit : Coord R p n J →ₐ[R] R :=
 
 variable {R p n J}
 
+/--
+@isnad1 id=eq.0h6v.s11.302c8ed4b6eb from=translated src=- shape=de41dd73 vocab=620b6acc
+-/
 @[simp] theorem comul_X (j : J) (i : Fin n) :
     comul R p n J (X j i) = (univLeft R p n J j + univRight R p n J j).coeff i :=
   lift_X _ j i
 
 omit hp in
+/--
+@isnad1 id=eq.0h6v.s7.89572a1bb753 from=translated src=- shape=db49b4ee vocab=927d838f
+-/
 @[simp] theorem counit_X (j : J) (i : Fin n) : counit R p n J (X j i) = 0 :=
   lift_X _ j i
 
+/--
+@isnad1 id=eq.0h8v.s12.c72e66619d02 from=translated src=- shape=18c79159 vocab=af43a245
+-/
 theorem ringHom_comul_X {B : Type w} [CommRing B] (g : Coord R p n J ⊗[R] Coord R p n J →+* B)
     (j : J) (i : Fin n) :
     g (comul R p n J (X j i)) =
@@ -111,6 +135,9 @@ theorem ringHom_comul_X {B : Type w} [CommRing B] (g : Coord R p n J ⊗[R] Coor
         (TruncatedWittVector.mk p fun i => g ((1 : Coord R p n J) ⊗ₜ[R] X j i))).coeff i := by
   rw [comul_X, ← TruncWitt.coeff_map (p := p) g, map_add, univLeft, univRight, map_mk, map_mk]
 
+/--
+@isnad1 id=eq.0h7v.s12.1f3854148c04 from=translated src=- shape=b34b2b94 vocab=60089f34
+-/
 theorem mk_ringHom_comul {B : Type w} [CommRing B] (g : Coord R p n J ⊗[R] Coord R p n J →+* B)
     (j : J) :
     (TruncatedWittVector.mk p fun i => g (comul R p n J (X j i))) =
@@ -125,6 +152,9 @@ variable (R p n J)
 local notation "𝒪" => Coord R p n J
 local notation "T" => Coord R p n J ⊗[R] (Coord R p n J ⊗[R] Coord R p n J)
 
+/--
+@isnad1 id=eq.0h4v.s13.f6455a385608 from=translated src=- shape=67756048 vocab=86a4a592
+-/
 theorem comul_coassoc :
     (Algebra.TensorProduct.assoc R R R 𝒪 𝒪 𝒪).toAlgHom.comp
         ((Algebra.TensorProduct.map (comul R p n J) (AlgHom.id R 𝒪)).comp (comul R p n J)) =
@@ -195,6 +225,9 @@ theorem comul_coassoc :
   rw [hL, hR, eL, eR, hFL1, hFL2, hFR1, hFR2]
   exact congrArg (TruncatedWittVector.coeff i) (add_assoc a b c)
 
+/--
+@isnad1 id=eq.0h4v.s10.55206a660898 from=translated src=- shape=0cb93123 vocab=1afe9215
+-/
 theorem comul_rTensor_counit :
     (Algebra.TensorProduct.map (counit R p n J) (AlgHom.id R 𝒪)).comp (comul R p n J) =
       (Algebra.TensorProduct.lid R 𝒪).symm := by
@@ -214,6 +247,9 @@ theorem comul_rTensor_counit :
   rw [h, mk_zero_eq, zero_add, TruncatedWittVector.coeff_mk]
   rfl
 
+/--
+@isnad1 id=eq.0h4v.s10.482b2835e16f from=translated src=- shape=57c4956d vocab=6306fb50
+-/
 theorem comul_lTensor_counit :
     (Algebra.TensorProduct.map (AlgHom.id R 𝒪) (counit R p n J)).comp (comul R p n J) =
       (Algebra.TensorProduct.rid R R 𝒪).symm := by
@@ -258,6 +294,9 @@ end Points
 
 omit hp in
 
+/--
+@isnad1 id=ne.0h6v.s6.c43c9f4275a9 from=translated src=- shape=744d31f9 vocab=01d9ed61
+-/
 theorem X_ne_zero [Nontrivial R] (j : J) (i : Fin n) : (X j i : Coord R p n J) ≠ 0 :=
   MvPolynomial.X_ne_zero (R := R) (j, i)
 

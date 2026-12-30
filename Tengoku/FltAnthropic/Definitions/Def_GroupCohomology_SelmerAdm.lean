@@ -20,24 +20,39 @@ noncomputable def selmerAdm (L : ∀ v, Submodule k (H1 (Rep.res (loc v) M)))
     (adm : Submodule k (H1 M)) : Submodule k (H1 M) :=
   selmer loc M L ⊓ adm
 
+/--
+@isnad1 id=iff.0h9v.s11.a20d584049c4 from=translated src=- shape=3791a0a3 vocab=f8f721ab
+-/
 lemma mem_selmerAdm_iff (L : ∀ v, Submodule k (H1 (Rep.res (loc v) M)))
     (adm : Submodule k (H1 M)) (x : H1 M) :
     x ∈ selmerAdm loc M L adm ↔ (∀ v, (locRes loc M v).hom x ∈ L v) ∧ x ∈ adm := by
   rw [selmerAdm, Submodule.mem_inf, mem_selmer_iff]
 
+/--
+@isnad1 id=le.0h8v.s9.5b87fedc7417 from=translated src=- shape=5f038651 vocab=7d34b565
+-/
 lemma selmerAdm_le_selmer (L : ∀ v, Submodule k (H1 (Rep.res (loc v) M)))
     (adm : Submodule k (H1 M)) : selmerAdm loc M L adm ≤ selmer loc M L :=
   inf_le_left
 
+/--
+@isnad1 id=le.0h8v.s9.881ab27b46c0 from=translated src=- shape=5e35fe73 vocab=ab169d14
+-/
 lemma selmerAdm_le_adm (L : ∀ v, Submodule k (H1 (Rep.res (loc v) M)))
     (adm : Submodule k (H1 M)) : selmerAdm loc M L adm ≤ adm :=
   inf_le_right
 
+/--
+@isnad1 id=eq.0h7v.s9.531563790e0c from=translated src=- shape=b15f049e vocab=3ca1042a
+-/
 @[simp]
 lemma selmerAdm_top (L : ∀ v, Submodule k (H1 (Rep.res (loc v) M))) :
     selmerAdm loc M L ⊤ = selmer loc M L :=
   inf_top_eq _
 
+/--
+@isnad1 id=eq.0h7v.s9.6b5d8a153bf0 from=translated src=- shape=d812999f vocab=dc050bdc
+-/
 @[simp]
 lemma selmerAdm_bot (L : ∀ v, Submodule k (H1 (Rep.res (loc v) M))) :
     selmerAdm loc M L ⊥ = ⊥ :=
@@ -55,6 +70,9 @@ def greenbergWilesLeAdm (L : ∀ v, Submodule k (H1 (Rep.res (loc v) M)))
       + finrank k M.ρ.invariants
       + ∑ v, finrank k (L v)
 
+/--
+@isnad1 id=iff.0h9v.s10.d265b15b2674 from=translated src=- shape=f71a8514 vocab=5ab49033
+-/
 theorem greenbergWilesLeAdm_top_iff (L : ∀ v, Submodule k (H1 (Rep.res (loc v) M))) :
     greenbergWilesLeAdm loc M M' pairing L ⊤ ⊤ ↔ greenbergWilesLe loc M M' pairing L := by
   unfold greenbergWilesLeAdm greenbergWilesLe
@@ -72,6 +90,9 @@ structure IsGreenbergWilesLeDatumAdm (L : ∀ v, Submodule k (H1 (Rep.res (loc v
 
   le : greenbergWilesLeAdm loc M M' pairing L adm adm'
 
+/--
+@isnad1 id=isgreenb.1h9v.s10.0ac978d65d60 from=translated src=- shape=e10bcd65 vocab=42ab53b0
+-/
 theorem IsGreenbergWilesLeDatum.toAdm {L : ∀ v, Submodule k (H1 (Rep.res (loc v) M))}
     (h : IsGreenbergWilesLeDatum loc M M' pairing L) :
     IsGreenbergWilesLeDatumAdm loc M M' pairing L ⊤ ⊤ where
