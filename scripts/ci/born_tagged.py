@@ -28,7 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # scripts/ of the checkout this file is in
 import isnad  # noqa: E402
 import isnad_tag as tg  # noqa: E402
-from _git import blob, changed_files, fail  # noqa: E402
+from _git import blob, changed_files, fail, read_blobs_bytes  # noqa: E402
 from evolution_check import detect_evolution_class, is_evolution_sync  # noqa: E402
 from lean_lex import code_only  # noqa: E402
 from studied_check import is_studied  # noqa: E402
@@ -78,15 +78,24 @@ def lane_of(base: str, head: str) -> str | None:
 
 def lane_modules(base: str, head: str, lane: str) -> list[str]:
     """The paths of the Lean modules the PR adds that a tagger tags: not the umbrella files, not a library's root file that only imports."""
-    out = []
+    candidates: list[str] = []
+    markers: list[str] = []
     for st, p in changed_files(base, head):
         if st != "A" or not p.startswith("Tengoku/") or not p.endswith(".lean") or p in UMBRELLAS or ROOT_FILE.fullmatch(p):
             continue
         if lane == "studied" and not STUDIED_MODULE.fullmatch(p):
             continue
+        if MARKER.fullmatch(p):
+            markers.append(p)
+        candidates.append(p)
+    marker_blobs = read_blobs_bytes(head, markers, roots=("Tengoku",), label="born_tagged") if len(markers) > 1 else {}
+    out = []
+    for p in candidates:
         # the marker is left out only while it holds nothing but comments: a theorem placed in it is judged like any module
-        if MARKER.fullmatch(p) and not code_only((blob(head, p) or b"").decode("utf-8", errors="replace")).strip():
-            continue
+        if MARKER.fullmatch(p):
+            raw = marker_blobs.get(p) if p in marker_blobs else blob(head, p)
+            if not code_only((raw or b"").decode("utf-8", errors="replace")).strip():
+                continue
         out.append(p)
     return sorted(out)
 
@@ -162,8 +171,10 @@ def main(argv: list[str]) -> None:
                     except (ValueError, KeyError):
                         pass
     mods = lane_modules(base, head, lane)
+    mod_blobs = read_blobs_bytes(head, mods, roots=("Tengoku",), label="born_tagged") if len(mods) > 1 else {}
     for p in mods:
-        text = (blob(head, p) or b"").decode("utf-8", errors="replace")
+        raw = mod_blobs.get(p) if p in mod_blobs else blob(head, p)
+        text = (raw or b"").decode("utf-8", errors="replace")
         errors += module_errors(p, text, names.get(p) if lane == "studied" else None)
     if errors:
         fail(f"{lane} PR is not born tagged: " + "; ".join(errors[:8]) + (f"; and {len(errors) - 8} more" if len(errors) > 8 else ""))

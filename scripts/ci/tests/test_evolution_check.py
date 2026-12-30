@@ -2810,6 +2810,388 @@ class TestEvolutionPromote(unittest.TestCase):
             ec.ROOT = old_ec_root
             _git.ROOT = old_git_root
 
+    def test_check_preservation_entails_and_injective_base_records(self) -> None:
+        base_m = {
+            "alpha-lib": ec.LibraryManifest(
+                {
+                    "A.t_entails": "theorem A.t_entails : True",
+                    "A.t_renamed": "theorem A.t_renamed : fourier 0 = 1",
+                    "A.t_root": "theorem root_thm : True",
+                    "A.t_zdup": "theorem A.t_zdup : True",
+                },
+                {
+                    "A.t_entails": "equal",
+                    "A.t_renamed": "equal",
+                    "A.t_root": "equal",
+                    "A.t_zdup": "equal",
+                },
+                {
+                    "A.t_entails": "Tengoku.AlphaLib.Mod",
+                    "A.t_renamed": "Tengoku.AlphaLib.Mod",
+                    "A.t_root": "Tengoku.AlphaLib.Mod",
+                    "A.t_zdup": "Tengoku.AlphaLib.Mod",
+                },
+                {"leanprover/lean4:v4.34.0-rc2"},
+                {"1" * 40},
+            )
+        }
+        head_m = {
+            "alpha-lib": ec.LibraryManifest(
+                {
+                    "A.t_entails": "theorem A.t_entails : True",
+                    "A.t_renamed": "theorem A.t_renamed : AddCircle.fourier 0 = 1",
+                    "Tengoku.AlphaLib.root_thm": "theorem Tengoku.AlphaLib.root_thm : True",
+                },
+                {
+                    "A.t_entails": "entails",
+                    "A.t_renamed": "entails",
+                    "Tengoku.AlphaLib.root_thm": "equal",
+                },
+                {
+                    "A.t_entails": "Tengoku.AlphaLib.Mod",
+                    "A.t_renamed": "Tengoku.AlphaLib.Mod",
+                    "Tengoku.AlphaLib.root_thm": "Tengoku.AlphaLib.Mod",
+                },
+                {"leanprover/lean4:v4.38.0-rc2"},
+                {"1" * 40},
+                {
+                    "A.t_renamed": ("A.t_renamed", "theorem A.t_renamed : fourier 0 = 1", "entails"),
+                    "A.t_root": ("Tengoku.AlphaLib.root_thm", "theorem root_thm : True", "equal"),
+                    # Attempting to reuse an already-consumed head theorem for a second base theorem MUST be rejected!
+                    "A.t_zdup": ("Tengoku.AlphaLib.root_thm", "theorem A.t_zdup : True", "equal"),
+                },
+            )
+        }
+        elig, pres, miss, errs = ec.check_preservation(base_m, head_m, {}, {}, None)
+        self.assertEqual(errs, [])
+        self.assertEqual(elig, 4)
+        self.assertEqual(pres, 3)
+        self.assertEqual(miss, {"alpha-lib": ["A.t_zdup"]})
+
+        # Ghost mapped_head_name absent from head_m.statements MUST NOT count as preserved
+        ghost_head = {
+            "alpha-lib": ec.LibraryManifest(
+                {},
+                {},
+                {},
+                {"leanprover/lean4:v4.38.0-rc2"},
+                {"1" * 40},
+                {"A.t_entails": ("Ghost.missing", "theorem A.t_entails : True", "equal")},
+            )
+        }
+        elig_g, pres_g, miss_g, _ = ec.check_preservation(base_m, ghost_head, {}, {}, None)
+        self.assertEqual((elig_g, pres_g), (4, 0))
+        self.assertEqual(len(miss_g["alpha-lib"]), 4)
+
+    def test_pr_gate_evolution_overlay_and_multi_tar_provenance_steps(self) -> None:
+        wf_text = (Path(__file__).resolve().parents[3] / ".github" / "workflows" / "pr-gate.yml").read_text(encoding="utf-8")
+        try:
+            import yaml
+        except ModuleNotFoundError:
+            self.skipTest("PyYAML not installed")
+        doc = yaml.safe_load(wf_text)
+        intake_steps = doc["jobs"]["intake"]["steps"]
+        overlay_run = next(s["run"] for s in intake_steps if s.get("name") == "Main's current gate scripts on an evolution branch")
+        prov_run = next(s["run"] for s in intake_steps if str(s.get("name", "")).startswith("provenance"))
+
+        # 1. Exercise the evolution gate-script overlay step against a real bare git remote
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            bare = root / "origin.git"
+            subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
+            work = root / "work"
+            subprocess.run(["git", "init", "-q", "-b", "main", str(work)], check=True)
+            subprocess.run(["git", "-C", str(work), "config", "user.email", "t@example.com"], check=True)
+            subprocess.run(["git", "-C", str(work), "config", "user.name", "T"], check=True)
+            subprocess.run(["git", "-C", str(work), "remote", "add", "origin", bare.as_uri()], check=True)
+            (work / "scripts" / "ci").mkdir(parents=True)
+            (work / "schemas").mkdir()
+            (work / "lean-toolchain").write_text("leanprover/lean4:v4.38.0-rc2\n", encoding="utf-8")
+            (work / "scripts" / "ci" / "intake_check.py").write_text("# old evolution script\n", encoding="utf-8")
+            (work / "schemas" / "allowed-options.json").write_text('{"allowed": []}\n', encoding="utf-8")
+            subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "evo"], check=True)
+            subprocess.run(["git", "-C", str(work), "push", "-q", "origin", "HEAD:refs/heads/evolution"], check=True)
+
+            (work / "lean-toolchain").write_text("leanprover/lean4:v4.34.0-rc2\n", encoding="utf-8")
+            (work / "scripts" / "ci" / "intake_check.py").write_text("# updated main script\n", encoding="utf-8")
+            (work / "schemas" / "allowed-options.json").write_text('{"allowed": ["maxHeartbeats"]}\n', encoding="utf-8")
+            subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "main"], check=True)
+            subprocess.run(["git", "-C", str(work), "push", "-q", "origin", "HEAD:refs/heads/main"], check=True)
+
+            subprocess.run(["git", "-C", str(work), "checkout", "-q", "origin/evolution"], check=True)
+            r_main = subprocess.run(
+                ["bash", "-e", "-o", "pipefail", "-c", overlay_run],
+                cwd=work,
+                env={**os.environ, "BASE_BRANCH": "main"},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(r_main.returncode, 0, r_main.stderr)
+            self.assertIn("old evolution", (work / "scripts" / "ci" / "intake_check.py").read_text(encoding="utf-8"))
+
+            r_evo = subprocess.run(
+                ["bash", "-e", "-o", "pipefail", "-c", overlay_run],
+                cwd=work,
+                env={**os.environ, "BASE_BRANCH": "evolution"},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(r_evo.returncode, 0, r_evo.stderr)
+            self.assertIn("updated main", (work / "scripts" / "ci" / "intake_check.py").read_text(encoding="utf-8"))
+            self.assertIn("maxHeartbeats", (work / "schemas" / "allowed-options.json").read_text(encoding="utf-8"))
+            self.assertEqual((work / "lean-toolchain").read_text(encoding="utf-8").strip(), "leanprover/lean4:v4.38.0-rc2")
+
+        # 2. Exercise the multi-tar provenance bash step with a fake `gh` binary
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            shim = root / "shim"
+            bundles = root / "bundles"
+            calls = root / "calls.log"
+            shim.mkdir()
+            bundles.mkdir()
+            (shim / "gh").write_text(
+                '#!/usr/bin/env bash\nprintf "%s\\n" "$*" >> "$GH_CALLS"\n'
+                'case "$*" in *bad.tar*) exit 1 ;; *bump-sharded.yml*--source-ref\\ refs/heads/main*--deny-self-hosted-runners*) exit 0 ;; *) exit 1 ;; esac\n',
+                encoding="utf-8",
+            )
+            (shim / "gh").chmod(0o755)
+            env = {
+                **os.environ,
+                "PATH": f"{shim}{os.pathsep}{os.environ['PATH']}",
+                "RUNNER_TEMP": str(root),
+                "GH_CALLS": str(calls),
+            }
+            # 0 tars MUST fail closed
+            r_empty = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", prov_run], env=env, capture_output=True, text=True, check=False)
+            self.assertNotEqual(r_empty.returncode, 0)
+
+            # 2 valid tars pass when bump-sharded.yml matches
+            for name in ("000-alpha.tar", "001-beta.tar"):
+                (bundles / name).write_bytes(b"tar")
+            r_ok = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", prov_run], env=env, capture_output=True, text=True, check=False)
+            self.assertEqual(r_ok.returncode, 0, r_ok.stderr)
+            logged = calls.read_text(encoding="utf-8")
+            self.assertIn("000-alpha.tar", logged)
+            self.assertIn("001-beta.tar", logged)
+
+            # Any single unverified tar in the wave MUST fail the entire provenance step
+            (bundles / "002-bad.tar").write_bytes(b"bad")
+            r_bad = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", prov_run], env=env, capture_output=True, text=True, check=False)
+            self.assertNotEqual(r_bad.returncode, 0)
+
+    def test_multi_library_evolution_wave_intake_and_main_rejection(self) -> None:
+        import test_extend as tex
+
+        r = tex.Extend().repo(with_library=False)
+        tc = (r.dir / "lean-toolchain").read_text(encoding="utf-8").strip()
+        isnad_tag = "/--\n@isnad1 id=lt.1h1v.s4.e631271cce5e from=translated src=- shape=35bd48ee vocab=4aa3b9a0\n-/\n"
+        for lib, ns, thm in (("alpha-lib", "AlphaLib", "Alpha.one"), ("beta-lib", "BetaLib", "Beta.two")):
+            r.write(
+                f"Tengoku/{ns}/Basic.lean",
+                f"import Tengoku\nnamespace {thm.split('.')[0]}\n{isnad_tag}theorem {thm.split('.')[1]} : 1 + 1 = 2 := rfl\nend {thm.split('.')[0]}\n",
+            )
+            r.write(f"Tengoku/{ns}.lean", f"import Tengoku.{ns}.Basic\n")
+            r.write(
+                f"data/intake/{lib}/manifest.jsonl",
+                json.dumps(
+                    {
+                        "name": thm,
+                        "statement": f"theorem {thm} : 1 + 1 = 2",
+                        "module": f"Tengoku.{ns}.Basic",
+                        "library": lib,
+                        "toolchain": tc,
+                        "source_url": f"https://github.com/example/{lib}/blob/{'1' * 40}/Basic.lean#L1",
+                        "via": "entails",
+                    }
+                )
+                + "\n",
+            )
+            r.write(f"data/intake/{lib}/report.json", json.dumps({"library": lib, "gate2_unjudged": []}) + "\n")
+        base_all = (r.dir / "Tengoku/All.lean").read_text(encoding="utf-8").rstrip("\n")
+        r.write("Tengoku/All.lean", f"{base_all}\nimport Tengoku.AlphaLib\nimport Tengoku.BetaLib\n")
+        r.commit("evolution wave of two libraries")
+
+        # 1. Targeting main MUST strictly reject multi-library intake PRs in both classify.py and intake_check.py
+        rc_cls_main, out_cls_main = r.gate(
+            "classify.py",
+            env={"PR_BASE_REF": "main", "PR_ACTOR": "tengoku-intake[bot]", "TENGOKU_BOT": "tengoku-bot"},
+        )
+        self.assertNotEqual(rc_cls_main, 0)
+        self.assertIn("one library's bundle", out_cls_main)
+        rc_in_main, out_in_main = r.gate("intake_check.py", env={"PR_BASE_REF": "main"})
+        self.assertNotEqual(rc_in_main, 0)
+        self.assertIn("exactly one", out_in_main)
+
+        # 2. Unauthorized actor targeting evolution MUST still be rejected
+        rc_bad_actor, out_bad_actor = r.gate(
+            "classify.py",
+            env={"PR_BASE_REF": "evolution", "PR_ACTOR": "mallory", "TENGOKU_BOT": "tengoku-bot"},
+        )
+        self.assertNotEqual(rc_bad_actor, 0)
+        self.assertIn("factory's account", out_bad_actor)
+
+        # 3. Authorized intake App targeting evolution passes classify.py, intake_check.py --tar-dir, born_tagged.py, and autotag.py
+        rc_cls_evo, out_cls_evo = r.gate(
+            "classify.py",
+            env={"PR_BASE_REF": "evolution", "PR_ACTOR": "tengoku-intake[bot]", "TENGOKU_BOT": "tengoku-bot"},
+        )
+        self.assertEqual(rc_cls_evo, 0, out_cls_evo)
+        self.assertIn("class=intake", out_cls_evo)
+
+        with tempfile.TemporaryDirectory() as td:
+            rc_in_evo, out_in_evo = r.gate(
+                "intake_check.py",
+                "main",
+                "pr",
+                "--lint",
+                "proposed",
+                "--tar-dir",
+                td,
+                env={"PR_BASE_REF": "evolution", "TENGOKU_ISNAD_REQUIRED": "1"},
+            )
+            self.assertEqual(rc_in_evo, 0, out_in_evo)
+            tars = sorted(p.name for p in Path(td).glob("*.tar"))
+            self.assertEqual(tars, ["000-alpha-lib.tar", "001-beta-lib.tar"])
+
+        rc_bt, out_bt = r.gate("born_tagged.py", env={"PR_BASE_REF": "evolution", "TENGOKU_ISNAD_REQUIRED": "1"})
+        self.assertEqual(rc_bt, 0, out_bt)
+
+        base_sha = r.git("rev-parse", "main").strip()
+        head_sha = r.git("rev-parse", "pr").strip()
+        rc_at, out_at = r.gate(
+            "autotag.py",
+            "plan",
+            base_sha,
+            head_sha,
+            "tengoku-intake[bot]",
+            env={"PR_BASE_REF": "evolution", "TENGOKU_ISNAD_REQUIRED": "1", "LINT": "proposed"},
+        )
+        self.assertEqual(rc_at, 0, out_at)
+        plan_doc = json.loads(out_at.strip().splitlines()[-1])
+        self.assertTrue(plan_doc["tagged"])
+        self.assertEqual(plan_doc["refused"], "")
+
+        # 4. Wave flag & path-confinement rejections (`--lint`, `--tar`, `--tar-dir` traversal)
+        rc_bad_lint, out_bad_lint = r.gate("intake_check.py", "main", "pr", "--lint", "bogus", env={"PR_BASE_REF": "evolution"})
+        self.assertNotEqual(rc_bad_lint, 0)
+        self.assertIn("--lint is one of", out_bad_lint)
+
+        rc_bad_tar, out_bad_tar = r.gate("intake_check.py", "main", "pr", "--tar", "x.tar", env={"PR_BASE_REF": "evolution"})
+        self.assertNotEqual(rc_bad_tar, 0)
+        self.assertIn("--tar-dir", out_bad_tar)
+
+        for bad_dir in ("../outside", "/etc/tengoku-evil", "-flag"):
+            rc_td, out_td = r.gate("intake_check.py", "main", "pr", "--tar-dir", bad_dir, env={"PR_BASE_REF": "evolution"})
+            self.assertNotEqual(rc_td, 0)
+            self.assertIn("--tar-dir", out_td)
+
+    def test_evolution_wave_error_branches_and_single_lib_tar_dir(self) -> None:
+        import test_extend as tex
+
+        # Single-library `--tar-dir` builds `000-<lib>.tar` and enforces path confinement
+        r1 = tex.Extend().repo(with_library=False)
+        tc = (r1.dir / "lean-toolchain").read_text(encoding="utf-8").strip()
+        r1.write("Tengoku/SoloLib/Basic.lean", "import Tengoku\nnamespace Solo\ntheorem t1 : 1 = 1 := rfl\nend Solo\n")
+        r1.write("Tengoku/SoloLib.lean", "import Tengoku.SoloLib.Basic\n")
+        r1.write(
+            "data/intake/solo-lib/manifest.jsonl",
+            json.dumps(
+                {
+                    "name": "Solo.t1",
+                    "statement": "theorem Solo.t1 : 1 = 1",
+                    "module": "Tengoku.SoloLib.Basic",
+                    "library": "solo-lib",
+                    "toolchain": tc,
+                    "via": "equal",
+                }
+            )
+            + "\n",
+        )
+        r1.write("data/intake/solo-lib/report.json", json.dumps({"library": "solo-lib", "gate2_unjudged": []}) + "\n")
+        base_all = (r1.dir / "Tengoku/All.lean").read_text(encoding="utf-8").rstrip("\n")
+        r1.write("Tengoku/All.lean", f"{base_all}\nimport Tengoku.SoloLib\n")
+        r1.commit("single-lib intake")
+        with tempfile.TemporaryDirectory() as td:
+            rc_s, out_s = r1.gate("intake_check.py", "main", "pr", "--tar-dir", td, env={"TENGOKU_ISNAD_REQUIRED": "1"})
+            self.assertEqual(rc_s, 0, out_s)
+            self.assertEqual([p.name for p in Path(td).glob("*.tar")], ["000-solo-lib.tar"])
+
+        # Broken multi-library wave exercising all shape, manifest, report, duplicate, import, and allowlist error branches
+        r2 = tex.Extend().repo(with_library=True)
+        tc2 = (r2.dir / "lean-toolchain").read_text(encoding="utf-8").strip()
+        # Library 1: `foo` ALREADY exists at base (`with_library=True`) + bad report + bad manifest rows + bad Lean import & `#eval`
+        r2.write("Tengoku/AlphaLib/Basic.lean", "import Mathlib\n#eval 1\ntheorem bad : True := trivial\n")
+        r2.write("Tengoku/AlphaLib.lean", "import Tengoku.AlphaLib.Basic\n")
+        r2.write(
+            "data/intake/alpha-lib/manifest.jsonl",
+            "\n".join(
+                [
+                    '"not-an-object"',
+                    json.dumps(
+                        {
+                            "name": "Shared.dup",
+                            "statement": "",
+                            "module": "Tengoku.AlphaLib.Missing",
+                            "library": "wrong-lib",
+                            "toolchain": "leanprover/lean4:v4.0.0",
+                        }
+                    ),
+                    json.dumps(
+                        {
+                            "name": "Shared.dup",
+                            "statement": "theorem Shared.dup : True",
+                            "module": "Tengoku.AlphaLib.Basic",
+                            "library": "alpha-lib",
+                            "toolchain": tc2,
+                        }
+                    ),
+                ]
+            )
+            + "\n",
+        )
+        r2.write("data/intake/alpha-lib/report.json", "not-json")
+        r2.write("data/intake/alpha-lib/parts/002.json", "{}\n")
+        r2.write("README-UNEXPECTED.md", "rogue\n")
+
+        # Library 2: cross-library duplicate theorem `Shared.dup` + `gate2_unjudged != []`
+        r2.write("Tengoku/BetaLib/Basic.lean", "import Tengoku\ntheorem b : True := trivial\n")
+        r2.write("Tengoku/BetaLib.lean", "import Tengoku.BetaLib.Basic\n")
+        r2.write(
+            "data/intake/beta-lib/manifest.jsonl",
+            json.dumps(
+                {
+                    "name": "Shared.dup",
+                    "statement": "theorem Shared.dup : True",
+                    "module": "Tengoku.BetaLib.Basic",
+                    "library": "beta-lib",
+                    "toolchain": tc2,
+                }
+            )
+            + "\n",
+        )
+        r2.write("data/intake/beta-lib/report.json", json.dumps({"library": "beta-lib", "gate2_unjudged": ["Basic"]}) + "\n")
+        # Omit BetaLib from All.lean to trigger All.lean mismatch too
+        r2.write("Tengoku/All.lean", "import Tengoku.AlphaLib\n")
+        r2.commit("broken wave")
+
+        rc_bw, out_bw = r2.gate("intake_check.py", "main", "pr", "--lint", "proposed", env={"PR_BASE_REF": "evolution"})
+        self.assertNotEqual(rc_bw, 0)
+        for expected in (
+            "no parts/NNN.json",
+            "README-UNEXPECTED.md",
+            "All.lean must gain",
+            "not a JSON report",
+            "gate2_unjudged",
+            "not a JSON object",
+            "Shared.dup twice",
+            "; and 4 more",
+        ):
+            self.assertIn(expected, out_bw)
+
 
 if __name__ == "__main__":
     unittest.main()

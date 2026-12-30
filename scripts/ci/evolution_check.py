@@ -60,7 +60,7 @@ from _git import ROOT, blob, changed_files, fail, module_stem, pascal, read_blob
 from bundle_tar import write_tar  # noqa: E402
 from lean_lex import code_only  # noqa: E402
 
-VALID_GATE2_VIA = frozenset({"equal", "implies"})
+VALID_GATE2_VIA = frozenset({"equal", "entails", "implies"})
 FACTORY_REPO = "competemath/emissary-archangel"
 FACTORY_INTAKE_WORKFLOWS = (
     f"{FACTORY_REPO}/.github/workflows/bump-library.yml",
@@ -74,9 +74,10 @@ class LibraryManifest(NamedTuple):
     modules: dict[str, str]
     toolchains: set[str]
     commits: set[str]
+    base_records: dict[str, tuple[str, str, str]] = {}
 
 
-EMPTY_MANIFEST = LibraryManifest({}, {}, {}, set(), set())
+EMPTY_MANIFEST = LibraryManifest({}, {}, {}, set(), set(), {})
 
 BUMP_ID_RE = re.compile(r"^v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?$")
 TOOLCHAIN_RE = re.compile(r"^leanprover/lean4:v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?$")
@@ -412,6 +413,7 @@ def _read_intake_manifests(rev: str) -> dict[str, LibraryManifest]:
         mod_map: dict[str, str] = {}
         toolchains: set[str] = set()
         commits: set[str] = set()
+        base_records: dict[str, tuple[str, str, str]] = {}
         for lineno, line in enumerate(raw.decode("utf-8", errors="replace").splitlines(), start=1):
             s = line.strip()
             if not s:
@@ -429,8 +431,17 @@ def _read_intake_manifests(rev: str) -> dict[str, LibraryManifest]:
             if name in statements and statements[name] != stmt:
                 fail(f"{p}:{lineno} at {rev[:10]}: conflicting duplicate statement for {name!r}")
             statements[name] = stmt
-            if isinstance(rec.get("via"), str):
-                via_map[name] = rec["via"]
+            via_val = rec.get("via") if isinstance(rec.get("via"), str) else ""
+            if via_val:
+                via_map[name] = via_val
+            base_stmt = rec.get("base_statement")
+            if isinstance(base_stmt, str) and base_stmt.strip():
+                base_name_raw = rec.get("base_name")
+                bname = base_name_raw if isinstance(base_name_raw, str) and base_name_raw.strip() else name
+                prev = base_records.get(bname)
+                if prev is not None and prev != (name, base_stmt, via_val):
+                    fail(f"{p}:{lineno} at {rev[:10]}: conflicting duplicate base_name mapping for {bname!r}")
+                base_records[bname] = (name, base_stmt, via_val)
             if isinstance(rec.get("module"), str):
                 mod_map[name] = rec["module"]
             if isinstance(rec.get("toolchain"), str):
@@ -440,7 +451,7 @@ def _read_intake_manifests(rev: str) -> dict[str, LibraryManifest]:
                 cm = BLOB_COMMIT_RE.search(src_url)
                 if cm:
                     commits.add(cm.group(1))
-        out[lib] = LibraryManifest(statements, via_map, mod_map, toolchains, commits)
+        out[lib] = LibraryManifest(statements, via_map, mod_map, toolchains, commits, base_records)
     return out
 
 
@@ -1605,13 +1616,28 @@ def check_preservation(
         head_m = head_manifests.get(lib, EMPTY_MANIFEST)
         eligible += len(base_m.statements)
         miss: list[str] = []
+        used_head: set[str] = set()
         for name, base_stmt in sorted(base_m.statements.items()):
             head_stmt = head_m.statements.get(name)
             head_via = head_m.via.get(name, "")
-            if head_stmt is not None and head_stmt == base_stmt and head_via in VALID_GATE2_VIA:
+            if name not in used_head and head_stmt is not None and head_stmt == base_stmt and head_via in VALID_GATE2_VIA:
+                used_head.add(name)
                 preserved += 1
-            else:
-                miss.append(name)
+                continue
+            mapped = head_m.base_records.get(name)
+            if mapped is not None:
+                mapped_head_name, rec_base_stmt, rec_via = mapped
+                if (
+                    mapped_head_name not in used_head
+                    and mapped_head_name in head_m.statements
+                    and head_m.via.get(mapped_head_name, "") in VALID_GATE2_VIA
+                    and rec_base_stmt == base_stmt
+                    and rec_via in VALID_GATE2_VIA
+                ):
+                    used_head.add(mapped_head_name)
+                    preserved += 1
+                    continue
+            miss.append(name)
         if miss:
             missing_by_lib[lib] = miss
     return eligible, preserved, missing_by_lib, errs

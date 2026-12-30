@@ -30,7 +30,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # scripts/ of the checkout this file is in
-from _git import blob  # noqa: E402
+from _git import blob, read_blobs_bytes  # noqa: E402
 from born_tagged import lane_modules, lane_of, module_errors, required  # noqa: E402
 from tag_check import module_of  # noqa: E402
 
@@ -85,11 +85,15 @@ def plan(base: str, head: str, author: str, env: dict[str, str] | None = None) -
     if not ok:
         out["refused"] = f"the {lane} gate does not pass: {why}"
         return out
-    if len(paths) > MAX_MODULES:
+    # a PR that already carries every tag the offline gate asks for (the lane tagged it itself) has nothing to add; whether they are the build's is the queue's to check
+    path_blobs = read_blobs_bytes(head, paths, roots=("Tengoku",), label="autotag") if len(paths) > 1 else {}
+    tagged = all(
+        not module_errors(p, ((path_blobs.get(p) if p in path_blobs else blob(head, p)) or b"").decode("utf-8", errors="replace"))
+        for p in paths
+    )
+    if not tagged and len(paths) > MAX_MODULES:
         out["refused"] = f"{len(paths)} modules: the autotag builds at most {MAX_MODULES} in one run"
         return out
-    # a PR that already carries every tag the offline gate asks for (the lane tagged it itself) has nothing to add; whether they are the build's is the queue's to check
-    tagged = all(not module_errors(p, (blob(head, p) or b"").decode("utf-8", errors="replace")) for p in paths)
     out.update(modules=[module_of(p) for p in paths], paths=paths, tagged=tagged)
     return out
 

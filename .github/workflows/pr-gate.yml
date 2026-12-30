@@ -47,6 +47,15 @@ jobs:
         with: { egress-policy: audit }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { ref: "${{ env.SCRIPTS }}", fetch-depth: 0, filter: "blob:none", persist-credentials: false }
+      - name: Main's current gate scripts on an evolution branch
+        env: { BASE_BRANCH: "${{ github.event.pull_request.base.ref }}" }
+        run: |
+          case "$BASE_BRANCH" in
+            evolution|evolution/*)
+              git fetch -q --no-tags --filter=blob:none origin "+refs/heads/main:refs/remotes/origin/main-gates"
+              git checkout -q origin/main-gates -- scripts schemas
+              ;;
+          esac
       - name: The PR's commits, as data (the checks are main's)
         run: git fetch -q --no-tags --filter=blob:none origin "+$PR_REF:refs/remotes/origin/pr-head" && git cat-file -e "$HEAD^{commit}"
       - id: c
@@ -180,11 +189,23 @@ jobs:
           git remote add origin "https://github.com/$GITHUB_REPOSITORY"
           git fetch -q --no-tags --filter=blob:none origin "+$SCRIPTS:refs/remotes/origin/scripts" "$BASE"
           git checkout -q --detach origin/scripts
+      - name: Main's current gate scripts on an evolution branch
+        env: { BASE_BRANCH: "${{ github.event.pull_request.base.ref }}" }
+        run: |
+          case "$BASE_BRANCH" in
+            evolution|evolution/*)
+              git fetch -q --no-tags --filter=blob:none origin "+refs/heads/main:refs/remotes/origin/main-gates"
+              git checkout -q origin/main-gates -- scripts schemas
+              ;;
+          esac
       - name: The PR's commits, as data (the checks are main's)
         run: git fetch -q --no-tags --filter=blob:none origin "+$PR_REF:refs/remotes/origin/pr-head" && git cat-file -e "$HEAD^{commit}"
       - name: intake checks
-        env: { LINT: "${{ vars.TENGOKU_INTAKE_LINT || 'strict' }}", TENGOKU_ISNAD_REQUIRED: "${{ vars.TENGOKU_ISNAD_REQUIRED }}" }
-        run: python3 scripts/ci/intake_check.py "$BASE" "$HEAD" --lint "$LINT" --tar "$RUNNER_TEMP/bundle.tar"
+        env:
+          LINT: "${{ vars.TENGOKU_INTAKE_LINT || 'strict' }}"
+          PR_BASE_REF: "${{ github.event.pull_request.base.ref }}"
+          TENGOKU_ISNAD_REQUIRED: "${{ vars.TENGOKU_ISNAD_REQUIRED }}"
+        run: python3 scripts/ci/intake_check.py "$BASE" "$HEAD" --lint "$LINT" --tar-dir "$RUNNER_TEMP/bundles"
       # Born tagged (docs/isnad.md): once the repository variable TENGOKU_ISNAD_REQUIRED is 1 an intake PR carries its isnad tags, written into its branch by the autotag workflows;
       # until then this step passes at once. The merge queue recomputes every tag from the build (scripts/ci/tag_verify.py).
       - name: born tagged (the isnad tags are in the PR)
@@ -193,12 +214,20 @@ jobs:
       - name: provenance (the factory built exactly these bytes)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          for wf in bump-library bump-sharded; do
-            # --source-ref: the build ran from main. A bundle built by a workflow dispatched from a branch (code nobody reviewed) carries a valid attestation of the same workflow file
-            if gh attestation verify "$RUNNER_TEMP/bundle.tar" --repo competemath/emissary-archangel \
-                 --signer-workflow "competemath/emissary-archangel/.github/workflows/$wf.yml" --source-ref refs/heads/main; then ok=1; break; fi
-          done
-          [ "${ok:-0}" = 1 ] || { echo "::error::no build attestation of competemath/emissary-archangel, built from its main branch, matches the bundle in this PR"; exit 1; }
+          shopt -s nullglob
+          tars=("$RUNNER_TEMP"/bundles/*.tar)
+          [ "${#tars[@]}" -gt 0 ] || { echo "::error::no bundle archive was rebuilt for provenance verification"; exit 1; }
+          verify_tar() {
+            local tar="$1" ok=0 wf
+            for wf in bump-library bump-sharded; do
+              # --source-ref: the build ran from main. A bundle built by a workflow dispatched from a branch (code nobody reviewed) carries a valid attestation of the same workflow file
+              if gh attestation verify "$tar" --repo competemath/emissary-archangel \
+                   --signer-workflow "competemath/emissary-archangel/.github/workflows/$wf.yml" --source-ref refs/heads/main --deny-self-hosted-runners; then ok=1; break; fi
+            done
+            [ "${ok:-0}" = 1 ] || { echo "::error::no build attestation of competemath/emissary-archangel, built from its main branch, matches $tar"; exit 1; }
+          }
+          export -f verify_tar
+          printf '%s\0' "${tars[@]}" | xargs -0 -n 1 -P 8 bash -c 'verify_tar "$1"' _
 
   # A studied PR (theorems that Leak runs proved and rated four stars or more; the intake job in competemath/emissary-archangel re-derived them and opened it as the
   # supervisor App, tengoku-supervisor) is judged by its shape, its manifest and report, the content lint on every module, and the intake job's build attestation over the very bytes of the PR
@@ -418,6 +447,15 @@ jobs:
           git remote add origin "https://github.com/$GITHUB_REPOSITORY"
           git fetch -q --no-tags --filter=blob:none origin "+$SCRIPTS:refs/remotes/origin/scripts" "$BASE"
           git checkout -q --detach origin/scripts
+      - name: Main's current gate scripts on an evolution branch
+        env: { BASE_BRANCH: "${{ github.event.pull_request.base.ref }}" }
+        run: |
+          case "$BASE_BRANCH" in
+            evolution|evolution/*)
+              git fetch -q --no-tags --filter=blob:none origin "+refs/heads/main:refs/remotes/origin/main-gates"
+              git checkout -q origin/main-gates -- scripts schemas
+              ;;
+          esac
       - name: The PR's commits, as data (the checks are main's)
         run: git fetch -q --no-tags --filter=blob:none origin "+$PR_REF:refs/remotes/origin/pr-head" && git cat-file -e "$HEAD^{commit}"
       - name: evolution checks
@@ -609,6 +647,15 @@ jobs:
           git remote add origin "https://github.com/$GITHUB_REPOSITORY"
           git fetch -q --no-tags --filter=blob:none origin "+$SCRIPTS:refs/remotes/origin/scripts" "$BASE"
           git checkout -q --detach origin/scripts
+      - name: Main's current gate scripts on an evolution branch
+        env: { BASE_BRANCH: "${{ github.event.merge_group.base_ref }}" }
+        run: |
+          case "${BASE_BRANCH#refs/heads/}" in
+            evolution|evolution/*)
+              git fetch -q --no-tags --filter=blob:none origin "+refs/heads/main:refs/remotes/origin/main-gates"
+              git checkout -q origin/main-gates -- scripts schemas
+              ;;
+          esac
       - name: The entry's commits, as data (the checks are main's)
         if: github.event_name == 'merge_group'
         run: git fetch -q --no-tags --filter=blob:none origin "+$PR_REF:refs/remotes/origin/pr-head" && git cat-file -e "$HEAD^{commit}"
