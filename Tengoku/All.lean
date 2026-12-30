@@ -4,7 +4,6 @@ import Tengoku.LeanFormalizationOfAnInequalityForStronglyRegularGraphs
 import Tengoku
 import Tengoku.Polyfun
 import Tengoku.SpherePackingOrig
-import Tengoku.ArchonFirstproofResults
 import Tengoku.QrcpBoundedCoherence
 import Tengoku.EquationalTheories
 import Tengoku.Erdos1196
