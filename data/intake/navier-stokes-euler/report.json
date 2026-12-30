@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "c77a06c97cbda0fee421444974df0c28b97d7f5986311f14b9a43f91f5171825",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "navier-stokes-euler",
+ "lint_mode": "proposed",
+ "modules": 174,
+ "part": 1,
+ "theorems": 3737
+}
