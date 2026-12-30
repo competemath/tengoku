@@ -41,6 +41,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # scripts/ of the checkout this file is in
@@ -73,6 +74,20 @@ files = changed_files(base, head)
 libs = {m.group(1) for _, p in files if (m := re.fullmatch(r"data/intake/([^/]+)/manifest\.jsonl", p))}
 evo_base_ref = (os.environ.get("PR_BASE_REF") or os.environ.get("TENGOKU_BRANCH_REF") or "").strip().removeprefix("refs/heads/")
 evo_wave = "--evolution-wave" in args or bool(EVO_BASE_RE.fullmatch(evo_base_ref))
+
+
+def _safe_tar_dir(raw: str) -> Path:
+    """Validate and confine `--tar-dir` to workspace or temp roots before creating archive files."""
+    if not raw or raw.startswith("-") or any(c in raw for c in "\0\r\n") or ".." in Path(raw).parts:
+        fail(f"invalid --tar-dir path: {raw!r}")
+    cand = Path(raw).resolve()
+    allowed_roots = [ROOT.resolve(), Path(tempfile.gettempdir()).resolve()]
+    if rt := os.environ.get("RUNNER_TEMP", "").strip():
+        allowed_roots.append(Path(rt).resolve())
+    if not any(cand == ar or cand.is_relative_to(ar) for ar in allowed_roots):
+        fail(f"--tar-dir must stay inside workspace or temp root: {raw!r}")
+    clean = "".join(chr(ord(c)) for c in str(cand))
+    return Path(clean)
 
 
 def _check_evolution_wave(sorted_libs: list[str]) -> None:
@@ -257,7 +272,7 @@ def _check_evolution_wave(sorted_libs: list[str]) -> None:
         )
 
     if tar_dir:
-        out_root = Path(tar_dir)
+        out_root = _safe_tar_dir(tar_dir)
         out_root.mkdir(parents=True, exist_ok=True)
         canonical = os.environ.get("TENGOKU_ISNAD_REQUIRED") == "1"
         for idx, wlib in enumerate(sorted_libs):
@@ -528,7 +543,7 @@ if tar_out or tar_dir:
     if tar_out:
         print(f"archive rebuilt: {tar_out} sha256 {write_tar(members, tar_out)}")
     if tar_dir:
-        out_root = Path(tar_dir)
+        out_root = _safe_tar_dir(tar_dir)
         out_root.mkdir(parents=True, exist_ok=True)
         tpath = out_root / f"000-{lib}.tar"
         print(f"archive rebuilt: {tpath} sha256 {write_tar(members, str(tpath))}")
