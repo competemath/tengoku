@@ -3,7 +3,6 @@ import Tengoku.Leancamcombi
 import Tengoku.LeanFormalizationOfAnInequalityForStronglyRegularGraphs
 import Tengoku
 import Tengoku.Polyfun
-import Tengoku.MerelyTrue
 import Tengoku.SpherePackingOrig
 import Tengoku.ArchonFirstproofResults
 import Tengoku.QrcpBoundedCoherence
