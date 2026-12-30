@@ -25,14 +25,18 @@ namespace Tengoku.Nlalib.NLAlib
 open scoped Tengoku.Nlalib.NLAlib.TwoPi
 
 /-- Subtracting circle arguments reverses the Fourier frequency in the second argument.
-Source: Mathlib additive-circle Fourier characters; used by sharp `jackson-lipschitz`.-/
+Source: Mathlib additive-circle Fourier characters; used by sharp `jackson-lipschitz`.
+@isnad1 id=eq.0h3v.s9.b94dca091bff from=translated src=- shape=c84610b7 vocab=9e0e7eb6
+-/
 theorem fourier_apply_sub (k : ℤ) (x y : AddCircle (2 * Real.pi)) :
     AddCircle.fourier k (x - y) = AddCircle.fourier k x * AddCircle.fourier (-k) y := by
   rw [sub_eq_add_neg, fourier_apply_add]
   simp only [AddCircle.fourier_apply, smul_neg, neg_smul]
 
 /-- Normalized Haar integration is the normalized full-period real interval integral.
-Source: Mathlib's additive-circle Haar normalization; used by sharp `jackson-lipschitz`.-/
+Source: Mathlib's additive-circle Haar normalization; used by sharp `jackson-lipschitz`.
+@isnad1 id=eq.0h1v.s7.0f60d22d9ed3 from=translated src=- shape=74b8d4d6 vocab=51bad321
+-/
 theorem integral_haarAddCircle_eq_inv_mul_intervalIntegral
     (f : AddCircle (2 * Real.pi) → ℝ) :
     (∫ t : AddCircle (2 * Real.pi), f t ∂AddCircle.haarAddCircle) =
@@ -42,7 +46,9 @@ theorem integral_haarAddCircle_eq_inv_mul_intervalIntegral
 
 /-- Fourier coefficients of an even real-valued circle function are real. Haar reflection
 and complex conjugation give this without an assumed coefficient-reality certificate.
-Source: elementary Fourier symmetry; used by sharp `jackson-lipschitz`.-/
+Source: elementary Fourier symmetry; used by sharp `jackson-lipschitz`.
+@isnad1 id=eq.1h2v.s8.14dbeb151c8a from=translated src=- shape=029a463a vocab=79d3de2f
+-/
 theorem im_fourierCoeff_of_even_real (g : AddCircle (2 * Real.pi) → ℝ)
     (heven : ∀ t, g (-t) = g t) (k : ℤ) :
     (AddCircle.fourierCoeff (fun t => (g t : ℂ)) k).im = 0 := by

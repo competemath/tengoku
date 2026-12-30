@@ -30,7 +30,9 @@ Source: Trefethen, ATAP, Chapter 8, Theorem 8.1 (`chebyshev-coeff-analytic-decay
 def chebyshevAnalyticCoeff (F : ℂ → ℂ) (k : ℕ) : ℝ := (chebyshevComplexCoeff F k).re
 
 /-- A open-ellipse bound is necessarily nonnegative, since the ellipse contains zero.
-Source: Trefethen, ATAP, Chapter 8; helper for analytic coefficient and SLQ rates.-/
+Source: Trefethen, ATAP, Chapter 8; helper for analytic coefficient and SLQ rates.
+@isnad1 id=le.2h3v.s5.6d6e1f8424d0 from=translated src=- shape=b51884ef vocab=ef02629c
+-/
 theorem nonneg_of_norm_le_on_open_bernsteinEllipse {F : ℂ → ℂ} {ρ M : ℝ} (hρ : 1 < ρ)
     (hM : ∀ z ∈ openBernsteinEllipse ρ, ‖F z‖ ≤ M) : 0 ≤ M := by
   have hz : (0 : ℂ) ∈ openBernsteinEllipse ρ :=

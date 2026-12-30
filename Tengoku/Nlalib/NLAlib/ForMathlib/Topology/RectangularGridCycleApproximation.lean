@@ -22,7 +22,9 @@ def connectorChainMap (x : Fin (m + 1) → ℝ) (y : Fin (n + 1) → ℝ)
   Finsupp.linearCombination ℤ (fun z => Finsupp.single (quantizerConnector x y q z) 1)
 
 /-- The connector map of an edge boundary is exactly its final connector
-minus its initial connector.-/
+minus its initial connector.
+@isnad1 id=eq.0h8v.s10.5df8a84c9c73 from=translated src=- shape=1027d0a4 vocab=0f4b2b38
+-/
 theorem connectorChainMap_boundaryOne_single
     (x : Fin (m + 1) → ℝ) (y : Fin (n + 1) → ℝ)
     (q : C → Fin (m + 1) × Fin (n + 1)) (γ : C(I, C)) (k : ℤ) :

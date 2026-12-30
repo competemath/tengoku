@@ -21,7 +21,9 @@ namespace Complex
 set_option maxHeartbeats 1600000 in
 set_option synthInstance.maxHeartbeats 1600000 in
 /-- Regularized logarithmic disk averages converge to the actual boundary
-average, for a bounded function continuous only on the closed strip.-/
+average, for a bounded function continuous only on the closed strip.
+@isnad1 id=tendsto.7h5v.s8.2dcea226e5f8 from=translated src=- shape=e1daa959 vocab=80b6abcf
+-/
 theorem tendsto_circleAverage_regularizedLogNorm_hirschman {r B ε : ℝ}
     (hr : r ∈ Ioo (0 : ℝ) 1) {g : ℂ → ℂ}
     (hg : ContinuousOn g (HadamardThreeLines.verticalClosedStrip 0 1))

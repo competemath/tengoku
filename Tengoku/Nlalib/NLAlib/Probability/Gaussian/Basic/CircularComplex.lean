@@ -26,7 +26,9 @@ private theorem measurable_mk : Measurable (fun p : ℝ × ℝ => (⟨p.1, p.2�
   Complex.equivRealProdCLM.symm.continuous.measurable
 
 /-- The real and imaginary parts have the exact joint law of two independent
-real `N(0,1)` variables, fixing the normalization of this complex Gaussian.-/
+real `N(0,1)` variables, fixing the normalization of this complex Gaussian.
+@isnad1 id=haslaw.0h0v.s5.db9b1e8f6f7d from=translated src=- shape=3d50068f vocab=7559a039
+-/
 theorem hasLaw_re_im_circularComplexGaussian :
     HasLaw (fun z : ℂ => (z.re, z.im))
       ((gaussianReal 0 1).prod (gaussianReal 0 1)) circularComplexGaussian := by
@@ -43,7 +45,9 @@ abbrev circularComplexGaussianVector (n : Type*) [Fintype n] : Measure (n → �
 def complexifyVector {n : Type*} (x : n ⊕ n → ℝ) : n → ℂ :=
   fun i => ⟨x (.inl i), x (.inr i)⟩
 
-/-- Combining real and imaginary coordinate copies is measurable.-/
+/-- Combining real and imaginary coordinate copies is measurable.
+@isnad1 id=measurab.0h1v.s5.32324fc3535b from=translated src=- shape=1fb18259 vocab=374084c4
+-/
 @[fun_prop] theorem measurable_complexifyVector {n : Type*} :
     Measurable (complexifyVector : (n ⊕ n → ℝ) → n → ℂ) := by
   apply Measurable.of_eval
@@ -56,7 +60,9 @@ def complexifyVector {n : Type*} (x : n ⊕ n → ℝ) : n → ℂ :=
 def realifyVector {n : Type*} (z : n → ℂ) : n ⊕ n → ℝ :=
   Sum.elim (fun i => (z i).re) (fun i => (z i).im)
 
-/-- Real and imaginary coordinate extraction is measurable.-/
+/-- Real and imaginary coordinate extraction is measurable.
+@isnad1 id=measurab.0h1v.s5.3e55d13884b9 from=translated src=- shape=13e7e49e vocab=4283c616
+-/
 @[fun_prop] theorem measurable_realifyVector {n : Type*} :
     Measurable (realifyVector : (n → ℂ) → n ⊕ n → ℝ) := by
   apply Measurable.of_eval

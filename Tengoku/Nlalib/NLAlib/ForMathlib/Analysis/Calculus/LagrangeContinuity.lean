@@ -15,7 +15,9 @@ noncomputable section
 open Polynomial
 namespace Lagrange
 
-/-- A cardinal polynomial's degree budget holds even for coincident nodes.-/
+/-- A cardinal polynomial's degree budget holds even for coincident nodes.
+@isnad1 id=le.1h5v.s6.2c3beaa5e1bc from=translated src=- shape=b67e2944 vocab=38a9eb65
+-/
 theorem degree_basis_le_of_mem {F ι : Type*} [Field F] [DecidableEq ι]
     {s : Finset ι} (v : ι → F) {i : ι} (hi : i ∈ s) :
     (Lagrange.basis s v i).degree ≤ ((s.card - 1 : ℕ) : WithBot ℕ) := by
@@ -34,7 +36,9 @@ theorem degree_basis_le_of_mem {F ι : Type*} [Field F] [DecidableEq ι]
 variable {𝕜 E ι : Type*} [NontriviallyNormedField 𝕜] [TopologicalSpace E]
   [DecidableEq ι] {a : E}
 
-/-- A linear cardinal factor has continuous coefficients at unequal limiting nodes.-/
+/-- A linear cardinal factor has continuous coefficients at unequal limiting nodes.
+@isnad1 id=continuo.3h6v.s7.9808dac9ad5e from=translated src=- shape=f20d9152 vocab=1ef10d35
+-/
 theorem continuousAt_coeff_basisDivisor {u v : E → 𝕜}
     (hu : ContinuousAt u a) (hv : ContinuousAt v a) (hne : u a ≠ v a) (k : ℕ) :
     ContinuousAt (fun y => (basisDivisor (u y) (v y)).coeff k) a := by
@@ -46,7 +50,9 @@ theorem continuousAt_coeff_basisDivisor {u v : E → 𝕜}
   · exact continuousAt_const
 
 /-- Every Lagrange cardinal coefficient is continuous in its node vector at
-distinct limiting nodes.-/
+distinct limiting nodes.
+@isnad1 id=continuo.3h8v.s7.101fc25b1cac from=translated src=- shape=4e3d83df vocab=c742d48e
+-/
 theorem continuousAt_coeff_basis {s : Finset ι} {v : E → ι → 𝕜} {i : ι}
     (hv : ∀ j, ContinuousAt (fun y => v y j) a)
     (hi : i ∈ s) (hinj : Set.InjOn (v a) s) (k : ℕ) :

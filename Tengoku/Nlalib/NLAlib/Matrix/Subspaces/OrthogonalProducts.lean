@@ -26,7 +26,9 @@ namespace Tengoku.Nlalib.NLAlib
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- A product of column isometries is a column isometry. Horn–Johnson 2013, §2.1.-/
+/-- A product of column isometries is a column isometry. Horn–Johnson 2013, §2.1.
+@isnad1 id=hasortho.2h6v.s6.c2b4664f67e5 from=translated src=- shape=3a7fe432 vocab=e4536e84
+-/
 theorem HasOrthonormalCols.mul {m n p : Type*} [Fintype m] [Fintype n]
     [DecidableEq n] [DecidableEq p] {P : Matrix m n 𝕜} {Q : Matrix n p 𝕜}
     (hP : HasOrthonormalCols P) (hQ : HasOrthonormalCols Q) : HasOrthonormalCols (P * Q) := by
@@ -34,7 +36,9 @@ theorem HasOrthonormalCols.mul {m n p : Type*} [Fintype m] [Fintype n]
     hP.conjTranspose_mul_self, Matrix.one_mul, hQ.conjTranspose_mul_self]
 
 /-- The row Gram matrix of a column isometry is an idempotent. Its Hermitian
-property is the native row-Gram identity, so it is an orthogonal projector.-/
+property is the native row-Gram identity, so it is an orthogonal projector.
+@isnad1 id=isidempo.1h4v.s7.2b95559273a5 from=translated src=- shape=be2653d8 vocab=dbfe183c
+-/
 theorem HasOrthonormalCols.isIdempotentElem_mul_conjTranspose {m n : Type*}
     [Fintype m] [Fintype n] [DecidableEq n] {Q : Matrix m n 𝕜}
     (hQ : HasOrthonormalCols Q) : IsIdempotentElem (Q * Qᴴ) := by
@@ -42,32 +46,42 @@ theorem HasOrthonormalCols.isIdempotentElem_mul_conjTranspose {m n : Type*}
   rw [Matrix.mul_assoc, ← Matrix.mul_assoc Qᴴ Q Qᴴ, hQ.conjTranspose_mul_self,
     Matrix.one_mul]
 
-/-- A square matrix with orthonormal columns is unitary: `U Uᴴ = I`. Horn–Johnson 2013, §2.1.-/
+/-- A square matrix with orthonormal columns is unitary: `U Uᴴ = I`. Horn–Johnson 2013, §2.1.
+@isnad1 id=eq.1h3v.s7.931a85670573 from=translated src=- shape=fc2ace93 vocab=a150a635
+-/
 theorem HasOrthonormalCols.mul_conjTranspose_self {n : Type*} [Fintype n] [DecidableEq n]
     {U : Matrix n n 𝕜} (hU : HasOrthonormalCols U) : U * Uᴴ = 1 :=
   mul_eq_one_comm.mp hU.conjTranspose_mul_self
 
 /-- The adjoint of a square unitary matrix is unitary, including empty matrices.
-Horn–Johnson 2013, §2.1.-/
+Horn–Johnson 2013, §2.1.
+@isnad1 id=hasortho.1h3v.s6.2e3b741aba89 from=translated src=- shape=a58f3d99 vocab=9f49344c
+-/
 theorem HasOrthonormalCols.conjTranspose {n : Type*} [Fintype n] [DecidableEq n]
     {U : Matrix n n 𝕜} (hU : HasOrthonormalCols U) : HasOrthonormalCols Uᴴ := by
   rw [HasOrthonormalCols, Matrix.conjTranspose_conjTranspose]
   exact hU.mul_conjTranspose_self
 
 /-- A square matrix with orthonormal columns is invertible, with inverse `Uᴴ`.
-Horn–Johnson 2013, §2.1.-/
+Horn–Johnson 2013, §2.1.
+@isnad1 id=isunit.1h3v.s5.43ece98f209b from=translated src=- shape=70f196c8 vocab=736272fa
+-/
 theorem HasOrthonormalCols.isUnit {n : Type*} [Fintype n] [DecidableEq n]
     {U : Matrix n n 𝕜} (hU : HasOrthonormalCols U) : IsUnit U :=
   ⟨⟨U, Uᴴ, hU.mul_conjTranspose_self, hU.conjTranspose_mul_self⟩, rfl⟩
 
 /-- The inverse of a square matrix with orthonormal columns is its adjoint.
-Horn–Johnson 2013, §2.1.-/
+Horn–Johnson 2013, §2.1.
+@isnad1 id=eq.1h3v.s6.0dd83a8710f7 from=translated src=- shape=d3ef3b1e vocab=2f52586a
+-/
 theorem HasOrthonormalCols.inv_eq_conjTranspose {n : Type*} [Fintype n] [DecidableEq n]
     {U : Matrix n n 𝕜} (hU : HasOrthonormalCols U) : U⁻¹ = Uᴴ :=
   Matrix.inv_eq_left_inv hU.conjTranspose_mul_self
 
 /-- Selecting distinct columns of an orthonormal frame preserves orthonormality.
-Horn–Johnson 2013, §2.1.-/
+Horn–Johnson 2013, §2.1.
+@isnad1 id=hasortho.1h6v.s6.56093337e7fe from=translated src=- shape=12e6f981 vocab=388e75ed
+-/
 theorem HasOrthonormalCols.submatrix_cols {m n r : Type*} [Fintype m] [Fintype n]
     [Fintype r] [DecidableEq n] [DecidableEq r] {Q : Matrix m n 𝕜}
     (hQ : HasOrthonormalCols Q) (e : r ↪ n) : HasOrthonormalCols (Q.submatrix id e) := by
@@ -79,7 +93,9 @@ theorem HasOrthonormalCols.submatrix_cols {m n r : Type*} [Fintype m] [Fintype n
   simp [Matrix.one_apply, e.injective.eq_iff]
 
 /-- Relabelling rows and columns preserves orthonormal columns, including empty index types.
-Horn–Johnson 2013, §2.1.-/
+Horn–Johnson 2013, §2.1.
+@isnad1 id=hasortho.1h8v.s6.763c3c813c1f from=translated src=- shape=a2e47c90 vocab=84a1459c
+-/
 theorem HasOrthonormalCols.reindex {m n p q : Type*} [Fintype m] [Fintype p] [DecidableEq n]
     [DecidableEq q] {U : Matrix m n 𝕜} (hU : HasOrthonormalCols U) (em : m ≃ p) (en : n ≃ q) :
     HasOrthonormalCols (U.reindex em en) := by
@@ -88,7 +104,9 @@ theorem HasOrthonormalCols.reindex {m n p q : Type*} [Fintype m] [Fintype p] [De
   rw [hU.conjTranspose_mul_self, Matrix.submatrix_one_equiv]
 
 /-- A block-diagonal matrix with orthonormal-column blocks has orthonormal columns.
-Horn–Johnson 2013, §2.1.-/
+Horn–Johnson 2013, §2.1.
+@isnad1 id=hasortho.2h7v.s7.3a863e38fae9 from=translated src=- shape=caff564d vocab=35655755
+-/
 theorem HasOrthonormalCols.fromBlocks_diagonal {p q r s : Type*} [Fintype p] [Fintype q]
     [Fintype r] [Fintype s] [DecidableEq q] [DecidableEq s]
     {A : Matrix p q 𝕜} {B : Matrix r s 𝕜} (hA : HasOrthonormalCols A)
@@ -98,7 +116,9 @@ theorem HasOrthonormalCols.fromBlocks_diagonal {p q r s : Type*} [Fintype p] [Fi
     Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add,
     hA.conjTranspose_mul_self, hB.conjTranspose_mul_self, Matrix.fromBlocks_one]
 
-/-- The identity has orthonormal columns.-/
+/-- The identity has orthonormal columns.
+@isnad1 id=hasortho.0h2v.s6.1025160fd171 from=translated src=- shape=a3b4d2c8 vocab=a5fffa69
+-/
 theorem hasOrthonormalCols_one {n : Type*} [Fintype n] [DecidableEq n] :
     HasOrthonormalCols (1 : Matrix n n 𝕜) := by
   simp [HasOrthonormalCols]
@@ -120,14 +140,18 @@ def HasOrthonormalCols.toLinearIsometry {m n : Type*} [Fintype m] [Fintype n] [D
     exact h.symm
 
 /-- The linear isometry associated with an orthonormal-column matrix has
-exactly its Euclidean matrix linear map.-/
+exactly its Euclidean matrix linear map.
+@isnad1 id=eq.1h4v.s12.97ff65b374eb from=translated src=- shape=3e936e18 vocab=f4fd2678
+-/
 @[simp] theorem HasOrthonormalCols.toLinearIsometry_toLinearMap
     {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {Q : Matrix m n 𝕜} (hQ : HasOrthonormalCols Q) :
     hQ.toLinearIsometry.toLinearMap = Q.toEuclideanLin := rfl
 
 /-- Converting a Euclidean linear isometry to its matrix yields orthonormal
-columns, the converse of `HasOrthonormalCols.toLinearIsometry`.-/
+columns, the converse of `HasOrthonormalCols.toLinearIsometry`.
+@isnad1 id=hasortho.0h4v.s12.132b24bf0e25 from=translated src=- shape=49d67def vocab=cd7e6034
+-/
 theorem hasOrthonormalCols_toEuclideanLin_symm_linearIsometry
     {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (f : EuclideanSpace 𝕜 n →ₗᵢ[𝕜] EuclideanSpace 𝕜 m) :
@@ -146,7 +170,9 @@ theorem hasOrthonormalCols_toEuclideanLin_symm_linearIsometry
   exact (EuclideanSpace.basisFun n 𝕜).orthonormal.comp_linearIsometry f
 
 /-- Matrix reconstruction after passing to the associated Euclidean linear
-isometry recovers the original orthonormal-column matrix.-/
+isometry recovers the original orthonormal-column matrix.
+@isnad1 id=eq.1h4v.s12.9327e5628b2d from=translated src=- shape=fff99b8e vocab=b600fe7b
+-/
 @[simp] theorem HasOrthonormalCols.toEuclideanLin_symm_toLinearIsometry
     {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     {Q : Matrix m n 𝕜} (hQ : HasOrthonormalCols Q) :
@@ -159,25 +185,33 @@ section Columns
 
 variable {n : Type*} [Fintype n]
 
-/-- `(Qᴴ Q)_ij = ⟨q_i, q_j⟩ = star q_i ⬝ q_j`. Helper for `arnoldi-def`.-/
+/-- `(Qᴴ Q)_ij = ⟨q_i, q_j⟩ = star q_i ⬝ q_j`. Helper for `arnoldi-def`.
+@isnad1 id=eq.0h6v.s7.acc861fbd86c from=translated src=- shape=03b34062 vocab=4e45e779
+-/
 theorem conjTranspose_mul_self_apply {k : Type*} (Q : Matrix n k 𝕜) (i j : k) :
     (Qᴴ * Q) i j = star (Q.col i) ⬝ᵥ Q.col j := by
   simp [Matrix.mul_apply, dotProduct, Matrix.col]
 
 omit [Fintype n] in
-/-- `Q v = ∑ⱼ vⱼ qⱼ`. Helper for `arnoldi-def`.-/
+/-- `Q v = ∑ⱼ vⱼ qⱼ`. Helper for `arnoldi-def`.
+@isnad1 id=eq.0h5v.s6.7412319c98b7 from=translated src=- shape=3b666328 vocab=d2735a9c
+-/
 theorem mulVec_eq_sum_smul_col {k : Type*} [Fintype k] (Q : Matrix n k 𝕜) (v : k → 𝕜) :
     Q *ᵥ v = ∑ j, v j • Q.col j := by
   ext r
   simp [Matrix.mulVec, dotProduct, Finset.sum_apply, Matrix.col, mul_comm]
 
-/-- Columns of a matrix with orthonormal columns: `⟨q_i, q_j⟩ = δ_ij`.-/
+/-- Columns of a matrix with orthonormal columns: `⟨q_i, q_j⟩ = δ_ij`.
+@isnad1 id=eq.1h6v.s7.b55e62a92a02 from=translated src=- shape=17f4b841 vocab=d4451c8e
+-/
 theorem HasOrthonormalCols.star_col_dotProduct_col {k : Type*} [Fintype k] [DecidableEq k]
     {Q : Matrix n k 𝕜} (hQ : HasOrthonormalCols Q) (i j : k) :
     star (Q.col i) ⬝ᵥ Q.col j = if i = j then 1 else 0 := by
   rw [← conjTranspose_mul_self_apply, hQ.conjTranspose_mul_self, Matrix.one_apply]
 
-/-- Orthonormal columns are linearly independent. Helper for `graded-krylov-basis-def`.-/
+/-- Orthonormal columns are linearly independent. Helper for `graded-krylov-basis-def`.
+@isnad1 id=linearin.1h4v.s6.95b16a886909 from=translated src=- shape=2a5e769e vocab=869338fc
+-/
 theorem HasOrthonormalCols.linearIndependent_col {k : Type*} [Fintype k] [DecidableEq k]
     {Q : Matrix n k 𝕜} (hQ : HasOrthonormalCols Q) : LinearIndependent 𝕜 Q.col := by
   rw [← Matrix.mulVec_injective_iff]
@@ -186,7 +220,9 @@ theorem HasOrthonormalCols.linearIndependent_col {k : Type*} [Fintype k] [Decida
   simpa only [Matrix.mulVec_mulVec, hQ.conjTranspose_mul_self, Matrix.one_mulVec] using h
 
 /-- The Euclidean inner product is the (conjugate-linear in the first slot) dot product of the
-coordinates: `⟨x, y⟩ = star x ⬝ y`. Helper for `arnoldi-def`.-/
+coordinates: `⟨x, y⟩ = star x ⬝ y`. Helper for `arnoldi-def`.
+@isnad1 id=eq.0h4v.s7.ae2c5590dcf7 from=translated src=- shape=30e2eb55 vocab=cdfa3849
+-/
 theorem inner_eq_star_dotProduct_ofLp (x y : EuclideanSpace 𝕜 n) :
     inner 𝕜 x y = star x.ofLp ⬝ᵥ y.ofLp := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]

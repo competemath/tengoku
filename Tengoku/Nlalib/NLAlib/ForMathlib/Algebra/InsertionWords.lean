@@ -24,13 +24,17 @@ def insertionWords : ℕ → ℕ → List (List Bool)
   | n + 1, j + 1 => (insertionWords n (j + 1)).map (false :: ·) ++
       (insertionWords n j).map (true :: ·)
 
-/-- There are `n.choose j` insertion words.-/
+/-- There are `n.choose j` insertion words.
+@isnad1 id=eq.0h2v.s3.8b1ddb74fd35 from=translated src=- shape=438e24eb vocab=967d406f
+-/
 theorem length_insertionWords (n j : ℕ) : (insertionWords n j).length = n.choose j := by
   induction n generalizing j with
   | zero => cases j <;> simp [insertionWords]
   | succ n ih => cases j <;> simp [insertionWords, ih, Nat.choose_succ_succ, Nat.add_comm]
 
-/-- Every insertion word has the specified length and number of marked positions.-/
+/-- Every insertion word has the specified length and number of marked positions.
+@isnad1 id=and.1h3v.s5.0b6a53048922 from=translated src=- shape=0f1a6d99 vocab=6ad17a25
+-/
 theorem length_and_count_of_mem_insertionWords {n j : ℕ} {w : List Bool}
     (hw : w ∈ insertionWords n j) : w.length = n ∧ w.count true = j := by
   induction n generalizing j w with
@@ -53,7 +57,9 @@ theorem length_and_count_of_mem_insertionWords {n j : ℕ} {w : List Bool}
       · obtain ⟨hl, hc⟩ := ih hv
         simp [hl, hc]
 
-/-- Insertion words vanish when more positions are marked than available.-/
+/-- Insertion words vanish when more positions are marked than available.
+@isnad1 id=eq.1h2v.s4.95334e069a67 from=translated src=- shape=d08b37c1 vocab=329f3aea
+-/
 theorem insertionWords_eq_nil_of_lt {n j : ℕ} (hnj : n < j) :
     insertionWords n j = [] := by
   apply List.length_eq_zero_iff.mp
@@ -67,7 +73,9 @@ variable {R : Type*} [Semiring R]
 def insertionWord (A X : R) (w : List Bool) : R :=
   (w.map fun b => if b then X else A).prod
 
-/-- The zero-insertion binomial coefficient is the corresponding power.-/
+/-- The zero-insertion binomial coefficient is the corresponding power.
+@isnad1 id=eq.0h4v.s5.5cd3bbde924e from=translated src=- shape=26e4b3a9 vocab=0dc5713c
+-/
 theorem sum_insertionWords_zero (A X : R) (n : ℕ) :
     ((insertionWords n 0).map (insertionWord A X)).sum = A ^ n := by
   induction n with
@@ -79,7 +87,9 @@ theorem sum_insertionWords_zero (A X : R) (n : ℕ) :
     change A * ((insertionWords n 0).map (insertionWord A X)).sum = _
     rw [ih, pow_succ']
 
-/-- Each noncommutative coefficient satisfies Pascal's insertion recursion.-/
+/-- Each noncommutative coefficient satisfies Pascal's insertion recursion.
+@isnad1 id=eq.0h5v.s7.6efffbda7472 from=translated src=- shape=593c78ca vocab=a82723ff
+-/
 theorem sum_insertionWords_succ_succ (A X : R) (n j : ℕ) :
     ((insertionWords (n + 1) (j + 1)).map (insertionWord A X)).sum =
       A * ((insertionWords n (j + 1)).map (insertionWord A X)).sum +
@@ -89,7 +99,9 @@ theorem sum_insertionWords_succ_succ (A X : R) (n j : ℕ) :
     Bool.false_eq_true, ↓reduceIte, List.sum_map_mul_left]
   rfl
 
-/-- Summing all insertion coefficients gives the noncommutative binomial expansion.-/
+/-- Summing all insertion coefficients gives the noncommutative binomial expansion.
+@isnad1 id=eq.0h4v.s6.30caaf3c1d02 from=translated src=- shape=a6480390 vocab=30347ed6
+-/
 theorem sum_sum_insertionWords_eq_add_pow (A X : R) (n : ℕ) :
     (∑ j ∈ Finset.range (n + 1),
       ((insertionWords n j).map (insertionWord A X)).sum) = (A + X) ^ n := by
@@ -124,7 +136,9 @@ def subInsertionWords : List Bool → List (ℕ × List Bool)
   | true :: w => ((subInsertionWords w).map fun v => (v.1, true :: v.2)) ++
       ((subInsertionWords w).map fun v => (v.1 + 1, v.2))
 
-/-- Each marked position gives two choices in the identity expansion.-/
+/-- Each marked position gives two choices in the identity expansion.
+@isnad1 id=eq.0h1v.s5.d91fd4069f7c from=translated src=- shape=87823683 vocab=261b6cca
+-/
 theorem length_subInsertionWords (w : List Bool) :
     (subInsertionWords w).length = 2 ^ w.count true := by
   induction w with
@@ -135,7 +149,9 @@ theorem length_subInsertionWords (w : List Bool) :
     | true => simp [subInsertionWords, ih, pow_succ, Nat.mul_two]
 
 /-- Deleting marked positions preserves every unmarked position and
-accounts for all the original marks.-/
+accounts for all the original marks.
+@isnad1 id=and.1h2v.s6.e765a0ad3832 from=translated src=- shape=9e957a0a vocab=cebc4d7f
+-/
 theorem counts_of_mem_subInsertionWords {w : List Bool} {v : ℕ × List Bool}
     (hv : v ∈ subInsertionWords w) :
     v.2.count false = w.count false ∧ v.2.count true + v.1 = w.count true := by
@@ -167,7 +183,9 @@ section Ring
 variable {R : Type*} [Ring R]
 
 /-- Subtracting the identity in every marked position expands into
-signed words with some marked positions deleted. No factors commute.-/
+signed words with some marked positions deleted. No factors commute.
+@isnad1 id=eq.0h4v.s7.36f9903c4ecb from=translated src=- shape=0a9364cd vocab=f7c8e9d5
+-/
 theorem insertionWord_sub_one_eq_sum (A H : R) (w : List Bool) :
     insertionWord A (H - 1) w =
       ((subInsertionWords w).map fun v => (-1 : R) ^ v.1 *

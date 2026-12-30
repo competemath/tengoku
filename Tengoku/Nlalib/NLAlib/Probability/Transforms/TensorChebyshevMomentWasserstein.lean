@@ -39,6 +39,9 @@ def tensorChebyshevMomentError {d : ℕ}
   sqrt (∑ α ∈ tensorChebyshevMomentIndices d k,
     (tensorChebyshevMomentDiscrepancy μ ν α / sqrt (tensorChebyshevIndexNormSq α)) ^ 2)
 
+/--
+@isnad1 id=lt.1h2v.s5.4168b54f5bc2 from=translated src=- shape=bad43111 vocab=1508c5ef
+-/
 theorem tensorChebyshevIndexNormSq_pos {d : ℕ} {α : Fin d → ℕ} (hα : α ≠ 0) :
     0 < tensorChebyshevIndexNormSq α := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hα
@@ -46,7 +49,9 @@ theorem tensorChebyshevIndexNormSq_pos {d : ℕ} {α : Fin d → ℕ} (hα : α 
   exact ⟨i, Finset.mem_univ i, sq_pos_of_ne_zero (by exact_mod_cast hi)⟩
 
 /-- The displayed finite weighted squared-error formula, with no coefficient
-or density surrogate in place of the actual moments.-/
+or density surrogate in place of the actual moments.
+@isnad1 id=eq.0h4v.s7.8fe66ccf6600 from=translated src=- shape=8d9136d7 vocab=e62974b9
+-/
 theorem tensorChebyshevMomentError_sq {d : ℕ}
     (μ ν : Measure (EuclideanSpace ℝ (Fin d))) (k : ℕ) :
     tensorChebyshevMomentError μ ν k ^ 2 =
@@ -58,7 +63,9 @@ theorem tensorChebyshevMomentError_sq {d : ℕ}
   rw [div_pow, sq_sqrt (by unfold tensorChebyshevIndexNormSq; positivity)]
 
 /-- Direct pairing of the actual finite tensor polynomial cancels the
-constant mode because the two input laws both have mass one.-/
+constant mode because the two input laws both have mass one.
+@isnad1 id=eq.2h5v.s9.a72d133c7166 from=translated src=- shape=39c19492 vocab=ac919e12
+-/
 theorem integral_tensorChebyshevJacksonApprox_sub_eq_sum {d : ℕ}
     (μ ν : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hμ : ∀ᵐ x ∂μ, x ∈ chebyshevCube (Fin d))

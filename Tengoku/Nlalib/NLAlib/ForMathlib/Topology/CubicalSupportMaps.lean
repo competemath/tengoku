@@ -16,7 +16,9 @@ namespace Cubical
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- A continuous chain image transports every actual active-edge property
-that holds on all the images of the original active edges.-/
+that holds on all the images of the original active edges.
+@isnad1 id=mem.1h5v.s9.912cd672c290 from=translated src=- shape=09a09e9b vocab=a0761ddb
+-/
 theorem mapOne_mem_supported (f : C(X, Y)) (Γ : OneChain X) (S : Set C(I, Y))
     (hΓ : ∀ γ ∈ Γ.support, f.comp γ ∈ S) :
     mapOne f Γ ∈ Finsupp.supported ℤ ℤ S := by

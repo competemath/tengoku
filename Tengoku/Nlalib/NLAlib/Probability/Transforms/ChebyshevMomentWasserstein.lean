@@ -30,11 +30,16 @@ def chebyshevMomentDiscrepancy (μ ν : Measure ℝ) (j : ℕ) : ℝ :=
 def chebyshevMomentError (μ ν : Measure ℝ) (k : ℕ) : ℝ :=
   Real.sqrt (∑ j ∈ Icc 1 k, (chebyshevMomentDiscrepancy μ ν j / j) ^ 2)
 
+/--
+@isnad1 id=le.0h3v.s4.97c49b66a7b1 from=translated src=- shape=364d2c70 vocab=5a1f9686
+-/
 theorem chebyshevMomentError_nonneg (μ ν : Measure ℝ) (k : ℕ) :
     0 ≤ chebyshevMomentError μ ν k := Real.sqrt_nonneg _
 
 /-- The error definition is exactly the source's weighted squared discrepancy,
-with absolute values harmless under the square.-/
+with absolute values harmless under the square.
+@isnad1 id=eq.0h3v.s6.ad5b467e5aa8 from=translated src=- shape=4aae93f3 vocab=d1620457
+-/
 theorem chebyshevMomentError_sq (μ ν : Measure ℝ) (k : ℕ) :
     chebyshevMomentError μ ν k ^ 2 =
       ∑ j ∈ Icc 1 k, ((j : ℝ)⁻¹) ^ 2 * |chebyshevMomentDiscrepancy μ ν j| ^ 2 := by
@@ -51,7 +56,9 @@ private theorem integrable_of_ae_mem_Icc_of_continuousOn
   rwa [IntegrableOn, Measure.restrict_eq_self_of_ae_mem hμ] at hi
 
 /-- The coefficient-controlled Jackson polynomial obeys the weighted moment
-bound, with the exact coefficient-energy constant.-/
+bound, with the exact coefficient-energy constant.
+@isnad1 id=le.1h5v.s6.a62d2c1270e7 from=translated src=- shape=8db95cf9 vocab=3e784770
+-/
 theorem sum_damping_chebyshevCoeff_mul_discrepancy_le
     {f : ℝ → ℝ} {L : NNReal} (hf : LipschitzOnWith L f (Set.Icc (-1 : ℝ) 1))
     (μ ν : Measure ℝ) (k : ℕ) :
@@ -87,7 +94,9 @@ theorem sum_damping_chebyshevCoeff_mul_discrepancy_le
       mul_le_mul_of_nonneg_right hroot (Real.sqrt_nonneg _)
 
 /-- Pairing the actual finite polynomial against the two laws cancels the
-zeroth moment and leaves precisely the damped positive moment discrepancies.-/
+zeroth moment and leaves precisely the damped positive moment discrepancies.
+@isnad1 id=eq.2h4v.s7.a20d4a4bd238 from=translated src=- shape=fa5a7ca1 vocab=18061e7c
+-/
 theorem integral_chebyshevJacksonApprox_sub_eq_sum
     (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hμ : ∀ᵐ x ∂μ, x ∈ Set.Icc (-1 : ℝ) 1)
@@ -120,7 +129,9 @@ theorem integral_chebyshevJacksonApprox_sub_eq_sum
   rw [hrange, sum_insert (by simp), hzero, mul_zero, zero_add]
 
 /-- A Lipschitz observable is controlled by the weighted moment error. The
-explicit positive kernel gives the stronger approximation term `12L/k`.-/
+explicit positive kernel gives the stronger approximation term `12L/k`.
+@isnad1 id=le.4h5v.s7.5a2a6edc10e0 from=translated src=- shape=1c5987ae vocab=568597f1
+-/
 theorem integral_sub_le_chebyshevMomentError
     (μ ν : Measure ℝ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hμ : ∀ᵐ x ∂μ, x ∈ Set.Icc (-1 : ℝ) 1)

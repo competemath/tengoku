@@ -23,13 +23,17 @@ def chebyshevProbeAccuracy (k : ℕ) : ℝ := 1 / (k * Real.sqrt (1 + Real.log k
 `a` is the common numerator `C * log(k / delta)^2 / (n * gamma^2)`.-/
 def chebyshevProbeCount (a : ℝ) (j : ℕ) : ℕ := ⌈1 + a / j⌉₊
 
-/-- Every prescribed count is positive, including the totalized degree zero.-/
+/-- Every prescribed count is positive, including the totalized degree zero.
+@isnad1 id=lt.1h2v.s4.89d5a582f43a from=translated src=- shape=aa1774eb vocab=38d8c01f
+-/
 theorem chebyshevProbeCount_pos {a : ℝ} (ha : 0 ≤ a) (j : ℕ) :
     0 < chebyshevProbeCount a j := by
   apply Nat.one_le_ceil_iff.mpr
   positivity
 
-/-- Higher positive moments use a shorter prefix of the same probe array.-/
+/-- Higher positive moments use a shorter prefix of the same probe array.
+@isnad1 id=antitone.1h1v.s4.e38969a4670e from=translated src=- shape=7320a69c vocab=a07a32bd
+-/
 theorem chebyshevProbeCount_antitone {a : ℝ} (ha : 0 ≤ a) :
     AntitoneOn (chebyshevProbeCount a) (Set.Ici 1) := by
   intro i hi j hj hij
@@ -40,7 +44,9 @@ theorem chebyshevProbeCount_antitone {a : ℝ} (ha : 0 ≤ a) :
     (div_le_div_of_nonneg_left ha hi' (show (i : ℝ) ≤ j by exact_mod_cast hij)) 1
 
 /-- Reusing the active prefixes requires the sum of the counts, rather than
-the degree-weighted sum that would result from restarting each recurrence.-/
+the degree-weighted sum that would result from restarting each recurrence.
+@isnad1 id=le.1h2v.s6.93d89859a552 from=translated src=- shape=16604e96 vocab=05ec628e
+-/
 theorem sum_chebyshevProbeCount_le {a : ℝ} (ha : 0 ≤ a) (k : ℕ) :
     (∑ j ∈ Finset.Icc 1 k, (chebyshevProbeCount a j : ℝ)) ≤
       2 * k + a * (1 + Real.log k) := by
@@ -58,7 +64,9 @@ theorem sum_chebyshevProbeCount_le {a : ℝ} (ha : 0 ≤ a) (k : ℕ) :
       ring
     _ ≤ _ := by gcongr; exact harmonic_le_one_add_log k
 
-/-- The accuracy scale is strictly positive for positive requested degree.-/
+/-- The accuracy scale is strictly positive for positive requested degree.
+@isnad1 id=lt.1h1v.s4.a6dbfa6c83d3 from=translated src=- shape=f8216502 vocab=9d28225c
+-/
 theorem chebyshevProbeAccuracy_pos {k : ℕ} (hk : 1 ≤ k) :
     0 < chebyshevProbeAccuracy k := by
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
@@ -66,7 +74,9 @@ theorem chebyshevProbeAccuracy_pos {k : ℕ} (hk : 1 ≤ k) :
   unfold chebyshevProbeAccuracy
   positivity
 
-/-- The accuracy normalization cancels the harmonic upper-bound factor exactly.-/
+/-- The accuracy normalization cancels the harmonic upper-bound factor exactly.
+@isnad1 id=eq.1h1v.s6.110674ad0513 from=translated src=- shape=ff50013d vocab=a19e3e08
+-/
 theorem chebyshevProbeAccuracy_sq_mul {k : ℕ} (hk : 1 ≤ k) :
     chebyshevProbeAccuracy k ^ 2 * (1 + Real.log k) = 1 / (k : ℝ) ^ 2 := by
   have hk' : (0 : ℝ) < k := Nat.cast_pos.mpr (by omega)
@@ -76,7 +86,9 @@ theorem chebyshevProbeAccuracy_sq_mul {k : ℕ} (hk : 1 ≤ k) :
   rw [chebyshevProbeAccuracy, div_pow, mul_pow, Real.sq_sqrt hlog.le]
   field_simp
 
-/-- Each coordinate threshold lies in the quadratic regime of Hanson--Wright.-/
+/-- Each coordinate threshold lies in the quadratic regime of Hanson--Wright.
+@isnad1 id=le.2h2v.s5.d3829c2a5f90 from=translated src=- shape=07bb5e6b vocab=e460509b
+-/
 theorem sqrt_mul_chebyshevProbeAccuracy_le_one {k j : ℕ} (hk : 1 ≤ k)
     (hj : j ≤ k) : Real.sqrt j * chebyshevProbeAccuracy k ≤ 1 := by
   have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
@@ -106,13 +118,17 @@ def chebyshevProbeBudget (n k : ℕ) (δ : ℝ) : ℝ :=
   chebyshevProbeConstant * Real.log ((k : ℝ) / δ) ^ 2 /
     (n * chebyshevProbeAccuracy k ^ 2)
 
-/-- The common numerator of the probe counts is nonnegative on total inputs.-/
+/-- The common numerator of the probe counts is nonnegative on total inputs.
+@isnad1 id=le.0h3v.s4.28af826a0dcf from=translated src=- shape=242e3cc5 vocab=0166fe00
+-/
 theorem chebyshevProbeBudget_nonneg (n k : ℕ) (δ : ℝ) :
     0 ≤ chebyshevProbeBudget n k δ := by
   unfold chebyshevProbeBudget chebyshevProbeConstant
   positivity
 
-/-- Explicit query bound for the prescribed counts.-/
+/-- Explicit query bound for the prescribed counts.
+@isnad1 id=le.1h3v.s7.3714238282d9 from=translated src=- shape=164dd9d8 vocab=8c636773
+-/
 theorem sum_chebyshevProbeCount_budget_le {n k : ℕ} (hk : 1 ≤ k) (δ : ℝ) :
     (∑ j ∈ Finset.Icc 1 k, (chebyshevProbeCount (chebyshevProbeBudget n k δ) j : ℝ)) ≤
       2 * k + chebyshevProbeConstant * k ^ 2 * (1 + Real.log k) ^ 2 *
@@ -124,7 +140,9 @@ theorem sum_chebyshevProbeCount_budget_le {n k : ℕ} (hk : 1 ≤ k) (δ : ℝ) 
   field_simp
 
 /-- The integer budget makes each coordinate failure probability at most
-`delta / k`. The parameter range includes every positive dimension.-/
+`delta / k`. The parameter range includes every positive dimension.
+@isnad1 id=le.5h4v.s7.6fce03610498 from=translated src=- shape=b0829508 vocab=bb707149
+-/
 theorem exp_neg_probeCount_mul_le_div {n k j : ℕ} (hn : 0 < n) (hk : 2 ≤ k)
     (hj : 0 < j) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) :
     2 * Real.exp (-(1 / (256 * Real.exp 1 ^ 2)) *
@@ -173,7 +191,9 @@ theorem exp_neg_probeCount_mul_le_div {n k j : ℕ} (hn : 0 < n) (hk : 2 ≤ k)
 
 /-- The coordinate thresholds used in the union bound imply the required
 weighted moment error. This is deterministic and requires no independence
-between different estimated moments.-/
+between different estimated moments.
+@isnad1 id=le.2h3v.s6.6b13c6590a15 from=translated src=- shape=617b9bb8 vocab=f7f24f42
+-/
 theorem weightedChebyshevError_le_inv_of_coordinate_error {k : ℕ} (hk : 1 ≤ k)
     (a b : ℕ → ℝ)
     (h : ∀ j ∈ Finset.Icc 1 k,

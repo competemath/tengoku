@@ -19,7 +19,9 @@ noncomputable section namespace Tengoku.Nlalib end Tengoku.Nlalib open Tengoku.N
 open Real MeasureTheory Set Finset intervalIntegral
 namespace Tengoku.Nlalib.NLAlib
 
-/-- Number of retained tensor modes, with the exact constant mode removed.-/
+/-- Number of retained tensor modes, with the exact constant mode removed.
+@isnad1 id=eq.0h2v.s5.b6d1a27ed9b8 from=translated src=- shape=93addc71 vocab=5870ac1a
+-/
 theorem card_tensorChebyshevMomentIndices (d M : ℕ) :
     (tensorChebyshevMomentIndices d M).card = (M+1)^d-1 := by
   unfold tensorChebyshevMomentIndices
@@ -92,7 +94,9 @@ private theorem sum_square_inv_eq_axes_add_interior (M : ℕ) :
   rw [Finset.sum_add_distrib]
   ring
 
-/-- The explicit source lattice bound for every positive tensor degree.-/
+/-- The explicit source lattice bound for every positive tensor degree.
+@isnad1 id=le.1h1v.s6.4ebcf5b7a816 from=translated src=- shape=f0a7c2ae vocab=dc213ed4
+-/
 theorem sum_inv_tensorChebyshevIndexNormSq_le {M : ℕ} (_hM : 1 ≤ M) :
     (∑ α ∈ tensorChebyshevMomentIndices 2 M,(tensorChebyshevIndexNormSq α)⁻¹) ≤
       5+(π/2)*log M := by
@@ -115,7 +119,9 @@ theorem sum_inv_tensorChebyshevIndexNormSq_le {M : ℕ} (_hM : 1 ≤ M) :
   nlinarith
 
 /-- Uniform control of the actual normalized tensor moments gives the source's
-explicit weighted moment error.-/
+explicit weighted moment error.
+@isnad1 id=le.3h4v.s8.341f841934a9 from=translated src=- shape=0ed32687 vocab=260ec7a8
+-/
 theorem tensorChebyshevMomentError_le_of_discrepancy_le
     (μ ν : Measure (EuclideanSpace ℝ (Fin 2))) {M : ℕ} (hM : 1 ≤ M)
     {R : ℝ} (hR : 0 ≤ R)

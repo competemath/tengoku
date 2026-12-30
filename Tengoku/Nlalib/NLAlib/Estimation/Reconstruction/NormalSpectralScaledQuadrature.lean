@@ -25,7 +25,9 @@ def normalScaledSpectralQuadratureProgram (S : ℝ) (b : n → ℂ) (M : ℕ) :
     (fun μ => μ.map (fun z => S•z))
 
 omit [DecidableEq n] in
-/-- Physical quadrature removes the known scale from each primitive response.-/
+/-- Physical quadrature removes the known scale from each primitive response.
+@isnad1 id=eq.0h5v.s7.d4897a19cb3c from=translated src=- shape=c1ecc264 vocab=44a39cce
+-/
 theorem run_normalScaledSpectralQuadratureProgram (A : Matrix n n ℂ) (S : ℝ)
     (b : n → ℂ) (M : ℕ) :
     (normalScaledSpectralQuadratureProgram S b M).run (matrixAdjointOracle A) =

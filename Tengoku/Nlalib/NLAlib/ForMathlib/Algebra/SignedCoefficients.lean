@@ -34,7 +34,9 @@ private theorem signed_mul_neg_pow {N j : ℕ} (hj : j ≤ N) (c t : ℝ) :
 
 /-- A monic real polynomial whose coefficients have the expected
 degree-dependent signs cannot vanish at a negative real argument.
-Scalar polynomial positivity; helper for `sylvester-criterion`.-/
+Scalar polynomial positivity; helper for `sylvester-criterion`.
+@isnad1 id=lt.4h3v.s7.f7b37fb58d20 from=translated src=- shape=2fdbcc29 vocab=ec12d788
+-/
 theorem mul_eval_neg_pos_of_signed_coeff_nonneg {p : ℝ[X]} {N : ℕ}
     (hdeg : p.natDegree = N) (hp : p.Monic)
     (hcoeff : ∀ j, j ≤ N → 0 ≤ (-1 : ℝ) ^ (N - j) * p.coeff j)

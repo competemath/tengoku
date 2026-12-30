@@ -25,7 +25,9 @@ private theorem gaussianPDFReal_mul_exp_sq (t x : ℝ) :
   congr 2
   ring
 
-/-- The exact quadratic exponential is integrable throughout its natural domain.-/
+/-- The exact quadratic exponential is integrable throughout its natural domain.
+@isnad1 id=integrab.1h1v.s6.14f130bde729 from=translated src=- shape=52fc444e vocab=9b2ef096
+-/
 theorem integrable_exp_mul_sq_gaussianReal {t : ℝ} (ht : t < 1 / 2) :
     Integrable (fun x : ℝ => exp (t * x ^ 2)) (gaussianReal 0 1) := by
   rw [gaussianReal_of_var_ne_zero 0 (by norm_num)]
@@ -34,7 +36,9 @@ theorem integrable_exp_mul_sq_gaussianReal {t : ℝ} (ht : t < 1 / 2) :
   simp_rw [smul_eq_mul, toReal_gaussianPDF, gaussianPDFReal_mul_exp_sq]
   exact (integrable_exp_neg_mul_sq (by linarith : 0 < 1 / 2 - t)).const_mul _
 
-/-- Squaring the real quadratic Laplace transform removes all square roots.-/
+/-- Squaring the real quadratic Laplace transform removes all square roots.
+@isnad1 id=eq.1h1v.s7.027a6b2b06f4 from=translated src=- shape=ea3d8ada vocab=ed6a29dd
+-/
 theorem integral_exp_mul_sq_gaussianReal_sq {t : ℝ} (ht : t < 1 / 2) :
     (∫ x : ℝ, exp (t * x ^ 2) ∂gaussianReal 0 1) ^ 2 = (1 - 2 * t)⁻¹ := by
   rw [integral_gaussianReal_eq_integral_smul (by norm_num)]
@@ -51,7 +55,9 @@ private theorem exp_normSq_mk (t x y : ℝ) :
   change t * (x * x + y * y) = _
   ring
 
-/-- Squared-modulus exponential moments are integrable for the actual complex law.-/
+/-- Squared-modulus exponential moments are integrable for the actual complex law.
+@isnad1 id=integrab.1h1v.s6.3333c5d2c8da from=translated src=- shape=a341fd80 vocab=871baa00
+-/
 theorem integrable_exp_mul_normSq_circularComplexGaussian {t : ℝ} (ht : t < 1 / 2) :
     Integrable (fun z : ℂ => exp (t * Complex.normSq z)) circularComplexGaussian := by
   unfold circularComplexGaussian
@@ -61,7 +67,9 @@ theorem integrable_exp_mul_normSq_circularComplexGaussian {t : ℝ} (ht : t < 1 
   simpa only [Function.comp_def, exp_normSq_mk] using
     (integrable_exp_mul_sq_gaussianReal ht).mul_prod (integrable_exp_mul_sq_gaussianReal ht)
 
-/-- The exact squared-modulus Laplace transform of the circular complex Gaussian.-/
+/-- The exact squared-modulus Laplace transform of the circular complex Gaussian.
+@isnad1 id=eq.1h1v.s6.fdc7ece3f77b from=translated src=- shape=87836665 vocab=161a555b
+-/
 theorem integral_exp_mul_normSq_circularComplexGaussian {t : ℝ} (ht : t < 1 / 2) :
     ∫ z : ℂ, exp (t * Complex.normSq z) ∂circularComplexGaussian = (1 - 2 * t)⁻¹ := by
   have hm : Measurable (fun p : ℝ × ℝ => (⟨p.1, p.2⟩ : ℂ)) :=

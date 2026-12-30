@@ -15,7 +15,9 @@ open scoped Matrix Matrix.Norms.L2Operator ComplexOrder
 namespace Tengoku.Nlalib.NLAlib
 
 /-- Hermitian matrices form a convex real set.
-Source: closure under real scalar linear combinations; supports `srht-ose`.-/
+Source: closure under real scalar linear combinations; supports `srht-ose`.
+@isnad1 id=convex.0h1v.s6.260907d0286f from=translated src=- shape=de44fefe vocab=6e15dd10
+-/
 theorem convex_set_isHermitian {d : ℕ} :
     Convex ℝ {H : Matrix (Fin d) (Fin d) ℂ | H.IsHermitian} := by
   intro H hH K hK a b ha hb _

@@ -50,7 +50,9 @@ private theorem integrable_continuous_compact {Z : Type*} [TopologicalSpace Z]
 omit [SecondCountableTopology X] in
 /-- Compact continuous-cost duality in its upper-bound form: if all continuous
 potential pairs dominated by the cost have expectation at most `C`, there is
-an actual positive coupling whose expected cost is at most `C`.-/
+an actual positive coupling whose expected cost is at most `C`.
+@isnad1 id=ex.1h6v.s8.f131c79304a0 from=translated src=- shape=9b2c892f vocab=1412d56e
+-/
 theorem exists_isCoupling_integral_le_of_potentials_le
     (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (cost : C(X × Y, ℝ)) (C : ℝ)

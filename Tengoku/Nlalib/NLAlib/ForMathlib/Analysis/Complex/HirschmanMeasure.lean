@@ -22,7 +22,9 @@ def hirschmanMeasure (r : ℝ) : Measure ℝ :=
 
 /-- The explicit density defines a probability measure, with its mass
 computed by its proved antiderivative.
-atlas: multivariate-araki-lieb-thirring (partial)-/
+atlas: multivariate-araki-lieb-thirring (partial)
+@isnad1 id=isprobab.1h1v.s4.6f1f9d2a4027 from=translated src=- shape=13933531 vocab=73805e71
+-/
 theorem isProbabilityMeasure_hirschmanMeasure {r : ℝ} (hr : r ∈ Ioo (0 : ℝ) 1) :
     IsProbabilityMeasure (hirschmanMeasure r) := by
   constructor

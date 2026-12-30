@@ -24,11 +24,15 @@ def tensorChebyshevDampingScalarProgram (M : ℕ) (j k : Fin (M+1)) (m : ℝ) : 
   .mul (.mul (.input (chebyshevJacksonDamping M j))
     (.input (chebyshevJacksonDamping M k))) (.input m)
 
-/-- Every damped coefficient uses two actual scalar multiplications.-/
+/-- Every damped coefficient uses two actual scalar multiplications.
+@isnad1 id=eq.0h4v.s5.8a5b3de9b5ef from=translated src=- shape=9224a2a8 vocab=d336f859
+-/
 theorem cost_tensorChebyshevDampingScalarProgram (M : ℕ) (j k : Fin (M+1)) (m : ℝ) :
     (tensorChebyshevDampingScalarProgram M j k m).cost = 2 := rfl
 
-/-- The coefficient program evaluates to the native product Jackson damping.-/
+/-- The coefficient program evaluates to the native product Jackson damping.
+@isnad1 id=eq.0h4v.s6.892ac2b1a3cd from=translated src=- shape=de9d6085 vocab=92d36c1f
+-/
 theorem run_tensorChebyshevDampingScalarProgram (M : ℕ) (j k : Fin (M+1)) (m : ℝ) :
     (tensorChebyshevDampingScalarProgram M j k m).run =
       chebyshevJacksonDamping M j*chebyshevJacksonDamping M k*m := rfl
@@ -43,13 +47,17 @@ def tensorChebyshevTransformScalarProgram {L : ℕ} (X Y : Matrix (Fin L) (Fin L
     (j k : Fin L) : ScalarProgram ℝ :=
   innerProductScalarProgram (fun r => X j r) (fun r => Y r k)
 
-/-- The transform entry program computes the actual dense matrix product.-/
+/-- The transform entry program computes the actual dense matrix product.
+@isnad1 id=eq.0h5v.s6.41f0d6ac1357 from=translated src=- shape=416b1f1d vocab=8cfdcc13
+-/
 theorem run_tensorChebyshevTransformScalarProgram {L : ℕ} (X Y : Matrix (Fin L) (Fin L) ℝ)
     (j k : Fin L) : (tensorChebyshevTransformScalarProgram X Y j k).run = (X*Y) j k := by
   rw [tensorChebyshevTransformScalarProgram,run_innerProductScalarProgram]
   simp [dotProduct,Matrix.mul_apply]
 
-/-- Three charged scalar operations per inner coordinate suffice for each entry.-/
+/-- Three charged scalar operations per inner coordinate suffice for each entry.
+@isnad1 id=eq.0h5v.s5.10ed74fed625 from=translated src=- shape=f7c55258 vocab=ecd1668c
+-/
 theorem cost_tensorChebyshevTransformScalarProgram {L : ℕ} (X Y : Matrix (Fin L) (Fin L) ℝ)
     (j k : Fin L) : (tensorChebyshevTransformScalarProgram X Y j k).cost = 3*L :=
   cost_innerProductScalarProgram _ _
@@ -58,7 +66,9 @@ theorem cost_tensorChebyshevTransformScalarProgram {L : ℕ} (X Y : Matrix (Fin 
 def tensorChebyshevWeightScalarProgram (M : ℕ) (x : ℝ) : ScalarProgram ℝ :=
   .mul (.input ((π/(M+1))^2)) (.input x)
 
-/-- The grid weight normalization costs one scalar multiplication.-/
+/-- The grid weight normalization costs one scalar multiplication.
+@isnad1 id=eq.0h2v.s4.617fa6ee2d2b from=translated src=- shape=e12252d1 vocab=ef910b09
+-/
 theorem cost_tensorChebyshevWeightScalarProgram (M : ℕ) (x : ℝ) :
     (tensorChebyshevWeightScalarProgram M x).cost = 1 := rfl
 
@@ -73,7 +83,9 @@ def tensorChebyshevQuadratureScalarWork (M : ℕ)
   (∑ j,∑ k,(tensorChebyshevTransformScalarProgram (B*D) Bᵀ j k).cost) +
   ∑ j,∑ k,(tensorChebyshevWeightScalarProgram M ((B*D*Bᵀ) j k)).cost
 
-/-- The explicit two-transform procedure uses at most `9(M+1)^3` operations.-/
+/-- The explicit two-transform procedure uses at most `9(M+1)^3` operations.
+@isnad1 id=le.0h2v.s6.1dea39a2352a from=translated src=- shape=1de2d137 vocab=e483da79
+-/
 theorem tensorChebyshevQuadratureScalarWork_le (M : ℕ)
     (m : Matrix (Fin (M+1)) (Fin (M+1)) ℝ) :
     tensorChebyshevQuadratureScalarWork M m ≤ 9*(M+1)^3 := by
@@ -110,7 +122,9 @@ private theorem sum_fin2_piFinset_eq_sum_fin (M : ℕ) (F : (Fin 2 → ℕ) → 
     fin_cases i <;> simp
 
 /-- Two actual dense evaluation transforms compute the positive density samples.
-The supplied moments here are the native integrals of the input cube law.-/
+The supplied moments here are the native integrals of the input cube law.
+@isnad1 id=eq.0h4v.s9.01bfb45611e2 from=translated src=- shape=acfe21fd vocab=105dd299
+-/
 theorem tensorChebyshevGaussBasis_mul_damped_eq_density
     (μ : Measure (chebyshevCube (Fin 2))) [IsProbabilityMeasure μ] (M : ℕ)
     (j k : Fin (M+1)) :
@@ -139,7 +153,9 @@ def tensorChebyshevQuadratureWeightMatrix (M : ℕ)
   let D := tensorChebyshevDampedMoments M m
   fun j k => (tensorChebyshevWeightScalarProgram M ((B*D*Bᵀ) j k)).run
 
-/-- The computed weights equal the positive native sampled-density weights.-/
+/-- The computed weights equal the positive native sampled-density weights.
+@isnad1 id=eq.0h4v.s8.14024c30e88f from=translated src=- shape=bd026496 vocab=926f5c83
+-/
 theorem tensorChebyshevQuadratureWeightMatrix_eq_native
     (μ : Measure (chebyshevCube (Fin 2))) [IsProbabilityMeasure μ] (M : ℕ)
     (j k : Fin (M+1)) :

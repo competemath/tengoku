@@ -26,7 +26,9 @@ def normalMomentQuadratureLaw (M : ℕ) (Γ : Matrix (Fin (M+1)) (Fin (M+1)) ℂ
 
 omit [Fintype n] [DecidableEq n] in
 /-- All supplied observed tables admit the actual separable cubic scalar readout.
-atlas: normal-spectral-density-query (partial)-/
+atlas: normal-spectral-density-query (partial)
+@isnad1 id=le.0h2v.s7.50cd5ece618a from=translated src=- shape=ec01c8bd vocab=ce6a66e7
+-/
 theorem normalMomentQuadratureScalarWork_le (M : ℕ)
     (Γ : Matrix (Fin (M+1)) (Fin (M+1)) ℂ) :
     tensorChebyshevQuadratureScalarWork M (fun j k => normalMomentTable M Γ ![j.val,k.val]) ≤

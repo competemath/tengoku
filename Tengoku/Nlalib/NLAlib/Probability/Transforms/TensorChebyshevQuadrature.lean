@@ -26,7 +26,9 @@ def tensorGaussChebyshevRule (L : ℕ) (f : (ι → ℝ) → ℝ) : ℝ :=
   (π/L)^Fintype.card ι * ∑ σ : ι → Fin L,f (WithLp.ofLp (tensorGaussChebyshevNode L σ))
 
 omit [DecidableEq ι] in
-/-- Every tensor root-grid point belongs to the exact approximation cube.-/
+/-- Every tensor root-grid point belongs to the exact approximation cube.
+@isnad1 id=mem.0h3v.s4.ac8561263ab5 from=translated src=- shape=e16f25d4 vocab=0799c172
+-/
 theorem tensorGaussChebyshevNode_mem (L : ℕ) (σ : ι → Fin L) :
     tensorGaussChebyshevNode L σ ∈ chebyshevCube ι :=
   fun i => chebyshevZero_mem_Icc L (σ i)
@@ -64,7 +66,9 @@ private theorem integral_tensorNormalizedChebyshev_mul (α β : ι → ℕ) :
     obtain ⟨i,hi⟩ := Function.ne_iff.mp he
     exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
 
-/-- Discrete tensor orthonormality is inherited from the proven scalar rule.-/
+/-- Discrete tensor orthonormality is inherited from the proven scalar rule.
+@isnad1 id=eq.3h4v.s6.66d050fa98fc from=translated src=- shape=fc691810 vocab=14082e7a
+-/
 theorem tensorGaussChebyshevRule_normalized_mul {L : ℕ} (hL : 0<L)
     (α β : ι → ℕ) (hα : ∀ i,α i<L) (hβ : ∀ i,β i<L) :
     tensorGaussChebyshevRule L (fun x => tensorNormalizedChebyshev α x*tensorNormalizedChebyshev β x) =
@@ -79,7 +83,9 @@ theorem tensorGaussChebyshevRule_normalized_mul {L : ℕ} (hL : 0<L)
     exact Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)
 
 omit [DecidableEq ι] in
-/-- The averaged Jackson density is nonnegative at every point in the cube.-/
+/-- The averaged Jackson density is nonnegative at every point in the cube.
+@isnad1 id=le.1h4v.s6.eaecb6766ce6 from=translated src=- shape=fc8296c0 vocab=f9b3b276
+-/
 theorem tensorChebyshevSmoothedDensity_nonneg
     (μ : Measure (chebyshevCube ι)) (M : ℕ) {x : ι → ℝ}
     (hx : ∀ i,x i ∈ Icc (-1 : ℝ) 1) :
@@ -88,7 +94,9 @@ theorem tensorChebyshevSmoothedDensity_nonneg
   intro r
   exact tensorChebyshevJacksonKernel_nonneg M hx r.property
 
-/-- Exact quadrature of density times every retained normalized tensor mode.-/
+/-- Exact quadrature of density times every retained normalized tensor mode.
+@isnad1 id=eq.1h4v.s7.44ccbc5514d4 from=translated src=- shape=76bd038a vocab=a4511afb
+-/
 theorem tensorGaussChebyshevRule_density_mul_eq_integral
     (μ : Measure (chebyshevCube ι)) [IsProbabilityMeasure μ] (M : ℕ)
     (β : ι → ℕ) (hβ : ∀ i,β i≤M) :
@@ -113,7 +121,9 @@ theorem tensorGaussChebyshevRule_density_mul_eq_integral
     apply integrable_pi_measureT_of_continuous
     fun_prop
 
-/-- The actual finite density is continuous, including outside the cube.-/
+/-- The actual finite density is continuous, including outside the cube.
+@isnad1 id=continuo.0h3v.s7.9ce5e32bb0eb from=translated src=- shape=419512bd vocab=d0f46016
+-/
 @[fun_prop] theorem continuous_tensorChebyshevSmoothedDensity
     (μ : Measure (chebyshevCube ι)) [IsProbabilityMeasure μ] (M : ℕ) :
     Continuous (tensorChebyshevSmoothedDensity μ M) := by
@@ -131,7 +141,9 @@ def tensorChebyshevQuadratureWeight (μ : Measure (chebyshevCube ι)) (M : ℕ)
     (WithLp.ofLp (tensorGaussChebyshevNode (M+1) σ))).toNNReal
 
 omit [DecidableEq ι] in
-/-- The nonnegative weight is the literal density sample times its Gauss weight.-/
+/-- The nonnegative weight is the literal density sample times its Gauss weight.
+@isnad1 id=eq.0h4v.s7.700dcedfd105 from=translated src=- shape=6749a54a vocab=ab0a9aa6
+-/
 theorem coe_tensorChebyshevQuadratureWeight (μ : Measure (chebyshevCube ι)) (M : ℕ)
     (σ : ι → Fin (M+1)) :
     (tensorChebyshevQuadratureWeight μ M σ : ℝ) =

@@ -30,12 +30,16 @@ the symmetric interval. The total calculus gives zero on other elements.-/
 def _root_.Tengoku.Nlalib.cfcSymmetricClamp (L : ℝ) (a : A) : A :=
   cfc (fun x : ℝ => max (-L) (min L x)) a
 
-/-- The actual clipped element is self-adjoint.-/
+/-- The actual clipped element is self-adjoint.
+@isnad1 id=isselfad.0h3v.s5.76ce8362508d from=translated src=- shape=57a614d6 vocab=53392137
+-/
 theorem _root_.Tengoku.Nlalib.isSelfAdjoint_cfcSymmetricClamp (L : ℝ) (a : A) :
     IsSelfAdjoint (cfcSymmetricClamp L a) := IsSelfAdjoint.cfc
 
 /-- The native actual clipped reference has norm at most the clip radius,
-including zero radius and the trivial algebra.-/
+including zero radius and the trivial algebra.
+@isnad1 id=le.1h3v.s5.87e385a0394b from=translated src=- shape=13c0ee38 vocab=4ebc4c70
+-/
 theorem _root_.Tengoku.Nlalib.norm_cfcSymmetricClamp_le (L : ℝ) (hL : 0≤L) (a : A) :
     ‖cfcSymmetricClamp L a‖ ≤ L := by
   apply norm_cfc_le hL
@@ -45,7 +49,9 @@ theorem _root_.Tengoku.Nlalib.norm_cfcSymmetricClamp_le (L : ℝ) (hL : 0≤L) (
 
 /-- At purely imaginary height, changing an arbitrary self-adjoint
 deterministic reference to its actual clipped version changes its native
-resolvent by at most the reciprocal clip radius.-/
+resolvent by at most the reciprocal clip radius.
+@isnad1 id=le.4h4v.s7.9589cefb5309 from=translated src=- shape=5d93135b vocab=a4292959
+-/
 theorem IsSelfAdjoint.norm_resolvent_sub_cfcSymmetricClamp_le {a : A}
     (ha : IsSelfAdjoint a) {z : ℂ} (hre : z.re=0) (hz : 0<z.im)
     {L : ℝ} (hL : 0<L) :

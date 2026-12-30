@@ -23,7 +23,9 @@ variable {A ι : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
   [Fintype ι]
 
 /-- The Gram matrix of a sum is at most twice the sum of its two Gram
-matrices in the positive order.-/
+matrices in the positive order.
+@isnad1 id=le.0h3v.s8.6824f847a042 from=translated src=- shape=6afd0666 vocab=017bed24
+-/
 theorem add_mul_star_add_le (a b : A) :
     (a + b) * star (a + b) ≤
       (2 : ℝ) • (a * star a) + (2 : ℝ) • (b * star b) := by

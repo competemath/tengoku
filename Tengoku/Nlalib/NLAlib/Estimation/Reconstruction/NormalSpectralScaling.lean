@@ -20,7 +20,9 @@ namespace Tengoku.Nlalib.NLAlib
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 omit [DecidableEq n] in
-/-- Normalize the response to each primitive matrix or adjoint query.-/
+/-- Normalize the response to each primitive matrix or adjoint query.
+@isnad1 id=eq.0h3v.s7.adb6822c4962 from=translated src=- shape=d8d2cf99 vocab=a131c171
+-/
 theorem matrixAdjointOracle_real_smul (A : Matrix n n ℂ) (S : ℝ) :
     matrixAdjointOracle (S•A) = (fun v : n → ℂ => S•v) ∘ matrixAdjointOracle A := by
   funext q
@@ -36,7 +38,9 @@ def normalScaledSpectralDensityProgram (S : ℝ) (b : n → ℂ) (M : ℕ) :
 
 omit [DecidableEq n] in
 /-- The native strategy on the supplied matrix is exactly the normalized
-strategy followed by physical dilation. Its primitive query count is unchanged.-/
+strategy followed by physical dilation. Its primitive query count is unchanged.
+@isnad1 id=eq.0h5v.s7.86cfe62304fa from=translated src=- shape=c1ecc264 vocab=a6a060e8
+-/
 theorem run_normalScaledSpectralDensityProgram (A : Matrix n n ℂ) (S : ℝ)
     (b : n → ℂ) (M : ℕ) :
     (normalScaledSpectralDensityProgram S b M).run (matrixAdjointOracle A) =

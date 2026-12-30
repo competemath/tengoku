@@ -32,28 +32,45 @@ def chebyshevJacksonDamping (M j : ℕ) : ℝ :=
 def chebyshevJacksonSineWeight (M l : ℕ) : ℝ :=
   sin (((l + 1 : ℕ) : ℝ) * chebyshevJacksonAngle M)
 
+/--
+@isnad1 id=lt.0h1v.s3.16999fa2e57c from=translated src=- shape=b9369acb vocab=2e475421
+-/
 theorem chebyshevJacksonAngle_pos (M : ℕ) : 0 < chebyshevJacksonAngle M :=
   div_pos pi_pos (by positivity)
 
+/--
+@isnad1 id=lt.0h1v.s3.75e9054143a3 from=translated src=- shape=f0bb1bdd vocab=bfd846d2
+-/
 theorem chebyshevJacksonAngle_lt_pi (M : ℕ) : chebyshevJacksonAngle M < π := by
   unfold chebyshevJacksonAngle
   rw [div_lt_iff₀ (show (0 : ℝ) < M + 2 by positivity)]
   nlinarith [show (0 : ℝ) ≤ M from Nat.cast_nonneg M, pi_pos]
 
+/--
+@isnad1 id=le.1h1v.s5.bad69b11754b from=translated src=- shape=57bba0c1 vocab=ff23e879
+-/
 theorem chebyshevJacksonAngle_le_pi_div_three {M : ℕ} (hM : 1 ≤ M) :
     chebyshevJacksonAngle M ≤ π / 3 := by
   unfold chebyshevJacksonAngle
   apply div_le_div_of_nonneg_left pi_pos.le (by norm_num)
   exact_mod_cast (by omega : 3 ≤ M + 2)
 
+/--
+@isnad1 id=eq.0h1v.s5.67d32e7c8504 from=translated src=- shape=ea2afee9 vocab=f99923ee
+-/
 theorem chebyshevJacksonAngle_mul (M : ℕ) : (M + 2 : ℝ) * chebyshevJacksonAngle M = π := by
   unfold chebyshevJacksonAngle
   field_simp
 
+/--
+@isnad1 id=lt.0h1v.s3.c1b21d623ef5 from=translated src=- shape=25e12683 vocab=ac08c1ae
+-/
 theorem sin_chebyshevJacksonAngle_pos (M : ℕ) : 0 < sin (chebyshevJacksonAngle M) :=
   sin_pos_of_pos_of_lt_pi (chebyshevJacksonAngle_pos M) (chebyshevJacksonAngle_lt_pi M)
 
-/-- The exact sine autocorrelation identity, including the vanishing next frequency.-/
+/-- The exact sine autocorrelation identity, including the vanishing next frequency.
+@isnad1 id=eq.1h2v.s7.a8f9c98111d6 from=translated src=- shape=8d93a587 vocab=33afc3bf
+-/
 theorem sum_chebyshevJacksonSineWeight_mul (M j : ℕ) (hj : j ≤ M + 1) :
     2 * (∑ l ∈ range (M + 1 - j),
       chebyshevJacksonSineWeight M l * chebyshevJacksonSineWeight M (l + j)) =
@@ -110,24 +127,32 @@ theorem sum_chebyshevJacksonSineWeight_mul (M j : ℕ) (hj : j ≤ M + 1) :
   field_simp [hs]
   ring
 
-/-- The displayed closed damping formula is its normalized sine autocorrelation.-/
+/-- The displayed closed damping formula is its normalized sine autocorrelation.
+@isnad1 id=eq.1h2v.s6.486ac3f2f880 from=translated src=- shape=fe3e436e vocab=32281f42
+-/
 theorem chebyshevJacksonDamping_eq_autocorrelation (M j : ℕ) (hj : j ≤ M + 1) :
     chebyshevJacksonDamping M j = (2 / (M + 2 : ℝ)) *
       ∑ l ∈ range (M + 1 - j), chebyshevJacksonSineWeight M l * chebyshevJacksonSineWeight M (l + j) := by
   rw [chebyshevJacksonDamping, ← sum_chebyshevJacksonSineWeight_mul M j hj]
   ring
 
-/-- The zeroth Jackson damping coefficient preserves constants exactly.-/
+/-- The zeroth Jackson damping coefficient preserves constants exactly.
+@isnad1 id=eq.0h1v.s4.451fb32e9496 from=translated src=- shape=8fc7241c vocab=cd373590
+-/
 @[simp] theorem chebyshevJacksonDamping_zero (M : ℕ) : chebyshevJacksonDamping M 0 = 1 := by
   have hN : (M + 2 : ℝ) ≠ 0 := by positivity
   simp [chebyshevJacksonDamping, hN]
 
-/-- The next frequency after the cutoff has zero sine autocorrelation.-/
+/-- The next frequency after the cutoff has zero sine autocorrelation.
+@isnad1 id=eq.0h1v.s4.a267f967681c from=translated src=- shape=c2460743 vocab=de41ba35
+-/
 @[simp] theorem chebyshevJacksonDamping_succ (M : ℕ) : chebyshevJacksonDamping M (M + 1) = 0 := by
   rw [chebyshevJacksonDamping_eq_autocorrelation M (M + 1) le_rfl]
   simp
 
-/-- The finite sine vector has the exact squared normalization `(M+2)/2`.-/
+/-- The finite sine vector has the exact squared normalization `(M+2)/2`.
+@isnad1 id=eq.0h1v.s6.520330930d71 from=translated src=- shape=a5ae98b8 vocab=b16edd07
+-/
 theorem sum_chebyshevJacksonSineWeight_sq (M : ℕ) :
     (∑ l ∈ range (M + 1), chebyshevJacksonSineWeight M l ^ 2) = (M + 2 : ℝ) / 2 := by
   have h := sum_chebyshevJacksonSineWeight_mul M 0 (by omega)
@@ -136,7 +161,9 @@ theorem sum_chebyshevJacksonSineWeight_sq (M : ℕ) :
   simp_rw [← sq] at h
   linarith
 
-/-- Every weight in the finite Jackson sine vector is nonnegative.-/
+/-- Every weight in the finite Jackson sine vector is nonnegative.
+@isnad1 id=le.1h2v.s4.2d34877f8ffd from=translated src=- shape=7c81aa35 vocab=883f4014
+-/
 theorem chebyshevJacksonSineWeight_nonneg {M l : ℕ} (hl : l ≤ M) :
     0 ≤ chebyshevJacksonSineWeight M l := by
   apply sin_nonneg_of_nonneg_of_le_pi (by
@@ -145,7 +172,9 @@ theorem chebyshevJacksonSineWeight_nonneg {M l : ℕ} (hl : l ≤ M) :
   exact (mul_le_mul_of_nonneg_right h (chebyshevJacksonAngle_pos M).le).trans_eq
     (chebyshevJacksonAngle_mul M)
 
-/-- The exact Jackson damping coefficients are nonnegative, including the next zero mode.-/
+/-- The exact Jackson damping coefficients are nonnegative, including the next zero mode.
+@isnad1 id=le.1h2v.s5.be75f1e67392 from=translated src=- shape=0fa7259f vocab=2570bb6c
+-/
 theorem chebyshevJacksonDamping_nonneg {M j : ℕ} (hj : j ≤ M + 1) :
     0 ≤ chebyshevJacksonDamping M j := by
   rw [chebyshevJacksonDamping_eq_autocorrelation M j hj]
@@ -156,7 +185,9 @@ theorem chebyshevJacksonDamping_nonneg {M j : ℕ} (hj : j ≤ M + 1) :
   exact mul_nonneg (chebyshevJacksonSineWeight_nonneg (by omega))
     (chebyshevJacksonSineWeight_nonneg (by omega))
 
-/-- The first damping coefficient is the cosine of the Jackson angle.-/
+/-- The first damping coefficient is the cosine of the Jackson angle.
+@isnad1 id=eq.0h1v.s3.9d0149471230 from=translated src=- shape=e372e3f4 vocab=d37117ad
+-/
 @[simp] theorem chebyshevJacksonDamping_one (M : ℕ) :
     chebyshevJacksonDamping M 1 = cos (chebyshevJacksonAngle M) := by
   have hs := (sin_chebyshevJacksonAngle_pos M).ne'
@@ -165,7 +196,9 @@ theorem chebyshevJacksonDamping_nonneg {M j : ℕ} (hj : j ≤ M + 1) :
   ring
 
 /-- The second coefficient has a simple formula also valid at the first cutoff,
-where the second frequency is zero.-/
+where the second frequency is zero.
+@isnad1 id=eq.0h1v.s6.efc6e3254355 from=translated src=- shape=8db3f022 vocab=5dec03d0
+-/
 theorem chebyshevJacksonDamping_two (M : ℕ) :
     chebyshevJacksonDamping M 2 =
       (((M : ℝ) + 1) * cos (2 * chebyshevJacksonAngle M) + 1) / (M + 2) := by

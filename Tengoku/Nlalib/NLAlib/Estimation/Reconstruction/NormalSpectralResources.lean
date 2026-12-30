@@ -21,12 +21,16 @@ variable {n : Type*} [Fintype n]
 def normalResponseScalarProgram (S : ℝ) (x : ℂ) : ScalarProgram ℂ :=
   .mul (.input (S⁻¹ : ℂ)) (.input x)
 
-/-- The counted response is exactly the response adapter in the native strategy.-/
+/-- The counted response is exactly the response adapter in the native strategy.
+@isnad1 id=eq.0h2v.s6.995ef6e53856 from=translated src=- shape=3da2aa20 vocab=47001b8a
+-/
 theorem run_normalResponseScalarProgram (S : ℝ) (x : ℂ) :
     (normalResponseScalarProgram S x).run = S⁻¹•x := by
   simp [normalResponseScalarProgram, ScalarProgram.run, RCLike.real_smul_eq_coe_mul]
 
-/-- Each actual primitive response coordinate costs one multiplication.-/
+/-- Each actual primitive response coordinate costs one multiplication.
+@isnad1 id=eq.0h2v.s4.16b90c1e7164 from=translated src=- shape=41b892e2 vocab=e44e18d3
+-/
 theorem cost_normalResponseScalarProgram (S : ℝ) (x : ℂ) :
     (normalResponseScalarProgram S x).cost = 1 := rfl
 
@@ -35,7 +39,9 @@ def normalDensityCoefficientScalarProgram (M : ℕ)
     (Γ : Matrix (Fin (M+1)) (Fin (M+1)) ℂ) (α : Fin 2 → ℕ) : ScalarProgram ℝ :=
   .mul (.input (tensorChebyshevJacksonDamping M α)) (.input (normalMomentTable M Γ α))
 
-/-- These literal coefficients evaluate to the actual density postprocessor.-/
+/-- These literal coefficients evaluate to the actual density postprocessor.
+@isnad1 id=eq.0h3v.s7.8de00905cf53 from=translated src=- shape=c24b06f9 vocab=59bac3aa
+-/
 theorem normalMomentDensity_eq_sum_scalar_coefficients (M : ℕ)
     (Γ : Matrix (Fin (M+1)) (Fin (M+1)) ℂ) (x : Fin 2 → ℝ) :
     normalMomentDensity M Γ x =
@@ -46,7 +52,9 @@ theorem normalMomentDensity_eq_sum_scalar_coefficients (M : ℕ)
   dsimp [normalDensityCoefficientScalarProgram, ScalarProgram.run]
   ring
 
-/-- All retained density coefficient readouts together cost `(M+1)^2`.-/
+/-- All retained density coefficient readouts together cost `(M+1)^2`.
+@isnad1 id=eq.0h2v.s7.b7292e9531eb from=translated src=- shape=dcedc25e vocab=289e7baf
+-/
 theorem sum_cost_normalDensityCoefficientScalarProgram (M : ℕ)
     (Γ : Matrix (Fin (M+1)) (Fin (M+1)) ℂ) :
     (∑ α ∈ Fintype.piFinset (fun _ : Fin 2 => Finset.range (M+1)),
@@ -63,7 +71,9 @@ def normalScaledResponseScalarWork (S : ℝ) (b : n → ℂ) (M : ℕ)
       (oracle (adjoint,((hermitianPartChebyshevProgram imaginary b k.val).run f) k.val) r)).cost
 
 /-- The adapter performs one scalar multiplication for every primitive
-response coordinate, on the actual native recurrence histories.-/
+response coordinate, on the actual native recurrence histories.
+@isnad1 id=eq.0h5v.s5.b37489d1a498 from=translated src=- shape=f19baed6 vocab=ab07afb6
+-/
 theorem normalScaledResponseScalarWork_eq (S : ℝ) (b : n → ℂ) (M : ℕ)
     (oracle : Bool × (n → ℂ) → n → ℂ) :
     normalScaledResponseScalarWork S b M oracle = 4*Fintype.card n*M := by
@@ -82,7 +92,9 @@ def normalScaledSpectralDensityScalarWork (S : ℝ) (b : n → ℂ) (M : ℕ)
 
 /-- The actual supplied-scale strategy has linear dimension and quadratic
 degree scalar work, with an explicit uniform constant.
-atlas: normal-spectral-density-query (partial)-/
+atlas: normal-spectral-density-query (partial)
+@isnad1 id=le.0h5v.s6.a103b77549d4 from=translated src=- shape=06636d94 vocab=08df85f1
+-/
 theorem normalScaledSpectralDensityScalarWork_le [Nonempty n] (S : ℝ) (b : n → ℂ) (M : ℕ)
     (oracle : Bool × (n → ℂ) → n → ℂ) :
     normalScaledSpectralDensityScalarWork S b M oracle ≤ 18*Fintype.card n*(M+1)^2 := by
@@ -96,7 +108,9 @@ theorem normalScaledSpectralDensityScalarWork_le [Nonempty n] (S : ℝ) (b : n �
   have hr := Nat.mul_le_mul_right ((M+1)^2) hn
   nlinarith
 
-/-- In the card's positive-degree range this is explicitly at most `72nM^2`.-/
+/-- In the card's positive-degree range this is explicitly at most `72nM^2`.
+@isnad1 id=le.1h5v.s6.31397b513d43 from=translated src=- shape=f3504db7 vocab=5a687e28
+-/
 theorem normalScaledSpectralDensityScalarWork_le_sq [Nonempty n] (S : ℝ) (b : n → ℂ)
     {M : ℕ} (hM : 1 ≤ M) (oracle : Bool × (n → ℂ) → n → ℂ) :
     normalScaledSpectralDensityScalarWork S b M oracle ≤ 72*Fintype.card n*M^2 := by
@@ -111,7 +125,9 @@ abbrev NormalMixedStorageIndex (n : Type*) (M : ℕ) :=
   (Fin 2 × n × Fin (M+1)) ⊕ (Fin (M+1) × Fin (M+1)) ⊕ (Fin 4 × n)
 
 /-- The finite native dataflow stores the two vector arrays, every moment and
-four vector buffers, with this exact scalar-slot count.-/
+four vector buffers, with this exact scalar-slot count.
+@isnad1 id=eq.0h2v.s8.ff06a55fb071 from=translated src=- shape=4148ec58 vocab=14e1fd2a
+-/
 theorem card_normalMixedStorageIndex (M : ℕ) :
     Fintype.card (NormalMixedStorageIndex n M) =
       2*Fintype.card n*(M+1)+(M+1)^2+4*Fintype.card n := by
@@ -119,7 +135,9 @@ theorem card_normalMixedStorageIndex (M : ℕ) :
   ring
 
 /-- The explicit retained-array budget has the source's `O(nM+M^2)` size.
-atlas: normal-spectral-density-query (partial)-/
+atlas: normal-spectral-density-query (partial)
+@isnad1 id=le.1h2v.s8.4aea30833117 from=translated src=- shape=420c8d5e vocab=a6fccb85
+-/
 theorem card_normalMixedStorageIndex_le {M : ℕ} (hM : 1 ≤ M) :
     Fintype.card (NormalMixedStorageIndex n M) ≤ 8*Fintype.card n*M+4*M^2 := by
   rw [card_normalMixedStorageIndex]

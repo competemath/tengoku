@@ -18,7 +18,9 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
 omit [SecondCountableTopology X] in
 /-- A primal transport bound controls every observable Lipschitz on the common
-compact support. McShane extension avoids any assumptions outside that support.-/
+compact support. McShane extension avoids any assumptions outside that support.
+@isnad1 id=le.6h6v.s7.7fa8b95943d8 from=translated src=- shape=881e9fa2 vocab=dbd538ca
+-/
 theorem integral_sub_le_of_wassersteinEDistOne_le_of_ae_mem_compact
     (μ ν : Measure X) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {K : Set X} (hK : IsCompact K) (hμ : ∀ᵐ x ∂μ, x ∈ K) (hν : ∀ᵐ x ∂ν, x ∈ K)

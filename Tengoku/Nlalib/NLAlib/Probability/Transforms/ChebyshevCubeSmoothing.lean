@@ -16,7 +16,9 @@ open MeasureTheory
 namespace Tengoku.Nlalib.NLAlib
 variable {d : ℕ}
 
-/-- The squared normalized tensor discrepancies are symmetric in the two laws.-/
+/-- The squared normalized tensor discrepancies are symmetric in the two laws.
+@isnad1 id=eq.0h4v.s6.dae9a4ab0d7c from=translated src=- shape=65d020ae vocab=b6c942ed
+-/
 theorem tensorChebyshevMomentError_comm (μ ν : Measure (EuclideanSpace ℝ (Fin d))) (M : ℕ) :
     tensorChebyshevMomentError μ ν M = tensorChebyshevMomentError ν μ M := by
   unfold tensorChebyshevMomentError
@@ -30,7 +32,9 @@ theorem tensorChebyshevMomentError_comm (μ ν : Measure (EuclideanSpace ℝ (Fi
 def chebyshevCubeLift (μ : Measure (EuclideanSpace ℝ (Fin d))) :
     Measure (chebyshevCube (Fin d)) := μ.comap Subtype.val
 
-/-- A supported probability law remains a probability law under the lift.-/
+/-- A supported probability law remains a probability law under the lift.
+@isnad1 id=isprobab.1h2v.s8.cb75c1360975 from=translated src=- shape=29a0a0d7 vocab=33a7cd66
+-/
 theorem isProbabilityMeasure_chebyshevCubeLift
     (μ : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure μ]
     (hμ : ∀ᵐ x ∂μ, x ∈ chebyshevCube (Fin d)) :
@@ -38,7 +42,9 @@ theorem isProbabilityMeasure_chebyshevCubeLift
   (MeasurableEmbedding.subtypeVal isCompact_chebyshevCube.measurableSet).isProbabilityMeasure_comap
     (by simpa using hμ)
 
-/-- Mapping the lift back to the ambient Euclidean space exactly returns the law.-/
+/-- Mapping the lift back to the ambient Euclidean space exactly returns the law.
+@isnad1 id=eq.1h2v.s8.dc5430031eca from=translated src=- shape=7a9dbde0 vocab=2346f110
+-/
 theorem map_chebyshevCubeLift
     (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (hμ : ∀ᵐ x ∂μ, x ∈ chebyshevCube (Fin d)) :

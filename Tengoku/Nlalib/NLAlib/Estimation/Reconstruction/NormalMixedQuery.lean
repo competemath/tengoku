@@ -24,7 +24,9 @@ omit [DecidableEq n] in
 /-- Every response history of the native recurrence has the advertised
 dimension-linear, degree-quadratic scalar work, including normalization and
 every output entry. Matrix-vector products are charged separately as queries.
-atlas: normal-matrix-mixed-chebyshev-moments (partial)-/
+atlas: normal-matrix-mixed-chebyshev-moments (partial)
+@isnad1 id=le.0h7v.s7.6cc15c83f2a5 from=translated src=- shape=711397b7 vocab=aa10fa00
+-/
 theorem normalMixedScalarWork_le (M : ℕ)
     (matrixResponse adjointResponse previous : Bool → Fin M → n → ℂ)
     (X Y : Matrix n (Fin (M+1)) ℂ) :

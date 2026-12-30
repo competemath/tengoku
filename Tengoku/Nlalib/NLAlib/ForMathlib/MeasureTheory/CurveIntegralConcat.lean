@@ -23,7 +23,9 @@ variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace �
 
 /-- An actual finite native chain is curve integrable whenever each of its
 pieces is curve integrable. Matching endpoints are encoded by `Path.concat`;
-no differentiability at a join is assumed.-/
+no differentiability at a join is assumed.
+@isnad1 id=curveint.1h7v.s8.480bb8179f22 from=translated src=- shape=0b001044 vocab=42ffda22
+-/
 protected theorem CurveIntegrable.concat (p : Fin (n + 1) → E)
     (γ : (i : Fin n) → Path (p i.castSucc) (p i.succ))
     (hγ : ∀ i, CurveIntegrable ω (γ i)) : CurveIntegrable ω (Path.concat p γ) := by
@@ -38,7 +40,9 @@ set_option maxHeartbeats 1600000 in
 set_option synthInstance.maxHeartbeats 1600000 in
 /-- The native integral of a finite chain is the sum of the actual native
 piece integrals, including the empty chain. This extends integration to
-piecewise C¹ paths without declaring their concatenation globally C¹.-/
+piecewise C¹ paths without declaring their concatenation globally C¹.
+@isnad1 id=eq.1h7v.s8.2ebaaf21c956 from=translated src=- shape=77f679fb vocab=60876d86
+-/
 theorem _root_.Tengoku.Nlalib.curveIntegral_concat (p : Fin (n + 1) → E)
     (γ : (i : Fin n) → Path (p i.castSucc) (p i.succ))
     (hγ : ∀ i, CurveIntegrable ω (γ i)) :
@@ -54,7 +58,9 @@ theorem _root_.Tengoku.Nlalib.curveIntegral_concat (p : Fin (n + 1) → E)
 namespace Path
 
 /-- A finite native concatenation remains in a set whenever its initial
-point and all its pieces do. The initial point is needed for the empty chain.-/
+point and all its pieces do. The initial point is needed for the empty chain.
+@isnad1 id=mem.2h6v.s8.4f3fc9fcf0fb from=translated src=- shape=dc779a6a vocab=8db12d92
+-/
 theorem forall_mem_concat (p : Fin (n + 1) → E)
     (γ : (i : Fin n) → Path (p i.castSucc) (p i.succ)) {s : Set E}
     (hp : p 0 ∈ s) (hγ : ∀ i, ∀ r, γ i r ∈ s) : ∀ r, concat p γ r ∈ s := by

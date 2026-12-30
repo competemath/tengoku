@@ -24,7 +24,9 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X]
 
 /-- Compact Kantorovich--Rubinstein duality in its useful bound form. A bound
 for every real one-Lipschitz observable produces an actual probability
-coupling with at most that expected distance.-/
+coupling with at most that expected distance.
+@isnad1 id=ex.1h4v.s8.eed098d38b5b from=translated src=- shape=a7a3fe8f vocab=cd277087
+-/
 theorem exists_isCoupling_integral_dist_le_of_lipschitz_integral_sub_le
     (μ ν : Measure X) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (C : ℝ)
     (hdual : ∀ f : C(X, ℝ), LipschitzWith 1 f →
@@ -46,7 +48,9 @@ theorem exists_isCoupling_integral_dist_le_of_lipschitz_integral_sub_le
 
 /-- A proved dual Lipschitz bound controls the genuine infimum over
 couplings. The conclusion uses an extended distance, so finiteness is never
-hidden behind `ENNReal.toReal`.-/
+hidden behind `ENNReal.toReal`.
+@isnad1 id=le.1h4v.s7.047afe8a97fc from=translated src=- shape=c753fdbc vocab=f12b9a0f
+-/
 theorem wassersteinEDistOne_le_of_lipschitz_integral_sub_le
     (μ ν : Measure X) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (C : ℝ)
     (hdual : ∀ f : C(X, ℝ), LipschitzWith 1 f →

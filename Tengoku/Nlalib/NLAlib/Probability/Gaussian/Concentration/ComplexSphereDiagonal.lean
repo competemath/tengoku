@@ -26,7 +26,9 @@ private theorem normSq_complexVector (z : n → ℂ) :
   rw [PiLp.norm_sq_eq_of_L2]
   simp only [Complex.normSq_eq_norm_sq]
 
-/-- Radial normalization divides the diagonal quadratic form by the squared norm.-/
+/-- Radial normalization divides the diagonal quadratic form by the squared norm.
+@isnad1 id=eq.0h3v.s6.ada304c78c27 from=translated src=- shape=272a29d8 vocab=13245b63
+-/
 theorem sphereDiagonalForm_normalize (d : n → ℝ) (z : n → ℂ) :
     sphereDiagonalForm d (normalizeComplexVector z) =
       sphereDiagonalForm d z / ‖WithLp.toLp 2 z‖^2 := by
@@ -39,7 +41,9 @@ theorem sphereDiagonalForm_normalize (d : n → ℝ) (z : n → ℂ) :
   intro i _
   ring
 
-/-- A bounded diagonal form is bounded by the squared Euclidean vector norm.-/
+/-- A bounded diagonal form is bounded by the squared Euclidean vector norm.
+@isnad1 id=le.1h3v.s6.e47e3ec22124 from=translated src=- shape=22549d48 vocab=3ca933df
+-/
 theorem sphereDiagonalForm_le_norm_sq (d : n → ℝ)
     (hd : ∀ i, d i ≤ 1) (b : n → ℂ) :
     sphereDiagonalForm d b ≤ ‖WithLp.toLp 2 b‖^2 := by
@@ -48,7 +52,9 @@ theorem sphereDiagonalForm_le_norm_sq (d : n → ℝ)
   intro i _
   exact (mul_le_mul_of_nonneg_right (hd i) (Complex.normSq_nonneg (b i))).trans_eq (one_mul _)
 
-/-- Constant diagonal forms are precisely a scalar times the squared vector norm.-/
+/-- Constant diagonal forms are precisely a scalar times the squared vector norm.
+@isnad1 id=eq.0h3v.s6.8a56f6ca05f2 from=translated src=- shape=295838ce vocab=2c82fb2f
+-/
 theorem sphereDiagonalForm_const (c : ℝ) (b : n → ℂ) :
     sphereDiagonalForm (fun _ => c) b = c*‖WithLp.toLp 2 b‖^2 := by
   rw [sphereDiagonalForm, normSq_complexVector, Finset.mul_sum]

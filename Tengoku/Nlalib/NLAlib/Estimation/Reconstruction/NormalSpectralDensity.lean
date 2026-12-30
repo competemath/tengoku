@@ -21,7 +21,9 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The native density strategy uses exactly `4M` primitive matrix or adjoint
 queries, with all reconstruction performed from the observed finite array.
-atlas: normal-spectral-density-query (partial)-/
+atlas: normal-spectral-density-query (partial)
+@isnad1 id=eq.0h1v.s4.49ddb7be9d5b from=translated src=- shape=08a9c1e8 vocab=de1b075c
+-/
 theorem normalSpectralDensityProgram_queryCount (M : ℕ) :
     hermitianPartChebyshevCost M+hermitianPartChebyshevCost M = 4*M :=
   normalMixedMomentProgram_queryCount M

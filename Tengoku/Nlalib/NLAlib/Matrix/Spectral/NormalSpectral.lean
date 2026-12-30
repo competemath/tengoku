@@ -25,7 +25,9 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 open scoped Matrix.Norms.L2Operator in
 /-- A unitary diagonalization implies normality. Source: Horn–Johnson
 (2013), Theorem 2.5.3; diagonal entries may be arbitrary complex numbers.
-atlas: normal-matrices (partial)-/
+atlas: normal-matrices (partial)
+@isnad1 id=eq.1h4v.s9.7b81fc70d075 from=translated src=- shape=ca5c593c vocab=dbe05abf
+-/
 theorem mul_conjTranspose_eq_conjTranspose_mul_of_unitary_diagonalization
     {A : Matrix n n ℂ} (U : Matrix.unitaryGroup n ℂ) (d : n → ℂ)
     (hA : A = (U : Matrix n n ℂ) * Matrix.diagonal d * (U : Matrix n n ℂ)ᴴ) :

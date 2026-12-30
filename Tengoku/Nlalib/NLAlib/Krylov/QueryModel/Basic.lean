@@ -125,7 +125,9 @@ def truncate (alg : QueryAlgorithm Q R q β) (i : ℕ) : QueryAlgorithm Q R i Un
   query := alg.query
   output _ := ()
 
-/-- The truncated algorithm has the same histories.-/
+/-- The truncated algorithm has the same histories.
+@isnad1 id=eq.0h8v.s5.b308c7bdb641 from=translated src=- shape=fe1c71dc vocab=4f95cc6b
+-/
 @[simp]
 theorem history_truncate (alg : QueryAlgorithm Q R q β) (f : Q → R) (i j : ℕ) :
     (alg.truncate i).history f j = alg.history f j := by
@@ -133,7 +135,9 @@ theorem history_truncate (alg : QueryAlgorithm Q R q β) (f : Q → R) (i j : �
   | zero => rfl
   | succ j ih => rw [history, history, ih]; rfl
 
-/-- The transcript of the truncated algorithm is the history of length `i`.-/
+/-- The transcript of the truncated algorithm is the history of length `i`.
+@isnad1 id=eq.0h7v.s5.9e785796433f from=translated src=- shape=b6a87a7a vocab=0f2e5f86
+-/
 @[simp]
 theorem transcript_truncate (alg : QueryAlgorithm Q R q β) (f : Q → R) (i : ℕ) :
     (alg.truncate i).transcript f = alg.history f i :=
@@ -147,7 +151,9 @@ def IsNonAdaptive (alg : QueryAlgorithm Q R q β) : Prop :=
   ∀ i < q, ∀ h h' : Fin i → R, alg.query i h = alg.query i h'
 
 /-- Responses are oracle values: the `j`-th of the first `i` responses of an algorithm run
-against the oracle $f$ is $f$ at the `j`-th query, $h_j = f(x_j)$.-/
+against the oracle $f$ is $f$ at the `j`-th query, $h_j = f(x_j)$.
+@isnad1 id=eq.0h8v.s5.b8bf24ac031a from=translated src=- shape=e5f79360 vocab=b1e2165e
+-/
 theorem history_apply (alg : QueryAlgorithm Q R q β) (f : Q → R) (i : ℕ) (j : Fin i) :
     alg.history f i j = f (alg.queryAt f j) := by
   induction i with
@@ -165,7 +171,9 @@ private theorem history_eq_history (alg : QueryAlgorithm Q R q β) (f : Q → R)
   rw [history_apply, history_apply]
 
 /-- The queries made are the queries of the transcript: the `j`-th query of an algorithm run
-against $f$ is `queries` evaluated at its transcript.-/
+against $f$ is `queries` evaluated at its transcript.
+@isnad1 id=eq.0h7v.s5.64a28c27d963 from=translated src=- shape=30e866b0 vocab=1d1b4903
+-/
 theorem queryAt_eq_queries_transcript (alg : QueryAlgorithm Q R q β) (f : Q → R) (j : Fin q) :
     alg.queryAt f j = alg.queries (alg.transcript f) j := by
   unfold queryAt queries transcript
@@ -175,7 +183,9 @@ theorem queryAt_eq_queries_transcript (alg : QueryAlgorithm Q R q β) (f : Q →
 
 /-- Indistinguishability: if a second oracle $g$ agrees with $f$ at every query the algorithm
 makes against $f$, then the algorithm makes the same queries against $g$ and gets the same
-transcript. This is the deterministic half of every adversary and deferred-decision argument.-/
+transcript. This is the deterministic half of every adversary and deferred-decision argument.
+@isnad1 id=eq.1h7v.s6.4b9c6a50fbe3 from=translated src=- shape=4e184ae6 vocab=05184d4c
+-/
 theorem transcript_eq_of_forall_apply_queries_eq (alg : QueryAlgorithm Q R q β) {f g : Q → R}
     (h : ∀ j, g (alg.queries (alg.transcript f) j) = f (alg.queries (alg.transcript f) j)) :
     alg.transcript g = alg.transcript f := by
@@ -194,14 +204,18 @@ theorem transcript_eq_of_forall_apply_queries_eq (alg : QueryAlgorithm Q R q β)
   exact key q le_rfl
 
 /-- Indistinguishability of outputs: if $g$ agrees with $f$ at every query the algorithm makes
-against $f$, the algorithm outputs the same value against both.-/
+against $f$, the algorithm outputs the same value against both.
+@isnad1 id=eq.1h7v.s6.b97a1c2ecb4b from=translated src=- shape=239d27d3 vocab=a9142840
+-/
 theorem run_eq_of_forall_apply_queries_eq (alg : QueryAlgorithm Q R q β) {f g : Q → R}
     (h : ∀ j, g (alg.queries (alg.transcript f) j) = f (alg.queries (alg.transcript f) j)) :
     alg.run g = alg.run f :=
   congrArg alg.output (transcript_eq_of_forall_apply_queries_eq alg h)
 
 /-- Non-adaptive queries are fixed: a non-adaptive algorithm makes the same queries whatever
-the responses, so `queries` does not depend on the transcript.-/
+the responses, so `queries` does not depend on the transcript.
+@isnad1 id=eq.1h7v.s5.612691fa224f from=translated src=- shape=a8c33760 vocab=0aa17787
+-/
 theorem IsNonAdaptive.queries_eq {alg : QueryAlgorithm Q R q β} (h : alg.IsNonAdaptive)
     (τ τ' : Fin q → R) : alg.queries τ = alg.queries τ' := by
   funext j

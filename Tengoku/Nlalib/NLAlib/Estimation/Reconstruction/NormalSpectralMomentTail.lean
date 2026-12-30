@@ -23,7 +23,9 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 def normalTensorMomentRadius (n M : ℕ) (δ : ℝ) : ℝ :=
   sqrt ((8/(2*(n : ℝ)-1))*log ((2*((M+1)^2-1 : ℕ) : ℝ)/δ))
 
-/-- The radius is strictly positive throughout the card's parameter range.-/
+/-- The radius is strictly positive throughout the card's parameter range.
+@isnad1 id=lt.4h3v.s5.3f7afd0887fd from=translated src=- shape=372cb1d8 vocab=4e63d74d
+-/
 theorem normalTensorMomentRadius_pos {n M : ℕ} (hn : 1 ≤ n) (hM : 1 ≤ M)
     {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) : 0 < normalTensorMomentRadius n M δ := by
   have hnp : (1 : ℝ) ≤ n := by exact_mod_cast hn
@@ -38,7 +40,9 @@ theorem normalTensorMomentRadius_pos {n M : ℕ} (hn : 1 ≤ n) (hM : 1 ≤ M)
   exact (one_lt_div hδ).mpr (by linarith)
 
 /-- The stronger quadratic-form exponent pays the complete simultaneous
-failure budget at the source's explicit radius.-/
+failure budget at the source's explicit radius.
+@isnad1 id=le.4h3v.s7.3c20ee8488b9 from=translated src=- shape=ec5891ae vocab=8304b5b1
+-/
 theorem card_mul_exp_normalTensorMomentRadius_le {n M : ℕ}
     (hn : 1 ≤ n) (hM : 1 ≤ M) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) :
     (((M+1)^2-1 : ℕ) : ℝ)*(2*exp (-(n : ℝ)*(normalTensorMomentRadius n M δ)^2/2)) ≤ δ := by

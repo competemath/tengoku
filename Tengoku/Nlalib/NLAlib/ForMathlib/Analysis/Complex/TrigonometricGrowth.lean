@@ -21,7 +21,9 @@ open Set
 namespace Complex
 
 /-- Complex cosine grows by at most the exponential of the absolute imaginary
-coordinate.-/
+coordinate.
+@isnad1 id=le.0h1v.s4.b1ce95caf43d from=translated src=- shape=2f36b9fd vocab=b81bbac8
+-/
 theorem norm_cos_le_exp_abs_im (w : ℂ) : ‖cos w‖ ≤ Real.exp |w.im| := by
   have h : ‖cos w‖ ≤ (Real.exp (-w.im) + Real.exp w.im) / 2 := by
     rw [cos, norm_div, norm_ofNat]
@@ -33,7 +35,9 @@ theorem norm_cos_le_exp_abs_im (w : ℂ) : ‖cos w‖ ≤ Real.exp |w.im| := by
   linarith
 
 /-- Complex sine is bounded by its argument norm times the exponential of the
-absolute imaginary coordinate.-/
+absolute imaginary coordinate.
+@isnad1 id=le.0h1v.s4.2f9130c49a56 from=translated src=- shape=903e0a7b vocab=ab4da054
+-/
 theorem norm_sin_le_norm_mul_exp_abs_im (w : ℂ) :
     ‖sin w‖ ≤ ‖w‖ * Real.exp |w.im| := by
   have hd (t : ℝ) (_ht : t ∈ Icc (0 : ℝ) 1) :
@@ -61,7 +65,9 @@ theorem norm_sin_le_norm_mul_exp_abs_im (w : ℂ) :
     sub_zero, sub_zero, norm_one, mul_one] using h
 
 /-- The departure of complex cosine from one is quadratic in the argument,
-with growth controlled only by its imaginary coordinate.-/
+with growth controlled only by its imaginary coordinate.
+@isnad1 id=le.0h1v.s6.0d1695dcc86d from=translated src=- shape=f4d36093 vocab=fca6af8e
+-/
 theorem norm_one_sub_cos_le_norm_sq_mul_exp_abs_im (w : ℂ) :
     ‖1 - cos w‖ ≤ ‖w‖^2 / 2 * Real.exp |w.im| := by
   have hid : 1 - cos w = 2 * sin (w / 2)^2 := by

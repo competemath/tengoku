@@ -23,7 +23,9 @@ variable {n : Type*} [Fintype n]
 /-- Radial normalization of a complex vector, with value zero at zero.-/
 def normalizeComplexVector (z : n → ℂ) : n → ℂ := ‖WithLp.toLp 2 z‖⁻¹ • z
 
-/-- Radial normalization is measurable, including its zero-input convention.-/
+/-- Radial normalization is measurable, including its zero-input convention.
+@isnad1 id=measurab.0h1v.s4.50b0eafc9709 from=translated src=- shape=ac3aec90 vocab=0d935cdf
+-/
 @[fun_prop] theorem measurable_normalizeComplexVector :
     Measurable (normalizeComplexVector : (n → ℂ) → n → ℂ) := by
   unfold normalizeComplexVector
@@ -34,13 +36,17 @@ standard Gaussian coordinates by radial normalization.-/
 def complexSphereVector (n : Type*) [Fintype n] : Measure (n → ℂ) :=
   (circularComplexGaussianVector n).map normalizeComplexVector
 
-/-- The actual Gaussian normalization has the sphere law by definition.-/
+/-- The actual Gaussian normalization has the sphere law by definition.
+@isnad1 id=haslaw.0h1v.s5.973eb4804396 from=translated src=- shape=5c7f2bca vocab=5a20d357
+-/
 theorem hasLaw_normalizeComplexVector_circularComplexGaussianVector :
     HasLaw (normalizeComplexVector : (n → ℂ) → n → ℂ)
       (complexSphereVector n) (circularComplexGaussianVector n) :=
   ⟨measurable_normalizeComplexVector.aemeasurable, rfl⟩
 
-/-- A nonzero input normalizes to a unit vector.-/
+/-- A nonzero input normalizes to a unit vector.
+@isnad1 id=eq.1h2v.s6.3e8f32e7d590 from=translated src=- shape=85f07822 vocab=f66f473f
+-/
 theorem norm_normalizeComplexVector {z : n → ℂ} (hz : z ≠ 0) :
     ‖WithLp.toLp 2 (normalizeComplexVector z)‖ = 1 := by
   have hn : ‖WithLp.toLp 2 z‖ ≠ 0 := by
@@ -51,7 +57,9 @@ theorem norm_normalizeComplexVector {z : n → ℂ} (hz : z ≠ 0) :
 
 variable [DecidableEq n]
 
-/-- Unitary changes of coordinates preserve the Euclidean normalization.-/
+/-- Unitary changes of coordinates preserve the Euclidean normalization.
+@isnad1 id=eq.1h3v.s6.53520a1a78ed from=translated src=- shape=3cae9e81 vocab=72b901ed
+-/
 theorem normalizeComplexVector_mulVec {U : Matrix n n ℂ} (hU : HasOrthonormalCols U)
     (z : n → ℂ) :
     normalizeComplexVector (U *ᵥ z) = U *ᵥ normalizeComplexVector z := by

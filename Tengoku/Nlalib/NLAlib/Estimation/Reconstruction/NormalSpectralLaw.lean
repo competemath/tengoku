@@ -27,7 +27,9 @@ is the squared norm of `b`; in particular it is a probability law for unit `b`.-
 def diagonalSpectralLaw (U : Matrix.unitaryGroup n ℂ) (d : n → ℂ) (b : n → ℂ) : Measure ℂ :=
   ∑ i, (‖((U : Matrix n n ℂ)ᴴ *ᵥ b) i‖₊ ^ 2) • Measure.dirac (d i)
 
-/-- Unitary coordinates preserve the squared norm appearing in the total mass.-/
+/-- Unitary coordinates preserve the squared norm appearing in the total mass.
+@isnad1 id=eq.0h3v.s8.a6b4e100901a from=translated src=- shape=016e5650 vocab=bc385098
+-/
 theorem sum_norm_sq_unitary_coordinates (U : Matrix.unitaryGroup n ℂ) (b : n → ℂ) :
     ∑ i, ‖((U : Matrix n n ℂ)ᴴ *ᵥ b) i‖ ^ 2 = ‖WithLp.toLp 2 b‖ ^ 2 := by
   have h := quadForm_conjTranspose_mul_mul (1 : Matrix n n ℂ) (U : Matrix n n ℂ)ᴴ b

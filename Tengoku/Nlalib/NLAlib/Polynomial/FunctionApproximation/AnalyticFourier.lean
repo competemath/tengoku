@@ -29,7 +29,9 @@ def chebyshevCircleFunction (F : ℂ → ℂ) (θ : AddCircle (2 * Real.pi)) : �
   F (joukowski (AddCircle.fourier 1 θ))
 
 /-- The pullback of a function continuous on the filled Bernstein ellipse is continuous.
-Source: Trefethen, ATAP, Chapters 3 and 8 (`chebyshev-approx-analytic`, helper).-/
+Source: Trefethen, ATAP, Chapters 3 and 8 (`chebyshev-approx-analytic`, helper).
+@isnad1 id=continuo.2h2v.s6.f32f6a037c36 from=translated src=- shape=305816eb vocab=69d2077e
+-/
 theorem continuous_chebyshevCircleFunction {F : ℂ → ℂ} {ρ : ℝ} (hρ : 1 ≤ ρ)
     (hFc : ContinuousOn F (filledBernsteinEllipse ρ)) : Continuous (chebyshevCircleFunction F) := by
   have hnorm : ∀ θ : AddCircle (2 * Real.pi), ‖AddCircle.fourier 1 θ‖ = 1 :=
@@ -44,7 +46,9 @@ theorem continuous_chebyshevCircleFunction {F : ℂ → ℂ} {ρ : ℝ} (hρ : 1
     joukowski_mem_filledBernsteinEllipse (by rw [hnorm]; exact ⟨le_rfl, hρ⟩))
 
 /-- The circle pullback evaluated at a real angle is exactly `F(cos θ)`.
-Source: Trefethen, ATAP, Chapters 3 and 8 (`chebyshev-approx-analytic`, helper).-/
+Source: Trefethen, ATAP, Chapters 3 and 8 (`chebyshev-approx-analytic`, helper).
+@isnad1 id=eq.0h2v.s5.c0d71eade6d0 from=translated src=- shape=3b0bafaa vocab=3c23e134
+-/
 theorem chebyshevCircleFunction_coe_eq_cos (F : ℂ → ℂ) (θ : ℝ) :
     chebyshevCircleFunction F (θ : AddCircle (2 * Real.pi)) = F (Real.cos θ) := by
   rw [chebyshevCircleFunction, fourier_one_eq_circleMap]
@@ -56,7 +60,9 @@ theorem chebyshevCircleFunction_coe_eq_cos (F : ℂ → ℂ) (θ : ℝ) :
 set_option backward.isDefEq.respectTransparency false in
 /-- The nonnegative Fourier coefficient of the circle pullback equals its normalized
 Joukowski contour coefficient, with the zeroth Chebyshev normalization not yet doubled.
-Source: Trefethen, ATAP, Chapters 3 and 8 (`chebyshev-approx-analytic`, helper).-/
+Source: Trefethen, ATAP, Chapters 3 and 8 (`chebyshev-approx-analytic`, helper).
+@isnad1 id=eq.0h2v.s7.402f87dbf7ae from=translated src=- shape=d084290f vocab=f820e3df
+-/
 theorem fourierCoeff_chebyshevCircleFunction_eq_circleIntegral (F : ℂ → ℂ) (k : ℕ) :
     AddCircle.fourierCoeff (chebyshevCircleFunction F) (k : ℤ) =
       (2 * Real.pi * I : ℂ)⁻¹ *
@@ -85,14 +91,18 @@ theorem fourierCoeff_chebyshevCircleFunction_eq_circleIntegral (F : ℂ → ℂ)
 
 /-- The contour definition agrees exactly with the standard Fourier definition of the
 Chebyshev coefficients, including the distinct zeroth normalization.
-Source: Trefethen, ATAP, Chapters 3 and 8 (`chebyshev-coeff-analytic-decay`, helper).-/
+Source: Trefethen, ATAP, Chapters 3 and 8 (`chebyshev-coeff-analytic-decay`, helper).
+@isnad1 id=eq.0h2v.s6.3d9e679e77a9 from=translated src=- shape=b3d41100 vocab=98cfcb90
+-/
 theorem chebyshevComplexCoeff_eq_fourierCoeff (F : ℂ → ℂ) (k : ℕ) :
     chebyshevComplexCoeff F k = (if k = 0 then (1 : ℂ) else 2) *
       AddCircle.fourierCoeff (chebyshevCircleFunction F) (k : ℤ) := by
   rw [chebyshevComplexCoeff, fourierCoeff_chebyshevCircleFunction_eq_circleIntegral]
 
 /-- The circle pullback is even, by the inversion symmetry of the Joukowski transform.
-Source: Trefethen, ATAP, Chapters 3 and 8 (`chebyshev-approx-analytic`, helper).-/
+Source: Trefethen, ATAP, Chapters 3 and 8 (`chebyshev-approx-analytic`, helper).
+@isnad1 id=eq.0h2v.s7.351acbf048c5 from=translated src=- shape=f4b35deb vocab=b1d93861
+-/
 theorem chebyshevCircleFunction_neg (F : ℂ → ℂ) (θ : AddCircle (2 * Real.pi)) :
     chebyshevCircleFunction F (-θ) = chebyshevCircleFunction F θ := by
   simp only [chebyshevCircleFunction, AddCircle.fourier_one, AddCircle.toCircle_neg, Circle.coe_inv,

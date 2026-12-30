@@ -31,7 +31,9 @@ def fejerCircleKernel (n : ℕ) (t : AddCircle (2 * Real.pi)) : ℝ :=
   (n + 1 : ℝ)⁻¹ * Complex.normSq (∑ j ∈ range (n + 1), AddCircle.fourier (j : ℤ) t)
 
 /-- The cross term in extending a character sum is the next finite cosine sum.
-Source: finite Fourier characters; helper for `fejer-chebyshev-means`.-/
+Source: finite Fourier characters; helper for `fejer-chebyshev-means`.
+@isnad1 id=eq.0h2v.s9.e852880628af from=translated src=- shape=0524974f vocab=d94b0ff6
+-/
 theorem re_sum_fourier_mul_conj_eq_sum (n : ℕ) (t : AddCircle (2 * Real.pi)) :
     ((∑ j ∈ range n, AddCircle.fourier (j : ℤ) t) * conj (AddCircle.fourier (n : ℤ) t)).re =
       ∑ j ∈ range n, (AddCircle.fourier ((j + 1 : ℕ) : ℤ) t).re := by
@@ -50,7 +52,9 @@ theorem re_sum_fourier_mul_conj_eq_sum (n : ℕ) (t : AddCircle (2 * Real.pi)) :
 
 /-- A squared finite Fourier sum equals the sum of successive Dirichlet kernels.
 Source: Fejér's finite kernel identity, ATAP Exercise 6.6;
-operator rederivations `polyseries:fejerkernel`.-/
+operator rederivations `polyseries:fejerkernel`.
+@isnad1 id=eq.0h2v.s8.1803d7b40510 from=translated src=- shape=05592fb1 vocab=b3aebb53
+-/
 theorem normSq_sum_fourier_eq_sum_dirichletCircleKernel (n : ℕ)
     (t : AddCircle (2 * Real.pi)) :
     Complex.normSq (∑ j ∈ range n, AddCircle.fourier (j : ℤ) t) =
@@ -68,20 +72,26 @@ theorem normSq_sum_fourier_eq_sum_dirichletCircleKernel (n : ℕ)
     ring
 
 /-- The positive Fejér kernel is the average of the finite Dirichlet kernels.
-Source: Fejér's finite kernel identity, ATAP Exercise 6.6.-/
+Source: Fejér's finite kernel identity, ATAP Exercise 6.6.
+@isnad1 id=eq.0h2v.s6.4ab548969775 from=translated src=- shape=449d1160 vocab=dc577420
+-/
 theorem fejerCircleKernel_eq_avg_dirichlet (n : ℕ) (t : AddCircle (2 * Real.pi)) :
     fejerCircleKernel n t = (n + 1 : ℝ)⁻¹ * ∑ m ∈ range (n + 1), dirichletCircleKernel m t := by
   rw [fejerCircleKernel, normSq_sum_fourier_eq_sum_dirichletCircleKernel]
 
 /-- The Fejér kernel is nonnegative at every circle argument.
-Source: Fejér's squared-norm formula, ATAP Exercise 6.6.-/
+Source: Fejér's squared-norm formula, ATAP Exercise 6.6.
+@isnad1 id=le.0h2v.s5.fc531a87ac43 from=translated src=- shape=20feb81d vocab=d083183d
+-/
 theorem fejerCircleKernel_nonneg (n : ℕ) (t : AddCircle (2 * Real.pi)) :
     0 ≤ fejerCircleKernel n t := by
   unfold fejerCircleKernel
   exact mul_nonneg (inv_nonneg.mpr (by positivity)) (Complex.normSq_nonneg _)
 
 /-- Every finite Dirichlet kernel is continuous on the circle.
-Source: finite Fourier characters; helper for `fejer-chebyshev-means`.-/
+Source: finite Fourier characters; helper for `fejer-chebyshev-means`.
+@isnad1 id=continuo.0h1v.s5.87fcd84552d0 from=translated src=- shape=9d667129 vocab=156d964d
+-/
 theorem continuous_dirichletCircleKernel (n : ℕ) : Continuous (dirichletCircleKernel n) := by
   unfold dirichletCircleKernel
   fun_prop

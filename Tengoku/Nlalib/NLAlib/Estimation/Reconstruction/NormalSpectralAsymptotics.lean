@@ -49,7 +49,9 @@ private theorem normal_log_factors {M : ℕ} (hM : 2≤M) {δ : ℝ}
   exact ⟨hhalf,hratio,hupper,hlower⟩
 
 /-- The explicit source radius has the card's dimension-enhanced order term,
-with a fully specified universal constant.-/
+with a fully specified universal constant.
+@isnad1 id=le.4h3v.s7.611ed0613033 from=translated src=- shape=5545085e vocab=99768fa3
+-/
 theorem pi_mul_normalTensorMomentRadius_mul_sqrt_le {n M : ℕ}
     (hn : 1≤n) (hM : 2≤M) {δ : ℝ} (hδ : 0<δ) (hδ1 : δ<1) :
     π*normalTensorMomentRadius n M δ*sqrt (5+(π/2)*log M) ≤
@@ -90,7 +92,9 @@ theorem pi_mul_normalTensorMomentRadius_mul_sqrt_le {n M : ℕ}
     mul_nonneg (mul_nonneg pi_pos.le hr) (sqrt_nonneg _)
   exact (sq_le_sq₀ hleft (by positivity)).mp hs
 
-/-- The entire exact source estimate has the stated derived order bound.-/
+/-- The entire exact source estimate has the stated derived order bound.
+@isnad1 id=le.4h3v.s7.62d58359f894 from=translated src=- shape=c7669190 vocab=99768fa3
+-/
 theorem normalSpectralDensityError_le_asymptotic {n M : ℕ}
     (hn : 1≤n) (hM : 2≤M) {δ : ℝ} (hδ : 0<δ) (hδ1 : δ<1) :
     84/(M : ℝ)+π*normalTensorMomentRadius n M δ*sqrt (5+(π/2)*log M) ≤

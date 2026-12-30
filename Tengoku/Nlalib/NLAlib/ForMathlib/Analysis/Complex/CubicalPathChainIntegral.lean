@@ -19,14 +19,18 @@ open Finset Set MeasureTheory
 open scoped unitInterval
 namespace Complex
 
-/-- Forgetting domain-subtype endpoints does not change the extended native path.-/
+/-- Forgetting domain-subtype endpoints does not change the extended native path.
+@isnad1 id=eq.0h4v.s9.cc8d3a88cab8 from=translated src=- shape=5e3290fe vocab=6e6a5b83
+-/
 theorem cubicalPath_toContinuousMap_extend {Ω : Set ℂ} {a b : Ω} (γ : Path a b) :
     (cubicalPath γ.toContinuousMap).extend = (γ.map continuous_subtypeVal).extend := by
   ext t
   rfl
 
 /-- The actual native curve integral of a domain-valued path agrees with
-its cubical-path spelling, independently of integrability.-/
+its cubical-path spelling, independently of integrability.
+@isnad1 id=eq.0h5v.s9.22745697b6e7 from=translated src=- shape=144d4429 vocab=bafeeef6
+-/
 theorem curveIntegral_cubicalPath_toContinuousMap {Ω : Set ℂ} {a b : Ω}
     (γ : Path a b) (ω : ℂ → ℂ →L[ℂ] ℂ) :
     curveIntegral ω (cubicalPath γ.toContinuousMap) =
@@ -34,7 +38,9 @@ theorem curveIntegral_cubicalPath_toContinuousMap {Ω : Set ℂ} {a b : Ω}
   simp only [curveIntegral_def, curveIntegralFun_def, cubicalPath_toContinuousMap_extend]
 
 /-- Piecewise C1 regularity of the actual pieces gives the regularity needed
-by all finite-chain contour theorems, without claiming smoothness at joins.-/
+by all finite-chain contour theorems, without claiming smoothness at joins.
+@isnad1 id=contdiff.2h5v.s10.0a920a9382b1 from=translated src=- shape=c64f8e8d vocab=9c280d85
+-/
 theorem contDiffOn_cubicalPath_of_mem_support_pathChain {Ω : Set ℂ} {n : ℕ}
     (p : Fin (n + 1) → Ω) (γ : (i : Fin n) → Path (p i.castSucc) (p i.succ))
     (hγ : ∀ i, ContDiffOn ℝ 1 ((γ i).map continuous_subtypeVal).extend I)
@@ -45,7 +51,9 @@ theorem contDiffOn_cubicalPath_of_mem_support_pathChain {Ω : Set ℂ} {n : ℕ}
   exact hγ i
 
 /-- The cubical chain integral equals the actual native integral of the
-finite cornered concatenation, including the empty family.-/
+finite cornered concatenation, including the empty family.
+@isnad1 id=eq.1h5v.s10.5b81a01067b5 from=translated src=- shape=82521401 vocab=75005df8
+-/
 theorem cubicalCurveIntegral_pathChain_eq_curveIntegral_concat {Ω : Set ℂ} {n : ℕ}
     (p : Fin (n + 1) → Ω) (γ : (i : Fin n) → Path (p i.castSucc) (p i.succ))
     (g : ℂ → ℂ)
@@ -61,7 +69,9 @@ theorem cubicalCurveIntegral_pathChain_eq_curveIntegral_concat {Ω : Set ℂ} {n
 /-- Continuous scalar forms on the domain are actually integrable on every
 C1 piece, so the finite native concatenation identity needs no supplied
 integrability or smoothness at its corners.
-atlas: gauss-remainder-contour-kernel (partial)-/
+atlas: gauss-remainder-contour-kernel (partial)
+@isnad1 id=eq.2h5v.s10.d23ccdb15f95 from=translated src=- shape=e32046ed vocab=ec05ecd8
+-/
 theorem cubicalCurveIntegral_pathChain_eq_of_contDiffOn {Ω : Set ℂ} {n : ℕ}
     (p : Fin (n + 1) → Ω) (γ : (i : Fin n) → Path (p i.castSucc) (p i.succ))
     {g : ℂ → ℂ} (hg : ContinuousOn g Ω)

@@ -22,7 +22,9 @@ namespace Complex
 open Cubical Cubical.RectangularGrid
 
 /-- A cycle contained in `C` has zero actual winding outside the fill of
-`C`, even when `C` contains additional points beyond its actual trace.-/
+`C`, even when `C` contains additional points beyond its actual trace.
+@isnad1 id=eq.3h3v.s10.0efbc87cbeb7 from=translated src=- shape=827c654d vocab=55dedd12
+-/
 theorem cubicalWindingIntegral_eq_zero_of_not_mem_boundedComplementFill
     {C : Set ℂ} (Γ : OneChain C) (hc : boundaryOne Γ = 0)
     (hΓ : ∀ γ ∈ Γ.support, ContDiffOn ℝ 1 (cubicalPath γ).extend I)

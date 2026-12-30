@@ -50,7 +50,9 @@ def tensorChebyshevMoment (μ : Measure (chebyshevCube ι)) (α : ι → ℕ) : 
 /-- The density is precisely a finite polynomial in the coordinates, with
 coefficients determined by the input law's finite mixed moments.
 Source: Musco--Musco--Shah--Urschel--West, Theorem 2.5.
-atlas: tensor-chebyshev-kernel-measure (partial)-/
+atlas: tensor-chebyshev-kernel-measure (partial)
+@isnad1 id=eq.0h4v.s7.7272a2a98b97 from=translated src=- shape=5a0d8d70 vocab=bca09347
+-/
 theorem tensorChebyshevSmoothedDensity_eq_sum [DecidableEq ι]
     (μ : Measure (chebyshevCube ι)) [IsProbabilityMeasure μ] (M : ℕ) (x : ι → ℝ) :
     tensorChebyshevSmoothedDensity μ M x =

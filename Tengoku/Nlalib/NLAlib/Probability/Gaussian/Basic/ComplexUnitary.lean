@@ -22,7 +22,9 @@ namespace Tengoku.Nlalib.NLAlib
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 
 /-- Multiplication by an actual complex matrix agrees with multiplication by
-its realification in the real and imaginary coordinate copies.-/
+its realification in the real and imaginary coordinate copies.
+@isnad1 id=eq.0h4v.s6.ca2033db38b1 from=translated src=- shape=2a6040a4 vocab=6a516504
+-/
 theorem complexifyVector_mulVec_realification (U : Matrix m n ℂ) (x : n ⊕ n → ℝ) :
     complexifyVector (matrixRealification U *ᵥ x) = U *ᵥ complexifyVector x := by
   funext i

@@ -30,7 +30,9 @@ variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
 open scoped Matrix.Norms.L2Operator in
 omit [DecidableEq m] in
 /-- Spectral-norm control of the Euclidean length of a matrix-vector product.
-Atlas: `norms-frob-spec`, `norm-lipschitz`.-/
+Atlas: `norms-frob-spec`, `norm-lipschitz`.
+@isnad1 id=le.0h4v.s6.82c2c3aa6d28 from=translated src=- shape=45294e63 vocab=fca63417
+-/
 theorem sqrt_mulVec_dotProduct_le_specNorm_mul (A : Matrix m n ℝ) (x : n → ℝ) :
     Real.sqrt ((A *ᵥ x) ⬝ᵥ (A *ᵥ x)) ≤ specNorm A * Real.sqrt (x ⬝ᵥ x) := by
   have h := Matrix.l2_opNorm_mulVec A (WithLp.toLp 2 x)
@@ -45,7 +47,9 @@ open scoped Matrix.Norms.L2Operator in
 omit [DecidableEq m] in
 /-- Reverse triangle inequality for the spectral norm: `|‖A‖₂ − ‖B‖₂| ≤ ‖A − B‖₂`.
 specNorm_lipschitz` (helper `specNorm_sub_le`).
-Atlas `norm-lipschitz`.-/
+Atlas `norm-lipschitz`.
+@isnad1 id=le.0h4v.s6.a20d5a8512ee from=translated src=- shape=3f10128a vocab=78713579
+-/
 theorem abs_specNorm_sub_specNorm_le (A B : Matrix m n ℝ) :
     |specNorm A - specNorm B| ≤ specNorm (A - B) :=
   abs_norm_sub_norm_le A B
@@ -56,7 +60,9 @@ omit [DecidableEq m] in
 (Vershynin 2012, proof of Cor. 5.35). Generalised from `Fin N × Fin n` to arbitrary finite index
 types. specNorm_lipschitz`.
 Atlas `norm-lipschitz`.
-atlas: norm-lipschitz-/
+atlas: norm-lipschitz
+@isnad1 id=le.0h4v.s6.cd47fc88f816 from=translated src=- shape=3f10128a vocab=a0dc0126
+-/
 theorem abs_specNorm_sub_specNorm_le_frobNorm (A B : Matrix m n ℝ) :
     |specNorm A - specNorm B| ≤ frobNorm (A - B) :=
   (abs_specNorm_sub_specNorm_le A B).trans (specNorm_le_frobNorm (A - B))
@@ -65,7 +71,9 @@ open scoped Matrix.Norms.L2Operator in
 omit [DecidableEq m] in
 /-- Multiplication by a frame with orthonormal columns (`PᴴP = 1`) preserves the spectral
 norm, over `ℝ` or `ℂ`. Atlas: `norms-frob-spec`, `svd`.
-atlas: norms-frob-spec-/
+atlas: norms-frob-spec
+@isnad1 id=eq.1h6v.s6.3796c87be058 from=translated src=- shape=9c882725 vocab=66fd1397
+-/
 theorem specNorm_mul_left_of_hasOrthonormalCols {𝕜 : Type*} [RCLike 𝕜] {p : Type*}
     [Fintype p] [DecidableEq p] {P : Matrix m n 𝕜} (hP : HasOrthonormalCols P)
     (A : Matrix n p 𝕜) : specNorm (P * A) = specNorm A := by
@@ -78,7 +86,9 @@ theorem specNorm_mul_left_of_hasOrthonormalCols {𝕜 : Type*} [RCLike 𝕜] {p 
 open scoped Matrix.Norms.L2Operator in
 /-- Right multiplication by the conjugate transpose of a frame with orthonormal columns
 (`PᴴP = 1`) preserves the spectral norm, over `ℝ` or `ℂ`. Atlas: `norms-frob-spec`, `svd`.
-atlas: norms-frob-spec-/
+atlas: norms-frob-spec
+@isnad1 id=eq.1h6v.s7.ff3a3d9fe596 from=translated src=- shape=a4c70bb1 vocab=4e8cc142
+-/
 theorem specNorm_mul_conjTranspose_right_of_hasOrthonormalCols {𝕜 : Type*} [RCLike 𝕜]
     {p : Type*} [Fintype p] [DecidableEq p] {P : Matrix m n 𝕜} (hP : HasOrthonormalCols P)
     (A : Matrix p n 𝕜) : specNorm (A * Pᴴ) = specNorm A := by
@@ -88,7 +98,9 @@ theorem specNorm_mul_conjTranspose_right_of_hasOrthonormalCols {𝕜 : Type*} [R
 
 /-- Right multiplication by the transpose of a real frame with orthonormal columns preserves the
 spectral norm (`specNorm_mul_conjTranspose_right_of_hasOrthonormalCols` at `ℝ`, with `Pᴴ = Pᵀ`).
-Kept for the real consumers of the transpose spelling.-/
+Kept for the real consumers of the transpose spelling.
+@isnad1 id=eq.1h5v.s6.1eea2b043c6f from=translated src=- shape=af12484c vocab=1bfdc030
+-/
 theorem specNorm_mul_transpose_right_of_hasOrthonormalCols {p : Type*} [Fintype p]
     [DecidableEq p] {P : Matrix m n ℝ} (hP : HasOrthonormalCols P) (A : Matrix p n ℝ) :
     specNorm (A * Pᵀ) = specNorm A := by
@@ -100,7 +112,9 @@ omit [DecidableEq m] in
 /-- A squared Euclidean vector bound controls the spectral norm: if `0 ≤ c` and
 `(Ax) ⬝ (Ax) ≤ c² (x ⬝ x)` for every `x`, then `‖A‖₂ ≤ c`. This is the defining operator
 supremum; used for Sylvester separation, projection gaps and block-diagonal bounds.
-Atlas: `norms-frob-spec` (helper).-/
+Atlas: `norms-frob-spec` (helper).
+@isnad1 id=le.2h4v.s6.0a282d868ee2 from=translated src=- shape=100c5e79 vocab=336093fb
+-/
 theorem specNorm_le_of_mulVec_sq_le {A : Matrix m n ℝ} {c : ℝ} (hc : 0 ≤ c)
     (h : ∀ x : n → ℝ, (A *ᵥ x) ⬝ᵥ (A *ᵥ x) ≤ c ^ 2 * (x ⬝ᵥ x)) :
     specNorm A ≤ c := by
@@ -121,7 +135,9 @@ theorem specNorm_le_of_mulVec_sq_le {A : Matrix m n ℝ} {c : ℝ} (hc : 0 ≤ c
 open scoped Matrix.Norms.L2Operator in
 omit [Fintype m] [DecidableEq m] in
 /-- `‖diag(v)‖₂ ≤ c` when every `|vᵢ| ≤ c` (`c ≥ 0`). Helper for
-`subspace-iteration-convergence`.-/
+`subspace-iteration-convergence`.
+@isnad1 id=le.2h3v.s5.fc85978c9e4d from=translated src=- shape=84d4d834 vocab=d6939a91
+-/
 theorem specNorm_diagonal_le {v : n → ℝ} {c : ℝ} (hc : 0 ≤ c) (hv : ∀ i, |v i| ≤ c) :
     specNorm (Matrix.diagonal v) ≤ c := by
   rw [specNorm_eq_norm, Matrix.l2_opNorm_diagonal]
@@ -129,7 +145,9 @@ theorem specNorm_diagonal_le {v : n → ℝ} {c : ℝ} (hc : 0 ≤ c) (hv : ∀ 
 
 open scoped Matrix.Norms.L2Operator in
 omit [Fintype m] [DecidableEq m] in
-/-- `‖diag(A, …, A)‖₂ ≤ ‖A‖₂`. Atlas: `hutchinson-tail` (helper).-/
+/-- `‖diag(A, …, A)‖₂ ≤ ‖A‖₂`. Atlas: `hutchinson-tail` (helper).
+@isnad1 id=le.0h3v.s6.a300bbc98f6e from=translated src=- shape=9f766e00 vocab=176a853c
+-/
 theorem specNorm_blockDiagonal_const_le {κ : Type*} [Fintype κ] [DecidableEq κ]
     (A : Matrix n n ℝ) :
     specNorm (Matrix.blockDiagonal (fun _ : κ => A)) ≤ specNorm A := by
@@ -149,7 +167,9 @@ theorem specNorm_blockDiagonal_const_le {κ : Type*} [Fintype κ] [DecidableEq �
 open scoped Matrix.Norms.L2Operator in
 omit [Fintype m] [DecidableEq m] in
 /-- A diagonal entry is bounded by the spectral norm: `|Aᵢᵢ| ≤ ‖A‖₂`.
-Moved from the Hanson–Wright chain (HighDimProb commit c0cb8d9); atlas `hanson-wright` (helper).-/
+Moved from the Hanson–Wright chain (HighDimProb commit c0cb8d9); atlas `hanson-wright` (helper).
+@isnad1 id=le.0h3v.s5.2e617bf22fcf from=translated src=- shape=b3aeffa7 vocab=8294a880
+-/
 theorem abs_diag_le_specNorm (A : Matrix n n ℝ) (i : n) :
     |A i i| ≤ specNorm A := by
   let e : EuclideanSpace ℝ n := EuclideanSpace.single i (1 : ℝ)
