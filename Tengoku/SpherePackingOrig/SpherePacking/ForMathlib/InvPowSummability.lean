@@ -42,6 +42,9 @@ namespace DecayingMap
 
 section Subtype
 
+/--
+@isnad1 id=summable.3h5v.s7.c6385499a0d1 from=translated src=- shape=14acaccd vocab=3273c97f
+-/
 lemma summable_union_disjoint.{u_1, u_2}
     {α : Type u_1} {β : Type u_2} [AddCommMonoid α] [TopologicalSpace α] {f : β → α}
   [T2Space α] [ContinuousAdd α] {s t : Set β} (hd : Disjoint s t) (hs : Summable (f ∘ (↑) : s → α))
@@ -53,6 +56,9 @@ variable {X X' : Set (EuclideanSpace ℝ (Fin d))} {f : EuclideanSpace ℝ (Fin 
 variable (hf : IsDecayingMap X f)
 
 include hf in
+/--
+@isnad1 id=isdecayi.2h4v.s5.a8b249f52067 from=translated src=- shape=7b7d84a0 vocab=e07b2ee9
+-/
 lemma IsDecayingMap.subset (hX' : X' ⊆ X) : IsDecayingMap X' f := by
   intro k
   obtain ⟨C, hC⟩ := hf k
@@ -70,6 +76,9 @@ variable {X} {f : EuclideanSpace ℝ (Fin d) → ℝ}
   (hf : IsDecayingMap X f)
 
 include hf in
+/--
+@isnad1 id=summable.3h3v.s7.112f32f33a7f from=translated src=- shape=871cca3b vocab=04f4fea8
+-/
 theorem Summable_of_Inv_Pow_Summable'
     (hX : Inv_Pow_Norm_Summable_Over_Set_Euclidean X) (hne_zero : 0 ∉ X) :
   Summable (fun x : X => f x) := by
@@ -139,6 +148,9 @@ theorem Summable_of_Inv_Pow_Summable'
       exact zero_le_one
 
 -- should be in mathlib!!
+/--
+@isnad1 id=summable.2h5v.s6.78a2bcf9e4b1 from=translated src=- shape=5b2f97e5 vocab=ef54bcb4
+-/
 lemma Summable.subset {α β : Type*}
     [AddCommGroup β] [UniformSpace β] [IsUniformAddGroup β] [CompleteSpace β]
     (f : α → β)
@@ -154,6 +166,9 @@ lemma Summable.subset {α β : Type*}
   exact this
 
 -- set_option maxHeartbeats 1000000
+/--
+@isnad1 id=invpowno.2h3v.s5.78ca82cc07d0 from=translated src=- shape=8fc22279 vocab=d6ae87b8
+-/
 lemma Inv_Pow_Norm_Summable_Over_Set_Euclidean.subset {X X' : Set (EuclideanSpace ℝ (Fin d))}
     (hX : Inv_Pow_Norm_Summable_Over_Set_Euclidean X) (hX' : X' ⊆ X) :
     Inv_Pow_Norm_Summable_Over_Set_Euclidean X' := by
@@ -161,6 +176,9 @@ lemma Inv_Pow_Norm_Summable_Over_Set_Euclidean.subset {X X' : Set (EuclideanSpac
   exact Summable.subset (fun (x : EuclideanSpace ℝ (Fin d)) ↦ 1 / ‖x‖ ^ (d + 1)) hX hX'
 
 -- include hf in
+/--
+@isnad1 id=summable.2h3v.s6.285220e9a22a from=translated src=- shape=2f583e21 vocab=5a8d7308
+-/
 theorem Summable_of_Inv_Pow_Summable
   (X : Set (EuclideanSpace ℝ (Fin d))) (hX : Inv_Pow_Norm_Summable_Over_Set_Euclidean X)
   (hf : IsDecayingMap X f) :
@@ -189,6 +207,9 @@ namespace SchwartzMap
 
 variable (f : SchwartzMap (EuclideanSpace ℝ (Fin d)) ℝ)
 
+/--
+@isnad1 id=isdecayi.0h2v.s8.b4c0aac61955 from=translated src=- shape=e229185e vocab=20d53e9e
+-/
 lemma IsDecaying : IsDecayingMap Set.univ f := by
   intro k
   obtain ⟨C, hC⟩ := f.decay' k 0
@@ -197,6 +218,9 @@ lemma IsDecaying : IsDecayingMap Set.univ f := by
   simp only [Real.norm_eq_abs, Set.mem_univ, true_implies]
   exact hC
 
+/--
+@isnad1 id=summable.2h3v.s8.f663f627339f from=translated src=- shape=4db3fe29 vocab=23e8e6b5
+-/
 theorem Summable_of_Inv_Pow_Summable'
   {X : Set (EuclideanSpace ℝ (Fin d))} (hX : Inv_Pow_Norm_Summable_Over_Set_Euclidean X)
   (hne_zero : 0 ∉ X) : Summable (fun x : X => f x) :=
@@ -220,7 +244,9 @@ open ZLattice ZSpan
 
 section Sets_Acted_Upon_By_Lattice
 
-/-- The intersection of a bounded set with a `ℤ`-lattice is finite.-/
+/-- The intersection of a bounded set with a `ℤ`-lattice is finite.
+@isnad1 id=finite.1h3v.s9.5290e4a26e9c from=translated src=- shape=5d805d4b vocab=440023eb
+-/
 theorem ZLattice.setFinite_inter {d : ℕ} {X : Set (EuclideanSpace ℝ (Fin d))}
     {Λ : Submodule ℤ (EuclideanSpace ℝ (Fin d))} [DiscreteTopology ↥Λ] [IsZLattice ℝ Λ]
     (hX : Bornology.IsBounded X) :

@@ -48,6 +48,9 @@ structure _root_.Tengoku.SpherePackingOrig.PeriodicSpherePacking (d : ℕ) exten
 
 variable {d : ℕ}
 
+/--
+@isnad1 id=le.3h4v.s6.aabd48876b16 from=translated src=- shape=6aaf5fdb vocab=4f5a8d31
+-/
 theorem Tengoku.SpherePackingOrig.SpherePacking.centers_dist' (S : SpherePacking d) (x y : EuclideanSpace ℝ (Fin d))
     (hx : x ∈ S.centers) (hy : y ∈ S.centers) (hxy : x ≠ y) :
     S.separation ≤ dist x y := by
@@ -58,14 +61,23 @@ theorem Tengoku.SpherePackingOrig.SpherePacking.centers_dist' (S : SpherePacking
   simp only at this
   exact this
 
+/--
+@isnad1 id=discrete.0h2v.s9.7b5cba777d99 from=translated src=- shape=5994b49b vocab=e6fb504c
+-/
 instance Tengoku.SpherePackingOrig.PeriodicSpherePacking.instLatticeDiscrete (S : PeriodicSpherePacking d) :
     DiscreteTopology S.lattice :=
   S.lattice_discrete
 
+/--
+@isnad1 id=iszlatti.0h2v.s6.a7513437bff9 from=translated src=- shape=3936bc8b vocab=411c66c8
+-/
 instance Tengoku.SpherePackingOrig.PeriodicSpherePacking.instIsZLattice (S : PeriodicSpherePacking d) :
     IsZLattice ℝ S.lattice :=
   S.lattice_isZLattice
 
+/--
+@isnad1 id=discrete.0h2v.s6.957f4baaefca from=translated src=- shape=81d21074 vocab=ab9acd74
+-/
 instance Tengoku.SpherePackingOrig.SpherePacking.instCentersDiscrete (S : SpherePacking d) :
     DiscreteTopology S.centers := by
   simp_rw [discreteTopology_iff_isOpen_singleton, Metric.isOpen_iff]
@@ -92,6 +104,9 @@ noncomputable instance Tengoku.SpherePackingOrig.PeriodicSpherePacking.addAction
 
 alias Tengoku.SpherePackingOrig.PeriodicSpherePacking.instAddAction := PeriodicSpherePacking.addAction
 
+/--
+@isnad1 id=eq.0h4v.s11.0212e6a3e0e0 from=translated src=- shape=ac1753a2 vocab=6d826ff5
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.addAction_vadd (S : PeriodicSpherePacking d)
     {x : S.lattice} {y : S.centers} :
       x +ᵥ y = ⟨x.val + y.val, S.lattice_action x.prop y.prop⟩ :=
@@ -118,16 +133,25 @@ noncomputable def Tengoku.SpherePackingOrig.SpherePacking.density (S : SpherePac
 -- AddSubgroup.toIntSubmodule A = B ↔ A = B.toAddSubgroup := by
 -- constructor <;> rintro rfl <;> rfl
 
+/--
+@isnad1 id=eq.0h4v.s10.1ba89caba882 from=translated src=- shape=12f61547 vocab=fec74e84
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.basis_Z_span
     (S : PeriodicSpherePacking d) {ι : Type*} (b : Basis ι ℤ S.lattice) :
     Submodule.span ℤ (Set.range (b.ofZLatticeBasis ℝ _)) = S.lattice :=
   Basis.ofZLatticeBasis_span ℝ S.lattice b
 
+/--
+@isnad1 id=iff.0h5v.s10.4750c20833ca from=translated src=- shape=38c398b3 vocab=fec74e84
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.mem_basis_Z_span
     (S : PeriodicSpherePacking d) {ι : Type*} (b : Basis ι ℤ S.lattice) (v) :
     v ∈ Submodule.span ℤ (Set.range (b.ofZLatticeBasis ℝ _)) ↔ v ∈ S.lattice :=
   SetLike.ext_iff.mp (S.basis_Z_span b) v
 
+/--
+@isnad1 id=eq.0h4v.s10.2e35367549b0 from=translated src=- shape=920b3d4b vocab=da6301be
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.basis_R_span
     (S : PeriodicSpherePacking d) {ι : Type*} (b : Basis ι ℤ S.lattice) :
     Submodule.span ℝ (Set.range (b.ofZLatticeBasis ℝ _)) = ⊤ :=
@@ -156,6 +180,9 @@ def Tengoku.SpherePackingOrig.SpherePacking.scale (S : SpherePacking d) {c : ℝ
     have := S.centers_dist this
     exact (mul_le_mul_iff_right₀ hc).mpr this
 
+/--
+@isnad1 id=discrete.1h3v.s11.3c6385de6502 from=translated src=- shape=a1020e6f vocab=89998243
+-/
 lemma _root_.Tengoku.SpherePackingOrig.scale_lattice_discrete (S : PeriodicSpherePacking d) {c : ℝ} (hc : 0 < c) :
     DiscreteTopology ↥(c • S.lattice) := by
   letI : DiscreteTopology S.lattice := S.lattice_discrete
@@ -196,12 +223,18 @@ noncomputable def Tengoku.SpherePackingOrig.PeriodicSpherePacking.scale (S : Per
         simpa [smul_smul, mul_inv_cancel₀ hc.ne.symm, one_smul]
 }
 
+/--
+@isnad1 id=eq.1h3v.s5.4cc565a6b494 from=translated src=- shape=3ab5db5c vocab=459dc378
+-/
 lemma Tengoku.SpherePackingOrig.PeriodicSpherePacking.scale_toSpherePacking
     {S : PeriodicSpherePacking d} {c : ℝ} (hc : 0 < c) :
     (S.scale hc).toSpherePacking = S.toSpherePacking.scale hc := by
   cases S
   rfl
 
+/--
+@isnad1 id=eq.1h3v.s6.eefcdec3b787 from=translated src=- shape=15503ce3 vocab=f1ab090b
+-/
 lemma Tengoku.SpherePackingOrig.SpherePacking.scale_balls {S : SpherePacking d} {c : ℝ} (hc : 0 < c) :
     (S.scale hc).balls = c • S.balls := by
   ext x
@@ -229,6 +262,9 @@ lemma Tengoku.SpherePackingOrig.SpherePacking.scale_balls {S : SpherePacking d} 
     rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_eq_self.mpr hc.le, mul_div_assoc]
     gcongr
 
+/--
+@isnad1 id=eq.1h3v.s6.15e10b8c4e4e from=translated src=- shape=469c858f vocab=62b1ecbe
+-/
 lemma Tengoku.SpherePackingOrig.PeriodicSpherePacking.scale_balls {S : PeriodicSpherePacking d} {c : ℝ} (hc : 0 < c) :
     (S.scale hc).balls = c • S.balls := by
   exact S.scale_toSpherePacking hc ▸ SpherePacking.scale_balls (S := S.toSpherePacking) hc
@@ -254,12 +290,18 @@ end Density
 section DensityLemmas
 namespace Tengoku.SpherePackingOrig.SpherePacking
 
+/--
+@isnad1 id=le.0h3v.s4.ba6ace24548c from=translated src=- shape=d48f67cb vocab=b324d67a
+-/
 lemma finiteDensity_le_one {d : ℕ} (S : SpherePacking d) (R : ℝ) : S.finiteDensity R ≤ 1 := by
   rw [finiteDensity]
   apply ENNReal.div_le_of_le_mul
   rw [one_mul]
   exact volume.mono Set.inter_subset_right
 
+/--
+@isnad1 id=le.0h2v.s4.bd846f21a257 from=translated src=- shape=64d491c2 vocab=8a4cb472
+-/
 lemma density_le_one {d : ℕ} (S : SpherePacking d) : S.density ≤ 1 := by
   rw [density]
   apply limsup_le_iSup.trans
@@ -267,7 +309,9 @@ lemma density_le_one {d : ℕ} (S : SpherePacking d) : S.density ≤ 1 := by
   intro
   exact finiteDensity_le_one _ _
 
-/-- Finite density of a scaled packing.-/
+/-- Finite density of a scaled packing.
+@isnad1 id=eq.2h4v.s5.8ea5087376f2 from=translated src=- shape=dc27c003 vocab=394ac213
+-/
 @[simp]
 lemma scale_finiteDensity {d : ℕ} (_ : 0 < d) (S : SpherePacking d) {c : ℝ} (hc : 0 < c) (R : ℝ) :
     (S.scale hc).finiteDensity (c * R) = S.finiteDensity R := by
@@ -282,13 +326,18 @@ lemma scale_finiteDensity {d : ℕ} (_ : 0 < d) (S : SpherePacking d) {c : ℝ} 
     positivity
   · apply ENNReal.ofReal_ne_top
 
+/--
+@isnad1 id=eq.2h4v.s5.8879a09d9f88 from=translated src=- shape=0fb64344 vocab=b3099a08
+-/
 @[simp]
 lemma scale_finiteDensity' {d : ℕ} (hd : 0 < d) (S : SpherePacking d) {c : ℝ} (hc : 0 < c) (R : ℝ) :
     (S.scale hc).finiteDensity R = S.finiteDensity (R / c) := by
   rw [div_eq_mul_inv, ← scale_finiteDensity hd S hc, ← mul_assoc, mul_comm, ← mul_assoc,
     inv_mul_cancel₀ hc.ne.symm, one_mul]
 
-/-- Density of a scaled packing.-/
+/-- Density of a scaled packing.
+@isnad1 id=eq.2h3v.s5.d782f5ec7396 from=translated src=- shape=406723f6 vocab=34218186
+-/
 lemma scale_density {d : ℕ} (hd : 0 < d) (S : SpherePacking d) {c : ℝ} (hc : 0 < c) :
     (S.scale hc).density = S.density := by
   simp only [density, limsup, limsSup, eventually_map, eventually_atTop]
@@ -313,6 +362,9 @@ lemma scale_density {d : ℕ} (hd : 0 < d) (S : SpherePacking d) {c : ℝ} (hc :
     apply ha
     exact (div_le_iff₀' hc).mp hb'
 
+/--
+@isnad1 id=eq.1h1v.s6.3d958a56f989 from=translated src=- shape=d48122e8 vocab=917c73f1
+-/
 theorem constant_eq_constant_normalized {d : ℕ} (hd : 0 < d) :
     SpherePackingConstant d = ⨆ (S : SpherePacking d) (_ : S.separation = 1), S.density := by
   rw [iSup_subtype', SpherePackingConstant]
@@ -349,6 +401,9 @@ variable {d : ℕ} (S : SpherePacking d)
 /- In this section we establish basic results about FiniteDensity and Density of different types of
 packings. -/
 
+/--
+@isnad1 id=le.0h4v.s9.9dce64a17940 from=translated src=- shape=5763d538 vocab=cd7528ef
+-/
 lemma _root_.Tengoku.SpherePackingOrig.biUnion_inter_balls_subset_biUnion_balls_inter
     (X : Set (EuclideanSpace ℝ (Fin d))) (r R : ℝ) :
     ⋃ x ∈ X ∩ ball 0 R, ball x r ⊆ (⋃ x ∈ X, ball x r) ∩ ball 0 (R + r) := by
@@ -359,6 +414,9 @@ lemma _root_.Tengoku.SpherePackingOrig.biUnion_inter_balls_subset_biUnion_balls_
   apply lt_of_le_of_lt <| norm_le_norm_add_norm_sub' x y
   gcongr <;> tauto
 
+/--
+@isnad1 id=le.0h4v.s9.e676e5716528 from=translated src=- shape=07a8ec8c vocab=026df08f
+-/
 lemma _root_.Tengoku.SpherePackingOrig.biUnion_balls_inter_subset_biUnion_inter_balls
     (X : Set (EuclideanSpace ℝ (Fin d))) (r R : ℝ) :
     (⋃ x ∈ X, ball x r) ∩ ball 0 (R - r) ⊆ ⋃ x ∈ X ∩ ball 0 R, ball x r := by
@@ -372,6 +430,9 @@ lemma _root_.Tengoku.SpherePackingOrig.biUnion_balls_inter_subset_biUnion_inter_
     _ < R - r + r := by gcongr
     _ = R := by ring
 
+/--
+@isnad1 id=eq.1h4v.s10.42f612d9bb29 from=translated src=- shape=57e84740 vocab=9d4e7a5e
+-/
 theorem Tengoku.SpherePackingOrig.SpherePacking.volume_iUnion_balls_eq_tsum
     (R : ℝ) {r' : ℝ} (hr' : r' ≤ S.separation / 2) :
     volume (⋃ x : ↑(S.centers ∩ ball 0 R), ball (x : EuclideanSpace ℝ (Fin d)) r')
@@ -384,7 +445,9 @@ theorem Tengoku.SpherePackingOrig.SpherePacking.volume_iUnion_balls_eq_tsum
   simp_rw [ne_eq, Subtype.mk.injEq] at h ⊢
   linarith [S.centers_dist' x y hx.left hy.left h]
 
-/-- This gives an upper bound on the number of points in the sphere packing X with norm less than R.-/
+/-- This gives an upper bound on the number of points in the sphere packing X with norm less than R.
+@isnad1 id=le.1h3v.s9.e65285826193 from=translated src=- shape=636b0e21 vocab=f5c94dbf
+-/
 theorem Tengoku.SpherePackingOrig.SpherePacking.inter_ball_encard_le (hd : 0 < d) (R : ℝ) :
     (S.centers ∩ ball 0 R).encard ≤
       volume (S.balls ∩ ball 0 (R + S.separation / 2))
@@ -399,7 +462,9 @@ theorem Tengoku.SpherePackingOrig.SpherePacking.inter_ball_encard_le (hd : 0 < d
   · exact (volume_ball_pos _ (by linarith [S.separation_pos])).ne.symm
   · exact (volume_ball_lt_top _).ne
 
-/-- This gives an upper bound on the number of points in the sphere packing X with norm less than R.-/
+/-- This gives an upper bound on the number of points in the sphere packing X with norm less than R.
+@isnad1 id=le.1h3v.s9.9d38fb230144 from=translated src=- shape=636b0e21 vocab=02cfc3a1
+-/
 theorem Tengoku.SpherePackingOrig.SpherePacking.inter_ball_encard_ge (hd : 0 < d) (R : ℝ) :
     (S.centers ∩ ball 0 R).encard ≥
       volume (S.balls ∩ ball 0 (R - S.separation / 2))
@@ -414,6 +479,9 @@ theorem Tengoku.SpherePackingOrig.SpherePacking.inter_ball_encard_ge (hd : 0 < d
   · exact (volume_ball_pos _ (by linarith [S.separation_pos])).ne.symm
   · exact (volume_ball_lt_top _).ne
 
+/--
+@isnad1 id=finite.0h3v.s7.b6e636f7675c from=translated src=- shape=92271911 vocab=fbfc5d31
+-/
 theorem _root_.Tengoku.SpherePackingOrig.aux6 (R : ℝ) : Finite ↑(S.centers ∩ ball 0 R) := by
   apply Set.encard_lt_top_iff.mp
   by_cases hd : 0 < d
@@ -433,6 +501,9 @@ theorem _root_.Tengoku.SpherePackingOrig.aux6 (R : ℝ) : Finite ↑(S.centers �
     apply lt_of_le_of_lt (Set.encard_mono inf_le_right)
     apply lt_of_le_of_lt this (by decide)
 
+/--
+@isnad1 id=le.1h3v.s9.8d63060ed793 from=translated src=- shape=7b249498 vocab=67becaab
+-/
 theorem Tengoku.SpherePackingOrig.SpherePacking.finiteDensity_ge (hd : 0 < d) (R : ℝ) :
     S.finiteDensity R
       ≥ (S.centers ∩ ball 0 (R - S.separation / 2)).encard
@@ -447,6 +518,9 @@ theorem Tengoku.SpherePackingOrig.SpherePacking.finiteDensity_ge (hd : 0 < d) (R
   · exact (volume_ball_pos _ (by linarith [S.separation_pos])).ne.symm
   · exact (volume_ball_lt_top _).ne
 
+/--
+@isnad1 id=le.1h3v.s9.a4e92bf4a28f from=translated src=- shape=7b249498 vocab=aea8aab9
+-/
 theorem Tengoku.SpherePackingOrig.SpherePacking.finiteDensity_le (hd : 0 < d) (R : ℝ) :
     S.finiteDensity R
       ≤ (S.centers ∩ ball 0 (R + S.separation / 2)).encard

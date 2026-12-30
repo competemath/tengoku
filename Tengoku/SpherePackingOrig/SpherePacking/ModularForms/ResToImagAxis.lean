@@ -30,9 +30,15 @@ namespace Function
 /-- Dot notation alias for `ResToImagAxis`.-/
 noncomputable def resToImagAxis (F : ℍ → ℂ) : ℝ → ℂ := ResToImagAxis F
 
+/--
+@isnad1 id=eq.0h1v.s3.4d9720b03340 from=translated src=- shape=4eb8c70f vocab=aa6afb6f
+-/
 @[simp] lemma resToImagAxis_eq_resToImagAxis (F : ℍ → ℂ) :
     F.resToImagAxis = ResToImagAxis F := rfl
 
+/--
+@isnad1 id=eq.0h2v.s3.1a1656003abd from=translated src=- shape=75d3678e vocab=aa6afb6f
+-/
 @[simp] lemma resToImagAxis_apply (F : ℍ → ℂ) (t : ℝ) :
     F.resToImagAxis t = ResToImagAxis F t := rfl
 
@@ -58,6 +64,9 @@ positive, i.e. there exists $t_0 > 0$ such that for all $t \ge t_0$, $F(it)$ is 
 noncomputable def Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos (F : ℍ → ℂ) : Prop :=
   ResToImagAxis.Real F ∧ ∃ t₀ : ℝ, 0 < t₀ ∧ ∀ t : ℝ, t₀ ≤ t → 0 < (F.resToImagAxis t).re
 
+/--
+@isnad1 id=differen.2h2v.s7.ba8589b5662a from=translated src=- shape=268c82c5 vocab=0882a626
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Differentiable (F : ℍ → ℂ) (hF : MDiff F) (t : ℝ)
     (ht : 0 < t) : DifferentiableAt ℝ F.resToImagAxis t := by
@@ -77,7 +86,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Differentiable (F : ℍ → ℂ)
   rw [ofComplex_apply_of_im_pos]
 
 /--
-Restriction and slash action under S: $(F |_k S) (it) = (it)^{-k} * F(it)$-/
+Restriction and slash action under S: $(F |_k S) (it) = (it)^{-k} * F(it)$
+@isnad1 id=eq.1h3v.s7.3298c258926d from=translated src=- shape=13d7c76d vocab=fdbac47f
+-/
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.SlashActionS (F : ℍ → ℂ) (k : ℤ) {t : ℝ} (ht : 0 < t) :
     (F ∣[k] S).resToImagAxis t = (Complex.I) ^ (-k) * t ^ (-k) * F.resToImagAxis (1 / t) := by
   set z : ℍ := ⟨I * t, by simp [ht]⟩ with hzdef
@@ -88,7 +99,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.SlashActionS (F : ℍ → ℂ) (
     rw [modular_slash_S_apply, h]; simp [hzdef, mul_zpow I (t : ℂ) (-k), mul_comm (F z')] :
     (F ∣[k] S) z = I ^ (-k) * t ^ (-k) * F z')
 
-/-- For any function F : ℍ → ℂ and t > 0, F.resToImagAxis (1/t) = F(S • (I*t)).-/
+/-- For any function F : ℍ → ℂ and t > 0, F.resToImagAxis (1/t) = F(S • (I*t)).
+@isnad1 id=other.1h2v.s7.0d2ab2d744f5 from=translated src=- shape=7d0d347d vocab=4c226275
+-/
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.one_div_eq_S_smul (F : ℍ → ℂ) {t : ℝ} (ht : 0 < t) :
     let z : ℍ := ⟨I * t, by simp [ht]⟩
     F.resToImagAxis (1 / t) = F (S • z) := by
@@ -107,18 +120,29 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.one_div_eq_S_smul (F : ℍ → �
   simp only [div_eq_mul_inv, mul_comm I, one_mul, ofReal_inv]
 
 /--
-Realness, positivity and essential positivity are closed under the addition and multiplication.-/
+Realness, positivity and essential positivity are closed under the addition and multiplication.
+@isnad1 id=real.0h1v.s2.ca4fad0bb652 from=translated src=- shape=b52b80f4 vocab=33868b4a
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.const (c : ℝ) : ResToImagAxis.Real (fun _ => c) := by
   intro t ht
   simp only [Function.resToImagAxis_apply, ResToImagAxis, ht, ↓reduceDIte, ofReal_im]
 
+/--
+@isnad1 id=real.0h0v.s3.287ce2d5548b from=translated src=- shape=73724039 vocab=1ca23e0d
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.zero : ResToImagAxis.Real (fun _ => 0) := ResToImagAxis.Real.const 0
 
+/--
+@isnad1 id=real.0h0v.s3.542a92b0f259 from=translated src=- shape=73724039 vocab=1ca23e0d
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.one : ResToImagAxis.Real (fun _ => 1) := ResToImagAxis.Real.const 1
 
+/--
+@isnad1 id=real.1h1v.s4.a163c7826fbf from=translated src=- shape=f5caf165 vocab=fc4e3094
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.neg {F : ℍ → ℂ} (hF : ResToImagAxis.Real F) : ResToImagAxis.Real (-F)
     := by
@@ -127,6 +151,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.neg {F : ℍ → ℂ} (hF :
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFreal
   simp [ResToImagAxis, ht, hFreal]
 
+/--
+@isnad1 id=real.2h2v.s5.eb0f63ea0eca from=translated src=- shape=767eb5d9 vocab=f0f743e5
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.add {F G : ℍ → ℂ} (hF : ResToImagAxis.Real F)
     (hG : ResToImagAxis.Real G) : ResToImagAxis.Real (F + G) := by
@@ -136,11 +163,17 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.add {F G : ℍ → ℂ} (hF
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFreal hGreal
   simp [ResToImagAxis, ht, hFreal, hGreal]
 
+/--
+@isnad1 id=real.2h2v.s5.11b08bb06ae1 from=translated src=- shape=767eb5d9 vocab=bab6cae4
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.sub {F G : ℍ → ℂ} (hF : ResToImagAxis.Real F)
     (hG : ResToImagAxis.Real G) : ResToImagAxis.Real (F - G) := by
   simpa [sub_eq_add_neg] using ResToImagAxis.Real.add hF hG.neg
 
+/--
+@isnad1 id=real.2h2v.s5.95e337d97a1c from=translated src=- shape=767eb5d9 vocab=e44a9d94
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.mul {F G : ℍ → ℂ} (hF : ResToImagAxis.Real F)
     (hG : ResToImagAxis.Real G) : ResToImagAxis.Real (F * G) := by
@@ -150,6 +183,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.mul {F G : ℍ → ℂ} (hF
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFreal hGreal
   simp [ResToImagAxis, ht, hFreal, hGreal]
 
+/--
+@isnad1 id=real.1h2v.s6.0984849a6652 from=translated src=- shape=b8187976 vocab=80c0df5a
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.smul {F : ℍ → ℂ} {c : ℝ} (hF : ResToImagAxis.Real F) :
     ResToImagAxis.Real (c • F) := by
@@ -158,6 +194,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.smul {F : ℍ → ℂ} {c :
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFreal
   simp [ResToImagAxis, ht, hFreal]
 
+/--
+@isnad1 id=real.1h2v.s5.a1826dd08d9b from=translated src=- shape=200be179 vocab=46064617
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.pow {F : ℍ → ℂ} (hF : ResToImagAxis.Real F) (n : ℕ) :
     ResToImagAxis.Real (F ^ n) := by
@@ -165,6 +204,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.pow {F : ℍ → ℂ} (hF :
   | zero => exact ResToImagAxis.Real.one
   | succ n hn => exact hn.mul hF
 
+/--
+@isnad1 id=real.1h1v.s4.7beb1231c44b from=translated src=- shape=f5caf165 vocab=a4c6f55b
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.inv {F : ℍ → ℂ} (hF : ResToImagAxis.Real F) :
     ResToImagAxis.Real F⁻¹ := by
@@ -173,6 +215,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.inv {F : ℍ → ℂ} (hF :
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFreal
   simp [ResToImagAxis, ht, Pi.inv_apply, Complex.inv_im, hFreal]
 
+/--
+@isnad1 id=real.2h2v.s5.6cadaaf5a96b from=translated src=- shape=767eb5d9 vocab=304a289a
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.div {F G : ℍ → ℂ} (hF : ResToImagAxis.Real F)
     (hG : ResToImagAxis.Real G) : ResToImagAxis.Real (F / G) := by
@@ -183,7 +228,9 @@ private theorem div_re_of_im_eq_zero {a b : ℂ} (hb : b.im = 0) : (a / b).re = 
   rw [show b = ↑b.re from Complex.ext rfl (by simp [hb])]; exact Complex.div_ofReal_re a b.re
 
 /-- Real part of a quotient on the imaginary axis is the quotient of real parts, provided the
-denominator `G` is real-valued there (the numerator's realness is not needed).-/
+denominator `G` is real-valued there (the numerator's realness is not needed).
+@isnad1 id=eq.1h3v.s5.6321c16a9ce2 from=translated src=- shape=35d781c2 vocab=8727e701
+-/
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.re_div_eq {F G : ℍ → ℂ} (hG : ResToImagAxis.Real G) (t : ℝ) :
     ((F / G).resToImagAxis t).re = (F.resToImagAxis t).re / (G.resToImagAxis t).re := by
   simp only [Function.resToImagAxis, ResToImagAxis]
@@ -194,7 +241,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.re_div_eq {F G : ℍ → �
   · simp
 
 /-- Real part of a product on the imaginary axis is the product of real parts, when both factors are
-real-valued there.-/
+real-valued there.
+@isnad1 id=eq.2h3v.s5.4c6ca86f2301 from=translated src=- shape=03f0c91d vocab=e07d3485
+-/
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.re_mul_eq {F G : ℍ → ℂ} (hF : ResToImagAxis.Real F)
     (hG : ResToImagAxis.Real G) (t : ℝ) :
     ((F * G).resToImagAxis t).re = (F.resToImagAxis t).re * (G.resToImagAxis t).re := by
@@ -206,20 +255,31 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.re_mul_eq {F G : ℍ → �
     simp [Pi.mul_apply, Complex.mul_re, hFreal, hGreal]
   · simp
 
-/-- Real part of `F / (G * H)` on the imaginary axis, with `G` and `H` real-valued there.-/
+/-- Real part of `F / (G * H)` on the imaginary axis, with `G` and `H` real-valued there.
+@isnad1 id=eq.2h4v.s6.d85ae37c63a3 from=translated src=- shape=570a7834 vocab=c6782b2e
+-/
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.re_div_mul_eq {F G H : ℍ → ℂ} (hG : ResToImagAxis.Real G)
     (hH : ResToImagAxis.Real H) (t : ℝ) :
     ((F / (G * H)).resToImagAxis t).re =
       (F.resToImagAxis t).re / ((G.resToImagAxis t).re * (H.resToImagAxis t).re) := by
   rw [ResToImagAxis.Real.re_div_eq (hG.mul hH) t, ResToImagAxis.Real.re_mul_eq hG hH t]
 
+/--
+@isnad1 id=pos.1h1v.s4.b7d4ed98d7a0 from=translated src=- shape=494aa614 vocab=9fb614a8
+-/
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Pos.const (c : ℝ) (hc : 0 < c) : ResToImagAxis.Pos (fun _ => c) :=
   ⟨ResToImagAxis.Real.const c, fun t ht ↦ by simp [ResToImagAxis, ht, hc]⟩
 
+/--
+@isnad1 id=pos.0h0v.s3.a34c093c58fc from=translated src=- shape=73724039 vocab=a1d8b129
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Pos.one : ResToImagAxis.Pos (fun _ => 1) :=
   ResToImagAxis.Pos.const 1 one_pos
 
+/--
+@isnad1 id=pos.2h2v.s5.132df5fed1c0 from=translated src=- shape=767eb5d9 vocab=1971db8a
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Pos.add {F G : ℍ → ℂ} (hF : ResToImagAxis.Pos F)
     (hG : ResToImagAxis.Pos G) : ResToImagAxis.Pos (F + G) := by
@@ -230,6 +290,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Pos.add {F G : ℍ → ℂ} (hF 
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFpos hGpos
   simp [ResToImagAxis, ht, add_pos hFpos hGpos]
 
+/--
+@isnad1 id=pos.2h2v.s5.4b4b41c9dc1d from=translated src=- shape=767eb5d9 vocab=08211a3f
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Pos.mul {F G : ℍ → ℂ} (hF : ResToImagAxis.Pos F)
     (hG : ResToImagAxis.Pos G) : ResToImagAxis.Pos (F * G) := by
@@ -238,6 +301,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Pos.mul {F G : ℍ → ℂ} (hF 
   rw [Real.re_mul_eq hF.1 hG.1 t]
   exact mul_pos (hF.2 t ht) (hG.2 t ht)
 
+/--
+@isnad1 id=pos.2h2v.s6.f3e01bbc9194 from=translated src=- shape=88b7e112 vocab=242f6af4
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Pos.smul {F : ℍ → ℂ} {c : ℝ} (hF : ResToImagAxis.Pos F)
     (hc : 0 < c) : ResToImagAxis.Pos (c • F) := by
@@ -249,6 +315,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Pos.smul {F : ℍ → ℂ} {c : 
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFpos
   simp [ResToImagAxis, ht, mul_pos hc hFpos]
 
+/--
+@isnad1 id=pos.1h2v.s5.fb9c896b8a3f from=translated src=- shape=200be179 vocab=16e0d683
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Pos.pow {F : ℍ → ℂ} (hF : ResToImagAxis.Pos F) (n : ℕ) :
     ResToImagAxis.Pos (F ^ n) := by
@@ -256,6 +325,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Pos.pow {F : ℍ → ℂ} (hF : 
   | zero => exact ResToImagAxis.Pos.one
   | succ n hn => exact hn.mul hF
 
+/--
+@isnad1 id=eventual.1h1v.s3.2cc5d0fe5d3b from=translated src=- shape=cdb3b71b vocab=2e9800c4
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.from_pos {F : ℍ → ℂ} (hF : ResToImagAxis.Pos F) :
     ResToImagAxis.EventuallyPos F := by
@@ -263,16 +335,25 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.from_pos {F : ℍ 
   have ht_pos : 0 < t := by linarith
   exact hF.2 t ht_pos
 
+/--
+@isnad1 id=eventual.0h0v.s3.344970e31ebe from=translated src=- shape=73724039 vocab=f7d35e7f
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.one :
     ResToImagAxis.EventuallyPos (fun _ => 1) :=
   ResToImagAxis.EventuallyPos.from_pos ResToImagAxis.Pos.one
 
+/--
+@isnad1 id=eventual.1h1v.s4.74437ef4715c from=translated src=- shape=494aa614 vocab=8477d295
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.const (c : ℝ) (hc : 0 < c) :
     ResToImagAxis.EventuallyPos (fun _ => c) :=
   ResToImagAxis.EventuallyPos.from_pos (ResToImagAxis.Pos.const c hc)
 
+/--
+@isnad1 id=eventual.2h2v.s5.bf801cf7d23f from=translated src=- shape=767eb5d9 vocab=1c18eae3
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.add {F G : ℍ → ℂ}
     (hF : ResToImagAxis.EventuallyPos F) (hG : ResToImagAxis.EventuallyPos G) :
@@ -295,6 +376,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.add {F G : ℍ →
   simp only [Function.resToImagAxis_apply, ResToImagAxis, htpos]
   exact add_pos hFpos_t hGpos_t
 
+/--
+@isnad1 id=eventual.2h2v.s5.c09cf871cca2 from=translated src=- shape=767eb5d9 vocab=0e8ec947
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.mul {F G : ℍ → ℂ}
     (hF : ResToImagAxis.EventuallyPos F) (hG : ResToImagAxis.EventuallyPos G) :
@@ -307,6 +391,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.mul {F G : ℍ →
   rw [ResToImagAxis.Real.re_mul_eq hF.1 hG.1 t]
   exact mul_pos (hFpos t ((le_max_left tF tG).trans ht)) (hGpos t ((le_max_right tF tG).trans ht))
 
+/--
+@isnad1 id=eventual.1h2v.s5.d88abf0e233f from=translated src=- shape=200be179 vocab=540e34df
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.pow {F : ℍ → ℂ}
     (hF : ResToImagAxis.EventuallyPos F) (n : ℕ) :
@@ -315,6 +402,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.pow {F : ℍ → �
   | zero => exact ResToImagAxis.EventuallyPos.one
   | succ n hn => exact hn.mul hF
 
+/--
+@isnad1 id=eventual.2h2v.s6.9c3b388769e8 from=translated src=- shape=88b7e112 vocab=8ee67315
+-/
 @[fun_prop]
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.smul {F : ℍ → ℂ} {c : ℝ} (hF : ResToImagAxis.EventuallyPos F)
     (hc : 0 < c) : ResToImagAxis.EventuallyPos (c • F) := by
@@ -330,6 +420,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.EventuallyPos.smul {F : ℍ → 
   simp only [Function.resToImagAxis, ResToImagAxis, htpos, ↓reduceDIte] at hFpos_t
   simp [ResToImagAxis, htpos, mul_pos hc hFpos_t]
 
+/--
+@isnad1 id=eq.1h2v.s5.34eb82754b66 from=translated src=- shape=b48f3187 vocab=6166a55d
+-/
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.I_mul_t_eq (F : ℍ → ℂ) (t : ℝ) (ht : 0 < t) :
     F ⟨I * t, by simp [ht]⟩ = F.resToImagAxis t := by
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte]
@@ -343,7 +436,9 @@ theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.eq_real_part {F : ℍ → �
     using (hF t ht)), rfl]
 
 /-- For real-valued `F`, `G`, the complex quotient on the imaginary axis equals the (coerced) real
-quotient of real parts.-/
+quotient of real parts.
+@isnad1 id=eq.2h3v.s5.4d5f145b6d44 from=translated src=- shape=120d0ff0 vocab=9a7f7492
+-/
 theorem Tengoku.SpherePackingOrig.ResToImagAxis.Real.div_eq_real_div {F G : ℍ → ℂ} (hF : ResToImagAxis.Real F)
     (hG : ResToImagAxis.Real G) (t : ℝ) :
     F.resToImagAxis t / G.resToImagAxis t =
@@ -363,7 +458,9 @@ One application is to cusp forms, which satisfy such exponential decay bounds.
 
 /--
 If `F : ℍ → ℂ` is `O(exp(-c * im τ))` at `atImInfty` for some `c > 0`, then
-the restriction to the imaginary axis `t ↦ F(it)` is `O(exp(-c * t))` at `atTop`.-/
+the restriction to the imaginary axis `t ↦ F(it)` is `O(exp(-c * t))` at `atTop`.
+@isnad1 id=isbigo.2h2v.s6.41f8cafd2f45 from=translated src=- shape=df11b42f vocab=aa4c4d27
+-/
 lemma _root_.Tengoku.SpherePackingOrig.isBigO_resToImagAxis_of_isBigO_atImInfty {F : ℍ → ℂ} {c : ℝ} (_hc : 0 < c)
     (hF : F =O[atImInfty] fun τ => Real.exp (-c * τ.im)) :
     F.resToImagAxis =O[atTop] fun t => Real.exp (-c * t) := by
@@ -382,7 +479,9 @@ The analytic kernel: if `g : ℝ → ℂ` is eventually bounded by `C * exp(-b *
 `b > 0`, then `t^s * g(t) → 0` as `t → ∞` for any real power `s`.
 
 This follows from the fact that `t^s * exp(-b * t) → 0` (mathlib's
-`tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero`) combined with the big-O transfer lemma.-/
+`tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero`) combined with the big-O transfer lemma.
+@isnad1 id=tendsto.2h3v.s6.d2d1cd4a80f0 from=translated src=- shape=f6b71ebf vocab=69c3a4c3
+-/
 lemma _root_.Tengoku.SpherePackingOrig.tendsto_rpow_mul_of_isBigO_exp {g : ℝ → ℂ} {s b : ℝ} (hb : 0 < b)
     (hg : g =O[atTop] fun t => rexp (-b * t)) :
     Tendsto (fun t : ℝ => (t : ℂ) ^ (s : ℂ) * g t) atTop (𝓝 0) := by
@@ -393,7 +492,9 @@ lemma _root_.Tengoku.SpherePackingOrig.tendsto_rpow_mul_of_isBigO_exp {g : ℝ �
 
 /--
 If `F : ℍ → ℂ` is `O(exp(-c * im τ))` at `atImInfty` for some `c > 0`, then
-`t^s * F(it) → 0` as `t → ∞` for any real power `s`.-/
+`t^s * F(it) → 0` as `t → ∞` for any real power `s`.
+@isnad1 id=tendsto.2h3v.s6.1e9e2ef729be from=translated src=- shape=afeed482 vocab=4bf36b6e
+-/
 theorem _root_.Tengoku.SpherePackingOrig.tendsto_rpow_mul_resToImagAxis_of_isBigO_exp {F : ℍ → ℂ} {c : ℝ} (hc : 0 < c)
     (hF : F =O[atImInfty] fun τ => rexp (-c * τ.im)) (s : ℝ) :
     Tendsto (fun t : ℝ => (t : ℂ) ^ (s : ℂ) * F.resToImagAxis t) atTop (𝓝 0) :=
@@ -401,7 +502,9 @@ theorem _root_.Tengoku.SpherePackingOrig.tendsto_rpow_mul_resToImagAxis_of_isBig
 
 /--
 If `F : ℍ → ℂ` is `O(exp(-c * im τ))` at `atImInfty` for some `c > 0`, then
-`t^n * re (F(it)) → 0` as `t → ∞` for any natural power `n`.-/
+`t^n * re (F(it)) → 0` as `t → ∞` for any natural power `n`.
+@isnad1 id=tendsto.2h3v.s6.3f25d69097e5 from=translated src=- shape=886f7105 vocab=f355cab6
+-/
 theorem _root_.Tengoku.SpherePackingOrig.tendsto_pow_mul_resToImagAxis_re_of_isBigO_exp {F : ℍ → ℂ} {c : ℝ} (hc : 0 < c)
     (hF : F =O[atImInfty] fun τ => rexp (-c * τ.im)) (n : ℕ) :
     Tendsto (fun t : ℝ => t ^ n * (F.resToImagAxis t).re) atTop (𝓝 0) := by
@@ -413,7 +516,9 @@ theorem _root_.Tengoku.SpherePackingOrig.tendsto_pow_mul_resToImagAxis_re_of_isB
 /--
 For a cusp form `f` of level `Γ(n)`, we have `t^s * f(it) → 0` as `t → ∞` for any real power `s`.
 
-This follows from the exponential decay of cusp forms at infinity: `f = O(exp(-2π τ.im / n))`.-/
+This follows from the exponential decay of cusp forms at infinity: `f = O(exp(-2π τ.im / n))`.
+@isnad1 id=tendsto.0h5v.s7.b07ad9193135 from=translated src=- shape=113de58b vocab=b71584cb
+-/
 theorem _root_.Tengoku.SpherePackingOrig.cuspForm_rpow_mul_resToImagAxis_tendsto_zero {n : ℕ} {k : ℤ} {F : Type*}
     [NeZero n] [FunLike F ℍ ℂ] [CuspFormClass F Γ(n) k] (f : F) (s : ℝ) :
     Tendsto (fun t : ℝ => (t : ℂ) ^ (s : ℂ) * (f : ℍ → ℂ).resToImagAxis t) atTop (𝓝 0) := by
@@ -441,7 +546,9 @@ and the coefficients are absolutely summable at height `im z = c`,
 then `F = O(exp(-2π n₀ · im z))` at `atImInfty`.
 
 The key bound is: for `im z ≥ c`,
-  `‖F(z)‖ ≤ (∑_m ‖a_m‖ · exp(-2π c m)) · exp(-2π n₀ · im z)`-/
+  `‖F(z)‖ ≤ (∑_m ‖a_m‖ · exp(-2π c m)) · exp(-2π n₀ · im z)`
+@isnad1 id=isbigo.4h4v.s7.7eccf7173c59 from=translated src=- shape=38597bc0 vocab=5b39ca27
+-/
 lemma _root_.Tengoku.SpherePackingOrig.isBigO_atImInfty_of_fourier_shift
     {F : ℍ → ℂ} {a : ℕ → ℂ} {n₀ : ℕ} {c : ℝ} (_hn₀ : 0 < n₀) (_hc : 0 < c)
     (hF : ∀ z : ℍ, F z =
@@ -507,7 +614,9 @@ If `F` has a Fourier expansion starting at index `n₀ > 0` with absolutely summ
 at height `c > 0`, then `t^s * F(it) → 0` as `t → ∞` for any real power `s`.
 
 This converts a Fourier expansion representation directly into polynomial decay on the
-imaginary axis.-/
+imaginary axis.
+@isnad1 id=tendsto.4h5v.s7.f0a9b3f64e42 from=translated src=- shape=fcee6b39 vocab=7c220bd7
+-/
 theorem _root_.Tengoku.SpherePackingOrig.tendsto_rpow_mul_resToImagAxis_of_fourier_shift
     {F : ℍ → ℂ} {a : ℕ → ℂ} {n₀ : ℕ} {c : ℝ} (hn₀ : 0 < n₀) (hc : 0 < c)
     (hF : ∀ z : ℍ, F z =
@@ -517,19 +626,25 @@ theorem _root_.Tengoku.SpherePackingOrig.tendsto_rpow_mul_resToImagAxis_of_fouri
   tendsto_rpow_mul_resToImagAxis_of_isBigO_exp (by positivity)
     (isBigO_atImInfty_of_fourier_shift hn₀ hc hF ha) s
 
-/-- Extract the imaginary part condition at a specific point from `ResToImagAxis.Real`.-/
+/-- Extract the imaginary part condition at a specific point from `ResToImagAxis.Real`.
+@isnad1 id=eq.3h3v.s5.fb0e9d14626c from=translated src=- shape=044125f0 vocab=eb8e0cda
+-/
 lemma Tengoku.SpherePackingOrig.ResToImagAxis.Real.im_eq_zero_at {F : ℍ → ℂ} (hF : ResToImagAxis.Real F)
     {t : ℝ} (ht : 0 < t) (z : ℍ) (hz : z = ⟨Complex.I * t, by simp [ht]⟩) :
     (F z).im = 0 := by
   subst hz; simpa [Function.resToImagAxis, ResToImagAxis, ht] using hF t ht
 
-/-- Extract the positivity condition at a specific point from `ResToImagAxis.Pos`.-/
+/-- Extract the positivity condition at a specific point from `ResToImagAxis.Pos`.
+@isnad1 id=lt.3h3v.s5.0550468129bc from=translated src=- shape=56353add vocab=aaf6b77a
+-/
 lemma Tengoku.SpherePackingOrig.ResToImagAxis.Pos.re_pos_at {F : ℍ → ℂ} (hF : ResToImagAxis.Pos F)
     {t : ℝ} (ht : 0 < t) (z : ℍ) (hz : z = ⟨Complex.I * t, by simp [ht]⟩) :
     0 < (F z).re := by
   subst hz; simpa [Function.resToImagAxis, ResToImagAxis, ht] using hF.2 t ht
 
-/-- Tendsto conversion: if F tends to c at atImInfty, then F.resToImagAxis tends to c at atTop.-/
+/-- Tendsto conversion: if F tends to c at atImInfty, then F.resToImagAxis tends to c at atTop.
+@isnad1 id=tendsto.1h2v.s5.de19c4236b95 from=translated src=- shape=e3090b0a vocab=47b5b138
+-/
 lemma _root_.Tengoku.SpherePackingOrig.tendsto_resToImagAxis_of_tendsto_atImInfty {F : ℍ → ℂ} {c : ℂ}
     (hF : Tendsto F atImInfty (nhds c)) :
     Tendsto F.resToImagAxis atTop (nhds c) := by

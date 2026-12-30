@@ -17,6 +17,9 @@ open Metric MeasureTheory MeasureSpace ENNReal
 
 variable {r : ℝ} {ι : Type*} [Fintype ι]
 
+/--
+@isnad1 id=lt.1h3v.s8.398e062ba42f from=translated src=- shape=63003adc vocab=147526d6
+-/
 theorem EuclideanSpace.volume_ball_pos [Nonempty ι] (x : EuclideanSpace ℝ ι) (hr : 0 < r) :
     0 < volume (ball x r) :=
   -- `volume` on `EuclideanSpace` is an `IsOpenPosMeasure`, so this is mathlib's
@@ -34,6 +37,9 @@ noncomputable def Fintype.ofSingletonOnly (α : Type*) [Subsingleton α] : Finty
 -- `volume_subsingleton` is now mathlib's `Set.Subsingleton.measure_zero`
 -- (`((Set.subsingleton_coe s).mp hs).measure_zero volume`).
 
+/--
+@isnad1 id=subsingl.0h3v.s5.76122eff5614 from=translated src=- shape=b14b2807 vocab=c0dedca1
+-/
 theorem EuclideanSpace.ball_subsingleton [IsEmpty ι]
     (x : EuclideanSpace ℝ ι) : Subsingleton (ball x r) := by
   apply Subsingleton.intro
@@ -42,6 +48,9 @@ theorem EuclideanSpace.ball_subsingleton [IsEmpty ι]
   ext t
   exact False.elim (IsEmpty.false t)
 
+/--
+@isnad1 id=lt.0h3v.s8.e5417d7a8ff5 from=translated src=- shape=08dab93e vocab=1e77001e
+-/
 theorem EuclideanSpace.volume_ball_lt_top [NullSingletonClass (volume : Measure (EuclideanSpace ℝ ι))]
     (x : EuclideanSpace ℝ ι) : volume (ball x r) < ⊤ :=
   -- `volume` is finite on compacts, so this is mathlib's `MeasureTheory.measure_ball_lt_top`.

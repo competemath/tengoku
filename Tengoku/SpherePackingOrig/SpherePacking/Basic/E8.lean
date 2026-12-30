@@ -46,6 +46,9 @@ variable {R : Type*}
 
 open Module
 
+/--
+@isnad1 id=modeq.1h5v.s6.7971f644ccd1 from=translated src=- shape=e72ec61b vocab=f39807e7
+-/
 lemma AddCommGroup.ModEq.zsmul' {α : Type*} [AddCommGroup α] {p a b : α} {n : ℤ}
     (h : a ≡ b [PMOD p]) :
     n • a ≡ n • b [PMOD p] :=
@@ -75,6 +78,9 @@ def Submodule.evenLatticeInt (n : ℕ) : Submodule ℤ (Fin n → ℤ) where
 def Submodule.evenLattice (R : Type*) (n : ℕ) [Ring R] : Submodule ℤ (Fin n → R) :=
   (evenLatticeInt n).map (LinearMap.intCast R)
 
+/--
+@isnad1 id=eq.0h2v.s7.1413b32801ed from=translated src=- shape=57b7e660 vocab=48e8db2e
+-/
 lemma Submodule.coe_evenLattice (R : Type*) (n : ℕ) [Ring R] [CharZero R] :
     (Submodule.evenLattice R n : Set (Fin n → R)) =
     {v | (∀ i, ∃ n : ℤ, (n : R) = v i) ∧ ∑ i, v i ≡ 0 [PMOD 2]} := by
@@ -104,6 +110,9 @@ lemma Submodule.coe_evenLattice (R : Type*) (n : ℕ) [Ring R] [CharZero R] :
     exact hm
   · simpa [funext_iff]
 
+/--
+@isnad1 id=iff.0h3v.s7.111cc1421fdf from=translated src=- shape=45795f76 vocab=6919c5a3
+-/
 lemma Submodule.mem_evenLattice {R : Type*} [Ring R] [CharZero R] (n : ℕ) {v : Fin n → R} :
     v ∈ Submodule.evenLattice R n ↔
       (∀ i, ∃ n : ℤ, (n : R) = v i) ∧ ∑ i, v i ≡ 0 [PMOD 2] := by
@@ -175,12 +184,18 @@ noncomputable def Submodule.E8 (R : Type*) [Field R] [NeZero (2 : R)] :
     · rw [← Finset.mul_sum, ← zsmul_eq_mul]
       exact has.zsmul'.trans (by simp)
 
+/--
+@isnad1 id=iff.0h2v.s8.d5cad21da13c from=translated src=- shape=398f5d95 vocab=5722df02
+-/
 lemma Submodule.mem_E8 {R : Type*} [Field R] [NeZero (2 : R)] {v : Fin 8 → R} :
     v ∈ E8 R ↔
       ((∀ i, ∃ n : ℤ, n = v i) ∨ (∀ i, ∃ n : ℤ, Odd n ∧ n = 2 • v i))
         ∧ ∑ i, v i ≡ 0 [PMOD 2] := by
   simp [E8]
 
+/--
+@isnad1 id=iff.0h2v.s9.996487d910f7 from=translated src=- shape=89f472ba vocab=caa0d939
+-/
 lemma Submodule.mem_E8' {R : Type*} [Field R] [NeZero (2 : R)] {v : Fin 8 → R} :
     v ∈ E8 R ↔
       ((∀ i, ∃ n : ℤ, Even n ∧ n = 2 • v i) ∨ (∀ i, ∃ n : ℤ, Odd n ∧ n = 2 • v i))
@@ -190,6 +205,9 @@ lemma Submodule.mem_E8' {R : Type*} [Field R] [NeZero (2 : R)] {v : Fin 8 → R}
      fun ⟨n, hn⟩ ↦ ⟨2 * n, ⟨even_two_mul n, by simp [hn]⟩⟩⟩
   simp_rw [this, mem_E8]
 
+/--
+@isnad1 id=iff.0h2v.s8.a2d016e82385 from=translated src=- shape=e3e89147 vocab=dc25d91a
+-/
 lemma Submodule.mem_E8'' {R : Type*} [Field R] [NeZero (2 : R)] {v : Fin 8 → R} :
     v ∈ E8 R ↔
       ((∀ i, ∃ n : ℤ, n = v i) ∨ (∀ i, ∃ n : ℤ, n + 2⁻¹ = v i))
@@ -210,6 +228,9 @@ lemma Submodule.mem_E8'' {R : Type*} [Field R] [NeZero (2 : R)] {v : Fin 8 → R
     rw [← hk]
     simp [NeZero.ne]
 
+/--
+@isnad1 id=eq.0h1v.s9.db7cd21c477b from=translated src=- shape=ae328eae vocab=9c3e0e67
+-/
 theorem Submodule.E8_eq_sup (R : Type*) [Field R] [CharZero R] :
     E8 R = (evenLattice R 8 ⊔ Submodule.span ℤ {fun _ ↦ (2⁻¹ : R)}) := by
   refine le_antisymm ?h1 ?h2
@@ -265,6 +286,9 @@ def _root_.Tengoku.SpherePackingOrig.E8Matrix (R : Type*) [Field R] : Matrix (Fi
     0,   0,   0,   0,   0,  -1,   1,   0;
   2⁻¹, 2⁻¹, 2⁻¹, 2⁻¹, 2⁻¹, 2⁻¹, 2⁻¹, 2⁻¹]
 
+/--
+@isnad1 id=mem.0h2v.s8.98b93bfd6c51 from=translated src=- shape=2e48f48b vocab=56f3cf1b
+-/
 lemma _root_.Tengoku.SpherePackingOrig.E8Matrix_row_mem_E8 [Field R] [CharZero R] :
     ∀ i, (E8Matrix R).row i ∈ Submodule.E8 R := by
   rw [Fin.forall_fin_succ']
@@ -282,19 +306,31 @@ lemma _root_.Tengoku.SpherePackingOrig.E8Matrix_row_mem_E8 [Field R] [CharZero R
   have hneg1 : ∃ n : ℤ, (n : R) = -1 := ⟨-1, by simp⟩
   simp [Fin.forall_fin_succ, E8Matrix, Submodule.mem_evenLattice, h2, hneg1, Fin.sum_univ_eight]
 
+/--
+@isnad1 id=eq.0h1v.s6.1133ee7a9e9e from=translated src=- shape=e27e0854 vocab=ad6e9b65
+-/
 lemma _root_.Tengoku.SpherePackingOrig.E8Matrix_eq_cast (R : Type*) [Field R] [CharZero R] :
     E8Matrix R = (E8Matrix ℚ).map (Rat.castHom R) := by
   rw [← Matrix.ext_iff]
   norm_num [Fin.forall_fin_succ, E8Matrix]
 
+/--
+@isnad1 id=blocktri.0h1v.s7.2e8212f98e4b from=translated src=- shape=dd955b2e vocab=298c23b5
+-/
 lemma _root_.Tengoku.SpherePackingOrig.lowerTriangular_E8Matrix {R : Type*} [Field R] :
     (E8Matrix R).BlockTriangular OrderDual.toDual := by
   simp [Matrix.BlockTriangular, E8Matrix, Fin.forall_fin_succ]
 
+/--
+@isnad1 id=eq.0h1v.s6.90d631c0b6ec from=translated src=- shape=9b3dd9b9 vocab=964021f8
+-/
 theorem _root_.Tengoku.SpherePackingOrig.E8Matrix_unimodular (R : Type*) [Field R] [NeZero (2 : R)] : (E8Matrix R).det = 1 := by
   rw [Matrix.det_of_isLowerTriangular _ lowerTriangular_E8Matrix]
   simp [E8Matrix, Fin.prod_univ_eight, (NeZero.ne (2 : R))]
 
+/--
+@isnad1 id=le.0h1v.s7.108adf8c76c4 from=translated src=- shape=8b1d3e8e vocab=2c94be4f
+-/
 theorem _root_.Tengoku.SpherePackingOrig.range_E8Matrix_row_subset (R : Type*) [Field R] [CharZero R] :
     Set.range (E8Matrix R).row ⊆ Submodule.E8 R := by
   simpa [Set.subset_def] using E8Matrix_row_mem_E8 (R := R)
@@ -398,6 +434,9 @@ private lemma exists_cast_eq_vecMul_E8Inverse {R : Type*} [Field R] [CharZero R]
   rw [funext_iff]
   simp [Fin.forall_fin_succ, *]
 
+/--
+@isnad1 id=eq.0h1v.s7.244b47e1c79e from=translated src=- shape=f12161c1 vocab=80fd1441
+-/
 theorem _root_.Tengoku.SpherePackingOrig.span_E8Matrix (R : Type*) [Field R] [CharZero R] :
     Submodule.span ℤ (Set.range (E8Matrix R).row) = Submodule.E8 R := by
   apply Submodule.span_eq_of_le
@@ -423,10 +462,16 @@ def E8.inn : Matrix (Fin 8) (Fin 8) ℤ :=
     0, 0, 0, 0, 0, -1, 2, 0;
     1, 0, 0, 0, 0, 0, 0, 2]
 
+/--
+@isnad1 id=eq.0h0v.s6.f7bbe00daff1 from=translated src=- shape=54839436 vocab=2241ac0b
+-/
 lemma _root_.Tengoku.SpherePackingOrig.E8Matrix_mul_E8Matrix_transpose_rat :
     E8Matrix ℚ * (E8Matrix ℚ).transpose = E8.inn.map (↑) := by
   decide +kernel
 
+/--
+@isnad1 id=eq.0h1v.s7.afa08ebe7db5 from=translated src=- shape=af486dbb vocab=a073b186
+-/
 lemma _root_.Tengoku.SpherePackingOrig.E8Matrix_mul_E8Matrix_transpose [Field R] [CharZero R] :
     E8Matrix R * (E8Matrix R).transpose = E8.inn.map (↑) := by
   rw [E8Matrix_eq_cast, ← Matrix.transpose_map, ← Matrix.map_mul,
@@ -435,6 +480,9 @@ lemma _root_.Tengoku.SpherePackingOrig.E8Matrix_mul_E8Matrix_transpose [Field R]
   ext n
   simp
 
+/--
+@isnad1 id=eq.0h3v.s6.741f4fdfff5a from=translated src=- shape=6a58e748 vocab=ef3e5ead
+-/
 lemma _root_.Tengoku.SpherePackingOrig.dotProduct_eq_inn {R : Type*} [Field R] [CharZero R] (i j : Fin 8) :
     (E8Matrix R).row i ⬝ᵥ (E8Matrix R).row j = E8.inn i j := by
   have : (E8Matrix R * (E8Matrix R).transpose) i j = (E8Matrix R).row i ⬝ᵥ (E8Matrix R).row j := by
@@ -443,10 +491,16 @@ lemma _root_.Tengoku.SpherePackingOrig.dotProduct_eq_inn {R : Type*} [Field R] [
   rw [← this, E8Matrix_mul_E8Matrix_transpose]
   simp
 
+/--
+@isnad1 id=ex.0h3v.s6.192d20fefd88 from=translated src=- shape=7edb89c6 vocab=f3e0eea3
+-/
 lemma _root_.Tengoku.SpherePackingOrig.dotProduct_is_integer {R : Type*} [Field R] [CharZero R] (i j : Fin 8) :
     ∃ z : ℤ, z = (E8Matrix R).row i ⬝ᵥ (E8Matrix R).row j :=
   ⟨_, (dotProduct_eq_inn _ _).symm⟩
 
+/--
+@isnad1 id=ex.2h3v.s9.c2c739485686 from=translated src=- shape=267b68f1 vocab=f1c037ea
+-/
 theorem _root_.Tengoku.SpherePackingOrig.E8_integral {R : Type*} [Field R] [CharZero R] (v w : Fin 8 → R)
     (hv : v ∈ Submodule.E8 R) (hw : w ∈ Submodule.E8 R) :
     ∃ z : ℤ, z = v ⬝ᵥ w := by
@@ -458,6 +512,9 @@ theorem _root_.Tengoku.SpherePackingOrig.E8_integral {R : Type*} [Field R] [Char
   norm_cast
   simp
 
+/--
+@isnad1 id=ex.1h2v.s8.7454c5ff5d04 from=translated src=- shape=4c7473fb vocab=94caf59d
+-/
 theorem _root_.Tengoku.SpherePackingOrig.E8_integral_self {R : Type*} [Field R] [CharZero R] (v : Fin 8 → R)
     (hv : v ∈ Submodule.E8 R) :
     ∃ z : ℤ, Even z ∧ z = v ⬝ᵥ v := by
@@ -477,12 +534,18 @@ end E8_basis
 
 open InnerProductSpace RCLike
 
+/--
+@isnad1 id=ex.1h1v.s8.798126c63b1b from=translated src=- shape=5c05883b vocab=ee1c34d3
+-/
 lemma _root_.Tengoku.SpherePackingOrig.E8_norm_eq_sqrt_even (v : Fin 8 → ℝ) (hv : v ∈ Submodule.E8 ℝ) :
     ∃ n : ℤ, Even n ∧ n = ‖WithLp.toLp 2 v‖ ^ 2 := by
   rw [← real_inner_self_eq_norm_sq]
   change ∃ n : ℤ, Even n ∧ n = v ⬝ᵥ v
   exact E8_integral_self _ hv
 
+/--
+@isnad1 id=or.1h1v.s8.24fd3fb8c7d4 from=translated src=- shape=6940dbd1 vocab=e86bf96c
+-/
 lemma _root_.Tengoku.SpherePackingOrig.E8_norm_lower_bound (v : Fin 8 → ℝ) (hv : v ∈ Submodule.E8 ℝ) :
     v = 0 ∨ √2 ≤ ‖WithLp.toLp 2 v‖ := by
   rw [or_iff_not_imp_left, ← ne_eq]
@@ -499,6 +562,9 @@ lemma _root_.Tengoku.SpherePackingOrig.E8_norm_lower_bound (v : Fin 8 → ℝ) (
 noncomputable abbrev _root_.Tengoku.SpherePackingOrig.E8Lattice : Submodule ℤ (EuclideanSpace ℝ (Fin 8)) :=
   (Submodule.E8 ℝ).map (WithLp.linearEquiv 2 ℤ (Fin 8 → ℝ)).symm.toLinearMap
 
+/--
+@isnad1 id=eq.0h0v.s10.1c219f8d0019 from=translated src=- shape=a7e0cfac vocab=1c17553d
+-/
 lemma _root_.Tengoku.SpherePackingOrig.span_E8Matrix_eq_E8Lattice :
     Submodule.span ℤ
       (Set.range fun i ↦ (WithLp.linearEquiv 2 ℤ (Fin 8 → ℝ)).symm ((E8Matrix ℝ).row i)) =
@@ -511,6 +577,9 @@ lemma _root_.Tengoku.SpherePackingOrig.span_E8Matrix_eq_E8Lattice :
       (⇑(WithLp.linearEquiv 2 ℤ (Fin 8 → ℝ)).symm.toLinearMap : (Fin 8 → ℝ) → _) := rfl
   rw [heq, hcoe, ← Submodule.map_span, span_E8Matrix ℝ]
 
+/--
+@isnad1 id=eq.1h4v.s7.2a74140035f0 from=translated src=- shape=c45a7351 vocab=e6b1ced7
+-/
 lemma Submodule.span_restrict {ι M : Type*}
     [AddCommMonoid M] [Module ℤ M]
     (p : Submodule ℤ M)

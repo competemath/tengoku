@@ -40,6 +40,9 @@ section aux_lemmas
 
 variable {d : ℕ} (S : PeriodicSpherePacking d) (D : Set (EuclideanSpace ℝ (Fin d)))
 
+/--
+@isnad1 id=isbounde.1h3v.s7.82d6d3ec4493 from=translated src=- shape=d850e941 vocab=4221f521
+-/
 lemma _root_.Tengoku.SpherePackingOrig.aux1 (hD_isBounded : IsBounded D) :
     IsBounded (⋃ x ∈ S.centers ∩ D, ball x (S.separation / 2)) := by
   apply isBounded_iff_forall_norm_le.mpr
@@ -53,6 +56,9 @@ lemma _root_.Tengoku.SpherePackingOrig.aux1 (hD_isBounded : IsBounded D) :
   specialize hL y hy.right
   exact (norm_le_norm_add_norm_sub' x y).trans (by gcongr)
 
+/--
+@isnad1 id=pairwise.0h3v.s7.680751d42862 from=translated src=- shape=7c6b55b4 vocab=c1150d6c
+-/
 lemma _root_.Tengoku.SpherePackingOrig.aux2 (D : Set (EuclideanSpace ℝ (Fin d))) :
     Set.PairwiseDisjoint (S.centers ∩ D) (fun x ↦ ball x (S.separation / 2)) := by
   intro x hx y hy hxy
@@ -60,6 +66,9 @@ lemma _root_.Tengoku.SpherePackingOrig.aux2 (D : Set (EuclideanSpace ℝ (Fin d)
   rw [add_halves]
   exact S.centers_dist' _ _ hx.left hy.left hxy
 
+/--
+@isnad1 id=finite.5h5v.s9.ac3fba2bfbd4 from=translated src=- shape=6b9468e1 vocab=df0400a9
+-/
 theorem _root_.Tengoku.SpherePackingOrig.aux3 {ι τ : Type*} {s : Set ι} {f : ι → Set (EuclideanSpace ℝ τ)} {c : ℝ≥0∞} (hc : 0 < c)
     [Fintype τ] [NullSingletonClass (volume : Measure (EuclideanSpace ℝ τ))]
     (h_measurable : ∀ x ∈ s, MeasurableSet (f x))
@@ -103,6 +112,9 @@ theorem _root_.Tengoku.SpherePackingOrig.aux3 {ι τ : Type*} {s : Set ι} {f : 
       exact h_disjoint hx hy (by simpa using hxy)
     · exact fun ⟨x, hx⟩ ↦ h_measurable x hx
 
+/--
+@isnad1 id=finite.2h3v.s6.d4b2b4953ddb from=translated src=- shape=17731929 vocab=8299ba44
+-/
 lemma _root_.Tengoku.SpherePackingOrig.aux4 (hD_isBounded : IsBounded D) (hd : 0 < d) : Finite ↑(S.centers ∩ D) := by
   haveI : Nonempty (Fin d) := Fin.pos_iff_nonempty.mp hd
   apply aux3 (c := volume (ball (0 : EuclideanSpace ℝ (Fin d)) (S.separation / 2))) ?_ ?_
@@ -117,11 +129,17 @@ lemma _root_.Tengoku.SpherePackingOrig.aux4 (hD_isBounded : IsBounded D) (hd : 0
   · intros
     exact measurableSet_ball
 
+/--
+@isnad1 id=finite.1h4v.s9.b5724899c767 from=translated src=- shape=97e01311 vocab=3e9be476
+-/
 lemma _root_.Tengoku.SpherePackingOrig.aux4' {ι : Type*} [Finite ι] (b : Basis ι ℤ S.lattice) (hd : 0 < d) :
     Finite ↑(S.centers ∩ fundamentalDomain (b.ofZLatticeBasis ℝ _)) :=
   aux4 S _ (ZSpan.fundamentalDomain_isBounded _) hd
 
 open scoped Pointwise in
+/--
+@isnad1 id=finite.1h5v.s10.241b600288a5 from=translated src=- shape=27da78ed vocab=3ae7c76d
+-/
 lemma _root_.Tengoku.SpherePackingOrig.aux4''
     {ι : Type*} [Finite ι] (b : Basis ι ℤ S.lattice) (hd : 0 < d) (v : EuclideanSpace ℝ (Fin d)) :
     Finite ↑(S.centers ∩ (v +ᵥ fundamentalDomain (b.ofZLatticeBasis ℝ _))) :=
@@ -134,6 +152,9 @@ variable {d : ℕ} (S : PeriodicSpherePacking d)
 open scoped Pointwise
 
 -- TODO: rename + move
+/--
+@isnad1 id=mem.0h5v.s9.74a74c4e65e8 from=translated src=- shape=002b32b0 vocab=681466bf
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.fract_centers
     {ι : Type*} [Fintype ι] (b : Basis ι ℤ S.lattice) (s : S.centers) :
     fract (b.ofZLatticeBasis ℝ _) s.val ∈ S.centers := by
@@ -143,6 +164,9 @@ theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.fract_centers
   apply S.lattice_action (neg_mem this) s.prop
 
 -- TODO: rename + move
+/--
+@isnad1 id=r.0h5v.s10.2ddd0ad72eba from=translated src=- shape=62766709 vocab=84225365
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.orbitRel_fract
     {ι : Type*} [Fintype ι] (b : Basis ι ℤ S.lattice) (a : S.centers) :
     (S.addAction.orbitRel).r ⟨fract (b.ofZLatticeBasis ℝ _) a, S.fract_centers _ _⟩ a := by
@@ -191,6 +215,9 @@ noncomputable def Tengoku.SpherePackingOrig.PeriodicSpherePacking.numReps' (S : 
   letI := S.instFintypeNumReps' hd hD_isBounded
   Fintype.card ↑(S.centers ∩ D)
 
+/--
+@isnad1 id=le.2h3v.s6.3cd9ec494cee from=translated src=- shape=c23e4a5e vocab=c0b59c73
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.numReps'_nonneg (S : PeriodicSpherePacking d) (hd : 0 < d)
   {D : Set (EuclideanSpace ℝ (Fin d))} (hD_isBounded : IsBounded D) :
   0 ≤ S.numReps' hd hD_isBounded := by
@@ -249,6 +276,9 @@ private theorem hD_isAddFundamentalDomain
       norm_num at hg
     · exact fun _ ↦ quasiMeasurePreserving_add_left _ _
 
+/--
+@isnad1 id=le.2h5v.s11.3bfb1a2d68da from=translated src=- shape=18f45f23 vocab=2e2129f0
+-/
 theorem _root_.Tengoku.SpherePackingOrig.aux7 (hD_unique_covers : ∀ x, ∃! g : S.lattice, g +ᵥ x ∈ D) (hL : ∀ x ∈ D, ‖x‖ ≤ L) :
     ball 0 (R - L) ⊆ ⋃ x ∈ ↑S.lattice ∩ ball (0 : EuclideanSpace ℝ (Fin d)) R, (x +ᵥ D) := by
   intro x hx
@@ -274,6 +304,9 @@ instance (E : Type*) [AddCommGroup E] [MeasurableSpace E] [MeasurableAdd E] [Mod
   inferInstanceAs <| VAddInvariantMeasure s.toAddSubgroup E μ
 
 -- Theorem 2.2, lower bound
+/--
+@isnad1 id=le.4h5v.s11.cf07f4ffbebc from=translated src=- shape=02142b3a vocab=047c31f7
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.aux2_ge
     (hD_unique_covers : ∀ x, ∃! g : S.lattice, g +ᵥ x ∈ D) (hD_measurable : MeasurableSet D)
     (hL : ∀ x ∈ D, ‖x‖ ≤ L) (hd : 0 < d) :
@@ -311,6 +344,9 @@ theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.aux2_ge
     rw [← lt_top_iff_ne_top]
     exact Bornology.IsBounded.measure_lt_top (isBounded_iff_forall_norm_le.mpr ⟨L, hL⟩)
 
+/--
+@isnad1 id=le.2h5v.s11.c4497fa1e233 from=translated src=- shape=75c713a6 vocab=5d0c7cc7
+-/
 theorem _root_.Tengoku.SpherePackingOrig.aux8 (hD_unique_covers : ∀ x, ∃! g : S.lattice, g +ᵥ x ∈ D) (hL : ∀ x ∈ D, ‖x‖ ≤ L) :
     ⋃ x ∈ ↑S.lattice ∩ ball (0 : EuclideanSpace ℝ (Fin d)) R, (x +ᵥ D) ⊆ ball 0 (R + L) := by
   intro x hx
@@ -326,6 +362,9 @@ theorem _root_.Tengoku.SpherePackingOrig.aux8 (hD_unique_covers : ∀ x, ∃! g 
     _ < R + L := add_lt_add_of_lt_of_le hi_ball this
 
 -- Theorem 2.2, upper bound
+/--
+@isnad1 id=le.4h5v.s11.46b2ef4ede65 from=translated src=- shape=6697c91b vocab=32661d80
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.aux2_le
     (hD_unique_covers : ∀ x, ∃! g : S.lattice, g +ᵥ x ∈ D) (hD_measurable : MeasurableSet D)
     (hL : ∀ x ∈ D, ‖x‖ ≤ L) (hd : 0 < d) :
@@ -369,6 +408,9 @@ open ZSpan
 variable (b : Basis ι ℤ S.lattice)
 
 -- Theorem 2.2 lower bound, in terms of fundamental domain of Z-lattice
+/--
+@isnad1 id=le.2h6v.s11.e9c94bd80d08 from=translated src=- shape=0ed97f7a vocab=20334d7a
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.aux2_ge'
     (hL : ∀ x ∈ fundamentalDomain (b.ofZLatticeBasis ℝ _), ‖x‖ ≤ L) (hd : 0 < d) :
     (↑S.lattice ∩ ball (0 : EuclideanSpace ℝ (Fin d)) R).encard
@@ -386,6 +428,9 @@ theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.aux2_ge'
     exact hy
 
 -- Theorem 2.2 upper bound, in terms of fundamental domain of Z-lattice
+/--
+@isnad1 id=le.2h6v.s11.207bef3b602e from=translated src=- shape=ad5c1781 vocab=d5060d59
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.aux2_le'
     (hL : ∀ x ∈ fundamentalDomain (b.ofZLatticeBasis ℝ _), ‖x‖ ≤ L) (hd : 0 < d) :
     (↑S.lattice ∩ ball (0 : EuclideanSpace ℝ (Fin d)) R).encard
@@ -421,6 +466,9 @@ open Asymptotics Filter ENNReal EuclideanSpace
 
 -- Credits to Bhavik Mehta for this <3 my original code is 92 lines long x)
 
+/--
+@isnad1 id=iff.0h4v.s5.9e150625bd6b from=translated src=- shape=0cd7fdf0 vocab=4be8a881
+-/
 theorem Filter.map_add_atTop_eq' {β : Type*} {f : ℝ → β} (C : ℝ) (α : Filter β) :
     Tendsto f atTop α ↔ Tendsto (fun x ↦ f (x + C)) atTop α := by
   constructor <;> intro hf
@@ -448,6 +496,9 @@ end DensityEqFdDensity
 
 section ConstantEqNormalizedConstant
 
+/--
+@isnad1 id=eq.1h1v.s6.573857301828 from=translated src=- shape=9a9042af vocab=0b585a84
+-/
 theorem _root_.Tengoku.SpherePackingOrig.periodic_constant_eq_periodic_constant_normalized (hd : 0 < d) :
     PeriodicSpherePackingConstant d = ⨆ (S : PeriodicSpherePacking d) (_ : S.separation = 1),
     S.density := by
@@ -472,6 +523,9 @@ end ConstantEqNormalizedConstant
 
 section Disjoint_Covering_of_Centers
 
+/--
+@isnad1 id=existsun.1h4v.s11.a6c548ea3fcd from=translated src=- shape=b5d8d6e0 vocab=b870db9f
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.unique_covers_of_centers (S : PeriodicSpherePacking d) -- (hd : 0 < d)
   {D : Set (EuclideanSpace ℝ (Fin d))} -- (hD_isBounded : IsBounded D)
   (hD_unique_covers : ∀ x, ∃! g : S.lattice, g +ᵥ x ∈ D) -- (hD_measurable : MeasurableSet D)
@@ -486,6 +540,9 @@ theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.unique_covers_of_centers
   · intro a ha hmem
     exact hg₂ a ha hmem
 
+/--
+@isnad1 id=eq.1h3v.s11.a210524995fd from=translated src=- shape=0a8d7f1b vocab=1fc56228
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.centers_union_over_lattice (S : PeriodicSpherePacking d)
     {D : Set (EuclideanSpace ℝ (Fin d))}
     (hD_unique_covers : ∀ x, ∃! g : S.lattice, g +ᵥ x ∈ D) :
@@ -556,12 +613,18 @@ variable (S : PeriodicSpherePacking d) (b : Basis (Fin d) ℤ S.lattice)
 
 -- Note that we have `ZSpan.fundamentalDomain_isBounded`. We can use this to prove the following,
 -- which is necessary for `PeriodicSpherePacking.density_eq`.
+/--
+@isnad1 id=ex.0h3v.s9.d84994446bbc from=translated src=- shape=e7f74b35 vocab=bd57d726
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.exists_bound_on_fundamental_domain :
   ∃ L : ℝ, ∀ x ∈ fundamentalDomain (b.ofZLatticeBasis ℝ _), ‖x‖ ≤ L :=
   isBounded_iff_forall_norm_le.1 (fundamentalDomain_isBounded (Basis.ofZLatticeBasis ℝ S.lattice b))
 
 -- Note that we have `ZSpan.exist_unique_vadd_mem_fundamentalDomain`. We can use this to prove the
 -- following.
+/--
+@isnad1 id=existsun.0h4v.s11.1d70f0ce69d8 from=translated src=- shape=62515fe2 vocab=d2bdfd00
+-/
 theorem Tengoku.SpherePackingOrig.PeriodicSpherePacking.fundamental_domain_unique_covers :
    ∀ x, ∃! g : S.lattice, g +ᵥ x ∈ fundamentalDomain (b.ofZLatticeBasis ℝ _) := by
   have : S.lattice = span ℤ (Set.range (b.ofZLatticeBasis ℝ _)) :=

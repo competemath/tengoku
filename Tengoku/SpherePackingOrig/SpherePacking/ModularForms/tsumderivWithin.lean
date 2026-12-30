@@ -26,6 +26,9 @@ open scoped Interval Real NNReal ENNReal Topology BigOperators Nat
 noncomputable def _root_.Tengoku.SpherePackingOrig.cts_exp_two_pi_n (K : Set ℂ) : ContinuousMap K ℂ where
   toFun := fun r : K => Complex.exp (2 * ↑π * Complex.I * r)
 
+/--
+@isnad1 id=hasderiv.5h4v.s8.73ea1f880f5c from=translated src=- shape=5e5733d4 vocab=66c64c90
+-/
 theorem _root_.Tengoku.SpherePackingOrig.hasDerivAt_tsum_fun {α : Type _} (f : α → ℂ → ℂ)
     {s : Set ℂ} (hs : IsOpen s) (x : ℂ) (hx : x ∈ s)
     (hf : ∀ y : ℂ, y ∈ s → Summable fun n : α => f n y)
@@ -62,6 +65,9 @@ theorem _root_.Tengoku.SpherePackingOrig.hasDerivAt_tsum_fun {α : Type _} (f : 
     apply (hf2 q ⟨r, hr⟩).differentiableWithinAt
   exact IsOpen.mem_nhds hs hr
 
+/--
+@isnad1 id=ex.2h2v.s7.223b165130c5 from=translated src=- shape=3097a205 vocab=68952e5e
+-/
 theorem _root_.Tengoku.SpherePackingOrig.iter_deriv_comp_bound3 (K : Set ℂ) (hK1 : K ⊆ {z : ℂ | 0 < z.im}) (hK2 : IsCompact K)
     (k : ℕ) :
     ∃ u : ℕ → ℝ,

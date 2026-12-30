@@ -29,6 +29,9 @@ def _root_.Tengoku.SpherePackingOrig.E₂ : ℍ → ℂ := EisensteinSeries.E2
 /-- Compatibility alias for Mathlib's `EisensteinSeries.D2`.-/
 def _root_.Tengoku.SpherePackingOrig.D₂ (γ : SL(2, ℤ)) : ℍ → ℂ := EisensteinSeries.D2 γ
 
+/--
+@isnad1 id=eq.0h1v.s7.038a310127d6 from=translated src=- shape=908884a8 vocab=94cf0240
+-/
 lemma _root_.Tengoku.SpherePackingOrig.G2_q_exp (z : ℍ) : G₂ z = (2 * riemannZeta 2) - 8 * π ^ 2 *
     ∑' n : ℕ+, sigma 1 n * cexp (2 * π * Complex.I * n * z) := by
   calc
@@ -44,12 +47,17 @@ lemma _root_.Tengoku.SpherePackingOrig.G2_q_exp (z : ℍ) : G₂ z = (2 * rieman
           congr 1
           ring_nf
 
-/-- E₂ is 1-periodic: E₂(z + 1) = E₂(z).-/
+/-- E₂ is 1-periodic: E₂(z + 1) = E₂(z).
+@isnad1 id=eq.0h1v.s5.0bff21335e6f from=translated src=- shape=ba65eac2 vocab=bf0922ff
+-/
 lemma _root_.Tengoku.SpherePackingOrig.E₂_periodic (z : ℍ) : E₂ ((1 : ℝ) +ᵥ z) = E₂ z := by
   have h := congrFun (EisensteinSeries.E2_slash_action ModularGroup.T) z
   rw [modular_slash_T_apply] at h
   simpa [E₂, EisensteinSeries.D2_T] using h
 
+/--
+@isnad1 id=eq.0h1v.s6.0ab1ed72c536 from=translated src=- shape=745bca21 vocab=c2b76844
+-/
 lemma _root_.Tengoku.SpherePackingOrig.E₂_transform (z : ℍ) : (E₂ ∣[(2 : ℤ)] ModularGroup.S) z =
     E₂ z + 6 / (π * Complex.I * z) := by
   have h := congrFun (EisensteinSeries.E2_slash_action ModularGroup.S) z
@@ -68,12 +76,16 @@ lemma _root_.Tengoku.SpherePackingOrig.E₂_transform (z : ℍ) : (E₂ ∣[(2 :
       ring_nf
       simp [Complex.I_sq, add_comm]
 
-/-- E₂ transforms under SL(2,ℤ) as: E₂ ∣[2] γ = E₂ - α • D₂ γ where α = 1/(2ζ(2)).-/
+/-- E₂ transforms under SL(2,ℤ) as: E₂ ∣[2] γ = E₂ - α • D₂ γ where α = 1/(2ζ(2)).
+@isnad1 id=eq.0h1v.s7.6848b5f16d49 from=translated src=- shape=0dee3394 vocab=c9efd890
+-/
 lemma _root_.Tengoku.SpherePackingOrig.E₂_slash_transform (γ : SL(2, ℤ)) :
     (E₂ ∣[(2 : ℤ)] γ) = E₂ - (1 / (2 * riemannZeta 2)) • D₂ γ := by
   simpa [E₂, D₂] using (EisensteinSeries.E2_slash_action γ)
 
-/-- E₂ transforms under S as: E₂(-1/z) = z² · (E₂(z) + 6/(πIz)).-/
+/-- E₂ transforms under S as: E₂(-1/z) = z² · (E₂(z) + 6/(πIz)).
+@isnad1 id=eq.0h1v.s7.fb451907fb61 from=translated src=- shape=bfe14996 vocab=53c9ee7c
+-/
 lemma _root_.Tengoku.SpherePackingOrig.E₂_S_transform (z : ℍ) :
     E₂ (ModularGroup.S • z) = z ^ 2 * (E₂ z + 6 / (π * Complex.I * z)) := by
   have h := E₂_transform z
@@ -83,6 +95,9 @@ lemma _root_.Tengoku.SpherePackingOrig.E₂_S_transform (z : ℍ) :
   -- `only` is required here; without it simp rewrites the congrArg term structure
   simpa only [mul_assoc, inv_mul_cancel₀ hz2, mul_one] using congrArg (· * ((z : ℂ) * (z : ℂ))) h
 
+/--
+@isnad1 id=eq.0h1v.s8.6d79ae829a6f from=translated src=- shape=89e532c8 vocab=c14d33ec
+-/
 lemma _root_.Tengoku.SpherePackingOrig.tsum_eq_tsum_sigma (z : ℍ) : ∑' n : ℕ, (n + 1) *
     cexp (2 * π * Complex.I * (n + 1) * z) / (1 - cexp (2 * π * Complex.I * (n + 1) * z)) =
     ∑' n : ℕ, sigma 1 (n + 1) * cexp (2 * π * Complex.I * (n + 1) * z) := by
@@ -125,6 +140,9 @@ lemma _root_.Tengoku.SpherePackingOrig.tsum_eq_tsum_sigma (z : ℍ) : ∑' n : �
             ring
           simp [g, hpow]
 
+/--
+@isnad1 id=eq.0h1v.s7.3e3fe6520798 from=translated src=- shape=656dae2e vocab=1ab69721
+-/
 lemma _root_.Tengoku.SpherePackingOrig.E₂_eq (z : UpperHalfPlane) : E₂ z =
     1 - 24 * ∑' n : ℕ+, ↑n * cexp (2 * π * Complex.I * n * z) /
                         (1 - cexp (2 * π * Complex.I * n * z)) := by
