@@ -2,7 +2,6 @@
 import Tengoku.Leancamcombi
 import Tengoku.LeanFormalizationOfAnInequalityForStronglyRegularGraphs
 import Tengoku
-import Tengoku.ChandraFurstLipton
 import Tengoku.Polyfun
 import Tengoku.MerelyTrue
 import Tengoku.SpherePackingOrig
