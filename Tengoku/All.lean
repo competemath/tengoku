@@ -5,7 +5,6 @@ import Tengoku.Leanmodularforms
 import Tengoku.LeanFormalizationOfAnInequalityForStronglyRegularGraphs
 import Tengoku.Fagin
 import Tengoku
-import Tengoku.ChandraFurstLipton
 import Tengoku.Polyfun
 import Tengoku.MerelyTrue
 import Tengoku.SpherePackingOrig
