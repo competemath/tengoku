@@ -25,12 +25,16 @@ attribute [local instance] Classical.propDecidable
 
 noncomputable section
 
-/-- On seg 0: `γ(t) - ρ` has `re = 1`.-/
+/-- On seg 0: `γ(t) - ρ` has `re = 1`.
+@isnad1 id=eq.1h2v.s5.6f9cce54dc03 from=translated src=- shape=ebb455ee vocab=62597c95
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundary_H_sub_rho_seg0_re (H : ℝ) {t : ℝ} (ht : t ≤ 1) :
     (fdBoundary_H H t - ellipticPointRho).re = 1 := by
   rw [fdBoundary_H_seg1 H ht]; simp [ellipticPointRho, ellipticPointRho']; ring
 
-/-- On seg 0: `γ(t) - ρ ∈ slitPlane` since `re = 1 > 0`.-/
+/-- On seg 0: `γ(t) - ρ ∈ slitPlane` since `re = 1 > 0`.
+@isnad1 id=mem.1h2v.s5.7770999f9a40 from=translated src=- shape=a199ed25 vocab=c1c669b2
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundary_H_sub_rho_seg0_slitPlane (H : ℝ) {t : ℝ} (ht : t ≤ 1) :
     fdBoundary_H H t - ellipticPointRho ∈ slitPlane :=
   Complex.mem_slitPlane_iff.mpr <| Or.inl <| by
@@ -45,7 +49,9 @@ private lemma re_arc_sub_rho (θ : ℝ) :
     Complex.div_ofNat_re, Complex.div_ofNat_im, zero_div]; ring
 
 /-- On seg 1: `γ(t) - ρ` has `re = cos(θ(t)) + 1/2` where `θ ∈ [π/3, π/2]`,
-    so `cos(θ) ∈ [0, 1/2]` and `re ∈ [1/2, 1] > 0`.-/
+    so `cos(θ) ∈ [0, 1/2]` and `re ∈ [1/2, 1] > 0`.
+@isnad1 id=lt.2h2v.s5.1f195e475723 from=translated src=- shape=ddd3a73c vocab=517a4127
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundary_H_sub_rho_seg1_re (H : ℝ) {t : ℝ} (ht1 : 1 < t) (ht2 : t ≤ 2) :
     (fdBoundary_H H t - ellipticPointRho).re > 0 := by
   rw [fdBoundary_H_seg2 H (not_le.mpr ht1) ht2]
@@ -59,7 +65,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundary_H_sub_rho_seg1_re (H : ℝ) {
   linarith
 
 /-- On seg 2 (t ∈ (2, 3)): `γ(t) - ρ` has `re = cos(θ(t)) + 1/2 > 0` since
-    `θ ∈ (π/2, 2π/3)` gives `cos ∈ (-1/2, 0)` hence `re ∈ (0, 1/2)`.-/
+    `θ ∈ (π/2, 2π/3)` gives `cos ∈ (-1/2, 0)` hence `re ∈ (0, 1/2)`.
+@isnad1 id=lt.2h2v.s5.e6ea57e9e1f4 from=translated src=- shape=6c58f908 vocab=b04880a4
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundary_H_sub_rho_seg2_re (H : ℝ) {t : ℝ} (ht2 : 2 < t) (ht3 : t < 3) :
     (fdBoundary_H H t - ellipticPointRho).re > 0 := by
   rw [fdBoundary_H_seg3 H (by linarith) (by linarith) (le_of_lt ht3)]
@@ -74,7 +82,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundary_H_sub_rho_seg2_re (H : ℝ) {
       (by nlinarith [Real.pi_pos]) (by simp only [hθ_def]; nlinarith [Real.pi_pos])
   linarith
 
-/-- On seg 3 (t ∈ (3, 4]): `γ(t) - ρ = (y(t) - √3/2)I` with `y > √3/2`, so `im > 0`.-/
+/-- On seg 3 (t ∈ (3, 4]): `γ(t) - ρ = (y(t) - √3/2)I` with `y > √3/2`, so `im > 0`.
+@isnad1 id=mem.3h2v.s6.2d5f56d1a670 from=translated src=- shape=647cb63b vocab=eaec8036
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundary_H_sub_rho_seg3_slitPlane (H : ℝ) (hH : Real.sqrt 3 / 2 < H)
     {t : ℝ} (ht3 : 3 < t) (ht4 : t ≤ 4) :
     fdBoundary_H H t - ellipticPointRho ∈ slitPlane := by
@@ -86,7 +96,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundary_H_sub_rho_seg3_slitPlane (H :
   simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im]
   nlinarith
 
-/-- On seg 4: `γ(t) - ρ` has `im = H - √3/2 > 0` for `H > √3/2`.-/
+/-- On seg 4: `γ(t) - ρ` has `im = H - √3/2 > 0` for `H > √3/2`.
+@isnad1 id=mem.3h2v.s6.108429c53235 from=translated src=- shape=647cb63b vocab=eaec8036
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundary_H_sub_rho_seg4_slitPlane (H : ℝ) (hH : Real.sqrt 3 / 2 < H)
     {t : ℝ} (ht4 : 4 < t) (_ht5 : t ≤ 5) :
     fdBoundary_H H t - ellipticPointRho ∈ slitPlane := by
@@ -99,7 +111,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundary_H_sub_rho_seg4_slitPlane (H :
     Complex.ofReal_re]
   linarith
 
-/-- Combined: `γ(t) - ρ ∈ slitPlane` for all `t ∈ [0, 5]` with `t ≠ 3`.-/
+/-- Combined: `γ(t) - ρ ∈ slitPlane` for all `t ∈ [0, 5]` with `t ≠ 3`.
+@isnad1 id=mem.3h2v.s6.5af423da3976 from=translated src=- shape=ebb68f97 vocab=02f72fd5
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundary_H_sub_rho_slitPlane (H : ℝ) (hH : Real.sqrt 3 / 2 < H)
     {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 5) (hne : t ≠ 3) :
     fdBoundary_H H t - ellipticPointRho ∈ slitPlane := by
@@ -121,7 +135,9 @@ private lemma g_seg3_value (H : ℝ) {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1)
   simp only [ellipticPointRho, ellipticPointRho', UpperHalfPlane.coe_mk]; push_cast; ring
 
 /-- The `arg` of the approach direction from the right (seg 3 side) at `ρ`.
-    `γ(3+δ) - ρ = δ(H-√3/2)I`, so `arg = π/2` (exact, not just limit).-/
+    `γ(3+δ) - ρ = δ(H-√3/2)I`, so `arg = π/2` (exact, not just limit).
+@isnad1 id=eq.3h2v.s6.35b3c0f55fa0 from=translated src=- shape=6c5af8bf vocab=09aaa465
+-/
 theorem _root_.Tengoku.Leanmodularforms.arg_approach_rho_right (H : ℝ) (hH : Real.sqrt 3 / 2 < H)
     {δ : ℝ} (hδ : 0 < δ) (hδ4 : δ ≤ 1) :
     (fdBoundary_H H (3 + δ) - ellipticPointRho).arg = Real.pi / 2 := by

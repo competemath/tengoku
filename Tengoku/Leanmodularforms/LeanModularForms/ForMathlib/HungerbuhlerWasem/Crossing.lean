@@ -55,7 +55,9 @@ variable {x y : ℂ}
 
 /-- Additivity of `HasCauchyPV`: if both `f` and `g` have CPVs along `γ` at `z₀` (with
 limits `L₁` and `L₂`) and their cutoff integrands are interval integrable for each
-`ε > 0`, then `f + g` has CPV `L₁ + L₂`.-/
+`ε > 0`, then `f + g` has CPV `L₁ + L₂`.
+@isnad1 id=hascauch.4h8v.s8.74370e02c688 from=translated src=- shape=85ec1fdc vocab=3a2ae14b
+-/
 theorem HasCauchyPV.add {f g : ℂ → ℂ} {γ : PiecewiseC1Path x y} {z₀ L₁ L₂ : ℂ}
     (hf : HasCauchyPV f γ z₀ L₁) (hg : HasCauchyPV g γ z₀ L₂)
     (hfi : ∀ ε > 0, IntervalIntegrable
@@ -76,7 +78,9 @@ theorem HasCauchyPV.add {f g : ℂ → ℂ} {γ : PiecewiseC1Path x y} {z₀ L�
     exact intervalIntegral.integral_add (hfi ε hε) (hgi ε hε)
   exact (hf.add hg).congr' heq.symm
 
-/-- The Cauchy principal value of the zero function is zero.-/
+/-- The Cauchy principal value of the zero function is zero.
+@isnad1 id=hascauch.0h4v.s5.8bfa28b9d6a6 from=translated src=- shape=c03d5f0b vocab=1989a879
+-/
 theorem HasCauchyPV.zero_fun {γ : PiecewiseC1Path x y} {z₀ : ℂ} :
     HasCauchyPV (fun _ => (0 : ℂ)) γ z₀ 0 := by
   simp only [HasCauchyPV]
@@ -89,7 +93,9 @@ theorem HasCauchyPV.zero_fun {γ : PiecewiseC1Path x y} {z₀ : ℂ} :
 
 /-- Congruence rewrite for `HasCauchyPV` via pointwise equality off the singularity:
 if `f z = g z` for all `z ≠ z₀`, then `HasCauchyPV f γ z₀ L` implies
-`HasCauchyPV g γ z₀ L`.-/
+`HasCauchyPV g γ z₀ L`.
+@isnad1 id=hascauch.2h7v.s5.064257379d73 from=translated src=- shape=e459cad7 vocab=1989a879
+-/
 theorem HasCauchyPV.congr_pointwise {f g : ℂ → ℂ} {γ : PiecewiseC1Path x y}
     {z₀ L : ℂ} (h : HasCauchyPV f γ z₀ L) (hfg : ∀ z, z ≠ z₀ → f z = g z) :
     HasCauchyPV g γ z₀ L := by
@@ -103,7 +109,9 @@ theorem HasCauchyPV.congr_pointwise {f g : ℂ → ℂ} {γ : PiecewiseC1Path x 
   · rfl
 
 /-- Finite sum of `HasCauchyPV`: if each `f i` has CPV `L i` along `γ` at `z₀` (with
-cutoff integrability), the sum `∑ i ∈ T, f i` has CPV `∑ i ∈ T, L i`.-/
+cutoff integrability), the sum `∑ i ∈ T, f i` has CPV `∑ i ∈ T, L i`.
+@isnad1 id=hascauch.2h8v.s7.36e758a1159b from=translated src=- shape=53c0a8c4 vocab=38bc77f0
+-/
 theorem HasCauchyPV.finset_sum {ι : Type*} [DecidableEq ι] (T : Finset ι)
     {γ : PiecewiseC1Path x y} {z₀ : ℂ} {f : ι → ℂ → ℂ} {L : ι → ℂ}
     (hf : ∀ i ∈ T, HasCauchyPV (f i) γ z₀ (L i))
@@ -141,7 +149,9 @@ angle equation at a corner — written in terms of `angleAtCrossing`, which at
 a corner unfolds to `arg L_+ - arg(-L_-)` for the canonical one-sided derivative
 limits — bridge it to the unit-circle power equation
 `(L_+/‖L_+‖)^k = ((-L_-)/‖L_-‖)^k`. This packages the angle data for use with
-`cpv_polarPart_at_crossed_pole_hasCauchyPV_asymmetric_corner`.-/
+`cpv_polarPart_at_crossed_pole_hasCauchyPV_asymmetric_corner`.
+@isnad1 id=eq.8h6v.s9.209dbb039ed5 from=translated src=- shape=ed6beef7 vocab=4b2fb5a9
+-/
 theorem corner_angle_compat_to_h_B
     (γ : ClosedPwC1Immersion x)
     {t₀ : ℝ} (ht₀ : t₀ ∈ Set.Ioo (0 : ℝ) 1)
@@ -170,7 +180,9 @@ the basepoint `x ∉ S` with `s ∈ S`, the level-set `{t ∈ [0,1] | γ(t) = s}
 finite (`crossingSet_finite`) and forms a `Finset ℝ` of crossings strictly in
 `Ioo 0 1` (since `γ(0) = γ(1) = x ≠ s`).  Returns an `Exists` bundle with
 the standard four predicates `(Ioo, at, complete)` required by the corner-form
-multi-crossing CPV API.-/
+multi-crossing CPV API.
+@isnad1 id=ex.2h4v.s8.926fdd55a5c7 from=translated src=- shape=b1242321 vocab=af141081
+-/
 theorem crossings_finset_of_endpts_off
     (γ : ClosedPwC1Immersion x) {s : ℂ} {S : Finset ℂ} (hs : s ∈ S)
     (hx_notin_S : x ∉ (↑S : Set ℂ)) :
@@ -215,7 +227,9 @@ CPV API (nonvanishing and right/left `Tendsto` of `deriv γ`):
 * at smooth crossings, `L_± t = deriv γ t`.
 
 Returned as an `Exists` bundle so the caller can `obtain` all six pieces in one
-step.-/
+step.
+@isnad1 id=ex.1h3v.s10.5e08fb49ef62 from=translated src=- shape=1acb7a61 vocab=d1bd2ae0
+-/
 theorem canonical_derivLimits_at_crossings_exists
     (γ : ClosedPwC1Immersion x) {crossings : Finset ℝ}
     (h_Ioo : ∀ t ∈ crossings, t ∈ Set.Ioo (0 : ℝ) 1) :

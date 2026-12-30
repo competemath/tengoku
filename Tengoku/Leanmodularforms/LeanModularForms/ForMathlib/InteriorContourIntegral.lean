@@ -32,6 +32,9 @@ open scoped Real Interval
 
 noncomputable section
 
+/--
+@isnad1 id=lt.3h1v.s6.e159ecdf53ec from=translated src=- shape=100c0d6f vocab=23878b0b
+-/
 theorem _root_.Tengoku.Leanmodularforms.im_gt_sqrt3_div_two_of_interior {z : ℂ}
     (hz_norm : 1 < ‖z‖) (hz_re : |z.re| < 1/2) (hz_im : 0 < z.im) :
     Real.sqrt 3 / 2 < z.im := by

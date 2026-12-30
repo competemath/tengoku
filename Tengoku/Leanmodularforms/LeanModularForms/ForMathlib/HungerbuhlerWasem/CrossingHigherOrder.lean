@@ -43,7 +43,9 @@ namespace HungerbuhlerWasem
 variable {x : ℂ}
 
 /-- Build `h_close` from a closed piecewise-`C¹` curve: the extended path takes
-the same value at `0` and `1` (both equal the basepoint `x`).-/
+the same value at `0` and `1` (both equal the basepoint `x`).
+@isnad1 id=eq.0h2v.s7.6cee6e3f7c45 from=translated src=- shape=ad94527a vocab=30a9f31b
+-/
 theorem closed_immersion_extend_zero_eq_one (γ : ClosedPwC1Immersion x) :
     γ.toPwC1Immersion.toPiecewiseC1Path.toPath.extend 0 =
     γ.toPwC1Immersion.toPiecewiseC1Path.toPath.extend 1 := by
@@ -57,7 +59,9 @@ private theorem neg_pow_eq_self_of_even_sub_one
   exact ⟨m.toNat, by lia⟩
 
 /-- At an off-partition interior point, the right and left derivative limits both
-equal `deriv γ t₀` and are nonzero.-/
+equal `deriv γ t₀` and are nonzero.
+@isnad1 id=other.2h3v.s9.f2db8725bad1 from=translated src=- shape=fdb490b3 vocab=fa6eb580
+-/
 theorem deriv_limit_eq_at_off_partition
     (γ : ClosedPwC1Immersion x) {t₀ : ℝ} (ht₀ : t₀ ∈ Ioo (0 : ℝ) 1)
     (h_off : t₀ ∉ γ.toPwC1Immersion.toPiecewiseC1Path.partition) :
@@ -75,7 +79,9 @@ theorem deriv_limit_eq_at_off_partition
 off-partition (smooth) case where `L_- = L_+ = L`.
 
 If `(k-1) · π = m · 2π` for some integer `m`, then
-`(L/‖L‖)^(k-1) = ((-L)/‖L‖)^(k-1)`.-/
+`(L/‖L‖)^(k-1) = ((-L)/‖L‖)^(k-1)`.
+@isnad1 id=eq.3h2v.s7.022b11511a20 from=translated src=- shape=a32e2110 vocab=91dbb8d0
+-/
 theorem h_B_of_angle_compat_smooth
     (L : ℂ) (_hL : L ≠ 0) (k : ℕ) (_hk : 2 ≤ k)
     (h_angle : ∃ m : ℤ, ((k - 1 : ℕ) : ℝ) * Real.pi = (m : ℝ) * (2 * Real.pi)) :
@@ -89,7 +95,9 @@ theorem h_B_of_angle_compat_smooth
 
 /-- For a function `γ` with `Tendsto (deriv γ) (𝓝[>] t₀) (𝓝 L)` and eventual
 differentiability on `(t₀, ∞)`, plus continuity at `t₀`, we have
-`HasDerivWithinAt γ L (Ioi t₀) t₀`.-/
+`HasDerivWithinAt γ L (Ioi t₀) t₀`.
+@isnad1 id=hasderiv.3h3v.s8.9b0833127514 from=translated src=- shape=8e7035d3 vocab=b6bdc5d6
+-/
 theorem hasDerivWithinAt_Ioi_of_tendsto
     {γ : ℝ → ℂ} {t₀ : ℝ} {L : ℂ}
     (hγ_cont : ContinuousAt γ t₀)
@@ -104,7 +112,9 @@ theorem hasDerivWithinAt_Ioi_of_tendsto
 
 /-- For a function `γ` with `Tendsto (deriv γ) (𝓝[<] t₀) (𝓝 L)` and eventual
 differentiability on `(-∞, t₀)`, plus continuity at `t₀`, we have
-`HasDerivWithinAt γ L (Iio t₀) t₀`.-/
+`HasDerivWithinAt γ L (Iio t₀) t₀`.
+@isnad1 id=hasderiv.3h3v.s8.e88058bc3a97 from=translated src=- shape=8e7035d3 vocab=c46eebb3
+-/
 theorem hasDerivWithinAt_Iio_of_tendsto
     {γ : ℝ → ℂ} {t₀ : ℝ} {L : ℂ}
     (hγ_cont : ContinuousAt γ t₀)
@@ -119,7 +129,9 @@ theorem hasDerivWithinAt_Iio_of_tendsto
 
 /-- A cutoff-integrability lemma for `c / (z - s)^k`, mirroring
 `cpvIntegrandOn_polarPart_intervalIntegrable` but specialised to a single
-Laurent monomial.-/
+Laurent monomial.
+@isnad1 id=interval.2h7v.s7.ecf9a390e24c from=translated src=- shape=820b63b7 vocab=421c2312
+-/
 theorem cpvIntegrandOn_singleMonomial_intervalIntegrable
     (γ : ClosedPwC1Immersion x) {s : ℂ} {S : Finset ℂ} (hs : s ∈ S)
     (c : ℂ) (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
@@ -191,7 +203,9 @@ unit-circle powers `(L_+/‖L_+‖)^(k-1)` and `((-L_-)/‖L_-‖)^(k-1)` agree.
 This is the general-angle analog of `h_B_of_angle_compat_smooth`: where the
 smooth case forces `L_+ = -(-L_-)` (so the angle is `π` and the equation
 reduces to even-power), the corner case uses the general angle
-`α = arg(L_+) - arg(-L_-)`.-/
+`α = arg(L_+) - arg(-L_-)`.
+@isnad1 id=eq.4h3v.s7.b293273e5779 from=translated src=- shape=257e07f5 vocab=94bef8ef
+-/
 theorem h_B_of_angle_compat_corner
     {L_minus L_plus : ℂ} (hL_minus : L_minus ≠ 0) (hL_plus : L_plus ≠ 0)
     {k : ℕ} (_hk : 2 ≤ k)

@@ -102,7 +102,9 @@ private lemma reindex_sum_fin_neg {k : ℕ} (_hk : 0 < k) (c : Fin k → ℂ) (w
 
 /-- **Generic Laurent data extraction from `MeromorphicAt`.** For any meromorphic
 function `f` at `s`, there exist `(N, a, g)` such that `g` is analytic at `s` and
-`f =ᶠ[𝓝[≠] s] g + ∑ k : Fin N, a k / (z - s)^(k+1)`.-/
+`f =ᶠ[𝓝[≠] s] g + ∑ k : Fin N, a k / (z - s)^(k+1)`.
+@isnad1 id=ex.1h2v.s7.5f39b6728a94 from=translated src=- shape=76e799bd vocab=5f73e126
+-/
 theorem mero_laurent_data_exists {f : ℂ → ℂ} {s : ℂ} (hMero : MeromorphicAt f s) :
     ∃ (N : ℕ) (a : Fin N → ℂ) (g : ℂ → ℂ),
       AnalyticAt ℂ g s ∧
@@ -166,13 +168,17 @@ noncomputable def meroAnalyticPartAt {f : ℂ → ℂ} {s : ℂ}
     (hMero : MeromorphicAt f s) : ℂ → ℂ :=
   (mero_laurent_data_exists hMero).choose_spec.choose_spec.choose
 
-/-- The analytic part is `AnalyticAt ℂ` at `s`.-/
+/-- The analytic part is `AnalyticAt ℂ` at `s`.
+@isnad1 id=analytic.1h2v.s5.48a253eb931e from=translated src=- shape=7b129d6f vocab=44013840
+-/
 theorem meroAnalyticPartAt_analyticAt {f : ℂ → ℂ} {s : ℂ}
     (hMero : MeromorphicAt f s) : AnalyticAt ℂ (meroAnalyticPartAt hMero) s :=
   (mero_laurent_data_exists hMero).choose_spec.choose_spec.choose_spec.1
 
 /-- **Local Laurent decomposition** from `MeromorphicAt`: near `s`,
-`f = analyticPart + polarPart` (in the punctured neighborhood).-/
+`f = analyticPart + polarPart` (in the punctured neighborhood).
+@isnad1 id=eventual.1h2v.s6.a583fd810dcd from=translated src=- shape=8dd76bac vocab=cfadfbae
+-/
 theorem mero_f_eq_analyticPart_plus_polarPart_eventually {f : ℂ → ℂ} {s : ℂ}
     (hMero : MeromorphicAt f s) :
     ∀ᶠ z in 𝓝[≠] s, f z = meroAnalyticPartAt hMero z + meroPolarPartAt hMero z := by
@@ -182,7 +188,9 @@ theorem mero_f_eq_analyticPart_plus_polarPart_eventually {f : ℂ → ℂ} {s : 
   rw [hz]
   rfl
 
-/-- Polar part written as the explicit Laurent sum using order/coeff.-/
+/-- Polar part written as the explicit Laurent sum using order/coeff.
+@isnad1 id=eq.1h3v.s6.32c9b7002305 from=translated src=- shape=e9ca1d0d vocab=4ebbb93a
+-/
 theorem meroPolarPartAt_eq_sum {f : ℂ → ℂ} {s : ℂ}
     (hMero : MeromorphicAt f s) (z : ℂ) :
     meroPolarPartAt hMero z =

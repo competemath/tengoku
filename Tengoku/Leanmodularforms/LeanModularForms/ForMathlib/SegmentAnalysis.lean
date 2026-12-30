@@ -71,7 +71,9 @@ private lemma transfer_integrand_ae {H : ℝ} (z : ℂ) {a b : ℝ} (hab : a ≤
       hγ s (Ioo_subset_Icc_self hs)
   rw [← hγ t (Ioo_subset_Icc_self ht01), ← hev.deriv_eq]
 
-/-- Transfer integrability from `fdBoundaryFun`-based to `γ`-based integrand.-/
+/-- Transfer integrability from `fdBoundaryFun`-based to `γ`-based integrand.
+@isnad1 id=interval.5h5v.s8.57d7b1f67612 from=translated src=- shape=e15c763c vocab=40e605c7
+-/
 theorem _root_.Tengoku.Leanmodularforms.transfer_integrability {H : ℝ} (z : ℂ) {a b : ℝ}
     (hab : a ≤ b) (ha : 0 ≤ a) (hb : b ≤ 1)
     {γ : PiecewiseC1Path (fdStart H) (fdStart H)}
@@ -84,7 +86,9 @@ theorem _root_.Tengoku.Leanmodularforms.transfer_integrability {H : ℝ} (z : �
   rw [EventuallyEq, ae_restrict_iff' measurableSet_uIoc]
   exact transfer_integrand_ae z hab ha hb hγ
 
-/-- Transfer integral equality from `fdBoundaryFun`-based to `γ`-based integrand.-/
+/-- Transfer integral equality from `fdBoundaryFun`-based to `γ`-based integrand.
+@isnad1 id=eq.4h5v.s8.ca65f8f9ce5b from=translated src=- shape=b85d4501 vocab=a082c167
+-/
 theorem _root_.Tengoku.Leanmodularforms.transfer_integral {H : ℝ} (z : ℂ) {a b : ℝ}
     (hab : a ≤ b) (ha : 0 ≤ a) (hb : b ≤ 1)
     {γ : PiecewiseC1Path (fdStart H) (fdStart H)}
@@ -189,7 +193,9 @@ private lemma integrand_form_eq (f : ℝ → ℂ) (z : ℂ) (t : ℝ) :
   rw [show (fun s => f s - z) = (fun s => f s + (-z)) from by ext; ring,
     deriv_add_const, div_eq_mul_inv, mul_comm]
 
-/-- Integrability + FTC on seg1 `[0, a]` for `a ≤ 1/5`, shifted by `I`.-/
+/-- Integrability + FTC on seg1 `[0, a]` for `a ≤ 1/5`, shifted by `I`.
+@isnad1 id=and.2h2v.s8.32d2386b1e92 from=translated src=- shape=966557c2 vocab=f079a61f
+-/
 theorem _root_.Tengoku.Leanmodularforms.seg1_ftc_I (H : ℝ) {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1/5) :
     IntervalIntegrable (fun t => deriv (fun s => fdBoundaryFun H s - I) t /
       (fdBoundaryFun H t - I)) volume 0 a ∧
@@ -206,7 +212,9 @@ theorem _root_.Tengoku.Leanmodularforms.seg1_ftc_I (H : ℝ) {a : ℝ} (ha : 0 �
     (fdBoundary_sub_I_eq_ref_seg1 H 0 (by norm_num))
     (fdBoundary_sub_I_eq_ref_seg1 H a ha')
 
-/-- Integrability in the standard form on seg1.-/
+/-- Integrability in the standard form on seg1.
+@isnad1 id=interval.2h2v.s7.9ce679cc7aeb from=translated src=- shape=db39c143 vocab=554e32b3
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundary_seg1_intervalIntegrable_I (H : ℝ) {a : ℝ}
     (ha : 0 ≤ a) (ha' : a ≤ 1/5) :
     IntervalIntegrable
@@ -233,7 +241,9 @@ private lemma refSeg_intervalIntegrable_aux (H : ℝ) (g : ℝ → ℂ) {α β :
   simp [deriv_sub_const]
 
 /-- Integrability on seg4 `[3/5, 4/5]`, shifted by `I`.
-Uses the globally nonvanishing reference `ref_seg4_I` (Re = -1/2 ≠ 0).-/
+Uses the globally nonvanishing reference `ref_seg4_I` (Re = -1/2 ≠ 0).
+@isnad1 id=interval.0h1v.s7.db9916fd7979 from=translated src=- shape=50aa83b0 vocab=03dedc05
+-/
 theorem _root_.Tengoku.Leanmodularforms.seg4_full_intervalIntegrable_I (H : ℝ) :
     IntervalIntegrable
       (fun t => (fdBoundaryFun H t - I)⁻¹ * deriv (fdBoundaryFun H) t) volume (3/5) (4/5) :=
@@ -241,7 +251,9 @@ theorem _root_.Tengoku.Leanmodularforms.seg4_full_intervalIntegrable_I (H : ℝ)
     (ref_seg4_I_ne_zero H) fun _ ht => fdBoundary_sub_I_eventuallyEq_ref_seg4 H ht.1 ht.2
 
 /-- Integrability on seg5 `[4/5, 1]`, shifted by `I`.
-Uses the globally nonvanishing reference `ref_seg5_I` (Im = H-1 > 0).-/
+Uses the globally nonvanishing reference `ref_seg5_I` (Im = H-1 > 0).
+@isnad1 id=interval.1h1v.s7.88e44f0575ab from=translated src=- shape=f0eab4ac vocab=165cbf10
+-/
 theorem _root_.Tengoku.Leanmodularforms.seg5_full_intervalIntegrable_I (H : ℝ) (hH : 1 < H) :
     IntervalIntegrable
       (fun t => (fdBoundaryFun H t - I)⁻¹ * deriv (fdBoundaryFun H) t) volume (4/5) 1 :=

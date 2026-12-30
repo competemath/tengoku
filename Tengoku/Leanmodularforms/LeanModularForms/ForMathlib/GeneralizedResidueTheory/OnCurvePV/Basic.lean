@@ -22,7 +22,9 @@ attribute [local instance] Classical.propDecidable
 noncomputable section
 
 /-- If the principal-value cutoff integral for the shifted curve `γ - c` converges to `L`,
-then the Cauchy principal value of `1 / (z - c)` along `γ` exists.-/
+then the Cauchy principal value of `1 / (z - c)` along `γ` exists.
+@isnad1 id=cauchypr.1h5v.s7.f183b8a84580 from=translated src=- shape=ac228657 vocab=0ef5879f
+-/
 lemma _root_.Tengoku.Leanmodularforms.cpv_exists_from_shifted_tendsto (γ : ℝ → ℂ) (a b : ℝ) (c : ℂ) (L : ℂ)
     (h : Tendsto (fun ε => ∫ t in a..b, if ‖γ t - c‖ > ε
       then (γ t - c)⁻¹ * deriv (fun s => γ s - c) t else 0) (𝓝[>] 0) (𝓝 L)) :
@@ -30,7 +32,9 @@ lemma _root_.Tengoku.Leanmodularforms.cpv_exists_from_shifted_tendsto (γ : ℝ 
   refine ⟨L, h.congr fun ε => intervalIntegral.integral_congr fun t _ => ?_⟩
   simp [deriv_sub_const]
 
-/-- The map `t ↦ exp (π (1 + t) / 6 · i)` is injective on the open interval `(1, 3)`.-/
+/-- The map `t ↦ exp (π (1 + t) / 6 · i)` is injective on the open interval `(1, 3)`.
+@isnad1 id=eq.3h2v.s7.629906daba81 from=translated src=- shape=992c033d vocab=1cc32eb7
+-/
 lemma _root_.Tengoku.Leanmodularforms.arc_angle_injective {t t' : ℝ}
     (ht : t ∈ Set.Ioo (1:ℝ) 3) (ht' : t' ∈ Set.Ioo (1:ℝ) 3)
     (h_eq : Complex.exp (↑(Real.pi * (1 + t) / 6) * I) =
@@ -60,14 +64,18 @@ lemma _root_.Tengoku.Leanmodularforms.arc_angle_injective {t t' : ℝ}
   simp only [Int.cast_zero, mul_zero] at h_vals
   nlinarith [Real.pi_ne_zero, Real.pi_pos]
 
-/-- CPV trivially exists when the curve avoids `z₀` on `[a, b]`.-/
+/-- CPV trivially exists when the curve avoids `z₀` on `[a, b]`.
+@isnad1 id=cauchypr.3h5v.s6.081d18a9c86a from=translated src=- shape=e3ea94e6 vocab=271c2f57
+-/
 lemma _root_.Tengoku.Leanmodularforms.cpv_avoidance (f : ℂ → ℂ) (γ : ℝ → ℂ) (a b : ℝ) (z₀ : ℂ)
     (h_cont : ContinuousOn γ (Set.Icc a b)) (hab : a ≤ b)
     (h_avoid : ∀ t ∈ Set.Icc a b, γ t ≠ z₀) :
     CauchyPrincipalValueExists' f γ a b z₀ :=
   cauchyPrincipalValueExists'_of_avoidance h_cont hab h_avoid
 
-/-- CPV on adjacent intervals can be concatenated (when `a ≤ b ≤ c`).-/
+/-- CPV on adjacent intervals can be concatenated (when `a ≤ b ≤ c`).
+@isnad1 id=cauchypr.5h6v.s7.0a72780be17f from=translated src=- shape=6a886021 vocab=d84fc735
+-/
 lemma _root_.Tengoku.Leanmodularforms.cpv_concat (f : ℂ → ℂ) (γ : ℝ → ℂ) (a b c : ℝ) (z₀ : ℂ)
     (h_ab : CauchyPrincipalValueExists' f γ a b z₀)
     (h_bc : CauchyPrincipalValueExists' f γ b c z₀)

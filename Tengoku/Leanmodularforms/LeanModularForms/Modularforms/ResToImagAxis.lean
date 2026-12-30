@@ -56,9 +56,15 @@ namespace Function
 /-- Dot notation alias for `ResToImagAxis`.-/
 noncomputable def resToImagAxis (F : ℍ → ℂ) : ℝ → ℂ := ResToImagAxis F
 
+/--
+@isnad1 id=eq.0h1v.s3.8c7db57f905b from=translated src=- shape=4eb8c70f vocab=516d7c4f
+-/
 @[simp] lemma resToImagAxis_eq_resToImagAxis (F : ℍ → ℂ) :
     F.resToImagAxis = ResToImagAxis F := rfl
 
+/--
+@isnad1 id=eq.0h2v.s3.fb89bf7e213a from=translated src=- shape=75d3678e vocab=516d7c4f
+-/
 @[simp] lemma resToImagAxis_apply (F : ℍ → ℂ) (t : ℝ) :
     F.resToImagAxis t = ResToImagAxis F t := rfl
 
@@ -85,7 +91,9 @@ noncomputable def Tengoku.Leanmodularforms.ResToImagAxis.EventuallyPos (F : ℍ 
   ResToImagAxis.Real F ∧ ∃ t₀ : ℝ, 0 < t₀ ∧ ∀ t : ℝ, t₀ ≤ t → 0 < (F.resToImagAxis t).re
 
 /-- The restriction `F.resToImagAxis` is real-differentiable at every `t > 0` whenever `F`
-is manifold-differentiable on `ℍ`.-/
+is manifold-differentiable on `ℍ`.
+@isnad1 id=differen.2h2v.s7.ba8589b5662a from=translated src=- shape=268c82c5 vocab=0882a626
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Differentiable (F : ℍ → ℂ) (hF : MDiff F) (t : ℝ)
     (ht : 0 < t) : DifferentiableAt ℝ F.resToImagAxis t := by
@@ -101,21 +109,29 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.Differentiable (F : ℍ → ℂ) 
   simp_all only [ResToImagAxis, ↓reduceDIte]
   rw [ofComplex_apply_of_im_pos]
 
-/-- The constant function `t ↦ c` with `c : ℝ` is real-valued on the imaginary axis.-/
+/-- The constant function `t ↦ c` with `c : ℝ` is real-valued on the imaginary axis.
+@isnad1 id=real.0h1v.s2.5a11ab79c95a from=translated src=- shape=b52b80f4 vocab=168268c6
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.const (c : ℝ) : ResToImagAxis.Real (fun _ ↦ c) := by
   intro t ht
   simp only [Function.resToImagAxis_apply, ResToImagAxis, ht, ↓reduceDIte, ofReal_im]
 
-/-- The zero function is real-valued on the imaginary axis.-/
+/-- The zero function is real-valued on the imaginary axis.
+@isnad1 id=real.0h0v.s3.bdf428f8ad4d from=translated src=- shape=73724039 vocab=79022fbd
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.zero : ResToImagAxis.Real (fun _ ↦ 0) := ResToImagAxis.Real.const 0
 
-/-- The constant function `1` is real-valued on the imaginary axis.-/
+/-- The constant function `1` is real-valued on the imaginary axis.
+@isnad1 id=real.0h0v.s3.4558c36cc526 from=translated src=- shape=73724039 vocab=79022fbd
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.one : ResToImagAxis.Real (fun _ ↦ 1) := ResToImagAxis.Real.const 1
 
-/-- Negation preserves realness on the imaginary axis.-/
+/-- Negation preserves realness on the imaginary axis.
+@isnad1 id=real.1h1v.s4.c27c03145ccb from=translated src=- shape=f5caf165 vocab=80831aed
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.neg {F : ℍ → ℂ} (hF : ResToImagAxis.Real F) :
     ResToImagAxis.Real (-F) := by
@@ -124,7 +140,9 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.neg {F : ℍ → ℂ} (hF : 
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFreal
   simp [ResToImagAxis, ht, hFreal]
 
-/-- Addition preserves realness on the imaginary axis.-/
+/-- Addition preserves realness on the imaginary axis.
+@isnad1 id=real.2h2v.s5.20ed5f82d148 from=translated src=- shape=767eb5d9 vocab=684f7b1e
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.add {F G : ℍ → ℂ} (hF : ResToImagAxis.Real F)
     (hG : ResToImagAxis.Real G) : ResToImagAxis.Real (F + G) := by
@@ -134,13 +152,17 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.add {F G : ℍ → ℂ} (hF 
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFreal hGreal
   simp [ResToImagAxis, ht, hFreal, hGreal]
 
-/-- Subtraction preserves realness on the imaginary axis.-/
+/-- Subtraction preserves realness on the imaginary axis.
+@isnad1 id=real.2h2v.s5.81c3ea25016a from=translated src=- shape=767eb5d9 vocab=a6d00ba7
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.sub {F G : ℍ → ℂ} (hF : ResToImagAxis.Real F)
     (hG : ResToImagAxis.Real G) : ResToImagAxis.Real (F - G) := by
   simpa [sub_eq_add_neg] using ResToImagAxis.Real.add hF hG.neg
 
-/-- Multiplication preserves realness on the imaginary axis.-/
+/-- Multiplication preserves realness on the imaginary axis.
+@isnad1 id=real.2h2v.s5.82707fd82d97 from=translated src=- shape=767eb5d9 vocab=ea58cda0
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.mul {F G : ℍ → ℂ} (hF : ResToImagAxis.Real F)
     (hG : ResToImagAxis.Real G) : ResToImagAxis.Real (F * G) := by
@@ -150,7 +172,9 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.mul {F G : ℍ → ℂ} (hF 
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFreal hGreal
   simp [ResToImagAxis, ht, hFreal, hGreal]
 
-/-- Real scalar multiplication preserves realness on the imaginary axis.-/
+/-- Real scalar multiplication preserves realness on the imaginary axis.
+@isnad1 id=real.1h2v.s6.1683fac57f28 from=translated src=- shape=b8187976 vocab=8f176812
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.smul {F : ℍ → ℂ} {c : ℝ} (hF : ResToImagAxis.Real F) :
     ResToImagAxis.Real (c • F) := by
@@ -159,7 +183,9 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.smul {F : ℍ → ℂ} {c : 
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFreal
   simp [ResToImagAxis, ht, hFreal]
 
-/-- Natural powers preserve realness on the imaginary axis.-/
+/-- Natural powers preserve realness on the imaginary axis.
+@isnad1 id=real.1h2v.s5.dfea7be476c4 from=translated src=- shape=200be179 vocab=6b0238da
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.pow {F : ℍ → ℂ} (hF : ResToImagAxis.Real F) (n : ℕ) :
     ResToImagAxis.Real (F ^ n) := by
@@ -167,16 +193,22 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.Real.pow {F : ℍ → ℂ} (hF : 
   | zero => exact ResToImagAxis.Real.one
   | succ n hn => exact hn.mul hF
 
-/-- A positive real constant function is positive on the imaginary axis.-/
+/-- A positive real constant function is positive on the imaginary axis.
+@isnad1 id=pos.1h1v.s4.508008d697a7 from=translated src=- shape=494aa614 vocab=5c82fe96
+-/
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Pos.const (c : ℝ) (hc : 0 < c) : ResToImagAxis.Pos (fun _ ↦ c) :=
   ⟨ResToImagAxis.Real.const c, fun t ht ↦ by simp [ResToImagAxis, ht, hc]⟩
 
-/-- The constant function `1` is positive on the imaginary axis.-/
+/-- The constant function `1` is positive on the imaginary axis.
+@isnad1 id=pos.0h0v.s3.ce47ad7cdd74 from=translated src=- shape=73724039 vocab=ca7b684b
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Pos.one : ResToImagAxis.Pos (fun _ ↦ 1) :=
   ResToImagAxis.Pos.const 1 one_pos
 
-/-- Addition preserves positivity on the imaginary axis.-/
+/-- Addition preserves positivity on the imaginary axis.
+@isnad1 id=pos.2h2v.s5.91df8d774613 from=translated src=- shape=767eb5d9 vocab=f49a5106
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Pos.add {F G : ℍ → ℂ} (hF : ResToImagAxis.Pos F)
     (hG : ResToImagAxis.Pos G) : ResToImagAxis.Pos (F + G) := by
@@ -186,7 +218,9 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.Pos.add {F G : ℍ → ℂ} (hF :
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFpos hGpos
   simp [ResToImagAxis, ht, add_pos hFpos hGpos]
 
-/-- Multiplication preserves positivity on the imaginary axis.-/
+/-- Multiplication preserves positivity on the imaginary axis.
+@isnad1 id=pos.2h2v.s5.835e46d505fc from=translated src=- shape=767eb5d9 vocab=df89076d
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Pos.mul {F G : ℍ → ℂ} (hF : ResToImagAxis.Pos F)
     (hG : ResToImagAxis.Pos G) : ResToImagAxis.Pos (F * G) := by
@@ -198,7 +232,9 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.Pos.mul {F G : ℍ → ℂ} (hF :
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFreal hGreal hFpos hGpos
   simp [ResToImagAxis, ht, hFreal, hGreal, mul_pos hFpos hGpos]
 
-/-- Positive scalar multiplication preserves positivity on the imaginary axis.-/
+/-- Positive scalar multiplication preserves positivity on the imaginary axis.
+@isnad1 id=pos.2h2v.s6.f1b3bc7960ed from=translated src=- shape=88b7e112 vocab=00767893
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Pos.smul {F : ℍ → ℂ} {c : ℝ} (hF : ResToImagAxis.Pos F)
     (hc : 0 < c) : ResToImagAxis.Pos (c • F) := by
@@ -207,7 +243,9 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.Pos.smul {F : ℍ → ℂ} {c : �
   simp only [Function.resToImagAxis, ResToImagAxis, ht, ↓reduceDIte] at hFpos
   simp [ResToImagAxis, ht, mul_pos hc hFpos]
 
-/-- Natural powers preserve positivity on the imaginary axis.-/
+/-- Natural powers preserve positivity on the imaginary axis.
+@isnad1 id=pos.1h2v.s5.825f9a0f30da from=translated src=- shape=200be179 vocab=7c3063ff
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.Pos.pow {F : ℍ → ℂ} (hF : ResToImagAxis.Pos F) (n : ℕ) :
     ResToImagAxis.Pos (F ^ n) := by
@@ -215,25 +253,33 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.Pos.pow {F : ℍ → ℂ} (hF : R
   | zero => exact ResToImagAxis.Pos.one
   | succ n hn => exact hn.mul hF
 
-/-- Positivity on the imaginary axis implies eventual positivity (with threshold `1`).-/
+/-- Positivity on the imaginary axis implies eventual positivity (with threshold `1`).
+@isnad1 id=eventual.1h1v.s3.fdde04ba013d from=translated src=- shape=cdb3b71b vocab=f7e15852
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.EventuallyPos.from_pos {F : ℍ → ℂ} (hF : ResToImagAxis.Pos F) :
     ResToImagAxis.EventuallyPos F :=
   ⟨hF.1, 1, by positivity, fun t ht ↦ hF.2 t (by linarith)⟩
 
-/-- The constant function `1` is eventually positive on the imaginary axis.-/
+/-- The constant function `1` is eventually positive on the imaginary axis.
+@isnad1 id=eventual.0h0v.s3.aef2e33655f1 from=translated src=- shape=73724039 vocab=f8900717
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.EventuallyPos.one :
     ResToImagAxis.EventuallyPos (fun _ ↦ 1) :=
   ResToImagAxis.EventuallyPos.from_pos ResToImagAxis.Pos.one
 
-/-- A positive real constant function is eventually positive on the imaginary axis.-/
+/-- A positive real constant function is eventually positive on the imaginary axis.
+@isnad1 id=eventual.1h1v.s4.238eb8aa9693 from=translated src=- shape=494aa614 vocab=d07f0453
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.EventuallyPos.const (c : ℝ) (hc : 0 < c) :
     ResToImagAxis.EventuallyPos (fun _ ↦ c) :=
   ResToImagAxis.EventuallyPos.from_pos (ResToImagAxis.Pos.const c hc)
 
-/-- Addition preserves eventual positivity on the imaginary axis.-/
+/-- Addition preserves eventual positivity on the imaginary axis.
+@isnad1 id=eventual.2h2v.s5.b768df93581e from=translated src=- shape=767eb5d9 vocab=dd7764ae
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.EventuallyPos.add {F G : ℍ → ℂ}
     (hF : ResToImagAxis.EventuallyPos F) (hG : ResToImagAxis.EventuallyPos G) :
@@ -249,7 +295,9 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.EventuallyPos.add {F G : ℍ → 
   simp only [Function.resToImagAxis_apply, ResToImagAxis, htpos]
   exact add_pos hFpos_t hGpos_t
 
-/-- Multiplication preserves eventual positivity on the imaginary axis.-/
+/-- Multiplication preserves eventual positivity on the imaginary axis.
+@isnad1 id=eventual.2h2v.s5.91ee348997a4 from=translated src=- shape=767eb5d9 vocab=ca555777
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.EventuallyPos.mul {F G : ℍ → ℂ}
     (hF : ResToImagAxis.EventuallyPos F) (hG : ResToImagAxis.EventuallyPos G) :
@@ -269,7 +317,9 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.EventuallyPos.mul {F G : ℍ → 
     hFreal_t, hGreal_t, mul_zero, sub_zero]
   exact mul_pos hFpos_t hGpos_t
 
-/-- Natural powers preserve eventual positivity on the imaginary axis.-/
+/-- Natural powers preserve eventual positivity on the imaginary axis.
+@isnad1 id=eventual.1h2v.s5.febd1466606a from=translated src=- shape=200be179 vocab=7ac4aea2
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.EventuallyPos.pow {F : ℍ → ℂ}
     (hF : ResToImagAxis.EventuallyPos F) (n : ℕ) :
@@ -278,7 +328,9 @@ theorem Tengoku.Leanmodularforms.ResToImagAxis.EventuallyPos.pow {F : ℍ → �
   | zero => exact ResToImagAxis.EventuallyPos.one
   | succ n hn => exact hn.mul hF
 
-/-- Positive scalar multiplication preserves eventual positivity on the imaginary axis.-/
+/-- Positive scalar multiplication preserves eventual positivity on the imaginary axis.
+@isnad1 id=eventual.2h2v.s6.02cde50d4723 from=translated src=- shape=88b7e112 vocab=260a36bb
+-/
 @[fun_prop]
 theorem Tengoku.Leanmodularforms.ResToImagAxis.EventuallyPos.smul {F : ℍ → ℂ} {c : ℝ} (hF : ResToImagAxis.EventuallyPos F)
     (hc : 0 < c) : ResToImagAxis.EventuallyPos (c • F) := by

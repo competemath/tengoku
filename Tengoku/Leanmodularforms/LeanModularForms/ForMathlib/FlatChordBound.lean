@@ -43,7 +43,9 @@ namespace LeanModularForms
 of `γ(t) - s` from the tangent direction `L` is
 `o(‖γ(t) - s‖^n)` as `t → t₀⁺`.
 
-This is the bound used in Phase 3.3 chord analysis.-/
+This is the bound used in Phase 3.3 chord analysis.
+@isnad1 id=islittle.4h5v.s7.faa1a7f86111 from=translated src=- shape=97ca94a7 vocab=2060d629
+-/
 theorem orthogonal_deviation_at_radius_right
     {γ : ℝ → ℂ} {t₀ : ℝ} {s L : ℂ} {n : ℕ} (h_flat : IsFlatOfOrder γ t₀ n)
     (hL : L ≠ 0) (hL_right : Tendsto (deriv γ) (𝓝[>] t₀) (𝓝 L)) (h_s : γ t₀ = s) :
@@ -52,7 +54,9 @@ theorem orthogonal_deviation_at_radius_right
   subst h_s
   exact h_flat.right_flat L hL hL_right
 
-/-- **Orthogonal deviation at exit-radius (left side).** Symmetric version.-/
+/-- **Orthogonal deviation at exit-radius (left side).** Symmetric version.
+@isnad1 id=islittle.4h5v.s7.6daf4df54fde from=translated src=- shape=97ca94a7 vocab=cf15408d
+-/
 theorem orthogonal_deviation_at_radius_left
     {γ : ℝ → ℂ} {t₀ : ℝ} {s L : ℂ} {n : ℕ} (h_flat : IsFlatOfOrder γ t₀ n)
     (hL : L ≠ 0) (hL_left : Tendsto (deriv γ) (𝓝[<] t₀) (𝓝 L)) (h_s : γ t₀ = s) :
@@ -64,7 +68,9 @@ theorem orthogonal_deviation_at_radius_left
 /-- **Pythagoras for `orthogonalProjectionComplex` and `tangentDeviation`.**
 The squared norm of `w` decomposes into the squared norms of its parallel
 projection on `L` and its orthogonal complement: this is the standard
-orthogonal-decomposition identity in ℝ² (viewing ℂ as ℝ²).-/
+orthogonal-decomposition identity in ℝ² (viewing ℂ as ℝ²).
+@isnad1 id=eq.0h2v.s6.f29abfd21ae6 from=translated src=- shape=b5b4b38c vocab=956a6a55
+-/
 theorem orthogonal_pythagoras (w L : ℂ) :
     ‖orthogonalProjectionComplex w L‖^2 + ‖tangentDeviation w L‖^2 = ‖w‖^2 := by
   rcases eq_or_ne L 0 with rfl | hL
@@ -92,7 +98,9 @@ theorem orthogonal_pythagoras (w L : ℂ) :
 `ε − √(ε² − δ²) ≤ δ²/ε`.
 
 Proof: rationalize `ε − √(ε² − δ²) = δ² / (ε + √(ε² − δ²)) ≤ δ²/ε` since
-`√(ε² − δ²) ≥ 0`.-/
+`√(ε² − δ²) ≥ 0`.
+@isnad1 id=le.3h2v.s6.20cb3d1eae3e from=translated src=- shape=10c58ad6 vocab=d6d6af7e
+-/
 theorem real_sqrt_shortfall_le {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 ≤ δ) (hle : δ ≤ ε) :
     ε - Real.sqrt (ε ^ 2 - δ ^ 2) ≤ δ ^ 2 / ε := by
   have h_sqrt_sq : Real.sqrt (ε ^ 2 - δ ^ 2) ^ 2 = ε ^ 2 - δ ^ 2 :=
@@ -110,7 +118,9 @@ bounded by `‖tangentDev‖² / ‖w‖`:
 `‖w‖ − ‖orthogonalProj w L‖ ≤ ‖tangentDev w L‖² / ‖w‖`.
 
 Proof: From Pythagoras, `‖proj‖² = ‖w‖² − ‖tangentDev‖²`, so
-`‖proj‖ = √(‖w‖² − ‖tangentDev‖²)`. Apply `real_sqrt_shortfall_le`.-/
+`‖proj‖ = √(‖w‖² − ‖tangentDev‖²)`. Apply `real_sqrt_shortfall_le`.
+@isnad1 id=le.1h2v.s6.de5aa4fcfaba from=translated src=- shape=1b442045 vocab=f6df8f99
+-/
 theorem norm_orthogonalProjection_shortfall_le {w : ℂ} (L : ℂ) (hw : 0 < ‖w‖) :
     ‖w‖ - ‖orthogonalProjectionComplex w L‖ ≤ ‖tangentDeviation w L‖ ^ 2 / ‖w‖ := by
   have h_proj_sq : ‖orthogonalProjectionComplex w L‖ ^ 2 =
@@ -127,7 +137,9 @@ theorem norm_orthogonalProjection_shortfall_le {w : ℂ} (L : ℂ) (hw : 0 < ‖
 projection's distance to the same-magnitude target on the +L ray equals the
 difference in magnitudes:
 
-`‖orthogonalProj w L − (‖w‖/‖L‖) • L‖ = ‖w‖ − ‖orthogonalProj w L‖`.-/
+`‖orthogonalProj w L − (‖w‖/‖L‖) • L‖ = ‖w‖ − ‖orthogonalProj w L‖`.
+@isnad1 id=eq.2h2v.s7.84e9691eeb7a from=translated src=- shape=352ae52b vocab=ceb9c103
+-/
 theorem norm_orthogonalProjection_minus_target_eq {w L : ℂ} (hL : L ≠ 0)
     (h_pos : 0 ≤ (w * starRingEnd ℂ L).re) :
     ‖orthogonalProjectionComplex w L - (‖w‖ / ‖L‖ : ℝ) • L‖ =
@@ -158,7 +170,9 @@ theorem norm_orthogonalProjection_minus_target_eq {w L : ℂ} (hL : L ≠ 0)
   `‖tangentDev w L‖ + ‖tangentDev w L‖² / ‖w‖`
 
 via the triangle inequality combined with `norm_orthogonalProjection_shortfall_le`
-and `norm_orthogonalProjection_minus_target_eq`.-/
+and `norm_orthogonalProjection_minus_target_eq`.
+@isnad1 id=le.3h2v.s7.d7727b63c08a from=translated src=- shape=09396659 vocab=8d3bc2f9
+-/
 theorem norm_chord_to_tangent_target_le {w L : ℂ} (hL : L ≠ 0) (hw : 0 < ‖w‖)
     (h_pos : 0 ≤ (w * starRingEnd ℂ L).re) :
     ‖w - (‖w‖ / ‖L‖ : ℝ) • L‖ ≤

@@ -42,7 +42,9 @@ noncomputable section
 namespace HungerbuhlerWasem
 
 /-- Antiderivative of `1/(z-s)^k` as a function `ℂ → ℂ` (`k ≥ 2`): the function
-`F(z) = -1/[(k-1)(z-s)^{k-1}]` has complex derivative `1/(z-s)^k` at any `z ≠ s`.-/
+`F(z) = -1/[(k-1)(z-s)^{k-1}]` has complex derivative `1/(z-s)^k` at any `z ≠ s`.
+@isnad1 id=hasderiv.2h3v.s7.6ef40eb8c634 from=translated src=- shape=bbe2b1c6 vocab=5302d27e
+-/
 theorem hasDerivAt_antiderivative_pow_inv_complex
     {s : ℂ} {k : ℕ} (hk : 2 ≤ k) {z : ℂ} (hz : z ≠ s) :
     HasDerivAt (fun w => -(↑(k - 1) : ℂ)⁻¹ * ((w - s) ^ (k - 1))⁻¹)
@@ -67,7 +69,9 @@ theorem hasDerivAt_antiderivative_pow_inv_complex
 
 /-- When the line segment from `z₁` to `z₂` stays at distance `≥ ε` from `s`, the
 antiderivative difference satisfies `‖F(z₂) − F(z₁)‖ ≤ ‖z₂ − z₁‖ / ε^k`, where
-`F(z) = -1/[(k-1)(z-s)^{k-1}]`.-/
+`F(z) = -1/[(k-1)(z-s)^{k-1}]`.
+@isnad1 id=le.3h5v.s8.222ae3f66ff6 from=translated src=- shape=460b06de vocab=32c9a809
+-/
 theorem norm_F_diff_le_segment_bound
     {z₁ z₂ s : ℂ} {k : ℕ} {ε : ℝ} (hk : 2 ≤ k) (hε : 0 < ε)
     (h_seg_avoids : ∀ z ∈ segment ℝ z₁ z₂, ε ≤ ‖z - s‖) :
@@ -91,7 +95,9 @@ theorem norm_F_diff_le_segment_bound
 
 /-- When `γ` has right-derivative `L ≠ 0` at `t₀` and `γ(t₀) = s`, for `t` close to
 `t₀` from the right, `γ(t) − s` lies in the `+L` hemisphere
-(`Re((γ(t) − s) · conj L) ≥ 0`).-/
+(`Re((γ(t) − s) · conj L) ≥ 0`).
+@isnad1 id=eventual.3h4v.s7.9d87077e65c2 from=translated src=- shape=5a549d84 vocab=26ae91c6
+-/
 theorem eventually_re_pos_right
     {γ : ℝ → ℂ} {t₀ : ℝ} {s L : ℂ} (hL : L ≠ 0)
     (h_deriv : HasDerivWithinAt γ L (Ioi t₀) t₀) (h_s : γ t₀ = s) :
@@ -117,7 +123,9 @@ theorem eventually_re_pos_right
   nlinarith [hLsq_pos]
 
 /-- Symmetric counterpart of `eventually_re_pos_right`: `Re((γ(t) − s) · conj L) ≤ 0`
-for `t` close to `t₀` from the left.-/
+for `t` close to `t₀` from the left.
+@isnad1 id=eventual.3h4v.s7.1a74ded48962 from=translated src=- shape=9df00d0e vocab=d8552670
+-/
 theorem eventually_re_neg_left
     {γ : ℝ → ℂ} {t₀ : ℝ} {s L : ℂ} (hL : L ≠ 0)
     (h_deriv : HasDerivWithinAt γ L (Iio t₀) t₀) (h_s : γ t₀ = s) :
@@ -142,7 +150,9 @@ theorem eventually_re_neg_left
     nlinarith [abs_le.mp (habs.trans (mul_le_mul_of_nonneg_right h_b (norm_nonneg L)))]
   nlinarith [hLsq_pos]
 
-/-- With right-derivative `L ≠ 0`, the curve cannot stay at `s` past `t₀`.-/
+/-- With right-derivative `L ≠ 0`, the curve cannot stay at `s` past `t₀`.
+@isnad1 id=eventual.3h4v.s6.9b496093e067 from=translated src=- shape=2c2185d2 vocab=ac29dfb0
+-/
 theorem eventually_ne_right
     {γ : ℝ → ℂ} {t₀ : ℝ} {s L : ℂ} (hL : L ≠ 0)
     (h_deriv : HasDerivWithinAt γ L (Ioi t₀) t₀) (h_s : γ t₀ = s) :
@@ -157,7 +167,9 @@ theorem eventually_ne_right
     abs_of_pos h_pos] at h_b
   nlinarith
 
-/-- Left-side counterpart of `eventually_ne_right`.-/
+/-- Left-side counterpart of `eventually_ne_right`.
+@isnad1 id=eventual.3h4v.s6.011938fa260f from=translated src=- shape=2c2185d2 vocab=cc3a18b2
+-/
 theorem eventually_ne_left
     {γ : ℝ → ℂ} {t₀ : ℝ} {s L : ℂ} (hL : L ≠ 0)
     (h_deriv : HasDerivWithinAt γ L (Iio t₀) t₀) (h_s : γ t₀ = s) :
@@ -173,7 +185,9 @@ theorem eventually_ne_left
   nlinarith
 
 /-- Combining flatness with the chord bound and the eventual sign/non-zero conditions,
-the chord `‖γ(t) − s − (‖γ(t)−s‖/‖L‖)·L‖` is `o(‖γ(t)−s‖^n)` as `t → t₀⁺`.-/
+the chord `‖γ(t) − s − (‖γ(t)−s‖/‖L‖)·L‖` is `o(‖γ(t)−s‖^n)` as `t → t₀⁺`.
+@isnad1 id=islittle.5h5v.s8.d062e13d8b68 from=translated src=- shape=a5d8fd36 vocab=3e31767b
+-/
 theorem chord_to_tangent_isLittleO_right
     {γ : ℝ → ℂ} {t₀ : ℝ} {s L : ℂ} {n : ℕ}
     (h_flat : IsFlatOfOrder γ t₀ n) (hL : L ≠ 0)
@@ -206,7 +220,9 @@ theorem chord_to_tangent_isLittleO_right
   exact ht
 
 /-- Left-side counterpart of `chord_to_tangent_isLittleO_right`: the chord is bounded
-by `o(‖γ(t)−s‖^n)` as `t → t₀⁻`, with target on the `−L` ray.-/
+by `o(‖γ(t)−s‖^n)` as `t → t₀⁻`, with target on the `−L` ray.
+@isnad1 id=islittle.5h5v.s8.e953127b692e from=translated src=- shape=ebcceb0f vocab=d4d3a55a
+-/
 theorem chord_to_tangent_isLittleO_left
     {γ : ℝ → ℂ} {t₀ : ℝ} {s L : ℂ} {n : ℕ}
     (h_flat : IsFlatOfOrder γ t₀ n) (hL : L ≠ 0)
@@ -251,7 +267,9 @@ theorem chord_to_tangent_isLittleO_left
   exact ht
 
 /-- If `z₁, z₂` are equidistant from `s` (distance `d`), then any point `z` on the
-segment from `z₁` to `z₂` satisfies `‖z − s‖² ≥ d² − ‖z₁ − z₂‖²/4`.-/
+segment from `z₁` to `z₂` satisfies `‖z − s‖² ≥ d² − ‖z₁ − z₂‖²/4`.
+@isnad1 id=le.3h5v.s7.2a3421fbbe23 from=translated src=- shape=a470f615 vocab=6f083834
+-/
 theorem norm_sq_segment_to_pole_lower_bound
     {z₁ z₂ s : ℂ} {d : ℝ}
     (h₁ : ‖z₁ - s‖ = d) (h₂ : ‖z₂ - s‖ = d)
@@ -287,7 +305,9 @@ theorem norm_sq_segment_to_pole_lower_bound
   nlinarith [h_quad, h_ab_le, sq_nonneg (‖z₁ - z₂‖)]
 
 /-- When the chord between two equidistant points is at most `d`, the segment from
-`z₁` to `z₂` stays at distance `≥ d/2` from `s`.-/
+`z₁` to `z₂` stays at distance `≥ d/2` from `s`.
+@isnad1 id=le.5h5v.s7.3121bb3e98d7 from=translated src=- shape=48b41d2b vocab=f5e5325c
+-/
 theorem norm_segment_to_pole_lower_bound_half
     {z₁ z₂ s : ℂ} {d : ℝ} (_hd_pos : 0 < d)
     (h₁ : ‖z₁ - s‖ = d) (h₂ : ‖z₂ - s‖ = d) (h_chord : ‖z₁ - z₂‖ ≤ d)
@@ -301,7 +321,9 @@ theorem norm_segment_to_pole_lower_bound_half
 
 /-- For `γ(t) ≠ s` and chord-to-target bounded by `‖γ(t) - s‖`, the antiderivative
 difference between `γ(t)` and the tangent target `s + (‖γ(t)-s‖/‖L‖)·L` is bounded by
-`(1/(‖γ(t)−s‖/2)^k) · chord(t)`.-/
+`(1/(‖γ(t)−s‖/2)^k) · chord(t)`.
+@isnad1 id=le.4h5v.s9.e8c37f01fe89 from=translated src=- shape=590c7092 vocab=4ee5ec02
+-/
 theorem norm_F_diff_at_tangent_target_le
     {γ : ℝ → ℂ} {t : ℝ} {s L : ℂ} {k : ℕ} (hk : 2 ≤ k)
     (hL : L ≠ 0) (hw_ne : γ t ≠ s)
@@ -328,7 +350,9 @@ theorem norm_F_diff_at_tangent_target_le
   exact h_F_diff
 
 /-- If `chord = o(d^n)`, `d → 0`, `d > 0` eventually, and `k ≤ n`, then
-`chord/d^k → 0`.-/
+`chord/d^k → 0`.
+@isnad1 id=tendsto.4h5v.s7.c7668815e84b from=translated src=- shape=99423f5a vocab=240d1322
+-/
 theorem tendsto_div_pow_zero_of_isLittleO
     {chord d : ℝ → ℝ} {l : Filter ℝ} {n k : ℕ}
     (h_chord : chord =o[l] (fun t => d t ^ n)) (h_d : Tendsto d l (𝓝 0))
@@ -359,7 +383,9 @@ theorem tendsto_div_pow_zero_of_isLittleO
 
 /-- Under HW's flatness condition `n ≥ k` (with `k ≥ 2`), the antiderivative
 difference between `γ(t)` and the tangent target on the +L ray tends to 0 as
-`t → t₀⁺`.-/
+`t → t₀⁺`.
+@isnad1 id=tendsto.8h6v.s8.20c9e74f9b70 from=translated src=- shape=e70b29f8 vocab=48165c81
+-/
 theorem F_diff_at_tangent_target_tendsto_zero_right
     {γ : ℝ → ℂ} {t₀ : ℝ} {s L : ℂ} {n k : ℕ}
     (h_flat : IsFlatOfOrder γ t₀ n) (hL : L ≠ 0)
@@ -414,7 +440,9 @@ theorem F_diff_at_tangent_target_tendsto_zero_right
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h_const_ratio
     (Eventually.of_forall fun _ => norm_nonneg _) h_F_diff_le
 
-/-- Left-side counterpart of `F_diff_at_tangent_target_tendsto_zero_right`.-/
+/-- Left-side counterpart of `F_diff_at_tangent_target_tendsto_zero_right`.
+@isnad1 id=tendsto.8h6v.s8.d36e4485f618 from=translated src=- shape=a212b71a vocab=b6641dd7
+-/
 theorem F_diff_at_tangent_target_tendsto_zero_left
     {γ : ℝ → ℂ} {t₀ : ℝ} {s L : ℂ} {n k : ℕ}
     (h_flat : IsFlatOfOrder γ t₀ n) (hL : L ≠ 0)

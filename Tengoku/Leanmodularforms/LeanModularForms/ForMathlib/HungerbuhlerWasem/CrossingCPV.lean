@@ -51,7 +51,9 @@ variable {x y : ℂ}
 exists with limit `L`, then the CPV of `c / (z - s)` exists with limit `c * L`.
 
 This is just `HasCauchyPV.smul c` together with the rewrite
-`c * (z - s)⁻¹ = c / (z - s)`.-/
+`c * (z - s)⁻¹ = c / (z - s)`.
+@isnad1 id=hascauch.1h6v.s6.cb8dcd1c214b from=translated src=- shape=6aa79cea vocab=cc065db0
+-/
 theorem HungerbuhlerWasem.hasCauchyPV_simplePole_of_inv
     {γ : PiecewiseC1Path x y} {s L : ℂ} (c : ℂ)
     (h : HasCauchyPV (fun z => (z - s)⁻¹) γ s L) :
@@ -63,7 +65,9 @@ namespace HungerbuhlerWasem
 /-- **`HasCauchyPV` upgrades to `HasCauchyPVOn {z₀}`.** The single-point CPV
 predicate is equivalent to the multi-point CPV predicate on the singleton
 `{z₀}`, since the integrands `cpvIntegrand` and `cpvIntegrandOn {z₀}` agree
-pointwise (`cpvIntegrand_eq_cpvIntegrandOn_singleton`).-/
+pointwise (`cpvIntegrand_eq_cpvIntegrandOn_singleton`).
+@isnad1 id=hascauch.1h6v.s5.a9d796c5e6db from=translated src=- shape=ed51f6e4 vocab=a3076304
+-/
 theorem HasCauchyPV.to_singletonOn
     {f : ℂ → ℂ} {γ : PiecewiseC1Path x y} {z₀ L : ℂ}
     (h : HasCauchyPV f γ z₀ L) : HasCauchyPVOn {z₀} f γ L :=

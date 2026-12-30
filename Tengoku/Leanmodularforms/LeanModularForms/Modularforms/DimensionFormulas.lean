@@ -61,6 +61,9 @@ def _root_.Tengoku.Leanmodularforms.modularFormGammaOneEquivSL (k : ℤ) : Modul
   left_inv _ := rfl
   right_inv _ := rfl
 
+/--
+@isnad1 id=eq.0h3v.s12.6028d0f3628f from=translated src=- shape=56f53661 vocab=0b3f931e
+-/
 @[simp] lemma _root_.Tengoku.Leanmodularforms.modularFormGammaOneEquivSL_apply (k : ℤ) (f : ModularForm Γ(1) k) (z : ℍ) :
     modularFormGammaOneEquivSL k f z = f z := rfl
 
@@ -74,17 +77,25 @@ def _root_.Tengoku.Leanmodularforms.cuspFormGammaOneEquivSL (k : ℤ) : CuspForm
   left_inv _ := rfl
   right_inv _ := rfl
 
+/--
+@isnad1 id=eq.0h3v.s12.9ab9d9b39eed from=translated src=- shape=56f53661 vocab=1951aa9e
+-/
 @[simp] lemma _root_.Tengoku.Leanmodularforms.cuspFormGammaOneEquivSL_apply (k : ℤ) (f : CuspForm Γ(1) k) (z : ℍ) :
     cuspFormGammaOneEquivSL k f z = f z := rfl
 
 /-! ### Weight-`< 12` cusp forms vanish -/
 
-/-- The space of `Γ(1)` cusp forms of weight `k < 12` has rank zero.-/
+/-- The space of `Γ(1)` cusp forms of weight `k < 12` has rank zero.
+@isnad1 id=eq.1h1v.s9.9b785cd04dc8 from=translated src=- shape=ae105381 vocab=9f22476c
+-/
 lemma _root_.Tengoku.Leanmodularforms.cuspform_weight_lt_12_zero (k : ℤ) (hk : k < 12) :
     Module.rank ℂ (CuspForm Γ(1) k) = 0 := by
   rw [LinearEquiv.rank_eq (cuspFormGammaOneEquivSL k)]
   exact CuspForm.rank_eq_zero_of_weight_lt_twelve hk
 
+/--
+@isnad1 id=eq.2h2v.s9.be8246525654 from=translated src=- shape=71e4b0f6 vocab=e8ba9fe2
+-/
 lemma _root_.Tengoku.Leanmodularforms.IsCuspForm_weight_lt_eq_zero (k : ℤ) (hk : k < 12) (f : ModularForm Γ(1) k)
     (hf : IsCuspForm Γ(1) k f) : f = 0 := by
   have hfc2 := CuspForm_to_ModularForm_coe _ _ f hf
@@ -109,16 +120,24 @@ def _root_.Tengoku.Leanmodularforms.CuspForms_iso_Modforms (k : ℤ) :
 
 /-! ### Low even weights are one-dimensional -/
 
+/--
+@isnad1 id=eq.0h0v.s9.54322e5bcbaa from=translated src=- shape=3fd5b1ab vocab=f95f73ed
+-/
 lemma _root_.Tengoku.Leanmodularforms.weight_four_one_dimensional : Module.rank ℂ (ModularForm Γ(1) 4) = 1 := by
   rw [LinearEquiv.rank_eq (modularFormGammaOneEquivSL 4)]
   exact ModularForm.levelOne_weight_four_rank_one
 
+/--
+@isnad1 id=eq.0h0v.s9.3f30ef31d7cf from=translated src=- shape=3fd5b1ab vocab=f95f73ed
+-/
 lemma _root_.Tengoku.Leanmodularforms.weight_six_one_dimensional : Module.rank ℂ (ModularForm Γ(1) 6) = 1 := by
   rw [LinearEquiv.rank_eq (modularFormGammaOneEquivSL 6)]
   exact ModularForm.levelOne_weight_six_rank_one
 
 /-- For even `k` with `3 ≤ k < 12`, the space of `Γ(1)` modular forms of weight `k` is
-one-dimensional.-/
+one-dimensional.
+@isnad1 id=eq.3h1v.s9.dbf52ab7180d from=translated src=- shape=b519c52e vocab=9daa0a0a
+-/
 lemma _root_.Tengoku.Leanmodularforms.weight_eight_one_dimensional (k : ℕ) (hk : 3 ≤ (k : ℤ)) (hk2 : Even k) (hk3 : k < 12) :
     Module.rank ℂ (ModularForm Γ(1) k) = 1 := by
   rw [LinearEquiv.rank_eq (modularFormGammaOneEquivSL (k : ℤ))]

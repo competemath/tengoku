@@ -32,7 +32,9 @@ open scoped Real Interval
 
 noncomputable section
 
-/-- On segment 2 (arc before `i`, angle `< π/2`), `γ(t) - i ∈ slitPlane`.-/
+/-- On segment 2 (arc before `i`, angle `< π/2`), `γ(t) - i ∈ slitPlane`.
+@isnad1 id=mem.2h2v.s6.35f3a401e2cf from=translated src=- shape=a18b9178 vocab=e1d70d97
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_sub_i_slitPlane_seg2 (H : ℝ) (t : ℝ) (ht1 : 1/5 < t) (ht2 : t < 2/5) :
     fdBoundaryFun H t - I ∈ Complex.slitPlane := by
   refine Or.inl ?_
@@ -43,7 +45,9 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_sub_i_slitPlane_seg2 (H : 
   refine Real.cos_pos_of_mem_Ioo ⟨?_, ?_⟩ <;>
     · unfold fdArcAngle; nlinarith [Real.pi_pos]
 
-/-- On segment 3 (arc after `i`), `γ(t) - i ≠ 0` (cos is strictly negative).-/
+/-- On segment 3 (arc after `i`), `γ(t) - i ≠ 0` (cos is strictly negative).
+@isnad1 id=ne.2h2v.s6.46012c071c7e from=translated src=- shape=b98e2911 vocab=66f7d0c7
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_sub_i_ne_zero_seg3 (H : ℝ) (t : ℝ) (ht2 : 2/5 < t) (ht3 : t ≤ 3/5) :
     fdBoundaryFun H t - I ≠ 0 := by
   rw [fdBoundaryFun_arc_eq_exp H t (by linarith) ht3,
@@ -55,28 +59,36 @@ theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_sub_i_ne_zero_seg3 (H : �
     (by unfold fdArcAngle; nlinarith [Real.pi_pos])
     (by unfold fdArcAngle; nlinarith [Real.pi_pos])]
 
-/-- Norm of `γ(2/5 - δ) - i` equals `2|sin(5δπ/12)|`.-/
+/-- Norm of `γ(2/5 - δ) - i` equals `2|sin(5δπ/12)|`.
+@isnad1 id=eq.2h2v.s7.f20bc59b57be from=translated src=- shape=a8b5dc19 vocab=46250286
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_sub_i_norm_left (H : ℝ) {δ : ℝ} (hδ : 0 < δ) (hδs : δ < 1/5) :
     ‖fdBoundaryFun H (2/5 - δ) - I‖ = 2 * |Real.sin (5 * δ * Real.pi / 12)| := by
   rw [fdBoundaryFun_arc_dist_I H (2/5 - δ) (by linarith) (by linarith),
     show (fdArcAngle (2/5 - δ) - Real.pi / 2) / 2 = -(5 * δ * Real.pi / 12) by
       unfold fdArcAngle; ring, Real.sin_neg, abs_neg]
 
-/-- Norm of `γ(2/5 + δ) - i` equals `2|sin(5δπ/12)|`.-/
+/-- Norm of `γ(2/5 + δ) - i` equals `2|sin(5δπ/12)|`.
+@isnad1 id=eq.2h2v.s7.cd3020191ff5 from=translated src=- shape=93e930ec vocab=d8014a11
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_sub_i_norm_right (H : ℝ) {δ : ℝ} (hδ : 0 < δ) (hδs : δ < 1/5) :
     ‖fdBoundaryFun H (2/5 + δ) - I‖ = 2 * |Real.sin (5 * δ * Real.pi / 12)| := by
   rw [fdBoundaryFun_arc_dist_I H (2/5 + δ) (by linarith) (by linarith),
     show (fdArcAngle (2/5 + δ) - Real.pi / 2) / 2 = 5 * δ * Real.pi / 12 by
       unfold fdArcAngle; ring]
 
-/-- The norms are equal: `‖γ(2/5-δ) - i‖ = ‖γ(2/5+δ) - i‖`.-/
+/-- The norms are equal: `‖γ(2/5-δ) - i‖ = ‖γ(2/5+δ) - i‖`.
+@isnad1 id=eq.2h2v.s7.86d3a613a938 from=translated src=- shape=7525665c vocab=d81a67e7
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_sub_i_norm_symm (H : ℝ) {δ : ℝ} (hδ : 0 < δ) (hδs : δ < 1/5) :
     ‖fdBoundaryFun H (2/5 - δ) - I‖ = ‖fdBoundaryFun H (2/5 + δ) - I‖ := by
   rw [fdBoundaryFun_sub_i_norm_left H hδ hδs,
     fdBoundaryFun_sub_i_norm_right H hδ hδs]
 
 /-- When two nonzero complex numbers have equal norms, their log difference
-equals `↑(arg z - arg w) * I`.-/
+equals `↑(arg z - arg w) * I`.
+@isnad1 id=eq.3h2v.s6.da5928c55d77 from=translated src=- shape=cfb62628 vocab=f252ab05
+-/
 theorem _root_.Tengoku.Leanmodularforms.log_sub_eq_of_equal_norm {z w : ℂ} (_hz : z ≠ 0) (_hw : w ≠ 0)
     (hnorm : ‖z‖ = ‖w‖) : Complex.log z - Complex.log w = ↑(z.arg - w.arg) * I := by
   apply Complex.ext <;> simp [Complex.log_re, hnorm, Complex.log_im]
@@ -84,7 +96,9 @@ theorem _root_.Tengoku.Leanmodularforms.log_sub_eq_of_equal_norm {z w : ℂ} (_h
 /-- Arg of the left approach: `arg(γ(2/5-δ) - i) = -(5δπ/12)` for `0 < δ < 1/5`.
 
 The half-angle factorization gives `γ(2/5-δ) - i = 2sin(α) · exp(-iα)` where
-`α = 5δπ/12 ∈ (0, π/12)`, hence `arg = -α`.-/
+`α = 5δπ/12 ∈ (0, π/12)`, hence `arg = -α`.
+@isnad1 id=eq.2h2v.s7.997e9749e30e from=translated src=- shape=caa60577 vocab=9e65411f
+-/
 theorem _root_.Tengoku.Leanmodularforms.fdBoundaryFun_arg_left (H : ℝ) {δ : ℝ} (hδ : 0 < δ) (hδs : δ < 1/5) :
     (fdBoundaryFun H (2/5 - δ) - I).arg = -(5 * δ * Real.pi / 12) := by
   rw [fdBoundaryFun_arc_eq_exp H _ (by linarith) (by linarith),

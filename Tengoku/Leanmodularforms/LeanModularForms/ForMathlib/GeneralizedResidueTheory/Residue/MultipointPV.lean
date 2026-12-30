@@ -37,7 +37,9 @@ open scoped Real Interval
 
 noncomputable section
 
-/-- A function continuous off a finite set is a.e. strongly measurable on `Icc a b`.-/
+/-- A function continuous off a finite set is a.e. strongly measurable on `Icc a b`.
+@isnad1 id=aestrong.1h4v.s6.b6989af703e6 from=translated src=- shape=b1ab36b8 vocab=2a7d24e1
+-/
 theorem _root_.Tengoku.Leanmodularforms.aEStronglyMeasurable_of_continuousOn_off_finite {f : ℝ → ℂ} {a b : ℝ} {P : Finset ℝ}
     (hf_cont : ContinuousOn f (Icc a b \ P)) :
     AEStronglyMeasurable f (volume.restrict (Icc a b)) := by
@@ -57,6 +59,9 @@ theorem _root_.Tengoku.Leanmodularforms.aEStronglyMeasurable_of_continuousOn_off
   simp only [Measure.restrict_eq_zero.mpr hP_meas_zero]
   exact aestronglyMeasurable_zero_measure f
 
+/--
+@isnad1 id=integrab.2h4v.s7.68332bf4282d from=translated src=- shape=f3835b0b vocab=2fac3216
+-/
 theorem _root_.Tengoku.Leanmodularforms.integrableOn_of_bounded_aeMeasurable {f : ℝ → ℂ} {a b : ℝ} (M : ℝ)
     (hf_meas : AEStronglyMeasurable f (volume.restrict (Icc a b)))
     (hf_bound : ∀ x ∈ Icc a b, ‖f x‖ ≤ M) :
@@ -66,6 +71,9 @@ theorem _root_.Tengoku.Leanmodularforms.integrableOn_of_bounded_aeMeasurable {f 
   calc ‖f x‖ ≤ M := hf_bound x hx
     _ ≤ max M 0 := le_max_left M 0
 
+/--
+@isnad1 id=tendsto.4h5v.s8.5a098bb7b540 from=translated src=- shape=93386ef2 vocab=db4a0ad0
+-/
 theorem _root_.Tengoku.Leanmodularforms.tendsto_integral_of_dominated' {a b : ℝ} {F : ℝ → ℝ → ℂ} {f : ℝ → ℂ} {g : ℝ → ℝ}
     (hF_meas : ∀ ε > 0, AEStronglyMeasurable (F ε) (volume.restrict (Ι a b)))
     (hF_le : ∀ ε > 0, ∀ᵐ t ∂volume, t ∈ Ι a b → ‖F ε t‖ ≤ g t)
@@ -78,7 +86,9 @@ theorem _root_.Tengoku.Leanmodularforms.tendsto_integral_of_dominated' {a b : �
     (by filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε); exact hF_le ε hε)
     hg_int hF_lim
 
-/-- Continuous functions on a compact image are bounded.-/
+/-- Continuous functions on a compact image are bounded.
+@isnad1 id=ex.2h4v.s6.e62d89957ddd from=translated src=- shape=4c51d630 vocab=5d68a4f5
+-/
 lemma _root_.Tengoku.Leanmodularforms.continuousOn_image_bounded {g : ℂ → ℂ} {γ : ℝ → ℂ} {a b : ℝ}
     (hγ_cont : ContinuousOn γ (Icc a b)) (hg_cont : ContinuousOn g (γ '' Icc a b)) :
     ∃ Mg : ℝ, ∀ z ∈ γ '' Icc a b, ‖g z‖ ≤ Mg :=

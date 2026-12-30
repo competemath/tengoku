@@ -58,7 +58,9 @@ inward as `-L_minus`), and `k ≥ 2`, the antiderivative
   `((L_plus / ‖L_plus‖))^(k-1) = ((-L_minus / ‖L_minus‖))^(k-1)`.
 
 For k odd, `(-L/|L|)^(k-1) = (L/|L|)^(k-1)` holds automatically (k-1 is even),
-recovering condition (B).-/
+recovering condition (B).
+@isnad1 id=eq.4h5v.s8.0523d8572e1c from=translated src=- shape=ab583400 vocab=cba360ea
+-/
 theorem F_line_diff_eq_zero_under_conditionB
     (s : ℂ) (L_minus L_plus : ℂ) (k : ℕ) (_hk : 2 ≤ k)
     (hL_minus : L_minus ≠ 0) (hL_plus : L_plus ≠ 0)
@@ -98,7 +100,9 @@ exit-time functions on each side.
 Proof: triangle inequality `‖A - B‖ ≤ ‖A - TR‖ + ‖B - TR‖` where `TR` is
 the common tangent target. Both `‖A - TR‖` and `‖B - TR‖` tend to 0 by
 `F_diff_at_tangent_target_tendsto_zero_right/_left`. Under condition (B),
-the two side targets are EQUAL (`F_line_diff_eq_zero_under_conditionB`).-/
+the two side targets are EQUAL (`F_line_diff_eq_zero_under_conditionB`).
+@isnad1 id=tendsto.16h9v.s9.2182eddf4a35 from=translated src=- shape=906fb013 vocab=3202460d
+-/
 theorem F_curve_diff_tendsto_zero_under_conditionB
     {γ : ℝ → ℂ} {t₀ : ℝ} {s L_minus L_plus : ℂ} {n k : ℕ}
     (h_flat : IsFlatOfOrder γ t₀ n)

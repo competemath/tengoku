@@ -56,6 +56,9 @@ private lemma arc_limit_ne_zero (c : ℝ) :
   mul_ne_zero (exp_ne_zero _)
     (mul_ne_zero (div_ne_zero (mod_cast Real.pi_pos.ne') (by norm_num : (6 : ℂ) ≠ 0)) I_ne_zero)
 
+/--
+@isnad1 id=hasderiv.1h2v.s6.9d4e402cd337 from=translated src=- shape=007e1e2b vocab=c8dc1f18
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_hasDerivAt_seg1 (H : ℝ) {t : ℝ} (ht : t < 1) :
     HasDerivAt (fdBoundary_H H) (-(H - Real.sqrt 3 / 2) * I) t := by
   have heq : fdBoundary_H H =ᶠ[𝓝 t]
@@ -68,6 +71,9 @@ lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_hasDerivAt_seg1 (H : ℝ) {t 
       ((1 : ℂ) / 2))
   simpa using h
 
+/--
+@isnad1 id=hasderiv.1h2v.s7.bedd162f9de5 from=translated src=- shape=1ff5b7a4 vocab=7929ae9d
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_hasDerivAt_seg4' (H : ℝ) (t : ℝ) (ht : t ∈ Ioo (3 : ℝ) 4) :
     HasDerivAt (fdBoundary_H H) ((H - Real.sqrt 3 / 2) * I) t := by
   have heq : fdBoundary_H H =ᶠ[𝓝 t] fun s : ℝ => (-1 : ℂ) / 2 +
@@ -84,6 +90,9 @@ lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_hasDerivAt_seg4' (H : ℝ) (t
     (↑(Real.sqrt 3) / 2 : ℂ)).mul_const I |>.const_add ((-1 : ℂ) / 2)
   simpa using h
 
+/--
+@isnad1 id=hasderiv.1h2v.s6.5094aec572e4 from=translated src=- shape=94c4bba0 vocab=d8c1cc10
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_hasDerivAt_seg5 (H : ℝ) {t : ℝ} (h4 : 4 < t) :
     HasDerivAt (fdBoundary_H H) 1 t := by
   have heq : fdBoundary_H H =ᶠ[𝓝 t] fun s : ℝ => (↑s - 9/2 : ℂ) + ↑H * I := by
@@ -112,6 +121,9 @@ private lemma seg_vertical_deriv_ne_zero {H : ℝ} (hH : Real.sqrt 3 / 2 < H) :
   simp only [sub_re, ofReal_re, div_ofNat, zero_re] at h
   linarith
 
+/--
+@isnad1 id=differen.1h2v.s6.245f90d84c99 from=translated src=- shape=4482b8e7 vocab=f3003a56
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_differentiableAt_off_partition (H : ℝ) (t : ℝ)
     (htp : t ∉ fdBoundary_H_partition) : DifferentiableAt ℝ (fdBoundary_H H) t := by
   simp only [fdBoundary_H_partition, Finset.mem_insert, Finset.mem_singleton] at htp
@@ -129,6 +141,9 @@ lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_differentiableAt_off_partitio
       · exact (fdBoundary_H_hasDerivAt_seg5 H
           (lt_of_le_of_ne (not_lt.mp h4) (Ne.symm ht4))).differentiableAt
 
+/--
+@isnad1 id=ne.3h2v.s7.7e35f7317bad from=translated src=- shape=8e7f9766 vocab=fb8a94c4
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_deriv_ne_zero_off_fullPartition (H : ℝ) (hH : Real.sqrt 3 / 2 < H)
     (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 5) (htp : t ∉ fdBoundaryFullPartition) :
     deriv (fdBoundary_H H) t ≠ 0 := by
@@ -156,6 +171,9 @@ lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_deriv_ne_zero_off_fullPartiti
           ⟨lt_of_le_of_ne h4 (Ne.symm ht4), ht'.2⟩).deriv]
         exact one_ne_zero
 
+/--
+@isnad1 id=continuo.2h2v.s6.7d5b128b912c from=translated src=- shape=30228d3f vocab=73b7c2c4
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_deriv_continuousAt_off_fullPartition (H : ℝ) (t : ℝ)
     (ht : t ∈ Ioo (0 : ℝ) 5) (htp : t ∉ fdBoundaryFullPartition) :
     ContinuousAt (deriv (fdBoundary_H H)) t := by
@@ -213,6 +231,9 @@ private lemma arc_tendsto_right {H : ℝ} (p : ℝ) (hp1 : 1 ≤ p) (hp3 : p < 3
   have heq := fdBoundary_H_eq_arc_near (H := H) (lt_of_le_of_lt hp1 hs.1) hs.2
   exact ((Filter.EventuallyEq.deriv_eq heq).trans (arc_hasDerivAt s).deriv).symm
 
+/--
+@isnad1 id=ex.3h2v.s7.66c60fd2f1fc from=translated src=- shape=b769f1ce vocab=27dccd79
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_left_deriv_limit (H : ℝ) (hH : Real.sqrt 3 / 2 < H) (p : ℝ)
     (hp : p ∈ fdBoundaryFullPartition) (hp' : (0 : ℝ) < p) :
     ∃ L : ℂ, L ≠ 0 ∧ Tendsto (deriv (fdBoundary_H H)) (𝓝[<] p) (𝓝 L) := by
@@ -233,10 +254,16 @@ lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_left_deriv_limit (H : ℝ) (h
       tendsto_of_eventually_const_left (show (4 : ℝ) < 5 by norm_num)
         (fun s hs => (fdBoundary_H_hasDerivAt_seg5' H s hs).deriv)⟩
 
+/--
+@isnad1 id=hasderiv.2h2v.s7.eab45c5178bd from=translated src=- shape=7682cf52 vocab=2b9f3c52
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_hasDerivAt_seg4 (H : ℝ) {t : ℝ} (h3 : 3 < t) (h4 : t < 4) :
     HasDerivAt (fdBoundary_H H) ((H - Real.sqrt 3 / 2) * I) t :=
   fdBoundary_H_hasDerivAt_seg4' H t ⟨h3, h4⟩
 
+/--
+@isnad1 id=hasderiv.0h2v.s6.3406eda230f3 from=translated src=- shape=ac0b2add vocab=50c8e064
+-/
 lemma _root_.Tengoku.Leanmodularforms.hasDerivAt_fdBoundary_seg1_H (H t : ℝ) :
     HasDerivAt (fdBoundary_seg1_H H) (-(↑(H - Real.sqrt 3 / 2) : ℂ) * I) t := by
   have hfun : fdBoundary_seg1_H H = fun s : ℝ =>
@@ -246,6 +273,9 @@ lemma _root_.Tengoku.Leanmodularforms.hasDerivAt_fdBoundary_seg1_H (H t : ℝ) :
   exact (((hasDerivAt_id t).ofReal_comp).mul_const _).const_add _
     |>.congr_deriv (by push_cast; ring)
 
+/--
+@isnad1 id=hasderiv.0h2v.s6.74fbc6c69d87 from=translated src=- shape=61a0ef49 vocab=7eb6f651
+-/
 lemma _root_.Tengoku.Leanmodularforms.hasDerivAt_fdBoundary_seg4_H (H t : ℝ) :
     HasDerivAt (fdBoundary_seg4_H H) ((↑(H - Real.sqrt 3 / 2) : ℂ) * I) t := by
   have hfun : fdBoundary_seg4_H H = fun s : ℝ =>
@@ -258,6 +288,9 @@ lemma _root_.Tengoku.Leanmodularforms.hasDerivAt_fdBoundary_seg4_H (H t : ℝ) :
     simp only [sub_zero, ofReal_one] at this; exact this
   exact (h_sub.mul_const _).const_add _ |>.congr_deriv (by push_cast; ring)
 
+/--
+@isnad1 id=hasderiv.0h2v.s6.1b03e7106e1c from=translated src=- shape=aa219799 vocab=d8979023
+-/
 lemma _root_.Tengoku.Leanmodularforms.hasDerivAt_fdBoundary_seg5_H (H t : ℝ) :
     HasDerivAt (fdBoundary_seg5_H H) 1 t := by
   have hfun : fdBoundary_seg5_H H = fun s : ℝ =>
@@ -293,6 +326,9 @@ private lemma re_arc_deriv_eq (θ : ℝ) :
     I_mul_re, exp_ofReal_mul_I_im]
   ring
 
+/--
+@isnad1 id=not.1h1v.s6.e1e173078c1a from=translated src=- shape=c91cef15 vocab=221002ca
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_not_differentiableAt_4 {H : ℝ} (hH : Real.sqrt 3 / 2 < H) :
     ¬DifferentiableAt ℝ (fdBoundary_H H) 4 := by
   intro hdiff
@@ -348,6 +384,9 @@ private lemma seg4_eventuallyEq_right_3 (H : ℝ) :
   · exact seg4_val_at_3 H
   · exact (fdBoundary_H_eq_seg4_H h (by linarith [hs.1.2])).symm
 
+/--
+@isnad1 id=not.1h1v.s6.de24677c5621 from=translated src=- shape=c91cef15 vocab=221002ca
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_not_differentiableAt_3 {H : ℝ} (_hH : Real.sqrt 3 / 2 < H) :
     ¬DifferentiableAt ℝ (fdBoundary_H H) 3 := by
   intro hdiff
@@ -402,6 +441,9 @@ private lemma arc_eventuallyEq_right_1 (H : ℝ) :
   · exact arc_val_at_1 H
   · exact (fdBoundary_H_eq_arc_near hs1 (by linarith [hs.1.2])).symm.eq_of_nhds
 
+/--
+@isnad1 id=not.1h1v.s6.bc965921fc37 from=translated src=- shape=c91cef15 vocab=221002ca
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_not_differentiableAt_1 {H : ℝ} (_hH : Real.sqrt 3 / 2 < H) :
     ¬DifferentiableAt ℝ (fdBoundary_H H) 1 := by
   intro hdiff
@@ -427,6 +469,9 @@ lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_not_differentiableAt_1 {H : �
     Real.sin_pi_div_three] at hre
   nlinarith [Real.pi_pos, Real.sqrt_pos.mpr (show (0:ℝ) < 3 by norm_num)]
 
+/--
+@isnad1 id=ex.3h2v.s7.e52f1b4efed8 from=translated src=- shape=5953d8c7 vocab=4e7c9481
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_right_deriv_limit (H : ℝ) (hH : Real.sqrt 3 / 2 < H) (p : ℝ)
     (hp : p ∈ fdBoundaryFullPartition) (hp' : p < (5 : ℝ)) :
     ∃ L : ℂ, L ≠ 0 ∧ Tendsto (deriv (fdBoundary_H H)) (𝓝[>] p) (𝓝 L) := by
@@ -485,10 +530,16 @@ noncomputable def _root_.Tengoku.Leanmodularforms.fdBoundary_HImmersion (H : ℝ
   left_deriv_limit := fdBoundary_H_left_deriv_limit H hH
   right_deriv_limit := fdBoundary_H_right_deriv_limit H hH
 
+/--
+@isnad1 id=isclosed.0h1v.s2.d2fe9bece53c from=translated src=- shape=76a08d12 vocab=7cd96c19
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_HCurve_closed (H : ℝ) :
     (fdBoundary_HCurve H).IsClosed :=
   fdBoundary_H_closed H
 
+/--
+@isnad1 id=hasderiv.2h2v.s7.499da6eb10c3 from=translated src=- shape=8a5cb70f vocab=8ce727b7
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_hasDerivAt_arc (H : ℝ) {t : ℝ} (h1 : 1 < t) (h3 : t < 3) :
     HasDerivAt (fdBoundary_H H)
       (exp ((↑Real.pi * (↑t + 1) / 6) * I) * (↑Real.pi / 6 * I)) t :=
@@ -505,10 +556,16 @@ private lemma deriv_continuousOn_Ioo_const (H : ℝ) {a b : ℝ} (c : ℂ)
     exact (hc s hs).deriv
   exact this.continuousAt.continuousWithinAt
 
+/--
+@isnad1 id=continuo.0h1v.s6.0865236b5a4c from=translated src=- shape=efb39a69 vocab=2691d1d8
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_deriv_continuousOn_Ioo_01 (H : ℝ) :
     ContinuousOn (deriv (fdBoundary_H H)) (Ioo 0 1) :=
   deriv_continuousOn_Ioo_const H _ fun s hs => fdBoundary_H_hasDerivAt_seg1' H s hs
 
+/--
+@isnad1 id=continuo.0h1v.s6.f86b6047d6d4 from=translated src=- shape=efb39a69 vocab=19737822
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_deriv_continuousOn_Ioo_13 (H : ℝ) :
     ContinuousOn (deriv (fdBoundary_H H)) (Ioo 1 3) := by
   intro t ht
@@ -520,10 +577,16 @@ lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_deriv_continuousOn_Ioo_13 (H 
   exact (continuousAt_congr hderiv_eq).mpr arc_deriv_continuous.continuousAt
     |>.continuousWithinAt
 
+/--
+@isnad1 id=continuo.0h1v.s6.db33bcc23826 from=translated src=- shape=efb39a69 vocab=19737822
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_deriv_continuousOn_Ioo_34 (H : ℝ) :
     ContinuousOn (deriv (fdBoundary_H H)) (Ioo 3 4) :=
   deriv_continuousOn_Ioo_const H _ fun s hs => fdBoundary_H_hasDerivAt_seg4' H s hs
 
+/--
+@isnad1 id=continuo.0h1v.s6.d0bbd561dd0a from=translated src=- shape=efb39a69 vocab=19737822
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_deriv_continuousOn_Ioo_45 (H : ℝ) :
     ContinuousOn (deriv (fdBoundary_H H)) (Ioo 4 5) :=
   deriv_continuousOn_Ioo_const H _ fun s hs => fdBoundary_H_hasDerivAt_seg5' H s hs
@@ -533,6 +596,9 @@ private lemma norm_cast_sub_eq {H : ℝ} (hH : Real.sqrt 3 / 2 < H) :
   have hcast : (↑H - ↑(Real.sqrt 3) / 2 : ℂ) = ↑(H - Real.sqrt 3 / 2) := by push_cast; ring
   rw [hcast, Complex.norm_real, Real.norm_of_nonneg (by linarith)]
 
+/--
+@isnad1 id=ex.1h1v.s6.765c6b670ef9 from=translated src=- shape=0604d71e vocab=6081c5b8
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_deriv_bound_ex {H : ℝ} (hH : Real.sqrt 3 / 2 < H) :
     ∃ M : ℝ, 0 < M ∧ ∀ t : ℝ,
       t ∉ fdBoundary_H_partition → ‖deriv (fdBoundary_H H) t‖ ≤ M := by
@@ -575,6 +641,9 @@ lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_deriv_bound_ex {H : ℝ} (hH 
           norm_one]
         exact le_max_right _ _
 
+/--
+@isnad1 id=continuo.0h1v.s6.b7b0bfc77c6b from=translated src=- shape=be11919c vocab=0a937ce7
+-/
 lemma _root_.Tengoku.Leanmodularforms.fdBoundary_H_deriv_continuousOn_off_partition (H : ℝ) :
     ContinuousOn (deriv (fdBoundary_H H)) (Icc 0 5 \ ↑fdBoundary_H_partition) := by
   intro t ht

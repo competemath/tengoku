@@ -38,7 +38,9 @@ def _root_.Tengoku.Leanmodularforms.IsCuspForm_to_CuspForm (Γ : Subgroup SL(2, 
   hf.choose
 
 /-- The `SlashInvariantForm` part of `IsCuspForm_to_CuspForm` agrees with the
-underlying modular form.-/
+underlying modular form.
+@isnad1 id=eq.1h3v.s9.35e6a5b4797a from=translated src=- shape=21df7f8a vocab=4645b53e
+-/
 lemma _root_.Tengoku.Leanmodularforms.CuspForm_to_ModularForm_coe (Γ : Subgroup SL(2, ℤ)) (k : ℤ) (f : ModularForm Γ k)
     (hf : IsCuspForm Γ k f) :
     (IsCuspForm_to_CuspForm Γ k f hf).toSlashInvariantForm = f.toSlashInvariantForm := by

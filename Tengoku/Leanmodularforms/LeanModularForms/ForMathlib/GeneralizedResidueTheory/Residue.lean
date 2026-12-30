@@ -63,13 +63,17 @@ def _root_.Tengoku.Leanmodularforms.CauchyPrincipalValueExistsOn
     (a b : ℝ) : Prop :=
   ∃ L : ℂ, HasCauchyPVOn' S f γ a b L
 
-/-- Bridge theorem: if `HasCauchyPVOn' S f γ a b L`, then `cauchyPrincipalValueOn S f γ a b = L`.-/
+/-- Bridge theorem: if `HasCauchyPVOn' S f γ a b L`, then `cauchyPrincipalValueOn S f γ a b = L`.
+@isnad1 id=eq.1h6v.s5.02e16b51f8a9 from=translated src=- shape=b2e1c372 vocab=2323f5db
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPVOn'.cauchyPVOn_eq {S : Finset ℂ} {f : ℂ → ℂ} {γ : ℝ → ℂ}
     {a b : ℝ} {L : ℂ} (h : HasCauchyPVOn' S f γ a b L) :
     cauchyPrincipalValueOn S f γ a b = L :=
   h.limUnder_eq
 
-/-- The limit in `HasCauchyPVOn'` is unique.-/
+/-- The limit in `HasCauchyPVOn'` is unique.
+@isnad1 id=eq.2h7v.s5.b5c582d127ee from=translated src=- shape=39cf5939 vocab=38f05aad
+-/
 theorem Tengoku.Leanmodularforms.HasCauchyPVOn'.unique {S : Finset ℂ} {f : ℂ → ℂ} {γ : ℝ → ℂ} {a b : ℝ}
     {L₁ L₂ : ℂ} (h₁ : HasCauchyPVOn' S f γ a b L₁) (h₂ : HasCauchyPVOn' S f γ a b L₂) :
     L₁ = L₂ :=
@@ -149,7 +153,9 @@ private lemma off_partition_in_consecutive_pair
         (Finset.mem_filter.mpr ⟨hr, htr⟩)]
     · exact ht_nP (le_antisymm (not_lt.mp htr) hrt ▸ hr)
 
-/-- The derivative of a piecewise C¹ immersion is bounded on [a,b].-/
+/-- The derivative of a piecewise C¹ immersion is bounded on [a,b].
+@isnad1 id=ex.0h1v.s6.ad795fa4faf9 from=translated src=- shape=8fb6bee1 vocab=f4ceb0a1
+-/
 lemma _root_.Tengoku.Leanmodularforms.piecewiseC1Immersion_deriv_bounded
     (γ : PiecewiseC1Immersion) :
     ∃ M : ℝ, ∀ t ∈ Icc γ.a γ.b,
@@ -196,7 +202,9 @@ lemma _root_.Tengoku.Leanmodularforms.piecewiseC1Immersion_deriv_bounded
       exact ⟨⟨hp, hq⟩, hpq, hc⟩
     exact hM_off (p, q) hmem t ht_in⟩
 
-/-- The derivative of a piecewise C¹ curve is interval integrable when bounded.-/
+/-- The derivative of a piecewise C¹ curve is interval integrable when bounded.
+@isnad1 id=interval.1h1v.s7.c65e7a500192 from=translated src=- shape=213c6c86 vocab=43566364
+-/
 lemma _root_.Tengoku.Leanmodularforms.piecewiseC1_deriv_intervalIntegrable (γ : PiecewiseC1Curve)
     (h_bdd : ∃ M : ℝ, ∀ t ∈ Icc γ.a γ.b, ‖deriv γ.toFun t‖ ≤ M) :
     IntervalIntegrable (deriv γ.toFun) MeasureTheory.volume γ.a γ.b := by
@@ -210,7 +218,9 @@ lemma _root_.Tengoku.Leanmodularforms.piecewiseC1_deriv_intervalIntegrable (γ :
     exact .of_forall fun t ht => hM t <|
       Set.uIcc_of_le (le_of_lt γ.hab) ▸ uIoc_subset_uIcc ht
 
-/-- For simple poles, the residue equals the Laurent coefficient.-/
+/-- For simple poles, the residue equals the Laurent coefficient.
+@isnad1 id=eq.2h4v.s6.7281da7d1354 from=translated src=- shape=4e964524 vocab=48c45d64
+-/
 theorem _root_.Tengoku.Leanmodularforms.residue_simple_pole_eq_laurent
     (f : ℂ → ℂ) (z₀ : ℂ) (c : ℂ) (g : ℂ → ℂ)
     (hg : AnalyticAt ℂ g z₀)
@@ -229,7 +239,9 @@ theorem _root_.Tengoku.Leanmodularforms.residue_simple_pole_eq_laurent
     simpa using h_sub.mul (hg.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
   simpa using tendsto_const_nhds.add h_prod
 
-/-- The integral of a singular term equals the winding number times the coefficient.-/
+/-- The integral of a singular term equals the winding number times the coefficient.
+@isnad1 id=eq.1h3v.s7.4801f8a4ba26 from=translated src=- shape=0784650d vocab=397f7bc7
+-/
 lemma _root_.Tengoku.Leanmodularforms.integral_singular_term_eq_winding_times_coeff
     (γ : PiecewiseC1Curve) (s c : ℂ)
     (h_avoids : ∀ t ∈ Icc γ.a γ.b, γ.toFun t ≠ s) :
@@ -250,7 +262,9 @@ lemma _root_.Tengoku.Leanmodularforms.integral_singular_term_eq_winding_times_co
     _ = 2 * Real.pi * I * generalizedWindingNumber' γ.toFun γ.a γ.b s * c := by
         rw [h_integral]; ring
 
-/-- PV with empty singular set is just the ordinary contour integral.-/
+/-- PV with empty singular set is just the ordinary contour integral.
+@isnad1 id=hascauch.0h4v.s6.7c5877626c9a from=translated src=- shape=cd67de08 vocab=876527fc
+-/
 lemma _root_.Tengoku.Leanmodularforms.hasCauchyPVOn'_empty (f : ℂ → ℂ) (γ : ℝ → ℂ) (a b : ℝ) :
     HasCauchyPVOn' ∅ f γ a b (∫ t in a..b, f (γ t) * deriv γ t) := by
   refine Filter.Tendsto.congr' ?_ tendsto_const_nhds
@@ -259,7 +273,9 @@ lemma _root_.Tengoku.Leanmodularforms.hasCauchyPVOn'_empty (f : ℂ → ℂ) (γ
     (cpvIntegrandOn_of_forall_gt (by simp)).symm
 
 /-- PV exists with value equal to the ordinary contour integral when the curve avoids
-all singularities.-/
+all singularities.
+@isnad1 id=hascauch.1h3v.s7.805461c72b52 from=translated src=- shape=ffe3b303 vocab=eee9a024
+-/
 lemma _root_.Tengoku.Leanmodularforms.hasCauchyPVOn'_avoids
     (S0 : Finset ℂ) (f : ℂ → ℂ) (γ : PiecewiseC1Curve)
     (h_avoids : ∀ s ∈ S0, ∀ t ∈ Icc γ.a γ.b, γ.toFun t ≠ s) :
@@ -292,14 +308,18 @@ lemma _root_.Tengoku.Leanmodularforms.hasCauchyPVOn'_avoids
       _ ≤ dist s (γ.toFun t) := Metric.infDist_le_dist_of_mem ⟨t, ht, rfl⟩
       _ = ‖γ.toFun t - s‖ := by rw [dist_eq_norm, norm_sub_rev]).symm
 
-/-- PV exists when curve avoids all singularities.-/
+/-- PV exists when curve avoids all singularities.
+@isnad1 id=cauchypr.1h3v.s5.b687eaa9d30d from=translated src=- shape=4b7471b6 vocab=d7540903
+-/
 lemma _root_.Tengoku.Leanmodularforms.cauchyPrincipalValueExistsOn_avoids
     (S0 : Finset ℂ) (f : ℂ → ℂ) (γ : PiecewiseC1Curve)
     (h_avoids : ∀ s ∈ S0, ∀ t ∈ Icc γ.a γ.b, γ.toFun t ≠ s) :
     CauchyPrincipalValueExistsOn S0 f γ.toFun γ.a γ.b :=
   ⟨_, hasCauchyPVOn'_avoids S0 f γ h_avoids⟩
 
-/-- PV value equals classical integral when avoiding.-/
+/-- PV value equals classical integral when avoiding.
+@isnad1 id=eq.1h3v.s7.ed5eafc696a6 from=translated src=- shape=2beb3a46 vocab=23f9006e
+-/
 lemma _root_.Tengoku.Leanmodularforms.cauchyPrincipalValueOn_avoids
     (S0 : Finset ℂ) (f : ℂ → ℂ) (γ : PiecewiseC1Curve)
     (h_avoids : ∀ s ∈ S0, ∀ t ∈ Icc γ.a γ.b, γ.toFun t ≠ s) :
@@ -307,7 +327,9 @@ lemma _root_.Tengoku.Leanmodularforms.cauchyPrincipalValueOn_avoids
       ∫ t in γ.a..γ.b, f (γ.toFun t) * deriv γ.toFun t :=
   (hasCauchyPVOn'_avoids S0 f γ h_avoids).cauchyPVOn_eq
 
-/-- PV of 1/z equals 2πi times winding number.-/
+/-- PV of 1/z equals 2πi times winding number.
+@isnad1 id=eq.0h2v.s6.2389b1e18ebb from=translated src=- shape=e32f1494 vocab=46cc56a1
+-/
 theorem _root_.Tengoku.Leanmodularforms.pv_integral_inverse
     (γ : PiecewiseC1Curve) (z₀ : ℂ) :
     cauchyPrincipalValue' (·⁻¹) (fun t => γ.toFun t - z₀) γ.a γ.b 0 =
@@ -316,7 +338,9 @@ theorem _root_.Tengoku.Leanmodularforms.pv_integral_inverse
   have h_ne : (2 * Real.pi * I : ℂ) ≠ 0 := by norm_num [Real.pi_ne_zero, Complex.I_ne_zero]
   field_simp [h_ne]
 
-/-- Single-point PV formula for simple pole.-/
+/-- Single-point PV formula for simple pole.
+@isnad1 id=eq.1h3v.s8.84d11d6b2835 from=translated src=- shape=2430c071 vocab=26bd45d2
+-/
 theorem _root_.Tengoku.Leanmodularforms.pv_integral_simple_pole
     (γ : PiecewiseC1Curve) (z₀ c : ℂ)
     (hPV : ∃ L, Tendsto (fun ε => ∫ t in γ.a..γ.b,

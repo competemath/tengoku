@@ -50,12 +50,17 @@ the natural input to mathlib's `LSeries`.-/
 noncomputable def lCoeff [ModularFormClass F Γ k] (f : F) : ℕ → ℂ :=
   fun n ↦ (qExpansion Γ.strictWidthInfty f).coeff n
 
+/--
+@isnad1 id=eq.0h5v.s7.8a2e7bba7634 from=translated src=- shape=34bae010 vocab=c2fee37c
+-/
 @[simp]
 lemma lCoeff_apply [ModularFormClass F Γ k] (f : F) (n : ℕ) :
     lCoeff f n = (qExpansion Γ.strictWidthInfty f).coeff n := rfl
 
 open CongruenceSubgroup Matrix.SpecialLinearGroup in
-/-- **Strict width at infinity of the GL₂(ℝ) image of Γ₁(N) is `1`.**-/
+/-- **Strict width at infinity of the GL₂(ℝ) image of Γ₁(N) is `1`.**
+@isnad1 id=eq.0h1v.s7.0bb335f606eb from=translated src=- shape=a6efa2d5 vocab=df8872a1
+-/
 @[simp]
 lemma strictWidthInfty_Gamma1_mapGL (N : ℕ) :
     ((Gamma1 N).map (mapGL ℝ)).strictWidthInfty = 1 :=
@@ -75,6 +80,9 @@ noncomputable def imAxis [ModularFormClass F Γ k] (f : F) (t : ℝ) : ℂ :=
       simpa using h⟩
   else 0
 
+/--
+@isnad1 id=eq.1h5v.s7.00873c7bb2ef from=translated src=- shape=bd5ddf4c vocab=a019aefb
+-/
 @[simp]
 lemma imAxis_apply_of_pos [ModularFormClass F Γ k] (f : F) {t : ℝ} (ht : 0 < t) :
     imAxis f t = f ⟨Complex.I * (t : ℂ), by
@@ -105,7 +113,9 @@ variable {a : ℕ → ℂ}
 
 /-- **Uniqueness of entire extension.**  Two entire functions
 `F, G : ℂ → ℂ` that both extend `LSeries a` on the absolute-
-convergence half-plane are equal everywhere on `ℂ`.-/
+convergence half-plane are equal everywhere on `ℂ`.
+@isnad1 id=eq.5h3v.s7.cf8d727ba228 from=translated src=- shape=5fae8830 vocab=09536c95
+-/
 theorem unique {F G : ℂ → ℂ} (hF : Differentiable ℂ F) (hG : Differentiable ℂ G)
     (h_finite : abscissaOfAbsConv a < ⊤)
     (hFa : ∀ {s : ℂ}, abscissaOfAbsConv a < s.re → F s = LSeries a s)
@@ -158,7 +168,9 @@ integer `n` divisible by some prime in `S`, equal to `f n` elsewhere.-/
 def coprimeStrip (S : Finset Nat.Primes) (f : ℕ → ℂ) : ℕ → ℂ :=
   fun n ↦ if ∀ p ∈ S, ¬ (p : ℕ) ∣ n then f n else 0
 
-/-- **`coprimeStrip S f 1 = f 1`** (since no prime divides `1`).-/
+/-- **`coprimeStrip S f 1 = f 1`** (since no prime divides `1`).
+@isnad1 id=eq.0h2v.s4.b3185354a58c from=translated src=- shape=567d4162 vocab=2a08ad8a
+-/
 @[simp]
 lemma coprimeStrip_one (S : Finset Nat.Primes) (f : ℕ → ℂ) :
     coprimeStrip S f 1 = f 1 := by

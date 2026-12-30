@@ -37,7 +37,9 @@ open scoped Real Interval
 
 noncomputable section
 
-/-- If PV of f exists, then PV of c * f exists (scaling by constant).-/
+/-- If PV of f exists, then PV of c * f exists (scaling by constant).
+@isnad1 id=cauchypr.1h6v.s5.78b4ac3c3871 from=translated src=- shape=54e7a53f vocab=43aacae0
+-/
 lemma Tengoku.Leanmodularforms.CauchyPrincipalValueExists'.const_mul
     {f : ℂ → ℂ} {γ : ℝ → ℂ} {a b : ℝ} {z₀ : ℂ} (c : ℂ)
     (h : CauchyPrincipalValueExists' f γ a b z₀) :
