@@ -2868,6 +2868,121 @@ class TestEvolutionPromote(unittest.TestCase):
         self.assertEqual(pres, 3)
         self.assertEqual(miss, {"alpha-lib": ["A.t_zdup"]})
 
+        # Ghost mapped_head_name absent from head_m.statements MUST NOT count as preserved
+        ghost_head = {
+            "alpha-lib": ec.LibraryManifest(
+                {},
+                {},
+                {},
+                {"leanprover/lean4:v4.38.0-rc2"},
+                {"1" * 40},
+                {"A.t_entails": ("Ghost.missing", "theorem A.t_entails : True", "equal")},
+            )
+        }
+        elig_g, pres_g, miss_g, _ = ec.check_preservation(base_m, ghost_head, {}, {}, None)
+        self.assertEqual((elig_g, pres_g), (4, 0))
+        self.assertEqual(len(miss_g["alpha-lib"]), 4)
+
+    def test_pr_gate_evolution_overlay_and_multi_tar_provenance_steps(self) -> None:
+        wf_text = (Path(__file__).resolve().parents[3] / ".github" / "workflows" / "pr-gate.yml").read_text(encoding="utf-8")
+        try:
+            import yaml
+        except ModuleNotFoundError:
+            self.skipTest("PyYAML not installed")
+        doc = yaml.safe_load(wf_text)
+        intake_steps = doc["jobs"]["intake"]["steps"]
+        overlay_run = next(s["run"] for s in intake_steps if s.get("name") == "Main's current gate scripts on an evolution branch")
+        prov_run = next(s["run"] for s in intake_steps if str(s.get("name", "")).startswith("provenance"))
+
+        # 1. Exercise the evolution gate-script overlay step against a real bare git remote
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            bare = root / "origin.git"
+            subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
+            work = root / "work"
+            subprocess.run(["git", "init", "-q", "-b", "main", str(work)], check=True)
+            subprocess.run(["git", "-C", str(work), "config", "user.email", "t@example.com"], check=True)
+            subprocess.run(["git", "-C", str(work), "config", "user.name", "T"], check=True)
+            subprocess.run(["git", "-C", str(work), "remote", "add", "origin", bare.as_uri()], check=True)
+            (work / "scripts" / "ci").mkdir(parents=True)
+            (work / "schemas").mkdir()
+            (work / "lean-toolchain").write_text("leanprover/lean4:v4.38.0-rc2\n", encoding="utf-8")
+            (work / "scripts" / "ci" / "intake_check.py").write_text("# old evolution script\n", encoding="utf-8")
+            (work / "schemas" / "allowed-options.json").write_text('{"allowed": []}\n', encoding="utf-8")
+            subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "evo"], check=True)
+            subprocess.run(["git", "-C", str(work), "push", "-q", "origin", "HEAD:refs/heads/evolution"], check=True)
+
+            (work / "lean-toolchain").write_text("leanprover/lean4:v4.34.0-rc2\n", encoding="utf-8")
+            (work / "scripts" / "ci" / "intake_check.py").write_text("# updated main script\n", encoding="utf-8")
+            (work / "schemas" / "allowed-options.json").write_text('{"allowed": ["maxHeartbeats"]}\n', encoding="utf-8")
+            subprocess.run(["git", "-C", str(work), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(work), "commit", "-q", "-m", "main"], check=True)
+            subprocess.run(["git", "-C", str(work), "push", "-q", "origin", "HEAD:refs/heads/main"], check=True)
+
+            subprocess.run(["git", "-C", str(work), "checkout", "-q", "origin/evolution"], check=True)
+            r_main = subprocess.run(
+                ["bash", "-e", "-o", "pipefail", "-c", overlay_run],
+                cwd=work,
+                env={**os.environ, "BASE_BRANCH": "main"},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(r_main.returncode, 0, r_main.stderr)
+            self.assertIn("old evolution", (work / "scripts" / "ci" / "intake_check.py").read_text(encoding="utf-8"))
+
+            r_evo = subprocess.run(
+                ["bash", "-e", "-o", "pipefail", "-c", overlay_run],
+                cwd=work,
+                env={**os.environ, "BASE_BRANCH": "evolution"},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(r_evo.returncode, 0, r_evo.stderr)
+            self.assertIn("updated main", (work / "scripts" / "ci" / "intake_check.py").read_text(encoding="utf-8"))
+            self.assertIn("maxHeartbeats", (work / "schemas" / "allowed-options.json").read_text(encoding="utf-8"))
+            self.assertEqual((work / "lean-toolchain").read_text(encoding="utf-8").strip(), "leanprover/lean4:v4.38.0-rc2")
+
+        # 2. Exercise the multi-tar provenance bash step with a fake `gh` binary
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            shim = root / "shim"
+            bundles = root / "bundles"
+            calls = root / "calls.log"
+            shim.mkdir()
+            bundles.mkdir()
+            (shim / "gh").write_text(
+                '#!/usr/bin/env bash\nprintf "%s\\n" "$*" >> "$GH_CALLS"\n'
+                'case "$*" in *bad.tar*) exit 1 ;; *bump-sharded.yml*--source-ref\\ refs/heads/main*--deny-self-hosted-runners*) exit 0 ;; *) exit 1 ;; esac\n',
+                encoding="utf-8",
+            )
+            (shim / "gh").chmod(0o755)
+            env = {
+                **os.environ,
+                "PATH": f"{shim}{os.pathsep}{os.environ['PATH']}",
+                "RUNNER_TEMP": str(root),
+                "GH_CALLS": str(calls),
+            }
+            # 0 tars MUST fail closed
+            r_empty = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", prov_run], env=env, capture_output=True, text=True, check=False)
+            self.assertNotEqual(r_empty.returncode, 0)
+
+            # 2 valid tars pass when bump-sharded.yml matches
+            for name in ("000-alpha.tar", "001-beta.tar"):
+                (bundles / name).write_bytes(b"tar")
+            r_ok = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", prov_run], env=env, capture_output=True, text=True, check=False)
+            self.assertEqual(r_ok.returncode, 0, r_ok.stderr)
+            logged = calls.read_text(encoding="utf-8")
+            self.assertIn("000-alpha.tar", logged)
+            self.assertIn("001-beta.tar", logged)
+
+            # Any single unverified tar in the wave MUST fail the entire provenance step
+            (bundles / "002-bad.tar").write_bytes(b"bad")
+            r_bad = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", prov_run], env=env, capture_output=True, text=True, check=False)
+            self.assertNotEqual(r_bad.returncode, 0)
+
     def test_multi_library_evolution_wave_intake_and_main_rejection(self) -> None:
         import test_extend as tex
 

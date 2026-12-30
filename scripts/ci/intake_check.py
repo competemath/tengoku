@@ -56,7 +56,7 @@ lint_mode = args[args.index("--lint") + 1] if "--lint" in args else "strict"
 tar_out = args[args.index("--tar") + 1] if "--tar" in args else ""
 tar_dir = args[args.index("--tar-dir") + 1] if "--tar-dir" in args else ""
 MAX_FILES, MAX_BYTES = 20000, 400 * 1024 * 1024
-MAX_WAVE_LIBS, MAX_WAVE_FILES, MAX_WAVE_BYTES = 300, 60000, 1600 * 1024 * 1024
+MAX_WAVE_LIBS, MAX_WAVE_MODULES, MAX_WAVE_FILES, MAX_WAVE_BYTES = 300, 15000, 60000, 1600 * 1024 * 1024
 EVO_BASE_RE = re.compile(r"evolution(?:/v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?)?")
 ALL = "Tengoku/All.lean"
 NOTATION_OK = re.compile(r"`(?:notation3?|infix[lr]?|prefix|postfix|scoped|local)`")
@@ -244,6 +244,9 @@ def _check_evolution_wave(sorted_libs: list[str]) -> None:
             vs += unscoped_violations("\n".join(body), macro=lint_mode == "wide")
         for v in vs[:3]:
             wave_errors.append(f"{p}: {v}")
+    total_mods = sum(len(v) for v in lib_modules.values())
+    if total_mods > MAX_WAVE_MODULES:
+        wave_errors.append(f"{total_mods} modules in wave (cap {MAX_WAVE_MODULES}): split into smaller waves")
     if total_bytes > MAX_WAVE_BYTES:
         wave_errors.append(f"{total_bytes} bytes of Lean (cap {MAX_WAVE_BYTES})")
     if wave_errors:
@@ -274,7 +277,6 @@ def _check_evolution_wave(sorted_libs: list[str]) -> None:
                 members[key] = raw_b
             tpath = out_root / f"{idx:03d}-{wlib}.tar"
             print(f"archive rebuilt: {tpath} sha256 {write_tar(members, str(tpath))}")
-    total_mods = sum(len(v) for v in lib_modules.values())
     print(f"intake wave ok: {len(sorted_libs)} libraries, {total_mods} modules, {total_theorems} theorems, lint {lint_mode}")
 
 

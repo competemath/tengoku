@@ -53,7 +53,7 @@ jobs:
           case "$BASE_BRANCH" in
             evolution|evolution/*)
               git fetch -q --no-tags --filter=blob:none origin "+refs/heads/main:refs/remotes/origin/main-gates"
-              git checkout -q origin/main-gates -- scripts/ci/classify.py scripts/ci/intake_check.py scripts/ci/born_tagged.py scripts/ci/autotag.py scripts/ci/evolution_check.py
+              git checkout -q origin/main-gates -- scripts schemas
               ;;
           esac
       - name: The PR's commits, as data (the checks are main's)
@@ -195,7 +195,7 @@ jobs:
           case "$BASE_BRANCH" in
             evolution|evolution/*)
               git fetch -q --no-tags --filter=blob:none origin "+refs/heads/main:refs/remotes/origin/main-gates"
-              git checkout -q origin/main-gates -- scripts/ci/classify.py scripts/ci/intake_check.py scripts/ci/born_tagged.py scripts/ci/autotag.py scripts/ci/evolution_check.py
+              git checkout -q origin/main-gates -- scripts schemas
               ;;
           esac
       - name: The PR's commits, as data (the checks are main's)
@@ -453,7 +453,7 @@ jobs:
           case "$BASE_BRANCH" in
             evolution|evolution/*)
               git fetch -q --no-tags --filter=blob:none origin "+refs/heads/main:refs/remotes/origin/main-gates"
-              git checkout -q origin/main-gates -- scripts/ci/classify.py scripts/ci/intake_check.py scripts/ci/born_tagged.py scripts/ci/autotag.py scripts/ci/evolution_check.py
+              git checkout -q origin/main-gates -- scripts schemas
               ;;
           esac
       - name: The PR's commits, as data (the checks are main's)
@@ -653,7 +653,7 @@ jobs:
           case "${BASE_BRANCH#refs/heads/}" in
             evolution|evolution/*)
               git fetch -q --no-tags --filter=blob:none origin "+refs/heads/main:refs/remotes/origin/main-gates"
-              git checkout -q origin/main-gates -- scripts/ci/classify.py scripts/ci/intake_check.py scripts/ci/born_tagged.py scripts/ci/autotag.py scripts/ci/evolution_check.py
+              git checkout -q origin/main-gates -- scripts schemas
               ;;
           esac
       - name: The entry's commits, as data (the checks are main's)

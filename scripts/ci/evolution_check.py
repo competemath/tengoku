@@ -1627,7 +1627,13 @@ def check_preservation(
             mapped = head_m.base_records.get(name)
             if mapped is not None:
                 mapped_head_name, rec_base_stmt, rec_via = mapped
-                if mapped_head_name not in used_head and rec_base_stmt == base_stmt and rec_via in VALID_GATE2_VIA:
+                if (
+                    mapped_head_name not in used_head
+                    and mapped_head_name in head_m.statements
+                    and head_m.via.get(mapped_head_name, "") in VALID_GATE2_VIA
+                    and rec_base_stmt == base_stmt
+                    and rec_via in VALID_GATE2_VIA
+                ):
                     used_head.add(mapped_head_name)
                     preserved += 1
                     continue
