@@ -1,0 +1,15 @@
+{
+ "bundle_sha256": "bab8db3ddd4461e32f91f4a9f06ed84f975ccc6850b6c6531f397774c90c1f3b",
+ "factory_changes": {
+  "P2M.Util shortcuts written out": 1,
+  "inert lines removed": 7,
+  "modules changed": 10,
+  "print lines removed": 43
+ },
+ "gate2_unjudged": [],
+ "library": "flt-anthropic",
+ "lint_mode": "proposed",
+ "modules": 300,
+ "part": 1,
+ "theorems": 2921
+}
