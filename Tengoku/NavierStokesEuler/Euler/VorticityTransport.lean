@@ -26,7 +26,9 @@ namespace Euler.ComparatorBridge
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- Uniqueness of the zero solution of a continuous linear ODE, allowing only
-interior derivatives and continuity at the two endpoints.-/
+interior derivatives and continuity at the two endpoints.
+@isnad1 id=eq.5h5v.s9.5261ef59fbb2 from=translated src=- shape=ee891e81 vocab=aa8b1417
+-/
 theorem linearODE_eq_zero (w : ℝ → E) (B : ℝ → E →L[ℝ] E) (T : ℝ)
     (hw : ContinuousOn w (Icc 0 T))
     (hB : ContinuousOn B (Icc 0 T))
@@ -70,7 +72,9 @@ theorem linearODE_eq_zero (w : ℝ → E) (B : ℝ → E →L[ℝ] E) (T : ℝ)
 
 /-- A field satisfying the stretching equation along a genuine trajectory
 stays zero on that trajectory if it is initially zero. Coefficient
-boundedness follows from continuity on the compact time interval.-/
+boundedness follows from continuity on the compact time interval.
+@isnad1 id=eq.8h6v.s10.859115125c1b from=translated src=- shape=260682fa vocab=80360f06
+-/
 theorem transport_eq_zero_along_trajectory
     (ω u : ℝ × E → E) (X : ℝ → E) (T : ℝ)
     (hω : ContinuousOn ω (Icc 0 T ×ˢ (univ : Set E)))
@@ -97,7 +101,9 @@ theorem transport_eq_zero_along_trajectory
 omit [InnerProductSpace ℝ E] in
 /-- Compact initial support remains in its compact image whenever zero
 initial values are propagated along every trajectory and the flow has a
-right inverse at the specified time.-/
+right inverse at the specified time.
+@isnad1 id=le.4h5v.s7.7ef0d666a77e from=translated src=- shape=58136ad3 vocab=553ae0fc
+-/
 theorem tsupport_subset_flow_image
     (ω : ℝ → E → E) (X : ℝ → E → E) (Y : E → E) (t : ℝ)
     (hc : HasCompactSupport (ω 0)) (hX : Continuous (X t))
@@ -113,7 +119,9 @@ theorem tsupport_subset_flow_image
   exact hx (by simpa only [hXY x] using hzero (Y x) hz)
 
 omit [InnerProductSpace ℝ E] in
-/-- In particular each time slice has compact support.-/
+/-- In particular each time slice has compact support.
+@isnad1 id=hascompa.4h5v.s7.dc533d1e737f from=translated src=- shape=87dc119c vocab=e76695eb
+-/
 theorem hasCompactSupport_of_flow_image
     (ω : ℝ → E → E) (X : ℝ → E → E) (Y : E → E) (t : ℝ)
     (hc : HasCompactSupport (ω 0)) (hX : Continuous (X t))

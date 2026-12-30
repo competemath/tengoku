@@ -26,7 +26,9 @@ variable {P Y Z : Type*}
   [NormedAddCommGroup Z] [NormedSpace ℝ Z]
 
 /-- Actual iterated partial derivatives retain local joint smoothness.
-The proof uses the derivative recursion, not independently supplied jets.-/
+The proof uses the derivative recursion, not independently supplied jets.
+@isnad1 id=contdiff.1h7v.s8.06e1158dc0e0 from=translated src=- shape=f2a600d1 vocab=6deb6607
+-/
 theorem contDiffAt_partial_iteratedFDeriv (F : P → Y → Z) (n : ℕ) (p : P) (y : Y)
     (hF : ContDiffAt ℝ ∞ (Function.uncurry F) (p, y)) :
     ContDiffAt ℝ ∞ (fun z : P × Y => iteratedFDeriv ℝ n (F z.1) z.2) (p, y) := by
@@ -65,23 +67,38 @@ def primitive (c : ℝ) (j : ℕ) (b : E × ℝ → ℝ) (y : E × ℝ) : ℝ :=
   FlatPrimitive.primitive c j (fun u => b (y.1, u)) y.2
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.0h6v.s5.df4ea6c73516 from=translated src=- shape=8a5925fc vocab=6bfee4d9
+-/
 theorem factor_eq_scalar (c : ℝ) (j : ℕ) (b : E × ℝ → ℝ) (p : E) (x : ℝ) :
     factor c j b (p, x) = FlatPrimitiveFactor.factor c j (fun u => b (p, u)) x := rfl
 
+/--
+@isnad1 id=contdiff.1h3v.s6.570f618f4248 from=translated src=- shape=82d4dba8 vocab=e9851893
+-/
 theorem coefficient_slice_contDiff {b : E × ℝ → ℝ} (hb : ContDiff ℝ ∞ b) (p : E) :
     ContDiff ℝ ∞ (fun u : ℝ => b (p, u)) :=
   hb.comp (contDiff_const.prodMk contDiff_id)
 
+/--
+@isnad1 id=contdiff.2h5v.s7.0037694732ce from=translated src=- shape=fc440375 vocab=5e6ede6f
+-/
 theorem factor_slice_contDiff {c : ℝ} (hc : 0 < c) (j : ℕ) {b : E × ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) (p : E) : ContDiff ℝ ∞ (fun x => factor c j b (p, x)) :=
   FlatPrimitiveFactor.factor_contDiff hc j (coefficient_slice_contDiff hb p)
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.1h5v.s6.06b571ff638b from=translated src=- shape=81fdba92 vocab=3d186f8f
+-/
 theorem factor_at_zero {c : ℝ} (hc : 0 < c) (j : ℕ) (b : E × ℝ → ℝ) (p : E) :
     factor c j b (p, 0) = b (p, 0) / (2 * c) :=
   FlatPrimitiveFactor.factor_at_zero hc j (fun u => b (p, u))
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.1h6v.s5.3a4104750ad3 from=translated src=- shape=de0b4306 vocab=f704d13c
+-/
 theorem primitive_factorization (c : ℝ) (j : ℕ) (b : E × ℝ → ℝ)
     (p : E) {x : ℝ} (hx : 0 < x) :
     FlatPrimitive.primitive c j (fun u => b (p, u)) x =
@@ -89,6 +106,9 @@ theorem primitive_factorization (c : ℝ) (j : ℕ) (b : E × ℝ → ℝ)
   FlatPrimitiveFactor.primitive_eq_scale_mul_factor c j (fun u => b (p, u)) hx
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.0h5v.s5.b5b6cac737b8 from=translated src=- shape=69652bfb vocab=d126ce0d
+-/
 theorem primitive_eq_scale_mul_factor (c : ℝ) (j : ℕ) (b : E × ℝ → ℝ)
     (y : E × ℝ) :
     primitive c j b y = FlatPrimitive.scale c j y.2 * factor c j b y := by
@@ -98,6 +118,9 @@ theorem primitive_eq_scale_mul_factor (c : ℝ) (j : ℕ) (b : E × ℝ → ℝ)
   · exact primitive_factorization c j b y.1 (lt_of_not_ge hx)
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.1h6v.s7.e576e3fd5bbe from=translated src=- shape=4a699f07 vocab=628cfe32
+-/
 theorem integral_original_factorization (c : ℝ) (j : ℕ) (b : E × ℝ → ℝ)
     (p : E) {x : ℝ} (hx : 0 < x) :
     (∫ u in (0 : ℝ)..x, (Real.exp (-c / u ^ 2) / u ^ j) * b (p, u)) =
@@ -105,6 +128,9 @@ theorem integral_original_factorization (c : ℝ) (j : ℕ) (b : E × ℝ → �
   rw [FlatPrimitiveFactor.integral_exp_eq_primitive c j (fun u => b (p, u)) hx.le,
     primitive_factorization c j b p hx, FlatPrimitiveFactor.scale_eq_rpow c j hx]
 
+/--
+@isnad1 id=contdiff.2h6v.s7.d1359f75c356 from=translated src=- shape=f491980e vocab=a4195c5c
+-/
 theorem kernel_joint_contDiffAt (c : ℝ) (j : ℕ) {b : E × ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) (y : E × ℝ) {t : ℝ} (ht : 0 < t) :
     ContDiffAt ℝ ∞ (fun q : ℝ × (E × ℝ) => kernel c j b q.2 q.1) (t, y) := by
@@ -127,6 +153,9 @@ theorem kernel_joint_contDiffAt (c : ℝ) (j : ℕ) {b : E × ℝ → ℝ}
     ((hd.pow j).div (hd.pow 3)
       (pow_ne_zero 3 (FlatPrimitiveFactor.denominator_pos y.2 ht.le).ne'))).mul hcoef
 
+/--
+@isnad1 id=contdiff.2h5v.s7.829b0ce8ed2a from=translated src=- shape=a727ab97 vocab=d166b611
+-/
 theorem kernel_contDiff_param (c : ℝ) (j : ℕ) {b : E × ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) {t : ℝ} (ht : 0 < t) :
     ContDiff ℝ ∞ (fun y : E × ℝ => kernel c j b y t) := by
@@ -135,6 +164,9 @@ theorem kernel_contDiff_param (c : ℝ) (j : ℕ) {b : E × ℝ → ℝ}
   exact (kernel_joint_contDiffAt c j hb y ht).comp y
     (contDiffAt_const.prodMk contDiffAt_id)
 
+/--
+@isnad1 id=eventual.1h4v.s7.5f5b6b504c26 from=translated src=- shape=358d676b vocab=f69197b3
+-/
 theorem kernel_ae_contDiff (c : ℝ) (j : ℕ) {b : E × ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) :
     ∀ᵐ t ∂volume.restrict (Ioi (0 : ℝ)),
@@ -143,7 +175,9 @@ theorem kernel_ae_contDiff (c : ℝ) (j : ℕ) {b : E × ℝ → ℝ}
   exact kernel_contDiff_param c j hb ht
 
 /-- Joint smoothness gives measurability of every actual parameter derivative
-in the integration variable.-/
+in the integration variable.
+@isnad1 id=continuo.1h6v.s8.822dc8830eca from=translated src=- shape=082a8672 vocab=418bf285
+-/
 theorem kernel_jet_continuousOn (c : ℝ) (j : ℕ) {b : E × ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) (n : ℕ) (y : E × ℝ) :
     ContinuousOn (fun t => iteratedFDeriv ℝ n (fun z => kernel c j b z t) y) (Ioi 0) := by
@@ -152,6 +186,9 @@ theorem kernel_jet_continuousOn (c : ℝ) (j : ℕ) {b : E × ℝ → ℝ}
     (kernel_joint_contDiffAt c j hb y ht)
   exact (hp.comp t (contDiffAt_id.prodMk contDiffAt_const)).continuousAt.continuousWithinAt
 
+/--
+@isnad1 id=aestrong.1h6v.s8.54f2fdfc1897 from=translated src=- shape=e85d1d78 vocab=b412df14
+-/
 theorem kernel_jet_measurable (c : ℝ) (j : ℕ) {b : E × ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) (n : ℕ) (y : E × ℝ) :
     AEStronglyMeasurable
@@ -164,7 +201,9 @@ section FiniteParameters
 variable [FiniteDimensional ℝ E]
 
 /-- Finitely many actual coefficient derivatives have one common bound on
-each bounded closed parameter-coordinate ball.-/
+each bounded closed parameter-coordinate ball.
+@isnad1 id=ex.1h4v.s8.5f903a3e179d from=translated src=- shape=e98f6fbc vocab=06e58fdc
+-/
 theorem bounded_coefficient_jets {b : E × ℝ → ℝ} (hb : ContDiff ℝ ∞ b)
     (R : ℝ) (n : ℕ) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ k ≤ n, ∀ z : E × ℝ, ‖z‖ ≤ R →
@@ -198,7 +237,9 @@ theorem bounded_coefficient_jets {b : E × ℝ → ℝ} (hb : ContDiff ℝ ∞ b
 
 /-- Uniform bounds for the coefficient jets on compact parameter sets,
 together with the concrete joint kernel estimate, provide the integrable
-majorants required for actual Fréchet differentiation under the integral.-/
+majorants required for actual Fréchet differentiation under the integral.
+@isnad1 id=locallyd.2h4v.s7.5ed35000fde6 from=translated src=- shape=714c5295 vocab=f9538501
+-/
 theorem kernel_locallyDominated {c : ℝ} (hc : 0 < c) (j : ℕ)
     {b : E × ℝ → ℝ} (hb : ContDiff ℝ ∞ b) :
     SmoothParameterIntegral.LocallyDominated
@@ -220,7 +261,9 @@ theorem kernel_locallyDominated {c : ℝ} (hc : 0 < c) (j : ℕ)
   exact hbound z t hzR ht.le
 
 /-- The constructed normalized factor is jointly smooth in every auxiliary
-parameter and the edge coordinate.-/
+parameter and the edge coordinate.
+@isnad1 id=contdiff.2h4v.s7.7fb1b0829ff9 from=translated src=- shape=e44bb534 vocab=656eb5d7
+-/
 theorem factor_contDiff {c : ℝ} (hc : 0 < c) (j : ℕ)
     {b : E × ℝ → ℝ} (hb : ContDiff ℝ ∞ b) :
     ContDiff ℝ ∞ (factor c j b) :=
@@ -228,7 +271,9 @@ theorem factor_contDiff {c : ℝ} (hc : 0 < c) (j : ℕ)
     (kernel_jet_measurable c j hb) (kernel_locallyDominated hc j hb)
 
 /-- This formula includes all mixed parameter/edge derivatives as genuine
-Fréchet derivatives, with the corresponding multilinear maps integrated.-/
+Fréchet derivatives, with the corresponding multilinear maps integrated.
+@isnad1 id=eq.2h6v.s9.1424b976e760 from=translated src=- shape=91d1f88a vocab=7bd2050d
+-/
 theorem factor_iteratedFDeriv {c : ℝ} (hc : 0 < c) (j : ℕ)
     {b : E × ℝ → ℝ} (hb : ContDiff ℝ ∞ b) (n : ℕ) (y : E × ℝ) :
     iteratedFDeriv ℝ n (factor c j b) y =
@@ -236,6 +281,9 @@ theorem factor_iteratedFDeriv {c : ℝ} (hc : 0 < c) (j : ℕ)
   SmoothParameterIntegral.iteratedFDeriv_integral (kernel_ae_contDiff c j hb)
     (kernel_jet_measurable c j hb) (kernel_locallyDominated hc j hb) n y
 
+/--
+@isnad1 id=contdiff.2h4v.s7.dcbb71d85ff7 from=translated src=- shape=e44bb534 vocab=4ed0f97d
+-/
 theorem primitive_contDiff {c : ℝ} (hc : 0 < c) (j : ℕ)
     {b : E × ℝ → ℝ} (hb : ContDiff ℝ ∞ b) :
     ContDiff ℝ ∞ (primitive c j b) := by
@@ -247,7 +295,9 @@ theorem primitive_contDiff {c : ℝ} (hc : 0 < c) (j : ℕ)
     (factor_contDiff hc j hb)
 
 /-- Jointly smooth factorization with no assumed factor smoothness or
-integrable derivative bounds in its hypotheses.-/
+integrable derivative bounds in its hypotheses.
+@isnad1 id=ex.2h4v.s8.b4e6e7b33b1d from=translated src=- shape=f226ada3 vocab=0ef27744
+-/
 theorem exists_joint_smooth_factor {c : ℝ} (hc : 0 < c) (j : ℕ)
     {b : E × ℝ → ℝ} (hb : ContDiff ℝ ∞ b) :
     ∃ F : E × ℝ → ℝ, ContDiff ℝ ∞ F ∧
@@ -258,6 +308,9 @@ theorem exists_joint_smooth_factor {c : ℝ} (hc : 0 < c) (j : ℕ)
   ⟨factor c j b, factor_contDiff hc j hb, factor_at_zero hc j b,
     fun p _x hx => integral_original_factorization c j b p hx⟩
 
+/--
+@isnad1 id=contdiff.3h5v.s7.9dd94db7ed38 from=translated src=- shape=1444eec9 vocab=ec6e1f5a
+-/
 theorem factor_sqrt_contDiffAt_zero {c : ℝ} (hc : 0 < c) (j : ℕ)
     {b : E × ℝ → ℝ} (hb : ContDiff ℝ ∞ b) (p : E) (hbp : 0 < b (p, 0)) :
     ContDiffAt ℝ ∞ (fun y => Real.sqrt (factor c j b y)) (p, 0) := by

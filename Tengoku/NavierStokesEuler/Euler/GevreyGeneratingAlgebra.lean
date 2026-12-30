@@ -21,12 +21,17 @@ namespace EulerGevreyGeneratingAlgebra
 
 open EulerGevreyComposition
 
+/--
+@isnad1 id=le.0h2v.s4.f0f81be18d3e from=translated src=- shape=9363a417 vocab=818e1311
+-/
 lemma factorialProduct_nonneg {n : ℕ} (c : OrderedFinpartition n) :
     0 ≤ factorialProduct c :=
   Finset.prod_nonneg fun _ _ => Nat.cast_nonneg _
 
 /-- The factorial used by an ordered partition never exceeds the total
-factorial.  This is the extra factor available in Gevrey order two.-/
+factorial.  This is the extra factor available in Gevrey order two.
+@isnad1 id=le.0h2v.s4.88e6ca54f438 from=translated src=- shape=5c3ce3d2 vocab=df9dc96b
+-/
 theorem partition_factorial_le {n : ℕ} (c : OrderedFinpartition n) :
     (c.length.factorial : ℝ) * factorialProduct c ≤ n.factorial := by
   induction n with
@@ -65,6 +70,9 @@ theorem partition_factorial_le {n : ℕ} (c : OrderedFinpartition n) :
                 (mul_nonneg (Nat.cast_nonneg _) (factorialProduct_nonneg d)) (by positivity)
             _ = _ := by simp [Nat.factorial_succ]
 
+/--
+@isnad1 id=eq.0h3v.s7.7eed588b390a from=translated src=- shape=904b136b vocab=d04a4283
+-/
 theorem polynomial_iteratedDeriv (p : ℝ[X]) (n : ℕ) (x : ℝ) :
     iteratedDeriv n (fun y => p.eval y) x =
       (Polynomial.derivative^[n] p).eval x := by
@@ -76,12 +84,18 @@ theorem polynomial_iteratedDeriv (p : ℝ[X]) (n : ℕ) (x : ℝ) :
           fun y => (Polynomial.derivative^[n] p).eval y := funext ih
       rw [he, Polynomial.deriv, Function.iterate_succ_apply']
 
+/--
+@isnad1 id=eq.0h2v.s6.764ff7540147 from=translated src=- shape=765e0009 vocab=010c39f7
+-/
 theorem polynomial_iteratedDeriv_zero (p : ℝ[X]) (n : ℕ) :
     iteratedDeriv n (fun y => p.eval y) 0 = (n.factorial : ℝ)*p.coeff n := by
   rw [polynomial_iteratedDeriv, ← Polynomial.coeff_zero_eq_eval_zero,
     Polynomial.coeff_iterate_derivative]
   simp [Nat.descFactorial_self]
 
+/--
+@isnad1 id=contdiff.0h1v.s5.a0a0a59362ed from=translated src=- shape=ef3a45cf vocab=bba508c6
+-/
 theorem polynomial_contDiff (p : ℝ[X]) :
     ContDiff ℝ ∞ (fun y : ℝ => p.eval y) := by
   induction p using Polynomial.induction_on' with
@@ -90,7 +104,9 @@ theorem polynomial_contDiff (p : ℝ[X]) :
       simpa only [Polynomial.eval_monomial] using
         (contDiff_const.mul (contDiff_id.pow n) : ContDiff ℝ ∞ (fun y : ℝ => a*y^n))
 
-/-- Exact coefficient version of scalar Faà di Bruno at zero.-/
+/-- Exact coefficient version of scalar Faà di Bruno at zero.
+@isnad1 id=eq.1h3v.s7.7687f3783c70 from=translated src=- shape=d650674e vocab=5a357cab
+-/
 theorem comp_coefficient (p q : ℝ[X]) (hp : p.coeff 0 = 0) (n : ℕ) :
     (n.factorial : ℝ)*(q.comp p).coeff n =
       ∑ c : OrderedFinpartition n,
@@ -111,24 +127,36 @@ theorem comp_coefficient (p q : ℝ[X]) (hp : p.coeff 0 = 0) (n : ℕ) :
 def jetPolynomial (N : ℕ) (a : ℕ → ℝ) : ℝ[X] :=
   ∑ j ∈ Finset.Icc 1 N, Polynomial.monomial j (a j)
 
+/--
+@isnad1 id=eq.0h3v.s5.064f84ec3a32 from=translated src=- shape=1dffcd75 vocab=09683aa0
+-/
 theorem jetPolynomial_eval (N : ℕ) (a : ℕ → ℝ) (x : ℝ) :
     (jetPolynomial N a).eval x = ∑ j ∈ Finset.Icc 1 N, a j*x^j := by
   simp only [jetPolynomial, Polynomial.eval_finsetSum, Polynomial.eval_monomial]
 
 def NonnegativeCoefficients (p : ℝ[X]) : Prop := ∀ n, 0 ≤ p.coeff n
 
+/--
+@isnad1 id=nonnegat.2h2v.s5.6a1e0f83305d from=translated src=- shape=7ebf9655 vocab=39c642d7
+-/
 theorem nonnegative_mul {p q : ℝ[X]} (hp : NonnegativeCoefficients p)
     (hq : NonnegativeCoefficients q) : NonnegativeCoefficients (p*q) := by
   intro n
   rw [Polynomial.coeff_mul]
   exact Finset.sum_nonneg fun j _ => mul_nonneg (hp _) (hq _)
 
+/--
+@isnad1 id=nonnegat.1h2v.s5.32731eefed2c from=translated src=- shape=57ed7119 vocab=665f5fe8
+-/
 theorem nonnegative_pow {p : ℝ[X]} (hp : NonnegativeCoefficients p) (n : ℕ) :
     NonnegativeCoefficients (p^n) := by
   induction n with
   | zero => intro j; simp only [pow_zero, Polynomial.coeff_one]; split_ifs <;> norm_num
   | succ n ih => simpa only [pow_succ] using nonnegative_mul ih hp
 
+/--
+@isnad1 id=nonnegat.2h2v.s4.58f22681fd83 from=translated src=- shape=71e985d6 vocab=5e5d4bba
+-/
 theorem nonnegative_comp {p q : ℝ[X]} (hp : NonnegativeCoefficients p)
     (hq : NonnegativeCoefficients q) : NonnegativeCoefficients (q.comp p) := by
   intro n
@@ -138,7 +166,9 @@ theorem nonnegative_comp {p q : ℝ[X]} (hp : NonnegativeCoefficients p)
     exact mul_nonneg (hq _) (nonnegative_pow hp j n)
 
 /-- A partial sum of a nonnegative polynomial is bounded by its actual
-evaluation.  No bound on the degree of the composed polynomial is needed.-/
+evaluation.  No bound on the degree of the composed polynomial is needed.
+@isnad1 id=le.2h3v.s6.02e57876f9ec from=translated src=- shape=980c5648 vocab=d613488d
+-/
 theorem coefficient_sum_le_eval (p : ℝ[X]) (hp : NonnegativeCoefficients p)
     (s : Finset ℕ) (x : ℝ) (hx : 0 ≤ x) :
     ∑ j ∈ s, p.coeff j*x^j ≤ p.eval x := by

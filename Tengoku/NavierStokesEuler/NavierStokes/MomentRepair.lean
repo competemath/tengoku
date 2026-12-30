@@ -39,6 +39,9 @@ def momentMatrix (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V) : Matrix ι ι �
   fun i j => L i (b j)
 
 omit [DecidableEq ι] in
+/--
+@isnad1 id=eq.0h5v.s6.64c54447ee8e from=translated src=- shape=360f0931 vocab=693fe584
+-/
 theorem moments_synthesize (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V) (c : ι → ℝ) :
     moments L (synthesize b c) = (momentMatrix L b).mulVec c := by
   ext i
@@ -47,11 +50,17 @@ theorem moments_synthesize (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V) (c : ι
 /-- Coefficients obtained using the actual matrix inverse.-/
 def coefficients (B : Matrix ι ι ℝ) (d : ι → ℝ) : ι → ℝ := B⁻¹.mulVec d
 
+/--
+@isnad1 id=eq.1h3v.s5.818364d085df from=translated src=- shape=8b14e37e vocab=a2cd76db
+-/
 theorem matrix_mul_coefficients (B : Matrix ι ι ℝ) (hB : B.det ≠ 0)
     (d : ι → ℝ) : B.mulVec (coefficients B d) = d := by
   rw [coefficients, Matrix.mulVec_mulVec,
     Matrix.mul_nonsing_inv B (isUnit_iff_ne_zero.mpr hB), Matrix.one_mulVec]
 
+/--
+@isnad1 id=eq.2h4v.s6.f06300bb1952 from=translated src=- shape=13f6ea02 vocab=a2cd76db
+-/
 theorem coefficients_unique (B : Matrix ι ι ℝ) (hB : B.det ≠ 0)
     (d c : ι → ℝ) (hc : B.mulVec c = d) : c = coefficients B d := by
   rw [coefficients, ← hc, Matrix.mulVec_mulVec,
@@ -61,7 +70,9 @@ theorem coefficients_unique (B : Matrix ι ι ℝ) (hB : B.det ≠ 0)
 def repair (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V) (u : V) (target : ι → ℝ) : V :=
   u + synthesize b (coefficients (momentMatrix L b) (target - moments L u))
 
-/-- Exact moment matching follows from nonsingularity, with no smallness needed.-/
+/-- Exact moment matching follows from nonsingularity, with no smallness needed.
+@isnad1 id=eq.1h6v.s6.200abed10a2f from=translated src=- shape=71e7f80a vocab=ef796ff4
+-/
 theorem repair_exact (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V)
     (hB : (momentMatrix L b).det ≠ 0) (u : V) (target : ι → ℝ) :
     moments L (repair L b u target) = target := by
@@ -75,11 +86,16 @@ theorem repair_exact (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V)
   rw [hi]
   simp [moments]
 
+/--
+@isnad1 id=eq.0h5v.s6.f3c0b2f9ff3a from=translated src=- shape=2823b322 vocab=af17e7c7
+-/
 theorem repair_unchanged_when_exact (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V) (u : V) :
     repair L b u (moments L u) = u := by
   simp [repair, coefficients, synthesize]
 
-/-- An arbitrary correction attaining the target has the computed coefficients.-/
+/-- An arbitrary correction attaining the target has the computed coefficients.
+@isnad1 id=eq.2h7v.s7.47213217e7bb from=translated src=- shape=0bfa47cf vocab=2e5378cf
+-/
 theorem repair_coefficients_unique (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V)
     (hB : (momentMatrix L b).det ≠ 0) (u : V) (target c : ι → ℝ)
     (hc : moments L (u + synthesize b c) = target) :
@@ -93,7 +109,9 @@ theorem repair_coefficients_unique (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V)
   change L i (synthesize b c) = target i - L i u
   linarith
 
-/-- The repair is idempotent for fixed target moments.-/
+/-- The repair is idempotent for fixed target moments.
+@isnad1 id=eq.1h6v.s6.5d56c02e806b from=translated src=- shape=7c5d0844 vocab=9b36eecc
+-/
 theorem repair_idempotent (L : ι → V →ₗ[ℝ] ℝ) (b : ι → V)
     (hB : (momentMatrix L b).det ≠ 0) (u : V) (target : ι → ℝ) :
     repair L b (repair L b u target) target = repair L b u target := by
@@ -106,13 +124,17 @@ section Support
 
 variable {ι X : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Correction cannot change the function where every correction profile vanishes.-/
+/-- Correction cannot change the function where every correction profile vanishes.
+@isnad1 id=eq.1h7v.s6.d34f9abaeee4 from=translated src=- shape=1695e1f1 vocab=20bb84b2
+-/
 theorem repair_eq_of_profiles_zero (L : ι → (X → ℝ) →ₗ[ℝ] ℝ) (b : ι → X → ℝ)
     (u : X → ℝ) (target : ι → ℝ) (x : X) (hb : ∀ j, b j x = 0) :
     repair L b u target x = u x := by
   simp [repair, synthesize, Finset.sum_apply, hb]
 
-/-- A common support set is preserved by finite moment repair.-/
+/-- A common support set is preserved by finite moment repair.
+@isnad1 id=le.1h7v.s7.661488b04029 from=translated src=- shape=b92ded9c vocab=6d3e3dc2
+-/
 theorem repair_support_subset (L : ι → (X → ℝ) →ₗ[ℝ] ℝ) (b : ι → X → ℝ)
     (u : X → ℝ) (target : ι → ℝ) (S : Set X)
     (hb : ∀ j, Function.support (b j) ⊆ S) :
@@ -132,12 +154,17 @@ end Support
 def twoPointMatrix (x₁ x₂ w₁ w₂ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![w₁, w₂; x₁ * w₁, x₂ * w₂]
 
+/--
+@isnad1 id=eq.0h4v.s5.667aeb755296 from=translated src=- shape=3c71b6a6 vocab=3f560b4c
+-/
 theorem twoPointMatrix_det (x₁ x₂ w₁ w₂ : ℝ) :
     (twoPointMatrix x₁ x₂ w₁ w₂).det = w₁ * w₂ * (x₂ - x₁) := by
   simp [twoPointMatrix, Matrix.det_fin_two]
   ring
 
-/-- Ordered nodes and positive weights genuinely imply nonsingularity in two rows.-/
+/-- Ordered nodes and positive weights genuinely imply nonsingularity in two rows.
+@isnad1 id=lt.3h4v.s6.7cca52346838 from=translated src=- shape=78fa9e66 vocab=ab0f61ea
+-/
 theorem twoPointMatrix_det_pos (x₁ x₂ w₁ w₂ : ℝ)
     (hx : x₁ < x₂) (hw₁ : 0 < w₁) (hw₂ : 0 < w₂) :
     0 < (twoPointMatrix x₁ x₂ w₁ w₂).det := by
@@ -152,7 +179,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def correctionIteration (B : E ≃L[ℝ] E) (Q : E → E) (d c : E) : E :=
   B.symm (d - Q c)
 
-/-- The quantitative hypotheses in Lemma 3.7 make the correction ball invariant.-/
+/-- The quantitative hypotheses in Lemma 3.7 make the correction ball invariant.
+@isnad1 id=le.8h8v.s9.5e16a59e5c85 from=translated src=- shape=602de7e2 vocab=78c3ffe6
+-/
 theorem correctionIteration_norm_le
     (B : E ≃L[ℝ] E) (Q : E → E) (d : E) (β K r : ℝ)
     (hβ : 0 ≤ β) (hK : 0 ≤ K) (hr : 0 ≤ r)
@@ -171,7 +200,9 @@ theorem correctionIteration_norm_le
       mul_le_mul_of_nonneg_left (add_le_add_right hQc _) hβ
     _ ≤ r := by nlinarith
 
-/-- On the correction ball the iteration has Lipschitz constant at most `1/2`.-/
+/-- On the correction ball the iteration has Lipschitz constant at most `1/2`.
+@isnad1 id=le.7h9v.s9.a9f78a8b791e from=translated src=- shape=f1f6f34e vocab=70f4d75e
+-/
 theorem correctionIteration_sub_le
     (B : E ≃L[ℝ] E) (Q : E → E) (d : E) (β K r : ℝ)
     (hβ : 0 ≤ β) (hK : 0 ≤ K)
@@ -203,7 +234,9 @@ theorem correctionIteration_sub_le
 The existence and local uniqueness part of the manuscript's quadratic moment
 adjustment, proved by Banach's fixed-point theorem. The hypotheses are explicit
 inverse and quadratic remainder bounds. Smooth dependence on extra parameters
-is not asserted.-/
+is not asserted.
+@isnad1 id=existsun.8h7v.s9.cd401f062df8 from=translated src=- shape=7bc22025 vocab=d339d556
+-/
 theorem exists_unique_small_correction [CompleteSpace E]
     (B : E ≃L[ℝ] E) (Q : E → E) (d : E) (β K r : ℝ)
     (hβ : 0 ≤ β) (hK : 0 ≤ K) (hr : 0 ≤ r)

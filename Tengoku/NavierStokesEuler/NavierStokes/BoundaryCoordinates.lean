@@ -42,16 +42,28 @@ def domain : Set (ℝ × ℝ) := halfPlane ∩ {(0, 0)}ᶜ
 
 def positiveDomain : Set (ℝ × ℝ) := Ioi 0 ×ˢ univ
 
+/--
+@isnad1 id=lt.1h1v.s4.115ec1364052 from=translated src=- shape=0334b310 vocab=51ba38f3
+-/
 theorem axialExponent_pos {a : ℝ} (ha1 : a < 1) : 0 < axialExponent a :=
   div_pos (sub_pos.mpr ha1) (by norm_num)
 
+/--
+@isnad1 id=lt.1h2v.s4.e690fffcf10e from=translated src=- shape=bd51eff3 vocab=eb14c25e
+-/
 theorem boundaryQ_pos {a z : ℝ} (hz : z ≠ 0) : 0 < boundaryQ a z :=
   Real.rpow_pos_of_pos (abs_pos.mpr hz) _
 
+/--
+@isnad1 id=eq.1h2v.s5.3c655763984d from=translated src=- shape=2a67443b vocab=53194992
+-/
 theorem boundaryQ_pow {a z : ℝ} (ha1 : a < 1) :
     boundaryQ a z ^ axialExponent a = |z| := by
   exact Real.rpow_inv_rpow (abs_nonneg z) (axialExponent_pos ha1).ne'
 
+/--
+@isnad1 id=eq.1h2v.s5.20389fbbb90d from=translated src=- shape=098bcaa8 vocab=e116f891
+-/
 theorem boundaryQ_pow_two {a z : ℝ} (ha1 : a < 1) :
     boundaryQ a z ^ (1 - a) = z ^ 2 := by
   have he : 1 - a = axialExponent a * (2 : ℕ) := by dsimp [axialExponent]; ring
@@ -59,11 +71,16 @@ theorem boundaryQ_pow_two {a z : ℝ} (ha1 : a < 1) :
   rw [he, Real.rpow_mul_natCast hq,
     boundaryQ_pow ha1, sq_abs]
 
+/--
+@isnad1 id=eq.2h2v.s5.f8eb1dd99e77 from=translated src=- shape=91e8645f vocab=15166f92
+-/
 theorem boundaryQ_forward {a z : ℝ} (ha1 : a < 1) (hz : z ≠ 0) :
     forwardScalar a z (boundaryQ a z) = 0 := by
   rw [forwardScalar_factor (boundaryQ_pos hz), boundaryQ_pow_two ha1, sub_self, mul_zero]
 
-/-- The inverse-function determinant at the boundary is exactly `1 - a`.-/
+/-- The inverse-function determinant at the boundary is exactly `1 - a`.
+@isnad1 id=eq.2h2v.s5.305d628cd7a4 from=translated src=- shape=272301f5 vocab=d63c4e98
+-/
 theorem boundaryQ_slope {a z : ℝ} (ha1 : a < 1) (hz : z ≠ 0) :
     scalarSlope a z (boundaryQ a z) = 1 - a := by
   have hq := boundaryQ_pos (a := a) hz
@@ -78,6 +95,9 @@ theorem boundaryQ_slope {a z : ℝ} (ha1 : a < 1) (hz : z ≠ 0) :
         1 - a * ((z ^ 2 * boundaryQ a z ^ a) / boundaryQ a z) := by ring
     _ = 1 - a := by rw [hprod, div_self hq.ne', mul_one]
 
+/--
+@isnad1 id=eq.4h3v.s5.b934798de466 from=translated src=- shape=8a7eb47f vocab=15166f92
+-/
 theorem positive_zero_solution_unique {a z q : ℝ} (ha1 : a < 1)
     (hz : z ≠ 0) (hq : 0 < q) (he : forwardScalar a z q = 0) :
     q = boundaryQ a z := by
@@ -89,21 +109,36 @@ theorem positive_zero_solution_unique {a z q : ℝ} (ha1 : a < 1)
     (sub_pos.mpr ha1).ne').mp
   rw [hpow, boundaryQ_pow_two ha1]
 
+/--
+@isnad1 id=eq.0h2v.s4.045b58d52273 from=translated src=- shape=5775c13e vocab=c1f0cf22
+-/
 @[simp] theorem extendedQ_boundary (a z : ℝ) :
     extendedQ a (0, z) = boundaryQ a z := by simp [extendedQ]
 
+/--
+@isnad1 id=eq.1h2v.s4.8872fbc33875 from=translated src=- shape=8cc20d00 vocab=59798494
+-/
 theorem extendedQ_positive {a : ℝ} {p : ℝ × ℝ} (hp : 0 < p.1) :
     extendedQ a p = coordinateQ a p := ite_eq_left hp
 
+/--
+@isnad1 id=eq.1h2v.s4.2f7b53f238c7 from=translated src=- shape=8cc20d00 vocab=d7a183e5
+-/
 theorem extendedEta_positive {a : ℝ} {p : ℝ × ℝ} (hp : 0 < p.1) :
     extendedEta a p = coordinateEta a p := by
   rw [extendedEta, extendedQ_positive hp]
   rfl
 
+/--
+@isnad1 id=eq.1h2v.s5.cf1a98c79d13 from=translated src=- shape=eaad1876 vocab=2b6a6a25
+-/
 theorem extendedEta_boundary {a z : ℝ} (ha1 : a < 1) :
     extendedEta a (0, z) = z / |z| := by
   rw [extendedEta, extendedQ_boundary, boundaryQ_pow ha1]
 
+/--
+@isnad1 id=eq.1h2v.s4.98a3c4a56b5b from=translated src=- shape=c0acf208 vocab=f2e6465b
+-/
 theorem extendedEta_boundary_sign {a z : ℝ} (ha1 : a < 1) :
     extendedEta a (0, z) = Real.sign z := by
   rw [extendedEta_boundary ha1]
@@ -112,15 +147,23 @@ theorem extendedEta_boundary_sign {a z : ℝ} (ha1 : a < 1) :
   · simp
   · rw [abs_of_pos hz, Real.sign_of_pos hz, div_self hz.ne']
 
+/--
+@isnad1 id=mem.1h1v.s5.249ba4810d25 from=translated src=- shape=ee687161 vocab=0e3f2a9a
+-/
 theorem boundary_mem_domain {z : ℝ} (hz : z ≠ 0) : (0, z) ∈ domain := by
   exact ⟨⟨mem_Ici.mpr le_rfl, mem_univ z⟩, fun he => hz (congrArg Prod.snd he)⟩
 
+/--
+@isnad1 id=uniquedi.0h0v.s5.cb05b3eb6513 from=translated src=- shape=2bcda622 vocab=dd826954
+-/
 theorem uniqueDiffOn_domain : UniqueDiffOn ℝ domain := by
   exact ((uniqueDiffOn_Ici 0).prod uniqueDiffOn_univ).inter isClosed_singleton.isOpen_compl
 
 /-- The inverse branch exists and is smooth on one open neighborhood crossing
 the boundary. Its equality with the constructed coordinate on `τ ≥ 0` follows
-from positive-root uniqueness, including the separately proved zero-time case.-/
+from positive-root uniqueness, including the separately proved zero-time case.
+@isnad1 id=ex.3h2v.s7.4e0ecba1f2ba from=translated src=- shape=e9a5b898 vocab=e0eb3821
+-/
 theorem exists_smooth_boundary_q {a z : ℝ} (ha : 0 < a) (ha1 : a < 1)
     (hz : z ≠ 0) :
     ∃ U : Set (ℝ × ℝ), IsOpen U ∧ (0, z) ∈ U ∧
@@ -204,7 +247,9 @@ theorem exists_smooth_boundary_q {a z : ℝ} (ha : 0 < a) (ha1 : a < 1)
 
 /-- A common smooth ambient continuation of both coordinates. The open set
 contains points with both signs of `τ`, while agreement is required only on
-the physical half-plane.-/
+the physical half-plane.
+@isnad1 id=ex.3h2v.s8.089293ac3123 from=translated src=- shape=e897c15b vocab=4e143621
+-/
 theorem exists_smooth_boundary_coordinates {a z : ℝ}
     (ha : 0 < a) (ha1 : a < 1) (hz : z ≠ 0) :
     ∃ U : Set (ℝ × ℝ), IsOpen U ∧ (0, z) ∈ U ∧
@@ -222,16 +267,25 @@ theorem exists_smooth_boundary_coordinates {a z : ℝ}
     dsimp [E, extendedEta]
     rw [hQe hp]
 
+/--
+@isnad1 id=eventual.1h2v.s5.c29b39469547 from=translated src=- shape=726fe9be vocab=993d0638
+-/
 theorem extendedQ_germ_positive {a : ℝ} {p : ℝ × ℝ} (hp : 0 < p.1) :
     extendedQ a =ᶠ[𝓝 p] coordinateQ a := by
   filter_upwards [continuousAt_fst.eventually (Ioi_mem_nhds hp)] with q hq
   exact extendedQ_positive hq
 
+/--
+@isnad1 id=eventual.1h2v.s5.82cbc25c476d from=translated src=- shape=726fe9be vocab=5b24db30
+-/
 theorem extendedEta_germ_positive {a : ℝ} {p : ℝ × ℝ} (hp : 0 < p.1) :
     extendedEta a =ᶠ[𝓝 p] coordinateEta a := by
   filter_upwards [continuousAt_fst.eventually (Ioi_mem_nhds hp)] with q hq
   exact extendedEta_positive hq
 
+/--
+@isnad1 id=contdiff.2h1v.s6.406f9e5fcf54 from=translated src=- shape=de0387c5 vocab=b37a3b20
+-/
 theorem extendedQ_smooth {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     ContDiffOn ℝ ∞ (extendedQ a) domain := by
   intro p hp
@@ -251,6 +305,9 @@ theorem extendedQ_smooth {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     exact ((hQs p hUp).contDiffAt (hUo.mem_nhds hUp)).contDiffWithinAt.congr_of_eventuallyEq
       hg (hQe ⟨hUp, hp.1⟩).symm
 
+/--
+@isnad1 id=lt.3h2v.s5.e634c00b6b9e from=translated src=- shape=55a8624f vocab=be066637
+-/
 theorem extendedQ_pos {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     {p : ℝ × ℝ} (hp : p ∈ domain) : 0 < extendedQ a p := by
   rcases lt_or_eq_of_le (show (0 : ℝ) ≤ p.1 from hp.1.1) with ht | ht
@@ -263,6 +320,9 @@ theorem extendedQ_pos {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     simp only [extendedQ, ← ht, lt_self_iff_false, ↓reduceIte]
     exact boundaryQ_pos hz
 
+/--
+@isnad1 id=contdiff.2h1v.s6.1ed0354fdfdd from=translated src=- shape=de0387c5 vocab=d9d77249
+-/
 theorem extendedEta_smooth {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     ContDiffOn ℝ ∞ (extendedEta a) domain := by
   exact contDiffOn_snd.div
@@ -270,12 +330,17 @@ theorem extendedEta_smooth {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
       (fun _ hp => (extendedQ_pos ha ha1 hp).ne'))
     (fun _ hp => (Real.rpow_pos_of_pos (extendedQ_pos ha ha1 hp) _).ne')
 
+/--
+@isnad1 id=eq.2h2v.s5.d18cfb5b7013 from=translated src=- shape=3029b864 vocab=f1f2f7f2
+-/
 theorem extendedEta_boundary_sq {a z : ℝ} (ha1 : a < 1) (hz : z ≠ 0) :
     extendedEta a (0, z) ^ 2 = 1 := by
   rw [extendedEta_boundary ha1, div_pow, sq_abs, div_self (pow_ne_zero 2 hz)]
 
 /-- The true Jacobian denominator is `L = 1 - a η²`, up to and including
-the nonsingular boundary.-/
+the nonsingular boundary.
+@isnad1 id=eq.3h2v.s6.7a8f62346e06 from=translated src=- shape=1cb32ed3 vocab=7548b140
+-/
 theorem extended_slope_eq_L {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     {p : ℝ × ℝ} (hp : p ∈ domain) :
     scalarSlope a p.2 (extendedQ a p) = 1 - a * extendedEta a p ^ 2 := by
@@ -289,6 +354,9 @@ theorem extended_slope_eq_L {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     rw [extendedQ_boundary, boundaryQ_slope ha1 hz, extendedEta_boundary_sq ha1 hz,
       mul_one]
 
+/--
+@isnad1 id=le.3h2v.s6.32e12e4f16ab from=translated src=- shape=4bf6b8c7 vocab=b9348aa0
+-/
 theorem extended_L_lowerBound {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     {p : ℝ × ℝ} (hp : p ∈ domain) :
     1 - a ≤ 1 - a * extendedEta a p ^ 2 := by
@@ -300,19 +368,30 @@ theorem extended_L_lowerBound {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     have hz : p.2 ≠ 0 := fun hz => hp.2 (by simpa [hz] using hp₀)
     rw [hp₀, extendedEta_boundary_sq ha1 hz, mul_one]
 
+/--
+@isnad1 id=lt.3h2v.s6.50d72bf07f92 from=translated src=- shape=aec8b6fa vocab=f836a689
+-/
 theorem extended_L_pos {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     {p : ℝ × ℝ} (hp : p ∈ domain) : 0 < 1 - a * extendedEta a p ^ 2 :=
   lt_of_lt_of_le (sub_pos.mpr ha1) (extended_L_lowerBound ha ha1 hp)
 
+/--
+@isnad1 id=mem.1h1v.s5.667b858edd81 from=translated src=- shape=5c0e5af3 vocab=62673449
+-/
 theorem positive_mem_domain {p : ℝ × ℝ} (hp : 0 < p.1) : p ∈ domain := by
   refine ⟨⟨hp.le, mem_univ _⟩, ?_⟩
   intro he
   exact hp.ne' (congrArg Prod.fst he)
 
+/--
+@isnad1 id=le.0h0v.s3.b0d66e6c60a5 from=translated src=- shape=aac0a4d8 vocab=7e90173a
+-/
 theorem positiveDomain_subset : positiveDomain ⊆ domain :=
   fun _ hp => positive_mem_domain hp.1
 
-/-- The approach filter in the joint jet limits is nonempty.-/
+/-- The approach filter in the joint jet limits is nonempty.
+@isnad1 id=nebot.0h1v.s5.8b9feccaec56 from=translated src=- shape=0a2ee3b0 vocab=c84c6ad7
+-/
 theorem positive_boundary_filter_neBot (z : ℝ) :
     NeBot (𝓝[positiveDomain] (0, z)) := by
   rw [positiveDomain, nhdsWithin_prod_eq, nhdsWithin_univ]
@@ -328,6 +407,9 @@ private theorem iteratedFDeriv_eq_of_germ {f g : (ℝ × ℝ) → ℝ}
 private theorem nat_order_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ := by
   exact_mod_cast (le_top : (n : ℕ∞) ≤ ⊤)
 
+/--
+@isnad1 id=eq.3h3v.s8.c7d5e69b67c6 from=translated src=- shape=e057f323 vocab=31a520c0
+-/
 theorem extendedQ_jet_eq_positive {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     (n : ℕ) {p : ℝ × ℝ} (hp : 0 < p.1) :
     iteratedFDerivWithin ℝ n (extendedQ a) domain p =
@@ -338,6 +420,9 @@ theorem extendedQ_jet_eq_positive {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     (hs.of_le (nat_order_le_infty n)) (positive_mem_domain hp)]
   exact iteratedFDeriv_eq_of_germ (extendedQ_germ_positive hp) n
 
+/--
+@isnad1 id=eq.3h3v.s8.c3a18a3b288d from=translated src=- shape=e057f323 vocab=6ff73de2
+-/
 theorem extendedEta_jet_eq_positive {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     (n : ℕ) {p : ℝ × ℝ} (hp : 0 < p.1) :
     iteratedFDerivWithin ℝ n (extendedEta a) domain p =
@@ -348,12 +433,18 @@ theorem extendedEta_jet_eq_positive {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     (hs.of_le (nat_order_le_infty n)) (positive_mem_domain hp)]
   exact iteratedFDeriv_eq_of_germ (extendedEta_germ_positive hp) n
 
+/--
+@isnad1 id=continuo.2h2v.s8.095ebb1f80bc from=translated src=- shape=77387c04 vocab=8f645c09
+-/
 theorem extendedQ_jets_continuous {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     (n : ℕ) : ContinuousOn (iteratedFDerivWithin ℝ n (extendedQ a) domain) domain := by
   intro p hp
   exact ((extendedQ_smooth ha ha1 p hp).iteratedFDerivWithin_right
     (m := 0) uniqueDiffOn_domain (by simp) hp).continuousWithinAt
 
+/--
+@isnad1 id=continuo.2h2v.s8.c4fcbf4b90e8 from=translated src=- shape=77387c04 vocab=b7f18a92
+-/
 theorem extendedEta_jets_continuous {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     (n : ℕ) : ContinuousOn (iteratedFDerivWithin ℝ n (extendedEta a) domain) domain := by
   intro p hp
@@ -361,7 +452,9 @@ theorem extendedEta_jets_continuous {a : ℝ} (ha : 0 < a) (ha1 : a < 1)
     (m := 0) uniqueDiffOn_domain (by simp) hp).continuousWithinAt
 
 /-- Every actual full derivative tensor of the constructed positive-time `q`
-has a joint one-sided limit. This allows `z` and `τ` to approach together.-/
+has a joint one-sided limit. This allows `z` and `τ` to approach together.
+@isnad1 id=tendsto.3h3v.s9.fe88d0c812fa from=translated src=- shape=c4557ac0 vocab=52f2a82f
+-/
 theorem coordinateQ_jets_tendsto {a z : ℝ}
     (ha : 0 < a) (ha1 : a < 1) (hz : z ≠ 0) (n : ℕ) :
     Tendsto (iteratedFDeriv ℝ n (coordinateQ a)) (𝓝[positiveDomain] (0, z))
@@ -372,7 +465,9 @@ theorem coordinateQ_jets_tendsto {a z : ℝ}
   filter_upwards [self_mem_nhdsWithin] with p hp
   exact extendedQ_jet_eq_positive ha ha1 n hp.1
 
-/-- The corresponding joint one-sided limits of all actual `η` tensors.-/
+/-- The corresponding joint one-sided limits of all actual `η` tensors.
+@isnad1 id=tendsto.3h3v.s9.8e6685c428e0 from=translated src=- shape=c4557ac0 vocab=7fdd1be5
+-/
 theorem coordinateEta_jets_tendsto {a z : ℝ}
     (ha : 0 < a) (ha1 : a < 1) (hz : z ≠ 0) (n : ℕ) :
     Tendsto (iteratedFDeriv ℝ n (coordinateEta a)) (𝓝[positiveDomain] (0, z))
@@ -383,7 +478,9 @@ theorem coordinateEta_jets_tendsto {a z : ℝ}
   filter_upwards [self_mem_nhdsWithin] with p hp
   exact extendedEta_jet_eq_positive ha ha1 n hp.1
 
-/-- Boundary tensor values vary continuously with the nonsingular axial point.-/
+/-- Boundary tensor values vary continuously with the nonsingular axial point.
+@isnad1 id=continuo.2h2v.s8.b683db1657f8 from=translated src=- shape=c91d3235 vocab=16a9523a
+-/
 theorem boundaryQ_jets_continuous {a : ℝ} (ha : 0 < a) (ha1 : a < 1) (n : ℕ) :
     ContinuousOn (fun z : ℝ => iteratedFDerivWithin ℝ n (extendedQ a) domain (0, z))
       {0}ᶜ := by
@@ -391,6 +488,9 @@ theorem boundaryQ_jets_continuous {a : ℝ} (ha : 0 < a) (ha1 : a < 1) (n : ℕ)
     (continuous_const.prodMk continuous_id).continuousOn
     (fun z hz => boundary_mem_domain hz)
 
+/--
+@isnad1 id=continuo.2h2v.s8.5181af171954 from=translated src=- shape=c91d3235 vocab=05c6ab69
+-/
 theorem boundaryEta_jets_continuous {a : ℝ} (ha : 0 < a) (ha1 : a < 1) (n : ℕ) :
     ContinuousOn (fun z : ℝ => iteratedFDerivWithin ℝ n (extendedEta a) domain (0, z))
       {0}ᶜ := by
@@ -398,6 +498,9 @@ theorem boundaryEta_jets_continuous {a : ℝ} (ha : 0 < a) (ha1 : a < 1) (n : �
     (continuous_const.prodMk continuous_id).continuousOn
     (fun z hz => boundary_mem_domain hz)
 
+/--
+@isnad1 id=tendsto.3h2v.s6.76dbdb4b8210 from=translated src=- shape=517c544c vocab=554ca1d9
+-/
 theorem coordinateQ_tendsto_boundary {a z : ℝ}
     (ha : 0 < a) (ha1 : a < 1) (hz : z ≠ 0) :
     Tendsto (coordinateQ a) (𝓝[positiveDomain] (0, z)) (𝓝 (boundaryQ a z)) := by
@@ -409,6 +512,9 @@ theorem coordinateQ_tendsto_boundary {a z : ℝ}
   filter_upwards [self_mem_nhdsWithin] with p hp
   exact extendedQ_positive hp.1
 
+/--
+@isnad1 id=tendsto.3h2v.s6.96f89c784d4a from=translated src=- shape=a49453ba vocab=63f9647c
+-/
 theorem coordinateEta_tendsto_boundary {a z : ℝ}
     (ha : 0 < a) (ha1 : a < 1) (hz : z ≠ 0) :
     Tendsto (coordinateEta a) (𝓝[positiveDomain] (0, z)) (𝓝 (Real.sign z)) := by
@@ -422,7 +528,9 @@ theorem coordinateEta_tendsto_boundary {a z : ℝ}
 
 /-- The actual derivative tensors converge locally uniformly in `z ≠ 0`.
 This follows from the joint limit and continuity of the boundary tensor,
-rather than from pointwise convergence alone.-/
+rather than from pointwise convergence alone.
+@isnad1 id=tendstol.2h2v.s8.9f00441837cc from=translated src=- shape=28a4238c vocab=00e67ba9
+-/
 theorem coordinateQ_jets_locallyUniform {a : ℝ}
     (ha : 0 < a) (ha1 : a < 1) (n : ℕ) :
     TendstoLocallyUniformlyOn
@@ -438,6 +546,9 @@ theorem coordinateQ_jets_locallyUniform {a : ℝ}
       (tendsto_snd : Tendsto (Prod.snd : ℝ × ℝ → ℝ) ((𝓝[>] 0) ×ˢ 𝓝 z) (𝓝 z))
   exact (hc.prodMk_nhds hl).mono_right (nhds_le_uniformity _)
 
+/--
+@isnad1 id=tendstol.2h2v.s8.efeb32c6208f from=translated src=- shape=28a4238c vocab=034cfb1b
+-/
 theorem coordinateEta_jets_locallyUniform {a : ℝ}
     (ha : 0 < a) (ha1 : a < 1) (n : ℕ) :
     TendstoLocallyUniformlyOn
@@ -454,7 +565,9 @@ theorem coordinateEta_jets_locallyUniform {a : ℝ}
   exact (hc.prodMk_nhds hl).mono_right (nhds_le_uniformity _)
 
 /-- On this unique-differentiability domain the relative boundary jets are
-exactly the ordinary jets of any smooth local extension agreeing there.-/
+exactly the ordinary jets of any smooth local extension agreeing there.
+@isnad1 id=eq.5h5v.s8.b8addc4b380b from=translated src=- shape=fb060636 vocab=61a9adbc
+-/
 theorem boundary_jet_eq_ambient {f F : (ℝ × ℝ) → ℝ} {z : ℝ}
     (hz : z ≠ 0) {U : Set (ℝ × ℝ)} (hUo : IsOpen U) (hUb : (0, z) ∈ U)
     (hFs : ContDiffOn ℝ ∞ F U) (hFe : EqOn F f (U ∩ halfPlane)) (n : ℕ) :
@@ -468,7 +581,9 @@ theorem boundary_jet_eq_ambient {f F : (ℝ × ℝ) → ℝ} {z : ℝ}
     (((hFs (0, z) hUb).contDiffAt (hUo.mem_nhds hUb)).of_le (nat_order_le_infty n))
     (boundary_mem_domain hz)
 
-/-- The notation used in the manuscript: `a = 2h` and `D = 1/2 - h`.-/
+/-- The notation used in the manuscript: `a = 2h` and `D = 1/2 - h`.
+@isnad1 id=and.2h2v.s7.862d0c28e164 from=translated src=- shape=c71fbc78 vocab=9219b822
+-/
 theorem manuscript_boundary_values {h : ℝ} (_hh : 0 < h) (hh1 : h < 1 / 2) (z : ℝ) :
     extendedQ (2 * h) (0, z) = |z| ^ (1 / (1 / 2 - h)) ∧
       extendedEta (2 * h) (0, z) = Real.sign z := by
@@ -481,6 +596,9 @@ theorem manuscript_boundary_values {h : ℝ} (_hh : 0 < h) (hh1 : h < 1 / 2) (z 
     ring
   · exact extendedEta_boundary_sign (by linarith)
 
+/--
+@isnad1 id=and.2h1v.s7.4ea0787abf3d from=translated src=- shape=485a0eb0 vocab=4f75ce0a
+-/
 theorem manuscript_coordinates_smooth {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2) :
     ContDiffOn ℝ ∞ (extendedQ (2 * h)) domain ∧
       ContDiffOn ℝ ∞ (extendedEta (2 * h)) domain :=

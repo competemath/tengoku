@@ -47,7 +47,9 @@ def phase (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot) : ℝ :=
   p * q.2.1 + (pz / ε) * q.1.2.1 + x0 * q.1.1 -
     q.2.2 * (p * F q.1 + pz * G q.1)
 
-/-- The full differential of the phase, with no abstract derivative variables.-/
+/-- The full differential of the phase, with no abstract derivative variables.
+@isnad1 id=eq.2h8v.s11.b5ee05aaae11 from=translated src=- shape=6adf4bab vocab=9ac2302c
+-/
 theorem fderiv_phase_apply (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q w : Slot)
     (hF : DifferentiableAt ℝ F q.1) (hG : DifferentiableAt ℝ G q.1) :
     fderiv ℝ (phase ε p pz x0 F G) q w =
@@ -69,12 +71,18 @@ theorem fderiv_phase_apply (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q w : Slot)
   dsimp
   ring
 
+/--
+@isnad1 id=eq.2h7v.s10.d00a2ead9bfd from=translated src=- shape=e51e1a83 vocab=87b47fdf
+-/
 theorem phase_dR (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot)
     (hF : DifferentiableAt ℝ F q.1) (hG : DifferentiableAt ℝ G q.1) :
     fderiv ℝ (phase ε p pz x0 F G) q eR =
       x0 - q.2.2 * (p * slowR F q.1 + pz * slowR G q.1) := by
   simpa [eR, slowR] using fderiv_phase_apply ε p pz x0 F G q eR hF hG
 
+/--
+@isnad1 id=eq.2h7v.s10.5b52ced719b5 from=translated src=- shape=7e8e1091 vocab=f362a3a4
+-/
 theorem phase_dTheta (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot)
     (hF : DifferentiableAt ℝ F q.1) (hG : DifferentiableAt ℝ G q.1) :
     fderiv ℝ (phase ε p pz x0 F G) q eTheta = p := by
@@ -82,18 +90,27 @@ theorem phase_dTheta (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot)
   have hzeroG : fderiv ℝ G q.1 (0, 0, 0) = 0 := map_zero _
   simpa [eTheta, hzeroF, hzeroG] using fderiv_phase_apply ε p pz x0 F G q eTheta hF hG
 
+/--
+@isnad1 id=eq.2h7v.s10.ea761f49482b from=translated src=- shape=7d0be1de vocab=c072c54c
+-/
 theorem phase_dZ (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot)
     (hF : DifferentiableAt ℝ F q.1) (hG : DifferentiableAt ℝ G q.1) :
     fderiv ℝ (phase ε p pz x0 F G) q eZ =
       pz / ε - q.2.2 * (p * slowZ F q.1 + pz * slowZ G q.1) := by
   simpa [eZ, slowZ] using fderiv_phase_apply ε p pz x0 F G q eZ hF hG
 
+/--
+@isnad1 id=eq.2h7v.s10.08dbd66252c3 from=translated src=- shape=53a2152c vocab=3d1267b4
+-/
 theorem phase_dT (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot)
     (hF : DifferentiableAt ℝ F q.1) (hG : DifferentiableAt ℝ G q.1) :
     fderiv ℝ (phase ε p pz x0 F G) q eT =
       -q.2.2 * (p * slowT F q.1 + pz * slowT G q.1) := by
   simpa [eT, slowT] using fderiv_phase_apply ε p pz x0 F G q eT hF hG
 
+/--
+@isnad1 id=eq.2h7v.s10.5a957f7cb314 from=translated src=- shape=e0a52f4f vocab=a48970af
+-/
 theorem phase_dV (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot)
     (hF : DifferentiableAt ℝ F q.1) (hG : DifferentiableAt ℝ G q.1) :
     fderiv ℝ (phase ε p pz x0 F G) q eV = -(p * F q.1 + pz * G q.1) := by
@@ -107,7 +124,9 @@ def phaseNormal (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot) : Vec3 :=
     fderiv ℝ (phase ε p pz x0 F G) q eTheta / q.1.1,
     ε * fderiv ℝ (phase ε p pz x0 F G) q eZ]
 
-/-- The exact normal vector in equation (26), derived from the actual phase.-/
+/-- The exact normal vector in equation (26), derived from the actual phase.
+@isnad1 id=eq.3h7v.s9.a9ed56e41f4f from=translated src=- shape=61a9a0c3 vocab=5b17478f
+-/
 theorem phaseNormal_formula (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot)
     (hε : ε ≠ 0) (hF : DifferentiableAt ℝ F q.1) (hG : DifferentiableAt ℝ G q.1) :
     phaseNormal ε p pz x0 F G q =
@@ -121,7 +140,9 @@ theorem phaseNormal_formula (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot)
   · simp [phaseNormal, phase_dZ ε p pz x0 F G q hF hG]
     field_simp
 
-/-- Joint regularity in every slot coordinate, at any differentiability order.-/
+/-- Joint regularity in every slot coordinate, at any differentiability order.
+@isnad1 id=contdiff.2h7v.s8.1e3eebd67283 from=translated src=- shape=a6f9ae9e vocab=97ab1bcb
+-/
 theorem contDiff_phase {n : WithTop ℕ∞} (ε p pz x0 : ℝ) (F G : Slow → ℝ)
     (hF : ContDiff ℝ n F) (hG : ContDiff ℝ n G) :
     ContDiff ℝ n (phase ε p pz x0 F G) := by
@@ -146,7 +167,9 @@ def signedMaterialOp (σ ε : ℝ) (b F G : Slow → ℝ) (f : Slot → ℝ) (q 
 def backwardMaterialOp (ε : ℝ) (b F G : Slow → ℝ) (f : Slot → ℝ) (q : Slot) : ℝ :=
   signedMaterialOp (-1) ε b F G f q
 
-/-- Exact cancellation of the fast-time and leading angular/axial terms.-/
+/-- Exact cancellation of the fast-time and leading angular/axial terms.
+@isnad1 id=eq.4h9v.s9.3fdec67cf706 from=translated src=- shape=d69b3373 vocab=b5ddab53
+-/
 theorem signedMaterialOp_phase (σ ε p pz x0 : ℝ) (b F G : Slow → ℝ) (q : Slot)
     (hε : ε ≠ 0) (hR : 0 < q.1.1)
     (hF : DifferentiableAt ℝ F q.1) (hG : DifferentiableAt ℝ G q.1) :
@@ -164,7 +187,9 @@ theorem signedMaterialOp_phase (σ ε p pz x0 : ℝ) (b F G : Slow → ℝ) (q :
 
 /-- The manuscript convention `t* = ∂v - ε∂T` gives the MINUS sign
 inside the slow-time part of the bracket (equivalently a positive term
-`+ ε v (p F_T + pz G_T)` after expansion).-/
+`+ ε v (p F_T + pz G_T)` after expansion).
+@isnad1 id=eq.4h8v.s9.9a3f7c5d0a8d from=translated src=- shape=3024ffb7 vocab=32a1fc62
+-/
 theorem backwardMaterialOp_phase (ε p pz x0 : ℝ) (b F G : Slow → ℝ) (q : Slot)
     (hε : ε ≠ 0) (hR : 0 < q.1.1)
     (hF : DifferentiableAt ℝ F q.1) (hG : DifferentiableAt ℝ G q.1) :
@@ -179,6 +204,9 @@ theorem backwardMaterialOp_phase (ε p pz x0 : ℝ) (b F G : Slow → ℝ) (q : 
 
 def angularShift (h : ℝ) (q : Slot) : Slot := (q.1, (q.2.1 + h, q.2.2))
 
+/--
+@isnad1 id=eq.0h8v.s5.9dba2752a8ee from=translated src=- shape=6dafca29 vocab=c3eaa063
+-/
 theorem phase_angularShift (ε p pz x0 h : ℝ) (F G : Slow → ℝ) (q : Slot) :
     phase ε p pz x0 F G (angularShift h q) = phase ε p pz x0 F G q + p * h := by
   unfold phase angularShift
@@ -190,7 +218,9 @@ def harmonic (k : ℝ) (j : ℤ) (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Sl
   Complex.exp ((↑(k * (j : ℝ) * phase ε p pz x0 F G q) : ℂ) * Complex.I)
 
 /-- Rounding `k*p` to an integer makes every integer harmonic single-valued
-under one full turn of the angular coordinate.-/
+under one full turn of the angular coordinate.
+@isnad1 id=eq.1h10v.s6.292cee231eb4 from=translated src=- shape=fb303fd2 vocab=380f724b
+-/
 theorem harmonic_angularShift_two_pi (k : ℝ) (j m : ℤ) (ε p pz x0 : ℝ)
     (F G : Slow → ℝ) (q : Slot) (hkp : k * p = (m : ℝ)) :
     harmonic k j ε p pz x0 F G (angularShift (2 * Real.pi) q) =
@@ -211,13 +241,18 @@ theorem harmonic_angularShift_two_pi (k : ℝ) (j m : ℤ) (ε p pz x0 : ℝ)
       mul_assoc] using Complex.exp_int_mul_two_pi_mul_I (j * m)
   rw [hexp, mul_one]
 
+/--
+@isnad1 id=periodic.1h11v.s6.116147c89653 from=translated src=- shape=d690ed42 vocab=45e76c0b
+-/
 theorem harmonic_theta_periodic (k : ℝ) (j m : ℤ) (ε p pz x0 : ℝ)
     (F G : Slow → ℝ) (s : Slow) (v : ℝ) (hkp : k * p = (m : ℝ)) :
     Function.Periodic (fun θ => harmonic k j ε p pz x0 F G (s, (θ, v))) (2 * Real.pi) := by
   intro θ
   exact harmonic_angularShift_two_pi k j m ε p pz x0 F G (s, (θ, v)) hkp
 
-/-- The complex harmonic is jointly smooth whenever the base frequencies are.-/
+/-- The complex harmonic is jointly smooth whenever the base frequencies are.
+@isnad1 id=contdiff.2h9v.s8.49f83edd0c0e from=translated src=- shape=7993618f vocab=0d625236
+-/
 theorem contDiff_harmonic {n : WithTop ℕ∞} (k : ℝ) (j : ℤ) (ε p pz x0 : ℝ)
     (F G : Slow → ℝ) (hF : ContDiff ℝ n F) (hG : ContDiff ℝ n G) :
     ContDiff ℝ n (harmonic k j ε p pz x0 F G) := by
@@ -225,7 +260,9 @@ theorem contDiff_harmonic {n : WithTop ℕ∞} (k : ℝ) (j : ℤ) (ε p pz x0 :
   exact ((Complex.ofRealCLM.contDiff.comp
     (contDiff_const.mul (contDiff_phase ε p pz x0 F G hF hG))).mul contDiff_const).cexp
 
-/-- The actual cylindrical normal is jointly `C∞` away from the axis.-/
+/-- The actual cylindrical normal is jointly `C∞` away from the axis.
+@isnad1 id=contdiff.3h7v.s9.2f832885e960 from=translated src=- shape=60c19b7f vocab=d80f4ec9
+-/
 theorem contDiffAt_phaseNormal (ε p pz x0 : ℝ) (F G : Slow → ℝ) (q : Slot)
     (hR : q.1.1 ≠ 0) (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) :
     ContDiffAt ℝ ∞ (phaseNormal ε p pz x0 F G) q := by
@@ -249,6 +286,9 @@ def normalSlotDerivative (ε p pz : ℝ) (F G : Slow → ℝ) (s : Slow) : Vec3 
   !₂[-(p * slowR F s + pz * slowR G s), 0,
     -ε * (p * slowZ F s + pz * slowZ G s)]
 
+/--
+@isnad1 id=hasderiv.3h9v.s9.489a0db62622 from=translated src=- shape=db8de69e vocab=da73fa04
+-/
 theorem hasDerivAt_phaseNormal_slot (ε p pz x0 θ v : ℝ) (F G : Slow → ℝ) (s : Slow)
     (hε : ε ≠ 0) (hF : DifferentiableAt ℝ F s) (hG : DifferentiableAt ℝ G s) :
     HasDerivAt (fun w => phaseNormal ε p pz x0 F G (s, (θ, w)))
@@ -267,11 +307,16 @@ theorem hasDerivAt_phaseNormal_slot (ε p pz x0 θ v : ℝ) (F G : Slow → ℝ)
 /-- The comparison vector `B (s,K)` used after equation (26).-/
 def referenceNormal (B s Kθ Kz : ℝ) : Vec3 := !₂[B * s, B * Kθ, B * Kz]
 
+/--
+@isnad1 id=eq.0h1v.s9.245deb3cf9a8 from=translated src=- shape=82bc1ba2 vocab=741fd56e
+-/
 theorem vec3_norm_sq (w : Vec3) :
     ‖w‖ ^ 2 = (w 0) ^ 2 + (w 1) ^ 2 + (w 2) ^ 2 := by
   simp only [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
 
-/-- A unit tangential direction forces the reference vector to have norm at least `B`.-/
+/-- A unit tangential direction forces the reference vector to have norm at least `B`.
+@isnad1 id=le.1h4v.s6.a918349c58d2 from=translated src=- shape=77ac59f8 vocab=332a5a66
+-/
 theorem referenceNormal_norm_ge (B s Kθ Kz : ℝ)
     (hK : Kθ ^ 2 + Kz ^ 2 = 1) :
     B ≤ ‖referenceNormal B s Kθ Kz‖ := by
@@ -287,7 +332,9 @@ theorem referenceNormal_norm_ge (B s Kθ Kz : ℝ)
   nlinarith [norm_nonneg (referenceNormal B s Kθ Kz)]
 
 /-- An explicit reference-vector error bound gives a quantitative lower bound
-for the actual phase normal. The comparison estimate itself is a hypothesis.-/
+for the actual phase normal. The comparison estimate itself is a hypothesis.
+@isnad1 id=le.2h12v.s8.c5b259330db5 from=translated src=- shape=a04cbd48 vocab=d42f0e76
+-/
 theorem phaseNormal_norm_lower (ε p pz x0 B s Kθ Kz δ : ℝ)
     (F G : Slow → ℝ) (q : Slot) (hK : Kθ ^ 2 + Kz ^ 2 = 1)
     (hclose : ‖phaseNormal ε p pz x0 F G q - referenceNormal B s Kθ Kz‖ ≤ δ) :
@@ -299,7 +346,9 @@ theorem phaseNormal_norm_lower (ε p pz x0 B s Kθ Kz δ : ℝ)
   linarith
 
 /-- Half-scale closeness ensures the denominator in the projected pulse
-equation is nonzero for this actual phase normal.-/
+equation is nonzero for this actual phase normal.
+@isnad1 id=ne.3h11v.s8.8f56712334f9 from=translated src=- shape=1c1249d4 vocab=1b421853
+-/
 theorem phaseNormal_ne_zero_of_close (ε p pz x0 B s Kθ Kz : ℝ)
     (F G : Slow → ℝ) (q : Slot) (hB : 0 < B) (hK : Kθ ^ 2 + Kz ^ 2 = 1)
     (hclose : ‖phaseNormal ε p pz x0 F G q - referenceNormal B s Kθ Kz‖ ≤ B / 2) :

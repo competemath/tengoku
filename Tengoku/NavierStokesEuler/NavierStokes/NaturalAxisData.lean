@@ -46,44 +46,70 @@ structure SmallParameters (h j : ℝ) : Prop where
   j_pos : 0 < j
   j_le : j ≤ 1 / 1000
 
+/--
+@isnad1 id=and.1h2v.s6.63765880e5a7 from=translated src=- shape=0d2a6160 vocab=676649d4
+-/
 theorem D_bounds {h j : ℝ} (p : SmallParameters h j) :
     499 / 1000 ≤ D h ∧ D h < 1 / 2 := by
   unfold D
   constructor <;> linarith [p.h_pos, p.h_le]
 
+/--
+@isnad1 id=lt.1h2v.s4.440d0c6a5097 from=translated src=- shape=b1dd1a4b vocab=abc5de58
+-/
 theorem D_pos {h j : ℝ} (p : SmallParameters h j) : 0 < D h := by
   linarith [(D_bounds p).1]
 
+/--
+@isnad1 id=and.1h2v.s6.4ba7caf85712 from=translated src=- shape=0d2a6160 vocab=e242deaa
+-/
 theorem A_bounds {h j : ℝ} (p : SmallParameters h j) :
     1 / 2 < A h ∧ A h ≤ 501 / 1000 := by
   unfold A
   constructor <;> linarith [p.h_pos, p.h_le]
 
+/--
+@isnad1 id=lt.1h2v.s4.6eefb0cf4743 from=translated src=- shape=b1dd1a4b vocab=3ae63bb8
+-/
 theorem A_pos {h j : ℝ} (p : SmallParameters h j) : 0 < A h := by
   linarith [(A_bounds p).1]
 
+/--
+@isnad1 id=le.1h1v.s5.e1a46b94c866 from=translated src=- shape=e8e92299 vocab=30897f16
+-/
 theorem d_nonneg {η : ℝ} (hη : η ∈ Icc (-1 : ℝ) 1) : 0 ≤ d η := by
   have hp := mul_nonneg (sub_nonneg.mpr hη.2)
     (show 0 ≤ η + 1 by linarith [hη.1])
   unfold d
   nlinarith
 
+/--
+@isnad1 id=le.2h3v.s6.bb3ca52891b5 from=translated src=- shape=f93c7798 vocab=d98b3886
+-/
 theorem L_lower_bound {h j η : ℝ} (p : SmallParameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) : 499 / 500 ≤ L h η := by
   have hp := mul_nonneg p.h_pos.le (d_nonneg hη)
   dsimp [d, L] at *
   nlinarith [p.h_le]
 
+/--
+@isnad1 id=lt.2h3v.s5.b86a50cd6e32 from=translated src=- shape=5f3184aa vocab=6422fbca
+-/
 theorem L_pos {h j η : ℝ} (p : SmallParameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) : 0 < L h η := by
   linarith [L_lower_bound p hη]
 
+/--
+@isnad1 id=eq.0h3v.s6.7f74219ba312 from=translated src=- shape=da1b1541 vocab=151c4178
+-/
 theorem neg_W_formula (h j η : ℝ) :
     -W h j η = 3 - 8 * h * η ^ 2 + 2 * D h * j * η := by
   unfold W U d D
   ring
 
-/-- The proof gives 2.991, stronger than the manuscript's 2.8.-/
+/-- The proof gives 2.991, stronger than the manuscript's 2.8.
+@isnad1 id=le.2h3v.s6.31331d84be76 from=translated src=- shape=33278be2 vocab=d3d2c663
+-/
 theorem neg_W_lower_bound {h j η : ℝ} (p : SmallParameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) : 2991 / 1000 ≤ -W h j η := by
   have hDj : 0 ≤ 2 * D h * j :=
@@ -99,30 +125,48 @@ theorem neg_W_lower_bound {h j η : ℝ} (p : SmallParameters h j)
   rw [neg_W_formula]
   nlinarith [p.h_le, p.j_le]
 
+/--
+@isnad1 id=lt.2h3v.s6.ec3347fc06d6 from=translated src=- shape=33278be2 vocab=e4050672
+-/
 theorem neg_W_gt {h j η : ℝ} (p : SmallParameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) : 14 / 5 < -W h j η := by
   linarith [neg_W_lower_bound p hη]
 
+/--
+@isnad1 id=contdiff.0h2v.s5.91554d75ae2c from=translated src=- shape=7c676072 vocab=915ef35e
+-/
 theorem H_contDiff (h j : ℝ) : ContDiff ℝ ∞ (H h j) := by
   unfold H U d
   exact (contDiff_const.mul contDiff_id).add
     ((contDiff_const.sub (contDiff_id.pow 2)).mul
       ((contDiff_const.mul contDiff_id).add contDiff_const))
 
+/--
+@isnad1 id=eq.0h2v.s5.ea649ac927aa from=translated src=- shape=e276fdfa vocab=742723ca
+-/
 theorem H_at_left (h j : ℝ) : H h j (-j / 4) = -(D h * j) / 4 := by
   unfold H U d
   ring
 
+/--
+@isnad1 id=eq.0h2v.s6.75ae67bcc890 from=translated src=- shape=64e65daf vocab=6bf10059
+-/
 theorem H_at_right (h j : ℝ) :
     H h j (-j / 5) = (j / 5) * (1 - D h - j ^ 2 / 25) := by
   unfold H U d
   ring
 
+/--
+@isnad1 id=lt.1h2v.s5.391736149075 from=translated src=- shape=ec416f06 vocab=ff1a2a14
+-/
 theorem H_left_neg {h j : ℝ} (p : SmallParameters h j) : H h j (-j / 4) < 0 := by
   rw [H_at_left]
   have hp := mul_pos (D_pos p) p.j_pos
   linarith
 
+/--
+@isnad1 id=lt.1h2v.s5.614543a91ada from=translated src=- shape=2b0fcb9a vocab=ff1a2a14
+-/
 theorem H_right_pos {h j : ℝ} (p : SmallParameters h j) : 0 < H h j (-j / 5) := by
   rw [H_at_right]
   apply mul_pos (div_pos p.j_pos (by norm_num))
@@ -131,6 +175,9 @@ theorem H_right_pos {h j : ℝ} (p : SmallParameters h j) : 0 < H h j (-j / 5) :
     nlinarith [mul_nonneg (sub_nonneg.mpr hj1) (show 0 ≤ j + 1 by linarith [p.j_pos])]
   nlinarith [(D_bounds p).2]
 
+/--
+@isnad1 id=lt.3h3v.s5.99e984fb7786 from=translated src=- shape=e1468c1b vocab=9ad495f3
+-/
 theorem H_pos_of_nonneg {h j η : ℝ} (p : SmallParameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) (hη0 : 0 ≤ η) : 0 < H h j η := by
   rcases eq_or_lt_of_le hη0 with heq | hpos
@@ -140,6 +187,9 @@ theorem H_pos_of_nonneg {h j η : ℝ} (p : SmallParameters h j)
     exact add_pos_of_pos_of_nonneg (mul_pos (D_pos p) hpos)
       (mul_nonneg (d_nonneg hη) hU)
 
+/--
+@isnad1 id=lt.3h3v.s6.4671e998d1bf from=translated src=- shape=39b825d9 vocab=1a683aff
+-/
 theorem H_neg_of_le_left {h j η : ℝ} (p : SmallParameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) (hleft : η ≤ -j / 4) : H h j η < 0 := by
   have hη0 : η < 0 := by linarith [p.j_pos]
@@ -147,19 +197,27 @@ theorem H_neg_of_le_left {h j η : ℝ} (p : SmallParameters h j)
   exact add_neg_of_neg_of_nonpos (mul_neg_of_pos_of_neg (D_pos p) hη0)
     (mul_nonpos_of_nonneg_of_nonpos (d_nonneg hη) hU)
 
+/--
+@isnad1 id=lt.3h3v.s5.88ab5c34b465 from=translated src=- shape=b79e45e8 vocab=8e4026e4
+-/
 theorem root_negative {h j η : ℝ} (p : SmallParameters h j)
     (hη : η ∈ Icc (-1 : ℝ) 1) (hzero : H h j η = 0) : η < 0 := by
   by_contra hn
   have hp := H_pos_of_nonneg p hη (le_of_not_gt hn)
   linarith
 
+/--
+@isnad1 id=eq.0h4v.s6.6f5b1522e7a8 from=translated src=- shape=a4a4e3a0 vocab=597d3bdc
+-/
 theorem cross_identity (h j x y : ℝ) :
     H h j x * d y - H h j y * d x =
       (x - y) * (D h * (1 + x * y) + 4 * d x * d y) := by
   unfold H U d
   ring
 
-/-- Uniqueness is proved algebraically from the actual polynomial.-/
+/-- Uniqueness is proved algebraically from the actual polynomial.
+@isnad1 id=eq.5h4v.s6.6290e50387e3 from=translated src=- shape=132a7802 vocab=06426fe8
+-/
 theorem root_unique {h j x y : ℝ} (p : SmallParameters h j)
     (hx : x ∈ Icc (-1 : ℝ) 1) (hy : y ∈ Icc (-1 : ℝ) 1)
     (hx0 : H h j x = 0) (hy0 : H h j y = 0) : x = y := by
@@ -176,7 +234,9 @@ theorem root_unique {h j x y : ℝ} (p : SmallParameters h j)
   have heq := (mul_eq_zero.mp hprod).resolve_right (ne_of_gt hp)
   linarith
 
-/-- The unique zero lies strictly between `-j/4` and `-j/5`.-/
+/-- The unique zero lies strictly between `-j/4` and `-j/5`.
+@isnad1 id=ex.1h2v.s6.6fb2888d5ff5 from=translated src=- shape=519d93e1 vocab=0b1785df
+-/
 theorem exists_unique_root {h j : ℝ} (p : SmallParameters h j) :
     ∃ η₀ : ℝ, η₀ ∈ Ioo (-j / 4) (-j / 5) ∧ H h j η₀ = 0 ∧
       ∀ η ∈ Icc (-1 : ℝ) 1, H h j η = 0 → η = η₀ := by
@@ -196,6 +256,9 @@ structure PressureData (P : ℝ → ℝ) : Prop where
   negative : ∀ η ∈ Icc (-1 : ℝ) 1, P η ≤ -1
   derivative_sign : ∀ η ∈ Icc (-1 : ℝ) 1, 0 ≤ η * deriv P η
 
+/--
+@isnad1 id=le.3h2v.s6.019f496dd767 from=translated src=- shape=ccf80268 vocab=bf1b8a49
+-/
 theorem PressureData.deriv_nonpos {P : ℝ → ℝ} (pP : PressureData P)
     {η : ℝ} (hη : η ∈ Icc (-1 : ℝ) 1) (hn : η < 0) : deriv P η ≤ 0 := by
   by_contra hp
@@ -203,7 +266,9 @@ theorem PressureData.deriv_nonpos {P : ℝ → ℝ} (pP : PressureData P)
   exact (not_lt_of_ge (pP.derivative_sign η hη)) hm
 
 /-- A quantitative version of the crucial nonzero-root assertion:
-pressure at most minus one is already sufficient.-/
+pressure at most minus one is already sufficient.
+@isnad1 id=lt.5h4v.s7.940ec4a65139 from=translated src=- shape=6435b8d0 vocab=4430e1d8
+-/
 theorem Z_at_root_lower {h j η : ℝ} {P : ℝ → ℝ} (p : SmallParameters h j)
     (hη : η ∈ Ioo (-j / 4) (-j / 5)) (hz : H h j η = 0)
     (hP : P η ≤ -1) (hP' : deriv P η ≤ 0) : j / 5 < Z h j P η := by
@@ -232,6 +297,9 @@ theorem Z_at_root_lower {h j η : ℝ} {P : ℝ → ℝ} (p : SmallParameters h 
       rw [hz]
       nlinarith
 
+/--
+@isnad1 id=continuo.1h3v.s5.5b347c253870 from=translated src=- shape=5224da3c vocab=5baf1b6f
+-/
 theorem Z_continuous (h j : ℝ) {P : ℝ → ℝ} (hP : ContDiff ℝ ∞ P) :
     Continuous (Z h j P) := by
   have hc : Continuous P := hP.continuous
@@ -241,7 +309,9 @@ theorem Z_continuous (h j : ℝ) {P : ℝ → ℝ} (hP : ContDiff ℝ ∞ P) :
   fun_prop
 
 /-- The true fixed data have a unique negative root at which `Z` is bounded
-strictly away from zero. No root property is an input hypothesis.-/
+strictly away from zero. No root property is an input hypothesis.
+@isnad1 id=ex.2h3v.s7.fc40a700313c from=translated src=- shape=999d0b8a vocab=45ca4964
+-/
 theorem exists_root_with_positive_Z {h j : ℝ} {P : ℝ → ℝ}
     (p : SmallParameters h j) (pP : PressureData P) :
     ∃ η₀ : ℝ, η₀ ∈ Ioo (-j / 4) (-j / 5) ∧ H h j η₀ = 0 ∧
@@ -255,7 +325,9 @@ theorem exists_root_with_positive_Z {h j : ℝ} {P : ℝ → ℝ}
     (pP.deriv_nonpos hI hn), huniq⟩
 
 /-- On the actual compact low-`Z` set, `H²` has a strictly positive uniform
-minimum. The threshold is the explicit choice `δ_* = j/10`.-/
+minimum. The threshold is the explicit choice `δ_* = j/10`.
+@isnad1 id=ex.2h3v.s6.eafa2d054c7a from=translated src=- shape=5bc399d4 vocab=08329e7f
+-/
 theorem low_Z_has_H_margin {h j : ℝ} {P : ℝ → ℝ}
     (p : SmallParameters h j) (pP : PressureData P) :
     ∃ m : ℝ, 0 < m ∧ ∀ η ∈ Icc (-1 : ℝ) 1,
@@ -276,6 +348,9 @@ theorem low_Z_has_H_margin {h j : ℝ} {P : ℝ → ℝ}
     ((H_contDiff h j).continuous.pow 2).continuousOn hpositive
   exact ⟨m, hm, fun η hη hZ => hbound η ⟨hη, hZ⟩⟩
 
+/--
+@isnad1 id=contdiff.1h3v.s5.3ff123e2e22f from=translated src=- shape=6c5fabfb vocab=c30b72bf
+-/
 theorem chi_contDiff (h j : ℝ) {σ : ℝ} (hσ : 0 < σ) :
     ContDiff ℝ ∞ (chi h j σ) := by
   unfold chi
@@ -283,6 +358,9 @@ theorem chi_contDiff (h j : ℝ) {σ : ℝ} (hσ : 0 < σ) :
   intro η
   exact ne_of_gt (add_pos_of_nonneg_of_pos (sq_nonneg _) (sq_pos_of_pos hσ))
 
+/--
+@isnad1 id=and.1h4v.s5.31f4bd1b408b from=translated src=- shape=e3c996a5 vocab=d2fa6baa
+-/
 theorem chi_bounds (h j : ℝ) {σ : ℝ} (hσ : 0 < σ) (η : ℝ) :
     0 ≤ chi h j σ η ∧ chi h j σ η < 1 := by
   have hsq : 0 < σ ^ 2 := sq_pos_of_pos hσ
@@ -293,7 +371,9 @@ theorem chi_bounds (h j : ℝ) {σ : ℝ} (hσ : 0 < σ) (η : ℝ) :
   · exact (div_lt_one hden).mpr (lt_add_of_pos_right _ hsq)
 
 /-- Construct the cutoff scale after the root-separation proof. The proof
-chooses `σ_* = sqrt(m)/20` from the actual compact minimum bound.-/
+chooses `σ_* = sqrt(m)/20` from the actual compact minimum bound.
+@isnad1 id=ex.2h3v.s6.1f278063972e from=translated src=- shape=528fb3e0 vocab=fab7cd22
+-/
 theorem exists_sigma {h j : ℝ} {P : ℝ → ℝ}
     (p : SmallParameters h j) (pP : PressureData P) :
     ∃ σ : ℝ, 0 < σ ∧ ∀ η ∈ Icc (-1 : ℝ) 1,
@@ -313,7 +393,9 @@ theorem exists_sigma {h j : ℝ} {P : ℝ → ℝ}
   apply (lt_div_iff₀ hden).mpr
   nlinarith
 
-/-- The requested fixed positive choices, with no input separation premise.-/
+/-- The requested fixed positive choices, with no input separation premise.
+@isnad1 id=ex.2h3v.s7.584738a1d036 from=translated src=- shape=367b7edb vocab=9502eb8c
+-/
 theorem exists_cutoff_parameters {h j : ℝ} {P : ℝ → ℝ}
     (p : SmallParameters h j) (pP : PressureData P) :
     ∃ δ σ : ℝ, 0 < δ ∧ 0 < σ ∧

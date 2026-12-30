@@ -40,12 +40,18 @@ variable
 include hJ hm hb
 
 omit hJ in
+/--
+@isnad1 id=integrab.3h5v.s6.29b82e97dc99 from=translated src=- shape=3ed301ba vocab=76ade91c
+-/
 theorem chain_integrable (n : ℕ) {ν : ℝ} (hν : 0 ≤ ν) :
     Integrable (J n ν) μ := by
   obtain ⟨b, hi, hbound⟩ := hb n (ν + 1) (by linarith)
   exact hi.mono' (hm n ν hν)
     (hbound.mono fun t ht => ht ν ⟨hν, by linarith⟩)
 
+/--
+@isnad1 id=continuo.3h4v.s7.de459317c882 from=translated src=- shape=fb38ed7d vocab=4ee7c7ec
+-/
 theorem integral_chain_continuousOn (n : ℕ) :
     ContinuousOn (fun ν => ∫ t, J n ν t ∂μ) (Ici 0) := by
   intro ν hν
@@ -72,6 +78,9 @@ noncomputable def jetProduct (a b : ℕ → ℝ) : ℕ → ℝ
   | n + 1 => jetProduct (fun i => a (i + 1)) b n +
       jetProduct a (fun i => b (i + 1)) n
 
+/--
+@isnad1 id=le.2h3v.s5.1dac3cae8f3b from=translated src=- shape=28ab8f92 vocab=5f392953
+-/
 theorem jetProduct_nonneg {a b : ℕ → ℝ}
     (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i) (n : ℕ) :
     0 ≤ jetProduct a b n := by
@@ -81,6 +90,9 @@ theorem jetProduct_nonneg {a b : ℕ → ℝ}
       exact add_nonneg (ih (fun i => ha (i + 1)) hb)
         (ih ha (fun i => hb (i + 1)))
 
+/--
+@isnad1 id=hasderiv.2h5v.s7.ac9f8b3860b0 from=translated src=- shape=3a1c794c vocab=ae14ecd0
+-/
 theorem jetProduct_hasDerivWithinAt {a b : ℕ → ℝ → ℝ} {s : Set ℝ} {ν : ℝ}
     (ha : ∀ i, HasDerivWithinAt (a i) (a (i + 1) ν) s ν)
     (hb : ∀ i, HasDerivWithinAt (b i) (b (i + 1) ν) s ν) (n : ℕ) :
@@ -91,6 +103,9 @@ theorem jetProduct_hasDerivWithinAt {a b : ℕ → ℝ → ℝ} {s : Set ℝ} {�
   | succ n ih =>
       exact (ih (fun i => ha (i + 1)) hb).add (ih ha (fun i => hb (i + 1)))
 
+/--
+@isnad1 id=continuo.2h4v.s6.76a707a298e6 from=translated src=- shape=c996887b vocab=697d0662
+-/
 theorem jetProduct_continuousOn {a b : ℕ → ℝ → ℝ} {s : Set ℝ}
     (ha : ∀ i, ContinuousOn (a i) s) (hb : ∀ i, ContinuousOn (b i) s) (n : ℕ) :
     ContinuousOn (fun x => jetProduct (fun i => a i x) (fun i => b i x) n) s := by
@@ -98,6 +113,9 @@ theorem jetProduct_continuousOn {a b : ℕ → ℝ → ℝ} {s : Set ℝ}
   | zero => exact (ha 0).mul (hb 0)
   | succ n ih => exact (ih (fun i => ha (i + 1)) hb).add (ih ha (fun i => hb (i + 1)))
 
+/--
+@isnad1 id=le.5h6v.s7.53f623ad2992 from=translated src=- shape=604037ef vocab=8cc2e15d
+-/
 theorem jetProduct_bound {a b A B : ℕ → ℝ} {X : ℝ} (hX : 1 ≤ X)
     (hA : ∀ i, 0 ≤ A i) (hB : ∀ i, 0 ≤ B i)
     (ha : ∀ i, |a i| ≤ A i / X) (hb : ∀ i, |b i| ≤ B i / X) (n : ℕ) :
@@ -141,16 +159,25 @@ noncomputable def correctionBound (h L : ℝ) : ℕ → ℝ
   | 0 => heatConstant h L
   | n + 1 => 2 ^ (n + 1) * heatJetBound h (n + 1)
 
+/--
+@isnad1 id=eq.0h4v.s5.092d50ade488 from=translated src=- shape=f55ee812 vocab=0be67571
+-/
 theorem correctionJet_zero (h K ν X : ℝ) :
     correctionJet h K 0 ν X = multiplier h ν K X - 1 := by
   unfold correctionJet multiplier
   ring
 
+/--
+@isnad1 id=le.1h2v.s4.204ecb8ea0ec from=translated src=- shape=902071bf vocab=47f73ac4
+-/
 theorem heatJetBound_nonneg {h : ℝ} (hh : 0 < h) (n : ℕ) :
     0 ≤ heatJetBound h n := by
   exact mul_nonneg (abs_nonneg _)
     (Real.Gamma_pos_of_pos (by positivity : 0 < 1 + h + (n : ℝ))).le
 
+/--
+@isnad1 id=le.2h3v.s5.b8bead3efd62 from=translated src=- shape=7904d8a2 vocab=c017e2f3
+-/
 theorem correctionBound_nonneg {h L : ℝ} (hh : 0 < h) (hL : 0 ≤ L) (n : ℕ) :
     0 ≤ correctionBound h L n := by
   cases n with
@@ -165,11 +192,17 @@ noncomputable def squareCorrectionJet (h K : ℝ) (n : ℕ) (ν X : ℝ) : ℝ :
 noncomputable def squareCorrectionBound (h L : ℝ) (n : ℕ) : ℝ :=
   2 * correctionBound h L n + jetProduct (correctionBound h L) (correctionBound h L) n
 
+/--
+@isnad1 id=eq.0h4v.s5.31de4890cad1 from=translated src=- shape=69c39111 vocab=847cdcc8
+-/
 theorem squareCorrectionJet_zero (h K ν X : ℝ) :
     squareCorrectionJet h K 0 ν X = multiplier h ν K X ^ 2 - 1 := by
   simp only [squareCorrectionJet, jetProduct, correctionJet_zero]
   ring
 
+/--
+@isnad1 id=le.2h3v.s5.11af699e4dfe from=translated src=- shape=7904d8a2 vocab=60de37fc
+-/
 theorem squareCorrectionBound_nonneg {h L : ℝ} (hh : 0 < h) (hL : 0 ≤ L) (n : ℕ) :
     0 ≤ squareCorrectionBound h L n := by
   exact add_nonneg (mul_nonneg (by norm_num) (correctionBound_nonneg hh hL n))
@@ -184,6 +217,9 @@ noncomputable def editJet (square : Bool) (h K : ℝ) (n : ℕ) (ν X : ℝ) : �
 noncomputable def editBound (square : Bool) (h L : ℝ) (n : ℕ) : ℝ :=
   if square then squareCorrectionBound h L n else correctionBound h L n
 
+/--
+@isnad1 id=le.2h4v.s5.177f5d7bbc83 from=translated src=- shape=c74f084f vocab=84c33c9f
+-/
 theorem editBound_nonneg {h L : ℝ} (hh : 0 < h) (hL : 0 ≤ L) (square : Bool) (n : ℕ) :
     0 ≤ editBound square h L n := by
   cases square
@@ -235,11 +271,17 @@ noncomputable def nuDebtJet (d : TailData) (K : ℝ) (square : Bool) (q : ℝ)
 noncomputable def nuConstant (d : TailData) (square : Bool) (q : ℝ) (n : ℕ) : ℝ :=
   tailSize d square * editBound square d.h 1 n / (-tailDecay d square - q)
 
+/--
+@isnad1 id=le.0h2v.s4.0bcd4970f519 from=translated src=- shape=0d4521f5 vocab=df9323ba
+-/
 theorem tailSize_nonneg (d : TailData) (square : Bool) : 0 ≤ tailSize d square := by
   cases square
   · exact (outgoingAmplitude_pos d).le
   · exact sq_nonneg _
 
+/--
+@isnad1 id=continuo.1h3v.s5.022651c75046 from=translated src=- shape=cb489260 vocab=562f7bec
+-/
 theorem tailWeight_continuousOn (d : TailData) {K : ℝ} (hK : 0 < K) (square : Bool) :
     ContinuousOn (tailWeight d K square) (Ioi K) := by
   have hc := (powerTail_contDiffOn hK d.h (outgoingAmplitude d) (outgoingShape_contDiff d)).continuousOn
@@ -247,6 +289,9 @@ theorem tailWeight_continuousOn (d : TailData) {K : ℝ} (hK : 0 < K) (square : 
   · exact hc.mono (Ioi_subset_Ioi hK.le)
   · exact (hc.pow 2).mono (Ioi_subset_Ioi hK.le)
 
+/--
+@isnad1 id=le.2h4v.s6.458a29b743fc from=translated src=- shape=8cc4c82d vocab=7e8deecf
+-/
 theorem tailWeight_bound (d : TailData) {K : ℝ} (hK : 0 < K) (square : Bool)
     (X : ℝ) (hX : X ∈ Ioi K) :
     |tailWeight d K square X| ≤ tailSize d square * (X / K) ^ tailDecay d square := by
@@ -260,6 +305,9 @@ theorem tailWeight_bound (d : TailData) {K : ℝ} (hK : 0 < K) (square : Bool)
       powerTail_square_bound hK (outgoingAmplitude_pos d).le (show (0 : ℝ) ≤ 1 by norm_num)
         hX.le d.h (fun t _ => outgoingShape_bound d t)
 
+/--
+@isnad1 id=le.1h4v.s5.012d2b2d211d from=translated src=- shape=c0bb0f88 vocab=201cd187
+-/
 theorem nuConstant_nonneg (d : TailData) (square : Bool) {q : ℝ}
     (hq : tailDecay d square + q < 0) (n : ℕ) : 0 ≤ nuConstant d square q n := by
   exact div_nonneg (mul_nonneg (tailSize_nonneg d square)
@@ -276,6 +324,9 @@ noncomputable def physicalEnergy (d : TailData) (K eta : ℝ) : ℝ :=
 noncomputable def physicalAngular (d : TailData) (K eta : ℝ) : ℝ :=
   angularDebt (outgoingProfile d K eta) d.h (diffusion eta) K
 
+/--
+@isnad1 id=eq.1h3v.s5.bfc15e89400a from=translated src=- shape=abfe68b3 vocab=c6c589c1
+-/
 theorem physicalPressure_eq (d : TailData) {K : ℝ} (hK : 0 < K) (eta : ℝ) :
     physicalPressure d K eta = nuDebtJet d K true (-1) 0 (diffusion eta) := by
   rw [physicalPressure, outgoing_pressureDebt_eq d (diffusion eta) eta hK, pressureDebt_eq]
@@ -286,6 +337,9 @@ theorem physicalPressure_eq (d : TailData) {K : ℝ} (hK : 0 < K) (eta : ℝ) :
   dsimp only [squareChange, edit]
   ring
 
+/--
+@isnad1 id=eq.1h3v.s5.094b575fabbb from=translated src=- shape=1e0f7914 vocab=da5ff1fc
+-/
 theorem physicalEnergy_eq (d : TailData) {K : ℝ} (hK : 0 < K) (eta : ℝ) :
     physicalEnergy d K eta = nuDebtJet d K true 0 0 (diffusion eta) := by
   rw [physicalEnergy, outgoing_energyDebt_eq d (diffusion eta) eta hK]
@@ -296,6 +350,9 @@ theorem physicalEnergy_eq (d : TailData) {K : ℝ} (hK : 0 < K) (eta : ℝ) :
   dsimp only [squareChange, edit]
   ring
 
+/--
+@isnad1 id=eq.1h3v.s6.1a45ba775c1c from=translated src=- shape=027373ca vocab=5c443641
+-/
 theorem physicalAngular_eq (d : TailData) {K : ℝ} (hK : 0 < K) (eta : ℝ) :
     physicalAngular d K eta = Real.sqrt 2 * nuDebtJet d K false (1 / 2) 0 (diffusion eta) := by
   rw [physicalAngular, outgoing_angularDebt_eq d (diffusion eta) eta hK, angularDebt_eq]
@@ -309,9 +366,15 @@ theorem physicalAngular_eq (d : TailData) {K : ℝ} (hK : 0 < K) (eta : ℝ) :
 
 /-! ## Composition with the physical diffusion `1 - eta^2` -/
 
+/--
+@isnad1 id=contdiff.0h0v.s5.9b917b45cac9 from=translated src=- shape=3cea26be vocab=0bccb3c5
+-/
 theorem diffusion_contDiff : ContDiff ℝ ∞ diffusion :=
   contDiff_const.sub (contDiff_id.pow 2)
 
+/--
+@isnad1 id=mem.1h1v.s5.f60bb75c0032 from=translated src=- shape=ef75474a vocab=fe10aed1
+-/
 theorem diffusion_mem {eta : ℝ} (hη : eta ∈ Icc (-1 : ℝ) 1) :
     diffusion eta ∈ Icc (0 : ℝ) 1 := by
   have hp := mul_nonneg (show 0 ≤ 1 - eta by linarith [hη.2])
@@ -319,18 +382,30 @@ theorem diffusion_mem {eta : ℝ} (hη : eta ∈ Icc (-1 : ℝ) 1) :
   dsimp [diffusion]
   constructor <;> nlinarith [sq_nonneg eta]
 
+/--
+@isnad1 id=hasderiv.0h1v.s5.a77e96bb25d5 from=translated src=- shape=197c9558 vocab=16c11e83
+-/
 theorem diffusion_hasDerivAt (eta : ℝ) : HasDerivAt diffusion (-2 * eta) eta := by
   convert! (hasDerivAt_const eta (1 : ℝ)).sub ((hasDerivAt_id eta).pow 2) using 1 ;
     simp only [Nat.cast_ofNat, id_eq] ; ring
 
+/--
+@isnad1 id=eq.0h0v.s5.f469a9ebbafe from=translated src=- shape=8a270c82 vocab=1bd1cdc2
+-/
 theorem diffusion_deriv : deriv diffusion = fun eta => -2 * eta :=
   funext fun eta => (diffusion_hasDerivAt eta).deriv
 
+/--
+@isnad1 id=eq.0h0v.s5.b20f84d7877f from=translated src=- shape=89f9afc1 vocab=2a241651
+-/
 theorem diffusion_second : iteratedDeriv 2 diffusion = fun _ => -2 := by
   rw [show 2 = 1 + 1 from rfl, iteratedDeriv_succ, iteratedDeriv_one, diffusion_deriv]
   funext eta
   simp
 
+/--
+@isnad1 id=eq.0h1v.s5.1cc1a2840191 from=translated src=- shape=d0b49680 vocab=c6eceff8
+-/
 theorem diffusion_higher (n : ℕ) : iteratedDeriv (n + 3) diffusion = fun _ => 0 := by
   induction n with
   | zero =>
@@ -342,6 +417,9 @@ theorem diffusion_higher (n : ℕ) : iteratedDeriv (n + 3) diffusion = fun _ => 
       funext eta
       exact deriv_const eta (0 : ℝ)
 
+/--
+@isnad1 id=le.2h2v.s8.d4b55e300fbb from=translated src=- shape=30119332 vocab=f1dbe985
+-/
 theorem diffusion_jet_bound {eta : ℝ} (hη : eta ∈ Icc (-1 : ℝ) 1)
     (n : ℕ) (hn : 1 ≤ n) :
     ‖iteratedFDerivWithin ℝ n diffusion (Icc (-1 : ℝ) 1) eta‖ ≤ (2 : ℝ) ^ n := by
@@ -367,29 +445,47 @@ noncomputable def etaDebt (d : TailData) (K : ℝ) (square : Bool) (q eta : ℝ)
 noncomputable def etaConstant (d : TailData) (square : Bool) (q : ℝ) (n : ℕ) : ℝ :=
   (n.factorial : ℝ) * (∑ i ∈ Finset.range (n + 1), nuConstant d square q i) * 2 ^ n
 
+/--
+@isnad1 id=le.1h4v.s5.a2334a74e89c from=translated src=- shape=c0bb0f88 vocab=4a08f5b3
+-/
 theorem etaConstant_nonneg (d : TailData) (square : Bool) {q : ℝ}
     (hq : tailDecay d square + q < 0) (n : ℕ) : 0 ≤ etaConstant d square q n := by
   unfold etaConstant
   exact mul_nonneg (mul_nonneg (by positivity)
     (Finset.sum_nonneg fun i _ => nuConstant_nonneg d square hq i)) (by positivity)
 
+/--
+@isnad1 id=lt.0h1v.s4.a6219a817e8a from=translated src=- shape=54c7aaac vocab=08d8aa0e
+-/
 theorem pressure_decay (d : TailData) : tailDecay d true + (-1) < 0 := by
   dsimp [tailDecay, exponent]
   linarith [d.h_pos]
 
+/--
+@isnad1 id=lt.0h1v.s4.a9b08243fb13 from=translated src=- shape=db74e098 vocab=1a1fa6e6
+-/
 theorem energy_decay (d : TailData) : tailDecay d true + 0 < 0 := by
   dsimp [tailDecay, exponent]
   linarith [d.h_pos]
 
+/--
+@isnad1 id=lt.0h1v.s5.f753d545fb1f from=translated src=- shape=81d86256 vocab=d90df139
+-/
 theorem angular_decay (d : TailData) : tailDecay d false + (1 / 2) < 0 := by
   dsimp [tailDecay, exponent]
   linarith [d.h_pos]
 
 /-! ## Endpoint jets and the velocity in physical units -/
 
+/--
+@isnad1 id=eq.1h3v.s5.1ec273b44c54 from=translated src=- shape=8f0b58ba vocab=da3267d0
+-/
 theorem multiplier_zero {h : ℝ} (hh : 0 < h) (K X : ℝ) : multiplier h 0 K X = 1 := by
   simp [multiplier, RadialHeatProfile.profile_zero (a := 1 + h) (by linarith)]
 
+/--
+@isnad1 id=and.1h3v.s5.b38e7bddc468 from=translated src=- shape=7c303828 vocab=3d1b9421
+-/
 theorem physical_debts_zero (d : TailData) (K : ℝ) {eta : ℝ} (hη : diffusion eta = 0) :
     physicalPressure d K eta = 0 ∧ physicalEnergy d K eta = 0 ∧ physicalAngular d K eta = 0 := by
   simp [physicalPressure, physicalEnergy, physicalAngular, pressureDebt, energyDebt, angularDebt,
@@ -398,14 +494,23 @@ theorem physical_debts_zero (d : TailData) (K : ℝ) {eta : ℝ} (hη : diffusio
 noncomputable def physicalEdit (d : TailData) (K eta X : ℝ) : ℝ :=
   outgoingEdit d (diffusion eta) K eta X
 
+/--
+@isnad1 id=lt.2h4v.s5.96bcfd836f05 from=translated src=- shape=39c62da2 vocab=1f5ba08f
+-/
 theorem physicalEdit_pos (d : TailData) (K : ℝ) {eta X : ℝ}
     (hη : eta ∈ Icc (-1 : ℝ) 1) (hX : 0 < X) : 0 < physicalEdit d K eta X :=
   outgoingEdit_pos d (diffusion_mem hη).1 hX eta
 
+/--
+@isnad1 id=eq.3h4v.s5.111f4335da76 from=translated src=- shape=15bd9034 vocab=bfa5e4c0
+-/
 theorem physicalEdit_before (d : TailData) {K X : ℝ} (hK : 0 < K) (hX : 0 < X)
     (hXK : X ≤ K) (eta : ℝ) : physicalEdit d K eta X = outgoingProfile d K eta X :=
   outgoingEdit_before d (diffusion eta) eta hK hX hXK
 
+/--
+@isnad1 id=eq.2h3v.s6.5937268a8789 from=translated src=- shape=dc024f39 vocab=2d45d4a4
+-/
 theorem diffusion_of_physical_coordinates {q τ z : ℝ} (hq : 0 < q) (hrel : q = τ + z ^ 2) :
     diffusion (z / Real.sqrt q) = τ / q := by
   unfold diffusion
@@ -413,12 +518,17 @@ theorem diffusion_of_physical_coordinates {q τ z : ℝ} (hq : 0 < q) (hrel : q 
   field_simp [hq.ne']
   linarith
 
+/--
+@isnad1 id=eq.2h3v.s6.a1337a844893 from=translated src=- shape=ca9c3d13 vocab=580309d8
+-/
 theorem heat_ratio_physical {q s τ : ℝ} (hq : 0 < q) (hs : 0 < s) :
     2 * (τ / q) / (s / q) = 2 * τ / s := by
   field_simp [hq.ne', hs.ne']
 
 /-- The similarity prefactor cancels all powers of `q`. The carrier is
-exactly a constant times `s^(-A) H(2 tau / s)`.-/
+exactly a constant times `s^(-A) H(2 tau / s)`.
+@isnad1 id=eq.5h6v.s8.ff234f30c6e1 from=translated src=- shape=74ab968a vocab=e600db55
+-/
 theorem physicalEdit_heat_carrier (d : TailData) {K q s τ eta : ℝ}
     (hK : 0 < K) (hq : 0 < q) (hs : 0 < s) (hν : diffusion eta = τ / q)
     (hfull : 1 / 2 ≤ Real.log ((s / q) / K) + 1 / 5) :
@@ -443,6 +553,9 @@ theorem physicalEdit_heat_carrier (d : TailData) {K q s τ eta : ℝ}
             tailShape d (Real.log ((s / q) / K) + 1 / 5)) := by ring
     _ = _ := by rw [hcancel, one_mul]
 
+/--
+@isnad1 id=eq.5h6v.s7.5800c7189848 from=translated src=- shape=7d5891e6 vocab=dae07918
+-/
 theorem physicalEdit_eventual_heat_carrier (d : TailData) {K q s τ eta : ℝ}
     (hK : 0 < K) (hq : 0 < q) (hs : 0 < s) (hν : diffusion eta = τ / q)
     (hlate : 3 ≤ Real.log ((s / q) / K) + 1 / 5) :
@@ -454,11 +567,17 @@ theorem physicalEdit_eventual_heat_carrier (d : TailData) {K q s τ eta : ℝ}
 /-! The eta derivatives are not identically zero. In particular, the actual
 one-sided angular derivative at the physical endpoint `eta = 1` is positive. -/
 
+/--
+@isnad1 id=lt.2h2v.s5.2cc64adfb1d4 from=translated src=- shape=ef926fc7 vocab=18f41453
+-/
 theorem switch_pos {K X : ℝ} (hK : 0 < K) (hX : K < X) : 0 < switch K X := by
   have hl : 0 < Real.log (X / K) := Real.log_pos ((one_lt_div hK).mpr hX)
   exact div_pos (FlatCutoff.edge_pos 1 (div_pos hl (by norm_num)))
     (OutgoingSchedule.sigma_denom_pos _)
 
+/--
+@isnad1 id=lt.2h2v.s5.698b967480ba from=translated src=- shape=848e3298 vocab=ee56ef76
+-/
 theorem profile_first_jet_neg {h z : ℝ} (hh : 0 < h) (hz : 0 ≤ z) :
     RadialHeatProfile.profileJet (1 + h) 1 z < 0 := by
   have hg : 0 < (Real.Gamma (1 + h))⁻¹ :=

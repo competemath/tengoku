@@ -27,22 +27,34 @@ private theorem nat_le_smooth (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
 noncomputable def positiveRadius (ℓ x : ℝ) : ℝ :=
   ℓ + (x - ℓ) * Real.smoothTransition ((x - ℓ) / ℓ)
 
+/--
+@isnad1 id=contdiff.0h1v.s5.7fd252902955 from=translated src=- shape=0fc4d29f vocab=27f0cbfe
+-/
 theorem positiveRadius_contDiff (ℓ : ℝ) : ContDiff ℝ ∞ (positiveRadius ℓ) := by
   unfold positiveRadius
   exact contDiff_const.add ((contDiff_id.sub contDiff_const).mul
     (Real.smoothTransition.contDiff.comp ((contDiff_id.sub contDiff_const).div_const ℓ)))
 
+/--
+@isnad1 id=eq.2h2v.s4.c9486939d15f from=translated src=- shape=55cecd27 vocab=c1862870
+-/
 theorem positiveRadius_eq_left {ℓ x : ℝ} (hℓ : 0 < ℓ) (hx : x ≤ ℓ) :
     positiveRadius ℓ x = ℓ := by
   simp only [positiveRadius, Real.smoothTransition.zero_of_nonpos
     (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hx) hℓ.le), mul_zero, add_zero]
 
+/--
+@isnad1 id=eq.2h2v.s5.4c820e2c1727 from=translated src=- shape=8beae3ad vocab=889fd6ff
+-/
 theorem positiveRadius_eq_self {ℓ x : ℝ} (hℓ : 0 < ℓ) (hx : 2 * ℓ ≤ x) :
     positiveRadius ℓ x = x := by
   have ht : 1 ≤ (x - ℓ) / ℓ := (one_le_div hℓ).mpr (by linarith)
   simp only [positiveRadius, Real.smoothTransition.one_of_one_le ht, mul_one]
   ring
 
+/--
+@isnad1 id=lt.1h2v.s4.863802f2cf6f from=translated src=- shape=d58f95ac vocab=37616df5
+-/
 theorem positiveRadius_pos {ℓ : ℝ} (hℓ : 0 < ℓ) (x : ℝ) : 0 < positiveRadius ℓ x := by
   by_cases hx : x ≤ ℓ
   · rw [positiveRadius_eq_left hℓ hx]
@@ -52,6 +64,9 @@ theorem positiveRadius_pos {ℓ : ℝ} (hℓ : 0 < ℓ) (x : ℝ) : 0 < positive
     unfold positiveRadius
     linarith
 
+/--
+@isnad1 id=le.1h2v.s4.3a8cb81d51f1 from=translated src=- shape=4fee73bd vocab=0e68e4fa
+-/
 theorem positiveRadius_le_max {ℓ : ℝ} (hℓ : 0 < ℓ) (x : ℝ) :
     positiveRadius ℓ x ≤ max ℓ x := by
   by_cases hx : x ≤ ℓ
@@ -63,6 +78,9 @@ theorem positiveRadius_le_max {ℓ : ℝ} (hℓ : 0 < ℓ) (x : ℝ) :
     unfold positiveRadius
     linarith
 
+/--
+@isnad1 id=lt.3h3v.s5.0bcee963afdd from=translated src=- shape=f64497a3 vocab=37616df5
+-/
 theorem positiveRadius_lt {ℓ x t : ℝ} (hℓ : 0 < ℓ) (hℓt : ℓ < t) (hxt : x < t) :
     positiveRadius ℓ x < t :=
   (positiveRadius_le_max hℓ x).trans_lt (max_lt hℓt hxt)
@@ -71,41 +89,68 @@ noncomputable def powerChart (d a R : ℝ) : ℝ := (positiveRadius (a / 4) R) ^
 noncomputable def inverseChart (d a U : ℝ) : ℝ := (positiveRadius (a ^ d / 4) U) ^ d⁻¹
 noncomputable def radialJacobian (d R : ℝ) : ℝ := d * R ^ (d - 1)
 
+/--
+@isnad1 id=contdiff.1h2v.s5.75bfe512ada6 from=translated src=- shape=ab9a6dd3 vocab=f744485b
+-/
 theorem powerChart_contDiff {a : ℝ} (ha : 0 < a) (d : ℝ) :
     ContDiff ℝ ∞ (powerChart d a) :=
   (positiveRadius_contDiff (a / 4)).rpow_const_of_ne
     (fun R => (positiveRadius_pos (by positivity) R).ne')
 
+/--
+@isnad1 id=contdiff.1h2v.s5.ec011de00e29 from=translated src=- shape=ab9a6dd3 vocab=e2583b8a
+-/
 theorem inverseChart_contDiff {a : ℝ} (ha : 0 < a) (d : ℝ) :
     ContDiff ℝ ∞ (inverseChart d a) :=
   (positiveRadius_contDiff (a ^ d / 4)).rpow_const_of_ne
     (fun U => (positiveRadius_pos (div_pos (Real.rpow_pos_of_pos ha d) (by norm_num)) U).ne')
 
+/--
+@isnad1 id=lt.1h3v.s4.7d30b1ffd91d from=translated src=- shape=72203fec vocab=b0ee337c
+-/
 theorem powerChart_pos {a : ℝ} (ha : 0 < a) (d R : ℝ) : 0 < powerChart d a R :=
   Real.rpow_pos_of_pos (positiveRadius_pos (by positivity) R) d
 
+/--
+@isnad1 id=lt.1h3v.s4.560887297919 from=translated src=- shape=72203fec vocab=782e291c
+-/
 theorem inverseChart_pos {a : ℝ} (ha : 0 < a) (d U : ℝ) : 0 < inverseChart d a U :=
   Real.rpow_pos_of_pos
     (positiveRadius_pos (div_pos (Real.rpow_pos_of_pos ha d) (by norm_num)) U) d⁻¹
 
+/--
+@isnad1 id=lt.2h2v.s5.5c65d1cfd3b0 from=translated src=- shape=6c67d60b vocab=b74d979f
+-/
 theorem radialJacobian_pos {d R : ℝ} (hd : 0 < d) (hR : 0 < R) :
     0 < radialJacobian d R := mul_pos hd (Real.rpow_pos_of_pos hR _)
 
+/--
+@isnad1 id=eq.2h3v.s5.2d5468044dc5 from=translated src=- shape=35bed30c vocab=fbb36572
+-/
 theorem powerChart_eq {a R : ℝ} (ha : 0 < a) (hR : a / 2 ≤ R) (d : ℝ) :
     powerChart d a R = R ^ d := by
   rw [powerChart, positiveRadius_eq_self (by positivity) (by linarith)]
 
+/--
+@isnad1 id=eq.2h3v.s6.a89ca896db62 from=translated src=- shape=0fb00fc0 vocab=22d1c18b
+-/
 theorem inverseChart_eq {a U : ℝ} (ha : 0 < a) (d : ℝ) (hU : a ^ d / 2 ≤ U) :
     inverseChart d a U = U ^ d⁻¹ := by
   rw [inverseChart, positiveRadius_eq_self
     (div_pos (Real.rpow_pos_of_pos ha d) (by norm_num)) (by linarith)]
 
+/--
+@isnad1 id=eq.3h3v.s5.1bcf92c4f7bb from=translated src=- shape=bcee4c11 vocab=5b154c9b
+-/
 theorem inverseChart_power {a R d : ℝ} (ha : 0 < a) (hd : 0 < d) (hR : a ≤ R) :
     inverseChart d a (R ^ d) = R := by
   have haU : 0 < a ^ d := Real.rpow_pos_of_pos ha d
   have hRU : a ^ d ≤ R ^ d := Real.rpow_le_rpow ha.le hR hd.le
   rw [inverseChart_eq ha d (by linarith), Real.rpow_rpow_inv (ha.le.trans hR) hd.ne']
 
+/--
+@isnad1 id=eq.3h3v.s5.3e4e8380197c from=translated src=- shape=320a5449 vocab=8bc50357
+-/
 theorem powerChart_inverse {a U d : ℝ} (ha : 0 < a) (hd : 0 < d) (hU : a ^ d ≤ U) :
     powerChart d a (inverseChart d a U) = U := by
   have haU : 0 < a ^ d := Real.rpow_pos_of_pos ha d
@@ -116,16 +161,25 @@ theorem powerChart_inverse {a U d : ℝ} (ha : 0 < a) (hd : 0 < d) (hU : a ^ d �
   rw [inverseChart_eq ha d (by linarith), powerChart_eq ha (by linarith) d,
     Real.rpow_inv_rpow hUp.le hd.ne']
 
+/--
+@isnad1 id=eq.3h3v.s5.d1febfc26b89 from=translated src=- shape=02c0e6ea vocab=5b154c9b
+-/
 theorem inverseChart_rpow {a U d : ℝ} (ha : 0 < a) (hd : 0 < d) (hU : a ^ d ≤ U) :
     (inverseChart d a U) ^ d = U := by
   have haU := Real.rpow_pos_of_pos ha d
   rw [inverseChart_eq ha d (by linarith), Real.rpow_inv_rpow (haU.le.trans hU) hd.ne']
 
+/--
+@isnad1 id=lt.3h3v.s5.c609156b46a7 from=translated src=- shape=0df225b1 vocab=e38b8c1a
+-/
 theorem powerChart_lt_left {a R d : ℝ} (ha : 0 < a) (hd : 0 < d) (hR : R < a) :
     powerChart d a R < a ^ d :=
   Real.rpow_lt_rpow (positiveRadius_pos (by positivity) R).le
     (positiveRadius_lt (by positivity) (by linarith) hR) hd
 
+/--
+@isnad1 id=lt.3h3v.s5.f9d995360d54 from=translated src=- shape=ed9cc6d5 vocab=2538886e
+-/
 theorem inverseChart_lt_left {a U d : ℝ} (ha : 0 < a) (hd : 0 < d) (hU : U < a ^ d) :
     inverseChart d a U < a := by
   have hp : 0 < a ^ d := Real.rpow_pos_of_pos ha d
@@ -133,11 +187,17 @@ theorem inverseChart_lt_left {a U d : ℝ} (ha : 0 < a) (hd : 0 < d) (hU : U < a
     (positiveRadius_lt (by positivity : 0 < a ^ d / 4) (by linarith) hU) (inv_pos.mpr hd)
   simpa only [inverseChart, Real.rpow_rpow_inv ha.le hd.ne'] using h
 
+/--
+@isnad1 id=lt.4h4v.s5.110400485ba6 from=translated src=- shape=88aebc1a vocab=e38b8c1a
+-/
 theorem powerChart_gt_right {a b R d : ℝ} (ha : 0 < a) (hab : a < b)
     (hd : 0 < d) (hR : b < R) : b ^ d < powerChart d a R := by
   rw [powerChart_eq ha (by linarith) d]
   exact Real.rpow_lt_rpow (ha.trans hab).le hR hd
 
+/--
+@isnad1 id=lt.4h4v.s5.fc84d636afd2 from=translated src=- shape=365861a8 vocab=2538886e
+-/
 theorem inverseChart_gt_right {a b U d : ℝ} (ha : 0 < a) (hab : a < b)
     (hd : 0 < d) (hU : b ^ d < U) : b < inverseChart d a U := by
   have haU : 0 < a ^ d := Real.rpow_pos_of_pos ha d
@@ -146,11 +206,17 @@ theorem inverseChart_gt_right {a b U d : ℝ} (ha : 0 < a) (hab : a < b)
   have h := Real.rpow_lt_rpow (Real.rpow_pos_of_pos (ha.trans hab) d).le hU (inv_pos.mpr hd)
   simpa only [Real.rpow_rpow_inv (ha.trans hab).le hd.ne'] using h
 
+/--
+@isnad1 id=mem.3h4v.s6.5df381ff1f3e from=translated src=- shape=3180c0de vocab=147c2b08
+-/
 theorem powerChart_mem {a b R d : ℝ} (ha : 0 < a) (hd : 0 < d) (hR : R ∈ Ioo a b) :
     powerChart d a R ∈ Ioo (a ^ d) (b ^ d) := by
   rw [powerChart_eq ha (by linarith [hR.1]) d]
   exact ⟨Real.rpow_lt_rpow ha.le hR.1 hd, Real.rpow_lt_rpow (ha.trans hR.1).le hR.2 hd⟩
 
+/--
+@isnad1 id=mem.4h4v.s6.92e8a483b9c2 from=translated src=- shape=5a6aee0e vocab=62223188
+-/
 theorem inverseChart_mem {a b U d : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
     (hU : U ∈ Ioo (a ^ d) (b ^ d)) : inverseChart d a U ∈ Ioo a b := by
   have haU : 0 < a ^ d := Real.rpow_pos_of_pos ha d
@@ -162,6 +228,9 @@ theorem inverseChart_mem {a b U d : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
   · have h := Real.rpow_lt_rpow (haU.trans hU.1).le hU.2 (inv_pos.mpr hd)
     simpa only [Real.rpow_rpow_inv (ha.trans hab).le hd.ne'] using h
 
+/--
+@isnad1 id=hasderiv.2h3v.s6.b23a62e513b0 from=translated src=- shape=3f452cc0 vocab=a4ffc48d
+-/
 theorem powerChart_hasDerivAt {a R : ℝ} (ha : 0 < a) (hR : a / 2 < R) (d : ℝ) :
     HasDerivAt (powerChart d a) (radialJacobian d R) R := by
   have heq : powerChart d a =ᶠ[𝓝 R] (fun s : ℝ => s ^ d) := by
@@ -176,9 +245,15 @@ variable {E V : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 noncomputable def liftChart (φ : ℝ → ℝ) (z : ℝ × E) : ℝ × E := (φ z.1, z.2)
 
+/--
+@isnad1 id=contdiff.1h2v.s7.615406448167 from=translated src=- shape=6d2dbe95 vocab=16ed32c0
+-/
 theorem liftChart_contDiff {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞ φ) :
     ContDiff ℝ ∞ (liftChart (E := E) φ) := (hφ.comp contDiff_fst).prodMk contDiff_snd
 
+/--
+@isnad1 id=hasfderi.1h4v.s9.174b016dae48 from=translated src=- shape=1e870879 vocab=10bb39c7
+-/
 theorem liftChart_hasFDerivAt {φ : ℝ → ℝ} {c : ℝ} (z : ℝ × E) (hφ : HasDerivAt φ c z.1) :
     HasFDerivAt (liftChart φ)
       ((c • ContinuousLinearMap.fst ℝ ℝ E).prod (ContinuousLinearMap.snd ℝ ℝ E)) z := by
@@ -189,6 +264,9 @@ noncomputable def sourceMultiplier (d a U : ℝ) : ℝ := (radialJacobian d (inv
 noncomputable def normalizeSource (d a : ℝ) (g : ℝ × E → V) (z : ℝ × E) : V :=
   sourceMultiplier d a z.1 • g (liftChart (inverseChart d a) z)
 
+/--
+@isnad1 id=contdiff.2h2v.s5.0f3e9191ffb3 from=translated src=- shape=be010cb2 vocab=694ec3b7
+-/
 theorem sourceMultiplier_contDiff {a d : ℝ} (ha : 0 < a) (hd : 0 < d) :
     ContDiff ℝ ∞ (sourceMultiplier d a) := by
   apply ContDiff.inv
@@ -196,18 +274,27 @@ theorem sourceMultiplier_contDiff {a d : ℝ} (ha : 0 < a) (hd : 0 < d) :
       (fun U => (inverseChart_pos ha d U).ne'))
   · exact fun U => (radialJacobian_pos hd (inverseChart_pos ha d U)).ne'
 
+/--
+@isnad1 id=contdiff.3h5v.s7.6f42c856f90c from=translated src=- shape=9a24cbe0 vocab=2ea42c4f
+-/
 theorem normalizeSource_contDiff {a d : ℝ} (ha : 0 < a) (hd : 0 < d)
     {g : ℝ × E → V} (hg : ContDiff ℝ ∞ g) : ContDiff ℝ ∞ (normalizeSource d a g) :=
   ((sourceMultiplier_contDiff ha hd).comp contDiff_fst).smul
     (hg.comp (liftChart_contDiff (inverseChart_contDiff ha d)))
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.3h7v.s7.530a1baf2160 from=translated src=- shape=3720a6a0 vocab=2e513c43
+-/
 theorem normalizeSource_at_power {a R d : ℝ} (ha : 0 < a) (hd : 0 < d)
     (hR : a ≤ R) (g : ℝ × E → V) (Y : E) :
     normalizeSource d a g (R ^ d, Y) = (radialJacobian d R)⁻¹ • g (R, Y) := by
   simp only [normalizeSource, sourceMultiplier, liftChart, inverseChart_power ha hd hR]
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=radially.4h6v.s6.6dc42652c544 from=translated src=- shape=81cf719f vocab=733c0fb1
+-/
 theorem normalizeSource_supported {a b d : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
     {g : ℝ × E → V} (hs : RadialAlias.RadiallySupported a b g) :
     RadialAlias.RadiallySupported (a ^ d) (b ^ d) (normalizeSource d a g) := by
@@ -223,6 +310,9 @@ theorem normalizeSource_supported {a b d : ℝ} (ha : 0 < a) (hab : a < b) (hd :
     exact (not_lt_of_ge hr.2) (inverseChart_gt_right ha hab hd (lt_of_not_ge h))
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.5h8v.s7.e7b7806a6a3f from=translated src=- shape=713a840a vocab=9e91fa94
+-/
 theorem normalizeSource_eq_formula {a b d U : ℝ} (ha : 0 < a) (hab : a < b)
     (hd : 0 < d) (hU : 0 < U) {g : ℝ × E → V}
     (hs : RadialAlias.RadiallySupported a b g) (Y : E) :
@@ -241,11 +331,17 @@ theorem normalizeSource_eq_formula {a b d U : ℝ} (ha : 0 < a) (hab : a < b)
 noncomputable def pullback (d a : ℝ) (F : ℝ × E → V) : ℝ × E → V :=
   F ∘ liftChart (powerChart d a)
 
+/--
+@isnad1 id=contdiff.2h5v.s7.3fc31a9c7186 from=translated src=- shape=ae51353e vocab=ae351f8b
+-/
 theorem pullback_contDiff {a : ℝ} (ha : 0 < a) (d : ℝ)
     {F : ℝ × E → V} (hF : ContDiff ℝ ∞ F) : ContDiff ℝ ∞ (pullback d a F) :=
   hF.comp (liftChart_contDiff (powerChart_contDiff ha d))
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℝ V] in
+/--
+@isnad1 id=radially.4h6v.s6.9e30d84b48d4 from=translated src=- shape=e102c2f7 vocab=42da43a4
+-/
 theorem pullback_supported {a b d : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
     {F : ℝ × E → V} (hs : RadialAlias.RadiallySupported (a ^ d) (b ^ d) F) :
     RadialAlias.RadiallySupported a b (pullback d a F) := by
@@ -261,7 +357,9 @@ noncomputable def physicalGraphDeriv (d M : ℝ) (v : E) (F : ℝ × E → V) (z
   fderiv ℝ F z (1, (radialJacobian d z.1 * M) • v)
 
 /-- The physical radial graph derivative is the transformed transport
-derivative multiplied by the actual power-coordinate Jacobian.-/
+derivative multiplied by the actual power-coordinate Jacobian.
+@isnad1 id=eq.3h8v.s8.86f6da33a5d7 from=translated src=- shape=021bc44b vocab=9bf59a77
+-/
 theorem physicalGraphDeriv_pullback {a d M : ℝ} (ha : 0 < a) (v : E)
     {F : ℝ × E → V} (z : ℝ × E) (hz : a / 2 < z.1)
     (hF : DifferentiableAt ℝ F (liftChart (powerChart d a) z)) :
@@ -278,7 +376,9 @@ theorem physicalGraphDeriv_pullback {a d M : ℝ} (ha : 0 < a) (v : E)
   rw [hv, map_smul]
   rfl
 
-/-- Pure auxiliary derivatives are unchanged by the radial coordinate map.-/
+/-- Pure auxiliary derivatives are unchanged by the radial coordinate map.
+@isnad1 id=eq.3h7v.s7.49cafe9e1573 from=translated src=- shape=1ef14b15 vocab=39bbe552
+-/
 theorem auxiliaryDeriv_pullback {a d : ℝ} (ha : 0 < a) (w : E)
     {F : ℝ × E → V} (z : ℝ × E) (hz : a / 2 < z.1)
     (hF : DifferentiableAt ℝ F (liftChart (powerChart d a) z)) :
@@ -290,7 +390,9 @@ theorem auxiliaryDeriv_pullback {a d : ℝ} (ha : 0 < a) (w : E)
   congr 1
   ext <;> simp
 
-/-- The positive power substitution includes the actual radial Jacobian.-/
+/-- The positive power substitution includes the actual radial Jacobian.
+@isnad1 id=eq.3h5v.s7.d2193d8d55c6 from=translated src=- shape=4134957b vocab=a3c79c60
+-/
 theorem power_substitution {a R d : ℝ} (ha : 0 < a) (hR : a ≤ R)
     (F : ℝ → V) (hF : Continuous F) :
     (∫ s in a..R, radialJacobian d s • F (s ^ d)) =
@@ -304,7 +406,9 @@ theorem power_substitution {a R d : ℝ} (ha : 0 < a) (hR : a ≤ R)
     (fun s hs => Real.hasDerivAt_rpow_const (Or.inl (hspos s hs).ne')) hj.continuousOn hF
 
 /-- After source normalization, the Jacobian cancels exactly, including the
-auxiliary shift in the transformed coordinate.-/
+auxiliary shift in the transformed coordinate.
+@isnad1 id=eq.4h10v.s8.44de25a08313 from=translated src=- shape=8b02edaa vocab=b99b15da
+-/
 theorem normalized_radial_integral {a R d : ℝ} (ha : 0 < a) (hd : 0 < d) (hR : a ≤ R)
     {g : ℝ × E → V} (hg : ContDiff ℝ ∞ g) (M U₀ : ℝ) (v Y : E) :
     (∫ U in (a ^ d)..(R ^ d), normalizeSource d a g (U, Y + (M * (U - U₀)) • v)) =
@@ -324,7 +428,9 @@ theorem normalized_radial_integral {a R d : ℝ} (ha : 0 < a) (hd : 0 < d) (hR :
     mul_inv_cancel₀ (radialJacobian_pos hd (ha.trans_le has)).ne', one_smul]
 
 /-- The total transformed integral has exactly the original physical radial
-measure. In particular no Jacobian remains when taking a torus mean later.-/
+measure. In particular no Jacobian remains when taking a torus mean later.
+@isnad1 id=eq.5h10v.s8.513d4855e4fa from=translated src=- shape=4cb080b9 vocab=7faac9fa
+-/
 theorem total_normalized_eq_radialIntegral {a b d : ℝ}
     (ha : 0 < a) (hab : a < b) (hd : 0 < d) {g : ℝ × E → V}
     (hg : ContDiff ℝ ∞ g) (hs : RadialAlias.RadiallySupported a b g)
@@ -339,6 +445,9 @@ noncomputable def physicalCompact (d a b M : ℝ) (v : E) (g : ℝ × E → V) :
   pullback d a (TransportPrimitive.compactIntegral
     (TransportPrimitive.interiorCutoff (a ^ d) (b ^ d)) M v (normalizeSource d a g))
 
+/--
+@isnad1 id=radially.5h8v.s7.16e9dcefbe9e from=translated src=- shape=0e24827a vocab=656e338d
+-/
 theorem physicalCompact_supported {a b d : ℝ}
     (ha : 0 < a) (hab : a < b) (hd : 0 < d) {g : ℝ × E → V}
     (hg : ContDiff ℝ ∞ g) (hs : RadialAlias.RadiallySupported a b g) (M : ℝ) (v : E) :
@@ -348,7 +457,9 @@ theorem physicalCompact_supported {a b d : ℝ}
     (normalizeSource_supported ha hab hd hs))
 
 /-- The pulled-back operator is the physical shifted radial integral, with
-the original source g and no uncancelled Jacobian.-/
+the original source g and no uncancelled Jacobian.
+@isnad1 id=eq.6h9v.s9.827749b9f740 from=translated src=- shape=a577343d vocab=0f3ac938
+-/
 theorem physicalCompact_eq_radialIntegral {a b d : ℝ}
     (ha : 0 < a) (hab : a < b) (hd : 0 < d) {g : ℝ × E → V}
     (hg : ContDiff ℝ ∞ g) (hs : RadialAlias.RadiallySupported a b g)
@@ -373,10 +484,16 @@ noncomputable def physicalAlias (d a b M : ℝ) (v : E) (g : ℝ × E → V) (z 
 noncomputable def physicalCutoff (d a b R : ℝ) : ℝ :=
   TransportPrimitive.interiorCutoff (a ^ d) (b ^ d) (powerChart d a R)
 
+/--
+@isnad1 id=contdiff.1h3v.s5.76dfedc258f6 from=translated src=- shape=4c5a2339 vocab=af909ead
+-/
 theorem physicalCutoff_contDiff {a : ℝ} (ha : 0 < a) (d b : ℝ) :
     ContDiff ℝ ∞ (physicalCutoff d a b) :=
   (TransportPrimitive.interiorCutoff_contDiff _ _).comp (powerChart_contDiff ha d)
 
+/--
+@isnad1 id=eq.2h4v.s7.0bbf2710b036 from=translated src=- shape=29b0b522 vocab=c8c1f359
+-/
 theorem deriv_physicalCutoff {a R : ℝ} (ha : 0 < a) (hR : a / 2 < R) (d b : ℝ) :
     deriv (physicalCutoff d a b) R = radialJacobian d R *
       deriv (TransportPrimitive.interiorCutoff (a ^ d) (b ^ d)) (powerChart d a R) := by
@@ -385,6 +502,9 @@ theorem deriv_physicalCutoff {a R : ℝ} (ha : 0 < a) (hR : a / 2 < R) (d b : �
   unfold physicalCutoff
   simpa only [Function.comp_def, mul_comm] using h.deriv
 
+/--
+@isnad1 id=eq.2h9v.s7.a8e32d07b77a from=translated src=- shape=7610a838 vocab=729cadb8
+-/
 theorem physicalAlias_eq_cutoff_derivative {a d b M : ℝ} (ha : 0 < a)
     (v : E) (g : ℝ × E → V) (z : ℝ × E) (hz : a / 2 < z.1) :
     physicalAlias d a b M v g z = deriv (physicalCutoff d a b) z.1 •
@@ -392,6 +512,9 @@ theorem physicalAlias_eq_cutoff_derivative {a d b M : ℝ} (ha : 0 < a)
   rw [deriv_physicalCutoff ha hz]
   rfl
 
+/--
+@isnad1 id=eq.2h3v.s5.521592c6603c from=translated src=- shape=25de8861 vocab=8262b15d
+-/
 theorem deriv_interiorCutoff_zero_left {a b U : ℝ} (hab : a < b) (hU : U ≤ a) :
     deriv (TransportPrimitive.interiorCutoff a b) U = 0 := by
   have hgerm : TransportPrimitive.interiorCutoff a b =ᶠ[𝓝 U] (fun _ => 0) := by
@@ -399,6 +522,9 @@ theorem deriv_interiorCutoff_zero_left {a b U : ℝ} (hab : a < b) (hU : U ≤ a
     exact TransportPrimitive.interiorCutoff_zero hab hx.le
   exact ((hasDerivAt_const U (0 : ℝ)).congr_of_eventuallyEq hgerm).deriv
 
+/--
+@isnad1 id=eq.2h3v.s5.f8230c5afa3e from=translated src=- shape=5cecfc11 vocab=8262b15d
+-/
 theorem deriv_interiorCutoff_zero_right {a b U : ℝ} (hab : a < b) (hU : b ≤ U) :
     deriv (TransportPrimitive.interiorCutoff a b) U = 0 := by
   have hgerm : TransportPrimitive.interiorCutoff a b =ᶠ[𝓝 U] (fun _ => 1) := by
@@ -406,6 +532,9 @@ theorem deriv_interiorCutoff_zero_right {a b U : ℝ} (hab : a < b) (hU : b ≤ 
     exact TransportPrimitive.interiorCutoff_one hab hx.le
   exact ((hasDerivAt_const U (1 : ℝ)).congr_of_eventuallyEq hgerm).deriv
 
+/--
+@isnad1 id=radially.3h8v.s6.6eae4c4abbfd from=translated src=- shape=93387fec vocab=11849ba6
+-/
 theorem physicalAlias_supported {a b d : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
     (M : ℝ) (v : E) (g : ℝ × E → V) :
     RadialAlias.RadiallySupported a b (physicalAlias d a b M v g) := by
@@ -419,12 +548,18 @@ theorem physicalAlias_supported {a b d : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0
     have hc := deriv_interiorCutoff_zero_right habU (powerChart_gt_right ha hab hd (lt_of_not_ge h)).le
     exact hz (by simp only [physicalAlias, hc, mul_zero, zero_smul])
 
+/--
+@isnad1 id=eq.4h4v.s5.164aa5d15f7e from=translated src=- shape=995915e9 vocab=df42fadb
+-/
 theorem physicalCutoff_zero_left {a b d R : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
     (hR : R < a) : physicalCutoff d a b R = 0 := by
   have habU : a ^ d < b ^ d := Real.rpow_lt_rpow ha.le hab hd
   have hpow := powerChart_lt_left ha hd hR
   exact TransportPrimitive.interiorCutoff_zero habU (by linarith)
 
+/--
+@isnad1 id=eq.4h4v.s6.8e766310ef4b from=translated src=- shape=d9772d3d vocab=8ff74963
+-/
 theorem deriv_physicalCutoff_zero_left {a b d R : ℝ} (ha : 0 < a) (hab : a < b) (hd : 0 < d)
     (hR : R < a) : deriv (physicalCutoff d a b) R = 0 := by
   have hgerm : physicalCutoff d a b =ᶠ[𝓝 R] (fun _ => 0) := by
@@ -432,6 +567,9 @@ theorem deriv_physicalCutoff_zero_left {a b d R : ℝ} (ha : 0 < a) (hab : a < b
     exact physicalCutoff_zero_left ha hab hd hx
   exact ((hasDerivAt_const R (0 : ℝ)).congr_of_eventuallyEq hgerm).deriv
 
+/--
+@isnad1 id=eq.3h9v.s7.25427aab06de from=translated src=- shape=3ad14e36 vocab=3930447f
+-/
 theorem physicalAlias_eq_cutoff_derivative_global {a b d M : ℝ}
     (ha : 0 < a) (hab : a < b) (hd : 0 < d) (v : E) (g : ℝ × E → V) (z : ℝ × E) :
     physicalAlias d a b M v g z = deriv (physicalCutoff d a b) z.1 •
@@ -446,6 +584,9 @@ end Sources
 
 /-! ### Exact exponential weight and controlled inverse-edge powers -/
 
+/--
+@isnad1 id=eq.2h3v.s5.a997bb7c6451 from=translated src=- shape=820786b7 vocab=42ee9f25
+-/
 theorem logPosition_power {a R : ℝ} (ha : 0 < a) (hR : 0 < R) (d : ℝ) :
     logPosition (a ^ d) (R ^ d) = d * logPosition a R := by
   unfold logPosition
@@ -453,9 +594,15 @@ theorem logPosition_power {a R : ℝ} (ha : 0 < a) (hR : 0 < R) (d : ℝ) :
     Real.log_rpow hR, Real.log_rpow ha, Real.log_div hR.ne' ha.ne']
   ring
 
+/--
+@isnad1 id=eq.2h3v.s5.ba1b7c7e5d17 from=translated src=- shape=820786b7 vocab=639769cc
+-/
 theorem logLength_power {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (d : ℝ) :
     logLength (a ^ d) (b ^ d) = d * logLength a b := logPosition_power ha hb d
 
+/--
+@isnad1 id=le.2h3v.s6.05abfd85f3a3 from=translated src=- shape=05e0ff3f vocab=aca1df8e
+-/
 theorem delta_scale_lower {d L x : ℝ} (hd : 0 < d) (hx : x ∈ Ioo 0 L) :
     min 1 d * delta L x ≤ delta (d * L) (d * x) := by
   have hc : 0 ≤ min 1 d := le_min zero_le_one hd.le
@@ -468,24 +615,36 @@ theorem delta_scale_lower {d L x : ℝ} (hd : 0 < d) (hx : x ∈ Ioo 0 L) :
     · have h := mul_le_mul (min_le_right (1 : ℝ) d) (delta_le_right L x) hδ hd.le
       nlinarith
 
+/--
+@isnad1 id=le.2h3v.s6.8322c28a56c4 from=translated src=- shape=b016407b vocab=b5cca0c4
+-/
 theorem delta_scale_reverse_lower {d L x : ℝ} (hd : 0 < d) (hx : x ∈ Ioo 0 L) :
     min 1 d⁻¹ * delta (d * L) (d * x) ≤ delta L x := by
   have hy : d * x ∈ Ioo 0 (d * L) := ⟨mul_pos hd hx.1, mul_lt_mul_of_pos_left hx.2 hd⟩
   have h := delta_scale_lower (inv_pos.mpr hd) hy
   simpa only [inv_mul_cancel_left₀ hd.ne'] using h
 
+/--
+@isnad1 id=eq.2h3v.s6.a49fe1cb023f from=translated src=- shape=67621c71 vocab=007beb3e
+-/
 theorem edge_scaled (c : ℝ) {d x : ℝ} (hd : 0 < d) (hx : 0 < x) :
     FlatCutoff.edge (d ^ 2 * c) (d * x) = FlatCutoff.edge c x := by
   rw [FlatCutoff.edge_of_pos _ (mul_pos hd hx), FlatCutoff.edge_of_pos _ hx]
   congr 1
   field_simp
 
+/--
+@isnad1 id=eq.2h5v.s6.a1fb437a4f86 from=translated src=- shape=ffd57444 vocab=34539ad2
+-/
 theorem zeta_scaled (cL cR : ℝ) {d L x : ℝ} (hd : 0 < d) (hx : x ∈ Ioo 0 L) :
     zeta (d ^ 2 * cL) (d ^ 2 * cR) (d * L) (d * x) = zeta cL cR L x := by
   unfold zeta
   rw [show d * L - d * x = d * (L - x) by ring,
     edge_scaled cL hd hx.1, edge_scaled cR hd (sub_pos.mpr hx.2)]
 
+/--
+@isnad1 id=le.2h6v.s7.32484769732c from=translated src=- shape=ae070e33 vocab=e02c1e05
+-/
 theorem weight_scale_forward (cL cR : ℝ) {d L x : ℝ} (hd : 0 < d)
     (hx : x ∈ Ioo 0 L) (p : ℕ) :
     weight (d ^ 2 * cL) (d ^ 2 * cR) (d * L) p (d * x) ≤
@@ -501,6 +660,9 @@ theorem weight_scale_forward (cL cR : ℝ) {d L x : ℝ} (hd : 0 < d)
       simp only [weight, mul_pow, div_eq_mul_inv, mul_inv_rev]
       ring
 
+/--
+@isnad1 id=le.2h6v.s7.b2e16a9683e9 from=translated src=- shape=86a858db vocab=e02c1e05
+-/
 theorem weight_scale_reverse (cL cR : ℝ) {d L x : ℝ} (hd : 0 < d)
     (hx : x ∈ Ioo 0 L) (p : ℕ) :
     weight cL cR L p x ≤ ((min 1 d⁻¹) ^ p)⁻¹ *
@@ -520,7 +682,9 @@ theorem weight_scale_reverse (cL cR : ℝ) {d L x : ℝ} (hd : 0 < d)
       ring
 
 /-- Scaling the exponential coefficients by d² preserves exactly the same
-exponential flat weight under U=R^d; only a fixed clipped-edge factor changes.-/
+exponential flat weight under U=R^d; only a fixed clipped-edge factor changes.
+@isnad1 id=le.3h7v.s7.3d1e8cefc128 from=translated src=- shape=2533db28 vocab=421a09cb
+-/
 theorem logWeight_power_forward {a b R d : ℝ} (ha : 0 < a) (hd : 0 < d)
     (hR : R ∈ Ioo a b) (cL cR : ℝ) (p : ℕ) :
     logWeight (d ^ 2 * cL) (d ^ 2 * cR) (a ^ d) (b ^ d) p (R ^ d) ≤
@@ -530,6 +694,9 @@ theorem logWeight_power_forward {a b R d : ℝ} (ha : 0 < a) (hd : 0 < d)
     logPosition_power ha (ha.trans hR.1) d]
   exact weight_scale_forward cL cR hd (logPosition_mem ha hR) p
 
+/--
+@isnad1 id=le.3h7v.s7.27d6583813b6 from=translated src=- shape=a76ac764 vocab=421a09cb
+-/
 theorem logWeight_power_reverse {a b R d : ℝ} (ha : 0 < a) (hd : 0 < d)
     (hR : R ∈ Ioo a b) (cL cR : ℝ) (p : ℕ) :
     logWeight cL cR a b p R ≤ ((min 1 d⁻¹) ^ p)⁻¹ *
@@ -547,7 +714,9 @@ variable {E V : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- Positive-order derivatives of a radial coordinate change are independent
-of the auxiliary base point. This follows from translation identities.-/
+of the auxiliary base point. This follows from translation identities.
+@isnad1 id=eq.1h5v.s9.d97d6727afb8 from=translated src=- shape=94700299 vocab=ef8828ba
+-/
 theorem liftChart_jet_aux_independent {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (n : ℕ) (R : ℝ) (Y : E) :
     iteratedFDeriv ℝ (n + 1) (liftChart φ) (R, Y) =
@@ -567,6 +736,9 @@ theorem liftChart_jet_aux_independent {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞
         contDiffAt_const, iteratedFDeriv_succ_const]
       simp
 
+/--
+@isnad1 id=ex.1h5v.s8.eef480870176 from=translated src=- shape=db6fa558 vocab=b04e0ea0
+-/
 theorem liftChart_positive_jets_bound (a b : ℝ) {φ : ℝ → ℝ}
     (hφ : ContDiff ℝ ∞ φ) (m : ℕ) :
     ∃ B : ℝ, 1 ≤ B ∧ ∀ j : ℕ, 1 ≤ j → j ≤ m →
@@ -590,7 +762,9 @@ theorem liftChart_positive_jets_bound (a b : ℝ) {φ : ℝ → ℝ}
     ((Finset.single_le_sum (fun i _ => hC i) (Finset.mem_univ j')).trans (le_max_right _ _))
 
 /-- A fixed radial coordinate map has a finite-order composition constant,
-uniform on the full auxiliary strip, for actual multilinear derivative norms.-/
+uniform on the full auxiliary strip, for actual multilinear derivative norms.
+@isnad1 id=ex.1h6v.s9.8adec0023d44 from=translated src=- shape=a3d39394 vocab=0ff0edd3
+-/
 theorem radial_comp_finiteJets_uniform (a b : ℝ) {φ : ℝ → ℝ}
     (hφ : ContDiff ℝ ∞ φ) (m : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (F : ℝ × E → V), ContDiff ℝ ∞ F →

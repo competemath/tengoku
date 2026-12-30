@@ -47,18 +47,27 @@ def radialEvaluation (I : Window) (ε : ℝ) (r : ℕ) (A : AxisSpace I ε) (p :
   p.1 * AxisEvaluation.mixedSeries I ε A 2 0 p +
     (r : ℝ) * AxisEvaluation.mixedSeries I ε A 1 0 p
 
+/--
+@isnad1 id=eq.2h4v.s8.aad4c9e9d0aa from=translated src=- shape=7fddff53 vocab=b3faddf3
+-/
 theorem partialY_profile (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
     partialY (AxisEvaluation.profile I ε A) p = AxisEvaluation.mixedSeries I ε A 1 0 p := by
   simpa only [partialY, AxisEvaluation.mixedSeries_zero] using
     (AxisEvaluation.mixedSeries_hasDerivAt_Y I hε A 0 0 hp.1 hp.2).deriv
 
+/--
+@isnad1 id=eq.2h4v.s8.38908008ab88 from=translated src=- shape=7fddff53 vocab=e490d886
+-/
 theorem partialEta_profile (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
     partialEta (AxisEvaluation.profile I ε A) p = AxisEvaluation.mixedSeries I ε A 0 1 p := by
   simpa only [partialEta, AxisEvaluation.mixedSeries_zero] using
     (AxisEvaluation.mixedSeries_hasDerivAt_eta I hε A 0 0 hp.1 hp.2).deriv
 
+/--
+@isnad1 id=eq.2h6v.s8.ff7629b73632 from=translated src=- shape=63da21b9 vocab=0528645c
+-/
 theorem mixedDerivative_profile (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m : ℕ) {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
     mixedDerivative k m (AxisEvaluation.profile I ε A) p =
@@ -67,6 +76,9 @@ theorem mixedDerivative_profile (I : Window) {ε : ℝ} (hε : 0 < ε)
     AxisEvaluation.polynomialJet] using
     AxisEvaluation.mixed_derivative_profile I hε A k m hp.1 hp.2
 
+/--
+@isnad1 id=eq.2h5v.s8.a672edf8eb9f from=translated src=- shape=90a96a6d vocab=963c37e3
+-/
 theorem radialEvaluation_eq (I : Window) {ε : ℝ} (hε : 0 < ε)
     (r : ℕ) (A : AxisSpace I ε) {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
     radialEvaluation I ε r A p = radialDifferential r (AxisEvaluation.profile I ε A) p := by
@@ -74,6 +86,9 @@ theorem radialEvaluation_eq (I : Window) {ε : ℝ} (hε : 0 < ε)
   simp only [AxisEvaluation.mixedSeries_zero, Nat.zero_add] at h2
   rw [radialEvaluation, radialDifferential, partialY_profile I hε A hp, h2]
 
+/--
+@isnad1 id=eq.2h5v.s11.a66de4ff0f54 from=translated src=- shape=4dfd6a33 vocab=241c8a20
+-/
 theorem profile_add (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A B : AxisSpace I ε) {p : ℝ × ℝ} (hp : |p.1| < 20) :
     AxisEvaluation.profile I ε (A + B) p =
@@ -81,11 +96,17 @@ theorem profile_add (I : Window) {ε : ℝ} (hε : 0 < ε)
   simpa only [AxisEvaluation.mixedSeries_zero] using
     AxisEvaluation.mixedSeries_add I hε A B 0 0 hp
 
+/--
+@isnad1 id=eq.0h5v.s10.72caa52c2f03 from=translated src=- shape=1fdcaa81 vocab=1bd926a1
+-/
 theorem profile_smul (I : Window) (ε c : ℝ) (A : AxisSpace I ε) (p : ℝ × ℝ) :
     AxisEvaluation.profile I ε (c • A) p = c * AxisEvaluation.profile I ε A p := by
   simpa only [AxisEvaluation.mixedSeries_zero] using
     AxisEvaluation.mixedSeries_smul I ε c A 0 0 p
 
+/--
+@isnad1 id=eq.2h5v.s11.222111dc3f58 from=translated src=- shape=4dfd6a33 vocab=83626600
+-/
 theorem profile_sub (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A B : AxisSpace I ε) {p : ℝ × ℝ} (hp : |p.1| < 20) :
     AxisEvaluation.profile I ε (A - B) p =
@@ -93,10 +114,16 @@ theorem profile_sub (I : Window) {ε : ℝ} (hε : 0 < ε)
   simpa only [AxisEvaluation.mixedSeries_zero] using
     AxisEvaluation.mixedSeries_sub I hε A B 0 0 hp
 
+/--
+@isnad1 id=eq.0h3v.s9.955bb45a4163 from=translated src=- shape=99defb80 vocab=21359141
+-/
 theorem profile_zero (I : Window) (ε : ℝ) (p : ℝ × ℝ) :
     AxisEvaluation.profile I ε (0 : AxisSpace I ε) p = 0 := by
   simp [AxisEvaluation.profile, coefficient]
 
+/--
+@isnad1 id=eq.2h6v.s11.626726b3800d from=translated src=- shape=103c0adb vocab=08e26e69
+-/
 theorem radialEvaluation_add (I : Window) {ε : ℝ} (hε : 0 < ε)
     (r : ℕ) (A B : AxisSpace I ε) {p : ℝ × ℝ} (hp : |p.1| < 20) :
     radialEvaluation I ε r (A + B) p =
@@ -104,6 +131,9 @@ theorem radialEvaluation_add (I : Window) {ε : ℝ} (hε : 0 < ε)
   simp only [radialEvaluation, AxisEvaluation.mixedSeries_add I hε A B _ _ hp]
   ring
 
+/--
+@isnad1 id=eq.2h6v.s11.aba525823005 from=translated src=- shape=103c0adb vocab=83ef65c5
+-/
 theorem radialEvaluation_sub (I : Window) {ε : ℝ} (hε : 0 < ε)
     (r : ℕ) (A B : AxisSpace I ε) {p : ℝ × ℝ} (hp : |p.1| < 20) :
     radialEvaluation I ε r (A - B) p =
@@ -111,6 +141,9 @@ theorem radialEvaluation_sub (I : Window) {ε : ℝ} (hε : 0 < ε)
   simp only [radialEvaluation, AxisEvaluation.mixedSeries_sub I hε A B _ _ hp]
   ring
 
+/--
+@isnad1 id=eq.0h6v.s10.ac35c4fddf95 from=translated src=- shape=6dcd2354 vocab=64db55b2
+-/
 theorem radialEvaluation_smul (I : Window) (ε c : ℝ)
     (r : ℕ) (A : AxisSpace I ε) (p : ℝ × ℝ) :
     radialEvaluation I ε r (c • A) p = c * radialEvaluation I ε r A p := by
@@ -121,6 +154,9 @@ theorem radialEvaluation_smul (I : Window) (ε c : ℝ)
 def RadiallyConstant (I : Window) (ε : ℝ) (A : AxisSpace I ε) : Prop :=
   ∀ n : ℕ, n ≠ 0 → ∀ η : ℝ, η ∈ I.interval → coefficient I (weight ε) A n η = 0
 
+/--
+@isnad1 id=eq.2h5v.s8.25814d2e5541 from=translated src=- shape=5dd31421 vocab=b9a5fcda
+-/
 theorem profile_radiallyConstant (I : Window) (ε : ℝ) (A : AxisSpace I ε)
     (hA : RadiallyConstant I ε A) (Y : ℝ) {η : ℝ} (hη : η ∈ I.interval) :
     AxisEvaluation.profile I ε A (Y, η) = coefficient I (weight ε) A 0 η := by
@@ -130,6 +166,9 @@ theorem profile_radiallyConstant (I : Window) (ε : ℝ) (A : AxisSpace I ε)
   · intro n hn
     simp only [hA n hn η hη, mul_zero]
 
+/--
+@isnad1 id=eq.3h5v.s8.ecd56a940f70 from=translated src=- shape=a92d35fd vocab=76ff9794
+-/
 theorem radialEvaluation_constant (I : Window) {ε : ℝ} (hε : 0 < ε)
     (r : ℕ) (A : AxisSpace I ε) (hA : RadiallyConstant I ε A)
     {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
@@ -142,6 +181,9 @@ theorem radialEvaluation_constant (I : Window) {ε : ℝ} (hε : 0 < ε)
   simp only [radialDifferential, partialY, hfun]
   norm_num [iteratedDeriv_succ, iteratedDeriv_zero]
 
+/--
+@isnad1 id=eq.3h6v.s14.1270051b8fd5 from=translated src=- shape=2568e984 vocab=c8fc33dd
+-/
 theorem coefficient_product_constant (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A B : AxisSpace I ε) (hA : RadiallyConstant I ε A)
     (n : ℕ) {η : ℝ} (hη : η ∈ I.interval) :
@@ -161,7 +203,9 @@ theorem coefficient_product_constant (I : Window) {ε : ℝ} (hε : 0 < ε)
     simp only [hA ij.1 hi η hη, zero_mul]
   · simp
 
-/-- A fixed parameter multiplier commutes with the radial differential expression.-/
+/-- A fixed parameter multiplier commutes with the radial differential expression.
+@isnad1 id=eq.3h6v.s14.a34e1ab9af96 from=translated src=- shape=d02a2786 vocab=b2af8e5c
+-/
 theorem radialEvaluation_product_constant (I : Window) {ε : ℝ} (hε : 0 < ε)
     (r : ℕ) (A B : AxisSpace I ε) (hA : RadiallyConstant I ε A)
     {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
@@ -179,10 +223,16 @@ theorem radialEvaluation_product_constant (I : Window) {ε : ℝ} (hε : 0 < ε)
   rw [coefficient_product_constant I hε A B hA (n + 1) hη]
   ring
 
+/--
+@isnad1 id=eq.0h4v.s9.94f8bad70740 from=translated src=- shape=a49ad8e6 vocab=6c5c562c
+-/
 theorem profile_neg (I : Window) (ε : ℝ) (A : AxisSpace I ε) (p : ℝ × ℝ) :
     AxisEvaluation.profile I ε (-A) p = -AxisEvaluation.profile I ε A p := by
   simpa only [neg_one_smul, neg_one_mul] using profile_smul I ε (-1) A p
 
+/--
+@isnad1 id=eq.3h5v.s12.40acd9794ee8 from=translated src=- shape=6a724948 vocab=751b68f7
+-/
 theorem radialEvaluation_regularInverse (I : Window) {ε : ℝ} (hε : 0 < ε)
     (r : ℕ) (hr : 1 ≤ r) (A : AxisSpace I ε)
     {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
@@ -191,6 +241,9 @@ theorem radialEvaluation_regularInverse (I : Window) {ε : ℝ} (hε : 0 < ε)
   AxisEvaluationAlgebra.regularInverse_equation I hε r hr A
     (abs_lt.mpr hp.1) ⟨hp.2.1.le, hp.2.2.le⟩
 
+/--
+@isnad1 id=eq.3h6v.s14.59ed98e7e205 from=translated src=- shape=9c6806a2 vocab=504f923b
+-/
 theorem radialEvaluation_param (I : Window) {ε : ℝ} (hε : 0 < ε)
     (r : ℕ) (hr : 1 ≤ r) (A B : AxisSpace I ε)
     {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
@@ -200,6 +253,9 @@ theorem radialEvaluation_param (I : Window) {ε : ℝ} (hε : 0 < ε)
   exact AxisEvaluationAlgebra.inverseParamProduct_equation I hε r hr A B
     (abs_lt.mpr hp.1) ⟨hp.2.1.le, hp.2.2.le⟩
 
+/--
+@isnad1 id=eq.3h6v.s14.6531be74016f from=translated src=- shape=154fec32 vocab=f68a2eba
+-/
 theorem radialEvaluation_dot (I : Window) {ε : ℝ} (hε : 0 < ε)
     (r : ℕ) (hr : 1 ≤ r) (A B : AxisSpace I ε)
     {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
@@ -209,6 +265,9 @@ theorem radialEvaluation_dot (I : Window) {ε : ℝ} (hε : 0 < ε)
   exact AxisEvaluationAlgebra.inverseDotProduct_equation I hε r hr A B
     (abs_lt.mpr hp.1) ⟨hp.2.1.le, hp.2.2.le⟩
 
+/--
+@isnad1 id=eq.3h6v.s14.379d07e442fb from=translated src=- shape=8061a602 vocab=a4a013b9
+-/
 theorem radialEvaluation_mixed (I : Window) {ε : ℝ} (hε : 0 < ε)
     (r : ℕ) (hr : 1 ≤ r) (A B : AxisSpace I ε)
     {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
@@ -343,13 +402,18 @@ structure IsScaledSolution (I : Window) (d : ParameterData) (t : ℝ) (a : ℝ �
   axial_equation : ∀ p ∈ AxisEvaluation.strip I 20,
     2 * radialDifferential 1 u p = -d.inverseL p.2 * d.zStar p.2 + t * axialRemainder d t u B P p
 
+/--
+@isnad1 id=eq.2h4v.s8.4f70a86c4665 from=translated src=- shape=5a37b1dc vocab=fee86e60
+-/
 theorem profile_inputValue (I : Window) (ε : ℝ) (A : AxisSpace I ε)
     (hA : RadiallyConstant I ε A) {p : ℝ × ℝ} (hη : p.2 ∈ I.interval) :
     AxisEvaluation.profile I ε A p = inputValue I ε A p.2 :=
   profile_radiallyConstant I ε A hA p.1 hη
 
 /-- Differentiating the actual first integrated remainder gives precisely
-the first scaled differential remainder, including the mixed term.-/
+the first scaled differential remainder, including the mixed term.
+@isnad1 id=eq.3h8v.s13.bb1ed8661c81 from=translated src=- shape=35100f1e vocab=86797912
+-/
 theorem angular_remainder_evaluation (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d) (t : ℝ) (a : AxisSpace I ε)
@@ -393,7 +457,9 @@ theorem angular_remainder_evaluation (I : Window) {ε : ℝ} (hε : 0 < ε)
   ring
 
 /-- Differentiating the second integrated remainder gives the complete
-axial differential remainder, with the actual pressure derivatives.-/
+axial differential remainder, with the actual pressure derivatives.
+@isnad1 id=eq.3h8v.s13.cf3c339da5d9 from=translated src=- shape=be967aad vocab=4814d2c3
+-/
 theorem axial_remainder_evaluation (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d) (t : ℝ) (a : AxisSpace I ε)
@@ -444,7 +510,9 @@ theorem axial_remainder_evaluation (I : Window) {ε : ℝ} (hε : 0 < ε)
     partialEta]
   ring
 
-/-- Both integrated remainders have exactly zero axis value.-/
+/-- Both integrated remainders have exactly zero axis value.
+@isnad1 id=and.2h7v.s13.41929089859f from=translated src=- shape=5d9e9448 vocab=fb3f4817
+-/
 theorem remainder_axis_zero (I : Window) {ε : ℝ} (hε : 0 < ε)
     (d : AxisContraction.AxisData (AxisSpace I ε)) (t : ℝ) (a : AxisSpace I ε)
     (x : AxisSpace I ε × AxisSpace I ε) {η : ℝ} (hη : η ∈ I.interval) :
@@ -469,6 +537,9 @@ theorem remainder_axis_zero (I : Window) {ε : ℝ} (hε : 0 < ε)
     simp only [padd, psub, psmul, pmul, pj, pp, pd, pm, mul_zero,
       add_zero, sub_zero]
 
+/--
+@isnad1 id=eq.2h5v.s12.fd433f9ae727 from=translated src=- shape=570bf0f3 vocab=e85acb6e
+-/
 theorem naturalOperator_axis_zero (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ A : AxisSpace I ε) {η : ℝ} (hη : η ∈ I.interval) :
     AxisEvaluation.profile I ε (AxisResolvent.naturalOperator I hε χ A) (0, η) = 0 := by
@@ -476,6 +547,9 @@ theorem naturalOperator_axis_zero (I : Window) {ε : ℝ} (hε : 0 < ε)
     ContinuousLinearMap.comp_apply, profile_smul,
     AxisEvaluationAlgebra.regularInverse_axis_zero I hε _ _ _ hη, mul_zero]
 
+/--
+@isnad1 id=eq.3h5v.s12.eab1e00c9823 from=translated src=- shape=0ac393a1 vocab=211e515e
+-/
 theorem radialEvaluation_naturalOperator (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ A : AxisSpace I ε) (hχ : RadiallyConstant I ε χ)
     {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
@@ -488,6 +562,9 @@ theorem radialEvaluation_naturalOperator (I : Window) {ε : ℝ} (hε : 0 < ε)
     profile_inputValue I ε χ hχ ⟨hp.2.1.le, hp.2.2.le⟩]
   ring
 
+/--
+@isnad1 id=eq.3h5v.s9.61e90f0934ed from=translated src=- shape=9b256c15 vocab=10e08cd1
+-/
 theorem pressure_equation (I : Window) {ε : ℝ} (hε : 0 < ε)
     (a Φ : AxisSpace I ε) (ha : RadiallyConstant I ε a)
     {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
@@ -502,7 +579,9 @@ theorem pressure_equation (I : Window) {ε : ℝ} (hε : 0 < ε)
   ring
 
 /-- The pressure field is the ordinary integral from the axis, rather
-than merely a formal coefficient primitive.-/
+than merely a formal coefficient primitive.
+@isnad1 id=eq.3h5v.s9.e9100881424a from=translated src=- shape=d368c3c2 vocab=d0aefd3c
+-/
 theorem pressure_integral (I : Window) {ε : ℝ} (hε : 0 < ε)
     (a Φ : AxisSpace I ε) (ha : RadiallyConstant I ε a)
     {p : ℝ × ℝ} (hp : p ∈ AxisEvaluation.strip I 20) :
@@ -519,7 +598,9 @@ theorem pressure_integral (I : Window) {ε : ℝ} (hε : 0 < ε)
   ring
 
 /-- The integrated coefficient equations give the literal scaled equations
-for actual smooth functions on the open real strip.-/
+for actual smooth functions on the open real strip.
+@isnad1 id=isscaled.6h8v.s15.9bc68813062b from=translated src=- shape=c5a24915 vocab=c114de7b
+-/
 theorem integrated_solution (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d) (t s : ℝ) (hst : 2 * s = t)
@@ -639,7 +720,9 @@ structure IsLeadingSolution (I : Window) (d : ParameterData)
     2 * radialDifferential 1 u p = -d.inverseL p.2 * d.zStar p.2
 
 /-- The profiles used in the error estimate really solve the regular
-leading equations with the prescribed axis data.-/
+leading equations with the prescribed axis data.
+@isnad1 id=isleadin.2h4v.s10.91073bec5715 from=translated src=- shape=a411373e vocab=15017314
+-/
 theorem reference_isLeadingSolution (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d) :
@@ -681,6 +764,9 @@ def errorConstant (I : Window) {ε : ℝ} (hε : 0 < ε)
     (AxisResolvent.naturalResolvent I hε χ)
     (‖referenceCoefficients I hε χ d‖ + 1) M (by positivity) hM
 
+/--
+@isnad1 id=le.2h5v.s9.c04553e04c39 from=translated src=- shape=b003811c vocab=5dee93d9
+-/
 theorem errorConstant_nonneg (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (M : ℝ) (hM : 0 ≤ M) : 0 ≤ errorConstant I hε χ d M hM :=
@@ -697,6 +783,9 @@ def UniformMixedError (I : Window) (ε K : ℝ)
         |mixedDerivative k m u p - mixedDerivative k m u₀ p| ≤
           AxisEvaluation.jetBound ε R k m * K
 
+/--
+@isnad1 id=uniformm.2h5v.s13.7674e962dfa5 from=translated src=- shape=94cbce6d vocab=cb707422
+-/
 theorem uniformMixedError_of_norm (I : Window) {ε : ℝ} (hε : 0 < ε)
     (x x₀ : AxisSpace I ε × AxisSpace I ε) (K : ℝ) (hK : ‖x - x₀‖ ≤ K) :
     UniformMixedError I ε K
@@ -714,7 +803,9 @@ theorem uniformMixedError_of_norm (I : Window) {ε : ℝ} (hε : 0 < ε)
 /-- Actual smooth natural-axis profiles exist for every sufficiently large
 `Λ`, uniformly over all radially constant angular amplitudes in a fixed norm
 ball. The conclusion is a differential/integral system for real functions,
-and its error estimate concerns their ordinary derivatives of every order.-/
+and its error estimate concerns their ordinary derivatives of every order.
+@isnad1 id=ex.3h5v.s11.0e19aba36a90 from=translated src=- shape=1cf98005 vocab=7a81d224
+-/
 theorem exists_scaled_profiles (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d) (M : ℝ) (hM : 0 ≤ M) :

@@ -27,7 +27,9 @@ open FlatKernelBounds
 private theorem nat_le_smooth (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   le_of_lt (WithTop.coe_lt_coe.mpr (ENat.natCast_lt_top n))
 
-/-- Combine finitely many polynomial bounds, allowing distinct initial constants and degrees.-/
+/-- Combine finitely many polynomial bounds, allowing distinct initial constants and degrees.
+@isnad1 id=ex.1h4v.s7.5edf0414530f from=translated src=- shape=a6fcd131 vocab=0cd0e9c0
+-/
 theorem finite_polynomial_majorant {X : Type*} [NormedAddCommGroup X]
     (f : ℕ → X → ℝ → ℝ) (R : ℝ) (n : ℕ) :
     (∀ k ≤ n, ∃ C : ℝ, ∃ N : ℕ, 0 ≤ C ∧ ∀ y t,
@@ -72,6 +74,9 @@ variable {X F G : Type*}
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup G] [NormedSpace ℝ G]
 
+/--
+@isnad1 id=le.2h7v.s9.3e9d225c2352 from=translated src=- shape=c56b2fa6 vocab=8766bb44
+-/
 theorem norm_iteratedFDeriv_pair_le {f : X → F} {g : X → G}
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (n : ℕ) (x : X) :
     ‖iteratedFDeriv ℝ n (fun y => (f y, g y)) x‖ ≤
@@ -92,6 +97,9 @@ theorem norm_iteratedFDeriv_pair_le {f : X → F} {g : X → G}
   exact max_le (le_add_of_nonneg_right (norm_nonneg _))
     (le_add_of_nonneg_left (norm_nonneg _))
 
+/--
+@isnad1 id=le.1h5v.s8.e28cbac3af8d from=translated src=- shape=d0bb86b9 vocab=1102f3cd
+-/
 theorem norm_iteratedFDeriv_linear_le (L : X →L[ℝ] F) (n : ℕ) (hn : 1 ≤ n) (x : X) :
     ‖iteratedFDeriv ℝ n L x‖ ≤ ‖L‖ := by
   cases n with
@@ -105,6 +113,9 @@ theorem norm_iteratedFDeriv_linear_le (L : X →L[ℝ] F) (n : ℕ) (hn : 1 ≤ 
       | zero => simp
       | succ n => simp [iteratedFDeriv_succ_const]
 
+/--
+@isnad1 id=le.6h7v.s9.51f4f8ad25fa from=translated src=- shape=9382bf46 vocab=89c85a33
+-/
 theorem norm_iteratedFDeriv_mul_le_of_bounds {f g : X → ℝ}
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (n : ℕ) (x : X)
     {C D : ℝ} (hC : 0 ≤ C) (_hD : 0 ≤ D)
@@ -131,6 +142,9 @@ end General
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/--
+@isnad1 id=le.1h4v.s8.47e3f11b17dd from=translated src=- shape=e50614d1 vocab=0142de09
+-/
 theorem norm_iteratedFDeriv_scalar_snd_le {f : ℝ → ℝ}
     (hf : ContDiff ℝ ∞ f) (n : ℕ) (y : E × ℝ) :
     ‖iteratedFDeriv ℝ n (fun z : E × ℝ => f z.2) y‖ ≤
@@ -144,15 +158,24 @@ theorem norm_iteratedFDeriv_scalar_snd_le {f : ℝ → ℝ}
 
 def coordinateExpr : Expr := .mul .x .invRoot
 
+/--
+@isnad1 id=eq.0h2v.s4.0465713aec17 from=translated src=- shape=2f3a50d2 vocab=cf5187a6
+-/
 theorem coordinate_eq_expr (x t : ℝ) :
     coordinate x t = coordinateExpr.eval (fun _ => 0) x t := by
   simp [coordinateExpr, Expr.eval, coordinate, div_eq_mul_inv]
 
+/--
+@isnad1 id=contdiff.1h1v.s5.0c0add251837 from=translated src=- shape=21da4630 vocab=7529ce66
+-/
 theorem coordinate_contDiff {t : ℝ} (ht : 0 ≤ t) :
     ContDiff ℝ ∞ (fun x => coordinate x t) := by
   simp_rw [coordinate_eq_expr]
   exact coordinateExpr.contDiff_eval contDiff_const ht
 
+/--
+@isnad1 id=ex.1h2v.s6.b68e244df00d from=translated src=- shape=03b322ad vocab=40a8ab1f
+-/
 theorem coordinate_derivative_bound (n : ℕ) {R : ℝ} (hR : 0 ≤ R) :
     ∃ C : ℝ, ∃ N : ℕ, 0 ≤ C ∧ ∀ x t : ℝ, |x| ≤ R → 0 ≤ t →
       |iteratedDeriv n (fun y => coordinate y t) x| ≤ C * (1 + t) ^ N := by
@@ -166,16 +189,25 @@ theorem coordinate_derivative_bound (n : ℕ) {R : ℝ} (hR : 0 ≤ R) :
 
 def transform (t : ℝ) (y : E × ℝ) : E × ℝ := (y.1, coordinate y.2 t)
 
+/--
+@isnad1 id=contdiff.1h2v.s6.541ef8b50b91 from=translated src=- shape=0ce77c74 vocab=19432e5e
+-/
 theorem transform_contDiff {t : ℝ} (ht : 0 ≤ t) :
     ContDiff ℝ ∞ (transform (E := E) t) :=
   contDiff_fst.prodMk ((coordinate_contDiff ht).comp contDiff_snd)
 
 omit [NormedSpace ℝ E] in
+/--
+@isnad1 id=le.1h3v.s5.a736d18f67f1 from=translated src=- shape=e49ef067 vocab=780a6039
+-/
 theorem norm_transform_le {t : ℝ} (ht : 0 ≤ t) (y : E × ℝ) :
     ‖transform t y‖ ≤ ‖y‖ := by
   simp only [transform, Prod.norm_def, Real.norm_eq_abs]
   exact max_le_max_left _ (abs_coordinate_le ht)
 
+/--
+@isnad1 id=le.2h4v.s8.f51e47573ead from=translated src=- shape=143b9067 vocab=353b353c
+-/
 theorem norm_iteratedFDeriv_transform_le (n : ℕ) (hn : 1 ≤ n)
     {t : ℝ} (ht : 0 ≤ t) (y : E × ℝ) :
     ‖iteratedFDeriv ℝ n (transform t) y‖ ≤
@@ -187,6 +219,9 @@ theorem norm_iteratedFDeriv_transform_le (n : ℕ) (hn : 1 ≤ n)
       (ContinuousLinearMap.norm_fst_le ℝ E ℝ)
   · exact norm_iteratedFDeriv_scalar_snd_le (coordinate_contDiff ht) n y
 
+/--
+@isnad1 id=ex.1h3v.s8.77aaa098d4f0 from=translated src=- shape=e7f20a74 vocab=e67e7196
+-/
 theorem transform_derivative_bound (n : ℕ) {R : ℝ} (hR : 0 ≤ R) :
     ∃ C : ℝ, ∃ N : ℕ, 0 ≤ C ∧ ∀ y : E × ℝ, ∀ t : ℝ,
       ‖y‖ ≤ R → 0 ≤ t →
@@ -211,6 +246,9 @@ theorem transform_derivative_bound (n : ℕ) {R : ℝ} (hR : 0 ≤ R) :
 
 def amplitude (j : ℕ) (x t : ℝ) : ℝ := denominator x t ^ j / denominator x t ^ 3
 
+/--
+@isnad1 id=contdiff.1h2v.s5.2bcae5b5dc86 from=translated src=- shape=4b1a247d vocab=68ace6fa
+-/
 theorem amplitude_contDiff (j : ℕ) {t : ℝ} (ht : 0 ≤ t) :
     ContDiff ℝ ∞ (fun x => amplitude j x t) := by
   have heq : (fun x => amplitude j x t) = fun x => (kernelExpr j).eval (fun _ => 1) x t := by
@@ -219,12 +257,18 @@ theorem amplitude_contDiff (j : ℕ) {t : ℝ} (ht : 0 ≤ t) :
   rw [heq]
   exact (kernelExpr j).contDiff_eval contDiff_const ht
 
+/--
+@isnad1 id=ex.1h3v.s6.542e22fb4da8 from=translated src=- shape=9c98d5c7 vocab=edaa604a
+-/
 theorem amplitude_derivative_bound (j n : ℕ) {R : ℝ} (hR : 0 ≤ R) :
     ∃ C : ℝ, ∃ N : ℕ, 0 ≤ C ∧ ∀ x t : ℝ, |x| ≤ R → 0 ≤ t →
       |iteratedDeriv n (fun y => amplitude j y t) x| ≤ C * (1 + t) ^ N := by
   simpa only [amplitude, mul_one] using
     (unweighted_iteratedDeriv_bound (b := fun _ => 1) contDiff_const j n hR)
 
+/--
+@isnad1 id=ex.1h4v.s8.4f1003e4c852 from=translated src=- shape=542b9473 vocab=10819870
+-/
 theorem amplitude_joint_derivative_bound (j n : ℕ) {R : ℝ} (hR : 0 ≤ R) :
     ∃ C : ℝ, ∃ N : ℕ, 0 ≤ C ∧ ∀ y : E × ℝ, ∀ t : ℝ,
       ‖y‖ ≤ R → 0 ≤ t →
@@ -246,13 +290,18 @@ def kernel (c : ℝ) (j : ℕ) (b : E × ℝ → ℝ) (y : E × ℝ) (t : ℝ) :
     (denominator y.2 t ^ j / denominator y.2 t ^ 3) *
     b (y.1, coordinate y.2 t)
 
+/--
+@isnad1 id=contdiff.2h4v.s7.d1e71aebfe63 from=translated src=- shape=14936c05 vocab=89d2aed7
+-/
 theorem rawKernel_contDiff (j : ℕ) {b : E × ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) {t : ℝ} (ht : 0 ≤ t) :
     ContDiff ℝ ∞ (fun y => rawKernel j b y t) :=
   ((amplitude_contDiff j ht).comp contDiff_snd).mul (hb.comp (transform_contDiff ht))
 
 /-- The profile composed with the coordinate transform has polynomially bounded
-total derivatives, using only profile jets through the requested order.-/
+total derivatives, using only profile jets through the requested order.
+@isnad1 id=ex.4h5v.s9.536306fd2e51 from=translated src=- shape=26ef772f vocab=850e87ab
+-/
 theorem profile_comp_derivative_bound {b : E × ℝ → ℝ} (hb : ContDiff ℝ ∞ b)
     (n : ℕ) {R : ℝ} (hR : 0 ≤ R) {B : ℝ} (hB : 0 ≤ B)
     (hjets : ∀ k ≤ n, ∀ z : E × ℝ, ‖z‖ ≤ R → ‖iteratedFDeriv ℝ k b z‖ ≤ B) :
@@ -285,6 +334,9 @@ theorem profile_comp_derivative_bound {b : E × ℝ → ℝ} (hb : ContDiff ℝ 
       _ ≤ ((1 + A) * (1 + t) ^ M) ^ k := by
         simpa only [pow_one] using pow_le_pow_right₀ hD hk1
 
+/--
+@isnad1 id=ex.4h6v.s9.8b4f5857b79e from=translated src=- shape=d4c2095c vocab=1b44cfb3
+-/
 theorem rawKernel_iteratedFDeriv_bound {b : E × ℝ → ℝ} (hb : ContDiff ℝ ∞ b)
     (j n : ℕ) {R : ℝ} (hR : 0 ≤ R) {B : ℝ} (hB : 0 ≤ B)
     (hjets : ∀ k ≤ n, ∀ z : E × ℝ, ‖z‖ ≤ R → ‖iteratedFDeriv ℝ k b z‖ ≤ B) :
@@ -316,13 +368,18 @@ theorem rawKernel_iteratedFDeriv_bound {b : E × ℝ → ℝ} (hb : ContDiff ℝ
       ring
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.0h6v.s6.1b6ef57fd806 from=translated src=- shape=6df4f359 vocab=cfaafab4
+-/
 theorem kernel_eq_raw (c : ℝ) (j : ℕ) (b : E × ℝ → ℝ) (y : E × ℝ) (t : ℝ) :
     kernel c j b y t = ((1 / 2 : ℝ) * Real.exp (-c * t)) * rawKernel j b y t := by
   simp only [kernel, rawKernel, amplitude, transform]
   ring
 
 /-- Total parameter derivatives of the concrete kernel have an exponential times
-polynomial majorant. No bound for kernel derivatives is assumed.-/
+polynomial majorant. No bound for kernel derivatives is assumed.
+@isnad1 id=ex.4h7v.s9.bd007ab5c838 from=translated src=- shape=5af885ca vocab=dfe302a7
+-/
 theorem kernel_iteratedFDeriv_bound_of_jetBounds {b : E × ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) (c : ℝ) (j n : ℕ) {R : ℝ} (hR : 0 ≤ R)
     {B : ℝ} (hB : 0 ≤ B)

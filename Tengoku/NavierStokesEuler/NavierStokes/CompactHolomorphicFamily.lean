@@ -12,7 +12,9 @@ open scoped Topology Interval NNReal
 variable {K E : Type*} [TopologicalSpace K] [CompactSpace K]
   [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- Evaluation commutes with a genuine circle integral of continuous paths.-/
+/-- Evaluation commutes with a genuine circle integral of continuous paths.
+@isnad1 id=eq.1h6v.s7.3c5809e5742b from=translated src=- shape=0dfa65b2 vocab=9ac3b0b8
+-/
 theorem eval_circleIntegral {F : ℂ → C(K, E)} {c : ℂ} {R : ℝ}
     (hF : CircleIntegrable F c R) (x : K) :
     (∮ z in C(c, R), F z) x = ∮ z in C(c, R), F z x := by
@@ -24,7 +26,9 @@ theorem eval_circleIntegral {F : ℂ → C(K, E)} {c : ℂ} {R : ℝ}
   rfl
 
 /-- A continuous compact-valued family with holomorphic evaluations is
-holomorphic in the supremum norm. Local uniform bounds follow from compactness.-/
+holomorphic in the supremum norm. Local uniform bounds follow from compactness.
+@isnad1 id=differen.3h4v.s8.610517f11241 from=translated src=- shape=f1941407 vocab=42dae800
+-/
 theorem differentiableOn_of_evaluations {F : ℂ → C(K, E)} {U : Set ℂ}
     (hU : IsOpen U) (hF : ContinuousOn F U)
     (hhol : ∀ x : K, DifferentiableOn ℂ (fun z => F z x) U) :

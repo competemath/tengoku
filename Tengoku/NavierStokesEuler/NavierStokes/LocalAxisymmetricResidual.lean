@@ -20,16 +20,25 @@ open AxisymmetricFields (Profile ProfilePoint profilePoint partialS partialZ rad
 open AxisymmetricResidual
 open scoped BigOperators ContDiff Topology
 
+/--
+@isnad1 id=contdiff.2h5v.s8.4f38c1e024e1 from=translated src=- shape=91e956da vocab=72344b38
+-/
 theorem contDiffAt_direction {g : Space → ℝ} {x : Space} {m n : WithTop ℕ∞}
     (hg : ContDiffAt ℝ n g x) (hmn : m + 1 ≤ n) (i : Fin 3) :
     ContDiffAt ℝ m (fun y => direction g i y) x :=
   (hg.fderiv_right hmn).clm_apply contDiffAt_const
 
+/--
+@isnad1 id=eq.1h4v.s6.5914a26a28f5 from=translated src=- shape=5478b810 vocab=12069dea
+-/
 theorem direction_congr {a b : Space → ℝ} {x : Space}
     (h : a =ᶠ[𝓝 x] b) (i : Fin 3) : direction a i x = direction b i x := by
   unfold direction
   rw [h.fderiv_eq]
 
+/--
+@isnad1 id=eq.2h4v.s9.d7c46786160c from=translated src=- shape=3823e381 vocab=18369cda
+-/
 theorem direction_add {a b : Space → ℝ} {x : Space}
     (ha : DifferentiableAt ℝ a x) (hb : DifferentiableAt ℝ b x) (i : Fin 3) :
     direction (fun y => a y + b y) i x = direction a i x + direction b i x := by
@@ -37,6 +46,9 @@ theorem direction_add {a b : Space → ℝ} {x : Space}
   rw [fderiv_fun_add ha hb]
   rfl
 
+/--
+@isnad1 id=eq.2h4v.s9.831223fb2b78 from=translated src=- shape=3823e381 vocab=f0193c9e
+-/
 theorem direction_sub {a b : Space → ℝ} {x : Space}
     (ha : DifferentiableAt ℝ a x) (hb : DifferentiableAt ℝ b x) (i : Fin 3) :
     direction (fun y => a y - b y) i x = direction a i x - direction b i x := by
@@ -44,6 +56,9 @@ theorem direction_sub {a b : Space → ℝ} {x : Space}
   rw [fderiv_fun_sub ha hb]
   rfl
 
+/--
+@isnad1 id=eq.2h3v.s8.90970e296529 from=translated src=- shape=7779de2c vocab=08abba25
+-/
 theorem scalarLaplacian_add {a b : Space → ℝ} {x : Space}
     (ha : ContDiffAt ℝ 2 a x) (hb : ContDiffAt ℝ 2 b x) :
     scalarLaplacian (fun y => a y + b y) x = scalarLaplacian a x + scalarLaplacian b x := by
@@ -61,6 +76,9 @@ theorem scalarLaplacian_add {a b : Space → ℝ} {x : Space}
     ((contDiffAt_direction ha (m := 1) (by norm_num) i).differentiableAt (by norm_num))
     ((contDiffAt_direction hb (m := 1) (by norm_num) i).differentiableAt (by norm_num)) i
 
+/--
+@isnad1 id=eq.2h3v.s8.6b9d4fe93ad8 from=translated src=- shape=7779de2c vocab=617f792a
+-/
 theorem scalarLaplacian_sub {a b : Space → ℝ} {x : Space}
     (ha : ContDiffAt ℝ 2 a x) (hb : ContDiffAt ℝ 2 b x) :
     scalarLaplacian (fun y => a y - b y) x = scalarLaplacian a x - scalarLaplacian b x := by
@@ -78,6 +96,9 @@ theorem scalarLaplacian_sub {a b : Space → ℝ} {x : Space}
     ((contDiffAt_direction ha (m := 1) (by norm_num) i).differentiableAt (by norm_num))
     ((contDiffAt_direction hb (m := 1) (by norm_num) i).differentiableAt (by norm_num)) i
 
+/--
+@isnad1 id=eq.1h4v.s8.5a89c75e3cb9 from=translated src=- shape=991f5a7d vocab=93c576f2
+-/
 theorem direction_coord_mul {g : Space → ℝ} {x : Space}
     (hg : DifferentiableAt ℝ g x) (i j : Fin 3) :
     direction (fun y => y i * g y) j x =
@@ -88,6 +109,9 @@ theorem direction_coord_mul {g : Space → ℝ} {x : Space}
   simp
   ring
 
+/--
+@isnad1 id=eq.1h4v.s8.7805d8e6d8f0 from=translated src=- shape=c1e46815 vocab=847da833
+-/
 theorem second_direction_coord_mul {g : Space → ℝ} {x : Space}
     (hg : ContDiffAt ℝ 2 g x) (i j : Fin 3) :
     direction (fun y => direction (fun z => z i * g z) j y) j x =
@@ -108,6 +132,9 @@ theorem second_direction_coord_mul {g : Space → ℝ} {x : Space}
   simp [direction]
   ring
 
+/--
+@isnad1 id=eq.1h3v.s8.0077ab2c4683 from=translated src=- shape=1e06ab67 vocab=b6a71728
+-/
 theorem scalarLaplacian_coord_mul {g : Space → ℝ} {x : Space}
     (hg : ContDiffAt ℝ 2 g x) (i : Fin 3) :
     scalarLaplacian (fun y => y i * g y) x =
@@ -116,6 +143,9 @@ theorem scalarLaplacian_coord_mul {g : Space → ℝ} {x : Space}
   simp_rw [second_direction_coord_mul hg]
   fin_cases i <;> simp [Fin.sum_univ_three, coordinateVector] <;> ring
 
+/--
+@isnad1 id=eq.3h4v.s8.7fe95e9113e3 from=translated src=- shape=c0af3aaa vocab=54dc32f4
+-/
 theorem vectorLaplacian_pack {a b c : Space → ℝ} {x : Space}
     (ha : ContDiffAt ℝ 2 a x) (hb : ContDiffAt ℝ 2 b x) (hc : ContDiffAt ℝ 2 c x) :
     vectorLaplacian (fun y => pack (a y) (b y) (c y)) x =
@@ -144,10 +174,16 @@ theorem vectorLaplacian_pack {a b c : Space → ℝ} {x : Space}
   simp_rw [hterm]
   simp only [scalarLaplacian, direction, pack, Finset.sum_add_distrib, ← Finset.sum_smul]
 
+/--
+@isnad1 id=contdiff.1h4v.s8.f846eb22951f from=translated src=- shape=7abcf31b vocab=fe445711
+-/
 theorem contDiffAt_lift {G : Profile} {t : ℝ} {x : Space} {n : WithTop ℕ∞}
     (hG : ContDiffAt ℝ n G (profilePoint t x)) : ContDiffAt ℝ n (lift G t) x :=
   hG.comp x (contDiff_profilePoint_slice t).contDiffAt
 
+/--
+@isnad1 id=eq.1h4v.s10.5eee0d109abd from=translated src=- shape=d32e0eaf vocab=56e912ea
+-/
 theorem fderiv_lift_apply {G : Profile} {t : ℝ} {x : Space}
     (hG : DifferentiableAt ℝ G (profilePoint t x)) (v : Space) :
     fderiv ℝ (lift G t) x v =
@@ -157,6 +193,9 @@ theorem fderiv_lift_apply {G : Profile} {t : ℝ} {x : Space}
   rw [(hasFDerivAt_profile_composition G t x hG).fderiv]
   exact profileDerivative_apply G t x v
 
+/--
+@isnad1 id=eq.1h3v.s8.a862cebe677f from=translated src=- shape=69c71b8d vocab=ab3b5c0b
+-/
 theorem direction_lift_zero {G : Profile} {t : ℝ} {x : Space}
     (hG : DifferentiableAt ℝ G (profilePoint t x)) :
     direction (lift G t) 0 x = x 0 * lift (partialS G) t x := by
@@ -164,6 +203,9 @@ theorem direction_lift_zero {G : Profile} {t : ℝ} {x : Space}
   rw [fderiv_lift_apply hG]
   simp [coordinateVector, lift]
 
+/--
+@isnad1 id=eq.1h3v.s8.79ae264708af from=translated src=- shape=69c71b8d vocab=ab3b5c0b
+-/
 theorem direction_lift_one {G : Profile} {t : ℝ} {x : Space}
     (hG : DifferentiableAt ℝ G (profilePoint t x)) :
     direction (lift G t) 1 x = x 1 * lift (partialS G) t x := by
@@ -171,6 +213,9 @@ theorem direction_lift_one {G : Profile} {t : ℝ} {x : Space}
   rw [fderiv_lift_apply hG]
   simp [coordinateVector, lift]
 
+/--
+@isnad1 id=eq.1h3v.s7.86b2d16e703f from=translated src=- shape=9c24d67c vocab=a3027deb
+-/
 theorem direction_lift_two {G : Profile} {t : ℝ} {x : Space}
     (hG : DifferentiableAt ℝ G (profilePoint t x)) :
     direction (lift G t) 2 x = lift (partialZ G) t x := by
@@ -178,6 +223,9 @@ theorem direction_lift_two {G : Profile} {t : ℝ} {x : Space}
   rw [fderiv_lift_apply hG]
   simp [coordinateVector, lift]
 
+/--
+@isnad1 id=eq.1h3v.s7.99cfcdaca9b3 from=translated src=- shape=8eda9e7b vocab=fe81f0e2
+-/
 theorem scalarLaplacian_lift {G : Profile} {t : ℝ} {x : Space}
     (hG : ContDiffAt ℝ 2 G (profilePoint t x)) :
     scalarLaplacian (lift G t) x = laplaceScalar G (profilePoint t x) := by
@@ -208,6 +256,9 @@ theorem scalarLaplacian_lift {G : Profile} {t : ℝ} {x : Space}
   simp [coordinateVector, lift, laplaceScalar, profilePoint, radialEnergy]
   ring
 
+/--
+@isnad1 id=eq.1h3v.s8.b7135cb148c7 from=translated src=- shape=77c4059d vocab=888fb432
+-/
 theorem scalarLaplacian_weighted_zero {G : Profile} {t : ℝ} {x : Space}
     (hG : ContDiffAt ℝ 2 G (profilePoint t x)) :
     scalarLaplacian (fun y => y 0 * lift G t y) x =
@@ -217,6 +268,9 @@ theorem scalarLaplacian_weighted_zero {G : Profile} {t : ℝ} {x : Space}
   unfold lift laplaceScalar laplaceWeighted
   ring
 
+/--
+@isnad1 id=eq.1h3v.s8.33ebd7cacbb7 from=translated src=- shape=77c4059d vocab=888fb432
+-/
 theorem scalarLaplacian_weighted_one {G : Profile} {t : ℝ} {x : Space}
     (hG : ContDiffAt ℝ 2 G (profilePoint t x)) :
     scalarLaplacian (fun y => y 1 * lift G t y) x =
@@ -226,7 +280,9 @@ theorem scalarLaplacian_weighted_one {G : Profile} {t : ℝ} {x : Space}
   unfold lift laplaceScalar laplaceWeighted
   ring
 
-/-- The spatial Jacobian uses derivatives only at the evaluated profile point.-/
+/-- The spatial Jacobian uses derivatives only at the evaluated profile point.
+@isnad1 id=hasfderi.3h5v.s9.18cc9af2ff56 from=translated src=- shape=d8618ecf vocab=b2969ddb
+-/
 theorem hasFDerivAt_velocity {B F U : Profile} {t : ℝ} {x : Space}
     (hB : DifferentiableAt ℝ B (profilePoint t x))
     (hF : DifferentiableAt ℝ F (profilePoint t x))
@@ -239,6 +295,9 @@ theorem hasFDerivAt_velocity {B F U : Profile} {t : ℝ} {x : Space}
     ((((projection 0).hasFDerivAt.mul hb).add ((projection 1).hasFDerivAt.mul hf)).neg)
     (((projection 0).hasFDerivAt.mul hf).sub ((projection 1).hasFDerivAt.mul hb)) hu
 
+/--
+@isnad1 id=eq.3h5v.s10.f9e4fd07774c from=translated src=- shape=88121161 vocab=6de18b59
+-/
 theorem advection_velocity {B F U : Profile} {t : ℝ} {x : Space}
     (hB : DifferentiableAt ℝ B (profilePoint t x))
     (hF : DifferentiableAt ℝ F (profilePoint t x))
@@ -257,6 +316,9 @@ theorem advection_velocity {B F U : Profile} {t : ℝ} {x : Space}
     advectionRadial, advectionAngular, advectionAxial, profilePoint, radialEnergy,
     pack, coordinateVector] <;> ring
 
+/--
+@isnad1 id=eq.3h5v.s9.72cab37eb2eb from=translated src=- shape=30d65a52 vocab=b8754ca0
+-/
 theorem divergence_velocity {B F U : Profile} {t : ℝ} {x : Space}
     (hB : DifferentiableAt ℝ B (profilePoint t x))
     (hF : DifferentiableAt ℝ F (profilePoint t x))
@@ -271,7 +333,9 @@ theorem divergence_velocity {B F U : Profile} {t : ℝ} {x : Space}
   ring
 
 /-- The physical vector Laplacian is local in all three profiles. In
-particular this applies to a radial quotient at any point where it is C².-/
+particular this applies to a radial quotient at any point where it is C².
+@isnad1 id=eq.3h5v.s10.83b2cf80f55b from=translated src=- shape=025bc8a6 vocab=79e72475
+-/
 theorem spatialLaplacian_velocity {B F U : Profile} {t : ℝ} {x : Space}
     (hB : ContDiffAt ℝ 2 B (profilePoint t x))
     (hF : ContDiffAt ℝ 2 F (profilePoint t x))
@@ -305,6 +369,9 @@ theorem spatialLaplacian_velocity {B F U : Profile} {t : ℝ} {x : Space}
   ext i
   fin_cases i <;> simp [pack, coordinateVector] <;> ring
 
+/--
+@isnad1 id=eq.1h3v.s8.8632a5f09524 from=translated src=- shape=66ae7262 vocab=31757577
+-/
 theorem pressureGradient_pressure {P : Profile} {t : ℝ} {x : Space}
     (hP : DifferentiableAt ℝ P (profilePoint t x)) :
     pressureGradient (pressure P) t x =
@@ -316,7 +383,9 @@ theorem pressureGradient_pressure {P : Profile} {t : ℝ} {x : Space}
   simp [pack, coordinateVector]
 
 /-- Joint profile differentiability provides the time derivative at the
-point, with no hypothesis about any other point of the spatial slice.-/
+point, with no hypothesis about any other point of the spatial slice.
+@isnad1 id=hasfderi.1h3v.s7.ef1e8dbbf972 from=translated src=- shape=49d39967 vocab=d828cf3a
+-/
 theorem hasFDerivAt_time_lift {G : Profile} {t : ℝ} {x : Space}
     (hG : DifferentiableAt ℝ G (profilePoint t x)) :
     HasFDerivAt (fun s => lift G s x) (timeProfileDerivative G (profilePoint t x)) t := by
@@ -324,6 +393,9 @@ theorem hasFDerivAt_time_lift {G : Profile} {t : ℝ} {x : Space}
     (hasFDerivAt_id t).prodMk (hasFDerivAt_const (radialEnergy x, x 2) t)
   exact hG.hasFDerivAt.comp t hp
 
+/--
+@isnad1 id=eq.3h5v.s10.6b854b31026b from=translated src=- shape=374f0b4c vocab=da188f06
+-/
 theorem temporalDerivative_velocity {B F U : Profile} {t : ℝ} {x : Space}
     (hB : DifferentiableAt ℝ B (profilePoint t x))
     (hF : DifferentiableAt ℝ F (profilePoint t x))
@@ -347,7 +419,9 @@ theorem temporalDerivative_velocity {B F U : Profile} {t : ℝ} {x : Space}
 /-- The exact physical residual at viscosity one, from regularity only at
 the evaluated joint profile point. No `SliceC2` or `SliceDifferentiable`
 hypothesis occurs. This does not assert that a radial quotient is smooth
-at a point where its denominator vanishes.-/
+at a point where its denominator vanishes.
+@isnad1 id=eq.4h6v.s10.6d086dcf4ced from=translated src=- shape=455be9c0 vocab=2f2fce7e
+-/
 theorem navierStokesResidual_velocity {B F U P : Profile} {t : ℝ} {x : Space}
     (hB : ContDiffAt ℝ 2 B (profilePoint t x))
     (hF : ContDiffAt ℝ 2 F (profilePoint t x))
@@ -369,7 +443,9 @@ theorem navierStokesResidual_velocity {B F U P : Profile} {t : ℝ} {x : Space}
   fin_cases i <;> simp [pack, coordinateVector,
     residualRadial, residualAngular, residualAxial] <;> ring
 
-/-- The three local coefficient equations imply the actual Cartesian PDE.-/
+/-- The three local coefficient equations imply the actual Cartesian PDE.
+@isnad1 id=eq.7h6v.s9.ee3f73ccb7af from=translated src=- shape=02c4f2ab vocab=cf8dcb86
+-/
 theorem navierStokesResidual_eq_zero {B F U P : Profile} {t : ℝ} {x : Space}
     (hB : ContDiffAt ℝ 2 B (profilePoint t x))
     (hF : ContDiffAt ℝ 2 F (profilePoint t x))

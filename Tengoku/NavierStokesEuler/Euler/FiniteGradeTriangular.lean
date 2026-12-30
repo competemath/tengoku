@@ -13,7 +13,9 @@ open Finset
 variable {V W : Type*} [AddCommGroup V] [Module ℝ V]
   [AddCommGroup W] [Module ℝ W]
 
-/-- With zero constant coefficient, the slow grade p depends only on grades below p.-/
+/-- With zero constant coefficient, the slow grade p depends only on grades below p.
+@isnad1 id=eq.4h7v.s7.14e64883fbc7 from=translated src=- shape=e9ae23c3 vocab=0ae34eee
+-/
 theorem convolution_strict_congr (M p : ℕ) (hp : 0 < p) (hMp : p ≤ M)
     (B : V →ₗ[ℝ] V →ₗ[ℝ] W) (u u' : ℕ → V) (hu0 : u 0=0)
     (hu : ∀ i < p, u' i=u i) :
@@ -28,7 +30,9 @@ theorem convolution_strict_congr (M p : ℕ) (hp : 0 < p) (hMp : p ≤ M)
   · simp only [hip, Nat.sub_self, hu 0 hp, hu0, map_zero]
   rw [hu i (by omega), hu (p-i) (by omega)]
 
-/-- The fast grade p has exactly two possible dependencies on the new grade p.-/
+/-- The fast grade p has exactly two possible dependencies on the new grade p.
+@isnad1 id=eq.5h8v.s9.bf73212841e4 from=translated src=- shape=767df4a1 vocab=3b46c3cd
+-/
 theorem convolution_next_delta (M p : ℕ) (hp : 2 ≤ p) (hMp : p+1 ≤ M)
     (B : V →ₗ[ℝ] V →ₗ[ℝ] W) (u u' : ℕ → V) (δ : V) (hu0 : u 0=0)
     (hu : ∀ i < p, u' i=u i) (hδ : u' p=u p+δ) :

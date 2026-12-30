@@ -23,11 +23,17 @@ def parameterDerivative (F : X × ℝ → E) (p : X × ℝ) : X →L[ℝ] E :=
   (fderiv ℝ F p).comp (ContinuousLinearMap.inl ℝ X ℝ)
 
 omit [ProperSpace X] [CompleteSpace E] in
+/--
+@isnad1 id=contdiff.1h3v.s7.b2adc6b3545e from=translated src=- shape=9a0be556 vocab=0fac9ecb
+-/
 theorem parameterDerivative_contDiff (F : X × ℝ → E) (hF : ContDiff ℝ ∞ F) :
     ContDiff ℝ ∞ (parameterDerivative F) :=
   (contDiff_infty_iff_fderiv.mp hF).2.clm_comp contDiff_const
 
 omit [CompleteSpace E] in
+/--
+@isnad1 id=hasfderi.2h6v.s8.b411d0bb800a from=translated src=- shape=59533394 vocab=5e599929
+-/
 theorem integral_hasFDerivAt (a b : ℝ) (hab : a ≤ b) (F : X × ℝ → E)
     (hF : ContDiff ℝ ∞ F) (x : X) :
     HasFDerivAt (fun y => ∫ t in a..b, F (y,t))
@@ -52,6 +58,9 @@ theorem integral_hasFDerivAt (a b : ℝ) (hab : a ≤ b) (F : X × ℝ → E)
         (hasFDerivAt_id (𝕜 := ℝ) y).prodMk (hasFDerivAt_const (𝕜 := ℝ) t y)
       exact ((hF.differentiable (by simp)) (y,t)).hasFDerivAt.comp y hin
 
+/--
+@isnad1 id=contdiff.2h6v.s7.f884bb451143 from=translated src=- shape=2c49d892 vocab=8ef2b0cd
+-/
 theorem integral_contDiff_finite (n : ℕ) (a b : ℝ) (hab : a ≤ b)
     (F : X × ℝ → E) (hF : ContDiff ℝ ∞ F) :
     ContDiff ℝ n (fun y => ∫ t in a..b, F (y,t)) := by
@@ -69,6 +78,9 @@ theorem integral_contDiff_finite (n : ℕ) (a b : ℝ) (hab : a ≤ b)
       · exact ih (parameterDerivative F) (parameterDerivative_contDiff F hF)
       · exact integral_hasFDerivAt a b hab F hF
 
+/--
+@isnad1 id=contdiff.2h5v.s7.5dc4efc92326 from=translated src=- shape=e0d49805 vocab=e34d06c1
+-/
 theorem integral_contDiff (a b : ℝ) (hab : a ≤ b) (F : X × ℝ → E)
     (hF : ContDiff ℝ ∞ F) : ContDiff ℝ ∞ (fun y => ∫ t in a..b, F (y,t)) :=
   contDiff_infty.mpr fun n => integral_contDiff_finite n a b hab F hF

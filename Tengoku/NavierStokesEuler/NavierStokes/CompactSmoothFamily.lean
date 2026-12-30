@@ -33,12 +33,18 @@ noncomputable def family (K : Set Z) (F : P × Z → E) (p : P) : C(K, E) := by
   exact if h : Continuous (fun z : K => F (p, z)) then ⟨_, h⟩ else 0
 
 omit [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedSpace ℝ Z] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.1h7v.s7.75953dee93f3 from=translated src=- shape=961d9395 vocab=514067a2
+-/
 theorem family_apply (K : Set Z) (F : P × Z → E) (p : P)
     (hp : Continuous (fun z : K => F (p, z))) (z : K) :
     family K F p z = F (p, z) := by
   simp only [family, dite_eq_left hp, ContinuousMap.coe_mk]
 
 omit [NormedSpace ℝ P] [NormedSpace ℝ Z] [NormedSpace ℝ E] in
+/--
+@isnad1 id=continuo.2h7v.s7.445b152b8d69 from=translated src=- shape=686e81c5 vocab=84feab27
+-/
 theorem slice_continuous {K : Set Z} {U : Set P} {F : P × Z → E}
     (hF : ContinuousOn F (U ×ˢ K)) {p : P} (hp : p ∈ U) :
     Continuous (fun z : K => F (p, z)) :=
@@ -46,6 +52,9 @@ theorem slice_continuous {K : Set Z} {U : Set P} {F : P × Z → E}
     (fun z => ⟨hp, z.2⟩)
 
 omit [NormedSpace ℝ P] [NormedSpace ℝ Z] [NormedSpace ℝ E] in
+/--
+@isnad1 id=continuo.1h6v.s7.247e5fe73977 from=translated src=- shape=7736717d vocab=e8ce3fda
+-/
 theorem continuousOn_family {K : Set Z} [CompactSpace K] {U : Set P} {F : P × Z → E}
     (hF : ContinuousOn F (U ×ˢ K)) : ContinuousOn (family K F) U := by
   apply continuousOn_iff_continuous_domRestrict.mpr
@@ -69,6 +78,9 @@ noncomputable def flipLinear (K : Set Z) :
   map_smul' := by intros; ext v z; rfl
 
 omit [NormedSpace ℝ Z] in
+/--
+@isnad1 id=le.0h6v.s11.d8bb2bae0b27 from=translated src=- shape=b7bf2cf2 vocab=d6e5115e
+-/
 theorem norm_flipLinear_le (K : Set Z) [CompactSpace K]
     (g : C(K, P →L[ℝ] E)) (v : P) : ‖flipLinear K g v‖ ≤ ‖g‖ * ‖v‖ := by
   apply (ContinuousMap.norm_le (flipLinear K g v)
@@ -85,13 +97,18 @@ noncomputable def flipCLM (K : Set Z) [CompactSpace K] :
       simpa only [one_mul] using norm_flipLinear_le K g v)
 
 omit [NormedSpace ℝ Z] in
+/--
+@isnad1 id=eq.0h7v.s12.2a260b4ce706 from=translated src=- shape=ea392d3e vocab=e5997f06
+-/
 theorem flipCLM_apply (K : Set Z) [CompactSpace K]
     (g : C(K, P →L[ℝ] E)) (v : P) (z : K) :
     flipCLM (P := P) (E := E) K g v z = g z v := rfl
 
 omit [NormedSpace ℝ Z] in
 /-- Actual slice derivatives and their joint continuity give the Fréchet
-derivative of the compact-family map in the supremum norm.-/
+derivative of the compact-family map in the supremum norm.
+@isnad1 id=hasfderi.5h8v.s12.c6505d897166 from=translated src=- shape=042c199d vocab=bc90b59b
+-/
 theorem hasFDerivAt_family (K : Set Z) [CompactSpace K] {U : Set P} (hU : IsOpen U)
     (F : P × Z → E) (G : P × Z → P →L[ℝ] E)
     (hF : ContinuousOn F (U ×ˢ K)) (hG : ContinuousOn G (U ×ˢ K))
@@ -144,7 +161,9 @@ theorem hasFDerivAt_family (K : Set Z) [CompactSpace K] {U : Set P} (hU : IsOpen
 noncomputable def parameterDerivative (F : P × Z → E) (z : P × Z) : P →L[ℝ] E :=
   (fderiv ℝ F z).comp (ContinuousLinearMap.inl ℝ P Z)
 
-/-- Every finite joint differentiability order lifts to the compact-family space.-/
+/-- Every finite joint differentiability order lifts to the compact-family space.
+@isnad1 id=contdiff.4h8v.s8.43ef7b3f63cb from=translated src=- shape=6ad1fbd2 vocab=88e117db
+-/
 theorem contDiffOn_family_nat (K : Set Z) [CompactSpace K] (U : Set P) (V : Set Z)
     (hU : IsOpen U) (hV : IsOpen V) (hK : K ⊆ V) (n : ℕ) :
     ∀ {W : Type u} [NormedAddCommGroup W] [NormedSpace ℝ W] (F : P × Z → W),
@@ -188,7 +207,9 @@ theorem contDiffOn_family_nat (K : Set Z) [CompactSpace K] (U : Set P) (V : Set 
       exact (WithTop.coe_ne_top hω).elim
     simpa only [Nat.cast_add, Nat.cast_one] using hresult
 
-/-- Joint smoothness near the compact set gives smoothness in the supremum norm.-/
+/-- Joint smoothness near the compact set gives smoothness in the supremum norm.
+@isnad1 id=contdiff.4h7v.s8.24549aada57f from=translated src=- shape=b5b5126e vocab=77579d0b
+-/
 theorem contDiffOn_family_of_joint (K : Set Z) [CompactSpace K] (U : Set P) (V : Set Z)
     (hU : IsOpen U) (hV : IsOpen V) (hK : K ⊆ V)
     (F : P × Z → E) (hF : ContDiffOn ℝ ∞ F (U ×ˢ V)) :
@@ -199,7 +220,9 @@ theorem contDiffOn_family_of_joint (K : Set Z) [CompactSpace K] (U : Set P) (V :
     (hF.of_le (ENat.natCast_le_of_coe_top_le_withTop le_rfl n))
 
 /-- Evaluating an actual compact-family jet gives the genuine parameter jet
-of the original fixed-point slice.-/
+of the original fixed-point slice.
+@isnad1 id=eq.5h11v.s10.f1dc497eff9d from=translated src=- shape=6d80520d vocab=7e38e42f
+-/
 theorem iteratedFDeriv_family_apply (K : Set Z) [CompactSpace K] (U : Set P) (V : Set Z)
     (hU : IsOpen U) (hV : IsOpen V) (hK : K ⊆ V)
     (F : P × Z → E) (hF : ContDiffOn ℝ ∞ F (U ×ˢ V))
@@ -221,13 +244,18 @@ theorem iteratedFDeriv_family_apply (K : Set Z) [CompactSpace K] (U : Set P) (V 
   simpa only [iteratedFDerivWithin_of_isOpen k hU hp] using hv
 
 omit [NormedSpace ℝ P] [NormedSpace ℝ Z] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.3h9v.s7.83e6561c8412 from=translated src=- shape=9080ac7c vocab=2956f43b
+-/
 theorem family_apply_of_joint (K : Set Z) {U : Set P} {V : Set Z}
     (hK : K ⊆ V) (F : P × Z → E) (hF : ContinuousOn F (U ×ˢ V))
     {p : P} (hp : p ∈ U) (z : K) : family K F p z = F (p, z) :=
   family_apply K F p (slice_continuous (hF.mono (Set.prod_mono Subset.rfl hK)) hp) z
 
 /-- An arbitrary open neighborhood of `U × K` suffices; a fixed product
-neighborhood is extracted locally at each parameter using compactness.-/
+neighborhood is extracted locally at each parameter using compactness.
+@isnad1 id=contdiff.3h7v.s8.8f3bbe595a04 from=translated src=- shape=cf176083 vocab=77579d0b
+-/
 theorem contDiffOn_family_of_neighborhood (K : Set Z) [CompactSpace K]
     (U : Set P) (W : Set (P × Z)) (hW : IsOpen W) (hUK : U ×ˢ K ⊆ W)
     (F : P × Z → E) (hF : ContDiffOn ℝ ∞ F W) :
@@ -245,6 +273,9 @@ theorem contDiffOn_family_of_neighborhood (K : Set Z) [CompactSpace K]
   have hlocal := contDiffOn_family_of_joint K U' V' hU' hV' hKV F (hF.mono hsub)
   exact (hlocal.contDiffAt (hU'.mem_nhds hp')).contDiffWithinAt
 
+/--
+@isnad1 id=eq.4h11v.s10.8d908f39e0ed from=translated src=- shape=e6e4f0e1 vocab=7e38e42f
+-/
 theorem iteratedFDeriv_family_apply_of_neighborhood (K : Set Z) [CompactSpace K]
     (U : Set P) (W : Set (P × Z)) (hW : IsOpen W) (hUK : U ×ˢ K ⊆ W)
     (F : P × Z → E) (hF : ContDiffOn ℝ ∞ F W)

@@ -16,6 +16,9 @@ private local instance (I : Window) (ε : ℝ) : NormedSpace ℝ (AxisSpace I ε
 
 def degreeMultiplier (r n : ℕ) : ℝ := (n : ℝ) * ((n : ℝ) + r - 1)
 
+/--
+@isnad1 id=le.1h2v.s4.030d5c1fa58e from=translated src=- shape=c8a788b1 vocab=c3d431bd
+-/
 theorem degreeMultiplier_nonneg {r : ℕ} (hr : 1 ≤ r) (n : ℕ) :
     0 ≤ degreeMultiplier r n := by
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
@@ -23,6 +26,9 @@ theorem degreeMultiplier_nonneg {r : ℕ} (hr : 1 ≤ r) (n : ℕ) :
   unfold degreeMultiplier
   exact mul_nonneg hn (by linarith)
 
+/--
+@isnad1 id=monotone.1h1v.s4.12e05b134772 from=translated src=- shape=b8038e13 vocab=a3a3b284
+-/
 theorem degreeMultiplier_mono {r : ℕ} (hr : 1 ≤ r) : Monotone (degreeMultiplier r) := by
   intro i n hin
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
@@ -31,6 +37,9 @@ theorem degreeMultiplier_mono {r : ℕ} (hr : 1 ≤ r) : Monotone (degreeMultipl
   unfold degreeMultiplier
   nlinarith
 
+/--
+@isnad1 id=lt.2h2v.s5.08c679c2b28f from=translated src=- shape=868a7d8d vocab=2f688cae
+-/
 theorem degreeMultiplier_pos {r n : ℕ} (hr : 1 ≤ r) (hn : 0 < n) :
     0 < degreeMultiplier r n := by
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
@@ -38,9 +47,15 @@ theorem degreeMultiplier_pos {r n : ℕ} (hr : 1 ≤ r) (hn : 0 < n) :
   unfold degreeMultiplier
   exact mul_pos hn' (by linarith)
 
+/--
+@isnad1 id=eq.0h1v.s4.9915ba732f60 from=translated src=- shape=8fc7241c vocab=9b681c4c
+-/
 @[simp] theorem degreeMultiplier_zero (r : ℕ) : degreeMultiplier r 0 = 0 := by
   simp [degreeMultiplier]
 
+/--
+@isnad1 id=eq.0h2v.s4.74b711111176 from=translated src=- shape=893fc436 vocab=b0287046
+-/
 @[simp] theorem degreeMultiplier_succ (r n : ℕ) :
     degreeMultiplier r (n+1) = radialDivisor r n := by
   simp only [degreeMultiplier, radialDivisor, Nat.cast_add, Nat.cast_one]
@@ -50,6 +65,9 @@ theorem degreeMultiplier_pos {r n : ℕ} (hr : 1 ≤ r) (hn : 0 < n) :
 indices outside the convolution range.-/
 def ratio (r n i : ℕ) : ℝ := degreeMultiplier r (min i n) / degreeMultiplier r n
 
+/--
+@isnad1 id=mem.1h3v.s5.95503951ce1b from=translated src=- shape=6916ea04 vocab=5beb9437
+-/
 theorem ratio_mem_Icc {r : ℕ} (hr : 1 ≤ r) (n i : ℕ) : ratio r n i ∈ Icc (0 : ℝ) 1 := by
   refine ⟨div_nonneg (degreeMultiplier_nonneg hr _) (degreeMultiplier_nonneg hr _), ?_⟩
   by_cases hn : n = 0
@@ -57,6 +75,9 @@ theorem ratio_mem_Icc {r : ℕ} (hr : 1 ≤ r) (n i : ℕ) : ratio r n i ∈ Icc
   · exact (div_le_one (degreeMultiplier_pos hr (Nat.pos_of_ne_zero hn))).mpr
       (degreeMultiplier_mono hr (min_le_right _ _))
 
+/--
+@isnad1 id=eq.1h3v.s5.4bf20dfd3fa6 from=translated src=- shape=d38d4484 vocab=5719e6fa
+-/
 theorem ratio_of_le (r n i : ℕ) (hi : i ≤ n) :
     ratio r n i = degreeMultiplier r i / degreeMultiplier r n := by
   simp only [ratio, min_eq_left hi]
@@ -66,6 +87,9 @@ def insertFamily (I : Window) (ε : ℝ) (r : ℕ) (A B : AxisSpace I ε)
   jetProduct (fun i k => ratio r n i * inputJet I ε A i k x)
     (fun j l => inputJet I ε B j l x) n m
 
+/--
+@isnad1 id=continuo.0h7v.s9.ddfc08f29138 from=translated src=- shape=92d796d6 vocab=9b21fa6a
+-/
 theorem insertFamily_continuous (I : Window) (ε : ℝ) (r : ℕ)
     (A B : AxisSpace I ε) (n m : ℕ) :
     ContinuousOn (insertFamily I ε r A B n m) I.interval := by
@@ -80,6 +104,9 @@ theorem insertFamily_continuous (I : Window) (ε : ℝ) (r : ℕ)
   · intro k
     exact (continuous_jet I (weight ε) B.1 ij.2 k).continuousOn
 
+/--
+@isnad1 id=hasderiv.1h8v.s9.9f0db0620cdb from=translated src=- shape=b60195ee vocab=2ba81cbd
+-/
 theorem insertFamily_deriv (I : Window) (ε : ℝ) (r : ℕ)
     (A B : AxisSpace I ε) (n m : ℕ) (x : ℝ) (hx : x ∈ I.interval) :
     HasDerivWithinAt (insertFamily I ε r A B n m)
@@ -89,6 +116,9 @@ theorem insertFamily_deriv (I : Window) (ε : ℝ) (r : ℕ)
       (fun k y hy => (hasDerivWithinAt_jet I (weight ε) A ij.1 k hy).const_mul (ratio r n ij.1))
       (fun k y hy => hasDerivWithinAt_jet I (weight ε) B ij.2 k hy) m hx)
 
+/--
+@isnad1 id=le.2h8v.s10.6c5ccf1789f2 from=translated src=- shape=7ec74782 vocab=bc3aae3f
+-/
 theorem insertFamily_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
     {r : ℕ} (hr : 1 ≤ r) (A B : AxisSpace I ε) (n m : ℕ) (x : ℝ) :
     |insertFamily I ε r A B n m x| ≤ (64 * ‖A‖ * ‖B‖) * weight ε n m := by
@@ -111,16 +141,25 @@ def insert (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (64 * ‖A‖ * ‖B‖) (by positivity)
     (fun n m x _ => insertFamily_bound I hε hr A B n m x)
 
+/--
+@isnad1 id=le.2h5v.s11.209915f1d95c from=translated src=- shape=c41df14c vocab=af9db973
+-/
 theorem norm_insert_le (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (A B : AxisSpace I ε) : ‖insert I hε r hr A B‖ ≤ 64 * ‖A‖ * ‖B‖ :=
   norm_ofJetFamily_le _ _ _ _ _ _ _ _ _
 
+/--
+@isnad1 id=eq.3h8v.s9.93715b6d6814 from=translated src=- shape=a2bd5589 vocab=42363ece
+-/
 theorem jet_insert (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (A B : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     inputJet I ε (insert I hε r hr A B) n m x = insertFamily I ε r A B n m x := by
   unfold insert inputJet
   exact jet_ofJetFamily I (weight ε) (weight_pos hε) _ _ _ _ _ _ _ _ hx
 
+/--
+@isnad1 id=eq.3h7v.s9.e753bcbcb24b from=translated src=- shape=c1135a72 vocab=96060b26
+-/
 theorem coefficient_insert (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (A B : AxisSpace I ε) (n : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     coefficient I (weight ε) (insert I hε r hr A B) n x =
@@ -136,6 +175,9 @@ def insertFactors (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r
   | [] => A
   | B :: Bs => insertFactors I hε r hr (insert I hε r hr A B) Bs
 
+/--
+@isnad1 id=le.2h5v.s11.8e68e19f1ceb from=translated src=- shape=e0902a35 vocab=6e6fb82d
+-/
 theorem norm_insertFactors_le (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (A : AxisSpace I ε) (Bs : List (AxisSpace I ε)) :
     ‖insertFactors I hε r hr A Bs‖ ≤ 64 ^ Bs.length * ‖A‖ * (Bs.map norm).prod := by
@@ -160,6 +202,9 @@ belong to the bounded axis space.-/
 def recoveredSource (I : Window) (ε : ℝ) (r : ℕ) (A : AxisSpace I ε)
     (n : ℕ) (x : ℝ) : ℝ := radialDivisor r n * coefficient I (weight ε) A (n+1) x
 
+/--
+@isnad1 id=eq.3h6v.s9.e207a3101513 from=translated src=- shape=c09357f4 vocab=c7bd2535
+-/
 theorem coefficient_insert_zero (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (A B : AxisSpace I ε) {x : ℝ} (hx : x ∈ I.interval) :
     coefficient I (weight ε) (insert I hε r hr A B) 0 x = 0 := by
@@ -167,7 +212,9 @@ theorem coefficient_insert_zero (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ)
   simp [ratio]
 
 /-- Any established norm estimate, including omission of either derivative
-or radial averaging, acquires the same one-constant-per-factor bound.-/
+or radial averaging, acquires the same one-constant-per-factor bound.
+@isnad1 id=le.3h6v.s11.374c6fcd1b32 from=translated src=- shape=5b672323 vocab=6e6fb82d
+-/
 theorem norm_extra_factors_of_bound (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (A : AxisSpace I ε) (Bs : List (AxisSpace I ε)) {K : ℝ} (hK : ‖A‖ ≤ K) :
     ‖insertFactors I hε r hr A Bs‖ ≤ 64 ^ Bs.length * K * (Bs.map norm).prod := by

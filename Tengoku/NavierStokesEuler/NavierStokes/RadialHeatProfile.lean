@@ -30,17 +30,29 @@ def moment (a : ℝ) (n : ℕ) (z : ℝ) : ℝ :=
 /-- The manuscript's normalized radial heat profile, with `a = 1 + h`.-/
 def profile (a z : ℝ) : ℝ := (Real.Gamma a)⁻¹ * moment a 0 z
 
+/--
+@isnad1 id=le.2h2v.s5.7f6fd17eb56b from=translated src=- shape=e8fc81fe vocab=7b7bf493
+-/
 theorem base_one_le {z v : ℝ} (hz : 0 ≤ z) (hv : 0 ≤ v) : 1 ≤ 1 + z * v :=
   le_add_of_nonneg_right (mul_nonneg hz hv)
 
+/--
+@isnad1 id=lt.2h2v.s5.a03e42082951 from=translated src=- shape=3005a231 vocab=caf967d0
+-/
 theorem base_pos {z v : ℝ} (hz : 0 ≤ z) (hv : 0 ≤ v) : 0 < 1 + z * v :=
   lt_of_lt_of_le zero_lt_one (base_one_le hz hv)
 
+/--
+@isnad1 id=lt.2h4v.s5.c90182c79086 from=translated src=- shape=319b9a6d vocab=f178df7c
+-/
 theorem kernel_pos (a : ℝ) (n : ℕ) {z v : ℝ} (hz : 0 ≤ z) (hv : 0 < v) :
     0 < kernel a n z v :=
   mul_pos (mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos hv _))
     (Real.rpow_pos_of_pos (base_pos hz hv.le) _)
 
+/--
+@isnad1 id=le.3h4v.s6.eb3d87e0a917 from=translated src=- shape=473d214d vocab=fed33bd3
+-/
 theorem kernel_le_gamma {a : ℝ} (ha : 1 < a) (n : ℕ) {z v : ℝ}
     (hz : 0 ≤ z) (hv : 0 < v) :
     kernel a n z v ≤ Real.exp (-v) * v ^ (a + (n : ℝ) - 1) := by
@@ -50,12 +62,18 @@ theorem kernel_le_gamma {a : ℝ} (ha : 1 < a) (n : ℕ) {z v : ℝ}
   exact (mul_le_mul_of_nonneg_left hp
     (mul_nonneg (Real.exp_pos _).le (Real.rpow_pos_of_pos hv _).le)).trans_eq (mul_one _)
 
+/--
+@isnad1 id=le.3h4v.s6.a899c1882a9a from=translated src=- shape=40fa5add vocab=dd4f3db8
+-/
 theorem kernel_norm_le_gamma {a : ℝ} (ha : 1 < a) (n : ℕ) {z v : ℝ}
     (hz : 0 ≤ z) (hv : 0 < v) :
     ‖kernel a n z v‖ ≤ Real.exp (-v) * v ^ (a + (n : ℝ) - 1) := by
   rw [Real.norm_eq_abs, abs_of_pos (kernel_pos a n hz hv)]
   exact kernel_le_gamma ha n hz hv
 
+/--
+@isnad1 id=continuo.1h3v.s5.66acf2dbccf4 from=translated src=- shape=083ded9c vocab=99f93ccf
+-/
 theorem kernel_continuousOn_v (a : ℝ) (n : ℕ) {z : ℝ} (hz : 0 ≤ z) :
     ContinuousOn (kernel a n z) (Ioi 0) := by
   intro v hv
@@ -68,6 +86,9 @@ theorem kernel_continuousOn_v (a : ℝ) (n : ℕ) {z : ℝ} (hz : 0 ≤ z) :
     (Real.continuous_exp.comp continuous_neg).continuousAt
   exact ((he.fun_mul hp).fun_mul hb).continuousWithinAt
 
+/--
+@isnad1 id=integrab.2h3v.s6.39d2d7ba8873 from=translated src=- shape=3e8b5909 vocab=f9594b90
+-/
 theorem kernel_integrable {a : ℝ} (ha : 1 < a) (n : ℕ) {z : ℝ} (hz : 0 ≤ z) :
     IntegrableOn (kernel a n z) (Ioi 0) := by
   have hga : 0 < a + (n : ℝ) := by positivity
@@ -76,6 +97,9 @@ theorem kernel_integrable {a : ℝ} (ha : 1 < a) (n : ℕ) {z : ℝ} (hz : 0 ≤
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with v hv
   exact kernel_norm_le_gamma ha n hz hv
 
+/--
+@isnad1 id=hasderiv.2h4v.s6.d079773e10c2 from=translated src=- shape=53dc3aef vocab=4bab8b33
+-/
 theorem kernel_hasDerivAt_z (a : ℝ) (n : ℕ) {z v : ℝ} (hz : 0 ≤ z) (hv : 0 < v) :
     HasDerivAt (fun z => kernel a n z v)
       ((1 - a - (n : ℝ)) * kernel a (n + 1) z v) z := by
@@ -92,6 +116,9 @@ theorem kernel_hasDerivAt_z (a : ℝ) (n : ℕ) {z v : ℝ} (hz : 0 ≤ z) (hv :
   rw [he]
   ring
 
+/--
+@isnad1 id=lt.2h3v.s5.4fde6d2d8a5a from=translated src=- shape=789ee83e vocab=148dc7e3
+-/
 theorem moment_pos {a : ℝ} (ha : 1 < a) (n : ℕ) {z : ℝ} (hz : 0 ≤ z) :
     0 < moment a n z := by
   have hs : Function.support (kernel a n z) ∩ Ioi 0 = Ioi 0 := by
@@ -106,6 +133,9 @@ theorem moment_pos {a : ℝ} (ha : 1 < a) (n : ℕ) {z : ℝ} (hz : 0 ≤ z) :
     exact (kernel_pos a n hz hv).le
   · exact kernel_integrable ha n hz
 
+/--
+@isnad1 id=le.2h3v.s5.88074f11ab31 from=translated src=- shape=b3df9791 vocab=08e0edca
+-/
 theorem moment_le_gamma {a : ℝ} (ha : 1 < a) (n : ℕ) {z : ℝ} (hz : 0 ≤ z) :
     moment a n z ≤ Real.Gamma (a + (n : ℝ)) := by
   have hga : 0 < a + (n : ℝ) := by positivity
@@ -114,25 +144,39 @@ theorem moment_le_gamma {a : ℝ} (ha : 1 < a) (n : ℕ) {z : ℝ} (hz : 0 ≤ z
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with v hv
   exact kernel_le_gamma ha n hz hv
 
+/--
+@isnad1 id=eq.1h2v.s5.7a27ceb039a8 from=translated src=- shape=d40df63c vocab=2d02a916
+-/
 theorem moment_zero {a : ℝ} (ha : 1 < a) (n : ℕ) :
     moment a n 0 = Real.Gamma (a + (n : ℝ)) := by
   have hga : 0 < a + (n : ℝ) := by positivity
   simp only [moment, kernel, zero_mul, add_zero, Real.one_rpow, mul_one]
   exact (Real.Gamma_eq_integral hga).symm
 
+/--
+@isnad1 id=lt.2h2v.s5.4728a8ae9446 from=translated src=- shape=42f03e2c vocab=f3fa57a5
+-/
 theorem profile_pos {a z : ℝ} (ha : 1 < a) (hz : 0 ≤ z) : 0 < profile a z :=
   mul_pos (inv_pos.mpr (Real.Gamma_pos_of_pos (zero_lt_one.trans ha))) (moment_pos ha 0 hz)
 
+/--
+@isnad1 id=eq.1h1v.s4.bc1cd329a666 from=translated src=- shape=cb752352 vocab=190c5d07
+-/
 theorem profile_zero {a : ℝ} (ha : 1 < a) : profile a 0 = 1 := by
   rw [profile, moment_zero ha]
   simp [(Real.Gamma_pos_of_pos (zero_lt_one.trans ha)).ne']
 
+/--
+@isnad1 id=le.2h2v.s5.363436e0ce57 from=translated src=- shape=fe11b30f vocab=f3fa57a5
+-/
 theorem profile_le_one {a z : ℝ} (ha : 1 < a) (hz : 0 ≤ z) : profile a z ≤ 1 := by
   have h := mul_le_mul_of_nonneg_left (moment_le_gamma ha 0 hz)
     (inv_pos.mpr (Real.Gamma_pos_of_pos (zero_lt_one.trans ha))).le
   simpa [profile, (Real.Gamma_pos_of_pos (zero_lt_one.trans ha)).ne'] using h
 
-/-- Continuity includes the endpoint, by a bound independent of `z ≥ 0`.-/
+/-- Continuity includes the endpoint, by a bound independent of `z ≥ 0`.
+@isnad1 id=continuo.1h2v.s5.5f5c392068ae from=translated src=- shape=ffb02290 vocab=74879c89
+-/
 theorem moment_continuousOn {a : ℝ} (ha : 1 < a) (n : ℕ) :
     ContinuousOn (moment a n) (Ici 0) := by
   apply continuousOn_of_dominated
@@ -160,13 +204,22 @@ def profileJet (a : ℝ) (n : ℕ) (z : ℝ) : ℝ :=
 def boundaryTerm (a z v : ℝ) : ℝ :=
   Real.exp (-v) * v ^ a * (1 + z * v) ^ (-a)
 
+/--
+@isnad1 id=eq.1h2v.s6.32195e4b91c6 from=translated src=- shape=c63cbc60 vocab=4daac01f
+-/
 theorem rpow_add_two {x : ℝ} (hx : 0 < x) (p : ℝ) :
     x ^ (p + 2) = x ^ p * x ^ (2 : ℕ) := by
   rw [Real.rpow_add hx, Real.rpow_two]
 
+/--
+@isnad1 id=eq.1h2v.s5.9584a34d2a14 from=translated src=- shape=e2835091 vocab=ddbb174b
+-/
 theorem boundaryTerm_zero {a : ℝ} (ha : 1 < a) (z : ℝ) : boundaryTerm a z 0 = 0 := by
   simp [boundaryTerm, Real.zero_rpow (ne_of_gt (zero_lt_one.trans ha))]
 
+/--
+@isnad1 id=tendsto.2h2v.s5.36a08f5a444e from=translated src=- shape=8029a5f7 vocab=0d790046
+-/
 theorem boundaryTerm_tendsto_zero {a z : ℝ} (ha : 1 < a) (hz : 0 ≤ z) :
     Tendsto (boundaryTerm a z) atTop (𝓝 0) := by
   apply squeeze_zero_norm' (a := fun v : ℝ => Real.exp (-v) * v ^ a)
@@ -183,6 +236,9 @@ theorem boundaryTerm_tendsto_zero {a z : ℝ} (ha : 1 < a) (hz : 0 ≤ z) :
 
 /-! ## Strict slope control and a quantitative first-order estimate -/
 
+/--
+@isnad1 id=lt.2h3v.s6.3e7f72ec356e from=translated src=- shape=2c4d058f vocab=e9491853
+-/
 theorem kernel_slope_gap_pos (a : ℝ) {z v : ℝ} (hz : 0 ≤ z) (hv : 0 < v) :
     0 < kernel a 0 z v - z * kernel a 1 z v := by
   have hv1 : v ^ a = v ^ (a - 1) * v := by
@@ -202,6 +258,9 @@ theorem kernel_slope_gap_pos (a : ℝ) {z v : ℝ} (hz : 0 ≤ z) (hv : 0 < v) :
   exact mul_pos (mul_pos (Real.exp_pos _) (Real.rpow_pos_of_pos hv _))
     (Real.rpow_pos_of_pos (base_pos hz hv.le) _)
 
+/--
+@isnad1 id=lt.2h2v.s6.723afae7d152 from=translated src=- shape=67f10091 vocab=e3121005
+-/
 theorem moment_slope_gap_pos {a z : ℝ} (ha : 1 < a) (hz : 0 ≤ z) :
     0 < moment a 0 z - z * moment a 1 z := by
   let f := fun v => kernel a 0 z v - z * kernel a 1 z v
@@ -243,6 +302,9 @@ def spatialSecond (a τ s : ℝ) : ℝ :=
       2 * (spatialExponent a - 1) * (2 * τ / s) * profileJet a 1 (2 * τ / s) +
       (2 * τ / s) ^ 2 * profileJet a 2 (2 * τ / s))
 
+/--
+@isnad1 id=hasderiv.1h2v.s6.e8165319a82c from=translated src=- shape=6f7e0109 vocab=9df46e10
+-/
 theorem ratio_hasDerivAt {τ s : ℝ} (hs : 0 < s) :
     HasDerivAt (fun s => 2 * τ / s) (-(2 * τ) / s ^ 2) s := by
   simpa only [id_eq, zero_mul, mul_one, zero_sub] using
@@ -256,18 +318,25 @@ def radialFirst (a τ r : ℝ) : ℝ := spatialFirst a τ (r ^ 2 / 2) * r
 def radialSecond (a τ r : ℝ) : ℝ :=
   spatialSecond a τ (r ^ 2 / 2) * r ^ 2 + spatialFirst a τ (r ^ 2 / 2)
 
+/--
+@isnad1 id=hasderiv.0h1v.s6.3b23ef0f10c6 from=translated src=- shape=a5b4493c vocab=6ab2fa95
+-/
 theorem radiusSquared_hasDerivAt (r : ℝ) :
     HasDerivAt (fun r : ℝ => r ^ 2 / 2) r r := by
   convert! ((hasDerivAt_id r).pow 2).div_const 2 using 1
   simp
 
-/-- This is exactly the displayed integral in Lemma 4.4.-/
+/-- This is exactly the displayed integral in Lemma 4.4.
+@isnad1 id=eq.0h2v.s7.55ad0eee42aa from=translated src=- shape=4980f584 vocab=4338c6b2
+-/
 theorem profile_eq_integral (a z : ℝ) :
     profile a z = (Real.Gamma a)⁻¹ *
       ∫ v in Ioi (0 : ℝ), Real.exp (-v) * v ^ (a - 1) * (1 + z * v) ^ (1 - a) := by
   simp only [profile, moment, kernel, Nat.cast_zero, add_zero, sub_zero]
 
-/-- The physical power is exactly `s^(-A)`, where `A = 1/2 + h`.-/
+/-- The physical power is exactly `s^(-A)`, where `A = 1/2 + h`.
+@isnad1 id=eq.0h3v.s7.fd5e964f46f5 from=translated src=- shape=cdc44143 vocab=3458e6fb
+-/
 theorem radialProfile_source_formula (h τ r : ℝ) :
     radialProfile (1 + h) τ r =
       (r ^ 2 / 2) ^ (-(1 / 2 + h)) * profile (1 + h) (2 * τ / (r ^ 2 / 2)) := by

@@ -23,12 +23,18 @@ def postBilinear {k : ℕ} (A : E →L[ℝ] F →L[ℝ] G) (u : CK (E := E) k) (
   ofContDiffOn (fun η => A (extend (value k u) η) (extend (value k v) η))
     ((A.contDiff.comp_contDiffOn (contDiffOn u)).clm_apply (contDiffOn v))
 
+/--
+@isnad1 id=eq.0h8v.s11.6abe3c2b247c from=translated src=- shape=c4595d96 vocab=471ddf7b
+-/
 @[simp] theorem postBilinear_value {k : ℕ} (A : E →L[ℝ] F →L[ℝ] G)
     (u : CK (E := E) k) (v : CK (E := F) k) (x : I) :
     value k (postBilinear A u v) x = A (value k u x) (value k v x) := by
   change A (extend (value k u) x) (extend (value k v) x) = _
   rw [extend_apply, extend_apply]
 
+/--
+@isnad1 id=le.0h7v.s9.edda6536cff5 from=translated src=- shape=b703a7b1 vocab=812abb4a
+-/
 theorem norm_postBilinear_le {k : ℕ} (A : E →L[ℝ] F →L[ℝ] G)
     (u : CK (E := E) k) (v : CK (E := F) k) :
     ‖postBilinear A u v‖ ≤ ‖A‖*(2:ℝ)^k*‖u‖*‖v‖ := by
@@ -94,6 +100,9 @@ def bilinear (k : ℕ) (A : E →L[ℝ] F →L[ℝ] G) :
     (bilinearLinear k A) (‖A‖*(2:ℝ)^k)
     (fun u v => norm_postBilinear_le A u v)
 
+/--
+@isnad1 id=eq.0h7v.s11.2cf312935a49 from=translated src=- shape=cf46f45a vocab=95a178e3
+-/
 @[simp] theorem bilinear_apply (k : ℕ) (A : E →L[ℝ] F →L[ℝ] G)
     (u : CK (E := E) k) (v : CK (E := F) k) : bilinear k A u v = postBilinear A u v := rfl
 
@@ -102,6 +111,9 @@ def coefficientOperator (k : ℕ) (B : ℝ → E →L[ℝ] F) (hB : ContDiffOn �
     CK (E := E) k →L[ℝ] CK (E := F) k :=
   bilinear k (ContinuousLinearMap.apply ℝ F).flip (ofContDiffOn B hB)
 
+/--
+@isnad1 id=eq.1h6v.s10.77129b36c61f from=translated src=- shape=11e2b5b8 vocab=90ebcccd
+-/
 @[simp] theorem coefficientOperator_value (k : ℕ) (B : ℝ → E →L[ℝ] F)
     (hB : ContDiffOn ℝ k B I) (f : CK (E := E) k) (x : I) :
     value k (coefficientOperator k B hB f) x = B x (value k f x) := by
@@ -113,6 +125,9 @@ def quadraticOperator (k : ℕ) (A : ℝ → E →L[ℝ] F →L[ℝ] G)
     (hA : ContDiffOn ℝ k A I) : CK (E := E) k →L[ℝ] CK (E := F) k →L[ℝ] CK (E := G) k :=
   (bilinear k (ContinuousLinearMap.apply ℝ G).flip).comp (coefficientOperator k A hA)
 
+/--
+@isnad1 id=eq.1h8v.s12.b2ab53c71d93 from=translated src=- shape=f201896a vocab=4391d27a
+-/
 @[simp] theorem quadraticOperator_value (k : ℕ) (A : ℝ → E →L[ℝ] F →L[ℝ] G)
     (hA : ContDiffOn ℝ k A I) (f : CK (E := E) k) (g : CK (E := F) k) (x : I) :
     value k (quadraticOperator k A hA f g) x = A x (value k f x) (value k g x) := by
@@ -120,6 +135,9 @@ def quadraticOperator (k : ℕ) (A : ℝ → E →L[ℝ] F →L[ℝ] G)
   rw [bilinear_apply, postBilinear_value, coefficientOperator_value]
   rfl
 
+/--
+@isnad1 id=eq.2h6v.s10.dcb528f8980e from=translated src=- shape=a738c514 vocab=2d80083d
+-/
 @[simp] theorem lower_coefficientOperator {k l : ℕ} (h : l ≤ k)
     (B : ℝ → E →L[ℝ] F) (hB : ContDiffOn ℝ k B I) (f : CK (E := E) k) :
     lower h (coefficientOperator k B hB f) =
@@ -129,6 +147,9 @@ def quadraticOperator (k : ℕ) (A : ℝ → E →L[ℝ] F →L[ℝ] G)
   intro x
   simp only [lower_apply, lowerValue_value, coefficientOperator_value]
 
+/--
+@isnad1 id=eq.2h8v.s12.1c9b41f60d7d from=translated src=- shape=70416a61 vocab=dbda2c53
+-/
 @[simp] theorem lower_quadraticOperator {k l : ℕ} (h : l ≤ k)
     (A : ℝ → E →L[ℝ] F →L[ℝ] G) (hA : ContDiffOn ℝ k A I)
     (f : CK (E := E) k) (g : CK (E := F) k) :
@@ -143,6 +164,9 @@ def quadraticOperator (k : ℕ) (A : ℝ → E →L[ℝ] F →L[ℝ] G)
 def constant (k : ℕ) (a : E) : CK (E := E) k :=
   ofContDiffOn (fun _ => a) contDiffOn_const
 
+/--
+@isnad1 id=eq.0h4v.s9.28696f0c9777 from=translated src=- shape=780a8cb0 vocab=2b97dbdb
+-/
 @[simp] theorem constant_value (k : ℕ) (a : E) (x : I) : value k (constant k a) x = a := rfl
 
 end NavierStokes.ClosedIntervalCk

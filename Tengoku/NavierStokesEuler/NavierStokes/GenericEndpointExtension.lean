@@ -45,12 +45,18 @@ noncomputable def normalIter (s : Set (ℝ × X)) (f : (ℝ × X) → V) : ℕ �
   | n + 1 => directional s (normalIter s f n) timeVector
 
 omit [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=contdiff.2h5v.s7.3d26d500dafe from=translated src=- shape=f9f2c0d4 vocab=cb662bb9
+-/
 theorem directional_contDiffOn {s : Set (ℝ × X)} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s) (v : (ℝ × X)) :
     ContDiffOn ℝ ∞ (directional s f v) s :=
   (hf.fderivWithin hs infty_add_one_le).clm_apply contDiffOn_const
 
 omit [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=contdiff.2h5v.s7.8f3822e9f6dc from=translated src=- shape=b8685a59 vocab=b01bcf0a
+-/
 theorem normalIter_contDiffOn {s : Set (ℝ × X)} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s) (n : ℕ) :
     ContDiffOn ℝ ∞ (normalIter s f n) s := by
@@ -60,7 +66,9 @@ theorem normalIter_contDiffOn {s : Set (ℝ × X)} {f : (ℝ × X) → V}
 
 omit [FiniteDimensional ℝ X] in
 /-- Schwarz's theorem commutes two fixed directional derivatives on a
-regular closed domain; no symmetry of full higher tensors is assumed.-/
+regular closed domain; no symmetry of full higher tensors is assumed.
+@isnad1 id=eq.4h7v.s8.de5729036795 from=translated src=- shape=1b760b29 vocab=cc6dd77e
+-/
 theorem directional_commute {s : Set (ℝ × X)} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s)
     (hregular : s ⊆ closure (interior s)) {z : (ℝ × X)} (hz : z ∈ s)
@@ -81,7 +89,9 @@ theorem directional_commute {s : Set (ℝ × X)} {f : (ℝ × X) → V}
     hs (hregular hz) hz).eq w v
 
 omit [FiniteDimensional ℝ X] in
-/-- Any fixed directional derivative commutes with every normal iterate.-/
+/-- Any fixed directional derivative commutes with every normal iterate.
+@isnad1 id=eqon.3h6v.s7.1c38e34ee3a9 from=translated src=- shape=47385f22 vocab=144c2890
+-/
 theorem normalIter_directional {s : Set (ℝ × X)} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s)
     (hregular : s ⊆ closure (interior s)) (v : (ℝ × X)) (n : ℕ) :
@@ -100,7 +110,9 @@ theorem normalIter_directional {s : Set (ℝ × X)} {f : (ℝ × X) → V}
 
 omit [FiniteDimensional ℝ X] in
 /-- The joint normal iterates equal the genuine one-dimensional derivatives
-of the time slice, including at a one-sided boundary.-/
+of the time slice, including at a one-sided boundary.
+@isnad1 id=eqon.2h6v.s7.065c0c0b3d0e from=translated src=- shape=3b20d830 vocab=9dd18885
+-/
 theorem time_slice_iteratedDerivWithin {I : Set ℝ} {f : (ℝ × X) → V}
     (hI : UniqueDiffOn ℝ I) (hf : ContDiffOn ℝ ∞ f (I ×ˢ univ))
     (x : X) (n : ℕ) :
@@ -125,7 +137,9 @@ theorem time_slice_iteratedDerivWithin {I : Set ℝ} {f : (ℝ × X) → V}
 
 omit [FiniteDimensional ℝ X] in
 /-- Matching boundary values gives matching tangential derivatives; together
-with the first normal derivative this determines the full Frechet derivative.-/
+with the first normal derivative this determines the full Frechet derivative.
+@isnad1 id=eq.6h8v.s9.c0c0b38b3bdf from=translated src=- shape=da96006d vocab=88bba8b8
+-/
 theorem boundary_fderiv_eq {s t : Set (ℝ × X)} {f g : (ℝ × X) → V} {T : ℝ}
     (hf : ContDiffOn ℝ ∞ f s) (hg : ContDiffOn ℝ ∞ g t)
     (hBs : ∀ x : X, (T, x) ∈ s) (hBt : ∀ x : X, (T, x) ∈ t)
@@ -159,7 +173,9 @@ theorem boundary_fderiv_eq {s t : Set (ℝ × X)} {f g : (ℝ × X) → V} {T : 
 omit [FiniteDimensional ℝ X] in
 /-- Matching normal trace functions implies matching normal traces after
 any directional derivative. The proof derives, rather than assumes, the
-necessary tangential and mixed derivative equalities.-/
+necessary tangential and mixed derivative equalities.
+@isnad1 id=eq.9h10v.s8.661c3c929549 from=translated src=- shape=040a0627 vocab=651f97d4
+-/
 theorem normal_match_directional {s t : Set (ℝ × X)} {f g : (ℝ × X) → V} {T : ℝ}
     (hf : ContDiffOn ℝ ∞ f s) (hg : ContDiffOn ℝ ∞ g t)
     (hs : UniqueDiffOn ℝ s) (ht : UniqueDiffOn ℝ t)
@@ -179,26 +195,41 @@ noncomputable def past (T : ℝ) : Set (ℝ × X) := Iic T ×ˢ univ
 noncomputable def future (T : ℝ) : Set (ℝ × X) := Ici T ×ˢ univ
 
 omit [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=uniquedi.0h2v.s6.bf1af98980da from=translated src=- shape=704cb3df vocab=a8a229da
+-/
 theorem past_uniqueDiff (T : ℝ) : UniqueDiffOn ℝ (past (X := X) T) :=
   (uniqueDiffOn_Iic T).prod uniqueDiffOn_univ
 
 omit [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=uniquedi.0h2v.s6.f3d3b84ee9ba from=translated src=- shape=704cb3df vocab=e6a40190
+-/
 theorem future_uniqueDiff (T : ℝ) : UniqueDiffOn ℝ (future (X := X) T) :=
   (uniqueDiffOn_Ici T).prod uniqueDiffOn_univ
 
 omit [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=le.0h2v.s6.23e970824e9b from=translated src=- shape=e3372358 vocab=9b478684
+-/
 theorem past_regular (T : ℝ) : past (X := X) T ⊆ closure (interior (past T)) := by
   simp only [past, interior_prod_eq, interior_Iic,
     interior_univ, closure_prod_eq, closure_Iio, closure_univ]
   exact Subset.rfl
 
 omit [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=le.0h2v.s6.60fca14428fa from=translated src=- shape=e3372358 vocab=6a57ac27
+-/
 theorem future_regular (T : ℝ) : future (X := X) T ⊆ closure (interior (future T)) := by
   simp only [future, interior_prod_eq, interior_Ici, interior_univ, closure_prod_eq,
     closure_Ioi, closure_univ]
   exact Subset.rfl
 
 omit [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=eq.0h2v.s4.e6eb6d7febdc from=translated src=- shape=7d4a93c6 vocab=203c6ddc
+-/
 theorem past_union_future (T : ℝ) : past (X := X) T ∪ future T = univ := by
   ext z
   simp only [past, future, mem_union, mem_prod,
@@ -210,12 +241,18 @@ noncomputable def glue {W : Type*} (T : ℝ) (f g : (ℝ × X) → W) (z : (ℝ 
   if z.1 ≤ T then f z else g z
 
 omit [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=eqon.0h5v.s5.4ec3c739b202 from=translated src=- shape=c40b4eda vocab=0d29ad21
+-/
 theorem glue_eqOn_past {W : Type*} (T : ℝ) (f g : (ℝ × X) → W) :
     EqOn (glue T f g) f (past T) := by
   intro z hz
   exact ite_eq_left hz.1
 
 omit [NormedAddCommGroup X] [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=eqon.1h5v.s5.39a8f9fe4337 from=translated src=- shape=897d815a vocab=5d6dbcc4
+-/
 theorem glue_eqOn_future {W : Type*} {T : ℝ} {f g : (ℝ × X) → W}
     (hvalue : ∀ x : X, f (T, x) = g (T, x)) :
     EqOn (glue T f g) g (future T) := by
@@ -227,7 +264,9 @@ theorem glue_eqOn_future {W : Type*} {T : ℝ} {f g : (ℝ × X) → W}
   · exact ite_eq_right h
 
 omit [FiniteDimensional ℝ X] in
-/-- Actual full Frechet derivatives glue when their boundary values match.-/
+/-- Actual full Frechet derivatives glue when their boundary values match.
+@isnad1 id=hasfderi.4h8v.s9.45e3ed9fc7b3 from=translated src=- shape=d4104356 vocab=a2de3cb0
+-/
 theorem hasFDerivAt_glue {T : ℝ} {f g : (ℝ × X) → V}
     {df dg : (ℝ × X) → (ℝ × X) →L[ℝ] V}
     (hf : ∀ z ∈ past T, HasFDerivWithinAt f (df z) (past T) z)
@@ -261,7 +300,9 @@ theorem hasFDerivAt_glue {T : ℝ} {f g : (ℝ × X) → V}
 
 omit [FiniteDimensional ℝ X] in
 /-- First-order joint gluing needs only value and first normal-derivative
-matching; spatial derivative matching is a consequence.-/
+matching; spatial derivative matching is a consequence.
+@isnad1 id=hasfderi.4h6v.s9.2570c64be376 from=translated src=- shape=8e705810 vocab=b44a3467
+-/
 theorem hasFDerivAt_glue_of_normal {T : ℝ} {f g : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (hg : ContDiffOn ℝ ∞ g (future T))
     (hvalue : ∀ x : X, f (T, x) = g (T, x))
@@ -279,7 +320,9 @@ theorem hasFDerivAt_glue_of_normal {T : ℝ} {f g : (ℝ × X) → V}
       (fun x => ⟨mem_Ici.mpr (le_refl T), mem_univ x⟩) hvalue hnormal
 
 /-- Finite-order induction from all matching normal jets. The induction
-keeps the codomain fixed and differentiates in each spacetime direction.-/
+keeps the codomain fixed and differentiates in each spacetime direction.
+@isnad1 id=contdiff.3h6v.s8.ac126bb6638f from=translated src=- shape=63fc6eed vocab=987825a6
+-/
 theorem contDiff_glue_finite {T : ℝ} {f g : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (hg : ContDiffOn ℝ ∞ g (future T))
     (hmatch : ∀ n : ℕ, ∀ x : X,
@@ -311,7 +354,9 @@ theorem contDiff_glue_finite {T : ℝ} {f g : (ℝ × X) → V}
 
 /-- Joint `C∞` gluing, expressed in actual one-sided time-slice jets.
 No matching of mixed Frechet tensors is assumed: it is derived from the
-normal trace functions and Schwarz's theorem.-/
+normal trace functions and Schwarz's theorem.
+@isnad1 id=contdiff.3h5v.s8.cf5fc608a25c from=translated src=- shape=b2df1ca9 vocab=a41d6b63
+-/
 theorem contDiff_glue {T : ℝ} {f g : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (hg : ContDiffOn ℝ ∞ g (future T))
     (hmatch : ∀ n : ℕ, ∀ x : X,
@@ -332,6 +377,9 @@ noncomputable def normalTrace (T : ℝ) (f : (ℝ × X) → V) (n : ℕ) (x : X)
   normalIter (past T) f n (T, x)
 
 omit [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=contdiff.1h5v.s6.33a9d5049b96 from=translated src=- shape=fa6a3952 vocab=2eae86f5
+-/
 theorem normalTrace_contDiff {T : ℝ} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (n : ℕ) :
     ContDiff ℝ ∞ (normalTrace T f n) := by
@@ -340,6 +388,9 @@ theorem normalTrace_contDiff {T : ℝ} {f : (ℝ × X) → V}
     (fun x => show (T, x) ∈ past T from ⟨le_refl T, mem_univ x⟩)
 
 omit [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=eq.1h6v.s6.57a6464b1759 from=translated src=- shape=d9786bc5 vocab=618403ca
+-/
 theorem normalTrace_eq_time_jet {T : ℝ} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (n : ℕ) (x : X) :
     normalTrace T f n x = iteratedDerivWithin n (fun t => f (t, x)) (Iic T) T :=
@@ -347,6 +398,9 @@ theorem normalTrace_eq_time_jet {T : ℝ} {f : (ℝ × X) → V}
     (mem_Iic.mpr (le_refl T))).symm
 
 omit [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=eq.2h7v.s7.77b5b8524fe2 from=translated src=- shape=d908e063 vocab=f8deb0bf
+-/
 theorem normalTrace_add_period {T : ℝ} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (p : X)
     (hperiod : ∀ t ≤ T, ∀ x : X, f (t, x + p) = f (t, x)) (n : ℕ) (x : X) :
@@ -365,6 +419,9 @@ noncomputable def smoothExtension (T : ℝ) (f : (ℝ × X) → V) (hf : ContDif
   glue T f (SpatialBorelExtension.rightExtension (normalTrace T f)
     (normalTrace_contDiff hf) T)
 
+/--
+@isnad1 id=contdiff.1h4v.s7.cb5e752ab6e4 from=translated src=- shape=8763717e vocab=21a8ff96
+-/
 theorem smoothExtension_contDiff {T : ℝ} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) : ContDiff ℝ ∞ (smoothExtension T f hf) := by
   apply contDiff_glue hf
@@ -375,11 +432,17 @@ theorem smoothExtension_contDiff {T : ℝ} {f : (ℝ × X) → V}
   exact (normalTrace_eq_time_jet hf n x).symm
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eqon.1h4v.s6.8d3628732015 from=translated src=- shape=06ea75e7 vocab=a658024a
+-/
 theorem smoothExtension_eqOn_past {T : ℝ} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) : EqOn (smoothExtension T f hf) f (past T) :=
   glue_eqOn_past T f _
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h6v.s7.87d9c8200000 from=translated src=- shape=33170c7a vocab=ef8ca163
+-/
 theorem smoothExtension_zero_from {T : ℝ} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) {t : ℝ} (ht : T + 1 ≤ t) (x : X) :
     smoothExtension T f hf (t, x) = 0 := by
@@ -388,7 +451,9 @@ theorem smoothExtension_zero_from {T : ℝ} {f : (ℝ × X) → V}
   exact SpatialBorelExtension.rightExtension_zero_from (normalTrace T f)
     (normalTrace_contDiff hf) T ht x
 
-/-- Every full mixed jet on the past, including the boundary, is preserved.-/
+/-- Every full mixed jet on the past, including the boundary, is preserved.
+@isnad1 id=eq.2h6v.s8.e3c5b7419606 from=translated src=- shape=cbf58066 vocab=4e44c568
+-/
 theorem smoothExtension_iteratedFDeriv {T : ℝ} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (n : ℕ) {z : (ℝ × X)} (hz : z ∈ past T) :
     iteratedFDeriv ℝ n (smoothExtension T f hf) z = iteratedFDerivWithin ℝ n f (past T) z := by
@@ -397,6 +462,9 @@ theorem smoothExtension_iteratedFDeriv {T : ℝ} {f : (ℝ × X) → V}
   exact iteratedFDerivWithin_congr (smoothExtension_eqOn_past hf) hz n
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h7v.s7.d380655cb03e from=translated src=- shape=12f2b8f2 vocab=ef8ca163
+-/
 theorem smoothExtension_add_period {T : ℝ} {f : (ℝ × X) → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (p : X)
     (hperiod : ∀ t ≤ T, ∀ x : X, f (t, x + p) = f (t, x)) (t : ℝ) (x : X) :
@@ -427,7 +495,9 @@ variable {Y V : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 
 omit [NormedSpace ℝ Y] [NormedSpace ℝ V] in
 /-- Uniform continuity makes the actual values Cauchy at every point of the
-closure. Completeness supplies a limit; it is not an input assumption.-/
+closure. Completeness supplies a limit; it is not an input assumption.
+@isnad1 id=ex.2h5v.s6.769887d71dbf from=translated src=- shape=1fe63385 vocab=510c092d
+-/
 theorem exists_limit_of_uniformContinuousOn {s : Set Y} {f : Y → V}
     (hf : UniformContinuousOn f s) {x : Y} (hx : x ∈ closure s) :
     ∃ v : V, Tendsto f (𝓝[s] x) (𝓝 v) := by
@@ -440,7 +510,9 @@ theorem exists_limit_of_uniformContinuousOn {s : Set Y} {f : Y → V}
   simpa only [Filter.prod_principal_principal] using Filter.prod_mono hp hp
 
 omit [CompleteSpace V] in
-/-- The genuine joint derivatives are differentiable inside the open set.-/
+/-- The genuine joint derivatives are differentiable inside the open set.
+@isnad1 id=hasfderi.3h6v.s9.2c869a3acdfb from=translated src=- shape=656ea3fa vocab=6f9b0134
+-/
 theorem actualJet_hasFDerivAt {s : Set Y} {f : Y → V}
     (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s) (n : ℕ) {x : Y} (hx : x ∈ s) :
     HasFDerivAt (iteratedFDeriv ℝ n f)
@@ -453,7 +525,9 @@ theorem actualJet_hasFDerivAt {s : Set Y} {f : Y → V}
 
 omit [CompleteSpace V] in
 /-- A bound for derivative `n+1` controls differences of the actual `n`-th
-joint derivative on the convex set.-/
+joint derivative on the convex set.
+@isnad1 id=uniformc.4h5v.s8.d20bf62a2412 from=translated src=- shape=7c9703b7 vocab=db4f9e76
+-/
 theorem actualJet_uniformContinuousOn {s : Set Y} {f : Y → V}
     (hs : IsOpen s) (hc : Convex ℝ s) (hf : ContDiffOn ℝ ∞ f s)
     (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
@@ -475,6 +549,9 @@ theorem actualJet_uniformContinuousOn {s : Set Y} {f : Y → V}
 noncomputable def closureJet (s : Set Y) (f : Y → V) (n : ℕ) :
     Y → (Y[×n]→L[ℝ] V) := extendFrom s (iteratedFDeriv ℝ n f)
 
+/--
+@isnad1 id=tendsto.5h6v.s9.6598099d4144 from=translated src=- shape=f095a510 vocab=19e5aea9
+-/
 theorem closureJet_limit {s : Set Y} {f : Y → V}
     (hs : IsOpen s) (hc : Convex ℝ s) (hf : ContDiffOn ℝ ∞ f s)
     (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
@@ -483,6 +560,9 @@ theorem closureJet_limit {s : Set Y} {f : Y → V}
   tendsto_extendFrom (exists_limit_of_uniformContinuousOn
     (actualJet_uniformContinuousOn hs hc hf hb n) hx)
 
+/--
+@isnad1 id=continuo.4h5v.s8.0974a7f8600b from=translated src=- shape=db27d0dd vocab=702e17e8
+-/
 theorem closureJet_continuousOn {s : Set Y} {f : Y → V}
     (hs : IsOpen s) (hc : Convex ℝ s) (hf : ContDiffOn ℝ ∞ f s)
     (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
@@ -491,6 +571,9 @@ theorem closureJet_continuousOn {s : Set Y} {f : Y → V}
     (actualJet_uniformContinuousOn hs hc hf hb n) hx)
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.3h6v.s7.325964d592fa from=translated src=- shape=5269acc5 vocab=14ca054a
+-/
 theorem closureJet_eq {s : Set Y} {f : Y → V}
     (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s)
     (n : ℕ) {x : Y} (hx : x ∈ s) : closureJet s f n x = iteratedFDeriv ℝ n f x :=
@@ -498,6 +581,9 @@ theorem closureJet_eq {s : Set Y} {f : Y → V}
     (fun _ hy => (actualJet_hasFDerivAt hs hf n hy).continuousAt.continuousWithinAt) x hx
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eventual.3h6v.s7.19fdda662288 from=translated src=- shape=d7053ae7 vocab=3ed30608
+-/
 theorem closureJet_eventuallyEq {s : Set Y} {f : Y → V}
     (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s)
     (n : ℕ) {x : Y} (hx : x ∈ s) :
@@ -506,7 +592,9 @@ theorem closureJet_eventuallyEq {s : Set Y} {f : Y → V}
   exact closureJet_eq hs hf n hy
 
 /-- The mean-value theorem identifies the derivatives of the completed
-tensors on the boundary, including all mixed derivative directions.-/
+tensors on the boundary, including all mixed derivative directions.
+@isnad1 id=hasfderi.5h6v.s9.26688f520d4d from=translated src=- shape=d90acfad vocab=c36cffb1
+-/
 theorem closureJet_hasFDerivWithinAt {s : Set Y} {f : Y → V}
     (hs : IsOpen s) (hc : Convex ℝ s) (hf : ContDiffOn ℝ ∞ f s)
     (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C)
@@ -532,6 +620,9 @@ noncomputable def closedField (s : Set Y) (f : Y → V) (x : Y) : V :=
   (closureJet s f 0 x).curry0
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.3h5v.s6.3b6269412bfa from=translated src=- shape=adc49f5e vocab=20e977a1
+-/
 theorem closedField_eq {s : Set Y} {f : Y → V}
     (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s) {x : Y} (hx : x ∈ s) :
     closedField s f x = f x := by
@@ -539,7 +630,9 @@ theorem closedField_eq {s : Set Y} {f : Y → V}
   rfl
 
 /-- Actual uniform joint derivative bounds give joint smoothness on the
-closure. In particular no one-sided trace regularity is assumed.-/
+closure. In particular no one-sided trace regularity is assumed.
+@isnad1 id=contdiff.4h4v.s8.298850923feb from=translated src=- shape=39ea7838 vocab=7d8827e4
+-/
 theorem closedField_contDiffOn {s : Set Y} {f : Y → V}
     (hs : IsOpen s) (hc : Convex ℝ s) (hf : ContDiffOn ℝ ∞ f s)
     (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C) :
@@ -566,18 +659,30 @@ def openStrip : Set (ℝ × X) := Ioo (-1 : ℝ) 1 ×ˢ univ
 def closedStrip : Set (ℝ × X) := Icc (-1 : ℝ) 1 ×ˢ univ
 
 omit [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=isopen.0h1v.s4.385b85b96fef from=translated src=- shape=f06fbadd vocab=64f014e1
+-/
 theorem openStrip_isOpen : IsOpen (openStrip (X := X)) := isOpen_Ioo.prod isOpen_univ
 
 omit [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=convex.0h1v.s6.966fa78ffcbf from=translated src=- shape=7ad20000 vocab=e7838016
+-/
 theorem openStrip_convex : Convex ℝ (openStrip (X := X)) :=
   (convex_Ioo (-1 : ℝ) 1).prod convex_univ
 
 omit [NormedSpace ℝ X] [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=eq.0h1v.s5.da2597b36b0b from=translated src=- shape=0ed1881e vocab=be202cd0
+-/
 theorem closure_openStrip : closure (openStrip (X := X)) = closedStrip := by
   simp only [openStrip, closedStrip, closure_prod_eq,
     closure_Ioo (by norm_num : (-1 : ℝ) ≠ 1), closure_univ]
 
 omit [FiniteDimensional ℝ X] in
+/--
+@isnad1 id=contdiff.2h3v.s8.b012c2e26b5d from=translated src=- shape=71175c10 vocab=04134ae7
+-/
 theorem stripClosedField_contDiffOn {f : ℝ × X → V}
     (hf : ContDiffOn ℝ ∞ f openStrip)
     (hb : ∀ n : ℕ, ∃ C : ℝ, ∀ z ∈ openStrip, ‖iteratedFDeriv ℝ n f z‖ ≤ C) :
@@ -589,13 +694,22 @@ theorem stripClosedField_contDiffOn {f : ℝ × X → V}
 the identity for `t ≥ -1/2`.-/
 noncomputable def lowerClamp (t : ℝ) : ℝ := t * Real.smoothTransition (2 * t + 2)
 
+/--
+@isnad1 id=contdiff.0h0v.s5.393c02d54c86 from=translated src=- shape=3cea26be vocab=ffb326aa
+-/
 theorem lowerClamp_contDiff : ContDiff ℝ ∞ lowerClamp :=
   contDiff_id.mul (Real.smoothTransition.contDiff.comp
     ((contDiff_const.mul contDiff_id).add contDiff_const))
 
+/--
+@isnad1 id=eq.1h1v.s5.28cd45e4470c from=translated src=- shape=96d09867 vocab=00dd1c35
+-/
 theorem lowerClamp_eq {t : ℝ} (ht : -1 / 2 ≤ t) : lowerClamp t = t := by
   rw [lowerClamp, Real.smoothTransition.one_of_one_le (by linarith), mul_one]
 
+/--
+@isnad1 id=mem.1h1v.s5.290371b771d8 from=translated src=- shape=3ce810b3 vocab=e1f0f98d
+-/
 theorem lowerClamp_mem {t : ℝ} (ht : t ≤ 1) : lowerClamp t ∈ Icc (-1 : ℝ) 1 := by
   by_cases hlow : t ≤ -1
   · rw [lowerClamp, Real.smoothTransition.zero_of_nonpos (by linarith), mul_zero]
@@ -614,13 +728,18 @@ noncomputable def clamped (f : ℝ × X → V) (z : ℝ × X) : V :=
   f (lowerClamp z.1, z.2)
 
 omit [FiniteDimensional ℝ X] [CompleteSpace V] in
+/--
+@isnad1 id=contdiff.1h3v.s7.3174484c4787 from=translated src=- shape=0be31a54 vocab=1984fa89
+-/
 theorem clamped_contDiffOn {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip) :
     ContDiffOn ℝ ∞ (clamped f) (Gluing.past 1) :=
   hf.comp ((lowerClamp_contDiff.comp contDiff_fst).prodMk contDiff_snd).contDiffOn
     (fun z hz => ⟨lowerClamp_mem hz.1, mem_univ z.2⟩)
 
 omit [CompleteSpace V] in
-/-- Zero normal coefficients stay zero in the actual Borel series.-/
+/-- Zero normal coefficients stay zero in the actual Borel series.
+@isnad1 id=eq.2h6v.s7.28782171ce1b from=translated src=- shape=ce2fef9e vocab=744dd429
+-/
 theorem Gluing.smoothExtension_zero_fiber {T : ℝ} {f : ℝ × X → V}
     (hf : ContDiffOn ℝ ∞ f (Gluing.past T)) {x : X}
     (hz : ∀ t ≤ T, f (t, x) = 0) (t : ℝ) :
@@ -642,10 +761,16 @@ theorem Gluing.smoothExtension_zero_fiber {T : ℝ} {f : ℝ × X → V}
 noncomputable def upperClosed (f : ℝ × X → V) (hf : ContDiffOn ℝ ∞ f closedStrip) :
     ℝ × X → V := Gluing.smoothExtension 1 (clamped f) (clamped_contDiffOn hf)
 
+/--
+@isnad1 id=contdiff.1h3v.s7.85a130dd2320 from=translated src=- shape=d837fc76 vocab=47a2b522
+-/
 theorem upperClosed_contDiff {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip) :
     ContDiff ℝ ∞ (upperClosed f hf) := Gluing.smoothExtension_contDiff (clamped_contDiffOn hf)
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.3h5v.s7.14fc5c1025b0 from=translated src=- shape=a13a1148 vocab=8fdee987
+-/
 theorem upperClosed_eq {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip)
     {t : ℝ} (hlo : -1 / 2 ≤ t) (hhi : t ≤ 1) (x : X) : upperClosed f hf (t, x) = f (t, x) := by
   rw [upperClosed, Gluing.smoothExtension_eqOn_past (clamped_contDiffOn hf)
@@ -653,6 +778,9 @@ theorem upperClosed_eq {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStr
   simp only [clamped, lowerClamp_eq hlo]
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h5v.s7.8ce63e7f195d from=translated src=- shape=172d9299 vocab=a250c7cc
+-/
 theorem upperClosed_zero {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip)
     {x : X} (hz : ∀ t ∈ Icc (-1 : ℝ) 1, f (t, x) = 0) (t : ℝ) :
     upperClosed f hf (t, x) = 0 :=
@@ -660,6 +788,9 @@ theorem upperClosed_zero {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedS
     (fun _ hs => hz _ (lowerClamp_mem hs)) t
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h6v.s7.d2339608c28a from=translated src=- shape=1c07ae97 vocab=1ddce160
+-/
 theorem upperClosed_add_period {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip)
     (p : X) (hp : ∀ t ∈ Icc (-1 : ℝ) 1, ∀ x : X, f (t, x + p) = f (t, x))
     (t : ℝ) (x : X) : upperClosed f hf (t, x + p) = upperClosed f hf (t, x) :=
@@ -669,10 +800,16 @@ theorem upperClosed_add_period {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f c
 noncomputable def reflect (f : ℝ × X → V) (z : ℝ × X) : V := f (-z.1, z.2)
 
 omit [FiniteDimensional ℝ X] [CompleteSpace V] in
+/--
+@isnad1 id=contdiff.1h3v.s7.c9051ada731f from=translated src=- shape=b9a92a1c vocab=e5714cec
+-/
 theorem reflect_contDiff {f : ℝ × X → V} (hf : ContDiff ℝ ∞ f) :
     ContDiff ℝ ∞ (reflect f) := hf.comp (contDiff_fst.neg.prodMk contDiff_snd)
 
 omit [FiniteDimensional ℝ X] [CompleteSpace V] in
+/--
+@isnad1 id=contdiff.1h3v.s7.b8e16b9b69d0 from=translated src=- shape=c7a56015 vocab=0b41b51f
+-/
 theorem reflect_contDiffOn {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip) :
     ContDiffOn ℝ ∞ (reflect f) closedStrip := by
   apply hf.comp (contDiff_fst.neg.prodMk contDiff_snd).contDiffOn
@@ -684,11 +821,17 @@ theorem reflect_contDiffOn {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f close
 noncomputable def lowerClosed (f : ℝ × X → V) (hf : ContDiffOn ℝ ∞ f closedStrip) :
     ℝ × X → V := reflect (upperClosed (reflect f) (reflect_contDiffOn hf))
 
+/--
+@isnad1 id=contdiff.1h3v.s7.3f24fdd3c8df from=translated src=- shape=d837fc76 vocab=ac731ce3
+-/
 theorem lowerClosed_contDiff {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip) :
     ContDiff ℝ ∞ (lowerClosed f hf) :=
   reflect_contDiff (upperClosed_contDiff (reflect_contDiffOn hf))
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.3h5v.s7.2cdf5f781401 from=translated src=- shape=ef7f060d vocab=64a7f383
+-/
 theorem lowerClosed_eq {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip)
     {t : ℝ} (hlo : -1 ≤ t) (hhi : t ≤ 1 / 2) (x : X) : lowerClosed f hf (t, x) = f (t, x) := by
   change upperClosed (reflect f) (reflect_contDiffOn hf) (-t, x) = f (t, x)
@@ -696,6 +839,9 @@ theorem lowerClosed_eq {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStr
   simp only [reflect, neg_neg]
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h5v.s7.a2dcc191c4bd from=translated src=- shape=172d9299 vocab=65d97bd5
+-/
 theorem lowerClosed_zero {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip)
     {x : X} (hz : ∀ t ∈ Icc (-1 : ℝ) 1, f (t, x) = 0) (t : ℝ) :
     lowerClosed f hf (t, x) = 0 := by
@@ -704,6 +850,9 @@ theorem lowerClosed_zero {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedS
   exact hz (-s) ⟨by linarith [hs.2], by linarith [hs.1]⟩
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h6v.s7.57c5f6043ca8 from=translated src=- shape=1c07ae97 vocab=28e748e2
+-/
 theorem lowerClosed_add_period {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip)
     (p : X) (hp : ∀ t ∈ Icc (-1 : ℝ) 1, ∀ x : X, f (t, x + p) = f (t, x))
     (t : ℝ) (x : X) : lowerClosed f hf (t, x + p) = lowerClosed f hf (t, x) :=
@@ -717,6 +866,9 @@ noncomputable def closedStripExtension (f : ℝ × X → V)
   if z.1 ≤ 0 then lowerClosed f hf z else upperClosed f hf z
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h4v.s7.1129d4324306 from=translated src=- shape=bc619b4d vocab=140c0430
+-/
 theorem closedStripExtension_eq {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f closedStrip)
     {z : ℝ × X} (hz : z ∈ closedStrip) : closedStripExtension f hf z = f z := by
   rcases z with ⟨t, x⟩
@@ -726,6 +878,9 @@ theorem closedStripExtension_eq {f : ℝ × X → V} (hf : ContDiffOn ℝ ∞ f 
   · rw [closedStripExtension, ite_eq_right ht]
     exact upperClosed_eq hf (by linarith) hz.1.2 x
 
+/--
+@isnad1 id=contdiff.1h3v.s7.0168113d2ad4 from=translated src=- shape=d837fc76 vocab=4d0bad72
+-/
 theorem closedStripExtension_contDiff {f : ℝ × X → V}
     (hf : ContDiffOn ℝ ∞ f closedStrip) : ContDiff ℝ ∞ (closedStripExtension f hf) := by
   rw [contDiff_iff_contDiffAt]
@@ -744,6 +899,9 @@ theorem closedStripExtension_contDiff {f : ℝ × X → V}
     exact ite_eq_right (not_le_of_gt hy)
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h5v.s7.796081b37c5e from=translated src=- shape=172d9299 vocab=b75571e4
+-/
 theorem closedStripExtension_zero {f : ℝ × X → V}
     (hf : ContDiffOn ℝ ∞ f closedStrip) {x : X}
     (hz : ∀ t ∈ Icc (-1 : ℝ) 1, f (t, x) = 0) (t : ℝ) :
@@ -753,6 +911,9 @@ theorem closedStripExtension_zero {f : ℝ × X → V}
   · rw [closedStripExtension, ite_eq_right ht, upperClosed_zero hf hz]
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h6v.s7.72ebb122d09b from=translated src=- shape=1c07ae97 vocab=ae1dd15d
+-/
 theorem closedStripExtension_add_period {f : ℝ × X → V}
     (hf : ContDiffOn ℝ ∞ f closedStrip) (p : X)
     (hp : ∀ t ∈ Icc (-1 : ℝ) 1, ∀ x : X, f (t, x + p) = f (t, x))
@@ -765,6 +926,9 @@ theorem closedStripExtension_add_period {f : ℝ × X → V}
     exact upperClosed_add_period hf p hp t x
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h5v.s7.e0e7362c1a6e from=translated src=- shape=6d21430e vocab=8aed4b3e
+-/
 theorem closedStripExtension_zero_parameter {f : ℝ × X → V}
     (hf : ContDiffOn ℝ ∞ f closedStrip) {t : ℝ} (ht : 2 ≤ |t|) (x : X) :
     closedStripExtension f hf (t, x) = 0 := by

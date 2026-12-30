@@ -28,7 +28,9 @@ def PowerFlat (l : Filter α) (q f : α → ℝ) : Prop :=
 
 /-- An exact scalar estimate: `n + loss` powers of smallness absorb `loss`
 powers in a nonzero denominator. No assumption that the scale is small is
-needed for this algebraic step.-/
+needed for this algebraic step.
+@isnad1 id=le.2h5v.s6.cc724b9e2908 from=translated src=- shape=10deb85c vocab=ca5c4559
+-/
 theorem fixed_power_loss_bound {x scale C : ℝ} {n loss : ℕ}
     (hscale : scale ≠ 0) (hx : |x| ≤ C * |scale| ^ (n + loss)) :
     |x / scale ^ loss| ≤ C * |scale| ^ n := by
@@ -36,7 +38,9 @@ theorem fixed_power_loss_bound {x scale C : ℝ} {n loss : ℕ}
   apply (div_le_iff₀ (pow_pos (abs_pos.mpr hscale) loss)).2
   simpa only [pow_add, mul_assoc] using hx
 
-/-- Arbitrary power decay persists after any fixed inverse-power loss.-/
+/-- Arbitrary power decay persists after any fixed inverse-power loss.
+@isnad1 id=powerfla.2h5v.s6.248bfadc19ae from=translated src=- shape=4d23d498 vocab=fa12fe7b
+-/
 theorem PowerFlat.div_pow (hf : PowerFlat l q f)
     (hq : ∀ᶠ x in l, q x ≠ 0) (loss : ℕ) :
     PowerFlat l q (fun x => f x / q x ^ loss) := by
@@ -46,7 +50,9 @@ theorem PowerFlat.div_pow (hf : PowerFlat l q f)
   filter_upwards [hq, hbound] with x hx hfx
   exact fixed_power_loss_bound hx hfx
 
-/-- Flat estimates are stable under finite addition.-/
+/-- Flat estimates are stable under finite addition.
+@isnad1 id=powerfla.2h5v.s5.9b84b56b33ab from=translated src=- shape=130b7d40 vocab=0caee3f6
+-/
 theorem PowerFlat.add (hf : PowerFlat l q f) (hg : PowerFlat l q g) :
     PowerFlat l q (fun x => f x + g x) := by
   intro n
@@ -60,7 +66,9 @@ theorem PowerFlat.add (hf : PowerFlat l q f) (hg : PowerFlat l q g) :
     _ = (C + D) * |q x| ^ n := (add_mul _ _ _).symm
 
 /-- Flat estimates are stable under multiplication. Only boundedness of the
-second factor, the `n = 0` case of its flatness, is used.-/
+second factor, the `n = 0` case of its flatness, is used.
+@isnad1 id=powerfla.2h5v.s5.2f10d825222e from=translated src=- shape=130b7d40 vocab=2ba6d826
+-/
 theorem PowerFlat.mul (hf : PowerFlat l q f) (hg : PowerFlat l q g) :
     PowerFlat l q (fun x => f x * g x) := by
   intro n
@@ -77,7 +85,9 @@ theorem PowerFlat.mul (hf : PowerFlat l q f) (hg : PowerFlat l q g) :
 
 /-- A flat scalar times a scalar with a fixed power loss remains flat. This
 models one factor in the residual product estimates, provided the stated
-bounds have already been established for the actual factors.-/
+bounds have already been established for the actual factors.
+@isnad1 id=powerfla.4h7v.s6.7229d201e284 from=translated src=- shape=d8bc270b vocab=6cc734e1
+-/
 theorem PowerFlat.mul_of_power_bound (hf : PowerFlat l q f)
     (hq : ∀ᶠ x in l, q x ≠ 0) (loss : ℕ) {D : ℝ} (hD : 0 ≤ D)
     (hg : ∀ᶠ x in l, |g x| ≤ D / |q x| ^ loss) :
@@ -99,7 +109,9 @@ theorem PowerFlat.mul_of_power_bound (hf : PowerFlat l q f)
 
 /-- Stage bounds with unbounded natural exponents imply flatness even after
 subtracting a fixed natural loss. Each stage has its own constant and eventual
-neighborhood; no uniformity of these quantities in the stage is assumed.-/
+neighborhood; no uniformity of these quantities in the stage is assumed.
+@isnad1 id=powerfla.3h6v.s7.a78b59297c39 from=translated src=- shape=cd5d1ac3 vocab=35ab4a6d
+-/
 theorem powerFlat_of_stage_bounds {exponent : ℕ → ℕ} (loss : ℕ)
     (hexponent : ∀ n : ℕ, ∃ j : ℕ, n ≤ exponent j)
     (hq : ∀ᶠ x in l, |q x| ≤ 1)
@@ -116,7 +128,9 @@ theorem powerFlat_of_stage_bounds {exponent : ℕ → ℕ} (loss : ℕ)
     (pow_le_pow_of_le_one (abs_nonneg _) hqx hn) hC)
 
 /-- Flatness gives an actual zero limit when the scale tends to zero.
-This is a scalar limit theorem, not a theorem about differentiability.-/
+This is a scalar limit theorem, not a theorem about differentiability.
+@isnad1 id=tendsto.2h4v.s5.6fe6613c0d23 from=translated src=- shape=992ce5aa vocab=1b104552
+-/
 theorem PowerFlat.tendsto_zero (hf : PowerFlat l q f)
     (hq : Tendsto q l (𝓝 0)) : Tendsto f l (𝓝 0) := by
   obtain ⟨C, _, hb⟩ := hf 1
@@ -124,7 +138,9 @@ theorem PowerFlat.tendsto_zero (hf : PowerFlat l q f)
   · simpa only [Real.norm_eq_abs, pow_one] using hb
   · simpa only [abs_zero, mul_zero] using hq.abs.const_mul C
 
-/-- The zero limit survives every fixed inverse-power loss.-/
+/-- The zero limit survives every fixed inverse-power loss.
+@isnad1 id=tendsto.3h5v.s6.d4e62a7dcb0c from=translated src=- shape=c49aca79 vocab=4226834e
+-/
 theorem PowerFlat.div_pow_tendsto_zero (hf : PowerFlat l q f)
     (hq : Tendsto q l (𝓝 0)) (hq_ne : ∀ᶠ x in l, q x ≠ 0) (loss : ℕ) :
     Tendsto (fun x => f x / q x ^ loss) l (𝓝 0) :=

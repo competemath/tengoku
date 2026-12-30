@@ -42,7 +42,9 @@ variable {u₀ : ℝ³ → ℝ³} {v : ℝ³ → ℝ → ℝ³} {p : ℝ³ → �
 include h
 
 /-- Pairing the velocity with a continuous compactly supported test field is
-continuous on the entire nonnegative time interval.-/
+continuous on the entire nonnegative time interval.
+@isnad1 id=continuo.3h4v.s9.bd2e321717c9 from=translated src=- shape=272f22cf vocab=d79416c6
+-/
 theorem velocity_test_pairing_continuousOn
     (φ : ℝ³ → ℝ³) (hφ : Continuous φ) (hφc : HasCompactSupport φ) :
     ContinuousOn (fun t : ℝ => ∫ x : ℝ³, inner ℝ (φ x) (v x t)) (Ici 0) := by
@@ -57,6 +59,9 @@ theorem velocity_test_pairing_continuousOn
 def velocityLp (t : Ici (0 : ℝ)) : Lp ℝ³ 2 (volume : Measure ℝ³) :=
   (h.velocity_memLp t t.property).toLp (v · t)
 
+/--
+@isnad1 id=eq.1h4v.s12.a527ef7e8eed from=translated src=- shape=087ae764 vocab=e0be108b
+-/
 theorem velocityLp_norm_sq (t : Ici (0 : ℝ)) :
     ‖h.velocityLp t‖ ^ 2 = ∫ x : ℝ³, ‖v x t‖ ^ 2 := by
   rw [← real_inner_self_eq_norm_sq]
@@ -64,7 +69,9 @@ theorem velocityLp_norm_sq (t : Ici (0 : ℝ)) :
   rw [inner_toLp_eq_integral]
   simp only [real_inner_self_eq_norm_sq]
 
-/-- The Comparator energy condition gives a uniform Hilbert space norm bound.-/
+/-- The Comparator energy condition gives a uniform Hilbert space norm bound.
+@isnad1 id=ex.1h3v.s12.e7d9a5bbc935 from=translated src=- shape=6891ddcd vocab=a92c1c4e
+-/
 theorem velocityLp_norm_bounded :
     ∃ M : ℝ, 0 < M ∧ ∀ t : Ici (0 : ℝ), ‖h.velocityLp t‖ ≤ M := by
   obtain ⟨E, hE⟩ := h.globally_bounded_energy
@@ -79,7 +86,9 @@ theorem velocityLp_norm_bounded :
   nlinarith [sq_nonneg (|E|)]
 
 /-- Every `L²` test pairing is continuous. This is weak time continuity of the
-velocity in `L²`, derived from the exact Comparator hypotheses.-/
+velocity in `L²`, derived from the exact Comparator hypotheses.
+@isnad1 id=continuo.1h4v.s13.ddbd2b782b15 from=translated src=- shape=59cf55d6 vocab=c723c919
+-/
 theorem velocityLp_weakly_continuous (φ : Lp ℝ³ 2 (volume : Measure ℝ³)) :
     Continuous (fun t : Ici (0 : ℝ) => inner ℝ φ (h.velocityLp t)) := by
   obtain ⟨M, hM, hbound⟩ := h.velocityLp_norm_bounded
@@ -125,7 +134,9 @@ theorem velocityLp_weakly_continuous (φ : Lp ℝ³ 2 (volume : Measure ℝ³)) 
     _ < δ * M + ε / 2 + δ * M := by linarith [herr t]
     _ = ε := by dsimp [δ]; field_simp; ring
 
-/-- Function-level form of weak `L²` continuity, without quotient representatives.-/
+/-- Function-level form of weak `L²` continuity, without quotient representatives.
+@isnad1 id=continuo.2h4v.s10.e86a00fc52a7 from=translated src=- shape=b17fc1a7 vocab=cad78ae1
+-/
 theorem velocity_pairing_continuousOn
     (φ : ℝ³ → ℝ³) (hφ : MemLp φ 2 volume) :
     ContinuousOn (fun t : ℝ => ∫ x : ℝ³, inner ℝ (φ x) (v x t)) (Ici 0) := by
@@ -134,7 +145,9 @@ theorem velocity_pairing_continuousOn
   simpa only [velocityLp, inner_toLp_eq_integral] using
     h.velocityLp_weakly_continuous (hφ.toLp φ)
 
-/-- Every finite-energy test pairing attains the prescribed initial data weakly.-/
+/-- Every finite-energy test pairing attains the prescribed initial data weakly.
+@isnad1 id=tendsto.2h4v.s10.7215a02ee9c9 from=translated src=- shape=704835c6 vocab=263900b5
+-/
 theorem velocity_pairing_tendsto_initial
     (φ : ℝ³ → ℝ³) (hφ : MemLp φ 2 volume) :
     Filter.Tendsto (fun t : ℝ => ∫ x : ℝ³, inner ℝ (φ x) (v x t))

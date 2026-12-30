@@ -25,7 +25,9 @@ namespace Euler.WeakHilbertODE
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- A norm bound tested on a dense subset is a norm bound in the Hilbert space.-/
+/-- A norm bound tested on a dense subset is a norm bound in the Hilbert space.
+@isnad1 id=le.3h4v.s6.e9cc63e9c99f from=translated src=- shape=f6e00f65 vocab=762598f4
+-/
 theorem norm_le_of_dense_inner_bound {D : Set H} (hD : Dense D)
     {z : H} {C : ℝ} (hC : 0 ≤ C)
     (hbound : ∀ φ ∈ D, ‖inner ℝ φ z‖ ≤ C * ‖φ‖) : ‖z‖ ≤ C := by
@@ -47,7 +49,9 @@ theorem eq_of_dense_inner_eq {D : Set H} (hD : Dense D) {x y : H}
   exact sub_eq_zero.mp (norm_eq_zero.mp (le_antisymm hz (norm_nonneg _)))
 
 /-- Bounded scalar derivatives on the open interval give a strong Lipschitz
-bound on the closed interval. No strong continuity of the path is assumed.-/
+bound on the closed interval. No strong continuity of the path is assumed.
+@isnad1 id=lipschit.4h6v.s7.e63f4362cd5a from=translated src=- shape=17adcade vocab=70247ead
+-/
 theorem lipschitzOnWith_of_dense_scalar_derivative
     {D : Set H} (hD : Dense D) {u : ℝ → H} {a c : ℝ} (hac : a < c)
     (C : ℝ≥0)
@@ -77,7 +81,9 @@ theorem lipschitzOnWith_of_dense_scalar_derivative
   simpa only [inner_sub_right, NNReal.coe_mul, coe_nnNorm, mul_right_comm] using hb
 
 /-- Strong continuity follows from weak scalar equations with uniformly
-bounded derivatives, including at the endpoints.-/
+bounded derivatives, including at the endpoints.
+@isnad1 id=continuo.4h6v.s7.6ecfe67adedc from=translated src=- shape=b691abd6 vocab=bbb593db
+-/
 theorem continuousOn_of_dense_scalar_derivative
     {D : Set H} (hD : Dense D) {u : ℝ → H} {a c : ℝ} (hac : a < c)
     (C : ℝ≥0)
@@ -88,7 +94,9 @@ theorem continuousOn_of_dense_scalar_derivative
     ContinuousOn u (Icc a c) :=
   (lipschitzOnWith_of_dense_scalar_derivative hD hac C hcont hderiv).continuousOn
 
-/-- A bounded vector right-hand side provides the scalar derivative bounds.-/
+/-- A bounded vector right-hand side provides the scalar derivative bounds.
+@isnad1 id=lipschit.5h7v.s7.31a13196617c from=translated src=- shape=15514392 vocab=04442068
+-/
 theorem lipschitzOnWith_of_dense_weak_equation
     {D : Set H} (hD : Dense D) {u b : ℝ → H} {a c : ℝ} (hac : a < c)
     (C : ℝ≥0)
@@ -107,7 +115,9 @@ theorem lipschitzOnWith_of_dense_weak_equation
 
 variable [CompleteSpace H]
 
-/-- Dense scalar integral identities imply the vector integral identity.-/
+/-- Dense scalar integral identities imply the vector integral identity.
+@isnad1 id=eq.3h6v.s7.025d96c24129 from=translated src=- shape=1053de43 vocab=2e949fb3
+-/
 theorem sub_eq_integral_of_dense_pairing
     {D : Set H} (hD : Dense D) {u b : ℝ → H} {a t : ℝ}
     (hb : IntervalIntegrable b volume a t)
@@ -120,7 +130,9 @@ theorem sub_eq_integral_of_dense_pairing
   exact (innerSL ℝ φ).intervalIntegral_comp_comm hb
 
 /-- Scalar integral identities supply strong continuity without a prior
-strong measurability or continuity assumption on the path itself.-/
+strong measurability or continuity assumption on the path itself.
+@isnad1 id=continuo.3h6v.s7.9552b42874d6 from=translated src=- shape=cdd2a907 vocab=80f9a35a
+-/
 theorem continuousOn_of_dense_integral_equation
     {D : Set H} (hD : Dense D) {u b : ℝ → H} {a c : ℝ}
     (hb : IntervalIntegrable b volume a c)
@@ -136,7 +148,9 @@ theorem continuousOn_of_dense_integral_equation
   exact (sub_eq_iff_eq_add.mp heq).trans (add_comm _ _)
 
 /-- Continuous right-hand sides give a strong derivative of a path satisfying
-the integral equation on dense tests, including one-sided endpoint derivatives.-/
+the integral equation on dense tests, including one-sided endpoint derivatives.
+@isnad1 id=hasderiv.4h7v.s7.48d2630de661 from=translated src=- shape=886df176 vocab=216819b0
+-/
 theorem hasDerivWithinAt_of_dense_integral_equation
     {D : Set H} (hD : Dense D) {u b : ℝ → H} {a c t : ℝ}
     (hb : ContinuousOn b (Icc a c)) (ht : t ∈ Icc a c)
@@ -159,7 +173,9 @@ theorem hasDerivWithinAt_of_dense_integral_equation
   exact (sub_eq_iff_eq_add.mp heq).trans (add_comm _ _)
 
 /-- Weak derivatives against a dense set and continuity of the vector
-right-hand side imply the exact vector integral equation.-/
+right-hand side imply the exact vector integral equation.
+@isnad1 id=eq.5h7v.s8.7310b02a6746 from=translated src=- shape=c304eb80 vocab=4d5fc822
+-/
 theorem sub_eq_integral_of_dense_weak_equation
     {D : Set H} (hD : Dense D) {u b : ℝ → H} {a c t : ℝ}
     (hu : ∀ φ ∈ D, ContinuousOn (fun s => inner ℝ φ (u s)) (Icc a c))
@@ -179,7 +195,9 @@ theorem sub_eq_integral_of_dense_weak_equation
 
 /-- A weak Hilbert-space ODE with a continuous right-hand side is a strong
 ODE. It is enough to test on a dense set; the path need not be known to be
-strongly continuous or strongly measurable beforehand.-/
+strongly continuous or strongly measurable beforehand.
+@isnad1 id=hasderiv.5h7v.s8.c6a394035e73 from=translated src=- shape=befbfdb6 vocab=e09b7627
+-/
 theorem hasDerivWithinAt_of_dense_weak_equation
     {D : Set H} (hD : Dense D) {u b : ℝ → H} {a c t : ℝ}
     (hu : ∀ φ ∈ D, ContinuousOn (fun s => inner ℝ φ (u s)) (Icc a c))
@@ -194,7 +212,9 @@ theorem hasDerivWithinAt_of_dense_weak_equation
   exact (innerSL ℝ φ).intervalIntegral_comp_comm
     ((hb.mono (Icc_subset_Icc_right hs.2)).intervalIntegrable_of_Icc hs.1)
 
-/-- Interior-point form of the strong derivative supplied by the weak ODE.-/
+/-- Interior-point form of the strong derivative supplied by the weak ODE.
+@isnad1 id=hasderiv.5h7v.s8.9b99927d6126 from=translated src=- shape=1bd3c322 vocab=5a02a58d
+-/
 theorem hasDerivAt_of_dense_weak_equation
     {D : Set H} (hD : Dense D) {u b : ℝ → H} {a c t : ℝ}
     (hu : ∀ φ ∈ D, ContinuousOn (fun s => inner ℝ φ (u s)) (Icc a c))

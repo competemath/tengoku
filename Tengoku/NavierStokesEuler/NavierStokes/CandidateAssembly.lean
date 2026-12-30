@@ -30,19 +30,27 @@ def assembledForce (u : VelocityField) (p : PressureField) (F : VelocityField) :
     navierStokesResidual (activatedVelocity u) (activatedPressure p) z.1 z.2
   else F z
 
+/--
+@isnad1 id=eq.1h5v.s5.0477675e2a92 from=translated src=- shape=b4e426fd vocab=ebb71825
+-/
 theorem assembledForce_eq_early (u : VelocityField) (p : PressureField) (F : VelocityField)
     {t : ℝ} (ht : t < 7 / 8) (x : Space) :
     assembledForce u p F (t, x) =
       navierStokesResidual (activatedVelocity u) (activatedPressure p) t x := by
   simp only [assembledForce, ht, ite_eq_left]
 
+/--
+@isnad1 id=eq.1h5v.s5.8886aa2f012d from=translated src=- shape=04233899 vocab=7f517c36
+-/
 theorem assembledForce_eq_after_join (u : VelocityField) (p : PressureField)
     (F : VelocityField) {t : ℝ} (ht : 7 / 8 ≤ t) (x : Space) :
     assembledForce u p F (t, x) = F (t, x) := by
   simp only [assembledForce, not_lt.mpr ht, ite_false]
 
 /-- Late matching makes the piecewise force equal to `F` on the entire open
-overlap, not merely at the join point.-/
+overlap, not merely at the join point.
+@isnad1 id=eq.2h5v.s6.1dc86ccb10ef from=translated src=- shape=d0d5f8fe vocab=0588d770
+-/
 theorem assembledForce_eq_late (u : VelocityField) (p : PressureField) (F : VelocityField)
     (hmatch : ∀ t ∈ Ioo (3 / 4 : ℝ) 1, ∀ x : Space,
       F (t, x) = navierStokesResidual u p t x)
@@ -54,7 +62,9 @@ theorem assembledForce_eq_late (u : VelocityField) (p : PressureField) (F : Velo
   · exact assembledForce_eq_after_join u p F (le_of_not_gt hj) x
 
 /-- Throughout the PDE interval, the constructed force is exactly the residual
-of the activated fields. No early agreement condition on `F` is needed.-/
+of the activated fields. No early agreement condition on `F` is needed.
+@isnad1 id=eq.2h5v.s6.f71ebbe38450 from=translated src=- shape=2931bca5 vocab=d44459f7
+-/
 theorem assembledForce_eq_residual (u : VelocityField) (p : PressureField)
     (F : VelocityField)
     (hmatch : ∀ t ∈ Ioo (3 / 4 : ℝ) 1, ∀ x : Space,
@@ -70,6 +80,9 @@ theorem assembledForce_eq_residual (u : VelocityField) (p : PressureField)
       _ = navierStokesResidual u p t x := hmatch t ⟨hlate, ht.2⟩ x
       _ = _ := (activated_residual_eq_late u p hlate x).symm
 
+/--
+@isnad1 id=eventual.1h4v.s6.a0a76d49f96b from=translated src=- shape=c2820c70 vocab=3ad84997
+-/
 theorem assembledForce_eventuallyEq_early (u : VelocityField) (p : PressureField)
     (F : VelocityField) {z : SpaceTime} (hz : z.1 < 7 / 8) :
     assembledForce u p F =ᶠ[𝓝 z]
@@ -79,6 +92,9 @@ theorem assembledForce_eventuallyEq_early (u : VelocityField) (p : PressureField
   filter_upwards [hU] with w hw
   exact assembledForce_eq_early u p F hw w.2
 
+/--
+@isnad1 id=eventual.2h4v.s7.bbaee04fec66 from=translated src=- shape=87f283f6 vocab=dbd8fcd4
+-/
 theorem assembledForce_eventuallyEq_late (u : VelocityField) (p : PressureField)
     (F : VelocityField)
     (hmatch : ∀ t ∈ Ioo (3 / 4 : ℝ) 1, ∀ x : Space,
@@ -90,6 +106,9 @@ theorem assembledForce_eventuallyEq_late (u : VelocityField) (p : PressureField)
   filter_upwards [hU] with w hw
   exact assembledForce_eq_late u p F hmatch hw w.2
 
+/--
+@isnad1 id=eventual.0h2v.s7.4f2e526daa79 from=translated src=- shape=9de27a31 vocab=0f73547c
+-/
 theorem activatedVelocity_eventually_zero (u : VelocityField) (x : Space) :
     activatedVelocity u =ᶠ[𝓝 (0, x)] (fun _ => 0) := by
   have hs : (fun z : SpaceTime => timeSwitch z.1) =ᶠ[𝓝 (0, x)] (fun _ => 0) :=
@@ -97,6 +116,9 @@ theorem activatedVelocity_eventually_zero (u : VelocityField) (x : Space) :
   filter_upwards [hs] with z hz
   simp only [activatedVelocity, hz, zero_smul]
 
+/--
+@isnad1 id=eventual.0h2v.s6.a84c87b802d4 from=translated src=- shape=a90c6bac vocab=d9b2f5b8
+-/
 theorem activatedPressure_eventually_zero (p : PressureField) (x : Space) :
     activatedPressure p =ᶠ[𝓝 (0, x)] (fun _ => 0) := by
   have hs : (fun z : SpaceTime => timeSwitch z.1) =ᶠ[𝓝 (0, x)] (fun _ => 0) :=
@@ -105,7 +127,9 @@ theorem activatedPressure_eventually_zero (p : PressureField) (x : Space) :
   simp only [activatedPressure, hz, zero_mul]
 
 /-- The force has a zero germ at time zero even if the original fields have
-arbitrary extensions to negative time.-/
+arbitrary extensions to negative time.
+@isnad1 id=eventual.0h4v.s7.86fded2ff4f5 from=translated src=- shape=9a4b3c93 vocab=a2f8384d
+-/
 theorem assembledForce_eventually_zero (u : VelocityField) (p : PressureField)
     (F : VelocityField) (x : Space) :
     assembledForce u p F =ᶠ[𝓝 (0, x)] (fun _ => 0) := by
@@ -113,12 +137,17 @@ theorem assembledForce_eventually_zero (u : VelocityField) (p : PressureField)
     (residual_eventually_zero (activatedVelocity_eventually_zero u x)
       (activatedPressure_eventually_zero p x))
 
+/--
+@isnad1 id=eq.0h4v.s6.f3ae648acc0d from=translated src=- shape=a067747d vocab=716142f7
+-/
 theorem assembledForce_zero_initial (u : VelocityField) (p : PressureField)
     (F : VelocityField) (x : Space) : assembledForce u p F (0, x) = 0 :=
   (assembledForce_eventually_zero u p F x).self_of_nhds
 
 /-- Joint smoothness of the assembled force, including the relative boundary
-at time zero and the join at `7/8`, follows from local exact equalities.-/
+at time zero and the join at `7/8`, follows from local exact equalities.
+@isnad1 id=contdiff.4h3v.s10.4bcf61fc9fe4 from=translated src=- shape=0e1b6ef2 vocab=c2eff7c6
+-/
 theorem assembledForce_smooth (u : VelocityField) (p : PressureField) (F : VelocityField)
     (hu : ContDiffOn ℝ ∞ u preSingularDomain)
     (hp : ContDiffOn ℝ ∞ p preSingularDomain)
@@ -150,6 +179,9 @@ theorem assembledForce_smooth (u : VelocityField) (p : PressureField) (F : Veloc
       exact (hF (t, x) hz).congr_of_eventuallyEq
         (heq.filter_mono nhdsWithin_le_nhds) heq.self_of_nhds
 
+/--
+@isnad1 id=unitspat.3h3v.s6.b9064603379f from=translated src=- shape=bb3c2ec0 vocab=3583bc5a
+-/
 theorem assembledForce_periodic (u : VelocityField) (p : PressureField)
     (F : VelocityField)
     (huper : UnitSpatialPeriodsOn (Ico (0 : ℝ) 1) u)
@@ -170,7 +202,9 @@ theorem assembledForce_periodic (u : VelocityField) (p : PressureField)
         assembledForce_eq_after_join u p F (le_of_not_gt hj)]
       exact hFper t ht x i
 
-/-- The new early segment does not affect compact future time support.-/
+/-- The new early segment does not affect compact future time support.
+@isnad1 id=compactf.1h3v.s3.6117682405c7 from=translated src=- shape=f5d34f28 vocab=1333f09b
+-/
 theorem assembledForce_time_support (u : VelocityField) (p : PressureField)
     (F : VelocityField) (hF : CompactFutureTimeSupport F) :
     CompactFutureTimeSupport (assembledForce u p F) := by
@@ -184,7 +218,9 @@ theorem assembledForce_time_support (u : VelocityField) (p : PressureField)
 
 /-- Conditional outer assembly: the explicitly activated fields and joined
 force satisfy every property in the candidate specification. Existence of
-the incoming fields and the late-matching future force remains an input.-/
+the incoming fields and the late-matching future force remains an input.
+@isnad1 id=candidat.10h3v.s10.7a399a7b051c from=translated src=- shape=c43be8e7 vocab=af3ddd59
+-/
 theorem assembled_candidate_properties
     (u : VelocityField) (p : PressureField) (F : VelocityField)
     (hu : ContDiffOn ℝ ∞ u preSingularDomain)
@@ -209,7 +245,9 @@ theorem assembled_candidate_properties
   intro t ht x
   exact (assembledForce_eq_residual u p F hmatch ht x).symm
 
-/-- A conditional implication, not a proof that its analytic inputs exist.-/
+/-- A conditional implication, not a proof that its analytic inputs exist.
+@isnad1 id=candidat.10h3v.s10.3c86192116c2 from=translated src=- shape=61d7ad2c vocab=0babe07e
+-/
 theorem candidateStatement_of_late_force
     (u : VelocityField) (p : PressureField) (F : VelocityField)
     (hu : ContDiffOn ℝ ∞ u preSingularDomain)

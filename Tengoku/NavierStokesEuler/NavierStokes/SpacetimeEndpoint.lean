@@ -27,15 +27,27 @@ abbrev SpaceTime := ProblemStatement.SpaceTime
 def openPast (T : ℝ) : Set SpaceTime := Iio T ×ˢ univ
 def closedPast (T : ℝ) : Set SpaceTime := Iic T ×ˢ univ
 
+/--
+@isnad1 id=isopen.0h1v.s5.6bc0783bff71 from=translated src=- shape=1a6c1393 vocab=a80b5826
+-/
 theorem openPast_isOpen (T : ℝ) : IsOpen (openPast T) :=
   isOpen_Iio.prod isOpen_univ
 
+/--
+@isnad1 id=convex.0h1v.s6.2962eea607dd from=translated src=- shape=9bb0b988 vocab=3a805f2a
+-/
 theorem openPast_convex (T : ℝ) : Convex ℝ (openPast T) :=
   (convex_Iio T).prod convex_univ
 
+/--
+@isnad1 id=eq.0h1v.s5.3c8a36c14915 from=translated src=- shape=d709d7a6 vocab=6455d0ee
+-/
 theorem closure_openPast (T : ℝ) : closure (openPast T) = closedPast T := by
   simp only [openPast, closedPast, closure_prod_eq, closure_Iio, closure_univ]
 
+/--
+@isnad1 id=uniquedi.0h1v.s7.6d78d0d4702e from=translated src=- shape=9bb0b988 vocab=1e362f5e
+-/
 theorem closedPast_uniqueDiff (T : ℝ) : UniqueDiffOn ℝ (closedPast T) :=
   (uniqueDiffOn_Iic T).prod uniqueDiffOn_univ
 
@@ -43,10 +55,16 @@ theorem closedPast_uniqueDiff (T : ℝ) : UniqueDiffOn ℝ (closedPast T) :=
 def extendTrace {V : Type*} (T : ℝ) (f : SpaceTime → V) (L : Space → V)
     (z : SpaceTime) : V := if z.1 < T then f z else L z.2
 
+/--
+@isnad1 id=eq.1h5v.s5.3d0bc2a22cb7 from=translated src=- shape=35506254 vocab=d1e22ba2
+-/
 theorem extendTrace_of_lt {V : Type*} {T : ℝ} {f : SpaceTime → V} {L : Space → V}
     {z : SpaceTime} (hz : z.1 < T) : extendTrace T f L z = f z := by
   simp only [extendTrace, ite_eq_left hz]
 
+/--
+@isnad1 id=eq.0h5v.s4.13628d5c0076 from=translated src=- shape=caa702c9 vocab=47fb0d3d
+-/
 @[simp] theorem extendTrace_at {V : Type*} (T : ℝ) (f : SpaceTime → V)
     (L : Space → V) (x : Space) : extendTrace T f L (T, x) = L x := by
   simp only [extendTrace, lt_self_iff_false, ite_false]
@@ -55,6 +73,9 @@ section Normed
 
 variable {V : Type*} [NormedAddCommGroup V]
 
+/--
+@isnad1 id=hasfderi.2h6v.s9.4f0656355a1d from=translated src=- shape=3885ee84 vocab=a69b7399
+-/
 theorem hasFDerivAt_extendTrace [NormedSpace ℝ V] {T : ℝ} {f : SpaceTime → V} {L : Space → V}
     {z : SpaceTime} {f' : SpaceTime →L[ℝ] V} (hz : z.1 < T)
     (hf : HasFDerivAt f f' z) : HasFDerivAt (extendTrace T f L) f' z := by
@@ -62,7 +83,9 @@ theorem hasFDerivAt_extendTrace [NormedSpace ℝ V] {T : ℝ} {f : SpaceTime →
   filter_upwards [(continuous_fst.tendsto z).eventually (Iio_mem_nhds hz)] with y hy
   exact extendTrace_of_lt hy
 
-/-- Local-uniform limits of continuous spatial slices are continuous traces.-/
+/-- Local-uniform limits of continuous spatial slices are continuous traces.
+@isnad1 id=continuo.2h4v.s7.b2d9009a2024 from=translated src=- shape=be666451 vocab=4ba3f0d1
+-/
 theorem trace_continuous {T : ℝ} {f : SpaceTime → V} {L : Space → V}
     (hcont : ∀ t < T, Continuous (fun x : Space => f (t, x)))
     (hlim : TendstoLocallyUniformly (fun t x => f (t, x)) L (𝓝[<] T)) :
@@ -73,7 +96,9 @@ theorem trace_continuous {T : ℝ} {f : SpaceTime → V} {L : Space → V}
   exact hcont t ht
 
 /-- The local-uniform hypothesis controls simultaneous motion in time and
-space; this is stronger than convergence at each fixed spatial point.-/
+space; this is stronger than convergence at each fixed spatial point.
+@isnad1 id=tendsto.2h5v.s7.6552ed4a8c75 from=translated src=- shape=b7c73772 vocab=e8af96d7
+-/
 theorem joint_tendsto_at_boundary {T : ℝ} {f : SpaceTime → V} {L : Space → V}
     (hL : Continuous L)
     (hlim : TendstoLocallyUniformly (fun t x => f (t, x)) L (𝓝[<] T)) (x : Space) :
@@ -92,6 +117,9 @@ theorem joint_tendsto_at_boundary {T : ℝ} {f : SpaceTime → V} {L : Space →
   obtain ⟨s, hs, hU⟩ := hlim u hu x
   exact ⟨s, hs, ht.eventually hU⟩
 
+/--
+@isnad1 id=continuo.2h5v.s7.3949b4199130 from=translated src=- shape=29581b45 vocab=62043a96
+-/
 theorem extendTrace_continuousWithinAt_boundary {T : ℝ} {f : SpaceTime → V}
     {L : Space → V} (hL : Continuous L)
     (hlim : TendstoLocallyUniformly (fun t x => f (t, x)) L (𝓝[<] T)) (x : Space) :
@@ -103,7 +131,9 @@ theorem extendTrace_continuousWithinAt_boundary {T : ℝ} {f : SpaceTime → V}
   filter_upwards [self_mem_nhdsWithin] with z hz
   exact (extendTrace_of_lt hz.1).symm
 
-/-- Every spatial period of the slices passes to the boundary trace.-/
+/-- Every spatial period of the slices passes to the boundary trace.
+@isnad1 id=eq.2h6v.s8.e8ada7f2c970 from=translated src=- shape=1de2f28b vocab=006b8754
+-/
 theorem trace_periodic {T : ℝ} {f : SpaceTime → V} {L : Space → V} (v : Space)
     (hlim : TendstoLocallyUniformly (fun t x => f (t, x)) L (𝓝[<] T))
     (hperiod : ∀ t < T, ∀ x : Space, f (t, x + v) = f (t, x)) (x : Space) :
@@ -115,6 +145,9 @@ theorem trace_periodic {T : ℝ} {f : SpaceTime → V} {L : Space → V} (v : Sp
   filter_upwards [self_mem_nhdsWithin] with t ht
   exact (hperiod t ht x).symm
 
+/--
+@isnad1 id=eq.2h7v.s8.78ec0b7f1c73 from=translated src=- shape=d8ff7a92 vocab=4f7c9d1f
+-/
 theorem extendTrace_periodic {T : ℝ} {f : SpaceTime → V} {L : Space → V} (v : Space)
     (hlim : TendstoLocallyUniformly (fun t x => f (t, x)) L (𝓝[<] T))
     (hperiod : ∀ t < T, ∀ x : Space, f (t, x + v) = f (t, x))
@@ -128,7 +161,9 @@ theorem extendTrace_periodic {T : ℝ} {f : SpaceTime → V} {L : Space → V} (
 
 variable [NormedSpace ℝ V]
 
-/-- A fixed continuous linear map preserves the locally uniform limit.-/
+/-- A fixed continuous linear map preserves the locally uniform limit.
+@isnad1 id=tendstol.1h6v.s8.da5c989ab6e2 from=translated src=- shape=abdc8f02 vocab=49e58935
+-/
 theorem locallyUniform_linearMap {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
     {T : ℝ} {f : SpaceTime → V} {L : Space → V} (A : V →L[ℝ] W)
     (hlim : TendstoLocallyUniformly (fun t x => f (t, x)) L (𝓝[<] T)) :
@@ -137,7 +172,9 @@ theorem locallyUniform_linearMap {W : Type*} [NormedAddCommGroup W] [NormedSpace
   exact hlim _ (A.uniformContinuous hu) x
 
 /-- The full Frechet derivative extends to the boundary. The proof uses
-the mean-value theorem on the convex open past halfspace.-/
+the mean-value theorem on the convex open past halfspace.
+@isnad1 id=hasfderi.6h7v.s11.d86ced0455e7 from=translated src=- shape=dd9da820 vocab=19ea27cf
+-/
 theorem hasFDerivWithinAt_extendTrace {T : ℝ}
     {f : SpaceTime → V} {f' : SpaceTime → SpaceTime →L[ℝ] V}
     {L : Space → V} {L' : Space → SpaceTime →L[ℝ] V}
@@ -179,6 +216,9 @@ def extendJets (T : ℝ) (J : SpaceTime → FormalMultilinearSeries ℝ SpaceTim
     (z : SpaceTime) : FormalMultilinearSeries ℝ SpaceTime V :=
   fun n => extendTrace T (fun y => J y n) (fun x => L x n) z
 
+/--
+@isnad1 id=continuo.2h5v.s11.4d4c3f1683d6 from=translated src=- shape=5cdacf1b vocab=29bdd63a
+-/
 theorem derivative_trace_continuous {T : ℝ}
     {J : SpaceTime → FormalMultilinearSeries ℝ SpaceTime V}
     {L : Space → FormalMultilinearSeries ℝ SpaceTime V}
@@ -196,7 +236,9 @@ theorem derivative_trace_continuous {T : ℝ}
     (continuous_const.prodMk continuous_id).continuousAt
 
 /-- All tensor derivatives remain compatible after taking boundary limits.
-This is an actual `HasFDerivWithinAt` statement on the closed halfspace.-/
+This is an actual `HasFDerivWithinAt` statement on the closed halfspace.
+@isnad1 id=hasfderi.3h6v.s12.9bc275451ad4 from=translated src=- shape=402f1e86 vocab=b9a987d5
+-/
 theorem extendedJets_hasFDerivWithinAt {T : ℝ}
     {J : SpaceTime → FormalMultilinearSeries ℝ SpaceTime V}
     {L : Space → FormalMultilinearSeries ℝ SpaceTime V}
@@ -226,7 +268,9 @@ theorem extendedJets_hasFDerivWithinAt {T : ℝ}
   split_ifs at h ⊢ <;> exact h
 
 /-- The limiting derivative tensors form the actual smooth Taylor family
-of the extended field. All fields of this predicate are proved.-/
+of the extended field. All fields of this predicate are proved.
+@isnad1 id=hasftayl.3h5v.s11.3a0c6ea295a5 from=translated src=- shape=34925337 vocab=4c804fd2
+-/
 theorem hasFTaylorSeriesUpToOn_extension {T : ℝ} {f : SpaceTime → V}
     {J : SpaceTime → FormalMultilinearSeries ℝ SpaceTime V}
     {L : Space → FormalMultilinearSeries ℝ SpaceTime V}
@@ -248,7 +292,9 @@ theorem hasFTaylorSeriesUpToOn_extension {T : ℝ} {f : SpaceTime → V}
     exact (extendedJets_hasFDerivWithinAt hderiv hlim n z hz).continuousWithinAt
 
 /-- Main joint endpoint theorem: local-uniform limits of every compatible
-full Frechet derivative imply joint `C∞` regularity on the closed past.-/
+full Frechet derivative imply joint `C∞` regularity on the closed past.
+@isnad1 id=contdiff.3h5v.s11.b66848e62868 from=translated src=- shape=4f370bab vocab=91f76cf2
+-/
 theorem contDiffOn_joint_extension {T : ℝ} {f : SpaceTime → V}
     {J : SpaceTime → FormalMultilinearSeries ℝ SpaceTime V}
     {L : Space → FormalMultilinearSeries ℝ SpaceTime V}
@@ -260,7 +306,9 @@ theorem contDiffOn_joint_extension {T : ℝ} {f : SpaceTime → V}
     ContDiffOn ℝ ∞ (extendTrace T f (fun x => (L x 0).curry0)) (closedPast T) :=
   (hasFTaylorSeriesUpToOn_extension hzero hderiv hlim).contDiffOn
 
-/-- The limit tensors are the genuine mixed derivative jets of the extension.-/
+/-- The limit tensors are the genuine mixed derivative jets of the extension.
+@isnad1 id=eq.4h7v.s12.3d4ea8cb53e8 from=translated src=- shape=c01d0b71 vocab=a5b229c8
+-/
 theorem iteratedFDerivWithin_extension {T : ℝ} {f : SpaceTime → V}
     {J : SpaceTime → FormalMultilinearSeries ℝ SpaceTime V}
     {L : Space → FormalMultilinearSeries ℝ SpaceTime V}
@@ -276,6 +324,9 @@ theorem iteratedFDerivWithin_extension {T : ℝ} {f : SpaceTime → V}
   exact (h.eq_iteratedFDerivWithin_of_uniqueDiffOn
       (ENat.natCast_lt_of_coe_top_le_withTop le_rfl n).le (closedPast_uniqueDiff T) hz).symm
 
+/--
+@isnad1 id=eq.3h7v.s12.f44747439044 from=translated src=- shape=ff471933 vocab=4e215fd5
+-/
 theorem boundary_jets_eq_limits {T : ℝ} {f : SpaceTime → V}
     {J : SpaceTime → FormalMultilinearSeries ℝ SpaceTime V}
     {L : Space → FormalMultilinearSeries ℝ SpaceTime V}
@@ -289,7 +340,9 @@ theorem boundary_jets_eq_limits {T : ℝ} {f : SpaceTime → V}
   rw [iteratedFDerivWithin_extension hzero hderiv hlim n (T, x) ⟨le_refl T, mem_univ x⟩]
   exact extendTrace_at T _ _ x
 
-/-- Every extended mixed-derivative tensor is itself jointly smooth.-/
+/-- Every extended mixed-derivative tensor is itself jointly smooth.
+@isnad1 id=contdiff.2h5v.s12.09817b38543b from=translated src=- shape=9eb80a7a vocab=de70248b
+-/
 theorem extendedJets_contDiffOn {T : ℝ}
     {J : SpaceTime → FormalMultilinearSeries ℝ SpaceTime V}
     {L : Space → FormalMultilinearSeries ℝ SpaceTime V}
@@ -328,7 +381,9 @@ theorem extendedJets_contDiffOn {T : ℝ}
   exact contDiffOn_infty.mpr (fun m => hfinite m n)
 
 /-- The boundary limits are smooth spatial coefficient functions, as required
-for a spatial Taylor--Borel construction. This regularity is derived.-/
+for a spatial Taylor--Borel construction. This regularity is derived.
+@isnad1 id=contdiff.2h5v.s11.e0b756ffdf71 from=translated src=- shape=ff32bd16 vocab=a3ad084b
+-/
 theorem boundary_tensors_contDiff {T : ℝ}
     {J : SpaceTime → FormalMultilinearSeries ℝ SpaceTime V}
     {L : Space → FormalMultilinearSeries ℝ SpaceTime V}
@@ -342,6 +397,9 @@ theorem boundary_tensors_contDiff {T : ℝ}
     (fun x => show (T, x) ∈ closedPast T from ⟨le_refl T, mem_univ x⟩)
   simpa only [Function.comp_def, extendJets, extendTrace_at] using h
 
+/--
+@isnad1 id=tendstol.2h5v.s10.596d64b6f21e from=translated src=- shape=546008e2 vocab=312f7ae5
+-/
 theorem field_locallyUniform_limit {T : ℝ} {f : SpaceTime → V}
     {J : SpaceTime → FormalMultilinearSeries ℝ SpaceTime V}
     {L : Space → FormalMultilinearSeries ℝ SpaceTime V}
@@ -358,7 +416,9 @@ theorem field_locallyUniform_limit {T : ℝ} {f : SpaceTime → V}
   rw [← hzero (t, y) htime]
   exact ht y hy
 
-/-- Unit spatial periods are retained by the constructed endpoint extension.-/
+/-- Unit spatial periods are retained by the constructed endpoint extension.
+@isnad1 id=unitspat.3h5v.s10.b88e298d7d7c from=translated src=- shape=a3cf6798 vocab=93538afa
+-/
 theorem unit_periods_joint_extension {T : ℝ} {f : SpaceTime → V}
     {J : SpaceTime → FormalMultilinearSeries ℝ SpaceTime V}
     {L : Space → FormalMultilinearSeries ℝ SpaceTime V}
@@ -372,7 +432,9 @@ theorem unit_periods_joint_extension {T : ℝ} {f : SpaceTime → V}
   exact extendTrace_periodic (ProblemStatement.coordinateVector i)
     (field_locallyUniform_limit hzero hlim) (fun s hs y => hperiod s hs y i) t x
 
-/-- A constructive endpoint extension theorem with exact full boundary jets.-/
+/-- A constructive endpoint extension theorem with exact full boundary jets.
+@isnad1 id=ex.3h5v.s12.6a10ad000d2d from=translated src=- shape=07577079 vocab=8914ab14
+-/
 theorem exists_joint_endpoint_extension {T : ℝ} {f : SpaceTime → V}
     {J : SpaceTime → FormalMultilinearSeries ℝ SpaceTime V}
     {L : Space → FormalMultilinearSeries ℝ SpaceTime V}

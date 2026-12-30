@@ -40,6 +40,9 @@ def FiniteJetRate (l : Filter D) (q : D → ℝ) (f : D → V) (M : ℕ) (r : �
   ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ x in l, ∀ m ≤ M,
     ‖iteratedFDeriv ℝ m f x‖ ≤ C * (q x) ^ r
 
+/--
+@isnad1 id=jetrate.3h8v.s6.47ae7dc90e6e from=translated src=- shape=b91f9057 vocab=e0f7e6a2
+-/
 theorem JetRate.weaken {l : Filter D} {q : D → ℝ} {f : D → V} {m : ℕ} {r s : ℝ}
     (hf : JetRate l q f m r) (hq : ∀ᶠ x in l, 0 < q x ∧ q x ≤ 1) (hsr : s ≤ r) :
     JetRate l q f m s := by
@@ -49,6 +52,9 @@ theorem JetRate.weaken {l : Filter D} {q : D → ℝ} {f : D → V} {m : ℕ} {r
   exact hbound.trans (mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow_of_exponent_ge hx.1 hx.2 hsr) hC)
 
+/--
+@isnad1 id=finiteje.2h7v.s6.a804d07362dc from=translated src=- shape=3579b190 vocab=9f327674
+-/
 theorem finiteJetRate_of_jetRate {l : Filter D} {q : D → ℝ} {f : D → V} {r : ℝ}
     (hq : ∀ᶠ x in l, 0 < q x) (M : ℕ) :
     (∀ m ≤ M, JetRate l q f m r) → FiniteJetRate l q f M r := by
@@ -77,6 +83,9 @@ theorem finiteJetRate_of_jetRate {l : Filter D} {q : D → ℝ} {f : D → V} {r
         exact hbx.trans (mul_le_mul_of_nonneg_right
           (le_add_of_nonneg_left hA) (Real.rpow_nonneg hx.le r))
 
+/--
+@isnad1 id=jetrate.6h9v.s7.eb6b22c46078 from=translated src=- shape=a01887e6 vocab=1c613eca
+-/
 theorem JetRate.add {l : Filter D} {q : D → ℝ} {f g : D → V} {m : ℕ} {r : ℝ}
     {U : Set D} (hf : JetRate l q f m r) (hg : JetRate l q g m r)
     (hU : IsOpen U) (hlU : ∀ᶠ x in l, x ∈ U)
@@ -92,6 +101,9 @@ theorem JetRate.add {l : Filter D} {q : D → ℝ} {f g : D → V} {m : ℕ} {r 
     _ ≤ A * (q x) ^ r + B * (q x) ^ r := add_le_add hax hbx
     _ = (A + B) * (q x) ^ r := (add_mul _ _ _).symm
 
+/--
+@isnad1 id=jetrate.4h9v.s6.4ed76b1d31fc from=translated src=- shape=b3c91e0a vocab=8f9fd7ec
+-/
 theorem JetRate.congr_on {l : Filter D} {q : D → ℝ} {f g : D → V} {m : ℕ} {r : ℝ}
     {U : Set D} (hf : JetRate l q f m r) (hU : IsOpen U)
     (hlU : ∀ᶠ x in l, x ∈ U) (hfg : EqOn f g U) : JetRate l q g m r := by
@@ -109,12 +121,21 @@ def maxJetLoss (L : ℕ → ℝ) (M : ℕ) : ℝ :=
   max 0 ((Finset.range (M + 1)).sup'
     ⟨0, Finset.mem_range.mpr (Nat.succ_pos M)⟩ L)
 
+/--
+@isnad1 id=le.0h2v.s4.8aea8e4c849a from=translated src=- shape=160fe2e2 vocab=c99e944e
+-/
 theorem maxJetLoss_nonneg (L : ℕ → ℝ) (M : ℕ) : 0 ≤ maxJetLoss L M :=
   le_max_left _ _
 
+/--
+@isnad1 id=le.1h3v.s4.f9412c04492c from=translated src=- shape=d8ec127a vocab=c99e944e
+-/
 theorem le_maxJetLoss (L : ℕ → ℝ) {m M : ℕ} (hm : m ≤ M) : L m ≤ maxJetLoss L M :=
   (Finset.le_sup' L (Finset.mem_range.mpr (Nat.lt_succ_of_le hm))).trans (le_max_right _ _)
 
+/--
+@isnad1 id=le.5h6v.s7.f404a1ca60e3 from=translated src=- shape=104b920e vocab=5539a4a4
+-/
 theorem power_product_le {q A B r s n : ℝ} (hq : 0 < q) (hq1 : q ≤ 1)
     (hA : 0 ≤ A) (hB : 0 ≤ B) (hn : n ≤ r + s) :
     (A * q ^ r) * (B * q ^ s) ≤ (A * B) * q ^ n := by
@@ -125,7 +146,9 @@ theorem power_product_le {q A B r s n : ℝ} (hq : 0 < q) (hq1 : q ≤ 1)
 
 /-- A scalar version of the six-term residual estimate. Taking the tail
 order at least `n+b` absorbs background growth `q^(-b)` and the quadratic
-tail term, with constants allowed to depend on the chosen stage.-/
+tail term, with constants allowed to depend on the chosen stage.
+@isnad1 id=le.11h10v.s9.3f0a9d816e14 from=translated src=- shape=3b402801 vocab=1f30b49c
+-/
 theorem perturbation_majorant_le {q A W P b n t d p k : ℝ}
     (hq : 0 < q) (hq1 : q ≤ 1) (hA : 0 ≤ A) (hW : 0 ≤ W) (hP : 0 ≤ P)
     (hb : 0 ≤ b) (hn : 0 ≤ n)
@@ -162,7 +185,9 @@ section Residual
 open ProblemStatement ResidualStability
 
 /-- Quantitative residual stability packaged as an eventual power estimate.
-The background exponent `b` is paid for by selecting tail order `n+b`.-/
+The background exponent `b` is paid for by selecting tail order `n+b`.
+@isnad1 id=jetrate.12h10v.s11.75106ca6d977 from=translated src=- shape=e2c4ed17 vocab=986bf070
+-/
 theorem residualDifference_jetRate {U : Set SpaceTime} {l : Filter SpaceTime}
     {q : SpaceTime → ℝ} {u w : VelocityField} {p r : PressureField}
     (hU : IsOpen U) (hlU : ∀ᶠ z in l, z ∈ U)
@@ -193,7 +218,9 @@ theorem residualDifference_jetRate {U : Set SpaceTime} {l : Filter SpaceTime}
 /-- For each requested order choose a single sufficiently advanced stage.
 Only the jets through `m+2` of its tail are used, and the background power
 losses are independent of the stage. Constants and neighborhoods may depend
-on the stage and derivative order.-/
+on the stage and derivative order.
+@isnad1 id=jetrate.13h13v.s11.f0e72742ab54 from=translated src=- shape=2bfdd84b vocab=8b69dd3b
+-/
 theorem residual_jetRate_of_stages {U : Set SpaceTime} {l : Filter SpaceTime}
     {q : SpaceTime → ℝ} {u : VelocityField} {p : PressureField}
     {uStage : ℕ → VelocityField} {pStage : ℕ → PressureField}
@@ -269,7 +296,9 @@ theorem residual_jetRate_of_stages {U : Set SpaceTime} {l : Filter SpaceTime}
 
 /-- Every actual residual jet is flat. This follows by choosing a different
 finite stage for each requested derivative and decay order; no fixed tail
-is assumed or proved flat to all orders.-/
+is assumed or proved flat to all orders.
+@isnad1 id=alljetsf.12h11v.s11.a92e9752f7df from=translated src=- shape=ab67629b vocab=bfbec751
+-/
 theorem allJetsFlat_residual_of_stages {U : Set SpaceTime} {l : Filter SpaceTime}
     {q : SpaceTime → ℝ} {u : VelocityField} {p : PressureField}
     {uStage : ℕ → VelocityField} {pStage : ℕ → PressureField}
@@ -303,7 +332,9 @@ variable {D V : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- The actual diagonal tail provides the `JetRate` used in the residual
-theorem. This is a fixed-prefix rate, not all-order flatness of that tail.-/
+theorem. This is a fixed-prefix rate, not all-order flatness of that tail.
+@isnad1 id=jetrate.10h11v.s8.d33005eece81 from=translated src=- shape=367aa727 vocab=25863dbc
+-/
 theorem jetRate_diagonal_tail {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
     {q : D → ℝ} {A : ℕ → D → V} {g L : ℕ → ℝ} {U : Set D} {l : Filter D}
     (hU : IsOpen U) (hq : ContDiffOn ℝ ∞ q U)
@@ -338,7 +369,9 @@ section DiagonalVelocity
 open ProblemStatement ResidualStability
 
 /-- A spatial curl costs one actual full derivative and a fixed operator
-norm, independently of the chosen diagonal prefix.-/
+norm, independently of the chosen diagonal prefix.
+@isnad1 id=jetrate.4h6v.s10.e5df071e0560 from=translated src=- shape=3152d688 vocab=66b8079f
+-/
 theorem JetRate.spatialCurl {U : Set SpaceTime} {l : Filter SpaceTime}
     {q : SpaceTime → ℝ} {A : VelocityField} {m : ℕ} {r : ℝ}
     (hbound : JetRate l q A (m + 1) r) (hU : IsOpen U)
@@ -356,6 +389,9 @@ theorem JetRate.spatialCurl {U : Set SpaceTime} {l : Filter SpaceTime}
       (norm_nonneg (SpatialCurl.curlLinear.comp (spaceRestriction Space)))
     _ = (K * C) * (q z) ^ r := (mul_assoc _ _ _).symm
 
+/--
+@isnad1 id=eqon.3h3v.s9.a1019f9603e1 from=translated src=- shape=e3a28887 vocab=490807db
+-/
 theorem spatialCurl_sub_on {U : Set SpaceTime} {A B : VelocityField}
     (hU : IsOpen U) (hA : ContDiffOn ℝ ∞ A U) (hB : ContDiffOn ℝ ∞ B U) :
     EqOn (SpatialCurl.spatialCurl (fun z => A z - B z))
@@ -369,7 +405,9 @@ theorem spatialCurl_sub_on {U : Set SpaceTime} {A B : VelocityField}
   rfl
 
 /-- The velocity tail of the actual solenoidal diagonal construction has a
-fixed-prefix jet rate, obtained from one higher potential derivative.-/
+fixed-prefix jet rate, obtained from one higher potential derivative.
+@isnad1 id=jetrate.11h9v.s10.536d59642d64 from=translated src=- shape=778609cc vocab=a290607c
+-/
 theorem jetRate_diagonal_velocity_tail {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
     {q : SpaceTime → ℝ} {A : ℕ → VelocityField} {g L : ℕ → ℝ}
     {U : Set SpaceTime} {l : Filter SpaceTime}
@@ -392,7 +430,9 @@ theorem jetRate_diagonal_velocity_tail {a : ℕ → ℝ} (ha : Tendsto a atTop a
 /-- Explicit diagonal-sum corollary. Velocity is the curl of the constructed
 potential sum and pressure is the constructed scalar sum. Their tail
 assumptions are discharged by `DiagonalJetBounds`; the background growth and
-finite-stage residual estimates remain the genuine construction inputs.-/
+finite-stage residual estimates remain the genuine construction inputs.
+@isnad1 id=alljetsf.14h11v.s11.ffd28f39fa7a from=translated src=- shape=623d9468 vocab=1bc0297c
+-/
 theorem allJetsFlat_diagonal_residual {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
     {q : SpaceTime → ℝ} {A : ℕ → VelocityField} {P : ℕ → PressureField}
     {g LA LP Lbg Lres : ℕ → ℝ} {U : Set SpaceTime} {l : Filter SpaceTime}

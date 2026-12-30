@@ -27,14 +27,18 @@ private theorem continuousOn_max {K : Set X} {f g : X → ℝ}
   continuous_max.comp_continuousOn (hf.prodMk hg)
 
 /-- The positive minimum of a continuous positive function on a compact set.
-This also covers the empty parameter set.-/
+This also covers the empty parameter set.
+@isnad1 id=ex.3h3v.s6.726235c8cde0 from=translated src=- shape=1ef06b2c vocab=2a53a348
+-/
 theorem positive_uniform_margin {K : Set X} (hK : IsCompact K)
     {g : X → ℝ} (hg : ContinuousOn g K) (hpos : ∀ x ∈ K, 0 < g x) :
     ∃ ε : ℝ, 0 < ε ∧ ∀ x ∈ K, ε ≤ g x :=
   hK.exists_forall_le' hg hpos
 
 /-- All three strict source inequalities in (11) have a common positive
-margin on a continuous compact parameter family.-/
+margin on a continuous compact parameter family.
+@isnad1 id=ex.7h5v.s8.074c61174cd5 from=translated src=- shape=17cc325d vocab=39d5866f
+-/
 theorem compact_source_margins {K : Set X} (hK : IsCompact K)
     {a b w : X → ℝ} (ha : ContinuousOn a K) (hb : ContinuousOn b K)
     (hw : ContinuousOn w K) (hapos : ∀ x ∈ K, 0 < a x)
@@ -60,7 +64,9 @@ theorem compact_source_margins {K : Set X} (hK : IsCompact K)
     ((min_le_right _ _).trans (min_le_left _ _)).trans (hboundf x hx),
     ((min_le_right _ _).trans (min_le_right _ _)).trans (hbounds x hx)⟩
 
-/-- Compact normalized data give one amplitude threshold for the entire family.-/
+/-- Compact normalized data give one amplitude threshold for the entire family.
+@isnad1 id=ex.6h5v.s8.c2897b5448ba from=translated src=- shape=7547058e vocab=1a283ee5
+-/
 theorem compact_normalized_cone {K : Set X} (hK : IsCompact K)
     {c j v : X → ℝ} (hc : ContinuousOn c K) (hj : ContinuousOn j K)
     (hv : ContinuousOn v K) (hcpos : ∀ x ∈ K, 0 < c x)
@@ -106,7 +112,9 @@ theorem compact_normalized_cone {K : Set X} (hK : IsCompact K)
     · exact (div_lt_iff₀ (hdpos x hx)).mp (lt_of_le_of_lt hdscale htx)
 
 /-- The eventual relaxed-cone inequalities have uniform positive additive
-gaps, independent both of the parameter and of the large amplitude.-/
+gaps, independent both of the parameter and of the large amplitude.
+@isnad1 id=ex.6h5v.s8.add493771a44 from=translated src=- shape=bda9dd94 vocab=11302549
+-/
 theorem compact_normalized_cone_gap {K : Set X} (hK : IsCompact K)
     {c j v : X → ℝ} (hc : ContinuousOn c K) (hj : ContinuousOn j K)
     (hv : ContinuousOn v K) (hcpos : ∀ x ∈ K, 0 < c x)
@@ -146,7 +154,9 @@ theorem compact_normalized_cone_gap {K : Set X} (hK : IsCompact K)
 
 /-- The manuscript's strict source criterion (11), uniformly on any compact
 parameter family. The conclusion supplies uniform normalized margins and a
-single threshold for all stress amplitudes above it.-/
+single threshold for all stress amplitudes above it.
+@isnad1 id=ex.7h5v.s9.52b3acbec1bb from=translated src=- shape=ad18a1a5 vocab=e2b4e8f5
+-/
 theorem compact_equation_eleven {K : Set X} (hK : IsCompact K)
     {a b w : X → ℝ} (ha : ContinuousOn a K) (hb : ContinuousOn b K)
     (hw : ContinuousOn w K) (hapos : ∀ x ∈ K, 0 < a x)
@@ -174,7 +184,9 @@ theorem compact_equation_eleven {K : Set X} (hK : IsCompact K)
     linarith
 
 /-- Equation (11), with a common positive additive gap in both relaxed-cone
-inequalities for every parameter and every sufficiently large amplitude.-/
+inequalities for every parameter and every sufficiently large amplitude.
+@isnad1 id=ex.7h5v.s9.f37c1a25e886 from=translated src=- shape=45cb9bed vocab=e2b4e8f5
+-/
 theorem compact_equation_eleven_gap {K : Set X} (hK : IsCompact K)
     {a b w : X → ℝ} (ha : ContinuousOn a K) (hb : ContinuousOn b K)
     (hw : ContinuousOn w K) (hapos : ∀ x ∈ K, 0 < a x)
@@ -204,6 +216,9 @@ abbrev ConeDatum := ℝ × ℝ × ℝ
 def trueCone : Set ConeDatum :=
   {z | 2 < z.2.2 ∧ 2 < z.1 ∧ z.2.2 < coneBound z.1 z.2.1}
 
+/--
+@isnad1 id=continuo.0h0v.s5.0dd2a38cdfc0 from=translated src=- shape=08a6e4a8 vocab=682a0b5a
+-/
 theorem continuous_coneBound : Continuous (fun z : ConeDatum => coneBound z.1 z.2.1) := by
   unfold coneBound
   exact (continuous_fst.add ((continuous_fst.comp continuous_snd).pow 2 |>.div_const 4)).sub

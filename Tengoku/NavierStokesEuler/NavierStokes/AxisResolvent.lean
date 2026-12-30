@@ -31,11 +31,17 @@ private local instance (I : AxisCoefficientSpace.Window) (ε : ℝ) :
 def factorialMajorant (K : ℝ) (k : ℕ) : ℝ :=
   K ^ k / ((k.factorial : ℝ) * ((k + 1).factorial : ℝ))
 
+/--
+@isnad1 id=le.1h2v.s4.1d7f617b8d46 from=translated src=- shape=9141f3a7 vocab=b7e4e408
+-/
 theorem factorialMajorant_nonneg {K : ℝ} (hK : 0 ≤ K) (k : ℕ) :
     0 ≤ factorialMajorant K k := by
   unfold factorialMajorant
   positivity
 
+/--
+@isnad1 id=le.1h2v.s5.e960af677934 from=translated src=- shape=3d323f40 vocab=615f5172
+-/
 theorem factorialMajorant_le_exp_term {K : ℝ} (hK : 0 ≤ K) (k : ℕ) :
     factorialMajorant K k ≤ K ^ k / (k.factorial : ℝ) := by
   have hk : (0 : ℝ) < (k.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos k
@@ -44,6 +50,9 @@ theorem factorialMajorant_le_exp_term {K : ℝ} (hK : 0 ≤ K) (k : ℕ) :
   apply div_le_div_of_nonneg_left (pow_nonneg hK k) hk
   nlinarith
 
+/--
+@isnad1 id=summable.1h1v.s4.0622360baaf1 from=translated src=- shape=2a9d7336 vocab=63031d67
+-/
 theorem summable_factorialMajorant {K : ℝ} (hK : 0 ≤ K) :
     Summable (factorialMajorant K) := by
   apply Summable.of_norm_bounded
@@ -52,9 +61,15 @@ theorem summable_factorialMajorant {K : ℝ} (hK : 0 ≤ K) :
   rw [Real.norm_eq_abs, abs_of_nonneg (factorialMajorant_nonneg hK k)]
   exact factorialMajorant_le_exp_term hK k
 
+/--
+@isnad1 id=eq.0h1v.s4.5a23bdfcb62a from=translated src=- shape=0e0c2bda vocab=f1f41254
+-/
 @[simp] theorem factorialMajorant_zero (K : ℝ) : factorialMajorant K 0 = 1 := by
   norm_num [factorialMajorant]
 
+/--
+@isnad1 id=eq.0h2v.s6.8e8250be09eb from=translated src=- shape=d67e311f vocab=e9d88c90
+-/
 theorem factorialMajorant_succ (K : ℝ) (k : ℕ) :
     factorialMajorant K (k + 1) =
       (K / (((k : ℝ) + 1) * ((k : ℝ) + 2))) * factorialMajorant K k := by
@@ -73,6 +88,9 @@ open AxisWeightEstimates
 def JetVanishesBelow (f : ℕ → ℕ → ℝ) (k : ℕ) : Prop :=
   ∀ n, n < k → ∀ m, f n m = 0
 
+/--
+@isnad1 id=jetvanis.1h3v.s4.4450775061e2 from=translated src=- shape=aed49c15 vocab=2765fe96
+-/
 theorem jetProduct_vanishesBelow_right (f g : ℕ → ℕ → ℝ) (k : ℕ)
     (hg : JetVanishesBelow g k) : JetVanishesBelow (jetProduct f g) k := by
   intro n hn m
@@ -84,6 +102,9 @@ theorem jetProduct_vanishesBelow_right (f g : ℕ → ℕ → ℝ) (k : ℕ)
   have hij' := Finset.mem_antidiagonal.mp hij
   rw [hg ij.2 (by omega) kl.2, mul_zero]
 
+/--
+@isnad1 id=jetvanis.1h2v.s5.ff17e5995ba2 from=translated src=- shape=4f7068b3 vocab=2cb84771
+-/
 theorem regularInverseJet_vanishesBelow (f : ℕ → ℕ → ℝ) (k : ℕ)
     (hf : JetVanishesBelow f k) :
     JetVanishesBelow (regularInverseJet 2 f) (k + 1) := by
@@ -94,6 +115,9 @@ theorem regularInverseJet_vanishesBelow (f : ℕ → ℕ → ℝ) (k : ℕ)
       change f n m / radialDivisor 2 n = 0
       rw [hf n (by omega) m, zero_div]
 
+/--
+@isnad1 id=le.1h2v.s4.98f06f577621 from=translated src=- shape=9a5766d3 vocab=a50e14a1
+-/
 theorem radialDivisor_two_mono {k n : ℕ} (hkn : k ≤ n) :
     radialDivisor 2 k ≤ radialDivisor 2 n := by
   have hkn' : (k : ℝ) ≤ n := by exact_mod_cast hkn
@@ -102,7 +126,9 @@ theorem radialDivisor_two_mono {k n : ℕ} (hkn : k ≤ n) :
   gcongr
 
 /-- A radial inverse has a better norm bound on profiles whose first `k`
-radial coefficients vanish. This is the source of the two factorials.-/
+radial coefficients vanish. This is the source of the two factorials.
+@isnad1 id=le.4h6v.s7.4ef9ce762168 from=translated src=- shape=ac7d50c9 vocab=930e1e03
+-/
 theorem regularInverseJet_bound_on_order {ε F : ℝ} (hε : 0 < ε) (hF : 0 ≤ F)
     (f : ℕ → ℕ → ℝ) (k : ℕ) (hz : JetVanishesBelow f k)
     (hf : ∀ n m, |f n m| ≤ F * weight ε n m) (n m : ℕ) :
@@ -138,6 +164,9 @@ section BanachRing
 
 variable {R : Type*} [NormedRing R]
 
+/--
+@isnad1 id=eq.0h3v.s6.4a4208b37494 from=translated src=- shape=d572c408 vocab=991fe6f2
+-/
 theorem norm_neg_pow_eq (Q : R) (k : ℕ) : ‖(-Q) ^ k‖ = ‖Q ^ k‖ := by
   rcases Nat.even_or_odd k with hk | hk
   · rw [hk.neg_pow]
@@ -147,7 +176,9 @@ theorem norm_neg_pow_eq (Q : R) (k : ℕ) : ‖(-Q) ^ k‖ = ‖Q ^ k‖ := by
 def alternatingResolvent (Q : R) : R := ∑' k : ℕ, (-Q) ^ k
 
 /-- A summable geometric family gives an exact left inverse, even when the
-norm of its ratio is not less than one.-/
+norm of its ratio is not less than one.
+@isnad1 id=eq.1h2v.s7.5b7878089ee8 from=translated src=- shape=de175068 vocab=579a021a
+-/
 theorem one_sub_mul_tsum_pow {Q : R} (hs : Summable (fun k : ℕ => Q ^ k)) :
     (1 - Q) * (∑' k : ℕ, Q ^ k) = 1 := by
   have h := hs.hasSum.mul_left (1 - Q)
@@ -159,7 +190,9 @@ theorem one_sub_mul_tsum_pow {Q : R} (hs : Summable (fun k : ℕ => Q ^ k)) :
   rw [← mul_neg_geom_sum, Finset.mul_sum]
 
 /-- The same convergent series is also a right inverse in a possibly
-noncommutative ring.-/
+noncommutative ring.
+@isnad1 id=eq.1h2v.s7.499f2e381953 from=translated src=- shape=dcc28ad3 vocab=579a021a
+-/
 theorem tsum_pow_mul_one_sub {Q : R} (hs : Summable (fun k : ℕ => Q ^ k)) :
     (∑' k : ℕ, Q ^ k) * (1 - Q) = 1 := by
   have h := hs.hasSum.mul_right (1 - Q)
@@ -170,6 +203,9 @@ theorem tsum_pow_mul_one_sub {Q : R} (hs : Summable (fun k : ℕ => Q ^ k)) :
   funext k
   rw [← geom_sum_mul_neg, Finset.sum_mul]
 
+/--
+@isnad1 id=summable.2h3v.s6.e7af610240b7 from=translated src=- shape=af09d4c1 vocab=04213cb6
+-/
 theorem summable_norm_neg_pow_of_factorial_bound (Q : R) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
     Summable (fun k : ℕ => ‖(-Q) ^ k‖) := by
@@ -179,22 +215,34 @@ theorem summable_norm_neg_pow_of_factorial_bound (Q : R) {K : ℝ} (hK : 0 ≤ K
 
 variable [CompleteSpace R]
 
+/--
+@isnad1 id=summable.2h3v.s6.66447da01145 from=translated src=- shape=3299e05e vocab=6f4c8247
+-/
 theorem summable_neg_pow_of_factorial_bound (Q : R) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
     Summable (fun k : ℕ => (-Q) ^ k) :=
   (summable_norm_neg_pow_of_factorial_bound Q hK hQ).of_norm
 
+/--
+@isnad1 id=hassum.2h3v.s7.a132b859a3f0 from=translated src=- shape=206f119b vocab=f58d5427
+-/
 theorem hasSum_alternatingResolvent (Q : R) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
     HasSum (fun k : ℕ => (-Q) ^ k) (alternatingResolvent Q) :=
   (summable_neg_pow_of_factorial_bound Q hK hQ).hasSum
 
+/--
+@isnad1 id=eq.2h3v.s7.cf41908aaf18 from=translated src=- shape=1c8353d9 vocab=226cb99c
+-/
 theorem one_add_mul_alternatingResolvent (Q : R) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
     (1 + Q) * alternatingResolvent Q = 1 := by
   simpa only [alternatingResolvent, sub_neg_eq_add] using
     one_sub_mul_tsum_pow (summable_neg_pow_of_factorial_bound Q hK hQ)
 
+/--
+@isnad1 id=eq.2h3v.s7.d80b4e765f15 from=translated src=- shape=8af1921f vocab=226cb99c
+-/
 theorem alternatingResolvent_mul_one_add (Q : R) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
     alternatingResolvent Q * (1 + Q) = 1 := by
@@ -202,6 +250,9 @@ theorem alternatingResolvent_mul_one_add (Q : R) {K : ℝ} (hK : 0 ≤ K)
     tsum_pow_mul_one_sub (summable_neg_pow_of_factorial_bound Q hK hQ)
 
 omit [CompleteSpace R] in
+/--
+@isnad1 id=le.2h3v.s6.5e19936aa552 from=translated src=- shape=48b8d7ce vocab=5345d075
+-/
 theorem norm_alternatingResolvent_le (Q : R) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) :
     ‖alternatingResolvent Q‖ ≤ ∑' k : ℕ, factorialMajorant K k := by
@@ -220,7 +271,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 
 omit [CompleteSpace E] in
 /-- Iteration through the radial-degree filtration gives a factorial bound
-for the actual operator powers. No bound less than one is assumed.-/
+for the actual operator powers. No bound less than one is assumed.
+@isnad1 id=le.2h7v.s9.c143e657058d from=translated src=- shape=07e7ea40 vocab=44b3758b
+-/
 theorem pow_bound_of_filtration (Q : E →L[ℝ] E) (P : ℕ → E → Prop)
     {K : ℝ} (hK : 0 ≤ K) (hzero : ∀ x, P 0 x)
     (hstep : ∀ k x, P k x → P (k + 1) (Q x))
@@ -252,7 +305,9 @@ theorem pow_bound_of_filtration (Q : E →L[ℝ] E) (P : ℕ → E → Prop)
   exact ContinuousLinearMap.opNorm_le_bound _ (factorialMajorant_nonneg hK k)
     (fun x => (hp k x).2)
 
-/-- Pointwise form of the inverse equation used in the nonlinear fixed-point map.-/
+/-- Pointwise form of the inverse equation used in the nonlinear fixed-point map.
+@isnad1 id=eq.2h4v.s10.7dd5ed9577e6 from=translated src=- shape=46e9a2a2 vocab=95a89082
+-/
 theorem one_add_apply_alternatingResolvent (Q : E →L[ℝ] E) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) (x : E) :
     (1 + Q) (alternatingResolvent Q x) = x := by
@@ -260,6 +315,9 @@ theorem one_add_apply_alternatingResolvent (Q : E →L[ℝ] E) {K : ℝ} (hK : 0
     (one_add_mul_alternatingResolvent Q hK hQ)
   simpa only [_root_.mul_apply_eq_comp, _root_.one_apply_eq_self] using h
 
+/--
+@isnad1 id=eq.2h4v.s10.5ff7b7bad4af from=translated src=- shape=0a6e289a vocab=95a89082
+-/
 theorem alternatingResolvent_apply_one_add (Q : E →L[ℝ] E) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) (x : E) :
     alternatingResolvent Q ((1 + Q) x) = x := by
@@ -267,13 +325,18 @@ theorem alternatingResolvent_apply_one_add (Q : E →L[ℝ] E) {K : ℝ} (hK : 0
     (alternatingResolvent_mul_one_add Q hK hQ)
   simpa only [_root_.mul_apply_eq_comp, _root_.one_apply_eq_self] using h
 
+/--
+@isnad1 id=eq.2h4v.s9.fa054fccbfd4 from=translated src=- shape=a24f6204 vocab=95a89082
+-/
 theorem alternatingResolvent_equation (Q : E →L[ℝ] E) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k) (x : E) :
     alternatingResolvent Q x + Q (alternatingResolvent Q x) = x := by
   simpa only [_root_.add_apply, _root_.one_apply_eq_self] using
     one_add_apply_alternatingResolvent Q hK hQ x
 
-/-- The inverse gives the unique solution of the integrated linear equation.-/
+/-- The inverse gives the unique solution of the integrated linear equation.
+@isnad1 id=eq.3h5v.s9.78d41bf46839 from=translated src=- shape=f9c28bd4 vocab=95a89082
+-/
 theorem alternatingResolvent_unique (Q : E →L[ℝ] E) {K : ℝ} (hK : 0 ≤ K)
     (hQ : ∀ k : ℕ, ‖Q ^ k‖ ≤ factorialMajorant K k)
     {x b : E} (hx : x + Q x = b) : x = alternatingResolvent Q b := by
@@ -305,12 +368,18 @@ open AxisCoefficientSpace AxisWeightEstimates
 def AxisVanishesBelow (I : Window) (ε : ℝ) (A : AxisSpace I ε) (k : ℕ) : Prop :=
   ∀ x : I.interval, JetVanishesBelow (fun n m => jet I (weight ε) A.1 n m x) k
 
+/--
+@isnad1 id=le.1h6v.s10.12b390579d13 from=translated src=- shape=59688ebb vocab=788f6d59
+-/
 theorem axis_abs_jet_le (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (n m : ℕ) (x : ℝ) :
     |jet I (weight ε) A.1 n m x| ≤ ‖A‖ * weight ε n m := by
   simpa only [abs_of_pos (weight_pos hε n m), mul_comm] using
     abs_jet_le I (weight ε) A n m x
 
+/--
+@isnad1 id=le.3h4v.s10.c7053c623aca from=translated src=- shape=e8cc58f6 vocab=788f6d59
+-/
 theorem axis_norm_le_of_jet_bound (I : Window) {ε C : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (hC : 0 ≤ C)
     (hA : ∀ n m (x : I.interval), |jet I (weight ε) A.1 n m x| ≤ C * weight ε n m) :
@@ -331,6 +400,9 @@ def IsAxisLinearOperator (I : Window) (ε : ℝ) (χ : AxisSpace I ε)
         (jetProduct (fun i j => jet I (weight ε) χ.1 i j x)
           (fun i j => jet I (weight ε) A.1 i j x)) n m
 
+/--
+@isnad1 id=axisvani.2h6v.s12.d43d456220f8 from=translated src=- shape=9a2ed34e vocab=ba18cdbf
+-/
 theorem axisLinearOperator_increases_order (I : Window) {ε : ℝ}
     (χ : AxisSpace I ε) (Q : AxisSpace I ε →L[ℝ] AxisSpace I ε)
     (hQ : IsAxisLinearOperator I ε χ Q) (k : ℕ) (A : AxisSpace I ε)
@@ -346,6 +418,9 @@ theorem axisLinearOperator_increases_order (I : Window) {ε : ℝ}
       (fun i j => jet I (weight ε) A.1 i j x) k (hA x))
   rw [hz n hn m, mul_zero]
 
+/--
+@isnad1 id=le.3h6v.s13.68d806198268 from=translated src=- shape=9efb8122 vocab=d915f2c5
+-/
 theorem axisLinearOperator_bound_on_order (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (Q : AxisSpace I ε →L[ℝ] AxisSpace I ε)
     (hQ : IsAxisLinearOperator I ε χ Q) (k : ℕ) (A : AxisSpace I ε)
@@ -376,7 +451,9 @@ theorem axisLinearOperator_bound_on_order (I : Window) {ε : ℝ} (hε : 0 < ε)
 
 /-- The actual weighted radial estimate: any operator with the stated
 `(1/2) J₂ Mχ` coefficients has factorial-decaying powers. The multiplier may
-even depend on the radial variable; the natural-axis multiplier is a special case.-/
+even depend on the radial variable; the natural-axis multiplier is a special case.
+@isnad1 id=le.2h5v.s13.eb3cfd535776 from=translated src=- shape=7177e6ba vocab=6a76cf78
+-/
 theorem axisLinearOperator_pow_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (Q : AxisSpace I ε →L[ℝ] AxisSpace I ε)
     (hQ : IsAxisLinearOperator I ε χ Q) :
@@ -390,6 +467,9 @@ theorem axisLinearOperator_pow_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
     simpa only [radialDivisor, Nat.cast_ofNat] using
       axisLinearOperator_bound_on_order I hε χ Q hQ k A hA
 
+/--
+@isnad1 id=eq.2h5v.s14.dbddcf3bb46a from=translated src=- shape=5e45207e vocab=9264140f
+-/
 theorem axisLinearOperator_resolvent_equation (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (Q : AxisSpace I ε →L[ℝ] AxisSpace I ε)
     (hQ : IsAxisLinearOperator I ε χ Q) (A : AxisSpace I ε) :
@@ -403,6 +483,9 @@ def naturalOperator (I : Window) {ε : ℝ} (hε : 0 < ε) (χ : AxisSpace I ε)
   (1 / 2 : ℝ) • ((AxisOperators.regularInverse I hε 2 (by norm_num)).comp
     (AxisOperators.product I hε χ))
 
+/--
+@isnad1 id=isaxisli.1h3v.s8.3a8317375df4 from=translated src=- shape=2abfbcf3 vocab=08940a4b
+-/
 theorem naturalOperator_isAxisLinearOperator (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) : IsAxisLinearOperator I ε χ (naturalOperator I hε χ) := by
   intro A n m x
@@ -423,7 +506,9 @@ theorem naturalOperator_isAxisLinearOperator (I : Window) {ε : ℝ} (hε : 0 < 
       rw [hs, hp]
       rfl
 
-/-- The operator norm has factorial decay with an explicit constant.-/
+/-- The operator norm has factorial decay with an explicit constant.
+@isnad1 id=le.1h4v.s13.0d5683a95059 from=translated src=- shape=46caab54 vocab=26d5dd0f
+-/
 theorem naturalOperator_pow_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (k : ℕ) :
     ‖naturalOperator I hε χ ^ k‖ ≤ factorialMajorant (2560 * ‖χ‖) k :=
@@ -433,11 +518,17 @@ theorem naturalOperator_pow_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
 def naturalResolvent (I : Window) {ε : ℝ} (hε : 0 < ε) (χ : AxisSpace I ε) :
     AxisSpace I ε →L[ℝ] AxisSpace I ε := alternatingResolvent (naturalOperator I hε χ)
 
+/--
+@isnad1 id=le.1h3v.s11.82c6b3990bcb from=translated src=- shape=9877610e vocab=4e9067d6
+-/
 theorem naturalResolvent_norm_le (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) :
     ‖naturalResolvent I hε χ‖ ≤ ∑' k : ℕ, factorialMajorant (2560 * ‖χ‖) k :=
   norm_alternatingResolvent_le _ (by positivity) (naturalOperator_pow_bound I hε χ)
 
+/--
+@isnad1 id=eq.1h4v.s13.ec9c3bdb1589 from=translated src=- shape=5f90b81e vocab=8cfecaca
+-/
 theorem naturalResolvent_equation (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ A : AxisSpace I ε) :
     naturalResolvent I hε χ A + naturalOperator I hε χ (naturalResolvent I hε χ A) = A :=

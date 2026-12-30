@@ -28,6 +28,9 @@ namespace NavierStokes.OutgoingSchedule
 def sigma (x : ℝ) : ℝ :=
   FlatCutoff.edge 1 x / (FlatCutoff.edge 1 x + FlatCutoff.edge 1 (1 - x))
 
+/--
+@isnad1 id=lt.0h1v.s5.704fb49f0d89 from=translated src=- shape=70f52389 vocab=c36f85e8
+-/
 theorem sigma_denom_pos (x : ℝ) :
     0 < FlatCutoff.edge 1 x + FlatCutoff.edge 1 (1 - x) := by
   by_cases hx : 0 < x
@@ -36,6 +39,9 @@ theorem sigma_denom_pos (x : ℝ) :
   · exact add_pos_of_nonneg_of_pos (FlatCutoff.edge_nonneg 1 _)
       (FlatCutoff.edge_pos 1 (by linarith))
 
+/--
+@isnad1 id=contdiff.0h0v.s5.11e575d010d3 from=translated src=- shape=3cea26be vocab=2ea9a021
+-/
 theorem sigma_contDiff : ContDiff ℝ ∞ sigma :=
   (FlatCutoff.edge_contDiff (by norm_num : (0 : ℝ) < 1)).div
     ((FlatCutoff.edge_contDiff (by norm_num : (0 : ℝ) < 1)).add
@@ -43,21 +49,36 @@ theorem sigma_contDiff : ContDiff ℝ ∞ sigma :=
         (contDiff_const.sub contDiff_id)))
     (fun x => (sigma_denom_pos x).ne')
 
+/--
+@isnad1 id=eq.1h1v.s4.e82b821fa7d8 from=translated src=- shape=278e0375 vocab=8933545a
+-/
 theorem sigma_zero {x : ℝ} (hx : x ≤ 0) : sigma x = 0 := by
   simp [sigma, FlatCutoff.edge_of_nonpos 1 hx]
 
+/--
+@isnad1 id=eq.1h1v.s4.65537499c1ea from=translated src=- shape=97c35add vocab=8933545a
+-/
 theorem sigma_one {x : ℝ} (hx : 1 ≤ x) : sigma x = 1 := by
   unfold sigma
   rw [FlatCutoff.edge_of_nonpos 1 (by linarith : 1 - x ≤ 0), add_zero]
   exact div_self (FlatCutoff.edge_pos 1 (by linarith)).ne'
 
+/--
+@isnad1 id=le.0h1v.s3.2f338e5b2bb8 from=translated src=- shape=8a62b088 vocab=8933545a
+-/
 theorem sigma_nonneg (x : ℝ) : 0 ≤ sigma x :=
   div_nonneg (FlatCutoff.edge_nonneg 1 x) (sigma_denom_pos x).le
 
+/--
+@isnad1 id=le.0h1v.s3.f6cd0f062f3d from=translated src=- shape=b14ee516 vocab=8933545a
+-/
 theorem sigma_le_one (x : ℝ) : sigma x ≤ 1 := by
   apply (div_le_one (sigma_denom_pos x)).mpr
   exact le_add_of_nonneg_right (FlatCutoff.edge_nonneg 1 _)
 
+/--
+@isnad1 id=monotone.0h0v.s3.9e82cb88c9e9 from=translated src=- shape=9691afe6 vocab=3a18fce6
+-/
 theorem edge_monotone : Monotone (FlatCutoff.edge 1) := by
   apply monotone_of_deriv_nonneg
     ((FlatCutoff.edge_contDiff (by norm_num : (0 : ℝ) < 1) :
@@ -69,6 +90,9 @@ theorem edge_monotone : Monotone (FlatCutoff.edge 1) := by
       (pow_nonneg hx.le 3)
   · simp [FlatCutoff.edge_of_nonpos 1 (le_of_not_gt hx)]
 
+/--
+@isnad1 id=monotone.0h0v.s2.a207e85a73c1 from=translated src=- shape=e3d48bcb vocab=96f45c74
+-/
 theorem sigma_monotone : Monotone sigma := by
   intro x y hxy
   apply (div_le_div_iff₀ (sigma_denom_pos x) (sigma_denom_pos y)).mpr
@@ -81,11 +105,17 @@ theorem sigma_monotone : Monotone sigma := by
 
 def primitive (g : ℝ → ℝ) (y : ℝ) : ℝ := ∫ t in (0 : ℝ)..y, g t
 
+/--
+@isnad1 id=hasderiv.1h2v.s5.f7f089d35ff9 from=translated src=- shape=702ab19d vocab=a96e9c54
+-/
 theorem primitive_hasDerivAt {g : ℝ → ℝ} (hg : Continuous g) (y : ℝ) :
     HasDerivAt (primitive g) (g y) y :=
   intervalIntegral.integral_hasDerivAt_right (hg.intervalIntegrable 0 y)
     hg.aestronglyMeasurable.stronglyMeasurableAtFilter hg.continuousAt
 
+/--
+@isnad1 id=contdiff.1h1v.s6.4b9a0a01cabc from=translated src=- shape=6f51c1cf vocab=c0029ed9
+-/
 theorem primitive_contDiff {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) :
     ContDiff ℝ ∞ (primitive g) := by
   apply contDiff_infty_iff_deriv.mpr
@@ -96,6 +126,9 @@ theorem primitive_contDiff {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g) :
       exact (primitive_hasDerivAt hg.continuous y).deriv
     rwa [hd]
 
+/--
+@isnad1 id=eq.2h4v.s6.f4354c98622b from=translated src=- shape=3830c7f9 vocab=0be73a1a
+-/
 theorem primitive_increment {g : ℝ → ℝ} (hg : Continuous g) (a b c : ℝ)
     (hc : ∀ t ∈ uIcc a b, g t = c) :
     primitive g b = primitive g a + (b - a) * c := by
@@ -110,18 +143,30 @@ theorem primitive_increment {g : ℝ → ℝ} (hg : Continuous g) (a b c : ℝ)
 def slope (dropLength lam y : ℝ) : ℝ :=
   (3 / 5) * (1 - sigma y) - lam * sigma (y - (dropLength + 1))
 
+/--
+@isnad1 id=contdiff.0h2v.s5.3c97872fbcd5 from=translated src=- shape=7c676072 vocab=13f7ff27
+-/
 theorem slope_contDiff (dropLength lam : ℝ) : ContDiff ℝ ∞ (slope dropLength lam) :=
   (contDiff_const.mul (contDiff_const.sub sigma_contDiff)).sub
     (contDiff_const.mul (sigma_contDiff.comp (contDiff_id.sub contDiff_const)))
 
+/--
+@isnad1 id=eq.2h3v.s5.a36840f6225f from=translated src=- shape=2693af5a vocab=eb8b6ad1
+-/
 theorem slope_ideal {dropLength lam y : ℝ} (hd : 0 ≤ dropLength) (hy : y ≤ 0) :
     slope dropLength lam y = 3 / 5 := by
   simp [slope, sigma_zero hy, sigma_zero (by linarith : y - (dropLength + 1) ≤ 0)]
 
+/--
+@isnad1 id=eq.2h3v.s5.f4cc948e5340 from=translated src=- shape=7ba71a95 vocab=a6d260c6
+-/
 theorem slope_drop {dropLength lam y : ℝ} (hy : 1 ≤ y) (hy' : y ≤ dropLength + 1) :
     slope dropLength lam y = 0 := by
   simp [slope, sigma_one hy, sigma_zero (by linarith : y - (dropLength + 1) ≤ 0)]
 
+/--
+@isnad1 id=eq.2h3v.s5.950a409b2d45 from=translated src=- shape=b618b0af vocab=16f057c6
+-/
 theorem slope_hold {dropLength lam y : ℝ} (hd : 0 ≤ dropLength)
     (hy : dropLength + 2 ≤ y) : slope dropLength lam y = -lam := by
   simp [slope, sigma_one (by linarith : 1 ≤ y),
@@ -138,22 +183,37 @@ def shape (eta : ℝ) : ℝ := (1 + eta ^ 2)⁻¹
 def angular (P dropLength lam : ℝ) (p : ℝ × ℝ) : ℝ :=
   radialAmplitude P dropLength lam p.1 * shape p.2
 
+/--
+@isnad1 id=contdiff.0h2v.s5.1d5188994b1c from=translated src=- shape=7c676072 vocab=358dcf58
+-/
 theorem logAmplitude_contDiff (dropLength lam : ℝ) :
     ContDiff ℝ ∞ (logAmplitude dropLength lam) :=
   primitive_contDiff ((slope_contDiff dropLength lam).sub contDiff_const)
 
+/--
+@isnad1 id=contdiff.0h3v.s5.2c0715779d82 from=translated src=- shape=f21dfec3 vocab=2979e3a7
+-/
 theorem radialAmplitude_contDiff (P dropLength lam : ℝ) :
     ContDiff ℝ ∞ (radialAmplitude P dropLength lam) :=
   contDiff_const.mul (logAmplitude_contDiff dropLength lam).exp
 
+/--
+@isnad1 id=lt.0h1v.s3.dd0e91f95e24 from=translated src=- shape=8a62b088 vocab=7ab974c3
+-/
 theorem shape_pos (eta : ℝ) : 0 < shape eta := by
   unfold shape
   positivity
 
+/--
+@isnad1 id=lt.1h4v.s5.bf983192e765 from=translated src=- shape=18d86f40 vocab=a5fb7e2d
+-/
 theorem angular_pos {P : ℝ} (hP : 0 < P) (dropLength lam : ℝ) (p : ℝ × ℝ) :
     0 < angular P dropLength lam p :=
   mul_pos (mul_pos hP (Real.exp_pos _)) (shape_pos _)
 
+/--
+@isnad1 id=hasderiv.0h4v.s6.14a3536cd1b7 from=translated src=- shape=747bc986 vocab=745c7020
+-/
 theorem radialAmplitude_hasDerivAt (P dropLength lam y : ℝ) :
     HasDerivAt (radialAmplitude P dropLength lam)
       (radialAmplitude P dropLength lam y * (slope dropLength lam y - 1 / 2)) y := by
@@ -163,6 +223,9 @@ theorem radialAmplitude_hasDerivAt (P dropLength lam y : ℝ) :
   unfold radialAmplitude logAmplitude
   simpa only [mul_assoc] using h
 
+/--
+@isnad1 id=eq.2h3v.s5.fc863311b391 from=translated src=- shape=4185905c vocab=ebdf6927
+-/
 theorem logAmplitude_ideal {dropLength lam y : ℝ} (hd : 0 ≤ dropLength) (hy : y ≤ 0) :
     logAmplitude dropLength lam y = y / 10 := by
   have h := primitive_increment
@@ -174,11 +237,17 @@ theorem logAmplitude_ideal {dropLength lam y : ℝ} (hd : 0 ≤ dropLength) (hy 
     rw [slope_ideal hd ht0]
     norm_num
 
+/--
+@isnad1 id=eq.2h5v.s6.3436fdbcadf9 from=translated src=- shape=fc4a2006 vocab=a880988b
+-/
 theorem angular_ideal {dropLength lam y eta P : ℝ} (hd : 0 ≤ dropLength) (hy : y ≤ 0) :
     angular P dropLength lam (y, eta) = P * shape eta * Real.exp (y / 10) := by
   simp only [angular, radialAmplitude, logAmplitude_ideal hd hy]
   ring
 
+/--
+@isnad1 id=eq.3h5v.s6.9b2e18b34b50 from=translated src=- shape=de93076a vocab=a4a33231
+-/
 theorem radialAmplitude_hold {dropLength lam a y P : ℝ} (hd : 0 ≤ dropLength)
     (ha : dropLength + 2 ≤ a) (hay : a ≤ y) :
     radialAmplitude P dropLength lam y =
@@ -201,9 +270,15 @@ theorem radialAmplitude_hold {dropLength lam a y P : ℝ} (hd : 0 ≤ dropLength
 def dropCoefficient (m y : ℝ) : ℝ :=
   if y ≤ 1 then 4 else 4 * (1 - sigma (Real.log y / m))
 
+/--
+@isnad1 id=eq.1h2v.s4.ad52e2ba3fb8 from=translated src=- shape=e9a6ab2b vocab=812e74b5
+-/
 theorem dropCoefficient_early (m : ℝ) {y : ℝ} (hy : y ≤ 1) :
     dropCoefficient m y = 4 := by simp [dropCoefficient, hy]
 
+/--
+@isnad1 id=eq.2h2v.s6.afb91900bf21 from=translated src=- shape=2f7f61f3 vocab=984c0dd5
+-/
 theorem dropCoefficient_eq {m y : ℝ} (hm : 0 < m) (hy : 0 < y) :
     dropCoefficient m y = 4 * (1 - sigma (Real.log y / m)) := by
   by_cases hy1 : y ≤ 1
@@ -211,6 +286,9 @@ theorem dropCoefficient_eq {m y : ℝ} (hm : 0 < m) (hy : 0 < y) :
     simp [dropCoefficient, hy1, hs]
   · simp [dropCoefficient, hy1]
 
+/--
+@isnad1 id=contdiff.1h1v.s5.db80ec7184fd from=translated src=- shape=7538186c vocab=ddbd8a4a
+-/
 theorem dropCoefficient_contDiff {m : ℝ} (hm : 0 < m) :
     ContDiff ℝ ∞ (dropCoefficient m) := by
   rw [contDiff_iff_contDiffAt]
@@ -227,6 +305,9 @@ theorem dropCoefficient_contDiff {m : ℝ} (hm : 0 < m) :
     filter_upwards [lt_mem_nhds hy0] with t ht
     exact dropCoefficient_eq hm ht
 
+/--
+@isnad1 id=eq.2h2v.s5.7de2d152ad8c from=translated src=- shape=613f8f46 vocab=8733fdff
+-/
 theorem dropCoefficient_late {m y : ℝ} (hm : 0 < m) (hy : Real.exp m ≤ y) :
     dropCoefficient m y = 0 := by
   have hy0 : 0 < y := (Real.exp_pos m).trans_le hy
@@ -234,6 +315,9 @@ theorem dropCoefficient_late {m y : ℝ} (hm : 0 < m) (hy : Real.exp m ≤ y) :
   rw [dropCoefficient_eq hm hy0, sigma_one ((le_div_iff₀ hm).mpr (by simpa using hlog))]
   ring
 
+/--
+@isnad1 id=and.0h2v.s4.67c40ecbed44 from=translated src=- shape=c166fc98 vocab=812e74b5
+-/
 theorem dropCoefficient_bounds (m y : ℝ) :
     0 ≤ dropCoefficient m y ∧ dropCoefficient m y ≤ 4 := by
   by_cases hy : y ≤ 1
@@ -245,6 +329,9 @@ theorem dropCoefficient_bounds (m y : ℝ) :
 
 def initialAxial (m : ℝ) (p : ℝ × ℝ) : ℝ := dropCoefficient m p.1 * p.2
 
+/--
+@isnad1 id=contdiff.1h1v.s6.5f45a9aff601 from=translated src=- shape=84063451 vocab=eacfd02f
+-/
 theorem initialAxial_contDiff {m : ℝ} (hm : 0 < m) :
     ContDiff ℝ ∞ (initialAxial m) :=
   ((dropCoefficient_contDiff hm).comp contDiff_fst).mul contDiff_snd
@@ -255,13 +342,22 @@ def pulseRamp : ℝ → ℝ := primitive (fun z => sigma (50 * z))
 
 def mainPulse (z : ℝ) : ℝ := pulseRamp z * (1 - sigma (z - 10))
 
+/--
+@isnad1 id=contdiff.0h0v.s5.95a20e9596f2 from=translated src=- shape=3cea26be vocab=a4de20b9
+-/
 theorem pulseRamp_contDiff : ContDiff ℝ ∞ pulseRamp :=
   primitive_contDiff (sigma_contDiff.comp (contDiff_const.mul contDiff_id))
 
+/--
+@isnad1 id=contdiff.0h0v.s5.d7659027fbfc from=translated src=- shape=3cea26be vocab=f38bb6ba
+-/
 theorem mainPulse_contDiff : ContDiff ℝ ∞ mainPulse :=
   pulseRamp_contDiff.mul (contDiff_const.sub
     (sigma_contDiff.comp (contDiff_id.sub contDiff_const)))
 
+/--
+@isnad1 id=eq.1h1v.s4.4fa8cdc21776 from=translated src=- shape=278e0375 vocab=d4fd029d
+-/
 theorem pulseRamp_zero {z : ℝ} (hz : z ≤ 0) : pulseRamp z = 0 := by
   unfold pulseRamp primitive
   calc
@@ -273,9 +369,15 @@ theorem pulseRamp_zero {z : ℝ} (hz : z ≤ 0) : pulseRamp z = 0 := by
       linarith
     _ = 0 := by simp
 
+/--
+@isnad1 id=eq.1h1v.s4.f179e75a5435 from=translated src=- shape=278e0375 vocab=2552f03c
+-/
 theorem mainPulse_zero_left {z : ℝ} (hz : z ≤ 0) : mainPulse z = 0 := by
   simp [mainPulse, pulseRamp_zero hz]
 
+/--
+@isnad1 id=eq.1h1v.s4.2269544667e3 from=translated src=- shape=97c35add vocab=647cbe13
+-/
 theorem mainPulse_zero_right {z : ℝ} (hz : 11 ≤ z) : mainPulse z = 0 := by
   simp [mainPulse, sigma_one (by linarith : 1 ≤ z - 10)]
 
@@ -299,21 +401,36 @@ def pulseStart (c : Parameters) : ℝ := c.holdStart + c.wait
 def pulseLength (c : Parameters) : ℝ := 13 / c.lam
 def endpoint (c : Parameters) : ℝ := c.pulseStart + c.pulseLength
 
+/--
+@isnad1 id=lt.0h1v.s3.df6e9801509a from=translated src=- shape=b9369acb vocab=e672fa7b
+-/
 theorem dropLength_pos (c : Parameters) : 0 < c.dropLength := by
   dsimp [dropLength]
   positivity
 
+/--
+@isnad1 id=lt.0h1v.s3.56fd3f8f4dab from=translated src=- shape=b9369acb vocab=78ff2022
+-/
 theorem holdStart_pos (c : Parameters) : 0 < c.holdStart := by
   dsimp [holdStart]
   linarith [c.dropLength_pos]
 
+/--
+@isnad1 id=le.0h1v.s3.ea0459ffc386 from=translated src=- shape=b70c6bb1 vocab=6857343b
+-/
 theorem pulseStart_ge_hold (c : Parameters) : c.holdStart ≤ c.pulseStart := by
   dsimp [pulseStart]
   linarith [c.wait_gt]
 
+/--
+@isnad1 id=lt.0h1v.s3.184cc1fb77d3 from=translated src=- shape=b9369acb vocab=06bd1134
+-/
 theorem pulseStart_pos (c : Parameters) : 0 < c.pulseStart :=
   c.holdStart_pos.trans_le c.pulseStart_ge_hold
 
+/--
+@isnad1 id=lt.0h1v.s3.1c6bab57645e from=translated src=- shape=b9369acb vocab=dc1c0d22
+-/
 theorem pulseLength_pos (c : Parameters) : 0 < c.pulseLength :=
   div_pos (by norm_num) c.lam_pos
 
@@ -327,17 +444,29 @@ def lower (c : Parameters) (i : Fin 2) : ℝ :=
 def upper (c : Parameters) (i : Fin 2) : ℝ :=
   Real.exp (c.pulseLength - if i = 0 then 57 / 20 else 17 / 20)
 
+/--
+@isnad1 id=injectiv.0h1v.s3.dfe4ae7a63bf from=translated src=- shape=60f92da2 vocab=d978508c
+-/
 theorem exponents_injective (c : Parameters) : Injective c.exponents := by
   intro i j hij
   fin_cases i <;> fin_cases j <;> norm_num [exponents] at hij ⊢
   all_goals linarith [c.lam_pos]
 
+/--
+@isnad1 id=lt.0h2v.s4.2ecbf0ad18b7 from=translated src=- shape=69cf97e8 vocab=f885905d
+-/
 theorem lower_pos (c : Parameters) (i : Fin 2) : 0 < c.lower i := Real.exp_pos _
 
+/--
+@isnad1 id=lt.0h2v.s4.57aa923e61dd from=translated src=- shape=7221b653 vocab=861d3554
+-/
 theorem lower_lt_upper (c : Parameters) (i : Fin 2) : c.lower i < c.upper i := by
   apply Real.exp_lt_exp.mpr
   fin_cases i <;> norm_num [lower, upper]
 
+/--
+@isnad1 id=le.1h3v.s5.9e18e163f98f from=translated src=- shape=550b3cf3 vocab=7563441b
+-/
 theorem intervals_separated (c : Parameters) (i j : Fin 2) (hij : i < j) :
     c.upper i ≤ c.lower j := by
   fin_cases i <;> fin_cases j <;> norm_num at hij
@@ -345,6 +474,9 @@ theorem intervals_separated (c : Parameters) (i j : Fin 2) (hij : i < j) :
   norm_num [upper, lower]
   linarith
 
+/--
+@isnad1 id=lt.0h2v.s4.fc582ffc5c87 from=translated src=- shape=69cf97e8 vocab=f885905d
+-/
 theorem one_lt_lower (c : Parameters) (i : Fin 2) : 1 < c.lower i := by
   have hL : 4 < c.pulseLength := by
     apply (lt_div_iff₀ c.lam_pos).mpr
@@ -354,11 +486,17 @@ theorem one_lt_lower (c : Parameters) (i : Fin 2) : 1 < c.lower i := by
   apply Real.exp_lt_exp.mpr
   fin_cases i <;> norm_num <;> linarith
 
+/--
+@isnad1 id=lt.0h2v.s4.2bdc37274de8 from=translated src=- shape=f7a0fbdc vocab=38ee19ee
+-/
 theorem upper_lt_end (c : Parameters) (i : Fin 2) :
     c.upper i < Real.exp c.pulseLength := by
   apply Real.exp_lt_exp.mpr
   fin_cases i <;> norm_num [upper]
 
+/--
+@isnad1 id=lt.0h2v.s5.8516c8e82b14 from=translated src=- shape=196f4890 vocab=ac4f8232
+-/
 theorem main_end_lt_lower (c : Parameters) (i : Fin 2) :
     Real.exp (11 / c.lam) < c.lower i := by
   apply Real.exp_lt_exp.mpr
@@ -388,9 +526,15 @@ def momentScale (c : Parameters) (i : Fin 2) : ℝ :=
   if i = 0 then Real.exp c.pulseStart * pulseAmplitude c
   else Real.sqrt 2 * Real.exp (3 * c.pulseStart / 2) * pulseAmplitude c ^ 2
 
+/--
+@isnad1 id=lt.0h1v.s3.c7c70c2c2f59 from=translated src=- shape=b9369acb vocab=dabb469f
+-/
 theorem pulseAmplitude_pos (c : Parameters) : 0 < pulseAmplitude c :=
   mul_pos c.P_pos (Real.exp_pos _)
 
+/--
+@isnad1 id=lt.0h2v.s4.b1e688033c30 from=translated src=- shape=69cf97e8 vocab=1c1bfa96
+-/
 theorem momentScale_pos (c : Parameters) (i : Fin 2) : 0 < momentScale c i := by
   unfold momentScale
   split_ifs
@@ -408,6 +552,9 @@ def mainMoment (c : Parameters) (i : Fin 2) : ℝ :=
 def debt (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) (i : Fin 2) : ℝ :=
   -(prefixCoefficient c i * eta * (1 + eta ^ 2) + amp eta * mainMoment c i)
 
+/--
+@isnad1 id=contdiff.1h3v.s6.daed6f9e9f8a from=translated src=- shape=97945140 vocab=a41a4c4a
+-/
 theorem debt_contDiff (c : Parameters) {amp : ℝ → ℝ} (ha : ContDiff ℝ ∞ amp)
     (i : Fin 2) : ContDiff ℝ ∞ (fun eta => debt c amp eta i) :=
   ((contDiff_const.mul contDiff_id).mul (contDiff_const.add (contDiff_id.pow 2)) |>.add
@@ -416,11 +563,17 @@ theorem debt_contDiff (c : Parameters) {amp : ℝ → ℝ} (ha : ContDiff ℝ �
 def correction (c : Parameters) (amp : ℝ → ℝ) (eta x : ℝ) : ℝ :=
   LocalizedMomentRepair.repair c.exponents c.lower c.upper (debt c amp eta) x
 
+/--
+@isnad1 id=eq.0h4v.s6.d6059bc99dcf from=translated src=- shape=aa3877be vocab=69636d00
+-/
 theorem correction_exact (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) (i : Fin 2) :
     (∫ x, x ^ c.exponents i * correction c amp eta x) = debt c amp eta i :=
   LocalizedMomentRepair.repair_exact c.exponents c.lower c.upper (debt c amp eta)
     c.exponents_injective c.lower_pos c.lower_lt_upper c.intervals_separated i
 
+/--
+@isnad1 id=contdiff.1h2v.s6.14085a8e6f88 from=translated src=- shape=7607d421 vocab=17ed1c93
+-/
 theorem correction_contDiff_joint (c : Parameters) {amp : ℝ → ℝ}
     (ha : ContDiff ℝ ∞ amp) :
     ContDiff ℝ ∞ (fun p : ℝ × ℝ => correction c amp p.2 (Real.exp p.1)) := by
@@ -438,6 +591,9 @@ theorem correction_contDiff_joint (c : Parameters) {amp : ℝ → ℝ}
     ((LocalizedMomentRepair.repair_contDiff c.exponents c.lower c.upper (Pi.single i 1)).comp
       contDiff_fst.exp)
 
+/--
+@isnad1 id=eq.1h4v.s5.11188b1210e2 from=translated src=- shape=b9276737 vocab=765b05a5
+-/
 theorem correction_zero_of_outside (c : Parameters) (amp : ℝ → ℝ) (eta x : ℝ)
     (hx : ∀ i : Fin 2, x ∉ Ioo (c.lower i) (c.upper i)) :
     correction c amp eta x = 0 := by
@@ -448,6 +604,9 @@ theorem correction_zero_of_outside (c : Parameters) (amp : ℝ → ℝ) (eta x :
   obtain ⟨i, hi⟩ := mem_iUnion.mp hs
   exact hx i hi
 
+/--
+@isnad1 id=eq.1h4v.s5.019b6bdb9f53 from=translated src=- shape=081b2f2f vocab=0434bdc9
+-/
 theorem correction_zero_early (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ}
     (hy : y ≤ 0) : correction c amp eta (Real.exp y) = 0 := by
   apply correction_zero_of_outside
@@ -455,6 +614,9 @@ theorem correction_zero_early (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {
   have hey : Real.exp y ≤ 1 := by simpa using Real.exp_le_exp.mpr hy
   linarith [c.one_lt_lower i, hi.1]
 
+/--
+@isnad1 id=eq.1h4v.s4.556045342e04 from=translated src=- shape=d06d5e2f vocab=8502b4a8
+-/
 theorem correction_zero_late (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ}
     (hy : c.pulseLength ≤ y) : correction c amp eta (Real.exp y) = 0 := by
   apply correction_zero_of_outside
@@ -465,12 +627,18 @@ theorem correction_zero_late (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y
 def pulseRatio (c : Parameters) (amp : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   amp p.2 * mainPulse (c.lam * p.1) + correction c amp p.2 (Real.exp p.1)
 
+/--
+@isnad1 id=contdiff.1h2v.s6.958d87b96fce from=translated src=- shape=59c8d0c9 vocab=943138d5
+-/
 theorem pulseRatio_contDiff (c : Parameters) {amp : ℝ → ℝ}
     (ha : ContDiff ℝ ∞ amp) : ContDiff ℝ ∞ (pulseRatio c amp) :=
   ((ha.comp contDiff_snd).mul
     (mainPulse_contDiff.comp (contDiff_const.mul contDiff_fst))).add
     (correction_contDiff_joint c ha)
 
+/--
+@isnad1 id=eq.1h4v.s5.732ce773479c from=translated src=- shape=c1f7ae94 vocab=02061fd1
+-/
 theorem pulseRatio_zero_early (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ}
     (hy : y ≤ 0) : pulseRatio c amp (y, eta) = 0 := by
   simp only [pulseRatio]
@@ -478,6 +646,9 @@ theorem pulseRatio_zero_early (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {
     correction_zero_early c amp eta hy]
   ring
 
+/--
+@isnad1 id=eq.1h4v.s5.5e08eb749b8b from=translated src=- shape=18207c70 vocab=9bbb80e3
+-/
 theorem pulseRatio_zero_late (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ}
     (hy : c.pulseLength ≤ y) : pulseRatio c amp (y, eta) = 0 := by
   have h13 : 13 ≤ c.lam * y := by
@@ -492,10 +663,16 @@ def axial (c : Parameters) (amp : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   initialAxial c.m p + angular c.P c.dropLength c.lam p *
     pulseRatio c amp (p.1 - c.pulseStart, p.2)
 
+/--
+@isnad1 id=eq.1h4v.s5.7c2fe31efdd4 from=translated src=- shape=18e41878 vocab=2fab4f32
+-/
 theorem axial_before_pulse (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ}
     (hy : y ≤ c.pulseStart) : axial c amp (y, eta) = dropCoefficient c.m y * eta := by
   simp [axial, initialAxial, pulseRatio_zero_early c amp eta (by linarith : y - c.pulseStart ≤ 0)]
 
+/--
+@isnad1 id=eq.2h4v.s5.370551a9c7f8 from=translated src=- shape=d7dff1dc vocab=d54e45b7
+-/
 theorem axial_shaped_wait (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ}
     (hy : c.holdStart ≤ y) (hy' : y ≤ c.pulseStart) : axial c amp (y, eta) = 0 := by
   rw [axial_before_pulse c amp eta hy', dropCoefficient_late c.m_pos]
@@ -503,6 +680,9 @@ theorem axial_shaped_wait (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : 
   · dsimp [Parameters.holdStart, Parameters.dropLength] at hy
     linarith
 
+/--
+@isnad1 id=eq.1h4v.s5.8773c34cde00 from=translated src=- shape=18207c70 vocab=dafa2857
+-/
 theorem axial_after_pulse (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ}
     (hy : c.endpoint ≤ y) : axial c amp (y, eta) = 0 := by
   have hlate : c.pulseLength ≤ y - c.pulseStart := by
@@ -517,6 +697,9 @@ theorem axial_after_pulse (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : 
   simp [axial, initialAxial, pulseRatio_zero_late c amp eta hlate,
     dropCoefficient_late c.m_pos hdrop]
 
+/--
+@isnad1 id=eq.1h3v.s6.89c475171cf0 from=translated src=- shape=9dbfcc5a vocab=fef06cf6
+-/
 theorem angular_shaped_wait (c : Parameters) (eta : ℝ) {y : ℝ}
     (hy : c.holdStart ≤ y) :
     angular c.P c.dropLength c.lam (y, eta) =
@@ -531,10 +714,16 @@ theorem angular_shaped_wait (c : Parameters) (eta : ℝ) {y : ℝ}
 def radialPulse (c : Parameters) (amp : ℝ → ℝ) (eta x : ℝ) : ℝ :=
   amp eta * mainPulse (c.lam * Real.log x) + correction c amp eta x
 
+/--
+@isnad1 id=eq.0h4v.s4.6cb752fb6f33 from=translated src=- shape=272e7285 vocab=541f669e
+-/
 theorem radialPulse_exp (c : Parameters) (amp : ℝ → ℝ) (eta y : ℝ) :
     radialPulse c amp eta (Real.exp y) = pulseRatio c amp (y, eta) := by
   simp [radialPulse, pulseRatio]
 
+/--
+@isnad1 id=continuo.0h3v.s5.fe3973db1e25 from=translated src=- shape=ff248493 vocab=f20f59e1
+-/
 theorem radialPulse_continuousOn (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) :
     ContinuousOn (radialPulse c amp eta) (Ioi 0) := by
   have hlog : ContinuousOn Real.log (Ioi (0 : ℝ)) :=
@@ -544,6 +733,9 @@ theorem radialPulse_continuousOn (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ
     ((LocalizedMomentRepair.repair_contDiff c.exponents c.lower c.upper
       (debt c amp eta)).continuous.continuousOn)
 
+/--
+@isnad1 id=eq.0h4v.s6.1a959c419e04 from=translated src=- shape=0db1bb00 vocab=5549c364
+-/
 theorem correction_interval_exact (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) (i : Fin 2) :
     (∫ x in (1 : ℝ)..Real.exp c.pulseLength,
       x ^ c.exponents i * correction c amp eta x) = debt c amp eta i := by
@@ -559,6 +751,9 @@ theorem correction_interval_exact (c : Parameters) (amp : ℝ → ℝ) (eta : �
     obtain ⟨j, hj⟩ := mem_iUnion.mp hs
     exact ⟨(c.one_lt_lower j).trans hj.1, hj.2.le.trans (c.upper_lt_end j).le⟩
 
+/--
+@isnad1 id=eq.0h4v.s6.62e2e5871d4f from=translated src=- shape=a75e5834 vocab=8e0d6c2d
+-/
 theorem pulse_moment_exact (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) (i : Fin 2) :
     (∫ x in (1 : ℝ)..Real.exp c.pulseLength,
       x ^ c.exponents i * radialPulse c amp eta x) =
@@ -603,7 +798,9 @@ theorem pulse_moment_exact (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) (i :
     _ = _ := by unfold debt; ring
 
 /-- Reattaching the actual prefix gives zero total mass and angular moments.
-The two components have physical factors `shape η` and `(shape η)^2`.-/
+The two components have physical factors `shape η` and `(shape η)^2`.
+@isnad1 id=and.0h3v.s8.41d599cc8948 from=translated src=- shape=f34b2bbe vocab=5a8f6520
+-/
 theorem pulse_closes_prefix (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) :
     prefixM c * eta + momentScale c 0 * shape eta *
       (∫ x in (1 : ℝ)..Real.exp c.pulseLength,
@@ -620,6 +817,9 @@ theorem pulse_closes_prefix (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) :
 
 /-! ## The moments of the combined log-radius profile -/
 
+/--
+@isnad1 id=eq.1h4v.s7.ecb92c38b9c8 from=translated src=- shape=1b1582b7 vocab=b78399f2
+-/
 theorem exp_weight_substitution {R : ℝ → ℝ} (hR : ContinuousOn R (Ioi 0))
     (a B L : ℝ) :
     (∫ y in B..B + L, Real.exp ((a + 1) * (y - B)) * R (Real.exp (y - B))) =
@@ -647,6 +847,9 @@ theorem exp_weight_substitution {R : ℝ → ℝ} (hR : ContinuousOn R (Ioi 0))
       ring
     _ = _ := by simpa using hsub
 
+/--
+@isnad1 id=eq.1h3v.s6.9c5c1d0d8f5f from=translated src=- shape=ffcbdfb5 vocab=c361622f
+-/
 theorem angular_pulse (c : Parameters) (eta : ℝ) {y : ℝ} (hy : c.pulseStart ≤ y) :
     angular c.P c.dropLength c.lam (y, eta) =
       pulseAmplitude c * shape eta * Real.exp (-(1 / 2 + c.lam) * (y - c.pulseStart)) := by
@@ -655,6 +858,9 @@ theorem angular_pulse (c : Parameters) (eta : ℝ) {y : ℝ} (hy : c.pulseStart 
   unfold pulseAmplitude
   ring
 
+/--
+@isnad1 id=eq.1h4v.s5.eaf3dae742ec from=translated src=- shape=29f62bff vocab=f8e9529e
+-/
 theorem axial_pulse (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ}
     (hy : c.pulseStart ≤ y) :
     axial c amp (y, eta) = angular c.P c.dropLength c.lam (y, eta) *
@@ -665,6 +871,9 @@ theorem axial_pulse (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ}
     linarith
   simp [axial, initialAxial, dropCoefficient_late c.m_pos hdrop, radialPulse_exp]
 
+/--
+@isnad1 id=eq.1h4v.s7.c80afd2d40aa from=translated src=- shape=0a7aa221 vocab=d6a2c774
+-/
 theorem mass_integrand_pulse (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ}
     (hy : c.pulseStart ≤ y) :
     Real.exp y * axial c amp (y, eta) =
@@ -685,6 +894,9 @@ theorem mass_integrand_pulse (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y
           radialPulse c amp eta (Real.exp (y - c.pulseStart)) := by ring_nf
     _ = _ := by rw [he]; ring
 
+/--
+@isnad1 id=eq.1h4v.s7.a3813f902f83 from=translated src=- shape=193f95a6 vocab=d0607692
+-/
 theorem angular_integrand_pulse (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ}
     (hy : c.pulseStart ≤ y) :
     Real.sqrt 2 * Real.exp (3 * y / 2) * angular c.P c.dropLength c.lam (y, eta) *
@@ -719,6 +931,9 @@ def angularMoment (c : Parameters) (amp : ℝ → ℝ) (eta y : ℝ) : ℝ :=
       Real.sqrt 2 * Real.exp (3 * t / 2) * angular c.P c.dropLength c.lam (t, eta) *
         axial c amp (t, eta)
 
+/--
+@isnad1 id=eq.0h3v.s4.a7d03aaef0fd from=translated src=- shape=30716c65 vocab=1d2da011
+-/
 theorem massMoment_at_pulseStart (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) :
     massMoment c amp eta c.pulseStart = prefixM c * eta := by
   have hI : (∫ t in (0 : ℝ)..c.pulseStart, Real.exp t * axial c amp (t, eta)) =
@@ -733,6 +948,9 @@ theorem massMoment_at_pulseStart (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ
   rw [hI]
   ring
 
+/--
+@isnad1 id=eq.0h3v.s5.e47452f8ed9a from=translated src=- shape=a50d340f vocab=40884ea8
+-/
 theorem angularMoment_at_pulseStart (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) :
     angularMoment c amp eta c.pulseStart = prefixJ c * eta * shape eta := by
   have hI : (∫ t in (0 : ℝ)..c.pulseStart,
@@ -753,6 +971,9 @@ theorem angularMoment_at_pulseStart (c : Parameters) (amp : ℝ → ℝ) (eta : 
   rw [hI]
   ring
 
+/--
+@isnad1 id=eq.2h4v.s6.573b4b61c0dd from=translated src=- shape=26b44fb2 vocab=9f06b8d2
+-/
 theorem axial_reserved_band (c : Parameters) (amp : ℝ → ℝ) (eta y : ℝ)
     (hy : c.pulseStart - 25 ≤ y) (hy' : y ≤ c.pulseStart - 3) :
     axial c amp (y, eta) = 0 := by
@@ -761,6 +982,9 @@ theorem axial_reserved_band (c : Parameters) (amp : ℝ → ℝ) (eta y : ℝ)
     linarith [c.wait_gt]
   · linarith
 
+/--
+@isnad1 id=eq.1h4v.s5.9ede1d304304 from=translated src=- shape=a17d9722 vocab=eab97693
+-/
 theorem correction_zero_on_main_pulse (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ)
     {y : ℝ} (hy : y ≤ 11 / c.lam) : correction c amp eta (Real.exp y) = 0 := by
   apply correction_zero_of_outside
@@ -768,16 +992,25 @@ theorem correction_zero_on_main_pulse (c : Parameters) (amp : ℝ → ℝ) (eta 
   have hey := Real.exp_le_exp.mpr hy
   linarith [c.main_end_lt_lower i, hi.1]
 
+/--
+@isnad1 id=eq.1h4v.s6.a573aff70ed1 from=translated src=- shape=76ea713e vocab=94b0abed
+-/
 theorem pulseRatio_on_main_pulse (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ)
     {y : ℝ} (hy : y ≤ 11 / c.lam) :
     pulseRatio c amp (y, eta) = amp eta * mainPulse (c.lam * y) := by
   simp [pulseRatio, correction_zero_on_main_pulse c amp eta hy]
 
+/--
+@isnad1 id=eq.1h4v.s5.ac36ccefaf26 from=translated src=- shape=e36ceaf9 vocab=6bd550a2
+-/
 theorem axial_ideal (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
     axial c amp (y, eta) = 4 * eta := by
   rw [axial_before_pulse c amp eta (hy.trans c.pulseStart_pos.le),
     dropCoefficient_early c.m (by linarith)]
 
+/--
+@isnad1 id=eq.2h4v.s6.6811b15ce437 from=translated src=- shape=23043e9a vocab=229842a1
+-/
 theorem axial_drop (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {t : ℝ}
     (ht : 0 ≤ t) (ht' : t ≤ c.dropLength) :
     axial c amp (1 + t, eta) =
@@ -788,6 +1021,9 @@ theorem axial_drop (c : Parameters) (amp : ℝ → ℝ) (eta : ℝ) {t : ℝ}
     linarith
   rw [axial_before_pulse c amp eta hy, dropCoefficient_eq c.m_pos (by linarith)]
 
+/--
+@isnad1 id=eq.2h4v.s6.c36139d5b711 from=translated src=- shape=fce6a652 vocab=a4a33231
+-/
 theorem radialAmplitude_drop {dropLength lam y P : ℝ}
     (hy : 1 ≤ y) (hy' : y ≤ dropLength + 1) :
     radialAmplitude P dropLength lam y =
@@ -805,9 +1041,15 @@ theorem radialAmplitude_drop {dropLength lam y P : ℝ}
     rw [slope_drop ht'.1 (ht'.2.trans hy')]
     ring
 
+/--
+@isnad1 id=eq.0h1v.s6.51b3301d7d0a from=translated src=- shape=18dedbfc vocab=ff89fbf1
+-/
 theorem ideal_mass_prefix_integral (eta : ℝ) :
     (∫ _x in (0 : ℝ)..1, 4 * eta) = 4 * eta := by simp
 
+/--
+@isnad1 id=eq.0h2v.s7.89aee70a87c7 from=translated src=- shape=dd3354dd vocab=b84675ef
+-/
 theorem ideal_angular_prefix_integral (P eta : ℝ) :
     (∫ x in (0 : ℝ)..1, (4 * eta * Real.sqrt 2 * P * shape eta) * x ^ (3 / 5 : ℝ)) =
       (5 / 2) * Real.sqrt 2 * P * eta * shape eta := by

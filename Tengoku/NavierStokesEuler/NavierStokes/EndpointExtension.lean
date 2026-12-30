@@ -27,16 +27,24 @@ namespace NavierStokes.EndpointExtension
 def glue {V : Type*} (a : ℝ) (left right : ℝ → V) (x : ℝ) : V :=
   if x ≤ a then left x else right x
 
+/--
+@isnad1 id=eq.1h5v.s4.10f5a62d9924 from=translated src=- shape=78dc35db vocab=9c98f190
+-/
 theorem glue_eq_left {V : Type*} {a x : ℝ} {left right : ℝ → V} (hx : x ≤ a) :
     glue a left right x = left x := by
   simp only [glue, ite_eq_left hx]
 
+/--
+@isnad1 id=eq.1h5v.s4.bf27f4d2005c from=translated src=- shape=fedb21ba vocab=ffc7dce0
+-/
 theorem glue_eq_right {V : Type*} {a x : ℝ} {left right : ℝ → V} (hx : a < x) :
     glue a left right x = right x := by
   simp only [glue, ite_eq_right (not_le_of_gt hx)]
 
 /-- Matching endpoint values let the glued function agree with the right
-branch on its entire closed half-line, including the joining point.-/
+branch on its entire closed half-line, including the joining point.
+@isnad1 id=eqon.1h4v.s5.0cb6fc5937c9 from=translated src=- shape=2aae8404 vocab=41e8346f
+-/
 theorem glue_eqOn_right {V : Type*} {a : ℝ} {left right : ℝ → V}
     (hvalue : left a = right a) : EqOn (glue a left right) right (Ici a) := by
   intro x hx
@@ -46,7 +54,9 @@ theorem glue_eqOn_right {V : Type*} {a : ℝ} {left right : ℝ → V}
     simpa only [glue, ite_eq_left le_rfl] using hvalue
   · simp only [glue, ite_eq_right hxa]
 
-/-- Gluing preserves a right-hand time-support bound.-/
+/-- Gluing preserves a right-hand time-support bound.
+@isnad1 id=eq.4h6v.s6.a824131463a5 from=translated src=- shape=d3e13e32 vocab=1c475a24
+-/
 theorem glue_vanishes_from {V : Type*} [Zero V] {a b : ℝ} {left right : ℝ → V}
     (hab : a ≤ b) (hvalue : left a = right a)
     (hzero : ∀ x, b ≤ x → right x = 0) :
@@ -60,7 +70,9 @@ section Normed
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- First-order gluing: compatible one-sided derivatives combine into an
-ordinary derivative at the join, as well as away from it.-/
+ordinary derivative at the join, as well as away from it.
+@isnad1 id=hasderiv.4h7v.s7.4fa207dd95bc from=translated src=- shape=8c9c3dbb vocab=e3f04d0a
+-/
 theorem hasDerivAt_glue {a : ℝ} {left right leftDeriv rightDeriv : ℝ → V}
     (hleft : ∀ x ≤ a, HasDerivWithinAt left (leftDeriv x) (Iic a) x)
     (hright : ∀ x, a ≤ x → HasDerivWithinAt right (rightDeriv x) (Ici a) x)
@@ -88,7 +100,9 @@ def gluedJet (a : ℝ) (left right : ℝ → V) (n : ℕ) : ℝ → V :=
   glue a (iteratedDerivWithin n left (Iic a)) (iteratedDerivWithin n right (Ici a))
 
 /-- Smoothness on each side supplies the next derivative; matching endpoint
-jets makes every glued jet ordinarily differentiable across the endpoint.-/
+jets makes every glued jet ordinarily differentiable across the endpoint.
+@isnad1 id=hasderiv.3h6v.s7.f3c4f6c300a2 from=translated src=- shape=c6780e2b vocab=62502f8b
+-/
 theorem hasDerivAt_gluedJet {a : ℝ} {left right : ℝ → V}
     (hleft : ContDiffOn ℝ ∞ left (Iic a))
     (hright : ContDiffOn ℝ ∞ right (Ici a))
@@ -111,7 +125,9 @@ theorem hasDerivAt_gluedJet {a : ℝ} {left right : ℝ → V}
   · exact hmatch (n + 1)
 
 /-- Every ordinary derivative of the glued function is exactly the appropriate
-piecewise one-sided derivative, including at the joining point.-/
+piecewise one-sided derivative, including at the joining point.
+@isnad1 id=eq.3h5v.s7.a7fe02d6d99a from=translated src=- shape=fe650ef7 vocab=220d19fb
+-/
 theorem iteratedDeriv_glue {a : ℝ} {left right : ℝ → V}
     (hleft : ContDiffOn ℝ ∞ left (Iic a))
     (hright : ContDiffOn ℝ ∞ right (Ici a))
@@ -127,7 +143,9 @@ theorem iteratedDeriv_glue {a : ℝ} {left right : ℝ → V}
     exact (hasDerivAt_gluedJet hleft hright hmatch n x).deriv
 
 /-- Main smooth gluing theorem. The inputs require smoothness only on each
-closed half-line and matching actual one-sided jets.-/
+closed half-line and matching actual one-sided jets.
+@isnad1 id=contdiff.3h4v.s7.b3fa4bda4daf from=translated src=- shape=2015ae68 vocab=56a91817
+-/
 theorem contDiff_glue {a : ℝ} {left right : ℝ → V}
     (hleft : ContDiffOn ℝ ∞ left (Iic a))
     (hright : ContDiffOn ℝ ∞ right (Ici a))
@@ -140,7 +158,9 @@ theorem contDiff_glue {a : ℝ} {left right : ℝ → V}
   intro x
   exact (hasDerivAt_gluedJet hleft hright hmatch n x).differentiableAt
 
-/-- The smooth glue preserves every prescribed endpoint jet.-/
+/-- The smooth glue preserves every prescribed endpoint jet.
+@isnad1 id=eq.3h5v.s7.5abd057834df from=translated src=- shape=8b5d0395 vocab=244eb450
+-/
 theorem iteratedDeriv_glue_at_join {a : ℝ} {left right : ℝ → V}
     (hleft : ContDiffOn ℝ ∞ left (Iic a))
     (hright : ContDiffOn ℝ ∞ right (Ici a))
@@ -151,7 +171,9 @@ theorem iteratedDeriv_glue_at_join {a : ℝ} {left right : ℝ → V}
   rw [iteratedDeriv_glue hleft hright hmatch n]
   exact glue_eq_left le_rfl
 
-/-- Every within-derivative of the zero curve is zero.-/
+/-- Every within-derivative of the zero curve is zero.
+@isnad1 id=eq.0h3v.s6.869238f3da4d from=translated src=- shape=97164b2e vocab=2d0c3e9f
+-/
 theorem iteratedDerivWithin_zero_curve (s : Set ℝ) (n : ℕ) :
     iteratedDerivWithin n (fun _ : ℝ => (0 : V)) s = fun _ => 0 := by
   induction n with
@@ -161,7 +183,9 @@ theorem iteratedDerivWithin_zero_curve (s : Set ℝ) (n : ℕ) :
     simp only [iteratedDerivWithin_succ, ih, derivWithin_fun_const, Pi.zero_apply]
 
 /-- An actually constructed extension in the flat case: if all left jets
-vanish, extension by zero to the right is smooth.-/
+vanish, extension by zero to the right is smooth.
+@isnad1 id=contdiff.2h3v.s7.95a5a256c315 from=translated src=- shape=53390b35 vocab=ea24b0fa
+-/
 theorem contDiff_zero_extension {a : ℝ} {left : ℝ → V}
     (hleft : ContDiffOn ℝ ∞ left (Iic a))
     (hflat : ∀ n : ℕ, iteratedDerivWithin n left (Iic a) a = 0) :

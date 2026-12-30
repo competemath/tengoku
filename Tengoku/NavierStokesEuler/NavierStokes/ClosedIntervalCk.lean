@@ -33,20 +33,38 @@ variable {E}
 
 def extend (f : Path E) : ℝ → E := Set.IccExtend (by norm_num : (-1:ℝ) ≤ 1) f
 
+/--
+@isnad1 id=continuo.0h2v.s4.d71207b62a99 from=translated src=- shape=06ca3aa5 vocab=69a3b24c
+-/
 theorem extend_continuous (f : Path E) : Continuous (extend f) :=
   continuous_IccExtend_iff.mpr f.continuous
 
+/--
+@isnad1 id=eq.0h3v.s6.7d9e6f7af5bb from=translated src=- shape=e2939199 vocab=b3efccfd
+-/
 @[simp] theorem extend_apply (f : Path E) (x : I) : extend f x = f x := by
   simp [extend]
 
+/--
+@isnad1 id=eq.1h3v.s6.135af7ead482 from=translated src=- shape=6e019a2a vocab=3789c54c
+-/
 theorem extend_of_mem (f : Path E) {x : ℝ} (hx : x ∈ I) :
     extend f x = f ⟨x,hx⟩ := extend_apply f ⟨x,hx⟩
 
+/--
+@isnad1 id=eq.0h1v.s6.b95d8ebb3fde from=translated src=- shape=3b2b4662 vocab=e0de1663
+-/
 @[simp] theorem extend_zero : extend (0 : Path E) = 0 := by funext x; rfl
+/--
+@isnad1 id=eq.0h3v.s6.de654a9e7a73 from=translated src=- shape=70b2e012 vocab=7013cba2
+-/
 @[simp] theorem extend_add (f g : Path E) : extend (f+g) = extend f+extend g := by funext x; rfl
 
 variable [NormedSpace ℝ E]
 
+/--
+@isnad1 id=eq.0h3v.s7.217cfbdbcc19 from=translated src=- shape=ae2a2b36 vocab=372a550f
+-/
 @[simp] theorem extend_smul (c : ℝ) (f : Path E) : extend (c • f) = c • extend f := by funext x; rfl
 
 def primitiveLinear (x : ℝ) : Path E →ₗ[ℝ] E where
@@ -59,6 +77,9 @@ def primitiveLinear (x : ℝ) : Path E →ₗ[ℝ] E where
     simp only [extend_smul, Pi.smul_apply, RingHom.id_apply]
     exact intervalIntegral.integral_smul c (extend f)
 
+/--
+@isnad1 id=le.0h3v.s8.ede9f36725d6 from=translated src=- shape=6793a35e vocab=af33cbf8
+-/
 theorem norm_primitiveLinear_le (x : ℝ) (f : Path E) :
     ‖primitiveLinear x f‖ ≤ |x+1| *‖f‖ := by
   have hb : ∀ t ∈ uIcc (-1:ℝ) x, ‖extend f t‖ ≤ ‖f‖ := by
@@ -71,6 +92,9 @@ theorem norm_primitiveLinear_le (x : ℝ) (f : Path E) :
 def primitive (x : ℝ) : Path E →L[ℝ] E :=
   (primitiveLinear x).mkContinuous |x+1| (norm_primitiveLinear_le x)
 
+/--
+@isnad1 id=eq.0h3v.s8.6f12c5e8b70c from=translated src=- shape=8a29c7bf vocab=efd9a13e
+-/
 @[simp] theorem primitive_apply (x : ℝ) (f : Path E) :
     primitive x f = ∫ t in (-1:ℝ)..x, extend f t := rfl
 
@@ -81,6 +105,9 @@ def constraint (k : ℕ) (j : Fin k) (x : I) : Jets E k →L[ℝ] E :=
     (ContinuousLinearMap.proj j.castSucc)) -
       (primitive x).comp (ContinuousLinearMap.proj j.succ)
 
+/--
+@isnad1 id=eq.0h5v.s9.e8524bf3fb52 from=translated src=- shape=e70cf8f6 vocab=3b693a42
+-/
 @[simp] theorem constraint_apply (k : ℕ) (j : Fin k) (x : I) (f : Jets E k) :
     constraint k j x f = f j.castSucc x-f j.castSucc leftEndpoint-
       ∫ t in (-1:ℝ)..(x:ℝ), extend (f j.succ) t := rfl
@@ -89,6 +116,9 @@ def constraint (k : ℕ) (j : Fin k) (x : I) : Jets E k →L[ℝ] E :=
 def jetSubmodule (k : ℕ) : Submodule ℝ (Jets E k) :=
   ⨅ (j : Fin k) (x : I), (constraint k j x).ker
 
+/--
+@isnad1 id=iff.0h3v.s9.d039c027c9e1 from=translated src=- shape=5488991e vocab=a291a7d2
+-/
 theorem mem_jetSubmodule_iff (k : ℕ) (f : Jets E k) :
     f ∈ jetSubmodule k ↔ ∀ (j : Fin k) (x : I),
       f j.castSucc x = f j.castSucc leftEndpoint+
@@ -106,6 +136,9 @@ theorem mem_jetSubmodule_iff (k : ℕ) (f : Jets E k) :
     rw [hf j x]
     abel
 
+/--
+@isnad1 id=isclosed.0h2v.s8.42a19c873f30 from=translated src=- shape=ef310326 vocab=15b2af70
+-/
 theorem jetSubmodule_closed (k : ℕ) : IsClosed (jetSubmodule (E := E) k : Set (Jets E k)) := by
   simp only [jetSubmodule, Submodule.coe_iInf]
   exact isClosed_iInter (fun j => isClosed_iInter (fun x => (constraint k j x).isClosed_ker))
@@ -122,11 +155,16 @@ instance (k : ℕ) : NormedSpace ℝ (CK (E := E) k) :=
 instance [CompleteSpace E] (k : ℕ) : CompleteSpace (CK (E := E) k) :=
   (jetSubmodule_closed (E := E) k).completeSpace_coe
 
+/--
+@isnad1 id=uniquedi.0h0v.s3.0fd364befd38 from=translated src=- shape=e3d48bcb vocab=b7cac112
+-/
 theorem uniqueDiff : UniqueDiffOn ℝ I := uniqueDiffOn_Icc (by norm_num)
 
 variable [CompleteSpace E]
 
-/-- Compatibility gives the actual one-sided derivative, including both endpoints.-/
+/-- Compatibility gives the actual one-sided derivative, including both endpoints.
+@isnad1 id=hasderiv.0h5v.s10.af3044a78aae from=translated src=- shape=976dc2d3 vocab=dc264eb5
+-/
 theorem component_hasDerivWithinAt {k : ℕ} (f : CK (E := E) k) (j : Fin k) (x : I) :
     HasDerivWithinAt (extend (f.val j.castSucc)) (f.val j.succ x) I x := by
   have hc := extend_continuous (f.val j.succ)
@@ -141,7 +179,9 @@ theorem component_hasDerivWithinAt {k : ℕ} (f : CK (E := E) k) (j : Fin k) (x 
     simpa only [← extend_apply, Subtype.coe_mk] using h
   exact hs.congr he (he x.property)
 
-/-- Every stored component is the actual iterated parameter derivative.-/
+/-- Every stored component is the actual iterated parameter derivative.
+@isnad1 id=eq.1h5v.s10.d42ad16a4837 from=translated src=- shape=d408af1c vocab=39b8c7bd
+-/
 theorem actual_jet {k : ℕ} (f : CK (E := E) k) (n : ℕ) (hn : n ≤ k) (x : I) :
     iteratedDerivWithin n (extend (f.val 0)) I x = f.val ⟨n,by omega⟩ x := by
   induction n generalizing x with
@@ -155,7 +195,9 @@ theorem actual_jet {k : ℕ} (f : CK (E := E) k) (n : ℕ) (hn : n ≤ k) (x : I
       rw [iteratedDerivWithin_succ, derivWithin_congr he (he x.property)]
       exact (component_hasDerivWithinAt f ⟨n,by omega⟩ x).derivWithin (uniqueDiff x x.property)
 
-/-- Genuine `C^k` regularity follows from the defining closed constraints.-/
+/-- Genuine `C^k` regularity follows from the defining closed constraints.
+@isnad1 id=contdiff.0h3v.s9.7661567419dd from=translated src=- shape=859c745a vocab=d67e0d5a
+-/
 theorem contDiffOn {k : ℕ} (f : CK (E := E) k) :
     ContDiffOn ℝ k (extend (f.val 0)) I := by
   apply (contDiffOn_nat_iff_continuousOn_differentiableOn_deriv uniqueDiff).mpr
@@ -173,7 +215,9 @@ theorem contDiffOn {k : ℕ} (f : CK (E := E) k) :
       simpa only [extend_of_mem _ hy] using actual_jet f n hn.le ⟨y,hy⟩
     · simpa only [extend_of_mem _ hx] using actual_jet f n hn.le ⟨x,hx⟩
 
-/-- The inherited norm is precisely the maximum norm of all derivatives through `k`.-/
+/-- The inherited norm is precisely the maximum norm of all derivatives through `k`.
+@isnad1 id=iff.1h4v.s9.b7d06b6461e9 from=translated src=- shape=121f9458 vocab=b12c5d3c
+-/
 theorem norm_le_iff {k : ℕ} (f : CK (E := E) k) {B : ℝ} (hB : 0 ≤ B) :
     ‖f‖ ≤ B ↔ ∀ n ≤ k, ∀ x : I, ‖iteratedDerivWithin n (extend (f.val 0)) I x‖ ≤ B := by
   change ‖f.val‖ ≤ B ↔ _
@@ -194,8 +238,14 @@ def value (k : ℕ) : CK (E := E) k →L[ℝ] Path E :=
   (ContinuousLinearMap.proj 0).comp (jetSubmodule (E := E) k).subtypeL
 
 omit [CompleteSpace E] in
+/--
+@isnad1 id=eq.0h3v.s10.e6a55ac875cf from=translated src=- shape=d7c8e485 vocab=604f022a
+-/
 @[simp] theorem value_apply {k : ℕ} (f : CK (E := E) k) : value k f = f.val 0 := rfl
 
+/--
+@isnad1 id=injectiv.0h2v.s8.ff19fb391c70 from=translated src=- shape=4dbf2aa0 vocab=4ed129a8
+-/
 theorem value_injective (k : ℕ) : Function.Injective (value (E := E) k) := by
   intro f g hfg
   have he : extend (f.val 0) = extend (g.val 0) := congrArg extend hfg
@@ -205,6 +255,9 @@ theorem value_injective (k : ℕ) : Function.Injective (value (E := E) k) := by
   intro x
   rw [← actual_jet f j.val (by omega) x, ← actual_jet g j.val (by omega) x, he]
 
+/--
+@isnad1 id=le.0h3v.s8.032fcc5a4f95 from=translated src=- shape=110ecdd4 vocab=25a7d660
+-/
 theorem norm_value_le {k : ℕ} (f : CK (E := E) k) : ‖value k f‖ ≤ ‖f‖ := by
   apply (ContinuousMap.norm_le _ (norm_nonneg f)).mpr
   intro x
@@ -218,9 +271,15 @@ def functionJets {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I) : Jets E 
       uniqueDiff).domRestrict⟩
 
 omit [CompleteSpace E] in
+/--
+@isnad1 id=eq.1h5v.s7.919147969dcf from=translated src=- shape=68f00910 vocab=c0810e2d
+-/
 @[simp] theorem functionJets_apply {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I)
     (j : Fin (k+1)) (x : I) : functionJets f hf j x = iteratedDerivWithin j.val f I x := rfl
 
+/--
+@isnad1 id=mem.1h3v.s9.bb7568c43a4c from=translated src=- shape=9f2b2d54 vocab=f09e723f
+-/
 theorem functionJets_mem {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I) :
     functionJets f hf ∈ jetSubmodule k := by
   apply (mem_jetSubmodule_iff k _).mpr
@@ -254,9 +313,15 @@ theorem functionJets_mem {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I) :
 def ofContDiffOn {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I) : CK (E := E) k :=
   ⟨functionJets f hf,functionJets_mem f hf⟩
 
+/--
+@isnad1 id=eq.1h4v.s9.03a230297908 from=translated src=- shape=03f00e51 vocab=e24294e6
+-/
 @[simp] theorem ofContDiffOn_value {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I) (x : I) :
     value k (ofContDiffOn f hf) x = f x := rfl
 
+/--
+@isnad1 id=iff.2h4v.s7.a7953b84c75e from=translated src=- shape=f5c57d74 vocab=1a0365e2
+-/
 theorem norm_ofContDiffOn_le_iff {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ k f I)
     {B : ℝ} (hB : 0 ≤ B) :
     ‖ofContDiffOn f hf‖ ≤ B ↔ ∀ n ≤ k, ∀ x : I, ‖iteratedDerivWithin n f I x‖ ≤ B := by
@@ -272,11 +337,17 @@ theorem norm_ofContDiffOn_le_iff {k : ℕ} (f : ℝ → E) (hf : ContDiffOn ℝ 
 def lowerValue {k l : ℕ} (h : l ≤ k) (f : CK (E := E) k) : CK (E := E) l :=
   ofContDiffOn (extend (value k f)) ((contDiffOn f).of_le (by exact_mod_cast h))
 
+/--
+@isnad1 id=eq.1h5v.s9.499346c022f2 from=translated src=- shape=29b0a208 vocab=25c75681
+-/
 @[simp] theorem lowerValue_value {k l : ℕ} (h : l ≤ k) (f : CK (E := E) k) (x : I) :
     value l (lowerValue h f) x = value k f x := by
   change extend (value k f) x = _
   exact extend_apply _ _
 
+/--
+@isnad1 id=le.1h4v.s6.e2d1fdd7fb36 from=translated src=- shape=baef212b vocab=fb97df15
+-/
 theorem norm_lowerValue_le {k l : ℕ} (h : l ≤ k) (f : CK (E := E) k) :
     ‖lowerValue h f‖ ≤ ‖f‖ := by
   apply (norm_ofContDiffOn_le_iff _ _ (norm_nonneg f)).mpr
@@ -302,8 +373,14 @@ def lower {k l : ℕ} (h : l ≤ k) : CK (E := E) k →L[ℝ] CK (E := E) l :=
     change ‖lowerValue h f‖ ≤ 1 * ‖f‖
     simpa only [one_mul] using norm_lowerValue_le h f)
 
+/--
+@isnad1 id=eq.1h4v.s8.96dbe3617614 from=translated src=- shape=dcd6cd59 vocab=eb514152
+-/
 @[simp] theorem lower_apply {k l : ℕ} (h : l ≤ k) (f : CK (E := E) k) : lower h f = lowerValue h f := rfl
 
+/--
+@isnad1 id=eq.2h4v.s8.1258c618a8a1 from=translated src=- shape=47eb2783 vocab=263dfcd7
+-/
 @[simp] theorem lower_ofContDiffOn {k l : ℕ} (h : l ≤ k) (f : ℝ → E) (hf : ContDiffOn ℝ k f I) :
     lower h (ofContDiffOn f hf) = ofContDiffOn f (hf.of_le (by exact_mod_cast h)) := by
   apply value_injective l

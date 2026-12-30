@@ -35,24 +35,47 @@ def timeCoefficient (h : ℝ) (n : ℕ) : ℝ := Tg ^ nativeIndex h n * Q n ^ (1
 def radialCoefficient (h : ℝ) (n : ℕ) : ℝ :=
   Lambda ^ nativeIndex h n * Q n ^ (radialExponent h / 2)
 
+/--
+@isnad1 id=lt.0h0v.s4.8056e04ea349 from=translated src=- shape=3c26ae4f vocab=a8bb4d87
+-/
 theorem sqrt_two_lt_two : Real.sqrt (2 : ℝ) < 2 := by
   nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg (2 : ℝ)]
 
+/--
+@isnad1 id=lt.0h0v.s3.a2093a29c037 from=translated src=- shape=ff3a10fc vocab=9fcefc14
+-/
 theorem Tg_one_lt : 1 < Tg := by
   unfold Tg SlotColoring.coverGrowth
   linarith [Real.sqrt_nonneg (2 : ℝ)]
 
+/--
+@isnad1 id=lt.0h0v.s3.ef9ba068fc21 from=translated src=- shape=ff3a10fc vocab=9fcefc14
+-/
 theorem Tg_pos : 0 < Tg := lt_trans zero_lt_one Tg_one_lt
+/--
+@isnad1 id=lt.0h0v.s3.778b6340ce17 from=translated src=- shape=a1bca669 vocab=41a44f3b
+-/
 theorem log_Tg_pos : 0 < Real.log Tg := SlotColoring.log_coverGrowth_pos
 
+/--
+@isnad1 id=lt.0h0v.s3.1ee413227aef from=translated src=- shape=ff3a10fc vocab=1d34fbd0
+-/
 theorem Lambda_two_lt : 2 < Lambda := by
   unfold Lambda
   linarith [sqrt_two_lt_two]
 
+/--
+@isnad1 id=lt.0h0v.s3.1bff1157f2b6 from=translated src=- shape=ff3a10fc vocab=078c9c26
+-/
 theorem Lambda_pos : 0 < Lambda := lt_trans (by norm_num) Lambda_two_lt
+/--
+@isnad1 id=lt.0h0v.s3.30bad49da93f from=translated src=- shape=a1bca669 vocab=0c71e162
+-/
 theorem log_Lambda_pos : 0 < Real.log Lambda := Real.log_pos (by linarith [Lambda_two_lt])
 
-/-- A coarse explicit bound suffices to show that the radial power is positive.-/
+/-- A coarse explicit bound suffices to show that the radial power is positive.
+@isnad1 id=le.0h0v.s4.4c6aa8644ebd from=translated src=- shape=5ccaf027 vocab=fdf12b61
+-/
 theorem rho_lower : (1 / 3 : ℝ) ≤ rho := by
   have hl : Real.log (2 : ℝ) ≤ Real.log Lambda := Real.log_le_log (by norm_num) Lambda_two_lt.le
   have ht : Tg ≤ (2 : ℝ) ^ 3 := by
@@ -66,38 +89,67 @@ theorem rho_lower : (1 / 3 : ℝ) ≤ rho := by
   apply (le_div_iff₀ log_Tg_pos).mpr
   linarith
 
+/--
+@isnad1 id=lt.0h0v.s3.84b567908adf from=translated src=- shape=ff3a10fc vocab=2aaaf7ce
+-/
 theorem rho_pos : 0 < rho := lt_of_lt_of_le (by norm_num) rho_lower
 
-/-- This includes the manuscript's range `0<h<1/2`, and in fact every `h≥0`.-/
+/-- This includes the manuscript's range `0<h<1/2`, and in fact every `h≥0`.
+@isnad1 id=lt.1h1v.s4.67e036485b2a from=translated src=- shape=a8dc2df9 vocab=4bde4e7f
+-/
 theorem radialExponent_pos (h : ℝ) (hh : 0 ≤ h) : 0 < radialExponent h := by
   have hk : kappa < rho := by unfold kappa; linarith [rho_lower]
   have hm := mul_nonneg hh (sub_nonneg.mpr hk.le)
   unfold radialExponent
   nlinarith [rho_pos]
 
+/--
+@isnad1 id=lt.0h1v.s3.a7bcb0e63acf from=translated src=- shape=b9369acb vocab=59c3a8be
+-/
 theorem Q_pos (n : ℕ) : 0 < Q n := Real.rpow_pos_of_pos (by norm_num) _
 
+/--
+@isnad1 id=le.0h1v.s3.b3c9c4a1d561 from=translated src=- shape=a311c14d vocab=f38e075f
+-/
 theorem Q_le_one (n : ℕ) : Q n ≤ 1 := by
   calc
     Q n ≤ (2 : ℝ) ^ (0 : ℝ) :=
       Real.rpow_le_rpow_of_exponent_le (by norm_num) (neg_nonpos.mpr (Nat.cast_nonneg n))
     _ = 1 := Real.rpow_zero _
 
+/--
+@isnad1 id=lt.1h1v.s4.940887ff0783 from=translated src=- shape=f8216502 vocab=4b4cdc1a
+-/
 theorem S_pos {n : ℕ} (hn : 1 ≤ n) : 0 < S n := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
   exact pow_pos hn' _
 
+/--
+@isnad1 id=lt.0h2v.s4.0d2eb634ad42 from=translated src=- shape=25b8bdde vocab=a06e3124
+-/
 theorem epsilon_pos (h : ℝ) (n : ℕ) : 0 < epsilon h n := Real.rpow_pos_of_pos (Q_pos n) _
 
+/--
+@isnad1 id=le.1h2v.s4.4d943a72040d from=translated src=- shape=fa68f137 vocab=6bc4d263
+-/
 theorem epsilon_le_one (h : ℝ) (hh : 0 ≤ h) (n : ℕ) : epsilon h n ≤ 1 :=
   Real.rpow_le_one (Q_pos n).le (Q_le_one n) hh
 
+/--
+@isnad1 id=lt.0h2v.s4.30963a384c05 from=translated src=- shape=25b8bdde vocab=34b7ce46
+-/
 theorem timeCoefficient_pos (h : ℝ) (n : ℕ) : 0 < timeCoefficient h n :=
   mul_pos (pow_pos Tg_pos _) (Real.rpow_pos_of_pos (Q_pos n) _)
 
+/--
+@isnad1 id=lt.0h2v.s4.80d6f3e17dfc from=translated src=- shape=25b8bdde vocab=8d33e1c0
+-/
 theorem radialCoefficient_pos (h : ℝ) (n : ℕ) : 0 < radialCoefficient h n :=
   mul_pos (pow_pos Lambda_pos _) (Real.rpow_pos_of_pos (Q_pos n) _)
 
+/--
+@isnad1 id=eq.0h0v.s3.bc30be2e316c from=translated src=- shape=cc017972 vocab=9bbc3b59
+-/
 theorem Tg_rpow_rho : Tg ^ rho = Lambda := by
   rw [Real.rpow_def_of_pos Tg_pos]
   have he : Real.log Tg * rho = Real.log Lambda := by
@@ -105,6 +157,9 @@ theorem Tg_rpow_rho : Tg ^ rho = Lambda := by
     field_simp [ne_of_gt log_Tg_pos]
   rw [he, Real.exp_log Lambda_pos]
 
+/--
+@isnad1 id=eq.0h1v.s5.d1f1b4d7b714 from=translated src=- shape=6bf5b383 vocab=30f1b7ef
+-/
 theorem Lambda_pow_eq (n : ℕ) : Lambda ^ n = ((Tg ^ n : ℝ) ^ rho) := by
   calc
     Lambda ^ n = (Tg ^ rho) ^ n := by rw [Tg_rpow_rho]
@@ -121,6 +176,9 @@ private theorem growth_at_nativeArgument (h : ℝ) {n : ℕ} (hn : 1 ≤ n) :
       Real.log (Q n ^ (-1 - h) / S n) := by field_simp [ne_of_gt log_Tg_pos]
   rw [he, Real.exp_log ha]
 
+/--
+@isnad1 id=and.2h2v.s7.9fee46e2655c from=translated src=- shape=efdd2b35 vocab=e4131204
+-/
 theorem native_power_bounds (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n) :
     Tg ^ nativeIndex h n ≤ Q n ^ (-1 - h) / S n ∧
       Q n ^ (-1 - h) / S n ≤ Tg * Tg ^ nativeIndex h n := by
@@ -143,7 +201,9 @@ private theorem target_times_Q (h : ℝ) {n : ℕ} :
       have he : (-1 - h) + (1 + h) = 0 := by ring
       rw [he, Real.rpow_zero]
 
-/-- The actual floor index gives the complete `c_i` comparison in (25).-/
+/-- The actual floor index gives the complete `c_i` comparison in (25).
+@isnad1 id=and.2h2v.s6.9d9c6131343e from=translated src=- shape=29597512 vocab=a7455844
+-/
 theorem timeCoefficient_bounds (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n) :
     1 / (Tg * S n) ≤ timeCoefficient h n ∧ timeCoefficient h n ≤ 1 / S n := by
   obtain ⟨hl, hu⟩ := native_power_bounds h hh hn
@@ -159,7 +219,9 @@ theorem timeCoefficient_bounds (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n)
     simpa only [target_times_Q, timeCoefficient] using hl'
 
 /-- The radial coefficient is an exact power of the time coefficient,
-with the explicit small-viscosity loss.-/
+with the explicit small-viscosity loss.
+@isnad1 id=eq.0h2v.s5.8963a4a89bc1 from=translated src=- shape=3b2c9864 vocab=60959333
+-/
 theorem radialCoefficient_eq (h : ℝ) (n : ℕ) :
     radialCoefficient h n = epsilon h n ^ (-kappa) * timeCoefficient h n ^ rho := by
   have he : epsilon h n ^ (-kappa) = Q n ^ (-h * kappa) := by
@@ -193,7 +255,9 @@ private theorem one_div_TS_rpow {n : ℕ} (hn : 1 ≤ n) :
     Real.mul_rpow Tg_pos.le (S_pos hn).le, Tg_rpow_rho, Real.rpow_neg (S_pos hn).le]
   simp [div_eq_mul_inv, mul_comm]
 
-/-- The full `M_i` comparison in (25), obtained from the actual native index.-/
+/-- The full `M_i` comparison in (25), obtained from the actual native index.
+@isnad1 id=and.2h2v.s6.3276748f5d32 from=translated src=- shape=26784d16 vocab=9c129569
+-/
 theorem radialCoefficient_bounds (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n) :
     epsilon h n ^ (-kappa) * S n ^ (-rho) / Lambda ≤ radialCoefficient h n ∧
       radialCoefficient h n ≤ epsilon h n ^ (-kappa) * S n ^ (-rho) := by
@@ -209,12 +273,18 @@ theorem radialCoefficient_bounds (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ 
   · simpa only [mul_div_assoc] using mul_le_mul_of_nonneg_left hl hp
   · exact mul_le_mul_of_nonneg_left hu hp
 
+/--
+@isnad1 id=le.2h2v.s5.dea2340a7368 from=translated src=- shape=53ff9d3a vocab=d3b6f902
+-/
 theorem timeCoefficient_inv_upper (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n) :
     (timeCoefficient h n)⁻¹ ≤ Tg * S n := by
   have hl := (timeCoefficient_bounds h hh hn).1
   have hi := one_div_le_one_div_of_le (one_div_pos.mpr (mul_pos Tg_pos (S_pos (by omega)))) hl
   simpa only [one_div, inv_inv] using hi
 
+/--
+@isnad1 id=le.2h2v.s6.6ace6b194c3d from=translated src=- shape=b01cda3e vocab=f4618584
+-/
 theorem radialCoefficient_inv_upper (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n) :
     (radialCoefficient h n)⁻¹ ≤ Lambda * epsilon h n ^ kappa * S n ^ rho := by
   have hl := (radialCoefficient_bounds h hh hn).1
@@ -226,6 +296,9 @@ theorem radialCoefficient_inv_upper (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 �
   simpa [Real.rpow_neg (epsilon_pos h n).le, Real.rpow_neg hS.le,
     div_eq_mul_inv, mul_assoc, mul_comm, mul_left_comm] using hi
 
+/--
+@isnad1 id=le.2h2v.s5.8f26ef8b11b3 from=translated src=- shape=80449e97 vocab=d28bb4fe
+-/
 theorem timeCoefficient_inv_lower (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n) :
     S n ≤ (timeCoefficient h n)⁻¹ := by
   have hi := one_div_le_one_div_of_le (timeCoefficient_pos h n) (timeCoefficient_bounds h hh hn).2
@@ -233,7 +306,9 @@ theorem timeCoefficient_inv_lower (h : ℝ) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤
 
 def slotLength (r0 h : ℝ) (n : ℕ) : ℝ := 2 * r0 / timeCoefficient h n
 
-/-- The native slot has length comparable to the actual slow scale `n²`.-/
+/-- The native slot has length comparable to the actual slow scale `n²`.
+@isnad1 id=and.3h3v.s6.3959eea6dd65 from=translated src=- shape=c1509e38 vocab=7e347b8b
+-/
 theorem slotLength_bounds (r0 h : ℝ) (hr : 0 ≤ r0) (hh : 0 ≤ h) {n : ℕ} (hn : 4 ≤ n) :
     2 * r0 * S n ≤ slotLength r0 h n ∧ slotLength r0 h n ≤ 2 * r0 * Tg * S n := by
   have hm : 0 ≤ 2 * r0 := by positivity
@@ -245,17 +320,26 @@ theorem slotLength_bounds (r0 h : ℝ) (hr : 0 ≤ r0) (hh : 0 ≤ h) {n : ℕ} 
 /-- The carrier is the genuine rounded integer frequency used in the manuscript.-/
 def carrier (h : ℝ) (n : ℕ) : ℕ := Scaling.carrierFrequency (epsilon h n)
 
+/--
+@isnad1 id=and.1h2v.s6.61dc463ec4d6 from=translated src=- shape=b00efec4 vocab=8efaf138
+-/
 theorem carrier_viscosity_bounds (h : ℝ) (hh : 0 ≤ h) (n : ℕ) :
     1 ≤ epsilon h n * (carrier h n : ℝ) ^ 2 ∧
       epsilon h n * (carrier h n : ℝ) ^ 2 ≤ 4 := by
   obtain ⟨hl, hu, h4⟩ := Scaling.order_one_viscosity (epsilon_pos h n) (epsilon_le_one h hh n)
   exact ⟨hl, hu.trans h4⟩
 
+/--
+@isnad1 id=and.1h2v.s6.1c66a64ca9e4 from=translated src=- shape=3add76ea vocab=3c22f0a0
+-/
 theorem carrier_inv_bounds (h : ℝ) (hh : 0 ≤ h) (n : ℕ) :
     Real.sqrt (epsilon h n) / 2 ≤ 1 / (carrier h n : ℝ) ∧
       1 / (carrier h n : ℝ) ≤ Real.sqrt (epsilon h n) :=
   Scaling.reciprocal_frequency_bounds (epsilon_pos h n) (epsilon_le_one h hh n)
 
+/--
+@isnad1 id=eq.0h4v.s6.63852d4f91cc from=translated src=- shape=01ff451a vocab=ee95d019
+-/
 theorem slow_power_epsilon_identity (h a b : ℝ) (n : ℕ) :
     S n ^ a * epsilon h n ^ b =
       (n : ℝ) ^ (2 * a) * Real.exp (-(h * b * Real.log 2) * (n : ℝ)) := by
@@ -273,7 +357,9 @@ theorem slow_power_epsilon_identity (h a b : ℝ) (n : ℕ) :
   rw [hS, he]
 
 /-- Every fixed real power of the slow scale is dominated by every positive
-power of the actual small-viscosity scale, provided `h>0`.-/
+power of the actual small-viscosity scale, provided `h>0`.
+@isnad1 id=tendsto.2h3v.s6.246df70b36a0 from=translated src=- shape=ac1a3847 vocab=508adb83
+-/
 theorem slow_power_epsilon_tendsto_zero (h : ℝ) (hh : 0 < h) (a b : ℝ) (hb : 0 < b) :
     Tendsto (fun n : ℕ => S n ^ a * epsilon h n ^ b) atTop (𝓝 0) := by
   have hc : 0 < h * b * Real.log 2 :=
@@ -282,18 +368,26 @@ theorem slow_power_epsilon_tendsto_zero (h : ℝ) (hh : 0 < h) (a b : ℝ) (hb :
     (2 * a) (h * b * Real.log 2) hc).comp (tendsto_natCast_atTop_atTop (R := ℝ))
   simpa only [slow_power_epsilon_identity, Function.comp_def] using ht
 
+/--
+@isnad1 id=eventual.3h4v.s6.a8dd02207257 from=translated src=- shape=8f4a26ac vocab=91b36f89
+-/
 theorem eventually_slow_power_epsilon_lt (h : ℝ) (hh : 0 < h) (a b δ : ℝ)
     (hb : 0 < b) (hδ : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, S n ^ a * epsilon h n ^ b < δ :=
   (tendsto_order.1 (slow_power_epsilon_tendsto_zero h hh a b hb)).2 δ hδ
 
+/--
+@isnad1 id=ex.3h4v.s6.638b9b3d80a5 from=translated src=- shape=22e1f74d vocab=b7021976
+-/
 theorem exists_slow_power_epsilon_cutoff (h : ℝ) (hh : 0 < h) (a b δ : ℝ)
     (hb : 0 < b) (hδ : 0 < δ) :
     ∃ N : ℕ, ∀ n ≥ N, S n ^ a * epsilon h n ^ b < δ :=
   eventually_atTop.1 (eventually_slow_power_epsilon_lt h hh a b δ hb hδ)
 
 /-- The rounding error `1/k`, multiplied by any fixed slow power, also
-vanishes along the actual dyadic sequence.-/
+vanishes along the actual dyadic sequence.
+@isnad1 id=tendsto.1h2v.s5.4f09060197de from=translated src=- shape=0bec7f58 vocab=847f34ec
+-/
 theorem slow_power_div_carrier_tendsto_zero (h : ℝ) (hh : 0 < h) (a : ℝ) :
     Tendsto (fun n : ℕ => S n ^ a / (carrier h n : ℝ)) atTop (𝓝 0) := by
   apply squeeze_zero

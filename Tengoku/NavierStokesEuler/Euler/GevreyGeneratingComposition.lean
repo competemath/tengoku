@@ -26,6 +26,9 @@ def normalizedJet (P : FormalMultilinearSeries ℝ E F) (n : ℕ) : ℝ :=
 def generatingSum (P : FormalMultilinearSeries ℝ E F) (N : ℕ) (z : ℝ) : ℝ :=
   ∑ n ∈ Finset.Icc 1 N, normalizedJet P n*z^n
 
+/--
+@isnad1 id=le.1h5v.s6.b27a810afa3e from=translated src=- shape=a3e19d85 vocab=f887956b
+-/
 theorem generatingSum_nonneg (P : FormalMultilinearSeries ℝ E F)
     (N : ℕ) (z : ℝ) (hz : 0 ≤ z) : 0 ≤ generatingSum P N z :=
   Finset.sum_nonneg fun n _ => mul_nonneg (by unfold normalizedJet; positivity) (pow_nonneg hz n)

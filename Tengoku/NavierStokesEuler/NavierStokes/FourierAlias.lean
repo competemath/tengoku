@@ -44,23 +44,34 @@ noncomputable def cutoffAlias (χ : ℝ → ℝ) (M : ℝ) (v : Plane) (f : Stat
   deriv χ z.1 • TransportPrimitive.totalIntegral M v f z
 
 omit [NormedAddCommGroup F] [NormedSpace ℝ F] in
+/--
+@isnad1 id=periodic.1h3v.s4.acb5f7daf878 from=translated src=- shape=babe73e8 vocab=767b5379
+-/
 theorem torusPeriodic_first {f : Plane → F} (hp : TorusPeriodic f) (y : ℝ) :
     Periodic (fun x => f (x, y)) 1 := by
   intro x
   simpa using hp (x, y) (1, 0)
 
 omit [NormedAddCommGroup F] [NormedSpace ℝ F] in
+/--
+@isnad1 id=periodic.1h3v.s4.34d3ae57e376 from=translated src=- shape=baea19a5 vocab=767b5379
+-/
 theorem torusPeriodic_second {f : Plane → F} (hp : TorusPeriodic f) (x : ℝ) :
     Periodic (fun y => f (x, y)) 1 := by
   intro y
   simpa using hp (x, y) (0, 1)
 
+/--
+@isnad1 id=eq.1h3v.s6.d097ead557ff from=translated src=- shape=1b9a49c0 vocab=21ba5e60
+-/
 theorem periodic_integral_translate {g : ℝ → F} (hg : Periodic g 1) (c : ℝ) :
     (∫ x in (0 : ℝ)..1, g (x + c)) = ∫ x in (0 : ℝ)..1, g x := by
   rw [intervalIntegral.integral_comp_add_right]
   simpa only [zero_add, add_zero, add_comm] using hg.intervalIntegral_add_eq c 0
 
-/-- Averaging is invariant under any real torus translation.-/
+/-- Averaging is invariant under any real torus translation.
+@isnad1 id=eq.1h3v.s5.c56034443402 from=translated src=- shape=1920313a vocab=bffcf4e7
+-/
 theorem torusMean_translate {f : Plane → F} (hp : TorusPeriodic f) (Y : Plane) :
     torusMean (fun Z => f (Z + Y)) = torusMean f := by
   have hx (y : ℝ) : (∫ x in (0 : ℝ)..1, f (x + Y.1, y + Y.2)) =
@@ -75,11 +86,16 @@ theorem torusMean_translate {f : Plane → F} (hp : TorusPeriodic f) (Y : Plane)
   simp_rw [hx]
   exact periodic_integral_translate hy Y.2
 
+/--
+@isnad1 id=eq.0h3v.s7.c0269efa73f8 from=translated src=- shape=30acde13 vocab=0df8d1bc
+-/
 theorem torusMean_smul (c : ℝ) (f : Plane → F) :
     torusMean (fun Y => c • f Y) = c • torusMean f := by
   simp only [torusMean, intervalIntegral.integral_smul]
 
-/-- Fubini on two compact real intervals.-/
+/-- Fubini on two compact real intervals.
+@isnad1 id=eq.3h6v.s6.144654388b73 from=translated src=- shape=c1032e9d vocab=f28c7af2
+-/
 theorem intervalIntegral_comm {g : Plane → F} (hg : Continuous g)
     {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
     (∫ y in c..d, ∫ x in a..b, g (x, y)) = ∫ x in a..b, ∫ y in c..d, g (x, y) := by
@@ -90,6 +106,9 @@ theorem intervalIntegral_comm {g : Plane → F} (hg : Continuous g)
   exact (hg.continuousOn.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set
     (Set.prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
 
+/--
+@isnad1 id=continuo.2h5v.s6.f402d118cc3d from=translated src=- shape=39ac769b vocab=18ce7504
+-/
 theorem continuous_parameter_interval {H : Type} [TopologicalSpace H]
     [FirstCountableTopology H] [LocallyCompactSpace H] {g : H × ℝ → F}
     (hg : Continuous g) {a b : ℝ} (hab : a ≤ b) :
@@ -101,12 +120,21 @@ theorem continuous_parameter_interval {H : Type} [TopologicalSpace H]
   rw [heq]
   exact continuous_parametric_integral_of_continuous (f := fun x u => g (x, u)) hg isCompact_Icc
 
+/--
+@isnad1 id=eq.0h2v.s5.2ab3a42bbdea from=translated src=- shape=1ecee7dc vocab=f4009112
+-/
 theorem torusMean_const [CompleteSpace F] (c : F) : torusMean (fun _ => c) = c := by
   simp [torusMean]
 
+/--
+@isnad1 id=eq.0h2v.s5.a09b03fc6da2 from=translated src=- shape=e44dc610 vocab=214f9eb9
+-/
 theorem torusMean_neg (f : Plane → F) : torusMean (fun Y => -f Y) = -torusMean f := by
   simp only [torusMean, intervalIntegral.integral_neg]
 
+/--
+@isnad1 id=eq.2h3v.s7.9c1fa8c13e03 from=translated src=- shape=f9393367 vocab=7fe89d36
+-/
 theorem torusMean_add {f g : Plane → F} (hf : Continuous f) (hg : Continuous g) :
     torusMean (fun Y => f Y + g Y) = torusMean f + torusMean g := by
   have hcf : Continuous (fun y => ∫ x in (0 : ℝ)..1, f (x, y)) :=
@@ -124,12 +152,17 @@ theorem torusMean_add {f g : Plane → F} (hf : Continuous f) (hg : Continuous g
   simp_rw [hx]
   exact intervalIntegral.integral_add (hcf.intervalIntegrable _ _) (hcg.intervalIntegrable _ _)
 
+/--
+@isnad1 id=eq.2h3v.s7.1f1c5ea0901f from=translated src=- shape=f9393367 vocab=db5973b7
+-/
 theorem torusMean_sub {f g : Plane → F} (hf : Continuous f) (hg : Continuous g) :
     torusMean (fun Y => f Y - g Y) = torusMean f - torusMean g := by
   simp only [sub_eq_add_neg]
   rw [torusMean_add hf hg.fun_neg, torusMean_neg]
 
-/-- The torus and radial averages commute as actual iterated integrals.-/
+/-- The torus and radial averages commute as actual iterated integrals.
+@isnad1 id=eq.2h4v.s6.4a1bd3c621d9 from=translated src=- shape=3d156d43 vocab=c06b2eb9
+-/
 theorem torusMean_intervalIntegral {g : State → F} (hg : Continuous g)
     {a b : ℝ} (hab : a ≤ b) :
     torusMean (fun Y => ∫ s in a..b, g (s, Y)) = ∫ s in a..b, sliceMean g s := by
@@ -145,7 +178,9 @@ theorem torusMean_intervalIntegral {g : State → F} (hg : Continuous g)
   simp_rw [hx]
   exact intervalIntegral_comm hc hab (by norm_num)
 
-/-- The shifted total integral has exactly the radially integrated source mean.-/
+/-- The shifted total integral has exactly the radially integrated source mean.
+@isnad1 id=eq.4h7v.s7.0a04034bcdee from=translated src=- shape=7aebac80 vocab=0157711a
+-/
 theorem torusMean_totalIntegral {a b M : ℝ} {v : Plane} {f : State → F}
     (hab : a ≤ b) (hf : Continuous f) (hp : ∀ U, TorusPeriodic (fun Y => f (U, Y)))
     (hs : RadialAlias.RadiallySupported a b f) (U : ℝ) :
@@ -164,6 +199,9 @@ theorem torusMean_totalIntegral {a b M : ℝ} {v : Plane} {f : State → F}
   intro s _
   exact torusMean_translate (hp s) ((M * (s - U)) • v)
 
+/--
+@isnad1 id=torusper.1h5v.s6.596f897b078e from=translated src=- shape=be3666a4 vocab=3d97e494
+-/
 theorem totalIntegral_periodic {M : ℝ} {v : Plane} {f : State → F}
     (hp : ∀ U, TorusPeriodic (fun Y => f (U, Y))) :
     ∀ U, TorusPeriodic (fun Y => TransportPrimitive.totalIntegral M v f (U, Y)) := by
@@ -175,6 +213,9 @@ theorem totalIntegral_periodic {M : ℝ} {v : Plane} {f : State → F}
   rw [add_right_comm Y ((k.1 : ℝ), (k.2 : ℝ))]
   exact hp (U + u) (Y + (M * u) • v) k
 
+/--
+@isnad1 id=torusper.1h6v.s5.4c0d34d65804 from=translated src=- shape=ea9b2ecf vocab=045cca95
+-/
 theorem cutoffAlias_periodic {χ : ℝ → ℝ} {M : ℝ} {v : Plane} {f : State → F}
     (hp : ∀ U, TorusPeriodic (fun Y => f (U, Y))) :
     ∀ U, TorusPeriodic (fun Y => cutoffAlias χ M v f (U, Y)) := by
@@ -182,7 +223,9 @@ theorem cutoffAlias_periodic {χ : ℝ → ℝ} {M : ℝ} {v : Plane} {f : State
   exact congrArg (fun q => deriv χ U • q) (totalIntegral_periodic hp U Y k)
 
 /-- The exact defect is supported in the transition interval of the cutoff,
-which may be strictly inside the radial support interval of the source.-/
+which may be strictly inside the radial support interval of the source.
+@isnad1 id=radially.2h7v.s6.8093470129db from=translated src=- shape=d62b6671 vocab=dfa7cbc7
+-/
 theorem cutoffAlias_supported_on_transition {c d M : ℝ} {v : Plane} {f : State → F}
     {χ : ℝ → ℝ} (hleft : ∀ u ≤ c, χ u = 0) (hright : ∀ u, d ≤ u → χ u = 1) :
     RadialAlias.RadiallySupported c d (cutoffAlias χ M v f) := by
@@ -201,6 +244,9 @@ theorem cutoffAlias_supported_on_transition {c d M : ℝ} {v : Plane} {f : State
     exact hz (by simp only [cutoffAlias, hd, zero_smul])
   exact ⟨hl, hr⟩
 
+/--
+@isnad1 id=eq.5h8v.s7.23d6f33f0d0f from=translated src=- shape=23871f21 vocab=24a0c62f
+-/
 theorem cutoffAlias_zero_mean_of_integratedMean_zero {a b M : ℝ} {v : Plane}
     {f : State → F} (χ : ℝ → ℝ) (hab : a ≤ b) (hf : Continuous f)
     (hp : ∀ U, TorusPeriodic (fun Y => f (U, Y)))
@@ -212,6 +258,9 @@ theorem cutoffAlias_zero_mean_of_integratedMean_zero {a b M : ℝ} {v : Plane}
   change deriv χ U • sliceMean (TransportPrimitive.totalIntegral M v f) U = 0
   rw [torusMean_totalIntegral hab hf hp hs, hm, smul_zero]
 
+/--
+@isnad1 id=eq.5h8v.s7.0812a0cd6487 from=translated src=- shape=a996eb35 vocab=aef55331
+-/
 theorem cutoffAlias_zero_mean {a b M : ℝ} {v : Plane} {f : State → F}
     (χ : ℝ → ℝ) (hab : a ≤ b) (hf : Continuous f)
     (hp : ∀ U, TorusPeriodic (fun Y => f (U, Y)))
@@ -220,6 +269,9 @@ theorem cutoffAlias_zero_mean {a b M : ℝ} {v : Plane} {f : State → F}
   apply cutoffAlias_zero_mean_of_integratedMean_zero χ hab hf hp hs _ U
   simp only [hm, intervalIntegral.integral_zero]
 
+/--
+@isnad1 id=torusper.1h4v.s8.bb8a50bb985e from=translated src=- shape=7de70495 vocab=b9befdc7
+-/
 theorem iteratedFDeriv_periodic {f : State → F}
     (hp : ∀ U, TorusPeriodic (fun Y => f (U, Y))) (n : ℕ) :
     ∀ U, TorusPeriodic (fun Y => iteratedFDeriv ℝ n f (U, Y)) := by
@@ -233,7 +285,9 @@ theorem iteratedFDeriv_periodic {f : State → F}
   simpa only [Prod.mk_add_mk, add_zero] using h
 
 /-- Actual smooth periodic fields have bounded finite prefixes of full Fréchet
-jets on every compact radial slab.-/
+jets on every compact radial slab.
+@isnad1 id=ex.2h5v.s9.a288e89f8414 from=translated src=- shape=c47c95c2 vocab=25a24884
+-/
 theorem periodic_finiteJet_bound {f : State → F} (hf : ContDiff ℝ ∞ f)
     (hp : ∀ U, TorusPeriodic (fun Y => f (U, Y))) (a b : ℝ) (m : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ j ≤ m, ∀ U ∈ Icc a b, ∀ Y : Plane,
@@ -272,6 +326,9 @@ end Averages
 
 section IntegrationByParts
 
+/--
+@isnad1 id=contdiff.2h3v.s8.caf6d64b27a3 from=translated src=- shape=c49aa124 vocab=53e79707
+-/
 theorem sourceJet_smooth (J : (State → ℂ) → State → ℂ) (f : State → ℂ) (p : ℕ)
     (hf : ContDiff ℝ ∞ f)
     (hJ : ∀ n < p, ContDiff ℝ ∞ (J (RadialAlias.sourceJet J f n))) :
@@ -283,7 +340,9 @@ theorem sourceJet_smooth (J : (State → ℂ) → State → ℂ) (f : State → 
     exact TransportPrimitive.fixedDeriv_contDiff (hJ p (Nat.lt_succ_self p)) (1, 0)
 
 /-- The existing repeated IBP identity, now for the actual U-dependent total
-integral. No alias is discarded.-/
+integral. No alias is discarded.
+@isnad1 id=eq.6h8v.s9.c67c1c073cf7 from=translated src=- shape=f393ec6b vocab=bb2c71d3
+-/
 theorem totalIntegral_sourceJet {a b M : ℝ} {v : Plane}
     (J : (State → ℂ) → State → ℂ) (f : State → ℂ) (p : ℕ) (hM : M ≠ 0)
     (hf : ContDiff ℝ ∞ f) (hsf : RadialAlias.RadiallySupported a b f)
@@ -299,6 +358,9 @@ theorem totalIntegral_sourceJet {a b M : ℝ} {v : Plane}
   exact RadialAlias.wholeAlias_sourceJet J f p hM
     (fun n hn => (hJ n hn).of_le (by simp)) hsJ hr
 
+/--
+@isnad1 id=eq.6h9v.s9.a63128ad8c76 from=translated src=- shape=065b9fd8 vocab=5c8b82b7
+-/
 theorem cutoffAlias_sourceJet {a b M : ℝ} {v : Plane}
     (χ : ℝ → ℝ) (J : (State → ℂ) → State → ℂ) (f : State → ℂ) (p : ℕ) (hM : M ≠ 0)
     (hf : ContDiff ℝ ∞ f) (hsf : RadialAlias.RadiallySupported a b f)
@@ -319,11 +381,17 @@ open ParametricTorusInverse
 /-- Remove the actual full torus mean at each fixed radial coordinate.-/
 noncomputable def nonbarPart (f : State → ℂ) (z : State) : ℂ := f z - mean f z.1
 
+/--
+@isnad1 id=periodic.1h1v.s3.5ebdddfe3ccb from=translated src=- shape=b6154235 vocab=6c76bc75
+-/
 theorem nonbarPart_periodic {f : State → ℂ} (hp : ParametricTorusInverse.Periodic f) :
     ParametricTorusInverse.Periodic (nonbarPart f) := by
   intro U Y k
   exact congrArg (fun q => q - mean f U) (hp U Y k)
 
+/--
+@isnad1 id=zeromean.1h1v.s6.ff882c2cd2fc from=translated src=- shape=68de2d71 vocab=74c10c3a
+-/
 theorem nonbarPart_zeroMean {f : State → ℂ} (hf : ContDiff ℝ ∞ f) :
     ZeroMean (nonbarPart f) := by
   intro U
@@ -335,6 +403,9 @@ theorem nonbarPart_zeroMean {f : State → ℂ} (hf : ContDiff ℝ ∞ f) :
   have heq : sliceMean f U = mean f U := (mean_eq_integral f U).symm
   rw [heq, sub_self]
 
+/--
+@isnad1 id=radially.1h3v.s4.45ede211922b from=translated src=- shape=71a58917 vocab=2089f09c
+-/
 theorem nonbarPart_radiallySupported {a b : ℝ} {f : State → ℂ}
     (hs : RadialAlias.RadiallySupported a b f) :
     RadialAlias.RadiallySupported a b (nonbarPart f) := by
@@ -356,7 +427,9 @@ section SmallScale
 /-- The actual chart slow scale is subpower relative to epsilon. Consequently
 an arbitrary fixed slow loss can be absorbed into half of a positive epsilon
 gain. The reciprocal-frequency premise alone would not imply this for an
-unrestricted scale `S`.-/
+unrestricted scale `S`.
+@isnad1 id=eventual.3h5v.s7.29116eb441e7 from=translated src=- shape=305439b1 vocab=0ccea756
+-/
 theorem inverse_frequency_eventually_small {M : ℕ → ℝ} {h κ A growth : ℝ}
     (hh : 0 < h) (hκ : 0 < κ)
     (hbound : ∀ᶠ n in atTop, |M n|⁻¹ ≤
@@ -383,7 +456,9 @@ theorem inverse_frequency_eventually_small {M : ℕ → ℝ} {h κ A growth : �
       mul_le_mul_of_nonneg_right hsn.le (Real.rpow_nonneg (ChartScales.epsilon_pos h n).le _)
     _ = _ := one_mul _
 
-/-- For each requested epsilon power one fixed finite IBP order suffices.-/
+/-- For each requested epsilon power one fixed finite IBP order suffices.
+@isnad1 id=ex.3h6v.s7.d36bf8e1e240 from=translated src=- shape=4bcb080d vocab=8ec57d14
+-/
 theorem inverse_frequency_power_le_epsilon {M : ℕ → ℝ} {h κ A growth : ℝ}
     (hh : 0 < h) (hκ : 0 < κ)
     (hbound : ∀ᶠ n in atTop, |M n|⁻¹ ≤

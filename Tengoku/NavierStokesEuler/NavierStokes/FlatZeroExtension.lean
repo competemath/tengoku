@@ -32,22 +32,37 @@ variable [Zero F]
 def zeroExtension (f : E × ℝ → F) (p : E × ℝ) : F :=
   if 0 < p.2 then f p else 0
 
+/--
+@isnad1 id=eq.1h4v.s5.77a7dd788d74 from=translated src=- shape=dcb4da7a vocab=fad36af5
+-/
 theorem zeroExtension_of_pos (f : E × ℝ → F) {p : E × ℝ} (hp : 0 < p.2) :
     zeroExtension f p = f p := ite_eq_left hp
 
+/--
+@isnad1 id=eq.1h4v.s5.1b1263c68278 from=translated src=- shape=fb5293ed vocab=249abdcc
+-/
 theorem zeroExtension_of_nonpos (f : E × ℝ → F) {p : E × ℝ} (hp : p.2 ≤ 0) :
     zeroExtension f p = 0 := ite_eq_right (not_lt_of_ge hp)
 
+/--
+@isnad1 id=eq.0h4v.s5.57ba283269c9 from=translated src=- shape=8276a3af vocab=16de0195
+-/
 @[simp] theorem zeroExtension_edge (f : E × ℝ → F) (x : E) :
     zeroExtension f (x, 0) = 0 := zeroExtension_of_nonpos f le_rfl
 
 variable [TopologicalSpace E]
 
+/--
+@isnad1 id=eventual.1h4v.s5.6357cf41b5a8 from=translated src=- shape=223f1479 vocab=c1adef64
+-/
 theorem zeroExtension_germ_pos (f : E × ℝ → F) {p : E × ℝ} (hp : 0 < p.2) :
     zeroExtension f =ᶠ[𝓝 p] f := by
   filter_upwards [continuousAt_snd.eventually (Ioi_mem_nhds hp)] with q hq
   exact zeroExtension_of_pos f hq
 
+/--
+@isnad1 id=eventual.1h4v.s6.69aed4957f6d from=translated src=- shape=53d4ed25 vocab=c1adef64
+-/
 theorem zeroExtension_germ_neg (f : E × ℝ → F) {p : E × ℝ} (hp : p.2 < 0) :
     zeroExtension f =ᶠ[𝓝 p] (fun _ => 0) := by
   filter_upwards [continuousAt_snd.eventually (Iio_mem_nhds hp)] with q hq
@@ -72,6 +87,9 @@ def LocalGaussianJets (c : ℝ) (U : Set E) (f : E × ℝ → F) : Prop :=
   ∀ n : ℕ, LocalGaussianBound c U (iteratedFDeriv ℝ n f)
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
+/--
+@isnad1 id=localgau.2h7v.s7.051bf2281bab from=translated src=- shape=358840be vocab=72bed4ba
+-/
 theorem LocalGaussianBound.of_uniform {c C : ℝ} {N : ℕ} {U : Set E}
     {g : E × ℝ → F} (hC : 0 ≤ C)
     (hbound : ∀ y ∈ U, ∀ δ ∈ Ioo (0 : ℝ) 1,
@@ -82,7 +100,9 @@ theorem LocalGaussianBound.of_uniform {c C : ℝ} {N : ℕ} {U : Set E}
   exact hbound y hy.2 δ hδ
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
-/-- Adapter from the unextended exponential written in analytic estimates.-/
+/-- Adapter from the unextended exponential written in analytic estimates.
+@isnad1 id=localgau.1h5v.s7.eef620f5aa1c from=translated src=- shape=ca80ede4 vocab=235719e1
+-/
 theorem LocalGaussianBound.of_exp_bound {c : ℝ} {U : Set E} {g : E × ℝ → F}
     (hbound : ∀ x ∈ U, ∃ V ∈ 𝓝 x, ∃ C : ℝ, 0 ≤ C ∧ ∃ N : ℕ,
       ∀ y ∈ V ∩ U, ∀ δ ∈ Ioo (0 : ℝ) 1,
@@ -95,12 +115,17 @@ theorem LocalGaussianBound.of_exp_bound {c : ℝ} {U : Set E} {g : E × ℝ → 
   rw [edge_of_pos c hδ.1]
   exact hb y hy δ hδ
 
+/--
+@isnad1 id=tendsto.1h2v.s6.5bfc99cfce24 from=translated src=- shape=d39e1054 vocab=e982cf34
+-/
 theorem edge_div_pow_tendsto_zero {c : ℝ} (hc : 0 < c) (N : ℕ) :
     Tendsto (fun δ : ℝ => edge c δ / δ ^ N) (𝓝 0) (𝓝 0) := by
   simpa only [iteratedDeriv_zero] using weighted_iteratedDeriv_tendsto_zero hc 0 N
 
 /-- A bound on values alone, uniform in the parameter, proves a zero full
-derivative at the edge. This applies later to every actual tensor.-/
+derivative at the edge. This applies later to every actual tensor.
+@isnad1 id=hasfderi.4h6v.s8.04f07084bf06 from=translated src=- shape=c9052cfe vocab=16704d79
+-/
 theorem hasFDerivAt_zeroExtension_edge {c : ℝ} (hc : 0 < c)
     {U : Set E} (hU : IsOpen U) {g : E × ℝ → F}
     (hB : LocalGaussianBound c U g) {x : E} (hx : x ∈ U) :
@@ -140,6 +165,9 @@ noncomputable def extendedJets (f : E × ℝ → F) (p : E × ℝ) :
     FormalMultilinearSeries ℝ (E × ℝ) F :=
   fun n => zeroExtension (iteratedFDeriv ℝ n f) p
 
+/--
+@isnad1 id=hasfderi.1h5v.s9.e67459743c50 from=translated src=- shape=d0deb522 vocab=93dad6ba
+-/
 theorem iteratedFDeriv_hasFDerivAt {f : E × ℝ → F} {p : E × ℝ}
     (hf : ContDiffAt ℝ ∞ f p) (n : ℕ) :
     HasFDerivAt (iteratedFDeriv ℝ n f) (iteratedFDeriv ℝ (n + 1) f p).curryLeft p := by
@@ -150,7 +178,9 @@ theorem iteratedFDeriv_hasFDerivAt {f : E × ℝ → F} {p : E × ℝ}
   exact hd
 
 /-- The derivative recurrence holds for the extended tensors on both sides
-and at the edge. The edge case comes from the proved small-o bound.-/
+and at the edge. The edge case comes from the proved small-o bound.
+@isnad1 id=hasfderi.5h7v.s9.4e0733575882 from=translated src=- shape=24c1157f vocab=0ccca68e
+-/
 theorem extendedJets_hasFDerivAt {c : ℝ} (hc : 0 < c)
     {U : Set E} (hU : IsOpen U) {f : E × ℝ → F}
     (hf : ContDiffOn ℝ ∞ f (U ×ˢ Ioi 0)) (hB : LocalGaussianJets c U f)
@@ -171,7 +201,9 @@ theorem extendedJets_hasFDerivAt {c : ℝ} (hc : 0 < c)
       (zeroExtension_germ_pos _ hpos)
 
 /-- The proved extended tensors form the actual Taylor family of the zero
-extension on the open set `U × ℝ`.-/
+extension on the open set `U × ℝ`.
+@isnad1 id=hasftayl.4h5v.s7.36ddad760758 from=translated src=- shape=4da5c0d8 vocab=2bdd1d48
+-/
 theorem hasFTaylorSeriesUpToOn_zeroExtension {c : ℝ} (hc : 0 < c)
     {U : Set E} (hU : IsOpen U) {f : E × ℝ → F}
     (hf : ContDiffOn ℝ ∞ f (U ×ˢ Ioi 0)) (hB : LocalGaussianJets c U f) :
@@ -189,7 +221,9 @@ theorem hasFTaylorSeriesUpToOn_zeroExtension {c : ℝ} (hc : 0 < c)
     exact (extendedJets_hasFDerivAt hc hU hf hB n hp).continuousAt.continuousWithinAt
 
 /-- Main gluing theorem. Neither the parameter space nor the target needs a
-finite-dimensionality or completeness hypothesis.-/
+finite-dimensionality or completeness hypothesis.
+@isnad1 id=contdiff.4h5v.s7.4991d7fe0d4f from=translated src=- shape=5a1abab0 vocab=bf6bb43f
+-/
 theorem contDiffOn_zeroExtension {c : ℝ} (hc : 0 < c)
     {U : Set E} (hU : IsOpen U) {f : E × ℝ → F}
     (hf : ContDiffOn ℝ ∞ f (U ×ˢ Ioi 0)) (hB : LocalGaussianJets c U f) :
@@ -197,7 +231,9 @@ theorem contDiffOn_zeroExtension {c : ℝ} (hc : 0 < c)
   (hasFTaylorSeriesUpToOn_zeroExtension hc hU hf hB).contDiffOn
 
 /-- The ordinary full tensors of the extension equal the zero extensions
-of the original ordinary full tensors.-/
+of the original ordinary full tensors.
+@isnad1 id=eq.5h7v.s9.1fa41b0f82d8 from=translated src=- shape=6e1d350c vocab=3c60d2b0
+-/
 theorem iteratedFDeriv_zeroExtension {c : ℝ} (hc : 0 < c)
     {U : Set E} (hU : IsOpen U) {f : E × ℝ → F}
     (hf : ContDiffOn ℝ ∞ f (U ×ˢ Ioi 0)) (hB : LocalGaussianJets c U f)
@@ -209,6 +245,9 @@ theorem iteratedFDeriv_zeroExtension {c : ℝ} (hc : 0 < c)
     (hU.prod isOpen_univ).uniqueDiffOn hp).symm
   rwa [iteratedFDerivWithin_of_isOpen n (hU.prod isOpen_univ) hp] at he
 
+/--
+@isnad1 id=eq.6h7v.s9.c7e5523d0acc from=translated src=- shape=9453c669 vocab=fadee5b2
+-/
 theorem iteratedFDeriv_zeroExtension_nonpos {c : ℝ} (hc : 0 < c)
     {U : Set E} (hU : IsOpen U) {f : E × ℝ → F}
     (hf : ContDiffOn ℝ ∞ f (U ×ˢ Ioi 0)) (hB : LocalGaussianJets c U f)
@@ -217,7 +256,9 @@ theorem iteratedFDeriv_zeroExtension_nonpos {c : ℝ} (hc : 0 < c)
   rw [iteratedFDeriv_zeroExtension hc hU hf hB n ⟨hp, mem_univ _⟩,
     zeroExtension_of_nonpos _ hδ]
 
-/-- In particular every mixed derivative at the joining edge is zero.-/
+/-- In particular every mixed derivative at the joining edge is zero.
+@isnad1 id=eq.5h7v.s9.d2c8a830b0b0 from=translated src=- shape=7ce1d4e4 vocab=15745f58
+-/
 theorem iteratedFDeriv_zeroExtension_edge {c : ℝ} (hc : 0 < c)
     {U : Set E} (hU : IsOpen U) {f : E × ℝ → F}
     (hf : ContDiffOn ℝ ∞ f (U ×ˢ Ioi 0)) (hB : LocalGaussianJets c U f)
@@ -226,7 +267,9 @@ theorem iteratedFDeriv_zeroExtension_edge {c : ℝ} (hc : 0 < c)
   iteratedFDeriv_zeroExtension_nonpos hc hU hf hB n hx le_rfl
 
 /-- The main theorem stated directly with local exponential estimates of
-every actual tensor. The interval and neighborhood bounds remain explicit.-/
+every actual tensor. The interval and neighborhood bounds remain explicit.
+@isnad1 id=contdiff.4h5v.s9.f084db55aec8 from=translated src=- shape=88831d1f vocab=a4b25bb4
+-/
 theorem contDiffOn_zeroExtension_of_exp_bounds {c : ℝ} (hc : 0 < c)
     {U : Set E} (hU : IsOpen U) {f : E × ℝ → F}
     (hf : ContDiffOn ℝ ∞ f (U ×ˢ Ioi 0))
@@ -236,6 +279,9 @@ theorem contDiffOn_zeroExtension_of_exp_bounds {c : ℝ} (hc : 0 < c)
     ContDiffOn ℝ ∞ (zeroExtension f) (U ×ˢ univ) :=
   contDiffOn_zeroExtension hc hU hf (fun n => LocalGaussianBound.of_exp_bound (hbound n))
 
+/--
+@isnad1 id=contdiff.3h4v.s7.53bf3e23e91a from=translated src=- shape=ce561fe3 vocab=4e107644
+-/
 theorem contDiff_zeroExtension {c : ℝ} (hc : 0 < c) {f : E × ℝ → F}
     (hf : ContDiffOn ℝ ∞ f (univ ×ˢ Ioi 0)) (hB : LocalGaussianJets c univ f) :
     ContDiff ℝ ∞ (zeroExtension f) := by

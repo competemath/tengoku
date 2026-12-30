@@ -24,6 +24,9 @@ abbrev Profile := ProfilePoint → ℝ
 
 def projection (i : Fin 3) : Space →L[ℝ] ℝ := EuclideanSpace.proj i
 
+/--
+@isnad1 id=eq.0h2v.s8.2ae218434688 from=translated src=- shape=ac5f94a6 vocab=11813dc5
+-/
 @[simp] theorem projection_apply (i : Fin 3) (x : Space) : projection i x = x i := rfl
 
 def radialEnergy (x : Space) : ℝ := (x 0 ^ 2 + x 1 ^ 2) / 2
@@ -40,18 +43,30 @@ def potential (H K : Profile) : VelocityField := fun w =>
 
 def velocity (H K : Profile) : VelocityField := SpatialCurl.spatialCurl (potential H K)
 
+/--
+@isnad1 id=le.0h1v.s3.654987ea4245 from=translated src=- shape=b9369acb vocab=afc96a7e
+-/
 theorem radialEnergy_nonneg (x : Space) : 0 ≤ radialEnergy x := by
   exact div_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (by norm_num)
 
+/--
+@isnad1 id=contdiff.0h1v.s7.675834fb6b2b from=translated src=- shape=5c19b59a vocab=fc251b71
+-/
 theorem contDiff_radialEnergy {n : WithTop ℕ∞} : ContDiff ℝ n radialEnergy := by
   exact (((projection 0).contDiff.pow 2).add
     ((projection 1).contDiff.pow 2)).div_const 2
 
+/--
+@isnad1 id=contdiff.0h1v.s8.58c1f4b681ad from=translated src=- shape=f10ef450 vocab=586636c3
+-/
 theorem contDiff_profilePoint {n : WithTop ℕ∞} :
     ContDiff ℝ n (fun w : SpaceTime => profilePoint w.1 w.2) :=
   contDiff_fst.prodMk ((contDiff_radialEnergy.comp contDiff_snd).prodMk
     ((projection 2).contDiff.comp contDiff_snd))
 
+/--
+@isnad1 id=contdiff.0h2v.s7.6d7212bc18ef from=translated src=- shape=c21001d0 vocab=b3ef0a6a
+-/
 theorem contDiff_profilePoint_slice (t : ℝ) {n : WithTop ℕ∞} :
     ContDiff ℝ n (profilePoint t) :=
   contDiff_const.prodMk (contDiff_radialEnergy.prodMk (projection 2).contDiff)
@@ -59,6 +74,9 @@ theorem contDiff_profilePoint_slice (t : ℝ) {n : WithTop ℕ∞} :
 def radialLinear (x : Space) : Space →L[ℝ] ℝ :=
   x 0 • projection 0 + x 1 • projection 1
 
+/--
+@isnad1 id=hasfderi.0h1v.s7.9af671bc4a90 from=translated src=- shape=f3a633b7 vocab=f2b8848c
+-/
 theorem hasFDerivAt_radialEnergy (x : Space) : HasFDerivAt radialEnergy (radialLinear x) x := by
   have h0 := (projection 0).hasFDerivAt (x := x)
   have h1 := (projection 1).hasFDerivAt (x := x)
@@ -73,11 +91,17 @@ theorem hasFDerivAt_radialEnergy (x : Space) : HasFDerivAt radialEnergy (radialL
 def profileJacobian (x : Space) : Space →L[ℝ] ProfilePoint :=
   (0 : Space →L[ℝ] ℝ).prod ((radialLinear x).prod (projection 2))
 
+/--
+@isnad1 id=hasfderi.0h2v.s7.58bdef968c90 from=translated src=- shape=3ae6f91a vocab=7058fa34
+-/
 theorem hasFDerivAt_profilePoint (t : ℝ) (x : Space) :
     HasFDerivAt (profilePoint t) (profileJacobian x) x :=
   (hasFDerivAt_const t x).prodMk
     ((hasFDerivAt_radialEnergy x).prodMk (projection 2).hasFDerivAt)
 
+/--
+@isnad1 id=eq.0h2v.s10.8358dde5a749 from=translated src=- shape=857d4d08 vocab=7108d0e9
+-/
 @[simp] theorem profileJacobian_apply (x v : Space) :
     profileJacobian x v = (0, (x 0 * v 0 + x 1 * v 1, v 2)) := by
   simp [profileJacobian, radialLinear]
@@ -85,11 +109,17 @@ theorem hasFDerivAt_profilePoint (t : ℝ) (x : Space) :
 def profileDerivative (F : Profile) (t : ℝ) (x : Space) : Space →L[ℝ] ℝ :=
   (fderiv ℝ F (profilePoint t x)).comp (profileJacobian x)
 
+/--
+@isnad1 id=hasfderi.1h3v.s8.87dee14482b3 from=translated src=- shape=9bf2d12d vocab=8f3ac370
+-/
 theorem hasFDerivAt_profile_composition (F : Profile) (t : ℝ) (x : Space)
     (hF : DifferentiableAt ℝ F (profilePoint t x)) :
     HasFDerivAt (fun y => F (profilePoint t y)) (profileDerivative F t x) x :=
   hF.hasFDerivAt.comp x (hasFDerivAt_profilePoint t x)
 
+/--
+@isnad1 id=eq.0h4v.s10.4799ca20f527 from=translated src=- shape=8c13fd8f vocab=0e57862c
+-/
 theorem profileDerivative_apply (F : Profile) (t : ℝ) (x v : Space) :
     profileDerivative F t x v =
       (x 0 * v 0 + x 1 * v 1) * partialS F (profilePoint t x) +
@@ -112,6 +142,9 @@ def potentialJacobian (H K : Profile) (t : ℝ) (x : Space) : Space →L[ℝ] Sp
       (coordinateVector 1) +
   (profileDerivative K t x).smulRight (coordinateVector 2)
 
+/--
+@isnad1 id=hasfderi.2h4v.s9.be18e5e1f9b4 from=translated src=- shape=aedeb86b vocab=e0bbbf6e
+-/
 theorem hasFDerivAt_potential (H K : Profile) (t : ℝ) (x : Space)
     (hH : DifferentiableAt ℝ H (profilePoint t x))
     (hK : DifferentiableAt ℝ K (profilePoint t x)) :
@@ -123,6 +156,9 @@ theorem hasFDerivAt_potential (H K : Profile) (t : ℝ) (x : Space)
     (((((projection 0).hasFDerivAt.mul hHv).const_mul (1 / 2)).smul_const
       (coordinateVector 1))) |>.add (hKv.smul_const (coordinateVector 2))
 
+/--
+@isnad1 id=eq.2h4v.s9.3fe5b579d8bd from=translated src=- shape=ccce4183 vocab=2ee4e773
+-/
 theorem velocity_zero (H K : Profile) (t : ℝ) (x : Space)
     (hH : DifferentiableAt ℝ H (profilePoint t x))
     (hK : DifferentiableAt ℝ K (profilePoint t x)) :
@@ -133,6 +169,9 @@ theorem velocity_zero (H K : Profile) (t : ℝ) (x : Space)
   simp [potentialJacobian, profileDerivative_apply, coordinateVector]
   ring
 
+/--
+@isnad1 id=eq.2h4v.s9.6957477a604e from=translated src=- shape=ccce4183 vocab=c9f4d8a4
+-/
 theorem velocity_one (H K : Profile) (t : ℝ) (x : Space)
     (hH : DifferentiableAt ℝ H (profilePoint t x))
     (hK : DifferentiableAt ℝ K (profilePoint t x)) :
@@ -143,6 +182,9 @@ theorem velocity_one (H K : Profile) (t : ℝ) (x : Space)
   simp [potentialJacobian, profileDerivative_apply, coordinateVector]
   ring
 
+/--
+@isnad1 id=eq.2h4v.s8.c04461c60f3e from=translated src=- shape=b8545013 vocab=11c40d17
+-/
 theorem velocity_two (H K : Profile) (t : ℝ) (x : Space)
     (hH : DifferentiableAt ℝ H (profilePoint t x))
     (hK : DifferentiableAt ℝ K (profilePoint t x)) :
@@ -154,7 +196,9 @@ theorem velocity_two (H K : Profile) (t : ℝ) (x : Space)
   unfold radialEnergy
   ring
 
-/-- The Cartesian potential is smooth on all of space, including the axis.-/
+/-- The Cartesian potential is smooth on all of space, including the axis.
+@isnad1 id=contdiff.2h3v.s9.834a3c8b6ab0 from=translated src=- shape=efb398f8 vocab=123124c9
+-/
 theorem contDiff_potential {H K : Profile} {n : WithTop ℕ∞}
     (hH : ContDiff ℝ n H) (hK : ContDiff ℝ n K) : ContDiff ℝ n (potential H K) := by
   have h0 : ContDiff ℝ n (fun w : SpaceTime => w.2 0) :=
@@ -167,7 +211,9 @@ theorem contDiff_potential {H K : Profile} {n : WithTop ℕ∞}
     ((contDiff_const.mul (h0.mul hHv)).smul contDiff_const)).add
     (hKv.smul contDiff_const)
 
-/-- Smoothness may be required only on a prescribed set of times.-/
+/-- Smoothness may be required only on a prescribed set of times.
+@isnad1 id=contdiff.2h4v.s9.21c44fa349dc from=translated src=- shape=b3d4488c vocab=973557ae
+-/
 theorem contDiffOn_potential {H K : Profile} {times : Set ℝ} {n : WithTop ℕ∞}
     (hH : ContDiffOn ℝ n H (times ×ˢ (univ : Set (ℝ × ℝ))))
     (hK : ContDiffOn ℝ n K (times ×ˢ (univ : Set (ℝ × ℝ)))) :
@@ -186,27 +232,42 @@ theorem contDiffOn_potential {H K : Profile} {times : Set ℝ} {n : WithTop ℕ�
     ((contDiffOn_const.mul (h0.mul hHv)).smul contDiffOn_const)).add
     (hKv.smul contDiffOn_const)
 
+/--
+@isnad1 id=contdiff.3h4v.s9.9df4fd9f9b96 from=translated src=- shape=111f3688 vocab=fa3c509d
+-/
 theorem contDiff_velocity {H K : Profile} {m n : WithTop ℕ∞}
     (hH : ContDiff ℝ n H) (hK : ContDiff ℝ n K) (hmn : m + 1 ≤ n) :
     ContDiff ℝ m (velocity H K) :=
   SpatialCurl.contDiff_spatialCurl (contDiff_potential hH hK) hmn
 
+/--
+@isnad1 id=contdiff.2h2v.s9.1db1382fdd45 from=translated src=- shape=0678d21b vocab=7aef804c
+-/
 theorem smooth_velocity {H K : Profile}
     (hH : ContDiff ℝ ∞ H) (hK : ContDiff ℝ ∞ K) : ContDiff ℝ ∞ (velocity H K) :=
   contDiff_velocity hH hK (by simp)
 
+/--
+@isnad1 id=contdiff.3h5v.s9.5cb44038762b from=translated src=- shape=35b66442 vocab=b8648055
+-/
 theorem contDiffOn_velocity {H K : Profile} {times : Set ℝ} {m n : WithTop ℕ∞}
     (hH : ContDiffOn ℝ n H (times ×ˢ (univ : Set (ℝ × ℝ))))
     (hK : ContDiffOn ℝ n K (times ×ˢ (univ : Set (ℝ × ℝ)))) (hmn : m + 1 ≤ n) :
     ContDiffOn ℝ m (velocity H K) (times ×ˢ (univ : Set Space)) :=
   SpatialCurl.contDiffOn_spatialCurl (contDiffOn_potential hH hK) hmn
 
+/--
+@isnad1 id=eq.2h4v.s7.6d7f624a611d from=translated src=- shape=40f4f7bc vocab=e68feb72
+-/
 theorem divergence_velocity {H K : Profile}
     (hH : ContDiff ℝ 2 H) (hK : ContDiff ℝ 2 K) (t : ℝ) (x : Space) :
     spatialDivergence (velocity H K) t x = 0 :=
   SpatialCurl.spatialDivergence_spatialCurl (potential H K) t x
     (((contDiff_potential hH hK).comp (contDiff_const.prodMk contDiff_id)).contDiffAt)
 
+/--
+@isnad1 id=eq.3h5v.s8.7b60dbfe92f4 from=translated src=- shape=86fd489e vocab=1c6797cb
+-/
 theorem divergence_velocity_on {H K : Profile} {times : Set ℝ}
     (hH : ContDiffOn ℝ 2 H (times ×ˢ (univ : Set (ℝ × ℝ))))
     (hK : ContDiffOn ℝ 2 K (times ×ˢ (univ : Set (ℝ × ℝ))))
@@ -214,7 +275,9 @@ theorem divergence_velocity_on {H K : Profile} {times : Set ℝ}
   SpatialCurl.spatialDivergence_spatialCurl_on (contDiffOn_potential hH hK) ht x
 
 /-- On the axis the field is purely axial with value `H(t,0,z)`, with no
-limit or removable-singularity argument required.-/
+limit or removable-singularity argument required.
+@isnad1 id=eq.4h4v.s9.8976bc8c6bb5 from=translated src=- shape=c54bd3f3 vocab=a98b3ddd
+-/
 theorem velocity_on_axis (H K : Profile) (t : ℝ) (x : Space)
     (hH : DifferentiableAt ℝ H (profilePoint t x))
     (hK : DifferentiableAt ℝ K (profilePoint t x)) (hx0 : x 0 = 0) (hx1 : x 1 = 0) :
@@ -232,7 +295,9 @@ theorem velocity_on_axis (H K : Profile) (t : ℝ) (x : Space)
     simp [profilePoint, radialEnergy, hx0, hx1, coordinateVector]
 
 /-- The potential's closed spatial support is controlled by the two profile
-supports, pulled back under the smooth `(t,s,z)` coordinate map.-/
+supports, pulled back under the smooth `(t,s,z)` coordinate map.
+@isnad1 id=le.0h3v.s7.61e08117fc0c from=translated src=- shape=8208c938 vocab=af726030
+-/
 theorem tsupport_potential_slice_subset (H K : Profile) (t : ℝ) :
     tsupport (fun x : Space => potential H K (t, x)) ⊆
       profilePoint t ⁻¹' (tsupport H ∪ tsupport K) := by
@@ -247,13 +312,18 @@ theorem tsupport_potential_slice_subset (H K : Profile) (t : ℝ) :
   · exact ((isClosed_tsupport H).union (isClosed_tsupport K)).preimage
       (contDiff_profilePoint_slice t (n := 0)).continuous
 
-/-- Taking the actual curl does not enlarge this closed spatial support.-/
+/-- Taking the actual curl does not enlarge this closed spatial support.
+@isnad1 id=le.0h3v.s7.6fe1676b3322 from=translated src=- shape=8208c938 vocab=922480c4
+-/
 theorem tsupport_velocity_slice_subset (H K : Profile) (t : ℝ) :
     tsupport (fun x : Space => velocity H K (t, x)) ⊆
       profilePoint t ⁻¹' (tsupport H ∪ tsupport K) :=
   (SpatialCurl.tsupport_curl_subset (fun x : Space => potential H K (t, x))).trans
     (tsupport_potential_slice_subset H K t)
 
+/--
+@isnad1 id=eq.2h4v.s7.1548df81c7e5 from=translated src=- shape=d8d88f51 vocab=4d4e98ca
+-/
 theorem velocity_eq_zero_outside_profile_support (H K : Profile) (t : ℝ) (x : Space)
     (hH : profilePoint t x ∉ tsupport H) (hK : profilePoint t x ∉ tsupport K) :
     velocity H K (t, x) = 0 := by
@@ -263,7 +333,9 @@ theorem velocity_eq_zero_outside_profile_support (H K : Profile) (t : ℝ) (x : 
   · exact hH h
   · exact hK h
 
-/-- The Cartesian cylinder cut out by bounds on `s` and `z` is compact.-/
+/-- The Cartesian cylinder cut out by bounds on `s` and `z` is compact.
+@isnad1 id=iscompac.0h2v.s7.718667007d0b from=translated src=- shape=308555c4 vocab=4fb51a3c
+-/
 theorem isCompact_cylinder (R Z : ℝ) :
     IsCompact {x : Space | radialEnergy x ≤ R ∧ |x 2| ≤ Z} := by
   have hc : IsClosed {x : Space | radialEnergy x ≤ R ∧ |x 2| ≤ Z} :=
@@ -284,7 +356,9 @@ theorem isCompact_cylinder (R Z : ℝ) :
   simpa only [Real.norm_eq_abs, sq_abs] using hs
 
 /-- Bounds on profile support give a literal closed cylinder in Cartesian
-space: `s ≤ R` and `|z| ≤ Z`.-/
+space: `s ≤ R` and `|z| ≤ Z`.
+@isnad1 id=le.2h5v.s8.5c87325be06f from=translated src=- shape=8b8410e9 vocab=a6fe3c00
+-/
 theorem tsupport_velocity_cylinder_subset (H K : Profile) (t R Z : ℝ)
     (hH : tsupport H ⊆ {p : ProfilePoint | p.2.1 ≤ R ∧ |p.2.2| ≤ Z})
     (hK : tsupport K ⊆ {p : ProfilePoint | p.2.1 ≤ R ∧ |p.2.2| ≤ Z}) :
@@ -295,6 +369,9 @@ theorem tsupport_velocity_cylinder_subset (H K : Profile) (t R Z : ℝ)
   · exact hH h
   · exact hK h
 
+/--
+@isnad1 id=hascompa.2h5v.s8.e71a09f372fc from=translated src=- shape=3ea9dbde vocab=cd6c1d3f
+-/
 theorem hasCompactSupport_velocity_of_profile_bounds (H K : Profile) (t R Z : ℝ)
     (hH : tsupport H ⊆ {p : ProfilePoint | p.2.1 ≤ R ∧ |p.2.2| ≤ Z})
     (hK : tsupport K ⊆ {p : ProfilePoint | p.2.1 ≤ R ∧ |p.2.2| ≤ Z}) :

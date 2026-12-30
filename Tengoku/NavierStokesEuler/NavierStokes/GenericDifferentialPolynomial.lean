@@ -32,6 +32,9 @@ private theorem le_maxThreshold (M : ℕ → ℕ) {k m : ℕ} (hk : k ≤ m) :
 variable {l : Filter D} {q : D → ℝ} {gain : ℕ → ℝ} {U : Set D}
 variable {f g : D → ℝ} {fs gs : ℕ → D → ℝ}
 
+/--
+@isnad1 id=jetrate.6h9v.s7.829b8eccfae5 from=translated src=- shape=6e08fc09 vocab=0c6c002d
+-/
 theorem ApproximationRates.full_growth
     (h : ApproximationRates l q gain f fs)
     (hU : IsOpen U) (hlU : ∀ᶠ x in l, x ∈ U)
@@ -52,6 +55,9 @@ theorem ApproximationRates.full_growth
   exact (hstage.add htail hU hlU (hfs J) (hf.sub (hfs J))).congr_on hU hlU
     (fun x _ => by dsimp; ring)
 
+/--
+@isnad1 id=finiteje.1h9v.s6.94be908bb2b0 from=translated src=- shape=b4f67369 vocab=39113a18
+-/
 theorem ApproximationRates.stage_finite_growth
     (h : ApproximationRates l q gain f fs)
     (hq : ∀ᶠ x in l, 0 < q x ∧ q x ≤ 1) (J m : ℕ) :
@@ -60,6 +66,9 @@ theorem ApproximationRates.stage_finite_growth
   intro k hk
   exact (h.stage_growth J k).weaken hq (neg_le_neg (le_maxJetLoss _ hk))
 
+/--
+@isnad1 id=finiteje.6h9v.s7.118aa259ba3d from=translated src=- shape=e448499b vocab=0b516498
+-/
 theorem ApproximationRates.full_finite_growth
     (h : ApproximationRates l q gain f fs)
     (hU : IsOpen U) (hlU : ∀ᶠ x in l, x ∈ U)
@@ -72,6 +81,9 @@ theorem ApproximationRates.full_finite_growth
   exact (h.full_growth hU hlU hq hf hfs hg k).weaken hq
     (neg_le_neg (max_le (maxJetLoss_nonneg _ _) (le_maxJetLoss _ hk)))
 
+/--
+@isnad1 id=finiteje.2h9v.s7.b8278692d0b5 from=translated src=- shape=548daf1d vocab=bd238996
+-/
 theorem ApproximationRates.tail_finite_rate
     (h : ApproximationRates l q gain f fs)
     (hq : ∀ᶠ x in l, 0 < q x ∧ q x ≤ 1) (m J : ℕ)
@@ -203,6 +215,9 @@ def eval (c : κ → D → ℝ) (u : ι → D → ℝ) : Expression D ι κ → 
   | .mul a b => fun x => eval c u a x * eval c u b x
   | .directional v a => fun x => fderiv ℝ (eval c u a) x v
 
+/--
+@isnad1 id=contdiff.3h7v.s7.c4a3f3df77a0 from=translated src=- shape=415648e1 vocab=88314b64
+-/
 theorem smooth_eval (e : Expression D ι κ)
     {c : κ → D → ℝ} {u : ι → D → ℝ} (hU : IsOpen U)
     (hc : ∀ i, ContDiffOn ℝ ∞ (c i) U)
@@ -245,7 +260,9 @@ end Expression
 /-- If the approximating residuals have unbounded order, so does the residual
 of the realized field. This is a theorem about arbitrary finite differential
 polynomials, proved from input jet estimates and the ordinary Leibniz rule.
-It applies componentwise to any finite collection of output expressions.-/
+It applies componentwise to any finite collection of output expressions.
+@isnad1 id=jetrate.11h17v.s8.9a3cf4c1d526 from=translated src=- shape=3322ab3d vocab=0cd82c0c
+-/
 theorem polynomial_jetRate_of_stages {ι κ : Type*}
     (e : Expression D ι κ) {c : κ → D → ℝ} {u : ι → D → ℝ}
     {us : ℕ → ι → D → ℝ} {Lbg Ltail : ι → ℕ → ℝ}

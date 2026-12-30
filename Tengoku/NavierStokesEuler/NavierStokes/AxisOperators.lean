@@ -29,6 +29,9 @@ private local instance (I : Window) (ε : ℝ) : NormedSpace ℝ (AxisSpace I ε
 def leibnizSum (f g : ℕ → ℝ) (m : ℕ) : ℝ :=
   ∑ kl ∈ antidiagonal m, (m.choose kl.1 : ℝ) * f kl.1 * g kl.2
 
+/--
+@isnad1 id=eq.0h3v.s7.2e2f4d0b5fc3 from=translated src=- shape=274e6de5 vocab=79a07104
+-/
 theorem leibniz_boundary (f g : ℕ → ℝ) (m : ℕ) :
     (∑ kl ∈ antidiagonal m, (m.choose kl.1 : ℝ) * f kl.1 * g (kl.2 + 1)) =
       f 0 * g (m + 1) +
@@ -40,7 +43,9 @@ theorem leibniz_boundary (f g : ℕ → ℝ) (m : ℕ) :
       conv_rhs => rhs; rw [sum_antidiagonal_succ']
       simp
 
-/-- Pascal's identity is exactly the derivative recurrence for the Leibniz sum.-/
+/-- Pascal's identity is exactly the derivative recurrence for the Leibniz sum.
+@isnad1 id=eq.0h3v.s6.9132bb3bac2b from=translated src=- shape=fbe63022 vocab=0d4d45d5
+-/
 theorem leibnizSum_succ (f g : ℕ → ℝ) (m : ℕ) :
     leibnizSum f g (m + 1) =
       leibnizSum (fun k => f (k + 1)) g m +
@@ -52,6 +57,9 @@ theorem leibnizSum_succ (f g : ℕ → ℝ) (m : ℕ) :
   rw [leibniz_boundary]
   ring
 
+/--
+@isnad1 id=continuo.2h4v.s6.6a1d3fbb9567 from=translated src=- shape=83294b3a vocab=d1351712
+-/
 theorem continuousOn_leibnizSum (I : Window) (f g : ℕ → ℝ → ℝ)
     (hf : ∀ k, ContinuousOn (f k) I.interval)
     (hg : ∀ k, ContinuousOn (g k) I.interval) (m : ℕ) :
@@ -60,7 +68,9 @@ theorem continuousOn_leibnizSum (I : Window) (f g : ℕ → ℝ → ℝ)
   intro kl hkl
   exact (continuousOn_const.mul (hf kl.1)).mul (hg kl.2)
 
-/-- Genuine first derivatives of the finite Leibniz sum reproduce the next jet.-/
+/-- Genuine first derivatives of the finite Leibniz sum reproduce the next jet.
+@isnad1 id=hasderiv.3h5v.s7.79d3c2888a5c from=translated src=- shape=0f158d99 vocab=cb3fa416
+-/
 theorem hasDerivWithinAt_leibnizSum (I : Window) (f g : ℕ → ℝ → ℝ)
     (hf : ∀ k x, x ∈ I.interval → HasDerivWithinAt (f k) (f (k + 1) x) I.interval x)
     (hg : ∀ k x, x ∈ I.interval → HasDerivWithinAt (g k) (g (k + 1) x) I.interval x)
@@ -79,6 +89,9 @@ theorem hasDerivWithinAt_leibnizSum (I : Window) (f g : ℕ → ℝ → ℝ)
 abbrev inputJet (I : Window) (ε : ℝ) (A : AxisSpace I ε) (n m : ℕ) : ℝ → ℝ :=
   jet I (weight ε) A.1 n m
 
+/--
+@isnad1 id=le.1h6v.s9.554097def813 from=translated src=- shape=fd175688 vocab=8579a85c
+-/
 theorem inputJet_bound (I : Window) {ε : ℝ} (hε : 0 < ε) (A : AxisSpace I ε)
     (n m : ℕ) (x : ℝ) :
     |inputJet I ε A n m x| ≤ ‖A‖ * weight ε n m := by
@@ -89,6 +102,9 @@ theorem inputJet_bound (I : Window) {ε : ℝ} (hε : 0 < ε) (A : AxisSpace I �
 def productFamily (I : Window) (ε : ℝ) (A B : AxisSpace I ε) (n m : ℕ) (x : ℝ) : ℝ :=
   jetProduct (fun i k => inputJet I ε A i k x) (fun j l => inputJet I ε B j l x) n m
 
+/--
+@isnad1 id=continuo.0h6v.s9.826f482b57e2 from=translated src=- shape=7929e0ca vocab=c637798c
+-/
 theorem productFamily_continuous (I : Window) (ε : ℝ) (A B : AxisSpace I ε) (n m : ℕ) :
     ContinuousOn (productFamily I ε A B n m) I.interval := by
   change ContinuousOn (fun x => ∑ ij ∈ antidiagonal n,
@@ -99,6 +115,9 @@ theorem productFamily_continuous (I : Window) (ε : ℝ) (A B : AxisSpace I ε) 
     (fun k => (continuous_jet I (weight ε) A.1 ij.1 k).continuousOn)
     (fun l => (continuous_jet I (weight ε) B.1 ij.2 l).continuousOn) m
 
+/--
+@isnad1 id=hasderiv.1h7v.s9.d08c07a20698 from=translated src=- shape=838ed3b8 vocab=79a6549c
+-/
 theorem productFamily_deriv (I : Window) (ε : ℝ) (A B : AxisSpace I ε)
     (n m : ℕ) (x : ℝ) (hx : x ∈ I.interval) :
     HasDerivWithinAt (productFamily I ε A B n m)
@@ -108,6 +127,9 @@ theorem productFamily_deriv (I : Window) (ε : ℝ) (A B : AxisSpace I ε)
       (fun k y hy => hasDerivWithinAt_jet I (weight ε) A ij.1 k hy)
       (fun l y hy => hasDerivWithinAt_jet I (weight ε) B ij.2 l hy) m hx)
 
+/--
+@isnad1 id=le.1h7v.s10.2d8ab7fcce67 from=translated src=- shape=cfbbf0c3 vocab=28f5d7e2
+-/
 theorem productFamily_bound (I : Window) {ε : ℝ} (hε : 0 < ε) (A B : AxisSpace I ε)
     (n m : ℕ) (x : ℝ) :
     |productFamily I ε A B n m x| ≤ (64 * ‖A‖ * ‖B‖) * weight ε n m :=
@@ -133,6 +155,9 @@ def linearValue (I : Window) {ε : ℝ} (hε : 0 < ε)
   ofJetFamily I (weight ε) (weight_pos hε) (F.value A) (F.cont A) (F.deriv A)
     (F.boundConstant * ‖A‖) (mul_nonneg F.bound_nonneg (norm_nonneg A)) (F.bound A)
 
+/--
+@isnad1 id=eq.2h7v.s8.32ab6acd4544 from=translated src=- shape=83faa3a8 vocab=af19df05
+-/
 theorem jet_linearValue (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F : BoundedLinearJetFamily I ε) (A : AxisSpace I ε) (n m : ℕ)
     {x : ℝ} (hx : x ∈ I.interval) :
@@ -141,6 +166,9 @@ theorem jet_linearValue (I : Window) {ε : ℝ} (hε : 0 < ε)
   apply jet_ofJetFamily
   exact hx
 
+/--
+@isnad1 id=le.1h4v.s10.d8118094f62a from=translated src=- shape=6232434c vocab=6c0dbdbb
+-/
 theorem norm_linearValue_le (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F : BoundedLinearJetFamily I ε) (A : AxisSpace I ε) :
     ‖linearValue I hε F A‖ ≤ F.boundConstant * ‖A‖ := by
@@ -178,12 +206,18 @@ def linearLift (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F : BoundedLinearJetFamily I ε) : AxisSpace I ε →L[ℝ] AxisSpace I ε :=
   (linearValueMap I hε F).mkContinuous F.boundConstant (norm_linearValue_le I hε F)
 
+/--
+@isnad1 id=eq.2h7v.s12.0bdcc2d891ae from=translated src=- shape=b76ce3d3 vocab=01243e36
+-/
 theorem jet_linearLift (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F : BoundedLinearJetFamily I ε) (A : AxisSpace I ε) (n m : ℕ)
     {x : ℝ} (hx : x ∈ I.interval) :
     inputJet I ε (linearLift I hε F A) n m x = F.value A n m x :=
   jet_linearValue I hε F A n m hx
 
+/--
+@isnad1 id=le.1h3v.s11.3b7f5b1cc9d5 from=translated src=- shape=d0c61ef1 vocab=2128e380
+-/
 theorem norm_linearLift_le (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F : BoundedLinearJetFamily I ε) : ‖linearLift I hε F‖ ≤ F.boundConstant :=
   LinearMap.mkContinuous_norm_le _ F.bound_nonneg _
@@ -209,6 +243,9 @@ def bilinearValue (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F.boundConstant * ‖A‖ * ‖B‖)
     (mul_nonneg (mul_nonneg F.bound_nonneg (norm_nonneg A)) (norm_nonneg B)) (F.bound A B)
 
+/--
+@isnad1 id=eq.2h8v.s9.e2498fb28ce8 from=translated src=- shape=b431f7f3 vocab=11193697
+-/
 theorem jet_bilinearValue (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F : BoundedBilinearJetFamily I ε) (A B : AxisSpace I ε) (n m : ℕ)
     {x : ℝ} (hx : x ∈ I.interval) :
@@ -217,6 +254,9 @@ theorem jet_bilinearValue (I : Window) {ε : ℝ} (hε : 0 < ε)
   apply jet_ofJetFamily
   exact hx
 
+/--
+@isnad1 id=le.1h5v.s11.362153a3f94a from=translated src=- shape=c47578d7 vocab=9152fe6e
+-/
 theorem norm_bilinearValue_le (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F : BoundedBilinearJetFamily I ε) (A B : AxisSpace I ε) :
     ‖bilinearValue I hε F A B‖ ≤ F.boundConstant * ‖A‖ * ‖B‖ := by
@@ -272,12 +312,18 @@ def bilinearLift (I : Window) {ε : ℝ} (hε : 0 < ε)
     AxisSpace I ε →L[ℝ] AxisSpace I ε →L[ℝ] AxisSpace I ε :=
   (bilinearValueMap I hε F).mkContinuous₂ F.boundConstant (norm_bilinearValue_le I hε F)
 
+/--
+@isnad1 id=eq.2h8v.s14.c5c46cb25120 from=translated src=- shape=e4b5de1d vocab=dfe1a32c
+-/
 theorem jet_bilinearLift (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F : BoundedBilinearJetFamily I ε) (A B : AxisSpace I ε) (n m : ℕ)
     {x : ℝ} (hx : x ∈ I.interval) :
     inputJet I ε (bilinearLift I hε F A B) n m x = F.value A B n m x :=
   jet_bilinearValue I hε F A B n m hx
 
+/--
+@isnad1 id=le.1h3v.s13.830317a5abb6 from=translated src=- shape=a9f8796d vocab=31367023
+-/
 theorem norm_bilinearLift_le (I : Window) {ε : ℝ} (hε : 0 < ε)
     (F : BoundedBilinearJetFamily I ε) : ‖bilinearLift I hε F‖ ≤ F.boundConstant :=
   LinearMap.mkContinuous₂_norm_le _ F.bound_nonneg _
@@ -322,12 +368,18 @@ def product (I : Window) {ε : ℝ} (hε : 0 < ε) :
     AxisSpace I ε →L[ℝ] AxisSpace I ε →L[ℝ] AxisSpace I ε :=
   bilinearLift I hε (productData I hε)
 
+/--
+@isnad1 id=eq.2h7v.s14.bb54943b01dc from=translated src=- shape=c14ddda9 vocab=98d68283
+-/
 theorem jet_product (I : Window) {ε : ℝ} (hε : 0 < ε) (A B : AxisSpace I ε)
     (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     inputJet I ε (product I hε A B) n m x =
       jetProduct (fun i k => inputJet I ε A i k x) (fun j l => inputJet I ε B j l x) n m :=
   jet_bilinearLift I hε (productData I hε) A B n m hx
 
+/--
+@isnad1 id=eq.2h6v.s14.39cd014ed7e8 from=translated src=- shape=4d543c4d vocab=e5dd344b
+-/
 theorem coefficient_product (I : Window) {ε : ℝ} (hε : 0 < ε) (A B : AxisSpace I ε)
     (n : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     coefficient I (weight ε) (product I hε A B) n x =
@@ -381,6 +433,9 @@ def multiplyYScale : ℕ → ℝ
   | 0 => 0
   | _ + 1 => 1
 
+/--
+@isnad1 id=le.1h3v.s6.e536f8f6e986 from=translated src=- shape=9c22b107 vocab=df94cb14
+-/
 theorem average_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     |1 / ((n : ℝ) + 1)| * weight ε n (0 + m) ≤ 1 * weight ε n m := by
   rw [Nat.zero_add, one_mul, abs_of_pos (by positivity : 0 < 1 / ((n : ℝ) + 1))]
@@ -389,6 +444,9 @@ theorem average_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     linarith
   simpa only [one_div, div_eq_mul_inv, one_mul, mul_comm] using div_le_self (weight_pos hε n m).le hden
 
+/--
+@isnad1 id=le.1h3v.s6.598258bf3fec from=translated src=- shape=9b2700fb vocab=7141b0cc
+-/
 theorem primitive_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     |primitiveScale n| * weight ε n.pred (0 + m) ≤ 80 * weight ε n m := by
   cases n with
@@ -400,6 +458,9 @@ theorem primitive_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
       simpa only [Nat.zero_add, one_mul] using
         (average_row_bound hε n m).trans (by simpa only [one_mul] using weight_radial_shift hε n m)
 
+/--
+@isnad1 id=le.2h4v.s6.e6ea4ddb4589 from=translated src=- shape=818f0eb0 vocab=e733ac83
+-/
 theorem inverse_row_bound {ε : ℝ} (hε : 0 < ε) {r : ℕ} (hr : 1 ≤ r) (n m : ℕ) :
     |inverseScale r n| * weight ε n.pred (0 + m) ≤ 80 * weight ε n m := by
   cases n with
@@ -414,6 +475,9 @@ theorem inverse_row_bound {ε : ℝ} (hε : 0 < ε) {r : ℕ} (hr : 1 ≤ r) (n 
         simpa only [one_div, div_eq_mul_inv, one_mul, mul_comm] using hdiv
       exact hsmall.trans (weight_radial_shift hε n m)
 
+/--
+@isnad1 id=le.1h3v.s6.3a038e744e7e from=translated src=- shape=93b3d372 vocab=0a3e70dc
+-/
 theorem parameter_primitive_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     |primitiveScale n| * weight ε n.pred (1 + m) ≤ (80 / ε) * weight ε n m := by
   cases n with
@@ -427,6 +491,9 @@ theorem parameter_primitive_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
         convert! weight_parameter_radial_shift hε n m using 1 ; ring
       simpa only [Nat.add_comm 1 m, one_div, div_eq_mul_inv, one_mul, mul_comm] using hdiv
 
+/--
+@isnad1 id=le.1h3v.s6.2289781b4a31 from=translated src=- shape=9b2700fb vocab=87abcfb1
+-/
 theorem multiplyY_row_bound {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     |multiplyYScale n| * weight ε n.pred (0 + m) ≤ 80 * weight ε n m := by
   cases n with
@@ -468,21 +535,39 @@ def parameterPrimitive (I : Window) {ε : ℝ} (hε : 0 < ε) : AxisSpace I ε �
 def mulY (I : Window) {ε : ℝ} (hε : 0 < ε) : AxisSpace I ε →L[ℝ] AxisSpace I ε :=
   linearLift I hε (multiplyYData I hε)
 
+/--
+@isnad1 id=le.1h2v.s11.cdf893ad193b from=translated src=- shape=67736559 vocab=1d455afb
+-/
 theorem norm_average_le (I : Window) {ε : ℝ} (hε : 0 < ε) : ‖average I hε‖ ≤ 1 :=
   norm_linearLift_le I hε (averageData I hε)
 
+/--
+@isnad1 id=le.1h2v.s11.f6115b1d0235 from=translated src=- shape=67736559 vocab=1df8001d
+-/
 theorem norm_primitive_le (I : Window) {ε : ℝ} (hε : 0 < ε) : ‖primitive I hε‖ ≤ 80 :=
   norm_linearLift_le I hε (primitiveData I hε)
 
+/--
+@isnad1 id=le.2h3v.s11.04f8c3269362 from=translated src=- shape=3931f239 vocab=75cbfbb2
+-/
 theorem norm_regularInverse_le (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r) :
     ‖regularInverse I hε r hr‖ ≤ 80 := norm_linearLift_le I hε (inverseData I hε r hr)
 
+/--
+@isnad1 id=le.1h2v.s11.7586656d931c from=translated src=- shape=527eca27 vocab=f3a08c7c
+-/
 theorem norm_parameterPrimitive_le (I : Window) {ε : ℝ} (hε : 0 < ε) :
     ‖parameterPrimitive I hε‖ ≤ 80 / ε := norm_linearLift_le I hε (parameterPrimitiveData I hε)
 
+/--
+@isnad1 id=le.1h2v.s11.6d1bccfa9fd2 from=translated src=- shape=67736559 vocab=cb42eb6c
+-/
 theorem norm_mulY_le (I : Window) {ε : ℝ} (hε : 0 < ε) : ‖mulY I hε‖ ≤ 80 :=
   norm_linearLift_le I hε (multiplyYData I hε)
 
+/--
+@isnad1 id=eq.3h6v.s12.976e1afcf780 from=translated src=- shape=2bdccb41 vocab=c5ddc6ab
+-/
 theorem jet_regularInverse_zero (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (A : AxisSpace I ε) (m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     inputJet I ε (regularInverse I hε r hr A) 0 m x = 0 := by
@@ -490,6 +575,9 @@ theorem jet_regularInverse_zero (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ)
   rw [jet_linearLift I hε (inverseData I hε r hr) A 0 m hx]
   exact zero_mul _
 
+/--
+@isnad1 id=eq.3h7v.s12.96184911b0a6 from=translated src=- shape=666fb4a3 vocab=e05ea13e
+-/
 theorem jet_regularInverse_succ (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (A : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     inputJet I ε (regularInverse I hε r hr A) (n + 1) m x =
@@ -509,6 +597,9 @@ def differentialFamily (I : Window) (ε : ℝ) (r p : ℕ) (d : ℕ → ℝ)
         ((d ij.2 / radialDivisor r n) * (m.choose kl.1 : ℝ)) *
           inputJet I ε A ij.1 (p + kl.1) x * inputJet I ε B ij.2 kl.2 x
 
+/--
+@isnad1 id=eq.0h10v.s9.68c98615abba from=translated src=- shape=0cd1fa62 vocab=0b3d8942
+-/
 theorem differentialFamily_succ_eq (I : Window) (ε : ℝ) (r p : ℕ) (d : ℕ → ℝ)
     (A B : AxisSpace I ε) (n m : ℕ) (x : ℝ) :
     differentialFamily I ε r p d A B (n + 1) m x =
@@ -517,6 +608,9 @@ theorem differentialFamily_succ_eq (I : Window) (ε : ℝ) (r p : ℕ) (d : ℕ 
           (fun l => inputJet I ε B ij.2 l x) m := by
   simp only [differentialFamily, leibnizSum, Finset.mul_sum, mul_assoc]
 
+/--
+@isnad1 id=continuo.0h9v.s9.8be07bd9ec01 from=translated src=- shape=b289abde vocab=b190bcd9
+-/
 theorem differentialFamily_continuous (I : Window) (ε : ℝ) (r p : ℕ) (d : ℕ → ℝ)
     (A B : AxisSpace I ε) (n m : ℕ) :
     ContinuousOn (differentialFamily I ε r p d A B n m) I.interval := by
@@ -532,6 +626,9 @@ theorem differentialFamily_continuous (I : Window) (ε : ℝ) (r p : ℕ) (d : �
         (fun k => (continuous_jet I (weight ε) A.1 ij.1 (p + k)).continuousOn)
         (fun l => (continuous_jet I (weight ε) B.1 ij.2 l).continuousOn) m
 
+/--
+@isnad1 id=hasderiv.1h10v.s9.c24ccdfdea98 from=translated src=- shape=7bd0ee01 vocab=01be023d
+-/
 theorem differentialFamily_deriv (I : Window) (ε : ℝ) (r p : ℕ) (d : ℕ → ℝ)
     (A B : AxisSpace I ε) (n m : ℕ) (x : ℝ) (hx : x ∈ I.interval) :
     HasDerivWithinAt (differentialFamily I ε r p d A B n m)
@@ -551,6 +648,9 @@ theorem differentialFamily_deriv (I : Window) (ε : ℝ) (r p : ℕ) (d : ℕ �
         exact differentialFamily_succ_eq I ε r p d A B n m y
       · exact differentialFamily_succ_eq I ε r p d A B n (m + 1) x
 
+/--
+@isnad1 id=le.9h8v.s7.88fefbe3b267 from=translated src=- shape=61629784 vocab=8b1f73a6
+-/
 theorem shifted_kernel_weight_le (D d a b C w w' v : ℝ)
     (hD : 0 < D) (hd : 0 ≤ d) (ha : 0 ≤ a) (_hb : 0 ≤ b) (hC : 0 ≤ C)
     (hw' : 0 ≤ w') (hv : 0 ≤ v) (hshift : w ≤ C * b * w') (hfactor : b * d ≤ D) :
@@ -566,7 +666,9 @@ theorem shifted_kernel_weight_le (D d a b C w w' v : ℝ)
     _ = _ := mul_one _
 
 /-- The mixed estimate is proved with the derivative shift and the radial
-inverse together; the separate derivative need not be bounded.-/
+inverse together; the separate derivative need not be bounded.
+@isnad1 id=le.7h12v.s11.25ae5029906b from=translated src=- shape=d4864367 vocab=6ac4de1a
+-/
 theorem differentialFamily_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
     (r p : ℕ) (hr : 1 ≤ r) (d b : ℕ → ℝ) (C : ℝ)
     (hd : ∀ j, 0 ≤ d j) (hb : ∀ i, 0 ≤ b i) (hC : 0 ≤ C)
@@ -655,6 +757,9 @@ def differentialData (I : Window) {ε : ℝ} (hε : 0 < ε)
         ring
   bound := fun A B n m x _ => differentialFamily_bound I hε r p hr d b C hd hb hC hshift hfactor A B n m x
 
+/--
+@isnad1 id=le.1h2v.s5.bf3237335f7e from=translated src=- shape=5dcdb87e vocab=e10383da
+-/
 theorem radial_index_le_divisor {r : ℕ} (hr : 1 ≤ r) (n : ℕ) :
     (n : ℝ) + 1 ≤ radialDivisor r n := by
   have hn : (0 : ℝ) ≤ n := by positivity
@@ -708,18 +813,27 @@ def inverseDotProduct (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 �
     AxisSpace I ε →L[ℝ] AxisSpace I ε →L[ℝ] AxisSpace I ε :=
   bilinearLift I hε (inverseDotProductData I hε r hr)
 
+/--
+@isnad1 id=eq.3h8v.s14.14906ea714bc from=translated src=- shape=62ca3818 vocab=797d71bc
+-/
 theorem jet_inverseMixed (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (A B : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     inputJet I ε (inverseMixed I hε r hr A B) n m x =
       differentialFamily I ε r 1 (fun j => (j : ℝ)) A B n m x :=
   jet_bilinearLift I hε (inverseMixedData I hε r hr) A B n m hx
 
+/--
+@isnad1 id=eq.3h8v.s14.53a75f4adee0 from=translated src=- shape=ecc60ba6 vocab=7fef45cd
+-/
 theorem jet_inverseParamProduct (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (A B : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     inputJet I ε (inverseParamProduct I hε r hr A B) n m x =
       differentialFamily I ε r 1 (fun _ => 1) A B n m x :=
   jet_bilinearLift I hε (inverseParamProductData I hε r hr) A B n m hx
 
+/--
+@isnad1 id=eq.3h8v.s14.9d6df8b9c642 from=translated src=- shape=62ca3818 vocab=84582ece
+-/
 theorem jet_inverseDotProduct (I : Window) {ε : ℝ} (hε : 0 < ε) (r : ℕ) (hr : 1 ≤ r)
     (A B : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     inputJet I ε (inverseDotProduct I hε r hr A B) n m x =

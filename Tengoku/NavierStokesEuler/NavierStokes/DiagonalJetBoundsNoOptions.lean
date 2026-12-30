@@ -41,7 +41,9 @@ variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ V] in
 /-- A common neighborhood kills all sufficiently late terms. This follows
-from local finiteness of the supports; pointwise finiteness alone is weaker.-/
+from local finiteness of the supports; pointwise finiteness alone is weaker.
+@isnad1 id=ex.1h4v.s6.9484a93d344e from=translated src=- shape=2d86bca8 vocab=b9249031
+-/
 theorem eventually_zero_tail_of_locallyFinite {F : ℕ → E → V}
     (hF : LocallyFinite (fun j => support (F j))) (x : E) :
     ∃ K : ℕ, ∀ᶠ y in 𝓝 x, ∀ j : ℕ, K ≤ j → F j y = 0 := by
@@ -66,7 +68,9 @@ private theorem finite_sum_jet {F : ℕ → E → V} {x : E}
     iteratedFDerivWithin_fun_sum_apply uniqueDiffOn_univ (mem_univ x) hs
 
 /-- A common zero tail gives smoothness of the actual sum and termwise
-derivative identities. Summability here is proved by finite support.-/
+derivative identities. Summability here is proved by finite support.
+@isnad1 id=and.2h4v.s9.25bbf47ba52b from=translated src=- shape=8934cadc vocab=6f3f88e7
+-/
 theorem tsum_jet_identity {F : ℕ → E → V} {x : E}
     (hloc : ∃ K : ℕ, ∀ᶠ y in 𝓝 x, ∀ j : ℕ, K ≤ j → F j y = 0)
     (hF : ∀ j, ContDiffAt ℝ ∞ (F j) x) :
@@ -105,7 +109,9 @@ theorem tsum_jet_identity {F : ℕ → E → V} {x : E}
       exact hzero j (Nat.le_of_not_gt (by simpa only [Finset.mem_range] using hj))
 
 /-- The jet of the actual sum minus a finite prefix is the sum of the actual
-tail jets. The sum on the right is genuinely summable.-/
+tail jets. The sum on the right is genuinely summable.
+@isnad1 id=and.2h6v.s9.f432ccdccfe1 from=translated src=- shape=38ab152b vocab=cfa3e9c4
+-/
 theorem tsum_sub_prefix_jet {F : ℕ → E → V} {x : E}
     (hloc : ∃ K : ℕ, ∀ᶠ y in 𝓝 x, ∀ j : ℕ, K ≤ j → F j y = 0)
     (hF : ∀ j, ContDiffAt ℝ ∞ (F j) x) (J m : ℕ) :
@@ -137,7 +143,9 @@ end LocalSums
 section Scalar
 
 /-- The scalar estimate from `DiagonalScale`, with the gain already denoting
-the exponent retained after absorption of logarithmic factors.-/
+the exponent retained after absorption of logarithmic factors.
+@isnad1 id=and.3h4v.s8.74acb1368a2b from=translated src=- shape=11c06821 vocab=c5d8138a
+-/
 theorem scalar_tail_bound (g : ℕ → ℝ) (hg : Monotone g) (L q : ℝ)
     (hq : 0 < q) (hq1 : q ≤ 1) (J : ℕ) :
     Summable (fun n : ℕ =>
@@ -151,7 +159,9 @@ theorem scalar_tail_bound (g : ℕ → ℝ) (hg : Monotone g) (L q : ℝ)
     DiagonalScale.weighted_tail_bound (fun j => 2 * g j) hmono L q hq hq1 J
 
 /-- One prefix can accommodate every derivative in a prescribed finite jet.
-No monotonicity assumption is needed on the loss function.-/
+No monotonicity assumption is needed on the loss function.
+@isnad1 id=ex.1h5v.s6.fd33157bfa30 from=translated src=- shape=c9219021 vocab=ea9de9fb
+-/
 theorem exists_prefix_gain (g L : ℕ → ℝ) (hgtop : Tendsto g atTop atTop)
     (M Jmin : ℕ) (N : ℝ) :
     ∃ J : ℕ, Jmin ≤ J ∧ M ≤ J ∧ ∀ m ≤ M, N ≤ g (J + 1) - L m := by
@@ -175,7 +185,9 @@ variable {E V : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- A bound for actual stage derivatives transfers to the actual remainder.
-The conclusion includes the exact geometric tail coefficient.-/
+The conclusion includes the exact geometric tail coefficient.
+@isnad1 id=le.6h9v.s9.91f6c56a7200 from=translated src=- shape=2c1c880b vocab=60768125
+-/
 theorem norm_tsum_sub_prefix_jet_le {F : ℕ → E → V} {x : E}
     (hloc : ∃ K : ℕ, ∀ᶠ y in 𝓝 x, ∀ j : ℕ, K ≤ j → F j y = 0)
     (hF : ∀ j, ContDiffAt ℝ ∞ (F j) x)
@@ -192,7 +204,9 @@ theorem norm_tsum_sub_prefix_jet_le {F : ℕ → E → V} {x : E}
   exact (hsum.hasSum.norm_le_of_bounded hmajor.hasSum
     (fun n => hbound (J + 1 + n) (by omega))).trans htail
 
-/-- Direct version for any smooth family with locally finite supports.-/
+/-- Direct version for any smooth family with locally finite supports.
+@isnad1 id=le.6h9v.s9.ef62e96f0da4 from=translated src=- shape=646e8093 vocab=1839ebb0
+-/
 theorem norm_tsum_sub_prefix_jet_le_of_locallyFinite {F : ℕ → E → V} {x : E}
     (hloc : LocallyFinite (fun j => support (F j)))
     (hF : ∀ j, ContDiffAt ℝ ∞ (F j) x)
@@ -216,7 +230,9 @@ def CutStageBounds (a : ℕ → ℝ) (q : E → ℝ) (A : ℕ → E → V)
       (1 / 2 : ℝ) ^ j * (q x) ^ (g j - L m)
 
 /-- The quantitative bound for the concrete cutoff-potential `tsum` already
-constructed in `SolenoidalDiagonal`.-/
+constructed in `SolenoidalDiagonal`.
+@isnad1 id=le.10h11v.s8.6eb78d06821b from=translated src=- shape=7bb78bc1 vocab=7f232922
+-/
 theorem potential_tail_jet_bound {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
     {q : E → ℝ} {A : ℕ → E → V} {g L : ℕ → ℝ} {U : Set E}
     (hU : IsOpen U) (hq : ContDiffOn ℝ ∞ q U)
@@ -236,7 +252,9 @@ theorem potential_tail_jet_bound {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
     J m (fun j hj => hb j (by omega) m (by omega) x hx)
 
 /-- Given a finite derivative ceiling and a target power, choose one prefix
-uniformly for every point in the positive unit-scale domain.-/
+uniformly for every point in the positive unit-scale domain.
+@isnad1 id=ex.7h11v.s8.0a0b698b9f59 from=translated src=- shape=9b3a19a8 vocab=7f232922
+-/
 theorem exists_potential_tail_order {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
     {q : E → ℝ} {A : ℕ → E → V} {g L : ℕ → ℝ} {U : Set E}
     (hU : IsOpen U) (hq : ContDiffOn ℝ ∞ q U)
@@ -270,7 +288,9 @@ def uncutPrefix (A : ℕ → E → V) (N : ℕ) (x : E) : V :=
 omit [NormedSpace ℝ E] in
 /-- A single small-scale neighborhood makes the whole finite prefix equal
 to the original prefix locally in the spatial variables. Consequently every
-derivative order, not just the values at the point, agrees.-/
+derivative order, not just the values at the point, agrees.
+@isnad1 id=ex.0h6v.s6.0750c5f8a733 from=translated src=- shape=410908e6 vocab=69700002
+-/
 theorem partialPotential_eventuallyEq_uncut (a : ℕ → ℝ) (q : E → ℝ)
     (A : ℕ → E → V) (N : ℕ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x : E, ContinuousAt q x → |q x| < δ →
@@ -287,7 +307,9 @@ theorem partialPotential_eventuallyEq_uncut (a : ℕ → ℝ) (q : E → ℝ)
   rw [hplateau hy j hj, one_smul]
 
 /-- The actual cut-sum remainder can be compared to the original uncut
-finite stage for small `q`, with an arbitrary prescribed finite jet and power.-/
+finite stage for small `q`, with an arbitrary prescribed finite jet and power.
+@isnad1 id=ex.7h11v.s8.027167bb7c7e from=translated src=- shape=1bfddd55 vocab=708aafd0
+-/
 theorem exists_uncut_tail_order {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
     {q : E → ℝ} {A : ℕ → E → V} {g L : ℕ → ℝ} {U : Set E}
     (hU : IsOpen U) (hq : ContDiffOn ℝ ∞ q U)
@@ -319,7 +341,9 @@ theorem exists_uncut_tail_order {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
   exact htail m hm x hx hqx hqx1
 
 /-- Filter version of the small-scale comparison. The prefix depends on
-the finite derivative ceiling and target power, never on the point.-/
+the finite derivative ceiling and target power, never on the point.
+@isnad1 id=ex.10h12v.s8.a11793c5ce1d from=translated src=- shape=589c732b vocab=b0208717
+-/
 theorem exists_uncut_tail_order_eventually {a : ℕ → ℝ} (ha : Tendsto a atTop atTop)
     {q : E → ℝ} {A : ℕ → E → V} {g L : ℕ → ℝ} {U : Set E}
     (hU : IsOpen U) (hq : ContDiffOn ℝ ∞ q U)

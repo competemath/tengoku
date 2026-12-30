@@ -23,7 +23,9 @@ open NavierStokes.AxisHolomorphic NavierStokes.CauchyRestriction
 namespace NavierStokes.AxisHolomorphicJoint
 
 /-- A continuous derivative in the supremum norm and the actual coordinate
-derivatives give the actual derivative of a compact-family curve.-/
+derivatives give the actual derivative of a compact-family curve.
+@isnad1 id=hasderiv.4h6v.s8.b7c8223fd065 from=translated src=- shape=f0615275 vocab=d30800f7
+-/
 theorem hasDerivAt_compactFamily {K : Type*} [TopologicalSpace K] [CompactSpace K]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {S : Set ℝ} (hS : IsOpen S) (V V' : ℝ → C(K, E))
@@ -70,12 +72,17 @@ noncomputable def diskProfile (I : Window) (ε : ℝ) (A : AxisSpace I ε)
     (fun p : ℝ × ℂ => complexProfile I ε A k p.1 p.2)
 
 /-- The jointly smooth extension is exactly the original real radial jet on
-the real slice, rather than a separately selected continuation.-/
+the real slice, rather than a separately selected continuation.
+@isnad1 id=eq.0h6v.s8.beebf3bdf125 from=translated src=- shape=a856e240 vocab=da02c055
+-/
 theorem complexProfile_joint_real_agreement (I : Window) (ε : ℝ)
     (A : AxisSpace I ε) (k : ℕ) (Y x : ℝ) :
     complexProfile I ε A k Y (x : ℂ) = (mixedSeries I ε A k 0 (Y, x) : ℂ) :=
   complexProfile_ofReal I ε A k Y x
 
+/--
+@isnad1 id=eq.0h5v.s8.dfd52d3c9ef7 from=translated src=- shape=31a0317c vocab=fda91015
+-/
 theorem complexProfile_joint_zero_real_agreement (I : Window) (ε : ℝ)
     (A : AxisSpace I ε) (Y x : ℝ) :
     complexProfile I ε A 0 Y (x : ℂ) = (profile I ε A (Y, x) : ℂ) :=

@@ -36,19 +36,30 @@ def kernel (c : ℝ) (j : ℕ) (b : ℝ → ℝ) (x t : ℝ) : ℝ :=
 def factor (c : ℝ) (j : ℕ) (b : ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ t in Ioi (0 : ℝ), kernel c j b x t
 
+/--
+@isnad1 id=lt.1h2v.s5.f9acaf08772f from=translated src=- shape=2f61cd7c vocab=2e594065
+-/
 theorem denominator_inner_pos (x : ℝ) {t : ℝ} (ht : 0 ≤ t) : 0 < 1 + x ^ 2 * t := by
   have := mul_nonneg (sq_nonneg x) ht
   linarith
 
+/--
+@isnad1 id=lt.1h2v.s4.59f950bed08c from=translated src=- shape=676e8bff vocab=ec21abb7
+-/
 theorem denominator_pos (x : ℝ) {t : ℝ} (ht : 0 ≤ t) : 0 < denominator x t :=
   Real.sqrt_pos.mpr (denominator_inner_pos x ht)
 
+/--
+@isnad1 id=eq.1h2v.s6.b9177c5cfa97 from=translated src=- shape=6f600774 vocab=54e6d01f
+-/
 theorem denominator_sq (x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     denominator x t ^ 2 = 1 + x ^ 2 * t :=
   Real.sq_sqrt (denominator_inner_pos x ht).le
 
 /-- The square-root notation is exactly the real power appearing in the
-substitution formula, including when `j < 3`.-/
+substitution formula, including when `j < 3`.
+@isnad1 id=eq.1h3v.s7.015c1df498db from=translated src=- shape=de526957 vocab=9767c3bb
+-/
 theorem denominator_ratio_eq_rpow (j : ℕ) (x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     denominator x t ^ j / denominator x t ^ 3 =
       (1 + x ^ 2 * t) ^ (((j : ℝ) - 3) / 2) := by
@@ -61,9 +72,15 @@ theorem denominator_ratio_eq_rpow (j : ℕ) (x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
   norm_num
   ring
 
+/--
+@isnad1 id=lt.2h2v.s5.e087fafc42c8 from=translated src=- shape=42f03e2c vocab=f5339c9e
+-/
 theorem coordinate_pos {x t : ℝ} (hx : 0 < x) (ht : 0 ≤ t) : 0 < coordinate x t :=
   div_pos hx (denominator_pos x ht)
 
+/--
+@isnad1 id=hasderiv.1h2v.s6.79b65361a128 from=translated src=- shape=c018247d vocab=36b1f99d
+-/
 theorem coordinate_hasDerivAt (x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (coordinate x) (-(x ^ 3 / (2 * denominator x t ^ 3))) t := by
   have ha : HasDerivAt (fun s : ℝ => 1 + x ^ 2 * s) (x ^ 2) t := by
@@ -74,6 +91,9 @@ theorem coordinate_hasDerivAt (x : ℝ) {t : ℝ} (ht : 0 ≤ t) :
   convert! hu using 1
   field_simp ; ring
 
+/--
+@isnad1 id=mem.2h2v.s5.e0c39133d0e3 from=translated src=- shape=2267bcd0 vocab=0ef61b4c
+-/
 theorem coordinate_mem_Ioo {x t : ℝ} (hx : 0 < x) (ht : 0 < t) :
     coordinate x t ∈ Ioo 0 x := by
   have hinner : 1 < 1 + x ^ 2 * t := by
@@ -86,6 +106,9 @@ theorem coordinate_mem_Ioo {x t : ℝ} (hx : 0 < x) (ht : 0 < t) :
   · apply (div_lt_iff₀ (denominator_pos x ht.le)).mpr
     nlinarith
 
+/--
+@isnad1 id=injon.1h1v.s4.baa856c3afb0 from=translated src=- shape=e4f1f832 vocab=feeeb2db
+-/
 theorem coordinate_injOn {x : ℝ} (hx : 0 < x) : InjOn (coordinate x) (Ioi 0) := by
   intro t ht s hs h
   have hcross := (div_eq_div_iff (denominator_pos x ht.le).ne'
@@ -96,6 +119,9 @@ theorem coordinate_injOn {x : ℝ} (hx : 0 < x) : InjOn (coordinate x) (Ioi 0) :
   have hmul : x ^ 2 * t = x ^ 2 * s := by linarith
   exact mul_left_cancel₀ (pow_ne_zero 2 hx.ne') hmul
 
+/--
+@isnad1 id=eq.1h1v.s5.81d6a4740348 from=translated src=- shape=25eff00e vocab=1b659407
+-/
 theorem coordinate_image {x : ℝ} (hx : 0 < x) : coordinate x '' Ioi 0 = Ioo 0 x := by
   ext u
   constructor
@@ -116,6 +142,9 @@ theorem coordinate_image {x : ℝ} (hx : 0 < x) : coordinate x '' Ioi 0 = Ioo 0 
     rw [coordinate, hd]
     field_simp
 
+/--
+@isnad1 id=eq.2h3v.s5.b8324bd95a3e from=translated src=- shape=7ff5f988 vocab=de9c1a71
+-/
 theorem edge_coordinate (c : ℝ) {x t : ℝ} (hx : 0 < x) (ht : 0 ≤ t) :
     edge c (coordinate x t) = edge c x * Real.exp (-c * t) := by
   rw [edge_of_pos c (coordinate_pos hx ht), edge_of_pos c hx, ← Real.exp_add]
@@ -127,6 +156,9 @@ theorem edge_coordinate (c : ℝ) {x t : ℝ} (hx : 0 < x) (ht : 0 ≤ t) :
     _ = (-c / x ^ 2) * (1 + x ^ 2 * t) := by rw [denominator_sq x ht]
     _ = -c / x ^ 2 + -c * t := by field_simp ; ring
 
+/--
+@isnad1 id=eq.2h5v.s7.39251074f713 from=translated src=- shape=0827b412 vocab=b92fea27
+-/
 theorem transformed_integrand (c : ℝ) (j : ℕ) (b : ℝ → ℝ)
     {x t : ℝ} (hx : 0 < x) (ht : 0 ≤ t) :
     |-(x ^ 3 / (2 * denominator x t ^ 3))| *
@@ -140,7 +172,9 @@ theorem transformed_integrand (c : ℝ) (j : ℕ) (b : ℝ → ℝ)
   field_simp
 
 /-- Exact change of variables for the actual primitive. The Jacobian theorem
-supplies the equality even before separate integrability estimates are used.-/
+supplies the equality even before separate integrability estimates are used.
+@isnad1 id=eq.1h4v.s5.94133fdb1977 from=translated src=- shape=4d346f08 vocab=5b18119a
+-/
 theorem primitive_eq_scale_mul_factor (c : ℝ) (j : ℕ) (b : ℝ → ℝ)
     {x : ℝ} (hx : 0 < x) :
     primitive c j b x = scale c j x * factor c j b x := by
@@ -159,7 +193,9 @@ theorem primitive_eq_scale_mul_factor (c : ℝ) (j : ℕ) (b : ℝ → ℝ)
       exact transformed_integrand c j b hx ht.le
     _ = scale c j x * factor c j b x := integral_const_mul _ _
 
-/-- The transformed integral is the normalized primitive for positive `x`.-/
+/-- The transformed integral is the normalized primitive for positive `x`.
+@isnad1 id=eq.1h4v.s5.9d2d93bb2df0 from=translated src=- shape=928ba21e vocab=99a52835
+-/
 theorem factor_eq_normalized_primitive (c : ℝ) (j : ℕ) (b : ℝ → ℝ)
     {x : ℝ} (hx : 0 < x) :
     factor c j b x = primitive c j b x / scale c j x := by
@@ -167,13 +203,18 @@ theorem factor_eq_normalized_primitive (c : ℝ) (j : ℕ) (b : ℝ → ℝ)
   rw [primitive_eq_scale_mul_factor c j b hx]
   field_simp [hs]
 
+/--
+@isnad1 id=eq.0h4v.s6.4c636604f2eb from=translated src=- shape=efe55a44 vocab=9e6fb67a
+-/
 theorem kernel_at_zero (c : ℝ) (j : ℕ) (b : ℝ → ℝ) (t : ℝ) :
     kernel c j b 0 t = (b 0 / 2) * Real.exp (-c * t) := by
   simp [kernel, denominator, coordinate]
   ring
 
 /-- The transformed integral has the predicted endpoint value directly,
-without passing to the normalized primitive's limit.-/
+without passing to the normalized primitive's limit.
+@isnad1 id=eq.1h3v.s6.d8cb5d35ae58 from=translated src=- shape=25feda4b vocab=982dfb75
+-/
 theorem factor_at_zero {c : ℝ} (hc : 0 < c) (j : ℕ) (b : ℝ → ℝ) :
     factor c j b 0 = b 0 / (2 * c) := by
   simp only [factor, kernel_at_zero]
@@ -182,7 +223,9 @@ theorem factor_at_zero {c : ℝ} (hc : 0 < c) (j : ℕ) (b : ℝ → ℝ) :
   ring
 
 /-- Every fixed polynomial majorant is integrable against the decaying
-exponential on the transformed half-line.-/
+exponential on the transformed half-line.
+@isnad1 id=integrab.1h2v.s6.97ab273ee47c from=translated src=- shape=48a1dc0f vocab=6e9b6fdc
+-/
 theorem polynomial_exp_integrable {c : ℝ} (hc : 0 < c) (N : ℕ) :
     IntegrableOn (fun t : ℝ => (1 + t) ^ N * Real.exp (-c * t)) (Ioi 0) := by
   have hc2 : 0 < c / 2 := half_pos hc
@@ -212,15 +255,24 @@ theorem polynomial_exp_integrable {c : ℝ} (hc : 0 < c) (N : ℕ) :
   exact (((continuous_const.add continuous_id).pow N).mul
     ((continuous_const.mul continuous_id).rexp)).continuousOn
 
+/--
+@isnad1 id=integrab.1h3v.s6.90df7133f844 from=translated src=- shape=b815b2f3 vocab=6e9b6fdc
+-/
 theorem const_polynomial_exp_integrable {c : ℝ} (hc : 0 < c) (C : ℝ) (N : ℕ) :
     IntegrableOn (fun t : ℝ => C * (1 + t) ^ N * Real.exp (-c * t)) (Ioi 0) := by
   simpa only [IntegrableOn, mul_assoc] using (polynomial_exp_integrable hc N).const_mul C
 
+/--
+@isnad1 id=eventual.1h3v.s6.a80599d0fca3 from=translated src=- shape=f5c7afc5 vocab=340e81c9
+-/
 theorem kernel_ae_contDiff (c : ℝ) (j : ℕ) {b : ℝ → ℝ} (hb : ContDiff ℝ ∞ b) :
     ∀ᵐ t ∂volume.restrict (Ioi (0 : ℝ)), ContDiff ℝ ∞ (fun x => kernel c j b x t) := by
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
   exact NavierStokes.FlatKernelBounds.kernel_contDiff_x hb c j ht.le
 
+/--
+@isnad1 id=aestrong.1h5v.s6.b558329879dd from=translated src=- shape=d1923949 vocab=fbc15be2
+-/
 theorem kernel_iteratedDeriv_measurable (c : ℝ) (j : ℕ) {b : ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) (n : ℕ) (x : ℝ) :
     AEStronglyMeasurable (fun t => iteratedDeriv n (fun y => kernel c j b y t) x)
@@ -232,7 +284,9 @@ theorem kernel_iteratedDeriv_measurable (c : ℝ) (j : ℕ) {b : ℝ → ℝ}
   exact hcont.aestronglyMeasurable measurableSet_Ioi
 
 /-- All hypotheses for dominated differentiation come from actual kernel
-derivatives and polynomial-exponential bounds on bounded parameter sets.-/
+derivatives and polynomial-exponential bounds on bounded parameter sets.
+@isnad1 id=locallyd.2h3v.s6.262d42ee8242 from=translated src=- shape=ad781e9a vocab=089ff955
+-/
 theorem kernel_locallyDominated {c : ℝ} (hc : 0 < c) (j : ℕ) {b : ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) :
     NavierStokes.SmoothParameterIntegral.LocallyDominatedDeriv
@@ -253,13 +307,18 @@ theorem kernel_locallyDominated {c : ℝ} (hc : 0 < c) (j : ℕ) {b : ℝ → �
   simpa only [Real.norm_eq_abs, kernel, FlatKernelBounds.kernel, coordinate, denominator, FlatKernelBounds.coordinate, FlatKernelBounds.denominator] using hbound y t hyR ht.le
 
 /-- The concrete transformed integral is smooth on all of `ℝ`, including
-across the endpoint of the original primitive.-/
+across the endpoint of the original primitive.
+@isnad1 id=contdiff.2h3v.s6.867fc73d9496 from=translated src=- shape=e8fb6b8b vocab=dabb4c31
+-/
 theorem factor_contDiff {c : ℝ} (hc : 0 < c) (j : ℕ) {b : ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) : ContDiff ℝ ∞ (factor c j b) :=
   NavierStokes.SmoothParameterIntegral.contDiff_integral_of_iteratedDeriv
     (kernel_ae_contDiff c j hb) (kernel_iteratedDeriv_measurable c j hb)
     (kernel_locallyDominated hc j hb)
 
+/--
+@isnad1 id=eq.2h5v.s7.22641ce6ccd7 from=translated src=- shape=47422638 vocab=83bf3968
+-/
 theorem factor_iteratedDeriv {c : ℝ} (hc : 0 < c) (j : ℕ) {b : ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) (n : ℕ) (x : ℝ) :
     iteratedDeriv n (factor c j b) x =
@@ -270,7 +329,9 @@ theorem factor_iteratedDeriv {c : ℝ} (hc : 0 < c) (j : ℕ) {b : ℝ → ℝ}
 
 /-- Full smooth factorization of the actual terminal primitive, with its
 endpoint value fixed by the coefficient. The smooth factor is constructed
-as an improper integral rather than assumed.-/
+as an improper integral rather than assumed.
+@isnad1 id=ex.2h3v.s7.7ea7952e8bf1 from=translated src=- shape=442660e9 vocab=b93ad3ad
+-/
 theorem exists_smooth_factor {c : ℝ} (hc : 0 < c) (j : ℕ) {b : ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) :
     ∃ F : ℝ → ℝ, ContDiff ℝ ∞ F ∧ F 0 = b 0 / (2 * c) ∧
@@ -282,6 +343,9 @@ theorem exists_smooth_factor {c : ℝ} (hc : 0 < c) (j : ℕ) {b : ℝ → ℝ}
     simp
   · exact primitive_eq_scale_mul_factor c j b hpos
 
+/--
+@isnad1 id=eq.1h4v.s6.0c0c8cfb8f58 from=translated src=- shape=c874ec63 vocab=09473faf
+-/
 theorem integral_exp_eq_primitive (c : ℝ) (j : ℕ) (b : ℝ → ℝ)
     {x : ℝ} (hx : 0 ≤ x) :
     (∫ u in (0 : ℝ)..x, (Real.exp (-c / u ^ 2) / u ^ j) * b u) =
@@ -291,6 +355,9 @@ theorem integral_exp_eq_primitive (c : ℝ) (j : ℕ) (b : ℝ → ℝ)
   intro u hu
   simp only [integrand, edge_of_pos c hu.1]
 
+/--
+@isnad1 id=eq.1h3v.s6.f0ff134b87c5 from=translated src=- shape=6e5573a1 vocab=59aea287
+-/
 theorem scale_eq_rpow (c : ℝ) (j : ℕ) {x : ℝ} (hx : 0 < x) :
     scale c j x = Real.exp (-c / x ^ 2) * x ^ (3 - (j : ℝ)) := by
   rw [scale, edge_of_pos c hx]
@@ -302,7 +369,9 @@ theorem scale_eq_rpow (c : ℝ) (j : ℕ) {x : ℝ} (hx : 0 < x) :
       norm_num
 
 /-- The manuscript's scalar primitive factorization in its original
-exponential and real-power notation, with a genuine smooth extension.-/
+exponential and real-power notation, with a genuine smooth extension.
+@isnad1 id=ex.2h3v.s8.c7873ecec829 from=translated src=- shape=62a39b06 vocab=500df060
+-/
 theorem exists_smooth_factor_original {c : ℝ} (hc : 0 < c) (j : ℕ) {b : ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) :
     ∃ F : ℝ → ℝ, ContDiff ℝ ∞ F ∧ F 0 = b 0 / (2 * c) ∧
@@ -314,6 +383,9 @@ theorem exists_smooth_factor_original {c : ℝ} (hc : 0 < c) (j : ℕ) {b : ℝ 
   rw [integral_exp_eq_primitive c j b hx.le,
     primitive_eq_scale_mul_factor c j b hx, scale_eq_rpow c j hx]
 
+/--
+@isnad1 id=contdiff.3h3v.s6.5ca53039966a from=translated src=- shape=1d78ab59 vocab=8aba9c87
+-/
 theorem factor_sqrt_contDiffAt_zero {c : ℝ} (hc : 0 < c) (j : ℕ) {b : ℝ → ℝ}
     (hb : ContDiff ℝ ∞ b) (hb0 : 0 < b 0) :
     ContDiffAt ℝ ∞ (fun x => Real.sqrt (factor c j b x)) 0 := by

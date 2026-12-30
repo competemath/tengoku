@@ -18,15 +18,24 @@ open scoped BigOperators ContDiff Topology
 
 namespace NavierStokes.EdgeWeightJets
 
+/--
+@isnad1 id=le.0h1v.s4.761521618c79 from=translated src=- shape=cc86371d vocab=fdc0aac7
+-/
 theorem nat_le_infty (n : ℕ) : (n : WithTop ℕ∞) ≤ ∞ :=
   WithTop.coe_le_coe.mpr le_top
 
 noncomputable def coefficientMass (p : ℝ[X]) : ℝ :=
   ∑ i ∈ Finset.range (p.natDegree + 1), |p.coeff i|
 
+/--
+@isnad1 id=le.0h1v.s3.4787b2f6deb6 from=translated src=- shape=b29cab32 vocab=8f6dfbe3
+-/
 theorem coefficientMass_nonneg (p : ℝ[X]) : 0 ≤ coefficientMass p :=
   Finset.sum_nonneg (fun _ _ => abs_nonneg _)
 
+/--
+@isnad1 id=le.2h3v.s6.63181689186d from=translated src=- shape=f1ce690e vocab=d2a4c0ee
+-/
 theorem polynomial_eval_bound (p : ℝ[X]) {x T : ℝ} (hT : 1 ≤ T) (hx : |x| ≤ T) :
     |p.eval x| ≤ coefficientMass p * T ^ p.natDegree := by
   rw [Polynomial.eval_eq_sum_range]
@@ -48,12 +57,18 @@ noncomputable def jetMass (c : ℝ) (p : ℝ[X]) (n : ℕ) : ℝ :=
 noncomputable def jetOrder (c : ℝ) (p : ℝ[X]) (n : ℕ) : ℕ :=
   ∑ i ∈ Finset.range (n + 1), (FlatCutoff.jetPolynomial c p i).natDegree
 
+/--
+@isnad1 id=lt.0h3v.s4.08a91d16a277 from=translated src=- shape=f2204f93 vocab=f88d3c90
+-/
 theorem jetMass_pos (c : ℝ) (p : ℝ[X]) (n : ℕ) : 0 < jetMass c p n := by
   have hs := Finset.sum_nonneg (s := Finset.range (n + 1))
     (fun i _ => coefficientMass_nonneg (FlatCutoff.jetPolynomial c p i))
   dsimp [jetMass]
   linarith
 
+/--
+@isnad1 id=le.1h4v.s4.319c1a87fad6 from=translated src=- shape=62c2dda4 vocab=df6441dc
+-/
 theorem jetMass_bound (c : ℝ) (p : ℝ[X]) {i n : ℕ} (hi : i ≤ n) :
     coefficientMass (FlatCutoff.jetPolynomial c p i) ≤ jetMass c p n := by
   have h := Finset.single_le_sum
@@ -62,12 +77,18 @@ theorem jetMass_bound (c : ℝ) (p : ℝ[X]) {i n : ℕ} (hi : i ≤ n) :
   dsimp [jetMass]
   linarith
 
+/--
+@isnad1 id=le.1h4v.s4.094292e9865b from=translated src=- shape=112d108e vocab=9463d839
+-/
 theorem jetOrder_bound (c : ℝ) (p : ℝ[X]) {i n : ℕ} (hi : i ≤ n) :
     (FlatCutoff.jetPolynomial c p i).natDegree ≤ jetOrder c p n := by
   exact Finset.single_le_sum (f := fun k => (FlatCutoff.jetPolynomial c p k).natDegree)
     (fun _ _ => Nat.zero_le _)
     (Finset.mem_range.mpr (Nat.lt_succ_of_le hi))
 
+/--
+@isnad1 id=ex.2h4v.s8.8b4c8184820f from=translated src=- shape=0b35de6d vocab=47bbdf42
+-/
 theorem polynomialEdge_jets_bound {c : ℝ} (hc : 0 < c) (p : ℝ[X]) (n : ℕ)
     {d : ℝ} (hd : 0 < d) :
     ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, ∀ i ≤ n, ∀ x : ℝ, 0 < x → x ≤ d →
@@ -105,12 +126,18 @@ theorem polynomialEdge_jets_bound {c : ℝ} (hc : 0 < c) (p : ℝ[X]) (n : ℕ)
           (jetMass_pos c p n).le) (FlatCutoff.edge_nonneg c x)
     _ = _ := by rw [div_pow]; ring
 
+/--
+@isnad1 id=eq.0h2v.s6.a7d032dc4726 from=translated src=- shape=5914f9c0 vocab=76e56aa2
+-/
 theorem edge_div_pow_eq_polynomial (c : ℝ) (j : ℕ) :
     (fun x => FlatCutoff.edge c x / x ^ j) =
       FlatCutoff.polynomialEdge c (X ^ j) := by
   rw [← FlatCutoff.polynomialEdge_one c, FlatCutoff.polynomialEdge_div_pow]
   simp only [one_mul]
 
+/--
+@isnad1 id=ex.2h4v.s8.5b5bb3f25f8c from=translated src=- shape=e340715e vocab=48498013
+-/
 theorem edge_div_pow_jets_bound {c : ℝ} (hc : 0 < c) (j n : ℕ) {d : ℝ} (hd : 0 < d) :
     ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, ∀ i ≤ n, ∀ x : ℝ, 0 < x → x ≤ d →
       ‖iteratedFDeriv ℝ i (fun x => FlatCutoff.edge c x / x ^ j) x‖ ≤
@@ -122,6 +149,9 @@ section Joint
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/--
+@isnad1 id=ex.2h6v.s8.13871ecedd5c from=translated src=- shape=283e2a47 vocab=de885cf5
+-/
 theorem compact_coefficient_jets {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {B : E × ℝ → F} (hB : ContDiff ℝ ∞ B) {S : Set E} (hS : IsCompact S)
     (n : ℕ) (d : ℝ) :
@@ -145,10 +175,16 @@ theorem compact_coefficient_jets {F : Type*} [NormedAddCommGroup F] [NormedSpace
 noncomputable def weighted (c : ℝ) (j : ℕ) (B : E × ℝ → ℝ) (y : E × ℝ) : ℝ :=
   (FlatCutoff.edge c y.2 / y.2 ^ j) * B y
 
+/--
+@isnad1 id=contdiff.2h4v.s7.20fe4b9833ef from=translated src=- shape=271f8d4c vocab=abd2fba5
+-/
 theorem weighted_contDiff {c : ℝ} (hc : 0 < c) (j : ℕ) {B : E × ℝ → ℝ}
     (hB : ContDiff ℝ ∞ B) : ContDiff ℝ ∞ (weighted c j B) :=
   ((FlatCutoff.edge_div_pow_contDiff hc j).comp contDiff_snd).mul hB
 
+/--
+@isnad1 id=eq.1h3v.s8.83e52f22f2e7 from=translated src=- shape=32bbbcd0 vocab=235065a4
+-/
 theorem edge_div_pow_iteratedFDeriv_zero {c : ℝ} (hc : 0 < c) (j n : ℕ) :
     iteratedFDeriv ℝ n (fun x => FlatCutoff.edge c x / x ^ j) 0 = 0 := by
   apply norm_eq_zero.mp
@@ -156,6 +192,9 @@ theorem edge_div_pow_iteratedFDeriv_zero {c : ℝ} (hc : 0 < c) (j n : ℕ) :
     FlatCutoff.iteratedDeriv_polynomialEdge hc (X ^ j) n, FlatCutoff.polynomialEdge_zero, norm_zero]
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.1h5v.s5.034809353928 from=translated src=- shape=1c8b5a10 vocab=09fdb0c0
+-/
 theorem weighted_of_nonpos (c : ℝ) (j : ℕ) (B : E × ℝ → ℝ) {y : E × ℝ}
     (hy : y.2 ≤ 0) : weighted c j B y = 0 := by
   simp [weighted, FlatCutoff.edge_of_nonpos c hy]
@@ -171,6 +210,9 @@ noncomputable def radialIterate (f : E × ℝ → ℝ) : ℕ → E × ℝ → �
   | 0 => f
   | n + 1 => fun y => fderiv ℝ (radialIterate f n) y (0, 1)
 
+/--
+@isnad1 id=contdiff.1h3v.s7.4335c8f41374 from=translated src=- shape=f8c6d57c vocab=0f24427c
+-/
 theorem radialIterate_contDiff {f : E × ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (n : ℕ) :
     ContDiff ℝ ∞ (radialIterate f n) := by
   induction n with
@@ -178,12 +220,18 @@ theorem radialIterate_contDiff {f : E × ℝ → ℝ} (hf : ContDiff ℝ ∞ f) 
   | succ n ih =>
       exact (ih.fderiv_right (by simp)).clm_apply contDiff_const
 
+/--
+@isnad1 id=eq.1h4v.s9.69bba7b73071 from=translated src=- shape=19b04807 vocab=f8d576d8
+-/
 theorem deriv_slice {f : E × ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (p : E) (x : ℝ) :
     deriv (fun t => f (p, t)) x = fderiv ℝ f (p, x) (0, 1) := by
   have hpair : HasDerivAt (fun t : ℝ => (p, t)) (0, 1) x :=
     (hasDerivAt_const x p).prodMk (hasDerivAt_id x)
   exact ((hf.differentiable (by simp) (p, x)).hasFDerivAt.comp_hasDerivAt x hpair).deriv
 
+/--
+@isnad1 id=eq.1h5v.s6.37c4f6d07384 from=translated src=- shape=769fb8ce vocab=b2632edd
+-/
 theorem radialIterate_eq {f : E × ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (n : ℕ) (p : E) (x : ℝ) :
     radialIterate f n (p, x) = iteratedDeriv n (fun t => f (p, t)) x := by
   induction n generalizing x with
@@ -195,6 +243,9 @@ theorem radialIterate_eq {f : E × ℝ → ℝ} (hf : ContDiff ℝ ∞ f) (n : �
       rw [heq, deriv_slice (radialIterate_contDiff hf n)]
       rfl
 
+/--
+@isnad1 id=le.1h5v.s9.5cac84e95c70 from=translated src=- shape=55fb8a5a vocab=d67c14b2
+-/
 theorem norm_radialIterate_le {f : E × ℝ → ℝ} (hf : ContDiff ℝ ∞ f)
     (n m : ℕ) (y : E × ℝ) :
     ‖iteratedFDeriv ℝ m (radialIterate f n) y‖ ≤ ‖iteratedFDeriv ℝ (m + n) f y‖ := by
@@ -218,6 +269,9 @@ section VectorCoefficients
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
+/--
+@isnad1 id=ex.4h7v.s8.e01f24ddaac2 from=translated src=- shape=21a8d198 vocab=04058008
+-/
 theorem compact_coefficient_jets_on {B : E × ℝ → F} {V : Set (E × ℝ)}
     (hV : IsOpen V) (hB : ContDiffOn ℝ ∞ B V) {S : Set E} (hS : IsCompact S)
     (n : ℕ) (d : ℝ) (hSV : S ×ˢ Icc (0 : ℝ) d ⊆ V) :
@@ -249,6 +303,9 @@ section Products
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/--
+@isnad1 id=eq.0h3v.s5.28c2729682f5 from=translated src=- shape=0847794a vocab=8550c223
+-/
 theorem edge_mul_edge (c d x : ℝ) :
     FlatCutoff.edge c x * FlatCutoff.edge d x = FlatCutoff.edge (c + d) x := by
   by_cases hx : x ≤ 0
@@ -260,6 +317,9 @@ theorem edge_mul_edge (c d x : ℝ) :
     ring
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.0h7v.s6.a4ab30ce50cd from=translated src=- shape=e85fbed5 vocab=30afe58f
+-/
 theorem weighted_mul (c d : ℝ) (j k : ℕ) (B D : E × ℝ → ℝ) :
     (fun y => weighted c j B y * weighted d k D y) =
       weighted (c + d) (j + k) (fun y => B y * D y) := by
@@ -271,6 +331,9 @@ theorem weighted_mul (c d : ℝ) (j k : ℕ) (B D : E × ℝ → ℝ) :
         (y.2 ^ j * y.2 ^ k) * (B y * D y) by ring]
   rw [edge_mul_edge]
 
+/--
+@isnad1 id=eq.1h3v.s5.bb2d47c19111 from=translated src=- shape=5f427d4d vocab=ce410e00
+-/
 theorem edge_pow (c x : ℝ) {k : ℕ} (hk : 0 < k) :
     FlatCutoff.edge c x ^ k = FlatCutoff.edge ((k : ℝ) * c) x := by
   by_cases hx : x ≤ 0
@@ -282,6 +345,9 @@ theorem edge_pow (c x : ℝ) {k : ℕ} (hk : 0 < k) :
     ring
 
 omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.1h5v.s6.5e8f80c6ef61 from=translated src=- shape=47c0e8e5 vocab=ca2c0f50
+-/
 theorem weighted_pow (c : ℝ) (j : ℕ) (B : E × ℝ → ℝ) {k : ℕ} (hk : 0 < k) :
     (fun y => weighted c j B y ^ k) =
       weighted ((k : ℝ) * c) (j * k) (fun y => B y ^ k) := by

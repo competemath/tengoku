@@ -39,9 +39,15 @@ proved on the original closed interval, including its one-sided endpoint jets.-/
 def Window.project (I : Window) : ℝ → I.interval :=
   projIcc I.left I.right I.nondegenerate.le
 
+/--
+@isnad1 id=continuo.0h1v.s5.d4aec67203f5 from=translated src=- shape=0a9af14d vocab=e84a97fe
+-/
 theorem Window.continuous_project (I : Window) : Continuous I.project :=
   continuous_projIcc
 
+/--
+@isnad1 id=eq.1h2v.s5.b57829334adf from=translated src=- shape=63d368ee vocab=48289407
+-/
 theorem Window.project_of_mem (I : Window) {x : ℝ} (hx : x ∈ I.interval) :
     I.project x = ⟨x, hx⟩ :=
   projIcc_of_mem I.nondegenerate.le hx
@@ -54,15 +60,24 @@ abbrev RawJets (I : Window) := ((ℕ × ℕ) × I.interval) →ᵇ ℝ
 def jet (I : Window) (w : ℕ → ℕ → ℝ) (A : RawJets I) (n m : ℕ) (x : ℝ) : ℝ :=
   w n m * A ((n, m), I.project x)
 
+/--
+@isnad1 id=continuo.0h5v.s5.f024bf72418a from=translated src=- shape=6ddb174c vocab=4666ee45
+-/
 theorem continuous_jet (I : Window) (w : ℕ → ℕ → ℝ) (A : RawJets I) (n m : ℕ) :
     Continuous (jet I w A n m) := by
   exact continuous_const.mul
     (A.continuous.comp (continuous_const.prodMk I.continuous_project))
 
+/--
+@isnad1 id=continuo.0h5v.s6.3f3bba881f10 from=translated src=- shape=874752cf vocab=db093fa2
+-/
 theorem continuous_jet_parameter (I : Window) (w : ℕ → ℕ → ℝ) (n m : ℕ) (x : ℝ) :
     Continuous (fun A : RawJets I => jet I w A n m x) := by
   exact continuous_const.mul (continuous_eval_const _)
 
+/--
+@isnad1 id=continuo.0h4v.s6.d4564b0950a6 from=translated src=- shape=325fc0d7 vocab=e88d065e
+-/
 theorem continuous_jet_joint (I : Window) (w : ℕ → ℕ → ℝ) (n m : ℕ) :
     Continuous (fun p : RawJets I × ℝ => jet I w p.1 n m p.2) := by
   exact continuous_const.mul
@@ -70,19 +85,31 @@ theorem continuous_jet_joint (I : Window) (w : ℕ → ℕ → ℝ) (n m : ℕ) 
       (continuous_fst.prodMk
         (continuous_const.prodMk (I.continuous_project.comp continuous_snd))))
 
+/--
+@isnad1 id=eq.0h5v.s6.9d5c86e7d48f from=translated src=- shape=f5db6f39 vocab=a49a62af
+-/
 @[simp] theorem jet_zero (I : Window) (w : ℕ → ℕ → ℝ) (n m : ℕ) (x : ℝ) :
     jet I w 0 n m x = 0 := by simp [jet]
 
+/--
+@isnad1 id=eq.0h7v.s6.d208a6f26d2e from=translated src=- shape=e5fbf133 vocab=d8b014c9
+-/
 @[simp] theorem jet_add (I : Window) (w : ℕ → ℕ → ℝ) (A B : RawJets I)
     (n m : ℕ) (x : ℝ) :
     jet I w (A + B) n m x = jet I w A n m x + jet I w B n m x := by
   simp [jet, mul_add]
 
+/--
+@isnad1 id=eq.0h7v.s6.f1a90c66c376 from=translated src=- shape=e5fbf133 vocab=a38d1b03
+-/
 @[simp] theorem jet_sub (I : Window) (w : ℕ → ℕ → ℝ) (A B : RawJets I)
     (n m : ℕ) (x : ℝ) :
     jet I w (A - B) n m x = jet I w A n m x - jet I w B n m x := by
   simp [jet, mul_sub]
 
+/--
+@isnad1 id=eq.0h7v.s6.4ac2728759e7 from=translated src=- shape=cde70f6f vocab=3a3382c3
+-/
 @[simp] theorem jet_smul (I : Window) (w : ℕ → ℕ → ℝ) (c : ℝ) (A : RawJets I)
     (n m : ℕ) (x : ℝ) :
     jet I w (c • A) n m x = c * jet I w A n m x := by
@@ -117,7 +144,9 @@ def compatibleSubmodule (I : Window) (w : ℕ → ℕ → ℝ) : Submodule ℝ (
     ring
 
 /-- Closedness follows from continuous evaluation and continuous interval
-integration. This is the completeness-critical compatibility argument.-/
+integration. This is the completeness-critical compatibility argument.
+@isnad1 id=isclosed.0h2v.s6.3b4efcb7d2c7 from=translated src=- shape=b4dec112 vocab=505def06
+-/
 theorem isClosed_compatible (I : Window) (w : ℕ → ℕ → ℝ) :
     IsClosed {A : RawJets I | Compatible I w A} := by
   simp only [Compatible, ofPred_forall]
@@ -131,6 +160,9 @@ theorem isClosed_compatible (I : Window) (w : ℕ → ℕ → ℝ) :
 /-- The coefficient space, retaining the inherited genuine norm and linear structure.-/
 abbrev CoefficientSpace (I : Window) (w : ℕ → ℕ → ℝ) := compatibleSubmodule I w
 
+/--
+@isnad1 id=complete.0h2v.s9.6f27c6645ab9 from=translated src=- shape=90beccf0 vocab=b40b3bda
+-/
 instance coefficientSpace_complete (I : Window) (w : ℕ → ℕ → ℝ) :
     CompleteSpace (CoefficientSpace I w) :=
   (isClosed_compatible I w).completeSpace_coe
@@ -140,7 +172,9 @@ def coefficient (I : Window) (w : ℕ → ℕ → ℝ) (A : CoefficientSpace I w
   jet I w A.1 n 0
 
 /-- FTC compatibility identifies the derivative within the closed interval;
-this includes the corresponding one-sided endpoint derivatives.-/
+this includes the corresponding one-sided endpoint derivatives.
+@isnad1 id=hasderiv.1h6v.s10.55dd58fec940 from=translated src=- shape=f81dd31e vocab=5fbbf94c
+-/
 theorem hasDerivWithinAt_jet (I : Window) (w : ℕ → ℕ → ℝ)
     (A : CoefficientSpace I w) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     HasDerivWithinAt (jet I w A.1 n m) (jet I w A.1 n (m + 1) x) I.interval x := by
@@ -148,13 +182,18 @@ theorem hasDerivWithinAt_jet (I : Window) (w : ℕ → ℕ → ℝ)
     (jet I w A.1 n m I.left)
   exact h.hasDerivWithinAt.congr_of_mem (fun y hy => A.2 n m y hy) hx
 
+/--
+@isnad1 id=eq.1h6v.s10.c616d4117fe1 from=translated src=- shape=0e21367a vocab=9e7c969c
+-/
 theorem derivWithin_jet (I : Window) (w : ℕ → ℕ → ℝ)
     (A : CoefficientSpace I w) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     derivWithin (jet I w A.1 n m) I.interval x = jet I w A.1 n (m + 1) x :=
   (hasDerivWithinAt_jet I w A n m hx).derivWithin
     (uniqueDiffOn_Icc I.nondegenerate x hx)
 
-/-- At every interior point these are the ordinary real derivatives.-/
+/-- At every interior point these are the ordinary real derivatives.
+@isnad1 id=hasderiv.1h6v.s10.418effdc486c from=translated src=- shape=b104ed4b vocab=b0f47e2e
+-/
 theorem hasDerivAt_jet_interior (I : Window) (w : ℕ → ℕ → ℝ)
     (A : CoefficientSpace I w) (n m : ℕ) {x : ℝ}
     (hx : x ∈ Ioo I.left I.right) :
@@ -162,7 +201,9 @@ theorem hasDerivAt_jet_interior (I : Window) (w : ℕ → ℕ → ℝ)
   (hasDerivWithinAt_jet I w A n m ⟨hx.1.le, hx.2.le⟩).hasDerivAt
     (Icc_mem_nhds hx.1 hx.2)
 
-/-- Every stored jet is the corresponding iterated derivative of the actual function.-/
+/-- Every stored jet is the corresponding iterated derivative of the actual function.
+@isnad1 id=eq.1h7v.s10.c6e51ff3f050 from=translated src=- shape=675b5e7c vocab=4dff2f94
+-/
 theorem iteratedDerivWithin_jet (I : Window) (w : ℕ → ℕ → ℝ)
     (A : CoefficientSpace I w) (n q m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     iteratedDerivWithin m (jet I w A.1 n q) I.interval x = jet I w A.1 n (q + m) x := by
@@ -173,12 +214,17 @@ theorem iteratedDerivWithin_jet (I : Window) (w : ℕ → ℕ → ℝ)
       derivWithin_congr (fun y hy => ih hy) (ih hx), derivWithin_jet I w A n (q + m) hx]
     simp only [Nat.add_assoc]
 
+/--
+@isnad1 id=eq.1h6v.s9.5c837af3d5a0 from=translated src=- shape=1d6556a4 vocab=74df4e09
+-/
 theorem iteratedDerivWithin_coefficient (I : Window) (w : ℕ → ℕ → ℝ)
     (A : CoefficientSpace I w) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     iteratedDerivWithin m (coefficient I w A n) I.interval x = jet I w A.1 n m x := by
   simpa only [coefficient, Nat.zero_add] using iteratedDerivWithin_jet I w A n 0 m hx
 
-/-- Genuine infinite smoothness on the full compact interval.-/
+/-- Genuine infinite smoothness on the full compact interval.
+@isnad1 id=contdiff.0h5v.s9.983837530932 from=translated src=- shape=b3de0ada vocab=8b0d2131
+-/
 theorem contDiffOn_jet (I : Window) (w : ℕ → ℕ → ℝ)
     (A : CoefficientSpace I w) (n q : ℕ) :
     ContDiffOn ℝ ∞ (jet I w A.1 n q) I.interval := by
@@ -187,13 +233,18 @@ theorem contDiffOn_jet (I : Window) (w : ℕ → ℕ → ℝ)
   exact ((hasDerivWithinAt_jet I w A n (q + m) hx).congr_of_mem
     (fun y hy => iteratedDerivWithin_jet I w A n q m hy) hx).differentiableWithinAt
 
+/--
+@isnad1 id=contdiff.0h4v.s8.379f72aac9b8 from=translated src=- shape=741792f5 vocab=d869b7cc
+-/
 theorem contDiffOn_coefficient (I : Window) (w : ℕ → ℕ → ℝ)
     (A : CoefficientSpace I w) (n : ℕ) :
     ContDiffOn ℝ ∞ (coefficient I w A n) I.interval :=
   contDiffOn_jet I w A n 0
 
 /-- On the interior these are ordinary smooth real functions on an open
-neighborhood, so an original interval may be placed inside this enlarged one.-/
+neighborhood, so an original interval may be placed inside this enlarged one.
+@isnad1 id=contdiff.1h5v.s8.4b0cc13f71cd from=translated src=- shape=69e7fd7a vocab=cd5778bf
+-/
 theorem contDiffAt_coefficient_interior (I : Window) (w : ℕ → ℕ → ℝ)
     (A : CoefficientSpace I w) (n : ℕ) {x : ℝ}
     (hx : x ∈ Ioo I.left I.right) :
@@ -201,7 +252,9 @@ theorem contDiffAt_coefficient_interior (I : Window) (w : ℕ → ℕ → ℝ)
   ((contDiffOn_coefficient I w A n) x ⟨hx.1.le, hx.2.le⟩).contDiffAt
     (Icc_mem_nhds hx.1 hx.2)
 
-/-- The inherited norm controls every actual parameter derivative with its weight.-/
+/-- The inherited norm controls every actual parameter derivative with its weight.
+@isnad1 id=le.0h6v.s10.9e6ed2c155ca from=translated src=- shape=e9cb94fe vocab=cd9a960e
+-/
 theorem abs_jet_le (I : Window) (w : ℕ → ℕ → ℝ) (A : CoefficientSpace I w)
     (n m : ℕ) (x : ℝ) :
     |jet I w A.1 n m x| ≤ |w n m| * ‖A‖ := by
@@ -209,20 +262,27 @@ theorem abs_jet_le (I : Window) (w : ℕ → ℕ → ℝ) (A : CoefficientSpace 
   exact mul_le_mul_of_nonneg_left
     (A.1.norm_coe_le_norm ((n, m), I.project x)) (abs_nonneg _)
 
+/--
+@isnad1 id=le.1h6v.s10.484643c8e07f from=translated src=- shape=e465158a vocab=d94b5873
+-/
 theorem abs_iteratedDerivWithin_coefficient_le (I : Window) (w : ℕ → ℕ → ℝ)
     (A : CoefficientSpace I w) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     |iteratedDerivWithin m (coefficient I w A n) I.interval x| ≤ |w n m| * ‖A‖ := by
   rw [iteratedDerivWithin_coefficient I w A n m hx]
   exact abs_jet_le I w A n m x
 
-/-- Norm convergence controls every derivative uniformly in the parameter.-/
+/-- Norm convergence controls every derivative uniformly in the parameter.
+@isnad1 id=le.0h7v.s11.0338fdf00ddc from=translated src=- shape=b6b0f707 vocab=e337367f
+-/
 theorem abs_jet_sub_le (I : Window) (w : ℕ → ℕ → ℝ) (A B : CoefficientSpace I w)
     (n m : ℕ) (x : ℝ) :
     |jet I w A.1 n m x - jet I w B.1 n m x| ≤ |w n m| * ‖A - B‖ := by
   simpa only [Submodule.coe_sub, jet_sub] using abs_jet_le I w (A - B) n m x
 
 /-- For nonzero weights, the normalized actual derivative recovers exactly
-the stored bounded-continuous coordinate.-/
+the stored bounded-continuous coordinate.
+@isnad1 id=eq.1h6v.s9.6c7a846cd155 from=translated src=- shape=a57f2041 vocab=9bc6b590
+-/
 theorem normalized_derivative (I : Window) (w : ℕ → ℕ → ℝ)
     (hw : ∀ n m, w n m ≠ 0) (A : CoefficientSpace I w)
     (n m : ℕ) (x : I.interval) :
@@ -232,6 +292,9 @@ theorem normalized_derivative (I : Window) (w : ℕ → ℕ → ℝ)
     jet, I.project_of_mem x.property]
   exact mul_div_cancel_left₀ _ (hw n m)
 
+/--
+@isnad1 id=eq.1h6v.s9.046df7d11c91 from=translated src=- shape=e747f576 vocab=d45087da
+-/
 theorem quotient_abs_derivative (I : Window) (w : ℕ → ℕ → ℝ)
     (hw : ∀ n m, 0 < w n m) (A : CoefficientSpace I w)
     (n m : ℕ) (x : I.interval) :
@@ -243,7 +306,9 @@ theorem quotient_abs_derivative (I : Window) (w : ℕ → ℕ → ℝ)
     _ = _ := by rw [normalized_derivative I w (fun n m => (hw n m).ne') A n m x]
 
 /-- This is precisely the supremum quotient norm in the manuscript,
-expressed by its universal upper-bound characterization.-/
+expressed by its universal upper-bound characterization.
+@isnad1 id=iff.2h4v.s10.06de168b92d7 from=translated src=- shape=ff9d8598 vocab=57532133
+-/
 theorem norm_le_iff_derivative_bound (I : Window) (w : ℕ → ℕ → ℝ)
     (hw : ∀ n m, 0 < w n m) (A : CoefficientSpace I w) (C : ℝ) (hC : 0 ≤ C) :
     ‖A‖ ≤ C ↔ ∀ (n m : ℕ) (x : I.interval),
@@ -261,7 +326,9 @@ theorem norm_le_iff_derivative_bound (I : Window) (w : ℕ → ℕ → ℝ)
     exact hx
 
 /-- Positive weights leave no independent or invisible jet coordinates:
-equality of the actual coefficient functions forces equality in the space.-/
+equality of the actual coefficient functions forces equality in the space.
+@isnad1 id=eq.2h4v.s10.b506f731767e from=translated src=- shape=92158249 vocab=b7d91485
+-/
 theorem coefficient_ext (I : Window) (w : ℕ → ℕ → ℝ)
     (hw : ∀ n m, w n m ≠ 0) (A B : CoefficientSpace I w)
     (h : ∀ n x, x ∈ I.interval → coefficient I w A n x = coefficient I w B n x) :
@@ -287,6 +354,9 @@ def rawOfJetFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n
       rw [Real.norm_eq_abs, abs_div, abs_of_pos (hw n m)]
       exact (div_le_iff₀ (hw n m)).mpr (hbound n m x x.property))
 
+/--
+@isnad1 id=eq.4h7v.s7.c7478df8899a from=translated src=- shape=16c3f116 vocab=0e5c4075
+-/
 theorem jet_rawOfJetFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
     (J : ℕ → ℕ → ℝ → ℝ) (hcont : ∀ n m, ContinuousOn (J n m) I.interval)
     (C : ℝ) (hbound : ∀ n m x, x ∈ I.interval → |J n m x| ≤ C * w n m)
@@ -297,7 +367,9 @@ theorem jet_rawOfJetFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m,
   exact mul_div_cancel₀ _ (hw n m).ne'
 
 /-- Actual derivative compatibility implies the closed FTC compatibility
-required by the Banach-space representation.-/
+required by the Banach-space representation.
+@isnad1 id=compatib.4h4v.s7.5fc5e65680dc from=translated src=- shape=a75592d4 vocab=fe72ebc0
+-/
 theorem compatible_rawOfJetFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
     (J : ℕ → ℕ → ℝ → ℝ) (hcont : ∀ n m, ContinuousOn (J n m) I.interval)
     (hderiv : ∀ n m x, x ∈ I.interval →
@@ -338,6 +410,9 @@ def ofJetFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
   ⟨rawOfJetFamily I w hw J hcont C hbound,
     compatible_rawOfJetFamily I w hw J hcont hderiv C hbound⟩
 
+/--
+@isnad1 id=eq.6h7v.s9.61bf8736e9de from=translated src=- shape=2aec7f74 vocab=25b8d907
+-/
 theorem jet_ofJetFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
     (J : ℕ → ℕ → ℝ → ℝ) (hcont : ∀ n m, ContinuousOn (J n m) I.interval)
     (hderiv : ∀ n m x, x ∈ I.interval →
@@ -348,6 +423,9 @@ theorem jet_ofJetFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 
     jet I w (ofJetFamily I w hw J hcont hderiv C hC hbound).1 n m x = J n m x :=
   jet_rawOfJetFamily I w hw J hcont C hbound n m hx
 
+/--
+@isnad1 id=eq.6h6v.s7.326c5640bdd0 from=translated src=- shape=19e2db5b vocab=0bd971fc
+-/
 theorem coefficient_ofJetFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
     (J : ℕ → ℕ → ℝ → ℝ) (hcont : ∀ n m, ContinuousOn (J n m) I.interval)
     (hderiv : ∀ n m x, x ∈ I.interval →
@@ -358,6 +436,9 @@ theorem coefficient_ofJetFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀
     coefficient I w (ofJetFamily I w hw J hcont hderiv C hC hbound) n x = J n 0 x :=
   jet_ofJetFamily I w hw J hcont hderiv C hC hbound n 0 hx
 
+/--
+@isnad1 id=le.5h4v.s9.1323d4f7fa91 from=translated src=- shape=866c849f vocab=74f93c84
+-/
 theorem norm_ofJetFamily_le (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
     (J : ℕ → ℕ → ℝ → ℝ) (hcont : ∀ n m, ContinuousOn (J n m) I.interval)
     (hderiv : ∀ n m x, x ∈ I.interval →
@@ -372,7 +453,9 @@ theorem norm_ofJetFamily_le (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m
   exact (div_le_iff₀ (hw n m)).mpr (hbound n m x x.property)
 
 /-- A smooth coefficient family's genuine iterated derivatives form the
-adjacent derivative chain required by `ofJetFamily`.-/
+adjacent derivative chain required by `ofJetFamily`.
+@isnad1 id=hasderiv.2h5v.s7.dd400912029b from=translated src=- shape=e44dac8b vocab=f091b712
+-/
 theorem hasDerivWithinAt_iterated_smooth (I : Window) (F : ℕ → ℝ → ℝ)
     (hF : ∀ n, ContDiffOn ℝ ∞ (F n) I.interval) (n m : ℕ)
     {x : ℝ} (hx : x ∈ I.interval) :
@@ -397,6 +480,9 @@ def ofSmoothFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n
       (uniqueDiffOn_Icc I.nondegenerate))
     (fun n m _ hx => hasDerivWithinAt_iterated_smooth I F hF n m hx) C hC hbound
 
+/--
+@isnad1 id=eq.5h7v.s9.2f81974548a6 from=translated src=- shape=67639176 vocab=c8a01a23
+-/
 theorem jet_ofSmoothFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
     (F : ℕ → ℝ → ℝ) (hF : ∀ n, ContDiffOn ℝ ∞ (F n) I.interval)
     (C : ℝ) (hC : 0 ≤ C)
@@ -408,6 +494,9 @@ theorem jet_ofSmoothFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m,
   unfold ofSmoothFamily
   exact jet_ofJetFamily I w hw _ _ _ C hC hbound n m hx
 
+/--
+@isnad1 id=eq.5h6v.s7.ea47dfe8405c from=translated src=- shape=9013de37 vocab=6b8289ff
+-/
 theorem coefficient_ofSmoothFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
     (F : ℕ → ℝ → ℝ) (hF : ∀ n, ContDiffOn ℝ ∞ (F n) I.interval)
     (C : ℝ) (hC : 0 ≤ C)
@@ -418,6 +507,9 @@ theorem coefficient_ofSmoothFamily (I : Window) (w : ℕ → ℕ → ℝ) (hw : 
   simpa only [coefficient, iteratedDerivWithin_zero] using
     jet_ofSmoothFamily I w hw F hF C hC hbound n 0 hx
 
+/--
+@isnad1 id=le.4h4v.s9.8ad12c84673f from=translated src=- shape=3dad9600 vocab=4d7c7c70
+-/
 theorem norm_ofSmoothFamily_le (I : Window) (w : ℕ → ℕ → ℝ) (hw : ∀ n m, 0 < w n m)
     (F : ℕ → ℝ → ℝ) (hF : ∀ n, ContDiffOn ℝ ∞ (F n) I.interval)
     (C : ℝ) (hC : 0 ≤ C)
@@ -432,15 +524,22 @@ when `ε>0`. Completeness and normed vector-space structures are inherited.-/
 abbrev AxisSpace (I : Window) (ε : ℝ) :=
   CoefficientSpace I (AxisWeightEstimates.weight ε)
 
-/-- The concrete space is a complete normed space of actual smooth functions.-/
+/-- The concrete space is a complete normed space of actual smooth functions.
+@isnad1 id=complete.0h2v.s9.3410b48a2849 from=translated src=- shape=195c0a7a vocab=6dd01dcc
+-/
 theorem axisSpace_complete (I : Window) (ε : ℝ) : CompleteSpace (AxisSpace I ε) :=
   inferInstance
 
+/--
+@isnad1 id=contdiff.0h4v.s8.512617a21fa5 from=translated src=- shape=bd08970e vocab=648d9c1e
+-/
 theorem axisSpace_smooth (I : Window) (ε : ℝ) (A : AxisSpace I ε) (n : ℕ) :
     ContDiffOn ℝ ∞ (coefficient I (AxisWeightEstimates.weight ε) A n) I.interval :=
   contDiffOn_coefficient I (AxisWeightEstimates.weight ε) A n
 
-/-- Each actual derivative is controlled by exactly the printed weight.-/
+/-- Each actual derivative is controlled by exactly the printed weight.
+@isnad1 id=le.2h6v.s10.7b398fedc12d from=translated src=- shape=e436f28d vocab=1b0f1363
+-/
 theorem axisSpace_derivative_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
     |iteratedDerivWithin m (coefficient I (AxisWeightEstimates.weight ε) A n) I.interval x| ≤
@@ -448,7 +547,9 @@ theorem axisSpace_derivative_bound (I : Window) {ε : ℝ} (hε : 0 < ε)
   simpa only [abs_of_pos (AxisWeightEstimates.weight_pos hε n m)] using
     abs_iteratedDerivWithin_coefficient_le I (AxisWeightEstimates.weight ε) A n m hx
 
-/-- The exact manuscript norm, with actual derivatives in its quotient.-/
+/-- The exact manuscript norm, with actual derivatives in its quotient.
+@isnad1 id=iff.2h4v.s10.aa5059a914b4 from=translated src=- shape=f154c163 vocab=4e34813b
+-/
 theorem axisSpace_norm_le_iff (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (C : ℝ) (hC : 0 ≤ C) :
     ‖A‖ ≤ C ↔ ∀ (n m : ℕ) (x : I.interval),

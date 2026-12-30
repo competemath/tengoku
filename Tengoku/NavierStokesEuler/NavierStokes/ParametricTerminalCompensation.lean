@@ -25,18 +25,27 @@ noncomputable def FirstJetWithinBound (P : Patch) (a : ℝ → ℝ) (c : ℝ →
     |a η * deriv (correction P (c η)) x| ≤ L ∧
     |derivWithin (fun θ => a θ * correction P (c θ) x) S η| ≤ L
 
+/--
+@isnad1 id=firstjet.2h7v.s5.256207ab6eac from=translated src=- shape=9a6911e0 vocab=57d2a290
+-/
 theorem FirstJetWithinBound.mono {P : Patch} {a : ℝ → ℝ} {c : ℝ → Coeff}
     {S : Set ℝ} {η L M : ℝ} (h : FirstJetWithinBound P a c S η L) (hLM : L ≤ M) :
     FirstJetWithinBound P a c S η M := by
   intro x
   exact ⟨(h x).1.trans hLM, (h x).2.1.trans hLM, (h x).2.2.trans hLM⟩
 
+/--
+@isnad1 id=firstjet.2h6v.s5.f6e9634c76ce from=translated src=- shape=95b14c55 vocab=50e291c5
+-/
 theorem FirstJetWithinBound.toFirstJetBound {P : Patch} {a : ℝ → ℝ} {c : ℝ → Coeff}
     {S : Set ℝ} {η L : ℝ} (h : FirstJetWithinBound P a c S η L) (hS : S ∈ 𝓝 η) :
     FirstJetBound P a c η L := by
   intro x
   simpa only [derivWithin_of_mem_nhds hS] using h x
 
+/--
+@isnad1 id=ex.4h2v.s8.a12af79daf55 from=translated src=- shape=520d3d74 vocab=1c2d6ed8
+-/
 theorem compact_amplitude_within_bounds {S : Set ℝ} (hS : IsCompact S)
     (huniq : UniqueDiffOn ℝ S) {a : ℝ → ℝ} (ha : ContDiffOn ℝ ∞ a S)
     (hpos : ∀ η ∈ S, 0 < a η) :
@@ -62,12 +71,17 @@ theorem compact_amplitude_within_bounds {S : Set ℝ} (hS : IsCompact S)
   · exact (hb₂ η hη).trans hD₂
   · exact (hb₃ η hη).trans hD₃
 
+/--
+@isnad1 id=contdiff.3h3v.s8.e2b6cd288363 from=translated src=- shape=f4932368 vocab=0693188d
+-/
 theorem amplitudeDebt_variable_contDiffOn {S : Set ℝ} {a : ℝ → ℝ} {v : ℝ → Coeff}
     (ha : ContDiffOn ℝ ∞ a S) (hpos : ∀ η ∈ S, 0 < a η) (hv : ContDiffOn ℝ ∞ v S) :
     ContDiffOn ℝ ∞ (fun η => amplitudeDebt (a η) (v η)) S :=
   ((amplitudeFactors_contDiffOn ha hpos).mul hv).neg
 
-/-- Both terms are present: the amplitude derivative and the genuine debt derivative.-/
+/-- Both terms are present: the amplitude derivative and the genuine debt derivative.
+@isnad1 id=eq.3h4v.s9.ed2663f21cb8 from=translated src=- shape=2354e80f vocab=e3f8ee15
+-/
 theorem amplitudeDebt_variable_derivWithin {S : Set ℝ} {a : ℝ → ℝ} {v : ℝ → Coeff}
     {η : ℝ} (huniq : UniqueDiffWithinAt ℝ S η)
     (ha : DifferentiableWithinAt ℝ (fun θ => amplitudeFactors (a θ)) S η)
@@ -77,6 +91,9 @@ theorem amplitudeDebt_variable_derivWithin {S : Set ℝ} {a : ℝ → ℝ} {v : 
         amplitudeFactors (a η) * derivWithin v S η) :=
   ((ha.hasDerivWithinAt.mul hv.hasDerivWithinAt).neg).derivWithin huniq
 
+/--
+@isnad1 id=and.6h5v.s9.2f60aaafadc6 from=translated src=- shape=7084f7a6 vocab=40bdbdf3
+-/
 theorem amplitudeDebt_variable_bounds {S : Set ℝ} (huniq : UniqueDiffOn ℝ S)
     {a : ℝ → ℝ} {v : ℝ → Coeff} (ha : ContDiffOn ℝ ∞ a S)
     (hpos : ∀ η ∈ S, 0 < a η) (hv : ContDiffOn ℝ ∞ v S)
@@ -104,6 +121,9 @@ theorem amplitudeDebt_variable_bounds {S : Set ℝ} (huniq : UniqueDiffOn ℝ S)
           ((norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (hD η hη).1 (norm_nonneg _)))
       _ = _ := by ring
 
+/--
+@isnad1 id=le.5h6v.s10.67708c046a5b from=translated src=- shape=118d055a vocab=b19bf314
+-/
 theorem composed_solver_derivWithin_bound {g : Coeff → Coeff} {ε C : ℝ}
     (hg : ContDiffOn ℝ ∞ g (Metric.ball 0 ε))
     (hbound : ∀ v ∈ Metric.ball (0 : Coeff) ε, ‖fderiv ℝ g v‖ ≤ C)
@@ -116,13 +136,18 @@ theorem composed_solver_derivWithin_bound {g : Coeff → Coeff} {ε C : ℝ}
   exact ((fderiv ℝ g (d η)).le_opNorm _).trans
     (mul_le_mul_of_nonneg_right (hbound (d η) hmem) (norm_nonneg _))
 
+/--
+@isnad1 id=eq.2h5v.s8.f280790879fa from=translated src=- shape=2bba44f3 vocab=ec01f1d7
+-/
 theorem correction_parameter_derivWithin (P : Patch) {S : Set ℝ} {c : ℝ → Coeff} {η : ℝ}
     (huniq : UniqueDiffWithinAt ℝ S η) (hc : DifferentiableWithinAt ℝ c S η) (x : ℝ) :
     derivWithin (fun θ => correction P (c θ) x) S η = correction P (derivWithin c S η) x :=
   ((correctionCLM P x).hasFDerivAt.comp_hasDerivWithinAt η hc.hasDerivWithinAt).derivWithin huniq
 
 /-- The constructed three-row inverse applies to a genuinely varying debt.
-The derivative estimate includes its actual first parameter derivative.-/
+The derivative estimate includes its actual first parameter derivative.
+@isnad1 id=ex.5h4v.s10.8319ee44ad11 from=translated src=- shape=76b6dc17 vocab=593b0bce
+-/
 theorem exists_variable_compensation (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam)
     {S : Set ℝ} (hS : IsCompact S) (huniq : UniqueDiffOn ℝ S)
     (a : ℝ → ℝ) (ha : ContDiffOn ℝ ∞ a S) (hpos : ∀ η ∈ S, 0 < a η) :
@@ -236,6 +261,9 @@ noncomputable def radiusRatioCLM (q : ℝ) : Coeff →L[ℝ] Coeff :=
         ext i
         fin_cases i <;> simp [Pi.smul_apply, smul_eq_mul, mul_div_assoc] }
 
+/--
+@isnad1 id=eq.1h3v.s8.58791ffe4e41 from=translated src=- shape=cc21aefa vocab=f13ffe84
+-/
 theorem scaledDebt_radiusRatio (q K : ℝ) (hq : 0 < q) (d : Coeff) :
     scaledDebt (q * K) d = radiusRatioCLM q (scaledDebt K d) := by
   ext i
@@ -249,6 +277,9 @@ theorem scaledDebt_radiusRatio (q K : ℝ) (hq : 0 < q) (d : Coeff) :
     congr 1
     ring
 
+/--
+@isnad1 id=eq.2h4v.s9.907776d0508f from=translated src=- shape=877aa83a vocab=ccc56aeb
+-/
 theorem radiusRatio_derivWithin (q : ℝ) {S : Set ℝ} {v : ℝ → Coeff} {η : ℝ}
     (huniq : UniqueDiffWithinAt ℝ S η) (hv : DifferentiableWithinAt ℝ v S η) :
     derivWithin (fun θ => radiusRatioCLM q (v θ)) S η =
@@ -256,7 +287,9 @@ theorem radiusRatio_derivWithin (q : ℝ) {S : Set ℝ} {v : ℝ → Coeff} {η 
   ((radiusRatioCLM q).hasFDerivAt.comp_hasDerivWithinAt η hv.hasDerivWithinAt).derivWithin huniq
 
 /-- The fixed ratio costs one bounded linear operator in both the value and
-the actual parameter derivative.-/
+the actual parameter derivative.
+@isnad1 id=ex.5h4v.s9.57a41a39ad11 from=translated src=- shape=2dcc6d91 vocab=fff93013
+-/
 theorem scaled_family_ratio_bounds (q : ℝ) (hq : 0 < q)
     {S : Set ℝ} (huniq : UniqueDiffOn ℝ S) (d : ℝ → ℝ → Coeff)
     (B : ℝ) (hB : 0 < B)
@@ -292,7 +325,9 @@ theorem scaled_family_ratio_bounds (q : ℝ) (hq : 0 < q)
       (by simpa only [mul_div_assoc] using mul_le_mul_of_nonneg_left (hbound K hK η hη).2 hC.le)
 
 /-- Uniform `O(1/K)` value and derivative bounds for a nonconstant physical
-debt family give exact compensation with the same first-jet cost.-/
+debt family give exact compensation with the same first-jet cost.
+@isnad1 id=ex.9h7v.s10.d9bf42fa1673 from=translated src=- shape=07373488 vocab=352662e3
+-/
 theorem exists_compensation_for_scaled_family (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam)
     (q : ℝ) (hq : 0 < q) {S : Set ℝ} (hS : IsCompact S) (huniq : UniqueDiffOn ℝ S)
     (a : ℝ → ℝ) (ha : ContDiffOn ℝ ∞ a S) (hpos : ∀ η ∈ S, 0 < a η)
@@ -345,7 +380,9 @@ theorem exists_compensation_for_scaled_family (P : Patch) (lam : ℝ) (hlam : 0 
   exact hs.2.2.2.2 (X / (q * K)) (div_pos hX hqK)
 
 /-- Input may be normalized at the heat switch itself; the proved ratio map
-transports both required bounds to the reserved patch.-/
+transports both required bounds to the reserved patch.
+@isnad1 id=ex.9h7v.s10.146c04975d28 from=translated src=- shape=29d2b69c vocab=352662e3
+-/
 theorem exists_compensation_for_switch_family (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam)
     (q : ℝ) (hq : 0 < q) {S : Set ℝ} (hS : IsCompact S) (huniq : UniqueDiffOn ℝ S)
     (a : ℝ → ℝ) (ha : ContDiffOn ℝ ∞ a S) (hpos : ∀ η ∈ S, 0 < a η)
@@ -364,13 +401,18 @@ theorem exists_compensation_for_switch_family (P : Patch) (lam : ℝ) (hlam : 0 
   exact exists_compensation_for_scaled_family P lam hlam q hq hS huniq a ha hpos d Bq hBq
     (fun K hK => (hdata K hK).1) (fun K hK => (hdata K hK).2)
 
-/-- Inside the parameter domain these bounds are on ordinary derivatives.-/
+/-- Inside the parameter domain these bounds are on ordinary derivatives.
+@isnad1 id=and.3h6v.s8.5c868b00b85f from=translated src=- shape=d76e35e2 vocab=f890bb7d
+-/
 theorem interior_first_jet {P : Patch} {S : Set ℝ} {a : ℝ → ℝ} {c : ℝ → Coeff}
     {η L : ℝ} (hS : S ∈ 𝓝 η) (hc : ‖derivWithin c S η‖ ≤ L)
     (hE : FirstJetWithinBound P a c S η L) :
     ‖deriv c η‖ ≤ L ∧ FirstJetBound P a c η L := by
   exact ⟨by simpa only [derivWithin_of_mem_nhds hS] using hc, hE.toFirstJetBound hS⟩
 
+/--
+@isnad1 id=contdiff.3h5v.s8.f96fd54bd2ff from=translated src=- shape=46382d12 vocab=d9aab7ee
+-/
 theorem scaled_triple_contDiffOn {S : Set ℝ} (K : ℝ) {p e i : ℝ → ℝ}
     (hp : ContDiffOn ℝ ∞ p S) (he : ContDiffOn ℝ ∞ e S) (hi : ContDiffOn ℝ ∞ i S) :
     ContDiffOn ℝ ∞ (fun η => scaledDebt K ![p η, e η, i η]) S := by
@@ -381,6 +423,9 @@ theorem scaled_triple_contDiffOn {S : Set ℝ} (K : ℝ) {p e i : ℝ → ℝ}
   · exact he.div_const K
   · exact hi.div_const (K * Real.sqrt (2 * K))
 
+/--
+@isnad1 id=le.3h3v.s6.cc7e5575e834 from=translated src=- shape=03e4dad4 vocab=c85c2bce
+-/
 theorem angular_scaling_bound {K B u : ℝ} (hK : 0 < K) (hB : 0 ≤ B)
     (hu : |u| ≤ B * Real.sqrt K) : |u / (K * Real.sqrt (2 * K))| ≤ B / K := by
   have hroot : 0 < Real.sqrt (2 * K) := Real.sqrt_pos.2 (by positivity)
@@ -393,6 +438,9 @@ theorem angular_scaling_bound {K B u : ℝ} (hK : 0 < K) (hB : 0 ≤ B)
       (Real.sqrt_le_sqrt (by linarith)) hB
     _ = (B / K) * (K * Real.sqrt (2 * K)) := by field_simp
 
+/--
+@isnad1 id=le.5h5v.s7.3a23728008ba from=translated src=- shape=e35906d5 vocab=4ffc8a1a
+-/
 theorem scaled_triple_norm_bound {K B p e i : ℝ} (hK : 0 < K) (hB : 0 ≤ B)
     (hp : |p| ≤ B / K) (he : |e| ≤ B) (hi : |i| ≤ B * Real.sqrt K) :
     ‖scaledDebt K ![p, e, i]‖ ≤ B / K := by
@@ -405,6 +453,9 @@ theorem scaled_triple_norm_bound {K B p e i : ℝ} (hK : 0 < K) (hB : 0 ≤ B)
     exact div_le_div_of_nonneg_right he hK.le
   · exact angular_scaling_bound hK hB hi
 
+/--
+@isnad1 id=eq.4h6v.s8.820ed9298707 from=translated src=- shape=f69b1830 vocab=bc1e8716
+-/
 theorem scaled_triple_derivWithin {S : Set ℝ} (K : ℝ) {p e i : ℝ → ℝ} {η : ℝ}
     (huniq : UniqueDiffWithinAt ℝ S η)
     (hp : DifferentiableWithinAt ℝ p S η) (he : DifferentiableWithinAt ℝ e S η)
@@ -420,7 +471,9 @@ theorem scaled_triple_derivWithin {S : Set ℝ} (K : ℝ) {p e i : ℝ → ℝ} 
   · exact hi.hasDerivWithinAt.div_const (K * Real.sqrt (2 * K))
 
 /-- Scalar physical estimates at their natural three scales give the vector
-estimate required by the compensation solver, including the actual derivative.-/
+estimate required by the compensation solver, including the actual derivative.
+@isnad1 id=and.9h7v.s9.17b9c8d456b4 from=translated src=- shape=e6084f69 vocab=e4019065
+-/
 theorem scaled_triple_first_jet_bound {S : Set ℝ} {K B : ℝ} {p e i : ℝ → ℝ} {η : ℝ}
     (hK : 0 < K) (hB : 0 ≤ B) (huniq : UniqueDiffWithinAt ℝ S η)
     (hp : DifferentiableWithinAt ℝ p S η) (he : DifferentiableWithinAt ℝ e S η)
@@ -440,6 +493,9 @@ noncomputable def physicalDebt (T : OutgoingTail.TailData) (K η : ℝ) : Coeff 
     ParametricHeatTail.physicalEnergy T K η,
     ParametricHeatTail.physicalAngular T K η]
 
+/--
+@isnad1 id=eq.0h3v.s7.6fe46e670567 from=translated src=- shape=094cef2d vocab=a8e9e899
+-/
 theorem physicalDebt_eq_actual (T : OutgoingTail.TailData) (K η : ℝ) :
     physicalDebt T K η =
       ![HeatTailEdit.pressureDebt (HeatTailEdit.outgoingProfile T K η) T.h (1 - η ^ 2) K,

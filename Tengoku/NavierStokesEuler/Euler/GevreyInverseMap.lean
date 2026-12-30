@@ -23,6 +23,9 @@ variable {E F G : Type*}
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup G] [NormedSpace ℝ G]
 
+/--
+@isnad1 id=eq.0h6v.s7.9a3a84cb77ba from=translated src=- shape=3f8225af vocab=f72cf97c
+-/
 lemma predecessor_partition_bound_factorization {n : ℕ} (c : OrderedFinpartition n)
     (A B R S : ℝ) :
     (A * S^c.length * (c.length.factorial : ℝ)^2) *
@@ -36,16 +39,24 @@ lemma predecessor_partition_bound_factorization {n : ℕ} (c : OrderedFinpartiti
 
 def inverseMapRadius (C R : ℝ) : ℝ := 1 + 2*C*R
 
+/--
+@isnad1 id=le.2h2v.s5.043256e01996 from=translated src=- shape=6c67d60b vocab=e56d01bb
+-/
 lemma inverseMapRadius_ge_one (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) :
     1 ≤ inverseMapRadius C R := by
   unfold inverseMapRadius
   nlinarith [mul_nonneg hC hR]
 
+/--
+@isnad1 id=lt.2h2v.s5.56973a92afeb from=translated src=- shape=4261138a vocab=4400f192
+-/
 lemma inverseMapRadius_pos (C R : ℝ) (hC : 0 ≤ C) (hR : 0 ≤ R) :
     0 < inverseMapRadius C R := lt_of_lt_of_le zero_lt_one (inverseMapRadius_ge_one C R hC hR)
 
 /-- Smoothness itself follows by differentiating the genuine differential
-identity; it need not be supplied as an independent inverse-map assumption.-/
+identity; it need not be supplied as an independent inverse-map assumption.
+@isnad1 id=contdiff.3h4v.s8.0e242c001035 from=translated src=- shape=1b4090ac vocab=19dbe4ea
+-/
 theorem contDiff_of_fderiv_eq_comp
     (Y : E → F) (A : F → E →L[ℝ] F)
     (hY : Differentiable ℝ Y) (hA : ContDiff ℝ ∞ A)
@@ -62,7 +73,9 @@ theorem contDiff_of_fderiv_eq_comp
     exact (hA.of_le (by simp)).comp ih
 
 /-- The differential equation follows from an actual inverse identity and
-the actual inverse of the derivative of the original coordinate map.-/
+the actual inverse of the derivative of the original coordinate map.
+@isnad1 id=eq.4h5v.s9.35d01e1f63a5 from=translated src=- shape=0e904a40 vocab=5e1ab990
+-/
 theorem fderiv_eq_inverse_field
     (X Y : E → E) (A : E → E →L[ℝ] E)
     (hX : Differentiable ℝ X) (hY : Differentiable ℝ Y)

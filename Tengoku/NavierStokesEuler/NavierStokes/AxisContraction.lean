@@ -225,7 +225,9 @@ noncomputable def pair (f : Controlled E F R) (g : Controlled E G R) : Controlle
 end Controlled
 
 /-- The complete-subset fixed point step used after constructing, rather
-than assuming, the remainder's local estimates.-/
+than assuming, the remainder's local estimates.
+@isnad1 id=ex.3h4v.s9.4eaa3c439085 from=translated src=- shape=2add9111 vocab=3f33008a
+-/
 theorem exists_fixedPoint_of_controlled [CompleteSpace E]
     (x₀ : E) (f : Controlled E E (‖x₀‖ + 1))
     (s : ℝ) (hs : 0 ≤ s) (hbound : s * f.bound ≤ 1)
@@ -371,7 +373,9 @@ def referencePair (O : NaturalOperators V) (d : AxisData V) (S : V →L[ℝ] V) 
   (S d.one, -(1 / 2 : ℝ) • O.j1 (O.product d.inverseL d.zStar))
 
 /-- Scalar check of the angular grouping used before applying the actual
-linear radial inverse. No derivative terms are omitted in the expansion.-/
+linear radial inverse. No derivative terms are omitted in the expansion.
+@isnad1 id=eq.0h15v.s9.9b8e7181ce69 from=translated src=- shape=07ce975e vocab=3e1edf2d
+-/
 theorem angular_remainder_expansion
     (t h D η d U W H κ φ u bu buη φdot φη : ℝ) :
     ((W + h - 2 * h * η * U) * φ + W * φdot + H * φη) +
@@ -384,7 +388,9 @@ theorem angular_remainder_expansion
         (W - t * ((2 * D * η) * bu + d * buη)) * φdot +
         (H + t * d * u) * φη := by ring
 
-/-- Scalar check of the axial grouping, including the pressure terms.-/
+/-- Scalar check of the axial grouping, including the pressure terms.
+@isnad1 id=eq.0h17v.s9.8d670dc8ba2b from=translated src=- shape=7daee89b vocab=5b1bacad
+-/
 theorem axial_remainder_expansion
     (t A D η d U Uη W H u bu buη udot uη P Pη Pdot : ℝ) :
     ((A - 4 * A * η * U + d * Uη) * u + W * udot + H * uη) -
@@ -453,6 +459,9 @@ def controlledRemainder (O : NaturalOperators V) (d : AxisData V)
       (sub (add lin1 quad1) (Controlled.unitSmul t ht slow1))))
     (mul (c d.inverseL) (add (sub lin2 (Controlled.unitSmul t ht slow2)) pressure))
 
+/--
+@isnad1 id=eq.4h9v.s7.628a8d3aef44 from=translated src=- shape=a3abaf0c vocab=3d7615da
+-/
 @[simp] theorem controlledRemainder_eval (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M)
     (t : ℝ) (ht : |t| ≤ 1) (a : V) (ha : ‖a‖ ≤ M) (x : V × V) :
@@ -473,30 +482,44 @@ def remainderLip (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M) : ℝ :=
   (controlledRemainder O d S R M hR hM 0 (by simp) 0 (by simpa using hM)).lip
 
+/--
+@isnad1 id=eq.4h8v.s7.a710cbcb0df1 from=translated src=- shape=2b90fea8 vocab=b2370fd7
+-/
 theorem controlledRemainder_bound_eq (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M)
     (t : ℝ) (ht : |t| ≤ 1) (a : V) (ha : ‖a‖ ≤ M) :
     (controlledRemainder O d S R M hR hM t ht a ha).bound =
       remainderBound O d S R M hR hM := by rfl
 
+/--
+@isnad1 id=eq.4h8v.s7.e5d21928b96b from=translated src=- shape=2b90fea8 vocab=afef0916
+-/
 theorem controlledRemainder_lip_eq (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M)
     (t : ℝ) (ht : |t| ≤ 1) (a : V) (ha : ‖a‖ ≤ M) :
     (controlledRemainder O d S R M hR hM t ht a ha).lip =
       remainderLip O d S R M hR hM := by rfl
 
+/--
+@isnad1 id=le.2h6v.s6.3e03579fa73c from=translated src=- shape=f9c78fc6 vocab=69fca07b
+-/
 theorem remainderBound_nonneg (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M) :
     0 ≤ remainderBound O d S R M hR hM :=
   (controlledRemainder O d S R M hR hM 0 (by simp) 0 (by simpa using hM)).bound_nonneg
 
+/--
+@isnad1 id=le.2h6v.s6.cb0e7a2e0411 from=translated src=- shape=f9c78fc6 vocab=b9613a1a
+-/
 theorem remainderLip_nonneg (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M) :
     0 ≤ remainderLip O d S R M hR hM :=
   (controlledRemainder O d S R M hR hM 0 (by simp) 0 (by simpa using hM)).lip_nonneg
 
 /-- The actual remainder is bounded uniformly in both the small parameter
-and every normalized angular amplitude with norm at most M.-/
+and every normalized angular amplitude with norm at most M.
+@isnad1 id=le.5h9v.s7.99db3ce7bfba from=translated src=- shape=e8718020 vocab=e5469fb6
+-/
 theorem norm_naturalRemainder_le (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M)
     (t : ℝ) (ht : |t| ≤ 1) (a : V) (ha : ‖a‖ ≤ M)
@@ -506,7 +529,9 @@ theorem norm_naturalRemainder_le (O : NaturalOperators V) (d : AxisData V)
   simpa only [controlledRemainder_eval, controlledRemainder_bound_eq] using h
 
 /-- The local Lipschitz estimate is derived term by term from the actual
-polynomial operators, including the mixed and pressure terms.-/
+polynomial operators, including the mixed and pressure terms.
+@isnad1 id=le.6h10v.s8.ecf267315669 from=translated src=- shape=f37546ce vocab=1a7fe035
+-/
 theorem naturalRemainder_sub_le (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (R M : ℝ) (hR : 0 ≤ R) (hM : 0 ≤ M)
     (t : ℝ) (ht : |t| ≤ 1) (a : V) (ha : ‖a‖ ≤ M)
@@ -524,6 +549,9 @@ def contractionThreshold (O : NaturalOperators V) (d : AxisData V)
   1 + remainderBound O d S (‖x₀‖ + 1) M (by positivity) hM +
     remainderLip O d S (‖x₀‖ + 1) M (by positivity) hM
 
+/--
+@isnad1 id=lt.1h6v.s6.2242aa4950cb from=translated src=- shape=65f43877 vocab=36210e84
+-/
 theorem contractionThreshold_pos (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (x₀ : V × V) (M : ℝ) (hM : 0 ≤ M) :
     0 < contractionThreshold O d S x₀ M hM := by
@@ -534,7 +562,9 @@ theorem contractionThreshold_pos (O : NaturalOperators V) (d : AxisData V)
 
 /-- Existence, uniqueness in the reference ball, and an explicit
 O(Λ⁻¹) norm error for the actual polynomial remainders.
-The two remainder estimates used here were proved above term by term.-/
+The two remainder estimates used here were proved above term by term.
+@isnad1 id=ex.3h8v.s9.8e2f121536b7 from=translated src=- shape=b6abfed9 vocab=1db6fea5
+-/
 theorem exists_unique_natural_fixedPoint [CompleteSpace V]
     (O : NaturalOperators V) (d : AxisData V) (S : V →L[ℝ] V)
     (x₀ : V × V) (M : ℝ) (hM : 0 ≤ M)
@@ -585,7 +615,9 @@ theorem exists_unique_natural_fixedPoint [CompleteSpace V]
 
 /-- The same threshold works for every admissible a = φ*/C; the
 normalization hypothesis is a norm bound on the actual coefficient input,
-not a hypothesis about the nonlinear map's Lipschitz constant.-/
+not a hypothesis about the nonlinear map's Lipschitz constant.
+@isnad1 id=ex.1h5v.s9.701b7db705bf from=translated src=- shape=47662c5c vocab=b7960903
+-/
 theorem uniform_natural_fixedPoint [CompleteSpace V]
     (O : NaturalOperators V) (d : AxisData V) (S : V →L[ℝ] V)
     (M : ℝ) (hM : 0 ≤ M) :
@@ -604,11 +636,17 @@ theorem uniform_natural_fixedPoint [CompleteSpace V]
   intro Λ hΛ a ha
   exact exists_unique_natural_fixedPoint O d S (referencePair O d S) M hM Λ hΛ a ha
 
+/--
+@isnad1 id=eq.0h7v.s8.22bd7ac11fb9 from=translated src=- shape=9d32cf86 vocab=f4fedb28
+-/
 theorem naturalRemainder_fst_resolvent (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (t : ℝ) (a : V) (x : V × V) :
     (naturalRemainder O d S t a x).1 =
       S ((naturalRemainder O d (ContinuousLinearMap.id ℝ V) t a x).1) := rfl
 
+/--
+@isnad1 id=eq.0h7v.s7.841f90fa0986 from=translated src=- shape=1ebcdb1f vocab=f5c8d680
+-/
 theorem naturalRemainder_snd_resolvent (O : NaturalOperators V) (d : AxisData V)
     (S : V →L[ℝ] V) (t : ℝ) (a : V) (x : V × V) :
     (naturalRemainder O d S t a x).2 =
@@ -616,7 +654,9 @@ theorem naturalRemainder_snd_resolvent (O : NaturalOperators V) (d : AxisData V)
 
 /-- Undoing the actual angular resolvent turns the fixed point into the
 two integrated natural equations. The only extra hypothesis is the
-resolvent identity, independently proved in AxisResolvent.-/
+resolvent identity, independently proved in AxisResolvent.
+@isnad1 id=and.2h9v.s11.8c7e9670597c from=translated src=- shape=e68571fe vocab=2cb23b13
+-/
 theorem fixedPoint_integrated_equations (O : NaturalOperators V) (d : AxisData V)
     (S Q : V →L[ℝ] V) (hS : ∀ y : V, S y + Q (S y) = y)
     (t s : ℝ) (a : V) (x : V × V)
@@ -642,7 +682,9 @@ theorem fixedPoint_integrated_equations (O : NaturalOperators V) (d : AxisData V
   · exact hu.symm
 
 /-- With the left resolvent identity, the two integrated equations also
-imply the nonlinear fixed-point equation.-/
+imply the nonlinear fixed-point equation.
+@isnad1 id=eq.3h9v.s10.421f0308ac20 from=translated src=- shape=edc30906 vocab=2cb23b13
+-/
 theorem integrated_equations_fixedPoint (O : NaturalOperators V) (d : AxisData V)
     (S Q : V →L[ℝ] V) (hS : ∀ y : V, S (y + Q y) = y)
     (t s : ℝ) (a : V) (x : V × V)
@@ -666,7 +708,9 @@ theorem integrated_equations_fixedPoint (O : NaturalOperators V) (d : AxisData V
     exact hu.symm
 
 /-- A single coefficient-space norm error controls every angular parameter
-jet uniformly on the full real parameter interval.-/
+jet uniformly on the full real parameter interval.
+@isnad1 id=le.1h8v.s13.beaf6b06a0d2 from=translated src=- shape=16f6200d vocab=ee175c8d
+-/
 theorem axis_angular_jet_error (I : AxisCoefficientSpace.Window) (ε : ℝ)
     (x x₀ : AxisCoefficientSpace.AxisSpace I ε × AxisCoefficientSpace.AxisSpace I ε)
     (B : ℝ) (hB : ‖x - x₀‖ ≤ B) (n m : ℕ) (η : ℝ) :
@@ -678,7 +722,9 @@ theorem axis_angular_jet_error (I : AxisCoefficientSpace.Window) (ε : ℝ)
     x.1 x₀.1 n m η).trans
       (mul_le_mul_of_nonneg_left hcomponent (abs_nonneg _))
 
-/-- The same uniform control for every axial parameter jet.-/
+/-- The same uniform control for every axial parameter jet.
+@isnad1 id=le.1h8v.s13.60af9684391c from=translated src=- shape=16f6200d vocab=d6e5dc75
+-/
 theorem axis_axial_jet_error (I : AxisCoefficientSpace.Window) (ε : ℝ)
     (x x₀ : AxisCoefficientSpace.AxisSpace I ε × AxisCoefficientSpace.AxisSpace I ε)
     (B : ℝ) (hB : ‖x - x₀‖ ≤ B) (n m : ℕ) (η : ℝ) :
@@ -691,7 +737,9 @@ theorem axis_axial_jet_error (I : AxisCoefficientSpace.Window) (ε : ℝ)
       (mul_le_mul_of_nonneg_left hcomponent (abs_nonneg _))
 
 /-- The coefficient fixed-point error controls actual mixed derivatives
-of the evaluated functions, uniformly on every smaller radial interval.-/
+of the evaluated functions, uniformly on every smaller radial interval.
+@isnad1 id=le.6h10v.s11.930d8c541532 from=translated src=- shape=0a3a7d0a vocab=d326a5a4
+-/
 theorem evaluated_mixed_error (I : AxisCoefficientSpace.Window)
     {ε R : ℝ} (hε : 0 < ε) (hR : 1 ≤ R) (hR20 : R < 20)
     (A B : AxisCoefficientSpace.AxisSpace I ε) (K : ℝ) (hK : ‖A - B‖ ≤ K)
@@ -729,7 +777,9 @@ def coefficientOperators (I : AxisCoefficientSpace.Window) {ε : ℝ} (hε : 0 <
 
 /-- The nonlinear map on the actual complete smooth coefficient space
 has a single threshold valid for all normalized angular data in a fixed
-norm ball. No remainder bound is supplied as a hypothesis.-/
+norm ball. No remainder bound is supplied as a hypothesis.
+@isnad1 id=other.2h5v.s15.aa2f8d4eee6a from=translated src=- shape=ce2b6f8e vocab=61a0c386
+-/
 theorem coefficient_fixedPoint
     (I : AxisCoefficientSpace.Window) {ε : ℝ} (hε : 0 < ε)
     (d : AxisData (AxisCoefficientSpace.AxisSpace I ε))
@@ -751,7 +801,9 @@ theorem coefficient_fixedPoint
 
 /-- Existence of actual smooth coefficient profiles for the natural
 integrated system, with the constructed angular resolvent and uniform
-large-Λ estimate. The initial analytic coefficient data remain explicit.-/
+large-Λ estimate. The initial analytic coefficient data remain explicit.
+@isnad1 id=other.2h5v.s17.bbfc522e8b33 from=translated src=- shape=b6dd73d0 vocab=e0525717
+-/
 theorem natural_axis_profiles
     (I : AxisCoefficientSpace.Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisCoefficientSpace.AxisSpace I ε)

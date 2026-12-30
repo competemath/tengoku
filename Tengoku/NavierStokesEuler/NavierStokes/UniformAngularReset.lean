@@ -26,6 +26,9 @@ namespace NavierStokes.UniformAngularReset
 
 def lambdaRange : Set ℝ := Icc 0 (1 / 10)
 
+/--
+@isnad1 id=ne.1h1v.s5.6d458447324e from=translated src=- shape=da2c6230 vocab=10103c67
+-/
 theorem linearMatrix_det_ne_zero_nonneg (lam : ℝ) (hlam : 0 ≤ lam) :
     (linearMatrix lam).det ≠ 0 := by
   rw [AngularMomentReset.linearMatrix_det]
@@ -37,6 +40,9 @@ theorem linearMatrix_det_ne_zero_nonneg (lam : ℝ) (hlam : 0 ≤ lam) :
     unfold angularSlope pressureSlope
     linarith
 
+/--
+@isnad1 id=continuo.0h0v.s3.d2b3d8c541af from=translated src=- shape=e3d48bcb vocab=eff91282
+-/
 theorem continuous_moment : Continuous moment := by
   apply continuousOn_univ.mp
   apply continuousOn_integral_of_compact_support
@@ -47,6 +53,9 @@ theorem continuous_moment : Continuous moment := by
     have hz : template y = 0 := Classical.byContradiction (fun hn => hy (template_support hn))
     simp [hz]
 
+/--
+@isnad1 id=continuo.0h1v.s4.5649a9e5d9b1 from=translated src=- shape=caa4095d vocab=300ce5f3
+-/
 theorem continuous_quadraticMoment (j : Fin 2) : Continuous (fun lam => quadraticMoment lam j) := by
   apply continuousOn_univ.mp
   apply continuousOn_integral_of_compact_support
@@ -76,9 +85,15 @@ def linearEquivNonneg (lam : ℝ) (hlam : 0 ≤ lam) : Coeff ≃L[ℝ] Coeff :=
         rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _
           (isUnit_iff_ne_zero.mpr (linearMatrix_det_ne_zero_nonneg lam hlam)), Matrix.one_mulVec] }
 
+/--
+@isnad1 id=eq.1h1v.s8.769c59e5c77d from=translated src=- shape=b402f934 vocab=43da0c80
+-/
 theorem linearEquivNonneg_coe (lam : ℝ) (hlam : 0 ≤ lam) :
     (linearEquivNonneg lam hlam).toContinuousLinearMap = linearCLM lam := rfl
 
+/--
+@isnad1 id=continuo.0h0v.s8.f4b321f3fe6d from=translated src=- shape=5a983c63 vocab=83ca2b8d
+-/
 theorem continuous_linearCLM : Continuous linearCLM := by
   let L : (Matrix (Fin 2) (Fin 2) ℝ) →ₗ[ℝ] (Coeff →L[ℝ] Coeff) :=
     (LinearMap.toContinuousLinearMap (𝕜 := ℝ) (E := Coeff) (F' := Coeff)).toLinearMap.comp
@@ -141,6 +156,9 @@ def quadraticCoefficientMap : Coeff →ₗ[ℝ] (Coeff →L[ℝ] Coeff →L[ℝ]
     fin_cases i <;> simp [quadraticCoefficientsBilin, Pi.smul_apply, smul_eq_mul]
     ring
 
+/--
+@isnad1 id=continuo.0h0v.s10.b5be2a0c8b2d from=translated src=- shape=f3e85cd3 vocab=a2538478
+-/
 theorem continuous_quadraticCLM : Continuous quadraticCLM := by
   have hL : Continuous (quadraticCoefficientMap : Coeff → (Coeff →L[ℝ] Coeff →L[ℝ] Coeff)) :=
     LinearMap.continuous_of_finiteDimensional (𝕜 := ℝ) (E := Coeff)
@@ -150,7 +168,9 @@ theorem continuous_quadraticCLM : Continuous quadraticCLM := by
   exact hL.comp (continuous_pi continuous_quadraticMoment)
 
 /-- Both operator bounds follow from the compact parameter interval and the
-proved determinant, including its nonzero value at zero.-/
+proved determinant, including its nonzero value at zero.
+@isnad1 id=ex.0h0v.s10.98ec9e9f914b from=translated src=- shape=d186d296 vocab=e6535fd0
+-/
 theorem uniform_operator_bounds :
     ∃ β K : ℝ, 0 < β ∧ 0 < K ∧ ∀ lam ∈ lambdaRange,
       ‖(linearCLM lam).inverse‖ ≤ β ∧ ‖quadraticCLM lam‖ ≤ K := by
@@ -159,6 +179,9 @@ theorem uniform_operator_bounds :
   intro lam hlam
   exact ⟨linearEquivNonneg lam hlam.1, linearEquivNonneg_coe lam hlam.1⟩
 
+/--
+@isnad1 id=ex.0h0v.s11.51e456c77558 from=translated src=- shape=c2707f07 vocab=8529f96b
+-/
 theorem uniform_small_solutions :
     ∃ β ε : ℝ, 0 < β ∧ 0 < ε ∧ ∀ lam ∈ lambdaRange,
       ∀ d : Coeff, ‖d‖ ≤ ε → ∃! c : Coeff,
@@ -178,10 +201,16 @@ def quadraticMap (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E) (c : E) : E
 def tangent (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E) (c : E) : E →L[ℝ] E :=
   B.toContinuousLinearMap + A c + A.flip c
 
+/--
+@isnad1 id=contdiff.0h3v.s8.8844423c6518 from=translated src=- shape=d48b1aef vocab=c6c1bc03
+-/
 theorem quadraticMap_contDiff (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E) :
     ContDiff ℝ ∞ (quadraticMap B A) :=
   B.contDiff.add (A.contDiff.clm_apply contDiff_id)
 
+/--
+@isnad1 id=hasfderi.0h4v.s8.e126b07a6065 from=translated src=- shape=d5062ecf vocab=3a1de824
+-/
 theorem quadraticMap_hasFDerivAt (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E) (c : E) :
     HasFDerivAt (quadraticMap B A) (tangent B A c) c := by
   convert! B.hasFDerivAt.add (A.hasFDerivAt.clm_apply (hasFDerivAt_id c)) using 1
@@ -190,6 +219,9 @@ theorem quadraticMap_hasFDerivAt (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ
   change B x + A c x + A x c = B x + (A c x + A x c)
   abel
 
+/--
+@isnad1 id=le.6h8v.s10.c302de06ee3c from=translated src=- shape=d677d82e vocab=2884461a
+-/
 theorem tangent_lower_bound (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E)
     (β K r : ℝ) (hβ : 0 ≤ β) (hK : 0 ≤ K)
     (hinv : ∀ x, ‖B.symm x‖ ≤ β * ‖x‖) (hA : ‖A‖ ≤ K)
@@ -222,6 +254,9 @@ theorem tangent_lower_bound (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E)
         nlinarith [mul_le_mul_of_nonneg_right hsmall (norm_nonneg x)]
   linarith
 
+/--
+@isnad1 id=isinvert.6h7v.s10.0e00e6d79ceb from=translated src=- shape=afc3ec9c vocab=92de706c
+-/
 theorem tangent_invertible [FiniteDimensional ℝ E]
     (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E)
     (β K r : ℝ) (hβ : 0 ≤ β) (hK : 0 ≤ K)
@@ -238,6 +273,9 @@ theorem tangent_invertible [FiniteDimensional ℝ E]
     ⟨hi, LinearMap.injective_iff_surjective.mp hi⟩
   exact ⟨e.toContinuousLinearEquiv, rfl⟩
 
+/--
+@isnad1 id=le.9h10v.s10.38710423773a from=translated src=- shape=1f57df7a vocab=2ba38c73
+-/
 theorem quadratic_solution_distance (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E)
     (β K r : ℝ) (hβ : 0 ≤ β) (hK : 0 ≤ K)
     (hinv : ∀ x, ‖B.symm x‖ ≤ β * ‖x‖) (hA : ‖A‖ ≤ K)
@@ -271,7 +309,9 @@ theorem quadratic_solution_distance (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[
   linarith
 
 /-- Contraction uniqueness patches the local smooth inverses throughout one
-uniform debt ball. The resulting smoothness radius is quantitative.-/
+uniform debt ball. The resulting smoothness radius is quantitative.
+@isnad1 id=ex.6h6v.s10.35d303047da6 from=translated src=- shape=56798e27 vocab=6fef344e
+-/
 theorem exists_smooth_solver_on_ball [FiniteDimensional ℝ E] [CompleteSpace E]
     (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E)
     (β K r : ℝ) (hβ : 0 < β) (hK : 0 ≤ K) (hr : 0 < r)
@@ -351,6 +391,9 @@ theorem exists_smooth_solver_on_ball [FiniteDimensional ℝ E] [CompleteSpace E]
 
 end SmoothUniformInverse
 
+/--
+@isnad1 id=eq.0h2v.s11.e84ec67070c3 from=translated src=- shape=6d01e904 vocab=61f2f211
+-/
 theorem actual_moment_map (lam : ℝ) (c : Coeff) :
     linearCLM lam c + quadraticCLM lam c c =
       ![∫ y, Real.exp (angularSlope lam * y) * relative c y,
@@ -362,7 +405,9 @@ theorem actual_moment_map (lam : ℝ) (c : Coeff) :
 
 /-- A single radius and a single bound work for the actual two-bump system for
 every `lam ∈ [0,1/10]`. Smoothness and the derivative bound concern the debt
-variable; no smoothness of an arbitrary choice in `lam` is asserted.-/
+variable; no smoothness of an arbitrary choice in `lam` is asserted.
+@isnad1 id=ex.0h0v.s9.309da08bf73f from=translated src=- shape=2ee13ce3 vocab=301fc4c1
+-/
 theorem uniform_reset_branch :
     ∃ ε L : ℝ, 0 < ε ∧ 0 < L ∧ ∀ lam ∈ lambdaRange,
       ∃ c : ℝ → Coeff, ContDiffOn ℝ ∞ c (Ioo (-ε) ε) ∧ c 0 = 0 ∧
@@ -443,15 +488,27 @@ def baseWeight (d : TailData) (y : ℝ) : ℝ :=
 def baseHistory (d : TailData) (y : ℝ) : ℝ :=
   (5 / 8) * d.core.P + OutgoingSchedule.primitive (baseWeight d) y
 
+/--
+@isnad1 id=contdiff.0h1v.s5.7b1aeac21be0 from=translated src=- shape=1e5679e5 vocab=edf5e53f
+-/
 theorem baseWeight_contDiff (d : TailData) : ContDiff ℝ ∞ (baseWeight d) :=
   ((contDiff_const.mul contDiff_id).div_const 2).exp.mul (radialAmplitude_contDiff _ _ _)
 
+/--
+@isnad1 id=lt.0h2v.s4.060170a88221 from=translated src=- shape=787c1379 vocab=c15b80c5
+-/
 theorem baseWeight_pos (d : TailData) (y : ℝ) : 0 < baseWeight d y :=
   mul_pos (Real.exp_pos _) (mul_pos d.core.P_pos (Real.exp_pos _))
 
+/--
+@isnad1 id=eq.0h1v.s3.75dbcb1fe15f from=translated src=- shape=644cc693 vocab=0afe3ab6
+-/
 theorem baseWeight_zero (d : TailData) : baseWeight d 0 = d.core.P := by
   simp [baseWeight, radialAmplitude, logAmplitude, OutgoingSchedule.primitive]
 
+/--
+@isnad1 id=le.0h2v.s4.62ba126962ed from=translated src=- shape=33893933 vocab=68ddcad5
+-/
 theorem core_slope_lower (d : TailData) (y : ℝ) :
     -d.core.lam ≤ slope d.core.dropLength d.core.lam y := by
   unfold OutgoingSchedule.slope
@@ -461,6 +518,9 @@ theorem core_slope_lower (d : TailData) (y : ℝ) :
     (sub_nonneg.mpr (sigma_le_one (y - (d.core.dropLength + 1))))
   linarith
 
+/--
+@isnad1 id=hasderiv.0h2v.s6.3350d6b8f9d2 from=translated src=- shape=25a3cafa vocab=3c406ded
+-/
 theorem baseWeight_hasDerivAt (d : TailData) (y : ℝ) :
     HasDerivAt (baseWeight d)
       (baseWeight d y * (1 + slope d.core.dropLength d.core.lam y)) y := by
@@ -469,16 +529,24 @@ theorem baseWeight_hasDerivAt (d : TailData) (y : ℝ) :
   dsimp [baseWeight]
   ring
 
+/--
+@isnad1 id=hasderiv.0h2v.s5.f6dbdbb2ff1e from=translated src=- shape=f4cbe5c8 vocab=dfd5177c
+-/
 theorem baseHistory_hasDerivAt (d : TailData) (y : ℝ) :
     HasDerivAt (baseHistory d) (baseWeight d y) y :=
   (OutgoingSchedule.primitive_hasDerivAt (baseWeight_contDiff d).continuous y).const_add _
 
+/--
+@isnad1 id=le.1h2v.s4.cc1863eb829d from=translated src=- shape=696abc3b vocab=9584369b
+-/
 theorem baseHistory_nonneg (d : TailData) {y : ℝ} (hy : 0 ≤ y) : 0 ≤ baseHistory d y := by
   apply add_nonneg (mul_nonneg (by norm_num) d.core.P_pos.le)
   exact intervalIntegral.integral_nonneg hy (fun t _ => (baseWeight_pos d t).le)
 
 /-- The actual unflattened angular-history ratio is uniformly bounded;
-the ideal incoming prefix is included explicitly.-/
+the ideal incoming prefix is included explicitly.
+@isnad1 id=le.1h2v.s5.5320502ba057 from=translated src=- shape=20b3633e vocab=4194905a
+-/
 theorem baseHistory_le (d : TailData) {y : ℝ} (hy : 0 ≤ y) :
     baseHistory d y ≤ baseWeight d y / (1 - d.core.lam) := by
   have hk : 0 < 1 - d.core.lam := by linarith [d.core.lam_lt]
@@ -509,10 +577,16 @@ def flattenShape (d : TailData) (y eta : ℝ) : ℝ :=
   Real.exp ((sigma ((y - d.core.endpoint) / flattenLength) - 1) * logShape eta -
     sigma ((y - d.core.endpoint) / flattenLength) * Real.log 2)
 
+/--
+@isnad1 id=eq.0h1v.s3.cb21ddc2e405 from=translated src=- shape=e5b396b1 vocab=a2f940d0
+-/
 theorem shape_eq_exp (eta : ℝ) : shape eta = Real.exp (-logShape eta) := by
   rw [Real.exp_neg, logShape, Real.exp_log (by positivity)]
   rfl
 
+/--
+@isnad1 id=eq.0h3v.s5.ed82dc95cc40 from=translated src=- shape=9daed13f vocab=e8911526
+-/
 theorem flattened_eq (d : TailData) (y eta : ℝ) :
     flattened d (y, eta) =
       radialAmplitude d.core.P d.core.dropLength d.core.lam y * flattenShape d y eta := by
@@ -522,8 +596,14 @@ theorem flattened_eq (d : TailData) (y eta : ℝ) :
   congr 2
   ring
 
+/--
+@isnad1 id=lt.0h3v.s4.88a6890e4e2f from=translated src=- shape=877de13a vocab=dea7a760
+-/
 theorem flattenShape_pos (d : TailData) (y eta : ℝ) : 0 < flattenShape d y eta := Real.exp_pos _
 
+/--
+@isnad1 id=le.0h3v.s4.6ef3d1de68de from=translated src=- shape=6c4d90e4 vocab=b8e6e0c1
+-/
 theorem flattenShape_le_one (d : TailData) (y eta : ℝ) : flattenShape d y eta ≤ 1 := by
   apply Real.exp_le_one_iff.mpr
   have hl : 0 ≤ logShape eta := Real.log_nonneg (by nlinarith [sq_nonneg eta])
@@ -539,9 +619,15 @@ def flatWeight (d : TailData) (eta y : ℝ) : ℝ :=
 def flatHistory (d : TailData) (eta y : ℝ) : ℝ :=
   (5 / 8) * d.core.P * shape eta + OutgoingSchedule.primitive (flatWeight d eta) y
 
+/--
+@isnad1 id=lt.0h3v.s4.86730a696434 from=translated src=- shape=877de13a vocab=d8e751aa
+-/
 theorem flatWeight_pos (d : TailData) (eta y : ℝ) : 0 < flatWeight d eta y :=
   mul_pos (Real.exp_pos _) (flattened_pos d _)
 
+/--
+@isnad1 id=le.0h3v.s4.338cc4fbab81 from=translated src=- shape=104d2678 vocab=61e85e20
+-/
 theorem flatWeight_le_base (d : TailData) (eta y : ℝ) : flatWeight d eta y ≤ baseWeight d y := by
   have hf : flatWeight d eta y = baseWeight d y * flattenShape d y eta := by
     unfold flatWeight baseWeight
@@ -550,6 +636,9 @@ theorem flatWeight_le_base (d : TailData) (eta y : ℝ) : flatWeight d eta y ≤
   rw [hf]
   exact mul_le_of_le_one_right (baseWeight_pos d y).le (flattenShape_le_one d y eta)
 
+/--
+@isnad1 id=contdiff.2h3v.s7.3417ec9ab5eb from=translated src=- shape=b607b02d vocab=206fb538
+-/
 theorem compact_integral_contDiff (F : ℝ → ℝ → ℝ) (a b : ℝ) (hab : a ≤ b)
     (hF : ContDiff ℝ ∞ (Function.uncurry F)) :
     ContDiff ℝ ∞ (fun p => ∫ t in a..b, F p t) := by
@@ -567,16 +656,25 @@ theorem compact_integral_contDiff (F : ℝ → ℝ → ℝ) (a b : ℝ) (hab : a
 def etaRate (d : TailData) (eta y : ℝ) : ℝ :=
   (sigma ((y - d.core.endpoint) / flattenLength) - 1) * (2 * eta / (1 + eta ^ 2))
 
+/--
+@isnad1 id=hasderiv.0h1v.s6.450f7d20186e from=translated src=- shape=cb84ef58 vocab=3f9ca0b7
+-/
 theorem logShape_hasDerivAt (eta : ℝ) :
     HasDerivAt logShape (2 * eta / (1 + eta ^ 2)) eta := by
   convert! (((hasDerivAt_id eta).pow 2).const_add 1).log (by positivity : 1 + eta ^ 2 ≠ 0) using 1
   simp []
 
+/--
+@isnad1 id=le.0h1v.s6.f2844a4755dc from=translated src=- shape=a06b4a0d vocab=ca5c4559
+-/
 theorem logShape_deriv_bound (eta : ℝ) : |2 * eta / (1 + eta ^ 2)| ≤ 1 := by
   rw [abs_div, abs_mul, abs_of_pos (by positivity : 0 < (2 : ℝ)), abs_of_pos (by positivity : 0 < 1 + eta ^ 2)]
   apply (div_le_one (by positivity : 0 < 1 + eta ^ 2)).mpr
   nlinarith [sq_nonneg (|eta| - 1), sq_abs eta]
 
+/--
+@isnad1 id=le.0h3v.s4.91a6544b15ee from=translated src=- shape=c3b8848e vocab=69c31511
+-/
 theorem etaRate_bound (d : TailData) (eta y : ℝ) : |etaRate d eta y| ≤ 1 := by
   unfold etaRate
   rw [abs_mul]
@@ -585,12 +683,18 @@ theorem etaRate_bound (d : TailData) (eta y : ℝ) : |etaRate d eta y| ≤ 1 := 
     linarith [sigma_nonneg ((y - d.core.endpoint) / flattenLength)]
   exact (mul_le_mul hs (logShape_deriv_bound eta) (abs_nonneg _) zero_le_one).trans_eq (one_mul _)
 
+/--
+@isnad1 id=eq.0h3v.s4.bed8fb9855df from=translated src=- shape=b0e8a817 vocab=e9a6430f
+-/
 theorem flatWeight_eq (d : TailData) (eta y : ℝ) :
     flatWeight d eta y = baseWeight d y * flattenShape d y eta := by
   unfold flatWeight baseWeight
   rw [flattened_eq]
   ring
 
+/--
+@isnad1 id=hasderiv.0h3v.s5.ce436401047a from=translated src=- shape=f3c75f44 vocab=f1a5f60e
+-/
 theorem flatWeight_eta_hasDerivAt (d : TailData) (eta y : ℝ) :
     HasDerivAt (fun eta => flatWeight d eta y) (flatWeight d eta y * etaRate d eta y) eta := by
   have h := (((logShape_hasDerivAt eta).const_mul
@@ -603,16 +707,25 @@ theorem flatWeight_eta_hasDerivAt (d : TailData) (eta y : ℝ) :
     dsimp [flattenShape, etaRate]
     ring
 
+/--
+@isnad1 id=le.0h3v.s4.eaa071e59fdb from=translated src=- shape=627eaef7 vocab=03175307
+-/
 theorem flatWeight_eta_bound (d : TailData) (eta y : ℝ) :
     |flatWeight d eta y * etaRate d eta y| ≤ baseWeight d y := by
   rw [abs_mul, abs_of_pos (flatWeight_pos d eta y)]
   exact (mul_le_of_le_one_right (flatWeight_pos d eta y).le (etaRate_bound d eta y)).trans
     (flatWeight_le_base d eta y)
 
+/--
+@isnad1 id=continuo.0h2v.s4.b5d88ced35b8 from=translated src=- shape=03beec24 vocab=69d0143d
+-/
 theorem etaRate_continuous (d : TailData) (eta : ℝ) : Continuous (etaRate d eta) :=
   (sigma_contDiff.continuous.comp ((continuous_id.sub continuous_const).div_const _)
     |>.sub continuous_const).mul continuous_const
 
+/--
+@isnad1 id=hasderiv.0h1v.s6.d8403998ea27 from=translated src=- shape=b74a3a1c vocab=699898a3
+-/
 theorem shape_hasDerivAt (eta : ℝ) :
     HasDerivAt shape (shape eta * (-(2 * eta / (1 + eta ^ 2)))) eta := by
   have h := (logShape_hasDerivAt eta).fun_neg.exp
@@ -621,20 +734,32 @@ theorem shape_hasDerivAt (eta : ℝ) :
     exact shape_eq_exp p
   · rw [← shape_eq_exp]
 
+/--
+@isnad1 id=le.0h1v.s3.6e60239bc945 from=translated src=- shape=b14ee516 vocab=bd9e1a39
+-/
 theorem shape_le_one (eta : ℝ) : shape eta ≤ 1 := by
   unfold shape
   apply inv_le_one_of_one_le₀
   nlinarith [sq_nonneg eta]
 
+/--
+@isnad1 id=lt.0h1v.s3.3b0abe1ead42 from=translated src=- shape=b9369acb vocab=bd56dbe2
+-/
 theorem flattenEnd_pos (d : TailData) : 0 < d.flattenEnd := by
   exact (d.core.holdStart_pos.trans_le (coreEndpoint_ge_hold d)).trans (flattenEnd_gt_core d)
 
+/--
+@isnad1 id=eq.1h3v.s5.183a6f2c6b9e from=translated src=- shape=0b798462 vocab=22872eec
+-/
 theorem flatWeight_uniform (d : TailData) (eta : ℝ) {y : ℝ} (hy : d.flattenEnd ≤ y) :
     flatWeight d eta y = baseWeight d y / 2 := by
   unfold flatWeight baseWeight
   rw [flattened_uniform d eta hy]
   ring
 
+/--
+@isnad1 id=eq.2h3v.s6.5fd93eb018d6 from=translated src=- shape=eb37e2b0 vocab=24677d48
+-/
 theorem baseWeight_hold (d : TailData) {a y : ℝ}
     (ha : d.core.holdStart ≤ a) (hay : a ≤ y) :
     baseWeight d y = baseWeight d a * Real.exp ((1 - d.core.lam) * (y - a)) := by
@@ -662,6 +787,9 @@ def decayFactor (d : TailData) : ℝ :=
 def normalizedDebt (d : TailData) (eta : ℝ) : ℝ :=
   decayFactor d * (1 / (1 - d.core.lam) - flatRatio d eta)
 
+/--
+@isnad1 id=le.1h1v.s6.b13ea89a1c4e from=translated src=- shape=a4f8f9ae vocab=78545dc3
+-/
 theorem decayFactor_le (d : TailData) (hlam : d.core.lam ≤ 1 / 15) :
     decayFactor d ≤ Real.exp 3 * d.core.lam ^ (28 : ℕ) := by
   have hl1 : d.core.lam ≤ 1 := by linarith [d.core.lam_lt]
@@ -682,6 +810,9 @@ theorem decayFactor_le (d : TailData) (hlam : d.core.lam ≤ 1 / 15) :
   · exact Real.rpow_nonneg d.core.lam_pos.le _
   · exact (Real.exp_pos _).le
 
+/--
+@isnad1 id=eq.1h3v.s4.37600a46c38f from=translated src=- shape=5d529ca3 vocab=5ca6065d
+-/
 theorem finalAngular_before_release (d : TailData) (eta : ℝ) {y : ℝ}
     (hy : y ≤ d.releaseStart) : finalAngular d (y, eta) = flattened d (y, eta) := by
   have hrel : y - d.releaseStart ≤ 0 := by linarith
@@ -695,16 +826,25 @@ def fullHistory (d : TailData) (eta y : ℝ) : ℝ :=
   (5 / 8) * d.core.P * shape eta +
     ∫ t in (0 : ℝ)..y, Real.exp (3 * t / 2) * finalAngular d (t, eta)
 
+/--
+@isnad1 id=le.0h1v.s4.49cd4a4a700d from=translated src=- shape=cd2b45a8 vocab=b9fb1e0a
+-/
 theorem first_center_after_flatten (d : TailData) : d.flattenEnd ≤ d.releaseStart - 3 := by
   have h := uniformWait_gt_twentyseven d
   dsimp [TailData.releaseStart]
   linarith
 
+/--
+@isnad1 id=le.0h1v.s4.2ecd146615e8 from=translated src=- shape=caed8dec vocab=053c773b
+-/
 theorem power28_le_self (d : TailData) : d.core.lam ^ (28 : ℕ) ≤ d.core.lam := by
   have h : d.core.lam ^ ((28 : ℕ) : ℝ) ≤ d.core.lam ^ (1 : ℝ) :=
     Real.rpow_le_rpow_of_exponent_ge d.core.lam_pos (by linarith [d.core.lam_lt]) (by norm_num)
   simpa only [Real.rpow_natCast, Real.rpow_one] using h
 
+/--
+@isnad1 id=le.0h1v.s5.f89c1c440f6a from=translated src=- shape=2c8dd06c vocab=053c773b
+-/
 theorem power28_le_square (d : TailData) : d.core.lam ^ (28 : ℕ) ≤ d.core.lam ^ (2 : ℕ) := by
   have h : d.core.lam ^ ((28 : ℕ) : ℝ) ≤ d.core.lam ^ ((2 : ℕ) : ℝ) :=
     Real.rpow_le_rpow_of_exponent_ge d.core.lam_pos (by linarith [d.core.lam_lt]) (by norm_num)
@@ -731,11 +871,17 @@ def referenceAmplitude (d : TailData) : ℝ :=
   (radialAmplitude d.core.P d.core.dropLength d.core.lam d.flattenEnd / 2) *
     Real.exp ((1 / 2 + d.core.lam) * d.flattenEnd)
 
+/--
+@isnad1 id=lt.0h1v.s3.5943abf4e6ac from=translated src=- shape=b9369acb vocab=cf689e22
+-/
 theorem referenceAmplitude_pos (d : TailData) : 0 < referenceAmplitude d := by
   have hP := d.core.P_pos
   unfold referenceAmplitude radialAmplitude
   positivity
 
+/--
+@isnad1 id=eq.1h2v.s5.9ea2b568c480 from=translated src=- shape=dd4b7a00 vocab=791219ee
+-/
 theorem reference_matches (d : TailData) {y : ℝ} (hy : d.flattenEnd ≤ y) :
     baseE d.core.lam (referenceAmplitude d) y =
       radialAmplitude d.core.P d.core.dropLength d.core.lam y / 2 := by
@@ -750,17 +896,26 @@ theorem reference_matches (d : TailData) {y : ℝ} (hy : d.flattenEnd ≤ y) :
   rw [he]
   ring
 
+/--
+@isnad1 id=lt.0h1v.s4.0226c711ee24 from=translated src=- shape=cd2b45a8 vocab=c0420332
+-/
 theorem last_four_after_flatten (d : TailData) : d.flattenEnd < d.releaseStart - 4 := by
   have h := uniformWait_gt_twentyseven d
   dsimp [TailData.releaseStart]
   linarith
 
+/--
+@isnad1 id=eq.1h3v.s5.bb822a997aae from=translated src=- shape=9aa5684f vocab=486b474b
+-/
 theorem original_matches_reference (d : TailData) (eta : ℝ) {y : ℝ}
     (hy : y ∈ Icc (d.releaseStart - 4) d.releaseStart) :
     finalAngular d (y, eta) = baseE d.core.lam (referenceAmplitude d) y := by
   have hf : d.flattenEnd ≤ y := (last_four_after_flatten d).le.trans hy.1
   rw [finalAngular_uniform_wait d eta hf hy.2, reference_matches d hf]
 
+/--
+@isnad1 id=eq.0h3v.s6.ecb5fcab3bcb from=translated src=- shape=11688ce1 vocab=fc6a273c
+-/
 theorem weighted_baseE (lam e0 y : ℝ) :
     Real.exp (3 * y / 2) * baseE lam e0 y = e0 * Real.exp ((1 - lam) * y) := by
   unfold baseE
@@ -768,6 +923,9 @@ theorem weighted_baseE (lam e0 y : ℝ) :
   congr 2
   ring
 
+/--
+@isnad1 id=eq.0h1v.s5.8c5af4bb67df from=translated src=- shape=ff102034 vocab=c13c5cb6
+-/
 theorem reference_scale (d : TailData) :
     referenceAmplitude d * Real.exp ((1 - d.core.lam) * correctionCenter d) =
       baseWeight d (correctionCenter d) / 2 := by
@@ -776,6 +934,9 @@ theorem reference_scale (d : TailData) :
   unfold baseWeight
   ring
 
+/--
+@isnad1 id=eq.1h3v.s5.1744a6c9880c from=translated src=- shape=8e40f6c8 vocab=fb6dcd24
+-/
 theorem relative_zero_outside (d : TailData) (c : Coeff) {y : ℝ}
     (hy : y ∉ Ioo (d.releaseStart - 4) d.releaseStart) :
     relative c (y - correctionCenter d) = 0 := by
@@ -790,11 +951,17 @@ theorem relative_zero_outside (d : TailData) (c : Coeff) {y : ℝ}
 def correctedAngular (d : TailData) (c : ℝ → Coeff) (p : ℝ × ℝ) : ℝ :=
   finalAngular d p * (1 + relative (c p.2) (p.1 - correctionCenter d))
 
+/--
+@isnad1 id=eq.1h4v.s5.11df1a9d32ea from=translated src=- shape=c0a00d50 vocab=516fc1e0
+-/
 theorem correctedAngular_unchanged (d : TailData) (c : ℝ → Coeff) (eta : ℝ) {y : ℝ}
     (hy : y ∉ Ioo (d.releaseStart - 4) d.releaseStart) :
     correctedAngular d c (y, eta) = finalAngular d (y, eta) := by
   simp [correctedAngular, relative_zero_outside d (c eta) hy]
 
+/--
+@isnad1 id=eq.1h4v.s5.b091ce2d0521 from=translated src=- shape=249c4079 vocab=48a9a2cb
+-/
 theorem corrected_matches_reference (d : TailData) (c : ℝ → Coeff) (eta : ℝ) {y : ℝ}
     (hy : y ∈ Ioo (d.releaseStart - 4) d.releaseStart) :
     correctedAngular d c (y, eta) =
@@ -802,6 +969,9 @@ theorem corrected_matches_reference (d : TailData) (c : ℝ → Coeff) (eta : �
   unfold correctedAngular modifiedE
   rw [original_matches_reference d eta ⟨hy.1.le, hy.2.le⟩]
 
+/--
+@isnad1 id=eq.0h4v.s5.16c7f3250a38 from=translated src=- shape=f751265b vocab=a3eaa71b
+-/
 theorem corrected_difference_reference (d : TailData) (c : ℝ → Coeff) (eta y : ℝ) :
     correctedAngular d c (y, eta) - finalAngular d (y, eta) =
       modifiedE d.core.lam (referenceAmplitude d) (correctionCenter d) (c eta) y -
@@ -811,6 +981,9 @@ theorem corrected_difference_reference (d : TailData) (c : ℝ → Coeff) (eta y
   · rw [correctedAngular_unchanged d c eta hy]
     simp [modifiedE, relative_zero_outside d (c eta) hy]
 
+/--
+@isnad1 id=eq.0h4v.s7.483aa91f524e from=translated src=- shape=00723815 vocab=d9796934
+-/
 theorem corrected_pressure_reference (d : TailData) (c : ℝ → Coeff) (eta y : ℝ) :
     (correctedAngular d c (y, eta)) ^ 2 - (finalAngular d (y, eta)) ^ 2 =
       (modifiedE d.core.lam (referenceAmplitude d) (correctionCenter d) (c eta) y) ^ 2 -
@@ -824,11 +997,17 @@ namespace ResetWitness
 
 variable {d : TailData} {K : ℝ} (w : ResetWitness d K)
 
+/--
+@isnad1 id=lt.0h4v.s4.3f962a0c09f0 from=translated src=- shape=23dcf61c vocab=0abc8887
+-/
 theorem positive (p : ℝ × ℝ) : 0 < correctedAngular d w.coefficients p := by
   apply mul_pos (finalAngular_pos d p)
   have h := (abs_le.mp (w.small_jets p.2 (p.1 - correctionCenter d)).1).1
   linarith
 
+/--
+@isnad1 id=le.1h5v.s6.367c2ef34bb7 from=translated src=- shape=9b133daa vocab=3c2f8425
+-/
 theorem logSlope_le (eta : ℝ) {y : ℝ} (hy : y ∈ Ioo (d.releaseStart - 4) d.releaseStart) :
     logSlope (fun t => correctedAngular d w.coefficients (t, eta)) y ≤ -d.core.lam / 2 := by
   have he : (fun t => correctedAngular d w.coefficients (t, eta)) =ᶠ[𝓝 y]
@@ -848,11 +1027,17 @@ theorem logSlope_le (eta : ℝ) {y : ℝ} (hy : y ∈ Ioo (d.releaseStart - 4) d
     (w.coefficients eta) y (referenceAmplitude_pos d).ne' hp.1.ne']
   exact hp.2
 
+/--
+@isnad1 id=eq.0h4v.s6.d280fe624e98 from=translated src=- shape=24a32957 vocab=d2b73db0
+-/
 theorem pressure_neutral (eta : ℝ) :
     (∫ y, (correctedAngular d w.coefficients (y, eta)) ^ 2 - (finalAngular d (y, eta)) ^ 2) = 0 := by
   simp_rw [corrected_pressure_reference]
   rw [pressure_integral_formula, w.pressure eta, mul_zero]
 
+/--
+@isnad1 id=eq.0h4v.s7.9a4d27a86f22 from=translated src=- shape=9e0d996c vocab=09729f55
+-/
 theorem angular_change (eta : ℝ) :
     (∫ y, Real.exp (3 * y / 2) *
       (correctedAngular d w.coefficients (y, eta) - finalAngular d (y, eta))) =
@@ -874,6 +1059,9 @@ theorem angular_change (eta : ℝ) :
 
 end ResetWitness
 
+/--
+@isnad1 id=eq.1h2v.s6.c01ab53701e9 from=translated src=- shape=d0c4d7a7 vocab=0378e654
+-/
 theorem integral_edit_window (d : TailData) (f : ℝ → ℝ)
     (hf : ∀ y, y ∉ Ioo (d.releaseStart - 4) d.releaseStart → f y = 0) :
     (∫ y in (0 : ℝ)..d.releaseStart, f y) = ∫ y, f y := by
@@ -896,6 +1084,9 @@ variable {d : TailData} {K : ℝ} (w : ResetWitness d K)
 
 end ResetWitness
 
+/--
+@isnad1 id=eq.1h3v.s6.57dabb093fb7 from=translated src=- shape=17ca0644 vocab=63bc09e7
+-/
 theorem full_weight_ideal (d : TailData) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
     Real.exp (3 * y / 2) * finalAngular d (y, eta) =
       (d.core.P * shape eta) * Real.exp ((8 / 5 : ℝ) * y) := by
@@ -906,7 +1097,9 @@ theorem full_weight_ideal (d : TailData) (eta : ℝ) {y : ℝ} (hy : y ≤ 0) :
     _ = (d.core.P * shape eta) * (Real.exp (3 * y / 2) * Real.exp (y / 10)) := by ring
     _ = _ := by rw [← Real.exp_add]; congr 2; ring
 
-/-- The ideal incoming segment fixes the prefix as an actual improper integral.-/
+/-- The ideal incoming segment fixes the prefix as an actual improper integral.
+@isnad1 id=and.3h4v.s8.e7427b1f635e from=translated src=- shape=2f4f1fa3 vocab=39dcf5fe
+-/
 theorem history_from_ideal_prefix (d : TailData) (eta : ℝ) (f : ℝ → ℝ)
     (hf : Continuous f)
     (hprefix : ∀ y ≤ 0, f y = (d.core.P * shape eta) * Real.exp ((8 / 5 : ℝ) * y))

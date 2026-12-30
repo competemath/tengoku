@@ -27,19 +27,31 @@ open scoped Topology Interval ContDiff
 /-- Integration along the straight segment from zero to `z`.-/
 def primitive (g : ℂ → ℂ) (z : ℂ) : ℂ := z * ∫ t in (0 : ℝ)..1, g ((t : ℂ) * z)
 
+/--
+@isnad1 id=eq.0h1v.s4.c7c9d6f0d192 from=translated src=- shape=b298c1f9 vocab=bf615352
+-/
 @[simp] theorem primitive_zero (g : ℂ → ℂ) : primitive g 0 = 0 := by
   simp [primitive]
 
+/--
+@isnad1 id=eq.0h2v.s5.5fe28a74e52d from=translated src=- shape=84d73769 vocab=2f1c33d5
+-/
 theorem primitive_eq_integral (g : ℂ → ℂ) (z : ℂ) :
     primitive g z = ∫ t in (0 : ℝ)..1, z * g ((t : ℂ) * z) := by
   rw [intervalIntegral.integral_const_mul]
   rfl
 
+/--
+@isnad1 id=mem.4h3v.s6.26019cd8e0a2 from=translated src=- shape=1bfe4f3e vocab=23346224
+-/
 theorem segment_mem {U : Set ℂ} (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U)
     {z : ℂ} (hz : z ∈ U) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     (t : ℂ) * z ∈ U := by
   simpa only [Complex.real_smul] using hU.smul_mem_of_zero_mem h0 hz ht
 
+/--
+@isnad1 id=continuo.4h3v.s7.167072c000a6 from=translated src=- shape=710cb5d0 vocab=24968213
+-/
 theorem continuousOn_segment {U : Set ℂ} (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U)
     {g : ℂ → ℂ} (hg : ContinuousOn g U) {z : ℂ} (hz : z ∈ U) :
     ContinuousOn (fun t : ℝ => g ((t : ℂ) * z)) (Icc (0 : ℝ) 1) := by
@@ -50,6 +62,9 @@ theorem continuousOn_segment {U : Set ℂ} (hU : Convex ℝ U) (h0 : (0 : ℂ) �
 def integrandDerivative (g : ℂ → ℂ) (z : ℂ) (t : ℝ) : ℂ :=
   g ((t : ℂ) * z) + ((t : ℂ) * z) * deriv g ((t : ℂ) * z)
 
+/--
+@isnad1 id=hasderiv.3h4v.s7.cc3a413040ac from=translated src=- shape=9fde58dc vocab=f9836ec9
+-/
 theorem integrand_hasDerivAt {U : Set ℂ} (ho : IsOpen U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) {z : ℂ} {t : ℝ} (htz : (t : ℂ) * z ∈ U) :
     HasDerivAt (fun w : ℂ => w * g ((t : ℂ) * w)) (integrandDerivative g z t) z := by
@@ -59,6 +74,9 @@ theorem integrand_hasDerivAt {U : Set ℂ} (ho : IsOpen U) {g : ℂ → ℂ}
   simp only [integrandDerivative, Function.comp_apply, id_eq, mul_one, one_mul]
   ring
 
+/--
+@isnad1 id=continuo.5h3v.s7.db55eca85da7 from=translated src=- shape=5eadaf72 vocab=9d9bf8cd
+-/
 theorem integrandDerivative_continuousOn_segment {U : Set ℂ} (ho : IsOpen U)
     (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) {z : ℂ} (hz : z ∈ U) :
@@ -67,7 +85,9 @@ theorem integrandDerivative_continuousOn_segment {U : Set ℂ} (ho : IsOpen U)
     ((Complex.continuous_ofReal.mul continuous_const).continuousOn.mul
       (continuousOn_segment hU h0 (hg.deriv ho).continuousOn hz))
 
-/-- The same derivative integrand is the real derivative of `t*g(t*z)`.-/
+/-- The same derivative integrand is the real derivative of `t*g(t*z)`.
+@isnad1 id=hasderiv.3h4v.s7.f85a579d92c9 from=translated src=- shape=abf13621 vocab=f9836ec9
+-/
 theorem segment_product_hasDerivAt {U : Set ℂ} (ho : IsOpen U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) {z : ℂ} {t : ℝ} (htz : (t : ℂ) * z ∈ U) :
     HasDerivAt (fun s : ℝ => (s : ℂ) * g ((s : ℂ) * z))
@@ -79,6 +99,9 @@ theorem segment_product_hasDerivAt {U : Set ℂ} (ho : IsOpen U) {g : ℂ → �
   simp only [integrandDerivative, Function.comp_apply, one_mul]
   ring
 
+/--
+@isnad1 id=eq.5h3v.s7.e3df2fc82e93 from=translated src=- shape=048cbe81 vocab=195dfe79
+-/
 theorem integral_integrandDerivative {U : Set ℂ} (ho : IsOpen U)
     (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) {z : ℂ} (hz : z ∈ U) :
@@ -93,7 +116,9 @@ theorem integral_integrandDerivative {U : Set ℂ} (ho : IsOpen U)
       (segment_mem hU h0 hz (by simpa only [uIcc_of_le zero_le_one] using ht))) hint
   simpa using he
 
-/-- An actual holomorphic primitive on any convex open neighborhood of zero.-/
+/-- An actual holomorphic primitive on any convex open neighborhood of zero.
+@isnad1 id=hasderiv.5h3v.s7.9db55a5cb3d9 from=translated src=- shape=12c49697 vocab=7906f723
+-/
 theorem hasDerivAt_primitive {U : Set ℂ} (ho : IsOpen U)
     (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) {z : ℂ} (hz : z ∈ U) :
@@ -147,18 +172,26 @@ theorem hasDerivAt_primitive {U : Set ℂ} (ho : IsOpen U)
   rw [integral_integrandDerivative ho hU h0 hg hz] at hd
   simpa only [← primitive_eq_integral] using hd
 
+/--
+@isnad1 id=differen.4h2v.s7.21a973fb1cb1 from=translated src=- shape=04073660 vocab=e4ec381f
+-/
 theorem differentiableOn_primitive {U : Set ℂ} (ho : IsOpen U)
     (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) : DifferentiableOn ℂ (primitive g) U := by
   intro z hz
   exact (hasDerivAt_primitive ho hU h0 hg hz).differentiableAt.differentiableWithinAt
 
+/--
+@isnad1 id=analytic.4h2v.s7.9a2a6bd4467f from=translated src=- shape=08246cfa vocab=48c4bcd9
+-/
 theorem analyticOnNhd_primitive {U : Set ℂ} (ho : IsOpen U)
     (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) : AnalyticOnNhd ℂ (primitive g) U :=
   (differentiableOn_primitive ho hU h0 hg).analyticOnNhd ho
 
-/-- Reality is local to the real points of the given convex domain.-/
+/-- Reality is local to the real points of the given convex domain.
+@isnad1 id=eq.4h3v.s6.3199d9434928 from=translated src=- shape=5ea3e232 vocab=d69dd49e
+-/
 theorem primitive_im_eq_zero {U : Set ℂ} (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U)
     {g : ℂ → ℂ} (hreal : ∀ x : ℝ, (x : ℂ) ∈ U → (g x).im = 0)
     {x : ℝ} (hx : (x : ℂ) ∈ U) : (primitive g x).im = 0 := by
@@ -178,7 +211,9 @@ theorem primitive_im_eq_zero {U : Set ℂ} (hU : Convex ℝ U) (h0 : (0 : ℂ) �
   simp
 
 /-- If the integrand extends a real function, its segment primitive extends
-the corresponding real segment integral exactly.-/
+the corresponding real segment integral exactly.
+@isnad1 id=eq.1h3v.s6.bb7fafeccb38 from=translated src=- shape=38d9e5a5 vocab=2f1c33d5
+-/
 theorem primitive_ofReal (g : ℂ → ℂ) (f : ℝ → ℝ)
     (hreal : ∀ x : ℝ, g x = (f x : ℂ)) (x : ℝ) :
     primitive g x = ((x * ∫ t in (0 : ℝ)..1, f (t * x) : ℝ) : ℂ) := by
@@ -188,6 +223,9 @@ theorem primitive_ofReal (g : ℂ → ℂ) (f : ℝ → ℝ)
     rw [← Complex.ofReal_mul, hreal]
   rw [primitive, heq, intervalIntegral.integral_ofReal, Complex.ofReal_mul]
 
+/--
+@isnad1 id=hasderiv.5h3v.s7.5c717340b361 from=translated src=- shape=574e426c vocab=4bad64b3
+-/
 theorem hasDerivAt_real_primitive {U : Set ℂ} (ho : IsOpen U)
     (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) {x : ℝ} (hx : (x : ℂ) ∈ U) :
@@ -198,15 +236,23 @@ theorem hasDerivAt_real_primitive {U : Set ℂ} (ho : IsOpen U)
 def amplitude (g : ℂ → ℂ) (Λ C : ℂ) (z : ℂ) : ℂ :=
   Complex.exp (Λ * primitive g z) / C
 
+/--
+@isnad1 id=eq.0h3v.s5.0e7e4202fb89 from=translated src=- shape=eeb60e84 vocab=cee16055
+-/
 @[simp] theorem amplitude_zero (g : ℂ → ℂ) (Λ C : ℂ) : amplitude g Λ C 0 = 1 / C := by
   simp [amplitude]
 
+/--
+@isnad1 id=ne.1h4v.s5.4f9edf60dee0 from=translated src=- shape=62c29c1a vocab=ed544ebe
+-/
 theorem amplitude_ne_zero (g : ℂ → ℂ) (Λ : ℂ) {C : ℂ} (hC : C ≠ 0) (z : ℂ) :
     amplitude g Λ C z ≠ 0 :=
   div_ne_zero (Complex.exp_ne_zero _) hC
 
 /-- Normalization is constant in the spatial variable, so the differential
-equation is valid for any normalization scalar.-/
+equation is valid for any normalization scalar.
+@isnad1 id=hasderiv.5h5v.s7.49c9844b0049 from=translated src=- shape=ad44f195 vocab=8c7f4df9
+-/
 theorem hasDerivAt_amplitude {U : Set ℂ} (ho : IsOpen U)
     (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) (Λ C : ℂ) {z : ℂ} (hz : z ∈ U) :
@@ -216,6 +262,9 @@ theorem hasDerivAt_amplitude {U : Set ℂ} (ho : IsOpen U)
   unfold amplitude
   ring
 
+/--
+@isnad1 id=analytic.4h4v.s7.dcb5dd49c256 from=translated src=- shape=c4f5d666 vocab=4bb77bd1
+-/
 theorem analyticOnNhd_amplitude {U : Set ℂ} (ho : IsOpen U)
     (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) (Λ C : ℂ) : AnalyticOnNhd ℂ (amplitude g Λ C) U := by
@@ -224,7 +273,9 @@ theorem analyticOnNhd_amplitude {U : Set ℂ} (ho : IsOpen U)
   exact (hasDerivAt_amplitude ho hU h0 hg Λ C hz).differentiableAt.differentiableWithinAt
 
 /-- The actual logarithmic derivative of the nonvanishing normalized
-exponential is the prescribed scaled holomorphic gradient.-/
+exponential is the prescribed scaled holomorphic gradient.
+@isnad1 id=eq.6h5v.s7.9663078dc928 from=translated src=- shape=42870fc8 vocab=85b96611
+-/
 theorem amplitude_log_derivative {U : Set ℂ} (ho : IsOpen U)
     (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) (Λ : ℂ) {C : ℂ} (hC : C ≠ 0)
@@ -233,6 +284,9 @@ theorem amplitude_log_derivative {U : Set ℂ} (ho : IsOpen U)
   rw [(hasDerivAt_amplitude ho hU h0 hg Λ C hz).deriv]
   exact mul_div_cancel_right₀ _ (amplitude_ne_zero g Λ hC z)
 
+/--
+@isnad1 id=eq.1h5v.s6.ed9b31266d63 from=translated src=- shape=963b890b vocab=931c817e
+-/
 theorem amplitude_ofReal (g : ℂ → ℂ) (f : ℝ → ℝ)
     (hreal : ∀ x : ℝ, g x = (f x : ℂ)) (Λ C x : ℝ) :
     amplitude g Λ C x =
@@ -240,12 +294,18 @@ theorem amplitude_ofReal (g : ℂ → ℂ) (f : ℝ → ℝ)
   rw [amplitude, primitive_ofReal g f hreal x, ← Complex.ofReal_mul,
     ← Complex.ofReal_exp, ← Complex.ofReal_div]
 
+/--
+@isnad1 id=lt.2h5v.s5.64099f373e97 from=translated src=- shape=d2c40024 vocab=4288c59b
+-/
 theorem amplitude_real_pos (g : ℂ → ℂ) (f : ℝ → ℝ)
     (hreal : ∀ x : ℝ, g x = (f x : ℂ)) (Λ : ℝ) {C : ℝ} (hC : 0 < C) (x : ℝ) :
     0 < (amplitude g Λ C x).re := by
   rw [amplitude_ofReal g f hreal Λ C x, Complex.ofReal_re]
   exact div_pos (Real.exp_pos _) hC
 
+/--
+@isnad1 id=hasderiv.6h6v.s7.2bc2a3820e76 from=translated src=- shape=8f3744ba vocab=15bbd14d
+-/
 theorem hasDerivAt_real_amplitude {U : Set ℂ} (ho : IsOpen U)
     (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) (f : ℝ → ℝ)
@@ -256,6 +316,9 @@ theorem hasDerivAt_real_amplitude {U : Set ℂ} (ho : IsOpen U)
   simpa only [hreal, Complex.mul_re, Complex.mul_im, Complex.ofReal_re,
     Complex.ofReal_im, mul_zero, zero_mul, add_zero, sub_zero] using hd
 
+/--
+@isnad1 id=eq.7h6v.s8.fed9d0c001d4 from=translated src=- shape=47d395ee vocab=9a1424c8
+-/
 theorem real_amplitude_log_derivative {U : Set ℂ} (ho : IsOpen U)
     (hU : Convex ℝ U) (h0 : (0 : ℂ) ∈ U) {g : ℂ → ℂ}
     (hg : DifferentiableOn ℂ g U) (f : ℝ → ℝ)

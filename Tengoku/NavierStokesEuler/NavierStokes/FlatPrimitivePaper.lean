@@ -18,7 +18,9 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Local smooth coefficient data near a compact set can be extended for
 use under the transformed integral. No bound outside that neighborhood is
-required.-/
+required.
+@isnad1 id=ex.4h4v.s7.ffdfe676ed4e from=translated src=- shape=2420ddf7 vocab=cc15fc09
+-/
 theorem smooth_extension_on_compact {K U : Set E} (hK : IsCompact K)
     (hU : IsOpen U) (hKU : K ⊆ U) {b : E → ℝ}
     (hb : ContDiffOn ℝ ∞ b U) :
@@ -74,7 +76,9 @@ theorem smooth_extension_on_compact {K U : Set E} (hK : IsCompact K)
     exact one_mul _
 
 /-- The parameterized `heat:flat-primitive` identity and all mixed jet
-bounds on a compact rectangle, for locally smooth coefficient data.-/
+bounds on a compact rectangle, for locally smooth coefficient data.
+@isnad1 id=ex.6h7v.s9.ec88c41127d0 from=translated src=- shape=ece93f24 vocab=8d2c2359
+-/
 theorem exists_factor_on_rectangle {K : Set E} (hK : IsCompact K)
     {δ₀ c : ℝ} (hδ : 0 < δ₀) (hc : 0 < c) (j : ℕ)
     {U : Set (E × ℝ)} (hU : IsOpen U) (hKU : K ×ˢ Icc 0 δ₀ ⊆ U)

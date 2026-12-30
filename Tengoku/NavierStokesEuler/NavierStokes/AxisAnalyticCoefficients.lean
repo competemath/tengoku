@@ -17,6 +17,9 @@ namespace NavierStokes.AxisJointAnalytic
 def coefficientJet (I : Window) (ε : ℝ) (A : AxisSpace I ε) (n m : ℕ) (x : ℝ) : ℝ :=
   jet I (weight ε) A.1 n m x / (m.factorial : ℝ)
 
+/--
+@isnad1 id=hasderiv.2h6v.s8.c9df440d7eb0 from=translated src=- shape=4feb86fa vocab=ff189285
+-/
 theorem coefficientJet_hasDerivAt (I : Window) {ε : ℝ} (_hε : 0 < ε)
     (A : AxisSpace I ε) (n m : ℕ) {x : ℝ} (hx : x ∈ Ioo I.left I.right) :
     HasDerivAt (coefficientJet I ε A n m)
@@ -29,6 +32,9 @@ theorem coefficientJet_hasDerivAt (I : Window) {ε : ℝ} (_hε : 0 < ε)
   have hm1 : (m : ℝ) + 1 ≠ 0 := by positivity
   field_simp
 
+/--
+@isnad1 id=le.3h7v.s10.afcd098234d3 from=translated src=- shape=e727be89 vocab=dca10a8a
+-/
 theorem coefficientJet_bound (I : Window) {ε s : ℝ} (hε : 0 < ε)
     (hs : (1 : ℝ) / 20 < s) (hs1 : s < 1) (A : AxisSpace I ε)
     (n m : ℕ) (x : ℝ) :
@@ -48,12 +54,18 @@ theorem coefficientJet_bound (I : Window) {ε s : ℝ} (hε : 0 < ε)
 def complexCoefficient (I : Window) (ε : ℝ) (A : AxisSpace I ε) (n : ℕ) : ℂ → ℂ :=
   verticalExtension (coefficientJet I ε A n)
 
+/--
+@isnad1 id=eq.0h5v.s8.6dd2b22dcaa3 from=translated src=- shape=cec2872e vocab=06c33fb4
+-/
 theorem complexCoefficient_ofReal (I : Window) (ε : ℝ) (A : AxisSpace I ε)
     (n : ℕ) (x : ℝ) :
     complexCoefficient I ε A n (x : ℂ) = (coefficient I (weight ε) A n x : ℂ) := by
   rw [complexCoefficient, verticalExtension_ofReal]
   simp [coefficientJet, coefficient]
 
+/--
+@isnad1 id=le.4h6v.s10.729292b468e3 from=translated src=- shape=028389b1 vocab=0a69801e
+-/
 theorem complexCoefficient_bound (I : Window) {ε s : ℝ} (hε : 0 < ε)
     (hs : (1 : ℝ) / 20 < s) (hs1 : s < 1) (A : AxisSpace I ε) (n : ℕ)
     {z : ℂ} (hz : z ∈ parameterStrip I (ε * (1 - s))) :

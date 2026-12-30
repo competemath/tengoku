@@ -23,25 +23,40 @@ noncomputable def coneBound (P J : ℝ) : ℝ :=
 noncomputable def rootTerm (P J : ℝ) : ℝ :=
   |J| * Real.sqrt ((P - 2) / 2 + J ^ 2 / 16)
 
+/--
+@isnad1 id=le.0h2v.s4.e4014e39085a from=translated src=- shape=a120b2a8 vocab=8e2765f4
+-/
 theorem rootTerm_nonneg (P J : ℝ) : 0 ≤ rootTerm P J := by
   exact mul_nonneg (abs_nonneg _) (Real.sqrt_nonneg _)
 
+/--
+@isnad1 id=eq.1h2v.s7.1bdb9de55a11 from=translated src=- shape=6c58eaa1 vocab=a3fa1759
+-/
 theorem rootTerm_sq {P J : ℝ} (hP : 2 < P) :
     rootTerm P J ^ 2 = J ^ 2 * ((P - 2) / 2 + J ^ 2 / 16) := by
   have hrad : 0 ≤ (P - 2) / 2 + J ^ 2 / 16 := by nlinarith [sq_nonneg J]
   unfold rootTerm
   rw [mul_pow, sq_abs, Real.sq_sqrt hrad]
 
+/--
+@isnad1 id=eq.0h3v.s8.21185170f036 from=translated src=- shape=c562f22a vocab=3f072e55
+-/
 theorem boundary_polynomial (P J v : ℝ) :
     2 * (P - v) ^ 2 - (v - 2) * J ^ 2 =
       2 * v ^ 2 - (4 * P + J ^ 2) * v + 2 * P ^ 2 + 2 * J ^ 2 := by
   ring
 
+/--
+@isnad1 id=eq.0h3v.s8.616bec323477 from=translated src=- shape=09698f91 vocab=4d09f77c
+-/
 theorem square_difference (P J v : ℝ) :
     (P + J ^ 2 / 4 - v) ^ 2 - J ^ 2 * ((P - 2) / 2 + J ^ 2 / 16) =
       (P - v) ^ 2 - (v - 2) * J ^ 2 / 2 := by
   ring
 
+/--
+@isnad1 id=le.1h2v.s5.fe2f0a589b14 from=translated src=- shape=842331a3 vocab=3b059801
+-/
 theorem rootTerm_ge_quarter {P J : ℝ} (hP : 2 < P) :
     J ^ 2 / 4 ≤ rootTerm P J := by
   have hsq := rootTerm_sq (J := J) hP
@@ -50,12 +65,17 @@ theorem rootTerm_ge_quarter {P J : ℝ} (hP : 2 < P) :
   have hprod : 0 ≤ J ^ 2 * (P - 2) := mul_nonneg hJ (by linarith)
   nlinarith [sq_nonneg (rootTerm P J - J ^ 2 / 4)]
 
+/--
+@isnad1 id=le.1h2v.s4.f3926e4b61ee from=translated src=- shape=c048c019 vocab=96636eeb
+-/
 theorem coneBound_le_parameter {P J : ℝ} (hP : 2 < P) : coneBound P J ≤ P := by
   have h := rootTerm_ge_quarter (J := J) hP
   change P + J ^ 2 / 4 - rootTerm P J ≤ P
   linarith
 
-/-- The lower root is strictly above two for every finite J and P > 2.-/
+/-- The lower root is strictly above two for every finite J and P > 2.
+@isnad1 id=lt.1h2v.s4.63d816ebc679 from=translated src=- shape=334a1355 vocab=9f54b3aa
+-/
 theorem coneBound_gt_two {P J : ℝ} (hP : 2 < P) : 2 < coneBound P J := by
   have hsq := rootTerm_sq (J := J) hP
   have hr := rootTerm_nonneg P J
@@ -67,7 +87,9 @@ theorem coneBound_gt_two {P J : ℝ} (hP : 2 < P) : 2 < coneBound P J := by
   change 2 < P + J ^ 2 / 4 - rootTerm P J
   linarith
 
-/-- Lemma 3.5: the full square-root criterion is equivalent to the quadratic test.-/
+/-- Lemma 3.5: the full square-root criterion is equivalent to the quadratic test.
+@isnad1 id=iff.1h3v.s7.addaa1b0ca67 from=translated src=- shape=be95ebb8 vocab=8a95cdc1
+-/
 theorem true_cone_iff {P J v : ℝ} (hv : 2 < v) :
     (2 < P ∧ v < coneBound P J) ↔
       (v < P ∧ (v - 2) * J ^ 2 < 2 * (P - v) ^ 2) := by
@@ -95,18 +117,24 @@ theorem true_cone_iff {P J v : ℝ} (hv : 2 < v) :
     change v < P + J ^ 2 / 4 - rootTerm P J
     linarith
 
-/-- At and below two, P > 2 alone implies the relaxed root inequality.-/
+/-- At and below two, P > 2 alone implies the relaxed root inequality.
+@isnad1 id=lt.2h3v.s5.3200ba058ede from=translated src=- shape=cd9d08bc vocab=96636eeb
+-/
 theorem relaxed_cone_of_le_two {P J v : ℝ} (hP : 2 < P) (hv : v ≤ 2) :
     v < coneBound P J := lt_of_le_of_lt hv (coneBound_gt_two hP)
 
-/-- The exact factorization behind the limiting sufficient criterion (11).-/
+/-- The exact factorization behind the limiting sufficient criterion (11).
+@isnad1 id=eq.1h3v.s8.698d70c2b023 from=translated src=- shape=62641340 vocab=4d09f77c
+-/
 theorem normalized_factorization (a b w : ℝ) (ha : a ≠ 0) :
     (a * (1 + (b / a) ^ 2) - 2) * (w + b / a) ^ 2 -
         2 * (1 - b * w / a) ^ 2 =
       (1 + (b / a) ^ 2) * ((a - 2) * w ^ 2 + 2 * b * w + b ^ 2 / a - 2) := by
   field_simp; ring
 
-/-- Strict negativity in equation (11) gives strict negativity of its factored test.-/
+/-- Strict negativity in equation (11) gives strict negativity of its factored test.
+@isnad1 id=lt.2h3v.s8.e4352148833a from=translated src=- shape=86864218 vocab=9a248496
+-/
 theorem normalized_test_negative {a b w : ℝ} (ha : 0 < a)
     (hcriterion : 2 * b * w + b ^ 2 / a + (a - 2) * w ^ 2 < 2) :
     (a * (1 + (b / a) ^ 2) - 2) * (w + b / a) ^ 2 -
@@ -114,7 +142,9 @@ theorem normalized_test_negative {a b w : ℝ} (ha : 0 < a)
   rw [normalized_factorization a b w (ne_of_gt ha)]
   exact mul_neg_of_pos_of_neg (by nlinarith [sq_nonneg (b / a)]) (by linarith)
 
-/-- An explicit finite-amplitude sufficient condition, prior to taking any limit.-/
+/-- An explicit finite-amplitude sufficient condition, prior to taking any limit.
+@isnad1 id=lt.4h4v.s7.70a14c1a380a from=translated src=- shape=34a77e1d vocab=8a95cdc1
+-/
 theorem finite_amplitude_cone {c j v p : ℝ} (hp : 0 < p)
     (hP : 2 < p * c) (hvP : v < p * c)
     (hscale : 4 * c * v < p * (2 * c ^ 2 - (v - 2) * j ^ 2)) :
@@ -130,7 +160,9 @@ theorem finite_amplitude_cone {c j v p : ℝ} (hp : 0 < p)
   · exact relaxed_cone_of_le_two hP (le_of_not_gt hv)
 
 /-- For fixed normalized parameters, a positive leading coefficient and strict
-quadratic margin give the relaxed cone at every sufficiently large amplitude.-/
+quadratic margin give the relaxed cone at every sufficiently large amplitude.
+@isnad1 id=ex.2h3v.s7.2f54440582cd from=translated src=- shape=e6122ea6 vocab=8a95cdc1
+-/
 theorem sufficiently_large_amplitude_cone {c j v : ℝ} (hc : 0 < c)
     (hmargin : (v - 2) * j ^ 2 < 2 * c ^ 2) :
     ∃ p₀ : ℝ, ∀ p : ℝ, p₀ < p →
@@ -151,7 +183,9 @@ theorem sufficiently_large_amplitude_cone {c j v : ℝ} (hc : 0 < c)
   · exact (div_lt_iff₀ hδ).mp (lt_of_le_of_lt hδbound hlarge)
 
 /-- Equation (11) is sufficient at all sufficiently large positive stress
-amplitudes for each fixed triple of parameters.-/
+amplitudes for each fixed triple of parameters.
+@isnad1 id=ex.3h3v.s8.416ef1772361 from=translated src=- shape=b200518e vocab=0dcde12b
+-/
 theorem equation_eleven_sufficient {a b w : ℝ} (ha : 0 < a)
     (hfirst : 0 < a - b * w)
     (hsecond : 2 * b * w + b ^ 2 / a + (a - 2) * w ^ 2 < 2) :

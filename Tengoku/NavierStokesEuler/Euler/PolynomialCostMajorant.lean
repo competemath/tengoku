@@ -13,10 +13,16 @@ namespace EulerPolynomialCost
 
 def coefficientCost (p : Polynomial ℝ) : ℝ := 1+∑ n ∈ p.support, |p.coeff n|
 
+/--
+@isnad1 id=lt.0h1v.s3.f4049131bc25 from=translated src=- shape=b29cab32 vocab=1f71f167
+-/
 theorem coefficientCost_pos (p : Polynomial ℝ) : 0 < coefficientCost p := by
   unfold coefficientCost
   positivity
 
+/--
+@isnad1 id=le.1h2v.s5.090a1fd17e0e from=translated src=- shape=dffb9cdd vocab=2caa01de
+-/
 theorem eval_bound (p : Polynomial ℝ) (x : ℝ) (hx : 1 ≤ x) :
     |p.eval x| ≤ coefficientCost p*x^p.natDegree := by
   classical

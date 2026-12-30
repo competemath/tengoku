@@ -52,6 +52,9 @@ def signedAmplitude (σ τ : ℝ) (κ : Vec2) (G : ℝ → Mat2)
     (T R : ℝ → Vec2) (x : ℝ) : Vec2 :=
   fun i => inverseCoefficients τ κ G R x i / (2 * primaryAmplitude σ κ G T x i)
 
+/--
+@isnad1 id=eq.0h2v.s4.582411a9c9c5 from=translated src=- shape=523b9e3d vocab=edb341ed
+-/
 theorem sqrt_edge (c x : ℝ) : Real.sqrt (edge c x) = edge (c / 2) x := by
   by_cases hx : x ≤ 0
   · simp [FlatCutoff.edge_of_nonpos c hx, FlatCutoff.edge_of_nonpos (c / 2) hx]
@@ -61,6 +64,9 @@ theorem sqrt_edge (c x : ℝ) : Real.sqrt (edge c x) = edge (c / 2) x := by
     congr 1
     ring
 
+/--
+@isnad1 id=eq.0h3v.s5.28c2729682f5 from=translated src=- shape=0847794a vocab=8550c223
+-/
 theorem edge_mul (c d x : ℝ) : edge c x * edge d x = edge (c + d) x := by
   by_cases hx : x ≤ 0
   · simp [FlatCutoff.edge_of_nonpos c hx, FlatCutoff.edge_of_nonpos d hx,
@@ -71,28 +77,42 @@ theorem edge_mul (c d x : ℝ) : edge c x * edge d x = edge (c + d) x := by
     congr 1
     ring
 
+/--
+@isnad1 id=eq.0h2v.s5.b33f04ebd440 from=translated src=- shape=6bbe1f0b vocab=a965c693
+-/
 theorem edge_sq (c x : ℝ) : edge c x ^ 2 = edge (2 * c) x := by
   rw [pow_two, edge_mul]
   congr 1
   ring
 
+/--
+@isnad1 id=eq.0h3v.s6.11a443ac1a22 from=translated src=- shape=52b3d88c vocab=467822fe
+-/
 theorem squared_column_factors (lam : Vec2) (G : ℝ → Mat2) (x : ℝ) :
     columns (G x) (fun j => edge (lam j) x ^ 2) =
       edgeMatrix (fun j => 2 * lam j) G x := by
   ext i j
   simp only [columns, edgeMatrix, edge_sq]
 
+/--
+@isnad1 id=eq.0h2v.s6.2b491a30a8d9 from=translated src=- shape=ad6f9bb9 vocab=ae0be7ae
+-/
 theorem determinant_columns (G : Mat2) (c : Vec2) :
     (columns G c).det = c 0 * c 1 * G.det := by
   simp only [Matrix.det_fin_two, columns]
   ring
 
+/--
+@isnad1 id=ne.2h2v.s6.e1a09d87cc87 from=translated src=- shape=9346b4a9 vocab=48670664
+-/
 theorem columns_det_ne_zero {G : Mat2} {c : Vec2}
     (hG : G.det ≠ 0) (hc : ∀ i, c i ≠ 0) : (columns G c).det ≠ 0 := by
   rw [determinant_columns]
   exact mul_ne_zero (mul_ne_zero (hc 0) (hc 1)) hG
 
-/-- Cramer's formula records the exact effect of individual column factors.-/
+/-- Cramer's formula records the exact effect of individual column factors.
+@isnad1 id=eq.2h5v.s6.1f7a136f0abb from=translated src=- shape=4f57e4fb vocab=5e0c690c
+-/
 theorem weights_columns (G : Mat2) (c : Vec2) (T : Vec2) (r : ℝ)
     (hG : G.det ≠ 0) (hc : ∀ i, c i ≠ 0) (i : Fin 2) :
     SmoothCovariance.weights (columns G c) (scaledTarget r T) i =
@@ -105,10 +125,16 @@ theorem weights_columns (G : Mat2) (c : Vec2) (T : Vec2) (r : ℝ)
       Matrix.cons_val_zero, Matrix.cons_val_one, Fin.zero_eta, Fin.mk_one] <;>
     field_simp
 
+/--
+@isnad1 id=ne.2h3v.s6.88dbda1c7c1d from=translated src=- shape=77077a42 vocab=5dc46103
+-/
 theorem edgeMatrix_det_ne_zero {κ : Vec2} {G : ℝ → Mat2} {x : ℝ}
     (hG : (G x).det ≠ 0) (hx : 0 < x) : (edgeMatrix κ G x).det ≠ 0 :=
   columns_det_ne_zero hG (fun i => ne_of_gt (FlatCutoff.edge_pos (κ i) hx))
 
+/--
+@isnad1 id=eq.1h5v.s5.ef85d679b9d3 from=translated src=- shape=fbd7c5e0 vocab=8f4667ec
+-/
 theorem inverseCoefficients_of_nonpos (σ : ℝ) (κ : Vec2)
     (G : ℝ → Mat2) (T : ℝ → Vec2) {x : ℝ} (hx : x ≤ 0) :
     inverseCoefficients σ κ G T x = 0 := by
@@ -117,18 +143,26 @@ theorem inverseCoefficients_of_nonpos (σ : ℝ) (κ : Vec2)
     simp [edgeTarget, scaledTarget, FlatCutoff.edge_of_nonpos σ hx]
   simp [inverseCoefficients, ht]
 
+/--
+@isnad1 id=eq.1h6v.s5.eb637568ab65 from=translated src=- shape=b5946cc4 vocab=ae2d8494
+-/
 theorem primaryAmplitude_of_nonpos (σ : ℝ) (κ : Vec2)
     (G : ℝ → Mat2) (T : ℝ → Vec2) {x : ℝ} (hx : x ≤ 0) (i : Fin 2) :
     primaryAmplitude σ κ G T x i = 0 := by
   simp [primaryAmplitude, inverseCoefficients_of_nonpos σ κ G T hx]
 
+/--
+@isnad1 id=eq.1h8v.s5.393542482e62 from=translated src=- shape=04f786da vocab=a4a00d77
+-/
 theorem signedAmplitude_of_nonpos (σ τ : ℝ) (κ : Vec2)
     (G : ℝ → Mat2) (T R : ℝ → Vec2) {x : ℝ} (hx : x ≤ 0) (i : Fin 2) :
     signedAmplitude σ τ κ G T R x i = 0 := by
   simp [signedAmplitude, inverseCoefficients_of_nonpos τ κ G R hx]
 
 /-- Exact cancellation of the column exponential in the actual inverse.
-This identity includes the edge and the full zero half-line.-/
+This identity includes the edge and the full zero half-line.
+@isnad1 id=eq.1h6v.s6.6d08c111395f from=translated src=- shape=c2f505e0 vocab=b0f8db0a
+-/
 theorem inverseCoefficients_factor (σ : ℝ) (κ : Vec2)
     (G : ℝ → Mat2) (T : ℝ → Vec2) {x : ℝ} (hG : (G x).det ≠ 0) (i : Fin 2) :
     inverseCoefficients σ κ G T x i =
@@ -146,7 +180,9 @@ theorem inverseCoefficients_factor (σ : ℝ) (κ : Vec2)
       (fun j => ne_of_gt (FlatCutoff.edge_pos (κ j) hp)) i]
     rw [congrFun (FlatCutoff.edge_div_edge σ (κ i)) x]
 
-/-- Taking the square root halves the *remaining* exponential exponent.-/
+/-- Taking the square root halves the *remaining* exponential exponent.
+@isnad1 id=eq.1h6v.s6.ef92f2608e78 from=translated src=- shape=f31ac68b vocab=2bab3370
+-/
 theorem primaryAmplitude_factor (σ : ℝ) (κ : Vec2)
     (G : ℝ → Mat2) (T : ℝ → Vec2) {x : ℝ} (hG : (G x).det ≠ 0) (i : Fin 2) :
     primaryAmplitude σ κ G T x i = edge ((σ - κ i) / 2) x *
@@ -157,7 +193,9 @@ theorem primaryAmplitude_factor (σ : ℝ) (κ : Vec2)
   rfl
 
 /-- The signed update retains the explicitly computed exponential margin;
-the target `R` may have either sign.-/
+the target `R` may have either sign.
+@isnad1 id=eq.1h8v.s7.1778b72555c6 from=translated src=- shape=819f82d8 vocab=ecdba3dd
+-/
 theorem signedAmplitude_factor (σ τ : ℝ) (κ : Vec2)
     (G : ℝ → Mat2) (T R : ℝ → Vec2) {x : ℝ} (hG : (G x).det ≠ 0) (i : Fin 2) :
     signedAmplitude σ τ κ G T R x i = edge (τ - (σ + κ i) / 2) x *
@@ -177,7 +215,9 @@ theorem signedAmplitude_factor (σ τ : ℝ) (κ : Vec2)
       ring
 
 /-- Exact linearity in a scalar target factor, with no regularity or
-nonvanishing assumption on that factor.-/
+nonvanishing assumption on that factor.
+@isnad1 id=eq.0h7v.s6.e3cc6d53a94f from=translated src=- shape=c541aada vocab=bdd38015
+-/
 theorem inverseCoefficients_target_factor (σ : ℝ) (κ : Vec2)
     (G : ℝ → Mat2) (T : ℝ → Vec2) (f : ℝ → ℝ) (x : ℝ) (i : Fin 2) :
     inverseCoefficients σ κ G (fun y j => f y * T y j) x i =
@@ -186,6 +226,9 @@ theorem inverseCoefficients_target_factor (σ : ℝ) (κ : Vec2)
     dotProduct, Fin.sum_univ_two]
   ring
 
+/--
+@isnad1 id=eq.0h9v.s6.d1a1b71d8757 from=translated src=- shape=0a4b236f vocab=79a7a76c
+-/
 theorem signedAmplitude_target_factor (σ τ : ℝ) (κ : Vec2)
     (G : ℝ → Mat2) (T R : ℝ → Vec2) (f : ℝ → ℝ) (x : ℝ) (i : Fin 2) :
     signedAmplitude σ τ κ G T (fun y j => f y * R y j) x i =
@@ -194,6 +237,9 @@ theorem signedAmplitude_target_factor (σ τ : ℝ) (κ : Vec2)
   rw [inverseCoefficients_target_factor]
   ring
 
+/--
+@isnad1 id=lt.2h6v.s5.8264cdbe48ea from=translated src=- shape=109eff1a vocab=33368772
+-/
 theorem inverseCoefficients_pos {σ : ℝ} {κ : Vec2}
     {G : ℝ → Mat2} {T : ℝ → Vec2} {x : ℝ}
     (hcone : SmoothCovariance.StrictCone (G x) (T x)) (hx : 0 < x) (i : Fin 2) :
@@ -201,6 +247,9 @@ theorem inverseCoefficients_pos {σ : ℝ} {κ : Vec2}
   rw [inverseCoefficients_factor σ κ G T hcone.det_ne_zero i]
   exact mul_pos (FlatCutoff.edge_pos _ hx) (hcone.weights_pos i)
 
+/--
+@isnad1 id=lt.2h6v.s5.705a2bb45c8f from=translated src=- shape=109eff1a vocab=bbd3c3f4
+-/
 theorem primaryAmplitude_pos {σ : ℝ} {κ : Vec2}
     {G : ℝ → Mat2} {T : ℝ → Vec2} {x : ℝ}
     (hcone : SmoothCovariance.StrictCone (G x) (T x)) (hx : 0 < x) (i : Fin 2) :
@@ -208,7 +257,9 @@ theorem primaryAmplitude_pos {σ : ℝ} {κ : Vec2}
   Real.sqrt_pos.mpr (inverseCoefficients_pos hcone hx i)
 
 /-- The inverse still reconstructs its target at every real point, including
-the zero half-line where the matrix itself is singular.-/
+the zero half-line where the matrix itself is singular.
+@isnad1 id=eq.1h5v.s6.7b3c7c65e7aa from=translated src=- shape=fb2e0972 vocab=95a88952
+-/
 theorem inverse_reconstruct (σ : ℝ) (κ : Vec2)
     (G : ℝ → Mat2) (T : ℝ → Vec2) {x : ℝ} (hG : (G x).det ≠ 0) :
     (edgeMatrix κ G x).mulVec (inverseCoefficients σ κ G T x) = edgeTarget σ T x := by
@@ -222,6 +273,9 @@ theorem inverse_reconstruct (σ : ℝ) (κ : Vec2)
       Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr (edgeMatrix_det_ne_zero hG hp)),
       Matrix.one_mulVec]
 
+/--
+@isnad1 id=eq.1h5v.s6.66572f86b164 from=translated src=- shape=00f2eb81 vocab=26e11798
+-/
 theorem primary_reconstruct {σ : ℝ} {κ : Vec2}
     {G : ℝ → Mat2} {T : ℝ → Vec2} {x : ℝ}
     (hcone : SmoothCovariance.StrictCone (G x) (T x)) :
@@ -239,7 +293,9 @@ theorem primary_reconstruct {σ : ℝ} {κ : Vec2}
   rw [hs]
   exact inverse_reconstruct σ κ G T hcone.det_ne_zero
 
-/-- Exact two-sided cross covariance of the primary and signed increment.-/
+/-- Exact two-sided cross covariance of the primary and signed increment.
+@isnad1 id=eq.1h7v.s6.9a8bf0babb36 from=translated src=- shape=c078fbd1 vocab=df85c956
+-/
 theorem signed_cross_reconstruct {σ τ : ℝ} {κ : Vec2}
     {G : ℝ → Mat2} {T R : ℝ → Vec2} {x : ℝ}
     (hcone : SmoothCovariance.StrictCone (G x) (T x)) :
@@ -265,12 +321,18 @@ section Smooth
 variable {s : Set ℝ} {σ τ : ℝ} {κ : Vec2}
 variable {G : ℝ → Mat2} {T R : ℝ → Vec2}
 
+/--
+@isnad1 id=contdiff.2h5v.s7.115e40fefe59 from=translated src=- shape=ca2dd7e4 vocab=0f1a6f8a
+-/
 theorem edgeMatrix_contDiffOn
     (hG : ∀ i j, ContDiffOn ℝ ∞ (fun x => G x i j) s)
     (hκ : ∀ i, 0 < κ i) (i j : Fin 2) :
     ContDiffOn ℝ ∞ (fun x => edgeMatrix κ G x i j) s :=
   (FlatCutoff.edge_contDiff (hκ j) (n := ⊤)).contDiffOn.mul (hG i j)
 
+/--
+@isnad1 id=contdiff.2h4v.s6.8ba92446baff from=translated src=- shape=49a28114 vocab=87e8dd58
+-/
 theorem edgeTarget_contDiffOn
     (hT : ∀ i, ContDiffOn ℝ ∞ (fun x => T x i) s)
     (hσ : 0 < σ) (i : Fin 2) :
@@ -278,7 +340,9 @@ theorem edgeTarget_contDiffOn
   (FlatCutoff.edge_contDiff hσ (n := ⊤)).contDiffOn.mul (hT i)
 
 /-- Smooth inverse coefficients at the edge, proved by the surviving
-exponential factor even though the actual matrix degenerates there.-/
+exponential factor even though the actual matrix degenerates there.
+@isnad1 id=contdiff.4h6v.s7.a08d804298d1 from=translated src=- shape=a210eba8 vocab=ef240d06
+-/
 theorem inverseCoefficients_contDiffOn
     (hG : ∀ i j, ContDiffOn ℝ ∞ (fun x => G x i j) s)
     (hT : ∀ i, ContDiffOn ℝ ∞ (fun x => T x i) s)
@@ -290,6 +354,9 @@ theorem inverseCoefficients_contDiffOn
   intro x hx
   exact inverseCoefficients_factor σ κ G T (hdet x hx) i
 
+/--
+@isnad1 id=contdiff.4h6v.s7.760c98d25b20 from=translated src=- shape=bcbe4948 vocab=25250a67
+-/
 theorem primaryAmplitude_contDiffOn
     (hG : ∀ i j, ContDiffOn ℝ ∞ (fun x => G x i j) s)
     (hT : ∀ i, ContDiffOn ℝ ∞ (fun x => T x i) s)
@@ -303,7 +370,9 @@ theorem primaryAmplitude_contDiffOn
   exact primaryAmplitude_factor σ κ G T (hcone x hx).det_ne_zero i
 
 /-- Every fixed inverse-power loss is absorbed by the concrete primary
-exponential, including at zero.-/
+exponential, including at zero.
+@isnad1 id=contdiff.4h7v.s7.6b3e2d7753ac from=translated src=- shape=963e3c20 vocab=7027fb71
+-/
 theorem primaryAmplitude_div_pow_contDiffOn
     (hG : ∀ i j, ContDiffOn ℝ ∞ (fun x => G x i j) s)
     (hT : ∀ i, ContDiffOn ℝ ∞ (fun x => T x i) s)
@@ -318,7 +387,9 @@ theorem primaryAmplitude_div_pow_contDiffOn
   ring
 
 /-- The normalized signed quotient is smooth because its denominator is
-proved strictly positive from the explicit normalized cone.-/
+proved strictly positive from the explicit normalized cone.
+@isnad1 id=contdiff.4h5v.s7.ac3975c02238 from=translated src=- shape=50009174 vocab=60eab372
+-/
 theorem signed_normal_contDiffOn
     (hG : ∀ i j, ContDiffOn ℝ ∞ (fun x => G x i j) s)
     (hT : ∀ i, ContDiffOn ℝ ∞ (fun x => T x i) s)
@@ -332,6 +403,9 @@ theorem signed_normal_contDiffOn
   intro x hx
   exact mul_ne_zero (by norm_num) (ne_of_gt ((hcone x hx).amplitudes_pos i))
 
+/--
+@isnad1 id=contdiff.5h8v.s8.4d2a56612d5c from=translated src=- shape=183af659 vocab=1e51e15d
+-/
 theorem signedAmplitude_contDiffOn
     (hG : ∀ i j, ContDiffOn ℝ ∞ (fun x => G x i j) s)
     (hT : ∀ i, ContDiffOn ℝ ∞ (fun x => T x i) s)
@@ -344,6 +418,9 @@ theorem signedAmplitude_contDiffOn
   intro x hx
   exact signedAmplitude_factor σ τ κ G T R (hcone x hx).det_ne_zero i
 
+/--
+@isnad1 id=contdiff.5h9v.s8.982c750bac8e from=translated src=- shape=7fe2371d vocab=b3502550
+-/
 theorem signedAmplitude_div_pow_contDiffOn
     (hG : ∀ i j, ContDiffOn ℝ ∞ (fun x => G x i j) s)
     (hT : ∀ i, ContDiffOn ℝ ∞ (fun x => T x i) s)
@@ -358,7 +435,9 @@ theorem signedAmplitude_div_pow_contDiffOn
   ring
 
 /-- An actual signed-stress numerator with an inverse-power loss still gives
-a smooth signed amplitude. Smoothness of the singular quotient is a result.-/
+a smooth signed amplitude. Smoothness of the singular quotient is a result.
+@isnad1 id=contdiff.5h9v.s8.a245e351261e from=translated src=- shape=b91d1547 vocab=199b1cb3
+-/
 theorem signed_inverse_power_target_contDiffOn
     (hG : ∀ i j, ContDiffOn ℝ ∞ (fun x => G x i j) s)
     (hT : ∀ i, ContDiffOn ℝ ∞ (fun x => T x i) s)
@@ -375,7 +454,9 @@ theorem signed_inverse_power_target_contDiffOn
 
 /-- When a fundamental column factor is `edge λᵢ` and covariance therefore
 carries its square, the concrete condition is exactly `λᵢ < σ / 2`. A signed
-stress with the same target envelope retains the same flat exponent.-/
+stress with the same target envelope retains the same flat exponent.
+@isnad1 id=and.5h8v.s8.0394c12d1629 from=translated src=- shape=6216e22a vocab=a0b89bf1
+-/
 theorem squared_factors_smooth {lam : Vec2}
     (hG : ∀ i j, ContDiffOn ℝ ∞ (fun x => G x i j) s)
     (hT : ∀ i, ContDiffOn ℝ ∞ (fun x => T x i) s)
@@ -391,7 +472,9 @@ theorem squared_factors_smooth {lam : Vec2}
       (fun j => by linarith [hgap j]) i loss
 
 /-- The requested stricter half-exponent condition also suffices when the
-exponential appears directly in a covariance column, without a square.-/
+exponential appears directly in a covariance column, without a square.
+@isnad1 id=and.6h8v.s8.f18d9a5127dd from=translated src=- shape=33edec69 vocab=13eff251
+-/
 theorem direct_half_factors_smooth
     (hG : ∀ i j, ContDiffOn ℝ ∞ (fun x => G x i j) s)
     (hT : ∀ i, ContDiffOn ℝ ∞ (fun x => T x i) s)
@@ -409,7 +492,9 @@ theorem direct_half_factors_smooth
 end Smooth
 
 /-- A smooth function that is zero on the nonpositive half-line has every
-derivative zero at the joining point.-/
+derivative zero at the joining point.
+@isnad1 id=eq.2h2v.s6.93f00d1c1022 from=translated src=- shape=bdd92d18 vocab=2fe086d1
+-/
 theorem iteratedDeriv_zero_of_nonpos_zero {f : ℝ → ℝ}
     (hf : ContDiff ℝ ∞ f) (hzero : ∀ x ≤ 0, f x = 0) (n : ℕ) :
     iteratedDeriv n f 0 = 0 := by
@@ -434,6 +519,9 @@ section GlobalFlatness
 
 variable {σ τ : ℝ} {κ : Vec2} {G : ℝ → Mat2} {T R : ℝ → Vec2}
 
+/--
+@isnad1 id=contdiff.4h6v.s7.cd4a2b8d9f9a from=translated src=- shape=6f2c5f2d vocab=35b6defb
+-/
 theorem primaryAmplitude_div_pow_contDiff
     (hG : ∀ i j, ContDiff ℝ ∞ (fun x => G x i j))
     (hT : ∀ i, ContDiff ℝ ∞ (fun x => T x i))
@@ -444,6 +532,9 @@ theorem primaryAmplitude_div_pow_contDiff
     (fun i j => (hG i j).contDiffOn) (fun i => (hT i).contDiffOn)
     (fun x _ => hcone x) hgap i loss)
 
+/--
+@isnad1 id=contdiff.5h8v.s8.7b7223a276c4 from=translated src=- shape=d8cc2fd6 vocab=81dea637
+-/
 theorem signedAmplitude_div_pow_contDiff
     (hG : ∀ i j, ContDiff ℝ ∞ (fun x => G x i j))
     (hT : ∀ i, ContDiff ℝ ∞ (fun x => T x i))
@@ -456,7 +547,9 @@ theorem signedAmplitude_div_pow_contDiff
     (fun i => (hR i).contDiffOn) (fun x _ => hcone x) hgap i loss)
 
 /-- Actual all-order flatness of the primary, also after every fixed
-inverse-power loss, obtained from the proved smooth zero extension.-/
+inverse-power loss, obtained from the proved smooth zero extension.
+@isnad1 id=eq.4h7v.s7.fedfb39bb8d2 from=translated src=- shape=ce8ff229 vocab=be19510c
+-/
 theorem primary_weighted_derivatives_zero
     (hG : ∀ i j, ContDiff ℝ ∞ (fun x => G x i j))
     (hT : ∀ i, ContDiff ℝ ∞ (fun x => T x i))
@@ -468,6 +561,9 @@ theorem primary_weighted_derivatives_zero
   intro x hx
   simp [primaryAmplitude_of_nonpos σ κ G T hx i]
 
+/--
+@isnad1 id=eq.5h9v.s8.ac614ab48613 from=translated src=- shape=73293b06 vocab=1a6f28e6
+-/
 theorem signed_weighted_derivatives_zero
     (hG : ∀ i j, ContDiff ℝ ∞ (fun x => G x i j))
     (hT : ∀ i, ContDiff ℝ ∞ (fun x => T x i))
@@ -496,11 +592,17 @@ def parameterSigned (σ τ : ℝ) (κ : Vec2) (d : E → ℝ)
     (G : E → Mat2) (T R : E → Vec2) (z : E) : Vec2 :=
   signedAmplitude σ τ κ (fun _ => G z) (fun _ => T z) (fun _ => R z) (d z)
 
+/--
+@isnad1 id=eq.1h8v.s5.bb7738c89f3a from=translated src=- shape=2df8e138 vocab=f1db8840
+-/
 theorem parameterPrimary_of_nonpos (σ : ℝ) (κ : Vec2) (d : E → ℝ)
     (G : E → Mat2) (T : E → Vec2) {z : E} (hz : d z ≤ 0) (i : Fin 2) :
     parameterPrimary σ κ d G T z i = 0 :=
   primaryAmplitude_of_nonpos σ κ (fun _ => G z) (fun _ => T z) hz i
 
+/--
+@isnad1 id=eq.1h10v.s6.4dc5aec7a47e from=translated src=- shape=d0184cb4 vocab=23018e54
+-/
 theorem parameterSigned_of_nonpos (σ τ : ℝ) (κ : Vec2) (d : E → ℝ)
     (G : E → Mat2) (T R : E → Vec2) {z : E} (hz : d z ≤ 0) (i : Fin 2) :
     parameterSigned σ τ κ d G T R z i = 0 :=
@@ -509,7 +611,9 @@ theorem parameterSigned_of_nonpos (σ τ : ℝ) (κ : Vec2) (d : E → ℝ)
 variable [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Joint smoothness in the edge coordinate and all additional parameters,
-after any fixed inverse power of the edge coordinate.-/
+after any fixed inverse power of the edge coordinate.
+@isnad1 id=contdiff.5h9v.s7.2cd214e70eb6 from=translated src=- shape=558ba0c5 vocab=1cc3a965
+-/
 theorem parameterPrimary_div_pow_contDiffOn
     {s : Set E} {σ : ℝ} {κ : Vec2} {d : E → ℝ}
     {G : E → Mat2} {T : E → Vec2}
@@ -529,6 +633,9 @@ theorem parameterPrimary_div_pow_contDiffOn
   dsimp only [Function.comp_def]
   ring
 
+/--
+@isnad1 id=contdiff.6h11v.s8.f52a6e7686af from=translated src=- shape=97a1080b vocab=6d73eb61
+-/
 theorem parameterSigned_div_pow_contDiffOn
     {s : Set E} {σ τ : ℝ} {κ : Vec2} {d : E → ℝ}
     {G : E → Mat2} {T R : E → Vec2}

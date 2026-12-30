@@ -31,6 +31,9 @@ namespace NavierStokes.PowerMomentMatrix
 def expSum {n : ℕ} (a c : Fin n → ℝ) (t : ℝ) : ℝ :=
   ∑ j, c j * Real.exp (a j * t)
 
+/--
+@isnad1 id=hasderiv.0h4v.s6.9e3999be257e from=translated src=- shape=d4936397 vocab=fe6577d7
+-/
 theorem expSum_hasDerivAt {n : ℕ} (a c : Fin n → ℝ) (t : ℝ) :
     HasDerivAt (expSum a c) (expSum a (fun j => c j * a j) t) t := by
   apply HasDerivAt.fun_sum
@@ -39,7 +42,9 @@ theorem expSum_hasDerivAt {n : ℕ} (a c : Fin n → ℝ) (t : ℝ) :
   simp only [id_eq]
   ring
 
-/-- Shifting all exponents multiplies the exponential sum by a nonzero factor.-/
+/-- Shifting all exponents multiplies the exponential sum by a nonzero factor.
+@isnad1 id=eq.0h5v.s5.ade678e4815c from=translated src=- shape=0ec7d902 vocab=003b8bad
+-/
 theorem expSum_shift {n : ℕ} (a c : Fin n → ℝ) (s t : ℝ) :
     expSum (fun j => a j - s) c t = expSum a c t * Real.exp (-s * t) := by
   unfold expSum
@@ -49,7 +54,9 @@ theorem expSum_shift {n : ℕ} (a c : Fin n → ℝ) (s t : ℝ) :
   rw [show (a j - s) * t = a j * t + (-s * t) by ring, Real.exp_add]
   ring
 
-/-- Consecutive equal values yield strictly ordered derivative zeros.-/
+/-- Consecutive equal values yield strictly ordered derivative zeros.
+@isnad1 id=ex.3h4v.s7.be68b1457103 from=translated src=- shape=aa0bd2a9 vocab=91ea2dc9
+-/
 theorem exists_ordered_derivative_zeros {n : ℕ} (f f' : ℝ → ℝ)
     (hf : ∀ t, HasDerivAt f (f' t) t)
     (x : Fin (n + 1) → ℝ) (hx : StrictMono x) (hz : ∀ j, f (x j) = 0) :
@@ -71,7 +78,9 @@ theorem exists_ordered_derivative_zeros {n : ℕ} (f f' : ℝ → ℝ)
 /--
 An exponential sum with `n` distinct real exponents which vanishes at `n`
 strictly ordered nodes has all coefficients zero. This is the full finite
-Rolle induction, with no nonsingularity premise.-/
+Rolle induction, with no nonsingularity premise.
+@isnad1 id=eq.3h4v.s6.0101b4481e84 from=translated src=- shape=4baf1b79 vocab=89c600b0
+-/
 theorem expSum_coefficients_zero :
     ∀ (n : ℕ) (a c x : Fin n → ℝ), Function.Injective a → StrictMono x →
       (∀ j, expSum a c (x j) = 0) → c = 0 := by
@@ -121,6 +130,9 @@ theorem expSum_coefficients_zero :
 def expEvaluationMatrix {n : ℕ} (a x : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   fun i j => Real.exp (a i * x j)
 
+/--
+@isnad1 id=ne.2h3v.s5.4179801def13 from=translated src=- shape=51e36f41 vocab=6ffd0df2
+-/
 theorem expEvaluationMatrix_det_ne_zero {n : ℕ} (a x : Fin n → ℝ)
     (ha : Function.Injective a) (hx : StrictMono x) :
     (expEvaluationMatrix a x).det ≠ 0 := by
@@ -140,7 +152,9 @@ theorem expEvaluationMatrix_det_ne_zero {n : ℕ} (a x : Fin n → ℝ)
 def powerEvaluationMatrix {n : ℕ} (a x : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   fun i j => (x j) ^ (a i)
 
-/-- The generalized-power evaluation determinant is nonzero at positive ordered nodes.-/
+/-- The generalized-power evaluation determinant is nonzero at positive ordered nodes.
+@isnad1 id=ne.3h3v.s6.9c81cf709d57 from=translated src=- shape=96d186f5 vocab=6f9a464b
+-/
 theorem powerEvaluationMatrix_det_ne_zero {n : ℕ} (a x : Fin n → ℝ)
     (ha : Function.Injective a) (hx : StrictMono x) (hpos : ∀ j, 0 < x j) :
     (powerEvaluationMatrix a x).det ≠ 0 := by
@@ -155,7 +169,9 @@ theorem powerEvaluationMatrix_det_ne_zero {n : ℕ} (a x : Fin n → ℝ)
   exact expEvaluationMatrix_det_ne_zero a _ ha hlog
 
 /-- A continuous function with zero integral against a positive finite measure
-of nonzero mass on an interval has a zero in that interval.-/
+of nonzero mass on an interval has a zero in that interval.
+@isnad1 id=ex.3h4v.s7.86f09b6bcb0d from=translated src=- shape=255f823f vocab=45a76a1f
+-/
 theorem exists_zero_of_setIntegral_eq_zero
     (μ : Measure ℝ) [IsFiniteMeasure μ] (l u : ℝ) (f : ℝ → ℝ)
     (hmass : μ (Set.Icc l u) ≠ 0) (hf : ContinuousOn f (Set.Icc l u))
@@ -178,6 +194,9 @@ theorem exists_zero_of_setIntegral_eq_zero
 /-- A finite linear combination of arbitrary real powers.-/
 def powerSum {n : ℕ} (a c : Fin n → ℝ) (t : ℝ) : ℝ := ∑ i, c i * t ^ a i
 
+/--
+@isnad1 id=continuo.1h5v.s5.da5b08a4c76f from=translated src=- shape=e8d408b9 vocab=94f810a0
+-/
 theorem continuousOn_powerSum {n : ℕ} (a c : Fin n → ℝ) (l u : ℝ) (hl : 0 < l) :
     ContinuousOn (powerSum a c) (Set.Icc l u) := by
   apply continuousOn_finsetSum
@@ -193,6 +212,9 @@ def intervalMomentMatrix {n : ℕ} (a l u : Fin n → ℝ) (μ : Fin n → Measu
     Matrix (Fin n) (Fin n) ℝ :=
   fun i j => ∫ t in Set.Icc (l j) (u j), t ^ a i ∂μ j
 
+/--
+@isnad1 id=eq.1h6v.s7.859512e9461e from=translated src=- shape=dc3db45b vocab=9a63139c
+-/
 theorem integral_powerSum {n : ℕ} (a c : Fin n → ℝ) (l u : ℝ)
     (μ : Measure ℝ) [IsFiniteMeasure μ] (hl : 0 < l) :
     (∫ t in Set.Icc l u, powerSum a c t ∂μ) =
@@ -212,7 +234,9 @@ The integrated generalized-power matrix is nonsingular for any finite positive
 measures with nonzero mass on strictly separated compact positive intervals.
 This proves the moment-matrix mechanism without assuming determinant sign or
 invertibility. A zero linear combination of columns supplies one function zero
-in each interval; the Rolle theorem above then forces all coefficients to vanish.-/
+in each interval; the Rolle theorem above then forces all coefficients to vanish.
+@isnad1 id=ne.4h5v.s7.0c07461396d2 from=translated src=- shape=98b902e7 vocab=31a69ab3
+-/
 theorem intervalMomentMatrix_det_ne_zero {n : ℕ} (a l u : Fin n → ℝ)
     (μ : Fin n → Measure ℝ) [∀ j, IsFiniteMeasure (μ j)]
     (ha : Function.Injective a) (hl : ∀ j, 0 < l j)
@@ -256,7 +280,9 @@ def bumpMomentMatrix {n : ℕ} (a : Fin n → ℝ) (β : Fin n → ℝ → ℝ) 
 The ordered bump moment matrix is nonsingular. The bump hypotheses are stated
 using explicit separated compact intervals; continuity suffices, so smoothness
 is unnecessary. All finite sizes and arbitrary distinct real exponents are
-covered. No moment-determinant or inverse estimate is assumed.-/
+covered. No moment-determinant or inverse estimate is assumed.
+@isnad1 id=ne.7h5v.s7.37932239e3a9 from=translated src=- shape=a83aaa0f vocab=bba30260
+-/
 theorem bumpMomentMatrix_det_ne_zero {n : ℕ} (a l u : Fin n → ℝ)
     (β : Fin n → ℝ → ℝ) (ha : Function.Injective a)
     (hl : ∀ j, 0 < l j) (hsep : ∀ i j, i < j → u i < l j)

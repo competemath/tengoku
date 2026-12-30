@@ -39,6 +39,9 @@ def LocallyDominated (F : H → α → E) (μ : Measure α) : Prop :=
 
 variable {F : H → α → E} {μ : Measure α}
 
+/--
+@isnad1 id=integrab.2h7v.s9.8cf4078f449d from=translated src=- shape=e76138a3 vocab=bcb660ab
+-/
 theorem integrable_jet
     (h_meas : ∀ k x, AEStronglyMeasurable (jet F k x) μ)
     (h_dom : LocallyDominated F μ) (k : ℕ) (x : H) :
@@ -47,7 +50,9 @@ theorem integrable_jet
   exact hb.mono' (h_meas k x)
     (hbound.mono fun t ht => ht x (mem_ball_self hε))
 
-/-- Differentiation of every integrated genuine jet, with the correct curry map.-/
+/-- Differentiation of every integrated genuine jet, with the correct curry map.
+@isnad1 id=hasfderi.3h7v.s9.49c6e914c4be from=translated src=- shape=422d6ffa vocab=25cd07bb
+-/
 theorem hasFDerivAt_integral_jet
     (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
     (h_meas : ∀ k x, AEStronglyMeasurable (jet F k x) μ)
@@ -83,7 +88,9 @@ theorem hasFDerivAt_integral_jet
   rw [hc] at hi
   exact hi
 
-/-- The Taylor series consists of the integrated genuine derivatives.-/
+/-- The Taylor series consists of the integrated genuine derivatives.
+@isnad1 id=hasftayl.3h5v.s8.02d45d2e74c9 from=translated src=- shape=fda060dd vocab=be4674ef
+-/
 theorem hasFTaylorSeriesUpTo_integral
     (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
     (h_meas : ∀ k x, AEStronglyMeasurable (jet F k x) μ)
@@ -104,6 +111,9 @@ theorem hasFTaylorSeriesUpTo_integral
       fun x => (hasFDerivAt_integral_jet h_smooth h_meas h_dom k x).differentiableAt
     exact hd.continuous
 
+/--
+@isnad1 id=contdiff.3h5v.s8.59e2f36e713d from=translated src=- shape=e7f09b50 vocab=7187769f
+-/
 theorem contDiff_integral
     (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
     (h_meas : ∀ k x, AEStronglyMeasurable (jet F k x) μ)
@@ -111,6 +121,9 @@ theorem contDiff_integral
     ContDiff ℝ ∞ (fun x => ∫ t, F x t ∂μ) :=
   (hasFTaylorSeriesUpTo_integral h_smooth h_meas h_dom).contDiff
 
+/--
+@isnad1 id=eq.3h7v.s8.5ec5a308d744 from=translated src=- shape=21ee694a vocab=4dbf22ac
+-/
 theorem iteratedFDeriv_integral
     (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
     (h_meas : ∀ k x, AEStronglyMeasurable (jet F k x) μ)
@@ -131,6 +144,9 @@ def LocallyDominatedOn (F : H → α → E) (μ : Measure α) (s : Set H) : Prop
     ∃ bound : α → ℝ, Integrable bound μ ∧
       ∀ᵐ t ∂μ, ∀ y ∈ ball x ε, ‖jet F k y t‖ ≤ bound t
 
+/--
+@isnad1 id=integrab.3h8v.s9.2f2b67f61bf6 from=translated src=- shape=d35d3c5b vocab=f301b891
+-/
 theorem integrable_jetOn
     (h_meas : ∀ k x, x ∈ s → AEStronglyMeasurable (jet F k x) μ)
     (h_dom : LocallyDominatedOn F μ s) (k : ℕ) {x : H} (hx : x ∈ s) :
@@ -139,6 +155,9 @@ theorem integrable_jetOn
   exact hb.mono' (h_meas k x hx)
     (hbound.mono fun t ht => ht x (mem_ball_self hε))
 
+/--
+@isnad1 id=hasfderi.5h8v.s9.52fac54a2741 from=translated src=- shape=73cf84d6 vocab=751d03e3
+-/
 theorem hasFDerivAt_integral_jetOn (hs : IsOpen s)
     (h_smooth : ∀ᵐ t ∂μ, ContDiffOn ℝ ∞ (fun x => F x t) s)
     (h_meas : ∀ k x, x ∈ s → AEStronglyMeasurable (jet F k x) μ)
@@ -181,6 +200,9 @@ theorem hasFDerivAt_integral_jetOn (hs : IsOpen s)
   rw [hcomm] at hi
   exact hi
 
+/--
+@isnad1 id=hasftayl.4h6v.s8.6a0221de976f from=translated src=- shape=1701786e vocab=88cbc1e1
+-/
 theorem hasFTaylorSeriesUpToOn_integral (hs : IsOpen s)
     (h_smooth : ∀ᵐ t ∂μ, ContDiffOn ℝ ∞ (fun x => F x t) s)
     (h_meas : ∀ k x, x ∈ s → AEStronglyMeasurable (jet F k x) μ)
@@ -199,6 +221,9 @@ theorem hasFTaylorSeriesUpToOn_integral (hs : IsOpen s)
   · intro k _ x hx
     exact (hasFDerivAt_integral_jetOn hs h_smooth h_meas h_dom k hx).continuousAt.continuousWithinAt
 
+/--
+@isnad1 id=contdiff.4h6v.s8.02e94e110137 from=translated src=- shape=57f427dc vocab=791350eb
+-/
 theorem contDiffOn_integral (hs : IsOpen s)
     (h_smooth : ∀ᵐ t ∂μ, ContDiffOn ℝ ∞ (fun x => F x t) s)
     (h_meas : ∀ k x, x ∈ s → AEStronglyMeasurable (jet F k x) μ)
@@ -206,6 +231,9 @@ theorem contDiffOn_integral (hs : IsOpen s)
     ContDiffOn ℝ ∞ (fun x => ∫ t, F x t ∂μ) s :=
   (hasFTaylorSeriesUpToOn_integral hs h_smooth h_meas h_dom).contDiffOn
 
+/--
+@isnad1 id=eq.5h8v.s9.6b827e971690 from=translated src=- shape=2924e77c vocab=7497e768
+-/
 theorem iteratedFDeriv_integralOn (hs : IsOpen s)
     (h_smooth : ∀ᵐ t ∂μ, ContDiffOn ℝ ∞ (fun x => F x t) s)
     (h_meas : ∀ k x, x ∈ s → AEStronglyMeasurable (jet F k x) μ)
@@ -225,7 +253,9 @@ variable [ProperSpace H] {F : H → ℝ → E} {s : Set H} {a b : ℝ}
 
 /-- On a compact integration interval, joint continuity of the actual parameter
 jets supplies all local majorants. Properness is automatic for finite-dimensional
-real normed parameter spaces.-/
+real normed parameter spaces.
+@isnad1 id=contdiff.3h6v.s8.b193e739ab69 from=translated src=- shape=64c27626 vocab=9ae36147
+-/
 theorem contDiffOn_integral_Ioc_of_continuous_jet (hs : IsOpen s)
     (h_smooth : ∀ t ∈ Icc a b, ContDiffOn ℝ ∞ (fun x => F x t) s)
     (h_jet : ∀ k, ContinuousOn (fun z : H × ℝ => jet F k z.1 z.2) (s ×ˢ Icc a b)) :
@@ -251,6 +281,9 @@ theorem contDiffOn_integral_Ioc_of_continuous_jet (hs : IsOpen s)
     intro y hy
     exact hC (y, t) ⟨ball_subset_closedBall hy, ht.1.le, ht.2⟩
 
+/--
+@isnad1 id=contdiff.4h6v.s8.4c06cadafd3b from=translated src=- shape=d029d1ef vocab=ab0707c4
+-/
 theorem contDiffOn_intervalIntegral_of_continuous_jet (hs : IsOpen s) (hab : a ≤ b)
     (h_smooth : ∀ t ∈ Icc a b, ContDiffOn ℝ ∞ (fun x => F x t) s)
     (h_jet : ∀ k, ContinuousOn (fun z : H × ℝ => jet F k z.1 z.2) (s ×ˢ Icc a b)) :
@@ -271,6 +304,9 @@ def LocallyDominatedDeriv (F : ℝ → α → E) (μ : Measure α) : Prop :=
     Integrable bound μ ∧ ∀ᵐ t ∂μ, ∀ y ∈ ball x ε,
       ‖iteratedDeriv k (fun z => F z t) y‖ ≤ bound t
 
+/--
+@isnad1 id=locallyd.1h4v.s5.a53e165af6a0 from=translated src=- shape=62387e47 vocab=532bda34
+-/
 theorem LocallyDominatedDeriv.toLocallyDominated
     (h : LocallyDominatedDeriv F μ) : LocallyDominated F μ := by
   intro k x
@@ -278,6 +314,9 @@ theorem LocallyDominatedDeriv.toLocallyDominated
   refine ⟨ε, hε, bound, hb, ?_⟩
   simpa only [jet, norm_iteratedFDeriv_eq_norm_iteratedDeriv] using hbound
 
+/--
+@isnad1 id=aestrong.1h6v.s7.1b756679c846 from=translated src=- shape=59800a89 vocab=68669089
+-/
 theorem aestronglyMeasurable_jet_of_iteratedDeriv
     (h : ∀ k x, AEStronglyMeasurable
       (fun t => iteratedDeriv k (fun y => F y t) x) μ) :
@@ -289,7 +328,9 @@ theorem aestronglyMeasurable_jet_of_iteratedDeriv
     (h k x)
 
 /-- The scalar-parameter interface can be applied directly to a restricted
-Lebesgue measure, including `volume.restrict (Ioi 0)`.-/
+Lebesgue measure, including `volume.restrict (Ioi 0)`.
+@isnad1 id=contdiff.3h4v.s7.e94da9684e89 from=translated src=- shape=671f23a7 vocab=e6f7bdff
+-/
 theorem contDiff_integral_of_iteratedDeriv
     (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
     (h_meas : ∀ k x, AEStronglyMeasurable
@@ -299,6 +340,9 @@ theorem contDiff_integral_of_iteratedDeriv
   contDiff_integral h_smooth (aestronglyMeasurable_jet_of_iteratedDeriv h_meas)
     h_dom.toLocallyDominated
 
+/--
+@isnad1 id=eq.3h6v.s7.7a76bd7fbd32 from=translated src=- shape=e0be491d vocab=e6f7bdff
+-/
 theorem iteratedDeriv_integral
     (h_smooth : ∀ᵐ t ∂μ, ContDiff ℝ ∞ (fun x => F x t))
     (h_meas : ∀ k x, AEStronglyMeasurable

@@ -33,24 +33,42 @@ noncomputable def profileBump : ContDiffBump (1 / 2 : ℝ) where
 
 noncomputable def profile : ℝ → ℝ := profileBump
 
+/--
+@isnad1 id=contdiff.0h0v.s5.e75c20c81527 from=translated src=- shape=3cea26be vocab=438df2fb
+-/
 theorem profile_contDiff : ContDiff ℝ ∞ profile := profileBump.contDiff
 
+/--
+@isnad1 id=mem.0h1v.s4.979fd2d0c4ff from=translated src=- shape=828ff9db vocab=0632f929
+-/
 theorem profile_mem_Icc (v : ℝ) : profile v ∈ Icc (0 : ℝ) 1 :=
   ⟨profileBump.nonneg, profileBump.le_one⟩
 
+/--
+@isnad1 id=eq.1h1v.s6.e5c87ae7e299 from=translated src=- shape=e1c2f7e1 vocab=e6d30229
+-/
 theorem profile_one {v : ℝ} (hv : |v - 1 / 2| ≤ 1 / 5) : profile v = 1 := by
   apply profileBump.one_of_mem_closedBall
   simpa [Metric.mem_closedBall, Real.dist_eq, profileBump] using hv
 
+/--
+@isnad1 id=eq.1h1v.s6.586be4a39d0e from=translated src=- shape=5bd87243 vocab=e6d30229
+-/
 theorem profile_zero {v : ℝ} (hv : 1 / 3 ≤ |v - 1 / 2|) : profile v = 0 := by
   apply profileBump.zero_of_le_dist
   simpa [Real.dist_eq, profileBump] using hv
 
+/--
+@isnad1 id=eventual.1h1v.s6.f8b008a55221 from=translated src=- shape=e93393c7 vocab=67990312
+-/
 theorem profile_eventually_one {v : ℝ} (hv : |v - 1 / 2| < 1 / 5) :
     profile =ᶠ[𝓝 v] fun _ => 1 := by
   apply profileBump.eventuallyEq_one_of_mem_ball
   simpa [Metric.mem_ball, Real.dist_eq, profileBump] using hv
 
+/--
+@isnad1 id=eventual.1h1v.s6.401b03b4984d from=translated src=- shape=c964ea51 vocab=67990312
+-/
 theorem profile_eventually_zero {v : ℝ} (hv : 1 / 3 < |v - 1 / 2|) :
     profile =ᶠ[𝓝 v] fun _ => 0 := by
   apply notMem_tsupport_iff_eventuallyEq.mp
@@ -58,6 +76,9 @@ theorem profile_eventually_zero {v : ℝ} (hv : 1 / 3 < |v - 1 / 2|) :
   rw [profileBump.tsupport_eq]
   simpa [Metric.mem_closedBall, Real.dist_eq, profileBump] using (not_le.mpr hv)
 
+/--
+@isnad1 id=le.0h1v.s7.e89a67d687ed from=translated src=- shape=7ede3607 vocab=99fccf9a
+-/
 theorem profile_iteratedDeriv_support (m : ℕ) :
     support (iteratedDeriv (m + 1) profile) ⊆
       {v : ℝ | 1 / 5 ≤ |v - 1 / 2| ∧ |v - 1 / 2| ≤ 1 / 3} := by
@@ -73,12 +94,18 @@ theorem profile_iteratedDeriv_support (m : ℕ) :
     rw [(profile_eventually_zero (lt_of_not_ge h)).iteratedDeriv_eq (m + 1),
       SmoothCutoffs.iteratedDeriv_const_succ]
 
+/--
+@isnad1 id=hascompa.0h1v.s4.49adbfc63b50 from=translated src=- shape=d6a36d95 vocab=850482a5
+-/
 theorem profile_iteratedDeriv_compact (m : ℕ) :
     HasCompactSupport (iteratedDeriv m profile) := by
   induction m with
   | zero => exact profileBump.hasCompactSupport
   | succ m ih => rw [iteratedDeriv_succ]; exact ih.deriv
 
+/--
+@isnad1 id=ex.0h1v.s7.05d82631e175 from=translated src=- shape=a44aa841 vocab=5e0dea50
+-/
 theorem profile_jet_bounded (m : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ v : ℝ, ‖iteratedFDeriv ℝ m profile v‖ ≤ C := by
   obtain ⟨C, hC⟩ := (profile_iteratedDeriv_compact m).exists_bound_of_continuous
@@ -89,9 +116,15 @@ theorem profile_jet_bounded (m : ℕ) :
 
 noncomputable def slotCutoff (L : ℝ) (v : ℝ) : ℝ := profile (v / L)
 
+/--
+@isnad1 id=contdiff.0h1v.s5.9b02f8b21c7c from=translated src=- shape=0fc4d29f vocab=2f665406
+-/
 theorem slotCutoff_contDiff (L : ℝ) : ContDiff ℝ ∞ (slotCutoff L) :=
   profile_contDiff.comp (contDiff_id.div_const L)
 
+/--
+@isnad1 id=eq.0h2v.s6.f059f8d1372d from=translated src=- shape=83436dfb vocab=a56e4a28
+-/
 theorem slotCutoff_deriv (L v : ℝ) :
     deriv (slotCutoff L) v = L⁻¹ * deriv profile (v / L) := by
   have hp := (profile_contDiff.differentiable (by simp)).differentiableAt.hasDerivAt
@@ -100,6 +133,9 @@ theorem slotCutoff_deriv (L v : ℝ) :
   unfold slotCutoff
   simpa [Function.comp_def, div_eq_mul_inv, mul_comm] using hh.deriv
 
+/--
+@isnad1 id=eq.1h2v.s6.0d0b222112a7 from=translated src=- shape=38c04315 vocab=f30b2c2a
+-/
 theorem slot_normalized_distance {L : ℝ} (hL : 0 < L) (v : ℝ) :
     |v / L - 1 / 2| = |v - L / 2| / L := by
   have he : v / L - 1 / 2 = (v - L / 2) / L := by
@@ -108,6 +144,9 @@ theorem slot_normalized_distance {L : ℝ} (hL : 0 < L) (v : ℝ) :
     ring
   rw [he, abs_div, abs_of_pos hL]
 
+/--
+@isnad1 id=eq.2h2v.s6.0df1941de8cd from=translated src=- shape=e16b30da vocab=c6f93fad
+-/
 theorem slotCutoff_one {L v : ℝ} (hL : 0 < L) (hv : |v - L / 2| ≤ L / 5) :
     slotCutoff L v = 1 := by
   apply profile_one
@@ -115,6 +154,9 @@ theorem slotCutoff_one {L v : ℝ} (hL : 0 < L) (hv : |v - L / 2| ≤ L / 5) :
   apply (div_le_iff₀ hL).2
   linarith
 
+/--
+@isnad1 id=eq.2h2v.s6.9c6b92946e44 from=translated src=- shape=0cfd18cf vocab=c6f93fad
+-/
 theorem slotCutoff_zero {L v : ℝ} (hL : 0 < L) (hv : L / 3 ≤ |v - L / 2|) :
     slotCutoff L v = 0 := by
   apply profile_zero
@@ -123,7 +165,9 @@ theorem slotCutoff_zero {L v : ℝ} (hL : 0 < L) (hv : L / 3 ≤ |v - L / 2|) :
   linarith
 
 /-- The derivative error is supported strictly inside the slot and outside
-the central plateau; in particular it lies near the entry or exit.-/
+the central plateau; in particular it lies near the entry or exit.
+@isnad1 id=and.2h2v.s7.f8598d506853 from=translated src=- shape=fa077434 vocab=7c1b2ab5
+-/
 theorem slotCutoff_deriv_support {L v : ℝ} (hL : 0 < L)
     (hv : deriv (slotCutoff L) v ≠ 0) :
     L / 5 ≤ |v - L / 2| ∧ |v - L / 2| ≤ L / 3 := by
@@ -139,7 +183,9 @@ theorem slotCutoff_deriv_support {L v : ℝ} (hL : 0 < L)
   · have ht := (div_le_iff₀ hL).1 hh.2
     linarith
 
-/-- The precise Gaussian tail bound uses the full plateau radius.-/
+/-- The precise Gaussian tail bound uses the full plateau radius.
+@isnad1 id=le.3h3v.s7.6ab20db4c4dd from=translated src=- shape=2590c94e vocab=19fe2712
+-/
 theorem gaussian_off_plateau {c L v : ℝ} (hc : 0 ≤ c) (hL : 0 < L)
     (hv : L / 5 ≤ |v - L / 2|) :
     Real.exp (-c * (v - L / 2) ^ 2 / L) ≤ Real.exp (-(c / 25) * L) := by
@@ -149,7 +195,9 @@ theorem gaussian_off_plateau {c L v : ℝ} (hc : 0 ≤ c) (hL : 0 < L)
   apply (div_le_iff₀ hL).2
   nlinarith [mul_le_mul_of_nonneg_left hsq hc]
 
-/-- The square root of the actual flat edge is another member of that family.-/
+/-- The square root of the actual flat edge is another member of that family.
+@isnad1 id=eq.0h2v.s4.582411a9c9c5 from=translated src=- shape=523b9e3d vocab=edb341ed
+-/
 theorem sqrt_edge (c x : ℝ) : Real.sqrt (FlatCutoff.edge c x) = FlatCutoff.edge (c / 2) x := by
   by_cases hx : x ≤ 0
   · simp [FlatCutoff.edge_of_nonpos _ hx]
@@ -159,6 +207,9 @@ theorem sqrt_edge (c x : ℝ) : Real.sqrt (FlatCutoff.edge c x) = FlatCutoff.edg
     congr 1
     ring
 
+/--
+@isnad1 id=eq.0h4v.s5.e6d5b609fdbc from=translated src=- shape=d0f72bdd vocab=8dde7033
+-/
 theorem sqrt_zeta (cL cR R x : ℝ) :
     Real.sqrt (WeightedRadialPrimitive.zeta cL cR R x) =
       WeightedRadialPrimitive.zeta (cL / 2) (cR / 2) R x := by
@@ -167,7 +218,9 @@ theorem sqrt_zeta (cL cR R x : ℝ) :
   rfl
 
 /-- A single constant covers the entire slow shell, including approach to
-either edge.  This is derived from the constructed `FlatCutoff.edge`.-/
+either edge.  This is derived from the constructed `FlatCutoff.edge`.
+@isnad1 id=ex.2h4v.s6.d0a245b2b175 from=translated src=- shape=d3fd8908 vocab=e731da31
+-/
 theorem sqrt_zeta_inverse_power_bounded {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
     (R : ℝ) (k : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ Ioo (0 : ℝ) R,
       Real.sqrt (WeightedRadialPrimitive.zeta cL cR R x) *
@@ -184,7 +237,9 @@ theorem sqrt_zeta_inverse_power_bounded {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < 
 
 /-! ## Exponential decay along the actual bands -/
 
-/-- An elementary global bound, including the finite initial part of a sequence.-/
+/-- An elementary global bound, including the finite initial part of a sequence.
+@isnad1 id=le.2h3v.s6.d7b476e78e5b from=translated src=- shape=e633e05a vocab=135158ca
+-/
 theorem polynomial_exp_bound {c : ℝ} (hc : 0 < c) (p : ℕ) {x : ℝ} (hx : 0 ≤ x) :
     (1 + x) ^ p * Real.exp (-c * x) ≤
       ((p.factorial : ℝ) / c ^ p) * Real.exp c := by
@@ -202,6 +257,9 @@ theorem polynomial_exp_bound {c : ℝ} (hc : 0 < c) (p : ℕ) {x : ℝ} (hx : 0 
         (Real.exp (c * (1 + x)) * Real.exp (-c * x)) := by ring
     _ = _ := by rw [← Real.exp_add]; congr 2; ring
 
+/--
+@isnad1 id=eq.0h2v.s5.11b0077c4d0c from=translated src=- shape=a7b64c4e vocab=ba57a172
+-/
 theorem Q_rpow_eq_exp (N : ℝ) (n : ℕ) :
     ChartScales.Q n ^ N = Real.exp (-(N * Real.log 2) * (n : ℝ)) := by
   unfold ChartScales.Q SlotColoring.dyadicQ
@@ -211,7 +269,9 @@ theorem Q_rpow_eq_exp (N : ℝ) (n : ℕ) :
   ring
 
 /-- Every polynomial in `S=n²` times a Gaussian tail is bounded by every
-real power of the actual dyadic `Q=2⁻ⁿ`. No asymptotic surrogate is used.-/
+real power of the actual dyadic `Q=2⁻ⁿ`. No asymptotic surrogate is used.
+@isnad1 id=ex.1h3v.s6.771dc01c3e38 from=translated src=- shape=602bf00a vocab=7ea066fb
+-/
 theorem gaussian_beats_Q_power {c : ℝ} (hc : 0 < c) (p : ℕ) (N : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
       (1 + ChartScales.S n) ^ p * Real.exp (-c * ChartScales.S n) ≤
@@ -246,12 +306,17 @@ theorem gaussian_beats_Q_power {c : ℝ} (hc : 0 < c) (p : ℕ) (N : ℝ) :
       exact polynomial_exp_bound (by linarith : 0 < c / 2) p (sq_nonneg (n : ℝ))
     _ = _ := by ring
 
+/--
+@isnad1 id=le.2h4v.s6.0fc08ea95de2 from=translated src=- shape=cf5d1c1c vocab=dac704fb
+-/
 theorem gaussian_length_comparison {c κ L S : ℝ} (hc : 0 ≤ c) (hL : κ * S ≤ L) :
     Real.exp (-(c / 25) * L) ≤ Real.exp (-(c * κ / 25) * S) := by
   apply Real.exp_le_exp.2
   nlinarith [mul_le_mul_of_nonneg_left hL hc]
 
-/-- A fixed power loss consumes only half of a Gaussian tail.-/
+/-- A fixed power loss consumes only half of a Gaussian tail.
+@isnad1 id=ex.1h2v.s6.e22878c9b86d from=translated src=- shape=2feaec0b vocab=7cce8834
+-/
 theorem fixed_power_gaussian_bound {c : ℝ} (hc : 0 < c) (r : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
       ChartScales.Q n ^ r * Real.exp (-c * ChartScales.S n) ≤
@@ -281,6 +346,9 @@ theorem fixed_power_gaussian_bound {c : ℝ} (hc : 0 < c) (r : ℝ) :
 variable {D E : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/--
+@isnad1 id=ex.1h2v.s8.c527ccea722c from=translated src=- shape=7fbc9b3a vocab=23f102be
+-/
 theorem finite_jet_bounds {g : ℝ → ℝ}
     (hb : ∀ j : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ x, ‖iteratedFDeriv ℝ j g x‖ ≤ C)
     (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧ ∀ j ≤ m, ∀ x, ‖iteratedFDeriv ℝ j g x‖ ≤ C := by
@@ -291,18 +359,30 @@ theorem finite_jet_bounds {g : ℝ → ℝ}
   exact (hb j x).trans (Finset.single_le_sum (fun i _ => hC i)
     (Finset.mem_range.mpr (Nat.lt_succ_of_le hj)))
 
+/--
+@isnad1 id=contdiff.0h0v.s5.07c20d8f3f95 from=translated src=- shape=cf5b4983 vocab=ec335728
+-/
 theorem profileDeriv_contDiff : ContDiff ℝ ∞ (deriv profile) :=
   (contDiff_infty_iff_deriv.mp profile_contDiff).2
 
+/--
+@isnad1 id=ex.0h1v.s7.53668ecb26f5 from=translated src=- shape=ea3c50b3 vocab=42758450
+-/
 theorem profileDeriv_jet_bounded (m : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x, ‖iteratedFDeriv ℝ m (deriv profile) x‖ ≤ C := by
   obtain ⟨C, hC, hb⟩ := profile_jet_bounded (m + 1)
   refine ⟨C, hC, fun x => ?_⟩
   simpa only [norm_iteratedFDeriv_eq_norm_iteratedDeriv, iteratedDeriv_succ'] using hb x
 
+/--
+@isnad1 id=contdiff.0h0v.s5.5de79cd37b2e from=translated src=- shape=09ff254a vocab=aa009996
+-/
 theorem omittedProfile_contDiff : ContDiff ℝ ∞ (fun x => 1 - profile x) :=
   contDiff_const.sub profile_contDiff
 
+/--
+@isnad1 id=ex.0h1v.s7.0d0238a39779 from=translated src=- shape=12305284 vocab=9bdf7ece
+-/
 theorem omittedProfile_jet_bounded (m : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x, ‖iteratedFDeriv ℝ m (fun y => 1 - profile y) x‖ ≤ C := by
   cases m with
@@ -320,6 +400,9 @@ theorem omittedProfile_jet_bounded (m : ℕ) :
     rw [iteratedDeriv_fun_neg, norm_neg]
     simpa only [norm_iteratedFDeriv_eq_norm_iteratedDeriv] using hb x
 
+/--
+@isnad1 id=le.1h6v.s9.82bc1994f141 from=translated src=- shape=9cd9ec64 vocab=b0d52750
+-/
 theorem norm_affine_comp_jet_le {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g)
     (A : D →L[ℝ] ℝ) (b : ℝ) (x : D) (j : ℕ) :
     ‖iteratedFDeriv ℝ j (fun y => g (b + A y)) x‖ ≤
@@ -337,7 +420,9 @@ theorem norm_affine_comp_jet_le {g : ℝ → ℝ} (hg : ContDiff ℝ ∞ g)
 open WeightedClasses
 
 /-- The offset never enters the bound. Thus translated copies have the same
-constants, even when their centers differ by arbitrarily many periods.-/
+constants, even when their centers differ by arbitrarily many periods.
+@isnad1 id=unweight.3h5v.s9.745dcf3c0ee0 from=translated src=- shape=9d24f9cd vocab=515ed26d
+-/
 theorem affine_profile_memClass (s : StripData D) {g : ℝ → ℝ}
     (hg : ContDiff ℝ ∞ g)
     (hb : ∀ j : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ x, ‖iteratedFDeriv ℝ j g x‖ ≤ C)
@@ -374,12 +459,18 @@ noncomputable def cutoffError (L : ℝ) (θ : D → ℝ) (u f : D → E) (x : D)
   (L⁻¹ * deriv profile (θ x)) • u x + (1 - profile (θ x)) • f x
 
 omit [NormedAddCommGroup D] [NormedSpace ℝ D] in
+/--
+@isnad1 id=eq.0h7v.s8.0d914acfb386 from=translated src=- shape=9bd592f5 vocab=650ccc50
+-/
 theorem cutoffError_eq_slot (L : ℝ) (v : D → ℝ) (u f : D → E) (x : D) :
     cutoffError L (fun y => v y / L) u f x =
       deriv (slotCutoff L) (v x) • u x + (1 - slotCutoff L (v x)) • f x := by
   rw [slotCutoff_deriv]
   rfl
 
+/--
+@isnad1 id=contdiff.3h7v.s7.91c78efb7765 from=translated src=- shape=301f6897 vocab=47c93862
+-/
 theorem cutoffError_contDiffOn {U : Set D} (L : ℝ) {θ : D → ℝ} {u f : D → E}
     (hθ : ContDiffOn ℝ ∞ θ U) (hu : ContDiffOn ℝ ∞ u U) (hf : ContDiffOn ℝ ∞ f U) :
     ContDiffOn ℝ ∞ (cutoffError L θ u f) U := by
@@ -387,6 +478,9 @@ theorem cutoffError_contDiffOn {U : Set D} (L : ℝ) {θ : D → ℝ} {u f : D �
     ((contDiffOn_const.sub (profile_contDiff.comp_contDiffOn hθ)).smul hf)
 
 omit [NormedSpace ℝ D] in
+/--
+@isnad1 id=eventual.2h7v.s7.f27a04bb983c from=translated src=- shape=a1540111 vocab=24cc02fb
+-/
 theorem cutoffError_eventually_zero (L : ℝ) {θ : D → ℝ} (u f : D → E) {x : D}
     (hθ : ContinuousAt θ x) (hx : |θ x - 1 / 2| < 1 / 5) :
     cutoffError L θ u f =ᶠ[𝓝 x] fun _ => 0 := by
@@ -397,6 +491,9 @@ theorem cutoffError_eventually_zero (L : ℝ) {θ : D → ℝ} (u f : D → E) {
   have hdy' : deriv profile (θ y) = 0 := by simpa using hdy
   simp [cutoffError, hy', hdy']
 
+/--
+@isnad1 id=eq.2h8v.s8.d832ef1886ea from=translated src=- shape=b2ffc49e vocab=0da3c961
+-/
 theorem cutoffError_jet_zero_on_plateau (L : ℝ) {θ : D → ℝ} (u f : D → E) {x : D}
     (hθ : ContinuousAt θ x) (hx : |θ x - 1 / 2| < 1 / 5) (j : ℕ) :
     iteratedFDeriv ℝ j (cutoffError L θ u f) x = 0 := by
@@ -407,7 +504,9 @@ theorem cutoffError_jet_zero_on_plateau (L : ℝ) {θ : D → ℝ} (u f : D → 
     he'.iteratedFDerivWithin_eq (𝕜 := ℝ) he.self_of_nhds j
 
 /-- This class bound is derived by all-order Leibniz, from the actual wave
-and source classes and the constructed cutoff profile.-/
+and source classes and the constructed cutoff profile.
+@isnad1 id=waveclas.4h10v.s8.ea1b492ee77b from=translated src=- shape=e7fb62ba vocab=9c948a4d
+-/
 theorem cutoffError_mem_wave {s : StripData D} {P : ℕ → D → ℝ} {α : ℝ}
     {u f : ℕ → D → E} (hu : WaveClass s P α u) (hf : WaveClass s P α f)
     (L : ℕ → ℝ) (A : ℕ → D →L[ℝ] ℝ) (b : ℕ → ℝ)
@@ -440,6 +539,9 @@ structure FlatEdges (s : StripData D) where
   zeta_le : ∀ x ∈ s.domain,
     s.zeta x ≤ WeightedRadialPrimitive.zeta leftDecay rightDecay width (position x)
 
+/--
+@isnad1 id=ex.0h4v.s6.c5f18243b3bf from=translated src=- shape=c8001c66 vocab=7065e3f9
+-/
 theorem FlatEdges.uniform_weight {s : StripData D} (e : FlatEdges s) (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ s.domain,
       Real.sqrt (s.zeta x) * (max 1 (s.delta x)⁻¹) ^ k ≤ C := by
@@ -484,20 +586,31 @@ noncomputable def cutoff {s : StripData D} (g : SlotFamily s) (n : ℕ) (x : D) 
 noncomputable def error {s : StripData D} (g : SlotFamily s) (u f : ℕ → D → E)
     (n : ℕ) : D → E := cutoffError (g.length n) (g.coordinate n) (u n) (f n)
 
+/--
+@isnad1 id=contdiff.0h4v.s5.a205329f18cc from=translated src=- shape=90a76835 vocab=a8efca63
+-/
 theorem coordinate_contDiff {s : StripData D} (g : SlotFamily s) (n : ℕ) :
     ContDiff ℝ ∞ (g.coordinate n) := contDiff_const.add (g.linear n).contDiff
 
+/--
+@isnad1 id=unweight.0h3v.s5.9f317a83f018 from=translated src=- shape=9c2ec036 vocab=82c3b708
+-/
 theorem cutoff_memClass {s : StripData D} (g : SlotFamily s) :
     UnweightedClass s 0 g.cutoff :=
   affine_profile_memClass s profile_contDiff profile_jet_bounded g.linear g.offset g.linear_bound
 
+/--
+@isnad1 id=waveclas.2h8v.s6.53f289d0e03f from=translated src=- shape=4c7612b3 vocab=0c3ba943
+-/
 theorem error_mem_wave {s : StripData D} (g : SlotFamily s) {P : ℕ → D → ℝ}
     {α : ℝ} {u f : ℕ → D → E} (hu : WaveClass s P α u) (hf : WaveClass s P α f) :
     WaveClass s P α (g.error u f) :=
   cutoffError_mem_wave hu hf g.length g.linear g.offset g.linear_bound g.inverse_length_bound
 
 /-- The derivative in a direction with `D(v)=1` is the exact coefficient
-used in the retained cutoff error, because `v=L θ`.-/
+used in the retained cutoff error, because `v=L θ`.
+@isnad1 id=eq.1h6v.s8.97eea141b613 from=translated src=- shape=79e512d4 vocab=5016c3d2
+-/
 theorem cutoff_directional {s : StripData D} (g : SlotFamily s) (n : ℕ) (x w : D)
     (hw : g.linear n w = (g.length n)⁻¹) :
     fderiv ℝ (g.cutoff n) x w =
@@ -511,6 +624,9 @@ theorem cutoff_directional {s : StripData D} (g : SlotFamily s) (n : ℕ) (x w :
   unfold cutoff
   simpa [hw, mul_comm, Function.comp_def] using he
 
+/--
+@isnad1 id=eq.1h9v.s9.801ebce98612 from=translated src=- shape=c3762dec vocab=0686a34e
+-/
 theorem error_eq_directional {s : StripData D} (g : SlotFamily s) (u f : ℕ → D → E)
     (n : ℕ) (x w : D) (hw : g.linear n w = (g.length n)⁻¹) :
     g.error u f n x =
@@ -520,7 +636,9 @@ theorem error_eq_directional {s : StripData D} (g : SlotFamily s) (u f : ℕ →
 
 /-- Uniform polynomial-times-Gaussian bound for the two exact cutoff products.
 The only field estimates assumed are the original wave/source classes and
-the Gaussian upper bound for their common envelope.-/
+the Gaussian upper bound for their common envelope.
+@isnad1 id=ex.4h12v.s8.3799b7b40325 from=translated src=- shape=6cb18c97 vocab=d80b2d13
+-/
 theorem error_gaussian_bound {s : StripData D} (g : SlotFamily s)
     (edges : FlatEdges s) (scales : BandScaleControl s)
     {P : ℕ → D → ℝ} {α c : ℝ} {u f : ℕ → D → E}
@@ -597,7 +715,9 @@ theorem error_gaussian_bound {s : StripData D} (g : SlotFamily s)
       rw [show c * g.length_scale / 25 / 2 = c * g.length_scale / 50 by ring]
       ring
 
-/-- Every prescribed dyadic power is gained, for all actual stripped jets.-/
+/-- Every prescribed dyadic power is gained, for all actual stripped jets.
+@isnad1 id=ex.4h13v.s8.c02e9b4f9a29 from=translated src=- shape=8272a207 vocab=211edfd8
+-/
 theorem error_stripped_bound {s : StripData D} (g : SlotFamily s)
     (edges : FlatEdges s) (scales : BandScaleControl s)
     {P : ℕ → D → ℝ} {α c : ℝ} {u f : ℕ → D → E}
@@ -619,7 +739,9 @@ theorem error_stripped_bound {s : StripData D} (g : SlotFamily s)
     _ = _ := by ring
 
 /-- The excluded field belongs to every unweighted decay class. Its bound
-has polynomial degree zero, so no inverse-edge factor remains hidden.-/
+has polynomial degree zero, so no inverse-edge factor remains hidden.
+@isnad1 id=unweight.4h12v.s7.fc69ac6d6c92 from=translated src=- shape=da3146a4 vocab=7a43c3cb
+-/
 theorem error_all_gains {s : StripData D} (g : SlotFamily s)
     (edges : FlatEdges s) (scales : BandScaleControl s)
     {P : ℕ → D → ℝ} {α c : ℝ} {u f : ℕ → D → E}
@@ -637,7 +759,9 @@ theorem error_all_gains {s : StripData D} (g : SlotFamily s)
 end SlotFamily
 
 /-- The true native slot length is uniformly comparable from below to
-`1+n²`; finitely many small bands are included by a finite minimum.-/
+`1+n²`; finitely many small bands are included by a finite minimum.
+@isnad1 id=ex.2h2v.s6.93aebc8a4baf from=translated src=- shape=9745baf5 vocab=c2f6ce28
+-/
 theorem native_slot_length_lower (r0 h : ℝ) (hr0 : 0 < r0) (hh : 0 ≤ h) :
     ∃ κ : ℝ, 0 < κ ∧ ∀ n : ℕ,
       κ * (1 + ChartScales.S n) ≤ ChartScales.slotLength r0 h n := by
@@ -696,10 +820,16 @@ noncomputable def actualSlotFamily (s : StripData D) (r0 h : ℝ)
     apply le_trans _ (hκ.2 n)
     nlinarith [hκ.1]
 
+/--
+@isnad1 id=eq.2h7v.s6.1b31d79b6b04 from=translated src=- shape=1cde90e1 vocab=138ec3b3
+-/
 @[simp] theorem actualSlotFamily_length (s : StripData D) (r0 h : ℝ)
     (hr0 : 0 < r0) (hh : 0 ≤ h) (η : D →L[ℝ] ℝ) (center : ℕ → ℝ) (n : ℕ) :
     (actualSlotFamily s r0 h hr0 hh η center).length n = ChartScales.slotLength r0 h n := rfl
 
+/--
+@isnad1 id=eq.2h8v.s7.815f5f7dc200 from=translated src=- shape=529f07b9 vocab=98f2a18e
+-/
 theorem actualSlotFamily_coordinate (s : StripData D) (r0 h : ℝ)
     (hr0 : 0 < r0) (hh : 0 ≤ h) (η : D →L[ℝ] ℝ) (center : ℕ → ℝ) (n : ℕ) (x : D) :
     (actualSlotFamily s r0 h hr0 hh η center).coordinate n x =
@@ -708,6 +838,9 @@ theorem actualSlotFamily_coordinate (s : StripData D) (r0 h : ℝ)
   simp only [_root_.smul_apply, smul_eq_mul]
   ring
 
+/--
+@isnad1 id=eq.2h8v.s7.3c7e409a4a3d from=translated src=- shape=3feec469 vocab=5379fc9e
+-/
 theorem actualSlotFamily_cutoff (s : StripData D) (r0 h : ℝ)
     (hr0 : 0 < r0) (hh : 0 ≤ h) (η : D →L[ℝ] ℝ) (center : ℕ → ℝ) (n : ℕ) (x : D) :
     (actualSlotFamily s r0 h hr0 hh η center).cutoff n x =
@@ -725,6 +858,9 @@ noncomputable def referenceSlotEnvelope (lam u L θ : ℝ) : ℝ :=
     GaussianEnvelope.envelope (GaussianEnvelope.referenceRate lam u L) (L / 2) (L * θ)
   else 0
 
+/--
+@isnad1 id=le.3h4v.s7.df90799f1aea from=translated src=- shape=4bbbafa5 vocab=c5a26870
+-/
 theorem referenceSlotEnvelope_bound {lam u L : ℝ}
     (hlam : 0 < lam) (hu : 0 < u) (hL : 0 < L) (θ : ℝ) :
     referenceSlotEnvelope lam u L θ ≤
@@ -742,6 +878,9 @@ theorem referenceSlotEnvelope_bound {lam u L : ℝ}
 
 namespace SlotFamily
 
+/--
+@isnad1 id=contdiff.2h7v.s6.63b9ee1a3f41 from=translated src=- shape=dc40870c vocab=b31d5515
+-/
 theorem error_contDiff {s : StripData D} (g : SlotFamily s) {u f : ℕ → D → E}
     (hu : ∀ n, ContDiff ℝ ∞ (u n)) (hf : ∀ n, ContDiff ℝ ∞ (f n)) (n : ℕ) :
     ContDiff ℝ ∞ (g.error u f n) := by
@@ -751,7 +890,9 @@ theorem error_contDiff {s : StripData D} (g : SlotFamily s) {u f : ℕ → D →
 
 /-- The fundamental need only be smooth in the open slot. Away from that
 slot the exact error agrees locally with the smooth source. This avoids any
-smoothness assertion for a clamped ODE extension across its endpoints.-/
+smoothness assertion for a clamped ODE extension across its endpoints.
+@isnad1 id=contdiff.2h7v.s7.04fa54d435b4 from=translated src=- shape=65e2b15c vocab=69babe33
+-/
 theorem error_contDiff_of_slot {s : StripData D} (g : SlotFamily s) {u f : ℕ → D → E}
     (hu : ∀ n, ContDiffOn ℝ ∞ (u n) {x | g.coordinate n x ∈ Ioo (0 : ℝ) 1})
     (hf : ∀ n, ContDiff ℝ ∞ (f n)) (n : ℕ) :
@@ -788,7 +929,9 @@ theorem error_contDiff_of_slot {s : StripData D} (g : SlotFamily s) {u f : ℕ �
 open PhysicalGraphBounds ProblemStatement
 
 /-- Every fixed physical derivative retains arbitrarily high decay powers.
-The loss is supplied by the proved physical graph theorem.-/
+The loss is supplied by the proved physical graph theorem.
+@isnad1 id=ex.9h15v.s12.d4ff6f9f7f61 from=translated src=- shape=8165c31d vocab=406daf44
+-/
 theorem error_physical_bound {s : StripData LiftPoint} (g : SlotFamily s)
     (edges : FlatEdges s) (scales : BandScaleControl s)
     {P : ℕ → LiftPoint → ℝ} {α c : ℝ} {u f : ℕ → LiftPoint → E}
@@ -813,7 +956,9 @@ theorem error_physical_bound {s : StripData LiftPoint} (g : SlotFamily s)
   simpa only [add_sub_cancel_right] using hb
 
 /-- Big-O formulation along any sequence of physical points in the controlled
-annulus and slow domain.  The derivative order and power are arbitrary.-/
+annulus and slow domain.  The derivative order and power are arbitrary.
+@isnad1 id=isbigo.10h16v.s12.f912ef76a9ee from=translated src=- shape=39955db0 vocab=703b0c98
+-/
 theorem error_physical_isBigO {s : StripData LiftPoint} (g : SlotFamily s)
     (edges : FlatEdges s) (scales : BandScaleControl s)
     {P : ℕ → LiftPoint → ℝ} {α c : ℝ} {u f : ℕ → LiftPoint → E}
@@ -839,7 +984,9 @@ theorem error_physical_isBigO {s : StripData LiftPoint} (g : SlotFamily s)
   simpa only [Real.norm_eq_abs, abs_of_pos (Real.rpow_pos_of_pos hQ N)] using hh
 
 /-- The same result for the actual oscillatory carrier. The phase estimates
-are the primitive estimates consumed by `carrier_class_physical_bound`.-/
+are the primitive estimates consumed by `carrier_class_physical_bound`.
+@isnad1 id=ex.12h17v.s12.640fca3698f0 from=translated src=- shape=3327dc4f vocab=ed3257e3
+-/
 theorem error_carrier_physical_bound {s : StripData LiftPoint} (g : SlotFamily s)
     (edges : FlatEdges s) (scales : BandScaleControl s)
     {P : ℕ → LiftPoint → ℝ} {α c : ℝ} {u f : ℕ → LiftPoint → ℂ}
@@ -869,7 +1016,9 @@ theorem error_carrier_physical_bound {s : StripData LiftPoint} (g : SlotFamily s
   simpa only [add_sub_cancel_right] using hh
 
 /-- Version with the manuscript's actual native phase, polar charts and
-rounded carrier. No phase-derivative hypothesis replaces the base-field jets.-/
+rounded carrier. No phase-derivative hypothesis replaces the base-field jets.
+@isnad1 id=ex.15h20v.s12.18fd13f781d5 from=translated src=- shape=60f4321b vocab=f0acaefe
+-/
 theorem error_native_carrier_physical_bound {s : StripData LiftPoint} (g : SlotFamily s)
     (edges : FlatEdges s) (scales : BandScaleControl s)
     {Penv : ℕ → LiftPoint → ℝ} {α c : ℝ} {u f : ℕ → LiftPoint → ℂ}
@@ -923,6 +1072,9 @@ noncomputable def omittedSource {s : StripData D} (g : SlotFamily s)
     (f : ℕ → D → E) (n : ℕ) (x : D) : E :=
   (1 - profile (g.coordinate n x)) • f n x
 
+/--
+@isnad1 id=eq.0h8v.s6.6c1bccfa6b7a from=translated src=- shape=204555a7 vocab=a01a8d72
+-/
 theorem error_eq_sum {s : StripData D} (g : SlotFamily s) (u f : ℕ → D → E)
     (n : ℕ) (x : D) :
     g.error u f n x = g.derivativeError u n x + g.omittedSource f n x := rfl
@@ -933,6 +1085,9 @@ private theorem jet_eq_zero_of_eventually {u : D → E} {x : D}
   simpa only [iteratedFDerivWithin_univ, iteratedFDeriv_fun_zero, Pi.zero_apply] using
     he'.iteratedFDerivWithin_eq (𝕜 := ℝ) he.self_of_nhds j
 
+/--
+@isnad1 id=le.0h7v.s8.daadd677a4af from=translated src=- shape=d6f71bbf vocab=058e3894
+-/
 theorem derivativeError_jet_support {s : StripData D} (g : SlotFamily s)
     (u : ℕ → D → E) (n j : ℕ) :
     support (iteratedFDeriv ℝ j (g.derivativeError u n)) ⊆
@@ -959,7 +1114,9 @@ theorem derivativeError_jet_support {s : StripData D} (g : SlotFamily s)
 
 /-- Both transition collars, with the exact normalized slot endpoints. This
 holds for every actual parameter jet, without any regularity needed of `u`
-where the multiplier vanishes on a neighborhood.-/
+where the multiplier vanishes on a neighborhood.
+@isnad1 id=mem.1h8v.s9.c65fa5052b78 from=translated src=- shape=03d83b88 vocab=33bb9b87
+-/
 theorem derivativeError_jet_near_ends {s : StripData D} (g : SlotFamily s)
     (u : ℕ → D → E) (n j : ℕ) {x : D}
     (hx : iteratedFDeriv ℝ j (g.derivativeError u n) x ≠ 0) :
@@ -974,6 +1131,9 @@ theorem derivativeError_jet_near_ends {s : StripData D} (g : SlotFamily s)
     right
     constructor <;> linarith [hb.1, hb.2]
 
+/--
+@isnad1 id=le.0h7v.s8.3d9ce5ae47cd from=translated src=- shape=3cbe9019 vocab=1e7b7708
+-/
 theorem omittedSource_jet_support {s : StripData D} (g : SlotFamily s)
     (f : ℕ → D → E) (n j : ℕ) :
     support (iteratedFDeriv ℝ j (g.omittedSource f n)) ⊆
@@ -989,6 +1149,9 @@ theorem omittedSource_jet_support {s : StripData D} (g : SlotFamily s)
   have hy' : profile (g.coordinate n y) = 1 := hy
   simp [omittedSource, hy']
 
+/--
+@isnad1 id=ex.3h11v.s8.1712d21f91fd from=translated src=- shape=34cd2c49 vocab=425877f6
+-/
 theorem derivativeError_gaussian_bound {s : StripData D} (g : SlotFamily s)
     (edges : FlatEdges s) (scales : BandScaleControl s)
     {P : ℕ → D → ℝ} {α c : ℝ} {u : ℕ → D → E}
@@ -1006,6 +1169,9 @@ theorem derivativeError_gaussian_bound {s : StripData D} (g : SlotFamily s)
   have hb := g.error_gaussian_bound edges scales hu hz hc hP m
   rwa [he] at hb
 
+/--
+@isnad1 id=ex.3h11v.s8.278bf7909f6d from=translated src=- shape=34cd2c49 vocab=087268b2
+-/
 theorem omittedSource_gaussian_bound {s : StripData D} (g : SlotFamily s)
     (edges : FlatEdges s) (scales : BandScaleControl s)
     {P : ℕ → D → ℝ} {α c : ℝ} {f : ℕ → D → E}
@@ -1024,7 +1190,9 @@ theorem omittedSource_gaussian_bound {s : StripData D} (g : SlotFamily s)
   rwa [he] at hb
 
 /-- Full all-gain specialization to the actually constructed reference
-Gaussian envelope. Only the proved original wave classes are inputs.-/
+Gaussian envelope. Only the proved original wave classes are inputs.
+@isnad1 id=unweight.4h12v.s7.5d964b48a55a from=translated src=- shape=18e2ad75 vocab=6c81b3cc
+-/
 theorem reference_error_all_gains {s : StripData D} (g : SlotFamily s)
     (edges : FlatEdges s) (scales : BandScaleControl s)
     {lam v α : ℝ} (hlam : 0 < lam) (hv : 0 < v) {u f : ℕ → D → E}

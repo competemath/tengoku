@@ -24,6 +24,9 @@ open Finset Set
 
 variable {E : Type*} [NormedAddCommGroup E]
 
+/--
+@isnad1 id=le.2h6v.s6.85032b6c5cb8 from=translated src=- shape=c2810797 vocab=b884de4e
+-/
 theorem displacement_comp_le (X Y : E → E) {M δ : ℝ}
     (hX : ∀ x, ‖X x - x‖ ≤ M) (hY : ∀ x, ‖Y x - x‖ ≤ δ) (x : E) :
     ‖X (Y x) - x‖ ≤ M + δ := by
@@ -36,7 +39,9 @@ theorem displacement_comp_le (X Y : E → E) {M δ : ℝ}
 omit [NormedAddCommGroup E] in
 /-- A transported quantity that starts supported in `K` remains supported in
 the region containing its transported labels. Only preservation of zero is
-needed; the transported quantity need not be constant along trajectories.-/
+needed; the transported quantity need not be constant along trajectories.
+@isnad1 id=le.4h8v.s6.e526d411403e from=translated src=- shape=1c6fdfb5 vocab=deea3041
+-/
 theorem support_subset_of_transport {F : Type*} [Zero F]
     (X Y : E → E) (w₀ w : E → F) {K L : Set E}
     (hright : ∀ x, X (Y x) = x) (hmap : MapsTo X K L)
@@ -62,6 +67,9 @@ variable {Time : Type*} (H : ℕ → Time → Prop)
   (hsmall : ∀ n t, H (n + 1) t → ∀ x, ‖Y n t x - x‖ ≤ δ n)
 
 include hbase hnest hstep hsmall in
+/--
+@isnad1 id=le.3h12v.s8.503100dfa611 from=translated src=- shape=b781614b vocab=0f3e12fd
+-/
 theorem stage_displacement_le_partial_sum (n : ℕ) (t : Time) (ht : H n t) (x : E) :
     ‖X n t x - x‖ ≤ M + ∑ i ∈ range n, δ i := by
   induction n generalizing x with
@@ -72,6 +80,9 @@ theorem stage_displacement_le_partial_sum (n : ℕ) (t : Time) (ht : H n t) (x :
       (fun y => ih (hnest n t ht) y) (hsmall n t ht) x
 
 include hbase hnest hstep hsmall in
+/--
+@isnad1 id=le.4h13v.s8.e13166973d92 from=translated src=- shape=5fb7e439 vocab=0f3e12fd
+-/
 theorem stage_displacement_le_of_partial_sums {C : ℝ}
     (hC : ∀ n, ∑ i ∈ range n, δ i ≤ C)
     (n : ℕ) (t : Time) (ht : H n t) (x : E) :
@@ -80,6 +91,9 @@ theorem stage_displacement_le_of_partial_sums {C : ℝ}
     (add_le_add le_rfl (hC n))
 
 include hbase hnest hstep hsmall in
+/--
+@isnad1 id=mapsto.4h13v.s8.e9be05fa6f4f from=translated src=- shape=7cf42ae1 vocab=230e99de
+-/
 theorem stage_mapsTo_closedBall_of_partial_sums {C : ℝ}
     (hC : ∀ n, ∑ i ∈ range n, δ i ≤ C)
     (R : ℝ) (n : ℕ) (t : Time) (ht : H n t) :
@@ -94,6 +108,9 @@ theorem stage_mapsTo_closedBall_of_partial_sums {C : ℝ}
     _ = R + M + C := (add_assoc _ _ _).symm
 
 include hbase hnest hstep hsmall in
+/--
+@isnad1 id=le.5h12v.s8.381ea03114c4 from=translated src=- shape=903edaa1 vocab=7d45de0b
+-/
 theorem stage_displacement_le_tsum (hδ : Summable δ) (hδ0 : ∀ n, 0 ≤ δ n)
     (n : ℕ) (t : Time) (ht : H n t) (x : E) :
     ‖X n t x - x‖ ≤ M + ∑' i, δ i := by
@@ -101,6 +118,9 @@ theorem stage_displacement_le_tsum (hδ : Summable δ) (hδ0 : ∀ n, 0 ≤ δ n
     (add_le_add le_rfl (hδ.sum_le_tsum (range n) (fun i _ => hδ0 i)))
 
 include hbase hnest hstep hsmall in
+/--
+@isnad1 id=mapsto.5h12v.s8.265cf95e9b5e from=translated src=- shape=500919cd vocab=b2f77fd0
+-/
 theorem stage_mapsTo_closedBall (hδ : Summable δ) (hδ0 : ∀ n, 0 ≤ δ n)
     (R : ℝ) (n : ℕ) (t : Time) (ht : H n t) :
     MapsTo (X n t) (Metric.closedBall 0 R) (Metric.closedBall 0 (R + M + ∑' i, δ i)) := by

@@ -29,15 +29,23 @@ smoothness across the endpoint is claimed for this function alone.-/
 def leftExtension {V : Type*} (a : ℝ) (L : V) (f : ℝ → V) (x : ℝ) : V :=
   if x < a then f x else L
 
+/--
+@isnad1 id=eq.1h5v.s4.89a15761e0da from=translated src=- shape=ccfb8e36 vocab=ea2d7494
+-/
 theorem leftExtension_of_lt {V : Type*} {a x : ℝ} {L : V} {f : ℝ → V}
     (hx : x < a) : leftExtension a L f x = f x := by
   simp only [leftExtension, ite_eq_left hx]
 
+/--
+@isnad1 id=eq.0h4v.s4.aad66387e024 from=translated src=- shape=127aa131 vocab=ca238238
+-/
 @[simp] theorem leftExtension_at {V : Type*} (a : ℝ) (L : V) (f : ℝ → V) :
     leftExtension a L f a = L := by
   simp only [leftExtension, lt_self_iff_false, ite_false]
 
-/-- The assigned endpoint value makes the extension continuous from the left.-/
+/-- The assigned endpoint value makes the extension continuous from the left.
+@isnad1 id=continuo.1h4v.s5.e8e78c7cd6ac from=translated src=- shape=d2b88a19 vocab=fe7ebb1a
+-/
 theorem continuousWithinAt_leftExtension {V : Type*} [TopologicalSpace V]
     {a : ℝ} {L : V} {f : ℝ → V}
     (hf : Tendsto f (𝓝[<] a) (𝓝 L)) :
@@ -53,7 +61,9 @@ section Normed
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- Altering the endpoint and the right side does not change an interior
-left derivative.-/
+left derivative.
+@isnad1 id=hasderiv.2h6v.s6.e6aeed0125a3 from=translated src=- shape=83b02800 vocab=ec1583df
+-/
 theorem hasDerivAt_leftExtension {a x : ℝ} {L v : V} {f : ℝ → V}
     (hx : x < a) (hf : HasDerivAt f v x) :
     HasDerivAt (leftExtension a L f) v x := by
@@ -62,7 +72,9 @@ theorem hasDerivAt_leftExtension {a x : ℝ} {L v : V} {f : ℝ → V}
   exact leftExtension_of_lt hy
 
 /-- The mean-value theorem identifies the derivative at the endpoint from
-the separate limits of the curve and its derivative.-/
+the separate limits of the curve and its derivative.
+@isnad1 id=hasderiv.3h6v.s7.12dd32c55da3 from=translated src=- shape=4e567f93 vocab=9e02350a
+-/
 theorem hasDerivWithinAt_leftExtension_endpoint {a : ℝ} {L L' : V}
     {f f' : ℝ → V}
     (hderiv : ∀ x < a, HasDerivAt f (f' x) x)
@@ -78,7 +90,9 @@ theorem hasDerivWithinAt_leftExtension_endpoint {a : ℝ} {L L' : V}
   exact (hasDerivAt_leftExtension (L := L) hx (hderiv x hx)).deriv.symm
 
 /-- Every extended member of a successive-derivative family has the next
-extended member as its derivative throughout the closed left half-line.-/
+extended member as its derivative throughout the closed left half-line.
+@isnad1 id=hasderiv.3h6v.s7.e010d76cfe7c from=translated src=- shape=f0f96a2e vocab=a9f4a261
+-/
 theorem hasDerivWithinAt_extended_family {a : ℝ} {f : ℕ → ℝ → V} {L : ℕ → V}
     (hderiv : ∀ n : ℕ, ∀ x < a, HasDerivAt (f n) (f (n + 1) x) x)
     (hlim : ∀ n : ℕ, Tendsto (f n) (𝓝[<] a) (𝓝 (L n)))
@@ -93,7 +107,9 @@ theorem hasDerivWithinAt_extended_family {a : ℝ} {f : ℕ → ℝ → V} {L : 
     exact hasDerivWithinAt_leftExtension_endpoint (hderiv n) (hlim n) (hlim (n + 1))
 
 /-- The actual iterated derivatives of the extended original curve agree,
-on the full closed half-line, with the given successive-derivative family.-/
+on the full closed half-line, with the given successive-derivative family.
+@isnad1 id=eqon.2h5v.s7.0b28f98027aa from=translated src=- shape=db25d407 vocab=0ea7a241
+-/
 theorem iteratedDerivWithin_leftExtension {a : ℝ} {f : ℕ → ℝ → V} {L : ℕ → V}
     (hderiv : ∀ n : ℕ, ∀ x < a, HasDerivAt (f n) (f (n + 1) x) x)
     (hlim : ∀ n : ℕ, Tendsto (f n) (𝓝[<] a) (𝓝 (L n))) (n : ℕ) :
@@ -113,7 +129,9 @@ theorem iteratedDerivWithin_leftExtension {a : ℝ} {f : ℕ → ℝ → V} {L :
           (uniqueDiffOn_Iic a x hx)
 
 /-- Finite limits of every successive derivative imply genuine `C∞`
-regularity up to the endpoint. Closed-side smoothness is the conclusion.-/
+regularity up to the endpoint. Closed-side smoothness is the conclusion.
+@isnad1 id=contdiff.2h4v.s7.062c7abaf045 from=translated src=- shape=cb50207a vocab=fb7b9b96
+-/
 theorem contDiffOn_leftExtension {a : ℝ} {f : ℕ → ℝ → V} {L : ℕ → V}
     (hderiv : ∀ n : ℕ, ∀ x < a, HasDerivAt (f n) (f (n + 1) x) x)
     (hlim : ∀ n : ℕ, Tendsto (f n) (𝓝[<] a) (𝓝 (L n))) :
@@ -124,7 +142,9 @@ theorem contDiffOn_leftExtension {a : ℝ} {f : ℕ → ℝ → V} {L : ℕ → 
     (fun y hy => iteratedDerivWithin_leftExtension hderiv hlim n hy) hx).differentiableWithinAt
 
 /-- Each member of the successive-derivative family, not only its zeroth
-member, extends smoothly to the closed left half-line.-/
+member, extends smoothly to the closed left half-line.
+@isnad1 id=contdiff.2h5v.s7.24463534c885 from=translated src=- shape=645a19c9 vocab=fb7b9b96
+-/
 theorem all_leftExtensions_contDiffOn {a : ℝ} {f : ℕ → ℝ → V} {L : ℕ → V}
     (hderiv : ∀ n : ℕ, ∀ x < a, HasDerivAt (f n) (f (n + 1) x) x)
     (hlim : ∀ n : ℕ, Tendsto (f n) (𝓝[<] a) (𝓝 (L n))) (k : ℕ) :
@@ -137,7 +157,9 @@ theorem all_leftExtensions_contDiffOn {a : ℝ} {f : ℕ → ℝ → V} {L : ℕ
     contDiffOn_leftExtension hshift (fun n => hlim (k + n))
 
 /-- The limiting data are exactly the endpoint jets of the constructed
-closed-side smooth curve.-/
+closed-side smooth curve.
+@isnad1 id=eq.2h5v.s7.44956a1d1ec0 from=translated src=- shape=4f54ebcc vocab=275ebe7a
+-/
 theorem endpoint_jets_eq_limits {a : ℝ} {f : ℕ → ℝ → V} {L : ℕ → V}
     (hderiv : ∀ n : ℕ, ∀ x < a, HasDerivAt (f n) (f (n + 1) x) x)
     (hlim : ∀ n : ℕ, Tendsto (f n) (𝓝[<] a) (𝓝 (L n))) (n : ℕ) :
@@ -146,7 +168,9 @@ theorem endpoint_jets_eq_limits {a : ℝ} {f : ℕ → ℝ → V} {L : ℕ → V
     iteratedDerivWithin_leftExtension hderiv hlim n (le_refl a)
 
 /-- A constructive existence statement for a smooth left endpoint extension
-with exactly the limiting jets. It asserts no extension to an open right side.-/
+with exactly the limiting jets. It asserts no extension to an open right side.
+@isnad1 id=ex.2h4v.s7.252fd6fd93e2 from=translated src=- shape=56881e1e vocab=0abc51b2
+-/
 theorem exists_smooth_left_extension {a : ℝ} {f : ℕ → ℝ → V} {L : ℕ → V}
     (hderiv : ∀ n : ℕ, ∀ x < a, HasDerivAt (f n) (f (n + 1) x) x)
     (hlim : ∀ n : ℕ, Tendsto (f n) (𝓝[<] a) (𝓝 (L n))) :
@@ -156,7 +180,9 @@ theorem exists_smooth_left_extension {a : ℝ} {f : ℕ → ℝ → V} {L : ℕ 
     contDiffOn_leftExtension hderiv hlim, endpoint_jets_eq_limits hderiv hlim⟩
 
 /-- Explicit bridge to the gluing theorem. A right branch is a concrete input
-with its own smoothness and jet equalities; its existence is not asserted.-/
+with its own smoothness and jet equalities; its existence is not asserted.
+@isnad1 id=contdiff.4h5v.s7.1cc36162725d from=translated src=- shape=72129891 vocab=021da71c
+-/
 theorem contDiff_glue_of_left_limits {a : ℝ} {f : ℕ → ℝ → V} {L : ℕ → V}
     {right : ℝ → V}
     (hderiv : ∀ n : ℕ, ∀ x < a, HasDerivAt (f n) (f (n + 1) x) x)

@@ -10,7 +10,9 @@ namespace NavierStokes.AxisRootPressureBounds
 
 open Set NaturalAxisData
 
-/-- The root margin retains the square of the pressure-prefix amplitude.-/
+/-- The root margin retains the square of the pressure-prefix amplitude.
+@isnad1 id=lt.6h5v.s7.d4e4e3dea5bd from=translated src=- shape=7cd18460 vocab=3dbee8d3
+-/
 theorem Z_at_root_pressure_lower {h j η B : ℝ} {P : ℝ → ℝ}
     (p : NaturalAxisRange.Parameters h j) (hB : 2 ≤ B)
     (hη : η ∈ Ioo (-j / 4) (-j / 5)) (hz : H h j η = 0)

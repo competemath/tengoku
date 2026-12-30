@@ -35,18 +35,30 @@ noncomputable def lower (P : Patch) (j : Fin 3) : ℝ :=
 noncomputable def upper (P : Patch) (j : Fin 3) : ℝ :=
   P.left + (2 * (j.val : ℝ) + 2) * (P.right - P.left) / 7
 
+/--
+@isnad1 id=lt.0h2v.s4.b6e32904759f from=translated src=- shape=2c957ad2 vocab=366cb422
+-/
 theorem lower_gt_left (P : Patch) (j : Fin 3) : P.left < lower P j := by
   fin_cases j <;> simp only [lower] <;>
     norm_num <;> linarith [P.ordered]
 
+/--
+@isnad1 id=lt.0h2v.s4.03cf94881e19 from=translated src=- shape=7221b653 vocab=cd718889
+-/
 theorem lower_lt_upper (P : Patch) (j : Fin 3) : lower P j < upper P j := by
   dsimp [lower, upper]
   nlinarith [P.ordered]
 
+/--
+@isnad1 id=lt.0h2v.s4.e1a0784f5d7d from=translated src=- shape=ff332cb1 vocab=3b80edca
+-/
 theorem upper_lt_right (P : Patch) (j : Fin 3) : upper P j < P.right := by
   fin_cases j <;> simp only [upper] <;>
     norm_num <;> linarith [P.ordered]
 
+/--
+@isnad1 id=le.1h3v.s5.6765e9ff0a17 from=translated src=- shape=550b3cf3 vocab=ccd038d5
+-/
 theorem intervals_separated (P : Patch) (i j : Fin 3) (hij : i < j) :
     upper P i ≤ lower P j := by
   fin_cases i <;> fin_cases j <;> norm_num at hij <;> norm_num <;>
@@ -55,19 +67,34 @@ theorem intervals_separated (P : Patch) (i j : Fin 3) (hij : i < j) :
 noncomputable def bump (P : Patch) (j : Fin 3) : ℝ → ℝ :=
   LocalizedMomentRepair.bump (lower P j) (upper P j)
 
+/--
+@isnad1 id=contdiff.0h2v.s5.c1b592796c21 from=translated src=- shape=a8576aa2 vocab=ba657569
+-/
 theorem bump_contDiff (P : Patch) (j : Fin 3) : ContDiff ℝ ∞ (bump P j) :=
   LocalizedMomentRepair.bump_contDiff _ _
 
+/--
+@isnad1 id=le.0h3v.s4.6025cef3fde2 from=translated src=- shape=a6b1c916 vocab=4c9d2c59
+-/
 theorem bump_nonneg (P : Patch) (j : Fin 3) (x : ℝ) : 0 ≤ bump P j x :=
   LocalizedMomentRepair.bump_nonneg _ _ _
 
+/--
+@isnad1 id=le.0h3v.s4.1a37bafdf7c7 from=translated src=- shape=79894345 vocab=4c9d2c59
+-/
 theorem bump_le_one (P : Patch) (j : Fin 3) (x : ℝ) : bump P j x ≤ 1 :=
   LocalizedMomentRepair.bump_le_one _ _ _
 
+/--
+@isnad1 id=le.0h2v.s5.0f969b34d7a4 from=translated src=- shape=71a6320c vocab=c24dfc33
+-/
 theorem bump_tsupport (P : Patch) (j : Fin 3) :
     tsupport (bump P j) ⊆ Ioo (lower P j) (upper P j) :=
   LocalizedMomentRepair.bump_tsupport_subset_open _ _ (lower_lt_upper P j)
 
+/--
+@isnad1 id=le.0h2v.s4.a6976fd1d6ab from=translated src=- shape=62c36adc vocab=5fd3521e
+-/
 theorem bump_support_patch (P : Patch) (j : Fin 3) :
     support (bump P j) ⊆ Icc P.left P.right := by
   intro x hx
@@ -75,6 +102,9 @@ theorem bump_support_patch (P : Patch) (j : Fin 3) :
   exact ⟨(lower_gt_left P j).le.trans ht.1.le,
     ht.2.le.trans (upper_lt_right P j).le⟩
 
+/--
+@isnad1 id=eq.1h4v.s5.6696212a320e from=translated src=- shape=538c9059 vocab=808bbbb9
+-/
 theorem bumps_disjoint (P : Patch) (i j : Fin 3) (hij : i ≠ j) (x : ℝ) :
     bump P i x * bump P j x = 0 := by
   by_cases hi : bump P i x = 0
@@ -92,10 +122,16 @@ theorem bumps_disjoint (P : Patch) (i j : Fin 3) (hij : i ≠ j) (x : ℝ) :
 noncomputable def correction (P : Patch) (c : Coeff) (x : ℝ) : ℝ :=
   ∑ j, c j * bump P j x
 
+/--
+@isnad1 id=contdiff.0h2v.s5.e3d1d6ff114f from=translated src=- shape=9a2ad87d vocab=c7f23edf
+-/
 theorem correction_contDiff (P : Patch) (c : Coeff) :
     ContDiff ℝ ∞ (correction P c) :=
   ContDiff.sum (fun j _ => contDiff_const.mul (bump_contDiff P j))
 
+/--
+@isnad1 id=le.0h2v.s4.6defbb210c62 from=translated src=- shape=925e71ee vocab=88410d31
+-/
 theorem correction_support (P : Patch) (c : Coeff) :
     support (correction P c) ⊆ Icc P.left P.right := by
   intro x hx
@@ -108,6 +144,9 @@ theorem correction_support (P : Patch) (c : Coeff) :
     exact hnot (bump_support_patch P j hn)
   simp [hb]
 
+/--
+@isnad1 id=le.0h2v.s4.a6afc7da22bd from=translated src=- shape=925e71ee vocab=9498a4f8
+-/
 theorem correction_tsupport (P : Patch) (c : Coeff) :
     tsupport (correction P c) ⊆ Ioo P.left P.right := by
   have hs : support (correction P c) ⊆ LocalizedMomentRepair.repairRegion (lower P) (upper P) := by
@@ -129,10 +168,16 @@ theorem correction_tsupport (P : Patch) (c : Coeff) :
   obtain ⟨j, hj⟩ := mem_iUnion.mp hm
   exact ⟨(lower_gt_left P j).trans hj.1, hj.2.trans (upper_lt_right P j)⟩
 
+/--
+@isnad1 id=hascompa.0h2v.s4.040b5b86cbcc from=translated src=- shape=dffb4191 vocab=34e07d22
+-/
 theorem correction_hasCompactSupport (P : Patch) (c : Coeff) :
     HasCompactSupport (correction P c) :=
   HasCompactSupport.of_support_subset_isCompact isCompact_Icc (correction_support P c)
 
+/--
+@isnad1 id=integrab.2h3v.s6.6dafca65756d from=translated src=- shape=dd2adfd0 vocab=a38a6e95
+-/
 theorem weighted_integrable (P : Patch) (s : ℝ) (g : ℝ → ℝ)
     (hg : Continuous g) (hs : support g ⊆ Icc P.left P.right) :
     Integrable (fun x => x ^ s * g x) := by
@@ -148,10 +193,16 @@ theorem weighted_integrable (P : Patch) (s : ℝ) (g : ℝ → ℝ)
   intro x hx
   exact Or.inl (ne_of_gt (P.left_pos.trans_le hx.1))
 
+/--
+@isnad1 id=integrab.0h3v.s6.c4c467f6abb4 from=translated src=- shape=ff0eae22 vocab=d8d7d8c5
+-/
 theorem weighted_bump_integrable (P : Patch) (s : ℝ) (j : Fin 3) :
     Integrable (fun x => x ^ s * bump P j x) :=
   weighted_integrable P s _ (bump_contDiff P j).continuous (bump_support_patch P j)
 
+/--
+@isnad1 id=integrab.0h3v.s6.cc51b1c0eecc from=translated src=- shape=2b0a62a9 vocab=d8d7d8c5
+-/
 theorem weighted_bump_sq_integrable (P : Patch) (s : ℝ) (j : Fin 3) :
     Integrable (fun x => x ^ s * (bump P j x) ^ 2) := by
   apply weighted_integrable P s _ ((bump_contDiff P j).continuous.pow 2)
@@ -160,6 +211,9 @@ theorem weighted_bump_sq_integrable (P : Patch) (s : ℝ) (j : Fin 3) :
   intro hz
   exact hx (by simp [hz])
 
+/--
+@isnad1 id=eq.0h3v.s6.621baddf0a2a from=translated src=- shape=0422f09b vocab=51c3400c
+-/
 theorem correction_square (P : Patch) (c : Coeff) (x : ℝ) :
     (correction P c x) ^ 2 = ∑ j, (c j) ^ 2 * (bump P j x) ^ 2 := by
   have h01 := bumps_disjoint P 0 1 (by decide) x
@@ -180,6 +234,9 @@ noncomputable def bumpMoment (P : Patch) (s : ℝ) (j : Fin 3) : ℝ :=
 noncomputable def squareMoment (P : Patch) (s : ℝ) (j : Fin 3) : ℝ :=
   ∫ x, x ^ s * (bump P j x) ^ 2
 
+/--
+@isnad1 id=eq.0h3v.s6.98d735380e7b from=translated src=- shape=2e4880ff vocab=decb66b1
+-/
 theorem correction_moment (P : Patch) (s : ℝ) (c : Coeff) :
     (∫ x, x ^ s * correction P c x) = ∑ j, c j * bumpMoment P s j := by
   have hf : (fun x => x ^ s * correction P c x) =
@@ -194,6 +251,9 @@ theorem correction_moment (P : Patch) (s : ℝ) (c : Coeff) :
   · intro j _
     exact (weighted_bump_integrable P s j).const_mul _
 
+/--
+@isnad1 id=eq.0h3v.s7.a611edef94b5 from=translated src=- shape=e18ccf22 vocab=73552d8d
+-/
 theorem correction_square_moment (P : Patch) (s : ℝ) (c : Coeff) :
     (∫ x, x ^ s * (correction P c x) ^ 2) = ∑ j, (c j) ^ 2 * squareMoment P s j := by
   have hf : (fun x => x ^ s * (correction P c x) ^ 2) =
@@ -212,6 +272,9 @@ noncomputable def slope (lam : ℝ) : ℝ := -1 / 2 - lam
 
 noncomputable def powers (lam : ℝ) : Coeff := ![-1 + slope lam, slope lam, 1 / 2]
 
+/--
+@isnad1 id=injectiv.1h1v.s4.c1abd563c127 from=translated src=- shape=eb0f1ebe vocab=7ab44490
+-/
 theorem powers_injective (lam : ℝ) (hlam : 0 ≤ lam) : Injective (powers lam) := by
   intro i j hij
   fin_cases i <;> fin_cases j <;> norm_num [powers, slope] at hij <;> norm_num <;> linarith
@@ -219,10 +282,15 @@ theorem powers_injective (lam : ℝ) (hlam : 0 ≤ lam) : Injective (powers lam)
 noncomputable def linearMatrix (P : Patch) (lam : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   LocalizedMomentRepair.matrix (powers lam) (lower P) (upper P)
 
+/--
+@isnad1 id=eq.0h4v.s4.cebe0efc775f from=translated src=- shape=34d33ccc vocab=009dfbe4
+-/
 theorem linearMatrix_entry (P : Patch) (lam : ℝ) (i j : Fin 3) :
     linearMatrix P lam i j = bumpMoment P (powers lam i) j := rfl
 
-/-- The three powers are those of pressure, energy, and angular momentum.-/
+/-- The three powers are those of pressure, energy, and angular momentum.
+@isnad1 id=ne.1h2v.s5.92a6e5ebbd2b from=translated src=- shape=252f9729 vocab=a8da06b7
+-/
 theorem linearMatrix_det_ne_zero (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam) :
     (linearMatrix P lam).det ≠ 0 :=
   LocalizedMomentRepair.matrix_det_ne_zero (powers lam) (lower P) (upper P)
@@ -243,6 +311,9 @@ noncomputable def linearEquiv (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam) :
         rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _
           (isUnit_iff_ne_zero.mpr (linearMatrix_det_ne_zero P lam hlam)), Matrix.one_mulVec] }
 
+/--
+@isnad1 id=eq.1h3v.s8.2cdcc0b5b123 from=translated src=- shape=bd98ce52 vocab=016f50cc
+-/
 theorem linearEquiv_apply (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam) (c : Coeff) :
     linearEquiv P lam hlam c = (linearMatrix P lam).mulVec c := rfl
 
@@ -269,6 +340,9 @@ noncomputable def quadraticCLM (P : Patch) : Coeff →L[ℝ] Coeff →L[ℝ] Coe
     ((LinearMap.toContinuousLinearMap (𝕜 := ℝ) (E := Coeff) (F' := Coeff)).toLinearMap.comp
       (quadraticBilin P))
 
+/--
+@isnad1 id=eq.0h3v.s10.18e2f241d246 from=translated src=- shape=1163dd7a vocab=acb8e1cb
+-/
 theorem quadraticCLM_apply (P : Patch) (c d : Coeff) :
     quadraticCLM P c d =
       ![(1 / 2) * ∑ j, squareMoment P (-1) j * c j * d j,
@@ -280,6 +354,9 @@ noncomputable def baseProfile (lam x : ℝ) : ℝ := x ^ slope lam
 noncomputable def weightedChange (P : Patch) (lam : ℝ) (c : Coeff) (w x : ℝ) : ℝ :=
   x ^ w * ((baseProfile lam x + correction P c x) ^ 2 - (baseProfile lam x) ^ 2) / 2
 
+/--
+@isnad1 id=eq.0h5v.s6.ffc76d60f9e6 from=translated src=- shape=789b83f5 vocab=2d7f8fee
+-/
 theorem weightedChange_identity (P : Patch) (lam : ℝ) (c : Coeff) (w x : ℝ) :
     weightedChange P lam c w x =
       x ^ (w + slope lam) * correction P c x + x ^ w * (correction P c x) ^ 2 / 2 := by
@@ -290,10 +367,16 @@ theorem weightedChange_identity (P : Patch) (lam : ℝ) (c : Coeff) (w x : ℝ) 
   unfold weightedChange baseProfile
   ring
 
+/--
+@isnad1 id=integrab.0h3v.s5.d4332885abe3 from=translated src=- shape=6efd56be vocab=0a29804b
+-/
 theorem weighted_correction_integrable (P : Patch) (s : ℝ) (c : Coeff) :
     Integrable (fun x => x ^ s * correction P c x) :=
   weighted_integrable P s _ (correction_contDiff P c).continuous (correction_support P c)
 
+/--
+@isnad1 id=integrab.0h3v.s6.f589d9dccda9 from=translated src=- shape=1b15c1b6 vocab=8908ff9e
+-/
 theorem weighted_correction_sq_integrable (P : Patch) (s : ℝ) (c : Coeff) :
     Integrable (fun x => x ^ s * (correction P c x) ^ 2) := by
   apply weighted_integrable P s _ ((correction_contDiff P c).continuous.pow 2)
@@ -302,12 +385,18 @@ theorem weighted_correction_sq_integrable (P : Patch) (s : ℝ) (c : Coeff) :
   intro hz
   exact hx (by simp [hz])
 
+/--
+@isnad1 id=integrab.0h4v.s5.1696d4397cdd from=translated src=- shape=560db3f0 vocab=589dfa1b
+-/
 theorem weightedChange_integrable (P : Patch) (lam : ℝ) (c : Coeff) (w : ℝ) :
     Integrable (weightedChange P lam c w) := by
   simp only [funext (weightedChange_identity P lam c w)]
   exact (weighted_correction_integrable P (w + slope lam) c).add
     ((weighted_correction_sq_integrable P w c).div_const 2)
 
+/--
+@isnad1 id=eq.0h4v.s7.e918a937622f from=translated src=- shape=0cb7633b vocab=0d277eab
+-/
 theorem weightedChange_integral (P : Patch) (lam : ℝ) (c : Coeff) (w : ℝ) :
     (∫ x, weightedChange P lam c w x) =
       (∑ j, c j * bumpMoment P (w + slope lam) j) +
@@ -323,6 +412,9 @@ noncomputable def momentMap (P : Patch) (lam : ℝ) (c : Coeff) : Coeff :=
     ∫ x, weightedChange P lam c 0 x,
     ∫ x, x ^ (1 / 2 : ℝ) * correction P c x]
 
+/--
+@isnad1 id=eq.1h3v.s11.22f027594472 from=translated src=- shape=afa640ea vocab=0ae42e18
+-/
 theorem momentMap_identity (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam) (c : Coeff) :
     linearEquiv P lam hlam c + quadraticCLM P c c = momentMap P lam c := by
   rw [linearEquiv_apply, quadraticCLM_apply]
@@ -331,6 +423,9 @@ theorem momentMap_identity (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam) (c : Coeff
     simp [momentMap, weightedChange_integral, correction_moment, Matrix.mulVec, dotProduct,
       linearMatrix_entry, powers, Fin.sum_univ_three] <;> ring
 
+/--
+@isnad1 id=eq.0h4v.s6.ff6d045a9766 from=translated src=- shape=5e71f70f vocab=ef8f915c
+-/
 theorem correction_iteratedDeriv (P : Patch) (c : Coeff) (k : ℕ) (x : ℝ) :
     iteratedDeriv k (correction P c) x = ∑ j, c j * iteratedDeriv k (bump P j) x := by
   change iteratedDeriv k (fun y => ∑ j, c j * bump P j y) x = _
@@ -343,6 +438,9 @@ theorem correction_iteratedDeriv (P : Patch) (c : Coeff) (k : ℕ) (x : ℝ) :
     (c j) ((bump_contDiff P j).of_le
       (by exact_mod_cast (le_top : (k : ℕ∞) ≤ ⊤))).contDiffAt
 
+/--
+@isnad1 id=ex.0h2v.s6.68f780a1b0f7 from=translated src=- shape=199c3e7b vocab=b9c40937
+-/
 theorem correction_derivative_bound (P : Patch) (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (c : Coeff) (x : ℝ),
       |iteratedDeriv k (correction P c) x| ≤ C * ‖c‖ := by
@@ -364,6 +462,9 @@ theorem correction_derivative_bound (P : Patch) (k : ℕ) :
       simpa only [Real.norm_eq_abs] using norm_le_pi_norm c j
     _ = (∑ j, C j) * ‖c‖ := by rw [← Finset.mul_sum, mul_comm]
 
+/--
+@isnad1 id=ex.0h1v.s7.9cf9dc8ba953 from=translated src=- shape=be239c8b vocab=f8e3fbed
+-/
 theorem correction_first_jet_bound (P : Patch) :
     ∃ D : ℝ, 0 < D ∧ ∀ (c : Coeff) (x : ℝ),
       |correction P c x| ≤ D * ‖c‖ ∧ |deriv (correction P c) x| ≤ D * ‖c‖ := by
@@ -375,9 +476,15 @@ theorem correction_first_jet_bound (P : Patch) :
       (hb₁ c x).trans (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg c))
     simpa only [iteratedDeriv_one] using ht
 
+/--
+@isnad1 id=lt.1h2v.s4.c8da4dedd0ae from=translated src=- shape=61bdc3e7 vocab=d93aa872
+-/
 theorem baseProfile_positive (lam : ℝ) {x : ℝ} (hx : 0 < x) :
     0 < baseProfile lam x := Real.rpow_pos_of_pos hx _
 
+/--
+@isnad1 id=ex.0h2v.s5.6edcdc33488a from=translated src=- shape=6cd9c0b4 vocab=f4fb5165
+-/
 theorem baseProfile_lower_bound (P : Patch) (lam : ℝ) :
     ∃ m : ℝ, 0 < m ∧ ∀ x ∈ Icc P.left P.right, m ≤ baseProfile lam x := by
   apply isCompact_Icc.exists_forall_le'
@@ -388,7 +495,9 @@ theorem baseProfile_lower_bound (P : Patch) (lam : ℝ) :
     exact baseProfile_positive lam (P.left_pos.trans_le hx.1)
 
 /-- A single smooth inverse repairs all three actual moments and has uniform
-value, derivative, and spatial first-jet bounds. Smallness also preserves positivity.-/
+value, derivative, and spatial first-jet bounds. Smallness also preserves positivity.
+@isnad1 id=ex.1h2v.s10.4e6981401e1d from=translated src=- shape=031cae67 vocab=625992ee
+-/
 theorem exists_normalized_compensation (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam) :
     ∃ (g : Coeff → Coeff) (ε C : ℝ), 0 < ε ∧ 0 < C ∧
       ContDiffOn ℝ ∞ g (Metric.ball 0 ε) ∧ g 0 = 0 ∧
@@ -466,16 +575,24 @@ noncomputable def correctionCLM (P : Patch) (x : ℝ) : Coeff →L[ℝ] ℝ :=
         simp only [correction, Pi.smul_apply, smul_eq_mul, mul_assoc, Finset.mul_sum,
           RingHom.id_apply] }
 
+/--
+@isnad1 id=eq.0h3v.s7.468f5e580f83 from=translated src=- shape=3d0082cc vocab=5cfe97ea
+-/
 theorem correctionCLM_apply (P : Patch) (x : ℝ) (c : Coeff) :
     correctionCLM P x c = correction P c x := rfl
 
+/--
+@isnad1 id=eq.1h4v.s8.2ea0be29a65e from=translated src=- shape=2f8e47f3 vocab=190ef8c3
+-/
 theorem correction_parameter_deriv (P : Patch) {c : ℝ → Coeff} {η : ℝ}
     (hc : DifferentiableAt ℝ c η) (x : ℝ) :
     deriv (fun s => correction P (c s) x) η = correction P (deriv c η) x :=
   ((correctionCLM P x).hasFDerivAt.comp_hasDerivAt η hc.hasDerivAt).deriv
 
 /-- Composition with the debt gives the true parameter derivative, with no
-regularity hypothesis on a previously chosen solution branch.-/
+regularity hypothesis on a previously chosen solution branch.
+@isnad1 id=le.4h5v.s10.ab6e9a005c46 from=translated src=- shape=d5332600 vocab=a9d3479e
+-/
 theorem composed_solver_deriv_bound {g : Coeff → Coeff} {ε C : ℝ}
     (hg : ContDiffOn ℝ ∞ g (Metric.ball 0 ε))
     (hbound : ∀ v ∈ Metric.ball (0 : Coeff) ε, ‖fderiv ℝ g v‖ ≤ C)
@@ -499,11 +616,17 @@ noncomputable def physicalMoments (P : Patch) (lam R a : ℝ) (c : Coeff) : Coef
     ∫ X, (physicalProfile P lam R a c X) ^ 2 - (cleanProfile lam R a X) ^ 2,
     ∫ X, Real.sqrt (2 * X) * (physicalProfile P lam R a c X - cleanProfile lam R a X)]
 
+/--
+@isnad1 id=eq.1h2v.s6.8d40e5f44528 from=translated src=- shape=e86befc4 vocab=1dfdcbf9
+-/
 theorem integral_rescale (R : ℝ) (hR : 0 < R) (F : ℝ → ℝ) :
     (∫ X, F X) = R * ∫ x, F (R * x) := by
   rw [Measure.integral_comp_mul_left, abs_of_pos (inv_pos.mpr hR), smul_eq_mul]
   field_simp
 
+/--
+@isnad1 id=eq.1h6v.s7.cf4cb49ae5d4 from=translated src=- shape=8f5def27 vocab=7309c025
+-/
 theorem pressure_density_rescale (P : Patch) (lam R a : ℝ) (hR : 0 < R)
     (c : Coeff) (x : ℝ) :
     ((physicalProfile P lam R a c (R * x)) ^ 2 - (cleanProfile lam R a (R * x)) ^ 2) /
@@ -512,6 +635,9 @@ theorem pressure_density_rescale (P : Patch) (lam R a : ℝ) (hR : 0 < R)
     weightedChange, Real.rpow_neg_one, div_eq_mul_inv, mul_inv_rev]
   ring
 
+/--
+@isnad1 id=eq.1h6v.s7.ca672c1ecb69 from=translated src=- shape=6c42cd58 vocab=b3d012ce
+-/
 theorem energy_density_rescale (P : Patch) (lam R a : ℝ) (hR : 0 < R)
     (c : Coeff) (x : ℝ) :
     (physicalProfile P lam R a c (R * x)) ^ 2 - (cleanProfile lam R a (R * x)) ^ 2 =
@@ -520,6 +646,9 @@ theorem energy_density_rescale (P : Patch) (lam R a : ℝ) (hR : 0 < R)
     weightedChange, Real.rpow_zero]
   ring
 
+/--
+@isnad1 id=eq.1h6v.s7.08970d005d13 from=translated src=- shape=532ead7c vocab=0b68b41f
+-/
 theorem angular_density_rescale (P : Patch) (lam R a : ℝ) (hR : 0 < R)
     (c : Coeff) (x : ℝ) :
     Real.sqrt (2 * (R * x)) *
@@ -530,7 +659,9 @@ theorem angular_density_rescale (P : Patch) (lam R a : ℝ) (hR : 0 < R)
   simp only [Real.sqrt_eq_rpow]
   ring
 
-/-- The normalization constants follow from the actual change of variable `X=R*x`.-/
+/-- The normalization constants follow from the actual change of variable `X=R*x`.
+@isnad1 id=eq.1h5v.s7.e19a6d7cc0d9 from=translated src=- shape=b6880e5c vocab=0f7148ff
+-/
 theorem physicalMoments_eq (P : Patch) (lam R a : ℝ) (hR : 0 < R) (c : Coeff) :
     physicalMoments P lam R a c =
       ![2 * a ^ 2 * momentMap P lam c 0,
@@ -562,6 +693,9 @@ noncomputable def normalizationFactors (R a : ℝ) : Coeff :=
 noncomputable def normalizedDebt (R a : ℝ) (d : Coeff) : Coeff :=
   -(normalizationFactors R a * d)
 
+/--
+@isnad1 id=eq.3h6v.s6.9d9c7038e10a from=translated src=- shape=d918f1f4 vocab=70bfaf8f
+-/
 theorem physicalMoments_cancel (P : Patch) (lam R a : ℝ) (hR : 0 < R) (ha : 0 < a)
     (c d : Coeff) (heq : momentMap P lam c = normalizedDebt R a d) :
     physicalMoments P lam R a c + d = 0 := by
@@ -584,12 +718,18 @@ noncomputable def amplitudeFactors (a : ℝ) : Coeff :=
 
 noncomputable def amplitudeDebt (a : ℝ) (v : Coeff) : Coeff := -(amplitudeFactors a * v)
 
+/--
+@isnad1 id=eq.0h3v.s4.150877986763 from=translated src=- shape=dc2aef86 vocab=6ff5eee1
+-/
 theorem normalizedDebt_eq (R a : ℝ) (d : Coeff) :
     normalizedDebt R a d = amplitudeDebt a (scaledDebt R d) := by
   ext i
   fin_cases i <;> simp [normalizedDebt, normalizationFactors, amplitudeDebt, amplitudeFactors,
     scaledDebt, div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc]
 
+/--
+@isnad1 id=contdiff.2h2v.s7.9cb1e0e1839c from=translated src=- shape=dd2d45fc vocab=6d792982
+-/
 theorem amplitudeFactors_contDiffOn {U : Set ℝ} {a : ℝ → ℝ}
     (ha : ContDiffOn ℝ ∞ a U) (hpos : ∀ η ∈ U, 0 < a η) :
     ContDiffOn ℝ ∞ (fun η => amplitudeFactors (a η)) U := by
@@ -600,11 +740,17 @@ theorem amplitudeFactors_contDiffOn {U : Set ℝ} {a : ℝ → ℝ}
   · exact (contDiffOn_const.mul (ha.pow 2)).inv (fun η hη => by have := hpos η hη; positivity)
   · exact ha.inv (fun η hη => (hpos η hη).ne')
 
+/--
+@isnad1 id=contdiff.2h3v.s7.a22c91b453e1 from=translated src=- shape=082dfbce vocab=0693188d
+-/
 theorem amplitudeDebt_contDiffOn {U : Set ℝ} {a : ℝ → ℝ}
     (ha : ContDiffOn ℝ ∞ a U) (hpos : ∀ η ∈ U, 0 < a η) (v : Coeff) :
     ContDiffOn ℝ ∞ (fun η => amplitudeDebt (a η) v) U :=
   ((amplitudeFactors_contDiffOn ha hpos).mul contDiffOn_const).neg
 
+/--
+@isnad1 id=ex.5h3v.s8.a7abe34a59ea from=translated src=- shape=abbaf98d vocab=da30dcb6
+-/
 theorem compact_amplitude_bounds {U S : Set ℝ} (hU : IsOpen U) (hS : IsCompact S)
     (hSU : S ⊆ U) {a : ℝ → ℝ} (ha : ContDiffOn ℝ ∞ a U)
     (hpos : ∀ η ∈ U, 0 < a η) :
@@ -630,6 +776,9 @@ theorem compact_amplitude_bounds {U S : Set ℝ} (hU : IsOpen U) (hS : IsCompact
   · exact (hb₂ η hη).trans hD₂
   · exact (hb₃ η hη).trans hD₃
 
+/--
+@isnad1 id=and.6h6v.s9.31fa0d2d70b7 from=translated src=- shape=432c995c vocab=328c544e
+-/
 theorem amplitudeDebt_bounds {U S : Set ℝ} (hU : IsOpen U) (hSU : S ⊆ U)
     {a : ℝ → ℝ} (ha : ContDiffOn ℝ ∞ a U) (hpos : ∀ η ∈ U, 0 < a η)
     {D : ℝ} (hD : ∀ η ∈ S, ‖amplitudeFactors (a η)‖ ≤ D ∧
@@ -658,7 +807,9 @@ noncomputable def FirstJetBound (P : Patch) (a : ℝ → ℝ) (c : ℝ → Coeff
     |deriv (fun θ => a θ * correction P (c θ) x) η| ≤ L
 
 /-- One debt threshold and one first-jet constant work on the entire compact
-parameter range. Both are independent of the physical radial scale.-/
+parameter range. Both are independent of the physical radial scale.
+@isnad1 id=ex.6h5v.s9.fdc81af2550f from=translated src=- shape=6cf2e082 vocab=9686fd4f
+-/
 theorem exists_uniform_parameter_compensation (P : Patch) (lam : ℝ) (hlam : 0 ≤ lam)
     {U S : Set ℝ} (hU : IsOpen U) (hS : IsCompact S) (hSU : S ⊆ U)
     (a : ℝ → ℝ) (ha : ContDiffOn ℝ ∞ a U) (hpos : ∀ η ∈ U, 0 < a η) :
@@ -759,6 +910,9 @@ theorem exists_uniform_parameter_compensation (P : Patch) (lam : ℝ) (hlam : 0 
   · intro x hx
     exact mul_pos (hpos η hηU) (((hspec (d η) hm).2.2.2 x).2 hx)
 
+/--
+@isnad1 id=eq.1h6v.s5.c1628178b5d0 from=translated src=- shape=28f1e1d7 vocab=10e6bab2
+-/
 theorem physicalProfile_eq_clean_outside (P : Patch) (lam R a : ℝ) (c : Coeff) (X : ℝ)
     (hX : X / R ∉ Ioo P.left P.right) :
     physicalProfile P lam R a c X = cleanProfile lam R a X := by
@@ -767,6 +921,9 @@ theorem physicalProfile_eq_clean_outside (P : Patch) (lam R a : ℝ) (c : Coeff)
     exact hX (correction_tsupport P c (subset_tsupport _ hn))
   simp only [physicalProfile, cleanProfile, hz, add_zero]
 
+/--
+@isnad1 id=hascompa.1h5v.s5.c8bc50417fd9 from=translated src=- shape=ec7792f3 vocab=7185757b
+-/
 theorem physicalDifference_hasCompactSupport (P : Patch) (lam R a : ℝ) (hR : 0 < R)
     (c : Coeff) :
     HasCompactSupport (fun X => physicalProfile P lam R a c X - cleanProfile lam R a X) := by
@@ -784,7 +941,9 @@ theorem physicalDifference_hasCompactSupport (P : Patch) (lam R a : ℝ) (hR : 0
   · have h := (div_le_iff₀ hR).mp hx.2
     simpa only [mul_comm] using h
 
-/-- On the reserved patch `U=0`, so the mixed axial-angular moment is unchanged.-/
+/-- On the reserved patch `U=0`, so the mixed axial-angular moment is unchanged.
+@isnad1 id=eq.1h6v.s7.f76d94a630b4 from=translated src=- shape=1fd08eea vocab=8b48bc6b
+-/
 theorem mixed_moment_unchanged (P : Patch) (lam R a : ℝ) (c : Coeff) (U : ℝ → ℝ)
     (hU : ∀ X, X / R ∈ Ioo P.left P.right → U X = 0) :
     (∫ X, U X * physicalProfile P lam R a c X) = ∫ X, U X * cleanProfile lam R a X := by
@@ -794,6 +953,9 @@ theorem mixed_moment_unchanged (P : Patch) (lam R a : ℝ) (c : Coeff) (U : ℝ 
   · simp [hU X hX]
   · rw [physicalProfile_eq_clean_outside P lam R a c X hX]
 
+/--
+@isnad1 id=eq.1h1v.s6.dcff835cbf22 from=translated src=- shape=1800149d vocab=ef8d8fda
+-/
 theorem angular_scale_eq (R : ℝ) (hR : 0 < R) :
     R * Real.sqrt (2 * R) = Real.sqrt 2 * R ^ (3 / 2 : ℝ) := by
   rw [Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_eq_rpow R,
@@ -805,6 +967,9 @@ noncomputable def heatDebt (T : OutgoingTail.TailData) (ν K η : ℝ) : Coeff :
     HeatTailEdit.energyDebt (HeatTailEdit.outgoingProfile T K η) T.h ν K,
     HeatTailEdit.angularDebt (HeatTailEdit.outgoingProfile T K η) T.h ν K]
 
+/--
+@isnad1 id=eq.1h4v.s5.e60eb21898b8 from=translated src=- shape=a99ffe58 vocab=289ab66c
+-/
 theorem heatDebt_independent (T : OutgoingTail.TailData) (ν : ℝ) {K : ℝ}
     (hK : 0 < K) (η : ℝ) : heatDebt T ν K η = heatDebt T ν K 0 := by
   ext i
@@ -816,12 +981,17 @@ theorem heatDebt_independent (T : OutgoingTail.TailData) (ν : ℝ) {K : ℝ}
   · exact (HeatTailEdit.outgoing_angularDebt_eq T ν η hK).trans
       (HeatTailEdit.outgoing_angularDebt_eq T ν 0 hK).symm
 
+/--
+@isnad1 id=firstjet.2h6v.s5.dda8c91954c1 from=translated src=- shape=de012df6 vocab=6fbea4ab
+-/
 theorem FirstJetBound.mono {P : Patch} {a : ℝ → ℝ} {c : ℝ → Coeff} {η L M : ℝ}
     (h : FirstJetBound P a c η L) (hLM : L ≤ M) : FirstJetBound P a c η M := by
   intro x
   exact ⟨(h x).1.trans hLM, (h x).2.1.trans hLM, (h x).2.2.trans hLM⟩
 
-/-- All three physical moment changes are genuine integrable functions.-/
+/-- All three physical moment changes are genuine integrable functions.
+@isnad1 id=and.1h5v.s8.881d74a75ef6 from=translated src=- shape=8e27bb2b vocab=18598ef7
+-/
 theorem physicalMoments_integrable (P : Patch) (lam R a : ℝ) (hR : 0 < R) (c : Coeff) :
     Integrable (fun X => ((physicalProfile P lam R a c X) ^ 2 -
       (cleanProfile lam R a X) ^ 2) / X) ∧
@@ -840,6 +1010,9 @@ theorem physicalMoments_integrable (P : Patch) (lam R a : ℝ) (hR : 0 < R) (c :
     simp only [angular_density_rescale P lam R a hR c]
     exact (weighted_correction_integrable P (1 / 2) c).const_mul _
 
+/--
+@isnad1 id=eq.2h6v.s5.7542ce750c1a from=translated src=- shape=579f5b02 vocab=5f89dc5a
+-/
 theorem physicalProfile_eq_clean_of_nonpos (P : Patch) (lam R a : ℝ) (hR : 0 < R)
     (c : Coeff) {X : ℝ} (hX : X ≤ 0) :
     physicalProfile P lam R a c X = cleanProfile lam R a X := by
@@ -848,7 +1021,9 @@ theorem physicalProfile_eq_clean_of_nonpos (P : Patch) (lam R a : ℝ) (hR : 0 <
   have hdiv := div_nonpos_of_nonpos_of_nonneg hX hR.le
   linarith [hx.1, P.left_pos]
 
-/-- The whole-line definitions equal the usual positive-radius moment integrals.-/
+/-- The whole-line definitions equal the usual positive-radius moment integrals.
+@isnad1 id=eq.1h5v.s8.3e474d60fe25 from=translated src=- shape=830f99ca vocab=c5aeabb8
+-/
 theorem physicalMoments_positive_radius (P : Patch) (lam R a : ℝ) (hR : 0 < R) (c : Coeff) :
     physicalMoments P lam R a c =
       ![∫ X in Ioi 0, ((physicalProfile P lam R a c X) ^ 2 - (cleanProfile lam R a X) ^ 2) / X,
@@ -862,7 +1037,9 @@ theorem physicalMoments_positive_radius (P : Patch) (lam R a : ℝ) (hR : 0 < R)
     rw [physicalProfile_eq_clean_of_nonpos P lam R a hR c (le_of_not_gt hX)] <;> simp
 
 /-- A reserved patch ending before the heat switch has no overlap with the
-actual heat perturbation on positive radii.-/
+actual heat perturbation on positive radii.
+@isnad1 id=eq.4h10v.s7.15a3f24d35ed from=translated src=- shape=bbed80c5 vocab=981fec56
+-/
 theorem patch_heat_disjoint (P : Patch) (lam q K a h ν : ℝ)
     (hq : 0 < q) (hK : 0 < K) (hpatch : q * P.right ≤ 1)
     (c : Coeff) (E : ℝ → ℝ) {X : ℝ} (hX : 0 < X) :
@@ -878,6 +1055,9 @@ theorem patch_heat_disjoint (P : Patch) (lam q K a h ν : ℝ)
       nlinarith
     rw [physicalProfile_eq_clean_outside P lam (q * K) a c X hout, sub_self, zero_mul]
 
+/--
+@isnad1 id=eq.1h3v.s7.db01374636c0 from=translated src=- shape=83fca176 vocab=3f072e55
+-/
 theorem square_change_add_of_disjoint (b p t : ℝ) (hpt : p * t = 0) :
     (b + p + t) ^ 2 - b ^ 2 = ((b + p) ^ 2 - b ^ 2) + ((b + t) ^ 2 - b ^ 2) := by
   nlinarith

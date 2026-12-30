@@ -26,11 +26,17 @@ open AxisCoefficientSpace
 def closedTube (I : Window) (ρ : ℝ) : Set ℂ :=
   {z | ∃ x ∈ I.interval, dist z (x : ℂ) ≤ ρ}
 
+/--
+@isnad1 id=le.1h3v.s5.0f37536f7a6c from=translated src=- shape=ba93900c vocab=0dc96edb
+-/
 theorem closedBall_subset_closedTube (I : Window) (ρ : ℝ)
     {x : ℝ} (hx : x ∈ I.interval) :
     closedBall (x : ℂ) ρ ⊆ closedTube I ρ :=
   fun _ hz => ⟨x, hx, hz⟩
 
+/--
+@isnad1 id=mem.2h3v.s5.e9e34d28ee99 from=translated src=- shape=93568c40 vocab=388a6f18
+-/
 theorem real_mem_closedTube (I : Window) {ρ : ℝ} (hρ : 0 ≤ ρ)
     {x : ℝ} (hx : x ∈ I.interval) : (x : ℂ) ∈ closedTube I ρ :=
   ⟨x, hx, by simpa using hρ⟩
@@ -41,7 +47,9 @@ structure UnitHolomorphic (I : Window) (ρ : ℝ) (f : ℂ → ℂ) : Prop where
   analytic : AnalyticOnNhd ℂ f (closedTube I ρ)
   norm_le_one : ∀ z ∈ closedTube I ρ, ‖f z‖ ≤ 1
 
-/-- Bound one Cauchy coefficient directly by its circle integral.-/
+/-- Bound one Cauchy coefficient directly by its circle integral.
+@isnad1 id=le.2h4v.s7.1f33cfbab7d0 from=translated src=- shape=f2882784 vocab=2a19d4b7
+-/
 theorem norm_cauchyCoefficient_le {f : ℂ → ℂ} {c : ℂ} {ρ : ℝ}
     (hρ : 0 < ρ) (hb : ∀ z ∈ sphere c ρ, ‖f z‖ ≤ 1) (m : ℕ) :
     ‖cauchyPowerSeries f c ρ m (fun _ => 1)‖ ≤ (ρ⁻¹) ^ m := by
@@ -65,7 +73,9 @@ theorem norm_cauchyCoefficient_le {f : ℂ → ℂ} {c : ℂ} {ρ : ℝ}
         _ = (ρ⁻¹) ^ m := by rw [mul_inv_cancel₀ hρ.ne', mul_one]
 
 /-- Cauchy's estimate for every genuine complex derivative, derived from
-the circle-integral coefficients and the factorial derivative identity.-/
+the circle-integral coefficients and the factorial derivative identity.
+@isnad1 id=le.3h4v.s7.ea81d0cad737 from=translated src=- shape=e1e6a3a4 vocab=19408289
+-/
 theorem norm_iteratedDeriv_le {f : ℂ → ℂ} {c : ℂ} {ρ : ℝ}
     (hρ : 0 < ρ) (hf : DifferentiableOn ℂ f (closedBall c ρ))
     (hb : ∀ z ∈ sphere c ρ, ‖f z‖ ≤ 1) (m : ℕ) :
@@ -84,6 +94,9 @@ theorem norm_iteratedDeriv_le {f : ℂ → ℂ} {c : ℂ} {ρ : ℝ}
 def realJet (f : ℂ → ℂ) (m : ℕ) (x : ℝ) : ℝ :=
   (iteratedDeriv m f (x : ℂ)).re
 
+/--
+@isnad1 id=hasderiv.1h3v.s6.202c72c63e54 from=translated src=- shape=9a91e3da vocab=8e8d35df
+-/
 theorem hasDerivAt_realJet {f : ℂ → ℂ} {x : ℝ}
     (hf : AnalyticAt ℂ f (x : ℂ)) (m : ℕ) :
     HasDerivAt (realJet f m) (realJet f (m + 1) x) x := by
@@ -92,7 +105,9 @@ theorem hasDerivAt_realJet {f : ℂ → ℂ} {x : ℝ}
   unfold realJet
   simpa only [iteratedDeriv_succ] using hm.differentiableAt.hasDerivAt.real_of_complex
 
-/-- The real-axis jets really are the ordinary iterated real derivatives.-/
+/-- The real-axis jets really are the ordinary iterated real derivatives.
+@isnad1 id=eq.1h3v.s6.8ee9c48f1331 from=translated src=- shape=7810cf5c vocab=1da5fc99
+-/
 theorem iteratedDeriv_realPart {f : ℂ → ℂ} {x : ℝ}
     (hf : AnalyticAt ℂ f (x : ℂ)) (m : ℕ) :
     iteratedDeriv m (fun t : ℝ => (f t).re) x = realJet f m x := by
@@ -106,6 +121,9 @@ theorem iteratedDeriv_realPart {f : ℂ → ℂ} {x : ℝ}
       rw [iteratedDeriv_succ, heq.deriv_eq]
       exact (hasDerivAt_realJet hf m).deriv
 
+/--
+@isnad1 id=le.3h5v.s6.f80700b10b7a from=translated src=- shape=617df001 vocab=c7ab4fb3
+-/
 theorem UnitHolomorphic.abs_realJet_le {I : Window} {ρ : ℝ} {f : ℂ → ℂ}
     (hf : UnitHolomorphic I ρ f) (hρ : 0 < ρ) (m : ℕ)
     {x : ℝ} (hx : x ∈ I.interval) :
@@ -117,6 +135,9 @@ theorem UnitHolomorphic.abs_realJet_le {I : Window} {ρ : ℝ} {f : ℂ → ℂ}
     exact hf.norm_le_one z (closedBall_subset_closedTube I ρ hx
       (sphere_subset_closedBall hz))
 
+/--
+@isnad1 id=le.3h5v.s6.977df71e4264 from=translated src=- shape=cdc9d818 vocab=c662e46b
+-/
 theorem UnitHolomorphic.abs_iteratedDeriv_le {I : Window} {ρ : ℝ} {f : ℂ → ℂ}
     (hf : UnitHolomorphic I ρ f) (hρ : 0 < ρ) (m : ℕ)
     {x : ℝ} (hx : x ∈ I.interval) :
@@ -128,6 +149,9 @@ theorem UnitHolomorphic.abs_iteratedDeriv_le {I : Window} {ρ : ℝ} {f : ℂ �
 /-- The loss in passing from a complex radius to the coefficient radius.-/
 def radiusLoss (q : ℝ) : ℝ := ∑' m : ℕ, ((m : ℝ) + 1) ^ 2 * q ^ m
 
+/--
+@isnad1 id=summable.2h1v.s6.0826988ac43a from=translated src=- shape=bef03afe vocab=4b608e7a
+-/
 theorem summable_radiusLoss {q : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) :
     Summable (fun m : ℕ => ((m : ℝ) + 1) ^ 2 * q ^ m) := by
   have hn : ‖q‖ < 1 := by simpa only [Real.norm_eq_abs, abs_of_nonneg hq] using hq1
@@ -138,15 +162,23 @@ theorem summable_radiusLoss {q : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) :
   ext m
   ring
 
+/--
+@isnad1 id=le.1h1v.s4.502cb822bc96 from=translated src=- shape=35bd48ee vocab=7aa2d0c6
+-/
 theorem radiusLoss_nonneg {q : ℝ} (hq : 0 ≤ q) : 0 ≤ radiusLoss q :=
   tsum_nonneg (fun _ => mul_nonneg (sq_nonneg _) (pow_nonneg hq _))
 
+/--
+@isnad1 id=le.2h2v.s6.8512d15a6d11 from=translated src=- shape=c7696ccf vocab=989c6593
+-/
 theorem term_le_radiusLoss {q : ℝ} (hq : 0 ≤ q) (hq1 : q < 1) (m : ℕ) :
     ((m : ℝ) + 1) ^ 2 * q ^ m ≤ radiusLoss q :=
   (summable_radiusLoss hq hq1).le_tsum m
     (fun _ _ => mul_nonneg (sq_nonneg _) (pow_nonneg hq _))
 
-/-- The Cauchy bound fits the exact degree-zero manuscript weight.-/
+/-- The Cauchy bound fits the exact degree-zero manuscript weight.
+@isnad1 id=le.2h3v.s6.57c936fa1487 from=translated src=- shape=426a1046 vocab=f80c9062
+-/
 theorem cauchy_bound_le_weight {ε ρ : ℝ} (hε : 0 < ε) (hερ : ε < ρ) (m : ℕ) :
     (m.factorial : ℝ) * (ρ⁻¹) ^ m ≤
       radiusLoss (ε / ρ) * AxisWeightEstimates.weight ε 0 m := by
@@ -176,6 +208,9 @@ theorem cauchy_bound_le_weight {ε ρ : ℝ} (hε : 0 < ε) (hερ : ε < ρ) (m
 def degreeZeroJet (f : ℂ → ℂ) (n m : ℕ) (x : ℝ) : ℝ :=
   if n = 0 then realJet f m x else 0
 
+/--
+@isnad1 id=continuo.2h5v.s5.d8cd6c34c7f2 from=translated src=- shape=ae2f30c3 vocab=d3d689de
+-/
 theorem UnitHolomorphic.degreeZeroJet_continuous {I : Window} {ρ : ℝ} {f : ℂ → ℂ}
     (hf : UnitHolomorphic I ρ f) (hρ : 0 < ρ) (n m : ℕ) :
     ContinuousOn (degreeZeroJet f n m) I.interval := by
@@ -189,6 +224,9 @@ theorem UnitHolomorphic.degreeZeroJet_continuous {I : Window} {ρ : ℝ} {f : �
   · simpa only [degreeZeroJet, ite_eq_right hn] using
       (continuousOn_const : ContinuousOn (fun _ : ℝ => (0 : ℝ)) I.interval)
 
+/--
+@isnad1 id=hasderiv.3h6v.s6.3722feca2554 from=translated src=- shape=0386ce4c vocab=8846a84f
+-/
 theorem UnitHolomorphic.degreeZeroJet_hasDerivWithinAt
     {I : Window} {ρ : ℝ} {f : ℂ → ℂ}
     (hf : UnitHolomorphic I ρ f) (hρ : 0 < ρ) (n m : ℕ)
@@ -204,6 +242,9 @@ theorem UnitHolomorphic.degreeZeroJet_hasDerivWithinAt
   · simpa only [degreeZeroJet, ite_eq_right hn] using
       (hasDerivWithinAt_const x I.interval (0 : ℝ))
 
+/--
+@isnad1 id=le.4h7v.s6.c8661f75db15 from=translated src=- shape=ebb7ee12 vocab=6e3d1b0d
+-/
 theorem UnitHolomorphic.degreeZeroJet_bound {I : Window} {ε ρ : ℝ} {f : ℂ → ℂ}
     (hf : UnitHolomorphic I ρ f) (hε : 0 < ε) (hερ : ε < ρ)
     (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
@@ -227,12 +268,18 @@ def UnitHolomorphic.toAxisSpace {I : Window} {ε ρ : ℝ} {f : ℂ → ℂ}
     (radiusLoss (ε / ρ)) (radiusLoss_nonneg (div_nonneg hε.le (hε.trans hερ).le))
     (fun n m _ hx => hf.degreeZeroJet_bound hε hερ n m hx)
 
+/--
+@isnad1 id=le.3h4v.s9.600edac8137a from=translated src=- shape=d04da7e6 vocab=79f37bf5
+-/
 theorem UnitHolomorphic.norm_toAxisSpace_le {I : Window} {ε ρ : ℝ} {f : ℂ → ℂ}
     (hf : UnitHolomorphic I ρ f) (hε : 0 < ε) (hερ : ε < ρ) :
     ‖hf.toAxisSpace hε hερ‖ ≤ radiusLoss (ε / ρ) := by
   unfold UnitHolomorphic.toAxisSpace
   exact norm_ofJetFamily_le _ _ _ _ _ _ _ _ _
 
+/--
+@isnad1 id=eq.4h6v.s6.47561a28fc29 from=translated src=- shape=d14db9aa vocab=afbefcff
+-/
 theorem UnitHolomorphic.coefficient_toAxisSpace {I : Window} {ε ρ : ℝ} {f : ℂ → ℂ}
     (hf : UnitHolomorphic I ρ f) (hε : 0 < ε) (hερ : ε < ρ)
     (n : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
@@ -242,6 +289,9 @@ theorem UnitHolomorphic.coefficient_toAxisSpace {I : Window} {ε ρ : ℝ} {f : 
   rw [coefficient_ofJetFamily _ _ _ _ _ _ _ _ _ n hx]
   simp only [degreeZeroJet, realJet, iteratedDeriv_zero]
 
+/--
+@isnad1 id=eq.4h7v.s8.801bb70e640d from=translated src=- shape=d4fa7d38 vocab=b6d8f7cf
+-/
 theorem UnitHolomorphic.jet_toAxisSpace {I : Window} {ε ρ : ℝ} {f : ℂ → ℂ}
     (hf : UnitHolomorphic I ρ f) (hε : 0 < ε) (hερ : ε < ρ)
     (n m : ℕ) {x : ℝ} (hx : x ∈ I.interval) :
@@ -258,7 +308,9 @@ def normalizedExp (F : ℂ → ℂ) (Λ C : ℝ) (z : ℂ) : ℂ :=
   Complex.exp ((Λ : ℂ) * F z) / (C : ℂ)
 
 /-- One lower bound on `C` supplies all derivative bounds simultaneously.
-The upper bound on `Re F` is imposed on the complex tube, not just its real axis.-/
+The upper bound on `Re F` is imposed on the complex tube, not just its real axis.
+@isnad1 id=unitholo.4h6v.s6.f2d7ac84e345 from=translated src=- shape=8cb7f088 vocab=8a855dab
+-/
 theorem normalizedExp_unitHolomorphic {I : Window} {ρ Λ C M : ℝ} {F : ℂ → ℂ}
     (hF : AnalyticOnNhd ℂ F (closedTube I ρ))
     (hM : ∀ z ∈ closedTube I ρ, (F z).re ≤ M)
@@ -282,6 +334,9 @@ normalization threshold `exp(Λ sup Re F)`.-/
 def realPartSup (F : ℂ → ℂ) (K : Set ℂ) : ℝ :=
   sSup ((fun z => (F z).re) '' K)
 
+/--
+@isnad1 id=le.3h3v.s6.9b6f3ab9f939 from=translated src=- shape=50a69864 vocab=c9e56a95
+-/
 theorem re_le_realPartSup {F : ℂ → ℂ} {K : Set ℂ}
     (hK : IsCompact K) (hF : ContinuousOn F K) {z : ℂ} (hz : z ∈ K) :
     (F z).re ≤ realPartSup F K :=
@@ -289,7 +344,9 @@ theorem re_le_realPartSup {F : ℂ → ℂ} {K : Set ℂ}
     (mem_image_of_mem (fun z => (F z).re) hz)
 
 /-- A compact wider complex neighborhood is enough: every radius-`ρ`
-closed disc about a real parameter must lie inside it.-/
+closed disc about a real parameter must lie inside it.
+@isnad1 id=unitholo.5h6v.s7.53cf33cf62d8 from=translated src=- shape=4efd5755 vocab=42b78089
+-/
 theorem normalizedExp_unitHolomorphic_of_compact
     {I : Window} {ρ Λ C : ℝ} {F : ℂ → ℂ} {K : Set ℂ}
     (hK : IsCompact K) (hF : AnalyticOnNhd ℂ F K)
@@ -302,6 +359,9 @@ theorem normalizedExp_unitHolomorphic_of_compact
   exact normalizedExp_unitHolomorphic (hF.mono hsub)
     (fun z hz => re_le_realPartSup hK hF.continuousOn (hsub hz)) hΛ hC
 
+/--
+@isnad1 id=eq.1h4v.s5.ed170495ff21 from=translated src=- shape=18bda243 vocab=65cc66b4
+-/
 theorem normalizedExp_re_of_real {F : ℂ → ℂ} {Λ C x : ℝ}
     (hreal : (F (x : ℂ)).im = 0) :
     (normalizedExp F Λ C (x : ℂ)).re = Real.exp (Λ * (F (x : ℂ)).re) / C := by
@@ -313,7 +373,9 @@ theorem normalizedExp_re_of_real {F : ℂ → ℂ} {Λ C x : ℝ}
 
 /-- Uniform degree-zero data for every admissible pair `(Λ,C)`.
 The element is constructed from compatible actual derivatives, and its
-norm bound depends only on the two radii.-/
+norm bound depends only on the two radii.
+@isnad1 id=ex.7h7v.s10.a747267d9c14 from=translated src=- shape=eb90a5eb vocab=f49a80db
+-/
 theorem uniform_normalizedExp_axisData
     {I : Window} {ε ρ M : ℝ} {F : ℂ → ℂ}
     (hε : 0 < ε) (hερ : ε < ρ)
@@ -338,7 +400,9 @@ theorem uniform_normalizedExp_axisData
 
 /-- The compact-neighborhood form uses exactly `C ≥ exp(Λ sup Re F)`.
 The order is: fix `I, ε, ρ, K, F`, then choose `Λ` and any sufficiently
-large `C`; the coefficient norm threshold remains the same.-/
+large `C`; the coefficient norm threshold remains the same.
+@isnad1 id=ex.8h7v.s10.60fa863f862a from=translated src=- shape=dc144ec6 vocab=497058ad
+-/
 theorem uniform_normalizedExp_axisData_of_compact
     {I : Window} {ε ρ : ℝ} {F : ℂ → ℂ} {K : Set ℂ}
     (hε : 0 < ε) (hερ : ε < ρ)

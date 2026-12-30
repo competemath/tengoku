@@ -24,6 +24,9 @@ namespace NavierStokes.AxisHolomorphic
 noncomputable def geometricMoment (q : ℝ) (k : ℕ) : ℝ :=
   ∑' n : ℕ, ((n : ℝ) + 1) ^ k * q ^ n
 
+/--
+@isnad1 id=summable.2h2v.s6.192cdc942af5 from=translated src=- shape=a56b3633 vocab=0b47f1eb
+-/
 theorem summable_geometricMoment {q : ℝ} (hq : 0 < q) (hq1 : q < 1) (k : ℕ) :
     Summable (fun n : ℕ => ((n : ℝ) + 1) ^ k * q ^ n) := by
   have hn : ‖q‖ < 1 := by simpa only [Real.norm_eq_abs, abs_of_pos hq] using hq1
@@ -34,9 +37,15 @@ theorem summable_geometricMoment {q : ℝ} (hq : 0 < q) (hq1 : q < 1) (k : ℕ) 
   simpa only [Function.comp_def, Nat.cast_add, Nat.cast_one, pow_succ, mul_assoc,
     mul_inv_cancel₀ hq.ne', mul_one] using hs.mul_right q⁻¹
 
+/--
+@isnad1 id=le.1h2v.s4.ace41068c622 from=translated src=- shape=9141f3a7 vocab=6c4fed30
+-/
 theorem geometricMoment_nonneg {q : ℝ} (hq : 0 ≤ q) (k : ℕ) :
     0 ≤ geometricMoment q k := tsum_nonneg (fun n => by positivity)
 
+/--
+@isnad1 id=le.1h3v.s4.b802d2bee9a0 from=translated src=- shape=f4f30a89 vocab=8e5e0089
+-/
 theorem weight_le_core {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     weight ε n m ≤ coreWeight ε n m := by
   have hden : (1 : ℝ) ≤ ((n : ℝ) + 1) ^ 2 * ((m : ℝ) + 1) ^ 2 := by
@@ -48,6 +57,9 @@ theorem weight_le_core {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
   change coreWeight ε n m / _ ≤ coreWeight ε n m
   exact div_le_self (coreWeight_pos hε n m).le hden
 
+/--
+@isnad1 id=le.2h3v.s6.8c0e1d13e09f from=translated src=- shape=b37b72a4 vocab=4fd51726
+-/
 theorem choose_geometric_le {s : ℝ} (hs : 0 < s) (hs1 : s < 1) (n m : ℕ) :
     ((n + m).choose m : ℝ) * s ^ n ≤ 1 / (1 - s) ^ (m + 1) := by
   have hn : ‖s‖ < 1 := by simpa only [Real.norm_eq_abs, abs_of_pos hs] using hs1
@@ -55,7 +67,9 @@ theorem choose_geometric_le {s : ℝ} (hs : 0 < s) (hs1 : s < 1) (n m : ℕ) :
   rw [← hsum.tsum_eq]
   exact hsum.summable.le_tsum n (fun _ _ => by positivity)
 
-/-- A sharp majorant retaining the binomial factor in the axis norm.-/
+/-- A sharp majorant retaining the binomial factor in the axis norm.
+@isnad1 id=le.5h9v.s10.65005321d926 from=translated src=- shape=11579662 vocab=624e84ff
+-/
 theorem term_factorial_bound (I : Window) {ε R s : ℝ} (hε : 0 < ε)
     (hR : 1 ≤ R) (hs : R / 20 < s) (hs1 : s < 1) (A : AxisSpace I ε)
     (k m n : ℕ) {p : ℝ × ℝ} (hp : |p.1| ≤ R) :
@@ -93,7 +107,9 @@ theorem term_factorial_bound (I : Window) {ε R s : ℝ} (hε : 0 < ε)
       ring
 
 /-- Uniform genuine factorial bounds for all evaluated parameter derivatives.
-The positive radius is independent of the fixed radial derivative order `k`.-/
+The positive radius is independent of the fixed radial derivative order `k`.
+@isnad1 id=le.5h8v.s10.fad016f47d65 from=translated src=- shape=329333b3 vocab=70755800
+-/
 theorem mixedSeries_factorial_bound (I : Window) {ε R s : ℝ} (hε : 0 < ε)
     (hR : 1 ≤ R) (hs : R / 20 < s) (hs1 : s < 1) (A : AxisSpace I ε)
     (k m : ℕ) {p : ℝ × ℝ} (hp : |p.1| ≤ R) :
@@ -119,10 +135,16 @@ theorem mixedSeries_factorial_bound (I : Window) {ε R s : ℝ} (hε : 0 < ε)
 noncomputable def parameterStrip (I : Window) (a : ℝ) : Set ℂ :=
   {z | z.re ∈ Ioo I.left I.right ∧ |z.im| < a / 2}
 
+/--
+@isnad1 id=isopen.0h2v.s4.89d892a62dc2 from=translated src=- shape=6ad8120f vocab=2dbe8a62
+-/
 theorem parameterStrip_isOpen (I : Window) (a : ℝ) : IsOpen (parameterStrip I a) := by
   exact (isOpen_Ioo.preimage Complex.continuous_re).inter
     (isOpen_Iio.preimage (Complex.continuous_im.abs))
 
+/--
+@isnad1 id=convex.0h2v.s5.2fc91025ba85 from=translated src=- shape=a17f733d vocab=895685c9
+-/
 theorem parameterStrip_convex (I : Window) (a : ℝ) :
     Convex ℝ (parameterStrip I a) := by
   have he : parameterStrip I a =
@@ -138,6 +160,9 @@ theorem parameterStrip_convex (I : Window) (a : ℝ) :
 noncomputable def complexLinearForm (u v : ℂ) : ℂ →L[ℝ] ℂ :=
   Complex.reCLM.smulRight u + Complex.imCLM.smulRight v
 
+/--
+@isnad1 id=le.0h2v.s7.444d5a2f646f from=translated src=- shape=1531fb69 vocab=ab51327e
+-/
 theorem complexLinearForm_norm (u v : ℂ) :
     ‖complexLinearForm u v‖ ≤ ‖u‖ + ‖v‖ := by
   apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
@@ -161,9 +186,15 @@ noncomputable def verticalX (c : ℕ → ℝ → ℝ) (m : ℕ) (z : ℂ) : ℂ 
 noncomputable def verticalY (c : ℕ → ℝ → ℝ) (m : ℕ) (z : ℂ) : ℂ :=
   if m = 0 then 0 else Complex.I * verticalX c (m - 1) z
 
+/--
+@isnad1 id=eq.0h2v.s4.1021069a4e9e from=translated src=- shape=635b2979 vocab=ae95ac0d
+-/
 @[simp] theorem verticalY_zero (c : ℕ → ℝ → ℝ) (z : ℂ) : verticalY c 0 z = 0 := by
   simp [verticalY]
 
+/--
+@isnad1 id=eq.0h3v.s5.7a4de95e08e9 from=translated src=- shape=725accdc vocab=6e8cd778
+-/
 @[simp] theorem verticalY_succ (c : ℕ → ℝ → ℝ) (m : ℕ) (z : ℂ) :
     verticalY c (m + 1) z = Complex.I * verticalX c m z := by
   simp [verticalY]
@@ -172,6 +203,9 @@ noncomputable def verticalY (c : ℕ → ℝ → ℝ) (m : ℕ) (z : ℂ) : ℂ 
 noncomputable def verticalExtension (c : ℕ → ℝ → ℝ) (z : ℂ) : ℂ :=
   ∑' m : ℕ, verticalTerm c m z
 
+/--
+@isnad1 id=eq.0h2v.s4.96afe4d6f3ff from=translated src=- shape=e82b25c0 vocab=67d85e0b
+-/
 theorem verticalExtension_ofReal (c : ℕ → ℝ → ℝ) (x : ℝ) :
     verticalExtension c (x : ℂ) = (c 0 x : ℂ) := by
   unfold verticalExtension
@@ -180,6 +214,9 @@ theorem verticalExtension_ofReal (c : ℕ → ℝ → ℝ) (x : ℝ) :
   · intro m hm
     simp [verticalTerm, hm]
 
+/--
+@isnad1 id=hasfderi.1h3v.s7.9e27ca13b7aa from=translated src=- shape=facff3be vocab=a8fedbba
+-/
 theorem verticalTerm_hasFDerivAt {c : ℕ → ℝ → ℝ} {z : ℂ} (m : ℕ)
     (hc : ∀ n, HasDerivAt (c n) (((n : ℝ) + 1) * c (n + 1) z.re) z.re) :
     HasFDerivAt (verticalTerm c m)
@@ -199,6 +236,9 @@ theorem verticalTerm_hasFDerivAt {c : ℕ → ℝ → ℝ} {z : ℂ} (m : ℕ)
     simp [verticalX, verticalY, verticalTerm, complexLinearForm, pow_succ]
     ring
 
+/--
+@isnad1 id=le.4h5v.s7.b9bd13e0bfba from=translated src=- shape=a1a8623a vocab=716f65e4
+-/
 theorem verticalTerm_bound {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha : 0 < a)
     {z : ℂ} (hz : |z.im| ≤ a / 2)
     (hc : ∀ n, ‖c n z.re‖ ≤ C * (a⁻¹) ^ n) (m : ℕ) :
@@ -212,6 +252,9 @@ theorem verticalTerm_bound {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) 
     _ = C * (a⁻¹ * |z.im|) ^ m := by rw [mul_pow]; ring
     _ ≤ _ := by gcongr
 
+/--
+@isnad1 id=le.4h5v.s7.f975ce7460af from=translated src=- shape=00253439 vocab=44a8d095
+-/
 theorem verticalX_bound {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha : 0 < a)
     {z : ℂ} (hz : |z.im| ≤ a / 2)
     (hc : ∀ n, ‖c n z.re‖ ≤ C * (a⁻¹) ^ n) (m : ℕ) :
@@ -231,6 +274,9 @@ theorem verticalX_bound {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha
         (by positivity)
     _ = _ := by ring
 
+/--
+@isnad1 id=le.4h5v.s7.88d9dcda72e0 from=translated src=- shape=d40e1fec vocab=afbc4e7a
+-/
 theorem verticalY_bound {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha : 0 < a)
     {z : ℂ} (hz : |z.im| ≤ a / 2)
     (hc : ∀ n, ‖c n z.re‖ ≤ C * (a⁻¹) ^ n) (m : ℕ) :
@@ -243,6 +289,9 @@ theorem verticalY_bound {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha
     simp only [Nat.cast_add, Nat.cast_one, pow_succ]
     nlinarith [mul_nonneg (div_nonneg hC ha.le) (pow_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2) m)]
 
+/--
+@isnad1 id=summable.4h4v.s6.4c09059c529a from=translated src=- shape=a983fb25 vocab=1d428d29
+-/
 theorem summable_verticalTerm {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha : 0 < a)
     {z : ℂ} (hz : |z.im| ≤ a / 2)
     (hc : ∀ n, ‖c n z.re‖ ≤ C * (a⁻¹) ^ n) :
@@ -251,6 +300,9 @@ theorem summable_verticalTerm {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ 
     ((summable_geometric_of_norm_lt_one (by norm_num : ‖(1 / 2 : ℝ)‖ < 1)).mul_left C)
   exact verticalTerm_bound hC ha hz hc
 
+/--
+@isnad1 id=summable.4h4v.s6.64a6399673d8 from=translated src=- shape=a983fb25 vocab=b03b3c91
+-/
 theorem summable_verticalX {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha : 0 < a)
     {z : ℂ} (hz : |z.im| ≤ a / 2)
     (hc : ∀ n, ‖c n z.re‖ ≤ C * (a⁻¹) ^ n) :
@@ -260,6 +312,9 @@ theorem summable_verticalX {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) 
   simp only [pow_one, ← mul_assoc] at hs
   exact .of_norm_bounded hs (verticalX_bound hC ha hz hc)
 
+/--
+@isnad1 id=summable.4h4v.s6.8b3305cf4f35 from=translated src=- shape=a983fb25 vocab=3f2fd2dd
+-/
 theorem summable_verticalY {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) (ha : 0 < a)
     {z : ℂ} (hz : |z.im| ≤ a / 2)
     (hc : ∀ n, ‖c n z.re‖ ≤ C * (a⁻¹) ^ n) :
@@ -269,7 +324,9 @@ theorem summable_verticalY {c : ℕ → ℝ → ℝ} {C a : ℝ} (hC : 0 ≤ C) 
   simp only [pow_one, ← mul_assoc] at hs
   exact .of_norm_bounded (hs.mul_left 2) (verticalY_bound hC ha hz hc)
 
-/-- The Cauchy--Riemann identity is an exact shift of the convergent Taylor series.-/
+/-- The Cauchy--Riemann identity is an exact shift of the convergent Taylor series.
+@isnad1 id=eq.2h2v.s6.1326b6702204 from=translated src=- shape=6931307d vocab=3e713c3c
+-/
 theorem verticalY_tsum {c : ℕ → ℝ → ℝ} {z : ℂ}
     (hX : Summable (fun m => verticalX c m z))
     (hY : Summable (fun m => verticalY c m z)) :
@@ -278,6 +335,9 @@ theorem verticalY_tsum {c : ℕ → ℝ → ℝ} {z : ℂ}
   simp only [verticalY_zero, verticalY_succ, zero_add]
   exact hX.tsum_mul_left Complex.I
 
+/--
+@isnad1 id=le.4h4v.s6.7b8c1335d4b5 from=translated src=- shape=7d08f4e2 vocab=be9cec2c
+-/
 theorem verticalExtension_bound {c : ℕ → ℝ → ℝ} {C a : ℝ}
     (hC : 0 ≤ C) (ha : 0 < a) {z : ℂ} (hz : |z.im| ≤ a / 2)
     (hbound : ∀ m, ‖c m z.re‖ ≤ C * (a⁻¹) ^ m) :
@@ -294,11 +354,17 @@ noncomputable def normalizedJet (I : Window) (ε : ℝ) (A : AxisSpace I ε) (k 
 noncomputable def jetConstant (R s : ℝ) (k : ℕ) : ℝ :=
   geometricMoment (R / 20 / s) k / (1 - s)
 
+/--
+@isnad1 id=le.3h3v.s6.d707a45eccf3 from=translated src=- shape=4147d70c vocab=fd2cfc6e
+-/
 theorem jetConstant_nonneg {R s : ℝ} (hR : 1 ≤ R) (hs : R / 20 < s)
     (hs1 : s < 1) (k : ℕ) : 0 ≤ jetConstant R s k := by
   have hs0 : 0 < s := lt_trans (by positivity : 0 < R / 20) hs
   exact div_nonneg (geometricMoment_nonneg (by positivity) k) (by linarith)
 
+/--
+@isnad1 id=le.5h9v.s10.846ce45be2f4 from=translated src=- shape=12aa9c19 vocab=61b29853
+-/
 theorem normalizedJet_bound (I : Window) {ε R s : ℝ} (hε : 0 < ε)
     (hR : 1 ≤ R) (hs : R / 20 < s) (hs1 : s < 1) (A : AxisSpace I ε)
     (k m : ℕ) {Y : ℝ} (hY : |Y| ≤ R) (x : ℝ) :
@@ -312,6 +378,9 @@ theorem normalizedJet_bound (I : Window) {ε R s : ℝ} (hε : 0 < ε)
       mixedSeries_factorial_bound I hε hR hs hs1 A k m hY
     _ = _ := by unfold jetConstant; ring
 
+/--
+@isnad1 id=hasderiv.3h7v.s8.0b1faf14d498 from=translated src=- shape=660c0a8c vocab=96ee742e
+-/
 theorem normalizedJet_hasDerivAt_eta (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m : ℕ) {Y x : ℝ}
     (hY : |Y| < 20) (hx : x ∈ Ioo I.left I.right) :
@@ -326,6 +395,9 @@ theorem normalizedJet_hasDerivAt_eta (I : Window) {ε : ℝ} (hε : 0 < ε)
   have hm1 : (m : ℝ) + 1 ≠ 0 := by positivity
   field_simp
 
+/--
+@isnad1 id=hasderiv.3h7v.s8.59490e6919a4 from=translated src=- shape=a992b175 vocab=10000d27
+-/
 theorem normalizedJet_hasDerivAt_Y (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m : ℕ) {Y x : ℝ}
     (hY : |Y| < 20) (hx : x ∈ Ioo I.left I.right) :
@@ -337,18 +409,26 @@ theorem normalizedJet_hasDerivAt_Y (I : Window) {ε : ℝ} (hε : 0 < ε)
 noncomputable def complexProfile (I : Window) (ε : ℝ) (A : AxisSpace I ε) (k : ℕ) (Y : ℝ) : ℂ → ℂ :=
   verticalExtension (normalizedJet I ε A k Y)
 
+/--
+@isnad1 id=eq.0h6v.s8.beebf3bdf125 from=translated src=- shape=a856e240 vocab=da02c055
+-/
 theorem complexProfile_ofReal (I : Window) (ε : ℝ) (A : AxisSpace I ε)
     (k : ℕ) (Y x : ℝ) :
     complexProfile I ε A k Y (x : ℂ) = (mixedSeries I ε A k 0 (Y, x) : ℂ) := by
   rw [complexProfile, verticalExtension_ofReal]
   simp [normalizedJet]
 
+/--
+@isnad1 id=eq.0h5v.s8.dfd52d3c9ef7 from=translated src=- shape=31a0317c vocab=fda91015
+-/
 theorem complexProfile_zero_ofReal (I : Window) (ε : ℝ) (A : AxisSpace I ε) (Y x : ℝ) :
     complexProfile I ε A 0 Y (x : ℂ) = (profile I ε A (Y, x) : ℂ) := by
   rw [complexProfile_ofReal, mixedSeries_zero]
 
 /-- The bound is linear in the coefficient norm; the constant and strip width
-are independent of the particular solved coefficient vector.-/
+are independent of the particular solved coefficient vector.
+@isnad1 id=le.6h8v.s10.a26ae9999243 from=translated src=- shape=f7a7e75a vocab=e36672b8
+-/
 theorem complexProfile_bound (I : Window) {ε R s : ℝ} (hε : 0 < ε)
     (hR : 1 ≤ R) (hs : R / 20 < s) (hs1 : s < 1) (A : AxisSpace I ε)
     (k : ℕ) {Y : ℝ} (hY : |Y| ≤ R) {z : ℂ} (hz : |z.im| ≤ ε * (1 - s) / 2) :
@@ -359,6 +439,9 @@ theorem complexProfile_bound (I : Window) {ε R s : ℝ} (hε : 0 < ε)
     (mul_pos hε (by linarith)) hz
     (fun m => normalizedJet_bound I hε hR hs hs1 A k m hY z.re)
 
+/--
+@isnad1 id=hasderiv.3h7v.s8.eb3ff13c1d40 from=translated src=- shape=5b8f3f6a vocab=a0ec8826
+-/
 theorem verticalTerm_hasDerivAt_Y (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m : ℕ) {Y : ℝ} {z : ℂ}
     (hY : |Y| < 20) (hz : z.re ∈ Ioo I.left I.right) :
@@ -368,7 +451,9 @@ theorem verticalTerm_hasDerivAt_Y (I : Window) {ε : ℝ} (hε : 0 < ε)
     ((normalizedJet_hasDerivAt_Y I hε A k m hY hz).ofReal_comp).mul_const
       (((z.im : ℂ) * Complex.I) ^ m)
 
-/-- Radial differentiation commutes with the constructed complex extension.-/
+/-- Radial differentiation commutes with the constructed complex extension.
+@isnad1 id=hasderiv.6h8v.s9.14d0660e2f0e from=translated src=- shape=83edf7ff vocab=7a8e1fc3
+-/
 theorem complexProfile_hasDerivAt_Y (I : Window) {ε R s : ℝ} (hε : 0 < ε)
     (hR : 1 ≤ R) (hs : R / 20 < s) (hs1 : s < 1) (A : AxisSpace I ε)
     (k : ℕ) {Y : ℝ} (hY : |Y| < R) {z : ℂ}
@@ -394,7 +479,9 @@ theorem complexProfile_hasDerivAt_Y (I : Window) {ε R s : ℝ} (hε : 0 < ε)
       (fun n => normalizedJet_bound I hε hR hs hs1 A k n hY.le z.re))
     (abs_lt.mp hY)
 
-/-- Every member of the holomorphic family is the actual corresponding radial derivative.-/
+/-- Every member of the holomorphic family is the actual corresponding radial derivative.
+@isnad1 id=eq.6h9v.s8.037ba37bf139 from=translated src=- shape=24d9166d vocab=9729e91d
+-/
 theorem complexProfile_iteratedDeriv_Y (I : Window) {ε R s : ℝ} (hε : 0 < ε)
     (hR : 1 ≤ R) (hs : R / 20 < s) (hs1 : s < 1) (A : AxisSpace I ε)
     (k r : ℕ) {Y : ℝ} (hY : |Y| < R) {z : ℂ}
@@ -416,12 +503,17 @@ theorem complexProfile_iteratedDeriv_Y (I : Window) {ε R s : ℝ} (hε : 0 < ε
 noncomputable def parameterTube (J : Window) (δ : ℝ) : Set ℂ :=
   {z | ∃ x ∈ J.interval, dist z (x : ℂ) < δ}
 
+/--
+@isnad1 id=mem.2h3v.s5.a8a72057c238 from=translated src=- shape=93568c40 vocab=f2044b1d
+-/
 theorem parameterTube_contains_real (J : Window) {δ : ℝ} (hδ : 0 < δ)
     {x : ℝ} (hx : x ∈ J.interval) : (x : ℂ) ∈ parameterTube J δ :=
   ⟨x, hx, by simpa using hδ⟩
 
 /-- Strict containment of real windows supplies a positive complex tube in the
-strip. Its width does not depend on any coefficient vector or derivative order.-/
+strip. Its width does not depend on any coefficient vector or derivative order.
+@isnad1 id=ex.3h3v.s5.e7f23439524a from=translated src=- shape=9d62597f vocab=e6a805a4
+-/
 theorem exists_parameterTube_subset (I J : Window) (hleft : I.left < J.left)
     (hright : J.right < I.right) {a : ℝ} (ha : 0 < a) :
     ∃ δ : ℝ, 0 < δ ∧ parameterTube J δ ⊆ parameterStrip I a := by

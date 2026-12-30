@@ -20,6 +20,9 @@ open scoped BigOperators Topology ContDiff
 
 noncomputable def axisFactor (v : InnerProfile) (w : InnerPoint) : ℝ := w.1 * v w
 
+/--
+@isnad1 id=eq.1h2v.s7.4babd8a9a031 from=translated src=- shape=39052758 vocab=9631385b
+-/
 theorem partialX_axisFactor {v : InnerProfile} {w : InnerPoint}
     (hv : DifferentiableAt ℝ v w) :
     partialX (axisFactor v) w = v w + w.1 * partialX v w := by
@@ -28,6 +31,9 @@ theorem partialX_axisFactor {v : InnerProfile} {w : InnerPoint}
   simp [partialX]
   ring
 
+/--
+@isnad1 id=eq.1h2v.s6.8035b0aaf7a3 from=translated src=- shape=30d48343 vocab=22c0d675
+-/
 theorem partialEta_axisFactor {v : InnerProfile} {w : InnerPoint}
     (hv : DifferentiableAt ℝ v w) :
     partialEta (axisFactor v) w = w.1 * partialEta v w := by
@@ -35,7 +41,9 @@ theorem partialEta_axisFactor {v : InnerProfile} {w : InnerPoint}
   rw [(hasFDerivAt_fst.fun_mul hv.hasFDerivAt).fderiv]
   simp [partialEta]
 
-/-- Factoring out X shifts the similarity exponent by one.-/
+/-- Factoring out X shifts the similarity exponent by one.
+@isnad1 id=eq.1h4v.s7.36f1fd80f726 from=translated src=- shape=e3c743a2 vocab=ea69329c
+-/
 theorem T_axisFactor (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (hv : DifferentiableAt ℝ v w) :
     T h b (axisFactor v) w = w.1 * T h (b - 1) v w := by
@@ -43,6 +51,9 @@ theorem T_axisFactor (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     partialEta_axisFactor hv, axisFactor]
   ring
 
+/--
+@isnad1 id=eq.1h4v.s7.0a77a1ad5bfd from=translated src=- shape=e3c743a2 vocab=c48d4fd3
+-/
 theorem Z_axisFactor (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (hv : DifferentiableAt ℝ v w) :
     Z h b (axisFactor v) w = w.1 * Z h (b - 1) v w := by
@@ -50,11 +61,17 @@ theorem Z_axisFactor (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     partialEta_axisFactor hv, axisFactor]
   ring
 
+/--
+@isnad1 id=eq.1h5v.s5.df1ed60c0116 from=translated src=- shape=34a3f5d4 vocab=68ac4193
+-/
 theorem Z_congr_germ (h b : ℝ) {f g : InnerProfile} {w : InnerPoint}
     (hfg : f =ᶠ[𝓝 w] g) : Z h b f w = Z h b g w := by
   simp only [Z, CoordinateAlgebra.axialCoeff, partialX, partialEta,
     hfg.eq_of_nhds, hfg.fderiv_eq]
 
+/--
+@isnad1 id=eq.1h2v.s6.49ca17539917 from=translated src=- shape=86707f6e vocab=15037217
+-/
 theorem partialXX_axisFactor {v : InnerProfile} {w : InnerPoint}
     (hv : ContDiffAt ℝ 2 v w) :
     partialX (partialX (axisFactor v)) w =
@@ -73,6 +90,9 @@ theorem partialXX_axisFactor {v : InnerProfile} {w : InnerPoint}
 noncomputable def Z2 (h b : ℝ) (v : InnerProfile) : InnerProfile :=
   Z h (b - D h) (Z h b v)
 
+/--
+@isnad1 id=eq.2h4v.s6.329a104e04b5 from=translated src=- shape=bc4167fc vocab=b360450b
+-/
 theorem Z2_axisFactor (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (hv : ContDiffAt ℝ 2 v w) (hL : L h w.2 ≠ 0) :
     Z2 h b (axisFactor v) w = w.1 * Z2 h (b - 1) v w := by
@@ -86,6 +106,9 @@ theorem Z2_axisFactor (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
   rw [he]
   rfl
 
+/--
+@isnad1 id=eq.1h3v.s7.b203174ef8d3 from=translated src=- shape=ef1957a4 vocab=4ad2afe4
+-/
 theorem radial_advection_axisFactor {vi vj : InnerProfile} {w : InnerPoint}
     (hvj : DifferentiableAt ℝ vj w) :
     axisFactor vi w * (partialX (axisFactor vj) w - axisFactor vj w / (2 * w.1)) =
@@ -124,6 +147,9 @@ noncomputable def omegaDivX (h : ℝ) (U v : ℕ → InnerProfile) (k : ℕ) (w 
     (4 * partialX (v k) w + 2 * w.1 * partialX (partialX (v k)) w) -
     shiftedAxialFactor h v k w
 
+/--
+@isnad1 id=eq.2h4v.s6.9a180cb17d6b from=translated src=- shape=a7ae3aa9 vocab=196075e0
+-/
 theorem shiftedAxial_axisFactor (h : ℝ) (v : ℕ → InnerProfile) (k : ℕ) (w : InnerPoint)
     (hv : ∀ j, j ≤ k → ContDiffAt ℝ 2 (v j) w) (hL : L h w.2 ≠ 0) :
     shiftedAxial h (fun j => axisFactor (v j)) k w = w.1 * shiftedAxialFactor h v k w := by
@@ -131,7 +157,9 @@ theorem shiftedAxial_axisFactor (h : ℝ) (v : ℕ → InnerProfile) (k : ℕ) (
   | zero => simp [shiftedAxial, shiftedAxialFactor]
   | succ k => exact Z2_axisFactor h (slowOrder h k) (hv k (Nat.le_succ k)) hL
 
-/-- Every term in the actual finite Ω_k source has the factor X.-/
+/-- Every term in the actual finite Ω_k source has the factor X.
+@isnad1 id=eq.2h5v.s7.52249a5f2ba6 from=translated src=- shape=0a3177df vocab=522df98e
+-/
 theorem omega_axisFactor (h : ℝ) (U v : ℕ → InnerProfile) (k : ℕ) (w : InnerPoint)
     (hv : ∀ j, j ≤ k → ContDiffAt ℝ 2 (v j) w) (hL : L h w.2 ≠ 0) :
     omega h U (fun j => axisFactor (v j)) k w = w.1 * omegaDivX h U v k w := by
@@ -153,14 +181,23 @@ theorem omega_axisFactor (h : ℝ) (U v : ℕ → InnerProfile) (k : ℕ) (w : I
     partialXX_axisFactor (hv k le_rfl), shiftedAxial_axisFactor h v k w hv hL]
   ring
 
+/--
+@isnad1 id=contdiff.1h2v.s6.8c5f11305010 from=translated src=- shape=cb46968f vocab=fda5672f
+-/
 theorem partialX_smooth {v : InnerProfile} {w : InnerPoint}
     (hv : ContDiffAt ℝ ∞ v w) : ContDiffAt ℝ ∞ (partialX v) w :=
   partialX_smoothAt hv (by simp)
 
+/--
+@isnad1 id=contdiff.1h2v.s6.e455c291ee3d from=translated src=- shape=cb46968f vocab=080c8169
+-/
 theorem partialEta_smooth {v : InnerProfile} {w : InnerPoint}
     (hv : ContDiffAt ℝ ∞ v w) : ContDiffAt ℝ ∞ (partialEta v) w :=
   partialEta_smoothAt hv (by simp)
 
+/--
+@isnad1 id=contdiff.2h4v.s7.63818257a97f from=translated src=- shape=58c26271 vocab=5550617f
+-/
 theorem T_smooth (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (hv : ContDiffAt ℝ ∞ v w) (hL : L h w.2 ≠ 0) : ContDiffAt ℝ ∞ (T h b v) w := by
   exact (((contDiffAt_const.mul hv).add
@@ -168,6 +205,9 @@ theorem T_smooth (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (contDiffAt_fst.mul (partialX_smooth hv))).div
     (contDiffAt_const.sub (contDiffAt_const.mul (contDiffAt_snd.pow 2))) hL
 
+/--
+@isnad1 id=contdiff.2h4v.s7.f0374ead3cf1 from=translated src=- shape=58c26271 vocab=278c0ff9
+-/
 theorem Z_smooth (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (hv : ContDiffAt ℝ ∞ v w) (hL : L h w.2 ≠ 0) : ContDiffAt ℝ ∞ (Z h b v) w := by
   exact ((((contDiffAt_const.mul contDiffAt_snd).mul contDiffAt_const).mul hv).add
@@ -175,17 +215,25 @@ theorem Z_smooth (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (((contDiffAt_const.mul contDiffAt_snd).mul contDiffAt_fst).mul (partialX_smooth hv))).div
     (contDiffAt_const.sub (contDiffAt_const.mul (contDiffAt_snd.pow 2))) hL
 
+/--
+@isnad1 id=contdiff.2h4v.s7.31928e75f9d5 from=translated src=- shape=58c26271 vocab=67c91b6e
+-/
 theorem Z2_smooth (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (hv : ContDiffAt ℝ ∞ v w) (hL : L h w.2 ≠ 0) : ContDiffAt ℝ ∞ (Z2 h b v) w :=
   Z_smooth h (b - D h) (Z_smooth h b hv hL) hL
 
+/--
+@isnad1 id=and.1h3v.s5.3903139895fb from=translated src=- shape=4efce50e vocab=e164460e
+-/
 theorem antidiagonal_indices_le {i j k : ℕ} (hij : (i, j) ∈ Finset.antidiagonal k) :
     i ≤ k ∧ j ≤ k := by
   have he := Finset.mem_antidiagonal.mp hij
   omega
 
 /-- The quotient formula is smooth at the axis, using only the finite input
-profiles occurring at this order. No division by the radial coordinate remains.-/
+profiles occurring at this order. No division by the radial coordinate remains.
+@isnad1 id=contdiff.3h5v.s7.b7447f1c82fd from=translated src=- shape=500a2c26 vocab=cb1edc43
+-/
 theorem omegaDivX_smooth (h : ℝ) (U v : ℕ → InnerProfile) (k : ℕ) (w : InnerPoint)
     (hU : ∀ j, j ≤ k → ContDiffAt ℝ ∞ (U j) w)
     (hv : ∀ j, j ≤ k → ContDiffAt ℝ ∞ (v j) w) (hL : L h w.2 ≠ 0) :
@@ -208,14 +256,23 @@ theorem omegaDivX_smooth (h : ℝ) (U v : ℕ → InnerProfile) (k : ℕ) (w : I
       ((contDiffAt_const.mul contDiffAt_fst).mul
         (partialX_smooth (partialX_smooth (hv k le_rfl)))))).sub hp
 
+/--
+@isnad1 id=analytic.1h2v.s6.810af91a95e6 from=translated src=- shape=aa19a42c vocab=ba494790
+-/
 theorem partialX_analytic {v : InnerProfile} {w : InnerPoint}
     (hv : AnalyticAt ℝ v w) : AnalyticAt ℝ (partialX v) w :=
   ((ContinuousLinearMap.apply ℝ ℝ ((1, 0) : InnerPoint)).analyticAt _).comp hv.fderiv
 
+/--
+@isnad1 id=analytic.1h2v.s6.e87797619b50 from=translated src=- shape=aa19a42c vocab=8ff456b5
+-/
 theorem partialEta_analytic {v : InnerProfile} {w : InnerPoint}
     (hv : AnalyticAt ℝ v w) : AnalyticAt ℝ (partialEta v) w :=
   ((ContinuousLinearMap.apply ℝ ℝ ((0, 1) : InnerPoint)).analyticAt _).comp hv.fderiv
 
+/--
+@isnad1 id=analytic.2h4v.s7.3e8a3b893c70 from=translated src=- shape=4c761a1a vocab=8df94811
+-/
 theorem T_analytic (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (hv : AnalyticAt ℝ v w) (hL : L h w.2 ≠ 0) : AnalyticAt ℝ (T h b v) w := by
   exact (((analyticAt_const.mul hv).add
@@ -223,6 +280,9 @@ theorem T_analytic (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (analyticAt_fst.mul (partialX_analytic hv))).fun_div
     (analyticAt_const.sub (analyticAt_const.mul (analyticAt_snd.pow 2))) hL
 
+/--
+@isnad1 id=analytic.2h4v.s7.9b58bf71e9e4 from=translated src=- shape=4c761a1a vocab=50d448e9
+-/
 theorem Z_analytic (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (hv : AnalyticAt ℝ v w) (hL : L h w.2 ≠ 0) : AnalyticAt ℝ (Z h b v) w := by
   exact ((((analyticAt_const.mul analyticAt_snd).mul analyticAt_const).mul hv).add
@@ -230,11 +290,16 @@ theorem Z_analytic (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (((analyticAt_const.mul analyticAt_snd).mul analyticAt_fst).mul (partialX_analytic hv))).fun_div
     (analyticAt_const.sub (analyticAt_const.mul (analyticAt_snd.pow 2))) hL
 
+/--
+@isnad1 id=analytic.2h4v.s7.79a79eb4ddcb from=translated src=- shape=4c761a1a vocab=703ad0e5
+-/
 theorem Z2_analytic (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (hv : AnalyticAt ℝ v w) (hL : L h w.2 ≠ 0) : AnalyticAt ℝ (Z2 h b v) w :=
   Z_analytic h (b - D h) (Z_analytic h b hv hL) hL
 
-/-- Joint analytic input germs give an analytic quotient germ, including at X=0.-/
+/-- Joint analytic input germs give an analytic quotient germ, including at X=0.
+@isnad1 id=analytic.3h5v.s7.3663165f209f from=translated src=- shape=d90a54bd vocab=9fa6fbda
+-/
 theorem omegaDivX_analytic (h : ℝ) (U v : ℕ → InnerProfile) (k : ℕ) (w : InnerPoint)
     (hU : ∀ j, j ≤ k → AnalyticAt ℝ (U j) w)
     (hv : ∀ j, j ≤ k → AnalyticAt ℝ (v j) w) (hL : L h w.2 ≠ 0) :
@@ -306,12 +371,21 @@ noncomputable def jetZ2 {K : Type*} [Field K] (h b X e : K) (j : Jet2 K) : K :=
   (2 * e * (b - (1 / 2 - h)) * jetZ h b X e j +
     (1 - e ^ 2) * jetZE h b X e j - 2 * e * X * jetZX h b X e j) / jetL h e
 
+/--
+@isnad1 id=eq.0h4v.s4.d3bd48761988 from=translated src=- shape=c1dbb706 vocab=b3bca1a3
+-/
 theorem T_eq_jet (h b : ℝ) (v : InnerProfile) (w : InnerPoint) :
     T h b v w = jetT h b w.1 w.2 (profileJet v w) := rfl
 
+/--
+@isnad1 id=eq.0h4v.s4.5b0655c44d6d from=translated src=- shape=c1dbb706 vocab=d8656e4a
+-/
 theorem Z_eq_jet (h b : ℝ) (v : InnerProfile) (w : InnerPoint) :
     Z h b v w = jetZ h b w.1 w.2 (profileJet v w) := rfl
 
+/--
+@isnad1 id=and.2h4v.s7.e9267d9c4e6f from=translated src=- shape=15dd391e vocab=813e3d58
+-/
 theorem Z_partials_eq_jet (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (hv : ContDiffAt ℝ 2 v w) (hL : L h w.2 ≠ 0) :
     partialX (Z h b v) w = jetZX h b w.1 w.2 (profileJet v w) ∧
@@ -344,6 +418,9 @@ theorem Z_partials_eq_jet (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
       smul_eq_mul]
     field_simp [hL₁] ; ring
 
+/--
+@isnad1 id=eq.2h4v.s6.a5a64a297828 from=translated src=- shape=ff159f05 vocab=1cf37937
+-/
 theorem Z2_eq_jet (h b : ℝ) {v : InnerProfile} {w : InnerPoint}
     (hv : ContDiffAt ℝ 2 v w) (hL : L h w.2 ≠ 0) :
     Z2 h b v w = jetZ2 h b w.1 w.2 (profileJet v w) := by
@@ -378,9 +455,15 @@ structure AnalyticJetAt (J : ℂ → Jet2 ℂ) (e : ℂ) : Prop where
   dex : AnalyticAt ℂ (fun z => (J z).dex) e
   dee : AnalyticAt ℂ (fun z => (J z).dee) e
 
+/--
+@isnad1 id=analytic.0h2v.s5.db5e39766e64 from=translated src=- shape=94d9cb98 vocab=694c39d3
+-/
 theorem jetL_analytic (h e : ℂ) : AnalyticAt ℂ (jetL h) e :=
   analyticAt_const.sub (analyticAt_const.mul (analyticAt_id.pow 2))
 
+/--
+@isnad1 id=analytic.2h5v.s6.9fbe01276e6d from=translated src=- shape=b27fc892 vocab=ed46ac17
+-/
 theorem jetT_analytic (h b X : ℂ) {J : ℂ → Jet2 ℂ} {e : ℂ}
     (hJ : AnalyticJetAt J e) (hL : jetL h e ≠ 0) :
     AnalyticAt ℂ (fun z => jetT h b X z (J z)) e := by
@@ -388,12 +471,18 @@ theorem jetT_analytic (h b X : ℂ) {J : ℂ → Jet2 ℂ} {e : ℂ}
     ((analyticAt_const.mul analyticAt_id).mul hJ.de)).add
     (analyticAt_const.mul hJ.dx)).fun_div (jetL_analytic h e) hL
 
+/--
+@isnad1 id=analytic.1h4v.s5.651edd56f550 from=translated src=- shape=159a7eea vocab=ff2bb4bb
+-/
 theorem jetZNumeratorX_analytic (b X : ℂ) {J : ℂ → Jet2 ℂ} {e : ℂ}
     (hJ : AnalyticJetAt J e) : AnalyticAt ℂ (fun z => jetZNumeratorX b X z (J z)) e := by
   exact ((((analyticAt_const.mul analyticAt_id).mul analyticAt_const).mul hJ.dx).add
     ((analyticAt_const.sub (analyticAt_id.pow 2)).mul hJ.dex)).sub
     ((analyticAt_const.mul analyticAt_id).mul (hJ.dx.add (analyticAt_const.mul hJ.dxx)))
 
+/--
+@isnad1 id=analytic.2h5v.s6.9474a621b768 from=translated src=- shape=b27fc892 vocab=8db63062
+-/
 theorem jetZX_analytic (h b X : ℂ) {J : ℂ → Jet2 ℂ} {e : ℂ}
     (hJ : AnalyticJetAt J e) (hL : jetL h e ≠ 0) :
     AnalyticAt ℂ (fun z => jetZX h b X z (J z)) e :=
@@ -411,6 +500,9 @@ noncomputable def complexifyJet (j : Jet2 ℝ) : Jet2 ℂ where
 noncomputable def lowerPairs (n : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.antidiagonal n).filter (fun ij => 0 < ij.1 ∧ 0 < ij.2)
 
+/--
+@isnad1 id=and.1h3v.s5.47ad6e2550d7 from=translated src=- shape=5cb48c1c vocab=922b58f4
+-/
 theorem lowerPairs_lt {n i j : ℕ} (hij : (i, j) ∈ lowerPairs n) : i < n ∧ j < n := by
   obtain ⟨ha, hi, hj⟩ := Finset.mem_filter.mp hij
   have he := Finset.mem_antidiagonal.mp ha
@@ -428,6 +520,9 @@ noncomputable def lowerPressureSource (h C : ℝ) (φ U v : ℕ → InnerProfile
     (n : ℕ) (w : InnerPoint) : ℝ :=
   C⁻¹ ^ 2 * lowerConvolution φ φ n w - previousOmegaDivX h U v n w / 2
 
+/--
+@isnad1 id=contdiff.2h4v.s7.f2bedba3329d from=translated src=- shape=d8f3cdaf vocab=50e3c912
+-/
 theorem lowerConvolution_smooth (a b : ℕ → InnerProfile) (n : ℕ) (w : InnerPoint)
     (ha : ∀ j, j < n → ContDiffAt ℝ ∞ (a j) w)
     (hb : ∀ j, j < n → ContDiffAt ℝ ∞ (b j) w) :
@@ -437,6 +532,9 @@ theorem lowerConvolution_smooth (a b : ℕ → InnerProfile) (n : ℕ) (w : Inne
   obtain ⟨hi, hj⟩ := lowerPairs_lt hij
   exact (ha ij.1 hi).mul (hb ij.2 hj)
 
+/--
+@isnad1 id=contdiff.4h7v.s8.5b608baa339b from=translated src=- shape=6a4c8506 vocab=cc7ec0f5
+-/
 theorem lowerPressureSource_smooth (h C : ℝ) (φ U v : ℕ → InnerProfile)
     (n : ℕ) (w : InnerPoint)
     (hφ : ∀ j, j < n → ContDiffAt ℝ ∞ (φ j) w)
@@ -452,6 +550,9 @@ theorem lowerPressureSource_smooth (h C : ℝ) (φ U v : ℕ → InnerProfile)
   exact (contDiffAt_const.mul (lowerConvolution_smooth φ φ n w hφ hφ)).sub
     (hp.div contDiffAt_const (by norm_num))
 
+/--
+@isnad1 id=analytic.2h4v.s7.fd76482b462f from=translated src=- shape=afbe5045 vocab=5ea138ea
+-/
 theorem lowerConvolution_analytic (a b : ℕ → InnerProfile) (n : ℕ) (w : InnerPoint)
     (ha : ∀ j, j < n → AnalyticAt ℝ (a j) w)
     (hb : ∀ j, j < n → AnalyticAt ℝ (b j) w) :
@@ -461,6 +562,9 @@ theorem lowerConvolution_analytic (a b : ℕ → InnerProfile) (n : ℕ) (w : In
   obtain ⟨hi, hj⟩ := lowerPairs_lt hij
   exact (ha ij.1 hi).mul (hb ij.2 hj)
 
+/--
+@isnad1 id=analytic.4h7v.s8.8ef41801a55a from=translated src=- shape=04742c31 vocab=97a722d6
+-/
 theorem lowerPressureSource_analytic (h C : ℝ) (φ U v : ℕ → InnerProfile)
     (n : ℕ) (w : InnerPoint)
     (hφ : ∀ j, j < n → AnalyticAt ℝ (φ j) w)
@@ -489,6 +593,9 @@ noncomputable def jetLowerPressureSource {K : Type*} [Field K] (h C X e : K)
 
 /-! ## The other finite lower-order transport sources -/
 
+/--
+@isnad1 id=eq.1h4v.s6.8922f91cf3be from=translated src=- shape=32971b3a vocab=4e3a94bf
+-/
 theorem transport_axisFactor (σ : ℝ) (v f : InnerProfile) (w : InnerPoint)
     (hX : w.1 ≠ 0) :
     axisFactor v w * (partialX f w + σ * f w / w.1) =
@@ -509,6 +616,9 @@ noncomputable def lowerTransportSource (h b σ : ℝ) (v U f : ℕ → InnerProf
       U ij.1 w * Z h (b + slowOrder h ij.2) (f ij.2) w)) -
     shiftedProfileAxial h b f n w
 
+/--
+@isnad1 id=contdiff.4h8v.s8.8a64d69332fa from=translated src=- shape=6e10b988 vocab=a2072693
+-/
 theorem lowerTransportSource_smooth (h b σ : ℝ) (v U f : ℕ → InnerProfile)
     (n : ℕ) (w : InnerPoint)
     (hv : ∀ j, j < n → ContDiffAt ℝ ∞ (v j) w)
@@ -530,6 +640,9 @@ theorem lowerTransportSource_smooth (h b σ : ℝ) (v U f : ℕ → InnerProfile
     | succ k => exact Z2_smooth h _ (hf k (Nat.lt_succ_self k)) hL
   exact hs.sub hp
 
+/--
+@isnad1 id=analytic.4h8v.s8.4592c49625f3 from=translated src=- shape=33cad473 vocab=09d71a4e
+-/
 theorem lowerTransportSource_analytic (h b σ : ℝ) (v U f : ℕ → InnerProfile)
     (n : ℕ) (w : InnerPoint)
     (hv : ∀ j, j < n → AnalyticAt ℝ (v j) w)

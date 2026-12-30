@@ -124,14 +124,18 @@ def candidateStatement : Prop :=
     CandidateProperties u p f
 
 /-- Relative smoothness gives ordinary smoothness at every interior spacetime
-point, where the ordinary derivatives in the equation are evaluated.-/
+point, where the ordinary derivatives in the equation are evaluated.
+@isnad1 id=contdiff.2h4v.s8.4fdb8aa30f19 from=translated src=- shape=eceecb48 vocab=dd3a33dd
+-/
 theorem smooth_at_interior {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {g : SpaceTime → V} (hg : ContDiffOn ℝ ∞ g preSingularDomain)
     {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) (x : Space) :
     ContDiffAt ℝ ∞ g (t, x) := by
   exact hg.contDiffAt (prod_mem_nhds (Ico_mem_nhds ht.1 ht.2) Filter.univ_mem)
 
-/-- A unit-period identity also gives the negative unit shift.-/
+/-- A unit-period identity also gives the negative unit shift.
+@isnad1 id=eq.2h6v.s6.6c257a80c6b4 from=translated src=- shape=ac35cf0e vocab=bbe2f4a6
+-/
 theorem unit_period_negative {V : Type*} {times : Set ℝ} {g : SpaceTime → V}
     (hg : UnitSpatialPeriodsOn times g) {t : ℝ} (ht : t ∈ times)
     (x : Space) (i : Fin 3) :
@@ -139,17 +143,23 @@ theorem unit_period_negative {V : Type*} {times : Set ℝ} {g : SpaceTime → V}
   have h := hg t ht (x - coordinateVector i) i
   simpa only [sub_add_cancel] using h.symm
 
-/-- The residual definition reduces to zero for zero velocity and pressure.-/
+/-- The residual definition reduces to zero for zero velocity and pressure.
+@isnad1 id=eq.0h2v.s7.b7c2e44a2de5 from=translated src=- shape=d488d0d7 vocab=ee2219dc
+-/
 @[simp] theorem zero_residual (t : ℝ) (x : Space) :
     navierStokesResidual (fun _ => 0) (fun _ => 0) t x = 0 := by
   simp [navierStokesResidual, temporalDerivative, advection, spatialLaplacian,
     spatialDerivative, pressureGradient]
 
-/-- The zero force satisfies the explicit support condition.-/
+/-- The zero force satisfies the explicit support condition.
+@isnad1 id=compactf.0h0v.s6.353228d67f93 from=translated src=- shape=73724039 vocab=1b67e7c9
+-/
 theorem zero_force_time_support : CompactFutureTimeSupport (fun _ => 0) := by
   exact ⟨0, le_refl 0, fun _ _ _ => rfl⟩
 
-/-- The blow-up condition excludes the zero velocity field.-/
+/-- The blow-up condition excludes the zero velocity field.
+@isnad1 id=not.0h0v.s6.c87b5daf7111 from=translated src=- shape=b61434e0 vocab=734d9bb4
+-/
 theorem zero_velocity_not_unbounded : ¬ SpeedUnboundedAtOne (fun _ => 0) := by
   intro h
   obtain ⟨t, x, _, _, hlarge⟩ := h 1 zero_lt_one 1 zero_lt_one
@@ -157,7 +167,9 @@ theorem zero_velocity_not_unbounded : ¬ SpeedUnboundedAtOne (fun _ => 0) := by
   exact (not_lt_of_ge zero_le_one) hlt
 
 /-- The quantified blow-up condition excludes every uniform finite bound on
-the physical presingular domain. This does not assert that the condition holds.-/
+the physical presingular domain. This does not assert that the condition holds.
+@isnad1 id=not.1h1v.s6.7fb7146ae5b1 from=translated src=- shape=05318786 vocab=d076fc1b
+-/
 theorem unbounded_speed_excludes_uniform_bound {u : VelocityField}
     (h : SpeedUnboundedAtOne u) :
     ¬ ∃ C : ℝ, ∀ t ∈ Ico (0 : ℝ) 1, ∀ x : Space, ‖u (t, x)‖ ≤ C := by

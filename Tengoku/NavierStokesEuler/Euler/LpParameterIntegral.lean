@@ -19,6 +19,9 @@ variable {α β E : Type*} [MeasurableSpace α] [MeasurableSpace β]
   [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 omit [NormedSpace ℝ E] in
+/--
+@isnad1 id=eq.1h4v.s7.4c00c848d34a from=translated src=- shape=f681cdec vocab=d6588bbe
+-/
 theorem integral_norm_sq_eq (μ : Measure α) (f : α → E) (hf : MemLp f 2 μ) :
     (∫ x, ‖f x‖^2 ∂μ) = (eLpNorm f 2 μ).toReal^2 := by
   have he := EulerLpBochnerRealization.norm_sq_eq_integral (hf.toLp f)
@@ -28,7 +31,9 @@ theorem integral_norm_sq_eq (μ : Measure α) (f : α → E) (hf : MemLp f 2 μ)
   filter_upwards [hf.coeFn_toLp] with x hx
   rw [hx]
 
-/-- Bochner Cauchy--Schwarz against the constant function one.-/
+/-- Bochner Cauchy--Schwarz against the constant function one.
+@isnad1 id=le.1h4v.s7.6e56f586c41a from=translated src=- shape=c2e9d9dd vocab=9167289d
+-/
 theorem norm_integral_sq_le (ν : Measure α) [IsFiniteMeasure ν]
     (f : α → E) (hf : MemLp f 2 ν) :
     ‖∫ s, f s ∂ν‖^2 ≤ ν.real univ*(∫ s, ‖f s‖^2 ∂ν) := by

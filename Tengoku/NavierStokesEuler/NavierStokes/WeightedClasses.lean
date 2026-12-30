@@ -52,18 +52,30 @@ permits arbitrary positive `delta`, agreeing with `delta⁻¹` when `delta ≤ 1
 def StripData.growth (s : StripData D) (n : ℕ) (x : D) : ℝ :=
   s.slow n * max 1 (s.delta x)⁻¹
 
+/--
+@isnad1 id=le.0h4v.s5.fa0564dc1df7 from=translated src=- shape=59ef5132 vocab=fba663ed
+-/
 theorem StripData.one_le_growth (s : StripData D) (n : ℕ) (x : D) :
     1 ≤ s.growth n x :=
   one_le_mul_of_one_le_of_one_le (s.one_le_slow n) (le_max_left _ _)
 
+/--
+@isnad1 id=le.0h4v.s5.e30338f5ebb3 from=translated src=- shape=59ef5132 vocab=fba663ed
+-/
 theorem StripData.growth_nonneg (s : StripData D) (n : ℕ) (x : D) :
     0 ≤ s.growth n x := le_trans zero_le_one (s.one_le_growth n x)
 
+/--
+@isnad1 id=le.0h4v.s5.1ae5db7fa70e from=translated src=- shape=16a46512 vocab=dcf21df1
+-/
 theorem StripData.slow_le_growth (s : StripData D) (n : ℕ) (x : D) :
     s.slow n ≤ s.growth n x := by
   exact le_mul_of_one_le_right ((zero_le_one.trans (s.one_le_slow n)))
     (le_max_left _ _)
 
+/--
+@isnad1 id=le.0h6v.s6.dfd913acd107 from=translated src=- shape=73cb50e5 vocab=092cab95
+-/
 theorem StripData.separate_powers_le_growth (s : StripData D) (p q n : ℕ) (x : D) :
     s.slow n ^ p * (max 1 (s.delta x)⁻¹) ^ q ≤ s.growth n x ^ (p + q) := by
   have he0 : 0 ≤ max 1 (s.delta x)⁻¹ := zero_le_one.trans (le_max_left _ _)
@@ -80,6 +92,9 @@ theorem StripData.separate_powers_le_growth (s : StripData D) (p q n : ℕ) (x :
 def majorant (s : StripData D) (w : ℕ → D → ℝ) (α C : ℝ) (p n : ℕ) (x : D) : ℝ :=
   C * s.epsilon n ^ α * s.growth n x ^ p * w n x
 
+/--
+@isnad1 id=le.2h8v.s6.1b9f2487f044 from=translated src=- shape=4284108b vocab=0ed76eea
+-/
 theorem majorant_nonneg (s : StripData D) (w : ℕ → D → ℝ) (α : ℝ)
     {C : ℝ} (hC : 0 ≤ C) (p n : ℕ) (x : D) (hw : 0 ≤ w n x) :
     0 ≤ majorant s w α C p n x := by
@@ -88,6 +103,9 @@ theorem majorant_nonneg (s : StripData D) (w : ℕ → D → ℝ) (α : ℝ)
     (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le)
     (pow_nonneg (s.growth_nonneg n x) p)) hw
 
+/--
+@isnad1 id=le.3h9v.s6.07118aafca3e from=translated src=- shape=87b74345 vocab=0ed76eea
+-/
 theorem majorant_mono_degree (s : StripData D) (w : ℕ → D → ℝ) (α : ℝ)
     {C : ℝ} (hC : 0 ≤ C) {p q : ℕ} (hpq : p ≤ q) (n : ℕ) (x : D)
     (hw : 0 ≤ w n x) :
@@ -96,6 +114,9 @@ theorem majorant_mono_degree (s : StripData D) (w : ℕ → D → ℝ) (α : ℝ
   exact mul_le_mul_of_nonneg_left (pow_le_pow_right₀ (s.one_le_growth n x) hpq)
     (mul_nonneg hC (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le)
 
+/--
+@isnad1 id=eq.0h12v.s7.8a953863b552 from=translated src=- shape=ce17f388 vocab=b324c815
+-/
 theorem majorant_mul (s : StripData D) (w v : ℕ → D → ℝ)
     (α β A B : ℝ) (p q n : ℕ) (x : D) :
     majorant s w α A p n x * majorant s v β B q n x =
@@ -139,13 +160,18 @@ namespace MemClass
 variable {s : StripData D} {w v : ℕ → D → ℝ} {α β : ℝ}
   {f g : ℕ → D → E}
 
+/--
+@isnad1 id=contdiff.2h9v.s6.d32b16165e64 from=translated src=- shape=1bb688fa vocab=c5e3c15d
+-/
 theorem contDiffAt (hf : MemClass s w α f) (n : ℕ) {x : D}
     (hx : x ∈ s.domain) (m : ℕ) : ContDiffAt ℝ m (f n) x :=
   ((hf.smooth n).contDiffAt (s.isOpen_domain.mem_nhds hx)).of_le
     (ENat.natCast_le_of_coe_top_le_withTop le_rfl m)
 
 /-- The common-degree definition accepts the manuscript's separate
-logarithmic and inverse-edge polynomial degrees.-/
+logarithmic and inverse-edge polynomial degrees.
+@isnad1 id=memclass.3h6v.s8.2518bfd9613f from=translated src=- shape=951279b3 vocab=bab144e9
+-/
 theorem of_separate_bounds
     (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
     (hsmooth : ∀ n, ContDiffOn ℝ ∞ (f n) s.domain)
@@ -169,6 +195,9 @@ theorem of_separate_bounds
           (mul_nonneg hC (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le)) (hw n x hx)
     _ = _ := rfl
 
+/--
+@isnad1 id=memclass.1h5v.s6.b585a60913da from=translated src=- shape=245b1fdd vocab=fd1ac1e4
+-/
 theorem zero (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x) :
     MemClass s w α (fun _ _ => (0 : E)) := by
   refine ⟨hw, fun _ => contDiffOn_const, ?_⟩
@@ -177,6 +206,9 @@ theorem zero (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x) :
   intro n x hx j hj
   simp [majorant]
 
+/--
+@isnad1 id=memclass.3h7v.s7.a1cac9b689ac from=translated src=- shape=5f1f68be vocab=fd1ac1e4
+-/
 theorem mono_weight (hf : MemClass s w α f)
     (hv : ∀ n x, x ∈ s.domain → 0 ≤ v n x)
     (hwv : ∀ n x, x ∈ s.domain → w n x ≤ v n x) : MemClass s v α f := by
@@ -190,6 +222,9 @@ theorem mono_weight (hf : MemClass s w α f)
   exact mul_nonneg (mul_nonneg hC (Real.rpow_pos_of_pos (s.epsilon_pos n) α).le)
     (pow_nonneg (s.growth_nonneg n x) p)
 
+/--
+@isnad1 id=memclass.2h7v.s6.a56566b437a5 from=translated src=- shape=ca0cb328 vocab=9861e2a3
+-/
 theorem mono_exponent (hf : MemClass s w α f) (hβα : β ≤ α) :
     MemClass s w β f := by
   refine ⟨hf.weight_nonneg, hf.smooth, ?_⟩
@@ -203,6 +238,9 @@ theorem mono_exponent (hf : MemClass s w α f) (hβα : β ≤ α) :
   exact mul_le_mul_of_nonneg_left
     (Real.rpow_le_rpow_of_exponent_ge (s.epsilon_pos n) (s.epsilon_le_one n) hβα) hC
 
+/--
+@isnad1 id=memclass.2h7v.s6.4f9879d066e5 from=translated src=- shape=1179d581 vocab=fab798ac
+-/
 theorem add (hf : MemClass s w α f) (hg : MemClass s w α g) :
     MemClass s w α (fun n x => f n x + g n x) := by
   refine ⟨hf.weight_nonneg, fun n => (hf.smooth n).add (hg.smooth n), ?_⟩
@@ -223,10 +261,16 @@ theorem add (hf : MemClass s w α f) (hg : MemClass s w α g) :
           (hf.weight_nonneg n x hx))
     _ = _ := by unfold majorant; ring
 
+/--
+@isnad1 id=memclass.2h8v.s6.07bd1c6e3d65 from=translated src=- shape=2ba65bbf vocab=ed986ca1
+-/
 theorem add_min (hf : MemClass s w α f) (hg : MemClass s w β g) :
     MemClass s w (min α β) (fun n x => f n x + g n x) :=
   (hf.mono_exponent (min_le_left _ _)).add (hg.mono_exponent (min_le_right _ _))
 
+/--
+@isnad1 id=memclass.1h6v.s8.296ef62123ee from=translated src=- shape=f81dfd1d vocab=fd707aa5
+-/
 theorem fderiv (hf : MemClass s w α f) :
     MemClass s w α (fun n => _root_.fderiv ℝ (f n)) := by
   refine ⟨hf.weight_nonneg, ?_, ?_⟩
@@ -239,6 +283,9 @@ theorem fderiv (hf : MemClass s w α f) :
     rw [norm_iteratedFDeriv_fderiv]
     exact h n x hx (j + 1) (Nat.add_le_add_right hj 1)
 
+/--
+@isnad1 id=memclass.1h8v.s8.86b0e03c940b from=translated src=- shape=ae0b043e vocab=35ad6c1e
+-/
 theorem map (hf : MemClass s w α f) (L : E →L[ℝ] F) :
     MemClass s w α (fun n x => L (f n x)) := by
   refine ⟨hf.weight_nonneg, fun n => (hf.smooth n).continuousLinearMap_comp L, ?_⟩
@@ -255,6 +302,9 @@ theorem map (hf : MemClass s w α f) (L : E →L[ℝ] F) :
       mul_le_mul_of_nonneg_left (h n x hx j hj) (norm_nonneg _)
     _ = _ := by unfold majorant; ring
 
+/--
+@isnad1 id=memclass.1h7v.s8.a2f45bb517d0 from=translated src=- shape=3428ac6e vocab=3890048f
+-/
 theorem directional (hf : MemClass s w α f) (v : D) :
     MemClass s w α (fun n x => _root_.fderiv ℝ (f n) x v) :=
   hf.fderiv.map (ContinuousLinearMap.apply ℝ E v)
@@ -297,7 +347,9 @@ private theorem bilinear_bound_at (L : E →L[ℝ] F →L[ℝ] G)
       mul_le_mul_of_nonneg_left hsum (norm_nonneg L)
     _ = _ := by ring
 
-/-- Actual higher Leibniz estimates add the two decay exponents.-/
+/-- Actual higher Leibniz estimates add the two decay exponents.
+@isnad1 id=memclass.2h12v.s10.1ee7ae0cfd23 from=translated src=- shape=f8fd59f1 vocab=ddd2f32f
+-/
 theorem bilinear {u : ℕ → D → F} (hf : MemClass s w α f)
     (hu : MemClass s v β u) (L : E →L[ℝ] F →L[ℝ] G) :
     MemClass s (fun n x => w n x * v n x) (α + β)
@@ -322,18 +374,27 @@ theorem bilinear {u : ℕ → D → F} (hf : MemClass s w α f)
       unfold majorant
       ring
 
+/--
+@isnad1 id=memclass.2h9v.s7.d5aa985039cc from=translated src=- shape=3ad169b0 vocab=bf95ab05
+-/
 theorem smul {a : ℕ → D → ℝ} (ha : MemClass s v β a)
     (hf : MemClass s w α f) :
     MemClass s (fun n x => v n x * w n x) (β + α)
       (fun n x => a n x • f n x) :=
   ha.bilinear hf (ContinuousLinearMap.lsmul ℝ ℝ)
 
+/--
+@isnad1 id=memclass.2h8v.s7.f331b866071e from=translated src=- shape=1b93a935 vocab=c85681d5
+-/
 theorem mul {a b : ℕ → D → ℝ} (ha : MemClass s w α a)
     (hb : MemClass s v β b) :
     MemClass s (fun n x => w n x * v n x) (α + β)
       (fun n x => a n x * b n x) := by
   simpa only [smul_eq_mul] using ha.smul hb
 
+/--
+@isnad1 id=memclass.2h8v.s7.0e0f0feb5986 from=translated src=- shape=f9d46880 vocab=e655f8fc
+-/
 theorem band_smul {a : ℕ → ℝ} (hf : MemClass s w α f) (ha : BandBound s β a) :
     MemClass s w (α + β) (fun n x => a n • f n x) := by
   obtain ⟨A, hA, p, ha⟩ := ha
@@ -358,6 +419,9 @@ theorem band_smul {a : ℕ → ℝ} (hf : MemClass s w α f) (ha : BandBound s �
       majorant_mul s (fun _ _ => 1) w β α A B p q n x
     _ = _ := by simp only [majorant, one_mul, add_comm β α]
 
+/--
+@isnad1 id=memclass.2h8v.s7.202f957f2afd from=translated src=- shape=63c688dc vocab=836e67c5
+-/
 theorem sum {ι : Type*} (t : Finset ι) (u : ι → ℕ → D → E)
     (hw : ∀ n x, x ∈ s.domain → 0 ≤ w n x)
     (hu : ∀ i ∈ t, MemClass s w α (u i)) :
@@ -376,7 +440,9 @@ theorem sum {ι : Type*} (t : Finset ι) (u : ι → ℕ → D → E)
 
 end MemClass
 
-/-- Constant coefficients give nonzero examples of the unweighted class.-/
+/-- Constant coefficients give nonzero examples of the unweighted class.
+@isnad1 id=unweight.0h4v.s5.de8b0dfcbd06 from=translated src=- shape=19200c90 vocab=d92a89e6
+-/
 theorem unweighted_const (s : StripData D) (c : E) :
     UnweightedClass s 0 (fun _ _ => c) := by
   refine ⟨fun _ _ _ => zero_le_one, fun _ => contDiffOn_const, ?_⟩
@@ -390,7 +456,9 @@ theorem unweighted_const (s : StripData D) (c : E) :
     simp [majorant]
 
 /-- A fixed coefficient with uniform finite jet bounds is an order-zero
-unweighted coefficient. This connects the class directly to `JetBounds`.-/
+unweighted coefficient. This connects the class directly to `JetBounds`.
+@isnad1 id=unweight.2h4v.s6.6959d4e4a1bf from=translated src=- shape=1822c760 vocab=675acc3d
+-/
 theorem unweighted_of_finiteJetBounds (s : StripData D) (a : D → E)
     (ha : ContDiffOn ℝ ∞ a s.domain)
     (hb : ∀ m : ℕ, ∃ C : ℝ, JetBounds.FiniteJetBound m a s.domain C) :
@@ -403,6 +471,9 @@ theorem unweighted_of_finiteJetBounds (s : StripData D) (a : D → E)
   simpa only [majorant, Real.rpow_zero, pow_zero, mul_one] using
     (hC j hj x hx).trans (le_max_left C 0)
 
+/--
+@isnad1 id=bandboun.0h3v.s5.43fe19100eee from=translated src=- shape=4e01779e vocab=9983e16f
+-/
 theorem bandBound_rpow (s : StripData D) (β : ℝ) :
     BandBound s β (fun n => s.epsilon n ^ β) := by
   refine ⟨1, zero_le_one, 0, ?_⟩
@@ -411,7 +482,9 @@ theorem bandBound_rpow (s : StripData D) (β : ℝ) :
 
 /-- Wave products have the mean weight. This uses the actual Leibniz estimate
 on coefficients, followed by `(sqrt ζ * P)^2 ≤ ζ`; no derivative identity for
-the envelope `P` is postulated.-/
+the envelope `P` is postulated.
+@isnad1 id=meanclas.4h11v.s10.224f66ac24f3 from=translated src=- shape=47352814 vocab=a30e962f
+-/
 theorem WaveClass.bilinear_mean {s : StripData D} {P : ℕ → D → ℝ}
     {α β : ℝ} {f : ℕ → D → E} {g : ℕ → D → F}
     (hf : WaveClass s P α f) (hg : WaveClass s P β g)
@@ -429,6 +502,9 @@ theorem WaveClass.bilinear_mean {s : StripData D} {P : ℕ → D → ℝ}
     _ ≤ s.zeta x * 1 := mul_le_mul_of_nonneg_left hP2 (s.zeta_nonneg x hx)
     _ = _ := mul_one _
 
+/--
+@isnad1 id=meanclas.4h7v.s7.075b272675b9 from=translated src=- shape=d8683ef6 vocab=74589b88
+-/
 theorem WaveClass.mul_mean {s : StripData D} {P : ℕ → D → ℝ}
     {α β : ℝ} {f g : ℕ → D → ℝ}
     (hf : WaveClass s P α f) (hg : WaveClass s P β g)
@@ -438,7 +514,9 @@ theorem WaveClass.mul_mean {s : StripData D} {P : ℕ → D → ℝ}
   simpa only [ContinuousLinearMap.lsmul_apply, smul_eq_mul] using
     hf.bilinear_mean hg hP0 hP1 (ContinuousLinearMap.lsmul ℝ ℝ)
 
-/-- A normalized bounded radial weight makes the mean class an algebra.-/
+/-- A normalized bounded radial weight makes the mean class an algebra.
+@isnad1 id=meanclas.3h10v.s10.bc9c64699244 from=translated src=- shape=2d4dfa28 vocab=90b59acb
+-/
 theorem MeanClass.bilinear {s : StripData D} {α β : ℝ}
     {f : ℕ → D → E} {g : ℕ → D → F}
     (hf : MeanClass s α f) (hg : MeanClass s β g)
@@ -449,6 +527,9 @@ theorem MeanClass.bilinear {s : StripData D} {α β : ℝ}
   simpa only [mul_one] using
     mul_le_mul_of_nonneg_left (hζ x hx) (s.zeta_nonneg x hx)
 
+/--
+@isnad1 id=waveclas.3h11v.s10.048299eb122c from=translated src=- shape=7bb61e72 vocab=aeecb014
+-/
 theorem MeanClass.bilinear_wave {s : StripData D} {P : ℕ → D → ℝ}
     {α β : ℝ} {f : ℕ → D → E} {g : ℕ → D → F}
     (hf : MeanClass s α f) (hg : WaveClass s P β g)
@@ -465,7 +546,9 @@ noncomputable def graphDerivative (M : ℕ → ℝ) (a : D → ℝ) (e v : D)
     (f : ℕ → D → E) : ℕ → D → E :=
   fun n x => fderiv ℝ (f n) x e + M n • (a x • fderiv ℝ (f n) x v)
 
-/-- The expanded operator really is differentiation along its graph vector.-/
+/-- The expanded operator really is differentiation along its graph vector.
+@isnad1 id=eq.0h9v.s8.0f2171ec138a from=translated src=- shape=bf8fda38 vocab=c1be6e37
+-/
 theorem graphDerivative_eq_along (M : ℕ → ℝ) (a : D → ℝ) (e v : D)
     (f : ℕ → D → E) (n : ℕ) (x : D) :
     graphDerivative M a e v f n x =
@@ -474,7 +557,9 @@ theorem graphDerivative_eq_along (M : ℕ → ℝ) (a : D → ℝ) (e v : D)
 
 /-- One explicit graph derivative loses at most `κ` in the band exponent.
 The coefficient hypothesis is an actual all-jet bound on `a`, not a claim
-about the desired output.-/
+about the desired output.
+@isnad1 id=memclass.4h11v.s7.e3dd1427cf61 from=translated src=- shape=419de1b4 vocab=cbc8bb22
+-/
 theorem MemClass.graphDerivative {s : StripData D} {w : ℕ → D → ℝ}
     {α κ : ℝ} {f : ℕ → D → E} {M : ℕ → ℝ} {a : D → ℝ}
     (hf : MemClass s w α f) (ha : UnweightedClass s 0 (fun _ => a))
@@ -496,7 +581,9 @@ noncomputable def graphIterate (M : ℕ → ℝ) (a : D → ℝ) (e v : D)
 
 /-- Every finite number of explicit graph derivatives has its finite loss.
 Arbitrarily high *additional stripped jets* are still controlled at the same
-resulting exponent, as recorded by `MemClass`.-/
+resulting exponent, as recorded by `MemClass`.
+@isnad1 id=memclass.4h12v.s7.9c48cdae2e79 from=translated src=- shape=ab795f85 vocab=95302090
+-/
 theorem MemClass.graphIterate {s : StripData D} {w : ℕ → D → ℝ}
     {α κ : ℝ} {f : ℕ → D → E} {M : ℕ → ℝ} {a : D → ℝ}
     (hf : MemClass s w α f) (ha : UnweightedClass s 0 (fun _ => a))

@@ -31,6 +31,9 @@ namespace NavierStokes.AxisEvaluation
 def polynomialJet (n k : ℕ) (Y : ℝ) : ℝ :=
   (n.descFactorial k : ℝ) * Y ^ (n - k)
 
+/--
+@isnad1 id=hasderiv.0h3v.s5.406498247f0e from=translated src=- shape=46dee1fe vocab=75036474
+-/
 theorem polynomialJet_hasDerivAt (n k : ℕ) (Y : ℝ) :
     HasDerivAt (polynomialJet n k) (polynomialJet n (k + 1) Y) Y := by
   have hd := (hasDerivAt_pow (n - k) Y).const_mul (n.descFactorial k : ℝ)
@@ -50,6 +53,9 @@ def mixedSeries (I : Window) (ε : ℝ) (A : AxisSpace I ε) (k m : ℕ) (p : �
 def profile (I : Window) (ε : ℝ) (A : AxisSpace I ε) (p : ℝ × ℝ) : ℝ :=
   ∑' n : ℕ, p.1 ^ n * coefficient I (weight ε) A n p.2
 
+/--
+@isnad1 id=eq.0h3v.s8.60c5fc2caaff from=translated src=- shape=3009b7be vocab=06724da6
+-/
 theorem mixedSeries_zero (I : Window) (ε : ℝ) (A : AxisSpace I ε) :
     mixedSeries I ε A 0 0 = profile I ε A := by
   funext p
@@ -60,6 +66,9 @@ def majorant (ε C R : ℝ) (k m n : ℕ) : ℝ :=
   (C * (ε⁻¹) ^ m * (m.factorial : ℝ) * ((m : ℝ) + 1) ^ m) *
     (((n : ℝ) + 1) ^ (k + m) * (R / 20) ^ n)
 
+/--
+@isnad1 id=le.1h3v.s7.fce21f13b18d from=translated src=- shape=3011f632 vocab=b692503d
+-/
 theorem weight_upper {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     weight ε n m ≤ (1 / 20 : ℝ) ^ n * (ε⁻¹) ^ m * (m.factorial : ℝ) *
       (((m : ℝ) + 1) ^ m * ((n : ℝ) + 1) ^ m) := by
@@ -86,6 +95,9 @@ theorem weight_upper {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
       nlinarith
     _ ≤ _ := mul_le_mul_of_nonneg_left hc (by positivity)
 
+/--
+@isnad1 id=le.2h4v.s6.34f15abef4ce from=translated src=- shape=b2b6c842 vocab=9b4f3246
+-/
 theorem polynomialJet_bound {R Y : ℝ} (hR : 1 ≤ R) (hY : |Y| ≤ R) (n k : ℕ) :
     |polynomialJet n k Y| ≤ ((n : ℝ) + 1) ^ k * R ^ n := by
   have hd : (n.descFactorial k : ℝ) ≤ ((n : ℝ) + 1) ^ k := by
@@ -100,6 +112,9 @@ theorem polynomialJet_bound {R Y : ℝ} (hR : 1 ≤ R) (hY : |Y| ≤ R) (n k : �
     abs_of_nonneg (show (0 : ℝ) ≤ n.descFactorial k by positivity), abs_pow]
   exact mul_le_mul hd hp (by positivity) (by positivity)
 
+/--
+@isnad1 id=le.3h8v.s10.6222dfd088db from=translated src=- shape=e7b686e1 vocab=e84e2736
+-/
 theorem term_bound (I : Window) {ε R : ℝ} (hε : 0 < ε) (hR : 1 ≤ R)
     (A : AxisSpace I ε) (k m n : ℕ) {p : ℝ × ℝ} (hp : |p.1| ≤ R) :
     ‖term I ε A k m n p‖ ≤ majorant ε ‖A‖ R k m n := by
@@ -120,6 +135,9 @@ theorem term_bound (I : Window) {ε R : ℝ} (hε : 0 < ε) (hR : 1 ≤ R)
       simp only [pow_add, div_pow, one_pow]
       ring
 
+/--
+@isnad1 id=summable.2h5v.s5.c39c7c6bb637 from=translated src=- shape=2d4656ab vocab=0b2e7df8
+-/
 theorem summable_majorant {ε C R : ℝ} (hR : 1 ≤ R) (hR20 : R < 20) (k m : ℕ) :
     Summable (majorant ε C R k m) := by
   have hr : 0 < R / 20 := by positivity
@@ -132,11 +150,17 @@ theorem summable_majorant {ε C R : ℝ} (hR : 1 ≤ R) (hR20 : R < 20) (k m : �
       mul_inv_cancel₀ hr.ne', mul_one] using hs.mul_right (R / 20)⁻¹
   exact ht.mul_left _
 
+/--
+@isnad1 id=summable.4h7v.s8.d2daf73d0965 from=translated src=- shape=25417883 vocab=0a330b60
+-/
 theorem summable_term (I : Window) {ε R : ℝ} (hε : 0 < ε)
     (hR : 1 ≤ R) (hR20 : R < 20) (A : AxisSpace I ε) (k m : ℕ)
     {p : ℝ × ℝ} (hp : |p.1| ≤ R) : Summable (fun n => term I ε A k m n p) :=
   .of_norm_bounded (summable_majorant hR hR20 k m) (fun n => term_bound I hε hR A k m n hp)
 
+/--
+@isnad1 id=continuo.0h6v.s8.c867141e173b from=translated src=- shape=82e0b96f vocab=7cff60c9
+-/
 theorem term_continuous (I : Window) (ε : ℝ) (A : AxisSpace I ε) (k m n : ℕ) :
     Continuous (term I ε A k m n) := by
   exact (continuous_const.mul (continuous_fst.pow (n - k))).mul
@@ -144,7 +168,9 @@ theorem term_continuous (I : Window) (ε : ℝ) (A : AxisSpace I ε) (k m n : �
 
 /-- Uniform convergence of every mixed derivative series on every strictly
 smaller closed radial interval, uniformly over the parameter interval. In
-fact the clamped coefficient extension gives uniformity over all real `η`.-/
+fact the clamped coefficient extension gives uniformity over all real `η`.
+@isnad1 id=tendstou.2h6v.s8.00df1d4883db from=translated src=- shape=2dcc104b vocab=aabe1a91
+-/
 theorem mixedSeries_uniform (I : Window) {ε R : ℝ} (hε : 0 < ε) (hR20 : R < 20)
     (A : AxisSpace I ε) (k m : ℕ) :
     TendstoUniformlyOn
@@ -158,15 +184,24 @@ theorem mixedSeries_uniform (I : Window) {ε R : ℝ} (hε : 0 < ε) (hR20 : R <
 def strip (I : Window) (R : ℝ) : Set (ℝ × ℝ) :=
   Ioo (-R) R ×ˢ Ioo I.left I.right
 
+/--
+@isnad1 id=isopen.0h2v.s4.3530d5f5d730 from=translated src=- shape=281ec7a3 vocab=3a21f010
+-/
 theorem strip_isOpen (I : Window) (R : ℝ) : IsOpen (strip I R) :=
   isOpen_Ioo.prod isOpen_Ioo
 
+/--
+@isnad1 id=isprecon.0h2v.s4.69d5c9d70bb9 from=translated src=- shape=281ec7a3 vocab=8ea4cdb5
+-/
 theorem strip_isPreconnected (I : Window) (R : ℝ) : IsPreconnected (strip I R) :=
   isPreconnected_Ioo.prod isPreconnected_Ioo
 
 def linearForm (u v : ℝ) : (ℝ × ℝ) →L[ℝ] ℝ :=
   u • ContinuousLinearMap.fst ℝ ℝ ℝ + v • ContinuousLinearMap.snd ℝ ℝ ℝ
 
+/--
+@isnad1 id=le.0h2v.s7.7b7d6e243feb from=translated src=- shape=908f08b0 vocab=abfbb94c
+-/
 theorem linearForm_norm (u v : ℝ) : ‖linearForm u v‖ ≤ |u| + |v| := by
   apply ContinuousLinearMap.opNorm_le_bound _ (add_nonneg (abs_nonneg _) (abs_nonneg _))
   intro x
@@ -179,6 +214,9 @@ theorem linearForm_norm (u v : ℝ) : ‖linearForm u v‖ ≤ |u| + |v| := by
       (mul_le_mul_of_nonneg_left (norm_snd_le x) (abs_nonneg _))
     _ = (|u| + |v|) * ‖x‖ := by ring
 
+/--
+@isnad1 id=hasfderi.1h7v.s8.b2f4270b381a from=translated src=- shape=b32d2db8 vocab=7b4b4d6f
+-/
 theorem term_hasFDerivAt (I : Window) (ε : ℝ) (A : AxisSpace I ε) (k m n : ℕ)
     {p : ℝ × ℝ} (hp : p.2 ∈ Ioo I.left I.right) :
     HasFDerivAt (term I ε A k m n)
@@ -194,12 +232,18 @@ theorem term_hasFDerivAt (I : Window) (ε : ℝ) (A : AxisSpace I ε) (k m n : �
   simp [linearForm, term]
   ring
 
+/--
+@isnad1 id=eq.2h2v.s8.e407c0c1f094 from=translated src=- shape=d3e8bd02 vocab=5b6ba38b
+-/
 theorem linearForm_tsum {u v : ℕ → ℝ} (hu : Summable u) (hv : Summable v) :
     (∑' n, linearForm (u n) (v n)) = linearForm (∑' n, u n) (∑' n, v n) := by
   unfold linearForm
   rw [Summable.tsum_add (hu.smul_const _) (hv.smul_const _),
     hu.tsum_smul_const, hv.tsum_smul_const]
 
+/--
+@isnad1 id=hasfderi.4h7v.s8.aaede7507b39 from=translated src=- shape=d74f7f70 vocab=fb9456c3
+-/
 theorem mixedSeries_hasFDerivAt_strip (I : Window) {ε R : ℝ} (hε : 0 < ε)
     (hR : 1 ≤ R) (hR20 : R < 20) (A : AxisSpace I ε) (k m : ℕ)
     {p : ℝ × ℝ} (hp : p ∈ strip I R) :
@@ -220,7 +264,9 @@ theorem mixedSeries_hasFDerivAt_strip (I : Window) {ε R : ℝ} (hε : 0 < ε)
     (summable_term I hε hR hR20 A k (m + 1) hpR)] at hd
   exact hd
 
-/-- Actual joint differentiation of every mixed derivative series.-/
+/-- Actual joint differentiation of every mixed derivative series.
+@isnad1 id=hasfderi.2h6v.s8.7ff4c8b504f1 from=translated src=- shape=d7a6b1e0 vocab=5a53468b
+-/
 theorem mixedSeries_hasFDerivAt (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m : ℕ) {p : ℝ × ℝ} (hp : p ∈ strip I 20) :
     HasFDerivAt (mixedSeries I ε A k m)
@@ -232,6 +278,9 @@ theorem mixedSeries_hasFDerivAt (I : Window) {ε : ℝ} (hε : 0 < ε)
     ⟨abs_lt.mp ((le_max_right 1 |p.1|).trans_lt hR), hp.2⟩
   exact mixedSeries_hasFDerivAt_strip I hε hR1 hR20 A k m hpR
 
+/--
+@isnad1 id=contdiff.2h7v.s8.6c1df4cc3238 from=translated src=- shape=b6dd404c vocab=7340a4a2
+-/
 theorem mixedSeries_contDiffAt_nat (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (r : ℕ) :
     ∀ (k m : ℕ) (p : ℝ × ℝ), p ∈ strip I 20 →
@@ -253,18 +302,26 @@ theorem mixedSeries_contDiffAt_nat (I : Window) {ε : ℝ} (hε : 0 < ε)
           ((ih k (m + 1) p hp).smul contDiffAt_const)
 
 /-- The evaluated profile is jointly smooth. This is a consequence of the
-proved derivative equations, not an assumed property of the infinite sum.-/
+proved derivative equations, not an assumed property of the infinite sum.
+@isnad1 id=contdiff.2h6v.s8.3eaf6cf0279e from=translated src=- shape=0909a00f vocab=79e6af92
+-/
 theorem mixedSeries_smooth (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m : ℕ) {p : ℝ × ℝ} (hp : p ∈ strip I 20) :
     ContDiffAt ℝ ∞ (mixedSeries I ε A k m) p :=
   contDiffAt_infty.mpr (fun r => mixedSeries_contDiffAt_nat I hε A r k m p hp)
 
+/--
+@isnad1 id=contdiff.1h3v.s8.4e85cf6c59c9 from=translated src=- shape=69a60787 vocab=5b7aa44e
+-/
 theorem profile_smooth (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) : ContDiffOn ℝ ∞ (profile I ε A) (strip I 20) := by
   rw [← mixedSeries_zero]
   intro p hp
   exact (mixedSeries_smooth I hε A 0 0 hp).contDiffWithinAt
 
+/--
+@isnad1 id=hasderiv.3h7v.s8.27b125d5d3c8 from=translated src=- shape=ac4af9a2 vocab=65d0a62d
+-/
 theorem mixedSeries_hasDerivAt_Y (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m : ℕ) {Y η : ℝ}
     (hY : Y ∈ Ioo (-20 : ℝ) 20) (hη : η ∈ Ioo I.left I.right) :
@@ -274,6 +331,9 @@ theorem mixedSeries_hasDerivAt_Y (I : Window) {ε : ℝ} (hε : 0 < ε)
   simpa [linearForm, Function.comp_def] using hd.comp_hasDerivAt Y
     ((hasDerivAt_id Y).prodMk (hasDerivAt_const Y η))
 
+/--
+@isnad1 id=hasderiv.3h7v.s8.97b97808b9e9 from=translated src=- shape=95714cee vocab=65d0a62d
+-/
 theorem mixedSeries_hasDerivAt_eta (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m : ℕ) {Y η : ℝ}
     (hY : Y ∈ Ioo (-20 : ℝ) 20) (hη : η ∈ Ioo I.left I.right) :
@@ -283,6 +343,9 @@ theorem mixedSeries_hasDerivAt_eta (I : Window) {ε : ℝ} (hε : 0 < ε)
   simpa [linearForm, Function.comp_def] using hd.comp_hasDerivAt η
     ((hasDerivAt_const η Y).prodMk (hasDerivAt_id η))
 
+/--
+@isnad1 id=eq.3h8v.s8.f43ae1f95742 from=translated src=- shape=3ef593cd vocab=d53707b2
+-/
 theorem iteratedDeriv_Y (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m r : ℕ) {Y η : ℝ}
     (hY : Y ∈ Ioo (-20 : ℝ) 20) (hη : η ∈ Ioo I.left I.right) :
@@ -299,6 +362,9 @@ theorem iteratedDeriv_Y (I : Window) {ε : ℝ} (hε : 0 < ε)
       rw [heq.deriv_eq, (mixedSeries_hasDerivAt_Y I hε A (k + r) m hY hη).deriv]
       simp only [Nat.add_assoc]
 
+/--
+@isnad1 id=eq.3h8v.s8.ebfcf363c653 from=translated src=- shape=38e66e3b vocab=d53707b2
+-/
 theorem iteratedDeriv_eta (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m r : ℕ) {Y η : ℝ}
     (hY : Y ∈ Ioo (-20 : ℝ) 20) (hη : η ∈ Ioo I.left I.right) :
@@ -315,7 +381,9 @@ theorem iteratedDeriv_eta (I : Window) {ε : ℝ} (hε : 0 < ε)
       rw [heq.deriv_eq, (mixedSeries_hasDerivAt_eta I hε A k (m + r) hY hη).deriv]
       simp only [Nat.add_assoc]
 
-/-- The series is the actual mixed derivative of the evaluated profile.-/
+/-- The series is the actual mixed derivative of the evaluated profile.
+@isnad1 id=eq.3h7v.s9.d540373d086a from=translated src=- shape=cf393db9 vocab=0e0064c2
+-/
 theorem mixed_derivative_profile (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m : ℕ) {Y η : ℝ}
     (hY : Y ∈ Ioo (-20 : ℝ) 20) (hη : η ∈ Ioo I.left I.right) :
@@ -333,11 +401,17 @@ theorem mixed_derivative_profile (I : Window) {ε : ℝ} (hε : 0 < ε)
 
 def jetBound (ε R : ℝ) (k m : ℕ) : ℝ := ∑' n : ℕ, majorant ε 1 R k m n
 
+/--
+@isnad1 id=eq.0h6v.s5.9b230de1a121 from=translated src=- shape=420dbc32 vocab=8397f98f
+-/
 theorem majorant_scale (ε C R : ℝ) (k m n : ℕ) :
     majorant ε C R k m n = C * majorant ε 1 R k m n := by
   unfold majorant
   ring
 
+/--
+@isnad1 id=le.2h4v.s5.697627ee5102 from=translated src=- shape=4cfbbef7 vocab=fa088a9d
+-/
 theorem jetBound_nonneg {ε R : ℝ} (hε : 0 < ε) (hR : 1 ≤ R) (k m : ℕ) :
     0 ≤ jetBound ε R k m := by
   apply tsum_nonneg
@@ -346,7 +420,9 @@ theorem jetBound_nonneg {ε R : ℝ} (hε : 0 < ε) (hR : 1 ≤ R) (k m : ℕ) :
   positivity
 
 /-- The evaluated mixed derivatives depend boundedly on the coefficient
-space norm, uniformly on every smaller radial interval.-/
+space norm, uniformly on every smaller radial interval.
+@isnad1 id=le.4h7v.s10.b0bea2544400 from=translated src=- shape=93dab8f6 vocab=3b5ffd4d
+-/
 theorem mixedSeries_bound (I : Window) {ε R : ℝ} (hε : 0 < ε)
     (hR : 1 ≤ R) (hR20 : R < 20) (A : AxisSpace I ε) (k m : ℕ)
     {p : ℝ × ℝ} (hp : |p.1| ≤ R) :
@@ -363,43 +439,66 @@ theorem mixedSeries_bound (I : Window) {ε R : ℝ} (hε : 0 < ε)
       rw [tsum_mul_left]
       exact mul_comm _ _
 
-/-- Absolute convergence holds at every point of the radius-20 domain.-/
+/-- Absolute convergence holds at every point of the radius-20 domain.
+@isnad1 id=summable.2h6v.s8.ce18e470d8e9 from=translated src=- shape=da225dc1 vocab=6b98fd24
+-/
 theorem mixedSeries_summable (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m : ℕ) {p : ℝ × ℝ} (hp : |p.1| < 20) :
     Summable (fun n => term I ε A k m n p) :=
   summable_term I hε (le_max_left 1 |p.1|) (max_lt (by norm_num) hp) A k m
     (le_max_right 1 |p.1|)
 
+/--
+@isnad1 id=hassum.2h4v.s8.44a86a42a420 from=translated src=- shape=f61dcf7c vocab=d7b7c2cf
+-/
 theorem profile_hasSum (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) {p : ℝ × ℝ} (hp : |p.1| < 20) :
     HasSum (fun n : ℕ => p.1 ^ n * coefficient I (weight ε) A n p.2) (profile I ε A p) := by
   simpa only [term, polynomialJet, Nat.descFactorial_zero, Nat.cast_one, Nat.sub_zero,
     one_mul, coefficient, mixedSeries, profile] using (mixedSeries_summable I hε A 0 0 hp).hasSum
 
+/--
+@isnad1 id=eq.0h8v.s11.0d97b7732e64 from=translated src=- shape=7788acf5 vocab=b98c14e1
+-/
 theorem term_add (I : Window) (ε : ℝ) (A B : AxisSpace I ε) (k m n : ℕ) (p : ℝ × ℝ) :
     term I ε (A + B) k m n p = term I ε A k m n p + term I ε B k m n p := by
   simp only [term, Submodule.coe_add, jet_add, mul_add]
 
+/--
+@isnad1 id=eq.0h8v.s10.873db03b4730 from=translated src=- shape=47b14099 vocab=75f5e97a
+-/
 theorem term_smul (I : Window) (ε c : ℝ) (A : AxisSpace I ε) (k m n : ℕ) (p : ℝ × ℝ) :
     term I ε (c • A) k m n p = c * term I ε A k m n p := by
   simp only [term, Submodule.coe_smul, jet_smul]
   ring
 
+/--
+@isnad1 id=eq.0h8v.s11.5749c46f8bbc from=translated src=- shape=7788acf5 vocab=9ad15833
+-/
 theorem term_sub (I : Window) (ε : ℝ) (A B : AxisSpace I ε) (k m n : ℕ) (p : ℝ × ℝ) :
     term I ε (A - B) k m n p = term I ε A k m n p - term I ε B k m n p := by
   simp only [term, Submodule.coe_sub, jet_sub, mul_sub]
 
+/--
+@isnad1 id=eq.2h7v.s11.504b953ce892 from=translated src=- shape=d3168128 vocab=fbde6709
+-/
 theorem mixedSeries_add (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A B : AxisSpace I ε) (k m : ℕ) {p : ℝ × ℝ} (hp : |p.1| < 20) :
     mixedSeries I ε (A + B) k m p = mixedSeries I ε A k m p + mixedSeries I ε B k m p := by
   simp only [mixedSeries, term_add]
   exact (mixedSeries_summable I hε A k m hp).tsum_add (mixedSeries_summable I hε B k m hp)
 
+/--
+@isnad1 id=eq.0h7v.s10.4da1d8ddf7a3 from=translated src=- shape=84517e0f vocab=892041fd
+-/
 theorem mixedSeries_smul (I : Window) (ε c : ℝ)
     (A : AxisSpace I ε) (k m : ℕ) (p : ℝ × ℝ) :
     mixedSeries I ε (c • A) k m p = c * mixedSeries I ε A k m p := by
   simp only [mixedSeries, term_smul, tsum_mul_left]
 
+/--
+@isnad1 id=eq.2h7v.s11.db3a51fb2a28 from=translated src=- shape=d3168128 vocab=9306fecf
+-/
 theorem mixedSeries_sub (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A B : AxisSpace I ε) (k m : ℕ) {p : ℝ × ℝ} (hp : |p.1| < 20) :
     mixedSeries I ε (A - B) k m p = mixedSeries I ε A k m p - mixedSeries I ε B k m p := by
@@ -420,13 +519,18 @@ def evaluationCLM (I : Window) {ε R : ℝ} (hε : 0 < ε)
   (evaluationLinearMap I hε k m p (hp.trans_lt hR20)).mkContinuous (jetBound ε R k m)
     (fun A => mixedSeries_bound I hε hR hR20 A k m hp)
 
+/--
+@isnad1 id=eq.4h7v.s11.2423155d9e10 from=translated src=- shape=15910e1e vocab=f39156dc
+-/
 @[simp] theorem evaluationCLM_apply (I : Window) {ε R : ℝ} (hε : 0 < ε)
     (hR : 1 ≤ R) (hR20 : R < 20) (k m : ℕ) (p : ℝ × ℝ) (hp : |p.1| ≤ R)
     (A : AxisSpace I ε) :
     evaluationCLM I hε hR hR20 k m p hp A = mixedSeries I ε A k m p := rfl
 
 /-- Norm convergence in the coefficient space controls every evaluated jet
-uniformly throughout a smaller radial interval.-/
+uniformly throughout a smaller radial interval.
+@isnad1 id=le.4h8v.s11.b47a2fbcee9c from=translated src=- shape=4cf00414 vocab=6f1edc7a
+-/
 theorem mixedSeries_sub_bound (I : Window) {ε R : ℝ} (hε : 0 < ε)
     (hR : 1 ≤ R) (hR20 : R < 20) (A B : AxisSpace I ε) (k m : ℕ)
     {p : ℝ × ℝ} (hp : |p.1| ≤ R) :
@@ -437,12 +541,18 @@ theorem mixedSeries_sub_bound (I : Window) {ε R : ℝ} (hε : 0 < ε)
       rw [mixedSeries_sub I hε A B k m (hp.trans_lt hR20)]
     _ ≤ _ := mixedSeries_bound I hε hR hR20 (A - B) k m hp
 
+/--
+@isnad1 id=contdiff.2h4v.s8.aa698b1d1a8d from=translated src=- shape=a708ad2e vocab=5b7aa44e
+-/
 theorem profile_smooth_radius (I : Window) {ε R : ℝ} (hε : 0 < ε) (hR20 : R < 20)
     (A : AxisSpace I ε) : ContDiffOn ℝ ∞ (profile I ε A) (strip I R) := by
   apply (profile_smooth I hε A).mono
   intro p hp
   exact ⟨⟨(neg_lt_neg hR20).trans hp.1.1, hp.1.2.trans hR20⟩, hp.2⟩
 
+/--
+@isnad1 id=eq.1h6v.s9.313a49387d04 from=translated src=- shape=83653958 vocab=a21383fa
+-/
 theorem coefficient_iteratedDeriv (I : Window) (ε : ℝ) (A : AxisSpace I ε)
     (n m : ℕ) {η : ℝ} (hη : η ∈ Ioo I.left I.right) :
     iteratedDeriv m (coefficient I (weight ε) A n) η = jet I (weight ε) A.1 n m η := by
@@ -457,7 +567,9 @@ theorem coefficient_iteratedDeriv (I : Window) (ε : ℝ) (A : AxisSpace I ε)
       rw [heq.deriv_eq, (hasDerivAt_jet_interior I (weight ε) A n m hη).deriv]
 
 /-- Termwise mixed differentiation stated entirely using ordinary
-derivatives of the actual coefficient functions.-/
+derivatives of the actual coefficient functions.
+@isnad1 id=eq.3h7v.s9.74ea1d1ce237 from=translated src=- shape=60d2313d vocab=94475f78
+-/
 theorem mixed_derivative_profile_coefficients (I : Window) {ε : ℝ} (hε : 0 < ε)
     (A : AxisSpace I ε) (k m : ℕ) {Y η : ℝ}
     (hY : Y ∈ Ioo (-20 : ℝ) 20) (hη : η ∈ Ioo I.left I.right) :
@@ -475,13 +587,18 @@ def enlargedUnitWindow (δ : ℝ) (hδ : 0 < δ) : Window where
   right := 1 + δ
   nondegenerate := by linarith
 
+/--
+@isnad1 id=le.1h1v.s5.d4b3b984c2d2 from=translated src=- shape=f481c3b5 vocab=38b2843b
+-/
 theorem unitInterval_in_enlargedWindow {δ : ℝ} (hδ : 0 < δ) :
     Icc (-1 : ℝ) 1 ⊆ Ioo (enlargedUnitWindow δ hδ).left (enlargedUnitWindow δ hδ).right := by
   intro x hx
   constructor <;> dsimp [enlargedUnitWindow] <;> linarith [hx.1, hx.2]
 
 /-- In particular both endpoints of the target interval `[-1,1]` have
-ordinary open-neighborhood smoothness; no endpoint extension is assumed.-/
+ordinary open-neighborhood smoothness; no endpoint extension is assumed.
+@isnad1 id=contdiff.4h5v.s9.f1fe58c9b27c from=translated src=- shape=efe4db16 vocab=82aa3606
+-/
 theorem profile_smooth_target {δ ε : ℝ} (hδ : 0 < δ) (hε : 0 < ε)
     (A : AxisSpace (enlargedUnitWindow δ hδ) ε) {Y η : ℝ}
     (hY : Y ∈ Ioo (-20 : ℝ) 20) (hη : η ∈ Icc (-1 : ℝ) 1) :

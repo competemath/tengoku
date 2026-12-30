@@ -28,36 +28,51 @@ def cross {R : Type*} [CommRing R] (u v : Vec3 R) : Vec3 R :=
     u 2 * v 0 - u 0 * v 2,
     u 0 * v 1 - u 1 * v 0]
 
+/--
+@isnad1 id=eq.0h3v.s5.cfa8d82492f5 from=translated src=- shape=e613b775 vocab=fecd40da
+-/
 theorem cross_perpendicular_left {R : Type*} [CommRing R] (u v : Vec3 R) :
     dot u (cross u v) = 0 := by
   simp only [dot, cross, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val]
   ring
 
+/--
+@isnad1 id=eq.0h3v.s5.300600570e18 from=translated src=- shape=370eb3e1 vocab=fecd40da
+-/
 theorem cross_perpendicular_right {R : Type*} [CommRing R] (u v : Vec3 R) :
     dot v (cross u v) = 0 := by
   simp only [dot, cross, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val]
   ring
 
-/-- The vector triple-product identity, before imposing tangency.-/
+/-- The vector triple-product identity, before imposing tangency.
+@isnad1 id=eq.0h3v.s7.5c3b45ca6306 from=translated src=- shape=e949dd82 vocab=72c01f5a
+-/
 theorem triple_product {R : Type*} [CommRing R] (n a : Vec3 R) :
     cross n (cross n a) = dot n a • n - dot n n • a := by
   funext j
   fin_cases j <;> simp [cross, dot] <;> ring
 
-/-- Tangency is exactly the hypothesis eliminating the longitudinal term.-/
+/-- Tangency is exactly the hypothesis eliminating the longitudinal term.
+@isnad1 id=eq.1h3v.s6.212b7c5b6395 from=translated src=- shape=8ffc98b4 vocab=f0719d9d
+-/
 theorem tangent_double_cross {R : Type*} [CommRing R] (n a : Vec3 R)
     (ha : dot n a = 0) :
     cross n (cross n a) = -(dot n n • a) := by
   rw [triple_product, ha, zero_smul, zero_sub]
 
+/--
+@isnad1 id=eq.0h5v.s7.345c23c9d89d from=translated src=- shape=22027f7c vocab=a1c9dcc8
+-/
 theorem cross_smul {R : Type*} [CommRing R] (s t : R) (u v : Vec3 R) :
     cross (s • u) (t • v) = (s * t) • cross u v := by
   funext j
   fin_cases j <;> simp [cross] <;> ring
 
-/-- A nonzero real normal has nonzero squared length, as required in (30).-/
+/-- A nonzero real normal has nonzero squared length, as required in (30).
+@isnad1 id=ne.1h1v.s5.43ff90dc8790 from=translated src=- shape=61361845 vocab=81d45fcb
+-/
 theorem real_dot_self_ne_zero {n : Vec3 ℝ} (hn : n ≠ 0) : dot n n ≠ 0 := by
   intro h
   have h0 : n 0 = 0 := by
@@ -73,7 +88,9 @@ theorem real_dot_self_ne_zero {n : Vec3 ℝ} (hn : n ≠ 0) : dot n n ≠ 0 := b
   funext j
   fin_cases j <;> simp_all
 
-/-- The normalized double cross product displayed in Lemma 8.8.-/
+/-- The normalized double cross product displayed in Lemma 8.8.
+@isnad1 id=eq.2h3v.s7.152015c65c9c from=translated src=- shape=2bdf6f20 vocab=88181e5c
+-/
 theorem normalized_double_cross {R : Type*} [Field R] (n a : Vec3 R)
     (hn : dot n n ≠ 0) (ha : dot n a = 0) :
     (-1 / dot n n) • cross n (cross n a) = a := by
@@ -91,7 +108,9 @@ noncomputable def potentialCoefficient (k : ℂ) (n a : Vec3 ℂ) : Vec3 ℂ :=
   (Complex.I / (k * dot n n)) • cross n a
 
 /-- The two factors of `i` and the vector triple product give the amplitude
-with the positive sign claimed in (30).-/
+with the positive sign claimed in (30).
+@isnad1 id=eq.3h3v.s6.c2fa3e498b3a from=translated src=- shape=71fd727e vocab=9f9fc934
+-/
 theorem principal_symbol_realizes (k : ℂ) (n a : Vec3 ℂ)
     (hk : k ≠ 0) (hn : dot n n ≠ 0) (ha : dot n a = 0) :
     curlSymbol (k • n) (potentialCoefficient k n a) = a := by
@@ -107,12 +126,17 @@ theorem principal_symbol_realizes (k : ℂ) (n a : Vec3 ℂ)
 
 def complexify (n : Vec3 ℝ) : Vec3 ℂ := fun j => (n j : ℂ)
 
+/--
+@isnad1 id=eq.0h1v.s4.fb4039276598 from=translated src=- shape=dd747a66 vocab=b60a6734
+-/
 theorem complexify_dot_self (n : Vec3 ℝ) :
     dot (complexify n) (complexify n) = ((dot n n : ℝ) : ℂ) := by
   simp [complexify, dot]
 
 /-- Specialization to the manuscript's real, nonzero phase normal and real,
-nonzero frequency. The only amplitude condition is complex tangency.-/
+nonzero frequency. The only amplitude condition is complex tangency.
+@isnad1 id=eq.3h3v.s6.793a24272f2a from=translated src=- shape=d356565b vocab=a2c017ea
+-/
 theorem real_normal_principal_symbol (k : ℝ) (n : Vec3 ℝ) (a : Vec3 ℂ)
     (hk : k ≠ 0) (hn : n ≠ 0) (ha : dot (complexify n) a = 0) :
     curlSymbol ((k : ℂ) • complexify n)
@@ -122,6 +146,9 @@ theorem real_normal_principal_symbol (k : ℝ) (n : Vec3 ℝ) (a : Vec3 ℂ)
   rw [complexify_dot_self]
   exact Complex.ofReal_ne_zero.mpr (real_dot_self_ne_zero hn)
 
+/--
+@isnad1 id=eq.0h2v.s4.f29e69a43ff0 from=translated src=- shape=d9cac196 vocab=85ff836e
+-/
 theorem curl_symbol_transverse (ξ A : Vec3 ℂ) : dot ξ (curlSymbol ξ A) = 0 := by
   unfold curlSymbol
   have h := cross_smul Complex.I (1 : ℂ) ξ A
@@ -155,7 +182,9 @@ def cylindricalDiv {F : Type*} [CommRing F]
   Dr (v 0) + q * v 0 + q * Dθ (v 1) + Dz (v 2)
 
 /-- Divergence of the full cylindrical curl, including both `1/R` terms.
-No conclusion about analytic regularity is hidden in the algebraic statement.-/
+No conclusion about analytic regularity is hidden in the algebraic statement.
+@isnad1 id=eq.5h6v.s10.6d275dddbfde from=translated src=- shape=a8587026 vocab=519f05a9
+-/
 theorem cylindrical_div_curl {F : Type*} [CommRing F]
     (Dr Dθ Dz : F →+ F) (q : F)
     (hrr : ∀ f, Dr (q * f) = q * Dr f - q ^ 2 * f)

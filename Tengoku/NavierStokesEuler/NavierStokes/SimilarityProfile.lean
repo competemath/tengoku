@@ -51,39 +51,63 @@ def partialT (F : PhysicalProfile) (p : PhysicalPoint) : ℝ := fderiv ℝ F p (
 def partialS (F : PhysicalProfile) (p : PhysicalPoint) : ℝ := fderiv ℝ F p (0, (1, 0))
 def partialZ (F : PhysicalProfile) (p : PhysicalPoint) : ℝ := fderiv ℝ F p (0, (0, 1))
 
+/--
+@isnad1 id=eq.0h1v.s5.25e723bf30e8 from=translated src=- shape=e3c7b8ea vocab=2cd87c05
+-/
 theorem D_eq (h : ℝ) : (1 - 2 * h) / 2 = D h := by unfold D CoordinateAlgebra.D; ring
 
+/--
+@isnad1 id=lt.3h2v.s6.29c32b969775 from=translated src=- shape=013e679d vocab=a9f2c074
+-/
 theorem q_pos {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) : 0 < q h p :=
   (SimilarityCoordinates.coordinateQ_spec (by linarith) (by linarith)
     (p := (1 - p.1, p.2.2)) (sub_pos.mpr hp)).1
 
+/--
+@isnad1 id=lt.3h2v.s6.341f9a7c5a98 from=translated src=- shape=a2a01634 vocab=863fc710
+-/
 theorem eta_sq_lt_one {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) : eta h p ^ 2 < 1 :=
   SimilarityCoordinates.coordinateEta_sq_lt_one (by linarith) (by linarith)
     (p := (1 - p.1, p.2.2)) (sub_pos.mpr hp)
 
+/--
+@isnad1 id=lt.3h2v.s6.2a9bb1dcb645 from=translated src=- shape=8c3c6056 vocab=f697943c
+-/
 theorem L_pos {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) : 0 < L h (eta h p) :=
   CoordinateAlgebra.L_pos hh.le hh1 (eta_sq_lt_one hh hh1 hp).le
 
+/--
+@isnad1 id=contdiff.3h2v.s7.deee5062a07a from=translated src=- shape=1b2fa824 vocab=a755db14
+-/
 theorem q_smoothAt {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) : ContDiffAt ℝ ∞ (q h) p := by
   exact (SimilarityCoordinates.coordinateQ_smooth (by linarith) (by linarith)
     (p := (1 - p.1, p.2.2)) (sub_pos.mpr hp)).comp p
       ((contDiffAt_const.sub contDiffAt_fst).prodMk contDiffAt_snd.snd)
 
+/--
+@isnad1 id=contdiff.3h2v.s7.99ebc1a65b2e from=translated src=- shape=1b2fa824 vocab=f9384bf4
+-/
 theorem eta_smoothAt {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) : ContDiffAt ℝ ∞ (eta h) p := by
   exact (SimilarityCoordinates.coordinateEta_smooth (by linarith) (by linarith)
     (p := (1 - p.1, p.2.2)) (sub_pos.mpr hp)).comp p
       ((contDiffAt_const.sub contDiffAt_fst).prodMk contDiffAt_snd.snd)
 
+/--
+@isnad1 id=contdiff.3h2v.s7.1d015a3ca81b from=translated src=- shape=66abc280 vocab=477dc099
+-/
 theorem inner_smoothAt {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) : ContDiffAt ℝ ∞ (inner h) p := by
   exact (contDiffAt_snd.fst.div (q_smoothAt hh hh1 hp) (q_pos hh hh1 hp).ne').prodMk
     (eta_smoothAt hh hh1 hp)
 
+/--
+@isnad1 id=contdiff.4h5v.s7.9428b7c9ce46 from=translated src=- shape=5bfeaa61 vocab=a7c83da9
+-/
 theorem pullback_smoothAt {h b : ℝ} {f : InnerProfile} {n : ℕ∞}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : PhysicalPoint} (hp : p.1 < 1)
     (hf : ContDiffAt ℝ n f (inner h p)) : ContDiffAt ℝ n (pullback h b f) p := by
@@ -91,6 +115,9 @@ theorem pullback_smoothAt {h b : ℝ} {f : InnerProfile} {n : ℕ∞}
   exact (((q_smoothAt hh hh1 hp).of_le hn).rpow_const_of_ne (q_pos hh hh1 hp).ne').mul
     (hf.comp p ((inner_smoothAt hh hh1 hp).of_le hn))
 
+/--
+@isnad1 id=differen.4h4v.s8.f65e51d35c83 from=translated src=- shape=25894d15 vocab=28dc0481
+-/
 theorem pullback_differentiableAt {h b : ℝ} {f : InnerProfile}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : PhysicalPoint} (hp : p.1 < 1)
     (hf : DifferentiableAt ℝ f (inner h p)) : DifferentiableAt ℝ (pullback h b f) p := by
@@ -98,6 +125,9 @@ theorem pullback_differentiableAt {h b : ℝ} {f : InnerProfile}
     (Or.inl (q_pos hh hh1 hp).ne')).mul
       (hf.comp p ((inner_smoothAt hh hh1 hp).differentiableAt (by simp)))
 
+/--
+@isnad1 id=hasderiv.3h2v.s6.04b864dfba87 from=translated src=- shape=d78e893d vocab=719cec1c
+-/
 theorem q_hasDerivAt_time {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) :
     HasDerivAt (fun t => q h (t, p.2)) (CoordinateAlgebra.qTime h (eta h p)) p.1 := by
@@ -105,6 +135,9 @@ theorem q_hasDerivAt_time {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     SimilarityCoordinates.coordinateQ_hasDerivAt_time_L (a := 2 * h)
       (z := p.2.2) (by linarith) (by linarith) hp
 
+/--
+@isnad1 id=hasderiv.3h2v.s6.4497b6d890b2 from=translated src=- shape=d986f8e0 vocab=4e2528d1
+-/
 theorem eta_hasDerivAt_time {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) :
     HasDerivAt (fun t => eta h (t, p.2))
@@ -113,6 +146,9 @@ theorem eta_hasDerivAt_time {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     SimilarityCoordinates.coordinateEta_hasDerivAt_time (a := 2 * h)
       (z := p.2.2) (by linarith) (by linarith) hp
 
+/--
+@isnad1 id=hasderiv.3h2v.s6.1c4a9f877e83 from=translated src=- shape=52dc12c5 vocab=40a1eaba
+-/
 theorem X_hasDerivAt_time {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) :
     HasDerivAt (fun t => X h (t, p.2))
@@ -122,6 +158,9 @@ theorem X_hasDerivAt_time {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     SimilarityCoordinates.coordinateX_hasDerivAt_time (a := 2 * h)
       (s := p.2.1) (z := p.2.2) (by linarith) (by linarith) hp
 
+/--
+@isnad1 id=hasderiv.3h2v.s7.bebc8a7e67c0 from=translated src=- shape=f88215ca vocab=ca756e1a
+-/
 theorem q_hasDerivAt_z {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) :
     HasDerivAt (fun z => q h (p.1, (p.2.1, z)))
@@ -131,6 +170,9 @@ theorem q_hasDerivAt_z {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     SimilarityCoordinates.coordinateQ_hasDerivAt_z_L (a := 2 * h)
       (τ := 1 - p.1) (z := p.2.2) (by linarith) (by linarith) (sub_pos.mpr hp)
 
+/--
+@isnad1 id=hasderiv.3h2v.s7.737fca3b2067 from=translated src=- shape=f54fb836 vocab=55738242
+-/
 theorem eta_hasDerivAt_z {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) :
     HasDerivAt (fun z => eta h (p.1, (p.2.1, z)))
@@ -140,6 +182,9 @@ theorem eta_hasDerivAt_z {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     SimilarityCoordinates.coordinateEta_hasDerivAt_z_L (a := 2 * h)
       (τ := 1 - p.1) (z := p.2.2) (by linarith) (by linarith) (sub_pos.mpr hp)
 
+/--
+@isnad1 id=hasderiv.3h2v.s7.7a47c88a4ee8 from=translated src=- shape=1cf30aca vocab=36120d1d
+-/
 theorem X_hasDerivAt_z {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {p : PhysicalPoint} (hp : p.1 < 1) :
     HasDerivAt (fun z => X h (p.1, (p.2.1, z)))
@@ -150,6 +195,9 @@ theorem X_hasDerivAt_z {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
       (s := p.2.1) (τ := 1 - p.1) (z := p.2.2)
       (by linarith) (by linarith) (sub_pos.mpr hp)
 
+/--
+@isnad1 id=eq.0h3v.s8.3783b6bab631 from=translated src=- shape=660ef331 vocab=92987199
+-/
 theorem fderiv_inner_apply (f : InnerProfile) (w v : InnerPoint) :
     fderiv ℝ f w v = partialX f w * v.1 + partialEta f w * v.2 := by
   have hv : v = v.1 • (1, 0) + v.2 • (0, 1) := by ext <;> simp
@@ -158,7 +206,9 @@ theorem fderiv_inner_apply (f : InnerProfile) (w v : InnerPoint) :
   simp only [smul_eq_mul, partialX, partialEta]
   ring
 
-/-- The physical time derivative, obtained by product and chain rules.-/
+/-- The physical time derivative, obtained by product and chain rules.
+@isnad1 id=hasderiv.4h4v.s7.1af2b504459d from=translated src=- shape=904987f2 vocab=95a26df3
+-/
 theorem hasDerivAt_pullback_time {h b : ℝ} {f : InnerProfile}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : PhysicalPoint} (hp : p.1 < 1)
     (hf : DifferentiableAt ℝ f (inner h p)) :
@@ -178,7 +228,9 @@ theorem hasDerivAt_pullback_time {h b : ℝ} {f : InnerProfile}
     simpa only [pullback, T, inner, mul_comm, mul_left_comm, mul_assoc] using he
   exact hm.congr_deriv hr
 
-/-- The physical axial derivative, including the change of both inner coordinates.-/
+/-- The physical axial derivative, including the change of both inner coordinates.
+@isnad1 id=hasderiv.4h4v.s7.a4d5c363f6de from=translated src=- shape=437514ae vocab=f6736803
+-/
 theorem hasDerivAt_pullback_z {h b : ℝ} {f : InnerProfile}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : PhysicalPoint} (hp : p.1 < 1)
     (hf : DifferentiableAt ℝ f (inner h p)) :
@@ -198,6 +250,9 @@ theorem hasDerivAt_pullback_z {h b : ℝ} {f : InnerProfile}
     simpa only [pullback, Z, inner, mul_comm, mul_left_comm, mul_assoc] using he
   exact hm.congr_deriv hr
 
+/--
+@isnad1 id=hasderiv.4h4v.s7.4dcda4bb4fe0 from=translated src=- shape=87aa27ce vocab=c050df26
+-/
 theorem hasDerivAt_pullback_s {h b : ℝ} {f : InnerProfile}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : PhysicalPoint} (hp : p.1 < 1)
     (hf : DifferentiableAt ℝ f (inner h p)) :
@@ -214,7 +269,9 @@ theorem hasDerivAt_pullback_s {h b : ℝ} {f : InnerProfile}
     ring
   exact hm.congr_deriv he
 
-/-- Joint-coordinate time partial, in the same convention as AxisymmetricResidual.-/
+/-- Joint-coordinate time partial, in the same convention as AxisymmetricResidual.
+@isnad1 id=eq.4h4v.s7.bcc1dda15ded from=translated src=- shape=e7671467 vocab=88171e4f
+-/
 theorem partialT_pullback {h b : ℝ} {f : InnerProfile}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : PhysicalPoint} (hp : p.1 < 1)
     (hf : DifferentiableAt ℝ f (inner h p)) :
@@ -223,6 +280,9 @@ theorem partialT_pullback {h b : ℝ} {f : InnerProfile}
     ((hasDerivAt_id p.1).prodMk (hasDerivAt_const p.1 p.2))
   exact hc.unique (hasDerivAt_pullback_time hh hh1 hp hf)
 
+/--
+@isnad1 id=eq.4h4v.s7.5f708db67f88 from=translated src=- shape=e9a8cf44 vocab=d8a30aa7
+-/
 theorem partialS_pullback {h b : ℝ} {f : InnerProfile}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : PhysicalPoint} (hp : p.1 < 1)
     (hf : DifferentiableAt ℝ f (inner h p)) :
@@ -232,6 +292,9 @@ theorem partialS_pullback {h b : ℝ} {f : InnerProfile}
       ((hasDerivAt_id p.2.1).prodMk (hasDerivAt_const p.2.1 p.2.2)))
   exact hc.unique (hasDerivAt_pullback_s hh hh1 hp hf)
 
+/--
+@isnad1 id=eq.4h4v.s7.5863e15b73b3 from=translated src=- shape=3ee1bea9 vocab=a51228da
+-/
 theorem partialZ_pullback {h b : ℝ} {f : InnerProfile}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : PhysicalPoint} (hp : p.1 < 1)
     (hf : DifferentiableAt ℝ f (inner h p)) :
@@ -241,16 +304,24 @@ theorem partialZ_pullback {h b : ℝ} {f : InnerProfile}
       ((hasDerivAt_const p.2.2 p.2.1).prodMk (hasDerivAt_id p.2.2)))
   exact hc.unique (hasDerivAt_pullback_z hh hh1 hp hf)
 
+/--
+@isnad1 id=contdiff.2h4v.s7.96480de1dea7 from=translated src=- shape=77d4de46 vocab=176d5d05
+-/
 theorem partialX_smoothAt {f : InnerProfile} {w : InnerPoint} {m n : WithTop ℕ∞}
     (hf : ContDiffAt ℝ n f w) (hmn : m + 1 ≤ n) : ContDiffAt ℝ m (partialX f) w :=
   (hf.fderiv_right hmn).clm_apply contDiffAt_const
 
+/--
+@isnad1 id=contdiff.2h4v.s7.1a39784a03e9 from=translated src=- shape=77d4de46 vocab=6b33a606
+-/
 theorem partialEta_smoothAt {f : InnerProfile} {w : InnerPoint} {m n : WithTop ℕ∞}
     (hf : ContDiffAt ℝ n f w) (hmn : m + 1 ≤ n) : ContDiffAt ℝ m (partialEta f) w :=
   (hf.fderiv_right hmn).clm_apply contDiffAt_const
 
 /-- A local `C²` profile gives the local `C¹` axial coefficient required
-for the second physical derivative. The denominator condition is explicit.-/
+for the second physical derivative. The denominator condition is explicit.
+@isnad1 id=contdiff.2h4v.s7.c5f445e27fc6 from=translated src=- shape=4825de83 vocab=61b721d3
+-/
 theorem Z_smoothAt {h b : ℝ} {f : InnerProfile} {w : InnerPoint}
     (hf : ContDiffAt ℝ 2 f w) (hL : L h w.2 ≠ 0) :
     ContDiffAt ℝ 1 (Z h b f) w := by
@@ -262,6 +333,9 @@ theorem Z_smoothAt {h b : ℝ} {f : InnerProfile} {w : InnerPoint}
     (((contDiffAt_const.mul contDiffAt_snd).mul contDiffAt_fst).mul hx)).div
     (contDiffAt_const.sub (contDiffAt_const.mul (contDiffAt_snd.pow 2))) hL
 
+/--
+@isnad1 id=contdiff.2h4v.s7.bb8c3ef8fa8b from=translated src=- shape=4825de83 vocab=87cfb152
+-/
 theorem T_smoothAt {h b : ℝ} {f : InnerProfile} {w : InnerPoint}
     (hf : ContDiffAt ℝ 2 f w) (hL : L h w.2 ≠ 0) :
     ContDiffAt ℝ 1 (T h b f) w := by
@@ -272,12 +346,18 @@ theorem T_smoothAt {h b : ℝ} {f : InnerProfile} {w : InnerPoint}
     (contDiffAt_fst.mul hx)).div
     (contDiffAt_const.sub (contDiffAt_const.mul (contDiffAt_snd.pow 2))) hL
 
+/--
+@isnad1 id=eventual.4h3v.s7.503efd31a223 from=translated src=- shape=0f044e93 vocab=1621c820
+-/
 theorem eventually_C2_inner {h : ℝ} {f : InnerProfile}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : PhysicalPoint} (hp : p.1 < 1)
     (hf : ContDiffAt ℝ 2 f (inner h p)) :
     ∀ᶠ p' in 𝓝 p, ContDiffAt ℝ 2 f (inner h p') :=
   (inner_smoothAt hh hh1 hp).continuousAt.eventually (hf.eventually (by norm_num))
 
+/--
+@isnad1 id=eq.4h4v.s7.d142bf0353d7 from=translated src=- shape=b1b7563e vocab=36c31dfb
+-/
 theorem partialS_partialS_pullback {h b : ℝ} {f : InnerProfile}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : PhysicalPoint} (hp : p.1 < 1)
     (hf : ContDiffAt ℝ 2 f (inner h p)) :
@@ -294,7 +374,9 @@ theorem partialS_partialS_pullback {h b : ℝ} {f : InnerProfile}
     ((partialX_smoothAt hf (m := 1) (by norm_num)).differentiableAt (by norm_num))]
   rw [show b - 1 - 1 = b - 2 by ring]
 
-/-- The complete iterated axial chain rule for the actual reconstructed profile.-/
+/-- The complete iterated axial chain rule for the actual reconstructed profile.
+@isnad1 id=eq.4h4v.s7.0269d1c7362e from=translated src=- shape=10067263 vocab=c65196d1
+-/
 theorem partialZ_partialZ_pullback {h b : ℝ} {f : InnerProfile}
     (hh : 0 < h) (hh1 : h < 1 / 2) {p : PhysicalPoint} (hp : p.1 < 1)
     (hf : ContDiffAt ℝ 2 f (inner h p)) :
@@ -315,6 +397,9 @@ theorem partialZ_partialZ_pullback {h b : ℝ} {f : InnerProfile}
 def physicalDomain (h : ℝ) (U : Set InnerPoint) : Set PhysicalPoint :=
   {p | p.1 < 1 ∧ inner h p ∈ U}
 
+/--
+@isnad1 id=isopen.3h2v.s6.de5d6f963eba from=translated src=- shape=f0381e96 vocab=cafe4811
+-/
 theorem isOpen_physicalDomain {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
     {U : Set InnerPoint} (hU : IsOpen U) : IsOpen (physicalDomain h U) := by
   apply isOpen_iff_mem_nhds.mpr
@@ -325,7 +410,9 @@ theorem isOpen_physicalDomain {h : ℝ} (hh : 0 < h) (hh1 : h < 1 / 2)
   exact ⟨hy, hyU⟩
 
 /-- Joint smoothness in `(t,s,z)` on the open coordinate domain; no global
-smooth extension through the singular time or the edge of the profile is assumed.-/
+smooth extension through the singular time or the edge of the profile is assumed.
+@isnad1 id=contdiff.4h5v.s7.a948699d8dc0 from=translated src=- shape=d2ff6e06 vocab=0e915aae
+-/
 theorem pullback_smoothOn {h b : ℝ} {f : InnerProfile} {n : ℕ∞}
     (hh : 0 < h) (hh1 : h < 1 / 2) {U : Set InnerPoint} (hU : IsOpen U)
     (hf : ContDiffOn ℝ n f U) : ContDiffOn ℝ n (pullback h b f) (physicalDomain h U) := by

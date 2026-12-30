@@ -38,16 +38,23 @@ def forward (z : RepairData E) : RepairData E :=
 def base (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E) : RepairData E :=
   ((B.toContinuousLinearMap, A), 0)
 
+/--
+@isnad1 id=eq.0h3v.s8.c04ccaaf6ec3 from=translated src=- shape=53bb4ad8 vocab=92b8b0a5
+-/
 theorem forward_base (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E) :
     forward (base B A) = base B A := by
   simp [forward, base]
 
-/-- This universal coefficient map is polynomial, hence analytic.-/
+/-- This universal coefficient map is polynomial, hence analytic.
+@isnad1 id=contdiff.0h1v.s11.24b3a3138e51 from=translated src=- shape=c081d2dd vocab=cdad8583
+-/
 theorem forward_contDiff : ContDiff ℝ ⊤ (forward : RepairData E → RepairData E) :=
   contDiff_fst.prodMk ((contDiff_fst.fst.clm_apply contDiff_snd).add
     ((contDiff_fst.snd.clm_apply contDiff_snd).clm_apply contDiff_snd))
 
-/-- Invertibility of the full product derivative is derived from the linear part alone.-/
+/-- Invertibility of the full product derivative is derived from the linear part alone.
+@isnad1 id=hasfderi.0h3v.s14.b2d4e9e88f05 from=translated src=- shape=114c5e47 vocab=e82cdb3c
+-/
 theorem forward_hasFDerivAt (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E) :
     HasFDerivAt forward
       (((ContinuousLinearEquiv.refl ℝ (QuadraticCoefficients E)).prodCongr B).toContinuousLinearMap)
@@ -78,7 +85,9 @@ theorem forward_hasFDerivAt (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E) 
   · change B z.2 = B z.2 + z.1.1 0 + ((A 0) z.2 + (A z.2 + z.1.2 0) 0)
     simp only [map_zero, zero_apply, add_zero]
 
-/-- A common open neighborhood supports an analytic solution in all coefficients and the debt.-/
+/-- A common open neighborhood supports an analytic solution in all coefficients and the debt.
+@isnad1 id=ex.0h3v.s12.419241ccc30f from=translated src=- shape=92a5f355 vocab=9588f692
+-/
 theorem exists_local_analytic_solver [CompleteSpace E]
     (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E) :
     ∃ (g : RepairData E → E) (U : Set (RepairData E)),
@@ -112,7 +121,9 @@ theorem exists_local_analytic_solver [CompleteSpace E]
     simpa only [hp] using hc
 
 /-- A quantitative bound derived by absorbing both the linear perturbation and
-the quadratic term.-/
+the quadratic term.
+@isnad1 id=le.8h10v.s11.52c44bdd10e4 from=translated src=- shape=7e512fb4 vocab=8df67903
+-/
 theorem solution_norm_bound (B₀ : E ≃L[ℝ] E) (B : E →L[ℝ] E)
     (A : E →L[ℝ] E →L[ℝ] E) (c d : E) (β δ K r : ℝ)
     (hβ : 0 ≤ β) (hK : 0 ≤ K)
@@ -149,7 +160,9 @@ theorem solution_norm_bound (B₀ : E ≃L[ℝ] E) (B : E →L[ℝ] E)
         add_le_add_right (mul_le_mul_of_nonneg_right hsmall (norm_nonneg c)) _
   linarith
 
-/-- The analytic solver has a uniform linear-in-debt bound on one common open neighborhood.-/
+/-- The analytic solver has a uniform linear-in-debt bound on one common open neighborhood.
+@isnad1 id=ex.0h3v.s12.2198512e1f37 from=translated src=- shape=14ecc8ae vocab=680f5f6e
+-/
 theorem exists_local_bounded_analytic_solver [CompleteSpace E]
     (B₀ : E ≃L[ℝ] E) (A₀ : E →L[ℝ] E →L[ℝ] E) :
     ∃ (g : RepairData E → E) (U : Set (RepairData E)) (C : ℝ),
@@ -209,7 +222,9 @@ theorem exists_local_bounded_analytic_solver [CompleteSpace E]
   · exact hsmall
   · exact hgeq z hs.1
 
-/-- Smooth coefficient and debt families produce a genuinely smooth exact small branch.-/
+/-- Smooth coefficient and debt families produce a genuinely smooth exact small branch.
+@isnad1 id=ex.5h7v.s11.ef6fce2f7f6c from=translated src=- shape=1bb010ff vocab=e0e1c7d3
+-/
 theorem exists_smooth_parameter_branch [CompleteSpace E]
     {P : Type*} [NormedAddCommGroup P] [NormedSpace ℝ P]
     (p₀ : P) (B : P → E →L[ℝ] E) (A : P → E →L[ℝ] E →L[ℝ] E) (d : P → E)
@@ -232,14 +247,18 @@ theorem exists_smooth_parameter_branch [CompleteSpace E]
   · intro p hp
     exact hgeq (data p) hp
 
-/-- The quadratic growth constant is the actual norm of the bilinear coefficient.-/
+/-- The quadratic growth constant is the actual norm of the bilinear coefficient.
+@isnad1 id=le.0h3v.s10.2ba0ff4feb00 from=translated src=- shape=d5e9b126 vocab=92cca117
+-/
 theorem quadratic_norm_le (A : E →L[ℝ] E →L[ℝ] E) (c : E) :
     ‖A c c‖ ≤ ‖A‖ * ‖c‖ ^ 2 := by
   calc
     _ ≤ ‖A‖ * ‖c‖ * ‖c‖ := A.le_opNorm₂ c c
     _ = _ := by ring
 
-/-- The two-point quadratic estimate follows from bilinearity.-/
+/-- The two-point quadratic estimate follows from bilinearity.
+@isnad1 id=le.0h4v.s11.6a4c04c437a7 from=translated src=- shape=4dc7f336 vocab=75034f70
+-/
 theorem quadratic_sub_le (A : E →L[ℝ] E →L[ℝ] E) (c e : E) :
     ‖A c c - A e e‖ ≤ ‖A‖ * (‖c‖ + ‖e‖) * ‖c - e‖ := by
   have hid : A c c - A e e = A (c - e) c + A e (c - e) := by
@@ -253,7 +272,9 @@ theorem quadratic_sub_le (A : E →L[ℝ] E →L[ℝ] E) (c e : E) :
     _ = _ := by ring
 
 /-- The existing contraction theorem gives uniqueness in the quantitative
-correction ball, with all quadratic estimates proved from the supplied coefficients.-/
+correction ball, with all quadratic estimates proved from the supplied coefficients.
+@isnad1 id=existsun.3h5v.s11.3fb25db1c706 from=translated src=- shape=381cde1f vocab=568d4a8f
+-/
 theorem exists_unique_quadratic_correction [CompleteSpace E]
     (B : E ≃L[ℝ] E) (A : E →L[ℝ] E →L[ℝ] E) (d : E) (r : ℝ) (hr : 0 ≤ r)
     (hsmall : 4 * ‖B.symm.toContinuousLinearMap‖ * ‖A‖ * r ≤ 1)
@@ -269,7 +290,9 @@ theorem exists_unique_quadratic_correction [CompleteSpace E]
   · exact hd
 
 /-- Compactness supplies genuine uniform bounds on the inverse linear part and
-the quadratic coefficient; these bounds are not additional hypotheses.-/
+the quadratic coefficient; these bounds are not additional hypotheses.
+@isnad1 id=ex.4h5v.s10.b2aa6dc28689 from=translated src=- shape=0b9e6a1b vocab=df67a7bc
+-/
 theorem compact_inverse_quadratic_bounds [CompleteSpace E]
     {P : Type*} [TopologicalSpace P] (S : Set P) (hS : IsCompact S)
     (B : P → E →L[ℝ] E) (A : P → E →L[ℝ] E →L[ℝ] E)
@@ -291,7 +314,9 @@ theorem compact_inverse_quadratic_bounds [CompleteSpace E]
   exact ⟨(hβ₀ p hp).trans (le_max_left _ _), (hK₀ p hp).trans (le_max_left _ _)⟩
 
 /-- A common positive discrepancy threshold and linear correction bound exist
-for every continuous invertible quadratic family on a compact parameter set.-/
+for every continuous invertible quadratic family on a compact parameter set.
+@isnad1 id=ex.4h5v.s10.fa4ca63db52a from=translated src=- shape=e8b100d5 vocab=f577d11c
+-/
 theorem compact_uniform_small_correction [CompleteSpace E]
     {P : Type*} [TopologicalSpace P] (S : Set P) (hS : IsCompact S)
     (B : P → E →L[ℝ] E) (A : P → E →L[ℝ] E →L[ℝ] E)

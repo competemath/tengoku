@@ -21,7 +21,9 @@ open Set MeasureTheory
 noncomputable def envelope (rate : ℝ → ℝ) (midpoint time : ℝ) : ℝ :=
   Real.exp (∫ x in midpoint..time, rate x)
 
-/-- Exact integral of a centered affine rate, for either order of the endpoints.-/
+/-- Exact integral of a centered affine rate, for either order of the endpoints.
+@isnad1 id=eq.0h4v.s7.90e0fa66d98b from=translated src=- shape=c21857ff vocab=90dafb4d
+-/
 theorem integral_centered_linear (k midpoint a b : ℝ) :
     (∫ x in a..b, k * (x - midpoint)) =
       k * ((b - midpoint) ^ 2 - (a - midpoint) ^ 2) / 2 := by
@@ -36,7 +38,9 @@ theorem integral_centered_linear (k midpoint a b : ℝ) :
 /-- Local derivative bounds integrate to a quadratic sandwich around a zero of the rate.
 
 No ordering of `midpoint` and `time` is assumed.  In the backwards case, both the
-pointwise comparison and the oriented integral reverse order.-/
+pointwise comparison and the oriented integral reverse order.
+@isnad1 id=and.7h6v.s8.e2b14d6fff66 from=translated src=- shape=7cd2858e vocab=734ca54d
+-/
 theorem integral_quadratic_bounds {D : Set ℝ} {rate : ℝ → ℝ}
     {midpoint time lower upper : ℝ} (hD : Convex ℝ D)
     (hcont : ContinuousOn rate D)
@@ -92,7 +96,9 @@ theorem integral_quadratic_bounds {D : Set ℝ} {rate : ℝ → ℝ}
     rw [intervalIntegral.integral_symm time midpoint]
     constructor <;> nlinarith
 
-/-- Gaussian upper and lower bounds with the manuscript's slot-length normalization.-/
+/-- Gaussian upper and lower bounds with the manuscript's slot-length normalization.
+@isnad1 id=and.7h7v.s8.ff91a4cd87f6 from=translated src=- shape=26a9b644 vocab=1f4f81ba
+-/
 theorem gaussian_envelope_bounds {D : Set ℝ} {rate : ℝ → ℝ}
     {midpoint time c C ell : ℝ} (hD : Convex ℝ D)
     (hcont : ContinuousOn rate D)
@@ -111,14 +117,22 @@ theorem gaussian_envelope_bounds {D : Set ℝ} {rate : ℝ → ℝ}
     convert! hu using 1
     ring
 
+/--
+@isnad1 id=eq.0h2v.s4.f9262e30fb29 from=translated src=- shape=4fd65d72 vocab=b08ba9a7
+-/
 @[simp] theorem envelope_at_midpoint (rate : ℝ → ℝ) (midpoint : ℝ) :
     envelope rate midpoint midpoint = 1 := by
   simp [envelope]
 
+/--
+@isnad1 id=lt.0h3v.s4.198807231919 from=translated src=- shape=62aad4cb vocab=eabcc285
+-/
 theorem envelope_pos (rate : ℝ → ℝ) (midpoint time : ℝ) :
     0 < envelope rate midpoint time := Real.exp_pos _
 
-/-- For positive `c` and slot length the midpoint is the unique maximum on the domain.-/
+/-- For positive `c` and slot length the midpoint is the unique maximum on the domain.
+@isnad1 id=lt.10h7v.s8.4437f2d1e648 from=translated src=- shape=4eb97522 vocab=c13cf945
+-/
 theorem envelope_lt_one_away_from_midpoint {D : Set ℝ} {rate : ℝ → ℝ}
     {midpoint time c C ell : ℝ} (hD : Convex ℝ D)
     (hcont : ContinuousOn rate D)
@@ -140,7 +154,9 @@ noncomputable def referenceSlope (lam u s : ℝ) : ℝ :=
   -lam * s / ((1 + s ^ 2) * Real.sqrt (1 + s ^ 2)) -
     2 * lam * s / ((1 + u ^ 2) * Real.sqrt (1 + u ^ 2))
 
-/-- The displayed rate derivative is an actual derivative, including at zero.-/
+/-- The displayed rate derivative is an actual derivative, including at zero.
+@isnad1 id=hasderiv.0h3v.s5.2ed07476eb3a from=translated src=- shape=fef50917 vocab=248018ae
+-/
 theorem hasDerivAt_netGrowth (lam u s : ℝ) :
     HasDerivAt (PulseGrowth.netGrowth lam u) (referenceSlope lam u s) s := by
   have hp : HasDerivAt (fun x : ℝ => 1 + x ^ 2) (2 * s) s := by
@@ -164,18 +180,26 @@ noncomputable def referenceMinSlope (lam u : ℝ) : ℝ :=
 noncomputable def referenceMaxSlope (lam u : ℝ) : ℝ :=
   3 * lam * u / 2 + 3 * lam * u / ((1 + u ^ 2) * Real.sqrt (1 + u ^ 2))
 
+/--
+@isnad1 id=lt.2h2v.s5.e73763a3c9a5 from=translated src=- shape=6c67d60b vocab=973f7f46
+-/
 theorem referenceMinSlope_pos {lam u : ℝ} (hlam : 0 < lam) (hu : 0 < u) :
     0 < referenceMinSlope lam u := by
   unfold referenceMinSlope
   exact div_pos (mul_pos hlam hu) (PulseGrowth.dampingDenominator_pos u)
 
+/--
+@isnad1 id=lt.2h2v.s5.2c3c2c6cc59c from=translated src=- shape=6c67d60b vocab=1cdc8989
+-/
 theorem referenceMaxSlope_pos {lam u : ℝ} (hlam : 0 < lam) (hu : 0 < u) :
     0 < referenceMaxSlope lam u := by
   unfold referenceMaxSlope
   exact add_pos (div_pos (mul_pos (mul_pos (by norm_num) hlam) hu) (by norm_num))
     (div_pos (mul_pos (mul_pos (by norm_num) hlam) hu) (PulseGrowth.dampingDenominator_pos u))
 
-/-- Explicit, slot-length-independent bounds on the reference derivative.-/
+/-- Explicit, slot-length-independent bounds on the reference derivative.
+@isnad1 id=and.3h3v.s6.99a15758682a from=translated src=- shape=dd76fe79 vocab=80470bcf
+-/
 theorem referenceSlope_bounds {lam u s : ℝ} (hlam : 0 < lam) (hu : 0 < u)
     (hs : s ∈ Icc (u / 2) (3 * u / 2)) :
     -referenceMaxSlope lam u ≤ referenceSlope lam u s ∧
@@ -211,6 +235,9 @@ theorem referenceSlope_bounds {lam u s : ℝ} (hlam : 0 < lam) (hu : 0 < u)
 noncomputable def referenceRate (lam u ell time : ℝ) : ℝ :=
   PulseGrowth.netGrowth lam u (PulseGrowth.slotMagnitude u ell time)
 
+/--
+@isnad1 id=hasderiv.0h4v.s6.2ba0da81b54e from=translated src=- shape=1cc5d37c vocab=b4804eed
+-/
 theorem hasDerivAt_referenceRate (lam u ell time : ℝ) :
     HasDerivAt (referenceRate lam u ell)
       (referenceSlope lam u (PulseGrowth.slotMagnitude u ell time) * (u / ell)) time := by
@@ -220,6 +247,9 @@ theorem hasDerivAt_referenceRate (lam u ell time : ℝ) :
     simp
   exact (hasDerivAt_netGrowth lam u (PulseGrowth.slotMagnitude u ell time)).comp time hs
 
+/--
+@isnad1 id=mem.3h3v.s6.7f7d07a56e48 from=translated src=- shape=15f56a3c vocab=f46d2c37
+-/
 theorem slotMagnitude_mem_interval {u ell time : ℝ} (hu : 0 ≤ u) (hell : 0 < ell)
     (ht : time ∈ Icc 0 ell) :
     PulseGrowth.slotMagnitude u ell time ∈ Icc (u / 2) (3 * u / 2) := by
@@ -230,7 +260,9 @@ theorem slotMagnitude_mem_interval {u ell time : ℝ} (hu : 0 ≤ u) (hell : 0 <
   unfold PulseGrowth.slotMagnitude
   constructor <;> linarith
 
-/-- Bounds on the derivative in slot time, uniformly for all positive slot lengths.-/
+/-- Bounds on the derivative in slot time, uniformly for all positive slot lengths.
+@isnad1 id=and.4h4v.s7.e8c148eae1c6 from=translated src=- shape=8bd03ba9 vocab=847a0f07
+-/
 theorem referenceRate_deriv_bounds {lam u ell time : ℝ}
     (hlam : 0 < lam) (hu : 0 < u) (hell : 0 < ell) (ht : time ∈ Icc 0 ell) :
     -(u * referenceMaxSlope lam u) / ell ≤ deriv (referenceRate lam u ell) time ∧
@@ -247,7 +279,9 @@ theorem referenceRate_deriv_bounds {lam u ell time : ℝ}
 /-- Two-sided Gaussian bounds for the actual scalar reference envelope.
 
 All analytic hypotheses of `gaussian_envelope_bounds` are proved here from the
-explicit reference formula.  The constants depend on `lam` and `u`, not `ell`.-/
+explicit reference formula.  The constants depend on `lam` and `u`, not `ell`.
+@isnad1 id=and.4h4v.s8.c4b8ee8127cc from=translated src=- shape=89a460a4 vocab=ab4d5d01
+-/
 theorem reference_gaussian_bounds {lam u ell time : ℝ}
     (hlam : 0 < lam) (hu : 0 < u) (hell : 0 < ell) (ht : time ∈ Icc 0 ell) :
     Real.exp (-(u * referenceMaxSlope lam u) * (time - ell / 2) ^ 2 / (2 * ell)) ≤
@@ -264,7 +298,9 @@ theorem reference_gaussian_bounds {lam u ell time : ℝ}
   · exact ht
   · exact PulseGrowth.netGrowth_slot_midpoint lam u ell (ne_of_gt hell)
 
-/-- The reference envelope has positive Gaussian constants uniform in slot length.-/
+/-- The reference envelope has positive Gaussian constants uniform in slot length.
+@isnad1 id=ex.2h2v.s8.86a07570a7bf from=translated src=- shape=61c62a18 vocab=5e996e89
+-/
 theorem reference_uniform_gaussian_bounds {lam u : ℝ} (hlam : 0 < lam) (hu : 0 < u) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ ell : ℝ, 0 < ell → ∀ time ∈ Icc 0 ell,
       Real.exp (-C * (time - ell / 2) ^ 2 / ell) ≤

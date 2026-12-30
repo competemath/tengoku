@@ -36,16 +36,25 @@ abbrev Plane := ℝ × ℝ
 noncomputable def radialDirection : Plane := (1, 1 - Real.sqrt 2)
 noncomputable def timeDirection : Plane := (Real.sqrt 2 - 1, 1)
 
+/--
+@isnad1 id=eq.0h0v.s7.3702a21e90b2 from=translated src=- shape=99899f93 vocab=9685819a
+-/
 theorem cover_radialDirection :
     SlotGeometry.cover radialDirection = ChartScales.Lambda • radialDirection := by
   ext <;> simp [SlotGeometry.cover_apply, radialDirection, ChartScales.Lambda] <;>
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
 
+/--
+@isnad1 id=eq.0h0v.s7.ed0bf0e6e5d4 from=translated src=- shape=99899f93 vocab=b1a4700e
+-/
 theorem cover_timeDirection :
     SlotGeometry.cover timeDirection = ChartScales.Tg • timeDirection := by
   ext <;> simp [SlotGeometry.cover_apply, timeDirection, ChartScales.Tg, SlotColoring.coverGrowth] <;>
     nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
 
+/--
+@isnad1 id=eq.0h1v.s9.360fac03066c from=translated src=- shape=8e8c43ad vocab=c65be9f3
+-/
 theorem cover_pow_radialDirection (i : ℕ) :
     (SlotGeometry.cover ^ i) radialDirection = ChartScales.Lambda ^ i • radialDirection := by
   induction i with
@@ -54,6 +63,9 @@ theorem cover_pow_radialDirection (i : ℕ) :
       rw [pow_succ', _root_.mul_apply_eq_comp, hi, map_smul, cover_radialDirection,
         smul_smul, pow_succ]
 
+/--
+@isnad1 id=eq.0h1v.s9.adc00a8ae7ad from=translated src=- shape=8e8c43ad vocab=19f8e393
+-/
 theorem cover_pow_timeDirection (i : ℕ) :
     (SlotGeometry.cover ^ i) timeDirection = ChartScales.Tg ^ i • timeDirection := by
   induction i with
@@ -66,9 +78,15 @@ noncomputable def radialProjection : SpaceTime →L[ℝ] Plane :=
   ((AxisymmetricFields.projection 0).comp (ContinuousLinearMap.snd ℝ ℝ Space)).prod
     ((AxisymmetricFields.projection 1).comp (ContinuousLinearMap.snd ℝ ℝ Space))
 
+/--
+@isnad1 id=eq.0h1v.s9.55afc57d4c4a from=translated src=- shape=1f5c7092 vocab=eae0e89b
+-/
 @[simp] theorem radialProjection_apply (p : SpaceTime) :
     radialProjection p = (p.2 0, p.2 1) := rfl
 
+/--
+@isnad1 id=le.0h0v.s9.913bfcf970fb from=translated src=- shape=f91565b7 vocab=b23f7365
+-/
 theorem norm_radialProjection_le : ‖radialProjection‖ ≤ 1 := by
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
   intro p
@@ -83,6 +101,9 @@ noncomputable def radiusPower (d : ℝ) (y : Plane) : ℝ :=
 noncomputable def radialProfile (d : ℝ) (y : Plane) : Plane :=
   radiusPower d y • radialDirection
 
+/--
+@isnad1 id=eq.0h2v.s6.d0afb94a4bbf from=translated src=- shape=0d20da8d vocab=f80e8379
+-/
 theorem radiusPower_eq (d : ℝ) (y : Plane) :
     radiusPower d y = (Real.sqrt (y.1 ^ 2 + y.2 ^ 2)) ^ d := by
   rw [Real.sqrt_eq_rpow, ← Real.rpow_mul (by positivity : 0 ≤ y.1 ^ 2 + y.2 ^ 2)]
@@ -90,12 +111,18 @@ theorem radiusPower_eq (d : ℝ) (y : Plane) :
   congr 1
   ring
 
+/--
+@isnad1 id=lt.1h1v.s6.33a5347b706b from=translated src=- shape=12e67a31 vocab=51dbc3c1
+-/
 theorem sum_sq_pos {y : Plane} (hy : y ≠ 0) : 0 < y.1 ^ 2 + y.2 ^ 2 := by
   by_contra hn
   have h1 : y.1 = 0 := by nlinarith [sq_nonneg y.2]
   have h2 : y.2 = 0 := by nlinarith [sq_nonneg y.1]
   exact hy (Prod.ext h1 h2)
 
+/--
+@isnad1 id=contdiff.0h1v.s6.519c6b17dada from=translated src=- shape=7d04529b vocab=735a707d
+-/
 theorem contDiffOn_radialProfile (d : ℝ) :
     ContDiffOn ℝ ∞ (radialProfile d) {y : Plane | y ≠ 0} := by
   intro y hy
@@ -103,6 +130,9 @@ theorem contDiffOn_radialProfile (d : ℝ) :
   exact (((contDiffAt_fst.pow 2).add (contDiffAt_snd.pow 2)).rpow_const_of_ne
     (sum_sq_pos hy).ne').smul contDiffAt_const
 
+/--
+@isnad1 id=eq.1h3v.s5.2cdd79b59e4a from=translated src=- shape=11fc2948 vocab=26c408db
+-/
 theorem radiusPower_smul (d : ℝ) {a : ℝ} (ha : 0 < a) (y : Plane) :
     radiusPower d (a • y) = a ^ d * radiusPower d y := by
   unfold radiusPower
@@ -116,6 +146,9 @@ noncomputable def nativeGraph (h : ℝ) (n : ℕ) (p : SpaceTime) : Plane :=
   (SlotGeometry.cover ^ ChartScales.nativeIndex h n)
     (radialProfile (ChartScales.radialExponent h) (radialProjection p) + p.1 • timeDirection)
 
+/--
+@isnad1 id=eq.0h3v.s9.e6b223ee61a5 from=translated src=- shape=d90040b6 vocab=581ba56e
+-/
 theorem nativeGraph_eq (h : ℝ) (n : ℕ) (p : SpaceTime) :
     nativeGraph h n p =
       ChartScales.Lambda ^ ChartScales.nativeIndex h n •
@@ -129,6 +162,9 @@ theorem nativeGraph_eq (h : ℝ) (n : ℕ) (p : SpaceTime) :
 noncomputable def scaledRadial (n : ℕ) : SpaceTime →L[ℝ] Plane :=
   ChartScales.Q n ^ (-(1 / 2 : ℝ)) • radialProjection
 
+/--
+@isnad1 id=le.0h1v.s9.c7eb69c74907 from=translated src=- shape=0272ac3f vocab=568783b7
+-/
 theorem norm_scaledRadial_le (n : ℕ) :
     ‖scaledRadial n‖ ≤ ChartScales.Q n ^ (-(1 / 2 : ℝ)) := by
   have hp := Real.rpow_nonneg (ChartScales.Q_pos n).le (-(1 / 2 : ℝ))
@@ -141,12 +177,18 @@ theorem norm_scaledRadial_le (n : ℕ) :
     ‖radialProjection p‖ ≤ ‖radialProjection‖ * ‖p‖ := radialProjection.le_opNorm p
     _ ≤ ‖p‖ := mul_le_of_le_one_left (norm_nonneg p) norm_radialProjection_le
 
+/--
+@isnad1 id=eq.0h2v.s10.bf2002ebac2b from=translated src=- shape=3e06b650 vocab=261826d3
+-/
 theorem unscale_radial (n : ℕ) (p : SpaceTime) :
     ChartScales.Q n ^ (1 / 2 : ℝ) • scaledRadial n p = radialProjection p := by
   simp only [scaledRadial, _root_.smul_apply, smul_smul]
   rw [← Real.rpow_add (ChartScales.Q_pos n)]
   norm_num
 
+/--
+@isnad1 id=eq.0h3v.s9.f062976153c0 from=translated src=- shape=a8802a29 vocab=cb3b0ca5
+-/
 theorem nativeGraph_normalized (h : ℝ) (n : ℕ) (p : SpaceTime) :
     nativeGraph h n p =
       ChartScales.radialCoefficient h n •
@@ -164,9 +206,15 @@ theorem nativeGraph_normalized (h : ℝ) (n : ℕ) (p : SpaceTime) :
 noncomputable def annulus (a b : ℝ) : Set Plane :=
   Metric.closedBall 0 b ∩ {y | a ≤ ‖y‖}
 
+/--
+@isnad1 id=iscompac.0h2v.s4.76075f6d5f65 from=translated src=- shape=215a98a0 vocab=23e47450
+-/
 theorem isCompact_annulus (a b : ℝ) : IsCompact (annulus a b) :=
   (isCompact_closedBall 0 b).inter_right (isClosed_le continuous_const continuous_norm)
 
+/--
+@isnad1 id=le.1h2v.s5.8525e6e77304 from=translated src=- shape=39dcbfbc vocab=586bc8d4
+-/
 theorem annulus_axisFree {a b : ℝ} (ha : 0 < a) :
     annulus a b ⊆ {y : Plane | y ≠ 0} := by
   intro y hy hz
@@ -174,7 +222,9 @@ theorem annulus_axisFree {a b : ℝ} (ha : 0 < a) :
   rw [hz, norm_zero] at this
   linarith
 
-/-- Compactness is used only for one fixed smooth profile on one fixed annulus.-/
+/-- Compactness is used only for one fixed smooth profile on one fixed annulus.
+@isnad1 id=ex.4h6v.s7.14c1915c572d from=translated src=- shape=23f7aabe vocab=bb246145
+-/
 theorem compact_jet_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {U K : Set E}
     (hU : IsOpen U) (hf : ContDiffOn ℝ ∞ f U) (hK : IsCompact K) (hKU : K ⊆ U)
@@ -205,7 +255,9 @@ theorem compact_jet_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
         subst k
         exact (hD y hy).trans (le_max_right _ _)
 
-/-- Exact linear-rescaling estimate for actual higher derivatives on an open domain.-/
+/-- Exact linear-rescaling estimate for actual higher derivatives on an open domain.
+@isnad1 id=le.3h8v.s9.7d0beea24749 from=translated src=- shape=c36b0089 vocab=5c34135d
+-/
 theorem norm_jet_comp_linear {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : F → G} {U : Set F} (hU : IsOpen U) (hf : ContDiffOn ℝ ∞ f U)
@@ -219,14 +271,22 @@ theorem norm_jet_comp_linear {E F G : Type*} [NormedAddCommGroup E] [NormedSpace
   rw [he]
   simpa using (iteratedFDeriv ℝ k f (L x)).norm_compContinuousLinearMap_le (fun _ => L)
 
+/--
+@isnad1 id=isopen.0h0v.s5.4cada5407eab from=translated src=- shape=8ad9b493 vocab=6167752d
+-/
 theorem axisFree_open : IsOpen {y : Plane | y ≠ 0} := isClosed_singleton.isOpen_compl
 
+/--
+@isnad1 id=le.1h1v.s4.07310762f669 from=translated src=- shape=7f2e781e vocab=b6128848
+-/
 theorem S_ge_one {n : ℕ} (hn : 1 ≤ n) : 1 ≤ ChartScales.S n := by
   have h : (1 : ℝ) ≤ n := by exact_mod_cast hn
   unfold ChartScales.S
   nlinarith
 
-/-- The actual floor index has a fixed time-frequency power bound.-/
+/-- The actual floor index has a fixed time-frequency power bound.
+@isnad1 id=le.3h2v.s6.8cd73aec5f8d from=translated src=- shape=1e1e0b2e vocab=1a5caed6
+-/
 theorem native_time_power_le {h : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1)
     {n : ℕ} (hn : 4 ≤ n) :
     ChartScales.Tg ^ ChartScales.nativeIndex h n ≤ ChartScales.Q n ^ (-2 : ℝ) := by
@@ -239,7 +299,9 @@ theorem native_time_power_le {h : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1)
     _ ≤ ChartScales.Q n ^ (-2 : ℝ) := Real.rpow_le_rpow_of_exponent_ge
       (ChartScales.Q_pos n) (ChartScales.Q_le_one n) (by linarith)
 
-/-- A coarse fixed power controls the actual normalized radial graph frequency.-/
+/-- A coarse fixed power controls the actual normalized radial graph frequency.
+@isnad1 id=le.3h2v.s5.f931f3e5e4ed from=translated src=- shape=60a6a740 vocab=9955a010
+-/
 theorem native_radial_power_le {h : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1)
     {n : ℕ} (hn : 4 ≤ n) :
     ChartScales.radialCoefficient h n ≤ ChartScales.Q n ^ (-1 : ℝ) := by
@@ -261,11 +323,17 @@ theorem native_radial_power_le {h : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1)
         unfold ChartScales.kappa
         linarith)
 
+/--
+@isnad1 id=le.0h1v.s9.777d6f27a5bd from=translated src=- shape=cf685379 vocab=529c0211
+-/
 theorem norm_scaledRadial_coarse_le (n : ℕ) :
     ‖scaledRadial n‖ ≤ ChartScales.Q n ^ (-1 : ℝ) :=
   (norm_scaledRadial_le n).trans (Real.rpow_le_rpow_of_exponent_ge
     (ChartScales.Q_pos n) (ChartScales.Q_le_one n) (by norm_num))
 
+/--
+@isnad1 id=le.1h5v.s8.cce542d70a58 from=translated src=- shape=9c97cdd5 vocab=1102f3cd
+-/
 theorem norm_positive_jet_linear_le {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
     (L : E →L[ℝ] F) (x : E) {k : ℕ} (hk : 1 ≤ k) :
@@ -281,14 +349,23 @@ theorem norm_positive_jet_linear_le {E F : Type*}
 noncomputable def timeProfile : SpaceTime →L[ℝ] Plane :=
   (ContinuousLinearMap.fst ℝ ℝ Space).smulRight timeDirection
 
+/--
+@isnad1 id=eq.0h1v.s9.762ae2b85f20 from=translated src=- shape=d3c90aca vocab=25bc04ac
+-/
 @[simp] theorem timeProfile_apply (p : SpaceTime) : timeProfile p = p.1 • timeDirection := rfl
 
+/--
+@isnad1 id=le.0h0v.s9.bfd89f4a261f from=translated src=- shape=7b940962 vocab=110182ce
+-/
 theorem norm_timeProfile_le : ‖timeProfile‖ ≤ ‖timeDirection‖ := by
   refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) ?_
   intro p
   rw [timeProfile_apply, norm_smul, mul_comm]
   exact mul_le_mul_of_nonneg_left (le_max_left _ _) (norm_nonneg _)
 
+/--
+@isnad1 id=le.1h2v.s10.1f62cdd8f21b from=translated src=- shape=39974f6a vocab=d4fbb08b
+-/
 theorem timeProfile_jet_bound (p : SpaceTime) (ht : |p.1| ≤ 1) (k : ℕ) :
     ‖iteratedFDeriv ℝ k timeProfile p‖ ≤ ‖timeDirection‖ := by
   cases k with
@@ -297,6 +374,9 @@ theorem timeProfile_jet_bound (p : SpaceTime) (ht : |p.1| ≤ 1) (k : ℕ) :
       exact mul_le_of_le_one_left (norm_nonneg _) ht
   | succ k => exact (norm_positive_jet_linear_le timeProfile p (by omega)).trans norm_timeProfile_le
 
+/--
+@isnad1 id=contdiff.1h3v.s9.1bda3d464314 from=translated src=- shape=a5b7aa92 vocab=d7ae5de4
+-/
 theorem contDiffAt_nativeGraph (h : ℝ) (n : ℕ) {p : SpaceTime}
     (hp : radialProjection p ≠ 0) : ContDiffAt ℝ ∞ (nativeGraph h n) p := by
   have hr := ((contDiffOn_radialProfile (ChartScales.radialExponent h)).contDiffAt
@@ -304,6 +384,9 @@ theorem contDiffAt_nativeGraph (h : ℝ) (n : ℕ) {p : SpaceTime}
   exact (SlotGeometry.cover ^ ChartScales.nativeIndex h n).contDiff.contDiffAt.comp p
     (hr.add timeProfile.contDiff.contDiffAt)
 
+/--
+@isnad1 id=ne.1h2v.s10.f8372d666872 from=translated src=- shape=3ca5cebf vocab=d8dbdf6e
+-/
 theorem scaledRadial_ne_zero {n : ℕ} {p : SpaceTime} (hp : scaledRadial n p ≠ 0) :
     radialProjection p ≠ 0 := by
   intro hz
@@ -312,7 +395,9 @@ theorem scaledRadial_ne_zero {n : ℕ} {p : SpaceTime} (hp : scaledRadial n p �
 
 /-- The bound is uniform in the dyadic band and contains no stage index.
 The compact annulus supplies constants; all powers come from the actual
-covering index and the actual physical rescaling.-/
+covering index and the actual physical rescaling.
+@isnad1 id=ex.3h4v.s10.04a99a91dc2e from=translated src=- shape=22c35d9e vocab=67e5361b
+-/
 theorem nativeGraph_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1) (ha : 0 < a)
     (m : ℕ) : ∃ C : ℝ, 1 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ p : SpaceTime,
       scaledRadial n p ∈ annulus a b → |p.1| ≤ 1 → ∀ k ≤ m,
@@ -393,6 +478,9 @@ abbrev LiftPoint := ChartPoint × Plane
 noncomputable def coordinateProjection (j : Fin 3) : SpaceTime →L[ℝ] ℝ :=
   (AxisymmetricFields.projection j).comp (ContinuousLinearMap.snd ℝ ℝ Space)
 
+/--
+@isnad1 id=eq.0h2v.s9.bcaf15115097 from=translated src=- shape=6df0e951 vocab=f09e4d80
+-/
 @[simp] theorem coordinateProjection_apply (j : Fin 3) (p : SpaceTime) :
     coordinateProjection j p = p.2 j := rfl
 
@@ -403,6 +491,9 @@ noncomputable def chartLinear (h : ℝ) (n : ℕ) : SpaceTime →L[ℝ] ChartPoi
       ((ChartScales.Q n ^ (-(1 / 2 : ℝ)) • coordinateProjection 1).prod
         (ChartScales.Q n ^ (-CoordinateAlgebra.D h) • coordinateProjection 2)))
 
+/--
+@isnad1 id=eq.0h3v.s10.e07dc1aff33b from=translated src=- shape=d3e5aab6 vocab=10b01961
+-/
 @[simp] theorem chartLinear_apply (h : ℝ) (n : ℕ) (p : SpaceTime) :
     chartLinear h n p = (-ChartScales.Q n ^ (-1 : ℝ) * p.1,
       (ChartScales.Q n ^ (-(1 / 2 : ℝ)) * p.2 0,
@@ -413,12 +504,18 @@ noncomputable def chartLinear (h : ℝ) (n : ℕ) : SpaceTime →L[ℝ] ChartPoi
 noncomputable def physicalChart (h : ℝ) (n : ℕ) (p : SpaceTime) : ChartPoint :=
   chartLinear h n p + (ChartScales.Q n ^ (-1 : ℝ), 0)
 
+/--
+@isnad1 id=eq.0h3v.s5.9279720592cc from=translated src=- shape=872a2dd2 vocab=7c44bfb7
+-/
 theorem physicalChart_time (h : ℝ) (n : ℕ) (p : SpaceTime) :
     (physicalChart h n p).1 = (1 - p.1) / ChartScales.Q n := by
   simp only [physicalChart, Prod.fst_add, chartLinear_apply]
   rw [Real.rpow_neg_one]
   ring
 
+/--
+@isnad1 id=le.1h2v.s9.8e3098256a0d from=translated src=- shape=4d4e6529 vocab=5b07e7cf
+-/
 theorem norm_chartLinear_le {h : ℝ} (hh : 0 ≤ h) (n : ℕ) :
     ‖chartLinear h n‖ ≤ ChartScales.Q n ^ (-1 : ℝ) := by
   have hq := ChartScales.Q_pos n
@@ -449,9 +546,15 @@ theorem norm_chartLinear_le {h : ℝ} (hh : 0 ≤ h) (n : ℕ) :
       (max_le (hs _ (Real.rpow_nonneg hq.le _) hhalf 1)
         (hs _ (Real.rpow_nonneg hq.le _) hax 2))
 
+/--
+@isnad1 id=contdiff.0h2v.s8.3158adcb6fd3 from=translated src=- shape=70b400f8 vocab=30f368da
+-/
 theorem physicalChart_smooth (h : ℝ) (n : ℕ) : ContDiff ℝ ∞ (physicalChart h n) :=
   (chartLinear h n).contDiff.add contDiff_const
 
+/--
+@isnad1 id=le.2h4v.s10.cb08d2475123 from=translated src=- shape=68f59957 vocab=0138553f
+-/
 theorem physicalChart_jet_bound {h : ℝ} (hh : 0 ≤ h) (n : ℕ) (p : SpaceTime)
     {k : ℕ} (hk : 1 ≤ k) :
     ‖iteratedFDeriv ℝ k (physicalChart h n) p‖ ≤ ChartScales.Q n ^ (-1 : ℝ) := by
@@ -461,6 +564,9 @@ theorem physicalChart_jet_bound {h : ℝ} (hh : 0 ≤ h) (n : ℕ) (p : SpaceTim
   simp only [iteratedFDeriv_succ_const, Pi.zero_apply, add_zero]
   exact (norm_positive_jet_linear_le _ _ (by omega)).trans (norm_chartLinear_le hh n)
 
+/--
+@isnad1 id=eq.2h7v.s8.677148e4f6be from=translated src=- shape=80e4d4cb vocab=b5303594
+-/
 theorem iteratedFDeriv_pair {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : E → F} {g : E → G} {x : E} {k : ℕ}
@@ -479,12 +585,18 @@ theorem iteratedFDeriv_pair {E F G : Type*} [NormedAddCommGroup E] [NormedSpace 
 noncomputable def physicalLift (h : ℝ) (n : ℕ) (p : SpaceTime) : LiftPoint :=
   (physicalChart h n p, nativeGraph h n p)
 
+/--
+@isnad1 id=contdiff.0h2v.s9.86c2f6317b13 from=translated src=- shape=4fa214dc vocab=a24419e3
+-/
 theorem physicalLift_smooth (h : ℝ) (n : ℕ) :
     ContDiffOn ℝ ∞ (physicalLift h n) {p | radialProjection p ≠ 0} := by
   intro p hp
   exact ((physicalChart_smooth h n).contDiffAt.prodMk
     (contDiffAt_nativeGraph h n hp)).contDiffWithinAt
 
+/--
+@isnad1 id=ex.3h4v.s11.344b26e57c8b from=translated src=- shape=1eb3333b vocab=b96ed3c8
+-/
 theorem physicalLift_positive_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2)
     (ha : 0 < a) (m : ℕ) : ∃ C : ℝ, 1 ≤ C ∧ ∀ n : ℕ, 4 ≤ n → ∀ p : SpaceTime,
       scaledRadial n p ∈ annulus a b → |p.1| ≤ 1 → ∀ k, 1 ≤ k → k ≤ m →
@@ -515,7 +627,9 @@ noncomputable def graphLoss (m : ℕ) : ℝ := (m : ℝ) * ((m : ℝ) + 2)
 
 /-- A genuine all-order chain estimate for the concrete native graph. The
 stripped coefficient is an actual smooth function; its stage-dependent jet
-bound enters only multiplicatively.-/
+bound enters only multiplicatively.
+@isnad1 id=ex.3h5v.s11.a4f7de5959c0 from=translated src=- shape=317a5aad vocab=a3608326
+-/
 theorem graphRestriction_jet_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a) (m : ℕ) :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 4 ≤ n → ∀ p : SpaceTime,
@@ -559,15 +673,24 @@ noncomputable def etaCoordinate : Plane →L[ℝ] ℝ :=
   (1 + (Real.sqrt 2 - 1) ^ 2)⁻¹ •
     ((Real.sqrt 2 - 1) • ContinuousLinearMap.fst ℝ ℝ ℝ + ContinuousLinearMap.snd ℝ ℝ ℝ)
 
+/--
+@isnad1 id=eq.0h0v.s6.183acc91fe98 from=translated src=- shape=abf9f7d9 vocab=b900da1d
+-/
 theorem etaCoordinate_radial : etaCoordinate radialDirection = 0 := by
   simp [etaCoordinate, radialDirection, smul_eq_mul]
   ring
 
+/--
+@isnad1 id=eq.0h0v.s6.f92453b7af3c from=translated src=- shape=abf9f7d9 vocab=3e0a1b79
+-/
 theorem etaCoordinate_time : etaCoordinate timeDirection = 1 := by
   have hd : 1 + (Real.sqrt 2 - 1) ^ 2 ≠ 0 := by positivity
   change (1 + (Real.sqrt 2 - 1) ^ 2)⁻¹ * ((Real.sqrt 2 - 1) * (Real.sqrt 2 - 1) + 1) = 1
   field_simp ; ring
 
+/--
+@isnad1 id=eq.0h3v.s7.40aec2a78653 from=translated src=- shape=8ef795fb vocab=f147c321
+-/
 theorem etaCoordinate_nativeGraph (h : ℝ) (n : ℕ) (p : SpaceTime) :
     etaCoordinate (nativeGraph h n p) = ChartScales.Tg ^ ChartScales.nativeIndex h n * p.1 := by
   rw [nativeGraph_eq, map_add, map_smul, map_smul]
@@ -578,6 +701,9 @@ noncomputable def slotTime (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ)
     (p : SpaceTime) : ℝ :=
   (etaCoordinate (nativeGraph h n p - center) + r0) / ChartScales.timeCoefficient h n
 
+/--
+@isnad1 id=eq.0h5v.s7.017d0f8262a6 from=translated src=- shape=ea5d2358 vocab=366a3fd3
+-/
 theorem slotTime_affine (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ) (p : SpaceTime) :
     slotTime h n center r0 p =
       ChartScales.Q n ^ (-1 - h) * p.1 +
@@ -593,6 +719,9 @@ theorem slotTime_affine (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ) (p : Spa
   unfold ChartScales.timeCoefficient
   field_simp ; ring
 
+/--
+@isnad1 id=hasfderi.0h5v.s10.8d1e14b55322 from=translated src=- shape=bc5f00e8 vocab=17dc3cd9
+-/
 theorem hasFDerivAt_slotTime (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ) (p : SpaceTime) :
     HasFDerivAt (slotTime h n center r0)
       (ChartScales.Q n ^ (-1 - h) • ContinuousLinearMap.fst ℝ ℝ Space) p := by
@@ -604,17 +733,25 @@ theorem hasFDerivAt_slotTime (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ) (p 
   rw [he]
   exact ((ContinuousLinearMap.fst ℝ ℝ Space).hasFDerivAt.const_mul _).add_const _
 
+/--
+@isnad1 id=eq.0h6v.s10.d7aebeee8a2b from=translated src=- shape=9597b2b9 vocab=74960514
+-/
 theorem slotTime_derivative (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ)
     (p v : SpaceTime) :
     fderiv ℝ (slotTime h n center r0) p v = ChartScales.Q n ^ (-1 - h) * v.1 := by
   rw [(hasFDerivAt_slotTime h n center r0 p).fderiv]
   rfl
 
+/--
+@isnad1 id=eq.0h6v.s10.90144b61f6a1 from=translated src=- shape=07f546c7 vocab=e7b37d7f
+-/
 theorem slotTime_spatial_derivative (h : ℝ) (n : ℕ) (center : Plane) (r0 : ℝ)
     (p : SpaceTime) (v : Space) : fderiv ℝ (slotTime h n center r0) p (0, v) = 0 := by
   simp [slotTime_derivative]
 
-/-- Exact integer rounding gives a uniform upper carrier power.-/
+/-- Exact integer rounding gives a uniform upper carrier power.
+@isnad1 id=le.1h2v.s6.a99f4893349f from=translated src=- shape=964cb7e6 vocab=60246774
+-/
 theorem carrier_upper {h : ℝ} (hh : 0 ≤ h) (n : ℕ) :
     (ChartScales.carrier h n : ℝ) ≤ 2 * ChartScales.Q n ^ (-h / 2) := by
   have he := ChartScales.epsilon_pos h n
@@ -638,15 +775,24 @@ noncomputable def phaseFactor (c : ℝ) : ℂ := (c : ℂ) * Complex.I
 noncomputable def character (c : ℝ) (t : ℝ) : ℂ :=
   Complex.exp (phaseFactor c * (t : ℂ))
 
+/--
+@isnad1 id=eq.0h2v.s4.3fa0c49df01f from=translated src=- shape=18e50d40 vocab=c51ec404
+-/
 @[simp] theorem norm_character (c t : ℝ) : ‖character c t‖ = 1 := by
   have he : phaseFactor c * (t : ℂ) = ((c * t : ℝ) : ℂ) * Complex.I := by
     simp only [phaseFactor, Complex.ofReal_mul]
     ring
   rw [character, he, Complex.norm_exp_ofReal_mul_I]
 
+/--
+@isnad1 id=contdiff.0h1v.s5.5774a4477920 from=translated src=- shape=ba16b31b vocab=cab75e51
+-/
 theorem character_smooth (c : ℝ) : ContDiff ℝ ∞ (character c) := by
   exact (contDiff_const.mul Complex.ofRealCLM.contDiff).cexp
 
+/--
+@isnad1 id=hasderiv.0h2v.s6.bca82e369024 from=translated src=- shape=3fa21a0b vocab=37405d8d
+-/
 theorem hasDerivAt_character (c t : ℝ) :
     HasDerivAt (character c) (phaseFactor c * character c t) t := by
   have hd := (Complex.ofRealCLM.hasDerivAt (x := t)).const_mul (phaseFactor c)
@@ -654,6 +800,9 @@ theorem hasDerivAt_character (c t : ℝ) :
   simp [character, phaseFactor]
   ring
 
+/--
+@isnad1 id=eq.0h2v.s5.c759a48b0941 from=translated src=- shape=f0d1e6e7 vocab=ac9ba1ad
+-/
 theorem iteratedDeriv_character (c : ℝ) (m : ℕ) :
     iteratedDeriv m (character c) = fun t => phaseFactor c ^ m * character c t := by
   induction m with
@@ -665,13 +814,17 @@ theorem iteratedDeriv_character (c : ℝ) (m : ℕ) :
       rw [(hasDerivAt_character c t).deriv, pow_succ]
       ring
 
-/-- Every carrier derivative is computed exactly, including derivative order zero.-/
+/-- Every carrier derivative is computed exactly, including derivative order zero.
+@isnad1 id=eq.0h3v.s7.15c9660b8471 from=translated src=- shape=58b43cc9 vocab=ad176064
+-/
 theorem norm_character_jet (c : ℝ) (m : ℕ) (t : ℝ) :
     ‖iteratedFDeriv ℝ m (character c) t‖ = |c| ^ m := by
   rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv, iteratedDeriv_character]
   simp [norm_character, phaseFactor, norm_pow, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs]
 
-/-- Stage harmonics change the multiplicative constant, never the power loss.-/
+/-- Stage harmonics change the multiplicative constant, never the power loss.
+@isnad1 id=le.2h6v.s8.0a0332bc0268 from=translated src=- shape=c089e0a8 vocab=1a40d1cc
+-/
 theorem rounded_carrier_jet_bound {h : ℝ} (hh : 0 ≤ h) (n m : ℕ)
     (j : ℤ) {H : ℝ} (hH : |(j : ℝ)| ≤ H) (t : ℝ) :
     ‖iteratedFDeriv ℝ m (character ((ChartScales.carrier h n : ℝ) * (j : ℝ))) t‖ ≤
@@ -686,6 +839,9 @@ theorem rounded_carrier_jet_bound {h : ℝ} (hh : 0 ≤ h) (n m : ℕ)
   congr 2
   ring
 
+/--
+@isnad1 id=le.7h9v.s9.8e27599223a5 from=translated src=- shape=13ca7c02 vocab=4986c427
+-/
 theorem pointwise_product_jet_bound {E A : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedRing A] [NormedAlgebra ℝ A] {f g : E → A} (hf : ContDiff ℝ ∞ f)
     (hg : ContDiff ℝ ∞ g) (x : E) {m k : ℕ} (hk : k ≤ m) {P Q : ℝ}
@@ -711,7 +867,9 @@ theorem pointwise_product_jet_bound {E A : Type*} [NormedAddCommGroup E] [Normed
         (pow_le_pow_right₀ (by norm_num) hk) hP) hQ
 
 /-- The actual oscillatory exponential obeys a finite-jet bound in any
-smooth real phase. No formal carrier derivative is substituted for a real derivative.-/
+smooth real phase. No formal carrier derivative is substituted for a real derivative.
+@isnad1 id=le.6h8v.s8.78be99710dc1 from=translated src=- shape=0974743d vocab=860d1623
+-/
 theorem character_comp_jet_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Φ : E → ℝ} (hΦ : ContDiff ℝ ∞ Φ) (x : E) (m : ℕ) {c B M : ℝ}
     (hB : 1 ≤ B) (hM : 1 ≤ M) (hc : |c| ≤ M)
@@ -734,7 +892,9 @@ theorem character_comp_jet_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace
     (pow_le_pow_right₀ hB hk) (by positivity) (by positivity)
 
 /-- Combining amplitude, the actual rounded carrier, and the actual native
-graph gives a physical loss independent of the harmonic cutoff `H`.-/
+graph gives a physical loss independent of the harmonic cutoff `H`.
+@isnad1 id=ex.3h4v.s11.642705d1304a from=translated src=- shape=afaa5c84 vocab=edde07d3
+-/
 theorem carrier_graph_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2)
     (ha : 0 < a) (m : ℕ) : ∃ C : ℝ, 0 < C ∧
     ∀ n : ℕ, 4 ≤ n → ∀ p : SpaceTime,
@@ -787,7 +947,9 @@ theorem carrier_graph_jet_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2)
     _ = _ := by rw [he]
 
 /-- Every real power transfers across the actual factor-two dyadic overlap.
-Its exponent can contain the stage gain; only the constant changes.-/
+Its exponent can contain the stage gain; only the constant changes.
+@isnad1 id=le.4h3v.s6.f90319162b1d from=translated src=- shape=526fb906 vocab=015d32e4
+-/
 theorem comparable_rpow {Q q : ℝ} (hQ : 0 < Q) (hq : 0 < q)
     (hlo : q / 2 ≤ Q) (hhi : Q ≤ 2 * q) (e : ℝ) :
     Q ^ e ≤ 2 ^ |e| * q ^ e := by
@@ -804,7 +966,9 @@ theorem comparable_rpow {Q q : ℝ} (hQ : 0 < Q) (hq : 0 < q)
         ring
 
 /-- Arbitrary fixed powers of the slow scale can be absorbed with one
-fixed power loss; the constant may depend on the slow power.-/
+fixed power loss; the constant may depend on the slow power.
+@isnad1 id=ex.0h1v.s5.b9dd9ba39d40 from=translated src=- shape=a6a40ee9 vocab=bf17d0c4
+-/
 theorem slow_power_absorption (a : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
     ChartScales.S n ^ a ≤ C * ChartScales.Q n ^ (-1 : ℝ) := by
   have ht := ChartScales.slow_power_epsilon_tendsto_zero (h := 1) (by norm_num) a 1 (by norm_num)
@@ -822,7 +986,9 @@ theorem slow_power_absorption (a : ℝ) : ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
   exact (le_div_iff₀ (ChartScales.Q_pos n)).mpr hb
 
 /-- A stripped coefficient class with arbitrary stage-dependent slow powers
-has a fixed physical loss `graphLoss m + 1` on dyadic active supports.-/
+has a fixed physical loss `graphLoss m + 1` on dyadic active supports.
+@isnad1 id=ex.4h8v.s11.baaf2a5d51a8 from=translated src=- shape=45c3fec0 vocab=ab6b7392
+-/
 theorem stripped_class_physical_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a)
     (m : ℕ) (g d A : ℝ) (hA : 0 ≤ A) : ∃ C : ℝ, 0 ≤ C ∧
@@ -862,6 +1028,9 @@ theorem stripped_class_physical_bound {E : Type*} [NormedAddCommGroup E] [Normed
       mul_le_mul_of_nonneg_left (comparable_rpow hQ hq hlo hhi _) (by positivity)
     _ = _ := by ring
 
+/--
+@isnad1 id=eq.1h5v.s8.64806118bfc3 from=translated src=- shape=03d4361b vocab=be190180
+-/
 theorem norm_jet_const_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : E → ℝ} (hf : ContDiff ℝ ∞ f) (x : E) (c : ℝ) (k : ℕ) :
     ‖iteratedFDeriv ℝ k (fun y => c * f y) x‖ = |c| * ‖iteratedFDeriv ℝ k f x‖ := by
@@ -869,6 +1038,9 @@ theorem norm_jet_const_mul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
   rw [iteratedFDeriv_const_smul_apply' (hf.contDiffAt.of_le (nat_le_infty k)),
     norm_smul c (iteratedFDeriv ℝ k f x), Real.norm_eq_abs]
 
+/--
+@isnad1 id=le.4h7v.s8.e45923f54c86 from=translated src=- shape=2a371831 vocab=1daf7600
+-/
 theorem linear_jet_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) (x : E)
     {M N : ℝ} (hM : 1 ≤ M) (hx : ‖x‖ ≤ M) (hN : 0 ≤ N) (hL : ‖L‖ ≤ N) (k : ℕ) :
@@ -881,6 +1053,9 @@ theorem linear_jet_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E
       exact ((norm_positive_jet_linear_le L x (by omega)).trans hL).trans
         (le_mul_of_one_le_right hN hM)
 
+/--
+@isnad1 id=le.0h2v.s7.e4b644e2abe8 from=translated src=- shape=bed63c8c vocab=b36fd83b
+-/
 theorem norm_fstCLM_le (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] :
     ‖ContinuousLinearMap.fst ℝ E F‖ ≤ 1 := by
@@ -889,6 +1064,9 @@ theorem norm_fstCLM_le (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
   change ‖x.1‖ ≤ 1 * max ‖x.1‖ ‖x.2‖
   simpa only [one_mul] using le_max_left ‖x.1‖ ‖x.2‖
 
+/--
+@isnad1 id=le.0h2v.s7.c0e9be0f570b from=translated src=- shape=c5c0a9fb vocab=ffbc5710
+-/
 theorem norm_sndCLM_le (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] :
     ‖ContinuousLinearMap.snd ℝ E F‖ ≤ 1 := by
@@ -897,6 +1075,9 @@ theorem norm_sndCLM_le (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
   change ‖x.2‖ ≤ 1 * max ‖x.1‖ ‖x.2‖
   simpa only [one_mul] using le_max_right ‖x.1‖ ‖x.2‖
 
+/--
+@isnad1 id=le.5h9v.s9.3d3ed961c32b from=translated src=- shape=ed6db4b4 vocab=60b9e89d
+-/
 theorem jet_comp_linear_bound {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : F → G} (hf : ContDiff ℝ ∞ f) (L : E →L[ℝ] F) (hL : ‖L‖ ≤ 1)
@@ -921,6 +1102,9 @@ noncomputable def slotTheta : Slot →L[ℝ] ℝ :=
 noncomputable def slotV : Slot →L[ℝ] ℝ :=
   (ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ Slow (ℝ × ℝ))
 
+/--
+@isnad1 id=le.0h0v.s8.2887faa07f6b from=translated src=- shape=1acad81b vocab=25729180
+-/
 theorem norm_slotV_le : ‖slotV‖ ≤ 1 := by
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
   intro x
@@ -930,6 +1114,9 @@ theorem norm_slotV_le : ‖slotV‖ ≤ 1 := by
 noncomputable def phaseLinear (ε p pz x0 : ℝ) : Slot →L[ℝ] ℝ :=
   p • slotTheta + (pz / ε) • slotZ + x0 • slotR
 
+/--
+@isnad1 id=le.0h4v.s9.df20022e22f6 from=translated src=- shape=b7309a3a vocab=62672124
+-/
 theorem norm_phaseLinear_le (ε p pz x0 : ℝ) :
     ‖phaseLinear ε p pz x0‖ ≤ |p| + |pz / ε| + |x0| := by
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) ?_
@@ -947,7 +1134,9 @@ theorem norm_phaseLinear_le (ε p pz x0 : ℝ) :
     _ = _ := by ring
 
 /-- All jets of the exact phase (26) are bounded directly from genuine base
-profile jets. The only inverse fast scale is the displayed `pz/ε` term.-/
+profile jets. The only inverse fast scale is the displayed `pz/ε` term.
+@isnad1 id=le.8h11v.s10.d6513d8754ce from=translated src=- shape=8f84c83e vocab=f6fbf981
+-/
 theorem phase_slot_jet_bound (ε p pz x0 : ℝ) {F G : Slow → ℝ}
     (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) (q : Slot) (m : ℕ)
     {M B : ℝ} (hM : 1 ≤ M) (hq : ‖q‖ ≤ M) (hB : 0 ≤ B)
@@ -993,6 +1182,9 @@ theorem phase_slot_jet_bound (ε p pz x0 : ℝ) {F G : Slow → ℝ}
     (linear_jet_bound (phaseLinear ε p pz x0) q hM hq (by positivity) (norm_phaseLinear_le _ _ _ _) k)
     (pointwise_product_jet_bound slotV.contDiff hA q hk (by linarith) (by positivity) hVb hAb)
 
+/--
+@isnad1 id=le.7h10v.s9.db06b713d1a3 from=translated src=- shape=93641bc0 vocab=098fcc96
+-/
 theorem pointwise_composition_jet_bound {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : E → F} {g : F → G} (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) (x : E)
@@ -1009,6 +1201,9 @@ theorem pointwise_composition_jet_bound {E F G : Type*} [NormedAddCommGroup E] [
   exact he.trans (mul_le_mul (mul_le_mul_of_nonneg_right hfac hB)
     (pow_le_pow_right₀ hD hk) (by positivity) (by positivity))
 
+/--
+@isnad1 id=le.1h7v.s9.97fb2fc615c9 from=translated src=- shape=02ae1413 vocab=29137255
+-/
 theorem norm_jet_linear_comp {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
     {f : E → F} (hf : ContDiff ℝ ∞ f) (L : F →L[ℝ] G) (x : E) (k : ℕ) :
@@ -1031,9 +1226,18 @@ noncomputable def liftZT : LiftPoint →L[ℝ] Plane :=
     (ContinuousLinearMap.fst ℝ ℝ (ℝ × (ℝ × ℝ)))).comp
     (ContinuousLinearMap.fst ℝ ChartPoint Plane)
 
+/--
+@isnad1 id=eq.0h1v.s8.669327d678df from=translated src=- shape=a82f8cb4 vocab=aa878fa4
+-/
 @[simp] theorem liftXY_apply (y : LiftPoint) : liftXY y = (y.1.2.1, y.1.2.2.1) := rfl
+/--
+@isnad1 id=eq.0h1v.s8.52e0c98823ee from=translated src=- shape=fabab889 vocab=0dca6593
+-/
 @[simp] theorem liftZT_apply (y : LiftPoint) : liftZT y = (y.1.2.2.2, y.1.1) := rfl
 
+/--
+@isnad1 id=le.0h0v.s9.b3aa988be056 from=translated src=- shape=f91565b7 vocab=b07e912e
+-/
 theorem norm_liftXY_le : ‖liftXY‖ ≤ 1 := by
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
   intro y
@@ -1043,6 +1247,9 @@ theorem norm_liftXY_le : ‖liftXY‖ ≤ 1 := by
     ((le_max_left ‖y.1.2.2.1‖ ‖y.1.2.2.2‖).trans
       ((le_max_right ‖y.1.2.1‖ ‖y.1.2.2‖).trans ((le_max_right ‖y.1.1‖ ‖y.1.2‖).trans (le_max_left _ _))))
 
+/--
+@isnad1 id=le.0h0v.s9.e7dd042b00bb from=translated src=- shape=f91565b7 vocab=1b4e0245
+-/
 theorem norm_liftZT_le : ‖liftZT‖ ≤ 1 := by
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
   intro y
@@ -1056,6 +1263,9 @@ noncomputable def embedPolar : Plane →L[ℝ] Slot :=
   ((ContinuousLinearMap.fst ℝ ℝ ℝ).prod (0 : Plane →L[ℝ] Plane)).prod
     ((ContinuousLinearMap.snd ℝ ℝ ℝ).prod (0 : Plane →L[ℝ] ℝ))
 
+/--
+@isnad1 id=le.0h0v.s9.4ab66ca9f172 from=translated src=- shape=f91565b7 vocab=af5dc827
+-/
 theorem norm_embedPolar_le : ‖embedPolar‖ ≤ 1 := by
   refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one ?_
   intro y
@@ -1073,6 +1283,9 @@ noncomputable def slotConstant (ci : ℝ) (center : Plane) (r0 : ℝ) : Slot :=
 noncomputable def slotMap (κ : Plane → Plane) (ci : ℝ) (center : Plane) (r0 : ℝ)
     (y : LiftPoint) : Slot := embedPolar (κ (liftXY y)) + slotLinear ci y + slotConstant ci center r0
 
+/--
+@isnad1 id=eq.0h5v.s10.851363285035 from=translated src=- shape=8b31cae1 vocab=85cfb627
+-/
 theorem slotMap_formula (κ : Plane → Plane) (ci : ℝ) (center : Plane) (r0 : ℝ) (y : LiftPoint) :
     slotMap κ ci center r0 y =
       (((κ (liftXY y)).1, (y.1.2.2.2, y.1.1)),
@@ -1081,10 +1294,16 @@ theorem slotMap_formula (κ : Plane → Plane) (ci : ℝ) (center : Plane) (r0 :
   ext <;> simp [liftZT, map_sub, div_eq_mul_inv]
   ring
 
+/--
+@isnad1 id=contdiff.1h4v.s8.e105cf9ad39f from=translated src=- shape=c9b288eb vocab=a26acbda
+-/
 theorem slotMap_smooth {κ : Plane → Plane} (hκ : ContDiff ℝ ∞ κ)
     (ci : ℝ) (center : Plane) (r0 : ℝ) : ContDiff ℝ ∞ (slotMap κ ci center r0) :=
   ((embedPolar.contDiff.comp (hκ.comp liftXY.contDiff)).add (slotLinear ci).contDiff).add contDiff_const
 
+/--
+@isnad1 id=le.0h1v.s10.59cc5aae4857 from=translated src=- shape=0ed79ce8 vocab=b138abf1
+-/
 theorem norm_slotLinear_le (ci : ℝ) : ‖slotLinear ci‖ ≤ 1 + |ci⁻¹| * ‖etaCoordinate‖ := by
   have hcoef : 0 ≤ |ci⁻¹| * ‖etaCoordinate‖ := mul_nonneg (abs_nonneg _) (norm_nonneg _)
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) ?_
@@ -1105,6 +1324,9 @@ theorem norm_slotLinear_le (ci : ℝ) : ‖slotLinear ci‖ ≤ 1 + |ci⁻¹| * 
   · exact hzt.trans (by nlinarith [norm_nonneg y])
   · exact he.trans (by nlinarith [norm_nonneg y])
 
+/--
+@isnad1 id=le.1h6v.s8.5b5be7df65ac from=translated src=- shape=4d0b2e59 vocab=262ca3c3
+-/
 theorem positive_jet_affine_bound {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) (c : F)
     (x : E) {k : ℕ} (hk : 1 ≤ k) :
@@ -1114,6 +1336,9 @@ theorem positive_jet_affine_bound {E F : Type*} [NormedAddCommGroup E] [NormedSp
   simp only [iteratedFDeriv_succ_const, Pi.zero_apply, add_zero]
   exact norm_positive_jet_linear_le L x (by omega)
 
+/--
+@isnad1 id=le.5h8v.s11.169e6e55bc7b from=translated src=- shape=aba5466d vocab=36cddb83
+-/
 theorem slotMap_positive_jet_bound {κ : Plane → Plane} (hκ : ContDiff ℝ ∞ κ)
     (ci : ℝ) (center : Plane) (r0 : ℝ) (y : LiftPoint) (m : ℕ) {K : ℝ} (hK : 0 ≤ K)
     (hκb : ∀ i ≤ m, ‖iteratedFDeriv ℝ i κ (liftXY y)‖ ≤ K) :
@@ -1139,6 +1364,9 @@ theorem slotMap_positive_jet_bound {κ : Plane → Plane} (hκ : ContDiff ℝ �
     hleft.trans ((mul_le_mul norm_embedPolar_le (hbaseb i him) (norm_nonneg _) zero_le_one).trans_eq (one_mul K))
   simpa only [add_assoc, Function.comp_def] using add_le_add hleft' hright
 
+/--
+@isnad1 id=eq.0h6v.s10.e9cf1a6230cd from=translated src=- shape=a7c855a2 vocab=d05edea0
+-/
 theorem slotMap_physical (κ : Plane → Plane) (h : ℝ) (n : ℕ)
     (center : Plane) (r0 : ℝ) (p : SpaceTime) :
     slotMap κ (ChartScales.timeCoefficient h n) center r0 (physicalLift h n p) =
@@ -1161,6 +1389,9 @@ noncomputable def liftedPhase (κ : Plane → Plane) (h : ℝ) (n : ℕ)
   PhaseCalculus.phase (ChartScales.epsilon h n) p pz x0 F G ∘
     slotMap κ (ChartScales.timeCoefficient h n) center r0
 
+/--
+@isnad1 id=le.11h16v.s11.79f9aaa9a452 from=translated src=- shape=6c5236cf vocab=93815ef5
+-/
 theorem liftedPhase_jet_bound {κ : Plane → Plane} (hκ : ContDiff ℝ ∞ κ)
     (h : ℝ) (n : ℕ) (center : Plane) (r0 p pz x0 : ℝ) {F G : Slow → ℝ}
     (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) (y : LiftPoint) (m : ℕ)
@@ -1182,6 +1413,9 @@ theorem liftedPhase_jet_bound {κ : Plane → Plane} (hκ : ContDiff ℝ ∞ κ)
   · exact phase_slot_jet_bound _ _ _ _ hF hG _ m hM hpoint hB hFb hGb
   · exact slotMap_positive_jet_bound hκ _ _ _ y m hK hκb
 
+/--
+@isnad1 id=le.6h8v.s10.7d4fcdcde2ae from=translated src=- shape=bd375244 vocab=6d15af20
+-/
 theorem slotMap_norm_bound (κ : Plane → Plane) (ci : ℝ) (center : Plane) (r0 : ℝ)
     (y : LiftPoint) {K Z V : ℝ} (hK : 0 ≤ K) (hZ : 0 ≤ Z) (hV : 0 ≤ V)
     (hk : ‖κ (liftXY y)‖ ≤ K) (hz : ‖liftZT y‖ ≤ Z)
@@ -1194,11 +1428,17 @@ theorem slotMap_norm_bound (κ : Plane → Plane) (ci : ℝ) (center : Plane) (r
     (max ‖(κ (liftXY y)).2‖ |(etaCoordinate (y.2 - center) + r0) / ci|) ≤ _
   exact max_le (max_le (by linarith) (by linarith)) (max_le (by linarith) (by linarith))
 
+/--
+@isnad1 id=le.0h1v.s4.a0ef519f35b4 from=translated src=- shape=cccd0dba vocab=96238185
+-/
 theorem Q_inv_ge_one (n : ℕ) : 1 ≤ ChartScales.Q n ^ (-1 : ℝ) := by
   have h := Real.rpow_le_rpow_of_exponent_ge (ChartScales.Q_pos n)
     (ChartScales.Q_le_one n) (show (-1 : ℝ) ≤ 0 by norm_num)
   simpa only [Real.rpow_zero] using h
 
+/--
+@isnad1 id=le.1h2v.s5.cbb30c69988d from=translated src=- shape=3b6dbfbb vocab=66668c74
+-/
 theorem epsilon_inv_le {h : ℝ} (hh : h ≤ 1) (n : ℕ) :
     (ChartScales.epsilon h n)⁻¹ ≤ ChartScales.Q n ^ (-1 : ℝ) := by
   have he : (ChartScales.epsilon h n)⁻¹ = ChartScales.Q n ^ (-h) := by
@@ -1208,7 +1448,9 @@ theorem epsilon_inv_le {h : ℝ} (hh : h ≤ 1) (n : ℕ) :
 
 /-- The exact phase (26) has one fixed inverse-`Q` loss. The integer degree
 of the slow factor may grow with the base profile class; it affects no power
-of `Q`. Slot translations and the choice of polar chart are uniform.-/
+of `Q`. Slot translations and the choice of polar chart are uniform.
+@isnad1 id=ex.8h8v.s11.3e22e144b4ef from=translated src=- shape=8b1feb1c vocab=c1559aff
+-/
 theorem liftedPhase_power_bound {h K Z r0 P B d : ℝ}
     (hh : 0 ≤ h) (hh1 : h ≤ 1) (hK : 1 ≤ K)
     (hZ : 0 ≤ Z) (hr0 : 0 ≤ r0) (hP : 1 ≤ P) (hB : 1 ≤ B) (hd : 0 ≤ d) (m : ℕ) :
@@ -1324,6 +1566,9 @@ theorem liftedPhase_power_bound {h K Z r0 P B d : ℝ}
 noncomputable def waveLoss (h : ℝ) (m : ℕ) : ℝ :=
   graphLoss m + (m : ℝ) + h * (m : ℝ) / 2 + 1
 
+/--
+@isnad1 id=eq.2h11v.s8.dc16500cbcb6 from=translated src=- shape=632abc4b vocab=218b042f
+-/
 theorem carrier_weight_identity {q S : ℝ} (hq : 0 < q) (hS : 0 < S)
     (C A B H g d e E : ℝ) (m : ℕ) :
     C * (A * q ^ g * S ^ d) * (B * S ^ e * q ^ (-1 : ℝ)) ^ m * (1 + 2 * H) ^ m * q ^ (-E) =
@@ -1343,7 +1588,9 @@ theorem carrier_weight_identity {q S : ℝ} (hq : 0 < q) (hS : 0 < S)
 
 /-- The complete fixed loss for waves with the exact carrier frequency.
 Amplitude gain `g`, harmonic cutoff `H`, and slow degrees `d,e` affect only
-the final constant. The phase class is supplied by `liftedPhase_power_bound`.-/
+the final constant. The phase class is supplied by `liftedPhase_power_bound`.
+@isnad1 id=ex.7h10v.s11.eedd7aebf057 from=translated src=- shape=7f124fa3 vocab=9f3d313c
+-/
 theorem carrier_class_physical_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2)
     (ha : 0 < a) (m : ℕ) (g d e A B H : ℝ) (hA : 0 ≤ A) (hB : 1 ≤ B)
     (he : 0 ≤ e) (hH : 0 ≤ H) :
@@ -1396,7 +1643,9 @@ theorem carrier_class_physical_bound {h a b : ℝ} (hh : 0 ≤ h) (hh1 : h ≤ 1
     _ = _ := by ring
 
 /-- The four actual polar chart extensions supply one common constant for
-all normalized Cartesian phase derivatives; a sector always exists.-/
+all normalized Cartesian phase derivatives; a sector always exists.
+@isnad1 id=ex.1h3v.s11.3ef7e0a98562 from=translated src=- shape=cdea50dd vocab=495fd040
+-/
 theorem physical_polar_chart_available {a b : ℝ} (ha : 0 < a) (m : ℕ) :
     ∃ K : ℝ, 1 ≤ K ∧ ∀ n : ℕ, ∀ p : SpaceTime, scaledRadial n p ∈ annulus a b →
       ∃ j : PolarCharts.Index,
@@ -1412,17 +1661,26 @@ theorem physical_polar_chart_available {a b : ℝ} (ha : 0 < a) (m : ℕ) :
     (fun k hk => hbound j k hk _ hp.1),
     PolarCharts.polar_chart ha j (PolarCharts.sector_subset_chartDomain ha j hj)⟩
 
+/--
+@isnad1 id=eq.0h3v.s10.266d7cff1089 from=translated src=- shape=a9f8ec8b vocab=92973818
+-/
 @[simp] theorem liftXY_physicalLift (h : ℝ) (n : ℕ) (p : SpaceTime) :
     liftXY (physicalLift h n p) = scaledRadial n p := by
   simp [liftXY_apply, physicalLift, physicalChart, chartLinear_apply, scaledRadial,
     radialProjection_apply, smul_eq_mul]
 
+/--
+@isnad1 id=contdiff.3h10v.s9.2cb4807ec991 from=translated src=- shape=a33a41bb vocab=3aa7da9c
+-/
 theorem liftedPhase_smooth {κ : Plane → Plane} (hκ : ContDiff ℝ ∞ κ)
     (h : ℝ) (n : ℕ) (center : Plane) (r0 p pz x0 : ℝ) {F G : Slow → ℝ}
     (hF : ContDiff ℝ ∞ F) (hG : ContDiff ℝ ∞ G) :
     ContDiff ℝ ∞ (liftedPhase κ h n center r0 p pz x0 F G) :=
   (PhaseCalculus.contDiff_phase _ _ _ _ _ _ hF hG).comp (slotMap_smooth hκ _ _ _)
 
+/--
+@isnad1 id=eq.0h9v.s5.a14d77cbea1c from=translated src=- shape=6af3fe41 vocab=c989cfe5
+-/
 theorem character_phase_eq_harmonic (k : ℝ) (j : ℤ) (ε p pz x0 : ℝ)
     (F G : Slow → ℝ) (s : Slot) :
     character (k * (j : ℝ)) (PhaseCalculus.phase ε p pz x0 F G s) =
@@ -1433,7 +1691,9 @@ theorem character_phase_eq_harmonic (k : ℝ) (j : ℤ) (ε p pz x0 : ℝ)
   ring
 
 /-- On a covering sector, the phase is the literal Cartesian realization
-of (26), with `R=√(x²+y²)/√Q` and an actual local arctangent angle.-/
+of (26), with `R=√(x²+y²)/√Q` and an actual local arctangent angle.
+@isnad1 id=other.2h13v.s11.528903ca4c08 from=translated src=- shape=5ced1e9d vocab=2eb2b304
+-/
 theorem liftedPhase_physical_formula {a b : ℝ} (ha : 0 < a)
     (chart : PolarCharts.Index) (h : ℝ) (n : ℕ) (center : Plane)
     (r0 p pz x0 : ℝ) (F G : Slow → ℝ) (w : SpaceTime)
@@ -1455,7 +1715,9 @@ theorem liftedPhase_physical_formula {a b : ℝ} (ha : 0 < a)
 
 /-- All polar branches share the same physical bound for the actual phase
 (26). No derivative hypothesis on the phase or on the native graph occurs:
-only the stripped amplitude and base profiles have class hypotheses.-/
+only the stripped amplitude and base profiles have class hypotheses.
+@isnad1 id=ex.10h13v.s12.bcaa7021e7d5 from=translated src=- shape=222ed677 vocab=f3d14169
+-/
 theorem native_carrier_physical_bound {h a b Z r0 P B dBase : ℝ}
     (hh : 0 ≤ h) (hh1 : h ≤ 1 / 2) (ha : 0 < a)
     (hZ : 0 ≤ Z) (hr0 : 0 ≤ r0) (hP : 1 ≤ P) (hB : 1 ≤ B) (hdBase : 0 ≤ dBase)

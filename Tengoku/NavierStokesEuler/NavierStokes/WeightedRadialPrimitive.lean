@@ -33,33 +33,59 @@ def zeta (cL cR L x : ℝ) : ℝ := edge cL x * edge cR (L - x)
 def weight (cL cR L : ℝ) (m : ℕ) (x : ℝ) : ℝ := zeta cL cR L x / delta L x ^ m
 def singleWeight (c : ℝ) (m : ℕ) (x : ℝ) : ℝ := edge c x / x ^ m
 
+/--
+@isnad1 id=lt.1h2v.s5.09a132e6378e from=translated src=- shape=d347908d vocab=6ef141c9
+-/
 theorem delta_pos {L x : ℝ} (hx : x ∈ Ioo 0 L) : 0 < delta L x := by
   exact lt_min zero_lt_one (lt_min hx.1 (sub_pos.mpr hx.2))
 
+/--
+@isnad1 id=le.0h2v.s4.a05cc34ee4a9 from=translated src=- shape=aa052b1b vocab=62cc83d7
+-/
 theorem delta_le_one (L x : ℝ) : delta L x ≤ 1 := min_le_left _ _
+/--
+@isnad1 id=le.0h2v.s3.c8e470453690 from=translated src=- shape=bf83e09e vocab=62cc83d7
+-/
 theorem delta_le_left (L x : ℝ) : delta L x ≤ x :=
   (min_le_right _ _).trans (min_le_left _ _)
+/--
+@isnad1 id=le.0h2v.s4.793a9653679a from=translated src=- shape=895a5e7f vocab=5f55cfa7
+-/
 theorem delta_le_right (L x : ℝ) : delta L x ≤ L - x :=
   (min_le_right _ _).trans (min_le_right _ _)
 
+/--
+@isnad1 id=lt.1h4v.s5.6796a9cce6c1 from=translated src=- shape=1863f42a vocab=12d10b6c
+-/
 theorem zeta_pos (cL cR : ℝ) {L x : ℝ} (hx : x ∈ Ioo 0 L) : 0 < zeta cL cR L x :=
   mul_pos (edge_pos cL hx.1) (edge_pos cR (sub_pos.mpr hx.2))
 
+/--
+@isnad1 id=continuo.2h3v.s5.fd388f5b2ef9 from=translated src=- shape=3577cd8b vocab=82d670f5
+-/
 theorem zeta_continuous {cL cR : ℝ} (hL : 0 < cL) (hR : 0 < cR) (L : ℝ) :
     Continuous (zeta cL cR L) :=
   (edge_contDiff hL : ContDiff ℝ ∞ _).continuous.mul
     ((edge_contDiff hR : ContDiff ℝ ∞ _).continuous.comp (continuous_const.sub continuous_id))
 
+/--
+@isnad1 id=lt.1h5v.s5.831d0193336e from=translated src=- shape=e625cf6d vocab=65f3ef8a
+-/
 theorem weight_pos (cL cR : ℝ) (m : ℕ) {L x : ℝ} (hx : x ∈ Ioo 0 L) :
     0 < weight cL cR L m x := div_pos (zeta_pos cL cR hx) (pow_pos (delta_pos hx) m)
 
+/--
+@isnad1 id=le.1h5v.s5.e386a0200631 from=translated src=- shape=d0e106a0 vocab=12d35f8b
+-/
 theorem zeta_le_weight (cL cR : ℝ) (m : ℕ) {L x : ℝ} (hx : x ∈ Ioo 0 L) :
     zeta cL cR L x ≤ weight cL cR L m x := by
   apply (le_div_iff₀ (pow_pos (delta_pos hx) m)).mpr
   exact mul_le_of_le_one_right (zeta_pos cL cR hx).le
     (pow_le_one₀ (delta_pos hx).le (delta_le_one L x))
 
-/-- Single-edge monotonicity is proved from the exponential formula.-/
+/-- Single-edge monotonicity is proved from the exponential formula.
+@isnad1 id=monotone.1h1v.s4.169cbfdfea07 from=translated src=- shape=e217721d vocab=e843b17d
+-/
 theorem edge_mono {c : ℝ} (hc : 0 ≤ c) : Monotone (edge c) := by
   intro x y hxy
   by_cases hx : x ≤ 0
@@ -73,6 +99,9 @@ theorem edge_mono {c : ℝ} (hc : 0 ≤ c) : Monotone (edge c) := by
     have hd := div_le_div_of_nonneg_left hc (sq_pos_of_pos hx0) hsq
     simpa only [neg_div] using neg_le_neg hd
 
+/--
+@isnad1 id=le.1h2v.s4.2f8df373d361 from=translated src=- shape=c89cfe8b vocab=4197abb4
+-/
 theorem edge_le_one {c : ℝ} (hc : 0 ≤ c) (x : ℝ) : edge c x ≤ 1 := by
   by_cases hx : x ≤ 0
   · rw [edge_of_nonpos c hx]
@@ -80,16 +109,24 @@ theorem edge_le_one {c : ℝ} (hc : 0 ≤ c) (x : ℝ) : edge c x ≤ 1 := by
   · rw [edge_of_pos c (lt_of_not_ge hx)]
     exact Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hc) (sq_nonneg x))
 
+/--
+@isnad1 id=le.0h3v.s4.81782273e49b from=translated src=- shape=bad53a6c vocab=c5f7c949
+-/
 theorem singleWeight_nonneg (c : ℝ) (m : ℕ) (x : ℝ) : 0 ≤ singleWeight c m x := by
   by_cases hx : x ≤ 0
   · simp [singleWeight, edge_of_nonpos c hx]
   · exact div_nonneg (edge_nonneg c x) (pow_nonneg (le_of_not_ge hx) m)
 
+/--
+@isnad1 id=continuo.1h2v.s4.28fd377ea142 from=translated src=- shape=2fd72f80 vocab=ece2866b
+-/
 theorem singleWeight_continuous {c : ℝ} (hc : 0 < c) (m : ℕ) :
     Continuous (singleWeight c m) := (edge_div_pow_contDiff hc m : ContDiff ℝ ∞ _).continuous
 
 /-- Compactness of the actual transformed improper integral gives one constant
-for the primitive, uniformly down to the flat endpoint.-/
+for the primitive, uniformly down to the flat endpoint.
+@isnad1 id=ex.2h3v.s6.52bb7f1d008a from=translated src=- shape=d24851d1 vocab=3c5eca44
+-/
 theorem single_primitive_uniform {c : ℝ} (hc : 0 < c) (m : ℕ) {R : ℝ} (hR : 0 < R) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ x : ℝ, 0 < x → x ≤ R →
       intervalIntegral (singleWeight c m) 0 x volume ≤ C * singleWeight c m x := by
@@ -118,12 +155,17 @@ theorem single_primitive_uniform {c : ℝ} (hc : 0 < c) (m : ℕ) {R : ℝ} (hR 
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx.le hxR 3) (singleWeight_nonneg c m x)
     _ = (C * R ^ 3) * singleWeight c m x := by ring
 
+/--
+@isnad1 id=eq.1h2v.s5.c526f3a133f1 from=translated src=- shape=09fa2ed4 vocab=20781ac2
+-/
 theorem delta_left_half {L x : ℝ} (hx : x ≤ L / 2) : delta L x = min 1 x := by
   unfold delta
   rw [min_eq_left (by linarith : x ≤ L - x)]
 
 /-- The two-edge weight on the left half is controlled by two integrable
-single-edge weights. This includes all powers of the clipped edge distance.-/
+single-edge weights. This includes all powers of the clipped edge distance.
+@isnad1 id=le.3h5v.s6.874ba1bac6db from=translated src=- shape=5b5e381a vocab=97545657
+-/
 theorem weight_le_left_majorant {cL cR L x : ℝ} (hcR : 0 ≤ cR)
     (m : ℕ) (hx : 0 < x) (hxL : x ≤ L / 2) :
     weight cL cR L m x ≤ singleWeight cL 0 x + singleWeight cL m x := by
@@ -141,12 +183,17 @@ theorem weight_le_left_majorant {cL cR L x : ℝ} (hcR : 0 ≤ cR)
     rw [h0]
     exact le_add_of_nonneg_right (singleWeight_nonneg cL m x)
 
+/--
+@isnad1 id=eq.0h5v.s5.ae00652a2174 from=translated src=- shape=2be95464 vocab=eae8fdb4
+-/
 theorem weight_reflect (cL cR L : ℝ) (m : ℕ) (x : ℝ) :
     weight cL cR L m (L - x) = weight cR cL L m x := by
   simp only [weight, zeta, delta, sub_sub_cancel, mul_comm, min_comm (L - x) x]
 
 /-- Dividing by the opposite-edge value at the midpoint is a fixed constant,
-independent of the variable tending to the left endpoint.-/
+independent of the variable tending to the left endpoint.
+@isnad1 id=le.3h5v.s6.fa07c98ecc84 from=translated src=- shape=5c18bc9e vocab=a4fd2f63
+-/
 theorem left_single_le_weight {cL cR L x : ℝ} (hcR : 0 ≤ cR)
     (m : ℕ) (hx : 0 < x) (hxL : x ≤ L / 2) :
     singleWeight cL m x ≤ (edge cR (L / 2))⁻¹ * weight cL cR L m x := by
@@ -169,6 +216,9 @@ theorem left_single_le_weight {cL cR L x : ℝ} (hcR : 0 ≤ cR)
       unfold weight zeta
       ring
 
+/--
+@isnad1 id=le.3h5v.s6.d822f8bc404b from=translated src=- shape=a697eb9f vocab=a4fd2f63
+-/
 theorem left_base_le_weight {cL cR L x : ℝ} (hcR : 0 ≤ cR)
     (m : ℕ) (hx : 0 < x) (hxL : x ≤ L / 2) :
     singleWeight cL 0 x ≤ (edge cR (L / 2))⁻¹ * weight cL cR L m x := by
@@ -182,6 +232,9 @@ def wholeMajorant (cL cR L : ℝ) (m : ℕ) (x : ℝ) : ℝ :=
   singleWeight cL 0 x + singleWeight cL m x +
     (singleWeight cR 0 (L - x) + singleWeight cR m (L - x))
 
+/--
+@isnad1 id=le.3h5v.s6.58f7a290eb32 from=translated src=- shape=1f5f0ef4 vocab=3205d27c
+-/
 theorem weight_le_wholeMajorant {cL cR L x : ℝ} (hcL : 0 ≤ cL) (hcR : 0 ≤ cR)
     (m : ℕ) (hx : x ∈ Ioo 0 L) :
     weight cL cR L m x ≤ wholeMajorant cL cR L m x := by
@@ -195,13 +248,18 @@ theorem weight_le_wholeMajorant {cL cR L x : ℝ} (hcL : 0 ≤ cL) (hcR : 0 ≤ 
     exact hr.trans (le_add_of_nonneg_left
       (add_nonneg (singleWeight_nonneg cL 0 _) (singleWeight_nonneg cL m _)))
 
+/--
+@isnad1 id=continuo.2h4v.s5.9d187b226f88 from=translated src=- shape=ceab4dd7 vocab=bcb222b4
+-/
 theorem wholeMajorant_continuous {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
     (L : ℝ) (m : ℕ) : Continuous (wholeMajorant cL cR L m) :=
   ((singleWeight_continuous hcL 0).add (singleWeight_continuous hcL m)).add
     (((singleWeight_continuous hcR 0).add (singleWeight_continuous hcR m)).comp
       (continuous_const.sub continuous_id))
 
-/-- A single global bound for the weighted envelope on the whole finite shell.-/
+/-- A single global bound for the weighted envelope on the whole finite shell.
+@isnad1 id=ex.2h4v.s6.5a961a7027e5 from=translated src=- shape=db4ce204 vocab=1d2b1ec5
+-/
 theorem weight_uniform_bound {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
     (L : ℝ) (m : ℕ) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ x ∈ Ioo (0 : ℝ) L, weight cL cR L m x ≤ D := by
@@ -213,6 +271,9 @@ theorem weight_uniform_bound {cL cR : ℝ} (hcL : 0 < cL) (hcR : 0 < cR)
   exact (weight_le_wholeMajorant hcL.le hcR.le m hx).trans
     ((le_abs_self _).trans ((hD x ⟨hx.1.le, hx.2.le⟩).trans (le_max_left _ _)))
 
+/--
+@isnad1 id=ex.3h4v.s6.12c229295141 from=translated src=- shape=897681a5 vocab=ccce3835
+-/
 theorem middle_weight_lower_bound {cL cR L ρ : ℝ}
     (hcL : 0 < cL) (hcR : 0 < cR) (hρ : 0 < ρ) :
     ∃ d : ℝ, 0 < d ∧ ∀ m : ℕ, ∀ x ∈ Icc ρ (L - ρ), d ≤ weight cL cR L m x := by
@@ -230,7 +291,9 @@ section Integrals
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 /-- The left inverse estimate is uniform at the endpoint, with no loss of
-the polynomial edge exponent. It applies to arbitrary Banach-valued sources.-/
+the polynomial edge exponent. It applies to arbitrary Banach-valued sources.
+@isnad1 id=ex.3h5v.s7.5db38d8dc26f from=translated src=- shape=30c7f2bb vocab=f2e0c9c3
+-/
 theorem left_primitive_uniform
     {cL cR L : ℝ} (hcL : 0 < cL) (hcR : 0 < cR) (hL : 0 < L) (m : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (f : ℝ → V) (A : ℝ), 0 ≤ A →
@@ -272,7 +335,9 @@ theorem left_primitive_uniform
           (mul_le_mul_of_nonneg_left (left_single_le_weight hcR.le m hx hxL) hKₘ)) hA
     _ = (K₀ + Kₘ) * R * A * weight cL cR L m x := by ring
 
-/-- Reflection gives the corresponding endpoint-uniform right inverse bound.-/
+/-- Reflection gives the corresponding endpoint-uniform right inverse bound.
+@isnad1 id=ex.3h5v.s7.db57985bd46b from=translated src=- shape=7dcdaeaf vocab=f2e0c9c3
+-/
 theorem right_primitive_uniform
     {cL cR L : ℝ} (hcL : 0 < cL) (hcR : 0 < cR) (hL : 0 < L) (m : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (f : ℝ → V) (A : ℝ), 0 ≤ A →
@@ -292,7 +357,9 @@ theorem right_primitive_uniform
     weight_reflect] using h
 
 /-- Uniform total and partial mass bounds on the finite shell. Endpoint values
-of the source are immaterial to this Lebesgue-integral statement.-/
+of the source are immaterial to this Lebesgue-integral statement.
+@isnad1 id=ex.3h5v.s7.8e0b1c9fe60d from=translated src=- shape=76b38021 vocab=ad8f100b
+-/
 theorem interval_primitive_uniform
     {cL cR L : ℝ} (hcL : 0 < cL) (hcR : 0 < cR) (hL : 0 < L) (m : ℕ) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (f : ℝ → V) (A : ℝ), 0 ≤ A →
@@ -320,7 +387,9 @@ def compactPrimitive (χ : ℝ → ℝ) (f : ℝ → V) (L x : ℝ) : V :=
 
 /-- The actual compactified primitive preserves the same two-edge weighted
 envelope. The cutoff is only required to have two plateaus and remain bounded;
-no monotonicity of the weight or inverse estimate is assumed.-/
+no monotonicity of the weight or inverse estimate is assumed.
+@isnad1 id=ex.8h7v.s8.1c13f74a7c67 from=translated src=- shape=c86cad08 vocab=fb8324a5
+-/
 theorem compact_primitive_uniform
     {cL cR L ρ : ℝ} (hcL : 0 < cL) (hcR : 0 < cR) (hL : 0 < L)
     (hρ : 0 < ρ) (hρL : ρ ≤ L / 2) (m : ℕ) (χ : ℝ → ℝ)
@@ -382,14 +451,23 @@ def logPosition (a X : ℝ) : ℝ := Real.log (X / a)
 def logWeight (cL cR a b : ℝ) (m : ℕ) (X : ℝ) : ℝ :=
   weight cL cR (logLength a b) m (logPosition a X)
 
+/--
+@isnad1 id=lt.2h2v.s5.60728d05458e from=translated src=- shape=ef926fc7 vocab=8e7f2c11
+-/
 theorem logLength_pos {a b : ℝ} (ha : 0 < a) (hab : a < b) : 0 < logLength a b :=
   Real.log_pos ((one_lt_div ha).mpr hab)
 
+/--
+@isnad1 id=mem.2h3v.s5.0be51a97050f from=translated src=- shape=3ae683c0 vocab=e7be6c93
+-/
 theorem logPosition_mem {a b X : ℝ} (ha : 0 < a) (hX : X ∈ Ioo a b) :
     logPosition a X ∈ Ioo 0 (logLength a b) := by
   exact ⟨Real.log_pos ((one_lt_div ha).mpr hX.1),
     Real.log_lt_log (div_pos (lt_trans ha hX.1) ha) (div_lt_div_of_pos_right hX.2 ha)⟩
 
+/--
+@isnad1 id=eq.2h3v.s5.5c65c5ffe9b7 from=translated src=- shape=4da72e18 vocab=eb1aaf47
+-/
 theorem log_remaining {a b X : ℝ} (ha : 0 < a) (hX : X ∈ Ioo a b) :
     logLength a b - logPosition a X = Real.log (b / X) := by
   have hx := lt_trans ha hX.1
@@ -399,7 +477,9 @@ theorem log_remaining {a b X : ℝ} (ha : 0 < a) (hX : X ∈ Ioo a b) :
   ring
 
 /-- The weight is exactly the manuscript's two logarithmic-edge exponential,
-with its clipped inverse-edge power.-/
+with its clipped inverse-edge power.
+@isnad1 id=eq.2h6v.s7.f5f3d1f7332a from=translated src=- shape=8cdd3c27 vocab=2e023b34
+-/
 theorem logWeight_formula {a b X : ℝ} (ha : 0 < a) (hX : X ∈ Ioo a b)
     (cL cR : ℝ) (m : ℕ) :
     logWeight cL cR a b m X =
@@ -413,18 +493,27 @@ theorem logWeight_formula {a b X : ℝ} (ha : 0 < a) (hX : X ∈ Ioo a b)
 
 def expCoordinate (a s : ℝ) : ℝ := a * Real.exp s
 
+/--
+@isnad1 id=eq.2h2v.s5.612035aca629 from=translated src=- shape=8c24ddd9 vocab=859582d5
+-/
 theorem expCoordinate_logPosition {a X : ℝ} (ha : 0 < a) (hX : 0 < X) :
     expCoordinate a (logPosition a X) = X := by
   unfold expCoordinate logPosition
   rw [Real.exp_log (div_pos hX ha)]
   field_simp
 
+/--
+@isnad1 id=eq.1h2v.s4.c1df05b97fec from=translated src=- shape=eb0f5b30 vocab=859582d5
+-/
 theorem logPosition_expCoordinate {a : ℝ} (ha : 0 < a) (s : ℝ) :
     logPosition a (expCoordinate a s) = s := by
   unfold logPosition expCoordinate
   have h : a * Real.exp s / a = Real.exp s := by field_simp
   rw [h, Real.log_exp]
 
+/--
+@isnad1 id=mem.3h3v.s5.6c1d93856128 from=translated src=- shape=117f1a77 vocab=9fde6e89
+-/
 theorem expCoordinate_mem {a b s : ℝ} (ha : 0 < a) (hab : a < b)
     (hs : s ∈ Ioo 0 (logLength a b)) : expCoordinate a s ∈ Ioo a b := by
   have hb := lt_trans ha hab
@@ -446,7 +535,9 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 def expPullback (a : ℝ) (f : ℝ → V) (s : ℝ) : V :=
   expCoordinate a s • f (expCoordinate a s)
 
-/-- Actual change of variables, including the radial integration Jacobian.-/
+/-- Actual change of variables, including the radial integration Jacobian.
+@isnad1 id=eq.1h5v.s6.2bcc80ba24d4 from=translated src=- shape=f032408b vocab=9a6dfca1
+-/
 theorem expPullback_integral (a : ℝ) (f : ℝ → V) (hf : Continuous f) (l r : ℝ) :
     intervalIntegral (expPullback a f) l r volume =
       intervalIntegral f (expCoordinate a l) (expCoordinate a r) volume := by
@@ -455,6 +546,9 @@ theorem expPullback_integral (a : ℝ) (f : ℝ → V) (hf : Continuous f) (l r 
   exact intervalIntegral.integral_deriv_smul_comp hd
     (continuous_const.mul Real.continuous_exp).continuousOn hf
 
+/--
+@isnad1 id=le.5h9v.s7.8ec18609d3ca from=translated src=- shape=9ff211f0 vocab=16e1f8fc
+-/
 theorem expPullback_bound {a b cL cR A : ℝ} (ha : 0 < a) (hab : a < b)
     (m : ℕ) (f : ℝ → V) (_hA : 0 ≤ A)
     (hf : ∀ X ∈ Ioo a b, ‖f X‖ ≤ A * logWeight cL cR a b m X) :
@@ -470,7 +564,9 @@ theorem expPullback_bound {a b cL cR A : ℝ} (ha : 0 < a) (hab : a < b)
   simpa only [logWeight, logPosition_expCoordinate ha s, mul_assoc] using h
 
 /-- Left logarithmic-edge estimate in the original positive radial variable.
-The extra constant is only the fixed upper radial endpoint b.-/
+The extra constant is only the fixed upper radial endpoint b.
+@isnad1 id=ex.4h6v.s7.2e42075435a2 from=translated src=- shape=7cf502ff vocab=84390fc1
+-/
 theorem log_left_primitive_uniform
     {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (f : ℝ → V), Continuous f → ∀ A : ℝ, 0 ≤ A →
@@ -487,7 +583,9 @@ theorem log_left_primitive_uniform
     expCoordinate_logPosition ha (lt_trans ha hX.1)] at h
   simpa only [expCoordinate, Real.exp_zero, mul_one, logWeight, mul_assoc] using h
 
-/-- Right logarithmic-edge estimate in the original positive radial variable.-/
+/-- Right logarithmic-edge estimate in the original positive radial variable.
+@isnad1 id=ex.4h6v.s7.aae57bda8342 from=translated src=- shape=05426c87 vocab=84390fc1
+-/
 theorem log_right_primitive_uniform
     {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (f : ℝ → V), Continuous f → ∀ A : ℝ, 0 ≤ A →
@@ -505,7 +603,9 @@ theorem log_right_primitive_uniform
   simpa only [logWeight, mul_assoc] using h
 
 /-- The entire weighted source has uniformly bounded mass on the positive
-annulus. This also bounds every interior subinterval.-/
+annulus. This also bounds every interior subinterval.
+@isnad1 id=ex.4h6v.s7.8eae59f6d83c from=translated src=- shape=535955f8 vocab=7531787e
+-/
 theorem log_interval_primitive_uniform
     {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) :
     ∃ D : ℝ, 0 ≤ D ∧ ∀ (f : ℝ → V) (A : ℝ), 0 ≤ A →
@@ -534,7 +634,9 @@ def logCompactPrimitive (χ : ℝ → ℝ) (f : ℝ → V) (a b X : ℝ) : V :=
   intervalIntegral f a X volume - χ (logPosition a X) • intervalIntegral f a b volume
 
 /-- The compactified primitive preserves the explicit logarithmic two-edge
-weight uniformly on the whole positive annulus.-/
+weight uniformly on the whole positive annulus.
+@isnad1 id=ex.9h8v.s8.f4f1b505a105 from=translated src=- shape=50c9b7de vocab=d910ea80
+-/
 theorem log_compact_primitive_uniform
     {a b cL cR ρ : ℝ} (ha : 0 < a) (hab : a < b) (hcL : 0 < cL) (hcR : 0 < cR)
     (hρ : 0 < ρ) (hρL : ρ ≤ logLength a b / 2) (m : ℕ) (χ : ℝ → ℝ)
@@ -573,7 +675,9 @@ def radialCompactPrimitive (χ : ℝ → ℝ) (f : ℝ → V) (a b X : ℝ) : V 
   intervalIntegral f a X volume - χ X • intervalIntegral f a b volume
 
 /-- Any fixed pair of interior physical plateau thresholds gives positive
-logarithmic collars. This derives the collars from the endpoints.-/
+logarithmic collars. This derives the collars from the endpoints.
+@isnad1 id=ex.6h5v.s7.9f7d2f35775c from=translated src=- shape=5776fcdb vocab=a86bd690
+-/
 theorem exists_log_plateau_width
     {a b c d : ℝ} (ha : 0 < a) (hac : a < c) (hcd : c < d) (hdb : d < b)
     (χ : ℝ → ℝ) (hleft : ∀ X, X ≤ c → χ X = 0)
@@ -605,7 +709,9 @@ theorem exists_log_plateau_width
         mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) ha.le
 
 /-- The cutoff can be specified directly in the physical radial coordinate.
-No logarithmic cutoff regularity or assumed inverse bound is required.-/
+No logarithmic cutoff regularity or assumed inverse bound is required.
+@isnad1 id=ex.9h9v.s8.5772f4bb6b5b from=translated src=- shape=716210fb vocab=db6aca55
+-/
 theorem radial_compact_primitive_uniform
     {a b c d cL cR : ℝ} (ha : 0 < a) (hac : a < c) (hcd : c < d) (hdb : d < b)
     (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) (χ : ℝ → ℝ)
@@ -631,13 +737,18 @@ def radialSlice (M : ℝ) (v : E) (f : ℝ × E → V) (z : ℝ × E) (s : ℝ) 
   f (s, z.2 + (M * (s - z.1)) • v)
 
 omit [NormedSpace ℝ V] in
+/--
+@isnad1 id=continuo.1h6v.s6.3a0823f84aff from=translated src=- shape=807c9caf vocab=fbf262c5
+-/
 theorem radialSlice_continuous {f : ℝ × E → V} (hf : Continuous f)
     (M : ℝ) (v : E) (z : ℝ × E) : Continuous (radialSlice M v f z) := by
   exact hf.comp (continuous_id.prodMk
     (continuous_const.add ((continuous_const.mul (continuous_id.sub continuous_const)).smul continuous_const)))
 
 /-- Auxiliary translation does not change a radial bound that is uniform in
-the auxiliary variable. Constants are independent of M, v, and the base point.-/
+the auxiliary variable. Constants are independent of M, v, and the base point.
+@isnad1 id=ex.9h10v.s8.47a0255bbf17 from=translated src=- shape=7c7673fc vocab=a6e36a00
+-/
 theorem shifted_radial_compact_primitive_uniform
     {a b c d cL cR : ℝ} (ha : 0 < a) (hac : a < c) (hcd : c < d) (hdb : d < b)
     (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) (χ : ℝ → ℝ)
@@ -665,6 +776,9 @@ section Transport
 variable {E V : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup V] [NormedSpace ℝ V]
 
+/--
+@isnad1 id=eq.2h9v.s6.b96746867c22 from=translated src=- shape=b780457c vocab=f2ac8743
+-/
 theorem compactIntegral_eq_radialCompactPrimitive
     {a b M : ℝ} {v : E} {f : ℝ × E → V} (χ : ℝ → ℝ)
     (hf : Continuous f) (hs : RadialAlias.RadiallySupported a b f) (z : ℝ × E) :
@@ -676,7 +790,9 @@ theorem compactIntegral_eq_radialCompactPrimitive
   rfl
 
 /-- A uniform weighted inverse bound for the manuscript's actual shifted,
-compactified transport primitive. All shifts are quantified after the constant.-/
+compactified transport primitive. All shifts are quantified after the constant.
+@isnad1 id=ex.9h10v.s8.9cf0edfc32e9 from=translated src=- shape=bab16ca0 vocab=09db48f1
+-/
 theorem transport_compact_primitive_uniform
     {a b c d cL cR : ℝ} (ha : 0 < a) (hac : a < c) (hcd : c < d) (hdb : d < b)
     (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) (χ : ℝ → ℝ)
@@ -696,7 +812,9 @@ theorem transport_compact_primitive_uniform
   exact hbound M v f hf A hA hb z hz
 
 /-- The cutoff itself is the explicit smooth transition constructed in
-`TransportPrimitive`; there is no cutoff-existence hypothesis.-/
+`TransportPrimitive`; there is no cutoff-existence hypothesis.
+@isnad1 id=ex.4h7v.s8.d0be44d2b4c2 from=translated src=- shape=c6706947 vocab=9cc00bcf
+-/
 theorem canonical_transport_compact_uniform
     {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b)
     (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) :
@@ -716,7 +834,9 @@ theorem canonical_transport_compact_uniform
   · exact fun X hX => TransportPrimitive.interiorCutoff_one hab hX
 
 /-- The uncorrected past primitive obeys the left weighted estimate uniformly
-in every auxiliary shift.-/
+in every auxiliary shift.
+@isnad1 id=ex.4h7v.s8.11f3cfca3c60 from=translated src=- shape=d0acdd95 vocab=5605a031
+-/
 theorem transport_past_left_uniform
     {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b)
     (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) :
@@ -732,7 +852,9 @@ theorem transport_past_left_uniform
   exact hb (radialSlice M v f z) (radialSlice_continuous hf M v z) A hA
     (fun X hX => hbound X hX _) z.1 hz hzhalf
 
-/-- The future primitive obeys the right weighted estimate.-/
+/-- The future primitive obeys the right weighted estimate.
+@isnad1 id=ex.4h7v.s8.d7bd2e3a6140 from=translated src=- shape=96c2e218 vocab=204f303b
+-/
 theorem transport_future_right_uniform
     {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b)
     (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) :
@@ -749,7 +871,9 @@ theorem transport_future_right_uniform
     (fun X hX => hbound X hX _) z.1 hz hzhalf
 
 /-- A common bound for past and total mass, uniform in every shift and in the
-point in the annulus. It is used only on a compact interior collar.-/
+point in the annulus. It is used only on a compact interior collar.
+@isnad1 id=ex.4h7v.s8.509c451ccb8e from=translated src=- shape=0b86dcab vocab=889cc128
+-/
 theorem transport_mass_uniform
     {a b cL cR : ℝ} (ha : 0 < a) (hab : a < b)
     (hcL : 0 < cL) (hcR : 0 < cR) (m : ℕ) :
@@ -776,7 +900,9 @@ private theorem iteratedFDeriv_eq_of_eventuallyEq
   simpa only [iteratedFDerivWithin_univ] using hw.iteratedFDerivWithin_eq h.self_of_nhds j
 
 /-- On an open left logarithmic collar, every actual derivative of the
-compactified operator equals the corresponding derivative of the past integral.-/
+compactified operator equals the corresponding derivative of the past integral.
+@isnad1 id=eq.4h10v.s8.a59a9e669ef3 from=translated src=- shape=d9ed53ee vocab=c3be2ad4
+-/
 theorem compact_jet_eq_past_on_left
     {a M ρ : ℝ} {v : E} {f : ℝ × E → V} {χ : ℝ → ℝ}
     (ha : 0 < a) (hleft : ∀ s, s ≤ ρ → χ (expCoordinate a s) = 0)
@@ -798,7 +924,9 @@ theorem compact_jet_eq_past_on_left
   simp only [TransportPrimitive.compactIntegral, hc, zero_smul, sub_zero]
 
 /-- On an open right logarithmic collar the compactified operator equals
-the negative future integral, including all its actual derivatives.-/
+the negative future integral, including all its actual derivatives.
+@isnad1 id=eq.6h11v.s9.48da48f98315 from=translated src=- shape=fe6ed179 vocab=622d4f9b
+-/
 theorem compact_jet_eq_neg_future_on_right
     {a b M ρ : ℝ} {v : E} {f : ℝ × E → V} {χ : ℝ → ℝ}
     (ha : 0 < a) (hf : Continuous f) (hs : RadialAlias.RadiallySupported a b f)
@@ -857,7 +985,9 @@ noncomputable def logStripData (a b cL cR : ℝ) (ha : 0 < a)
   zeta_nonneg := fun _ hz => (zeta_pos cL cR (logPosition_mem ha hz)).le
 
 /-- On the concrete strip, the library majorant is exactly a band amplitude
-times the explicit logarithmic radial weight.-/
+times the explicit logarithmic radial weight.
+@isnad1 id=eq.7h12v.s8.e23601eee218 from=translated src=- shape=c663f541 vocab=4dd655c9
+-/
 theorem logStrip_majorant_eq
     {a b cL cR : ℝ} (ha : 0 < a) (hcL : 0 < cL) (hcR : 0 < cR)
     (ε S : ℕ → ℝ) (hε : ∀ n, 0 < ε n) (hεone : ∀ n, ε n ≤ 1) (hS : ∀ n, 1 ≤ S n)

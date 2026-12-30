@@ -28,7 +28,9 @@ noncomputable section
 def logPowerWeight (C p r q : ℝ) : ℝ :=
   C * (1 + |Real.log q|) ^ p * q ^ r
 
-/-- Any positive real power beats any fixed real logarithmic power at zero.-/
+/-- Any positive real power beats any fixed real logarithmic power at zero.
+@isnad1 id=tendsto.1h3v.s5.cfb4f6cb0fa2 from=translated src=- shape=b69a5728 vocab=fdcb569f
+-/
 theorem tendsto_logPowerWeight (C p r : ℝ) (hr : 0 < r) :
     Tendsto (logPowerWeight C p r) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
   have hscale : Tendsto (fun q : ℝ => 1 - Real.log q) (𝓝[>] 0) atTop := by
@@ -55,7 +57,9 @@ theorem tendsto_logPowerWeight (C p r : ℝ) (hr : 0 < r) :
   ring_nf
 
 /-- Absorbing half the positive power into the chosen small coefficient gives
-exactly the stage bound used in the manuscript's tail estimate.-/
+exactly the stage bound used in the manuscript's tail estimate.
+@isnad1 id=le.2h6v.s7.fbb9fd291e15 from=translated src=- shape=17e9dfca vocab=e21b2035
+-/
 theorem absorb_logarithmic_weight (C p g L q ε : ℝ) (hq : 0 < q)
     (hsmall : |logPowerWeight C p (g / 2) q| ≤ ε) :
     |C * (1 + |Real.log q|) ^ p * q ^ (g - L)| ≤
@@ -66,7 +70,9 @@ theorem absorb_logarithmic_weight (C p g L q ε : ℝ) (hq : 0 < q)
   exact mul_le_mul_of_nonneg_right hsmall (Real.rpow_nonneg hq.le _)
 
 /-- A common integer scale controls an arbitrary finite family, uniformly on
-the entire punctured interval through its reciprocal.-/
+the entire punctured interval through its reciprocal.
+@isnad1 id=ex.2h6v.s6.7a332f86d11f from=translated src=- shape=32376c67 vocab=8047a76d
+-/
 theorem exists_integer_scale {ι : Type*} (s : Finset ι) (C p : ι → ℝ)
     (r ε : ℝ) (hr : 0 < r) (hε : 0 < ε) :
     ∃ a : ℕ, 0 < a ∧
@@ -94,16 +100,25 @@ def doublingEnvelope (b : ℕ → ℕ) : ℕ → ℕ
   | 0 => max 1 (b 0)
   | n + 1 => max (b (n + 1)) (2 * doublingEnvelope b n)
 
+/--
+@isnad1 id=le.0h2v.s3.ed001a9a39a1 from=translated src=- shape=55ab8e1f vocab=50faa8d3
+-/
 theorem doublingEnvelope_ge (b : ℕ → ℕ) (n : ℕ) :
     b n ≤ doublingEnvelope b n := by
   cases n with
   | zero => exact le_max_right _ _
   | succ n => exact le_max_left _ _
 
+/--
+@isnad1 id=le.0h2v.s5.e7d6853c8aa7 from=translated src=- shape=089f7f44 vocab=b97c0634
+-/
 theorem doublingEnvelope_growth (b : ℕ → ℕ) (n : ℕ) :
     2 * doublingEnvelope b n ≤ doublingEnvelope b (n + 1) := by
   exact le_max_right _ _
 
+/--
+@isnad1 id=lt.0h2v.s4.5a6b00b012d1 from=translated src=- shape=d51b80ee vocab=e16fe8d6
+-/
 theorem doublingEnvelope_pos (b : ℕ → ℕ) (n : ℕ) :
     0 < doublingEnvelope b n := by
   induction n with
@@ -111,6 +126,9 @@ theorem doublingEnvelope_pos (b : ℕ → ℕ) (n : ℕ) :
   | succ n ih =>
       exact lt_of_lt_of_le (Nat.mul_pos (by norm_num) ih) (doublingEnvelope_growth b n)
 
+/--
+@isnad1 id=le.0h2v.s4.66132c465478 from=translated src=- shape=15047dc2 vocab=df36d637
+-/
 theorem doublingEnvelope_lower_bound (b : ℕ → ℕ) (n : ℕ) :
     n + 1 ≤ doublingEnvelope b n := by
   induction n with
@@ -120,6 +138,9 @@ theorem doublingEnvelope_lower_bound (b : ℕ → ℕ) (n : ℕ) :
       have hg := doublingEnvelope_growth b n
       omega
 
+/--
+@isnad1 id=strictmo.0h1v.s3.0bc63411e57c from=translated src=- shape=6e7f11e6 vocab=1632fd3b
+-/
 theorem doublingEnvelope_strictMono (b : ℕ → ℕ) :
     StrictMono (doublingEnvelope b) := by
   apply strictMono_nat_of_lt_succ
@@ -128,7 +149,9 @@ theorem doublingEnvelope_strictMono (b : ℕ → ℕ) :
   have hg := doublingEnvelope_growth b n
   omega
 
-/-- Consequently only finitely many cutoff supports can reach a fixed q > 0.-/
+/-- Consequently only finitely many cutoff supports can reach a fixed q > 0.
+@isnad1 id=ex.1h2v.s5.230db6b064b9 from=translated src=- shape=31f39684 vocab=36cd567f
+-/
 theorem doublingEnvelope_reciprocal_eventually_small (b : ℕ → ℕ)
     (q : ℝ) (hq : 0 < q) :
     ∃ N : ℕ, ∀ j ≥ N, 1 / (doublingEnvelope b j : ℝ) < q := by
@@ -140,7 +163,9 @@ theorem doublingEnvelope_reciprocal_eventually_small (b : ℕ → ℕ)
   exact lt_of_le_of_lt (one_div_le_one_div_of_le (by positivity) hn) hN
 
 /-- The indices whose numerical cutoff support reaches a fixed positive scale
-form a finite set. This is the local-finiteness input, before introducing fields.-/
+form a finite set. This is the local-finiteness input, before introducing fields.
+@isnad1 id=finite.1h2v.s5.1f1c73066c5d from=translated src=- shape=59dbd4a3 vocab=719b9361
+-/
 theorem doublingEnvelope_finite_active (b : ℕ → ℕ) (q : ℝ) (hq : 0 < q) :
     {j : ℕ | q ≤ 1 / (doublingEnvelope b j : ℝ)}.Finite := by
   obtain ⟨N, hN⟩ := doublingEnvelope_reciprocal_eventually_small b q hq
@@ -154,7 +179,9 @@ theorem doublingEnvelope_finite_active (b : ℕ → ℕ) (q : ℝ) (hq : 0 < q) 
 /-- The numerical cutoff schedule of Lemma 11.3. Stage zero is exempt from a
 positive decay exponent, as in the source. Every positive stage enforces all
 jet requirements m ≤ j+2, with one schedule shared by all those requirements.
-The optional integer B gives an arbitrary lower bound on the initial scale.-/
+The optional integer B gives an arbitrary lower bound on the initial scale.
+@isnad1 id=ex.1h4v.s8.f575f70a7098 from=translated src=- shape=702a568d vocab=b7d077f0
+-/
 theorem exists_diagonal_scales (C p : ℕ → ℕ → ℝ) (g : ℕ → ℝ)
     (hg : ∀ j, 1 ≤ j → 0 < g j) (B : ℕ) :
     ∃ a : ℕ → ℕ,
@@ -200,14 +227,18 @@ theorem exists_diagonal_scales (C p : ℕ → ℕ → ℝ) (g : ℕ → ℝ)
     · exact_mod_cast hbpos j
     · exact_mod_cast doublingEnvelope_ge b j
 
-/-- The exact dyadic tail used to sum the scalar majorants.-/
+/-- The exact dyadic tail used to sum the scalar majorants.
+@isnad1 id=eq.0h2v.s6.36366cbf6149 from=translated src=- shape=da239772 vocab=d2827854
+-/
 theorem dyadic_tail_sum (J : ℕ) (A : ℝ) :
     (∑' n : ℕ, (1 / 2 : ℝ) ^ (J + 1 + n) * A) = (1 / 2 : ℝ) ^ J * A := by
   simp only [pow_add, pow_succ, mul_assoc, tsum_mul_left, tsum_mul_right, tsum_geometric_two]
   ring
 
 /-- The scalar tail bound printed in Lemma 11.3, valid uniformly for every
-`0 < q ≤ 1`. The sum indexes the tail by `j = J + 1 + n`.-/
+`0 < q ≤ 1`. The sum indexes the tail by `j = J + 1 + n`.
+@isnad1 id=and.3h4v.s8.387cbc21d689 from=translated src=- shape=99571e31 vocab=c5d8138a
+-/
 theorem weighted_tail_bound (g : ℕ → ℝ) (hg : Monotone g) (L q : ℝ)
     (hq : 0 < q) (hq1 : q ≤ 1) (J : ℕ) :
     Summable (fun n : ℕ =>
@@ -239,7 +270,9 @@ theorem weighted_tail_bound (g : ℕ → ℝ) (hg : Monotone g) (L q : ℝ)
 
 /-- If the prescribed order gains increase without bound, a single tail index
 works for an arbitrary target power and for every `q` in the unit interval.
-This concerns scalar majorants; it does not assert flatness of a PDE residual.-/
+This concerns scalar majorants; it does not assert flatness of a PDE residual.
+@isnad1 id=ex.2h4v.s7.6a1573dc2986 from=translated src=- shape=84d7dc37 vocab=986a070b
+-/
 theorem exists_uniform_tail_order (g : ℕ → ℝ) (hg : Monotone g)
     (hgtop : Tendsto g atTop atTop) (L N : ℝ) (m : ℕ) :
     ∃ J : ℕ, m ≤ J ∧ ∀ q : ℝ, 0 < q → q ≤ 1 →

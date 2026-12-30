@@ -19,6 +19,9 @@ namespace NavierStokes.AxisReference
 open Set AxisCoefficientSpace AxisWeightEstimates NaturalAxisBridge
 open scoped BigOperators Topology ContDiff
 
+/--
+@isnad1 id=eq.2h5v.s12.039f37e4bb2d from=translated src=- shape=66109b60 vocab=fa52f894
+-/
 theorem coefficient_naturalOperator_zero (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ A : AxisSpace I ε) {η : ℝ} (hη : η ∈ I.interval) :
     coefficient I (weight ε) (AxisResolvent.naturalOperator I hε χ A) 0 η = 0 := by
@@ -29,6 +32,9 @@ theorem coefficient_naturalOperator_zero (I : Window) {ε : ℝ} (hε : 0 < ε)
   dsimp only [AxisOperators.inputJet] at hz
   rw [hz, mul_zero]
 
+/--
+@isnad1 id=eq.3h6v.s12.fccfdec14308 from=translated src=- shape=6a18cb6b vocab=b2aabfed
+-/
 theorem coefficient_naturalOperator_succ (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ A : AxisSpace I ε) (hχ : RadiallyConstant I ε χ)
     (n : ℕ) {η : ℝ} (hη : η ∈ I.interval) :
@@ -47,7 +53,9 @@ theorem coefficient_naturalOperator_succ (I : Window) {ε : ℝ} (hε : 0 < ε)
   rw [coefficient_product_constant I hε χ A hχ n hη]
   rfl
 
-/-- The unit datum is preserved at the axis by the actual resolvent.-/
+/-- The unit datum is preserved at the axis by the actual resolvent.
+@isnad1 id=eq.3h5v.s12.a084697bca24 from=translated src=- shape=323d3f21 vocab=7465d822
+-/
 theorem reference_coefficient_zero (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ e : AxisSpace I ε) {η : ℝ} (hη : η ∈ I.interval)
     (he : coefficient I (weight ε) e 0 η = 1) :
@@ -64,7 +72,9 @@ theorem reference_coefficient_zero (I : Window) {ε : ℝ} (hε : 0 < ε)
   exact heq
 
 /-- Every higher coefficient is forced by the resolvent equation; the
-recurrence is derived from the bounded operators, rather than postulated.-/
+recurrence is derived from the bounded operators, rather than postulated.
+@isnad1 id=eq.4h6v.s13.d71820cc3fed from=translated src=- shape=cad541bd vocab=7eb857f9
+-/
 theorem reference_coefficient_succ (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ e : AxisSpace I ε) (hχ : RadiallyConstant I ε χ)
     (he : RadiallyConstant I ε e) (n : ℕ) {η : ℝ} (hη : η ∈ I.interval) :
@@ -86,7 +96,9 @@ theorem reference_coefficient_succ (I : Window) {ε : ℝ} (hε : 0 < ε)
   linear_combination heq
 
 /-- The constructed resolvent has the factorial coefficients of the
-regular Bessel-type reference.-/
+regular Bessel-type reference.
+@isnad1 id=eq.5h6v.s12.4df875d70f93 from=translated src=- shape=0f8b7027 vocab=57f89ad7
+-/
 theorem reference_coefficient (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ e : AxisSpace I ε) (hχ : RadiallyConstant I ε χ)
     (he : RadiallyConstant I ε e) {η : ℝ} (hη : η ∈ I.interval)
@@ -106,7 +118,9 @@ theorem reference_coefficient (I : Window) {ε : ℝ} (hε : 0 < ε)
       field_simp ; ring
 
 /-- Evaluation of the actual coefficient-space reference equals the
-entire leading series at every real radius.-/
+entire leading series at every real radius.
+@isnad1 id=eq.5h6v.s12.160e3c993cb2 from=translated src=- shape=33fd0c01 vocab=a52af3a7
+-/
 theorem reference_profile_eq_series (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ e : AxisSpace I ε) (hχ : RadiallyConstant I ε χ)
     (he : RadiallyConstant I ε e) {η : ℝ} (hη : η ∈ I.interval)
@@ -122,7 +136,9 @@ theorem reference_profile_eq_series (I : Window) {ε : ℝ} (hε : 0 < ε)
   ring
 
 /-- In particular, the leading pair used by the nonlinear existence theorem
-has exactly this angular series.-/
+has exactly this angular series.
+@isnad1 id=eq.3h6v.s10.5e0a89dcd3b2 from=translated src=- shape=88bd3712 vocab=1c9f76c6
+-/
 theorem referenceCoefficients_profile_eq_series (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d) {η : ℝ} (hη : η ∈ I.interval) (Y : ℝ) :
@@ -131,6 +147,9 @@ theorem referenceCoefficients_profile_eq_series (I : Window) {ε : ℝ} (hε : 0
   exact reference_profile_eq_series I hε χ d.one hd.chi_radial hd.one_radial
     hη (hd.one_value η hη) Y
 
+/--
+@isnad1 id=eq.3h6v.s10.ad2134245f8f from=translated src=- shape=4518e4b5 vocab=3cf5d8ad
+-/
 theorem referenceCoefficients_deriv_Y_eq (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d) {η : ℝ} (hη : η ∈ I.interval) (Y : ℝ) :
@@ -142,7 +161,9 @@ theorem referenceCoefficients_deriv_Y_eq (I : Window) {ε : ℝ} (hε : 0 < ε)
   exact referenceCoefficients_profile_eq_series I hε χ d hd hη y
 
 /-- The lower bound concerns the reference constructed by the resolvent,
-not a separately declared comparison function.-/
+not a separately declared comparison function.
+@isnad1 id=lt.7h6v.s10.3620401926f5 from=translated src=- shape=85177c0d vocab=16a49509
+-/
 theorem referenceCoefficients_gt_quarter (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d) {η Y : ℝ} (hη : η ∈ I.interval)
@@ -152,6 +173,9 @@ theorem referenceCoefficients_gt_quarter (I : Window) {ε : ℝ} (hε : 0 < ε)
   rw [referenceCoefficients_profile_eq_series I hε χ d hd hη]
   exact AxisSeries.profile_gt_quarter _ Y hχ0 hχ1 hY0 hY1
 
+/--
+@isnad1 id=lt.5h5v.s11.02066dba5e99 from=translated src=- shape=370d62fd vocab=db9222e4
+-/
 theorem referenceCoefficients_log_slope_at_four (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d) {η : ℝ} (hη : η ∈ I.interval)
@@ -165,7 +189,9 @@ theorem referenceCoefficients_log_slope_at_four (I : Window) {ε : ℝ} (hε : 0
   exact AxisSeries.profile_log_slope_at_four _ hχ99 hχ1
 
 /-- Quantitative stability of the strict slope margin under simultaneous
-value and first-derivative errors of at most `1/1000`.-/
+value and first-derivative errors of at most `1/1000`.
+@isnad1 id=and.4h4v.s8.8037c639800f from=translated src=- shape=5f8d5f8e vocab=aff442d0
+-/
 theorem log_slope_stability {v₀ v d₀ d : ℝ}
     (hv₀ : 1 / 4 < v₀) (hvalue : |v - v₀| ≤ 1 / 1000)
     (hderiv : |d - d₀| ≤ 1 / 1000) (hslope : 236 / 100 < -8 * d₀ / v₀) :
@@ -183,7 +209,9 @@ theorem log_slope_stability {v₀ v d₀ d : ℝ}
   nlinarith
 
 /-- A single lower bound on the scale makes both evaluation constants
-small enough for positivity and logarithmic-slope stability.-/
+small enough for positivity and logarithmic-slope stability.
+@isnad1 id=le.5h5v.s7.acf2aa26042d from=translated src=- shape=29e18700 vocab=a31a7c56
+-/
 theorem scaled_error_le {C C₀ C₁ K Λ : ℝ}
     (hCsum : C ≤ C₀ + C₁) (hC₀ : 0 ≤ C₀) (hC₁ : 0 ≤ C₁)
     (hK : 0 ≤ K) (hΛ : 1 + 500 * (C₀ + C₁) * K ≤ Λ) :
@@ -198,6 +226,9 @@ on `|Y|≤5`, uniformly over the parameter interval.-/
 def stabilityScale (ε K : ℝ) : ℝ :=
   1 + 500 * (AxisEvaluation.jetBound ε 5 0 0 + AxisEvaluation.jetBound ε 5 1 0) * K
 
+/--
+@isnad1 id=lt.2h2v.s5.bf343d507ea9 from=translated src=- shape=42f03e2c vocab=fcf0ba34
+-/
 theorem stabilityScale_pos {ε K : ℝ} (hε : 0 < ε) (hK : 0 ≤ K) :
     0 < stabilityScale ε K := by
   have hC₀ := AxisEvaluation.jetBound_nonneg hε (by norm_num : (1 : ℝ) ≤ 5) 0 0
@@ -205,6 +236,9 @@ theorem stabilityScale_pos {ε K : ℝ} (hε : 0 < ε) (hK : 0 ≤ K) :
   unfold stabilityScale
   positivity
 
+/--
+@isnad1 id=le.6h9v.s7.870765ba9d9e from=translated src=- shape=8a51341f vocab=03507afc
+-/
 theorem value_error_le (I : Window) {ε K Λ : ℝ} (hε : 0 < ε) (hK : 0 ≤ K)
     (hΛ : stabilityScale ε K ≤ Λ) {Φ u Φ₀ u₀ : ℝ × ℝ → ℝ}
     (herr : UniformMixedError I ε (K / (2 * Λ)) Φ u Φ₀ u₀)
@@ -217,6 +251,9 @@ theorem value_error_le (I : Window) {ε K Λ : ℝ} (hε : 0 < ε) (hK : 0 ≤ K
   have he := (herr 5 (by norm_num) (by norm_num) 0 0 p hY hη).1
   exact le_trans (by simpa only [mixedDerivative, iteratedDeriv_zero] using he) hb
 
+/--
+@isnad1 id=le.6h9v.s7.229ec259084a from=translated src=- shape=86c517d6 vocab=0b4af884
+-/
 theorem radial_deriv_error_le (I : Window) {ε K Λ : ℝ} (hε : 0 < ε) (hK : 0 ≤ K)
     (hΛ : stabilityScale ε K ≤ Λ) {Φ u Φ₀ u₀ : ℝ × ℝ → ℝ}
     (herr : UniformMixedError I ε (K / (2 * Λ)) Φ u Φ₀ u₀)
@@ -231,7 +268,9 @@ theorem radial_deriv_error_le (I : Window) {ε K Λ : ℝ} (hε : 0 < ε) (hK : 
     (by simpa only [mixedDerivative, iteratedDeriv_zero, iteratedDeriv_one, partialY] using he) hb
 
 /-- Uniform closeness to the actual reference preserves a positive margin
-on the full closed radial interval.-/
+on the full closed radial interval.
+@isnad1 id=lt.10h11v.s10.cc0334703ec6 from=translated src=- shape=4b012a05 vocab=84722f27
+-/
 theorem positive_of_uniformMixedError (I : Window) {ε K Λ : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d) (hK : 0 ≤ K) (hΛ : stabilityScale ε K ≤ Λ)
@@ -250,7 +289,9 @@ theorem positive_of_uniformMixedError (I : Window) {ε K Λ : ℝ} (hε : 0 < ε
   linarith
 
 /-- The same scale preserves a strict slope greater than `2.3` wherever
-the parameter coefficient is at least `0.99`.-/
+the parameter coefficient is at least `0.99`.
+@isnad1 id=lt.8h10v.s10.76780b2769b9 from=translated src=- shape=f20cafd2 vocab=d07a8681
+-/
 theorem log_slope_of_uniformMixedError (I : Window) {ε K Λ : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d) (hK : 0 ≤ K) (hΛ : stabilityScale ε K ≤ Λ)
@@ -272,7 +313,9 @@ theorem log_slope_of_uniformMixedError (I : Window) {ε K Λ : ℝ} (hε : 0 < �
 
 /-- One sufficiently large scale gives the actual smooth nonlinear
 profiles, all mixed-derivative estimates, uniform positivity, and the strict
-angular slope bound, simultaneously for the full amplitude norm ball.-/
+angular slope bound, simultaneously for the full amplitude norm ball.
+@isnad1 id=ex.4h5v.s11.ea704cb261bb from=translated src=- shape=c45b32ab vocab=5691c0a9
+-/
 theorem exists_positive_scaled_profiles (I : Window) {ε : ℝ} (hε : 0 < ε)
     (χ : AxisSpace I ε) (d : AxisContraction.AxisData (AxisSpace I ε))
     (hd : CompatibleData I ε χ d)

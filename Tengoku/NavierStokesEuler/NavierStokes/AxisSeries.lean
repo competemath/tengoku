@@ -27,6 +27,9 @@ def term (k n : ℕ) (t : ℝ) : ℝ :=
 /-- The generalized leading series; the axis profile uses `k=1`.-/
 def bessel (k : ℕ) (t : ℝ) : ℝ := ∑' n : ℕ, term k n t
 
+/--
+@isnad1 id=le.2h4v.s6.6171188e7591 from=translated src=- shape=4ebf0978 vocab=9dbe5a33
+-/
 theorem term_norm_le (k n : ℕ) (t R : ℝ) (hR : 0 ≤ R) (ht : |t| ≤ R) :
     ‖term k n t‖ ≤ R ^ n / (n.factorial : ℝ) := by
   have hf : (1 : ℝ) ≤ ((n + k).factorial : ℝ) := by
@@ -42,12 +45,17 @@ theorem term_norm_le (k n : ℕ) (t R : ℝ) (hR : 0 ≤ R) (ht : |t| ≤ R) :
       apply div_le_div_of_nonneg_left (pow_nonneg hR _) hn
       nlinarith
 
-/-- Absolute summability, proved by comparison with the exponential series.-/
+/-- Absolute summability, proved by comparison with the exponential series.
+@isnad1 id=summable.0h2v.s4.95a88e64beb7 from=translated src=- shape=d666ff15 vocab=93f127b7
+-/
 theorem summable_term (k : ℕ) (t : ℝ) : Summable (fun n : ℕ => term k n t) := by
   exact Summable.of_norm_bounded
     (Real.summable_pow_div_factorial |t|)
     (fun n => term_norm_le k n t |t| (abs_nonneg t) le_rfl)
 
+/--
+@isnad1 id=summable.0h2v.s4.a8fc6677e204 from=translated src=- shape=06fa06d5 vocab=c7f8a228
+-/
 theorem summable_norm_term (k : ℕ) (t : ℝ) :
     Summable (fun n : ℕ => ‖term k n t‖) := by
   apply Summable.of_norm_bounded
@@ -55,11 +63,16 @@ theorem summable_norm_term (k : ℕ) (t : ℝ) :
   intro n
   simpa only [norm_norm] using term_norm_le k n t |t| (abs_nonneg t) le_rfl
 
+/--
+@isnad1 id=summable.0h3v.s4.58028840d422 from=translated src=- shape=39f65c0c vocab=1fb2ed28
+-/
 theorem summable_term_tail (k j : ℕ) (t : ℝ) :
     Summable (fun n : ℕ => term k (n + j) t) :=
   (summable_nat_add_iff j).mpr (summable_term k t)
 
-/-- Differentiating a successor-index term cancels one factorial factor.-/
+/-- Differentiating a successor-index term cancels one factorial factor.
+@isnad1 id=hasderiv.0h3v.s6.a5a734712564 from=translated src=- shape=e9033ffb vocab=2937c355
+-/
 theorem hasDerivAt_term_succ (k n : ℕ) (t : ℝ) :
     HasDerivAt (term k (n + 1)) (-term (k + 1) n t) t := by
   have hn : (n : ℝ) + 1 ≠ 0 := by positivity
@@ -73,11 +86,16 @@ theorem hasDerivAt_term_succ (k n : ℕ) (t : ℝ) :
   rw [show n + 1 + k = n + (k + 1) by omega]
   field_simp
 
+/--
+@isnad1 id=eq.0h2v.s6.cb1e64dbae2b from=translated src=- shape=392af2ae vocab=f36f860a
+-/
 theorem bessel_eq_constant_add_tail (k : ℕ) (t : ℝ) :
     bessel k t = 1 / (k.factorial : ℝ) + ∑' n : ℕ, term k (n + 1) t := by
   simpa [bessel, term] using (summable_term k t).tsum_eq_zero_add
 
-/-- Differentiation of the convergent infinite series on every real point.-/
+/-- Differentiation of the convergent infinite series on every real point.
+@isnad1 id=hasderiv.0h2v.s5.bba96c2b6531 from=translated src=- shape=296e9ef8 vocab=15658aa3
+-/
 theorem hasDerivAt_bessel (k : ℕ) (t : ℝ) :
     HasDerivAt (bessel k) (-bessel (k + 1) t) t := by
   let R : ℝ := |t| + 1
@@ -111,12 +129,17 @@ theorem hasDerivAt_bessel (k : ℕ) (t : ℝ) :
   rw [hfun]
   simpa only [tsum_neg, bessel] using htail.const_add (1 / (k.factorial : ℝ))
 
+/--
+@isnad1 id=eq.0h1v.s5.86e9be10acb9 from=translated src=- shape=fef38fce vocab=9393121e
+-/
 theorem deriv_bessel (k : ℕ) :
     deriv (bessel k) = fun t : ℝ => -bessel (k + 1) t := by
   funext t
   exact (hasDerivAt_bessel k t).deriv
 
-/-- A termwise contiguous relation, with the constant term removed.-/
+/-- A termwise contiguous relation, with the constant term removed.
+@isnad1 id=eq.0h3v.s6.0dffe778e5ee from=translated src=- shape=cee3f47d vocab=0c75162e
+-/
 theorem term_contiguous (k n : ℕ) (t : ℝ) :
     term k (n + 1) t = ((k : ℝ) + 1) * term (k + 1) (n + 1) t -
       t * term (k + 2) n t := by
@@ -132,6 +155,9 @@ theorem term_contiguous (k n : ℕ) (t : ℝ) :
     Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one, pow_succ]
   field_simp; ring
 
+/--
+@isnad1 id=eq.0h1v.s6.ccc927ca03fa from=translated src=- shape=bb9c75e2 vocab=0e658588
+-/
 theorem factorial_reciprocal (k : ℕ) :
     1 / (k.factorial : ℝ) = ((k : ℝ) + 1) * (1 / ((k + 1).factorial : ℝ)) := by
   have hk : (k : ℝ) + 1 ≠ 0 := by positivity
@@ -139,7 +165,9 @@ theorem factorial_reciprocal (k : ℕ) :
   simp only [Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one]
   field_simp
 
-/-- The convergent sums satisfy the contiguous relation underlying the ODE.-/
+/-- The convergent sums satisfy the contiguous relation underlying the ODE.
+@isnad1 id=eq.0h2v.s6.a26b62f87550 from=translated src=- shape=6270d616 vocab=d55fb589
+-/
 theorem bessel_contiguous (k : ℕ) (t : ℝ) :
     bessel k t = ((k : ℝ) + 1) * bessel (k + 1) t - t * bessel (k + 2) t := by
   have htail : (∑' n : ℕ, term k (n + 1) t) =
@@ -156,18 +184,26 @@ theorem bessel_contiguous (k : ℕ) (t : ℝ) :
   unfold bessel
   ring
 
+/--
+@isnad1 id=eq.0h2v.s6.0737ecb879a5 from=translated src=- shape=10bb7026 vocab=3f9abd83
+-/
 theorem second_deriv_bessel (k : ℕ) (t : ℝ) :
     deriv (deriv (bessel k)) t = bessel (k + 2) t := by
   rw [deriv_bessel]
   simpa only [neg_neg, Nat.add_assoc] using (hasDerivAt_bessel (k + 1) t).fun_neg.deriv
 
-/-- An actual differential equation for the infinite function.-/
+/-- An actual differential equation for the infinite function.
+@isnad1 id=eq.0h2v.s7.9e2c7513fe0e from=translated src=- shape=42d0cb05 vocab=674dea16
+-/
 theorem bessel_ode (k : ℕ) (t : ℝ) :
     t * deriv (deriv (bessel k)) t + ((k : ℝ) + 1) * deriv (bessel k) t +
       bessel k t = 0 := by
   rw [second_deriv_bessel, deriv_bessel, bessel_contiguous k t]
   ring
 
+/--
+@isnad1 id=eq.0h1v.s5.6ff829b24d36 from=translated src=- shape=7270e410 vocab=ee4eb1da
+-/
 theorem bessel_zero (k : ℕ) : bessel k 0 = 1 / (k.factorial : ℝ) := by
   rw [bessel_eq_constant_add_tail]
   simp [term]
@@ -175,6 +211,9 @@ theorem bessel_zero (k : ℕ) : bessel k 0 = 1 / (k.factorial : ℝ) := by
 /-- The leading regular angular profile in the manuscript's scaled radius.-/
 def profile (χ Y : ℝ) : ℝ := bessel 1 ((χ / 2) * Y)
 
+/--
+@isnad1 id=eq.0h2v.s6.7a700c3f5b86 from=translated src=- shape=84a2ebca vocab=7c9a121d
+-/
 theorem profile_eq_tsum (χ Y : ℝ) :
     profile χ Y = ∑' n : ℕ, (-χ * Y / 2) ^ n /
       ((n.factorial : ℝ) * ((n + 1).factorial : ℝ)) := by
@@ -184,9 +223,15 @@ theorem profile_eq_tsum (χ Y : ℝ) :
   congr 2
   ring
 
+/--
+@isnad1 id=eq.0h1v.s4.36d67371ab63 from=translated src=- shape=1d838610 vocab=504303ec
+-/
 theorem profile_zero (χ : ℝ) : profile χ 0 = 1 := by
   simp [profile, bessel_zero]
 
+/--
+@isnad1 id=hasderiv.0h2v.s6.7808eb2ec211 from=translated src=- shape=02b77d9a vocab=cad2218a
+-/
 theorem hasDerivAt_profile (χ Y : ℝ) :
     HasDerivAt (profile χ) (-(χ / 2) * bessel 2 ((χ / 2) * Y)) Y := by
   convert! (hasDerivAt_bessel 1 ((χ / 2) * Y)).comp Y
@@ -194,11 +239,17 @@ theorem hasDerivAt_profile (χ Y : ℝ) :
   simp only [mul_one]
   ring
 
+/--
+@isnad1 id=eq.0h1v.s6.749645a33014 from=translated src=- shape=b9d27ea0 vocab=2c7cfea7
+-/
 theorem deriv_profile (χ : ℝ) :
     deriv (profile χ) = fun Y : ℝ => -(χ / 2) * bessel 2 ((χ / 2) * Y) := by
   funext Y
   exact (hasDerivAt_profile χ Y).deriv
 
+/--
+@isnad1 id=eq.0h2v.s7.4a8091e1fbcb from=translated src=- shape=a6a5699e vocab=78cf0d99
+-/
 theorem second_deriv_profile (χ Y : ℝ) :
     deriv (deriv (profile χ)) Y = (χ / 2) ^ 2 * bessel 3 ((χ / 2) * Y) := by
   rw [deriv_profile]
@@ -208,7 +259,9 @@ theorem second_deriv_profile (χ Y : ℝ) :
   simp only [mul_one]
   ring
 
-/-- The leading regular equation `2(YΦ''+2Φ') = -χΦ`, for the actual sum.-/
+/-- The leading regular equation `2(YΦ''+2Φ') = -χΦ`, for the actual sum.
+@isnad1 id=eq.0h2v.s7.8586454abad0 from=translated src=- shape=5525f8a5 vocab=9245393d
+-/
 theorem profile_scaled_ode (χ Y : ℝ) :
     2 * (Y * deriv (deriv (profile χ)) Y + 2 * deriv (profile χ) Y) =
       -χ * profile χ Y := by
@@ -218,7 +271,9 @@ theorem profile_scaled_ode (χ Y : ℝ) :
   norm_num
   ring
 
-/-- The exact successive-term ratio, including its sign.-/
+/-- The exact successive-term ratio, including its sign.
+@isnad1 id=eq.0h3v.s6.dfdfd80a23ac from=translated src=- shape=8f1d856f vocab=4cdaf5d0
+-/
 theorem term_succ_ratio (k n : ℕ) (t : ℝ) :
     term k (n + 1) t =
       (-t) / (((n : ℝ) + 1) * ((n : ℝ) + k + 1)) * term k n t := by
@@ -231,6 +286,9 @@ theorem term_succ_ratio (k n : ℕ) (t : ℝ) :
     Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one, pow_succ]
   field_simp
 
+/--
+@isnad1 id=eq.0h3v.s5.53c47bef9e15 from=translated src=- shape=2a266fb1 vocab=d47fb075
+-/
 theorem term_sign (k n : ℕ) (t : ℝ) :
     term k n t = (-1 : ℝ) ^ n * term k n (-t) := by
   simp only [term, neg_neg]
@@ -238,7 +296,9 @@ theorem term_sign (k n : ℕ) (t : ℝ) :
   ring
 
 /-- Once at least the zeroth term is removed, the remaining magnitudes
-decrease on `0 ≤ t ≤ 4`, for every nonnegative factorial offset.-/
+decrease on `0 ≤ t ≤ 4`, for every nonnegative factorial offset.
+@isnad1 id=antitone.3h3v.s5.23310fc80005 from=translated src=- shape=04196f97 vocab=9b2fc1cd
+-/
 theorem magnitude_tail_antitone (k j : ℕ) (hj : 1 ≤ j)
     (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 4) :
     Antitone (fun n : ℕ => term k (n + j) (-t)) := by
@@ -263,12 +323,16 @@ theorem magnitude_tail_antitone (k j : ℕ) (hj : 1 ≤ j)
     (by positivity : 0 ≤ ((n + j : ℕ) : ℝ) + 1)
   linarith
 
-/-- The cubic tail is an instance of the preceding magnitude estimate.-/
+/-- The cubic tail is an instance of the preceding magnitude estimate.
+@isnad1 id=antitone.2h1v.s6.782b8139d1c2 from=translated src=- shape=1ae3e672 vocab=c92cfcee
+-/
 theorem cubic_tail_antitone (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 41 / 20) :
     Antitone (fun n : ℕ => term 1 (n + 4) (-t)) :=
   magnitude_tail_antitone 1 4 (by norm_num) t ht0 (by linarith)
 
-/-- The infinite alternating tail following the cubic has nonnegative sum.-/
+/-- The infinite alternating tail following the cubic has nonnegative sum.
+@isnad1 id=le.2h1v.s6.83f5183f5903 from=translated src=- shape=3d51c9a3 vocab=8a7266be
+-/
 theorem cubic_tail_nonneg (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 41 / 20) :
     0 ≤ ∑' n : ℕ, term 1 (n + 4) t := by
   have hsign : (fun n : ℕ => term 1 (n + 4) t) =
@@ -282,6 +346,9 @@ theorem cubic_tail_nonneg (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 41 / 20) :
     (cubic_tail_antitone t ht0 ht) 0
   simpa only [hsign, mul_zero, Finset.range_zero, Finset.sum_empty] using hb
 
+/--
+@isnad1 id=le.2h1v.s5.dc24f11f7e53 from=translated src=- shape=c85cc8a9 vocab=c601c9fd
+-/
 theorem cubic_lower_le_bessel (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 41 / 20) :
     AxisProfile.cubicLower t ≤ bessel 1 t := by
   have hpoly : (∑ n ∈ Finset.range 4, term 1 n t) = AxisProfile.cubicLower t := by
@@ -293,27 +360,36 @@ theorem cubic_lower_le_bessel (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 41 / 20) :
   unfold bessel
   linarith
 
-/-- A uniform positive lower bound for the actual infinite leading series.-/
+/-- A uniform positive lower bound for the actual infinite leading series.
+@isnad1 id=lt.2h1v.s6.7fc2ee821dbf from=translated src=- shape=45e1b4a3 vocab=9aa06e3c
+-/
 theorem bessel_one_gt_quarter (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 41 / 20) :
     1 / 4 < bessel 1 t :=
   lt_of_lt_of_le (AxisProfile.cubicLower_gt_quarter t ht)
     (cubic_lower_le_bessel t ht0 ht)
 
 /-- Positivity on the entire axis interval requested in Proposition 5.1,
-for the leading profile rather than its nonlinear perturbation.-/
+for the leading profile rather than its nonlinear perturbation.
+@isnad1 id=lt.4h2v.s6.2fbcfb99164c from=translated src=- shape=cfe5a241 vocab=0e9ae69d
+-/
 theorem profile_gt_quarter (χ Y : ℝ) (hχ0 : 0 ≤ χ) (hχ1 : χ ≤ 1)
     (hY0 : 0 ≤ Y) (hY1 : Y ≤ 41 / 10) : 1 / 4 < profile χ Y := by
   apply bessel_one_gt_quarter
   · positivity
   · nlinarith [mul_nonneg (sub_nonneg.mpr hχ1) hY0]
 
+/--
+@isnad1 id=lt.4h2v.s6.b60410c3f7a1 from=translated src=- shape=8c2a1da6 vocab=0e9ae69d
+-/
 theorem profile_pos (χ Y : ℝ) (hχ0 : 0 ≤ χ) (hχ1 : χ ≤ 1)
     (hY0 : 0 ≤ Y) (hY1 : Y ≤ 41 / 10) : 0 < profile χ Y := by
   have h := profile_gt_quarter χ Y hχ0 hχ1 hY0 hY1
   linarith
 
 /-- A convergent alternating tail beginning with its positive sign has
-nonnegative total, for every offset starting after at least one term.-/
+nonnegative total, for every offset starting after at least one term.
+@isnad1 id=le.3h3v.s6.cb1aed557c82 from=translated src=- shape=5650a896 vocab=027fd5de
+-/
 theorem alternating_tail_nonneg (k j : ℕ) (hj : 1 ≤ j)
     (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 4) :
     0 ≤ ∑' n : ℕ, (-1 : ℝ) ^ n * term k (n + j) (-t) := by
@@ -327,7 +403,9 @@ theorem alternating_tail_nonneg (k j : ℕ) (hj : 1 ≤ j)
   simpa using hb
 
 /-- Every odd-length truncation with at least one term is an upper bound
-on the actual series on this interval.-/
+on the actual series on this interval.
+@isnad1 id=le.4h3v.s5.dccd799392e4 from=translated src=- shape=5dd03e9f vocab=8f2a174f
+-/
 theorem bessel_le_odd_partial_sum (k j : ℕ) (hj : 1 ≤ j) (hodd : Odd j)
     (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 4) :
     bessel k t ≤ ∑ n ∈ Finset.range j, term k n t := by
@@ -346,12 +424,17 @@ theorem bessel_le_odd_partial_sum (k j : ℕ) (hj : 1 ≤ j) (hodd : Odd j)
   unfold bessel
   linarith
 
+/--
+@isnad1 id=le.2h1v.s5.63df69b4fbef from=translated src=- shape=1f4921ee vocab=78e8d3c4
+-/
 theorem bessel_one_le_one (t : ℝ) (ht0 : 0 ≤ t) (ht : t ≤ 4) :
     bessel 1 t ≤ 1 := by
   have h := bessel_le_odd_partial_sum 1 1 (by norm_num) (by norm_num) t ht0 ht
   simpa [Finset.sum_range_succ, term] using h
 
-/-- The quartic upper bound controls the actual factorial-square series.-/
+/-- The quartic upper bound controls the actual factorial-square series.
+@isnad1 id=lt.2h1v.s6.9abc8b8b25f2 from=translated src=- shape=7ec31481 vocab=e6edd421
+-/
 theorem bessel_zero_lt_neg_eighteen_hundredths
     (t : ℝ) (ht0 : 99 / 50 ≤ t) (ht1 : t ≤ 2) :
     bessel 0 t < -(18 / 100) := by
@@ -364,13 +447,18 @@ theorem bessel_zero_lt_neg_eighteen_hundredths
   exact lt_of_le_of_lt h (AxisProfile.quarticUpper_lt_neg_eighteen_hundredths t ht0 ht1)
 
 /-- The derivative combination used in the manuscript's sign test is now
-an identity of differentiable infinite functions.-/
+an identity of differentiable infinite functions.
+@isnad1 id=eq.0h1v.s6.b650a970d5b1 from=translated src=- shape=cedd81d3 vocab=d2c3c21e
+-/
 theorem bessel_one_add_mul_deriv (t : ℝ) :
     bessel 1 t + t * deriv (bessel 1) t = bessel 0 t := by
   rw [deriv_bessel, bessel_contiguous 0 t]
   norm_num
   ring
 
+/--
+@isnad1 id=lt.2h1v.s7.96055f2f7bb7 from=translated src=- shape=d5ad5501 vocab=00741b10
+-/
 theorem bessel_one_log_slope_gt (t : ℝ) (ht0 : 99 / 50 ≤ t) (ht1 : t ≤ 2) :
     236 / 100 < -2 * t * deriv (bessel 1) t / bessel 1 t := by
   have hpos : 0 < bessel 1 t := by
@@ -383,7 +471,9 @@ theorem bessel_one_log_slope_gt (t : ℝ) (ht0 : 99 / 50 ≤ t) (ht1 : t ≤ 2) 
   nlinarith
 
 /-- The exact leading profile has the stated `2.36` slope margin at `Y=4`
-when `χ≥0.99`. No perturbation estimate is asserted.-/
+when `χ≥0.99`. No perturbation estimate is asserted.
+@isnad1 id=lt.2h1v.s7.9f67c1b35dc2 from=translated src=- shape=a20000fd vocab=6c7e80ae
+-/
 theorem profile_log_slope_at_four (χ : ℝ) (hχ0 : 99 / 100 ≤ χ) (hχ1 : χ ≤ 1) :
     236 / 100 < -8 * deriv (profile χ) 4 / profile χ 4 := by
   have h := bessel_one_log_slope_gt ((χ / 2) * 4) (by linarith) (by linarith)

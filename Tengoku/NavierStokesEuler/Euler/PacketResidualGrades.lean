@@ -28,7 +28,9 @@ def coefficient (M : ℕ) (L : V →ₗ[ℝ] W) (G H : Q →ₗ[ℝ] W)
     shiftDown M (fun j => H (p j)) n + convolution M B u u n +
     shiftDown (2*M) (convolution M C u u) n
 
-/-- The fast terms lose one grade, with their potentially negative grade proved absent.-/
+/-- The fast terms lose one grade, with their potentially negative grade proved absent.
+@isnad1 id=eq.3h12v.s8.829df2afd150 from=translated src=- shape=7bb43b14 vocab=be9f9df5
+-/
 theorem residual_eq_evaluate (M : ℕ) (κ : ℝ) (hκ : κ ≠ 0)
     (L : V →ₗ[ℝ] W) (G H : Q →ₗ[ℝ] W) (B C : V →ₗ[ℝ] V →ₗ[ℝ] W)
     (u : ℕ → V) (p : ℕ → Q) (hu : u 0=0) (hp : H (p 0)=0) :
@@ -44,7 +46,9 @@ theorem residual_eq_evaluate (M : ℕ) (κ : ℝ) (hκ : κ ≠ 0)
   rw [← hL, ← hG, hH, hC]
   simp only [coefficient, evaluate, smul_add, sum_add_distrib]
 
-/-- Cancellation of each low coefficient removes precisely those grades from the actual residual.-/
+/-- Cancellation of each low coefficient removes precisely those grades from the actual residual.
+@isnad1 id=eq.5h13v.s9.2abe364c9172 from=translated src=- shape=2392ede6 vocab=36ea8fc5
+-/
 theorem residual_eq_tail (M K : ℕ) (hK : K ≤ 2*M+1) (κ : ℝ) (hκ : κ ≠ 0)
     (L : V →ₗ[ℝ] W) (G H : Q →ₗ[ℝ] W) (B C : V →ₗ[ℝ] V →ₗ[ℝ] W)
     (u : ℕ → V) (p : ℕ → Q) (hu : u 0=0) (hp : H (p 0)=0)
@@ -54,7 +58,9 @@ theorem residual_eq_tail (M K : ℕ) (hK : K ≤ 2*M+1) (κ : ℝ) (hκ : κ ≠
   rw [residual_eq_evaluate M κ hκ L G H B C u p hu hp]
   exact evaluate_eq_tail (2*M) K hK κ _ hcancel
 
-/-- For N profiles plus the last divergence corrector, the remaining grades are N+1 through 2N+2.-/
+/-- For N profiles plus the last divergence corrector, the remaining grades are N+1 through 2N+2.
+@isnad1 id=eq.4h12v.s9.a5b608f5afc7 from=translated src=- shape=895ecec1 vocab=c47a6685
+-/
 theorem packet_residual_eq_tail (N : ℕ) (κ : ℝ) (hκ : κ ≠ 0)
     (L : V →ₗ[ℝ] W) (G H : Q →ₗ[ℝ] W) (B C : V →ₗ[ℝ] V →ₗ[ℝ] W)
     (u : ℕ → V) (p : ℕ → Q) (hu : u 0=0) (hp : H (p 0)=0)

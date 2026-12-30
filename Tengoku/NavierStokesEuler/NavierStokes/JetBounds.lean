@@ -37,23 +37,37 @@ def FiniteJetBound (m : ℕ) (f : D → E) (s : Set D) (C : ℝ) : Prop :=
 def AllJetBound (f : D → E) (s : Set D) (C : ℕ → ℝ) : Prop :=
   ∀ n : ℕ, ∀ x ∈ s, ‖iteratedFDeriv ℝ n f x‖ ≤ C n
 
+/--
+@isnad1 id=finiteje.2h7v.s6.6d2c5277adfd from=translated src=- shape=8abfff92 vocab=a2545161
+-/
 theorem FiniteJetBound.mono {m : ℕ} {f : D → E} {s : Set D} {A B : ℝ}
     (hf : FiniteJetBound m f s A) (hAB : A ≤ B) : FiniteJetBound m f s B :=
   fun n hn x hx => (hf n hn x hx).trans hAB
 
+/--
+@isnad1 id=finiteje.2h7v.s6.6636fb42ff9c from=translated src=- shape=54836386 vocab=a2545161
+-/
 theorem FiniteJetBound.of_le {m n : ℕ} {f : D → E} {s : Set D} {C : ℝ}
     (hf : FiniteJetBound m f s C) (hn : n ≤ m) : FiniteJetBound n f s C :=
   fun i hi x hx => hf i (hi.trans hn) x hx
 
+/--
+@isnad1 id=le.2h7v.s6.cd88654bd366 from=translated src=- shape=5729f9fc vocab=9f366cee
+-/
 theorem FiniteJetBound.nonneg {m : ℕ} {f : D → E} {s : Set D} {C : ℝ}
     (hf : FiniteJetBound m f s C) {x : D} (hx : x ∈ s) : 0 ≤ C :=
   (norm_nonneg _).trans (hf 0 (Nat.zero_le _) x hx)
 
+/--
+@isnad1 id=le.2h7v.s6.de3c8afb4b17 from=translated src=- shape=1e0b9fc0 vocab=f512cbd9
+-/
 theorem FiniteJetBound.norm_le {m : ℕ} {f : D → E} {s : Set D} {C : ℝ}
     (hf : FiniteJetBound m f s C) {x : D} (hx : x ∈ s) : ‖f x‖ ≤ C := by
   simpa only [norm_iteratedFDeriv_zero] using hf 0 (Nat.zero_le _) x hx
 
-/-- Taking a genuine Fréchet derivative consumes one derivative of the bound.-/
+/-- Taking a genuine Fréchet derivative consumes one derivative of the bound.
+@isnad1 id=finiteje.1h6v.s8.83334f10fc2d from=translated src=- shape=b2262eea vocab=f71471a9
+-/
 theorem FiniteJetBound.fderiv {m : ℕ} {f : D → E} {s : Set D} {C : ℝ}
     (hf : FiniteJetBound (m + 1) f s C) :
     FiniteJetBound m (fderiv ℝ f) s C := by
@@ -61,6 +75,9 @@ theorem FiniteJetBound.fderiv {m : ℕ} {f : D → E} {s : Set D} {C : ℝ}
   rw [norm_iteratedFDeriv_fderiv]
   exact hf (n + 1) (Nat.add_le_add_right hn 1) x hx
 
+/--
+@isnad1 id=alljetbo.1h5v.s8.7c4cadea5136 from=translated src=- shape=3dfa033e vocab=d1c59aeb
+-/
 theorem AllJetBound.fderiv {f : D → E} {s : Set D} {C : ℕ → ℝ}
     (hf : AllJetBound f s C) :
     AllJetBound (fderiv ℝ f) s (fun n => C (n + 1)) := by
@@ -68,7 +85,9 @@ theorem AllJetBound.fderiv {f : D → E} {s : Set D} {C : ℕ → ℝ}
   rw [norm_iteratedFDeriv_fderiv]
   exact hf (n + 1) x hx
 
-/-- Addition in a finite `C^m` bound, on an arbitrary open domain.-/
+/-- Addition in a finite `C^m` bound, on an arbitrary open domain.
+@isnad1 id=finiteje.5h8v.s7.dd805b67717f from=translated src=- shape=ed71217a vocab=9a4e1cda
+-/
 theorem FiniteJetBound.add {m : ℕ} {f g : D → E} {s : Set D} {A B : ℝ}
     (hs : IsOpen s) (hf : ContDiffOn ℝ m f s) (hg : ContDiffOn ℝ m g s)
     (hA : FiniteJetBound m f s A) (hB : FiniteJetBound m g s B) :
@@ -81,7 +100,9 @@ theorem FiniteJetBound.add {m : ℕ} {f g : D → E} {s : Set D} {A B : ℝ}
   rw [fun_iteratedFDeriv_add_apply hfn hgn]
   exact (norm_add_le _ _).trans (add_le_add (hA n hn x hx) (hB n hn x hx))
 
-/-- Mathlib's Leibniz inequality stated with ambient derivatives on an open set.-/
+/-- Mathlib's Leibniz inequality stated with ambient derivatives on an open set.
+@isnad1 id=le.5h11v.s10.7c8c1d5c2079 from=translated src=- shape=b3af471c vocab=567942be
+-/
 theorem norm_iteratedFDeriv_bilinear_le_on (B : E →L[ℝ] F →L[ℝ] G)
     {f : D → E} {g : D → F} {s : Set D} {N : WithTop ℕ∞}
     (hs : IsOpen s) (hf : ContDiffOn ℝ N f s) (hg : ContDiffOn ℝ N g s)
@@ -95,7 +116,9 @@ theorem norm_iteratedFDeriv_bilinear_le_on (B : E →L[ℝ] F →L[ℝ] G)
   rw [iteratedFDerivWithin_of_isOpen _ hs hx] at h
   simpa only [hf', hg'] using h
 
-/-- The scalar Leibniz inequality on an open set, with ambient derivatives.-/
+/-- The scalar Leibniz inequality on an open set, with ambient derivatives.
+@isnad1 id=le.5h7v.s9.1c744038d019 from=translated src=- shape=eed549db vocab=8f7aba8f
+-/
 theorem norm_iteratedFDeriv_mul_le_on {f g : D → ℝ} {s : Set D}
     {N : WithTop ℕ∞} (hs : IsOpen s) (hf : ContDiffOn ℝ N f s)
     (hg : ContDiffOn ℝ N g s) {x : D} (hx : x ∈ s) {n : ℕ} (hn : n ≤ N) :
@@ -136,7 +159,9 @@ private theorem binomial_norm_sum_le {m n : ℕ} {f : D → E} {g : D → F}
       exact mul_le_mul_of_nonneg_right
         (mul_le_mul_of_nonneg_right (pow_le_pow_right₀ (by norm_num) hn) hA0) hB0
 
-/-- A bounded bilinear map obeys the explicit finite-order Leibniz bound.-/
+/-- A bounded bilinear map obeys the explicit finite-order Leibniz bound.
+@isnad1 id=finiteje.5h11v.s10.294c1c74d319 from=translated src=- shape=21dd2039 vocab=c14be826
+-/
 theorem FiniteJetBound.bilinear {m : ℕ} (B : E →L[ℝ] F →L[ℝ] G)
     {f : D → E} {g : D → F} {s : Set D} {A C : ℝ}
     (hs : IsOpen s) (hf : ContDiffOn ℝ m f s) (hg : ContDiffOn ℝ m g s)
@@ -151,7 +176,9 @@ theorem FiniteJetBound.bilinear {m : ℕ} (B : E →L[ℝ] F →L[ℝ] G)
       mul_le_mul_of_nonneg_left (binomial_norm_sum_le hA hC hn hx) (norm_nonneg B)
     _ = _ := by ring
 
-/-- Scalar multiplication has bilinear norm at most one, giving constant `2^m`.-/
+/-- Scalar multiplication has bilinear norm at most one, giving constant `2^m`.
+@isnad1 id=finiteje.5h7v.s7.9a538bee0841 from=translated src=- shape=e33d14ca vocab=b87d574d
+-/
 theorem FiniteJetBound.mul {m : ℕ} {f g : D → ℝ} {s : Set D} {A B : ℝ}
     (hs : IsOpen s) (hf : ContDiffOn ℝ m f s) (hg : ContDiffOn ℝ m g s)
     (hA : FiniteJetBound m f s A) (hB : FiniteJetBound m g s B) :
@@ -160,7 +187,9 @@ theorem FiniteJetBound.mul {m : ℕ} {f g : D → ℝ} {s : Set D} {A B : ℝ}
   exact (norm_iteratedFDeriv_mul_le_on hs hf hg hx (by exact_mod_cast hn)).trans
     (binomial_norm_sum_le hA hB hn hx)
 
-/-- Evaluation of an operator-valued field has the same `2^m` product bound.-/
+/-- Evaluation of an operator-valued field has the same `2^m` product bound.
+@isnad1 id=finiteje.5h9v.s9.e4c94dec3dbe from=translated src=- shape=4ced2de8 vocab=3c6df453
+-/
 theorem FiniteJetBound.clm_apply {m : ℕ} {f : D → E →L[ℝ] F} {g : D → E}
     {s : Set D} {A B : ℝ} (hs : IsOpen s)
     (hf : ContDiffOn ℝ m f s) (hg : ContDiffOn ℝ m g s)
@@ -175,7 +204,9 @@ theorem FiniteJetBound.clm_apply {m : ℕ} {f : D → E →L[ℝ] F} {g : D → 
   simp only [hf', hg'] at h
   exact h.trans (binomial_norm_sum_le hA hB hn hx)
 
-/-- The transport expression `(Dg) f` uses one extra derivative of `g`.-/
+/-- The transport expression `(Dg) f` uses one extra derivative of `g`.
+@isnad1 id=finiteje.5h8v.s8.68b59ca6bb67 from=translated src=- shape=7f25f2b2 vocab=2c3c3925
+-/
 theorem FiniteJetBound.transport {m : ℕ} {f : D → D} {g : D → E}
     {s : Set D} {A B : ℝ} (hs : IsOpen s)
     (hf : ContDiffOn ℝ m f s) (hg : ContDiffOn ℝ (m + 1) g s)
@@ -185,7 +216,9 @@ theorem FiniteJetBound.transport {m : ℕ} {f : D → D} {g : D → E}
     hg.fderiv_of_isOpen hs (by simp)
   exact FiniteJetBound.clm_apply hs hg' hf hB.fderiv hA
 
-/-- The actual second Fréchet derivative consumes two orders of a finite bound.-/
+/-- The actual second Fréchet derivative consumes two orders of a finite bound.
+@isnad1 id=finiteje.1h6v.s10.3f92065d9d10 from=translated src=- shape=7889b5bc vocab=cb5e4bd3
+-/
 theorem FiniteJetBound.secondFDeriv {m : ℕ} {f : D → E} {s : Set D} {C : ℝ}
     (hf : FiniteJetBound (m + 2) f s C) :
     FiniteJetBound m (_root_.fderiv ℝ (_root_.fderiv ℝ f)) s C :=
@@ -209,6 +242,9 @@ private theorem binomial_norm_sum_le_profile {f : D → E} {g : D → F}
   · exact norm_nonneg _
   · exact mul_nonneg (Nat.cast_nonneg _) ((norm_nonneg _).trans (hA i x hx))
 
+/--
+@isnad1 id=alljetbo.5h7v.s7.22fdac249b5d from=translated src=- shape=c416b7e5 vocab=999bb123
+-/
 theorem AllJetBound.add {f g : D → E} {s : Set D} {A B : ℕ → ℝ}
     (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s) (hg : ContDiffOn ℝ ∞ g s)
     (hA : AllJetBound f s A) (hB : AllJetBound g s B) :
@@ -222,7 +258,9 @@ theorem AllJetBound.add {f g : D → E} {s : Set D} {A B : ℕ → ℝ}
   exact (norm_add_le _ _).trans (add_le_add (hA n x hx) (hB n x hx))
 
 /-- All-order bilinear closure with the full binomial profile, rather than a
-constant uniform in derivative order.-/
+constant uniform in derivative order.
+@isnad1 id=alljetbo.5h10v.s10.d8a932f771ea from=translated src=- shape=4e567485 vocab=6fda45bb
+-/
 theorem AllJetBound.bilinear (L : E →L[ℝ] F →L[ℝ] G)
     {f : D → E} {g : D → F} {s : Set D} {A B : ℕ → ℝ}
     (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s) (hg : ContDiffOn ℝ ∞ g s)
@@ -233,6 +271,9 @@ theorem AllJetBound.bilinear (L : E →L[ℝ] F →L[ℝ] G)
     (ENat.natCast_le_of_coe_top_le_withTop le_rfl n)).trans
     (mul_le_mul_of_nonneg_left (binomial_norm_sum_le_profile hA hB n hx) (norm_nonneg L))
 
+/--
+@isnad1 id=alljetbo.5h6v.s7.095376b5bda7 from=translated src=- shape=3f6cbf74 vocab=f5cd7143
+-/
 theorem AllJetBound.mul {f g : D → ℝ} {s : Set D} {A B : ℕ → ℝ}
     (hs : IsOpen s) (hf : ContDiffOn ℝ ∞ f s) (hg : ContDiffOn ℝ ∞ g s)
     (hA : AllJetBound f s A) (hB : AllJetBound g s B) :
@@ -242,6 +283,9 @@ theorem AllJetBound.mul {f g : D → ℝ} {s : Set D} {A B : ℕ → ℝ}
     (ENat.natCast_le_of_coe_top_le_withTop le_rfl n)).trans
     (binomial_norm_sum_le_profile hA hB n hx)
 
+/--
+@isnad1 id=eq.0h5v.s6.bf917beeffeb from=translated src=- shape=355e2506 vocab=e77d01d5
+-/
 theorem leibnizProfile_scale (A B : ℕ → ℝ) (a b : ℝ) (n : ℕ) :
     leibnizProfile (fun i => A i * a) (fun i => B i * b) n =
       leibnizProfile A B n * (a * b) := by
@@ -251,7 +295,9 @@ theorem leibnizProfile_scale (A B : ℕ → ℝ) (a b : ℝ) (n : ℕ) :
   intro i _
   ring
 
-/-- Exact exponent addition in the finite product bound.-/
+/-- Exact exponent addition in the finite product bound.
+@isnad1 id=finiteje.6h10v.s8.5456d851d983 from=translated src=- shape=b89b1aa0 vocab=7e81828b
+-/
 theorem FiniteJetBound.mul_rpow {m : ℕ} {f g : D → ℝ} {s : Set D}
     {A B ε α β : ℝ} (hε : 0 < ε) (hs : IsOpen s)
     (hf : ContDiffOn ℝ m f s) (hg : ContDiffOn ℝ m g s)
@@ -265,7 +311,9 @@ theorem FiniteJetBound.mul_rpow {m : ℕ} {f g : D → ℝ} {s : Set D}
   ring
 
 /-- The all-order product estimate preserves the sum of real decay exponents;
-the output constants are explicitly the binomial convolution of input constants.-/
+the output constants are explicitly the binomial convolution of input constants.
+@isnad1 id=alljetbo.6h9v.s7.12fa13dc42b8 from=translated src=- shape=e65b64f8 vocab=e31f2a13
+-/
 theorem AllJetBound.mul_rpow {f g : D → ℝ} {s : Set D}
     {A B : ℕ → ℝ} {ε α β : ℝ} (hε : 0 < ε) (hs : IsOpen s)
     (hf : ContDiffOn ℝ ∞ f s) (hg : ContDiffOn ℝ ∞ g s)
@@ -278,7 +326,9 @@ theorem AllJetBound.mul_rpow {f g : D → ℝ} {s : Set D}
   simpa only [leibnizProfile_scale, Real.rpow_add hε] using h n x hx
 
 /-- Quantitative change of a general bounded bilinear nonlinearity.  The three
-terms are the two cross interactions and the quadratic perturbation.-/
+terms are the two cross interactions and the quadratic perturbation.
+@isnad1 id=finiteje.9h15v.s11.a72bc5cb4c9e from=translated src=- shape=1722e05f vocab=4761bce0
+-/
 theorem FiniteJetBound.bilinear_perturbation {m : ℕ} (L : E →L[ℝ] F →L[ℝ] G)
     {f u : D → E} {g v : D → F} {s : Set D} {A U B V : ℝ}
     (hs : IsOpen s) (hf : ContDiffOn ℝ m f s) (hu : ContDiffOn ℝ m u s)

@@ -32,11 +32,16 @@ def radialInverseCoeff (m : ℕ) (f : ℕ → ℝ) : ℕ → ℝ
   | 0 => 0
   | n + 1 => f n / (((n : ℝ) + 1) * ((n : ℝ) + m))
 
+/--
+@isnad1 id=eq.0h2v.s4.e63158f9228e from=translated src=- shape=0d0f7988 vocab=a8586d93
+-/
 @[simp] theorem radialInverseCoeff_zero (m : ℕ) (f : ℕ → ℝ) :
     radialInverseCoeff m f 0 = 0 := rfl
 
 /-- For positive `m`, the stated shift really inverts the formal radial
-operator.  No assertion about convergence is implicit in this theorem.-/
+operator.  No assertion about convergence is implicit in this theorem.
+@isnad1 id=eq.1h3v.s4.4819d18b0ead from=translated src=- shape=c3959900 vocab=ff11af4c
+-/
 theorem radialOperator_inverse (m : ℕ) (hm : 0 < m) (f : ℕ → ℝ) (n : ℕ) :
     radialOperatorCoeff m (radialInverseCoeff m f) n = f n := by
   have hm' : (0 : ℝ) < m := Nat.cast_pos.mpr hm
@@ -50,10 +55,15 @@ theorem radialOperator_inverse (m : ℕ) (hm : 0 < m) (f : ℕ → ℝ) (n : ℕ
 def profileCoeff (χ : ℝ) (n : ℕ) : ℝ :=
   (-χ / 2) ^ n / ((n.factorial : ℝ) * ((n + 1).factorial : ℝ))
 
+/--
+@isnad1 id=eq.0h1v.s4.711b37aeacc7 from=translated src=- shape=0e0c2bda vocab=e1d4767a
+-/
 @[simp] theorem profileCoeff_zero (χ : ℝ) : profileCoeff χ 0 = 1 := by
   norm_num [profileCoeff]
 
-/-- Exact recurrence for the displayed regular series.-/
+/-- Exact recurrence for the displayed regular series.
+@isnad1 id=eq.0h2v.s6.23cd52e61149 from=translated src=- shape=5fceb1f9 vocab=7c488799
+-/
 theorem profileCoeff_recurrence (χ : ℝ) (n : ℕ) :
     2 * ((n : ℝ) + 1) * ((n : ℝ) + 2) * profileCoeff χ (n + 1) =
       -χ * profileCoeff χ n := by
@@ -65,14 +75,18 @@ theorem profileCoeff_recurrence (χ : ℝ) (n : ℕ) :
   field_simp; ring
 
 /-- The formal series solves the leading angular equation coefficient by
-coefficient. This does not identify an analytic solution.-/
+coefficient. This does not identify an analytic solution.
+@isnad1 id=eq.0h2v.s5.506368afb7e7 from=translated src=- shape=5bfeae96 vocab=245773de
+-/
 theorem profileCoeff_scaled_equation (χ : ℝ) (n : ℕ) :
     2 * radialOperatorCoeff 2 (profileCoeff χ) n = -χ * profileCoeff χ n := by
   simpa only [radialOperatorCoeff, Nat.cast_ofNat, mul_assoc] using
     profileCoeff_recurrence χ n
 
 /-- The coefficient transformation for the formal combination `f + Yf'`
-is exactly the factorial-square series used for the sign test.-/
+is exactly the factorial-square series used for the sign test.
+@isnad1 id=eq.0h2v.s6.afd5a43543c9 from=translated src=- shape=b62cc7be vocab=bd30a941
+-/
 theorem weighted_profileCoeff (χ : ℝ) (n : ℕ) :
     ((n : ℝ) + 1) * profileCoeff χ n =
       (-χ / 2) ^ n / (n.factorial : ℝ) ^ 2 := by
@@ -90,7 +104,9 @@ def quarticUpper (t : ℝ) : ℝ :=
   1 - t + t ^ 2 / 4 - t ^ 3 / 36 + t ^ 4 / 576
 
 /-- A rational positivity certificate for the lower truncation on
-`t ≤ 2.05`; the natural application also has `t ≥ 0`.-/
+`t ≤ 2.05`; the natural application also has `t ≥ 0`.
+@isnad1 id=lt.1h1v.s5.f54ab637edaf from=translated src=- shape=bea65201 vocab=74d8c4e5
+-/
 theorem cubicLower_gt_quarter (t : ℝ) (ht : t ≤ 41 / 20) :
     1 / 4 < cubicLower t := by
   have hd : 0 ≤ 41 / 20 - t := sub_nonneg.mpr ht
@@ -108,7 +124,9 @@ theorem cubicLower_gt_quarter (t : ℝ) (ht : t ≤ 41 / 20) :
   nlinarith
 
 /-- A direct rational verification of the numerical strict inequality
-used for the initial cone margin.-/
+used for the initial cone margin.
+@isnad1 id=lt.2h1v.s6.421a8105cba2 from=translated src=- shape=fdf52294 vocab=a21ef5ff
+-/
 theorem quarticUpper_lt_neg_eighteen_hundredths
     (t : ℝ) (hlo : 99 / 50 ≤ t) (hhi : t ≤ 2) :
     quarticUpper t < -(18 / 100) := by
@@ -123,7 +141,9 @@ theorem quarticUpper_lt_neg_eighteen_hundredths
   nlinarith
 
 /-- The first four actual displayed series terms, for a concrete link
-between the coefficient calculation and the lower polynomial.-/
+between the coefficient calculation and the lower polynomial.
+@isnad1 id=eq.0h2v.s7.d1dba3a19417 from=translated src=- shape=f5a26636 vocab=889683e0
+-/
 theorem first_four_terms_eq_cubic (χ Y : ℝ) :
     profileCoeff χ 0 + profileCoeff χ 1 * Y +
       profileCoeff χ 2 * Y ^ 2 + profileCoeff χ 3 * Y ^ 3 =
@@ -132,7 +152,9 @@ theorem first_four_terms_eq_cubic (χ Y : ℝ) :
   ring
 
 /-- The first five terms of the formal `f + Yf'` series give exactly the
-quartic sign-test polynomial.-/
+quartic sign-test polynomial.
+@isnad1 id=eq.0h2v.s7.e2cba9ff3afa from=translated src=- shape=f191e39f vocab=c592f005
+-/
 theorem first_five_weighted_terms_eq_quartic (χ Y : ℝ) :
     profileCoeff χ 0 + 2 * profileCoeff χ 1 * Y +
       3 * profileCoeff χ 2 * Y ^ 2 + 4 * profileCoeff χ 3 * Y ^ 3 +
@@ -143,9 +165,15 @@ theorem first_five_weighted_terms_eq_quartic (χ Y : ℝ) :
 /-- The leading axial profile displayed in the scaled construction.-/
 def leadingAxial (Z L Y : ℝ) : ℝ := -Y * Z / (2 * L)
 
+/--
+@isnad1 id=eq.0h2v.s4.50a43c0f9b17 from=translated src=- shape=9bf57cd7 vocab=2df5ca29
+-/
 theorem leadingAxial_zero (Z L : ℝ) : leadingAxial Z L 0 = 0 := by
   simp [leadingAxial]
 
+/--
+@isnad1 id=hasderiv.0h3v.s6.5d1ee907c2d0 from=translated src=- shape=f88d00b4 vocab=331abd3f
+-/
 theorem hasDerivAt_leadingAxial (Z L Y : ℝ) :
     HasDerivAt (leadingAxial Z L) (-Z / (2 * L)) Y := by
   have hfun : leadingAxial Z L = fun x : ℝ => (-Z / (2 * L)) * x := by
@@ -155,18 +183,24 @@ theorem hasDerivAt_leadingAxial (Z L Y : ℝ) :
   rw [hfun]
   simpa only [id_eq, mul_one] using (hasDerivAt_id Y).const_mul (-Z / (2 * L))
 
-/-- The derivative of the linear leading axial solution is constant.-/
+/-- The derivative of the linear leading axial solution is constant.
+@isnad1 id=hasderiv.0h3v.s6.d3f57e5fc5da from=translated src=- shape=afd78ee0 vocab=4fa0b883
+-/
 theorem hasDerivAt_leadingAxial_derivative (Z L Y : ℝ) :
     HasDerivAt (fun _ : ℝ => -Z / (2 * L)) 0 Y :=
   hasDerivAt_const Y _
 
-/-- The derivative as a function, permitting a second differentiation.-/
+/-- The derivative as a function, permitting a second differentiation.
+@isnad1 id=eq.0h2v.s6.f1a1de6668e5 from=translated src=- shape=a03ac120 vocab=042b8939
+-/
 theorem deriv_leadingAxial (Z L : ℝ) :
     deriv (leadingAxial Z L) = fun _ : ℝ => -Z / (2 * L) := by
   funext Y
   exact (hasDerivAt_leadingAxial Z L Y).deriv
 
-/-- The linear leading axial profile satisfies the actual scaled ODE.-/
+/-- The linear leading axial profile satisfies the actual scaled ODE.
+@isnad1 id=eq.1h3v.s7.5ce58f208118 from=translated src=- shape=70fa3e99 vocab=56fb5b64
+-/
 theorem leadingAxial_scaled_equation (Z L Y : ℝ) (hL : L ≠ 0) :
     2 * (Y * deriv (deriv (leadingAxial Z L)) Y + deriv (leadingAxial Z L) Y) =
       -Z / L := by

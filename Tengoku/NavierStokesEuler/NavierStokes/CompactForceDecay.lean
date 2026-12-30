@@ -30,6 +30,9 @@ def unitCube : Set Space :=
   (WithLp.equiv 2 (Fin 3 → ℝ)).symm ''
     Set.pi univ (fun _ : Fin 3 => Icc (0 : ℝ) 1)
 
+/--
+@isnad1 id=iscompac.0h0v.s5.9ac9e519f6f4 from=translated src=- shape=25b03439 vocab=c2b596ad
+-/
 theorem isCompact_unitCube : IsCompact unitCube := by
   exact (isCompact_univ_pi (fun _ : Fin 3 => isCompact_Icc)).image
     (PiLp.continuous_toLp 2 (fun _ : Fin 3 => ℝ))
@@ -38,6 +41,9 @@ theorem isCompact_unitCube : IsCompact unitCube := by
 def integerShift (n : Fin 3 → ℤ) : Space :=
   ∑ i : Fin 3, n i • coordinateVector i
 
+/--
+@isnad1 id=eq.0h2v.s6.a119af3dfce5 from=translated src=- shape=93a4c613 vocab=5a533d63
+-/
 @[simp] theorem integerShift_apply (n : Fin 3 → ℤ) (j : Fin 3) :
     integerShift n j = (n j : ℝ) := by
   change (EuclideanSpace.proj j) (integerShift n) = _
@@ -47,11 +53,17 @@ def integerShift (n : Fin 3 → ℤ) : Space :=
 def fractionalPoint (x : Space) : Space :=
   (WithLp.equiv 2 (Fin 3 → ℝ)).symm (fun i => Int.fract (x i))
 
+/--
+@isnad1 id=mem.0h1v.s3.5c7a2bef4691 from=translated src=- shape=ca401064 vocab=3feb91a8
+-/
 theorem fractionalPoint_mem_unitCube (x : Space) : fractionalPoint x ∈ unitCube := by
   refine ⟨fun i => Int.fract (x i), ?_, rfl⟩
   intro i _
   exact ⟨Int.fract_nonneg _, (Int.fract_lt_one _).le⟩
 
+/--
+@isnad1 id=eq.0h1v.s6.001b18adfa98 from=translated src=- shape=d897138a vocab=dbb515d0
+-/
 theorem fractionalPoint_eq_sub (x : Space) :
     fractionalPoint x = x - integerShift (fun i => Int.floor (x i)) := by
   ext i
@@ -61,6 +73,9 @@ theorem fractionalPoint_eq_sub (x : Space) :
 
 variable {V : Type*}
 
+/--
+@isnad1 id=periodic.1h4v.s6.aa3cab8e15cc from=translated src=- shape=83eae67a vocab=94be6489
+-/
 theorem periodic_integerShift {g : SpaceTime → V}
     (hg : UnitSpatialPeriodsOn univ g) (t : ℝ) (n : Fin 3 → ℤ) :
     Function.Periodic (fun x : Space => g (t, x)) (integerShift n) := by
@@ -75,7 +90,9 @@ theorem periodic_integerShift {g : SpaceTime → V}
       exact ((hbase i).zsmul (n i)).add_period ih
   exact hs Finset.univ
 
-/-- All points have the same field value as a point in the closed unit cube.-/
+/-- All points have the same field value as a point in the closed unit cube.
+@isnad1 id=eq.1h4v.s5.9b922be8225b from=translated src=- shape=949b8ad3 vocab=834f587a
+-/
 theorem periodic_fractionalPoint {g : SpaceTime → V}
     (hg : UnitSpatialPeriodsOn univ g) (t : ℝ) (x : Space) :
     g (t, fractionalPoint x) = g (t, x) := by
@@ -87,7 +104,9 @@ section Normed
 variable [NormedAddCommGroup V]
 
 /-- A bound for a continuous periodic field on a compact interval follows
-from compactness of the interval times the actual fundamental cube.-/
+from compactness of the interval times the actual fundamental cube.
+@isnad1 id=ex.2h4v.s7.99c3760a01b1 from=translated src=- shape=0df2724a vocab=7e77db21
+-/
 theorem periodic_bound_on_timeInterval {g : SpaceTime → V}
     (hg : Continuous g) (hper : UnitSpatialPeriodsOn univ g) (a b : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ t ∈ Icc a b, ∀ x : Space, ‖g (t, x)‖ ≤ C := by
@@ -102,7 +121,9 @@ theorem periodic_bound_on_timeInterval {g : SpaceTime → V}
 variable [NormedSpace ℝ V]
 
 /-- Unit spatial periods pass to the full derivative tensor, including all
-time and mixed derivatives. No derivative bound is assumed here.-/
+time and mixed derivatives. No derivative bound is assumed here.
+@isnad1 id=unitspat.1h3v.s9.bec17882be70 from=translated src=- shape=bdceeaf6 vocab=fccc9b51
+-/
 theorem iteratedFDeriv_periods {f : SpaceTime → V}
     (hf : UnitSpatialPeriodsOn univ f) (m : ℕ) :
     UnitSpatialPeriodsOn univ (iteratedFDeriv ℝ m f) := by
@@ -117,7 +138,9 @@ theorem iteratedFDeriv_periods {f : SpaceTime → V}
   simpa using hd.symm
 
 /-- Differentiation is local: every full derivative vanishes at times strictly
-after a uniform zero-tail threshold, including derivative order zero.-/
+after a uniform zero-tail threshold, including derivative order zero.
+@isnad1 id=eq.2h6v.s10.3ce8ddb59830 from=translated src=- shape=7b53c901 vocab=28125097
+-/
 theorem iteratedFDeriv_eq_zero_after {f : SpaceTime → V} {T : ℝ}
     (hzero : ∀ t : ℝ, T ≤ t → ∀ x : Space, f (t, x) = 0)
     (m : ℕ) {t : ℝ} (ht : T < t) (x : Space) :
@@ -136,7 +159,9 @@ end Normed
 
 /-- Every actual full derivative has arbitrary polynomial decay. The input
 smoothness and periods are global; compact future time support is the exact
-notion from the PDE specification.-/
+notion from the PDE specification.
+@isnad1 id=ex.4h3v.s10.dd4fb2437e3a from=translated src=- shape=e2827e91 vocab=d878262e
+-/
 theorem iteratedFDeriv_decay (f : VelocityField)
     (hf : ContDiff ℝ ∞ f) (hper : UnitSpatialPeriodsOn univ f)
     (hsupport : CompactFutureTimeSupport f) (m : ℕ) (K : ℝ) (hK : 0 ≤ K) :
@@ -172,6 +197,9 @@ theorem iteratedFDeriv_decay (f : VelocityField)
 def spacetimeCoordinate : Fin 4 → SpaceTime :=
   Fin.cases (1, 0) (fun i : Fin 3 => (0, coordinateVector i))
 
+/--
+@isnad1 id=eq.0h1v.s6.86beaf24e963 from=translated src=- shape=8ce4ba95 vocab=9ec65d95
+-/
 @[simp] theorem norm_spacetimeCoordinate (i : Fin 4) : ‖spacetimeCoordinate i‖ = 1 := by
   refine Fin.cases ?_ ?_ i
   · simp [spacetimeCoordinate, Prod.norm_def]
@@ -179,7 +207,9 @@ def spacetimeCoordinate : Fin 4 → SpaceTime :=
     simp [spacetimeCoordinate, Prod.norm_def, coordinateVector]
 
 /-- Evaluating a full derivative on coordinate unit vectors, then taking one
-output component, is controlled by its full multilinear operator norm.-/
+output component, is controlled by its full multilinear operator norm.
+@isnad1 id=le.0h5v.s11.969d01f43c5b from=translated src=- shape=5a1bba60 vocab=fc7757fc
+-/
 theorem mixed_component_le_full (f : VelocityField) (m : ℕ) (z : SpaceTime)
     (directions : Fin m → Fin 4) (j : Fin 3) :
     |(iteratedFDeriv ℝ m f z (fun i => spacetimeCoordinate (directions i))) j| ≤
@@ -193,7 +223,9 @@ theorem mixed_component_le_full (f : VelocityField) (m : ℕ) (z : SpaceTime)
   simpa only [Real.norm_eq_abs] using hproj.trans heval
 
 /-- Arbitrary polynomial decay for every coordinate mixed differential of
-every output component, with the same constant as the full derivative bound.-/
+every output component, with the same constant as the full derivative bound.
+@isnad1 id=ex.4h3v.s10.c1fd7f97b9ef from=translated src=- shape=f0c1d053 vocab=7fb4df1a
+-/
 theorem mixed_coordinate_decay (f : VelocityField)
     (hf : ContDiff ℝ ∞ f) (hper : UnitSpatialPeriodsOn univ f)
     (hsupport : CompactFutureTimeSupport f) (m : ℕ) (K : ℝ) (hK : 0 ≤ K) :

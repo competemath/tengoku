@@ -25,6 +25,9 @@ namespace NavierStokes.CauchyRestriction
 
 abbrev Disk (c : ℂ) (r : ℝ) := ↥(closedBall c r)
 
+/--
+@isnad1 id=compacts.0h2v.s5.6cfa8e9aed48 from=translated src=- shape=c57da3d9 vocab=57685bcf
+-/
 instance diskCompactSpace (c : ℂ) (r : ℝ) : CompactSpace (Disk c r) :=
   isCompact_iff_compactSpace.mp (isCompact_closedBall c r)
 
@@ -40,6 +43,9 @@ def restrictionLinear (c : ℂ) {ρ σ : ℝ} (h : ρ ≤ σ) :
   map_add' f g := by ext z; rfl
   map_smul' a f := by ext z; rfl
 
+/--
+@isnad1 id=le.1h5v.s10.0a55cbc3797a from=translated src=- shape=68bb6943 vocab=7bcfc3d8
+-/
 theorem norm_restrictionLinear_le (c : ℂ) {ρ σ : ℝ} (h : ρ ≤ σ)
     (f : C(Disk c σ, E)) : ‖restrictionLinear c h f‖ ≤ ‖f‖ := by
   apply (ContinuousMap.norm_le _ (norm_nonneg f)).2
@@ -52,22 +58,34 @@ def restrictionCLM (c : ℂ) {ρ σ : ℝ} (h : ρ ≤ σ) :
     intro f
     simpa only [one_mul] using norm_restrictionLinear_le c h f)
 
+/--
+@isnad1 id=eq.1h6v.s10.4b5d42f54f00 from=translated src=- shape=5ec6ac97 vocab=0b4dc33b
+-/
 @[simp] theorem restrictionCLM_apply (c : ℂ) {ρ σ : ℝ} (h : ρ ≤ σ)
     (f : C(Disk c σ, E)) (z : Disk c ρ) :
     restrictionCLM c h f z = f ⟨z.1, closedBall_subset_closedBall h z.2⟩ := rfl
 
+/--
+@isnad1 id=eq.2h5v.s10.88c95b9fe9c3 from=translated src=- shape=bcdf444c vocab=5dff15ce
+-/
 theorem restrictionCLM_comp (c : ℂ) {r ρ σ : ℝ} (h₁ : r ≤ ρ) (h₂ : ρ ≤ σ) :
     (restrictionCLM (E := E) c h₁).comp (restrictionCLM c h₂) =
       restrictionCLM c (h₁.trans h₂) := by
   ext f z
   rfl
 
+/--
+@isnad1 id=ne.1h2v.s5.b315c38285dc from=translated src=- shape=dac64d00 vocab=f28ab30f
+-/
 theorem offset_ne_zero {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) : circleMap 0 δ θ ≠ 0 := by
   intro h
   have hn := congrArg norm h
   simp only [norm_circleMap_zero, abs_of_pos hδ, norm_zero] at hn
   exact hδ.ne' hn
 
+/--
+@isnad1 id=mem.1h5v.s6.386d7cdbad23 from=translated src=- shape=6f3c6785 vocab=ab07b6ea
+-/
 theorem translated_mem (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
     (z : Disk c ρ) (θ : ℝ) : z.1 + circleMap 0 (σ - ρ) θ ∈ closedBall c σ := by
   change dist (z.1 + circleMap 0 (σ - ρ) θ) c ≤ σ
@@ -85,6 +103,9 @@ def sample (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ) (θ : ℝ) :
 
 def weight (δ θ : ℝ) : ℂ := I / circleMap 0 δ θ
 
+/--
+@isnad1 id=eq.1h2v.s4.957327559933 from=translated src=- shape=eaa74477 vocab=2265833c
+-/
 theorem norm_weight {δ : ℝ} (hδ : 0 < δ) (θ : ℝ) : ‖weight δ θ‖ = δ⁻¹ := by
   simp [weight, norm_circleMap_zero, abs_of_pos hδ, one_div]
 
@@ -92,6 +113,9 @@ def integrand (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
     (f : C(Disk c σ, E)) (θ : ℝ) : C(Disk c ρ, E) :=
   weight (σ - ρ) θ • f.comp (sample c hgap θ)
 
+/--
+@isnad1 id=le.1h6v.s8.56024c537fd6 from=translated src=- shape=24299324 vocab=8999b8c0
+-/
 theorem norm_integrand_le (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
     (f : C(Disk c σ, E)) (θ : ℝ) :
     ‖integrand c hgap f θ‖ ≤ (σ - ρ)⁻¹ * ‖f‖ := by
@@ -106,6 +130,9 @@ def cauchyMap (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
     (f : C(Disk c σ, E)) : C(Disk c ρ, E) :=
   (2 * Real.pi * I : ℂ)⁻¹ • ∫ θ : ℝ in (0)..(2 * Real.pi), integrand c hgap f θ
 
+/--
+@isnad1 id=eq.1h6v.s9.1ea3edeca155 from=translated src=- shape=71a11437 vocab=9e3a42b4
+-/
 theorem cauchyMap_smul (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
     (a : ℂ) (f : C(Disk c σ, E)) : cauchyMap c hgap (a • f) = a • cauchyMap c hgap f := by
   have heq : integrand c hgap (a • f) = fun θ => a • integrand c hgap f θ := by
@@ -115,6 +142,9 @@ theorem cauchyMap_smul (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
   rw [cauchyMap, heq, intervalIntegral.integral_smul, smul_comm]
   rfl
 
+/--
+@isnad1 id=le.1h5v.s8.f98fb075b0ab from=translated src=- shape=aef348e3 vocab=7a1f0358
+-/
 theorem norm_cauchyMap_le (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
     (f : C(Disk c σ, E)) : ‖cauchyMap c hgap f‖ ≤ (σ - ρ)⁻¹ * ‖f‖ := by
   have hi := intervalIntegral.norm_integral_le_of_norm_le_const
@@ -131,6 +161,9 @@ theorem norm_cauchyMap_le (c : ℂ) {ρ σ : ℝ} (hgap : ρ < σ)
       rw [sub_zero, abs_of_pos Real.two_pi_pos]
       field_simp
 
+/--
+@isnad1 id=le.1h4v.s9.b652c4fc63ed from=translated src=- shape=5a24536b vocab=2ffab219
+-/
 theorem norm_restrictionCLM_le (c : ℂ) {ρ σ : ℝ} (h : ρ ≤ σ) :
     ‖restrictionCLM (E := E) c h‖ ≤ 1 := by
   apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
@@ -140,6 +173,9 @@ theorem norm_restrictionCLM_le (c : ℂ) {ρ σ : ℝ} (h : ρ ≤ σ) :
 
 variable [CompleteSpace E]
 
+/--
+@isnad1 id=le.0h4v.s6.796fbb834f93 from=translated src=- shape=6b70d39e vocab=52d5158e
+-/
 theorem ball_subset_outer (c : ℂ) {ρ σ : ℝ} (z : Disk c ρ) :
     ball (z : ℂ) (σ - ρ) ⊆ ball c σ := by
   intro w hw
@@ -150,6 +186,9 @@ theorem ball_subset_outer (c : ℂ) {ρ σ : ℝ} (z : Disk c ρ) :
     _ = σ := by ring
 
 omit [CompleteSpace E] in
+/--
+@isnad1 id=eq.1h5v.s8.1e170a842e35 from=translated src=- shape=710c1cc5 vocab=e15cf20c
+-/
 theorem circle_kernel_identity {δ : ℝ} (hδ : 0 < δ) (z : ℂ) (θ : ℝ) (v : E) :
     weight δ θ • v = deriv (circleMap z δ) θ •
       ((circleMap z δ θ - z) ^ (-2 : ℤ) • v) := by
@@ -165,6 +204,9 @@ noncomputable def ofContinuousOn (c : ℂ) (r : ℝ) (F : ℂ → E)
   ⟨fun z => F z, hF.domRestrict⟩
 
 omit [NormedSpace ℂ E] [CompleteSpace E] in
+/--
+@isnad1 id=eq.1h5v.s7.f8847b64039c from=translated src=- shape=f3a44992 vocab=ec0146f4
+-/
 @[simp] theorem ofContinuousOn_apply (c : ℂ) (r : ℝ) (F : ℂ → E)
     (hF : ContinuousOn F (closedBall c r)) (z : Disk c r) :
     ofContinuousOn c r F hF z = F z := rfl

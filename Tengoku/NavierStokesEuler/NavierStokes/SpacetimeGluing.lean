@@ -41,11 +41,17 @@ noncomputable def normalIter (s : Set SpaceTime) (f : SpaceTime → V) : ℕ →
   | 0 => f
   | n + 1 => directional s (normalIter s f n) timeVector
 
+/--
+@isnad1 id=contdiff.2h4v.s9.feb4a05cf75f from=translated src=- shape=417546a7 vocab=5517892a
+-/
 theorem directional_contDiffOn {s : Set SpaceTime} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s) (v : SpaceTime) :
     ContDiffOn ℝ ∞ (directional s f v) s :=
   (hf.fderivWithin hs infty_add_one_le).clm_apply contDiffOn_const
 
+/--
+@isnad1 id=contdiff.2h4v.s9.80199035e70f from=translated src=- shape=58bd3579 vocab=5c92e5de
+-/
 theorem normalIter_contDiffOn {s : Set SpaceTime} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s) (n : ℕ) :
     ContDiffOn ℝ ∞ (normalIter s f n) s := by
@@ -54,7 +60,9 @@ theorem normalIter_contDiffOn {s : Set SpaceTime} {f : SpaceTime → V}
   | succ n ih => exact directional_contDiffOn ih hs timeVector
 
 /-- Schwarz's theorem commutes two fixed directional derivatives on a
-regular closed domain; no symmetry of full higher tensors is assumed.-/
+regular closed domain; no symmetry of full higher tensors is assumed.
+@isnad1 id=eq.4h6v.s9.25084270ca4e from=translated src=- shape=e35f31fa vocab=da5cf3b1
+-/
 theorem directional_commute {s : Set SpaceTime} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s)
     (hregular : s ⊆ closure (interior s)) {z : SpaceTime} (hz : z ∈ s)
@@ -74,7 +82,9 @@ theorem directional_commute {s : Set SpaceTime} {f : SpaceTime → V}
     (by simp [minSmoothness_of_isRCLikeNormedField])
     hs (hregular hz) hz).eq w v
 
-/-- Any fixed directional derivative commutes with every normal iterate.-/
+/-- Any fixed directional derivative commutes with every normal iterate.
+@isnad1 id=eqon.3h5v.s9.f8313ff22ec0 from=translated src=- shape=23b7b276 vocab=b47120ff
+-/
 theorem normalIter_directional {s : Set SpaceTime} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f s) (hs : UniqueDiffOn ℝ s)
     (hregular : s ⊆ closure (interior s)) (v : SpaceTime) (n : ℕ) :
@@ -92,7 +102,9 @@ theorem normalIter_directional {s : Set SpaceTime} {f : SpaceTime → V}
     exact directional_commute (normalIter_contDiffOn hf hs n) hs hregular hz v timeVector
 
 /-- The joint normal iterates equal the genuine one-dimensional derivatives
-of the time slice, including at a one-sided boundary.-/
+of the time slice, including at a one-sided boundary.
+@isnad1 id=eqon.2h5v.s8.69e27e09d66b from=translated src=- shape=9a32735a vocab=961ff708
+-/
 theorem time_slice_iteratedDerivWithin {I : Set ℝ} {f : SpaceTime → V}
     (hI : UniqueDiffOn ℝ I) (hf : ContDiffOn ℝ ∞ f (I ×ˢ univ))
     (x : Space) (n : ℕ) :
@@ -116,7 +128,9 @@ theorem time_slice_iteratedDerivWithin {I : Set ℝ} {f : SpaceTime → V}
     exact hderiv.derivWithin (hI t ht)
 
 /-- Matching boundary values gives matching tangential derivatives; together
-with the first normal derivative this determines the full Frechet derivative.-/
+with the first normal derivative this determines the full Frechet derivative.
+@isnad1 id=eq.6h7v.s10.ecacfd583e55 from=translated src=- shape=d9163edb vocab=33e48f69
+-/
 theorem boundary_fderiv_eq {s t : Set SpaceTime} {f g : SpaceTime → V} {T : ℝ}
     (hf : ContDiffOn ℝ ∞ f s) (hg : ContDiffOn ℝ ∞ g t)
     (hBs : ∀ x : Space, (T, x) ∈ s) (hBt : ∀ x : Space, (T, x) ∈ t)
@@ -149,7 +163,9 @@ theorem boundary_fderiv_eq {s t : Set SpaceTime} {f g : SpaceTime → V} {T : �
 
 /-- Matching normal trace functions implies matching normal traces after
 any directional derivative. The proof derives, rather than assumes, the
-necessary tangential and mixed derivative equalities.-/
+necessary tangential and mixed derivative equalities.
+@isnad1 id=eq.9h9v.s10.1f376b991a4f from=translated src=- shape=3a075453 vocab=73efae11
+-/
 theorem normal_match_directional {s t : Set SpaceTime} {f g : SpaceTime → V} {T : ℝ}
     (hf : ContDiffOn ℝ ∞ f s) (hg : ContDiffOn ℝ ∞ g t)
     (hs : UniqueDiffOn ℝ s) (ht : UniqueDiffOn ℝ t)
@@ -168,22 +184,37 @@ theorem normal_match_directional {s t : Set SpaceTime} {f g : SpaceTime → V} {
 abbrev past (T : ℝ) : Set SpaceTime := SpacetimeEndpoint.closedPast T
 def future (T : ℝ) : Set SpaceTime := Ici T ×ˢ univ
 
+/--
+@isnad1 id=uniquedi.0h1v.s7.6bd577044635 from=translated src=- shape=9bb0b988 vocab=e0a6ca5b
+-/
 theorem past_uniqueDiff (T : ℝ) : UniqueDiffOn ℝ (past T) :=
   SpacetimeEndpoint.closedPast_uniqueDiff T
 
+/--
+@isnad1 id=uniquedi.0h1v.s7.15b63f4f2594 from=translated src=- shape=9bb0b988 vocab=f96c5780
+-/
 theorem future_uniqueDiff (T : ℝ) : UniqueDiffOn ℝ (future T) :=
   (uniqueDiffOn_Ici T).prod uniqueDiffOn_univ
 
+/--
+@isnad1 id=le.0h1v.s6.952e73d9f390 from=translated src=- shape=ebaaf0a4 vocab=91f6c034
+-/
 theorem past_regular (T : ℝ) : past T ⊆ closure (interior (past T)) := by
   simp only [past, SpacetimeEndpoint.closedPast, interior_prod_eq, interior_Iic,
     interior_univ, closure_prod_eq, closure_Iio, closure_univ]
   exact Subset.rfl
 
+/--
+@isnad1 id=le.0h1v.s6.71acb8971730 from=translated src=- shape=ebaaf0a4 vocab=8d55eec2
+-/
 theorem future_regular (T : ℝ) : future T ⊆ closure (interior (future T)) := by
   simp only [future, interior_prod_eq, interior_Ici, interior_univ, closure_prod_eq,
     closure_Ioi, closure_univ]
   exact Subset.rfl
 
+/--
+@isnad1 id=eq.0h1v.s4.ff4674a27cad from=translated src=- shape=97726cef vocab=44c99121
+-/
 theorem past_union_future (T : ℝ) : past T ∪ future T = univ := by
   ext z
   simp only [past, SpacetimeEndpoint.closedPast, future, mem_union, mem_prod,
@@ -194,11 +225,17 @@ theorem past_union_future (T : ℝ) : past T ∪ future T = univ := by
 def glue {W : Type*} (T : ℝ) (f g : SpaceTime → W) (z : SpaceTime) : W :=
   if z.1 ≤ T then f z else g z
 
+/--
+@isnad1 id=eqon.0h4v.s4.07110e25c99e from=translated src=- shape=27878aa9 vocab=a53642b3
+-/
 theorem glue_eqOn_past {W : Type*} (T : ℝ) (f g : SpaceTime → W) :
     EqOn (glue T f g) f (past T) := by
   intro z hz
   exact ite_eq_left hz.1
 
+/--
+@isnad1 id=eqon.1h4v.s5.9a3148007f8c from=translated src=- shape=932ae4b0 vocab=76ba7fb8
+-/
 theorem glue_eqOn_future {W : Type*} {T : ℝ} {f g : SpaceTime → W}
     (hvalue : ∀ x : Space, f (T, x) = g (T, x)) :
     EqOn (glue T f g) g (future T) := by
@@ -209,7 +246,9 @@ theorem glue_eqOn_future {W : Type*} {T : ℝ} {f g : SpaceTime → W}
     exact (ite_eq_left le_rfl).trans (hvalue x)
   · exact ite_eq_right h
 
-/-- Actual full Frechet derivatives glue when their boundary values match.-/
+/-- Actual full Frechet derivatives glue when their boundary values match.
+@isnad1 id=hasfderi.4h7v.s11.ddcd82f75273 from=translated src=- shape=f14bac5c vocab=423e3a95
+-/
 theorem hasFDerivAt_glue {T : ℝ} {f g : SpaceTime → V}
     {df dg : SpaceTime → SpaceTime →L[ℝ] V}
     (hf : ∀ z ∈ past T, HasFDerivWithinAt f (df z) (past T) z)
@@ -242,7 +281,9 @@ theorem hasFDerivAt_glue {T : ℝ} {f g : SpaceTime → V}
       (hR (t, x) ⟨hgt.le, mem_univ x⟩).hasFDerivAt hmem
 
 /-- First-order joint gluing needs only value and first normal-derivative
-matching; spatial derivative matching is a consequence.-/
+matching; spatial derivative matching is a consequence.
+@isnad1 id=hasfderi.4h5v.s10.1aa7ff9eee20 from=translated src=- shape=aaf05d93 vocab=43a465ff
+-/
 theorem hasFDerivAt_glue_of_normal {T : ℝ} {f g : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (hg : ContDiffOn ℝ ∞ g (future T))
     (hvalue : ∀ x : Space, f (T, x) = g (T, x))
@@ -260,7 +301,9 @@ theorem hasFDerivAt_glue_of_normal {T : ℝ} {f g : SpaceTime → V}
       (fun x => ⟨mem_Ici.mpr (le_refl T), mem_univ x⟩) hvalue hnormal
 
 /-- Finite-order induction from all matching normal jets. The induction
-keeps the codomain fixed and differentiates in each spacetime direction.-/
+keeps the codomain fixed and differentiates in each spacetime direction.
+@isnad1 id=contdiff.3h5v.s9.1431eaf943ef from=translated src=- shape=0ba3d988 vocab=b6b79dd1
+-/
 theorem contDiff_glue_finite {T : ℝ} {f g : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (hg : ContDiffOn ℝ ∞ g (future T))
     (hmatch : ∀ n : ℕ, ∀ x : Space,
@@ -292,7 +335,9 @@ theorem contDiff_glue_finite {T : ℝ} {f g : SpaceTime → V}
 
 /-- Joint `C∞` gluing, expressed in actual one-sided time-slice jets.
 No matching of mixed Frechet tensors is assumed: it is derived from the
-normal trace functions and Schwarz's theorem.-/
+normal trace functions and Schwarz's theorem.
+@isnad1 id=contdiff.3h4v.s9.d72b7a0ed177 from=translated src=- shape=966ed740 vocab=adf26cf3
+-/
 theorem contDiff_glue {T : ℝ} {f g : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (hg : ContDiffOn ℝ ∞ g (future T))
     (hmatch : ∀ n : ℕ, ∀ x : Space,
@@ -312,6 +357,9 @@ coefficient for the Taylor--Borel construction.-/
 def normalTrace (T : ℝ) (f : SpaceTime → V) (n : ℕ) (x : Space) : V :=
   normalIter (past T) f n (T, x)
 
+/--
+@isnad1 id=contdiff.1h4v.s8.5dba3ecb4b50 from=translated src=- shape=f302c69e vocab=e7f096cc
+-/
 theorem normalTrace_contDiff {T : ℝ} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (n : ℕ) :
     ContDiff ℝ ∞ (normalTrace T f n) := by
@@ -319,12 +367,18 @@ theorem normalTrace_contDiff {T : ℝ} {f : SpaceTime → V}
     (contDiff_const.prodMk contDiff_id : ContDiff ℝ ∞ (fun x : Space => (T, x)))
     (fun x => show (T, x) ∈ past T from ⟨le_refl T, mem_univ x⟩)
 
+/--
+@isnad1 id=eq.1h5v.s8.d10de750fdaf from=translated src=- shape=febafc9d vocab=5c9929ac
+-/
 theorem normalTrace_eq_time_jet {T : ℝ} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (n : ℕ) (x : Space) :
     normalTrace T f n x = iteratedDerivWithin n (fun t => f (t, x)) (Iic T) T :=
   (time_slice_iteratedDerivWithin (uniqueDiffOn_Iic T) hf x n
     (mem_Iic.mpr (le_refl T))).symm
 
+/--
+@isnad1 id=eq.2h6v.s8.97f4b7aa0c8b from=translated src=- shape=e2089755 vocab=660891ee
+-/
 theorem normalTrace_add_period {T : ℝ} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (p : Space)
     (hperiod : ∀ t ≤ T, ∀ x : Space, f (t, x + p) = f (t, x)) (n : ℕ) (x : Space) :
@@ -343,6 +397,9 @@ def smoothExtension (T : ℝ) (f : SpaceTime → V) (hf : ContDiffOn ℝ ∞ f (
   glue T f (SpatialBorelExtension.rightExtension (normalTrace T f)
     (normalTrace_contDiff hf) T)
 
+/--
+@isnad1 id=contdiff.1h3v.s8.37d01165fa1e from=translated src=- shape=9bfd7338 vocab=f0e3f658
+-/
 theorem smoothExtension_contDiff {T : ℝ} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) : ContDiff ℝ ∞ (smoothExtension T f hf) := by
   apply contDiff_glue hf
@@ -353,11 +410,17 @@ theorem smoothExtension_contDiff {T : ℝ} {f : SpaceTime → V}
   exact (normalTrace_eq_time_jet hf n x).symm
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eqon.1h3v.s7.cfaf7438ad30 from=translated src=- shape=a0ae4850 vocab=821d0e32
+-/
 theorem smoothExtension_eqOn_past {T : ℝ} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) : EqOn (smoothExtension T f hf) f (past T) :=
   glue_eqOn_past T f _
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h5v.s8.4f5d36bab455 from=translated src=- shape=b2e00bd8 vocab=d53c730b
+-/
 theorem smoothExtension_zero_from {T : ℝ} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) {t : ℝ} (ht : T + 1 ≤ t) (x : Space) :
     smoothExtension T f hf (t, x) = 0 := by
@@ -366,7 +429,9 @@ theorem smoothExtension_zero_from {T : ℝ} {f : SpaceTime → V}
   exact SpatialBorelExtension.rightExtension_zero_from (normalTrace T f)
     (normalTrace_contDiff hf) T ht x
 
-/-- Every full mixed jet on the past, including the boundary, is preserved.-/
+/-- Every full mixed jet on the past, including the boundary, is preserved.
+@isnad1 id=eq.2h5v.s10.6b9fb467d75e from=translated src=- shape=0f0ecb12 vocab=5b9bc9da
+-/
 theorem smoothExtension_iteratedFDeriv {T : ℝ} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (n : ℕ) {z : SpaceTime} (hz : z ∈ past T) :
     iteratedFDeriv ℝ n (smoothExtension T f hf) z = iteratedFDerivWithin ℝ n f (past T) z := by
@@ -375,6 +440,9 @@ theorem smoothExtension_iteratedFDeriv {T : ℝ} {f : SpaceTime → V}
   exact iteratedFDerivWithin_congr (smoothExtension_eqOn_past hf) hz n
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=eq.2h6v.s8.62740c1bfcaa from=translated src=- shape=fdd57273 vocab=d53c730b
+-/
 theorem smoothExtension_add_period {T : ℝ} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T)) (p : Space)
     (hperiod : ∀ t ≤ T, ∀ x : Space, f (t, x + p) = f (t, x)) (t : ℝ) (x : Space) :
@@ -387,6 +455,9 @@ theorem smoothExtension_add_period {T : ℝ} {f : SpaceTime → V}
       (normalTrace_contDiff hf) T p (normalTrace_add_period hf p hperiod) t x
 
 omit [CompleteSpace V] in
+/--
+@isnad1 id=unitspat.2h3v.s7.4d57c6688754 from=translated src=- shape=9350819f vocab=f4ebb7fb
+-/
 theorem smoothExtension_unit_periods {T : ℝ} {f : SpaceTime → V}
     (hf : ContDiffOn ℝ ∞ f (past T))
     (hperiod : ProblemStatement.UnitSpatialPeriodsOn (Iic T) f) :

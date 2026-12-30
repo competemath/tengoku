@@ -23,6 +23,9 @@ variable {E F G : Type*}
   [NormedAddCommGroup F] [NormedSpace ℝ F]
   [NormedAddCommGroup G] [NormedSpace ℝ G]
 
+/--
+@isnad1 id=eq.0h6v.s7.0ffa76806755 from=translated src=- shape=d5ca7136 vocab=b917f5a4
+-/
 lemma partition_bound_factorization {n : ℕ} (c : OrderedFinpartition n)
     (A B R S : ℝ) :
     (A * S^c.length * (c.length.factorial : ℝ)^2) *

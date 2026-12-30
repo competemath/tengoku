@@ -37,16 +37,25 @@ def coreWeight (ε : ℝ) (n m : ℕ) : ℝ :=
 
 def squareDecay (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1) ^ 2
 
+/--
+@isnad1 id=eq.0h3v.s5.4f7e60d35283 from=translated src=- shape=52db3875 vocab=5e017627
+-/
 theorem weight_eq_core_decay (ε : ℝ) (n m : ℕ) :
     weight ε n m = coreWeight ε n m * squareDecay n * squareDecay m := by
   unfold weight coreWeight squareDecay
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
+/--
+@isnad1 id=lt.0h1v.s3.2f08530043d7 from=translated src=- shape=b9369acb vocab=cfbcc51e
+-/
 theorem squareDecay_pos (n : ℕ) : 0 < squareDecay n := by
   unfold squareDecay
   positivity
 
+/--
+@isnad1 id=lt.1h3v.s4.4632172f6fea from=translated src=- shape=f4002352 vocab=dae1c328
+-/
 theorem coreWeight_pos {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     0 < coreWeight ε n m := by
   unfold coreWeight
@@ -54,16 +63,25 @@ theorem coreWeight_pos {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     exact_mod_cast Nat.choose_pos (by omega : m ≤ n + m)
   positivity
 
+/--
+@isnad1 id=lt.1h3v.s4.a2bc72436614 from=translated src=- shape=f4002352 vocab=376420b6
+-/
 theorem weight_pos {ε : ℝ} (hε : 0 < ε) (n m : ℕ) : 0 < weight ε n m := by
   rw [weight_eq_core_decay]
   exact mul_pos (mul_pos (coreWeight_pos hε n m) (squareDecay_pos n)) (squareDecay_pos m)
 
+/--
+@isnad1 id=le.0h1v.s4.78dcce34cfa1 from=translated src=- shape=490b3ecf vocab=10705e14
+-/
 theorem squareDecay_succ_le (n : ℕ) : squareDecay (n + 1) ≤ squareDecay n := by
   unfold squareDecay
   apply one_div_le_one_div_of_le (by positivity)
   push_cast
   nlinarith [show (0 : ℝ) ≤ n by positivity]
 
+/--
+@isnad1 id=le.0h1v.s5.43c44b436204 from=translated src=- shape=8d73523d vocab=02dbd849
+-/
 theorem squareDecay_le_four_succ (n : ℕ) : squareDecay n ≤ 4 * squareDecay (n + 1) := by
   unfold squareDecay
   have hn : (0 : ℝ) ≤ n := by positivity
@@ -75,7 +93,9 @@ theorem squareDecay_le_four_succ (n : ℕ) : squareDecay n ≤ 4 * squareDecay (
   push_cast
   nlinarith
 
-/-- Elementary telescoping majorant for the square summability estimate.-/
+/-- Elementary telescoping majorant for the square summability estimate.
+@isnad1 id=le.1h1v.s6.ec932e29155f from=translated src=- shape=f3a9c139 vocab=075a0716
+-/
 theorem reciprocal_square_telescope (x : ℝ) (hx : 1 ≤ x) :
     1 / x ^ 2 ≤ 2 / x - 2 / (x + 1) := by
   have hx0 : 0 < x := by linarith
@@ -85,6 +105,9 @@ theorem reciprocal_square_telescope (x : ℝ) (hx : 1 ≤ x) :
   rw [hid, div_le_div_iff₀ (sq_pos_of_pos hx0) (mul_pos hx0 hx1)]
   nlinarith
 
+/--
+@isnad1 id=le.0h1v.s6.214337033206 from=translated src=- shape=4b1eecaf vocab=711fd6e5
+-/
 theorem sum_squareDecay_le (n : ℕ) :
     (∑ i ∈ Finset.range (n + 1), squareDecay i) ≤ 2 - 2 / ((n : ℝ) + 2) := by
   induction n with
@@ -101,12 +124,18 @@ theorem sum_squareDecay_le (n : ℕ) :
       ring_nf at ih htel ⊢
       linarith
 
+/--
+@isnad1 id=le.0h1v.s5.5026f8a984a4 from=translated src=- shape=45684c87 vocab=412cc233
+-/
 theorem sum_squareDecay_le_two (n : ℕ) :
     (∑ i ∈ Finset.range (n + 1), squareDecay i) ≤ 2 := by
   have h := sum_squareDecay_le n
   have hp : 0 ≤ 2 / ((n : ℝ) + 2) := by positivity
   linarith
 
+/--
+@isnad1 id=le.0h2v.s5.854a7559a540 from=translated src=- shape=9a8974e4 vocab=02dbd849
+-/
 theorem squareDecay_product_le (i j : ℕ) :
     squareDecay i * squareDecay j ≤
       2 * squareDecay (i + j) * (squareDecay i + squareDecay j) := by
@@ -123,7 +152,9 @@ theorem squareDecay_product_le (i j : ℕ) :
     field_simp [ne_of_gt hi, ne_of_gt hj, ne_of_gt hij]
   ring
 
-/-- The one-dimensional convolution constant is at most eight.-/
+/-- The one-dimensional convolution constant is at most eight.
+@isnad1 id=le.0h1v.s5.a4e3a4cec3aa from=translated src=- shape=344434f8 vocab=e21122ce
+-/
 theorem squareDecay_convolution_le (n : ℕ) :
     (∑ ij ∈ antidiagonal n, squareDecay ij.1 * squareDecay ij.2) ≤ 8 * squareDecay n := by
   have hsum : (∑ ij ∈ antidiagonal n, squareDecay ij.1 * squareDecay ij.2) ≤
@@ -147,7 +178,9 @@ theorem squareDecay_convolution_le (n : ℕ) :
   have hd := (squareDecay_pos n).le
   nlinarith
 
-/-- A term of Vandermonde's sum gives the binomial estimate used in the norm.-/
+/-- A term of Vandermonde's sum gives the binomial estimate used in the norm.
+@isnad1 id=le.0h4v.s6.9e7553e62f9c from=translated src=- shape=ceae2026 vocab=6e3d1898
+-/
 theorem choose_product_le (i j k l : ℕ) :
     (i + k).choose k * (j + l).choose l ≤ ((i + j) + (k + l)).choose (k + l) := by
   have h := Finset.single_le_sum (fun p (_ : p ∈ antidiagonal (k + l)) =>
@@ -158,6 +191,9 @@ theorem choose_product_le (i j k l : ℕ) :
   rw [hindex] at h
   exact h
 
+/--
+@isnad1 id=eq.0h2v.s5.ccbd5f471323 from=translated src=- shape=d760f63f vocab=517e7d58
+-/
 theorem choose_factorials (k l : ℕ) :
     ((k + l).choose k : ℝ) * (k.factorial : ℝ) * (l.factorial : ℝ) =
       ((k + l).factorial : ℝ) := by
@@ -165,7 +201,9 @@ theorem choose_factorials (k l : ℕ) :
   rw [Nat.add_comm l k, Nat.mul_right_comm] at h
   exact_mod_cast h
 
-/-- The analytic factors respect the Leibniz convolution with constant one.-/
+/-- The analytic factors respect the Leibniz convolution with constant one.
+@isnad1 id=le.1h5v.s6.015c6ff844c1 from=translated src=- shape=1c89f78f vocab=0e6a03ab
+-/
 theorem coreWeight_product_le {ε : ℝ} (hε : 0 < ε) (i j k l : ℕ) :
     ((k + l).choose k : ℝ) * coreWeight ε i k * coreWeight ε j l ≤
       coreWeight ε (i + j) (k + l) := by
@@ -184,7 +222,9 @@ theorem coreWeight_product_le {ε : ℝ} (hε : 0 < ε) (i j k l : ℕ) :
       ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hc hnonneg
 
-/-- Factorial form used only to prove the exact shift identities.-/
+/-- Factorial form used only to prove the exact shift identities.
+@isnad1 id=eq.0h3v.s6.8f38ebb19531 from=translated src=- shape=191f2a98 vocab=796fe490
+-/
 theorem coreWeight_factorial (ε : ℝ) (n m : ℕ) :
     coreWeight ε n m =
       (1 / 20 : ℝ) ^ n * (ε⁻¹) ^ m * ((n + m).factorial : ℝ) / (n.factorial : ℝ) := by
@@ -200,6 +240,9 @@ theorem coreWeight_factorial (ε : ℝ) (n m : ℕ) :
         ((m.factorial : ℝ) * ((n + m).choose m : ℝ) * (n.factorial : ℝ)) := by ring
     _ = _ := by rw [hf]
 
+/--
+@isnad1 id=eq.1h3v.s6.5ecd205be66e from=translated src=- shape=d15a0088 vocab=70a3ad2a
+-/
 theorem coreWeight_radial_identity {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     coreWeight ε n m * ((n : ℝ) + m + 1) =
       20 * ((n : ℝ) + 1) * coreWeight ε (n + 1) m := by
@@ -211,6 +254,9 @@ theorem coreWeight_radial_identity {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
   have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
   field_simp [ne_of_gt hε, hn, hn1]
 
+/--
+@isnad1 id=le.1h3v.s5.53a21e37bea9 from=translated src=- shape=88e8008c vocab=a3ffdb8b
+-/
 theorem coreWeight_radial_le {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     coreWeight ε n m ≤ 20 * coreWeight ε (n + 1) m := by
   have hp : 0 < (n : ℝ) + 1 := by positivity
@@ -226,6 +272,9 @@ theorem coreWeight_radial_le {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
       rw [coreWeight_radial_identity hε]
       ring
 
+/--
+@isnad1 id=eq.1h3v.s6.4c18006243a9 from=translated src=- shape=7e29a580 vocab=c80aa3f1
+-/
 theorem coreWeight_parameter_shift {ε : ℝ} (hε : 0 < ε) (i k : ℕ) :
     coreWeight ε i (k + 1) =
       (20 / ε) * ((i : ℝ) + 1) * coreWeight ε (i + 1) k := by
@@ -238,7 +287,9 @@ theorem coreWeight_parameter_shift {ε : ℝ} (hε : 0 < ε) (i k : ℕ) :
   have he := ne_of_gt hε
   field_simp
 
-/-- A radial shift costs at most the printed factor `4 * 20 = 80`.-/
+/-- A radial shift costs at most the printed factor `4 * 20 = 80`.
+@isnad1 id=le.1h3v.s5.803861c295a1 from=translated src=- shape=88e8008c vocab=3d0d44e9
+-/
 theorem weight_radial_shift {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     weight ε n m ≤ 80 * weight ε (n + 1) m := by
   rw [weight_eq_core_decay, weight_eq_core_decay]
@@ -249,11 +300,16 @@ theorem weight_radial_shift {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
         (squareDecay_pos n).le (mul_nonneg (by norm_num) (coreWeight_pos hε (n + 1) m).le)
     _ = _ := by ring
 
+/--
+@isnad1 id=le.1h3v.s5.7806e2f2e8c6 from=translated src=- shape=37bdd930 vocab=ddffc19a
+-/
 theorem weight_radial_shift_ratio {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     weight ε n m / weight ε (n + 1) m ≤ 80 := by
   exact (div_le_iff₀ (weight_pos hε (n + 1) m)).2 (weight_radial_shift hε n m)
 
-/-- Assigning the output radial shift to a parameter-differentiated factor.-/
+/-- Assigning the output radial shift to a parameter-differentiated factor.
+@isnad1 id=le.1h3v.s6.5c7c62e88b56 from=translated src=- shape=7e29a580 vocab=39521cb7
+-/
 theorem weight_parameter_radial_shift {ε : ℝ} (hε : 0 < ε) (i k : ℕ) :
     weight ε i (k + 1) ≤ (80 / ε) * ((i : ℝ) + 1) * weight ε (i + 1) k := by
   have hc : 0 ≤ (20 / ε) * ((i : ℝ) + 1) * coreWeight ε (i + 1) k := by
@@ -269,6 +325,9 @@ theorem weight_parameter_radial_shift {ε : ℝ} (hε : 0 < ε) (i k : ℕ) :
         (4 * squareDecay (i + 1) * squareDecay k) := mul_le_mul_of_nonneg_left hd hc
     _ = _ := by ring
 
+/--
+@isnad1 id=le.1h3v.s6.da03dd7f42fa from=translated src=- shape=58b3aa8a vocab=39521cb7
+-/
 theorem weight_parameter_radial_shift_ratio {ε : ℝ} (hε : 0 < ε) (i k : ℕ) :
     weight ε i (k + 1) / weight ε (i + 1) k ≤ (80 / ε) * ((i : ℝ) + 1) := by
   exact (div_le_iff₀ (weight_pos hε (i + 1) k)).2 (weight_parameter_radial_shift hε i k)
@@ -279,6 +338,9 @@ def productWeightSum (ε : ℝ) (n m : ℕ) : ℝ :=
   ∑ ij ∈ antidiagonal n, ∑ kl ∈ antidiagonal m,
     (m.choose kl.1 : ℝ) * weight ε ij.1 kl.1 * weight ε ij.2 kl.2
 
+/--
+@isnad1 id=le.1h5v.s6.03363ee55e9e from=translated src=- shape=3bb66e7c vocab=8b35c267
+-/
 theorem weight_product_term_le {ε : ℝ} (hε : 0 < ε) (i j k l : ℕ) :
     ((k + l).choose k : ℝ) * weight ε i k * weight ε j l ≤
       coreWeight ε (i + j) (k + l) * (squareDecay i * squareDecay j) *
@@ -296,7 +358,9 @@ theorem weight_product_term_le {ε : ℝ} (hε : 0 < ε) (i j k l : ℕ) :
       mul_le_mul_of_nonneg_right (coreWeight_product_le hε i j k l) hd
     _ = _ := by ring
 
-/-- The manuscript's uniform algebra constant `64`, with actual finite sums.-/
+/-- The manuscript's uniform algebra constant `64`, with actual finite sums.
+@isnad1 id=le.1h3v.s5.af17603042ea from=translated src=- shape=3a2eff7f vocab=8a1377f8
+-/
 theorem productWeightSum_le {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     productWeightSum ε n m ≤ 64 * weight ε n m := by
   have hsum : productWeightSum ε n m ≤
@@ -340,6 +404,9 @@ def jetProduct (f g : ℕ → ℕ → ℝ) (n m : ℕ) : ℝ :=
   ∑ ij ∈ antidiagonal n, ∑ kl ∈ antidiagonal m,
     (m.choose kl.1 : ℝ) * f ij.1 kl.1 * g ij.2 kl.2
 
+/--
+@isnad1 id=le.7h7v.s7.020caf77bbef from=translated src=- shape=9b56ef88 vocab=d96afd66
+-/
 theorem abs_bilinear_term_le (a x y wx wy F G : ℝ)
     (ha : 0 ≤ a) (hF : 0 ≤ F) (_hG : 0 ≤ G) (hwx : 0 ≤ wx) (_hwy : 0 ≤ wy)
     (hx : |x| ≤ F * wx) (hy : |y| ≤ G * wy) :
@@ -351,6 +418,9 @@ theorem abs_bilinear_term_le (a x y wx wy F G : ℝ)
       mul_le_mul_of_nonneg_left (mul_le_mul hx hy (abs_nonneg y) (mul_nonneg hF hwx)) ha
     _ = _ := by ring
 
+/--
+@isnad1 id=le.1h6v.s6.ed792bc8d68a from=translated src=- shape=5a95886e vocab=b12c75ee
+-/
 theorem abs_double_sum_le {ι κ : Type*} (s : Finset ι) (t : Finset κ)
     (f M : ι → κ → ℝ) (h : ∀ i ∈ s, ∀ k ∈ t, |f i k| ≤ M i k) :
     |∑ i ∈ s, ∑ k ∈ t, f i k| ≤ ∑ i ∈ s, ∑ k ∈ t, M i k := by
@@ -362,7 +432,9 @@ theorem abs_double_sum_le {ι κ : Type*} (s : Finset ι) (t : Finset κ)
       exact (abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum (h i hi))
 
 /-- Uniform coefficient product bound, requiring only the actual coefficient
-bounds on the two input arrays.-/
+bounds on the two input arrays.
+@isnad1 id=le.5h7v.s7.9b083d0f8688 from=translated src=- shape=7da15dde vocab=d7e0fdea
+-/
 theorem jetProduct_bound {ε F G : ℝ} (hε : 0 < ε) (hF : 0 ≤ F) (hG : 0 ≤ G)
     (f g : ℕ → ℕ → ℝ)
     (hf : ∀ n m, |f n m| ≤ F * weight ε n m)
@@ -389,12 +461,17 @@ theorem jetProduct_bound {ε F G : ℝ} (hε : 0 < ε) (hF : 0 ≤ F) (hG : 0 �
 
 def radialDivisor (r n : ℕ) : ℝ := ((n : ℝ) + 1) * ((n : ℝ) + r)
 
+/--
+@isnad1 id=lt.1h2v.s4.7719d10cd764 from=translated src=- shape=c62f519e vocab=f4b98492
+-/
 theorem radialDivisor_pos {r : ℕ} (hr : 1 ≤ r) (n : ℕ) : 0 < radialDivisor r n := by
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
   unfold radialDivisor
   positivity
 
-/-- The extra parameter and dot factors fit inside the regular radial divisor.-/
+/-- The extra parameter and dot factors fit inside the regular radial divisor.
+@isnad1 id=le.2h4v.s6.39a22d446194 from=translated src=- shape=75d4eb5e vocab=eda5d4d4
+-/
 theorem mixed_factors_le_divisor {r n i j : ℕ} (hr : 1 ≤ r) (hij : i + j = n) :
     ((i : ℝ) + 1) * (j : ℝ) ≤ radialDivisor r n := by
   have hi : i + 1 ≤ n + 1 := by omega
@@ -406,6 +483,9 @@ def shiftedProductWeightSum (ε : ℝ) (n m : ℕ) : ℝ :=
   ∑ ij ∈ antidiagonal n, ∑ kl ∈ antidiagonal m,
     (m.choose kl.1 : ℝ) * weight ε (ij.1 + 1) kl.1 * weight ε ij.2 kl.2
 
+/--
+@isnad1 id=le.1h3v.s5.f7d9033f1bab from=translated src=- shape=f2e59857 vocab=710735ca
+-/
 theorem shiftedProductWeightSum_le {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
     shiftedProductWeightSum ε n m ≤ 64 * weight ε (n + 1) m := by
   have hsub : shiftedProductWeightSum ε n m ≤ productWeightSum ε (n + 1) m := by
@@ -419,7 +499,9 @@ theorem shiftedProductWeightSum_le {ε : ℝ} (hε : 0 < ε) (n m : ℕ) :
       (weight_pos hε _ _).le
   exact hsub.trans (productWeightSum_le hε (n + 1) m)
 
-/-- A single mixed term after applying the inverse radial divisor.-/
+/-- A single mixed term after applying the inverse radial divisor.
+@isnad1 id=le.3h8v.s7.ecf05f7db088 from=translated src=- shape=4de43da4 vocab=555852ac
+-/
 theorem mixed_weight_term_le {ε : ℝ} (hε : 0 < ε) {r n i j : ℕ}
     (hr : 1 ≤ r) (hij : i + j = n) (m k l : ℕ) :
     (((m.choose k : ℝ) * j) / radialDivisor r n) * weight ε i (k + 1) * weight ε j l ≤
@@ -450,6 +532,9 @@ def mixedWeightSum (ε : ℝ) (r n m : ℕ) : ℝ :=
     (((m.choose kl.1 : ℝ) * ij.2) / radialDivisor r n) *
       weight ε ij.1 (kl.1 + 1) * weight ε ij.2 kl.2
 
+/--
+@isnad1 id=le.2h4v.s6.447891e66681 from=translated src=- shape=1a8b2f3a vocab=756f6940
+-/
 theorem mixedWeightSum_le {ε : ℝ} (hε : 0 < ε) {r : ℕ} (hr : 1 ≤ r) (n m : ℕ) :
     mixedWeightSum ε r n m ≤ (5120 / ε) * weight ε (n + 1) m := by
   have hsum : mixedWeightSum ε r n m ≤
@@ -480,7 +565,9 @@ def inverseMixedJet (r : ℕ) (f g : ℕ → ℕ → ℝ) (n m : ℕ) : ℝ :=
       f ij.1 (kl.1 + 1) * g ij.2 kl.2
 
 /-- The mixed derivative is bounded after radial inversion, with explicit
-constant 5120/ε. Neither individual derivative is assumed bounded.-/
+constant 5120/ε. Neither individual derivative is assumed bounded.
+@isnad1 id=le.6h8v.s7.391cef71cdda from=translated src=- shape=2356167d vocab=f3ab2ea9
+-/
 theorem inverseMixedJet_bound {ε F G : ℝ} (hε : 0 < ε) (hF : 0 ≤ F) (hG : 0 ≤ G)
     {r : ℕ} (hr : 1 ≤ r) (f g : ℕ → ℕ → ℝ)
     (hf : ∀ n m, |f n m| ≤ F * weight ε n m)
@@ -526,6 +613,9 @@ def parameterPrimitiveJet (f : ℕ → ℕ → ℝ) : ℕ → ℕ → ℝ
   | 0, _ => 0
   | n + 1, m => f n (m + 1) / ((n : ℝ) + 1)
 
+/--
+@isnad1 id=le.3h5v.s6.ad4dc5d83c8f from=translated src=- shape=6164631c vocab=9e467515
+-/
 theorem averageJet_bound {ε F : ℝ} (_hε : 0 < ε) (_hF : 0 ≤ F)
     (f : ℕ → ℕ → ℝ) (hf : ∀ n m, |f n m| ≤ F * weight ε n m) (n m : ℕ) :
     |averageJet f n m| ≤ F * weight ε n m := by
@@ -535,6 +625,9 @@ theorem averageJet_bound {ε F : ℝ} (_hε : 0 < ε) (_hF : 0 ≤ F)
     have hn : (0 : ℝ) ≤ n := by positivity
     linarith)).trans (hf n m)
 
+/--
+@isnad1 id=le.3h5v.s6.e87023369d7f from=translated src=- shape=6360c81b vocab=3489a069
+-/
 theorem primitiveJet_bound {ε F : ℝ} (hε : 0 < ε) (hF : 0 ≤ F)
     (f : ℕ → ℕ → ℝ) (hf : ∀ n m, |f n m| ≤ F * weight ε n m) (n m : ℕ) :
     |primitiveJet f n m| ≤ 80 * F * weight ε n m := by
@@ -550,6 +643,9 @@ theorem primitiveJet_bound {ε F : ℝ} (hε : 0 < ε) (hF : 0 ≤ F)
           mul_le_mul_of_nonneg_left (weight_radial_shift hε n m) hF
         _ = _ := by ring
 
+/--
+@isnad1 id=le.1h2v.s4.8f783c97ac61 from=translated src=- shape=c8a788b1 vocab=a50e14a1
+-/
 theorem radialDivisor_ge_one {r : ℕ} (hr : 1 ≤ r) (n : ℕ) : 1 ≤ radialDivisor r n := by
   have hn : (0 : ℝ) ≤ n := by positivity
   have hr' : (1 : ℝ) ≤ r := by exact_mod_cast hr
@@ -558,6 +654,9 @@ theorem radialDivisor_ge_one {r : ℕ} (hr : 1 ≤ r) (n : ℕ) : 1 ≤ radialDi
   simpa only [one_mul, radialDivisor] using
     (mul_le_mul ha hb (by norm_num : (0 : ℝ) ≤ 1) (by positivity : 0 ≤ (n : ℝ) + 1))
 
+/--
+@isnad1 id=le.4h6v.s6.00011216d53c from=translated src=- shape=65443d21 vocab=edbda5cf
+-/
 theorem regularInverseJet_bound {ε F : ℝ} (hε : 0 < ε) (hF : 0 ≤ F)
     {r : ℕ} (hr : 1 ≤ r) (f : ℕ → ℕ → ℝ)
     (hf : ∀ n m, |f n m| ≤ F * weight ε n m) (n m : ℕ) :
@@ -576,6 +675,9 @@ theorem regularInverseJet_bound {ε F : ℝ} (hε : 0 < ε) (hF : 0 ≤ F)
           mul_le_mul_of_nonneg_left (weight_radial_shift hε n m) hF
         _ = _ := by ring
 
+/--
+@isnad1 id=le.3h5v.s6.4599b91571ac from=translated src=- shape=b5a9d79c vocab=e6efeeb2
+-/
 theorem parameterPrimitiveJet_bound {ε F : ℝ} (hε : 0 < ε) (hF : 0 ≤ F)
     (f : ℕ → ℕ → ℝ) (hf : ∀ n m, |f n m| ≤ F * weight ε n m) (n m : ℕ) :
     |parameterPrimitiveJet f n m| ≤ (80 / ε) * F * weight ε n m := by
@@ -597,6 +699,9 @@ def regularInverseMixedJet (r : ℕ) (f g : ℕ → ℕ → ℝ) : ℕ → ℕ �
   | 0, _ => 0
   | n + 1, m => inverseMixedJet r f g n m
 
+/--
+@isnad1 id=le.6h8v.s7.365ffbbe5829 from=translated src=- shape=c317b611 vocab=3f9f5d22
+-/
 theorem regularInverseMixedJet_bound {ε F G : ℝ}
     (hε : 0 < ε) (hF : 0 ≤ F) (hG : 0 ≤ G) {r : ℕ} (hr : 1 ≤ r)
     (f g : ℕ → ℕ → ℝ)

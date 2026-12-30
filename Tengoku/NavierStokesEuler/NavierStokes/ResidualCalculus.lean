@@ -21,7 +21,9 @@ namespace NavierStokes.ResidualCalculus
 open ProblemStatement Set
 open scoped BigOperators ContDiff
 
-/-- Time differentiation is additive for differentiable velocity time slices.-/
+/-- Time differentiation is additive for differentiable velocity time slices.
+@isnad1 id=eq.2h4v.s9.0ff920fa4bbc from=translated src=- shape=c2957906 vocab=d2f577ee
+-/
 theorem temporalDerivative_add
     (u e : VelocityField) (t : ℝ) (x : Space)
     (hu : DifferentiableAt ℝ (fun s : ℝ => u (s, x)) t)
@@ -32,7 +34,9 @@ theorem temporalDerivative_add
   rw [fderiv_fun_add hu he]
   rfl
 
-/-- The spatial derivative is additive under actual spatial differentiability.-/
+/-- The spatial derivative is additive under actual spatial differentiability.
+@isnad1 id=eq.2h4v.s11.7f63c6d1fa46 from=translated src=- shape=184bc371 vocab=79b8c3df
+-/
 theorem spatialDerivative_add
     (u e : VelocityField) (t : ℝ) (x : Space)
     (hu : DifferentiableAt ℝ (fun y : Space => u (t, y)) x)
@@ -42,7 +46,9 @@ theorem spatialDerivative_add
   exact fderiv_fun_add hu he
 
 /-- Pressure-gradient additivity follows from derivative additivity and the
-fixed Euclidean coordinate basis in the PDE target.-/
+fixed Euclidean coordinate basis in the PDE target.
+@isnad1 id=eq.2h4v.s9.d66eccba2051 from=translated src=- shape=97350636 vocab=a2dc9566
+-/
 theorem pressureGradient_add
     (p q : PressureField) (t : ℝ) (x : Space)
     (hp : DifferentiableAt ℝ (fun y : Space => p (t, y)) x)
@@ -53,7 +59,9 @@ theorem pressureGradient_add
   rw [fderiv_fun_add hp hq]
   simp only [add_apply, add_smul, Finset.sum_add_distrib]
 
-/-- Divergence remains additive for these same genuine spatial derivatives.-/
+/-- Divergence remains additive for these same genuine spatial derivatives.
+@isnad1 id=eq.2h4v.s9.fbd5e6181b1a from=translated src=- shape=2aeb30cb vocab=70513d38
+-/
 theorem spatialDivergence_add
     (u e : VelocityField) (t : ℝ) (x : Space)
     (hu : DifferentiableAt ℝ (fun y : Space => u (t, y)) x)
@@ -65,7 +73,9 @@ theorem spatialDivergence_add
   simp only [add_apply, PiLp.add_apply, Finset.sum_add_distrib]
 
 /-- The spatial C² hypothesis gives differentiability of each first directional
-derivative. This is the second-derivative fact needed for the Laplacian.-/
+derivative. This is the second-derivative fact needed for the Laplacian.
+@isnad1 id=differen.1h3v.s10.729432919107 from=translated src=- shape=2549dfb3 vocab=562f19e9
+-/
 theorem differentiable_spatial_direction
     (u : VelocityField) (t : ℝ)
     (hu : ContDiff ℝ 2 (fun y : Space => u (t, y))) (v : Space) :
@@ -74,7 +84,9 @@ theorem differentiable_spatial_direction
     hu.fderiv_right (by norm_num)
   exact (hfirst.clm_apply contDiff_const).differentiable (by norm_num)
 
-/-- Additivity of the concrete iterated-derivative Laplacian on C² slices.-/
+/-- Additivity of the concrete iterated-derivative Laplacian on C² slices.
+@isnad1 id=eq.2h4v.s9.f073c78c941b from=translated src=- shape=b03a4d81 vocab=73df261d
+-/
 theorem spatialLaplacian_add
     (u e : VelocityField) (t : ℝ) (x : Space)
     (hu : ContDiff ℝ 2 (fun y : Space => u (t, y)))
@@ -95,7 +107,9 @@ theorem spatialLaplacian_add
   exact Finset.sum_add_distrib
 
 /-- The quadratic advection term produces exactly its two cross terms and the
-self-advection of the perturbation.-/
+self-advection of the perturbation.
+@isnad1 id=eq.2h4v.s11.5766b4d87a91 from=translated src=- shape=64a476b9 vocab=7c76391d
+-/
 theorem advection_add
     (u e : VelocityField) (t : ℝ) (x : Space)
     (hu : DifferentiableAt ℝ (fun y : Space => u (t, y)) x)
@@ -109,7 +123,9 @@ theorem advection_add
   abel
 
 /-- Exact perturbation formula for the physical residual, at viscosity one.
-Every operator in this statement is the concrete operator in `ProblemStatement`.-/
+Every operator in this statement is the concrete operator in `ProblemStatement`.
+@isnad1 id=eq.6h6v.s12.82078fb1beba from=translated src=- shape=c9139bd7 vocab=15976829
+-/
 theorem navierStokesResidual_add_sub
     (u e : VelocityField) (p q : PressureField) (t : ℝ) (x : Space)
     (hut : DifferentiableAt ℝ (fun s : ℝ => u (s, x)) t)
@@ -132,7 +148,9 @@ theorem navierStokesResidual_add_sub
   abel
 
 /-- A spatial slice of a field smooth on the actual presingular domain is
-globally smooth in space at each interior time.-/
+globally smooth in space at each interior time.
+@isnad1 id=contdiff.2h3v.s8.baed027e10a6 from=translated src=- shape=7c730348 vocab=b98c17f8
+-/
 theorem spatial_contDiff_of_presingular_smooth
     {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (g : SpaceTime → V) (hg : ContDiffOn ℝ ∞ g preSingularDomain)
@@ -143,7 +161,9 @@ theorem spatial_contDiff_of_presingular_smooth
   exact (smooth_at_interior hg ht x).comp x (contDiffAt_const.prodMk contDiffAt_id)
 
 /-- Interior time differentiability follows from the same domain smoothness;
-no extension through the singular time is assumed.-/
+no extension through the singular time is assumed.
+@isnad1 id=differen.2h4v.s8.7aab5380c759 from=translated src=- shape=a2baa83d vocab=e562a186
+-/
 theorem temporal_differentiable_of_presingular_smooth
     {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (g : SpaceTime → V) (hg : ContDiffOn ℝ ∞ g preSingularDomain)
@@ -153,7 +173,9 @@ theorem temporal_differentiable_of_presingular_smooth
     (differentiableAt_id.prodMk (differentiableAt_const x))
 
 /-- The perturbation identity applies directly to the smoothness conditions
-appearing in the candidate PDE statement, at every interior time.-/
+appearing in the candidate PDE statement, at every interior time.
+@isnad1 id=eq.5h6v.s11.7b4e5efa2125 from=translated src=- shape=1df358f2 vocab=73379af7
+-/
 theorem navierStokesResidual_add_sub_of_smooth
     (u e : VelocityField) (p q : PressureField)
     (hu : ContDiffOn ℝ ∞ u preSingularDomain)
@@ -176,14 +198,18 @@ theorem navierStokesResidual_add_sub_of_smooth
     ((spatial_contDiff_of_presingular_smooth p hp t ht).differentiable (by simp) x)
     ((spatial_contDiff_of_presingular_smooth q hq t ht).differentiable (by simp) x)
 
-/-- A constant spatial scalar factors out of the actual spatial derivative.-/
+/-- A constant spatial scalar factors out of the actual spatial derivative.
+@isnad1 id=eq.1h4v.s11.28f05a0b81b7 from=translated src=- shape=037fca44 vocab=b1746a4f
+-/
 theorem spatialDerivative_const_smul
     (u : VelocityField) (t : ℝ) (x : Space) (c : ℝ)
     (hu : DifferentiableAt ℝ (fun y : Space => u (t, y)) x) :
     spatialDerivative (fun z => c • u z) t x = c • spatialDerivative u t x := by
   exact fderiv_fun_const_smul hu c
 
-/-- Constant-scalar linearity of the actual pressure gradient.-/
+/-- Constant-scalar linearity of the actual pressure gradient.
+@isnad1 id=eq.1h4v.s8.aa21bd5e08b2 from=translated src=- shape=fdb16ff4 vocab=d9c688bf
+-/
 theorem pressureGradient_const_smul
     (p : PressureField) (t : ℝ) (x : Space) (c : ℝ)
     (hp : DifferentiableAt ℝ (fun y : Space => p (t, y)) x) :
@@ -192,7 +218,9 @@ theorem pressureGradient_const_smul
   rw [fderiv_fun_const_smul hp c]
   simp only [smul_apply, smul_eq_mul, mul_smul, Finset.smul_sum]
 
-/-- Constant-scalar linearity of divergence, using coordinate evaluation.-/
+/-- Constant-scalar linearity of divergence, using coordinate evaluation.
+@isnad1 id=eq.1h4v.s8.362695d55adb from=translated src=- shape=8cdef199 vocab=a86ad0e4
+-/
 theorem spatialDivergence_const_smul
     (u : VelocityField) (t : ℝ) (x : Space) (c : ℝ)
     (hu : DifferentiableAt ℝ (fun y : Space => u (t, y)) x) :
@@ -201,7 +229,9 @@ theorem spatialDivergence_const_smul
   rw [spatialDerivative_const_smul u t x c hu]
   simp only [smul_apply, PiLp.smul_apply, smul_eq_mul, Finset.mul_sum]
 
-/-- Constant-scalar linearity of the concrete second spatial derivative.-/
+/-- Constant-scalar linearity of the concrete second spatial derivative.
+@isnad1 id=eq.1h4v.s8.5b0c5e0d68cd from=translated src=- shape=af102108 vocab=75db1aa1
+-/
 theorem spatialLaplacian_const_smul
     (u : VelocityField) (t : ℝ) (x : Space) (c : ℝ)
     (hu : ContDiff ℝ 2 (fun y : Space => u (t, y))) :
@@ -217,7 +247,9 @@ theorem spatialLaplacian_const_smul
   exact (Finset.smul_sum).symm
 
 /-- Velocity scaling squares in advection, because both the direction and the
-spatial derivative scale.-/
+spatial derivative scale.
+@isnad1 id=eq.1h4v.s9.e9eb61d4d4e3 from=translated src=- shape=98d107af vocab=febad79b
+-/
 theorem advection_const_smul
     (u : VelocityField) (t : ℝ) (x : Space) (c : ℝ)
     (hu : DifferentiableAt ℝ (fun y : Space => u (t, y)) x) :
@@ -227,7 +259,9 @@ theorem advection_const_smul
   simp only [smul_apply, map_smul, smul_smul]
 
 /-- The time derivative of a switched velocity includes the derivative of the
-switch; it is proved using the Frechet derivative product rule.-/
+switch; it is proved using the Frechet derivative product rule.
+@isnad1 id=eq.2h4v.s9.30e88e8c0875 from=translated src=- shape=a58f5851 vocab=7524fbf3
+-/
 theorem temporalDerivative_time_smul
     (u : VelocityField) (a : ℝ → ℝ) (t : ℝ) (x : Space)
     (ha : DifferentiableAt ℝ a t)
@@ -239,7 +273,9 @@ theorem temporalDerivative_time_smul
   rfl
 
 /-- Exact time-switch identity for the physical PDE, when both velocity and
-pressure are multiplied by the same scalar time switch.-/
+pressure are multiplied by the same scalar time switch.
+@isnad1 id=eq.4h5v.s10.5895370d0264 from=translated src=- shape=bca62bae vocab=ab76bb67
+-/
 theorem navierStokesResidual_time_smul
     (u : VelocityField) (p : PressureField) (a : ℝ → ℝ) (t : ℝ) (x : Space)
     (ha : DifferentiableAt ℝ a t)
@@ -266,7 +302,9 @@ theorem navierStokesResidual_time_smul
   simp only [smul_add, smul_sub, sub_smul]
   abel
 
-/-- A scalar time switch preserves the divergence-free condition.-/
+/-- A scalar time switch preserves the divergence-free condition.
+@isnad1 id=eq.2h4v.s9.5f93298fe788 from=translated src=- shape=edfb825c vocab=8123950a
+-/
 theorem time_smul_divergence_free
     (u : VelocityField) (a : ℝ → ℝ) (t : ℝ) (x : Space)
     (hu : DifferentiableAt ℝ (fun y : Space => u (t, y)) x)

@@ -24,6 +24,9 @@ def expIntervalMomentMatrix {n : ℕ} (a l u : Fin n → ℝ)
     (μ : Fin n → Measure ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   fun i j => ∫ t in Set.Icc (l j) (u j), Real.exp (a i * t) ∂μ j
 
+/--
+@isnad1 id=eq.0h6v.s6.9cf65aa4fbeb from=translated src=- shape=00ff8690 vocab=3d76ff8b
+-/
 theorem integral_expSum {n : ℕ} (a c : Fin n → ℝ) (l u : ℝ)
     (μ : Measure ℝ) [IsFiniteMeasure μ] :
     (∫ t in Set.Icc l u, expSum a c t ∂μ) =
@@ -38,7 +41,9 @@ theorem integral_expSum {n : ℕ} (a c : Fin n → ℝ) (l u : ℝ)
 
 /-- Distinct exponents and strictly separated positive masses give an
 invertible integrated matrix. No sign restriction is imposed on the interval
-endpoints in the logarithmic coordinate.-/
+endpoints in the logarithmic coordinate.
+@isnad1 id=ne.3h5v.s6.8e711e3e1fbb from=translated src=- shape=a559d67c vocab=47ca7521
+-/
 theorem expIntervalMomentMatrix_det_ne_zero {n : ℕ} (a l u : Fin n → ℝ)
     (μ : Fin n → Measure ℝ) [∀ j, IsFiniteMeasure (μ j)]
     (ha : Function.Injective a) (hsep : ∀ i j, i < j → u i < l j)
@@ -70,7 +75,9 @@ def expBumpMomentMatrix {n : ℕ} (a : Fin n → ℝ) (β : Fin n → ℝ → �
 
 /-- The logarithmic-coordinate moment-rank assertion for arbitrary distinct
 real exponents and separated nonnegative nonzero bumps. Continuity suffices;
-the manuscript's smooth bump hypotheses are stronger than required.-/
+the manuscript's smooth bump hypotheses are stronger than required.
+@isnad1 id=ne.6h5v.s7.f7536a237475 from=translated src=- shape=859954f5 vocab=446bdca8
+-/
 theorem expBumpMomentMatrix_det_ne_zero {n : ℕ} (a l u : Fin n → ℝ)
     (β : Fin n → ℝ → ℝ) (ha : Function.Injective a)
     (hsep : ∀ i j, i < j → u i < l j)

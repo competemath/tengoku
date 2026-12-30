@@ -38,6 +38,9 @@ noncomputable def unrotate (j : Index) (p : Plane) : Plane :=
 noncomputable def offset (j : Index) : ℝ :=
   ![0, Real.pi / 2, Real.pi, Real.pi + Real.pi / 2] j
 
+/--
+@isnad1 id=contdiff.0h1v.s6.ae8521575d1d from=translated src=- shape=a7a00f31 vocab=1d20f06d
+-/
 theorem rotate_contDiff (j : Index) : ContDiff ℝ ∞ (rotate j) := by
   unfold rotate
   fin_cases j
@@ -49,29 +52,53 @@ theorem rotate_contDiff (j : Index) : ContDiff ℝ ∞ (rotate j) := by
   · simpa [rotate] using
       (contDiff_snd.neg.prodMk contDiff_fst : ContDiff ℝ ∞ (fun p : Plane => (-p.2, p.1)))
 
+/--
+@isnad1 id=eq.0h2v.s3.8f589a53a00e from=translated src=- shape=f3f63a40 vocab=4389059f
+-/
 theorem unrotate_rotate (j : Index) (p : Plane) : unrotate j (rotate j p) = p := by
   fin_cases j <;> simp [rotate, unrotate]
 
+/--
+@isnad1 id=eq.0h2v.s3.0172a8c14b51 from=translated src=- shape=f3f63a40 vocab=4389059f
+-/
 theorem rotate_unrotate (j : Index) (p : Plane) : rotate j (unrotate j p) = p := by
   fin_cases j <;> simp [rotate, unrotate]
 
+/--
+@isnad1 id=eq.0h2v.s4.41b598e9c5a8 from=translated src=- shape=89322f76 vocab=c7da0175
+-/
 theorem norm_rotate (j : Index) (p : Plane) : ‖rotate j p‖ = ‖p‖ := by
   fin_cases j <;> simp [rotate, Prod.norm_def, max_comm]
 
+/--
+@isnad1 id=eq.0h2v.s6.57da123ff113 from=translated src=- shape=1e4059ce vocab=f4fd962a
+-/
 theorem rotate_sum_sq (j : Index) (p : Plane) :
     (rotate j p).1 ^ 2 + (rotate j p).2 ^ 2 = p.1 ^ 2 + p.2 ^ 2 := by
   fin_cases j <;> simp [rotate] <;> ring
 
 noncomputable def radius (p : Plane) : ℝ := Real.sqrt (p.1 ^ 2 + p.2 ^ 2)
 
+/--
+@isnad1 id=le.0h1v.s3.17b85cce0479 from=translated src=- shape=b9369acb vocab=e5e24fc6
+-/
 theorem radius_nonneg (p : Plane) : 0 ≤ radius p := Real.sqrt_nonneg _
 
+/--
+@isnad1 id=eq.0h1v.s6.c41d51f998c9 from=translated src=- shape=84abb340 vocab=5b31c966
+-/
 theorem radius_sq (p : Plane) : radius p ^ 2 = p.1 ^ 2 + p.2 ^ 2 :=
   Real.sq_sqrt (by positivity)
 
+/--
+@isnad1 id=continuo.0h0v.s4.ba9118684651 from=translated src=- shape=54c8eceb vocab=cd9187c7
+-/
 theorem radius_continuous : Continuous radius :=
   ((continuous_fst.pow 2).add (continuous_snd.pow 2)).sqrt
 
+/--
+@isnad1 id=le.0h1v.s3.5b2284fcce7f from=translated src=- shape=fcad3e9f vocab=aac3cef9
+-/
 theorem norm_le_radius (p : Plane) : ‖p‖ ≤ radius p := by
   rw [Prod.norm_def, Real.norm_eq_abs, Real.norm_eq_abs]
   apply max_le
@@ -84,6 +111,9 @@ theorem norm_le_radius (p : Plane) : ‖p‖ ≤ radius p := by
     have hr := radius_nonneg p
     nlinarith [sq_abs p.2, sq_nonneg p.1]
 
+/--
+@isnad1 id=le.0h1v.s4.6a94977fa3b8 from=translated src=- shape=bec66467 vocab=dc7bb0c7
+-/
 theorem radius_le_two_norm (p : Plane) : radius p ≤ 2 * ‖p‖ := by
   have hx : |p.1| ≤ ‖p‖ := by
     simpa only [Prod.norm_def, Real.norm_eq_abs] using
@@ -97,10 +127,16 @@ theorem radius_le_two_norm (p : Plane) : radius p ≤ 2 * ‖p‖ := by
   have hn := norm_nonneg p
   nlinarith [radius_sq p, sq_abs p.1, sq_abs p.2, sq_nonneg ‖p‖]
 
+/--
+@isnad1 id=lt.1h1v.s4.c8e7d9804fb3 from=translated src=- shape=0f670810 vocab=008deaa6
+-/
 theorem radius_pos_of_fst_pos {p : Plane} (hp : 0 < p.1) : 0 < radius p := by
   apply Real.sqrt_pos.2
   nlinarith [sq_nonneg p.2]
 
+/--
+@isnad1 id=eq.0h2v.s3.1ad367f03b02 from=translated src=- shape=fb0c9ecd vocab=6c6c8628
+-/
 theorem radius_rotate (j : Index) (p : Plane) : radius (rotate j p) = radius p := by
   simp only [radius, rotate_sum_sq]
 
@@ -108,14 +144,23 @@ theorem radius_rotate (j : Index) (p : Plane) : radius (rotate j p) = radius p :
 noncomputable def polar (q : Plane) : Plane :=
   (q.1 * Real.cos q.2, q.1 * Real.sin q.2)
 
+/--
+@isnad1 id=contdiff.0h0v.s6.7ae6f46bef0c from=translated src=- shape=80643db7 vocab=32763625
+-/
 theorem polar_contDiff : ContDiff ℝ ∞ polar :=
   (contDiff_fst.mul contDiff_snd.cos).prodMk (contDiff_fst.mul contDiff_snd.sin)
 
+/--
+@isnad1 id=eq.0h2v.s4.962cbb746075 from=translated src=- shape=3ffca5b6 vocab=ae13470d
+-/
 theorem radius_polar (r θ : ℝ) : radius (polar (r, θ)) = |r| := by
   have hs : (r * Real.cos θ) ^ 2 + (r * Real.sin θ) ^ 2 = r ^ 2 := by
     nlinarith [Real.sin_sq_add_cos_sq θ]
   simp only [radius, polar, hs, Real.sqrt_sq_eq_abs]
 
+/--
+@isnad1 id=eq.0h3v.s4.2ddf4a7196d5 from=translated src=- shape=391bba47 vocab=cc9e04d3
+-/
 theorem polar_add_offset (j : Index) (r θ : ℝ) :
     polar (r, θ + offset j) = unrotate j (polar (r, θ)) := by
   fin_cases j <;> ext <;>
@@ -124,6 +169,9 @@ theorem polar_add_offset (j : Index) (r θ : ℝ) :
 noncomputable def baseChart (p : Plane) : Plane :=
   (radius p, Real.arctan (p.2 / p.1))
 
+/--
+@isnad1 id=eq.1h1v.s4.be1047550859 from=translated src=- shape=34e9d7bb vocab=c410a9f1
+-/
 theorem polar_baseChart {p : Plane} (hp : 0 < p.1) : polar (baseChart p) = p := by
   have hr := radius_pos_of_fst_pos hp
   have hs : Real.sqrt (1 + (p.2 / p.1) ^ 2) = radius p / p.1 := by
@@ -134,6 +182,9 @@ theorem polar_baseChart {p : Plane} (hp : 0 < p.1) : polar (baseChart p) = p := 
   ext <;> simp only [polar, baseChart, Real.cos_arctan, Real.sin_arctan, hs] <;>
     field_simp [hp.ne', hr.ne']
 
+/--
+@isnad1 id=eq.2h2v.s6.39c7ecfbcd49 from=translated src=- shape=9bab9cf8 vocab=4175934a
+-/
 theorem baseChart_polar {r θ : ℝ} (hr : 0 < r)
     (hθ : θ ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2)) : baseChart (polar (r, θ)) = (r, θ) := by
   have he : (r * Real.sin θ) / (r * Real.cos θ) = Real.tan θ := by
@@ -147,15 +198,24 @@ theorem baseChart_polar {r θ : ℝ} (hr : 0 < r)
 noncomputable def localChart (j : Index) (p : Plane) : Plane :=
   ((baseChart (rotate j p)).1, (baseChart (rotate j p)).2 + offset j)
 
+/--
+@isnad1 id=eq.0h2v.s5.f05fe3dbe8dd from=translated src=- shape=d77db031 vocab=ea5f7d73
+-/
 theorem localChart_apply (j : Index) (p : Plane) :
     localChart j p = (radius p,
       Real.arctan ((rotate j p).2 / (rotate j p).1) + offset j) := by
   simp only [localChart, baseChart, radius_rotate]
 
+/--
+@isnad1 id=eq.1h2v.s4.6bc34ca8226f from=translated src=- shape=efda3fb2 vocab=08cc66c0
+-/
 theorem polar_localChart (j : Index) {p : Plane} (hp : 0 < (rotate j p).1) :
     polar (localChart j p) = p := by
   rw [localChart, polar_add_offset, Prod.eta, polar_baseChart hp, unrotate_rotate]
 
+/--
+@isnad1 id=eq.2h3v.s6.2453ae811c85 from=translated src=- shape=76801771 vocab=08abaa06
+-/
 theorem localChart_polar (j : Index) {r θ : ℝ} (hr : 0 < r)
     (hθ : θ - offset j ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2)) :
     localChart j (polar (r, θ)) = (r, θ) := by
@@ -165,6 +225,9 @@ theorem localChart_polar (j : Index) {r θ : ℝ} (hr : 0 < r)
   rw [localChart, hrot, baseChart_polar hr hθ]
   simp
 
+/--
+@isnad1 id=contdiff.1h2v.s6.296d0f25c058 from=translated src=- shape=53b36e69 vocab=c0e5861f
+-/
 theorem localChart_contDiffAt (j : Index) {p : Plane} (hp : 0 < (rotate j p).1) :
     ContDiffAt ℝ ∞ (localChart j) p := by
   have hc : ContDiffAt ℝ ∞ (rotate j) p := (rotate_contDiff j).contDiffAt
@@ -184,13 +247,22 @@ noncomputable def sector (a b : ℝ) (j : Index) : Set Plane :=
 noncomputable def chartDomain (a : ℝ) (j : Index) : Set Plane :=
   {p | a / 4 < (rotate j p).1}
 
+/--
+@isnad1 id=isopen.0h2v.s4.6753e8e12cf9 from=translated src=- shape=6ad8120f vocab=4ec2d0d9
+-/
 theorem chartDomain_open (a : ℝ) (j : Index) : IsOpen (chartDomain a j) :=
   isOpen_lt continuous_const (rotate_contDiff j).continuous.fst
 
+/--
+@isnad1 id=iscompac.0h3v.s4.4ddd73da644a from=translated src=- shape=3ebfdadb vocab=0aadfa0e
+-/
 theorem sector_isCompact (a b : ℝ) (j : Index) : IsCompact (sector a b j) :=
   (isCompact_closedBall 0 b).inter_right
     (isClosed_le continuous_const (rotate_contDiff j).continuous.fst)
 
+/--
+@isnad1 id=le.1h3v.s4.dbee3c5c8fc2 from=translated src=- shape=51c67cc0 vocab=d5098cfc
+-/
 theorem sector_subset_chartDomain {a b : ℝ} (ha : 0 < a) (j : Index) :
     sector a b j ⊆ chartDomain a j := by
   intro p hp
@@ -198,6 +270,9 @@ theorem sector_subset_chartDomain {a b : ℝ} (ha : 0 < a) (j : Index) :
   change a / 4 < (rotate j p).1
   linarith
 
+/--
+@isnad1 id=ex.1h2v.s4.4067bc7fa9b4 from=translated src=- shape=1b7e78a6 vocab=e6466616
+-/
 theorem exists_rotate_fst_ge {a : ℝ} {p : Plane} (hp : a ≤ ‖p‖) :
     ∃ j : Index, a ≤ (rotate j p).1 := by
   have hh : a ≤ |p.1| ∨ a ≤ |p.2| := by
@@ -210,6 +285,9 @@ theorem exists_rotate_fst_ge {a : ℝ} {p : Plane} (hp : a ≤ ‖p‖) :
     · exact ⟨1, by simpa [rotate, abs_of_nonneg hp] using hy⟩
     · exact ⟨3, by simpa [rotate, abs_of_neg (lt_of_not_ge hp)] using hy⟩
 
+/--
+@isnad1 id=ex.2h3v.s5.75ca087fb8d1 from=translated src=- shape=845c0678 vocab=282a11f2
+-/
 theorem annulus_covered {a b : ℝ} (ha : 0 < a) {p : Plane} (hp : p ∈ annulus a b) :
     ∃ j : Index, p ∈ sector a b j := by
   obtain ⟨j, hj⟩ := exists_rotate_fst_ge hp.2
@@ -218,7 +296,9 @@ theorem annulus_covered {a b : ℝ} (ha : 0 < a) {p : Plane} (hp : p ∈ annulus
   linarith
 
 /-- The same four sectors cover a compact annulus defined by the Euclidean
-radius, with the stated margin `rotated x ≥ a/2`.-/
+radius, with the stated margin `rotated x ≥ a/2`.
+@isnad1 id=ex.2h3v.s5.30ad3a6e4909 from=translated src=- shape=1bafe62a vocab=11072b12
+-/
 theorem euclidean_annulus_covered {a b : ℝ} {p : Plane}
     (hlo : a ≤ radius p) (hhi : radius p ≤ b) :
     ∃ j : Index, p ∈ sector a b j := by
@@ -233,6 +313,9 @@ noncomputable def extendedBase (a : ℝ) (p : Plane) : Plane :=
   (Real.sqrt (RadialPullback.positiveRadius (a ^ 2 / 32) (p.1 ^ 2 + p.2 ^ 2)),
     Real.arctan (p.2 / RadialPullback.positiveRadius (a / 8) p.1))
 
+/--
+@isnad1 id=contdiff.1h1v.s6.1814e0bebae6 from=translated src=- shape=34d71798 vocab=a2001734
+-/
 theorem extendedBase_contDiff {a : ℝ} (ha : 0 < a) : ContDiff ℝ ∞ (extendedBase a) := by
   have hr : ContDiff ℝ ∞ (fun p : Plane =>
       RadialPullback.positiveRadius (a ^ 2 / 32) (p.1 ^ 2 + p.2 ^ 2)) :=
@@ -242,6 +325,9 @@ theorem extendedBase_contDiff {a : ℝ} (ha : 0 < a) : ContDiff ℝ ∞ (extende
   exact (hr.sqrt (fun p => (RadialPullback.positiveRadius_pos (by positivity) _).ne')).prodMk
     ((contDiff_snd.div hx (fun p => (RadialPullback.positiveRadius_pos (by positivity) _).ne')).arctan)
 
+/--
+@isnad1 id=eq.2h2v.s5.9bca8f07829d from=translated src=- shape=ab093e95 vocab=6fd640cf
+-/
 theorem extendedBase_eq {a : ℝ} (ha : 0 < a) {p : Plane} (hp : a / 4 < p.1) :
     extendedBase a p = baseChart p := by
   have hx : 2 * (a / 8) ≤ p.1 := by linarith
@@ -256,19 +342,31 @@ theorem extendedBase_eq {a : ℝ} (ha : 0 < a) {p : Plane} (hp : a / 4 < p.1) :
 noncomputable def chart (a : ℝ) (j : Index) (p : Plane) : Plane :=
   ((extendedBase a (rotate j p)).1, (extendedBase a (rotate j p)).2 + offset j)
 
+/--
+@isnad1 id=contdiff.1h2v.s6.f34d65ae4c96 from=translated src=- shape=04c54ae6 vocab=8fca764c
+-/
 theorem chart_contDiff {a : ℝ} (ha : 0 < a) (j : Index) : ContDiff ℝ ∞ (chart a j) :=
   (((extendedBase_contDiff ha).comp (rotate_contDiff j)).fst).prodMk
     ((((extendedBase_contDiff ha).comp (rotate_contDiff j)).snd).add contDiff_const)
 
+/--
+@isnad1 id=eq.2h3v.s5.15d50519d963 from=translated src=- shape=31d23dc4 vocab=932b435c
+-/
 theorem chart_eq_localChart {a : ℝ} (ha : 0 < a) (j : Index) {p : Plane}
     (hp : p ∈ chartDomain a j) : chart a j p = localChart j p := by
   simp only [chart, extendedBase_eq ha hp, localChart]
 
+/--
+@isnad1 id=eventual.2h3v.s5.36598c459460 from=translated src=- shape=af18cecb vocab=dfd41c64
+-/
 theorem chart_eventuallyEq_localChart {a : ℝ} (ha : 0 < a) (j : Index) {p : Plane}
     (hp : p ∈ chartDomain a j) : chart a j =ᶠ[𝓝 p] localChart j := by
   filter_upwards [(chartDomain_open a j).mem_nhds hp] with q hq
   exact chart_eq_localChart ha j hq
 
+/--
+@isnad1 id=eq.2h3v.s5.3c791f77d4a6 from=translated src=- shape=9a5e573a vocab=43a379fe
+-/
 theorem polar_chart {a : ℝ} (ha : 0 < a) (j : Index) {p : Plane}
     (hp : p ∈ chartDomain a j) : polar (chart a j p) = p := by
   rw [chart_eq_localChart ha j hp]
@@ -276,13 +374,18 @@ theorem polar_chart {a : ℝ} (ha : 0 < a) (j : Index) {p : Plane}
   dsimp [chartDomain] at hp
   linarith
 
+/--
+@isnad1 id=eq.4h4v.s6.3f3f8efb9af7 from=translated src=- shape=306acc81 vocab=73f849e4
+-/
 theorem chart_polar {a : ℝ} (ha : 0 < a) (j : Index) {r θ : ℝ}
     (hr : 0 < r) (hθ : θ - offset j ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2))
     (hp : polar (r, θ) ∈ chartDomain a j) : chart a j (polar (r, θ)) = (r, θ) := by
   rw [chart_eq_localChart ha j hp, localChart_polar j hr hθ]
 
 /-- On the compact sectors every actual derivative of the global extension
-equals the derivative of the genuine local polar inverse.-/
+equals the derivative of the genuine local polar inverse.
+@isnad1 id=eq.2h4v.s8.9507de48911e from=translated src=- shape=f533b000 vocab=0d120f66
+-/
 theorem chart_jet_eq_localChart {a : ℝ} (ha : 0 < a) (j : Index) {p : Plane}
     (hp : p ∈ chartDomain a j) (k : ℕ) :
     iteratedFDeriv ℝ k (chart a j) p = iteratedFDeriv ℝ k (localChart j) p := by
@@ -292,7 +395,9 @@ theorem chart_jet_eq_localChart {a : ℝ} (ha : 0 < a) (j : Index) {p : Plane}
     he'.iteratedFDerivWithin_eq he.eq_of_nhds k
 
 /-- A single constant bounds all actual jets up to the given order for all
-four explicit chart extensions on the fixed closed ball.-/
+four explicit chart extensions on the fixed closed ball.
+@isnad1 id=ex.1h3v.s8.86cf3f941457 from=translated src=- shape=b9df4be6 vocab=86102e0b
+-/
 theorem chart_finiteJets_uniform {a : ℝ} (ha : 0 < a) (b : ℝ) (m : ℕ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ j : Index, ∀ k ≤ m, ∀ p ∈ Metric.closedBall (0 : Plane) b,
       ‖iteratedFDeriv ℝ k (chart a j) p‖ ≤ C := by
@@ -312,7 +417,9 @@ theorem chart_finiteJets_uniform {a : ℝ} (ha : 0 < a) (b : ℝ) (m : ℕ) :
     exact (hB i p hp).trans ((le_abs_self (B i)).trans (by linarith))
 
 /-- The compact sectors cover the annulus and carry one uniform bound for the
-actual local inverse jets, not merely for a prescribed jet family.-/
+actual local inverse jets, not merely for a prescribed jet family.
+@isnad1 id=ex.1h3v.s8.2428f513cbeb from=translated src=- shape=23f7e2ce vocab=eb6f27cd
+-/
 theorem localChart_finiteJets_uniform {a : ℝ} (ha : 0 < a) (b : ℝ) (m : ℕ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ j : Index, ∀ k ≤ m, ∀ p ∈ sector a b j,
       ‖iteratedFDeriv ℝ k (localChart j) p‖ ≤ C := by
@@ -326,13 +433,18 @@ section Scaling
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The exact multilinear chain rule for a linear input change.-/
+/-- The exact multilinear chain rule for a linear input change.
+@isnad1 id=le.1h5v.s10.42be9592a74d from=translated src=- shape=c6d80edf vocab=c3c3d37d
+-/
 theorem norm_jet_comp_linear {f : Plane → Plane} (hf : ContDiff ℝ ∞ f)
     (L : E →L[ℝ] Plane) (p : E) (k : ℕ) :
     ‖iteratedFDeriv ℝ k (f ∘ L) p‖ ≤ ‖iteratedFDeriv ℝ k f (L p)‖ * ‖L‖ ^ k := by
   rw [L.iteratedFDeriv_comp_right hf p (nat_le_smooth k)]
   simpa using (iteratedFDeriv ℝ k f (L p)).norm_compContinuousLinearMap_le (fun _ => L)
 
+/--
+@isnad1 id=ex.1h4v.s9.1e7ebeb706dc from=translated src=- shape=0c5030d9 vocab=419e0912
+-/
 theorem chart_comp_linear_finiteJets {a : ℝ} (ha : 0 < a) (b : ℝ) (m : ℕ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ j : Index, ∀ k ≤ m, ∀ (L : E →L[ℝ] Plane) (p : E),
       L p ∈ Metric.closedBall (0 : Plane) b →
@@ -348,9 +460,15 @@ end Scaling
 noncomputable def scalePlane (Q : ℝ) : Plane →L[ℝ] Plane :=
   Q ^ (-(1 / 2 : ℝ)) • ContinuousLinearMap.id ℝ Plane
 
+/--
+@isnad1 id=eq.0h2v.s7.f2502370114e from=translated src=- shape=808f0ad0 vocab=131856ed
+-/
 @[simp] theorem scalePlane_apply (Q : ℝ) (p : Plane) :
     scalePlane Q p = Q ^ (-(1 / 2 : ℝ)) • p := rfl
 
+/--
+@isnad1 id=le.1h1v.s8.99116ee9b75c from=translated src=- shape=4ec3260d vocab=a4a2b262
+-/
 theorem norm_scalePlane_le {Q : ℝ} (hQ : 0 < Q) :
     ‖scalePlane Q‖ ≤ Q ^ (-(1 / 2 : ℝ)) := by
   apply ContinuousLinearMap.opNorm_le_bound _ (Real.rpow_nonneg hQ.le _)
@@ -361,12 +479,17 @@ theorem norm_scalePlane_le {Q : ℝ} (hQ : 0 < Q) :
 noncomputable def physicalChart (a : ℝ) (j : Index) (Q : ℝ) : Plane → Plane :=
   chart a j ∘ scalePlane Q
 
+/--
+@isnad1 id=contdiff.1h3v.s6.e35e3e6d8bd7 from=translated src=- shape=45d5dd97 vocab=e8a312ae
+-/
 theorem physicalChart_contDiff {a : ℝ} (ha : 0 < a) (j : Index) (Q : ℝ) :
     ContDiff ℝ ∞ (physicalChart a j Q) :=
   (chart_contDiff ha j).comp (scalePlane Q).contDiff
 
 /-- Each physical derivative costs exactly the fixed half-power of `Q`.
-The constant is chosen before `Q`, the chart, and the evaluation point.-/
+The constant is chosen before `Q`, the chart, and the evaluation point.
+@isnad1 id=ex.1h3v.s9.e6d0920e940e from=translated src=- shape=8e40bacb vocab=cc7ff3db
+-/
 theorem physicalChart_finiteJets_uniform {a : ℝ} (ha : 0 < a) (b : ℝ) (m : ℕ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ (Q : ℝ), 0 < Q → ∀ j : Index, ∀ k ≤ m, ∀ p : Plane,
       scalePlane Q p ∈ Metric.closedBall (0 : Plane) b →
@@ -383,23 +506,38 @@ theorem physicalChart_finiteJets_uniform {a : ℝ} (ha : 0 < a) (b : ℝ) (m : �
     ring
   exact h.trans ((mul_le_mul_of_nonneg_left hs (by linarith)).trans_eq (by rw [he]))
 
+/--
+@isnad1 id=eq.0h3v.s5.a15b0da4b16a from=translated src=- shape=5eab943d vocab=6c2cdafc
+-/
 theorem rotate_smul (j : Index) (c : ℝ) (p : Plane) : rotate j (c • p) = c • rotate j p := by
   fin_cases j <;> ext <;> simp [rotate, mul_neg]
 
+/--
+@isnad1 id=eq.1h2v.s5.52c088410e22 from=translated src=- shape=096f128d vocab=198ad445
+-/
 theorem radius_smul {c : ℝ} (hc : 0 < c) (p : Plane) : radius (c • p) = c * radius p := by
   simp only [radius, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
   rw [show (c * p.1) ^ 2 + (c * p.2) ^ 2 = c ^ 2 * (p.1 ^ 2 + p.2 ^ 2) by ring,
     Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs, abs_of_pos hc]
 
+/--
+@isnad1 id=eq.1h3v.s5.d82488677de5 from=translated src=- shape=54acf312 vocab=e19f1b2c
+-/
 theorem localChart_smul (j : Index) {c : ℝ} (hc : 0 < c) (p : Plane) :
     localChart j (c • p) = (c * (localChart j p).1, (localChart j p).2) := by
   simp only [localChart_apply, radius_smul hc, rotate_smul, Prod.smul_fst,
     Prod.smul_snd, smul_eq_mul, mul_div_mul_left _ _ hc.ne']
 
+/--
+@isnad1 id=eq.1h2v.s7.d2dcf210f141 from=translated src=- shape=f0a64cb6 vocab=f9b0f9b3
+-/
 theorem scalePlane_eq_inv_sqrt {Q : ℝ} (hQ : 0 < Q) (p : Plane) :
     scalePlane Q p = (Real.sqrt Q)⁻¹ • p := by
   rw [scalePlane_apply, Real.rpow_neg hQ.le, Real.sqrt_eq_rpow]
 
+/--
+@isnad1 id=eq.3h4v.s7.45c587456942 from=translated src=- shape=6488c763 vocab=d9e6448e
+-/
 theorem physicalChart_eq {a Q : ℝ} (ha : 0 < a) (hQ : 0 < Q) (j : Index) {p : Plane}
     (hp : scalePlane Q p ∈ chartDomain a j) :
     physicalChart a j Q p = (radius p / Real.sqrt Q, (localChart j p).2) := by
@@ -408,13 +546,18 @@ theorem physicalChart_eq {a Q : ℝ} (ha : 0 < a) (hQ : 0 < Q) (j : Index) {p : 
   rw [localChart_apply]
   simp only [inv_mul_eq_div]
 
+/--
+@isnad1 id=eq.3h4v.s7.691847248b8e from=translated src=- shape=b38079f1 vocab=c45a953c
+-/
 theorem physicalChart_inverse {a Q : ℝ} (ha : 0 < a) (hQ : 0 < Q) (j : Index) {p : Plane}
     (hp : scalePlane Q p ∈ chartDomain a j) :
     Real.sqrt Q • polar (physicalChart a j Q p) = p := by
   rw [physicalChart, comp_apply, polar_chart ha j hp, scalePlane_eq_inv_sqrt hQ,
     smul_smul, mul_inv_cancel₀ (Real.sqrt_pos.2 hQ).ne', one_smul]
 
-/-- Angles from two valid local inverse charts differ by an integer full turn.-/
+/-- Angles from two valid local inverse charts differ by an integer full turn.
+@isnad1 id=ex.2h3v.s6.aaa4f7396605 from=translated src=- shape=8fbba0ff vocab=619eaf1e
+-/
 theorem localChart_angle_difference (i j : Index) {p : Plane}
     (hi : 0 < (rotate i p).1) (hj : 0 < (rotate j p).1) :
     ∃ n : ℤ, (localChart i p).2 - (localChart j p).2 = 2 * Real.pi * n := by
@@ -435,7 +578,9 @@ theorem localChart_angle_difference (i j : Index) {p : Plane}
   exact Real.Angle.angle_eq_iff_two_pi_dvd_sub.mp (Real.Angle.cos_sin_inj hcos hsin)
 
 /-- Any function periodic in its angular coordinate has the same chart value.
-This applies to integer angular harmonics, not to an unexponentiated phase.-/
+This applies to integer angular harmonics, not to an unexponentiated phase.
+@isnad1 id=eq.3h5v.s6.9504817c55a2 from=translated src=- shape=1b769aeb vocab=5164d550
+-/
 theorem localChart_periodic_agree {V : Type*} (f : Plane → V)
     (hf : ∀ r : ℝ, Periodic (fun θ => f (r, θ)) (2 * Real.pi))
     (i j : Index) {p : Plane} (hi : 0 < (rotate i p).1) (hj : 0 < (rotate j p).1) :
@@ -449,6 +594,9 @@ theorem localChart_periodic_agree {V : Type*} (f : Plane → V)
   rw [← Prod.eta (localChart i p), ← Prod.eta (localChart j p), hri, hrj, he]
   exact hv
 
+/--
+@isnad1 id=eq.4h6v.s6.c9a9aa116eb4 from=translated src=- shape=595ef980 vocab=c4f61ffd
+-/
 theorem chart_periodic_agree {V : Type*} {a : ℝ} (ha : 0 < a) (f : Plane → V)
     (hf : ∀ r : ℝ, Periodic (fun θ => f (r, θ)) (2 * Real.pi))
     (i j : Index) {p : Plane} (hi : p ∈ chartDomain a i) (hj : p ∈ chartDomain a j) :
@@ -460,6 +608,9 @@ theorem chart_periodic_agree {V : Type*} {a : ℝ} (ha : 0 < a) (f : Plane → V
   · have h : a / 4 < (rotate j p).1 := hj
     linarith
 
+/--
+@isnad1 id=eventual.4h6v.s6.bd910d7a8570 from=translated src=- shape=46024b95 vocab=16230114
+-/
 theorem chart_periodic_eventuallyEq {V : Type*} {a : ℝ} (ha : 0 < a) (f : Plane → V)
     (hf : ∀ r : ℝ, Periodic (fun θ => f (r, θ)) (2 * Real.pi))
     (i j : Index) {p : Plane} (hi : p ∈ chartDomain a i) (hj : p ∈ chartDomain a j) :
@@ -468,6 +619,9 @@ theorem chart_periodic_eventuallyEq {V : Type*} {a : ℝ} (ha : 0 < a) (f : Plan
     with q hqi hqj
   exact chart_periodic_agree ha f hf i j hqi hqj
 
+/--
+@isnad1 id=eq.4h7v.s8.5b9fff2b9f87 from=translated src=- shape=ac303212 vocab=73420475
+-/
 theorem chart_periodic_jets_agree {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     {a : ℝ} (ha : 0 < a) (f : Plane → V)
     (hf : ∀ r : ℝ, Periodic (fun θ => f (r, θ)) (2 * Real.pi))
