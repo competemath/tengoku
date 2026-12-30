@@ -1,4 +1,5 @@
 -- Everything in the tree: the seeded root plus every library of verified additions.
+import Tengoku.OpenaiMath
 import Tengoku.AndersonConjecture
 import Tengoku.Leancamcombi
 import Tengoku.Leanmodularforms
