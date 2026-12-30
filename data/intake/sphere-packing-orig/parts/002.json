@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "850cc1d85afcd8d6ebc09ee03d89dd206c20e60eb83eaf29ef2a676c8d82c914",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "sphere-packing-orig",
+ "lint_mode": "proposed",
+ "modules": 13,
+ "part": 2,
+ "theorems": 191
+}
