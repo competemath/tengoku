@@ -9,7 +9,6 @@ import Tengoku.ChandraFurstLipton
 import Tengoku.Polyfun
 import Tengoku.MerelyTrue
 import Tengoku.SpherePackingOrig
-import Tengoku.ArchonFirstproofResults
 import Tengoku.QrcpBoundedCoherence
 import Tengoku.EquationalTheories
 import Tengoku.Erdos1196
