@@ -1,0 +1,5 @@
+{
+  "library": "fagin",
+  "all": true,
+  "reason": "Whole-library raze of fagin on evolution to re-intake cleanly from frozen v4.38 factory commit 14334ffcf3614781925d770fbaa4b4cad52dfad1 with full theorem preservation and tool-equivalent SLSA attestation."
+}
