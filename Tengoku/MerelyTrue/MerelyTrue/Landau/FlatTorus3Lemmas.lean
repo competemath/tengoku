@@ -20,17 +20,24 @@ namespace FlatTorus3
 
 variable {X : Type*} [FlatTorus3 X]
 
+/--
+@isnad1 id=isspatia.2h4v.s4.a8377c6eb105 from=translated src=- shape=0d7c42f5 vocab=65eb6043
+-/
 lemma _root_.VML.FlatTorus3.IsSpatiallySmooth.of_le {n m : ℕ∞} {f : X → ℝ}
     (h : IsSpatiallySmooth n f) (hle : m ≤ n) : IsSpatiallySmooth m f :=
   hDiff_of_le f hle h
 
 /-- Scalar multiplication: ∫ g(x) * c = (∫ g) * c.
-    Proved from Mathlib's `integral_mul_const`.-/
+    Proved from Mathlib's `integral_mul_const`.
+@isnad1 id=eq.0h3v.s5.192e0e66942b from=translated src=- shape=d1a0213d vocab=3538da75
+-/
 lemma hSpatialMul (g : X → ℝ) (c : ℝ) :
     spatialIntegral (fun x => g x * c) = spatialIntegral g * c := by
   simp [spatialIntegral, integral_mul_const]
 
-/-- Zero gradient implies spatially constant (derived from hHarmonic_const + hDivLinear).-/
+/-- Zero gradient implies spatially constant (derived from hHarmonic_const + hDivLinear).
+@isnad1 id=eq.2h4v.s6.73c2e9179703 from=translated src=- shape=f22c609e vocab=62367e1e
+-/
 lemma hGradZeroConst (φ : X → ℝ) (hd : IsSpatiallySmooth 2 φ) (h : ∀ x, gradX φ x = 0) :
     ∀ x y, φ x = φ y := by
   apply hHarmonic_const _ hd
@@ -41,7 +48,9 @@ lemma hGradZeroConst (φ : X → ℝ) (hd : IsSpatiallySmooth 2 φ) (h : ∀ x, 
   rw [hg, zero_mul] at h1; exact h1
 
 /-- Chain rule for log: gradX(log ∘ g) = (1/g) · gradX(g) when g > 0.
-    Derived from hGradChainExp: gradX(exp(log g)) = g · gradX(log g) = gradX(g).-/
+    Derived from hGradChainExp: gradX(exp(log g)) = g · gradX(log g) = gradX(g).
+@isnad1 id=eq.2h4v.s6.a9e02c5ab939 from=translated src=- shape=52b4f47e vocab=2d530e87
+-/
 lemma hGradChainLog (g : X → ℝ) (hg_diff : IsSpatiallySmooth 1 g) (hg : ∀ x, 0 < g x) :
     ∀ x i, gradX (fun y => Real.log (g y)) x i = (1 / g x) * gradX g x i := by
   intro x i
@@ -63,7 +72,9 @@ private lemma gradIntZero_component (g : X → ℝ) (hg : IsSpatiallySmooth 1 g)
   linarith
 
 /-- Gradient integral vanishes (Stokes for 0-forms: ∫_M dg = 0).
-    Derived from hIBP_spatial + hGradConst + hGradIntegrable.-/
+    Derived from hIBP_spatial + hGradConst + hGradIntegrable.
+@isnad1 id=eq.1h3v.s6.fcf05a7a5401 from=translated src=- shape=049491e6 vocab=9d43888c
+-/
 lemma hGradIntZero (g : X → ℝ) (hg : IsSpatiallySmooth 1 g) (u : Fin 3 → ℝ) :
     ∫ x, dotProduct u (gradX g x) = 0 := by
   simp only [dotProduct, Fin.sum_univ_three]
@@ -87,7 +98,9 @@ lemma hGradIntZero (g : X → ℝ) (hg : IsSpatiallySmooth 1 g) (u : Fin 3 → �
     Derived from hGradChainExp + hGradScalarMul via the exp trick:
     exp(f+c) = exp(c)*exp(f), so by the chain rule and scalar multiplication,
     exp(f(x)+c) * gradX(f+c)(x) = exp(c) * exp(f(x)) * gradX(f)(x).
-    Cancelling exp(f(x)+c) > 0 gives gradX(f+c) = gradX(f).-/
+    Cancelling exp(f(x)+c) > 0 gives gradX(f+c) = gradX(f).
+@isnad1 id=eq.1h4v.s5.560eb12407b0 from=translated src=- shape=783d43ee vocab=45fe6e6a
+-/
 lemma hGradAddConst (f : X → ℝ) (hf : IsSpatiallySmooth 1 f) (c : ℝ) :
     ∀ x, gradX (fun y => f y + c) x = gradX f x := by
   intro x; ext i
@@ -112,7 +125,9 @@ lemma hGradAddConst (f : X → ℝ) (hf : IsSpatiallySmooth 1 f) (c : ℝ) :
   exact mul_left_cancel₀ hne h4.symm
 
 /-- Second derivative test: Laplacian ≥ 0 at a minimum.
-    Derived from hLaplacianMaxNonpos applied to -φ, using linearity of grad and div.-/
+    Derived from hLaplacianMaxNonpos applied to -φ, using linearity of grad and div.
+@isnad1 id=le.2h3v.s5.73f2e260483f from=translated src=- shape=921221d1 vocab=92ccfeee
+-/
 lemma hLaplacianMinNonneg (φ : X → ℝ) (hφ : IsSpatiallySmooth 2 φ) (x₀ : X)
     (hmin : ∀ x, φ x₀ ≤ φ x) : 0 ≤ divX (gradX φ) x₀ := by
   have hmax : ∀ x, (fun y => (-1) * φ y) x ≤ (fun y => (-1) * φ y) x₀ := by
@@ -133,7 +148,9 @@ lemma hLaplacianMinNonneg (φ : X → ℝ) (hφ : IsSpatiallySmooth 2 φ) (x₀ 
     f(·,v) spatially differentiable for each v, then a, bⱼ, c are spatially differentiable.
 
     Proof: Evaluate log f at v = 0, eⱼ, 2e₀ to extract the coefficients as linear combinations
-    of the spatially differentiable functions x ↦ log f(x, v).-/
+    of the spatially differentiable functions x ↦ log f(x, v).
+@isnad1 id=and.3h6v.s7.f9100966eae9 from=translated src=- shape=71c51d8b vocab=a1e6b46e
+-/
 lemma maxwellian_params_isSpatiallySmooth
     (f : X → (Fin 3 → ℝ) → ℝ)
     (hf_pos : ∀ x v, 0 < f x v)

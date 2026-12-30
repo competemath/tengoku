@@ -18,7 +18,9 @@ namespace VML
 -- Iterated derivative helpers for continuous linear maps
 -- ============================================================================
 
-/-- The iterated derivative of a continuous linear map vanishes at order ≥ 2.-/
+/-- The iterated derivative of a continuous linear map vanishes at order ≥ 2.
+@isnad1 id=eq.1h6v.s9.abd1358cf0d3 from=translated src=- shape=34dcd10e vocab=3811bae0
+-/
 lemma iteratedFDeriv_clm_zero {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E F : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F]
@@ -30,7 +32,9 @@ lemma iteratedFDeriv_clm_zero {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   rw [iteratedFDeriv_const_of_ne (by omega : n - 1 ≠ 0)]
   simp [LinearIsometryEquiv.map_zero]
 
-/-- The norm of the first iterated derivative of a CLM equals the operator norm.-/
+/-- The norm of the first iterated derivative of a CLM equals the operator norm.
+@isnad1 id=eq.0h5v.s9.99cc48364165 from=translated src=- shape=fe4b2473 vocab=a1f57332
+-/
 lemma norm_iteratedFDeriv_one_clm {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E F : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] (f : E →L[𝕜] F) (x : E) :
@@ -41,7 +45,9 @@ lemma norm_iteratedFDeriv_one_clm {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     LinearIsometryEquiv.norm_map]
 
 /-- `‖fderiv f v‖ = ‖iteratedFDeriv 1 f v‖`. Converts between the ContinuousLinearMap
-    norm and the ContinuousMultilinearMap norm at order 1.-/
+    norm and the ContinuousMultilinearMap norm at order 1.
+@isnad1 id=eq.0h5v.s8.2288081e0633 from=translated src=- shape=456331c7 vocab=b57d1939
+-/
 lemma norm_fderiv_eq_iteratedFDeriv_one {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     {E F : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] (f : E → F) (v : E) :
@@ -52,7 +58,9 @@ lemma norm_fderiv_eq_iteratedFDeriv_one {𝕜 : Type*} [NontriviallyNormedField 
 -- Polynomial/quadratic iterated derivative bounds
 -- ============================================================================
 
-/-- For `Fin 3 → ℝ` with sup norm: ‖v‖² ≤ normSq v = ∑ vᵢ².-/
+/-- For `Fin 3 → ℝ` with sup norm: ‖v‖² ≤ normSq v = ∑ vᵢ².
+@isnad1 id=le.0h1v.s6.ff207d6207a1 from=translated src=- shape=d8b93544 vocab=081f8e60
+-/
 lemma norm_sq_le_normSq (v : Fin 3 → ℝ) : ‖v‖ ^ 2 ≤ normSq v := by
   unfold normSq dotProduct; simp only [Fin.sum_univ_three]
   obtain ⟨j, _, hj⟩ := (Finset.univ (α := Fin 3)).exists_max_image

@@ -21,7 +21,9 @@ namespace VML
 -- ============================================================================
 
 /-- Poisson-Boltzmann algebraic core: force balance + Gauss → PB equation.
-    Proved by Aristotle (Harmonic).-/
+    Proved by Aristotle (Harmonic).
+@isnad1 id=eq.5h9v.s8.7b1d824a0bf4 from=translated src=- shape=8225de05 vocab=e9ab6ebe
+-/
 lemma poisson_boltzmann_algebraic
     {X : Type*}
     (gradX : (X → ℝ) → X → (Fin 3 → ℝ))
@@ -52,7 +54,9 @@ lemma poisson_boltzmann_algebraic
     Reference: cor:E_zero
 
     With u∞ = 0 and ρ constant, ∇a = 0, so force balance gives
-    0 = -2c₀ E, and since c₀ ≠ 0, E = 0.-/
+    0 = -2c₀ E, and since c₀ ≠ 0, E = 0.
+@isnad1 id=eq.0h3v.s6.1a62af5fa4a8 from=translated src=- shape=1e882261 vocab=1926a51d
+-/
 theorem electric_field_zero {X : Type*} [FlatTorus3 X] (ss : VMLSteadyState X) :
     ∀ x, ss.E x = 0 := by
   have hb0 := bulk_velocity_zero ss
@@ -69,7 +73,9 @@ theorem electric_field_zero {X : Type*} [FlatTorus3 X] (ss : VMLSteadyState X) :
   exact (smul_eq_zero.mp hsm).resolve_left hne
 
 /-- On a compact topological space, a continuous real-valued function attains
-    its maximum. (Extreme value theorem.)-/
+    its maximum. (Extreme value theorem.)
+@isnad1 id=ex.1h2v.s5.302447eaef19 from=translated src=- shape=e9d56c7f vocab=c620b12d
+-/
 lemma continuous_attains_max {X : Type*} [TopologicalSpace X] [CompactSpace X] [Nonempty X]
     (g : X → ℝ) (hg : Continuous g) :
     ∃ x_max : X, ∀ x, g x ≤ g x_max := by
@@ -77,7 +83,9 @@ lemma continuous_attains_max {X : Type*} [TopologicalSpace X] [CompactSpace X] [
   exact ⟨x, fun y => hx (Set.mem_univ y)⟩
 
 /-- On a compact topological space, a continuous real-valued function attains
-    its minimum. (Extreme value theorem.)-/
+    its minimum. (Extreme value theorem.)
+@isnad1 id=ex.1h2v.s5.3e495b500408 from=translated src=- shape=24d282ef vocab=c620b12d
+-/
 lemma continuous_attains_min {X : Type*} [TopologicalSpace X] [CompactSpace X] [Nonempty X]
     (g : X → ℝ) (hg : Continuous g) :
     ∃ x_min : X, ∀ x, g x_min ≤ g x := by
@@ -95,6 +103,9 @@ private lemma dot_cross_self_zero (v B : Fin 3 → ℝ) :
   simp [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one]
   ring
 
+/--
+@isnad1 id=eq.10h10v.s9.a5350df5bb53 from=translated src=- shape=889216e5 vocab=c78b909f
+-/
 lemma poisson_boltzmann_from_vlasov
     {X : Type*} [FlatTorus3 X]
     (f : X → (Fin 3 → ℝ) → ℝ) (E B : X → (Fin 3 → ℝ))

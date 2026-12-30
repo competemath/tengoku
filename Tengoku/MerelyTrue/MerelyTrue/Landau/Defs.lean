@@ -22,14 +22,23 @@ namespace VML
 /-- Squared Euclidean norm: ‖z‖² = z · z = ∑ᵢ zᵢ²-/
 def normSq (z : Fin 3 → ℝ) : ℝ := dotProduct z z
 
+/--
+@isnad1 id=eq.0h0v.s5.66528b8ebe3e from=translated src=- shape=fb2b1af6 vocab=708035da
+-/
 @[simp]
 lemma normSq_zero : normSq (0 : Fin 3 → ℝ) = 0 := by
   simp [normSq, dotProduct]
 
+/--
+@isnad1 id=le.0h1v.s4.2eb35f90c285 from=translated src=- shape=4d9b546e vocab=e5f90da9
+-/
 lemma normSq_nonneg (z : Fin 3 → ℝ) : 0 ≤ normSq z := by
   unfold normSq dotProduct
   exact Finset.sum_nonneg fun i _ => mul_self_nonneg (a := z i)
 
+/--
+@isnad1 id=iff.0h1v.s6.77118a98e2d9 from=translated src=- shape=9e9b0532 vocab=708035da
+-/
 lemma normSq_eq_zero {z : Fin 3 → ℝ} : normSq z = 0 ↔ z = 0 := by
   constructor
   · intro h
@@ -41,20 +50,35 @@ lemma normSq_eq_zero {z : Fin 3 → ℝ} : normSq z = 0 ↔ z = 0 := by
     exact mul_self_eq_zero.mp this
   · rintro rfl; simp [normSq, dotProduct]
 
+/--
+@isnad1 id=lt.1h1v.s6.2dd8f2bdf01c from=translated src=- shape=02248d11 vocab=cd8e3da1
+-/
 lemma normSq_pos {z : Fin 3 → ℝ} (hz : z ≠ 0) : 0 < normSq z :=
   lt_of_le_of_ne (normSq_nonneg z) (fun h => hz (normSq_eq_zero.mp h.symm))
 
+/--
+@isnad1 id=eq.0h1v.s5.e81e146ab438 from=translated src=- shape=4f41e090 vocab=eeec7345
+-/
 lemma normSq_neg (z : Fin 3 → ℝ) : normSq (-z) = normSq z := by
   simp [normSq, dotProduct, Pi.neg_apply]
 
 /-- Euclidean norm: |z| = √(z · z)-/
 def eucNorm (z : Fin 3 → ℝ) : ℝ := Real.sqrt (normSq z)
 
+/--
+@isnad1 id=le.0h1v.s4.91f9320783b4 from=translated src=- shape=4d9b546e vocab=de7ea4a0
+-/
 lemma eucNorm_nonneg (z : Fin 3 → ℝ) : 0 ≤ eucNorm z := Real.sqrt_nonneg _
 
+/--
+@isnad1 id=eq.0h1v.s5.c35ec6af08ea from=translated src=- shape=4f41e090 vocab=4ab3f123
+-/
 lemma eucNorm_neg (z : Fin 3 → ℝ) : eucNorm (-z) = eucNorm z := by
   simp [eucNorm, normSq_neg]
 
+/--
+@isnad1 id=eq.0h1v.s5.e492932d1c2e from=translated src=- shape=a6b548a4 vocab=e30d27eb
+-/
 lemma eucNorm_sq (z : Fin 3 → ℝ) : eucNorm z ^ 2 = normSq z := by
   simp [eucNorm, sq_sqrt (normSq_nonneg z)]
 
@@ -79,7 +103,9 @@ def IsMaxwellian (f : (Fin 3 → ℝ) → ℝ) : Prop :=
     c₀ < 0 ∧ ∀ v, f v = Real.exp (a₀ + dotProduct b v + c₀ * normSq v)
 
 /-- The Maxwellian parameters (a₀, b, c₀) are injective: if exp(a₀ + b·v + c₀|v|²) =
-    exp(a₀' + b'·v + c₀'|v|²) for all v, then a₀ = a₀', b = b', c₀ = c₀'.-/
+    exp(a₀' + b'·v + c₀'|v|²) for all v, then a₀ = a₀', b = b', c₀ = c₀'.
+@isnad1 id=and.1h6v.s7.908b429ae195 from=translated src=- shape=5b9073cd vocab=91035538
+-/
 lemma IsMaxwellian_params_injective
     (a₀ a₀' : ℝ) (b b' : Fin 3 → ℝ) (c₀ c₀' : ℝ)
     (h : ∀ v : Fin 3 → ℝ, a₀ + dotProduct b v + c₀ * normSq v =
@@ -101,7 +127,9 @@ lemma IsMaxwellian_params_injective
     fin_cases i <;> linarith
   exact ⟨h0, hb, hc⟩
 
-/-- A Maxwellian distribution is strictly positive everywhere.-/
+/-- A Maxwellian distribution is strictly positive everywhere.
+@isnad1 id=lt.1h2v.s5.06b99664221c from=translated src=- shape=07cab885 vocab=0e392faa
+-/
 lemma IsMaxwellian.pos (hM : IsMaxwellian f) : ∀ v, 0 < f v := by
   obtain ⟨a₀, b, c₀, _, hf⟩ := hM
   intro v; rw [hf]; exact Real.exp_pos _
@@ -113,7 +141,9 @@ def equilibriumMaxwellian (ρ_ion T : ℝ) (v : Fin 3 → ℝ) : ℝ :=
     Real.exp (-(normSq v) / (2 * T))
 
 /-- The equilibrium Maxwellian is a Maxwellian (i.e., satisfies `IsMaxwellian`).
-    Rewrites ρ/(2πT)^{3/2} · exp(-|v|²/(2T)) = exp(log(ρ/(2πT)^{3/2}) + 0·v + (-1/(2T))|v|²).-/
+    Rewrites ρ/(2πT)^{3/2} · exp(-|v|²/(2T)) = exp(log(ρ/(2πT)^{3/2}) + 0·v + (-1/(2T))|v|²).
+@isnad1 id=ismaxwel.2h2v.s4.2151e1bda1ca from=translated src=- shape=784a6df9 vocab=c715d4c9
+-/
 lemma equilibriumMaxwellian_isMaxwellian (ρ T : ℝ) (hρ : 0 < ρ) (hT : 0 < T) :
     IsMaxwellian (equilibriumMaxwellian ρ T) := by
   refine ⟨Real.log (ρ / (2 * π * T) ^ ((3 : ℝ) / 2)), 0, -1 / (2 * T),
@@ -128,7 +158,9 @@ lemma equilibriumMaxwellian_isMaxwellian (ρ T : ℝ) (hρ : 0 < ρ) (hT : 0 < T
   congr 1; ring
 
 /-- The equilibrium temperature T is an injective parameter: if two Maxwellians with
-    the same density agree as functions, their temperatures must be equal.-/
+    the same density agree as functions, their temperatures must be equal.
+@isnad1 id=eq.4h3v.s5.8a39fd43a727 from=translated src=- shape=eaa22c12 vocab=cbdbd69a
+-/
 lemma equilibriumMaxwellian_T_injective (ρ T₁ T₂ : ℝ) (hρ : 0 < ρ) (hT₁ : 0 < T₁) (hT₂ : 0 < T₂)
     (h : ∀ v, equilibriumMaxwellian ρ T₁ v = equilibriumMaxwellian ρ T₂ v) : T₁ = T₂ := by
   -- Evaluate at v = 0: ρ/(2πT₁)^{3/2} * 1 = ρ/(2πT₂)^{3/2} * 1
@@ -144,7 +176,9 @@ lemma equilibriumMaxwellian_T_injective (ρ T₁ T₂ : ℝ) (hρ : 0 < ρ) (hT�
     (Set.mem_Ici.mpr (le_of_lt hπT₁)) (Set.mem_Ici.mpr (le_of_lt hπT₂)) h_eq
   nlinarith [Real.pi_pos]
 
-/-- The equilibrium Maxwellian is strictly positive for ρ > 0, T > 0.-/
+/-- The equilibrium Maxwellian is strictly positive for ρ > 0, T > 0.
+@isnad1 id=lt.2h3v.s5.23323d508588 from=translated src=- shape=4db383a6 vocab=cbdbd69a
+-/
 lemma equilibriumMaxwellian_pos (ρ T : ℝ) (hρ : 0 < ρ) (hT : 0 < T) (v : Fin 3 → ℝ) :
     0 < equilibriumMaxwellian ρ T v := by
   unfold equilibriumMaxwellian
@@ -177,7 +211,9 @@ def cross (a b : Fin 3 → ℝ) : Fin 3 → ℝ :=
     (n-dimensional IBP for Fréchet derivatives) applied per component.
 
     The three per-component integrability hypotheses (derivative·g, f·derivative,
-    and f·g) are the natural conditions for Bochner-integral IBP.-/
+    and f·g) are the natural conditions for Bochner-integral IBP.
+@isnad1 id=eq.5h2v.s10.00db916a7605 from=translated src=- shape=926fe623 vocab=3d1fafdc
+-/
 lemma velocity_ibp
     (F : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (g : (Fin 3 → ℝ) → ℝ)
     (hF_diff : ∀ i, Differentiable ℝ (fun v => F v i))
@@ -234,7 +270,9 @@ def entropyDissipation (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ) : ℝ :=
     The integrability hypotheses on the Landau flux are the natural conditions for
     Bochner-integral IBP. They require the flux F(v) = ∫_w A(v-w)[...] dw and
     its derivatives to be integrable against log g — this holds for distributions
-    with sufficient velocity-space decay (e.g., sub-Gaussian tails).-/
+    with sufficient velocity-space decay (e.g., sub-Gaussian tails).
+@isnad1 id=eq.8h2v.s12.99a726429c8d from=translated src=- shape=a886417a vocab=e924403d
+-/
 lemma landau_ibp (Ψ : ℝ → ℝ) (g : (Fin 3 → ℝ) → ℝ)
     (hg_pos : ∀ v, 0 < g v) (hg_smooth : ContDiff ℝ 3 g) (_hg_int : Integrable g)
     -- Differentiability of Landau flux components (requires differentiation under ∫)
@@ -308,19 +346,28 @@ def PSDIntegrand (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ) (v w : Fin 3 �
 -- Small helper lemmas about definitions
 -- ============================================================================
 
-/-- Cross product antisymmetry: -cross a b = cross b a.-/
+/-- Cross product antisymmetry: -cross a b = cross b a.
+@isnad1 id=eq.0h2v.s6.c9ae2476ad80 from=translated src=- shape=e0dd856c vocab=998e4e4a
+-/
 lemma neg_cross (a b : Fin 3 → ℝ) : -cross a b = cross b a := by
   ext i; fin_cases i <;> simp [cross, Pi.neg_apply] <;> ring
 
+/--
+@isnad1 id=eq.0h3v.s6.eea029c92474 from=translated src=- shape=3e575303 vocab=0c89b8b1
+-/
 lemma cross_smul_left (c : ℝ) (a b : Fin 3 → ℝ) :
     cross (c • a) b = c • cross a b := by
   ext i; fin_cases i <;> simp [cross, Pi.smul_apply, smul_eq_mul, mul_sub] <;> ring
 
-/-- Helper: cross product with zero first argument-/
+/-- Helper: cross product with zero first argument
+@isnad1 id=eq.0h1v.s6.068e21577580 from=translated src=- shape=82adcf60 vocab=c6a81d55
+-/
 lemma cross_zero_left (b : Fin 3 → ℝ) : cross (0 : Fin 3 → ℝ) b = 0 := by
   ext i; fin_cases i <;> simp [cross]
 
-/-- Helper: (vecMulVec z z) *ᵥ w = (z · w) • z-/
+/-- Helper: (vecMulVec z z) *ᵥ w = (z · w) • z
+@isnad1 id=eq.0h2v.s7.550317a64425 from=translated src=- shape=0a9e2363 vocab=fd776746
+-/
 lemma vecMulVec_self_mulVec (z w : Fin 3 → ℝ) :
     mulVec (vecMulVec z z) w = dotProduct z w • z := by
   ext i

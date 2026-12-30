@@ -28,7 +28,9 @@ end AristotleLemmas
 -- IBP and Stokes axioms
 -- ============================================================================
 
-/-- Product rule: ∂(φψ)/∂xᵢ = φ · ∂ψ/∂xᵢ + ψ · ∂φ/∂xᵢ. Proved by Aristotle.-/
+/-- Product rule: ∂(φψ)/∂xᵢ = φ · ∂ψ/∂xᵢ + ψ · ∂φ/∂xᵢ. Proved by Aristotle.
+@isnad1 id=eq.2h4v.s8.ae0fdd7719d9 from=translated src=- shape=81bef2e9 vocab=cff85675
+-/
 lemma _root_.Tengoku.MerelyTrue.torusGradX_mul (φ ψ : Torus3 → ℝ) (i : Fin 3)
     (hφ : Differentiable ℝ (periodicLift φ))
     (hψ : Differentiable ℝ (periodicLift ψ)) :

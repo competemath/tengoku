@@ -8,7 +8,9 @@ namespace VML
 /-- Gap 8: For a log-quadratic f = exp(a₀ + b·v + c₀|v|²), the Landau flux vanishes.
     This follows because ∇log f(v) - ∇log f(w) = 2c₀(v-w), so the flux is
     proportional to A(v-w)(v-w) = 0 by Lemma 3 (projection annihilation).
-    Reference: Key step in the proof of Theorem 5 (thm:nullspace_sufficiency).-/
+    Reference: Key step in the proof of Theorem 5 (thm:nullspace_sufficiency).
+@isnad1 id=eq.1h7v.s8.e8b06cf55979 from=translated src=- shape=a06db4ea vocab=88c58434
+-/
 lemma maxwellian_landau_flux_zero (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ)
     (a₀ : ℝ) (b : Fin 3 → ℝ) (c₀ : ℝ)
     (hf : ∀ v, f v = Real.exp (a₀ + dotProduct b v + c₀ * normSq v)) :
@@ -80,7 +82,9 @@ lemma maxwellian_landau_flux_zero (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → �
 /-- Maxwellians are in the nullspace of the Landau operator: Q(f,f) = 0.
     The flux A(v-w)[f(w)∇f(v) - f(v)∇f(w)] vanishes pointwise (because
     ∇log f is affine, so the score difference is proportional to v-w,
-    which is annihilated by A(v-w)), making the integral and its divergence zero.-/
+    which is annihilated by A(v-w)), making the integral and its divergence zero.
+@isnad1 id=eq.1h3v.s5.5d4d776b88a0 from=translated src=- shape=6bbce370 vocab=02d306da
+-/
 lemma IsMaxwellian.landauOperator_eq_zero (Ψ : ℝ → ℝ)
     (hM : IsMaxwellian f) (v : Fin 3 → ℝ) :
     LandauOperator Ψ f v = 0 := by

@@ -27,7 +27,9 @@ namespace VML
 
     Proof: By Lemma 5, D(f) is the negative of a double integral of
     the quadratic form Yᵀ A(z) Y weighted by f(v)f(w) > 0.
-    By Lemma 2 (PSD), the integrand is non-negative, so D(f) ≤ 0.-/
+    By Lemma 2 (PSD), the integrand is non-negative, so D(f) ≤ 0.
+@isnad1 id=le.4h2v.s9.73fcb9eca164 from=translated src=- shape=cd90bf92 vocab=fe8b979a
+-/
 theorem H_theorem (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ)
     (hΨ : ∀ r, 0 ≤ Ψ r) (hf_pos : ∀ v, 0 < f v)
     (hf_smooth : ContDiff ℝ 3 f)
@@ -46,7 +48,9 @@ theorem H_theorem (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ)
     If log f(v) = a₀ + b · v + c₀|v|², then Q(f,f) = 0.
 
     Proof: ∇log f(v) - ∇log f(w) = 2c₀(v - w), so the integrand in Q
-    contains A(v-w)(v-w) = 0 by Lemma 3 (projection annihilation).-/
+    contains A(v-w)(v-w) = 0 by Lemma 3 (projection annihilation).
+@isnad1 id=eq.2h6v.s6.7d9dd6e2c655 from=translated src=- shape=a869fde8 vocab=cdf90588
+-/
 theorem nullspace_sufficiency (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ)
     (a₀ : ℝ) (b : Fin 3 → ℝ) (c₀ : ℝ) (_hc₀ : c₀ < 0)
     (hf : ∀ v, f v = Real.exp (a₀ + dotProduct b v + c₀ * normSq v)) :
@@ -73,7 +77,9 @@ theorem nullspace_sufficiency (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ)
 
 /-- Density is positive when f > 0 and integrable.
     Proof: ∫ f > 0 for continuous positive integrable f on ℝ³ (positive measure).
-    Reference: Used in VMLInput construction.-/
+    Reference: Used in VMLInput construction.
+@isnad1 id=lt.2h1v.s8.d47e849c906e from=translated src=- shape=a0311c03 vocab=b001ae7a
+-/
 lemma density_positive_of_integral
     (f : (Fin 3 → ℝ) → ℝ) (hf_pos : ∀ v, 0 < f v) (hf_int : Integrable f) :
     0 < ∫ v, f v := by
@@ -89,7 +95,9 @@ lemma density_positive_of_integral
 -- Co-authored-by: Aristotle (Harmonic) <aristotle-harmonic@harmonic.fun>
 -- ============================================================================
 
-/-- landauMatrix is symmetric under swapping arguments of subtraction.-/
+/-- landauMatrix is symmetric under swapping arguments of subtraction.
+@isnad1 id=eq.0h3v.s7.534d2b484d66 from=translated src=- shape=9b9fa59e vocab=e65945a5
+-/
 lemma landauMatrix_sub_comm (Ψ : ℝ → ℝ) (v w : Fin 3 → ℝ) :
     landauMatrix Ψ (w - v) = landauMatrix Ψ (v - w) := by
   rw [show w - v = -(v - w) from by abel, landauMatrix_even]

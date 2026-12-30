@@ -22,7 +22,9 @@ namespace VML
 -- ============================================================================
 
 /-- The velocity gradient of exp(a + b·v + c·|v|²) equals exp(a + b·v + c·|v|²)·(b + 2c·v).
-    Proved by Aristotle (Harmonic).-/
+    Proved by Aristotle (Harmonic).
+@isnad1 id=eq.0h4v.s8.f7702a2e81e9 from=translated src=- shape=2ea7555c vocab=7a6c2444
+-/
 lemma vGrad_exp_quadratic (a : ℝ) (b : Fin 3 → ℝ) (c : ℝ) :
     ∀ v : Fin 3 → ℝ,
     vGrad (fun w => Real.exp (a + dotProduct b w + c * normSq w)) v =
@@ -67,7 +69,9 @@ lemma vGrad_exp_quadratic (a : ℝ) (b : Fin 3 → ℝ) (c : ℝ) :
 
 /-- Gaussian normalization: if f(v) = exp(a₀ + c₀|v|²) with c₀ < 0 and ∫f = ρ_ion,
     then f = equilibriumMaxwellian ρ_ion T with T = -1/(2c₀).
-    Proved by Aristotle (project 1236b757).-/
+    Proved by Aristotle (project 1236b757).
+@isnad1 id=eq.4h5v.s7.8760ccd6a1e2 from=translated src=- shape=16ef1156 vocab=f36fc312
+-/
 lemma gaussian_normalization_maxwellian
     (ρ_ion a₀ c₀ : ℝ) (hρ : 0 < ρ_ion) (hc₀ : c₀ < 0)
     (f : (Fin 3 → ℝ) → ℝ)
@@ -115,7 +119,9 @@ lemma gaussian_normalization_maxwellian
   congr 1; field_simp
 
 /-- Gaussian first moment: ∫ vᵢ exp(a+b·v+c|v|²) = (-bᵢ/(2c)) · ∫ exp(a+b·v+c|v|²).
-    Proved by Aristotle (project 4c5e7998).-/
+    Proved by Aristotle (project 4c5e7998).
+@isnad1 id=eq.2h4v.s9.86654021242a from=translated src=- shape=8a499335 vocab=56549094
+-/
 lemma gaussian_first_moment (a : ℝ) (b : Fin 3 → ℝ) (c : ℝ) (hc : c < 0)
     (hf_int : Integrable (fun v : Fin 3 → ℝ => Real.exp (a + dotProduct b v + c * normSq v))) :
     ∀ i : Fin 3, ∫ v, v i * Real.exp (a + dotProduct b v + c * normSq v) =
@@ -280,7 +286,9 @@ lemma gaussian_first_moment (a : ℝ) (b : Fin 3 → ℝ) (c : ℝ) (hc : c < 0)
       MeasureTheory.integral_mul_const ]
   exact h_gauss
 
-/-- Gaussian integrability: exp(a₀+b·v+c₀|v|²) with f integrable implies c₀ < 0.-/
+/-- Gaussian integrability: exp(a₀+b·v+c₀|v|²) with f integrable implies c₀ < 0.
+@isnad1 id=lt.3h4v.s7.4ada7acb26f0 from=translated src=- shape=3cfbe5f6 vocab=5020ba1e
+-/
 lemma analysis_gaussian_integrability
     (f : (Fin 3 → ℝ) → ℝ) (a₀ : ℝ) (b : Fin 3 → ℝ) (c₀ : ℝ)
     (hf_pos : ∀ v, 0 < f v)
@@ -401,7 +409,9 @@ lemma analysis_gaussian_integrability
           ENNReal.ofReal_le_ofReal <|
           Real.one_le_exp hx.out.le)
 
-/-- Smoothness of velocity gradient: if g is smooth, so is vGrad g.-/
+/-- Smoothness of velocity gradient: if g is smooth, so is vGrad g.
+@isnad1 id=contdiff.1h1v.s8.c1985da3b3c9 from=translated src=- shape=13183865 vocab=ee24afdd
+-/
 lemma analysis_vGrad_smooth
     (g : (Fin 3 → ℝ) → ℝ) (hg : ContDiff ℝ 3 g) :
     ContDiff ℝ 2 (fun v => vGrad g v) := by
@@ -413,7 +423,9 @@ lemma analysis_vGrad_smooth
 
 /-- Gap 12: (v · a) |v|² = 0 for all v ∈ ℝ³ implies a = 0.
     Choose v = t eᵢ, divide by t³, let t → ∞.
-    Reference: Step in the proof of Lemma 14 (lem:T_constant).-/
+    Reference: Step in the proof of Lemma 14 (lem:T_constant).
+@isnad1 id=eq.1h1v.s6.40729df8542a from=translated src=- shape=5b93102a vocab=8cc77b1d
+-/
 lemma cubic_coeff_zero (a : Fin 3 → ℝ) (h : ∀ v, dotProduct v a * normSq v = 0) :
     a = 0 := by
   -- Proved by Aristotle (Harmonic)
@@ -427,7 +439,9 @@ lemma cubic_coeff_zero (a : Fin 3 → ℝ) (h : ∀ v, dotProduct v a * normSq v
     If T∞ Δ(log n) = n - ρ_ion with T∞ > 0 and n > 0, then n ≡ ρ_ion.
     At the maximum of n: Δ(log n) ≤ 0 → n ≤ ρ_ion.
     At the minimum: Δ(log n) ≥ 0 → n ≥ ρ_ion.
-    Reference: Proof of Lemma 21 (lem:density_constant).-/
+    Reference: Proof of Lemma 21 (lem:density_constant).
+@isnad1 id=eq.8h8v.s7.172afd0180c5 from=translated src=- shape=ea451b09 vocab=9dc6d9c8
+-/
 lemma poisson_boltzmann_max_principle
     (X : Type*) [Nonempty X]
     (n : X → ℝ) (ρ_ion T_infty : ℝ)
@@ -449,7 +463,9 @@ lemma poisson_boltzmann_max_principle
   exact fun x => le_antisymm (by linarith [hmax x]) (by linarith [hmin x])
 
 /-- If `f` equals a Gaussian `exp(a₀ + b·v + c₀|v|²)`, then the first moment
-    `∫ vᵢ f(v)` equals `(∫ f(v)) * (-1/(2c₀)) * bᵢ`.-/
+    `∫ vᵢ f(v)` equals `(∫ f(v)) * (-1/(2c₀)) * bᵢ`.
+@isnad1 id=eq.3h5v.s8.7e7b1bea0d81 from=translated src=- shape=9841a0e9 vocab=56549094
+-/
 lemma current_density_of_gaussian
     (f : (Fin 3 → ℝ) → ℝ) (hf_pos : ∀ v, 0 < f v) (hf_int : Integrable f)
     (a₀ : ℝ) (b : Fin 3 → ℝ) (c₀ : ℝ)

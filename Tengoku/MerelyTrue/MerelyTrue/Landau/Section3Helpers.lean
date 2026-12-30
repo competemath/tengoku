@@ -20,7 +20,9 @@ noncomputable section
 
 namespace VML
 
-/-- Flux factoring: f(w)∇f(v) - f(v)∇f(w) = f(v)f(w)(∇logf(v) - ∇logf(w)).-/
+/-- Flux factoring: f(w)∇f(v) - f(v)∇f(w) = f(v)f(w)(∇logf(v) - ∇logf(w)).
+@isnad1 id=eq.1h3v.s8.1f7c5ac26249 from=translated src=- shape=38ec757f vocab=b76937b7
+-/
 lemma analysis_fluxFactor
     (f : (Fin 3 → ℝ) → ℝ) (hf_pos : ∀ v, 0 < f v) :
     ∀ v w, f w • vGrad f v - f v • vGrad f w =
@@ -49,7 +51,9 @@ lemma analysis_fluxFactor
   field_simp
 
 /-- Scalar factors through mulVec and dotProduct:
-    y ⬝ (A *ᵥ (c • y)) = c * (y ⬝ (A *ᵥ y)).-/
+    y ⬝ (A *ᵥ (c • y)) = c * (y ⬝ (A *ᵥ y)).
+@isnad1 id=eq.0h4v.s9.61d8c6e77b77 from=translated src=- shape=6216aebb vocab=91860ea9
+-/
 lemma analysis_scalarFactor
     (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ) :
     ∀ v w, dotProduct (vGrad (Real.log ∘ f) v - vGrad (Real.log ∘ f) w)
@@ -64,7 +68,9 @@ lemma analysis_scalarFactor
   simp only [dotProduct, Matrix.mulVec, Pi.smul_apply, smul_eq_mul,
     Fin.sum_univ_three]; ring
 
-/-- Nonneg double integral zero → pointwise zero.-/
+/-- Nonneg double integral zero → pointwise zero.
+@isnad1 id=eq.5h3v.s9.1e22bfe38c02 from=translated src=- shape=4a18cd9e vocab=d7a3ca94
+-/
 lemma analysis_nonneg_dbl_zero
     (g : (Fin 3 → ℝ) → (Fin 3 → ℝ) → ℝ)
     (hnn : ∀ v w, 0 ≤ g v w)
@@ -122,7 +128,9 @@ lemma analysis_nonneg_dbl_zero
 -- ============================================================================
 
 /-- Polynomial cubic extraction: cubic part of a vanishing polynomial vanishes.
-    Proved by Aristotle (Harmonic).-/
+    Proved by Aristotle (Harmonic).
+@isnad1 id=eq.1h5v.s7.308cdd521f89 from=translated src=- shape=3d4dd790 vocab=9dd434fd
+-/
 lemma poly_cubic_extraction
     (d_c : Fin 3 → ℝ) (K : Fin 3 → Fin 3 → ℝ) (d_lin : Fin 3 → ℝ) (C : ℝ)
     (h : ∀ v : Fin 3 → ℝ,
@@ -150,7 +158,9 @@ lemma poly_cubic_extraction
   exact h_nonzero (by simpa [normSq] using h_coeff_zero)
 
 /-- Polynomial quadratic extraction: Killing equation from vanishing quadratic form.
-    Proved by Aristotle (Harmonic).-/
+    Proved by Aristotle (Harmonic).
+@isnad1 id=eq.1h3v.s7.4e8d160373c3 from=translated src=- shape=2e3f311c vocab=32375024
+-/
 lemma poly_killing_extraction
     (K : Fin 3 → Fin 3 → ℝ)
     (h : ∀ v : Fin 3 → ℝ,
@@ -173,7 +183,9 @@ lemma poly_killing_extraction
   simp_all [Fin.sum_univ_three]
 
 /-- Polynomial linear extraction: coefficients of vanishing linear polynomial vanish.
-    Proved by Aristotle (Harmonic).-/
+    Proved by Aristotle (Harmonic).
+@isnad1 id=and.1h2v.s6.4b4eb34eba1b from=translated src=- shape=997c50d1 vocab=df5dc15b
+-/
 lemma poly_linear_extraction
     (d : Fin 3 → ℝ) (C : ℝ)
     (h : ∀ v : Fin 3 → ℝ, dotProduct v d + C = 0) :
@@ -196,7 +208,9 @@ lemma poly_linear_extraction
 /-- Gap 1-3 combined: Score function identity for the entropy dissipation formula.
     D(f) = -(1/2) ∫∫ f(v)f(w) ⟨Δ, A(v-w) Δ⟩ where Δ = ∇log f(v) - ∇log f(w).
     Derived from: IBP (Gap 1) + Fubini+symmetrization (Gap 2) + score substitution (Gap 3).
-    Reference: Proof of Lemma 5 (lem:entropy_dissipation).-/
+    Reference: Proof of Lemma 5 (lem:entropy_dissipation).
+@isnad1 id=eq.3h2v.s10.33ecb5d2acac from=translated src=- shape=5c3a8801 vocab=05a40465
+-/
 lemma entropy_score_form (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ)
     (hf_pos : ∀ v, 0 < f v) (hf_smooth : ContDiff ℝ 3 f)
     (hSWF : ∫ v, LandauOperator Ψ f v * (Real.log ∘ f) v =
@@ -214,7 +228,9 @@ lemma entropy_score_form (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ)
 /-- Gap 4: Non-negativity of the PSD-weighted double integral.
     Since f > 0, Ψ ≥ 0, and Yᵀ A(z) Y ≥ 0 (Lemma 2), the integrand is
     non-negative, so the double integral is non-negative.
-    Reference: Step in the proof of Theorem 3 (thm:H_theorem).-/
+    Reference: Step in the proof of Theorem 3 (thm:H_theorem).
+@isnad1 id=le.2h2v.s9.746af96de5db from=translated src=- shape=da5f68fa vocab=8de3f3eb
+-/
 lemma psd_weighted_integral_nonneg (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ)
     (hΨ : ∀ r, 0 ≤ Ψ r) (hf_pos : ∀ v, 0 < f v) :
     0 ≤ ∫ v, ∫ w, f v * f w *
@@ -229,7 +245,9 @@ lemma psd_weighted_integral_nonneg (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → �
 /-- Gap 5: D(f) = 0 forces the PSD quadratic form integrand to vanish pointwise.
     From D(f) = 0, the entropy dissipation formula, f > 0, and continuity:
     the non-negative integrand integrates to zero, hence vanishes pointwise.
-    Reference: Step in the proof of Lemma 6 (lem:D_zero_functional_eq).-/
+    Reference: Step in the proof of Lemma 6 (lem:D_zero_functional_eq).
+@isnad1 id=eq.8h4v.s10.27a77cef5909 from=translated src=- shape=d6d4967b vocab=d3af6c44
+-/
 lemma entropy_zero_quadform_zero (Ψ : ℝ → ℝ) (f : (Fin 3 → ℝ) → ℝ)
     (hΨ : ∀ r, 0 < Ψ r) (hf_pos : ∀ v, 0 < f v)
     (hf_smooth : ContDiff ℝ 3 f)

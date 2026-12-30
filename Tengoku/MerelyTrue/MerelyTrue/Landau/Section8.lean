@@ -24,7 +24,9 @@ namespace VML
     Reference: lem:B_constant
 
     With u∞ = 0, J = 0 so ∇×B = 0. Combined with ∇·B = 0,
-    each Bᵢ is harmonic on T³, hence constant.-/
+    each Bᵢ is harmonic on T³, hence constant.
+@isnad1 id=ex.0h2v.s5.7e4883f43a29 from=translated src=- shape=62a99d44 vocab=9bf3b0ed
+-/
 theorem magnetic_field_constant {X : Type*} [FlatTorus3 X] (ss : VMLSteadyState X) :
     ∃ B₀ : Fin 3 → ℝ, ∀ x, ss.B x = B₀ := by
   have hb0 := bulk_velocity_zero ss

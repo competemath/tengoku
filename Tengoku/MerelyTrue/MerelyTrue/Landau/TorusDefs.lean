@@ -35,6 +35,9 @@ instance : SigmaFinite (volume : Measure Torus3) := inferInstance
 def _root_.Tengoku.MerelyTrue.torusMk (x : Fin 3 → ℝ) : Torus3 := fun i => QuotientAddGroup.mk (x i)
 
 -- torusMk is surjective (every point in T³ has a preimage)
+/--
+@isnad1 id=surjecti.0h0v.s3.0c12fec22f55 from=translated src=- shape=95493978 vocab=1aa85662
+-/
 lemma _root_.Tengoku.MerelyTrue.torusMk_surjective : Function.Surjective torusMk := by
   intro x
   -- For each coordinate, QuotientAddGroup.mk is surjective
@@ -49,6 +52,9 @@ lemma _root_.Tengoku.MerelyTrue.torusMk_surjective : Function.Surjective torusMk
 def _root_.Tengoku.MerelyTrue.periodicLift (f : Torus3 → ℝ) : (Fin 3 → ℝ) → ℝ := f ∘ torusMk
 
 -- The lift IS periodic (by construction):
+/--
+@isnad1 id=eq.0h3v.s6.0523dce73c1a from=translated src=- shape=0f4da8e6 vocab=a3cc539e
+-/
 lemma _root_.Tengoku.MerelyTrue.periodicLift_periodic (f : Torus3 → ℝ) (x : Fin 3 → ℝ) (i : Fin 3) :
     periodicLift f (x + Pi.single i 1) = periodicLift f x := by
   simp only [periodicLift, Function.comp_apply]
@@ -69,7 +75,9 @@ lemma _root_.Tengoku.MerelyTrue.periodicLift_periodic (f : Torus3 → ℝ) (x : 
 -- ============================================================================
 
 /-- The periodic lift at shifted argument equals the original when the shift
-    maps to the same torus point.-/
+    maps to the same torus point.
+@isnad1 id=eq.1h4v.s7.e2303c464488 from=translated src=- shape=88b19842 vocab=14250a5e
+-/
 lemma _root_.Tengoku.MerelyTrue.periodicLift_shift (f : Torus3 → ℝ) (x y : Fin 3 → ℝ)
     (h : torusMk x = torusMk y) (z : Fin 3 → ℝ) :
     periodicLift f (z + (x - y)) = periodicLift f z := by
@@ -88,7 +96,9 @@ lemma _root_.Tengoku.MerelyTrue.periodicLift_shift (f : Torus3 → ℝ) (x y : F
   linarith
 
 /-- fderiv of the lift at two points that map to the same torus point are equal.
-    This follows because f̃(x) = f̃(x + n) for integer n, so the 1-jets agree.-/
+    This follows because f̃(x) = f̃(x + n) for integer n, so the 1-jets agree.
+@isnad1 id=eq.1h3v.s8.a984f60171b1 from=translated src=- shape=73d34e18 vocab=837a5ce6
+-/
 lemma _root_.Tengoku.MerelyTrue.periodicLift_fderiv_eq (f : Torus3 → ℝ) (x y : Fin 3 → ℝ)
     (h : torusMk x = torusMk y) :
     fderiv ℝ (periodicLift f) x = fderiv ℝ (periodicLift f) y := by
@@ -136,7 +146,9 @@ def _root_.Tengoku.MerelyTrue.torusCurlX (F : Torus3 → (Fin 3 → ℝ)) (x : T
 /-- The periodic lift of the gradient component equals the fderiv of the lift.
     This resolves the `choose` ambiguity: at each point, the gradient uses a
     chosen preimage, but by periodicLift_fderiv_eq, the fderiv is the same
-    for any preimage of the same torus point.-/
+    for any preimage of the same torus point.
+@isnad1 id=eq.0h3v.s9.1a485d237dcf from=translated src=- shape=93e0c0ba vocab=06c7115e
+-/
 lemma _root_.Tengoku.MerelyTrue.periodicLift_torusGradX (φ : Torus3 → ℝ) (i : Fin 3)
     (y : Fin 3 → ℝ) :
     periodicLift (fun z => torusGradX φ z i) y =
@@ -154,7 +166,9 @@ lemma _root_.Tengoku.MerelyTrue.periodicLift_torusGradX (φ : Torus3 → ℝ) (i
     When g is differentiable: by fderiv_const_smul.
     When g is not differentiable and c ≠ 0: c * g is also not differentiable,
     so both sides are the zero map.
-    When c = 0: both sides are 0.-/
+    When c = 0: both sides are 0.
+@isnad1 id=eq.0h4v.s9.1c675e299963 from=translated src=- shape=48b3ef45 vocab=6a5b429b
+-/
 lemma _root_.Tengoku.MerelyTrue.fderiv_const_mul_always {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (c : ℝ) (g : E → ℝ) (x : E) :
     fderiv ℝ (fun y => c * g y) x = c • fderiv ℝ g x := by
@@ -173,7 +187,9 @@ lemma _root_.Tengoku.MerelyTrue.fderiv_const_mul_always {E : Type*} [NormedAddCo
 /-- fderiv(exp ∘ g) x = exp(g x) • fderiv g x unconditionally.
     When g is differentiable: by fderiv_exp.
     When g is not differentiable: exp ∘ g is also not differentiable
-    (since g = log ∘ exp ∘ g and log is smooth on (0,∞)), so both sides are 0.-/
+    (since g = log ∘ exp ∘ g and log is smooth on (0,∞)), so both sides are 0.
+@isnad1 id=eq.0h3v.s9.4cfcbde84c53 from=translated src=- shape=212e59a4 vocab=3745862e
+-/
 lemma _root_.Tengoku.MerelyTrue.fderiv_exp_comp_always {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (g : E → ℝ) (x : E) :
     fderiv ℝ (fun y => Real.exp (g y)) x = Real.exp (g x) • fderiv ℝ g x := by
@@ -193,7 +209,9 @@ lemma _root_.Tengoku.MerelyTrue.fderiv_exp_comp_always {E : Type*} [NormedAddCom
 -- Clairaut's theorem (symmetry of mixed partial derivatives)
 -- ============================================================================
 
-/-- hGradConst: gradient of constant function vanishes.-/
+/-- hGradConst: gradient of constant function vanishes.
+@isnad1 id=eq.1h2v.s6.0f55ebe75476 from=translated src=- shape=94e2069d vocab=6d22d7b8
+-/
 theorem _root_.Tengoku.MerelyTrue.torus_hGradConst (φ : Torus3 → ℝ) (hconst : ∀ x y, φ x = φ y) :
     ∀ x, torusGradX φ x = 0 := by
   intro x
@@ -207,7 +225,9 @@ theorem _root_.Tengoku.MerelyTrue.torus_hGradConst (φ : Torus3 → ℝ) (hconst
   rw [hasFDerivAt_const (φ x) _ |>.fderiv]
   rfl
 
-/-- hGradAdd: gradient additivity for C¹ functions.-/
+/-- hGradAdd: gradient additivity for C¹ functions.
+@isnad1 id=eq.2h3v.s8.07317ba6cf56 from=translated src=- shape=4be61ede vocab=a9f6f140
+-/
 theorem _root_.Tengoku.MerelyTrue.torus_hGradAdd' (f g : Torus3 → ℝ)
     (hf : ContDiff ℝ 1 (periodicLift f)) (hg : ContDiff ℝ 1 (periodicLift g)) :
     ∀ x, torusGradX (fun y => f y + g y) x =
@@ -229,7 +249,9 @@ theorem _root_.Tengoku.MerelyTrue.torus_hGradAdd' (f g : Torus3 → ℝ)
 -- ============================================================================
 
 /-- hSpatialVelocityFubini: swap spatial and velocity integrals.
-    Uses SigmaFinite (from CompactSpace + IsFiniteMeasure).-/
+    Uses SigmaFinite (from CompactSpace + IsFiniteMeasure).
+@isnad1 id=eq.1h1v.s9.a5f265119e0b from=translated src=- shape=a572baee vocab=796d2545
+-/
 theorem _root_.Tengoku.MerelyTrue.torus_hSpatialVelocityFubini (F : Torus3 → (Fin 3 → ℝ) → ℝ)
     (hF_joint : Integrable (Function.uncurry F) (volume.prod volume)) :
     (∫ x, ∫ v, F x v) = ∫ v, ∫ x, F x v := by
@@ -239,7 +261,9 @@ theorem _root_.Tengoku.MerelyTrue.torus_hSpatialVelocityFubini (F : Torus3 → (
 -- Compact manifold axioms
 -- ============================================================================
 
-/-- hSpatialPos: positive function has positive integral.-/
+/-- hSpatialPos: positive function has positive integral.
+@isnad1 id=lt.2h1v.s7.e1e877446132 from=translated src=- shape=c2352b9a vocab=b8bec09d
+-/
 theorem _root_.Tengoku.MerelyTrue.torus_hSpatialPos (g : Torus3 → ℝ) (hg_pos : ∀ x, 0 < g x)
     (hg_cont : Continuous g) :
     0 < ∫ x, g x := by
@@ -248,7 +272,9 @@ theorem _root_.Tengoku.MerelyTrue.torus_hSpatialPos (g : Torus3 → ℝ) (hg_pos
   exact integral_pos_of_integrable_nonneg_ne_zero hg_cont h1
     (fun x => le_of_lt (hg_pos x)) (ne_of_gt (hg_pos default))
 
-/-- hSpatialNonnegZero: nonneg function with zero integral is zero.-/
+/-- hSpatialNonnegZero: nonneg function with zero integral is zero.
+@isnad1 id=eq.3h2v.s7.533451342774 from=translated src=- shape=500487c5 vocab=9611e399
+-/
 theorem _root_.Tengoku.MerelyTrue.torus_hSpatialNonnegZero (g : Torus3 → ℝ)
     (hg_nn : ∀ x, 0 ≤ g x) (hg_int : (∫ x, g x) = 0)
     (hg_cont : Continuous g) :
@@ -264,7 +290,9 @@ theorem _root_.Tengoku.MerelyTrue.torus_hSpatialNonnegZero (g : Torus3 → ℝ)
 -- Helper lemmas for torus IBP
 -- ============================================================================
 
-/-- torusMk is an open quotient map (product of open quotient maps).-/
+/-- torusMk is an open quotient map (product of open quotient maps).
+@isnad1 id=isopenqu.0h0v.s6.72a61cfa6b50 from=translated src=- shape=95493978 vocab=bc6d1b48
+-/
 lemma _root_.Tengoku.MerelyTrue.isOpenQuotientMap_torusMk : IsOpenQuotientMap torusMk := by
   have : torusMk = Pi.map (fun (_ : Fin 3) =>
     (QuotientAddGroup.mk : ℝ → AddCircle (1 : ℝ))) := by ext x j; rfl
@@ -273,7 +301,9 @@ lemma _root_.Tengoku.MerelyTrue.isOpenQuotientMap_torusMk : IsOpenQuotientMap to
       QuotientAddGroup.isOpenMap_coe
       (QuotientAddGroup.isQuotientMap_mk (AddSubgroup.zmultiples (1 : ℝ))))
 
-/-- torusGradX is continuous (uses quotient map property).-/
+/-- torusGradX is continuous (uses quotient map property).
+@isnad1 id=continuo.1h2v.s7.bd4554d302bf from=translated src=- shape=63f23b7e vocab=4fee7ad3
+-/
 lemma _root_.Tengoku.MerelyTrue.continuous_torusGradX (f : Torus3 → ℝ) (i : Fin 3)
     (hf : ContDiff ℝ 1 (periodicLift f)) :
     Continuous (fun x => torusGradX f x i) := by

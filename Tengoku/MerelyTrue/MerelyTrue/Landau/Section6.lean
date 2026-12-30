@@ -17,7 +17,9 @@ namespace VML
 -- Reference: Lemmas 18-19
 -- ============================================================================
 
-/-- Helper: dotProduct with scalar multiplication-/
+/-- Helper: dotProduct with scalar multiplication
+@isnad1 id=eq.0h2v.s6.e357160ffc75 from=translated src=- shape=c56b848f vocab=cad7b568
+-/
 lemma dotProduct_smul_self (c : ℝ) (v : Fin 3 → ℝ) :
     dotProduct v (c • v) = c * normSq v := by
   unfold normSq dotProduct
@@ -28,7 +30,9 @@ lemma dotProduct_smul_self (c : ℝ) (v : Fin 3 → ℝ) :
     Reference: lem:u_zero
 
     Proof: From Ampère (∇×B = J = ρ u∞) and ∫ u∞ · ∇×B dx = 0 (Stokes),
-    we get |u∞|² ∫ ρ dx = 0. Since ∫ ρ > 0, u∞ = 0.-/
+    we get |u∞|² ∫ ρ dx = 0. Since ∫ ρ > 0, u∞ = 0.
+@isnad1 id=eq.0h2v.s6.abfd3ce25192 from=translated src=- shape=8e69207f vocab=90063f58
+-/
 theorem bulk_velocity_zero {X : Type*} [FlatTorus3 X] (ss : VMLSteadyState X) :
     ss.b₀ = 0 := by
   -- Step 1: ∫ b₀ · curlX B dx = 0 (by hCurlIntZero)

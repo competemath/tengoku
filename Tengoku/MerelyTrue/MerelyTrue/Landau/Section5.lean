@@ -21,7 +21,9 @@ namespace VML
 
 /-- Expansion of (E + v×B)·(b + 2cv) = E·b + v·(2cE + B×b).
     Uses (v×B)·v = 0 and (v×B)·b = v·(B×b).
-    Proved by Aristotle (Harmonic).-/
+    Proved by Aristotle (Harmonic).
+@isnad1 id=eq.0h5v.s8.20fa3e598871 from=translated src=- shape=1e957b85 vocab=e93208d3
+-/
 lemma lorentz_force_expansion (E b B v : Fin 3 → ℝ) (c : ℝ) :
     dotProduct (E + cross v B) (b + (2 * c) • v) =
     dotProduct E b + dotProduct v ((2 * c) • E + cross B b) := by
@@ -42,7 +44,9 @@ lemma lorentz_force_expansion (E b B v : Fin 3 → ℝ) (c : ℝ) :
 
     Proof: The O(|v|³) terms give (v · ∇c)|v|² = 0 for all v.
     Choosing v = t eᵢ for t → ∞ shows ∂ₓᵢ c = 0 for each i.
-    Since c = -1/(2T), T is constant.-/
+    Since c = -1/(2T), T is constant.
+@isnad1 id=eq.1h4v.s7.7eae8ab24b26 from=translated src=- shape=6ec9bc3f vocab=8cc77b1d
+-/
 theorem temperature_constant
     (X : Type*)
     (c : X → ℝ)
@@ -55,7 +59,9 @@ theorem temperature_constant
     When f has Maxwellian form exp(a + b·v + c|v|²), the Landau operator vanishes
     (nullspace sufficiency), so the Vlasov equation reduces to collisionless
     transport. Expanding and dividing by f > 0 gives a polynomial in v.
-    Reference: Lemma 13 (lem:polynomial_identity) in H-theorem-formal.tex.-/
+    Reference: Lemma 13 (lem:polynomial_identity) in H-theorem-formal.tex.
+@isnad1 id=eq.9h11v.s9.b7fda5fd5ea4 from=translated src=- shape=4f08975a vocab=c32dfd18
+-/
 lemma polynomial_identity_from_vlasov
     {X : Type*} [FlatTorus3 X]
     (f : X → (Fin 3 → ℝ) → ℝ) (E B : X → (Fin 3 → ℝ))

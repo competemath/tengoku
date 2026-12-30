@@ -20,7 +20,9 @@ namespace VML
 -- Lemma 1(b): A(z) is even: A(-z) = A(z)  [lem:A_symmetric]
 -- ============================================================================
 
-/-- Lemma 1(b): A(-z) = A(z). Reference: lem:A_symmetric-/
+/-- Lemma 1(b): A(-z) = A(z). Reference: lem:A_symmetric
+@isnad1 id=eq.0h2v.s6.32c7e1c053cf from=translated src=- shape=c9f6f7a7 vocab=e373b673
+-/
 theorem landauMatrix_even (Ψ : ℝ → ℝ) (z : Fin 3 → ℝ) :
     landauMatrix Ψ (-z) = landauMatrix Ψ z := by
   unfold landauMatrix innerLandauMatrix
@@ -34,7 +36,9 @@ theorem landauMatrix_even (Ψ : ℝ → ℝ) (z : Fin 3 → ℝ) :
 -- ============================================================================
 
 /-- The quadratic form of the inner Landau matrix:
-    Yᵀ B(z) Y = |z|²|Y|² - (z·Y)². Reference: lem:A_psd-/
+    Yᵀ B(z) Y = |z|²|Y|² - (z·Y)². Reference: lem:A_psd
+@isnad1 id=eq.0h2v.s6.8bf3edd82001 from=translated src=- shape=9e8a9319 vocab=23d2bad5
+-/
 theorem innerLandauMatrix_quadForm (z Y : Fin 3 → ℝ) :
     dotProduct Y (mulVec (innerLandauMatrix z) Y) =
     normSq z * normSq Y - dotProduct z Y ^ 2 := by
@@ -45,7 +49,9 @@ theorem innerLandauMatrix_quadForm (z Y : Fin 3 → ℝ) :
   ring
 
 /-- Cauchy–Schwarz for dotProduct: (z·Y)² ≤ |z|²·|Y|².
-    This follows from the Cauchy–Schwarz inequality.-/
+    This follows from the Cauchy–Schwarz inequality.
+@isnad1 id=le.0h2v.s6.70f79146a1e0 from=translated src=- shape=0d484eb7 vocab=7004262a
+-/
 theorem dotProduct_sq_le_normSq (z Y : Fin 3 → ℝ) :
     dotProduct z Y ^ 2 ≤ normSq z * normSq Y := by
   simp only [dotProduct, normSq, Fin.sum_univ_three, sq]
@@ -53,7 +59,9 @@ theorem dotProduct_sq_le_normSq (z Y : Fin 3 → ℝ) :
              sq_nonneg (z 0 * Y 2 - z 2 * Y 0),
              sq_nonneg (z 1 * Y 2 - z 2 * Y 1)]
 
-/-- Lemma 2: Yᵀ A(z) Y ≥ 0 when Ψ(|z|) ≥ 0. Reference: lem:A_psd-/
+/-- Lemma 2: Yᵀ A(z) Y ≥ 0 when Ψ(|z|) ≥ 0. Reference: lem:A_psd
+@isnad1 id=le.1h3v.s6.050aefe80f38 from=translated src=- shape=d8c73a9e vocab=2de1546d
+-/
 theorem landauMatrix_posSemidef {Ψ : ℝ → ℝ} {z : Fin 3 → ℝ}
     (hΨ : 0 ≤ Ψ (eucNorm z)) (Y : Fin 3 → ℝ) :
     0 ≤ dotProduct Y (mulVec (landauMatrix Ψ z) Y) := by
@@ -65,7 +73,9 @@ theorem landauMatrix_posSemidef {Ψ : ℝ → ℝ} {z : Fin 3 → ℝ}
   linarith [dotProduct_sq_le_normSq z Y]
 
 /-- Lemma 2 (equality case): If Ψ(|z|) > 0, z ≠ 0, and the quadratic form vanishes,
-    then Y is parallel to z. Reference: lem:A_psd-/
+    then Y is parallel to z. Reference: lem:A_psd
+@isnad1 id=ex.3h3v.s7.1912259bd1fb from=translated src=- shape=943cdc2c vocab=72d686b5
+-/
 theorem landauMatrix_quadForm_eq_zero_iff {Ψ : ℝ → ℝ} {z : Fin 3 → ℝ}
     (hΨ : 0 < Ψ (eucNorm z)) (hz : z ≠ 0)
     (Y : Fin 3 → ℝ)
@@ -148,7 +158,9 @@ theorem landauMatrix_quadForm_eq_zero_iff {Ψ : ℝ → ℝ} {z : Fin 3 → ℝ}
 -- Lemma 3: Projection annihilation: A(z) z = 0  [lem:zA_zero]
 -- ============================================================================
 
-/-- B(z) z = 0 (the inner matrix annihilates z).-/
+/-- B(z) z = 0 (the inner matrix annihilates z).
+@isnad1 id=eq.0h1v.s6.638eb4ed7c19 from=translated src=- shape=1a14f5e2 vocab=3ad58606
+-/
 theorem innerLandauMatrix_mulVec_self (z : Fin 3 → ℝ) :
     mulVec (innerLandauMatrix z) z = 0 := by
   unfold innerLandauMatrix
@@ -156,7 +168,9 @@ theorem innerLandauMatrix_mulVec_self (z : Fin 3 → ℝ) :
   ext i
   simp [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, sub_self]
 
-/-- Lemma 3: A(z) z = 0. Reference: lem:zA_zero-/
+/-- Lemma 3: A(z) z = 0. Reference: lem:zA_zero
+@isnad1 id=eq.0h2v.s6.8a0fb7dd7d6a from=translated src=- shape=b5304ac5 vocab=a1207a68
+-/
 theorem landauMatrix_mulVec_self (Ψ : ℝ → ℝ) (z : Fin 3 → ℝ) :
     mulVec (landauMatrix Ψ z) z = 0 := by
   unfold landauMatrix

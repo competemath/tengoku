@@ -15,7 +15,9 @@ namespace VML
 
 /-- Bound on a Lorentz force component: |(E₀ + v × B₀)ᵢ| ≤ C·(1 + ‖v‖).
     Each cross product component is bilinear in v, B₀, hence linear in ‖v‖.
-    Proved by Aristotle.-/
+    Proved by Aristotle.
+@isnad1 id=ex.0h2v.s7.de4bf12fcfb6 from=translated src=- shape=0ef4b61a vocab=1e041396
+-/
 lemma lorentz_component_bound (E₀ B₀ : Fin 3 → ℝ) :
     ∃ CL : ℝ, 0 ≤ CL ∧ ∀ (v : Fin 3 → ℝ) (i : Fin 3),
       |(E₀ + cross v B₀) i| ≤ CL * (1 + ‖v‖) := by

@@ -9,6 +9,9 @@ open ContinuousLinearMap Real Set VML
 -- Derivation of Logarithmic Growth from Polynomial Score Bound via MVT
 -- ============================================================================
 
+/--
+@isnad1 id=le.2h2v.s9.3bc56fbd47a1 from=translated src=- shape=70e3271a vocab=01c2eec3
+-/
 lemma _root_.Tengoku.MerelyTrue.op_norm_bound_from_basis (L : (Fin 3 → ℝ) →L[ℝ] ℝ) {C : ℝ}
     (hC : 0 ≤ C)
     (bound : ∀ i : Fin 3, ‖L (Pi.single i 1 : Fin 3 → ℝ)‖ ≤ C) :
@@ -44,6 +47,9 @@ lemma _root_.Tengoku.MerelyTrue.op_norm_bound_from_basis (L : (Fin 3 → ℝ) �
          _ = 3 * (‖x‖ * C) := by simp
          _ = 3 * C * ‖x‖ := by ring
 
+/--
+@isnad1 id=le.3h4v.s9.45c662548647 from=translated src=- shape=edc8affd vocab=2d17c30b
+-/
 lemma _root_.Tengoku.MerelyTrue.mvt_test (g : (Fin 3 → ℝ) → ℝ) (hg_diff : Differentiable ℝ g) 
     (Cg : ℝ) (Kg : ℕ) (hCg : 0 ≤ Cg)
     (bound : ∀ v, ‖fderiv ℝ g v‖ ≤ Cg * (1 + ‖v‖)^Kg) :
