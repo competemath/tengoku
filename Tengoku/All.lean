@@ -4,5 +4,4 @@ import Tengoku
 import Tengoku.OpenaiMath
 import Tengoku.QrcpBoundedCoherence
 import Tengoku.EquationalTheories
-import Tengoku.Algolean
 import Tengoku.Ieantn

@@ -1,0 +1,5 @@
+{
+  "library": "algolean",
+  "all": true,
+  "reason": "Whole-library raze of algolean on evolution to re-intake cleanly from current main factory commit with full theorem preservation and tool-equivalent SLSA provenance."
+}
