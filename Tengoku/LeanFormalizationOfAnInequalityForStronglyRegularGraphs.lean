@@ -1,1 +1,0 @@
-import Tengoku.LeanFormalizationOfAnInequalityForStronglyRegularGraphs.SRGInequality.EqualityCase
