@@ -3,7 +3,6 @@ import Tengoku.AndersonConjecture
 import Tengoku.Leancamcombi
 import Tengoku.Leanmodularforms
 import Tengoku.LeanFormalizationOfAnInequalityForStronglyRegularGraphs
-import Tengoku.Fagin
 import Tengoku
 import Tengoku.ChandraFurstLipton
 import Tengoku.Polyfun
