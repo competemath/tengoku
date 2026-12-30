@@ -45,7 +45,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # scripts/ of the checkout this file is in
 import isnad_tag as tg  # noqa: E402
-from _git import ROOT, blob, changed_files, fail, module_name, module_stem, pascal, run  # noqa: E402
+from _git import ROOT, blob, changed_files, fail, module_name, module_stem, pascal, read_blobs_bytes, run  # noqa: E402
 from allowlist import unscoped_violations, violations  # noqa: E402
 from bundle_tar import write_tar  # noqa: E402
 from lean_lex import code_only  # noqa: E402
@@ -54,7 +54,10 @@ args = sys.argv[1:]
 base, head = args[0], args[1]
 lint_mode = args[args.index("--lint") + 1] if "--lint" in args else "strict"
 tar_out = args[args.index("--tar") + 1] if "--tar" in args else ""
+tar_dir = args[args.index("--tar-dir") + 1] if "--tar-dir" in args else ""
 MAX_FILES, MAX_BYTES = 20000, 400 * 1024 * 1024
+MAX_WAVE_LIBS, MAX_WAVE_FILES, MAX_WAVE_BYTES = 300, 60000, 1600 * 1024 * 1024
+EVO_BASE_RE = re.compile(r"evolution(?:/v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?)?")
 ALL = "Tengoku/All.lean"
 NOTATION_OK = re.compile(r"`(?:notation3?|infix[lr]?|prefix|postfix|scoped|local)`")
 MACRO_OK = re.compile(r"`(?:macro|macro_rules|syntax|declare_syntax_cat)`")  # `--lint wide`
@@ -68,6 +71,216 @@ MAX_PART_MODULES = (
 )
 files = changed_files(base, head)
 libs = {m.group(1) for _, p in files if (m := re.fullmatch(r"data/intake/([^/]+)/manifest\.jsonl", p))}
+evo_base_ref = (os.environ.get("PR_BASE_REF") or os.environ.get("TENGOKU_BRANCH_REF") or "").strip().removeprefix("refs/heads/")
+evo_wave = "--evolution-wave" in args or bool(EVO_BASE_RE.fullmatch(evo_base_ref))
+
+
+def _check_evolution_wave(sorted_libs: list[str]) -> None:
+    """Validate a multi-library single-part intake wave targeting protected `evolution` (`main` stays strictly 1 library)."""
+    if len(sorted_libs) > MAX_WAVE_LIBS:
+        fail(f"evolution intake wave carries {len(sorted_libs)} libraries (cap {MAX_WAVE_LIBS})")
+    if lint_mode not in LINT_MODES:
+        fail(f"--lint is one of {', '.join(LINT_MODES)}, not {lint_mode!r}")
+    if tar_out:
+        fail("--tar cannot represent a multi-library evolution wave; pass --tar-dir")
+    wave_errors: list[str] = []
+    if any(re.fullmatch(r"data/intake/[^/]+/parts/\d{3}\.json", p) for _, p in files):
+        wave_errors.append("a multi-library evolution wave may only carry complete single-part libraries (no parts/NNN.json)")
+    if len(files) > MAX_WAVE_FILES:
+        wave_errors.append(f"{len(files)} files (cap {MAX_WAVE_FILES}): split the evolution wave")
+
+    ns_to_lib: dict[str, str] = {}
+    for wlib in sorted_libs:
+        wns = pascal(wlib)
+        if wns in ns_to_lib:
+            wave_errors.append(f"libraries {ns_to_lib[wns]} and {wlib} collide on namespace Tengoku/{wns}")
+        ns_to_lib[wns] = wlib
+
+    lib_files: dict[str, list[str]] = {wlib: [] for wlib in sorted_libs}
+    lib_modules: dict[str, set[str]] = {wlib: set() for wlib in sorted_libs}
+    for st, p in files:
+        if p == ALL:
+            if st not in ("A", "M"):
+                wave_errors.append(f"{ALL}: unexpected status {st}")
+            continue
+        matched_lib = ""
+        if (m_in := re.fullmatch(r"data/intake/([^/]+)/(manifest\.jsonl|report\.json)", p)) and m_in.group(1) in lib_files:
+            matched_lib = m_in.group(1)
+        elif (m_um := re.fullmatch(r"Tengoku/([^/]+)\.lean", p)) and m_um.group(1) in ns_to_lib:
+            matched_lib = ns_to_lib[m_um.group(1)]
+        elif (m_mod := re.fullmatch(r"Tengoku/([^/]+)/.+\.lean", p)) and m_mod.group(1) in ns_to_lib:
+            matched_lib = ns_to_lib[m_mod.group(1)]
+            lib_modules[matched_lib].add(p)
+        if not matched_lib:
+            wave_errors.append(f"{p}: not part of any library bundle in {sorted_libs[:5]}")
+            continue
+        if st != "A":
+            wave_errors.append(f"{p}: an intake wave only adds files (status {st}); a library already in the tree is not intaken again")
+        lib_files[matched_lib].append(p)
+
+    check_base_paths: list[str] = []
+    for wlib in sorted_libs:
+        wns = pascal(wlib)
+        check_base_paths.extend([f"Tengoku/{wns}.lean", f"Tengoku/{wns}", f"data/intake/{wlib}"])
+    in_base = set(run("ls-tree", "--name-only", base, "--", *check_base_paths).splitlines()) - {""}
+    for wlib in sorted_libs:
+        wns = pascal(wlib)
+        if any(x in in_base for x in (f"Tengoku/{wns}.lean", f"Tengoku/{wns}", f"data/intake/{wlib}")):
+            wave_errors.append(f"{wlib} is already in the tree (Tengoku/{wns} exists at base): a library is intaken once")
+
+    all_diff = [
+        ln for ln in run("diff", "-U0", f"{base}...{head}", "--", ALL).splitlines() if ln[:1] in "+-" and ln[:3] not in ("+++", "---")
+    ]
+    norm_added = sorted(re.sub(r"^\+public\s+", "+", ln) for ln in all_diff if ln.startswith("+"))
+    want_added = sorted(f"+import Tengoku.{pascal(wlib)}" for wlib in sorted_libs)
+    if any(ln.startswith("-") for ln in all_diff) or norm_added != want_added:
+        wave_errors.append(f"{ALL} must gain exactly one `import Tengoku.<Ns>` per library and remove nothing (diff: {all_diff[:6]})")
+
+    read_paths = [p for _, p in files if p != ALL]
+    head_blobs = read_blobs_bytes(head, read_paths, roots=("Tengoku", "data/intake"), label="intake_check")
+
+    def show_wave(path: str) -> str:
+        raw = head_blobs.get(path)
+        if raw is None:
+            raw = blob(head, path) or b""
+        return raw.decode("utf-8")
+
+    toolchain = (ROOT / "lean-toolchain").read_text().strip()
+    existing: set[str] = set()
+    wave_lib_set = set(sorted_libs)
+    for tier in ("trusted", "intake"):
+        for f in (ROOT / "data" / tier).glob("**/*.jsonl"):
+            if f.stem not in wave_lib_set and f.parent.name not in wave_lib_set:
+                for m in re.finditer(r'"name":\s*"([^"]+)"', f.read_text(errors="replace")):
+                    existing.add(m.group(1))
+
+    wave_qualified_seen: dict[str, str] = {}
+    total_theorems = 0
+    for wlib in sorted_libs:
+        wns = pascal(wlib)
+        wmanifest_path = f"data/intake/{wlib}/manifest.jsonl"
+        wreport_path = f"data/intake/{wlib}/report.json"
+        wumbrella = f"Tengoku/{wns}.lean"
+        for req in (wmanifest_path, wreport_path, wumbrella):
+            if req not in head_blobs and blob(head, req) is None:
+                wave_errors.append(f"{wlib}: missing required file {req}")
+        try:
+            rep_doc = json.loads(show_wave(wreport_path))
+        except Exception as e:  # noqa: BLE001
+            rep_doc = {}
+            wave_errors.append(f"{wreport_path} is not a JSON report: {e}")
+        unjudged_w = rep_doc.get("gate2_unjudged") if isinstance(rep_doc, dict) else None
+        if unjudged_w != []:
+            wave_errors.append(
+                f"{wreport_path}: gate2_unjudged is {str(unjudged_w)[:120]}, it must be []: "
+                "the bundle must come from a factory run that proves Gate 2 judged every module it ships"
+            )
+        try:
+            rows = [json.loads(ln) for ln in show_wave(wmanifest_path).splitlines() if ln.strip()]
+        except Exception as e:  # noqa: BLE001
+            rows = []
+            wave_errors.append(f"{wmanifest_path} is not JSON lines: {e}")
+        if not rows:
+            wave_errors.append(f"{wmanifest_path}: the manifest has no theorem: a bundle that carries none is empty")
+        seen_lib: set[str] = set()
+        mods_lib = lib_modules[wlib]
+        for i, r in enumerate(rows, 1):
+            where = f"{wlib} manifest line {i}"
+            if not isinstance(r, dict):
+                wave_errors.append(f"{where}: not a JSON object")
+                continue
+            for k in ("name", "statement", "module", "library", "toolchain"):
+                if not isinstance(r.get(k), str) or not r[k].strip():
+                    wave_errors.append(f"{where}: `{k}` missing")
+            if r.get("library") != wlib:
+                wave_errors.append(f"{where}: library {r.get('library')!r}, expected {wlib!r}")
+            if r.get("toolchain") != toolchain:
+                wave_errors.append(f"{where}: toolchain {r.get('toolchain')!r}, the tree is on {toolchain!r}")
+            mod = r.get("module")
+            if not isinstance(mod, str) or f"{module_stem(mod)}.lean" not in mods_lib:
+                wave_errors.append(f"{where}: module {mod} is not a file of {wlib} in this PR")
+            name = r.get("name") if isinstance(r.get("name"), str) else ""
+            if name in seen_lib:
+                wave_errors.append(f"{where}: {name} twice")
+            seen_lib.add(name)
+            if "." in name:
+                if name in existing:
+                    wave_errors.append(f"{where}: {name} is already a trusted record or a bundle theorem of the tree")
+                elif name in wave_qualified_seen and wave_qualified_seen[name] != wlib:
+                    wave_errors.append(f"{where}: {name} also declared by {wave_qualified_seen[name]} in this wave")
+                else:
+                    wave_qualified_seen[name] = wlib
+        total_theorems += len(rows)
+
+    allowed_options = set(json.loads((ROOT / "schemas" / "allowed-options.json").read_text())["allowed"])
+    command_keywords = set(json.loads((ROOT / "schemas" / "command-keywords.json").read_text())["commands"])
+    total_bytes = 0
+    for p in sorted(p for _, p in files if p.endswith(".lean") and p != ALL):
+        raw_p = head_blobs.get(p)
+        if raw_p is None:
+            raw_p = blob(head, p)
+        if raw_p is None:
+            wave_errors.append(f"{p}: not readable at {head}")
+            continue
+        try:
+            text = raw_p.decode("utf-8")
+        except UnicodeDecodeError:
+            wave_errors.append(f"{p}: not valid UTF-8")
+            continue
+        total_bytes += len(text)
+        body = []
+        code = code_only(text).split("\n")
+        for k, ln in enumerate(text.split("\n")):
+            m = IMPORT_LINE.match(code[k])
+            if m and not TREE_IMPORT.match(m.group(1)):
+                wave_errors.append(f"{p}: imports {m.group(1)}, which is not the tree")
+            body.append("" if m or MODULE_LINE.match(ln) else ln)
+        vs = violations("\n".join(body), allowed_options, command_keywords)
+        if lint_mode in ("proposed", "wide"):
+            vs = [v for v in vs if not NOTATION_OK.search(v)]
+        if lint_mode == "wide":
+            vs = [v for v in vs if not MACRO_OK.search(v)]
+        if lint_mode in ("proposed", "wide"):
+            vs += unscoped_violations("\n".join(body), macro=lint_mode == "wide")
+        for v in vs[:3]:
+            wave_errors.append(f"{p}: {v}")
+    if total_bytes > MAX_WAVE_BYTES:
+        wave_errors.append(f"{total_bytes} bytes of Lean (cap {MAX_WAVE_BYTES})")
+    if wave_errors:
+        fail(
+            f"intake wave PR ({len(sorted_libs)} libraries): "
+            + "; ".join(wave_errors[:12])
+            + (f"; and {len(wave_errors) - 12} more" if len(wave_errors) > 12 else "")
+        )
+
+    if tar_dir:
+        out_root = Path(tar_dir)
+        out_root.mkdir(parents=True, exist_ok=True)
+        canonical = os.environ.get("TENGOKU_ISNAD_REQUIRED") == "1"
+        for idx, wlib in enumerate(sorted_libs):
+            members: dict[str, bytes] = {}
+            for p in lib_files[wlib]:
+                raw_b = head_blobs.get(p)
+                if raw_b is None:
+                    raw_b = blob(head, p)
+                if raw_b is None:
+                    fail(f"{p} is not readable at {head}")
+                if canonical and p.endswith(".lean"):
+                    try:
+                        raw_b = tg.canonical_text(raw_b.decode("utf-8")).encode("utf-8")
+                    except UnicodeDecodeError:
+                        pass
+                key = p.split("/", 3)[3] if p.startswith("data/intake/") else p
+                members[key] = raw_b
+            tpath = out_root / f"{idx:03d}-{wlib}.tar"
+            print(f"archive rebuilt: {tpath} sha256 {write_tar(members, str(tpath))}")
+    total_mods = sum(len(v) for v in lib_modules.values())
+    print(f"intake wave ok: {len(sorted_libs)} libraries, {total_mods} modules, {total_theorems} theorems, lint {lint_mode}")
+
+
+if evo_wave and len(libs) > 1:
+    _check_evolution_wave(sorted(libs))
+    sys.exit(0)
 if len(libs) != 1:
     fail(f"an intake PR has exactly one data/intake/<library>/manifest.jsonl (found {sorted(libs)})")
 lib = next(iter(libs))
@@ -289,7 +502,7 @@ if errors:
     )
 
 # the archive the factory attested, rebuilt from this PR's files (scripts/ci/bundle_tar.py: the same function as the factory's)
-if tar_out:
+if tar_out or tar_dir:
     # Raw bytes while the lane's PRs are untagged: the factory archives the modules as it wrote them. In the canonical form once TENGOKU_ISNAD_REQUIRED is 1, when the factory
     # archives that form too (a module with a one-line docstring is not the same bytes in both, and the attestation covers exactly one of them).
     canonical = os.environ.get("TENGOKU_ISNAD_REQUIRED") == "1"
@@ -310,7 +523,13 @@ if tar_out:
             except UnicodeDecodeError:
                 pass
         members[member_name(p)] = raw
-    print(f"archive rebuilt: {tar_out} sha256 {write_tar(members, tar_out)}")
+    if tar_out:
+        print(f"archive rebuilt: {tar_out} sha256 {write_tar(members, tar_out)}")
+    if tar_dir:
+        out_root = Path(tar_dir)
+        out_root.mkdir(parents=True, exist_ok=True)
+        tpath = out_root / f"000-{lib}.tar"
+        print(f"archive rebuilt: {tpath} sha256 {write_tar(members, str(tpath))}")
 if extending:
     print(f"extend ok: {lib}: part {part_files[0][-8:-5]}, {len(modules)} modules, {len(manifest)} theorems, lint {lint_mode}")
 else:

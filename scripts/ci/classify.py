@@ -142,10 +142,18 @@ if "studied" in by:
     sys.exit(0)
 if "intake" in by:
     others = [c for c in by if c not in ("intake", "docs")]
-    if others or len(intake_libs) != 1:
+    evo_base_ref = (os.environ.get("PR_BASE_REF") or os.environ.get("TENGOKU_BRANCH_REF") or "").strip().removeprefix("refs/heads/")
+    evo_wave_ok = bool(re.fullmatch(r"evolution(?:/v4\.(?:3[3-9]|[4-9][0-9])\.[0-9]+(?:-rc[0-9]+)?)?", evo_base_ref))
+    has_parts = any(re.fullmatch(r"data/intake/[^/]+/parts/\d{3}\.json", p) for _, p in files)
+    if others or not intake_libs or (len(intake_libs) != 1 and (not evo_wave_ok or has_parts or len(intake_libs) > 300)):
         fail(f"an intake PR is one library's bundle and nothing else (libraries: {sorted(intake_libs)}; also touches: {others})")
     if not intake_actor_ok:
         fail(f"an intake PR comes from the factory's account ({bot}) or the intake App, not from {actor or 'nobody'}")
+    if len(intake_libs) > 1:
+        print(f"class=intake ({len(files)} files, {len(intake_libs)} evolution-wave libraries)")
+        gh_output("class", "intake")
+        gh_output("files", " ".join(p for _, p in files))
+        sys.exit(0)
     # the next part of a library that arrived in parts (scripts/bump/bundle_layers.py in the factory): the part's report is a new file data/intake/<library>/parts/NNN.json
     lib = sorted(intake_libs)[0]
     cls = "extend" if any(re.fullmatch(rf"data/intake/{re.escape(lib)}/parts/\d{{3}}\.json", p) for _, p in files) else "intake"
