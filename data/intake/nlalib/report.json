@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "75c90c28a2f83758173202f0ad6554ee6cce8504056671bd7d10fc19c713bf5c",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "nlalib",
+ "lint_mode": "proposed",
+ "modules": 271,
+ "part": 1,
+ "theorems": 1289
+}
