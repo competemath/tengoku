@@ -15,20 +15,26 @@ namespace StableCoordinate
 
 open MvPolynomial
 
-/-- The quadratic form in the displayed formula is homogeneous of degree two.-/
+/-- The quadratic form in the displayed formula is homogeneous of degree two.
+@isnad1 id=ishomoge.0h0v.s3.e0eb34e54df8 from=translated src=- shape=8067f6a0 vocab=c41e1ee0
+-/
 theorem Q_isHomogeneous : Q.IsHomogeneous 2 := by
   unfold Q
   exact ((isHomogeneous_X_pow (1 : Fin 4) 2).sub
     (isHomogeneous_X_pow (3 : Fin 4) 2)).add
     ((isHomogeneous_X ℂ (0 : Fin 4)).mul (isHomogeneous_X ℂ (2 : Fin 4)))
 
-/-- Evaluate at `(x₁,x₂,x₃,x₄)=(0,1,0,0)`.-/
+/-- Evaluate at `(x₁,x₂,x₃,x₄)=(0,1,0,0)`.
+@isnad1 id=ne.0h0v.s5.154b8c3e753c from=translated src=- shape=4b3c5bbb vocab=a89f4c17
+-/
 theorem Q_ne_zero : Q ≠ 0 := by
   intro h
   have he := congrArg (eval (fun i : Fin 4 => if i.val = 1 then (1 : ℂ) else 0)) h
   norm_num [Q] at he
 
-/-- The source's quadratic auxiliary expression has exact degree two.-/
+/-- The source's quadratic auxiliary expression has exact degree two.
+@isnad1 id=eq.0h0v.s4.89844854d8f6 from=translated src=- shape=ca51c511 vocab=830f2baf
+-/
 theorem Q_totalDegree : Q.totalDegree = 2 := Q_isHomogeneous.totalDegree Q_ne_zero
 
 private theorem x2_add_x4_ne_zero : (X (1 : Fin 4) + X 3 : R 4) ≠ 0 := by
@@ -36,7 +42,9 @@ private theorem x2_add_x4_ne_zero : (X (1 : Fin 4) + X 3 : R 4) ≠ 0 := by
   have he := congrArg (eval (fun i : Fin 4 => if i.val = 1 then (1 : ℂ) else 0)) h
   norm_num at he
 
-/-- The exact degree-five property advertised by the principal target.-/
+/-- The exact degree-five property advertised by the principal target.
+@isnad1 id=eq.0h0v.s4.84473d52e4b3 from=translated src=- shape=ca51c511 vocab=19a0c725
+-/
 theorem f_totalDegree : f.totalDegree = 5 := by
   let top : R 4 := -(2 * Q ^ 2 * (X 1 + X 3))
   let low : R 4 := X 0 - 2 * Q * (X 0 * X 3)

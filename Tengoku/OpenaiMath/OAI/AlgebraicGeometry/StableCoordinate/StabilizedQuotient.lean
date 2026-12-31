@@ -28,6 +28,9 @@ abbrev A := P ⧸ equationIdeal
 def evaluate : P →ₐ[ℂ] S :=
   aeval ![X 0, X 1, X 2, X 2 - X 0 * X 4, X 3, X 4]
 
+/--
+@isnad1 id=eq.0h0v.s8.f09f8115d2f3 from=translated src=- shape=8cc970ed vocab=bdcb9b92
+-/
 @[simp] theorem evaluate_equation : evaluate equation = 0 := by
   simp [evaluate, equation]
 
@@ -48,16 +51,28 @@ def into : S →ₐ[ℂ] A :=
     Ideal.Quotient.mkₐ ℂ equationIdeal (X 4),
     Ideal.Quotient.mkₐ ℂ equationIdeal (X 5)]
 
+/--
+@isnad1 id=eq.0h1v.s10.3712c714ae95 from=translated src=- shape=47b0cd7f vocab=8e065623
+-/
 @[simp] theorem out_mk (r : P) : out (Ideal.Quotient.mk equationIdeal r) = evaluate r := rfl
 
+/--
+@isnad1 id=eq.0h0v.s9.f8dee8391d83 from=translated src=- shape=901ba6f5 vocab=9c3394e1
+-/
 @[simp] theorem quotient_equation : Ideal.Quotient.mkₐ ℂ equationIdeal equation = 0 := by
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (Set.mem_singleton equation))
 
+/--
+@isnad1 id=eq.0h0v.s8.0baa9b217d51 from=translated src=- shape=beae8cac vocab=de044878
+-/
 theorem out_comp_into : out.comp into = AlgHom.id ℂ S := by
   apply MvPolynomial.algHom_ext
   intro i
   fin_cases i <;> simp [into, evaluate]
 
+/--
+@isnad1 id=eq.0h0v.s9.f7d5bed6cd27 from=translated src=- shape=beae8cac vocab=de044878
+-/
 theorem into_comp_out : into.comp out = AlgHom.id ℂ A := by
   apply Ideal.Quotient.algHom_ext
   apply MvPolynomial.algHom_ext
@@ -74,8 +89,14 @@ theorem into_comp_out : into.comp out = AlgHom.id ℂ A := by
 def equiv : A ≃ₐ[ℂ] S :=
   AlgEquiv.ofAlgHom out into out_comp_into into_comp_out
 
+/--
+@isnad1 id=eq.0h1v.s10.754f9e352df9 from=translated src=- shape=6d91234d vocab=297e1752
+-/
 @[simp] theorem equiv_mk (r : P) : equiv (Ideal.Quotient.mk equationIdeal r) = evaluate r := rfl
 
+/--
+@isnad1 id=eq.0h0v.s10.ba1b621478da from=translated src=- shape=0aa46941 vocab=39fd795a
+-/
 @[simp] theorem equiv_p : equiv (Ideal.Quotient.mkₐ ℂ equationIdeal (X 0)) = X 0 := by
   simp [evaluate]
 

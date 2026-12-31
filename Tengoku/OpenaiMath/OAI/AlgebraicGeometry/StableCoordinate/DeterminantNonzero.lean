@@ -20,12 +20,16 @@ variable (k : Type*) [CommRing k]
 /-- A specific point where the top auxiliary part and both of its factors are one.-/
 def highTestPoint : Fin 5 → k := ![1, 0, 0, 1, 1]
 
-/-- The test point does lie on the determinant hypersurface.-/
+/-- The test point does lie on the determinant hypersurface.
+@isnad1 id=eq.0h1v.s7.d9bebfe0e72c from=translated src=- shape=8b67c331 vocab=bf3e85a7
+-/
 theorem highTestPoint_relation :
     highTestPoint k 0 * highTestPoint k 3 - highTestPoint k 2 * highTestPoint k 1 - 1 = 0 := by
   simp [highTestPoint]
 
-/-- The finite list of displayed generators really generates the actual quotient algebra.-/
+/-- The finite list of displayed generators really generates the actual quotient algebra.
+@isnad1 id=eq.0h1v.s11.02287b525246 from=translated src=- shape=cd106738 vocab=1609ac19
+-/
 theorem adjoin_range_cX : Algebra.adjoin k (Set.range (cX k)) = ⊤ := by
   have heval : MvPolynomial.aeval (cX k) = Ideal.Quotient.mkₐ k (idealC k) := by
     apply MvPolynomial.algHom_ext

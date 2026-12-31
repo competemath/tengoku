@@ -23,7 +23,9 @@ open DeterminantRing
 variable {k : Type*} [CommRing k]
 
 /-- Fixing the three displayed variables means fixing the entire polynomial
-coefficient subalgebra; no algebraic-independence assumption is inserted.-/
+coefficient subalgebra; no algebraic-independence assumption is inserted.
+@isnad1 id=eq.3h3v.s12.1180c412fe3f from=translated src=- shape=6d651c1f vocab=9b1bd3a6
+-/
 theorem annihilates_baseMap (D : Derivation k (DeterminantRing.C k) (DeterminantRing.C k))
     (ha : D (a k) = 0) (hd : D (d k) = 0) (hu : D (u k) = 0) :
     ∀ p : Base k, D (baseMap p) = 0 := by
@@ -38,7 +40,9 @@ theorem annihilates_baseMap (D : Derivation k (DeterminantRing.C k) (Determinant
 def coefficient (D : Derivation k (DeterminantRing.C k) (DeterminantRing.C k)) :
     DeterminantRing.C k := rigidityCoefficient D (b k) (c k)
 
-/-- The coefficient formulas hold in the exact determinant quotient.-/
+/-- The coefficient formulas hold in the exact determinant quotient.
+@isnad1 id=and.2h2v.s11.cf85863057e3 from=translated src=- shape=35d1399c vocab=1aa97ab2
+-/
 theorem coefficient_equations
     (D : Derivation k (DeterminantRing.C k) (DeterminantRing.C k))
     (ha : D (a k) = 0) (hd : D (d k) = 0) :

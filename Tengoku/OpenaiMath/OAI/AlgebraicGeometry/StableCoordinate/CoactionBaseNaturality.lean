@@ -20,7 +20,9 @@ open Polynomial
 variable {k B A : Type*} [CommRing k] [CommRing B] [CommRing A]
   [Algebra k B] [Algebra k A]
 
-/-- Universal Taylor translation commutes with change of coefficient ring.-/
+/-- Universal Taylor translation commutes with change of coefficient ring.
+@isnad1 id=eq.0h4v.s10.8031a73a134c from=translated src=- shape=5a725845 vocab=1d8239d2
+-/
 theorem universal_translate_map (p : B[X]) (i : B →+* A) :
     (taylor (X : B[X]) (p.map (C : B →+* B[X]))).map (mapRingHom i) =
       taylor (X : A[X]) ((p.map i).map (C : A →+* A[X])) := by
@@ -36,7 +38,9 @@ theorem universal_translate_map (p : B[X]) (i : B →+* A) :
 
 /-- Coassociativity transfers to the image of the base under any polynomial
 family extending an actual base action.  No group law or normalization for
-`β` is assumed.-/
+`β` is assumed.
+@isnad1 id=eq.1h7v.s10.7755eb4ace24 from=translated src=- shape=101ecd2f vocab=0662a0a1
+-/
 theorem coassoc_on_image_of_extension
     (α : PolynomialAdditiveAction k B) (β : A →ₐ[k] A[X]) (i : B →ₐ[k] A)
     (hβ : ∀ b, β (i b) = (α.toAlgHom b).map i.toRingHom) (b : B) :

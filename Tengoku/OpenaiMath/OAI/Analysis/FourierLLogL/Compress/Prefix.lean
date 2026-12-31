@@ -13,10 +13,16 @@ variable {n m : ℕ} {α Ω G : Type} [Fintype α] [Fintype Ω] [Fintype G]
 def rateH (P : Law Ω) (X : Ω → Letters n α) (j : ℕ) :=
   if h : j < n then P.Hcond (readLetter X j h) (prefixB X j h.le) else 0
 
+/--
+@isnad1 id=eq.1h6v.s6.90d50c587b54 from=translated src=- shape=2d63de2e vocab=ea111112
+-/
 lemma rate_lt (P : Law Ω) (X : Ω → Letters n α) {j : ℕ} (h : j < n) :
     rateH P X j = P.Hcond (readLetter X j h) (prefixB X j h.le) :=
   dite_eq_left h
 
+/--
+@isnad1 id=eq.1h6v.s6.447a7d68a730 from=translated src=- shape=2243a677 vocab=046ee381
+-/
 lemma H_prefix (P : Law Ω) (X : Ω → Letters n α) (l : ℕ) (h : l ≤ n) :
     P.H (prefixB X l h) = ∑ j ∈ Finset.range l, rateH P X j := by
   induction l with
@@ -28,6 +34,9 @@ lemma H_prefix (P : Law Ω) (X : Ω → Letters n α) (l : ℕ) (h : l ≤ n) :
       (by intro x y; simp only [Prod.mk.injEq]; exact prefix_last_partition X l h x y)
     rw [hh,H_pair_chain, ih, Finset.sum_range_succ, rate_lt _ _ h]
 
+/--
+@isnad1 id=other.1h7v.s7.cb073d68805f from=translated src=- shape=11b029c7 vocab=dcd4b095
+-/
 lemma H_post_prefix (P : Law Ω) (X : Ω → Letters n α) (j l : ℕ) (h : j+l ≤ n) :
     let W := prefixB X j (by omega)
     (P.send W).Ex (fun w => (P.after W w).H (readBlock X j l h)) =
@@ -45,6 +54,9 @@ lemma H_post_prefix (P : Law Ω) (X : Ω → Letters n α) (j l : ℕ) (h : j+l 
 
 private abbrev S := WordSample
 
+/--
+@isnad1 id=exch.2h7v.s7.e61778af480f from=translated src=- shape=bee5d9a6 vocab=ea7b3251
+-/
 lemma conditional_block_exch {P : Law (S n α G)} (hp : exch P)
     {j m} (hh : j+m ≤ n) (w : Letters j α) :
     exch ((P.after (prefixB Prod.fst j (by omega)) w).send (fun p =>
@@ -56,6 +68,9 @@ lemma conditional_block_exch {P : Law (S n α G)} (hp : exch P)
   simp only [offset] at H
   omega
 
+/--
+@isnad1 id=other.2h8v.s8.9b8e681228d7 from=translated src=- shape=7884c165 vocab=bcd70931
+-/
 lemma conditional_block_marg {P : Law (S n α G)} (hp : exch P)
     {j m} (hh : j+m ≤ n) (w : Letters j α) (i : Fin m) :
     let R := P.after (prefixB Prod.fst j (by omega)) w
@@ -67,6 +82,9 @@ lemma conditional_block_marg {P : Law (S n α G)} (hp : exch P)
   simp only [send_send] at he
   exact he
 
+/--
+@isnad1 id=le.2h5v.s7.3af744de58b2 from=translated src=- shape=d688125e vocab=c741b087
+-/
 lemma rate_antitone_succ {P : Law (S n α G)} (hp : exch P)
     {j} (h : j+1 < n) : rateH P Prod.fst (j+1) ≤ rateH P Prod.fst j := by
   let X : S n α G → Letters n α := Prod.fst
@@ -85,6 +103,9 @@ lemma rate_antitone_succ {P : Law (S n α G)} (hp : exch P)
   apply Hcond_antitone
   exact fun a b hh => ((prefix_last_partition X j (by omega) a b).mp hh).2
 
+/--
+@isnad1 id=antitone.1h4v.s6.f60dd7a24f37 from=translated src=- shape=e8310870 vocab=18d9ad54
+-/
 lemma rate_antitone {P : Law (S n α G)} (hp : exch P) :
     Antitone (rateH P Prod.fst) := by
   refine antitone_nat_of_succ_le fun k => ?_
@@ -96,6 +117,9 @@ lemma rate_antitone {P : Law (S n α G)} (hp : exch P) :
   · exact Hcond_nonneg _ _ _
   · exact le_rfl
 
+/--
+@isnad1 id=le.0h6v.s5.a465e115efa7 from=translated src=- shape=73d44146 vocab=8b578d57
+-/
 lemma rate_bdd (P : Law Ω) (X : Ω → Letters n α) (j : ℕ) :
     rateH P X j ≤ log (Fintype.card α) := by
   rw [rateH]
@@ -105,7 +129,9 @@ lemma rate_bdd (P : Law Ω) (X : Ω → Letters n α) (j : ℕ) :
     | zero => simp
     | succ k => apply log_nonneg; simp
 
-/-- The joint divergence of the conditional block from the product of its row marginals.-/
+/-- The joint divergence of the conditional block from the product of its row marginals.
+@isnad1 id=other.3h6v.s8.8fe152543625 from=translated src=- shape=90841467 vocab=fd14df9b
+-/
 lemma avg_block_kl {P : Law (S n α G)} (hp : exch P)
     {j m} (hh : j+m ≤ n) (hj : j<n) :
     let X : S n α G → Letters n α := Prod.fst
@@ -140,6 +166,9 @@ lemma avg_block_kl {P : Law (S n α G)} (hp : exch P)
   simp_rw [hk,Ex_sub,Ex_lmul,h1,h2,Finset.sum_sub_distrib,Finset.sum_const,Finset.card_range,
     nsmul_eq_mul]
 
+/--
+@isnad1 id=eq.0h3v.s6.05ea8a181f01 from=translated src=- shape=2d169ad6 vocab=23cf85e8
+-/
 lemma kl_uniform {α : Type} [Fintype α] [Nonempty α]
     (P : Law (Letters n α)) :
     P.kl (pack (fun _ : Fin n => uniform α)) =
@@ -155,6 +184,9 @@ lemma kl_uniform {α : Type} [Fintype α] [Nonempty α]
   simp_rw [crossE, uniform_apply, log_inv,neg_neg,Ex_const,Finset.sum_const,Finset.card_univ,
     Fintype.card_fin,nsmul_eq_mul]
 
+/--
+@isnad1 id=eq.0h5v.s6.14ce9de5b783 from=translated src=- shape=2520764c vocab=be2d727a
+-/
 lemma sum_deficit (P : Law Ω) [Nonempty α] (X : Ω → Letters n α) :
     ∑ j ∈ Finset.range n, (log (Fintype.card α)-rateH P X j) =
       (P.send X).kl (pack (fun _ => uniform α)) := by

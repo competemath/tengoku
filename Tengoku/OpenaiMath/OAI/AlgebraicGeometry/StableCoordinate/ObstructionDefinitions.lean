@@ -61,20 +61,32 @@ def fiberWeight : Fin 5 → ℤ := ![1, 1, -1, -1, 0]
 /-- The second, auxiliary grading used only in the rigidity argument.-/
 def auxiliaryWeight : Fin 5 → ℤ := ![0, 1, -1, 0, 1]
 
+/--
+@isnad1 id=eq.0h1v.s10.4292be620a53 from=translated src=- shape=866bea7e vocab=de3ea764
+-/
 @[simp] theorem mk_H : Ideal.Quotient.mk (idealA k) (H k) = 0 := by
   apply Ideal.Quotient.eq_zero_iff_mem.mpr
   exact Ideal.subset_span (Set.mem_singleton (H k))
 
+/--
+@isnad1 id=eq.0h1v.s10.1680bc675b7f from=translated src=- shape=866bea7e vocab=3cdc19bf
+-/
 @[simp] theorem mk_Hstar : Ideal.Quotient.mk (idealG k) (Hstar k) = 0 := by
   apply Ideal.Quotient.eq_zero_iff_mem.mpr
   exact Ideal.subset_span (Set.mem_singleton (Hstar k))
 
+/--
+@isnad1 id=eq.0h1v.s8.04f036fcc0e0 from=translated src=- shape=e5b7757f vocab=be627546
+-/
 theorem b_relation : bX k 0 * bX k 1 - bX k 2 * (bX k 2 + 1) = 0 := by
   have h : Ideal.Quotient.mk (idealB k) (quadricRelation k) = 0 := by
     apply Ideal.Quotient.eq_zero_iff_mem.mpr
     exact Ideal.subset_span (Set.mem_singleton (quadricRelation k))
   simpa [quadricRelation, bX] using h
 
+/--
+@isnad1 id=eq.0h1v.s8.1917f36dc932 from=translated src=- shape=dc342766 vocab=96ce3512
+-/
 theorem c_relation : cX k 0 * cX k 3 - cX k 2 * cX k 1 - 1 = 0 := by
   have h : Ideal.Quotient.mk (idealC k) (determinantRelation k) = 0 := by
     apply Ideal.Quotient.eq_zero_iff_mem.mpr

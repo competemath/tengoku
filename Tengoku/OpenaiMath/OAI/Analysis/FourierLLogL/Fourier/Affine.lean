@@ -9,6 +9,9 @@ namespace OAI
 namespace FourierLLogL.Period
 noncomputable section
 
+/--
+@isnad1 id=eq.0h3v.s5.2c84aaefb85d from=translated src=- shape=50a03441 vocab=48a3da8f
+-/
 lemma phase_add (u x y : ℝ) :
     phase u (x + y) = phase u x * phase u y := by
   unfold phase
@@ -17,6 +20,9 @@ lemma phase_add (u x y : ℝ) :
   push_cast
   ring
 
+/--
+@isnad1 id=eq.0h3v.s5.be86b517e0e6 from=translated src=- shape=086cad00 vocab=48a3da8f
+-/
 lemma phase_freq_add (u v x : ℝ) :
     phase (u+v) x = phase u x * phase v x := by
   unfold phase
@@ -25,9 +31,15 @@ lemma phase_freq_add (u v x : ℝ) :
   push_cast
   ring
 
+/--
+@isnad1 id=eq.0h3v.s4.b5ba6ce913e8 from=translated src=- shape=cdb2fa14 vocab=d6028eb6
+-/
 lemma phase_mul_arg (u x y : ℝ) : phase u (x*y) = phase (u*x) y := by
   unfold phase; ring_nf
 
+/--
+@isnad1 id=le.0h3v.s6.548b55f41b31 from=translated src=- shape=f130d697 vocab=0adddd8c
+-/
 lemma norm_phase_sub (u x y : ℝ) :
     ‖phase u x - phase u y‖ ≤ |u| * (2*π* |x-y|) := by
   have heq : phase u x - phase u y = (phase u (x-y)-1) * phase u y := by
@@ -39,11 +51,17 @@ lemma norm_phase_sub (u x y : ℝ) :
   refine HH.trans ?_
   simp [Real.norm_eq_abs, abs_of_nonneg Real.pi_pos.le]
 
+/--
+@isnad1 id=eq.1h3v.s5.6ee40e919a12 from=translated src=- shape=d48859ba vocab=00b61815
+-/
 lemma norm_mod {ρ : ℝ → ℝ} (h0 : ∀ x, 0 ≤ ρ x) (u x : ℝ) :
     ‖modρ ρ u x‖ = ρ x := by
   simp only [modρ, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (h0 _),
     phase_unimod, mul_one]
 
+/--
+@isnad1 id=le.5h7v.s7.5fbf21f90930 from=translated src=- shape=31d2e4ea vocab=b6062f9a
+-/
 lemma coeff_near {ρ : ℝ → ℝ} (hρ : Measurable ρ) (h0 : ∀ x, 0 ≤ ρ x)
     (B : ℝ) (hb : ∀ x, ρ x ≤ B)
     {u v a r x : ℝ} (hx : x ∈ box a r) (hu : |u-v| ≤ 1) :
@@ -101,6 +119,9 @@ lemma coeff_near {ρ : ℝ → ℝ} (hρ : Measurable ρ) (h0 : ∀ x, 0 ≤ ρ 
     (integral_mono_ae ((hF u).sub hhcv).norm (hwi.mul_const _)
       ((ae_restrict_mem measurable_unitInt).mono ht))
 
+/--
+@isnad1 id=eq.3h6v.s6.08ec941c8ad4 from=translated src=- shape=66ab889e vocab=d37812cb
+-/
 lemma cell_unique (a s : ℝ) (hs : 0 < s) (n : ℕ) {k l : ℕ} {x : ℝ}
     (hx : x ∈ box (lft a s n k) (s*side n))
     (hy : x ∈ box (lft a s n l) (s*side n)) : k = l := by
@@ -118,6 +139,9 @@ lemma cell_unique (a s : ℝ) (hs : 0 < s) (n : ℕ) {k l : ℕ} {x : ℝ}
   · exact (not_lt_of_ge ((key k l h).trans hy.1)) hx.2
   · exact (not_lt_of_ge ((key l k h).trans hx.1)) hy.2
 
+/--
+@isnad1 id=le.6h7v.s7.0983d365fc63 from=translated src=- shape=df741718 vocab=ce432f14
+-/
 lemma shift_near_unit {ρ : ℝ → ℝ} (hρ : Measurable ρ) (h0 : ∀ x, 0 ≤ ρ x)
     (B : ℝ) (hb : ∀ x, ρ x ≤ B)
     {u v x D : ℝ} (J : ℕ) (hx : usable ρ 0 1 J D x) (hD : 0 ≤ D)
@@ -165,6 +189,9 @@ lemma shift_near_unit {ρ : ℝ → ℝ} (hρ : Measurable ρ) (h0 : ∀ x, 0 �
   rw [norm_mul, phase_unimod, one_mul] at hh
   linarith
 
+/--
+@isnad1 id=eq.1h5v.s6.961a86a234cc from=translated src=- shape=7228830f vocab=12526f8a
+-/
 lemma shift_pull (F : ℝ → ℂ) (a s : ℝ) (hs : 0 < s) (J : ℕ) (x : ℝ) :
     shift F a s J (a+s*x) = shift (fun y => F (a+s*y)) 0 1 J x := by
   unfold shift
@@ -181,6 +208,9 @@ lemma shift_pull (F : ℝ → ℂ) (a s : ℝ) (hs : 0 < s) (J : ℕ) (x : ℝ) 
     simp_rw [show ∀ v : ℝ, a+s*l+(s*side n)*v = a+s*(l+(1*side n)*v) by intro v; ring]
     rfl
 
+/--
+@isnad1 id=eq.0h6v.s5.632e7baeb7b2 from=translated src=- shape=8344f993 vocab=508181a6
+-/
 lemma shift_scale (F : ℝ → ℂ) (c : ℂ) (a s : ℝ) (J : ℕ) (x : ℝ) :
     shift (fun y => c * F y) a s J x = c * shift F a s J x := by
   unfold shift haarLayer
@@ -191,6 +221,9 @@ lemma shift_scale (F : ℝ → ℂ) (c : ℂ) (a s : ℝ) (J : ℕ) (x : ℝ) :
   simp_rw [mul_left_comm (↑(haarH _)) c, integral_const_mul]
   ring
 
+/--
+@isnad1 id=eq.1h2v.s6.74ebfa91f33c from=translated src=- shape=2ff28f0f vocab=91defa4d
+-/
 lemma map_affine (a : ℝ) {s : ℝ} (hs : 0 < s) :
     Measure.map (fun x : ℝ => a+s*x) volume = ENNReal.ofReal (s⁻¹) • volume := by
   rw [show (fun x : ℝ => a+s*x) = ((a+·) ∘ fun x : ℝ => s*x) from rfl]
@@ -200,6 +233,9 @@ lemma map_affine (a : ℝ) {s : ℝ} (hs : 0 < s) :
     | simp only [abs_of_pos (inv_pos.mpr hs), map_add_left_eq_self]
     | exact (measurable_const.add measurable_id).aemeasurable
 
+/--
+@isnad1 id=eq.3h4v.s6.afcc9da409fc from=translated src=- shape=53090222 vocab=c4bfb3c1
+-/
 lemma restrict_affine (a : ℝ) {s : ℝ} (hs : 0 < s) (G : Set ℝ) (hG : MeasurableSet G)
     (f : ℝ → ℝ≥0∞) (hf : Measurable f) :
     (∫⁻ x in G, f x) =
@@ -225,6 +261,9 @@ def AffineTreeBound : Prop :=
     ∀ (a s : ℝ), 1/2 ≤ s → s ≤ 1 →
     (∫⁻ x in G, maxShift ρ a s J x) ≤ ENNReal.ofReal (C * (2:ℝ)^j)
 
+/--
+@isnad1 id=eventual.0h0v.s6.bcd8c5ab6789 from=translated src=- shape=37ed6529 vocab=ef36f5d1
+-/
 lemma cube_eventually :
     ∀ᶠ j : ℕ in atTop, ((j:ℝ)+1)^3 ≤ (8:ℝ) * 2^j := by
   filter_upwards [(tendsto_pow_const_div_const_pow_of_one_lt 3
@@ -237,6 +276,9 @@ lemma cube_eventually :
     _ ≤ (2*(j:ℝ))^3 := by gcongr
     _ ≤ 8*2^j := by rw [mul_pow]; linarith
 
+/--
+@isnad1 id=affinetr.1h0v.s1.243d3f98ca0b from=translated src=- shape=1d48f1ac vocab=01615626
+-/
 theorem UnitTreeBound.affine (hunit : UnitTreeBound) : AffineTreeBound := by
   obtain ⟨C, hC, h⟩ := hunit
   refine ⟨C+8*(2*π)*2, by positivity, ?_⟩

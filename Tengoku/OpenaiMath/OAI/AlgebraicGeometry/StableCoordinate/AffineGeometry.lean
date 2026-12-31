@@ -33,7 +33,9 @@ def specIsoOfAlgEquiv (e : A ≃ₐ[k] B) :
     Spec (CommRingCat.of B) ≅ Spec (CommRingCat.of A) :=
   Scheme.Spec.mapIso e.toRingEquiv.toCommRingCatIso.op
 
-/-- This scheme isomorphism respects the coefficient base scheme.-/
+/-- This scheme isomorphism respects the coefficient base scheme.
+@isnad1 id=eq.0h4v.s7.a6e8e4791a2b from=translated src=- shape=756f34ed vocab=0a57b5ce
+-/
 theorem specIsoOfAlgEquiv_hom_over (e : A ≃ₐ[k] B) :
     (specIsoOfAlgEquiv e).hom ≫ Spec.map (CommRingCat.ofHom (algebraMap k A)) =
       Spec.map (CommRingCat.ofHom (algebraMap k B)) := by
@@ -52,7 +54,9 @@ def ringEquivOfSpecIso
     (e : Spec (CommRingCat.of B) ≅ Spec (CommRingCat.of A)) : A ≃+* B :=
   (Scheme.Spec.preimageIso e).unop.commRingCatIsoToRingEquiv
 
-/-- The recovered ring equivalence is exactly the pullback of the original morphism.-/
+/-- The recovered ring equivalence is exactly the pullback of the original morphism.
+@isnad1 id=eq.0h4v.s8.0a0f8a920944 from=translated src=- shape=ea2a7404 vocab=82864a94
+-/
 theorem ringEquivOfSpecIso_apply
     (e : Spec (CommRingCat.of B) ≅ Spec (CommRingCat.of A)) (a : A) :
     ringEquivOfSpecIso e a = Spec.preimage e.hom a := rfl
@@ -63,7 +67,9 @@ def affineSpaceIsoOfAlgEquiv {σ : Type u} (e : A ≃ₐ[k] MvPolynomial σ k) :
     Spec (CommRingCat.of A) ≅ AffineSpace σ (Spec (CommRingCat.of k)) :=
   specIsoOfAlgEquiv e.symm ≪≫ (AffineSpace.SpecIso σ (CommRingCat.of k)).symm
 
-/-- The polynomial presentation isomorphism is an isomorphism over `Spec k`.-/
+/-- The polynomial presentation isomorphism is an isomorphism over `Spec k`.
+@isnad1 id=eq.0h4v.s8.8b4e6870ddb2 from=translated src=- shape=6bda38f3 vocab=020922db
+-/
 theorem affineSpaceIsoOfAlgEquiv_hom_over {σ : Type u}
     (e : A ≃ₐ[k] MvPolynomial σ k) :
     (affineSpaceIsoOfAlgEquiv e).hom ≫
@@ -85,7 +91,9 @@ def quotientEmbedding (I : Ideal A) :
     Spec (CommRingCat.of (A ⧸ I)) ⟶ Spec (CommRingCat.of A) :=
   Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))
 
-/-- The embedded image is exactly the closed subset defined by the ideal.-/
+/-- The embedded image is exactly the closed subset defined by the ideal.
+@isnad1 id=eq.0h2v.s8.96d5ddf3990b from=translated src=- shape=c2cfc3c0 vocab=21360929
+-/
 theorem quotientEmbedding_range (I : Ideal A) :
     Set.range (quotientEmbedding I) = PrimeSpectrum.zeroLocus (I : Set A) := by
   change Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) = _

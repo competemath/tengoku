@@ -19,7 +19,9 @@ variable {k A : Type*} [CommRing k] [CommRing A] [Algebra k A]
 def IsLocallyNilpotent (D : Derivation k A A) : Prop :=
   ∀ a : A, ∃ n : ℕ, (D : A → A)^[n] a = 0
 
-/-- The general Leibniz formula for a ring derivation, with natural binomial coefficients.-/
+/-- The general Leibniz formula for a ring derivation, with natural binomial coefficients.
+@isnad1 id=eq.0h6v.s8.90a7c0f76509 from=translated src=- shape=0a1a7810 vocab=ee162fcc
+-/
 theorem derivation_iterate_mul (D : Derivation k A A) (n : ℕ) (a b : A) :
     (D : A → A)^[n] (a * b) =
       ∑ ij ∈ antidiagonal n,
@@ -36,7 +38,9 @@ theorem derivation_iterate_mul (D : Derivation k A A) (n : ℕ) (a b : A) :
     rw [n.choose_symm_of_eq_add (mem_antidiagonal.1 hij).symm]
     rw [mul_comm]
 
-/-- Once an iterate vanishes, all later iterates vanish.-/
+/-- Once an iterate vanishes, all later iterates vanish.
+@isnad1 id=eq.2h6v.s8.460c7702ee21 from=translated src=- shape=ac2ca2e3 vocab=736daf83
+-/
 theorem derivation_iterate_eq_zero_of_le (D : Derivation k A A) {a : A} {m n : ℕ}
     (hm : (D : A → A)^[m] a = 0) (hmn : m ≤ n) :
     (D : A → A)^[n] a = 0 := by
@@ -44,7 +48,9 @@ theorem derivation_iterate_eq_zero_of_le (D : Derivation k A A) {a : A} {m n : �
   rw [Nat.add_comm, Function.iterate_add_apply, hm]
   exact Function.iterate_fixed (map_zero D) r
 
-/-- A nonzero locally nilpotent element has a last nonzero iterate.-/
+/-- A nonzero locally nilpotent element has a last nonzero iterate.
+@isnad1 id=ex.2h4v.s8.25e015832035 from=translated src=- shape=9aaafc49 vocab=5696d9d1
+-/
 theorem exists_last_nonzero_iterate (D : Derivation k A A) {a : A}
     (ha : a ≠ 0) (hnil : ∃ n : ℕ, (D : A → A)^[n] a = 0) :
     ∃ m : ℕ, (D : A → A)^[m] a ≠ 0 ∧ (D : A → A)^[m + 1] a = 0 := by
@@ -59,7 +65,9 @@ theorem exists_last_nonzero_iterate (D : Derivation k A A) {a : A}
   · exact Nat.find_min hnil (by omega)
   · simpa [hm] using Nat.find_spec hnil
 
-/-- The only surviving term at the sum of the last possible derivative indices.-/
+/-- The only surviving term at the sum of the last possible derivative indices.
+@isnad1 id=eq.2h7v.s9.a9db127e9ec7 from=translated src=- shape=9c332cce vocab=1459081d
+-/
 theorem derivation_iterate_top_mul (D : Derivation k A A) (a b : A) (m n : ℕ)
     (hm : (D : A → A)^[m + 1] a = 0)
     (hn : (D : A → A)^[n + 1] b = 0) :
@@ -81,7 +89,9 @@ theorem derivation_iterate_top_mul (D : Derivation k A A) (a b : A) (m n : ℕ)
   · simp
 
 /-- The kernel of a locally nilpotent derivation on a characteristic-zero domain
-is factorially closed. This is `bun:factorial-closure` from the source.-/
+is factorially closed. This is `bun:factorial-closure` from the source.
+@isnad1 id=and.4h5v.s8.72ed93b1143d from=translated src=- shape=99d00aec vocab=d7c9b04b
+-/
 theorem lnd_factorial_closure [IsDomain A] [CharZero A]
     (D : Derivation k A A) (hD : IsLocallyNilpotent D) {a b : A}
     (ha : a ≠ 0) (hb : b ≠ 0) (hab : D (a * b) = 0) :
@@ -100,7 +110,9 @@ theorem lnd_factorial_closure [IsDomain A] [CharZero A]
   simpa using And.intro hm' hn'
 
 /-- The difference-of-squares step of the rigidity proof: fixing
-`a²u²-d²` forces the three factors `a`, `d`, and `u` to be fixed.-/
+`a²u²-d²` forces the three factors `a`, `d`, and `u` to be fixed.
+@isnad1 id=and.6h6v.s9.828be8fbc237 from=translated src=- shape=d8574015 vocab=e78723cd
+-/
 theorem lnd_fixed_of_difference_of_squares [IsDomain A] [CharZero A]
     (D : Derivation k A A) (hD : IsLocallyNilpotent D) {a d u : A}
     (ha : a ≠ 0) (hu : u ≠ 0)

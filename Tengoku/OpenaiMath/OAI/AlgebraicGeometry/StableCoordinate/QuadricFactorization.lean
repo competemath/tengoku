@@ -19,7 +19,9 @@ namespace StableCoordinate.QuadricFactorization
 variable {R : Type*} [CommRing R] [IsDomain R] [IsGCDMonoid R]
 
 /-- Every point of `xy=z(z+1)` over a GCD domain with nonzero `x` admits a
-factorization by a determinant-one matrix.  No Bezout-domain assumption is used.-/
+factorization by a determinant-one matrix.  No Bezout-domain assumption is used.
+@isnad1 id=ex.2h4v.s8.866d45110791 from=translated src=- shape=1c109c2f vocab=0bb4939b
+-/
 theorem exists_frame_of_ne_zero (x y z : R) (hx : x ≠ 0)
     (h : x * y = z * (z + 1)) :
     ∃ a d b c : R,
@@ -57,7 +59,9 @@ theorem exists_frame_of_ne_zero (x y z : R) (hx : x ≠ 0)
     ring
 
 /-- The zero-`x` cases are elementary, so a determinant frame exists without
-any nonvanishing assumption on the given quadric point.-/
+any nonvanishing assumption on the given quadric point.
+@isnad1 id=ex.1h4v.s8.095cc7db54a8 from=translated src=- shape=ab455b45 vocab=0bb4939b
+-/
 theorem exists_frame (x y z : R) (h : x * y = z * (z + 1)) :
     ∃ a d b c : R,
       a * b = x ∧ d * b = z ∧ d * c = y ∧ a * c = z + 1 ∧
@@ -72,7 +76,9 @@ theorem exists_frame (x y z : R) (h : x * y = z * (z + 1)) :
       simp [hx, hz']
   · exact exists_frame_of_ne_zero x y z hx h
 
-/-- Existence in the canonical frame type used by the action-lift construction.-/
+/-- Existence in the canonical frame type used by the action-lift construction.
+@isnad1 id=ex.1h4v.s7.b4ba1582f98d from=translated src=- shape=a79803d3 vocab=0aa87862
+-/
 theorem exists_frameAbove (x y z : R) (h : x * y = z * (z + 1)) :
     ∃ F : FrameLift.Frame R,
       F.a * F.b = x ∧ F.d * F.c = y ∧ F.d * F.b = z := by
@@ -83,16 +89,25 @@ theorem exists_frameAbove (x y z : R) (h : x * y = z * (z + 1)) :
 def frameAbove (x y z : R) (h : x * y = z * (z + 1)) : FrameLift.Frame R :=
   (exists_frameAbove x y z h).choose
 
+/--
+@isnad1 id=eq.1h4v.s7.84457bf2b7f7 from=translated src=- shape=8bfb47d8 vocab=a7c91898
+-/
 @[simp]
 theorem frameAbove_ab (x y z : R) (h : x * y = z * (z + 1)) :
     (frameAbove x y z h).a * (frameAbove x y z h).b = x :=
   (exists_frameAbove x y z h).choose_spec.1
 
+/--
+@isnad1 id=eq.1h4v.s7.42eb75d61db2 from=translated src=- shape=7807e55d vocab=c67b6b63
+-/
 @[simp]
 theorem frameAbove_dc (x y z : R) (h : x * y = z * (z + 1)) :
     (frameAbove x y z h).d * (frameAbove x y z h).c = y :=
   (exists_frameAbove x y z h).choose_spec.2.1
 
+/--
+@isnad1 id=eq.1h4v.s7.0d19120a18dd from=translated src=- shape=6dded7b7 vocab=4c506a35
+-/
 @[simp]
 theorem frameAbove_db (x y z : R) (h : x * y = z * (z + 1)) :
     (frameAbove x y z h).d * (frameAbove x y z h).b = z :=

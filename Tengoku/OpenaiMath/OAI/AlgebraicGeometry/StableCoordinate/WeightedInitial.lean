@@ -20,14 +20,23 @@ variable {σ K : Type*} [CommSemiring K]
 def Bounded (w : σ → ℤ) (p : MvPolynomial σ K) (d : ℤ) : Prop :=
   ∀ m : σ →₀ ℕ, p.coeff m ≠ 0 → Finsupp.weight w m ≤ d
 
+/--
+@isnad1 id=bounded.0h4v.s5.12c5f8e5d726 from=translated src=- shape=f53f0366 vocab=440a8551
+-/
 lemma bounded_zero (w : σ → ℤ) (d : ℤ) : Bounded w (0 : MvPolynomial σ K) d := by
   intro m hm
   simp at hm
 
+/--
+@isnad1 id=bounded.2h6v.s5.94ad68f6437f from=translated src=- shape=8133566d vocab=813a7b9f
+-/
 lemma Bounded.mono {w : σ → ℤ} {p : MvPolynomial σ K} {d e : ℤ}
     (hp : Bounded w p d) (hde : d ≤ e) : Bounded w p e :=
   fun m hm => (hp m hm).trans hde
 
+/--
+@isnad1 id=bounded.2h6v.s6.9d0d2107b843 from=translated src=- shape=b603a07d vocab=f28d8133
+-/
 lemma Bounded.add {w : σ → ℤ} {p q : MvPolynomial σ K} {d : ℤ}
     (hp : Bounded w p d) (hq : Bounded w q d) : Bounded w (p + q) d := by
   intro m hm
@@ -36,20 +45,26 @@ lemma Bounded.add {w : σ → ℤ} {p q : MvPolynomial σ K} {d : ℤ}
   · exact hq m (by simpa [hpm] using hm)
   · exact hp m hpm
 
-/-- Coefficientwise boundedness is exactly the upper bound on weighted total degree.-/
+/-- Coefficientwise boundedness is exactly the upper bound on weighted total degree.
+@isnad1 id=iff.0h5v.s5.0bbead7b09e4 from=translated src=- shape=adcbad43 vocab=96beb21c
+-/
 theorem bounded_iff_degree_le {w : σ → ℤ} {p : MvPolynomial σ K} {d : ℤ} :
     Bounded w p d ↔ weightedTotalDegree' w p ≤ (d : WithBot ℤ) := by
   simp only [Bounded, weightedTotalDegree', Finset.sup_le_iff, mem_support_iff,
     WithBot.coe_le_coe]
 
-/-- A monomial has the expected weight bound, with arbitrary coefficient.-/
+/-- A monomial has the expected weight bound, with arbitrary coefficient.
+@isnad1 id=bounded.1h6v.s8.78171c30146b from=translated src=- shape=2039e889 vocab=83dc53e1
+-/
 lemma bounded_monomial (w : σ → ℤ) (m : σ →₀ ℕ) (c : K) {d : ℤ}
     (hm : Finsupp.weight w m ≤ d) : Bounded w (monomial m c) d := by
   intro a ha
   have hw := isWeightedHomogeneous_monomial w m c rfl ha
   exact hw.le.trans hm
 
-/-- A component strictly above a bound vanishes.-/
+/-- A component strictly above a bound vanishes.
+@isnad1 id=eq.2h6v.s8.942f12f8540d from=translated src=- shape=676f5d72 vocab=ef598cf9
+-/
 lemma component_eq_zero_of_bounded {w : σ → ℤ} {p : MvPolynomial σ K} {d e : ℤ}
     (hp : Bounded w p d) (hde : d < e) : weightedHomogeneousComponent w e p = 0 := by
   classical
@@ -61,7 +76,9 @@ lemma component_eq_zero_of_bounded {w : σ → ℤ} {p : MvPolynomial σ K} {d e
     omega
   · rfl
 
-/-- Every nonzero polynomial has a highest integer-weight component.-/
+/-- Every nonzero polynomial has a highest integer-weight component.
+@isnad1 id=ex.1h4v.s8.f5a9e073b71b from=translated src=- shape=d4425e31 vocab=34e8ab4a
+-/
 theorem exists_top {w : σ → ℤ} {p : MvPolynomial σ K} (hp : p ≠ 0) :
     ∃ d : ℤ, Bounded w p d ∧ weightedHomogeneousComponent w d p ≠ 0 := by
   classical
@@ -75,7 +92,9 @@ theorem exists_top {w : σ → ℤ} {p : MvPolynomial σ K} (hp : p ≠ 0) :
     simp only [coeff_weightedHomogeneousComponent, AddMonoidAlgebra.coeff_zero] at heq
     exact (mem_support_iff.mp hm) heq
 
-/-- A bound with a nonzero component is exactly the weighted total degree.-/
+/-- A bound with a nonzero component is exactly the weighted total degree.
+@isnad1 id=eq.2h5v.s8.b2efc204ecd3 from=translated src=- shape=21448c83 vocab=313046fa
+-/
 theorem degree_eq_of_top {w : σ → ℤ} {p : MvPolynomial σ K} {d : ℤ}
     (hb : Bounded w p d) (ht : weightedHomogeneousComponent w d p ≠ 0) :
     weightedTotalDegree' w p = (d : WithBot ℤ) := by

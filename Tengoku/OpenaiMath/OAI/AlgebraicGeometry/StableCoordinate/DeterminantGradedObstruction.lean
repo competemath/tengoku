@@ -27,7 +27,9 @@ theorem eq_zero_of_mem_baseRange_of_mem_fiberPiece {q : C k}
   DeterminantWeights.eq_zero_of_mem_baseRange_of_mem_homogeneous_piece k hq hn hg
 
 /-- A source-style weight-preserving derivation has coefficient
-`c*D(b)-b*D(c)` in fiber degree `-2`.-/
+`c*D(b)-b*D(c)` in fiber degree `-2`.
+@isnad1 id=mem.2h3v.s11.10f009aed6df from=translated src=- shape=db5bd2fd vocab=e9ad1667
+-/
 theorem coefficient_mem_fiberPiece_neg_two {r s : C k}
     (hr : r ∈ Obstruction.fiberPiece k (-1))
     (hs : s ∈ Obstruction.fiberPiece k (-1)) :
@@ -45,7 +47,9 @@ theorem coefficient_mem_fiberPiece_neg_two {r s : C k}
   exact (Obstruction.fiberPiece k (-2)).sub_mem hcr hbs
 
 /-- The precise contradiction endpoint for the rigidity coefficient,
-without introducing a homogeneous-polynomial representative premise.-/
+without introducing a homogeneous-polynomial representative premise.
+@isnad1 id=eq.3h3v.s11.2c35f585820c from=translated src=- shape=af32a827 vocab=82f9af59
+-/
 theorem coefficient_eq_zero_of_mem_baseRange
     {r s : C k} (hr : r ∈ Obstruction.fiberPiece k (-1))
     (hs : s ∈ Obstruction.fiberPiece k (-1))

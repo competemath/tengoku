@@ -12,6 +12,9 @@ noncomputable section
 private lemma center_sub : centerWin ⊆ window := by
   unfold centerWin window; grind
 
+/--
+@isnad1 id=eq.4h4v.s6.365545b02895 from=translated src=- shape=401f9638 vocab=a557b1f6
+-/
 lemma sumReal_integral (ρ : ℝ → ℝ) (hρ : Measurable ρ) (h0 : ∀ x, 0 ≤ ρ x)
     (B : ℝ) (hb : ∀ x, ρ x ≤ B) (hp : Periodic ρ 1) (N : ℕ) (x : ℝ) :
     sumReal (fun y => (ρ y : ℂ)) N x =

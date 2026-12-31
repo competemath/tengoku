@@ -15,19 +15,31 @@ variable {f : Torus → ℂ}
 abbrev law : Measure Torus := circleMeasure
 
 def offsetS (S : Set Torus) (z : Torus) := (fun x => z+x) ⁻¹' S
+/--
+@isnad1 id=measurab.1h2v.s6.dffba2b64604 from=translated src=- shape=07888f27 vocab=e0c6da42
+-/
 lemma offsetMeas {S : Set Torus} (h : MeasurableSet S) (z : Torus) :
     MeasurableSet (offsetS S z) := (measurable_const.add measurable_id) h
 
+/--
+@isnad1 id=measurep.0h1v.s6.b197a70b66fb from=translated src=- shape=eb7ec27c vocab=91a66eb3
+-/
 lemma flow (z : Torus) :
     MeasurePreserving (fun x => z+x) law law := by
   unfold law circleMeasure
   exact measurePreserving_add_left _ _
 
+/--
+@isnad1 id=eq.1h2v.s6.a578535091c7 from=translated src=- shape=7926e952 vocab=2aa3c545
+-/
 lemma volume_offset (S : Set Torus) (h : MeasurableSet S) (z : Torus) :
     law.real (offsetS S z)=law.real S := by
   unfold Measure.real offsetS
   rw [(flow z).measure_preimage h.nullMeasurableSet]
 
+/--
+@isnad1 id=ex.2h2v.s7.97bdb90427b6 from=translated src=- shape=0d1c3142 vocab=7f354e9c
+-/
 lemma offset_witness (S T : Set Torus) (hs : MeasurableSet S) (ht : MeasurableSet T) :
     ∃ z : Torus, law.real (S∩ offsetS T z) ≤ law.real S * law.real T := by
   let U : Set (Torus × Torus) := {p | p.2 ∈ S ∧ p.1+p.2∈T}
@@ -57,11 +69,17 @@ lemma offset_witness (S T : Set Torus) (hs : MeasurableSet S) (ht : MeasurableSe
 def spread (S : Set Torus) {n : ℕ} (f : Fin n → Torus) : Set Torus :=
     {x | ∃ i : Fin n, x∈offsetS S (f i)}
 
+/--
+@isnad1 id=measurab.1h3v.s6.39bbccaca9ed from=translated src=- shape=d8ca07bb vocab=dd7a89c1
+-/
 lemma spread_meas (S : Set Torus) {n : ℕ} (f : Fin n → Torus) (hS : MeasurableSet S) :
     MeasurableSet (spread S f) := by
   have h : spread S f= ⋃ i : Fin n,offsetS S (f i) := by ext x; simp [spread]
   rw [h]; exact MeasurableSet.iUnion fun i => offsetMeas hS _
 
+/--
+@isnad1 id=ex.1h2v.s7.453241a3b162 from=translated src=- shape=79dda44b vocab=7027ded9
+-/
 lemma multiply_cloud (S : Set Torus) (h : MeasurableSet S) (n : ℕ) :
     ∃ z : Fin n → Torus, law.real (spread S z)ᶜ ≤ (law.real Sᶜ)^n := by
   induction n with
@@ -89,6 +107,9 @@ lemma multiply_cloud (S : Set Torus) (h : MeasurableSet S) (n : ℕ) :
     rw [pow_succ]
     exact mul_le_mul_of_nonneg_right hz measureReal_nonneg
 
+/--
+@isnad1 id=ex.2h1v.s7.3434bb4c8431 from=translated src=- shape=8daa3e1c vocab=0608890f
+-/
 lemma clouds_fill (S : Set Torus) (h : MeasurableSet S) (hp : 0 < law.real S) :
     ∃ (n : ℕ), 0 < n ∧ ∃ f : Fin n → Torus, 1/2 ≤ law.real (spread S f) ∧
       (n:ℝ)*law.real S ≤ 4 := by

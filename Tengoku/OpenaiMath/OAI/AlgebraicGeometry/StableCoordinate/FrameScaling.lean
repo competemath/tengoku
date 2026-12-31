@@ -20,12 +20,17 @@ open Polynomial
 
 variable {R S : Type*} [CommRing R] [CommRing S]
 
+/--
+@isnad1 id=eq.0h6v.s6.c105dd463557 from=translated src=- shape=88faf9d4 vocab=95f1fad4
+-/
 @[simp] theorem Frame.map_map (F : Frame R) (f : R →+* S)
     {T : Type*} [CommRing T] (g : S →+* T) :
     (F.map f).map g = F.map (g.comp f) := by
   ext <;> rfl
 
-/-- Fiber scaling does not alter any of the three base coordinates.-/
+/-- Fiber scaling does not alter any of the three base coordinates.
+@isnad1 id=samebase.0h3v.s4.772d78f62b49 from=translated src=- shape=83cd6992 vocab=7f63789b
+-/
 theorem sameBase_scale (F : Frame R) (q : Rˣ) : SameBase F (F.scale q) := by
   have hm (x y : R) : (↑q * x) * (↑q⁻¹ * y) = x * y := by
     calc
@@ -34,7 +39,9 @@ theorem sameBase_scale (F : Frame R) (q : Rˣ) : SameBase F (F.scale q) := by
   exact ⟨(hm _ _).symm, (hm _ _).symm, (hm _ _).symm⟩
 
 /-- Univariate version of normalized-polynomial-frame uniqueness, allowing
-any reduced coefficient ring, in particular a Laurent parameter extension.-/
+any reduced coefficient ring, in particular a Laurent parameter extension.
+@isnad1 id=eq.2h3v.s7.462166f9f094 from=translated src=- shape=9e5c060e vocab=644309fd
+-/
 theorem normalized_univariate_unique [IsReduced R] {F G : Frame R[X]}
     (h : SameBase F G)
     (hzero : F.map Polynomial.constantCoeff = G.map Polynomial.constantCoeff) :
@@ -54,7 +61,9 @@ theorem normalized_univariate_unique [IsReduced R] {F G : Frame R[X]}
   simpa only [heval, C_1] using hp
 
 /-- Coefficientwise ring maps commute with specialization of a polynomial
-family of determinant frames.-/
+family of determinant frames.
+@isnad1 id=eq.0h4v.s7.01fdb3ae58bb from=translated src=- shape=e5a4ff5c vocab=08963e8c
+-/
 theorem Frame.map_polynomial_constantCoeff (F : Frame R[X]) (f : R →+* S) :
     (F.map (Polynomial.mapRingHom f)).map Polynomial.constantCoeff =
       (F.map Polynomial.constantCoeff).map f := by
@@ -62,7 +71,9 @@ theorem Frame.map_polynomial_constantCoeff (F : Frame R[X]) (f : R →+* S) :
 
 /-- Fiber equivariance follows from normalization and equality of the base
 coordinates alone.  For the source, `S` is the Laurent extension of `R`, `ι`
-is the constant inclusion, `ρ` is fiber scaling, and `q` is its parameter.-/
+is the constant inclusion, `ρ` is fiber scaling, and `q` is its parameter.
+@isnad1 id=eq.3h7v.s9.3637802ebd24 from=translated src=- shape=fb266d95 vocab=47a246ae
+-/
 theorem normalized_frame_scaling [IsReduced S]
     (F : Frame R[X]) (F₀ : Frame R) (ρ ι : R →+* S) (q : Sˣ)
     (hnormal : F.map Polynomial.constantCoeff = F₀)
@@ -80,7 +91,9 @@ theorem normalized_frame_scaling [IsReduced S]
     simp
 
 /-- If the base coordinate polynomials come from a fixed subring, two coefficient
-homomorphisms agreeing on that subring produce frames over the same base.-/
+homomorphisms agreeing on that subring produce frames over the same base.
+@isnad1 id=samebase.4h10v.s9.5eda64492d47 from=translated src=- shape=16d8807a vocab=8b0b007b
+-/
 theorem sameBase_map_of_base_polynomials
     {B : Type*} [CommRing B] (F : Frame R[X]) (j : B →+* R)
     (ρ ι : R →+* S) (hbase : ρ.comp j = ι.comp j)
@@ -99,7 +112,9 @@ theorem sameBase_map_of_base_polynomials
     And.intro (hm x) (And.intro (hm y) (hm z))
 
 /-- Version ready for an algebraic-action lift: the base coordinate
-polynomials have been constructed in the base ring, whose scaling is trivial.-/
+polynomials have been constructed in the base ring, whose scaling is trivial.
+@isnad1 id=eq.6h12v.s9.dcef720c1986 from=translated src=- shape=e309bf8b vocab=167cb759
+-/
 theorem normalized_frame_scaling_of_base [IsReduced S]
     {B : Type*} [CommRing B] (F : Frame R[X]) (F₀ : Frame R)
     (j : B →+* R) (ρ ι : R →+* S) (q : Sˣ)

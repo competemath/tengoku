@@ -24,25 +24,33 @@ variable {σ R : Type*} [CommRing R] [IsReduced R]
 
 /-- A polynomial unit over a reduced ring is the constant polynomial given by
 any specialization of its parameters.  In particular this applies to an
-integral coordinate ring or any of its localizations.-/
+integral coordinate ring or any of its localizations.
+@isnad1 id=eq.1h4v.s8.7a95f7a50929 from=translated src=- shape=50d812e7 vocab=595ce658
+-/
 theorem polynomial_unit_eq_C_eval {p : MvPolynomial σ R} (hp : IsUnit p)
     (x : σ → R) : p = C (eval x p) := by
   obtain ⟨r, _, rfl⟩ := isUnit_iff_eq_C_of_isReduced.mp hp
   simp
 
-/-- Polynomial units do not depend on the value of the polynomial parameters.-/
+/-- Polynomial units do not depend on the value of the polynomial parameters.
+@isnad1 id=eq.1h5v.s8.da6cebf7d81f from=translated src=- shape=10e85ec6 vocab=999bee26
+-/
 theorem polynomial_unit_eval_independent {p : MvPolynomial σ R} (hp : IsUnit p)
     (x y : σ → R) : eval x p = eval y p := by
   obtain ⟨r, _, rfl⟩ := isUnit_iff_eq_C_of_isReduced.mp hp
   simp
 
-/-- Two polynomial units agreeing at one parameter value agree everywhere.-/
+/-- Two polynomial units agreeing at one parameter value agree everywhere.
+@isnad1 id=eq.3h5v.s8.bb5209a2cdc9 from=translated src=- shape=4b7f12d5 vocab=999bee26
+-/
 theorem polynomial_units_eq_of_eval_eq {p q : MvPolynomial σ R}
     (hp : IsUnit p) (hq : IsUnit q) (x : σ → R)
     (h : eval x p = eval x q) : p = q := by
   rw [polynomial_unit_eq_C_eval hp x, polynomial_unit_eq_C_eval hq x, h]
 
-/-- A polynomial unit normalized to one at one parameter value is identically one.-/
+/-- A polynomial unit normalized to one at one parameter value is identically one.
+@isnad1 id=eq.2h4v.s7.5fb6705b7b49 from=translated src=- shape=6a0bda29 vocab=999bee26
+-/
 theorem polynomial_unit_eq_one_of_eval_eq_one {p : MvPolynomial σ R}
     (hp : IsUnit p) (x : σ → R) (h : eval x p = 1) : p = 1 := by
   rw [polynomial_unit_eq_C_eval hp x, h, map_one]
@@ -62,7 +70,9 @@ noncomputable def polynomialUnitsEquiv (x : σ → R) : (MvPolynomial σ R)ˣ �
 
 /-- The normalization step used for the ratio of the two possible group-law
 composites in the lifted additive action.  The two independent parameters are
-represented by `Fin 2`; both are specialized to zero.-/
+represented by `Fin 2`; both are specialized to zero.
+@isnad1 id=eq.2h2v.s8.b2ed800189a3 from=translated src=- shape=bf3f7d69 vocab=45f346dd
+-/
 theorem normalized_two_parameter_unit_eq_one
     {c : MvPolynomial (Fin 2) R} (hc : IsUnit c)
     (hzero : eval (fun _ => 0) c = 1) : c = 1 :=

@@ -30,6 +30,9 @@ abbrev QuotientRing (H : MvPolynomial σ k) :=
 def generator (H : MvPolynomial σ k) (i : σ) : QuotientRing H :=
   Ideal.Quotient.mk _ (X i)
 
+/--
+@isnad1 id=eq.0h4v.s10.9fd337c0910c from=translated src=- shape=bd5035b7 vocab=94f5fbb2
+-/
 @[simp]
 theorem aeval_variable (H : MvPolynomial σ k) (p : MvPolynomial σ k) :
     aeval (generator H) p = (Ideal.Quotient.mkₐ k _ :
@@ -40,13 +43,18 @@ theorem aeval_variable (H : MvPolynomial σ k) (p : MvPolynomial σ k) :
     simp [generator]
   exact congrArg (fun f => f p) h
 
+/--
+@isnad1 id=eq.0h3v.s10.128d18957212 from=translated src=- shape=7c1c0786 vocab=4b429371
+-/
 @[simp]
 theorem defining_relation_zero (H : MvPolynomial σ k) :
     (Ideal.Quotient.mkₐ k _ : MvPolynomial σ k →ₐ[k] QuotientRing H) H = 0 := by
   apply Ideal.Quotient.eq_zero_iff_mem.mpr
   exact Ideal.subset_span (Set.mem_singleton H)
 
-/-- Weighted evaluation annihilates a weighted-homogeneous defining relation.-/
+/-- Weighted evaluation annihilates a weighted-homogeneous defining relation.
+@isnad1 id=eq.1h5v.s10.4e0079141c1a from=translated src=- shape=8d8d2408 vocab=8cbd696b
+-/
 theorem weightedEval_relation_zero (w : σ → ℤ) (H : MvPolynomial σ k) {n : ℤ}
     (hH : H.IsWeightedHomogeneous w n) :
     LaurentWeightObstruction.weightedEval w (generator H) H = 0 := by
@@ -63,6 +71,9 @@ def coaction (w : σ → ℤ) (H : MvPolynomial σ k) {n : ℤ}
       obtain ⟨q, rfl⟩ := Ideal.mem_span_singleton.mp hp
       rw [map_mul, weightedEval_relation_zero w H hH, zero_mul])
 
+/--
+@isnad1 id=eq.1h6v.s11.7fcee1eb2218 from=translated src=- shape=4d5aecb8 vocab=6f168caf
+-/
 @[simp]
 theorem coaction_mk (w : σ → ℤ) (H : MvPolynomial σ k) {n : ℤ}
     (hH : H.IsWeightedHomogeneous w n) (p : MvPolynomial σ k) :
@@ -70,6 +81,9 @@ theorem coaction_mk (w : σ → ℤ) (H : MvPolynomial σ k) {n : ℤ}
       MvPolynomial σ k →ₐ[k] QuotientRing H) p) =
       LaurentWeightObstruction.weightedEval w (generator H) p := rfl
 
+/--
+@isnad1 id=eq.1h6v.s10.a7a882e95bbd from=translated src=- shape=87c24574 vocab=ce4d7f16
+-/
 @[simp]
 theorem coaction_variable (w : σ → ℤ) (H : MvPolynomial σ k) {n : ℤ}
     (hH : H.IsWeightedHomogeneous w n) (i : σ) :
@@ -79,7 +93,9 @@ theorem coaction_variable (w : σ → ℤ) (H : MvPolynomial σ k) {n : ℤ}
   simp [LaurentWeightObstruction.weightedEval]
 
 /-- A homogeneous polynomial representative gives the expected weight
-identity in the quotient algebra.-/
+identity in the quotient algebra.
+@isnad1 id=eq.2h7v.s11.a0a856fb8935 from=translated src=- shape=33d94a08 vocab=4453174f
+-/
 theorem coaction_mk_of_homogeneous (w : σ → ℤ) (H : MvPolynomial σ k) {n : ℤ}
     (hH : H.IsWeightedHomogeneous w n) {p : MvPolynomial σ k} {m : ℤ}
     (hp : p.IsWeightedHomogeneous w m) :
@@ -92,7 +108,9 @@ theorem coaction_mk_of_homogeneous (w : σ → ℤ) (H : MvPolynomial σ k) {n :
 
 /-- Coefficients of the quotient coaction are the images of polynomial
 weighted components.  In particular, component projection is independent
-of the chosen representative.-/
+of the chosen representative.
+@isnad1 id=eq.1h7v.s11.7aae4d728f2c from=translated src=- shape=353bb734 vocab=eef6385b
+-/
 theorem coeff_coaction_mk (w : σ → ℤ) (H : MvPolynomial σ k) {n : ℤ}
     (hH : H.IsWeightedHomogeneous w n) (p : MvPolynomial σ k) (m : ℤ) :
     (coaction w H hH ((Ideal.Quotient.mkₐ k _ :
@@ -107,7 +125,9 @@ def piece (w : σ → ℤ) (H : MvPolynomial σ k) (m : ℤ) :
   (weightedHomogeneousSubmodule k w m).map
     (Ideal.Quotient.mkₐ k (Ideal.span ({H} : Set (MvPolynomial σ k)))).toLinearMap
 
-/-- Any two polynomial weighted-component projections commute.-/
+/-- Any two polynomial weighted-component projections commute.
+@isnad1 id=eq.0h7v.s10.25e7205fe058 from=translated src=- shape=995a30bb vocab=71964913
+-/
 theorem polynomial_components_commute (w₁ w₂ : σ → ℤ) (m₁ m₂ : ℤ)
     (p : MvPolynomial σ k) :
     weightedHomogeneousComponent w₁ m₁ (weightedHomogeneousComponent w₂ m₂ p) =

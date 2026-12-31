@@ -10,35 +10,61 @@ namespace FourierLLogL.Law
 universe u v w
 variable {α : Type u} {β : Type v} {γ : Type w} [Fintype α] [Fintype β] [Fintype γ]
 
+/--
+@isnad1 id=continuo.0h2v.s6.9fb6a742d64b from=translated src=- shape=1c69d0ee vocab=2f4a8bbc
+-/
 lemma continuous_pdf (a : α) : Continuous (fun P : Law α => P a) :=
   (continuous_apply a).comp continuous_subtypeVal
 
+/--
+@isnad1 id=continuo.0h1v.s5.c9ac118493c6 from=translated src=- shape=fcf3b915 vocab=ca2d5559
+-/
 lemma continuous_entropy : Continuous (fun P : Law α => P.entropy) := by
   simp only [entropy_formula]
   exact continuous_finsetSum _ fun x _ => Real.continuous_negMulLog.comp (continuous_pdf _)
 
+/--
+@isnad1 id=continuo.0h2v.s6.deb00e01c5b9 from=translated src=- shape=beaa4336 vocab=d812d725
+-/
 lemma continuous_Ex (f : α → ℝ) : Continuous (fun P : Law α => P.Ex f) :=
   continuous_finsetSum _ fun a _ => (continuous_pdf a).mul continuous_const
 
+/--
+@isnad1 id=continuo.0h2v.s6.17a1a1b78607 from=translated src=- shape=d802c41a vocab=cb9a556f
+-/
 lemma continuous_prob (p : α → Prop) : Continuous (fun P : Law α => P.prob p) :=
   continuous_Ex _
 
+/--
+@isnad1 id=continuo.0h4v.s6.866b670b3dd4 from=translated src=- shape=e8c52158 vocab=784f5faa
+-/
 lemma continuous_send_pdf (X : α → β) (b : β) : Continuous (fun P : Law α => P.send X b) := by
   simp_rw [send_apply]; exact continuous_prob _
 
+/--
+@isnad1 id=continuo.0h3v.s6.36898f4d9d1c from=translated src=- shape=7a98ab55 vocab=bbdf57ca
+-/
 lemma continuous_send (X : α → β) : Continuous (fun P : Law α => P.send X) := by
   refine Continuous.subtype_mk (p:=(fun f : β → ℝ => (∀ x, 0 ≤ f x) ∧ ∑ x, f x = 1)) ?_ _
   exact continuous_pi (fun x => continuous_send_pdf X x)
 
+/--
+@isnad1 id=continuo.0h3v.s6.4f4e8c306aa8 from=translated src=- shape=fac9990d vocab=a769c4c5
+-/
 lemma continuous_H (X : α → β) : Continuous (fun P : Law α => P.H X) :=
   continuous_entropy.comp (continuous_send X)
 
+/--
+@isnad1 id=continuo.0h5v.s6.32ce41c5a184 from=translated src=- shape=7df2f653 vocab=2a003763
+-/
 lemma continuous_Hcond (X : α → β) (Z : α → γ) : Continuous (fun P : Law α => P.Hcond X Z) :=
   (continuous_H _).sub (continuous_H _)
 
 /-- Convex minimization over finite distributions with a linear constraint g=0:
     if any dual objective (arbitrary multipliers) is at most C somewhere,
-    there is a constrained law with value at most C.-/
+    there is a constrained law with value at most C.
+@isnad1 id=ex.6h5v.s9.fb8b3b1e02b9 from=translated src=- shape=26108b56 vocab=9e72e68f
+-/
 lemma primal_feasible {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : Law α → ℝ) (hf : Continuous f)
     (g : Law α → E) (hg : Continuous g)

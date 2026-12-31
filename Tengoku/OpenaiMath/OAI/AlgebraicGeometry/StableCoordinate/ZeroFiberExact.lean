@@ -21,6 +21,9 @@ def zeroFiberEquiv : FiberRing 0 ≃ₐ[ℂ] R 3 :=
   ZeroFiber.zeroFiberEquivOfPresentation
     Presentation.originalPresentation Presentation.originalPresentation_p
 
+/--
+@isnad1 id=isaffine.0h0v.s2.2f509ca9c441 from=translated src=- shape=e590c3e1 vocab=cd962e70
+-/
 theorem zeroFiber_isAffineThreeSpace : IsAffineThreeSpaceFiber 0 :=
   ⟨zeroFiberEquiv⟩
 

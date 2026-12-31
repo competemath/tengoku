@@ -24,7 +24,9 @@ noncomputable section
 
 variable (k : Type*) [CommRing k]
 
-/-- The actual five quotient generators generate the determinant algebra.-/
+/-- The actual five quotient generators generate the determinant algebra.
+@isnad1 id=eq.0h1v.s11.edf86e9e4a93 from=translated src=- shape=cd106738 vocab=50f75228
+-/
 theorem generator_adjoin_eq_top :
     Algebra.adjoin k (Set.range (generator k)) = ⊤ := by
   have hm : aeval (generator k) = mk k := by

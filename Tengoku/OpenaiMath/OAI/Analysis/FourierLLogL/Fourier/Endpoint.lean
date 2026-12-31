@@ -14,9 +14,15 @@ namespace FourierLLogL
 def symmetricMaximal (f : Torus → ℂ) (x : Torus) : ℝ≥0∞ :=
   ⨆ N : ℕ, ENNReal.ofReal ‖symmetricPartialSum f N x‖
 
+/--
+@isnad1 id=measurab.0h1v.s5.a52a22127149 from=translated src=- shape=1e9937ac vocab=4da7b0b6
+-/
 theorem measurable_symmetricMaximal (f : Torus → ℂ) : Measurable (symmetricMaximal f) :=
   Measurable.iSup (fun N => (measurable_symmetricPartialSum f N).norm.ennreal_ofReal)
 
+/--
+@isnad1 id=eq.0h3v.s5.3c1e00a6fd50 from=translated src=- shape=3c10b995 vocab=90a933b5
+-/
 theorem symmetricMaximal_mul (f : Torus → ℂ) (c : ℂ) (x : Torus) :
     symmetricMaximal (fun y => c * f y) x = ENNReal.ofReal ‖c‖ * symmetricMaximal f x := by
   simp only [symmetricMaximal, symmetricPartialSum_const_mul, norm_mul,
@@ -33,7 +39,9 @@ def GoodBound : Prop :=
 
 /-- Transfer the good-set estimates to summable pointwise majorants for a sequence.
 Finitely many terms per point may not have been bounded. We include the untransformed term
-for use with approximations.-/
+for use with approximations.
+@isnad1 id=eventual.6h3v.s8.b3cb193af219 from=translated src=- shape=f611adcf vocab=fe84d6c2
+-/
 theorem GoodBound.ae_tail_majorant
     (hgb : GoodBound) (F : ℕ → Torus → ℂ) (w : ℕ → ℝ) (L : ℕ)
     (hF : ∀ j, Integrable (F j) circleMeasure)
@@ -137,11 +145,17 @@ theorem GoodBound.ae_tail_majorant
 /-- Trigonometric polynomials, as a subspace of continuous functions.-/
 def trigPolys : Submodule ℂ C(Torus, ℂ) := Submodule.span ℂ (Set.range AddCircle.fourier)
 
+/--
+@isnad1 id=integrab.1h1v.s7.42ecb0ece757 from=translated src=- shape=f9aed43c vocab=b7deb2c0
+-/
 lemma integrable_continuous {f : Torus → ℂ} (hf : Continuous f) :
     Integrable f circleMeasure := by
   apply hf.integrable_of_hasCompactSupport
   exact IsClosed.isCompact (isClosed_tsupport f)
 
+/--
+@isnad1 id=ex.4h3v.s10.46ad2d2e2eb0 from=translated src=- shape=91066fe2 vocab=c80c6c90
+-/
 lemma exists_bounded_trigPoly_approx (f : Torus → ℂ)
     (hf : Integrable f circleMeasure)
     (B : ℝ) (hB : 0 < B) (hb : ∀ᵐ x ∂circleMeasure, ‖f x‖ ≤ B)

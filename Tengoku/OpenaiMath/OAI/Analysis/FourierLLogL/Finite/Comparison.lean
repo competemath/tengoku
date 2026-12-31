@@ -13,18 +13,27 @@ universe u v w w'
 variable {α : Type u} {β : Type v} {γ : Type w} {η : Type w'}
   [Fintype α] [Fintype β] [Fintype γ] [Fintype η]
 
+/--
+@isnad1 id=eq.0h3v.s5.d0f4a7dc26f4 from=translated src=- shape=ce5d578a vocab=b435d716
+-/
 lemma kl_ex (P Q : Law α) :
     P.kl Q = P.Ex (fun x => log (P x) - log (Q x)) := by
   unfold kl entropy crossE
   simp only [Ex_sub, Ex_neg]
   ring
 
+/--
+@isnad1 id=dominate.2h6v.s6.66df2ae7a81d from=translated src=- shape=2202c901 vocab=7ec5d1c3
+-/
 lemma after_dominated {P Q : Law α} (h : P.dominated Q) (X : α → β)
     {x : β} (hx : 0 < P.send X x) : (P.after X x).dominated (Q.after X x) := by
   intro a ha
   obtain ⟨rfl, hp⟩ := (after_mem hx).mp ha
   exact Q.after_self_pos X (h a hp)
 
+/--
+@isnad1 id=eq.1h5v.s6.52e1ab4ae0a7 from=translated src=- shape=eb09fb3a vocab=1900d391
+-/
 lemma kl_chain {P Q : Law α} (h : P.dominated Q) (X : α → β) :
     P.kl Q = (P.send X).kl (Q.send X) +
       (P.send X).Ex (fun x => (P.after X x).kl (Q.after X x)) := by
@@ -41,6 +50,9 @@ lemma kl_chain {P Q : Law α} (h : P.dominated Q) (X : α → β) :
 
   linarith [hh P ha,hh Q (h a ha)]
 
+/--
+@isnad1 id=le.1h5v.s5.ec8f92c88951 from=translated src=- shape=bc891102 vocab=79f9c11e
+-/
 lemma kl_data_processing {P Q : Law α} (h : P.dominated Q) (X : α → β) :
     (P.send X).kl (Q.send X) ≤ P.kl Q := by
   rw [kl_chain h X]
@@ -52,21 +64,36 @@ lemma kl_data_processing {P Q : Law α} (h : P.dominated Q) (X : α → β) :
 
 def tv (P Q : Law α) := (∑ a, |P a - Q a|) / 2
 
+/--
+@isnad1 id=le.0h3v.s4.5ceeb2ccaa3c from=translated src=- shape=f29d4371 vocab=78455886
+-/
 lemma tv_nonneg (P Q : Law α) : 0 ≤ P.tv Q := by unfold tv; positivity
 
+/--
+@isnad1 id=eq.0h3v.s4.f69ce7639359 from=translated src=- shape=04554202 vocab=ed64c0a2
+-/
 lemma tv_comm (P Q : Law α) : P.tv Q = Q.tv P := by unfold tv; simp_rw [abs_sub_comm (P _)]
 
+/--
+@isnad1 id=eq.0h3v.s6.c45e28e794bd from=translated src=- shape=482f5b5d vocab=445c1769
+-/
 lemma tv_common (P Q : Law α) :
     (∑ a, min (P a) (Q a)) = 1 - P.tv Q := by
   have H (a : α) : min (P a) (Q a) = (P a + Q a - |P a - Q a|)/2 := by grind
   simp_rw [H, ← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_add_distrib, Law.total]
   unfold tv; ring
 
+/--
+@isnad1 id=le.0h3v.s4.206c3eed9d4a from=translated src=- shape=71357903 vocab=78455886
+-/
 lemma tv_le_one (P Q : Law α) : P.tv Q ≤ 1 := by
   have hh : 0 ≤ ∑ a, min (P a) (Q a) :=
     Finset.sum_nonneg fun a _ => le_min (P.nonneg _) (Q.nonneg _)
   rw [tv_common] at hh; linarith
 
+/--
+@isnad1 id=le.0h5v.s5.55529e1e9d0c from=translated src=- shape=20f34781 vocab=2c79c7c5
+-/
 lemma tv_data_processing (P Q : Law α) (X : α → β) :
     (P.send X).tv (Q.send X) ≤ P.tv Q := by
   classical
@@ -79,7 +106,9 @@ lemma tv_data_processing (P Q : Law α) (X : α → β) :
   refine Finset.sum_le_sum fun x _ => ?_
   rw [Finset.sum_eq_single (X x)] <;> intros <;> simp_all [eq_comm]
 
-/-- Pinsker (only need numerical constant). Use log tangent inequality on square roots.-/
+/-- Pinsker (only need numerical constant). Use log tangent inequality on square roots.
+@isnad1 id=le.1h3v.s5.c65ee8e6573b from=translated src=- shape=f1e80536 vocab=c9976678
+-/
 lemma tv_sq_le_kl {P Q : Law α} (h : P.dominated Q) :
     (P.tv Q)^2 ≤ P.kl Q := by
   let a (x) := √(P x)
@@ -123,6 +152,9 @@ lemma tv_sq_le_kl {P Q : Law α} (h : P.dominated Q) :
   unfold tv
   nlinarith [hh.trans hi]
 
+/--
+@isnad1 id=le.1h3v.s5.d7869034f9e9 from=translated src=- shape=2f589125 vocab=f6b7d772
+-/
 lemma tv_le_sqrt_kl {P Q : Law α} (h : P.dominated Q) :
     P.tv Q ≤ √(P.kl Q) := by
   nlinarith [tv_sq_le_kl h, Real.sq_sqrt (kl_nonneg h), Real.sqrt_nonneg (P.kl Q)]

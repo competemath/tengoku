@@ -13,11 +13,17 @@ def centerWin : Set ℝ := Ico (-1/2) (1/2)
 
 def ang (u t : ℝ) : ℝ := u * (2*π*t)
 
+/--
+@isnad1 id=eq.0h2v.s5.7d2624375162 from=translated src=- shape=ec2a2785 vocab=c7ec9f03
+-/
 lemma phase_trig (u t : ℝ) :
     phase u t = ↑(Real.cos (ang u t)) + ↑(Real.sin (ang u t)) * Complex.I := by
   unfold phase ang
   rw [mul_comm Complex.I, Complex.exp_mul_I, Complex.ofReal_cos, Complex.ofReal_sin]
 
+/--
+@isnad1 id=eq.0h3v.s5.2efe47065ee5 from=translated src=- shape=0f81acda vocab=0a46058e
+-/
 lemma phase_sub (u x y : ℝ) :
     phase u (x-y) = phase u x * phase (-u) y := by
   rw [sub_eq_add_neg, phase_add]
@@ -27,16 +33,25 @@ lemma phase_sub (u x y : ℝ) :
 def dirichlet (N : ℕ) (t : ℝ) : ℂ :=
   ∑ k ∈ Finset.Icc (-(N:ℤ)) (N:ℤ), phase k t
 
+/--
+@isnad1 id=continuo.0h1v.s4.dbab4dec7812 from=translated src=- shape=7000f90d vocab=1775f31a
+-/
 lemma dirichlet_cont (N : ℕ) : Continuous (dirichlet N) := by
   apply continuous_finsetSum
   exact fun _ _ => phase_cont _
 
+/--
+@isnad1 id=le.0h2v.s5.2128f98677bf from=translated src=- shape=a90aa9d4 vocab=b9e08350
+-/
 lemma dirichlet_bound (N : ℕ) (t : ℝ) :
     ‖dirichlet N t‖ ≤ 2*(N:ℝ)+1 := by
   refine (norm_sum_le _ _).trans ?_
   simp only [phase_unimod, Finset.sum_const, nsmul_eq_mul, mul_one, Int.card_Icc]
   exact_mod_cast (by omega : ((N:ℤ)+1-(-(N:ℤ))).toNat ≤ 2*N+1)
 
+/--
+@isnad1 id=eq.0h2v.s6.d81f0414858c from=translated src=- shape=38ce3e9d vocab=3bd71539
+-/
 lemma dirichlet_succ (N : ℕ) (t : ℝ) :
     dirichlet (N+1) t = dirichlet N t + ↑(2 * Real.cos (ang (N+1:ℕ) t)) := by
   unfold dirichlet
@@ -59,6 +74,9 @@ lemma dirichlet_succ (N : ℕ) (t : ℝ) :
   dsimp only [M]
   ring
 
+/--
+@isnad1 id=eq.0h2v.s5.a5d456f0ebd1 from=translated src=- shape=a3bf87dc vocab=58b329e9
+-/
 lemma dirichlet_sin (N : ℕ) (t : ℝ) :
     dirichlet N t * ↑(Real.sin (π*t)) = ↑(Real.sin (ang N t + π*t)) := by
   induction N with
@@ -71,6 +89,9 @@ lemma dirichlet_sin (N : ℕ) (t : ℝ) :
     rw [H, Real.sin_sub, Real.sin_add]
     ring
 
+/--
+@isnad1 id=le.1h1v.s5.cdbf20580974 from=translated src=- shape=82f1e7c7 vocab=076e99a1
+-/
 lemma sin_posabs {q : ℝ} (hq : |q| ≤ π/2) :
     |q|/2 ≤ |Real.sin q| := by
   have H := Real.mul_abs_le_abs_sin hq
@@ -78,6 +99,9 @@ lemma sin_posabs {q : ℝ} (hq : |q| ≤ π/2) :
   have hc : 1/2 ≤ 2 / (π:ℝ) := (le_div_iff₀ Real.pi_pos).mpr (by linarith [Real.pi_lt_four])
   nlinarith [abs_nonneg q]
 
+/--
+@isnad1 id=eq.2h2v.s6.5bf9473c351e from=translated src=- shape=0b6813cb vocab=1a5d3171
+-/
 lemma dirichlet_id (N : ℕ) {t : ℝ} (ht : t ∈ centerWin) (hn : t ≠ 0) :
     dirichlet N t = ↑(Real.cos (ang N t) +
       Real.sin (ang N t) * (Real.cos (π*t) / Real.sin (π*t))) := by
@@ -94,6 +118,9 @@ lemma dirichlet_id (N : ℕ) {t : ℝ} (ht : t ∈ centerWin) (hn : t ≠ 0) :
   apply mul_right_cancel₀ (by exact_mod_cast hsin : (↑(Real.sin (π*t)) : ℂ) ≠ 0)
   rw [H, ← Complex.ofReal_mul, Real.sin_add]; congr 1; field_simp; ring
 
+/--
+@isnad1 id=le.2h1v.s6.d4937ded1869 from=translated src=- shape=1a513feb vocab=fe70cf3a
+-/
 lemma cot_error {q : ℝ} (hq : |q| ≤ π/2) (hn : q ≠ 0) :
     |Real.cos q / Real.sin q - 1/q| ≤ 4 := by
   have hk := sin_posabs hq
@@ -121,6 +148,9 @@ lemma cot_error {q : ℝ} (hq : |q| ≤ π/2) (hn : q ≠ 0) :
 
 def κfactor := 1 / (π * constK)
 
+/--
+@isnad1 id=le.0h0v.s4.83139efc5eb8 from=translated src=- shape=3701a056 vocab=021050f5
+-/
 lemma κfactor_bound : |κfactor| ≤ 4 := by
   unfold κfactor constK
   rw [abs_div, abs_mul, abs_of_pos Real.pi_pos]

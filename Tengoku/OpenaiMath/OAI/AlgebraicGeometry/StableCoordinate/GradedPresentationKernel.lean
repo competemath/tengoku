@@ -24,7 +24,9 @@ open MvPolynomial WeightedInitial
 variable {k σ A : Type*} [CommRing k] [CommRing A] [Algebra k A]
 
 /-- Top components generate a homogeneous principal ideal, including for
-arbitrary integer weights.-/
+arbitrary integer weights.
+@isnad1 id=iff.0h6v.s10.a7afadb0b5b9 from=translated src=- shape=82de4520 vocab=e27d89fd
+-/
 theorem top_principal_mem_iff (w : σ → ℤ) (H p : MvPolynomial σ k) (e : ℤ) :
     p ∈ Ideal.span ({weightedHomogeneousComponent w e H} : Set (MvPolynomial σ k)) ↔
       ∀ d : ℤ, weightedHomogeneousComponent w d p ∈

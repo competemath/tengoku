@@ -28,6 +28,9 @@ def hasRows (p : Law A) (P : Law Ω) (X : Ω → I → A) : Prop :=
   ∀ i, P.send (readP X i) = p
 
 omit [DecidableEq I] in
+/--
+@isnad1 id=eq.1h8v.s6.2236fdf60957 from=translated src=- shape=c8c4e60c vocab=f5516f9a
+-/
 lemma rent_first {P : Law Ω} {X : Ω → I → A} {p : Law A} (h : hasRows p P X)
     (w : A → V) :
     ∑ i, P.Hcond (readP X i) (w ∘ readP X i) = Fintype.card I * p.Hcond (fun x => x) w := by
@@ -37,6 +40,9 @@ lemma rent_first {P : Law Ω} {X : Ω → I → A} {p : Law A} (h : hasRows p P 
   simp_rw [heq,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
 
 omit [Fintype E] [Nonempty E] in
+/--
+@isnad1 id=le.1h13v.s6.09f8087dcde9 from=translated src=- shape=bf83f3cc vocab=eaf531e1
+-/
 lemma rent_nonneg (tag : A → G) (w : A → V) (u : E → G) (c : E → ℝ)
     (hc : ∀ x, 0 ≤ c x) (P : Law Ω) (X : Ω → I → A) (U : Ω → E) :
     0 ≤ rent tag w u c P X U := by
@@ -47,6 +53,9 @@ lemma rent_nonneg (tag : A → G) (w : A → V) (u : E → G) (c : E → ℝ)
   exact congrFun (congrArg Prod.snd hh) i
 
 omit [Fintype E] [Nonempty E] in
+/--
+@isnad1 id=eq.0h15v.s7.0b89f1f4c5b0 from=translated src=- shape=77d20882 vocab=e62de55c
+-/
 lemma rent_send (tag : A → G) (w : A → V) (u : E → G) (c : E → ℝ)
     (P : Law Ω) (X : Ω' → I → A) (U : Ω' → E) (b : Ω → Ω') :
     rent tag w u c (P.send b) X U = rent tag w u c P (fun a => X (b a)) (fun a => U (b a)) := by
@@ -54,6 +63,9 @@ lemma rent_send (tag : A → G) (w : A → V) (u : E → G) (c : E → ℝ)
   rfl
 
 omit [Fintype E] [Nonempty E] in
+/--
+@isnad1 id=continuo.0h12v.s7.3c8add1d6ba4 from=translated src=- shape=ea322155 vocab=ec75dbc2
+-/
 lemma rent_cont (tag : A → G) (w : A → V) (u : E → G) (c : E → ℝ)
     (X : Ω → I → A) (U : Ω → E) :
     Continuous (fun P : Law Ω => rent tag w u c P X U) :=
@@ -65,6 +77,9 @@ def opt (n : ℕ) (p : Law A) (tag : A → G) (w : A → V) (u : E → G) (c : E
   sInf ((fun P : Law (WordSample n A E) => rent tag w u c P Prod.fst Prod.snd) ''
     {P | hasRows p P Prod.fst})
 
+/--
+@isnad1 id=other.0h10v.s8.2a65ac138199 from=translated src=- shape=820d6cfe vocab=e49d983f
+-/
 lemma opt_spec (n : ℕ) (p : Law A) (tag : A → G) (w : A → V) (u : E → G) (c : E → ℝ) :
     let C (P : Law (WordSample n A E)) := rent tag w u c P Prod.fst Prod.snd
     (∃ P : Law (WordSample n A E), hasRows p P Prod.fst ∧ C P = opt n p tag w u c) ∧
@@ -86,6 +101,9 @@ lemma opt_spec (n : ℕ) (p : Law A) (tag : A → G) (w : A → V) (u : E → G)
   have H1 : (C '' s).Nonempty := h1.image _
   exact ⟨hh.sInf_mem H1,fun P h => csInf_le hh.bddBelow ⟨_, h,rfl⟩⟩
 
+/--
+@isnad1 id=le.1h14v.s6.4a97a02d61b8 from=translated src=- shape=f184a983 vocab=f125523e
+-/
 lemma opt_le_rent (tag : A → G) (w : A → V) (u : E → G) (c : E → ℝ)
     (p : Law A) (P : Law Ω) (X : Ω → Fin n → A) (U : Ω → E) (h : hasRows p P X) :
     opt n p tag w u c ≤ rent tag w u c P X U := by
@@ -97,12 +115,18 @@ lemma opt_le_rent (tag : A → G) (w : A → V) (u : E → G) (c : E → ℝ)
   rw [rent_send] at hh
   exact hh
 
+/--
+@isnad1 id=le.1h10v.s6.5d560ad07ab4 from=translated src=- shape=e0bca612 vocab=8c17ac5b
+-/
 lemma opt_nonneg (n : ℕ) (p : Law A) (tag : A → G) (w : A → V) (u : E → G) (c : E → ℝ)
     (hc : ∀ x, 0 ≤ c x) : 0 ≤ opt n p tag w u c := by
   obtain ⟨P,_,he⟩ := (opt_spec n p tag w u c).1
   rw [← he]
   exact rent_nonneg tag w u c hc P _ _
 
+/--
+@isnad1 id=eq.0h6v.s6.8df61c4602ef from=translated src=- shape=d8cac85e vocab=9b2f70c0
+-/
 lemma Hcond_function (P : Law Ω) (X : Ω → A) (W : A → V) :
     P.Hcond X (fun x => W (X x)) = P.H X - P.H (fun x => W (X x)) := by
   unfold Hcond
@@ -110,7 +134,9 @@ lemma Hcond_function (P : Law Ω) (X : Ω → A) (W : A → V) :
   apply H_partition
   simp [Prod.mk.injEq]; grind
 
-/-- Chain rule for deterministic reduction f(X).-/
+/-- Chain rule for deterministic reduction f(X).
+@isnad1 id=eq.0h8v.s6.095f9e103d82 from=translated src=- shape=3432d0bf vocab=a314f6c0
+-/
 lemma Hcond_reduce (P : Law Ω) (X : Ω → A) (W : Ω → V) (f : A → B) :
     P.Hcond X W = P.Hcond X (fun x => (f (X x),W x)) + P.Hcond (fun x => f (X x)) W := by
   rw [← Hcond_chain P X (fun x => f (X x)) W]
@@ -121,7 +147,9 @@ lemma Hcond_reduce (P : Law Ω) (X : Ω → A) (W : Ω → V) (f : A → B) :
   constructor <;> grind
 
 omit [Fintype E] [Nonempty E] in
-/-- Improving contexts, for the same full rows and tag, reduces the rent.-/
+/-- Improving contexts, for the same full rows and tag, reduces the rent.
+@isnad1 id=le.1h16v.s7.5839b7f0258c from=translated src=- shape=1832e629 vocab=3e903aa7
+-/
 lemma rent_antitone (tag : A → G) (w : A → V) (w' : A → W) (u : E → G) (c : E → ℝ)
     (p : V → W) (h : w' = p ∘ w)
     (P : Law Ω) (X : Ω → I → A) (U : Ω → E) :

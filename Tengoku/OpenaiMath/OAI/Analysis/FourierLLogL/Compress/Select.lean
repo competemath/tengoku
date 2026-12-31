@@ -75,6 +75,9 @@ private lemma choose3 (P : Law Ω) (a b c : Ω → ℝ)
   exact ⟨x,hx,(div_le_iff₀ hA).mp (by linarith),(div_le_iff₀ hB).mp
     (by linarith),(div_le_iff₀ hC).mp (by linarith)⟩
 
+/--
+@isnad1 id=covered.1h6v.s5.db8be0360d6b from=translated src=- shape=67ac4dc9 vocab=5f88ff54
+-/
 lemma kl_covered {ι : Type} [Fintype ι] [DecidableEq ι]
     (P : Law Ω) (X : Ω → ι → α) (q : Law α) (h : ∀ i, P.send (fun a => X a i) = q) :
     covered P X q := by
@@ -84,6 +87,9 @@ lemma kl_covered {ι : Type} [Fintype ι] [DecidableEq ι]
 
 def iid (p : Law α) (n : ℕ) := pack (fun _ : Fin n => p)
 
+/--
+@isnad1 id=ex.6h8v.s8.745cb07409bf from=translated src=- shape=0287fe30 vocab=185c9102
+-/
 theorem select_context (tag : α → G) (c : G → ℝ) (hc : ∀ x, 0 ≤ c x)
     (T N m : ℕ) (hm0 : 0 < m) (hm : m ≤ N) (hT : 3*N ≤ T)
     (E : ℝ) (hE : 0 < E) [Nonempty α]

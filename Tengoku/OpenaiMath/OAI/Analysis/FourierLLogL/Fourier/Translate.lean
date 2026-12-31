@@ -19,7 +19,9 @@ private lemma flip_dilate (g : ℝ → ℂ) (d c : ℝ) (hc : 0 < c) :
   rw [integral_add_left_eq_self] at h
   simpa [abs_of_pos (inv_pos.mpr hc)] using h
 
-/-- Translation average over origins for a single length.-/
+/-- Translation average over origins for a single length.
+@isnad1 id=eq.4h5v.s7.ea691466ef93 from=translated src=- shape=279f9cdf vocab=ee4474cb
+-/
 lemma jump_average_all (F : ℝ → ℂ) (hf : Measurable F) (B : ℝ) (hb : ∀ x, ‖F x‖ ≤ B)
     (x r b : ℝ) (hr : 0 < r) (hr' : r ≤ 1) :
     (∫ a : ℝ, jump F (a+b) r x) =
@@ -97,6 +99,9 @@ lemma jump_average_all (F : ℝ → ℂ) (hf : Measurable F) (B : ℝ) (hb : ∀
   change (∫ a : ℝ, J a) = ∫ t in window, q t
   rw [hA, hB, htrans, smul_smul, mul_inv_cancel₀ hr.ne', one_smul]
 
+/--
+@isnad1 id=eq.6h6v.s7.6e6f13bb9e82 from=translated src=- shape=7a05583e vocab=f2e4264a
+-/
 lemma jump_average (F : ℝ → ℂ) (hf : Measurable F) (B : ℝ) (hb : ∀ x, ‖F x‖ ≤ B)
     {x s : ℝ} (n k : ℕ) (hk : k < 2^n) (hx : x ∈ unitInt) (hs : 0 < s) (hs' : s ≤ 1) :
     (∫ a in origins, jump F (lft a s n k) (s*side n) x) =
@@ -112,6 +117,9 @@ lemma jump_average (F : ℝ → ℂ) (hf : Measurable F) (B : ℝ) (hb : ∀ x, 
     obtain ⟨h1,h2⟩ := cell_in_top a hs hk ht
     exact ha ⟨by linarith [hx.1], by linarith [hx.2]⟩
 
+/--
+@isnad1 id=eq.5h5v.s8.00b43b2b72ab from=translated src=- shape=691ac89b vocab=2547164a
+-/
 lemma haarLayer_average (F : ℝ → ℂ) (hf : Measurable F) (B : ℝ) (hb : ∀ x, ‖F x‖ ≤ B)
     {x s : ℝ} (n : ℕ) (hx : x ∈ unitInt) (hs : 0 < s) (hs' : s ≤ 1) :
     (∫ a in origins, haarLayer F a s n x) =

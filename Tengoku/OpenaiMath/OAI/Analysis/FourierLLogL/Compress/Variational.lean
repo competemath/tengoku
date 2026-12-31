@@ -16,10 +16,16 @@ def Emp (P : Law (Sample ι α G)) (a : α) : ℝ :=
   ∑ i, P.send (fun x => x.1 i) a
 
 omit [AddCommGroup G] in
+/--
+@isnad1 id=continuo.0h3v.s7.8ff94d4dbe3e from=translated src=- shape=51e265b5 vocab=97f6f728
+-/
 lemma Emp_cont : Continuous (fun P : Law (Sample ι α G) => Emp P) :=
   continuous_pi fun y => continuous_finsetSum _ fun _ _ => continuous_send_pdf _ y
 
 omit [AddCommGroup G] in
+/--
+@isnad1 id=eq.2h6v.s7.9d2f4114a738 from=translated src=- shape=e3870ae3 vocab=a17a6f62
+-/
 lemma Emp_mixture (P Q : Law (Sample ι α G)) (t : ℝ) (h0 : 0 ≤ t) (h1 : t ≤ 1) :
     Emp (mixture P Q t h0 h1) = t • Emp P + (1-t) • Emp Q := by
   classical
@@ -33,6 +39,9 @@ def heatMoment (ι : Type) [Fintype ι] [DecidableEq ι] (p : Law α) (tag : α 
 
 variable [Nonempty α]
 
+/--
+@isnad1 id=eq.0h7v.s8.0f9a550e6d0e from=translated src=- shape=b5267163 vocab=511a5d0e
+-/
 lemma trial_bill_uniform (tag : α → G) (c : G → ℝ)
     (p : Law (ι → α)) (z : G) :
     bill tag c (uniform α) (p.send (fun x => (x,z-tot tag x))) Prod.fst Prod.snd =
@@ -48,10 +57,15 @@ lemma trial_bill_uniform (tag : α → G) (c : G → ℝ)
   rw [HH,Hcond_constant,H_self]
   simp only [uniform_apply, log_inv, neg_neg,Ex_const,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
 
+/--
+@isnad1 id=lt.0h2v.s5.2c03a9239b17 from=translated src=- shape=7669d82c vocab=4900d57b
+-/
 lemma exp_norm (a : α → ℝ) : 0 < ∑ x, exp (a x) :=
   Finset.sum_pos (fun _ _ => exp_pos _) Finset.univ_nonempty
 
-/-- The scalar potential dual test used below.-/
+/-- The scalar potential dual test used below.
+@isnad1 id=ex.1h7v.s7.6b523943a4d5 from=translated src=- shape=2023afd0 vocab=0fdae5b5
+-/
 lemma trial_cost_with_potential (tag : α → G) (c : G → ℝ)
     (E : ℝ) (h : ∀ p : Law α, exp (-E) ≤ heatMoment ι p tag c)
     (a : α → ℝ) :
@@ -128,7 +142,9 @@ private lemma Emp_linear (P : Law (Sample ι α G))
   intro i _
   rw [hh, Ex_send]
 
-/-- Version with uniform averaged one-letter marginal.-/
+/-- Version with uniform averaged one-letter marginal.
+@isnad1 id=ex.1h6v.s7.9209250bfc90 from=translated src=- shape=00b1e4a7 vocab=b649397f
+-/
 theorem noisy_avg (tag : α → G) (c : G → ℝ) (E : ℝ)
     (h : ∀ p : Law α, exp (-E) ≤ heatMoment ι p tag c) :
     ∃ P : Law (Sample ι α G),
@@ -163,6 +179,9 @@ def appPerm (e : Equiv.Perm ι) (x : Sample ι α G) : Sample ι α G :=
 def exch (P : Law (Sample ι α G)) := ∀ e : Equiv.Perm ι, P.send (appPerm e) = P
 
 omit [AddCommGroup G] [Nonempty α] in
+/--
+@isnad1 id=eq.1h6v.s7.cc251fd69436 from=translated src=- shape=2a118abd vocab=3a017143
+-/
 lemma same_marginal {P : Law (Sample ι α G)} (hx : exch P) (i j : ι) :
     P.send (fun a => a.1 i) = P.send (fun a => a.1 j) := by
   let e := Equiv.swap i j
@@ -171,6 +190,9 @@ lemma same_marginal {P : Law (Sample ι α G)} (hx : exch P) (i j : ι) :
   simpa [appPerm,e] using H.symm
 
 omit [AddCommGroup G] [Nonempty α] in
+/--
+@isnad1 id=eq.0h5v.s6.fead18bd08d2 from=translated src=- shape=217d02f0 vocab=25e022b0
+-/
 lemma Emp_perm (P : Law (Sample ι α G)) (e : Equiv.Perm ι) :
     Emp (P.send (appPerm e)) = Emp P := by
   ext x
@@ -178,7 +200,9 @@ lemma Emp_perm (P : Law (Sample ι α G)) (e : Equiv.Perm ι) :
   simp_rw [send_send]
   exact Fintype.sum_equiv e _ (fun i : ι => P.send (fun a => a.1 i) x) (fun i => rfl)
 
-/-- Symmetrize to obtain exact prescribed marginal in each coordinate.-/
+/-- Symmetrize to obtain exact prescribed marginal in each coordinate.
+@isnad1 id=ex.1h6v.s7.62e3e2f7e737 from=translated src=- shape=eacb29f3 vocab=6db19224
+-/
 theorem noisy_symm (tag : α → G) (c : G → ℝ) (E : ℝ)
     (h : ∀ p : Law α, exp (-E) ≤ heatMoment ι p tag c) :
     ∃ P : Law (Sample ι α G),

@@ -49,7 +49,9 @@ private lemma count_frac (s : Finset (Fin n)) (hn : 0 < n) :
   · apply (div_le_one hp).mpr
     exact_mod_cast (by simpa using Finset.card_le_univ s : s.card ≤ n)
 
-/-- Sampling rule for the realized set of tagged input blocks.-/
+/-- Sampling rule for the realized set of tagged input blocks.
+@isnad1 id=ex.2h3v.s7.a66002e73976 from=translated src=- shape=2fa22015 vocab=25d65569
+-/
 lemma choose_tickets (r n : ℕ) (hr : 0 < r) (hn : 0 < n) (s : Finset (Fin n)) :
     ∃ k : Law (Ticket r n), ∀ (j : Fin r) (f : Fin n → ℝ),
       k.Ex (gain j f) = if r ≤ s.card then (∑ i ∈ s, f i)/n else 0 := by
@@ -96,6 +98,9 @@ def tagChance (p q : Law A) (x : A) : Law Bool :=
   coinP (ratio (p x) (q x)) (ratio_bounds _ _ (p.nonneg _) (q.nonneg _)).1
     (ratio_bounds _ _ (p.nonneg _) (q.nonneg _)).2.1
 
+/--
+@isnad1 id=eq.0h4v.s6.e8bfa17739e9 from=translated src=- shape=39f4d195 vocab=9d426af8
+-/
 lemma tag_test (p q : Law A) (f : A → ℝ) :
     p.Ex (fun x => (tagChance p q x).Ex (fun b : Bool => if b then f x else 0)) =
       ∑ x, min (p x) (q x) * f x := by
@@ -104,7 +109,9 @@ lemma tag_test (p q : Law A) (f : A → ℝ) :
   simp only [Bool.false_eq_true, ↓reduceIte,mul_zero,add_zero,Ex,← mul_assoc,
     (ratio_bounds (p _) (q _) (p.nonneg _) (q.nonneg _)).2.2]
 
-/-- Build a channel from the underlying input to the rejection/selected rows.-/
+/-- Build a channel from the underlying input to the rejection/selected rows.
+@isnad1 id=ex.3h8v.s8.02fb3dc03913 from=translated src=- shape=b4e85683 vocab=a51acb2d
+-/
 lemma thin_sampler (r n : ℕ) (hr : 0 < r) (hn : n=2*r) (P : Law Ω) (q : Law A)
     (X : Ω → Fin n → A) (ε : ℝ)
     (hε : ∀ i, ((P.send fun x => X x i).tv q) ≤ ε) :

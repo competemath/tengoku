@@ -26,6 +26,9 @@ def quadricRelation : MvPolynomial (Fin 4) k :=
   X 0 * X 1 - X 2 * (X 2 + 1)
 
 omit [UniqueFactorizationMonoid k] in
+/--
+@isnad1 id=irreduci.0h1v.s6.802765e92d44 from=translated src=- shape=c8dbafb6 vocab=5b062169
+-/
 theorem determinantRelation_irreducible : Irreducible (determinantRelation k) := by
   have hrel : IsRelPrime (X (0 : Fin 5) : MvPolynomial (Fin 5) k)
       (-(X 2 * X 1 + 1)) := by
@@ -49,6 +52,9 @@ theorem determinantRelation_irreducible : Irreducible (determinantRelation k) :=
   ring
 
 omit [UniqueFactorizationMonoid k] in
+/--
+@isnad1 id=irreduci.0h1v.s6.265626dcfed6 from=translated src=- shape=c8dbafb6 vocab=3fa15281
+-/
 theorem quadricRelation_irreducible : Irreducible (quadricRelation k) := by
   have hrel : IsRelPrime (X (0 : Fin 4) : MvPolynomial (Fin 4) k)
       (-(X 2 * (X 2 + 1))) := by
@@ -73,12 +79,16 @@ theorem quadricRelation_irreducible : Irreducible (quadricRelation k) := by
     irreducible_mul_X_add (X (0 : Fin 4) : MvPolynomial (Fin 4) k)
       (-(X 2 * (X 2 + 1))) 1 (X_ne_zero 0) (by simp) hvars hrel
 
-/-- The actual determinant hypersurface ideal is prime.-/
+/-- The actual determinant hypersurface ideal is prime.
+@isnad1 id=isprime.0h1v.s7.f7f91afaf751 from=translated src=- shape=0e162c3d vocab=f75f0ed6
+-/
 theorem determinantIdeal_isPrime :
     (Ideal.span {determinantRelation k}).IsPrime :=
   Ideal.isPrime_span_singleton_of_prime (determinantRelation_irreducible k).prime
 
-/-- The actual quadric hypersurface ideal is prime.-/
+/-- The actual quadric hypersurface ideal is prime.
+@isnad1 id=isprime.0h1v.s7.52eb46a3249f from=translated src=- shape=0e162c3d vocab=211de450
+-/
 theorem quadricIdeal_isPrime :
     (Ideal.span {quadricRelation k}).IsPrime :=
   Ideal.isPrime_span_singleton_of_prime (quadricRelation_irreducible k).prime
