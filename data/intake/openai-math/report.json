@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "f49dcfb45822da41700c700cce011715b1977a4c40f1eb988b0e2d269ae93087",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "openai-math",
+ "lint_mode": "proposed",
+ "modules": 143,
+ "part": 1,
+ "theorems": 995
+}
