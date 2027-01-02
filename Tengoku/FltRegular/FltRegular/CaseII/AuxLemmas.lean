@@ -10,6 +10,9 @@ open scoped nonZeroDivisors
 open Polynomial
 
 open FractionalIdeal in
+/--
+@isnad1 id=ex.4h5v.s9.743283616a46 from=translated src=- shape=e52eee38 vocab=313075d3
+-/
 lemma _root_.Tengoku.FltRegular.exists_not_dvd_spanSingleton_eq {R : Type*} [CommRing R] [IsDedekindDomain R]
     {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
     {x : R} (hx : Prime x) (I J : Ideal R)

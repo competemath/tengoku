@@ -27,7 +27,9 @@ variable {R} {S}
 omit [IsDedekindDomain R] [IsIntegralClosure S R L] [FiniteDimensional K L] in
 include K L in
 /-- In the AKLB setup, the map from `R` to the integral closure `S` of `R` in `L` is
-injective.-/
+injective.
+@isnad1 id=injectiv.0h4v.s7.3d4def2c72b3 from=translated src=- shape=4587c5a7 vocab=82cd10d7
+-/
 lemma _root_.Tengoku.FltRegular.algebraMap_injective_of_isIntegralClosure : Function.Injective (algebraMap R S) := by
   refine Function.Injective.of_comp (f := algebraMap S L) ?_
   rw [← RingHom.coe_comp, ← IsScalarTower.algebraMap_eq, IsScalarTower.algebraMap_eq R K L]
@@ -36,6 +38,9 @@ lemma _root_.Tengoku.FltRegular.algebraMap_injective_of_isIntegralClosure : Func
 open nonZeroDivisors Polynomial
 
 attribute [local instance] Ideal.Quotient.field in
+/--
+@isnad1 id=isunrami.3h6v.s9.e7962c561403 from=translated src=- shape=b814d213 vocab=cb39c1f2
+-/
 lemma _root_.Tengoku.FltRegular.isUnramifiedAt_of_Separable_minpoly' [Algebra.IsSeparable K L]
     (P : Ideal S) [hP : P.IsPrime] (hPbot : P ≠ ⊥) (x : S)
     (hx' : Algebra.adjoin K {algebraMap S L x} = ⊤)
@@ -71,6 +76,9 @@ lemma _root_.Tengoku.FltRegular.isUnramifiedAt_of_Separable_minpoly' [Algebra.Is
   · rw [derivative_map, ← Polynomial.map_map]
     simpa [aeval_map_algebraMap] using hxP
 
+/--
+@isnad1 id=isunrami.4h6v.s9.304c87ead52b from=translated src=- shape=98fdd6b7 vocab=478fc91f
+-/
 lemma _root_.Tengoku.FltRegular.isUnramifiedAt_of_Separable_minpoly [Algebra.IsSeparable K L]
     (P : Ideal S) [hP : P.IsPrime] (hPbot : P ≠ ⊥) (x : L) (hx : IsIntegral R x)
     (hx' : Algebra.adjoin K {x} = ⊤)

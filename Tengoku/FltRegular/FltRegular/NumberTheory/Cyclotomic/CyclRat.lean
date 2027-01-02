@@ -33,6 +33,9 @@ variable {p}
 
 open IsPrimitiveRoot
 
+/--
+@isnad1 id=not.2h4v.s6.c19b7332fe1d from=translated src=- shape=c335a648 vocab=4862ee05
+-/
 theorem _root_.Tengoku.FltRegular.aux_lem_flt [Fact p.Prime] {x y z : ℤ} (H : x ^ p + y ^ p = z ^ p)
     (caseI : ¬↑p ∣ x * y * z) : ¬(p : ℤ) ∣ (x + y : ℤ) := by
   intro habs
@@ -43,6 +46,9 @@ theorem _root_.Tengoku.FltRegular.aux_lem_flt [Fact p.Prime] {x y z : ℤ} (H : 
     ZMod.intCast_zmod_eq_zero_iff_dvd] at H
   exact caseI (Dvd.dvd.mul_left H _)
 
+/--
+@isnad1 id=ex.5h3v.s9.54358b06c208 from=translated src=- shape=b064a09e vocab=3ae669e9
+-/
 theorem _root_.Tengoku.FltRegular.diff_of_roots [hp : Fact p.Prime] (ph : 5 ≤ p) {η₁ η₂ : R}
     (hη₁ : η₁ ∈ nthRootsFinset p 1) (hη₂ : η₂ ∈ nthRootsFinset p 1)
     (hdiff : η₁ ≠ η₂) (hwlog : η₁ ≠ 1) :
@@ -53,6 +59,9 @@ theorem _root_.Tengoku.FltRegular.diff_of_roots [hp : Fact p.Prime] (ph : 5 ≤ 
     ⟨u, hu⟩
   exact ⟨-u, by grind [Units.val_neg]⟩
 
+/--
+@isnad1 id=eq.7h5v.s9.bc1831a59082 from=translated src=- shape=451fd0dd vocab=566f3664
+-/
 lemma _root_.Tengoku.FltRegular.fltIdeals_coprime2_lemma [Fact p.Prime] (ph : 5 ≤ p) {x y : ℤ} {η₁ η₂ : R}
     (hη₁ : η₁ ∈ nthRootsFinset p 1)
     (hη₂ : η₂ ∈ nthRootsFinset p 1) (hdiff : η₁ ≠ η₂) (hp : IsCoprime x y)
@@ -77,6 +86,9 @@ lemma _root_.Tengoku.FltRegular.fltIdeals_coprime2_lemma [Fact p.Prime] (ph : 5 
   convert hdiff.neg_right.add_mul_right_right 1 using 1
   ring
 
+/--
+@isnad1 id=iscoprim.7h5v.s9.d5a88d06f163 from=translated src=- shape=ac57778a vocab=0efeb09e
+-/
 theorem _root_.Tengoku.FltRegular.fltIdeals_coprime2 [Fact p.Prime] (ph : 5 ≤ p) {x y : ℤ} {η₁ η₂ : R}
     (hη₁ : η₁ ∈ nthRootsFinset p 1) (hη₂ : η₂ ∈ nthRootsFinset p 1)
     (hdiff : η₁ ≠ η₂) (hp : IsCoprime x y)
@@ -85,6 +97,9 @@ theorem _root_.Tengoku.FltRegular.fltIdeals_coprime2 [Fact p.Prime] (ph : 5 ≤ 
   simpa [Ideal.isCoprime_iff_add] using
     fltIdeals_coprime2_lemma ph hη₁ hη₂ hdiff hp hp2 hwlog
 
+/--
+@isnad1 id=other.8h6v.s9.fdcd4c2182de from=translated src=- shape=92091e5b vocab=81f66b8e
+-/
 theorem _root_.Tengoku.FltRegular.fltIdeals_coprime (hpri : p.Prime) (p5 : 5 ≤ p) {x y z : ℤ}
     (H : x ^ p + y ^ p = z ^ p) {η₁ η₂ : R} (hxy : IsCoprime x y)
     (hη₁ : η₁ ∈ nthRootsFinset p 1) (hη₂ : η₂ ∈ nthRootsFinset p 1)
@@ -103,6 +118,9 @@ theorem _root_.Tengoku.FltRegular.fltIdeals_coprime (hpri : p.Prime) (p5 : 5 ≤
 
 variable {L}
 
+/--
+@isnad1 id=dvd.4h6v.s8.968fe7932e26 from=translated src=- shape=1fd9b094 vocab=4639ad0b
+-/
 theorem _root_.Tengoku.FltRegular.dvd_coeff_cycl_integer (hp : p.Prime) {ζ : 𝓞 L} (hζ : IsPrimitiveRoot ζ p)
     {f : Fin p → ℤ} (hf : ∃ i, f i = 0) {m : ℤ}
     (hdiv : ↑m ∣ ∑ j, f j • ζ ^ (j : ℕ)) : ∀ j, m ∣ f j := by

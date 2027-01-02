@@ -26,7 +26,9 @@ abbrev Tengoku.FltRegular.systemOfUnits.IsMaximal {p : ℕ} {G : Type*} [AddComm
 
 include hp in
 set_option backward.isDefEq.respectTransparency false in
-/-- A full-rank system of units is maximal.-/
+/-- A full-rank system of units is maximal.
+@isnad1 id=ismaxima.2h4v.s6.bc2dc4f1799b from=translated src=- shape=44b8fa23 vocab=3835a480
+-/
 lemma Tengoku.FltRegular.systemOfUnits.isMaximal [Module.Finite ℤ G] (hf : finrank ℤ G = s * (p - 1))
   [Module A G] (sys : systemOfUnits (G := G) p s) : sys.IsMaximal := by
   change (Submodule.span A (Set.range sys.units)).toAddSubgroup.FiniteIndex
@@ -46,6 +48,9 @@ of the system has smallest index.-/
 def Tengoku.FltRegular.systemOfUnits.IsFundamental [Module A G] (h : systemOfUnits p G s) :=
   ∃ _ : h.IsMaximal, ∀ (S : systemOfUnits p G s) (_ : S.IsMaximal), h.index ≤ S.index
 
+/--
+@isnad1 id=le.1h5v.s7.816e7d7afffb from=translated src=- shape=29abe8cf vocab=d889177d
+-/
 lemma Tengoku.FltRegular.systemOfUnits.IsFundamental.maximal' [Module A G] (S : systemOfUnits p G r)
     (hs : S.IsFundamental) (a : systemOfUnits p G r) [a.IsMaximal] :
     (Submodule.span A (Set.range S.units)).toAddSubgroup.index ≤
@@ -62,6 +67,9 @@ include hp hf
 
 variable [Module.Finite ℤ G]
 
+/--
+@isnad1 id=ex.2h3v.s6.b815cef486a8 from=translated src=- shape=00b6ef58 vocab=9b08fd1f
+-/
 lemma existence [Module.Free ℤ G] [Module A G] :
     ∃ S : systemOfUnits p G s, S.IsFundamental := by
   obtain ⟨S⟩ := systemOfUnits.existence p hp G s hf
@@ -75,6 +83,9 @@ lemma existence [Module.Free ℤ G] [Module A G] :
   apply csInf_le (OrderBot.bddBelow _)
   use a', ha'
 
+/--
+@isnad1 id=ne.4h7v.s9.eb411bd23f92 from=translated src=- shape=e7132fee vocab=c27dc8c2
+-/
 lemma lemma2 [Module A G] (S : systemOfUnits p G s) (hs : S.IsFundamental)
     (i : Fin s) (a : Fin s →₀ A) (ha : a i = 1) :
     ∀ g : G, (1 - zeta p) • g ≠ Finsupp.linearCombination A S.units a := by
@@ -130,6 +141,9 @@ lemma lemma2 [Module A G] (S : systemOfUnits p G s) (hs : S.IsFundamental)
     exact CyclotomicIntegers.not_isUnit_one_sub_zeta p
       (IsUnit.of_mul_eq_one _ this)
 
+/--
+@isnad1 id=ne.4h6v.s8.698e086f5373 from=translated src=- shape=e9ce7dd1 vocab=7b6d6b3c
+-/
 lemma corollary [Module A G] (S : systemOfUnits p G s) (hs : S.IsFundamental) (a : Fin s → ℤ)
     (ha : ∃ i, ¬ (p : ℤ) ∣ a i) :
     ∀ g : G, (1 - zeta p) • g ≠ ∑ i, a i • S.units i := by
@@ -171,6 +185,9 @@ instance : CommGroup (RelativeUnits k K) := by
 
 section
 
+/--
+@isnad1 id=eq.1h4v.s11.da6767c52f1c from=translated src=- shape=84d9e110 vocab=c4a0d4d7
+-/
 lemma _root_.Tengoku.FltRegular.norm_eq_prod_pow_gen
     [IsGalois k K] [FiniteDimensional k K]
     (σ : K ≃ₐ[k] K) (hσ : ∀ x, x ∈ Subgroup.zpowers σ) (η : K) :
@@ -183,6 +200,9 @@ lemma _root_.Tengoku.FltRegular.norm_eq_prod_pow_gen
   simp [hσ]
 
 include hKL in
+/--
+@isnad1 id=ex.3h6v.s10.4926dcae5761 from=translated src=- shape=551005f6 vocab=3dce00b7
+-/
 lemma _root_.Tengoku.FltRegular.Hilbert92_aux0 (h : ℕ) (ν : (𝓞 k)ˣ) (hν : IsPrimitiveRoot (ν : k) (p ^ h))
     (H : ∀ ε : (𝓞 K)ˣ, algebraMap k K ν ^ (p ^ (h - 1)) ≠ ε / (σ ε : K)) :
     ∃ η : (𝓞 K)ˣ, Algebra.norm k (η : K) = 1 ∧
@@ -210,10 +230,16 @@ def _root_.Tengoku.FltRegular.relativeUnitsMap (σ : K →ₐ[k] K) : RelativeUn
     QuotientGroup.eq_one_iff, MonoidHom.mem_range, Units.ext_iff, Units.coe_map, MonoidHom.coe_ofClass,
     AlgHom.commutes, exists_apply_eq_apply]
 
+/--
+@isnad1 id=eq.0h4v.s11.891c1def8235 from=translated src=- shape=6a61d7cf vocab=01e9b936
+-/
 lemma _root_.Tengoku.FltRegular.relativeUnitsMap_mk (σ : K →ₐ[k] K) (x : (𝓞 K)ˣ) :
     relativeUnitsMap σ (QuotientGroup.mk x) =
       QuotientGroup.mk (Units.map (galRestrictHom (𝓞 k) k K (𝓞 K) σ) x) := rfl
 
+/--
+@isnad1 id=eq.0h3v.s8.3f5e51c1fae2 from=translated src=- shape=db5b1c10 vocab=424e61bb
+-/
 @[simp]
 theorem _root_.Tengoku.FltRegular.relativeUnitsMap_one (x : RelativeUnits k K) :
     relativeUnitsMap (1 : K →ₐ[k] K) x = x := by
@@ -221,6 +247,9 @@ theorem _root_.Tengoku.FltRegular.relativeUnitsMap_one (x : RelativeUnits k K) :
   simp only [relativeUnitsMap_mk, map_one]
   rfl
 
+/--
+@isnad1 id=eq.0h5v.s9.852d7966a87b from=translated src=- shape=1512d419 vocab=f12242d3
+-/
 theorem _root_.Tengoku.FltRegular.relativeUnitsMap_mul_apply {f g} (x : RelativeUnits k K) :
     (relativeUnitsMap (f * g)) x = (relativeUnitsMap f (relativeUnitsMap g x)) := by
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
@@ -238,6 +267,9 @@ def _root_.Tengoku.FltRegular.relativeUnitsMapHom : (K →ₐ[k] K) →* (Monoid
     ext x
     exact relativeUnitsMap_mul_apply x
 
+/--
+@isnad1 id=eq.0h3v.s9.b312777b6eb6 from=translated src=- shape=f700c34e vocab=6f670116
+-/
 @[simp]
 theorem _root_.Tengoku.FltRegular.relativeUnitsMapHom_apply (σ : K →ₐ[k] K) :
     relativeUnitsMapHom σ = relativeUnitsMap σ := rfl
@@ -264,19 +296,34 @@ def _root_.Tengoku.FltRegular.unitToU (u : (𝓞 K)ˣ) : G := QuotientAddGroup.m
 local notation "mkG" => unitToU p hp hKL σ hσ
 
 set_option backward.isDefEq.respectTransparency false in
+/--
+@isnad1 id=eq.3h4v.s11.44c234f740a6 from=translated src=- shape=653a4849 vocab=84909541
+-/
 lemma _root_.Tengoku.FltRegular.unit_to_U_one : mkG 1 = 0 := by
   rw [unitToU, QuotientGroup.mk_one, ofMul_one, QuotientAddGroup.mk_zero]
 
 set_option backward.isDefEq.respectTransparency false in
+/--
+@isnad1 id=eq.3h6v.s11.d678f8564179 from=translated src=- shape=d0279950 vocab=e8c136a0
+-/
 lemma _root_.Tengoku.FltRegular.unit_to_U_mul (x y) : mkG (x * y) = mkG x + mkG y := by
   rw [unitToU, unitToU, unitToU, QuotientGroup.mk_mul, ofMul_mul, QuotientAddGroup.mk_add]
 
+/--
+@isnad1 id=eq.3h5v.s11.6491894f419c from=translated src=- shape=86eb7697 vocab=43bee2ae
+-/
 lemma _root_.Tengoku.FltRegular.unit_to_U_inv (x) : mkG (x⁻¹) = - mkG x := by
   rw [eq_neg_iff_add_eq_zero, ← unit_to_U_mul, inv_mul_cancel, unit_to_U_one]
 
+/--
+@isnad1 id=eq.3h6v.s11.a79e5bea5e9b from=translated src=- shape=d0279950 vocab=8eb812bb
+-/
 lemma _root_.Tengoku.FltRegular.unit_to_U_div (x y) : mkG (x / y) = mkG x - mkG y := by
   rw [div_eq_mul_inv, unit_to_U_mul, unit_to_U_inv, sub_eq_add_neg]
 
+/--
+@isnad1 id=eq.3h7v.s10.f381746ec361 from=translated src=- shape=6c6a0b53 vocab=6b60d4f1
+-/
 lemma _root_.Tengoku.FltRegular.unit_to_U_prod {ι} (s : Finset ι) (f : ι → _) :
     mkG (∏ i ∈ s, f i) = ∑ i ∈ s, mkG (f i) := by
   classical
@@ -285,17 +332,26 @@ lemma _root_.Tengoku.FltRegular.unit_to_U_prod {ι} (s : Finset ι) (f : ι → 
   | @insert x s hxs IH =>
     simp [hxs, unit_to_U_mul, IH]
 
+/--
+@isnad1 id=eq.3h6v.s11.25a5b32cdb86 from=translated src=- shape=74249d49 vocab=3017150a
+-/
 lemma _root_.Tengoku.FltRegular.unit_to_U_pow (x) (n : ℕ) : mkG (x ^ n) = n • (mkG x) := by
   induction n with
   | zero => simp [unit_to_U_one]
   | succ n IH => simp [unit_to_U_mul, pow_succ, succ_nsmul, IH]
 
+/--
+@isnad1 id=eq.3h6v.s11.2062ef05941e from=translated src=- shape=1827f28c vocab=1b3cb8e5
+-/
 lemma _root_.Tengoku.FltRegular.unit_to_U_zpow (x) (n : ℤ) : mkG (x ^ n) = n • (mkG x) := by
   cases n with
   | ofNat n => simp [unit_to_U_pow]
   | negSucc n => simp [unit_to_U_inv, unit_to_U_pow]
 
 set_option backward.isDefEq.respectTransparency false in
+/--
+@isnad1 id=eq.3h5v.s11.26f39bc8941d from=translated src=- shape=0149c4b9 vocab=17b8fdb2
+-/
 lemma _root_.Tengoku.FltRegular.unit_to_U_map (x : (𝓞 k)ˣ) : mkG (Units.map (algebraMap (𝓞 k) (𝓞 K)) x) = 0 := by
   delta unitToU
   rw [QuotientAddGroup.eq_zero_iff]
@@ -306,6 +362,9 @@ lemma _root_.Tengoku.FltRegular.unit_to_U_map (x : (𝓞 k)ˣ) : mkG (Units.map 
 variable [NumberField k]
 
 open Finset in
+/--
+@isnad1 id=ex.2h3v.s6.51d70d0a136f from=translated src=- shape=4ca90579 vocab=47029db1
+-/
 lemma _root_.Tengoku.FltRegular.exists_pow_smul_eq_and_not_dvd
     {ι : Type*} [Finite ι] (f : ι → ℤ) (hf : f ≠ 0) (p : ℕ) (hp : p ≠ 1) :
     ∃ (n : ℕ) (f' : ι → ℤ), (f = p ^ n • f') ∧ ∃ i, ¬ ↑p ∣ f' i := by
@@ -329,6 +388,9 @@ lemma _root_.Tengoku.FltRegular.exists_pow_smul_eq_and_not_dvd
   lia
 
 include hp in
+/--
+@isnad1 id=ex.3h5v.s8.69927db2a904 from=translated src=- shape=42254d4e vocab=55391980
+-/
 lemma _root_.Tengoku.FltRegular.lh_pow_free_aux {M} [CommGroup M] [Module.Finite ℤ (Additive M)] (ν : M)
     (hk : ∀ (ε : M) (n : ℕ), ε ^ (p ^ n) = 1 → ∃ i, ν ^ i = ε)
     (r) (hr : finrank ℤ (Additive M) < r) (η : Fin r → Additive M) :
@@ -345,6 +407,9 @@ lemma _root_.Tengoku.FltRegular.lh_pow_free_aux {M} [CommGroup M] [Module.Finite
   exact ⟨a, f', i, ha.symm, hi⟩
 
 include hp in
+/--
+@isnad1 id=ex.3h5v.s8.eed69ddfeb52 from=translated src=- shape=77d04a79 vocab=34f7641c
+-/
 lemma _root_.Tengoku.FltRegular.lh_pow_free' {M} [CommGroup M] [Module.Finite ℤ (Additive M)] (ν : M)
     (hk : ∀ (ε : M) (n : ℕ), ε ^ (p ^ n) = 1 → ∃ i, ν ^ i = ε)
     (r) (hr : finrank ℤ (Additive M) + 1 < r) (η : Fin r → Additive M) :
@@ -406,6 +471,9 @@ lemma _root_.Tengoku.FltRegular.lh_pow_free' {M} [CommGroup M] [Module.Finite �
         (h₁ ▸ dvd_add (dvd_mul_left (p : ℤ) α₁) (dvd_mul_of_dvd_left H a₁))
 
 include hp in
+/--
+@isnad1 id=ex.2h4v.s10.5e3a32054694 from=translated src=- shape=84474cdf vocab=5acea53b
+-/
 lemma _root_.Tengoku.FltRegular.lh_pow_free (ν : (𝓞 k)ˣ)
     (hk : ∀ (ε : (𝓞 k)ˣ) (n : ℕ), ε ^ (p ^ n) = 1 → ∃ i, ν ^ i = ε)
     (η : Fin (NumberField.Units.rank k + 2) → Additive (𝓞 k)ˣ) :
@@ -421,6 +489,9 @@ lemma _root_.Tengoku.FltRegular.lh_pow_free (ν : (𝓞 k)ˣ)
 variable [NumberField K]
 
 include hKL in
+/--
+@isnad1 id=eq.3h9v.s11.ef4783351152 from=translated src=- shape=cddfa088 vocab=f42e4098
+-/
 lemma _root_.Tengoku.FltRegular.Hilbert92_aux1 (n : ℕ) (H : Fin n → Additive (𝓞 K)ˣ) (ν : (𝓞 k)ˣ)
     (a : ℤ) (ι : Fin n → ℤ) (η : Fin n → Additive (𝓞 k)ˣ)
     (ha : ∑ i : Fin n, ι i • η i = (a * ↑↑p) • Additive.ofMul ν)
@@ -456,6 +527,9 @@ local instance : Module.Finite ℤ G := Module.Finite.of_surjective
   (QuotientAddGroup.mk' _).toIntLinearMap (QuotientAddGroup.mk'_surjective _)
 
 include hKL hσ hp in
+/--
+@isnad1 id=eq.6h6v.s10.fb2ce656cddb from=translated src=- shape=f52d4e6f vocab=c34d35a7
+-/
 lemma _root_.Tengoku.FltRegular.Hilbert92_aux2 (E : (𝓞 K)ˣ) (ν : k) (hE : algebraMap k K ν = E / σ E)
   (hν : (ν : k) ^ p = 1) (hpodd : p ≠ 2) :
     algebraMap k K (Algebra.norm k (S := K) E) = E ^ p := by
@@ -483,6 +557,9 @@ lemma _root_.Tengoku.FltRegular.Hilbert92_aux2 (E : (𝓞 K)ˣ) (ν : k) (hE : a
 
 variable [IsUnramifiedAtInfinitePlaces k K]
 
+/--
+@isnad1 id=eq.0h2v.s7.0b071e8e3c1e from=translated src=- shape=a0ee7527 vocab=ae3948ea
+-/
 lemma NumberField.Units.rank_of_isUnramified :
     NumberField.Units.rank K = (finrank k K) * NumberField.Units.rank k + (finrank k K) - 1 := by
   delta NumberField.Units.rank
@@ -493,6 +570,9 @@ lemma NumberField.Units.rank_of_isUnramified :
   infer_instance
 
 set_option backward.isDefEq.respectTransparency false in
+/--
+@isnad1 id=eq.3h4v.s10.1fd2528b11c2 from=translated src=- shape=74b43399 vocab=49b25902
+-/
 lemma _root_.Tengoku.FltRegular.finrank_G : finrank ℤ G = (Units.rank k + 1) * (↑p - 1) := by
   rw [← Submodule.torsion_int]
   refine (congr_arg Cardinal.toNat (rank_quotient_eq_of_le_torsion le_rfl)).trans ?_
@@ -511,6 +591,9 @@ lemma _root_.Tengoku.FltRegular.finrank_G : finrank ℤ G = (Units.rank k + 1) *
       congr_arg (fun i : Additive (𝓞 K)ˣ ↦ (↑(↑(Additive.toMul i) : 𝓞 K) : K)) e
 
 include hp in
+/--
+@isnad1 id=ex.1h2v.s9.65ac0a0fad95 from=translated src=- shape=ae9cc102 vocab=54ab97d4
+-/
 lemma _root_.Tengoku.FltRegular.h_exists' : ∃ (h : ℕ) (ν : (𝓞 k)ˣ), IsPrimitiveRoot (ν : k) (p ^ h) ∧
     ∀ (ε : (𝓞 k)ˣ) (n : ℕ), ε ^ (p ^ n) = 1 → ∃ i, ν ^ i = ε := by
   have : NeZero p := ⟨hp.ne_zero⟩
