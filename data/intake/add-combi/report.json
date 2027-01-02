@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "546e38b7f00ae2a5ebb208bd1a66d5a0988c20007508661aed26c201343d5ae4",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "add-combi",
+ "lint_mode": "proposed",
+ "modules": 9,
+ "part": 1,
+ "theorems": 22
+}
