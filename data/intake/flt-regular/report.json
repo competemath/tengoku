@@ -1,0 +1,10 @@
+{
+ "bundle_sha256": "90540d63ac24db2542dc5b00456a882c7e5f667a1ddfc6421ebb7cf64fc79367",
+ "factory_changes": {},
+ "gate2_unjudged": [],
+ "library": "flt-regular",
+ "lint_mode": "proposed",
+ "modules": 15,
+ "part": 1,
+ "theorems": 93
+}
